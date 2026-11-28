@@ -6,14 +6,14 @@ Tout ce qu’atelier numérote suit la même règle :
 - **un chiffre dit lequel** : `RB2` est le deuxième point bloquant de revue du chantier ;
 - **les codes ne se traduisent pas** : un projet en anglais comme en français écrit `AC-1` et `RB2`. Seuls leurs libellés (« Critères d’acceptation », « Bloquant ») suivent la langue des documents.
 
-Les numéros sont continus sur tout le chantier et jamais réutilisés. `atelier review-ids` donne les prochains numéros des points de relecture.
+Les numéros des points de relecture sont continus sur tout le chantier : ceux de revue (`RB`/`RD`) ne sont jamais réutilisés ; ceux de spec et de surapprentissage ne le sont pas tant qu’ils sont cités dans la spec ou `decisions.md`. `atelier review-ids` donne les prochains numéros. Les revues, elles, sont numérotées dans leur portée.
 
 Dans son propre chantier, un identifiant se cite seul (`AC-2`, `RB3`). Depuis un autre chantier, il est précédé de l’identifiant du chantier et d’une barre oblique : `FEAT-12/AC-2`, `FEAT-12/RB3`.
 
 | Identifiant | Ce qu’il désigne | Où il vit | Comment le citer ailleurs |
 |---|---|---|---|
 | `TYPE-n` (`FEAT-12`, `FIX-431`) | Un chantier. Le numéro est commun à tous les types (`atelier next-id`). | En-tête `id` de `spec.md`, nom du dossier `docs/chantiers/<ID>-<slug>/` et de la branche | Tel quel : `[FEAT-12]` dans un sujet de commit, `FEAT-12` partout ailleurs |
-| `AC-n` (*Acceptance Criterion*) | Un critère d’acceptation : quand le chantier est réussi. | Section de critères de `spec.md` (« Critères d’acceptation », « Vérification » d’un TEC, « Critère de fin » d’un REF, critères globaux d’un EPIC) ; `AC couverts` de chaque tranche de `plan.md` | `FEAT-12/AC-2` ; dans un nom de test, l’étiquette finale `[FEAT-12 AC-2]` ou `[FEAT-12 AC-2, AC-3]` |
+| `AC-n` (*Acceptance Criterion*) | Un critère d’acceptation : quand le chantier est réussi. | Section de critères de `spec.md` (« Critères d’acceptation », « Critère de non-régression » d’un FIX, « Vérification » d’un TEC, « Critère de fin » d’un REF, critères globaux d’un EPIC) ; `AC couverts` de chaque tranche de `plan.md` | `FEAT-12/AC-2` ; dans un nom de test, l’étiquette finale `[FEAT-12 AC-2]` ou `[FEAT-12 AC-2, AC-3]` |
 | `SB` / `SD` (*Spec*, *Blocking* / *to Discuss*) | Un point de relecture de la spec, bloquant ou à discuter (`spec-critic`, avant signature). | La conversation de relecture ; cité dans la spec ou `decisions.md` là où il a changé quelque chose | `FEAT-12/SD3` |
 | `OB` / `OD` (*Overfit*) | Un point du contrôle de surapprentissage (`overfit-checker`, à l’implémentation). | Suivi seulement s’il est cité dans la spec ou `decisions.md` | `FEAT-12/OD1` |
 | `RB` / `RD` (*Review*) | Un point de revue de code, bloquant ou à discuter, avec son traitement. | Tableaux `### Bloquant` et `### À discuter` de `revue.md` | Dans un commit de correction : `fix(<scope>): [FEAT-12] RB2 …` ; ailleurs : `FEAT-12/RB2` |
