@@ -54,3 +54,20 @@ Traitement d'un point, la cellule commence par l'un de ces mots-clés : corrigé
 | Aucun | | |
 
 - Bilan de la revue : 603 tests verts ; numéros conservés dans la spec et le plan d'EPIC-14 (AC-1 à AC-10) et d'EPIC-17 (AC-1 à AC-7), mentions historiques reformulées sans changement de sens, OD5 à OD8 corrigés, OD9 accepté par Didier. Remarque sans point : la nouvelle entrée du journal d'EPIC-17 a une ligne « Décision » au lieu d'« Écarté », comme d'autres entrées de ce journal.
+
+## Revue 1 : tranche 3 : 2026-11-28
+- Commit revu : 90ac786
+- Base : b639407 (revue de la tranche 2)
+
+### Bloquant
+| Point | Fichier | Traitement |
+|---|---|---|
+| Aucun | | |
+
+### À discuter
+| Point | Fichier | Traitement |
+|---|---|---|
+| RD2. La nomenclature dit tous les numéros continus et jamais réutilisés | `site/reference/nomenclature.md:9` | corrigé (89b0363) : règle limitée aux points de relecture, nuance pour SB/SD/OB/OD, revues numérotées dans leur portée |
+| RD3. La ligne `AC-n` oublie la section de critères d'un FIX | `site/reference/nomenclature.md:16` | corrigé (89b0363) : « Critère de non-régression » d'un FIX ajouté |
+
+- Bilan de la revue : AC-6, AC-7 et AC-8 vérifiés (606 tests verts, validate et build du site OK, version 0.10.0). Remarque sans point : `repositoryText` défini une troisième fois dans `docs.test.mjs`, selon le schéma existant du fichier.
