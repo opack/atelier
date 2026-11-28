@@ -76,7 +76,7 @@ describe('numbering the review points', () => {
       files: { 'revue.md': revue, 'decisions.md': '# Décisions\n\n- OB1 accepté : coût.\n' },
     })
     git(directory, 'add', '-A')
-    commit(directory, 'docs(chantiers): [TEC-30] spec')
+    commit(directory, 'docs(work-items): [TEC-30] spec')
     assert.deepEqual(JSON.parse(atelierOk(directory, 'review-ids', '--json')), {
       next: { RB: 3, RD: 2, SB: 1, SD: 3, OB: 2, OD: 1 },
       open: [{ id: 'RB2', title: 'Deux', section: 'Revue : tranche 2 : 2026-11-22' }],

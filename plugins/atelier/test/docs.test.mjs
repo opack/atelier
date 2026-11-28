@@ -40,20 +40,20 @@ describe('process section of CLAUDE.md', () => {
     }
   })
 
-  it('la ligne des chantiers est attendue avec le chantiersDir du projet, sans / final [FEAT-4 AC-12]', () => {
+  it('la ligne des chantiers est attendue avec le workItemsDir du projet, sans / final [FEAT-4 AC-12]', () => {
     const directory = makeRepository('main')
-    writeFileSync(join(directory, '.claude', 'atelier.json'), JSON.stringify({ chantiersDir: 'work/chantiers/' }))
+    writeFileSync(join(directory, '.claude', 'atelier.json'), JSON.stringify({ workItemsDir: 'work/chantiers/' }))
     const lines = processLines()
-    const chantiersLine = lines.find((line) => line.includes('docs/chantiers/'))
-    assert.ok(chantiersLine, 'le template nomme docs/chantiers/')
-    const adapted = lines.map((line) => line.replaceAll('docs/chantiers/', 'work/chantiers/'))
+    const chantiersLine = lines.find((line) => line.includes('docs/work-items/'))
+    assert.ok(chantiersLine, 'le template nomme docs/work-items/')
+    const adapted = lines.map((line) => line.replaceAll('docs/work-items/', 'work/chantiers/'))
     writeFileSync(join(directory, 'CLAUDE.md'), `# Projet\n\n${adapted.join('\n')}\n`)
     const ok = atelierRun(directory, 'check-process')
     assert.equal(ok.status, 0, ok.output)
     writeFileSync(join(directory, 'CLAUDE.md'), `# Projet\n\n${lines.join('\n')}\n`)
     const stale = atelierRun(directory, 'check-process')
     assert.equal(stale.status, 2)
-    assert.ok(stale.output.includes(chantiersLine.replaceAll('docs/chantiers/', 'work/chantiers/').trim()), stale.output)
+    assert.ok(stale.output.includes(chantiersLine.replaceAll('docs/work-items/', 'work/chantiers/').trim()), stale.output)
   })
 })
 

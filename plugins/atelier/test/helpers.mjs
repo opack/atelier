@@ -18,7 +18,7 @@ function template(name) {
     .replaceAll('{{DATE}}', '2026-11-09')
 }
 
-const signedChantier = { id: 'FEAT-12', directory: '/p/docs/chantiers/FEAT-12-x', spec: { data: { status: 'signed', type: 'FEAT', tdd: 'yes' } }, files: ['spec.md'] }
+const signedChantier = { id: 'FEAT-12', directory: '/p/docs/work-items/FEAT-12-x', spec: { data: { status: 'signed', type: 'FEAT', tdd: 'yes' } }, files: ['spec.md'] }
 const draftChantier = { ...signedChantier, spec: { data: { status: 'draft', type: 'FEAT', tdd: 'yes' } } }
 const implementingChantier = { ...signedChantier, spec: { data: { status: 'signed', type: 'FEAT', tdd: 'yes', tests_commit: 'abc1234' } } }
 const signedTec = { ...signedChantier, id: 'TEC-3', spec: { data: { status: 'signed', type: 'TEC', tdd: 'no' } } }
@@ -52,7 +52,7 @@ function makeRepository(defaultBranch = 'main') {
   const directory = temporaryDirectory('atelier-tec6-')
   git(directory, 'init', '-q', '-b', defaultBranch)
   mkdirSync(join(directory, '.claude'))
-  writeFileSync(join(directory, '.claude', 'atelier.json'), JSON.stringify({ chantiersDir: 'docs/chantiers' }))
+  writeFileSync(join(directory, '.claude', 'atelier.json'), JSON.stringify({ workItemsDir: 'docs/work-items' }))
   git(directory, 'add', '.')
   commit(directory, 'chore: init')
   return directory
@@ -79,10 +79,10 @@ function specText({ id, type = id.split('-')[0], status = 'signed', tdd = 'no', 
 }
 
 function chantierDirectoryOf(directory, id) {
-  return join(directory, 'docs', 'chantiers', `${id}-x`)
+  return join(directory, 'docs', 'work-items', `${id}-x`)
 }
 
-// Writes `docs/chantiers/<id>-x/spec.md` (and the extra `files`), returns the spec path.
+// Writes `docs/work-items/<id>-x/spec.md` (and the extra `files`), returns the spec path.
 function writeChantier(directory, { files = {}, ...spec }) {
   const chantierDirectory = chantierDirectoryOf(directory, spec.id)
   mkdirSync(chantierDirectory, { recursive: true })
@@ -104,7 +104,7 @@ function makeChantiersRepository({ main = [], branches = {}, checkout = 'main' }
     git(directory, 'switch', '-q', '-c', branch, 'main')
     specs.forEach((spec) => writeChantier(directory, spec))
     git(directory, 'add', '.')
-    commit(directory, `docs(chantiers): [${chantierIdFromText(branch)}] spec`)
+    commit(directory, `docs(work-items): [${chantierIdFromText(branch)}] spec`)
   }
   git(directory, 'switch', '-q', checkout)
   return directory
@@ -143,7 +143,7 @@ const threeSlices = planOf([1, 2, 3])
 function slicedChantier(data = {}, { plan = threeSlices, type = 'FEAT', tdd = 'yes' } = {}) {
   return {
     id: `${type}-20`,
-    directory: `/p/docs/chantiers/${type}-20-x`,
+    directory: `/p/docs/work-items/${type}-20-x`,
     spec: { data: { status: 'signed', type, tdd, ...data }, body: '# x\n' },
     files: plan === null ? ['spec.md'] : ['spec.md', 'plan.md'],
     plan,
@@ -156,7 +156,7 @@ function makeSlicedRepository({ id = 'FEAT-20', tdd = 'yes', plan = threeSlices,
   git(directory, 'switch', '-q', '-c', `${id.split('-')[0].toLowerCase()}/${id}-x`)
   writeChantier(directory, { id, tdd, relations: header, files: plan === null ? {} : { 'plan.md': plan } })
   git(directory, 'add', '-A')
-  commit(directory, `docs(chantiers): [${id}] spec`)
+  commit(directory, `docs(work-items): [${id}] spec`)
   return directory
 }
 
@@ -181,7 +181,7 @@ function headOf(directory) {
 
 function commitSpec(directory) {
   git(directory, 'add', '-A')
-  commit(directory, 'docs(chantiers): spec')
+  commit(directory, 'docs(work-items): spec')
 }
 
 // Sets spec header fields by hand (as the user would) and commits the spec.
@@ -268,3 +268,98 @@ function commitOnDay(directory, day, subject = `chore: ${day}`) {
 }
 
 export { commitOnDay }
+
+// Small reader of JS sources, shared by the architecture tests (REF-34, TEC-39): it tells comments,
+// strings, template parts, regular expression literals and code apart; it is not a full JS parser.
+const REGEX_KEYWORDS = new Set(['return', 'typeof', 'instanceof', 'in', 'of', 'new', 'delete', 'void', 'throw', 'case', 'do', 'else', 'yield', 'await'])
+const WORD = /[\p{L}\p{N}_$]/u
+
+// source → tokens { type: 'comment' | 'string' | 'template' | 'regex' | 'code', text }. `template` is a
+// static part of a template literal; the code of its ${…} expressions is read like any other code.
+function readSource(source) {
+  const tokens = []
+  let i = 0
+  let previous = null // last significant token: { kind: 'word' | 'punct' | 'value', text }
+  const push = (type, text) => tokens.push({ type, text })
+  const readQuoted = (quote) => {
+    const start = ++i
+    while (i < source.length && source[i] !== quote && source[i] !== '\n') i += source[i] === '\\' ? 2 : 1
+    push('string', source.slice(start, i))
+    i++
+    previous = { kind: 'value' }
+  }
+  const readTemplate = () => {
+    let start = ++i
+    while (i < source.length && source[i] !== '`') {
+      if (source[i] === '\\') i += 2
+      else if (source[i] === '$' && source[i + 1] === '{') {
+        push('template', source.slice(start, i))
+        i += 2
+        previous = { kind: 'punct', text: '{' }
+        readCode(true)
+        start = i
+      } else i++
+    }
+    push('template', source.slice(start, i))
+    i++
+    previous = { kind: 'value' }
+  }
+  const readRegex = () => {
+    const start = ++i
+    let inClass = false
+    while (i < source.length && source[i] !== '\n' && (inClass || source[i] !== '/')) {
+      if (source[i] === '\\') i++
+      else if (source[i] === '[') inClass = true
+      else if (source[i] === ']') inClass = false
+      i++
+    }
+    push('regex', source.slice(start, i))
+    i++
+    while (i < source.length && WORD.test(source[i])) i++ // flags
+    previous = { kind: 'value' }
+  }
+  const regexAllowed = () => !previous || (previous.kind === 'punct' && !')]}'.includes(previous.text))
+    || (previous.kind === 'word' && REGEX_KEYWORDS.has(previous.text))
+  // Reads code up to the end of the source or, inside a template expression, up to its closing brace.
+  function readCode(inTemplate) {
+    let depth = 0
+    while (i < source.length) {
+      const char = source[i]
+      if (char === '/' && source[i + 1] === '/') {
+        const start = i
+        while (i < source.length && source[i] !== '\n') i++
+        push('comment', source.slice(start, i))
+      } else if (char === '/' && source[i + 1] === '*') {
+        const start = i
+        const end = source.indexOf('*/', i + 2)
+        i = end === -1 ? source.length : end + 2
+        push('comment', source.slice(start, i))
+      } else if (char === "'" || char === '"') readQuoted(char)
+      else if (char === '`') readTemplate()
+      else if (char === '/' && regexAllowed()) readRegex()
+      else if (WORD.test(char)) {
+        const start = i
+        while (i < source.length && WORD.test(source[i])) i++
+        const text = source.slice(start, i)
+        push('code', text)
+        previous = { kind: /^\d/.test(text) ? 'value' : 'word', text }
+      } else {
+        if (char === '{') depth++
+        if (char === '}') {
+          if (inTemplate && depth === 0) {
+            i++
+            return
+          }
+          depth--
+        }
+        if (!/\s/.test(char)) previous = { kind: 'punct', text: char }
+        push('code', char)
+        i++
+      }
+    }
+  }
+  readCode(false)
+  return tokens
+}
+
+export { readSource, WORD }

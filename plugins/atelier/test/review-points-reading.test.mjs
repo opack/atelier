@@ -78,7 +78,7 @@ describe('reading revue.md', () => {
 
   it('readChantier expose le texte de revue.md (null sans fichier)', () => {
     const directory = temporaryDirectory('atelier-tec15-')
-    const config = { ...DEFAULT_CONFIG, chantiersDir: 'docs/chantiers' }
+    const config = { ...DEFAULT_CONFIG, workItemsDir: 'docs/work-items' }
     const text = revueOf([{ title: 'Revue : 2026-11-21' }])
     writeChantier(directory, { id: 'TEC-30', files: { 'revue.md': text } })
     writeChantier(directory, { id: 'TEC-31' })

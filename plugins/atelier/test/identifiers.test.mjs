@@ -30,7 +30,7 @@ describe('chantier identifiers', () => {
 describe('chantier id from commit subjects', () => {
   it('rend l’identifiant du commit le plus récent qui en porte un [TEC-6 AC-1]', () => {
     assert.equal(
-      chantierIdFromCommitSubjects(['wip', 'docs(chantiers): [TEC-5] spec draft', 'docs(chantiers): [TEC-4] spec draft']),
+      chantierIdFromCommitSubjects(['wip', 'docs(work-items): [TEC-5] spec draft', 'docs(work-items): [TEC-4] spec draft']),
       'TEC-5',
     )
   })
@@ -45,11 +45,11 @@ describe('chantier id from commit subjects', () => {
 })
 
 function addChantierSpec(directory, id, slug) {
-  const chantierDirectory = join(directory, 'docs', 'chantiers', `${id}-${slug}`)
+  const chantierDirectory = join(directory, 'docs', 'work-items', `${id}-${slug}`)
   mkdirSync(chantierDirectory, { recursive: true })
   writeFileSync(join(chantierDirectory, 'spec.md'), `---\nid: ${id}\ntype: TEC\ntitle: Essai ${id}\nstatus: draft\ntdd: yes\n---\n\n# ${id}\n`)
   git(directory, 'add', '.')
-  commit(directory, `docs(chantiers): [${id}] spec draft`)
+  commit(directory, `docs(work-items): [${id}] spec draft`)
 }
 
 // main ← claude/x (commit [TEC-9] + its chantier folder) ← tec/TEC-8-y (no own commit)
@@ -62,7 +62,7 @@ function makeDeductionRepository() {
 }
 
 describe('active chantier deduced from commits', () => {
-  const config = { ...DEFAULT_CONFIG, chantiersDir: 'docs/chantiers' }
+  const config = { ...DEFAULT_CONFIG, workItemsDir: 'docs/work-items' }
 
   it('sur une branche non conforme, déduit le chantier du commit [<ID>] [TEC-6 AC-3]', () => {
     const directory = makeDeductionRepository()
@@ -176,7 +176,7 @@ function makeRepositoryWithOrigin(extraBranches = []) {
 }
 
 describe('default branch resolved through origin/HEAD', () => {
-  const config = { ...DEFAULT_CONFIG, chantiersDir: 'docs/chantiers' }
+  const config = { ...DEFAULT_CONFIG, workItemsDir: 'docs/work-items' }
 
   it('avec origin/HEAD vers origin/main, déduit le chantier sur une branche non conforme [TEC-6 AC-7]', () => {
     const directory = makeRepositoryWithOrigin()
@@ -229,11 +229,11 @@ describe('default branch resolved through origin/HEAD', () => {
 
     // Signed spec (no TDD), committed on the same imposed branch: code is allowed.
     writeFileSync(
-      join(directory, 'docs', 'chantiers', 'TEC-9-x', 'spec.md'),
+      join(directory, 'docs', 'work-items', 'TEC-9-x', 'spec.md'),
       '---\nid: TEC-9\ntype: TEC\ntitle: Essai TEC-9\nstatus: signed\ntdd: no\nsigned_by: Test\nsigned_at: 2026-11-20\n---\n\n# TEC-9\n',
     )
     git(directory, 'add', '.')
-    commit(directory, 'docs(chantiers): [TEC-9] sign spec')
+    commit(directory, 'docs(work-items): [TEC-9] sign spec')
     assert.equal(guard().trim(), '')
   })
 
@@ -251,7 +251,7 @@ describe('EPIC identifiers', () => {
   it('next-id EPIC suit le compteur unique ; epic/EPIC-7-x et [EPIC-7] désignent EPIC-7 [FEAT-4 AC-6]', () => {
     assert.equal(nextChantierId('EPIC', ['FEAT-12-x', '[BUG-421] FIX']), 'EPIC-422')
     assert.equal(chantierIdFromText('epic/EPIC-7-x'), 'EPIC-7')
-    assert.equal(chantierIdFromCommitSubjects(['docs(chantiers): [EPIC-7] plan']), 'EPIC-7')
+    assert.equal(chantierIdFromCommitSubjects(['docs(work-items): [EPIC-7] plan']), 'EPIC-7')
     const directory = makeChantiersRepository({ branches: { 'epic/EPIC-7-x': [{ id: 'EPIC-7' }] }, checkout: 'epic/EPIC-7-x' })
     assert.equal(atelier(directory, 'next-id', 'EPIC').trim(), 'EPIC-8')
     assert.equal(JSON.parse(atelier(directory, 'status', '--json')).chantier.id, 'EPIC-7')
@@ -262,7 +262,7 @@ describe('EPIC identifiers', () => {
 // commit per subject on main, and the given extra branches pointing at main.
 function makeCounterRepository({ folders = [], subjects = [], branches = [] }) {
   const directory = makeRepository('main')
-  folders.forEach((folder) => mkdirSync(join(directory, 'docs', 'chantiers', folder), { recursive: true }))
+  folders.forEach((folder) => mkdirSync(join(directory, 'docs', 'work-items', folder), { recursive: true }))
   subjects.forEach((subject) => commit(directory, subject))
   branches.forEach((branch) => git(directory, 'branch', branch))
   return directory

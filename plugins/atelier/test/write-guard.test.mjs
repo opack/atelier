@@ -21,7 +21,7 @@ describe('write guard', () => {
   })
 
   it('always allows documentation and configuration paths', () => {
-    assert.equal(decide({ chantier: null, relativePath: 'docs/chantiers/FEAT-12-x/spec.md' }).allowed, true)
+    assert.equal(decide({ chantier: null, relativePath: 'docs/work-items/FEAT-12-x/spec.md' }).allowed, true)
     assert.equal(decide({ chantier: null, relativePath: 'CLAUDE.md' }).allowed, true)
   })
 
@@ -35,7 +35,7 @@ describe('write guard', () => {
   })
 
   it('refuses to overwrite a signed spec but allows targeted edits', () => {
-    const path = 'docs/chantiers/FEAT-12-x/spec.md'
+    const path = 'docs/work-items/FEAT-12-x/spec.md'
     const existingSpec = { data: { status: 'signed' } }
     assert.equal(decide({ relativePath: path, toolName: 'Write', existingSpec }).allowed, false)
     assert.equal(decide({ relativePath: path, toolName: 'Edit', existingSpec, proposedSpec: existingSpec }).allowed, true)
@@ -53,7 +53,7 @@ describe('write guard', () => {
   })
 
   it('keeps the spec header fields written by the command out of reach of the agent', () => {
-    const relativePath = 'docs/chantiers/FEAT-12-x/spec.md'
+    const relativePath = 'docs/work-items/FEAT-12-x/spec.md'
     const draft = parseFrontMatter('---\nid: FEAT-12\nstatus: draft\ntdd: yes\nsigned_by:\n---\n')
     const signed = parseFrontMatter('---\nid: FEAT-12\nstatus: signed\ntdd: yes\nsigned_by: Ana\n---\n')
     const write = (existingSpec, proposedText) => decide({ relativePath, existingSpec, proposedSpec: parseFrontMatter(proposedText) })
@@ -66,7 +66,7 @@ describe('write guard', () => {
   })
 
   it('refuses a spec edit that cannot be replayed, since it cannot be checked', () => {
-    const relativePath = 'docs/chantiers/FEAT-12-x/spec.md'
+    const relativePath = 'docs/work-items/FEAT-12-x/spec.md'
     const existingSpec = parseFrontMatter('---\nstatus: draft\n---\n')
     const decision = decide({ relativePath, toolName: 'Edit', existingSpec, proposedSpec: null })
     assert.equal(decision.allowed, false)
@@ -88,7 +88,7 @@ describe('write guard', () => {
 })
 
 describe('write guard on a spec that is no longer a draft', () => {
-  const relativePath = 'docs/chantiers/FEAT-12-x/spec.md'
+  const relativePath = 'docs/work-items/FEAT-12-x/spec.md'
   const signedText = '---\nid: FEAT-12\ntype: FEAT\ntitle: Budget\nstatus: signed\ntdd: yes\nsigned_by: Ana\n---\n# FEAT-12\n\n## 1. Contexte\nTexte initial.\n\n## Amendements\n<!-- Après signature : une entrée datée. -->\n- 2026-11-01 : critère ajouté\n'
   const newEntry = '- 2026-11-01 : critère ajouté\n- 2026-11-20 : contexte précisé\n'
 
@@ -206,7 +206,7 @@ describe('write guard on a spec that is no longer a draft', () => {
 })
 
 describe('write guard on a spec whose committed version is a draft', () => {
-  const relativePath = 'docs/chantiers/TEC-5-x/spec.md'
+  const relativePath = 'docs/work-items/TEC-5-x/spec.md'
   const draftText = '---\nid: TEC-5\ntype: TEC\ntitle: Brouillon\nstatus: draft\ntdd: no\nsigned_by:\nsigned_at:\n---\n# TEC-5\n\n## 1. Quoi\nTexte initial.\n\n## Amendements\n<!-- Après signature : une entrée datée. -->\n'
   const signedText = draftText.replace('status: draft', 'status: signed').replace('signed_by:', 'signed_by: Ana').replace('signed_at:', 'signed_at: 2026-11-20')
   const body = { old_string: 'Texte initial.', new_string: 'Texte corrigé.' }
@@ -310,7 +310,7 @@ describe('write guard and stop hook per slice', () => {
 
 describe('slice fields written by the command', () => {
   it('le hook refuse que l’agent écrive ou modifie slice, slice_base ou last_slice [FEAT-7 AC-5]', () => {
-    const relativePath = 'docs/chantiers/FEAT-20-x/spec.md'
+    const relativePath = 'docs/work-items/FEAT-20-x/spec.md'
     const signedText = '---\nid: FEAT-20\ntype: FEAT\ntitle: X\nstatus: signed\ntdd: yes\nslice: 2\n---\n# FEAT-20\n'
     for (const [field, newValue] of [['slice', 'slice: 3'], ['slice_base', 'slice: 2\nslice_base: abc'], ['last_slice', 'slice: 2\nlast_slice: 3']]) {
       const proposed = applyToolEdit(signedText, 'Edit', { old_string: 'slice: 2', new_string: newValue })
@@ -328,7 +328,7 @@ describe('slice fields written by the command', () => {
 
 describe('slice TDD written by the command', () => {
   it('le hook refuse que l’agent change ou retire slice_tdd d’une spec signée [FIX-20 AC-8]', () => {
-    const relativePath = 'docs/chantiers/FIX-20-x/spec.md'
+    const relativePath = 'docs/work-items/FIX-20-x/spec.md'
     const signedText = '---\nid: FIX-20\ntype: FIX\ntitle: X\nstatus: signed\ntdd: yes\nslice: 2\nslice_tdd: yes\n---\n# FIX-20\n'
     for (const newValue of ['slice_tdd: no', 'slice_tdd:']) {
       const proposed = applyToolEdit(signedText, 'Edit', { old_string: 'slice_tdd: yes', new_string: newValue })
@@ -346,7 +346,7 @@ describe('slice TDD written by the command', () => {
 
 describe('write guard on an EPIC', () => {
   it('sur un EPIC signé, aucune écriture hors des chemins libres ; docs/ et le débrayage restent permis [FEAT-4 AC-8]', () => {
-    const epic = { id: 'EPIC-5', directory: '/p/docs/chantiers/EPIC-5-x', spec: { data: { status: 'signed', type: 'EPIC', tdd: 'no' } }, files: ['spec.md', 'plan.md'] }
+    const epic = { id: 'EPIC-5', directory: '/p/docs/work-items/EPIC-5-x', spec: { data: { status: 'signed', type: 'EPIC', tdd: 'no' } }, files: ['spec.md', 'plan.md'] }
     for (const relativePath of ['src/app.ts', 'src/app.test.ts']) {
       const decision = decide({ chantier: epic, relativePath })
       assert.equal(decision.allowed, false, relativePath)

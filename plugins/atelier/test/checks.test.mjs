@@ -17,7 +17,7 @@ describe('checks run once per working tree', () => {
     const directory = makeSlicedRepository({ tdd: 'no' })
     const revuePath = path.relative(directory, join(chantierDirectoryOf(directory, 'FEAT-20'), 'revue.md'))
     commitFiles(directory, {
-      '.claude/atelier.json': JSON.stringify({ chantiersDir: 'docs/chantiers', checks: [{ name: 'compteur', command: `node -e "${script}"` }] }),
+      '.claude/atelier.json': JSON.stringify({ workItemsDir: 'docs/work-items', checks: [{ name: 'compteur', command: `node -e "${script}"` }] }),
       'src/a.mjs': 'code\n',
       [revuePath]: revue,
     }, 'feat: a')

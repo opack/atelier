@@ -218,7 +218,7 @@ describe('cases deferred from the review of slice 2', () => {
   it('deux dossiers du même identifiant dans l’arbre courant : une seule ligne, doublon signalé avec les deux dossiers [FEAT-35 AC-15]', () => {
     const directory = makeRepository('main')
     writeChantier(directory, { id: 'FEAT-1' })
-    const duplicate = join(directory, 'docs', 'chantiers', 'FEAT-1-autre')
+    const duplicate = join(directory, 'docs', 'work-items', 'FEAT-1-autre')
     cpSync(chantierDirectoryOf(directory, 'FEAT-1'), duplicate, { recursive: true })
     commitAt(directory, 1)
     const result = spawnSync(process.execPath, [atelierBin, 'list', '--json'], { cwd: directory, encoding: 'utf8', env: { ...process.env, CLAUDE_PROJECT_DIR: directory } })

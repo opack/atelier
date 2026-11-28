@@ -164,7 +164,7 @@ describe('next step once the implementation is committed', () => {
   const buildWithTdd = 'Implémenter jusqu\'à ce que tous les tests passent, sans modifier les tests, puis commiter : /atelier:build ; ensuite faire relire : /atelier:review'
   const slicedWithoutTdd = slicedChantier({ slice: '2', slice_base: base }, { plan: twoSlices, type: 'REF', tdd: 'no' })
   const slicedImplementing = slicedChantier({ slice: '2', slice_base: base, tests_commit: 'abc1234' }, { plan: twoSlices })
-  const fix = (data) => ({ id: 'FIX-9', directory: '/p/docs/chantiers/FIX-9-x', spec: { data: { status: 'signed', type: 'FIX', ...data }, body: '# x\n' }, files: ['spec.md'] })
+  const fix = (data) => ({ id: 'FIX-9', directory: '/p/docs/work-items/FIX-9-x', spec: { data: { status: 'signed', type: 'FIX', ...data }, body: '# x\n' }, files: ['spec.md'] })
   const singleImplementing = fix({ tdd: 'yes', tests_commit: 'abc1234', slice: '1' })
   const singleWithoutTdd = fix({ tdd: 'no' })
   const legacyImplementing = fix({ tdd: 'yes', tests_commit: 'abc1234' })
@@ -228,7 +228,7 @@ describe('status and session start once the implementation is committed', () => 
 
   it('status : codeCommitted false tant que seul le dossier du chantier change, puis true après un commit de code [FIX-26 AC-7]', () => {
     const directory = refAtSliceTwo()
-    commitFiles(directory, { 'docs/chantiers/REF-20-x/notes.md': 'notes\n' }, 'docs: notes')
+    commitFiles(directory, { 'docs/work-items/REF-20-x/notes.md': 'notes\n' }, 'docs: notes')
     const before = status(directory)
     assert.equal(before.chantier.codeCommitted, false)
     assert.match(before.nextStep, /^Tranche 2\/2 : Implémenter/)

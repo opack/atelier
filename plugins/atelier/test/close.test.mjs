@@ -20,7 +20,7 @@ describe('close decision', () => {
 
   it('accepts a current review, with documentation committed after it', () => {
     assert.deepEqual(closeProblems(nominal), [])
-    assert.deepEqual(closeProblems({ ...nominal, ...since(['docs/chantiers/TEC-3-x/bilan.md', 'README.md']) }), [])
+    assert.deepEqual(closeProblems({ ...nominal, ...since(['docs/work-items/TEC-3-x/bilan.md', 'README.md']) }), [])
   })
 
   it('refuses without review, or after code or tests committed since the review', () => {
