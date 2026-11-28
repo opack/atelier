@@ -71,6 +71,16 @@ claude plugin marketplace update atelier && claude plugin update atelier@atelier
 
 Puis redémarrez Claude Code.
 
+## Mise à jour vers 0.11
+
+Rupture pour tout projet en 0.10 ou avant : les fichiers de chantier changent de nom. À faire une fois, puis à commiter :
+
+1. renommez le dossier et les fichiers avec `git mv` : `docs/chantiers/` en `docs/work-items/`, puis, dans chaque chantier, `revue.md` en `review.md` et `bilan.md` en `report.md` ;
+2. dans `.claude/atelier.json`, renommez la clé `chantiersDir` en `workItemsDir` (une clé `chantiersDir` restante est ignorée sans message) ;
+3. dans la section « Process (atelier) » du `CLAUDE.md` du projet, remplacez à la main la ligne qui cite `docs/chantiers/` par celle du template (`atelier template process`) : `/atelier:init` ajoute la nouvelle sans retirer l’ancienne ;
+4. les commits de chantier utilisent désormais le scope `docs(work-items)` au lieu de `docs(chantiers)` ;
+5. migrez quand aucun chantier ouvert n’a de revue enregistrée (sinon, le déplacement de la spec la rend obsolète : refaites-la avec `/atelier:review`) ; une branche ouverte avant la migration fusionne d’abord la branche par défaut, ou déplace son dossier par `git mv`, sinon sa fusion recrée `docs/chantiers/`.
+
 ## Tester une version en cours
 
 ```bash
@@ -86,15 +96,6 @@ claude --plugin-dir <chemin>/atelier/plugins/atelier
 Cette version remplace, pour la session, le plugin installé du même nom.
 
 ## Retour arrière
-
-## Mise à jour vers 0.11
-
-Rupture pour tout projet en 0.10 ou avant : les fichiers de chantier changent de nom. À faire une fois, puis à commiter :
-
-1. renommez le dossier et les fichiers avec `git mv` : `docs/chantiers/` en `docs/work-items/`, puis, dans chaque chantier, `revue.md` en `review.md` et `bilan.md` en `report.md` ;
-2. dans `.claude/atelier.json`, renommez la clé `chantiersDir` en `workItemsDir` (une clé `chantiersDir` restante est ignorée sans message) ;
-3. dans le `CLAUDE.md` du projet, remplacez à la main la ligne « Process (atelier) » : `/atelier:init` ajoute la nouvelle sans retirer l'ancienne ;
-4. les commits de chantier utilisent désormais le scope `docs(work-items)` au lieu de `docs(chantiers)`.
 
 **Pour désactiver atelier** dans un projet : supprimez `.claude/atelier.json`. Les hooks ne font alors plus rien.
 

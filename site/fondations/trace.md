@@ -7,8 +7,8 @@ docs/work-items/FEAT-27-total-enveloppes/
   spec.md        l’intention signée
   plan.md        la conception, les tranches
   decisions.md   le journal tenu pendant le chantier
-  review.md       les revues, par tranche puis du chantier : points et leur traitement
-  report.md       la synthèse finale et le verdict de revue
+  review.md      les revues, par tranche puis du chantier : points et leur traitement
+  report.md      la synthèse finale et le verdict de revue
 ```
 
 | Fichier | Quand | Pour qui | Types |
