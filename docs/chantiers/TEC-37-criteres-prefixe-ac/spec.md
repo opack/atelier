@@ -9,9 +9,10 @@ signed_by: Opack
 signed_at: 2026-11-26
 rel_depends_on: REF-34, FEAT-35
 tests_commit:
-slice: 3
-slice_base: b639407b531b9edce7782456f33dc6713a38f4a4
-slice_tdd: no
+slice: chantier
+slice_base: 5cb70e5eaad914419d3f953737a0d33328c181d1
+slice_tdd: 
+last_slice: 3
 ---
 
 # TEC-37 Préfixe AC pour les critères d'acceptation
