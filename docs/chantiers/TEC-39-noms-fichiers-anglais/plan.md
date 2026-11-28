@@ -13,7 +13,7 @@ Une constante des noms fixes dans `lib/common.mjs` (socle sans import), que les 
 - Tranche 5 : `docs/chantiers/` → `docs/work-items/` (`git mv`), `.claude/atelier.json` (par l'utilisateur), spec et plan d'EPIC-14, `CLAUDE.md`, `plugins/atelier/.claude-plugin/plugin.json` (0.9.0).
 
 ## Tranches
-1. Constante des noms fixes, dossier `docs/work-items` et clé `workItemsDir` (common, identifiers, write-guard, stop-hook, review, relations, docs) — AC couverts : AC-1, AC-4 — TDD : oui
+1. Constante des noms fixes, dossier `docs/work-items` et clé `workItemsDir` (common, identifiers, write-guard, stop-hook, review, relations, docs, ligne des chantiers du template `process.md`) — AC couverts : AC-1, AC-4 — TDD : oui
 2. `review.md` et `report.md`, templates renommés (close, review-points, next-step, identifiers, templates/) — AC couverts : AC-2, AC-3 — TDD : oui
 3. Skills, agents, textes des templates et README aux nouveaux noms, test des anciens noms sur `plugins/atelier/` et `README.md` — AC couverts : AC-5 — TDD : oui
 4. Site : pages citant ces noms, note « mise à jour depuis 0.8 », build — AC couverts : AC-7 — TDD : non
@@ -26,3 +26,4 @@ Une constante des noms fixes dans `lib/common.mjs` (socle sans import), que les 
 - Après le commit de migration, le plugin de `main` ne voit plus TEC-39 : revue du chantier et clôture avec la CLI de la branche, écritures de code en débrayage (`/atelier:off`) jusqu'à la fusion ; aucune revue enregistrée avant la migration ne survit au déplacement de la spec.
 - Branches ouvertes à la fusion (dont `spike/SPIKE-38-essai-bandeau`) : à migrer par `git mv` ou à clore avant.
 - Recensement refait le 2026-11-28 après la fusion de TEC-37 et FEAT-35 : aucun module nouveau ne lit ces noms (`list`, `list-open`, `list-versions`, `chantier-facts` passent par l'index) ; les skills `list` et `open` sont à reprendre en tranche 3. `test/migration.test.mjs` (TEC-37) écrit `docs/chantiers` en dur pour EPIC-14 et EPIC-17 : il suit le `git mv` dans le commit de migration (tranche 5), sans changer ce qu'il vérifie.
+- Tests de la tranche 1 : les fixtures de toute la suite passent à `docs/work-items` / `workItemsDir` (helpers.mjs et une quinzaine de fichiers), et le lecteur de sources de `architecture-vocabulary.test.mjs` passe dans `helpers.mjs` pour servir aussi au test des noms fixes. En tranche 2, changer les fixtures `revue.md` des tests figés demandera une réouverture (`/atelier:write-tests <raison>`), tracée.
