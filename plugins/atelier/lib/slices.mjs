@@ -2,6 +2,7 @@
 // Pure functions: no access to the disk, git or the environment.
 
 import { escapeRegExp } from './common.mjs'
+import { criterionIds, listedCriteria } from './criteria.mjs'
 import { ENTRY_START, parseAmendments } from './spec.mjs'
 import { VOCABULARY } from './vocabulary.mjs'
 
@@ -17,8 +18,8 @@ const TDD_SEGMENT = new RegExp(
 )
 
 // Slices of a plan: the first-level numbered entries of its « Tranches » section (HTML comments
-// and indented sub-lists ignored), in order. Each slice gives its number, the CA listed in its
-// « CA couverts » segment (any suffix after an identifier ignored) and its declared TDD:
+// and indented sub-lists ignored), in order. Each slice gives its number, the AC listed in its
+// « AC couverts » segment (any suffix after an identifier ignored) and its declared TDD:
 // 'yes' | 'no', or null when the entry does not declare one.
 export function planSlices(planText) {
   const lines = (planText ?? '').replace(/\r\n/g, '\n').replace(/<!--[\s\S]*?-->/g, '').split('\n')
@@ -44,9 +45,7 @@ export function planSlices(planText) {
 function sliceAttributes(text) {
   const segments = text.split(/\s+[—–]\s+/)
   const coverage = segments.find((segment) => COVERAGE_SEGMENT.test(segment.trim()))
-  const criteria = [
-    ...new Set((coverage?.match(/\bCA-\d+\b/gi) ?? []).map((id) => id.toUpperCase())),
-  ]
+  const criteria = [...new Set(criterionIds(coverage))]
   const tddSegment = segments
     .map((segment) => TDD_SEGMENT.exec(segment.trim()))
     .find(Boolean)
@@ -54,11 +53,11 @@ function sliceAttributes(text) {
   return { criteria, tdd }
 }
 
-// Acceptance criteria of a spec body: the `CA-n` identifiers at the head of a list item
-// (`- [ ] CA-1 :` or `- CA-1 :`, any list marker, any case), HTML comments ignored.
+// Acceptance criteria of a spec body: the `AC-n` identifiers at the head of a list item
+// (`- [ ] AC-1 :` or `- AC-1 :`, any list marker, any case), HTML comments ignored.
 function specCriteria(body) {
   const text = (body ?? '').replace(/\r\n/g, '\n').replace(/<!--[\s\S]*?-->/g, '')
-  return [...new Set([...text.matchAll(/^\s*[-*+]\s+(?:\[[ xX]\]\s+)?(CA-\d+)\b/gim)].map((match) => match[1].toUpperCase()))]
+  return [...new Set(listedCriteria(text))]
 }
 
 // Problems of the plan of a chantier, checked by `atelier check-plan` before the plan is
@@ -90,7 +89,7 @@ export function planProblems(chantier) {
     if (tdd === null) {
       problems.push(`Tranche ${number} : TDD non déclaré (« ${VOCABULARY.plan.tdd} : ${VOCABULARY.plan.yes} » ou « ${VOCABULARY.plan.tdd} : ${VOCABULARY.plan.no} »).`)
     } else if (tdd === 'yes' && !criteria.length) {
-      problems.push(`Tranche ${number} : « ${VOCABULARY.plan.tdd} : ${VOCABULARY.plan.yes} » sans CA couvert ; une tranche qui n’a rien à tester se déclare « ${VOCABULARY.plan.tdd} : ${VOCABULARY.plan.no} ».`)
+      problems.push(`Tranche ${number} : « ${VOCABULARY.plan.tdd} : ${VOCABULARY.plan.yes} » sans AC couvert ; une tranche qui n’a rien à tester se déclare « ${VOCABULARY.plan.tdd} : ${VOCABULARY.plan.no} ».`)
     }
     for (const id of criteria.filter((criterion) => !specIds.includes(criterion))) {
       problems.push(`${id} : cité par la tranche ${number}, absent de la spec.`)
@@ -127,7 +126,7 @@ export function checkPlanValues(chantier) {
 const REOPENING_ENTRY = new RegExp(`^(${escapeRegExp(VOCABULARY.amendmentEntries.reopened)}|${escapeRegExp(VOCABULARY.amendmentEntries.refrozen)})`)
 
 // Whether the amendments of the spec record a reopening or a refreeze of the tests.
-function hasReopeningEntry(chantier) {
+export function hasReopeningEntry(chantier) {
   return parseAmendments(chantier?.spec?.body ?? '').entries
     .some((entry) => REOPENING_ENTRY.test(entry.replace(ENTRY_START, '')))
 }
@@ -137,6 +136,9 @@ export function planSliceCount(planText) {
   return planSlices(planText).reduce((count, slice) => Math.max(count, slice.number), 0)
 }
 
+// A chantier may carry `facts` ({ sliceCount, reopened, refreezing }, see versionFacts in
+// chantier-facts.mjs) in place of the texts of its plan and spec. Only sliceState (sliceCount, reopened)
+// and testDrivenPhase (refreezing) read them; the other rules still need the texts.
 // Where the chantier stands in its slices. `model`:
 // 'none'   : SPIKE without TDD, outside the slice cycle;
 // 'legacy' : signed before slices existed (no `slice`, but a freeze, a review or a reopening);
@@ -152,12 +154,12 @@ export function sliceState(chantier) {
   }
   const written = String(data.slice ?? '').trim()
   if (!written) {
-    if (data.tests_commit || data.reviewed_commit || hasReopeningEntry(chantier)) {
+    if (data.tests_commit || data.reviewed_commit || (chantier?.facts?.reopened ?? hasReopeningEntry(chantier))) {
       return flat('legacy')
     }
   }
   const slice = written === 'chantier' ? 'chantier' : Number(written || 1)
-  const sliceCount = planSliceCount(chantier?.plan)
+  const sliceCount = chantier?.facts?.sliceCount ?? planSliceCount(chantier?.plan)
   if (sliceCount <= 1 && slice === 1) {
     return flat('single')
   }

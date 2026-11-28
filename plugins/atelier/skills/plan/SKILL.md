@@ -21,20 +21,20 @@ Lis la spec, le journal de décisions s'il existe, puis le code concerné. Appui
 Présente, de façon concise :
 - **Approche** : la solution recommandée. S'il existe un vrai choix, 2 ou 3 options au plus, avec ta recommandation et pourquoi.
 - **Fichiers et couches touchés.**
-- **Tranches** : chacune livrable seule, relisible en moins de 15 minutes ; indique les `CA-x` couverts par chaque tranche. Chaque `CA` doit être couvert par au moins une tranche. Le cycle tests → build → revue tourne **par tranche**, dans l'ordre du plan : ordonne-les pour que chacune s'appuie sur des tranches déjà revues.
-- **TDD par tranche** : pour chaque tranche, propose la décision TDD (oui / non) avec ta recommandation, selon les mêmes repères que `/atelier:new` §5 : paires entrée / sortie vérifiables → oui ; doc, config, version, texte → non. Le `tdd` du chantier est la valeur par défaut ; « TDD : oui » exige au moins un `CA`. C'est l'utilisateur qui décide.
+- **Tranches** : chacune livrable seule, relisible en moins de 15 minutes ; indique les `AC-x` couverts par chaque tranche. Chaque `AC` doit être couvert par au moins une tranche. Le cycle tests → build → revue tourne **par tranche**, dans l'ordre du plan : ordonne-les pour que chacune s'appuie sur des tranches déjà revues.
+- **TDD par tranche** : pour chaque tranche, propose la décision TDD (oui / non) avec ta recommandation, selon les mêmes repères que `/atelier:new` §5 : paires entrée / sortie vérifiables → oui ; doc, config, version, texte → non. Le `tdd` du chantier est la valeur par défaut ; « TDD : oui » exige au moins un `AC`. C'est l'utilisateur qui décide.
 - **Risques** et parades ; zones critiques (paiement, concurrence, règles de sécurité, autorisation, migrations) à relire ligne à ligne.
 - **Ce qui manque dans la spec**, si la conception révèle un trou : propose un amendement (`/atelier:amend`) plutôt que de le combler en silence.
 
 **FEAT ou REF trop grand** : si le découpage produit des tranches qui ne tiennent pas dans un seul chantier (plusieurs PR, livrables indépendants), signale que le périmètre a la taille d'un EPIC et propose de l'organiser ainsi, sans forcer.
 
-**EPIC** : on ne conçoit pas d'implémentation mais un découpage en chantiers (lots) : pour chaque lot, son type envisagé, son ordre, ses dépendances pressenties et les CA globaux qu'il couvre. Chaque CA global doit être couvert par au moins un lot.
+**EPIC** : on ne conçoit pas d'implémentation mais un découpage en chantiers (lots) : pour chaque lot, son type envisagé, son ordre, ses dépendances pressenties et les AC globaux qu'il couvre. Chaque AC global doit être couvert par au moins un lot.
 
 Attends que l'utilisateur challenge et valide.
 
 ## 4. Écrire
 
-1. `atelier template plan` (pour un EPIC : `atelier template plan-epic`) → `plan.md` dans le dossier du chantier, rempli avec la version validée. Les tranches sont les entrées numérotées de premier niveau de la section `## Tranches` (`1. <tranche> — CA couverts : CA-1, CA-2 — TDD : oui|non`) : atelier y lit leur nombre. Une tranche garde son numéro ; on ne retire du plan que des tranches à venir.
+1. `atelier template plan` (pour un EPIC : `atelier template plan-epic`) → `plan.md` dans le dossier du chantier, rempli avec la version validée. Les tranches sont les entrées numérotées de premier niveau de la section `## Tranches` (`1. <tranche> — AC couverts : AC-1, AC-2 — TDD : oui|non`) : atelier y lit leur nombre. Une tranche garde son numéro ; on ne retire du plan que des tranches à venir.
 2. Hors EPIC, lance `atelier check-plan` avant de commiter le plan. Sortie 2 : des problèmes sont listés, corrige le plan avec l'utilisateur et relance. Quand la commande écrit `slice_tdd` dans la spec (d'après la tranche 1), commite la spec avec le plan, dans le commit `docs(chantiers): [<ID>] plan`.
 3. Pour chaque choix tranché pendant la discussion : une entrée datée dans `decisions.md` (créé depuis `atelier template decisions` s'il n'existe pas), avec l'option écartée et la raison.
 4. Commite : `docs(chantiers): [<ID>] plan`.

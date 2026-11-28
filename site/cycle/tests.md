@@ -22,7 +22,7 @@ Cette page couvre les étapes 1 à 3.
 
 Le TDD se décide tranche par tranche : atelier recopie la déclaration de la tranche en cours dans la spec (`slice_tdd`), à l’écriture du plan pour la tranche 1, puis à la validation de la revue de chaque tranche. Ce champ n’est écrit que par les commandes.
 
-Pour un chantier découpé en tranches, on n’écrit pas d’un coup les tests de tous les critères : seulement ceux des **CA de la tranche en cours** (le plan dit lesquels). Les tests des tranches suivantes s’écrivent après la revue de celle-ci, avec ce qu’elle a appris. Le cycle tests → implémentation → [revue](./revue) se répète pour chaque tranche.
+Pour un chantier découpé en tranches, on n’écrit pas d’un coup les tests de tous les critères : seulement ceux des **AC de la tranche en cours** (le plan dit lesquels). Les tests des tranches suivantes s’écrivent après la revue de celle-ci, avec ce qu’elle a appris. Le cycle tests → implémentation → [revue](./revue) se répète pour chaque tranche.
 
 Les tests des tranches précédentes restent figés : on **ajoute** des tests, on ne modifie ni ne supprime les leurs. Comme ils vivent souvent dans le même fichier, la règle est vérifiée **au gel**, ligne par ligne : `atelier freeze-tests` refuse si une ligne de test présente au début de la tranche a été modifiée ou supprimée (fichier supprimé ou renommé compris ; espaces et fins de ligne ignorés), en listant les fichiers. Le contrôle ne voit pas une assertion ajoutée au milieu d’un test existant : le relecteur, si. Pendant une tranche `TDD : non`, et pendant la revue du chantier qui suit une telle tranche, il n’y a pas de gel : les tests des tranches précédentes ne sont alors protégés que par la revue.
 
@@ -34,10 +34,10 @@ Les tests des tranches précédentes restent figés : on **ajoute** des tests, o
 
 ### Étape 1 : écrire les tests
 
-Chaque `CA-x` de la spec donne au moins un test, dont le nom cite l’identifiant :
+Chaque `AC-x` de la spec donne au moins un test, dont le nom se termine par l’étiquette du critère, identifiant du chantier compris :
 
 ```js
-test('CA-2 : refuse un montant négatif', () => { … })
+test('refuse un montant négatif [FEAT-12 AC-2]', () => { … })
 ```
 
 - **FEAT** : un test par critère d’acceptation de la tranche.
@@ -76,7 +76,7 @@ Un test par comportement qui compte. Pas de test redondant, pas de test d’un d
 On ne le corrige pas en douce : on rouvre les tests explicitement, raison à l’appui, en relançant la même commande.
 
 ```text
-/atelier:write-tests CA-3 mal compris : le seuil est inclusif
+/atelier:write-tests AC-3 mal compris : le seuil est inclusif
 ```
 
 1. La raison est tracée dans la spec : `- AAAA-MM-JJ : tests rouverts (gel quitté : <hash>) : <raison>`, et la spec est commitée aussitôt.

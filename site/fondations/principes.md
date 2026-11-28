@@ -8,7 +8,7 @@ On **contraint** ce que l’agent peut faire, on **vérifie** ce qu’il produit
 
 ## 2. L’intention est signée avant la production
 
-Pas de code sans spec signée par un humain. Les critères d’acceptation portent des identifiants (`CA-1`, `CA-2`…) réutilisés dans les tests.
+Pas de code sans spec signée par un humain. Les critères d’acceptation portent des identifiants (`AC-1`, `AC-2`…) réutilisés dans les tests.
 
 ## 3. Chaque transition a une porte
 

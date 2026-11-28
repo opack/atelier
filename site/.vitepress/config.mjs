@@ -101,6 +101,7 @@ export default defineConfig({
           { text: 'Hooks et configuration', link: '/reference/configuration' },
           { text: 'Templates', link: '/reference/templates' },
           { text: 'Garanties et limites', link: '/reference/limites' },
+          { text: 'Nomenclature des identifiants', link: '/reference/nomenclature' },
           { text: 'Glossaire', link: '/reference/glossaire' },
         ],
       },

@@ -20,9 +20,11 @@ Format `<TYPE>-<numéro>` : `FEAT-412`, `FIX-431`, `TEC-437`.
 | Branche | `<type>/<ID>-<slug>` | `fix/FIX-431-reconnexion` |
 | Commits | `<prefix>(<scope>): [<ID>] <description>` | `fix(sync): [FIX-431] disable network in background` |
 | PR | `[<ID>] <titre>` | `[FIX-431] Reconnexion après mise en veille` |
-| Tests | Le nom cite le critère | `CA-1 : reconnecte après 30 s en arrière-plan` |
+| Tests | Le nom finit par l’étiquette du critère | `reconnecte après 30 s en arrière-plan [FIX-431 AC-1]` |
 
 Le type de chantier est indépendant du préfixe de commit : un chantier `TEC` peut produire des commits `fix(ci)` ou `feat(envelopes)`.
+
+Pour parcourir les chantiers du projet sans fouiller `docs/chantiers/`, `/atelier:list` les liste (arbre courant et autres branches) avec leur statut et leur étape, et `/atelier:open <ID>` ouvre le dossier d’un chantier de l’arbre courant.
 
 ## Le chantier actif
 

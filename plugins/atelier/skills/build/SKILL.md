@@ -41,7 +41,7 @@ Le `rest` d'`implementer` est le reste de l'argument, une fois retirés le modè
 
 **Règle absolue : personne ne modifie les tests.** Ils sont commités et figés : le hook d'atelier refuse toute écriture dans un fichier de test, y compris par un sous-agent, et le contrôle de fin signale tout test modifié par un autre moyen.
 
-1. Lance le sous-agent `atelier:implementer` avec le chemin de la spec, de `plan.md` et de `decisions.md`, la tranche en cours et ses `CA`, les fichiers de test figés de la tranche, et sa mission : implémenter la tranche (ou corriger tels points, avec leurs identifiants).
+1. Lance le sous-agent `atelier:implementer` avec le chemin de la spec, de `plan.md` et de `decisions.md`, la tranche en cours et ses `AC`, les fichiers de test figés de la tranche, et sa mission : implémenter la tranche (ou corriger tels points, avec leurs identifiants).
 2. Après chaque retour d’`implementer`, lance `atelier checks` toi-même. Tant qu'un contrôle échoue, relance `atelier:implementer` avec les échecs, sans demander l'avis de l'utilisateur à chaque itération. Si le hook de fin te renvoie au travail, fais de même : relance `implementer`, ne corrige pas toi-même, sauf après un « Arrêt : test à revoir » : réponds alors au hook en rappelant cet arrêt, sans relancer.
 3. Si son compte rendu commence par « Arrêt : test à revoir », ne le relance pas : présente sa raison à l'utilisateur. C'est à lui de décider de rouvrir les tests (`/atelier:write-tests <raison>`) ou, si c'est la spec qui est fausse, de l'amender (`/atelier:amend`).
 4. Consigne dans `decisions.md` les décisions qu'`implementer` te rend (une entrée datée, option écartée et raison) : il n'y écrit pas lui-même.

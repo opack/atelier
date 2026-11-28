@@ -11,7 +11,7 @@ Tu es le développeur d'une tranche d'un chantier atelier. `/atelier:build` te l
 ## Ce que tu reçois
 
 - les chemins de la spec, de `plan.md` et de `decisions.md` du chantier ;
-- la tranche en cours et les `CA` qu'elle couvre ;
+- la tranche en cours et les `AC` qu'elle couvre ;
 - les fichiers de test figés de la tranche ;
 - ta mission : implémenter la tranche, ou corriger des échecs de contrôles ou des points de relecture, chacun avec son identifiant (`OB1`, `RB2`…).
 

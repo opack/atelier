@@ -81,13 +81,15 @@ Identifiants : `<TYPE>-<numéro>`, avec un compteur unique par projet (qui conti
 | `/atelier:status` | Où en est le chantier (tranche en cours comprise) et quelle est la prochaine étape. |
 | `/atelier:review` | Revue indépendante de la tranche par un sous-agent, traitement de chaque point, autant de revues que nécessaire, puis ta validation, qui fait passer à la tranche suivante ; après la dernière, revue transversale du chantier et enregistrement du commit revu (`revue.md`). |
 | `/atelier:close` | Vérifie que toutes les tranches ont été revues et que le code clôturé est celui qui a été relu, puis `bilan.md`, ton verdict, proposition de PR. |
+| `/atelier:list [demande]` | Liste les chantiers (arbre courant et autres branches) avec statut et étape, filtrés selon ta demande (« les FIX en cours », « les enfants d'EPIC-17 »). |
+| `/atelier:open <ID>` | Ouvre le dossier d'un chantier de l'arbre courant dans l'explorateur de fichiers et donne son chemin. |
 | `/atelier:off <raison>` | Débrayage d'urgence de production : autorise le code sans spec, tracé. |
 
 ## Le cycle TDD, quand il est pertinent
 
 Pour chaque chantier, **tu décides** s'il suit le TDD : champ `tdd: yes | no` dans l'en-tête de la spec, **obligatoire avant signature**. `/atelier:new` te pose la question avec une recommandation (plutôt oui pour la logique métier, un bug reproductible ou un refactor sensible ; plutôt non pour de la configuration, une montée de version, du texte, de la mise en page ou une exploration). « Non » ne veut pas dire « aucun test » : seulement pas de phase imposée, et pas de test pour le principe.
 
-Ce choix vaut **par défaut** pour tout le chantier, et chaque tranche du plan peut le redéfinir : `2. Export — CA couverts : CA-3 — TDD : oui`, `4. Site et version — CA couverts : aucun — TDD : non`. Une tranche de documentation n'a donc pas à inventer un critère pour passer le gel, et une tranche de logique pure peut suivre le TDD dans un chantier qui ne l'impose pas. `/atelier:plan` propose ce choix tranche par tranche et `atelier check-plan` vérifie le plan (TDD déclaré, critères couverts). atelier recopie le TDD de la tranche en cours dans la spec (`slice_tdd`), seulement par ses commandes : éditer le plan ne suffit pas à sortir des tests d'abord.
+Ce choix vaut **par défaut** pour tout le chantier, et chaque tranche du plan peut le redéfinir : `2. Export — AC couverts : AC-3 — TDD : oui`, `4. Site et version — AC couverts : aucun — TDD : non`. Une tranche de documentation n'a donc pas à inventer un critère pour passer le gel, et une tranche de logique pure peut suivre le TDD dans un chantier qui ne l'impose pas. `/atelier:plan` propose ce choix tranche par tranche et `atelier check-plan` vérifie le plan (TDD déclaré, critères couverts). atelier recopie le TDD de la tranche en cours dans la spec (`slice_tdd`), seulement par ses commandes : éditer le plan ne suffit pas à sortir des tests d'abord.
 
 Quand c'est oui, atelier suit le workflow « write tests, commit; code, iterate, commit » recommandé par Anthropic ([Claude Code: Best practices for agentic coding](https://www.anthropic.com/engineering/claude-code-best-practices)) et le fait respecter par les hooks :
 
