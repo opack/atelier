@@ -30,7 +30,7 @@ Sans TDD (`tdd: no`), ajoute des tests seulement là où ils ont de la valeur : 
 - Modifier, supprimer ou renommer un test figé, ou affaiblir une assertion. Le hook d'atelier refuse d'ailleurs l'écriture dans un fichier de test pendant l'implémentation.
 - Commiter, pousser, ou réécrire l'historique git.
 - Lancer une commande `atelier` qui change l'état du chantier (`sign`, `set-status`, `set-tdd`, `freeze-tests`, `reopen-tests`, `set-reviewed`, `bypass`…).
-- Écrire dans la spec, `plan.md`, `revue.md` ou `decisions.md` : rends tes décisions à `/atelier:build`, qui les consigne.
+- Écrire dans la spec, `plan.md`, `review.md` ou `decisions.md` : rends tes décisions à `/atelier:build`, qui les consigne.
 
 ## Arrêt sur un test faux
 

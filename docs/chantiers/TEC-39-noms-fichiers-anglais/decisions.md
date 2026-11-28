@@ -43,3 +43,8 @@ Une décision qui dépasse le chantier (choix de lib, convention, architecture) 
 ## 2026-11-28 : point du contrôle de surapprentissage de la tranche 2
 - OD5 (l'ancien nom voisin n'est testé de bout en bout que pour `review-ids`, pas pour un `revue.md` non commité vu par `close-check`) : non corrigé, accepté par Didier ; le test AC-5 de la tranche 3 refusera tout ancien nom dans `lib/`, une régression échouerait bruyamment.
 - `templates/plan-epic.md` : sa mention de `bilan.md` (commentaire) passe à `report.md` dès cette tranche, rendue obsolète par le renommage.
+
+## 2026-11-28 : points du contrôle de surapprentissage de la tranche 3
+- OD6 (la convention `FIXED_NAMES` de CLAUDE.md disait « jamais en dur » sans préciser « dans le code ») : corrigé, « lus ou écrits par le code … jamais en dur dans `lib/` ».
+- OD7 (le test AC-5 cherche les noms tels quels et ne couvre ni `CLAUDE.md` ni `.claude/atelier.json`) : pas de réouverture ; la vérification du commit de migration (tranche 5) ajoute `grep -rniE 'chantiersDir|docs/chantiers|docs\(chantiers|revue\\?\.md|bilan\\?\.md' CLAUDE.md .claude/`, qui doit être vide.
+- Skills `list` et `open` (FEAT-35) : aucun ancien nom, rien à reprendre (le plan les annonçait à reprendre en tranche 3).

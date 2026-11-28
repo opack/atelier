@@ -41,7 +41,7 @@ Déduis le type des arguments s'il est donné ou évident, sinon demande-le :
    - si le nom de la branche courante porte un identifiant (`chantierSource` vaut `"branch"` dans `atelier status --json`), crée la branche comme ci-dessus sans poser de question : sur cette branche, son nom l'emporterait toujours et le nouveau chantier ne serait jamais reconnu ;
    - sinon (branche imposée, par exemple `claude/...` dans une session cloud), demande s'il faut rester sur la branche courante. Si oui, ne crée pas de branche, et commite puis pousse le brouillon dès qu'il est écrit (étape 6).
    - **Branche imposée** et point de départ qui est une branche d'intégration : fusionne-la dans la branche courante (`git merge -m "[<ID>] merge <branche d'intégration>" <référence choisie ci-dessus>`) avant le commit du brouillon, pour que l'enfant parte bien d'elle ; le `[<ID>]` du message tient la règle « chaque commit porte `[<ID>]` » de la revue.
-4. Dossier : `docs/chantiers/<ID>-<slug>/` (ou le `chantiersDir` de la configuration).
+4. Dossier : `docs/work-items/<ID>-<slug>/` (ou le `workItemsDir` de la configuration).
 5. Spec : `atelier template spec-<type en minuscules>` ; remplace `{{ID}}`, `{{TITLE}}`, `{{DATE}}` (AAAA-MM-JJ) et écris `spec.md`.
 6. **Si tu es resté sur une branche imposée** (sans identifiant dans son nom) : commite et pousse le brouillon tout de suite, exactement comme en §7 (même message, même push). Sur une telle branche, atelier ne reconnaît le chantier qu'à son commit `[<ID>]` : sans lui, `atelier set-tdd` (§5) refuserait, ou écrirait dans la spec d'un chantier précédent de la branche. Dis-le à l'utilisateur en une phrase. Ensuite, chaque retouche de la spec est commitée et poussée comme en §7 : un conteneur éphémère perd ce qui n'est pas poussé.
 
@@ -93,7 +93,7 @@ Enregistre la réponse : `atelier set-tdd yes` ou `atelier set-tdd no [raison]`.
 
 ## 6. Vérifier
 
-Lance `atelier check-spec docs/chantiers/<ID>-<slug>/spec.md`. Il vérifie aussi les relations (identifiants connus dans les branches, parent unique et EPIC non clos, ni auto-référence ni cycle). Tant qu'il reste des points, traite-les avec l'utilisateur ou note ceux qu'il choisit de laisser pour plus tard.
+Lance `atelier check-spec docs/work-items/<ID>-<slug>/spec.md`. Il vérifie aussi les relations (identifiants connus dans les branches, parent unique et EPIC non clos, ni auto-référence ni cycle). Tant qu'il reste des points, traite-les avec l'utilisateur ou note ceux qu'il choisit de laisser pour plus tard.
 
 ## 7. Fin
 
@@ -101,7 +101,7 @@ Commite la spec seule, même en brouillon (si tout est déjà commité et pouss�
 
 ```
 git add <dossier du chantier>/spec.md
-git commit -m "docs(chantiers): [<ID>] spec draft" -- <dossier du chantier>/spec.md
+git commit -m "docs(work-items): [<ID>] spec draft" -- <dossier du chantier>/spec.md
 ```
 
 Le `--` limite le commit à la spec, même si d'autres fichiers étaient déjà dans l'index.
