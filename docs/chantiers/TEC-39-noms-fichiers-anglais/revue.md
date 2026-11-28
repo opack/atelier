@@ -91,3 +91,21 @@ Traitement d'un point, la cellule commence par l'un de ces mots-clés : corrigé
 | RD11. La condition « migrez quand… » arrive en dernière étape, après les gestes qu'elle conditionne | site/reference/configuration.md:87 | corrigé (a3d6283) : paragraphe « Avant de commencer » placé avant les étapes |
 
 - Bilan de la revue : RB1, RD8 et RD9 réglés ; RD10 réglé sur la revue obsolète, sa formulation des branches ouvertes a donné RB2 et RD11.
+
+## Revue 3 : tranche 4 : 2026-11-28
+- Commit revu : a3d6283
+- Base : 229bc6f
+- Corrections depuis la revue 2 : a3d6283
+
+### Bloquant
+| Point | Fichier | Traitement |
+|---|---|---|
+| Aucun | | |
+
+### À discuter
+| Point | Fichier | Traitement |
+|---|---|---|
+| RD12. Le `git mv` du dossier d'une branche ouverte échoue si la branche n'a pas encore fusionné la branche par défaut | site/projet/installation.md:78 | corrigé (076d7bd) : fusionner d'abord la branche par défaut, puis déplacer le dossier et ses fichiers ; sans nouvelle relance, décision de Didier |
+| RD13. `decisions.md` parle encore d'une « cinquième étape » | docs/chantiers/TEC-39-noms-fichiers-anglais/decisions.md:58 | corrigé (076d7bd) : entrée reformulée en préalable |
+
+- Bilan de la revue : RB2 et RD11 réglés (vérifiés avec git 2.43) ; AC-7 tient. Idée retenue dans RD12 : déplacer aussi les fichiers `revue.md` de la branche.

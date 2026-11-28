@@ -10,8 +10,8 @@ signed_at: 2026-11-27
 rel_depends_on: TEC-37, FEAT-35
 slice_tdd: no
 tests_commit: 
-slice: 4
-slice_base: 229bc6fa63d18849ef3fbfdd15803513c6faa6c8
+slice: 5
+slice_base: 076d7bd77214ff0c6c9f5aac2594eebd5b9dc50b
 ---
 
 # TEC-39 Noms de fichiers et de dossiers des chantiers en anglais
