@@ -9,7 +9,7 @@ signed_by: Opack
 signed_at: 2026-11-27
 rel_depends_on: TEC-37, FEAT-35
 slice_tdd: yes
-tests_commit: 
+tests_commit: 273b022
 slice: 2
 slice_base: 399cece4c7004422c882d955690c9df6714ba0c3
 ---
@@ -99,3 +99,4 @@ Revert de la PR : code, templates et migration du dépôt sont dans le même com
 - 2026-11-28 : tests rouverts (gel quitté : 399cece4c7004422c882d955690c9df6714ba0c3) : tranche 2 : fixtures revue.md/bilan.md des tests existants passées à review.md/report.md, et points de revue RD1, RD2, OD1 de la tranche 1
 - 2026-11-28 : tests regelés : 0d751b1
 - 2026-11-28 : tests rouverts (gel quitté : 0d751b1) : regex /revue\.md/ oubliée dans review-points-refusal.test.mjs, passée à /review\.md/
+- 2026-11-28 : tests regelés : 273b022
