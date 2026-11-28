@@ -52,3 +52,7 @@ Une décision qui dépasse le chantier (choix de lib, convention, architecture) 
 ## 2026-11-28 : tranche 4, note de mise à jour vers 0.11
 
 La note de rupture des pages Configuration et Installation s'intitule « Mise à jour vers 0.11 » (projets en 0.10 ou avant), et non « depuis 0.8 » comme le dit la spec : `main` est déjà en 0.10.0 (TEC-37). Écarté : garder « 0.8 », qui annoncerait une version déjà dépassée. L'AC-8 et le bloc « Site » de la spec sont à amender (0.9.0 → 0.11.0) avant la tranche 5. Le numéro de la note est un titre, il n'est pas lu dans `plugin.json`.
+
+## 2026-11-28 : tranche 4, RD10
+
+La note de mise à jour gagne une cinquième étape, au-delà du contenu fixé par SD20 : migrer quand aucun chantier ouvert n'a de revue enregistrée (sinon refaire sa revue), et fusionner la branche par défaut dans une branche ouverte avant la migration (ou y déplacer le dossier par `git mv`). Écarté : ne rien dire, défendable faute de projet tiers (SD11), mais le message « Revue obsolète : la spec a été amendée » tromperait sur sa cause.

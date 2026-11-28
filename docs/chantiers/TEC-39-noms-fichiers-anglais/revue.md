@@ -56,3 +56,21 @@ Traitement d'un point, la cellule commence par l'un de ces mots-clés : corrigé
 | RD7. `LETTER_ESCAPE` avale trop : un nom après `\\u00a0` (`decisions.md`, `docs/work-items`) ou après une barre oblique inverse échappée n'est plus vu | plugins/atelier/test/architecture-names.test.mjs:24 | reporté (tranche 5) : `\\u` lu sur exactement quatre chiffres ou entre accolades, double lecture des chaînes (avec et sans retrait), deux assertions ; retouche tracée avec RD6 |
 
 - Bilan de la revue : aucun bloquant ; 629 tests verts ; AC-5 couvert pour la tranche 3 ; RD3 et RD5 réglés. Il ne reste d'ancien nom que dans la ligne « Process (atelier) » de `CLAUDE.md` et dans `.claude/atelier.json`, laissés pour le commit de migration.
+
+## Revue 1 : tranche 4 : 2026-11-28
+- Commit revu : 5db9a00
+- Base : 229bc6f
+
+### Bloquant
+| Point | Fichier | Traitement |
+|---|---|---|
+| RB1. La note « Mise à jour vers 0.11 » coupe la section « Retour arrière » de la page Installation | site/projet/installation.md:88 | corrigé (bb1f8d2) : note déplacée à la fin de « Mettre à jour » |
+
+### À discuter
+| Point | Fichier | Traitement |
+|---|---|---|
+| RD8. Colonnes décalées dans l'arborescence de `trace.md` (`review.md`, `report.md` plus longs d'un caractère) | site/fondations/trace.md:10 | corrigé (bb1f8d2) : une espace retirée |
+| RD9. Étape 3 de la note ambiguë (« la ligne Process ») et apostrophe droite | site/projet/installation.md:96 | corrigé (bb1f8d2) : ligne qui cite `docs/chantiers/` dans la section « Process (atelier) », apostrophe typographique, dans les deux pages |
+| RD10. La note ne prévient ni de la revue enregistrée rendue obsolète par le `git mv`, ni des branches ouvertes qui recréent `docs/chantiers/` | site/reference/configuration.md:79 | corrigé (bb1f8d2) : cinquième étape, consignée dans decisions.md dans les deux pages |
+
+- Bilan de la revue : AC-7 satisfait (build vert, inclusions présentes, anciens noms limités aux deux notes) ; note exacte sur le code. Didier retient la correction des quatre points.
