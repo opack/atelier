@@ -25,4 +25,4 @@ Plugin Claude Code (et sa marketplace) qui outille un process de développement 
 - Toute évolution du comportement d'un hook : test dans `plugins/atelier/test/`.
 
 ## Process (atelier)
-- Ce dépôt s'applique sa propre méthode : chantiers dans `docs/chantiers/`, branche `<type>/<ID>-<slug>`, commits `<prefix>(<scope>): [<ID>] <description>`.
+- Ce dépôt s'applique sa propre méthode : chantiers dans `docs/work-items/`, branche `<type>/<ID>-<slug>`, commits `<prefix>(<scope>): [<ID>] <description>`.
