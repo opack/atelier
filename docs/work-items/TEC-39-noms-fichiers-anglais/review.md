@@ -127,3 +127,20 @@ Traitement d'un point, la cellule commence par l'un de ces mots-clés : corrigé
 | RD16. Le plan d'EPIC-17, encore ouvert, cite `bilan.md` dans son commentaire de template | docs/work-items/EPIC-17-plugin-lisible/plan.md:4 | reporté (bilan) : à corriger à la clôture d'EPIC-17, aucun code ne lit ce commentaire |
 
 - Bilan de la revue : aucun bloquant ; AC-5, AC-6 et AC-8 revérifiés indépendamment (32 specs, `check-spec` et `list` identiques avant et après, 142 renommages à 100 %, seuls spec et plan d'EPIC-14 modifiés) ; RD6 et RD7 réglés.
+
+## Revue 1 : chantier : 2026-11-28
+- Commit revu : 7e874b4
+- Base : 5dc6a12
+
+### Bloquant
+| Point | Fichier | Traitement |
+|---|---|---|
+| Aucun | | |
+
+### À discuter
+| Point | Fichier | Traitement |
+|---|---|---|
+| RD17. La branche `spike/SPIKE-38-essai-bandeau` semblait encore présente sur `origin`, alors que le journal la donne comme supprimée | docs/work-items/TEC-39-noms-fichiers-anglais/decisions.md:62 | sans objet : référence locale périmée ; `git fetch --prune` confirme que la branche a été supprimée par Didier |
+
+- Bilan de la revue : aucun bloquant ; AC-1 à AC-8 couverts pris ensemble ; cohérence site, skills, templates, messages et code vérifiée ; 629 tests, validations et build du site verts.
+- Constat après `git fetch --prune` : la branche `epic/EPIC-40-audit-projet-existant` (spec en brouillon, ouverte dans un autre fil) écrit encore dans `docs/chantiers/` : après la fusion de TEC-39, elle fusionne `main` puis déplace son dossier par `git mv` (note « Mise à jour vers 0.11 »).
