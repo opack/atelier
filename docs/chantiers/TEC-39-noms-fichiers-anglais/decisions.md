@@ -28,3 +28,8 @@ Une décision qui dépasse le chantier (choix de lib, convention, architecture) 
 - Contexte : SB1, le chantier ne peut pas se mener lui-même une fois le dépôt migré.
 - Écarté : migrer le dépôt en première tranche, parce que le plugin de `main` ne verrait plus le chantier pendant tout le build.
 - Conséquence : tranches 1 à 3 sur dépôts jetables, version 0.9.0 montée dans la tranche 5 pour ne pas périmer une revue antérieure.
+
+## 2026-11-28 : CLI de `main` pour piloter le chantier jusqu'à la migration
+- Contexte : dès que le code de la tranche 1 est dans l'arbre de travail, la CLI de la branche lit `workItemsDir` (absent de `.claude/atelier.json` du dépôt, encore en `chantiersDir`) et cherche `docs/work-items/`, vide : « aucun chantier actif ». Cas non prévu par SB1, qui ne parlait que des hooks.
+- Écarté : passer `.claude/atelier.json` et le dossier dès maintenant, parce que le plugin de `main` (hooks des sessions) ne verrait plus le chantier pendant tout le build (SB1).
+- Conséquence : jusqu'au commit de migration (tranche 5), les commandes `atelier` du process se lancent avec la CLI de `main` (un worktree d'`origin/main`, `CLAUDE_PROJECT_DIR` sur le dépôt) ; la CLI de la branche ne sert qu'aux tests, sur dépôts jetables.
