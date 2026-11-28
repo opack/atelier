@@ -14,8 +14,8 @@ Une constante des noms fixes dans `lib/common.mjs` (socle sans import), que les 
 
 ## Tranches
 1. Constante des noms fixes, dossier `docs/work-items` et clé `workItemsDir` (common, identifiers, write-guard, stop-hook, review, relations, docs, ligne des chantiers du template `process.md`) — AC couverts : AC-1, AC-4 — TDD : oui
-2. `review.md` et `report.md`, templates renommés (close, review-points, next-step, identifiers, templates/) — AC couverts : AC-2, AC-3 — TDD : oui
-3. Skills, agents, textes des templates et README aux nouveaux noms, test des anciens noms sur `plugins/atelier/` et `README.md` — AC couverts : AC-5 — TDD : oui
+2. `review.md` et `report.md`, templates renommés (close, review, review-points, next-step, identifiers, templates/ ; RD1, RD2 et OD1 à la réouverture des tests) — AC couverts : AC-2, AC-3 — TDD : oui
+3. Skills, agents, textes des templates, README et convention `FIXED_NAMES` de CLAUDE.md (RD3) aux nouveaux noms, test des anciens noms sur `plugins/atelier/` et `README.md` — AC couverts : AC-5 — TDD : oui
 4. Site : pages citant ces noms, note « mise à jour depuis 0.8 », build — AC couverts : AC-7 — TDD : non
 5. Migration du dépôt en un commit (`git mv`, `.claude/atelier.json`, amendement d'EPIC-14, `CLAUDE.md`), vérification avant / après, version 0.9.0 ; puis revue du chantier en débrayage — AC couverts : AC-5, AC-6, AC-8 — TDD : non
 
