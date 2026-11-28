@@ -98,7 +98,7 @@ describe('base shown by the commands', () => {
     git(directory, 'switch', '-q', '-c', 'feat/FEAT-2-x', epicBranch)
     writeChantier(directory, { id: 'FEAT-2', status: 'draft', tdd: 'yes', relations: { rel_parent: 'EPIC-1' } })
     git(directory, 'add', '-A')
-    commit(directory, 'docs(chantiers): [FEAT-2] spec draft')
+    commit(directory, 'docs(work-items): [FEAT-2] spec draft')
     return directory
   }
   const statusOf = (directory) => JSON.parse(atelier(directory, 'status', '--json')).chantier
@@ -113,7 +113,7 @@ describe('base shown by the commands', () => {
     git(unknown, 'switch', '-q', '-c', 'feat/FEAT-2-x')
     writeChantier(unknown, { id: 'FEAT-2', status: 'draft', tdd: 'yes' })
     git(unknown, 'add', '-A')
-    commit(unknown, 'docs(chantiers): [FEAT-2] spec draft')
+    commit(unknown, 'docs(work-items): [FEAT-2] spec draft')
     assert.equal(statusOf(unknown).baseBranch, null)
   })
 

@@ -2,6 +2,7 @@
 
 import { existsSync, readFileSync } from 'node:fs'
 import { join } from 'node:path'
+import { FIXED_NAMES } from '../common.mjs'
 import { nextReviewIds } from '../review-points.mjs'
 import { findProjectRoot, requireConfig } from './common.mjs'
 import { requireActiveChantier } from './identifiers.mjs'
@@ -16,7 +17,7 @@ export function commandReviewIds(options) {
     const filePath = join(chantier.directory, name)
     return existsSync(filePath) ? readFileSync(filePath, 'utf8') : null
   }
-  const ids = nextReviewIds({ revue: chantier.revue, spec: readText('spec.md'), decisions: readText('decisions.md') })
+  const ids = nextReviewIds({ revue: chantier.revue, spec: readText(FIXED_NAMES.spec), decisions: readText(FIXED_NAMES.decisions) })
   if (options.includes('--json')) {
     console.log(JSON.stringify(ids, null, 2))
     return

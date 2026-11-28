@@ -1,7 +1,7 @@
 // Closing a chantier: why it cannot be closed yet, and why its status cannot change.
 // Pure functions: no access to the disk, git or the environment.
 
-import { specStatus } from './common.mjs'
+import { specStatus, FIXED_NAMES } from './common.mjs'
 import { chantierBase, hasIntegrationBranch, integrationDeliveries } from './integration.mjs'
 import { parseRelations, relationCloseProblems } from './relations.mjs'
 import { parseReviewPoints, reviewPointProblems } from './review-points.mjs'
@@ -68,7 +68,7 @@ function sliceCloseProblems(chantier) {
 // null when the chantier has no relation and is not an EPIC) }. A SPIKE (throwaway code, never
 // merged) and an EPIC (no code) skip everything related to the review.
 // `uncommittedError` is the git error met while listing uncommitted files, if any.
-// `revueUncommitted` is true when revue.md has uncommitted changes; the points of `chantier.revue`
+// `revueUncommitted` is true when review.md has uncommitted changes; the points of `chantier.revue`
 // (working copy) must all be treated, a point postponed to a slice included.
 // `childReviews` (see childReviewProblems) only for an EPIC with an integration branch;
 // `defaultBranch` is the name of the default branch, or null when unknown.
@@ -81,9 +81,9 @@ export function closeProblems({ chantier, reviewFacts, uncommittedCode, uncommit
   const problems = exempt || sliceProblems.length ? sliceProblems : reviewProblems(reviewFacts)
   if (!exempt) {
     if (revueUncommitted) {
-      problems.push('revue.md a des modifications non commitées : commite-le.')
+      problems.push(`${FIXED_NAMES.review} a des modifications non commitées : commite-le.`)
     }
-    problems.push(...reviewPointProblems(parseReviewPoints(chantier.revue), { atClose: true }).map((problem) => `revue.md : ${problem}`))
+    problems.push(...reviewPointProblems(parseReviewPoints(chantier.revue), { atClose: true }).map((problem) => `${FIXED_NAMES.review} : ${problem}`))
   }
   if (index) {
     const data = chantier.spec.data

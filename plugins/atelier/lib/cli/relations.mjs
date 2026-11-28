@@ -3,7 +3,7 @@
 import { spawnSync } from 'node:child_process'
 import { existsSync, readFileSync, readdirSync } from 'node:fs'
 import { join, resolve } from 'node:path'
-import { parseCatFileBatch, parseFrontMatter, parseTreeEntries, shortRefName } from '../common.mjs'
+import { parseCatFileBatch, parseFrontMatter, parseTreeEntries, shortRefName, FIXED_NAMES } from '../common.mjs'
 import { versionFacts } from '../chantier-facts.mjs'
 import { chantierIdFromDirectoryName } from '../identifiers.mjs'
 import {
@@ -23,19 +23,19 @@ import { currentBranch } from './identifiers.mjs'
 // data (spec header), facts (see versionFacts), path (absolute) }], sorted by directory name.
 // Directories without spec.md are ignored.
 function chantiersHere(projectRoot, config) {
-  const chantiersRoot = resolve(projectRoot, config.chantiersDir)
+  const chantiersRoot = resolve(projectRoot, config.workItemsDir)
   if (!existsSync(chantiersRoot)) {
     return []
   }
   return readdirSync(chantiersRoot).sort().flatMap((name) => {
     const id = chantierIdFromDirectoryName(name)
     const path = join(chantiersRoot, name)
-    const specPath = join(path, 'spec.md')
+    const specPath = join(path, FIXED_NAMES.spec)
     if (!id || !existsSync(specPath)) {
       return []
     }
     const { data, body } = parseFrontMatter(readFileSync(specPath, 'utf8'))
-    const planPath = join(path, 'plan.md')
+    const planPath = join(path, FIXED_NAMES.plan)
     const planText = existsSync(planPath) ? readFileSync(planPath, 'utf8') : null
     return [{ id, directory: name, data, path, facts: versionFacts({ data, specBody: body, planText, files: readdirSync(path) }) }]
   })
@@ -73,14 +73,14 @@ export function chantierIndex(projectRoot, config, current = null) {
     .map((line) => line.split('\0'))
     .filter(([ref, symref]) => ref && !symref && (current === null || ref !== `refs/heads/${current}`))
     .map(([ref, , date]) => ({ ref, date: Number(date) || 0 }))
-  const chantiersTrees = catFileBatch(projectRoot, refs.map(({ ref }) => `${ref}:${config.chantiersDir}`))
+  const chantiersTrees = catFileBatch(projectRoot, refs.map(({ ref }) => `${ref}:${config.workItemsDir}`))
   const directories = refs.flatMap(({ ref, date }, index) => {
     const tree = chantiersTrees[index]
     const version = { branch: shortRefName(ref), date, local: ref.startsWith('refs/heads/') }
     return tree?.type === 'tree' ? chantierTreesOf(tree.content, tree.id.length / 2).map((entry) => ({ ...entry, ...version })) : []
   })
   const distinctTrees = [...new Set(directories.map((directory) => directory.tree))]
-  const objects = catFileBatch(projectRoot, distinctTrees.flatMap((tree) => [tree, `${tree}:spec.md`, `${tree}:plan.md`]))
+  const objects = catFileBatch(projectRoot, distinctTrees.flatMap((tree) => [tree, `${tree}:${FIXED_NAMES.spec}`, `${tree}:${FIXED_NAMES.plan}`]))
   const facts = new Map(distinctTrees.map((tree, index) => {
     const [listing, spec, plan] = objects.slice(index * 3, index * 3 + 3)
     if (!spec) {

@@ -40,20 +40,20 @@ describe('process section of CLAUDE.md', () => {
     }
   })
 
-  it('la ligne des chantiers est attendue avec le chantiersDir du projet, sans / final [FEAT-4 AC-12]', () => {
+  it('la ligne des chantiers est attendue avec le workItemsDir du projet, sans / final [FEAT-4 AC-12]', () => {
     const directory = makeRepository('main')
-    writeFileSync(join(directory, '.claude', 'atelier.json'), JSON.stringify({ chantiersDir: 'work/chantiers/' }))
+    writeFileSync(join(directory, '.claude', 'atelier.json'), JSON.stringify({ workItemsDir: 'work/chantiers/' }))
     const lines = processLines()
-    const chantiersLine = lines.find((line) => line.includes('docs/chantiers/'))
-    assert.ok(chantiersLine, 'le template nomme docs/chantiers/')
-    const adapted = lines.map((line) => line.replaceAll('docs/chantiers/', 'work/chantiers/'))
+    const chantiersLine = lines.find((line) => line.includes('docs/work-items/'))
+    assert.ok(chantiersLine, 'le template nomme docs/work-items/')
+    const adapted = lines.map((line) => line.replaceAll('docs/work-items/', 'work/chantiers/'))
     writeFileSync(join(directory, 'CLAUDE.md'), `# Projet\n\n${adapted.join('\n')}\n`)
     const ok = atelierRun(directory, 'check-process')
     assert.equal(ok.status, 0, ok.output)
     writeFileSync(join(directory, 'CLAUDE.md'), `# Projet\n\n${lines.join('\n')}\n`)
     const stale = atelierRun(directory, 'check-process')
     assert.equal(stale.status, 2)
-    assert.ok(stale.output.includes(chantiersLine.replaceAll('docs/chantiers/', 'work/chantiers/').trim()), stale.output)
+    assert.ok(stale.output.includes(chantiersLine.replaceAll('docs/work-items/', 'work/chantiers/').trim()), stale.output)
   })
 })
 
@@ -84,8 +84,8 @@ describe('vocabulary of the review', () => {
       'plugins/atelier/skills/review/SKILL.md',
       'plugins/atelier/skills/close/SKILL.md',
       'plugins/atelier/agents/reviewer.md',
-      'plugins/atelier/templates/revue.md',
-      'plugins/atelier/templates/bilan.md',
+      'plugins/atelier/templates/review.md',
+      'plugins/atelier/templates/report.md',
       'README.md',
       ...siteFiles,
     ]
@@ -105,8 +105,8 @@ describe('prefixes in agents, skills and templates', () => {
     'skills/sign/SKILL.md': ['SB', 'SD'],
     'skills/build/SKILL.md': ['OB', 'OD'],
     'skills/close/SKILL.md': ['RB', 'RD'],
-    'templates/revue.md': ['RB', 'RD'],
-    'templates/bilan.md': ['RB', 'RD'],
+    'templates/review.md': ['RB', 'RD'],
+    'templates/report.md': ['RB', 'RD'],
   }
 
   for (const [file, prefixes] of Object.entries(expectedPrefixes)) {
@@ -126,7 +126,7 @@ describe('prefixes in agents, skills and templates', () => {
     })
   }
 
-  for (const file of ['templates/revue.md', 'agents/reviewer.md', 'skills/review/SKILL.md']) {
+  for (const file of ['templates/review.md', 'agents/reviewer.md', 'skills/review/SKILL.md']) {
     it(`${file} donne la forme (repris), (ex-…) et les traitements reporté et requalifié [TEC-15 AC-11]`, () => {
       const text = pluginText(file)
       assert.match(text, /\(repris\)/)
@@ -190,7 +190,7 @@ describe('calibrated review points', () => {
     })
   }
 
-  it('review définit la relance, transmet le commit précédent, garde les idées hors de revue.md et associe chaque issue à un traitement [FEAT-30 AC-5]', () => {
+  it('review définit la relance, transmet le commit précédent, garde les idées hors de review.md et associe chaque issue à un traitement [FEAT-30 AC-5]', () => {
     assert.deepEqual(missing(pluginText('skills/review/SKILL.md'), [
       /\*\*relance\*\*/, /sont des premiers passages/, /commit de la revue précédente/, /liste des corrections faites depuis/, /## Revue 2 : tranche 1/, /Corrections depuis la revue 1 :/,
       /idée[^\n]*n'entre jamais dans ces tableaux/i,

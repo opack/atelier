@@ -1,7 +1,7 @@
 // Review of a chantier: code that counts, whether the recorded review still covers it, set-reviewed.
 // Pure functions: no access to the disk, git or the environment.
 
-import { matchesAny, specStatus } from './common.mjs'
+import { matchesAny, specStatus, FIXED_NAMES } from './common.mjs'
 import { parseReviewPoints, reviewPointProblems } from './review-points.mjs'
 import { planSlices, sliceState } from './slices.mjs'
 import { declaredSliceTdd, testDrivenPhase } from './tdd.mjs'
@@ -12,7 +12,7 @@ import { declaredSliceTdd, testDrivenPhase } from './tdd.mjs'
 // documents and the atelier state. `.claude/**` is not free here, so that checks and hooks
 // cannot be weakened after the review, whatever the free path patterns. Tests count as code.
 export function reviewCodeFiles(files, config) {
-  const ignoredPaths = [...config.freePaths, `${config.chantiersDir}/**`, '.atelier/**']
+  const ignoredPaths = [...config.freePaths, `${config.workItemsDir}/**`, '.atelier/**']
   return files.filter((file) => matchesAny(file, ['.claude/**'], config.ignoreCase) || !matchesAny(file, ignoredPaths, config.ignoreCase))
 }
 
@@ -54,7 +54,7 @@ export function reviewState(facts) {
 
 // Why `atelier set-reviewed` is refused, or null. `context` = { chantier, uncommittedCode (code
 // files changed and not committed), specUncommitted, changedTests (frozen tests changed since
-// tests_commit) }. The points of `chantier.revue` (working copy of revue.md) must all be treated.
+// tests_commit) }. The points of `chantier.revue` (working copy of review.md) must all be treated.
 // `sliceBaseIsAncestor` is false when `slice_base` is no longer an ancestor of HEAD;
 // `sliceCodeFiles` are the code files committed since the start of the current slice, or null
 // when the review is not that of a slice of a chantier with several slices.
@@ -83,7 +83,7 @@ export function setReviewedRefusal({ chantier, uncommittedCode, specUncommitted,
   }
   const pointProblems = reviewPointProblems(parseReviewPoints(chantier.revue))
   if (pointProblems.length) {
-    return `revue.md a des points sans traitement ou mal formés :\n${pointProblems.map((problem) => `- ${problem}`).join('\n')}`
+    return `${FIXED_NAMES.review} a des points sans traitement ou mal formés :\n${pointProblems.map((problem) => `- ${problem}`).join('\n')}`
   }
   return null
 }
@@ -94,7 +94,7 @@ export function setReviewedRefusal({ chantier, uncommittedCode, specUncommitted,
 // `reviewed_commit`.
 export function setReviewedUpdate(chantier, head) {
   const { model, slice, sliceCount } = sliceState(chantier)
-  const commitHint = (label) => `Commite la spec et revue.md : docs(chantiers): [${chantier.id}] review ${label}`
+  const commitHint = (label) => `Commite la spec et ${FIXED_NAMES.review} : ${FIXED_NAMES.commitScope}: [${chantier.id}] review ${label}`
   if (model === 'sliced' && slice !== 'chantier') {
     if (slice < sliceCount) {
       // The TDD declared by the plan for the next slice applies; undeclared, the chantier's.

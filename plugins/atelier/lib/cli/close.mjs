@@ -2,7 +2,7 @@
 
 import { closeProblems, isReviewExempt, setStatusRefusal } from '../close.mjs'
 import { hasIntegrationBranch } from '../integration.mjs'
-import { toProjectRelativePath } from '../common.mjs'
+import { toProjectRelativePath, FIXED_NAMES } from '../common.mjs'
 import { childrenOf, openChildren } from '../relations.mjs'
 import { reviewCodeFiles } from '../review.mjs'
 import { runChecksOnce } from './checks.mjs'
@@ -35,7 +35,7 @@ function closeCheckProblems(projectRoot, config, chantier) {
   let uncommittedCode = []
   let uncommittedError = null
   let revueUncommitted = false
-  const revuePath = chantierFilePath(projectRoot, chantier, 'revue.md')
+  const revuePath = chantierFilePath(projectRoot, chantier, FIXED_NAMES.review)
   try {
     const uncommitted = uncommittedFiles(projectRoot)
     uncommittedCode = reviewCodeFiles(uncommitted, config)

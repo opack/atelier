@@ -11,7 +11,7 @@ function epicRepository(option = 'yes') {
   git(directory, 'switch', '-q', '-c', EPIC_BRANCH)
   writeChantier(directory, { id: 'EPIC-1', relations: { integration_branch: option }, files: epicPlan })
   git(directory, 'add', '-A')
-  commit(directory, 'docs(chantiers): [EPIC-1] plan')
+  commit(directory, 'docs(work-items): [EPIC-1] plan')
   return directory
 }
 
@@ -119,7 +119,7 @@ describe('dependencies and the integration branch', () => {
     git(directory, 'switch', '-q', '-c', 'feat/FEAT-5-x', EPIC_BRANCH)
     writeChantier(directory, { id: 'FEAT-5', tdd: 'no', relations: { rel_parent: 'EPIC-1' } })
     git(directory, 'add', '-A')
-    commit(directory, 'docs(chantiers): [FEAT-5] spec')
+    commit(directory, 'docs(work-items): [FEAT-5] spec')
     git(directory, 'switch', '-q', '-c', 'feat/FEAT-2-x', EPIC_BRANCH)
     writeChantier(directory, { id: 'FEAT-2', tdd: 'no', relations: { rel_parent: 'EPIC-1', rel_depends_on: 'FEAT-5' } })
     commitFiles(directory, { 'src/two.mjs': 'export const two = 2\n' }, 'feat(two): [FEAT-2] code')
@@ -162,7 +162,7 @@ describe('dependencies and the integration branch', () => {
 describe('next step of an EPIC with an integration branch', () => {
   const epic = (data = {}) => ({
     id: 'EPIC-1',
-    directory: '/p/docs/chantiers/EPIC-1-x',
+    directory: '/p/docs/work-items/EPIC-1-x',
     spec: { data: { status: 'signed', type: 'EPIC', tdd: 'no', integration_branch: 'yes', ...data }, body: '# x\n' },
     files: ['spec.md', 'plan.md'],
     plan: '# Plan\n',

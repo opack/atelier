@@ -14,7 +14,7 @@ export function commandCheckProcess() {
   const missing = checkProcessProblems(
     readFileSync(join(pluginRoot, 'templates', 'process.md'), 'utf8'),
     existsSync(claudePath) ? readFileSync(claudePath, 'utf8') : null,
-    loadConfig(projectRoot)?.chantiersDir,
+    loadConfig(projectRoot)?.workItemsDir,
   )
   if (missing.length === 0) {
     console.log('Section « Process (atelier) » du CLAUDE.md à jour.')

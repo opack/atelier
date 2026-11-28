@@ -1,7 +1,7 @@
 // Write guard: which writes to the spec and the code the process allows at each phase.
 // Pure functions: no access to the disk, git or the environment.
 
-import { matchesAny, specStatus } from './common.mjs'
+import { matchesAny, specStatus, FIXED_NAMES } from './common.mjs'
 import { INTEGRATION_FIELD } from './integration.mjs'
 import { parseAmendments } from './spec.mjs'
 import { testDrivenPhase } from './tdd.mjs'
@@ -100,7 +100,7 @@ export function decideWrite(context) {
       reason: `atelier : « ${relativePath} » fait partie de l’état d’atelier ; seuls l’utilisateur et la commande atelier le modifient (débrayage : /atelier:off). Si un changement est nécessaire, demande-le à l’utilisateur.`,
     }
   }
-  if (matches([`${config.chantiersDir}/**`]) && matches(['spec.md'])) {
+  if (matches([`${config.workItemsDir}/**`]) && matches([FIXED_NAMES.spec])) {
     const refusal = specWriteRefusal(toolName, existingSpec, proposedSpec, committedSpec ?? null, committedSpecError ?? null)
     if (refusal) {
       return { allowed: false, reason: refusal }

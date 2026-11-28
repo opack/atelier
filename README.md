@@ -79,8 +79,8 @@ Identifiants : `<TYPE>-<numéro>`, avec un compteur unique par projet (qui conti
 | `/atelier:write-tests [raison]` | TDD, étapes 1 à 3, pour la tranche en cours : tests écrits depuis ses critères d'acceptation, **aucune implémentation**, échec vérifié, relecture, commit puis gel des tests. Relançable pour rouvrir des tests figés (cas oublié, test faux, spec amendée). |
 | `/atelier:build` | TDD, étapes 4 et 5, pour la tranche en cours : implémentation jusqu'à ce que tout passe **sans modifier les tests**, vérification anti-surapprentissage par un sous-agent indépendant, commit après validation. |
 | `/atelier:status` | Où en est le chantier (tranche en cours comprise) et quelle est la prochaine étape. |
-| `/atelier:review` | Revue indépendante de la tranche par un sous-agent, traitement de chaque point, autant de revues que nécessaire, puis ta validation, qui fait passer à la tranche suivante ; après la dernière, revue transversale du chantier et enregistrement du commit revu (`revue.md`). |
-| `/atelier:close` | Vérifie que toutes les tranches ont été revues et que le code clôturé est celui qui a été relu, puis `bilan.md`, ton verdict, proposition de PR. |
+| `/atelier:review` | Revue indépendante de la tranche par un sous-agent, traitement de chaque point, autant de revues que nécessaire, puis ta validation, qui fait passer à la tranche suivante ; après la dernière, revue transversale du chantier et enregistrement du commit revu (`review.md`). |
+| `/atelier:close` | Vérifie que toutes les tranches ont été revues et que le code clôturé est celui qui a été relu, puis `report.md`, ton verdict, proposition de PR. |
 | `/atelier:list [demande]` | Liste les chantiers (arbre courant et autres branches) avec statut et étape, filtrés selon ta demande (« les FIX en cours », « les enfants d'EPIC-17 »). |
 | `/atelier:open <ID>` | Ouvre le dossier d'un chantier de l'arbre courant dans l'explorateur de fichiers et donne son chemin. |
 | `/atelier:off <raison>` | Débrayage d'urgence de production : autorise le code sans spec, tracé. |
@@ -109,7 +109,7 @@ Un test oublié ou réellement faux se rouvre explicitement (`/atelier:write-tes
 - **Avant de terminer** : pendant l'implémentation, refuse tout test modifié depuis son gel (même par une commande shell ou un commit) ; signale une fois du code modifié sans chantier signé (écriture par le shell) ; si du code a changé hors des chemins libres, lance les contrôles de `.claude/atelier.json`, sauf sur un état déjà passé au vert, et l'agent continue tant qu'ils échouent. Si l'agent bute sans rien changer, il est autorisé à s'arrêter et l'échec t'est montré. Pendant l'écriture des tests, des tests rouges sont attendus : rien n'est lancé.
 - **Au démarrage d'une session** : rappelle le chantier actif, son statut, sa tranche en cours, l'état de sa revue et la prochaine étape.
 
-Chaque point de relecture porte un identifiant stable (`RB1`/`RD1` en revue, `SB1`/`SD1` sur la spec, `OB1`/`OD1` pour le surapprentissage), numéroté sur tout le chantier par `atelier review-ids`. Chaque point arrive avec son bilan : coût de la correction, coût de la non-correction (échec silencieux ou bruyant dans l'usage réel du projet) et verdict, avec l'option la moins chère quand la correction est disproportionnée. Une relance après correction ne retient un point sur du code inchangé que s'il est bloquant ; le reste devient une idée, sans traitement exigé. `atelier set-reviewed` refuse d'enregistrer une revue tant qu'un point de `revue.md` n'a pas de traitement consigné (corrigé, écarté, reporté…).
+Chaque point de relecture porte un identifiant stable (`RB1`/`RD1` en revue, `SB1`/`SD1` sur la spec, `OB1`/`OD1` pour le surapprentissage), numéroté sur tout le chantier par `atelier review-ids`. Chaque point arrive avec son bilan : coût de la correction, coût de la non-correction (échec silencieux ou bruyant dans l'usage réel du projet) et verdict, avec l'option la moins chère quand la correction est disproportionnée. Une relance après correction ne retient un point sur du code inchangé que s'il est bloquant ; le reste devient une idée, sans traitement exigé. `atelier set-reviewed` refuse d'enregistrer une revue tant qu'un point de `review.md` n'a pas de traitement consigné (corrigé, écarté, reporté…).
 
 La clôture (`atelier close-check`, `atelier set-status done`) refuse si un point de revue est encore ouvert, si une tranche du plan n'a pas été revue, si la revue du chantier manque, si du code a été commité depuis la revue, si la spec a été amendée depuis, ou si le commit revu n'est plus un ancêtre de `HEAD`.
 
@@ -118,12 +118,12 @@ Les hooks ne font rien dans un projet sans `.claude/atelier.json`. Ce sont des g
 ## Dossier de chantier
 
 ```text
-docs/chantiers/<ID>-<slug>/
+docs/work-items/<ID>-<slug>/
   spec.md        intention signée (template selon le type)
   plan.md        conception, tranches
   decisions.md   journal tenu pendant le chantier
-  revue.md       revues (par tranche, puis du chantier) : points et leur traitement
-  bilan.md       synthèse finale + verdict de revue : l'historique du chantier
+  review.md      revues (par tranche, puis du chantier) : points et leur traitement
+  report.md      synthèse finale + verdict de revue : l'historique du chantier
 ```
 
 L'état du chantier vit dans l'en-tête de `spec.md` (`status: draft | signed | done | abandoned`). Supprimer le plugin ne fait rien perdre.

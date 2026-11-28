@@ -1,8 +1,9 @@
 import { describe, it } from 'node:test'
 import assert from 'node:assert/strict'
-import { readFileSync, readdirSync } from 'node:fs'
+import { readFileSync } from 'node:fs'
 import { dirname, join, posix, relative, sep } from 'node:path'
 import { fileURLToPath } from 'node:url'
+import { mjsFiles } from './helpers.mjs'
 import { CHANTIER_TYPES } from '../lib/common.mjs'
 import { CRITERION_ID, FINAL_TAG } from '../lib/criteria.mjs'
 
@@ -15,14 +16,6 @@ const MAX_LINES = 400
 // Criterion prefixes retired by TEC-37: a test name that still cites one is refused.
 const RETIRED_CRITERION_ID = /\b(?:CA|V)-\d+\b/
 const CHANTIER_ID = new RegExp(`\\b(?:${CHANTIER_TYPES.join('|')})-\\d+\\b`)
-
-function mjsFiles(directory) {
-  return readdirSync(directory, { withFileTypes: true }).flatMap((entry) => {
-    const path = join(directory, entry.name)
-    if (entry.isDirectory()) return mjsFiles(path)
-    return entry.name.endsWith('.mjs') ? [path] : []
-  })
-}
 
 // files: [{ path, text }] → paths over MAX_LINES lines (a final newline does not count as a line).
 function oversizedFiles(files) {

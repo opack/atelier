@@ -28,7 +28,7 @@ describe('numbering the review points', () => {
     assert.deepEqual(nextReviewIds(noFiles), { next: allOnes, open: [] })
   })
 
-  it('un revue.md sans point donne RB1 et RD1, sans point ouvert [TEC-15 AC-2]', () => {
+  it('un review.md sans point donne RB1 et RD1, sans point ouvert [TEC-15 AC-2]', () => {
     for (const revue of [revueOf([{ title: 'Revue : tranche 1 : 2026-11-21' }]), revueOf([{ title: 'Revue : tranche 1 : 2026-11-21', blocking: [['Aucun', '', '']], discuss: [['aucun.', '', '']] }])]) {
       assert.deepEqual(nextReviewIds({ ...noFiles, revue }), { next: allOnes, open: [] })
     }
@@ -63,7 +63,7 @@ describe('numbering the review points', () => {
     ])
   })
 
-  it('atelier review-ids --json lit revue.md, spec.md et decisions.md du chantier actif [TEC-15 AC-10]', () => {
+  it('atelier review-ids --json lit review.md, spec.md et decisions.md du chantier actif [TEC-15 AC-10]', () => {
     const directory = makeRepository('main')
     git(directory, 'switch', '-q', '-c', 'tec/TEC-30-x')
     const revue = revueOf([
@@ -73,10 +73,10 @@ describe('numbering the review points', () => {
     writeChantier(directory, {
       id: 'TEC-30',
       body: `${completeBodies.TEC}\n## Amendements\n- 2026-11-21 : précisé (SD2 de la relecture de spec)\n`,
-      files: { 'revue.md': revue, 'decisions.md': '# Décisions\n\n- OB1 accepté : coût.\n' },
+      files: { 'review.md': revue, 'decisions.md': '# Décisions\n\n- OB1 accepté : coût.\n' },
     })
     git(directory, 'add', '-A')
-    commit(directory, 'docs(chantiers): [TEC-30] spec')
+    commit(directory, 'docs(work-items): [TEC-30] spec')
     assert.deepEqual(JSON.parse(atelierOk(directory, 'review-ids', '--json')), {
       next: { RB: 3, RD: 2, SB: 1, SD: 3, OB: 2, OD: 1 },
       open: [{ id: 'RB2', title: 'Deux', section: 'Revue : tranche 2 : 2026-11-22' }],
