@@ -2,7 +2,7 @@
 id: TEC-37
 type: TEC
 title: Préfixe AC pour les critères d'acceptation
-status: signed
+status: done
 tdd: yes
 created_at: 2026-11-26
 signed_by: Opack
@@ -14,6 +14,7 @@ slice_base: 5cb70e5eaad914419d3f953737a0d33328c181d1
 slice_tdd: 
 last_slice: 3
 reviewed_commit: afc37e5bd6decac40b172c28a6a7266f3190dfdb
+done_at: 2026-11-28
 ---
 
 # TEC-37 Préfixe AC pour les critères d'acceptation
