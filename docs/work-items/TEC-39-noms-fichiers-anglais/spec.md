@@ -2,7 +2,7 @@
 id: TEC-39
 type: TEC
 title: Noms de fichiers et de dossiers des chantiers en anglais
-status: signed
+status: done
 tdd: yes
 created_at: 2026-11-27
 signed_by: Opack
@@ -14,6 +14,7 @@ slice: chantier
 slice_base: d4bcc8439fd468638a7da31f2137350b5751afad
 last_slice: 5
 reviewed_commit: 7e874b4015241b4aab197a6355ef43e84d127cd6
+done_at: 2026-11-28
 ---
 
 # TEC-39 Noms de fichiers et de dossiers des chantiers en anglais
