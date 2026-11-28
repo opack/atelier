@@ -48,3 +48,7 @@ Une décision qui dépasse le chantier (choix de lib, convention, architecture) 
 - OD6 (la convention `FIXED_NAMES` de CLAUDE.md disait « jamais en dur » sans préciser « dans le code ») : corrigé, « lus ou écrits par le code … jamais en dur dans `lib/` ».
 - OD7 (le test AC-5 cherche les noms tels quels et ne couvre ni `CLAUDE.md` ni `.claude/atelier.json`) : pas de réouverture ; la vérification du commit de migration (tranche 5) ajoute `grep -rniE 'chantiersDir|docs/chantiers|docs\(chantiers|revue\\?\.md|bilan\\?\.md' CLAUDE.md .claude/`, qui doit être vide.
 - Skills `list` et `open` (FEAT-35) : aucun ancien nom, rien à reprendre (le plan les annonçait à reprendre en tranche 3).
+
+## 2026-11-28 : tranche 4, note de mise à jour vers 0.11
+
+La note de rupture des pages Configuration et Installation s'intitule « Mise à jour vers 0.11 » (projets en 0.10 ou avant), et non « depuis 0.8 » comme le dit la spec : `main` est déjà en 0.10.0 (TEC-37). Écarté : garder « 0.8 », qui annoncerait une version déjà dépassée. L'AC-8 et le bloc « Site » de la spec sont à amender (0.9.0 → 0.11.0) avant la tranche 5. Le numéro de la note est un titre, il n'est pas lu dans `plugin.json`.

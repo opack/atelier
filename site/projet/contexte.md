@@ -8,7 +8,7 @@ Le `CLAUDE.md` ne peut pas tout porter. Le reste du contexte se range selon sa p
 |---|---|---|---|
 | Règles du projet | `CLAUDE.md`, `.claude/rules/` | Oui (git) | Conventions, interdits, commandes |
 | Piège durable | `.claude/memory/` (versionné) | Oui | « Le warning AudioContext est connu, ne pas refactorer » |
-| Historique d’un chantier | `docs/chantiers/<ID>/` | Oui | Spec, décisions, bilan |
+| Historique d’un chantier | `docs/work-items/<ID>/` | Oui | Spec, décisions, bilan |
 | Décision d’architecture | `docs/decisions/NNN-titre.md` | Oui | Choix d’une bibliothèque |
 | Préférences personnelles | `CLAUDE.local.md`, mémoire utilisateur | Non | Shell préféré |
 

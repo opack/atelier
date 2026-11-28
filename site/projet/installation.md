@@ -48,7 +48,7 @@ Dans une session Claude Code ouverte sur le répertoire du projet (les commandes
 `init` fait l’état des lieux, puis, après votre accord :
 
 1. **Configure les contrôles** dans `.claude/atelier.json` à partir de vos scripts (types, lint, tests). Il vérifie que la commande de tests teste vraiment quelque chose. Ensuite, ce fichier est le vôtre : l’agent peut le créer, pas le modifier.
-2. **Crée** `docs/chantiers/` et `docs/decisions/`.
+2. **Crée** `docs/work-items/` et `docs/decisions/`.
 3. **Ajoute** `.atelier/` au `.gitignore` (fichier local du débrayage).
 4. **Ajoute** une section « Process » au `CLAUDE.md`.
 5. **Déclare le plugin** dans `.claude/settings.json` : toute personne qui ouvre le projet se voit proposer atelier (sauf en session cloud, voir plus haut).
@@ -87,6 +87,15 @@ Cette version remplace, pour la session, le plugin installé du même nom.
 
 ## Retour arrière
 
+## Mise à jour vers 0.11
+
+Rupture pour tout projet en 0.10 ou avant : les fichiers de chantier changent de nom. À faire une fois, puis à commiter :
+
+1. renommez le dossier et les fichiers avec `git mv` : `docs/chantiers/` en `docs/work-items/`, puis, dans chaque chantier, `revue.md` en `review.md` et `bilan.md` en `report.md` ;
+2. dans `.claude/atelier.json`, renommez la clé `chantiersDir` en `workItemsDir` (une clé `chantiersDir` restante est ignorée sans message) ;
+3. dans le `CLAUDE.md` du projet, remplacez à la main la ligne « Process (atelier) » : `/atelier:init` ajoute la nouvelle sans retirer l'ancienne ;
+4. les commits de chantier utilisent désormais le scope `docs(work-items)` au lieu de `docs(chantiers)`.
+
 **Pour désactiver atelier** dans un projet : supprimez `.claude/atelier.json`. Les hooks ne font alors plus rien.
 
 **Pour le retirer complètement** :
@@ -97,4 +106,4 @@ Cette version remplace, pour la session, le plugin installé du même nom.
 4. retirez la ligne `.atelier/` du `.gitignore`, et supprimez le dossier `.atelier/` ;
 5. désinstallez le plugin : `claude plugin uninstall atelier@atelier`.
 
-`docs/chantiers/` et `docs/decisions/` restent : c’est l’historique du projet, de simples fichiers Markdown.
+`docs/work-items/` et `docs/decisions/` restent : c’est l’historique du projet, de simples fichiers Markdown.

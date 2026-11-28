@@ -40,7 +40,7 @@ Il s’exécute quand l’agent s’apprête à rendre la main.
 1. **Phase tests (TDD)** : aucun contrôle, des tests rouges sont attendus.
 2. **Phase implémentation (TDD)** : si un test figé a été modifié depuis `tests_commit`, y compris par le shell ou par un commit, le tour est bloqué.
 3. **Code modifié sans chantier signé** : du code changé hors des chemins libres, sans débrayage (typiquement par le shell), bloque le tour **une fois** et l’agent doit vous le signaler. Un même état de l’arbre de travail n’est signalé qu’une fois.
-4. **Contrôles du projet** (`checks`) : lancés seulement si du code a changé hors des chemins libres, de `chantiersDir` et de `.atelier/`, **et** si cet état n’est pas déjà passé au vert (par ce hook, ou par `atelier checks`, `close-check` ou `set-status done`). Rouge : l’agent continue.
+4. **Contrôles du projet** (`checks`) : lancés seulement si du code a changé hors des chemins libres, de `workItemsDir` et de `.atelier/`, **et** si cet état n’est pas déjà passé au vert (par ce hook, ou par `atelier checks`, `close-check` ou `set-status done`). Rouge : l’agent continue.
 5. **Anti-boucle** : si l’agent bute sans rien changer à l’arbre de travail depuis le blocage précédent, il est autorisé à s’arrêter, et l’échec vous est montré **une fois**. Les contrôles ne sont pas relancés sur un état connu comme rouge. Tant que l’agent fait progresser le code, il continue d’itérer.
 
 En cas d’erreur, ce hook **ne bloque pas**, mais le signale.
@@ -55,7 +55,7 @@ Créé par `/atelier:init`, puis modifié **par vous** : l’agent ne peut pas l
 
 ```json
 {
-  "chantiersDir": "docs/chantiers",
+  "workItemsDir": "docs/work-items",
   "decisionsDir": "docs/decisions",
   "checks": [
     { "name": "types", "command": "npm run typecheck" },
@@ -68,13 +68,22 @@ Créé par `/atelier:init`, puis modifié **par vous** : l’agent ne peut pas l
 
 | Clé | Défaut | Rôle |
 |---|---|---|
-| `chantiersDir` | `docs/chantiers` | Dossier des chantiers. |
+| `workItemsDir` | `docs/work-items` | Dossier des chantiers. |
 | `decisionsDir` | `docs/decisions` | Dossier des ADR. |
 | `checks` | `[]` | Contrôles lancés en fin de tour, dans l’ordre. |
 | `checkTimeoutSeconds` | `300` | Durée maximale d’un contrôle. |
 | `freePaths` | `docs/**`, `.claude/**` (sauf `atelier.json`), `CLAUDE.md`, `README.md`, `.gitignore` | Modifiables sans chantier signé. |
 | `sensitivePaths` | `.env`, `.env.*`, `*.pem`, `*.key`, `**/secrets/**` | Jamais modifiables par l’agent. |
 | `testPaths` | `*.test.*`, `*.spec.*`, `*.snap`, `**/__tests__/**`, `**/__snapshots__/**`, `test/**`, `tests/**`, `e2e/**` | Ce qui compte comme test pour le TDD. |
+
+## Mise à jour vers 0.11
+
+Rupture pour tout projet en 0.10 ou avant : les fichiers de chantier changent de nom. À faire une fois, puis à commiter :
+
+1. renommez le dossier et les fichiers avec `git mv` : `docs/chantiers/` en `docs/work-items/`, puis, dans chaque chantier, `revue.md` en `review.md` et `bilan.md` en `report.md` ;
+2. dans `.claude/atelier.json`, renommez la clé `chantiersDir` en `workItemsDir` (une clé `chantiersDir` restante est ignorée sans message) ;
+3. dans le `CLAUDE.md` du projet, remplacez à la main la ligne « Process (atelier) » : `/atelier:init` ajoute la nouvelle sans retirer l'ancienne ;
+4. les commits de chantier utilisent désormais le scope `docs(work-items)` au lieu de `docs(chantiers)`.
 
 ## Modèle et effort des sous-agents
 

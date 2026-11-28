@@ -10,13 +10,13 @@ Format `<TYPE>-<numéro>` : `FEAT-412`, `FIX-431`, `TEC-437`.
 
 - Le **compteur est unique par projet**, tous types confondus. `FIX-431` peut suivre `FEAT-430`.
 - Sans identifiant fourni, `/atelier:new` récupère d’abord le remote (`git fetch`), puis prend le numéro suivant le plus grand déjà utilisé, y compris dans l’historique git de toutes les branches (les anciens préfixes comme `FEA-26` ou `BUG-421` comptent).
-- Le commit du brouillon (`docs(chantiers): [<ID>] spec draft`), poussé dès l’ouverture, **réserve le numéro** : les autres le voient après leur propre `git fetch`. Un numéro réservé reste pris, même si le chantier est abandonné ou renuméroté.
+- Le commit du brouillon (`docs(work-items): [<ID>] spec draft`), poussé dès l’ouverture, **réserve le numéro** : les autres le voient après leur propre `git fetch`. Un numéro réservé reste pris, même si le chantier est abandonné ou renuméroté.
 
 ## Partout le même identifiant
 
 | Où | Format | Exemple |
 |---|---|---|
-| Dossier | `docs/chantiers/<ID>-<slug>/` | `docs/chantiers/FIX-431-reconnexion/` |
+| Dossier | `docs/work-items/<ID>-<slug>/` | `docs/work-items/FIX-431-reconnexion/` |
 | Branche | `<type>/<ID>-<slug>` | `fix/FIX-431-reconnexion` |
 | Commits | `<prefix>(<scope>): [<ID>] <description>` | `fix(sync): [FIX-431] disable network in background` |
 | PR | `[<ID>] <titre>` | `[FIX-431] Reconnexion après mise en veille` |
@@ -24,7 +24,7 @@ Format `<TYPE>-<numéro>` : `FEAT-412`, `FIX-431`, `TEC-437`.
 
 Le type de chantier est indépendant du préfixe de commit : un chantier `TEC` peut produire des commits `fix(ci)` ou `feat(envelopes)`.
 
-Pour parcourir les chantiers du projet sans fouiller `docs/chantiers/`, `/atelier:list` les liste (arbre courant et autres branches) avec leur statut et leur étape, et `/atelier:open <ID>` ouvre le dossier d’un chantier de l’arbre courant.
+Pour parcourir les chantiers du projet sans fouiller `docs/work-items/`, `/atelier:list` les liste (arbre courant et autres branches) avec leur statut et leur étape, et `/atelier:open <ID>` ouvre le dossier d’un chantier de l’arbre courant.
 
 ## Le chantier actif
 

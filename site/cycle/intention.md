@@ -18,7 +18,7 @@
 3. Il remplit ce qu’il peut **sans rien inventer**, et ne vous interroge que sur les manques.
 4. Il vous demande si le chantier se fait en **TDD**.
 5. `atelier check-spec` vérifie la complétude.
-6. **Commit du brouillon** : la spec est commitée seule (`docs(chantiers): [<ID>] spec draft`) puis poussée, sauf si vous refusez le push. Jamais sur la branche par défaut. Le brouillon ne se perd pas avec la session, et le commit poussé **réserve l’identifiant** : après un `git fetch`, `atelier next-id` le voit, quel que soit le nom de la branche distante. Chaque retouche du brouillon est commitée et poussée de la même façon.
+6. **Commit du brouillon** : la spec est commitée seule (`docs(work-items): [<ID>] spec draft`) puis poussée, sauf si vous refusez le push. Jamais sur la branche par défaut. Le brouillon ne se perd pas avec la session, et le commit poussé **réserve l’identifiant** : après un `git fetch`, `atelier next-id` le voit, quel que soit le nom de la branche distante. Chaque retouche du brouillon est commitée et poussée de la même façon.
 
 ## Les questions : seulement sur les manques
 
@@ -74,4 +74,4 @@ C’est **votre décision**, obligatoire avant signature (`tdd: yes | no`). atel
 
 Copiez le [template](../reference/templates) du type, remplissez-le, puis demandez à Claude :
 
-> Lis `docs/chantiers/<ID>/spec.md`. Ne pose des questions que sur ce qui manque, est imprécis, invérifiable ou contredit par le code. Ne réécris pas ce qui est déjà bon.
+> Lis `docs/work-items/<ID>/spec.md`. Ne pose des questions que sur ce qui manque, est imprécis, invérifiable ou contredit par le code. Ne réécris pas ce qui est déjà bon.
