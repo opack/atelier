@@ -19,7 +19,7 @@ La revue doit être enregistrée et à jour (`/atelier:status` le dit). Pour un 
 `bilan.md` se lit seul. Il contient :
 
 1. **Résumé** en trois lignes.
-2. **Livré vs spécifié** : chaque CA, son statut, le test qui le couvre.
+2. **Livré vs spécifié** : chaque AC, son statut, le test qui le couvre.
 3. **Choix techniques** structurants.
 4. **Éléments de code principaux** : ce qu’un nouveau venu doit lire en premier.
 5. **Pistes écartées**, et pourquoi. C’est ce qui évite de refaire le chemin.

@@ -63,3 +63,9 @@ Une décision qui dépasse le chantier (choix de lib, convention, architecture) 
 - Contexte : la tranche 2 (TDD : oui) ne livre que des documents de `docs/chantiers/` ; `set-reviewed` ne compte comme code ni ce dossier ni, en TDD, les tests : il refuse « tranche vide ». Revue 3 sans point, validée par Didier le 2026-11-28.
 - Écarté : ouvrir d'abord un FIX, parce qu'il casserait l'enchaînement TEC-37, TEC-39, REF ; déclarer la tranche « TDD : non » après coup, parce que ses tests sont figés.
 - Conséquence : en-tête écrit à la main comme `set-reviewed` l'aurait fait (`slice: 3`, `slice_base` sur le commit revu consigné, `tests_commit` vidé, `slice_tdd: no` d'après le plan). Suite à noter au bilan : `set-reviewed` doit accepter une tranche TDD dont le livrable est un document de chantier, ou `check-plan` doit le signaler à l'étape plan.
+
+## 2026-11-28 : tranche 3, formes d'écriture retenues
+- Contexte : textes, site et templates migrés en `AC`.
+- Décision : le nom d'un test se termine par l'étiquette `[<ID> AC-x]` dans `write-tests`, `site/cycle/tests.md` et `site/fondations/chantier.md` (SD15) ; les templates `spec-tec.md` et `spec-ref.md` reçoivent la ligne de format `AC-1 : …` (partie templates du CA-6 d'EPIC-17, SD7) ; `amend` et la page Amendement ne parlent plus de « points de vérification » pour un TEC. Un identifiant cité depuis un autre chantier s'écrit `FEAT-12/AC-2`, comme les suites (`FIX-22/F1`), et le site ne mentionne plus les anciennes formes `CA-n` et `V-n` : choix de Didier, spec amendée le 2026-11-28.
+- Écarté : numéroter les revues à la suite sur tout le chantier, parce que le template `revue.md` les numérote dans leur portée ; la section de la revue de la tranche 2 est renommée « Revue 1 : tranche 2 ».
+- Conséquence : version 0.10.0.

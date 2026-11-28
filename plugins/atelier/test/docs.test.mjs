@@ -265,3 +265,47 @@ describe('EPIC with an integration branch in the skills, the agent, the template
     assert.match(repositoryText('site/cycle/revue.md'), /revue d['’]ensemble/)
   })
 })
+
+describe('acceptance criteria prefix in the texts and the site', () => {
+  const repositoryRoot = fileURLToPath(new URL('../../../', import.meta.url))
+  const repositoryText = (relativePath) => readFileSync(join(repositoryRoot, relativePath), 'utf8')
+  const filesUnder = (relativePath, keep) => readdirSync(join(repositoryRoot, relativePath), { withFileTypes: true }).flatMap((entry) => {
+    const path = `${relativePath}/${entry.name}`
+    if (entry.isDirectory()) return entry.name.startsWith('.') || entry.name === 'node_modules' ? [] : filesUnder(path, keep)
+    return keep(path) ? [path] : []
+  })
+
+  it('templates, skills, agents, lib, hooks, bin, CLAUDE.md, README.md et site ne citent plus l’ancien préfixe [TEC-37 AC-6]', () => {
+    const retired = [/\bCA\b/, /CA-\d/, /\bV-\d/]
+    const files = [
+      ...['templates', 'skills', 'agents', 'lib', 'hooks', 'bin'].flatMap((directory) => filesUnder(`plugins/atelier/${directory}`, () => true)),
+      'CLAUDE.md',
+      'README.md',
+      ...filesUnder('site', (path) => path.endsWith('.md')),
+    ]
+    assert.ok(['plugins/atelier/bin/atelier', 'site/cycle/tests.md', 'site/reference/nomenclature.md', 'site/reference/glossaire.md'].every((path) => files.includes(path)), 'les dossiers sont parcourus')
+    const found = files.flatMap((path) => repositoryText(path).split('\n').flatMap((line, index) =>
+      retired.some((pattern) => pattern.test(line)) ? [`${path}:${index + 1}: ${line.trim()}`] : []))
+    assert.deepEqual(found, [])
+  })
+
+  it('la page de nomenclature existe, figure dans la barre latérale Référence, recense chaque identifiant et donne la forme citée depuis un autre chantier [TEC-37 AC-7]', () => {
+    const page = repositoryText('site/reference/nomenclature.md')
+    const rows = page.split('\n').filter((line) => line.startsWith('| ') && !line.startsWith('| Identifiant'))
+    for (const identifier of ['`TYPE-n`', '`AC-n`', '`SB`', '`SD`', '`OB`', '`OD`', '`RB`', '`RD`', 'Tranche N', 'Revue N']) {
+      assert.ok(rows.some((row) => row.split('|')[1].includes(identifier)), identifier)
+    }
+    assert.match(page, /`FEAT-12\/AC-2`/)
+    const config = readdirSync(join(repositoryRoot, 'site/.vitepress')).find((name) => /^config\.[mc]?[jt]s$/.test(name))
+    const reference = repositoryText(`site/.vitepress/${config}`).split(/text: 'Référence'/).at(-1)
+    assert.match(reference, /link: '\/reference\/nomenclature'/)
+  })
+
+  it('les entrées « AC (critère d’acceptation) » et « Point de relecture » du glossaire renvoient à la nomenclature [TEC-37 AC-7]', () => {
+    const glossary = repositoryText('site/reference/glossaire.md').split('\n')
+    for (const term of ['**AC (critère d’acceptation)**', '**Point de relecture**']) {
+      const entry = glossary.find((line) => line.startsWith(`| ${term}`)) ?? ''
+      assert.match(entry, /\]\(\.\/nomenclature\)/, term)
+    }
+  })
+})

@@ -68,7 +68,7 @@ Puis, **section par section**, pose des questions **uniquement** quand une secti
 Ne fais jamais confirmer ce qui est déjà écrit et correct. Les commentaires `<!-- -->` du template donnent les questions utiles par section. Pose au plus 5 questions à la fois, groupées, en citant la section.
 
 Règles d'écriture :
-- Critères d'acceptation numérotés `CA-1`, `CA-2`… au format « Étant donné …, quand …, alors … », chacun testable.
+- Critères d'acceptation numérotés `AC-1`, `AC-2`… au format « Étant donné …, quand …, alors … », chacun testable.
 - Laisse les commentaires du template en place : ils guident les relectures suivantes.
 - Ne tranche pas le périmètre à la place de l'utilisateur : propose, il décide.
 

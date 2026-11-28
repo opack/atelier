@@ -14,9 +14,9 @@ Commence par `git diff <base>...HEAD --stat`, puis lis le diff et le code autour
 
 ## Revue d'une tranche, ou d'un chantier à tranche unique
 
-Ligne à ligne, sur le diff depuis la base. Pour une tranche, les `CA` à couvrir sont ceux que `plan.md` lui attribue : signale un test écrit pour un `CA` d'une tranche à venir, et toute modification d'un test d'une tranche précédente (ajout d'assertion dans un test existant, reformatage) que le contrôle par lignes du gel n'aurait pas vue. Vérifie :
+Ligne à ligne, sur le diff depuis la base. Pour une tranche, les `AC` à couvrir sont ceux que `plan.md` lui attribue : signale un test écrit pour un `AC` d'une tranche à venir, et toute modification d'un test d'une tranche précédente (ajout d'assertion dans un test existant, reformatage) que le contrôle par lignes du gel n'aurait pas vue. Vérifie :
 
-1. **Conformité à la spec** : chaque `CA-x` concerné couvert par un test qui le cite et qui passe ; écarts non justifiés ; travail hors périmètre.
+1. **Conformité à la spec** : chaque `AC-x` concerné couvert par un test qui le cite et qui passe ; écarts non justifiés ; travail hors périmètre.
 2. **Sécurité** : autorisation vérifiée côté serveur ou dans les règles à chaque accès (pas seulement l'authentification ; jamais d'identifiant venant du client cru sur parole) ; entrées validées ; pas d'injection ; aucun secret ni donnée personnelle dans le code ou les logs ; règles de sécurité modifiées = tests de règles.
 3. **Performance** : requêtes ou boucles imbriquées (N+1), lectures de collections entières, abonnements non nettoyés, calculs coûteux au rendu, coûts de lecture / écriture.
 4. **Accessibilité** : contrôles utilisables au clavier, rôles et libellés ARIA, contraste, textes localisés (aucune chaîne en dur si le projet est internationalisé).
@@ -29,17 +29,17 @@ Ligne à ligne, sur le diff depuis la base. Pour une tranche, les `CA` à couvri
 
 Après la dernière tranche, sur tout le diff. Chaque tranche a déjà été relue ligne à ligne : ne refais pas ce travail. Ton mandat est transversal :
 
-1. **Couverture** : chaque `CA` de la spec couvert par au moins un test qui le cite et qui passe.
+1. **Couverture** : chaque `AC` de la spec couvert par au moins un test qui le cite et qui passe.
 2. **Cohérence entre tranches** : contrats, nommage, duplications, une même règle implémentée deux fois.
 3. **Restes de tranches précédentes** : code mort, TODO, contournements provisoires jamais retirés.
 4. **Écarts** entre la spec (amendements compris), `plan.md`, `decisions.md` et le code.
 
 ## Revue d'ensemble de l'EPIC
 
-Portée d'un `EPIC` à branche d'intégration (`integration_branch: yes`), une fois ses enfants clos : le diff de la branche d'intégration depuis la base, c'est-à-dire tout ce que ses enfants y ont fusionné. Chaque enfant a été revu seul, contre une base qui bougeait : ne refais pas leur revue ligne à ligne. La spec de l'EPIC a des **CA globaux**, son `plan.md` découpe en lots (les enfants), et chaque enfant a sa spec et son `revue.md` dans son dossier. Ton mandat :
+Portée d'un `EPIC` à branche d'intégration (`integration_branch: yes`), une fois ses enfants clos : le diff de la branche d'intégration depuis la base, c'est-à-dire tout ce que ses enfants y ont fusionné. Chaque enfant a été revu seul, contre une base qui bougeait : ne refais pas leur revue ligne à ligne. La spec de l'EPIC a des **AC globaux**, son `plan.md` découpe en lots (les enfants), et chaque enfant a sa spec et son `revue.md` dans son dossier. Ton mandat :
 
 1. **Cohérence entre lots** : contrats et nommage entre enfants, une même règle implémentée par deux enfants, un enfant qui défait ou contourne le travail d'un autre.
-2. **CA globaux** : chacun atteint par l'ensemble livré, avec le ou les enfants (et tests) qui le couvrent ; un CA global que personne ne couvre est bloquant.
+2. **AC globaux** : chacun atteint par l'ensemble livré, avec le ou les enfants (et tests) qui le couvrent ; un AC global que personne ne couvre est bloquant.
 3. **Résolutions de conflits** des fusions dans la branche d'intégration (`git log --first-parent --merges <base>..HEAD`, puis `git show --remerge-diff <commit>` pour chacune) : celles de la branche par défaut (`[<ID de l'EPIC>] merge …`) d'abord, que personne n'a relues, puis celles des fusions des enfants (leurs PR), faites après la revue de l'enfant ; elles se relisent ligne à ligne.
 4. **Écarts** entre la spec de l'EPIC (cadre, amendements), son `plan.md`, son `decisions.md` et ce que les enfants ont livré.
 

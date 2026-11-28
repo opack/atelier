@@ -8,10 +8,10 @@ la confrontation prévu / réalisé dans bilan.md. -->
 
 ## Lots
 <!-- Un lot = un chantier enfant à ouvrir (/atelier:new, avec rel_parent: {{ID}}), livrable seul.
-| Ordre | Lot | Type envisagé | Dépendances pressenties | CA globaux couverts |
+| Ordre | Lot | Type envisagé | Dépendances pressenties | AC globaux couverts |
 |---|---|---|---|---|
-| 1 | <lot> | FEAT | — | CA-1 |
-| 2 | <lot> | TEC | lot 1 | CA-2 | -->
+| 1 | <lot> | FEAT | — | AC-1 |
+| 2 | <lot> | TEC | lot 1 | AC-2 | -->
 
 ## Risques et points d'attention
 <!-- - risque : parade -->

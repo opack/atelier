@@ -2,17 +2,17 @@
 
 | Terme | Définition |
 |---|---|
+| **AC (critère d’acceptation)** | *Acceptance Criterion* : condition vérifiable qui dit quand le chantier est réussi, au format « Étant donné…, quand…, alors… ». Numéroté (`AC-1`) et couvert par au moins un test dont le nom finit par l’étiquette `[<ID> AC-1]`. Voir [Nomenclature des identifiants](./nomenclature). |
 | **ADR** (Architecture Decision Record) | Fiche courte qui consigne une décision d’architecture dépassant un chantier : contexte, décision, alternatives rejetées, conséquences. Rangée dans `docs/decisions/`. |
 | **Amendement** | Modification d’une spec après signature (`/atelier:amend`) : entrée datée dans la section « Amendements », éditions ciblées, nouvel accord humain. |
 | **Bilan** | `bilan.md` : synthèse écrite à la clôture (livré vs spécifié, choix, code principal, pistes écartées, dette, verdict). Sert d’historique. |
 | **Commit revu** | Commit sur lequel porte la revue (`reviewed_commit`). La clôture vérifie qu’aucun code n’a changé depuis. |
-| **CA (critère d’acceptation)** | Condition vérifiable qui dit quand le chantier est réussi, au format « Étant donné…, quand…, alors… ». Numéroté (`CA-1`) et couvert par au moins un test qui le cite. |
 | **Chantier** | Unité de travail identifiée (`FEAT-412`), de la spec au bilan. Un chantier = un dossier, une branche, une PR. |
 | **Débrayage** | Levée tracée du blocage avant signature, réservée à l’urgence de production. |
 | **Gel des tests** | En TDD, moment où les tests commités deviennent non modifiables par l’agent (`tests_commit`). |
 | **Journal de décisions** | `decisions.md` : une entrée datée par décision prise pendant le chantier. |
 | **Regel** | Nouveau gel des tests après une réouverture, tracé dans la spec. |
-| **Point de relecture** | Remarque d’un sous-agent de relecture, avec un identifiant stable : préfixe et numéro, continus sur tout le chantier. Revue de code : `RB1` (bloquant), `RD1` (à discuter), consignés dans `revue.md`, jamais réutilisés ; relecture de spec : `SB1`, `SD1` ; surapprentissage : `OB1`, `OD1`, qui ne sont suivis que s’ils sont cités dans la spec ou `decisions.md`. Prochains numéros : `atelier review-ids`. On le cite dans la conversation, les commits, la spec, `decisions.md` et le bilan. |
+| **Point de relecture** | Remarque d’un sous-agent de relecture, avec un identifiant stable : préfixe et numéro, continus sur tout le chantier. Revue de code : `RB1` (bloquant), `RD1` (à discuter), consignés dans `revue.md`, jamais réutilisés ; relecture de spec : `SB1`, `SD1` ; surapprentissage : `OB1`, `OD1`, qui ne sont suivis que s’ils sont cités dans la spec ou `decisions.md`. Prochains numéros : `atelier review-ids`. On le cite dans la conversation, les commits, la spec, `decisions.md` et le bilan. Voir [Nomenclature des identifiants](./nomenclature). |
 | **Porte** | Contrôle à passer pour changer d’étape : automatique (types, lint, tests, complétude) ou humaine (signature, verdict). |
 | **Revue** | Passage du sous-agent relecteur indépendant, relancé après chaque correction jusqu’à ce que chaque point ait un traitement ; consignée dans `revue.md`. **Revue de tranche** : le diff de la tranche, ligne à ligne ; sa validation fait passer à la tranche suivante. **Revue du chantier** : après la dernière tranche, transversale. Obsolète dès que du code est commité ou la spec amendée après le commit revu. |
 | **Signature** | Validation humaine qu’une spec suffit pour lancer le chantier. |

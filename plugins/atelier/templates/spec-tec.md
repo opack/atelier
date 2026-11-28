@@ -28,7 +28,8 @@ Petite tâche (règle ESLint, montée de version) : seules les sections 1, 2 et 
 Question si manquant : qu'est-ce qui pourrait changer pour l'utilisateur malgré tout ? -->
 
 ## 5. Vérification
-<!-- Comment prouve-t-on que ça marche : CI verte, test de règles, déploiement sur un environnement, mesure avant / après. -->
+<!-- Comment prouve-t-on que ça marche : CI verte, test de règles, déploiement sur un environnement, mesure avant / après.
+Format : - AC-1 : Étant donné …, quand …, alors … -->
 
 ## 6. Retour arrière
 <!-- Comment annuler si ça casse en production. Optionnel pour une petite tâche. -->

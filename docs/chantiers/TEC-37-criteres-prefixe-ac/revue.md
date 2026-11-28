@@ -39,7 +39,7 @@ Traitement d'un point, la cellule commence par l'un de ces mots-clés : corrigé
 
 - Bilan de la revue : RD1 réglé, comportement inchangé, 600 tests verts.
 
-## Revue 3 : tranche 2 : 2026-11-28
+## Revue 1 : tranche 2 : 2026-11-28
 - Commit revu : 8172b00
 - Base : ac936fe (revue de la tranche 1)
 

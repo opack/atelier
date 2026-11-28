@@ -30,7 +30,7 @@ Puis :
 
 ## Tests de la tranche seulement
 
-Pour un chantier à plusieurs tranches, lis dans `plan.md` les `CA` couverts par la tranche en cours et n'écris **que leurs tests** : ceux des tranches suivantes s'écriront après la revue de celle-ci, avec ce qu'elle aura appris. Le reviewer le vérifie.
+Pour un chantier à plusieurs tranches, lis dans `plan.md` les `AC` couverts par la tranche en cours et n'écris **que leurs tests** : ceux des tranches suivantes s'écriront après la revue de celle-ci, avec ce qu'elle aura appris. Le reviewer le vérifie.
 
 Les tests des tranches précédentes (et ceux du projet antérieurs au chantier) restent figés : on **ajoute** des tests, on ne modifie ni ne supprime les leurs. `atelier freeze-tests` refuse le gel si une de leurs lignes a été modifiée ou supprimée, sauf après une réouverture.
 
@@ -44,11 +44,11 @@ Dans le doute, demande à l'utilisateur avant de modifier ou de supprimer.
 
 ## 1. Écrire les tests à partir des paires entrée / sortie attendues
 
-Pars des critères d'acceptation de la spec : chaque `CA-x` donne une situation (entrée) et un résultat attendu (sortie).
+Pars des critères d'acceptation de la spec : chaque `AC-x` donne une situation (entrée) et un résultat attendu (sortie).
 
 - **Pas de test pour le principe** : un test par comportement qui compte, pas de test redondant ni de test de détail d'implémentation.
-- **FEAT** : au moins un test par `CA-x` de la tranche. Le nom du test cite l'identifiant (`CA-2 : refuse un montant négatif`).
-- **FIX** : un test qui reproduit le bug, lié au `CA` de non-régression.
+- **FEAT** : au moins un test par `AC-x` de la tranche. Le nom du test se termine par l'étiquette `[<ID> AC-x]`, identifiant du chantier compris (`refuse un montant négatif [FEAT-12 AC-2]`, ou `[FEAT-12 AC-2, AC-3]` pour plusieurs critères) ; aucun autre identifiant de critère dans le nom.
+- **FIX** : un test qui reproduit le bug, lié à l'`AC` de non-régression par son étiquette.
 - **REF** : des **tests de caractérisation** qui figent le comportement actuel. Exception à la règle suivante : eux doivent **passer** dès maintenant, puisque le code existe et ne doit pas changer de comportement.
 
 Règles :
@@ -66,14 +66,14 @@ Pour chaque test nouveau ou modifié (FEAT, FIX), vérifie qu'il échoue **pour 
 
 Après une réouverture, les tests déjà satisfaits par l'implémentation existante passent : c'est normal. Seuls les tests nouveaux ou modifiés doivent échouer, sauf s'ils décrivent un comportement déjà en place (dis-le).
 
-Présente un tableau : test, `CA` couvert, résultat, raison de l'échec. Signale tout test qui passe sans raison : le critère est déjà satisfait, ou le test ne teste rien.
+Présente un tableau : test, `AC` couvert, résultat, raison de l'échec. Signale tout test qui passe sans raison : le critère est déjà satisfait, ou le test ne teste rien.
 
 ## 3. Faire relire, puis commiter et figer les tests
 
 Les tests sont la spécification exécutable du chantier. **Arrête-toi et demande à l'utilisateur de les relire.** Corrige-les selon ses retours, puis relance-les.
 
 Seulement quand l'utilisateur s'en déclare satisfait :
-1. Commite **les tests seuls** : `test(<scope>): [<ID>] add failing tests for CA-1..CA-n` (les `CA` de la tranche ; `add characterization tests` pour un REF ; après une réouverture, une description de ce qui change, ex. `cover CA-4 empty budget`).
+1. Commite **les tests seuls** : `test(<scope>): [<ID>] add failing tests for AC-1..AC-n` (les `AC` de la tranche ; `add characterization tests` pour un REF ; après une réouverture, une description de ce qui change, ex. `cover AC-4 empty budget`).
 2. Fige-les : `atelier freeze-tests`. La commande refuse s'il reste des tests non commités, si le dernier commit ne contient pas de test, si une ligne d'un test d'une tranche précédente a changé sans réouverture (elle liste les fichiers : présente-les à l'utilisateur, qui décide de `/atelier:amend` et / ou `/atelier:write-tests <raison>` ; pas d'option pour passer outre), ou si le début de la tranche (`slice_base`) n'est plus un ancêtre de `HEAD` (seul l'utilisateur corrige ce champ). Après une réouverture, elle ajoute à la spec l'entrée « tests regelés : <hash> ».
 3. La commande écrit `tests_commit` dans la spec (au premier gel, aussi `slice: 1`, et l'entrée de regel le cas échéant) : commite aussitôt la spec seule, à chaque gel : `docs(chantiers): [<ID>] freeze tests`. Rien de ce qu'écrit la commande ne reste non commité.
 4. Indique la suite : `/atelier:build` (la tranche en cours). Conseille de repartir d'un contexte propre : les tests et le plan portent la mémoire.

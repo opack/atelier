@@ -32,15 +32,15 @@ atelier ne vous fait jamais confirmer ce qui est déjà écrit et correct. Il in
 
 ## Écrire de bons critères d’acceptation
 
-Un critère d’acceptation (CA) dit **quand le chantier est réussi**. Format :
+Un critère d’acceptation (AC, *Acceptance Criterion*) dit **quand le chantier est réussi**. Format :
 
 ```markdown
-- [ ] CA-1 : Étant donné un budget avec trois enveloppes,
+- [ ] AC-1 : Étant donné un budget avec trois enveloppes,
         quand j’ouvre le tableau de bord,
         alors je vois la somme des trois soldes.
 ```
 
-Un bon CA est :
+Un bon AC est :
 
 - **testable** : il peut devenir un test automatique ;
 - **observable** : il décrit un comportement, pas une implémentation ;

@@ -27,7 +27,7 @@ Une spec signée est un engagement. L'amender, c'est corriger une erreur ou fair
 ## 2. Montrer l'impact
 
 Présente, en quelques lignes :
-- les critères **ajoutés**, **modifiés**, **supprimés** (`CA-x` ; pour un `TEC`, les points de vérification) ;
+- les critères **ajoutés**, **modifiés**, **supprimés** (`AC-x`, quel que soit le type de chantier) ;
 - ce que cela implique : tests à ajouter, modifier ou supprimer (en TDD), code à reprendre, revue à refaire (une revue enregistrée devient obsolète après un amendement).
 
 ## 3. Nouvel accord de l'utilisateur
