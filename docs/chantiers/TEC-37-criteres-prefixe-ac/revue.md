@@ -71,3 +71,20 @@ Traitement d'un point, la cellule commence par l'un de ces mots-clés : corrigé
 | RD3. La ligne `AC-n` oublie la section de critères d'un FIX | `site/reference/nomenclature.md:16` | corrigé (89b0363) : « Critère de non-régression » d'un FIX ajouté |
 
 - Bilan de la revue : AC-6, AC-7 et AC-8 vérifiés (606 tests verts, validate et build du site OK, version 0.10.0). Remarque sans point : `repositoryText` défini une troisième fois dans `docs.test.mjs`, selon le schéma existant du fichier.
+
+## Revue 2 : tranche 3 : 2026-11-28
+- Commit revu : edaa236
+- Base : b639407 (revue de la tranche 2)
+- Corrections depuis la revue 1 : 89b0363
+
+### Bloquant
+| Point | Fichier | Traitement |
+|---|---|---|
+| Aucun | | |
+
+### À discuter
+| Point | Fichier | Traitement |
+|---|---|---|
+| Aucun | | |
+
+- Bilan de la revue : RD2 et RD3 réglés, conformes à `nextReviewIds` et au template `spec-fix.md` ; 606 tests verts.
