@@ -37,9 +37,9 @@ describe('atelier path', () => {
     }
   })
 
-  it('le chantiersDir configuré est respecté [FEAT-35 AC-16]', () => {
+  it('le workItemsDir configuré est respecté [FEAT-35 AC-16]', () => {
     const directory = makeRepository('main')
-    writeFileSync(join(directory, '.claude', 'atelier.json'), JSON.stringify({ chantiersDir: 'suivi/chantiers' }))
+    writeFileSync(join(directory, '.claude', 'atelier.json'), JSON.stringify({ workItemsDir: 'suivi/chantiers' }))
     mkdirSync(join(directory, 'suivi', 'chantiers', 'FIX-18-gel'), { recursive: true })
     writeFileSync(join(directory, 'suivi', 'chantiers', 'FIX-18-gel', 'spec.md'), '---\nid: FIX-18\ntype: FIX\ntitle: Gel\nstatus: signed\ntdd: yes\n---\n')
     const result = run(directory, ['path', 'FIX-18'])
@@ -78,8 +78,8 @@ describe('atelier path and atelier open: errors', () => {
 
   it('deux dossiers du même identifiant dans l’arbre courant : échec qui les nomme [FEAT-35 AC-17]', () => {
     const duplicated = makeChantiersRepository({ main: [{ id: 'FIX-18' }] })
-    mkdirSync(join(duplicated, 'docs', 'chantiers', 'FIX-18-autre'))
-    writeFileSync(join(duplicated, 'docs', 'chantiers', 'FIX-18-autre', 'spec.md'), '---\nid: FIX-18\ntype: FIX\ntitle: Autre\nstatus: draft\n---\n')
+    mkdirSync(join(duplicated, 'docs', 'work-items', 'FIX-18-autre'))
+    writeFileSync(join(duplicated, 'docs', 'work-items', 'FIX-18-autre', 'spec.md'), '---\nid: FIX-18\ntype: FIX\ntitle: Autre\nstatus: draft\n---\n')
     for (const command of ['path', 'open']) {
       const result = run(duplicated, [command, 'FIX-18'])
       assert.notEqual(result.status, 0, result.output)
@@ -141,7 +141,7 @@ describe('atelier list: cases deferred from the reviews of slice 3', () => {
   it('hors d’un dépôt git : les chantiers de l’arbre courant [FEAT-35 AC-15]', () => {
     const directory = temporaryDirectory('atelier-feat35-nogit-')
     mkdirSync(join(directory, '.claude'))
-    writeFileSync(join(directory, '.claude', 'atelier.json'), JSON.stringify({ chantiersDir: 'docs/chantiers' }))
+    writeFileSync(join(directory, '.claude', 'atelier.json'), JSON.stringify({ workItemsDir: 'docs/work-items' }))
     writeChantier(directory, { id: 'FEAT-1' })
     assert.deepEqual(listed(directory).map((chantier) => [chantier.id, chantier.location]), [['FEAT-1', null]])
   })
@@ -171,7 +171,7 @@ describe('atelier list: cases deferred from the reviews of slice 3', () => {
     git(directory, 'switch', '-q', '--orphan', 'vide')
     rmSync(join(directory, 'docs'), { recursive: true, force: true })
     mkdirSync(join(directory, '.claude'), { recursive: true })
-    writeFileSync(join(directory, '.claude', 'atelier.json'), JSON.stringify({ chantiersDir: 'docs/chantiers' }))
+    writeFileSync(join(directory, '.claude', 'atelier.json'), JSON.stringify({ workItemsDir: 'docs/work-items' }))
     const chantiers = listed(directory).map((chantier) => [chantier.id, chantier.location])
     assert.deepEqual(chantiers, [['FEAT-1', 'feat/FEAT-1-x'], ['FEAT-2', 'null']])
   })

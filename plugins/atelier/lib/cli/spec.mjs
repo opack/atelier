@@ -2,7 +2,7 @@
 
 import { readFileSync, writeFileSync } from 'node:fs'
 import { join } from 'node:path'
-import { parseFrontMatter, setFrontMatterValues, toProjectRelativePath } from '../common.mjs'
+import { parseFrontMatter, setFrontMatterValues, toProjectRelativePath, FIXED_NAMES } from '../common.mjs'
 import { hasRelations, relationProblems } from '../relations.mjs'
 import { appendAmendmentEntry, checkSpec } from '../spec.mjs'
 import { findProjectRoot, gitUserName, loadConfig, requireConfig, today } from './common.mjs'
@@ -13,7 +13,7 @@ import { chantierIndex } from './relations.mjs'
 
 export function updateSpec(projectRoot, config, values) {
   const chantier = requireActiveChantier(projectRoot, config)
-  const specPath = join(chantier.directory, 'spec.md')
+  const specPath = join(chantier.directory, FIXED_NAMES.spec)
   writeFileSync(specPath, setFrontMatterValues(readFileSync(specPath, 'utf8'), values))
   return { chantier, specPath }
 }
@@ -56,7 +56,7 @@ export function commandSign() {
     console.error(`Signature refusée : la spec de ${chantier.id} est déjà « ${status} ». Seule une spec en brouillon se signe.`)
     process.exit(2)
   }
-  const { problems } = specProblems(projectRoot, config, readFileSync(join(chantier.directory, 'spec.md'), 'utf8'))
+  const { problems } = specProblems(projectRoot, config, readFileSync(join(chantier.directory, FIXED_NAMES.spec), 'utf8'))
   if (problems.length) {
     console.error(`Spec incomplète, signature refusée :\n${problems.map((problem) => `- ${problem}`).join('\n')}`)
     process.exit(2)

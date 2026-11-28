@@ -5,12 +5,12 @@ import { describe, it } from 'node:test'
 import { commit, chantierDirectoryOf, atelierRun, specData, makeSlicedRepository, commitFiles, headOf, setHeader, specFileText, atelierOk, implementedSlice, revueOf } from './helpers.mjs'
 
 describe('refusing open review points in the CLI', () => {
-  const revuePath = (directory) => join(chantierDirectoryOf(directory, 'FEAT-20'), 'revue.md')
+  const revuePath = (directory) => join(chantierDirectoryOf(directory, 'FEAT-20'), 'review.md')
   const openPoint = revueOf([{ title: 'Revue : tranche 2 : 2026-11-22', blocking: [['RB1. Push non vérifié', '`src/now.mjs`', '']], discuss: [['RD1. Nom peu clair', '`src/now.mjs`', 'écarté : convention du projet']] }])
   const allTreated = revueOf([{ title: 'Revue : tranche 2 : 2026-11-22', blocking: [['RB1. Push non vérifié', '`src/now.mjs`', 'corrigé (abc1234)']], discuss: [['RD1. Nom peu clair', '`src/now.mjs`', 'écarté : convention du projet']] }])
   const postponed = revueOf([{ title: 'Revue : tranche 1 : 2026-11-21', blocking: [['RB1. Push non vérifié', '`src/now.mjs`', 'corrigé (abc1234)']], discuss: [['RD1. Message d’erreur vague', '`src/now.mjs`', 'reporté (tranche 2)']] }])
 
-  // Code and revue.md committed, then the review recorded at that commit (spec committed after it).
+  // Code and review.md committed, then the review recorded at that commit (spec committed after it).
   function reviewedWithRevue(revue) {
     const directory = makeSlicedRepository({ tdd: 'no' })
     commitFiles(directory, { 'src/a.mjs': 'code\n', [path.relative(directory, revuePath(directory))]: revue }, 'feat: a')
@@ -19,7 +19,7 @@ describe('refusing open review points in the CLI', () => {
   }
 
   for (const [label, options] of [['revue de tranche', { slice: 2 }], ['revue du chantier', { slice: 'chantier', extra: { last_slice: '3' } }]]) {
-    it(`set-reviewed refuse un point ouvert de la copie de travail de revue.md (${label}), sans rien écrire dans la spec [TEC-15 AC-8]`, () => {
+    it(`set-reviewed refuse un point ouvert de la copie de travail de review.md (${label}), sans rien écrire dans la spec [TEC-15 AC-8]`, () => {
       const { directory } = implementedSlice(options)
       writeFileSync(revuePath(directory), openPoint)
       const before = specFileText(directory, 'FEAT-20')
@@ -39,7 +39,7 @@ describe('refusing open review points in the CLI', () => {
   })
 
   for (const command of [['close-check'], ['set-status', 'done']]) {
-    it(`${command.join(' ')} refuse la clôture avec un point ouvert dans un revue.md commité [TEC-15 AC-9]`, () => {
+    it(`${command.join(' ')} refuse la clôture avec un point ouvert dans un review.md commité [TEC-15 AC-9]`, () => {
       const directory = reviewedWithRevue(openPoint)
       const before = specFileText(directory, 'FEAT-20')
       const { status, output } = atelierRun(directory, ...command)
@@ -48,16 +48,16 @@ describe('refusing open review points in the CLI', () => {
       assert.equal(specFileText(directory, 'FEAT-20'), before)
     })
 
-    it(`${command.join(' ')} refuse la clôture quand revue.md a des modifications non commitées [TEC-15 AC-9]`, () => {
+    it(`${command.join(' ')} refuse la clôture quand review.md a des modifications non commitées [TEC-15 AC-9]`, () => {
       const directory = reviewedWithRevue(allTreated)
       writeFileSync(revuePath(directory), `${allTreated}\n- Note ajoutée après coup.\n`)
       const { status, output } = atelierRun(directory, ...command)
       assert.notEqual(status, 0, output)
-      assert.match(output, /revue\.md/)
+      assert.match(output, /review\.md/)
     })
   }
 
-  it('close-check accepte la clôture avec un revue.md commité dont tous les points sont traités [TEC-15 AC-9]', () => {
+  it('close-check accepte la clôture avec un review.md commité dont tous les points sont traités [TEC-15 AC-9]', () => {
     const { status, output } = atelierRun(reviewedWithRevue(allTreated), 'close-check')
     assert.equal(status, 0, output)
   })

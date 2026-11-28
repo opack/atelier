@@ -49,7 +49,7 @@ describe('atelier list --json', () => {
       { id: 'TEC-22', status: 'done' },
     ],
   })
-  commitFiles(directory, { 'docs/chantiers/FEAT-23-x/spec.md': '---\nid: FEAT-23\ntype: FEAT\ntitle: Sans statut\ntdd: yes\n---\n\n# FEAT-23\n' })
+  commitFiles(directory, { 'docs/work-items/FEAT-23-x/spec.md': '---\nid: FEAT-23\ntype: FEAT\ntitle: Sans statut\ntdd: yes\n---\n\n# FEAT-23\n' })
 
   it('un tableau d’objets { id, type, title, status, step, stepLabel, location, path, parent } [FEAT-35 AC-13]', () => {
     const chantiers = listed(directory)
@@ -111,7 +111,7 @@ describe('atelier list: empty list', () => {
 describe('atelier list: current tree only, directories without spec', () => {
   it('sans autre branche, les chantiers de l’arbre courant sont listés et le dossier sans spec.md est ignoré [FEAT-35 AC-15]', () => {
     const directory = makeChantiersRepository({ main: [{ id: 'FEAT-1' }, { id: 'FIX-3' }] })
-    commitFiles(directory, { 'docs/chantiers/FEAT-2-y/notes.md': '# Notes\n' })
+    commitFiles(directory, { 'docs/work-items/FEAT-2-y/notes.md': '# Notes\n' })
     assert.deepEqual(listedIds(directory), ['FEAT-1', 'FIX-3'])
     const output = atelierOk(directory, 'list')
     assert.doesNotMatch(output, /FEAT-2\b/)
@@ -126,7 +126,7 @@ describe('type of a chantier: its header, the prefix of its identifier when the 
       { id: 'FEAT-2' },
     ],
   })
-  commitFiles(directory, { 'docs/chantiers/EPIC-3-x/spec.md': '---\nid: EPIC-3\ntitle: Sans type\nstatus: signed\ntdd: no\n---\n\n# EPIC-3\n' })
+  commitFiles(directory, { 'docs/work-items/EPIC-3-x/spec.md': '---\nid: EPIC-3\ntitle: Sans type\nstatus: signed\ntdd: no\n---\n\n# EPIC-3\n' })
 
   it('un type en minuscules dans l’en-tête est le même type, pour la colonne, le filtre et l’étape [FEAT-35 AC-7]', () => {
     const feat = listed(directory).find((chantier) => chantier.id === 'FEAT-1')

@@ -16,7 +16,7 @@ La revue doit être enregistrée et à jour (`/atelier:status` le dit). Pour un 
 
 ## 2. Bilan
 
-`bilan.md` se lit seul. Il contient :
+`report.md` se lit seul. Il contient :
 
 1. **Résumé** en trois lignes.
 2. **Livré vs spécifié** : chaque AC, son statut, le test qui le couvre.
@@ -24,7 +24,7 @@ La revue doit être enregistrée et à jour (`/atelier:status` le dit). Pour un 
 4. **Éléments de code principaux** : ce qu’un nouveau venu doit lire en premier.
 5. **Pistes écartées**, et pourquoi. C’est ce qui évite de refaire le chemin.
 6. **Dette et suites.**
-7. **Verdict de revue**, repris de `revue.md` : un point par identifiant (`RB1`, `RD1`…) avec son traitement final.
+7. **Verdict de revue**, repris de `review.md` : un point par identifiant (`RB1`, `RD1`…) avec son traitement final.
 
 Pour un `FIX`, s’y ajoute la cause réelle (confirmée ou non) et les autres endroits où le même schéma existe. Pour un `SPIKE`, la réponse à la question.
 
@@ -42,7 +42,7 @@ Après votre verdict, juste avant de passer le chantier en `done`, `atelier clos
 - **aucun amendement** de la spec depuis la revue ;
 - aucun changement de code non commité ;
 - en TDD, les tests sont figés ;
-- chaque point de `revue.md` a un traitement, aucun n’est encore `reporté (tranche N)`, aucun n’est mal formé (mêmes contrôles qu’à la [revue](./revue#_4-consigner-valider-passer-a-la-suite)), et `revue.md` est commité ;
+- chaque point de `review.md` a un traitement, aucun n’est encore `reporté (tranche N)`, aucun n’est mal formé (mêmes contrôles qu’à la [revue](./revue#_4-consigner-valider-passer-a-la-suite)), et `review.md` est commité ;
 - les dépendances (`rel_depends_on`) sont `done` dans la branche courante : pour l’enfant d’un EPIC à branche d’intégration, le message dit de fusionner la branche d’intégration ; un chantier hors de l’EPIC qui dépend d’un enfant livré seulement dans la branche d’intégration attend la clôture de l’EPIC ;
 - les contrôles de `.claude/atelier.json` sont verts.
 

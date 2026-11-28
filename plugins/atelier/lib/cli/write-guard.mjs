@@ -3,7 +3,7 @@
 import { execFileSync } from 'node:child_process'
 import { existsSync, mkdirSync, readFileSync, rmSync, writeFileSync } from 'node:fs'
 import { basename, dirname, join } from 'node:path'
-import { applyToolEdit, matchesAny, parseFrontMatter, toProjectRelativePath } from '../common.mjs'
+import { applyToolEdit, matchesAny, parseFrontMatter, toProjectRelativePath, FIXED_NAMES } from '../common.mjs'
 import { decideWrite } from '../write-guard.mjs'
 import {
   committedFileText,
@@ -83,12 +83,12 @@ function guardWrite(input, projectRoot) {
   const { branch, chantier } = activeChantier(projectRoot, config)
   const fileExists = existsSync(filePath)
   const relativePath = toProjectRelativePath(projectRoot, filePath)
-  const isSpec = basename(filePath).toLowerCase() === 'spec.md'
+  const isSpec = basename(filePath).toLowerCase() === FIXED_NAMES.spec
   const currentText = isSpec && fileExists ? readFileSync(filePath, 'utf8') : null
   const proposedText = isSpec ? applyToolEdit(currentText, input.tool_name, input.tool_input) : null
   let committedText = null
   let committedSpecError = null
-  if (isSpec && relativePath !== null && matchesAny(relativePath, [`${config.chantiersDir}/**`], config.ignoreCase)) {
+  if (isSpec && relativePath !== null && matchesAny(relativePath, [`${config.workItemsDir}/**`], config.ignoreCase)) {
     try {
       committedText = committedFileText(projectRoot, relativePath)
     } catch (error) {

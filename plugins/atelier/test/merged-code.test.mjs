@@ -142,7 +142,7 @@ describe('code apporté par une fusion de la branche par défaut', () => {
     git(directory, 'switch', '-q', 'main')
     git(directory, 'merge', '-q', '--no-ff', '--no-edit', 'fix/FIX-20-x')
     git(directory, 'switch', '-q', 'fix/FIX-20-x')
-    commitFiles(directory, { 'docs/chantiers/FIX-20-x/notes.md': 'notes\n' }, 'docs: notes')
+    commitFiles(directory, { 'docs/work-items/FIX-20-x/notes.md': 'notes\n' }, 'docs: notes')
     const summary = status(directory)
     assert.equal(summary.chantier.reviewState, 'stale')
     assert.match(summary.chantier.reviewProblems.join('\n'), /src\/after\.mjs/)

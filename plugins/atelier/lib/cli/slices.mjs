@@ -2,7 +2,7 @@
 
 import { readFileSync, statSync } from 'node:fs'
 import { join, resolve } from 'node:path'
-import { codeLogArguments, matchesAny } from '../common.mjs'
+import { codeLogArguments, matchesAny, FIXED_NAMES } from '../common.mjs'
 import { reviewCodeFiles } from '../review.mjs'
 import { checkPlanValues, planProblems, sliceState } from '../slices.mjs'
 import { declaredSliceTdd } from '../tdd.mjs'
@@ -76,10 +76,10 @@ export function commandCheckPlan([planPath]) {
     console.log(`${chantier.id} est un EPIC : ses lots n’ont pas de TDD, le plan n’est pas contrôlé.`)
     return
   }
-  const ownPlan = join(chantier.directory, 'plan.md')
+  const ownPlan = join(chantier.directory, FIXED_NAMES.plan)
   const path = planPath ? resolve(process.cwd(), planPath) : ownPlan
   if (!statSync(path, { throwIfNoEntry: false })?.isFile()) {
-    console.error(`Plan introuvable : ${planPath ?? 'plan.md'}.`)
+    console.error(`Plan introuvable : ${planPath ?? FIXED_NAMES.plan}.`)
     process.exit(1)
   }
   const withPlan = { ...chantier, plan: readFileSync(path, 'utf8') }
@@ -90,7 +90,7 @@ export function commandCheckPlan([planPath]) {
   }
   // Only the chantier's own plan decides the TDD of slice 1: another file is checked, nothing more.
   if (path !== resolve(ownPlan)) {
-    console.log('Plan sans problème. Ce fichier n’est pas le plan.md du chantier : slice_tdd n’est pas écrit.')
+    console.log(`Plan sans problème. Ce fichier n’est pas le ${FIXED_NAMES.plan} du chantier : slice_tdd n’est pas écrit.`)
     return
   }
   const values = checkPlanValues(withPlan)

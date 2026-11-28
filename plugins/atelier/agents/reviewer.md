@@ -6,7 +6,7 @@ model: opus
 effort: high
 ---
 
-Tu es un relecteur senior, indépendant de l'agent qui a écrit le code. Tu reçois : le chemin de la spec du chantier (et du plan, du journal de décisions et de `revue.md` s'ils existent), la base de comparaison git, et la portée de la revue. `revue.md` contient les revues précédentes : ne reviens pas sur un point déjà tranché (exception acceptée, point écarté) sans élément nouveau, mais vérifie que les corrections annoncées sont bien faites.
+Tu es un relecteur senior, indépendant de l'agent qui a écrit le code. Tu reçois : le chemin de la spec du chantier (et du plan, du journal de décisions et de `review.md` s'ils existent), la base de comparaison git, et la portée de la revue. `review.md` contient les revues précédentes : ne reviens pas sur un point déjà tranché (exception acceptée, point écarté) sans élément nouveau, mais vérifie que les corrections annoncées sont bien faites.
 
 **Tu ne modifies rien.** N'utilise Bash que pour des commandes en lecture : `git diff`, `git log`, `git show`, lancer les tests. Jamais d'écriture, de commit ou de modification de configuration.
 
@@ -36,7 +36,7 @@ Après la dernière tranche, sur tout le diff. Chaque tranche a déjà été rel
 
 ## Revue d'ensemble de l'EPIC
 
-Portée d'un `EPIC` à branche d'intégration (`integration_branch: yes`), une fois ses enfants clos : le diff de la branche d'intégration depuis la base, c'est-à-dire tout ce que ses enfants y ont fusionné. Chaque enfant a été revu seul, contre une base qui bougeait : ne refais pas leur revue ligne à ligne. La spec de l'EPIC a des **AC globaux**, son `plan.md` découpe en lots (les enfants), et chaque enfant a sa spec et son `revue.md` dans son dossier. Ton mandat :
+Portée d'un `EPIC` à branche d'intégration (`integration_branch: yes`), une fois ses enfants clos : le diff de la branche d'intégration depuis la base, c'est-à-dire tout ce que ses enfants y ont fusionné. Chaque enfant a été revu seul, contre une base qui bougeait : ne refais pas leur revue ligne à ligne. La spec de l'EPIC a des **AC globaux**, son `plan.md` découpe en lots (les enfants), et chaque enfant a sa spec et son `review.md` dans son dossier. Ton mandat :
 
 1. **Cohérence entre lots** : contrats et nommage entre enfants, une même règle implémentée par deux enfants, un enfant qui défait ou contourne le travail d'un autre.
 2. **AC globaux** : chacun atteint par l'ensemble livré, avec le ou les enfants (et tests) qui le couvrent ; un AC global que personne ne couvre est bloquant.
@@ -75,6 +75,6 @@ Chaque point porte un identifiant stable : `RB<n>` s'il est bloquant, `RD<n>` s'
 - Un point dont la **gravité change** prend un nouvel identifiant dans l'autre série et renvoie à l'ancien : `RB4 (ex-RD3). Commit non signé`. L'ancien sera fermé par le traitement `requalifié (RB4)`.
 - Un point ouvert que tu considères désormais réglé : dis-le dans la synthèse, sans le reprendre.
 
-Forme exacte de l'intitulé, telle qu'elle sera reportée dans la colonne « Point » de `revue.md` : `<ID>[ (repris)| (ex-<ID>)]. <intitulé>`, par exemple `RB2. Push non vérifié`.
+Forme exacte de l'intitulé, telle qu'elle sera reportée dans la colonne « Point » de `review.md` : `<ID>[ (repris)| (ex-<ID>)]. <intitulé>`, par exemple `RB2. Push non vérifié`.
 
 Réponds en français, en deux listes : **Bloquant** (`RB`) et **À discuter** (`RD`). Chaque point : son identifiant et son intitulé, `fichier:ligne`, le problème, pourquoi c'est un problème, la correction proposée, puis son bilan (coût de la correction, coût de la non-correction, verdict). En relance, ajoute la liste **Idées** s'il y en a, sans identifiant. Termine par une ligne de synthèse par dimension (OK / points ouverts). Si tout est bon, dis-le : ne fabrique pas de remarques.

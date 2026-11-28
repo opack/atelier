@@ -1,6 +1,6 @@
 # Templates
 
-Ces templates sont ceux du plugin : `/atelier:new` les remplit pour vous. Sans le plugin, copiez-les dans `docs/chantiers/<ID>-<slug>/`.
+Ces templates sont ceux du plugin : `/atelier:new` les remplit pour vous. Sans le plugin, copiez-les dans `docs/work-items/<ID>-<slug>/`.
 
 Les commentaires `<!-- -->` donnent les questions à se poser pour chaque section.
 
@@ -61,13 +61,13 @@ Les commentaires `<!-- -->` donnent les questions à se poser pour chaque sectio
 ## Revue
 
 ````markdown
-<!--@include: ../../plugins/atelier/templates/revue.md{1,}-->
+<!--@include: ../../plugins/atelier/templates/review.md{1,}-->
 ````
 
 ## Bilan
 
 ````markdown
-<!--@include: ../../plugins/atelier/templates/bilan.md{1,}-->
+<!--@include: ../../plugins/atelier/templates/report.md{1,}-->
 ````
 
 ## Section Process du CLAUDE.md

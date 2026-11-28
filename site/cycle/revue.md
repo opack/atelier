@@ -74,7 +74,7 @@ La revue de l’agent **précède** la vôtre, elle ne la remplace pas. Voir [Re
 
 Vous décidez du traitement de chaque point :
 
-| Le point révèle… | Traitement (mot-clé dans `revue.md`) |
+| Le point révèle… | Traitement (mot-clé dans `review.md`) |
 |---|---|
 | Une erreur dans le code | **corrigé** (commit), comme une tranche (`/atelier:build`) |
 | Un test manquant ou faux | **test ajouté** : `/atelier:write-tests`, qui en TDD rouvre les tests figés, raison à l’appui |
@@ -99,11 +99,11 @@ Sans règle, un relecteur relancé tire de nouvelles remarques à chaque passage
 
 - vérifie les corrections et signale leurs régressions ;
 - retient, quelle que soit sa gravité, un point **causé par une correction**, même sur du code déjà relu (un appelant devenu faux, une vérification devenue inutile), en nommant la correction qui le cause ;
-- ne retient un point sur du code inchangé, que la revue précédente pouvait déjà voir, que s’il est bloquant. Sinon, il le cite en une ligne dans une liste d’**idées**, sans identifiant : une idée n’entre pas dans les tableaux de `revue.md` et n’exige aucun traitement. Si vous voulez la traiter, elle devient un point nouveau, avec son numéro.
+- ne retient un point sur du code inchangé, que la revue précédente pouvait déjà voir, que s’il est bloquant. Sinon, il le cite en une ligne dans une liste d’**idées**, sans identifiant : une idée n’entre pas dans les tableaux de `review.md` et n’exige aucun traitement. Si vous voulez la traiter, elle devient un point nouveau, avec son numéro.
 
 ## 4. Consigner, valider, passer à la suite
 
-Chaque revue est consignée dans `revue.md`, dans le dossier du chantier : une section `## ` par revue, avec son numéro dans sa portée et cette portée (`## Revue 2 : tranche 1 : <date>`), la date, le commit revu (et, pour une [relance](#relance), la ligne `Corrections depuis la revue 1 :` qui cite les commits de correction), puis les tableaux `### Bloquant` et `### À discuter`, une ligne par point (`RB2. Intitulé`, ou `Aucun`) avec son traitement. Le relecteur lit les revues précédentes pour ne pas revenir sur ce qui est tranché.
+Chaque revue est consignée dans `review.md`, dans le dossier du chantier : une section `## ` par revue, avec son numéro dans sa portée et cette portée (`## Revue 2 : tranche 1 : <date>`), la date, le commit revu (et, pour une [relance](#relance), la ligne `Corrections depuis la revue 1 :` qui cite les commits de correction), puis les tableaux `### Bloquant` et `### À discuter`, une ligne par point (`RB2. Intitulé`, ou `Aucun`) avec son traitement. Le relecteur lit les revues précédentes pour ne pas revenir sur ce qui est tranché.
 
 Quand chaque point a un traitement, l’agent vous présente le résultat et vous demande **explicitement** de valider. Sans votre accord, rien n’est écrit : la tranche reste en cours. Après votre « oui », `atelier set-reviewed` :
 
@@ -111,9 +111,9 @@ Quand chaque point a un traitement, l’agent vous présente le résultat et vou
 - **dernière tranche** : passe à la revue du chantier (`slice: chantier`) ;
 - **revue du chantier**, chantier à tranche unique ou revue d’ensemble d’un EPIC : écrit le hash complet du commit revu (`reviewed_commit`), celui que la clôture vérifie.
 
-Puis la spec et `revue.md` sont commitées (`docs(chantiers): [<ID>] review <tranche>`). Il n’y a pas de commande « tranche suivante » : c’est la validation de la revue qui fait avancer.
+Puis la spec et `review.md` sont commitées (`docs(work-items): [<ID>] review <tranche>`). Il n’y a pas de commande « tranche suivante » : c’est la validation de la revue qui fait avancer.
 
-La commande refuse sans spec signée, avec du code ou une spec non commités, en TDD si les tests ne sont pas figés ou ont changé depuis leur gel, pour une tranche sans aucun commit de code (« tranche vide »), si le début de la tranche n’est plus un ancêtre de `HEAD` (après un rebase : c’est à vous de corriger `slice_base`), ou si `revue.md` a un problème, notamment : un point dont la dernière occurrence n’a pas de traitement, un identifiant présenté deux fois comme nouveau, un `RB` sous « À discuter » (ou l’inverse), une cellule « Point » mal formée (ancien format `B1.`), une ligne `RB…` / `RD…` hors d’un tableau de points, une ligne au nombre de cellules différent de l’en-tête (un `|` non échappé en `\|`), un titre proche de `### Bloquant` dont les points ne seraient pas lus, un `(repris)`, un `(ex-…)` ou un `requalifié` sans renvoi. Un `revue.md` aux sections `## Tour …`, antérieur à cette nomenclature, n’est pas contrôlé.
+La commande refuse sans spec signée, avec du code ou une spec non commités, en TDD si les tests ne sont pas figés ou ont changé depuis leur gel, pour une tranche sans aucun commit de code (« tranche vide »), si le début de la tranche n’est plus un ancêtre de `HEAD` (après un rebase : c’est à vous de corriger `slice_base`), ou si `review.md` a un problème, notamment : un point dont la dernière occurrence n’a pas de traitement, un identifiant présenté deux fois comme nouveau, un `RB` sous « À discuter » (ou l’inverse), une cellule « Point » mal formée (ancien format `B1.`), une ligne `RB…` / `RD…` hors d’un tableau de points, une ligne au nombre de cellules différent de l’en-tête (un `|` non échappé en `\|`), un titre proche de `### Bloquant` dont les points ne seraient pas lus, un `(repris)`, un `(ex-…)` ou un `requalifié` sans renvoi. Un `review.md` aux sections `## Tour …`, antérieur à cette nomenclature, n’est pas contrôlé.
 
 ## Une revue qui devient obsolète
 

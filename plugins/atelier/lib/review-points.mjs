@@ -1,4 +1,4 @@
-// Review points of revue.md: reading the point tables, checking their treatments, next identifiers.
+// Review points of review.md: reading the point tables, checking their treatments, next identifiers.
 // Pure functions: no access to the disk, git or the environment.
 
 import { escapeRegExp, normalize } from './common.mjs'
@@ -76,7 +76,7 @@ function visibleLines(text) {
   })
 }
 
-// Reads the points of a revue.md: one section per `## ` heading, the point tables being those under
+// Reads the points of a review.md: one section per `## ` heading, the point tables being those under
 // `### Bloquant` and `### À discuter`. As in CommonMark, a table header is decided by its position:
 // a row that opens a table (the line before is not a row), followed by a delimiter row; its cells
 // must also be column names only (Point and any of Fichier, Traitement), so that no point can be
@@ -87,7 +87,7 @@ function visibleLines(text) {
 // Each section also lists what would make points vanish unseen: `nearTables`, the `###` titles
 // close to a point table title (`### Bloquants`), and `strays`, the rows outside a point table
 // whose first cell starts with a point id.
-// `legacy` is true for a revue.md written before FEAT-7 (`## Tour …` sections), which the review
+// `legacy` is true for a review.md written before FEAT-7 (`## Tour …` sections), which the review
 // checks leave alone.
 export function parseReviewPoints(text) {
   const sections = []
@@ -191,13 +191,13 @@ function requalifiedTarget(treatment) {
   return REQUALIFIED_TARGET.exec(text)?.[1].toUpperCase() ?? null
 }
 
-// The problems of the points of a parsed revue.md (see parseReviewPoints), as messages: a point
+// The problems of the points of a parsed review.md (see parseReviewPoints), as messages: a point
 // whose last occurrence has no treatment, an id presented as new twice, a point in the wrong
 // table, a malformed row, a near-miss table title, a point row outside a point table, a
 // `(repris)` or `(ex-<ID>)` with nothing above to refer to, a `requalifié (<ID>)` that no
 // `<ID> (ex-…)` takes up further down. With `atClose`, a point whose last occurrence is
 // « reporté (tranche N) » is a problem too.
-// A legacy revue.md (`## Tour` sections) is not checked.
+// A legacy review.md (`## Tour` sections) is not checked.
 export function reviewPointProblems(parsed, { atClose = false } = {}) {
   if (parsed.legacy) {
     return []
@@ -284,8 +284,8 @@ export function reviewPointProblems(parsed, { atClose = false } = {}) {
 const REVIEW_ID_PREFIXES = ['RB', 'RD', 'SB', 'SD', 'OB', 'OD']
 
 // The next number of each review point prefix and the open review points of a chantier, from the
-// texts of its revue.md, spec.md and decisions.md (null when absent). RB/RD come from the table
-// rows of revue.md, `ex-` references included, so that a number is never reused; SB/SD/OB/OD,
+// texts of its review.md, spec.md and decisions.md (null when absent). RB/RD come from the table
+// rows of review.md, `ex-` references included, so that a number is never reused; SB/SD/OB/OD,
 // which have no file of their own, from any mention in spec.md and decisions.md. A point is open
 // when its last occurrence has no recognised treatment; open points are in file order.
 export function nextReviewIds({ revue, spec, decisions }) {
