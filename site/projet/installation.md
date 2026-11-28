@@ -75,7 +75,7 @@ Puis redémarrez Claude Code.
 
 Rupture pour tout projet en 0.10 ou avant : les fichiers de chantier changent de nom.
 
-Avant de commencer : migrez quand aucun chantier ouvert n’a de revue enregistrée (sinon, le déplacement de la spec la rend obsolète : refaites-la avec `/atelier:review`). Une branche ouverte avant la migration déplace aussi son propre dossier par `git mv`, car la fusion de la branche par défaut ne le déplace pas : sinon, sa fusion recrée `docs/chantiers/`.
+Avant de commencer : migrez quand aucun chantier ouvert n’a de revue enregistrée (sinon, le déplacement de la spec la rend obsolète : refaites-la avec `/atelier:review`). Une branche ouverte avant la migration fusionne d’abord la branche par défaut, puis déplace son propre dossier et ses fichiers par `git mv`, comme à l’étape 1 : la fusion ne les déplace pas, et sans ce déplacement, la fusion de la branche recrée `docs/chantiers/`.
 
 À faire une fois, puis à commiter :
 
