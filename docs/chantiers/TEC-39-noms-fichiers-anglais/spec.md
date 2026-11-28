@@ -100,3 +100,4 @@ Revert de la PR : code, templates et migration du dépôt sont dans le même com
 - 2026-11-28 : tests regelés : 0d751b1
 - 2026-11-28 : tests rouverts (gel quitté : 0d751b1) : regex /revue\.md/ oubliée dans review-points-refusal.test.mjs, passée à /review\.md/
 - 2026-11-28 : tests regelés : 273b022
+- 2026-11-28 : tests rouverts (gel quitté : 4f1dc7ea081e634f99ced6e7a90dd4e681f01187) : RD5 de la revue de la tranche 2 : le contrôle AC-4 doit voir un nom après une séquence d'échappement à lettre
