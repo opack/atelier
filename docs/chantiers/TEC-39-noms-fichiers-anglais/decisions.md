@@ -55,4 +55,4 @@ La note de rupture des pages Configuration et Installation s'intitule « Mise à
 
 ## 2026-11-28 : tranche 4, RD10
 
-La note de mise à jour gagne une cinquième étape, au-delà du contenu fixé par SD20 : migrer quand aucun chantier ouvert n'a de revue enregistrée (sinon refaire sa revue), et fusionner la branche par défaut dans une branche ouverte avant la migration (ou y déplacer le dossier par `git mv`). Écarté : ne rien dire, défendable faute de projet tiers (SD11), mais le message « Revue obsolète : la spec a été amendée » tromperait sur sa cause.
+La note de mise à jour gagne une cinquième étape, au-delà du contenu fixé par SD20 : migrer quand aucun chantier ouvert n'a de revue enregistrée (sinon refaire sa revue), et, pour une branche ouverte avant la migration, déplacer aussi son propre dossier par `git mv` (RB2 de la revue 2 : la fusion de la branche par défaut ne le déplace pas, vérifié avec git 2.43). Le tout forme un préalable « Avant de commencer » placé avant les étapes (RD11). Écarté : ne rien dire, défendable faute de projet tiers (SD11), mais le message « Revue obsolète : la spec a été amendée » tromperait sur sa cause.

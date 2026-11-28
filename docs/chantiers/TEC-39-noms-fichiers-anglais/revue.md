@@ -74,3 +74,20 @@ Traitement d'un point, la cellule commence par l'un de ces mots-clés : corrigé
 | RD10. La note ne prévient ni de la revue enregistrée rendue obsolète par le `git mv`, ni des branches ouvertes qui recréent `docs/chantiers/` | site/reference/configuration.md:79 | corrigé (bb1f8d2) : cinquième étape, consignée dans decisions.md dans les deux pages |
 
 - Bilan de la revue : AC-7 satisfait (build vert, inclusions présentes, anciens noms limités aux deux notes) ; note exacte sur le code. Didier retient la correction des quatre points.
+
+## Revue 2 : tranche 4 : 2026-11-28
+- Commit revu : bb1f8d2
+- Base : 229bc6f
+- Corrections depuis la revue 1 : bb1f8d2
+
+### Bloquant
+| Point | Fichier | Traitement |
+|---|---|---|
+| RB2. La fusion de la branche par défaut ne déplace pas le dossier d'une branche ouverte : l'alternative de l'étape 5 est fausse | site/projet/installation.md:82 | corrigé (a3d6283) : la branche ouverte déplace aussi son propre dossier par `git mv` ; decisions.md aligné |
+
+### À discuter
+| Point | Fichier | Traitement |
+|---|---|---|
+| RD11. La condition « migrez quand… » arrive en dernière étape, après les gestes qu'elle conditionne | site/reference/configuration.md:87 | corrigé (a3d6283) : paragraphe « Avant de commencer » placé avant les étapes |
+
+- Bilan de la revue : RB1, RD8 et RD9 réglés ; RD10 réglé sur la revue obsolète, sa formulation des branches ouvertes a donné RB2 et RD11.
