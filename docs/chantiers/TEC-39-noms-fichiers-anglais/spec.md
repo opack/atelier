@@ -9,7 +9,7 @@ signed_by: Opack
 signed_at: 2026-11-27
 rel_depends_on: TEC-37, FEAT-35
 slice_tdd: yes
-tests_commit: 
+tests_commit: 29b3a6f
 slice: 1
 ---
 
@@ -94,3 +94,4 @@ Revert de la PR : code, templates et migration du dépôt sont dans le même com
 <!-- Après signature : une entrée datée par modification de la spec. -->
 - 2026-11-28 : critères `CA-n` renommés `AC-n` après la fusion de TEC-37 dans la branche (préfixe AC désormais seul lu par le code), sans changement de contenu (SD13).
 - 2026-11-28 : tests rouverts (gel quitté : ff5008f) : fixtures Docs/Chantiers (casse différente) oubliées dans write-guard.test.mjs, passées à Docs/Work-Items
+- 2026-11-28 : tests regelés : 29b3a6f
