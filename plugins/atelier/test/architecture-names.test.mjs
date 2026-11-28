@@ -20,15 +20,18 @@ function namePattern(name) {
   return new RegExp(`(?<!${NAME_EDGE})${escapeRegExp(name)}(?!${NAME_EDGE})`, 'u')
 }
 
+// An escape sequence made of a letter (\n, \t, \b, \s, \xHH, \u{…}) separates words, like a space (RD5).
+const LETTER_ESCAPE = /\\(?:x[0-9a-fA-F]{2}|u\{?[0-9a-fA-F]+\}?|[a-zA-Z])/g
+
 // source → problems: a fixed name written in a string, a template part or a regular expression.
 function nameProblems(source, names = CLOSED_LIST) {
   const problems = []
   for (const { type, text } of readSource(source)) {
     if (type === 'string' || type === 'template') {
-      const content = text.replace(/\\(['"`\\])/g, '$1').replace(/\\([./()-])/g, '$1') // 'spec\\.md' built into a RegExp
+      const content = text.replace(/\\(['"`\\])/g, '$1').replace(LETTER_ESCAPE, ' ').replace(/\\([./()-])/g, '$1') // 'spec\\.md' built into a RegExp
       for (const name of names) if (namePattern(name).test(content)) problems.push(`« ${name} » est écrit dans une chaîne`)
     } else if (type === 'regex') {
-      const plain = text.replace(/\\([./()-])/g, '$1') // spec\.md in a regular expression is spec.md
+      const plain = text.replace(LETTER_ESCAPE, ' ').replace(/\\([./()-])/g, '$1') // spec\.md in a regular expression is spec.md
       for (const name of names) if (namePattern(name).test(plain)) problems.push(`« ${name} » figure dans l'expression régulière /${text}/`)
     }
   }
@@ -73,6 +76,13 @@ describe('noms fixes des chantiers dans lib/', () => {
   it('signale un nom fixe au point échappé dans une chaîne destinée à une expression régulière (RD1) [TEC-39 AC-4]', () => {
     assert.equal(nameProblems("const a = new RegExp('spec\\\\.md$')").length, 1)
     assert.equal(nameProblems('const a = `^docs\\/work-items`').length, 1)
+  })
+
+  it('signale un nom fixe placé après une séquence d’échappement à lettre (RD5) [TEC-39 AC-4]', () => {
+    assert.equal(nameProblems("const a = 'Fichiers :\\nspec.md'").length, 1)
+    assert.equal(nameProblems("const a = 'a\\tplan.md'").length, 1)
+    assert.equal(nameProblems('const a = /\\bspec\\.md$/').length, 1)
+    assert.equal(nameProblems("const a = 'x\\u00a0review.md'").length, 1)
   })
 
   it('ne signale ni un nom plus long, ni une commande, ni un import, ni un commentaire [TEC-39 AC-4]', () => {
