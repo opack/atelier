@@ -15,7 +15,7 @@ La revue se fait **par tranche**, juste après son implémentation : un diff de 
 | Revue | Quand | Diff relu | Mandat |
 |---|---|---|---|
 | **De tranche** | Après chaque tranche | Depuis le début de la tranche (`slice_base`), depuis la branche par défaut pour la tranche 1 | Ligne à ligne, les huit dimensions ci-dessous |
-| **Du chantier** | Après la dernière tranche | Tout le chantier, depuis la branche par défaut | Transversal : chaque CA couvert par un test, cohérence entre tranches, restes de tranches précédentes, écarts entre spec, plan, décisions et code |
+| **Du chantier** | Après la dernière tranche | Tout le chantier, depuis la branche par défaut | Transversal : chaque AC couvert par un test, cohérence entre tranches, restes de tranches précédentes, écarts entre spec, plan, décisions et code |
 
 Un chantier sans plan, ou à une seule tranche, a une seule revue, sur tout le diff, ligne à ligne : pas de revue du chantier.
 
@@ -38,7 +38,7 @@ Le sous-agent `reviewer` relit le diff **sans avoir participé à l’écriture 
 
 | Dimension | Exemples |
 |---|---|
-| Conformité à la spec | Chaque CA couvert par un test qui passe ; pas de hors périmètre |
+| Conformité à la spec | Chaque AC couvert par un test qui passe ; pas de hors périmètre |
 | Sécurité | Autorisation vérifiée côté serveur, entrées validées, aucun secret |
 | Performance | Requêtes en boucle, lectures excessives, abonnements non nettoyés |
 | Accessibilité | Clavier, ARIA, contraste, textes localisés |

@@ -7,7 +7,7 @@ Le code généré se relit **comme n’importe quel code**, avec quelques piège
 À copier dans la PR. Cochez, ou écrivez « N/A ».
 
 ### Conformité à la spec
-- [ ] Chaque CA est couvert par au moins un test qui le cite, et ce test passe
+- [ ] Chaque AC est couvert par au moins un test qui le cite, et ce test passe
 - [ ] Les écarts par rapport à la spec sont justifiés dans le bilan
 - [ ] Rien n’a été livré hors périmètre
 
