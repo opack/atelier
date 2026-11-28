@@ -175,8 +175,8 @@ describe('write guard on a spec that is no longer a draft', () => {
 
   it('guards a spec path written with another case', () => {
     const config = { ...DEFAULT_CONFIG, ignoreCase: true }
-    assert.equal(edit([body], { relativePath: 'Docs/Chantiers/FEAT-12-x/SPEC.md', config }).allowed, false)
-    assert.equal(edit([entry, body], { relativePath: 'Docs/Chantiers/FEAT-12-x/SPEC.md', config }).allowed, true, 'with a new entry')
+    assert.equal(edit([body], { relativePath: 'Docs/Work-Items/FEAT-12-x/SPEC.md', config }).allowed, false)
+    assert.equal(edit([entry, body], { relativePath: 'Docs/Work-Items/FEAT-12-x/SPEC.md', config }).allowed, true, 'with a new entry')
   })
 
   it('never puts a spec that is no longer a draft back to draft', () => {
