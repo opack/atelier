@@ -37,7 +37,7 @@ Traitement d'un point, la cellule commence par l'un de ces mots-clés : corrigé
 | Point | Fichier | Traitement |
 |---|---|---|
 | RD5. Le contrôle AC-4 ne voit pas un nom placé juste après une séquence d'échappement à lettre (`\\n`, `\\t`, `\\b`) | plugins/atelier/test/architecture-names.test.mjs:28 | corrigé (974f1e6), reporté de la tranche 2 : séquences `\\<lettre>`, `\\xHH`, `\\u…` remplacées par une espace, trois assertions, à la réouverture des tests de la tranche 3 |
-| RD6. Quatrième copie de `mjsFiles` (`testFiles`) dans `migration.test.mjs` | plugins/atelier/test/migration.test.mjs:15 | reporté (tranche 5) : import de `mjsFiles` depuis `helpers.mjs`, le fichier étant touché par le commit de migration |
+| RD6. Quatrième copie de `mjsFiles` (`testFiles`) dans `migration.test.mjs` | plugins/atelier/test/migration.test.mjs:15 | corrigé (272147a), reporté de la tranche 5 : import de `mjsFiles` depuis `helpers.mjs`, chemins tirés de `FIXED_NAMES` |
 
 - Bilan de la revue : aucun bloquant ; 626 tests verts ; AC-2 et AC-3 couverts ; RD1 et RD2 réglés. À noter pour la tranche 4 : `site/reference/templates.md` inclut encore `templates/revue.md` et `templates/bilan.md`, et VitePress ignore sans message une inclusion introuvable : la recherche des anciens noms (AC-7) est indispensable, le build ne suffit pas.
 
@@ -53,7 +53,7 @@ Traitement d'un point, la cellule commence par l'un de ces mots-clés : corrigé
 ### À discuter
 | Point | Fichier | Traitement |
 |---|---|---|
-| RD7. `LETTER_ESCAPE` avale trop : un nom après `\\u00a0` (`decisions.md`, `docs/work-items`) ou après une barre oblique inverse échappée n'est plus vu | plugins/atelier/test/architecture-names.test.mjs:24 | reporté (tranche 5) : `\\u` lu sur exactement quatre chiffres ou entre accolades, double lecture des chaînes (avec et sans retrait), deux assertions ; retouche tracée avec RD6 |
+| RD7. `LETTER_ESCAPE` avale trop : un nom après `\\u00a0` (`decisions.md`, `docs/work-items`) ou après une barre oblique inverse échappée n'est plus vu | plugins/atelier/test/architecture-names.test.mjs:24 | corrigé (a4f02dd), reporté de la tranche 5 : `\\u` lu sur exactement quatre chiffres ou entre accolades, double lecture des chaînes (avec et sans retrait), deux assertions ; retouche tracée avec RD6 |
 
 - Bilan de la revue : aucun bloquant ; 629 tests verts ; AC-5 couvert pour la tranche 3 ; RD3 et RD5 réglés. Il ne reste d'ancien nom que dans la ligne « Process (atelier) » de `CLAUDE.md` et dans `.claude/atelier.json`, laissés pour le commit de migration.
 
@@ -109,3 +109,21 @@ Traitement d'un point, la cellule commence par l'un de ces mots-clés : corrigé
 | RD13. `decisions.md` parle encore d'une « cinquième étape » | docs/chantiers/TEC-39-noms-fichiers-anglais/decisions.md:58 | corrigé (076d7bd) : entrée reformulée en préalable |
 
 - Bilan de la revue : RB2 et RD11 réglés (vérifiés avec git 2.43) ; AC-7 tient. Idée retenue dans RD12 : déplacer aussi les fichiers `revue.md` de la branche.
+
+## Revue 1 : tranche 5 : 2026-11-28
+- Commit revu : 05ab730
+- Base : 076d7bd
+
+### Bloquant
+| Point | Fichier | Traitement |
+|---|---|---|
+| Aucun | | |
+
+### À discuter
+| Point | Fichier | Traitement |
+|---|---|---|
+| RD14. Pas de double lecture pour les expressions régulières (`/C:\\review\.md/` non vu), commentaire de `LETTER_ESCAPE` incomplet | plugins/atelier/test/architecture-names.test.mjs:23 | reporté (bilan) : aucun cas réel (Didier) ; commentaire complété (d4bcc84) |
+| RD15. Le test AC-5 ne lit pas `CLAUDE.md` ni `.claude/atelier.json`, et son commentaire l'annonce encore | plugins/atelier/test/architecture-old-names.test.mjs:9 | écarté : traquer les anciens noms dans tout fichier entretiendrait l'historique pour une rétrocompatibilité qui n'existe pas (Didier) ; vérification ponctuelle faite au commit de migration ; commentaire corrigé (d4bcc84) |
+| RD16. Le plan d'EPIC-17, encore ouvert, cite `bilan.md` dans son commentaire de template | docs/work-items/EPIC-17-plugin-lisible/plan.md:4 | reporté (bilan) : à corriger à la clôture d'EPIC-17, aucun code ne lit ce commentaire |
+
+- Bilan de la revue : aucun bloquant ; AC-5, AC-6 et AC-8 revérifiés indépendamment (32 specs, `check-spec` et `list` identiques avant et après, 142 renommages à 100 %, seuls spec et plan d'EPIC-14 modifiés) ; RD6 et RD7 réglés.
