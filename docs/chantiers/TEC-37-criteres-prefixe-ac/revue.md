@@ -88,3 +88,19 @@ Traitement d'un point, la cellule commence par l'un de ces mots-clés : corrigé
 | Aucun | | |
 
 - Bilan de la revue : RD2 et RD3 réglés, conformes à `nextReviewIds` et au template `spec-fix.md` ; 606 tests verts.
+
+## Revue 1 : chantier : 2026-11-28
+- Commit revu : 4b6b66a
+- Base : bee3689 (merge-base avec `main`)
+
+### Bloquant
+| Point | Fichier | Traitement |
+|---|---|---|
+| Aucun | | |
+
+### À discuter
+| Point | Fichier | Traitement |
+|---|---|---|
+| Aucun | | |
+
+- Bilan de la revue : chaque AC couvert (AC-1 à AC-3 `criteria.test.mjs`, AC-4 `architecture.test.mjs`, AC-5 `migration.test.mjs`, AC-6 et AC-7 `docs.test.mjs`, AC-8 vérifié à la main : 606 tests verts, validate et build du site OK, 0.10.0) ; `lib/criteria.mjs` seule source du préfixe ; écarts tous consignés. Remarques sans point : le plan range AC-4 dans `criteria.test.mjs` alors qu'il est dans `architecture.test.mjs` (comme le veut la spec) ; préfixe en dur dans « sans AC couvert » et « AC globaux », déjà jugé conforme.
