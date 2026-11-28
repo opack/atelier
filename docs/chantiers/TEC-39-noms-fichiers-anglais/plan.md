@@ -9,15 +9,15 @@ Une constante des noms fixes dans `lib/common.mjs` (socle sans import), que les 
 - `plugins/atelier/templates/` : `revue.md` → `review.md`, `bilan.md` → `report.md` ; textes de `process.md`, `plan-epic.md`.
 - `plugins/atelier/test/` : fixtures et assertions aux nouveaux noms (une vingtaine de fichiers, changements mécaniques) ; test d'architecture des noms fixes (AC-4) et des anciens noms (AC-5).
 - `plugins/atelier/skills/` (new, sign, plan, write-tests, review, amend, close, init), `agents/` (reviewer, implementer), `README.md`.
-- `site/` : pages qui citent ces noms, note « mise à jour depuis 0.8 » (Configuration, Installation).
-- Tranche 5 : `docs/chantiers/` → `docs/work-items/` (`git mv`), `.claude/atelier.json` (par l'utilisateur), spec et plan d'EPIC-14, `CLAUDE.md`, `plugins/atelier/.claude-plugin/plugin.json` (0.9.0).
+- `site/` : pages qui citent ces noms, note « Mise à jour vers 0.11 » (Configuration, Installation).
+- Tranche 5 : `docs/chantiers/` → `docs/work-items/` (`git mv`), `.claude/atelier.json` (par l'utilisateur), spec et plan d'EPIC-14, `CLAUDE.md`, `plugins/atelier/.claude-plugin/plugin.json` (0.11.0).
 
 ## Tranches
 1. Constante des noms fixes, dossier `docs/work-items` et clé `workItemsDir` (common, identifiers, write-guard, stop-hook, review, relations, docs, ligne des chantiers du template `process.md`) — AC couverts : AC-1, AC-4 — TDD : oui
 2. `review.md` et `report.md`, templates renommés (close, review, review-points, next-step, identifiers, templates/ ; RD1, RD2 et OD1 à la réouverture des tests) — AC couverts : AC-2, AC-3 — TDD : oui
 3. Skills, agents, textes des templates, README et convention `FIXED_NAMES` de CLAUDE.md (RD3) aux nouveaux noms, test des anciens noms sur `plugins/atelier/` et `README.md` — AC couverts : AC-5 — TDD : oui
-4. Site : pages citant ces noms, note « mise à jour depuis 0.8 », build — AC couverts : AC-7 — TDD : non
-5. Migration du dépôt en un commit (`git mv`, `.claude/atelier.json`, amendement d'EPIC-14, `CLAUDE.md`), vérification avant / après, version 0.9.0 ; puis revue du chantier en débrayage — AC couverts : AC-5, AC-6, AC-8 — TDD : non
+4. Site : pages citant ces noms, note « Mise à jour vers 0.11 », build — AC couverts : AC-7 — TDD : non
+5. Migration du dépôt en un commit (`git mv`, `.claude/atelier.json`, amendement d'EPIC-14, `CLAUDE.md`), vérification avant / après, version 0.11.0 ; puis revue du chantier en débrayage — AC couverts : AC-5, AC-6, AC-8 — TDD : non
 
 ## Risques et points d'attention
 - Tranche 1 volumineuse (fixtures `docs/chantiers` dans une vingtaine de fichiers de test) : changements mécaniques, signalés au relecteur ; les cas nouveaux sont repérables par leur étiquette.
