@@ -20,7 +20,8 @@ function namePattern(name) {
   return new RegExp(`(?<!${NAME_EDGE})${escapeRegExp(name)}(?!${NAME_EDGE})`, 'u')
 }
 
-// An escape sequence made of a letter (\n, \t, \b, \s, \xHH, \u{…}) separates words, like a space (RD5).
+// An escape sequence made of a letter (\n, \t, \b, \s, \xHH, \uHHHH, \u{…}) separates words, like a space (RD5).
+// Strings are read with and without this replacement (RD7); regular expressions only with it (RD14).
 const LETTER_ESCAPE = /\\(?:x[0-9a-fA-F]{2}|u[0-9a-fA-F]{4}|u\{[0-9a-fA-F]+\}|[a-zA-Z])/g
 
 // source → problems: a fixed name written in a string, a template part or a regular expression.
