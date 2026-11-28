@@ -19,7 +19,7 @@ Traitement d'un point, la cellule commence par l'un de ces mots-clés : corrigé
 |---|---|---|
 | RD1. Le contrôle AC-4 ne voit pas un nom au point échappé dans une chaîne (`new RegExp('spec\\.md$')`) | plugins/atelier/test/architecture-names.test.mjs:28 | corrigé (0d751b1), reporté de la tranche 2 : retrait des échappements aussi dans les chaînes et gabarits, avec une assertion, à la réouverture prévue pour les fixtures `revue.md` |
 | RD2. `mjsFiles` copiée dans trois tests d'architecture | plugins/atelier/test/architecture-names.test.mjs:45 | corrigé (0d751b1), reporté de la tranche 2 : `mjsFiles` passe dans `helpers.mjs`, même réouverture |
-| RD3. `CLAUDE.md` n'énonce pas la règle de `FIXED_NAMES` | CLAUDE.md | reporté (tranche 3) : une ligne dans Conventions et la mention dans la description de `lib/common.mjs`, avec le README |
+| RD3. `CLAUDE.md` n'énonce pas la règle de `FIXED_NAMES` | CLAUDE.md | corrigé (229bc6f), reporté de la tranche 1 : une ligne dans Conventions et la mention dans la description de `lib/common.mjs`, avec le README |
 | RD4. Le plan oublie `lib/review.mjs` en tranche 2 (deux messages citent `revue.md`) | docs/chantiers/TEC-39-noms-fichiers-anglais/plan.md:17 | corrigé (plan.md, commit de cette revue) |
 
 - Bilan de la revue : aucun bloquant ; 620 tests verts ; AC-1 et AC-4 couverts ; trois points reportés aux tranches 2 et 3.
@@ -36,7 +36,23 @@ Traitement d'un point, la cellule commence par l'un de ces mots-clés : corrigé
 ### À discuter
 | Point | Fichier | Traitement |
 |---|---|---|
-| RD5. Le contrôle AC-4 ne voit pas un nom placé juste après une séquence d'échappement à lettre (`\\n`, `\\t`, `\\b`) | plugins/atelier/test/architecture-names.test.mjs:28 | reporté (tranche 3) : séquences `\\<lettre>`, `\\xHH`, `\\u…` remplacées par une espace, trois assertions, à la réouverture des tests de la tranche 3 |
+| RD5. Le contrôle AC-4 ne voit pas un nom placé juste après une séquence d'échappement à lettre (`\\n`, `\\t`, `\\b`) | plugins/atelier/test/architecture-names.test.mjs:28 | corrigé (974f1e6), reporté de la tranche 2 : séquences `\\<lettre>`, `\\xHH`, `\\u…` remplacées par une espace, trois assertions, à la réouverture des tests de la tranche 3 |
 | RD6. Quatrième copie de `mjsFiles` (`testFiles`) dans `migration.test.mjs` | plugins/atelier/test/migration.test.mjs:15 | reporté (tranche 5) : import de `mjsFiles` depuis `helpers.mjs`, le fichier étant touché par le commit de migration |
 
 - Bilan de la revue : aucun bloquant ; 626 tests verts ; AC-2 et AC-3 couverts ; RD1 et RD2 réglés. À noter pour la tranche 4 : `site/reference/templates.md` inclut encore `templates/revue.md` et `templates/bilan.md`, et VitePress ignore sans message une inclusion introuvable : la recherche des anciens noms (AC-7) est indispensable, le build ne suffit pas.
+
+## Revue 1 : tranche 3 : 2026-11-28
+- Commit revu : 229bc6f
+- Base : 4f1dc7e
+
+### Bloquant
+| Point | Fichier | Traitement |
+|---|---|---|
+| Aucun | | |
+
+### À discuter
+| Point | Fichier | Traitement |
+|---|---|---|
+| RD7. `LETTER_ESCAPE` avale trop : un nom après `\\u00a0` (`decisions.md`, `docs/work-items`) ou après une barre oblique inverse échappée n'est plus vu | plugins/atelier/test/architecture-names.test.mjs:24 | reporté (tranche 5) : `\\u` lu sur exactement quatre chiffres ou entre accolades, double lecture des chaînes (avec et sans retrait), deux assertions ; retouche tracée avec RD6 |
+
+- Bilan de la revue : aucun bloquant ; 629 tests verts ; AC-5 couvert pour la tranche 3 ; RD3 et RD5 réglés. Il ne reste d'ancien nom que dans la ligne « Process (atelier) » de `CLAUDE.md` et dans `.claude/atelier.json`, laissés pour le commit de migration.
