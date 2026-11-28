@@ -56,3 +56,10 @@ La note de rupture des pages Configuration et Installation s'intitule « Mise à
 ## 2026-11-28 : tranche 4, RD10
 
 La note de mise à jour gagne un préalable « Avant de commencer », au-delà du contenu fixé par SD20 : migrer quand aucun chantier ouvert n'a de revue enregistrée (sinon refaire sa revue), et, pour une branche ouverte avant la migration, fusionner d'abord la branche par défaut, puis déplacer son propre dossier et ses fichiers par `git mv` (RD12 de la revue 3 ; RB2 de la revue 2 : la fusion de la branche par défaut ne le déplace pas, vérifié avec git 2.43). Écarté : ne rien dire, défendable faute de projet tiers (SD11), mais le message « Revue obsolète : la spec a été amendée » tromperait sur sa cause.
+
+## 2026-11-28 : tranche 5, commit de migration
+
+- Commit de migration 272147a, précédé de a4f02dd (RD7, version 0.11.0). `.claude/atelier.json` : ligne `chantiersDir` retirée par l'agent, sur accord explicite de Didier (carte « Oui, retire la ligne chantiersDir »), `docs/work-items` étant la valeur par défaut ; écarté : écrire `workItemsDir` (redondant).
+- AC-6 : 32 specs, sortie de `check-spec` identique avant (CLI de `main` sur a4f02dd) et après (CLI de la branche) ; `git show -M --summary` : 142 renommages à 100 %, seuls la spec (96 %) et le plan (98 %) d'EPIC-14 diffèrent. Liste des identifiants identique, hormis SPIKE-38 (brouillon sur sa propre branche, que Didier supprime : sans objet).
+- `migration.test.mjs` (RD6) est modifié dans ce commit sans être renommé : `--summary` ne l'affiche pas, l'AC-6 tient.
+- Grep OD7 sur `CLAUDE.md` et `.claude/` : vide.
