@@ -9,9 +9,9 @@ signed_by: Opack
 signed_at: 2026-11-27
 rel_depends_on: TEC-37, FEAT-35
 slice_tdd: yes
-tests_commit: 273b022
-slice: 2
-slice_base: 399cece4c7004422c882d955690c9df6714ba0c3
+tests_commit: 
+slice: 3
+slice_base: 4f1dc7ea081e634f99ced6e7a90dd4e681f01187
 ---
 
 # TEC-39 Noms de fichiers et de dossiers des chantiers en anglais
