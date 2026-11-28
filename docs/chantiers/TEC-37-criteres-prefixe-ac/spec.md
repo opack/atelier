@@ -13,6 +13,7 @@ slice: chantier
 slice_base: 5cb70e5eaad914419d3f953737a0d33328c181d1
 slice_tdd: 
 last_slice: 3
+reviewed_commit: afc37e5bd6decac40b172c28a6a7266f3190dfdb
 ---
 
 # TEC-37 Préfixe AC pour les critères d'acceptation
