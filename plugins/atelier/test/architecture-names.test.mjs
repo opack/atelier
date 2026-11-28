@@ -21,15 +21,17 @@ function namePattern(name) {
 }
 
 // An escape sequence made of a letter (\n, \t, \b, \s, \xHH, \u{…}) separates words, like a space (RD5).
-const LETTER_ESCAPE = /\\(?:x[0-9a-fA-F]{2}|u\{?[0-9a-fA-F]+\}?|[a-zA-Z])/g
+const LETTER_ESCAPE = /\\(?:x[0-9a-fA-F]{2}|u[0-9a-fA-F]{4}|u\{[0-9a-fA-F]+\}|[a-zA-Z])/g
 
 // source → problems: a fixed name written in a string, a template part or a regular expression.
 function nameProblems(source, names = CLOSED_LIST) {
   const problems = []
   for (const { type, text } of readSource(source)) {
     if (type === 'string' || type === 'template') {
-      const content = text.replace(/\\(['"`\\])/g, '$1').replace(LETTER_ESCAPE, ' ').replace(/\\([./()-])/g, '$1') // 'spec\\.md' built into a RegExp
-      for (const name of names) if (namePattern(name).test(content)) problems.push(`« ${name} » est écrit dans une chaîne`)
+      const unescaped = text.replace(/\\(['"`\\])/g, '$1')
+      // Two readings: with and without the letter escapes replaced, so that an escaped backslash ('C:\\review.md') is not read as \r.
+      const contents = [unescaped.replace(LETTER_ESCAPE, ' '), unescaped].map((content) => content.replace(/\\([./()-])/g, '$1')) // 'spec\\.md' built into a RegExp
+      for (const name of names) if (contents.some((content) => namePattern(name).test(content))) problems.push(`« ${name} » est écrit dans une chaîne`)
     } else if (type === 'regex') {
       const plain = text.replace(LETTER_ESCAPE, ' ').replace(/\\([./()-])/g, '$1') // spec\.md in a regular expression is spec.md
       for (const name of names) if (namePattern(name).test(plain)) problems.push(`« ${name} » figure dans l'expression régulière /${text}/`)
@@ -83,6 +85,9 @@ describe('noms fixes des chantiers dans lib/', () => {
     assert.equal(nameProblems("const a = 'a\\tplan.md'").length, 1)
     assert.equal(nameProblems('const a = /\\bspec\\.md$/').length, 1)
     assert.equal(nameProblems("const a = 'x\\u00a0review.md'").length, 1)
+    assert.equal(nameProblems("const a = 'x\\u00a0decisions.md'").length, 1)
+    assert.equal(nameProblems("const a = 'x\\u00a0docs/work-items'").length, 1)
+    assert.equal(nameProblems("const a = 'C:\\\\review.md'").length, 1)
   })
 
   it('ne signale ni un nom plus long, ni une commande, ni un import, ni un commentaire [TEC-39 AC-4]', () => {
