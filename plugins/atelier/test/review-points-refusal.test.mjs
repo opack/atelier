@@ -53,7 +53,7 @@ describe('refusing open review points in the CLI', () => {
       writeFileSync(revuePath(directory), `${allTreated}\n- Note ajoutée après coup.\n`)
       const { status, output } = atelierRun(directory, ...command)
       assert.notEqual(status, 0, output)
-      assert.match(output, /revue\.md/)
+      assert.match(output, /review\.md/)
     })
   }
 
