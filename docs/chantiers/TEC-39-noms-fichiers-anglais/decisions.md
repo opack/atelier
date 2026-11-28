@@ -39,3 +39,7 @@ Une décision qui dépasse le chantier (choix de lib, convention, architecture) 
 - OD2 (un `workItemsDir` avec `/` final ou `./` en tête désactive la garde des specs, défaut antérieur à TEC-39) : écarté du chantier, hors sujet ; noté comme suite au bilan pour un petit FIX.
 - OD3 (template `process.md` à jour, skill `init` pas encore) : couvert par la tranche 3, sans oublier la ligne de `init` qui parle du remplacement dans le template.
 - OD4 (`FIXED_NAMES` modifiable à l'exécution) : corrigé, `Object.freeze`.
+
+## 2026-11-28 : point du contrôle de surapprentissage de la tranche 2
+- OD5 (l'ancien nom voisin n'est testé de bout en bout que pour `review-ids`, pas pour un `revue.md` non commité vu par `close-check`) : non corrigé, accepté par Didier ; le test AC-5 de la tranche 3 refusera tout ancien nom dans `lib/`, une régression échouerait bruyamment.
+- `templates/plan-epic.md` : sa mention de `bilan.md` (commentaire) passe à `report.md` dès cette tranche, rendue obsolète par le renommage.

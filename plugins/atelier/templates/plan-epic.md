@@ -1,7 +1,7 @@
 # Plan : {{ID}} {{TITLE}}
 
 <!-- Découpage prévu de l'EPIC, écrit une fois puis laissé tel quel : les écarts vont dans decisions.md,
-la confrontation prévu / réalisé dans bilan.md. -->
+la confrontation prévu / réalisé dans report.md. -->
 
 ## Approche
 <!-- 2 à 5 lignes : comment la vision se découpe et dans quel ordre on la réalise, et pourquoi. -->

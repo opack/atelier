@@ -1,6 +1,6 @@
 # Bilan : {{ID}} {{TITLE}}
 
-<!-- Écrit à la clôture, à partir de la spec, du journal de décisions, du diff et de revue.md. Se lit seul.
+<!-- Écrit à la clôture, à partir de la spec, du journal de décisions, du diff et de review.md. Se lit seul.
 Pour un FIX : sections 1, 2, 4 et 7 suffisent, plus la cause réelle. -->
 
 ## 1. Résumé
@@ -25,7 +25,7 @@ Pour un FIX : sections 1, 2, 4 et 7 suffisent, plus la cause réelle. -->
 <!-- Ce qui reste à faire, raccourcis assumés, chantiers à ouvrir. -->
 
 ## 7. Verdict de revue
-<!-- Repris de revue.md : revues de tranche et du chantier, puis un point par identifiant (RB1, RD1…) avec son traitement final, exceptions acceptées comprises. -->
+<!-- Repris de review.md : revues de tranche et du chantier, puis un point par identifiant (RB1, RD1…) avec son traitement final, exceptions acceptées comprises. -->
 | Point | Traitement |
 |---|---|
 

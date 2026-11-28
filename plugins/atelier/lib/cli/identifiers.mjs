@@ -39,7 +39,7 @@ export function readChantier(projectRoot, config, chantierId) {
   const spec = existsSync(specPath) ? parseFrontMatter(readFileSync(specPath, 'utf8')) : null
   const planPath = join(directory, FIXED_NAMES.plan)
   const plan = existsSync(planPath) ? readFileSync(planPath, 'utf8') : null
-  const revuePath = join(directory, 'revue.md')
+  const revuePath = join(directory, FIXED_NAMES.review)
   const revue = existsSync(revuePath) ? readFileSync(revuePath, 'utf8') : null
   return { id: chantierId, directory, spec, files: readdirSync(directory), plan, revue }
 }

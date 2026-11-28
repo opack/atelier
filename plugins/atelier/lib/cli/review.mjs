@@ -74,7 +74,7 @@ export function reviewSummary(projectRoot, config, chantier, index = null) {
   }
 }
 
-// Records the reviewed commit (full hash of HEAD) once every point of revue.md is treated.
+// Records the reviewed commit (full hash of HEAD) once every point of review.md is treated.
 export function commandSetReviewed() {
   const projectRoot = findProjectRoot()
   const config = requireConfig(projectRoot)
