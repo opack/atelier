@@ -1,6 +1,6 @@
 import assert from 'node:assert/strict'
 import { execFileSync, spawnSync } from 'node:child_process'
-import { mkdirSync, mkdtempSync, readFileSync, rmSync, writeFileSync } from 'node:fs'
+import { mkdirSync, mkdtempSync, readFileSync, readdirSync, rmSync, writeFileSync } from 'node:fs'
 import { tmpdir } from 'node:os'
 import path, { join } from 'node:path'
 import { after } from 'node:test'
@@ -227,7 +227,7 @@ function implementedSlice({ slice, plan = threeSlices, tdd = 'yes', extra = {} }
   return { directory, base, testsCommit }
 }
 
-// A revue.md with the given sections: { title, blocking: [[point, file, treatment]], discuss: [...] }.
+// A review.md with the given sections: { title, blocking: [[point, file, treatment]], discuss: [...] }.
 function revueOf(sections) {
   const table = (rows) => ['| Point | Fichier | Traitement |', '|---|---|---|', ...rows.map((cells) => `| ${cells.join(' | ')} |`)].join('\n')
   const body = sections.map(({ title, blocking = [], discuss = [] }) =>
@@ -363,3 +363,14 @@ function readSource(source) {
 }
 
 export { readSource, WORD }
+
+// Every .mjs file under `directory`, recursively (architecture tests).
+function mjsFiles(directory) {
+  return readdirSync(directory, { withFileTypes: true }).flatMap((entry) => {
+    const path = join(directory, entry.name)
+    if (entry.isDirectory()) return mjsFiles(path)
+    return entry.name.endsWith('.mjs') ? [path] : []
+  })
+}
+
+export { mjsFiles }

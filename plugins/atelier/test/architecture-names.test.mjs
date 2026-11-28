@@ -1,10 +1,10 @@
 import { describe, it } from 'node:test'
 import assert from 'node:assert/strict'
-import { readFileSync, readdirSync } from 'node:fs'
+import { readFileSync } from 'node:fs'
 import { dirname, join, relative, sep } from 'node:path'
 import { fileURLToPath } from 'node:url'
 import { DEFAULT_CONFIG, FIXED_NAMES, escapeRegExp } from '../lib/common.mjs'
-import { readSource } from './helpers.mjs'
+import { readSource, mjsFiles } from './helpers.mjs'
 
 // Fixed names rule of lib/ (TEC-39): the names of the files, folders and commit scope of the
 // chantiers are identifiers read by the code, the same in every language. They live in one
@@ -25,7 +25,7 @@ function nameProblems(source, names = CLOSED_LIST) {
   const problems = []
   for (const { type, text } of readSource(source)) {
     if (type === 'string' || type === 'template') {
-      const content = text.replace(/\\(['"`\\])/g, '$1')
+      const content = text.replace(/\\(['"`\\])/g, '$1').replace(/\\([./()-])/g, '$1') // 'spec\\.md' built into a RegExp
       for (const name of names) if (namePattern(name).test(content)) problems.push(`« ${name} » est écrit dans une chaîne`)
     } else if (type === 'regex') {
       const plain = text.replace(/\\([./()-])/g, '$1') // spec\.md in a regular expression is spec.md
@@ -40,14 +40,6 @@ function withoutFixedNames(source) {
   const stripped = source.replace(/export const FIXED_NAMES = (?:Object\.freeze\()?\{[^}]*\}\)?/, '')
   assert.notEqual(stripped, source, 'la déclaration « export const FIXED_NAMES = { … } » est introuvable dans lib/common.mjs')
   return stripped
-}
-
-function mjsFiles(directory) {
-  return readdirSync(directory, { withFileTypes: true }).flatMap((entry) => {
-    const path = join(directory, entry.name)
-    if (entry.isDirectory()) return mjsFiles(path)
-    return entry.name.endsWith('.mjs') ? [path] : []
-  })
 }
 
 describe('noms fixes des chantiers dans lib/', () => {
@@ -76,6 +68,11 @@ describe('noms fixes des chantiers dans lib/', () => {
     assert.equal(nameProblems('const a = /spec\\.md$/').length, 1)
     assert.equal(nameProblems('const a = /^docs\\/work-items\\//').length, 1)
     assert.equal(nameProblems('const a = /docs\\(work-items\\)/').length, 1)
+  })
+
+  it('signale un nom fixe au point échappé dans une chaîne destinée à une expression régulière (RD1) [TEC-39 AC-4]', () => {
+    assert.equal(nameProblems("const a = new RegExp('spec\\\\.md$')").length, 1)
+    assert.equal(nameProblems('const a = `^docs\\/work-items`').length, 1)
   })
 
   it('ne signale ni un nom plus long, ni une commande, ni un import, ni un commentaire [TEC-39 AC-4]', () => {

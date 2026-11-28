@@ -11,7 +11,7 @@ function pointsOf(parsed) {
     ({ section: section.title, table, id, marker, title, treatment })))
 }
 
-describe('reading revue.md', () => {
+describe('reading review.md', () => {
   it('extrait l’identifiant, le marqueur (repris, ex-RD3 ou aucun) et l’intitulé de chaque point [TEC-15 AC-12]', () => {
     const text = revueOf([
       { title: 'Revue : tranche 1 : 2026-11-21', blocking: [['RB2. Intitulé', '`a.mjs`', 'corrigé (abc1234)']], discuss: [['RD3. Autre point', '`b.mjs`', 'requalifié (RB4)']] },
@@ -25,7 +25,7 @@ describe('reading revue.md', () => {
     ])
   })
 
-  it('lit un revue.md en CRLF, aux cellules entourées d’espaces superflus [TEC-15 AC-12]', () => {
+  it('lit un review.md en CRLF, aux cellules entourées d’espaces superflus [TEC-15 AC-12]', () => {
     const text = revueOf([{ title: 'Revue : chantier : 2026-11-21', blocking: [['  RB1. Push non vérifié  ', '`a.mjs`', '   corrigé (abc1234)   ']] }])
       .replace(/\n/g, '\r\n')
     assert.deepEqual(pointsOf(parseReviewPoints(text)), [
@@ -76,11 +76,11 @@ describe('reading revue.md', () => {
     assert.equal(point.title, 'Option a | b')
   })
 
-  it('readChantier expose le texte de revue.md (null sans fichier)', () => {
+  it('readChantier expose le texte de review.md (null sans fichier)', () => {
     const directory = temporaryDirectory('atelier-tec15-')
     const config = { ...DEFAULT_CONFIG, workItemsDir: 'docs/work-items' }
     const text = revueOf([{ title: 'Revue : 2026-11-21' }])
-    writeChantier(directory, { id: 'TEC-30', files: { 'revue.md': text } })
+    writeChantier(directory, { id: 'TEC-30', files: { 'review.md': text } })
     writeChantier(directory, { id: 'TEC-31' })
     assert.equal(readChantier(directory, config, 'TEC-30').revue, text)
     assert.equal(readChantier(directory, config, 'TEC-31').revue, null)

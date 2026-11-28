@@ -1,11 +1,11 @@
 import { describe, it } from 'node:test'
 import assert from 'node:assert/strict'
-import { readFileSync, readdirSync } from 'node:fs'
+import { readFileSync } from 'node:fs'
 import { dirname, join, relative, sep } from 'node:path'
 import { fileURLToPath } from 'node:url'
 import { escapeRegExp } from '../lib/common.mjs'
 import { VOCABULARY } from '../lib/vocabulary.mjs'
-import { readSource, WORD } from './helpers.mjs'
+import { readSource, WORD, mjsFiles } from './helpers.mjs'
 
 // Vocabulary rule of lib/ (REF-34): the French terms of the documents live in lib/vocabulary.mjs only.
 // The rule is a plain function of a source text, so that each position can be shown failing on a
@@ -57,14 +57,6 @@ function vocabularyProblems(source, terms = vocabularyTerms()) {
 function vocabularyImportProblems(source) {
   const code = readSource(source).filter(({ type }) => type === 'code').map(({ text }) => text).join(' ')
   return /(?<![\w$])import(?![\w$])(?!\s*\.\s*meta)|(?<![\w$])export\s*(?:\*(?:\s*as\s*[\w$]+)?|\{[^}]*\})\s*from(?![\w$])/.test(code) ? ['lib/vocabulary.mjs importe un module'] : []
-}
-
-function mjsFiles(directory) {
-  return readdirSync(directory, { withFileTypes: true }).flatMap((entry) => {
-    const path = join(directory, entry.name)
-    if (entry.isDirectory()) return mjsFiles(path)
-    return entry.name.endsWith('.mjs') ? [path] : []
-  })
 }
 
 const terms = vocabularyTerms()

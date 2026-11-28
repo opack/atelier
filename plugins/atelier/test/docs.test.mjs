@@ -84,8 +84,8 @@ describe('vocabulary of the review', () => {
       'plugins/atelier/skills/review/SKILL.md',
       'plugins/atelier/skills/close/SKILL.md',
       'plugins/atelier/agents/reviewer.md',
-      'plugins/atelier/templates/revue.md',
-      'plugins/atelier/templates/bilan.md',
+      'plugins/atelier/templates/review.md',
+      'plugins/atelier/templates/report.md',
       'README.md',
       ...siteFiles,
     ]
@@ -105,8 +105,8 @@ describe('prefixes in agents, skills and templates', () => {
     'skills/sign/SKILL.md': ['SB', 'SD'],
     'skills/build/SKILL.md': ['OB', 'OD'],
     'skills/close/SKILL.md': ['RB', 'RD'],
-    'templates/revue.md': ['RB', 'RD'],
-    'templates/bilan.md': ['RB', 'RD'],
+    'templates/review.md': ['RB', 'RD'],
+    'templates/report.md': ['RB', 'RD'],
   }
 
   for (const [file, prefixes] of Object.entries(expectedPrefixes)) {
@@ -126,7 +126,7 @@ describe('prefixes in agents, skills and templates', () => {
     })
   }
 
-  for (const file of ['templates/revue.md', 'agents/reviewer.md', 'skills/review/SKILL.md']) {
+  for (const file of ['templates/review.md', 'agents/reviewer.md', 'skills/review/SKILL.md']) {
     it(`${file} donne la forme (repris), (ex-…) et les traitements reporté et requalifié [TEC-15 AC-11]`, () => {
       const text = pluginText(file)
       assert.match(text, /\(repris\)/)
@@ -190,7 +190,7 @@ describe('calibrated review points', () => {
     })
   }
 
-  it('review définit la relance, transmet le commit précédent, garde les idées hors de revue.md et associe chaque issue à un traitement [FEAT-30 AC-5]', () => {
+  it('review définit la relance, transmet le commit précédent, garde les idées hors de review.md et associe chaque issue à un traitement [FEAT-30 AC-5]', () => {
     assert.deepEqual(missing(pluginText('skills/review/SKILL.md'), [
       /\*\*relance\*\*/, /sont des premiers passages/, /commit de la revue précédente/, /liste des corrections faites depuis/, /## Revue 2 : tranche 1/, /Corrections depuis la revue 1 :/,
       /idée[^\n]*n'entre jamais dans ces tableaux/i,

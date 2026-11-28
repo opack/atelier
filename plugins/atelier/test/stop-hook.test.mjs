@@ -58,6 +58,13 @@ describe('stop hook', () => {
     assert.equal(decision.checksRun, 0)
   })
 
+  it('ignores the documents of a chantier folder declared out of docs/ (OD1) [TEC-39 AC-1]', () => {
+    const config = { ...checksConfig, workItemsDir: 'suivi/items' }
+    const decision = stop({ config, changedFiles: ['suivi/items/TEC-5-x/spec.md'], runChecksResult: failure })
+    assert.equal(decision.block, false)
+    assert.equal(decision.checksRun, 0)
+  })
+
   it('keeps the agent working while a check fails, and skips a tree already green', () => {
     assert.equal(stop({ runChecksResult: failure }).block, true)
     const green = stop({})

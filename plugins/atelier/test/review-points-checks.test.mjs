@@ -3,12 +3,12 @@ import { describe, it } from 'node:test'
 import { isTreatment, parseReviewPoints, reviewPointProblems } from '../lib/review-points.mjs'
 import { revueOf } from './helpers.mjs'
 
-// The problems found by the review checks in a revue.md text.
+// The problems found by the review checks in a review.md text.
 const pointProblems = (text, options = {}) => reviewPointProblems(parseReviewPoints(text), options)
 
 const citing = (problems, pattern) => problems.filter((problem) => pattern.test(problem))
 
-// A revue.md with one review section whose body is given as is.
+// A review.md with one review section whose body is given as is.
 const revueWithBody = (body) => `# Revue : TEC-30 Essai\n\n## Revue : 2026-11-21\n\n${body}`
 
 const pointTable = '| Point | Fichier | Traitement |\n|---|---|---|\n'
@@ -122,7 +122,7 @@ describe('checking the review points', () => {
     }
   })
 
-  it('un revue.md aux sections « ## Tour » (antérieur à FEAT-7) n’est pas contrôlé [TEC-15 AC-7]', () => {
+  it('un review.md aux sections « ## Tour » (antérieur à FEAT-7) n’est pas contrôlé [TEC-15 AC-7]', () => {
     const text = revueOf([
       { title: 'Tour 1', blocking: [['B1. Ancien format', '`a.mjs`', '']], discuss: [['1. Numéro seul', '`b.mjs`', '']] },
       { title: 'Tour 2', blocking: [['B1. Ancien format', '`a.mjs`', 'À corriger']] },
@@ -131,7 +131,7 @@ describe('checking the review points', () => {
     assert.deepEqual(pointProblems(text, { atClose: true }), [])
   })
 
-  it('un revue.md qui garde une section « ## Tour » échappe au contrôle, même avec d’autres sections (RD5, spec §4) [TEC-15 AC-7]', () => {
+  it('un review.md qui garde une section « ## Tour » échappe au contrôle, même avec d’autres sections (RD5, spec §4) [TEC-15 AC-7]', () => {
     const text = revueOf([
       { title: 'Tour 1', blocking: [['B1. Ancien format', '`a.mjs`', 'corrigé (abc1234)']] },
       { title: 'Revue : 2026-11-22', blocking: [['B2. Nouveau', '`b.mjs`', '']] },
@@ -139,7 +139,7 @@ describe('checking the review points', () => {
     assert.deepEqual(pointProblems(text), [])
   })
 
-  it('un revue.md aux autres sections, sans aucun RB/RD mais avec des points B1., est contrôlé [TEC-15 AC-7]', () => {
+  it('un review.md aux autres sections, sans aucun RB/RD mais avec des points B1., est contrôlé [TEC-15 AC-7]', () => {
     const text = revueOf([{ title: 'Revue : tranche 1 : 2026-11-21', blocking: [['B1. Ancien format', '`a.mjs`', 'corrigé (abc1234)']], discuss: [['D1. Autre', '`b.mjs`', 'écarté : doublon']] }])
     const problems = pointProblems(text)
     assert.equal(citing(problems, /B1\. Ancien format/).length, 1)

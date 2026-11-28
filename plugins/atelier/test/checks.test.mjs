@@ -9,13 +9,13 @@ describe('checks run once per working tree', () => {
   const treated = revueOf([{ title: 'Revue : chantier : 2026-11-23', blocking: [['RB1. Push non vérifié', '`src/a.mjs`', 'corrigé (abc1234)']] }])
   const open = revueOf([{ title: 'Revue : chantier : 2026-11-23', blocking: [['RB1. Push non vérifié', '`src/a.mjs`', '']] }])
 
-  // A signed chantier ready to close (code, revue.md and the configuration committed, then the
+  // A signed chantier ready to close (code, review.md and the configuration committed, then the
   // review recorded at that commit), whose only check counts its runs in a file outside the repository.
   function closableRepository({ revue = treated, fails = false } = {}) {
     const counter = join(temporaryDirectory('atelier-tec23-count-'), 'runs').replace(/\\/g, '/')
     const script = `require('fs').appendFileSync('${counter}', 'x')${fails ? ';process.exit(1)' : ''}`
     const directory = makeSlicedRepository({ tdd: 'no' })
-    const revuePath = path.relative(directory, join(chantierDirectoryOf(directory, 'FEAT-20'), 'revue.md'))
+    const revuePath = path.relative(directory, join(chantierDirectoryOf(directory, 'FEAT-20'), 'review.md'))
     commitFiles(directory, {
       '.claude/atelier.json': JSON.stringify({ workItemsDir: 'docs/work-items', checks: [{ name: 'compteur', command: `node -e "${script}"` }] }),
       'src/a.mjs': 'code\n',
