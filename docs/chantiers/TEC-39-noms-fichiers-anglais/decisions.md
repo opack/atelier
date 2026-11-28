@@ -33,3 +33,9 @@ Une décision qui dépasse le chantier (choix de lib, convention, architecture) 
 - Contexte : dès que le code de la tranche 1 est dans l'arbre de travail, la CLI de la branche lit `workItemsDir` (absent de `.claude/atelier.json` du dépôt, encore en `chantiersDir`) et cherche `docs/work-items/`, vide : « aucun chantier actif ». Cas non prévu par SB1, qui ne parlait que des hooks.
 - Écarté : passer `.claude/atelier.json` et le dossier dès maintenant, parce que le plugin de `main` (hooks des sessions) ne verrait plus le chantier pendant tout le build (SB1).
 - Conséquence : jusqu'au commit de migration (tranche 5), les commandes `atelier` du process se lancent avec la CLI de `main` (un worktree d'`origin/main`, `CLAUDE_PROJECT_DIR` sur le dépôt) ; la CLI de la branche ne sert qu'aux tests, sur dépôts jetables.
+
+## 2026-11-28 : points du contrôle de surapprentissage de la tranche 1
+- OD1 (stop-hook et revue sans test avec un `workItemsDir` déclaré hors de `docs/`) : reporté à la tranche 2, deux assertions ajoutées lors de la réouverture prévue pour les fixtures `revue.md`.
+- OD2 (un `workItemsDir` avec `/` final ou `./` en tête désactive la garde des specs, défaut antérieur à TEC-39) : écarté du chantier, hors sujet ; noté comme suite au bilan pour un petit FIX.
+- OD3 (template `process.md` à jour, skill `init` pas encore) : couvert par la tranche 3, sans oublier la ligne de `init` qui parle du remplacement dans le template.
+- OD4 (`FIXED_NAMES` modifiable à l'exécution) : corrigé, `Object.freeze`.

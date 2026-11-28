@@ -1,6 +1,6 @@
 // Test commands: freeze-tests, reopen-tests, set-tdd, tests-changed, and the test files changed in git.
 
-import { matchesAny } from '../common.mjs'
+import { matchesAny, FIXED_NAMES } from '../common.mjs'
 import { parseAmendments } from '../spec.mjs'
 import {
   FREEZE_WITHOUT_TEST_MESSAGE,
@@ -158,7 +158,7 @@ export function commandFreezeTests() {
 // version of the spec.
 function testsFrozenBefore(projectRoot, chantier) {
   try {
-    const specPath = chantierFilePath(projectRoot, chantier, 'spec.md')
+    const specPath = chantierFilePath(projectRoot, chantier, FIXED_NAMES.spec)
     return git(projectRoot, ['log', '--format=%h', '-G', '^tests_commit: *[0-9a-f]', '--', specPath]) !== ''
   } catch {
     return false

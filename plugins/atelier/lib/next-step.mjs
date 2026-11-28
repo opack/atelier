@@ -1,6 +1,7 @@
 // Next step of the process for the active chantier, shown by status and the session start hook.
 // Pure functions: no access to the disk, git or the environment.
 
+import { FIXED_NAMES } from './common.mjs'
 import { isReviewExempt } from './close.mjs'
 import { hasIntegrationBranch } from './integration.mjs'
 import { sliceLabel, sliceState } from './slices.mjs'
@@ -11,7 +12,7 @@ import { declaredSliceTdd, numberedSlice, testDrivenPhase } from './tdd.mjs'
 // Whether a signed chantier of this type still lacks its plan: FEAT, REF and EPIC are designed
 // before being built.
 export function needsPlan(type, files) {
-  return ['FEAT', 'REF', 'EPIC'].includes(String(type ?? '').toUpperCase()) && !files.includes('plan.md')
+  return ['FEAT', 'REF', 'EPIC'].includes(String(type ?? '').toUpperCase()) && !files.includes(FIXED_NAMES.plan)
 }
 
 // `review` is the state of the review ('none', 'current' or 'stale'), computed by the command.

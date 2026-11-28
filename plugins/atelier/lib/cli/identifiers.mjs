@@ -3,7 +3,7 @@
 import { execFileSync } from 'node:child_process'
 import { existsSync, readFileSync, readdirSync } from 'node:fs'
 import { join } from 'node:path'
-import { parseFrontMatter } from '../common.mjs'
+import { parseFrontMatter, FIXED_NAMES } from '../common.mjs'
 import {
   branchNameIdentifiers,
   chantierIdFromCommitSubjects,
@@ -20,7 +20,7 @@ export function currentBranch(projectRoot) {
 }
 
 export function findChantierDirectory(projectRoot, config, chantierId) {
-  const chantiersRoot = join(projectRoot, config.chantiersDir)
+  const chantiersRoot = join(projectRoot, config.workItemsDir)
   if (!existsSync(chantiersRoot)) {
     return null
   }
@@ -35,9 +35,9 @@ export function readChantier(projectRoot, config, chantierId) {
   if (!directory) {
     return { id: chantierId, directory: null, spec: null, files: [] }
   }
-  const specPath = join(directory, 'spec.md')
+  const specPath = join(directory, FIXED_NAMES.spec)
   const spec = existsSync(specPath) ? parseFrontMatter(readFileSync(specPath, 'utf8')) : null
-  const planPath = join(directory, 'plan.md')
+  const planPath = join(directory, FIXED_NAMES.plan)
   const plan = existsSync(planPath) ? readFileSync(planPath, 'utf8') : null
   const revuePath = join(directory, 'revue.md')
   const revue = existsSync(revuePath) ? readFileSync(revuePath, 'utf8') : null
@@ -122,7 +122,7 @@ function gitLines(projectRoot, gitArguments) {
 // commit subjects, identifiers opening a segment of branch names.
 export function collectUsedIdentifiers(projectRoot, config) {
   const names = []
-  const chantiersRoot = join(projectRoot, config.chantiersDir)
+  const chantiersRoot = join(projectRoot, config.workItemsDir)
   if (existsSync(chantiersRoot)) {
     names.push(...readdirSync(chantiersRoot))
   }

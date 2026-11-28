@@ -3,7 +3,7 @@
 import { spawnSync } from 'node:child_process'
 import { readFileSync } from 'node:fs'
 import { join } from 'node:path'
-import { toProjectRelativePath } from '../common.mjs'
+import { toProjectRelativePath, FIXED_NAMES } from '../common.mjs'
 import { reviewCodeFiles, reviewProblems, reviewState, setReviewedRefusal, setReviewedUpdate } from '../review.mjs'
 import { sliceState } from '../slices.mjs'
 import { amendmentsDiffer } from '../spec.mjs'
@@ -49,14 +49,14 @@ export function reviewFacts(projectRoot, config, chantier, index = null) {
       throw new Error(ancestry.error?.message || ancestry.stderr?.trim() || 'git merge-base')
     }
     const filesSince = codeFilesSince(projectRoot, reviewedCommit, 'first-parent', integrationRefsOf(integrationBranchOf(projectRoot, config, chantier, index)))
-    const specPath = toProjectRelativePath(projectRoot, join(chantier.directory, 'spec.md'))
+    const specPath = toProjectRelativePath(projectRoot, join(chantier.directory, FIXED_NAMES.spec))
     const reviewedSpec = committedFileText(projectRoot, specPath, reviewedCommit)
     return {
       reviewedCommit,
       found: true,
       isAncestor: true,
       codeFilesSince: [...new Set(reviewCodeFiles(filesSince, config))],
-      amendmentsChanged: reviewedSpec === null || amendmentsDiffer(readFileSync(join(chantier.directory, 'spec.md'), 'utf8'), reviewedSpec),
+      amendmentsChanged: reviewedSpec === null || amendmentsDiffer(readFileSync(join(chantier.directory, FIXED_NAMES.spec), 'utf8'), reviewedSpec),
     }
   } catch (error) {
     return { reviewedCommit, gitError: error.message }
@@ -80,7 +80,7 @@ export function commandSetReviewed() {
   const config = requireConfig(projectRoot)
   const chantier = requireActiveChantier(projectRoot, config)
   const uncommitted = uncommittedFiles(projectRoot)
-  const specPath = chantierFilePath(projectRoot, chantier, 'spec.md')
+  const specPath = chantierFilePath(projectRoot, chantier, FIXED_NAMES.spec)
   const { model, slice } = sliceState(chantier)
   const sliceBase = chantier.spec.data.slice_base || null
   const sliceBaseIsAncestor = model === 'sliced' && sliceBase ? isAncestorOfHead(projectRoot, sliceBase) : null

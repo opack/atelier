@@ -7,9 +7,22 @@ import nodePath, { basename } from 'node:path'
 
 export const CHANTIER_TYPES = ['FEAT', 'FIX', 'REF', 'TEC', 'SPIKE', 'EPIC']
 
-export const DEFAULT_CONFIG = {
-  chantiersDir: 'docs/chantiers',
+// Fixed names of the work item files, folders and commit scope: identifiers read by the code, the
+// same in every language. The only place where they are written in lib/.
+export const FIXED_NAMES = Object.freeze({
+  spec: 'spec.md',
+  plan: 'plan.md',
+  review: 'review.md',
+  report: 'report.md',
+  decisions: 'decisions.md',
+  workItemsDir: 'docs/work-items',
   decisionsDir: 'docs/decisions',
+  commitScope: 'docs(work-items)',
+})
+
+export const DEFAULT_CONFIG = {
+  workItemsDir: FIXED_NAMES.workItemsDir,
+  decisionsDir: FIXED_NAMES.decisionsDir,
   checks: [],
   checkTimeoutSeconds: 300,
   // Paths editable without a signed chantier.

@@ -2,7 +2,7 @@
 
 import { readFileSync } from 'node:fs'
 import { join } from 'node:path'
-import { toProjectRelativePath } from '../common.mjs'
+import { toProjectRelativePath, FIXED_NAMES } from '../common.mjs'
 import { codeCommittedMatters, nextStep } from '../next-step.mjs'
 import { sliceLabel, sliceState } from '../slices.mjs'
 import { checkSpec } from '../spec.mjs'
@@ -55,7 +55,7 @@ export function commandStatus(options) {
           baseBranch: base?.branch ?? null,
           baseEpic: base?.epic ?? null,
           files: chantier.files,
-          specProblems: chantier.spec ? checkSpec(readFileSync(join(chantier.directory, 'spec.md'), 'utf8')) : [],
+          specProblems: chantier.spec ? checkSpec(readFileSync(join(chantier.directory, FIXED_NAMES.spec), 'utf8')) : [],
         }
       : null,
     bypass,

@@ -1,7 +1,7 @@
 // Review of a chantier: code that counts, whether the recorded review still covers it, set-reviewed.
 // Pure functions: no access to the disk, git or the environment.
 
-import { matchesAny, specStatus } from './common.mjs'
+import { matchesAny, specStatus, FIXED_NAMES } from './common.mjs'
 import { parseReviewPoints, reviewPointProblems } from './review-points.mjs'
 import { planSlices, sliceState } from './slices.mjs'
 import { declaredSliceTdd, testDrivenPhase } from './tdd.mjs'
@@ -12,7 +12,7 @@ import { declaredSliceTdd, testDrivenPhase } from './tdd.mjs'
 // documents and the atelier state. `.claude/**` is not free here, so that checks and hooks
 // cannot be weakened after the review, whatever the free path patterns. Tests count as code.
 export function reviewCodeFiles(files, config) {
-  const ignoredPaths = [...config.freePaths, `${config.chantiersDir}/**`, '.atelier/**']
+  const ignoredPaths = [...config.freePaths, `${config.workItemsDir}/**`, '.atelier/**']
   return files.filter((file) => matchesAny(file, ['.claude/**'], config.ignoreCase) || !matchesAny(file, ignoredPaths, config.ignoreCase))
 }
 
@@ -94,7 +94,7 @@ export function setReviewedRefusal({ chantier, uncommittedCode, specUncommitted,
 // `reviewed_commit`.
 export function setReviewedUpdate(chantier, head) {
   const { model, slice, sliceCount } = sliceState(chantier)
-  const commitHint = (label) => `Commite la spec et revue.md : docs(chantiers): [${chantier.id}] review ${label}`
+  const commitHint = (label) => `Commite la spec et revue.md : ${FIXED_NAMES.commitScope}: [${chantier.id}] review ${label}`
   if (model === 'sliced' && slice !== 'chantier') {
     if (slice < sliceCount) {
       // The TDD declared by the plan for the next slice applies; undeclared, the chantier's.

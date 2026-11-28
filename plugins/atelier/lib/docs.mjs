@@ -9,10 +9,10 @@ import { DEFAULT_CONFIG } from './common.mjs'
 // (null when the file does not exist), compared trimmed: all of them when the section is absent.
 // The section runs from its heading (the template's first line) to the next heading of the same
 // level or above. Lines added by the project are not a problem. The template names the default
-// chantiers directory: the project's `chantiersDir` (without trailing `/`) is expected instead.
-export function checkProcessProblems(templateText, claudeText, chantiersDir = DEFAULT_CONFIG.chantiersDir) {
+// chantiers directory: the project's `workItemsDir` (without trailing `/`) is expected instead.
+export function checkProcessProblems(templateText, claudeText, workItemsDir = DEFAULT_CONFIG.workItemsDir) {
   const expected = templateText
-    .replaceAll(`${DEFAULT_CONFIG.chantiersDir}/`, `${chantiersDir.replace(/[\\/]+$/, '')}/`)
+    .replaceAll(`${DEFAULT_CONFIG.workItemsDir}/`, `${workItemsDir.replace(/[\\/]+$/, '')}/`)
     .split(/\r?\n/)
     .map((line) => line.trim())
     .filter(Boolean)
