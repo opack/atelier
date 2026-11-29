@@ -33,3 +33,8 @@ Une décision qui dépasse le chantier (choix de lib, convention, architecture) 
 - Contexte : la version se monte dans la dernière tranche.
 - Écarté : 0.12.0, parce que rien ne change pour l'utilisateur.
 - Conséquence : le site lit la version au build ; aucune autre page à modifier.
+
+## 2026-11-29 : segments d'un identifiant
+- Contexte : l'analyseur (tranche 1) doit dire quand un identifiant contient un mot visé.
+- Écarté : recherche de sous-chaîne, parce qu'elle prendrait `preview`, `bilanguage` ou `mychantier` ; chiffres collés au mot, parce qu'un `chantier2` échapperait à la règle.
+- Conséquence : frontières aux changements de casse (`aB`, `ABc`), aux chiffres, à `_` et `$` ; un segment compte s'il vaut le mot ou le mot + « s », sans casse. `mychantier` (sans frontière) n'est pas relevé : limite acceptée.

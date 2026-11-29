@@ -274,17 +274,25 @@ export { commitOnDay }
 const REGEX_KEYWORDS = new Set(['return', 'typeof', 'instanceof', 'in', 'of', 'new', 'delete', 'void', 'throw', 'case', 'do', 'else', 'yield', 'await'])
 const WORD = /[\p{L}\p{N}_$]/u
 
-// source → tokens { type: 'comment' | 'string' | 'template' | 'regex' | 'code', text }. `template` is a
+// source → tokens { type: 'comment' | 'string' | 'template' | 'regex' | 'code', text, line (1-based, start of the token) }. `template` is a
 // static part of a template literal; the code of its ${…} expressions is read like any other code.
 function readSource(source) {
   const tokens = []
   let i = 0
   let previous = null // last significant token: { kind: 'word' | 'punct' | 'value', text }
-  const push = (type, text) => tokens.push({ type, text })
+  // Incremental: tokens start in increasing order, so counting resumes from the last position.
+  let linePosition = 0
+  let lineNumber = 1
+  const lineAt = (index) => {
+    if (index < linePosition) { linePosition = 0; lineNumber = 1 }
+    for (; linePosition < index; linePosition++) if (source[linePosition] === '\n') lineNumber++
+    return lineNumber
+  }
+  const push = (type, text, start) => tokens.push({ type, text, line: lineAt(start) })
   const readQuoted = (quote) => {
     const start = ++i
     while (i < source.length && source[i] !== quote && source[i] !== '\n') i += source[i] === '\\' ? 2 : 1
-    push('string', source.slice(start, i))
+    push('string', source.slice(start, i), start)
     i++
     previous = { kind: 'value' }
   }
@@ -293,14 +301,14 @@ function readSource(source) {
     while (i < source.length && source[i] !== '`') {
       if (source[i] === '\\') i += 2
       else if (source[i] === '$' && source[i + 1] === '{') {
-        push('template', source.slice(start, i))
+        push('template', source.slice(start, i), start)
         i += 2
         previous = { kind: 'punct', text: '{' }
         readCode(true)
         start = i
       } else i++
     }
-    push('template', source.slice(start, i))
+    push('template', source.slice(start, i), start)
     i++
     previous = { kind: 'value' }
   }
@@ -313,7 +321,7 @@ function readSource(source) {
       else if (source[i] === ']') inClass = false
       i++
     }
-    push('regex', source.slice(start, i))
+    push('regex', source.slice(start, i), start)
     i++
     while (i < source.length && WORD.test(source[i])) i++ // flags
     previous = { kind: 'value' }
@@ -328,12 +336,12 @@ function readSource(source) {
       if (char === '/' && source[i + 1] === '/') {
         const start = i
         while (i < source.length && source[i] !== '\n') i++
-        push('comment', source.slice(start, i))
+        push('comment', source.slice(start, i), start)
       } else if (char === '/' && source[i + 1] === '*') {
         const start = i
         const end = source.indexOf('*/', i + 2)
         i = end === -1 ? source.length : end + 2
-        push('comment', source.slice(start, i))
+        push('comment', source.slice(start, i), start)
       } else if (char === "'" || char === '"') readQuoted(char)
       else if (char === '`') readTemplate()
       else if (char === '/' && regexAllowed()) readRegex()
@@ -341,7 +349,7 @@ function readSource(source) {
         const start = i
         while (i < source.length && WORD.test(source[i])) i++
         const text = source.slice(start, i)
-        push('code', text)
+        push('code', text, start)
         previous = { kind: /^\d/.test(text) ? 'value' : 'word', text }
       } else {
         if (char === '{') depth++
@@ -353,7 +361,7 @@ function readSource(source) {
           depth--
         }
         if (!/\s/.test(char)) previous = { kind: 'punct', text: char }
-        push('code', char)
+        push('code', char, i)
         i++
       }
     }
