@@ -33,4 +33,4 @@ Une décision qui dépasse le chantier (choix de lib, convention, architecture) 
 - RD1 : consigne de laisser les lignes d'origine telles quelles (imports du fichier quitté compris) dans write-tests et le site, et « à l'identique » dans le message de refus ; écarté : traiter les imports à part dans le code, parce que ce serait une heuristique de plus dans la zone critique.
 - RD3 : ligne découpée, commentaire de `candidatesDiff` complété ; écarté : retirer l'appel git `deleted` du gel, parce qu'il faudrait scinder `candidatesDiff`, partagé avec `committedTestChanges`, pour un coût négligeable.
 - OD4 : test pur de l'appariement dans le propre fichier ajouté (tdd-freeze.test.mjs).
-- AC-6 et AC-7 : tests par motifs simples sur les textes, en fin de tdd-freeze.test.mjs.
+- AC-6 et AC-7 : tests par motifs simples sur les textes, en fin de tdd-freeze.test.mjs, puis déplacés dans test/docs.test.mjs, leur domaine (RD8).
