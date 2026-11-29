@@ -13,6 +13,7 @@ tests_commit:
 slice: chantier
 slice_base: ad57d9d045af976f708eb62cefb1ffccb3617b35
 last_slice: 2
+reviewed_commit: 3fca929e156fb872f87a102e4877b9199c884f28
 ---
 
 # FEAT-43 Le gel accepte un test seulement déplacé
