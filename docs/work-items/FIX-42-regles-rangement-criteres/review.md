@@ -17,7 +17,7 @@ Traitement d'un point, la cellule commence par l'un de ces mots-clés : corrigé
 ### À discuter
 | Point | Fichier | Traitement |
 |---|---|---|
-| RD1. Une TEC, REF ou EPIC déjà signée sans critère se fait signaler par `check-spec` à un amendement de relations, et la note de version n'en dit rien | plugins/atelier/skills/amend/SKILL.md:25 | reporté (tranche 3) : une phrase dans la note de version (spec signée sans AC signalée, lui ajouter un `AC-1` par amendement), choix de Didier |
+| RD1. Une TEC, REF ou EPIC déjà signée sans critère se fait signaler par `check-spec` à un amendement de relations, et la note de version n'en dit rien | plugins/atelier/skills/amend/SKILL.md:25 | corrigé (27c1784), reporté de la tranche 1 : phrase dans `site/cycle/amendement.md` ; note de version dans la description de la PR (le dépôt n'a pas de journal des versions). Initialement : une phrase dans la note de version (spec signée sans AC signalée, lui ajouter un `AC-1` par amendement), choix de Didier |
 | RD2. `/atelier:new` et `spec-critic` exigent un critère qui devient un test automatique, ce qu'une TEC vérifiée hors test ne fournit pas | plugins/atelier/skills/new/SKILL.md:60, plugins/atelier/agents/spec-critic.md:15 | spec amendée (d10df03) : point 6 de la §4 et AC-7, traités en tranche 2 (plan c7c722e) |
 
 - Bilan de la revue : aucun bloquant ; 640 tests verts ; AC-1 à AC-3 couverts ; tests intacts depuis le gel 879daf2. Remarque sans identifiant : apostrophe typographique dans le nom du test AC-3 (`spec.test.mjs:221`), sans effet.
@@ -60,3 +60,45 @@ Traitement d'un point, la cellule commence par l'un de ces mots-clés : corrigé
 | RD10. « ou » perdu dans l'énumération des moyens hors test de `/atelier:new` | plugins/atelier/skills/new/SKILL.md:60 | corrigé (54096d4) : « revue, CI, déploiement ou mesure » |
 
 - Bilan de la revue : corrections RD3 à RD8 vérifiées ; 652 tests verts ; deux points mineurs causés par la correction, corrigés sans relance (diff de deux lignes vérifié, accord de Didier).
+
+## Revue 1 : tranche 3 : 2026-11-29
+- Commit revu : 27c1784
+- Base : 27341d3
+- Point repris : RD1 (reporté de la tranche 1), réglé par 27c1784 (traitement porté dans la revue 1 de la tranche 1).
+
+### Bloquant
+| Point | Fichier | Traitement |
+|---|---|---|
+| Aucun | | |
+
+### À discuter
+| Point | Fichier | Traitement |
+|---|---|---|
+| RD11. La page « Intention » dit encore qu'un critère qui ne peut pas devenir un test n'est pas un critère | site/cycle/intention.md:29 | corrigé (2b22a8d) : critère vérifiable par test ou par le moyen observable que la spec nomme |
+| RD12. « Tests d'abord » exige un test par AC, sans l'exception hors test ni ligne TEC | site/cycle/tests.md:37 | corrigé (2b22a8d) : « AC-x testable » et puce TEC |
+| RD13. La revue dit « chaque AC couvert par un test » ; l'exception hors test est rangée sous « Taille et rangement » | site/cycle/revue.md:18 | corrigé (2b22a8d) : exception dans les deux tableaux, phrase mal placée retirée |
+| RD14. Sans TDD, le site limite le rangement aux tests issus d'un critère et omet « ne scinde pas, ajoute et signale » | site/cycle/implementation.md:41 | corrigé (2b22a8d) |
+| RD15. Le titre « Où ranger le code » absorbe deux paragraphes du cycle TDD | site/cycle/implementation.md:28 | corrigé (2b22a8d) : section déplacée avant « Sans TDD » |
+| RD16. « Tests d'abord » interdit de toucher aux tests des tranches précédentes puis demande de les déplacer pour scinder | site/cycle/tests.md:28 | corrigé (2b22a8d) : exception du déplacement à l'identique |
+| RD17. Le template FEAT demande encore « chaque critère peut-il devenir un test ? » | plugins/atelier/templates/spec-feat.md:31 | corrigé (2b22a8d) |
+| RD18. « Fichier par chantier » manque dans la liste des fourre-tout du site | site/cycle/revue.md:63 | corrigé (2b22a8d) |
+
+- Bilan de la revue : aucun bloquant ; 652 tests verts ; site compilé. Idées retenues et faites (2b22a8d) : liste des moyens hors test alignée dans `types.md`, « suis le rangement du projet » dans `implementation.md`, consigne « ajoute un AC-1 » dans la skill amend. Idée gardée pour le bilan : `close/SKILL.md` demande encore « le test qui couvre » chaque AC.
+
+## Revue 2 : tranche 3 : 2026-11-29
+- Commit revu : 2b22a8d
+- Base : 27341d3
+- Corrections depuis la revue 1 : 2b22a8d
+
+### Bloquant
+| Point | Fichier | Traitement |
+|---|---|---|
+| Aucun | | |
+
+### À discuter
+| Point | Fichier | Traitement |
+|---|---|---|
+| RD19. « Tests d'abord » autorise le déplacement d'une scission, puis décrit un gel qui le refuse | site/cycle/tests.md:27 | reporté (FEAT-43) : le chantier qui fait accepter un test déplacé au gel réécrit cette phrase du site ; pas de phrase transitoire (choix de Didier) ; transmis à son fil |
+| RD20. Une phrase du site tutoie, recopiée de la consigne de l'agent | site/cycle/implementation.md:34 | corrigé (2668325) |
+
+- Bilan de la revue : corrections RD11 à RD18 vérifiées ; 652 tests verts ; site compilé ; deux points causés par la correction.

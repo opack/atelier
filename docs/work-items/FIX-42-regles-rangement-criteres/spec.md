@@ -9,10 +9,11 @@ source: EPIC-17, lot 3 (AC-3, AC-4, AC-6 de l'EPIC)
 rel_parent: EPIC-17
 signed_by: Opack
 signed_at: 2026-11-29
-slice_tdd: no
+slice_tdd: 
 tests_commit: 
-slice: 3
-slice_base: 27341d389604c72cac9e3ed3c2857c242177b040
+slice: chantier
+slice_base: 2668325021e9205bb36375a2714e225cc52cb698
+last_slice: 3
 ---
 
 # FIX-42 Règles de rangement des tests et du code, critères des TEC et REF
