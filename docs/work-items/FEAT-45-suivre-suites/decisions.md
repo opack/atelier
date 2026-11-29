@@ -18,3 +18,9 @@ Une décision qui dépasse le chantier (choix de lib, convention, architecture) 
 - Contexte : un chantier `abandoned` peut citer une suite dans `rel_origin`.
 - Écarté : la considérer close, parce que le travail n'a pas été fait.
 - Conséquence : AC-3.
+
+## 2026-11-29 : relecture de la spec, points retenus
+- Contexte : relecture critique avant signature (SB1 à SB6, SD1 à SD11), validée par Didier.
+- Retenus : contrôle de clôture pour tous les types et sur la copie de travail (SB1) ; priorité des états (SB2) ; bilans lus dans l'arbre courant seulement (SB3, SB4) ; migration en exception datée, date des lignes `faite` = `done_at` du chantier traitant, titres reconnus sans numéro (SB5) ; `Fn` jamais renuméroté après clôture (SB6) ; ligne de fermeture = convention non contrôlée (SD1) ; lignes mal formées signalées (SD2) ; texte = première ligne, clés JSON nommées (SD3) ; formes de référence (SD4) ; fichiers oubliés et absence de « Dette et suites » (SD5) ; commentaire non refermé refusé (SD7) ; « Aucune. » seul (SD8) ; « ici » ou branches (SD9) ; repli de `/atelier:new` (SD10) ; module `lib/follow-ups.mjs` (SD11).
+- Écarté : relier un point `reporté` de revue à sa suite `Fn` (SD6), parce que ça couple la revue au bilan pour un gain faible ; candidat à une suite de ce chantier.
+- Conséquence : AC-4 ajouté (suite citée par plusieurs chantiers), critères renumérotés AC-1 à AC-10.
