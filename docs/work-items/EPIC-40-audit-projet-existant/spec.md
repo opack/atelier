@@ -2,12 +2,12 @@
 id: EPIC-40
 type: EPIC
 title: Auditer un projet existant
-status: draft
+status: signed
 tdd: no              # un EPIC n'implémente rien : toujours no
 integration_branch: no
 created_at: 2026-11-29
-signed_by:
-signed_at:
+signed_by: Opack
+signed_at: 2026-11-29
 rel_depends_on: EPIC-14
 ---
 
