@@ -23,6 +23,7 @@ Claude Code permet désormais aux plugins d'ajouter des « mods » : un module d
 |---|---|
 | Terminal (`claude` 2.1.332) | oui, après un délai au démarrage |
 | App desktop, onglet Code, session locale | oui |
+| VS Code | non éprouvé |
 | Fils de Projet (claude.ai, app) | non, ni dans un fil neuf : hors de portée d'un plugin |
 
 Sans ce chantier, l'état reste invisible tant qu'on ne le demande pas.
@@ -31,43 +32,83 @@ Sans ce chantier, l'état reste invisible tant qu'on ne le demande pas.
 <!-- Comportement attendu, du point de vue de l'utilisateur. Hors périmètre explicite.
 Questions si manquant : qu'est-ce qui est hors périmètre ? Quelle est la plus petite version utile ? -->
 
-Dans une session Claude Code locale (terminal, onglet Code de l'app desktop, VS Code) ouverte sur un dépôt équipé d'atelier, un bandeau au-dessus du prompt affiche en permanence :
+Dans une session Claude Code locale (terminal, onglet Code de l'app desktop) ouverte sur un dépôt équipé d'atelier, un bandeau au-dessus du prompt affiche en permanence deux lignes :
 
-- ligne 1 : `atelier`, l'identifiant et le titre du chantier, sa tranche (`tranche 2/5`, ou la revue du chantier ; rien pour un chantier à tranche unique), sa phase (tests d'abord, implémentation, revue…), puis la branche ;
-- ligne 2, en grisé : la prochaine étape, telle que la donne `atelier status`.
+- ligne 1 : `atelier`, l'identifiant et le titre du chantier, sa tranche, sa phase, d'éventuels avertissements, puis la branche, séparés par « · » ;
+- ligne 2, en grisé : la prochaine étape donnée par `atelier status`, sans son préfixe de tranche (« Tranche 2/5 : »), déjà dit en ligne 1 (SD3).
 
-Cas particuliers :
-- aucun chantier actif : `atelier · aucun chantier actif · <branche>` ;
+Rien n'est tronqué : une ligne trop longue est coupée par Claude Code (SD3).
+
+**Tranche** :
+
+| Situation | Segment de tranche |
+|---|---|
+| chantier à tranche unique, ou sans modèle de tranches (SPIKE, ancien modèle) | aucun |
+| tranche N d'un plan à M tranches | `tranche N/M` |
+| tranche N absente du plan | `tranche N (absente du plan)` |
+| revue du chantier | `revue du chantier` |
+
+**Phase** (SB1) :
+
+| Situation | Segment de phase |
+|---|---|
+| chantier sans spec | `pas de spec` (et pas de titre) |
+| spec en brouillon (`draft`) | `brouillon` |
+| chantier clos (`done`) ou abandonné (`abandoned`) | `clos` ou `abandonné` |
+| EPIC signé | `signé` |
+| signé, phase tests d'abord (`writing-tests`) | `tests d'abord` |
+| signé, phase implémentation (`implementing`) | `implémentation` |
+| signé, sans TDD pour la tranche ou le chantier, hors revue du chantier | `implémentation sans TDD` |
+| signé, revue du chantier | aucun (le segment de tranche le dit) |
+
+**Avertissements** (SD4), chacun un segment au ton d'avertissement portant son mot, dans cet ordre : `débrayage` si un débrayage est actif (avec ou sans chantier), `revue obsolète` si la revue enregistrée est obsolète.
+
+**Cas particuliers** :
+- aucun chantier actif : ligne 1 `atelier · aucun chantier actif · <branche>` (plus un éventuel `débrayage`) ;
 - chantier déduit des commits (branche sans identifiant) : l'identifiant porte la mention « (déduit) » ;
-- chantier clos : son statut (`done`, `abandoned`) apparaît à la place de la phase ;
-- débrayage actif ou revue obsolète : un segment d'avertissement ;
-- dépôt sans atelier, ou échec de la lecture de l'état : pas de bandeau, aucune erreur affichée.
+- HEAD détaché ou dépôt sans commit : la branche s'affiche `aucune branche` (SD4) ;
+- dépôt sans atelier : pas de bandeau, aucune erreur.
 
-Le bandeau se remplit dès l'ouverture de la session, puis se rafraîchit après chaque tour et après chaque appel d'outil susceptible de changer l'état. `/atelier:status` le rafraîchit toujours : ce que la commande affiche et ce que montre le bandeau viennent de la même lecture.
+**Rafraîchissement** (SB2, SD5, SD6) :
+- le bandeau se remplit dès l'ouverture de la session : le premier dessin suit le résultat lancé à `session.start`, sans attendre la fin du premier tour ;
+- il se rafraîchit à la fin de chaque tour (`turn.complete`) et après chaque appel des outils Bash, Edit, Write, MultiEdit et NotebookEdit, une fois l'outil terminé, sans retarder la réponse de l'outil ;
+- `/atelier:status` le rafraîchit toujours (son appel Bash) : la commande et le bandeau affichent le résultat du même calcul (SD1) ;
+- seul le dernier lancement compte : un résultat plus ancien qui arrive après n'écrase rien ;
+- une lecture qui échoue ou dépasse 5 secondes laisse le dernier état valide affiché ; sans état valide, pas de bandeau.
 
 Le bandeau fait partie du plugin atelier : pas de plugin séparé à installer.
 
+**Langue.** Les mots du bandeau (phase, tranche, avertissements, « aucun chantier actif », prochaine étape) sont des messages destinés à l'utilisateur : en français aujourd'hui, comme tous les messages d'atelier, ils suivront la langue de l'utilisateur quand EPIC-14 livrera le catalogue des messages. Le titre du chantier, lui, est un contenu du projet et s'affiche tel qu'il est écrit. Tout texte du bandeau est produit par la CLI, aucun par le mod (SD7) : le catalogue n'aura que la CLI à couvrir.
+
 Hors périmètre :
 - les fils de Projet de claude.ai, qui ne dessinent pas les mods (parade hors code : titre du fil et en-tête de checklist, règle du projet) ;
+- VS Code comme surface garantie : non éprouvé (SD9) ;
+- une cause du délai au démarrage qui viendrait de Claude Code lui-même (SD6) ;
 - une entrée dans la ligne d'état de Claude Code (doublon du bandeau, concurrence une ligne d'état personnelle) ;
 - un rafraîchissement périodique (minuterie) : un changement de branche fait hors de Claude n'apparaît qu'au tour suivant ou sur `/atelier:status` ;
 - un bandeau réglable (champs à afficher, couleurs) ;
+- la traduction des mots du bandeau (EPIC-14) ;
 - tout repli pour une version de Claude Code sans mods : la version minimale est documentée, sans plus.
 
 ## 3. Points techniques identifiés
 <!-- Fichiers / couches concernés, contraintes, dépendances. Optionnel. -->
 
-- `atelier status --json` (`lib/cli/next-step.mjs`) calcule déjà tout l'état. À ajouter : une fonction pure qui transforme ce résumé en lignes de segments `{ text, tone }` (tone : `strong`, `normal`, `dim`, `warning`), dans le module de son domaine (`lib/next-step.mjs`, ou `lib/band.mjs` s'il le faut), et une option `atelier status --band` qui l'imprime en JSON. Les termes des documents de chantier passent par `VOCABULARY`.
-- Le mod : `plugins/atelier/hooks/band.mjs`, JavaScript pur (pas de TypeScript ni de compilation), déclaré sous `modules` dans `hooks/hooks.json` à côté des hooks actuels, plus un contrat de types `plugins/atelier/types/index.d.ts` (déclaration seule, exigée par Claude Code pour l'état d'un mod) nommé dans `plugin.json` (`types`). Il lance `node ${$.plugin.root}/bin/atelier status --band` dans le dossier de la session, garde le résultat dans `$.state`, et dessine les segments. Aucune logique d'état dans le mod.
+- `atelier status --json` (`lib/cli/next-step.mjs`) calcule déjà tout l'état. À ajouter : une fonction pure dans `lib/band.mjs` (tests dans `test/band.test.mjs`) qui transforme ce résumé en lignes de segments, et une option `atelier status --band` qui imprime ce résultat en JSON.
+- Format de `--band` (SD2) : une liste de lignes, chaque ligne une liste de segments `{ "text": …, "tone": … }`, sans séparateur ; c'est le mod qui joint les segments d'une ligne par « · ». Tons : `atelier`, identifiant et titre en `strong` ; tranche, phase et branche en `normal` ; avertissements en `warning` ; ligne 2 en `dim`. Dépôt sans atelier : `[]`.
+- Les termes des documents de chantier éventuellement lus passent par `VOCABULARY` ; les statuts et phases viennent des valeurs déjà calculées par `status`.
+- Le mod : `plugins/atelier/hooks/band.mjs`, JavaScript pur (pas de TypeScript ni de compilation), déclaré sous `modules` dans `hooks/hooks.json` à côté des hooks actuels, plus un contrat de types `plugins/atelier/types/index.d.ts` (déclaration seule, exigée par Claude Code pour l'état d'un mod) nommé dans `plugin.json` (`types`). Il lance `node <racine du plugin>/bin/atelier status --band` (argv fixe, `$.process.run`, pas de shell) depuis le dossier de la session, garde le résultat dans `$.state`, et dessine les segments. Il ne contient ni logique d'état ni texte destiné à l'utilisateur (SD7).
+- Projet lu (SD8) : le même que celui des hooks atelier, c'est-à-dire `CLAUDE_PROJECT_DIR` s'il est défini, sinon le dossier de la session (`findProjectRoot`).
+- État (SD8) : `$.state` est propre à la session selon la documentation des mods : deux sessions sur deux worktrees ont chacune leur bandeau. À vérifier par le test au faux moteur (une clé par session ne fuit pas).
+- Testabilité : le mod n'importe rien (`$.state.get` / `$.state.set` au lieu des aides `atom` / `read` / `update` de `claude-code`, `h` global) ; un test (`test/band-mod.test.mjs`) l'importe avec un faux moteur et pilote ses événements, son horloge et ses lancements.
 - Vérifié sur la sonde : `claude plugin validate` accepte le plugin atelier avec ses hooks actuels plus un tel module ; `npm test` reste vert.
-- Pour que le mod soit testable par `npm test` sans dépendance, il n'importe rien (`$.state.get` / `$.state.set` au lieu des aides `atom` / `read` / `update` de `claude-code`, `h` global) : un test peut l'importer avec un faux moteur.
-- Délai au démarrage observé avec la sonde dans le terminal : à reproduire et corriger (rafraîchissement à `session.start`, premier dessin).
+- Les tests d'architecture (`architecture*.test.mjs`) ne parcourent que `lib/` : le mod n'ayant aucun texte ni terme de document, il n'y a rien à étendre (SD7).
+- `hooks/hooks.json` : mettre à jour sa `description` pour citer le bandeau, sans toucher aux hooks.
 - `CLAUDE.md` (Structure) et la page Référence > Hooks et configuration du site décrivent le mod ; la version minimale de Claude Code va dans `site/reference/limites.md`.
+- Le cadrage et l'essai de la sonde sont résumés dans `decisions.md` du chantier.
 
 ## 4. Questions ouvertes
 <!-- Questions à trancher avant ou pendant la conception. Les réponses vont dans decisions.md. Optionnel. -->
 
-- Libellés exacts des phases dans le bandeau (réutiliser ceux de `atelier status` ou une forme courte) : à trancher au plan.
 - Version minimale de Claude Code à documenter : la première qui accepte `modules` dans `hooks.json` (2.1.332 éprouvée ; à confirmer au plan).
 
 ## 5. Critères d'acceptation
@@ -75,31 +116,34 @@ Hors périmètre :
 Chacun testable automatiquement. Penser aux cas limites : vide, doublon, hors-ligne, utilisateur non autorisé, grand volume.
 Questions si manquant : chaque critère peut-il devenir un test ? Que se passe-t-il si la liste est vide, très grande, si l'utilisateur n'a pas le droit, si le réseau tombe ? -->
 
-- [ ] AC-1 : Étant donné un chantier actif à plusieurs tranches, signé, en tranche 2 sur 5 en phase tests d'abord, sur sa branche, quand on lance `atelier status --band`, alors la sortie JSON donne deux lignes : la première avec `atelier`, l'identifiant et le titre (ton `strong`), `tranche 2/5`, la phase et la branche ; la seconde, en ton `dim`, avec la prochaine étape identique à celle de `atelier status`.
-- [ ] AC-2 : Étant donné un chantier à tranche unique, quand on lance `atelier status --band`, alors aucun segment de tranche n'apparaît ; en revue du chantier, le segment de tranche dit la revue du chantier.
-- [ ] AC-3 : Étant donné une branche sans chantier actif, quand on lance `atelier status --band`, alors la première ligne est `atelier · aucun chantier actif · <branche>` et la seconde donne la prochaine étape.
-- [ ] AC-4 : Étant donné un chantier déduit des commits de la branche, quand on lance `atelier status --band`, alors l'identifiant porte la mention « (déduit) ».
-- [ ] AC-5 : Étant donné un chantier clos (`done` ou `abandoned`), quand on lance `atelier status --band`, alors son statut apparaît à la place de la phase.
-- [ ] AC-6 : Étant donné un débrayage actif, ou une revue obsolète, quand on lance `atelier status --band`, alors un segment de ton `warning` le signale.
-- [ ] AC-7 : Étant donné un dépôt sans atelier, quand on lance `atelier status --band`, alors la sortie est une liste vide, sans erreur.
-- [ ] AC-8 : Étant donné le plugin, quand on lit `hooks/hooks.json`, alors il déclare le module du bandeau sous `modules` et garde à l'identique les hooks `PreToolUse`, `Stop` et `SessionStart` ; `plugin.json` nomme le contrat de types.
-- [ ] AC-9 : Étant donné le module du bandeau chargé avec un faux moteur, quand surviennent `session.start`, `turn.complete`, ou un appel d'outil Bash, Edit ou Write (dont celui de `/atelier:status`), alors il relance `atelier status --band` depuis le dossier de la session et enregistre le résultat ; pour un autre outil, il ne relance rien.
-- [ ] AC-10 : Étant donné un état enregistré, quand le moteur demande le dessin du bandeau, alors le module rend les lignes et segments tels quels, chaque ton traduit en style (gras, normal, grisé, avertissement) ; étant donné un état vide, un échec de la commande ou une enquête en cours, il ne dessine rien et laisse la main au moteur.
-- [ ] AC-11 : Étant donné le site, quand on lit la page Référence > Hooks et configuration, alors elle décrit le bandeau, où il s'affiche (pas dans les fils de Projet) et renvoie à la version minimale de Claude Code donnée dans `limites.md`.
+- [ ] AC-1 : Étant donné un chantier signé à plusieurs tranches, en tranche 2 sur 5 en phase tests d'abord, sur sa branche, quand on lance `atelier status --band`, alors la sortie JSON est une liste de deux lignes de segments : la première `atelier`, l'identifiant et le titre (ton `strong`), puis `tranche 2/5`, `tests d'abord` et la branche (ton `normal`) ; la seconde, un seul segment de ton `dim` égal à la prochaine étape de `atelier status` privée de son préfixe « Tranche 2/5 : ».
+- [ ] AC-2 : Étant donné un chantier à tranche unique, quand on lance `atelier status --band`, alors aucun segment de tranche n'apparaît ; étant donné la revue du chantier, le segment de tranche est `revue du chantier` et aucun segment de phase n'apparaît ; étant donné une tranche absente du plan, le segment est `tranche N (absente du plan)`.
+- [ ] AC-3 : Étant donné chaque situation du tableau des phases (§2), quand on lance `atelier status --band`, alors le segment de phase est celui du tableau, ou absent quand le tableau le dit ; un chantier sans spec n'a pas de segment de titre.
+- [ ] AC-4 : Étant donné une branche sans chantier actif, quand on lance `atelier status --band`, alors la première ligne est faite des segments `atelier`, `aucun chantier actif` et la branche, et la seconde donne la prochaine étape.
+- [ ] AC-5 : Étant donné un chantier déduit des commits de la branche, quand on lance `atelier status --band`, alors le segment d'identifiant porte la mention « (déduit) ».
+- [ ] AC-6 : Étant donné un débrayage actif (avec ou sans chantier), une revue obsolète, ou les deux, quand on lance `atelier status --band`, alors chacun ajoute un segment de ton `warning` dont le texte est `débrayage` ou `revue obsolète`, dans cet ordre.
+- [ ] AC-7 : Étant donné un HEAD détaché, quand on lance `atelier status --band`, alors le segment de branche est `aucune branche` ; étant donné un dépôt sans atelier, la sortie est `[]`, sans erreur.
+- [ ] AC-8 : Étant donné le plugin, quand on lit `hooks/hooks.json`, alors il déclare le module du bandeau sous `modules` et garde à l'identique les hooks `PreToolUse`, `Stop` et `SessionStart` ; `plugin.json` nomme le contrat de types, qui déclare l'état du mod.
+- [ ] AC-9 : Étant donné le module du bandeau chargé avec un faux moteur, quand surviennent `session.start`, `turn.complete`, ou la fin d'un appel des outils Bash, Edit, Write, MultiEdit ou NotebookEdit, alors il lance `atelier status --band` (argv fixe, depuis le dossier de la session) après que l'événement a suivi son cours, sans retarder le résultat de l'outil, et enregistre le résultat ; pour un autre outil, il ne lance rien.
+- [ ] AC-10 : Étant donné deux lancements dont le premier répond après le second, quand les deux résultats arrivent, alors seul celui du second est enregistré ; étant donné un lancement qui échoue, rend une sortie illisible ou dépasse 5 secondes, alors le dernier état valide reste enregistré.
+- [ ] AC-11 : Étant donné un état enregistré, quand le moteur demande le dessin du bandeau, alors le module rend chaque ligne avec ses segments joints par « · », chaque ton traduit en style (gras, normal, grisé, avertissement) ; étant donné aucun état valide, une sortie `[]` ou une enquête en cours, il ne dessine rien et laisse la main au moteur.
+- [ ] AC-12 : Étant donné le résultat de `session.start` enregistré avant tout tour, quand le moteur demande le premier dessin, alors le bandeau s'affiche sans attendre `turn.complete`.
+- [ ] AC-13 : Étant donné le source du module du bandeau, quand on le lit, alors il ne contient aucun texte destiné à l'utilisateur ni terme de document de chantier : seuls des identifiants, le nom de la commande et le séparateur « · ».
+- [ ] AC-14 : Étant donné le site, quand on lit la page Référence > Hooks et configuration, alors elle décrit le bandeau, où il s'affiche (terminal et app desktop en session locale, pas les fils de Projet) et renvoie à la version minimale de Claude Code donnée dans `limites.md`.
 
 ## 6. Non-fonctionnel
 <!-- Une ligne chacun, ou « N/A » + raison.
 Questions si manquant : qui peut lire / écrire quoi, et où l'autorisation est-elle vérifiée côté serveur ? Quel volume réaliste ? Comment l'utilise-t-on au clavier et au lecteur d'écran ? -->
 - Sécurité / autorisation : le mod ne lance que la CLI atelier du plugin, avec un argv fixe (pas de shell) ; il n'écrit rien sur le disque.
-- Performance : `atelier status` prend environ 50 ms sur ce dépôt ; le rafraîchissement n'a lieu qu'aux événements listés, jamais en boucle.
+- Performance : `atelier status` prend environ 50 ms sur ce dépôt, davantage sur un gros dépôt (index des chantiers, git) ; il tourne sans jamais retarder un outil ni un tour, avec un délai maximal de 5 s, et seulement aux événements listés.
 - Accessibilité : le bandeau est du texte ; les avertissements portent un mot (« débrayage », « revue obsolète »), pas seulement une couleur.
-- Données personnelles : N/A, le bandeau n'affiche que des données du dépôt.
-- Compatibilité : Node ≥ 20, aucune dépendance ; Claude Code avec mods (version minimale documentée, sans repli). Surfaces : terminal, desktop, VS Code ; pas les fils de Projet.
+- Données personnelles : N/A, le bandeau n'affiche que des données du dépôt. Titre et branche restent visibles en permanence à l'écran (à savoir lors d'un partage d'écran).
+- Compatibilité : Node ≥ 20, aucune dépendance ; Claude Code avec mods (version minimale documentée, sans repli). Surfaces garanties : terminal et app desktop en session locale.
 
 ## 7. Données de test
 <!-- Jeux de données, comptes, cas à reproduire. Optionnel. -->
 
-Dépôts jetables des tests existants (`test/helpers.mjs`) : chantier à plusieurs tranches, à tranche unique, déduit des commits, clos, débrayé, revue obsolète ; dépôt sans configuration atelier.
+Dépôts jetables des tests existants (`test/helpers.mjs`) : chantier à plusieurs tranches, à tranche unique, en revue du chantier, déduit des commits, sans spec, en brouillon, clos, abandonné, EPIC, débrayé, revue obsolète ; HEAD détaché ; dépôt sans configuration atelier. Faux moteur pour le mod : événements, lancements contrôlés (ordre, échec, délai), état par session.
 
 ## Amendements
 <!-- Après signature : une entrée datée par modification de la spec (date, quoi, pourquoi). -->
