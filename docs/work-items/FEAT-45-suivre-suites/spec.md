@@ -35,7 +35,7 @@ Questions si manquant : qu'est-ce qui est hors périmètre ? Quelle est la plus 
 - **`/atelier:close`** refuse un bilan dont la section « Suites » contient un élément de liste sans identifiant `Fn`, un identifiant en double ou un trou de numérotation ; une section sans suite contient « Aucune. ».
 - **`/atelier:new`** lance `atelier follow-ups`, propose celles dont le sujet est proche du chantier à ouvrir et, si l'utilisateur en retient, les met dans `rel_origin`.
 - **`check-spec`** vérifie une référence `<ID>/Fn` dans `rel_origin` : format, existence du bilan et de la suite.
-- **Migration** des bilans existants sur `main` : chaque section « Dette et suites » est répartie entre les deux nouvelles sections, avec l'accord de Didier sur la répartition ; les suites déjà traitées par un chantier qui ne les citait pas reçoivent une ligne « faite le … : par <ID> ».
+- **Migration** des bilans existants sur `main` : chaque section « Dette et suites » est répartie entre les deux nouvelles sections, avec l'accord de Didier sur la répartition ; les suites déjà traitées par un chantier qui ne les citait pas reçoivent une ligne `faite le <date> : par <ID>`.
 - **Site** : la ligne `F` dans la nomenclature des identifiants, la clôture et la commande dans la référence.
 
 Hors périmètre :
