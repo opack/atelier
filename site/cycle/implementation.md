@@ -25,6 +25,10 @@ Le code est écrit par le sous-agent `implementer`. Son modèle et son effort se
 
 Si un test semble faux, `implementer` **s’arrête** (« Arrêt : test à revoir ») ; `/atelier:build` ne le relance pas et vous présente sa raison. À vous de décider de le rouvrir (`/atelier:write-tests <raison>`), ou d’[amender la spec](./amendement) si c’est elle qui est fausse.
 
+## Où ranger le code
+
+Le code va dans le module de son **domaine** : la partie du code qu’il porte, jamais le chantier qui l’a écrit. Quand le module dépasse déjà 400 lignes, ou les dépasserait avec l’ajout, on le scinde comme un fichier de tests ([Tests d’abord](./tests#ou-ranger-les-tests)) : un module `<domaine>-<sous-domaine>` reçoit, à l’identique, tout le code existant de ce sous-domaine, avant les nouveautés.
+
 Quand on corrige un point de revue, le commit le cite après l’identifiant du chantier (`fix(plugin): [TEC-15] RB2 …`).
 
 Quand la tranche est commitée, place à sa [revue](./revue). C’est la validation de cette revue qui fait passer à la tranche suivante.
@@ -34,7 +38,7 @@ Quand la tranche est commitée, place à sa [revue](./revue). C’est la validat
 Ce cycle s’applique à un chantier `tdd: no` et à une tranche déclarée `TDD : non` d’un chantier en TDD. Dans cette tranche, les tests qu’on y écrit comptent comme du code de la tranche : ils ne sont pas figés. Ceux des tranches précédentes ne se modifient pas pour autant : aucun gel ne les protège ici, seule la revue, donc `implementer` s’arrête et le signale plutôt que d’en retoucher un.
 
 1. `implementer` implémente la tranche selon la spec et le plan.
-2. Il ajoute des tests **là où ils ont de la valeur** : logique non triviale, cas limite fragile.
+2. Il ajoute des tests **là où ils ont de la valeur** : logique non triviale, cas limite fragile. Un test issu d’un critère se range dans le fichier de son domaine et porte l’étiquette `[<ID> AC-x]`, comme en [tests d’abord](./tests#ou-ranger-les-tests).
 3. Il itère jusqu’à ce que les contrôles soient verts.
 4. `/atelier:build` résume, vous validez, puis il commite.
 

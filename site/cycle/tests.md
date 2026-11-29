@@ -42,7 +42,15 @@ test('refuse un montant négatif [FEAT-12 AC-2]', () => { … })
 
 - **FEAT** : un test par critère d’acceptation de la tranche.
 - **FIX** : un test qui reproduit le bug.
-- **REF** : des tests de caractérisation, qui figent le comportement actuel. Exception : eux doivent **passer** dès maintenant.
+- **REF** : des tests de caractérisation, qui figent le comportement actuel. Exception : eux doivent **passer** dès maintenant. Chacun porte l’étiquette du critère du « Critère de fin » qu’il protège.
+
+L’étiquette vaut pour **tout test issu d’un critère**, quel que soit le type du chantier. Si le nom du test ne peut pas la contenir telle quelle (framework qui refuse les crochets, par exemple), elle va dans un commentaire sur la ligne au-dessus de la déclaration du test, avant ses décorateurs ou annotations.
+
+### Où ranger les tests
+
+Chaque test va dans le fichier de tests de son **domaine** : le comportement ou la partie du code qu’il vérifie, jamais le chantier qui l’a écrit. Si le projet est déjà rangé par domaine, on suit ce rangement. Sinon (un fichier unique, un fichier par ticket ou par chantier), on crée le fichier du domaine, nommé d’après le module ou le comportement testé.
+
+Quand le fichier du domaine dépasse déjà 400 lignes, ou les dépasserait avec l’ajout, on le **scinde** : on crée `<domaine>-<sous-domaine>` et on y déplace, à l’identique (sans les réécrire ni les renommer), tous les tests existants de ce sous-domaine, avant d’y ajouter les nouveaux. Un sous-domaine ne vit ainsi jamais dans deux fichiers.
 
 Le code est importé depuis l’endroit où il **devra** exister, même s’il n’existe pas encore.
 
