@@ -81,3 +81,20 @@ Traitement d'un point, la cellule commence par l'un de ces mots-clés : corrigé
 | Aucun | | |
 
 - Bilan de la revue : RD11 et RD12 réglés ; consignes de write-tests, build, du site et du message de refus alignées.
+
+## Revue 1 : chantier : 2026-11-29
+- Commit revu : ede1ef8
+- Base : d9932f4
+
+### Bloquant
+| Point | Fichier | Traitement |
+|---|---|---|
+| Aucun | | |
+
+### À discuter
+| Point | Fichier | Traitement |
+|---|---|---|
+| RD13. Le parallélisme des lots 3 et 4 n'est pas consigné dans le journal d'EPIC-17 | docs/work-items/EPIC-17-plugin-lisible/decisions.md | reporté (fil de pilotage d'EPIC-17, au journal de l'EPIC : décision de l'EPIC, pas de ce chantier) |
+| RD14. « Garanties et limites » ne dit pas que le gel s'est assoupli | site/reference/limites.md | corrigé (81b163a) |
+
+- Bilan de la revue : AC-1 à AC-7 couverts, tranches cohérentes, aucun reste ; une limite ajoutée au site.
