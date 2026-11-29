@@ -2,11 +2,11 @@
 id: FEAT-45
 type: FEAT
 title: Suivre les suites des chantiers
-status: draft
+status: signed
 tdd: yes
 created_at: 2026-11-29
-signed_by:
-signed_at:
+signed_by: Opack
+signed_at: 2026-11-29
 rel_depends_on: FIX-42
 ---
 
