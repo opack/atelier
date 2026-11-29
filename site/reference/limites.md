@@ -24,7 +24,7 @@ Par le shell, un agent peut aussi :
 
 ### Le gel des tests précédents
 
-Il compare des lignes : une assertion supprimée dont une copie existe ailleurs dans les tests passe. Seule la revue la voit ([Tests](../cycle/tests)).
+Il compare des lignes : il ne voit ni une assertion ajoutée dans un test existant, ni une assertion supprimée recopiée dans un test neuf. Seule la revue les voit ([Tests](../cycle/tests)).
 
 ### La configuration de Claude Code
 
