@@ -1,4 +1,4 @@
-// Vocabulary of the documents of a chantier: the French terms the code reads from or writes to
+// Vocabulary of the documents of a work item: the French terms the code reads from or writes to
 // specs, plans and reviews, under canonical English keys. Pure module: it imports nothing.
 
 function deepFreeze(value) {
@@ -11,7 +11,7 @@ function deepFreeze(value) {
 }
 
 export const VOCABULARY = deepFreeze({
-  // Section titles required before signature, per chantier type (in the order of the spec template).
+  // Section titles required before signature, per work item type (in the order of the spec template).
   sections: {
     FEAT: {
       context: 'Contexte',

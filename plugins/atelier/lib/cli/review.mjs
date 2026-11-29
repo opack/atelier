@@ -30,8 +30,8 @@ import { testFilesChangedSince } from './tdd.mjs'
 
 // What git says about the review recorded in the spec (see reviewProblems in lib/review.mjs).
 // Any git error makes the review stale rather than failing. Code brought by a merge of the default
-// branch or of the integration branch of the chantier's EPIC does not count, only the resolution of
-// the merge does. `index` reuses an index of chantiers already built.
+// branch or of the integration branch of the work item's EPIC does not count, only the resolution of
+// the merge does. `index` reuses an index of work items already built.
 export function reviewFacts(projectRoot, config, workItem, index = null) {
   const reviewedCommit = workItem?.spec?.data.reviewed_commit || null
   if (!reviewedCommit) {

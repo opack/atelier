@@ -1,4 +1,4 @@
-// Active chantier and identifiers in use, read from the branch, its commits and the chantier folders.
+// Active work item and identifiers in use, read from the branch, its commits and the work item folders.
 
 import { execFileSync } from 'node:child_process'
 import { existsSync, readFileSync, readdirSync } from 'node:fs'
@@ -13,7 +13,7 @@ import {
 } from '../identifiers.mjs'
 import { findProjectRoot, gitOutput, requireConfig } from './common.mjs'
 
-// ---------- Active chantier and identifiers in use ----------
+// ---------- Active work item and identifiers in use ----------
 
 export function currentBranch(projectRoot) {
   return gitOutput(projectRoot, ['rev-parse', '--abbrev-ref', 'HEAD'])
@@ -118,7 +118,7 @@ function gitLines(projectRoot, gitArguments) {
   }
 }
 
-// Each source has its own extraction rule: chantier folders as they are, bracketed identifiers of
+// Each source has its own extraction rule: work item folders as they are, bracketed identifiers of
 // commit subjects, identifiers opening a segment of branch names.
 export function collectUsedIdentifiers(projectRoot, config) {
   const names = []

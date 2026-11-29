@@ -6,12 +6,12 @@ import { join } from 'node:path'
 import { DEFAULT_CONFIG } from '../lib/common.mjs'
 import { atelier, atelierBin, atelierRun, commit, decide, git, makeRepository, specText } from './helpers.mjs'
 
-// The folder of the chantiers (TEC-39): declared by `workItemsDir` in .claude/atelier.json,
+// The folder of the work items (TEC-39): declared by `workItemsDir` in .claude/atelier.json,
 // `docs/work-items` when the key is absent; the former key `chantiersDir` is no longer read.
 
 const DECLARED = 'suivi/items'
 
-// A repository whose configuration is `config`, with the given chantiers written under `folder`
+// A repository whose configuration is `config`, with the given work items written under `folder`
 // and committed on main; `checkout` is created from main and left checked out.
 function repositoryWith(config, folder, specs, checkout = 'feat/FEAT-12-x') {
   const directory = makeRepository('main')
@@ -27,7 +27,7 @@ function repositoryWith(config, folder, specs, checkout = 'feat/FEAT-12-x') {
   return directory
 }
 
-// Identifier of the active chantier whose spec was found (status names the branch's identifier even
+// Identifier of the active work item whose spec was found (status names the branch's identifier even
 // when no spec matches it, with a null directory).
 function activeId(directory) {
   const { workItem } = JSON.parse(atelier(directory, 'status', '--json'))

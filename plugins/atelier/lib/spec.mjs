@@ -1,4 +1,4 @@
-// Spec of a chantier: required sections and their completeness, and the amendments section.
+// Spec of a work item: required sections and their completeness, and the amendments section.
 // Pure functions: no access to the disk, git or the environment.
 
 import { WORK_ITEM_TYPES, escapeRegExp, normalize, parseFrontMatter } from './common.mjs'
@@ -8,12 +8,12 @@ import { VOCABULARY } from './vocabulary.mjs'
 
 // ---------- Spec completeness and amendments ----------
 
-// Recommended answer to "should this chantier follow TDD?", per type. Only a suggestion:
+// Recommended answer to "should this work item follow TDD?", per type. Only a suggestion:
 // the human always decides, in the `tdd` field of the spec header. An EPIC implements nothing:
 // it is always `tdd: no`, without asking.
 export const TDD_RECOMMENDATION = { FEAT: 'yes', FIX: 'yes', REF: 'yes', TEC: 'no', SPIKE: 'no', EPIC: 'no' }
 
-// Sections required before signature, per chantier type.
+// Sections required before signature, per work item type.
 // A section matches when its heading (without its number) starts with the given title.
 export const REQUIRED_SECTIONS = Object.fromEntries(
   Object.entries(VOCABULARY.sections).map(([type, titles]) => [type, Object.values(titles)]),

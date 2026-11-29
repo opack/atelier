@@ -10,7 +10,7 @@ import { testDrivenPhase } from './tdd.mjs'
 // Decides what happens when the agent wants to stop. Returns { block, message, state }: when
 // `block` is true the agent keeps working on `message`; otherwise `message`, if any, is for the user.
 // `state` ({ lastGreen, lastBlock, reportedUnsigned }) is persisted between calls.
-// `context` = { config, chantier, bypass, changedFiles (uncommitted), changedTests (frozen tests
+// `context` = { config, workItem, bypass, changedFiles (uncommitted), changedTests (frozen tests
 // modified since tests_commit), tree (identifies the working tree content, null when unknown),
 // state, runChecks (returns the first failing check as { check, output }, or null) }.
 export function decideStop(context) {

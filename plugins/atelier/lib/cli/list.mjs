@@ -1,4 +1,4 @@
-// list command: the chantiers of the project, one per line (or as JSON).
+// list command: the work items of the project, one per line (or as JSON).
 
 import { workItemSteps, formatList, listEntry, listItem, parseListArguments, selectWorkItems } from '../list.mjs'
 import { shownVersions } from '../list-versions.mjs'
@@ -6,7 +6,7 @@ import { findProjectRoot, requireConfig } from './common.mjs'
 import { currentBranch } from './identifiers.mjs'
 import { workItemIndex } from './relations.mjs'
 
-// One chantier with several directories in the current tree is listed once; the warning names them.
+// One work item with several directories in the current tree is listed once; the warning names them.
 function warnDuplicates(index) {
   for (const { id, hereDirectories } of index.values()) {
     if (hereDirectories.length > 1) {

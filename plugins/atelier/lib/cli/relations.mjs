@@ -17,9 +17,9 @@ import {
 import { gitOutput, gitRaw } from './common.mjs'
 import { currentBranch } from './identifiers.mjs'
 
-// ---------- Chantier index and relation summary ----------
+// ---------- Work item index and relation summary ----------
 
-// Chantiers of the current tree, read from disk (uncommitted changes included): [{ id, directory,
+// Work items of the current tree, read from disk (uncommitted changes included): [{ id, directory,
 // data (spec header), facts (see versionFacts), path (absolute) }], sorted by directory name.
 // Directories without spec.md are ignored.
 function workItemsHere(projectRoot, config) {
@@ -53,10 +53,10 @@ function catFileBatch(projectRoot, requests) {
   return parseCatFileBatch(result.stdout)
 }
 
-// Every chantier known in the current tree and in the other branches (local and remote), read
+// Every work item known in the current tree and in the other branches (local and remote), read
 // with a constant number of git calls whatever the number of branches: a repository check, the
-// refs (with the date of their last commit), the chantiers tree of each ref, then, for each
-// distinct chantier directory (branches mostly share the same ones), its file list, its spec
+// refs (with the date of their last commit), the work items tree of each ref, then, for each
+// distinct work item directory (branches mostly share the same ones), its file list, its spec
 // and its plan. Only the facts of each
 // version are kept (header, slice count, files...), not the texts. A branch entry carries
 // `date` (unix time of the last commit) and `local` (a local branch, not a remote-tracking one).
@@ -100,12 +100,12 @@ export function isEpic(workItem) {
   return (workItem?.spec?.data?.type ?? '').toUpperCase() === 'EPIC'
 }
 
-// The index of all chantiers is only built when the chantier needs it.
+// The index of all work items is only built when the work item needs it.
 export function needsIndex(workItem) {
   return isEpic(workItem) || hasRelations(workItem?.spec?.data)
 }
 
-// Relations of the chantier, with the status of the related chantiers in the current tree; null
+// Relations of the work item, with the status of the related work items in the current tree; null
 // when it has none and is not an EPIC (the index is then not built). `index` reuses one already built.
 export function relationsSummary(projectRoot, config, workItem, index = null) {
   if (!workItem?.spec || !needsIndex(workItem)) {

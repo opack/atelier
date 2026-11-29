@@ -5,7 +5,7 @@ import { describe, it } from 'node:test'
 import { atelierOk, atelierRun, workItemDirectoryOf, commitFiles, epicPlan, listed, listedIds, makeWorkItemsRepository } from './helpers.mjs'
 
 // `atelier list`: refused arguments, JSON output, empty list, directories without spec, and the
-// type of a chantier (read in its header, the prefix of its identifier when the header has none).
+// type of a work item (read in its header, the prefix of its identifier when the header has none).
 
 describe('atelier list: refused arguments', () => {
   const directory = makeWorkItemsRepository({ main: [{ id: 'FEAT-1' }] })

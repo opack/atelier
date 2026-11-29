@@ -9,7 +9,7 @@ import {
   temporaryDirectory, threeSlices, writeWorkItem,
 } from './helpers.mjs'
 
-// `atelier list` across branches: which version of a chantier is shown (the five rules of the
+// `atelier list` across branches: which version of a work item is shown (the five rules of the
 // spec), its location, and the facts read on a branch (plan, slices).
 
 // Commits everything with a fixed date, so that « the most recent commit » does not depend on the

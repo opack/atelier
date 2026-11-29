@@ -1,4 +1,4 @@
-// path and open commands: the absolute path of a chantier directory, and its opening in the file explorer.
+// path and open commands: the absolute path of a work item directory, and its opening in the file explorer.
 
 import { spawn } from 'node:child_process'
 import { shownVersions } from '../list-versions.mjs'
@@ -12,7 +12,7 @@ function fail(message) {
   process.exit(1)
 }
 
-// Absolute path of the directory of the chantier named by the arguments; exits on failure.
+// Absolute path of the directory of the work item named by the arguments; exits on failure.
 function resolveDirectory(command, argumentList) {
   const id = parseOpenArgument(argumentList)
   if (!id) {

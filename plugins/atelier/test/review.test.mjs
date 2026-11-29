@@ -35,7 +35,7 @@ describe('review state', () => {
     const files = ['src/a.ts', 'src/a.test.ts', '.claude/atelier.json', '.claude/settings.json', 'docs/notes.md', 'README.md', 'docs/work-items/TEC-3-x/spec.md', '.atelier/gate.json']
     assert.deepEqual(reviewCodeFiles(files, DEFAULT_CONFIG), ['src/a.ts', 'src/a.test.ts', '.claude/atelier.json', '.claude/settings.json'])
     assert.deepEqual(reviewCodeFiles(['.CLAUDE/atelier.json', 'DOCS/x.md'], { ...DEFAULT_CONFIG, ignoreCase: true }), ['.CLAUDE/atelier.json'])
-    // OD1 of TEC-39: the declared chantier folder is not code, even out of docs/.
+    // OD1 of TEC-39: the declared work item folder is not code, even out of docs/.
     assert.deepEqual(reviewCodeFiles(['suivi/items/FEAT-1-x/spec.md', 'src/a.ts'], { ...DEFAULT_CONFIG, workItemsDir: 'suivi/items' }), ['src/a.ts'])
   })
 

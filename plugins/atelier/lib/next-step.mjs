@@ -1,4 +1,4 @@
-// Next step of the process for the active chantier, shown by status and the session start hook.
+// Next step of the process for the active work item, shown by status and the session start hook.
 // Pure functions: no access to the disk, git or the environment.
 
 import { FIXED_NAMES } from './common.mjs'
@@ -9,7 +9,7 @@ import { declaredSliceTdd, numberedSlice, testDrivenPhase } from './tdd.mjs'
 
 // ---------- Next step ----------
 
-// Whether a signed chantier of this type still lacks its plan: FEAT, REF and EPIC are designed
+// Whether a signed work item of this type still lacks its plan: FEAT, REF and EPIC are designed
 // before being built.
 export function needsPlan(type, files) {
   return ['FEAT', 'REF', 'EPIC'].includes(String(type ?? '').toUpperCase()) && !files.includes(FIXED_NAMES.plan)
@@ -70,8 +70,8 @@ export function nextStep(workItem, review = 'none', children = [], codeCommitted
 }
 
 // Whether the code committed in the current slice can change the next step, so whether the
-// command has to compute it: a signed chantier (not an EPIC), tests frozen if in TDD, a slice in
-// progress (not the review of the whole chantier) and no review recorded.
+// command has to compute it: a signed work item (not an EPIC), tests frozen if in TDD, a slice in
+// progress (not the review of the whole work item) and no review recorded.
 export function codeCommittedMatters(workItem, review) {
   const data = workItem?.spec?.data
   if (!data || data.status !== 'signed' || (data.type ?? '').toUpperCase() === 'EPIC') {
@@ -80,12 +80,12 @@ export function codeCommittedMatters(workItem, review) {
   return review === 'none' && testDrivenPhase(workItem) !== 'writing-tests' && sliceState(workItem).slice !== 'chantier'
 }
 
-// Whether the current numbered slice of a chantier with several slices is declared without TDD.
+// Whether the current numbered slice of a work item with several slices is declared without TDD.
 function sliceWithoutTdd(workItem) {
   return numberedSlice(workItem) !== null && declaredSliceTdd(workItem.spec.data.slice_tdd) === 'no'
 }
 
-// Next step of the current phase (tests, build, review, close), for a slice or the chantier.
+// Next step of the current phase (tests, build, review, close), for a slice or the work item.
 // `implemented`: code was committed in the slice and no review covers it.
 function phaseStep(workItem, review = 'none', implemented = false) {
   const phase = testDrivenPhase(workItem)

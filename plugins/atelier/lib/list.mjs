@@ -1,4 +1,4 @@
-// Listing of the chantiers: the arguments, the selection (filters), the sort, the step of each
+// Listing of the work items: the arguments, the selection (filters), the sort, the step of each
 // one (computed from the shown version alone) and the output of the list.
 // Pure functions: no access to the disk, git or the environment.
 
@@ -9,13 +9,13 @@ import { sliceLabel, sliceState } from './slices.mjs'
 import { testDrivenPhase } from './tdd.mjs'
 
 // Re-exported because the frozen tests of slice 1 import it from here; defined in
-// chantier-facts.mjs, shared with the index.
+// work-item-facts.mjs, shared with the index.
 export { versionFacts } from './work-item-facts.mjs'
 
 // ---------- Step ----------
 
 // The step of every version, as Map id -> { step, stepLabel }. `versions` are { id, ...facts }
-// of all the known chantiers: the children of an EPIC are searched among them.
+// of all the known work items: the children of an EPIC are searched among them.
 export function workItemSteps(versions) {
   const steps = new Map()
   for (const version of versions) {
@@ -144,7 +144,7 @@ export function parseListArguments(argumentList) {
 
 // ---------- Selection and sort ----------
 
-// Type of a chantier: its header in upper case when it is a known type, else the prefix of its identifier.
+// Type of a work item: its header in upper case when it is a known type, else the prefix of its identifier.
 function workItemType(id, data) {
   const declared = (data?.type || '').toUpperCase()
   return WORK_ITEM_TYPES.includes(declared) ? declared : id.split('-')[0].toUpperCase()
@@ -155,7 +155,7 @@ export function shownHeader(id, data) {
   return { ...data, type: workItemType(id, data), status: specStatus({ data }) }
 }
 
-// Entries { id, type, title, status, parent, ... } of the known chantiers, from `{ id, data }`
+// Entries { id, type, title, status, parent, ... } of the known work items, from `{ id, data }`
 // where `data` is a header already passed through shownHeader.
 export function listEntry({ id, data }) {
   return {
@@ -188,7 +188,7 @@ function compare(sort) {
   return (a, b) => (sort === 'id' ? 0 : rank(a) - rank(b)) || number(a.id) - number(b.id) || a.id.localeCompare(b.id)
 }
 
-// Selected entries, sorted, and whether the default « open » filter dropped closed chantiers that
+// Selected entries, sorted, and whether the default « open » filter dropped closed work items that
 // would otherwise match (`hiddenClosed`).
 export function selectWorkItems(entries, options) {
   const openOnly = !options.all
@@ -199,7 +199,7 @@ export function selectWorkItems(entries, options) {
 
 // ---------- Output ----------
 
-// JSON object of a listed chantier; `location` is null for the current tree, `path` absolute.
+// JSON object of a listed work item; `location` is null for the current tree, `path` absolute.
 export function listItem(entry, { step, stepLabel }, { location = null, path = null } = {}) {
   return {
     id: entry.id,
@@ -214,7 +214,7 @@ export function listItem(entry, { step, stepLabel }, { location = null, path = n
   }
 }
 
-// One line per chantier, columns aligned; or the empty-list message.
+// One line per work item, columns aligned; or the empty-list message.
 export function formatList(items, { hiddenClosed = false } = {}) {
   if (!items.length) {
     return `Aucun chantier ne correspond${hiddenClosed ? ' (les chantiers clos sont masqués : ajoute --all)' : ''}.`

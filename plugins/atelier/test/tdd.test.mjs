@@ -277,7 +277,7 @@ describe('gel après un gros diff ou une fusion de la branche par défaut', () =
 
 describe('tests modifiés depuis le gel, après une fusion de la branche par défaut', () => {
   // FIX-20 (single slice, TDD) on fix/FIX-20-x: `test/main.test.mjs` comes from the default branch,
-  // `test/fix.test.mjs` is the chantier's test; both frozen at `tests_commit`.
+  // `test/fix.test.mjs` is the work item's test; both frozen at `tests_commit`.
   function frozenFix() {
     const directory = makeSlicedRepository({ id: 'FIX-20', tdd: 'yes', plan: null })
     git(directory, 'switch', '-q', 'main')
@@ -349,7 +349,7 @@ describe('tests modifiés depuis le gel, après une fusion de la branche par dé
     assert.equal(status, 0, output)
   })
 
-  // FIX-20's case: the chantier wrote its frozen test in `test/main.test.mjs`, a file shared with the
+  // FIX-20's case: the work item wrote its frozen test in `test/main.test.mjs`, a file shared with the
   // default branch, which then adds its own lines at the same place: the merge conflicts and is
   // resolved with `resolution`, then committed.
   function conflictOnSharedTest(resolution) {

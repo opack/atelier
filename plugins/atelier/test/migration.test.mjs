@@ -6,8 +6,8 @@ import { fileURLToPath } from 'node:url'
 import { FIXED_NAMES } from '../lib/common.mjs'
 import { mjsFiles } from './helpers.mjs'
 
-// TEC-37 migrates this repository from CA-n / V-n to AC-n: the tests and the open chantiers
-// (EPIC-14, EPIC-17) no longer cite the retired forms. Closed chantiers and decisions.md files are
+// TEC-37 migrates this repository from CA-n / V-n to AC-n: the tests and the open work items
+// (EPIC-14, EPIC-17) no longer cite the retired forms. Closed work items and decisions.md files are
 // archives and keep them. The patterns are written so that this file's own text does not match them.
 
 const testDirectory = dirname(fileURLToPath(import.meta.url))

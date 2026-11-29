@@ -2,7 +2,7 @@ import assert from 'node:assert/strict'
 import { describe, it } from 'node:test'
 import { atelierOk, epicPlan, listed, listedIds, makeWorkItemsRepository } from './helpers.mjs'
 
-// `atelier list` on the current tree: default « open » chantiers, filters, free text, sort.
+// `atelier list` on the current tree: default « open » work items, filters, free text, sort.
 
 // The line of `output` that shows `id` (the identifier as a whole word).
 function lineOf(output, id) {

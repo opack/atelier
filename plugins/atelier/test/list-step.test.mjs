@@ -3,13 +3,13 @@ import { describe, it } from 'node:test'
 import { workItemSteps, versionFacts } from '../lib/list.mjs'
 import { planOf, threeSlices } from './helpers.mjs'
 
-// The step of a chantier, as `atelier list` shows it: computed from the shown version of each
-// known chantier (header, spec body, plan, files of the directory), without any git command.
+// The step of a work item, as `atelier list` shows it: computed from the shown version of each
+// known work item (header, spec body, plan, files of the directory), without any git command.
 
 const reopenedBody = '# Spec\n\n## Amendements\n- 2026-11-20 : tests rouverts (gel quitté : abc1234) : cas oublié\n'
 const refrozenBody = `${reopenedBody}- 2026-11-21 : tests regelés : def5678\n`
 
-// The shown version of a chantier: `data` is its header, `body` its spec without the header,
+// The shown version of a work item: `data` is its header, `body` its spec without the header,
 // `plan` the text of plan.md (null when there is none).
 function version(id, data, { body = '# Spec\n', plan = null, files } = {}) {
   const type = id.split('-')[0]

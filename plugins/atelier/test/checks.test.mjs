@@ -9,7 +9,7 @@ describe('checks run once per working tree', () => {
   const treated = reviewTextOf([{ title: 'Revue : chantier : 2026-11-23', blocking: [['RB1. Push non vérifié', '`src/a.mjs`', 'corrigé (abc1234)']] }])
   const open = reviewTextOf([{ title: 'Revue : chantier : 2026-11-23', blocking: [['RB1. Push non vérifié', '`src/a.mjs`', '']] }])
 
-  // A signed chantier ready to close (code, review.md and the configuration committed, then the
+  // A signed work item ready to close (code, review.md and the configuration committed, then the
   // review recorded at that commit), whose only check counts its runs in a file outside the repository.
   function closableRepository({ reviewText = treated, fails = false } = {}) {
     const counter = join(temporaryDirectory('atelier-tec23-count-'), 'runs').replace(/\\/g, '/')

@@ -1,4 +1,4 @@
-// Listing of the chantiers: which version of each chantier is shown when it exists in the current
+// Listing of the work items: which version of each work item is shown when it exists in the current
 // tree and on other branches. Pure functions: no access to the disk, git or the environment.
 
 import { specStatus } from './common.mjs'
@@ -13,10 +13,10 @@ function mostRecent(branches) {
 }
 
 // The version of an index entry that is shown, by the first rule that applies:
-// 1. the current branch carries the identifier and the chantier is in the current tree: the current tree;
-// 2. the chantier is closed in the current tree: the current tree (a status never goes back);
+// 1. the current branch carries the identifier and the work item is in the current tree: the current tree;
+// 2. the work item is closed in the current tree: the current tree (a status never goes back);
 // 3. branches carry the identifier: the most recent of them;
-// 4. the chantier is in the current tree: the current tree;
+// 4. the work item is in the current tree: the current tree;
 // 5. otherwise the most recent of the other branches.
 // Returns { facts, location (null: current tree, else the short name of the branch) }, or null
 // for an entry without any version.
@@ -39,9 +39,9 @@ function chooseVersion(entry, currentBranch) {
   return entry.branches.length ? onBranch(mostRecent(entry.branches)) : null
 }
 
-// Shown versions of all the known chantiers: [{ id, ...facts, location, path }], the header
+// Shown versions of all the known work items: [{ id, ...facts, location, path }], the header
 // normalized (shownHeader). `path` is the directory in the current tree, even when the shown
-// version comes from a branch; null when the chantier is not in the current tree.
+// version comes from a branch; null when the work item is not in the current tree.
 export function shownVersions(index, currentBranch) {
   return [...index.values()].flatMap((entry) => {
     const chosen = chooseVersion(entry, currentBranch)

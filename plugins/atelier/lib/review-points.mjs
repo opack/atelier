@@ -170,8 +170,8 @@ export function isTreatment(cell) {
   return TREATMENTS.some((keyword) => text.startsWith(keyword))
 }
 
-// « reporté (tranche 2) », and its loose spellings (« reporté en tranche 3 », « reporté (tranche 2, avec
-// AC-6) »): at close, a point taken for a postponement to another chantier would slip through.
+// « reporté (tranche 2) », and its loose spellings (« reporté en tranche 3 », « reporté (tranche 2, avec AC-6) »):
+// at close, a point taken for a postponement to another work item would slip through.
 const POSTPONED_TO_SLICE = new RegExp(`^${escapeRegExp(REVIEW.treatments.postponed)}\\p{L}*[^)]*?\\b${escapeRegExp(REVIEW.postponedSlice)}\\s+\\d+`, 'iu')
 
 const isPostponedToSlice = (treatment) => POSTPONED_TO_SLICE.test(treatment.normalize('NFC').trim())
@@ -283,7 +283,7 @@ export function reviewPointProblems(parsed, { atClose = false } = {}) {
 
 const REVIEW_ID_PREFIXES = ['RB', 'RD', 'SB', 'SD', 'OB', 'OD']
 
-// The next number of each review point prefix and the open review points of a chantier, from the
+// The next number of each review point prefix and the open review points of a work item, from the
 // texts of its review.md, spec.md and decisions.md (null when absent). RB/RD come from the table
 // rows of review.md, `ex-` references included, so that a number is never reused; SB/SD/OB/OD,
 // which have no file of their own, from any mention in spec.md and decisions.md. A point is open

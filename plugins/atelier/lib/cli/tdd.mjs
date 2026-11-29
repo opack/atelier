@@ -39,9 +39,9 @@ function uncommittedTestFiles(projectRoot, config) {
   return uncommittedFiles(projectRoot).filter((file) => matchesAny(file, config.testPaths, config.ignoreCase))
 }
 
-// Test files changed by the chantier itself since `base` (its commits and the resolution of its
+// Test files changed by the work item itself since `base` (its commits and the resolution of its
 // merges): files brought by a merge of the default branch, or of the integration branch of the
-// chantier's EPIC, do not count (see codeFilesSince).
+// work item's EPIC, do not count (see codeFilesSince).
 function workItemTestFiles(projectRoot, config, base, workItem, index = null) {
   const baseRefs = workItem ? integrationRefsOf(integrationBranchOf(projectRoot, config, workItem, index)) : []
   return [...new Set(codeFilesSince(projectRoot, base, 'first-parent', baseRefs))]
@@ -64,12 +64,12 @@ function candidatesDiff(projectRoot, base, candidates) {
 }
 
 // Test files changed since the tests were frozen at `commit`: uncommitted ones, and committed ones
-// that the chantier itself touched (see workItemTestFiles) with a change that merges of the default
+// that the work item itself touched (see workItemTestFiles) with a change that merges of the default
 // branch do not explain (see testFilesChangedByWorkItem): a test file brought or extended by such a
 // merge, conflict included, does not count. When `commit` is no longer an ancestor of HEAD (rebase
-// after the freeze), the chantier's history since the freeze cannot be read: the whole diff counts.
+// after the freeze), the work item's history since the freeze cannot be read: the whole diff counts.
 // `chantier` gives the integration branch whose merges do not count either; `index` reuses an index
-// of chantiers already built.
+// of work items already built.
 export function testFilesChangedSince(projectRoot, config, commit, workItem, index = null) {
   let committed
   if (isAncestorOfHead(projectRoot, commit)) {
@@ -110,7 +110,7 @@ function committedTestChanges(projectRoot, commit, candidates) {
 }
 
 // Test files present at `base` whose lines were changed or removed in HEAD, among the test files
-// changed by the chantier itself since `base` (see workItemTestFiles and candidatesDiff).
+// changed by the work item itself since `base` (see workItemTestFiles and candidatesDiff).
 function testFilesWithRemovedLines(projectRoot, config, base, workItem) {
   const candidates = workItemTestFiles(projectRoot, config, base, workItem)
   if (!candidates.length) return []
@@ -154,7 +154,7 @@ export function commandFreezeTests() {
   console.log(`Tests figés au commit ${commit}. Phase suivante : implémentation, sans modifier les tests (/atelier:build).`)
 }
 
-// Whether a slice of the chantier froze tests: a non-empty `tests_commit` in a committed
+// Whether a slice of the work item froze tests: a non-empty `tests_commit` in a committed
 // version of the spec.
 function testsFrozenBefore(projectRoot, workItem) {
   try {

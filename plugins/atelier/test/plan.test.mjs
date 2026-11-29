@@ -54,7 +54,7 @@ describe('reading the slices of the plan', () => {
 })
 
 
-// A signed chantier as readWorkItem returns it, from spec header values, spec body and plan text.
+// A signed work item as readWorkItem returns it, from spec header values, spec body and plan text.
 function workItemOf({ type = 'FIX', tdd = 'yes', body, plan: planText, ...header }) {
   return { id: `${type}-40`, spec: { data: { status: 'signed', type, tdd, ...header }, body }, plan: planText }
 }

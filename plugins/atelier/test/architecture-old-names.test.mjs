@@ -4,8 +4,7 @@ import { readFileSync, readdirSync } from 'node:fs'
 import { dirname, join, relative, sep } from 'node:path'
 import { fileURLToPath } from 'node:url'
 
-// Former French names (TEC-39): once renamed, revue.md, bilan.md, docs/chantiers, chantiersDir and
-// the commit scope docs(chantiers) are written nowhere in the plugin nor in the README, comments
+// Former French names (TEC-39): once renamed, `revue.md`, `bilan.md`, `docs/chantiers`, `chantiersDir` and the commit scope `docs(chantiers)` are written nowhere in the plugin nor in the README, comments
 // and texts included. CLAUDE.md and .claude/atelier.json were checked once, at the migration commit:
 // a test that tracks retired names in every file would keep the history alive (RD15 discarded).
 

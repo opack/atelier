@@ -1,4 +1,4 @@
-// Chantier identifiers: reading them in a text, a commit subject, a branch or a directory name, and
+// Work item identifiers: reading them in a text, a commit subject, a branch or a directory name, and
 // choosing the next one. Pure functions: no access to the disk, git or the environment.
 
 import { WORK_ITEM_TYPES } from './common.mjs'
@@ -25,7 +25,7 @@ export function workItemIdFromCommitSubjects(subjects) {
   return null
 }
 
-// Chantier identifier at the start of a chantier directory name (`FEAT-12-budget` → FEAT-12).
+// Work item identifier at the start of a work item directory name (`FEAT-12-budget` → FEAT-12).
 export function workItemIdFromDirectoryName(name) {
   const match = name.match(new RegExp(`^(${WORK_ITEM_TYPES.join('|')})-(\\d+)(?:-|$)`, 'i'))
   return match ? `${match[1].toUpperCase()}-${match[2]}` : null

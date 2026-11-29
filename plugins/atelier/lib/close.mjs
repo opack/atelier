@@ -1,4 +1,4 @@
-// Closing a chantier: why it cannot be closed yet, and why its status cannot change.
+// Closing a work item: why it cannot be closed yet, and why its status cannot change.
 // Pure functions: no access to the disk, git or the environment.
 
 import { specStatus, FIXED_NAMES } from './common.mjs'
@@ -14,7 +14,7 @@ import { testDrivenPhase } from './tdd.mjs'
 // An EPIC (no code) and a SPIKE without TDD (throwaway code, never merged) are closed without a
 // review. A SPIKE in TDD follows the whole process, review included, unless it was led under the
 // model before slices (legacy), which closed a SPIKE without review. An EPIC with an integration
-// branch has a review of the whole assembly, like a chantier with a single slice.
+// branch has a review of the whole assembly, like a work item with a single slice.
 export function isReviewExempt(workItem) {
   const data = workItem?.spec?.data
   const type = (data?.type ?? '').toUpperCase()
@@ -42,7 +42,7 @@ export function childReviewProblems(childReviews) {
 }
 
 // Close problems of the slice cycle: a slice still in progress, a slice added to the plan after
-// the last slice review, or the review of the whole chantier not recorded yet.
+// the last slice review, or the review of the whole work item not recorded yet.
 function sliceCloseProblems(workItem) {
   const { model, slice, sliceCount } = sliceState(workItem)
   if (model !== 'sliced') {
@@ -62,10 +62,10 @@ function sliceCloseProblems(workItem) {
   return problems
 }
 
-// Why the chantier cannot be closed, as a list (empty when it can). `context` = { chantier,
+// Why the work item cannot be closed, as a list (empty when it can). `context` = { workItem,
 // reviewFacts (see reviewProblems), uncommittedCode (code files changed and not committed),
 // checksFailure (first failing check as { check }, or null), index (see buildWorkItemIndex, or
-// null when the chantier has no relation and is not an EPIC) }. A SPIKE (throwaway code, never
+// null when the work item has no relation and is not an EPIC) }. A SPIKE (throwaway code, never
 // merged) and an EPIC (no code) skip everything related to the review.
 // `uncommittedError` is the git error met while listing uncommitted files, if any.
 // `reviewUncommitted` is true when review.md has uncommitted changes; the points of `chantier.revue`
@@ -110,7 +110,7 @@ export function closeProblems({ workItem, reviewFacts, uncommittedCode, uncommit
   return problems
 }
 
-// Why `atelier set-status <status>` is refused for this chantier, or null.
+// Why `atelier set-status <status>` is refused for this work item, or null.
 export function setStatusRefusal(workItem, status) {
   const current = specStatus(workItem?.spec)
   if (status === 'draft' && current !== 'draft') {

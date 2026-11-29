@@ -4,13 +4,13 @@ import { DEFAULT_CONFIG } from '../lib/common.mjs'
 import { readWorkItem } from '../lib/cli/identifiers.mjs'
 import { atelierOk, atelierRun, commit, completeBodies, git, makeRepository, reviewTextOf, temporaryDirectory, writeWorkItem } from './helpers.mjs'
 
-// English file names of a chantier (TEC-39): the review is read from review.md, the report and the
-// review templates are named report and review; revue.md and bilan.md are no longer known.
+// English file names of a work item (TEC-39): the review is read from review.md, the report and the
+// review templates are named report and review; `revue.md` and `bilan.md` are no longer known.
 
 const reviewWith = (point) => reviewTextOf([{ title: 'Revue 1 : tranche 1 : 2026-11-28', blocking: [[point, '`a.mjs`', '']] }])
 
 describe('review.md et report.md', () => {
-  // readWorkItem is the reading of the chantier shared by status, close-check and review-ids.
+  // readWorkItem is the reading of the work item shared by status, close-check and review-ids.
   it('readWorkItem lit la revue dans review.md et ignore un revue.md [TEC-39 AC-2]', () => {
     const directory = temporaryDirectory('atelier-tec39-')
     const config = { ...DEFAULT_CONFIG, workItemsDir: 'docs/work-items' }

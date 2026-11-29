@@ -1,4 +1,4 @@
-// Slices of a chantier: their count in the plan and the slice in progress.
+// Slices of a work item: their count in the plan and the slice in progress.
 // Pure functions: no access to the disk, git or the environment.
 
 import { escapeRegExp } from './common.mjs'
@@ -60,7 +60,7 @@ function specCriteria(body) {
   return [...new Set(listedCriteria(text))]
 }
 
-// Problems of the plan of a chantier, checked by `atelier check-plan` before the plan is
+// Problems of the plan of a work item, checked by `atelier check-plan` before the plan is
 // committed: no slice, a gap in the numbering, a slice number used twice, a slice without
 // « TDD : oui|non », a TDD slice without
 // criteria, a criterion of the spec covered by no slice, a criterion cited but absent from the
@@ -103,7 +103,7 @@ export function planProblems(workItem) {
 }
 
 // Spec header values written by `atelier check-plan` on a plan without problems: the TDD of
-// slice 1 into `slice_tdd`, only for a chantier in the slice cycle (not an EPIC, not a SPIKE
+// slice 1 into `slice_tdd`, only for a work item in the slice cycle (not an EPIC, not a SPIKE
 // without TDD), while slice 1 has neither frozen tests (current, reopened or refrozen) nor a
 // review, and only if `slice_tdd` is still empty (afterwards, the plan no longer changes it).
 export function checkPlanValues(workItem) {
@@ -136,15 +136,15 @@ export function planSliceCount(planText) {
   return planSlices(planText).reduce((count, slice) => Math.max(count, slice.number), 0)
 }
 
-// A chantier may carry `facts` ({ sliceCount, reopened, refreezing }, see versionFacts in
-// chantier-facts.mjs) in place of the texts of its plan and spec. Only sliceState (sliceCount, reopened)
+// A work item may carry `facts` ({ sliceCount, reopened, refreezing }, see versionFacts in
+// work-item-facts.mjs) in place of the texts of its plan and spec. Only sliceState (sliceCount, reopened)
 // and testDrivenPhase (refreezing) read them; the other rules still need the texts.
-// Where the chantier stands in its slices. `model`:
+// Where the work item stands in its slices. `model`:
 // 'none'   : SPIKE without TDD, outside the slice cycle;
 // 'legacy' : signed before slices existed (no `slice`, but a freeze, a review or a reopening);
 // 'single' : a single slice (no plan, or a plan with at most one slice): today's cycle;
-// 'sliced' : several slices; `slice` is the current one (a number, or 'chantier' for the
-//            review of the whole chantier) and `sliceCount` the number of slices of the plan.
+// 'sliced' : several slices; `slice` is the current one (a number, or `'chantier'` for the
+//            review of the whole work item) and `sliceCount` the number of slices of the plan.
 // `slice` and `sliceCount` are null unless the model is 'sliced'.
 export function sliceState(workItem) {
   const data = workItem?.spec?.data ?? {}

@@ -6,7 +6,7 @@ import { basename, dirname, join, relative, sep } from 'node:path'
 import { fileURLToPath } from 'node:url'
 
 // English identifiers rule (REF-41): the code uses no French domain word as an identifier.
-// This file holds the finder; the scan of the whole repository comes with a later slice.
+// The finder is tested below, then applied to lib/, lib/cli/, test/ and bin/atelier.
 
 const FRENCH_WORDS = ['chantier', 'revue', 'bilan', 'tranche']
 

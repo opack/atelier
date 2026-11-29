@@ -3,7 +3,7 @@ import { describe, it } from 'node:test'
 import { atelierOk, atelierRun, commitFiles, git, headOf, makeSlicedRepository, setHeader } from './helpers.mjs'
 import { planOf } from './helpers.mjs'
 
-// Slice 2 of a chantier with `tdd` (chantier) and `sliceTdd` (slice_tdd of slice 2): slice 1's
+// Slice 2 of a work item with `tdd` (work item) and `sliceTdd` (slice_tdd of slice 2): slice 1's
 // code committed before slice_base, so that only slice 2's commits count.
 function atSliceTwoWith({ tdd, sliceTdd }) {
   const directory = makeSlicedRepository({ id: 'FEAT-20', tdd })

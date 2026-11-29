@@ -82,7 +82,7 @@ function amendmentRefusal(referenceSpec, proposedSpec) {
 }
 
 // Decides whether the agent may write a file. Returns { allowed, reason }. The rules apply in order.
-// `context` = { relativePath (null outside the project), toolName, config, chantier, bypass,
+// `context` = { relativePath (null outside the project), toolName, config, workItem, bypass,
 // fileExists, existingSpec, proposedSpec, committedSpec, committedSpecError } where the specs are
 // the parsed spec file before and after the write, and in HEAD (see specWriteRefusal).
 export function decideWrite(context) {

@@ -93,8 +93,8 @@ function writeWorkItem(directory, { files = {}, ...spec }) {
   return join(workItemDirectory, 'spec.md')
 }
 
-// `main` holds the merged chantiers; each entry of `branches` is a branch created from main with
-// its own chantiers committed; `checkout` is the branch left checked out.
+// `main` holds the merged work items; each entry of `branches` is a branch created from main with
+// its own work items committed; `checkout` is the branch left checked out.
 function makeWorkItemsRepository({ main = [], branches = {}, checkout = 'main' }) {
   const directory = makeRepository('main')
   main.forEach((spec) => writeWorkItem(directory, spec))
@@ -139,7 +139,7 @@ function planOf(numbers) {
 }
 const threeSlices = planOf([1, 2, 3])
 
-// Pure chantier object, as readWorkItem returns it (plan text in `plan`).
+// Pure work item object, as readWorkItem returns it (plan text in `plan`).
 function slicedWorkItem(data = {}, { plan = threeSlices, type = 'FEAT', tdd = 'yes' } = {}) {
   return {
     id: `${type}-20`,
@@ -150,7 +150,7 @@ function slicedWorkItem(data = {}, { plan = threeSlices, type = 'FEAT', tdd = 'y
   }
 }
 
-// A repository on branch `<type>/<id>-x` with the signed chantier (and its plan) committed.
+// A repository on branch `<type>/<id>-x` with the signed work item (and its plan) committed.
 function makeSlicedRepository({ id = 'FEAT-20', tdd = 'yes', plan = threeSlices, header = {} } = {}) {
   const directory = makeRepository('main')
   git(directory, 'switch', '-q', '-c', `${id.split('-')[0].toLowerCase()}/${id}-x`)
@@ -201,7 +201,7 @@ function atelierOk(directory, ...cliArguments) {
   return result.output
 }
 
-// Slice 1 done (a test and its code committed), the chantier now in slice 2 « tests d'abord »,
+// Slice 1 done (a test and its code committed), the work item now in slice 2 « tests d'abord »,
 // slice_base at the end of slice 1.
 function atSliceTwo(options = {}) {
   const directory = makeSlicedRepository(options)
@@ -212,7 +212,7 @@ function atSliceTwo(options = {}) {
   return { directory, base }
 }
 
-// Slice `slice` (a number or 'chantier') in implementation: tests frozen (TDD), code committed.
+// Slice `slice` (a number or `'chantier'`) in implementation: tests frozen (TDD), code committed.
 function implementedSlice({ slice, plan = threeSlices, tdd = 'yes', extra = {} }) {
   const directory = makeSlicedRepository({ plan, tdd })
   commitFiles(directory, { 'src/before.mjs': 'export const before = 1\n' }, 'feat: before')
@@ -244,7 +244,7 @@ export {
   reviewTextOf,
 }
 
-// `atelier list --json <arguments>`: the listed chantiers, and their identifiers in order.
+// `atelier list --json <arguments>`: the listed work items, and their identifiers in order.
 function listed(directory, ...cliArguments) {
   return JSON.parse(atelierOk(directory, 'list', '--json', ...cliArguments))
 }

@@ -5,7 +5,7 @@ import { checkSpec } from '../lib/spec.mjs'
 
 // Acceptance criteria are written AC-n; the retired forms CA-n and V-n are no longer read.
 
-// A signed FIX chantier as readWorkItem returns it, from a spec body and a plan text.
+// A signed FIX work item as readWorkItem returns it, from a spec body and a plan text.
 function workItemOf(body, planText) {
   return { id: 'FIX-40', spec: { data: { status: 'signed', type: 'FIX', tdd: 'yes' }, body }, plan: planText }
 }

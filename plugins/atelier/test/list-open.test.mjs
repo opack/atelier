@@ -7,7 +7,7 @@ import {
   atelierBin, workItemDirectoryOf, commitOnDay, git, listed, makeWorkItemsRepository, makeRepository, temporaryDirectory, writeWorkItem,
 } from './helpers.mjs'
 
-// `atelier path` and `atelier open`: the absolute path of a chantier directory, the errors, the
+// `atelier path` and `atelier open`: the absolute path of a work item directory, the errors, the
 // file explorer chosen per platform and the fallback on the path. Also the cases of the listing
 // deferred from the reviews of slice 3.
 

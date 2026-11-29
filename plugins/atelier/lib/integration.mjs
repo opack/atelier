@@ -1,5 +1,5 @@
 // EPIC with an integration branch (`integration_branch: yes`): the option in the spec header and
-// the base of a chantier, i.e. the branch its work starts from and is reviewed against.
+// the base of a work item, i.e. the branch its work starts from and is reviewed against.
 // Pure functions: no access to the disk, git or the environment.
 
 import { headerOf, parseRelations } from './relations.mjs'
@@ -39,7 +39,7 @@ export function integrationBranchName(directory) {
   return `epic/${directory}`
 }
 
-// Base of a chantier whose parent is `parentId` (null without parent): the integration branch of
+// Base of a work item whose parent is `parentId` (null without parent): the integration branch of
 // the closest ancestor EPIC declaring the option, following `rel_parent` from the parent; otherwise
 // `defaultBranch` (null when unknown). An EPIC is not its own ancestor: its base is that of its
 // parent. A parent missing from the index or a `rel_parent` cycle gives the default branch and a

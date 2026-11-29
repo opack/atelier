@@ -1,4 +1,4 @@
-// status command and session start hook: where the active chantier stands and its next step.
+// status command and session start hook: where the active work item stands and its next step.
 
 import { readFileSync } from 'node:fs'
 import { join } from 'node:path'
@@ -68,7 +68,7 @@ export function commandStatus(options) {
   console.log(formatStatus(summary, sliceState(workItem).model))
 }
 
-// `sliceModel`: slice model of the chantier (see sliceState), to tell a single-slice chantier from the others.
+// `sliceModel`: slice model of the work item (see sliceState), to tell a single-slice work item from the others.
 function formatStatus(summary, sliceModel) {
   const lines = [`Branche : ${summary.branch ?? '(aucune)'}`]
   if (summary.workItem) {
@@ -118,7 +118,7 @@ function formatStatus(summary, sliceModel) {
 
 // Whether code was committed in the current slice, for the next step (see nextStep): in a slice
 // in TDD (effective TDD, see effectiveTdd), since the freeze of its tests, test files excluded;
-// otherwise since `slice_base` or the merge base with the chantier's base, tests included. null
+// otherwise since `slice_base` or the merge base with the work item's base, tests included. null
 // when it cannot change the next step, or cannot be computed (no base, git error, start of the
 // slice no longer an ancestor of HEAD).
 function codeCommittedFact(projectRoot, config, workItem, review, index = null) {

@@ -1,4 +1,4 @@
-// Code committed by the chantier and by its slice in progress, read from git.
+// Code committed by the work item and by its slice in progress, read from git.
 
 import { readFileSync, statSync } from 'node:fs'
 import { join, resolve } from 'node:path'
@@ -12,7 +12,7 @@ import { defaultBaseRef, defaultBranchName, requireActiveWorkItem } from './iden
 import { baseRefOf, integrationBranchOf, integrationRefsOf } from './integration.mjs'
 import { updateSpec } from './spec.mjs'
 
-// ---------- Code of the chantier and of the slice ----------
+// ---------- Code of the work item and of the slice ----------
 
 // Current slice and number of slices, both null outside the slice cycle, and the TDD declared for
 // the slice (`slice_tdd`: 'yes' | 'no', or null).
@@ -21,10 +21,10 @@ export function slicePosition(workItem) {
   return { slice, sliceCount, sliceTdd: declaredSliceTdd(workItem?.spec?.data.slice_tdd) }
 }
 
-// Files changed by the chantier since `from` (see codeLogArguments in lib/common.mjs): the commits
+// Files changed by the work item since `from` (see codeLogArguments in lib/common.mjs): the commits
 // of the default branch brought by a merge do not count, only the resolution of the merge does.
 // `fallbackDiffMerges` keeps the caller's former command without a ref to exclude. `baseRefs` are
-// the refs of the integration branch of the chantier's EPIC (see integrationRefsOf), whose commits
+// the refs of the integration branch of the work item's EPIC (see integrationRefsOf), whose commits
 // brought by a merge do not count either.
 export function codeFilesSince(projectRoot, from, fallbackDiffMerges, baseRefs = []) {
   return gitPaths(projectRoot, codeLogArguments({
@@ -35,8 +35,8 @@ export function codeFilesSince(projectRoot, from, fallbackDiffMerges, baseRefs =
 }
 
 // Existing refs of the default branch (remote-tracking and local), and `baseRefs`, that hold none of
-// the chantier's commits since `from`. A ref holding one (current branch being the default branch,
-// chantier branch merged into it after `from`) would hide them. The first-parent chain from HEAD is
+// the work item's commits since `from`. A ref holding one (current branch being the default branch,
+// work item branch merged into it after `from`) would hide them. The first-parent chain from HEAD is
 // the branch's own history, and ancestry is monotone along it: checking its oldest commit after
 // `from` is enough.
 function refsToExclude(projectRoot, from, baseRefs) {
@@ -50,10 +50,10 @@ function refsToExclude(projectRoot, from, baseRefs) {
 }
 
 // Code files committed since the start of the current slice: `slice_base`, or for the first
-// slice the merge base with the chantier's base (see baseRefOf: the default branch, or the
+// slice the merge base with the work item's base (see baseRefOf: the default branch, or the
 // integration branch of its EPIC); null (no check) without one. In TDD, test files do not count:
 // each slice starts with the commit of its tests. Throws when the integration branch cannot be
-// resolved. `index` reuses an index of chantiers already built.
+// resolved. `index` reuses an index of work items already built.
 export function sliceCodeFiles(projectRoot, config, workItem, sliceBase, testDriven, index = null) {
   const integration = integrationBranchOf(projectRoot, config, workItem, index)
   const baseRef = sliceBase ? null : baseRefOf(projectRoot, integration)
@@ -65,7 +65,7 @@ export function sliceCodeFiles(projectRoot, config, workItem, sliceBase, testDri
 
 // ---------- check-plan ----------
 
-// Checks the plan of the active chantier (or the plan at `planPath`) against its spec before the
+// Checks the plan of the active work item (or the plan at `planPath`) against its spec before the
 // plan is committed. Exit code: 0 without problems, 2 with problems, 1 when the plan is missing.
 // On a plan without problems, writes the TDD of slice 1 into the spec (see checkPlanValues).
 export function commandCheckPlan([planPath]) {
@@ -88,7 +88,7 @@ export function commandCheckPlan([planPath]) {
     console.error(`Le plan de ${workItem.id} a des problèmes :\n${problems.map((problem) => `- ${problem}`).join('\n')}`)
     process.exit(2)
   }
-  // Only the chantier's own plan decides the TDD of slice 1: another file is checked, nothing more.
+  // Only the work item's own plan decides the TDD of slice 1: another file is checked, nothing more.
   if (path !== resolve(ownPlan)) {
     console.log(`Plan sans problème. Ce fichier n’est pas le ${FIXED_NAMES.plan} du chantier : slice_tdd n’est pas écrit.`)
     return

@@ -52,7 +52,7 @@ function addWorkItemSpec(directory, id, slug) {
   commit(directory, `docs(work-items): [${id}] spec draft`)
 }
 
-// main ← claude/x (commit [TEC-9] + its chantier folder) ← tec/TEC-8-y (no own commit)
+// main ← claude/x (commit [TEC-9] + its work item folder) ← tec/TEC-8-y (no own commit)
 function makeDeductionRepository() {
   const directory = makeRepository('main')
   git(directory, 'switch', '-q', '-c', 'claude/x')
@@ -202,7 +202,7 @@ describe('default branch resolved through origin/HEAD', () => {
   })
 
   it('origin/HEAD vers develop : aucun chantier sur develop, déduction depuis develop ailleurs [TEC-6 AC-8]', () => {
-    // develop carries a merged chantier commit that main does not have.
+    // develop carries a merged work item commit that main does not have.
     const directory = makeRepositoryWithOrigin([['develop', 'feat(x): [TEC-7] merged work']])
     git(directory, 'remote', 'set-head', 'origin', 'develop')
 
@@ -235,7 +235,7 @@ describe('default branch resolved through origin/HEAD', () => {
       }),
     })
 
-    // Draft spec: code is refused, with the deduced chantier named.
+    // Draft spec: code is refused, with the deduced work item named.
     const draftDecision = JSON.parse(guard()).hookSpecificOutput
     assert.equal(draftDecision.permissionDecision, 'deny')
     assert.match(draftDecision.permissionDecisionReason, /TEC-9/)
@@ -271,7 +271,7 @@ describe('EPIC identifiers', () => {
   })
 })
 
-// A repository with atelier installed, the given chantier folders (not committed), one empty
+// A repository with atelier installed, the given work item folders (not committed), one empty
 // commit per subject on main, and the given extra branches pointing at main.
 function makeCounterRepository({ folders = [], subjects = [], branches = [] }) {
   const directory = makeRepository('main')

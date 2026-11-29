@@ -58,3 +58,8 @@ Une décision qui dépasse le chantier (choix de lib, convention, architecture) 
 - Remplace les références cd97c5d et « b56b9bf contre l'arbre courant » des entrées précédentes. Écarté : exclure de la comparaison les fichiers que touchent AC-2 et AC-4, parce que la tranche 3 y retouche des commentaires sans garde.
 - Limite : la liste des fichiers comparés est celle de la référence ; la tranche 3 n'ajoute aucun `.mjs`.
 - Fusion de `main` avant la clôture (non prévue) : rejouer `rename.mjs` dans le commit de fusion, le noter ici comme nouvelle fin de tranche 2, et prouver le renommage du code venu de `main` par une comparaison à part (son commit de `main` avant / le commit de fusion) ou le relire en revue (RD8).
+
+## 2026-11-29 : commentaires (tranche 3)
+- « chantier » → « work item », « revue » → « review », etc. ; le terme français reste quand il cite une valeur ou un texte, entre « », backticks ou guillemets simples (`'chantier'`).
+- `chantierSource` n'est pas ajouté au commentaire de tête de `architecture-old-names.test.mjs` (demandé par RD4) : AC-5 interdit qu'un commentaire cite un identifiant ancien de la table ; `OLD_NAMES` le porte déjà dans le code. Écarté : excuser ce nom dans `compare.mjs --comments`, parce qu'une exception de plus affaiblit l'AC-5 pour un gain nul.
+- `chantiersDir` et `docs(chantiers)` restent cités entre backticks dans ce commentaire : ce sont les anciens noms que le test refuse.

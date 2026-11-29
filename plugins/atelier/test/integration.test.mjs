@@ -6,7 +6,7 @@ import { buildWorkItemIndex } from '../lib/relations.mjs'
 import { checkSpec } from '../lib/spec.mjs'
 import { git, commit, makeRepository, atelier, atelierRun, specText, writeWorkItem, makeWorkItemsRepository } from './helpers.mjs'
 
-// Index of chantiers in the current tree, each one { id, data } with its directory `<id>-demo`.
+// Index of work items in the current tree, each one { id, data } with its directory `<id>-demo`.
 function indexOf(headers) {
   return buildWorkItemIndex(headers.map(({ id, ...data }) => ({
     id,
