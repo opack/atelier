@@ -77,3 +77,26 @@ Traitement d'un point, la cellule commence par l'un de ces mots-clés : corrigé
 
 - Bilan de la revue : RB1, RD5, RD6 vérifiés réglés ; les deux comparaisons de l'AC-3 rejouées à 0 écart (contre-épreuve en `--no-table` détectante). RD7 et RD8 ne touchent que les documents et scripts du chantier : pas de relance, sur accord de Didier.
 - Idée (sans traitement) : ligne parasite « TAP version 13 » de `compare.mjs`.
+
+## Revue 1 : tranche 3 : 2026-11-29
+- Commit revu : fcdad98
+- Base : 9d4014d
+
+### Bloquant
+| Point | Fichier | Traitement |
+|---|---|---|
+| RB2. Commentaire fusionné : la comparaison de l'AC-3 sort à 1 écart | `plugins/atelier/test/architecture-old-names.test.mjs:7` | corrigé (615d17b) |
+| RB3. Trois commentaires citent encore `chantier.revue` ou `chantier`, contre l'AC-5 | `plugins/atelier/lib/close.mjs:71` | corrigé (615d17b) |
+
+### À discuter
+| Point | Fichier | Traitement |
+|---|---|---|
+| RD4 (repris). Commentaires rendus faux par la tranche 2 | `plugins/atelier/test/architecture-identifiers.test.mjs:9` | corrigé (fcdad98), reporté de la tranche 2 ; l'ajout de `chantierSource` au commentaire est écarté : l'AC-5 interdit de citer un ancien identifiant (voir decisions.md) |
+| RD9. `compare.mjs --comments` ignore les anciens identifiants d'un seul segment entre backticks | `docs/work-items/REF-41-identifiants-anglais/compare.mjs:206` | corrigé (615d17b) |
+
+- Bilan de la revue : anglais des commentaires, puce de CLAUDE.md (AC-6) et version 0.11.1 jugés justes.
+
+## Revue 2 : tranche 3 : 2026-11-29
+- Commit revu :
+- Base : 9d4014d
+- Corrections depuis la revue 1 : 615d17b
