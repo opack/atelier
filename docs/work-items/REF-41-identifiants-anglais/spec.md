@@ -2,7 +2,7 @@
 id: REF-41
 type: REF
 title: Identifiants du code en anglais
-status: signed
+status: done
 tdd: no
 created_at: 2026-11-29
 signed_by: Opack
@@ -15,6 +15,7 @@ slice_base: f480283b34290bddf37392a615881a2ad8ab5005
 tests_commit: 
 last_slice: 3
 reviewed_commit: 8bf3fcc82e73c76d1f57cae71c4e5cfa52a6ace2
+done_at: 2026-11-29
 ---
 
 # REF-41 Identifiants du code en anglais

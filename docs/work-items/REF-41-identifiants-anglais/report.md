@@ -67,6 +67,6 @@ Tranche 1 : revues 1 et 2 ; tranche 2 : revues 1 et 2 ; tranche 3 : revues 1 et 
 | RB3 | corrigé (615d17b) |
 | RD9 | corrigé (615d17b) |
 
-- Verdict :
-- Validé par :
-- Date :
+- Verdict : accepté
+- Validé par : Didier
+- Date : 2026-11-29
