@@ -8,6 +8,8 @@ created_at: 2026-11-29
 signed_by: Opack
 signed_at: 2026-11-29
 slice_tdd: yes
+tests_commit: 127c171
+slice: 1
 ---
 
 # FEAT-44 Bandeau d'état du chantier
