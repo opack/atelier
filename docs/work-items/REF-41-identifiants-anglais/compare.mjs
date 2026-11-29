@@ -1,9 +1,15 @@
 #!/usr/bin/env node
 // REF-41: proves that the renaming is a pure renaming.
 //
-//   node compare.mjs <ref>                 token comparison against the reference commit
-//   node compare.mjs <ref> --test-names    + test names reported by `node --test` (reference vs now)
+//   node compare.mjs <ref> [<target>] [--no-table] [--test-names]
+//                                          token comparison of <ref> against <target> (default: the
+//                                          working tree); + test names reported by `node --test`
 //   node compare.mjs --comments            French words left in the comments (AC-5)
+//
+// <target> is a commit: the « current » version of each file is then read with
+// `git show <target>:<path>` and --test-names runs the suite of <target> in a second temporary
+// worktree. --no-table compares without applying the table of rename.mjs (e.g. end of slice 2 against
+// end of the work item: identical tokens); no added test name is then tolerated anywhere.
 //
 // Token comparison (AC-3): for each .mjs of lib/, lib/cli/, test/ and bin/atelier that exists at
 // <ref> (`git show <ref>:<path>`, chantier-facts.mjs paired with work-item-facts.mjs), the table of
@@ -72,27 +78,36 @@ function differences(expected, found) {
   return found_
 }
 
-function compareTokens(ref, table) {
+// Source of a file in the current version: the working tree, or <target> when given; null if absent.
+function currentSource(target, now) {
+  if (!target) return existsSync(join(ROOT, now)) ? readFileSync(join(ROOT, now), 'utf8') : null
+  try {
+    return git('show', `${target}:${now}`)
+  } catch {
+    return null
+  }
+}
+
+function compareTokens(ref, table, target, noTable) {
   let problems = 0
-  const present = new Set()
   for (const path of referenceFiles(ref)) {
-    const now = pathNow(path)
-    present.add(now)
-    if (!existsSync(join(ROOT, now))) {
+    const now = noTable ? path : pathNow(path)
+    const current = currentSource(target, now)
+    if (current === null) {
       console.log(`${path}: missing now (expected ${now})`)
       problems++
       continue
     }
     const before = git('show', `${ref}:${path}`)
-    const expected = significant(applyEdits(before, editsOf(before, table)))
-    const found = significant(readFileSync(join(ROOT, now), 'utf8'))
+    const expected = significant(noTable ? before : applyEdits(before, editsOf(before, table)))
+    const found = significant(current)
     for (const gap of differences(expected, found)) {
       console.log(`${now}:${gap.line}: expected « ${gap.expected} », found « ${gap.found} »`)
       problems++
     }
   }
   const files = referenceFiles(ref).length
-  console.log(`${files} file(s) compared with ${ref}: ${problems} difference(s)`)
+  console.log(`${files} file(s) compared with ${ref}${target ? ` (target ${target})` : ''}: ${problems} difference(s)`)
   return problems
 }
 
@@ -143,17 +158,23 @@ function multiset(entries) {
   return counts
 }
 
-async function compareTestNames(ref, table) {
-  const worktree = join(mkdtempSync(join(tmpdir(), 'ref41-')), 'ref')
-  git('worktree', 'add', '--detach', worktree, ref)
-  let before
+// Runs the test files of <commit> in a temporary worktree, removed afterwards.
+async function namesAt(commit) {
+  const worktree = join(mkdtempSync(join(tmpdir(), 'ref41-')), 'tree')
+  git('worktree', 'add', '--detach', worktree, commit)
   try {
-    before = await collectNames(worktree, testFilesIn(worktree))
+    return await collectNames(worktree, testFilesIn(worktree))
   } finally {
     git('worktree', 'remove', '--force', worktree)
   }
-  const now = await collectNames(ROOT, scopeFiles().map((file) => relative(ROOT, file)).filter((file) => file.endsWith('.test.mjs')))
-  const rename = (name) => name.split(' > ').map((part) => (Object.hasOwn(table.strings, part) ? table.strings[part] : part)).join(' > ')
+}
+
+async function compareTestNames(ref, table, target, noTable) {
+  const before = await namesAt(ref)
+  const now = target
+    ? await namesAt(target)
+    : await collectNames(ROOT, scopeFiles().map((file) => relative(ROOT, file)).filter((file) => file.endsWith('.test.mjs')))
+  const rename = (name) => noTable ? name : name.split(' > ').map((part) => (Object.hasOwn(table.strings, part) ? table.strings[part] : part)).join(' > ')
   const flat = (collected, map) => [...collected.result].flatMap(([file, names]) => names.map((name) => `${file}\t${map(name)}`))
   const expected = multiset(flat(before, rename))
   const found = multiset(flat(now, (name) => name))
@@ -169,7 +190,7 @@ async function compareTestNames(ref, table) {
     problems++
   }
   for (const key of added) {
-    const outside = !key.startsWith(`${ARCHITECTURE_FILE}\t`)
+    const outside = noTable || !key.startsWith(`${ARCHITECTURE_FILE}\t`)
     console.log(`added${outside ? ' (OUTSIDE architecture-identifiers)' : ''}: ${key.replace('\t', ' :: ')}`)
     if (outside) problems++
   }
@@ -209,14 +230,15 @@ function compareComments(table) {
 async function main() {
   const args = process.argv.slice(2)
   const table = loadTable()
-  const ref = args.find((arg) => !arg.startsWith('--'))
+  const [ref, target] = args.filter((arg) => !arg.startsWith('--'))
+  const noTable = args.includes('--no-table')
   let problems = 0
   if (args.includes('--comments')) problems += compareComments(table)
   if (ref) {
-    problems += compareTokens(ref, table)
-    if (args.includes('--test-names')) problems += await compareTestNames(ref, table)
+    problems += compareTokens(ref, table, target, noTable)
+    if (args.includes('--test-names')) problems += await compareTestNames(ref, table, target, noTable)
   } else if (!args.includes('--comments')) {
-    console.error('usage: node compare.mjs <ref> [--test-names] | node compare.mjs --comments')
+    console.error('usage: node compare.mjs <ref> [<target>] [--no-table] [--test-names] | node compare.mjs --comments')
     process.exit(2)
   }
   process.exit(problems > 0 ? 1 : 0)

@@ -87,9 +87,9 @@ describe('identifiants et noms de fichiers du plugin', () => {
       const name = relative(pluginDirectory, path).split(sep).join('/')
       const source = readFileSync(path, 'utf8')
       // A shebang is neutralized, same length, as the other architecture tests do.
-      const found = frenchIdentifiers(source.startsWith('#!') ? `//${source.slice(2)}` : source)
+      const identifiers = frenchIdentifiers(source.startsWith('#!') ? `//${source.slice(2)}` : source)
         .map(({ identifier, line }) => `${name}:${line}: ${identifier}`)
-      return hasFrenchName(basename(path)) ? [`${name}: nom de fichier`, ...found] : found
+      return hasFrenchName(basename(path)) ? [`${name}: nom de fichier`, ...identifiers] : identifiers
     })
     assert.deepEqual(problems, [])
   })

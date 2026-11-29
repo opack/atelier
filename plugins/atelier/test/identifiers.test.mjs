@@ -146,6 +146,19 @@ describe('chantier source shown to the user', () => {
     assert.equal(JSON.parse(atelier(directory, 'status', '--json')).workItemSource, null)
   })
 
+  it('status --json porte workItem et workItemSource, pas chantier ni chantierSource [REF-41 AC-4]', () => {
+    const directory = makeDeductionRepository()
+    git(directory, 'switch', '-q', 'tec/TEC-8-y')
+    const active = JSON.parse(atelier(directory, 'status', '--json'))
+    assert.ok('workItem' in active && 'workItemSource' in active)
+    assert.ok(!('chantier' in active) && !('chantierSource' in active))
+    git(directory, 'switch', '-q', 'main')
+    const none = JSON.parse(atelier(directory, 'status', '--json'))
+    assert.equal(none.workItem, null)
+    assert.equal(none.workItemSource, null)
+    assert.ok(!('chantier' in none) && !('chantierSource' in none))
+  })
+
   it('status et le hook de démarrage signalent un chantier déduit des commits [TEC-6 AC-6]', () => {
     const directory = makeDeductionRepository()
     assert.match(atelier(directory, 'status'), /TEC-9.*\(déduit des commits\)/)
