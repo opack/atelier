@@ -58,3 +58,22 @@ Traitement d'un point, la cellule commence par l'un de ces mots-clés : corrigé
 | RD6. Variable locale `found` qui masque la fonction `found` | `plugins/atelier/test/architecture-identifiers.test.mjs:90` | corrigé (0e6b174) |
 
 - Bilan de la revue : renommage pur prouvé de façon indépendante (table rejouée, diff mot à mot) ; preuve de l'AC-3 réécrite par amendement.
+
+## Revue 2 : tranche 2 : 2026-11-29
+- Commit revu : bcc7f4b
+- Base : c113fbe
+- Corrections depuis la revue 1 : 7a66485, 0e6b174, bcc7f4b
+
+### Bloquant
+| Point | Fichier | Traitement |
+|---|---|---|
+| Aucun | | |
+
+### À discuter
+| Point | Fichier | Traitement |
+|---|---|---|
+| RD7. `compare.mjs` tolère encore des tests ajoutés dans le fichier d'architecture, contre l'AC-3 amendé | `docs/work-items/REF-41-identifiants-anglais/compare.mjs:193` | corrigé (9d4014d) |
+| RD8. `plan.md` cite encore cd97c5d ; procédure de fusion de `main` non adaptée | `docs/work-items/REF-41-identifiants-anglais/plan.md:4` | corrigé (9d4014d) |
+
+- Bilan de la revue : RB1, RD5, RD6 vérifiés réglés ; les deux comparaisons de l'AC-3 rejouées à 0 écart (contre-épreuve en `--no-table` détectante). RD7 et RD8 ne touchent que les documents et scripts du chantier : pas de relance, sur accord de Didier.
+- Idée (sans traitement) : ligne parasite « TAP version 13 » de `compare.mjs`.

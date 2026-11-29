@@ -10,8 +10,8 @@ signed_at: 2026-11-29
 rel_parent: EPIC-17
 rel_depends_on: TEC-39
 slice_tdd: no
-slice: 2
-slice_base: c113fbe51b75aff3237f169d64d035a11f240ff1
+slice: 3
+slice_base: 9d4014d4007877d25388c470ef0fcc7bdb847641
 tests_commit: 
 ---
 
