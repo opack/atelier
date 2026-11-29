@@ -3,30 +3,30 @@ import { describe, it } from 'node:test'
 import { setStatusRefusal } from '../lib/close.mjs'
 import { DEFAULT_CONFIG, applyToolEdit, parseFrontMatter } from '../lib/common.mjs'
 import { decideStop } from '../lib/stop-hook.mjs'
-import { signedChantier, draftChantier, signedTec, decide, git, slicedChantier } from './helpers.mjs'
+import { signedWorkItem, draftWorkItem, signedTec, decide, git, slicedWorkItem } from './helpers.mjs'
 
 describe('write guard', () => {
   it('blocks code edits without an active chantier', () => {
-    assert.equal(decide({ chantier: null }).allowed, false)
+    assert.equal(decide({ workItem: null }).allowed, false)
   })
 
   it('blocks code edits while the spec is a draft', () => {
-    const decision = decide({ chantier: draftChantier })
+    const decision = decide({ workItem: draftWorkItem })
     assert.equal(decision.allowed, false)
     assert.match(decision.reason, /pas signée/)
   })
 
   it('allows code edits once the spec is signed, for a chantier without test-first', () => {
-    assert.equal(decide({ chantier: signedTec }).allowed, true)
+    assert.equal(decide({ workItem: signedTec }).allowed, true)
   })
 
   it('always allows documentation and configuration paths', () => {
-    assert.equal(decide({ chantier: null, relativePath: 'docs/work-items/FEAT-12-x/spec.md' }).allowed, true)
-    assert.equal(decide({ chantier: null, relativePath: 'CLAUDE.md' }).allowed, true)
+    assert.equal(decide({ workItem: null, relativePath: 'docs/work-items/FEAT-12-x/spec.md' }).allowed, true)
+    assert.equal(decide({ workItem: null, relativePath: 'CLAUDE.md' }).allowed, true)
   })
 
   it('allows code edits during a bypass', () => {
-    assert.equal(decide({ chantier: null, bypass: { reason: 'prod down' } }).allowed, true)
+    assert.equal(decide({ workItem: null, bypass: { reason: 'prod down' } }).allowed, true)
   })
 
   it('never allows sensitive files, even with a bypass', () => {
@@ -42,7 +42,7 @@ describe('write guard', () => {
   })
 
   it('ignores files outside the project', () => {
-    assert.equal(decide({ chantier: null, relativePath: null }).allowed, true)
+    assert.equal(decide({ workItem: null, relativePath: null }).allowed, true)
   })
 
   it('protects the atelier state: .atelier always, the configuration once created', () => {
@@ -74,16 +74,16 @@ describe('write guard', () => {
   })
 
   it('blocks code edits once the chantier is closed', () => {
-    const decision = decide({ chantier: { ...signedTec, spec: { data: { status: 'done', type: 'TEC', tdd: 'no' } } } })
+    const decision = decide({ workItem: { ...signedTec, spec: { data: { status: 'done', type: 'TEC', tdd: 'no' } } } })
     assert.equal(decision.allowed, false)
     assert.match(decision.reason, /nouveau chantier/)
   })
 
   it('compares paths without case when the file system ignores it', () => {
     const config = { ...DEFAULT_CONFIG, ignoreCase: true }
-    assert.equal(decide({ chantier: null, config, relativePath: 'Docs/notes.md' }).allowed, true)
+    assert.equal(decide({ workItem: null, config, relativePath: 'Docs/notes.md' }).allowed, true)
     assert.equal(decide({ config, relativePath: '.ATELIER/bypass.json' }).allowed, false)
-    assert.equal(decide({ chantier: null, relativePath: 'Docs/notes.md' }).allowed, false)
+    assert.equal(decide({ workItem: null, relativePath: 'Docs/notes.md' }).allowed, false)
   })
 })
 
@@ -181,10 +181,10 @@ describe('write guard on a spec that is no longer a draft', () => {
 
   it('never puts a spec that is no longer a draft back to draft', () => {
     for (const status of ['signed', 'done', 'abandoned']) {
-      assert.match(setStatusRefusal({ ...signedChantier, spec: { data: { status } } }, 'draft'), /brouillon/, status)
+      assert.match(setStatusRefusal({ ...signedWorkItem, spec: { data: { status } } }, 'draft'), /brouillon/, status)
     }
-    assert.equal(setStatusRefusal(draftChantier, 'draft'), null)
-    assert.equal(setStatusRefusal(signedChantier, 'abandoned'), null)
+    assert.equal(setStatusRefusal(draftWorkItem, 'draft'), null)
+    assert.equal(setStatusRefusal(signedWorkItem, 'abandoned'), null)
   })
 
   it('gèle integration_branch après la signature (changé, ajouté, retiré), le laisse libre en brouillon [FEAT-21 AC-3]', () => {
@@ -277,20 +277,20 @@ describe('write guard on a spec whose committed version is a draft', () => {
 })
 
 describe('write guard and stop hook per slice', () => {
-  const sliceTwoWriting = slicedChantier({ slice: '2', slice_base: 'a'.repeat(40) })
-  const sliceTwoImplementing = slicedChantier({ slice: '2', slice_base: 'a'.repeat(40), tests_commit: 'abc1234' })
-  const chantierReview = slicedChantier({ slice: 'chantier', last_slice: '3', slice_base: 'a'.repeat(40), tests_commit: 'abc1234' })
+  const sliceTwoWriting = slicedWorkItem({ slice: '2', slice_base: 'a'.repeat(40) })
+  const sliceTwoImplementing = slicedWorkItem({ slice: '2', slice_base: 'a'.repeat(40), tests_commit: 'abc1234' })
+  const workItemReview = slicedWorkItem({ slice: 'chantier', last_slice: '3', slice_base: 'a'.repeat(40), tests_commit: 'abc1234' })
 
   it('en tranche 2, phase « tests d’abord », refuse le code et accepte les tests [FEAT-7 AC-12]', () => {
-    assert.equal(decide({ chantier: sliceTwoWriting, relativePath: 'src/budget.ts' }).allowed, false)
-    assert.equal(decide({ chantier: sliceTwoWriting, relativePath: 'test/budget.test.ts' }).allowed, true)
+    assert.equal(decide({ workItem: sliceTwoWriting, relativePath: 'src/budget.ts' }).allowed, false)
+    assert.equal(decide({ workItem: sliceTwoWriting, relativePath: 'test/budget.test.ts' }).allowed, true)
   })
 
   it('en tranche 2, phase d’implémentation, refuse l’écriture d’un test ; le contrôle de fin signale un test modifié [FEAT-7 AC-13]', () => {
-    assert.equal(decide({ chantier: sliceTwoImplementing, relativePath: 'test/one.test.ts' }).allowed, false)
+    assert.equal(decide({ workItem: sliceTwoImplementing, relativePath: 'test/one.test.ts' }).allowed, false)
     const decision = decideStop({
       config: DEFAULT_CONFIG,
-      chantier: sliceTwoImplementing,
+      workItem: sliceTwoImplementing,
       bypass: null,
       changedFiles: ['test/one.test.ts'],
       changedTests: ['test/one.test.ts'],
@@ -303,8 +303,8 @@ describe('write guard and stop hook per slice', () => {
   })
 
   it('en revue du chantier, tests figés, refuse un test et accepte le code [FEAT-7 AC-17]', () => {
-    assert.equal(decide({ chantier: chantierReview, relativePath: 'test/one.test.ts' }).allowed, false)
-    assert.equal(decide({ chantier: chantierReview, relativePath: 'src/budget.ts' }).allowed, true)
+    assert.equal(decide({ workItem: workItemReview, relativePath: 'test/one.test.ts' }).allowed, false)
+    assert.equal(decide({ workItem: workItemReview, relativePath: 'src/budget.ts' }).allowed, true)
   })
 })
 
@@ -348,12 +348,12 @@ describe('write guard on an EPIC', () => {
   it('sur un EPIC signé, aucune écriture hors des chemins libres ; docs/ et le débrayage restent permis [FEAT-4 AC-8]', () => {
     const epic = { id: 'EPIC-5', directory: '/p/docs/work-items/EPIC-5-x', spec: { data: { status: 'signed', type: 'EPIC', tdd: 'no' } }, files: ['spec.md', 'plan.md'] }
     for (const relativePath of ['src/app.ts', 'src/app.test.ts']) {
-      const decision = decide({ chantier: epic, relativePath })
+      const decision = decide({ workItem: epic, relativePath })
       assert.equal(decision.allowed, false, relativePath)
       assert.match(decision.reason, /EPIC/)
       assert.match(decision.reason, /implémente/)
     }
-    assert.equal(decide({ chantier: epic, relativePath: 'docs/notes.md' }).allowed, true)
-    assert.equal(decide({ chantier: epic, bypass: { reason: 'urgence' } }).allowed, true)
+    assert.equal(decide({ workItem: epic, relativePath: 'docs/notes.md' }).allowed, true)
+    assert.equal(decide({ workItem: epic, bypass: { reason: 'urgence' } }).allowed, true)
   })
 })

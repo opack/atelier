@@ -3,7 +3,7 @@
 // Pure functions: no access to the disk, git or the environment.
 
 import { parseTreeEntries } from './common.mjs'
-import { chantierIdFromDirectoryName } from './identifiers.mjs'
+import { workItemIdFromDirectoryName } from './identifiers.mjs'
 
 // ---------- Relations between chantiers ----------
 
@@ -33,10 +33,10 @@ export function hasRelations(data) {
 
 // Chantier directories of a raw chantiers tree: [{ id, directory, tree }], `directory` being the
 // directory's name and `tree` its id.
-export function chantierTreesOf(content, idLength = 20) {
+export function workItemTreesOf(content, idLength = 20) {
   return parseTreeEntries(content, idLength)
     .filter((entry) => entry.mode === '40000')
-    .map((entry) => ({ id: chantierIdFromDirectoryName(entry.name), directory: entry.name, tree: entry.id }))
+    .map((entry) => ({ id: workItemIdFromDirectoryName(entry.name), directory: entry.name, tree: entry.id }))
     .filter((entry) => entry.id)
 }
 
@@ -47,7 +47,7 @@ export function chantierTreesOf(content, idLength = 20) {
 // kept), branches ([{ branch, data, ... }] in the other branches, with whatever else the reader
 // recorded: facts, date, local) }. `here` is [{ id, directory, data, facts, path }] and
 // `branchHeaders` [{ branch, id, directory, data, ... }]; `directory` may be missing.
-export function buildChantierIndex(here, branchHeaders) {
+export function buildWorkItemIndex(here, branchHeaders) {
   const index = new Map()
   const entry = (id) => {
     if (!index.has(id)) {
@@ -140,7 +140,7 @@ function findCycle(index, id, ownLinks, relation) {
 }
 
 // Relation problems of a spec header, which block the signature. `index` comes from
-// buildChantierIndex. Only `rel_parent` and `rel_depends_on` must name a known chantier:
+// buildWorkItemIndex. Only `rel_parent` and `rel_depends_on` must name a known chantier:
 // `rel_origin` and `rel_replaces` are traces, checked on their format only.
 export function relationProblems(data, index) {
   const problems = []
@@ -196,7 +196,7 @@ function openChildProblem(child, delivery) {
 
 // Why the relations prevent closing (`done`) a chantier, as a list. `id` is the chantier's
 // identifier (from its branch and directory), `data` its spec header, `index` comes from
-// buildChantierIndex. Statuses are judged in the current tree only. `integration` = {
+// buildWorkItemIndex. Statuses are judged in the current tree only. `integration` = {
 // branch (integration branch the chantier is based on, or null), deliveries (dependencies done only
 // in the integration branch of their EPIC: Map id → { branch, epic }), ownBranch (true for an EPIC
 // with an integration branch: its children are merged into it) }.

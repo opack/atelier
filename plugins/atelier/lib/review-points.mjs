@@ -288,7 +288,7 @@ const REVIEW_ID_PREFIXES = ['RB', 'RD', 'SB', 'SD', 'OB', 'OD']
 // rows of review.md, `ex-` references included, so that a number is never reused; SB/SD/OB/OD,
 // which have no file of their own, from any mention in spec.md and decisions.md. A point is open
 // when its last occurrence has no recognised treatment; open points are in file order.
-export function nextReviewIds({ revue, spec, decisions }) {
+export function nextReviewIds({ reviewText, spec, decisions }) {
   const highest = Object.fromEntries(REVIEW_ID_PREFIXES.map((prefix) => [prefix, 0]))
   const record = (id) => {
     const [, prefix, number] = /^([A-Z]{2})(\d+)$/.exec(id)
@@ -296,13 +296,13 @@ export function nextReviewIds({ revue, spec, decisions }) {
   }
   // Every RB/RD on a table row counts, malformed rows, rows under a near-miss title and
   // `requalifié (<ID>)` targets included: a gap costs nothing, a reused number breaks the trace.
-  for (const line of visibleLines(revue).filter((candidate) => candidate.trim().startsWith('|'))) {
+  for (const line of visibleLines(reviewText).filter((candidate) => candidate.trim().startsWith('|'))) {
     for (const [id] of line.matchAll(/\b(?:RB|RD)\d+\b/g)) {
       record(id)
     }
   }
   const lastOccurrence = new Map()
-  for (const section of parseReviewPoints(revue).sections) {
+  for (const section of parseReviewPoints(reviewText).sections) {
     for (const row of section.rows.filter((candidate) => candidate.id)) {
       lastOccurrence.set(row.id, { ...row, section: section.title })
     }

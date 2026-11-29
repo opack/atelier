@@ -5,7 +5,7 @@ import nodePath, { basename } from 'node:path'
 
 // ---------- Configuration defaults ----------
 
-export const CHANTIER_TYPES = ['FEAT', 'FIX', 'REF', 'TEC', 'SPIKE', 'EPIC']
+export const WORK_ITEM_TYPES = ['FEAT', 'FIX', 'REF', 'TEC', 'SPIKE', 'EPIC']
 
 // Fixed names of the work item files, folders and commit scope: identifiers read by the code, the
 // same in every language. The only place where they are written in lib/.

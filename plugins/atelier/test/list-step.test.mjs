@@ -1,6 +1,6 @@
 import assert from 'node:assert/strict'
 import { describe, it } from 'node:test'
-import { chantierSteps, versionFacts } from '../lib/list.mjs'
+import { workItemSteps, versionFacts } from '../lib/list.mjs'
 import { planOf, threeSlices } from './helpers.mjs'
 
 // The step of a chantier, as `atelier list` shows it: computed from the shown version of each
@@ -19,13 +19,13 @@ function version(id, data, { body = '# Spec\n', plan = null, files } = {}) {
 
 // { step, stepLabel } of `id`, among the shown versions `versions`.
 function stepOf(versions, id) {
-  const steps = chantierSteps(versions)
+  const steps = workItemSteps(versions)
   assert.ok(steps.has(id), `pas d’étape pour ${id}`)
   return steps.get(id)
 }
 
-function assertStep(chantier, step, stepLabel, others = []) {
-  assert.deepEqual(stepOf([chantier, ...others], chantier.id), { step, stepLabel }, chantier.id)
+function assertStep(workItem, step, stepLabel, others = []) {
+  assert.deepEqual(stepOf([workItem, ...others], workItem.id), { step, stepLabel }, workItem.id)
 }
 
 const signed = (extra = {}) => ({ status: 'signed', ...extra })
@@ -60,11 +60,11 @@ describe('step of a chantier: the table of the spec, first case that applies', (
   })
 
   it('revue du chantier : tranche du chantier sans revue enregistrée, sauf tests rouverts [FEAT-35 AC-7]', () => {
-    const atChantier = (extra, options = {}) => version('FEAT-22', signed({ tdd: 'yes', slice: 'chantier', ...extra }), { plan: threeSlices, ...options })
-    assertStep(atChantier({}), 'chantier-review', 'revue du chantier')
-    assertStep(atChantier({}, { body: refrozenBody }), 'chantier-review', 'revue du chantier')
-    assertStep(atChantier({ tests_commit: 'def5678' }, { body: refrozenBody }), 'chantier-review', 'revue du chantier')
-    assertStep(atChantier({}, { body: reopenedBody }), 'tests', 'tests d’abord')
+    const atWorkItem = (extra, options = {}) => version('FEAT-22', signed({ tdd: 'yes', slice: 'chantier', ...extra }), { plan: threeSlices, ...options })
+    assertStep(atWorkItem({}), 'chantier-review', 'revue du chantier')
+    assertStep(atWorkItem({}, { body: refrozenBody }), 'chantier-review', 'revue du chantier')
+    assertStep(atWorkItem({ tests_commit: 'def5678' }, { body: refrozenBody }), 'chantier-review', 'revue du chantier')
+    assertStep(atWorkItem({}, { body: reopenedBody }), 'tests', 'tests d’abord')
   })
 
   it('revue enregistrée : tranche unique, ancien modèle ou revue du chantier faite [FEAT-35 AC-7]', () => {
@@ -84,13 +84,13 @@ describe('step of a chantier: the table of the spec, first case that applies', (
 
 describe('step of a chantier split into slices', () => {
   it('« Tranche 2/3 : implémentation » sur la tranche 2 d’un chantier TDD aux tests figés [FEAT-35 AC-7]', () => {
-    const chantier = version('FEAT-31', signed({ tdd: 'yes', slice: '2', tests_commit: 'abc1234' }), { plan: threeSlices })
-    assertStep(chantier, 'build', 'Tranche 2/3 : implémentation')
+    const workItem = version('FEAT-31', signed({ tdd: 'yes', slice: '2', tests_commit: 'abc1234' }), { plan: threeSlices })
+    assertStep(workItem, 'build', 'Tranche 2/3 : implémentation')
   })
 
   it('« Tranche 4 (absente du plan) : tests d’abord » sur une tranche absente du plan, sans tests figés [FEAT-35 AC-7]', () => {
-    const chantier = version('FEAT-32', signed({ tdd: 'yes', slice: '4' }), { plan: threeSlices })
-    assertStep(chantier, 'tests', 'Tranche 4 (absente du plan) : tests d’abord')
+    const workItem = version('FEAT-32', signed({ tdd: 'yes', slice: '4' }), { plan: threeSlices })
+    assertStep(workItem, 'tests', 'Tranche 4 (absente du plan) : tests d’abord')
   })
 
   it('la tranche 1 d’un plan à plusieurs tranches est préfixée, une tranche déclarée sans TDD est en implémentation [FEAT-35 AC-7]', () => {
@@ -133,7 +133,7 @@ describe('step of an EPIC: its children among all the known chantiers', () => {
 
   it('l’étape de chaque chantier est rendue, enfants et EPIC dans le même calcul [FEAT-35 AC-8]', () => {
     const versions = [epic, child('FEAT-41', 'done'), child('FEAT-42', 'signed', { tests_commit: 'abc1234' })]
-    const steps = chantierSteps(versions)
+    const steps = workItemSteps(versions)
     assert.deepEqual([...steps.keys()].sort(), ['EPIC-40', 'FEAT-41', 'FEAT-42'])
     assert.deepEqual(steps.get('EPIC-40'), { step: 'epic-children', stepLabel: '1 enfant(s) ouvert(s)' })
     assert.deepEqual(steps.get('FEAT-41'), { step: 'done', stepLabel: 'clos' })

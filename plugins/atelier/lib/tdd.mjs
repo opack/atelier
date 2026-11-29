@@ -10,8 +10,8 @@ import { VOCABULARY } from './vocabulary.mjs'
 
 // TDD that applies to the current slice: `slice_tdd` (written by the atelier command from the
 // plan) when set, otherwise the `tdd` of the chantier.
-export function effectiveTdd(chantier) {
-  const data = chantier?.spec?.data ?? {}
+export function effectiveTdd(workItem) {
+  const data = workItem?.spec?.data ?? {}
   return declaredSliceTdd(data.slice_tdd) ?? data.tdd
 }
 
@@ -22,34 +22,34 @@ export function declaredSliceTdd(value) {
 }
 
 // The current slice when it is a numbered slice of a chantier with several slices, else null.
-export function numberedSlice(chantier) {
-  const { model, slice } = sliceState(chantier)
+export function numberedSlice(workItem) {
+  const { model, slice } = sliceState(workItem)
   return model === 'sliced' && typeof slice === 'number' ? slice : null
 }
 
 // Whether a reopening of the tests is pending: the last « tests rouverts » entry of the spec is
 // not followed by a « tests regelés » entry.
-function reopeningPending(chantier) {
-  return isRefreeze(parseAmendments(chantier?.spec?.body ?? '').entries)
+function reopeningPending(workItem) {
+  return isRefreeze(parseAmendments(workItem?.spec?.body ?? '').entries)
 }
 
 // Refusal of freeze-tests and reopen-tests in a slice without TDD (phase « none » in a numbered
 // slice of a chantier with several slices), or null.
-function sliceWithoutTddRefusal(chantier) {
-  const slice = numberedSlice(chantier)
-  if (slice === null || testDrivenPhase(chantier) !== 'none') {
+function sliceWithoutTddRefusal(workItem) {
+  const slice = numberedSlice(workItem)
+  if (slice === null || testDrivenPhase(workItem) !== 'none') {
     return null
   }
   return `la tranche ${slice} est sans TDD : pas de tests à figer ni à rouvrir, ils s’écrivent avec le code (/atelier:build).`
 }
 
 // Why `atelier freeze-tests` cannot start in the current phase, or null.
-export function freezeTestsPhaseRefusal(chantier) {
-  const withoutTdd = sliceWithoutTddRefusal(chantier)
+export function freezeTestsPhaseRefusal(workItem) {
+  const withoutTdd = sliceWithoutTddRefusal(workItem)
   if (withoutTdd) {
     return withoutTdd
   }
-  return testDrivenPhase(chantier) === 'writing-tests' ? null : 'ce chantier n’est pas en phase « tests d’abord ».'
+  return testDrivenPhase(workItem) === 'writing-tests' ? null : 'ce chantier n’est pas en phase « tests d’abord ».'
 }
 
 // Refusal of freeze-tests when the last commit holds no test file.
@@ -64,19 +64,19 @@ export const FREEZE_WITHOUT_TEST_MESSAGE = `Le dernier commit ne contient aucun 
 // freeze, without slice TDD, has no frozen tests.
 // During the review of the whole chantier, tests are only written after a reopening, still
 // pending.
-export function testDrivenPhase(chantier) {
-  const { model, slice } = sliceState(chantier)
+export function testDrivenPhase(workItem) {
+  const { model, slice } = sliceState(workItem)
   if (model === 'none') {
     return 'none'
   }
-  const data = chantier?.spec?.data ?? {}
-  if (data.tests_commit && (data.tdd === 'yes' || effectiveTdd(chantier) === 'yes' || slice === 'chantier')) {
+  const data = workItem?.spec?.data ?? {}
+  if (data.tests_commit && (data.tdd === 'yes' || effectiveTdd(workItem) === 'yes' || slice === 'chantier')) {
     return 'implementing'
   }
   if (slice === 'chantier') {
-    return (chantier.facts?.refreezing ?? reopeningPending(chantier)) ? 'writing-tests' : 'none'
+    return (workItem.facts?.refreezing ?? reopeningPending(workItem)) ? 'writing-tests' : 'none'
   }
-  return effectiveTdd(chantier) === 'yes' ? 'writing-tests' : 'none'
+  return effectiveTdd(workItem) === 'yes' ? 'writing-tests' : 'none'
 }
 
 // Fixed labels of the entries written by the atelier command.
@@ -100,28 +100,28 @@ export function isRefreeze(entries) {
 // Why `atelier reopen-tests` is refused for this chantier, or null. `frozenBefore` is true when
 // a slice of the chantier froze tests (a `tests_commit` in the history of the spec): during the
 // review of the whole chantier, it allows a reopening even if the chantier is not in TDD.
-export function reopenTestsRefusal(chantier, { frozenBefore = false } = {}) {
-  const data = chantier?.spec?.data ?? {}
-  if (specStatus(chantier?.spec) !== 'signed') {
-    return `La spec de ${chantier?.id ?? 'ce chantier'} n’est pas signée (statut : ${specStatus(chantier?.spec)}) : ses tests ne se rouvrent pas.`
+export function reopenTestsRefusal(workItem, { frozenBefore = false } = {}) {
+  const data = workItem?.spec?.data ?? {}
+  if (specStatus(workItem?.spec) !== 'signed') {
+    return `La spec de ${workItem?.id ?? 'ce chantier'} n’est pas signée (statut : ${specStatus(workItem?.spec)}) : ses tests ne se rouvrent pas.`
   }
-  const withoutTdd = sliceWithoutTddRefusal(chantier)
+  const withoutTdd = sliceWithoutTddRefusal(workItem)
   if (withoutTdd) {
     return `${withoutTdd.charAt(0).toUpperCase()}${withoutTdd.slice(1)}`
   }
-  const { slice } = sliceState(chantier)
-  const tddFrozen = slice === 'chantier' ? data.tdd === 'yes' || frozenBefore : testDrivenPhase(chantier) !== 'none'
+  const { slice } = sliceState(workItem)
+  const tddFrozen = slice === 'chantier' ? data.tdd === 'yes' || frozenBefore : testDrivenPhase(workItem) !== 'none'
   if (!tddFrozen) {
-    return `${chantier?.id ?? 'Ce chantier'} ne suit pas le TDD (tdd: ${data.tdd || '?'}) : il n’a pas de tests figés à rouvrir. Ajoute ou modifie les tests avec le code (/atelier:build).`
+    return `${workItem?.id ?? 'Ce chantier'} ne suit pas le TDD (tdd: ${data.tdd || '?'}) : il n’a pas de tests figés à rouvrir. Ajoute ou modifie les tests avec le code (/atelier:build).`
   }
   if (!data.tests_commit) {
     // « Tests d'abord » of a slice N > 1 or the review of the whole chantier: the tests of the
     // previous slices are frozen. After a reopening, the tests are already reopened.
-    if (data.slice_base && reopeningPending(chantier)) {
-      return `tests déjà rouverts pour ${chantier.id} : modifie-les, commite-les puis fige-les (atelier freeze-tests).`
+    if (data.slice_base && reopeningPending(workItem)) {
+      return `tests déjà rouverts pour ${workItem.id} : modifie-les, commite-les puis fige-les (atelier freeze-tests).`
     }
     if (!(slice === 'chantier' || (typeof slice === 'number' && slice >= 2)) || !data.slice_base) {
-      return `Les tests de ${chantier.id} ne sont pas figés : ils s’écrivent encore, rien à rouvrir (/atelier:write-tests).`
+      return `Les tests de ${workItem.id} ne sont pas figés : ils s’écrivent encore, rien à rouvrir (/atelier:write-tests).`
     }
   }
   return null
@@ -158,7 +158,7 @@ export function withoutSpaces(line) {
 // the file (`mergedLines(file)`: a Set of lines normalized by withoutSpaces). Deleted and binary
 // files are left to git's file lists, as in removedTestLines' callers.
 // Blank added lines are ignored; lines are compared without whitespace, like the diff (-w).
-export function testFilesChangedByChantier(diff, mergedLines) {
+export function testFilesChangedByWorkItem(diff, mergedLines) {
   const files = new Set()
   let oldFile = null
   let newFile = null
@@ -186,11 +186,11 @@ export function testFilesChangedByChantier(diff, mergedLines) {
 // Why `atelier freeze-tests` is refused, or null. `sliceBaseIsAncestor` is false when the
 // `slice_base` of the spec is no longer an ancestor of HEAD; `removedTestFiles` are the test
 // files with lines removed since `slice_base` (see removedTestLines).
-export function freezeTestsRefusal({ chantier, sliceBaseIsAncestor, removedTestFiles }) {
+export function freezeTestsRefusal({ workItem, sliceBaseIsAncestor, removedTestFiles }) {
   if (sliceBaseIsAncestor === false) {
-    return `le début de la tranche (slice_base : ${chantier.spec.data.slice_base}) n’est plus un ancêtre de HEAD (rebase, historique réécrit). Seul l’utilisateur peut corriger slice_base dans l’en-tête de la spec.`
+    return `le début de la tranche (slice_base : ${workItem.spec.data.slice_base}) n’est plus un ancêtre de HEAD (rebase, historique réécrit). Seul l’utilisateur peut corriger slice_base dans l’en-tête de la spec.`
   }
-  if (removedTestFiles.length && !isRefreeze(parseAmendments(chantier.spec.body ?? '').entries)) {
+  if (removedTestFiles.length && !isRefreeze(parseAmendments(workItem.spec.body ?? '').entries)) {
     return `des tests des tranches précédentes ont été modifiés ou supprimés :\n${removedTestFiles.map((file) => `- ${file}`).join('\n')}\nOn ne fait qu’ajouter des tests. Si l’un d’eux doit vraiment changer : /atelier:amend si la spec change, puis /atelier:write-tests <raison>.`
   }
   return null
@@ -198,27 +198,27 @@ export function freezeTestsRefusal({ chantier, sliceBaseIsAncestor, removedTestF
 
 // Spec header values written by `atelier freeze-tests` at `commit`: the first freeze of a
 // chantier of the slice cycle also writes `slice: 1`.
-export function freezeTestsValues(chantier, commit) {
-  const { model } = sliceState(chantier)
-  const firstOfCycle = ['single', 'sliced'].includes(model) && !String(chantier.spec.data.slice ?? '').trim()
+export function freezeTestsValues(workItem, commit) {
+  const { model } = sliceState(workItem)
+  const firstOfCycle = ['single', 'sliced'].includes(model) && !String(workItem.spec.data.slice ?? '').trim()
   return { tests_commit: commit, ...(firstOfCycle ? { slice: '1' } : {}) }
 }
 
 // Why `atelier set-tdd <value>` is refused for this chantier, or null. In a numbered slice of a
 // chantier with several slices, it changes the TDD of that slice only: refused once its tests are
 // frozen (the slice stays in TDD), and `no` refused while a reopening of the tests is pending.
-export function setTddRefusal(chantier, value) {
-  if (value === 'yes' && (chantier?.spec?.data?.type ?? '').toUpperCase() === 'EPIC') {
-    return `${chantier.id} est un EPIC : il n’implémente rien, il reste en « tdd: no ».`
+export function setTddRefusal(workItem, value) {
+  if (value === 'yes' && (workItem?.spec?.data?.type ?? '').toUpperCase() === 'EPIC') {
+    return `${workItem.id} est un EPIC : il n’implémente rien, il reste en « tdd: no ».`
   }
-  const slice = numberedSlice(chantier)
-  if (slice === null || chantier.spec.data.status !== 'signed') {
+  const slice = numberedSlice(workItem)
+  if (slice === null || workItem.spec.data.status !== 'signed') {
     return null
   }
-  if (testDrivenPhase(chantier) === 'implementing') {
-    return `les tests de la tranche ${slice} sont figés (${chantier.spec.data.tests_commit}) : elle reste en TDD. Pour corriger ses tests, rouvre-les (atelier reopen-tests <raison>).`
+  if (testDrivenPhase(workItem) === 'implementing') {
+    return `les tests de la tranche ${slice} sont figés (${workItem.spec.data.tests_commit}) : elle reste en TDD. Pour corriger ses tests, rouvre-les (atelier reopen-tests <raison>).`
   }
-  if (value === 'no' && reopeningPending(chantier)) {
+  if (value === 'no' && reopeningPending(workItem)) {
     return `des tests rouverts attendent d’être regelés (atelier freeze-tests) : la tranche ${slice} ne peut pas passer sans TDD avant.`
   }
   return null
@@ -227,15 +227,15 @@ export function setTddRefusal(chantier, value) {
 // What `atelier set-tdd <value> <reason>` writes on `date`: the `tdd` of the chantier, or the
 // `slice_tdd` of the current numbered slice of a chantier with several slices once signed. The
 // amendment entry is null for a spec that is not signed.
-export function setTddUpdate(chantier, value, date, reason = '') {
-  const signed = chantier.spec.data.status === 'signed'
-  const slice = signed ? numberedSlice(chantier) : null
+export function setTddUpdate(workItem, value, date, reason = '') {
+  const signed = workItem.spec.data.status === 'signed'
+  const slice = signed ? numberedSlice(workItem) : null
   const change = value === 'yes' ? 'activé' : 'désactivé'
   const suffix = reason ? ` : ${reason}` : ''
   if (slice !== null) {
     return { values: { slice_tdd: value }, entry: `${date} : TDD de la tranche ${slice} : ${change}${suffix}` }
   }
   // A slice TDD written outside a numbered slice (a plan with a single slice) follows the chantier.
-  const sliceTdd = String(chantier.spec.data.slice_tdd ?? '').trim() ? { slice_tdd: value } : {}
+  const sliceTdd = String(workItem.spec.data.slice_tdd ?? '').trim() ? { slice_tdd: value } : {}
   return { values: { tdd: value, ...sliceTdd }, entry: signed ? `${date} : TDD ${change}${suffix}` : null }
 }

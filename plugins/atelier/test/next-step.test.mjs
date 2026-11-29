@@ -1,16 +1,16 @@
 import assert from 'node:assert/strict'
 import { describe, it } from 'node:test'
 import { nextStep } from '../lib/next-step.mjs'
-import { signedChantier, draftChantier, implementingChantier, signedTec, atelier, makeChantiersRepository, assertLine, epicPlan, slicedChantier, makeSlicedRepository, atelierOk, atSliceTwo, planOf, commitFiles, setHeader, headOf, git } from './helpers.mjs'
+import { signedWorkItem, draftWorkItem, implementingWorkItem, signedTec, atelier, makeWorkItemsRepository, assertLine, epicPlan, slicedWorkItem, makeSlicedRepository, atelierOk, atSliceTwo, planOf, commitFiles, setHeader, headOf, git } from './helpers.mjs'
 
 describe('next step', () => {
   it('follows the process order', () => {
     assert.match(nextStep(null), /\/atelier:new/)
-    assert.match(nextStep(draftChantier), /\/atelier:sign/)
-    assert.match(nextStep(signedChantier), /\/atelier:plan/)
-    assert.match(nextStep({ ...signedChantier, files: ['spec.md', 'plan.md'] }), /\/atelier:write-tests/)
-    assert.match(nextStep({ ...implementingChantier, files: ['spec.md', 'plan.md'] }), /\/atelier:build.*\/atelier:review/)
-    const signedFix = { ...signedChantier, spec: { data: { status: 'signed', type: 'FIX', tdd: 'yes' } } }
+    assert.match(nextStep(draftWorkItem), /\/atelier:sign/)
+    assert.match(nextStep(signedWorkItem), /\/atelier:plan/)
+    assert.match(nextStep({ ...signedWorkItem, files: ['spec.md', 'plan.md'] }), /\/atelier:write-tests/)
+    assert.match(nextStep({ ...implementingWorkItem, files: ['spec.md', 'plan.md'] }), /\/atelier:build.*\/atelier:review/)
+    const signedFix = { ...signedWorkItem, spec: { data: { status: 'signed', type: 'FIX', tdd: 'yes' } } }
     assert.match(nextStep(signedFix), /\/atelier:write-tests/)
     assert.match(nextStep(signedTec), /\/atelier:build.*\/atelier:review/)
   })
@@ -19,7 +19,7 @@ describe('next step', () => {
     assert.match(nextStep(signedTec, 'current'), /\/atelier:close/)
     assert.doesNotMatch(nextStep(signedTec, 'current'), /\/atelier:review/)
     assert.match(nextStep(signedTec, 'stale'), /\/atelier:review/)
-    assert.match(nextStep({ ...signedChantier, files: ['spec.md', 'plan.md'] }, 'current'), /\/atelier:write-tests/, 'tests reopened after the review')
+    assert.match(nextStep({ ...signedWorkItem, files: ['spec.md', 'plan.md'] }, 'current'), /\/atelier:write-tests/, 'tests reopened after the review')
   })
 
   it('takes a SPIKE from build to close, without review', () => {
@@ -35,13 +35,13 @@ describe('next step of an EPIC', () => {
   const nextStepOf = (directory) => JSON.parse(atelier(directory, 'status', '--json')).nextStep
 
   it('concevoir le découpage sans plan, puis les enfants ouverts et leur nombre, puis la clôture ; jamais la revue [FEAT-4 AC-10]', () => {
-    const withoutPlan = makeChantiersRepository({ branches: { 'epic/EPIC-5-x': [{ id: 'EPIC-5' }] }, checkout: 'epic/EPIC-5-x' })
-    const open = makeChantiersRepository({
+    const withoutPlan = makeWorkItemsRepository({ branches: { 'epic/EPIC-5-x': [{ id: 'EPIC-5' }] }, checkout: 'epic/EPIC-5-x' })
+    const open = makeWorkItemsRepository({
       main: [{ id: 'EPIC-5', files: epicPlan }, { id: 'FEAT-6', status: 'done', relations: { rel_parent: 'EPIC-5' } }],
       branches: { 'feat/FEAT-7-x': [{ id: 'FEAT-7', relations: { rel_parent: 'EPIC-5' } }], 'epic/EPIC-5-x': [] },
       checkout: 'epic/EPIC-5-x',
     })
-    const closed = makeChantiersRepository({
+    const closed = makeWorkItemsRepository({
       main: [{ id: 'EPIC-5', files: epicPlan }, { id: 'FEAT-6', status: 'done', relations: { rel_parent: 'EPIC-5' } }],
       branches: { 'epic/EPIC-5-x': [] },
       checkout: 'epic/EPIC-5-x',
@@ -58,7 +58,7 @@ describe('next step of an EPIC', () => {
   })
 
   it('tous les enfants clos sans aucun done : propose l’abandon, pas la clôture [FEAT-4 AC-10]', () => {
-    const directory = makeChantiersRepository({
+    const directory = makeWorkItemsRepository({
       main: [
         { id: 'EPIC-5', files: epicPlan },
         { id: 'FEAT-6', status: 'abandoned', relations: { rel_parent: 'EPIC-5' } },
@@ -76,7 +76,7 @@ describe('next step of an EPIC', () => {
 
 describe('relations shown by status', () => {
   it('affiche parent, dépendances avec leur statut, origine, remplacement [FEAT-4 AC-11]', () => {
-    const directory = makeChantiersRepository({
+    const directory = makeWorkItemsRepository({
       main: [{ id: 'EPIC-5' }, { id: 'TEC-8' }, { id: 'TEC-10', status: 'done' }, { id: 'FEAT-3', status: 'abandoned' }],
       branches: {
         'feat/FEAT-11-x': [{
@@ -91,7 +91,7 @@ describe('relations shown by status', () => {
     assertLine(text, [/^Dépendances :/, /TEC-8[^,]*signed/, /TEC-10[^,]*done/])
     assertLine(text, [/^Origine :/, /BUG-421/])
     assertLine(text, [/^Remplace :/, /FEAT-3/])
-    const relations = JSON.parse(atelier(directory, 'status', '--json')).chantier.relations
+    const relations = JSON.parse(atelier(directory, 'status', '--json')).workItem.relations
     assert.deepEqual(relations.dependsOn.map(({ id, status, closed }) => ({ id, status, closed })), [
       { id: 'TEC-8', status: 'signed', closed: false },
       { id: 'TEC-10', status: 'done', closed: true },
@@ -99,7 +99,7 @@ describe('relations shown by status', () => {
   })
 
   it('pour un EPIC, affiche ses enfants directs calculés avec leur statut [FEAT-4 AC-11]', () => {
-    const directory = makeChantiersRepository({
+    const directory = makeWorkItemsRepository({
       main: [
         { id: 'EPIC-5', files: epicPlan },
         { id: 'FEAT-6', status: 'done', relations: { rel_parent: 'EPIC-5' } },
@@ -115,7 +115,7 @@ describe('relations shown by status', () => {
   })
 
   it('le hook de démarrage affiche les enfants d’un EPIC et sa prochaine étape [FEAT-4 AC-10, AC-11]', () => {
-    const directory = makeChantiersRepository({
+    const directory = makeWorkItemsRepository({
       main: [{ id: 'EPIC-5', files: epicPlan }, { id: 'FEAT-6', status: 'done', relations: { rel_parent: 'EPIC-5' } }],
       branches: { 'feat/FEAT-7-x': [{ id: 'FEAT-7', relations: { rel_parent: 'EPIC-5' } }], 'epic/EPIC-5-x': [] },
       checkout: 'epic/EPIC-5-x',
@@ -127,22 +127,22 @@ describe('relations shown by status', () => {
   })
 
   it('compatibilité : un chantier sans rel_* s’affiche comme avant', () => {
-    const directory = makeChantiersRepository({ branches: { 'tec/TEC-8-x': [{ id: 'TEC-8' }] }, checkout: 'tec/TEC-8-x' })
+    const directory = makeWorkItemsRepository({ branches: { 'tec/TEC-8-x': [{ id: 'TEC-8' }] }, checkout: 'tec/TEC-8-x' })
     assert.doesNotMatch(atelier(directory, 'status'), /^(Parent|Dépendances|Origine|Remplace|Enfants) :/m)
   })
 })
 
 describe('next step of a sliced chantier', () => {
   it('la prochaine étape préfixe le message de la phase par « Tranche N/3 : » [FEAT-7 AC-24]', () => {
-    assert.match(nextStep(slicedChantier()), /^Tranche 1\/3 : .*\/atelier:write-tests/)
-    assert.match(nextStep(slicedChantier({ slice: '2', slice_base: 'a'.repeat(40) })), /^Tranche 2\/3 : .*\/atelier:write-tests/)
-    assert.match(nextStep(slicedChantier({ slice: '2', slice_base: 'a'.repeat(40), tests_commit: 'abc1234' })), /^Tranche 2\/3 : .*\/atelier:build.*\/atelier:review/)
+    assert.match(nextStep(slicedWorkItem()), /^Tranche 1\/3 : .*\/atelier:write-tests/)
+    assert.match(nextStep(slicedWorkItem({ slice: '2', slice_base: 'a'.repeat(40) })), /^Tranche 2\/3 : .*\/atelier:write-tests/)
+    assert.match(nextStep(slicedWorkItem({ slice: '2', slice_base: 'a'.repeat(40), tests_commit: 'abc1234' })), /^Tranche 2\/3 : .*\/atelier:build.*\/atelier:review/)
   })
 
   it('en revue du chantier, demande la revue de l’ensemble, puis la clôture [FEAT-7 AC-24]', () => {
-    const chantier = slicedChantier({ slice: 'chantier', last_slice: '3', slice_base: 'a'.repeat(40), tests_commit: 'abc1234' })
-    assert.match(nextStep(chantier, 'none'), /^Revue du chantier : faire relire l.ensemble : \/atelier:review/)
-    assert.match(nextStep(chantier, 'current'), /\/atelier:close/)
+    const workItem = slicedWorkItem({ slice: 'chantier', last_slice: '3', slice_base: 'a'.repeat(40), tests_commit: 'abc1234' })
+    assert.match(nextStep(workItem, 'none'), /^Revue du chantier : faire relire l.ensemble : \/atelier:review/)
+    assert.match(nextStep(workItem, 'current'), /\/atelier:close/)
   })
 
   it('le rappel de début de session indique la tranche, et n’en parle pas pour une tranche unique [FEAT-7 AC-26]', () => {
@@ -162,8 +162,8 @@ describe('next step once the implementation is committed', () => {
   const toClose = 'Implémentation commitée : clôturer : /atelier:close (ou reprendre /atelier:build si elle n\'est pas finie)'
   const buildWithoutTdd = 'Implémenter (sans TDD pour ce chantier), puis commiter : /atelier:build ; ensuite faire relire : /atelier:review'
   const buildWithTdd = 'Implémenter jusqu\'à ce que tous les tests passent, sans modifier les tests, puis commiter : /atelier:build ; ensuite faire relire : /atelier:review'
-  const slicedWithoutTdd = slicedChantier({ slice: '2', slice_base: base }, { plan: twoSlices, type: 'REF', tdd: 'no' })
-  const slicedImplementing = slicedChantier({ slice: '2', slice_base: base, tests_commit: 'abc1234' }, { plan: twoSlices })
+  const slicedWithoutTdd = slicedWorkItem({ slice: '2', slice_base: base }, { plan: twoSlices, type: 'REF', tdd: 'no' })
+  const slicedImplementing = slicedWorkItem({ slice: '2', slice_base: base, tests_commit: 'abc1234' }, { plan: twoSlices })
   const fix = (data) => ({ id: 'FIX-9', directory: '/p/docs/work-items/FIX-9-x', spec: { data: { status: 'signed', type: 'FIX', ...data }, body: '# x\n' }, files: ['spec.md'] })
   const singleImplementing = fix({ tdd: 'yes', tests_commit: 'abc1234', slice: '1' })
   const singleWithoutTdd = fix({ tdd: 'no' })
@@ -198,17 +198,17 @@ describe('next step once the implementation is committed', () => {
 
   it('le signal ne change rien en écriture des tests, avec une revue, ni en revue du chantier [FIX-26 AC-6]', () => {
     const cases = [
-      ['writing-tests', slicedChantier({ slice: '2', slice_base: base }, { plan: twoSlices }), 'none'],
+      ['writing-tests', slicedWorkItem({ slice: '2', slice_base: base }, { plan: twoSlices }), 'none'],
       ['writing-tests single', fix({ tdd: 'yes' }), 'none'],
       ['revue current', singleWithoutTdd, 'current'],
       ['revue stale', singleWithoutTdd, 'stale'],
       ['revue current sliced', slicedWithoutTdd, 'current'],
       ['revue stale sliced', slicedWithoutTdd, 'stale'],
-      ['tranche chantier', slicedChantier({ slice: 'chantier', last_slice: '2', slice_base: base }, { plan: twoSlices, type: 'REF', tdd: 'no' }), 'none'],
-      ['tranche chantier revue current', slicedChantier({ slice: 'chantier', last_slice: '2', slice_base: base }, { plan: twoSlices, type: 'REF', tdd: 'no' }), 'current'],
+      ['tranche chantier', slicedWorkItem({ slice: 'chantier', last_slice: '2', slice_base: base }, { plan: twoSlices, type: 'REF', tdd: 'no' }), 'none'],
+      ['tranche chantier revue current', slicedWorkItem({ slice: 'chantier', last_slice: '2', slice_base: base }, { plan: twoSlices, type: 'REF', tdd: 'no' }), 'current'],
     ]
-    for (const [label, chantier, review] of cases) {
-      assert.equal(nextStep(chantier, review, [], true), nextStep(chantier, review, [], false), label)
+    for (const [label, workItem, review] of cases) {
+      assert.equal(nextStep(workItem, review, [], true), nextStep(workItem, review, [], false), label)
     }
   })
 })
@@ -230,11 +230,11 @@ describe('status and session start once the implementation is committed', () => 
     const directory = refAtSliceTwo()
     commitFiles(directory, { 'docs/work-items/REF-20-x/notes.md': 'notes\n' }, 'docs: notes')
     const before = status(directory)
-    assert.equal(before.chantier.codeCommitted, false)
+    assert.equal(before.workItem.codeCommitted, false)
     assert.match(before.nextStep, /^Tranche 2\/2 : Implémenter/)
     commitFiles(directory, { 'src/two.mjs': 'export const two = 2\n' }, 'refactor: two')
     const after = status(directory)
-    assert.equal(after.chantier.codeCommitted, true)
+    assert.equal(after.workItem.codeCommitted, true)
     assert.match(plain(after.nextStep), /^Tranche 2\/2 : Implémentation commitée : faire relire : \/atelier:review \(ou reprendre \/atelier:build si elle n'est pas finie\)$/)
   })
 
@@ -251,16 +251,16 @@ describe('status and session start once the implementation is committed', () => 
     }
     const onlyTests = makeSlicedRepository({ id: 'FIX-20', tdd: 'yes', plan: null })
     frozen(onlyTests)
-    assert.equal(status(onlyTests).chantier.codeCommitted, false, 'seul le commit des tests')
+    assert.equal(status(onlyTests).workItem.codeCommitted, false, 'seul le commit des tests')
 
     const codeBeforeFreeze = makeSlicedRepository({ id: 'FIX-20', tdd: 'yes', plan: null })
     commitFiles(codeBeforeFreeze, { 'src/early.mjs': 'export const early = 1\n' }, 'fix: early')
     frozen(codeBeforeFreeze)
-    assert.equal(status(codeBeforeFreeze).chantier.codeCommitted, false, 'code commité avant le gel')
+    assert.equal(status(codeBeforeFreeze).workItem.codeCommitted, false, 'code commité avant le gel')
 
     commitFiles(codeBeforeFreeze, { 'src/fix.mjs': 'export const fix = 1\n' }, 'fix: fix')
     const after = status(codeBeforeFreeze)
-    assert.equal(after.chantier.codeCommitted, true, 'code commité après le gel')
+    assert.equal(after.workItem.codeCommitted, true, 'code commité après le gel')
     assert.match(after.nextStep, reviewPattern)
   })
 
@@ -279,7 +279,7 @@ describe('status and session start once the implementation is committed', () => 
 
     for (const [label, directory] of [['introuvable', missing], ['hors historique', notAncestor]]) {
       const summary = status(directory)
-      assert.equal(summary.chantier.codeCommitted, null, label)
+      assert.equal(summary.workItem.codeCommitted, null, label)
       assert.match(summary.nextStep, /^Tranche 2\/2 : Implémenter/, label)
       assertLine(atelierOk(directory, 'hook-session-start'), [/^Prochaine étape :/, /Implémenter/], label)
     }
@@ -288,11 +288,11 @@ describe('status and session start once the implementation is committed', () => 
   it('sans TDD ni slice_base, le code est compté depuis la base de fusion avec la branche par défaut [FIX-26 AC-4]', () => {
     const directory = makeSlicedRepository({ id: 'FIX-20', tdd: 'no', plan: null })
     const before = status(directory)
-    assert.equal(before.chantier.codeCommitted, false, 'seule la spec depuis la base de fusion')
+    assert.equal(before.workItem.codeCommitted, false, 'seule la spec depuis la base de fusion')
     assert.match(before.nextStep, /^Implémenter/)
     commitFiles(directory, { 'src/fix.mjs': 'export const fix = 1\n' }, 'fix: fix')
     const after = status(directory)
-    assert.equal(after.chantier.codeCommitted, true)
+    assert.equal(after.workItem.codeCommitted, true)
     assert.match(plain(after.nextStep), /^Implémentation commitée : faire relire : \/atelier:review \(ou reprendre \/atelier:build si elle n'est pas finie\)$/)
     assertLine(atelierOk(directory, 'hook-session-start'), [/^Prochaine étape :/, reviewPattern])
   })
@@ -301,7 +301,7 @@ describe('status and session start once the implementation is committed', () => 
     const directory = makeSlicedRepository({ id: 'SPIKE-20', tdd: 'no', plan: null })
     commitFiles(directory, { 'src/spike.mjs': 'export const spike = 1\n' }, 'chore: spike')
     const summary = status(directory)
-    assert.equal(summary.chantier.codeCommitted, true)
+    assert.equal(summary.workItem.codeCommitted, true)
     assert.match(summary.nextStep, /^Implémentation commitée : clôturer : \/atelier:close/)
   })
 
@@ -311,8 +311,8 @@ describe('status and session start once the implementation is committed', () => 
     setHeader(directory, 'FIX-20', { reviewed_commit: headOf(directory), slice: '1' })
     commitFiles(directory, { 'src/more.mjs': 'export const more = 1\n' }, 'fix: more')
     const summary = status(directory)
-    assert.equal(summary.chantier.reviewState, 'stale', 'précondition')
-    assert.equal(summary.chantier.codeCommitted, null)
+    assert.equal(summary.workItem.reviewState, 'stale', 'précondition')
+    assert.equal(summary.workItem.codeCommitted, null)
   })
 
   it('revue à jour ou tests pas encore figés : codeCommitted vaut null [FIX-26 AC-11]', () => {
@@ -320,13 +320,13 @@ describe('status and session start once the implementation is committed', () => 
     commitFiles(reviewed, { 'src/fix.mjs': 'export const fix = 1\n' }, 'fix: fix')
     setHeader(reviewed, 'FIX-20', { reviewed_commit: headOf(reviewed), slice: '1' })
     const reviewedSummary = status(reviewed)
-    assert.equal(reviewedSummary.chantier.reviewState, 'current', 'précondition')
-    assert.equal(reviewedSummary.chantier.codeCommitted, null, 'revue à jour')
+    assert.equal(reviewedSummary.workItem.reviewState, 'current', 'précondition')
+    assert.equal(reviewedSummary.workItem.codeCommitted, null, 'revue à jour')
 
     const writingTests = makeSlicedRepository({ id: 'FIX-20', tdd: 'yes', plan: null })
     commitFiles(writingTests, { 'src/fix.mjs': 'export const fix = 1\n' }, 'fix: fix')
     const writingSummary = status(writingTests)
-    assert.equal(writingSummary.chantier.testDrivenPhase, 'writing-tests', 'précondition')
-    assert.equal(writingSummary.chantier.codeCommitted, null, 'tests pas encore figés')
+    assert.equal(writingSummary.workItem.testDrivenPhase, 'writing-tests', 'précondition')
+    assert.equal(writingSummary.workItem.codeCommitted, null, 'tests pas encore figés')
   })
 })

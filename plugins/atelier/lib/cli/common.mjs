@@ -151,8 +151,8 @@ export function isAncestorOfHead(projectRoot, commit) {
 }
 
 // Project-relative path of a file of the chantier directory, as git lists it.
-export function chantierFilePath(projectRoot, chantier, name) {
-  return toProjectRelativePath(projectRoot, join(chantier.directory, name))
+export function workItemFilePath(projectRoot, workItem, name) {
+  return toProjectRelativePath(projectRoot, join(workItem.directory, name))
 }
 
 export function samePath(config, file, other) {

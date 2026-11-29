@@ -6,10 +6,10 @@ import { toProjectRelativePath, FIXED_NAMES } from '../common.mjs'
 import { childrenOf, openChildren } from '../relations.mjs'
 import { reviewCodeFiles } from '../review.mjs'
 import { runChecksOnce } from './checks.mjs'
-import { chantierFilePath, findProjectRoot, gitObjectExists, isAncestorOfHead, requireConfig, samePath, today, uncommittedFiles } from './common.mjs'
-import { requireActiveChantier } from './identifiers.mjs'
+import { workItemFilePath, findProjectRoot, gitObjectExists, isAncestorOfHead, requireConfig, samePath, today, uncommittedFiles } from './common.mjs'
+import { requireActiveWorkItem } from './identifiers.mjs'
 import { defaultBranchOf } from './integration.mjs'
-import { chantierIndex, isEpic, needsIndex } from './relations.mjs'
+import { workItemIndex, isEpic, needsIndex } from './relations.mjs'
 import { reviewFacts } from './review.mjs'
 import { updateSpec } from './spec.mjs'
 
@@ -17,11 +17,11 @@ import { updateSpec } from './spec.mjs'
 
 // Reviews of the children done in the current tree of an EPIC with an integration branch, those
 // exempt from review left out (see childReviewProblems).
-function childReviewsOf(projectRoot, chantier, index) {
-  if (!index || !hasIntegrationBranch(chantier.spec.data)) {
+function childReviewsOf(projectRoot, workItem, index) {
+  if (!index || !hasIntegrationBranch(workItem.spec.data)) {
     return []
   }
-  return childrenOf(index, chantier.id)
+  return childrenOf(index, workItem.id)
     .filter((entry) => entry.here?.status === 'done' && !isReviewExempt({ id: entry.id, spec: { data: entry.here, body: '' }, plan: null }))
     .map((entry) => {
       const reviewedCommit = entry.here.reviewed_commit || null
@@ -31,44 +31,44 @@ function childReviewsOf(projectRoot, chantier, index) {
 }
 
 // Deterministic checks before closing (see closeProblems in lib/close.mjs). Runs the project checks.
-function closeCheckProblems(projectRoot, config, chantier) {
+function closeCheckProblems(projectRoot, config, workItem) {
   let uncommittedCode = []
   let uncommittedError = null
-  let revueUncommitted = false
-  const revuePath = chantierFilePath(projectRoot, chantier, FIXED_NAMES.review)
+  let reviewUncommitted = false
+  const reviewPath = workItemFilePath(projectRoot, workItem, FIXED_NAMES.review)
   try {
     const uncommitted = uncommittedFiles(projectRoot)
     uncommittedCode = reviewCodeFiles(uncommitted, config)
-    revueUncommitted = uncommitted.some((file) => samePath(config, file, revuePath))
+    reviewUncommitted = uncommitted.some((file) => samePath(config, file, reviewPath))
   } catch (error) {
     uncommittedError = error.message
   }
-  const index = needsIndex(chantier) ? chantierIndex(projectRoot, config) : null
+  const index = needsIndex(workItem) ? workItemIndex(projectRoot, config) : null
   return closeProblems({
-    chantier,
-    reviewFacts: reviewFacts(projectRoot, config, chantier, index),
+    workItem,
+    reviewFacts: reviewFacts(projectRoot, config, workItem, index),
     uncommittedCode,
     uncommittedError,
-    revueUncommitted,
+    reviewUncommitted,
     checksFailure: runChecksOnce(projectRoot, config).failure,
     index,
-    childReviews: childReviewsOf(projectRoot, chantier, index),
+    childReviews: childReviewsOf(projectRoot, workItem, index),
     defaultBranch: index ? defaultBranchOf(projectRoot) : null,
   })
 }
 
-function formatCloseProblems(chantier, problems) {
-  const after = isReviewExempt(chantier) ? 'Corrige, puis relance la clôture : /atelier:close' : 'Corrige, puis refais relire : /atelier:review'
+function formatCloseProblems(workItem, problems) {
+  const after = isReviewExempt(workItem) ? 'Corrige, puis relance la clôture : /atelier:close' : 'Corrige, puis refais relire : /atelier:review'
   return `Clôture refusée :\n${problems.map((problem) => `- ${problem}`).join('\n')}\n${after}`
 }
 
 export function commandCloseCheck() {
   const projectRoot = findProjectRoot()
   const config = requireConfig(projectRoot)
-  const chantier = requireActiveChantier(projectRoot, config)
-  const problems = closeCheckProblems(projectRoot, config, chantier)
+  const workItem = requireActiveWorkItem(projectRoot, config)
+  const problems = closeCheckProblems(projectRoot, config, workItem)
   if (problems.length) {
-    console.error(formatCloseProblems(chantier, problems))
+    console.error(formatCloseProblems(workItem, problems))
     process.exitCode = 2
     return
   }
@@ -84,26 +84,26 @@ export function commandSetStatus([status]) {
   }
   const projectRoot = findProjectRoot()
   const config = requireConfig(projectRoot)
-  const chantier = requireActiveChantier(projectRoot, config)
-  const refusal = setStatusRefusal(chantier, status)
+  const workItem = requireActiveWorkItem(projectRoot, config)
+  const refusal = setStatusRefusal(workItem, status)
   if (refusal) {
     console.error(`Statut refusé : ${refusal}`)
     process.exit(2)
   }
   if (status === 'done') {
-    const problems = closeCheckProblems(projectRoot, config, chantier)
+    const problems = closeCheckProblems(projectRoot, config, workItem)
     if (problems.length) {
-      console.error(formatCloseProblems(chantier, problems))
+      console.error(formatCloseProblems(workItem, problems))
       process.exit(2)
     }
   }
   // Abandoning an EPIC does not cascade: its open children are only listed.
-  const open = status === 'abandoned' && isEpic(chantier) ? openChildren(chantierIndex(projectRoot, config), chantier.id) : []
+  const open = status === 'abandoned' && isEpic(workItem) ? openChildren(workItemIndex(projectRoot, config), workItem.id) : []
   const values = status === 'done' ? { status, done_at: today() } : { status }
   const { specPath } = updateSpec(projectRoot, config, values)
   console.log(toProjectRelativePath(projectRoot, specPath))
   if (open.length) {
     const lines = open.map((child) => `- ${child.id} (${child.status ?? `sur ${child.branches.join(', ')}`})`)
-    console.log(`Enfants encore ouverts de ${chantier.id}, à clore ou abandonner un par un :\n${lines.join('\n')}`)
+    console.log(`Enfants encore ouverts de ${workItem.id}, à clore ou abandonner un par un :\n${lines.join('\n')}`)
   }
 }

@@ -1,7 +1,7 @@
 // `atelier path` and `atelier open`: pure logic (argument, file explorer per platform, error
 // messages). No access to the disk, git or the environment.
 
-import { chantierIdFromDirectoryName } from './identifiers.mjs'
+import { workItemIdFromDirectoryName } from './identifiers.mjs'
 
 // The whole argument must be an identifier (no suffix such as `-slug`).
 const WHOLE_IDENTIFIER_PATTERN = /^[A-Za-z]+-\d+$/
@@ -13,7 +13,7 @@ export function parseOpenArgument(argumentList) {
   if (argumentList.length !== 1 || !WHOLE_IDENTIFIER_PATTERN.test(value)) {
     return null
   }
-  return chantierIdFromDirectoryName(value)
+  return workItemIdFromDirectoryName(value)
 }
 
 export function openUsage(command) {

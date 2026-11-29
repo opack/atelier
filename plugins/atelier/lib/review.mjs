@@ -58,9 +58,9 @@ export function reviewState(facts) {
 // `sliceBaseIsAncestor` is false when `slice_base` is no longer an ancestor of HEAD;
 // `sliceCodeFiles` are the code files committed since the start of the current slice, or null
 // when the review is not that of a slice of a chantier with several slices.
-export function setReviewedRefusal({ chantier, uncommittedCode, specUncommitted, changedTests, sliceBaseIsAncestor = null, sliceCodeFiles = null }) {
-  if (specStatus(chantier?.spec) !== 'signed') {
-    return `la spec de ${chantier?.id ?? 'ce chantier'} n’est pas signée.`
+export function setReviewedRefusal({ workItem, uncommittedCode, specUncommitted, changedTests, sliceBaseIsAncestor = null, sliceCodeFiles = null }) {
+  if (specStatus(workItem?.spec) !== 'signed') {
+    return `la spec de ${workItem?.id ?? 'ce chantier'} n’est pas signée.`
   }
   if (uncommittedCode.length) {
     return `du code n’est pas commité (${uncommittedCode.join(', ')}). La revue porte sur un commit : commite d’abord.`
@@ -68,7 +68,7 @@ export function setReviewedRefusal({ chantier, uncommittedCode, specUncommitted,
   if (specUncommitted) {
     return 'la spec a des changements non commités. Commite-la d’abord.'
   }
-  const phase = testDrivenPhase(chantier)
+  const phase = testDrivenPhase(workItem)
   if (phase === 'writing-tests') {
     return 'les tests ne sont pas figés (/atelier:write-tests).'
   }
@@ -76,12 +76,12 @@ export function setReviewedRefusal({ chantier, uncommittedCode, specUncommitted,
     return `des tests ont changé depuis leur gel (${changedTests.join(', ')}).`
   }
   if (sliceBaseIsAncestor === false) {
-    return `le début de la tranche (slice_base : ${chantier.spec.data.slice_base}) n’est plus un ancêtre de HEAD (rebase, historique réécrit). Seul l’utilisateur peut corriger slice_base dans l’en-tête de la spec.`
+    return `le début de la tranche (slice_base : ${workItem.spec.data.slice_base}) n’est plus un ancêtre de HEAD (rebase, historique réécrit). Seul l’utilisateur peut corriger slice_base dans l’en-tête de la spec.`
   }
   if (sliceCodeFiles && !sliceCodeFiles.length) {
     return 'tranche vide : aucun code commité depuis le début de la tranche. Implémente-la (/atelier:build) avant de la faire valider.'
   }
-  const pointProblems = reviewPointProblems(parseReviewPoints(chantier.revue))
+  const pointProblems = reviewPointProblems(parseReviewPoints(workItem.reviewText))
   if (pointProblems.length) {
     return `${FIXED_NAMES.review} a des points sans traitement ou mal formés :\n${pointProblems.map((problem) => `- ${problem}`).join('\n')}`
   }
@@ -92,14 +92,14 @@ export function setReviewedRefusal({ chantier, uncommittedCode, specUncommitted,
 // review moves to the next slice, or to the review of the whole chantier after the last one;
 // the review of the whole chantier, or of a chantier with a single slice, records
 // `reviewed_commit`.
-export function setReviewedUpdate(chantier, head) {
-  const { model, slice, sliceCount } = sliceState(chantier)
-  const commitHint = (label) => `Commite la spec et ${FIXED_NAMES.review} : ${FIXED_NAMES.commitScope}: [${chantier.id}] review ${label}`
+export function setReviewedUpdate(workItem, head) {
+  const { model, slice, sliceCount } = sliceState(workItem)
+  const commitHint = (label) => `Commite la spec et ${FIXED_NAMES.review} : ${FIXED_NAMES.commitScope}: [${workItem.id}] review ${label}`
   if (model === 'sliced' && slice !== 'chantier') {
     if (slice < sliceCount) {
       // The TDD declared by the plan for the next slice applies; undeclared, the chantier's.
-      const sliceTdd = planSlices(chantier.plan).find((entry) => entry.number === slice + 1)?.tdd ?? ''
-      const next = (declaredSliceTdd(sliceTdd) ?? chantier.spec.data.tdd) === 'yes'
+      const sliceTdd = planSlices(workItem.plan).find((entry) => entry.number === slice + 1)?.tdd ?? ''
+      const next = (declaredSliceTdd(sliceTdd) ?? workItem.spec.data.tdd) === 'yes'
         ? 'écrire ses tests : /atelier:write-tests'
         : `l’implémenter${sliceTdd === 'no' ? ' (sans TDD pour cette tranche)' : ''} : /atelier:build`
       return {
@@ -112,7 +112,7 @@ export function setReviewedUpdate(chantier, head) {
       message: `Tranche ${slice} validée, c’était la dernière. Revue du chantier : faire relire l’ensemble : /atelier:review. ${commitHint(slice)}`,
     }
   }
-  const firstOfCycle = model === 'single' && !String(chantier.spec.data.slice ?? '').trim()
+  const firstOfCycle = model === 'single' && !String(workItem.spec.data.slice ?? '').trim()
   return {
     values: { reviewed_commit: head, ...(firstOfCycle ? { slice: '1' } : {}) },
     message: `Revue enregistrée au commit ${head}. ${commitHint(slice === 'chantier' ? 'chantier' : '').trimEnd()}`,

@@ -3,7 +3,7 @@ import { execFileSync, spawnSync } from 'node:child_process'
 import { writeFileSync } from 'node:fs'
 import { join } from 'node:path'
 import { describe, it } from 'node:test'
-import { atelierOk, atelierRun, commit, commitFiles, epicPlan, git, headOf, makeRepository, planOf, setHeader, writeChantier } from './helpers.mjs'
+import { atelierOk, atelierRun, commit, commitFiles, epicPlan, git, headOf, makeRepository, planOf, setHeader, writeWorkItem } from './helpers.mjs'
 
 const EPIC_BRANCH = 'epic/EPIC-1-x'
 const REMOTE_EPIC = `refs/remotes/origin/${EPIC_BRANCH}`
@@ -14,7 +14,7 @@ const status = (directory) => JSON.parse(atelierOk(directory, 'status', '--json'
 function integrationRepository() {
   const directory = makeRepository('main')
   git(directory, 'switch', '-q', '-c', EPIC_BRANCH)
-  writeChantier(directory, { id: 'EPIC-1', relations: { integration_branch: 'yes' }, files: epicPlan })
+  writeWorkItem(directory, { id: 'EPIC-1', relations: { integration_branch: 'yes' }, files: epicPlan })
   git(directory, 'add', '-A')
   commit(directory, 'docs(work-items): [EPIC-1] spec')
   deliverSibling(directory, 'FIX-4', { 'src/sibling.mjs': 'export const sibling = 1\n' }, EPIC_BRANCH)
@@ -34,7 +34,7 @@ function deliverSibling(directory, id, files, back) {
 // FEAT-2 (without TDD), child of EPIC-1, on `branch` started from the integration branch.
 function childBranch(directory, { branch = 'feat/FEAT-2-x', plan = twoSlices } = {}) {
   git(directory, 'switch', '-q', '-c', branch, EPIC_BRANCH)
-  writeChantier(directory, { id: 'FEAT-2', tdd: 'no', relations: { rel_parent: 'EPIC-1' }, files: plan === null ? {} : { 'plan.md': plan } })
+  writeWorkItem(directory, { id: 'FEAT-2', tdd: 'no', relations: { rel_parent: 'EPIC-1' }, files: plan === null ? {} : { 'plan.md': plan } })
   git(directory, 'add', '-A')
   commit(directory, 'docs(work-items): [FEAT-2] spec')
   return branch
@@ -70,11 +70,11 @@ describe('code of a child counted from the integration branch', () => {
   it('tranche 1 d’un enfant : le code d’un frère fusionné dans la branche d’intégration ne compte pas [FEAT-21 AC-7]', () => {
     const directory = integrationRepository()
     childBranch(directory)
-    assert.equal(status(directory).chantier.codeCommitted, false)
+    assert.equal(status(directory).workItem.codeCommitted, false)
     emptySliceRefusal(directory)
 
     commitFiles(directory, { 'src/own.mjs': 'export const own = 1\n' }, 'feat(own): [FEAT-2] own code')
-    assert.equal(status(directory).chantier.codeCommitted, true)
+    assert.equal(status(directory).workItem.codeCommitted, true)
     const result = atelierRun(directory, 'set-reviewed')
     assert.equal(result.status, 0, result.output)
   })
@@ -148,7 +148,7 @@ describe('active chantier read from the commits of a branch without identifier',
   it('les commits plus récents apportés par une fusion de la branche d’intégration ne passent pas devant ceux de la branche [FEAT-21 AC-13]', () => {
     const directory = integrationRepository()
     gitAt(directory, '2030-01-01T00:00:10Z', 'switch', '-q', '-c', 'claude/session-x', EPIC_BRANCH)
-    writeChantier(directory, { id: 'FEAT-2', status: 'draft', tdd: 'yes', relations: { rel_parent: 'EPIC-1' } })
+    writeWorkItem(directory, { id: 'FEAT-2', status: 'draft', tdd: 'yes', relations: { rel_parent: 'EPIC-1' } })
     git(directory, 'add', '-A')
     gitAt(directory, '2030-01-01T00:00:10Z', 'commit', '-q', '-m', 'docs(work-items): [FEAT-2] spec draft')
     git(directory, 'switch', '-q', EPIC_BRANCH)
@@ -160,8 +160,8 @@ describe('active chantier read from the commits of a branch without identifier',
     git(directory, 'switch', '-q', 'claude/session-x')
     gitAt(directory, '2030-01-01T00:00:50Z', 'merge', '-q', '--no-edit', EPIC_BRANCH)
     const summary = status(directory)
-    assert.equal(summary.chantier.id, 'FEAT-2')
-    assert.equal(summary.chantierSource, 'commits')
+    assert.equal(summary.workItem.id, 'FEAT-2')
+    assert.equal(summary.workItemSource, 'commits')
   })
 })
 
@@ -180,7 +180,7 @@ describe('integration branch merged into a reviewed child', () => {
     deliverSibling(directory, 'FIX-5', { 'src/later.mjs': 'export const later = 1\n' }, branch)
     git(directory, 'merge', '-q', '--no-edit', EPIC_BRANCH)
     const summary = status(directory)
-    assert.equal(summary.chantier.reviewState, 'current', summary.chantier.reviewProblems.join('\n'))
+    assert.equal(summary.workItem.reviewState, 'current', summary.workItem.reviewProblems.join('\n'))
   })
 
   it('avec un conflit résolu sur du code, la revue est périmée et ne cite que les fichiers résolus [FEAT-21 AC-15]', () => {
@@ -191,8 +191,8 @@ describe('integration branch merged into a reviewed child', () => {
     git(directory, 'add', '-A')
     commit(directory, 'chore(merge): [FEAT-2] merge integration branch')
     const summary = status(directory)
-    assert.equal(summary.chantier.reviewState, 'stale')
-    const problems = summary.chantier.reviewProblems.join('\n')
+    assert.equal(summary.workItem.reviewState, 'stale')
+    const problems = summary.workItem.reviewProblems.join('\n')
     assert.match(problems, /src\/shared\.mjs/)
     assert.doesNotMatch(problems, /src\/later\.mjs/)
   })
@@ -202,11 +202,11 @@ describe('tests brought by a merge of the integration branch', () => {
   it('un test commun modifié par un frère et apporté par une fusion de la branche d’intégration ne bloque pas le gel de l’enfant [FEAT-21 AC-15]', () => {
     const directory = makeRepository('main')
     git(directory, 'switch', '-q', '-c', EPIC_BRANCH)
-    writeChantier(directory, { id: 'EPIC-1', relations: { integration_branch: 'yes' }, files: epicPlan })
+    writeWorkItem(directory, { id: 'EPIC-1', relations: { integration_branch: 'yes' }, files: epicPlan })
     commitFiles(directory, { 'test/shared.test.mjs': 'ligne a\nligne b\n' }, 'docs(work-items): [EPIC-1] spec')
     const branch = 'feat/FEAT-2-x'
     git(directory, 'switch', '-q', '-c', branch, EPIC_BRANCH)
-    writeChantier(directory, { id: 'FEAT-2', tdd: 'yes', relations: { rel_parent: 'EPIC-1' }, files: { 'plan.md': twoSlices } })
+    writeWorkItem(directory, { id: 'FEAT-2', tdd: 'yes', relations: { rel_parent: 'EPIC-1' }, files: { 'plan.md': twoSlices } })
     commitFiles(directory, { 'test/one.test.mjs': 'un\n', 'src/one.mjs': 'export const one = 1\n' }, 'feat(one): [FEAT-2] slice 1')
     setHeader(directory, 'FEAT-2', { slice: '2', slice_base: headOf(directory) })
     deliverSibling(directory, 'FIX-5', { 'test/shared.test.mjs': 'ligne a\nligne b modifiée par le frère\n' }, branch)
@@ -221,11 +221,11 @@ describe('tests changed since the freeze, with the integration branch merged', (
   it('un test commun modifié par un frère n’est pas cité ; retouché par l’enfant, il l’est [FEAT-21 AC-15]', () => {
     const directory = makeRepository('main')
     git(directory, 'switch', '-q', '-c', EPIC_BRANCH)
-    writeChantier(directory, { id: 'EPIC-1', relations: { integration_branch: 'yes' }, files: epicPlan })
+    writeWorkItem(directory, { id: 'EPIC-1', relations: { integration_branch: 'yes' }, files: epicPlan })
     commitFiles(directory, { 'test/shared.test.mjs': 'ligne a\nligne b\n' }, 'docs(work-items): [EPIC-1] spec')
     const branch = 'feat/FEAT-2-x'
     git(directory, 'switch', '-q', '-c', branch, EPIC_BRANCH)
-    writeChantier(directory, { id: 'FEAT-2', tdd: 'yes', relations: { rel_parent: 'EPIC-1' }, files: { 'plan.md': twoSlices } })
+    writeWorkItem(directory, { id: 'FEAT-2', tdd: 'yes', relations: { rel_parent: 'EPIC-1' }, files: { 'plan.md': twoSlices } })
     commitFiles(directory, { 'test/one.test.mjs': 'un\n' }, 'test(one): [FEAT-2] add failing tests for AC-1')
     atelierOk(directory, 'freeze-tests')
     git(directory, 'add', '-A')

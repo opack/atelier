@@ -5,7 +5,7 @@ import { shownVersions } from '../list-versions.mjs'
 import { explorerFor, locateError, openUsage, parseOpenArgument } from '../list-open.mjs'
 import { findProjectRoot, requireConfig } from './common.mjs'
 import { currentBranch } from './identifiers.mjs'
-import { chantierIndex } from './relations.mjs'
+import { workItemIndex } from './relations.mjs'
 
 function fail(message) {
   console.error(message)
@@ -21,7 +21,7 @@ function resolveDirectory(command, argumentList) {
   const projectRoot = findProjectRoot()
   const config = requireConfig(projectRoot)
   const branch = currentBranch(projectRoot)
-  const index = chantierIndex(projectRoot, config, branch)
+  const index = workItemIndex(projectRoot, config, branch)
   const entry = index.get(id)
   const directories = entry?.hereDirectories ?? []
   const shown = entry ? shownVersions(new Map([[id, entry]]), branch)[0] : undefined

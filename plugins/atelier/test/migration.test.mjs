@@ -13,7 +13,7 @@ import { mjsFiles } from './helpers.mjs'
 const testDirectory = dirname(fileURLToPath(import.meta.url))
 const repositoryRoot = join(testDirectory, '..', '..', '..')
 const RETIRED_FORMS = [/CA-\d/i, /\bV-\d/i, /CA\s+couverts/i]
-const OPEN_CHANTIERS = ['EPIC-14-atelier-sur-tout-depot', 'EPIC-17-plugin-lisible']
+const OPEN_WORK_ITEMS = ['EPIC-14-atelier-sur-tout-depot', 'EPIC-17-plugin-lisible']
 
 // Drops the tests tagged [TEC-37 …], which carry the refused examples: a source is cut at each line
 // that opens a describe / it / test call or a top-level statement, and the pieces opened by a
@@ -47,18 +47,18 @@ describe('migration du dépôt vers AC-n', () => {
   })
 
   it('les spec et plan.md d’EPIC-14 et d’EPIC-17 ne citent plus CA-n, V-n ni « CA couverts » [TEC-37 AC-5]', () => {
-    const found = OPEN_CHANTIERS.flatMap((chantier) => [FIXED_NAMES.spec, FIXED_NAMES.plan].flatMap((name) => {
-      const path = join(repositoryRoot, ...FIXED_NAMES.workItemsDir.split('/'), chantier, name)
+    const found = OPEN_WORK_ITEMS.flatMap((workItem) => [FIXED_NAMES.spec, FIXED_NAMES.plan].flatMap((name) => {
+      const path = join(repositoryRoot, ...FIXED_NAMES.workItemsDir.split('/'), workItem, name)
       return retiredLines(path, readFileSync(path, 'utf8'))
     }))
     assert.deepEqual(found, [])
   })
 
   it('les specs d’EPIC-14 et d’EPIC-17 portent une entrée d’amendement datée qui cite TEC-37 et AC [TEC-37 AC-5]', () => {
-    for (const chantier of OPEN_CHANTIERS) {
-      const spec = readFileSync(join(repositoryRoot, ...FIXED_NAMES.workItemsDir.split('/'), chantier, FIXED_NAMES.spec), 'utf8')
+    for (const workItem of OPEN_WORK_ITEMS) {
+      const spec = readFileSync(join(repositoryRoot, ...FIXED_NAMES.workItemsDir.split('/'), workItem, FIXED_NAMES.spec), 'utf8')
       const entries = amendmentsOf(spec).split('\n').filter((line) => /^- \d{4}-\d{2}-\d{2} : /.test(line))
-      assert.ok(entries.some((line) => /TEC-37/.test(line) && /\bAC\b/.test(line)), `${chantier} : ${entries.join(' | ') || 'aucune entrée'}`)
+      assert.ok(entries.some((line) => /TEC-37/.test(line) && /\bAC\b/.test(line)), `${workItem} : ${entries.join(' | ') || 'aucune entrée'}`)
     }
   })
 })

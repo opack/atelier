@@ -1,7 +1,7 @@
 // Spec of a chantier: required sections and their completeness, and the amendments section.
 // Pure functions: no access to the disk, git or the environment.
 
-import { CHANTIER_TYPES, escapeRegExp, normalize, parseFrontMatter } from './common.mjs'
+import { WORK_ITEM_TYPES, escapeRegExp, normalize, parseFrontMatter } from './common.mjs'
 import { integrationOptionProblems } from './integration.mjs'
 import { CRITERION_EXAMPLE, CRITERION_ID } from './criteria.mjs'
 import { VOCABULARY } from './vocabulary.mjs'
@@ -98,7 +98,7 @@ export function checkSpec(text) {
   problems.push(...integrationOptionProblems(data))
   const required = REQUIRED_SECTIONS[type]
   if (!required) {
-    problems.push(`En-tête : type « ${data.type ?? ''} » inconnu (attendu : ${CHANTIER_TYPES.join(', ')}).`)
+    problems.push(`En-tête : type « ${data.type ?? ''} » inconnu (attendu : ${WORK_ITEM_TYPES.join(', ')}).`)
     return problems
   }
   const sections = splitSections(body)

@@ -1,7 +1,7 @@
 import assert from 'node:assert/strict'
 import { describe, it } from 'node:test'
 import { nextStep } from '../lib/next-step.mjs'
-import { assertLine, atelierRun, commit, commitFiles, epicPlan, git, headOf, makeRepository, setHeader, writeChantier } from './helpers.mjs'
+import { assertLine, atelierRun, commit, commitFiles, epicPlan, git, headOf, makeRepository, setHeader, writeWorkItem } from './helpers.mjs'
 
 const EPIC_BRANCH = 'epic/EPIC-1-x'
 
@@ -9,7 +9,7 @@ const EPIC_BRANCH = 'epic/EPIC-1-x'
 function epicRepository(option = 'yes') {
   const directory = makeRepository('main')
   git(directory, 'switch', '-q', '-c', EPIC_BRANCH)
-  writeChantier(directory, { id: 'EPIC-1', relations: { integration_branch: option }, files: epicPlan })
+  writeWorkItem(directory, { id: 'EPIC-1', relations: { integration_branch: option }, files: epicPlan })
   git(directory, 'add', '-A')
   commit(directory, 'docs(work-items): [EPIC-1] plan')
   return directory
@@ -21,7 +21,7 @@ function epicRepository(option = 'yes') {
 function closedChild(directory, { id = 'FEAT-2', type = id.split('-')[0], reviewed = true, squash = false } = {}) {
   const branch = `${type.toLowerCase()}/${id}-x`
   git(directory, 'switch', '-q', '-c', branch, EPIC_BRANCH)
-  writeChantier(directory, { id, tdd: 'no', relations: { rel_parent: 'EPIC-1' } })
+  writeWorkItem(directory, { id, tdd: 'no', relations: { rel_parent: 'EPIC-1' } })
   commitFiles(directory, { [`src/${id}.mjs`]: 'export const x = 1\n' }, `feat(x): [${id}] code`)
   setHeader(directory, id, { ...(reviewed ? { reviewed_commit: headOf(directory) } : {}), status: 'done' })
   git(directory, 'switch', '-q', EPIC_BRANCH)
@@ -117,11 +117,11 @@ describe('dependencies and the integration branch', () => {
   it('enfant dont la dépendance n’est pas fusionnée : fusionner la branche d’intégration, pas la branche par défaut [FEAT-21 AC-10]', () => {
     const directory = epicRepository()
     git(directory, 'switch', '-q', '-c', 'feat/FEAT-5-x', EPIC_BRANCH)
-    writeChantier(directory, { id: 'FEAT-5', tdd: 'no', relations: { rel_parent: 'EPIC-1' } })
+    writeWorkItem(directory, { id: 'FEAT-5', tdd: 'no', relations: { rel_parent: 'EPIC-1' } })
     git(directory, 'add', '-A')
     commit(directory, 'docs(work-items): [FEAT-5] spec')
     git(directory, 'switch', '-q', '-c', 'feat/FEAT-2-x', EPIC_BRANCH)
-    writeChantier(directory, { id: 'FEAT-2', tdd: 'no', relations: { rel_parent: 'EPIC-1', rel_depends_on: 'FEAT-5' } })
+    writeWorkItem(directory, { id: 'FEAT-2', tdd: 'no', relations: { rel_parent: 'EPIC-1', rel_depends_on: 'FEAT-5' } })
     commitFiles(directory, { 'src/two.mjs': 'export const two = 2\n' }, 'feat(two): [FEAT-2] code')
     setHeader(directory, 'FEAT-2', { reviewed_commit: headOf(directory) })
     const result = closeCheck(directory)
@@ -134,7 +134,7 @@ describe('dependencies and the integration branch', () => {
     const directory = epicRepository()
     closedChild(directory)
     git(directory, 'switch', '-q', '-c', 'tec/TEC-6-x', 'main')
-    writeChantier(directory, { id: 'TEC-6', relations: { rel_depends_on: 'FEAT-2' } })
+    writeWorkItem(directory, { id: 'TEC-6', relations: { rel_depends_on: 'FEAT-2' } })
     commitFiles(directory, { 'src/six.mjs': 'export const six = 6\n' }, 'chore(six): [TEC-6] code')
     setHeader(directory, 'TEC-6', { reviewed_commit: headOf(directory) })
     const result = closeCheck(directory)
@@ -146,7 +146,7 @@ describe('dependencies and the integration branch', () => {
     const directory = epicRepository()
     closedChild(directory)
     git(directory, 'switch', '-q', '-c', 'tec/TEC-6-x', 'main')
-    writeChantier(directory, { id: 'TEC-6', relations: { rel_depends_on: 'FEAT-2' } })
+    writeWorkItem(directory, { id: 'TEC-6', relations: { rel_depends_on: 'FEAT-2' } })
     commitFiles(directory, { 'src/six.mjs': 'export const six = 6\n' }, 'chore(six): [TEC-6] code')
     setHeader(directory, 'TEC-6', { reviewed_commit: headOf(directory) })
     git(directory, 'switch', '-q', 'main')

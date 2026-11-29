@@ -9,9 +9,9 @@ import { checkSpec } from '../spec.mjs'
 import { effectiveTdd, testDrivenPhase } from '../tdd.mjs'
 import { VOCABULARY } from '../vocabulary.mjs'
 import { findProjectRoot, isAncestorOfHead, loadConfig } from './common.mjs'
-import { activeChantier } from './identifiers.mjs'
-import { chantierBaseOf } from './integration.mjs'
-import { chantierIndex, formatRelations, needsIndex, relationsSummary } from './relations.mjs'
+import { activeWorkItem } from './identifiers.mjs'
+import { workItemBaseOf } from './integration.mjs'
+import { workItemIndex, formatRelations, needsIndex, relationsSummary } from './relations.mjs'
 import { reviewSummary } from './review.mjs'
 import { sliceCodeFiles, slicePosition } from './slices.mjs'
 import { readBypass } from './write-guard.mjs'
@@ -25,66 +25,66 @@ export function commandStatus(options) {
     console.log(JSON.stringify({ installed: false }))
     return
   }
-  const { branch, chantier, source } = activeChantier(projectRoot, config)
+  const { branch, workItem, source } = activeWorkItem(projectRoot, config)
   const bypass = readBypass(projectRoot, branch)
-  const index = chantier?.spec && needsIndex(chantier) ? chantierIndex(projectRoot, config) : null
-  const review = reviewSummary(projectRoot, config, chantier, index)
-  const relations = relationsSummary(projectRoot, config, chantier, index)
-  const base = chantier?.spec ? chantierBaseOf(projectRoot, config, chantier, index) : null
+  const index = workItem?.spec && needsIndex(workItem) ? workItemIndex(projectRoot, config) : null
+  const review = reviewSummary(projectRoot, config, workItem, index)
+  const relations = relationsSummary(projectRoot, config, workItem, index)
+  const base = workItem?.spec ? workItemBaseOf(projectRoot, config, workItem, index) : null
   if (base?.warning) {
     console.error(base.warning)
   }
-  const codeCommitted = codeCommittedFact(projectRoot, config, chantier, review.reviewState, index)
+  const codeCommitted = codeCommittedFact(projectRoot, config, workItem, review.reviewState, index)
   const summary = {
     installed: true,
     branch,
-    chantierSource: source,
-    chantier: chantier
+    workItemSource: source,
+    workItem: workItem
       ? {
-          id: chantier.id,
-          directory: chantier.directory ? toProjectRelativePath(projectRoot, chantier.directory) : null,
-          title: chantier.spec?.data.title ?? null,
-          type: chantier.spec?.data.type ?? null,
-          status: chantier.spec?.data.status ?? null,
-          testDrivenPhase: chantier.spec ? testDrivenPhase(chantier) : null,
-          testsCommit: chantier.spec?.data.tests_commit || null,
-          ...slicePosition(chantier),
+          id: workItem.id,
+          directory: workItem.directory ? toProjectRelativePath(projectRoot, workItem.directory) : null,
+          title: workItem.spec?.data.title ?? null,
+          type: workItem.spec?.data.type ?? null,
+          status: workItem.spec?.data.status ?? null,
+          testDrivenPhase: workItem.spec ? testDrivenPhase(workItem) : null,
+          testsCommit: workItem.spec?.data.tests_commit || null,
+          ...slicePosition(workItem),
           ...review,
           codeCommitted,
           relations,
           baseBranch: base?.branch ?? null,
           baseEpic: base?.epic ?? null,
-          files: chantier.files,
-          specProblems: chantier.spec ? checkSpec(readFileSync(join(chantier.directory, FIXED_NAMES.spec), 'utf8')) : [],
+          files: workItem.files,
+          specProblems: workItem.spec ? checkSpec(readFileSync(join(workItem.directory, FIXED_NAMES.spec), 'utf8')) : [],
         }
       : null,
     bypass,
-    nextStep: nextStep(chantier, review.reviewState, relations?.children, codeCommitted),
+    nextStep: nextStep(workItem, review.reviewState, relations?.children, codeCommitted),
   }
   if (options.includes('--json')) {
     console.log(JSON.stringify(summary, null, 2))
     return
   }
-  console.log(formatStatus(summary, sliceState(chantier).model))
+  console.log(formatStatus(summary, sliceState(workItem).model))
 }
 
 // `sliceModel`: slice model of the chantier (see sliceState), to tell a single-slice chantier from the others.
 function formatStatus(summary, sliceModel) {
   const lines = [`Branche : ${summary.branch ?? '(aucune)'}`]
-  if (summary.chantier) {
-    const { id, title, type, status, files, specProblems } = summary.chantier
-    const deduced = summary.chantierSource === 'commits' ? ' (déduit des commits)' : ''
+  if (summary.workItem) {
+    const { id, title, type, status, files, specProblems } = summary.workItem
+    const deduced = summary.workItemSource === 'commits' ? ' (déduit des commits)' : ''
     lines.push(`Chantier : ${id}${deduced}${title ? ` — ${title}` : ''} (${type ?? '?'}, ${status ?? 'pas de spec'})`)
     lines.push(`Documents : ${files.length ? files.join(', ') : 'aucun'}`)
-    if (summary.chantier.relations) {
-      lines.push(...formatRelations(summary.chantier.relations))
+    if (summary.workItem.relations) {
+      lines.push(...formatRelations(summary.workItem.relations))
     }
     const phaseLabels = {
       'writing-tests': 'tests d’abord — aucune implémentation tant que les tests ne sont pas commités',
       implementing: 'implémentation — tests figés, ne pas les modifier',
     }
-    const { slice, sliceCount } = summary.chantier
-    const { sliceTdd } = summary.chantier
+    const { slice, sliceCount } = summary.workItem
+    const { sliceTdd } = summary.workItem
     if (sliceTdd) {
       const tddLabel = `${VOCABULARY.plan.tdd} : ${sliceTdd === 'yes' ? VOCABULARY.plan.yes : VOCABULARY.plan.no}`
       if (typeof slice === 'number') {
@@ -96,10 +96,10 @@ function formatStatus(summary, sliceModel) {
     if (typeof slice === 'number' && slice > sliceCount) {
       lines.push(`Tranche ${slice} absente du plan : la revue de la tranche mène à la revue du chantier.`)
     }
-    if (status === 'signed' && phaseLabels[summary.chantier.testDrivenPhase]) {
-      lines.push(`Phase TDD : ${phaseLabels[summary.chantier.testDrivenPhase]}`)
+    if (status === 'signed' && phaseLabels[summary.workItem.testDrivenPhase]) {
+      lines.push(`Phase TDD : ${phaseLabels[summary.workItem.testDrivenPhase]}`)
     }
-    const { reviewedCommit, reviewState: state, reviewProblems: problems = [] } = summary.chantier
+    const { reviewedCommit, reviewState: state, reviewProblems: problems = [] } = summary.workItem
     if (reviewedCommit) {
       lines.push(state === 'current'
         ? `Revue : commit ${reviewedCommit.slice(0, 7)}, à jour (aucun code commité depuis)`
@@ -121,13 +121,13 @@ function formatStatus(summary, sliceModel) {
 // otherwise since `slice_base` or the merge base with the chantier's base, tests included. null
 // when it cannot change the next step, or cannot be computed (no base, git error, start of the
 // slice no longer an ancestor of HEAD).
-function codeCommittedFact(projectRoot, config, chantier, review, index = null) {
-  if (!codeCommittedMatters(chantier, review)) return null
+function codeCommittedFact(projectRoot, config, workItem, review, index = null) {
+  if (!codeCommittedMatters(workItem, review)) return null
   try {
-    const testDriven = effectiveTdd(chantier) === 'yes'
-    const start = (testDriven ? chantier.spec.data.tests_commit : chantier.spec.data.slice_base) || null
+    const testDriven = effectiveTdd(workItem) === 'yes'
+    const start = (testDriven ? workItem.spec.data.tests_commit : workItem.spec.data.slice_base) || null
     if (start && !isAncestorOfHead(projectRoot, start)) return null
-    const files = sliceCodeFiles(projectRoot, config, chantier, start, testDriven, index)
+    const files = sliceCodeFiles(projectRoot, config, workItem, start, testDriven, index)
     return files === null ? null : files.length > 0
   } catch {
     return null
@@ -140,19 +140,19 @@ export function hookSessionStart() {
   if (!config) {
     return
   }
-  const { branch, chantier, source } = activeChantier(projectRoot, config)
-  const index = chantier?.spec && needsIndex(chantier) ? chantierIndex(projectRoot, config) : null
-  const review = reviewSummary(projectRoot, config, chantier, index)
-  const relations = relationsSummary(projectRoot, config, chantier, index)
+  const { branch, workItem, source } = activeWorkItem(projectRoot, config)
+  const index = workItem?.spec && needsIndex(workItem) ? workItemIndex(projectRoot, config) : null
+  const review = reviewSummary(projectRoot, config, workItem, index)
+  const relations = relationsSummary(projectRoot, config, workItem, index)
   const summary = {
     branch,
-    chantierSource: source,
-    chantier: chantier ? { id: chantier.id, title: chantier.spec?.data.title, type: chantier.spec?.data.type, status: chantier.spec?.data.status, files: chantier.files, ...(chantier.spec ? slicePosition(chantier) : {}), ...review, relations } : null,
+    workItemSource: source,
+    workItem: workItem ? { id: workItem.id, title: workItem.spec?.data.title, type: workItem.spec?.data.type, status: workItem.spec?.data.status, files: workItem.files, ...(workItem.spec ? slicePosition(workItem) : {}), ...review, relations } : null,
     bypass: readBypass(projectRoot, branch),
-    nextStep: nextStep(chantier, review.reviewState, relations?.children, codeCommittedFact(projectRoot, config, chantier, review.reviewState, index)),
+    nextStep: nextStep(workItem, review.reviewState, relations?.children, codeCommittedFact(projectRoot, config, workItem, review.reviewState, index)),
   }
-  const statusText = summary.chantier
-    ? formatStatus({ ...summary, chantier: { ...summary.chantier, specProblems: [] } }, sliceState(chantier).model)
+  const statusText = summary.workItem
+    ? formatStatus({ ...summary, workItem: { ...summary.workItem, specProblems: [] } }, sliceState(workItem).model)
     : formatStatus(summary)
   console.log(`Projet géré avec atelier (process IA : chantiers, spec signée avant le code, tests d'abord, bilan).\n${statusText}`)
 }

@@ -6,16 +6,16 @@ import { parseFrontMatter, setFrontMatterValues, toProjectRelativePath, FIXED_NA
 import { hasRelations, relationProblems } from '../relations.mjs'
 import { appendAmendmentEntry, checkSpec } from '../spec.mjs'
 import { findProjectRoot, gitUserName, loadConfig, requireConfig, today } from './common.mjs'
-import { requireActiveChantier } from './identifiers.mjs'
-import { chantierIndex } from './relations.mjs'
+import { requireActiveWorkItem } from './identifiers.mjs'
+import { workItemIndex } from './relations.mjs'
 
 // ---------- Spec commands ----------
 
 export function updateSpec(projectRoot, config, values) {
-  const chantier = requireActiveChantier(projectRoot, config)
-  const specPath = join(chantier.directory, FIXED_NAMES.spec)
+  const workItem = requireActiveWorkItem(projectRoot, config)
+  const specPath = join(workItem.directory, FIXED_NAMES.spec)
   writeFileSync(specPath, setFrontMatterValues(readFileSync(specPath, 'utf8'), values))
-  return { chantier, specPath }
+  return { workItem, specPath }
 }
 
 export function appendAmendment(specPath, entry) {
@@ -32,7 +32,7 @@ function specProblems(projectRoot, config, text) {
   if (!config) {
     return { problems, notes: ['Relations (rel_*) non vérifiées : atelier n’est pas installé dans ce projet (pas de .claude/atelier.json).'] }
   }
-  return { problems: [...problems, ...relationProblems(data, chantierIndex(projectRoot, config))], notes: [] }
+  return { problems: [...problems, ...relationProblems(data, workItemIndex(projectRoot, config))], notes: [] }
 }
 
 export function commandCheckSpec([path]) {
@@ -50,13 +50,13 @@ export function commandCheckSpec([path]) {
 export function commandSign() {
   const projectRoot = findProjectRoot()
   const config = requireConfig(projectRoot)
-  const chantier = requireActiveChantier(projectRoot, config)
-  const status = chantier.spec.data.status || 'draft'
+  const workItem = requireActiveWorkItem(projectRoot, config)
+  const status = workItem.spec.data.status || 'draft'
   if (status !== 'draft') {
-    console.error(`Signature refusée : la spec de ${chantier.id} est déjà « ${status} ». Seule une spec en brouillon se signe.`)
+    console.error(`Signature refusée : la spec de ${workItem.id} est déjà « ${status} ». Seule une spec en brouillon se signe.`)
     process.exit(2)
   }
-  const { problems } = specProblems(projectRoot, config, readFileSync(join(chantier.directory, FIXED_NAMES.spec), 'utf8'))
+  const { problems } = specProblems(projectRoot, config, readFileSync(join(workItem.directory, FIXED_NAMES.spec), 'utf8'))
   if (problems.length) {
     console.error(`Spec incomplète, signature refusée :\n${problems.map((problem) => `- ${problem}`).join('\n')}`)
     process.exit(2)

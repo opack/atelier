@@ -2,7 +2,7 @@ import assert from 'node:assert/strict'
 import { describe, it } from 'node:test'
 import { decideStop } from '../lib/stop-hook.mjs'
 import { DEFAULT_CONFIG } from '../lib/common.mjs'
-import { signedChantier, draftChantier, implementingChantier, signedTec, git } from './helpers.mjs'
+import { signedWorkItem, draftWorkItem, implementingWorkItem, signedTec, git } from './helpers.mjs'
 
 describe('stop hook', () => {
   const checksConfig = { ...DEFAULT_CONFIG, checks: [{ name: 'tests', command: 'npm test' }] }
@@ -13,7 +13,7 @@ describe('stop hook', () => {
     const { runChecksResult = null, ...rest } = overrides
     const decision = decideStop({
       config: checksConfig,
-      chantier: signedTec,
+      workItem: signedTec,
       bypass: null,
       changedFiles: ['src/app.ts'],
       changedTests: [],
@@ -26,30 +26,30 @@ describe('stop hook', () => {
   }
 
   it('runs nothing while writing tests', () => {
-    const decision = stop({ chantier: signedChantier, runChecksResult: failure })
+    const decision = stop({ workItem: signedWorkItem, runChecksResult: failure })
     assert.equal(decision.block, false)
     assert.equal(decision.checksRun, 0)
   })
 
   it('blocks when frozen tests were modified', () => {
-    const decision = stop({ chantier: implementingChantier, changedTests: ['src/budget.test.ts'] })
+    const decision = stop({ workItem: implementingWorkItem, changedTests: ['src/budget.test.ts'] })
     assert.equal(decision.block, true)
     assert.match(decision.message, /git checkout abc1234/)
   })
 
   it('for a change brought by a merge of the default branch, advises reopening the tests rather than restoring them [FIX-32 AC-7]', () => {
-    const decision = stop({ chantier: implementingChantier, changedTests: ['src/budget.test.ts'] })
+    const decision = stop({ workItem: implementingWorkItem, changedTests: ['src/budget.test.ts'] })
     assert.equal(decision.block, true)
     assert.match(decision.message, /fusion[^.]*\/atelier:write-tests/)
   })
 
   it('reports code changed without a signed chantier once per working tree', () => {
-    const first = stop({ chantier: draftChantier })
+    const first = stop({ workItem: draftWorkItem })
     assert.equal(first.block, true)
     assert.match(first.message, /sans chantier signé/)
-    assert.equal(stop({ chantier: draftChantier, state: first.state }).block, false)
-    assert.equal(stop({ chantier: draftChantier, state: first.state, tree: 'tree-2' }).block, true)
-    assert.equal(stop({ chantier: draftChantier, bypass: { reason: 'x' } }).block, false)
+    assert.equal(stop({ workItem: draftWorkItem, state: first.state }).block, false)
+    assert.equal(stop({ workItem: draftWorkItem, state: first.state, tree: 'tree-2' }).block, true)
+    assert.equal(stop({ workItem: draftWorkItem, bypass: { reason: 'x' } }).block, false)
   })
 
   it('ignores free paths, chantier documents and atelier state', () => {

@@ -3,51 +3,51 @@ import { execFileSync } from 'node:child_process'
 import { mkdirSync, writeFileSync } from 'node:fs'
 import { join } from 'node:path'
 import { describe, it } from 'node:test'
-import { activeChantier } from '../lib/cli/identifiers.mjs'
-import { branchNameIdentifiers, chantierIdFromCommitSubjects, chantierIdFromText, commitSubjectIdentifiers, highestChantierNumber, nextChantierId } from '../lib/identifiers.mjs'
+import { activeWorkItem } from '../lib/cli/identifiers.mjs'
+import { branchNameIdentifiers, workItemIdFromCommitSubjects, workItemIdFromText, commitSubjectIdentifiers, highestWorkItemNumber, nextWorkItemId } from '../lib/identifiers.mjs'
 import { DEFAULT_CONFIG } from '../lib/common.mjs'
-import { atelierBin, temporaryDirectory, git, commit, makeRepository, atelier, makeChantiersRepository } from './helpers.mjs'
+import { atelierBin, temporaryDirectory, git, commit, makeRepository, atelier, makeWorkItemsRepository } from './helpers.mjs'
 
 describe('chantier identifiers', () => {
   it('extracts the chantier id from a branch name', () => {
-    assert.equal(chantierIdFromText('fix/FIX-431-ca9-reconnect'), 'FIX-431')
-    assert.equal(chantierIdFromText('feat/feat-12-budget'), 'FEAT-12')
-    assert.equal(chantierIdFromText('main'), null)
+    assert.equal(workItemIdFromText('fix/FIX-431-ca9-reconnect'), 'FIX-431')
+    assert.equal(workItemIdFromText('feat/feat-12-budget'), 'FEAT-12')
+    assert.equal(workItemIdFromText('main'), null)
   })
 
   it('continues the shared counter, legacy prefixes included', () => {
     const used = ['FEAT-3-x', 'FEAT(ENVELOPES): [FEA-26] ADD', 'FIX(CI): [TEC-437] BUMP', '[BUG-421] FIX']
-    assert.equal(highestChantierNumber(used), 437)
-    assert.equal(nextChantierId('fix', used), 'FIX-438')
+    assert.equal(highestWorkItemNumber(used), 437)
+    assert.equal(nextWorkItemId('fix', used), 'FIX-438')
   })
 
   it('starts at 1 on an empty project and rejects unknown types', () => {
-    assert.equal(nextChantierId('TEC', []), 'TEC-1')
-    assert.throws(() => nextChantierId('CHORE', []))
+    assert.equal(nextWorkItemId('TEC', []), 'TEC-1')
+    assert.throws(() => nextWorkItemId('CHORE', []))
   })
 })
 
 describe('chantier id from commit subjects', () => {
   it('rend l’identifiant du commit le plus récent qui en porte un [TEC-6 AC-1]', () => {
     assert.equal(
-      chantierIdFromCommitSubjects(['wip', 'docs(work-items): [TEC-5] spec draft', 'docs(work-items): [TEC-4] spec draft']),
+      workItemIdFromCommitSubjects(['wip', 'docs(work-items): [TEC-5] spec draft', 'docs(work-items): [TEC-4] spec draft']),
       'TEC-5',
     )
   })
 
   it('crochets obligatoires, casse ignorée, type inconnu ignoré, liste vide [TEC-6 AC-2]', () => {
-    assert.equal(chantierIdFromCommitSubjects(['merge after FEAT-4']), null)
-    assert.equal(chantierIdFromCommitSubjects(['fix(x): [feat-12] typo']), 'FEAT-12')
-    assert.equal(chantierIdFromCommitSubjects(['chore: [JIRA-3] bump']), null)
-    assert.equal(chantierIdFromCommitSubjects(['chore: [JIRA-3] bump', 'docs: [SPIKE-2] notes']), 'SPIKE-2')
-    assert.equal(chantierIdFromCommitSubjects([]), null)
+    assert.equal(workItemIdFromCommitSubjects(['merge after FEAT-4']), null)
+    assert.equal(workItemIdFromCommitSubjects(['fix(x): [feat-12] typo']), 'FEAT-12')
+    assert.equal(workItemIdFromCommitSubjects(['chore: [JIRA-3] bump']), null)
+    assert.equal(workItemIdFromCommitSubjects(['chore: [JIRA-3] bump', 'docs: [SPIKE-2] notes']), 'SPIKE-2')
+    assert.equal(workItemIdFromCommitSubjects([]), null)
   })
 })
 
-function addChantierSpec(directory, id, slug) {
-  const chantierDirectory = join(directory, 'docs', 'work-items', `${id}-${slug}`)
-  mkdirSync(chantierDirectory, { recursive: true })
-  writeFileSync(join(chantierDirectory, 'spec.md'), `---\nid: ${id}\ntype: TEC\ntitle: Essai ${id}\nstatus: draft\ntdd: yes\n---\n\n# ${id}\n`)
+function addWorkItemSpec(directory, id, slug) {
+  const workItemDirectory = join(directory, 'docs', 'work-items', `${id}-${slug}`)
+  mkdirSync(workItemDirectory, { recursive: true })
+  writeFileSync(join(workItemDirectory, 'spec.md'), `---\nid: ${id}\ntype: TEC\ntitle: Essai ${id}\nstatus: draft\ntdd: yes\n---\n\n# ${id}\n`)
   git(directory, 'add', '.')
   commit(directory, `docs(work-items): [${id}] spec draft`)
 }
@@ -56,7 +56,7 @@ function addChantierSpec(directory, id, slug) {
 function makeDeductionRepository() {
   const directory = makeRepository('main')
   git(directory, 'switch', '-q', '-c', 'claude/x')
-  addChantierSpec(directory, 'TEC-9', 'x')
+  addWorkItemSpec(directory, 'TEC-9', 'x')
   git(directory, 'branch', 'tec/TEC-8-y')
   return directory
 }
@@ -66,45 +66,45 @@ describe('active chantier deduced from commits', () => {
 
   it('sur une branche non conforme, déduit le chantier du commit [<ID>] [TEC-6 AC-3]', () => {
     const directory = makeDeductionRepository()
-    const { branch, chantier, source } = activeChantier(directory, config)
+    const { branch, workItem, source } = activeWorkItem(directory, config)
     assert.equal(branch, 'claude/x')
-    assert.equal(chantier?.id, 'TEC-9')
-    assert.ok(chantier.directory, 'le dossier du chantier déduit est trouvé')
-    assert.equal(chantier.spec?.data.status, 'draft')
+    assert.equal(workItem?.id, 'TEC-9')
+    assert.ok(workItem.directory, 'le dossier du chantier déduit est trouvé')
+    assert.equal(workItem.spec?.data.status, 'draft')
     assert.equal(source, 'commits')
   })
 
   it('sur la branche par défaut, aucun chantier [TEC-6 AC-3]', () => {
     const directory = makeDeductionRepository()
     git(directory, 'switch', '-q', 'main')
-    const { chantier, source } = activeChantier(directory, config)
-    assert.equal(chantier, null)
+    const { workItem, source } = activeWorkItem(directory, config)
+    assert.equal(workItem, null)
     assert.equal(source, null)
   })
 
   it('le nom de branche reste prioritaire sur les commits [TEC-6 AC-3]', () => {
     const directory = makeDeductionRepository()
     git(directory, 'switch', '-q', 'tec/TEC-8-y')
-    const { chantier, source } = activeChantier(directory, config)
-    assert.equal(chantier?.id, 'TEC-8')
+    const { workItem, source } = activeWorkItem(directory, config)
+    assert.equal(workItem?.id, 'TEC-8')
     assert.equal(source, 'branch')
   })
 
   it('sans branche par défaut identifiable, aucun chantier et aucune erreur [TEC-6 AC-4]', () => {
     const directory = makeRepository('trunk')
     git(directory, 'switch', '-q', '-c', 'claude/x')
-    addChantierSpec(directory, 'TEC-9', 'x')
-    const { branch, chantier, source } = activeChantier(directory, config)
+    addWorkItemSpec(directory, 'TEC-9', 'x')
+    const { branch, workItem, source } = activeWorkItem(directory, config)
     assert.equal(branch, 'claude/x')
-    assert.equal(chantier, null)
+    assert.equal(workItem, null)
     assert.equal(source, null)
   })
 
   it('HEAD détachée, aucun chantier déduit [TEC-6 AC-4]', () => {
     const directory = makeDeductionRepository()
     git(directory, 'switch', '-q', '--detach', 'claude/x')
-    const { chantier } = activeChantier(directory, config)
-    assert.equal(chantier, null)
+    const { workItem } = activeWorkItem(directory, config)
+    assert.equal(workItem, null)
   })
 
   it('un main local en avance sur origin/main n’a pas de chantier actif [TEC-6 AC-5]', () => {
@@ -114,11 +114,11 @@ describe('active chantier deduced from commits', () => {
     git(directory, 'remote', 'add', 'origin', origin)
     git(directory, 'push', '-q', 'origin', 'main')
     git(directory, 'fetch', '-q', 'origin')
-    addChantierSpec(directory, 'TEC-9', 'x')
+    addWorkItemSpec(directory, 'TEC-9', 'x')
     // Without refs/remotes/origin/HEAD (as in cloud clones), then with it.
-    assert.equal(activeChantier(directory, config).chantier, null)
+    assert.equal(activeWorkItem(directory, config).workItem, null)
     git(directory, 'remote', 'set-head', 'origin', 'main')
-    assert.equal(activeChantier(directory, config).chantier, null)
+    assert.equal(activeWorkItem(directory, config).workItem, null)
   })
 
   it('avec une origine, la base est origin/main pour une branche non conforme [TEC-6 AC-5]', () => {
@@ -129,21 +129,21 @@ describe('active chantier deduced from commits', () => {
     git(directory, 'push', '-q', 'origin', 'main')
     git(directory, 'fetch', '-q', 'origin')
     git(directory, 'switch', '-q', '-c', 'claude/x')
-    addChantierSpec(directory, 'TEC-9', 'x')
-    const { chantier, source } = activeChantier(directory, config)
-    assert.equal(chantier?.id, 'TEC-9')
+    addWorkItemSpec(directory, 'TEC-9', 'x')
+    const { workItem, source } = activeWorkItem(directory, config)
+    assert.equal(workItem?.id, 'TEC-9')
     assert.equal(source, 'commits')
   })
 })
 
 describe('chantier source shown to the user', () => {
-  it('status --json expose chantierSource [TEC-6 AC-6]', () => {
+  it('status --json expose workItemSource [TEC-6 AC-6]', () => {
     const directory = makeDeductionRepository()
-    assert.equal(JSON.parse(atelier(directory, 'status', '--json')).chantierSource, 'commits')
+    assert.equal(JSON.parse(atelier(directory, 'status', '--json')).workItemSource, 'commits')
     git(directory, 'switch', '-q', 'tec/TEC-8-y')
-    assert.equal(JSON.parse(atelier(directory, 'status', '--json')).chantierSource, 'branch')
+    assert.equal(JSON.parse(atelier(directory, 'status', '--json')).workItemSource, 'branch')
     git(directory, 'switch', '-q', 'main')
-    assert.equal(JSON.parse(atelier(directory, 'status', '--json')).chantierSource, null)
+    assert.equal(JSON.parse(atelier(directory, 'status', '--json')).workItemSource, null)
   })
 
   it('status et le hook de démarrage signalent un chantier déduit des commits [TEC-6 AC-6]', () => {
@@ -182,9 +182,9 @@ describe('default branch resolved through origin/HEAD', () => {
     const directory = makeRepositoryWithOrigin()
     git(directory, 'remote', 'set-head', 'origin', 'main')
     git(directory, 'switch', '-q', '-c', 'claude/x', 'main')
-    addChantierSpec(directory, 'TEC-9', 'x')
-    const { chantier, source } = activeChantier(directory, config)
-    assert.equal(chantier?.id, 'TEC-9')
+    addWorkItemSpec(directory, 'TEC-9', 'x')
+    const { workItem, source } = activeWorkItem(directory, config)
+    assert.equal(workItem?.id, 'TEC-9')
     assert.equal(source, 'commits')
   })
 
@@ -195,17 +195,17 @@ describe('default branch resolved through origin/HEAD', () => {
 
     git(directory, 'switch', '-q', 'develop')
     assert.deepEqual(
-      (({ chantier, source }) => ({ chantier, source }))(activeChantier(directory, config)),
-      { chantier: null, source: null },
+      (({ workItem, source }) => ({ workItem, source }))(activeWorkItem(directory, config)),
+      { workItem: null, source: null },
     )
 
     git(directory, 'switch', '-q', '-c', 'claude/empty', 'develop')
-    assert.equal(activeChantier(directory, config).chantier, null, 'la base est origin/develop, pas origin/main')
+    assert.equal(activeWorkItem(directory, config).workItem, null, 'la base est origin/develop, pas origin/main')
 
     git(directory, 'switch', '-q', '-c', 'claude/x', 'develop')
-    addChantierSpec(directory, 'TEC-9', 'x')
-    const { chantier, source } = activeChantier(directory, config)
-    assert.equal(chantier?.id, 'TEC-9')
+    addWorkItemSpec(directory, 'TEC-9', 'x')
+    const { workItem, source } = activeWorkItem(directory, config)
+    assert.equal(workItem?.id, 'TEC-9')
     assert.equal(source, 'commits')
   })
 
@@ -240,21 +240,21 @@ describe('default branch resolved through origin/HEAD', () => {
   it('une branche non conforme sans commit propre n’a pas de chantier [TEC-6 AC-9]', () => {
     const directory = makeDeductionRepository()
     git(directory, 'switch', '-q', '-c', 'claude/empty', 'main')
-    const { branch, chantier, source } = activeChantier(directory, config)
+    const { branch, workItem, source } = activeWorkItem(directory, config)
     assert.equal(branch, 'claude/empty')
-    assert.equal(chantier, null)
+    assert.equal(workItem, null)
     assert.equal(source, null)
   })
 })
 
 describe('EPIC identifiers', () => {
   it('next-id EPIC suit le compteur unique ; epic/EPIC-7-x et [EPIC-7] désignent EPIC-7 [FEAT-4 AC-6]', () => {
-    assert.equal(nextChantierId('EPIC', ['FEAT-12-x', '[BUG-421] FIX']), 'EPIC-422')
-    assert.equal(chantierIdFromText('epic/EPIC-7-x'), 'EPIC-7')
-    assert.equal(chantierIdFromCommitSubjects(['docs(work-items): [EPIC-7] plan']), 'EPIC-7')
-    const directory = makeChantiersRepository({ branches: { 'epic/EPIC-7-x': [{ id: 'EPIC-7' }] }, checkout: 'epic/EPIC-7-x' })
+    assert.equal(nextWorkItemId('EPIC', ['FEAT-12-x', '[BUG-421] FIX']), 'EPIC-422')
+    assert.equal(workItemIdFromText('epic/EPIC-7-x'), 'EPIC-7')
+    assert.equal(workItemIdFromCommitSubjects(['docs(work-items): [EPIC-7] plan']), 'EPIC-7')
+    const directory = makeWorkItemsRepository({ branches: { 'epic/EPIC-7-x': [{ id: 'EPIC-7' }] }, checkout: 'epic/EPIC-7-x' })
     assert.equal(atelier(directory, 'next-id', 'EPIC').trim(), 'EPIC-8')
-    assert.equal(JSON.parse(atelier(directory, 'status', '--json')).chantier.id, 'EPIC-7')
+    assert.equal(JSON.parse(atelier(directory, 'status', '--json')).workItem.id, 'EPIC-7')
   })
 })
 

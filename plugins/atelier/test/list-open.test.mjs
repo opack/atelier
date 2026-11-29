@@ -4,7 +4,7 @@ import { mkdirSync, realpathSync, rmSync, symlinkSync, writeFileSync } from 'nod
 import { join } from 'node:path'
 import { describe, it } from 'node:test'
 import {
-  atelierBin, chantierDirectoryOf, commitOnDay, git, listed, makeChantiersRepository, makeRepository, temporaryDirectory, writeChantier,
+  atelierBin, workItemDirectoryOf, commitOnDay, git, listed, makeWorkItemsRepository, makeRepository, temporaryDirectory, writeWorkItem,
 } from './helpers.mjs'
 
 // `atelier path` and `atelier open`: the absolute path of a chantier directory, the errors, the
@@ -27,13 +27,13 @@ const samePath = (actual, expected) => assert.equal(realpathSync(actual.trim()),
 
 describe('atelier path', () => {
   it('chemin absolu du dossier, identifiant sans casse, depuis un sous-dossier du projet [FEAT-35 AC-16]', () => {
-    const directory = makeChantiersRepository({ main: [{ id: 'FIX-18' }, { id: 'FIX-180' }] })
+    const directory = makeWorkItemsRepository({ main: [{ id: 'FIX-18' }, { id: 'FIX-180' }] })
     const subdirectory = join(directory, 'src', 'deep')
     mkdirSync(subdirectory, { recursive: true })
     for (const id of ['fix-18', 'FIX-18', 'Fix-18']) {
       const result = run(subdirectory, ['path', id], withoutProjectDirectory())
       assert.equal(result.status, 0, result.output)
-      samePath(result.stdout, chantierDirectoryOf(directory, 'FIX-18'))
+      samePath(result.stdout, workItemDirectoryOf(directory, 'FIX-18'))
     }
   })
 
@@ -49,7 +49,7 @@ describe('atelier path', () => {
 })
 
 describe('atelier path and atelier open: errors', () => {
-  const directory = makeChantiersRepository({
+  const directory = makeWorkItemsRepository({
     main: [{ id: 'FIX-18' }],
     branches: { 'feat/FEAT-40-x': [{ id: 'FEAT-40' }] },
   })
@@ -77,7 +77,7 @@ describe('atelier path and atelier open: errors', () => {
   }
 
   it('deux dossiers du même identifiant dans l’arbre courant : échec qui les nomme [FEAT-35 AC-17]', () => {
-    const duplicated = makeChantiersRepository({ main: [{ id: 'FIX-18' }] })
+    const duplicated = makeWorkItemsRepository({ main: [{ id: 'FIX-18' }] })
     mkdirSync(join(duplicated, 'docs', 'work-items', 'FIX-18-autre'))
     writeFileSync(join(duplicated, 'docs', 'work-items', 'FIX-18-autre', 'spec.md'), '---\nid: FIX-18\ntype: FIX\ntitle: Autre\nstatus: draft\n---\n')
     for (const command of ['path', 'open']) {
@@ -111,8 +111,8 @@ describe('file explorer per platform', () => {
 })
 
 describe('atelier open: fallback on the path', { skip: process.platform !== 'linux' && 'repli testé sous Linux seulement' }, () => {
-  const directory = makeChantiersRepository({ main: [{ id: 'FIX-18' }] })
-  const expected = realpathSync(chantierDirectoryOf(directory, 'FIX-18'))
+  const directory = makeWorkItemsRepository({ main: [{ id: 'FIX-18' }] })
+  const expected = realpathSync(workItemDirectoryOf(directory, 'FIX-18'))
 
   it('sans affichage : chemin absolu et raison, succès [FEAT-35 AC-19]', () => {
     const env = { ...process.env, CLAUDE_PROJECT_DIR: directory }
@@ -120,7 +120,7 @@ describe('atelier open: fallback on the path', { skip: process.platform !== 'lin
     delete env.WAYLAND_DISPLAY
     const result = run(directory, ['open', 'FIX-18'], env)
     assert.equal(result.status, 0, result.output)
-    assert.ok(result.output.includes(expected) || result.output.includes(chantierDirectoryOf(directory, 'FIX-18')), result.output)
+    assert.ok(result.output.includes(expected) || result.output.includes(workItemDirectoryOf(directory, 'FIX-18')), result.output)
     assert.match(result.output, /affichage/i)
   })
 
@@ -132,7 +132,7 @@ describe('atelier open: fallback on the path', { skip: process.platform !== 'lin
     delete env.WAYLAND_DISPLAY
     const result = run(directory, ['open', 'FIX-18'], env)
     assert.equal(result.status, 0, result.output)
-    assert.ok(result.output.includes(expected) || result.output.includes(chantierDirectoryOf(directory, 'FIX-18')), result.output)
+    assert.ok(result.output.includes(expected) || result.output.includes(workItemDirectoryOf(directory, 'FIX-18')), result.output)
     assert.match(result.output, /xdg-open/)
   })
 })
@@ -142,17 +142,17 @@ describe('atelier list: cases deferred from the reviews of slice 3', () => {
     const directory = temporaryDirectory('atelier-feat35-nogit-')
     mkdirSync(join(directory, '.claude'))
     writeFileSync(join(directory, '.claude', 'atelier.json'), JSON.stringify({ workItemsDir: 'docs/work-items' }))
-    writeChantier(directory, { id: 'FEAT-1' })
-    assert.deepEqual(listed(directory).map((chantier) => [chantier.id, chantier.location]), [['FEAT-1', null]])
+    writeWorkItem(directory, { id: 'FEAT-1' })
+    assert.deepEqual(listed(directory).map((workItem) => [workItem.id, workItem.location]), [['FEAT-1', null]])
   })
 
   it('la branche qui porte l’identifiant l’emporte sur une branche plus récente qui ne le porte pas [FEAT-35 AC-9]', () => {
     const directory = makeRepository('main')
     git(directory, 'switch', '-q', '-c', 'feat/FEAT-40-x')
-    writeChantier(directory, { id: 'FEAT-40', status: 'signed' })
+    writeWorkItem(directory, { id: 'FEAT-40', status: 'signed' })
     commitOnDay(directory, 1)
     git(directory, 'switch', '-q', '-c', 'essais')
-    writeChantier(directory, { id: 'FEAT-40', status: 'draft' })
+    writeWorkItem(directory, { id: 'FEAT-40', status: 'draft' })
     commitOnDay(directory, 5)
     git(directory, 'switch', '-q', 'main')
     const [feat] = listed(directory)
@@ -163,16 +163,16 @@ describe('atelier list: cases deferred from the reviews of slice 3', () => {
   it('sur une branche sans commit, les autres branches sont lues, y compris une branche nommée null [FEAT-35 AC-9]', () => {
     const directory = makeRepository('main')
     git(directory, 'switch', '-q', '-c', 'feat/FEAT-1-x')
-    writeChantier(directory, { id: 'FEAT-1' })
+    writeWorkItem(directory, { id: 'FEAT-1' })
     commitOnDay(directory, 1)
     git(directory, 'switch', '-q', '-c', 'null', 'main')
-    writeChantier(directory, { id: 'FEAT-2' })
+    writeWorkItem(directory, { id: 'FEAT-2' })
     commitOnDay(directory, 2)
     git(directory, 'switch', '-q', '--orphan', 'vide')
     rmSync(join(directory, 'docs'), { recursive: true, force: true })
     mkdirSync(join(directory, '.claude'), { recursive: true })
     writeFileSync(join(directory, '.claude', 'atelier.json'), JSON.stringify({ workItemsDir: 'docs/work-items' }))
-    const chantiers = listed(directory).map((chantier) => [chantier.id, chantier.location])
-    assert.deepEqual(chantiers, [['FEAT-1', 'feat/FEAT-1-x'], ['FEAT-2', 'null']])
+    const workItems = listed(directory).map((workItem) => [workItem.id, workItem.location])
+    assert.deepEqual(workItems, [['FEAT-1', 'feat/FEAT-1-x'], ['FEAT-2', 'null']])
   })
 })

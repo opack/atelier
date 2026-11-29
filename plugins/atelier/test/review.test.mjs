@@ -5,7 +5,7 @@ import { describe, it } from 'node:test'
 import { reviewCodeFiles, reviewProblems, reviewState, setReviewedRefusal } from '../lib/review.mjs'
 import { DEFAULT_CONFIG } from '../lib/common.mjs'
 import { amendmentsDiffer } from '../lib/spec.mjs'
-import { signedChantier, draftChantier, implementingChantier, signedTec, git, atelier, atelierRun, specData, planOf, threeSlices, makeSlicedRepository, commitFiles, headOf, commitSpec, setHeader, specFileText, atelierOk, atSliceTwo, implementedSlice } from './helpers.mjs'
+import { signedWorkItem, draftWorkItem, implementingWorkItem, signedTec, git, atelier, atelierRun, specData, planOf, threeSlices, makeSlicedRepository, commitFiles, headOf, commitSpec, setHeader, specFileText, atelierOk, atSliceTwo, implementedSlice } from './helpers.mjs'
 
 describe('review state', () => {
   const current = { reviewedCommit: 'a'.repeat(40), found: true, isAncestor: true, codeFilesSince: [], amendmentsChanged: false }
@@ -51,14 +51,14 @@ describe('review state', () => {
   })
 
   it('records a review only on a signed, committed chantier with frozen, unchanged tests', () => {
-    const clean = { chantier: signedTec, uncommittedCode: [], specUncommitted: false, changedTests: [] }
+    const clean = { workItem: signedTec, uncommittedCode: [], specUncommitted: false, changedTests: [] }
     assert.equal(setReviewedRefusal(clean), null)
-    assert.equal(setReviewedRefusal({ ...clean, chantier: implementingChantier }), null)
-    assert.match(setReviewedRefusal({ ...clean, chantier: draftChantier }), /pas signée/)
+    assert.equal(setReviewedRefusal({ ...clean, workItem: implementingWorkItem }), null)
+    assert.match(setReviewedRefusal({ ...clean, workItem: draftWorkItem }), /pas signée/)
     assert.match(setReviewedRefusal({ ...clean, uncommittedCode: ['src/a.ts'] }), /src\/a\.ts/)
     assert.match(setReviewedRefusal({ ...clean, specUncommitted: true }), /spec/)
-    assert.match(setReviewedRefusal({ ...clean, chantier: signedChantier }), /pas figés/)
-    assert.match(setReviewedRefusal({ ...clean, chantier: implementingChantier, changedTests: ['src/a.test.ts'] }), /a\.test\.ts/)
+    assert.match(setReviewedRefusal({ ...clean, workItem: signedWorkItem }), /pas figés/)
+    assert.match(setReviewedRefusal({ ...clean, workItem: implementingWorkItem, changedTests: ['src/a.test.ts'] }), /a\.test\.ts/)
   })
 })
 

@@ -1,10 +1,10 @@
 // Base of a chantier read from the project: `atelier base --parent <ID>` and the base shown by status.
 
-import { chantierBase, integrationRefChoice } from '../integration.mjs'
+import { workItemBase, integrationRefChoice } from '../integration.mjs'
 import { parseRelations } from '../relations.mjs'
 import { findProjectRoot, gitObjectExists, isAncestor, requireConfig } from './common.mjs'
 import { defaultBaseRef, defaultBranchName } from './identifiers.mjs'
-import { chantierIndex } from './relations.mjs'
+import { workItemIndex } from './relations.mjs'
 
 // ---------- Base of a chantier ----------
 
@@ -14,19 +14,19 @@ export function defaultBranchOf(projectRoot) {
   return base ? defaultBranchName(projectRoot, base) : null
 }
 
-// Base of a chantier whose parent is `parentId` (see chantierBase). The index of chantiers is only
+// Base of a chantier whose parent is `parentId` (see workItemBase). The index of chantiers is only
 // built for a chantier with a parent; `index` reuses one already built.
 export function baseOfParent(projectRoot, config, parentId, index = null) {
   const defaultBranch = defaultBranchOf(projectRoot)
   if (!parentId) {
     return { branch: defaultBranch, epic: null, warning: null }
   }
-  return chantierBase(index ?? chantierIndex(projectRoot, config), parentId, defaultBranch)
+  return workItemBase(index ?? workItemIndex(projectRoot, config), parentId, defaultBranch)
 }
 
 // Base of the active chantier, from the parent declared in its spec.
-export function chantierBaseOf(projectRoot, config, chantier, index = null) {
-  return baseOfParent(projectRoot, config, parseRelations(chantier?.spec?.data).parent[0] ?? null, index)
+export function workItemBaseOf(projectRoot, config, workItem, index = null) {
+  return baseOfParent(projectRoot, config, parseRelations(workItem?.spec?.data).parent[0] ?? null, index)
 }
 
 const REMOTE = 'origin'
@@ -40,8 +40,8 @@ function integrationRefs(projectRoot, branch) {
 // The integration branch imposed on the chantier by an ancestor EPIC, with its existing refs:
 // { branch, local, remote } (each ref full, or null); null when the chantier's base is the default
 // branch. Computed once per command and passed to baseRefOf and integrationRefsOf.
-export function integrationBranchOf(projectRoot, config, chantier, index = null) {
-  const base = chantierBaseOf(projectRoot, config, chantier, index)
+export function integrationBranchOf(projectRoot, config, workItem, index = null) {
+  const base = workItemBaseOf(projectRoot, config, workItem, index)
   return base.epic ? { branch: base.branch, ...integrationRefs(projectRoot, base.branch) } : null
 }
 

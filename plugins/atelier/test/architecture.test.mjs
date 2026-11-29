@@ -4,7 +4,7 @@ import { readFileSync } from 'node:fs'
 import { dirname, join, posix, relative, sep } from 'node:path'
 import { fileURLToPath } from 'node:url'
 import { mjsFiles } from './helpers.mjs'
-import { CHANTIER_TYPES } from '../lib/common.mjs'
+import { WORK_ITEM_TYPES } from '../lib/common.mjs'
 import { CRITERION_ID, FINAL_TAG } from '../lib/criteria.mjs'
 
 // Structural rules of lib/ and test/ (EPIC-17). The checks are plain functions of source texts, so
@@ -15,7 +15,7 @@ const pluginDirectory = join(dirname(fileURLToPath(import.meta.url)), '..')
 const MAX_LINES = 400
 // Criterion prefixes retired by TEC-37: a test name that still cites one is refused.
 const RETIRED_CRITERION_ID = /\b(?:CA|V)-\d+\b/
-const CHANTIER_ID = new RegExp(`\\b(?:${CHANTIER_TYPES.join('|')})-\\d+\\b`)
+const WORK_ITEM_ID = new RegExp(`\\b(?:${WORK_ITEM_TYPES.join('|')})-\\d+\\b`)
 
 // files: [{ path, text }] → paths over MAX_LINES lines (a final newline does not count as a line).
 function oversizedFiles(files) {
@@ -64,7 +64,7 @@ function testNames(source) {
 function nameProblems(source) {
   const problems = []
   for (const { kind, name } of testNames(source)) {
-    if (kind === 'describe' && CHANTIER_ID.test(name)) problems.push(`describe nommé d'après un chantier : « ${name} »`)
+    if (kind === 'describe' && WORK_ITEM_ID.test(name)) problems.push(`describe nommé d'après un chantier : « ${name} »`)
     else if (kind === 'test' && CRITERION_ID.test(name.replace(FINAL_TAG, ''))) {
       problems.push(`critère hors de l'étiquette finale [<ID> AC-n] : « ${name} »`)
     }

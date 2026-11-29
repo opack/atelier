@@ -35,28 +35,28 @@ describe('slice TDD in status and in the code of the slice', () => {
 
   it('status : codeCommitted d’une tranche sans TDD compte depuis slice_base, tests compris [FIX-20 AC-13]', () => {
     const directory = atSliceTwoWith({ tdd: 'yes', sliceTdd: 'no' })
-    assert.equal(status(directory).chantier.codeCommitted, false, 'seule la spec depuis le début de la tranche')
+    assert.equal(status(directory).workItem.codeCommitted, false, 'seule la spec depuis le début de la tranche')
     commitFiles(directory, { 'test/site.test.mjs': 'test\n' }, 'test: site')
-    assert.equal(status(directory).chantier.codeCommitted, true, 'un commit de tests')
+    assert.equal(status(directory).workItem.codeCommitted, true, 'un commit de tests')
   })
 
   it('status : codeCommitted d’une tranche TDD d’un chantier sans TDD compte depuis le gel, tests exclus [FIX-20 AC-13]', () => {
     const directory = atSliceTwoWith({ tdd: 'no', sliceTdd: 'yes' })
     commitFiles(directory, { 'test/two.test.mjs': 'test\n' }, 'test: two')
     setHeader(directory, 'FEAT-20', { tests_commit: shortHead(directory) })
-    assert.equal(status(directory).chantier.codeCommitted, false, 'seul le commit des tests')
+    assert.equal(status(directory).workItem.codeCommitted, false, 'seul le commit des tests')
     commitFiles(directory, { 'src/two.mjs': 'export const two = 2\n' }, 'feat: two')
-    assert.equal(status(directory).chantier.codeCommitted, true, 'code après le gel')
+    assert.equal(status(directory).workItem.codeCommitted, true, 'code après le gel')
   })
 
   it('status --json porte sliceTdd et le texte indique « TDD : oui » ou « TDD : non » pour la tranche [FIX-20 AC-14]', () => {
     for (const [sliceTdd, expected, label] of [['no', 'no', /TDD : non/], ['yes', 'yes', /TDD : oui/]]) {
       const directory = atSliceTwoWith({ tdd: 'yes', sliceTdd })
-      assert.equal(status(directory).chantier.sliceTdd, expected, sliceTdd)
+      assert.equal(status(directory).workItem.sliceTdd, expected, sliceTdd)
       assert.match(atelierOk(directory, 'status'), label, sliceTdd)
     }
     const undeclared = atSliceTwoWith({ tdd: 'yes', sliceTdd: '' })
-    assert.equal(status(undeclared).chantier.sliceTdd, null, 'slice_tdd vide')
+    assert.equal(status(undeclared).workItem.sliceTdd, null, 'slice_tdd vide')
   })
 })
 

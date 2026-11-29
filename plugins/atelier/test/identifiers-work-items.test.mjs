@@ -17,9 +17,9 @@ function repositoryWith(config, folder, specs, checkout = 'feat/FEAT-12-x') {
   const directory = makeRepository('main')
   writeFileSync(join(directory, '.claude', 'atelier.json'), JSON.stringify(config))
   for (const spec of specs) {
-    const chantierDirectory = join(directory, ...folder.split('/'), `${spec.id}-x`)
-    mkdirSync(chantierDirectory, { recursive: true })
-    writeFileSync(join(chantierDirectory, 'spec.md'), specText(spec))
+    const workItemDirectory = join(directory, ...folder.split('/'), `${spec.id}-x`)
+    mkdirSync(workItemDirectory, { recursive: true })
+    writeFileSync(join(workItemDirectory, 'spec.md'), specText(spec))
   }
   git(directory, 'add', '.')
   commit(directory, 'chore: chantiers')
@@ -30,8 +30,8 @@ function repositoryWith(config, folder, specs, checkout = 'feat/FEAT-12-x') {
 // Identifier of the active chantier whose spec was found (status names the branch's identifier even
 // when no spec matches it, with a null directory).
 function activeId(directory) {
-  const { chantier } = JSON.parse(atelier(directory, 'status', '--json'))
-  return chantier?.directory ? chantier.id : null
+  const { workItem } = JSON.parse(atelier(directory, 'status', '--json'))
+  return workItem?.directory ? workItem.id : null
 }
 
 const samePath = (actual, expected) => assert.equal(realpathSync(actual.trim()), realpathSync(expected))
@@ -39,10 +39,10 @@ const samePath = (actual, expected) => assert.equal(realpathSync(actual.trim()),
 describe('dossier des chantiers déclaré par workItemsDir', () => {
   it('atelier status trouve le chantier actif dans le dossier déclaré [TEC-39 AC-1]', () => {
     const directory = repositoryWith({ workItemsDir: DECLARED }, DECLARED, [{ id: 'FEAT-12', type: 'FEAT', tdd: 'yes' }])
-    const { chantier } = JSON.parse(atelier(directory, 'status', '--json'))
-    assert.equal(chantier?.id, 'FEAT-12')
-    assert.equal(chantier.title, 'Essai FEAT-12')
-    samePath(join(directory, chantier.directory ?? '?'), join(directory, 'suivi', 'items', 'FEAT-12-x'))
+    const { workItem } = JSON.parse(atelier(directory, 'status', '--json'))
+    assert.equal(workItem?.id, 'FEAT-12')
+    assert.equal(workItem.title, 'Essai FEAT-12')
+    samePath(join(directory, workItem.directory ?? '?'), join(directory, 'suivi', 'items', 'FEAT-12-x'))
   })
 
   it('sans clé workItemsDir, atelier lit docs/work-items [TEC-39 AC-1]', () => {
@@ -51,9 +51,9 @@ describe('dossier des chantiers déclaré par workItemsDir', () => {
   })
 
   it('la clé chantiersDir n’est plus lue : seul docs/work-items compte [TEC-39 AC-1]', () => {
-    const old = repositoryWith({ chantiersDir: 'docs/chantiers' }, 'docs/chantiers', [{ id: 'FEAT-12', type: 'FEAT', tdd: 'yes' }])
+    const old = repositoryWith({ 'chantiersDir': 'docs/chantiers' }, 'docs/chantiers', [{ id: 'FEAT-12', type: 'FEAT', tdd: 'yes' }])
     assert.equal(activeId(old), null)
-    const migrated = repositoryWith({ chantiersDir: 'docs/chantiers' }, 'docs/work-items', [{ id: 'FEAT-12', type: 'FEAT', tdd: 'yes' }])
+    const migrated = repositoryWith({ 'chantiersDir': 'docs/chantiers' }, 'docs/work-items', [{ id: 'FEAT-12', type: 'FEAT', tdd: 'yes' }])
     assert.equal(activeId(migrated), 'FEAT-12')
   })
 
@@ -65,7 +65,7 @@ describe('dossier des chantiers déclaré par workItemsDir', () => {
   it('atelier list et atelier path lisent le dossier déclaré [TEC-39 AC-1]', () => {
     const directory = repositoryWith({ workItemsDir: DECLARED }, DECLARED, [{ id: 'FIX-18', type: 'FIX', tdd: 'yes' }], 'claude/x')
     const listed = JSON.parse(atelier(directory, 'list', '--json'))
-    assert.deepEqual(listed.map((chantier) => chantier.id), ['FIX-18'])
+    assert.deepEqual(listed.map((workItem) => workItem.id), ['FIX-18'])
     samePath(atelier(directory, 'path', 'FIX-18'), join(directory, 'suivi', 'items', 'FIX-18-x'))
   })
 

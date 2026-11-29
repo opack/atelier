@@ -6,7 +6,7 @@ import path, { join } from 'node:path'
 import { after } from 'node:test'
 import { fileURLToPath } from 'node:url'
 import { DEFAULT_CONFIG, parseFrontMatter, setFrontMatterValues } from '../lib/common.mjs'
-import { chantierIdFromText } from '../lib/identifiers.mjs'
+import { workItemIdFromText } from '../lib/identifiers.mjs'
 import { decideWrite } from '../lib/write-guard.mjs'
 
 const templatesDirectory = fileURLToPath(new URL('../templates/', import.meta.url))
@@ -18,13 +18,13 @@ function template(name) {
     .replaceAll('{{DATE}}', '2026-11-09')
 }
 
-const signedChantier = { id: 'FEAT-12', directory: '/p/docs/work-items/FEAT-12-x', spec: { data: { status: 'signed', type: 'FEAT', tdd: 'yes' } }, files: ['spec.md'] }
-const draftChantier = { ...signedChantier, spec: { data: { status: 'draft', type: 'FEAT', tdd: 'yes' } } }
-const implementingChantier = { ...signedChantier, spec: { data: { status: 'signed', type: 'FEAT', tdd: 'yes', tests_commit: 'abc1234' } } }
-const signedTec = { ...signedChantier, id: 'TEC-3', spec: { data: { status: 'signed', type: 'TEC', tdd: 'no' } } }
+const signedWorkItem = { id: 'FEAT-12', directory: '/p/docs/work-items/FEAT-12-x', spec: { data: { status: 'signed', type: 'FEAT', tdd: 'yes' } }, files: ['spec.md'] }
+const draftWorkItem = { ...signedWorkItem, spec: { data: { status: 'draft', type: 'FEAT', tdd: 'yes' } } }
+const implementingWorkItem = { ...signedWorkItem, spec: { data: { status: 'signed', type: 'FEAT', tdd: 'yes', tests_commit: 'abc1234' } } }
+const signedTec = { ...signedWorkItem, id: 'TEC-3', spec: { data: { status: 'signed', type: 'TEC', tdd: 'no' } } }
 
 function decide(overrides) {
-  return decideWrite({ relativePath: 'src/app.ts', toolName: 'Edit', config: DEFAULT_CONFIG, chantier: signedChantier, bypass: null, existingSpec: null, ...overrides })
+  return decideWrite({ relativePath: 'src/app.ts', toolName: 'Edit', config: DEFAULT_CONFIG, workItem: signedWorkItem, bypass: null, existingSpec: null, ...overrides })
 }
 
 const atelierBin = fileURLToPath(new URL('../bin/atelier', import.meta.url))
@@ -78,33 +78,33 @@ function specText({ id, type = id.split('-')[0], status = 'signed', tdd = 'no', 
   return `---\n${Object.entries(header).map(([key, value]) => `${key}: ${value}`).join('\n')}\n---\n\n# ${id}\n\n${body}`
 }
 
-function chantierDirectoryOf(directory, id) {
+function workItemDirectoryOf(directory, id) {
   return join(directory, 'docs', 'work-items', `${id}-x`)
 }
 
 // Writes `docs/work-items/<id>-x/spec.md` (and the extra `files`), returns the spec path.
-function writeChantier(directory, { files = {}, ...spec }) {
-  const chantierDirectory = chantierDirectoryOf(directory, spec.id)
-  mkdirSync(chantierDirectory, { recursive: true })
-  writeFileSync(join(chantierDirectory, 'spec.md'), specText(spec))
+function writeWorkItem(directory, { files = {}, ...spec }) {
+  const workItemDirectory = workItemDirectoryOf(directory, spec.id)
+  mkdirSync(workItemDirectory, { recursive: true })
+  writeFileSync(join(workItemDirectory, 'spec.md'), specText(spec))
   for (const [name, content] of Object.entries(files)) {
-    writeFileSync(join(chantierDirectory, name), content)
+    writeFileSync(join(workItemDirectory, name), content)
   }
-  return join(chantierDirectory, 'spec.md')
+  return join(workItemDirectory, 'spec.md')
 }
 
 // `main` holds the merged chantiers; each entry of `branches` is a branch created from main with
 // its own chantiers committed; `checkout` is the branch left checked out.
-function makeChantiersRepository({ main = [], branches = {}, checkout = 'main' }) {
+function makeWorkItemsRepository({ main = [], branches = {}, checkout = 'main' }) {
   const directory = makeRepository('main')
-  main.forEach((spec) => writeChantier(directory, spec))
+  main.forEach((spec) => writeWorkItem(directory, spec))
   git(directory, 'add', '.')
   commit(directory, 'chore: chantiers')
   for (const [branch, specs] of Object.entries(branches)) {
     git(directory, 'switch', '-q', '-c', branch, 'main')
-    specs.forEach((spec) => writeChantier(directory, spec))
+    specs.forEach((spec) => writeWorkItem(directory, spec))
     git(directory, 'add', '.')
-    commit(directory, `docs(work-items): [${chantierIdFromText(branch)}] spec`)
+    commit(directory, `docs(work-items): [${workItemIdFromText(branch)}] spec`)
   }
   git(directory, 'switch', '-q', checkout)
   return directory
@@ -120,7 +120,7 @@ function atelierRun(directory, ...cliArguments) {
 }
 
 function specData(directory, id) {
-  return parseFrontMatter(readFileSync(join(chantierDirectoryOf(directory, id), 'spec.md'), 'utf8')).data
+  return parseFrontMatter(readFileSync(join(workItemDirectoryOf(directory, id), 'spec.md'), 'utf8')).data
 }
 
 // Asserts that one line of `output` matches every pattern.
@@ -139,8 +139,8 @@ function planOf(numbers) {
 }
 const threeSlices = planOf([1, 2, 3])
 
-// Pure chantier object, as readChantier returns it (plan text in `plan`).
-function slicedChantier(data = {}, { plan = threeSlices, type = 'FEAT', tdd = 'yes' } = {}) {
+// Pure chantier object, as readWorkItem returns it (plan text in `plan`).
+function slicedWorkItem(data = {}, { plan = threeSlices, type = 'FEAT', tdd = 'yes' } = {}) {
   return {
     id: `${type}-20`,
     directory: `/p/docs/work-items/${type}-20-x`,
@@ -154,7 +154,7 @@ function slicedChantier(data = {}, { plan = threeSlices, type = 'FEAT', tdd = 'y
 function makeSlicedRepository({ id = 'FEAT-20', tdd = 'yes', plan = threeSlices, header = {} } = {}) {
   const directory = makeRepository('main')
   git(directory, 'switch', '-q', '-c', `${id.split('-')[0].toLowerCase()}/${id}-x`)
-  writeChantier(directory, { id, tdd, relations: header, files: plan === null ? {} : { 'plan.md': plan } })
+  writeWorkItem(directory, { id, tdd, relations: header, files: plan === null ? {} : { 'plan.md': plan } })
   git(directory, 'add', '-A')
   commit(directory, `docs(work-items): [${id}] spec`)
   return directory
@@ -186,13 +186,13 @@ function commitSpec(directory) {
 
 // Sets spec header fields by hand (as the user would) and commits the spec.
 function setHeader(directory, id, values) {
-  const specPath = join(chantierDirectoryOf(directory, id), 'spec.md')
+  const specPath = join(workItemDirectoryOf(directory, id), 'spec.md')
   writeFileSync(specPath, setFrontMatterValues(readFileSync(specPath, 'utf8'), values))
   commitSpec(directory)
 }
 
 function specFileText(directory, id) {
-  return readFileSync(join(chantierDirectoryOf(directory, id), 'spec.md'), 'utf8')
+  return readFileSync(join(workItemDirectoryOf(directory, id), 'spec.md'), 'utf8')
 }
 
 function atelierOk(directory, ...cliArguments) {
@@ -228,7 +228,7 @@ function implementedSlice({ slice, plan = threeSlices, tdd = 'yes', extra = {} }
 }
 
 // A review.md with the given sections: { title, blocking: [[point, file, treatment]], discuss: [...] }.
-function revueOf(sections) {
+function reviewTextOf(sections) {
   const table = (rows) => ['| Point | Fichier | Traitement |', '|---|---|---|', ...rows.map((cells) => `| ${cells.join(' | ')} |`)].join('\n')
   const body = sections.map(({ title, blocking = [], discuss = [] }) =>
     `## ${title}\n- Commit revu : abc1234\n\n### Bloquant\n${table(blocking)}\n\n### À discuter\n${table(discuss)}\n\n- Bilan de la revue : ok\n`)
@@ -237,11 +237,11 @@ function revueOf(sections) {
 
 export {
   template,
-  signedChantier, draftChantier, implementingChantier, signedTec, decide,
+  signedWorkItem, draftWorkItem, implementingWorkItem, signedTec, decide,
   atelierBin, temporaryDirectory, git, commit, makeRepository, atelier,
-  completeBodies, specText, chantierDirectoryOf, writeChantier, makeChantiersRepository, atelierRun, specData, assertLine, epicPlan,
-  planOf, threeSlices, slicedChantier, makeSlicedRepository, commitFiles, headOf, commitSpec, setHeader, specFileText, atelierOk, atSliceTwo, implementedSlice,
-  revueOf,
+  completeBodies, specText, workItemDirectoryOf, writeWorkItem, makeWorkItemsRepository, atelierRun, specData, assertLine, epicPlan,
+  planOf, threeSlices, slicedWorkItem, makeSlicedRepository, commitFiles, headOf, commitSpec, setHeader, specFileText, atelierOk, atSliceTwo, implementedSlice,
+  reviewTextOf,
 }
 
 // `atelier list --json <arguments>`: the listed chantiers, and their identifiers in order.
@@ -250,7 +250,7 @@ function listed(directory, ...cliArguments) {
 }
 
 function listedIds(directory, ...cliArguments) {
-  return listed(directory, ...cliArguments).map((chantier) => chantier.id)
+  return listed(directory, ...cliArguments).map((workItem) => workItem.id)
 }
 
 export { listed, listedIds }

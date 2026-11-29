@@ -1,14 +1,14 @@
 import assert from 'node:assert/strict'
 import { describe, it } from 'node:test'
-import { chantierBase } from '../lib/integration.mjs'
+import { workItemBase } from '../lib/integration.mjs'
 import { integrationRefChoice } from '../lib/integration.mjs'
-import { buildChantierIndex } from '../lib/relations.mjs'
+import { buildWorkItemIndex } from '../lib/relations.mjs'
 import { checkSpec } from '../lib/spec.mjs'
-import { git, commit, makeRepository, atelier, atelierRun, specText, writeChantier, makeChantiersRepository } from './helpers.mjs'
+import { git, commit, makeRepository, atelier, atelierRun, specText, writeWorkItem, makeWorkItemsRepository } from './helpers.mjs'
 
 // Index of chantiers in the current tree, each one { id, data } with its directory `<id>-demo`.
 function indexOf(headers) {
-  return buildChantierIndex(headers.map(({ id, ...data }) => ({
+  return buildWorkItemIndex(headers.map(({ id, ...data }) => ({
     id,
     directory: `${id}-demo`,
     data: { id, type: id.split('-')[0], status: 'signed', ...data },
@@ -47,14 +47,14 @@ describe('base of a chantier', () => {
       { id: 'FEAT-3', rel_parent: 'EPIC-2' },
       { id: 'FEAT-4' },
     ])
-    assert.deepEqual(chantierBase(index, null, 'main'), { branch: 'main', epic: null, warning: null })
-    assert.deepEqual(chantierBase(index, 'EPIC-2', 'main'), { branch: 'main', epic: null, warning: null })
-    assert.deepEqual(chantierBase(index, 'EPIC-1', null), { branch: null, epic: null, warning: null }, 'branche par défaut inconnue')
+    assert.deepEqual(workItemBase(index, null, 'main'), { branch: 'main', epic: null, warning: null })
+    assert.deepEqual(workItemBase(index, 'EPIC-2', 'main'), { branch: 'main', epic: null, warning: null })
+    assert.deepEqual(workItemBase(index, 'EPIC-1', null), { branch: null, epic: null, warning: null }, 'branche par défaut inconnue')
   })
 
   it('enfant direct d’un EPIC à l’option : sa branche d’intégration, déduite de son dossier [FEAT-21 AC-4]', () => {
     const index = indexOf([{ id: 'EPIC-1', integration_branch: 'yes' }, { id: 'FEAT-2', rel_parent: 'EPIC-1' }])
-    assert.deepEqual(chantierBase(index, 'EPIC-1', 'main'), { branch: 'epic/EPIC-1-demo', epic: 'EPIC-1', warning: null })
+    assert.deepEqual(workItemBase(index, 'EPIC-1', 'main'), { branch: 'epic/EPIC-1-demo', epic: 'EPIC-1', warning: null })
   })
 
   it('EPIC imbriqués : l’EPIC à l’option le plus proche impose sa branche ; un EPIC n’est pas son propre ancêtre [FEAT-21 AC-5]', () => {
@@ -66,10 +66,10 @@ describe('base of a chantier', () => {
       { id: 'FEAT-5', rel_parent: 'EPIC-2' },
       { id: 'FEAT-6', rel_parent: 'EPIC-3' },
     ])
-    assert.equal(chantierBase(index, 'EPIC-2', 'main').branch, 'epic/EPIC-1-demo', 'enfant d’un sous-EPIC sans l’option')
-    assert.deepEqual(chantierBase(index, 'EPIC-3', 'main'), { branch: 'epic/EPIC-3-demo', epic: 'EPIC-3', warning: null }, 'enfant d’un sous-EPIC à l’option')
-    assert.deepEqual(chantierBase(index, 'EPIC-1', 'main'), { branch: 'epic/EPIC-1-demo', epic: 'EPIC-1', warning: null }, 'EPIC-3 lui-même : la base de son parent')
-    assert.deepEqual(chantierBase(index, null, 'main'), { branch: 'main', epic: null, warning: null }, 'EPIC-4 lui-même, sans parent')
+    assert.equal(workItemBase(index, 'EPIC-2', 'main').branch, 'epic/EPIC-1-demo', 'enfant d’un sous-EPIC sans l’option')
+    assert.deepEqual(workItemBase(index, 'EPIC-3', 'main'), { branch: 'epic/EPIC-3-demo', epic: 'EPIC-3', warning: null }, 'enfant d’un sous-EPIC à l’option')
+    assert.deepEqual(workItemBase(index, 'EPIC-1', 'main'), { branch: 'epic/EPIC-1-demo', epic: 'EPIC-1', warning: null }, 'EPIC-3 lui-même : la base de son parent')
+    assert.deepEqual(workItemBase(index, null, 'main'), { branch: 'main', epic: null, warning: null }, 'EPIC-4 lui-même, sans parent')
   })
 
   it('parent introuvable ou cycle rel_parent : la branche par défaut et un avertissement', () => {
@@ -79,10 +79,10 @@ describe('base of a chantier', () => {
       { id: 'EPIC-10', integration_branch: 'no', rel_parent: 'EPIC-11' },
       { id: 'EPIC-11', integration_branch: 'no', rel_parent: 'EPIC-10' },
     ])
-    const missing = chantierBase(index, 'EPIC-9', 'main')
+    const missing = workItemBase(index, 'EPIC-9', 'main')
     assert.equal(missing.branch, 'main')
     assert.match(missing.warning ?? '', /EPIC-9/)
-    const cycle = chantierBase(index, 'EPIC-10', 'main')
+    const cycle = workItemBase(index, 'EPIC-10', 'main')
     assert.equal(cycle.branch, 'main')
     assert.match(cycle.warning ?? '', /cycle/)
   })
@@ -94,33 +94,33 @@ describe('base shown by the commands', () => {
   // main without the EPIC; the EPIC (with `header`) on its integration branch; FEAT-2, child of
   // EPIC-1, on its own branch started from the integration branch.
   function epicRepository(header) {
-    const directory = makeChantiersRepository({ main: [], branches: { [epicBranch]: [{ id: 'EPIC-1', relations: header }] } })
+    const directory = makeWorkItemsRepository({ main: [], branches: { [epicBranch]: [{ id: 'EPIC-1', relations: header }] } })
     git(directory, 'switch', '-q', '-c', 'feat/FEAT-2-x', epicBranch)
-    writeChantier(directory, { id: 'FEAT-2', status: 'draft', tdd: 'yes', relations: { rel_parent: 'EPIC-1' } })
+    writeWorkItem(directory, { id: 'FEAT-2', status: 'draft', tdd: 'yes', relations: { rel_parent: 'EPIC-1' } })
     git(directory, 'add', '-A')
     commit(directory, 'docs(work-items): [FEAT-2] spec draft')
     return directory
   }
-  const statusOf = (directory) => JSON.parse(atelier(directory, 'status', '--json')).chantier
+  const statusOf = (directory) => JSON.parse(atelier(directory, 'status', '--json')).workItem
 
   it('status --json expose la branche par défaut sans EPIC à l’option, null si elle est inconnue [FEAT-21 AC-1]', () => {
-    const plain = makeChantiersRepository({ main: [], branches: { 'feat/FEAT-2-x': [{ id: 'FEAT-2', status: 'draft', tdd: 'yes' }] }, checkout: 'feat/FEAT-2-x' })
+    const plain = makeWorkItemsRepository({ main: [], branches: { 'feat/FEAT-2-x': [{ id: 'FEAT-2', status: 'draft', tdd: 'yes' }] }, checkout: 'feat/FEAT-2-x' })
     assert.equal(statusOf(plain).baseBranch, 'main')
     assert.equal(statusOf(plain).baseEpic, null)
     const withoutOption = epicRepository({ integration_branch: 'no' })
     assert.equal(statusOf(withoutOption).baseBranch, 'main')
     const unknown = makeRepository('trunk')
     git(unknown, 'switch', '-q', '-c', 'feat/FEAT-2-x')
-    writeChantier(unknown, { id: 'FEAT-2', status: 'draft', tdd: 'yes' })
+    writeWorkItem(unknown, { id: 'FEAT-2', status: 'draft', tdd: 'yes' })
     git(unknown, 'add', '-A')
     commit(unknown, 'docs(work-items): [FEAT-2] spec draft')
     assert.equal(statusOf(unknown).baseBranch, null)
   })
 
   it('status --json d’un enfant expose la branche d’intégration et l’EPIC qui l’impose [FEAT-21 AC-4]', () => {
-    const chantier = statusOf(epicRepository({ integration_branch: 'yes' }))
-    assert.equal(chantier.baseBranch, epicBranch)
-    assert.equal(chantier.baseEpic, 'EPIC-1')
+    const workItem = statusOf(epicRepository({ integration_branch: 'yes' }))
+    assert.equal(workItem.baseBranch, epicBranch)
+    assert.equal(workItem.baseEpic, 'EPIC-1')
   })
 
   it('base --parent, depuis la branche par défaut où la spec de l’EPIC n’existe pas [FEAT-21 AC-4]', () => {
@@ -143,10 +143,10 @@ describe('base shown by the commands', () => {
 
 describe('base of an EPIC with an integration branch, shown by status', () => {
   it('sur sa propre branche, un EPIC à l’option a pour base celle de son parent, pas sa branche [FEAT-21 AC-5]', () => {
-    const directory = makeChantiersRepository({ main: [], branches: { 'epic/EPIC-1-x': [{ id: 'EPIC-1', relations: { integration_branch: 'yes' } }] }, checkout: 'epic/EPIC-1-x' })
-    const chantier = JSON.parse(atelier(directory, 'status', '--json')).chantier
-    assert.equal(chantier.baseBranch, 'main')
-    assert.equal(chantier.baseEpic, null)
+    const directory = makeWorkItemsRepository({ main: [], branches: { 'epic/EPIC-1-x': [{ id: 'EPIC-1', relations: { integration_branch: 'yes' } }] }, checkout: 'epic/EPIC-1-x' })
+    const workItem = JSON.parse(atelier(directory, 'status', '--json')).workItem
+    assert.equal(workItem.baseBranch, 'main')
+    assert.equal(workItem.baseEpic, null)
   })
 })
 
