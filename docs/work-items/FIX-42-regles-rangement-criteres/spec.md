@@ -14,6 +14,7 @@ tests_commit:
 slice: chantier
 slice_base: 2668325021e9205bb36375a2714e225cc52cb698
 last_slice: 3
+reviewed_commit: 70690b7482f825f8557d5f99167b83a3106f9ef2
 ---
 
 # FIX-42 Règles de rangement des tests et du code, critères des TEC et REF

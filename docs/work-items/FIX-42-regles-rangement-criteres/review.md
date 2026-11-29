@@ -102,3 +102,22 @@ Traitement d'un point, la cellule commence par l'un de ces mots-clés : corrigé
 | RD20. Une phrase du site tutoie, recopiée de la consigne de l'agent | site/cycle/implementation.md:34 | corrigé (2668325) |
 
 - Bilan de la revue : corrections RD11 à RD18 vérifiées ; 652 tests verts ; site compilé ; deux points causés par la correction.
+
+## Revue 1 : chantier : 2026-11-30
+- Commit revu : 2db2cc6
+- Base : d9932f4
+
+### Bloquant
+| Point | Fichier | Traitement |
+|---|---|---|
+| Aucun | | |
+
+### À discuter
+| Point | Fichier | Traitement |
+|---|---|---|
+| RD21. La règle « grossit au-delà de 400 lignes » s'écarte de l'AC-4 d'EPIC-17 sans que l'écart soit consigné | plugins/atelier/agents/reviewer.md:30 | corrigé (70690b7) : écart assumé consigné dans decisions.md, à reprendre au bilan et à la clôture d'EPIC-17 |
+| RD22. `overfit-checker` signale comme non couvert par les tests un critère que la spec dit vérifié hors test | plugins/atelier/agents/overfit-checker.md:19 | reporté (« Dette et suites » du bilan) : hors du périmètre signé, avec `close/SKILL.md` (« le test qui le couvre ») ; faux positif bruyant ; choix de Didier |
+| RD23. Le plan attribue encore à `docs-placement.test.mjs` les AC-4 à AC-6 et oublie les fichiers ajoutés par les amendements | docs/work-items/FIX-42-regles-rangement-criteres/plan.md:15 | corrigé (70690b7) |
+| RD24. « S'il faudrait » dans deux consignes livrées | plugins/atelier/agents/implementer.md:32, plugins/atelier/skills/build/SKILL.md:71 | corrigé (4692540) |
+
+- Bilan de la revue : AC-1 à AC-7 couverts ; 652 tests verts ; site compilé ; `claude plugin validate` passe pour la marketplace et le plugin. Remarques pour FEAT-43 transmises à son fil (tension de write-tests et du site avec le gel, exemption des tests déplacés déjà dans la grille du reviewer). Note de version à écrire dans la PR.
