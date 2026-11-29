@@ -27,7 +27,7 @@ Cadrage avec Didier (fil « Ne plus oublier les suites des chantiers », 2026-11
 Questions si manquant : qu'est-ce qui est hors périmètre ? Quelle est la plus petite version utile ? -->
 
 - **Deux sections dans le bilan** au lieu de « Dette et suites » : « Dette assumée » (limites, raccourcis, trous de couverture : rien à suivre) et « Suites » (travail à faire ou vérification à faire plus tard). Le ménage ponctuel (branche à supprimer, montée de version) n'est ni l'un ni l'autre : il se fait avant la clôture.
-- **Une suite a un identifiant** `F1`, `F2`… (F = Follow-up), numéroté à partir de 1 dans chaque bilan, écrit en tête de son élément de liste : `- F1 : …`. Hors de son bilan, on la cite en entier : `FIX-22/F1`.
+- **Une suite a un identifiant** `F1`, `F2`, etc. (F = Follow-up), numéroté à partir de 1 dans chaque bilan, écrit en tête de son élément de liste : `- F1 : …`. Hors de son bilan, on la cite en entier : `FIX-22/F1`.
 - **Une suite se ferme de deux façons** :
   - par un chantier qui la cite dans son en-tête : `rel_origin: FIX-22/F1` (plusieurs suites ou chantiers séparés par des virgules, comme aujourd'hui) ; tant que ce chantier n'est pas `done`, la suite est « en cours » ;
   - par une ligne ajoutée sous la suite dans le bilan, seul ajout permis dans un bilan clos : `  - écartée le AAAA-MM-JJ : <raison>` (on ne la fera pas) ou `  - faite le AAAA-MM-JJ : <constat>` (vérification faite, ou travail fait sans chantier qui la cite).
