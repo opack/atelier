@@ -46,3 +46,21 @@ Traitement d'un point, la cellule commence par l'un de ces mots-clés : corrigé
 | RD10. site/cycle/implementation.md et l'accord du README mal alignés | site/cycle/implementation.md:34 | corrigé (8189c7f) |
 
 - Bilan de la revue : AC-6 et AC-7 couverts ; points de documentation et de tests corrigés.
+
+## Revue 2 : tranche 2 : 2026-11-29
+- Commit revu : 0e571d8
+- Base : cad1859
+- Corrections depuis la revue 1 : 8189c7f
+
+### Bloquant
+| Point | Fichier | Traitement |
+|---|---|---|
+| Aucun | | |
+
+### À discuter
+| Point | Fichier | Traitement |
+|---|---|---|
+| RD11. Le nettoyage d'un import « dans une tranche TDD : non » contredit la consigne de build | plugins/atelier/skills/write-tests/SKILL.md:35 | corrigé (0ef7c0b) : seule la réouverture est gardée |
+| RD12. decisions.md situe encore les tests d'AC-6 et AC-7 dans tdd-freeze.test.mjs | docs/work-items/FEAT-43-gel-test-deplace/decisions.md | corrigé (0ef7c0b) |
+
+- Bilan de la revue : RD6 à RD10 corrigés et vérifiés ; deux points de cohérence nés des corrections.
