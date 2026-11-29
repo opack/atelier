@@ -8,6 +8,7 @@ created_at: 2026-11-29
 signed_by: Opack
 signed_at: 2026-11-29
 rel_depends_on: FIX-42
+slice_tdd: yes
 ---
 
 # FEAT-45 Suivre les suites des chantiers
