@@ -183,7 +183,8 @@ function ranges(text, pattern) {
 
 function compareComments(table) {
   let problems = 0
-  const keys = Object.keys(table.identifiers).filter(isCommentKey)
+  // An entry kept as the old name between quotes (arbitrated legacy key) is not an old identifier.
+  const keys = Object.keys(table.identifiers).filter((key) => isCommentKey(key) && table.identifiers[key] !== `'${key}'`)
   const keyPattern = keys.length ? new RegExp(`(?<![\\p{L}\\p{N}_$])(?:${keys.map((key) => key.replace(/[$]/g, '\\$&')).join('|')})(?![\\p{L}\\p{N}_$])`, 'gu') : null
   for (const file of scopeFiles()) {
     for (const token of readTokens(readFileSync(file, 'utf8'))) {

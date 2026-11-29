@@ -1,6 +1,9 @@
 import { describe, it } from 'node:test'
 import assert from 'node:assert/strict'
-import { readSource } from './helpers.mjs'
+import { readSource, mjsFiles } from './helpers.mjs'
+import { readFileSync } from 'node:fs'
+import { basename, dirname, join, relative, sep } from 'node:path'
+import { fileURLToPath } from 'node:url'
 
 // English identifiers rule (REF-41): the code uses no French domain word as an identifier.
 // This file holds the finder; the scan of the whole repository comes with a later slice.
@@ -59,5 +62,35 @@ describe('identifiants français dans le code', () => {
   it('ne relève pas les faux amis dont le segment n’est pas exactement le mot [REF-41 AC-1]', () => {
     assert.deepEqual(found('revuew; bilanguage; tranchet; unbilan; xchantier; preview; review; reviewer'), [])
     assert.deepEqual(found('const rebilan = 1; mychantier(); chantierX; Tranchee'), ['chantierX'])
+  })
+})
+
+// File names: a segment of the name (split at `-` and `.` too) that is a French word.
+const hasFrenchName = (fileName) => fileName.split(/[-.]/).some((part) => segments(part).some(isFrenchSegment))
+
+const pluginDirectory = join(dirname(fileURLToPath(import.meta.url)), '..')
+const scanned = [
+  ...['lib', 'test'].flatMap((folder) => mjsFiles(join(pluginDirectory, folder))),
+  join(pluginDirectory, 'bin', 'atelier'),
+]
+
+describe('identifiants et noms de fichiers du plugin', () => {
+  it('relève un nom de fichier qui contient un mot français [REF-41 AC-2]', () => {
+    assert.equal(hasFrenchName('chantier-facts.mjs'), true)
+    assert.equal(hasFrenchName('review-revue.test.mjs'), true)
+    assert.equal(hasFrenchName('work-item-facts.mjs'), false)
+    assert.equal(hasFrenchName('preview.mjs'), false)
+  })
+
+  it('n’a aucun identifiant ni nom de fichier français dans lib/, lib/cli/, test/ et bin/atelier [REF-41 AC-2]', () => {
+    const problems = scanned.flatMap((path) => {
+      const name = relative(pluginDirectory, path).split(sep).join('/')
+      const source = readFileSync(path, 'utf8')
+      // A shebang is neutralized, same length, as the other architecture tests do.
+      const found = frenchIdentifiers(source.startsWith('#!') ? `//${source.slice(2)}` : source)
+        .map(({ identifier, line }) => `${name}:${line}: ${identifier}`)
+      return hasFrenchName(basename(path)) ? [`${name}: nom de fichier`, ...found] : found
+    })
+    assert.deepEqual(problems, [])
   })
 })

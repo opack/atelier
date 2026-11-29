@@ -11,7 +11,7 @@ import { fileURLToPath } from 'node:url'
 
 const pluginDirectory = join(dirname(fileURLToPath(import.meta.url)), '..')
 const repositoryDirectory = join(pluginDirectory, '..', '..')
-const OLD_NAMES = ['revue.md', 'bilan.md', 'docs/chantiers', 'chantiersDir', 'docs(chantiers)', 'template revue', 'template bilan']
+const OLD_NAMES = ['revue.md', 'bilan.md', 'docs/chantiers', 'chantiersDir', 'docs(chantiers)', 'template revue', 'template bilan', 'chantierSource']
 const SEARCHED = ['lib', 'bin', 'hooks', 'skills', 'agents', 'templates']
 
 function filesUnder(directory) {

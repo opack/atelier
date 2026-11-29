@@ -18,6 +18,7 @@ Une décision qui dépasse le chantier (choix de lib, convention, architecture) 
 - Contexte : AC-3 compare le dépôt à la fin du chantier avec une référence fixe.
 - Écarté : « `main` au moment de la comparaison », parce que `main` peut bouger.
 - Conséquence : cd97c5d (merge-base avec `main` à l'ouverture, TEC-39 fusionné) ; à mettre à jour ici si `main` est refusionnée.
+- Mise à jour (tranche 2) : la référence de l'AC-3 est b56b9bf, le commit d'outillage qui précède le renommage. Contre cd97c5d, les seuls écarts sont les ajouts de `line` et `start` à `readSource` (`test/helpers.mjs`), revus avec leurs tranches ; contre b56b9bf, le renommage pur ne donne aucun écart.
 
 ## 2026-11-29 : table globale, générée puis arbitrée
 - Contexte : plusieurs noms anciens peuvent tomber sur un nom existant.
