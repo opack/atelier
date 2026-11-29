@@ -2,11 +2,11 @@
 id: REF-41
 type: REF
 title: Identifiants du code en anglais
-status: draft
+status: signed
 tdd: no
 created_at: 2026-11-29
-signed_by:
-signed_at:
+signed_by: Opack
+signed_at: 2026-11-29
 rel_parent: EPIC-17
 rel_depends_on: TEC-39
 ---
