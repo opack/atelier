@@ -113,3 +113,20 @@ Traitement d'un point, la cellule commence par l'un de ces mots-clés : corrigé
 
 - Bilan de la revue : RB2, RB3, RD9 vérifiés réglés ; comparaison de l'AC-3 à 0 écart, `--comments` vide sur HEAD et détectant les trois cas de RB3 sur fcdad98.
 - Idée (sans traitement) : `--comments` ne regarde que le premier segment d'un chemin entre backticks (`x.revue` passerait) ; aucun cas dans le code.
+
+## Revue 1 : chantier : 2026-11-29
+- Commit revu : b2efacd
+- Base : cd97c5d
+
+### Bloquant
+| Point | Fichier | Traitement |
+|---|---|---|
+| Aucun | | |
+
+### À discuter
+| Point | Fichier | Traitement |
+|---|---|---|
+| Aucun | | |
+
+- Bilan de la revue : preuves de l'AC-3 et de l'AC-5 rejouées à 0 (contre-épreuves détectantes) ; `bin/atelier` de cd97c5d et de HEAD comparés sur ce dépôt : seules changent les clés `workItem` et `workItemSource` de `status --json` ; `claude plugin validate` réussi ; 637 tests verts.
+- Remarque : le §1 de la spec dit qu'aucune clé entre guillemets ne contient un mot visé ; l'arbitrage `'chantiersDir'` (decisions.md) en crée une, voulue.
