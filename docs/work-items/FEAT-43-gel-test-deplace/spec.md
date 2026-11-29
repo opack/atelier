@@ -8,10 +8,11 @@ created_at: 2026-11-29
 signed_by: Opack
 signed_at: 2026-11-29
 rel_parent: EPIC-17
-slice_tdd: no
+slice_tdd: 
 tests_commit: 
-slice: 2
-slice_base: cad1859d8546f8d0bbed41b3cfceb38bd1049db8
+slice: chantier
+slice_base: ad57d9d045af976f708eb62cefb1ffccb3617b35
+last_slice: 2
 ---
 
 # FEAT-43 Le gel accepte un test seulement déplacé
