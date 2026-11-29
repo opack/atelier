@@ -9,10 +9,11 @@ signed_by: Opack
 signed_at: 2026-11-29
 rel_parent: EPIC-17
 rel_depends_on: TEC-39
-slice_tdd: no
-slice: 3
-slice_base: 9d4014d4007877d25388c470ef0fcc7bdb847641
+slice_tdd: 
+slice: chantier
+slice_base: f480283b34290bddf37392a615881a2ad8ab5005
 tests_commit: 
+last_slice: 3
 ---
 
 # REF-41 Identifiants du code en anglais
