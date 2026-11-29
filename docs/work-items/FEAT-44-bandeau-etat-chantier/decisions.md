@@ -27,3 +27,13 @@ Une décision qui dépasse le chantier (choix de lib, convention, architecture) 
 - Contexte : question de Didier ; EPIC-14 distingue langue du projet (documents) et langue de l'utilisateur (messages).
 - Écarté : traduire dans ce chantier, parce que le catalogue des messages est un enfant d'EPIC-14.
 - Conséquence : tout texte du bandeau sort de la CLI (messages utilisateur, français aujourd'hui) ; le titre du chantier reste tel qu'écrit dans le projet ; le mod n'aura rien à traduire.
+
+## 2026-11-29 : versions minimales de Claude Code, 2.1.287 en terminal et 2.1.286 dans l'app desktop
+- Contexte : question ouverte de la spec ; Didier cite la documentation officielle des mods (https://code.claude.com/docs/fr/plugins/mods/overview) : terminal à partir de 2.1.287, app desktop (copie embarquée) à partir de 2.1.286.
+- Écarté : « 2.1.332 ou plus récente » (seule version éprouvée), parce que la documentation donne la vraie borne.
+- Conséquence : `limites.md` donne ces deux versions, sans repli pour les plus anciennes.
+
+## 2026-11-29 : le bandeau se calcule sur le résumé de `status`, en trois tranches
+- Contexte : plan validé par Didier.
+- Écarté : relire le dépôt dans `lib/band.mjs`, parce que `commandStatus` produit déjà le résumé ; les tests sur résumés en mémoire évitent un dépôt jetable par situation.
+- Conséquence : tranche 1 CLI (TDD oui), tranche 2 mod au faux moteur (TDD oui), tranche 3 doc et version (TDD non).
