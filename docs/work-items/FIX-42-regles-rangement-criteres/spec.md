@@ -10,6 +10,8 @@ rel_parent: EPIC-17
 signed_by: Opack
 signed_at: 2026-11-29
 slice_tdd: yes
+tests_commit: 879daf2
+slice: 1
 ---
 
 # FIX-42 Règles de rangement des tests et du code, critères des TEC et REF
