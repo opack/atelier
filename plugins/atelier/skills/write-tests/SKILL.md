@@ -47,16 +47,15 @@ Dans le doute, demande à l'utilisateur avant de modifier ou de supprimer.
 Pars des critères d'acceptation de la spec : chaque `AC-x` donne une situation (entrée) et un résultat attendu (sortie).
 
 - **Pas de test pour le principe** : un test par comportement qui compte, pas de test redondant ni de test de détail d'implémentation.
-- **Étiquette** : quel que soit le type de chantier (FEAT, FIX, TEC, REF, EPIC…), le nom de tout test issu d'un critère se termine par l'étiquette `[<ID> AC-x]`, identifiant du chantier compris (`refuse un montant négatif [FEAT-12 AC-2]`, ou `[FEAT-12 AC-2, AC-3]` pour plusieurs critères) ; aucun autre identifiant de critère dans le nom. Si le framework refuse l'étiquette telle quelle dans le nom, mets-la dans un commentaire sur la ligne au-dessus de la déclaration du test, avant ses décorateurs ou annotations.
+- **Étiquette** : quel que soit le type de chantier (FEAT, FIX, TEC, REF…), le nom de tout test issu d'un critère se termine par l'étiquette `[<ID> AC-x]`, identifiant du chantier compris (`refuse un montant négatif [FEAT-12 AC-2]`, ou `[FEAT-12 AC-2, AC-3]` pour plusieurs critères) ; aucun autre identifiant de critère dans le nom. Si le framework refuse l'étiquette telle quelle dans le nom, mets-la dans un commentaire sur la ligne au-dessus de la déclaration du test, avant ses décorateurs ou annotations.
 - **FEAT** : au moins un test par `AC-x` de la tranche.
 - **FIX** : un test qui reproduit le bug, lié à l'`AC` de non-régression par son étiquette.
-- **TEC**, **EPIC** : un test par `AC-x` testable, avec son étiquette ; un critère que la spec dit vérifié hors test (revue, CI, mesure) n'en demande pas.
+- **TEC** : un test par `AC-x` testable, avec son étiquette ; un critère que la spec dit vérifié hors test (revue, CI, déploiement, mesure) n'en demande pas.
 - **REF** : des **tests de caractérisation** qui figent le comportement actuel. Chacun porte l'étiquette de l'`AC` du « Critère de fin » qu'il protège. Exception à l'étape 2 (les tests échouent d'abord) : eux doivent **passer** dès maintenant, puisque le code existe et ne doit pas changer de comportement.
 
 Rangement :
 - **Domaine** : le comportement observable ou la partie du code que le test vérifie, jamais le chantier qui l'écrit. Chaque test va dans le fichier de tests de son domaine, jamais dans un fichier propre au chantier. Si le projet est déjà rangé par domaine, suis son rangement ; s'il n'est pas rangé par domaine (fichier unique, fichier par ticket ou par chantier), crée le fichier du domaine, nommé d'après le module ou le comportement testé.
-- **Scission** : quand le fichier de tests du domaine dépasse déjà 400 lignes, ou les dépasserait avec tes ajouts, crée `<domaine>-<sous-domaine>` et déplace-y, à l'identique (sans les réécrire ni les renommer), tous les tests existants de ce sous-domaine avant d'y ajouter les nouveaux : un sous-domaine ne vit jamais dans deux fichiers. Si `atelier freeze-tests` refuse le gel à cause du déplacement, rouvre les tests (`atelier reopen-tests`, raison : scission).
-
+- **Scission** : quand le fichier de tests du domaine dépasse déjà 400 lignes, ou les dépasserait avec tes ajouts, crée `<domaine>-<sous-domaine>` et déplace-y, à l'identique (sans les réécrire ni les renommer), tous les tests existants de ce sous-domaine avant d'y ajouter les nouveaux : un sous-domaine ne vit jamais dans deux fichiers.
 Règles :
 - Teste le comportement observable, pas l'implémentation.
 - Ne mocke pas la couche testée. Les dépendances externes (réseau, horloge, base) peuvent être simulées.

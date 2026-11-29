@@ -57,7 +57,7 @@ Sources possibles, à exploiter avant de poser la moindre question :
 Puis, **section par section**, pose des questions **uniquement** quand une section est :
 - absente ou vide ;
 - imprécise (ex. « rapide », « simple », sans valeur ni seuil) ;
-- invérifiable (un critère d'acceptation qu'aucun moyen observable ne permet de vérifier ; un critère que la spec dit vérifié hors test, par revue, CI, déploiement ou mesure, n'est pas invérifiable pourvu que ce moyen soit observable) ;
+- invérifiable (un critère d'acceptation qu'aucun moyen observable ne permet de vérifier ; un critère que la spec dit vérifié hors test, par revue, CI, déploiement, mesure, n'est pas invérifiable pourvu que ce moyen soit observable) ;
 - contredite par le code ;
 - marquée « N/A » sans raison.
 
