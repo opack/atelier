@@ -31,6 +31,8 @@ La comparaison se fait avec la **version commitée** de la spec : on peut écrir
 
 Le hook garantit qu’une modification laisse une **trace datée**. Il ne vérifie pas que l’entrée décrit bien la modification : c’est votre nouvel accord qui en juge.
 
+Une spec TEC, REF ou EPIC signée avant que le critère numéroté soit exigé, et encore ouverte, est signalée par `atelier check-spec` (notamment lors d’un amendement de ses relations) : on lui ajoute un `AC-1` par amendement.
+
 ## Amendement ou nouveau chantier ?
 
 | Situation | Bonne voie |

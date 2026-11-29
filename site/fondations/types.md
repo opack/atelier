@@ -23,7 +23,7 @@ Un bug à corriger, signalé par Sentry, un utilisateur ou une issue.
 Une restructuration du code, **sans changement de comportement**.
 
 - **Étapes** : toutes. Conception obligatoire.
-- **Spec** : périmètre, pourquoi maintenant, état cible, preuve de non-régression, stratégie, critère de fin.
+- **Spec** : périmètre, pourquoi maintenant, état cible, preuve de non-régression, stratégie, critère de fin (au moins un critère numéroté `AC-x`).
 - **TDD** : quand c’est oui, ce sont des **tests de caractérisation**, qui figent le comportement actuel et doivent passer avant le refactor.
 
 ::: warning Règle d’or
@@ -35,10 +35,21 @@ Si le comportement change, ce n’est pas un REF : c’est un FEAT ou un FIX.
 Sans impact utilisateur direct : CI, outillage, dépendances, configuration (ESLint…), sécurité, infra, migration de données.
 
 - **Étapes** : spec, signature, implémentation, revue, clôture. Conception si le chantier est gros.
-- **Spec** : quoi, pourquoi, vérification. Pour une **petite maintenance**, ces trois lignes suffisent.
+- **Spec** : quoi, pourquoi, vérification, avec au moins un critère numéroté `AC-x` ; il peut se vérifier hors test, par un moyen observable (revue, CI, déploiement, mesure). Pour une **petite maintenance**, ces trois lignes suffisent.
 - **TDD** : souvent non.
 
 Une petite maintenance est un `TEC` avec une spec de trois lignes, jamais un chantier sans spec : on veut toujours savoir **pourquoi** la règle ESLint a changé.
+
+```markdown
+## 1. Quoi
+Interdire `console.log` dans `src/` (règle ESLint `no-console`).
+
+## 2. Pourquoi
+Des traces de debug sont parties en production deux fois ce trimestre.
+
+## 5. Vérification
+- AC-1 : Étant donné un `console.log` dans `src/`, quand la CI lance le lint, alors elle échoue.
+```
 
 ## SPIKE : exploration
 
@@ -52,7 +63,7 @@ Une exploration **bornée dans le temps** pour répondre à une question.
 Une vision plus large qu’un chantier, que **plusieurs chantiers rattachés** réalisent : « Module gestion client » se concrétise par « Création client », « Contact client »… L’EPIC n’implémente rien : il pose le cadre commun et suit l’avancement.
 
 - **Étapes** : spec, signature, plan (le découpage), chantiers enfants, clôture.
-- **Spec** : vision, pourquoi, critères d’acceptation globaux, cadre fonctionnel et technique commun, hors périmètre.
+- **Spec** : vision, pourquoi, critères d’acceptation globaux (au moins un `AC-x`), cadre fonctionnel et technique commun, hors périmètre.
 - **Plan** : les lots prévus, avec leur type, leur ordre et leurs dépendances pressenties. Écrit une fois puis laissé tel quel : les écarts vont dans `decisions.md`, la confrontation prévu / réalisé dans le bilan.
 - **TDD** : jamais (`tdd: no` d’office). Aucun code sur sa branche `epic/<ID>-<slug>`, ni revue (sauf la revue d’ensemble d’un [EPIC à branche d’intégration](#epic-a-branche-d-integration)).
 - **Clôture** : quand tous ses enfants sont clos et qu’au moins l’un d’eux est `done`. Sinon la vision n’a pas été réalisée : l’EPIC est abandonné.

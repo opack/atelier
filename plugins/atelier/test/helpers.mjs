@@ -69,7 +69,7 @@ function atelier(directory, ...cliArguments) {
 
 // Bodies that satisfy the required sections, so that only relation problems remain.
 const completeBodies = {
-  TEC: '## 1. Quoi\nFaire X.\n\n## 2. Pourquoi\nParce que.\n\n## 3. Vérification\n- Lancer les tests.\n',
+  TEC: '## 1. Quoi\nFaire X.\n\n## 2. Pourquoi\nParce que.\n\n## 3. Vérification\n- AC-1 : les tests passent.\n',
   EPIC: "## 1. Vision\nUn module de gestion client.\n\n## 2. Pourquoi\nLes clients sont gérés à la main.\n\n## 3. Critères d'acceptation globaux\n- AC-1 : un client se crée et se contacte.\n\n## 4. Cadre\nAPI REST commune.\n\n## 5. Hors périmètre\nFacturation.\n",
 }
 

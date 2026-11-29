@@ -181,3 +181,44 @@ describe('EPIC spec and templates', () => {
     assert.equal(specData(directory, 'EPIC-5').tdd, 'no')
   })
 })
+
+describe('numbered criteria required for TEC, REF and EPIC', () => {
+  // Complete bodies whose criteria section holds `criteria`: only that section can raise a problem.
+  const bodies = {
+    TEC: (criteria) => `## 1. Quoi\nFaire X.\n\n## 2. Pourquoi\nParce que.\n\n## 3. Vérification\n${criteria}\n`,
+    REF: (criteria) =>
+      '## 1. Périmètre\nLe module X.\n\n## 2. Pourquoi maintenant\nIl grossit.\n\n## 3. État actuel\nUn seul fichier.\n\n' +
+      '## 4. Preuve de non-régression\nLes tests existants.\n\n## 5. Stratégie\nScinder par domaine.\n\n' +
+      `## 6. Critère de fin\n${criteria}\n`,
+    EPIC: (criteria) =>
+      `## 1. Vision\nUn module de gestion client.\n\n## 2. Pourquoi\nLes clients sont gérés à la main.\n\n## 3. Critères d'acceptation globaux\n${criteria}\n\n` +
+      '## 4. Cadre\nAPI REST commune.\n\n## 5. Hors périmètre\nFacturation.\n',
+  }
+  const checkCriteria = (id, criteria) => {
+    const directory = temporaryDirectory('atelier-fix42-criteria-')
+    const path = join(directory, 'spec.md')
+    writeFileSync(path, specText({ id, status: 'draft', body: bodies[id.split('-')[0]](criteria) }))
+    return atelierRun(directory, 'check-spec', path)
+  }
+  const assertCriteriaRequired = (id, section, without) => {
+    const problem = new RegExp(`^- Section « ${section} » : aucun critère numéroté`, 'm')
+    const refused = checkCriteria(id, without)
+    assert.equal(refused.status, 2, refused.output)
+    assert.match(refused.output, problem)
+    const accepted = checkCriteria(id, '- AC-1 : le résultat attendu est observé.')
+    assert.doesNotMatch(accepted.output, problem)
+    assert.equal(accepted.status, 0, accepted.output)
+  }
+
+  it('une spec TEC sans critère numéroté dans « Vérification » est refusée, acceptée avec un critère [FIX-42 AC-1]', () => {
+    assertCriteriaRequired('TEC-30', 'Vérification', '- Lancer les tests.')
+  })
+
+  it('une spec REF sans critère numéroté dans « Critère de fin » est refusée, acceptée avec un critère [FIX-42 AC-2]', () => {
+    assertCriteriaRequired('REF-30', 'Critère de fin', '- Les tests passent, sans changement de comportement.')
+  })
+
+  it('une spec EPIC sans critère numéroté dans « Critères d’acceptation globaux » est refusée, acceptée avec un critère [FIX-42 AC-3]', () => {
+    assertCriteriaRequired('EPIC-30', "Critères d'acceptation globaux", '- Un client se crée et se contacte.')
+  })
+})
