@@ -57,3 +57,4 @@ Une décision qui dépasse le chantier (choix de lib, convention, architecture) 
 - Fin de la tranche 2 : 0e6b174 ; en fin de chantier, `node compare.mjs 0e6b174 <fin> --no-table --test-names`.
 - Remplace les références cd97c5d et « b56b9bf contre l'arbre courant » des entrées précédentes. Écarté : exclure de la comparaison les fichiers que touchent AC-2 et AC-4, parce que la tranche 3 y retouche des commentaires sans garde.
 - Limite : la liste des fichiers comparés est celle de la référence ; la tranche 3 n'ajoute aucun `.mjs`.
+- Fusion de `main` avant la clôture (non prévue) : rejouer `rename.mjs` dans le commit de fusion, le noter ici comme nouvelle fin de tranche 2, et prouver le renommage du code venu de `main` par une comparaison à part (son commit de `main` avant / le commit de fusion) ou le relire en revue (RD8).

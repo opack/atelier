@@ -17,8 +17,8 @@
 // sequence of non-comment tokens (type + text) is compared with the current file. Exit 1 when
 // anything differs. Test names (--test-names): each test file is run on the reference (in a
 // temporary `git worktree`, removed afterwards) and on the current tree; the `strings` of the table
-// are applied to the names of the reference; a removed name fails, an added name fails unless it
-// comes from test/architecture-identifiers.test.mjs. Comments (--comments, AC-5): occurrences of
+// are applied to the names of the reference; a removed or an added name fails (AC-3 as
+// amended: same names, the three names of the table aside). Comments (--comments, AC-5): occurrences of
 // chantier / revue / bilan / tranche (singular or plural, any case, also as a segment of an
 // identifier) outside « » and backticks, and old table identifiers of several segments still
 // written in comments, quoted or not.
@@ -29,7 +29,6 @@ import { tmpdir } from 'node:os'
 import { join, relative } from 'node:path'
 import { ROOT, PLUGIN, MODULE_OLD, MODULE_NEW, loadTable, scopeFiles, readTokens, editsOf, applyEdits, hasFrenchSegment, isCommentKey } from './rename.mjs'
 
-const ARCHITECTURE_FILE = `${PLUGIN}/test/architecture-identifiers.test.mjs`
 const pathNow = (path) => (path === MODULE_OLD ? MODULE_NEW : path)
 const git = (...args) => execFileSync('git', args, { cwd: ROOT, encoding: 'utf8', maxBuffer: 1 << 28, stdio: ['ignore', 'pipe', 'pipe'] })
 
@@ -190,9 +189,8 @@ async function compareTestNames(ref, table, target, noTable) {
     problems++
   }
   for (const key of added) {
-    const outside = noTable || !key.startsWith(`${ARCHITECTURE_FILE}\t`)
-    console.log(`added${outside ? ' (OUTSIDE architecture-identifiers)' : ''}: ${key.replace('\t', ' :: ')}`)
-    if (outside) problems++
+    console.log(`added: ${key.replace('\t', ' :: ')}`)
+    problems++
   }
   console.log(`test names: ${removed.length} removed, ${added.length} added, ${problems} problem(s)`)
   return problems
