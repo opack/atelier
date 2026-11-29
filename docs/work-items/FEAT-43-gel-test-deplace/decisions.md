@@ -18,3 +18,13 @@ Une décision qui dépasse le chantier (choix de lib, convention, architecture) 
 - Contexte : AC-6 et AC-7 portent sur des textes (reviewer, skills, site).
 - Écarté : TDD oui, parce que des tests par mots-clés figés avant le texte n'apportent rien.
 - Conséquence : les tests d'AC-6 et AC-7 s'écrivent avec le texte en tranche 2.
+
+## 2026-11-29 : une ligne retirée s'apparie d'abord dans son propre fichier
+- Contexte : un décompte global en ordre du diff attribuait à un fichier de seuls déplacements une ligne commune (`})`) perdue par un autre fichier, et citait le mauvais fichier (AC-4).
+- Écarté : décompte global en un seul passage, parce qu'il fait citer à tort un fichier qui n'a rien perdu.
+- Conséquence : appariement en deux passes, d'abord avec les lignes ajoutées du même fichier, puis avec celles de tout le diff ; le décompte reste en multiensemble.
+
+## 2026-11-29 : OD1 documenté, OD4 reporté en tranche 2 pour moitié
+- Contexte : vérification du surapprentissage de la tranche 1.
+- OD1 (un fichier de seuls déplacements vers un autre fichier peut être cité à tort) : limite écrite dans le commentaire de `unmatchedRemovedLines` ; écarté : appariement par blocs, parce que 20 à 30 lignes d'heuristique dans la zone critique pour un message parfois imprécis, la décision de gel restant juste.
+- OD4 : test pur de l'appariement dans le propre fichier ajouté en tranche 2 (sans TDD, sans réouverture) ; écarté : test du refus d'un fichier binaire, cas sans usage réel qui fonctionne déjà.

@@ -9,12 +9,12 @@ import {
   freezeTestsValues,
   isRefreeze,
   refreezeTestsEntry,
-  removedTestLines,
   reopenTestsEntry,
   reopenTestsRefusal,
   setTddRefusal,
   setTddUpdate,
   testFilesChangedByWorkItem,
+  unmatchedRemovedLines,
   withoutSpaces,
 } from '../tdd.mjs'
 import {
@@ -109,13 +109,17 @@ function committedTestChanges(projectRoot, commit, candidates) {
   return [...new Set(changed)].filter((file) => candidates.includes(file))
 }
 
-// Test files present at `base` whose lines were changed or removed in HEAD, among the test files
-// changed by the work item itself since `base` (see workItemTestFiles and candidatesDiff).
+// Test files present at `base` whose lines were changed or removed in HEAD without reappearing in the diff, among the test files
+// changed by the work item itself since `base` (see workItemTestFiles and candidatesDiff). Deleted files go
+// through the removed-lines rule; binary files are always counted. The diff is limited to the candidates, so
+// every unmatched entry is kept (a path quoted by git is cited, hence refused, never dropped silently).
 function testFilesWithRemovedLines(projectRoot, config, base, workItem) {
   const candidates = workItemTestFiles(projectRoot, config, base, workItem)
   if (!candidates.length) return []
-  const { diff, deleted, binary } = candidatesDiff(projectRoot, base, candidates)
-  return [...new Set([...removedTestLines(diff), ...deleted, ...binary])].filter((file) => candidates.includes(file))
+  const { diff, binary } = candidatesDiff(projectRoot, base, candidates)
+  const unmatched = unmatchedRemovedLines(diff)
+  const listed = new Set(unmatched.map(({ file }) => file))
+  return [...unmatched, ...[...new Set(binary)].filter((file) => candidates.includes(file) && !listed.has(file)).map((file) => ({ file, lines: [] }))]
 }
 
 // Step 3 of the TDD workflow: the tests must be committed before implementation starts.
