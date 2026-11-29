@@ -98,3 +98,20 @@ Traitement d'un point, la cellule commence par l'un de ces mots-clés : corrigé
 | RD14. « Garanties et limites » ne dit pas que le gel s'est assoupli | site/reference/limites.md | corrigé (81b163a) |
 
 - Bilan de la revue : AC-1 à AC-7 couverts, tranches cohérentes, aucun reste ; une limite ajoutée au site.
+
+## Revue 2 : chantier : 2026-11-29
+- Commit revu : d7ba7b7
+- Base : d9932f4
+- Corrections depuis la revue 1 : 81b163a
+
+### Bloquant
+| Point | Fichier | Traitement |
+|---|---|---|
+| Aucun | | |
+
+### À discuter
+| Point | Fichier | Traitement |
+|---|---|---|
+| RD15. La sous-section du gel dans « Garanties et limites » omet une limite et étend l'autre | site/reference/limites.md:27 | corrigé (40d35d8) |
+
+- Bilan de la revue : RD14 vérifié ; formulation de la limite du gel précisée.
