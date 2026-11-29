@@ -50,3 +50,10 @@ Une décision qui dépasse le chantier (choix de lib, convention, architecture) 
 - Commentaires : le script ne remplace que les mots entiers égaux à un identifiant ancien de plusieurs segments ; le mot nu « chantier » se traite à la main en tranche 3.
 - `bin/atelier` : le shebang est neutralisé à longueur égale pendant la lecture, puis gardé à l'écriture.
 - La tranche 2 compte trois commits (outillage, renommage pur, ajouts) au lieu d'un : le commit d'outillage sert de référence à `compare.mjs` pour le renommage pur.
+
+## 2026-11-29 : commits de la preuve de l'AC-3 (amendement RB1)
+- Contexte : AC-3 amendé en deux comparaisons à 0 écart.
+- Renommage pur : `node compare.mjs b56b9bf e082ba3 --test-names` (avant / après).
+- Fin de la tranche 2 : 0e6b174 ; en fin de chantier, `node compare.mjs 0e6b174 <fin> --no-table --test-names`.
+- Remplace les références cd97c5d et « b56b9bf contre l'arbre courant » des entrées précédentes. Écarté : exclure de la comparaison les fichiers que touchent AC-2 et AC-4, parce que la tranche 3 y retouche des commentaires sans garde.
+- Limite : la liste des fichiers comparés est celle de la référence ; la tranche 3 n'ajoute aucun `.mjs`.

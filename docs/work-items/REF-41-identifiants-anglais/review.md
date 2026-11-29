@@ -40,3 +40,21 @@ Traitement d'un point, la cellule commence par l'un de ces mots-clés : corrigé
 
 - Bilan de la revue : RD1 à RD3 vérifiés corrigés ; aucun point.
 - Idées (sans traitement) : remettre en forme le commentaire de `readSource` (`helpers.mjs:277`) ; `WORD` sans `\p{M}` (accent décomposé), négligeable.
+
+## Revue 1 : tranche 2 : 2026-11-29
+- Commit revu : 907d3de
+- Base : c113fbe
+
+### Bloquant
+| Point | Fichier | Traitement |
+|---|---|---|
+| RB1. Preuve de l'AC-3 contradictoire avec AC-2 et AC-4 : `compare.mjs` sort en échec, trois références différentes | `docs/work-items/REF-41-identifiants-anglais/compare.mjs:75` | spec amendée (7a66485) : deux comparaisons à 0 écart ; corrigé (0e6b174) : commit cible et `--no-table` dans `compare.mjs`, commits notés dans `decisions.md` |
+
+### À discuter
+| Point | Fichier | Traitement |
+|---|---|---|
+| RD4. Commentaires rendus faux (`chantier-facts.mjs`, « scan à venir », `chantierSource` absent de la liste) | `plugins/atelier/test/architecture-identifiers.test.mjs:9` | reporté (tranche 3) |
+| RD5. AC-4 sans test qui le cite | `plugins/atelier/test/identifiers.test.mjs` | corrigé (0e6b174) : test `[REF-41 AC-4]` |
+| RD6. Variable locale `found` qui masque la fonction `found` | `plugins/atelier/test/architecture-identifiers.test.mjs:90` | corrigé (0e6b174) |
+
+- Bilan de la revue : renommage pur prouvé de façon indépendante (table rejouée, diff mot à mot) ; preuve de l'AC-3 réécrite par amendement.
