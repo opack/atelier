@@ -31,7 +31,7 @@ Quand la tranche est commitée, place à sa [revue](./revue). C’est la validat
 
 ## Où ranger le code
 
-Le code va dans le module de son **domaine** : la partie du code qu’il porte, jamais le chantier qui l’a écrit. Quand le projet est déjà rangé par domaine, suis ce rangement ; sinon crée le module du domaine. Quand le module dépasse déjà 400 lignes, ou les dépasserait avec l’ajout, on le scinde comme un fichier de tests ([Tests d’abord](./tests#ou-ranger-les-tests)) : un module `<domaine>-<sous-domaine>` reçoit, à l’identique, tout le code existant de ce sous-domaine, avant les nouveautés.
+Le code va dans le module de son **domaine** : la partie du code qu’il porte, jamais le chantier qui l’a écrit. Quand le projet est déjà rangé par domaine, on suit ce rangement ; sinon on crée le module du domaine. Quand le module dépasse déjà 400 lignes, ou les dépasserait avec l’ajout, on le scinde comme un fichier de tests ([Tests d’abord](./tests#ou-ranger-les-tests)) : un module `<domaine>-<sous-domaine>` reçoit, à l’identique, tout le code existant de ce sous-domaine, avant les nouveautés.
 
 ## Sans TDD
 
