@@ -44,43 +44,51 @@ Confiance : forte.
 ## 4. Solution proposée
 <!-- Correction de la cause, pas du symptôme (sinon le dire et pourquoi). Fichiers touchés.
 Questions si manquant : corrige-t-on la cause ou le symptôme ? Des données déjà corrompues sont-elles à réparer ? -->
-Corrige la cause : les consignes et le vocabulaire, pas les fichiers déjà trop longs des projets.
+Corrige la cause : les consignes et le vocabulaire. On ne reprend pas les fichiers déjà trop longs des projets : on arrête leur croissance au moment où un chantier y touche.
 
-1. **Critères des TEC et REF** : ajouter `TEC: 'verification'` et `REF: 'endCriterion'` à `VOCABULARY.criteria`. `check-spec`, la signature et `atelier status` (qui listent les problèmes de spec du chantier actif) en héritent sans autre code. SPIKE et EPIC ne changent pas.
-2. **`/atelier:write-tests`** (§1) : tout test issu d'un critère porte l'étiquette, quel que soit le type de chantier ; il se range dans le fichier de tests de son **domaine** ; repli de l'étiquette en commentaire.
-3. **`/atelier:build` et `implementer`** : le code se range dans le module de son domaine ; un test ajouté dans une tranche « TDD : non » suit les règles de `write-tests`. `build` transmet la consigne à `implementer`, qui la porte aussi dans sa propre définition (c'est lui qui écrit).
-4. **`reviewer`** (revue d'une tranche) : pour chaque fichier de code ou de tests touché par le diff, compare son nombre de lignes à la base (`git show <base>:<fichier> | wc -l`, 0 pour un fichier créé) et dans `HEAD` ; signale « à discuter » un fichier qui passe de 400 lignes ou moins à plus de 400, ou qui reçoit du code ou des tests d'un autre domaine que le sien.
-5. **Site** : `cycle/tests.md`, `cycle/implementation.md`, `cycle/revue.md`, `cycle/signature.md` et `fondations/types.md` disent les mêmes règles. Version du plugin montée dans la dernière tranche.
+1. **Critères des TEC, REF et EPIC** : ajouter `TEC: 'verification'`, `REF: 'endCriterion'` et `EPIC: 'globalCriteria'` à `VOCABULARY.criteria`. `check-spec`, la signature et `atelier status` (qui listent les problèmes de spec du chantier actif) en héritent sans autre code. SPIKE ne change pas.
+2. **`/atelier:write-tests`** (§1) : tout test issu d'un critère porte l'étiquette, quel que soit le type de chantier (les tests de caractérisation d'un REF portent celle de l'AC du « Critère de fin » qu'ils protègent) ; il se range dans le fichier de tests de son **domaine** ; règle de scission ; repli de l'étiquette en commentaire.
+3. **`/atelier:build` et `implementer`** : le code se range dans le module de son domaine, avec la même règle de scission ; un test ajouté dans une tranche « TDD : non » suit les règles de `write-tests`. `build` transmet la consigne à `implementer`, qui la porte aussi dans sa propre définition (c'est lui qui écrit).
+4. **`reviewer`** (revue d'une tranche) : pour chaque fichier de code ou de tests touché par le diff, compare son nombre de lignes à la base de la tranche et dans `HEAD`. L'ancien chemin d'un fichier renommé ou déplacé se lit dans `git diff --find-renames --name-status <base>...HEAD` ; un fichier créé compte 0 ligne à la base. Signale « à discuter » un fichier qui passe de 400 lignes ou moins à plus de 400, qui grossit alors qu'il dépassait déjà 400 lignes au lieu d'être scindé, ou qui reçoit du code ou des tests d'un autre domaine que le sien. Couverture (revue de tranche et revue du chantier) : un AC dont la spec dit qu'il se vérifie hors test (revue, CI, mesure) se contrôle par ce moyen, sans test exigé.
+5. **Site** : `cycle/tests.md`, `cycle/implementation.md`, `cycle/revue.md`, `cycle/signature.md` et `fondations/types.md` (dont la spec TEC minimale, qui gagne un `AC-1`) disent les mêmes règles. Version du plugin montée dans la dernière tranche ; la note de version dit qu'une spec TEC, REF ou EPIC encore en brouillon sans critère numéroté sera refusée à la signature.
 
-Définitions reprises du cadre d'EPIC-17, pour tout projet :
-- **Domaine** : le comportement observable ou la partie du code qu'un test vérifie (ou qu'un module porte), selon le rangement déjà en place dans le projet ; jamais le chantier qui l'a écrit. Un domaine qui dépasserait 400 lignes se scinde en sous-domaine.
+Définitions, pour tout projet :
+- **Domaine** : le comportement observable ou la partie du code qu'un test vérifie (ou qu'un module porte) ; jamais le chantier qui l'a écrit. Quand le projet est déjà rangé par domaine, on suit ce rangement. Sinon (fichier unique, fichier par ticket ou par chantier), on crée le fichier du domaine, nommé d'après le module ou le comportement testé ; sur un tel fichier fourre-tout, le reviewer ne signale que le passage du seuil, pas le mélange de domaines.
+- **Scission** : quand le fichier du domaine dépasse déjà 400 lignes, ou les dépasserait avec l'ajout, on crée `<domaine>-<sous-domaine>` et on y **déplace** tous les tests (ou tout le code) existants de ce sous-domaine, à l'identique, sans les réécrire ni les renommer, avant d'y ajouter les nouveaux. Le fichier du sous-domaine est ainsi complet : un sous-domaine ne vit jamais dans deux fichiers. Un fichier scindé ainsi ne déclenche pas de remarque de taille.
 - **Fichier de code ou de tests** : ni Markdown, ni JSON, ni fichier généré. Seuil fixe de 400 lignes.
 
 Écarté : une commande `atelier` qui calculerait les fichiers passés au-delà du seuil. Le reviewer a Bash et `git`, deux commandes suffisent ; une commande ajouterait un concept, des tests et une page de doc pour un calcul trivial, et le mélange de domaines resterait de toute façon un jugement.
 
-Tests existants touchés par le point 1 (la règle change, ils sont faux, pas affaiblis) : le corps TEC « complet » de `test/helpers.mjs` reçoit un `AC-1` dans sa section « Vérification » ; le `deepEqual` de `VOCABULARY.criteria` dans `test/vocabulary.test.mjs` reçoit les deux clés. Essai fait : sans ces deux retouches, 4 tests échouent.
+Tests existants touchés par le point 1 (la règle change, ils sont faux, pas affaiblis) : le corps TEC « complet » de `test/helpers.mjs` reçoit un `AC-1` dans sa section « Vérification » ; le `deepEqual` de `VOCABULARY.criteria` dans `test/vocabulary.test.mjs` reçoit les trois clés. Essai fait : sans ces deux retouches, 4 tests échouent.
+
+Les tests des consignes (AC-4 à AC-6) suivent la pratique de FEAT-30 dans `test/docs.test.mjs` : ils vérifient par motifs que chaque règle figure dans la consigne qui la porte, pour qu'une réécriture de `reviewer.md` ou des skills (lot 4 d'EPIC-17, FEAT-43) ne la fasse pas disparaître sans bruit. Ils ne prouvent pas qu'un agent suit la consigne : ça, c'est le rôle de la revue. `docs.test.mjs` fait 311 lignes : ces tests vont dans un fichier de leur domaine.
 
 
 ## 5. Critère de non-régression
 <!-- Format : - [ ] AC-1 : Étant donné …, quand …, alors … (le test échoue avant la correction). -->
-- [ ] AC-1 : Étant donné une spec TEC dont la section « Vérification » ne contient aucun critère numéroté, quand `atelier check-spec` la vérifie, alors il signale « Section « Vérification » : aucun critère numéroté » et sort en erreur ; avec un `- AC-1 : …` dans cette section, ce problème n'est plus signalé.
-- [ ] AC-2 : Étant donné une spec REF dont la section « Critère de fin » ne contient aucun critère numéroté, quand `atelier check-spec` la vérifie, alors il signale « Section « Critère de fin » : aucun critère numéroté » et sort en erreur ; avec un `- AC-1 : …` dans cette section, ce problème n'est plus signalé.
-- [ ] AC-3 : Étant donné un chantier de n'importe quel type, quand `/atelier:write-tests` écrit ses tests, alors ses consignes disent de ranger chaque test dans le fichier de tests de son domaine (créé s'il n'existe pas), jamais dans un fichier propre au chantier, et de terminer le nom de tout test issu d'un critère par l'étiquette `[<ID> AC-x]`, ou, quand le framework n'admet pas de crochets dans un nom de test, de mettre cette étiquette dans un commentaire sur la ligne qui précède le test.
-- [ ] AC-4 : Étant donné une tranche, quand `/atelier:build` la fait implémenter, alors ses consignes et celles de l'agent `implementer` disent de ranger le code dans le module de son domaine, et de ranger et d'étiqueter un test ajouté dans une tranche « TDD : non » selon les règles de AC-3.
-- [ ] AC-5 : Étant donné une tranche qui fait passer un fichier de code ou de tests de 400 lignes ou moins à plus de 400, ou qui y ajoute du code ou des tests d'un second domaine, quand le reviewer relit la tranche, alors ses consignes lui font signaler un point « à discuter » ; un fichier qui dépassait déjà 400 lignes à la base de la tranche ne déclenche pas cette remarque.
+- [ ] AC-1 : Étant donné une spec TEC dont la section « Vérification » ne contient aucun critère numéroté, quand `atelier check-spec` la vérifie, alors il sort avec le code 2 et liste un problème qui commence par « Section « Vérification » : aucun critère numéroté » ; avec un `- AC-1 : …` dans cette section, ce problème n'est plus listé.
+- [ ] AC-2 : Étant donné une spec REF dont la section « Critère de fin » ne contient aucun critère numéroté, quand `atelier check-spec` la vérifie, alors il sort avec le code 2 et liste un problème qui commence par « Section « Critère de fin » : aucun critère numéroté » ; avec un `- AC-1 : …` dans cette section, ce problème n'est plus listé.
+- [ ] AC-3 : Étant donné une spec EPIC dont la section « Critères d'acceptation globaux » ne contient aucun critère numéroté, quand `atelier check-spec` la vérifie, alors il sort avec le code 2 et liste un problème qui commence par « Section « Critères d'acceptation globaux » : aucun critère numéroté » ; avec un `- AC-1 : …` dans cette section, ce problème n'est plus listé.
+- [ ] AC-4 : Étant donné un chantier de n'importe quel type, quand `/atelier:write-tests` écrit ses tests, alors ses consignes disent :
+  - de ranger chaque test dans le fichier de tests de son domaine, jamais dans un fichier propre au chantier, en créant le fichier du domaine quand le projet n'est pas rangé par domaine ;
+  - de scinder selon la règle de la §4 (fichier `<domaine>-<sous-domaine>`, tests existants du sous-domaine déplacés à l'identique) quand le fichier du domaine dépasse ou dépasserait 400 lignes ;
+  - de terminer le nom de tout test issu d'un critère par l'étiquette `[<ID> AC-x]`, les tests de caractérisation d'un REF portant celle de l'AC qu'ils protègent ;
+  - quand le nom d'un test ne peut pas contenir l'étiquette telle quelle, de la mettre dans un commentaire sur la ligne au-dessus de la déclaration du test, avant ses décorateurs ou annotations.
+- [ ] AC-5 : Étant donné une tranche, quand `/atelier:build` la fait implémenter, alors ses consignes et celles de l'agent `implementer` disent de ranger le code dans le module de son domaine, avec la même règle de scission, et de ranger et d'étiqueter un test ajouté dans une tranche « TDD : non » selon les règles de AC-4.
+- [ ] AC-6 : Étant donné une tranche, quand le reviewer la relit, alors ses consignes lui font signaler un point « à discuter » pour un fichier de code ou de tests qui passe de 400 lignes ou moins à plus de 400, qui grossit alors qu'il dépassait déjà 400 lignes à la base, ou qui reçoit du code ou des tests d'un second domaine ; un fichier renommé ou déplacé se compare à son ancien chemin, et un fichier scindé selon la règle de la §4 ne déclenche pas de remarque. Ses consignes de couverture admettent qu'un AC que la spec dit vérifié hors test se contrôle par ce moyen.
 
-AC-3, AC-4 et AC-5 portent sur des consignes d'agents : aucun test automatique ne prouve qu'un agent les suit, et un test qui chercherait des mots dans un fichier Markdown serait de complaisance. Ils se vérifient en revue, à la lecture des consignes.
+AC-4 à AC-6 se testent par motifs dans les consignes (voir §4) ; que les agents les suivent se vérifie en revue.
 
 
 ## 6. Notes complémentaires
 <!-- Hors périmètre, contournement temporaire, communication utilisateur, autres endroits où ce schéma existe. Optionnel. -->
-- Correspondance avec EPIC-17 : AC-1 et AC-2 → AC-6 de l'EPIC ; AC-3 et AC-4 → AC-3 ; AC-5 → AC-4.
-- TDD proposé : tranche 1 « TDD : oui » (AC-1, AC-2) ; tranche 2 « TDD : non » (AC-3 à AC-5, site, version).
+- Correspondance avec EPIC-17 : AC-1 à AC-3 → AC-6 de l'EPIC (l'EPIC en plus, comme le prévoit son cadre) ; AC-4 et AC-5 → AC-3 ; AC-6 → AC-4.
+- TDD : tranche 1 « TDD : oui » (AC-1 à AC-3) ; tranche 2 « TDD : oui » (AC-4 à AC-6) ; tranche 3 « TDD : non » (site, version).
+- Scission avant FEAT-43 : tant que FEAT-43 (gel qui accepte un test déplacé, lot 4) n'est pas livré, `freeze-tests` refuse un test déplacé à partir de la tranche 2 ; une scission ne passe alors que dans la tranche 1 d'un chantier, ou en rouvrant les tests. Transitoire, sans contournement.
 - Hors périmètre :
   - Les specs TEC et REF déjà closes sans `AC-x` (TEC-1 à TEC-33, REF-16 à REF-36) : `check-spec` ne relit que la spec du chantier actif, elles restent telles quelles.
-  - L'EPIC : son cadre numérote ses critères globaux, mais AC-6 d'EPIC-17 ne vise que TEC et REF. L'ajouter coûterait une ligne ; à décider à la relecture.
-  - Le gel qui tolère un test déplacé (AC-5 d'EPIC-17) : lot 4, chantier séparé. Le reviewer y reçoit une autre consigne.
-  - Signaler à chaque tranche un fichier déjà trop long, ou le scinder : on ne corrige pas les projets existants.
+  - Le gel qui tolère un test déplacé : FEAT-43 (lot 4 d'EPIC-17).
+  - Scinder un fichier trop long qu'aucun chantier ne touche : on ne reprend pas les projets existants.
   - Un seuil configurable, un test d'architecture chez les utilisateurs (hors périmètre d'EPIC-17).
 
 
