@@ -12,7 +12,7 @@ Ne modifie aucun fichier. Lis la spec, puis le code concerné quand c'est utile 
 
 Cherche :
 - **Ambiguïtés** : termes vagues (« rapide », « simple »), comportements qui admettent plusieurs lectures.
-- **Critères d'acceptation** : non testables, incomplets, ou manquants pour un comportement décrit.
+- **Critères d'acceptation** : invérifiables (ni test, ni autre moyen observable), incomplets, ou manquants pour un comportement décrit. Un critère que la spec dit vérifié hors test (revue, CI, déploiement, mesure) n'est pas invérifiable : il se vérifie par ce moyen, pourvu qu'il soit observable ; ne le signale que si le moyen est invérifiable ou absent.
 - **Cas limites oubliés** : vide, doublon, très grand volume, hors-ligne, concurrence, utilisateur non autorisé, erreur réseau, données existantes.
 - **Non-fonctionnel** : autorisation (qui peut lire / écrire quoi, vérifié où), performance, accessibilité, données personnelles ; « N/A » sans raison.
 - **Contradictions** avec le code existant ou entre sections.

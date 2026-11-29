@@ -57,7 +57,7 @@ Sources possibles, à exploiter avant de poser la moindre question :
 Puis, **section par section**, pose des questions **uniquement** quand une section est :
 - absente ou vide ;
 - imprécise (ex. « rapide », « simple », sans valeur ni seuil) ;
-- invérifiable (un critère d'acceptation qui ne peut pas devenir un test automatique) ;
+- invérifiable (un critère d'acceptation qu'aucun moyen observable ne permet de vérifier ; un critère que la spec dit vérifié hors test, par revue, CI, déploiement ou mesure, n'est pas invérifiable pourvu que ce moyen soit observable) ;
 - contredite par le code ;
 - marquée « N/A » sans raison.
 
@@ -68,7 +68,7 @@ Puis, **section par section**, pose des questions **uniquement** quand une secti
 Ne fais jamais confirmer ce qui est déjà écrit et correct. Les commentaires `<!-- -->` du template donnent les questions utiles par section. Pose au plus 5 questions à la fois, groupées, en citant la section.
 
 Règles d'écriture :
-- Critères d'acceptation numérotés `AC-1`, `AC-2`… au format « Étant donné …, quand …, alors … », chacun testable.
+- Critères d'acceptation numérotés `AC-1`, `AC-2`… au format « Étant donné …, quand …, alors … », chacun vérifiable : par un test automatique, ou, quand la spec le dit, hors test (revue, CI, déploiement, mesure) par un moyen observable. Ne force pas en test un critère de ce second type.
 - Laisse les commentaires du template en place : ils guident les relectures suivantes.
 - Ne tranche pas le périmètre à la place de l'utilisateur : propose, il décide.
 
