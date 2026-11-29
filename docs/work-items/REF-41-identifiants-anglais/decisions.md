@@ -38,3 +38,14 @@ Une décision qui dépasse le chantier (choix de lib, convention, architecture) 
 - Contexte : l'analyseur (tranche 1) doit dire quand un identifiant contient un mot visé.
 - Écarté : recherche de sous-chaîne, parce qu'elle prendrait `preview`, `bilanguage` ou `mychantier` ; chiffres collés au mot, parce qu'un `chantier2` échapperait à la règle.
 - Conséquence : frontières aux changements de casse (`aB`, `ABc`), aux chiffres, à `_` et `$` ; un segment compte s'il vaut le mot ou le mot + « s », sans casse. `mychantier` (sans frontière) n'est pas relevé : limite acceptée.
+
+## 2026-11-29 : arbitrages de la table
+- Contexte : `rename.mjs --generate` (tranche 2) applique les règles de segment ; trois noms demandent un choix.
+- `chantiersDir` → clé entre guillemets `'chantiersDir'` : c'est l'ancienne clé de config que `identifiers-work-items.test.mjs` injecte exprès pour vérifier qu'elle est ignorée. Écarté : `workItemsDir` (la clé vivante, le test deviendrait faux), `legacyWorkItemsDir` (même défaut). Ses citations en commentaire restent : `compare.mjs --comments` ne la compte pas comme identifiant ancien.
+- `revuePath` → `reviewPath`, `revueUncommitted` → `reviewUncommitted` : ils désignent le fichier `review.md`, pas son texte. Écarté : `reviewTextPath`, `reviewTextUncommitted` (règle mécanique, sens faux).
+
+## 2026-11-29 : outillage du renommage
+- Les scripts lisent le source par `readSource`, qui gagne `start` (offset du jeton) en plus de `line`.
+- Commentaires : le script ne remplace que les mots entiers égaux à un identifiant ancien de plusieurs segments ; le mot nu « chantier » se traite à la main en tranche 3.
+- `bin/atelier` : le shebang est neutralisé à longueur égale pendant la lecture, puis gardé à l'écriture.
+- La tranche 2 compte trois commits (outillage, renommage pur, ajouts) au lieu d'un : le commit d'outillage sert de référence à `compare.mjs` pour le renommage pur.

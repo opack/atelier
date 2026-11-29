@@ -274,7 +274,7 @@ export { commitOnDay }
 const REGEX_KEYWORDS = new Set(['return', 'typeof', 'instanceof', 'in', 'of', 'new', 'delete', 'void', 'throw', 'case', 'do', 'else', 'yield', 'await'])
 const WORD = /[\p{L}\p{N}_$]/u
 
-// source → tokens { type: 'comment' | 'string' | 'template' | 'regex' | 'code', text, line (1-based, start of the token) }. `template` is a
+// source → tokens { type: 'comment' | 'string' | 'template' | 'regex' | 'code', text, line (1-based, start of the token), start (offset of the token in the source) }. `template` is a
 // static part of a template literal; the code of its ${…} expressions is read like any other code.
 function readSource(source) {
   const tokens = []
@@ -287,7 +287,7 @@ function readSource(source) {
     for (; linePosition < index; linePosition++) if (source[linePosition] === '\n') lineNumber++
     return lineNumber
   }
-  const push = (type, text, start) => tokens.push({ type, text, line: lineAt(start) })
+  const push = (type, text, start) => tokens.push({ type, text, line: lineAt(start), start })
   const readQuoted = (quote) => {
     const start = ++i
     while (i < source.length && source[i] !== quote && source[i] !== '\n') i += source[i] === '\\' ? 2 : 1
