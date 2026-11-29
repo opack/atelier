@@ -309,3 +309,33 @@ describe('acceptance criteria prefix in the texts and the site', () => {
     }
   })
 })
+
+describe('documentation of moved tests', () => {
+  const text = (relativePath) => readFileSync(fileURLToPath(new URL(`../../../${relativePath}`, import.meta.url)), 'utf8')
+
+  it('le reviewer ne signale pas un test déplacé, et vérifie les lignes retirées test par test [FEAT-43 AC-6]', () => {
+    const reviewer = text('plugins/atelier/agents/reviewer.md')
+    assert.match(reviewer, /seulement déplacé[^.]*n'est pas une modification à signaler/)
+    assert.match(reviewer, /dès qu'un double est ajouté ailleurs/)
+    assert.match(reviewer, /se retrouve dans ce même test, déplacé en entier/)
+    assert.match(reviewer, /copie existe ailleurs/)
+    assert.match(reviewer, /ordre des lignes changé/)
+    assert.match(reviewer, /ligne passée d'un test à un autre/)
+  })
+
+  it('write-tests et le site disent que le gel accepte les lignes seulement déplacées [FEAT-43 AC-7]', () => {
+    const writeTests = text('plugins/atelier/skills/write-tests/SKILL.md')
+    assert.match(writeTests, /se déplacer à l'identique/)
+    assert.match(writeTests, /ceux du projet antérieurs au chantier/)
+    assert.match(writeTests, /imports du fichier quitté/)
+    assert.match(writeTests, /autre fichier, fichier d'origine supprimé/)
+    assert.match(text('site/cycle/tests.md'), /accepte une ligne de test[^]*réapparaît ajoutée ailleurs/)
+    assert.match(text('site/cycle/tests.md'), /autre fichier de tests/)
+    assert.match(text('site/reference/commandes.md'), /seulement déplacées \(autre place, autre fichier de tests/)
+  })
+
+  it('build admet le déplacement à l’identique en tranche « TDD : non » [FEAT-43 AC-7]', () => {
+    const build = text('plugins/atelier/skills/build/SKILL.md')
+    assert.match(build, /déplacé à l'identique[^.]*n'est pas une modification/)
+  })
+})
