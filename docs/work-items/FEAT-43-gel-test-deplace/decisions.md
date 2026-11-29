@@ -28,3 +28,9 @@ Une décision qui dépasse le chantier (choix de lib, convention, architecture) 
 - Contexte : vérification du surapprentissage de la tranche 1.
 - OD1 (un fichier de seuls déplacements vers un autre fichier peut être cité à tort) : limite écrite dans le commentaire de `unmatchedRemovedLines` ; écarté : appariement par blocs, parce que 20 à 30 lignes d'heuristique dans la zone critique pour un message parfois imprécis, la décision de gel restant juste.
 - OD4 : test pur de l'appariement dans le propre fichier ajouté en tranche 2 (sans TDD, sans réouverture) ; écarté : test du refus d'un fichier binaire, cas sans usage réel qui fonctionne déjà.
+
+## 2026-11-29 : tranche 2, traitement de RD1, RD3 et OD4
+- RD1 : consigne de laisser les lignes d'origine telles quelles (imports du fichier quitté compris) dans write-tests et le site, et « à l'identique » dans le message de refus ; écarté : traiter les imports à part dans le code, parce que ce serait une heuristique de plus dans la zone critique.
+- RD3 : ligne découpée, commentaire de `candidatesDiff` complété ; écarté : retirer l'appel git `deleted` du gel, parce qu'il faudrait scinder `candidatesDiff`, partagé avec `committedTestChanges`, pour un coût négligeable.
+- OD4 : test pur de l'appariement dans le propre fichier ajouté (tdd-freeze.test.mjs).
+- AC-6 et AC-7 : tests par motifs simples sur les textes, en fin de tdd-freeze.test.mjs.

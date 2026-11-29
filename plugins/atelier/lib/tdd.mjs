@@ -237,7 +237,7 @@ export function freezeTestsRefusal({ workItem, sliceBaseIsAncestor, removedTestF
       ...lines.slice(0, 3).map((line) => `    ${line.trim()}`),
       ...(lines.length > 3 ? ['    …'] : []),
     ].join('\n'))
-    return `des tests des tranches précédentes ont été modifiés ou supprimés :\n${cited.join('\n')}\nOn ne fait qu’ajouter ou déplacer des tests. Si l’un d’eux doit vraiment changer : /atelier:amend si la spec change, puis /atelier:write-tests <raison>.`
+    return `des tests des tranches précédentes ont été modifiés ou supprimés :\n${cited.join('\n')}\nOn ne fait qu’ajouter ou déplacer des tests (à l’identique). Si l’un d’eux doit vraiment changer : /atelier:amend si la spec change, puis /atelier:write-tests <raison>.`
   }
   return null
 }

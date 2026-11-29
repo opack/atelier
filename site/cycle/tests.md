@@ -24,7 +24,7 @@ Le TDD se décide tranche par tranche : atelier recopie la déclaration de la tr
 
 Pour un chantier découpé en tranches, on n’écrit pas d’un coup les tests de tous les critères : seulement ceux des **AC de la tranche en cours** (le plan dit lesquels). Les tests des tranches suivantes s’écrivent après la revue de celle-ci, avec ce qu’elle a appris. Le cycle tests → implémentation → [revue](./revue) se répète pour chaque tranche.
 
-Les tests des tranches précédentes restent figés : on **ajoute** des tests, on ne modifie ni ne supprime les leurs. Comme ils vivent souvent dans le même fichier, la règle est vérifiée **au gel**, ligne par ligne : `atelier freeze-tests` refuse si une ligne de test présente au début de la tranche a été modifiée ou supprimée (fichier supprimé ou renommé compris ; espaces et fins de ligne ignorés), en listant les fichiers. Le contrôle ne voit pas une assertion ajoutée au milieu d’un test existant : le relecteur, si. Pendant une tranche `TDD : non`, et pendant la revue du chantier qui suit une telle tranche, il n’y a pas de gel : les tests des tranches précédentes ne sont alors protégés que par la revue.
+Les tests des tranches précédentes restent figés : on **ajoute** des tests, on ne modifie ni ne supprime les leurs. Un test peut seulement **se déplacer** à l’identique (autre place, autre fichier de tests, fichier d’origine supprimé) sans réouverture. Comme ils vivent souvent dans le même fichier, la règle est vérifiée **au gel**, ligne par ligne : `atelier freeze-tests` accepte une ligne de test présente au début de la tranche qui réapparaît ajoutée ailleurs dans les tests (espaces, indentation et fins de ligne ignorés ; lignes vides ignorées ; décompte à l’occurrence : une ligne retirée deux fois et ajoutée une fois n’est pas retrouvée). Il refuse si une ligne retirée n’est pas retrouvée, en listant les fichiers concernés, chacun avec ses trois premières lignes non retrouvées. Pour que le déplacement passe, laissez les lignes d’origine telles quelles, imports du fichier quitté compris : le nettoyage d’un import devenu inutile se fait avec le code ou par une réouverture. Limite : le gel compare des lignes, il ne voit ni une assertion ajoutée au milieu d’un test existant ni une assertion supprimée dont une copie existe ailleurs ; le relecteur vérifie le reste. Pendant une tranche `TDD : non`, et pendant la revue du chantier qui suit une telle tranche, il n’y a pas de gel : les tests des tranches précédentes ne sont alors protégés que par la revue.
 
 ## Avec atelier
 
@@ -62,7 +62,7 @@ L’agent présente un tableau : test, critère couvert, résultat, raison. Un t
 Les tests sont la spécification exécutable : **relisez-les**. Puis :
 
 1. commit des tests seuls ;
-2. `atelier freeze-tests` : refuse s’il reste des tests non commités, si le dernier commit ne contient aucun test, ou si un test d’une tranche précédente a changé sans réouverture ; note le commit dans la spec (`tests_commit`, et `slice: 1` au premier gel) ;
+2. `atelier freeze-tests` : refuse s’il reste des tests non commités, si le dernier commit ne contient aucun test, ou si une ligne d’un test d’une tranche précédente a été modifiée ou supprimée sans réouverture (un test seulement déplacé passe) ; note le commit dans la spec (`tests_commit`, et `slice: 1` au premier gel) ;
 3. commit de la spec seule, aussitôt (`freeze tests`).
 
 À partir de là, les tests sont **figés** : l’agent ne peut plus les modifier.
