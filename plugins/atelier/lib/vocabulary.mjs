@@ -57,6 +57,9 @@ export const VOCABULARY = deepFreeze({
   criteria: {
     FEAT: 'acceptanceCriteria',
     FIX: 'nonRegressionCriterion',
+    TEC: 'verification',
+    REF: 'endCriterion',
+    EPIC: 'globalCriteria',
   },
   amendments: 'Amendements',
   amendmentEntries: {
