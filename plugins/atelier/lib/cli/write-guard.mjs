@@ -13,7 +13,7 @@ import {
   readStandardInput,
   requireConfig,
 } from './common.mjs'
-import { activeChantier } from './identifiers.mjs'
+import { activeWorkItem } from './identifiers.mjs'
 
 // ---------- Bypass and write guard hook ----------
 
@@ -80,7 +80,7 @@ function guardWrite(input, projectRoot) {
   if (!config || !filePath) {
     return
   }
-  const { branch, chantier } = activeChantier(projectRoot, config)
+  const { branch, workItem } = activeWorkItem(projectRoot, config)
   const fileExists = existsSync(filePath)
   const relativePath = toProjectRelativePath(projectRoot, filePath)
   const isSpec = basename(filePath).toLowerCase() === FIXED_NAMES.spec
@@ -99,7 +99,7 @@ function guardWrite(input, projectRoot) {
     relativePath,
     toolName: input.tool_name,
     config,
-    chantier,
+    workItem,
     bypass: readBypass(projectRoot, branch),
     fileExists,
     existingSpec: currentText === null ? null : parseFrontMatter(currentText),

@@ -1,18 +1,18 @@
-// path and open commands: the absolute path of a chantier directory, and its opening in the file explorer.
+// path and open commands: the absolute path of a work item directory, and its opening in the file explorer.
 
 import { spawn } from 'node:child_process'
 import { shownVersions } from '../list-versions.mjs'
 import { explorerFor, locateError, openUsage, parseOpenArgument } from '../list-open.mjs'
 import { findProjectRoot, requireConfig } from './common.mjs'
 import { currentBranch } from './identifiers.mjs'
-import { chantierIndex } from './relations.mjs'
+import { workItemIndex } from './relations.mjs'
 
 function fail(message) {
   console.error(message)
   process.exit(1)
 }
 
-// Absolute path of the directory of the chantier named by the arguments; exits on failure.
+// Absolute path of the directory of the work item named by the arguments; exits on failure.
 function resolveDirectory(command, argumentList) {
   const id = parseOpenArgument(argumentList)
   if (!id) {
@@ -21,7 +21,7 @@ function resolveDirectory(command, argumentList) {
   const projectRoot = findProjectRoot()
   const config = requireConfig(projectRoot)
   const branch = currentBranch(projectRoot)
-  const index = chantierIndex(projectRoot, config, branch)
+  const index = workItemIndex(projectRoot, config, branch)
   const entry = index.get(id)
   const directories = entry?.hereDirectories ?? []
   const shown = entry ? shownVersions(new Map([[id, entry]]), branch)[0] : undefined

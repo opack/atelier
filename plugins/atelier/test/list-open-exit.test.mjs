@@ -3,7 +3,7 @@ import { spawnSync } from 'node:child_process'
 import { chmodSync, realpathSync, symlinkSync, writeFileSync } from 'node:fs'
 import { join } from 'node:path'
 import { describe, it } from 'node:test'
-import { atelierBin, chantierDirectoryOf, makeChantiersRepository, temporaryDirectory } from './helpers.mjs'
+import { atelierBin, workItemDirectoryOf, makeWorkItemsRepository, temporaryDirectory } from './helpers.mjs'
 
 // `atelier open` with a fake `xdg-open` that ends with a given exit code (OD15).
 
@@ -28,8 +28,8 @@ function openWithExit(directory, exitCode) {
 }
 
 describe('atelier open: exit code of the explorer', linuxOnly, () => {
-  const directory = makeChantiersRepository({ main: [{ id: 'FIX-18' }] })
-  const paths = [realpathSync(chantierDirectoryOf(directory, 'FIX-18')), chantierDirectoryOf(directory, 'FIX-18')]
+  const directory = makeWorkItemsRepository({ main: [{ id: 'FIX-18' }] })
+  const paths = [realpathSync(workItemDirectoryOf(directory, 'FIX-18')), workItemDirectoryOf(directory, 'FIX-18')]
 
   it('code non nul : repli avec le chemin et le code, succès [FEAT-35 AC-19]', () => {
     const result = openWithExit(directory, 3)

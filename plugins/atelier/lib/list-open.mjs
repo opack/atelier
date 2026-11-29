@@ -1,19 +1,19 @@
 // `atelier path` and `atelier open`: pure logic (argument, file explorer per platform, error
 // messages). No access to the disk, git or the environment.
 
-import { chantierIdFromDirectoryName } from './identifiers.mjs'
+import { workItemIdFromDirectoryName } from './identifiers.mjs'
 
 // The whole argument must be an identifier (no suffix such as `-slug`).
 const WHOLE_IDENTIFIER_PATTERN = /^[A-Za-z]+-\d+$/
 
 // Identifier of the argument, normalized the way directory names are read (so it matches the
-// chantier index), or null when it is not the identifier of a known type.
+// work item index), or null when it is not the identifier of a known type.
 export function parseOpenArgument(argumentList) {
   const [value] = argumentList
   if (argumentList.length !== 1 || !WHOLE_IDENTIFIER_PATTERN.test(value)) {
     return null
   }
-  return chantierIdFromDirectoryName(value)
+  return workItemIdFromDirectoryName(value)
 }
 
 export function openUsage(command) {
@@ -34,7 +34,7 @@ export function explorerFor(platform, env) {
   return { command: 'xdg-open', ignoreExitCode: false }
 }
 
-// Why the chantier cannot be located in the current tree.
+// Why the work item cannot be located in the current tree.
 // `directories`: names of its directories in the current tree; `shown`: its shown version
 // ({ location }) or undefined when unknown. Returns an error message, or null when exactly one directory.
 export function locateError(id, directories, shown) {

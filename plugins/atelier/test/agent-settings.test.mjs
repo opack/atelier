@@ -265,8 +265,8 @@ describe('agent settings: skills that launch the subagents', () => {
       assert.ok(section, `section ${heading} absente`)
       assert.ok(section.includes('`atelier:implementer`'), `section ${heading} sans atelier:implementer`)
     }
-    const chantierReview = text.split(/\r?\n\r?\n/).find((paragraph) => paragraph.includes('`slice: "chantier"`'))
-    assert.ok(chantierReview && chantierReview.includes('`atelier:implementer`'), 'corrections de la revue du chantier sans atelier:implementer')
+    const workItemReview = text.split(/\r?\n\r?\n/).find((paragraph) => paragraph.includes('`slice: "chantier"`'))
+    assert.ok(workItemReview && workItemReview.includes('`atelier:implementer`'), 'corrections de la revue du chantier sans atelier:implementer')
     assert.ok(text.includes('Après chaque retour d’`implementer`, lance `atelier checks`'))
     for (const ownCode of ['Écris le code', 'Implémente la tranche']) {
       assert.ok(!text.includes(ownCode), `consigne où build code lui-même : « ${ownCode} »`)

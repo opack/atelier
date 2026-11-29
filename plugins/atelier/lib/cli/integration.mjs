@@ -1,12 +1,12 @@
-// Base of a chantier read from the project: `atelier base --parent <ID>` and the base shown by status.
+// Base of a work item read from the project: `atelier base --parent <ID>` and the base shown by status.
 
-import { chantierBase, integrationRefChoice } from '../integration.mjs'
+import { workItemBase, integrationRefChoice } from '../integration.mjs'
 import { parseRelations } from '../relations.mjs'
 import { findProjectRoot, gitObjectExists, isAncestor, requireConfig } from './common.mjs'
 import { defaultBaseRef, defaultBranchName } from './identifiers.mjs'
-import { chantierIndex } from './relations.mjs'
+import { workItemIndex } from './relations.mjs'
 
-// ---------- Base of a chantier ----------
+// ---------- Base of a work item ----------
 
 // Short name of the default branch, or null when unknown.
 export function defaultBranchOf(projectRoot) {
@@ -14,19 +14,19 @@ export function defaultBranchOf(projectRoot) {
   return base ? defaultBranchName(projectRoot, base) : null
 }
 
-// Base of a chantier whose parent is `parentId` (see chantierBase). The index of chantiers is only
-// built for a chantier with a parent; `index` reuses one already built.
+// Base of a work item whose parent is `parentId` (see workItemBase). The index of work items is only
+// built for a work item with a parent; `index` reuses one already built.
 export function baseOfParent(projectRoot, config, parentId, index = null) {
   const defaultBranch = defaultBranchOf(projectRoot)
   if (!parentId) {
     return { branch: defaultBranch, epic: null, warning: null }
   }
-  return chantierBase(index ?? chantierIndex(projectRoot, config), parentId, defaultBranch)
+  return workItemBase(index ?? workItemIndex(projectRoot, config), parentId, defaultBranch)
 }
 
-// Base of the active chantier, from the parent declared in its spec.
-export function chantierBaseOf(projectRoot, config, chantier, index = null) {
-  return baseOfParent(projectRoot, config, parseRelations(chantier?.spec?.data).parent[0] ?? null, index)
+// Base of the active work item, from the parent declared in its spec.
+export function workItemBaseOf(projectRoot, config, workItem, index = null) {
+  return baseOfParent(projectRoot, config, parseRelations(workItem?.spec?.data).parent[0] ?? null, index)
 }
 
 const REMOTE = 'origin'
@@ -37,15 +37,15 @@ function integrationRefs(projectRoot, branch) {
   return { local: existing(`refs/heads/${branch}`), remote: existing(`refs/remotes/${REMOTE}/${branch}`) }
 }
 
-// The integration branch imposed on the chantier by an ancestor EPIC, with its existing refs:
-// { branch, local, remote } (each ref full, or null); null when the chantier's base is the default
+// The integration branch imposed on the work item by an ancestor EPIC, with its existing refs:
+// { branch, local, remote } (each ref full, or null); null when the work item's base is the default
 // branch. Computed once per command and passed to baseRefOf and integrationRefsOf.
-export function integrationBranchOf(projectRoot, config, chantier, index = null) {
-  const base = chantierBaseOf(projectRoot, config, chantier, index)
+export function integrationBranchOf(projectRoot, config, workItem, index = null) {
+  const base = workItemBaseOf(projectRoot, config, workItem, index)
   return base.epic ? { branch: base.branch, ...integrationRefs(projectRoot, base.branch) } : null
 }
 
-// Git ref the chantier's work is compared with: the default base ref (see defaultBaseRef) without
+// Git ref the work item's work is compared with: the default base ref (see defaultBaseRef) without
 // `integration`, otherwise the ref of the integration branch chosen by integrationRefChoice. Throws
 // when the integration branch has diverged from its remote or is missing: falling back to the
 // default branch would count the work of the other children of the EPIC.
@@ -69,7 +69,7 @@ export function baseRefOf(projectRoot, integration) {
 }
 
 // Existing refs of the integration branch (see integrationBranchOf), [] without one: commits
-// reachable from them are the EPIC's and the other children's, not the chantier's.
+// reachable from them are the EPIC's and the other children's, not the work item's.
 export function integrationRefsOf(integration) {
   return integration ? [integration.local, integration.remote].filter(Boolean) : []
 }

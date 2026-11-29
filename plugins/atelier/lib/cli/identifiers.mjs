@@ -1,4 +1,4 @@
-// Active chantier and identifiers in use, read from the branch, its commits and the chantier folders.
+// Active work item and identifiers in use, read from the branch, its commits and the work item folders.
 
 import { execFileSync } from 'node:child_process'
 import { existsSync, readFileSync, readdirSync } from 'node:fs'
@@ -6,42 +6,42 @@ import { join } from 'node:path'
 import { parseFrontMatter, FIXED_NAMES } from '../common.mjs'
 import {
   branchNameIdentifiers,
-  chantierIdFromCommitSubjects,
-  chantierIdFromText,
+  workItemIdFromCommitSubjects,
+  workItemIdFromText,
   commitSubjectIdentifiers,
-  nextChantierId,
+  nextWorkItemId,
 } from '../identifiers.mjs'
 import { findProjectRoot, gitOutput, requireConfig } from './common.mjs'
 
-// ---------- Active chantier and identifiers in use ----------
+// ---------- Active work item and identifiers in use ----------
 
 export function currentBranch(projectRoot) {
   return gitOutput(projectRoot, ['rev-parse', '--abbrev-ref', 'HEAD'])
 }
 
-export function findChantierDirectory(projectRoot, config, chantierId) {
-  const chantiersRoot = join(projectRoot, config.workItemsDir)
-  if (!existsSync(chantiersRoot)) {
+export function findWorkItemDirectory(projectRoot, config, workItemId) {
+  const workItemsRoot = join(projectRoot, config.workItemsDir)
+  if (!existsSync(workItemsRoot)) {
     return null
   }
-  const match = readdirSync(chantiersRoot).find(
-    (name) => name === chantierId || name.startsWith(`${chantierId}-`),
+  const match = readdirSync(workItemsRoot).find(
+    (name) => name === workItemId || name.startsWith(`${workItemId}-`),
   )
-  return match ? join(chantiersRoot, match) : null
+  return match ? join(workItemsRoot, match) : null
 }
 
-export function readChantier(projectRoot, config, chantierId) {
-  const directory = findChantierDirectory(projectRoot, config, chantierId)
+export function readWorkItem(projectRoot, config, workItemId) {
+  const directory = findWorkItemDirectory(projectRoot, config, workItemId)
   if (!directory) {
-    return { id: chantierId, directory: null, spec: null, files: [] }
+    return { id: workItemId, directory: null, spec: null, files: [] }
   }
   const specPath = join(directory, FIXED_NAMES.spec)
   const spec = existsSync(specPath) ? parseFrontMatter(readFileSync(specPath, 'utf8')) : null
   const planPath = join(directory, FIXED_NAMES.plan)
   const plan = existsSync(planPath) ? readFileSync(planPath, 'utf8') : null
-  const revuePath = join(directory, FIXED_NAMES.review)
-  const revue = existsSync(revuePath) ? readFileSync(revuePath, 'utf8') : null
-  return { id: chantierId, directory, spec, files: readdirSync(directory), plan, revue }
+  const reviewPath = join(directory, FIXED_NAMES.review)
+  const reviewText = existsSync(reviewPath) ? readFileSync(reviewPath, 'utf8') : null
+  return { id: workItemId, directory, spec, files: readdirSync(directory), plan, reviewText }
 }
 
 // refs/remotes/origin/HEAD is missing from cloud clones, hence the fallbacks.
@@ -70,7 +70,7 @@ export function defaultBranchName(projectRoot, base) {
   return resolved ? resolved.replace(/^origin\//, '') : null
 }
 
-function chantierIdFromBranchCommits(projectRoot, branch) {
+function workItemIdFromBranchCommits(projectRoot, branch) {
   if (!branch || branch === 'HEAD') {
     return null
   }
@@ -79,30 +79,30 @@ function chantierIdFromBranchCommits(projectRoot, branch) {
   if (!defaultBranch || branch === defaultBranch) {
     return null
   }
-  return chantierIdFromCommitSubjects(branchCommitSubjects(projectRoot, base))
+  return workItemIdFromCommitSubjects(branchCommitSubjects(projectRoot, base))
 }
 
 // The branch name wins; otherwise, off the default branch, the branch's own commits tell.
-export function activeChantier(projectRoot, config) {
+export function activeWorkItem(projectRoot, config) {
   const branch = currentBranch(projectRoot)
-  const branchId = chantierIdFromText(branch)
+  const branchId = workItemIdFromText(branch)
   if (branchId) {
-    return { branch, chantier: readChantier(projectRoot, config, branchId), source: 'branch' }
+    return { branch, workItem: readWorkItem(projectRoot, config, branchId), source: 'branch' }
   }
-  const commitsId = chantierIdFromBranchCommits(projectRoot, branch)
+  const commitsId = workItemIdFromBranchCommits(projectRoot, branch)
   if (commitsId) {
-    return { branch, chantier: readChantier(projectRoot, config, commitsId), source: 'commits' }
+    return { branch, workItem: readWorkItem(projectRoot, config, commitsId), source: 'commits' }
   }
-  return { branch, chantier: null, source: null }
+  return { branch, workItem: null, source: null }
 }
 
-export function requireActiveChantier(projectRoot, config) {
-  const { chantier } = activeChantier(projectRoot, config)
-  if (!chantier?.directory || !chantier.spec) {
+export function requireActiveWorkItem(projectRoot, config) {
+  const { workItem } = activeWorkItem(projectRoot, config)
+  if (!workItem?.directory || !workItem.spec) {
     console.error('Aucun chantier actif avec une spec sur cette branche.')
     process.exit(1)
   }
-  return chantier
+  return workItem
 }
 
 function gitLines(projectRoot, gitArguments) {
@@ -118,13 +118,13 @@ function gitLines(projectRoot, gitArguments) {
   }
 }
 
-// Each source has its own extraction rule: chantier folders as they are, bracketed identifiers of
+// Each source has its own extraction rule: work item folders as they are, bracketed identifiers of
 // commit subjects, identifiers opening a segment of branch names.
 export function collectUsedIdentifiers(projectRoot, config) {
   const names = []
-  const chantiersRoot = join(projectRoot, config.workItemsDir)
-  if (existsSync(chantiersRoot)) {
-    names.push(...readdirSync(chantiersRoot))
+  const workItemsRoot = join(projectRoot, config.workItemsDir)
+  if (existsSync(workItemsRoot)) {
+    names.push(...readdirSync(workItemsRoot))
   }
   for (const subject of gitLines(projectRoot, ['log', '--all', '--format=%s', '-n', '5000'])) {
     names.push(...commitSubjectIdentifiers(subject))
@@ -138,5 +138,5 @@ export function collectUsedIdentifiers(projectRoot, config) {
 export function commandNextId([type]) {
   const projectRoot = findProjectRoot()
   const config = requireConfig(projectRoot)
-  console.log(nextChantierId(type ?? '', collectUsedIdentifiers(projectRoot, config)))
+  console.log(nextWorkItemId(type ?? '', collectUsedIdentifiers(projectRoot, config)))
 }

@@ -20,6 +20,7 @@ Plugin Claude Code (et sa marketplace) qui outille un process de développement 
 - `lib/common.mjs` n'importe aucun module de `lib/`, un module pur n'importe jamais `lib/cli/`, aucun cycle d'import : `test/architecture.test.mjs` le vérifie.
 - Les termes des documents de chantier lus ou écrits par le code (titres de section, colonnes, mots-clés, marqueurs) viennent de `VOCABULARY` (`lib/vocabulary.mjs`), jamais en dur ; un terme nouveau s'y ajoute. `test/architecture-vocabulary.test.mjs` le vérifie pour les termes déjà présents.
 - Les noms de fichiers et de dossiers des chantiers et le scope de commit lus ou écrits par le code (`spec.md`, `plan.md`, `review.md`, `report.md`, `decisions.md`, `docs/work-items`, `docs/decisions`, `docs(work-items)`) viennent de `FIXED_NAMES` (`lib/common.mjs`), identiques dans toutes les langues, jamais en dur dans `lib/`. `test/architecture-names.test.mjs` le vérifie.
+- Les identifiants du code (variables, fonctions, clés, propriétés, noms de modules) sont en anglais, jamais `chantier`, `revue`, `bilan`, `tranche` (`work item`, `review`, `report`, `slice`) : `test/architecture-identifiers.test.mjs` le vérifie.
 - Textes destinés à l'utilisateur en français ; code et commentaires en anglais.
 - Les skills ne posent de questions que sur ce qui manque dans les documents.
 - Toute évolution du comportement d'un hook : test dans `plugins/atelier/test/`.

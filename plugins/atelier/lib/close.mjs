@@ -1,8 +1,8 @@
-// Closing a chantier: why it cannot be closed yet, and why its status cannot change.
+// Closing a work item: why it cannot be closed yet, and why its status cannot change.
 // Pure functions: no access to the disk, git or the environment.
 
 import { specStatus, FIXED_NAMES } from './common.mjs'
-import { chantierBase, hasIntegrationBranch, integrationDeliveries } from './integration.mjs'
+import { workItemBase, hasIntegrationBranch, integrationDeliveries } from './integration.mjs'
 import { parseRelations, relationCloseProblems } from './relations.mjs'
 import { parseReviewPoints, reviewPointProblems } from './review-points.mjs'
 import { reviewProblems } from './review.mjs'
@@ -14,14 +14,14 @@ import { testDrivenPhase } from './tdd.mjs'
 // An EPIC (no code) and a SPIKE without TDD (throwaway code, never merged) are closed without a
 // review. A SPIKE in TDD follows the whole process, review included, unless it was led under the
 // model before slices (legacy), which closed a SPIKE without review. An EPIC with an integration
-// branch has a review of the whole assembly, like a chantier with a single slice.
-export function isReviewExempt(chantier) {
-  const data = chantier?.spec?.data
+// branch has a review of the whole assembly, like a work item with a single slice.
+export function isReviewExempt(workItem) {
+  const data = workItem?.spec?.data
   const type = (data?.type ?? '').toUpperCase()
   if (type === 'EPIC') {
     return !hasIntegrationBranch(data)
   }
-  const { model } = sliceState(chantier)
+  const { model } = sliceState(workItem)
   return model === 'none' || (type === 'SPIKE' && model === 'legacy')
 }
 
@@ -42,9 +42,9 @@ export function childReviewProblems(childReviews) {
 }
 
 // Close problems of the slice cycle: a slice still in progress, a slice added to the plan after
-// the last slice review, or the review of the whole chantier not recorded yet.
-function sliceCloseProblems(chantier) {
-  const { model, slice, sliceCount } = sliceState(chantier)
+// the last slice review, or the review of the whole work item not recorded yet.
+function sliceCloseProblems(workItem) {
+  const { model, slice, sliceCount } = sliceState(workItem)
   if (model !== 'sliced') {
     return []
   }
@@ -52,44 +52,44 @@ function sliceCloseProblems(chantier) {
     return [`${sliceLabel(slice, sliceCount)} en cours : la mener à terme et la faire valider (/atelier:review), jusqu’à la revue du chantier.`]
   }
   const problems = []
-  const lastSlice = Number(chantier.spec.data.last_slice) || 0
+  const lastSlice = Number(workItem.spec.data.last_slice) || 0
   if (sliceCount > lastSlice) {
     problems.push(`Tranche ${sliceCount} du plan non revue (dernière tranche revue : ${lastSlice}) : elle a été ajoutée au plan après la dernière revue de tranche.`)
   }
-  if (!chantier.spec.data.reviewed_commit) {
+  if (!workItem.spec.data.reviewed_commit) {
     problems.push('Revue du chantier non enregistrée : faire relire l’ensemble (/atelier:review).')
   }
   return problems
 }
 
-// Why the chantier cannot be closed, as a list (empty when it can). `context` = { chantier,
+// Why the work item cannot be closed, as a list (empty when it can). `context` = { workItem,
 // reviewFacts (see reviewProblems), uncommittedCode (code files changed and not committed),
-// checksFailure (first failing check as { check }, or null), index (see buildChantierIndex, or
-// null when the chantier has no relation and is not an EPIC) }. A SPIKE (throwaway code, never
+// checksFailure (first failing check as { check }, or null), index (see buildWorkItemIndex, or
+// null when the work item has no relation and is not an EPIC) }. A SPIKE (throwaway code, never
 // merged) and an EPIC (no code) skip everything related to the review.
 // `uncommittedError` is the git error met while listing uncommitted files, if any.
-// `revueUncommitted` is true when review.md has uncommitted changes; the points of `chantier.revue`
+// `reviewUncommitted` is true when review.md has uncommitted changes; the points of `workItem.reviewText`
 // (working copy) must all be treated, a point postponed to a slice included.
 // `childReviews` (see childReviewProblems) only for an EPIC with an integration branch;
 // `defaultBranch` is the name of the default branch, or null when unknown.
-export function closeProblems({ chantier, reviewFacts, uncommittedCode, uncommittedError, revueUncommitted = false, checksFailure, index = null, childReviews = [], defaultBranch = null }) {
-  if (specStatus(chantier?.spec) !== 'signed') {
-    return [`La spec de ${chantier?.id ?? 'ce chantier'} n’est pas signée (statut : ${specStatus(chantier?.spec)}).`]
+export function closeProblems({ workItem, reviewFacts, uncommittedCode, uncommittedError, reviewUncommitted = false, checksFailure, index = null, childReviews = [], defaultBranch = null }) {
+  if (specStatus(workItem?.spec) !== 'signed') {
+    return [`La spec de ${workItem?.id ?? 'ce chantier'} n’est pas signée (statut : ${specStatus(workItem?.spec)}).`]
   }
-  const sliceProblems = sliceCloseProblems(chantier)
-  const exempt = isReviewExempt(chantier)
+  const sliceProblems = sliceCloseProblems(workItem)
+  const exempt = isReviewExempt(workItem)
   const problems = exempt || sliceProblems.length ? sliceProblems : reviewProblems(reviewFacts)
   if (!exempt) {
-    if (revueUncommitted) {
+    if (reviewUncommitted) {
       problems.push(`${FIXED_NAMES.review} a des modifications non commitées : commite-le.`)
     }
-    problems.push(...reviewPointProblems(parseReviewPoints(chantier.revue), { atClose: true }).map((problem) => `${FIXED_NAMES.review} : ${problem}`))
+    problems.push(...reviewPointProblems(parseReviewPoints(workItem.reviewText), { atClose: true }).map((problem) => `${FIXED_NAMES.review} : ${problem}`))
   }
   if (index) {
-    const data = chantier.spec.data
+    const data = workItem.spec.data
     const relations = parseRelations(data)
-    const base = chantierBase(index, relations.parent[0] ?? null, null)
-    problems.push(...relationCloseProblems(chantier.id, data, index, {
+    const base = workItemBase(index, relations.parent[0] ?? null, null)
+    problems.push(...relationCloseProblems(workItem.id, data, index, {
       branch: base.epic ? base.branch : null,
       deliveries: integrationDeliveries(index, relations.dependsOn, defaultBranch),
       ownBranch: hasIntegrationBranch(data),
@@ -101,7 +101,7 @@ export function closeProblems({ chantier, reviewFacts, uncommittedCode, uncommit
   } else if (uncommittedCode.length) {
     problems.push(`Du code n’est pas commité (${uncommittedCode.join(', ')}).`)
   }
-  if (testDrivenPhase(chantier) === 'writing-tests') {
+  if (testDrivenPhase(workItem) === 'writing-tests') {
     problems.push('Les tests ne sont pas figés (/atelier:write-tests).')
   }
   if (checksFailure) {
@@ -110,11 +110,11 @@ export function closeProblems({ chantier, reviewFacts, uncommittedCode, uncommit
   return problems
 }
 
-// Why `atelier set-status <status>` is refused for this chantier, or null.
-export function setStatusRefusal(chantier, status) {
-  const current = specStatus(chantier?.spec)
+// Why `atelier set-status <status>` is refused for this work item, or null.
+export function setStatusRefusal(workItem, status) {
+  const current = specStatus(workItem?.spec)
   if (status === 'draft' && current !== 'draft') {
-    return `la spec de ${chantier.id} est « ${current} » ; elle ne repasse pas en brouillon. Pour la modifier : /atelier:amend. Signée par erreur : abandonne ce chantier (atelier set-status abandoned) et ouvre-en un nouveau.`
+    return `la spec de ${workItem.id} est « ${current} » ; elle ne repasse pas en brouillon. Pour la modifier : /atelier:amend. Signée par erreur : abandonne ce chantier (atelier set-status abandoned) et ouvre-en un nouveau.`
   }
   return null
 }

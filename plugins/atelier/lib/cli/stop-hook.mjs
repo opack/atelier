@@ -6,7 +6,7 @@ import { decideStop } from '../stop-hook.mjs'
 import { testDrivenPhase } from '../tdd.mjs'
 import { gateStatePath, readGateState, runChecks, workingTreeId } from './checks.mjs'
 import { findProjectRoot, loadConfig, readStandardInput, uncommittedFiles } from './common.mjs'
-import { activeChantier } from './identifiers.mjs'
+import { activeWorkItem } from './identifiers.mjs'
 import { testFilesChangedSince } from './tdd.mjs'
 import { readBypass } from './write-guard.mjs'
 
@@ -29,17 +29,17 @@ function gate(projectRoot) {
   if (!config) {
     return
   }
-  const { branch, chantier } = activeChantier(projectRoot, config)
+  const { branch, workItem } = activeWorkItem(projectRoot, config)
   const statePath = gateStatePath(projectRoot)
   mkdirSync(dirname(statePath), { recursive: true })
   const decision = decideStop({
     config,
-    chantier,
+    workItem,
     bypass: readBypass(projectRoot, branch),
     changedFiles: uncommittedFiles(projectRoot),
     tree: workingTreeId(projectRoot),
-    changedTests: testDrivenPhase(chantier) === 'implementing'
-      ? testFilesChangedSince(projectRoot, config, chantier.spec.data.tests_commit, chantier)
+    changedTests: testDrivenPhase(workItem) === 'implementing'
+      ? testFilesChangedSince(projectRoot, config, workItem.spec.data.tests_commit, workItem)
       : [],
     state: readGateState(projectRoot),
     runChecks: () => runChecks(projectRoot, config),

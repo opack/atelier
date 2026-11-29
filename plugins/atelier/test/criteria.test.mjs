@@ -5,8 +5,8 @@ import { checkSpec } from '../lib/spec.mjs'
 
 // Acceptance criteria are written AC-n; the retired forms CA-n and V-n are no longer read.
 
-// A signed FIX chantier as readChantier returns it, from a spec body and a plan text.
-function chantierOf(body, planText) {
+// A signed FIX work item as readWorkItem returns it, from a spec body and a plan text.
+function workItemOf(body, planText) {
   return { id: 'FIX-40', spec: { data: { status: 'signed', type: 'FIX', tdd: 'yes' }, body }, plan: planText }
 }
 
@@ -14,7 +14,7 @@ const planOf = (...entries) => `# Plan : FIX-40\n\n## Tranches\n${entries.join('
 
 // The criteria of the spec covered by no slice: planProblems names each of them.
 function uncoveredCriteria(body) {
-  const problems = planProblems(chantierOf(body, planOf('1. Rien — TDD : non')))
+  const problems = planProblems(workItemOf(body, planOf('1. Rien — TDD : non')))
   return problems.filter((problem) => /aucune tranche/.test(problem)).map((problem) => problem.match(/^\S+/)[0])
 }
 
@@ -57,7 +57,7 @@ describe('couverture d’une tranche du plan', () => {
   it('l’ancien segment « CA couverts » ne couvre rien, et check-plan le signale [TEC-37 AC-3]', () => {
     const plan = planOf('1. Lecture — CA couverts : CA-1 — TDD : oui')
     assert.deepEqual(planSlices(plan), [{ number: 1, criteria: [], tdd: 'yes' }])
-    const problems = planProblems(chantierOf('# FIX-40\n\n## 5. Critère de non-régression\n- [ ] AC-1 : premier\n', plan))
+    const problems = planProblems(workItemOf('# FIX-40\n\n## 5. Critère de non-régression\n- [ ] AC-1 : premier\n', plan))
     assert.ok(problems.some((problem) => /Tranche 1/.test(problem) && /sans AC couvert/.test(problem)), problems.join('\n'))
     assert.doesNotMatch(problems.join('\n'), /\bCA\b/)
   })

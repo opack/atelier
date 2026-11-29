@@ -1,22 +1,22 @@
-// Listing of the chantiers: the arguments, the selection (filters), the sort, the step of each
+// Listing of the work items: the arguments, the selection (filters), the sort, the step of each
 // one (computed from the shown version alone) and the output of the list.
 // Pure functions: no access to the disk, git or the environment.
 
-import { CHANTIER_TYPES, normalize, specStatus } from './common.mjs'
+import { WORK_ITEM_TYPES, normalize, specStatus } from './common.mjs'
 import { needsPlan } from './next-step.mjs'
 import { CLOSED_STATUSES, parseRelations } from './relations.mjs'
 import { sliceLabel, sliceState } from './slices.mjs'
 import { testDrivenPhase } from './tdd.mjs'
 
 // Re-exported because the frozen tests of slice 1 import it from here; defined in
-// chantier-facts.mjs, shared with the index.
-export { versionFacts } from './chantier-facts.mjs'
+// work-item-facts.mjs, shared with the index.
+export { versionFacts } from './work-item-facts.mjs'
 
 // ---------- Step ----------
 
 // The step of every version, as Map id -> { step, stepLabel }. `versions` are { id, ...facts }
-// of all the known chantiers: the children of an EPIC are searched among them.
-export function chantierSteps(versions) {
+// of all the known work items: the children of an EPIC are searched among them.
+export function workItemSteps(versions) {
   const steps = new Map()
   for (const version of versions) {
     steps.set(version.id, stepOf(version, versions))
@@ -45,10 +45,10 @@ function stepOf(version, versions) {
     return epicStep(version, versions)
   }
   const facts = { sliceCount: version.sliceCount, reopened: version.reopened, refreezing: version.refreezing }
-  const chantier = { id: version.id, spec: { data }, facts }
-  const { model, slice, sliceCount } = sliceState(chantier)
+  const workItem = { id: version.id, spec: { data }, facts }
+  const { model, slice, sliceCount } = sliceState(workItem)
   const prefix = model === 'sliced' && slice !== 'chantier' ? `${sliceLabel(slice, sliceCount)} : ` : ''
-  if (testDrivenPhase(chantier) === 'writing-tests') {
+  if (testDrivenPhase(workItem) === 'writing-tests') {
     return { step: 'tests', stepLabel: `${prefix}tests d’abord` }
   }
   if (slice === 'chantier' && !data.reviewed_commit) {
@@ -134,7 +134,7 @@ export function parseListArguments(argumentList) {
   const sort = values['--sort'] ?? 'id'
   const parent = values['--parent']?.trim().toUpperCase() ?? null
   const problem = unknownValues('--status', statuses, LIST_STATUSES)
-    ?? unknownValues('--type', types, CHANTIER_TYPES)
+    ?? unknownValues('--type', types, WORK_ITEM_TYPES)
     ?? unknownValues('--sort', [sort], LIST_SORTS)
   if (problem) {
     return problem
@@ -144,18 +144,18 @@ export function parseListArguments(argumentList) {
 
 // ---------- Selection and sort ----------
 
-// Type of a chantier: its header in upper case when it is a known type, else the prefix of its identifier.
-function chantierType(id, data) {
+// Type of a work item: its header in upper case when it is a known type, else the prefix of its identifier.
+function workItemType(id, data) {
   const declared = (data?.type || '').toUpperCase()
-  return CHANTIER_TYPES.includes(declared) ? declared : id.split('-')[0].toUpperCase()
+  return WORK_ITEM_TYPES.includes(declared) ? declared : id.split('-')[0].toUpperCase()
 }
 
-// Header of the shown version: type normalized (chantierType), absent status read as draft.
+// Header of the shown version: type normalized (workItemType), absent status read as draft.
 export function shownHeader(id, data) {
-  return { ...data, type: chantierType(id, data), status: specStatus({ data }) }
+  return { ...data, type: workItemType(id, data), status: specStatus({ data }) }
 }
 
-// Entries { id, type, title, status, parent, ... } of the known chantiers, from `{ id, data }`
+// Entries { id, type, title, status, parent, ... } of the known work items, from `{ id, data }`
 // where `data` is a header already passed through shownHeader.
 export function listEntry({ id, data }) {
   return {
@@ -184,13 +184,13 @@ function matches(entry, { words, statuses, types, parent }, openOnly) {
 const number = (id) => Number(id.split('-')[1])
 
 function compare(sort) {
-  const rank = (entry) => (sort === 'status' ? LIST_STATUSES.indexOf(entry.status) : CHANTIER_TYPES.indexOf(entry.type))
+  const rank = (entry) => (sort === 'status' ? LIST_STATUSES.indexOf(entry.status) : WORK_ITEM_TYPES.indexOf(entry.type))
   return (a, b) => (sort === 'id' ? 0 : rank(a) - rank(b)) || number(a.id) - number(b.id) || a.id.localeCompare(b.id)
 }
 
-// Selected entries, sorted, and whether the default « open » filter dropped closed chantiers that
+// Selected entries, sorted, and whether the default « open » filter dropped closed work items that
 // would otherwise match (`hiddenClosed`).
-export function selectChantiers(entries, options) {
+export function selectWorkItems(entries, options) {
   const openOnly = !options.all
   const selected = entries.filter((entry) => matches(entry, options, openOnly)).sort(compare(options.sort))
   const hiddenClosed = openOnly && !options.statuses.length && entries.some((entry) => matches(entry, options, false) && CLOSED_STATUSES.includes(entry.status))
@@ -199,7 +199,7 @@ export function selectChantiers(entries, options) {
 
 // ---------- Output ----------
 
-// JSON object of a listed chantier; `location` is null for the current tree, `path` absolute.
+// JSON object of a listed work item; `location` is null for the current tree, `path` absolute.
 export function listItem(entry, { step, stepLabel }, { location = null, path = null } = {}) {
   return {
     id: entry.id,
@@ -214,7 +214,7 @@ export function listItem(entry, { step, stepLabel }, { location = null, path = n
   }
 }
 
-// One line per chantier, columns aligned; or the empty-list message.
+// One line per work item, columns aligned; or the empty-list message.
 export function formatList(items, { hiddenClosed = false } = {}) {
   if (!items.length) {
     return `Aucun chantier ne correspond${hiddenClosed ? ' (les chantiers clos sont masqués : ajoute --all)' : ''}.`

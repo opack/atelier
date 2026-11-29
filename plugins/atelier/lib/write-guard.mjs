@@ -82,11 +82,11 @@ function amendmentRefusal(referenceSpec, proposedSpec) {
 }
 
 // Decides whether the agent may write a file. Returns { allowed, reason }. The rules apply in order.
-// `context` = { relativePath (null outside the project), toolName, config, chantier, bypass,
+// `context` = { relativePath (null outside the project), toolName, config, workItem, bypass,
 // fileExists, existingSpec, proposedSpec, committedSpec, committedSpecError } where the specs are
 // the parsed spec file before and after the write, and in HEAD (see specWriteRefusal).
 export function decideWrite(context) {
-  const { relativePath, toolName, config, chantier, bypass, fileExists, existingSpec, proposedSpec, committedSpec, committedSpecError } = context
+  const { relativePath, toolName, config, workItem, bypass, fileExists, existingSpec, proposedSpec, committedSpec, committedSpecError } = context
   if (relativePath === null) {
     return { allowed: true }
   }
@@ -112,43 +112,43 @@ export function decideWrite(context) {
   if (bypass) {
     return { allowed: true }
   }
-  if (!chantier) {
+  if (!workItem) {
     return {
       allowed: false,
       reason: 'atelier : aucun chantier actif sur cette branche. Ouvre un chantier avec /atelier:new (ou, en urgence de production seulement, /atelier:off <raison>).',
     }
   }
-  const status = chantier.spec?.data?.status || 'draft'
+  const status = workItem.spec?.data?.status || 'draft'
   if (['done', 'abandoned'].includes(status)) {
     return {
       allowed: false,
-      reason: `atelier : ${chantier.id} est clos (statut : ${status}). Pour modifier le code, ouvre un nouveau chantier avec /atelier:new.`,
+      reason: `atelier : ${workItem.id} est clos (statut : ${status}). Pour modifier le code, ouvre un nouveau chantier avec /atelier:new.`,
     }
   }
   if (status !== 'signed') {
     return {
       allowed: false,
-      reason: `atelier : la spec de ${chantier.id} n’est pas signée (statut : ${status}). Termine-la puis signe-la avec /atelier:sign avant de modifier le code.`,
+      reason: `atelier : la spec de ${workItem.id} n’est pas signée (statut : ${status}). Termine-la puis signe-la avec /atelier:sign avant de modifier le code.`,
     }
   }
-  if ((chantier.spec.data.type ?? '').toUpperCase() === 'EPIC') {
+  if ((workItem.spec.data.type ?? '').toUpperCase() === 'EPIC') {
     return {
       allowed: false,
-      reason: `atelier : ${chantier.id} est un EPIC : il n’implémente rien, il définit un cadre que d’autres chantiers concrétisent. Seuls les chemins libres (freePaths de .claude/atelier.json) s’écrivent ici ; pour coder, ouvre un chantier rattaché (rel_parent: ${chantier.id}) avec /atelier:new.`,
+      reason: `atelier : ${workItem.id} est un EPIC : il n’implémente rien, il définit un cadre que d’autres chantiers concrétisent. Seuls les chemins libres (freePaths de .claude/atelier.json) s’écrivent ici ; pour coder, ouvre un chantier rattaché (rel_parent: ${workItem.id}) avec /atelier:new.`,
     }
   }
   const isTestFile = matches(config.testPaths)
-  const phase = testDrivenPhase(chantier)
+  const phase = testDrivenPhase(workItem)
   if (phase === 'writing-tests' && !isTestFile) {
     return {
       allowed: false,
-      reason: `atelier : ${chantier.id} est en phase « tests d’abord » (TDD). N’écris aucune implémentation, même factice : seulement des fichiers de test. Lance les tests, vérifie qu’ils échouent, fais-les relire et commiter (/atelier:write-tests). Si ce fichier est un test, demande à l’utilisateur d’ajouter son motif à « testPaths » dans .claude/atelier.json.`,
+      reason: `atelier : ${workItem.id} est en phase « tests d’abord » (TDD). N’écris aucune implémentation, même factice : seulement des fichiers de test. Lance les tests, vérifie qu’ils échouent, fais-les relire et commiter (/atelier:write-tests). Si ce fichier est un test, demande à l’utilisateur d’ajouter son motif à « testPaths » dans .claude/atelier.json.`,
     }
   }
   if (phase === 'implementing' && isTestFile) {
     return {
       allowed: false,
-      reason: `atelier : les tests de ${chantier.id} sont commités et figés. Ne les modifie pas : modifie l’implémentation jusqu’à ce qu’ils passent. Si un test est réellement faux, arrête-toi et signale-le ; le rouvrir se fait avec /atelier:write-tests, raison à l’appui, sur décision de l’utilisateur.`,
+      reason: `atelier : les tests de ${workItem.id} sont commités et figés. Ne les modifie pas : modifie l’implémentation jusqu’à ce qu’ils passent. Si un test est réellement faux, arrête-toi et signale-le ; le rouvrir se fait avec /atelier:write-tests, raison à l’appui, sur décision de l’utilisateur.`,
     }
   }
   return { allowed: true }

@@ -6,7 +6,7 @@ import path, { join } from 'node:path'
 import { after } from 'node:test'
 import { fileURLToPath } from 'node:url'
 import { DEFAULT_CONFIG, parseFrontMatter, setFrontMatterValues } from '../lib/common.mjs'
-import { chantierIdFromText } from '../lib/identifiers.mjs'
+import { workItemIdFromText } from '../lib/identifiers.mjs'
 import { decideWrite } from '../lib/write-guard.mjs'
 
 const templatesDirectory = fileURLToPath(new URL('../templates/', import.meta.url))
@@ -18,13 +18,13 @@ function template(name) {
     .replaceAll('{{DATE}}', '2026-11-09')
 }
 
-const signedChantier = { id: 'FEAT-12', directory: '/p/docs/work-items/FEAT-12-x', spec: { data: { status: 'signed', type: 'FEAT', tdd: 'yes' } }, files: ['spec.md'] }
-const draftChantier = { ...signedChantier, spec: { data: { status: 'draft', type: 'FEAT', tdd: 'yes' } } }
-const implementingChantier = { ...signedChantier, spec: { data: { status: 'signed', type: 'FEAT', tdd: 'yes', tests_commit: 'abc1234' } } }
-const signedTec = { ...signedChantier, id: 'TEC-3', spec: { data: { status: 'signed', type: 'TEC', tdd: 'no' } } }
+const signedWorkItem = { id: 'FEAT-12', directory: '/p/docs/work-items/FEAT-12-x', spec: { data: { status: 'signed', type: 'FEAT', tdd: 'yes' } }, files: ['spec.md'] }
+const draftWorkItem = { ...signedWorkItem, spec: { data: { status: 'draft', type: 'FEAT', tdd: 'yes' } } }
+const implementingWorkItem = { ...signedWorkItem, spec: { data: { status: 'signed', type: 'FEAT', tdd: 'yes', tests_commit: 'abc1234' } } }
+const signedTec = { ...signedWorkItem, id: 'TEC-3', spec: { data: { status: 'signed', type: 'TEC', tdd: 'no' } } }
 
 function decide(overrides) {
-  return decideWrite({ relativePath: 'src/app.ts', toolName: 'Edit', config: DEFAULT_CONFIG, chantier: signedChantier, bypass: null, existingSpec: null, ...overrides })
+  return decideWrite({ relativePath: 'src/app.ts', toolName: 'Edit', config: DEFAULT_CONFIG, workItem: signedWorkItem, bypass: null, existingSpec: null, ...overrides })
 }
 
 const atelierBin = fileURLToPath(new URL('../bin/atelier', import.meta.url))
@@ -78,33 +78,33 @@ function specText({ id, type = id.split('-')[0], status = 'signed', tdd = 'no', 
   return `---\n${Object.entries(header).map(([key, value]) => `${key}: ${value}`).join('\n')}\n---\n\n# ${id}\n\n${body}`
 }
 
-function chantierDirectoryOf(directory, id) {
+function workItemDirectoryOf(directory, id) {
   return join(directory, 'docs', 'work-items', `${id}-x`)
 }
 
 // Writes `docs/work-items/<id>-x/spec.md` (and the extra `files`), returns the spec path.
-function writeChantier(directory, { files = {}, ...spec }) {
-  const chantierDirectory = chantierDirectoryOf(directory, spec.id)
-  mkdirSync(chantierDirectory, { recursive: true })
-  writeFileSync(join(chantierDirectory, 'spec.md'), specText(spec))
+function writeWorkItem(directory, { files = {}, ...spec }) {
+  const workItemDirectory = workItemDirectoryOf(directory, spec.id)
+  mkdirSync(workItemDirectory, { recursive: true })
+  writeFileSync(join(workItemDirectory, 'spec.md'), specText(spec))
   for (const [name, content] of Object.entries(files)) {
-    writeFileSync(join(chantierDirectory, name), content)
+    writeFileSync(join(workItemDirectory, name), content)
   }
-  return join(chantierDirectory, 'spec.md')
+  return join(workItemDirectory, 'spec.md')
 }
 
-// `main` holds the merged chantiers; each entry of `branches` is a branch created from main with
-// its own chantiers committed; `checkout` is the branch left checked out.
-function makeChantiersRepository({ main = [], branches = {}, checkout = 'main' }) {
+// `main` holds the merged work items; each entry of `branches` is a branch created from main with
+// its own work items committed; `checkout` is the branch left checked out.
+function makeWorkItemsRepository({ main = [], branches = {}, checkout = 'main' }) {
   const directory = makeRepository('main')
-  main.forEach((spec) => writeChantier(directory, spec))
+  main.forEach((spec) => writeWorkItem(directory, spec))
   git(directory, 'add', '.')
   commit(directory, 'chore: chantiers')
   for (const [branch, specs] of Object.entries(branches)) {
     git(directory, 'switch', '-q', '-c', branch, 'main')
-    specs.forEach((spec) => writeChantier(directory, spec))
+    specs.forEach((spec) => writeWorkItem(directory, spec))
     git(directory, 'add', '.')
-    commit(directory, `docs(work-items): [${chantierIdFromText(branch)}] spec`)
+    commit(directory, `docs(work-items): [${workItemIdFromText(branch)}] spec`)
   }
   git(directory, 'switch', '-q', checkout)
   return directory
@@ -120,7 +120,7 @@ function atelierRun(directory, ...cliArguments) {
 }
 
 function specData(directory, id) {
-  return parseFrontMatter(readFileSync(join(chantierDirectoryOf(directory, id), 'spec.md'), 'utf8')).data
+  return parseFrontMatter(readFileSync(join(workItemDirectoryOf(directory, id), 'spec.md'), 'utf8')).data
 }
 
 // Asserts that one line of `output` matches every pattern.
@@ -139,8 +139,8 @@ function planOf(numbers) {
 }
 const threeSlices = planOf([1, 2, 3])
 
-// Pure chantier object, as readChantier returns it (plan text in `plan`).
-function slicedChantier(data = {}, { plan = threeSlices, type = 'FEAT', tdd = 'yes' } = {}) {
+// Pure work item object, as readWorkItem returns it (plan text in `plan`).
+function slicedWorkItem(data = {}, { plan = threeSlices, type = 'FEAT', tdd = 'yes' } = {}) {
   return {
     id: `${type}-20`,
     directory: `/p/docs/work-items/${type}-20-x`,
@@ -150,11 +150,11 @@ function slicedChantier(data = {}, { plan = threeSlices, type = 'FEAT', tdd = 'y
   }
 }
 
-// A repository on branch `<type>/<id>-x` with the signed chantier (and its plan) committed.
+// A repository on branch `<type>/<id>-x` with the signed work item (and its plan) committed.
 function makeSlicedRepository({ id = 'FEAT-20', tdd = 'yes', plan = threeSlices, header = {} } = {}) {
   const directory = makeRepository('main')
   git(directory, 'switch', '-q', '-c', `${id.split('-')[0].toLowerCase()}/${id}-x`)
-  writeChantier(directory, { id, tdd, relations: header, files: plan === null ? {} : { 'plan.md': plan } })
+  writeWorkItem(directory, { id, tdd, relations: header, files: plan === null ? {} : { 'plan.md': plan } })
   git(directory, 'add', '-A')
   commit(directory, `docs(work-items): [${id}] spec`)
   return directory
@@ -186,13 +186,13 @@ function commitSpec(directory) {
 
 // Sets spec header fields by hand (as the user would) and commits the spec.
 function setHeader(directory, id, values) {
-  const specPath = join(chantierDirectoryOf(directory, id), 'spec.md')
+  const specPath = join(workItemDirectoryOf(directory, id), 'spec.md')
   writeFileSync(specPath, setFrontMatterValues(readFileSync(specPath, 'utf8'), values))
   commitSpec(directory)
 }
 
 function specFileText(directory, id) {
-  return readFileSync(join(chantierDirectoryOf(directory, id), 'spec.md'), 'utf8')
+  return readFileSync(join(workItemDirectoryOf(directory, id), 'spec.md'), 'utf8')
 }
 
 function atelierOk(directory, ...cliArguments) {
@@ -201,7 +201,7 @@ function atelierOk(directory, ...cliArguments) {
   return result.output
 }
 
-// Slice 1 done (a test and its code committed), the chantier now in slice 2 « tests d'abord »,
+// Slice 1 done (a test and its code committed), the work item now in slice 2 « tests d'abord »,
 // slice_base at the end of slice 1.
 function atSliceTwo(options = {}) {
   const directory = makeSlicedRepository(options)
@@ -212,7 +212,7 @@ function atSliceTwo(options = {}) {
   return { directory, base }
 }
 
-// Slice `slice` (a number or 'chantier') in implementation: tests frozen (TDD), code committed.
+// Slice `slice` (a number or `'chantier'`) in implementation: tests frozen (TDD), code committed.
 function implementedSlice({ slice, plan = threeSlices, tdd = 'yes', extra = {} }) {
   const directory = makeSlicedRepository({ plan, tdd })
   commitFiles(directory, { 'src/before.mjs': 'export const before = 1\n' }, 'feat: before')
@@ -228,7 +228,7 @@ function implementedSlice({ slice, plan = threeSlices, tdd = 'yes', extra = {} }
 }
 
 // A review.md with the given sections: { title, blocking: [[point, file, treatment]], discuss: [...] }.
-function revueOf(sections) {
+function reviewTextOf(sections) {
   const table = (rows) => ['| Point | Fichier | Traitement |', '|---|---|---|', ...rows.map((cells) => `| ${cells.join(' | ')} |`)].join('\n')
   const body = sections.map(({ title, blocking = [], discuss = [] }) =>
     `## ${title}\n- Commit revu : abc1234\n\n### Bloquant\n${table(blocking)}\n\n### À discuter\n${table(discuss)}\n\n- Bilan de la revue : ok\n`)
@@ -237,20 +237,20 @@ function revueOf(sections) {
 
 export {
   template,
-  signedChantier, draftChantier, implementingChantier, signedTec, decide,
+  signedWorkItem, draftWorkItem, implementingWorkItem, signedTec, decide,
   atelierBin, temporaryDirectory, git, commit, makeRepository, atelier,
-  completeBodies, specText, chantierDirectoryOf, writeChantier, makeChantiersRepository, atelierRun, specData, assertLine, epicPlan,
-  planOf, threeSlices, slicedChantier, makeSlicedRepository, commitFiles, headOf, commitSpec, setHeader, specFileText, atelierOk, atSliceTwo, implementedSlice,
-  revueOf,
+  completeBodies, specText, workItemDirectoryOf, writeWorkItem, makeWorkItemsRepository, atelierRun, specData, assertLine, epicPlan,
+  planOf, threeSlices, slicedWorkItem, makeSlicedRepository, commitFiles, headOf, commitSpec, setHeader, specFileText, atelierOk, atSliceTwo, implementedSlice,
+  reviewTextOf,
 }
 
-// `atelier list --json <arguments>`: the listed chantiers, and their identifiers in order.
+// `atelier list --json <arguments>`: the listed work items, and their identifiers in order.
 function listed(directory, ...cliArguments) {
   return JSON.parse(atelierOk(directory, 'list', '--json', ...cliArguments))
 }
 
 function listedIds(directory, ...cliArguments) {
-  return listed(directory, ...cliArguments).map((chantier) => chantier.id)
+  return listed(directory, ...cliArguments).map((workItem) => workItem.id)
 }
 
 export { listed, listedIds }
@@ -274,17 +274,24 @@ export { commitOnDay }
 const REGEX_KEYWORDS = new Set(['return', 'typeof', 'instanceof', 'in', 'of', 'new', 'delete', 'void', 'throw', 'case', 'do', 'else', 'yield', 'await'])
 const WORD = /[\p{L}\p{N}_$]/u
 
-// source → tokens { type: 'comment' | 'string' | 'template' | 'regex' | 'code', text }. `template` is a
+// source → tokens { type: 'comment' | 'string' | 'template' | 'regex' | 'code', text, line (1-based, start of the token), start (offset of the token in the source) }. `template` is a
 // static part of a template literal; the code of its ${…} expressions is read like any other code.
 function readSource(source) {
   const tokens = []
   let i = 0
   let previous = null // last significant token: { kind: 'word' | 'punct' | 'value', text }
-  const push = (type, text) => tokens.push({ type, text })
+  // Incremental: tokens start in increasing order, so counting resumes from the last position.
+  let linePosition = 0
+  let lineNumber = 1
+  const lineAt = (index) => {
+    for (; linePosition < index; linePosition++) if (source[linePosition] === '\n') lineNumber++
+    return lineNumber
+  }
+  const push = (type, text, start) => tokens.push({ type, text, line: lineAt(start), start })
   const readQuoted = (quote) => {
     const start = ++i
     while (i < source.length && source[i] !== quote && source[i] !== '\n') i += source[i] === '\\' ? 2 : 1
-    push('string', source.slice(start, i))
+    push('string', source.slice(start, i), start)
     i++
     previous = { kind: 'value' }
   }
@@ -293,14 +300,14 @@ function readSource(source) {
     while (i < source.length && source[i] !== '`') {
       if (source[i] === '\\') i += 2
       else if (source[i] === '$' && source[i + 1] === '{') {
-        push('template', source.slice(start, i))
+        push('template', source.slice(start, i), start)
         i += 2
         previous = { kind: 'punct', text: '{' }
         readCode(true)
         start = i
       } else i++
     }
-    push('template', source.slice(start, i))
+    push('template', source.slice(start, i), start)
     i++
     previous = { kind: 'value' }
   }
@@ -313,7 +320,7 @@ function readSource(source) {
       else if (source[i] === ']') inClass = false
       i++
     }
-    push('regex', source.slice(start, i))
+    push('regex', source.slice(start, i), start)
     i++
     while (i < source.length && WORD.test(source[i])) i++ // flags
     previous = { kind: 'value' }
@@ -328,12 +335,12 @@ function readSource(source) {
       if (char === '/' && source[i + 1] === '/') {
         const start = i
         while (i < source.length && source[i] !== '\n') i++
-        push('comment', source.slice(start, i))
+        push('comment', source.slice(start, i), start)
       } else if (char === '/' && source[i + 1] === '*') {
         const start = i
         const end = source.indexOf('*/', i + 2)
         i = end === -1 ? source.length : end + 2
-        push('comment', source.slice(start, i))
+        push('comment', source.slice(start, i), start)
       } else if (char === "'" || char === '"') readQuoted(char)
       else if (char === '`') readTemplate()
       else if (char === '/' && regexAllowed()) readRegex()
@@ -341,7 +348,7 @@ function readSource(source) {
         const start = i
         while (i < source.length && WORD.test(source[i])) i++
         const text = source.slice(start, i)
-        push('code', text)
+        push('code', text, start)
         previous = { kind: /^\d/.test(text) ? 'value' : 'word', text }
       } else {
         if (char === '{') depth++
@@ -353,7 +360,7 @@ function readSource(source) {
           depth--
         }
         if (!/\s/.test(char)) previous = { kind: 'punct', text: char }
-        push('code', char)
+        push('code', char, i)
         i++
       }
     }

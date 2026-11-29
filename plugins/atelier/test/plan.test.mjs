@@ -2,7 +2,7 @@ import assert from 'node:assert/strict'
 import { describe, it } from 'node:test'
 import { planSlices, planSliceCount } from '../lib/slices.mjs'
 import { checkPlanValues, planProblems } from '../lib/slices.mjs'
-import { atelierRun, chantierDirectoryOf, commitFiles, makeSlicedRepository, setHeader, specData, specText } from './helpers.mjs'
+import { atelierRun, workItemDirectoryOf, commitFiles, makeSlicedRepository, setHeader, specData, specText } from './helpers.mjs'
 
 // Plan of AC-1: one slice per way of writing it (TDD declared, tolerant spelling, undeclared),
 // plus an HTML comment, indented sub-lists and a later numbered section that must be ignored.
@@ -54,8 +54,8 @@ describe('reading the slices of the plan', () => {
 })
 
 
-// A signed chantier as readChantier returns it, from spec header values, spec body and plan text.
-function chantierOf({ type = 'FIX', tdd = 'yes', body, plan: planText, ...header }) {
+// A signed work item as readWorkItem returns it, from spec header values, spec body and plan text.
+function workItemOf({ type = 'FIX', tdd = 'yes', body, plan: planText, ...header }) {
   return { id: `${type}-40`, spec: { data: { status: 'signed', type, tdd, ...header }, body }, plan: planText }
 }
 
@@ -68,8 +68,8 @@ const specBody = `# FIX-40
 - [ ] AC-3 : troisième critère
 `
 
-const tranches = (...lines) => `# Plan : FIX-40\n\n## Tranches\n${lines.join('\n')}\n\n## Risques\n- aucun\n`
-const goodPlan = tranches(
+const slices = (...lines) => `# Plan : FIX-40\n\n## Tranches\n${lines.join('\n')}\n\n## Risques\n- aucun\n`
+const goodPlan = slices(
   '1. Lecture — AC couverts : AC-1, AC-2 — TDD : oui',
   '2. Commande — AC couverts : AC-3 — TDD:oui',
   '3. Site — AC couverts : aucun — TDD : non',
@@ -77,16 +77,16 @@ const goodPlan = tranches(
 
 describe('plan problems (check-plan)', () => {
   it('un plan correct ne produit aucun problème [FIX-20 AC-11]', () => {
-    assert.deepEqual(planProblems(chantierOf({ body: specBody, plan: goodPlan })), [])
+    assert.deepEqual(planProblems(workItemOf({ body: specBody, plan: goodPlan })), [])
   })
 
   it('signale une tranche sans TDD déclaré, une tranche TDD sans AC, un AC non couvert, un AC cité absent de la spec [FIX-20 AC-11]', () => {
-    const plan = tranches(
+    const plan = slices(
       '1. Lecture — AC couverts : AC-1',
       '2. Commande — AC couverts : aucun — TDD : oui',
       '3. Export — AC couverts : AC-2, AC-7 — TDD : oui',
     )
-    const problems = planProblems(chantierOf({ body: specBody, plan }))
+    const problems = planProblems(workItemOf({ body: specBody, plan }))
     assert.equal(problems.length, 4, problems.join('\n'))
     assert.ok(problems.some((problem) => /tranche 1/i.test(problem) && /TDD/.test(problem)), 'TDD non déclaré')
     assert.ok(problems.some((problem) => /tranche 2/i.test(problem) && /aucun AC|sans AC/i.test(problem)), 'TDD sans AC')
@@ -95,17 +95,17 @@ describe('plan problems (check-plan)', () => {
   })
 
   it('signale deux tranches de même numéro [FIX-20 AC-11]', () => {
-    const plan = tranches(
+    const plan = slices(
       '1. Lecture — AC couverts : AC-1, AC-2 — TDD : oui',
       '1. Commande — AC couverts : AC-3 — TDD : oui',
     )
-    const problems = planProblems(chantierOf({ body: specBody, plan }))
+    const problems = planProblems(workItemOf({ body: specBody, plan }))
     assert.equal(problems.length, 1, problems.join('\n'))
     assert.match(problems[0], /tranche 1/i)
   })
 
   it('lit le plan avec tolérance : tiret demi-cadratin, texte après oui/non, AC en minuscules [FIX-20 AC-11]', () => {
-    const plan = tranches(
+    const plan = slices(
       '1. Lecture – AC couverts : ac-1, AC-2 – TDD : oui (logique pure).',
       '2. Commande — AC couverts:AC-3 — TDD:OUI',
       '3. Site — AC couverts : aucun — tdd : non, rien à tester',
@@ -115,21 +115,21 @@ describe('plan problems (check-plan)', () => {
       { number: 2, criteria: ['AC-3'], tdd: 'yes' },
       { number: 3, criteria: [], tdd: 'no' },
     ])
-    assert.deepEqual(planProblems(chantierOf({ body: specBody, plan })), [])
+    assert.deepEqual(planProblems(workItemOf({ body: specBody, plan })), [])
   })
 
   it('un EPIC n’est pas contrôlé [FIX-20 AC-11]', () => {
-    assert.deepEqual(planProblems(chantierOf({ type: 'EPIC', tdd: 'no', body: specBody, plan: tranches('1. Lot — AC couverts : AC-8') })), [])
+    assert.deepEqual(planProblems(workItemOf({ type: 'EPIC', tdd: 'no', body: specBody, plan: slices('1. Lot — AC couverts : AC-8') })), [])
   })
 })
 
 describe('values written by check-plan', () => {
-  const values = (header, plan = goodPlan) => checkPlanValues(chantierOf({ body: specBody, plan, ...header }))
+  const values = (header, plan = goodPlan) => checkPlanValues(workItemOf({ body: specBody, plan, ...header }))
 
   it('écrit slice_tdd d’après la tranche 1, même dans un plan à une seule tranche [FIX-20 AC-12]', () => {
     assert.deepEqual(values({}), { slice_tdd: 'yes' })
-    assert.deepEqual(values({}, tranches('1. Site — AC couverts : AC-1, AC-2, AC-3 — TDD : non')), { slice_tdd: 'no' })
-    assert.deepEqual(values({ slice: '1' }, tranches('1. Tout — AC couverts : AC-1, AC-2, AC-3 — TDD : oui')), { slice_tdd: 'yes' })
+    assert.deepEqual(values({}, slices('1. Site — AC couverts : AC-1, AC-2, AC-3 — TDD : non')), { slice_tdd: 'no' })
+    assert.deepEqual(values({ slice: '1' }, slices('1. Tout — AC couverts : AC-1, AC-2, AC-3 — TDD : oui')), { slice_tdd: 'yes' })
   })
 
   it('n’écrit rien une fois des tests figés, une revue enregistrée ou slice_tdd renseigné [FIX-20 AC-12]', () => {
@@ -141,7 +141,7 @@ describe('values written by check-plan', () => {
 
   it('atelier check-plan : 0 et slice_tdd écrit sur un plan correct, 2 sur un plan à problèmes, 1 sans plan ; EPIC ignoré [FIX-20 AC-12]', () => {
     const directory = makeSlicedRepository({ id: 'FIX-40', plan: goodPlan })
-    const specPath = `${chantierDirectoryOf(directory, 'FIX-40')}/spec.md`
+    const specPath = `${workItemDirectoryOf(directory, 'FIX-40')}/spec.md`
     commitFiles(directory, { [specPath.slice(directory.length + 1)]: specText({ id: 'FIX-40', tdd: 'yes', body: specBody }) }, 'docs: spec')
 
     const ok = atelierRun(directory, 'check-plan')
@@ -153,15 +153,15 @@ describe('values written by check-plan', () => {
     assert.equal(atelierRun(directory, 'check-plan').status, 0)
     assert.equal(specData(directory, 'FIX-40').slice_tdd, 'no', 'relancer check-plan ne touche plus slice_tdd')
 
-    const planPath = `${chantierDirectoryOf(directory, 'FIX-40')}/plan.md`.slice(directory.length + 1)
-    commitFiles(directory, { [planPath]: tranches('1. Lecture — AC couverts : AC-1') }, 'docs: plan')
+    const planPath = `${workItemDirectoryOf(directory, 'FIX-40')}/plan.md`.slice(directory.length + 1)
+    commitFiles(directory, { [planPath]: slices('1. Lecture — AC couverts : AC-1') }, 'docs: plan')
     const broken = atelierRun(directory, 'check-plan')
     assert.equal(broken.status, 2, broken.output)
     assert.match(broken.output, /AC-3/)
 
     assert.equal(atelierRun(directory, 'check-plan', 'docs/absent/plan.md').status, 1)
 
-    const epic = makeSlicedRepository({ id: 'EPIC-41', tdd: 'no', plan: tranches('1. Lot — AC couverts : AC-8') })
+    const epic = makeSlicedRepository({ id: 'EPIC-41', tdd: 'no', plan: slices('1. Lot — AC couverts : AC-8') })
     const epicRun = atelierRun(epic, 'check-plan')
     assert.equal(epicRun.status, 0, epicRun.output)
     assert.match(epicRun.output, /EPIC/)
@@ -170,7 +170,7 @@ describe('values written by check-plan', () => {
 })
 
 describe('check-plan, complements', () => {
-  const values = (header, body = specBody) => checkPlanValues(chantierOf({ body, plan: goodPlan, ...header }))
+  const values = (header, body = specBody) => checkPlanValues(workItemOf({ body, plan: goodPlan, ...header }))
   const amended = (entry) => `${specBody}\n## Amendements\n- ${entry}\n`
 
   it('n’écrit rien après une réouverture ou un regel des tests, ni pour un EPIC ou un SPIKE sans TDD [FIX-20 AC-12]', () => {
@@ -181,9 +181,9 @@ describe('check-plan, complements', () => {
   })
 
   it('signale un plan sans tranche et une numérotation trouée [FIX-20 AC-11]', () => {
-    const empty = planProblems(chantierOf({ body: specBody, plan: '# Plan\n\n## Tranches\nÀ venir.\n' }))
+    const empty = planProblems(workItemOf({ body: specBody, plan: '# Plan\n\n## Tranches\nÀ venir.\n' }))
     assert.ok(empty.some((problem) => /aucune tranche/i.test(problem)), empty.join('\n'))
-    const gap = planProblems(chantierOf({ body: specBody, plan: tranches(
+    const gap = planProblems(workItemOf({ body: specBody, plan: slices(
       '1. Lecture — AC couverts : AC-1, AC-2 — TDD : oui',
       '3. Commande — AC couverts : AC-3 — TDD : oui',
     ) }))
@@ -193,8 +193,8 @@ describe('check-plan, complements', () => {
 
   it('lit les AC de la spec sans casse, avec les puces -, * ou + [FIX-20 AC-11]', () => {
     const body = '# FIX-40\n\n## 5. Critères\n- [ ] ac-1 : premier\n* AC-2 : second\n+ [x] AC-3 : troisième\n'
-    assert.deepEqual(planProblems(chantierOf({ body, plan: goodPlan })), [])
-    const problems = planProblems(chantierOf({ body: `${body}* AC-4 : quatrième\n`, plan: goodPlan }))
+    assert.deepEqual(planProblems(workItemOf({ body, plan: goodPlan })), [])
+    const problems = planProblems(workItemOf({ body: `${body}* AC-4 : quatrième\n`, plan: goodPlan }))
     assert.deepEqual(problems.filter((problem) => /AC-4/.test(problem)).length, 1, problems.join('\n'))
   })
 
@@ -210,9 +210,9 @@ describe('check-plan, complements', () => {
 
   it('atelier check-plan sur un autre fichier que le plan du chantier : contrôle sans écrire slice_tdd [FIX-20 AC-12]', () => {
     const directory = makeSlicedRepository({ id: 'FIX-40', plan: goodPlan.replace('TDD : oui', 'TDD : non') })
-    const chantierDirectory = chantierDirectoryOf(directory, 'FIX-40').slice(directory.length + 1)
+    const workItemDirectory = workItemDirectoryOf(directory, 'FIX-40').slice(directory.length + 1)
     commitFiles(directory, {
-      [`${chantierDirectory}/spec.md`]: specText({ id: 'FIX-40', tdd: 'yes', body: specBody }),
+      [`${workItemDirectory}/spec.md`]: specText({ id: 'FIX-40', tdd: 'yes', body: specBody }),
       'notes/autre-plan.md': goodPlan,
     }, 'docs: spec')
     const other = atelierRun(directory, 'check-plan', 'notes/autre-plan.md')
@@ -220,7 +220,7 @@ describe('check-plan, complements', () => {
     assert.equal(specData(directory, 'FIX-40').slice_tdd ?? '', '', 'autre fichier : rien d’écrit')
     assert.doesNotMatch(other.output, /[Cc]ommite la spec/)
 
-    const own = atelierRun(directory, 'check-plan', `${chantierDirectory}/plan.md`)
+    const own = atelierRun(directory, 'check-plan', `${workItemDirectory}/plan.md`)
     assert.equal(own.status, 0, own.output)
     assert.equal(specData(directory, 'FIX-40').slice_tdd, 'no', 'le plan du chantier, désigné par son chemin')
   })

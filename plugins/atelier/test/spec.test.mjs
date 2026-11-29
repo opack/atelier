@@ -5,7 +5,7 @@ import { describe, it } from 'node:test'
 import { appendAmendmentEntry, checkSpec, parseAmendments } from '../lib/spec.mjs'
 import { parseFrontMatter } from '../lib/common.mjs'
 import { refreezeTestsEntry, reopenTestsEntry } from '../lib/tdd.mjs'
-import { template, temporaryDirectory, makeRepository, atelier, completeBodies, specText, writeChantier, makeChantiersRepository, atelierRun, specData, assertLine } from './helpers.mjs'
+import { template, temporaryDirectory, makeRepository, atelier, completeBodies, specText, writeWorkItem, makeWorkItemsRepository, atelierRun, specData, assertLine } from './helpers.mjs'
 
 describe('spec completeness', () => {
   it('reports every required section of an untouched template as empty', () => {
@@ -83,7 +83,7 @@ describe('amendments section', () => {
 describe('relations checked before signature', () => {
   // main: EPIC-5 (open), EPIC-15 (done), EPIC-34 (child of EPIC-33), TEC-32 (depends on TEC-31);
   // FEAT-7 only on its branch.
-  const directory = makeChantiersRepository({
+  const directory = makeWorkItemsRepository({
     main: [
       { id: 'EPIC-5' },
       { id: 'EPIC-15', status: 'done' },
@@ -92,7 +92,7 @@ describe('relations checked before signature', () => {
     ],
     branches: { 'feat/FEAT-7-x': [{ id: 'FEAT-7' }] },
   })
-  const check = (spec) => atelierRun(directory, 'check-spec', writeChantier(directory, { status: 'draft', ...spec }))
+  const check = (spec) => atelierRun(directory, 'check-spec', writeWorkItem(directory, { status: 'draft', ...spec }))
 
   it('accepte des relations valides, une dépendance présente seulement sur une branche et une origine historique [FEAT-4 AC-5]', () => {
     const { status, output } = check({ id: 'TEC-30', relations: { rel_parent: 'EPIC-5', rel_depends_on: 'FEAT-7', rel_origin: 'BUG-421', rel_replaces: 'FEA-26' } })
@@ -126,7 +126,7 @@ describe('relations checked before signature', () => {
   })
 
   it('ces manques bloquent la signature [FEAT-4 AC-5]', () => {
-    const signDirectory = makeChantiersRepository({
+    const signDirectory = makeWorkItemsRepository({
       branches: { 'tec/TEC-40-x': [{ id: 'TEC-40', status: 'draft', relations: { rel_depends_on: 'FEAT-99' } }] },
       checkout: 'tec/TEC-40-x',
     })
@@ -174,7 +174,7 @@ describe('EPIC spec and templates', () => {
   })
 
   it('set-tdd yes est refusé sur un EPIC [FEAT-4 AC-7]', () => {
-    const directory = makeChantiersRepository({ branches: { 'epic/EPIC-5-x': [{ id: 'EPIC-5' }] }, checkout: 'epic/EPIC-5-x' })
+    const directory = makeWorkItemsRepository({ branches: { 'epic/EPIC-5-x': [{ id: 'EPIC-5' }] }, checkout: 'epic/EPIC-5-x' })
     const { status, output } = atelierRun(directory, 'set-tdd', 'yes', 'essai')
     assert.notEqual(status, 0)
     assert.match(output, /EPIC/, 'refusé parce que c’est un EPIC')

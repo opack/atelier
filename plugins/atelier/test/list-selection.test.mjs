@@ -1,8 +1,8 @@
 import assert from 'node:assert/strict'
 import { describe, it } from 'node:test'
-import { atelierOk, epicPlan, listed, listedIds, makeChantiersRepository } from './helpers.mjs'
+import { atelierOk, epicPlan, listed, listedIds, makeWorkItemsRepository } from './helpers.mjs'
 
-// `atelier list` on the current tree: default « open » chantiers, filters, free text, sort.
+// `atelier list` on the current tree: default « open » work items, filters, free text, sort.
 
 // The line of `output` that shows `id` (the identifier as a whole word).
 function lineOf(output, id) {
@@ -12,7 +12,7 @@ function lineOf(output, id) {
 }
 
 describe('atelier list: one line per chantier, numeric order', () => {
-  const directory = makeChantiersRepository({
+  const directory = makeWorkItemsRepository({
     main: [
       { id: 'FEAT-30', tdd: 'yes', relations: { title: 'Calibrer les relectures' } },
       { id: 'FEAT-4', tdd: 'yes', relations: { title: 'Lier les chantiers' } },
@@ -41,7 +41,7 @@ describe('atelier list: one line per chantier, numeric order', () => {
 })
 
 describe('atelier list: open chantiers by default, --all, --status', () => {
-  const directory = makeChantiersRepository({
+  const directory = makeWorkItemsRepository({
     main: [
       { id: 'FEAT-1', status: 'done' },
       { id: 'FEAT-2', status: 'abandoned' },
@@ -67,7 +67,7 @@ describe('atelier list: open chantiers by default, --all, --status', () => {
 })
 
 describe('atelier list: filters by type and by parent', () => {
-  const directory = makeChantiersRepository({
+  const directory = makeWorkItemsRepository({
     main: [
       { id: 'FIX-1' },
       { id: 'FIX-2', status: 'draft' },
@@ -102,7 +102,7 @@ describe('atelier list: filters by type and by parent', () => {
 })
 
 describe('atelier list: free text on identifier and title', () => {
-  const directory = makeChantiersRepository({
+  const directory = makeWorkItemsRepository({
     main: [
       { id: 'FEAT-1', relations: { title: 'Calibrer les relectures' } },
       { id: 'FEAT-2', relations: { title: 'Rélecture du plan' } },
@@ -133,7 +133,7 @@ describe('atelier list: free text on identifier and title', () => {
 })
 
 describe('atelier list: sort by status or by type', () => {
-  const directory = makeChantiersRepository({
+  const directory = makeWorkItemsRepository({
     main: [
       { id: 'FEAT-1', status: 'done' },
       { id: 'FIX-2', status: 'draft' },
@@ -165,7 +165,7 @@ describe('atelier list: sort by status or by type', () => {
 
 describe('atelier list: the step of an EPIC does not depend on the filters', () => {
   it('« 2 enfant(s) ouvert(s) » y compris avec --type EPIC, qui écarte les enfants [FEAT-35 AC-8]', () => {
-    const directory = makeChantiersRepository({
+    const directory = makeWorkItemsRepository({
       main: [
         { id: 'EPIC-40', files: epicPlan },
         { id: 'FEAT-41', relations: { rel_parent: 'EPIC-40' } },
@@ -180,16 +180,16 @@ describe('atelier list: the step of an EPIC does not depend on the filters', () 
   })
 
   it('« enfants clos : à clôturer » y compris sans --all, qui écarte les enfants clos [FEAT-35 AC-8]', () => {
-    const directory = makeChantiersRepository({
+    const directory = makeWorkItemsRepository({
       main: [
         { id: 'EPIC-40', files: epicPlan },
         { id: 'FEAT-41', status: 'done', relations: { rel_parent: 'EPIC-40' } },
         { id: 'FEAT-42', status: 'abandoned', relations: { rel_parent: 'EPIC-40' } },
       ],
     })
-    const chantiers = listed(directory)
-    assert.deepEqual(chantiers.map((chantier) => chantier.id), ['EPIC-40'])
-    assert.equal(chantiers[0].step, 'epic-close')
-    assert.equal(chantiers[0].stepLabel, 'enfants clos : à clôturer')
+    const workItems = listed(directory)
+    assert.deepEqual(workItems.map((workItem) => workItem.id), ['EPIC-40'])
+    assert.equal(workItems[0].step, 'epic-close')
+    assert.equal(workItems[0].stepLabel, 'enfants clos : à clôturer')
   })
 })

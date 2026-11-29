@@ -94,7 +94,7 @@ test('isTreatment accepts each of the eight treatment keywords [REF-34 AC-3]', (
 })
 
 test('parseReviewPoints reads a point under « ### Bloquant » and under « ### À discuter » [REF-34 AC-3]', () => {
-  const revue = [
+  const reviewText = [
     '## Revue 1',
     '### Bloquant',
     '| Point | Fichier | Traitement |',
@@ -105,7 +105,7 @@ test('parseReviewPoints reads a point under « ### Bloquant » and under « ### 
     '|---|---|---|',
     '| RD2. Second | b.mjs | écarté |',
   ].join('\n')
-  const rows = parseReviewPoints(revue).sections[0].rows
+  const rows = parseReviewPoints(reviewText).sections[0].rows
   assert.deepEqual(rows.map((row) => [row.id, row.table, row.file, row.treatment]), [
     ['RB1', 'Bloquant', 'a.mjs', 'corrigé'],
     ['RD2', 'À discuter', 'b.mjs', 'écarté'],

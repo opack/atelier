@@ -1,4 +1,4 @@
-// Slices of a chantier: their count in the plan and the slice in progress.
+// Slices of a work item: their count in the plan and the slice in progress.
 // Pure functions: no access to the disk, git or the environment.
 
 import { escapeRegExp } from './common.mjs'
@@ -60,17 +60,17 @@ function specCriteria(body) {
   return [...new Set(listedCriteria(text))]
 }
 
-// Problems of the plan of a chantier, checked by `atelier check-plan` before the plan is
+// Problems of the plan of a work item, checked by `atelier check-plan` before the plan is
 // committed: no slice, a gap in the numbering, a slice number used twice, a slice without
 // « TDD : oui|non », a TDD slice without
 // criteria, a criterion of the spec covered by no slice, a criterion cited but absent from the
 // spec. An EPIC is not checked: its lots have no TDD.
-export function planProblems(chantier) {
-  if ((chantier?.spec?.data?.type ?? '').toUpperCase() === 'EPIC') {
+export function planProblems(workItem) {
+  if ((workItem?.spec?.data?.type ?? '').toUpperCase() === 'EPIC') {
     return []
   }
-  const slices = planSlices(chantier?.plan)
-  const specIds = specCriteria(chantier?.spec?.body)
+  const slices = planSlices(workItem?.plan)
+  const specIds = specCriteria(workItem?.spec?.body)
   const problems = []
   if (!slices.length) {
     problems.push(`Aucune tranche : la section « ## ${VOCABULARY.slices} » du plan doit numéroter ses tranches (1., 2., …).`)
@@ -103,11 +103,11 @@ export function planProblems(chantier) {
 }
 
 // Spec header values written by `atelier check-plan` on a plan without problems: the TDD of
-// slice 1 into `slice_tdd`, only for a chantier in the slice cycle (not an EPIC, not a SPIKE
+// slice 1 into `slice_tdd`, only for a work item in the slice cycle (not an EPIC, not a SPIKE
 // without TDD), while slice 1 has neither frozen tests (current, reopened or refrozen) nor a
 // review, and only if `slice_tdd` is still empty (afterwards, the plan no longer changes it).
-export function checkPlanValues(chantier) {
-  const data = chantier?.spec?.data ?? {}
+export function checkPlanValues(workItem) {
+  const data = workItem?.spec?.data ?? {}
   if ((data.type ?? '').toUpperCase() === 'EPIC') {
     return {}
   }
@@ -116,18 +116,18 @@ export function checkPlanValues(chantier) {
     return {}
   }
   // A reopening or a refreeze means tests were frozen (a reopening empties tests_commit).
-  if (hasReopeningEntry(chantier) || sliceState(chantier).model === 'none') {
+  if (hasReopeningEntry(workItem) || sliceState(workItem).model === 'none') {
     return {}
   }
-  const tdd = planSlices(chantier?.plan).find((slice) => slice.number === 1)?.tdd
+  const tdd = planSlices(workItem?.plan).find((slice) => slice.number === 1)?.tdd
   return tdd ? { slice_tdd: tdd } : {}
 }
 
 const REOPENING_ENTRY = new RegExp(`^(${escapeRegExp(VOCABULARY.amendmentEntries.reopened)}|${escapeRegExp(VOCABULARY.amendmentEntries.refrozen)})`)
 
 // Whether the amendments of the spec record a reopening or a refreeze of the tests.
-export function hasReopeningEntry(chantier) {
-  return parseAmendments(chantier?.spec?.body ?? '').entries
+export function hasReopeningEntry(workItem) {
+  return parseAmendments(workItem?.spec?.body ?? '').entries
     .some((entry) => REOPENING_ENTRY.test(entry.replace(ENTRY_START, '')))
 }
 
@@ -136,30 +136,30 @@ export function planSliceCount(planText) {
   return planSlices(planText).reduce((count, slice) => Math.max(count, slice.number), 0)
 }
 
-// A chantier may carry `facts` ({ sliceCount, reopened, refreezing }, see versionFacts in
-// chantier-facts.mjs) in place of the texts of its plan and spec. Only sliceState (sliceCount, reopened)
+// A work item may carry `facts` ({ sliceCount, reopened, refreezing }, see versionFacts in
+// work-item-facts.mjs) in place of the texts of its plan and spec. Only sliceState (sliceCount, reopened)
 // and testDrivenPhase (refreezing) read them; the other rules still need the texts.
-// Where the chantier stands in its slices. `model`:
+// Where the work item stands in its slices. `model`:
 // 'none'   : SPIKE without TDD, outside the slice cycle;
 // 'legacy' : signed before slices existed (no `slice`, but a freeze, a review or a reopening);
 // 'single' : a single slice (no plan, or a plan with at most one slice): today's cycle;
-// 'sliced' : several slices; `slice` is the current one (a number, or 'chantier' for the
-//            review of the whole chantier) and `sliceCount` the number of slices of the plan.
+// 'sliced' : several slices; `slice` is the current one (a number, or `'chantier'` for the
+//            review of the whole work item) and `sliceCount` the number of slices of the plan.
 // `slice` and `sliceCount` are null unless the model is 'sliced'.
-export function sliceState(chantier) {
-  const data = chantier?.spec?.data ?? {}
+export function sliceState(workItem) {
+  const data = workItem?.spec?.data ?? {}
   const flat = (model) => ({ model, slice: null, sliceCount: null })
   if ((data.type ?? '').toUpperCase() === 'SPIKE' && data.tdd !== 'yes') {
     return flat('none')
   }
   const written = String(data.slice ?? '').trim()
   if (!written) {
-    if (data.tests_commit || data.reviewed_commit || (chantier?.facts?.reopened ?? hasReopeningEntry(chantier))) {
+    if (data.tests_commit || data.reviewed_commit || (workItem?.facts?.reopened ?? hasReopeningEntry(workItem))) {
       return flat('legacy')
     }
   }
   const slice = written === 'chantier' ? 'chantier' : Number(written || 1)
-  const sliceCount = chantier?.facts?.sliceCount ?? planSliceCount(chantier?.plan)
+  const sliceCount = workItem?.facts?.sliceCount ?? planSliceCount(workItem?.plan)
   if (sliceCount <= 1 && slice === 1) {
     return flat('single')
   }

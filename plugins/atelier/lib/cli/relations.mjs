@@ -4,11 +4,11 @@ import { spawnSync } from 'node:child_process'
 import { existsSync, readFileSync, readdirSync } from 'node:fs'
 import { join, resolve } from 'node:path'
 import { parseCatFileBatch, parseFrontMatter, parseTreeEntries, shortRefName, FIXED_NAMES } from '../common.mjs'
-import { versionFacts } from '../chantier-facts.mjs'
-import { chantierIdFromDirectoryName } from '../identifiers.mjs'
+import { versionFacts } from '../work-item-facts.mjs'
+import { workItemIdFromDirectoryName } from '../identifiers.mjs'
 import {
-  buildChantierIndex,
-  chantierTreesOf,
+  buildWorkItemIndex,
+  workItemTreesOf,
   childrenOf,
   describeRelation,
   hasRelations,
@@ -17,19 +17,19 @@ import {
 import { gitOutput, gitRaw } from './common.mjs'
 import { currentBranch } from './identifiers.mjs'
 
-// ---------- Chantier index and relation summary ----------
+// ---------- Work item index and relation summary ----------
 
-// Chantiers of the current tree, read from disk (uncommitted changes included): [{ id, directory,
+// Work items of the current tree, read from disk (uncommitted changes included): [{ id, directory,
 // data (spec header), facts (see versionFacts), path (absolute) }], sorted by directory name.
 // Directories without spec.md are ignored.
-function chantiersHere(projectRoot, config) {
-  const chantiersRoot = resolve(projectRoot, config.workItemsDir)
-  if (!existsSync(chantiersRoot)) {
+function workItemsHere(projectRoot, config) {
+  const workItemsRoot = resolve(projectRoot, config.workItemsDir)
+  if (!existsSync(workItemsRoot)) {
     return []
   }
-  return readdirSync(chantiersRoot).sort().flatMap((name) => {
-    const id = chantierIdFromDirectoryName(name)
-    const path = join(chantiersRoot, name)
+  return readdirSync(workItemsRoot).sort().flatMap((name) => {
+    const id = workItemIdFromDirectoryName(name)
+    const path = join(workItemsRoot, name)
     const specPath = join(path, FIXED_NAMES.spec)
     if (!id || !existsSync(specPath)) {
       return []
@@ -53,17 +53,17 @@ function catFileBatch(projectRoot, requests) {
   return parseCatFileBatch(result.stdout)
 }
 
-// Every chantier known in the current tree and in the other branches (local and remote), read
+// Every work item known in the current tree and in the other branches (local and remote), read
 // with a constant number of git calls whatever the number of branches: a repository check, the
-// refs (with the date of their last commit), the chantiers tree of each ref, then, for each
-// distinct chantier directory (branches mostly share the same ones), its file list, its spec
+// refs (with the date of their last commit), the work items tree of each ref, then, for each
+// distinct work item directory (branches mostly share the same ones), its file list, its spec
 // and its plan. Only the facts of each
 // version are kept (header, slice count, files...), not the texts. A branch entry carries
 // `date` (unix time of the last commit) and `local` (a local branch, not a remote-tracking one).
 // `current` (the current branch) can be passed by a caller that already has it. Outside a git
 // repository there is no ref: only the current tree is indexed. Inside a repository the refs are
 // read even without a current branch (orphan branch before its first commit).
-export function chantierIndex(projectRoot, config, current = null) {
+export function workItemIndex(projectRoot, config, current = null) {
   current ??= currentBranch(projectRoot)
   const refsOutput = gitOutput(projectRoot, ['rev-parse', '--git-dir']) === null
     ? ''
@@ -73,11 +73,11 @@ export function chantierIndex(projectRoot, config, current = null) {
     .map((line) => line.split('\0'))
     .filter(([ref, symref]) => ref && !symref && (current === null || ref !== `refs/heads/${current}`))
     .map(([ref, , date]) => ({ ref, date: Number(date) || 0 }))
-  const chantiersTrees = catFileBatch(projectRoot, refs.map(({ ref }) => `${ref}:${config.workItemsDir}`))
+  const workItemsTrees = catFileBatch(projectRoot, refs.map(({ ref }) => `${ref}:${config.workItemsDir}`))
   const directories = refs.flatMap(({ ref, date }, index) => {
-    const tree = chantiersTrees[index]
+    const tree = workItemsTrees[index]
     const version = { branch: shortRefName(ref), date, local: ref.startsWith('refs/heads/') }
-    return tree?.type === 'tree' ? chantierTreesOf(tree.content, tree.id.length / 2).map((entry) => ({ ...entry, ...version })) : []
+    return tree?.type === 'tree' ? workItemTreesOf(tree.content, tree.id.length / 2).map((entry) => ({ ...entry, ...version })) : []
   })
   const distinctTrees = [...new Set(directories.map((directory) => directory.tree))]
   const objects = catFileBatch(projectRoot, distinctTrees.flatMap((tree) => [tree, `${tree}:${FIXED_NAMES.spec}`, `${tree}:${FIXED_NAMES.plan}`]))
@@ -93,33 +93,33 @@ export function chantierIndex(projectRoot, config, current = null) {
   const branchHeaders = directories
     .filter((directory) => facts.get(directory.tree))
     .map(({ id, branch, date, local, directory, tree }) => ({ id, branch, date, local, directory, data: facts.get(tree).data, facts: facts.get(tree) }))
-  return buildChantierIndex(chantiersHere(projectRoot, config), branchHeaders)
+  return buildWorkItemIndex(workItemsHere(projectRoot, config), branchHeaders)
 }
 
-export function isEpic(chantier) {
-  return (chantier?.spec?.data?.type ?? '').toUpperCase() === 'EPIC'
+export function isEpic(workItem) {
+  return (workItem?.spec?.data?.type ?? '').toUpperCase() === 'EPIC'
 }
 
-// The index of all chantiers is only built when the chantier needs it.
-export function needsIndex(chantier) {
-  return isEpic(chantier) || hasRelations(chantier?.spec?.data)
+// The index of all work items is only built when the work item needs it.
+export function needsIndex(workItem) {
+  return isEpic(workItem) || hasRelations(workItem?.spec?.data)
 }
 
-// Relations of the chantier, with the status of the related chantiers in the current tree; null
+// Relations of the work item, with the status of the related work items in the current tree; null
 // when it has none and is not an EPIC (the index is then not built). `index` reuses one already built.
-export function relationsSummary(projectRoot, config, chantier, index = null) {
-  if (!chantier?.spec || !needsIndex(chantier)) {
+export function relationsSummary(projectRoot, config, workItem, index = null) {
+  if (!workItem?.spec || !needsIndex(workItem)) {
     return null
   }
-  index ??= chantierIndex(projectRoot, config)
-  const { parent, dependsOn, origin, replaces } = parseRelations(chantier.spec.data)
+  index ??= workItemIndex(projectRoot, config)
+  const { parent, dependsOn, origin, replaces } = parseRelations(workItem.spec.data)
   const describe = (ids) => ids.map((id) => describeRelation(index, id))
   return {
     parent: describe(parent),
     dependsOn: describe(dependsOn),
     origin,
     replaces,
-    children: isEpic(chantier) ? childrenOf(index, chantier.id).map((entry) => describeRelation(index, entry.id)) : [],
+    children: isEpic(workItem) ? childrenOf(index, workItem.id).map((entry) => describeRelation(index, entry.id)) : [],
   }
 }
 

@@ -5,11 +5,11 @@ import { join } from 'node:path'
 import { describe, it } from 'node:test'
 import { setFrontMatterValues } from '../lib/common.mjs'
 import {
-  atelierBin, atelierOk, chantierDirectoryOf, epicPlan, git, listed, listedIds, makeChantiersRepository, makeRepository,
-  temporaryDirectory, threeSlices, writeChantier,
+  atelierBin, atelierOk, workItemDirectoryOf, epicPlan, git, listed, listedIds, makeWorkItemsRepository, makeRepository,
+  temporaryDirectory, threeSlices, writeWorkItem,
 } from './helpers.mjs'
 
-// `atelier list` across branches: which version of a chantier is shown (the five rules of the
+// `atelier list` across branches: which version of a work item is shown (the five rules of the
 // spec), its location, and the facts read on a branch (plan, slices).
 
 // Commits everything with a fixed date, so that « the most recent commit » does not depend on the
@@ -25,7 +25,7 @@ function commitAt(directory, day, subject = `chore: ${day}`) {
 }
 
 function setSpecValues(directory, id, values) {
-  const specPath = join(chantierDirectoryOf(directory, id), 'spec.md')
+  const specPath = join(workItemDirectoryOf(directory, id), 'spec.md')
   writeFileSync(specPath, setFrontMatterValues(readFileSync(specPath, 'utf8'), values))
 }
 
@@ -50,14 +50,14 @@ function pushNewerRemote(directory, branch, day, change) {
   git(directory, 'fetch', '-q', 'origin')
 }
 
-function byId(chantiers, id) {
-  const chantier = chantiers.find((candidate) => candidate.id === id)
-  assert.ok(chantier, `${id} absent de ${JSON.stringify(chantiers.map((candidate) => candidate.id))}`)
-  return chantier
+function byId(workItems, id) {
+  const workItem = workItems.find((candidate) => candidate.id === id)
+  assert.ok(workItem, `${id} absent de ${JSON.stringify(workItems.map((candidate) => candidate.id))}`)
+  return workItem
 }
 
 describe('chantiers found on other branches', () => {
-  const directory = makeChantiersRepository({
+  const directory = makeWorkItemsRepository({
     main: [{ id: 'FEAT-41', status: 'draft', relations: { title: 'Brouillon ici' } }],
     branches: {
       'feat/FEAT-40-x': [{ id: 'FEAT-40', status: 'signed' }],
@@ -77,7 +77,7 @@ describe('chantiers found on other branches', () => {
     assert.equal(feat.status, 'signed')
     assert.equal(feat.title, 'Signé sur sa branche')
     assert.equal(feat.location, 'feat/FEAT-41-y')
-    assert.equal(realpathSync(feat.path), realpathSync(chantierDirectoryOf(directory, 'FEAT-41')))
+    assert.equal(realpathSync(feat.path), realpathSync(workItemDirectoryOf(directory, 'FEAT-41')))
   })
 
   it('la sortie texte donne la branche comme emplacement [FEAT-35 AC-9]', () => {
@@ -94,7 +94,7 @@ describe('the current branch carries the identifier of the chantier', () => {
     const directory = makeRepository('main')
     addOrigin(directory)
     git(directory, 'switch', '-q', '-c', 'feat/FEAT-42-z')
-    writeChantier(directory, { id: 'FEAT-42', status: 'draft' })
+    writeWorkItem(directory, { id: 'FEAT-42', status: 'draft' })
     commitAt(directory, 1)
     git(directory, 'push', '-q', 'origin', 'feat/FEAT-42-z')
     pushNewerRemote(directory, 'feat/FEAT-42-z', 5, () => setSpecValues(directory, 'FEAT-42', { title: 'Plus récent' }))
@@ -110,7 +110,7 @@ describe('a chantier closed in the current tree', () => {
   it('done ici, signed sur sa branche locale : listé done, « ici », seulement avec --all [FEAT-35 AC-11]', () => {
     const directory = makeRepository('main')
     git(directory, 'switch', '-q', '-c', 'feat/FEAT-43-w')
-    writeChantier(directory, { id: 'FEAT-43', status: 'signed' })
+    writeWorkItem(directory, { id: 'FEAT-43', status: 'signed' })
     commitAt(directory, 1)
     git(directory, 'switch', '-q', 'main')
     git(directory, 'merge', '-q', '--ff-only', 'feat/FEAT-43-w')
@@ -133,11 +133,11 @@ describe('several branches carry the identifier: the most recent commit wins', (
     const directory = makeRepository('main')
     addOrigin(directory)
     git(directory, 'switch', '-q', '-c', 'feat/FEAT-44-v')
-    writeChantier(directory, { id: 'FEAT-44', tdd: 'yes', relations: { slice: '1', tests_commit: 'abc1234' }, files: { 'plan.md': threeSlices } })
+    writeWorkItem(directory, { id: 'FEAT-44', tdd: 'yes', relations: { slice: '1', tests_commit: 'abc1234' }, files: { 'plan.md': threeSlices } })
     commitAt(directory, 1)
     git(directory, 'push', '-q', 'origin', 'feat/FEAT-44-v')
     pushNewerRemote(directory, 'feat/FEAT-44-v', remoteDay, () => setSpecValues(directory, 'FEAT-44', { slice: '2' }))
-    writeFileSync(join(chantierDirectoryOf(directory, 'FEAT-44'), 'decisions.md'), '# Décisions\n')
+    writeFileSync(join(workItemDirectoryOf(directory, 'FEAT-44'), 'decisions.md'), '# Décisions\n')
     commitAt(directory, localDay)
     git(directory, 'switch', '-q', 'main')
     return directory
@@ -163,12 +163,12 @@ describe('several branches carry the identifier: the most recent commit wins', (
   it('les faits sont lus sur la branche : plan.md et fichiers du dossier [FEAT-35 AC-12]', () => {
     const directory = makeRepository('main')
     git(directory, 'switch', '-q', '-c', 'feat/FEAT-45-u')
-    writeChantier(directory, { id: 'FEAT-45', tdd: 'yes' })
+    writeWorkItem(directory, { id: 'FEAT-45', tdd: 'yes' })
     commitAt(directory, 1)
     git(directory, 'switch', '-q', 'main')
     assert.equal(byId(listed(directory), 'FEAT-45').step, 'plan')
     git(directory, 'switch', '-q', 'feat/FEAT-45-u')
-    writeFileSync(join(chantierDirectoryOf(directory, 'FEAT-45'), 'plan.md'), threeSlices)
+    writeFileSync(join(workItemDirectoryOf(directory, 'FEAT-45'), 'plan.md'), threeSlices)
     commitAt(directory, 2)
     git(directory, 'switch', '-q', 'main')
     assert.equal(byId(listed(directory), 'FEAT-45').stepLabel, 'Tranche 1/3 : tests d’abord')
@@ -177,7 +177,7 @@ describe('several branches carry the identifier: the most recent commit wins', (
 
 describe('no branch carries the identifier', () => {
   it('dans l’arbre courant : l’arbre courant, même si une autre branche a une version plus récente [FEAT-35 AC-3]', () => {
-    const directory = makeChantiersRepository({
+    const directory = makeWorkItemsRepository({
       main: [{ id: 'EPIC-17', files: epicPlan }, { id: 'FEAT-24' }],
     })
     git(directory, 'switch', '-q', '-c', 'feat/FEAT-25-x')
@@ -191,7 +191,7 @@ describe('no branch carries the identifier', () => {
   it('absent de l’arbre courant : la branche dont le dernier commit est le plus récent [FEAT-35 AC-12]', () => {
     const directory = makeRepository('main')
     git(directory, 'switch', '-q', '-c', 'essais')
-    writeChantier(directory, { id: 'FEAT-46', status: 'draft' })
+    writeWorkItem(directory, { id: 'FEAT-46', status: 'draft' })
     commitAt(directory, 2)
     git(directory, 'switch', '-q', '-c', 'autre-travail')
     setSpecValues(directory, 'FEAT-46', { status: 'signed' })
@@ -205,7 +205,7 @@ describe('no branch carries the identifier', () => {
 
 describe('cases deferred from the review of slice 2', () => {
   it('un texte entre guillemets est découpé en mots [FEAT-35 AC-4]', () => {
-    const directory = makeChantiersRepository({
+    const directory = makeWorkItemsRepository({
       main: [
         { id: 'FEAT-1', relations: { title: 'Calibrer les relectures' } },
         { id: 'FEAT-2', relations: { title: 'Rélecture du plan' } },
@@ -217,13 +217,13 @@ describe('cases deferred from the review of slice 2', () => {
 
   it('deux dossiers du même identifiant dans l’arbre courant : une seule ligne, doublon signalé avec les deux dossiers [FEAT-35 AC-15]', () => {
     const directory = makeRepository('main')
-    writeChantier(directory, { id: 'FEAT-1' })
+    writeWorkItem(directory, { id: 'FEAT-1' })
     const duplicate = join(directory, 'docs', 'work-items', 'FEAT-1-autre')
-    cpSync(chantierDirectoryOf(directory, 'FEAT-1'), duplicate, { recursive: true })
+    cpSync(workItemDirectoryOf(directory, 'FEAT-1'), duplicate, { recursive: true })
     commitAt(directory, 1)
     const result = spawnSync(process.execPath, [atelierBin, 'list', '--json'], { cwd: directory, encoding: 'utf8', env: { ...process.env, CLAUDE_PROJECT_DIR: directory } })
     assert.equal(result.status, 0, result.stderr)
-    assert.deepEqual(JSON.parse(result.stdout).map((chantier) => chantier.id), ['FEAT-1'])
+    assert.deepEqual(JSON.parse(result.stdout).map((workItem) => workItem.id), ['FEAT-1'])
     const output = atelierOk(directory, 'list')
     assert.match(output, /FEAT-1-x/)
     assert.match(output, /FEAT-1-autre/)

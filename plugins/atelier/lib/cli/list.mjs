@@ -1,12 +1,12 @@
-// list command: the chantiers of the project, one per line (or as JSON).
+// list command: the work items of the project, one per line (or as JSON).
 
-import { chantierSteps, formatList, listEntry, listItem, parseListArguments, selectChantiers } from '../list.mjs'
+import { workItemSteps, formatList, listEntry, listItem, parseListArguments, selectWorkItems } from '../list.mjs'
 import { shownVersions } from '../list-versions.mjs'
 import { findProjectRoot, requireConfig } from './common.mjs'
 import { currentBranch } from './identifiers.mjs'
-import { chantierIndex } from './relations.mjs'
+import { workItemIndex } from './relations.mjs'
 
-// One chantier with several directories in the current tree is listed once; the warning names them.
+// One work item with several directories in the current tree is listed once; the warning names them.
 function warnDuplicates(index) {
   for (const { id, hereDirectories } of index.values()) {
     if (hereDirectories.length > 1) {
@@ -25,12 +25,12 @@ export function commandList(argumentList) {
   const config = requireConfig(projectRoot)
   // Steps are computed on all the known versions, before any filter (an EPIC looks at its children).
   const branch = currentBranch(projectRoot)
-  const index = chantierIndex(projectRoot, config, branch)
+  const index = workItemIndex(projectRoot, config, branch)
   warnDuplicates(index)
   const versions = shownVersions(index, branch)
-  const steps = chantierSteps(versions)
+  const steps = workItemSteps(versions)
   const byId = new Map(versions.map((version) => [version.id, version]))
-  const { selected, hiddenClosed } = selectChantiers(versions.map((version) => listEntry(version)), options)
+  const { selected, hiddenClosed } = selectWorkItems(versions.map((version) => listEntry(version)), options)
   const items = selected.map((entry) => {
     const { location, path } = byId.get(entry.id)
     return listItem(entry, steps.get(entry.id), { location, path })

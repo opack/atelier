@@ -14,11 +14,11 @@ import {
   reopenTestsRefusal,
   setTddRefusal,
   setTddUpdate,
-  testFilesChangedByChantier,
+  testFilesChangedByWorkItem,
   withoutSpaces,
 } from '../tdd.mjs'
 import {
-  chantierFilePath,
+  workItemFilePath,
   findProjectRoot,
   git,
   gitPaths,
@@ -28,7 +28,7 @@ import {
   today,
   uncommittedFiles,
 } from './common.mjs'
-import { requireActiveChantier } from './identifiers.mjs'
+import { requireActiveWorkItem } from './identifiers.mjs'
 import { integrationBranchOf, integrationRefsOf } from './integration.mjs'
 import { codeFilesSince } from './slices.mjs'
 import { appendAmendment, updateSpec } from './spec.mjs'
@@ -39,11 +39,11 @@ function uncommittedTestFiles(projectRoot, config) {
   return uncommittedFiles(projectRoot).filter((file) => matchesAny(file, config.testPaths, config.ignoreCase))
 }
 
-// Test files changed by the chantier itself since `base` (its commits and the resolution of its
+// Test files changed by the work item itself since `base` (its commits and the resolution of its
 // merges): files brought by a merge of the default branch, or of the integration branch of the
-// chantier's EPIC, do not count (see codeFilesSince).
-function chantierTestFiles(projectRoot, config, base, chantier, index = null) {
-  const baseRefs = chantier ? integrationRefsOf(integrationBranchOf(projectRoot, config, chantier, index)) : []
+// work item's EPIC, do not count (see codeFilesSince).
+function workItemTestFiles(projectRoot, config, base, workItem, index = null) {
+  const baseRefs = workItem ? integrationRefsOf(integrationBranchOf(projectRoot, config, workItem, index)) : []
   return [...new Set(codeFilesSince(projectRoot, base, 'first-parent', baseRefs))]
     .filter((file) => matchesAny(file, config.testPaths, config.ignoreCase))
 }
@@ -64,16 +64,16 @@ function candidatesDiff(projectRoot, base, candidates) {
 }
 
 // Test files changed since the tests were frozen at `commit`: uncommitted ones, and committed ones
-// that the chantier itself touched (see chantierTestFiles) with a change that merges of the default
-// branch do not explain (see testFilesChangedByChantier): a test file brought or extended by such a
+// that the work item itself touched (see workItemTestFiles) with a change that merges of the default
+// branch do not explain (see testFilesChangedByWorkItem): a test file brought or extended by such a
 // merge, conflict included, does not count. When `commit` is no longer an ancestor of HEAD (rebase
-// after the freeze), the chantier's history since the freeze cannot be read: the whole diff counts.
-// `chantier` gives the integration branch whose merges do not count either; `index` reuses an index
-// of chantiers already built.
-export function testFilesChangedSince(projectRoot, config, commit, chantier, index = null) {
+// after the freeze), the work item's history since the freeze cannot be read: the whole diff counts.
+// `workItem` gives the integration branch whose merges do not count either; `index` reuses an index
+// of work items already built.
+export function testFilesChangedSince(projectRoot, config, commit, workItem, index = null) {
   let committed
   if (isAncestorOfHead(projectRoot, commit)) {
-    const candidates = chantierTestFiles(projectRoot, config, commit, chantier, index)
+    const candidates = workItemTestFiles(projectRoot, config, commit, workItem, index)
     committed = candidates.length ? committedTestChanges(projectRoot, commit, candidates) : []
   } else {
     committed = gitPaths(projectRoot, ['diff', '--name-only', '-z', commit, '--'])
@@ -105,14 +105,14 @@ function committedTestChanges(projectRoot, commit, candidates) {
     }
     return cache.get(file)
   }
-  const changed = [...testFilesChangedByChantier(diff, mergedLines), ...deleted, ...binary]
+  const changed = [...testFilesChangedByWorkItem(diff, mergedLines), ...deleted, ...binary]
   return [...new Set(changed)].filter((file) => candidates.includes(file))
 }
 
 // Test files present at `base` whose lines were changed or removed in HEAD, among the test files
-// changed by the chantier itself since `base` (see chantierTestFiles and candidatesDiff).
-function testFilesWithRemovedLines(projectRoot, config, base, chantier) {
-  const candidates = chantierTestFiles(projectRoot, config, base, chantier)
+// changed by the work item itself since `base` (see workItemTestFiles and candidatesDiff).
+function testFilesWithRemovedLines(projectRoot, config, base, workItem) {
+  const candidates = workItemTestFiles(projectRoot, config, base, workItem)
   if (!candidates.length) return []
   const { diff, deleted, binary } = candidatesDiff(projectRoot, base, candidates)
   return [...new Set([...removedTestLines(diff), ...deleted, ...binary])].filter((file) => candidates.includes(file))
@@ -122,8 +122,8 @@ function testFilesWithRemovedLines(projectRoot, config, base, chantier) {
 export function commandFreezeTests() {
   const projectRoot = findProjectRoot()
   const config = requireConfig(projectRoot)
-  const chantier = requireActiveChantier(projectRoot, config)
-  const phaseRefusal = freezeTestsPhaseRefusal(chantier)
+  const workItem = requireActiveWorkItem(projectRoot, config)
+  const phaseRefusal = freezeTestsPhaseRefusal(workItem)
   if (phaseRefusal) {
     console.error(`Gel refusé : ${phaseRefusal}`)
     process.exit(2)
@@ -139,26 +139,26 @@ export function commandFreezeTests() {
     console.error(FREEZE_WITHOUT_TEST_MESSAGE)
     process.exit(2)
   }
-  const sliceBase = chantier.spec.data.slice_base || null
+  const sliceBase = workItem.spec.data.slice_base || null
   const sliceBaseIsAncestor = sliceBase ? isAncestorOfHead(projectRoot, sliceBase) : null
-  const removedTestFiles = sliceBase && sliceBaseIsAncestor ? testFilesWithRemovedLines(projectRoot, config, sliceBase, chantier) : []
-  const refusal = freezeTestsRefusal({ chantier, sliceBaseIsAncestor, removedTestFiles })
+  const removedTestFiles = sliceBase && sliceBaseIsAncestor ? testFilesWithRemovedLines(projectRoot, config, sliceBase, workItem) : []
+  const refusal = freezeTestsRefusal({ workItem, sliceBaseIsAncestor, removedTestFiles })
   if (refusal) {
     console.error(`Gel refusé : ${refusal}`)
     process.exit(2)
   }
-  const { specPath } = updateSpec(projectRoot, config, freezeTestsValues(chantier, commit))
-  if (isRefreeze(parseAmendments(chantier.spec.body).entries)) {
+  const { specPath } = updateSpec(projectRoot, config, freezeTestsValues(workItem, commit))
+  if (isRefreeze(parseAmendments(workItem.spec.body).entries)) {
     appendAmendment(specPath, refreezeTestsEntry(today(), commit))
   }
   console.log(`Tests figés au commit ${commit}. Phase suivante : implémentation, sans modifier les tests (/atelier:build).`)
 }
 
-// Whether a slice of the chantier froze tests: a non-empty `tests_commit` in a committed
+// Whether a slice of the work item froze tests: a non-empty `tests_commit` in a committed
 // version of the spec.
-function testsFrozenBefore(projectRoot, chantier) {
+function testsFrozenBefore(projectRoot, workItem) {
   try {
-    const specPath = chantierFilePath(projectRoot, chantier, FIXED_NAMES.spec)
+    const specPath = workItemFilePath(projectRoot, workItem, FIXED_NAMES.spec)
     return git(projectRoot, ['log', '--format=%h', '-G', '^tests_commit: *[0-9a-f]', '--', specPath]) !== ''
   } catch {
     return false
@@ -173,14 +173,14 @@ export function commandReopenTests(reasonWords) {
   }
   const projectRoot = findProjectRoot()
   const config = requireConfig(projectRoot)
-  const chantier = requireActiveChantier(projectRoot, config)
-  const refusal = reopenTestsRefusal(chantier, { frozenBefore: testsFrozenBefore(projectRoot, chantier) })
+  const workItem = requireActiveWorkItem(projectRoot, config)
+  const refusal = reopenTestsRefusal(workItem, { frozenBefore: testsFrozenBefore(projectRoot, workItem) })
   if (refusal) {
     console.error(`Réouverture refusée : ${refusal}`)
     process.exit(2)
   }
   const { specPath } = updateSpec(projectRoot, config, { tests_commit: '' })
-  appendAmendment(specPath, reopenTestsEntry(today(), chantier.spec.data.tests_commit || chantier.spec.data.slice_base, reason))
+  appendAmendment(specPath, reopenTestsEntry(today(), workItem.spec.data.tests_commit || workItem.spec.data.slice_base, reason))
   console.log('Tests rouverts. Retour en phase « tests d’abord » : aucune implémentation jusqu’au prochain commit des tests.')
 }
 
@@ -192,13 +192,13 @@ export function commandSetTdd([value, ...reasonWords]) {
   }
   const projectRoot = findProjectRoot()
   const config = requireConfig(projectRoot)
-  const chantier = requireActiveChantier(projectRoot, config)
-  const refusal = setTddRefusal(chantier, value)
+  const workItem = requireActiveWorkItem(projectRoot, config)
+  const refusal = setTddRefusal(workItem, value)
   if (refusal) {
     console.error(`TDD refusé : ${refusal}`)
     process.exit(2)
   }
-  const { values, entry } = setTddUpdate(chantier, value, today(), reasonWords.join(' ').trim())
+  const { values, entry } = setTddUpdate(workItem, value, today(), reasonWords.join(' ').trim())
   const { specPath } = updateSpec(projectRoot, config, values)
   if (entry) {
     appendAmendment(specPath, entry)
@@ -212,13 +212,13 @@ export function commandSetTdd([value, ...reasonWords]) {
 export function commandTestsChanged() {
   const projectRoot = findProjectRoot()
   const config = requireConfig(projectRoot)
-  const chantier = requireActiveChantier(projectRoot, config)
-  const commit = chantier.spec.data.tests_commit
+  const workItem = requireActiveWorkItem(projectRoot, config)
+  const commit = workItem.spec.data.tests_commit
   if (!commit) {
     console.log('Tests pas encore figés.')
     return
   }
-  const changed = testFilesChangedSince(projectRoot, config, commit, chantier)
+  const changed = testFilesChangedSince(projectRoot, config, commit, workItem)
   if (changed.length === 0) {
     console.log(`Aucun test modifié depuis le commit ${commit}.`)
     return

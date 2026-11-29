@@ -3,23 +3,23 @@ import { spawnSync } from 'node:child_process'
 import { readFileSync, writeFileSync } from 'node:fs'
 import path, { join } from 'node:path'
 import { describe, it } from 'node:test'
-import { atelierBin, temporaryDirectory, commit, chantierDirectoryOf, atelierRun, specData, makeSlicedRepository, commitFiles, headOf, setHeader, atelierOk, revueOf } from './helpers.mjs'
+import { atelierBin, temporaryDirectory, commit, workItemDirectoryOf, atelierRun, specData, makeSlicedRepository, commitFiles, headOf, setHeader, atelierOk, reviewTextOf } from './helpers.mjs'
 
 describe('checks run once per working tree', () => {
-  const treated = revueOf([{ title: 'Revue : chantier : 2026-11-23', blocking: [['RB1. Push non vérifié', '`src/a.mjs`', 'corrigé (abc1234)']] }])
-  const open = revueOf([{ title: 'Revue : chantier : 2026-11-23', blocking: [['RB1. Push non vérifié', '`src/a.mjs`', '']] }])
+  const treated = reviewTextOf([{ title: 'Revue : chantier : 2026-11-23', blocking: [['RB1. Push non vérifié', '`src/a.mjs`', 'corrigé (abc1234)']] }])
+  const open = reviewTextOf([{ title: 'Revue : chantier : 2026-11-23', blocking: [['RB1. Push non vérifié', '`src/a.mjs`', '']] }])
 
-  // A signed chantier ready to close (code, review.md and the configuration committed, then the
+  // A signed work item ready to close (code, review.md and the configuration committed, then the
   // review recorded at that commit), whose only check counts its runs in a file outside the repository.
-  function closableRepository({ revue = treated, fails = false } = {}) {
+  function closableRepository({ reviewText = treated, fails = false } = {}) {
     const counter = join(temporaryDirectory('atelier-tec23-count-'), 'runs').replace(/\\/g, '/')
     const script = `require('fs').appendFileSync('${counter}', 'x')${fails ? ';process.exit(1)' : ''}`
     const directory = makeSlicedRepository({ tdd: 'no' })
-    const revuePath = path.relative(directory, join(chantierDirectoryOf(directory, 'FEAT-20'), 'review.md'))
+    const reviewPath = path.relative(directory, join(workItemDirectoryOf(directory, 'FEAT-20'), 'review.md'))
     commitFiles(directory, {
       '.claude/atelier.json': JSON.stringify({ workItemsDir: 'docs/work-items', checks: [{ name: 'compteur', command: `node -e "${script}"` }] }),
       'src/a.mjs': 'code\n',
-      [revuePath]: revue,
+      [reviewPath]: reviewText,
     }, 'feat: a')
     setHeader(directory, 'FEAT-20', { slice: 'chantier', last_slice: '3', reviewed_commit: headOf(directory) })
     const runs = () => {
@@ -89,7 +89,7 @@ describe('checks run once per working tree', () => {
   })
 
   it('set-status done refait les autres vérifications de clôture même quand les contrôles sont déjà verts [TEC-23 AC-4]', () => {
-    const { directory, runs } = closableRepository({ revue: open })
+    const { directory, runs } = closableRepository({ reviewText: open })
     atelierOk(directory, 'checks')
     const { status, output } = atelierRun(directory, 'set-status', 'done')
     assert.notEqual(status, 0, output)

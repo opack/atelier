@@ -5,7 +5,7 @@ import nodePath, { basename } from 'node:path'
 
 // ---------- Configuration defaults ----------
 
-export const CHANTIER_TYPES = ['FEAT', 'FIX', 'REF', 'TEC', 'SPIKE', 'EPIC']
+export const WORK_ITEM_TYPES = ['FEAT', 'FIX', 'REF', 'TEC', 'SPIKE', 'EPIC']
 
 // Fixed names of the work item files, folders and commit scope: identifiers read by the code, the
 // same in every language. The only place where they are written in lib/.
@@ -25,7 +25,7 @@ export const DEFAULT_CONFIG = {
   decisionsDir: FIXED_NAMES.decisionsDir,
   checks: [],
   checkTimeoutSeconds: 300,
-  // Paths editable without a signed chantier.
+  // Paths editable without a signed work item.
   freePaths: ['docs/**', '.claude/**', 'CLAUDE.md', 'README.md', '.gitignore'],
   // Paths never editable by the agent.
   sensitivePaths: ['.env', '.env.*', '*.pem', '*.key', '**/secrets/**'],
@@ -217,7 +217,7 @@ export const specStatus = (spec) => spec?.data?.status || 'draft'
 
 // ---------- Git log arguments ----------
 
-// Arguments of the `git log` listing the files changed by the chantier since `from`: its own
+// Arguments of the `git log` listing the files changed by the work item since `from`: its own
 // commits, and of a merge commit only its resolution (what differs from the automatic merge), the
 // commits of the default branch (`excludedRefs`) left out (`--diff-merges=remerge`). Without any
 // ref to exclude, falls back to the caller's former command (`--diff-merges=<fallbackDiffMerges>`

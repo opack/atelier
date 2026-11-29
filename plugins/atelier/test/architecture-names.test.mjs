@@ -7,7 +7,7 @@ import { DEFAULT_CONFIG, FIXED_NAMES, escapeRegExp } from '../lib/common.mjs'
 import { readSource, mjsFiles } from './helpers.mjs'
 
 // Fixed names rule of lib/ (TEC-39): the names of the files, folders and commit scope of the
-// chantiers are identifiers read by the code, the same in every language. They live in one
+// work items are identifiers read by the code, the same in every language. They live in one
 // constant, FIXED_NAMES of lib/common.mjs, and nowhere else in a string, template or regular
 // expression of lib/. Comments do not count.
 

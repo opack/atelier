@@ -42,7 +42,7 @@ describe('code apporté par une fusion de la branche par défaut', () => {
     advanceMain(directory, 'fix/FIX-20-x', { 'src/main.mjs': 'export const main = 1\n' })
     mergeMain(directory)
     const summary = status(directory)
-    assert.equal(summary.chantier.reviewState, 'current', summary.chantier.reviewProblems.join('\n'))
+    assert.equal(summary.workItem.reviewState, 'current', summary.workItem.reviewProblems.join('\n'))
     assert.doesNotMatch(atelierRun(directory, 'close-check').output, staleCodePattern)
   })
 
@@ -57,8 +57,8 @@ describe('code apporté par une fusion de la branche par défaut', () => {
     git(directory, 'add', '-A')
     commit(directory, 'chore(merge): main')
     const summary = status(directory)
-    assert.equal(summary.chantier.reviewState, 'stale')
-    const problems = summary.chantier.reviewProblems.join('\n')
+    assert.equal(summary.workItem.reviewState, 'stale')
+    const problems = summary.workItem.reviewProblems.join('\n')
     assert.match(problems, /src\/shared\.mjs/)
     assert.doesNotMatch(problems, /src\/main\.mjs/)
   })
@@ -82,7 +82,7 @@ describe('code apporté par une fusion de la branche par défaut', () => {
     advanceMain(directory, 'fix/FIX-20-x', { 'src/main.mjs': 'export const main = 1\n' })
     mergeMain(directory)
     const summary = status(directory)
-    assert.equal(summary.chantier.codeCommitted, false)
+    assert.equal(summary.workItem.codeCommitted, false)
     assert.doesNotMatch(summary.nextStep, reviewPattern)
     assert.match(summary.nextStep, /Implémenter/)
   })
@@ -96,7 +96,7 @@ describe('code apporté par une fusion de la branche par défaut', () => {
     const reviewed = reviewedFix()
     withRemote(reviewed, 'fix/FIX-20-x')
     const summary = status(reviewed)
-    assert.equal(summary.chantier.reviewState, 'current', summary.chantier.reviewProblems.join('\n'))
+    assert.equal(summary.workItem.reviewState, 'current', summary.workItem.reviewProblems.join('\n'))
 
     const slice = sliceTwoWithoutTdd()
     withRemote(slice, 'feat/FEAT-20-x')
@@ -116,8 +116,8 @@ describe('code apporté par une fusion de la branche par défaut', () => {
 
     for (const [label, directory] of [['sans branche par défaut', noDefault], ['branche déjà fusionnée dans main', alreadyMerged]]) {
       const summary = status(directory)
-      assert.equal(summary.chantier.reviewState, 'stale', label)
-      assert.match(summary.chantier.reviewProblems.join('\n'), /src\/after\.mjs/, label)
+      assert.equal(summary.workItem.reviewState, 'stale', label)
+      assert.match(summary.workItem.reviewProblems.join('\n'), /src\/after\.mjs/, label)
     }
     assert.deepEqual(
       codeLogArguments({ from: 'abc', excludedRefs: [], fallbackDiffMerges: 'first-parent' }),
@@ -144,8 +144,8 @@ describe('code apporté par une fusion de la branche par défaut', () => {
     git(directory, 'switch', '-q', 'fix/FIX-20-x')
     commitFiles(directory, { 'docs/work-items/FIX-20-x/notes.md': 'notes\n' }, 'docs: notes')
     const summary = status(directory)
-    assert.equal(summary.chantier.reviewState, 'stale')
-    assert.match(summary.chantier.reviewProblems.join('\n'), /src\/after\.mjs/)
+    assert.equal(summary.workItem.reviewState, 'stale')
+    assert.match(summary.workItem.reviewProblems.join('\n'), /src\/after\.mjs/)
   })
 
   it('une retouche sans conflit dans le commit de fusion rend la revue obsolète, sans citer le reste de main [FIX-28 AC-9]', () => {
@@ -156,8 +156,8 @@ describe('code apporté par une fusion de la branche par défaut', () => {
     git(directory, 'add', '-A')
     commit(directory, 'chore(merge): main')
     const summary = status(directory)
-    assert.equal(summary.chantier.reviewState, 'stale')
-    const problems = summary.chantier.reviewProblems.join('\n')
+    assert.equal(summary.workItem.reviewState, 'stale')
+    const problems = summary.workItem.reviewProblems.join('\n')
     assert.match(problems, /src\/fix\.mjs/)
     assert.doesNotMatch(problems, /src\/main\.mjs/)
   })

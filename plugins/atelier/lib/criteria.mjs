@@ -1,6 +1,6 @@
 // Acceptance criteria prefix and its expressions. Pure: only the shared base (common.mjs) is imported.
 
-import { CHANTIER_TYPES } from './common.mjs'
+import { WORK_ITEM_TYPES } from './common.mjs'
 
 export const CRITERION_PREFIX = 'AC'
 
@@ -14,7 +14,7 @@ const CRITERION_ITEM = new RegExp(`^\\s*[-*+]\\s+(?:\\[[ xX]\\]\\s+)?(${CRITERIO
 
 // Final tag of a test name: `[<ID> AC-n]` or `[<ID> AC-n, AC-m]` (upper case).
 export const FINAL_TAG = new RegExp(
-  `\\s\\[(?:${CHANTIER_TYPES.join('|')})-\\d+ ${CRITERION_PREFIX}-\\d+(?:, ${CRITERION_PREFIX}-\\d+)*\\]$`,
+  `\\s\\[(?:${WORK_ITEM_TYPES.join('|')})-\\d+ ${CRITERION_PREFIX}-\\d+(?:, ${CRITERION_PREFIX}-\\d+)*\\]$`,
 )
 
 // Criterion identifiers cited in a text, in order of appearance, upper case.
