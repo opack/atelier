@@ -24,7 +24,7 @@ Chaque tranche déclare son TDD : une tranche qui n'a rien à tester (doc, site,
 1. <tranche> — AC couverts : AC-1, AC-2 — TDD : oui|non -->
 1. check-spec exige des AC pour TEC, REF et EPIC — AC couverts : AC-1, AC-2, AC-3 — TDD : oui
 2. Consignes de rangement et grille du reviewer — AC couverts : AC-4, AC-5, AC-6, AC-7 — TDD : oui
-3. Site et version — AC couverts : aucun — TDD : non
+3. Site, template `spec-feat.md` et version — AC couverts : aucun — TDD : non
 
 ## Risques et points d'attention
 <!-- - risque : parade -->

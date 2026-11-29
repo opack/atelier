@@ -16,20 +16,27 @@ Commence par `git diff <base>...HEAD --stat`, puis lis le diff et le code autour
 
 Ligne à ligne, sur le diff depuis la base. Pour une tranche, les `AC` à couvrir sont ceux que `plan.md` lui attribue : signale un test écrit pour un `AC` d'une tranche à venir, et toute modification d'un test d'une tranche précédente (ajout d'assertion dans un test existant, reformatage) que le contrôle par lignes du gel n'aurait pas vue. Vérifie :
 
-1. **Conformité à la spec** : chaque `AC-x` concerné couvert par un test qui le cite et qui passe ; écarts non justifiés ; travail hors périmètre.
+1. **Conformité à la spec** : chaque `AC-x` concerné couvert par un test qui le cite et qui passe (un `AC` que la spec dit vérifié hors test, par revue, CI ou mesure, se contrôle par ce moyen, sans test exigé) ; écarts non justifiés ; travail hors périmètre.
 2. **Sécurité** : autorisation vérifiée côté serveur ou dans les règles à chaque accès (pas seulement l'authentification ; jamais d'identifiant venant du client cru sur parole) ; entrées validées ; pas d'injection ; aucun secret ni donnée personnelle dans le code ou les logs ; règles de sécurité modifiées = tests de règles.
 3. **Performance** : requêtes ou boucles imbriquées (N+1), lectures de collections entières, abonnements non nettoyés, calculs coûteux au rendu, coûts de lecture / écriture.
 4. **Accessibilité** : contrôles utilisables au clavier, rôles et libellés ARIA, contraste, textes localisés (aucune chaîne en dur si le projet est internationalisé).
-5. **Maintenabilité** : lisibilité, conventions du projet (`CLAUDE.md`, `.claude/rules/`), duplication alors qu'un utilitaire existe, code mort, sur-ingénierie (abstraction à un seul usage, option jamais utilisée).
+5. **Maintenabilité** : lisibilité, conventions du projet (`CLAUDE.md`, `.claude/rules/`), duplication alors qu'un utilitaire existe, code mort, sur-ingénierie (abstraction à un seul usage, option jamais utilisée) ; taille et domaine des fichiers (ci-dessous).
 6. **Évolutivité** : frontières entre couches respectées, couplages nouveaux, choix difficiles à défaire non consignés dans le journal ou un ADR.
 7. **Pièges du code généré** : API ou options qui n'existent pas, dépendances ajoutées sans raison, tests supprimés, assouplis ou désactivés (en particulier tout test modifié après le commit `tests_commit` indiqué dans l'en-tête de la spec), implémentation qui surapprend les tests, `catch` muets, cas limites oubliés.
 8. **Livraison** : commits portant `[<ID>]`, aucun fichier hors périmètre.
+
+**Taille et domaine des fichiers** (point 5). Pour chaque fichier de code ou de tests touché par le diff (ni Markdown, ni JSON, ni fichier généré), compare son nombre de lignes à la base et dans `HEAD`. L'ancien chemin d'un fichier renommé ou déplacé se lit dans `git diff --find-renames --name-status <base>...HEAD` : compare-le à cet ancien chemin ; un fichier créé compte 0 ligne à la base. Signale « à discuter » :
+- un fichier qui passe de 400 lignes ou moins à plus de 400 ;
+- un fichier qui grossit alors qu'il dépassait déjà 400 lignes à la base, au lieu d'être scindé ;
+- un fichier qui reçoit du code ou des tests d'un second domaine (le domaine est le comportement ou la partie du code, jamais le chantier).
+
+Un fichier scindé selon la règle (`<domaine>-<sous-domaine>` créé, tous les tests ou le code existants du sous-domaine déplacés à l'identique avant les ajouts) ne déclenche aucune remarque, ni de taille, ni de test modifié ou supprimé (les tests déplacés à l'identique ne sont pas des tests modifiés). Sur un fichier fourre-tout (projet non rangé par domaine : fichier unique, par ticket ou par chantier), signale seulement la taille (passage du seuil, ou croissance d'un fichier qui dépassait déjà 400 lignes), pas le mélange de domaines.
 
 ## Revue du chantier
 
 Après la dernière tranche, sur tout le diff. Chaque tranche a déjà été relue ligne à ligne : ne refais pas ce travail. Ton mandat est transversal :
 
-1. **Couverture** : chaque `AC` de la spec couvert par au moins un test qui le cite et qui passe.
+1. **Couverture** : chaque `AC` de la spec couvert par au moins un test qui le cite et qui passe ; un `AC` que la spec dit vérifié hors test (revue, CI, mesure) se contrôle par ce moyen, sans test exigé.
 2. **Cohérence entre tranches** : contrats, nommage, duplications, une même règle implémentée deux fois.
 3. **Restes de tranches précédentes** : code mort, TODO, contournements provisoires jamais retirés.
 4. **Écarts** entre la spec (amendements compris), `plan.md`, `decisions.md` et le code.

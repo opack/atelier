@@ -32,7 +32,7 @@ Puis :
 
 Pour un chantier à plusieurs tranches, lis dans `plan.md` les `AC` couverts par la tranche en cours et n'écris **que leurs tests** : ceux des tranches suivantes s'écriront après la revue de celle-ci, avec ce qu'elle aura appris. Le reviewer le vérifie.
 
-Les tests des tranches précédentes (et ceux du projet antérieurs au chantier) restent figés : on **ajoute** des tests, on ne modifie ni ne supprime les leurs. `atelier freeze-tests` refuse le gel si une de leurs lignes a été modifiée ou supprimée, sauf après une réouverture.
+Les tests des tranches précédentes (et ceux du projet antérieurs au chantier) restent figés : on **ajoute** des tests, on ne modifie ni ne supprime les leurs, sauf le déplacement à l'identique d'une scission (voir « Scission » à l'étape 1). `atelier freeze-tests` refuse le gel si une de leurs lignes a été modifiée ou supprimée, sauf après une réouverture.
 
 ## Ajouter, modifier, supprimer un test
 
@@ -47,9 +47,15 @@ Dans le doute, demande à l'utilisateur avant de modifier ou de supprimer.
 Pars des critères d'acceptation de la spec : chaque `AC-x` donne une situation (entrée) et un résultat attendu (sortie).
 
 - **Pas de test pour le principe** : un test par comportement qui compte, pas de test redondant ni de test de détail d'implémentation.
-- **FEAT** : au moins un test par `AC-x` de la tranche. Le nom du test se termine par l'étiquette `[<ID> AC-x]`, identifiant du chantier compris (`refuse un montant négatif [FEAT-12 AC-2]`, ou `[FEAT-12 AC-2, AC-3]` pour plusieurs critères) ; aucun autre identifiant de critère dans le nom.
+- **Étiquette** : quel que soit le type de chantier (FEAT, FIX, TEC, REF, EPIC…), le nom de tout test issu d'un critère se termine par l'étiquette `[<ID> AC-x]`, identifiant du chantier compris (`refuse un montant négatif [FEAT-12 AC-2]`, ou `[FEAT-12 AC-2, AC-3]` pour plusieurs critères) ; aucun autre identifiant de critère dans le nom. Si le framework refuse l'étiquette telle quelle dans le nom, mets-la dans un commentaire sur la ligne au-dessus de la déclaration du test, avant ses décorateurs ou annotations.
+- **FEAT** : au moins un test par `AC-x` de la tranche.
 - **FIX** : un test qui reproduit le bug, lié à l'`AC` de non-régression par son étiquette.
-- **REF** : des **tests de caractérisation** qui figent le comportement actuel. Exception à la règle suivante : eux doivent **passer** dès maintenant, puisque le code existe et ne doit pas changer de comportement.
+- **TEC**, **EPIC** : un test par `AC-x` testable, avec son étiquette ; un critère que la spec dit vérifié hors test (revue, CI, mesure) n'en demande pas.
+- **REF** : des **tests de caractérisation** qui figent le comportement actuel. Chacun porte l'étiquette de l'`AC` du « Critère de fin » qu'il protège. Exception à l'étape 2 (les tests échouent d'abord) : eux doivent **passer** dès maintenant, puisque le code existe et ne doit pas changer de comportement.
+
+Rangement :
+- **Domaine** : le comportement observable ou la partie du code que le test vérifie, jamais le chantier qui l'écrit. Chaque test va dans le fichier de tests de son domaine, jamais dans un fichier propre au chantier. Si le projet est déjà rangé par domaine, suis son rangement ; s'il n'est pas rangé par domaine (fichier unique, fichier par ticket ou par chantier), crée le fichier du domaine, nommé d'après le module ou le comportement testé.
+- **Scission** : quand le fichier de tests du domaine dépasse déjà 400 lignes, ou les dépasserait avec tes ajouts, crée `<domaine>-<sous-domaine>` et déplace-y, à l'identique (sans les réécrire ni les renommer), tous les tests existants de ce sous-domaine avant d'y ajouter les nouveaux : un sous-domaine ne vit jamais dans deux fichiers. Si `atelier freeze-tests` refuse le gel à cause du déplacement, rouvre les tests (`atelier reopen-tests`, raison : scission).
 
 Règles :
 - Teste le comportement observable, pas l'implémentation.
@@ -60,7 +66,7 @@ Règles :
 
 Lance les tests. **N'écris toujours aucune implémentation.**
 
-Pour chaque test nouveau ou modifié (FEAT, FIX), vérifie qu'il échoue **pour la bonne raison** :
+Pour chaque test nouveau ou modifié (tout type, sauf les tests de caractérisation d'un REF), vérifie qu'il échoue **pour la bonne raison** :
 - bonne raison : l'assertion métier échoue, ou le module / la fonction à construire n'existe pas encore ;
 - mauvaise raison : erreur de syntaxe, de configuration, d'import d'un module qui existe déjà, test mal écrit. Corrige alors le **test**, jamais en ajoutant du code de production.
 
