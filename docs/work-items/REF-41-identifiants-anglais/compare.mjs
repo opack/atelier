@@ -20,8 +20,11 @@
 // are applied to the names of the reference; a removed or an added name fails (AC-3 as
 // amended: same names, the three names of the table aside). Comments (--comments, AC-5): occurrences of
 // chantier / revue / bilan / tranche (singular or plural, any case, also as a segment of an
-// identifier) outside « » and backticks, and old table identifiers of several segments still
-// written in comments, quoted or not.
+// identifier) outside « » and backticks, old table identifiers of several segments still
+// written in comments, quoted or not, and scopes between backticks whose content is an identifier
+// or a path of identifiers (a, a.b, a.b()) starting with a key of the table, one segment included
+// (`chantier`, `chantier.revue`); quoted values ('chantier'), file names (`revue.md`, `docs/chantiers`)
+// and the arbitrated entry kept as the old name are not reported.
 
 import { execFileSync, spawn } from 'node:child_process'
 import { existsSync, mkdtempSync, readFileSync } from 'node:fs'
@@ -205,6 +208,9 @@ function compareComments(table) {
   // An entry kept as the old name between quotes (arbitrated legacy key) is not an old identifier.
   const keys = Object.keys(table.identifiers).filter((key) => isCommentKey(key) && table.identifiers[key] !== `'${key}'`)
   const keyPattern = keys.length ? new RegExp(`(?<![\\p{L}\\p{N}_$])(?:${keys.map((key) => key.replace(/[$]/g, '\\$&')).join('|')})(?![\\p{L}\\p{N}_$])`, 'gu') : null
+  const scopedKeys = new Set(Object.keys(table.identifiers).filter((key) => table.identifiers[key] !== `'${key}'`))
+  const scopedPath = /^[\p{L}_$][\p{L}\p{N}_$]*(?:\.[\p{L}_$][\p{L}\p{N}_$]*)*(?:\(\))?$/u
+  const fileName = /\.(?:md|mjs|js|json|yml|yaml|txt|sh|html|css)$/
   for (const file of scopeFiles()) {
     for (const token of readTokens(readFileSync(file, 'utf8'))) {
       if (token.type !== 'comment') continue
@@ -217,6 +223,11 @@ function compareComments(table) {
       for (const match of token.text.matchAll(/\p{L}[\p{L}\p{N}_$]*/gu)) {
         if (!hasFrenchSegment(match[0]) || quoted.some(([start, end]) => match.index >= start && match.index < end)) continue
         report(match.index, match[0], 'French word')
+      }
+      for (const [start, end] of ranges(token.text, /`[^`]*`/g)) {
+        const content = token.text.slice(start + 1, end - 1)
+        if (!scopedPath.test(content) || fileName.test(content) || !scopedKeys.has(content.split(/[.(]/)[0])) continue
+        report(start, content, 'old identifier in backticks')
       }
       if (keyPattern) for (const match of token.text.matchAll(keyPattern)) report(match.index, match[0], 'old identifier')
     }

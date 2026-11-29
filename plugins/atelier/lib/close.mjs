@@ -68,7 +68,7 @@ function sliceCloseProblems(workItem) {
 // null when the work item has no relation and is not an EPIC) }. A SPIKE (throwaway code, never
 // merged) and an EPIC (no code) skip everything related to the review.
 // `uncommittedError` is the git error met while listing uncommitted files, if any.
-// `reviewUncommitted` is true when review.md has uncommitted changes; the points of `chantier.revue`
+// `reviewUncommitted` is true when review.md has uncommitted changes; the points of `workItem.reviewText`
 // (working copy) must all be treated, a point postponed to a slice included.
 // `childReviews` (see childReviewProblems) only for an EPIC with an integration branch;
 // `defaultBranch` is the name of the default branch, or null when unknown.

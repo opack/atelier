@@ -54,7 +54,7 @@ export function reviewState(facts) {
 
 // Why `atelier set-reviewed` is refused, or null. `context` = { workItem, uncommittedCode (code
 // files changed and not committed), specUncommitted, changedTests (frozen tests changed since
-// tests_commit) }. The points of `chantier.revue` (working copy of review.md) must all be treated.
+// tests_commit) }. The points of `workItem.reviewText` (working copy of review.md) must all be treated.
 // `sliceBaseIsAncestor` is false when `slice_base` is no longer an ancestor of HEAD;
 // `sliceCodeFiles` are the code files committed since the start of the current slice, or null
 // when the review is not that of a slice of a work item with several slices.
