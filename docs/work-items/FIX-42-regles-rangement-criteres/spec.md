@@ -2,13 +2,13 @@
 id: FIX-42
 type: FIX
 title: Règles de rangement des tests et du code, critères des TEC et REF
-status: draft
+status: signed
 tdd: yes
 created_at: 2026-11-29
 source: EPIC-17, lot 3 (AC-3, AC-4, AC-6 de l'EPIC)
 rel_parent: EPIC-17
-signed_by:
-signed_at:
+signed_by: Opack
+signed_at: 2026-11-29
 ---
 
 # FIX-42 Règles de rangement des tests et du code, critères des TEC et REF
