@@ -1,0 +1,20 @@
+# Décisions : FEAT-43 Le gel accepte un test seulement déplacé
+
+<!-- Une entrée par décision, au moment où elle est prise. Court et brut : c'est un journal.
+Une décision qui dépasse le chantier (choix de lib, convention, architecture) remonte en ADR.
+
+## AAAA-MM-JJ : décision en une phrase
+- Contexte : ce qui a posé la question
+- Écarté : option, parce que raison
+- Conséquence : ce que ça implique pour la suite
+-->
+
+## 2026-11-29 : deux tests figés contredits par la spec sont retirés en tranche 1
+- Contexte : « en tranche 2, un fichier de test renommé compte comme supprimé [FEAT-7 AC-7] » (`test/tdd.test.mjs`) attend un refus du gel après un `git mv`, que AC-2 accepte ; le test de `removedTestLines` porte sur une fonction remplacée.
+- Écarté : inverser l'attente du test de renommage, parce que AC-2 le couvre déjà dans le nouveau fichier ; garder `removedTestLines` pour son test, parce que ce serait du code mort.
+- Conséquence : les deux tests sont retirés au commit des tests de la tranche 1 (pas de `slice_base` en tranche 1, le gel ne s'y oppose pas) ; les nouveaux tests vont dans `test/tdd-freeze.test.mjs`, `test/tdd.test.mjs` faisant déjà 387 lignes.
+
+## 2026-11-29 : tranche 2 sans TDD
+- Contexte : AC-6 et AC-7 portent sur des textes (reviewer, skills, site).
+- Écarté : TDD oui, parce que des tests par mots-clés figés avant le texte n'apportent rien.
+- Conséquence : les tests d'AC-6 et AC-7 s'écrivent avec le texte en tranche 2.
