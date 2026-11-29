@@ -24,3 +24,25 @@ Traitement d'un point, la cellule commence par l'un de ces mots-clés : corrigé
 | RD5. Un fichier de test binaire ajouté fait refuser le gel avec un message faux | plugins/atelier/lib/cli/tdd.mjs:122 | exception acceptée (Didier, 2026-11-29 : antérieur au chantier, aucun cas réel) |
 
 - Bilan de la revue : tranche conforme à AC-1..AC-5, aucun bloquant ; documentation et lisibilité reportées en tranche 2.
+
+## Revue 1 : tranche 2 : 2026-11-29
+- Commit revu : 9bbb7f3
+- Base : cad1859
+
+### Bloquant
+| Point | Fichier | Traitement |
+|---|---|---|
+| Aucun | | |
+
+### À discuter
+| Point | Fichier | Traitement |
+|---|---|---|
+| RD1 (repris). Une scission qui raccourcit l'import du fichier d'origine fait refuser le gel | plugins/atelier/skills/write-tests/SKILL.md:35 | corrigé (9bbb7f3), reporté de la tranche 1 |
+| RD3 (repris). Ligne de 150 caractères et appel git `deleted` inutile au gel | plugins/atelier/lib/cli/tdd.mjs:122 | corrigé (9bbb7f3), reporté de la tranche 1 |
+| RD6. La consigne renvoie le nettoyage d'un import de test à /atelier:build, où les tests sont en lecture seule | plugins/atelier/skills/write-tests/SKILL.md:35 | corrigé (8189c7f) |
+| RD7. Le test d'OD4 ne discrimine pas l'appariement dans le propre fichier | plugins/atelier/test/tdd-freeze.test.mjs:170 | corrigé (8189c7f) |
+| RD8. Les tests d'AC-6 et AC-7 sont hors du fichier de leur domaine | plugins/atelier/test/tdd-freeze.test.mjs:192 | corrigé (8189c7f) |
+| RD9. Les motifs des tests d'AC-6 et AC-7 laissent de côté une partie des critères | plugins/atelier/test/tdd-freeze.test.mjs:195 | corrigé (8189c7f) |
+| RD10. site/cycle/implementation.md et l'accord du README mal alignés | site/cycle/implementation.md:34 | corrigé (8189c7f) |
+
+- Bilan de la revue : AC-6 et AC-7 couverts ; points de documentation et de tests corrigés.
