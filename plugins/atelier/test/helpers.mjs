@@ -284,7 +284,6 @@ function readSource(source) {
   let linePosition = 0
   let lineNumber = 1
   const lineAt = (index) => {
-    if (index < linePosition) { linePosition = 0; lineNumber = 1 }
     for (; linePosition < index; linePosition++) if (source[linePosition] === '\n') lineNumber++
     return lineNumber
   }

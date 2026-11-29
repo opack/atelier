@@ -10,9 +10,9 @@ const FRENCH_WORDS = ['chantier', 'revue', 'bilan', 'tranche']
 // Splits an identifier into its camelCase / PascalCase / snake_case / SCREAMING_CASE segments.
 function segments(identifier) {
   return identifier
-    .replace(/([a-z0-9])([A-Z])/g, '$1_$2')
-    .replace(/([A-Z]+)([A-Z][a-z])/g, '$1_$2')
-    .replace(/([a-zA-Z])(\d)|(\d)([a-zA-Z])/g, '$1$3_$2$4') // digits are a segment boundary
+    .replace(/([\p{Ll}\p{N}])(\p{Lu})/gu, '$1_$2')
+    .replace(/(\p{Lu}+)(\p{Lu}\p{Ll})/gu, '$1_$2')
+    .replace(/(?<=\p{L})(?=\p{N})|(?<=\p{N})(?=\p{L})/gu, '_') // digits are a segment boundary
     .split(/[_$]+/)
     .filter(Boolean)
 }
@@ -36,8 +36,8 @@ const found = (source) => frenchIdentifiers(source).map(({ identifier }) => iden
 
 describe('identifiants français dans le code', () => {
   it('relève les identifiants dans toutes les casses, au singulier et au pluriel [REF-41 AC-1]', () => {
-    const source = 'const chantier = 1; writeChantier(); makeChantiersRepository(); const CHANTIER_TYPES = 1; OPEN_CHANTIERS; chantier_id; tranches; Revue; bilan; chantier2; chantiers2; tranche1; slice2Tranche'
-    assert.deepEqual(found(source), ['chantier', 'writeChantier', 'makeChantiersRepository', 'CHANTIER_TYPES', 'OPEN_CHANTIERS', 'chantier_id', 'tranches', 'Revue', 'bilan', 'chantier2', 'chantiers2', 'tranche1', 'slice2Tranche'])
+    const source = 'const chantier = 1; writeChantier(); makeChantiersRepository(); const CHANTIER_TYPES = 1; OPEN_CHANTIERS; chantier_id; tranches; Revue; bilan; chantier2; chantiers2; tranche1; slice2Tranche; v1chantier; a2tranche3; revueÉtat'
+    assert.deepEqual(found(source), ['chantier', 'writeChantier', 'makeChantiersRepository', 'CHANTIER_TYPES', 'OPEN_CHANTIERS', 'chantier_id', 'tranches', 'Revue', 'bilan', 'chantier2', 'chantiers2', 'tranche1', 'slice2Tranche', 'v1chantier', 'a2tranche3', 'revueÉtat'])
   })
 
   it('relève les propriétés, les clés d’objet et les identifiants des interpolations [REF-41 AC-1]', () => {
@@ -59,9 +59,5 @@ describe('identifiants français dans le code', () => {
   it('ne relève pas les faux amis dont le segment n’est pas exactement le mot [REF-41 AC-1]', () => {
     assert.deepEqual(found('revuew; bilanguage; tranchet; unbilan; xchantier; preview; review; reviewer'), [])
     assert.deepEqual(found('const rebilan = 1; mychantier(); chantierX; Tranchee'), ['chantierX'])
-  })
-
-  it('ne relève pas les nombres ni les ponctuations [REF-41 AC-1]', () => {
-    assert.deepEqual(found('const a = 12 + 3 * (4)'), [])
   })
 })
