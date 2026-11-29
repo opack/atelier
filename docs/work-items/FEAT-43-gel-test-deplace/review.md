@@ -64,3 +64,20 @@ Traitement d'un point, la cellule commence par l'un de ces mots-clés : corrigé
 | RD12. decisions.md situe encore les tests d'AC-6 et AC-7 dans tdd-freeze.test.mjs | docs/work-items/FEAT-43-gel-test-deplace/decisions.md | corrigé (0ef7c0b) |
 
 - Bilan de la revue : RD6 à RD10 corrigés et vérifiés ; deux points de cohérence nés des corrections.
+
+## Revue 3 : tranche 2 : 2026-11-29
+- Commit revu : 8825048
+- Base : cad1859
+- Corrections depuis la revue 2 : 0ef7c0b
+
+### Bloquant
+| Point | Fichier | Traitement |
+|---|---|---|
+| Aucun | | |
+
+### À discuter
+| Point | Fichier | Traitement |
+|---|---|---|
+| Aucun | | |
+
+- Bilan de la revue : RD11 et RD12 réglés ; consignes de write-tests, build, du site et du message de refus alignées.
