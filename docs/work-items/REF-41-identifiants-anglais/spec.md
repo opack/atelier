@@ -9,6 +9,7 @@ signed_by: Opack
 signed_at: 2026-11-29
 rel_parent: EPIC-17
 rel_depends_on: TEC-39
+slice_tdd: no
 ---
 
 # REF-41 Identifiants du code en anglais
