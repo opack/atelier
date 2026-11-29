@@ -97,6 +97,19 @@ Traitement d'un point, la cellule commence par l'un de ces mots-clés : corrigé
 - Bilan de la revue : anglais des commentaires, puce de CLAUDE.md (AC-6) et version 0.11.1 jugés justes.
 
 ## Revue 2 : tranche 3 : 2026-11-29
-- Commit revu :
+- Commit revu : 8cc25ad
 - Base : 9d4014d
 - Corrections depuis la revue 1 : 615d17b
+
+### Bloquant
+| Point | Fichier | Traitement |
+|---|---|---|
+| Aucun | | |
+
+### À discuter
+| Point | Fichier | Traitement |
+|---|---|---|
+| Aucun | | |
+
+- Bilan de la revue : RB2, RB3, RD9 vérifiés réglés ; comparaison de l'AC-3 à 0 écart, `--comments` vide sur HEAD et détectant les trois cas de RB3 sur fcdad98.
+- Idée (sans traitement) : `--comments` ne regarde que le premier segment d'un chemin entre backticks (`x.revue` passerait) ; aucun cas dans le code.
