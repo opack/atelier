@@ -27,7 +27,13 @@ test('VOCABULARY carries the sections of each type with their French titles [REF
     SPIKE: { question: 'Question', why: 'Pourquoi', budget: 'Budget', answerCriteria: 'Ce qui compte comme réponse' },
     EPIC: { vision: 'Vision', why: 'Pourquoi', globalCriteria: "Critères d'acceptation globaux", frame: 'Cadre', outOfScope: 'Hors périmètre' },
   })
-  assert.deepEqual(VOCABULARY.criteria, { FEAT: 'acceptanceCriteria', FIX: 'nonRegressionCriterion' })
+  assert.deepEqual(VOCABULARY.criteria, {
+    FEAT: 'acceptanceCriteria',
+    FIX: 'nonRegressionCriterion',
+    TEC: 'verification',
+    REF: 'endCriterion',
+    EPIC: 'globalCriteria',
+  })
 })
 
 test('VOCABULARY carries exactly the other keys of the spec, with today\'s values [REF-34 AC-3]', () => {
