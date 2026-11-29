@@ -12,8 +12,9 @@ Aucun code nouveau hors du vocabulaire : `check-spec` hérite des trois clés aj
 - `plugins/atelier/test/vocabulary.test.mjs` : le `deepEqual` de `criteria` reçoit les trois clés.
 - `plugins/atelier/skills/write-tests/SKILL.md`, `plugins/atelier/skills/build/SKILL.md`, `plugins/atelier/agents/implementer.md` : rangement par domaine, scission, étiquette et son repli.
 - `plugins/atelier/agents/reviewer.md` : taille, renommages, mélange de domaines, AC vérifié hors test.
-- `plugins/atelier/test/docs-placement.test.mjs` (nouveau) : tests de AC-4 à AC-6. `docs.test.mjs` (311 lignes) dépasserait 400 lignes.
-- `site/cycle/tests.md`, `site/cycle/implementation.md`, `site/cycle/revue.md`, `site/cycle/signature.md`, `site/fondations/types.md` : mêmes règles.
+- `plugins/atelier/test/docs-placement.test.mjs` (nouveau) : tests de AC-4 à AC-7. `docs.test.mjs` (311 lignes) dépasserait 400 lignes.
+- `plugins/atelier/skills/new/SKILL.md`, `plugins/atelier/agents/spec-critic.md`, `plugins/atelier/templates/spec-feat.md` : critère vérifié hors test admis (AC-7 et point 6 de la §4, amendements) ; `plugins/atelier/skills/amend/SKILL.md` : ajouter un `AC-1` à une spec signée sans critère (RD1).
+- `site/cycle/tests.md`, `site/cycle/implementation.md`, `site/cycle/revue.md`, `site/cycle/signature.md`, `site/fondations/types.md`, `site/cycle/intention.md`, `site/cycle/amendement.md` : mêmes règles.
 - `plugins/atelier/.claude-plugin/plugin.json` : version mineure (0.12.0).
 
 ## Tranches
