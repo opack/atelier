@@ -15,7 +15,7 @@ La revue se fait **par tranche**, juste après son implémentation : un diff de 
 | Revue | Quand | Diff relu | Mandat |
 |---|---|---|---|
 | **De tranche** | Après chaque tranche | Depuis le début de la tranche (`slice_base`), depuis la branche par défaut pour la tranche 1 | Ligne à ligne, les huit dimensions ci-dessous |
-| **Du chantier** | Après la dernière tranche | Tout le chantier, depuis la branche par défaut | Transversal : chaque AC couvert par un test, cohérence entre tranches, restes de tranches précédentes, écarts entre spec, plan, décisions et code |
+| **Du chantier** | Après la dernière tranche | Tout le chantier, depuis la branche par défaut | Transversal : chaque AC couvert par un test qui passe, ou par le moyen hors test que la spec nomme, cohérence entre tranches, restes de tranches précédentes, écarts entre spec, plan, décisions et code |
 
 Un chantier sans plan, ou à une seule tranche, a une seule revue, sur tout le diff, ligne à ligne : pas de revue du chantier.
 
@@ -38,7 +38,7 @@ Le sous-agent `reviewer` relit le diff **sans avoir participé à l’écriture 
 
 | Dimension | Exemples |
 |---|---|
-| Conformité à la spec | Chaque AC couvert par un test qui passe ; pas de hors périmètre |
+| Conformité à la spec | Chaque AC couvert par un test qui passe, ou par le moyen hors test que la spec nomme ; pas de hors périmètre |
 | Sécurité | Autorisation vérifiée côté serveur, entrées validées, aucun secret |
 | Performance | Requêtes en boucle, lectures excessives, abonnements non nettoyés |
 | Accessibilité | Clavier, ARIA, contraste, textes localisés |
@@ -60,9 +60,7 @@ Pour chaque fichier de code ou de tests touché par le diff d’une tranche (ni 
 - grossit alors qu’il dépassait déjà 400 lignes, au lieu d’être scindé ;
 - reçoit du code ou des tests d’un autre domaine que le sien, ou est un fichier propre au chantier, créé par le diff.
 
-Un fichier scindé selon la règle de rangement ([tests](./tests#ou-ranger-les-tests), [implémentation](./implementation#ou-ranger-le-code)) ne déclenche aucune remarque de taille. Sur un fichier fourre-tout qui existait déjà à la base (fichier unique, fichier par ticket), le relecteur ne signale que la taille, pas le mélange de domaines.
-
-Côté couverture, un critère que la spec dit vérifié hors test (revue, CI, déploiement, mesure) se contrôle par ce moyen : aucun test n’est exigé.
+Un fichier scindé selon la règle de rangement ([tests](./tests#ou-ranger-les-tests), [implémentation](./implementation#ou-ranger-le-code)) ne déclenche aucune remarque de taille. Sur un fichier fourre-tout qui existait déjà à la base (fichier unique, fichier par ticket ou par chantier), le relecteur ne signale que la taille, pas le mélange de domaines.
 
 ### Bilan de chaque point
 

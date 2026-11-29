@@ -35,7 +35,7 @@ Si le comportement change, ce n’est pas un REF : c’est un FEAT ou un FIX.
 Sans impact utilisateur direct : CI, outillage, dépendances, configuration (ESLint…), sécurité, infra, migration de données.
 
 - **Étapes** : spec, signature, implémentation, revue, clôture. Conception si le chantier est gros.
-- **Spec** : quoi, pourquoi, vérification, avec au moins un critère numéroté `AC-x` ; il peut se vérifier hors test, par un moyen observable (CI verte, déploiement, mesure). Pour une **petite maintenance**, ces trois lignes suffisent.
+- **Spec** : quoi, pourquoi, vérification, avec au moins un critère numéroté `AC-x` ; il peut se vérifier hors test, par un moyen observable (revue, CI, déploiement, mesure). Pour une **petite maintenance**, ces trois lignes suffisent.
 - **TDD** : souvent non.
 
 Une petite maintenance est un `TEC` avec une spec de trois lignes, jamais un chantier sans spec : on veut toujours savoir **pourquoi** la règle ESLint a changé.
