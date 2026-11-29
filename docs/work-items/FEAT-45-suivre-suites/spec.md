@@ -3,7 +3,7 @@ id: FEAT-45
 type: FEAT
 title: Suivre les suites des chantiers
 status: draft
-tdd:                 # yes | no : décision humaine, obligatoire avant signature
+tdd: yes
 created_at: 2026-11-29
 signed_by:
 signed_at:
@@ -39,7 +39,7 @@ Questions si manquant : qu'est-ce qui est hors périmètre ? Quelle est la plus 
 - **Site** : la ligne `F` dans la nomenclature des identifiants, la clôture et la commande dans la référence.
 
 Hors périmètre :
-- Un rappel automatique (au démarrage de session ou dans `atelier status`) : la question est ouverte, voir §4.
+- Un rappel automatique (au démarrage de session ou dans `atelier status`) : écarté pour cette version, voir §4.
 - Un tri par priorité ou par étiquette des suites.
 - Les suites des chantiers abandonnés sans bilan.
 
@@ -58,8 +58,8 @@ Hors périmètre :
 ## 4. Questions ouvertes
 <!-- Questions à trancher avant ou pendant la conception. Les réponses vont dans decisions.md. Optionnel. -->
 
-- Rappel périodique : Didier veut « périodiquement fouiller ». Proposé : la commande suffit pour cette version ; un rappel au démarrage de session (« 7 suites ouvertes, la plus ancienne a 30 jours ») pourra venir ensuite si la commande ne suffit pas à l'usage.
-- Une suite citée par un chantier `abandoned` redevient ouverte (proposé), puisque le travail n'a pas été fait.
+- Rappel périodique : tranché par Didier le 2026-11-29, pas dans cette version ; la commande suffit, un rappel au démarrage de session viendra si l'usage montre qu'on l'oublie (voir `decisions.md`).
+- Suite citée par un chantier `abandoned` : tranché par Didier le 2026-11-29, elle redevient ouverte (AC-3).
 
 ## 5. Critères d'acceptation
 <!-- Format : - [ ] AC-1 : Étant donné …, quand …, alors …
