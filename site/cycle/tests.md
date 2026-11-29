@@ -24,7 +24,7 @@ Le TDD se décide tranche par tranche : atelier recopie la déclaration de la tr
 
 Pour un chantier découpé en tranches, on n’écrit pas d’un coup les tests de tous les critères : seulement ceux des **AC de la tranche en cours** (le plan dit lesquels). Les tests des tranches suivantes s’écrivent après la revue de celle-ci, avec ce qu’elle a appris. Le cycle tests → implémentation → [revue](./revue) se répète pour chaque tranche.
 
-Les tests des tranches précédentes restent figés : on **ajoute** des tests, on ne modifie ni ne supprime les leurs. Un test peut seulement **se déplacer** à l’identique (autre place, autre fichier de tests, fichier d’origine supprimé) sans réouverture. Comme ils vivent souvent dans le même fichier, la règle est vérifiée **au gel**, ligne par ligne : `atelier freeze-tests` accepte une ligne de test présente au début de la tranche qui réapparaît ajoutée ailleurs dans les tests (espaces, indentation et fins de ligne ignorés ; lignes vides ignorées ; décompte à l’occurrence : une ligne retirée deux fois et ajoutée une fois n’est pas retrouvée). Il refuse si une ligne retirée n’est pas retrouvée, en listant les fichiers concernés, chacun avec ses trois premières lignes non retrouvées. Pour que le déplacement passe, laissez les lignes d’origine telles quelles, imports du fichier quitté compris : le nettoyage d’un import devenu inutile demande une réouverture (`/atelier:write-tests <raison>`). Si la vérification de style refuse les imports inutilisés, faites la scission par une réouverture. Limite : le gel compare des lignes, il ne voit ni une assertion ajoutée au milieu d’un test existant ni une assertion supprimée dont une copie existe ailleurs ; le relecteur vérifie le reste. Pendant une tranche `TDD : non`, et pendant la revue du chantier qui suit une telle tranche, il n’y a pas de gel : les tests des tranches précédentes ne sont alors protégés que par la revue.
+Les tests des tranches précédentes restent figés : on **ajoute** des tests, on ne modifie ni ne supprime les leurs. Un test peut seulement **se déplacer** à l’identique (autre place, autre fichier de tests, fichier d’origine supprimé ; par exemple pour une scission, voir [Où ranger les tests](#ou-ranger-les-tests)) sans réouverture. Comme ils vivent souvent dans le même fichier, la règle est vérifiée **au gel**, ligne par ligne : `atelier freeze-tests` accepte une ligne de test présente au début de la tranche qui réapparaît ajoutée ailleurs dans les tests (espaces, indentation et fins de ligne ignorés ; lignes vides ignorées ; décompte à l’occurrence : une ligne retirée deux fois et ajoutée une fois n’est pas retrouvée). Il refuse si une ligne retirée n’est pas retrouvée, en listant les fichiers concernés, chacun avec ses trois premières lignes non retrouvées. Pour que le déplacement passe, laissez les lignes d’origine telles quelles, imports du fichier quitté compris : le nettoyage d’un import devenu inutile demande une réouverture (`/atelier:write-tests <raison>`). Si la vérification de style refuse les imports inutilisés, faites la scission par une réouverture. Limite : le gel compare des lignes, il ne voit ni une assertion ajoutée au milieu d’un test existant ni une assertion supprimée recopiée dans un test neuf ; le relecteur vérifie le reste. Pendant une tranche `TDD : non`, et pendant la revue du chantier qui suit une telle tranche, il n’y a pas de gel : les tests des tranches précédentes ne sont alors protégés que par la revue.
 
 ## Avec atelier
 
@@ -34,15 +34,24 @@ Les tests des tranches précédentes restent figés : on **ajoute** des tests, o
 
 ### Étape 1 : écrire les tests
 
-Chaque `AC-x` de la spec donne au moins un test, dont le nom se termine par l’étiquette du critère, identifiant du chantier compris :
+Chaque `AC-x` testable de la spec donne au moins un test, dont le nom se termine par l’étiquette du critère, identifiant du chantier compris :
 
 ```js
 test('refuse un montant négatif [FEAT-12 AC-2]', () => { … })
 ```
 
 - **FEAT** : un test par critère d’acceptation de la tranche.
+- **TEC** : un test par critère testable ; un critère que la spec dit vérifié hors test (revue, CI, déploiement, mesure) n’en demande pas.
 - **FIX** : un test qui reproduit le bug.
-- **REF** : des tests de caractérisation, qui figent le comportement actuel. Exception : eux doivent **passer** dès maintenant.
+- **REF** : des tests de caractérisation, qui figent le comportement actuel. Exception : eux doivent **passer** dès maintenant. Chacun porte l’étiquette du critère du « Critère de fin » qu’il protège.
+
+L’étiquette vaut pour **tout test issu d’un critère**, quel que soit le type du chantier. Si le nom du test ne peut pas la contenir telle quelle (framework qui refuse les crochets, par exemple), elle va dans un commentaire sur la ligne au-dessus de la déclaration du test, avant ses décorateurs ou annotations.
+
+### Où ranger les tests
+
+Chaque test va dans le fichier de tests de son **domaine** : le comportement ou la partie du code qu’il vérifie, jamais le chantier qui l’a écrit. Si le projet est déjà rangé par domaine, on suit ce rangement. Sinon (un fichier unique, un fichier par ticket ou par chantier), on crée le fichier du domaine, nommé d’après le module ou le comportement testé.
+
+Quand le fichier du domaine dépasse déjà 400 lignes, ou les dépasserait avec l’ajout, on le **scinde** : on crée `<domaine>-<sous-domaine>` et on y déplace, à l’identique (sans les réécrire ni les renommer), tous les tests existants de ce sous-domaine, avant d’y ajouter les nouveaux. Un sous-domaine ne vit ainsi jamais dans deux fichiers.
 
 Le code est importé depuis l’endroit où il **devra** exister, même s’il n’existe pas encore.
 

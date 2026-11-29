@@ -26,7 +26,7 @@ atelier ne vous fait jamais confirmer ce qui est déjà écrit et correct. Il in
 
 - **absente ou vide** ;
 - **imprécise** : « rapide », « simple », sans valeur ni seuil ;
-- **invérifiable** : un critère qui ne peut pas devenir un test ;
+- **invérifiable** : un critère qu’aucun moyen observable ne permet de vérifier ;
 - **contredite par le code** ;
 - marquée **« N/A » sans raison**.
 
@@ -42,12 +42,12 @@ Un critère d’acceptation (AC, *Acceptance Criterion*) dit **quand le chantier
 
 Un bon AC est :
 
-- **testable** : il peut devenir un test automatique ;
+- **vérifiable** : par un test automatique, ou par le moyen observable que la spec nomme (revue, CI, déploiement, mesure) ;
 - **observable** : il décrit un comportement, pas une implémentation ;
 - **complet** : on pense aux cas limites (liste vide, doublon, très grand volume, hors-ligne, utilisateur non autorisé).
 
 ::: tip Le test du critère
-Si vous ne pouvez pas écrire le critère sous forme de test, ce n’est pas encore un critère.
+Si ni un test ni un moyen observable nommé ne le vérifie, ce n’est pas encore un critère.
 :::
 
 ## Le non-fonctionnel, dès la spec
