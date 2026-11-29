@@ -22,6 +22,10 @@ Par le shell, un agent peut aussi :
 - écrire le débrayage dans `.atelier/bypass.json` ;
 - lancer `atelier sign` sans votre accord.
 
+### Le gel des tests précédents
+
+Il compare des lignes : une assertion supprimée dont une copie existe ailleurs dans les tests passe. Seule la revue la voit ([Tests](../cycle/tests)).
+
 ### La configuration de Claude Code
 
 `.claude/settings.json` et `.claude/settings.local.json` restent modifiables : `/atelier:init` y déclare le plugin, et ils portent aussi les réglages propres au projet. On peut donc y désactiver le plugin ou ses hooks.
