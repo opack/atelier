@@ -98,3 +98,38 @@ RD5, RD9, RD10 (revues précédentes) et OD12 vérifiés : traités dans cette t
 | Aucun | | |
 
 - Bilan de la revue : RD11 vérifié ; aucune différence de lecture sur les 61 en-têtes du dépôt. Idée hors chantier : une valeur entre guillemets contenant ` #` reste coupée (`title: "Issue #12"`), YAML la garderait.
+
+## Revue 1 : tranche 4 : 2026-11-30
+- Commit revu : 62749d2
+- Base : 4e911dc
+
+### Bloquant
+| Point | Fichier | Traitement |
+|---|---|---|
+| Aucun | | |
+
+### À discuter
+| Point | Fichier | Traitement |
+|---|---|---|
+| RD13. Titres de tests FEAT-35 sur l'ancienne règle (report d'OD21 sans échéance) | `plugins/atelier/test/list-open.test.mjs`, `list-versions.test.mjs` | corrigé (cefe1b8) : titres et blocs renommés en termes de `branch:`, tests rouverts et regelés |
+| RD14. Règle 1 sans test qui discrimine le nom de la branche courante | `plugins/atelier/test/list-versions.test.mjs` | test ajouté (cefe1b8) : sur `feat/FEAT-53-x`, la version de la branche déclarée l'emporte |
+| RD15. Règle « nom distant sans le remote » écrite deux fois | `plugins/atelier/lib/list-versions.mjs`, `lib/pointer.mjs` | corrigé (24ae8b7) : `withoutRemote` dans `lib/common.mjs` |
+
+- Bilan de la revue : aucun bloquant ; 3 points corrigés.
+
+## Revue 2 : tranche 4 : 2026-11-30
+- Commit revu : 24ae8b7
+- Base : 62749d2
+- Corrections depuis la revue 1 : cefe1b8, 24ae8b7
+
+### Bloquant
+| Point | Fichier | Traitement |
+|---|---|---|
+| Aucun | | |
+
+### À discuter
+| Point | Fichier | Traitement |
+|---|---|---|
+| Aucun | | |
+
+- Bilan de la revue : RD13, RD14 et RD15 vérifiés.
