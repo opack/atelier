@@ -4,6 +4,7 @@
 import { FIXED_NAMES } from './common.mjs'
 import { isReviewExempt } from './close.mjs'
 import { hasIntegrationBranch } from './integration.mjs'
+import { noActiveWorkItemMessage } from './pointer.mjs'
 import { sliceLabel, sliceState } from './slices.mjs'
 import { declaredSliceTdd, numberedSlice, testDrivenPhase } from './tdd.mjs'
 
@@ -19,9 +20,10 @@ export function needsPlan(type, files) {
 // `children` are the direct children of an EPIC, as { id, closed } (see describeRelation).
 // `codeCommitted` is true when code was committed since the start of the current slice (since
 // the freeze of its tests in TDD), false when not, null when unknown (see codeCommittedMatters).
-export function nextStep(workItem, review = 'none', children = [], codeCommitted = null) {
+// `candidates` are the work items declaring the branch when none is active (see resolveActiveWorkItem).
+export function nextStep(workItem, review = 'none', children = [], codeCommitted = null, candidates = []) {
   if (!workItem) {
-    return 'Aucun chantier actif sur cette branche. Ouvrir un chantier : /atelier:new'
+    return noActiveWorkItemMessage(candidates)
   }
   if (!workItem.directory || !workItem.spec) {
     return `Pas de spec pour ${workItem.id}. Ouvrir le chantier : /atelier:new`

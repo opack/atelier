@@ -80,7 +80,7 @@ function guardWrite(input, projectRoot) {
   if (!config || !filePath) {
     return
   }
-  const { branch, workItem } = activeWorkItem(projectRoot, config)
+  const { branch, workItem, candidates } = activeWorkItem(projectRoot, config)
   const fileExists = existsSync(filePath)
   const relativePath = toProjectRelativePath(projectRoot, filePath)
   const isSpec = basename(filePath).toLowerCase() === FIXED_NAMES.spec
@@ -100,6 +100,7 @@ function guardWrite(input, projectRoot) {
     toolName: input.tool_name,
     config,
     workItem,
+    candidates,
     bypass: readBypass(projectRoot, branch),
     fileExists,
     existingSpec: currentText === null ? null : parseFrontMatter(currentText),

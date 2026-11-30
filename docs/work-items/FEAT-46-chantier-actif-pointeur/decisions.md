@@ -40,3 +40,9 @@ Une décision qui dépasse le chantier (choix de lib, convention, architecture) 
 - Contexte : la spec (§2) traite un pointeur illisible comme vide, sans prévoir un pointeur lisible dont seules certaines entrées sont invalides (revue 1, RD3).
 - Écarté : tout ignorer dès qu'une entrée est invalide, parce qu'une entrée abîmée d'une autre branche ferait perdre le chantier actif de toutes les branches.
 - Conséquence : un fichier illisible (lecture, JSON, contenu qui n'est pas un objet) est traité comme vide ; sinon seules les entrées invalides sont ignorées, avec l'avertissement « contient des entrées invalides, ignorées ».
+
+## 2026-11-30 : tranche 2, choix et points de surapprentissage
+- Choix : `noActiveWorkItemMessage(candidates)` (`lib/pointer.mjs`) est l'unique message « aucun chantier actif » ; `nextStep` y délègue (OD9), donc garde, commandes, `status` et démarrage disent la même chose. `unattachedWorkItems` reprend les prédicats du repli (clos, EPIC sans branche d'intégration). Le hook de démarrage écrit sur stdout l'avertissement du pointeur (OD1 de la tranche 1).
+- OD10 (« à rattacher à celle-ci » poussait à rattacher à la branche courante, même `main`) : reformulé ; OD11 (en HEAD détachée, le démarrage proposait `use`, refusé) : aucune liste dans ce cas ; corrigés.
+- OD12 (aucun test ne vérifie l'absence de la liste quand un chantier est actif) : reporté aux tests de la tranche 3.
+- OD13 : majuscule de « Aucun » après « atelier : » gardée, le test AC-4 exige le message mot pour mot dans la garde ; double lecture du pointeur au démarrage acceptée (quelques millisecondes).

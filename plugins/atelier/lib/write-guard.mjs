@@ -3,6 +3,7 @@
 
 import { matchesAny, specStatus, FIXED_NAMES } from './common.mjs'
 import { INTEGRATION_FIELD } from './integration.mjs'
+import { noActiveWorkItemMessage } from './pointer.mjs'
 import { parseAmendments } from './spec.mjs'
 import { testDrivenPhase } from './tdd.mjs'
 import { VOCABULARY } from './vocabulary.mjs'
@@ -82,11 +83,11 @@ function amendmentRefusal(referenceSpec, proposedSpec) {
 }
 
 // Decides whether the agent may write a file. Returns { allowed, reason }. The rules apply in order.
-// `context` = { relativePath (null outside the project), toolName, config, workItem, bypass,
+// `context` = { relativePath (null outside the project), toolName, config, workItem, candidates, bypass,
 // fileExists, existingSpec, proposedSpec, committedSpec, committedSpecError } where the specs are
 // the parsed spec file before and after the write, and in HEAD (see specWriteRefusal).
 export function decideWrite(context) {
-  const { relativePath, toolName, config, workItem, bypass, fileExists, existingSpec, proposedSpec, committedSpec, committedSpecError } = context
+  const { relativePath, toolName, config, workItem, candidates = [], bypass, fileExists, existingSpec, proposedSpec, committedSpec, committedSpecError } = context
   if (relativePath === null) {
     return { allowed: true }
   }
@@ -115,7 +116,7 @@ export function decideWrite(context) {
   if (!workItem) {
     return {
       allowed: false,
-      reason: 'atelier : aucun chantier actif sur cette branche. Ouvre un chantier avec /atelier:new (ou, en urgence de production seulement, /atelier:off <raison>).',
+      reason: `atelier : ${noActiveWorkItemMessage(candidates)} En urgence de production seulement : /atelier:off <raison>.`,
     }
   }
   const status = workItem.spec?.data?.status || 'draft'

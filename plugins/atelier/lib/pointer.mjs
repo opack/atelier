@@ -36,6 +36,26 @@ export function parsePointer(text) {
   return { entries, problem }
 }
 
+// ---------- Messages ----------
+
+// The single message "no active work item", shared by the write guard, the commands and the session
+// start. With several candidates (work items declaring the branch) it names them; else it proposes
+// to open a work item or to attach an existing one.
+export function noActiveWorkItemMessage(candidates = []) {
+  if (candidates.length >= 2) {
+    return `Aucun chantier actif sur cette branche : ${candidates.join(', ')} la déclarent tous. Choisis celui à poursuivre avec /atelier:use <ID> (par exemple /atelier:use ${candidates[0]}).`
+  }
+  return 'Aucun chantier actif sur cette branche. Ouvre un chantier avec /atelier:new, ou rattache un chantier existant avec /atelier:use <ID>.'
+}
+
+// Ids of the non-closed work items of the tree declaring no `branch:`, which `/atelier:use` can
+// attach. `headers` as [{ id, data }]. EPICs without integration branch are left out.
+export function unattachedWorkItems(headers) {
+  return headers
+    .filter((header) => !header.data?.branch && !isClosed(header) && isLedOnABranch(header))
+    .map((header) => header.id)
+}
+
 // ---------- Resolution ----------
 
 function isClosed(header) {

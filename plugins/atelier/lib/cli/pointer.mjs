@@ -13,9 +13,18 @@ export function pointerPath(projectRoot) {
 // Entries of `.atelier/pointer.json`; a problem is reported on stderr: the file counts as empty when
 // it cannot be read or parsed, else only its invalid entries are ignored.
 export function readPointerEntries(projectRoot) {
+  const { entries, warning } = readPointer(projectRoot)
+  if (warning) {
+    console.error(warning)
+  }
+  return entries
+}
+
+// Entries of the pointer and the warning about its problem (null when none).
+export function readPointer(projectRoot) {
   const path = pointerPath(projectRoot)
   if (!existsSync(path)) {
-    return {}
+    return { entries: {}, warning: null }
   }
   let text = null
   try {
@@ -24,12 +33,13 @@ export function readPointerEntries(projectRoot) {
     // Reported below.
   }
   const { entries, problem } = text === null ? { entries: {}, problem: 'lecture impossible' } : parsePointer(text)
+  let warning = null
   if (problem === INVALID_ENTRIES) {
-    console.error(`atelier : ${path} contient des entrées invalides, ignorées.`)
+    warning = `atelier : ${path} contient des entrées invalides, ignorées.`
   } else if (problem) {
-    console.error(`atelier : ${path} est illisible (${problem}) ; il est traité comme vide.`)
+    warning = `atelier : ${path} est illisible (${problem}) ; il est traité comme vide.`
   }
-  return entries
+  return { entries, warning }
 }
 
 // Headers of the specs of the current tree (work item folders holding a spec), as [{ id, data }].

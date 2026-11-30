@@ -9,7 +9,7 @@ import {
   commitSubjectIdentifiers,
   nextWorkItemId,
 } from '../identifiers.mjs'
-import { resolveActiveWorkItem } from '../pointer.mjs'
+import { noActiveWorkItemMessage, resolveActiveWorkItem } from '../pointer.mjs'
 import { readPointerEntries, readSpecHeaders } from './pointer.mjs'
 import { findProjectRoot, gitOutput, requireConfig } from './common.mjs'
 
@@ -74,9 +74,9 @@ export function activeWorkItem(projectRoot, config) {
 }
 
 export function requireActiveWorkItem(projectRoot, config) {
-  const { workItem } = activeWorkItem(projectRoot, config)
+  const { workItem, candidates } = activeWorkItem(projectRoot, config)
   if (!workItem?.directory || !workItem.spec) {
-    console.error('Aucun chantier actif avec une spec sur cette branche.')
+    console.error(noActiveWorkItemMessage(candidates))
     process.exit(1)
   }
   return workItem
