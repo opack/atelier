@@ -1,5 +1,6 @@
 {
-  "description": "atelier : blocage du code avant signature, contrôles avant de terminer, rappel du chantier actif.",
+  "description": "atelier : blocage du code avant signature, contrôles avant de terminer, rappel du chantier actif, bandeau d'état du chantier.",
+  "modules": ["./band.mjs"],
   "hooks": {
     "PreToolUse": [
       {
