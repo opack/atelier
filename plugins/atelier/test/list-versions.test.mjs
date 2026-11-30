@@ -72,7 +72,7 @@ describe('chantiers found on other branches', () => {
     assert.equal(feat.path, null)
   })
 
-  it('en brouillon ici, signé sur la branche qui porte son identifiant : la branche l’emporte, le chemin reste celui de l’arbre courant [FEAT-35 AC-9]', () => {
+  it('en brouillon ici, signé sur la branche que déclare sa spec : la branche l’emporte, le chemin reste celui de l’arbre courant [FEAT-35 AC-9]', () => {
     const feat = byId(listed(directory), 'FEAT-41')
     assert.equal(feat.status, 'signed')
     assert.equal(feat.title, 'Signé sur sa branche')
@@ -89,7 +89,7 @@ describe('chantiers found on other branches', () => {
   })
 })
 
-describe('the current branch carries the identifier of the chantier', () => {
+describe('the spec of the current tree declares the current branch', () => {
   it('la copie de travail de la branche courante l’emporte sur un commit distant plus récent [FEAT-35 AC-10]', () => {
     const directory = makeRepository('main')
     addOrigin(directory)
@@ -127,7 +127,7 @@ describe('a chantier closed in the current tree', () => {
   })
 })
 
-describe('several branches carry the identifier: the most recent commit wins', () => {
+describe('several branches are declared by their spec: the most recent commit wins', () => {
   // FEAT-44 on the local branch (slice 1) and on origin (slice 2), from main.
   function repository({ localDay, remoteDay }) {
     const directory = makeRepository('main')
@@ -175,7 +175,7 @@ describe('several branches carry the identifier: the most recent commit wins', (
   })
 })
 
-describe('no branch carries the identifier', () => {
+describe('no branch is declared by its spec', () => {
   it('dans l’arbre courant : l’arbre courant, même si une autre branche a une version plus récente [FEAT-35 AC-3]', () => {
     const directory = makeWorkItemsRepository({
       main: [{ id: 'EPIC-17', files: epicPlan }, { id: 'FEAT-24' }],
@@ -285,6 +285,19 @@ describe('versions chosen by the branch header, never by the branch name', () =>
     setSpecValues(directory, 'FEAT-52', { status: 'signed' })
     const feat = byId(listed(directory), 'FEAT-52')
     assert.equal(feat.location, null)
+    assert.equal(feat.status, 'signed')
+  })
+
+  it('le nom de la branche courante ne compte pas : sur feat/FEAT-53-x, une spec locale qui déclare une autre branche cède la place à celle-ci [FEAT-46 AC-13]', () => {
+    const directory = makeRepository('main')
+    writeWorkItem(directory, { id: 'FEAT-53', status: 'draft', relations: { branch: 'ailleurs' } })
+    commitAt(directory, 1)
+    git(directory, 'switch', '-q', '-c', 'ailleurs')
+    setSpecValues(directory, 'FEAT-53', { status: 'signed' })
+    commitAt(directory, 2)
+    git(directory, 'switch', '-q', '-c', 'feat/FEAT-53-x', 'main')
+    const feat = byId(listed(directory), 'FEAT-53')
+    assert.equal(feat.location, 'ailleurs')
     assert.equal(feat.status, 'signed')
   })
 })
