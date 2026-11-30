@@ -106,3 +106,34 @@ describe('état d’une suite selon les chantiers qui la citent', () => {
     assert.deepEqual(followUpState(open(), [citing('FEAT-53', 'abandoned'), citing('FEAT-54', 'abandoned')]), { state: 'open', by: [] })
   })
 })
+
+describe('lignes à la marge de la section « Suites »', () => {
+  it('un élément sans identifiant coupe la suite précédente : sa fermeture ne la ferme pas [FEAT-45 AC-2]', () => {
+    const [followUp] = parseFollowUps(report('- F1 : texte un\n- pas d’identifiant\n  - faite le 2026-12-01 : vérifié'))
+    assert.equal(followUp.closure, null)
+    assert.equal(followUpState(followUp, []).state, 'open')
+  })
+
+  it('une fermeture écrite sans retrait ne ferme pas la suite et est signalée [FEAT-45 AC-2]', () => {
+    const followUps = parseFollowUps(report('- F1 : texte un\n- faite le 2026-12-01 : vérifié'))
+    assert.deepEqual(ids(followUps), ['F1'])
+    assert.equal(followUps[0].closure, null)
+    assert.equal(followUps[0].malformedClosures.length, 1)
+  })
+
+  it('le mot-clé de fermeture est reconnu quelle que soit sa casse [FEAT-45 AC-2]', () => {
+    const [followUp] = parseFollowUps(report('- F1 : texte un\n  - Écartée le 2026-12-01 : pas utile'))
+    assert.deepEqual(followUp.closure, { kind: 'dismissed', date: '2026-12-01', text: 'pas utile' })
+    assert.deepEqual(followUp.details, [])
+  })
+
+  it('une fermeture placée avant les sous-éléments ferme la suite et les laisse en détails [FEAT-45 AC-2]', () => {
+    const [followUp] = parseFollowUps(report('- F1 : texte un\n  - faite le 2026-12-01 : vérifié\n  - détail'))
+    assert.equal(followUp.closure?.kind, 'done')
+    assert.deepEqual(followUp.details, ['détail'])
+  })
+
+  it('un titre de niveau 1 ferme la section [FEAT-45 AC-1]', () => {
+    assert.deepEqual(ids(parseFollowUps(report('- F1 : texte un\n\n# Annexe\n- F2 : hors section'))), ['F1'])
+  })
+})
