@@ -35,3 +35,8 @@ Une décision qui dépasse le chantier (choix de lib, convention, architecture) 
 - OD4 (un EPIC sans `type:` dans l'en-tête devient candidat du repli) : écarté, seule une spec éditée à la main le produit ; limite connue.
 - OD5 (toutes les specs relues à chaque résolution, alors que le §6 parle d'un repli lu seulement sans entrée utilisable) : écarté, quelques millisecondes pour une cinquantaine de specs, loin du délai de 10 s du hook.
 - OD7 (`workItemIdFromText` sans appelant dans `lib/`) : laissé, encore utilisé par les helpers de test.
+
+## 2026-11-30 : pointeur en partie invalide, entrées valides gardées
+- Contexte : la spec (§2) traite un pointeur illisible comme vide, sans prévoir un pointeur lisible dont seules certaines entrées sont invalides (revue 1, RD3).
+- Écarté : tout ignorer dès qu'une entrée est invalide, parce qu'une entrée abîmée d'une autre branche ferait perdre le chantier actif de toutes les branches.
+- Conséquence : un fichier illisible (lecture, JSON, contenu qui n'est pas un objet) est traité comme vide ; sinon seules les entrées invalides sont ignorées, avec l'avertissement « contient des entrées invalides, ignorées ».

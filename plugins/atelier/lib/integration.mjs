@@ -10,7 +10,7 @@ export const INTEGRATION_FIELD = 'integration_branch'
 
 const OPTION_VALUES = ['yes', 'no']
 
-function isEpicHeader(data) {
+export function isEpicHeader(data) {
   return (data?.type ?? '').toUpperCase() === 'EPIC'
 }
 

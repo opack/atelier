@@ -2,14 +2,14 @@
 // Pure functions: no access to the disk, git or the environment.
 
 import { specStatus } from './common.mjs'
-import { hasIntegrationBranch } from './integration.mjs'
+import { hasIntegrationBranch, isEpicHeader } from './integration.mjs'
 import { CLOSED_STATUSES } from './relations.mjs'
 
 // ---------- Pointer content ----------
 
 // Entries of the pointer (`{ "<branch>": "<ID>" }`) from its text. Unreadable content (invalid
 // JSON, not an object) gives no entry and a problem; a value that is not a non-empty string is
-// dropped and reported as a problem, the valid entries are kept.
+// dropped and reported as the problem 'entrées invalides', the valid entries are kept.
 // Returns { entries, problem }.
 export function parsePointer(text) {
   let data
@@ -27,7 +27,7 @@ export function parsePointer(text) {
     if (typeof id === 'string' && id) {
       entries[branch] = id
     } else {
-      problem = 'contenu inattendu'
+      problem = 'entrées invalides'
     }
   }
   return { entries, problem }
@@ -41,8 +41,7 @@ function isClosed(header) {
 
 // An EPIC without integration branch is not led on any branch: never a candidate of the fallback.
 function isLedOnABranch(header) {
-  const isEpic = (header.data?.type ?? '').toUpperCase() === 'EPIC'
-  return !isEpic || hasIntegrationBranch(header.data)
+  return !isEpicHeader(header.data) || hasIntegrationBranch(header.data)
 }
 
 // Resolves the active work item of `branch`. `entries` come from parsePointer; `headers` are the

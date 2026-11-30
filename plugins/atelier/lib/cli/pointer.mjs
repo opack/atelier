@@ -11,7 +11,7 @@ export function pointerPath(projectRoot) {
 }
 
 // Entries of `.atelier/pointer.json`; a problem is reported on stderr: the file counts as empty when
-// no valid entry remains, else only the invalid entries are ignored.
+// it cannot be read or parsed, else only its invalid entries are ignored.
 export function readPointerEntries(projectRoot) {
   const path = pointerPath(projectRoot)
   if (!existsSync(path)) {
@@ -23,10 +23,11 @@ export function readPointerEntries(projectRoot) {
   } catch {
     // Reported below.
   }
-  const { entries, problem } = text === null ? { entries: {}, problem: 'illisible' } : parsePointer(text)
-  if (problem) {
-    const outcome = Object.keys(entries).length === 0 ? 'il est traité comme vide' : 'les entrées invalides sont ignorées'
-    console.error(`atelier : ${path} est illisible (${problem}) ; ${outcome}.`)
+  const { entries, problem } = text === null ? { entries: {}, problem: 'lecture impossible' } : parsePointer(text)
+  if (problem === 'entrées invalides') {
+    console.error(`atelier : ${path} contient des entrées invalides, ignorées.`)
+  } else if (problem) {
+    console.error(`atelier : ${path} est illisible (${problem}) ; il est traité comme vide.`)
   }
   return entries
 }
