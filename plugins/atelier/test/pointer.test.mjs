@@ -4,6 +4,7 @@ import { mkdirSync, readFileSync, writeFileSync } from 'node:fs'
 import { join } from 'node:path'
 import { describe, it } from 'node:test'
 import * as pureIdentifiers from '../lib/identifiers.mjs'
+import { parsePointer, resolveActiveWorkItem } from '../lib/pointer.mjs'
 import {
   atelierBin, git, commit, makeRepository, writeWorkItem, workItemDirectoryOf, pointTo, epicPlan, mjsFiles, temporaryDirectory,
 } from './helpers.mjs'
@@ -190,5 +191,63 @@ describe('closed work item designated by the pointer', () => {
     const summary = status(directory)
     assert.equal(summary.workItem, null)
     assert.equal(summary.workItemSource, null)
+  })
+})
+
+describe('resolution order, as a pure function', () => {
+  const header = (id, data = {}) => ({ id, data: { type: id.split('-')[0], status: 'signed', branch: 'dev', ...data } })
+  const open = [header('FEAT-1'), header('FEAT-2')]
+  const closed = header('FEAT-3', { status: 'done' })
+
+  it('un chantier clos pointé est rendu quand le repli trouve plusieurs candidats, qui restent listés [FEAT-46 AC-18]', () => {
+    assert.deepEqual(
+      resolveActiveWorkItem({ branch: 'dev', entries: { dev: 'FEAT-3' }, headers: [...open, closed] }),
+      { id: 'FEAT-3', source: 'pointer', candidates: ['FEAT-1', 'FEAT-2'] },
+    )
+  })
+
+  it('un chantier clos pointé cède la place au seul candidat ouvert du repli [FEAT-46 AC-6, AC-18]', () => {
+    assert.deepEqual(
+      resolveActiveWorkItem({ branch: 'dev', entries: { dev: 'FEAT-3' }, headers: [open[0], closed] }),
+      { id: 'FEAT-1', source: 'header', candidates: [] },
+    )
+  })
+
+  it('candidates ne liste que les candidats d’un repli ambigu : vide quand un chantier est actif par le pointeur ou par branch: [FEAT-46 AC-1, AC-3]', () => {
+    assert.deepEqual(resolveActiveWorkItem({ branch: 'dev', entries: { dev: 'FEAT-1' }, headers: open }).candidates, [])
+    assert.deepEqual(resolveActiveWorkItem({ branch: 'dev', entries: {}, headers: [open[0]] }).candidates, [])
+    assert.deepEqual(resolveActiveWorkItem({ branch: 'dev', entries: {}, headers: open }), { id: null, source: null, candidates: ['FEAT-1', 'FEAT-2'] })
+  })
+
+  it('HEAD détachée : aucun chantier actif, même pointé ou déclaré [FEAT-46 AC-5]', () => {
+    assert.deepEqual(
+      resolveActiveWorkItem({ branch: 'HEAD', entries: { HEAD: 'FEAT-1' }, headers: [header('FEAT-1', { branch: 'HEAD' })] }),
+      { id: null, source: null, candidates: [] },
+    )
+  })
+
+  it('un pointeur dont une valeur n’est pas un identifiant est un contenu inattendu, signalé [FEAT-46 AC-19]', () => {
+    const { entries, problem } = parsePointer('{"dev": 5, "main": "FEAT-1"}')
+    assert.ok(problem, 'problème signalé')
+    assert.deepEqual(entries, { main: 'FEAT-1' })
+    assert.equal(parsePointer('{"dev": "FEAT-1"}').problem, null)
+  })
+})
+
+describe('closed work item designated on a shared branch', () => {
+  it('sur une branche que déclarent deux chantiers ouverts, le chantier pointé juste clos reste lisible par status [FEAT-46 AC-18]', () => {
+    const directory = repositoryOn('dev', [{ id: 'FEAT-1' }, { id: 'FEAT-2' }, { id: 'FEAT-7', status: 'done' }])
+    pointTo(directory, 'FEAT-7')
+    const summary = status(directory)
+    assert.equal(summary.workItem?.id, 'FEAT-7')
+    assert.equal(summary.workItem.baseBranch, 'main')
+    assert.match(guardOnCode(directory), /FEAT-7 est clos/)
+  })
+
+  it('HEAD détachée dans un dépôt : aucun chantier actif [FEAT-46 AC-5]', () => {
+    const directory = repositoryOn('dev', [{ id: 'FEAT-1' }])
+    pointTo(directory, 'FEAT-1')
+    git(directory, 'switch', '-q', '--detach')
+    assert.equal(status(directory).workItem, null)
   })
 })
