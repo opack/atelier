@@ -29,3 +29,10 @@ Une décision qui dépasse le chantier (choix de lib, convention, architecture) 
 - Contexte : conception validée par Didier.
 - Écarté : greffer la logique dans `relations.mjs` ou `close.mjs`, parce qu'ils approchent déjà du seuil et que FIX-42 travaille à côté ; écarté aussi une migration des bilans sans tableau validé, parce que la répartition dette / suite est un jugement.
 - Conséquence : tranche 5 « TDD : non » avec des tests écrits avec les textes, comme TEC-37 ; tests de la tranche 1 après la fusion de FIX-42.
+
+## 2026-11-30 : tranche 1, choix d'implémentation et points de surapprentissage
+- Contexte : implémentation de `lib/follow-ups.mjs` et contrôle de surapprentissage (OB aucun, OD1 à OD8), avis validés par Didier.
+- Retenus : `visibleLines` réutilisée et déplacée à l'identique dans `lib/common.mjs` plutôt que recopiée (OD4) ; un élément de premier niveau sans `Fn` coupe la suite en cours, une fermeture sans retrait est signalée mal formée (OD1) ; mot-clé de fermeture insensible à la casse (OD2) ; « le » dans `VOCABULARY.followUps.dateMarker` (OD3) ; un titre de niveau 1 ferme la section (OD5) ; le test REF-34 AC-3 rouvert pour accueillir la clé `followUps`, avec les cas d'OD7.
+- Choix : premier niveau = retrait de 0 ou 1 espace (2 espaces sous `- F1` = sous-élément, comme CommonMark) ; plusieurs fermetures valides : la première l'emporte ; une date doit être un vrai jour (`2026-02-30` refusée) ; `by` vide pour `open` et `closed`.
+- Écarté : retirer un commentaire HTML ouvert en milieu de ligne (OD6), parce que l'effet se limite à du texte parasite affiché ; à revoir si l'usage le montre. `## Suites ##` et `## suites` non reconnus (OD5, reste).
+- Conséquence (OD8) : `F0` et `F01` sont lus par le parseur, `close-check` doit les refuser en tranche 2 ; en tranche 3, l'appelant passe `branches: []` pour un citant de l'arbre courant (« ici »).
