@@ -64,8 +64,8 @@ Le chantier actif d’une branche vient du pointeur `.atelier/pointer.json` puis
 - **Entrées de pointeur des branches supprimées** : elles ne sont pas nettoyées. Elles sont inoffensives (une entrée dont le chantier n’existe plus dans l’arbre est ignorée) ; supprimer `.atelier/pointer.json` repart de zéro, le repli par `branch:` reconstruit l’essentiel.
 - **Remote dont le nom contient `/`** : `atelier list` compare une branche distante à `branch:` sans son premier segment (`origin/feat/x` devient `feat/x`) ; un remote nommé `team/origin` n’est pas reconnu, et la version affichée retombe sur les règles suivantes. Cas jugé trop marginal pour l’appel git supplémentaire qu’il coûterait.
 - **Plusieurs chantiers déclarant la même branche** : aucun n’est choisi par le repli ; `/atelier:use <ID>` tranche, et le pointeur l’emporte ensuite. Une seule PR mêlerait pourtant deux chantiers : préférez une branche par chantier.
-- **Chantier clos toujours désigné** : un chantier clos reste le chantier actif de sa branche (code bloqué, motif « clos ») jusqu'au prochain `/atelier:use` ; sur la branche suivante, rattachez le chantier suivant avec `/atelier:use`.
-- **Renommage de branche** : l'entrée du pointeur et `branch:` gardent l'ancien nom ; relancez `/atelier:use <ID>` sur la branche renommée.
+- **Chantier clos toujours désigné** : un chantier clos reste le chantier actif de sa branche (code bloqué, motif « clos ») jusqu’au prochain `/atelier:use` sur cette branche.
+- **Renommage de branche** : l’entrée du pointeur et `branch:` gardent l'ancien nom ; relancez `/atelier:use <ID>` sur la branche renommée.
 
 ### Les arguments sous PowerShell et cmd
 

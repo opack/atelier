@@ -49,7 +49,7 @@ En cas d’erreur, ce hook **ne bloque pas**, mais le signale.
 
 Rappelle la branche, le chantier actif, son statut, ses documents, l’état de sa revue et la prochaine étape.
 
-Sans chantier actif, le hook liste aussi les chantiers ouverts sans `branch:` (un EPIC sans branche d’intégration est exclu) en proposant `/atelier:use <ID>`. Il signale un pointeur `.atelier/pointer.json` illisible, traité comme vide.
+Sans chantier actif (hors HEAD détachée), le hook liste aussi les chantiers ouverts sans `branch:` (un EPIC sans branche d’intégration est exclu) en proposant `/atelier:use <ID>`. Il signale un pointeur `.atelier/pointer.json` illisible (traité comme vide) ou ses entrées invalides (ignorées).
 
 ## `.claude/atelier.json`
 
