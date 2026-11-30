@@ -17,7 +17,24 @@ Traitement d'un point, la cellule commence par l'un de ces mots-clés : corrigé
 ### À discuter
 | Point | Fichier | Traitement |
 |---|---|---|
-| RD1. « tests d'abord » affiché avant le plan, contre la prochaine étape et `atelier list` | plugins/atelier/lib/band.mjs:23 | spec amendée (be76a34) : ligne « à planifier » ; test et correction à suivre |
-| RD2. Apostrophe droite dans « tests d'abord », libellés de phase en double avec `lib/list.mjs` | plugins/atelier/lib/band.mjs:18-26 | spec amendée (be76a34) pour l'apostrophe ; mise en commun des libellés reportée à EPIC-14 (catalogue des messages, avec OD3) |
+| RD1. « tests d'abord » affiché avant le plan, contre la prochaine étape et `atelier list` | plugins/atelier/lib/band.mjs:23 | corrigé (0edcf60) : spec amendée (be76a34), test ajouté (f306aae) |
+| RD2. Apostrophe droite dans « tests d'abord », libellés de phase en double avec `lib/list.mjs` | plugins/atelier/lib/band.mjs:18-26 | corrigé (0edcf60) : apostrophe, spec amendée (be76a34), test ajouté (f306aae) ; mise en commun des libellés reportée à EPIC-14 (catalogue des messages, avec OD3) |
 
 - Bilan de la revue : aucun bloquant ; RD1 et RD2 retenus par Didier, traités par amendement, réouverture des tests et correction avant la revue 2. Idée retenue : supprimer la ligne inatteignable de `phaseSegment`.
+
+## Revue 2 : tranche 1 : 2026-11-30
+- Commit revu : 0edcf60
+- Base : 9908034 (merge-base avec main après fusion de main)
+- Corrections depuis la revue 1 : be76a34, f306aae, 0edcf60
+
+### Bloquant
+| Point | Fichier | Traitement |
+|---|---|---|
+| Aucun | | |
+
+### À discuter
+| Point | Fichier | Traitement |
+|---|---|---|
+| Aucun | | |
+
+- Bilan de la revue : RD1 et RD2 réglés ; aucun nouveau point. Idée non retenue : essai par la vraie CLI du cas « à planifier » (`files` lu au même endroit que pour la prochaine étape).
