@@ -14,7 +14,7 @@ export const RELATION_FIELDS = { parent: 'rel_parent', dependsOn: 'rel_depends_o
 const RELATION_ID_PATTERN = /^[A-Za-z]{2,6}-\d+$/
 
 // `rel_origin` also accepts a follow-up of the origin's report: <ID>/F<n>, n >= 1 without leading zero.
-const FOLLOW_UP_REFERENCE_PATTERN = /^([A-Za-z]{2,6}-\d+)\/F([1-9]\d*)$/i
+const FOLLOW_UP_REFERENCE_PATTERN = new RegExp(`^(${RELATION_ID_PATTERN.source.slice(1, -1)})/F([1-9]\\d*)$`, 'i')
 
 // [id, follow-up id] of a reference <ID>/F<n> (upper case), or null.
 export function followUpReference(value) {

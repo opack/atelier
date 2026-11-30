@@ -1,7 +1,7 @@
 // Follow-ups of a report (« Suites » section): reading the F<n> items and their closing lines, and
 // the state of a follow-up given the work items that cite it. Pure functions: no access to the disk.
 
-import { escapeRegExp, hasUnclosedComment, visibleLines, FIXED_NAMES } from './common.mjs'
+import { escapeRegExp, hasUnclosedCodeBlock, hasUnclosedComment, visibleLines, FIXED_NAMES } from './common.mjs'
 import { VOCABULARY } from './vocabulary.mjs'
 
 const FOLLOW_UPS = VOCABULARY.followUps
@@ -85,10 +85,12 @@ export function readFollowUpsSection(reportText) {
     const sub = SUB_ITEM.exec(line)
     if (!sub) {
       result.hasNone ||= line.trim() === FOLLOW_UPS.none
-      if (!afterItem && line.trim() !== FOLLOW_UPS.none) {
+      // A continuation line cannot be a follow-up or a closing line written without list marker.
+      const misplaced = /^F\d+\s*:/.test(line.trim()) || CLOSURE_START.test(line.trim())
+      if ((!afterItem || misplaced) && line.trim() !== FOLLOW_UPS.none) {
         result.looseLines.push(line.trim())
       }
-      afterItem = afterItem && listOpen
+      afterItem = afterItem && listOpen && !misplaced
       if (!afterItem) {
         current = null
         listOpen = false
@@ -134,6 +136,9 @@ export function reportCloseProblems(reportText) {
   const problems = []
   if (hasUnclosedComment(reportText)) {
     problems.push('commentaire HTML non refermé (`<!--` sans `-->`) : il masque la fin du bilan.')
+  }
+  if (hasUnclosedCodeBlock(reportText)) {
+    problems.push('bloc de code non refermé (``` ou ~~~ sans fermeture) : il masque la fin du bilan.')
   }
   const section = readFollowUpsSection(reportText)
   if (section.debtAndFollowUps) {

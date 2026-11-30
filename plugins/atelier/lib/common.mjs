@@ -51,6 +51,11 @@ export function hasUnclosedComment(text) {
   return scanVisibleLines(text).unclosedComment
 }
 
+// Whether the text ends inside a code block that is never closed (which hides what follows).
+export function hasUnclosedCodeBlock(text) {
+  return scanVisibleLines(text).unclosedFence
+}
+
 function scanVisibleLines(text) {
   let fence = null
   let comment = false
@@ -77,7 +82,7 @@ function scanVisibleLines(text) {
     }
     return line
   })
-  return { lines, unclosedComment: comment }
+  return { lines, unclosedComment: comment, unclosedFence: fence !== null }
 }
 
 // ---------- Front matter ----------
