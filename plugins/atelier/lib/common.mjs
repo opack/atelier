@@ -180,6 +180,12 @@ export function shortRefName(ref) {
   return ref.replace(/^refs\/(heads|remotes)\//, '')
 }
 
+// Name of a remote branch without its remote (`origin/feat/x` → `feat/x`): the name a spec
+// declares in `branch:`. Shared by `atelier use` and `atelier list`.
+export function withoutRemote(remoteBranch) {
+  return remoteBranch.split('/').slice(1).join('/')
+}
+
 // Objects printed by `git cat-file --batch`, in the order of the requests: { id, type, content
 // (Buffer) } for each object found, null for a missing one.
 export function parseCatFileBatch(output) {

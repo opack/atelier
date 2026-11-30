@@ -1,7 +1,7 @@
 // Active work item: the pointer of the working copy, then the `branch:` header of the specs.
 // Pure functions: no access to the disk, git or the environment.
 
-import { matchesAny, nonCodePaths, parseFrontMatter, specStatus } from './common.mjs'
+import { matchesAny, nonCodePaths, parseFrontMatter, specStatus, withoutRemote } from './common.mjs'
 import { hasIntegrationBranch, isEpicHeader } from './integration.mjs'
 import { CLOSED_STATUSES } from './relations.mjs'
 
@@ -119,7 +119,7 @@ export function branchNamesFromRefs(refs) {
     if (ref.startsWith('refs/heads/')) {
       names.add(ref.slice('refs/heads/'.length))
     } else if (ref.startsWith('refs/remotes/')) {
-      const name = ref.slice('refs/remotes/'.length).split('/').slice(1).join('/')
+      const name = withoutRemote(ref.slice('refs/remotes/'.length))
       if (name && name !== 'HEAD') {
         names.add(name)
       }

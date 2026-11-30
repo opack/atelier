@@ -1,7 +1,7 @@
 // Listing of the work items: which version of each work item is shown when it exists in the current
 // tree and on other branches. Pure functions: no access to the disk, git or the environment.
 
-import { specStatus } from './common.mjs'
+import { specStatus, withoutRemote } from './common.mjs'
 import { shownHeader } from './list.mjs'
 import { CLOSED_STATUSES } from './relations.mjs'
 
@@ -11,9 +11,9 @@ function mostRecent(branches) {
   return [...branches].sort((a, b) => b.date - a.date || Number(b.local) - Number(a.local) || a.branch.localeCompare(b.branch))[0]
 }
 
-// Short name of a listed branch: a remote branch loses its remote prefix (`origin/x` → `x`).
-function shortName(branch) {
-  return branch.local ? branch.branch : branch.branch.replace(/^[^/]+\//, '')
+// The name a spec declares for a listed branch: a remote branch without its remote (see withoutRemote).
+function declaredName(branch) {
+  return branch.local ? branch.branch : withoutRemote(branch.branch)
 }
 
 // The version of an index entry that is shown, by the first rule that applies:
@@ -34,7 +34,7 @@ function chooseVersion(entry, currentBranch) {
   if (here && CLOSED_STATUSES.includes(specStatus({ data: entry.here }))) {
     return here
   }
-  const carrying = entry.branches.filter((branch) => branch.facts.data?.branch === shortName(branch))
+  const carrying = entry.branches.filter((branch) => branch.facts.data?.branch === declaredName(branch))
   if (carrying.length) {
     return onBranch(mostRecent(carrying))
   }
