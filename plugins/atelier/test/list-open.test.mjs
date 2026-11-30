@@ -152,7 +152,7 @@ describe('atelier list: cases deferred from the reviews of slice 3', () => {
     writeWorkItem(directory, { id: 'FEAT-40', status: 'signed' })
     commitOnDay(directory, 1)
     git(directory, 'switch', '-q', '-c', 'essais')
-    writeWorkItem(directory, { id: 'FEAT-40', status: 'draft' })
+    writeWorkItem(directory, { id: 'FEAT-40', status: 'draft', relations: { branch: 'feat/FEAT-40-x' } })
     commitOnDay(directory, 5)
     git(directory, 'switch', '-q', 'main')
     const [feat] = listed(directory)

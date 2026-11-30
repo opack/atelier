@@ -191,7 +191,7 @@ describe('no branch carries the identifier', () => {
   it('absent de l’arbre courant : la branche dont le dernier commit est le plus récent [FEAT-35 AC-12]', () => {
     const directory = makeRepository('main')
     git(directory, 'switch', '-q', '-c', 'essais')
-    writeWorkItem(directory, { id: 'FEAT-46', status: 'draft' })
+    writeWorkItem(directory, { id: 'FEAT-46', status: 'draft', relations: { branch: '' } })
     commitAt(directory, 2)
     git(directory, 'switch', '-q', '-c', 'autre-travail')
     setSpecValues(directory, 'FEAT-46', { status: 'signed' })
