@@ -60,6 +60,7 @@ export const register = (on) => {
   on('classic.SessionStart', hook)
   on('turn.complete', hook)
   on('classic.PostToolUse', { tool_name: REFRESH_TOOLS }, hook)
+  on('classic.PostToolUseFailure', { tool_name: REFRESH_TOOLS }, hook)
 
   on('ui.render', { component: 'AbovePrompt' }, async ($, e, next) => {
     try {
