@@ -37,3 +37,11 @@ Une décision qui dépasse le chantier (choix de lib, convention, architecture) 
 - Contexte : plan validé par Didier.
 - Écarté : relire le dépôt dans `lib/band.mjs`, parce que `commandStatus` produit déjà le résumé ; les tests sur résumés en mémoire évitent un dépôt jetable par situation.
 - Conséquence : tranche 1 CLI (TDD oui), tranche 2 mod au faux moteur (TDD oui), tranche 3 doc et version (TDD non).
+
+## 2026-11-30 : tranche 1, choix de l'implémentation et du contrôle de surapprentissage
+- Contexte : implémentation de `lib/band.mjs` et de `atelier status --band`, puis contrôle de surapprentissage (OB1, OD1 à OD3).
+- Segment de tranche : `sliceLabel` mis en minuscules ; le préfixe de la prochaine étape est retiré en reconstruisant `sliceLabel(…) + ' : '`, seulement pour une tranche numérotée. Chantier sans spec : reconnu à `testDrivenPhase` nul.
+- Mots du bandeau en dur dans `lib/band.mjs` : ce sont des messages utilisateur, pas des termes lus dans les documents ; ils iront au catalogue des messages d'EPIC-14.
+- OB1 corrigé : toute phase `none` d'un chantier signé, hors EPIC et revue du chantier, donne « implémentation sans TDD » (le chantier entier sans TDD était oublié) ; OD1 : test ajouté après réouverture.
+- OD2 corrigé par amendement : pas de segment de tranche pour un chantier clos ou abandonné.
+- OD3 reporté à EPIC-14 : fabriquer « tranche N/M » en mettant en minuscules le libellé « Tranche N/M », et retirer le préfixe par comparaison de chaîne, ne tiendra pas à la traduction ; il faudra un libellé dédié, ou une prochaine étape rendue sans préfixe par `nextStep`.
