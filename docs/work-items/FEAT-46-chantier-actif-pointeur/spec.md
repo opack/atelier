@@ -14,7 +14,7 @@ tests_commit: 928285e
 slice: chantier
 slice_base: 7e2db984572c2e120758ca94553105565282bb97
 last_slice: 5
-reviewed_commit: 0b963818f0a7936b9e2cf0194f01494b8d4c3f8a
+reviewed_commit: a0a4f33702076d47790564b90984c610ff8bfd09
 ---
 
 # FEAT-46 Chantier actif par pointeur
