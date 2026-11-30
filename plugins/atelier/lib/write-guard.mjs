@@ -11,8 +11,8 @@ import { VOCABULARY } from './vocabulary.mjs'
 // ---------- Write guard ----------
 
 // Spec header fields written only by the atelier command (sign, set-status, freeze-tests,
-// reopen-tests, set-reviewed, check-plan, set-tdd).
-export const COMMAND_SPEC_FIELDS = ['status', 'signed_by', 'signed_at', 'done_at', 'tests_commit', 'reviewed_commit', 'slice', 'slice_base', 'last_slice', 'slice_tdd']
+// reopen-tests, set-reviewed, check-plan, set-tdd, use).
+export const COMMAND_SPEC_FIELDS = ['status', 'signed_by', 'signed_at', 'done_at', 'tests_commit', 'reviewed_commit', 'slice', 'slice_base', 'last_slice', 'slice_tdd', 'branch']
 
 // Fields that cannot change through the edit tool once the spec is no longer a draft, besides
 // the command fields: `tdd` changes through `atelier set-tdd`; `id` and `type` are bound to the
@@ -83,11 +83,11 @@ function amendmentRefusal(referenceSpec, proposedSpec) {
 }
 
 // Decides whether the agent may write a file. Returns { allowed, reason }. The rules apply in order.
-// `context` = { relativePath (null outside the project), toolName, config, workItem, candidates, bypass,
+// `context` = { relativePath (null outside the project), toolName, config, workItem, candidates, branch, bypass,
 // fileExists, existingSpec, proposedSpec, committedSpec, committedSpecError } where the specs are
 // the parsed spec file before and after the write, and in HEAD (see specWriteRefusal).
 export function decideWrite(context) {
-  const { relativePath, toolName, config, workItem, candidates = [], bypass, fileExists, existingSpec, proposedSpec, committedSpec, committedSpecError } = context
+  const { relativePath, toolName, config, workItem, candidates = [], branch, bypass, fileExists, existingSpec, proposedSpec, committedSpec, committedSpecError } = context
   if (relativePath === null) {
     return { allowed: true }
   }
@@ -116,7 +116,7 @@ export function decideWrite(context) {
   if (!workItem) {
     return {
       allowed: false,
-      reason: `atelier : ${noActiveWorkItemMessage(candidates)} En urgence de production seulement : /atelier:off <raison>.`,
+      reason: `atelier : ${noActiveWorkItemMessage(candidates, branch)} En urgence de production seulement : /atelier:off <raison>.`,
     }
   }
   const status = workItem.spec?.data?.status || 'draft'

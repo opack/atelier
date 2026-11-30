@@ -101,6 +101,7 @@ function guardWrite(input, projectRoot) {
     config,
     workItem,
     candidates,
+    branch,
     bypass: readBypass(projectRoot, branch),
     fileExists,
     existingSpec: currentText === null ? null : parseFrontMatter(currentText),

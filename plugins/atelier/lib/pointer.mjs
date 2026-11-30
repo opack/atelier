@@ -1,7 +1,7 @@
 // Active work item: the pointer of the working copy, then the `branch:` header of the specs.
 // Pure functions: no access to the disk, git or the environment.
 
-import { specStatus } from './common.mjs'
+import { matchesAny, specStatus } from './common.mjs'
 import { hasIntegrationBranch, isEpicHeader } from './integration.mjs'
 import { CLOSED_STATUSES } from './relations.mjs'
 
@@ -36,12 +36,22 @@ export function parsePointer(text) {
   return { entries, problem }
 }
 
+// Whether HEAD is on a branch (not detached): shared by the resolution, the session start and `use`.
+export function isOnBranch(branch) {
+  return Boolean(branch) && branch !== 'HEAD'
+}
+
 // ---------- Messages ----------
 
 // The single message "no active work item", shared by the write guard, the commands and the session
 // start. With several candidates (work items declaring the branch) it names them; else it proposes
 // to open a work item or to attach an existing one.
-export function noActiveWorkItemMessage(candidates = []) {
+// A detached HEAD (rebase, checkout of a commit) has no branch: `branch` is 'HEAD' or empty. An
+// unknown branch (undefined or null) is not a detached HEAD.
+export function noActiveWorkItemMessage(candidates = [], branch = undefined) {
+  if (branch !== undefined && branch !== null && !isOnBranch(branch)) {
+    return 'HEAD détachée (rebase ou checkout d’un commit) : aucun chantier actif. Reviens sur une branche avant d’écrire du code.'
+  }
   if (candidates.length >= 2) {
     return `Aucun chantier actif sur cette branche : ${candidates.join(', ')} la déclarent tous. Choisis celui à poursuivre avec /atelier:use <ID> (par exemple /atelier:use ${candidates[0]}).`
   }
@@ -74,7 +84,7 @@ function isLedOnABranch(header) {
 // 'header' or null; `candidates` are the non-closed work items declaring the branch, only when the
 // fallback finds several (else []).
 export function resolveActiveWorkItem({ branch, entries = {}, headers = [] }) {
-  if (!branch || branch === 'HEAD') {
+  if (!isOnBranch(branch)) {
     return { id: null, source: null, candidates: [] }
   }
   const designated = headers.find((header) => header.id === entries[branch])
@@ -92,4 +102,74 @@ export function resolveActiveWorkItem({ branch, entries = {}, headers = [] }) {
     return { id: designated.id, source: 'pointer', candidates }
   }
   return { id: null, source: null, candidates }
+}
+
+// ---------- `atelier use` ----------
+
+// Branch names of the refs `refs/heads/*` and `refs/remotes/<remote>/*` (the remote HEAD left out).
+export function branchNamesFromRefs(refs) {
+  const names = new Set()
+  for (const ref of refs) {
+    if (ref.startsWith('refs/heads/')) {
+      names.add(ref.slice('refs/heads/'.length))
+    } else if (ref.startsWith('refs/remotes/')) {
+      const name = ref.slice('refs/remotes/'.length).split('/').slice(1).join('/')
+      if (name && name !== 'HEAD') {
+        names.add(name)
+      }
+    }
+  }
+  return [...names]
+}
+
+// Decides `atelier use <id>` on `branch`. `headers` are the specs of the current tree ([{ id, data }]),
+// `entries` the pointer entries, `changedFiles` the modified or untracked files, `freePaths`,
+// `workItemsDir` and `ignoreCase` come from the configuration, `branches` are the existing branch
+// names (local and remote). Returns { refusal } (a message) or { warnings }.
+export function decideUse({ id, branch, headers = [], entries = {}, changedFiles = [], freePaths = [], workItemsDir, ignoreCase = false, branches = [] }) {
+  if (!isOnBranch(branch)) {
+    return { refusal: 'HEAD détachée : aucun chantier ne peut être rattaché. Reviens sur une branche, puis relance la commande.' }
+  }
+  const target = headers.find((header) => header.id === id)
+  if (!target) {
+    return { refusal: `${id} est absent de l’arbre courant (pas de dossier de chantier avec une spec). Vérifie l’identifiant, ou change de branche si le chantier vit ailleurs.` }
+  }
+  if (isClosed(target)) {
+    return { refusal: `${id} est clos (statut : ${specStatus({ data: target.data })}) : il ne peut plus être rattaché à une branche.` }
+  }
+  const active = resolveActiveWorkItem({ branch, entries, headers }).id
+  const leaving = active && active !== id ? headers.find((header) => header.id === active) : null
+  const left = leaving && !isClosed(leaving) ? leaving : null
+  const warnings = []
+  if (left) {
+    const free = [...freePaths, `${workItemsDir}/**`, '.atelier/**']
+    const code = changedFiles.filter((file) => !matchesAny(file, free, ignoreCase))
+    if (code.length) {
+      return { refusal: `modifications de code non commitées (${code.join(', ')}) : commite-les ou mets-les de côté avant de passer de ${left.id} à ${id}.` }
+    }
+    if (left.data?.tests_commit && !left.data?.reviewed_commit) {
+      warnings.push(`${left.id} a des tests figés mais aucune revue enregistrée : tu le quittes sur cette branche.`)
+    }
+  }
+  const previous = target.data?.branch
+  if (previous && previous !== branch && branches.includes(previous)) {
+    warnings.push(`${id} portait la branche « ${previous} », qui existe encore : il est désormais rattaché à « ${branch} ».`)
+  }
+  return { warnings }
+}
+
+// Text of a spec with `branch: <branch>` in its header: the existing line replaced, else a line added
+// at the end of the header. The rest is kept byte for byte. null when the spec has no header.
+export function withBranchHeader(text, branch) {
+  const match = text.match(/^---(\r?\n)([\s\S]*?)(\r?\n)---/)
+  if (!match) {
+    return null
+  }
+  const [whole, , header, newline] = match
+  const lines = header.split(/\r?\n/)
+  const index = lines.findIndex((line) => line.startsWith('branch:'))
+  const updated = index >= 0 ? lines.map((line, position) => (position === index ? `branch: ${branch}` : line)) : [...lines, `branch: ${branch}`]
+  const separators = header.match(/\r?\n/g) ?? []
+  const joined = updated.reduce((result, line, position) => result + (position > 0 ? (separators[position - 1] ?? newline) : '') + line, '')
+  return `---${match[1]}${joined}${newline}---${text.slice(whole.length)}`
 }

@@ -21,9 +21,9 @@ export function needsPlan(type, files) {
 // `codeCommitted` is true when code was committed since the start of the current slice (since
 // the freeze of its tests in TDD), false when not, null when unknown (see codeCommittedMatters).
 // `candidates` are the work items declaring the branch when none is active (see resolveActiveWorkItem).
-export function nextStep(workItem, review = 'none', children = [], codeCommitted = null, candidates = []) {
+export function nextStep(workItem, review = 'none', children = [], codeCommitted = null, candidates = [], branch = undefined) {
   if (!workItem) {
-    return noActiveWorkItemMessage(candidates)
+    return noActiveWorkItemMessage(candidates, branch)
   }
   if (!workItem.directory || !workItem.spec) {
     return `Pas de spec pour ${workItem.id}. Ouvrir le chantier : /atelier:new`

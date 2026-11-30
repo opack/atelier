@@ -4,7 +4,7 @@ import { readFileSync } from 'node:fs'
 import { join } from 'node:path'
 import { toProjectRelativePath, FIXED_NAMES } from '../common.mjs'
 import { codeCommittedMatters, nextStep } from '../next-step.mjs'
-import { unattachedWorkItems } from '../pointer.mjs'
+import { isOnBranch, unattachedWorkItems } from '../pointer.mjs'
 import { sliceLabel, sliceState } from '../slices.mjs'
 import { checkSpec } from '../spec.mjs'
 import { effectiveTdd, testDrivenPhase } from '../tdd.mjs'
@@ -62,7 +62,7 @@ export function commandStatus(options) {
         }
       : null,
     bypass,
-    nextStep: nextStep(workItem, review.reviewState, relations?.children, codeCommitted, candidates),
+    nextStep: nextStep(workItem, review.reviewState, relations?.children, codeCommitted, candidates, branch),
   }
   if (options.includes('--json')) {
     console.log(JSON.stringify(summary, null, 2))
@@ -152,7 +152,7 @@ export function hookSessionStart() {
     workItemSource: source,
     workItem: workItem ? { id: workItem.id, title: workItem.spec?.data.title, type: workItem.spec?.data.type, status: workItem.spec?.data.status, files: workItem.files, ...(workItem.spec ? slicePosition(workItem) : {}), ...review, relations } : null,
     bypass: readBypass(projectRoot, branch),
-    nextStep: nextStep(workItem, review.reviewState, relations?.children, codeCommittedFact(projectRoot, config, workItem, review.reviewState, index), candidates),
+    nextStep: nextStep(workItem, review.reviewState, relations?.children, codeCommittedFact(projectRoot, config, workItem, review.reviewState, index), candidates, branch),
   }
   const statusText = summary.workItem
     ? formatStatus({ ...summary, workItem: { ...summary.workItem, specProblems: [] } }, sliceState(workItem).model)
@@ -163,7 +163,7 @@ export function hookSessionStart() {
     lines.push(warning)
   }
   // On a detached HEAD, `atelier use` is refused: nothing to attach.
-  if (!workItem && branch && branch !== 'HEAD') {
+  if (!workItem && isOnBranch(branch)) {
     const unattached = unattachedWorkItems(readSpecHeaders(projectRoot, config))
     if (unattached.length) {
       lines.push(`Chantiers ouverts sans branche : rattache chacun sur la branche où il se mène avec /atelier:use <ID>.\n${unattached.map((id) => `- /atelier:use ${id}`).join('\n')}`)

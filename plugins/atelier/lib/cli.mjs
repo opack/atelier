@@ -9,6 +9,7 @@ import { commandNextId } from './cli/identifiers.mjs'
 import { commandList } from './cli/list.mjs'
 import { commandOpen, commandPath } from './cli/list-open.mjs'
 import { commandBase } from './cli/integration.mjs'
+import { commandUse } from './cli/pointer-use.mjs'
 import { commandStatus, hookSessionStart } from './cli/next-step.mjs'
 import { commandReviewIds } from './cli/review-points.mjs'
 import { commandSetReviewed } from './cli/review.mjs'
@@ -21,6 +22,7 @@ import { commandBypass, hookGuard } from './cli/write-guard.mjs'
 const commands = {
   'next-id': commandNextId,
   status: commandStatus,
+  use: commandUse,
   list: commandList,
   path: commandPath,
   open: commandOpen,

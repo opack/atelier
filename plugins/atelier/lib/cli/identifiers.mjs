@@ -74,9 +74,9 @@ export function activeWorkItem(projectRoot, config) {
 }
 
 export function requireActiveWorkItem(projectRoot, config) {
-  const { workItem, candidates } = activeWorkItem(projectRoot, config)
+  const { branch, workItem, candidates } = activeWorkItem(projectRoot, config)
   if (!workItem?.directory || !workItem.spec) {
-    console.error(noActiveWorkItemMessage(candidates))
+    console.error(noActiveWorkItemMessage(candidates, branch))
     process.exit(1)
   }
   return workItem
