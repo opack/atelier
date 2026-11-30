@@ -10,7 +10,7 @@ signed_at: 2026-11-30
 rel_parent: EPIC-14
 branch: feat/FEAT-46-chantier-actif-pointeur
 slice_tdd: yes
-tests_commit: 
+tests_commit: 7b57558
 slice: 4
 slice_base: 4e911dcfcda14d2da32e471ad5d2098ae2bbdec5
 ---
@@ -158,3 +158,4 @@ Dépôts jetables des tests (`helpers.mjs`) : branches nommées avec et sans ide
 - 2026-11-30 : tests rouverts (gel quitté : 7011b11) : revue tranche 3 RD11 : # collé à une valeur d'en-tête n'est plus un commentaire, le test OB2 vise une quote finale
 - 2026-11-30 : tests regelés : ab12849
 - 2026-11-30 : tests rouverts (gel quitté : 6923964) : tranche 4 : deux tests FEAT-35 supposaient qu'une branche portant l'identifiant dans son nom l'emporte ; avec branch: écrit par les helpers, leurs specs doivent déclarer la bonne branche
+- 2026-11-30 : tests regelés : 7b57558
