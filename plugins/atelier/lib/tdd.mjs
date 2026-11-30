@@ -127,25 +127,66 @@ export function reopenTestsRefusal(workItem, { frozenBefore = false } = {}) {
   return null
 }
 
-// Test files with removed lines in a `git diff` output (old path: a deleted or renamed file
-// counts as removed). Only lines inside hunks count; headers are read before the first hunk.
-export function removedTestLines(diff) {
-  const files = new Set()
+// Removed lines of a `git diff` output that no added line of the whole diff matches, per file (old
+// path: a deleted or renamed file counts), in diff order: `[{ file, lines }]`, `lines` being the text
+// of the removed lines. A moved line (another place, file or indentation) is matched; blank lines are
+// ignored; lines are compared without whitespace and counted as a multiset (each added line matches
+// one removed line only). Only lines inside hunks count; headers are read before the first hunk.
+// Limit: in the second pass, a common line (`})`) lost by one file may take the added copy that belonged
+// to another file; the freeze decision stays right, only the cited file may be approximate.
+export function unmatchedRemovedLines(diff) {
+  const removed = []
+  const available = new Map()
+  const availableByFile = new Map()
   let file = null
+  let newFile = null
   let inHunk = false
   for (const line of diff.replace(/\r\n/g, '\n').split('\n')) {
     if (line.startsWith('diff --git ')) {
-      file = null
+      file = newFile = null
       inHunk = false
     } else if (!inHunk && line.startsWith('--- ')) {
       file = line === '--- /dev/null' ? null : line.slice(4).replace(/\t$/, '').replace(/^a\//, '')
+    } else if (!inHunk && line.startsWith('+++ ')) {
+      newFile = line === '+++ /dev/null' ? null : line.slice(4).replace(/\t$/, '').replace(/^b\//, '')
     } else if (line.startsWith('@@')) {
       inHunk = true
-    } else if (inHunk && line.startsWith('-') && file) {
-      files.add(file)
+    } else if (inHunk && line.startsWith('-')) {
+      const text = line.slice(1)
+      if (file && withoutSpaces(text)) removed.push({ file, text })
+    } else if (inHunk && line.startsWith('+')) {
+      const key = withoutSpaces(line.slice(1))
+      if (key) {
+        available.set(key, (available.get(key) ?? 0) + 1)
+        if (newFile) {
+          const own = availableByFile.get(newFile) ?? new Map()
+          own.set(key, (own.get(key) ?? 0) + 1)
+          availableByFile.set(newFile, own)
+        }
+      }
     }
   }
-  return [...files]
+  // A removed line is matched first by an added line of its own file, so that a file of mere moves is
+  // not blamed for the lines another file lost.
+  const take = (pool, key) => {
+    if (!(pool?.get(key) > 0)) return false
+    pool.set(key, pool.get(key) - 1)
+    return true
+  }
+  const remaining = []
+  for (const entry of removed) {
+    const key = withoutSpaces(entry.text)
+    if (take(availableByFile.get(entry.file), key)) available.set(key, available.get(key) - 1)
+    else remaining.push(entry)
+  }
+  const byFile = new Map()
+  for (const { file: removedFile, text } of remaining) {
+    const key = withoutSpaces(text)
+    if (take(available, key)) continue
+    if (!byFile.has(removedFile)) byFile.set(removedFile, [])
+    byFile.get(removedFile).push(text)
+  }
+  return [...byFile].map(([name, lines]) => ({ file: name, lines }))
 }
 
 // A line without any whitespace, as `git diff --ignore-all-space` compares lines.
@@ -156,7 +197,7 @@ export function withoutSpaces(line) {
 // Test files whose changes in a `git diff` output (frozen state to HEAD) are not explained by merges
 // of the default branch: a removed line, or an added line found in none of the merged versions of
 // the file (`mergedLines(file)`: a Set of lines normalized by withoutSpaces). Deleted and binary
-// files are left to git's file lists, as in removedTestLines' callers.
+// files are left to git's file lists, as committedTestChanges does.
 // Blank added lines are ignored; lines are compared without whitespace, like the diff (-w).
 export function testFilesChangedByWorkItem(diff, mergedLines) {
   const files = new Set()
@@ -185,13 +226,18 @@ export function testFilesChangedByWorkItem(diff, mergedLines) {
 
 // Why `atelier freeze-tests` is refused, or null. `sliceBaseIsAncestor` is false when the
 // `slice_base` of the spec is no longer an ancestor of HEAD; `removedTestFiles` are the test
-// files with lines removed since `slice_base` (see removedTestLines).
+// files `{ file, lines }` with removed lines not found elsewhere since `slice_base` (see unmatchedRemovedLines).
 export function freezeTestsRefusal({ workItem, sliceBaseIsAncestor, removedTestFiles }) {
   if (sliceBaseIsAncestor === false) {
     return `le début de la tranche (slice_base : ${workItem.spec.data.slice_base}) n’est plus un ancêtre de HEAD (rebase, historique réécrit). Seul l’utilisateur peut corriger slice_base dans l’en-tête de la spec.`
   }
   if (removedTestFiles.length && !isRefreeze(parseAmendments(workItem.spec.body ?? '').entries)) {
-    return `des tests des tranches précédentes ont été modifiés ou supprimés :\n${removedTestFiles.map((file) => `- ${file}`).join('\n')}\nOn ne fait qu’ajouter des tests. Si l’un d’eux doit vraiment changer : /atelier:amend si la spec change, puis /atelier:write-tests <raison>.`
+    const cited = removedTestFiles.map(({ file, lines }) => [
+      `- ${file}`,
+      ...lines.slice(0, 3).map((line) => `    ${line.trim()}`),
+      ...(lines.length > 3 ? ['    …'] : []),
+    ].join('\n'))
+    return `des tests des tranches précédentes ont été modifiés ou supprimés :\n${cited.join('\n')}\nOn ne fait qu’ajouter ou déplacer des tests (à l’identique). Si l’un d’eux doit vraiment changer : /atelier:amend si la spec change, puis /atelier:write-tests <raison>.`
   }
   return null
 }

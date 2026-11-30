@@ -2,11 +2,12 @@
 id: EPIC-17
 type: EPIC
 title: Un plugin qui reste lisible en grandissant
-status: signed
+status: done
 tdd: no              # un EPIC n'implémente rien : toujours no
 created_at: 2026-11-21
 signed_by: Opack
 signed_at: 2026-11-21
+done_at: 2026-11-30
 ---
 
 # EPIC-17 Un plugin qui reste lisible en grandissant
