@@ -23,3 +23,15 @@ Une décision qui dépasse le chantier (choix de lib, convention, architecture) 
 - Contexte : la commande `atelier use` n'existe qu'à partir de la tranche 3.
 - Écarté : attendre la tranche 3, parce que le chantier doit rester reconnu par le repli dès la tranche 1.
 - Conséquence : exception d'amorçage, unique ; ensuite `branch:` ne s'écrit que par `atelier use`.
+
+## 2026-11-30 : tranche 1, choix de l'implémentation
+- Contexte : implémentation de la résolution (domaine `pointer`).
+- Choix : l'identifiant d'un chantier vient du nom de son dossier (comme `readWorkItem`), pas du champ `id` de l'en-tête ; `CLOSED_STATUSES` (`lib/relations.mjs`) dit ce qui est clos ; un EPIC est exclu du repli sauf `integration_branch: yes` ; HEAD détachée ou branche vide : aucun chantier actif.
+- Conséquence : `activeWorkItem` garde sa forme `{ branch, workItem, source }` et ajoute `candidates`, exposé par la tranche 2.
+
+## 2026-11-30 : points de surapprentissage de la tranche 1
+- OB1 (chantier clos pointé non rendu avec plusieurs candidats), OD2 (valeur non textuelle du pointeur retirée sans avertissement), OD3 (contrat de `candidates`), OD8 (message « traité comme vide » alors que les entrées valides sont gardées) : corrigés ; OD6 (cas de résolution non testés) : tests rouverts et complétés (839e14e).
+- OD1 (avertissement « pointeur illisible » invisible depuis la garde : le stderr d'un hook n'est montré à personne) : reporté à la tranche 2, où le hook de démarrage le signale.
+- OD4 (un EPIC sans `type:` dans l'en-tête devient candidat du repli) : écarté, seule une spec éditée à la main le produit ; limite connue.
+- OD5 (toutes les specs relues à chaque résolution, alors que le §6 parle d'un repli lu seulement sans entrée utilisable) : écarté, quelques millisecondes pour une cinquantaine de specs, loin du délai de 10 s du hook.
+- OD7 (`workItemIdFromText` sans appelant dans `lib/`) : laissé, encore utilisé par les helpers de test.

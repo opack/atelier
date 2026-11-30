@@ -73,8 +73,7 @@ function formatStatus(summary, sliceModel) {
   const lines = [`Branche : ${summary.branch ?? '(aucune)'}`]
   if (summary.workItem) {
     const { id, title, type, status, files, specProblems } = summary.workItem
-    const deduced = summary.workItemSource === 'commits' ? ' (déduit des commits)' : ''
-    lines.push(`Chantier : ${id}${deduced}${title ? ` — ${title}` : ''} (${type ?? '?'}, ${status ?? 'pas de spec'})`)
+    lines.push(`Chantier : ${id}${title ? ` — ${title}` : ''} (${type ?? '?'}, ${status ?? 'pas de spec'})`)
     lines.push(`Documents : ${files.length ? files.join(', ') : 'aucun'}`)
     if (summary.workItem.relations) {
       lines.push(...formatRelations(summary.workItem.relations))
