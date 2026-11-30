@@ -3,7 +3,7 @@ import { mkdirSync, writeFileSync } from 'node:fs'
 import { join } from 'node:path'
 import { describe, it } from 'node:test'
 import { branchNameIdentifiers, workItemIdFromText, commitSubjectIdentifiers, highestWorkItemNumber, nextWorkItemId } from '../lib/identifiers.mjs'
-import { git, commit, makeRepository, atelier, makeWorkItemsRepository } from './helpers.mjs'
+import { git, commit, makeRepository, atelier, makeWorkItemsRepository, pointTo, temporaryDirectory, writeWorkItem } from './helpers.mjs'
 
 describe('chantier identifiers', () => {
   it('extracts the chantier id from a branch name', () => {
@@ -33,7 +33,7 @@ function addWorkItemSpec(directory, id, slug) {
 }
 
 // main ← claude/x (TEC-9 committed) ← tec/TEC-8-y (no own commit)
-function makeDeductionRepository() {
+function makeTwoBranchesRepository() {
   const directory = makeRepository('main')
   git(directory, 'switch', '-q', '-c', 'claude/x')
   addWorkItemSpec(directory, 'TEC-9', 'x')
@@ -43,9 +43,11 @@ function makeDeductionRepository() {
 
 describe('chantier source shown to the user', () => {
   it('status --json porte workItem et workItemSource, pas chantier ni chantierSource [REF-41 AC-4]', () => {
-    const directory = makeDeductionRepository()
+    const directory = makeTwoBranchesRepository()
     git(directory, 'switch', '-q', 'tec/TEC-8-y')
+    pointTo(directory, 'TEC-9')
     const active = JSON.parse(atelier(directory, 'status', '--json'))
+    assert.ok(active.workItem)
     assert.ok('workItem' in active && 'workItemSource' in active)
     assert.ok(!('chantier' in active) && !('chantierSource' in active))
     git(directory, 'switch', '-q', 'main')
@@ -57,7 +59,7 @@ describe('chantier source shown to the user', () => {
 })
 
 describe('EPIC identifiers', () => {
-  it('next-id EPIC suit le compteur unique ; epic/EPIC-7-x désigne EPIC-7 [FEAT-4 AC-6]', () => {
+  it('next-id EPIC suit le compteur unique [FEAT-4 AC-6]', () => {
     assert.equal(nextWorkItemId('EPIC', ['FEAT-12-x', '[BUG-421] FIX']), 'EPIC-422')
     assert.equal(workItemIdFromText('epic/EPIC-7-x'), 'EPIC-7')
     const directory = makeWorkItemsRepository({ branches: { 'epic/EPIC-7-x': [{ id: 'EPIC-7' }] }, checkout: 'epic/EPIC-7-x' })
@@ -74,6 +76,28 @@ function makeCounterRepository({ folders = [], subjects = [], branches = [] }) {
   branches.forEach((branch) => git(directory, 'branch', branch))
   return directory
 }
+
+describe('default branch read from origin/HEAD', () => {
+  it('la base d’un chantier suit origin/HEAD (develop), puis origin/main sans origin/HEAD [TEC-6 AC-8]', () => {
+    const origin = temporaryDirectory('atelier-origin-head-')
+    git(origin, 'init', '-q', '--bare', '-b', 'main')
+    const directory = makeRepository('main')
+    git(directory, 'remote', 'add', 'origin', origin)
+    git(directory, 'branch', 'develop')
+    git(directory, 'push', '-q', 'origin', 'main', 'develop')
+    git(directory, 'fetch', '-q', 'origin')
+    git(directory, 'switch', '-q', '-c', 'feat/FEAT-1-x', 'develop')
+    writeWorkItem(directory, { id: 'FEAT-1' })
+    git(directory, 'add', '-A')
+    commit(directory, 'docs(work-items): [FEAT-1] spec')
+    pointTo(directory, 'FEAT-1')
+    const baseBranch = () => JSON.parse(atelier(directory, 'status', '--json')).workItem?.baseBranch
+    git(directory, 'remote', 'set-head', 'origin', 'develop')
+    assert.equal(baseBranch(), 'develop')
+    git(directory, 'remote', 'set-head', 'origin', '-d')
+    assert.equal(baseBranch(), 'main')
+  })
+})
 
 describe('Next identifier: where the counter reads identifiers', () => {
   it('commit subjects count only bracketed identifiers [FIX-18 AC-1]', () => {

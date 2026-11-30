@@ -5,8 +5,9 @@ import { join } from 'node:path'
 import { describe, it } from 'node:test'
 import * as pureIdentifiers from '../lib/identifiers.mjs'
 import { parsePointer, resolveActiveWorkItem } from '../lib/pointer.mjs'
+import * as pointerModule from '../lib/pointer.mjs'
 import {
-  atelierBin, git, commit, makeRepository, writeWorkItem, workItemDirectoryOf, pointTo, epicPlan, mjsFiles, temporaryDirectory,
+  atelier, atelierRun, atelierBin, git, commit, makeRepository, writeWorkItem, workItemDirectoryOf, pointTo, epicPlan, mjsFiles, temporaryDirectory,
 } from './helpers.mjs'
 
 const libDirectory = new URL('../lib/', import.meta.url).pathname
@@ -226,7 +227,7 @@ describe('resolution order, as a pure function', () => {
     )
   })
 
-  it('un pointeur dont une valeur n’est pas un identifiant est un contenu inattendu, signalé [FEAT-46 AC-19]', () => {
+  it('un pointeur dont une valeur n’est pas une chaîne non vide a des entrées invalides, ignorées et signalées [FEAT-46 AC-19]', () => {
     const { entries, problem } = parsePointer('{"dev": 5, "main": "FEAT-1"}')
     assert.ok(problem, 'problème signalé')
     assert.deepEqual(entries, { main: 'FEAT-1' })
@@ -249,5 +250,80 @@ describe('closed work item designated on a shared branch', () => {
     pointTo(directory, 'FEAT-1')
     git(directory, 'switch', '-q', '--detach')
     assert.equal(status(directory).workItem, null)
+  })
+})
+
+// The message shared by the guard, the commands needing an active work item and the session start hook.
+const noActiveMessage = (candidates) => pointerModule.noActiveWorkItemMessage(candidates)
+
+describe('message when no work item is active', () => {
+  it('deux chantiers déclarent la branche : garde, commande et démarrage donnent le même message, qui les nomme et propose /atelier:use [FEAT-46 AC-4]', () => {
+    const directory = repositoryOn('dev', [{ id: 'FEAT-1' }, { id: 'FEAT-2' }])
+    const summary = status(directory)
+    assert.equal(summary.workItem, null)
+    assert.deepEqual(summary.candidates, ['FEAT-1', 'FEAT-2'])
+    const message = noActiveMessage(['FEAT-1', 'FEAT-2'])
+    assert.match(message, /FEAT-1/)
+    assert.match(message, /FEAT-2/)
+    assert.match(message, /\/atelier:use/)
+    assert.ok(guardOnCode(directory).includes(message), guardOnCode(directory))
+    const command = atelierRun(directory, 'set-tdd', 'no', 'essai')
+    assert.notEqual(command.status, 0)
+    assert.ok(command.output.includes(message), command.output)
+    assert.ok(atelier(directory, 'hook-session-start').includes(message))
+  })
+
+  it('sans candidat, candidates vaut [] et le message propose /atelier:new sans nommer de chantier [FEAT-46 AC-4]', () => {
+    const directory = repositoryOn('dev', [{ id: 'FEAT-1', relations: noBranch }])
+    assert.deepEqual(status(directory).candidates, [])
+    const message = noActiveMessage([])
+    assert.match(message, /\/atelier:new/)
+    assert.doesNotMatch(message, /FEAT-/)
+    assert.ok(guardOnCode(directory).includes(message), guardOnCode(directory))
+    const command = atelierRun(directory, 'set-tdd', 'no', 'essai')
+    assert.notEqual(command.status, 0)
+    assert.ok(command.output.includes(message), command.output)
+  })
+
+  it('un chantier actif donne candidates [] dans status --json [FEAT-46 AC-4]', () => {
+    const directory = repositoryOn('dev', [{ id: 'FEAT-1' }])
+    assert.deepEqual(status(directory).candidates, [])
+  })
+})
+
+describe('session start without an active work item', () => {
+  it('le démarrage propose /atelier:use pour un FEAT non clos sans branch:, jamais pour un EPIC sans branche d’intégration ni un chantier clos [FEAT-46 AC-14]', () => {
+    const directory = makeRepository('main')
+    writeWorkItem(directory, { id: 'FEAT-5', status: 'signed' })
+    writeWorkItem(directory, { id: 'EPIC-6', status: 'signed' })
+    writeWorkItem(directory, { id: 'FEAT-9', status: 'done' })
+    git(directory, 'add', '-A')
+    commit(directory, 'docs(work-items): specs')
+    const output = atelier(directory, 'hook-session-start')
+    assert.match(output, /\/atelier:use FEAT-5/)
+    assert.doesNotMatch(output, /EPIC-6/)
+    assert.doesNotMatch(output, /FEAT-9/)
+  })
+
+  it('le démarrage signale un pointeur illisible en nommant le fichier [FEAT-46 AC-19]', () => {
+    const directory = repositoryOn('dev', [{ id: 'FEAT-8' }])
+    pointTo(directory, 'FEAT-8')
+    writeFileSync(join(directory, '.atelier', 'pointer.json'), '{ oops')
+    assert.match(atelier(directory, 'hook-session-start'), /pointer\.json/)
+  })
+})
+
+describe('source shown by status', () => {
+  it('actif par le repli, status l’indique « (par `branch:`) », jamais « déduit des commits » ; actif par le pointeur, non [FEAT-46 AC-15]', () => {
+    const directory = repositoryOn('dev', [{ id: 'FEAT-1' }, { id: 'FEAT-2', relations: noBranch }])
+    const byHeader = atelier(directory, 'status')
+    assert.match(byHeader, /FEAT-1/)
+    assert.ok(byHeader.includes('(par `branch:`)'), byHeader)
+    assert.doesNotMatch(byHeader, /déduit des commits/)
+    assert.doesNotMatch(atelier(directory, 'hook-session-start'), /déduit des commits/)
+    pointTo(directory, 'FEAT-2')
+    const byPointer = atelier(directory, 'status')
+    assert.match(byPointer, /FEAT-2/)
+    assert.ok(!byPointer.includes('(par `branch:`)'), byPointer)
   })
 })
