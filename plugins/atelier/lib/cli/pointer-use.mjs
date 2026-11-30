@@ -3,20 +3,23 @@
 import { mkdirSync, readFileSync, writeFileSync } from 'node:fs'
 import { join } from 'node:path'
 import { FIXED_NAMES } from '../common.mjs'
+import { workItemIdFromDirectoryName } from '../identifiers.mjs'
 import { branchHeaderProblem, branchNamesFromRefs, decideUse, withBranchHeader } from '../pointer.mjs'
 import { findProjectRoot, git, requireConfig, uncommittedFiles } from './common.mjs'
 import { currentBranch } from './identifiers.mjs'
 import { pointerPath, readPointer, readSpecHeaders } from './pointer.mjs'
 
 // `atelier use <ID>`: attaches the work item to the current branch (pointer entry and `branch:` header).
-export function commandUse([id]) {
+export function commandUse([typedId]) {
   const fail = (message) => {
     console.error(`atelier : ${message}`)
     process.exit(1)
   }
-  if (!id) {
+  if (!typedId) {
     fail('Usage : atelier use <ID>')
   }
+  // Same rule as `atelier path` and `open`: any case, normalized like a work item folder name.
+  const id = workItemIdFromDirectoryName(typedId) ?? typedId
   const projectRoot = findProjectRoot()
   const config = requireConfig(projectRoot)
   const branch = currentBranch(projectRoot)

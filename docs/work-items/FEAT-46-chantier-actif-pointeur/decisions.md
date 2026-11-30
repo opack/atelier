@@ -68,3 +68,10 @@ Une décision qui dépasse le chantier (choix de lib, convention, architecture) 
 - Site : `npm run build` réussi.
 - Revue de la tranche 5, RD16 à RD23 corrigés (consignes et site). Branche par défaut reconnue par `git symbolic-ref refs/remotes/<remote>/HEAD`, à défaut `main` puis `master` (référence absente des clones cloud) : `baseBranch` de `status` est la branche d'intégration pour un enfant d'EPIC. Branche d'intégration écrite `epic/<nom du dossier>` (ce que calcule `integrationBranchName`), aucune commande ne la donnant sans `--parent`.
 - Revue éclair de la tranche 5 : RD24 (nom de la branche par défaut sans le préfixe du remote), RD25 (puce « squash ou rebase » retirée de limites.md : elle décrivait en fait un chantier clos qui reste désigné, devenu « Chantier clos toujours désigné » ; apostrophes), RD26 (démarrage : hors HEAD détachée, entrées invalides) corrigés.
+
+## 2026-11-30 : questions Q1 à Q5 de la spec
+- Retenues telles que proposées, confirmées par l'utilisateur avant la signature (2026-11-30) : Q1 skill `/atelier:use` en plus de la commande ; Q2 `branch:` à une valeur, remplacée par `use` ; Q3 HEAD détachée : aucun chantier actif, `use` refusé ; Q4 un chantier peut être mené sur la branche par défaut, « ne pas travailler sur main » devient une convention ; Q5 la skill commite `branch:` seulement quand il change, et pousse sauf sur la branche par défaut.
+
+## 2026-11-30 : revue du chantier
+- RD27 (`use` sensible à la casse de l'identifiant) : corrigé, même règle que `path` et `open`, test ajouté ; RD28 : exports `DETACHED_HEAD` et `UNKNOWN_BRANCH` retirés, `workItemIdFromText` reporté avec la scission de `test/helpers.mjs` (400 lignes) ; RD29 : `/atelier:close` vise la `baseBranch` lue avant `set-status done` ; RD31 : textes corrigés (garde, site, README) ; RD32 : cette entrée.
+- RD30 (refus « clos » sans rappel des candidats) : reporté au bilan, la spec fixe ce message.

@@ -198,3 +198,13 @@ describe('atelier use: warnings', () => {
     assert.doesNotMatch(gone.output, /feat\/supprimee/)
   })
 })
+
+describe('atelier use: identifier case', () => {
+  it('accepte l’identifiant en minuscules, comme path et open, et pointe l’identifiant normalisé [FEAT-46 AC-7]', () => {
+    const directory = repositoryOn('dev', { main: [{ id: 'FEAT-1' }] })
+    const result = use(directory, 'feat-1')
+    assert.equal(result.status, 0, result.output)
+    assert.deepEqual(JSON.parse(pointerOf(directory)), { dev: 'FEAT-1' })
+    assert.equal(specData(directory, 'FEAT-1').branch, 'dev')
+  })
+})

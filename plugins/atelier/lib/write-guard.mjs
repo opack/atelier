@@ -16,7 +16,7 @@ export const COMMAND_SPEC_FIELDS = ['status', 'signed_by', 'signed_at', 'done_at
 
 // Fields that cannot change through the edit tool once the spec is no longer a draft, besides
 // the command fields: `tdd` changes through `atelier set-tdd`; `id` and `type` are bound to the
-// branch, the directory and the next step; `integration_branch` is the base of the EPIC's children.
+// directory and the next step; `integration_branch` is the base of the EPIC's children.
 const FROZEN_AFTER_SIGNATURE_FIELDS = ['tdd', 'id', 'type', INTEGRATION_FIELD]
 
 // Why a write to a spec file is refused, or null. `existingSpec` and `proposedSpec` are the
@@ -56,7 +56,7 @@ function specWriteRefusal(toolName, existingSpec, proposedSpec, committedSpec, c
     return `atelier : la spec n’est plus en brouillon (statut : ${status}) ; « ${INTEGRATION_FIELD} » ne change plus après la signature (les enfants de l’EPIC en dépendent). Si c’est vraiment nécessaire, abandonne cet EPIC et ouvre-en un nouveau.`
   }
   if (frozenChanges.length) {
-    return `atelier : la spec n’est plus en brouillon (statut : ${status}) ; ${frozenChanges.map((field) => `« ${field} »`).join(' et ')} ne change(nt) plus (liés à la branche et au dossier du chantier). Si c’est vraiment nécessaire, abandonne ce chantier et ouvre-en un nouveau.`
+    return `atelier : la spec n’est plus en brouillon (statut : ${status}) ; ${frozenChanges.map((field) => `« ${field} »`).join(' et ')} ne change(nt) plus (liés au dossier du chantier). Si c’est vraiment nécessaire, abandonne ce chantier et ouvre-en un nouveau.`
   }
   return amendmentRefusal(committedSpec && specStatus(committedSpec) !== 'draft' ? committedSpec : existingSpec, proposedSpec)
 }

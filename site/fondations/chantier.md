@@ -37,9 +37,9 @@ Le chantier actif est celui que vous avez **rattaché à la branche** avec `/ate
 
 Résolution, dans cet ordre :
 
-1. l’entrée du pointeur pour la branche courante, si le dossier du chantier existe dans l’arbre courant et s’il n’est pas clos ;
+1. l’entrée du pointeur pour la branche courante, si le dossier du chantier existe dans l’arbre courant avec sa `spec.md` et s’il n’est pas clos ;
 2. sinon, en **repli**, le seul chantier ouvert de l’arbre courant dont `branch:` porte la branche courante (un pointeur absent, effacé ou périmé se retrouve ainsi après un clone ou sur un autre poste) ; s’il y en a plusieurs, aucun n’est choisi et `atelier status` les liste : `/atelier:use <ID>` tranche. Un EPIC sans branche d’intégration n’est jamais candidat du repli ;
-3. un chantier **clos** (`done`, `abandoned`) désigné par le pointeur reste le chantier actif : le code est alors bloqué avec le motif « clos », plutôt qu’un « aucun chantier » ;
+3. si ni le pointeur ni le repli ne donnent de chantier, un chantier **clos** (`done`, `abandoned`) désigné par le pointeur reste le chantier actif : le code est alors bloqué avec le motif « clos », plutôt qu’un « aucun chantier » ;
 4. sinon, **aucun chantier actif** : `Aucun chantier actif sur cette branche. Ouvre un chantier avec /atelier:new, ou rattache un chantier existant avec /atelier:use <ID>.`
 
 En **HEAD détachée**, il n’y a pas de branche à laquelle rattacher : aucun chantier actif, et `atelier use` refuse. Revenez sur une branche.
@@ -50,7 +50,7 @@ En **HEAD détachée**, il n’y a pas de branche à laquelle rattacher : aucun 
 
 Le code est bloqué :
 
-- sur une branche sans chantier actif (`main`, HEAD détachée, branche sur laquelle aucun chantier n’est rattaché) : on ne travaille pas directement sur la branche principale ;
+- sur une branche sans chantier actif (`main` tant qu’aucun chantier n’y est rattaché, HEAD détachée, toute branche sans chantier rattaché) ; ne pas travailler directement sur la branche principale reste une convention recommandée, pas une règle d’atelier ;
 - tant que la spec est en brouillon ;
 - une fois le chantier clos (`done` ou `abandoned`) : une nouvelle modification, c’est un nouveau chantier.
 

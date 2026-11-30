@@ -44,10 +44,10 @@ export function isOnBranch(branch) {
 // ---------- Messages ----------
 
 // The single text about a detached HEAD, shared by the messages and the decision of `use`.
-export const DETACHED_HEAD = 'HEAD détachée (rebase ou checkout d’un commit)'
+const DETACHED_HEAD = 'HEAD détachée (rebase ou checkout d’un commit)'
 
 // Message of `use` when the current branch cannot be read (null): a repository without commit.
-export const UNKNOWN_BRANCH = 'branche courante introuvable (dépôt sans commit ?) : fais un premier commit.'
+const UNKNOWN_BRANCH = 'branche courante introuvable (dépôt sans commit ?) : fais un premier commit.'
 
 // The single message "no active work item", shared by the write guard, the commands and the session
 // start. With several candidates (work items declaring the branch) it names them; else it proposes
