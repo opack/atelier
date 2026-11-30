@@ -9,10 +9,11 @@ signed_by: Opack
 signed_at: 2026-11-30
 rel_parent: EPIC-14
 branch: feat/FEAT-46-chantier-actif-pointeur
-slice_tdd: no
+slice_tdd: 
 tests_commit: 
-slice: 5
-slice_base: 4b2395a553e16868c822c14de4faaa94f757a447
+slice: chantier
+slice_base: 7e2db984572c2e120758ca94553105565282bb97
+last_slice: 5
 ---
 
 # FEAT-46 Chantier actif par pointeur
