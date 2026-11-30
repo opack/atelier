@@ -218,3 +218,21 @@ Tous les reports des tranches ont un traitement final vérifié. AC-1 à AC-15, 
 | RD34. `[<ID>]` du commit `use branch` repris tel que tapé | `plugins/atelier/skills/use/SKILL.md` | corrigé (04c8be4) : forme affichée par `atelier use` |
 
 - Bilan de la revue : RD27 à RD32 vérifiés ; 2 points d'une ligne corrigés sans relance.
+
+## Revue 3 : chantier (bandeau, AC-20) : 2026-11-30
+- Commit revu : e5e2fbe
+- Base : 0b96381
+- Périmètre : fusion de main (FEAT-44, b5a912e), amendement AC-20, bandeau, version 0.15.0
+
+### Bloquant
+| Point | Fichier | Traitement |
+|---|---|---|
+| Aucun | | |
+
+### À discuter
+| Point | Fichier | Traitement |
+|---|---|---|
+| RD35. Message « sans chantier actif » cité avec une seule commande en code | `site/reference/configuration.md` | corrigé (81096a5) : les deux commandes en code (`<ID>` hors code casse le build du site) |
+| RD36. Accord de l'amendement daté du 2026-12-01, entrée du 2026-11-30 | `spec.md`, `decisions.md` | écarté : les deux dates sont justes, l'une à l'heure UTC du dépôt, l'autre à l'heure de Paris (accord à 0 h 21) ; une entrée d'amendement ne se réécrit pas |
+
+- Bilan de la revue : fusion correcte, rien de FEAT-46 perdu ; AC-20 sans surapprentissage ; 1 point corrigé, 1 écarté.
