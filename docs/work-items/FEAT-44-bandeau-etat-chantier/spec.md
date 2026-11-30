@@ -12,6 +12,7 @@ tests_commit: 18d7d1a
 slice: chantier
 slice_base: 2db2259457b599064053a0441072c028babc1536
 last_slice: 3
+reviewed_commit: d6985f95c5dac4f02fa33fed41aaa287de429d3b
 ---
 
 # FEAT-44 Bandeau d'état du chantier

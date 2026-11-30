@@ -127,3 +127,39 @@ Traitement d'un point, la cellule commence par l'un de ces mots-clés : corrigé
 | Aucun | | |
 
 - Bilan de la revue : RD10 et RD11 réglés ; aucun nouveau point. Idée non retenue : « aucune branche » sur une HEAD détachée, non décrit dans la doc.
+
+## Revue 1 : chantier : 2026-12-01
+- Commit revu : 360901f
+- Base : 9908034 (merge-base avec main)
+
+### Bloquant
+| Point | Fichier | Traitement |
+|---|---|---|
+| Aucun | | |
+
+### À discuter
+| Point | Fichier | Traitement |
+|---|---|---|
+| RD12. Le bandeau ne reçoit pas l'environnement des hooks (`CLAUDE_PROJECT_DIR`) | plugins/atelier/hooks/band.mjs:19 | corrigé (d6985f9) : spec amendée (aaa7869), test ajouté (18d7d1a) |
+| RD13. L'outil PowerShell (Windows) ne rafraîchit pas le bandeau | plugins/atelier/hooks/band.mjs:4 | corrigé (d6985f9) : spec amendée (aaa7869), test ajouté (18d7d1a), doc |
+| RD14. L'essai réel du mod final n'est consigné nulle part | docs/work-items/FEAT-44-bandeau-etat-chantier/plan.md:34 | reporté (essai réel par Didier avant la clôture, consigné dans decisions.md) |
+
+- Bilan de la revue : aucun bloquant ; RD12 à RD14 retenus par Didier. Idées non retenues : deux lancements au démarrage (sans effet visible), test AC-8 qui fige les hooks existants, compteur remis à zéro au rechargement à chaud, `--json` l'emporte sur `--band`.
+
+## Revue 2 : chantier : 2026-12-01
+- Commit revu : d6985f9
+- Base : 9908034 (merge-base avec main)
+- Corrections depuis la revue 1 : aaa7869, 8c079e4, 18d7d1a, d6985f9
+
+### Bloquant
+| Point | Fichier | Traitement |
+|---|---|---|
+| Aucun | | |
+
+### À discuter
+| Point | Fichier | Traitement |
+|---|---|---|
+| RD14 (repris). L'essai réel du mod final n'est consigné nulle part | docs/work-items/FEAT-44-bandeau-etat-chantier/plan.md:34 | corrigé : essai fait par Didier le 2026-12-01 sur le dépôt atelier, bon ; consigné dans decisions.md |
+| RD15. Il n'est pas vérifié que la racine de session vaut le `CLAUDE_PROJECT_DIR` des hooks | plugins/atelier/hooks/band.mjs:19-20 | reporté (Dette et suites du bilan : à éprouver après `/cd` ou un passage en worktree ; FIX si un écart apparaît, accord de Didier) |
+
+- Bilan de la revue : RD12 et RD13 réglés ; RD14 traité par l'essai de Didier ; RD15 reporté au bilan. Idée non retenue : ajouter PowerShell aux listes des tests existants (couvert par un test à part).
