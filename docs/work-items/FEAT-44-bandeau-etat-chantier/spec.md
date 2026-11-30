@@ -8,7 +8,7 @@ created_at: 2026-11-29
 signed_by: Opack
 signed_at: 2026-11-29
 slice_tdd: yes
-tests_commit: 
+tests_commit: 5b96999
 slice: 1
 ---
 
@@ -153,3 +153,4 @@ Dépôts jetables des tests existants (`test/helpers.mjs`) : chantier à plusieu
 <!-- Après signature : une entrée datée par modification de la spec (date, quoi, pourquoi). -->
 - 2026-11-30 : tests rouverts (gel quitté : 127c171) : OD1 et OD2 du contrôle de surapprentissage : couvrir la phase sans TDD au niveau du chantier et retirer la tranche d'un chantier clos
 - 2026-11-30 : tableau des tranches : aucun segment de tranche pour un chantier clos ou abandonné, parce que « revue du chantier · clos » est trompeur (OD2 du contrôle de surapprentissage de la tranche 1).
+- 2026-11-30 : tests regelés : 5b96999
