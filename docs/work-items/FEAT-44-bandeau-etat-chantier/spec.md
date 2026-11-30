@@ -59,8 +59,9 @@ Rien n'est tronqué : une ligne trop longue est coupée par Claude Code (SD3).
 | chantier sans spec | `pas de spec` (et pas de titre) |
 | spec en brouillon (`draft`) | `brouillon` |
 | chantier clos (`done`) ou abandonné (`abandoned`) | `clos` ou `abandonné` |
+| signé, plan attendu (FEAT, REF ou EPIC sans `plan.md`) | `à planifier` |
 | EPIC signé | `signé` |
-| signé, phase tests d'abord (`writing-tests`) | `tests d'abord` |
+| signé, phase tests d’abord (`writing-tests`) | `tests d’abord` |
 | signé, phase implémentation (`implementing`) | `implémentation` |
 | signé, sans TDD pour la tranche ou le chantier, hors revue du chantier | `implémentation sans TDD` |
 | signé, revue du chantier | aucun (le segment de tranche le dit) |
@@ -120,7 +121,7 @@ Hors périmètre :
 Chacun testable automatiquement. Penser aux cas limites : vide, doublon, hors-ligne, utilisateur non autorisé, grand volume.
 Questions si manquant : chaque critère peut-il devenir un test ? Que se passe-t-il si la liste est vide, très grande, si l'utilisateur n'a pas le droit, si le réseau tombe ? -->
 
-- [ ] AC-1 : Étant donné un chantier signé à plusieurs tranches, en tranche 2 sur 5 en phase tests d'abord, sur sa branche, quand on lance `atelier status --band`, alors la sortie JSON est une liste de deux lignes de segments : la première `atelier`, l'identifiant et le titre (ton `strong`), puis `tranche 2/5`, `tests d'abord` et la branche (ton `normal`) ; la seconde, un seul segment de ton `dim` égal à la prochaine étape de `atelier status` privée de son préfixe « Tranche 2/5 : ».
+- [ ] AC-1 : Étant donné un chantier signé à plusieurs tranches, en tranche 2 sur 5 en phase tests d’abord, sur sa branche, quand on lance `atelier status --band`, alors la sortie JSON est une liste de deux lignes de segments : la première `atelier`, l'identifiant et le titre (ton `strong`), puis `tranche 2/5`, `tests d’abord` et la branche (ton `normal`) ; la seconde, un seul segment de ton `dim` égal à la prochaine étape de `atelier status` privée de son préfixe « Tranche 2/5 : ».
 - [ ] AC-2 : Étant donné un chantier à tranche unique, quand on lance `atelier status --band`, alors aucun segment de tranche n'apparaît ; étant donné la revue du chantier, le segment de tranche est `revue du chantier` et aucun segment de phase n'apparaît ; étant donné une tranche absente du plan, le segment est `tranche N (absente du plan)`.
 - [ ] AC-3 : Étant donné chaque situation du tableau des phases (§2), quand on lance `atelier status --band`, alors le segment de phase est celui du tableau, ou absent quand le tableau le dit ; un chantier sans spec n'a pas de segment de titre.
 - [ ] AC-4 : Étant donné une branche sans chantier actif, quand on lance `atelier status --band`, alors la première ligne est faite des segments `atelier`, `aucun chantier actif` et la branche, et la seconde donne la prochaine étape.
@@ -154,3 +155,4 @@ Dépôts jetables des tests existants (`test/helpers.mjs`) : chantier à plusieu
 - 2026-11-30 : tests rouverts (gel quitté : 127c171) : OD1 et OD2 du contrôle de surapprentissage : couvrir la phase sans TDD au niveau du chantier et retirer la tranche d'un chantier clos
 - 2026-11-30 : tableau des tranches : aucun segment de tranche pour un chantier clos ou abandonné, parce que « revue du chantier · clos » est trompeur (OD2 du contrôle de surapprentissage de la tranche 1).
 - 2026-11-30 : tests regelés : 5b96999
+- 2026-11-30 : tableau des phases : ligne « signé, plan attendu → `à planifier` », parce que le bandeau annonçait « tests d’abord » avant le plan, contre la prochaine étape et `atelier list` (RD1 de la revue 1 de la tranche 1) ; apostrophe typographique dans « tests d’abord » (tableau et AC-1), comme tous les messages d'atelier (RD2).
