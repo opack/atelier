@@ -65,7 +65,7 @@ Tests d’abord : écrire les tests, vérifier qu’ils échouent, les commiter 
 
 Une ligne plus large que la fenêtre continue sur la ligne suivante : rien n’est tronqué.
 
-Il se rafraîchit au démarrage de la session et après `/clear`, à la fin de chaque tour, et après chaque appel des outils qui peuvent changer l’état (Bash, Edit, Write, MultiEdit, NotebookEdit), qu’il ait réussi ou échoué. `/atelier:status` le rafraîchit donc toujours. Il ne retarde aucun outil : il lance `atelier status --band` une fois l’outil terminé, en tâche de fond. Si la commande échoue ou dépasse 5 s, il garde son dernier état. Un changement de branche fait hors de Claude Code, dans un autre terminal, n’apparaît qu’au prochain appel d’un de ces outils, à la fin du tour ou sur `/atelier:status`.
+Il se rafraîchit au démarrage de la session et après `/clear`, à la fin de chaque tour, et après chaque appel des outils qui peuvent changer l’état (Bash, PowerShell, Edit, Write, MultiEdit, NotebookEdit), qu’il ait réussi ou échoué. `/atelier:status` le rafraîchit donc toujours. Il ne retarde aucun outil : il lance `atelier status --band` une fois l’outil terminé, en tâche de fond. Si la commande échoue ou dépasse 5 s, il garde son dernier état. Un changement de branche fait hors de Claude Code, dans un autre terminal, n’apparaît qu’au prochain appel d’un de ces outils, à la fin du tour ou sur `/atelier:status`.
 
 **Où il s’affiche** : dans le terminal et dans l’app desktop (onglet Code, session locale), à partir de la version de Claude Code indiquée dans [Garanties et limites](./limites#la-version-de-claude-code). Les fils de Projet de claude.ai n’affichent pas les bandeaux des plugins : utilisez-y `/atelier:status`.
 

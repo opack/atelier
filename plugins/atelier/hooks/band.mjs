@@ -1,7 +1,7 @@
 // Status band mod: refreshes the band state from the atelier CLI and draws it above the prompt.
 // Plain JavaScript, no import: the engine provides h and the hook context.
 
-const REFRESH_TOOLS = ['Bash', 'Edit', 'Write', 'MultiEdit', 'NotebookEdit']
+const REFRESH_TOOLS = ['Bash', 'PowerShell', 'Edit', 'Write', 'MultiEdit', 'NotebookEdit']
 const STATE_REF = { plugin: 'atelier', key: 'band' }
 const LAUNCH_REF = { plugin: 'atelier', key: 'launch' }
 const TIMEOUT_MS = 5000
@@ -16,7 +16,9 @@ async function refresh($) {
   try {
     await $.state.set(LAUNCH_REF, token)
     const cwd = await $.session.root()
-    const result = await $.process.run(['node', `${$.plugin.root}/bin/atelier`, 'status', '--band'], { cwd, timeoutMs: TIMEOUT_MS })
+    // The engine gives hook variables to hooks only: name the project the hooks read.
+    const env = { CLAUDE_PROJECT_DIR: cwd }
+    const result = await $.process.run(['node', `${$.plugin.root}/bin/atelier`, 'status', '--band'], { cwd, env, timeoutMs: TIMEOUT_MS })
     if (result.exitCode !== 0) return
     const lines = JSON.parse(result.stdout)
     if (!Array.isArray(lines)) return
