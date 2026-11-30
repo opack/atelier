@@ -10,7 +10,7 @@ signed_at: 2026-11-30
 rel_parent: EPIC-14
 branch: feat/FEAT-46-chantier-actif-pointeur
 slice_tdd: yes
-tests_commit: 
+tests_commit: 6923964
 slice: 4
 slice_base: 4e911dcfcda14d2da32e471ad5d2098ae2bbdec5
 ---
