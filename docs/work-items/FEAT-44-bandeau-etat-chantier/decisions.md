@@ -45,3 +45,8 @@ Une décision qui dépasse le chantier (choix de lib, convention, architecture) 
 - OB1 corrigé : toute phase `none` d'un chantier signé, hors EPIC et revue du chantier, donne « implémentation sans TDD » (le chantier entier sans TDD était oublié) ; OD1 : test ajouté après réouverture.
 - OD2 corrigé par amendement : pas de segment de tranche pour un chantier clos ou abandonné.
 - OD3 reporté à EPIC-14 : fabriquer « tranche N/M » en mettant en minuscules le libellé « Tranche N/M », et retirer le préfixe par comparaison de chaîne, ne tiendra pas à la traduction ; il faudra un libellé dédié, ou une prochaine étape rendue sans préfixe par `nextStep`.
+
+## 2026-11-30 : la tranche 1 sera retouchée après la fusion de FEAT-46
+- Contexte : FEAT-46 (pointeur de chantier actif) supprime la déduction par les commits (`workItemSource: commits`), ajoute les sources `pointer` et `header` (repli par `branch:`) et la liste `candidates` (plusieurs candidats, aucun chantier actif). Question de Didier avant de valider la tranche 1.
+- Écarté : attendre FEAT-46 pour valider la tranche 1, parce que la tranche 2 (le mod) n'en dépend pas et que la retouche est petite.
+- Conséquence : après fusion de main post-FEAT-46 dans la branche, et avant la revue du chantier : amendement d'AC-4 et AC-5 (mention du repli `header` à la place de « (déduit) », « plusieurs chantiers candidats » avec `/atelier:use`), tests et retouche de `lib/band.mjs`. Si FEAT-44 fusionne d'abord, prévenir le fil de FEAT-46 qu'il doit l'absorber.
