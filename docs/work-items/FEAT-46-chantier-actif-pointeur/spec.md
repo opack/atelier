@@ -2,11 +2,11 @@
 id: FEAT-46
 type: FEAT
 title: Chantier actif par pointeur
-status: draft
+status: signed
 tdd: yes
 created_at: 2026-11-30
-signed_by:
-signed_at:
+signed_by: Opack
+signed_at: 2026-11-30
 rel_parent: EPIC-14
 branch: feat/FEAT-46-chantier-actif-pointeur
 ---
