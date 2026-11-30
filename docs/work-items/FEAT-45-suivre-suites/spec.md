@@ -9,7 +9,7 @@ signed_by: Opack
 signed_at: 2026-11-29
 rel_depends_on: FIX-42
 slice_tdd: yes
-tests_commit: af287ff
+tests_commit: 
 slice: 2
 slice_base: 274adcb59aa0566dc4cd4f4180b94703bac5d909
 ---
@@ -104,3 +104,4 @@ Cas réels pour la migration : bilans de FIX-20 (cinq suites, dont le commentair
 <!-- Après signature : une entrée datée par modification de la spec (date, quoi, pourquoi). -->
 - 2026-11-30 : tests rouverts (gel quitté : 1616c14) : le test REF-34 AC-3 de vocabulary.test.mjs doit accueillir la clé followUps (avec le marqueur de date, OD3), et des cas manquent pour OD1, OD2 et OD5 (OD7)
 - 2026-11-30 : tests regelés : a615d9c
+- 2026-11-30 : tests rouverts (gel quitté : af287ff) : OD9 (texte libre dans « Suites »), OD10 (fermeture mal formée à la clôture), OD11 (conseil de fusion quand le chantier d'origine est ici sans bilan), OD13 (clôture d'un autre type que FEAT)
