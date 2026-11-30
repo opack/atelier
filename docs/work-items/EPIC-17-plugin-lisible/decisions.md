@@ -51,3 +51,13 @@ Une décision qui dépasse le chantier (choix de lib, convention, architecture) 
 - Contexte : TEC-37 remplace `CA-n` et `V-n` par `AC-n` dans tout le dépôt ; la spec et le plan de cet EPIC sont migrés (entrée datée dans leurs « Amendements »), ce journal garde ses `CA-n`.
 - Décision : les templates `spec-tec.md` (section Vérification) et `spec-ref.md` (section Critère de fin) demandent des critères `AC-n` dès TEC-37 (tranche 3), soit la partie templates de CA-6, désormais AC-6 de la spec.
 - Conséquence : le lot 3 ne garde de CA-6 que l'exigence de `check-spec` pour TEC et REF, en `AC-n`.
+
+## 2026-11-29 : les lots 3 (FIX-42) et 4 (FEAT-43) tournent en parallèle
+- Contexte : le plan les enchaînait parce que tous deux touchent `agents/reviewer.md`. Après TEC-37, TEC-39 et REF-41, le lot 3 se réduisait à trois points et ne partageait avec le lot 4 que quelques lignes de `reviewer.md`. Accord de Didier le 2026-11-29. Point RD13 de la revue de FEAT-43, reporté ici.
+- Écarté : l'enchaînement prévu, parce qu'il retardait la fin d'EPIC-17, qui bloque EPIC-14, pour éviter un conflit de quelques lignes.
+- Conséquence : le second fusionné (FEAT-43) a refusionné `main` et résolu `agents/reviewer.md` et `plugin.json` : les deux visaient 0.12.0, FEAT-43 a pris 0.13.0.
+
+## 2026-11-30 : l'AC-4 est tenu dans l'esprit de RD21 de FIX-42, sans amender la spec
+- Contexte : l'AC-4 dit qu'un fichier déjà au-delà de 400 lignes avant la tranche « ne déclenche pas de remarque à chaque tranche ». FIX-42 (RD21) signale une tranche qui fait grossir un tel fichier, et seulement elle : un fichier trop long que la tranche ne touche pas, ou ne fait pas grossir, ne déclenche rien.
+- Écarté : appliquer l'AC-4 à la lettre, parce qu'un fichier déjà trop long pourrait alors grossir sans fin sans que personne le signale, à l'opposé de la vision de l'EPIC. Écarté aussi : amender la spec à la clôture, parce que l'intention de l'AC-4 (pas de remarque répétée sur un fichier qu'on ne fait pas grossir) est tenue.
+- Conséquence : le bilan donne l'AC-4 tenu avec cet écart.
