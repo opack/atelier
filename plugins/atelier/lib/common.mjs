@@ -47,9 +47,11 @@ export function parseFrontMatter(text) {
   }
   const data = {}
   for (const line of match[1].split(/\r?\n/)) {
-    const keyValue = line.match(/^([A-Za-z_][\w-]*):\s*(.*?)\s*(#.*)?$/)
+    // As in YAML, `#` opens a comment only at the start of the value or after a space:
+    // `branch: fix/#12-x` keeps its `#`.
+    const keyValue = line.match(/^([A-Za-z_][\w-]*):\s*(.*?)\s*$/)
     if (keyValue) {
-      data[keyValue[1]] = keyValue[2].replace(/^["']|["']$/g, '')
+      data[keyValue[1]] = keyValue[2].replace(/(^|\s+)#.*$/, '').replace(/^["']|["']$/g, '')
     }
   }
   return { data, body: text.slice(match[0].length) }
