@@ -62,3 +62,39 @@ RD1, RD2 et RD8 de la revue de la tranche 1 vérifiés : traités par les tests 
 | RD10. Prédicat « HEAD détachée » écrit deux fois | `plugins/atelier/lib/cli/next-step.mjs`, `lib/pointer.mjs` | reporté (tranche 3) : prédicat pur partagé, réutilisé par la décision de `use` |
 
 - Bilan de la revue : aucun bloquant ; 2 points reportés à la tranche 3, où `use` a besoin du même cas.
+
+## Revue 1 : tranche 3 : 2026-11-30
+- Commit revu : 0e00f9d
+- Base : 07772e9
+
+RD5, RD9, RD10 (revues précédentes) et OD12 vérifiés : traités dans cette tranche.
+
+### Bloquant
+| Point | Fichier | Traitement |
+|---|---|---|
+| Aucun | | |
+
+### À discuter
+| Point | Fichier | Traitement |
+|---|---|---|
+| RD11. Une branche dont le nom contient `#` ne peut jamais être rattachée (le lecteur d'en-tête prend tout `#` pour un commentaire) | `plugins/atelier/lib/common.mjs` (`parseFrontMatter`) | corrigé (4a1fa30) : `#` n'ouvre un commentaire qu'en début de valeur ou après une espace, comme en YAML ; tests rouverts et regelés (ab12849) |
+| RD12. La ligne « commite la spec » compare au disque, pas à la version commitée | `plugins/atelier/lib/cli/pointer-use.mjs` | reporté (tranche 5) : la skill `/atelier:use` décide du commit d'après `git status` de la spec |
+
+- Bilan de la revue : aucun bloquant ; RD11 corrigé, RD12 reporté à la tranche 5.
+
+## Revue 2 : tranche 3 : 2026-11-30
+- Commit revu : 4a1fa30
+- Base : 0e00f9d
+- Corrections depuis la revue 1 : 4a1fa30
+
+### Bloquant
+| Point | Fichier | Traitement |
+|---|---|---|
+| Aucun | | |
+
+### À discuter
+| Point | Fichier | Traitement |
+|---|---|---|
+| Aucun | | |
+
+- Bilan de la revue : RD11 vérifié ; aucune différence de lecture sur les 61 en-têtes du dépôt. Idée hors chantier : une valeur entre guillemets contenant ` #` reste coupée (`title: "Issue #12"`), YAML la garderait.
