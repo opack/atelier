@@ -10,7 +10,7 @@ signed_at: 2026-11-30
 rel_parent: EPIC-14
 branch: feat/FEAT-46-chantier-actif-pointeur
 slice_tdd: yes
-tests_commit: 08eddea
+tests_commit: 
 slice: 1
 ---
 
@@ -146,3 +146,4 @@ Dépôts jetables des tests (`helpers.mjs`) : branches nommées avec et sans ide
 ## Amendements
 <!-- Après signature : une entrée datée par modification de la spec (date, quoi, pourquoi). -->
 - 2026-11-30 : relecture de la spec signée par /code-review, avant les tests de la tranche 1 : chantier clos désigné par le pointeur seulement, et `/atelier:close` lance `atelier use` au départ (plusieurs chantiers clos déclarent souvent la même branche) ; `plan` et `close` commitent et poussent `branch:` quand il change ; le repli ignore les EPIC sans branche d'intégration (sinon candidats sur `dev` pendant toute leur vie) ; un chantier clos désigné ne bloque pas `use` ; AC-5 nomme les fonctions retirées ; domaine `pointer` dès le départ (decisions.md). AC-3, AC-5, AC-8, AC-16, AC-18 modifiés.
+- 2026-11-30 : tests rouverts (gel quitté : 08eddea) : résolution : chantier clos pointé avec candidats, HEAD détachée, tests unitaires de resolveActiveWorkItem (OD6)
