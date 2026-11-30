@@ -4,7 +4,7 @@ import { existsSync, readFileSync } from 'node:fs'
 import { join } from 'node:path'
 import { FIXED_NAMES } from '../common.mjs'
 import { followUpJson, followUpLines, openFollowUps } from '../follow-ups.mjs'
-import { followUpReference, parseRelations, statusHere } from '../relations.mjs'
+import { followUpCiters, statusHere } from '../relations.mjs'
 import { findProjectRoot, requireConfig } from './common.mjs'
 import { workItemIndex } from './relations.mjs'
 
@@ -13,7 +13,6 @@ export function commandFollowUps(argumentList) {
   const config = requireConfig(projectRoot)
   const index = workItemIndex(projectRoot, config)
   const origins = []
-  const citers = []
   for (const entry of index.values()) {
     if (statusHere(entry) === 'done' && entry.herePath) {
       const reportPath = join(entry.herePath, FIXED_NAMES.report)
@@ -21,18 +20,8 @@ export function commandFollowUps(argumentList) {
         origins.push({ id: entry.id, doneAt: String(entry.here.done_at ?? ''), reportText: readFileSync(reportPath, 'utf8') })
       }
     }
-    const versions = [...(entry.here ? [entry.here] : []), ...entry.branches.map((branch) => branch.data)]
-    const references = versions.flatMap((data) => parseRelations(data).origin.map(followUpReference).filter(Boolean))
-    if (references.length) {
-      citers.push({
-        id: entry.id,
-        status: statusHere(entry),
-        branches: entry.here ? [] : entry.branches.map((branch) => branch.branch),
-        references,
-      })
-    }
   }
-  const followUps = openFollowUps(origins, citers)
+  const followUps = openFollowUps(origins, followUpCiters(index))
   if (argumentList.includes('--json')) {
     console.log(JSON.stringify(followUps.map(followUpJson), null, 2))
   } else if (!followUps.length) {

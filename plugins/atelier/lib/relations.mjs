@@ -125,6 +125,18 @@ export function describeRelation(index, id) {
   }
 }
 
+// Follow-up references [<ID>, F<n>] cited in `rel_origin`, in all the known versions of an entry.
+export function followUpReferencesOf(entry) {
+  return versions(entry).flatMap((data) => parseRelations(data).origin.map(followUpReference).filter(Boolean))
+}
+
+// Work items citing at least one follow-up: [{ ...describeRelation(index, id), references }].
+export function followUpCiters(index) {
+  return [...index.values()]
+    .map((entry) => ({ ...describeRelation(index, entry.id), references: followUpReferencesOf(entry) }))
+    .filter((citer) => citer.references.length)
+}
+
 // A cycle through `id` following `relation`, as a list of ids starting and ending with `id`, or
 // null. `ownLinks` replaces the links of `id` found in the index.
 function findCycle(index, id, ownLinks, relation) {

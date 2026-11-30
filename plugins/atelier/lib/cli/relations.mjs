@@ -13,7 +13,7 @@ import {
   childrenOf,
   describeRelation,
   hasRelations,
-  followUpReference,
+  followUpReferencesOf,
   parseRelations,
 } from '../relations.mjs'
 import { gitOutput, gitRaw } from './common.mjs'
@@ -102,7 +102,7 @@ export function workItemIndex(projectRoot, config, current = null) {
 // the current tree: Map id → ids; a work item without a readable report is left out.
 export function citedFollowUps(index, data) {
   const reports = new Map()
-  for (const [id] of parseRelations(data).origin.map(followUpReference).filter(Boolean)) {
+  for (const [id] of followUpReferencesOf({ here: data, branches: [] })) {
     const path = index.get(id)?.herePath
     const reportPath = path ? join(path, FIXED_NAMES.report) : null
     if (reportPath && existsSync(reportPath)) {
