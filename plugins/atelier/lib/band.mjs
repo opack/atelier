@@ -1,6 +1,7 @@
 // Lines of the status band: a pure transformation of the summary of `atelier status --json` into
 // lines of { text, tone } segments. The consumer joins the segments of a line.
 
+import { needsPlan } from './next-step.mjs'
 import { sliceLabel } from './slices.mjs'
 
 const segment = (text, tone) => ({ text, tone })
@@ -13,16 +14,16 @@ function sliceSegment(workItem) {
 }
 
 function phaseSegment(workItem) {
-  const { status, type, testDrivenPhase, slice } = workItem
+  const { status, type, testDrivenPhase, slice, files } = workItem
   if (testDrivenPhase === null || testDrivenPhase === undefined) return 'pas de spec'
   if (status === 'done') return 'clos'
   if (status === 'abandoned') return 'abandonné'
   if (status !== 'signed') return 'brouillon'
+  if (needsPlan(type, files ?? [])) return 'à planifier'
   if (String(type).toUpperCase() === 'EPIC') return 'signé'
   if (slice === 'chantier') return null
-  if (testDrivenPhase === 'writing-tests') return 'tests d\'abord'
+  if (testDrivenPhase === 'writing-tests') return 'tests d’abord'
   if (testDrivenPhase === 'implementing') return 'implémentation'
-  if (testDrivenPhase !== 'none') return null
   return 'implémentation sans TDD'
 }
 
