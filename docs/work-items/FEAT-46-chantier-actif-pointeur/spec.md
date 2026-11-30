@@ -151,3 +151,4 @@ Dépôts jetables des tests (`helpers.mjs`) : branches nommées avec et sans ide
 - 2026-11-30 : tests regelés : 839e14e
 - 2026-11-30 : tests rouverts (gel quitté : daa80d38b71fc98a415f1d046d34358fec03cc24) : revue 1 RD2 et RD8 : test REF-41 AC-4 qui passe à vide, titres des tests FEAT-4 AC-6 et FEAT-46 AC-19 périmés
 - 2026-11-30 : tests regelés : f895ac1
+- 2026-11-30 : tests rouverts (gel quitté : 07772e9e2ced5ce0855742f9e2c1dfbdc59dd028) : revue 1 RD5 : tests de HEAD détachée regroupés et réétiquetés
