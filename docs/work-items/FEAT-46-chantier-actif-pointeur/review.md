@@ -177,3 +177,44 @@ RD12 (tranche 3) et OD23 (tranche 4) vérifiés : traités dans cette tranche.
 | RD26. Hook de démarrage incomplet dans la référence (HEAD détachée, entrées invalides) | `site/reference/configuration.md` | corrigé (85629cf) |
 
 - Bilan de la revue : RD16 à RD23 vérifiés ; 3 points nouveaux corrigés (une ligne chacun, sans relance).
+
+## Revue 1 : chantier : 2026-11-30
+- Commit revu : 522ce58
+- Base : 9908034
+
+Tous les reports des tranches ont un traitement final vérifié. AC-1 à AC-15, AC-18 et AC-19 couverts par des tests étiquetés ; AC-16 et AC-17 vérifiés par la revue et le build.
+
+### Bloquant
+| Point | Fichier | Traitement |
+|---|---|---|
+| Aucun | | |
+
+### À discuter
+| Point | Fichier | Traitement |
+|---|---|---|
+| RD27. `atelier use` sensible à la casse de l'identifiant, refus « absent » faux | `plugins/atelier/lib/cli/pointer-use.mjs` | corrigé (3db7347), test ajouté |
+| RD28. Code sans appelant : `workItemIdFromText`, exports `DETACHED_HEAD` et `UNKNOWN_BRANCH` | `plugins/atelier/lib/identifiers.mjs`, `lib/pointer.mjs` | corrigé (3db7347) pour les exports ; `workItemIdFromText` reporté (« Dette et suites » du bilan, avec la scission de `test/helpers.mjs`) |
+| RD29. `/atelier:close` sur une branche partagée : `baseBranch` relue après `set-status done` | `plugins/atelier/skills/close/SKILL.md` | corrigé (3db7347) : la `baseBranch` lue au §1 |
+| RD30. Refus « clos » sans rappel des candidats de la branche | `plugins/atelier/lib/write-guard.mjs` | reporté (« Dette et suites » du bilan) : la spec fixe ce message |
+| RD31. Textes encore sur l'ancienne règle ou imprécis (garde, site, README) | `lib/write-guard.mjs`, `site/fondations/chantier.md`, `site/reference/limites.md`, `README.md` | corrigé (3db7347) |
+| RD32. Q1 à Q5 sans réponse consignée | `decisions.md` | corrigé (3db7347) |
+
+- Bilan de la revue : aucun bloquant ; 5 points corrigés, 2 reportés au bilan.
+
+## Revue 2 : chantier : 2026-11-30
+- Commit revu : 3db7347
+- Base : 522ce58
+- Corrections depuis la revue 1 : 3db7347
+
+### Bloquant
+| Point | Fichier | Traitement |
+|---|---|---|
+| Aucun | | |
+
+### À discuter
+| Point | Fichier | Traitement |
+|---|---|---|
+| RD33. Commentaire de `use` : « même règle que path et open » inexact (slug accepté) | `plugins/atelier/lib/cli/pointer-use.mjs` | corrigé (04c8be4) : commentaire exact |
+| RD34. `[<ID>]` du commit `use branch` repris tel que tapé | `plugins/atelier/skills/use/SKILL.md` | corrigé (04c8be4) : forme affichée par `atelier use` |
+
+- Bilan de la revue : RD27 à RD32 vérifiés ; 2 points d'une ligne corrigés sans relance.
