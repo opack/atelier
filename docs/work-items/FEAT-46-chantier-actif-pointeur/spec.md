@@ -165,3 +165,4 @@ Dépôts jetables des tests (`helpers.mjs`) : branches nommées avec et sans ide
 - 2026-11-30 : tests rouverts (gel quitté : 7b57558) : revue tranche 4 RD13 et RD14 : titres de tests FEAT-35 sur l'ancienne règle, règle 1 sans test qui discrimine le nom de la branche courante
 - 2026-11-30 : tests regelés : cefe1b8
 - 2026-11-30 : AC-20 ajouté, bandeau d’état adapté au pointeur : FEAT-44 (fusionné avant FEAT-46, décision Didier) suppose encore la source « commits » ; plus de mention de source, segment d’avertissement pour plusieurs candidats. Accord Didier le 2026-12-01.
+- 2026-11-30 : tests rouverts (gel quitté : 7e2db984572c2e120758ca94553105565282bb97) : AC-20 : bandeau d’état adapté au pointeur, test FEAT-44 AC-5 retiré
