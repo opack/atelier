@@ -73,3 +73,20 @@ Traitement d'un point, la cellule commence par l'un de ces mots-clés : corrigé
 | RD8. Entrée de decisions.md datée du lendemain | docs/work-items/FEAT-45-suivre-suites/decisions.md:50 | écarté : écrite le 2026-12-01 à 0 h, heure de Paris (fuseau de Didier) ; la date est juste |
 
 - Bilan de la revue : aucun bloquant, 712/712 verts ; RD6 (tranche 2) réglé : message dédié aux lignes sans marqueur. Idée : l'exemple de fermeture du message RD6 ne montre que « faite ».
+
+## Revue 2 : tranche 3 : 2026-12-01
+- Commit revu : 037a01e
+- Base : 499894e (slice_base)
+- Corrections depuis la revue 1 : 8317034
+
+### Bloquant
+| Point | Fichier | Traitement |
+|---|---|---|
+| Aucun | | |
+
+### À discuter
+| Point | Fichier | Traitement |
+|---|---|---|
+| Aucun | | |
+
+- Bilan de la revue : RD7 vérifié et réglé, comportement inchangé, 712/712 verts. Idées : une variante de followUpReferencesOf qui prend un seul en-tête éviterait l'entrée factice de citedFollowUps ; followUpCiters n'a pas de test pur (couvert par les tests d'AC-5).
