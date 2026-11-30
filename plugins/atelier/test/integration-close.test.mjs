@@ -2,6 +2,7 @@ import assert from 'node:assert/strict'
 import { describe, it } from 'node:test'
 import { nextStep } from '../lib/next-step.mjs'
 import { assertLine, atelierRun, commit, commitFiles, epicPlan, git, headOf, makeRepository, setHeader, writeWorkItem } from './helpers.mjs'
+import { pointTo } from './helpers.mjs'
 
 const EPIC_BRANCH = 'epic/EPIC-1-x'
 
@@ -12,6 +13,7 @@ function epicRepository(option = 'yes') {
   writeWorkItem(directory, { id: 'EPIC-1', relations: { integration_branch: option }, files: epicPlan })
   git(directory, 'add', '-A')
   commit(directory, 'docs(work-items): [EPIC-1] plan')
+  pointTo(directory, 'EPIC-1') // as /atelier:new would
   return directory
 }
 

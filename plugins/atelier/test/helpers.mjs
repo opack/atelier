@@ -1,6 +1,6 @@
 import assert from 'node:assert/strict'
 import { execFileSync, spawnSync } from 'node:child_process'
-import { mkdirSync, mkdtempSync, readFileSync, readdirSync, rmSync, writeFileSync } from 'node:fs'
+import { existsSync, mkdirSync, mkdtempSync, readFileSync, readdirSync, rmSync, writeFileSync } from 'node:fs'
 import { tmpdir } from 'node:os'
 import path, { join } from 'node:path'
 import { after } from 'node:test'
@@ -83,7 +83,12 @@ function workItemDirectoryOf(directory, id) {
 }
 
 // Writes `docs/work-items/<id>-x/spec.md` (and the extra `files`), returns the spec path.
+// Off main in git, the spec declares the current branch (`branch:`) unless it sets `branch` (empty: none).
 function writeWorkItem(directory, { files = {}, ...spec }) {
+  const current = spawnSync('git', ['rev-parse', '--abbrev-ref', 'HEAD'], { cwd: directory, encoding: 'utf8' }).stdout?.trim()
+  if (current && !['main', 'HEAD'].includes(current) && !('branch' in (spec.relations ?? {}))) {
+    spec = { ...spec, relations: { ...spec.relations, branch: current } }
+  }
   const workItemDirectory = workItemDirectoryOf(directory, spec.id)
   mkdirSync(workItemDirectory, { recursive: true })
   writeFileSync(join(workItemDirectory, 'spec.md'), specText(spec))
@@ -107,6 +112,7 @@ function makeWorkItemsRepository({ main = [], branches = {}, checkout = 'main' }
     commit(directory, `docs(work-items): [${workItemIdFromText(branch)}] spec`)
   }
   git(directory, 'switch', '-q', checkout)
+  if (workItemIdFromText(checkout)) pointTo(directory, workItemIdFromText(checkout)) // as /atelier:use would
   return directory
 }
 
@@ -157,6 +163,7 @@ function makeSlicedRepository({ id = 'FEAT-20', tdd = 'yes', plan = threeSlices,
   writeWorkItem(directory, { id, tdd, relations: header, files: plan === null ? {} : { 'plan.md': plan } })
   git(directory, 'add', '-A')
   commit(directory, `docs(work-items): [${id}] spec`)
+  pointTo(directory, id) // as /atelier:new would
   return directory
 }
 
@@ -380,4 +387,14 @@ function mjsFiles(directory) {
   })
 }
 
-export { mjsFiles }
+export { mjsFiles, pointTo }
+
+// Points the current branch (or `branch`) at work item `id` in `.atelier/pointer.json`, kept out of git.
+function pointTo(directory, id, branch = git(directory, 'rev-parse', '--abbrev-ref', 'HEAD').trim()) {
+  const exclude = join(path.resolve(directory, git(directory, 'rev-parse', '--git-common-dir').trim()), 'info', 'exclude')
+  writeFileSync(exclude, '.atelier/\n', { flag: 'a' })
+  const pointerPath = join(directory, '.atelier', 'pointer.json')
+  mkdirSync(path.dirname(pointerPath), { recursive: true })
+  const entries = existsSync(pointerPath) ? JSON.parse(readFileSync(pointerPath, 'utf8')) : {}
+  writeFileSync(pointerPath, JSON.stringify({ ...entries, [branch]: id }))
+}
