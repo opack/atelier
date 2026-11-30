@@ -81,6 +81,6 @@ Suites traitées ici : FIX-42 F3 (AC-4, `decisions.md` 2026-11-30) et FEAT-43 F2
 
 EPIC sans branche d'intégration : pas de revue d'ensemble ; chaque enfant a eu la sienne.
 
-- Verdict :
-- Validé par :
-- Date :
+- Verdict : accepté
+- Validé par : Didier
+- Date : 2026-11-30
