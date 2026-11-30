@@ -10,7 +10,7 @@ signed_at: 2026-11-30
 rel_parent: EPIC-14
 branch: feat/FEAT-46-chantier-actif-pointeur
 slice_tdd: yes
-tests_commit: 
+tests_commit: ab12849
 slice: 3
 slice_base: 07772e9e2ced5ce0855742f9e2c1dfbdc59dd028
 ---
@@ -156,3 +156,4 @@ Dépôts jetables des tests (`helpers.mjs`) : branches nommées avec et sans ide
 - 2026-11-30 : tests rouverts (gel quitté : 3145093) : contrôle de la tranche 3, OB2 et OD20 : nom de branche qui ne se relit pas dans branch:, refus de changement quand le chantier quitté est actif par le repli
 - 2026-11-30 : tests regelés : 7011b11
 - 2026-11-30 : tests rouverts (gel quitté : 7011b11) : revue tranche 3 RD11 : # collé à une valeur d'en-tête n'est plus un commentaire, le test OB2 vise une quote finale
+- 2026-11-30 : tests regelés : ab12849
