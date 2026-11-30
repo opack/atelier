@@ -61,6 +61,16 @@ describe('atelier use: pointer and branch header written', () => {
     assert.deepEqual(JSON.parse(pointerOf(directory)), { autre: 'FEAT-9', dev: 'FEAT-2' })
   })
 
+  it('dit quand branch: change, pour que la skill sache s’il faut commiter la spec [FEAT-46 AC-7]', () => {
+    const directory = repositoryOn('dev', { main: [{ id: 'FEAT-1' }] })
+    const first = use(directory, 'FEAT-1')
+    assert.equal(first.status, 0, first.output)
+    assert.match(first.output, /branch: dev/)
+    const again = use(directory, 'FEAT-1')
+    assert.equal(again.status, 0, again.output)
+    assert.doesNotMatch(again.output, /branch:/)
+  })
+
   it('réécrit un pointeur illisible en pointeur valide [FEAT-46 AC-19]', () => {
     const directory = repositoryOn('dev', { main: [{ id: 'FEAT-1' }] })
     pointTo(directory, 'FEAT-1')
@@ -101,6 +111,19 @@ describe('atelier use: refusals', () => {
     git(directory, 'checkout', '--', 'src/app.js')
     writeFileSync(join(directory, 'src', 'new.js'), 'export const b = 1\n')
     assertRefused(directory, 'FEAT-2', /non commit/)
+  })
+
+  it('refuse aussi de quitter avec du code non commité un chantier actif par le repli [FEAT-46 AC-8]', () => {
+    const directory = repositoryOn('dev', { main: [{ id: 'FEAT-2' }], own: [{ id: 'FEAT-1' }] })
+    const code = withCodeFile(directory)
+    assert.equal(activeOf(directory), 'FEAT-1')
+    writeFileSync(code, 'export const a = 2\n')
+    assertRefused(directory, 'FEAT-2', /non commit/)
+  })
+
+  it('refuse une branche dont le nom ne se relirait pas dans branch: [FEAT-46 AC-7, AC-8]', () => {
+    const directory = repositoryOn('fix/#12-login', { main: [{ id: 'FEAT-1' }] })
+    assertRefused(directory, 'FEAT-1', /fix\/#12-login/)
   })
 
   it('ne bloque pas : modifications dans freePaths ou dans les chantiers, aucun chantier actif, chantier clos désigné, même chantier [FEAT-46 AC-8]', () => {
