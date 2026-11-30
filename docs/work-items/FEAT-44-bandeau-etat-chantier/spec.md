@@ -8,7 +8,7 @@ created_at: 2026-11-29
 signed_by: Opack
 signed_at: 2026-11-29
 slice_tdd: yes
-tests_commit: 5b96999
+tests_commit: 
 slice: 1
 ---
 
@@ -156,3 +156,4 @@ Dépôts jetables des tests existants (`test/helpers.mjs`) : chantier à plusieu
 - 2026-11-30 : tableau des tranches : aucun segment de tranche pour un chantier clos ou abandonné, parce que « revue du chantier · clos » est trompeur (OD2 du contrôle de surapprentissage de la tranche 1).
 - 2026-11-30 : tests regelés : 5b96999
 - 2026-11-30 : tableau des phases : ligne « signé, plan attendu → `à planifier` », parce que le bandeau annonçait « tests d’abord » avant le plan, contre la prochaine étape et `atelier list` (RD1 de la revue 1 de la tranche 1) ; apostrophe typographique dans « tests d’abord » (tableau et AC-1), comme tous les messages d'atelier (RD2).
+- 2026-11-30 : tests rouverts (gel quitté : 5b96999) : RD1 et RD2 de la revue 1 de la tranche 1 : phase « à planifier » et apostrophe typographique (spec amendée be76a34)
