@@ -3,7 +3,7 @@ id: FEAT-46
 type: FEAT
 title: Chantier actif par pointeur
 status: draft
-tdd:                 # yes | no : décision humaine, obligatoire avant signature
+tdd: yes
 created_at: 2026-11-30
 signed_by:
 signed_at:
