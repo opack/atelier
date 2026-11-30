@@ -17,6 +17,25 @@ Traitement d'un point, la cellule commence par l'un de ces mots-clés : corrigé
 ### À discuter
 | Point | Fichier | Traitement |
 |---|---|---|
-| RD1. Éléments de « Suites » ignorés sans signal (` - F1` à un espace, `+ F1`, `1. F1`, fermeture numérotée) | plugins/atelier/lib/follow-ups.mjs:11, :55, :65 | reporté (tranche 2) : une seule expression de marqueur de liste (`-`, `*`, `+`, `1.`, `1)`, 0 ou 1 espace) partagée par les trois formes, et le parseur rend les éléments sans `Fn` pour que `close-check` les refuse sans relire la section ; les 4 cas entrent dans les tests de la tranche 2 (accord de Didier, 2026-11-30) |
+| RD1. Éléments de « Suites » ignorés sans signal (` - F1` à un espace, `+ F1`, `1. F1`, fermeture numérotée) | plugins/atelier/lib/follow-ups.mjs:11, :55, :65 | corrigé (418ad12), reporté de la tranche 2 : une seule expression de marqueur de liste (`-`, `*`, `+`, `1.`, `1)`, 0 ou 1 espace) partagée par les trois formes, et le parseur rend les éléments sans `Fn` pour que `close-check` les refuse sans relire la section ; les 4 cas entrent dans les tests de la tranche 2 (accord de Didier, 2026-11-30) |
 
 - Bilan de la revue : aucun bloquant, 679/679 verts ; RD1 reporté à la tranche 2, où `close-check` a besoin des éléments sans `Fn`. Idées à reprendre en tranche 2 : refuser une suite au texte vide (`- F1 :`), détecter un commentaire HTML non refermé dans tout le bilan (il masque la section), paragraphe libre qui termine la liste, seconde fermeture contradictoire signalée, séparateur `* * *` dans la section, clés de `KIND_BY_KEYWORD` en minuscules.
+
+## Revue 1 : tranche 2 : 2026-11-30
+- Commit revu : 418ad12
+- Base : 274adcb (slice_base)
+
+### Bloquant
+| Point | Fichier | Traitement |
+|---|---|---|
+| Aucun | | |
+
+### À discuter
+| Point | Fichier | Traitement |
+|---|---|---|
+| RD2. Lignes avalées sans signal dans « Suites » : `F2 : …` ou fermeture sans marqueur sous une suite, bloc de code non refermé | plugins/atelier/lib/follow-ups.mjs:85, plugins/atelier/lib/common.mjs:54 | |
+| RD3. Le refus de clôture renvoie vers /atelier:review quand seul le bilan est fautif | plugins/atelier/lib/cli/close.mjs:65 | |
+| RD4. helpers.mjs : commentaire de writeWorkItem séparé de sa fonction, export defaultReport inutilisé | plugins/atelier/test/helpers.mjs:85 | |
+| RD5. Forme de l'identifiant de chantier recopiée dans le motif de référence `<ID>/Fn` | plugins/atelier/lib/relations.mjs:14 | |
+
+- Bilan de la revue : aucun bloquant, 704/704 verts, RD1 (tranche 1) réglé : une seule expression de marqueur, éléments sans Fn rendus et refusés à la clôture. Corrections retenues par Didier : RD2, RD3 et RD4 avec réouverture des tests, RD5 sans test. Idées : seconde fermeture contradictoire non signalée (choix de la tranche 1) ; regrouper les deux blocs « close-check lit le bilan » de follow-ups-checks.test.mjs si le fichier est retouché ; un bilan cité deux fois est lu deux fois par citedFollowUps (négligeable).
