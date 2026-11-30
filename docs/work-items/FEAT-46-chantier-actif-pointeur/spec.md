@@ -10,7 +10,7 @@ signed_at: 2026-11-30
 rel_parent: EPIC-14
 branch: feat/FEAT-46-chantier-actif-pointeur
 slice_tdd: 
-tests_commit: 
+tests_commit: 928285e
 slice: chantier
 slice_base: 7e2db984572c2e120758ca94553105565282bb97
 last_slice: 5
@@ -166,3 +166,4 @@ Dépôts jetables des tests (`helpers.mjs`) : branches nommées avec et sans ide
 - 2026-11-30 : tests regelés : cefe1b8
 - 2026-11-30 : AC-20 ajouté, bandeau d’état adapté au pointeur : FEAT-44 (fusionné avant FEAT-46, décision Didier) suppose encore la source « commits » ; plus de mention de source, segment d’avertissement pour plusieurs candidats. Accord Didier le 2026-12-01.
 - 2026-11-30 : tests rouverts (gel quitté : 7e2db984572c2e120758ca94553105565282bb97) : AC-20 : bandeau d’état adapté au pointeur, test FEAT-44 AC-5 retiré
+- 2026-11-30 : tests regelés : 928285e
