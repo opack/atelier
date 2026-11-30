@@ -10,7 +10,7 @@ signed_at: 2026-11-30
 rel_parent: EPIC-14
 branch: feat/FEAT-46-chantier-actif-pointeur
 slice_tdd: yes
-tests_commit: 
+tests_commit: f895ac1
 slice: 2
 slice_base: daa80d38b71fc98a415f1d046d34358fec03cc24
 ---
@@ -150,3 +150,4 @@ Dépôts jetables des tests (`helpers.mjs`) : branches nommées avec et sans ide
 - 2026-11-30 : tests rouverts (gel quitté : 08eddea) : résolution : chantier clos pointé avec candidats, HEAD détachée, tests unitaires de resolveActiveWorkItem (OD6)
 - 2026-11-30 : tests regelés : 839e14e
 - 2026-11-30 : tests rouverts (gel quitté : daa80d38b71fc98a415f1d046d34358fec03cc24) : revue 1 RD2 et RD8 : test REF-41 AC-4 qui passe à vide, titres des tests FEAT-4 AC-6 et FEAT-46 AC-19 périmés
+- 2026-11-30 : tests regelés : f895ac1
