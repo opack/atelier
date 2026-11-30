@@ -220,13 +220,6 @@ describe('resolution order, as a pure function', () => {
     assert.deepEqual(resolveActiveWorkItem({ branch: 'dev', entries: {}, headers: open }), { id: null, source: null, candidates: ['FEAT-1', 'FEAT-2'] })
   })
 
-  it('HEAD détachée : aucun chantier actif, même pointé ou déclaré [FEAT-46 AC-5]', () => {
-    assert.deepEqual(
-      resolveActiveWorkItem({ branch: 'HEAD', entries: { HEAD: 'FEAT-1' }, headers: [header('FEAT-1', { branch: 'HEAD' })] }),
-      { id: null, source: null, candidates: [] },
-    )
-  })
-
   it('un pointeur dont une valeur n’est pas une chaîne non vide a des entrées invalides, ignorées et signalées [FEAT-46 AC-19]', () => {
     const { entries, problem } = parsePointer('{"dev": 5, "main": "FEAT-1"}')
     assert.ok(problem, 'problème signalé')
@@ -243,13 +236,6 @@ describe('closed work item designated on a shared branch', () => {
     assert.equal(summary.workItem?.id, 'FEAT-7')
     assert.equal(summary.workItem.baseBranch, 'main')
     assert.match(guardOnCode(directory), /FEAT-7 est clos/)
-  })
-
-  it('HEAD détachée dans un dépôt : aucun chantier actif [FEAT-46 AC-5]', () => {
-    const directory = repositoryOn('dev', [{ id: 'FEAT-1' }])
-    pointTo(directory, 'FEAT-1')
-    git(directory, 'switch', '-q', '--detach')
-    assert.equal(status(directory).workItem, null)
   })
 })
 
@@ -325,5 +311,48 @@ describe('source shown by status', () => {
     const byPointer = atelier(directory, 'status')
     assert.match(byPointer, /FEAT-2/)
     assert.ok(!byPointer.includes('(par `branch:`)'), byPointer)
+  })
+})
+
+describe('detached HEAD', () => {
+  it('HEAD détachée : aucun chantier actif, même pointé ou déclaré [FEAT-46 AC-8]', () => {
+    assert.deepEqual(
+      resolveActiveWorkItem({ branch: 'HEAD', entries: { HEAD: 'FEAT-1' }, headers: [{ id: 'FEAT-1', data: { type: 'FEAT', status: 'signed', branch: 'HEAD' } }] }),
+      { id: null, source: null, candidates: [] },
+    )
+  })
+
+  it('HEAD détachée dans un dépôt : aucun chantier actif [FEAT-46 AC-8]', () => {
+    const directory = repositoryOn('dev', [{ id: 'FEAT-1' }])
+    pointTo(directory, 'FEAT-1')
+    git(directory, 'switch', '-q', '--detach')
+    assert.equal(status(directory).workItem, null)
+  })
+
+  it('en HEAD détachée, la garde et le démarrage demandent de revenir sur une branche, sans proposer /atelier:use [FEAT-46 AC-8]', () => {
+    const directory = makeRepository('main')
+    writeWorkItem(directory, { id: 'FEAT-5' })
+    git(directory, 'add', '-A')
+    commit(directory, 'docs(work-items): specs')
+    git(directory, 'switch', '-q', '--detach')
+    const refusal = guardOnCode(directory)
+    assert.match(refusal, /HEAD détachée/)
+    assert.doesNotMatch(refusal, /\/atelier:use/)
+    const start = atelier(directory, 'hook-session-start')
+    assert.match(start, /HEAD détachée/)
+    assert.doesNotMatch(start, /\/atelier:use/)
+  })
+})
+
+describe('session start with an active work item', () => {
+  it('avec un chantier actif, le démarrage ne liste aucun chantier à rattacher [FEAT-46 AC-14]', () => {
+    const directory = makeRepository('main')
+    writeWorkItem(directory, { id: 'FEAT-5' })
+    writeWorkItem(directory, { id: 'FEAT-6', tdd: 'no' })
+    git(directory, 'add', '-A')
+    commit(directory, 'docs(work-items): specs')
+    pointTo(directory, 'FEAT-6')
+    assert.equal(status(directory).workItem?.id, 'FEAT-6')
+    assert.doesNotMatch(atelier(directory, 'hook-session-start'), /\/atelier:use FEAT-5/)
   })
 })
