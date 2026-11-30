@@ -4,6 +4,7 @@ import { spawnSync } from 'node:child_process'
 import { existsSync, readFileSync, readdirSync } from 'node:fs'
 import { join, resolve } from 'node:path'
 import { parseCatFileBatch, parseFrontMatter, parseTreeEntries, shortRefName, FIXED_NAMES } from '../common.mjs'
+import { parseFollowUps } from '../follow-ups.mjs'
 import { versionFacts } from '../work-item-facts.mjs'
 import { workItemIdFromDirectoryName } from '../identifiers.mjs'
 import {
@@ -12,6 +13,7 @@ import {
   childrenOf,
   describeRelation,
   hasRelations,
+  followUpReference,
   parseRelations,
 } from '../relations.mjs'
 import { gitOutput, gitRaw } from './common.mjs'
@@ -94,6 +96,20 @@ export function workItemIndex(projectRoot, config, current = null) {
     .filter((directory) => facts.get(directory.tree))
     .map(({ id, branch, date, local, directory, tree }) => ({ id, branch, date, local, directory, data: facts.get(tree).data, facts: facts.get(tree) }))
   return buildWorkItemIndex(workItemsHere(projectRoot, config), branchHeaders)
+}
+
+// Follow-ups (F<n> ids) of the reports of the work items cited as <ID>/F<n> in rel_origin, read from
+// the current tree: Map id → ids; a work item without a readable report is left out.
+export function citedFollowUps(index, data) {
+  const reports = new Map()
+  for (const [id] of parseRelations(data).origin.map(followUpReference).filter(Boolean)) {
+    const path = index.get(id)?.herePath
+    const reportPath = path ? join(path, FIXED_NAMES.report) : null
+    if (reportPath && existsSync(reportPath)) {
+      reports.set(id, parseFollowUps(readFileSync(reportPath, 'utf8')).map((followUp) => followUp.id))
+    }
+  }
+  return reports
 }
 
 export function isEpic(workItem) {

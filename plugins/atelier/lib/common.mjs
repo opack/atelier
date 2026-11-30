@@ -43,9 +43,18 @@ export function escapeRegExp(text) {
 // the same character, at least as long, and a comment block starts with `<!--` at the start of a
 // line and ends with the line holding `-->`: a `<!--` inside a cell does not hide the rows after it.
 export function visibleLines(text) {
+  return scanVisibleLines(text).lines
+}
+
+// Whether the text ends inside an HTML comment block that is never closed (which hides what follows).
+export function hasUnclosedComment(text) {
+  return scanVisibleLines(text).unclosedComment
+}
+
+function scanVisibleLines(text) {
   let fence = null
   let comment = false
-  return String(text ?? '').normalize('NFC').split(/\r?\n/).map((line) => {
+  const lines = String(text ?? '').normalize('NFC').split(/\r?\n/).map((line) => {
     if (comment) {
       comment = !line.includes('-->')
       return ''
@@ -68,6 +77,7 @@ export function visibleLines(text) {
     }
     return line
   })
+  return { lines, unclosedComment: comment }
 }
 
 // ---------- Front matter ----------

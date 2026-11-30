@@ -1,6 +1,9 @@
 // Closing commands: close-check and set-status.
 
+import { existsSync, readFileSync } from 'node:fs'
+
 import { closeProblems, isReviewExempt, setStatusRefusal } from '../close.mjs'
+import { reportCloseProblems } from '../follow-ups.mjs'
 import { hasIntegrationBranch } from '../integration.mjs'
 import { toProjectRelativePath, FIXED_NAMES } from '../common.mjs'
 import { childrenOf, openChildren } from '../relations.mjs'
@@ -44,7 +47,11 @@ function closeCheckProblems(projectRoot, config, workItem) {
     uncommittedError = error.message
   }
   const index = needsIndex(workItem) ? workItemIndex(projectRoot, config) : null
-  return closeProblems({
+  const reportPath = workItemFilePath(projectRoot, workItem, FIXED_NAMES.report)
+  // The working copy of the report, not its committed version.
+  const reportProblems = reportCloseProblems(existsSync(reportPath) ? readFileSync(reportPath, 'utf8') : null)
+    .map((problem) => `${FIXED_NAMES.report} : ${problem}`)
+  const problems = closeProblems({
     workItem,
     reviewFacts: reviewFacts(projectRoot, config, workItem, index),
     uncommittedCode,
@@ -55,6 +62,7 @@ function closeCheckProblems(projectRoot, config, workItem) {
     childReviews: childReviewsOf(projectRoot, workItem, index),
     defaultBranch: index ? defaultBranchOf(projectRoot) : null,
   })
+  return [...problems, ...reportProblems]
 }
 
 function formatCloseProblems(workItem, problems) {
