@@ -127,6 +127,19 @@ describe('status band mod: refresh', () => {
     assert.equal(await failure('Bash').then(() => 'returned'), 'returned')
   })
 
+  it('lance aussi après l’outil PowerShell, réussi ou en échec, et passe CLAUDE_PROJECT_DIR valant la racine du projet [FEAT-44 AC-9]', async () => {
+    const engine = await newSession({ root: '/projet', cwd: '/projet/sous-dossier', pluginRoot: '/plugin' })
+    await engine.afterTool('PowerShell')
+    await engine.emit('classic.PostToolUseFailure', { hook_event_name: 'PostToolUseFailure', tool_name: 'PowerShell', error: 'exit 1', cwd: '/projet/sous-dossier' })
+    await engine.emit('session.start')
+    await settle()
+    assert.equal(engine.runs.length, 3)
+    for (const run of engine.runs) {
+      assert.equal(run.init.cwd, '/projet')
+      assert.equal(run.init.env?.CLAUDE_PROJECT_DIR, '/projet')
+    }
+  })
+
   it('n’enveloppe aucun appel d’outil : aucun hook sur tool.call, tool.check, tool.judge ni tool.run, ni sur classic.PreToolUse [FEAT-44 AC-9]', async () => {
     const { hooks } = await loadModule()
     const holding = hooks.filter((entry) => /^tool\./.test(entry.event) || entry.event === 'classic.PreToolUse')
