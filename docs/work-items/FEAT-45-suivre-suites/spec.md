@@ -9,9 +9,9 @@ signed_by: Opack
 signed_at: 2026-11-29
 rel_depends_on: FIX-42
 slice_tdd: yes
-tests_commit: c5350bd
-slice: 3
-slice_base: 499894eb84533fe04faf656caa5ea7f43ac3d32e
+tests_commit: 
+slice: 4
+slice_base: 0aa5d533aaa8a43b0f0c3e15072a9acfefff744f
 ---
 
 # FEAT-45 Suivre les suites des chantiers
