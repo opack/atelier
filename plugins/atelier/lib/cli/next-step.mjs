@@ -2,6 +2,7 @@
 
 import { readFileSync } from 'node:fs'
 import { join } from 'node:path'
+import { bandLines } from '../band.mjs'
 import { toProjectRelativePath, FIXED_NAMES } from '../common.mjs'
 import { codeCommittedMatters, nextStep } from '../next-step.mjs'
 import { isOnBranch, unattachedWorkItems } from '../pointer.mjs'
@@ -24,7 +25,7 @@ export function commandStatus(options) {
   const projectRoot = findProjectRoot()
   const config = loadConfig(projectRoot)
   if (!config) {
-    console.log(JSON.stringify({ installed: false }))
+    console.log(options.includes('--band') ? '[]' : JSON.stringify({ installed: false }))
     return
   }
   const { branch, workItem, source, candidates } = activeWorkItem(projectRoot, config)
@@ -66,6 +67,10 @@ export function commandStatus(options) {
   }
   if (options.includes('--json')) {
     console.log(JSON.stringify(summary, null, 2))
+    return
+  }
+  if (options.includes('--band')) {
+    console.log(JSON.stringify(bandLines(summary)))
     return
   }
   console.log(formatStatus(summary, sliceState(workItem).model))
