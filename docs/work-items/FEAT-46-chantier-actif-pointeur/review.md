@@ -17,11 +17,11 @@ Traitement d'un point, la cellule commence par l'un de ces mots-clés : corrigé
 ### À discuter
 | Point | Fichier | Traitement |
 |---|---|---|
-| RD1. Plus aucun test ne couvre la branche par défaut par `origin/HEAD` (ex-tests TEC-6) | `plugins/atelier/test/identifiers.test.mjs`, `lib/cli/identifiers.mjs` | reporté (tranche 2) : test de `baseBranch` (`origin/HEAD → develop`, sans `origin/HEAD`) ajouté avec les tests de la tranche 2 |
-| RD2. Tests REF-41 AC-4 (passe à vide) et FEAT-4 AC-6 (titre périmé) | `plugins/atelier/test/identifiers.test.mjs` | reporté (tranche 2) : pointeur ajouté et titre corrigé avec les tests de la tranche 2, amendement à l'appui |
+| RD1. Plus aucun test ne couvre la branche par défaut par `origin/HEAD` (ex-tests TEC-6) | `plugins/atelier/test/identifiers.test.mjs`, `lib/cli/identifiers.mjs` | test ajouté (f895ac1), reporté de la tranche 1 : test de `baseBranch` (`origin/HEAD → develop`, sans `origin/HEAD`) ajouté avec les tests de la tranche 2 |
+| RD2. Tests REF-41 AC-4 (passe à vide) et FEAT-4 AC-6 (titre périmé) | `plugins/atelier/test/identifiers.test.mjs` | corrigé (f895ac1), reporté de la tranche 1 : pointeur ajouté et titre corrigé avec les tests de la tranche 2, amendement à l'appui |
 | RD3. Pointeur en partie invalide : entrées valides gardées sans décision consignée, messages maladroits | `plugins/atelier/lib/pointer.mjs`, `lib/cli/pointer.mjs` | corrigé (cf326b6) : choix consigné dans decisions.md, messages « contient des entrées invalides, ignorées » et « illisible (lecture impossible) » |
 | RD4. Test « est-ce un EPIC » en double | `plugins/atelier/lib/pointer.mjs` | corrigé (cf326b6) : `isEpicHeader` exporté par `integration.mjs` |
-| RD5. Rangement de `pointer.test.mjs` (HEAD détachée étiquetée AC-5, bloc mal placé, titre imprécis) | `plugins/atelier/test/pointer.test.mjs` | reporté (tranche 3) : à la réouverture du fichier pour les tests de `use` |
+| RD5. Rangement de `pointer.test.mjs` (HEAD détachée étiquetée AC-5, bloc mal placé, titre imprécis) | `plugins/atelier/test/pointer.test.mjs` | corrigé (3145093), reporté de la tranche 1 : à la réouverture du fichier pour les tests de `use` |
 | RD6. Imports en double, pointeur FEAT-12 fixé en dur dans `repositoryWith` | tests migrés | exception acceptée (Didier, 2026-11-30) : cosmétique, aucun résultat changé |
 
 - Bilan de la revue : aucun bloquant ; 2 points corrigés, 3 reportés aux tranches 2 et 3, 1 exception. Note : `skills/new/SKILL.md` cite encore la source « branch », prévu en tranche 5 (AC-16).
@@ -40,7 +40,7 @@ Traitement d'un point, la cellule commence par l'un de ces mots-clés : corrigé
 | Point | Fichier | Traitement |
 |---|---|---|
 | RD7. Le message de la CLI dépend d'une chaîne recopiée depuis `parsePointer` | `plugins/atelier/lib/cli/pointer.mjs`, `lib/pointer.mjs` | corrigé (f76393f) : constante `INVALID_ENTRIES` exportée par `lib/pointer.mjs` |
-| RD8. Titre du test AC-19 resté sur « contenu inattendu » | `plugins/atelier/test/pointer.test.mjs:229` | reporté (tranche 2) : renommé avec la réouverture des tests prévue pour RD2 |
+| RD8. Titre du test AC-19 resté sur « contenu inattendu » | `plugins/atelier/test/pointer.test.mjs:229` | corrigé (f895ac1), reporté de la tranche 1 : renommé avec la réouverture des tests prévue pour RD2 |
 
 - Bilan de la revue : RD3 et RD4 vérifiés ; RD7 corrigé, RD8 reporté. Hors portée : le même test « est-ce un EPIC » existe dans huit autres modules, antérieurs à FEAT-46 ; suite à inscrire au bilan (petit REF avec `isEpicHeader`).
 
@@ -58,8 +58,8 @@ RD1, RD2 et RD8 de la revue de la tranche 1 vérifiés : traités par les tests 
 ### À discuter
 | Point | Fichier | Traitement |
 |---|---|---|
-| RD9. En HEAD détachée, le message commun propose `/atelier:use` et `/atelier:new`, que `use` refuse | `plugins/atelier/lib/pointer.mjs` (`noActiveWorkItemMessage`) | reporté (tranche 3) : variante « HEAD détachée : reviens sur une branche » et son test (garde, démarrage sans liste, couvre OD11), avec le refus de `use` en HEAD détachée |
-| RD10. Prédicat « HEAD détachée » écrit deux fois | `plugins/atelier/lib/cli/next-step.mjs`, `lib/pointer.mjs` | reporté (tranche 3) : prédicat pur partagé, réutilisé par la décision de `use` |
+| RD9. En HEAD détachée, le message commun propose `/atelier:use` et `/atelier:new`, que `use` refuse | `plugins/atelier/lib/pointer.mjs` (`noActiveWorkItemMessage`) | corrigé (3145093, ef8dbae), reporté de la tranche 2 : variante « HEAD détachée : reviens sur une branche » et son test (garde, démarrage sans liste, couvre OD11), avec le refus de `use` en HEAD détachée |
+| RD10. Prédicat « HEAD détachée » écrit deux fois | `plugins/atelier/lib/cli/next-step.mjs`, `lib/pointer.mjs` | corrigé (ef8dbae), reporté de la tranche 2 : prédicat pur partagé, réutilisé par la décision de `use` |
 
 - Bilan de la revue : aucun bloquant ; 2 points reportés à la tranche 3, où `use` a besoin du même cas.
 
@@ -78,7 +78,7 @@ RD5, RD9, RD10 (revues précédentes) et OD12 vérifiés : traités dans cette t
 | Point | Fichier | Traitement |
 |---|---|---|
 | RD11. Une branche dont le nom contient `#` ne peut jamais être rattachée (le lecteur d'en-tête prend tout `#` pour un commentaire) | `plugins/atelier/lib/common.mjs` (`parseFrontMatter`) | corrigé (4a1fa30) : `#` n'ouvre un commentaire qu'en début de valeur ou après une espace, comme en YAML ; tests rouverts et regelés (ab12849) |
-| RD12. La ligne « commite la spec » compare au disque, pas à la version commitée | `plugins/atelier/lib/cli/pointer-use.mjs` | reporté (tranche 5) : la skill `/atelier:use` décide du commit d'après `git status` de la spec |
+| RD12. La ligne « commite la spec » compare au disque, pas à la version commitée | `plugins/atelier/lib/cli/pointer-use.mjs` | corrigé (9d74b8d), reporté de la tranche 3 : la skill `/atelier:use` décide du commit d'après `git status` de la spec |
 
 - Bilan de la revue : aucun bloquant ; RD11 corrigé, RD12 reporté à la tranche 5.
 
