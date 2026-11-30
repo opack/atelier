@@ -2,7 +2,7 @@
 id: FEAT-43
 type: FEAT
 title: Le gel accepte un test seulement déplacé
-status: signed
+status: done
 tdd: yes
 created_at: 2026-11-29
 signed_by: Opack
@@ -14,6 +14,7 @@ slice: chantier
 slice_base: ad57d9d045af976f708eb62cefb1ffccb3617b35
 last_slice: 2
 reviewed_commit: 3286b9b64dc640a6ce2ef8b365a5b6622347ee1c
+done_at: 2026-11-30
 ---
 
 # FEAT-43 Le gel accepte un test seulement déplacé
