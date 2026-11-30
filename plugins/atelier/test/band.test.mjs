@@ -19,6 +19,7 @@ function summaryOf({ workItem = {}, ...rest } = {}) {
       sliceCount: 5,
       sliceTdd: 'yes',
       reviewState: 'none',
+      files: ['spec.md', 'plan.md'],
       ...workItem,
     },
     bypass: null,
@@ -30,7 +31,7 @@ function summaryOf({ workItem = {}, ...rest } = {}) {
 const texts = (line) => line.map((segment) => segment.text)
 const firstLine = (summary) => bandLines(summary)[0]
 const textsOfFirstLine = (summary) => texts(firstLine(summary))
-const PHASES = ['pas de spec', 'brouillon', 'clos', 'abandonné', 'signé', 'tests d\'abord', 'implémentation', 'implémentation sans TDD']
+const PHASES = ['pas de spec', 'à planifier', 'brouillon', 'clos', 'abandonné', 'signé', 'tests d’abord', 'implémentation', 'implémentation sans TDD']
 const phaseOf = (summary) => textsOfFirstLine(summary).filter((text) => PHASES.includes(text))
 
 describe('band lines of atelier status', () => {
@@ -41,7 +42,7 @@ describe('band lines of atelier status', () => {
       { text: 'atelier', tone: 'strong' },
       { text: 'FEAT-35 Lister les chantiers', tone: 'strong' },
       { text: 'tranche 2/5', tone: 'normal' },
-      { text: 'tests d\'abord', tone: 'normal' },
+      { text: 'tests d’abord', tone: 'normal' },
       { text: 'feat/FEAT-35-lister', tone: 'normal' },
     ])
     assert.deepEqual(lines[1], [{ text: 'Tests d’abord : écrire les tests : /atelier:write-tests', tone: 'dim' }])
@@ -51,14 +52,14 @@ describe('band lines of atelier status', () => {
     const { directory } = atSliceTwo()
     const lines = JSON.parse(atelier(directory, 'status', '--band'))
     const status = JSON.parse(atelier(directory, 'status', '--json'))
-    assert.deepEqual(texts(lines[0]), ['atelier', 'FEAT-20 Essai FEAT-20', 'tranche 2/3', 'tests d\'abord', 'feat/FEAT-20-x'])
+    assert.deepEqual(texts(lines[0]), ['atelier', 'FEAT-20 Essai FEAT-20', 'tranche 2/3', 'tests d’abord', 'feat/FEAT-20-x'])
     assert.equal(lines[1][0].text, status.nextStep.replace(/^Tranche 2\/3 : /, ''))
     assert.equal(lines[1][0].tone, 'dim')
   })
 
   it('n’a pas de segment de tranche pour un chantier à tranche unique [FEAT-44 AC-2]', () => {
     const single = textsOfFirstLine(summaryOf({ workItem: { slice: null, sliceCount: null } }))
-    assert.deepEqual(single, ['atelier', 'FEAT-35 Lister les chantiers', 'tests d\'abord', 'feat/FEAT-35-lister'])
+    assert.deepEqual(single, ['atelier', 'FEAT-35 Lister les chantiers', 'tests d’abord', 'feat/FEAT-35-lister'])
   })
 
   it('dit la revue du chantier à la place de la tranche, sans segment de phase [FEAT-44 AC-2]', () => {
@@ -78,7 +79,7 @@ describe('band lines of atelier status', () => {
       [{ status: 'done', testDrivenPhase: 'none' }, ['clos']],
       [{ status: 'abandoned', testDrivenPhase: 'none' }, ['abandonné']],
       [{ type: 'EPIC', status: 'signed', testDrivenPhase: 'none', slice: null, sliceCount: null }, ['signé']],
-      [{ testDrivenPhase: 'writing-tests' }, ['tests d\'abord']],
+      [{ testDrivenPhase: 'writing-tests' }, ['tests d’abord']],
       [{ testDrivenPhase: 'implementing' }, ['implémentation']],
       [{ testDrivenPhase: 'none', sliceTdd: 'no' }, ['implémentation sans TDD']],
       [{ testDrivenPhase: 'none', slice: 'chantier' }, []],
@@ -106,6 +107,15 @@ describe('band lines of atelier status', () => {
         assert.ok(!line.some((text) => text.startsWith('tranche') || text === 'revue du chantier'), `${status} ${slice} : ${line}`)
       }
     }
+  })
+
+  it('dit « à planifier » pour un chantier signé qui attend son plan, et sa phase une fois le plan écrit [FEAT-44 AC-3]', () => {
+    for (const type of ['FEAT', 'REF', 'EPIC']) {
+      const waiting = { type, testDrivenPhase: type === 'EPIC' ? 'none' : 'writing-tests', slice: null, sliceCount: null, files: ['spec.md'] }
+      assert.deepEqual(phaseOf(summaryOf({ workItem: waiting })), ['à planifier'], type)
+    }
+    assert.deepEqual(phaseOf(summaryOf({ workItem: { type: 'FIX', slice: null, sliceCount: null, files: ['spec.md'] } })), ['tests d’abord'], 'FIX sans plan')
+    assert.deepEqual(phaseOf(summaryOf({ workItem: { type: 'EPIC', testDrivenPhase: 'none', slice: null, sliceCount: null } })), ['signé'], 'EPIC avec plan')
   })
 
   it('un chantier sans spec n’a ni titre ni statut : « pas de spec » [FEAT-44 AC-3]', () => {
