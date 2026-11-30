@@ -8,7 +8,7 @@ created_at: 2026-11-29
 signed_by: Opack
 signed_at: 2026-11-29
 slice_tdd: yes
-tests_commit: 
+tests_commit: 5aa478c
 slice: 2
 slice_base: 3c70006e902b3d0295c33b0557be195a5a5efa79
 ---
@@ -163,3 +163,4 @@ Dépôts jetables des tests existants (`test/helpers.mjs`) : chantier à plusieu
 - 2026-11-30 : tests rouverts (gel quitté : 341d3e8) : OB2, OD4 à OD8 du contrôle de surapprentissage de la tranche 2 : faux moteur fidèle (filtres en liste, classic.PostToolUse, classic.SessionStart, racine du projet, deux sessions)
 - 2026-11-30 : tests regelés : 0cfc471
 - 2026-11-30 : tests rouverts (gel quitté : 0cfc471) : RD3 (revue 1 de la tranche 2) : un appel d'outil en échec (classic.PostToolUseFailure) doit aussi rafraîchir le bandeau
+- 2026-11-30 : tests regelés : 5aa478c
