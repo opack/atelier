@@ -88,6 +88,26 @@ describe('band lines of atelier status', () => {
     }
   })
 
+  it('dit « implémentation sans TDD » pour un chantier entier sans TDD, sans tranche déclarée [FEAT-44 AC-3]', () => {
+    const cases = [
+      { type: 'SPIKE', testDrivenPhase: 'none', slice: null, sliceCount: null, sliceTdd: null },
+      { type: 'FEAT', testDrivenPhase: 'none', slice: null, sliceCount: null, sliceTdd: null },
+      { testDrivenPhase: 'none', slice: 2, sliceCount: 3, sliceTdd: null },
+    ]
+    for (const workItem of cases) {
+      assert.deepEqual(phaseOf(summaryOf({ workItem })), ['implémentation sans TDD'], JSON.stringify(workItem))
+    }
+  })
+
+  it('retire le segment de tranche d’un chantier clos ou abandonné, même en revue du chantier [FEAT-44 AC-2]', () => {
+    for (const status of ['done', 'abandoned']) {
+      for (const slice of ['chantier', 2]) {
+        const line = textsOfFirstLine(summaryOf({ workItem: { status, slice, testDrivenPhase: 'none' } }))
+        assert.ok(!line.some((text) => text.startsWith('tranche') || text === 'revue du chantier'), `${status} ${slice} : ${line}`)
+      }
+    }
+  })
+
   it('un chantier sans spec n’a ni titre ni statut : « pas de spec » [FEAT-44 AC-3]', () => {
     const summary = summaryOf({ workItem: { title: null, type: null, status: null, testDrivenPhase: null, slice: null, sliceCount: null, sliceTdd: null } })
     assert.deepEqual(textsOfFirstLine(summary), ['atelier', 'FEAT-35', 'pas de spec', 'feat/FEAT-35-lister'])
