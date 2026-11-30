@@ -74,6 +74,14 @@ export function setFrontMatterValues(text, values) {
   return `---\n${lines.join('\n')}\n---${text.slice(match[0].length)}`
 }
 
+// ---------- Paths ----------
+
+// Patterns of the paths that are not code: the free paths, the work item documents and the atelier
+// state. `config` = { freePaths, workItemsDir }.
+export function nonCodePaths(config) {
+  return [...config.freePaths, `${config.workItemsDir}/**`, '.atelier/**']
+}
+
 // ---------- Text ----------
 
 export function normalize(text) {

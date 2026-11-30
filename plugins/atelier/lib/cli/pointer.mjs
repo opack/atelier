@@ -42,7 +42,7 @@ export function readPointer(projectRoot) {
   return { entries, warning }
 }
 
-// Headers of the specs of the current tree (work item folders holding a spec), as [{ id, data }].
+// Headers of the specs of the current tree (work item folders holding a spec), as [{ id, data, directory }].
 export function readSpecHeaders(projectRoot, config) {
   const workItemsRoot = join(projectRoot, config.workItemsDir)
   if (!existsSync(workItemsRoot)) {
@@ -54,7 +54,7 @@ export function readSpecHeaders(projectRoot, config) {
     const specPath = join(workItemsRoot, name, FIXED_NAMES.spec)
     if (id && existsSync(specPath)) {
       try {
-        headers.push({ id, data: parseFrontMatter(readFileSync(specPath, 'utf8')).data ?? {} })
+        headers.push({ id, data: parseFrontMatter(readFileSync(specPath, 'utf8')).data ?? {}, directory: join(workItemsRoot, name) })
       } catch {
         // A spec that cannot be read designates nothing.
       }

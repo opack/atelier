@@ -46,3 +46,9 @@ Une décision qui dépasse le chantier (choix de lib, convention, architecture) 
 - OD10 (« à rattacher à celle-ci » poussait à rattacher à la branche courante, même `main`) : reformulé ; OD11 (en HEAD détachée, le démarrage proposait `use`, refusé) : aucune liste dans ce cas ; corrigés.
 - OD12 (aucun test ne vérifie l'absence de la liste quand un chantier est actif) : reporté aux tests de la tranche 3.
 - OD13 : majuscule de « Aucun » après « atelier : » gardée, le test AC-4 exige le message mot pour mot dans la garde ; double lecture du pointeur au démarrage acceptée (quelques millisecondes).
+
+## 2026-11-30 : tranche 3, choix et points de surapprentissage
+- Choix : `atelier use` dans `lib/cli/pointer-use.mjs` (sous-domaine `use` ; dans `cli/pointer.mjs`, cycle d'import avec `cli/identifiers.mjs`) ; décision pure `decideUse` ; `withBranchHeader` écrit `branch:` sans normaliser les fins de ligne ; prédicat `isOnBranch` et texte `DETACHED_HEAD` partagés (RD9, RD10) ; `nonCodePaths(config)` dans `lib/common.mjs` remplace trois copies.
+- OB2 (nom de branche relu autrement dans l'en-tête : `#`, quote finale, ligne en double) : `use` relit la spec produite et refuse sans rien écrire ; test ajouté (tests rouverts, 7011b11).
+- OD14 (dépôt sans commit annoncé comme HEAD détachée), OD15 (spec écrite avant le pointeur, erreur d'écriture rapportée), OD16 (au plus 5 fichiers cités), OD17 (dossier du chantier lu comme la résolution), OD18 (ligne `branch: … : commite la spec.` quand la valeur change, testée), OD19 (cohérence des textes, avertissement du pointeur aussi sur refus) : corrigés.
+- OD20 : test du refus quand le chantier quitté est actif par le repli ajouté ; spec CRLF, `ignoreCase` des `freePaths` et fichier renommé vers le dossier des chantiers acceptés sans test (déjà traités ou marginaux). Écriture atomique du pointeur écartée : un `use` relancé répare.
