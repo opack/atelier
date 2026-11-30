@@ -43,3 +43,22 @@ Traitement d'un point, la cellule commence par l'un de ces mots-clés : corrigé
 | RD8. Titre du test AC-19 resté sur « contenu inattendu » | `plugins/atelier/test/pointer.test.mjs:229` | reporté (tranche 2) : renommé avec la réouverture des tests prévue pour RD2 |
 
 - Bilan de la revue : RD3 et RD4 vérifiés ; RD7 corrigé, RD8 reporté. Hors portée : le même test « est-ce un EPIC » existe dans huit autres modules, antérieurs à FEAT-46 ; suite à inscrire au bilan (petit REF avec `isEpicHeader`).
+
+## Revue 1 : tranche 2 : 2026-11-30
+- Commit revu : e4da819
+- Base : daa80d3
+
+RD1, RD2 et RD8 de la revue de la tranche 1 vérifiés : traités par les tests rouverts (f895ac1).
+
+### Bloquant
+| Point | Fichier | Traitement |
+|---|---|---|
+| Aucun | | |
+
+### À discuter
+| Point | Fichier | Traitement |
+|---|---|---|
+| RD9. En HEAD détachée, le message commun propose `/atelier:use` et `/atelier:new`, que `use` refuse | `plugins/atelier/lib/pointer.mjs` (`noActiveWorkItemMessage`) | reporté (tranche 3) : variante « HEAD détachée : reviens sur une branche » et son test (garde, démarrage sans liste, couvre OD11), avec le refus de `use` en HEAD détachée |
+| RD10. Prédicat « HEAD détachée » écrit deux fois | `plugins/atelier/lib/cli/next-step.mjs`, `lib/pointer.mjs` | reporté (tranche 3) : prédicat pur partagé, réutilisé par la décision de `use` |
+
+- Bilan de la revue : aucun bloquant ; 2 points reportés à la tranche 3, où `use` a besoin du même cas.
