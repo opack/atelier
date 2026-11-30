@@ -9,12 +9,12 @@ import {
   freezeTestsValues,
   isRefreeze,
   refreezeTestsEntry,
-  removedTestLines,
   reopenTestsEntry,
   reopenTestsRefusal,
   setTddRefusal,
   setTddUpdate,
   testFilesChangedByWorkItem,
+  unmatchedRemovedLines,
   withoutSpaces,
 } from '../tdd.mjs'
 import {
@@ -51,7 +51,8 @@ function workItemTestFiles(projectRoot, config, base, workItem, index = null) {
 // Changes of `candidates` between `base` and HEAD: the text diff (whitespace and line endings
 // ignored), and the deleted and binary files, taken from git's file lists, as the text diff has no
 // removed line for an empty or binary file and quotes unusual paths. Limited to the candidates, so
-// the output stays small.
+// the output stays small. `deleted` only serves committedTestChanges: the freeze reads deleted files
+// through the removed-lines rule.
 function candidatesDiff(projectRoot, base, candidates) {
   const range = [base, 'HEAD', '--', ...candidates.map((file) => `:(literal)${file}`)]
   const diff = gitRaw(projectRoot, ['-c', 'core.quotePath=false', 'diff', '--no-renames', '--no-color', '--no-ext-diff', '--src-prefix=a/', '--dst-prefix=b/', '--ignore-all-space', '--ignore-cr-at-eol', ...range])
@@ -109,13 +110,20 @@ function committedTestChanges(projectRoot, commit, candidates) {
   return [...new Set(changed)].filter((file) => candidates.includes(file))
 }
 
-// Test files present at `base` whose lines were changed or removed in HEAD, among the test files
-// changed by the work item itself since `base` (see workItemTestFiles and candidatesDiff).
+// Test files present at `base` whose lines were changed or removed in HEAD without reappearing in the diff, among the test files
+// changed by the work item itself since `base` (see workItemTestFiles and candidatesDiff). Deleted files go
+// through the removed-lines rule; binary files are always counted. The diff is limited to the candidates, so
+// every unmatched entry is kept (a path quoted by git is cited, hence refused, never dropped silently).
 function testFilesWithRemovedLines(projectRoot, config, base, workItem) {
   const candidates = workItemTestFiles(projectRoot, config, base, workItem)
   if (!candidates.length) return []
-  const { diff, deleted, binary } = candidatesDiff(projectRoot, base, candidates)
-  return [...new Set([...removedTestLines(diff), ...deleted, ...binary])].filter((file) => candidates.includes(file))
+  const { diff, binary } = candidatesDiff(projectRoot, base, candidates)
+  const unmatched = unmatchedRemovedLines(diff)
+  const listed = new Set(unmatched.map(({ file }) => file))
+  const binaryFiles = [...new Set(binary)]
+    .filter((file) => candidates.includes(file) && !listed.has(file))
+    .map((file) => ({ file, lines: [] }))
+  return [...unmatched, ...binaryFiles]
 }
 
 // Step 3 of the TDD workflow: the tests must be committed before implementation starts.

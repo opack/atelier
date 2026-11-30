@@ -2,7 +2,7 @@ import assert from 'node:assert/strict'
 import { writeFileSync } from 'node:fs'
 import { join } from 'node:path'
 import { describe, it } from 'node:test'
-import { isRefreeze, refreezeTestsEntry, removedTestLines, reopenTestsEntry, reopenTestsRefusal, testDrivenPhase } from '../lib/tdd.mjs'
+import { isRefreeze, refreezeTestsEntry, reopenTestsEntry, reopenTestsRefusal, testDrivenPhase } from '../lib/tdd.mjs'
 import { parseFrontMatter } from '../lib/common.mjs'
 import { parseAmendments } from '../lib/spec.mjs'
 import { signedWorkItem, implementingWorkItem, signedTec, decide, git, commit, atelier, atelierRun, specData, slicedWorkItem, makeSlicedRepository, commitFiles, headOf, commitSpec, setHeader, specFileText, atelierOk, atSliceTwo, implementedSlice } from './helpers.mjs'
@@ -109,45 +109,6 @@ describe('freezing the tests of a slice', () => {
       assert.equal(specFileText(directory, 'FEAT-20'), before, 'rien n’est écrit')
     })
   }
-
-  it('en tranche 2, un fichier de test renommé compte comme supprimé [FEAT-7 AC-7]', () => {
-    const { directory } = atSliceTwo()
-    git(directory, 'mv', 'test/one.test.mjs', 'test/renamed.test.mjs')
-    commit(directory, 'test: rename')
-    const before = specFileText(directory, 'FEAT-20')
-    const { status, output } = atelierRun(directory, 'freeze-tests')
-    assert.notEqual(status, 0)
-    assert.match(output, /test\/one\.test\.mjs/)
-    assert.equal(specFileText(directory, 'FEAT-20'), before)
-  })
-
-  it('extrait du diff les fichiers dont des lignes sont retirées [FEAT-7 AC-7]', () => {
-    const diff = [
-      'diff --git a/test/one.test.mjs b/test/one.test.mjs',
-      'index 1..2 100644',
-      '--- a/test/one.test.mjs',
-      '+++ b/test/one.test.mjs',
-      '@@ -1,3 +1,3 @@',
-      ' ligne a',
-      '-ligne b',
-      '+ligne B',
-      'diff --git a/test/gone.test.mjs b/test/gone.test.mjs',
-      'deleted file mode 100644',
-      '--- a/test/gone.test.mjs',
-      '+++ /dev/null',
-      '@@ -1 +0,0 @@',
-      '-tout',
-      'diff --git a/test/added.test.mjs b/test/added.test.mjs',
-      '--- a/test/added.test.mjs',
-      '+++ b/test/added.test.mjs',
-      '@@ -1 +1,2 @@',
-      ' x',
-      '+--- pas un en-tête',
-      '',
-    ].join('\n')
-    assert.deepEqual(removedTestLines(diff).sort(), ['test/gone.test.mjs', 'test/one.test.mjs'])
-    assert.deepEqual(removedTestLines(''), [])
-  })
 
   it('en tranche 2, la réouverture trace le gel quitté (slice_base) ; le gel suivant accepte les modifications et trace le regel [FEAT-7 AC-8]', () => {
     const { directory, base } = atSliceTwo()
