@@ -38,7 +38,7 @@ Le code va dans le module de son **domaine** : la partie du code qu’il porte, 
 Ce cycle s’applique à un chantier `tdd: no` et à une tranche déclarée `TDD : non` d’un chantier en TDD. Dans cette tranche, les tests qu’on y écrit comptent comme du code de la tranche : ils ne sont pas figés. Ceux des tranches précédentes ne se modifient pas pour autant : aucun gel ne les protège ici, seule la revue, donc `implementer` s’arrête et le signale plutôt que d’en retoucher un. Un test seulement déplacé à l’identique n’est pas une modification : il ne s’arrête pas pour ça.
 
 1. `implementer` implémente la tranche selon la spec et le plan.
-2. Il ajoute des tests **là où ils ont de la valeur** : logique non triviale, cas limite fragile. Tout test ajouté se range dans le fichier de son domaine ; s’il est issu d’un critère, il porte l’étiquette `[<ID> AC-x]`, comme en [tests d’abord](./tests#ou-ranger-les-tests). S’il fallait déplacer des tests d’une tranche précédente pour scinder, `implementer` ne scinde pas : il ajoute le test au fichier existant et le signale.
+2. Il ajoute des tests **là où ils ont de la valeur** : logique non triviale, cas limite fragile. Tout test ajouté se range dans le fichier de son domaine ; s’il est issu d’un critère, il porte l’étiquette `[<ID> AC-x]`, comme en [tests d’abord](./tests#ou-ranger-les-tests). Pour scinder, `implementer` peut déplacer à l’identique des tests d’une tranche précédente, en laissant les lignes d’origine telles quelles : la revue vérifie ces déplacements.
 3. Il itère jusqu’à ce que les contrôles soient verts.
 4. `/atelier:build` résume, vous validez, puis il commite.
 

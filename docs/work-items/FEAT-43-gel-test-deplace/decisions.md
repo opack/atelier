@@ -34,3 +34,8 @@ Une décision qui dépasse le chantier (choix de lib, convention, architecture) 
 - RD3 : ligne découpée, commentaire de `candidatesDiff` complété ; écarté : retirer l'appel git `deleted` du gel, parce qu'il faudrait scinder `candidatesDiff`, partagé avec `committedTestChanges`, pour un coût négligeable.
 - OD4 : test pur de l'appariement dans le propre fichier ajouté (tdd-freeze.test.mjs).
 - AC-6 et AC-7 : tests par motifs simples sur les textes, en fin de tdd-freeze.test.mjs, puis déplacés dans test/docs.test.mjs, leur domaine (RD8).
+
+## 2026-11-30 : FIX-42 fusionné d'abord, résolution de la fusion de main
+- Contexte : FIX-42 (lot 3) a pris la version 0.12.0 et a écrit les règles de scission dans write-tests, build, implementer, reviewer et le site.
+- Conséquence : version 0.13.0 ; write-tests et `site/cycle/tests.md` gardent la règle du gel de FEAT-43 avec un renvoi à la scission (RD19 de FIX-42, reporté ici) ; `reviewer.md` § Taille renvoie à la consigne des déplacements au lieu de la doubler ; `site/cycle/revue.md` aligné.
+- RD16 : en tranche « TDD : non », implementer peut scinder en déplaçant à l'identique des tests d'une tranche précédente (build, implementer, site) ; remplace l'OD2 de FIX-42 (« ne scinde pas »). Écarté : s'aligner sur FIX-42, parce que cela contredit AC-7 et demanderait un amendement.

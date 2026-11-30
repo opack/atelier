@@ -60,7 +60,7 @@ Pour chaque fichier de code ou de tests touché par le diff d’une tranche (ni 
 - grossit alors qu’il dépassait déjà 400 lignes, au lieu d’être scindé ;
 - reçoit du code ou des tests d’un autre domaine que le sien, ou est un fichier propre au chantier, créé par le diff.
 
-Un fichier scindé selon la règle de rangement ([tests](./tests#ou-ranger-les-tests), [implémentation](./implementation#ou-ranger-le-code)) ne déclenche aucune remarque, ni de taille, ni de test modifié : un test déplacé à l’identique n’est pas modifié (voir [Tests d’abord](./tests)). Sur un fichier fourre-tout qui existait déjà à la base (fichier unique, fichier par ticket ou par chantier), le relecteur ne signale que la taille, pas le mélange de domaines.
+Un fichier scindé selon la règle de rangement ([tests](./tests#ou-ranger-les-tests), [implémentation](./implementation#ou-ranger-le-code)) ne déclenche aucune remarque, ni de taille, ni de test modifié : un test déplacé à l’identique n’est pas modifié, mais le relecteur vérifie que chacun l’est en entier (voir [Tests d’abord](./tests)). Sur un fichier fourre-tout qui existait déjà à la base (fichier unique, fichier par ticket ou par chantier), le relecteur ne signale que la taille, pas le mélange de domaines.
 
 ### Bilan de chaque point
 
