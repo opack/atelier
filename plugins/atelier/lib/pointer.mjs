@@ -7,9 +7,12 @@ import { CLOSED_STATUSES } from './relations.mjs'
 
 // ---------- Pointer content ----------
 
+// Problem of a readable pointer whose invalid entries only are dropped (the valid ones are kept).
+export const INVALID_ENTRIES = 'entrées invalides'
+
 // Entries of the pointer (`{ "<branch>": "<ID>" }`) from its text. Unreadable content (invalid
 // JSON, not an object) gives no entry and a problem; a value that is not a non-empty string is
-// dropped and reported as the problem 'entrées invalides', the valid entries are kept.
+// dropped and reported as the problem INVALID_ENTRIES, the valid entries are kept.
 // Returns { entries, problem }.
 export function parsePointer(text) {
   let data
@@ -27,7 +30,7 @@ export function parsePointer(text) {
     if (typeof id === 'string' && id) {
       entries[branch] = id
     } else {
-      problem = 'entrées invalides'
+      problem = INVALID_ENTRIES
     }
   }
   return { entries, problem }

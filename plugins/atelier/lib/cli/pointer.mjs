@@ -4,7 +4,7 @@ import { existsSync, readFileSync, readdirSync } from 'node:fs'
 import { join } from 'node:path'
 import { parseFrontMatter, FIXED_NAMES } from '../common.mjs'
 import { workItemIdFromDirectoryName } from '../identifiers.mjs'
-import { parsePointer } from '../pointer.mjs'
+import { INVALID_ENTRIES, parsePointer } from '../pointer.mjs'
 
 export function pointerPath(projectRoot) {
   return join(projectRoot, '.atelier', 'pointer.json')
@@ -24,7 +24,7 @@ export function readPointerEntries(projectRoot) {
     // Reported below.
   }
   const { entries, problem } = text === null ? { entries: {}, problem: 'lecture impossible' } : parsePointer(text)
-  if (problem === 'entrées invalides') {
+  if (problem === INVALID_ENTRIES) {
     console.error(`atelier : ${path} contient des entrées invalides, ignorées.`)
   } else if (problem) {
     console.error(`atelier : ${path} est illisible (${problem}) ; il est traité comme vide.`)
