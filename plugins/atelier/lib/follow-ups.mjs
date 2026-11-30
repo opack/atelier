@@ -20,6 +20,9 @@ const KIND_BY_KEYWORD = new Map(Object.entries(FOLLOW_UPS.closures).map(([kind, 
 const KEYWORDS = [...KIND_BY_KEYWORD.keys()].map(escapeRegExp).join('|')
 
 const CLOSURE_START = new RegExp(`^(${KEYWORDS})(?![\\p{L}\\d])`, 'iu')
+// A line written like a follow-up (« F2 : texte ») but without list marker.
+const MISPLACED_ITEM = /^F\d+\s*:/
+
 const DATE_MARKER = escapeRegExp(FOLLOW_UPS.dateMarker)
 const CLOSURE = new RegExp(`^(${KEYWORDS})\\s+${DATE_MARKER}\\s+(\\d{4}-\\d{2}-\\d{2})\\s*:\\s*(\\S.*)$`, 'iu')
 
@@ -86,7 +89,7 @@ export function readFollowUpsSection(reportText) {
     if (!sub) {
       result.hasNone ||= line.trim() === FOLLOW_UPS.none
       // A continuation line cannot be a follow-up or a closing line written without list marker.
-      const misplaced = /^F\d+\s*:/.test(line.trim()) || CLOSURE_START.test(line.trim())
+      const misplaced = MISPLACED_ITEM.test(line.trim()) || CLOSURE_START.test(line.trim())
       if ((!afterItem || misplaced) && line.trim() !== FOLLOW_UPS.none) {
         result.looseLines.push(line.trim())
       }
@@ -149,7 +152,13 @@ export function reportCloseProblems(reportText) {
     return problems
   }
   section.strayItems.forEach((text) => problems.push(`« ${title} » : l’élément « ${text} » n’a pas d’identifiant F<n> en tête (« - F1 : texte »).`))
-  section.looseLines.forEach((text) => problems.push(`« ${title} » : la ligne « ${text} » n’est ni un élément de liste, ni un sous-élément d’une suite, ni la suite d’une ligne précédente.`))
+  section.looseLines.forEach((text) => {
+    if (MISPLACED_ITEM.test(text) || CLOSURE_START.test(text)) {
+      problems.push(`« ${title} » : ligne « ${text} » sans marqueur de liste : une suite s’écrit « - F2 : texte », une fermeture « - ${FOLLOW_UPS.closures.done} ${FOLLOW_UPS.dateMarker} AAAA-MM-JJ : constat » en sous-élément ; sinon reformule.`)
+    } else {
+      problems.push(`« ${title} » : la ligne « ${text} » n’est ni un élément de liste, ni un sous-élément d’une suite, ni la suite d’une ligne précédente.`)
+    }
+  })
   section.followUps.forEach(({ id, malformedClosures }) => malformedClosures.forEach((text) => {
     problems.push(`« ${title} » : ${id} : fermeture mal formée « ${text} » (attendu : ${Object.values(FOLLOW_UPS.closures).map((keyword) => `« ${keyword} ${FOLLOW_UPS.dateMarker} AAAA-MM-JJ : texte »`).join(' ou ')}).`)
   }))
@@ -193,4 +202,40 @@ export function followUpState(followUp, citing) {
     .filter((item) => item.status !== 'abandoned')
     .map((item) => ({ id: item.id, branches: item.branches }))
   return by.length ? { state: 'in-progress', by } : { state: 'open', by: [] }
+}
+
+const numberOf = (id) => Number(/(\d+)$/.exec(id)?.[1] ?? 0)
+
+// Open and in-progress follow-ups of the done work items. `origins`: [{ id, doneAt, reportText }];
+// `citers`: [{ id, status, branches, references: [[origin id, follow-up id]] }] (`branches` is empty
+// for a citer of the current tree). Sorted by closing date of the origin, work item number, follow-up
+// number. Entries: { id, origin, text, state, closedAt, by, malformed (malformed closing lines) }.
+export function openFollowUps(origins, citers) {
+  const entries = origins.flatMap(({ id: origin, doneAt, reportText }) => parseFollowUps(reportText).flatMap((followUp) => {
+    const citing = citers
+      .filter(({ references }) => references.some(([id, number]) => id === origin && number === followUp.id))
+      .map(({ id, status, branches }) => ({ id, status, branches }))
+    const { state, by } = followUpState(followUp, citing)
+    return state === 'closed'
+      ? []
+      : [{ id: `${origin}/${followUp.id}`, origin, text: followUp.text, state, closedAt: doneAt, by, malformed: followUp.malformedClosures }]
+  }))
+  return entries.sort((a, b) => String(a.closedAt).localeCompare(String(b.closedAt))
+    || numberOf(a.origin) - numberOf(b.origin)
+    || a.origin.localeCompare(b.origin)
+    || numberOf(a.id.split('/')[1]) - numberOf(b.id.split('/')[1]))
+}
+
+// The object printed by `--json`.
+export function followUpJson({ id, origin, text, state, closedAt, by }) {
+  return { id, origin, text, state, closedAt, by }
+}
+
+// Text lines of a follow-up, in French.
+export function followUpLines(entry) {
+  const state = entry.state === 'open' ? 'ouverte' : 'en cours'
+  const by = entry.by.map(({ id, branches }) => `${id} (${branches.length ? branches.join(', ') : 'ici'})`).join(', ')
+  const lines = [`${entry.id} : ${entry.text} [${state}, bilan clos le ${entry.closedAt}]${by ? ` : ${by}` : ''}`]
+  entry.malformed.forEach((text) => lines.push(`  ${entry.id} : fermeture mal formée « ${text} », la suite reste ${state}.`))
+  return lines
 }
