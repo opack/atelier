@@ -72,3 +72,58 @@ Traitement d'un point, la cellule commence par l'un de ces mots-clés : corrigé
 | Aucun | | |
 
 - Bilan de la revue : RD3 et RD4 réglés ; aucun nouveau point. Idées non retenues : vérifier argv et racine du projet aussi après un échec (même `hook` que `classic.PostToolUse`), citer `classic.PostToolUseFailure` dans `decisions.md` (consigné dans l'amendement de la spec).
+
+## Revue 1 : tranche 3 : 2026-11-30
+- Commit revu : 9ac2310
+- Base : 9a0c438 (slice_base)
+
+### Bloquant
+| Point | Fichier | Traitement |
+|---|---|---|
+| Aucun | | |
+
+### À discuter
+| Point | Fichier | Traitement |
+|---|---|---|
+| RD5. Place de la mention « (déduit) » mal décrite | site/reference/configuration.md:61 | corrigé (8b946a8) |
+| RD6. Seconde ligne de l'exemple inventée | site/reference/configuration.md:58 | corrigé (8b946a8) : vrai message, et la ligne coupée par Claude Code |
+| RD7. Comportement sous la version minimale de Claude Code jamais éprouvé | site/reference/limites.md:35 | corrigé (8b946a8) : versions minimales des mods selon la documentation de Claude Code, éprouvé en 2.1.332 ; pas d'essai sur une version antérieure aux mods (règle de Didier : pas de gestion des vieilles versions) |
+| RD8. CLAUDE.md dit le mod « sans logique » | CLAUDE.md:8 | corrigé (8b946a8) : « sans logique d'état ni texte » |
+| RD9. README non mis à jour | README.md:106-112 | corrigé (8b946a8) : puce « Bandeau d'état » |
+
+- Bilan de la revue : aucun bloquant ; RD5 à RD9 retenus par Didier. Idées retenues : phrase `--band` en fin de cellule dans Commandes ; changement de branche externe visible aussi au prochain outil ou sur `/atelier:status`. Idées non retenues : format de l'entrée de `decisions.md`, mention VS Code non éprouvé.
+
+## Revue 2 : tranche 3 : 2026-11-30
+- Commit revu : 8b946a8
+- Base : 9a0c438 (slice_base)
+- Corrections depuis la revue 1 : 8b946a8
+
+### Bloquant
+| Point | Fichier | Traitement |
+|---|---|---|
+| Aucun | | |
+
+### À discuter
+| Point | Fichier | Traitement |
+|---|---|---|
+| RD10. « Claude Code la coupe » laisse croire à une seconde ligne tronquée | site/reference/configuration.md:62 | corrigé (2db2259) : « continue sur la ligne suivante : rien n’est tronqué », pour les deux lignes |
+| RD11. « ni texte » trop absolu pour le mod (séparateur des segments) | CLAUDE.md:8 | corrigé (2db2259) : « ni texte affiché hors le séparateur des segments » |
+
+- Bilan de la revue : RD5 à RD9 réglés ; RD10 et RD11 retenus par Didier. Idée retenue : seconde ligne du cas « sans chantier actif » dans la doc. Idée non retenue : « chaque outil qui change l'état » dans le README, simplification acceptable.
+
+## Revue 3 : tranche 3 : 2026-11-30
+- Commit revu : 2db2259
+- Base : 9a0c438 (slice_base)
+- Corrections depuis la revue 2 : 2db2259
+
+### Bloquant
+| Point | Fichier | Traitement |
+|---|---|---|
+| Aucun | | |
+
+### À discuter
+| Point | Fichier | Traitement |
+|---|---|---|
+| Aucun | | |
+
+- Bilan de la revue : RD10 et RD11 réglés ; aucun nouveau point. Idée non retenue : « aucune branche » sur une HEAD détachée, non décrit dans la doc.
