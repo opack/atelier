@@ -116,6 +116,17 @@ describe('status band mod: refresh', () => {
     assert.equal(engine.runs.length, 0)
   })
 
+  it('lance aussi après l’échec d’un outil qui change l’état, et rien après l’échec d’un autre outil [FEAT-44 AC-9]', async () => {
+    const engine = await newSession({ root: '/projet', cwd: '/projet', pluginRoot: '/plugin' })
+    const failure = (tool) => engine.emit('classic.PostToolUseFailure', { hook_event_name: 'PostToolUseFailure', tool_name: tool, error: 'exit 1', cwd: '/projet' })
+    for (const tool of ['Bash', 'Edit', 'Write', 'MultiEdit', 'NotebookEdit', 'Read', 'Grep']) {
+      await failure(tool)
+    }
+    await settle()
+    assert.equal(engine.runs.length, 5)
+    assert.equal(await failure('Bash').then(() => 'returned'), 'returned')
+  })
+
   it('n’enveloppe aucun appel d’outil : aucun hook sur tool.call, tool.check, tool.judge ni tool.run, ni sur classic.PreToolUse [FEAT-44 AC-9]', async () => {
     const { hooks } = await loadModule()
     const holding = hooks.filter((entry) => /^tool\./.test(entry.event) || entry.event === 'classic.PreToolUse')
