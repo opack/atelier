@@ -76,3 +76,7 @@ Une décision qui dépasse le chantier (choix de lib, convention, architecture) 
 - RD27 (`use` sensible à la casse de l'identifiant) : corrigé, même règle que `path` et `open`, test ajouté ; RD28 : exports `DETACHED_HEAD` et `UNKNOWN_BRANCH` retirés, `workItemIdFromText` reporté avec la scission de `test/helpers.mjs` (400 lignes) ; RD29 : `/atelier:close` vise la `baseBranch` lue avant `set-status done` ; RD31 : textes corrigés (garde, site, README) ; RD32 : cette entrée.
 - RD30 (refus « clos » sans rappel des candidats) : reporté au bilan, la spec fixe ce message.
 - Relance : RD33 (commentaire : `use` accepte aussi un slug, contrairement à `path`) et RD34 (`[<ID>]` du commit `use branch` en forme normalisée) corrigés.
+
+## 2026-12-01 : bandeau d'état après la fusion de FEAT-44
+- FEAT-44 fusionné avant FEAT-46 (décision de l'utilisateur) : son bandeau marquait « (déduit) » un chantier venu des commits, source que FEAT-46 retire. Amendement AC-20, accepté par l'utilisateur : aucune mention de source dans le bandeau (pointeur et `branch:` sont deux déclarations explicites), segment « plusieurs chantiers candidats » en avertissement quand `candidates` en compte au moins deux. Le test FEAT-44 AC-5 est retiré par réouverture ; AC-4 de FEAT-44 reste vrai.
+- AC-20 rattaché à la tranche 5 et testé par réouverture pendant la revue du chantier, plutôt qu'une sixième tranche ouverte après la revue. Version 0.15.0 (0.14.0 prise par FEAT-44).

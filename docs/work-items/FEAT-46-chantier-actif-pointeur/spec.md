@@ -132,6 +132,7 @@ Questions si manquant : chaque critère peut-il devenir un test, ou se vérifier
 - [ ] AC-17 : Étant donné le site et le README, quand on lance `npm run build` dans `site/`, alors il réussit et le site explique le pointeur, `/atelier:use`, le repli par `branch:`, l'absence de chantier actif, la migration des chantiers ouverts et la limite d'un chantier déplacé ; plus aucune page ni le README ne décrivent la déduction par nom de branche ou par commits ; le README cite `/atelier:use` et range `branch` parmi les champs réservés à la commande (AC-10 d'EPIC-14, partie pointeur). Vérifié par la revue et le build.
 - [ ] AC-18 : Étant donné un chantier que l'on vient de passer en `done` par `atelier set-status done`, désigné par le pointeur, sans autre chantier non clos sur la branche, quand on lance `atelier status --json`, alors `workItem` est ce chantier clos avec son `baseBranch`, la prochaine étape propose d'ouvrir la PR, et l'écriture de code est refusée avec le message « clos » de la garde.
 - [ ] AC-19 : Étant donné un `.atelier/pointer.json` illisible, quand l'agent écrit un fichier ou qu'on lance `atelier use <ID>`, alors la résolution le traite comme vide (avertissement qui nomme le fichier), la garde décide comme sans pointeur, et `use` réécrit un pointeur valide.
+- [ ] AC-20 : Étant donné le bandeau d’état (`atelier status --band`, FEAT-44), quand le chantier actif vient du pointeur ou de `branch:`, alors le segment d’identifiant ne porte aucune mention de source (plus de « (déduit) ») ; quand aucun chantier n’est actif et que `candidates` en compte au moins deux, alors la première ligne porte le segment « plusieurs chantiers candidats » en avertissement à la place de « aucun chantier actif », et la seconde ligne donne la prochaine étape, qui propose `/atelier:use <ID>`.
 
 ## 6. Non-fonctionnel
 <!-- Une ligne chacun, ou « N/A » + raison.
@@ -163,3 +164,4 @@ Dépôts jetables des tests (`helpers.mjs`) : branches nommées avec et sans ide
 - 2026-11-30 : tests regelés : 7b57558
 - 2026-11-30 : tests rouverts (gel quitté : 7b57558) : revue tranche 4 RD13 et RD14 : titres de tests FEAT-35 sur l'ancienne règle, règle 1 sans test qui discrimine le nom de la branche courante
 - 2026-11-30 : tests regelés : cefe1b8
+- 2026-11-30 : AC-20 ajouté, bandeau d’état adapté au pointeur : FEAT-44 (fusionné avant FEAT-46, décision Didier) suppose encore la source « commits » ; plus de mention de source, segment d’avertissement pour plusieurs candidats. Accord Didier le 2026-12-01.

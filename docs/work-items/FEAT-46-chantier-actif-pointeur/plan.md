@@ -26,7 +26,7 @@ Chaque tranche déclare son TDD : une tranche qui n'a rien à tester (doc, site,
 2. Messages : `candidates` dans status, message commun (garde, commandes, hook), « (par `branch:`) », chantiers à rattacher signalés au démarrage — AC couverts : AC-4, AC-14, AC-15 — TDD : oui
 3. `atelier use` : pointeur et `branch:` écrits, refus et avertissements, `branch` réservé à la commande — AC couverts : AC-7, AC-8, AC-9, AC-10, AC-19 — TDD : oui
 4. `atelier list` sur `branch:` — AC couverts : AC-13 — TDD : oui
-5. Skills, templates, site, README, version 0.14.0 — AC couverts : AC-16, AC-17 — TDD : non
+5. Skills, templates, site, README, version 0.15.0 (bandeau d’état adapté après la fusion de FEAT-44, AC-20 : tests écrits par réouverture pendant la revue du chantier) — AC couverts : AC-16, AC-17, AC-20 — TDD : non
 
 ## Risques et points d'attention
 <!-- - risque : parade -->
