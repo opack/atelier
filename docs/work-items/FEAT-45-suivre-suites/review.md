@@ -39,3 +39,20 @@ Traitement d'un point, la cellule commence par l'un de ces mots-clés : corrigé
 | RD5. Forme de l'identifiant de chantier recopiée dans le motif de référence `<ID>/Fn` | plugins/atelier/lib/relations.mjs:14 | corrigé (b57da24) |
 
 - Bilan de la revue : aucun bloquant, 704/704 verts, RD1 (tranche 1) réglé : une seule expression de marqueur, éléments sans Fn rendus et refusés à la clôture. Corrections retenues par Didier : RD2, RD3 et RD4 avec réouverture des tests, RD5 sans test. Idées : seconde fermeture contradictoire non signalée (choix de la tranche 1) ; regrouper les deux blocs « close-check lit le bilan » de follow-ups-checks.test.mjs si le fichier est retouché ; un bilan cité deux fois est lu deux fois par citedFollowUps (négligeable).
+
+## Revue 2 : tranche 2 : 2026-11-30
+- Commit revu : 499894e
+- Base : 274adcb (slice_base)
+- Corrections depuis la revue 1 : f9b55d8, b57da24
+
+### Bloquant
+| Point | Fichier | Traitement |
+|---|---|---|
+| Aucun | | |
+
+### À discuter
+| Point | Fichier | Traitement |
+|---|---|---|
+| RD6. Une ligne de texte qui commence par « faite » ou « écartée » sous une suite est refusée avec un message trompeur | plugins/atelier/lib/follow-ups.mjs:88, :147 | reporté (tranche 3) : message dédié aux lignes sans marqueur qui donne la forme attendue d'une suite et d'une fermeture (accord de Didier, 2026-11-30) |
+
+- Bilan de la revue : aucun bloquant, 707/707 verts ; RD2 à RD5 vérifiés et réglés ; RD6 né de la correction de RD2, reporté à la tranche 3.
