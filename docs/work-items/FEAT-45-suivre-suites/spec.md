@@ -9,7 +9,7 @@ signed_by: Opack
 signed_at: 2026-11-29
 rel_depends_on: FIX-42
 slice_tdd: yes
-tests_commit: 
+tests_commit: af287ff
 slice: 2
 slice_base: 274adcb59aa0566dc4cd4f4180b94703bac5d909
 ---
