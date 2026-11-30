@@ -38,3 +38,37 @@ Traitement d'un point, la cellule commence par l'un de ces mots-clés : corrigé
 | Aucun | | |
 
 - Bilan de la revue : RD1 et RD2 réglés ; aucun nouveau point. Idée non retenue : essai par la vraie CLI du cas « à planifier » (`files` lu au même endroit que pour la prochaine étape).
+
+## Revue 1 : tranche 2 : 2026-11-30
+- Commit revu : 3975917
+- Base : 3c70006 (slice_base)
+
+### Bloquant
+| Point | Fichier | Traitement |
+|---|---|---|
+| Aucun | | |
+
+### À discuter
+| Point | Fichier | Traitement |
+|---|---|---|
+| RD3. Un appel d'outil en échec ne rafraîchit pas le bandeau (`classic.PostToolUseFailure` non écouté) | plugins/atelier/hooks/band.mjs:62 | corrigé (9a0c438) : test ajouté (5aa478c), spec amendée (252a572) |
+| RD4. Spec incohérente avec l'amendement e6adb52 (« dossier de la session », « horloge » du faux moteur) | docs/work-items/FEAT-44-bandeau-etat-chantier/spec.md:105 | spec amendée (252a572) |
+
+- Bilan de la revue : aucun bloquant ; RD3 et RD4 retenus par Didier. Idées non retenues (la spec ne les demande pas, coût réel faible) : un seul `status` en cours par session lors d'une rafale d'appels, ne pas réécrire un bandeau identique.
+
+## Revue 2 : tranche 2 : 2026-11-30
+- Commit revu : 9a0c438
+- Base : 3c70006 (slice_base)
+- Corrections depuis la revue 1 : a781b19, 5aa478c, b782df1, 252a572, 9a0c438
+
+### Bloquant
+| Point | Fichier | Traitement |
+|---|---|---|
+| Aucun | | |
+
+### À discuter
+| Point | Fichier | Traitement |
+|---|---|---|
+| Aucun | | |
+
+- Bilan de la revue : RD3 et RD4 réglés ; aucun nouveau point. Idées non retenues : vérifier argv et racine du projet aussi après un échec (même `hook` que `classic.PostToolUse`), citer `classic.PostToolUseFailure` dans `decisions.md` (consigné dans l'amendement de la spec).

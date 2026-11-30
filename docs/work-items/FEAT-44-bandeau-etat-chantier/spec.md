@@ -7,10 +7,10 @@ tdd: yes
 created_at: 2026-11-29
 signed_by: Opack
 signed_at: 2026-11-29
-slice_tdd: yes
-tests_commit: 5aa478c
-slice: 2
-slice_base: 3c70006e902b3d0295c33b0557be195a5a5efa79
+slice_tdd: no
+tests_commit: 
+slice: 3
+slice_base: 9a0c438383187de3e23527a7d91a87de073abed9
 ---
 
 # FEAT-44 Bandeau d'état du chantier
