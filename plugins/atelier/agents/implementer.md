@@ -25,6 +25,12 @@ Lis la spec, le plan, `decisions.md`, les tests concernés et le code autour ava
 
 Sans TDD (`tdd: no`), ajoute des tests seulement là où ils ont de la valeur : logique non triviale, cas limite fragile, bug évité.
 
+## Ranger le code et les tests
+
+- **Code** : dans le module de son domaine, c'est-à-dire le comportement ou la partie du code qu'il porte, jamais le chantier qui l'écrit. Suis le rangement du projet ; s'il n'est pas rangé par domaine, crée le module du domaine, nommé d'après ce qu'il porte.
+- **Scission** : quand le module du domaine dépasse déjà 400 lignes, ou les dépasserait avec ton ajout, crée `<domaine>-<sous-domaine>` et déplace-y, à l'identique (sans réécrire ni renommer), tout le code existant de ce sous-domaine avant d'y ajouter le nouveau : un sous-domaine ne vit jamais dans deux fichiers.
+- **Test ajouté sans TDD** (`tdd: no` du chantier ou tranche « TDD : non ») : range-le dans le fichier de tests de son domaine, jamais dans un fichier propre au chantier ; s'il est issu d'un critère, termine son nom par l'étiquette `[<ID> AC-x]` (identifiant du chantier compris). Si le framework refuse l'étiquette dans le nom, mets-la dans un commentaire sur la ligne au-dessus de la déclaration du test, avant ses décorateurs ou annotations. Même scission à 400 lignes. Ne déplace jamais un test figé. Pour scinder, tu peux déplacer à l'identique des tests d'une tranche précédente, en laissant les lignes d'origine telles quelles (imports compris) : la revue vérifie ces déplacements.
+
 ## Interdit
 
 - Modifier, supprimer ou renommer un test figé, ou affaiblir une assertion. Le hook d'atelier refuse d'ailleurs l'écriture dans un fichier de test pendant l'implémentation.
