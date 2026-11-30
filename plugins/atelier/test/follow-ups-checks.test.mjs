@@ -214,3 +214,32 @@ describe('référence de suite vers un chantier présent ici sans bilan', () => 
     assertLine(output, [/TEC-26\/F1/, /tec\/TEC-26-x/, /fusionn/i])
   })
 })
+
+describe('section « Suites » : lignes qui ne peuvent pas continuer une suite', () => {
+  it('refuse une suite ou une fermeture écrite sans marqueur sous une suite [FEAT-45 AC-7]', () => {
+    refused(report('- F1 : texte un\nF2 : texte deux'), [/F2 : texte deux/])
+    refused(report('- F1 : texte un\n  F2 : texte deux'), [/F2 : texte deux/], 'en retrait')
+    refused(report('- F1 : texte un\n  faite le 2026-12-01 : vérifié'), [/faite le 2026-12-01/])
+  })
+
+  it('refuse un bloc de code non refermé, qui masque la suite du bilan [FEAT-45 AC-7]', () => {
+    refused(report('- F1 : texte un\n```\n- F3 : caché'), [/code/i])
+    refused(report('- F1 : texte un', { debt: '- une limite.\n```' }), [/code/i], 'avant la section')
+  })
+})
+
+describe('message de close-check quand seul le bilan est fautif', () => {
+  it('renvoie vers la correction du bilan et close-check, pas vers une revue ; le succès cite le bilan [FEAT-45 AC-7]', () => {
+    const directory = makeSlicedRepository({ plan: threeSlices, tdd: 'no' })
+    commitFiles(directory, { 'src/a.mjs': 'code\n' }, 'feat: a')
+    setHeader(directory, 'FEAT-20', { slice: 'chantier', last_slice: '3', reviewed_commit: headOf(directory) })
+    const accepted = atelierRun(directory, 'close-check')
+    assert.equal(accepted.status, 0, accepted.output)
+    assert.match(accepted.output, /bilan/i)
+    writeFileSync(join(workItemDirectoryOf(directory, 'FEAT-20'), 'report.md'), report('- F1 : texte un\n- F1 : texte deux'))
+    const refusedClose = atelierRun(directory, 'close-check')
+    assert.notEqual(refusedClose.status, 0, refusedClose.output)
+    assert.match(refusedClose.output, /close-check/)
+    assert.doesNotMatch(refusedClose.output, /atelier:review/)
+  })
+})
