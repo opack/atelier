@@ -1,0 +1,168 @@
+import assert from 'node:assert/strict'
+import { describe, it } from 'node:test'
+import { bandLines } from '../lib/band.mjs'
+import { atelier, atSliceTwo, git, temporaryDirectory, commit } from './helpers.mjs'
+
+// A `atelier status --json` summary, as `commandStatus` builds it, with only what the band reads.
+function summaryOf({ workItem = {}, ...rest } = {}) {
+  return {
+    installed: true,
+    branch: 'feat/FEAT-35-lister',
+    workItemSource: 'branch',
+    workItem: workItem === null ? null : {
+      id: 'FEAT-35',
+      title: 'Lister les chantiers',
+      type: 'FEAT',
+      status: 'signed',
+      testDrivenPhase: 'writing-tests',
+      slice: 2,
+      sliceCount: 5,
+      sliceTdd: 'yes',
+      reviewState: 'none',
+      files: ['spec.md', 'plan.md'],
+      ...workItem,
+    },
+    bypass: null,
+    nextStep: 'Tranche 2/5 : Tests d’abord : écrire les tests : /atelier:write-tests',
+    ...rest,
+  }
+}
+
+const texts = (line) => line.map((segment) => segment.text)
+const firstLine = (summary) => bandLines(summary)[0]
+const textsOfFirstLine = (summary) => texts(firstLine(summary))
+const PHASES = ['pas de spec', 'à planifier', 'brouillon', 'clos', 'abandonné', 'signé', 'tests d’abord', 'implémentation', 'implémentation sans TDD']
+const phaseOf = (summary) => textsOfFirstLine(summary).filter((text) => PHASES.includes(text))
+
+describe('band lines of atelier status', () => {
+  it('donne l’identifiant et le titre, la tranche, la phase et la branche, puis la prochaine étape sans son préfixe de tranche [FEAT-44 AC-1]', () => {
+    const lines = bandLines(summaryOf())
+    assert.equal(lines.length, 2)
+    assert.deepEqual(lines[0], [
+      { text: 'atelier', tone: 'strong' },
+      { text: 'FEAT-35 Lister les chantiers', tone: 'strong' },
+      { text: 'tranche 2/5', tone: 'normal' },
+      { text: 'tests d’abord', tone: 'normal' },
+      { text: 'feat/FEAT-35-lister', tone: 'normal' },
+    ])
+    assert.deepEqual(lines[1], [{ text: 'Tests d’abord : écrire les tests : /atelier:write-tests', tone: 'dim' }])
+  })
+
+  it('atelier status --band imprime ces lignes en JSON pour le chantier de la branche [FEAT-44 AC-1]', () => {
+    const { directory } = atSliceTwo()
+    const lines = JSON.parse(atelier(directory, 'status', '--band'))
+    const status = JSON.parse(atelier(directory, 'status', '--json'))
+    assert.deepEqual(texts(lines[0]), ['atelier', 'FEAT-20 Essai FEAT-20', 'tranche 2/3', 'tests d’abord', 'feat/FEAT-20-x'])
+    assert.equal(lines[1][0].text, status.nextStep.replace(/^Tranche 2\/3 : /, ''))
+    assert.equal(lines[1][0].tone, 'dim')
+  })
+
+  it('n’a pas de segment de tranche pour un chantier à tranche unique [FEAT-44 AC-2]', () => {
+    const single = textsOfFirstLine(summaryOf({ workItem: { slice: null, sliceCount: null } }))
+    assert.deepEqual(single, ['atelier', 'FEAT-35 Lister les chantiers', 'tests d’abord', 'feat/FEAT-35-lister'])
+  })
+
+  it('dit la revue du chantier à la place de la tranche, sans segment de phase [FEAT-44 AC-2]', () => {
+    const summary = summaryOf({ workItem: { slice: 'chantier', testDrivenPhase: 'none' }, nextStep: 'Revue du chantier : faire relire l’ensemble : /atelier:review' })
+    assert.deepEqual(textsOfFirstLine(summary), ['atelier', 'FEAT-35 Lister les chantiers', 'revue du chantier', 'feat/FEAT-35-lister'])
+  })
+
+  it('signale une tranche absente du plan [FEAT-44 AC-2]', () => {
+    const summary = summaryOf({ workItem: { slice: 4, sliceCount: 3 }, nextStep: 'Tranche 4 (absente du plan) : Tests d’abord : /atelier:write-tests' })
+    assert.ok(textsOfFirstLine(summary).includes('tranche 4 (absente du plan)'))
+    assert.equal(bandLines(summary)[1][0].text, 'Tests d’abord : /atelier:write-tests')
+  })
+
+  it('donne la phase de chaque situation du tableau [FEAT-44 AC-3]', () => {
+    const cases = [
+      [{ status: 'draft', testDrivenPhase: 'none' }, ['brouillon']],
+      [{ status: 'done', testDrivenPhase: 'none' }, ['clos']],
+      [{ status: 'abandoned', testDrivenPhase: 'none' }, ['abandonné']],
+      [{ type: 'EPIC', status: 'signed', testDrivenPhase: 'none', slice: null, sliceCount: null }, ['signé']],
+      [{ testDrivenPhase: 'writing-tests' }, ['tests d’abord']],
+      [{ testDrivenPhase: 'implementing' }, ['implémentation']],
+      [{ testDrivenPhase: 'none', sliceTdd: 'no' }, ['implémentation sans TDD']],
+      [{ testDrivenPhase: 'none', slice: 'chantier' }, []],
+    ]
+    for (const [workItem, expected] of cases) {
+      assert.deepEqual(phaseOf(summaryOf({ workItem })), expected, JSON.stringify(workItem))
+    }
+  })
+
+  it('dit « implémentation sans TDD » pour un chantier entier sans TDD, sans tranche déclarée [FEAT-44 AC-3]', () => {
+    const cases = [
+      { type: 'SPIKE', testDrivenPhase: 'none', slice: null, sliceCount: null, sliceTdd: null },
+      { type: 'FEAT', testDrivenPhase: 'none', slice: null, sliceCount: null, sliceTdd: null },
+      { testDrivenPhase: 'none', slice: 2, sliceCount: 3, sliceTdd: null },
+    ]
+    for (const workItem of cases) {
+      assert.deepEqual(phaseOf(summaryOf({ workItem })), ['implémentation sans TDD'], JSON.stringify(workItem))
+    }
+  })
+
+  it('retire le segment de tranche d’un chantier clos ou abandonné, même en revue du chantier [FEAT-44 AC-2]', () => {
+    for (const status of ['done', 'abandoned']) {
+      for (const slice of ['chantier', 2]) {
+        const line = textsOfFirstLine(summaryOf({ workItem: { status, slice, testDrivenPhase: 'none' } }))
+        assert.ok(!line.some((text) => text.startsWith('tranche') || text === 'revue du chantier'), `${status} ${slice} : ${line}`)
+      }
+    }
+  })
+
+  it('dit « à planifier » pour un chantier signé qui attend son plan, et sa phase une fois le plan écrit [FEAT-44 AC-3]', () => {
+    for (const type of ['FEAT', 'REF', 'EPIC']) {
+      const waiting = { type, testDrivenPhase: type === 'EPIC' ? 'none' : 'writing-tests', slice: null, sliceCount: null, files: ['spec.md'] }
+      assert.deepEqual(phaseOf(summaryOf({ workItem: waiting })), ['à planifier'], type)
+    }
+    assert.deepEqual(phaseOf(summaryOf({ workItem: { type: 'FIX', slice: null, sliceCount: null, files: ['spec.md'] } })), ['tests d’abord'], 'FIX sans plan')
+    assert.deepEqual(phaseOf(summaryOf({ workItem: { type: 'EPIC', testDrivenPhase: 'none', slice: null, sliceCount: null } })), ['signé'], 'EPIC avec plan')
+  })
+
+  it('un chantier sans spec n’a ni titre ni statut : « pas de spec » [FEAT-44 AC-3]', () => {
+    const summary = summaryOf({ workItem: { title: null, type: null, status: null, testDrivenPhase: null, slice: null, sliceCount: null, sliceTdd: null } })
+    assert.deepEqual(textsOfFirstLine(summary), ['atelier', 'FEAT-35', 'pas de spec', 'feat/FEAT-35-lister'])
+  })
+
+  it('sans chantier actif : atelier, aucun chantier actif, la branche, puis la prochaine étape [FEAT-44 AC-4]', () => {
+    const summary = summaryOf({ workItem: null, workItemSource: null, branch: 'claude/session', nextStep: 'Aucun chantier actif sur cette branche. Ouvrir un chantier : /atelier:new' })
+    const lines = bandLines(summary)
+    assert.deepEqual(texts(lines[0]), ['atelier', 'aucun chantier actif', 'claude/session'])
+    assert.deepEqual(lines[1], [{ text: 'Aucun chantier actif sur cette branche. Ouvrir un chantier : /atelier:new', tone: 'dim' }])
+  })
+
+  it('marque un chantier déduit des commits [FEAT-44 AC-5]', () => {
+    const summary = summaryOf({ workItemSource: 'commits', branch: 'claude/session' })
+    assert.equal(firstLine(summary)[1].text, 'FEAT-35 (déduit) Lister les chantiers')
+  })
+
+  it('ajoute débrayage puis revue obsolète en avertissement, avant la branche [FEAT-44 AC-6]', () => {
+    const bypass = { at: '2026-11-29T10:00:00Z', reason: 'urgence' }
+    const both = firstLine(summaryOf({ bypass, workItem: { reviewState: 'stale', testDrivenPhase: 'implementing' } }))
+    const warnings = both.filter((segment) => segment.tone === 'warning').map((segment) => segment.text)
+    assert.deepEqual(warnings, ['débrayage', 'revue obsolète'])
+    assert.equal(both.at(-1).text, 'feat/FEAT-35-lister')
+    const onlyStale = firstLine(summaryOf({ workItem: { reviewState: 'stale' } }))
+    assert.deepEqual(onlyStale.filter((segment) => segment.tone === 'warning').map((segment) => segment.text), ['revue obsolète'])
+    const current = firstLine(summaryOf({ workItem: { reviewState: 'current' } }))
+    assert.equal(current.filter((segment) => segment.tone === 'warning').length, 0)
+  })
+
+  it('signale un débrayage même sans chantier actif [FEAT-44 AC-6]', () => {
+    const line = firstLine(summaryOf({ workItem: null, workItemSource: null, bypass: { at: 'x', reason: 'y' }, nextStep: 'Ouvrir un chantier : /atelier:new' }))
+    assert.deepEqual(line.filter((segment) => segment.tone === 'warning').map((segment) => segment.text), ['débrayage'])
+  })
+
+  it('affiche « aucune branche » sur un HEAD détaché ou sans branche [FEAT-44 AC-7]', () => {
+    for (const branch of [null, 'HEAD']) {
+      assert.equal(firstLine(summaryOf({ branch })).at(-1).text, 'aucune branche', String(branch))
+    }
+  })
+
+  it('ne rend rien pour un dépôt sans atelier, y compris par la CLI [FEAT-44 AC-7]', () => {
+    assert.deepEqual(bandLines({ installed: false }), [])
+    const directory = temporaryDirectory('atelier-band-')
+    git(directory, 'init', '-q', '-b', 'main')
+    commit(directory, 'chore: init')
+    assert.deepEqual(JSON.parse(atelier(directory, 'status', '--band')), [])
+  })
+})

@@ -30,6 +30,12 @@ Il compare des lignes : il ne voit ni une assertion ajoutée dans un test exista
 
 `.claude/settings.json` et `.claude/settings.local.json` restent modifiables : `/atelier:init` y déclare le plugin, et ils portent aussi les réglages propres au projet. On peut donc y désactiver le plugin ou ses hooks.
 
+### La version de Claude Code
+
+Le [bandeau d’état](./configuration#bandeau-d-etat) est un *mod* : selon la documentation de Claude Code, les mods demandent la version 2.1.287 ou plus récente dans le terminal, et 2.1.286 ou plus récente dans l’app desktop (qui embarque sa propre copie de Claude Code). Le bandeau a été éprouvé en 2.1.332. Avec une version plus ancienne, il n’y a pas de bandeau ; atelier ne prévoit pas de repli.
+
+Les fils de Projet de claude.ai n’affichent pas les bandeaux des plugins, quelle que soit la version.
+
 ### L’identité du signataire
 
 `atelier sign` renseigne `signed_by` avec `git config user.name`. La commande ne distingue pas l’humain de l’agent qui la lance. **La signature atteste un engagement, pas une identité.** Ce qui la garantit :

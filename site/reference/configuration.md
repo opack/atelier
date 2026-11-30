@@ -49,6 +49,28 @@ En cas d’erreur, ce hook **ne bloque pas**, mais le signale.
 
 Rappelle la branche, le chantier actif, son statut, ses documents, l’état de sa revue et la prochaine étape.
 
+## Bandeau d’état
+
+Au-dessus de la zone de saisie, un bandeau rappelle en permanence où en est le chantier actif :
+
+```
+atelier · FEAT-35 Lister les chantiers · tranche 2/5 · tests d’abord · feat/FEAT-35-lister
+Tests d’abord : écrire les tests, vérifier qu’ils échouent, les commiter (aucune implémentation) : /atelier:write-tests
+```
+
+- **Première ligne** : identifiant du chantier (suivi de « (déduit) » quand il vient des commits) et son titre, la tranche en cours (ou « revue du chantier »), la phase (« à planifier », « tests d’abord », « implémentation », « implémentation sans TDD », « brouillon », « clos »…), les avertissements « débrayage » et « revue obsolète », puis la branche.
+- **Seconde ligne**, grisée : la prochaine étape, celle de `/atelier:status`.
+- **Sans chantier actif** : `atelier · aucun chantier actif · <branche>`, puis « Aucun chantier actif sur cette branche. Ouvrir un chantier : /atelier:new ».
+- **Dans un dépôt sans atelier** : pas de bandeau.
+
+Une ligne plus large que la fenêtre continue sur la ligne suivante : rien n’est tronqué.
+
+Il se rafraîchit au démarrage de la session et après `/clear`, à la fin de chaque tour, et après chaque appel des outils qui peuvent changer l’état (Bash, PowerShell, Edit, Write, MultiEdit, NotebookEdit), qu’il ait réussi ou échoué. `/atelier:status` le rafraîchit donc toujours. Il ne retarde aucun outil : il lance `atelier status --band` une fois l’outil terminé, en tâche de fond. Si la commande échoue ou dépasse 5 s, il garde son dernier état. Un changement de branche fait hors de Claude Code, dans un autre terminal, n’apparaît qu’au prochain appel d’un de ces outils, à la fin du tour ou sur `/atelier:status`.
+
+**Où il s’affiche** : dans le terminal et dans l’app desktop (onglet Code, session locale), à partir de la version de Claude Code indiquée dans [Garanties et limites](./limites#la-version-de-claude-code). Les fils de Projet de claude.ai n’affichent pas les bandeaux des plugins : utilisez-y `/atelier:status`.
+
+C’est un *mod* Claude Code (`hooks/band.mjs`, déclaré sous `modules` dans `hooks/hooks.json`). Il ne calcule rien lui-même : tout le contenu vient de `atelier status --band`.
+
 ## `.claude/atelier.json`
 
 Créé par `/atelier:init`, puis modifié **par vous** : l’agent ne peut pas le changer avec ses outils d’édition.
