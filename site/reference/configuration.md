@@ -49,6 +49,8 @@ En cas d’erreur, ce hook **ne bloque pas**, mais le signale.
 
 Rappelle la branche, le chantier actif, son statut, ses documents, l’état de sa revue et la prochaine étape.
 
+Sans chantier actif, le hook liste aussi les chantiers ouverts sans `branch:` (un EPIC sans branche d’intégration est exclu) en proposant `/atelier:use <ID>`. Il signale un pointeur `.atelier/pointer.json` illisible, traité comme vide.
+
 ## `.claude/atelier.json`
 
 Créé par `/atelier:init`, puis modifié **par vous** : l’agent ne peut pas le changer avec ses outils d’édition.
@@ -116,6 +118,7 @@ Local, non versionné (ajouté au `.gitignore` par `/atelier:init`), protégé c
 |---|---|
 | `bypass.json` | Le débrayage en cours, avec sa branche et sa raison. |
 | `gate.json` | L’état du contrôle de fin de tour : dernier état vert, dernier blocage. Le dernier état vert est partagé avec `atelier checks`, `close-check` et `set-status done`, qui ne relancent pas les contrôles sur un code déjà vert. Le supprimer force simplement le prochain lancement. |
+| `pointer.json` | Le pointeur : branche → chantier. Propre à la copie de travail, écrit par `atelier use`. Le supprimer repart de zéro (le repli par `branch:` reconstruit l’essentiel). |
 | `gate-index` | L’index git temporaire qui sert à calculer l’état de l’arbre de travail. |
 
 ## En-tête de `spec.md`

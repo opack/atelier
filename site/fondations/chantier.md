@@ -37,7 +37,7 @@ Le chantier actif est celui que vous avez **rattaché à la branche** avec `/ate
 
 Résolution, dans cet ordre :
 
-1. l’entrée du pointeur pour la branche courante, si le dossier du chantier existe dans l’arbre courant ;
+1. l’entrée du pointeur pour la branche courante, si le dossier du chantier existe dans l’arbre courant et s’il n’est pas clos ;
 2. sinon, en **repli**, le seul chantier ouvert de l’arbre courant dont `branch:` porte la branche courante (un pointeur absent, effacé ou périmé se retrouve ainsi après un clone ou sur un autre poste) ; s’il y en a plusieurs, aucun n’est choisi et `atelier status` les liste : `/atelier:use <ID>` tranche. Un EPIC sans branche d’intégration n’est jamais candidat du repli ;
 3. un chantier **clos** (`done`, `abandoned`) désigné par le pointeur reste le chantier actif : le code est alors bloqué avec le motif « clos », plutôt qu’un « aucun chantier » ;
 4. sinon, **aucun chantier actif** : `Aucun chantier actif sur cette branche. Ouvre un chantier avec /atelier:new, ou rattache un chantier existant avec /atelier:use <ID>.`
@@ -46,7 +46,7 @@ En **HEAD détachée**, il n’y a pas de branche à laquelle rattacher : aucun 
 
 `atelier status` indique « (par `branch:`) » quand le chantier vient du repli plutôt que du pointeur.
 
-**Migration.** Un chantier ouvert avant cette version n’a pas de `branch:` : il n’est reconnu par aucune branche. Au démarrage d’une session, atelier liste les chantiers ouverts sans `branch:` et propose `/atelier:use <ID>` ; une fois la spec commitée, tous les postes retrouvent le chantier par le repli.
+**Migration.** Un chantier ouvert avant cette version n’a pas de `branch:` : il n’est reconnu par aucune branche. Au démarrage d’une session, atelier liste les chantiers ouverts sans `branch:` (seulement quand aucun chantier n’est actif ; un EPIC sans branche d’intégration est ignoré) et propose `/atelier:use <ID>` ; une fois la spec commitée, tous les postes retrouvent le chantier par le repli.
 
 Le code est bloqué :
 

@@ -66,3 +66,4 @@ Une décision qui dépasse le chantier (choix de lib, convention, architecture) 
 - Pas de test de consigne de skill : aucun n'existe à ce jour et la tranche est « TDD : non ».
 - `site/reference/limites.md` : limites du pointeur, dont OD24 (remote avec `/`), plusieurs chantiers sur une même branche, squash ou rebase d'une branche imposée.
 - Site : `npm run build` réussi.
+- Revue de la tranche 5, RD16 à RD23 corrigés (consignes et site). Branche par défaut reconnue par `git symbolic-ref refs/remotes/<remote>/HEAD`, à défaut `main` puis `master` (référence absente des clones cloud) : `baseBranch` de `status` est la branche d'intégration pour un enfant d'EPIC. Branche d'intégration écrite `epic/<nom du dossier>` (ce que calcule `integrationBranchName`), aucune commande ne la donnant sans `--parent`.

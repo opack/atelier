@@ -22,6 +22,8 @@ Le chantier actif d'une branche est celui que `atelier use` y a rattaché : le p
 
 La commande dit « branch: … : commite la spec » quand la valeur change, mais ne te fie pas à cette seule ligne : elle compare au disque, pas à la version commitée, et une reprise après une interruption (spec déjà modifiée, pas commitée) ne l'affiche plus. Regarde donc `git status --porcelain -- <dossier du chantier>/spec.md` : si la spec diffère de `HEAD`, commite-la seule ; sinon, il n'y a rien à faire.
 
+Avant de commiter, regarde `git diff HEAD -- <dossier du chantier>/spec.md` : si le diff touche d'autres lignes que `branch:`, ou si la spec n'est pas suivie par git, dis-le à l'utilisateur et demande-lui avant de commiter.
+
 ```
 git add <dossier du chantier>/spec.md
 git commit -m "docs(work-items): [<ID>] use branch" -- <dossier du chantier>/spec.md
@@ -31,10 +33,9 @@ Le `--` limite le commit à la spec, même si d'autres fichiers étaient déjà 
 
 ## 3. Pousser
 
-Pousse selon les règles de `/atelier:new` §7 (remote : celui de la branche de suivi, sinon `origin`, sinon le seul remote ; sans remote, rien à pousser), sauf si l'utilisateur refuse :
-- la branche courante suit une branche distante autre que la branche par défaut : `git push <remote> HEAD:<nom distant>`, où `<nom distant>` est `git config branch.<branche>.merge` sans `refs/heads/` ;
-- sinon : `git push -u <remote> <branche>`.
-
-**Sur la branche par défaut**, ne pousse jamais : le commit reste local. Dis-le à l'utilisateur : `branch:` y porte le nom de la branche par défaut, et le commit partira avec la prochaine fusion ; rattacher un chantier à la branche par défaut est rarement voulu, un chantier a normalement sa propre branche.
+Pousse selon les règles de `/atelier:new` §7 (remote : celui de la branche de suivi, sinon `origin`, sinon le seul remote ; sans remote, rien à pousser), sauf si l'utilisateur refuse. Teste les cas dans cet ordre :
+1. **Branche courante = branche par défaut** (nom court de `git symbolic-ref refs/remotes/<remote>/HEAD` ; cette référence manque souvent dans les clones des sessions cloud : à défaut, `main`, puis `master`, si elle existe sur le remote) : ne pousse jamais, le commit reste local. Dis-le à l'utilisateur : `branch:` y porte le nom de la branche par défaut, et ce commit n'est partagé que si la branche par défaut est poussée hors d'atelier ; d'ici là, les autres postes et les sessions cloud ne retrouvent pas le chantier par `branch:`. Rattacher un chantier à la branche par défaut est rarement voulu : propose plutôt une branche dédiée.
+2. La branche courante suit une branche distante autre que la branche par défaut : `git push <remote> HEAD:<nom distant>`, où `<nom distant>` est `git config branch.<branche>.merge` sans `refs/heads/`.
+3. Sinon : `git push -u <remote> <branche>`.
 
 Si le push échoue, dis-le : le `branch:` commité n'est pas partagé tant qu'il n'est pas poussé.
