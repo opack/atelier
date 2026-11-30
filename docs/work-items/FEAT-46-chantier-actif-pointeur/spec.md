@@ -10,9 +10,9 @@ signed_at: 2026-11-30
 rel_parent: EPIC-14
 branch: feat/FEAT-46-chantier-actif-pointeur
 slice_tdd: yes
-tests_commit: ab12849
-slice: 3
-slice_base: 07772e9e2ced5ce0855742f9e2c1dfbdc59dd028
+tests_commit: 
+slice: 4
+slice_base: 4e911dcfcda14d2da32e471ad5d2098ae2bbdec5
 ---
 
 # FEAT-46 Chantier actif par pointeur
