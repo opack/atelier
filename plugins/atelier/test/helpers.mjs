@@ -83,10 +83,16 @@ function workItemDirectoryOf(directory, id) {
 }
 
 // Writes `docs/work-items/<id>-x/spec.md` (and the extra `files`), returns the spec path.
+// A report that passes the close check (FEAT-45): written with every work item that brings none.
+const defaultReport = '# Bilan : essai\n\n## 7. Suites\nAucune.\n'
+
 function writeWorkItem(directory, { files = {}, ...spec }) {
   const workItemDirectory = workItemDirectoryOf(directory, spec.id)
   mkdirSync(workItemDirectory, { recursive: true })
   writeFileSync(join(workItemDirectory, 'spec.md'), specText(spec))
+  if (!('report.md' in files)) {
+    writeFileSync(join(workItemDirectory, 'report.md'), defaultReport)
+  }
   for (const [name, content] of Object.entries(files)) {
     writeFileSync(join(workItemDirectory, name), content)
   }
@@ -243,6 +249,7 @@ export {
   planOf, threeSlices, slicedWorkItem, makeSlicedRepository, commitFiles, headOf, commitSpec, setHeader, specFileText, atelierOk, atSliceTwo, implementedSlice,
   reviewTextOf,
 }
+export { defaultReport }
 
 // `atelier list --json <arguments>`: the listed work items, and their identifiers in order.
 function listed(directory, ...cliArguments) {

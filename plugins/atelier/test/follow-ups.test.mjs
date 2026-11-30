@@ -137,3 +137,26 @@ describe('lignes à la marge de la section « Suites »', () => {
     assert.deepEqual(ids(parseFollowUps(report('- F1 : texte un\n\n# Annexe\n- F2 : hors section'))), ['F1'])
   })
 })
+
+describe('formes de liste de la section « Suites »', () => {
+  it('lit une suite écrite avec un espace de retrait, `+`, `*`, `1.` ou `1)` en marqueur [FEAT-45 AC-1]', () => {
+    for (const line of [' - F1 : texte un', '+ F1 : texte un', '* F1 : texte un', '1. F1 : texte un', '1) F1 : texte un', ' 1. F1 : texte un']) {
+      const followUps = parseFollowUps(report(line))
+      assert.deepEqual(ids(followUps), ['F1'], line)
+      assert.equal(followUps[0].text, 'texte un', line)
+    }
+  })
+
+  it('lit une liste numérotée de suites, chacune avec ses sous-éléments [FEAT-45 AC-1]', () => {
+    const followUps = parseFollowUps(report('1. F1 : texte un\n   - détail\n2. F2 : texte deux'))
+    assert.deepEqual(ids(followUps), ['F1', 'F2'])
+    assert.deepEqual(followUps[0].details, ['détail'])
+  })
+
+  it('une fermeture en sous-élément numéroté ou marqué `+` ferme la suite [FEAT-45 AC-2]', () => {
+    for (const line of ['  1. faite le 2026-12-01 : vérifié', '  1) faite le 2026-12-01 : vérifié', '  + faite le 2026-12-01 : vérifié']) {
+      const [followUp] = parseFollowUps(report(`- F1 : texte un\n${line}`))
+      assert.deepEqual(followUp.closure, { kind: 'done', date: '2026-12-01', text: 'vérifié' }, line)
+    }
+  })
+})
