@@ -2,7 +2,6 @@
 // tree and on other branches. Pure functions: no access to the disk, git or the environment.
 
 import { specStatus } from './common.mjs'
-import { branchNameIdentifiers } from './identifiers.mjs'
 import { shownHeader } from './list.mjs'
 import { CLOSED_STATUSES } from './relations.mjs'
 
@@ -12,10 +11,16 @@ function mostRecent(branches) {
   return [...branches].sort((a, b) => b.date - a.date || Number(b.local) - Number(a.local) || a.branch.localeCompare(b.branch))[0]
 }
 
+// Short name of a listed branch: a remote branch loses its remote prefix (`origin/x` → `x`).
+function shortName(branch) {
+  return branch.local ? branch.branch : branch.branch.replace(/^[^/]+\//, '')
+}
+
 // The version of an index entry that is shown, by the first rule that applies:
-// 1. the current branch carries the identifier and the work item is in the current tree: the current tree;
+// 1. the spec of the current tree declares the current branch (`branch:`): the current tree;
 // 2. the work item is closed in the current tree: the current tree (a status never goes back);
-// 3. branches carry the identifier: the most recent of them;
+// 3. branches whose version of the spec declares them (a remote branch compared without its remote
+//    prefix): the most recent of them;
 // 4. the work item is in the current tree: the current tree;
 // 5. otherwise the most recent of the other branches.
 // Returns { facts, location (null: current tree, else the short name of the branch) }, or null
@@ -23,13 +28,13 @@ function mostRecent(branches) {
 function chooseVersion(entry, currentBranch) {
   const here = entry.here ? { facts: entry.hereFacts, location: null } : null
   const onBranch = (branch) => ({ facts: branch.facts, location: branch.branch })
-  if (here && branchNameIdentifiers(currentBranch ?? '').includes(entry.id)) {
+  if (here && currentBranch && entry.here.branch === currentBranch) {
     return here
   }
   if (here && CLOSED_STATUSES.includes(specStatus({ data: entry.here }))) {
     return here
   }
-  const carrying = entry.branches.filter((branch) => branchNameIdentifiers(branch.branch).includes(entry.id))
+  const carrying = entry.branches.filter((branch) => branch.facts.data?.branch === shortName(branch))
   if (carrying.length) {
     return onBranch(mostRecent(carrying))
   }

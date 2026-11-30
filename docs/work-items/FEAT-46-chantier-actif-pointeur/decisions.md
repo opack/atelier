@@ -52,3 +52,8 @@ Une décision qui dépasse le chantier (choix de lib, convention, architecture) 
 - OB2 (nom de branche relu autrement dans l'en-tête : `#`, quote finale, ligne en double) : `use` relit la spec produite et refuse sans rien écrire ; test ajouté (tests rouverts, 7011b11).
 - OD14 (dépôt sans commit annoncé comme HEAD détachée), OD15 (spec écrite avant le pointeur, erreur d'écriture rapportée), OD16 (au plus 5 fichiers cités), OD17 (dossier du chantier lu comme la résolution), OD18 (ligne `branch: … : commite la spec.` quand la valeur change, testée), OD19 (cohérence des textes, avertissement du pointeur aussi sur refus) : corrigés.
 - OD20 : test du refus quand le chantier quitté est actif par le repli ajouté ; spec CRLF, `ignoreCase` des `freePaths` et fichier renommé vers le dossier des chantiers acceptés sans test (déjà traités ou marginaux). Écriture atomique du pointeur écartée : un `use` relancé répare.
+
+## 2026-11-30 : tranche 4, choix et points de surapprentissage
+- Choix : règles 1 et 3 de `chooseVersion` sur `branch:` ; une branche distante est comparée sans son premier segment (`origin/feat/x` → `feat/x`). Deux tests de FEAT-35 rouverts (7b57558) : leurs specs déclarent explicitement leur branche, l'intention reste.
+- OD22 (doc de `chooseVersion` séparée de sa fonction) : corrigé.
+- OD21 (titres de tests FEAT-35 « porte l'identifiant ») : reporté à la prochaine réouverture des tests ; OD23 (`site/reference/commandes.md` décrit le choix par identifiant) : reporté à la tranche 5 ; OD24 (remote dont le nom contient `/`) : écarté, cas marginal, coût d'un appel git de plus par `list`.
