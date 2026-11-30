@@ -243,3 +243,10 @@ describe('message de close-check quand seul le bilan est fautif', () => {
     assert.doesNotMatch(refusedClose.output, /atelier:review/)
   })
 })
+
+describe('message d’une ligne sans marqueur dans « Suites »', () => {
+  it('une phrase qui commence par un mot-clé de fermeture est refusée avec la forme attendue [FEAT-45 AC-7]', () => {
+    refused(report('- F1 : migrer X, une partie\n  faite par REF-29'), [/faite par REF-29/, /- F\d+ : /, /faite le AAAA-MM-JJ/])
+    refused(report('- F1 : texte un\nF2 : texte deux'), [/F2 : texte deux/, /- F\d+ : /], 'suite sans marqueur')
+  })
+})
