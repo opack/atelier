@@ -69,7 +69,7 @@ Traitement d'un point, la cellule commence par l'un de ces mots-clés : corrigé
 ### À discuter
 | Point | Fichier | Traitement |
 |---|---|---|
-| RD7. La construction des citants refait dans lib/cli/ une logique de relations.mjs (versions, « ici » sinon branches, références `<ID>/Fn`) | plugins/atelier/lib/cli/follow-ups.mjs:24 | |
+| RD7. La construction des citants refait dans lib/cli/ une logique de relations.mjs (versions, « ici » sinon branches, références `<ID>/Fn`) | plugins/atelier/lib/cli/follow-ups.mjs:24 | corrigé (8317034) : followUpReferencesOf et followUpCiters dans relations.mjs |
 | RD8. Entrée de decisions.md datée du lendemain | docs/work-items/FEAT-45-suivre-suites/decisions.md:50 | écarté : écrite le 2026-12-01 à 0 h, heure de Paris (fuseau de Didier) ; la date est juste |
 
 - Bilan de la revue : aucun bloquant, 712/712 verts ; RD6 (tranche 2) réglé : message dédié aux lignes sans marqueur. Idée : l'exemple de fermeture du message RD6 ne montre que « faite ».
