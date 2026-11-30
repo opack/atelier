@@ -1,0 +1,45 @@
+# Revue : FEAT-46 Chantier actif par pointeur
+
+<!-- Écrit par /atelier:review : une section par revue (passage du reviewer), la plus récente en dernier.
+Portée : « tranche N » (diff de la tranche), « chantier » (revue transversale après la dernière tranche), ou rien pour un chantier à tranche unique. Les revues d'une même portée sont numérotées (`## Revue 1 : tranche 1 : …`, `## Revue 2 : tranche 1 : …`) ; une revue 2 ou suivante (relance) ajoute sous la base une ligne `- Corrections depuis la revue <n> : <commits>`.
+Points : RB1, RB2… (bloquants) et RD1, RD2… (à discuter), numérotés en continu sur tout le chantier ; prochains numéros par `atelier review-ids`. Cellule « Point » : `RB2. Intitulé` ; un point encore ouvert repris dans une revue suivante : `RB2 (repris). Intitulé` ; un point qui change de gravité : `RB4 (ex-RD3). Intitulé`. Aucun point : `Aucun`.
+Traitement d'un point, la cellule commence par l'un de ces mots-clés : corrigé (commit), test ajouté, spec amendée, exception acceptée (par qui, pourquoi), écarté (pourquoi), reporté (chantier, « Dette et suites » du bilan, ou `reporté (tranche N)`), requalifié (`requalifié (RB4)`), sans objet. Une cellule vide ou sans mot-clé laisse le point ouvert : `atelier set-reviewed` et `atelier close-check` refusent alors. -->
+
+## Revue 1 : tranche 1 : 2026-11-30
+- Commit revu : 4b3b5a3
+- Base : 9908034
+
+### Bloquant
+| Point | Fichier | Traitement |
+|---|---|---|
+| Aucun | | |
+
+### À discuter
+| Point | Fichier | Traitement |
+|---|---|---|
+| RD1. Plus aucun test ne couvre la branche par défaut par `origin/HEAD` (ex-tests TEC-6) | `plugins/atelier/test/identifiers.test.mjs`, `lib/cli/identifiers.mjs` | reporté (tranche 2) : test de `baseBranch` (`origin/HEAD → develop`, sans `origin/HEAD`) ajouté avec les tests de la tranche 2 |
+| RD2. Tests REF-41 AC-4 (passe à vide) et FEAT-4 AC-6 (titre périmé) | `plugins/atelier/test/identifiers.test.mjs` | reporté (tranche 2) : pointeur ajouté et titre corrigé avec les tests de la tranche 2, amendement à l'appui |
+| RD3. Pointeur en partie invalide : entrées valides gardées sans décision consignée, messages maladroits | `plugins/atelier/lib/pointer.mjs`, `lib/cli/pointer.mjs` | corrigé (cf326b6) : choix consigné dans decisions.md, messages « contient des entrées invalides, ignorées » et « illisible (lecture impossible) » |
+| RD4. Test « est-ce un EPIC » en double | `plugins/atelier/lib/pointer.mjs` | corrigé (cf326b6) : `isEpicHeader` exporté par `integration.mjs` |
+| RD5. Rangement de `pointer.test.mjs` (HEAD détachée étiquetée AC-5, bloc mal placé, titre imprécis) | `plugins/atelier/test/pointer.test.mjs` | reporté (tranche 3) : à la réouverture du fichier pour les tests de `use` |
+| RD6. Imports en double, pointeur FEAT-12 fixé en dur dans `repositoryWith` | tests migrés | exception acceptée (Didier, 2026-11-30) : cosmétique, aucun résultat changé |
+
+- Bilan de la revue : aucun bloquant ; 2 points corrigés, 3 reportés aux tranches 2 et 3, 1 exception. Note : `skills/new/SKILL.md` cite encore la source « branch », prévu en tranche 5 (AC-16).
+
+## Revue 2 : tranche 1 : 2026-11-30
+- Commit revu : cf326b6
+- Base : 4b3b5a3
+- Corrections depuis la revue 1 : cf326b6
+
+### Bloquant
+| Point | Fichier | Traitement |
+|---|---|---|
+| Aucun | | |
+
+### À discuter
+| Point | Fichier | Traitement |
+|---|---|---|
+| RD7. Le message de la CLI dépend d'une chaîne recopiée depuis `parsePointer` | `plugins/atelier/lib/cli/pointer.mjs`, `lib/pointer.mjs` | corrigé (f76393f) : constante `INVALID_ENTRIES` exportée par `lib/pointer.mjs` |
+| RD8. Titre du test AC-19 resté sur « contenu inattendu » | `plugins/atelier/test/pointer.test.mjs:229` | reporté (tranche 2) : renommé avec la réouverture des tests prévue pour RD2 |
+
+- Bilan de la revue : RD3 et RD4 vérifiés ; RD7 corrigé, RD8 reporté. Hors portée : le même test « est-ce un EPIC » existe dans huit autres modules, antérieurs à FEAT-46 ; suite à inscrire au bilan (petit REF avec `isEpicHeader`).
