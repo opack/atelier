@@ -24,6 +24,8 @@ La commande dit « branch: … : commite la spec » quand la valeur change, mais
 
 Avant de commiter, regarde `git diff HEAD -- <dossier du chantier>/spec.md` : si le diff touche d'autres lignes que `branch:`, ou si la spec n'est pas suivie par git, dis-le à l'utilisateur et demande-lui avant de commiter.
 
+`<ID>` est l'identifiant tel que l'affiche `atelier use` (en majuscules), pas forcément tel qu'il a été tapé.
+
 ```
 git add <dossier du chantier>/spec.md
 git commit -m "docs(work-items): [<ID>] use branch" -- <dossier du chantier>/spec.md

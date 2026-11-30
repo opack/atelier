@@ -18,7 +18,7 @@ export function commandUse([typedId]) {
   if (!typedId) {
     fail('Usage : atelier use <ID>')
   }
-  // Same rule as `atelier path` and `open`: any case, normalized like a work item folder name.
+  // Any case, as `atelier path` and `open`; a trailing slug (a folder name) is also accepted.
   const id = workItemIdFromDirectoryName(typedId) ?? typedId
   const projectRoot = findProjectRoot()
   const config = requireConfig(projectRoot)

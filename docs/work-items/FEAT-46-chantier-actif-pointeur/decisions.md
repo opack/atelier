@@ -75,3 +75,4 @@ Une décision qui dépasse le chantier (choix de lib, convention, architecture) 
 ## 2026-11-30 : revue du chantier
 - RD27 (`use` sensible à la casse de l'identifiant) : corrigé, même règle que `path` et `open`, test ajouté ; RD28 : exports `DETACHED_HEAD` et `UNKNOWN_BRANCH` retirés, `workItemIdFromText` reporté avec la scission de `test/helpers.mjs` (400 lignes) ; RD29 : `/atelier:close` vise la `baseBranch` lue avant `set-status done` ; RD31 : textes corrigés (garde, site, README) ; RD32 : cette entrée.
 - RD30 (refus « clos » sans rappel des candidats) : reporté au bilan, la spec fixe ce message.
+- Relance : RD33 (commentaire : `use` accepte aussi un slug, contrairement à `path`) et RD34 (`[<ID>]` du commit `use branch` en forme normalisée) corrigés.
