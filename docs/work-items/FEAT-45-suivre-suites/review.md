@@ -53,6 +53,23 @@ Traitement d'un point, la cellule commence par l'un de ces mots-clés : corrigé
 ### À discuter
 | Point | Fichier | Traitement |
 |---|---|---|
-| RD6. Une ligne de texte qui commence par « faite » ou « écartée » sous une suite est refusée avec un message trompeur | plugins/atelier/lib/follow-ups.mjs:88, :147 | reporté (tranche 3) : message dédié aux lignes sans marqueur qui donne la forme attendue d'une suite et d'une fermeture (accord de Didier, 2026-11-30) |
+| RD6. Une ligne de texte qui commence par « faite » ou « écartée » sous une suite est refusée avec un message trompeur | plugins/atelier/lib/follow-ups.mjs:88, :147 | corrigé (bef40c4), reporté de la tranche 2 : message dédié aux lignes sans marqueur qui donne la forme attendue d'une suite et d'une fermeture (accord de Didier, 2026-11-30) |
 
 - Bilan de la revue : aucun bloquant, 707/707 verts ; RD2 à RD5 vérifiés et réglés ; RD6 né de la correction de RD2, reporté à la tranche 3.
+
+## Revue 1 : tranche 3 : 2026-12-01
+- Commit revu : bef40c4
+- Base : 499894e (slice_base)
+
+### Bloquant
+| Point | Fichier | Traitement |
+|---|---|---|
+| Aucun | | |
+
+### À discuter
+| Point | Fichier | Traitement |
+|---|---|---|
+| RD7. La construction des citants refait dans lib/cli/ une logique de relations.mjs (versions, « ici » sinon branches, références `<ID>/Fn`) | plugins/atelier/lib/cli/follow-ups.mjs:24 | |
+| RD8. Entrée de decisions.md datée du lendemain | docs/work-items/FEAT-45-suivre-suites/decisions.md:50 | écarté : écrite le 2026-12-01 à 0 h, heure de Paris (fuseau de Didier) ; la date est juste |
+
+- Bilan de la revue : aucun bloquant, 712/712 verts ; RD6 (tranche 2) réglé : message dédié aux lignes sans marqueur. Idée : l'exemple de fermeture du message RD6 ne montre que « faite ».
