@@ -58,3 +58,11 @@ Une décision qui dépasse le chantier (choix de lib, convention, architecture) 
 - OD22 (doc de `chooseVersion` séparée de sa fonction) : corrigé.
 - OD21 (titres de tests FEAT-35 « porte l'identifiant ») : reporté à la prochaine réouverture des tests ; OD23 (`site/reference/commandes.md` décrit le choix par identifiant) : reporté à la tranche 5 ; OD24 (remote dont le nom contient `/`) : écarté, cas marginal, coût d'un appel git de plus par `list`.
 - Revue de la tranche 4 : RD13 (qui reprend OD21, titres FEAT-35 renommés) et RD14 (test de la règle 1 sur `feat/FEAT-53-x`, qui tue une lecture d'identifiant réintroduite) traités par une réouverture (cefe1b8) ; RD15 : `withoutRemote` dans `lib/common.mjs`, partagé par `use` et `list`.
+
+## 2026-11-30 : tranche 5, choix
+- `/atelier:use` décide du commit d'après `git status --porcelain -- <spec>` (RD12) ; sur la branche par défaut, il ne pousse jamais et le dit.
+- `/atelier:new` §3 demande toujours s'il faut rester sur la branche courante (hors branche par défaut), puisque le nom de branche n'est plus lu ; §3.6 devient « Rattacher » par `atelier use`.
+- Templates : `branch:` vide, commenté « rempli par `atelier use` ».
+- Pas de test de consigne de skill : aucun n'existe à ce jour et la tranche est « TDD : non ».
+- `site/reference/limites.md` : limites du pointeur, dont OD24 (remote avec `/`), plusieurs chantiers sur une même branche, squash ou rebase d'une branche imposée.
+- Site : `npm run build` réussi.

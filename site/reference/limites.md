@@ -55,16 +55,16 @@ Ce calcul suppose que la PR du chantier n’est pas fusionnée avant la clôture
 
 Seule la branche par défaut (`origin/main` et `main`, par exemple) est ignorée : le code apporté par une autre branche d’intégration (`develop`, `upstream/main` d’un fork) compte comme du code du chantier.
 
-### Le chantier déduit des commits
+### Le chantier actif par pointeur
 
-Sur une branche dont le nom ne porte pas d’identifiant, le chantier actif vient du commit `[<ID>]` le plus récent propre à la branche (voir [Le chantier actif](../fondations/chantier#le-chantier-actif)). Ce choix a des limites :
+Le chantier actif d’une branche vient du pointeur `.atelier/pointer.json` puis de `branch:` (voir [Le chantier actif](../fondations/chantier#le-chantier-actif)). Ce choix a des limites :
 
-- **Fusion par squash ou rebase** : les commits d’origine restent propres à la branche. Si la session continue sur la même branche imposée, l’ancien chantier (clos) reste actif jusqu’au prochain commit `[<ID>]`.
-- **Branches longues** (`develop`, `release/*`) : elles contiennent les commits des chantiers déjà fusionnés ; le chantier déduit est le dernier fusionné, souvent clos. L’écriture reste bloquée, mais le motif affiché est « clos » plutôt que « aucun chantier ».
-- **Référence distante périmée** : si `origin/main` n’a pas été rafraîchi (`git fetch`) alors que la branche part d’un `main` plus récent, les commits de chantiers déjà fusionnés comptent comme propres à la branche. Même effet que pour les branches longues.
-- **Plusieurs chantiers sur une même branche imposée** : le plus récent gagne, et une seule PR mêle deux chantiers. Ouvrez plutôt une session (donc une branche) par chantier.
-- **Identifiant présent par hasard dans un nom de branche imposé** (`users/bob/fix-12-crash`, `claude/spike-2-…`) : le nom est lu comme portant `FIX-12` ou `SPIKE-2`, et il l’emporte sur les commits. `/atelier:new` crée alors une branche `<type>/<ID>-<slug>` au lieu de proposer de rester sur la branche imposée.
-- **Branche créée depuis une branche de chantier non fusionnée** : sans commit propre, elle hérite du chantier de sa branche parente.
+- **Pointeur propre à la copie de travail** : un nouveau clone ou un autre poste n’a pas d’entrée. Le repli par `branch:` retrouve le chantier tant que la spec commitée porte la branche ; sinon, `/atelier:use <ID>`.
+- **Chantier déplacé alors que son ancienne branche existe encore** : `atelier use` sur une autre branche réécrit `branch:`, mais l’ancienne branche, si elle existe encore, garde son entrée de pointeur et sa version de la spec. La commande avertit ; supprimez l’ancienne branche, ou ne reprenez pas le chantier dessus.
+- **Entrées de pointeur des branches supprimées** : elles ne sont pas nettoyées. Elles sont inoffensives (une entrée dont le chantier n’existe plus dans l’arbre est ignorée) ; supprimer `.atelier/pointer.json` repart de zéro, le repli par `branch:` reconstruit l’essentiel.
+- **Remote dont le nom contient `/`** : `atelier list` compare une branche distante à `branch:` sans son premier segment (`origin/feat/x` devient `feat/x`) ; un remote nommé `team/origin` n’est pas reconnu, et la version affichée retombe sur les règles suivantes. Cas jugé trop marginal pour l’appel git supplémentaire qu’il coûterait.
+- **Plusieurs chantiers déclarant la même branche** : aucun n’est choisi par le repli ; `/atelier:use <ID>` tranche, et le pointeur l’emporte ensuite. Une seule PR mêlerait pourtant deux chantiers : préférez une branche par chantier.
+- **Squash ou rebase d’une branche imposée** : le pointeur ne suit pas l’historique ; sur la branche suivante, rattachez le chantier suivant avec `/atelier:use`.
 
 ### Les arguments sous PowerShell et cmd
 
