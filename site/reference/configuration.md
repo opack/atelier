@@ -55,15 +55,15 @@ Au-dessus de la zone de saisie, un bandeau rappelle en permanence où en est le 
 
 ```
 atelier · FEAT-35 Lister les chantiers · tranche 2/5 · tests d’abord · feat/FEAT-35-lister
-Tests d’abord : écrire les tests : /atelier:write-tests
+Tests d’abord : écrire les tests, vérifier qu’ils échouent, les commiter (aucune implémentation) : /atelier:write-tests
 ```
 
-- **Première ligne** : identifiant et titre du chantier (suivis de « (déduit) » quand il vient des commits), la tranche en cours (ou « revue du chantier »), la phase (« à planifier », « tests d’abord », « implémentation », « implémentation sans TDD », « brouillon », « clos »…), les avertissements « débrayage » et « revue obsolète », puis la branche.
-- **Seconde ligne**, grisée : la prochaine étape, celle de `/atelier:status`.
+- **Première ligne** : identifiant du chantier (suivi de « (déduit) » quand il vient des commits) et son titre, la tranche en cours (ou « revue du chantier »), la phase (« à planifier », « tests d’abord », « implémentation », « implémentation sans TDD », « brouillon », « clos »…), les avertissements « débrayage » et « revue obsolète », puis la branche.
+- **Seconde ligne**, grisée : la prochaine étape, celle de `/atelier:status`. Claude Code la coupe si elle dépasse la largeur.
 - **Sans chantier actif** : `atelier · aucun chantier actif · <branche>`.
 - **Dans un dépôt sans atelier** : pas de bandeau.
 
-Il se rafraîchit au démarrage de la session et après `/clear`, à la fin de chaque tour, et après chaque appel des outils qui peuvent changer l’état (Bash, Edit, Write, MultiEdit, NotebookEdit), qu’il ait réussi ou échoué. `/atelier:status` le rafraîchit donc toujours. Il ne retarde aucun outil : il lance `atelier status --band` une fois l’outil terminé, en tâche de fond. Si la commande échoue ou dépasse 5 s, il garde son dernier état. Un changement de branche fait hors de Claude Code, dans un autre terminal, n’apparaît qu’au tour suivant.
+Il se rafraîchit au démarrage de la session et après `/clear`, à la fin de chaque tour, et après chaque appel des outils qui peuvent changer l’état (Bash, Edit, Write, MultiEdit, NotebookEdit), qu’il ait réussi ou échoué. `/atelier:status` le rafraîchit donc toujours. Il ne retarde aucun outil : il lance `atelier status --band` une fois l’outil terminé, en tâche de fond. Si la commande échoue ou dépasse 5 s, il garde son dernier état. Un changement de branche fait hors de Claude Code, dans un autre terminal, n’apparaît qu’au prochain appel d’un de ces outils, à la fin du tour ou sur `/atelier:status`.
 
 **Où il s’affiche** : dans le terminal et dans l’app desktop (onglet Code, session locale), à partir de la version de Claude Code indiquée dans [Garanties et limites](./limites#la-version-de-claude-code). Les fils de Projet de claude.ai n’affichent pas les bandeaux des plugins : utilisez-y `/atelier:status`.
 

@@ -32,7 +32,7 @@ Il compare des lignes : il ne voit ni une assertion ajoutée dans un test exista
 
 ### La version de Claude Code
 
-Le [bandeau d’état](./configuration#bandeau-d-etat) est un *mod* : il demande Claude Code 2.1.287 ou plus récent dans le terminal, et 2.1.286 ou plus récent dans l’app desktop (qui embarque sa propre copie de Claude Code). Avec une version plus ancienne, il n’y a pas de bandeau ; atelier ne prévoit pas de repli.
+Le [bandeau d’état](./configuration#bandeau-d-etat) est un *mod* : selon la documentation de Claude Code, les mods demandent la version 2.1.287 ou plus récente dans le terminal, et 2.1.286 ou plus récente dans l’app desktop (qui embarque sa propre copie de Claude Code). Le bandeau a été éprouvé en 2.1.332. Avec une version plus ancienne, il n’y a pas de bandeau ; atelier ne prévoit pas de repli.
 
 Les fils de Projet de claude.ai n’affichent pas les bandeaux des plugins, quelle que soit la version.
 
