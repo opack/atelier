@@ -8,7 +8,7 @@ created_at: 2026-11-29
 signed_by: Opack
 signed_at: 2026-11-29
 slice_tdd: yes
-tests_commit: 
+tests_commit: 0cfc471
 slice: 2
 slice_base: 3c70006e902b3d0295c33b0557be195a5a5efa79
 ---
@@ -161,3 +161,4 @@ Dépôts jetables des tests existants (`test/helpers.mjs`) : chantier à plusieu
 - 2026-11-30 : tests regelés : f306aae
 - 2026-11-30 : rafraîchissement après un outil par `classic.PostToolUse`, sans envelopper l'appel (OB2 et OD4 du contrôle de surapprentissage de la tranche 2 : un hook `tool.call` empêche le passage en arrière-plan et la sortie en direct des outils qu'il peut concerner) ; rafraîchissement aussi sur `classic.SessionStart`, qui part après `/clear` (OD8) ; commande lancée depuis la racine du projet de la session (OD6) : §2 Rafraîchissement, §3 Projet lu, AC-9, AC-12.
 - 2026-11-30 : tests rouverts (gel quitté : 341d3e8) : OB2, OD4 à OD8 du contrôle de surapprentissage de la tranche 2 : faux moteur fidèle (filtres en liste, classic.PostToolUse, classic.SessionStart, racine du projet, deux sessions)
+- 2026-11-30 : tests regelés : 0cfc471
