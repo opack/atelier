@@ -133,3 +133,47 @@ RD5, RD9, RD10 (revues précédentes) et OD12 vérifiés : traités dans cette t
 | Aucun | | |
 
 - Bilan de la revue : RD13, RD14 et RD15 vérifiés.
+
+## Revue 1 : tranche 5 : 2026-11-30
+- Commit revu : 9d74b8d
+- Base : 4b2395a
+
+RD12 (tranche 3) et OD23 (tranche 4) vérifiés : traités dans cette tranche.
+
+### Bloquant
+| Point | Fichier | Traitement |
+|---|---|---|
+| Aucun | | |
+
+### À discuter
+| Point | Fichier | Traitement |
+|---|---|---|
+| RD16. `/atelier:use` : exception de la branche par défaut après les règles de push, « partira avec la prochaine fusion » faux | `plugins/atelier/skills/use/SKILL.md`, `README.md` | corrigé (801d1a9) |
+| RD17. `/atelier:plan` : passage sur `epic/<ID>-<slug>` non dit avant `use` | `plugins/atelier/skills/plan/SKILL.md` | corrigé (801d1a9) |
+| RD18. `/atelier:close` : origine de `<ID>` non dite | `plugins/atelier/skills/close/SKILL.md` | corrigé (801d1a9) |
+| RD19. `/atelier:new` : chantier clos désigné proposé à « continuer », aucune recommandation pour rester sur la branche | `plugins/atelier/skills/new/SKILL.md` | corrigé (801d1a9) |
+| RD20. Site : rattachement placé après la décision TDD | `site/cycle/intention.md` | corrigé (801d1a9) |
+| RD21. Site : `pointer.json` et message de démarrage absents de la référence | `site/reference/configuration.md` | corrigé (801d1a9) |
+| RD22. Commit « use branch » qui emporte d'autres modifications de la spec | `plugins/atelier/skills/use/SKILL.md` | corrigé (801d1a9) : la skill demande avant de commiter |
+| RD23. Imprécisions du site (chantier clos pointé, migration, limites, renommage) | `site/fondations/chantier.md`, `site/reference/limites.md`, `skills/new/SKILL.md` | corrigé (801d1a9) |
+
+- Bilan de la revue : aucun bloquant ; 8 points corrigés.
+
+## Revue 2 : tranche 5 : 2026-11-30
+- Commit revu : 801d1a9
+- Base : 9d74b8d
+- Corrections depuis la revue 1 : 801d1a9
+
+### Bloquant
+| Point | Fichier | Traitement |
+|---|---|---|
+| Aucun | | |
+
+### À discuter
+| Point | Fichier | Traitement |
+|---|---|---|
+| RD24. « Nom court » de la branche par défaut ambigu (`origin/main` au lieu de `main`) | `plugins/atelier/skills/use/SKILL.md` | corrigé (85629cf) |
+| RD25. Reste de l'ancienne puce et apostrophes dans limites.md, journal pas à jour | `site/reference/limites.md`, `decisions.md` | corrigé (85629cf) |
+| RD26. Hook de démarrage incomplet dans la référence (HEAD détachée, entrées invalides) | `site/reference/configuration.md` | corrigé (85629cf) |
+
+- Bilan de la revue : RD16 à RD23 vérifiés ; 3 points nouveaux corrigés (une ligne chacun, sans relance).
