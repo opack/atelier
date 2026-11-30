@@ -47,6 +47,7 @@ Rien n'est tronqué : une ligne trop longue est coupée par Claude Code (SD3).
 | Situation | Segment de tranche |
 |---|---|
 | chantier à tranche unique, ou sans modèle de tranches (SPIKE, ancien modèle) | aucun |
+| chantier clos (`done`) ou abandonné (`abandoned`) | aucun |
 | tranche N d'un plan à M tranches | `tranche N/M` |
 | tranche N absente du plan | `tranche N (absente du plan)` |
 | revue du chantier | `revue du chantier` |
@@ -151,3 +152,4 @@ Dépôts jetables des tests existants (`test/helpers.mjs`) : chantier à plusieu
 ## Amendements
 <!-- Après signature : une entrée datée par modification de la spec (date, quoi, pourquoi). -->
 - 2026-11-30 : tests rouverts (gel quitté : 127c171) : OD1 et OD2 du contrôle de surapprentissage : couvrir la phase sans TDD au niveau du chantier et retirer la tranche d'un chantier clos
+- 2026-11-30 : tableau des tranches : aucun segment de tranche pour un chantier clos ou abandonné, parce que « revue du chantier · clos » est trompeur (OD2 du contrôle de surapprentissage de la tranche 1).
