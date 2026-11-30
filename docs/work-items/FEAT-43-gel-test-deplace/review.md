@@ -115,3 +115,22 @@ Traitement d'un point, la cellule commence par l'un de ces mots-clés : corrigé
 | RD15. La sous-section du gel dans « Garanties et limites » omet une limite et étend l'autre | site/reference/limites.md:27 | corrigé (40d35d8) |
 
 - Bilan de la revue : RD14 vérifié ; formulation de la limite du gel précisée.
+
+## Revue 3 : chantier : 2026-11-30
+- Commit revu : 774c788
+- Base : fc9e400
+- Corrections depuis la revue 2 : 40d35d8, 774c788 (fusion de origin/main après FIX-42)
+
+### Bloquant
+| Point | Fichier | Traitement |
+|---|---|---|
+| Aucun | | |
+
+### À discuter
+| Point | Fichier | Traitement |
+|---|---|---|
+| RD16. En tranche « TDD : non », build autorise implementer à déplacer un test précédent, FIX-42 le lui interdit | plugins/atelier/skills/build/SKILL.md:71 | corrigé (aef8e60) : aligné sur FEAT-43, remplace l'OD2 de FIX-42 |
+| RD17. site/cycle/revue.md présente la scission comme exempte du contrôle des tests déplacés | site/cycle/revue.md:63 | corrigé (aef8e60) |
+| RD18. Bilan et journal n'ont pas suivi la fusion (version, résolution, revue 3) | docs/work-items/FEAT-43-gel-test-deplace/report.md | corrigé (aef8e60) |
+
+- Bilan de la revue : résolution de la fusion cohérente, RD19 de FIX-42 réglé ; trois alignements de consignes et de documents.

@@ -4,7 +4,7 @@
 Pour un FIX : sections 1, 2, 4 et 7 suffisent, plus la cause réelle. -->
 
 ## 1. Résumé
-Lot 4 d'EPIC-17 (son AC-5). À partir de la tranche 2, `atelier freeze-tests` accepte sans réouverture les lignes de tests d'une tranche précédente seulement déplacées (même fichier, autre fichier, fichier d'origine supprimé), et cite les lignes perdues quand il refuse. Le reviewer, les skills write-tests et build, le site et le README décrivent la règle et sa limite. Version 0.12.0.
+Lot 4 d'EPIC-17 (son AC-5). À partir de la tranche 2, `atelier freeze-tests` accepte sans réouverture les lignes de tests d'une tranche précédente seulement déplacées (même fichier, autre fichier, fichier d'origine supprimé), et cite les lignes perdues quand il refuse. Le reviewer, les skills write-tests et build, le site et le README décrivent la règle et sa limite. Version 0.13.0 (FIX-42, fusionné d'abord, a pris 0.12.0).
 
 ## 2. Livré vs spécifié
 | Critère | Statut | Test |
@@ -17,7 +17,7 @@ Lot 4 d'EPIC-17 (son AC-5). À partir de la tranche 2, `atelier freeze-tests` ac
 | AC-6 : consigne du reviewer | livré | `test/docs.test.mjs`, describe « documentation of moved tests » [FEAT-43 AC-6] |
 | AC-7 : write-tests, build, site | livré | `test/docs.test.mjs`, describe « documentation of moved tests » [FEAT-43 AC-7] |
 
-Écarts : deux tests figés contredits par la spec retirés en tranche 1 (renommage FEAT-7 AC-7, `removedTestLines`), comme la spec le prévoyait. `site/reference/limites.md` et `site/cycle/implementation.md` mis à jour en plus des pages citées par AC-7.
+Écarts : la fusion de main après FIX-42 a aligné ses règles de scission sur le gel (write-tests, build, implementer, reviewer, site), et réglé le RD19 de FIX-42. Deux tests figés contredits par la spec retirés en tranche 1 (renommage FEAT-7 AC-7, `removedTestLines`), comme la spec le prévoyait. `site/reference/limites.md` et `site/cycle/implementation.md` mis à jour en plus des pages citées par AC-7.
 
 ## 3. Choix techniques
 - Une ligne retirée est retrouvée par multiensemble des lignes ajoutées de tout le diff, comparées sans espaces ; lignes vides ignorées.
@@ -43,7 +43,7 @@ Lot 4 d'EPIC-17 (son AC-5). À partir de la tranche 2, `atelier freeze-tests` ac
 - Exceptions acceptées : RD4 (deux tests étiquetés AC-5 qui couvrent aussi la lecture des en-têtes et AC-3), RD5 (un fichier de test binaire ajouté fait refuser le gel, antérieur au chantier, sans cas réel).
 
 ## 7. Verdict de revue
-Revues : tranche 1 (1 revue), tranche 2 (3 revues), chantier (2 revues). Aucun bloquant.
+Revues : tranche 1 (1 revue), tranche 2 (3 revues), chantier (3 revues, la troisième après la fusion de main). Aucun bloquant.
 | Point | Traitement |
 |---|---|
 | OD1 | limite documentée dans le commentaire de `unmatchedRemovedLines` (decisions.md) |
@@ -60,6 +60,7 @@ Revues : tranche 1 (1 revue), tranche 2 (3 revues), chantier (2 revues). Aucun b
 | RD13 | reporté (fil de pilotage d'EPIC-17, F2) |
 | RD14 | corrigé (81b163a) |
 | RD15 | corrigé (40d35d8) |
+| RD16 à RD18 | corrigé (aef8e60) |
 
 - Verdict : accepté
 - Validé par : Didier
