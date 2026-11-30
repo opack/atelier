@@ -19,42 +19,52 @@ const ok = (lines) => ({ exitCode: 0, stdout: `${JSON.stringify(lines)}\n`, stde
 // Lets pending promises (launches resolved, state writes) settle.
 const settle = () => new Promise((resolve) => setImmediate(resolve))
 
-// A fake engine: records the hooks the module registers, the commands it launches (each resolved or
-// rejected by the test), and the state it writes; draws with a fake `h` into plain nodes.
-async function loadModule({ cwd = '/projet', root = '/plugin' } = {}) {
+// A fake engine, close to the real one: the module is loaded and registered once; each session has
+// its own `$` (project root, launches resolved or rejected by the test, state). Matchers compare
+// each key, a list matching one of its values. Draws with a fake `h` into plain nodes.
+async function loadModule() {
   const hooks = []
   const on = (event, matcherOrHook, maybeHook) => {
     const hasMatcher = typeof matcherOrHook !== 'function'
     hooks.push({ event, matcher: hasMatcher ? matcherOrHook : null, hook: hasMatcher ? maybeHook : matcherOrHook })
   }
+  globalThis.h = (type, props, ...children) => ({ type, props: props ?? {}, children: children.flat(Infinity).filter((child) => child !== null && child !== undefined && child !== false) })
+  const module = await import(`${modulePath}?instance=${Math.random()}`)
+  module.register(on, {})
+  const matches = (matcher, e) => !matcher || Object.entries(matcher).every(([key, value]) => (Array.isArray(value) ? value.includes(e[key]) : e[key] === value))
+  return { hooks, session: (options) => sessionOf(hooks, matches, options) }
+}
+
+function sessionOf(hooks, matches, { root = '/projet', cwd = '/projet/worktree-agent', pluginRoot = '/plugin' } = {}) {
   const runs = []
   const state = new Map()
   const $ = {
-    plugin: { root },
-    session: { cwd: async () => cwd },
+    plugin: { root: pluginRoot },
+    session: { cwd: async () => cwd, root: async () => root },
     process: { run: (argv, init = {}) => new Promise((resolve, reject) => runs.push({ argv, init, resolve, reject })) },
     state: {
       get: async (ref) => ({ value: state.get(`${ref.plugin}/${ref.key}`), version: 0 }),
       set: async (ref, value) => {
+        assert.notEqual(value, undefined)
         state.set(`${ref.plugin}/${ref.key}`, value)
         return { isSet: true, version: 1 }
       },
     },
     ui: { resolve: () => ({ Box: 'Box', Text: 'Text' }) },
   }
-  globalThis.h = (type, props, ...children) => ({ type, props: props ?? {}, children: children.flat(Infinity).filter((child) => child !== null && child !== undefined && child !== false) })
-  const module = await import(`${modulePath}?instance=${Math.random()}`)
-  module.register(on, {})
-  const matches = (matcher, e) => !matcher || Object.entries(matcher).every(([key, value]) => e[key] === value)
   const emit = async (event, e = {}, next = async () => 'core') => {
     const found = hooks.filter((entry) => entry.event === event && matches(entry.matcher, e))
     if (!found.length) return next(e)
     return found[0].hook($, e, next)
   }
-  const stored = () => [...state.values()].at(-1)
+  const afterTool = (tool) => emit('classic.PostToolUse', { hook_event_name: 'PostToolUse', tool_name: tool, cwd })
+  const stored = () => state.get('atelier/band')
   const render = (props = { hasSurvey: false }) => emit('ui.render', { component: 'AbovePrompt', surface: 'terminal', props }, async () => 'beneath')
-  return { hooks, runs, emit, stored, render, cwd, root }
+  return { runs, emit, afterTool, stored, render }
 }
+
+// One session of a freshly loaded module.
+const newSession = async (options) => (await loadModule()).session(options)
 
 // The text of a node and its descendants.
 const textOf = (node) => (typeof node === 'string' || typeof node === 'number' ? String(node) : (node.children ?? []).map(textOf).join(''))
@@ -81,40 +91,46 @@ describe('status band mod: declaration', () => {
 })
 
 describe('status band mod: refresh', () => {
-  it('lance atelier status --band depuis le dossier de la session à session.start, turn.complete et après les outils qui changent l’état [FEAT-44 AC-9]', async () => {
-    const engine = await loadModule({ cwd: '/projet', root: '/plugin' })
-    const expected = ['node', '/plugin/bin/atelier', 'status', '--band']
+  it('lance atelier status --band depuis la racine du projet à session.start, classic.SessionStart, turn.complete et après les outils qui changent l’état [FEAT-44 AC-9]', async () => {
+    const engine = await newSession({ root: '/projet', cwd: '/projet/worktree-agent', pluginRoot: '/plugin' })
     await engine.emit('session.start')
+    await engine.emit('classic.SessionStart', { hook_event_name: 'SessionStart', source: 'clear' })
     await engine.emit('turn.complete')
     for (const tool of ['Bash', 'Edit', 'Write', 'MultiEdit', 'NotebookEdit']) {
-      await engine.emit('tool.call', { tool })
+      await engine.afterTool(tool)
     }
     await settle()
-    assert.equal(engine.runs.length, 7)
+    assert.equal(engine.runs.length, 8)
     for (const run of engine.runs) {
-      assert.deepEqual(run.argv, expected)
+      assert.deepEqual(run.argv, ['node', '/plugin/bin/atelier', 'status', '--band'])
       assert.equal(run.init.cwd, '/projet')
     }
   })
 
-  it('ne lance rien pour un autre outil [FEAT-44 AC-9]', async () => {
-    const engine = await loadModule()
+  it('ne lance rien après un autre outil [FEAT-44 AC-9]', async () => {
+    const engine = await newSession()
     for (const tool of ['Read', 'Grep', 'Glob', 'WebFetch', 'Agent']) {
-      await engine.emit('tool.call', { tool })
+      await engine.afterTool(tool)
     }
     await settle()
     assert.equal(engine.runs.length, 0)
   })
 
-  it('lance après que l’outil a suivi son cours, et rend son résultat sans attendre la commande [FEAT-44 AC-9]', async () => {
-    const engine = await loadModule()
-    let finishTool
-    const toolDone = new Promise((resolve) => { finishTool = resolve })
-    const pending = engine.emit('tool.call', { tool: 'Bash' }, () => toolDone)
+  it('n’enveloppe aucun appel d’outil : aucun hook sur tool.call, tool.check, tool.judge ni tool.run, ni sur classic.PreToolUse [FEAT-44 AC-9]', async () => {
+    const { hooks } = await loadModule()
+    const holding = hooks.filter((entry) => /^tool\./.test(entry.event) || entry.event === 'classic.PreToolUse')
+    assert.deepEqual(holding.map((entry) => entry.event), [])
+  })
+
+  it('lance après que l’événement a suivi son cours, et rend son résultat sans attendre la commande [FEAT-44 AC-9]', async () => {
+    const engine = await newSession()
+    let finish
+    const done = new Promise((resolve) => { finish = resolve })
+    const pending = engine.emit('classic.PostToolUse', { tool_name: 'Bash' }, () => done)
     await settle()
-    assert.equal(engine.runs.length, 0, 'rien n’est lancé avant la fin de l’outil')
-    finishTool('résultat de l’outil')
-    assert.equal(await pending, 'résultat de l’outil')
+    assert.equal(engine.runs.length, 0, 'rien n’est lancé avant que l’événement ait suivi son cours')
+    finish('suite')
+    assert.equal(await pending, 'suite')
     await settle()
     assert.equal(engine.runs.length, 1)
     assert.equal(engine.stored(), undefined, 'la commande n’a pas encore répondu')
@@ -123,20 +139,21 @@ describe('status band mod: refresh', () => {
     assert.deepEqual(engine.stored(), LINES)
   })
 
-  it('rend le résultat de turn.complete et de session.start sans attendre la commande [FEAT-44 AC-9]', async () => {
-    const engine = await loadModule()
+  it('rend le résultat de session.start, classic.SessionStart et turn.complete sans attendre la commande [FEAT-44 AC-9]', async () => {
+    const engine = await newSession()
     assert.equal(await engine.emit('session.start', {}, async () => 'start'), 'start')
+    assert.equal(await engine.emit('classic.SessionStart', { source: 'startup' }, async () => 'classic'), 'classic')
     assert.equal(await engine.emit('turn.complete', {}, async () => 'complete'), 'complete')
     await settle()
-    assert.equal(engine.runs.length, 2)
+    assert.equal(engine.runs.length, 3)
   })
 })
 
 describe('status band mod: results', () => {
   it('ne garde que le résultat du dernier lancement [FEAT-44 AC-10]', async () => {
-    const engine = await loadModule()
-    await engine.emit('tool.call', { tool: 'Bash' })
-    await engine.emit('tool.call', { tool: 'Edit' })
+    const engine = await newSession()
+    await engine.afterTool('Bash')
+    await engine.afterTool('Edit')
     await settle()
     const [first, second] = engine.runs
     second.resolve(ok(OTHER_LINES))
@@ -146,8 +163,22 @@ describe('status band mod: results', () => {
     assert.deepEqual(engine.stored(), OTHER_LINES)
   })
 
+  it('ne mêle pas les lancements de deux sessions servies par le même module [FEAT-44 AC-10]', async () => {
+    const module = await loadModule()
+    const first = module.session({ root: '/projet-a' })
+    const second = module.session({ root: '/projet-b' })
+    await first.emit('turn.complete')
+    await second.emit('turn.complete')
+    await settle()
+    second.runs[0].resolve(ok(OTHER_LINES))
+    first.runs[0].resolve(ok(LINES))
+    await settle()
+    assert.deepEqual(first.stored(), LINES)
+    assert.deepEqual(second.stored(), OTHER_LINES)
+  })
+
   it('garde le dernier état valide après un échec, une sortie illisible ou un délai dépassé [FEAT-44 AC-10]', async () => {
-    const engine = await loadModule()
+    const engine = await newSession()
     await engine.emit('session.start')
     await settle()
     engine.runs[0].resolve(ok(LINES))
@@ -168,7 +199,7 @@ describe('status band mod: results', () => {
   })
 
   it('borne chaque lancement à 5 secondes au plus [FEAT-44 AC-10]', async () => {
-    const engine = await loadModule()
+    const engine = await newSession()
     await engine.emit('session.start')
     await settle()
     const { timeoutMs } = engine.runs[0].init
@@ -178,7 +209,7 @@ describe('status band mod: results', () => {
 
 describe('status band mod: drawing', () => {
   it('dessine chaque ligne, segments joints par « · », chaque ton traduit en style [FEAT-44 AC-11]', async () => {
-    const engine = await loadModule()
+    const engine = await newSession()
     await engine.emit('session.start')
     await settle()
     engine.runs[0].resolve(ok(LINES))
@@ -202,21 +233,21 @@ describe('status band mod: drawing', () => {
   })
 
   it('ne dessine rien sans état valide, pour une sortie vide ou pendant une enquête [FEAT-44 AC-11]', async () => {
-    const empty = await loadModule()
+    const empty = await newSession()
     assert.equal(await empty.render(), 'beneath')
-    const failed = await loadModule()
+    const failed = await newSession()
     await failed.emit('session.start')
     await settle()
     failed.runs[0].resolve({ exitCode: 1, stdout: '', stderr: 'boom' })
     await settle()
     assert.equal(await failed.render(), 'beneath')
-    const noAtelier = await loadModule()
+    const noAtelier = await newSession()
     await noAtelier.emit('session.start')
     await settle()
     noAtelier.runs[0].resolve(ok([]))
     await settle()
     assert.equal(await noAtelier.render(), 'beneath')
-    const survey = await loadModule()
+    const survey = await newSession()
     await survey.emit('session.start')
     await settle()
     survey.runs[0].resolve(ok(LINES))
@@ -224,8 +255,19 @@ describe('status band mod: drawing', () => {
     assert.equal(await survey.render({ hasSurvey: true }), 'beneath')
   })
 
+  it('dessine de nouveau après /clear, qui ne relance que classic.SessionStart [FEAT-44 AC-12]', async () => {
+    const engine = await newSession()
+    await engine.emit('classic.SessionStart', { hook_event_name: 'SessionStart', source: 'clear' })
+    await settle()
+    engine.runs[0].resolve(ok(LINES))
+    await settle()
+    const tree = await engine.render()
+    assert.notEqual(tree, 'beneath')
+    assert.ok(textOf(tree).includes('FEAT-35 Lister'))
+  })
+
   it('dessine dès le résultat de session.start, sans attendre la fin d’un tour [FEAT-44 AC-12]', async () => {
-    const engine = await loadModule()
+    const engine = await newSession()
     await engine.emit('session.start')
     await settle()
     engine.runs[0].resolve(ok(LINES))
