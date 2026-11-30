@@ -122,8 +122,16 @@ describe('atelier use: refusals', () => {
   })
 
   it('refuse une branche dont le nom ne se relirait pas dans branch: [FEAT-46 AC-7, AC-8]', () => {
+    const directory = repositoryOn("feat/x'", { main: [{ id: 'FEAT-1' }] })
+    assertRefused(directory, 'FEAT-1', /feat\/x'/)
+  })
+
+  it('rattache une branche dont le nom contient # [FEAT-46 AC-7]', () => {
     const directory = repositoryOn('fix/#12-login', { main: [{ id: 'FEAT-1' }] })
-    assertRefused(directory, 'FEAT-1', /fix\/#12-login/)
+    const result = use(directory, 'FEAT-1')
+    assert.equal(result.status, 0, result.output)
+    assert.equal(specData(directory, 'FEAT-1').branch, 'fix/#12-login')
+    assert.equal(activeOf(directory), 'FEAT-1')
   })
 
   it('ne bloque pas : modifications dans freePaths ou dans les chantiers, aucun chantier actif, chantier clos désigné, même chantier [FEAT-46 AC-8]', () => {
