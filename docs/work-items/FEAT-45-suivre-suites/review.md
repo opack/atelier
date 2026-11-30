@@ -33,9 +33,9 @@ Traitement d'un point, la cellule commence par l'un de ces mots-clés : corrigé
 ### À discuter
 | Point | Fichier | Traitement |
 |---|---|---|
-| RD2. Lignes avalées sans signal dans « Suites » : `F2 : …` ou fermeture sans marqueur sous une suite, bloc de code non refermé | plugins/atelier/lib/follow-ups.mjs:85, plugins/atelier/lib/common.mjs:54 | |
-| RD3. Le refus de clôture renvoie vers /atelier:review quand seul le bilan est fautif | plugins/atelier/lib/cli/close.mjs:65 | |
-| RD4. helpers.mjs : commentaire de writeWorkItem séparé de sa fonction, export defaultReport inutilisé | plugins/atelier/test/helpers.mjs:85 | |
-| RD5. Forme de l'identifiant de chantier recopiée dans le motif de référence `<ID>/Fn` | plugins/atelier/lib/relations.mjs:14 | |
+| RD2. Lignes avalées sans signal dans « Suites » : `F2 : …` ou fermeture sans marqueur sous une suite, bloc de code non refermé | plugins/atelier/lib/follow-ups.mjs:85, plugins/atelier/lib/common.mjs:54 | corrigé (b57da24), tests f9b55d8 |
+| RD3. Le refus de clôture renvoie vers /atelier:review quand seul le bilan est fautif | plugins/atelier/lib/cli/close.mjs:65 | corrigé (b57da24), test f9b55d8 ; texte du skill close en tranche 5 |
+| RD4. helpers.mjs : commentaire de writeWorkItem séparé de sa fonction, export defaultReport inutilisé | plugins/atelier/test/helpers.mjs:85 | corrigé (f9b55d8) |
+| RD5. Forme de l'identifiant de chantier recopiée dans le motif de référence `<ID>/Fn` | plugins/atelier/lib/relations.mjs:14 | corrigé (b57da24) |
 
 - Bilan de la revue : aucun bloquant, 704/704 verts, RD1 (tranche 1) réglé : une seule expression de marqueur, éléments sans Fn rendus et refusés à la clôture. Corrections retenues par Didier : RD2, RD3 et RD4 avec réouverture des tests, RD5 sans test. Idées : seconde fermeture contradictoire non signalée (choix de la tranche 1) ; regrouper les deux blocs « close-check lit le bilan » de follow-ups-checks.test.mjs si le fichier est retouché ; un bilan cité deux fois est lu deux fois par citedFollowUps (négligeable).
