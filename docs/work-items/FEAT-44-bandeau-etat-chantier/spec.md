@@ -2,7 +2,7 @@
 id: FEAT-44
 type: FEAT
 title: Bandeau d'état du chantier
-status: signed
+status: done
 tdd: yes
 created_at: 2026-11-29
 signed_by: Opack
@@ -13,6 +13,7 @@ slice: chantier
 slice_base: 2db2259457b599064053a0441072c028babc1536
 last_slice: 3
 reviewed_commit: d6985f95c5dac4f02fa33fed41aaa287de429d3b
+done_at: 2026-11-30
 ---
 
 # FEAT-44 Bandeau d'état du chantier
