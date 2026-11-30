@@ -168,3 +168,49 @@ describe('références de suites dans rel_origin, vérifiées avant signature', 
     assertLine(output, [/TEC-31\/F1/, /lui-même|propres?/])
   })
 })
+
+describe('section « Suites » : texte hors liste et fermetures, à la clôture', () => {
+  it('refuse une ligne de texte libre dans la section, à côté de « Aucune. » ou après la liste [FEAT-45 AC-7]', () => {
+    for (const suites of ['Aucune.\nF1 : vérifier X au prochain déploiement', '- F1 : texte un\n\nF2 : texte deux', 'Aucune.\n  - F1 : caché', '  - F1 : sous-élément sans élément\n- F1 : texte un']) {
+      assert.notDeepEqual(reportCloseProblems(report(suites)), [], suites)
+    }
+  })
+
+  it('accepte la suite d’une ligne d’élément ou de sous-élément (continuation) [FEAT-45 AC-7]', () => {
+    assert.deepEqual(reportCloseProblems(report('- F1 : texte un\n  qui continue\n  - détail\n    qui continue aussi\n- F2 : texte deux')), [])
+  })
+
+  it('refuse une ligne de fermeture mal formée, en nommant sa suite [FEAT-45 AC-7]', () => {
+    for (const line of ['  - faite le 2026-13-01 : vérifié', '  - écartée : pas utile', '  - faite le 2026-12-01 :']) {
+      refused(report(`- F1 : texte un\n${line}`), [/F1/, /fermeture/i], line)
+    }
+  })
+})
+
+describe('close-check lit le bilan, quel que soit le type', () => {
+  it('refuse la clôture d’un FIX et d’un SPIKE sans TDD sans bilan [FEAT-45 AC-7]', () => {
+    for (const id of ['FIX-20', 'SPIKE-20']) {
+      const directory = makeSlicedRepository({ id, tdd: 'no' })
+      commitFiles(directory, { 'src/a.mjs': 'code\n' }, `fix: [${id}] a`)
+      setHeader(directory, id, { slice: 'chantier', last_slice: '3', reviewed_commit: headOf(directory) })
+      assert.equal(atelierRun(directory, 'close-check').status, 0, `${id} : bilan conforme`)
+      rmSync(join(workItemDirectoryOf(directory, id), 'report.md'))
+      const absent = atelierRun(directory, 'close-check')
+      assert.notEqual(absent.status, 0, `${id}\n${absent.output}`)
+      assertLine(absent.output, [/report\.md|bilan/i, /absent/i], id)
+    }
+  })
+})
+
+describe('référence de suite vers un chantier présent ici sans bilan', () => {
+  it('dit de fusionner d’abord quand le chantier d’origine existe aussi sur une autre branche [FEAT-45 AC-6]', () => {
+    const directory = makeWorkItemsRepository({
+      main: [{ id: 'TEC-26' }],
+      branches: { 'tec/TEC-26-x': [{ id: 'TEC-26', status: 'done', files: { 'report.md': report('- F1 : texte un') } }] },
+    })
+    rmSync(join(workItemDirectoryOf(directory, 'TEC-26'), 'report.md'))
+    const { status, output } = atelierRun(directory, 'check-spec', writeWorkItem(directory, { id: 'TEC-30', status: 'draft', relations: { rel_origin: 'TEC-26/F1' } }))
+    assert.equal(status, 2, output)
+    assertLine(output, [/TEC-26\/F1/, /tec\/TEC-26-x/, /fusionn/i])
+  })
+})
