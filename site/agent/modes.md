@@ -26,9 +26,9 @@ Valeurs recommandées de la version installée :
 |---|---|---|---|
 | `implementer` | `/atelier:build` | `sonnet` | `medium` |
 | `overfit-checker` | `/atelier:build` | `opus` | `medium` |
+| `planner` | `/atelier:plan` | `opus` | `high` |
 | `reviewer` | `/atelier:review` | `opus` | `high` |
 | `spec-critic` | `/atelier:sign` | `opus` | `high` |
-| `planner` | `/atelier:plan` | `opus` | `high` |
 
 Pour chaque sous-agent, le modèle et l’effort se résolvent séparément, du plus fort au plus faible :
 

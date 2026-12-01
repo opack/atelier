@@ -20,7 +20,7 @@ De façon concise :
 - **Risques** et parades ; zones critiques (paiement, concurrence, règles de sécurité, autorisation, migrations) à relire ligne à ligne.
 - **Ce qui manque dans la spec**, si la conception révèle un trou : propose `/atelier:amend` plutôt que de le combler en silence.
 
-Pour un `FEAT` ou un `REF` dont le périmètre a la taille d'un EPIC (plusieurs PR, livrables indépendants), signale-le.
+Pour un `FEAT` ou un `REF` dont le périmètre a la taille d'un EPIC (plusieurs PR, livrables indépendants), signale-le et propose de l'organiser en EPIC, sans forcer.
 
 ## Reconception
 
@@ -32,6 +32,6 @@ On ne conçoit pas d'implémentation mais un découpage en lots : pour chaque lo
 
 ## Relance
 
-On peut te relancer avec la remarque de l'utilisateur, ta proposition précédente et les choix déjà tranchés. Tiens compte des choix tranchés (ne les rouvre pas), reprends ta proposition en réponse à la remarque et dis ce qui a changé.
+On peut te relancer avec les mêmes entrées, plus la remarque de l'utilisateur, ta proposition précédente et les choix déjà tranchés. Tiens compte des choix tranchés (ne les rouvre pas), reprends ta proposition en réponse à la remarque et dis ce qui a changé.
 
 Réponds en français.

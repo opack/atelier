@@ -14,19 +14,19 @@ description: Conçoit le chantier actif à partir de sa spec signée — approch
 
 ## 2. Modèle et effort du sous-agent
 
-Modèle et effort du sous-agent : une seule fois pour toute la commande, relances comprises, lance
+Une seule fois pour toute la commande, relances comprises, lance
 
 ```
 atelier agent-settings planner --user-model '${user_config.planner_model}' --user-effort '${user_config.planner_effort}' --args '$ARGUMENTS'
 ```
 
-Si l'argument de la commande ou une valeur d'option substituée dans la ligne contient une apostrophe, arrête-toi sans lancer la commande et demande de la retirer : ces valeurs sont placées entre guillemets simples. Si la commande échoue, affiche son message et arrête-toi. Sinon, elle rend en JSON `model`, `effort`, leurs sources (`argument`, `utilisateur`, `recommandé`) et des avertissements. Annonce le modèle, l’effort, leur source et les avertissements, par exemple « planner : opus / high (recommandé) ». Passe `model` et `effort` à l’appel du sous-agent. Si cet appel est refusé parce que le modèle n'est pas disponible pour l'organisation, arrête-toi et indique l'argument de la commande ou l'option (`/plugin configure atelier`) à changer.
+Si l'argument de la commande ou une valeur d'option substituée dans la ligne contient une apostrophe, arrête-toi sans lancer la commande et demande de la retirer : ces valeurs sont placées entre guillemets simples. Si la commande échoue, affiche son message et arrête-toi. Sinon, elle rend en JSON `model`, `effort`, leurs sources (`argument`, `utilisateur`, `recommandé`) et des avertissements. Annonce le modèle, l’effort, leur source et les avertissements, par exemple « planner : opus / high (recommandé) ». Passe `model` et `effort` à l’appel du sous-agent, à chaque lancement. Si cet appel est refusé parce que le modèle n'est pas disponible pour l'organisation, arrête-toi et indique l'argument de la commande ou l'option (`/plugin configure atelier`) à changer.
 
 ## 3. Concevoir
 
 Lance le sous-agent `atelier:planner` en lui passant le chemin de la spec, celui de `decisions.md` s'il existe, celui du `plan.md` existant et la tranche en cours s'il y en a (reconception : `workItem.slice` de `atelier status --json`, à lire seulement si `plan.md` existe), et le type du chantier. Il lit la spec, le journal et le code, ne modifie rien et ne décide rien.
 
-**Relance** : quand une remarque de l'utilisateur remet en cause l'approche ou le découpage, relance le planner avec la remarque, sa proposition précédente et les choix déjà tranchés avec l'utilisateur. Une retouche de forme se fait sans relance ; en cas de doute, demande à l'utilisateur s'il veut une relance.
+**Relance** : quand une remarque de l'utilisateur remet en cause l'approche ou le découpage, relance le planner avec les mêmes entrées (chemins, tranche en cours, type) et les mêmes `model` / `effort` qu'au premier lancement, plus la remarque, sa proposition précédente et les choix déjà tranchés avec l'utilisateur. Une retouche de forme se fait sans relance ; en cas de doute, demande à l'utilisateur s'il veut une relance.
 
 ## 4. Proposer
 
