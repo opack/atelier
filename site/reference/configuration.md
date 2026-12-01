@@ -118,7 +118,7 @@ Avant de commencer : migrez quand aucun chantier ouvert n’a de revue enregistr
 
 Le bilan a deux sections, « Dette assumée » (rien à faire) et « Suites » (travail ou vérification à faire plus tard, une puce `F1`, `F2`… par suite). `atelier close-check` refuse un bilan qui garde l’ancienne section unique, et `atelier follow-ups` ne lit pas les anciens bilans.
 
-Pour suivre les suites d’un bilan déjà clos, répartissez son ancienne section entre les deux nouvelles, avec des identifiants `Fn`. C’est une exception datée au principe du bilan clos : consignez-la dans le journal de décisions du chantier concerné.
+Pour suivre les suites d’un bilan déjà clos, répartissez son ancienne section entre les deux nouvelles, avec des identifiants `Fn`. C’est une exception datée au principe du bilan clos : consignez-la dans le journal de décisions du chantier qui fait la migration.
 
 ## Modèle et effort des sous-agents
 
