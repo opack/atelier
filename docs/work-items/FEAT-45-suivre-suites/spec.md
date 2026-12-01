@@ -15,7 +15,7 @@ slice: chantier
 slice_base: 6fe86f76b2afe9da1e0c9ce86d17e22fe938aabd
 branch: feat/FEAT-45-suivre-suites
 last_slice: 4
-reviewed_commit: 6c675ccff1617de4e97e95fe362d03b96195cae2
+reviewed_commit: 4768ec288ce344ecc8570baea4e94b555f4f1a9c
 ---
 
 # FEAT-45 Suivre les suites des chantiers
