@@ -3,11 +3,12 @@ import { execFileSync, spawnSync } from 'node:child_process'
 import { writeFileSync } from 'node:fs'
 import { join } from 'node:path'
 import { describe, it } from 'node:test'
-import { atelierBin, makeRepository } from './helpers.mjs'
+import { atelierBin, commit, git, makeRepository } from './helpers.mjs'
 
 // Branch and commit conventions declared in .claude/atelier.json (FEAT-47): `branchFormat` and
 // `commitFormat`, their defaults, `null`, the refused templates, and the names and subjects built
-// by `atelier conventions branch|commit`.
+// by `atelier conventions branch|commit`, and whether `atelier conventions reserves-id` says an
+// identifier is reserved.
 
 const DEFAULT_BRANCH = '<type>/<ID>-<slug>'
 const DEFAULT_COMMIT = '<prefix>(<scope>): [<ID>] <description>'
@@ -203,8 +204,6 @@ describe('atelier conventions commit', () => {
     assert.equal(built(directory, 'commit', 'docs', 'work-items', 'FEAT-12', description), `docs(work-items): [FEAT-12] ${description}`)
   })
 })
-
-import { commit, git } from './helpers.mjs'
 
 // Answer of `atelier conventions reserves-id`: true for « oui », false for « non » (first word printed).
 function reserves(directory, ...cliArguments) {
