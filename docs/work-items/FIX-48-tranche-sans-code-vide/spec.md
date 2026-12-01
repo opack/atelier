@@ -1,0 +1,66 @@
+---
+id: FIX-48
+type: FIX
+title: Tranche sans code jugée vide
+status: draft
+tdd:                 # yes | no : décision humaine, obligatoire avant signature
+branch: fix/FIX-48-tranche-sans-code-vide
+created_at: 2026-12-01
+source: FEAT-45, tranche 4 (migration des bilans refusée par set-reviewed)
+rel_origin: FEAT-45
+signed_by:
+signed_at:
+---
+
+# FIX-48 Tranche sans code jugée vide
+
+## 1. Problème
+<!-- Observé, attendu, impact (qui, combien, gravité), source (lien Sentry / issue, release, plateforme). -->
+- Observé : `atelier set-reviewed` refuse comme « tranche vide » une tranche qui n'a commité que des fichiers des chemins libres de la garde d'écriture (`docs/**`, `README.md`, `CLAUDE.md`, `.gitignore`, `.claude/**` hors exception) ou des documents de chantier, y compris ceux d'**autres** chantiers. Une tranche qui ne livre que la mise à jour du README, d'une page de doc sous `docs/` ou des bilans d'autres chantiers est donc bloquée. `atelier status` fait la même erreur : `codeCommitted` vaut `false` et la prochaine étape reste « Implémenter » alors que le travail est commité.
+- Attendu : une tranche n'est vide que si elle n'a rien livré, c'est-à-dire aucun fichier commité hors du dossier du chantier actif depuis son début ; en tranche TDD, les fichiers de tests ne comptent pas non plus (ils sont commités et figés avant l'implémentation).
+- Impact : tout projet qui découpe un chantier avec une tranche de documentation (README, `docs/`) ou de migration de documents de chantier ; le refus bloque la validation de la revue de la tranche. Contournement actuel : fusionner la tranche avec une autre.
+- Source : FEAT-45, tranche 4 (migration des 34 bilans + un test, tranche « TDD : oui ») refusée par `set-reviewed` le 2026-12-01.
+
+## 2. Reproduction
+<!-- Étapes, environnement, données, compte. Reproduit en local : oui / non (si non : comment prouvera-t-on la correction ?).
+Question si manquant : arrive-t-on à reproduire ? Sinon, quel signal prouvera que c'est corrigé ? -->
+Reproduit en local (dépôt jetable des tests, `makeSlicedRepository`) :
+1. Chantier à deux tranches sans TDD, en tranche 2 avec `slice_base` = HEAD.
+2. Commiter seulement `README.md` (ou `docs/guide.md`, ou `docs/work-items/<autre chantier>/report.md`).
+3. `atelier set-reviewed` : sortie 2, « tranche vide : aucun code commité depuis le début de la tranche ». `atelier status --json` : `codeCommitted: false`.
+
+## 3. Cause probable
+<!-- Hypothèse AVEC sa preuve (ligne de code, trace, breadcrumb). Confiance : forte / moyenne / faible.
+Question si manquant : qu'est-ce qui prouve la cause, au-delà de l'intuition ? -->
+Confiance forte. `sliceCodeFiles` (`plugins/atelier/lib/cli/slices.mjs`), utilisé par `set-reviewed` (`lib/cli/review.mjs`) et par `codeCommittedFact` (`lib/cli/next-step.mjs`), filtre les fichiers de la tranche par `reviewCodeFiles` (`lib/review.mjs`), qui écarte `nonCodePaths` (`lib/common.mjs`) : les chemins libres de la garde, **tout** le dossier des chantiers et `.atelier/**`. Ces motifs répondent à une autre question (« qu'est-ce que la garde laisse écrire sans spec signée ? », « quel code la revue doit-elle couvrir ? ») que « la tranche a-t-elle livré quelque chose ? ». Une tranche de documentation ou de migration de documents de chantier n'a donc jamais de « code ».
+
+## 4. Solution proposée
+<!-- Correction de la cause, pas du symptôme (sinon le dire et pourquoi). Fichiers touchés.
+Questions si manquant : corrige-t-on la cause ou le symptôme ? Des données déjà corrompues sont-elles à réparer ? -->
+Correction de la cause : le contenu d'une tranche (« a-t-elle livré quelque chose ? ») a sa propre règle, distincte des chemins libres de la garde et du code couvert par la revue.
+
+- Compte comme livré par la tranche : tout fichier commité depuis le début de la tranche (même calcul de commits qu'aujourd'hui, fusions de la branche par défaut et de la branche d'intégration exclues), **sauf** les fichiers du dossier du chantier actif (spec, plan, revue, décisions, bilan, tout autre fichier de ce dossier) et `.atelier/**` (état local d'atelier). En tranche TDD, les fichiers de tests (`testPaths`) ne comptent pas non plus.
+- La règle vaut pour les deux usages de `sliceCodeFiles` : le refus « tranche vide » de `set-reviewed` et `codeCommitted` / la prochaine étape de `atelier status` et du hook de début de session.
+- Logique pure dans le domaine des tranches (`lib/slices.mjs` ou `lib/review.mjs`), lecture git inchangée dans `lib/cli/slices.mjs`.
+- Le message de refus dit la règle : rien n'a été commité hors du dossier du chantier depuis le début de la tranche (en tranche TDD : hors tests).
+- Site (`site/cycle/revue.md`, `site/reference/limites.md` si concerné) et skill `review` mis à jour : « tranche vide » = rien de livré hors du dossier du chantier.
+
+Aucune donnée à réparer.
+
+## 5. Critère de non-régression
+<!-- Format : - [ ] AC-1 : Étant donné …, quand …, alors … (le test échoue avant la correction). -->
+- [ ] AC-1 : Étant donné un chantier en tranche 2 sans TDD dont seul `README.md` a été commité depuis `slice_base`, quand on lance `atelier set-reviewed`, alors la commande ne refuse pas pour « tranche vide » (et réussit si rien d'autre ne bloque). Même résultat quand le seul fichier commité est `docs/guide.md`, `CLAUDE.md` ou un document d'un **autre** chantier (`docs/work-items/<autre ID>-<slug>/report.md`).
+- [ ] AC-2 : Étant donné un chantier en tranche 2 sans TDD dont seuls des fichiers de son propre dossier (spec, plan, revue, un autre fichier de ce dossier) ont été commités depuis `slice_base`, quand on lance `atelier set-reviewed`, alors elle refuse avec « tranche vide », sortie 2, spec inchangée.
+- [ ] AC-3 : Étant donné une tranche TDD dont seuls les tests ont été commités depuis `slice_base`, quand on lance `atelier set-reviewed`, alors elle refuse avec « tranche vide » ; avec en plus un commit de `README.md`, elle ne refuse pas pour « tranche vide ».
+- [ ] AC-4 : Étant donné un chantier en tranche 2 sans TDD dont seul `README.md` a été commité depuis `slice_base`, quand on lance `atelier status --json`, alors `workItem.codeCommitted` vaut `true` et la prochaine étape propose la revue ; avec seulement un fichier du dossier du chantier, `codeCommitted` vaut `false`.
+- [ ] AC-5 : Étant donné une tranche vide, quand `set-reviewed` refuse, alors le message dit que rien n'a été commité hors du dossier du chantier depuis le début de la tranche, et, en tranche TDD, que les tests ne comptent pas.
+- [ ] AC-6 : Étant donné la PR du chantier, quand on la relit, alors `site/cycle/revue.md` et la skill `review` décrivent la « tranche vide » par la nouvelle règle (vérifié en revue, hors test).
+
+## 6. Notes complémentaires
+<!-- Hors périmètre, contournement temporaire, communication utilisateur, autres endroits où ce schéma existe. Optionnel. -->
+- Hors périmètre : l'obsolescence de la revue (`reviewProblems`, « du code a été commité depuis le commit revu ») et le code non commité de `set-reviewed` et `close-check` gardent `reviewCodeFiles` : un README retouché après la revue ne la périme pas. Aucun cas réel n'a montré de problème de ce côté.
+- Hors périmètre : la garde d'écriture et le hook d'arrêt (`nonCodePaths`), et le refus de `atelier use` sur du code non commité : leur question est différente.
+- Autres endroits où ce schéma existe : `nonCodePaths` sert aussi à `lib/pointer.mjs` et `lib/stop-hook.mjs`, laissés tels quels (voir ci-dessus).
+
+## Amendements
+<!-- Après signature : une entrée datée par modification de la spec. -->
