@@ -18,3 +18,20 @@ Une décision qui dépasse le chantier (choix de lib, convention, architecture) 
 - Contexte : choix de Didier de mener chaque tranche dans un fil dédié, ce fil pilotant le chantier.
 - Écarté : tout mener dans un seul fil, parce que le contexte s'alourdit d'une tranche à l'autre.
 - Conséquence : tranches strictement séquentielles sur la branche ; chaque fil pousse et prévient le fil de pilotage avant l'ouverture du suivant.
+
+## 2026-12-01 : tranche 1, valeurs par défaut des conventions dans `DEFAULT_CONFIG`
+- Contexte : implémentation de la tranche 1 ; `loadConfig` fusionne déjà `{ ...DEFAULT_CONFIG, ...userConfig }` (clé absente : valeur par défaut, clé à `null` : `null`).
+- Écarté : une résolution propre au domaine `conventions`, parce qu'elle dupliquerait ce mécanisme.
+- Conséquence : `FIXED_NAMES` porte `commitPrefix` (`docs`) et `commitScope` (`work-items`) ; une ligne du test TEC-39 AC-4 (`architecture-names`) a été modifiée en conséquence, avec l'accord de Didier.
+
+## 2026-12-01 : volet `check-commits` d'AC-3 testé en tranche 2
+- Contexte : AC-3 cite `atelier conventions` et `atelier check-commits`, qui n'arrive qu'en tranche 2.
+- Écarté : un test d'une commande hors tranche dès la tranche 1.
+- Conséquence : la tranche 2 ajoute le test d'un modèle refusé par `check-commits`, étiqueté AC-3.
+
+## 2026-12-01 : points de surapprentissage de la tranche 1
+- OD1 (règles de forme appliquées au nom entier, pas à chaque segment ; `-` en tête admis) : écarté, cas rare et `git checkout -b` refuse alors le nom avec une erreur claire.
+- OD2 (le test du `$` ne couvre pas `$&` ni `$'`) : écarté, le code passe par une fonction de remplacement ; seule une réécriture maladroite et une description avec `$&` le casseraient.
+- OD3 (le test du modèle refusé dans `status --json` ne vérifie que le nom de la clé) : écarté, `status` et `conventions` partagent la même fonction et le message complet est vérifié côté `conventions` (AC-3).
+- OD4 (erreur et modèle dans le même champ de `status --json`) : forme de la spec gardée ; à vérifier en tranche 5 : aucun skill ne lit ce champ comme un modèle.
+- OD5 (`conventionsSummary`, simple relais) : corrigé.

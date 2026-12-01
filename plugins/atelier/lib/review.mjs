@@ -94,7 +94,7 @@ export function setReviewedRefusal({ workItem, uncommittedCode, specUncommitted,
 // `reviewed_commit`.
 export function setReviewedUpdate(workItem, head) {
   const { model, slice, sliceCount } = sliceState(workItem)
-  const commitHint = (label) => `Commite la spec et ${FIXED_NAMES.review} : ${FIXED_NAMES.commitScope}: [${workItem.id}] review ${label}`
+  const commitHint = (label) => `Commite la spec et ${FIXED_NAMES.review} : ${FIXED_NAMES.commitPrefix}(${FIXED_NAMES.commitScope}): [${workItem.id}] review ${label}`
   if (model === 'sliced' && slice !== 'chantier') {
     if (slice < sliceCount) {
       // The TDD declared by the plan for the next slice applies; undeclared, the work item's.
