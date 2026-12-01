@@ -21,3 +21,20 @@ Traitement d'un point, la cellule commence par l'un de ces mots-clés : corrigé
 | RD3. Détails de forme (titre répété, EPIC « sans forcer », ordre alphabétique) | plugins/atelier/skills/plan/SKILL.md:15, plugins/atelier/agents/planner.md:23, plugins/atelier/lib/agent-settings.mjs:12 | corrigé (5e2f207) |
 
 - Bilan de la revue : aucun bloquant ; RD1 et RD3 corrigés, RD2 reporté à la tranche 2 (validé par Didier).
+
+## Revue 2 : tranche 1 : 2026-12-01
+- Commit revu : 81b6f24
+- Base : d1a9a55
+- Corrections depuis la revue 1 : 5e2f207
+
+### Bloquant
+| Point | Fichier | Traitement |
+|---|---|---|
+| Aucun | | |
+
+### À discuter
+| Point | Fichier | Traitement |
+|---|---|---|
+| Aucun | | |
+
+- Bilan de la revue : RD1 et RD3 réglés ; RD2 reste reporté à la tranche 2.
