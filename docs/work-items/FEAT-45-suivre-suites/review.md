@@ -163,3 +163,20 @@ Traitement d'un point, la cellule commence par l'un de ces mots-clés : corrigé
 | RD17. La dispense de RD12 dit « les fusions » en général, alors que les skills exigent `[<ID>] merge <branche>` | plugins/atelier/agents/reviewer.md:26 | corrigé (cdfffd2) : renvoi aux dispenses des skills ; « comme les fusions » retiré de cloture.md |
 
 - Bilan de la revue : RD12 à RD16 et l'amendement d'AC-8 vérifiés. Idée retenue : la note 0.16 précise que l'exception se consigne dans le journal du chantier qui fait la migration (cdfffd2).
+
+## Revue 5 : tranche 4 : 2026-12-01
+- Commit revu : 7fdc6ee
+- Base : 0aa5d53 (slice_base)
+- Corrections depuis la revue 4 : cdfffd2
+
+### Bloquant
+| Point | Fichier | Traitement |
+|---|---|---|
+| Aucun | | |
+
+### À discuter
+| Point | Fichier | Traitement |
+|---|---|---|
+| Aucun | | |
+
+- Bilan de la revue : RD17 vérifié et réglé, rien de neuf.
