@@ -9,6 +9,7 @@ import {
   commitSubjectIdentifiers,
   nextWorkItemId,
 } from '../identifiers.mjs'
+import { resolveTemplate, subjectIdentifier } from '../conventions.mjs'
 import { noActiveWorkItemMessage, resolveActiveWorkItem } from '../pointer.mjs'
 import { readPointerEntries, readSpecHeaders } from './pointer.mjs'
 import { findProjectRoot, gitOutput, requireConfig } from './common.mjs'
@@ -96,8 +97,9 @@ function gitLines(projectRoot, gitArguments) {
 }
 
 // Each source has its own extraction rule: work item folders as they are, bracketed identifiers of
-// commit subjects, identifiers opening a segment of branch names.
-export function collectUsedIdentifiers(projectRoot, config) {
+// commit subjects (and those following `commitTemplate`, when not null), identifiers opening a
+// segment of branch names.
+export function collectUsedIdentifiers(projectRoot, config, commitTemplate = null) {
   const names = []
   const workItemsRoot = join(projectRoot, config.workItemsDir)
   if (existsSync(workItemsRoot)) {
@@ -105,6 +107,8 @@ export function collectUsedIdentifiers(projectRoot, config) {
   }
   for (const subject of gitLines(projectRoot, ['log', '--all', '--format=%s', '-n', '5000'])) {
     names.push(...commitSubjectIdentifiers(subject))
+    const declared = commitTemplate === null ? null : subjectIdentifier(commitTemplate, subject)
+    if (declared) names.push(declared)
   }
   for (const branch of gitLines(projectRoot, ['branch', '--all', '--format=%(refname:short)'])) {
     names.push(...branchNameIdentifiers(branch))
@@ -115,5 +119,10 @@ export function collectUsedIdentifiers(projectRoot, config) {
 export function commandNextId([type]) {
   const projectRoot = findProjectRoot()
   const config = requireConfig(projectRoot)
-  console.log(nextWorkItemId(type ?? '', collectUsedIdentifiers(projectRoot, config)))
+  const resolved = resolveTemplate(config, 'commitFormat')
+  if (resolved.error) {
+    console.error(resolved.error)
+    process.exit(1)
+  }
+  console.log(nextWorkItemId(type ?? '', collectUsedIdentifiers(projectRoot, config, resolved.template)))
 }

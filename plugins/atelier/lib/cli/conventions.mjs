@@ -1,8 +1,10 @@
-// conventions command: names of branch and subjects of commit built from the declared conventions.
+// conventions command (names of branch and subjects of commit built from the declared conventions,
+// and `reserves-id`: whether an identifier is read by next-id for a branch) and check-commits (subjects
+// of the commits of the active work item against commitFormat). Reads the disk and git.
 
 import { join } from 'node:path'
 import { FIXED_NAMES, toProjectRelativePath } from '../common.mjs'
-import { buildBranchName, buildCommitSubject, resolveTemplate, subjectConforms } from '../conventions.mjs'
+import { buildBranchName, buildCommitSubject, reservesIdentifier, resolveTemplate, subjectConforms } from '../conventions.mjs'
 import { findProjectRoot, git, requireConfig } from './common.mjs'
 import { currentBranch, requireActiveWorkItem } from './identifiers.mjs'
 import { baseRefOf, integrationBranchOf, integrationRefsOf } from './integration.mjs'
@@ -26,10 +28,19 @@ function print(built) {
   console.log(built.value)
 }
 
-const USAGE = 'Usage : atelier conventions branch <TYPE> <ID> <slug> | atelier conventions commit <prefix> <scope> <ID> <description>'
+const USAGE = 'Usage : atelier conventions branch <TYPE> <ID> <slug> | atelier conventions commit <prefix> <scope> <ID> <description> | atelier conventions reserves-id <ID> [<branche>]'
 
 export function commandConventions([subcommand, ...values]) {
-  const config = requireConfig(findProjectRoot())
+  const projectRoot = findProjectRoot()
+  const config = requireConfig(projectRoot)
+  if (subcommand === 'reserves-id' && (values.length === 1 || values.length === 2)) {
+    const template = templateOrFail(config, 'commitFormat')
+    const [id, branch = currentBranch(projectRoot)] = values
+    const reserved = reservesIdentifier(id, branch, template)
+    return console.log(reserved
+      ? `oui : next-id lit ${id.toUpperCase()} (branche ${branch} ou format de commit).`
+      : `non : next-id ne lira pas ${id.toUpperCase()} (ni la branche ${branch} ni le format de commit ne le portent).`)
+  }
   if (subcommand === 'branch' && values.length === 3) {
     const template = templateOrFail(config, 'branchFormat')
     if (template === null) fail('Aucune convention de branche n’est déclarée (branchFormat à null) : reste sur la branche courante ou demande un nom à l’utilisateur.')

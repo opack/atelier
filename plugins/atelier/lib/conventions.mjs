@@ -1,6 +1,11 @@
 // Conventions of branch name and commit subject declared in .claude/atelier.json (FEAT-47):
-// templates with variables, their validation, and the construction of a name or a subject.
+// templates with variables and their validation, resolution from the configuration, construction of a
+// branch name or a commit subject, test of a subject against a template, extraction of the identifier
+// a subject carries, and whether an identifier is read by next-id (reserves-id).
 // Pure functions: no access to the disk or git.
+
+import { FIXED_NAMES, WORK_ITEM_TYPES } from './common.mjs'
+import { branchNameIdentifiers, commitSubjectIdentifiers } from './identifiers.mjs'
 
 export const BRANCH_VARIABLES = ['type', 'ID', 'slug']
 export const COMMIT_VARIABLES = ['prefix', 'scope', 'ID', 'description']
@@ -124,18 +129,45 @@ function escapeRegExp(text) {
   return text.replace(/[.*+?^${}()|[\]\\]/g, '\\$&')
 }
 
-// Whether a commit subject follows the template: the literal text as written, a variable other than
-// <ID> standing for a non-empty text on one line, <ID> for one of `ids`. `Revert "<subject>"` and
-// `fixup! <subject>` follow it too. Trailing spaces of the template are ignored (git strips those
+// Regular expression of the subjects following the template: the literal text as written, a variable
+// other than <ID> standing for a non-empty text on one line, <ID> for `idPattern`. `Revert "<subject>"`
+// and `fixup! <subject>` follow it too. Trailing spaces of the template are ignored (git strips those
 // of a subject). `template` is valid and not null.
-export function subjectConforms(template, subject, ids) {
-  const alternatives = ids.length ? ids.map(escapeRegExp).join('|') : '(?!)'
+function subjectPattern(template, idPattern) {
   const pieces = template.trimEnd().split(TOKEN)
   const names = template.trimEnd().match(TOKEN) ?? []
   const core = pieces.map((literal, index) => {
     const name = names[index]
-    const variable = name === undefined ? '' : name === '<ID>' ? `(?:${alternatives})` : '.+'
+    const variable = name === undefined ? '' : name === '<ID>' ? idPattern : '.+'
     return escapeRegExp(literal) + variable
   }).join('')
-  return new RegExp(`^(?:${core}|Revert "${core}"|fixup! ${core})$`).test(subject)
+  return new RegExp(`^(?:${core}|Revert "${core}"|fixup! ${core})$`)
+}
+
+// Whether a commit subject follows the template, <ID> standing for one of `ids`.
+export function subjectConforms(template, subject, ids) {
+  const alternatives = ids.length ? ids.map(escapeRegExp).join('|') : '(?!)'
+  return subjectPattern(template, `(?:${alternatives})`).test(subject)
+}
+
+// Identifier of an atelier work item type that a subject following the template carries in place of
+// <ID> (`FEAT-60: draft` with `<ID>: <description>` → FEAT-60), or null: subject not following the
+// template, template without <ID>, other type.
+export function subjectIdentifier(template, subject) {
+  if (!template.includes('<ID>')) return null
+  const match = subjectPattern(template, '([A-Za-z]+-\\d+)').exec(subject)
+  const found = match?.slice(1).find((group) => group !== undefined)
+  return found && WORK_ITEM_TYPES.includes(found.split('-')[0].toUpperCase()) ? found.toUpperCase() : null
+}
+
+// Whether a work item identifier is read by `atelier next-id` for a branch and a commit template
+// (`template` is valid, or null): the branch carries it, or the subject built from the template does.
+// The same functions as next-id decide.
+export function reservesIdentifier(id, branch, template) {
+  const wanted = id.toUpperCase()
+  if (branchNameIdentifiers(branch ?? '').includes(wanted)) return true
+  if (template === null) return false
+  const built = buildCommitSubject(template, { prefix: FIXED_NAMES.commitPrefix, scope: FIXED_NAMES.commitScope, id: wanted, description: 'description' })
+  if (built.error) return false
+  return commitSubjectIdentifiers(built.value).includes(wanted) || subjectIdentifier(template, built.value) === wanted
 }

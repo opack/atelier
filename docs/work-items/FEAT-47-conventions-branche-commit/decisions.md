@@ -49,3 +49,17 @@ Une décision qui dépasse le chantier (choix de lib, convention, architecture) 
 ## 2026-12-01 : commits de fermeture de suite de FEAT-45 et `check-commits`
 - Contexte : FEAT-45 introduit des commits au nom d'un autre chantier (`[FIX-22] close FIX-22/F1`), dispensés dans review, close et le relecteur ; `check-commits` les signalerait, FIX-22 ne déclarant pas la branche.
 - Conséquence : celui des deux chantiers qui fusionne en second branche la dispense dans `commandCheckCommits` (`lib/cli/conventions.mjs`), en filtrant la liste des commits non conformes par la même fonction pure que review et close, plutôt qu'en élargissant les identifiants acceptés (qui rendrait conforme tout commit de FIX-22).
+
+## 2026-12-01 : tranche 3, lecture des identifiants selon `commitFormat`
+- `<ID>` est lu comme `[A-Za-z]+-\d+` puis le type est contrôlé contre les types d'atelier (casse ignorée) ; écarté : le drapeau `i` sur toute l'expression, qui aurait relâché la casse du texte littéral du modèle.
+- `subjectIdentifier` et `reservesIdentifier` vivent dans `lib/conventions.mjs`, qui importe `identifiers.mjs` (pas l'inverse, aucun cycle).
+- `reserves-id` juge un sujet échantillon construit selon le format, avec les fonctions mêmes de `next-id` ; un modèle sans `<ID>` ne réserve donc rien.
+- `next-id` sort en erreur (code 1) sur un `commitFormat` refusé, comme les autres commandes qui utilisent les conventions (spec, « Déclarer »).
+- Doublon du message « branche par défaut inconnue » (RD7) laissé : les deux messages diffèrent et aucun message partagé n'existe.
+
+## 2026-12-01 : points de surapprentissage de la tranche 3
+- OD8 (`docs` et `work-items` en dur dans `reservesIdentifier`) : corrigé, `FIXED_NAMES`.
+- OD9 (le test d'architecture ne détecte pas `docs` ou `work-items` seuls) : écarté ici, test figé hors périmètre ; idée de petit TEC (égalité stricte des chaînes).
+- OD10 (la réponse de `reserves-id` ne dit pas quelle source réserve) : écarté, confort ; le skill ne lit que le premier mot.
+- OD11 (`reserves-id` ne valide pas l'identifiant reçu) : écarté, `/atelier:new` lui passe toujours la sortie de `next-id`.
+- OD12 (cas sans test : `Revert`/`fixup!` pour `next-id`, modèle refusé pour `reserves-id`) : écarté, code juste et échec bruyant.
