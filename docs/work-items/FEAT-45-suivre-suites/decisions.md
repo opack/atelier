@@ -62,3 +62,9 @@ Une décision qui dépasse le chantier (choix de lib, convention, architecture) 
 - Contexte : revue 1 de la tranche 4, traitements validés par Didier.
 - Retenus : étiquettes D1, D2 et D6 rendues aux suites F1 à F3 de REF-16 (RD9) ; retouches de forme de la migration listées dans l'entrée précédente, texte d'origine rendu au ménage de FEAT-21 et FEAT-27 (RD10) ; `test/helpers.mjs` scindé à la fusion de FEAT-46 (`4dd4bcc`), parce qu'il aurait dépassé 400 lignes : `readSource` et `WORD` déplacés à l'identique dans `test/helpers-source.mjs`, importés et réexportés par `helpers.mjs` pour ne pas toucher les tests figés qui les importent ; FEAT-46/F1 (retirer `workItemIdFromText`) reste ouverte (RD11).
 - Correction de l'entrée de la tranche 3 (OD18) : le test de la tranche 4 ne repère pas un chantier done sans bilan, il ne lit que les bilans présents ; c'est `close-check`, qui refuse un bilan absent, qui l'empêche.
+
+## 2026-12-01 : tranches 4 et 5 fusionnées
+- Contexte : la migration (bilans et un test figé) ne compte aucun fichier comme du code, donc `set-reviewed` refuse la tranche 4 (« tranche vide ») ; choix de Didier.
+- Retenu : textes et site rejoignent la tranche 4, en TDD ; les tests des textes (AC-8, AC-10) s'écrivent en rouvrant les tests figés.
+- Écarté : corriger l'en-tête à la main, et corriger l'outil dans FEAT-45 (hors périmètre). Le défaut (une tranche qui ne touche que `README.md`, `docs/**` ou d'autres documents de chantier est jugée vide, parce que le contrôle confond chemins libres de la garde et travail livré) va en suite du bilan, pour un FIX.
+
