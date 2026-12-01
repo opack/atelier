@@ -10,7 +10,7 @@ signed_at: 2026-11-29
 rel_depends_on: FIX-42
 rel_origin: REF-34/F6, FEAT-35/F8
 slice_tdd: yes
-tests_commit: 
+tests_commit: 1de0c7b
 slice: 4
 slice_base: 0aa5d533aaa8a43b0f0c3e15072a9acfefff744f
 branch: feat/FEAT-45-suivre-suites
@@ -112,3 +112,4 @@ Cas réels pour la migration : bilans de FIX-20 (cinq suites, dont le commentair
 - 2026-11-30 : tests regelés : f9b55d8
 - 2026-12-01 : rel_origin cite REF-34/F6 et FEAT-35/F8, parce que FEAT-45 traite ces deux suites et doit les fermer par le mécanisme qu'il crée (OD19, accord de Didier) ; aucun critère touché
 - 2026-12-01 : tests rouverts (gel quitté : 4920898) : tranches 4 et 5 fusionnées : tests des textes et du site (AC-8, AC-10)
+- 2026-12-01 : tests regelés : 1de0c7b
