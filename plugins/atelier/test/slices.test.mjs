@@ -144,7 +144,7 @@ describe('files delivered by a slice', () => {
     assert.equal(status(sliceTwo).workItem.codeCommitted, false, 'tranche 2, dossier du chantier seul')
     commitFiles(sliceTwo, { 'README.md': '# Projet\n' }, 'docs: readme')
 
-    const single = makeSlicedRepository({ id: 'FEAT-20', tdd: 'no', plan: null })
+    const single = makeSlicedRepository({ id: 'FEAT-20', tdd: 'no', plan: planOf([1]) })
     commitFiles(single, { [`${ownFolder}/notes.md`]: 'notes\n' }, 'docs: notes')
     assert.equal(status(single).workItem.codeCommitted, false, 'tranche unique, dossier du chantier seul')
     commitFiles(single, { 'README.md': '# Projet\n' }, 'docs: readme')
