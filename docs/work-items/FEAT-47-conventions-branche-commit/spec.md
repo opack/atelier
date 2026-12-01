@@ -11,7 +11,7 @@ signed_at: 2026-12-01
 rel_parent: EPIC-14
 rel_depends_on: FEAT-46
 slice_tdd: yes
-tests_commit: ac10385
+tests_commit: 
 slice: 3
 slice_base: 28d7889ff83ccddc1df11ffb9f4bfc27f61dec11
 ---
@@ -133,3 +133,4 @@ Questions si manquant : qui peut lire / écrire quoi, et où l'autorisation est-
 ## Amendements
 <!-- Après signature : une entrée datée par modification de la spec (date, quoi, pourquoi). -->
 - 2026-12-01 : `commitFormat` refusé aussi quand il contient un `<` ou un `>` hors d'une variable, pour qu'une variable mal fermée (`<ID: …`) ne passe pas pour du texte littéral et que la règle soit documentée en tranche 5 (RD1 de la revue de la tranche 1, RD5 de la revue de la tranche 2).
+- 2026-12-01 : tests rouverts (gel quitté : ac10385) : RD8 de la revue 1 de la tranche 3 : import de helpers au milieu de conventions.test.mjs et en-tête muet sur reserves-id
