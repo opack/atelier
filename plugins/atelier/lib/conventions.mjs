@@ -49,6 +49,8 @@ export function templateProblem(key, template) {
     const shape = branchShapeProblem(template.replace(TOKEN, 'x'))
     return shape ? refusal(key, shape) : null
   }
+  const stray = template.replace(TOKEN, '').match(/[<>]/)
+  if (stray) return refusal(key, `« ${stray[0]} » isolé hors des variables`)
   if (!tokens.includes('<description>')) return refusal(key, 'le modèle doit contenir <description>')
   const forbidden = template.match(/["`$]/)
   return forbidden ? refusal(key, `le modèle ne doit pas contenir « ${forbidden[0]} »`) : null
@@ -116,4 +118,24 @@ export function buildCommitSubject(template, { prefix, scope, id, description })
   }
   const problem = valuesProblem(template, COMMIT_VARIABLES, values)
   return problem ? { error: `commitFormat : ${problem}.` } : { value: substitute(template, values) }
+}
+
+function escapeRegExp(text) {
+  return text.replace(/[.*+?^${}()|[\]\\]/g, '\\$&')
+}
+
+// Whether a commit subject follows the template: the literal text as written, a variable other than
+// <ID> standing for a non-empty text on one line, <ID> for one of `ids`. `Revert "<subject>"` and
+// `fixup! <subject>` follow it too. Trailing spaces of the template are ignored (git strips those
+// of a subject). `template` is valid and not null.
+export function subjectConforms(template, subject, ids) {
+  const alternatives = ids.length ? ids.map(escapeRegExp).join('|') : '(?!)'
+  const pieces = template.trimEnd().split(TOKEN)
+  const names = template.trimEnd().match(TOKEN) ?? []
+  const core = pieces.map((literal, index) => {
+    const name = names[index]
+    const variable = name === undefined ? '' : name === '<ID>' ? `(?:${alternatives})` : '.+'
+    return escapeRegExp(literal) + variable
+  }).join('')
+  return new RegExp(`^(?:${core}|Revert "${core}"|fixup! ${core})$`).test(subject)
 }

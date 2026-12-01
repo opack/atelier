@@ -3,7 +3,7 @@
 
 import { commandAgentSettings } from './cli/agent-settings.mjs'
 import { commandChecks } from './cli/checks.mjs'
-import { commandConventions } from './cli/conventions.mjs'
+import { commandCheckCommits, commandConventions } from './cli/conventions.mjs'
 import { commandCloseCheck, commandSetStatus } from './cli/close.mjs'
 import { commandCheckProcess, commandTemplate } from './cli/docs.mjs'
 import { commandNextId } from './cli/identifiers.mjs'
@@ -23,6 +23,7 @@ import { commandBypass, hookGuard } from './cli/write-guard.mjs'
 const commands = {
   'next-id': commandNextId,
   conventions: commandConventions,
+  'check-commits': commandCheckCommits,
   status: commandStatus,
   use: commandUse,
   list: commandList,

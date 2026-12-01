@@ -35,3 +35,17 @@ Une décision qui dépasse le chantier (choix de lib, convention, architecture) 
 - OD3 (le test du modèle refusé dans `status --json` ne vérifie que le nom de la clé) : écarté, `status` et `conventions` partagent la même fonction et le message complet est vérifié côté `conventions` (AC-3).
 - OD4 (erreur et modèle dans le même champ de `status --json`) : forme de la spec gardée ; à vérifier en tranche 5 : aucun skill ne lit ce champ comme un modèle.
 - OD5 (`conventionsSummary`, simple relais) : corrigé.
+
+## 2026-12-01 : tranche 2, lecture des commits de `check-commits`
+- Contexte : implémentation de `atelier check-commits`.
+- Écarté : réutiliser `codeFilesSince`, parce qu'elle lit des fichiers et non des sujets ; `refsToExclude` (`lib/cli/slices.mjs`) est exportée pour garder la même règle d'exclusion des références de la base.
+- Écarté : l'index des chantiers de toutes les branches pour les identifiants acceptés, parce que les chantiers qui déclarent la branche courante sont dans l'arbre courant ; `readSpecHeaders` suffit.
+- Conséquence : RD1 n'est contrôlé que dans `commitFormat`, la liste blanche de `branchFormat` couvrant déjà `<` et `>`.
+
+## 2026-12-01 : points de surapprentissage de la tranche 2
+- OD6 (le test d'AC-8 ne distingue pas `--first-parent` de l'exclusion de `main`, ni ne vérifie l'absence des commits conformes dans la liste) : écarté, le code fait les deux et une régression serait bruyante (commits signalés à tort) ; dette de tests si l'on retouche `check-commits`.
+- OD7 (chemin de la spec recalculé à la main) : corrigé, `toProjectRelativePath`.
+
+## 2026-12-01 : commits de fermeture de suite de FEAT-45 et `check-commits`
+- Contexte : FEAT-45 introduit des commits au nom d'un autre chantier (`[FIX-22] close FIX-22/F1`), dispensés dans review, close et le relecteur ; `check-commits` les signalerait, FIX-22 ne déclarant pas la branche.
+- Conséquence : celui des deux chantiers qui fusionne en second branche la dispense dans `commandCheckCommits` (`lib/cli/conventions.mjs`), en filtrant la liste des commits non conformes par la même fonction pure que review et close, plutôt qu'en élargissant les identifiants acceptés (qui rendrait conforme tout commit de FIX-22).
