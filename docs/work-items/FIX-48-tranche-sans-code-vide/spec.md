@@ -10,7 +10,7 @@ source: FEAT-45, tranche 4 (migration des bilans refusée par set-reviewed)
 rel_origin: FEAT-45
 signed_by: Opack
 signed_at: 2026-12-01
-tests_commit: 4ad54b1
+tests_commit: 
 slice: 1
 ---
 
@@ -74,3 +74,4 @@ Aucune donnée à réparer.
 - 2026-12-01 : tests rouverts (gel quitté : 359ae74) : AC-4 : le cas tranche unique utilisait un FEAT sans plan, dont la prochaine étape est toujours /atelier:plan ; il lui faut un plan à une tranche
 - 2026-12-01 : tests regelés : 4ad54b1
 - 2026-12-01 : SD1 abandonné (OB1 du contrôle de surapprentissage, accord Didier) : compter depuis `tests_commit` en TDD faisait refuser comme « vide » une tranche déjà implémentée dont les tests sont rouverts puis regelés (le regel déplace `tests_commit`). `set-reviewed` compte de nouveau depuis le début de la tranche, tests exclus en TDD ; le cas « README commité pendant l'écriture des tests » est hypothétique (`/atelier:write-tests` ne commite que des tests). AC-3 : cas « README avant le gel » retiré, cas « regel après implémentation » ajouté.
+- 2026-12-01 : tests rouverts (gel quitté : 4ad54b1) : amendement OB1 : AC-3 sans le cas README avant le gel, avec le cas regel après implémentation
