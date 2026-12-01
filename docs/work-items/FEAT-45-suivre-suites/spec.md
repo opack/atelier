@@ -9,7 +9,7 @@ signed_by: Opack
 signed_at: 2026-11-29
 rel_depends_on: FIX-42
 slice_tdd: yes
-tests_commit: 
+tests_commit: 4920898
 slice: 4
 slice_base: 0aa5d533aaa8a43b0f0c3e15072a9acfefff744f
 branch: feat/FEAT-45-suivre-suites
