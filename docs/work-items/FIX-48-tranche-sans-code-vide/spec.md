@@ -64,7 +64,6 @@ Aucune donnée à réparer.
 - Hors périmètre : l'obsolescence de la revue (`reviewProblems`, « du code a été commité depuis le commit revu ») et le code non commité de `set-reviewed` et `close-check` gardent `reviewCodeFiles` : un README retouché après la revue ne la périme pas. Aucun cas réel n'a montré de problème de ce côté.
 - Hors périmètre, limite assumée (SD8) : un fichier non commité hors du dossier du chantier (de la doc, par exemple) ne bloque pas `set-reviewed` ; il est compté dans la tranche suivante. Rien n'est perdu, le cas est rare.
 - Hors périmètre : exiger des contrôles verts à `set-reviewed` (écarté avec Didier le 2026-12-01 : c'est le travail de la revue, dont la skill lance déjà `atelier checks`).
-- Limite : un renommage du dossier du chantier pendant la tranche fait compter l'ancien chemin comme livré (cas non rencontré).
 - Hors périmètre : la garde d'écriture et le hook d'arrêt (`nonCodePaths`), et le refus de `atelier use` sur du code non commité : leur question est différente.
 - Autres endroits où ce schéma existe : `nonCodePaths` sert aussi à `lib/pointer.mjs` et `lib/stop-hook.mjs`, laissés tels quels (voir ci-dessus).
 
