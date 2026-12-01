@@ -44,14 +44,15 @@ Les contrôles du projet (`npm test` ici, environ 60 s sous Windows) tournaient 
 - Ignorer `.atelier/` dans les dépôts de test : aurait masqué le bug chez les utilisateurs.
 - Mémoriser aussi les échecs : risque de rester bloqué sur un échec déjà corrigé hors de la vue de git.
 
-## 6. Dette et suites
-<!-- Ce qui reste à faire, raccourcis assumés, chantiers à ouvrir. -->
-
-- Durée de la suite elle-même : REF-16 (EPIC-17) répartit les tests par fichier, ce qui donnera le parallélisme de `node --test`. Ensuite, réduire les processus lancés par les tests (dépôts de test partagés).
-- Fusion par squash : la PR #11 a été fusionnée avant la clôture, par squash ; la revue est devenue obsolète sur `main` alors que le contenu n'avait pas changé, et il a fallu fusionner `main` dans la branche puis réenregistrer la revue. À traiter : clôturer avant de fusionner (rappel dans `/atelier:close` ou la description de PR), ou reconnaître une revue dont le contenu est identique (`git diff` vide) malgré un squash.
+## 6. Dette assumée
 - Le fichier `.atelier/gate.json` est partagé entre plusieurs processus sans verrou ; deux écritures concurrentes peuvent perdre un `lastGreen`, ce qui ne coûte qu'un lancement de plus.
 
-## 7. Verdict de revue
+## 7. Suites
+- F1 : Durée de la suite elle-même : REF-16 (EPIC-17) répartit les tests par fichier, ce qui donnera le parallélisme de `node --test`. Ensuite, réduire les processus lancés par les tests (dépôts de test partagés).
+- F2 : Fusion par squash : la PR #11 a été fusionnée avant la clôture, par squash ; la revue est devenue obsolète sur `main` alors que le contenu n'avait pas changé, et il a fallu fusionner `main` dans la branche puis réenregistrer la revue. À traiter : clôturer avant de fusionner (rappel dans `/atelier:close` ou la description de PR), ou reconnaître une revue dont le contenu est identique (`git diff` vide) malgré un squash.
+  - faite le 2026-12-01 : on clôture avant la fusion finale, `/atelier:close` clôt avant de proposer la PR
+
+## 8. Verdict de revue
 <!-- Repris de revue.md : revues de tranche et du chantier, puis un point par identifiant (RB1, RD1…) avec son traitement final, exceptions acceptées comprises. -->
 
 Revue du 2026-11-23 (commit 010bd11) : aucun bloquant, trois points à discuter, tous corrigés. Revue après fusion (contenu identique) : aucun point.

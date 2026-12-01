@@ -32,10 +32,13 @@ Aucun écart à la spec, aucun amendement.
 - Supprimer la section « La version de git » du site : écarté par Didier, la version requise doit rester expliquée.
 - Retirer `fallbackDiffMerges` : il sert encore au repli sans référence.
 
-## 6. Dette et suites
+## 6. Dette assumée
 Aucune.
 
-## 7. Verdict de revue
+## 7. Suites
+Aucune.
+
+## 8. Verdict de revue
 Revue unique (chantier à tranche unique) du 2026-11-25, commit revu 0bb0ff3 puis fusion de `main` en 5ecfe4d : aucun point. Relecture de spec : SD1 à SD7 intégrés avant signature.
 
 | Point | Traitement |

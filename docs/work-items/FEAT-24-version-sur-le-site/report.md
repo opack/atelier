@@ -34,11 +34,16 @@ Le site affiche la version d'atelier dans la barre de navigation de chaque page 
 - Thème personnalisé pour exposer `$theme` aux pages : un fichier de plus pour une seule page.
 - CHANGELOG, tags, releases, sélecteur de versions : hors périmètre.
 
-## 6. Dette et suites
-- CA-4 à confirmer sur l'onglet Actions au premier bump de version après fusion.
-- Hors chantier : `atelier sign` écrit `git user.name` dans `signed_by`, soit « Claude » en session cloud ; corrigé à la main ici, FIX à ouvrir.
+## 6. Dette assumée
+Aucune.
 
-## 7. Verdict de revue
+## 7. Suites
+- F1 : CA-4 à confirmer sur l'onglet Actions au premier bump de version après fusion.
+  - faite le 2026-12-01 : le site affiche 0.14.0 après plusieurs montées de version
+- F2 : Hors chantier : `atelier sign` écrit `git user.name` dans `signed_by`, soit « Claude » en session cloud ; corrigé à la main ici, FIX à ouvrir.
+  - écartée le 2026-11-23 : Didier corrige à la main, pas de FIX
+
+## 8. Verdict de revue
 <!-- Repris de revue.md : revues de tranche et du chantier, puis un point par identifiant (RB1, RD1…) avec son traitement final, exceptions acceptées comprises. -->
 Une revue (chantier à tranche unique, 2026-11-23, commit 1c7f9e4) : aucun bloquant, deux points à discuter.
 

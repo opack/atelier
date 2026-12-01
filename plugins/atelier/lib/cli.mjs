@@ -5,6 +5,7 @@ import { commandAgentSettings } from './cli/agent-settings.mjs'
 import { commandChecks } from './cli/checks.mjs'
 import { commandCloseCheck, commandSetStatus } from './cli/close.mjs'
 import { commandCheckProcess, commandTemplate } from './cli/docs.mjs'
+import { commandFollowUps } from './cli/follow-ups.mjs'
 import { commandNextId } from './cli/identifiers.mjs'
 import { commandList } from './cli/list.mjs'
 import { commandOpen, commandPath } from './cli/list-open.mjs'
@@ -42,6 +43,7 @@ const commands = {
   'review-ids': commandReviewIds,
   bypass: commandBypass,
   checks: commandChecks,
+  'follow-ups': commandFollowUps,
   'agent-settings': commandAgentSettings,
   'hook-guard': hookGuard,
   'hook-gate': hookGate,

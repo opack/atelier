@@ -56,7 +56,7 @@ Des traces de debug sont parties en production deux fois ce trimestre.
 Une exploration **bornée dans le temps** pour répondre à une question.
 
 - **Spec** : la question, pourquoi, le budget de temps, ce qui compte comme réponse.
-- **Code jetable, jamais fusionné** : pas de revue obligatoire avant la clôture. Le livrable est une réponse dans le bilan, puis selon le cas une décision, un nouveau chantier ou l’abandon.
+- **Code jetable, jamais fusionné** : pas de revue obligatoire avant la clôture. Le livrable est une réponse dans le bilan, puis selon le cas une décision, l’abandon, ou un chantier à ouvrir, écrit en suite `Fn` dans « Suites ».
 
 ## EPIC : ensemble de chantiers
 
