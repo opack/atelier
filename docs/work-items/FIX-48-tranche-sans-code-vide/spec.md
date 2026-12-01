@@ -10,7 +10,7 @@ source: FEAT-45, tranche 4 (migration des bilans refusée par set-reviewed)
 rel_origin: FEAT-45
 signed_by: Opack
 signed_at: 2026-12-01
-tests_commit: 
+tests_commit: 4ad54b1
 slice: 1
 ---
 
@@ -72,3 +72,4 @@ Aucune donnée à réparer.
 ## Amendements
 <!-- Après signature : une entrée datée par modification de la spec. -->
 - 2026-12-01 : tests rouverts (gel quitté : 359ae74) : AC-4 : le cas tranche unique utilisait un FEAT sans plan, dont la prochaine étape est toujours /atelier:plan ; il lui faut un plan à une tranche
+- 2026-12-01 : tests regelés : 4ad54b1
