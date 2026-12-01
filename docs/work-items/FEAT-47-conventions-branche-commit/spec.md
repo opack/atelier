@@ -3,7 +3,7 @@ id: FEAT-47
 type: FEAT
 title: Conventions de branche et de commit déclarées
 status: draft
-tdd:                 # yes | no : décision humaine, obligatoire avant signature
+tdd: yes
 branch: feat/FEAT-47-conventions-branche-commit
 created_at: 2026-12-01
 signed_by:
