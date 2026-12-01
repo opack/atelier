@@ -102,6 +102,8 @@ describe('refused templates', () => {
     ['commitFormat', '<ID>: "<description>"', /"/],
     ['commitFormat', '<ID>: `<description>`', /`/],
     ['commitFormat', '<ID>:\n<description>', /ligne/i],
+    ['commitFormat', '<ID: <description>', /isolé/i],
+    ['commitFormat', '<ID>> <description>', /isolé/i],
     ['branchFormat', 'feature/<type>', /<ID>.*<slug>|<slug>.*<ID>/],
     ['branchFormat', 'feature <ID>-<slug>', /espace|caractère/i],
     ['branchFormat', 'feature/<ID>..<slug>', /\.\./],
