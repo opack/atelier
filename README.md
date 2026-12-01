@@ -61,7 +61,7 @@ Puis `/reload-plugins` après chaque modification. Cette version remplace, pour 
 
 Une spec signée qui s'avère fausse ou incomplète s'amende (`/atelier:amend`), ce qui peut ramener à l'écriture des tests ou à l'implémentation.
 
-Relations entre chantiers, dans l'en-tête de la spec : `rel_parent` (l'EPIC d'appartenance), `rel_depends_on` (prérequis, vérifiés à la clôture), `rel_origin` et `rel_replaces` (trace). Un chantier ne compte comme clos que si son statut clos est fusionné dans la branche courante.
+Relations entre chantiers, dans l'en-tête de la spec : `rel_parent` (l'EPIC d'appartenance), `rel_depends_on` (prérequis, vérifiés à la clôture), `rel_origin` (trace ; `<ID>/Fn` suit une suite d'un bilan) et `rel_replaces` (trace). Un chantier ne compte comme clos que si son statut clos est fusionné dans la branche courante.
 
 Identifiants : `<TYPE>-<numéro>`, avec un compteur unique par projet (qui continue l'historique existant). Branche `<type>/<ID>-<slug>` (convention recommandée : le code ne la lit plus, le chantier actif est celui que `/atelier:use` a rattaché à la branche), commits `<prefix>(<scope>): [<ID>] …`, PR `[<ID>] <titre>`.
 
@@ -113,7 +113,7 @@ Un test oublié ou réellement faux se rouvre explicitement (`/atelier:write-tes
 
 Chaque point de relecture porte un identifiant stable (`RB1`/`RD1` en revue, `SB1`/`SD1` sur la spec, `OB1`/`OD1` pour le surapprentissage), numéroté sur tout le chantier par `atelier review-ids`. Chaque point arrive avec son bilan : coût de la correction, coût de la non-correction (échec silencieux ou bruyant dans l'usage réel du projet) et verdict, avec l'option la moins chère quand la correction est disproportionnée. Une relance après correction ne retient un point sur du code inchangé que s'il est bloquant ; le reste devient une idée, sans traitement exigé. `atelier set-reviewed` refuse d'enregistrer une revue tant qu'un point de `review.md` n'a pas de traitement consigné (corrigé, écarté, reporté…).
 
-La clôture (`atelier close-check`, `atelier set-status done`) refuse si un point de revue est encore ouvert, si une tranche du plan n'a pas été revue, si la revue du chantier manque, si du code a été commité depuis la revue, si la spec a été amendée depuis, ou si le commit revu n'est plus un ancêtre de `HEAD`, ou si le bilan n'a pas de section « Suites » conforme.
+La clôture (`atelier close-check`, `atelier set-status done`) refuse si un point de revue est encore ouvert, si une tranche du plan n'a pas été revue, si la revue du chantier manque, si du code a été commité depuis la revue, si la spec a été amendée depuis, si le commit revu n'est plus un ancêtre de `HEAD`, ou si le bilan n'a pas de section « Suites » conforme.
 
 Les hooks ne font rien dans un projet sans `.claude/atelier.json`. Ce sont des garde-fous contre l'oubli, pas une barrière contre un agent qui chercherait à les contourner : une écriture par le shell n'est détectée qu'en fin de tour, et rien n'est annulé.
 

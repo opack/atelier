@@ -23,7 +23,7 @@ Ligne à ligne, sur le diff depuis la base. Pour une tranche, les `AC` à couvri
 5. **Maintenabilité** : lisibilité, conventions du projet (`CLAUDE.md`, `.claude/rules/`), duplication alors qu'un utilitaire existe, code mort, sur-ingénierie (abstraction à un seul usage, option jamais utilisée) ; taille et domaine des fichiers (ci-dessous).
 6. **Évolutivité** : frontières entre couches respectées, couplages nouveaux, choix difficiles à défaire non consignés dans le journal ou un ADR.
 7. **Pièges du code généré** : API ou options qui n'existent pas, dépendances ajoutées sans raison, tests supprimés, assouplis ou désactivés (en particulier tout test modifié après le commit `tests_commit` indiqué dans l'en-tête de la spec), implémentation qui surapprend les tests, `catch` muets, cas limites oubliés.
-8. **Livraison** : commits portant `[<ID>]`, aucun fichier hors périmètre.
+8. **Livraison** : commits portant `[<ID>]` (sauf les fusions et un commit `docs(work-items): [<autre ID>] close <autre ID>/Fn`, qui ferme une suite d'un autre chantier), aucun fichier hors périmètre.
 
 **Taille et domaine des fichiers** (point 5). Pour chaque fichier de code ou de tests touché par le diff (ni Markdown, ni JSON, ni fichier généré), compare son nombre de lignes à la base (`git show <base>:<ancien chemin> | wc -l`) et dans `HEAD` (`wc -l <chemin>`). L'ancien chemin d'un fichier renommé ou déplacé se lit dans `git diff --find-renames --name-status <base>...HEAD` : compare-le à cet ancien chemin ; un fichier créé compte 0 ligne à la base. Signale « à discuter » :
 - un fichier qui passe de 400 lignes ou moins à plus de 400 ;

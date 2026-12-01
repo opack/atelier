@@ -7,7 +7,7 @@ atelier est un plugin Claude Code : ces commandes se lancent **dans une session 
 | Commande | Étape | Rôle |
 |---|---|---|
 | `/atelier:init` | Projet | Installe atelier : contrôles, dossiers, section Process du `CLAUDE.md`, déclaration du plugin. Relancée sur un projet installé : propose d’ajouter les lignes de la section Process qui manquent. |
-| `/atelier:new [type] [source]` | Intention | Ouvre un chantier : identifiant (après `git fetch`), branche, dossier, spec construite en questionnant les manques, décision TDD (sauf EPIC), relations si le contexte en suggère, commit et push du brouillon (qui réserve l’identifiant). Propose un EPIC pour une demande à plusieurs livrables. |
+| `/atelier:new [type] [source]` | Intention | Ouvre un chantier : identifiant (après `git fetch`), branche, dossier, spec construite en questionnant les manques, propose les suites ouvertes (`atelier follow-ups`), décision TDD (sauf EPIC), relations si le contexte en suggère, commit et push du brouillon (qui réserve l’identifiant). Propose un EPIC pour une demande à plusieurs livrables. |
 | `/atelier:sign [modèle] [effort]` | Signature | Complétude, relecture critique, signature sur votre confirmation explicite. Le modèle et l’effort du sous-agent `spec-critic` peuvent être donnés en argument pour cet appel. |
 | `/atelier:plan` | Conception | Approche, fichiers, tranches → `plan.md` ; décisions → `decisions.md`. Pour un EPIC : le découpage en chantiers (`plan-epic`). |
 | `/atelier:amend <changement>` | Après signature | Modifie la spec signée : entrée datée, impact sur les critères, votre nouvel accord, commit. |

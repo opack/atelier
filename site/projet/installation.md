@@ -84,6 +84,12 @@ Avant de commencer : migrez quand aucun chantier ouvert n’a de revue enregistr
 3. dans la section « Process (atelier) » du `CLAUDE.md` du projet, remplacez à la main la ligne qui cite `docs/chantiers/` par celle du template (`atelier template process`) : `/atelier:init` ajoute la nouvelle sans retirer l’ancienne ;
 4. les commits de chantier utilisent désormais le scope `docs(work-items)` au lieu de `docs(chantiers)`.
 
+## Mise à jour vers 0.16
+
+Le bilan a deux sections, « Dette assumée » (rien à faire) et « Suites » (travail ou vérification à faire plus tard, une puce `F1`, `F2`… par suite). `atelier close-check` refuse un bilan qui garde l’ancienne section unique, et `atelier follow-ups` ne lit pas les anciens bilans.
+
+Pour suivre les suites d’un bilan déjà clos, répartissez son ancienne section entre les deux nouvelles, avec des identifiants `Fn`. C’est une exception datée au principe du bilan clos : consignez-la dans le journal de décisions du chantier concerné.
+
 ## Tester une version en cours
 
 ```bash

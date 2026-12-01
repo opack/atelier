@@ -29,7 +29,7 @@ Pour un FIX : sections 1, 2, 4, 7 et 8 suffisent, plus la cause réelle. -->
 - F1 : description de la suite.
 - F2 : une suite déjà traitée.
   - faite le AAAA-MM-JJ : par quoi (chantier, commit).
-- F3 : une suite abandonnée.
+- F3 : une suite écartée.
   - écartée le AAAA-MM-JJ : pourquoi.
 Une suite se ferme par un sous-élément `faite le` ou `écartée le`, ou automatiquement quand un chantier done déclare `rel_origin: <ID>/Fn`. Après la clôture, une suite n'est ni renumérotée ni supprimée : on la ferme par un sous-élément daté, dans un commit `docs(work-items): [<ID>] close <ID>/Fn` sur la branche où l'on travaille. -->
 
