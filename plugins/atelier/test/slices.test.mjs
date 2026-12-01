@@ -77,10 +77,9 @@ describe('files delivered by a slice', () => {
     return directory
   }
 
-  // Slice 2 in TDD: `before` committed before the freeze, the tests frozen, then `after` committed.
-  function tddSliceTwo({ before = null, after = null }) {
+  // Slice 2 in TDD: the tests frozen, then `after` committed.
+  function tddSliceTwo({ after = null }) {
     const directory = atSliceTwo('yes')
-    if (before) commitFiles(directory, before, 'docs: before')
     commitFiles(directory, { 'test/two.test.mjs': 'test\n' }, 'test: two')
     setHeader(directory, 'FEAT-20', { tests_commit: shortHead(directory) })
     if (after) commitFiles(directory, after, 'docs: after')
@@ -129,13 +128,21 @@ describe('files delivered by a slice', () => {
     }
   })
 
-  it('tranche TDD : tests seuls ou README commité avant le gel = vide ; README commité après le gel = non vide [FIX-48 AC-3]', () => {
+  it('tranche TDD : tests seuls = vide ; README commité après le gel, ou code commité puis tests rouverts et regelés = non vide [FIX-48 AC-3]', () => {
     assertEmptySliceRefusal(tddSliceTwo({}), 'tests seuls')
-    assertEmptySliceRefusal(tddSliceTwo({ before: { 'README.md': '# Projet\n' } }), 'README avant le gel')
-    const after = tddSliceTwo({ after: { 'README.md': '# Projet\n' } })
-    const result = atelierRun(after, 'set-reviewed')
-    assert.doesNotMatch(result.output, /tranche vide/i)
-    assert.equal(result.status, 0, result.output)
+
+    const refrozen = tddSliceTwo({ after: { 'src/two.mjs': 'export const two = 2\n' } })
+    atelierOk(refrozen, 'reopen-tests', 'test faux')
+    commitFiles(refrozen, {}, 'docs: reopen tests')
+    commitFiles(refrozen, { 'test/two.test.mjs': 'test corrigé\n' }, 'test: fix two')
+    atelierOk(refrozen, 'freeze-tests')
+    commitFiles(refrozen, {}, 'docs: freeze tests')
+
+    for (const [label, directory] of [['README après le gel', tddSliceTwo({ after: { 'README.md': '# Projet\n' } })], ['regel après implémentation', refrozen]]) {
+      const result = atelierRun(directory, 'set-reviewed')
+      assert.doesNotMatch(result.output, /tranche vide/i, label)
+      assert.equal(result.status, 0, `${label} : ${result.output}`)
+    }
   })
 
   it('status : codeCommitted vrai et revue proposée dès qu’un README est commité, faux pour le seul dossier du chantier [FIX-48 AC-4]', () => {
