@@ -16,7 +16,7 @@ Elle s’applique **avant chaque écriture par les outils d’édition** de Clau
 | 2 | **Fichier sensible** (`sensitivePaths`) | Toujours refusé, même en débrayage |
 | 3 | **État d’atelier** : `.atelier/**` | Refusé |
 |   | `.claude/atelier.json` | Création autorisée (c’est ce que fait `/atelier:init`), modification et suppression refusées : la configuration est modifiée par l’humain |
-| 4 | **En-tête de spec** : `status`, `signed_by`, `signed_at`, `done_at`, `tests_commit`, `reviewed_commit`, `slice`, `slice_base`, `slice_tdd`, `last_slice` | Ne changent que par la commande `atelier` |
+| 4 | **En-tête de spec** : `status`, `signed_by`, `signed_at`, `done_at`, `tests_commit`, `reviewed_commit`, `branch`, `slice`, `slice_base`, `slice_tdd`, `last_slice` | Ne changent que par la commande `atelier` |
 |   | `tdd` | Libre en brouillon ; ensuite, seulement par `atelier set-tdd`, tracé en amendement |
 |   | `id`, `type` | Figés dès que la spec n’est plus en brouillon |
 |   | Réécriture complète d’une spec non brouillon (`abandoned` compris) | Refusée |
@@ -49,6 +49,8 @@ En cas d’erreur, ce hook **ne bloque pas**, mais le signale.
 
 Rappelle la branche, le chantier actif, son statut, ses documents, l’état de sa revue et la prochaine étape.
 
+Sans chantier actif (hors HEAD détachée), le hook liste aussi les chantiers ouverts sans `branch:` (un EPIC sans branche d’intégration est exclu) en proposant `/atelier:use <ID>`. Il signale un pointeur `.atelier/pointer.json` illisible (traité comme vide) ou ses entrées invalides (ignorées).
+
 ## Bandeau d’état
 
 Au-dessus de la zone de saisie, un bandeau rappelle en permanence où en est le chantier actif :
@@ -58,9 +60,10 @@ atelier · FEAT-35 Lister les chantiers · tranche 2/5 · tests d’abord · fea
 Tests d’abord : écrire les tests, vérifier qu’ils échouent, les commiter (aucune implémentation) : /atelier:write-tests
 ```
 
-- **Première ligne** : identifiant du chantier (suivi de « (déduit) » quand il vient des commits) et son titre, la tranche en cours (ou « revue du chantier »), la phase (« à planifier », « tests d’abord », « implémentation », « implémentation sans TDD », « brouillon », « clos »…), les avertissements « débrayage » et « revue obsolète », puis la branche.
+- **Première ligne** : identifiant du chantier et son titre, la tranche en cours (ou « revue du chantier »), la phase (« à planifier », « tests d’abord », « implémentation », « implémentation sans TDD », « brouillon », « clos »…), les avertissements « débrayage » et « revue obsolète », puis la branche.
 - **Seconde ligne**, grisée : la prochaine étape, celle de `/atelier:status`.
-- **Sans chantier actif** : `atelier · aucun chantier actif · <branche>`, puis « Aucun chantier actif sur cette branche. Ouvrir un chantier : /atelier:new ».
+- **Sans chantier actif** : `atelier · aucun chantier actif · <branche>`, puis « Aucun chantier actif sur cette branche. Ouvre un chantier avec `/atelier:new`, ou rattache un chantier existant avec `/atelier:use <ID>`. ».
+- **Plusieurs chantiers déclarent la branche** (`branch:`) sans pointeur pour les départager : `atelier · plusieurs chantiers candidats · <branche>`, en avertissement, puis la prochaine étape qui les nomme et propose `/atelier:use <ID>`.
 - **Dans un dépôt sans atelier** : pas de bandeau.
 
 Une ligne plus large que la fenêtre continue sur la ligne suivante : rien n’est tronqué.
@@ -138,6 +141,7 @@ Local, non versionné (ajouté au `.gitignore` par `/atelier:init`), protégé c
 |---|---|
 | `bypass.json` | Le débrayage en cours, avec sa branche et sa raison. |
 | `gate.json` | L’état du contrôle de fin de tour : dernier état vert, dernier blocage. Le dernier état vert est partagé avec `atelier checks`, `close-check` et `set-status done`, qui ne relancent pas les contrôles sur un code déjà vert. Le supprimer force simplement le prochain lancement. |
+| `pointer.json` | Le pointeur : branche → chantier. Propre à la copie de travail, écrit par `atelier use`. Le supprimer repart de zéro (le repli par `branch:` reconstruit l’essentiel). |
 | `gate-index` | L’index git temporaire qui sert à calculer l’état de l’arbre de travail. |
 
 ## En-tête de `spec.md`
@@ -155,5 +159,6 @@ Local, non versionné (ajouté au `.gitignore` par `/atelier:init`), protégé c
 | `slice_base` | hash git complet : commit revu qui a clos la tranche précédente | `atelier set-reviewed` |
 | `last_slice` | numéro de la dernière tranche revue | `atelier set-reviewed` |
 | `reviewed_commit` | hash git complet : revue du chantier, ou de l’unique tranche | `atelier set-reviewed` |
+| `branch` | nom de la branche où le chantier se mène | `atelier use` |
 
 Un chantier signé sans `slice` mais avec `tests_commit`, `reviewed_commit` ou des tests rouverts / regelés a été mené avant le cycle par tranche : il est traité comme une tranche unique et se termine comme avant.

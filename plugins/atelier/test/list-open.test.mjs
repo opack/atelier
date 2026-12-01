@@ -146,13 +146,13 @@ describe('atelier list: cases deferred from the reviews of slice 3', () => {
     assert.deepEqual(listed(directory).map((workItem) => [workItem.id, workItem.location]), [['FEAT-1', null]])
   })
 
-  it('la branche qui porte l’identifiant l’emporte sur une branche plus récente qui ne le porte pas [FEAT-35 AC-9]', () => {
+  it('la branche que déclare sa spec (branch:) l’emporte sur une branche plus récente qui ne se déclare pas [FEAT-35 AC-9]', () => {
     const directory = makeRepository('main')
     git(directory, 'switch', '-q', '-c', 'feat/FEAT-40-x')
     writeWorkItem(directory, { id: 'FEAT-40', status: 'signed' })
     commitOnDay(directory, 1)
     git(directory, 'switch', '-q', '-c', 'essais')
-    writeWorkItem(directory, { id: 'FEAT-40', status: 'draft' })
+    writeWorkItem(directory, { id: 'FEAT-40', status: 'draft', relations: { branch: 'feat/FEAT-40-x' } })
     commitOnDay(directory, 5)
     git(directory, 'switch', '-q', 'main')
     const [feat] = listed(directory)

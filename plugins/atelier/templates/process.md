@@ -1,5 +1,5 @@
 ## Process (atelier)
-- Toute modification passe par un chantier : `docs/work-items/<ID>-<slug>/`, branche `<type>/<ID>-<slug>`.
+- Toute modification passe par un chantier : `docs/work-items/<ID>-<slug>/`, branche `<type>/<ID>-<slug>` (convention recommandée : atelier ne lit plus le nom de la branche, le chantier actif se désigne par `/atelier:use <ID>`).
 - Pas de modification de code tant que `spec.md` n'a pas `status: signed`.
 - Avant de déclarer une tâche terminée : contrôles de `.claude/atelier.json` verts.
 - Commits : `<prefix>(<scope>): [<ID>] <description>` ; titre de PR : `[<ID>] <titre>`.

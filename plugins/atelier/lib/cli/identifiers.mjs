@@ -1,4 +1,4 @@
-// Active work item and identifiers in use, read from the branch, its commits and the work item folders.
+// Active work item and identifiers in use, read from the pointer, the spec headers and the work item folders.
 
 import { execFileSync } from 'node:child_process'
 import { existsSync, readFileSync, readdirSync } from 'node:fs'
@@ -6,11 +6,11 @@ import { join } from 'node:path'
 import { parseFrontMatter, FIXED_NAMES } from '../common.mjs'
 import {
   branchNameIdentifiers,
-  workItemIdFromCommitSubjects,
-  workItemIdFromText,
   commitSubjectIdentifiers,
   nextWorkItemId,
 } from '../identifiers.mjs'
+import { noActiveWorkItemMessage, resolveActiveWorkItem } from '../pointer.mjs'
+import { readPointerEntries, readSpecHeaders } from './pointer.mjs'
 import { findProjectRoot, gitOutput, requireConfig } from './common.mjs'
 
 // ---------- Active work item and identifiers in use ----------
@@ -53,14 +53,6 @@ export function defaultBaseRef(projectRoot) {
   ) ?? null
 }
 
-// Subjects of the branch's own commits since `base`, newest first: the first-parent chain only, so
-// that commits brought by a merge (of the integration branch of an EPIC, for instance) do not pass
-// in front of those of the branch.
-export function branchCommitSubjects(projectRoot, base) {
-  const output = gitOutput(projectRoot, ['log', '-n', '200', '--first-parent', '--format=%s', `${base}..HEAD`])
-  return output ? output.split('\n') : []
-}
-
 // Short name of the default branch behind a base ref: origin/HEAD → origin/main → main.
 // null when origin/HEAD cannot be resolved: the default branch is then unknown.
 export function defaultBranchName(projectRoot, base) {
@@ -70,36 +62,21 @@ export function defaultBranchName(projectRoot, base) {
   return resolved ? resolved.replace(/^origin\//, '') : null
 }
 
-function workItemIdFromBranchCommits(projectRoot, branch) {
-  if (!branch || branch === 'HEAD') {
-    return null
-  }
-  const base = defaultBaseRef(projectRoot)
-  const defaultBranch = base && defaultBranchName(projectRoot, base)
-  if (!defaultBranch || branch === defaultBranch) {
-    return null
-  }
-  return workItemIdFromCommitSubjects(branchCommitSubjects(projectRoot, base))
-}
-
-// The branch name wins; otherwise, off the default branch, the branch's own commits tell.
+// The pointer entry of the branch, else the unique work item declaring it (see resolveActiveWorkItem).
 export function activeWorkItem(projectRoot, config) {
   const branch = currentBranch(projectRoot)
-  const branchId = workItemIdFromText(branch)
-  if (branchId) {
-    return { branch, workItem: readWorkItem(projectRoot, config, branchId), source: 'branch' }
-  }
-  const commitsId = workItemIdFromBranchCommits(projectRoot, branch)
-  if (commitsId) {
-    return { branch, workItem: readWorkItem(projectRoot, config, commitsId), source: 'commits' }
-  }
-  return { branch, workItem: null, source: null }
+  const { id, source, candidates } = resolveActiveWorkItem({
+    branch,
+    entries: readPointerEntries(projectRoot),
+    headers: readSpecHeaders(projectRoot, config),
+  })
+  return { branch, workItem: id ? readWorkItem(projectRoot, config, id) : null, source, candidates }
 }
 
 export function requireActiveWorkItem(projectRoot, config) {
-  const { workItem } = activeWorkItem(projectRoot, config)
+  const { branch, workItem, candidates } = activeWorkItem(projectRoot, config)
   if (!workItem?.directory || !workItem.spec) {
-    console.error('Aucun chantier actif avec une spec sur cette branche.')
+    console.error(noActiveWorkItemMessage(candidates, branch))
     process.exit(1)
   }
   return workItem

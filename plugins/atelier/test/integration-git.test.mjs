@@ -1,5 +1,5 @@
 import assert from 'node:assert/strict'
-import { execFileSync, spawnSync } from 'node:child_process'
+import { spawnSync } from 'node:child_process'
 import { writeFileSync } from 'node:fs'
 import { join } from 'node:path'
 import { describe, it } from 'node:test'
@@ -54,16 +54,6 @@ function emptySliceRefusal(directory) {
 
 function gitStatus(directory, gitArguments) {
   return spawnSync('git', ['-c', 'user.name=Test', '-c', 'user.email=test@example.com', ...gitArguments], { cwd: directory }).status
-}
-
-// git with fixed author and committer dates, so that the order of commits by date is known.
-function gitAt(directory, date, ...gitArguments) {
-  return execFileSync('git', ['-c', 'user.name=Test', '-c', 'user.email=test@example.com', '-c', 'commit.gpgsign=false', ...gitArguments], {
-    cwd: directory,
-    encoding: 'utf8',
-    env: { ...process.env, GIT_AUTHOR_DATE: date, GIT_COMMITTER_DATE: date },
-    stdio: ['ignore', 'pipe', 'pipe'],
-  })
 }
 
 describe('code of a child counted from the integration branch', () => {
@@ -141,27 +131,6 @@ describe('git reference of the integration branch', () => {
     assert.notEqual(result.status, 0, result.output)
     assert.match(result.output, /epic\/EPIC-1-x/)
     assert.match(result.output, /récupère|pousse/i)
-  })
-})
-
-describe('active chantier read from the commits of a branch without identifier', () => {
-  it('les commits plus récents apportés par une fusion de la branche d’intégration ne passent pas devant ceux de la branche [FEAT-21 AC-13]', () => {
-    const directory = integrationRepository()
-    gitAt(directory, '2030-01-01T00:00:10Z', 'switch', '-q', '-c', 'claude/session-x', EPIC_BRANCH)
-    writeWorkItem(directory, { id: 'FEAT-2', status: 'draft', tdd: 'yes', relations: { rel_parent: 'EPIC-1' } })
-    git(directory, 'add', '-A')
-    gitAt(directory, '2030-01-01T00:00:10Z', 'commit', '-q', '-m', 'docs(work-items): [FEAT-2] spec draft')
-    git(directory, 'switch', '-q', EPIC_BRANCH)
-    gitAt(directory, '2030-01-01T00:00:20Z', 'commit', '-q', '--allow-empty', '-m', 'docs(work-items): [EPIC-1] note')
-    git(directory, 'switch', '-q', '-c', 'fix/FIX-5-x')
-    gitAt(directory, '2030-01-01T00:00:30Z', 'commit', '-q', '--allow-empty', '-m', 'fix(sibling): [FIX-5] deliver')
-    git(directory, 'switch', '-q', EPIC_BRANCH)
-    gitAt(directory, '2030-01-01T00:00:40Z', 'merge', '-q', '--no-ff', '--no-edit', 'fix/FIX-5-x')
-    git(directory, 'switch', '-q', 'claude/session-x')
-    gitAt(directory, '2030-01-01T00:00:50Z', 'merge', '-q', '--no-edit', EPIC_BRANCH)
-    const summary = status(directory)
-    assert.equal(summary.workItem.id, 'FEAT-2')
-    assert.equal(summary.workItemSource, 'commits')
   })
 })
 

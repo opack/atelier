@@ -5,6 +5,7 @@ import { mkdirSync, realpathSync, writeFileSync } from 'node:fs'
 import { join } from 'node:path'
 import { DEFAULT_CONFIG } from '../lib/common.mjs'
 import { atelier, atelierBin, atelierRun, commit, decide, git, makeRepository, specText } from './helpers.mjs'
+import { pointTo } from './helpers.mjs'
 
 // The folder of the work items (TEC-39): declared by `workItemsDir` in .claude/atelier.json,
 // `docs/work-items` when the key is absent; the former key `chantiersDir` is no longer read.
@@ -24,6 +25,7 @@ function repositoryWith(config, folder, specs, checkout = 'feat/FEAT-12-x') {
   git(directory, 'add', '.')
   commit(directory, 'chore: chantiers')
   if (checkout !== 'main') git(directory, 'switch', '-q', '-c', checkout, 'main')
+  if (checkout !== 'main') pointTo(directory, 'FEAT-12')
   return directory
 }
 

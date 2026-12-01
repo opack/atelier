@@ -4,6 +4,7 @@ type: FIX
 title: {{TITLE}}
 status: draft
 tdd:                 # yes | no : décision humaine, obligatoire avant signature
+branch:              # rempli par `atelier use`, ne pas éditer à la main
 created_at: {{DATE}}
 source:
 signed_by:

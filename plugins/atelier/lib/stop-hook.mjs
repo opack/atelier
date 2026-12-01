@@ -2,7 +2,7 @@
 // Pure functions: no access to the disk, git or the environment.
 
 import { checksGreenOn, withGreen } from './checks.mjs'
-import { matchesAny, FIXED_NAMES } from './common.mjs'
+import { matchesAny, nonCodePaths, FIXED_NAMES } from './common.mjs'
 import { testDrivenPhase } from './tdd.mjs'
 
 // ---------- Stop hook ----------
@@ -36,7 +36,7 @@ export function decideStop(context) {
   if (phase === 'implementing' && changedTests.length) {
     return block(`atelier : des tests figés ont été modifiés (${changedTests.join(', ')}). Restaure-les (git checkout ${workItem.spec.data.tests_commit} -- <fichier>) et corrige l’implémentation. Si la modification vient d’une fusion de la branche par défaut (résolution de conflit), ne restaure rien : elle effacerait les apports de cette branche ; rouvre les tests (/atelier:write-tests <raison>) puis fige-les à nouveau. Si un test est réellement faux, arrête-toi et signale-le à l’utilisateur au lieu de le modifier.`)
   }
-  const ignoredPaths = [...config.freePaths, `${config.workItemsDir}/**`, '.atelier/**']
+  const ignoredPaths = nonCodePaths(config)
   const codeFiles = changedFiles.filter((file) => !matchesAny(file, ignoredPaths, config.ignoreCase))
   if (codeFiles.length === 0) {
     return pass()

@@ -5,6 +5,7 @@ import { join } from 'node:path'
 import { bandLines } from '../band.mjs'
 import { toProjectRelativePath, FIXED_NAMES } from '../common.mjs'
 import { codeCommittedMatters, nextStep } from '../next-step.mjs'
+import { isOnBranch, unattachedWorkItems } from '../pointer.mjs'
 import { sliceLabel, sliceState } from '../slices.mjs'
 import { checkSpec } from '../spec.mjs'
 import { effectiveTdd, testDrivenPhase } from '../tdd.mjs'
@@ -12,6 +13,7 @@ import { VOCABULARY } from '../vocabulary.mjs'
 import { findProjectRoot, isAncestorOfHead, loadConfig } from './common.mjs'
 import { activeWorkItem } from './identifiers.mjs'
 import { workItemBaseOf } from './integration.mjs'
+import { readPointer, readSpecHeaders } from './pointer.mjs'
 import { workItemIndex, formatRelations, needsIndex, relationsSummary } from './relations.mjs'
 import { reviewSummary } from './review.mjs'
 import { sliceCodeFiles, slicePosition } from './slices.mjs'
@@ -26,7 +28,7 @@ export function commandStatus(options) {
     console.log(options.includes('--band') ? '[]' : JSON.stringify({ installed: false }))
     return
   }
-  const { branch, workItem, source } = activeWorkItem(projectRoot, config)
+  const { branch, workItem, source, candidates } = activeWorkItem(projectRoot, config)
   const bypass = readBypass(projectRoot, branch)
   const index = workItem?.spec && needsIndex(workItem) ? workItemIndex(projectRoot, config) : null
   const review = reviewSummary(projectRoot, config, workItem, index)
@@ -40,6 +42,7 @@ export function commandStatus(options) {
     installed: true,
     branch,
     workItemSource: source,
+    candidates,
     workItem: workItem
       ? {
           id: workItem.id,
@@ -60,7 +63,7 @@ export function commandStatus(options) {
         }
       : null,
     bypass,
-    nextStep: nextStep(workItem, review.reviewState, relations?.children, codeCommitted),
+    nextStep: nextStep(workItem, review.reviewState, relations?.children, codeCommitted, candidates, branch),
   }
   if (options.includes('--json')) {
     console.log(JSON.stringify(summary, null, 2))
@@ -78,8 +81,8 @@ function formatStatus(summary, sliceModel) {
   const lines = [`Branche : ${summary.branch ?? '(aucune)'}`]
   if (summary.workItem) {
     const { id, title, type, status, files, specProblems } = summary.workItem
-    const deduced = summary.workItemSource === 'commits' ? ' (déduit des commits)' : ''
-    lines.push(`Chantier : ${id}${deduced}${title ? ` — ${title}` : ''} (${type ?? '?'}, ${status ?? 'pas de spec'})`)
+    const bySource = summary.workItemSource === 'header' ? ' (par `branch:`)' : ''
+    lines.push(`Chantier : ${id}${title ? ` — ${title}` : ''} (${type ?? '?'}, ${status ?? 'pas de spec'})${bySource}`)
     lines.push(`Documents : ${files.length ? files.join(', ') : 'aucun'}`)
     if (summary.workItem.relations) {
       lines.push(...formatRelations(summary.workItem.relations))
@@ -145,7 +148,7 @@ export function hookSessionStart() {
   if (!config) {
     return
   }
-  const { branch, workItem, source } = activeWorkItem(projectRoot, config)
+  const { branch, workItem, source, candidates } = activeWorkItem(projectRoot, config)
   const index = workItem?.spec && needsIndex(workItem) ? workItemIndex(projectRoot, config) : null
   const review = reviewSummary(projectRoot, config, workItem, index)
   const relations = relationsSummary(projectRoot, config, workItem, index)
@@ -154,10 +157,22 @@ export function hookSessionStart() {
     workItemSource: source,
     workItem: workItem ? { id: workItem.id, title: workItem.spec?.data.title, type: workItem.spec?.data.type, status: workItem.spec?.data.status, files: workItem.files, ...(workItem.spec ? slicePosition(workItem) : {}), ...review, relations } : null,
     bypass: readBypass(projectRoot, branch),
-    nextStep: nextStep(workItem, review.reviewState, relations?.children, codeCommittedFact(projectRoot, config, workItem, review.reviewState, index)),
+    nextStep: nextStep(workItem, review.reviewState, relations?.children, codeCommittedFact(projectRoot, config, workItem, review.reviewState, index), candidates, branch),
   }
   const statusText = summary.workItem
     ? formatStatus({ ...summary, workItem: { ...summary.workItem, specProblems: [] } }, sliceState(workItem).model)
     : formatStatus(summary)
-  console.log(`Projet géré avec atelier (process IA : chantiers, spec signée avant le code, tests d'abord, bilan).\n${statusText}`)
+  const lines = [`Projet géré avec atelier (process IA : chantiers, spec signée avant le code, tests d'abord, bilan).\n${statusText}`]
+  const { warning } = readPointer(projectRoot)
+  if (warning) {
+    lines.push(warning)
+  }
+  // On a detached HEAD, `atelier use` is refused: nothing to attach.
+  if (!workItem && isOnBranch(branch)) {
+    const unattached = unattachedWorkItems(readSpecHeaders(projectRoot, config))
+    if (unattached.length) {
+      lines.push(`Chantiers ouverts sans branche : rattache chacun sur la branche où il se mène avec /atelier:use <ID>.\n${unattached.map((id) => `- /atelier:use ${id}`).join('\n')}`)
+    }
+  }
+  console.log(lines.join('\n'))
 }
