@@ -75,3 +75,30 @@ describe('plus de « Dette et suites »', () => {
     assert.deepEqual(found, [])
   })
 })
+
+describe('commande /atelier:follow-ups', () => {
+  const skill = () => text('plugins/atelier/skills/follow-ups/SKILL.md')
+
+  it('le skill existe, avec une description et une demande en argument [FEAT-45 AC-11]', () => {
+    const frontMatter = skill().match(/^---\n([\s\S]*?)\n---/)
+    assert.ok(frontMatter, 'en-tête du skill')
+    assert.match(frontMatter[1], /^description: .*suite/im)
+    assert.match(frontMatter[1], /^argument-hint: /m)
+    assert.match(skill(), /\$ARGUMENTS/)
+  })
+
+  it('il lance atelier follow-ups --json et filtre selon la demande [FEAT-45 AC-11]', () => {
+    assert.match(skill(), /atelier follow-ups --json/)
+    assert.match(skill(), /langage naturel|demande/i)
+  })
+
+  it('pour une suite retenue, il propose /atelier:new avec rel_origin: <ID>/Fn [FEAT-45 AC-11]', () => {
+    const paragraphs = skill().split(/\n\s*\n/).filter((paragraph) => paragraph.includes('/atelier:new'))
+    assert.ok(paragraphs.some((paragraph) => /rel_origin/.test(paragraph) && CITATION.test(paragraph)), paragraphs.join('\n---\n'))
+  })
+
+  it('la référence des commandes et le README décrivent /atelier:follow-ups [FEAT-45 AC-11]', () => {
+    assert.ok(text('site/reference/commandes.md').split('\n').some((line) => line.startsWith('| `/atelier:follow-ups')), 'ligne de commandes.md')
+    assert.ok(text('README.md').split('\n').some((line) => line.startsWith('| `/atelier:follow-ups')), 'ligne du README')
+  })
+})
