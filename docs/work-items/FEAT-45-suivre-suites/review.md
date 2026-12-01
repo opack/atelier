@@ -217,3 +217,20 @@ Traitement d'un point, la cellule commence par l'un de ces mots-clés : corrigé
 | RD23. /atelier:follow-ups ne récupère pas le remote avant de lister | plugins/atelier/skills/follow-ups/SKILL.md:16 | corrigé (62863ba) : git fetch comme /atelier:list, sans bloquer |
 
 - Bilan de la revue : AC-11 couvert, la commande liste par défaut sans demander de choisir, pas de surapprentissage. Idées : état affiché en français (corrigé, 62863ba) ; phrase d'avertissement inutile retirée (62863ba) ; --json n'expose pas les fermetures mal formées (OD17) ; test « filtre selon la demande » faible.
+
+## Revue 3 : chantier : 2026-12-01
+- Commit revu : c0951d3
+- Base : d1a9a55 (merge-base avec origin/main)
+- Corrections depuis la revue 2 : 62863ba
+
+### Bloquant
+| Point | Fichier | Traitement |
+|---|---|---|
+| Aucun | | |
+
+### À discuter
+| Point | Fichier | Traitement |
+|---|---|---|
+| Aucun | | |
+
+- Bilan de la revue : RD23 vérifié et réglé, rien de neuf.
