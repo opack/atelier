@@ -2,6 +2,7 @@ import assert from 'node:assert/strict'
 import { describe, it } from 'node:test'
 import { planSliceCount, sliceState } from '../lib/slices.mjs'
 import { planOf, threeSlices, slicedWorkItem, makeSlicedRepository, atelierOk } from './helpers.mjs'
+import { atelierRun, commitFiles, git, headOf, setHeader, specFileText } from './helpers.mjs'
 
 describe('plan and current slice', () => {
   it('compte les entrées numérotées de premier niveau de « Tranches » (sous-listes, commentaires et autres sections ignorés) [FEAT-7 AC-1]', () => {
@@ -58,8 +59,6 @@ describe('plan and current slice', () => {
     assert.equal(summary.workItem.sliceCount, null)
   })
 })
-
-import { atelierRun, commitFiles, git, headOf, setHeader, specFileText } from './helpers.mjs'
 
 // Files delivered by a slice: everything committed since its start outside the active work item's
 // own folder (and .atelier/), tests excluded in a slice in TDD.
