@@ -2,12 +2,12 @@
 id: FEAT-47
 type: FEAT
 title: Conventions de branche et de commit déclarées
-status: draft
+status: signed
 tdd: yes
 branch: feat/FEAT-47-conventions-branche-commit
 created_at: 2026-12-01
-signed_by:
-signed_at:
+signed_by: Opack
+signed_at: 2026-12-01
 rel_parent: EPIC-14
 rel_depends_on: FEAT-46
 ---
