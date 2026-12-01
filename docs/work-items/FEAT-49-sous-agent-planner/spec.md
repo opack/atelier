@@ -18,7 +18,7 @@ Questions si manquant : quel problème utilisateur, observé où ? Que se passe-
 
 `/atelier:plan` est l'étape où une erreur coûte le plus cher (une mauvaise approche ou un mauvais découpage se paie sur toutes les tranches), et c'est la seule étape de conception qui tourne avec le modèle de la session, quel qu'il soit : sa commande n'a ni sous-agent ni `model` dans son en-tête. La seule parade est une suggestion du site (`opusplan` dans `site/agent/modes.md`), que rien n'applique. Les autres étapes coûteuses (relecture de spec, implémentation, surapprentissage, revue) ont chacune un sous-agent dont atelier règle le modèle et l'effort (FEAT-27).
 
-Par ailleurs, le site mêle à la méthode des conseils généraux sur le travail avec un agent (choix des modes de permission, mode « tout automatique », worktrees, rédaction du `CLAUDE.md`, mémoire, adoption en équipe, cadre contractuel chez un client, indicateurs…). Ces pages ne décrivent ni une étape, ni une règle, ni un outil d'atelier : elles diluent la méthode et vieillissent avec Claude Code plutôt qu'avec atelier.
+Par ailleurs, le site mêle à la méthode des conseils généraux sur le travail avec un agent (choix des modes de permission, mode « tout automatique », gouvernance à deux niveaux, adoption en équipe, indicateurs…). Ces pages ne décrivent ni une étape, ni une règle, ni un outil d'atelier, ni ce qu'un projet doit contenir pour l'utiliser : elles diluent la méthode et vieillissent avec Claude Code plutôt qu'avec atelier.
 
 ## 2. Description
 <!-- Comportement attendu, du point de vue de l'utilisateur. Hors périmètre explicite.
@@ -34,19 +34,19 @@ Questions si manquant : qu'est-ce qui est hors périmètre ? Quelle est la plus 
 ### Site
 
 - Le planner est documenté partout où les sous-agents le sont (modèles et effort, commandes, configuration, étape de conception). La suggestion `opusplan` disparaît.
-- Le site ne garde que ce qui relève directement de la méthode atelier : ses principes, son cycle, ses documents, ses commandes, ses garde-fous et leurs limites, son installation. Traitement proposé, page par page (à valider avant signature, voir §4) :
+- Le site ne garde que ce qui relève directement de la méthode atelier : ses principes, son cycle, ses documents, ses commandes, ses garde-fous et leurs limites, et ses deux prérequis (un projet prêt pour Claude, le plugin installé). Traitement validé par l'utilisateur le 2026-12-01, page par page :
 
 | Page | Traitement |
 |---|---|
-| `agent/modes.md` | Retirer « Le tableau de choix », « La règle » et « Le mode « tout automatique » ». La page devient « Modèle et effort des sous-agents » (tableau des valeurs recommandées, résolution, annonce). |
-| `agent/sessions.md` | Retirer « Les worktrees ». Garder « Une session = un chantier » (les documents portent la mémoire, rappel au démarrage). |
+| `agent/modes.md` | Retirer « Le tableau de choix », « La règle » et « Le mode « tout automatique » ». La page devient « Les sous-agents » (rôle de chacun, valeurs recommandées, résolution, annonce). |
+| `agent/sessions.md` | Inchangée, hors renvois : les worktrees y sont décrits dans le cadre d'atelier (1 worktree = 1 branche = 1 chantier = 1 session). |
 | `agent/responsabilites.md` | Retirer « Préserver vos compétences ». Garder les décisions humaines par étape, les zones critiques et « savoir expliquer chaque ligne ». |
-| `agent/revue.md` | Inchangée (checklist appliquée par `reviewer`). |
-| `projet/claude-md.md` | Supprimer la page. La section `Process (atelier)` ajoutée par `/atelier:init` reste décrite dans l'installation et les templates. |
-| `projet/contexte.md` | Supprimer la page. Les ADR sont déjà décrits dans `fondations/trace.md`. |
-| `projet/gouvernance.md` | Supprimer la page, et le principe 4 « Deux niveaux de gouvernance » (atelier ne l'outille pas). Les principes passent à huit. |
-| `equipe/entreprise.md`, `equipe/mesure.md`, `equipe/equipe.md` | Supprimer la section Équipe. « À qui s'adresse atelier ? » (`guide/pourquoi.md`) dit déjà qu'il tient en petite équipe. Le principe 8 « Mesurer les contrôles, pas le volume » est retiré avec `mesure.md`. |
-| Autres pages | Retirer les phrases et liens qui renvoient aux pages ou sections supprimées, sans autre réécriture. |
+| `agent/revue.md` | Inchangée. |
+| `projet/claude-md.md`, `projet/contexte.md` | Fusionner en une seule page, première de « Préparer le projet » : comment un projet doit être constitué pour atelier (le `CLAUDE.md`, « où ranger quoi », les règles par dossier, la mémoire, les ADR). « Installer atelier » vient en second. |
+| `projet/gouvernance.md` | Supprimer la page, et le principe 4 « Deux niveaux de gouvernance ». |
+| `equipe/equipe.md`, `equipe/entreprise.md`, `equipe/mesure.md` | Supprimer la section « Au-delà du solo ». Une seule page dans « Travailler avec l'agent », avec deux sections : « En équipe » (reprend « Partager des artefacts, pas des consignes orales », sans la ligne du socle commun) et « Chez un client ou en entreprise » (reprend la page du même nom). Le reste (`mesure.md`, « Un seul standard de revue », « Adopter progressivement », « Éviter la perte de compétence ») est retiré. |
+| `fondations/principes.md` | Retirer les principes 4 et 8 (« Mesurer les contrôles, pas le volume ») et l'encadré « Ce qu'atelier ne reprend pas ». Les sept principes restants sont renumérotés et l'introduction dit « Sept principes ». |
+| Autres pages | Retirer ou rediriger les phrases et liens qui renvoient aux pages ou sections supprimées ou déplacées, sans autre réécriture. |
 
 Hors périmètre : `README.md` (sa section méthode se traitera à part si besoin) ; la réécriture des pages conservées au-delà des renvois cassés ; le contenu des autres sous-agents ; la refonte du menu au-delà des entrées supprimées.
 
@@ -57,13 +57,13 @@ Hors périmètre : `README.md` (sa section méthode se traitera à part si besoi
 - `plugins/atelier/.claude-plugin/plugin.json` : options `planner_model` et `planner_effort`, au format des autres (`recommandé (…)` en tête). Version mineure suivante au moment de la fusion (FEAT-47 vise aussi 0.16.0 : le second à fusionner prend la suivante).
 - `plugins/atelier/agents/planner.md` : nouvel agent, en-tête `model: opus`, `effort: high`, `tools: Read, Grep, Glob`.
 - `plugins/atelier/skills/plan/SKILL.md` : `argument-hint`, appel `atelier agent-settings planner …` comme dans `sign`, lancement du sous-agent, relance, retrait de la recommandation du mode plan.
-- Site : `agent/modes.md`, `reference/commandes.md`, `reference/configuration.md`, `cycle/conception.md`, pages du ménage, `.vitepress/config.mjs` (menu), liens internes (le build VitePress échoue sur un lien mort).
+- Site : `agent/modes.md` (le fichier garde son nom, lu par des tests figés ; seul son titre change), `reference/commandes.md`, `reference/configuration.md`, `cycle/conception.md`, pages du ménage, `.vitepress/config.mjs` (menu), liens internes (le build VitePress échoue sur un lien mort).
 - Tests figés touchés : `agent-settings.test.mjs` exige `opusplan` dans `modes.md` (FEAT-27 AC-14) et ne connaît que quatre sous-agents dans sa constante `DEFAULTS`. La ligne `opusplan` est à rouvrir par `/atelier:write-tests` ; le planner s'ajoute par des lignes nouvelles.
 
 ## 4. Questions ouvertes
 <!-- Questions à trancher avant ou pendant la conception. Les réponses vont dans decisions.md. Optionnel. -->
 
-- Q1 : le tableau du ménage (§2) est-il le bon ? En particulier, la suppression des principes 4 et 8 et de toute la section Équipe.
+Aucune.
 
 ## 5. Critères d'acceptation
 <!-- Format : - [ ] AC-1 : Étant donné …, quand …, alors …
@@ -75,7 +75,7 @@ Questions si manquant : chaque critère peut-il devenir un test, ou se vérifier
 - [ ] AC-3 : Étant donné `agents/planner.md`, quand on lit son en-tête, alors `name: planner`, `model: opus`, `effort: high`, et ses outils sont exactement Read, Grep, Glob.
 - [ ] AC-4 : Étant donné `skills/plan/SKILL.md`, quand on le lit, alors son `argument-hint` mentionne le modèle et l'effort, il lance `atelier agent-settings planner` avec les options `planner_model` / `planner_effort` et `$ARGUMENTS`, il lance le sous-agent `atelier:planner`, et il ne recommande plus le mode plan.
 - [ ] AC-5 : Étant donné le site, quand on lit `agent/modes.md`, `reference/commandes.md` et `reference/configuration.md`, alors `planner` figure dans le tableau des valeurs recommandées (`opus`, `high`), dans le tableau des sous-agents, ses deux options sont listées, la ligne `/atelier:plan` mentionne modèle et effort, et `opusplan` n'apparaît plus.
-- [ ] AC-6 : Étant donné le tableau du ménage validé (§2), quand on parcourt le site, alors les pages supprimées n'existent plus, ne figurent plus au menu, et les sections retirées n'apparaissent plus dans les pages conservées. Vérifié en revue, contre le tableau.
+- [ ] AC-6 : Étant donné le tableau du ménage (§2), quand on parcourt le site, alors les pages supprimées n'existent plus et ne figurent plus au menu, les pages fusionnées ou déplacées sont à leur nouvelle place dans l'ordre prévu, et les sections retirées n'apparaissent plus. Vérifié en revue, contre le tableau.
 - [ ] AC-7 : Étant donné le site après ménage, quand on lance `npm run build` dans `site/`, alors il réussit (aucun lien mort). Vérifié en revue, par la sortie de la commande.
 
 ## 6. Non-fonctionnel
