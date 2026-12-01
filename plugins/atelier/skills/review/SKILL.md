@@ -52,7 +52,7 @@ Désigne chaque point par son identifiant (« je corrige RB2, on écarte RD3 »)
 - **spec fausse ou incomplète** (`spec amendée`) : `/atelier:amend` ;
 - **exception** (`exception acceptée`) : acceptée **explicitement** par l'utilisateur, avec qui et pourquoi ;
 - **écarté** (`écarté`) : le point n'est pas fondé (dis pourquoi) ;
-- **reporté** (`reporté`) : vers un autre chantier, vers la section « Dette et suites » du bilan, ou vers une tranche suivante de ce chantier (`reporté (tranche N)`) ; un point reporté à une tranche doit y être repris et traité, sinon la clôture est refusée ;
+- **reporté** (`reporté`) : vers un autre chantier, vers la section « Suites » du bilan (le point devient une suite `Fn`, citable `<ID>/Fn`, par exemple `FIX-22/F1`), ou vers une tranche suivante de ce chantier (`reporté (tranche N)`) ; un point reporté à une tranche doit y être repris et traité, sinon la clôture est refusée ;
 - **requalifié** (`requalifié (RB4)`) : le point change de gravité ; il reçoit un nouvel identifiant dans l'autre série, écrit `RB4 (ex-RD3)` dans le tableau de sa nouvelle gravité, dans la même revue ou une suivante ;
 - **sans objet** (`sans objet`) : le point ne s'applique plus.
 

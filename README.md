@@ -72,7 +72,7 @@ Identifiants : `<TYPE>-<numéro>`, avec un compteur unique par projet (qui conti
 | Commande | Rôle |
 |---|---|
 | `/atelier:init` | Installe atelier dans le projet : `.claude/atelier.json` (contrôles types / lint / tests), dossiers, section Process du `CLAUDE.md`. |
-| `/atelier:new [type] [description, lien Notion ou Sentry]` | Ouvre un chantier : identifiant, branche, dossier, spec construite en posant des questions sur les manques. |
+| `/atelier:new [type] [description, lien Notion ou Sentry]` | Ouvre un chantier : identifiant, branche, dossier, spec construite en posant des questions sur les manques ; propose les suites ouvertes des bilans (`atelier follow-ups`). |
 | `/atelier:sign` | Relecture critique par un agent séparé, puis signature sur ta confirmation explicite. |
 | `/atelier:plan` | Conception : approche, fichiers, tranches → `plan.md`, décisions → `decisions.md`. |
 | `/atelier:amend <ce qui change>` | Modifie une spec signée : entrée datée dans « Amendements », impact sur les critères, ton nouvel accord, commit. |
@@ -80,7 +80,7 @@ Identifiants : `<TYPE>-<numéro>`, avec un compteur unique par projet (qui conti
 | `/atelier:build` | TDD, étapes 4 et 5, pour la tranche en cours : implémentation jusqu'à ce que tout passe **sans modifier les tests**, vérification anti-surapprentissage par un sous-agent indépendant, commit après validation. |
 | `/atelier:status` | Où en est le chantier (tranche en cours comprise) et quelle est la prochaine étape. |
 | `/atelier:review` | Revue indépendante de la tranche par un sous-agent, traitement de chaque point, autant de revues que nécessaire, puis ta validation, qui fait passer à la tranche suivante ; après la dernière, revue transversale du chantier et enregistrement du commit revu (`review.md`). |
-| `/atelier:close` | Vérifie que toutes les tranches ont été revues et que le code clôturé est celui qui a été relu, puis `report.md`, ton verdict, proposition de PR. |
+| `/atelier:close` | Vérifie que toutes les tranches ont été revues et que le code clôturé est celui qui a été relu, puis `report.md` (dont « Dette assumée » et « Suites »), ton verdict, proposition de PR. |
 | `/atelier:use <ID>` | Rattache un chantier de l'arbre courant à la branche courante (pointeur local et `branch:` dans la spec), commite la spec et la pousse (sauf sur la branche par défaut). |
 | `/atelier:list [demande]` | Liste les chantiers (arbre courant et autres branches) avec statut et étape, filtrés selon ta demande (« les FIX en cours », « les enfants d'EPIC-17 »). |
 | `/atelier:open <ID>` | Ouvre le dossier d'un chantier de l'arbre courant dans l'explorateur de fichiers et donne son chemin. |
@@ -113,7 +113,7 @@ Un test oublié ou réellement faux se rouvre explicitement (`/atelier:write-tes
 
 Chaque point de relecture porte un identifiant stable (`RB1`/`RD1` en revue, `SB1`/`SD1` sur la spec, `OB1`/`OD1` pour le surapprentissage), numéroté sur tout le chantier par `atelier review-ids`. Chaque point arrive avec son bilan : coût de la correction, coût de la non-correction (échec silencieux ou bruyant dans l'usage réel du projet) et verdict, avec l'option la moins chère quand la correction est disproportionnée. Une relance après correction ne retient un point sur du code inchangé que s'il est bloquant ; le reste devient une idée, sans traitement exigé. `atelier set-reviewed` refuse d'enregistrer une revue tant qu'un point de `review.md` n'a pas de traitement consigné (corrigé, écarté, reporté…).
 
-La clôture (`atelier close-check`, `atelier set-status done`) refuse si un point de revue est encore ouvert, si une tranche du plan n'a pas été revue, si la revue du chantier manque, si du code a été commité depuis la revue, si la spec a été amendée depuis, ou si le commit revu n'est plus un ancêtre de `HEAD`.
+La clôture (`atelier close-check`, `atelier set-status done`) refuse si un point de revue est encore ouvert, si une tranche du plan n'a pas été revue, si la revue du chantier manque, si du code a été commité depuis la revue, si la spec a été amendée depuis, ou si le commit revu n'est plus un ancêtre de `HEAD`, ou si le bilan n'a pas de section « Suites » conforme.
 
 Les hooks ne font rien dans un projet sans `.claude/atelier.json`. Ce sont des garde-fous contre l'oubli, pas une barrière contre un agent qui chercherait à les contourner : une écriture par le shell n'est détectée qu'en fin de tour, et rien n'est annulé.
 
