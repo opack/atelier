@@ -11,6 +11,8 @@ signed_at: 2026-12-01
 rel_parent: EPIC-14
 rel_depends_on: FEAT-46
 slice_tdd: yes
+tests_commit: 5d2d16b
+slice: 1
 ---
 
 # FEAT-47 Conventions de branche et de commit déclarées
