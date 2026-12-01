@@ -42,7 +42,7 @@ Clé absente : la convention d'atelier, `<type>/<ID>-<slug>` et `<prefix>(<scope
 Un modèle est refusé, avec un message qui nomme la clé, la règle enfreinte et les variables possibles, quand :
 - ce n'est ni une chaîne non vide ni `null` ;
 - il contient une variable inconnue (`<ticket>`), ou deux variables collées sans texte entre elles (`<ID><description>`) ;
-- `commitFormat` n'a pas `<description>`, ou contient `"`, `` ` ``, `$` ou un retour à la ligne ;
+- `commitFormat` n'a pas `<description>`, ou contient `"`, `` ` ``, `$`, un retour à la ligne, ou un `<` ou un `>` hors d'une variable ;
 - `branchFormat` n'a ni `<ID>` ni `<slug>`, ou son texte hors variables sort de `A-Z a-z 0-9 . _ / -`, ou il contient `..` ou `//`, commence ou finit par `/` ou `.`, ou finit par `.lock`.
 
 Un modèle sans `<ID>` est admis. La validation n'a lieu que dans les commandes qui utilisent les conventions (`status`, `conventions`, `check-commits`, `check-process`, `set-reviewed`, `next-id`), jamais dans les hooks d'écriture et de fin : une faute dans la configuration ne bloque pas sa correction.
@@ -132,3 +132,4 @@ Questions si manquant : qui peut lire / écrire quoi, et où l'autorisation est-
 
 ## Amendements
 <!-- Après signature : une entrée datée par modification de la spec (date, quoi, pourquoi). -->
+- 2026-12-01 : `commitFormat` refusé aussi quand il contient un `<` ou un `>` hors d'une variable, pour qu'une variable mal fermée (`<ID: …`) ne passe pas pour du texte littéral et que la règle soit documentée en tranche 5 (RD1 de la revue de la tranche 1, RD5 de la revue de la tranche 2).
