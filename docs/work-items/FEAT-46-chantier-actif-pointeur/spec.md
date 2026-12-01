@@ -2,7 +2,7 @@
 id: FEAT-46
 type: FEAT
 title: Chantier actif par pointeur
-status: signed
+status: done
 tdd: yes
 created_at: 2026-11-30
 signed_by: Opack
@@ -15,6 +15,7 @@ slice: chantier
 slice_base: 7e2db984572c2e120758ca94553105565282bb97
 last_slice: 5
 reviewed_commit: a0a4f33702076d47790564b90984c610ff8bfd09
+done_at: 2026-12-01
 ---
 
 # FEAT-46 Chantier actif par pointeur
