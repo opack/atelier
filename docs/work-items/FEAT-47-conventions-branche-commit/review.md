@@ -58,3 +58,20 @@ Traitement d'un point, la cellule commence par l'un de ces mots-clés : corrigé
 | RD9. `subjectIdentifier` recompile l'expression à chaque sujet et ne lit que le premier `<ID>` d'un modèle qui en a deux | plugins/atelier/lib/conventions.mjs:156 | exception acceptée (Didier : coût de quelques dizaines de ms invisible ; un sujet à deux `<ID>` différents est déjà non conforme et atelier n'en produit jamais) |
 
 - Bilan de la revue : aucun bloquant ; tranche conforme à AC-11 et AC-17 ; en-têtes des modules `conventions` repris (RD7 de la tranche 2).
+
+## Revue 2 : tranche 3 : 2026-12-01
+- Commit revu : c865e0f
+- Base : 28d7889 (slice_base)
+- Corrections depuis la revue 1 : 2e73710 (RD8 ; tests rouverts 7eb8397, regelés 4cecc93)
+
+### Bloquant
+| Point | Fichier | Traitement |
+|---|---|---|
+| Aucun | | |
+
+### À discuter
+| Point | Fichier | Traitement |
+|---|---|---|
+| Aucun | | |
+
+- Bilan de la revue : RD8 réglé sans régression ; aucun nouveau point.
