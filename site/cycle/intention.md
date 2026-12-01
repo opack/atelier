@@ -18,7 +18,7 @@
 3. Il exploite d’abord vos sources : brouillon, trace Sentry, code existant.
 4. Il remplit ce qu’il peut **sans rien inventer**, et ne vous interroge que sur les manques.
 5. Il vous demande si le chantier se fait en **TDD**.
-6. atelier propose les suites ouvertes proches du sujet (`atelier follow-ups`) ; si vous en retenez une, `rel_origin: <ID>/Fn`.
+6. atelier propose les suites ouvertes proches du sujet (`atelier follow-ups` ; `/atelier:follow-ups` les liste à tout moment) ; si vous en retenez une, `rel_origin: <ID>/Fn`.
 7. `atelier check-spec` vérifie la complétude.
 8. **Commit du brouillon** : la spec est commitée seule (`docs(work-items): [<ID>] spec draft`) puis poussée, sauf si vous refusez le push. Jamais sur la branche par défaut. Le brouillon ne se perd pas avec la session, et le commit poussé **réserve l’identifiant** : après un `git fetch`, `atelier next-id` le voit, quel que soit le nom de la branche distante. Chaque retouche du brouillon est commitée et poussée de la même façon.
 

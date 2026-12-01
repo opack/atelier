@@ -83,6 +83,7 @@ Identifiants : `<TYPE>-<numéro>`, avec un compteur unique par projet (qui conti
 | `/atelier:close` | Vérifie que toutes les tranches ont été revues et que le code clôturé est celui qui a été relu, puis `report.md` (dont « Dette assumée » et « Suites »), ton verdict, proposition de PR. |
 | `/atelier:use <ID>` | Rattache un chantier de l'arbre courant à la branche courante (pointeur local et `branch:` dans la spec), commite la spec et la pousse (sauf sur la branche par défaut). |
 | `/atelier:list [demande]` | Liste les chantiers (arbre courant et autres branches) avec statut et étape, filtrés selon ta demande (« les FIX en cours », « les enfants d'EPIC-17 »). |
+| `/atelier:follow-ups [demande]` | Liste les suites ouvertes et en cours des bilans, filtrées selon ta demande (« les suites de FIX-22 », « celles en cours »), et propose `/atelier:new` avec `rel_origin: <ID>/Fn` pour en traiter une. |
 | `/atelier:open <ID>` | Ouvre le dossier d'un chantier de l'arbre courant dans l'explorateur de fichiers et donne son chemin. |
 | `/atelier:off <raison>` | Débrayage d'urgence de production : autorise le code sans spec, tracé. |
 
