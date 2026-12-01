@@ -38,20 +38,26 @@
 - Déplacer à la main, hors script versionné : le relecteur ne voit plus comment les fichiers ont été produits.
 - `review-points` en deux fichiers : le contrôle des points seul fait environ 300 lignes.
 
-## 6. Dette et suites
-Pour le lot 2 d'EPIC-17 (découpage de `lib/` et test d'architecture, CA-7), restes de la revue 1 du chantier :
-- D1 : `spec-ellipsis.test.mjs:9-13` duplique `templatesDirectory` et `template` de `helpers.mjs` (hérité de FIX-22, que le contrôle de lignes empêchait de retirer).
-- D2 : `spec-ellipsis.test.mjs:69` cite « CA-17 et CA-18 » hors de son étiquette finale ; il fera échouer la règle de CA-7 d'EPIC-17 : reformuler le nom ou préciser la règle.
-- D6 : `spec-ellipsis.test.mjs:1` garde le dernier commentaire d'en-tête par chantier (`// FIX-22:`).
-
-Autres :
+## 6. Dette assumée
 - `write-guard.test.mjs` (322 lignes) et `identifiers.test.mjs` (314) approchent du seuil de 400 : à scinder par le premier chantier qui les fait déborder.
-- Consignes de rangement dans les skills `write-tests` et `build` : lots 3 et 4 d'EPIC-17 (`CLAUDE.md` sert de repère d'ici là).
 - `check-moves.mjs` échouera dès qu'un test sera ajouté après REF-16 : c'est attendu, ce n'est pas une régression.
 - Le commit de fusion `6585ba5` ne porte pas `[REF-16]` (décision de la revue de la tranche 2, D2).
-- Hors périmètre, constatés pendant le chantier : `atelier status` signale à tort deux « … » cités dans la spec (FIX-22) ; sous Windows, `atelier` lancé depuis PowerShell ouvre « Ouvrir avec… » (`bin/atelier` sans extension) ; pour un chantier sans TDD, la prochaine étape reste « Implémenter » alors que la tranche est commitée. Deux chantiers FIX à ouvrir pour les deux derniers.
 
-## 7. Verdict de revue
+## 7. Suites
+- F1 : (D1) reste de la revue 1, pour le lot 2 d'EPIC-17 (découpage de `lib/` et test d'architecture, CA-7) : `spec-ellipsis.test.mjs:9-13` duplique `templatesDirectory` et `template` de `helpers.mjs` (hérité de FIX-22, que le contrôle de lignes empêchait de retirer).
+- F2 : (D2) reste de la revue 1, pour le lot 2 d'EPIC-17 (découpage de `lib/` et test d'architecture, CA-7) : `spec-ellipsis.test.mjs:69` cite « CA-17 et CA-18 » hors de son étiquette finale ; il fera échouer la règle de CA-7 d'EPIC-17 : reformuler le nom ou préciser la règle.
+  - faite le 2026-11-24 : par REF-29 (amendement)
+- F3 : (D6) reste de la revue 1, pour le lot 2 d'EPIC-17 (découpage de `lib/` et test d'architecture, CA-7) : `spec-ellipsis.test.mjs:1` garde le dernier commentaire d'en-tête par chantier (`// FIX-22:`).
+- F4 : Consignes de rangement dans les skills `write-tests` et `build` : lots 3 et 4 d'EPIC-17 (`CLAUDE.md` sert de repère d'ici là).
+  - faite le 2026-11-29 : par FIX-42
+- F5 : Hors périmètre, constaté pendant le chantier : `atelier status` signale à tort deux « … » cités dans la spec (FIX-22).
+  - faite le 2026-11-23 : par FIX-22
+- F6 : Hors périmètre, constaté pendant le chantier, chantier FIX à ouvrir : sous Windows, `atelier` lancé depuis PowerShell ouvre « Ouvrir avec… » (`bin/atelier` sans extension).
+  - faite le 2026-11-24 : par FIX-25
+- F7 : Hors périmètre, constaté pendant le chantier, chantier FIX à ouvrir : pour un chantier sans TDD, la prochaine étape reste « Implémenter » alors que la tranche est commitée.
+  - faite le 2026-11-23 : par FIX-26
+
+## 8. Verdict de revue
 11 revues, toutes consignées dans `revue.md` :
 - tranche 1 : 3 revues ; 1 bloquant (le contrôle de lignes refusait l'ouverture ajoutée par une scission), corrigé (65812e3) et spec amendée ; 9 à discuter, traités ou écartés avec raison ;
 - tranche 2 : 4 revues ; aucun bloquant ; 7 à discuter : 6 traités, dont deux amendements de la spec, 1 écarté par décision de l'utilisateur ;

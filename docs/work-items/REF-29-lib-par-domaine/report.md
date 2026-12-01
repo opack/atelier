@@ -41,19 +41,24 @@
 - Laisser `cli/slices` importer `core.mjs` durablement : l'import, transitoire en tranche 3, a été retiré en tranche 4.
 - Réécrire l'historique pour donner un scope aux 4 commits de RD15 : la branche était déjà poussée.
 
-## 6. Dette et suites
-- **Supprimer la façade `core.mjs`** (RD18), par un petit chantier, dès les rebases de FIX-20 et FEAT-27. Depuis RD14, aucun test ni module de `lib/` ne peut l'importer : elle n'a plus d'usager. La procédure de rebase est dans `decisions.md` :
+## 6. Dette assumée
+- Restes de REF-16 traités ici : D2 par l'amendement. D1 (`spec-ellipsis.test.mjs` duplique des helpers) et D6 (commentaire d'en-tête `// FIX-22:`) restent ouverts (suivis par REF-16/F1 et REF-16/F3) : les noms et corps de tests étaient figés par la spec.
+- `write-guard.test.mjs` (322 lignes) et `identifiers.test.mjs` (314) approchent du seuil de 400 lignes, que le test d'architecture fait maintenant respecter.
+- `check-moves.mjs` échouera dès qu'une déclaration ou un test sera ajouté après REF-29. C'est attendu.
+
+## 7. Suites
+- F1 : Supprimer la façade `core.mjs` (RD18), par un petit chantier, dès les rebases de FIX-20 et FEAT-27. Depuis RD14, aucun test ni module de `lib/` ne peut l'importer : elle n'a plus d'usager. La procédure de rebase est dans `decisions.md` :
   - FIX-20 rouvre ses tests (`describe('FIX-20 …')`, `import * as core`) et rejoue `planSliceCount` dans `lib/slices.mjs` ;
   - FEAT-27 rouvre ses tests pour l'import de `parseFrontMatter`, qui doit venir de `lib/common.mjs` ;
   - FEAT-21 n'a que sa spec.
-- **Renvois à `lib/core.mjs` dans des commentaires** (RD8), à corriger par le chantier qui supprimera la façade : `lib/cli/close.mjs:16`, `lib/cli/stop-hook.mjs:15`, `lib/cli/review.mjs:29`, `lib/cli/slices.mjs:17` (`grep -rn "lib/core.mjs" plugins/atelier/lib`).
-- **Idée de FIX** : les tests qui créent des dépôts jetables héritent de `GIT_DIR`, `GIT_WORK_TREE` ou `GIT_INDEX_FILE` s'ils sont définis. Lancés ainsi, ils ont déplacé les références de ce dépôt pendant la revue de la tranche 4 (incident réparé, rien poussé). `check-moves.mjs` filtre désormais ces variables ; les helpers de test devraient faire de même.
-- Restes de REF-16 traités ici : D2 par l'amendement. D1 (`spec-ellipsis.test.mjs` duplique des helpers) et D6 (commentaire d'en-tête `// FIX-22:`) restent ouverts : les noms et corps de tests étaient figés par la spec.
-- `write-guard.test.mjs` (322 lignes) et `identifiers.test.mjs` (314) approchent du seuil de 400 lignes, que le test d'architecture fait maintenant respecter.
-- `check-moves.mjs` échouera dès qu'une déclaration ou un test sera ajouté après REF-29. C'est attendu.
-- Suites d'EPIC-17 : lot 3 (FIX des règles des skills et du reviewer) et lot 4 (gel des tests tolérant les déplacements). Branches en pause qui reprennent après la fusion : FIX-20, FEAT-27, puis FEAT-21.
+  - faite le 2026-11-26 : par REF-36
+- F2 : Renvois à `lib/core.mjs` dans des commentaires (RD8), à corriger par le chantier qui supprimera la façade : `lib/cli/close.mjs:16`, `lib/cli/stop-hook.mjs:15`, `lib/cli/review.mjs:29`, `lib/cli/slices.mjs:17` (`grep -rn "lib/core.mjs" plugins/atelier/lib`).
+  - faite le 2026-11-26 : par REF-36 (plus aucun renvoi)
+- F3 : les tests qui créent des dépôts jetables héritent de `GIT_DIR`, `GIT_WORK_TREE` ou `GIT_INDEX_FILE` s'ils sont définis. Lancés ainsi, ils ont déplacé les références de ce dépôt pendant la revue de la tranche 4 (incident réparé, rien poussé). `check-moves.mjs` filtre désormais ces variables ; les helpers de test devraient faire de même.
+- F4 : Suites d'EPIC-17 : lot 3 (FIX des règles des skills et du reviewer) et lot 4 (gel des tests tolérant les déplacements). Branches en pause qui reprennent après la fusion : FIX-20, FEAT-27, puis FEAT-21.
+  - faite le 2026-11-30 : par EPIC-17
 
-## 7. Verdict de revue
+## 8. Verdict de revue
 9 revues, toutes consignées dans `revue.md` : 2 revues pour chacune des tranches 1 et 6, 1 pour chacune des tranches 2 à 5, 1 pour le chantier. Aucun point bloquant. 19 points à discuter :
 
 | Point | Traitement |

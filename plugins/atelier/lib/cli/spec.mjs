@@ -7,7 +7,7 @@ import { hasRelations, relationProblems } from '../relations.mjs'
 import { appendAmendmentEntry, checkSpec } from '../spec.mjs'
 import { findProjectRoot, gitUserName, loadConfig, requireConfig, today } from './common.mjs'
 import { requireActiveWorkItem } from './identifiers.mjs'
-import { workItemIndex } from './relations.mjs'
+import { citedFollowUps, workItemIndex } from './relations.mjs'
 
 // ---------- Spec commands ----------
 
@@ -32,7 +32,8 @@ function specProblems(projectRoot, config, text) {
   if (!config) {
     return { problems, notes: ['Relations (rel_*) non vérifiées : atelier n’est pas installé dans ce projet (pas de .claude/atelier.json).'] }
   }
-  return { problems: [...problems, ...relationProblems(data, workItemIndex(projectRoot, config))], notes: [] }
+  const index = workItemIndex(projectRoot, config)
+  return { problems: [...problems, ...relationProblems(data, index, citedFollowUps(index, data))], notes: [] }
 }
 
 export function commandCheckSpec([path]) {

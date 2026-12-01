@@ -45,15 +45,19 @@ Ces noms sont rassemblés dans `FIXED_NAMES` (`lib/common.mjs`). Les 32 chantier
 - **Test des anciens noms étendu à `CLAUDE.md` et `.claude/`** (RD15) : il entretiendrait l'historique.
 - **Écrire `workItemsDir` dans `.claude/atelier.json`** : redondant avec la valeur par défaut.
 
-## 6. Dette et suites
-- F1 : OD2. Un `workItemsDir` déclaré avec `/` final ou `./` en tête désactive la garde des specs. Le défaut est antérieur à TEC-39. Petit FIX à ouvrir.
-- F2 : RD14. Le contrôle AC-4 ne fait pas la double lecture pour les expressions régulières (`/C:\\review\.md/`). Aucun cas réel : à ne traiter que si un cas apparaît.
-- F3 : RD16. Le commentaire de template de `docs/work-items/EPIC-17-plugin-lisible/plan.md` cite encore `bilan.md`. À corriger à la clôture d'EPIC-17.
-- F4 : la branche `epic/EPIC-40-audit-projet-existant` écrit encore dans `docs/chantiers/`. Après la fusion de TEC-39, elle fusionne main puis déplace son dossier par `git mv`.
-- F5 : REF des identifiants JS en anglais (`chantier` devient `workItem`, `revue` devient `review`, `bilan` devient `report`, `tranche` devient `slice`), sous EPIC-17, validé par Didier.
+## 6. Dette assumée
+- (RD14) Le contrôle AC-4 ne fait pas la double lecture pour les expressions régulières (`/C:\\review\.md/`). Aucun cas réel : à ne traiter que si un cas apparaît.
 - `testsFrozenBefore` (`lib/cli/tdd.mjs`) lit l'historique de la spec sans `--follow` : après le `git mv`, les gels d'avant la migration ne sont plus visibles. Aucun chantier ouvert n'est concerné, cas hypothétique.
 
-## 7. Verdict de revue
+## 7. Suites
+- F1 : (OD2) Un `workItemsDir` déclaré avec `/` final ou `./` en tête désactive la garde des specs. Le défaut est antérieur à TEC-39. Petit FIX à ouvrir.
+- F2 : (RD16) Le commentaire de template de `docs/work-items/EPIC-17-plugin-lisible/plan.md` cite encore `bilan.md`. À corriger à la clôture d'EPIC-17.
+- F3 : la branche `epic/EPIC-40-audit-projet-existant` écrit encore dans `docs/chantiers/`. Après la fusion de TEC-39, elle fusionne main puis déplace son dossier par `git mv`.
+  - faite le 2026-11-29 : EPIC-40 fusionné dans `docs/work-items`
+- F4 : REF des identifiants JS en anglais (`chantier` devient `workItem`, `revue` devient `review`, `bilan` devient `report`, `tranche` devient `slice`), sous EPIC-17, validé par Didier.
+  - faite le 2026-11-29 : par REF-41
+
+## 8. Verdict de revue
 Revues des tranches 1 à 5 et revue du chantier (commit revu 7e874b4) : aucun bloquant ne reste ouvert.
 
 | Point | Traitement |
@@ -73,9 +77,9 @@ Revues des tranches 1 à 5 et revue du chantier (commit revu 7e874b4) : aucun bl
 | RD11 | corrigé (a3d6283) |
 | RD12 | corrigé (076d7bd) |
 | RD13 | corrigé (076d7bd) |
-| RD14 | reporté (bilan, F2) ; commentaire complété (d4bcc84) |
+| RD14 | reporté (bilan, dette assumée) ; commentaire complété (d4bcc84) |
 | RD15 | écarté (pas de test qui entretient l'historique, Didier) ; commentaire corrigé (d4bcc84) |
-| RD16 | reporté (bilan, F3) |
+| RD16 | reporté (bilan, F2) |
 | RD17 | sans objet (branche SPIKE-38 supprimée) |
 
 - Verdict : accepté

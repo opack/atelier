@@ -64,19 +64,16 @@ Hors EPIC mais décisifs : TEC-37 (préfixe `AC`, livre les templates de l'AC-6 
 - Laisser le vocabulaire et les identifiants français à EPIC-14 : ses chantiers seraient nés sur des noms à renommer.
 - Un test d'architecture chez les utilisateurs : chez eux, les règles passent par les skills et le reviewer (hors périmètre de la spec).
 
-## 6. Dette et suites
-<!-- Ce qui reste à faire, raccourcis assumés, chantiers à ouvrir. -->
-
-Reprises des bilans des enfants, encore ouvertes :
-- FIX-42 F1 : `overfit-checker` et `close/SKILL.md` exigent encore un test par AC, même pour un critère vérifié hors test (petit FIX).
-- FIX-42 F4 : motifs faibles de `test/docs-placement.test.mjs` (mots-clés plutôt que consignes précises).
-- FEAT-43 F1 : la lecture des en-têtes de diff est dupliquée entre `unmatchedRemovedLines` et `testFilesChangedByWorkItem` (petit REF).
-- REF-29 : les tests qui créent des dépôts jetables héritent de `GIT_DIR`, `GIT_WORK_TREE` ou `GIT_INDEX_FILE` (idée de FIX).
+## 6. Dette assumée
+- Reprises des bilans des enfants, suivies par FIX-42/F1, FIX-42/F4, FEAT-43/F1 et REF-29/F3.
 - `test/helpers.mjs` (383 lignes) et `test/tdd.test.mjs` (387) approchent du seuil : le prochain chantier qui les fait grossir les scinde.
 
 Suites traitées ici : FIX-42 F3 (AC-4, `decisions.md` 2026-11-30) et FEAT-43 F2 (lots en parallèle, `decisions.md` 2026-11-29).
 
-## 7. Verdict de revue
+## 7. Suites
+Aucune.
+
+## 8. Verdict de revue
 <!-- Repris de review.md : revues de tranche et du chantier, puis un point par identifiant (RB1, RD1…) avec son traitement final, exceptions acceptées comprises. -->
 
 EPIC sans branche d'intégration : pas de revue d'ensemble ; chaque enfant a eu la sienne.

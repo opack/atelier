@@ -46,12 +46,15 @@ Tous les tests sont dans `plugins/atelier/test/next-step.test.mjs`.
 - Un objet d'options pour `nextStep` : aurait touché tous les appels et tests existants.
 - Factoriser `plain` dans le fichier de test (RD2) : ne justifiait pas de rouvrir des tests figés.
 
-## 6. Dette et suites
-- OD1 : `sliceCodeFiles` (`git log <début>..HEAD`) compte le code apporté par une fusion de la branche par défaut. `--first-parent` seul ne suffit pas (le commit de fusion porte alors tout le diff de la branche par défaut) : exclure la branche par défaut et ne garder des fusions que leur résolution (`--diff-merges=remerge <début>..HEAD ^<branche par défaut>`, git ≥ 2.36, calcul actuel en repli). Même racine pour la revue rendue « obsolète » par une fusion de main (`--diff-merges=first-parent` dans le calcul de la revue). Un FIX à ouvrir pour les trois : prochaine étape, « tranche vide » de `set-reviewed`, revue obsolète.
+## 6. Dette assumée
 - Conséquence de SD1 observée sur ce chantier même : du code commité avant un nouveau gel des tests ne compte plus, et `status` renvoie à `/atelier:build` alors que l'implémentation est faite. À surveiller à l'usage.
 - OD2 : un chantier passé de `single` à plusieurs tranches avec un `reviewed_commit` résiduel garde « Implémenter ». Cas rare, accepté.
 
-## 7. Verdict de revue
+## 7. Suites
+- F1 : (OD1) `sliceCodeFiles` (`git log <début>..HEAD`) compte le code apporté par une fusion de la branche par défaut. `--first-parent` seul ne suffit pas (le commit de fusion porte alors tout le diff de la branche par défaut) : exclure la branche par défaut et ne garder des fusions que leur résolution (`--diff-merges=remerge <début>..HEAD ^<branche par défaut>`, git ≥ 2.36, calcul actuel en repli). Même racine pour la revue rendue « obsolète » par une fusion de main (`--diff-merges=first-parent` dans le calcul de la revue). Un FIX à ouvrir pour les trois : prochaine étape, « tranche vide » de `set-reviewed`, revue obsolète.
+  - faite le 2026-11-24 : par FIX-28
+
+## 8. Verdict de revue
 Une revue, chantier à tranche unique (base `aaa4488`, commit revu `706675a` puis `39551bd`, revue enregistrée au commit `308ca59`) : aucun bloquant.
 
 | Point | Traitement |

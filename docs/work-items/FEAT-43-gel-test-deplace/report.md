@@ -36,13 +36,16 @@ Lot 4 d'EPIC-17 (son AC-5). À partir de la tranche 2, `atelier freeze-tests` ac
 - Traiter les imports à part dans le code (RD1) : remplacé par une consigne.
 - Garder `removedTestLines` pour son test figé : code mort.
 
-## 6. Dette et suites
-- F1 (RD2) : factoriser la lecture des en-têtes de diff, dupliquée entre `unmatchedRemovedLines` et `testFilesChangedByWorkItem` (petit REF).
-- F2 (RD13) : consigner dans le journal d'EPIC-17 que les lots 3 et 4 ont tourné en parallèle (transmis au fil de pilotage d'EPIC-17).
+## 6. Dette assumée
 - Limite assumée (OD1) : quand un fichier perd une ligne commune pendant qu'un autre déplace la sienne vers un troisième, le refus peut citer le second ; la décision de gel reste juste.
 - Exceptions acceptées : RD4 (deux tests étiquetés AC-5 qui couvrent aussi la lecture des en-têtes et AC-3), RD5 (un fichier de test binaire ajouté fait refuser le gel, antérieur au chantier, sans cas réel).
 
-## 7. Verdict de revue
+## 7. Suites
+- F1 : (RD2) factoriser la lecture des en-têtes de diff, dupliquée entre `unmatchedRemovedLines` et `testFilesChangedByWorkItem` (petit REF).
+- F2 : (RD13) consigner dans le journal d'EPIC-17 que les lots 3 et 4 ont tourné en parallèle (transmis au fil de pilotage d'EPIC-17).
+  - faite le 2026-11-30 : par EPIC-17
+
+## 8. Verdict de revue
 Revues : tranche 1 (1 revue), tranche 2 (3 revues), chantier (3 revues, la troisième après la fusion de main). Aucun bloquant.
 | Point | Traitement |
 |---|---|
