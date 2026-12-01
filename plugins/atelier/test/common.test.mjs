@@ -10,6 +10,11 @@ describe('front matter', () => {
     assert.equal(body, '# Body')
   })
 
+  it('un # collé à une valeur en fait partie ; après une espace, il ouvre un commentaire, comme en YAML [FEAT-46 AC-7]', () => {
+    const { data } = parseFrontMatter('---\nbranch: fix/#12-login\nlang: C#\ntitle: Issue #12\nsigned_by: # personne\n---\n')
+    assert.deepEqual(data, { branch: 'fix/#12-login', lang: 'C#', title: 'Issue', signed_by: '' })
+  })
+
   it('updates existing keys and appends missing ones without touching the body', () => {
     const updated = setFrontMatterValues('---\nid: FEAT-1\nstatus: draft\n---\n# Body\n', { status: 'signed', signed_at: '2026-11-09' })
     assert.equal(updated, '---\nid: FEAT-1\nstatus: signed\nsigned_at: 2026-11-09\n---\n# Body\n')

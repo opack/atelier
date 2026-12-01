@@ -2,6 +2,7 @@ import assert from 'node:assert/strict'
 import { describe, it } from 'node:test'
 import { parseRelations } from '../lib/relations.mjs'
 import { temporaryDirectory, git, atelier, makeWorkItemsRepository, epicPlan } from './helpers.mjs'
+import { pointTo } from './helpers.mjs'
 
 describe('relations read from the spec header', () => {
   it('lit les relations en listes normalisées (espaces, casse, doublons), vides si absentes [FEAT-4 AC-1]', () => {
@@ -48,6 +49,7 @@ describe('children of an EPIC across branches', () => {
     git(directory, 'fetch', '-q', 'origin')
     git(directory, 'branch', '-q', '-D', 'feat/FEAT-16-x')
     git(directory, 'switch', '-q', 'epic/EPIC-5-x')
+    pointTo(directory, 'EPIC-5')
     const children = JSON.parse(atelier(directory, 'status', '--json')).workItem.relations.children
     assert.deepEqual(children.map((child) => child.id), ['FEAT-16'])
     assert.equal(children[0].closed, false)

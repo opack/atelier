@@ -7,22 +7,9 @@ import { WORK_ITEM_TYPES } from './common.mjs'
 
 const ID_PATTERN = new RegExp(`\\b(${WORK_ITEM_TYPES.join('|')})-(\\d+)\\b`, 'i')
 
-const BRACKETED_ID_PATTERN = new RegExp(`\\[(${WORK_ITEM_TYPES.join('|')})-(\\d+)\\]`, 'i')
-
 export function workItemIdFromText(text) {
   const match = text?.match(ID_PATTERN)
   return match ? `${match[1].toUpperCase()}-${match[2]}` : null
-}
-
-// Subjects are ordered from newest to oldest; only a bracketed identifier counts.
-export function workItemIdFromCommitSubjects(subjects) {
-  for (const subject of subjects) {
-    const match = subject.match(BRACKETED_ID_PATTERN)
-    if (match) {
-      return `${match[1].toUpperCase()}-${match[2]}`
-    }
-  }
-  return null
 }
 
 // Work item identifier at the start of a work item directory name (`FEAT-12-budget` → FEAT-12).

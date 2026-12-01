@@ -1,7 +1,7 @@
 // Review of a work item: code that counts, whether the recorded review still covers it, set-reviewed.
 // Pure functions: no access to the disk, git or the environment.
 
-import { matchesAny, specStatus, FIXED_NAMES } from './common.mjs'
+import { matchesAny, nonCodePaths, specStatus, FIXED_NAMES } from './common.mjs'
 import { parseReviewPoints, reviewPointProblems } from './review-points.mjs'
 import { planSlices, sliceState } from './slices.mjs'
 import { declaredSliceTdd, testDrivenPhase } from './tdd.mjs'
@@ -12,7 +12,7 @@ import { declaredSliceTdd, testDrivenPhase } from './tdd.mjs'
 // documents and the atelier state. `.claude/**` is not free here, so that checks and hooks
 // cannot be weakened after the review, whatever the free path patterns. Tests count as code.
 export function reviewCodeFiles(files, config) {
-  const ignoredPaths = [...config.freePaths, `${config.workItemsDir}/**`, '.atelier/**']
+  const ignoredPaths = nonCodePaths(config)
   return files.filter((file) => matchesAny(file, ['.claude/**'], config.ignoreCase) || !matchesAny(file, ignoredPaths, config.ignoreCase))
 }
 

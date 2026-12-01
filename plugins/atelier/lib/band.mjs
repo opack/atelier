@@ -40,11 +40,12 @@ export function bandLines(summary) {
   const { workItem, bypass, branch } = summary
   const first = [segment('atelier', 'strong')]
   if (workItem) {
-    const deduced = summary.workItemSource === 'commits' ? ' (déduit)' : ''
-    first.push(segment(`${workItem.id}${deduced}${workItem.title ? ` ${workItem.title}` : ''}`, 'strong'))
+    first.push(segment(`${workItem.id}${workItem.title ? ` ${workItem.title}` : ''}`, 'strong'))
     for (const text of [sliceSegment(workItem), phaseSegment(workItem)]) {
       if (text) first.push(segment(text, 'normal'))
     }
+  } else if ((summary.candidates?.length ?? 0) >= 2) {
+    first.push(segment('plusieurs chantiers candidats', 'warning'))
   } else {
     first.push(segment('aucun chantier actif', 'normal'))
   }

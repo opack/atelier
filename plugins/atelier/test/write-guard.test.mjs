@@ -203,6 +203,19 @@ describe('write guard on a spec that is no longer a draft', () => {
       assert.equal(edit([change], { current: draft, committed: draft }).allowed, true, `${label} en brouillon`)
     }
   })
+
+  it('refuse d’éditer branch:, en brouillon comme signée ; la valeur écrite par atelier use ne bloque pas la suite [FEAT-46 AC-10]', () => {
+    const withBranch = signedText.replace('signed_by: Ana', 'signed_by: Ana\nbranch: dev')
+    const draft = withBranch.replace('status: signed', 'status: draft').replace('signed_by: Ana', 'signed_by:')
+    for (const [label, current] of [['signée', withBranch], ['brouillon', draft]]) {
+      const decision = edit([entry, { old_string: 'branch: dev', new_string: 'branch: autre' }], { current, committed: current })
+      assert.equal(decision.allowed, false, label)
+      assert.match(decision.reason, /« branch »/, label)
+    }
+    assert.equal(edit([entry, { old_string: 'signed_by: Ana', new_string: 'signed_by: Ana\nbranch: dev' }]).allowed, false, 'ajouté à la main')
+    assert.equal(edit([entry, body], { current: withBranch, committed: signedText }).allowed, true, 'amendement après use')
+    assert.equal(edit([{ old_string: 'Texte initial.', new_string: 'Texte initial.' }], { current: withBranch, committed: signedText }).allowed, true, 'aucun amendement exigé pour branch:')
+  })
 })
 
 describe('write guard on a spec whose committed version is a draft', () => {

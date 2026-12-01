@@ -94,9 +94,11 @@ export function parseFrontMatter(text) {
   }
   const data = {}
   for (const line of match[1].split(/\r?\n/)) {
-    const keyValue = line.match(/^([A-Za-z_][\w-]*):\s*(.*?)\s*(#.*)?$/)
+    // As in YAML, `#` opens a comment only at the start of the value or after a space:
+    // `branch: fix/#12-x` keeps its `#`.
+    const keyValue = line.match(/^([A-Za-z_][\w-]*):\s*(.*?)\s*$/)
     if (keyValue) {
-      data[keyValue[1]] = keyValue[2].replace(/^["']|["']$/g, '')
+      data[keyValue[1]] = keyValue[2].replace(/(^|\s+)#.*$/, '').replace(/^["']|["']$/g, '')
     }
   }
   return { data, body: text.slice(match[0].length) }
@@ -119,6 +121,14 @@ export function setFrontMatterValues(text, values) {
     }
   }
   return `---\n${lines.join('\n')}\n---${text.slice(match[0].length)}`
+}
+
+// ---------- Paths ----------
+
+// Patterns of the paths that are not code: the free paths, the work item documents and the atelier
+// state. `config` = { freePaths, workItemsDir }.
+export function nonCodePaths(config) {
+  return [...config.freePaths, `${config.workItemsDir}/**`, '.atelier/**']
 }
 
 // ---------- Text ----------
@@ -215,6 +225,12 @@ export function applyToolEdit(currentText, toolName, toolInput) {
 // Short name of a ref: refs/heads/x → x, refs/remotes/origin/x → origin/x.
 export function shortRefName(ref) {
   return ref.replace(/^refs\/(heads|remotes)\//, '')
+}
+
+// Name of a remote branch without its remote (`origin/feat/x` → `feat/x`): the name a spec
+// declares in `branch:`. Shared by `atelier use` and `atelier list`.
+export function withoutRemote(remoteBranch) {
+  return remoteBranch.split('/').slice(1).join('/')
 }
 
 // Objects printed by `git cat-file --batch`, in the order of the requests: { id, type, content

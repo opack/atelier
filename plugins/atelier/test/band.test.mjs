@@ -130,9 +130,26 @@ describe('band lines of atelier status', () => {
     assert.deepEqual(lines[1], [{ text: 'Aucun chantier actif sur cette branche. Ouvrir un chantier : /atelier:new', tone: 'dim' }])
   })
 
-  it('marque un chantier déduit des commits [FEAT-44 AC-5]', () => {
-    const summary = summaryOf({ workItemSource: 'commits', branch: 'claude/session' })
-    assert.equal(firstLine(summary)[1].text, 'FEAT-35 (déduit) Lister les chantiers')
+  it('ne mentionne pas la source du chantier actif, pointeur ou branch: [FEAT-46 AC-20]', () => {
+    for (const workItemSource of ['pointer', 'header', 'commits']) {
+      const summary = summaryOf({ workItemSource, branch: 'claude/session' })
+      assert.equal(firstLine(summary)[1].text, 'FEAT-35 Lister les chantiers', workItemSource)
+    }
+  })
+
+  it('signale plusieurs chantiers candidats en avertissement, puis la prochaine étape [FEAT-46 AC-20]', () => {
+    const nextStep = 'Aucun chantier actif sur cette branche : FEAT-12, FIX-13 la déclarent tous. Choisis celui à poursuivre avec /atelier:use <ID> (par exemple /atelier:use FEAT-12).'
+    const lines = bandLines(summaryOf({ workItem: null, workItemSource: null, candidates: ['FEAT-12', 'FIX-13'], branch: 'claude/session', nextStep }))
+    assert.deepEqual(lines[0], [
+      { text: 'atelier', tone: 'strong' },
+      { text: 'plusieurs chantiers candidats', tone: 'warning' },
+      { text: 'claude/session', tone: 'normal' },
+    ])
+    assert.deepEqual(lines[1], [{ text: nextStep, tone: 'dim' }])
+    for (const candidates of [[], ['FEAT-12'], undefined]) {
+      const line = firstLine(summaryOf({ workItem: null, workItemSource: null, candidates, nextStep: 'x' }))
+      assert.deepEqual(texts(line), ['atelier', 'aucun chantier actif', 'feat/FEAT-35-lister'], String(candidates))
+    }
   })
 
   it('ajoute débrayage puis revue obsolète en avertissement, avant la branche [FEAT-44 AC-6]', () => {

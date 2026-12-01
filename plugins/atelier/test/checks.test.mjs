@@ -1,6 +1,7 @@
 import assert from 'node:assert/strict'
 import { spawnSync } from 'node:child_process'
 import { readFileSync, writeFileSync } from 'node:fs'
+import { rmSync } from 'node:fs'
 import path, { join } from 'node:path'
 import { describe, it } from 'node:test'
 import { atelierBin, temporaryDirectory, commit, workItemDirectoryOf, atelierRun, specData, makeSlicedRepository, commitFiles, headOf, setHeader, atelierOk, reviewTextOf } from './helpers.mjs'
@@ -114,6 +115,7 @@ describe('checks run once per working tree', () => {
 
   it('sans empreinte calculable, les contrôles sont lancés comme aujourd’hui [TEC-23 AC-7]', () => {
     const { directory, runs } = closableRepository()
+    rmSync(join(directory, '.atelier'), { recursive: true, force: true }) // the pointer: branch: still designates the work item
     writeFileSync(join(directory, '.atelier'), 'un fichier à la place du dossier\n')
     atelierOk(directory, 'checks')
     atelierOk(directory, 'checks')

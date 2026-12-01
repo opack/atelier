@@ -28,13 +28,29 @@ Pour parcourir les chantiers du projet sans fouiller `docs/work-items/`, `/ateli
 
 ## Le chantier actif
 
-atelier déduit le chantier en cours **du nom de la branche** (`<type>/<ID>-<slug>`).
+Le chantier actif est celui que vous avez **rattaché à la branche** avec `/atelier:use <ID>` (ou que `/atelier:new` y a rattaché). atelier ne lit ni le nom de la branche ni les commits : `<type>/<ID>-<slug>` reste une convention recommandée, sans effet sur la reconnaissance du chantier.
 
-Quand la branche est imposée et ne porte pas d’identifiant (session Claude Code cloud sur `claude/...`, convention d’équipe comme `feature/JIRA-123`), atelier lit **les commits propres à la branche** : le chantier actif est celui du commit `[<ID>]` le plus récent entre la branche par défaut (`origin/HEAD`, sinon `origin/main`, `origin/master`, `main`, `master`) et `HEAD`. `atelier status` l’indique par « (déduit des commits) ». Le chantier n’est reconnu qu’après son premier commit `[<ID>]`. Le nom de branche, s’il porte un identifiant, reste prioritaire ; sur la branche par défaut, aucune déduction.
+`atelier use` écrit à deux endroits :
+
+- le **pointeur** `.atelier/pointer.json`, qui associe la branche à l’identifiant. Il est propre à la copie de travail et **jamais versionné** : chaque clone, chaque worktree a le sien ;
+- le champ `branch:` de l’en-tête de la spec, versionné, qui dit sur quelle branche le chantier se mène. La commande l’écrit seule (champ réservé) et vous demande de commiter la spec ; `/atelier:use` le fait pour vous (`docs(work-items): [<ID>] use branch`) et pousse, sauf sur la branche par défaut où le commit reste local.
+
+Résolution, dans cet ordre :
+
+1. l’entrée du pointeur pour la branche courante, si le dossier du chantier existe dans l’arbre courant avec sa `spec.md` et s’il n’est pas clos ;
+2. sinon, en **repli**, le seul chantier ouvert de l’arbre courant dont `branch:` porte la branche courante (un pointeur absent, effacé ou périmé se retrouve ainsi après un clone ou sur un autre poste) ; s’il y en a plusieurs, aucun n’est choisi et `atelier status` les liste : `/atelier:use <ID>` tranche. Un EPIC sans branche d’intégration n’est jamais candidat du repli ;
+3. si ni le pointeur ni le repli ne donnent de chantier, un chantier **clos** (`done`, `abandoned`) désigné par le pointeur reste le chantier actif : le code est alors bloqué avec le motif « clos », plutôt qu’un « aucun chantier » ;
+4. sinon, **aucun chantier actif** : `Aucun chantier actif sur cette branche. Ouvre un chantier avec /atelier:new, ou rattache un chantier existant avec /atelier:use <ID>.`
+
+En **HEAD détachée**, il n’y a pas de branche à laquelle rattacher : aucun chantier actif, et `atelier use` refuse. Revenez sur une branche.
+
+`atelier status` indique « (par `branch:`) » quand le chantier vient du repli plutôt que du pointeur.
+
+**Migration.** Un chantier ouvert avant cette version n’a pas de `branch:` : il n’est reconnu par aucune branche. Au démarrage d’une session, atelier liste les chantiers ouverts sans `branch:` (seulement quand aucun chantier n’est actif ; un EPIC sans branche d’intégration est ignoré) et propose `/atelier:use <ID>` ; une fois la spec commitée, tous les postes retrouvent le chantier par le repli.
 
 Le code est bloqué :
 
-- sur une branche sans chantier (`main`, HEAD détachée, branche sans commit `[<ID>]`) : on ne travaille pas directement sur la branche principale ;
+- sur une branche sans chantier actif (`main` tant qu’aucun chantier n’y est rattaché, HEAD détachée, toute branche sans chantier rattaché) ; ne pas travailler directement sur la branche principale reste une convention recommandée, pas une règle d’atelier ;
 - tant que la spec est en brouillon ;
 - une fois le chantier clos (`done` ou `abandoned`) : une nouvelle modification, c’est un nouveau chantier.
 
