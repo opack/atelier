@@ -48,7 +48,7 @@ Tous les tests sont dans `plugins/atelier/test/agent-settings.test.mjs`.
 
 ## 6. Dette assumée
 - Les tests de consignes et de doc ne vérifient que des mots clés (OD5, OD10, OD12, OD21, RD13) : la justesse du texte repose sur la revue.
-- Branche distante `claude/project-thread-wteqe5` supprimée à la main (elle n’existe plus).
+- Branche distante `claude/project-thread-wteqe5` à supprimer à la main (403 du proxy).
 
 ## 7. Suites
 - F1 : Au premier changement d'une valeur recommandée : vérifier ce que `/plugin configure` affiche pour une valeur enregistrée périmée (`recommandé (sonnet)` après un passage à opus), et ajuster la phrase de `configuration.md` si besoin.

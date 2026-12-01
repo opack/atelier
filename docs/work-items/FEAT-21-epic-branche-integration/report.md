@@ -51,7 +51,7 @@ Un EPIC peut déclarer `integration_branch: yes` : sa branche `epic/<ID>-<slug>`
 ## 6. Dette assumée
 - Les tests de CA-12 ne vérifient que des mots-clés (OD13, accepté).
 - Le message de divergence de `integrationRefChoice` laisse l'ID de l'EPIC en gabarit (confort, revue 4 de la tranche 4).
-- Branche distante orpheline `feat/FEAT-20-epic-branche-integration` supprimée (elle n’existe plus).
+- Branche distante orpheline `feat/FEAT-20-epic-branche-integration` à supprimer à la main.
 
 ## 7. Suites
 - F1 : Aucun test ne couvre le parcours `set-reviewed` puis `close-check` d'un EPIC à l'option de bout en bout (vérifié à la main, idée de la revue du chantier).

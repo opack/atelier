@@ -44,10 +44,10 @@
 - Le commit de fusion `6585ba5` ne porte pas `[REF-16]` (décision de la revue de la tranche 2, D2).
 
 ## 7. Suites
-- F1 : reste de la revue 1, pour le lot 2 d'EPIC-17 (découpage de `lib/` et test d'architecture, CA-7) : `spec-ellipsis.test.mjs:9-13` duplique `templatesDirectory` et `template` de `helpers.mjs` (hérité de FIX-22, que le contrôle de lignes empêchait de retirer).
-- F2 : reste de la revue 1, pour le lot 2 d'EPIC-17 (découpage de `lib/` et test d'architecture, CA-7) : `spec-ellipsis.test.mjs:69` cite « CA-17 et CA-18 » hors de son étiquette finale ; il fera échouer la règle de CA-7 d'EPIC-17 : reformuler le nom ou préciser la règle.
+- F1 : (D1) reste de la revue 1, pour le lot 2 d'EPIC-17 (découpage de `lib/` et test d'architecture, CA-7) : `spec-ellipsis.test.mjs:9-13` duplique `templatesDirectory` et `template` de `helpers.mjs` (hérité de FIX-22, que le contrôle de lignes empêchait de retirer).
+- F2 : (D2) reste de la revue 1, pour le lot 2 d'EPIC-17 (découpage de `lib/` et test d'architecture, CA-7) : `spec-ellipsis.test.mjs:69` cite « CA-17 et CA-18 » hors de son étiquette finale ; il fera échouer la règle de CA-7 d'EPIC-17 : reformuler le nom ou préciser la règle.
   - faite le 2026-11-24 : par REF-29 (amendement)
-- F3 : reste de la revue 1, pour le lot 2 d'EPIC-17 (découpage de `lib/` et test d'architecture, CA-7) : `spec-ellipsis.test.mjs:1` garde le dernier commentaire d'en-tête par chantier (`// FIX-22:`).
+- F3 : (D6) reste de la revue 1, pour le lot 2 d'EPIC-17 (découpage de `lib/` et test d'architecture, CA-7) : `spec-ellipsis.test.mjs:1` garde le dernier commentaire d'en-tête par chantier (`// FIX-22:`).
 - F4 : Consignes de rangement dans les skills `write-tests` et `build` : lots 3 et 4 d'EPIC-17 (`CLAUDE.md` sert de repère d'ici là).
   - faite le 2026-11-29 : par FIX-42
 - F5 : Hors périmètre, constaté pendant le chantier : `atelier status` signale à tort deux « … » cités dans la spec (FIX-22).
