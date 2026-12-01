@@ -146,3 +146,20 @@ Traitement d'un point, la cellule commence par l'un de ces mots-clés : corrigé
 | RD16. Libellés imprécis (initiale de F, « suites ouvertes », « suite abandonnée ») | site/reference/nomenclature.md:20 | corrigé (1a8879b) |
 
 - Bilan de la revue : aucun bloquant, 787/787 verts, textes conformes au code. Idées : AC-8 amendé pour exclure lib/ et les tests (d0b309f) ; « ou si » du README corrigé ; `<ID>` du template de fermeture laissé générique ; tests de la doc des suites répartis entre docs.test.mjs (AC-10) et docs-follow-ups.test.mjs (AC-8).
+
+## Revue 4 : tranche 4 : 2026-12-01
+- Commit revu : fbc183b
+- Base : 0aa5d53 (slice_base)
+- Corrections depuis la revue 3 : d0b309f, 1a8879b
+
+### Bloquant
+| Point | Fichier | Traitement |
+|---|---|---|
+| Aucun | | |
+
+### À discuter
+| Point | Fichier | Traitement |
+|---|---|---|
+| RD17. La dispense de RD12 dit « les fusions » en général, alors que les skills exigent `[<ID>] merge <branche>` | plugins/atelier/agents/reviewer.md:26 | corrigé (cdfffd2) : renvoi aux dispenses des skills ; « comme les fusions » retiré de cloture.md |
+
+- Bilan de la revue : RD12 à RD16 et l'amendement d'AC-8 vérifiés. Idée retenue : la note 0.16 précise que l'exception se consigne dans le journal du chantier qui fait la migration (cdfffd2).
