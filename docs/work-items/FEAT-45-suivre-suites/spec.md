@@ -9,11 +9,12 @@ signed_by: Opack
 signed_at: 2026-11-29
 rel_depends_on: FIX-42
 rel_origin: REF-34/F6, FEAT-35/F8
-slice_tdd: yes
+slice_tdd: 
 tests_commit: 1de0c7b
-slice: 4
-slice_base: 0aa5d533aaa8a43b0f0c3e15072a9acfefff744f
+slice: chantier
+slice_base: 6fe86f76b2afe9da1e0c9ce86d17e22fe938aabd
 branch: feat/FEAT-45-suivre-suites
+last_slice: 4
 ---
 
 # FEAT-45 Suivre les suites des chantiers
