@@ -339,3 +339,24 @@ describe('documentation of moved tests', () => {
     assert.match(build, /déplacé à l'identique[^.]*n'est pas une modification/)
   })
 })
+
+describe('suites des bilans sur le site', () => {
+  const repositoryRoot = fileURLToPath(new URL('../../../', import.meta.url))
+  const repositoryText = (relativePath) => readFileSync(join(repositoryRoot, relativePath), 'utf8')
+
+  it('la nomenclature a une ligne F : suite, bilan, citation <ID>/Fn [FEAT-45 AC-10]', () => {
+    const rows = repositoryText('site/reference/nomenclature.md').split('\n').filter((line) => line.startsWith('| ') && !line.startsWith('| Identifiant'))
+    const row = rows.find((candidate) => /`F(n|\d+)`/.test(candidate.split('|')[1]))
+    assert.ok(row, 'ligne F')
+    assert.match(row, /suite/i)
+    assert.match(row, /bilan|report\.md/)
+    assert.match(row, /`[A-Z]+-\d+\/F\d+`/)
+  })
+
+  it('la référence des commandes décrit atelier follow-ups et son --json [FEAT-45 AC-10]', () => {
+    const row = repositoryText('site/reference/commandes.md').split('\n').find((line) => line.startsWith('| `atelier follow-ups'))
+    assert.ok(row, 'ligne atelier follow-ups')
+    assert.match(row, /--json/)
+    assert.match(row, /suite/i)
+  })
+})
