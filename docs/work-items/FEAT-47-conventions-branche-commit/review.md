@@ -17,9 +17,27 @@ Traitement d'un point, la cellule commence par l'un de ces mots-clés : corrigé
 ### À discuter
 | Point | Fichier | Traitement |
 |---|---|---|
-| RD1. Un `<` ou `>` isolé est accepté comme texte littéral dans `commitFormat` | plugins/atelier/lib/conventions.mjs:39 | reporté (tranche 2) : code et test avec la vérification des sujets (Didier) |
-| RD2. Un `commitFormat` qui finit par une espace donnera des sujets jugés non conformes | plugins/atelier/lib/conventions.mjs:52 | reporté (tranche 2) : comparer le sujet au modèle sans ses espaces finales (Didier) |
+| RD1. Un `<` ou `>` isolé est accepté comme texte littéral dans `commitFormat` | plugins/atelier/lib/conventions.mjs:39 | corrigé (bb50738), reporté de la tranche 2 : code et test avec la vérification des sujets |
+| RD2. Un `commitFormat` qui finit par une espace donnera des sujets jugés non conformes | plugins/atelier/lib/conventions.mjs:52 | corrigé (bb50738), reporté de la tranche 2 : sujet comparé au modèle sans ses espaces finales |
 | RD3. `CLAUDE.md` cite encore `docs(work-items)` comme valeur de `FIXED_NAMES` | CLAUDE.md:22 | corrigé (7ebf9b3) |
 | RD4. Exports pas encore utilisés, `fail` en double, ordre d'un import, retour à la ligne brut dans un message | plugins/atelier/lib/conventions.mjs:5 | exception acceptée (Didier : aucun effet à l'usage ; les exports serviront aux tranches 2 et 4) |
 
 - Bilan de la revue : aucun bloquant ; tranche conforme aux AC-1 à AC-6, volet check-commits d'AC-3 en tranche 2.
+
+## Revue 1 : tranche 2 : 2026-12-01
+- Commit revu : bb50738
+- Base : 7ebf9b3 (slice_base)
+
+### Bloquant
+| Point | Fichier | Traitement |
+|---|---|---|
+| Aucun | | |
+
+### À discuter
+| Point | Fichier | Traitement |
+|---|---|---|
+| RD5. La règle « `<` ou `>` isolé refusé » de `commitFormat` n'est pas dans la spec | plugins/atelier/lib/conventions.mjs:52 | spec amendée (04756ef) |
+| RD6. Les deux cas de RD1 sont ajoutés au tableau du test d'AC-3 de la tranche 1 | plugins/atelier/test/conventions.test.mjs:105 | exception acceptée (Didier : place naturelle du cas dans le domaine ; avec l'amendement de RD5, ce sont des refus d'AC-3) |
+| RD7. En-têtes des modules `conventions` muets sur `check-commits`, message « branche par défaut inconnue » en double, constantes de test recopiées | plugins/atelier/lib/cli/conventions.mjs:1 | exception acceptée (Didier : aucun effet à l'usage ; les en-têtes seront repris avec `reserves-id` en tranche 3) |
+
+- Bilan de la revue : aucun bloquant ; tranche conforme aux AC-7 à AC-10 et au volet check-commits d'AC-3 ; RD1 et RD2 de la tranche 1 réglés.
