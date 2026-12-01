@@ -10,7 +10,7 @@ signed_at: 2026-11-29
 rel_depends_on: FIX-42
 rel_origin: REF-34/F6, FEAT-35/F8
 slice_tdd: 
-tests_commit: 
+tests_commit: c90d23b
 slice: chantier
 slice_base: 6fe86f76b2afe9da1e0c9ce86d17e22fe938aabd
 branch: feat/FEAT-45-suivre-suites
@@ -119,3 +119,4 @@ Cas réels pour la migration : bilans de FIX-20 (cinq suites, dont le commentair
 - 2026-12-01 : AC-8 précise que `lib/` et les tests gardent « Dette et suites », nécessaire au refus de l'ancienne section par AC-7 (idée de la revue 3 de la tranche 4, accord de Didier) ; tests inchangés
 - 2026-12-01 : AC-11 ajouté : commande `/atelier:follow-ups`, pour que l'utilisateur, qui ne lance pas la CLI lui-même, explore les suites à réaliser (choix de Didier après le bilan) ; tests à ajouter, revue du chantier à refaire
 - 2026-12-01 : tests rouverts (gel quitté : 1de0c7b) : AC-11 ajouté par amendement : commande /atelier:follow-ups
+- 2026-12-01 : tests regelés : c90d23b
