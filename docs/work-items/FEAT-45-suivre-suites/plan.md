@@ -28,7 +28,7 @@ Chaque tranche déclare son TDD : une tranche qui n'a rien à tester (doc, site,
 1. Lecture et état : section « Suites », texte et sous-éléments, lignes de fermeture bien ou mal formées, priorité des états avec un ou plusieurs chantiers citants, termes du vocabulaire — AC couverts : AC-1, AC-2, AC-3, AC-4 — TDD : oui
 2. Contrôles : `rel_origin` accepte `<ID>/Fn`, `check-spec` vérifie la référence dans le bilan de l'arbre courant, `close-check` lit `report.md` et applique les règles de la section — AC couverts : AC-6, AC-7 — TDD : oui
 3. Commande `atelier follow-ups` : sélection des chantiers `done`, tri, sortie texte avec « ici » ou les branches, `--json`, lignes mal formées signalées — AC couverts : AC-5 — TDD : oui
-4. Migration des bilans, textes et site : test qui applique le contrôle de clôture à tous les bilans de `main`, tableau de répartition puce par puce validé par Didier, puis migration ; templates `report.md` et `review.md`, skills `close`, `new` et `review`, nomenclature, commandes, pages clôture et revue, glossaire, avec leurs tests (tests rouverts), version mineure — AC couverts : AC-8, AC-9, AC-10 — TDD : oui
+4. Migration des bilans, textes et site : test qui applique le contrôle de clôture à tous les bilans de `main`, tableau de répartition puce par puce validé par Didier, puis migration ; templates `report.md` et `review.md`, skills `close`, `new` et `review`, nomenclature, commandes, pages clôture et revue, glossaire, commande `/atelier:follow-ups` (AC-11, ajoutée par amendement), avec leurs tests (tests rouverts), version mineure — AC couverts : AC-8, AC-9, AC-10, AC-11 — TDD : oui
 
 ## Risques et points d'attention
 <!-- - risque : parade -->
