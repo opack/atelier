@@ -41,3 +41,20 @@ Traitement d'un point, la cellule commence par l'un de ces mots-clés : corrigé
 | RD7. En-têtes des modules `conventions` muets sur `check-commits`, message « branche par défaut inconnue » en double, constantes de test recopiées | plugins/atelier/lib/cli/conventions.mjs:1 | exception acceptée (Didier : aucun effet à l'usage ; les en-têtes seront repris avec `reserves-id` en tranche 3) |
 
 - Bilan de la revue : aucun bloquant ; tranche conforme aux AC-7 à AC-10 et au volet check-commits d'AC-3 ; RD1 et RD2 de la tranche 1 réglés.
+
+## Revue 1 : tranche 3 : 2026-12-01
+- Commit revu : e9429f4
+- Base : 28d7889 (slice_base)
+
+### Bloquant
+| Point | Fichier | Traitement |
+|---|---|---|
+| Aucun | | |
+
+### À discuter
+| Point | Fichier | Traitement |
+|---|---|---|
+| RD8. Import de `helpers.mjs` au milieu de `conventions.test.mjs`, en-tête du fichier muet sur `reserves-id` | plugins/atelier/test/conventions.test.mjs:207 | corrigé (2e73710) : tests rouverts et regelés (4cecc93) |
+| RD9. `subjectIdentifier` recompile l'expression à chaque sujet et ne lit que le premier `<ID>` d'un modèle qui en a deux | plugins/atelier/lib/conventions.mjs:156 | exception acceptée (Didier : coût de quelques dizaines de ms invisible ; un sujet à deux `<ID>` différents est déjà non conforme et atelier n'en produit jamais) |
+
+- Bilan de la revue : aucun bloquant ; tranche conforme à AC-11 et AC-17 ; en-têtes des modules `conventions` repris (RD7 de la tranche 2).
