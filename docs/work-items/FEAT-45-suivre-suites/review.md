@@ -125,3 +125,24 @@ Traitement d'un point, la cellule commence par l'un de ces mots-clés : corrigé
 | Aucun | | |
 
 - Bilan de la revue : RD9 à RD11 vérifiés et réglés, rien de neuf. Idée : la majuscule « La garde » de REF-41 n'est pas citée dans la liste des retouches (cosmétique).
+
+## Revue 3 : tranche 4 : 2026-12-01
+- Commit revu : 020d29b
+- Base : 0aa5d53 (slice_base)
+- Portée : tranches 4 et 5 fusionnées (f20708d) ; nouveautés depuis e01ce5c (tests des textes, textes, site, README, version 0.16.0)
+
+### Bloquant
+| Point | Fichier | Traitement |
+|---|---|---|
+| Aucun | | |
+
+### À discuter
+| Point | Fichier | Traitement |
+|---|---|---|
+| RD12. Le commit qui ferme la suite d'un autre chantier contredit la règle « chaque commit porte [<ID>] » | plugins/atelier/skills/close/SKILL.md:21 | corrigé (1a8879b) : dispense dans close, review et reviewer, et sur la page Clôture |
+| RD13. Aucune note de mise à jour vers 0.16 pour les projets existants | site/projet/installation.md:74 | corrigé (1a8879b) : section « Mise à jour vers 0.16 » dans installation et configuration |
+| RD14. Pages restées à l'ancien comportement (/atelier:new sans suites, rel_origin « trace ») | site/reference/commandes.md:10 | corrigé (1a8879b) : commandes, intention, README |
+| RD15. La consigne SPIKE parle de « la suite » au sens de prochaine étape | plugins/atelier/skills/close/SKILL.md:31 | corrigé (1a8879b) : chantier à ouvrir écrit en suite Fn (skill close, types.md) |
+| RD16. Libellés imprécis (initiale de F, « suites ouvertes », « suite abandonnée ») | site/reference/nomenclature.md:20 | corrigé (1a8879b) |
+
+- Bilan de la revue : aucun bloquant, 787/787 verts, textes conformes au code. Idées : AC-8 amendé pour exclure lib/ et les tests (d0b309f) ; « ou si » du README corrigé ; `<ID>` du template de fermeture laissé générique ; tests de la doc des suites répartis entre docs.test.mjs (AC-10) et docs-follow-ups.test.mjs (AC-8).
