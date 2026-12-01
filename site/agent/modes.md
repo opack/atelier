@@ -18,7 +18,7 @@ Tous les moments d’un chantier ne demandent pas le même agent.
 
 ## Les sous-agents d’atelier
 
-Les étapes coûteuses et sans dialogue sont confiées à des sous-agents dont atelier règle le modèle et l’effort. Les étapes où vous dialoguez avec l’agent (`new`, `amend`, `plan`, `write-tests`…) gardent le modèle de votre session : pour `/atelier:plan`, l’alias `opusplan` (Opus en mode plan, Sonnet ensuite) applique le tableau sans réglage.
+Les étapes coûteuses et sans dialogue sont confiées à des sous-agents dont atelier règle le modèle et l’effort. `/atelier:plan` confie la conception au sous-agent `planner`, puis dialogue avec vous sur sa proposition. Les autres étapes où vous dialoguez avec l’agent (`new`, `amend`, `write-tests`…) gardent le modèle de votre session.
 
 Valeurs recommandées de la version installée :
 
@@ -28,10 +28,11 @@ Valeurs recommandées de la version installée :
 | `overfit-checker` | `/atelier:build` | `opus` | `medium` |
 | `reviewer` | `/atelier:review` | `opus` | `high` |
 | `spec-critic` | `/atelier:sign` | `opus` | `high` |
+| `planner` | `/atelier:plan` | `opus` | `high` |
 
 Pour chaque sous-agent, le modèle et l’effort se résolvent séparément, du plus fort au plus faible :
 
-1. **l’argument de la commande**, pour cet appel : `/atelier:build opus`, `/atelier:review medium`, `/atelier:build opus high` ;
+1. **l’argument de la commande**, pour cet appel : `/atelier:build opus`, `/atelier:review medium`, `/atelier:plan opus`, `/atelier:build opus high` ;
 2. **votre option**, réglée une fois pour tous vos projets avec `/plugin configure atelier` (`implementer_model`, `reviewer_effort`…). Une option laissée sur `recommandé (…)` (ou vide) suit la valeur recommandée de la version installée.
 3. **la valeur recommandée** du tableau.
 

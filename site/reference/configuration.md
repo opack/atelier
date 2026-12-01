@@ -128,6 +128,8 @@ Ce sont des **options du plugin**, réglées par `/plugin configure atelier` et 
 | `reviewer_effort` | `recommandé (…)`, `low`, `medium`, `high`, `xhigh`, `max` |
 | `spec_critic_model` | `recommandé (…)`, `sonnet`, `opus`, `haiku`, `fable` |
 | `spec_critic_effort` | `recommandé (…)`, `low`, `medium`, `high`, `xhigh`, `max` |
+| `planner_model` | `recommandé (…)`, `sonnet`, `opus`, `haiku`, `fable` |
+| `planner_effort` | `recommandé (…)`, `low`, `medium`, `high`, `xhigh`, `max` |
 
 Les valeurs recommandées de la version installée sont dans [Modes de travail](../agent/modes). `recommandé (…)` suit toujours celles de la version installée ; la parenthèse montre celle du jour où vous avez enregistré la configuration, et la valeur réellement utilisée est annoncée à chaque lancement. Choisir une autre valeur de la liste la fige.
 

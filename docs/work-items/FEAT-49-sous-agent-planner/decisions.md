@@ -23,3 +23,9 @@ Une décision qui dépasse le chantier (choix de lib, convention, architecture) 
 - Contexte : plan.
 - Écarté : séparer le planner de sa doc en deux tranches TDD, parce que la seconde aurait exigé de rouvrir le test figé `opusplan`.
 - Conséquence : la version monte en tranche 2, la dernière.
+
+## 2026-12-01 : points du contrôle de surapprentissage, tranche 1
+- OD1, OD2 corrigés (tranche en cours lue dans `workItem.slice` ; `tdd` de la spec comme valeur par défaut du planner).
+- OD3 corrigé : les critères de conception ne vivent que dans `agents/planner.md` ; `/atelier:plan` présente la proposition telle quelle, son avis à part. Écarté : garder deux copies, parce qu'elles divergent.
+- OD4 écarté : renforcer les tests de relance et de lancement demanderait une réouverture ; l'implémentation est juste et la revue ligne à ligne de la skill couvre le risque.
+- `plan/SKILL.md` : résolution du modèle en §2 (comme `sign`), étapes renumérotées 3 Concevoir, 4 Proposer, 5 Écrire.
