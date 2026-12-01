@@ -90,3 +90,38 @@ Traitement d'un point, la cellule commence par l'un de ces mots-clés : corrigé
 | Aucun | | |
 
 - Bilan de la revue : RD7 vérifié et réglé, comportement inchangé, 712/712 verts. Idées : une variante de followUpReferencesOf qui prend un seul en-tête éviterait l'entrée factice de citedFollowUps ; followUpCiters n'a pas de test pur (couvert par les tests d'AC-5).
+
+## Revue 1 : tranche 4 : 2026-12-01
+- Commit revu : c1164de
+- Base : 0aa5d53 (slice_base)
+
+### Bloquant
+| Point | Fichier | Traitement |
+|---|---|---|
+| Aucun | | |
+
+### À discuter
+| Point | Fichier | Traitement |
+|---|---|---|
+| RD9. REF-16 : les suites F1 à F3 ont perdu les étiquettes D1, D2 et D6 que son verdict et le bilan de REF-29 citent | docs/work-items/REF-16-tests-par-domaine/report.md:47 | corrigé (e01ce5c) : `F1 : (D1)`, `F2 : (D2)`, `F3 : (D6)` |
+| RD10. L'exception de la migration dans decisions.md affirme un texte inchangé alors que des retouches de forme ont été faites | docs/work-items/FEAT-45-suivre-suites/decisions.md:57 | corrigé (e01ce5c) : retouches listées, texte d'origine rendu au ménage de FEAT-21 et FEAT-27 |
+| RD11. Scission de `test/helpers.mjs` faite dans la fusion 4dd4bcc sans trace | plugins/atelier/test/helpers-source.mjs:1 | corrigé (e01ce5c) : entrée de decisions.md, FEAT-46/F1 reste ouverte |
+
+- Bilan de la revue : aucun bloquant, 777/777 verts, migration fidèle au tableau validé, aucun renvoi cassé. Idées : la phrase OD18 de la tranche 3 était fausse (corrigée dans decisions.md) ; seuil `>= 35` du test pour 36 bilans ; spec et plan disent « 31 bilans » (expliqué dans decisions.md) ; libellé « Suites des bilans (F1) » de FEAT-35/F8 ambigu (texte historique) ; apostrophes typographiques dans les lignes ajoutées.
+
+## Revue 2 : tranche 4 : 2026-12-01
+- Commit revu : e01ce5c
+- Base : 0aa5d53 (slice_base)
+- Corrections depuis la revue 1 : e01ce5c
+
+### Bloquant
+| Point | Fichier | Traitement |
+|---|---|---|
+| Aucun | | |
+
+### À discuter
+| Point | Fichier | Traitement |
+|---|---|---|
+| Aucun | | |
+
+- Bilan de la revue : RD9 à RD11 vérifiés et réglés, rien de neuf. Idée : la majuscule « La garde » de REF-41 n'est pas citée dans la liste des retouches (cosmétique).
