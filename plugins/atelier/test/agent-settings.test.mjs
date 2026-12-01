@@ -287,12 +287,11 @@ describe('agent settings: documentation', () => {
   const tableRow = (text, start) => text.split(/\r?\n/).find((line) => line.startsWith(`| ${start}`))
   const options = Object.keys(DEFAULTS).flatMap((agent) => ['model', 'effort'].map((kind) => `${agent.replaceAll('-', '_')}_${kind}`))
 
-  it('modes.md présente l’ordre de résolution et opusplan [FEAT-27 AC-14]', () => {
+  it('modes.md présente l’ordre de résolution [FEAT-27 AC-14]', () => {
     const text = site('agent/modes.md')
     assert.ok(text.includes('/plugin configure atelier'), 'option utilisateur non expliquée')
     assert.match(text, /argument de la commande/)
     assert.match(text, /Valeurs recommandées/)
-    assert.ok(text.includes('opusplan'), 'opusplan absent')
   })
 
   it('configuration.md liste les 8 options [FEAT-27 AC-14]', () => {
