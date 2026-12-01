@@ -180,3 +180,23 @@ Traitement d'un point, la cellule commence par l'un de ces mots-clés : corrigé
 | Aucun | | |
 
 - Bilan de la revue : RD17 vérifié et réglé, rien de neuf.
+
+## Revue 1 : chantier : 2026-12-01
+- Commit revu : 6056749
+- Base : d1a9a55 (merge-base avec origin/main)
+
+### Bloquant
+| Point | Fichier | Traitement |
+|---|---|---|
+| Aucun | | |
+
+### À discuter
+| Point | Fichier | Traitement |
+|---|---|---|
+| RD18. Deux fusions de origin/main sans `[FEAT-45]` (4a2f4d0, b9b51c8) | 4a2f4d0 | exception acceptée (Didier : fusions faites avant l'application de la règle sur cette branche, sans conflit, sans contenu propre) |
+| RD19. Le défaut « tranche vide » existe déjà en suite TEC-37/F1 | docs/work-items/FEAT-45-suivre-suites/decisions.md:69 | reporté (bilan, dette assumée qui renvoie à TEC-37/F1 et FIX-48 ; FIX-48 prévenu de citer TEC-37/F1) |
+| RD20. Titre du journal de décisions resté au gabarit | docs/work-items/FEAT-45-suivre-suites/decisions.md:1 | corrigé (6c675cc) |
+| RD21. Lecture de `report.md` de l'arbre courant recopiée dans close.mjs, follow-ups.mjs et relations.mjs de lib/cli | plugins/atelier/lib/cli/close.mjs:50 | reporté (bilan, F1) |
+| RD22. Valeur par défaut `reports = new Map()` de `relationProblems` jamais utilisée | plugins/atelier/lib/relations.mjs:168 | reporté (bilan, F1) |
+
+- Bilan de la revue : aucun bloquant, 787/787 verts, AC-1 à AC-10 couverts, architecture OK. Idées : check-spec accepte une référence vers une suite d'un chantier pas encore done ou déjà fermée ; « bilan clos le » vide si done_at manque ; le test d'AC-9 contrôle les fermetures de tout le dépôt (utile, à dire au bilan) ; hasUnclosedComment réutilisable pour FIX-22/F1 ; titres de section numérotés lus deux fois (spec.mjs, follow-ups.mjs).
