@@ -2,12 +2,12 @@
 id: FEAT-49
 type: FEAT
 title: Sous-agent planner et site recentré sur la méthode
-status: draft
+status: signed
 tdd: yes
 branch: feat/FEAT-49-sous-agent-planner
 created_at: 2026-12-01
-signed_by:
-signed_at:
+signed_by: Opack
+signed_at: 2026-12-01
 ---
 
 # FEAT-49 Sous-agent planner et site recentré sur la méthode
