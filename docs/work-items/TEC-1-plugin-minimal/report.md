@@ -47,16 +47,20 @@ Essai de bout en bout, 2026-11-19 (hooks appelés avec les entrées JSON de Clau
 - `/atelier:slice` : remplacée par `/atelier:build`.
 - Protéger `.claude/settings*.json` : `/atelier:init` et les réglages du projet ont besoin d'y écrire.
 
-## 6. Dette et suites
-- Essai réel sur envo-admin, après TEC-2 ; corrections éventuelles dans de nouveaux chantiers.
+## 6. Dette assumée
 - `npm run version:patch` avant la fusion.
-- Délai du hook de fin (600 s) dépassable par plusieurs contrôles de `checkTimeoutSeconds` chacun : faire de `checkTimeoutSeconds` un budget total, ou le borner dans `/atelier:init`.
-- Frontière `core.mjs` / `cli.mjs` imparfaite : filtrage des tests modifiés et détection `isSpec` dans `cli.mjs` ; `core.mjs` lit encore le disque et git (`readChantier`, `collectUsedIdentifiers`, `findProjectRoot`).
 - macOS : `path.relative` reste sensible à la casse, un `file_path` de casse différente du dossier projet est vu hors du projet.
 - Détails : plage de caractères combinants écrite en littéral (`core.mjs`, `normalize`), résumé dupliqué entre `hookSessionStart` et `commandStatus`, `reopen-tests` ne vérifie pas `tdd: yes`.
-- TEC-2 : mettre à jour la documentation de la méthode (hooks, limites, TDD, `build`).
 
-## 7. Verdict de revue
+## 7. Suites
+- F1 : Essai réel sur envo-admin, après TEC-2 ; corrections éventuelles dans de nouveaux chantiers.
+- F2 : Délai du hook de fin (600 s) dépassable par plusieurs contrôles de `checkTimeoutSeconds` chacun : faire de `checkTimeoutSeconds` un budget total, ou le borner dans `/atelier:init`.
+- F3 : Frontière `core.mjs` / `cli.mjs` imparfaite : filtrage des tests modifiés et détection `isSpec` dans `cli.mjs` ; `core.mjs` lit encore le disque et git (`readChantier`, `collectUsedIdentifiers`, `findProjectRoot`).
+  - faite le 2026-11-24 : par REF-29
+- F4 : TEC-2 : mettre à jour la documentation de la méthode (hooks, limites, TDD, `build`).
+  - faite le 2026-11-20 : par TEC-2
+
+## 8. Verdict de revue
 Revue indépendante (sous-agent `reviewer`) : aucun point bloquant ; 11 points à discuter.
 - Corrigés (commit `2523e3b`) : chemins git non ASCII (`-z`), édition de spec invérifiable refusée, `sign` limité au brouillon et `set-status signed` retiré, contrôles non relancés sur un état connu rouge, hooks qui refusent ou signalent en cas d'erreur, `.atelier/**` retiré des chemins libres.
 - Traité dans la spec : `.claude/settings*.json` ajouté aux limites connues (§5).

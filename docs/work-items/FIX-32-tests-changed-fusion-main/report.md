@@ -42,13 +42,16 @@ Un amendement (2026-11-25) : lecture par lignes, CA-6 inversé, CA-8 ajouté. D�
 - Spec signée telle quelle (diff net limité aux fichiers touchés) : ne débloquait pas FIX-20 ; chaque conflit sur un test partagé aurait exigé de rouvrir puis regeler les tests, avec un commit de test factice.
 - Repli pour git < 2.36 : hors cible, décision de Didier (OD1 écarté).
 
-## 6. Dette et suites
+## 6. Dette assumée
 - Une ligne figée que `main` modifie ou retire dans un fichier que le chantier a aussi touché le fait signaler ; recours : rouvrir les tests (message du hook).
 - Une ligne ajoutée par le chantier identique à une ligne du côté fusionné (accolade, ligne vide) passe inaperçue.
 - Pas de test unitaire de `testFilesChangedByChantier` (couverte de bout en bout, RD1).
-- Le repli git ancien de `codeLogArguments` (FIX-28) : retrait demandé par Didier dans un chantier à part.
 
-## 7. Verdict de revue
+## 7. Suites
+- F1 : Le repli git ancien de `codeLogArguments` (FIX-28) : retrait demandé par Didier dans un chantier à part.
+  - faite le 2026-11-25 : par TEC-33
+
+## 8. Verdict de revue
 Deux revues (chantier à tranche unique, base 67ca088) : revue 1 (commit dc48891), RD1 et RD2 ; revue 2 (commit d29fcc9), RD1 et RD2 confirmés, RD3. Aucun bloquant. Vérification de surapprentissage : OD1 écarté, OD2 corrigé, OD3 test ajouté (decisions.md).
 
 | Point | Traitement |

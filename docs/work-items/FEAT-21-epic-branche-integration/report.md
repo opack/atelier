@@ -48,14 +48,16 @@ Un EPIC peut déclarer `integration_branch: yes` : sa branche `epic/<ID>-<slug>`
 - Exiger `[<EPIC-ID>]` sur les fusions d'enfants (messages de PR non maîtrisés) et `--no-merges` (ne vérifierait plus la fusion de main) : dispense des fusions d'enfants à la place.
 - `git pull` pour synchroniser une branche d'intégration divergente : rebase avec `pull.rebase=true` (RD7) ; fusion explicite à la place.
 
-## 6. Dette et suites
-- Aucun test ne couvre le parcours `set-reviewed` puis `close-check` d'un EPIC à l'option de bout en bout (vérifié à la main, idée de la revue du chantier).
+## 6. Dette assumée
 - Les tests de CA-12 ne vérifient que des mots-clés (OD13, accepté).
 - Le message de divergence de `integrationRefChoice` laisse l'ID de l'EPIC en gabarit (confort, revue 4 de la tranche 4).
-- Branche distante orpheline `feat/FEAT-20-epic-branche-integration` à supprimer à la main.
-- Relire le cadre pointeur d'EPIC-14 maintenant que l'option existe.
+- Branche distante orpheline `feat/FEAT-20-epic-branche-integration` supprimée (elle n’existe plus).
 
-## 7. Verdict de revue
+## 7. Suites
+- F1 : Aucun test ne couvre le parcours `set-reviewed` puis `close-check` d'un EPIC à l'option de bout en bout (vérifié à la main, idée de la revue du chantier).
+- F2 : Relire le cadre pointeur d'EPIC-14 maintenant que l'option existe.
+
+## 8. Verdict de revue
 Revues de tranche : tranche 1 (1 revue, aucun point), tranche 2 (2 revues), tranche 3 (2 revues), tranche 4 (4 revues) ; revue du chantier (3 revues, la dernière pour la version). Vérifications de surapprentissage : OD1 à OD6 (tranches 1 à 3) et OB1, OB2, OD7 à OD13 (tranche 4), voir `decisions.md`.
 
 | Point | Traitement |

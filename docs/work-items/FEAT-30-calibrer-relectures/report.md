@@ -48,15 +48,16 @@ Les trois relecteurs (`spec-critic`, `overfit-checker`, `reviewer`) donnent dés
 - Bilan réservé aux points à discuter (première version de la spec, SD3) : les bloquants sont ceux qui imposent les corrections les plus lourdes.
 - Mention « (relance) » dans les titres de `revue.md` : remplacée par la numérotation des revues, plus claire (RD6).
 
-## 6. Dette et suites
-<!-- Ce qui reste à faire, raccourcis assumés, chantiers à ouvrir. -->
-
+## 6. Dette assumée
 - Mesurer l'effet au fil des prochains chantiers : part des points à discuter corrigés et nombre de revues par portée, à comparer avec TEC-15 (26 points corrigés sur 28) et REF-29. Sur FEAT-30 lui-même : 6 points à discuter, tous à une ligne, chaque portée convergée dès la revue 2 (revue 3 pour le chantier, à cause d'un changement de convention demandé).
 - Les sessions sur ce dépôt utilisent le plugin de `main` : les nouvelles règles ne s'appliquent qu'après fusion et mise à jour du plugin installé (sur ce chantier, elles ont été passées à la main au reviewer).
 - Idée non retenue (revue 3 du chantier) : aligner les titres `Revue : …` des fixtures des tests `review-points-*` sur la numérotation, sans effet fonctionnel.
 - Version du plugin montée en 0.5.0 (comportement des relecteurs modifié) ; FEAT-27 visera 0.6.0 si besoin.
 
-## 7. Verdict de revue
+## 7. Suites
+Aucune.
+
+## 8. Verdict de revue
 <!-- Repris de revue.md : revues de tranche et du chantier, puis un point par identifiant (RB1, RD1…) avec son traitement final, exceptions acceptées comprises. -->
 
 Tranche 1 : revue 1 (RD1, RD2), revue 2 sans point. Tranche 2 : revue 1 (RD3, RD4), revue 2 sans point. Chantier : revue 1 (RD5, RD6), revues 2 à 4 sans point (revue 4 : version 0.5.0). Aucun bloquant.

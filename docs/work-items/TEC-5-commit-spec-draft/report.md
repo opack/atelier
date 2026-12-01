@@ -39,14 +39,17 @@
 - Hook ou commande `atelier` qui commiterait à la place du skill.
 - Anticiper ici le cas « branche imposée » dans `new` §3 (D1) : laissé à TEC-6.
 
-## 6. Dette et suites
-- **TEC-6** (`tec/TEC-6-chantier-hors-branche`) : reconnaître le chantier actif sur une branche sans identifiant ; s'appuie sur le commit `spec draft` systématique livré ici. Tant qu'il n'est pas fusionné, le cas « branche imposée » de `new` §7 n'est pas atteint en suivant `new` §3 à la lettre.
+## 6. Dette assumée
 - Course `fetch`/`push` : un doublon d'identifiant reste possible et ne se voit que dans l'historique.
 - Numéros consommés définitivement par tout brouillon poussé (déjà le cas de TEC-4).
 - V-1 ne vérifie qu'un seul des six champs réservés (`status`) avec un brouillon commité. Le risque est faible, la liste des champs étant commune à tous les cas, mais il reste un trou dans la couverture.
 - Le comportement des skills (push, choix du remote) n'est vérifié que par relecture : aucun test automatisé possible sans exécuter le skill.
 
-## 7. Verdict de revue
+## 7. Suites
+- F1 : TEC-6 (`tec/TEC-6-chantier-hors-branche`) : reconnaître le chantier actif sur une branche sans identifiant ; s'appuie sur le commit `spec draft` systématique livré ici. Tant qu'il n'est pas fusionné, le cas « branche imposée » de `new` §7 n'est pas atteint en suivant `new` §3 à la lettre.
+  - faite le 2026-11-20 : par TEC-6
+
+## 8. Verdict de revue
 3 tours (commits revus 7cc633e, 1d1d401, 891520b ; base 4081cf2).
 - Bloquant : B1 (push du brouillon sur la branche par défaut) corrigé en 998d8f6, spec amendée en 891520b.
 - À discuter : D2, D3, D4 corrigés (998d8f6) ; écart spec/skills du tour 2 traité par amendement (891520b) ; D1 (laissé à TEC-6) et D6 (version 0.2.1 demandée) écartés par l'utilisateur.

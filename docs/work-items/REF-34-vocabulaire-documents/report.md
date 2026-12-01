@@ -40,18 +40,23 @@ Les termes français que le code lit ou écrit dans les documents d'un chantier 
 - Exporter `POINT_TABLES`, `POINT_COLUMNS` et `TREATMENTS` pour CA-3 : écarté, parce que des tests de comportement prouvent la même chose sans élargir l'interface.
 - `(?![\p{L}\p{N}_])` à la place de `\b` : écarté, parce que cela change des cas limites, ce qu'un REF n'a pas le droit de faire.
 
-## 6. Dette et suites
-- Limites connues du test de CA-2, toutes à reprendre avec la pseudo-langue d'EPIC-14 :
+## 6. Dette assumée
+Aucune.
+
+## 7. Suites
+- F1 : Limites connues du test de CA-2, toutes à reprendre avec la pseudo-langue d'EPIC-14 :
   - un terme dans l'argument chaîne de `new RegExp` n'est signalé que s'il est la chaîne entière, un titre ou une citation (RD18, exception acceptée) ;
   - les citations composées (« TDD : oui ») ne sont pas couvertes ;
   - un `/` après `}` ou `)` est lu comme une division.
-- `\b` après un terme qui finit par une lettre accentuée (« sí ») ne trouve pas de frontière. À traiter dans le premier chantier multilingue d'EPIC-14.
-- Les identifiants `CA-n`, `RB`, `RD` restent neutres, hors vocabulaire. TEC-37 (CA→AC) s'en occupe.
-- Le lot 3 d'EPIC-17 ajoutera les sections de critères TEC et REF au vocabulaire. Le test de CA-2 l'y obligera.
-- Le test d'`escapeRegExp` peut être déplacé de `vocabulary.test.mjs` vers `common.test.mjs` (RD3), maintenant que la preuve de CA-1 est faite.
-- Le futur FEAT des suites des bilans doit passer par `VOCABULARY` pour les titres qu'il lit.
+- F2 : `\b` après un terme qui finit par une lettre accentuée (« sí ») ne trouve pas de frontière. À traiter dans le premier chantier multilingue d'EPIC-14.
+- F3 : Les identifiants `CA-n`, `RB`, `RD` restent neutres, hors vocabulaire. TEC-37 (CA→AC) s'en occupe.
+  - faite le 2026-11-28 : par TEC-37
+- F4 : Le lot 3 d'EPIC-17 ajoutera les sections de critères TEC et REF au vocabulaire. Le test de CA-2 l'y obligera.
+  - faite le 2026-11-29 : par FIX-42
+- F5 : Le test d'`escapeRegExp` peut être déplacé de `vocabulary.test.mjs` vers `common.test.mjs` (RD3), maintenant que la preuve de CA-1 est faite.
+- F6 : Le futur FEAT des suites des bilans doit passer par `VOCABULARY` pour les titres qu'il lit.
 
-## 7. Verdict de revue
+## 8. Verdict de revue
 Revues : tranche 1 (3 revues), tranche 2 (2), tranche 3 (2), chantier (1). Le seul bloquant (RB1) a été corrigé. Le comportement est identique sur 263 comparaisons entre l'ancien et le nouveau module dans la revue du chantier. Avant le chantier, la règle de CA-2 signalait 68 termes en dur.
 
 | Point | Traitement |

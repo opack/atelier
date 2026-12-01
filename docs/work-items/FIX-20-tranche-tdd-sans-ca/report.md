@@ -51,14 +51,17 @@ Le TDD ne se décide plus seulement pour tout le chantier : le `tdd` de la spec 
 - Lire le TDD dans `plan.md` à chaque décision : un agent bloqué en tests d'abord en sortirait en éditant le plan.
 - `set-tdd no` qui viderait `tests_commit` (OB2) : permettrait de quitter le TDD en abandonnant des tests figés.
 
-## 6. Dette et suites
-- **Garde technique des tests figés en tranche « TDD : non »** (RD14) : pendant une telle tranche et pendant la revue du chantier qui la suit, aucun gel ne protège les tests des tranches précédentes, seule la revue. Piste : contrôler leurs lignes au `set-reviewed` d'une tranche sans TDD. Chantier à ouvrir.
-- **Messages du modèle `single`** (RD15) : un chantier `tdd: yes` dont l'unique tranche est « TDD : non » reçoit « ne suit pas le TDD (tdd: yes) » de `reopen-tests` et « sans TDD pour ce chantier » en prochaine étape. Messages seulement, aucune garde.
-- **`review-ids` et `close-check` divergent** sur un point dont la dernière occurrence est « reporté (tranche N) » : `review-ids` le dit fermé, `close-check` le refuse. Constaté à la clôture de ce chantier.
-- Spec de FEAT-4 : commentaire HTML jamais refermé qui avale CA-6 à CA-8 (idée restante de FIX-22 : le signaler dans `check-spec`).
-- TEC-15 peut, une fois FIX-20 fusionné, déclarer sa tranche documentaire « TDD : non » (`atelier set-tdd no <raison>`) au lieu de son CA-19.
+## 6. Dette assumée
+- Spec de FEAT-4 : commentaire HTML jamais refermé qui avale CA-6 à CA-8 (idée restante de FIX-22 : le signaler dans `check-spec`) ; suivi par FIX-22/F1.
 
-## 7. Verdict de revue
+## 7. Suites
+- F1 : Garde technique des tests figés en tranche « TDD : non » (RD14) : pendant une telle tranche et pendant la revue du chantier qui la suit, aucun gel ne protège les tests des tranches précédentes, seule la revue. Piste : contrôler leurs lignes au `set-reviewed` d'une tranche sans TDD. Chantier à ouvrir.
+- F2 : Messages du modèle `single` (RD15) : un chantier `tdd: yes` dont l'unique tranche est « TDD : non » reçoit « ne suit pas le TDD (tdd: yes) » de `reopen-tests` et « sans TDD pour ce chantier » en prochaine étape. Messages seulement, aucune garde.
+- F3 : `review-ids` et `close-check` divergent sur un point dont la dernière occurrence est « reporté (tranche N) » : `review-ids` le dit fermé, `close-check` le refuse. Constaté à la clôture de ce chantier.
+- F4 : TEC-15 peut, une fois FIX-20 fusionné, déclarer sa tranche documentaire « TDD : non » (`atelier set-tdd no <raison>`) au lieu de son CA-19.
+  - écartée le 2026-11-25 : TEC-15 a gardé son CA-19
+
+## 8. Verdict de revue
 Revues : tranches 1 à 6 (une par tranche, relance après corrections pour la tranche 6) et revue du chantier (relancée deux fois après corrections), consignées dans `revue.md`. Aucun bloquant (RB) sur l'ensemble du chantier. Points de surapprentissage (OB / OD) traités dans `decisions.md`.
 
 | Point | Traitement |

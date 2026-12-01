@@ -44,12 +44,15 @@ Tous les tests sont dans `plugins/atelier/test/merged-code.test.mjs`.
 - Exclusion décidée par le nom de la branche courante, ou par « HEAD ancêtre de main » : ne couvre pas une branche fusionnée puis reprise (OD2).
 - Garde-fou sur les sujets `[<ID>]` pour RD2 : nouveau cycle pour un cas déjà interdit par le process.
 
-## 6. Dette et suites
+## 6. Dette assumée
 - RD2 (limite assumée) : code commité après la revue depuis un autre poste, PR fusionnée avant la clôture, puis `git pull` : ce code peut échapper à la revue obsolète. Documenté dans `limites.md`.
 - Fusion de `main` en avance rapide (branche sans commit propre depuis le début) : repli sur l'ancien calcul, le code de `main` compte.
 - Constaté sur ce chantier (conséquence de SD1 de FIX-26) : après le regel des tests, l'implémentation commitée avant ne compte plus, et `status` renvoyait à `/atelier:build` alors qu'elle était faite.
 
-## 7. Verdict de revue
+## 7. Suites
+Aucune.
+
+## 8. Verdict de revue
 Une revue, chantier à tranche unique (base `94423a3`, commit revu `016d13e` puis documentation `6eb1094` et `28e4296`, revue enregistrée au commit `9075ff4`) : aucun bloquant.
 
 | Point | Traitement |

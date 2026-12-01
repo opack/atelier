@@ -46,13 +46,16 @@ Quand le nom de la branche ne porte pas d'identifiant (branche imposée par une 
 - `git for-each-ref` en un appel pour trouver la base (`decisions.md`).
 - Rebaser la branche sur `main` après la fusion de TEC-5 : aurait réécrit `tests_commit` et les commits de signature ; fusion de `main` choisie.
 
-## 6. Dette et suites
+## 6. Dette assumée
 - Identifiant présent par hasard dans un nom de branche imposé (`users/bob/fix-12-crash`) : lu comme un chantier. Règle antérieure à TEC-6, documentée dans `limites.md` ; à reprendre si cela gêne en pratique (par exemple exiger le format `<type>/<ID>-<slug>` complet).
 - Limites documentées : fusion par squash ou rebase, branches longues, `origin/main` périmé, plusieurs chantiers sur une branche imposée, branche créée depuis une branche de chantier non fusionnée.
 - Réglage `defaultBranch` dans `.claude/atelier.json` : à ajouter seulement si la résolution automatique échoue en pratique.
 - Aucun test automatique ne couvre le texte des skills ; le parcours `/atelier:new` sur une branche imposée n'a été vérifié qu'en rejouant ses commandes.
 
-## 7. Verdict de revue
+## 7. Suites
+Aucune.
+
+## 8. Verdict de revue
 Quatre tours (`revue.md`), commit revu final 1573f09, base ab8398c.
 - Tour 1 (a18d712) : aucun bloquant ; `git log` borné, doublon `gitOutput` supprimé, coût git dans la spec, V-7 à V-9 ajoutés, TEC-5 intégré par fusion, commit 638d78a hors convention écarté.
 - Tour 2 (e3436b8) : un bloquant (`set-tdd` avant le commit du brouillon sur une branche imposée), traité par amendement, V-10 et correction du skill.

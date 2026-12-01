@@ -28,10 +28,13 @@ La façade `lib/core.mjs` (83 lignes de réexports gardées par REF-29 pour les 
 - Garder la puce « Les tests importent par noms les modules de domaine » (RD1) : rien ne la vérifiait.
 - Une règle « pas de fichier `lib/core.mjs` » : sans objet, voir §3.
 
-## 6. Dette et suites
+## 6. Dette assumée
 Aucune. Le processus a dévié sur un point, sans conséquence sur le code : la spec a été signée sans relecture `spec-critic` ; la revue 1 a donc vérifié aussi le périmètre de la spec (aucune autre mention de `core.mjs` hors des documents des chantiers clos).
 
-## 7. Verdict de revue
+## 7. Suites
+Aucune.
+
+## 8. Verdict de revue
 Revue 1 (bd8032c, base 971c3a6) : aucun bloquant, RD1. Revue 2 (30d7124, relance après 544caf7) : aucun point. Revue enregistrée au commit bbd7e13.
 
 | Point | Traitement |

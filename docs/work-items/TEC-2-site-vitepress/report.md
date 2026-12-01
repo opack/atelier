@@ -33,14 +33,17 @@ Un site VitePress (`site/`) présente la méthode atelier : démarrage rapide, f
 - Test de cohérence dans `npm test` : le dépôt racine devrait construire le site.
 - Lister les pages Notion reprises dans la spec : remplacé par le critère « rien de personnel ni de propre à un client ».
 
-## 6. Dette et suites
-- Réduire `README.md` à un résumé qui renvoie au site (chantier à ouvrir).
+## 6. Dette assumée
 - La conformité de la référence au plugin reste une relecture humaine : à refaire à chaque évolution du plugin.
 - Liens externes non vérifiés (trou accepté).
 - Libellé ARIA « Main Navigation » codé en dur dans VitePress, resté en anglais.
-- Le démarrage de session n'affiche pas la phase TDD : FIX possible sur le plugin si on la veut.
 
-## 7. Verdict de revue
+## 7. Suites
+- F1 : Réduire `README.md` à un résumé qui renvoie au site (chantier à ouvrir).
+- F2 : Le démarrage de session n'affiche pas la phase TDD : FIX possible sur le plugin si on la veut.
+  - faite le 2026-11-30 : par FEAT-44 (le bandeau affiche l’étape)
+
+## 8. Verdict de revue
 Revue indépendante : 2 points bloquants (« sept dimensions » au lieu de huit ; phase TDD annoncée au démarrage sans exister), corrigés dans `f6c923f`. Les 10 points à discuter ont tous été traités dans le même commit : workflow durci, sous-commandes `hook-*`, chemins libres, refus de `freeze-tests`, encadré `/atelier:slice` retiré, garde sur les inclusions, libellés français, socle commun « à venir ». Aucune exception.
 - Verdict : accepté
 - Validé par : Opack

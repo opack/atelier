@@ -33,11 +33,13 @@ Sous Windows, PowerShell et cmd lancent désormais `atelier` par `bin/atelier.cm
 - `.gitattributes` : fins de ligne du lanceur et du script Node.
 - `plugins/atelier/test/windows-launcher.test.mjs` : contenu du lanceur et attributs git, vérifiés dans un dépôt temporaire.
 
-## 6. Dette et suites
-- Le dépôt n'a pas de CI de tests (`npm test`) : idée de chantier TEC.
+## 6. Dette assumée
 - Raisons libres contenant `& | < > ^ %` sous PowerShell et cmd : limite connue, documentée.
 
-## 7. Verdict de revue
+## 7. Suites
+- F1 : Le dépôt n'a pas de CI de tests (`npm test`) : idée de chantier TEC.
+
+## 8. Verdict de revue
 Une revue, chantier à tranche unique (base `8c1a799`, commit revu `a04c332`) : aucun point bloquant ni à discuter. Contrôle de surapprentissage : OD1 (CA-4 et CA-5 manuels) traité par les essais consignés en §2, OD2 accepté, OD3 écarté (voir `decisions.md`).
 
 | Point | Traitement |
