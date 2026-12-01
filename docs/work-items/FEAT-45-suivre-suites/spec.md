@@ -8,6 +8,7 @@ created_at: 2026-11-29
 signed_by: Opack
 signed_at: 2026-11-29
 rel_depends_on: FIX-42
+rel_origin: REF-34/F6, FEAT-35/F8
 slice_tdd: yes
 tests_commit: 4920898
 slice: 4
@@ -109,3 +110,4 @@ Cas réels pour la migration : bilans de FIX-20 (cinq suites, dont le commentair
 - 2026-11-30 : tests regelés : 7fb53cf
 - 2026-11-30 : tests rouverts (gel quitté : 7fb53cf) : RD2 (lignes F<n> ou fermeture sans marqueur, bloc de code non refermé), RD3 (message de refus quand seul le bilan est fautif), RD4 (commentaire et export de helpers.mjs)
 - 2026-11-30 : tests regelés : f9b55d8
+- 2026-12-01 : rel_origin cite REF-34/F6 et FEAT-35/F8, parce que FEAT-45 traite ces deux suites et doit les fermer par le mécanisme qu'il crée (OD19, accord de Didier) ; aucun critère touché
