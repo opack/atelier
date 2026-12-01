@@ -89,6 +89,7 @@ Questions si manquant : chaque critère peut-il devenir un test ? Que se passe-t
 - [ ] AC-8 : Étant donné le template `report.md`, quand on le lit, alors il porte les sections « Dette assumée » et « Suites » (format `- F1 : …` en commentaire) à la place de « Dette et suites », et sa consigne FIX garde la section « Suites » ; les skills `close`, `new` et `review` décrivent la section « Suites », l'identifiant `Fn`, sa citation `<ID>/Fn` et, pour `new`, l'appel à `atelier follow-ups` et son repli en cas d'échec ; « Dette et suites » n'apparaît plus dans `plugins/atelier/` ni dans `site/`, hors du code (`lib/`) et des tests du plugin, qui le gardent pour refuser l'ancienne section (AC-7).
 - [ ] AC-9 : Étant donné les bilans de `main` au moment de la migration, quand on les contrôle comme à la clôture (AC-7), alors chacun passe le contrôle ; ce critère ne couvre que l'état de `main` à la migration.
 - [ ] AC-10 : Étant donné le site, quand `docs.test.mjs` s'applique, alors la nomenclature des identifiants a une ligne `F` (suite, bilan, citation `<ID>/Fn`), et la référence des commandes décrit `atelier follow-ups`.
+- [ ] AC-11 : Étant donné des suites ouvertes ou en cours, quand l'utilisateur lance `/atelier:follow-ups [demande]`, alors le skill lance `atelier follow-ups --json` et présente les suites (identifiant complet `<ID>/Fn`, texte, état, date de clôture du chantier d'origine, chantiers qui la traitent), filtrées selon une demande en langage naturel (sujet, chantier d'origine, état) ; pour une suite retenue, il propose d'ouvrir un chantier par `/atelier:new` avec `rel_origin: <ID>/Fn` ; la référence des commandes du site et le README décrivent `/atelier:follow-ups`.
 
 ## 6. Non-fonctionnel
 <!-- Une ligne chacun, ou « N/A » + raison.
@@ -116,3 +117,4 @@ Cas réels pour la migration : bilans de FIX-20 (cinq suites, dont le commentair
 - 2026-12-01 : tests rouverts (gel quitté : 4920898) : tranches 4 et 5 fusionnées : tests des textes et du site (AC-8, AC-10)
 - 2026-12-01 : tests regelés : 1de0c7b
 - 2026-12-01 : AC-8 précise que `lib/` et les tests gardent « Dette et suites », nécessaire au refus de l'ancienne section par AC-7 (idée de la revue 3 de la tranche 4, accord de Didier) ; tests inchangés
+- 2026-12-01 : AC-11 ajouté : commande `/atelier:follow-ups`, pour que l'utilisateur, qui ne lance pas la CLI lui-même, explore les suites à réaliser (choix de Didier après le bilan) ; tests à ajouter, revue du chantier à refaire
