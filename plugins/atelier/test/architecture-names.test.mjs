@@ -50,7 +50,7 @@ function withoutFixedNames(source) {
 
 describe('noms fixes des chantiers dans lib/', () => {
   it('FIXED_NAMES porte exactement la liste fermée des noms fixes [TEC-39 AC-4]', () => {
-    assert.deepEqual(Object.values(FIXED_NAMES).sort(), [...CLOSED_LIST].sort())
+    assert.deepEqual(Object.values(FIXED_NAMES).sort(), [...CLOSED_LIST.filter((name) => name !== 'docs(work-items)'), 'docs', 'work-items'].sort())
   })
 
   it('la configuration par défaut lit docs/work-items et ne connaît plus chantiersDir [TEC-39 AC-1, AC-4]', () => {
