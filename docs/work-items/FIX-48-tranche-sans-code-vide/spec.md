@@ -10,6 +10,8 @@ source: FEAT-45, tranche 4 (migration des bilans refusée par set-reviewed)
 rel_origin: FEAT-45
 signed_by: Opack
 signed_at: 2026-12-01
+tests_commit: 359ae74
+slice: 1
 ---
 
 # FIX-48 Tranche sans code jugée vide
