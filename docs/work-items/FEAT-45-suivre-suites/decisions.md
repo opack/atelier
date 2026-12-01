@@ -1,4 +1,4 @@
-# Décisions : {{ID}} {{TITLE}}
+# Décisions : FEAT-45 Suivre les suites des chantiers
 
 <!-- Une entrée par décision, au moment où elle est prise. Court et brut : c'est un journal.
 Une décision qui dépasse le chantier (choix de lib, convention, architecture) remonte en ADR.
@@ -74,3 +74,7 @@ Une décision qui dépasse le chantier (choix de lib, convention, architecture) 
 - Retenus : OD23 à OD31 corrigés : `close-check` décrit comme contrôlant la seule section « Suites » ; page Clôture complétée (contrôle du bilan, correction du bilan seul puis relance) ; effet de `rel_origin: <ID>/Fn` sur la page des relations ; repli de `new` conforme à la spec (poursuivre sans proposition et le signaler, suites ouvertes seules) ; règles d'un bilan clos écrites (une suite n'est ni renumérotée ni supprimée, on la ferme par un commit `close <ID>/Fn`) ; critère de tri (suite = travail ou vérification, ménage avant la clôture) ; états d'une suite précisés au glossaire (citant abandonné ignoré) ; `follow-ups` : fermetures mal formées en sortie texte seulement ; README et voie rapide FIX mentionnent les suites ; entrée « Suite » du glossaire. Le site parle de « l'ancienne section unique » : le test d'AC-8 y interdit le terme lui-même.
 - Exception à la lettre d'AC-8 : « Dette et suites » reste dans `lib/` (le contrôle de clôture nomme l'ancienne section pour la refuser, AC-7) et dans les tests.
 - Écarté : rouvrir les tests pour vérifier que la consigne FIX du template garde « Verdict de revue » (OD32), parce que le texte est juste et la réouverture coûte plus que le risque : dette assumée du bilan.
+
+## 2026-12-01 : revue du chantier (RD18 à RD22)
+- Contexte : revue 1 du chantier, traitements validés par Didier.
+- Retenus : les fusions 4a2f4d0 et b9b51c8 sans `[FEAT-45]` restent telles quelles, exception acceptée (RD18) ; le défaut « tranche vide » est déjà la suite TEC-37/F1 : pas de nouvelle suite, une ligne de dette assumée qui y renvoie et FIX-48 invité à citer TEC-37/F1, ce qui remplace la suite annoncée dans l'entrée « tranches 4 et 5 fusionnées » (RD19) ; titre du journal corrigé (RD20) ; lecture de `report.md` recopiée dans trois modules `lib/cli/` et valeur par défaut inutile de `relationProblems` reportées en une suite du bilan (RD21, RD22).
