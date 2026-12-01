@@ -10,7 +10,7 @@ source: FEAT-45, tranche 4 (migration des bilans refusée par set-reviewed)
 rel_origin: FEAT-45
 signed_by: Opack
 signed_at: 2026-12-01
-tests_commit: 
+tests_commit: c9dc7f9
 slice: 1
 ---
 
@@ -77,3 +77,4 @@ Aucune donnée à réparer.
 - 2026-12-01 : tests rouverts (gel quitté : 4ad54b1) : amendement OB1 : AC-3 sans le cas README avant le gel, avec le cas regel après implémentation
 - 2026-12-01 : tests regelés : a39c17e
 - 2026-12-01 : tests rouverts (gel quitté : a39c17e) : RD1 : import de helpers.mjs placé au milieu du fichier, à remonter en tête
+- 2026-12-01 : tests regelés : c9dc7f9
