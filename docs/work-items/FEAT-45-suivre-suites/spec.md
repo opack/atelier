@@ -2,7 +2,7 @@
 id: FEAT-45
 type: FEAT
 title: Suivre les suites des chantiers
-status: signed
+status: done
 tdd: yes
 created_at: 2026-11-29
 signed_by: Opack
@@ -16,6 +16,7 @@ slice_base: 6fe86f76b2afe9da1e0c9ce86d17e22fe938aabd
 branch: feat/FEAT-45-suivre-suites
 last_slice: 4
 reviewed_commit: 4768ec288ce344ecc8570baea4e94b555f4f1a9c
+done_at: 2026-12-01
 ---
 
 # FEAT-45 Suivre les suites des chantiers
