@@ -5,7 +5,8 @@ import { readFileSync } from 'node:fs'
 import { dirname, join } from 'node:path'
 import { fileURLToPath } from 'node:url'
 import { DEFAULT_CONFIG, parsePorcelainPaths, toProjectRelativePath } from '../common.mjs'
-import { configFile, ignoresCase, resolveRoots } from './companion-roots.mjs'
+import { configFile } from '../companion.mjs'
+import { ignoresCase, resolveRoots } from './companion-roots.mjs'
 
 // ---------- Project and configuration ----------
 

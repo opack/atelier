@@ -12,8 +12,6 @@ export function ignoresCase() {
   return ['win32', 'darwin'].includes(process.platform)
 }
 
-export { configFile }
-
 function gitText(directory, gitArguments) {
   try {
     return execFileSync('git', gitArguments, { cwd: directory, encoding: 'utf8', stdio: ['ignore', 'pipe', 'ignore'] }).trim()
