@@ -44,7 +44,7 @@ describe('atelier adr accept', () => {
     const paths = JSON.parse(atelierOk(directory, 'adr', 'accept', '0014'))
     commitPaths(directory, paths)
     assert.equal(git(directory, 'status', '--porcelain', '--untracked-files=all'), '', 'le commit des chemins rendus laisse un arbre propre')
-    const committed = git(directory, 'show', '--name-status', '--format=', 'HEAD').split('\n').filter(Boolean).sort()
+    const committed = git(directory, 'show', '--name-status', '--no-renames', '--format=', 'HEAD').split('\n').filter(Boolean).sort()
     assert.deepEqual(committed, [`A\t${adrRoot}/0014-nouvelle.md`, `A\t${adrRoot}/superseded/0003-ancienne.md`, `A\t${decisionsPath}`, `D\t${adrRoot}/0003-ancienne.md`].sort())
   })
 
