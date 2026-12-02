@@ -66,7 +66,7 @@ Règles de contenu :
 - une décision, un compromis : un « et » qui joint deux décisions qu'on pourrait défaire séparément en fait deux ADR ; un « et » qui décrit une seule décision ne compte pas ;
 - au moins deux options écartées, dont le statu quo ;
 - au moins une conséquence négative ;
-- la décision se formule en « doit / ne doit jamais », et ne dit rien que le code n'applique pas.
+- la décision se formule en « doit / ne doit jamais » et énonce la règle voulue ; ce que le code n'applique pas encore n'en est pas retiré et n'est pas écrit dans l'ADR : c'est une suite du chantier qui écrit l'ADR, ou un critère d'un chantier prévu.
 
 Les termes que le code lira (statuts, noms des champs d'en-tête, marqueur de portée de `decisions.md`) entrent dans `VOCABULARY` ; le marqueur se décide dans le FEAT. Les ADR de rattrapage sont écrits dans ce format ; le FEAT aligne le template, le site (`site/projet/contexte.md` parle encore de « dix lignes ») et les contrôles sur ces ADR, sans les réécrire. L'ADR 0001 reste tel quel.
 
@@ -99,3 +99,4 @@ Les termes que le code lira (statuts, noms des champs d'en-tête, marqueur de po
 
 ## Amendements
 <!-- Après signature : une entrée datée par modification de la spec. -->
+- 2026-12-02 : §4, règles de contenu : un ADR énonce la règle voulue, un écart connu du code devient une suite du chantier qui l'écrit, jamais un retrait de la décision ni un contenu de l'ADR (Didier, revue de TEC-51).
