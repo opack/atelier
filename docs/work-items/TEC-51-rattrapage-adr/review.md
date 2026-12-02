@@ -104,3 +104,25 @@ Traitement d'un point, la cellule commence par l'un de ces mots-clés : corrigé
 | RD21. ADR 0002 : « hors tranche 1 d'un chantier en tranches » ambigu | docs/decisions/0002-*.md | corrigé (92f3fdd) |
 
 - Bilan de la revue : RD18 et RD19 vérifiés conformes au code ; aucun bloquant, 2 retouches de formulation corrigées.
+
+## Revue 6 : 2026-12-02
+- Commit revu : c864b8f
+- Base : 47e3637
+- Corrections depuis la revue 5 : 387e50c, 44a0064 (amendement AC-4), 971c3c0 (amendement EPIC-50 §4), c864b8f
+
+### Bloquant
+| Point | Fichier | Traitement |
+|---|---|---|
+| Aucun | | |
+
+### À discuter
+| Point | Fichier | Traitement |
+|---|---|---|
+| RD22. ADR 0008 : incident daté (version en retard) écrit dans l'ADR | docs/decisions/0008-*.md | corrigé (1b4504e) ; l'incident devient la suite F7 du bilan |
+| RD23. ADR 0003 et 0013 : `signed_by` « à corriger à la main », contraire à leur décision | docs/decisions/0003-*.md, 0013-*.md | corrigé (1b4504e) ; le défaut devient la suite F6 du bilan |
+| RD24. ADR 0009 : état du code dans la Décision, « à faire » dans les Conséquences | docs/decisions/0009-*.md | corrigé (1b4504e) |
+| RD25. ADR 0011 : inventaire d'exceptions du code dans l'ADR | docs/decisions/0011-*.md | corrigé (1b4504e) ; lecture des sections « Tour » en suite F8 |
+| RD26. Spec TEC-51 : l'amendement d'EPIC-50 touche son §4, hors du périmètre écrit | docs/work-items/TEC-51-rattrapage-adr/spec.md | spec amendée (e0fecac) |
+| RD27. Identifiants SB/SD de la relecture de spec tracés nulle part | docs/work-items/TEC-51-rattrapage-adr/ | écarté : la relecture de spec n'est pas archivée (décision de Didier du 2026-11-28) ; l'écart avec /atelier:sign est la suite FEAT-35/F6 |
+
+- Bilan de la revue : aucun bloquant ; écarts du code aux ADR listés pour le bilan (suites F2 à F8).
