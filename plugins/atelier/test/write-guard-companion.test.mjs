@@ -327,3 +327,16 @@ describe('safeguards of the write guard (overfit check of slice 3)', () => {
     assert.ok(decision.reason.includes(join(setup.companion, '.claude', 'atelier.json')), decision.reason)
   })
 })
+
+describe('links between the two roots (overfit check of slice 3, second pass)', () => {
+  it('classe un fichier atteint par un lien entre les deux racines selon sa cible [FEAT-52 AC-11, AC-12]', () => {
+    const setup = companionClient({ point: null })
+    mkdirSync(join(setup.project, 'src'))
+    symlinkSync(join(setup.project, 'src'), join(setup.companion, 'lien'))
+    assert.equal(guard(setup, 'Write', join(setup.companion, 'lien', 'app.js')).allowed, false, 'lien du compagnon vers le code du projet')
+    symlinkSync(setup.companion, join(setup.project, 'x'))
+    const configuration = guard(setup, 'Write', join(setup.project, 'x', '.claude', 'atelier.json'))
+    assert.equal(configuration.allowed, false, 'lien du projet vers la configuration du compagnon')
+    assert.match(configuration.reason, /état d’atelier/)
+  })
+})
