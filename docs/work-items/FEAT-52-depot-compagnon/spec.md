@@ -12,7 +12,7 @@ rel_origin: FEAT-47/F4
 signed_by: Opack
 signed_at: 2026-12-02
 slice_tdd: yes
-tests_commit: 
+tests_commit: e00ef18
 slice: 2
 slice_base: ca3b191256d6d9ade71cdcd5a53d7e95835d16a7
 ---
@@ -171,3 +171,4 @@ Questions si manquant : qui peut lire / écrire quoi, et où l'autorisation est-
 - 2026-12-02 : tests regelés : 5ea7b70
 - 2026-12-02 : AC-21 tolère la retouche d'un test figé qui lit un format que la spec change volontairement (le dossier du chantier, absolu dans `status --json` selon AC-2 : test TEC-39 de `identifiers-work-items.test.mjs`), parce qu'AC-2 et AC-21 se contredisaient (choix de Didier, tranche 2).
 - 2026-12-02 : tests rouverts (gel quitté : 5ea7b70) : amendement d'AC-21 : le test TEC-39 lit le dossier du chantier, désormais absolu (AC-2)
+- 2026-12-02 : tests regelés : e00ef18
