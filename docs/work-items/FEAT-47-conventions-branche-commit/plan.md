@@ -19,7 +19,7 @@ Un domaine pur `lib/conventions.mjs` porte tout ce qui touche aux modèles : val
 - `plugins/atelier/templates/process.md` : défauts en clair, remplacés au rendu.
 - `plugins/atelier/skills/{new,use,sign,amend,plan,write-tests,build,review,close,init}/SKILL.md`, `plugins/atelier/agents/reviewer.md` : conventions appliquées par les commandes, `check-commits`, `git merge --no-edit`.
 - `plugins/atelier/test/` : `conventions.test.mjs`, `conventions-commits.test.mjs` (et sous-domaines si besoin), ajouts dans les tests de `identifiers`, `review`, `docs`, `integration`, `architecture-names`.
-- `site/` (pages qui citent les formats, configuration, commandes, limites), `README.md`, `plugins/atelier/.claude-plugin/plugin.json` (0.16.0).
+- `site/` (pages qui citent les formats, configuration, commandes, limites), `README.md`, `plugins/atelier/.claude-plugin/plugin.json` (0.18.0).
 
 ## Tranches
 <!-- Une entrée numérotée de premier niveau par tranche, dans l'ordre : atelier y lit le nombre de tranches.
@@ -31,11 +31,11 @@ Chaque tranche déclare son TDD : une tranche qui n'a rien à tester (doc, site,
 2. Vérification des commits : test d'un sujet contre un modèle (tolérance `Revert` / `fixup!`), `atelier check-commits` (plage depuis la base ou le commit de la spec, fusions exclues, identifiants des chantiers dont `branch:` porte la branche, codes 0, 1 et 2) — AC couverts : AC-7, AC-8, AC-9, AC-10 — TDD : oui
 3. Réservation de l'identifiant : `next-id` lit les sujets au format déclaré, `atelier conventions reserves-id` — AC couverts : AC-11, AC-17 — TDD : oui
 4. Textes de la CLI : indication de commit de `set-reviewed`, section Process rendue (`template process`, `check-process`, formulations `null` dans `VOCABULARY`), message de divergence sans message de commit imposé — AC couverts : AC-12, AC-13, AC-14 — TDD : oui
-5. Skills, reviewer, site, README et version 0.16.0 — AC couverts : AC-15, AC-16 — TDD : non
+5. Skills, reviewer, site, README, dispense des commits de fermeture de suite dans `check-commits` et version 0.18.0 — AC couverts : AC-15, AC-16, AC-18 — TDD : non
 
 ## Risques et points d'attention
 <!-- - risque : parade -->
 - `test/helpers.mjs` est à 400 lignes : les utilitaires git des nouveaux tests (commits aux sujets choisis, chantiers au `branch:` partagé) restent dans les fichiers de test du domaine ; s'ils doivent être partagés, scinder d'abord `helpers.mjs`.
-- Version : montée en 0.16.0 dans la tranche 5, pas après la revue (elle la périmerait).
+- Version : montée dans la tranche 5 (0.18.0), pas après la revue (elle la périmerait).
 - À relire ligne à ligne : la construction de l'expression régulière (échappement, variables adjacentes, `<ID>` exact) et la plage de commits de `check-commits` (branche d'intégration, base introuvable ou divergée).
 - Tranches menées chacune dans son propre fil, l'une après l'autre sur la même branche : chaque fil part de la branche poussée, relance `atelier use FEAT-47` (pointeur local) et utilise la CLI de la branche (`node plugins/atelier/bin/atelier`) tant que le plugin installé est plus ancien.
