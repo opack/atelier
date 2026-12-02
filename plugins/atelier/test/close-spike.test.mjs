@@ -1,8 +1,10 @@
 import assert from 'node:assert/strict'
+import { spawnSync } from 'node:child_process'
 import { writeFileSync } from 'node:fs'
 import { join } from 'node:path'
 import { describe, it } from 'node:test'
 import { assertLine, atelierRun, commit, commitFiles, epicPlan, git, headOf, makeRepository, makeWorkItemsRepository, pointTo, setHeader, writeWorkItem } from './helpers.mjs'
+import { atelierBin, threeSlices } from './helpers.mjs'
 
 // Folder of the ADR read from the configuration, never the default one: the guard must read it there.
 const ADR_DIR = 'notes/adr'
@@ -180,5 +182,87 @@ describe('close of a SPIKE: only its documents are delivered', () => {
       setHeader(directory, id, { reviewed_commit: headOf(directory) })
       accepted(directory, id)
     }
+  })
+})
+
+// Stop hook of the session, run as Claude Code runs it.
+function hookGate(directory) {
+  const result = spawnSync(process.execPath, [atelierBin, 'hook-gate'], {
+    cwd: directory,
+    encoding: 'utf8',
+    input: JSON.stringify({ cwd: directory }),
+    env: { ...process.env, CLAUDE_PROJECT_DIR: directory },
+  })
+  return { status: result.status, output: `${result.stdout ?? ''}${result.stderr ?? ''}` }
+}
+
+const PLAN_PATH = 'docs/work-items/SPIKE-20-x/plan.md'
+const KEPT_TEST = 'kept test\n'
+
+// SPIKE-20 in TDD at the review of the whole work item, on its own branch: the project holds
+// `src/kept.mjs` and `test/kept.test.mjs`; the frozen tests add `test/explore.test.mjs` and change
+// the kept test, the code adds `src/explore.mjs` and changes `src/kept.mjs`; the review is recorded there.
+function reviewedTddSpike() {
+  const directory = spikeRepository({ mainFiles: { 'test/kept.test.mjs': KEPT_TEST } })
+  commitFiles(directory, { 'test/explore.test.mjs': 'explore test\n', 'test/kept.test.mjs': `${KEPT_TEST}spike line\n` }, 'test(explore): [SPIKE-20] add failing tests')
+  const testsCommit = git(directory, 'rev-parse', '--short', 'HEAD').trim()
+  commitFiles(directory, { 'src/explore.mjs': 'export const explore = 1\n', 'src/kept.mjs': 'export const kept = 2\n', [PLAN_PATH]: threeSlices }, 'feat(explore): [SPIKE-20] explore')
+  setHeader(directory, 'SPIKE-20', { tdd: 'yes', slice: 'chantier', last_slice: '3', tests_commit: testsCommit, reviewed_commit: headOf(directory) })
+  return directory
+}
+
+// After the review, everything the exploration changed brought back to the base (added files removed).
+const backToBase = { 'src/explore.mjs': null, 'src/kept.mjs': 'export const kept = 1\n', 'test/explore.test.mjs': null, 'test/kept.test.mjs': KEPT_TEST }
+
+describe('close of a SPIKE: code removed after the review', () => {
+  it('un SPIKE en TDD refusé pour du code à retirer renvoie vers /atelier:close, pas vers /atelier:review (OD5) [FIX-54 AC-1]', () => {
+    const output = refused(reviewedTddSpike(), 'code de l’exploration revu, pas encore retiré')
+    namedAsCode(output, 'src/explore.mjs')
+    assert.match(output, /\/atelier:close/)
+    assert.doesNotMatch(output, /\/atelier:review/)
+  })
+
+  it('ne périme pas la revue, ne signale aucun test figé et ne bloque pas le hook quand le code et les tests sont ramenés à la base [FIX-54 AC-8]', () => {
+    const directory = reviewedTddSpike()
+    commitFiles(directory, backToBase, 'chore(explore): [SPIKE-20] remove exploration code')
+    accepted(directory, 'retrait après la revue')
+    const changed = atelierRun(directory, 'tests-changed')
+    assert.equal(changed.status, 0, changed.output)
+    const hook = hookGate(directory)
+    assert.equal(hook.status, 0, hook.output)
+    assert.doesNotMatch(hook.output, /kept\.test\.mjs|explore\.test\.mjs/)
+  })
+
+  it('périme la revue et signale le test figé modifiés autrement qu’en les ramenant à la base [FIX-54 AC-9]', () => {
+    const directory = reviewedTddSpike()
+    commitFiles(directory, { ...backToBase, 'src/kept.mjs': 'export const kept = 3\n', 'test/kept.test.mjs': `${KEPT_TEST}other line\n` }, 'chore(explore): [SPIKE-20] change after review')
+    const output = refused(directory, 'code et test changés après la revue')
+    assertLine(output, [/obsol/i, /src\/kept\.mjs/], 'revue périmée par src/kept.mjs')
+    const stale = output.split(/\r?\n/).filter((line) => /obsol/i.test(line))
+    assert.ok(stale.every((line) => !/explore\.mjs/.test(line)), `fichier ramené à la base compté dans la péremption\n${output}`)
+    const changed = atelierRun(directory, 'tests-changed')
+    assert.notEqual(changed.status, 0, changed.output)
+    assert.match(changed.output, /test\/kept\.test\.mjs/)
+    assert.doesNotMatch(changed.output, /explore\.test\.mjs/)
+  })
+
+  it('périme la revue d’un FEAT dont le code est ramené à la base après la revue [FIX-54 AC-10]', () => {
+    const branch = 'feat/FEAT-20-x'
+    const directory = makeWorkItemsRepository({ branches: { [branch]: [{ id: 'FEAT-20', tdd: 'no' }] }, checkout: branch })
+    commitFiles(directory, { 'src/a.mjs': 'export const a = 1\n' }, 'feat(a): [FEAT-20] a')
+    setHeader(directory, 'FEAT-20', { reviewed_commit: headOf(directory) })
+    commitFiles(directory, { 'src/a.mjs': null }, 'chore(a): [FEAT-20] remove a')
+    assertLine(refused(directory, 'code retiré après la revue'), [/obsol/i, /src\/a\.mjs/])
+  })
+
+  it('refuse un SPIKE sans commit propre, sur la branche par défaut qu’il déclare ou sur sa branche encore vide (OD1) [FIX-54 AC-13]', () => {
+    const onMain = makeWorkItemsRepository({ main: [{ id: 'SPIKE-20', relations: { branch: 'main' } }] })
+    pointTo(onMain, 'SPIKE-20')
+    assert.match(refused(onMain, 'branch: main, sur main'), /propre branche/i)
+
+    const empty = makeWorkItemsRepository({ main: [{ id: 'SPIKE-20', relations: { branch: SPIKE_BRANCH } }] })
+    git(empty, 'switch', '-q', '-c', SPIKE_BRANCH)
+    pointTo(empty, 'SPIKE-20')
+    assert.match(refused(empty, 'branche du SPIKE sans commit'), /propre branche/i)
   })
 })
