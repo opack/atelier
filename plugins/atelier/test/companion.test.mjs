@@ -1,5 +1,6 @@
 import assert from 'node:assert/strict'
 import { mkdirSync } from 'node:fs'
+import { symlinkSync } from 'node:fs'
 import { join, resolve } from 'node:path'
 import { describe, it } from 'node:test'
 import { remoteKey } from '../lib/companion.mjs'
@@ -135,5 +136,60 @@ describe('atelier companion register', () => {
     const run = register(project, configDir, companionDirectory())
     assert.notEqual(run.status, 0)
     assert.equal(registryText(configDir), '["github.com/client/app"]')
+  })
+})
+
+describe('safeguards of the key and the registry (review 1 of slice 1)', () => {
+  it('ne donne aucune clé quand un secret resterait dans l’hôte ou le chemin [FEAT-52 AC-1]', () => {
+    for (const url of [
+      'https://user:pa/ss@github.com/client/app',
+      'https://tok/en@github.com/client/app',
+      'codecommit::https://user:secret@host.com/x',
+    ]) assert.equal(remoteKey(url), null, url)
+  })
+
+  // A client repository at <parent>/app, with one remote.
+  function nestedProject() {
+    const parent = temporaryDirectory('atelier-parent-')
+    const project = join(parent, 'app')
+    mkdirSync(project)
+    git(project, 'init', '-q', '-b', 'main')
+    commit(project, 'chore: init')
+    git(project, 'remote', 'add', 'origin', 'https://github.com/client/app.git')
+    return { parent, project }
+  }
+
+  it('refuse un compagnon dans le projet atteint par un lien symbolique ou nommé ..x [FEAT-52 AC-6]', () => {
+    const configDir = configDirectory()
+    const { project } = nestedProject()
+    const outside = temporaryDirectory('atelier-links-')
+    symlinkSync(project, join(outside, 'lien-vers-app'))
+    for (const companion of [join(outside, 'lien-vers-app', 'atelier'), join(project, '..atelier')]) {
+      const run = register(project, configDir, companion)
+      assert.notEqual(run.status, 0, companion)
+      assert.equal(registryText(configDir), null, companion)
+    }
+  })
+
+  it('refuse un compagnon dans le dépôt quand Claude est lancé dans un sous-dossier [FEAT-52 AC-6]', () => {
+    const configDir = configDirectory()
+    const { project } = nestedProject()
+    const subdirectory = join(project, 'front')
+    mkdirSync(subdirectory)
+    const run = register(subdirectory, configDir, '../atelier-comp')
+    assert.notEqual(run.status, 0, run.output)
+    assert.equal(registryText(configDir), null)
+  })
+
+  it('enregistre le chemin du compagnon tel que donné, rendu absolu, même à travers un lien [FEAT-52 AC-6]', () => {
+    const configDir = configDirectory()
+    const { project } = nestedProject()
+    const real = temporaryDirectory('atelier-real-')
+    const links = temporaryDirectory('atelier-links-')
+    symlinkSync(real, join(links, 'lien'))
+    const companion = join(links, 'lien', 'app-atelier')
+    const run = register(project, configDir, companion)
+    assert.equal(run.status, 0, run.output)
+    assert.deepEqual(readRegistry(configDir), { 'github.com/client/app': companion })
   })
 })
