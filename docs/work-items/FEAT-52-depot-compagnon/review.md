@@ -99,3 +99,20 @@ Traitement d'un point, la cellule commence par l'un de ces mots-clés : corrigé
 | RD15. Commentaire du `catch` de `resolveRoots` devenu faux, choix de RD8 non consigné | `plugins/atelier/lib/cli/companion-roots.mjs:126` | corrigé (290f9dc) : commentaire reformulé, entrée ajoutée à `decisions.md` |
 
 - Bilan de la revue : RD8, RD9, RD10, RD11, RD13 confirmés réglés ; RD12 reporté en tranche 6 ; RD14, RD15 corrigés avec l'accord de Didier.
+
+## Revue 3 : tranche 2 : 2026-12-02
+- Commit revu : ee4f8aa
+- Base : ca3b191
+- Corrections depuis la revue 2 : 8b3acf4, ea41a4c, 3cd2ffa, 290f9dc, ee4f8aa
+
+### Bloquant
+| Point | Fichier | Traitement |
+|---|---|---|
+| Aucun | | |
+
+### À discuter
+| Point | Fichier | Traitement |
+|---|---|---|
+| Aucun | | |
+
+- Bilan de la revue : RD14, RD15 confirmés réglés, sans nouveau point.
