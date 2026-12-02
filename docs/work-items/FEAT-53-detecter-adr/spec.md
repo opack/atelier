@@ -33,7 +33,7 @@ Questions si manquant : qu'est-ce qui est hors périmètre ? Quelle est la plus 
 Au fil d'un chantier, une décision qui s'impose aux chantiers suivants (critère du §4 d'EPIC-50) devient un ADR au moment où elle se prend, en général au plan :
 1. **Création.** Claude demande à la CLI un nouvel ADR : la CLI lui donne le premier numéro libre en regardant le dossier des décisions de l'arbre courant et de toutes les branches connues, et crée le fichier depuis le template, en `proposée`, avec le chantier actif en « Chantiers d'origine ». Le nom du fichier vient d'un slug donné par Claude ; il n'a pas à reprendre le titre mot pour mot (TEC-51/F1).
 2. **Journal.** L'entrée de `decisions.md` qui prend la décision porte le marqueur de portée projet et cite l'ADR.
-3. **Acceptation.** L'utilisateur lance la commande d'acceptation, réservée comme `/atelier:sign` : elle présente l'ADR, demande « J'accepte l'ADR NNNN ? » (ou « Je rejette… »), et sur un « oui » explicite, la CLI passe le statut à `acceptée` ou `rejetée`, écrit la date d'acceptation, ajoute au `decisions.md` du chantier actif l'entrée datée « ADR NNNN acceptée par <nom> » (ou « rejetée »), et, pour un ADR qui en remplace un autre, passe l'ancien à `remplacée` avec « Remplacée par ». Le skill commite le tout.
+3. **Acceptation.** L'utilisateur lance la commande d'acceptation, réservée comme `/atelier:sign` : elle fait d'abord relire l'ADR par le spec-critic en mode ADR (règles de contenu du §4 d'EPIC-50, aucun contenu de chantier), présente ses points, puis demande « J'accepte l'ADR NNNN ? » (ou « Je rejette… »), et sur un « oui » explicite, la CLI passe le statut à `acceptée` ou `rejetée`, écrit la date d'acceptation, ajoute au `decisions.md` du chantier actif l'entrée datée « ADR NNNN acceptée par <nom> » (ou « rejetée »), et, pour un ADR qui en remplace un autre, passe l'ancien à `remplacée` avec « Remplacée par ». Le skill commite le tout.
 4. **Protection.** La garde refuse à l'agent, par les outils d'édition, toute transition de statut autre que celles de la commande et toute modification d'un ADR `acceptée` ou `rejetée` dans sa version commitée, sauf le passage d'un ADR `acceptée` à `remplacée` avec son lien. Par le shell, la fin de tour signale une telle modification non commitée.
 5. **Lecture.** `new`, `plan` (et le sous-agent planner), `review` (et le reviewer) et le spec-critic lisent les titres des ADR acceptés, ouvrent ceux qui touchent au chantier, signalent en bloquant une spec ou un code qui en contredit un sans le remplacer, et en point à discuter une décision de portée projet non marquée.
 6. **Clôture.** `atelier close-check` refuse la clôture tant qu'une entrée de portée projet ne cite pas un ADR existant et décidé, qu'un ADR né du chantier est encore `proposée`, ou que deux ADR portent le même numéro.
@@ -45,7 +45,7 @@ Ce chantier s'applique sa propre méthode : son plan produit, en `proposée`, l'
 Hors périmètre :
 - les écarts au code des ADR 0002 à 0013 (suites TEC-51/F2 à F8) ;
 - l'identité du signataire (`signed_by`, TEC-51/F6) : la commande d'acceptation prend le nom comme `atelier sign` ;
-- un contrôle automatique des règles de contenu d'un ADR (une décision, deux options écartées, une conséquence négative, « doit / ne doit jamais ») : elles relèvent des consignes et de la revue ;
+- un contrôle automatique par la CLI des règles de contenu d'un ADR (une décision, deux options écartées, une conséquence négative, « doit / ne doit jamais ») : elles relèvent de la relecture par le spec-critic (AC-14) et de la revue ;
 - un ADR supprimé : un numéro n'est jamais réutilisé, un ADR abandonné passe à `rejetée` ;
 - la réécriture des ADR 0001 à 0013, des `decisions.md` et des bilans des chantiers clos ;
 - le bruit des `decisions.md` (EPIC-50 §5).
@@ -56,13 +56,14 @@ Hors périmètre :
 - Termes lus par le code dans `VOCABULARY` (ADR 0009) : statuts, champs d'en-tête (`Date`, `Décision prise le`, `Statut`, `Chantiers d'origine`, `Remplace`, `Remplacée par`), marqueur de portée, entrée de trace. Le dossier vient de `decisionsDir` (ADR 0010).
 - Lecture des en-têtes alignée sur les ADR 0002 à 0013 tels qu'ils sont, sans les réécrire ; l'ADR 0001 (« Chantier d'origine » au singulier) reste lisible.
 - Numéro : même lecture de toutes les branches que `atelier next-id` (ADR 0001).
+- Relecture d'un ADR : le spec-critic reçoit un mode ADR plutôt qu'un nouveau sous-agent (décision de Didier, 2026-12-02 : même métier, relire un document avant un engagement humain) ; `atelier review-ids` donne les numéros AB et AD.
 - Skills et agents : `new`, `plan`, `review`, `close`, la nouvelle commande d'acceptation, `agents/planner.md` (FEAT-49/F1), `agents/reviewer.md`, `agents/spec-critic.md`.
 - Templates : `adr.md` (format du §4), `decisions.md` (marqueur de portée), `process.md`, `report.md` (section « Choix techniques » qui renvoie aux ADR au lieu de recevoir les décisions structurantes).
 - Site : `site/projet/pret-pour-ia.md` (section « Les ADR »), glossaire, `site/fondations/trace.md`, `site/agent/revue.md`, page de référence des commandes ; montée de version dans la dernière tranche.
 
 ## 4. Questions ouvertes
 <!-- Questions à trancher avant ou pendant la conception. Les réponses vont dans decisions.md. Optionnel. -->
-Tranchées par Didier le 2026-12-02 : commande d'acceptation `/atelier:adr <NNNN>` ; marqueur de portée en ligne `- Portée : projet, ADR NNNN` dans l'entrée de `decisions.md` ; close-check bloque sur un ADR né du chantier encore `proposée` ; l'acceptation refuse un ADR mal formé (forme seulement, le fond relève des consignes et de la revue).
+Tranchées par Didier le 2026-12-02 : commande d'acceptation `/atelier:adr <NNNN>` ; marqueur de portée en ligne `- Portée : projet, ADR NNNN` dans l'entrée de `decisions.md` ; close-check bloque sur un ADR né du chantier encore `proposée` ; l'acceptation refuse un ADR mal formé (forme seulement ; le fond relève de la relecture par le spec-critic en mode ADR, pas d'un nouveau sous-agent).
 
 ## 5. Critères d'acceptation
 <!-- Format : - [ ] AC-1 : Étant donné …, quand …, alors …
@@ -81,6 +82,7 @@ Questions si manquant : chaque critère peut-il devenir un test, ou se vérifier
 - [ ] AC-11 : Étant donné les templates `adr.md`, `decisions.md`, `process.md` et `report.md` et le `CLAUDE.md` de ce dépôt, quand on les lit, alors `adr.md` suit le format du §4 d'EPIC-50 (en-tête, sections, règles de contenu en commentaire), `decisions.md` montre le marqueur de portée, `process.md` et `CLAUDE.md` renvoient au dossier des décisions et à la commande d'acceptation, et `report.md` renvoie les décisions structurantes aux ADR ; vérifié en revue.
 - [ ] AC-12 : Étant donné le site, quand on lance `npm run build` dans `site/`, alors il réussit et décrit le critère d'un ADR, son moment (la décision, pas la clôture), ses statuts et transitions, son acceptation par l'utilisateur, ses règles de contenu et la commande d'acceptation, sans « dix lignes » ; la version du plugin est montée.
 - [ ] AC-13 : Étant donné le plan de ce chantier, quand il est validé, alors il a produit par `atelier` (création de l'ADR, marqueur de portée dans `decisions.md`) l'ADR de la règle des ADR en `proposée`, et à la clôture cet ADR est `acceptée` par la commande livrée ; vérifié en revue (critère de fin d'EPIC-50).
+- [ ] AC-14 : Étant donné un ADR `proposée`, quand l'utilisateur lance la commande d'acceptation, alors, avant de demander l'accord, elle fait relire l'ADR par le sous-agent spec-critic en mode ADR, qui vérifie les règles du §4 d'EPIC-50 (une décision, au moins deux options écartées dont le statu quo, au moins une conséquence négative, « doit / ne doit jamais », moins de 1 500 mots) et l'absence de contenu de chantier (écart du code, plan d'action, liste de corrections : une suite du bilan, jamais l'ADR) ; ses points sont numérotés `AB1`… (bloquants) et `AD1`… (à discuter), les premiers numéros libres donnés par `atelier review-ids`, et présentés comme les SB et SD ; vérifié en revue (consignes de la commande et de `agents/spec-critic.md`), par test pour `review-ids`, et par un essai consigné dans le bilan : un ADR de démonstration qui liste un écart du code fait signaler un point bloquant.
 
 ## 6. Non-fonctionnel
 <!-- Une ligne chacun, ou « N/A » + raison.
