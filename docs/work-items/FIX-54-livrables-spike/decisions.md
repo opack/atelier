@@ -33,7 +33,7 @@
 ## 2026-12-02 : SPIKE sans `branch:` déclaré
 - Contexte : AC-13 compare la branche courante au `branch:` du SPIKE.
 - Écarté : refuser la clôture, parce qu'on ne peut rien comparer sans valeur déclarée ; seul le contrôle des autres chantiers (AC-7) s'applique.
-- Conséquence : une tête détachée avec `branch:` déclaré est refusée (branche courante vide).
+- Conséquence : une tête détachée avec `branch:` déclaré est refusée : git rend `HEAD` pour branche courante, différente du `branch:` déclaré.
 
 ## 2026-12-02 : refus de branche avant le calcul du diff
 - Contexte : sur la mauvaise branche, le diff net ne veut rien dire.
@@ -50,3 +50,12 @@
 - OD3 (commentaire « SPIKE never merged » de `closeProblems`) : corrigé.
 - OD4 (tests de libellé lexicaux, cas limites absents) : écarté, tests figés ; seul le test d'OD1 sera ajouté en tranche 2.
 - OD5 (un SPIKE en TDD refusé pour du code à retirer est renvoyé vers `/atelier:review` au lieu de `/atelier:close`) : reporté à la tranche 2.
+
+## 2026-12-02 : tests existants adaptés (SD2 étendu)
+- Contexte : SD2 n'annonçait que `close.test.mjs` ; `follow-ups-checks.test.mjs` clôt aussi un SPIKE avec du code dans son diff.
+- Conséquence : ce test reçoit lui aussi un commit de retrait avant `close-check`, même motif (la règle change, ce n'est pas un affaiblissement). Revue 1, RD6.
+
+## 2026-12-02 : le diff net d'un SPIKE est toujours calculé (revue 1, RD1)
+- Contexte : la couche CLI recalculait la règle « sur sa propre branche » pour décider de lire le diff.
+- Écarté : garder ce double calcul, parce qu'une divergence entre les deux ferait accepter un SPIKE avec du code sans message.
+- Conséquence : `netDiffOf` est appelé même sur une autre branche ; `spikeDeliveryProblems` reste seul juge et rend le refus de branche avant toute erreur de base.

@@ -5,11 +5,11 @@ La base d'un SPIKE (merge-base avec `baseRefOf`) et son diff net se calculent da
 
 ## Fichiers et couches touchés
 - `plugins/atelier/lib/close.mjs` : `isSpike`, règle pure de livraison (classement code et tests / autres fichiers, message avec le hash de la base), garde dans `closeProblems`, commentaires « never merged ».
-- `plugins/atelier/lib/cli/integration.mjs` : `workItemMergeBase` et diff net du SPIKE (erreur si base introuvable ou branche d'intégration divergée).
+- `plugins/atelier/lib/cli/integration.mjs` : `netDiffOf` : base (merge-base) et diff net du SPIKE (erreur si base introuvable ou branche d'intégration divergée).
 - `plugins/atelier/lib/cli/close.mjs` : collecte de la livraison, branche courante comparée au `branch:` du SPIKE et aux autres chantiers (`readSpecHeaders`), message de suite de `close-check`.
 - `plugins/atelier/lib/cli/review.mjs` : filtre des fichiers ramenés à la base dans `reviewFacts` (SPIKE seulement).
 - `plugins/atelier/lib/cli/tdd.mjs` : même filtre dans `testFilesChangedSince` (SPIKE seulement, repli sans filtre si la base est introuvable).
-- `plugins/atelier/lib/cli/slices.mjs` : `sliceDeliveredFiles` réutilise `workItemMergeBase` (optionnel).
+- `plugins/atelier/lib/cli/slices.mjs` : `sliceDeliveredFiles` réutilise `netDiffOf` (optionnel).
 - `plugins/atelier/templates/spec-spike.md` : `tdd: no`, commentaires d'en-tête et de `tdd`.
 - `plugins/atelier/skills/new`, `close`, `review`, `build` : SPIKE fusionné sans son code, retrait avant le bilan, pas de question TDD.
 - `site/fondations/types.md`, `site/guide/vue-ensemble.md`, `site/cycle/revue.md`, `site/cycle/cloture.md`, `site/reference/commandes.md`, `site/reference/glossaire.md` : « le code n'est jamais fusionné, le chantier l'est ».
@@ -28,4 +28,4 @@ La base d'un SPIKE (merge-base avec `baseRefOf`) et son diff net se calculent da
 - Coût et erreurs du Stop hook : un merge-base et un diff par fin de tour, SPIKE en TDD seulement ; repli sans filtre en cas d'erreur, jamais d'échec du hook.
 - Conflits avec FEAT-53 (skill `close`, pages du site, clé du dossier des ADR) : clé lue en un seul endroit, tranches de documentation en dernier et limitées au nécessaire ; le chantier fusionné en second adapte.
 - Tests d'architecture : identifiants anglais, aucun nom fixe en dur, pas de cycle (`cli/tdd` et `cli/review` importent `../close.mjs` pur, jamais l'inverse).
-- `close.test.mjs` proche de 400 lignes : nouveaux tests dans `close-spike.test.mjs`.
+- `close.test.mjs` (229 lignes) dépasserait 400 lignes avec les nouveaux tests : ils vont dans `close-spike.test.mjs`.
