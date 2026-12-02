@@ -1,8 +1,8 @@
 # 0006. Le TDD se décide par l'humain, tranche par tranche, et s'applique par les hooks
 
-- Date :
+- Date : 2026-12-02
 - Décision prise le : 2026-11-25
-- Statut : proposée
+- Statut : acceptée
 - Chantiers d'origine : TEC-1, FEAT-7, FIX-20
 
 ## Contexte

@@ -1,8 +1,8 @@
 # 0007. Une revue se prouve par l'historique git : un commit revu qui n'est plus ancêtre de HEAD périme la revue
 
-- Date :
+- Date : 2026-12-02
 - Décision prise le : 2026-11-26
-- Statut : proposée
+- Statut : acceptée
 - Chantiers d'origine : TEC-3, FIX-28, FEAT-21
 
 ## Contexte

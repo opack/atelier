@@ -1,8 +1,8 @@
 # 0003. L'état d'un chantier vit dans l'en-tête de sa spec et n'est écrit que par la CLI
 
-- Date :
+- Date : 2026-12-02
 - Décision prise le : 2026-12-01
-- Statut : proposée
+- Statut : acceptée
 - Chantiers d'origine : TEC-1, TEC-3
 
 ## Contexte

@@ -1,8 +1,8 @@
 # 0012. Une spec signée ne change que par un amendement daté, avec un nouvel accord de l'utilisateur
 
-- Date :
+- Date : 2026-12-02
 - Décision prise le : 2026-11-26
-- Statut : proposée
+- Statut : acceptée
 - Chantiers d'origine : TEC-1, TEC-3
 
 ## Contexte

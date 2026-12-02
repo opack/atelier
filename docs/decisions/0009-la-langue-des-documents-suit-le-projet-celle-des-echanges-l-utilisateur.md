@@ -1,8 +1,8 @@
 # 0009. La langue des documents suit le projet, celle des échanges suit l'utilisateur
 
-- Date :
+- Date : 2026-12-02
 - Décision prise le : 2026-11-26
-- Statut : proposée
+- Statut : acceptée
 - Chantiers d'origine : REF-34, EPIC-14
 
 ## Contexte

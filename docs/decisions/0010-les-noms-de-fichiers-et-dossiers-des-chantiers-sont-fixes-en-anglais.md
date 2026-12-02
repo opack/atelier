@@ -1,8 +1,8 @@
 # 0010. Les noms de fichiers et de dossiers des chantiers sont fixes, en anglais, dans toutes les langues
 
-- Date :
+- Date : 2026-12-02
 - Décision prise le : 2026-11-28
-- Statut : proposée
+- Statut : acceptée
 - Chantiers d'origine : TEC-39
 
 ## Contexte

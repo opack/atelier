@@ -1,8 +1,8 @@
 # 0013. La signature d'une spec, le verdict de clôture et l'acceptation d'un ADR sont réservés à l'utilisateur
 
-- Date :
+- Date : 2026-12-02
 - Décision prise le : 2026-12-02
-- Statut : proposée
+- Statut : acceptée
 - Chantiers d'origine : TEC-3
 
 ## Contexte

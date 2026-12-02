@@ -1,8 +1,8 @@
 # 0004. La garde d'atelier est un garde-fou contre l'oubli, pas une barrière
 
-- Date :
+- Date : 2026-12-02
 - Décision prise le : 2026-11-19
-- Statut : proposée
+- Statut : acceptée
 - Chantiers d'origine : TEC-1
 
 ## Contexte

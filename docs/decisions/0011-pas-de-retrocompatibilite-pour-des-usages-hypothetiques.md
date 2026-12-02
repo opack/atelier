@@ -1,8 +1,8 @@
 # 0011. Pas de rétrocompatibilité ni de repli pour des usages hypothétiques, tant qu'atelier ne sert à aucun projet réel
 
-- Date :
+- Date : 2026-12-02
 - Décision prise le : 2026-12-01
-- Statut : proposée
+- Statut : acceptée
 - Chantiers d'origine : TEC-33, TEC-37, TEC-39, FEAT-46
 
 ## Contexte

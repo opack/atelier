@@ -1,8 +1,8 @@
 # 0005. Le chantier actif se désigne par un pointeur local, pas par une convention de branche
 
-- Date :
+- Date : 2026-12-02
 - Décision prise le : 2026-12-01
-- Statut : proposée
+- Statut : acceptée
 - Chantiers d'origine : FEAT-46
 
 ## Contexte

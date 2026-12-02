@@ -1,8 +1,8 @@
 # 0008. Le plugin actif d'une session sur ce dépôt est celui de la branche par défaut
 
-- Date :
+- Date : 2026-12-02
 - Décision prise le : 2026-11-23
-- Statut : proposée
+- Statut : acceptée
 - Chantiers d'origine : TEC-19
 
 ## Contexte

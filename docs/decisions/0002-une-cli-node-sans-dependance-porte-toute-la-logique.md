@@ -1,8 +1,8 @@
 # 0002. Une CLI Node sans dépendance porte toutes les règles d'atelier
 
-- Date :
+- Date : 2026-12-02
 - Décision prise le : 2026-11-30
-- Statut : proposée
+- Statut : acceptée
 - Chantiers d'origine : TEC-1, FEAT-44
 
 ## Contexte
