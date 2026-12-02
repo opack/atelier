@@ -127,6 +127,6 @@ Traitement d'un point, la cellule commence par l'un de ces mots-clés : corrigé
 ### À discuter
 | Point | Fichier | Traitement |
 |---|---|---|
-| RD18. Titre de PR : depuis RD16, l'agent remplace lui-même les variables de la ligne rendue, contre la décision « les skills appellent `atelier conventions` » | plugins/atelier/skills/close/SKILL.md:48 | |
+| RD18. Titre de PR : depuis RD16, l'agent remplace lui-même les variables de la ligne rendue, contre la décision « les skills appellent `atelier conventions` » | plugins/atelier/skills/close/SKILL.md:48 | corrigé (b418ce7) |
 
 - Bilan de la revue : RB1, RD15, RD16 et RD17 réglés ; aucune régression hors RD18.
