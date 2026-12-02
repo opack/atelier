@@ -6,6 +6,7 @@ import { reviewCodeFiles, reviewProblems, reviewState, setReviewedRefusal } from
 import { DEFAULT_CONFIG } from '../lib/common.mjs'
 import { amendmentsDiffer } from '../lib/spec.mjs'
 import { signedWorkItem, draftWorkItem, implementingWorkItem, signedTec, git, atelier, atelierRun, specData, planOf, threeSlices, makeSlicedRepository, commitFiles, headOf, commitSpec, setHeader, specFileText, atelierOk, atSliceTwo, implementedSlice } from './helpers.mjs'
+import { readFileSync } from 'node:fs'
 
 describe('review state', () => {
   const current = { reviewedCommit: 'a'.repeat(40), found: true, isAncestor: true, codeFilesSince: [], amendmentsChanged: false }
@@ -167,6 +168,52 @@ describe('review and next slice', () => {
     const { status, output } = atelierRun(directory, 'set-reviewed')
     assert.notEqual(status, 0)
     assert.match(output, /tranche vide/i)
+    assert.equal(specFileText(directory, 'FEAT-20'), before)
+  })
+})
+
+describe('commit hint of set-reviewed and the declared commit format', () => {
+  // Commits the configuration with `commitFormat` (undefined: key absent) on top of the implemented slice.
+  function withCommitFormat(directory, commitFormat) {
+    const config = JSON.parse(readFileSync(join(directory, '.claude', 'atelier.json'), 'utf8'))
+    const declared = commitFormat === undefined ? config : { ...config, commitFormat }
+    commitFiles(directory, { '.claude/atelier.json': JSON.stringify(declared) }, 'chore: commit format')
+    return directory
+  }
+
+  const cases = [
+    ['sans clé', undefined, 'docs(work-items): [FEAT-20] review 2'],
+    ['<ID>: <description>', '<ID>: <description>', 'FEAT-20: review 2'],
+    ['<prefix>/<scope> <ID> <description>', '<prefix>/<scope> <ID> <description>', 'docs/work-items FEAT-20 review 2'],
+  ]
+  for (const [label, commitFormat, subject] of cases) {
+    it(`la tranche validée propose le sujet ${subject} (${label}) [FEAT-47 AC-12]`, () => {
+      const directory = withCommitFormat(implementedSlice({ slice: 2 }).directory, commitFormat)
+      const output = atelierOk(directory, 'set-reviewed')
+      assert.match(output, new RegExp(`: ${subject.replace(/[.*+?^${}()|[\]\\]/g, '\\$&')}\\s*$`))
+    })
+  }
+
+  it('avec commitFormat à null, le sujet proposé est « review 2 », sans identifiant [FEAT-47 AC-12]', () => {
+    const directory = withCommitFormat(implementedSlice({ slice: 2 }).directory, null)
+    const output = atelierOk(directory, 'set-reviewed')
+    assert.match(output, /: review 2\s*$/)
+    assert.doesNotMatch(output, /FEAT-20/)
+  })
+
+  it('la revue du chantier propose le sujet construit selon le format déclaré [FEAT-47 AC-12]', () => {
+    const { directory } = implementedSlice({ slice: 'chantier', extra: { last_slice: '3' } })
+    withCommitFormat(directory, '<ID>: <description>')
+    const output = atelierOk(directory, 'set-reviewed')
+    assert.match(output, /: FEAT-20: review chantier\s*$/)
+  })
+
+  it('set-reviewed sort en erreur (code 1) sur un commitFormat refusé, sans rien écrire dans la spec [FEAT-47 AC-3]', () => {
+    const directory = withCommitFormat(implementedSlice({ slice: 2 }).directory, '<ID>: $<description>')
+    const before = specFileText(directory, 'FEAT-20')
+    const result = atelierRun(directory, 'set-reviewed')
+    assert.equal(result.status, 1, result.output)
+    assert.match(result.output, /commitFormat/)
     assert.equal(specFileText(directory, 'FEAT-20'), before)
   })
 })
