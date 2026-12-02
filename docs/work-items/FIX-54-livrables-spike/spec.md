@@ -40,10 +40,10 @@ Règle : **un SPIKE se fusionne toujours, et ne fusionne que ses documents.**
 **Base du SPIKE** (SB2) : `git merge-base <réf> HEAD`, recalculée à chaque appel, où `<réf>` est la base du chantier telle que la résout `baseRefOf` (la branche par défaut, ou la branche d'intégration de l'EPIC le plus proche). Le diff est **net** : `git diff --name-only --no-renames <base> HEAD`. Une fusion de la branche par défaut dans le SPIKE en cours de route n'y ajoute donc rien. Base introuvable ou branche d'intégration divergée : la clôture est refusée avec un message qui le dit, jamais sautée ni plantée.
 
 **Garde de clôture** : `atelier close-check` (et donc `atelier set-status done`) refuse un SPIKE dont ce diff net contient un fichier hors du dossier du chantier et du dossier des ADR de la configuration (sous-dossiers compris ; clé `decisionsDir` aujourd'hui, `adrDir` si FEAT-53 est fusionné avant). Le message distingue (SD3) :
-- le code et les tests, à retirer par un commit avant la clôture (commande de retrait donnée par `/atelier:close`) ;
-- les autres fichiers (documentation, configuration, `README.md`, `CLAUDE.md`, bilan d'un autre chantier), à ne pas jeter sans réfléchir : ce qu'ils apportent devient une suite `Fn` du bilan, puis ils sont ramenés à la base.
+- le code et les tests (tout fichier hors des chemins non-code de la configuration, `package.json` compris), à retirer par un commit avant la clôture (commande de retrait donnée par `/atelier:close`) ;
+- les autres fichiers (documentation, fichiers non-code, `README.md`, `CLAUDE.md`, bilan d'un autre chantier), à ne pas jeter sans réfléchir : ce qu'ils apportent devient une suite `Fn` du bilan, puis ils sont ramenés à la base.
 
-**Branche partagée** (SB1) : si un autre chantier déclare la branche courante (`branch:`), la clôture du SPIKE est refusée : un SPIKE se clôt sur sa propre branche, sinon la garde prendrait le travail de l'autre chantier pour le sien.
+**Branche partagée** (SB1) : si un autre chantier déclare la branche courante (`branch:`), la clôture du SPIKE est refusée : un SPIKE se clôt sur sa propre branche, sinon la garde prendrait le travail de l'autre chantier pour le sien. De même, la clôture est refusée si la branche courante n'est pas celle que déclare le `branch:` du SPIKE (sur la branche par défaut, le diff net serait vide et la garde ne verrait rien).
 
 **Retrait après la revue** (SB3, SD1) : pour un SPIKE seulement, un fichier dont le contenu à `HEAD` est identique à celui de la base (ou absent des deux) ne compte plus, comparé à l'**état net** et non commit par commit :
 - dans les fichiers de code depuis la revue qui la périment (`reviewFacts`, `lib/cli/review.mjs`) ;
@@ -78,6 +78,7 @@ Tout autre type garde la règle actuelle : un FEAT qui retire du code revu a une
 - [ ] AC-10 : Étant donné un FEAT revu dont un commit postérieur à la revue ramène du code à son état de la base, quand on lance `atelier close-check`, alors la revue est jugée périmée, et la garde du SPIKE ne s'applique pas à un FEAT dont le diff contient du code.
 - [ ] AC-11 : Étant donné `atelier template spec-spike`, quand on lit son en-tête, alors `tdd` vaut `no`.
 - [ ] AC-12 : Étant donné le site, le template `spec-spike.md`, les skills `new`, `close`, `review` et `build` et les commentaires de `lib/close.mjs`, quand on les relit, alors aucun ne dit plus qu'un SPIKE n'est « jamais fusionné » sans préciser que seul son code ne l'est pas, `/atelier:close` décrit le retrait du code avant le bilan (après la revue en TDD) et la fusion de la PR, et `/atelier:new` ne pose pas la question TDD pour un SPIKE. Vérifié en revue.
+- [ ] AC-13 : Étant donné un SPIKE dont la branche courante n'est pas celle que déclare son `branch:` (par exemple la branche par défaut), quand on lance `atelier close-check`, alors la clôture est refusée et le message dit qu'un SPIKE se clôt sur sa propre branche.
 
 ## 6. Notes complémentaires
 <!-- Hors périmètre, contournement temporaire, communication utilisateur, autres endroits où ce schéma existe. Optionnel. -->
@@ -86,3 +87,4 @@ Tout autre type garde la règle actuelle : un FEAT qui retire du code revu a une
 
 ## Amendements
 <!-- Après signature : une entrée datée par modification de la spec. -->
+- 2026-12-02 : ajout d'AC-13 (un SPIKE se clôt sur la branche que déclare son `branch:`) et précision du classement « code et tests » / « autres fichiers » (code = tout fichier hors des chemins non-code de la configuration), pourquoi : à la conception, un SPIKE mené sur la branche par défaut a un diff net vide et la garde ne voyait rien ; et `package.json` passait pour de la configuration alors que c'est du code au sens des chemins non-code.
