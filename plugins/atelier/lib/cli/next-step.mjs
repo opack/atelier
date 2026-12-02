@@ -3,9 +3,10 @@
 import { existsSync, readFileSync } from 'node:fs'
 import { join, resolve } from 'node:path'
 import { bandLines } from '../band.mjs'
-import { FIXED_NAMES } from '../common.mjs'
+import { FIXED_NAMES, LOCAL_SETTINGS } from '../common.mjs'
 import { copyState } from '../companion.mjs'
-import { canonicalPath, ignoresCase } from './companion-roots.mjs'
+import { excludeFilePath } from './companion.mjs'
+import { comparablePath } from './companion-roots.mjs'
 import { conventionsOf } from '../conventions.mjs'
 import { codeCommittedMatters, companionProblemStep, nextStep } from '../next-step.mjs'
 import { isOnBranch, unattachedWorkItems } from '../pointer.mjs'
@@ -27,28 +28,22 @@ import { readBypass } from './write-guard.mjs'
 // Whether the working copy is set up for the companion (see copyState); null outside companion mode.
 function copyConfigured(projectRoot, roots) {
   if (roots.mode !== 'companion') return null
-  const excludeOutput = gitOutput(projectRoot, ['rev-parse', '--git-path', 'info/exclude'])
-  const excludePath = excludeOutput ? resolve(projectRoot, excludeOutput) : null
-  const settingsPath = join(projectRoot, '.claude', 'settings.local.json')
+  let excludePath = null
+  try {
+    excludePath = excludeFilePath(projectRoot)
+  } catch {
+    // No exclude file to locate: nothing is excluded.
+  }
+  const settingsPath = join(projectRoot, LOCAL_SETTINGS)
   let settings = null
   try {
     settings = JSON.parse(readFileSync(settingsPath, 'utf8'))
   } catch {
     // No settings, or unreadable ones: nothing is configured.
   }
-  // Paths compare canonical (links resolved, no trailing slash), without case where the file system ignores it.
-  const ignoreCase = ignoresCase()
-  const canonical = (path) => {
-    try {
-      const resolved = canonicalPath(path)
-      return ignoreCase ? resolved.toLowerCase() : resolved
-    } catch {
-      return null
-    }
-  }
   const directories = settings?.permissions?.additionalDirectories
-  const normalized = { permissions: { additionalDirectories: Array.isArray(directories) ? directories.filter((path) => typeof path === 'string').map(canonical) : [] } }
-  return copyState(excludePath && existsSync(excludePath) ? readFileSync(excludePath, 'utf8') : null, normalized, canonical(roots.atelierRoot))
+  const normalized = { permissions: { additionalDirectories: Array.isArray(directories) ? directories.filter((path) => typeof path === 'string').map(comparablePath) : [] } }
+  return copyState(excludePath && existsSync(excludePath) ? readFileSync(excludePath, 'utf8') : null, normalized, comparablePath(roots.atelierRoot))
 }
 
 // Status of a project whose companion cannot be used: the reason, no work item.

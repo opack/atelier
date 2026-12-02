@@ -2,7 +2,7 @@
 // Pure functions: no access to the disk, git or the environment.
 
 import { isAbsolute, normalize } from 'node:path'
-import { matchesAny, specStatus, FIXED_NAMES } from './common.mjs'
+import { matchesAny, nonCodePaths, specStatus, FIXED_NAMES } from './common.mjs'
 import { configFile } from './companion.mjs'
 import { INTEGRATION_FIELD } from './integration.mjs'
 import { noActiveWorkItemMessage } from './pointer.mjs'
@@ -139,7 +139,7 @@ export function decideWrite(context) {
   if (inCompanion) {
     return { allowed: true }
   }
-  if (matches(companionMode ? [...config.freePaths, '.claude/settings.local.json'] : config.freePaths)) {
+  if (matches(companionMode ? nonCodePaths(config) : config.freePaths)) {
     return { allowed: true }
   }
   if (bypass) {

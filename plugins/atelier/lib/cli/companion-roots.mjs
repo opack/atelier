@@ -65,6 +65,17 @@ export function canonicalPath(path) {
   }
 }
 
+// Path as compared between spellings: canonical (links resolved, no trailing slash), without case where
+// the file system ignores it; null when it cannot be resolved.
+export function comparablePath(path) {
+  try {
+    const resolved = canonicalPath(path)
+    return ignoresCase() ? resolved.toLowerCase() : resolved
+  } catch {
+    return null
+  }
+}
+
 // Canonical code root and git root of the code repository, and the git root as the code root writes it
 // (derived from the code root when it lies inside, never the physical path of another spelling).
 export function repositoryRoots(codeRoot) {

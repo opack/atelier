@@ -166,10 +166,54 @@ export function decideRoots({ codeRoot, hasProjectConfig, keys = [], registry = 
   return { mode: 'companion', atelierRoot: path, problem: null, ignoredCompanion: null, registryError: null, companionPaths: found }
 }
 
+// The spellings of the git exclusion of `.atelier/` that mean the same thing.
+const ATELIER_EXCLUDE_FORMS = ['.atelier/', '/.atelier/', '.atelier', '/.atelier']
+
+function equivalentLines(line) {
+  return line === '.atelier/' ? ATELIER_EXCLUDE_FORMS : [line]
+}
+
+// Whether the exclude file text (or null) holds `line`, in any equivalent spelling.
+function hasExcludeLine(text, line) {
+  const forms = equivalentLines(line)
+  return (text ?? '').split('\n').some((entry) => forms.includes(entry.trimEnd()))
+}
+
+// The exclude file text with `line` added once (equivalent spellings count); null text is empty.
+export function withExcludeLine(text, line) {
+  if (hasExcludeLine(text, line)) {
+    return text
+  }
+  const current = text ?? ''
+  return `${current}${current === '' || current.endsWith('\n') ? '' : '\n'}${line}\n`
+}
+
+// What is wrong with the parsed local settings (null: usable): the root, `permissions` and
+// `additionalDirectories` must have the shape Claude Code reads.
+export function settingsProblem(settings) {
+  const isObject = (value) => value !== null && typeof value === 'object' && !Array.isArray(value)
+  if (!isObject(settings)) return 'la racine doit être un objet'
+  if (settings.permissions !== undefined && !isObject(settings.permissions)) return '« permissions » doit être un objet'
+  const directories = settings.permissions?.additionalDirectories
+  if (directories !== undefined && !(Array.isArray(directories) && directories.every((path) => typeof path === 'string'))) {
+    return '« permissions.additionalDirectories » doit être une liste de chemins'
+  }
+  return null
+}
+
+// The settings with `path` among the additional directories, the other settings kept; unchanged
+// (same object) when it is already there.
+export function withAdditionalDirectory(settings, path) {
+  const directories = settings.permissions?.additionalDirectories ?? []
+  if (directories.includes(path)) {
+    return settings
+  }
+  return { ...settings, permissions: { ...settings.permissions, additionalDirectories: [...directories, path] } }
+}
+
 // Whether the working copy is configured for the companion: `.atelier/` excluded by git and the
 // companion among the additional directories of `.claude/settings.local.json` (parsed, or null).
 export function copyState(excludeText, settings, companionPath) {
-  const excluded = (excludeText ?? '').split('\n').some((line) => ['.atelier/', '/.atelier/', '.atelier', '/.atelier'].includes(line.trim()))
   const directories = settings?.permissions?.additionalDirectories
-  return excluded && Array.isArray(directories) && directories.includes(companionPath)
+  return hasExcludeLine(excludeText, '.atelier/') && Array.isArray(directories) && directories.includes(companionPath)
 }

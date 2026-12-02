@@ -1,8 +1,8 @@
 // Write guard hook (PreToolUse) and its bypass command.
 
 import { execFileSync } from 'node:child_process'
-import { existsSync, mkdirSync, readFileSync, rmSync, writeFileSync } from 'node:fs'
-import { basename, dirname, join, resolve } from 'node:path'
+import { existsSync, readFileSync, rmSync, writeFileSync } from 'node:fs'
+import { basename, join, resolve } from 'node:path'
 import { applyToolEdit, matchesAny, parseFrontMatter, toProjectRelativePath, FIXED_NAMES } from '../common.mjs'
 import { configFile, locateFile } from '../companion.mjs'
 import { decideWrite, stateFileRefusal } from '../write-guard.mjs'
@@ -15,6 +15,7 @@ import {
   readStandardInput,
   requireConfig,
 } from './common.mjs'
+import { ensureAtelierDirectory } from './companion.mjs'
 import { activeWorkItem } from './identifiers.mjs'
 
 // ---------- Bypass and write guard hook ----------
@@ -34,7 +35,7 @@ export function readBypass(projectRoot, branch) {
 
 export function commandBypass([mode, ...reasonWords]) {
   const projectRoot = findProjectRoot()
-  requireConfig(projectRoot)
+  const config = requireConfig(projectRoot)
   const path = bypassPath(projectRoot)
   if (mode === 'off') {
     rmSync(path, { force: true })
@@ -46,7 +47,7 @@ export function commandBypass([mode, ...reasonWords]) {
     console.error('Usage : atelier bypass on <raison> | atelier bypass off')
     process.exit(1)
   }
-  mkdirSync(dirname(path), { recursive: true })
+  ensureAtelierDirectory(projectRoot, config)
   const branch = execFileSync('git', ['rev-parse', '--abbrev-ref', 'HEAD'], { cwd: projectRoot, encoding: 'utf8' }).trim()
   writeFileSync(path, JSON.stringify({ branch, reason, at: new Date().toISOString() }, null, 2))
   console.log(`Débrayage actif sur ${branch}. Ajoute « Atelier-Bypass: ${reason} » à chaque commit.`)

@@ -1,10 +1,11 @@
 // `atelier use`: attaches a work item to the current branch (pointer entry and `branch:` header).
 
-import { mkdirSync, readFileSync, writeFileSync } from 'node:fs'
+import { readFileSync, writeFileSync } from 'node:fs'
 import { join } from 'node:path'
 import { FIXED_NAMES } from '../common.mjs'
 import { workItemIdFromDirectoryName } from '../identifiers.mjs'
 import { branchHeaderProblem, branchNamesFromRefs, decideUse, withBranchHeader } from '../pointer.mjs'
+import { ensureAtelierDirectory } from './companion.mjs'
 import { findProjectRoot, git, requireConfig, uncommittedFiles } from './common.mjs'
 import { currentBranch } from './identifiers.mjs'
 import { pointerPath, readPointer, readSpecHeaders } from './pointer.mjs'
@@ -57,7 +58,7 @@ export function commandUse([typedId]) {
     }
     // The spec first: a failure leaves the pointer untouched.
     writeFileSync(specPath, specText)
-    mkdirSync(join(projectRoot, '.atelier'), { recursive: true })
+    ensureAtelierDirectory(projectRoot, config)
     writeFileSync(pointerPath(projectRoot), `${JSON.stringify({ ...entries, [branch]: id }, null, 2)}\n`)
   } catch (error) {
     fail(`écriture impossible (${error.message})`)
