@@ -46,6 +46,29 @@ export function isSpike(workItem) {
   return (workItem?.spec?.data?.type ?? '').toUpperCase() === 'SPIKE'
 }
 
+// True for a SPIKE whose review of the whole work item is recorded: `reviewed_commit` present and the
+// current slice is the work item review (`chantier`, or the single slice of a work item without
+// several slices). Before that, files brought back to the base still count (frozen tests guard).
+export function isSpikeWorkItemReviewed(workItem) {
+  if (!isSpike(workItem) || !workItem?.spec?.data?.reviewed_commit) {
+    return false
+  }
+  const { model, slice } = sliceState(workItem)
+  return model === 'single' || (model === 'sliced' && slice === 'chantier')
+}
+
+// Files left out when a SPIKE is given back to its base after the review of the work item (see
+// isSpikeWorkItemReviewed): those that no longer differ from the base at HEAD (absent from
+// `netFiles`, the net diff from the base). Without `netFiles` (base unknown), before that review, or
+// for another type of work item, `files` is returned as is.
+export function withoutRevertedToBase(workItem, files, netFiles) {
+  if (!isSpikeWorkItemReviewed(workItem) || !netFiles) {
+    return files
+  }
+  const kept = new Set(netFiles)
+  return files.filter((file) => kept.has(file))
+}
+
 // Why a SPIKE cannot be delivered: it is merged, but only its documents (the work item folder and
 // the ADR folder). `delivery` = { currentBranch, declaredBranch, otherDeclaring (ids of the other
 // work items declaring the current branch), files (net diff from the base), base (full hash),

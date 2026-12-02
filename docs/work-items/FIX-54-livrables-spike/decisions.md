@@ -59,3 +59,17 @@
 - Contexte : la couche CLI recalculait la règle « sur sa propre branche » pour décider de lire le diff.
 - Écarté : garder ce double calcul, parce qu'une divergence entre les deux ferait accepter un SPIKE avec du code sans message.
 - Conséquence : `netDiffOf` est appelé même sur une autre branche ; `spikeDeliveryProblems` reste seul juge et rend le refus de branche avant toute erreur de base.
+
+## 2026-12-02 : tranche 2, fichier ramené à la base = absent du diff net
+- Contexte : AC-8 exclut, pour un SPIKE revu, les fichiers ramenés à la base de la péremption de la revue et des tests figés modifiés.
+- Écarté : comparer chaque fichier à la base par un `git diff` par fichier, parce que `netDiffOf` donne déjà la réponse (fichier ajouté puis supprimé compris) en un seul appel.
+- Conséquence : règle pure `withoutRevertedToBase` dans `lib/close.mjs`, enveloppe git `withoutSpikeRevertedFiles` dans `cli/integration.mjs` (importée par `cli/review` et `cli/tdd`, sans cycle) ; repli sans filtre si la base est introuvable ou est `HEAD` (`atHead`) ; les tests non commités sont toujours signalés (absents du diff base..HEAD, ils passeraient à tort pour ramenés à la base).
+
+## 2026-12-02 : tranche 2, suite d'un SPIKE refusé seulement pour sa livraison (OD5 de la tranche 1)
+- Contexte : un SPIKE en TDD revu, refusé pour du code à retirer, était renvoyé vers `/atelier:review`.
+- Écarté : renvoyer vers `/atelier:close` pour tout refus d'un SPIKE, parce que c'est faux quand la revue est aussi périmée.
+- Conséquence : `/atelier:close` quand tous les refus viennent de `spikeDeliveryProblems`.
+
+## 2026-12-02 : points du contrôle de surapprentissage de la tranche 2
+- OB1 (le filtre s'appliquait avant la revue : un test figé supprimé ou une modification figée annulée pendant le build d'un SPIKE en TDD n'était plus signalé) : corrigé. Filtre seulement quand la revue du chantier est enregistrée (`isSpikeWorkItemReviewed` : SPIKE, `reviewed_commit`, revue du chantier ou chantier à tranche unique), et jamais quand la base est `HEAD`.
+- OD7 (commentaires de tête de `reviewFacts` et `testFilesChangedSince` muets sur le filtre) : corrigé.

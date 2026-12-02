@@ -1,5 +1,6 @@
 // Base of a work item read from the project: `atelier base --parent <ID>` and the base shown by status.
 
+import { isSpikeWorkItemReviewed, withoutRevertedToBase } from '../close.mjs'
 import { workItemBase, integrationRefChoice } from '../integration.mjs'
 import { parseRelations } from '../relations.mjs'
 import { findProjectRoot, git, gitObjectExists, gitPaths, isAncestor, requireConfig } from './common.mjs'
@@ -90,6 +91,17 @@ export function netDiffOf(projectRoot, config, workItem, index = null) {
   } catch (error) {
     return { error: `base introuvable ou inutilisable (${error.message.trim().split('\n')[0]}).` }
   }
+}
+
+// Committed `files` of a SPIKE without those brought back to the base (see withoutRevertedToBase),
+// once its work item review is recorded. Unchanged before, for another type of work item, when the
+// base cannot be found (never an error) or is HEAD (no diff to compare with).
+export function withoutSpikeRevertedFiles(projectRoot, config, workItem, files, index = null) {
+  if (!isSpikeWorkItemReviewed(workItem) || files.length === 0) {
+    return files
+  }
+  const net = netDiffOf(projectRoot, config, workItem, index)
+  return withoutRevertedToBase(workItem, files, net.error || net.atHead ? null : net.files)
 }
 
 export function commandBase(options) {

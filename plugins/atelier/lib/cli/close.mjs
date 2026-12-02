@@ -2,7 +2,7 @@
 
 import { existsSync, readFileSync } from 'node:fs'
 
-import { closeProblems, isReviewExempt, isSpike, setStatusRefusal } from '../close.mjs'
+import { closeProblems, isReviewExempt, isSpike, setStatusRefusal, spikeDeliveryProblems } from '../close.mjs'
 import { reportCloseProblems } from '../follow-ups.mjs'
 import { hasIntegrationBranch } from '../integration.mjs'
 import { toProjectRelativePath, FIXED_NAMES } from '../common.mjs'
@@ -68,6 +68,7 @@ function closeCheckProblems(projectRoot, config, workItem) {
   // The working copy of the report, not its committed version.
   const reportProblems = reportCloseProblems(existsSync(reportPath) ? readFileSync(reportPath, 'utf8') : null)
     .map((problem) => `${FIXED_NAMES.report} : ${problem}`)
+  const spikeDelivery = spikeDeliveryOf(projectRoot, config, workItem, index)
   const problems = closeProblems({
     workItem,
     reviewFacts: reviewFacts(projectRoot, config, workItem, index),
@@ -78,13 +79,16 @@ function closeCheckProblems(projectRoot, config, workItem) {
     index,
     childReviews: childReviewsOf(projectRoot, workItem, index),
     defaultBranch: index ? defaultBranchOf(projectRoot) : null,
-    spikeDelivery: spikeDeliveryOf(projectRoot, config, workItem, index),
+    spikeDelivery,
   })
-  return { problems: [...problems, ...reportProblems], reportOnly: problems.length === 0 }
+  // Only the delivery of a SPIKE is refused (code to remove): the review stands, closing again is enough.
+  const deliveryProblems = spikeDelivery ? spikeDeliveryProblems(spikeDelivery.delivery, spikeDelivery.paths) : []
+  const reviewKept = problems.length > 0 && problems.every((problem) => deliveryProblems.includes(problem))
+  return { problems: [...problems, ...reportProblems], reportOnly: problems.length === 0, reviewKept }
 }
 
-function formatCloseProblems(workItem, { problems, reportOnly }) {
-  const after = reportOnly ? 'Corrige le bilan, puis relance : atelier close-check' : isReviewExempt(workItem) ? 'Corrige, puis relance la clôture : /atelier:close' : 'Corrige, puis refais relire : /atelier:review'
+function formatCloseProblems(workItem, { problems, reportOnly, reviewKept }) {
+  const after = reportOnly ? 'Corrige le bilan, puis relance : atelier close-check' : isReviewExempt(workItem) || reviewKept ? 'Corrige, puis relance la clôture : /atelier:close' : 'Corrige, puis refais relire : /atelier:review'
   return `Clôture refusée :\n${problems.map((problem) => `- ${problem}`).join('\n')}\n${after}`
 }
 
