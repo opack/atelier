@@ -52,6 +52,7 @@ Ces noms sont rassemblés dans `FIXED_NAMES` (`lib/common.mjs`). Les 32 chantier
 ## 7. Suites
 - F1 : (OD2) Un `workItemsDir` déclaré avec `/` final ou `./` en tête désactive la garde des specs. Le défaut est antérieur à TEC-39. Petit FIX à ouvrir.
 - F2 : (RD16) Le commentaire de template de `docs/work-items/EPIC-17-plugin-lisible/plan.md` cite encore `bilan.md`. À corriger à la clôture d'EPIC-17.
+  - écartée le 2026-12-02 : commentaire de template dans le plan d'EPIC-17, clos : les documents d'un chantier clos restent tels quels.
 - F3 : la branche `epic/EPIC-40-audit-projet-existant` écrit encore dans `docs/chantiers/`. Après la fusion de TEC-39, elle fusionne main puis déplace son dossier par `git mv`.
   - faite le 2026-11-29 : EPIC-40 fusionné dans `docs/work-items`
 - F4 : REF des identifiants JS en anglais (`chantier` devient `workItem`, `revue` devient `review`, `bilan` devient `report`, `tranche` devient `slice`), sous EPIC-17, validé par Didier.
