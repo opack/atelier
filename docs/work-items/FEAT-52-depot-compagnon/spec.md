@@ -11,6 +11,7 @@ rel_depends_on: FEAT-46, FEAT-47
 rel_origin: FEAT-47/F4
 signed_by: Opack
 signed_at: 2026-12-02
+slice_tdd: yes
 ---
 
 # FEAT-52 Dépôt compagnon
