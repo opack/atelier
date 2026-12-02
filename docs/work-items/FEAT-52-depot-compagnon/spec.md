@@ -12,7 +12,7 @@ rel_origin: FEAT-47/F4
 signed_by: Opack
 signed_at: 2026-12-02
 slice_tdd: yes
-tests_commit: 
+tests_commit: 8105acc
 slice: 3
 slice_base: fc5bd3b2a15e29e5995298ff117fd7fac1e4537a
 ---
@@ -180,3 +180,4 @@ Questions si manquant : qui peut lire / écrire quoi, et où l'autorisation est-
 - 2026-12-02 : tests regelés : ea41a4c
 - 2026-12-02 : le registre des compagnons est un état d'atelier interdit à l'agent, et la création du `.claude/atelier.json` d'un compagnon inutilisable est refusée (OB3 et OD15 du contrôle de surapprentissage de la tranche 3, choix de Didier) (AC-11).
 - 2026-12-02 : tests rouverts (gel quitté : 360ef5c) : contrôle de surapprentissage de la tranche 3 : OB2 (compagnon inutilisable et dépôt entier), OB3 et OD15 (configuration du compagnon et registre), OD18 (lien symbolique du projet)
+- 2026-12-02 : tests regelés : 8105acc
