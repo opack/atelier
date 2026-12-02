@@ -116,3 +116,21 @@ Traitement d'un point, la cellule commence par l'un de ces mots-clés : corrigé
 | Aucun | | |
 
 - Bilan de la revue : RD14, RD15 confirmés réglés, sans nouveau point.
+
+## Revue 1 : tranche 3 : 2026-12-02
+- Commit revu : f59c075
+- Base : fc5bd3b
+
+### Bloquant
+| Point | Fichier | Traitement |
+|---|---|---|
+| Aucun | | |
+
+### À discuter
+| Point | Fichier | Traitement |
+|---|---|---|
+| RD16. Motif « lance /atelier:init » pour un compagnon sans configuration, que la garde interdit d'écrire (OB3) | `plugins/atelier/lib/companion.mjs:159` | corrigé (eb3a240) : motif qui dit de créer le fichier ou de retirer l'entrée ; tranche 9 notée dans le plan et `decisions.md` (acb625f) |
+| RD17. `repositoryRoot` en double de `repositoryRoots`, `catch` qui avale d'autres erreurs que « hors de git » | `plugins/atelier/lib/cli/write-guard.mjs:103` | corrigé (eb3a240) |
+| RD18. Finitions : commentaires périmés, `stateFileReason` exporté sans usage, `configName` recopié, `candidates` ambigu | `plugins/atelier/lib/write-guard.mjs:86` | corrigé (eb3a240) : `configFile` dans `lib/companion.mjs`, `companionPaths` |
+
+- Bilan de la revue : aucun contournement de la garde trouvé ; RD16 à RD18 corrigés avec l'accord de Didier, sans réouverture des tests.
