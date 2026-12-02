@@ -1,10 +1,11 @@
 // Shared input / output of the atelier CLI: project root, configuration, git, standard input.
 
 import { execFileSync, spawnSync } from 'node:child_process'
-import { existsSync, readFileSync } from 'node:fs'
+import { readFileSync } from 'node:fs'
 import { dirname, join } from 'node:path'
 import { fileURLToPath } from 'node:url'
 import { DEFAULT_CONFIG, parsePorcelainPaths, toProjectRelativePath } from '../common.mjs'
+import { resolveRoots } from './companion-roots.mjs'
 
 // ---------- Project and configuration ----------
 
@@ -27,16 +28,32 @@ export function configPath(projectRoot) {
   return join(projectRoot, '.claude', 'atelier.json')
 }
 
-// Returns null when atelier is not installed in the project: every hook then stays silent.
-export function loadConfig(projectRoot) {
-  const path = configPath(projectRoot)
-  if (!existsSync(path)) {
-    return null
+// The roots of the command and its configuration (see resolveRoots): `config` is null when atelier
+// is silent here (not installed, no companion) and also when the companion is unusable (`roots.problem`).
+// The configuration is the one of the atelier root (the companion's in companion mode) and carries
+// `mode` and `atelierRoot`; the code root stays the `projectRoot` every function receives.
+export function resolveConfig(projectRoot, options = {}) {
+  const roots = resolveRoots(projectRoot, options)
+  if (roots.mode === null || roots.problem) {
+    return { roots, config: null }
   }
-  const userConfig = JSON.parse(readFileSync(path, 'utf8'))
+  const path = configPath(roots.atelierRoot)
+  let userConfig
+  try {
+    userConfig = JSON.parse(readFileSync(path, 'utf8'))
+  } catch (error) {
+    // A broken project configuration keeps failing the command; a broken companion one makes it unusable.
+    if (roots.mode === 'project') throw error
+    return { roots: { ...roots, problem: `La configuration du compagnon (${path}) est illisible : ${error.message}` }, config: null }
+  }
   // Paths are compared without case where the file system usually ignores it.
   const ignoreCase = ['win32', 'darwin'].includes(process.platform)
-  return { ...DEFAULT_CONFIG, ignoreCase, ...userConfig }
+  return { roots, config: { ...DEFAULT_CONFIG, ignoreCase, ...userConfig, mode: roots.mode, atelierRoot: roots.atelierRoot } }
+}
+
+// Returns null when atelier is not installed in the project: every hook then stays silent.
+export function loadConfig(projectRoot) {
+  return resolveConfig(projectRoot).config
 }
 
 // ---------- Git output and plugin root ----------
@@ -57,8 +74,23 @@ export const pluginRoot = join(dirname(fileURLToPath(import.meta.url)), '..', '.
 
 // ---------- Helpers ----------
 
+// Configuration of the command (null without atelier here), or the end of the command with the
+// reason of an unusable companion.
+export function loadConfigOrFail(projectRoot) {
+  const { config, roots } = resolveConfig(projectRoot)
+  if (roots.problem) {
+    console.error(roots.problem)
+    process.exit(1)
+  }
+  return config
+}
+
 export function requireConfig(projectRoot) {
-  const config = loadConfig(projectRoot)
+  const { config, roots } = resolveConfig(projectRoot)
+  if (roots.problem) {
+    console.error(roots.problem)
+    process.exit(1)
+  }
   if (!config) {
     console.error('atelier n’est pas installé dans ce projet (pas de .claude/atelier.json). Lance /atelier:init.')
     process.exit(1)

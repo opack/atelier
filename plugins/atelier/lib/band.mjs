@@ -38,6 +38,9 @@ function stepWithoutSlicePrefix(summary) {
 export function bandLines(summary) {
   if (!summary?.installed) return []
   const { workItem, bypass, branch } = summary
+  if (summary.companionProblem) {
+    return [[segment('atelier', 'strong'), segment(summary.companionProblem, 'warning')], [segment(summary.nextStep, 'dim')]]
+  }
   const first = [segment('atelier', 'strong')]
   if (workItem) {
     first.push(segment(`${workItem.id}${workItem.title ? ` ${workItem.title}` : ''}`, 'strong'))

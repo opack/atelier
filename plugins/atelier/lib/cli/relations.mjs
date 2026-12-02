@@ -3,7 +3,7 @@
 import { spawnSync } from 'node:child_process'
 import { existsSync, readFileSync, readdirSync } from 'node:fs'
 import { join, resolve } from 'node:path'
-import { parseCatFileBatch, parseFrontMatter, parseTreeEntries, shortRefName, FIXED_NAMES } from '../common.mjs'
+import { atelierRootOf, parseCatFileBatch, parseFrontMatter, parseTreeEntries, shortRefName, FIXED_NAMES } from '../common.mjs'
 import { parseFollowUps } from '../follow-ups.mjs'
 import { versionFacts } from '../work-item-facts.mjs'
 import { workItemIdFromDirectoryName } from '../identifiers.mjs'
@@ -25,7 +25,7 @@ import { currentBranch } from './identifiers.mjs'
 // data (spec header), facts (see versionFacts), path (absolute) }], sorted by directory name.
 // Directories without spec.md are ignored.
 function workItemsHere(projectRoot, config) {
-  const workItemsRoot = resolve(projectRoot, config.workItemsDir)
+  const workItemsRoot = resolve(atelierRootOf(projectRoot, config), config.workItemsDir)
   if (!existsSync(workItemsRoot)) {
     return []
   }
@@ -65,7 +65,9 @@ function catFileBatch(projectRoot, requests) {
 // `current` (the current branch) can be passed by a caller that already has it. Outside a git
 // repository there is no ref: only the current tree is indexed. Inside a repository the refs are
 // read even without a current branch (orphan branch before its first commit).
-export function workItemIndex(projectRoot, config, current = null) {
+export function workItemIndex(codeRoot, config, current = null) {
+  // The refs and trees are those of the repository holding the documents.
+  const projectRoot = atelierRootOf(codeRoot, config)
   current ??= currentBranch(projectRoot)
   const refsOutput = gitOutput(projectRoot, ['rev-parse', '--git-dir']) === null
     ? ''
@@ -95,7 +97,7 @@ export function workItemIndex(projectRoot, config, current = null) {
   const branchHeaders = directories
     .filter((directory) => facts.get(directory.tree))
     .map(({ id, branch, date, local, directory, tree }) => ({ id, branch, date, local, directory, data: facts.get(tree).data, facts: facts.get(tree) }))
-  return buildWorkItemIndex(workItemsHere(projectRoot, config), branchHeaders)
+  return buildWorkItemIndex(workItemsHere(codeRoot, config), branchHeaders)
 }
 
 // Follow-ups (F<n> ids) of the reports of the work items cited as <ID>/F<n> in rel_origin, read from

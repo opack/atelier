@@ -4,14 +4,14 @@ import { existsSync, readFileSync } from 'node:fs'
 import { join } from 'node:path'
 import { checkProcessProblems, renderProcessSection } from '../docs.mjs'
 import { resolveTemplate } from '../conventions.mjs'
-import { findProjectRoot, loadConfig, pluginRoot } from './common.mjs'
+import { findProjectRoot, loadConfigOrFail, pluginRoot } from './common.mjs'
 
 // ---------- Templates and process section ----------
 
 // The process section rendered from the project's configuration; a refused convention ends the command.
 function renderedProcess(projectRoot) {
   const text = readFileSync(join(pluginRoot, 'templates', 'process.md'), 'utf8')
-  const config = loadConfig(projectRoot)
+  const config = loadConfigOrFail(projectRoot)
   if (!config) return text
   const conventions = {}
   for (const key of ['branchFormat', 'commitFormat']) {

@@ -177,7 +177,8 @@ export function sliceLabel(slice, sliceCount) {
 // count either, they are committed and frozen before the implementation. A sibling folder sharing
 // the prefix of the work item's folder is not part of it.
 export function deliveredFiles(files, { workItemFolder, testDriven, config }) {
-  const excluded = [`${workItemFolder}/**`, '.atelier/**']
+  // No folder of the work item in the code repository (companion mode): only `.atelier/` is excluded.
+  const excluded = workItemFolder === null ? ['.atelier/**'] : [`${workItemFolder}/**`, '.atelier/**']
   return [...new Set(files.filter((file) => (
     !matchesAny(file, excluded, config.ignoreCase)
     && !(testDriven && matchesAny(file, config.testPaths, config.ignoreCase))

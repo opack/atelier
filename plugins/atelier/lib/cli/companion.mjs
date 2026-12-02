@@ -1,34 +1,12 @@
 // Companion repository (FEAT-52): registry file and `atelier companion` commands.
 
-import { existsSync, mkdirSync, readFileSync, realpathSync, writeFileSync } from 'node:fs'
-import { homedir } from 'node:os'
-import { basename, dirname, isAbsolute, join, relative, resolve, sep } from 'node:path'
-import { mergeRegistry, parseRegistry, remoteKey } from '../companion.mjs'
+import { mkdirSync, writeFileSync } from 'node:fs'
+import { dirname, isAbsolute, relative, resolve, sep } from 'node:path'
+import { mergeRegistry } from '../companion.mjs'
+import { canonicalPath, readRegistry, registryPath, repositoryKeys } from './companion-roots.mjs'
 import { findProjectRoot, gitOutput } from './common.mjs'
 
 const USAGE = 'Usage : atelier companion register <chemin-du-compagnon>'
-
-// $CLAUDE_CONFIG_DIR, else ~/.claude, then atelier/companions.json.
-export function registryPath() {
-  const configDirectory = process.env.CLAUDE_CONFIG_DIR || join(homedir(), '.claude')
-  return join(configDirectory, 'atelier', 'companions.json')
-}
-
-// The registry read from disk; absent means empty, a broken one throws.
-export function readRegistry(path = registryPath()) {
-  return parseRegistry(existsSync(path) ? readFileSync(path, 'utf8') : null)
-}
-
-// Keys of every remote of the repository; local remotes have no key and are ignored.
-function repositoryKeys(directory) {
-  const output = gitOutput(directory, ['config', '--get-regexp', '^remote\\..*\\.url$']) ?? ''
-  const keys = output
-    .split('\n')
-    .filter((line) => line !== '')
-    .map((line) => remoteKey(line.slice(line.indexOf(' ') + 1)))
-    .filter((key) => key !== null)
-  return [...new Set(keys)]
-}
 
 // True when `inner` is `outer` or lies inside it; case ignored where the file system usually ignores it.
 function isWithin(outer, inner) {
@@ -36,29 +14,6 @@ function isWithin(outer, inner) {
   const normalize = (path) => (ignoreCase ? path.toLowerCase() : path)
   const path = relative(normalize(outer), normalize(inner))
   return path === '' || (path !== '..' && !path.startsWith(`..${sep}`) && !isAbsolute(path))
-}
-
-// Absolute path with symbolic links resolved. The path may not exist: the nearest existing ancestor
-// is resolved and the rest of the path is appended. Throws on any error other than ENOENT / ENOTDIR.
-export function canonicalPath(path) {
-  const absolute = resolve(path)
-  const missing = []
-  let current = absolute
-  for (;;) {
-    try {
-      return join(realpathSync.native(current), ...missing.reverse())
-    } catch (error) {
-      if (!['ENOENT', 'ENOTDIR'].includes(error.code)) {
-        throw error
-      }
-      const parent = dirname(current)
-      if (parent === current) {
-        return absolute
-      }
-      missing.push(basename(current))
-      current = parent
-    }
-  }
 }
 
 function fail(message) {

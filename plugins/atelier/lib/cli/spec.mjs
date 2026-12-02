@@ -2,10 +2,10 @@
 
 import { readFileSync, writeFileSync } from 'node:fs'
 import { join } from 'node:path'
-import { parseFrontMatter, setFrontMatterValues, toProjectRelativePath, FIXED_NAMES } from '../common.mjs'
+import { atelierRootOf, parseFrontMatter, setFrontMatterValues, toProjectRelativePath, FIXED_NAMES } from '../common.mjs'
 import { hasRelations, relationProblems } from '../relations.mjs'
 import { appendAmendmentEntry, checkSpec } from '../spec.mjs'
-import { findProjectRoot, gitUserName, loadConfig, requireConfig, today } from './common.mjs'
+import { findProjectRoot, gitUserName, loadConfigOrFail, requireConfig, today } from './common.mjs'
 import { requireActiveWorkItem } from './identifiers.mjs'
 import { citedFollowUps, workItemIndex } from './relations.mjs'
 
@@ -38,7 +38,7 @@ function specProblems(projectRoot, config, text) {
 
 export function commandCheckSpec([path]) {
   const projectRoot = findProjectRoot()
-  const { problems, notes } = specProblems(projectRoot, loadConfig(projectRoot), readFileSync(path, 'utf8'))
+  const { problems, notes } = specProblems(projectRoot, loadConfigOrFail(projectRoot), readFileSync(path, 'utf8'))
   notes.forEach((note) => console.log(note))
   if (problems.length === 0) {
     console.log('Spec complète.')
@@ -67,5 +67,5 @@ export function commandSign() {
     signed_by: gitUserName(projectRoot),
     signed_at: today(),
   })
-  console.log(toProjectRelativePath(projectRoot, specPath))
+  console.log(toProjectRelativePath(atelierRootOf(projectRoot, config), specPath))
 }

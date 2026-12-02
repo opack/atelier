@@ -3,7 +3,7 @@
 import { spawnSync } from 'node:child_process'
 import { readFileSync } from 'node:fs'
 import { join } from 'node:path'
-import { toProjectRelativePath, FIXED_NAMES } from '../common.mjs'
+import { atelierRootOf, toProjectRelativePath, FIXED_NAMES } from '../common.mjs'
 import { resolveTemplate } from '../conventions.mjs'
 import { reviewCodeFiles, reviewProblems, reviewState, setReviewedRefusal, setReviewedUpdate } from '../review.mjs'
 import { sliceState } from '../slices.mjs'
@@ -50,8 +50,11 @@ export function reviewFacts(projectRoot, config, workItem, index = null) {
       throw new Error(ancestry.error?.message || ancestry.stderr?.trim() || 'git merge-base')
     }
     const filesSince = codeFilesSince(projectRoot, reviewedCommit, 'first-parent', integrationRefsOf(integrationBranchOf(projectRoot, config, workItem, index)))
-    const specPath = toProjectRelativePath(projectRoot, join(workItem.directory, FIXED_NAMES.spec))
-    const reviewedSpec = committedFileText(projectRoot, specPath, reviewedCommit)
+    // The spec is read in the repository of the documents, at the commit recorded for it in a companion.
+    const atelierRoot = atelierRootOf(projectRoot, config)
+    const specPath = toProjectRelativePath(atelierRoot, join(workItem.directory, FIXED_NAMES.spec))
+    const specCommit = config.mode === 'companion' ? workItem.spec.data.reviewed_companion_commit || null : reviewedCommit
+    const reviewedSpec = specCommit === null ? null : committedFileText(atelierRoot, specPath, specCommit)
     return {
       reviewedCommit,
       found: true,
@@ -86,7 +89,8 @@ export function commandSetReviewed() {
     process.exit(1)
   }
   const uncommitted = uncommittedFiles(projectRoot)
-  const specPath = workItemFilePath(projectRoot, workItem, FIXED_NAMES.spec)
+  const atelierRoot = atelierRootOf(projectRoot, config)
+  const specPath = workItemFilePath(atelierRoot, workItem, FIXED_NAMES.spec)
   const { model, slice } = sliceState(workItem)
   const sliceBase = workItem.spec.data.slice_base || null
   const sliceBaseIsAncestor = model === 'sliced' && sliceBase ? isAncestorOfHead(projectRoot, sliceBase) : null
@@ -108,7 +112,7 @@ export function commandSetReviewed() {
     sliceDeliveredFiles: deliveredFiles,
     testDriven,
     uncommittedCode: reviewCodeFiles(uncommitted, config),
-    specUncommitted: uncommitted.some((file) => samePath(config, file, specPath)),
+    specUncommitted: uncommittedFiles(atelierRoot).some((file) => samePath(config, file, specPath)),
     changedTests: testDrivenPhase(workItem) === 'implementing'
       ? testFilesChangedSince(projectRoot, config, workItem.spec.data.tests_commit, workItem, index)
       : [],

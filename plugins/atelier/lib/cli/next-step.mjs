@@ -1,17 +1,19 @@
 // status command and session start hook: where the active work item stands and its next step.
 
-import { readFileSync } from 'node:fs'
-import { join } from 'node:path'
+import { existsSync, readFileSync } from 'node:fs'
+import { join, resolve } from 'node:path'
 import { bandLines } from '../band.mjs'
-import { toProjectRelativePath, FIXED_NAMES } from '../common.mjs'
+import { FIXED_NAMES } from '../common.mjs'
+import { copyState } from '../companion.mjs'
+import { canonicalPath } from './companion-roots.mjs'
 import { conventionsOf } from '../conventions.mjs'
-import { codeCommittedMatters, nextStep } from '../next-step.mjs'
+import { codeCommittedMatters, companionProblemStep, nextStep } from '../next-step.mjs'
 import { isOnBranch, unattachedWorkItems } from '../pointer.mjs'
 import { sliceLabel, sliceState } from '../slices.mjs'
 import { checkSpec } from '../spec.mjs'
 import { effectiveTdd, testDrivenPhase } from '../tdd.mjs'
 import { VOCABULARY } from '../vocabulary.mjs'
-import { findProjectRoot, isAncestorOfHead, loadConfig } from './common.mjs'
+import { findProjectRoot, gitOutput, isAncestorOfHead, loadConfig, resolveConfig } from './common.mjs'
 import { activeWorkItem } from './identifiers.mjs'
 import { workItemBaseOf } from './integration.mjs'
 import { readPointer, readSpecHeaders } from './pointer.mjs'
@@ -22,9 +24,63 @@ import { readBypass } from './write-guard.mjs'
 
 // ---------- Status and session start ----------
 
+// Whether the working copy is set up for the companion (see copyState); null outside companion mode.
+function copyConfigured(projectRoot, roots) {
+  if (roots.mode !== 'companion') return null
+  const excludeOutput = gitOutput(projectRoot, ['rev-parse', '--git-path', 'info/exclude'])
+  const excludePath = excludeOutput ? resolve(projectRoot, excludeOutput) : null
+  const settingsPath = join(projectRoot, '.claude', 'settings.local.json')
+  let settings = null
+  try {
+    settings = JSON.parse(readFileSync(settingsPath, 'utf8'))
+  } catch {
+    // No settings, or unreadable ones: nothing is configured.
+  }
+  // Paths compare canonical (links resolved, no trailing slash), without case where the file system ignores it.
+  const ignoreCase = ['win32', 'darwin'].includes(process.platform)
+  const canonical = (path) => {
+    try {
+      const resolved = canonicalPath(path)
+      return ignoreCase ? resolved.toLowerCase() : resolved
+    } catch {
+      return null
+    }
+  }
+  const directories = settings?.permissions?.additionalDirectories
+  const normalized = { permissions: { additionalDirectories: Array.isArray(directories) ? directories.filter((path) => typeof path === 'string').map(canonical) : [] } }
+  return copyState(excludePath && existsSync(excludePath) ? readFileSync(excludePath, 'utf8') : null, normalized, canonical(roots.atelierRoot))
+}
+
+// Status of a project whose companion cannot be used: the reason, no work item.
+function printCompanionProblem(projectRoot, roots, options) {
+  const summary = {
+    installed: true,
+    mode: roots.mode,
+    codeRoot: projectRoot,
+    atelierRoot: null,
+    copyConfigured: null,
+    companionProblem: roots.problem,
+    ignoredCompanion: null,
+    branch: gitOutput(projectRoot, ['rev-parse', '--abbrev-ref', 'HEAD']),
+    workItem: null,
+    nextStep: companionProblemStep(),
+  }
+  if (options.includes('--json')) {
+    console.log(JSON.stringify(summary, null, 2))
+  } else if (options.includes('--band')) {
+    console.log(JSON.stringify(bandLines(summary)))
+  } else {
+    console.log(`${roots.problem}\nProchaine étape : ${summary.nextStep}`)
+  }
+}
+
 export function commandStatus(options) {
   const projectRoot = findProjectRoot()
-  const config = loadConfig(projectRoot)
+  const { config, roots } = resolveConfig(projectRoot, { withIgnored: true })
+  if (roots.problem) {
+    printCompanionProblem(projectRoot, roots, options)
+    return
+  }
   if (!config) {
     console.log(options.includes('--band') ? '[]' : JSON.stringify({ installed: false }))
     return
@@ -41,6 +97,12 @@ export function commandStatus(options) {
   const codeCommitted = codeCommittedFact(projectRoot, config, workItem, review.reviewState, index)
   const summary = {
     installed: true,
+    mode: roots.mode,
+    codeRoot: projectRoot,
+    atelierRoot: roots.atelierRoot,
+    copyConfigured: copyConfigured(projectRoot, roots),
+    companionProblem: null,
+    ignoredCompanion: roots.ignoredCompanion,
     branch,
     workItemSource: source,
     candidates,
@@ -48,7 +110,7 @@ export function commandStatus(options) {
     workItem: workItem
       ? {
           id: workItem.id,
-          directory: workItem.directory ? toProjectRelativePath(projectRoot, workItem.directory) : null,
+          directory: workItem.directory ? resolve(workItem.directory) : null,
           title: workItem.spec?.data.title ?? null,
           type: workItem.spec?.data.type ?? null,
           status: workItem.spec?.data.status ?? null,

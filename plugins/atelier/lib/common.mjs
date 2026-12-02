@@ -173,6 +173,12 @@ export function matchesAny(relativePath, patterns, ignoreCase = false) {
   })
 }
 
+// Root of the work item documents: the companion repository in companion mode, else the project.
+// `config` is the resolved configuration (see loadConfig), which may carry no `atelierRoot`.
+export function atelierRootOf(projectRoot, config) {
+  return config?.atelierRoot ?? projectRoot
+}
+
 // Path of a file relative to the project, with forward slashes, or null when the file is
 // outside the project (including another drive on Windows).
 export function toProjectRelativePath(projectRoot, filePath, pathApi = nodePath) {

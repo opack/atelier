@@ -1,6 +1,8 @@
 // Companion repository (FEAT-52): the key of a git remote and the registry that maps keys to companion paths.
 // Pure functions; reading and writing the registry lives in cli/companion.mjs.
 
+import { isAbsolute } from 'node:path'
+
 const URL_SCHEME = /^([a-z][a-z0-9+.-]*):\/\//i
 const SCP_LIKE = /^(?:[^@/\s]+@)?([^/:\s]+):(.+)$/
 
@@ -72,4 +74,66 @@ export function mergeRegistry(entries, keys, path) {
     merged[key] = path
   }
   return merged
+}
+
+// ---------- The two roots ----------
+
+// The roots of a command, from what the disk and git said (all gathered by cli/companion-roots.mjs):
+// - `hasProjectConfig`: the project holds `.claude/atelier.json` (mode `project`, roots merged; the
+//   registry only serves `ignoredCompanion`, and a registry that cannot be read blocks nothing);
+// - `keys`: the keys of every remote of the code repository; none, and atelier stays silent (mode null);
+// - `registry` (key → path) or `registryError` (message), read only when keys exist;
+// - `states`: path → { exists, isGit, hasConfig, canonical } of each candidate companion
+//   (`canonical`: the path with links resolved, or null when it cannot be).
+// Returns { mode: 'project' | 'companion' | null, atelierRoot, problem, ignoredCompanion }; a problem is
+// a message for the user that names the paths involved (mode `companion`, atelierRoot null).
+// `registryError` is also returned in project mode (the session start reports it, nothing is blocked).
+export function decideRoots({ codeRoot, hasProjectConfig, keys = [], registry = {}, registryError = null, states = {} }) {
+  const found = registryError ? [] : [...new Set(keys.filter((key) => Object.hasOwn(registry, key)).map((key) => registry[key]))]
+  if (hasProjectConfig) {
+    return { mode: 'project', atelierRoot: codeRoot, problem: null, ignoredCompanion: found[0] ?? null, registryError }
+  }
+  if (keys.length === 0) {
+    return { mode: null, atelierRoot: null, problem: null, ignoredCompanion: null, registryError: null }
+  }
+  const outcome = (problem, atelierRoot = null) => ({ mode: 'companion', atelierRoot, problem, ignoredCompanion: null, registryError })
+  if (registryError) {
+    return outcome(`Registre des compagnons illisible : ${registryError}`)
+  }
+  if (found.length === 0) {
+    return { mode: null, atelierRoot: null, problem: null, ignoredCompanion: null, registryError: null }
+  }
+  const relative = found.find((path) => !isAbsolute(path))
+  if (relative !== undefined) {
+    return outcome(`Chemin non absolu dans le registre des compagnons : ${relative}. Écris un chemin absolu.`)
+  }
+  // Aliases (several keys, or several spellings of one folder) lead to the same companion.
+  const distinct = []
+  for (const path of found) {
+    const identity = states[path]?.canonical ?? path
+    if (!distinct.some((other) => (states[other]?.canonical ?? other) === identity)) distinct.push(path)
+  }
+  if (distinct.length > 1) {
+    return outcome(`Les remotes du dépôt mènent à des compagnons différents : ${distinct.join(' et ')}. Garde une seule entrée dans le registre des compagnons.`)
+  }
+  const [path] = distinct
+  const state = states[path] ?? {}
+  if (!state.exists) {
+    return outcome(`Le compagnon ${path} est introuvable : le dossier n’existe pas. Clone-le ou corrige le registre des compagnons.`)
+  }
+  if (!state.isGit) {
+    return outcome(`Le compagnon ${path} n’est pas un dépôt git. Corrige le registre des compagnons.`)
+  }
+  if (!state.hasConfig) {
+    return outcome(`Le compagnon ${path} n’a pas de .claude/atelier.json : lance /atelier:init pour le configurer.`)
+  }
+  return { mode: 'companion', atelierRoot: path, problem: null, ignoredCompanion: null, registryError: null }
+}
+
+// Whether the working copy is configured for the companion: `.atelier/` excluded by git and the
+// companion among the additional directories of `.claude/settings.local.json` (parsed, or null).
+export function copyState(excludeText, settings, companionPath) {
+  const excluded = (excludeText ?? '').split('\n').some((line) => ['.atelier/', '/.atelier/', '.atelier', '/.atelier'].includes(line.trim()))
+  const directories = settings?.permissions?.additionalDirectories
+  return excluded && Array.isArray(directories) && directories.includes(companionPath)
 }
