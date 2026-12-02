@@ -1,5 +1,6 @@
-import { mkdirSync, writeFileSync } from 'node:fs'
+import { mkdirSync, readFileSync, readdirSync, writeFileSync } from 'node:fs'
 import { join } from 'node:path'
+import { today } from '../lib/cli/common.mjs'
 import { commitFiles, git, makeSlicedRepository, workItemDirectoryOf } from './helpers.mjs'
 
 // Shared by the ADR acceptance and rejection tests (FEAT-53).
@@ -48,6 +49,17 @@ function changedPaths(directory) {
     .sort()
 }
 
-const today = () => new Date().toISOString().slice(0, 10)
+// The ADRs 0001 to 0013 of a folder, wherever they are below it (superseded/ included): { name: text }.
+function firstAdrsOf(directory) {
+  return Object.fromEntries(readdirSync(directory, { withFileTypes: true }).flatMap((entry) => {
+    if (entry.isDirectory()) return Object.entries(firstAdrsOf(join(directory, entry.name)))
+    return /^00(0[1-9]|1[0-3])-/.test(entry.name) ? [[entry.name, readFileSync(join(directory, entry.name), 'utf8')]] : []
+  }))
+}
 
-export { adrText, adrRoot, proposedFolder, adrRepository, changedPaths, today }
+// Commits exactly `paths`, as /atelier:adr does: `git commit -- <paths>`, without `git add`.
+function commitPaths(directory, paths) {
+  git(directory, 'commit', '-q', '-m', 'docs: adr', '--', ...paths)
+}
+
+export { adrText, adrRoot, proposedFolder, adrRepository, changedPaths, today, firstAdrsOf, commitPaths }

@@ -5,6 +5,7 @@ import { describe, it } from 'node:test'
 import { fileURLToPath } from 'node:url'
 import { atelierOk, atelierRun, commitFiles, git, setHeader } from './helpers.mjs'
 import { adrRepository, adrRoot, adrText, changedPaths, proposedFolder, today } from './helpers-adr.mjs'
+import { commitPaths, firstAdrsOf } from './helpers-adr.mjs'
 
 // `atelier adr accept NNNN` and `atelier adr reject NNNN`: moves, replacement, trace entry in
 // decisions.md, touched paths in JSON (FEAT-53).
@@ -34,9 +35,17 @@ describe('atelier adr accept', () => {
     const paths = JSON.parse(atelierOk(directory, 'adr', 'accept', '0014'))
     assert.deepEqual(sorted(paths), sorted([`${proposedFolder}/0014-nouvelle.md`, `${adrRoot}/0014-nouvelle.md`, decisionsPath]))
     assert.deepEqual(changedPaths(directory), sorted(paths), 'aucun autre fichier touché')
-    git(directory, 'add', '-A', '--', ...paths)
-    git(directory, 'commit', '-q', '-m', 'docs: accept', '--', ...paths)
+    commitPaths(directory, paths)
     assert.equal(git(directory, 'status', '--porcelain', '--untracked-files=all'), '', 'le commit des chemins rendus laisse un arbre propre')
+  })
+
+  it("rend des chemins commitables tels quels pour un ADR jamais commité et un decisions.md nouveau (RD4) [FEAT-53 AC-3]", () => {
+    const directory = adrRepository({ main: { 'docs/adr/0003-ancienne.md': adrText('0003') }, proposed: { '0014-nouvelle.md': adrText('0014', { fields: ['- Date :', "- Chantiers d'origine : FEAT-20", '- Remplace : 0003'] }) } })
+    const paths = JSON.parse(atelierOk(directory, 'adr', 'accept', '0014'))
+    commitPaths(directory, paths)
+    assert.equal(git(directory, 'status', '--porcelain', '--untracked-files=all'), '', 'le commit des chemins rendus laisse un arbre propre')
+    const committed = git(directory, 'show', '--name-status', '--format=', 'HEAD').split('\n').filter(Boolean).sort()
+    assert.deepEqual(committed, [`A\t${adrRoot}/0014-nouvelle.md`, `A\t${adrRoot}/superseded/0003-ancienne.md`, `A\t${decisionsPath}`, `D\t${adrRoot}/0003-ancienne.md`].sort())
   })
 
   it("crée decisions.md depuis le template s'il manque [FEAT-53 AC-3]", () => {
@@ -87,7 +96,7 @@ describe('atelier adr accept : remplacement', () => {
 
   it("remplace l'ADR 0010 de ce dépôt, lu tel quel (en-tête avec Décision prise le et Statut) [FEAT-53 AC-5, AC-11]", () => {
     const adrDirectory = fileURLToPath(new URL('../../../docs/adr/', import.meta.url))
-    const files = Object.fromEntries(readdirSync(adrDirectory).filter((name) => /^00(0\d|1[0-3])-/.test(name)).map((name) => [`docs/adr/${name}`, readFileSync(join(adrDirectory, name), 'utf8')]))
+    const files = Object.fromEntries(Object.entries(firstAdrsOf(adrDirectory)).map(([name, text]) => [`docs/adr/${name}`, text]))
     const name = Object.keys(files).find((path) => path.includes('/0010-')).split('/').pop()
     const directory = adrRepository({ main: files, proposed: { '0015-noms-fixes.md': adrText('0015', { fields: ['- Date :', "- Chantiers d'origine : FEAT-20", '- Remplace : 0010'] }) } })
     atelierOk(directory, 'adr', 'accept', '0015')
@@ -125,6 +134,14 @@ describe('atelier adr reject', () => {
     assert.equal(existsSync(join(directory, adrRoot, '0014-brouillon.md')), false)
     assert.deepEqual(sorted(paths), sorted([`${proposedFolder}/0014-brouillon.md`, `${proposedFolder}/rejected/0014-brouillon.md`, decisionsPath]))
     assert.deepEqual(changedPaths(directory), sorted(paths))
+  })
+
+  it("rend des chemins commitables tels quels pour un ADR jamais commité (RD4) [FEAT-53 AC-6]", () => {
+    const directory = adrRepository({ proposed: { '0014-brouillon.md': adrText('0014') } })
+    commitPaths(directory, JSON.parse(atelierOk(directory, 'adr', 'reject', '0014')))
+    assert.equal(git(directory, 'status', '--porcelain', '--untracked-files=all'), '')
+    const committed = git(directory, 'show', '--name-status', '--format=', 'HEAD').split('\n').filter(Boolean).sort()
+    assert.deepEqual(committed, [`A\t${proposedFolder}/rejected/0014-brouillon.md`, `A\t${decisionsPath}`].sort())
   })
 
   it("refuse un numéro absent du dossier adr/ du chantier actif, sans rien écrire [FEAT-53 AC-6]", () => {
