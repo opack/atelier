@@ -45,3 +45,13 @@ Une décision qui dépasse le chantier (choix de lib, convention, architecture) 
 ## 2026-12-02 : le nom fixe « adr » s'écrit FIXED_NAMES.adr dans lib/
 - Contexte : `architecture-names` refuse un littéral `adr` isolé dans `lib/`, dont la clé de la commande et `/atelier:adr` dans un message.
 - Écarté : limiter le test aux segments de chemin, parce qu'il se compliquerait pour un seul nom.
+
+## 2026-12-02 : la clé adrDir de .claude/atelier.json est renommée par Claude, sur l'accord de Didier
+- Contexte : `.claude/atelier.json` est réservé à l'utilisateur, mais Didier, dans un fil cloud, n'a pas accès aux fichiers.
+- Décision : Claude remplace par une commande shell la seule ligne `"decisionsDir": "docs/decisions"` par `"adrDir": "docs/adr"`, sans rien changer d'autre, accord explicite de Didier le 2026-12-02.
+- Écarté : laisser l'ancienne clé, ignorée sans message (ADR 0011), parce que le fichier de configuration du dépôt doit montrer la clé en vigueur.
+
+## 2026-12-02 : contrôle de surapprentissage de la tranche 1 (OD1 à OD3)
+- OD1 : le libellé « Remplace » des relations de chantier reste tiré de `VOCABULARY.adr.fields.supersedes`, avec un commentaire qui assume le partage. Écarté : une clé dédiée dans `VOCABULARY`, parce qu'elle demande de rouvrir les tests figés pour un seul libellé ; les libellés des relations (Parent, Dépendances, Origine, Remplace, Enfants) iront ensemble dans `VOCABULARY`, suite au bilan.
+- OD2 : écarté ici, AC-16 et AC-17 vérifient en revue que la documentation ne cite plus `decisionsDir` (tranches 8 et 9).
+- OD3 : plan aligné sur le journal (clé de `.claude/atelier.json` renommée par Claude, sur l'accord de Didier).

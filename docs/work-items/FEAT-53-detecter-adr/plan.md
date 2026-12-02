@@ -16,7 +16,7 @@ Un domaine `adr` découpé selon l'ADR 0002. `lib/adr.mjs` (pur) reconnaît un f
 - `lib/cli/relations.mjs` : `catFileBatch` exporté (ou déplacé dans `lib/cli/common.mjs`), `Remplace` tiré de `VOCABULARY`.
 - `skills/adr/SKILL.md` (nouveau) ; `skills/new`, `sign`, `plan`, `review`, `close`, `init` ; `agents/planner.md`, `reviewer.md`, `spec-critic.md` (mode ADR).
 - `templates/adr.md`, `decisions.md`, `process.md`, `report.md`.
-- `docs/decisions/` → `docs/adr/` ; `.claude/atelier.json` (clé `adrDir`, changée par Didier : fichier protégé) ; `CLAUDE.md`, `README.md`.
+- `docs/decisions/` → `docs/adr/` ; `.claude/atelier.json` (clé `adrDir`, fichier protégé : renommée par Claude sur l’accord de Didier, voir `decisions.md`) ; `CLAUDE.md`, `README.md`.
 - Site : `projet/pret-pour-ia.md`, `reference/limites.md`, `reference/commandes.md`, `reference/glossaire.md`, `fondations/trace.md`, `agent/revue.md`, `reference/configuration.md`, `projet/installation.md`, `guide/demarrage-rapide.md`, `cycle/signature.md`, `reference/templates.md`.
 - `.claude-plugin/plugin.json` : version 0.19.0, descriptions des options du spec-critic.
 - Tests : `adr.test.mjs`, `adr-new.test.mjs`, `adr-accept.test.mjs`, `adr-form.test.mjs`, `write-guard-adr.test.mjs`, `close-adr.test.mjs`, `docs-adr.test.mjs` (nouveaux) ; `stop-hook`, `review-points-numbering`, `architecture-names`, `vocabulary`, `docs`, `agent-settings-docs` complétés. Tout fichier sous 400 lignes ; un test lié à un critère porte `[FEAT-53 AC-x]`.
@@ -45,7 +45,7 @@ Chaque tranche déclare son TDD : une tranche qui n'a rien à tester (doc, site,
 - `Remplace` écrit en dur dans `lib/cli/relations.mjs` : à tirer de `VOCABULARY` ; `Date`, mot courant, dans `COMMON_WORDS` si besoin.
 - Un renommage indexé perd son chemin source dans la lecture des fichiers non commités : lecture dédiée aux ADR qui garde les deux chemins, sans changer celle des autres contrôles.
 - Plugin actif de `main` (ADR 0008) : la garde de la branche ne protège pas `docs/adr` pendant le chantier ; les essais et l'acceptation passent par `--plugin-dir`, sur le poste de Didier.
-- `.claude/atelier.json` est protégé : Didier renomme la clé en tranche 1 ; une clé `decisionsDir` oubliée est ignorée sans message (ADR 0011).
+- `.claude/atelier.json` est protégé : Claude renomme la clé en tranche 1 sur l’accord de Didier (`decisions.md`) ; une clé `decisionsDir` oubliée est ignorée sans message (ADR 0011).
 - FEAT-52 (EPIC-14 lot 3) prévoit des ADR dans `docs/decisions/` à partir de 0014 : prévenir son fil dès le push du plan (0014 et 0015 réservés), et l'amender après la fusion de FEAT-53.
 - Collision de numéros avec une branche jamais poussée : détectée à l'acceptation et à la clôture seulement (conséquence de l'ADR 0014).
 - L'ADR 0014 a plusieurs volets : le spec-critic en mode ADR peut demander de le scinder ; c'est à trancher à l'acceptation.
