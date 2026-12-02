@@ -36,8 +36,26 @@ Idées du reviewer : surveiller les mots génériques de VOCABULARY.adr (Date, A
 ### À discuter
 | Point | Fichier | Traitement |
 |---|---|---|
-| RD3. Lignes de champ d'exemple (`- Remplace : NNNN`, `- Décision prise le :`) dans un commentaire du template, sous l'en-tête | plugins/atelier/templates/adr.md | reporté (tranche 3) : test d'un ADR créé par `adr new`, commentaires laissés, accepté sans remplacement (Didier, 2026-12-02) |
+| RD3. Lignes de champ d'exemple (`- Remplace : NNNN`, `- Décision prise le :`) dans un commentaire du template, sous l'en-tête | plugins/atelier/templates/adr.md | corrigé (66b0d55, dfa1ee7), reporté de la tranche 2 : test d'un ADR créé par `adr new`, commentaires laissés, accepté sans remplacement (Didier, 2026-12-02) |
 
 - Bilan de la revue : aucun bloquant, un point reporté à la tranche 3.
 
 Idées du reviewer : `nextAdrNumber` sur une ligne longue ; les deux lots du niveau 1 de l'inventaire pourraient n'en faire qu'un ; `listAdrs` exportée pour les tranches 3 et 5.
+
+## Revue 1 : tranche 3 : 2026-12-02
+- Commit revu : dfa1ee7
+- Base : b449061 (slice_base)
+
+### Bloquant
+| Point | Fichier | Traitement |
+|---|---|---|
+| Aucun | | |
+
+### À discuter
+| Point | Fichier | Traitement |
+|---|---|---|
+| RD4. Chemins rendus non commitables pour un ADR jamais commité | plugins/atelier/lib/cli/adr.mjs, plugins/atelier/test/adr-accept.test.mjs | |
+| RD5. Test du remplacement de l'ADR 0010 cassé quand 0010 sera dans superseded/ | plugins/atelier/test/adr-accept.test.mjs | |
+| RD6. ADR remplacé cherché deux fois, refus en double, today redéfini dans les tests | plugins/atelier/lib/cli/adr.mjs, plugins/atelier/test/helpers-adr.mjs | |
+
+- Bilan de la revue : aucun bloquant, trois points à corriger (Didier, 2026-12-02) ; RD3, OD4 et OD6, reportés de la tranche 2, traités.
