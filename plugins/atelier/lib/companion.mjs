@@ -41,7 +41,7 @@ export function remoteKey(url) {
   }
   const repositoryPath = normalizeRepositoryPath(path)
   // A host still holding credentials (malformed URL) must never leak into a key.
-  if (host === '' || /[@:]/.test(host) || repositoryPath === null) {
+  if (host === '' || /[@:]/.test(host) || repositoryPath === null || /[@:]/.test(repositoryPath)) {
     return null
   }
   return `${host.toLowerCase()}/${repositoryPath}`

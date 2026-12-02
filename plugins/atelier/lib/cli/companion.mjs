@@ -47,7 +47,10 @@ export function canonicalPath(path) {
   for (;;) {
     try {
       return join(realpathSync.native(current), ...missing.reverse())
-    } catch {
+    } catch (error) {
+      if (!['ENOENT', 'ENOTDIR'].includes(error.code)) {
+        throw error
+      }
       const parent = dirname(current)
       if (parent === current) {
         return absolute
@@ -70,16 +73,19 @@ function commandRegister(rest) {
   }
   const directory = process.cwd()
   const root = findProjectRoot(directory)
-  if (gitOutput(root, ['rev-parse', '--show-toplevel']) === null) {
+  const toplevel = gitOutput(root, ['rev-parse', '--show-toplevel'])
+  if (toplevel === null) {
     fail(`Le dossier du projet (${root}) n’est pas un dépôt git : lance la commande depuis le dépôt du projet.`)
   }
-  const projectRoot = canonicalPath(root)
-  const keys = repositoryKeys(root)
+  const keys = repositoryKeys(toplevel)
   if (keys.length === 0) {
     fail('Le dépôt n’a aucun remote exploitable (les remotes locaux ne comptent pas) : ajoute-en un avec `git remote add origin <url>`, puis relance.')
   }
-  const companion = canonicalPath(resolve(directory, companionArgument))
-  if (isWithin(projectRoot, companion) || isWithin(companion, projectRoot)) {
+  // The path is stored as given, made absolute; its canonical form is only for the comparison.
+  const companion = resolve(directory, companionArgument)
+  const projectRoot = canonicalPath(toplevel)
+  const canonicalCompanion = canonicalPath(companion)
+  if (isWithin(projectRoot, canonicalCompanion) || isWithin(canonicalCompanion, projectRoot)) {
     fail(`Le compagnon (${companion}) doit être un dépôt distinct du projet (${projectRoot}) : ni le même dossier, ni dans son arbre, ni un dossier qui le contient.`)
   }
   const path = registryPath()
