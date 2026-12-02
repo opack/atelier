@@ -12,7 +12,7 @@ rel_origin: FEAT-47/F4
 signed_by: Opack
 signed_at: 2026-12-02
 slice_tdd: yes
-tests_commit: c91d14f
+tests_commit: 
 slice: 2
 slice_base: ca3b191256d6d9ade71cdcd5a53d7e95835d16a7
 ---
@@ -174,3 +174,4 @@ Questions si manquant : qui peut lire / écrire quoi, et où l'autorisation est-
 - 2026-12-02 : tests regelés : e00ef18
 - 2026-12-02 : tests rouverts (gel quitté : e00ef18) : contrôle de surapprentissage de la tranche 2 : cas OD5, OD7, OD8, OD10, OD14
 - 2026-12-02 : tests regelés : c91d14f
+- 2026-12-02 : tests rouverts (gel quitté : c91d14f) : revue 1 de la tranche 2 : RD8 (Claude lancé dans un sous-dossier), RD9 (racines imbriquées), RD13 b f g
