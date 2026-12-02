@@ -243,3 +243,72 @@ export function appendAdrTrace(decisionsText, { accepted, number, date, userName
 export function renderDecisionsLog(template, { id, title }) {
   return template.replace(/\{\{(ID|TITLE)\}\}/g, (_, key) => (key === 'ID' ? id : title))
 }
+
+// ---------- Closing ----------
+
+const fileNameOf = (path) => path.slice(path.lastIndexOf('/') + 1)
+const numberOfFile = (path) => fileNameOf(path).slice(0, 4)
+
+// Entries { title, value } of decisions.md that carry a scope line (comments ignored).
+function scopeLines(decisionsText) {
+  const pattern = fieldPattern(ADR_TERMS.scope.label)
+  const entries = []
+  let title = 'avant toute entrée'
+  for (const raw of hideComments(decisionsText).split('\n')) {
+    const line = raw.replace(/\r$/, '')
+    const heading = /^## (.+?)\s*$/.exec(line)
+    if (heading) {
+      title = heading[1]
+      continue
+    }
+    const match = pattern.exec(line)
+    if (match) {
+      entries.push({ title, value: match[1].trim() })
+    }
+  }
+  return entries
+}
+
+// Reasons why the work item cannot be closed because of ADRs (empty when none): a proposed ADR left in
+// its adr folder (`folder`), an entry of decisions.md of project scope citing no ADR, or one neither
+// accepted nor rejected, and several ADR files of the same number among `paths` (the ADR folder and the
+// adr folders of every work item of the current tree). The `Statut` line is never read.
+export function adrCloseProblems({ folder, decisionsText, paths, config }) {
+  const problems = []
+  const command = `/atelier:${FIXED_NAMES.adr}`
+  for (const path of paths) {
+    if (!path.startsWith(`${folder}/`) || path.slice(folder.length + 1).includes('/')) {
+      continue
+    }
+    if (isAdrFileName(fileNameOf(path))) {
+      problems.push(`${ADR_TERMS.term} proposé non traité : ${path} (à accepter ou rejeter avec ${command} avant la clôture).`)
+    } else if (/^\d{4}/.test(fileNameOf(path))) {
+      problems.push(`Nom de fichier non reconnu : ${path} (attendu : NNNN-<slug>.md ; à renommer ou à retirer).`)
+    }
+  }
+  const decided = new Set(paths.filter((path) => isProtectedAdrPath(path, config)).map(numberOfFile))
+  const cited = new RegExp(`${escapeRegExp(ADR_TERMS.term)}\\s+(\\d{4})(?!\\d)`, 'g')
+  const project = new RegExp(`^${escapeRegExp(ADR_TERMS.scope.project)}(?![\\p{L}\\p{N}])`, 'iu')
+  for (const { title, value } of scopeLines(decisionsText ?? '')) {
+    if (!project.test(value)) {
+      continue
+    }
+    const numbers = [...new Set([...value.matchAll(cited)].map((match) => match[1]))]
+    if (!numbers.length) {
+      problems.push(`Entrée « ${title} » de ${FIXED_NAMES.decisions} : portée « ${ADR_TERMS.scope.project} » sans numéro d'${ADR_TERMS.term} valide (${ADR_TERMS.term} NNNN attendu ; à traiter avec ${command}).`)
+    }
+    for (const number of numbers.filter((candidate) => !decided.has(candidate))) {
+      problems.push(`Entrée « ${title} » de ${FIXED_NAMES.decisions} : ${ADR_TERMS.term} ${number} ni accepté ni rejeté (absent de ${config.adrDir}/ et des dossiers rejetés ; à traiter avec ${command}).`)
+    }
+  }
+  const byNumber = new Map()
+  for (const path of paths.filter((candidate) => isAdrPath(candidate, config))) {
+    byNumber.set(numberOfFile(path), [...(byNumber.get(numberOfFile(path)) ?? []), path])
+  }
+  for (const [number, files] of byNumber) {
+    if (files.length > 1) {
+      problems.push(`${ADR_TERMS.term} ${number} en double : ${[...files].sort().join(', ')}.`)
+    }
+  }
+  return problems
+}

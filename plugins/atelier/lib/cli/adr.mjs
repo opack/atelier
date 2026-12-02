@@ -36,7 +36,7 @@ function filesUnder(projectRoot, relativeDirectory) {
 }
 
 // ADR files of the current tree, uncommitted ones included.
-function currentTreePaths(projectRoot, config) {
+export function currentTreePaths(projectRoot, config) {
   const workItemsRoot = join(projectRoot, config.workItemsDir)
   const workItemFolders = existsSync(workItemsRoot) ? readdirSync(workItemsRoot) : []
   return [

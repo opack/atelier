@@ -109,3 +109,17 @@ Une décision qui dépasse le chantier (choix de lib, convention, architecture) 
 - RD10 : le refus de la garde ne conseille « Remplace : NNNN » que pour un ADR accepté ; un ADR rejeté ou remplacé se reprend par un nouvel ADR sans « Remplace ».
 - RD12 reporté à la tranche 5 : `parsePorcelainPaths` et `parsePorcelainPathsWithSources` se factorisent une fois leur comportement figé par les tests d'OD21.
 - RD13 : les tests de la fin de tour sur les ADR restent dans `stop-hook-adr.test.mjs` (sous-domaine ADR), qui recevra aussi ceux d'OD21. Écarté : les déplacer dans `stop-hook.test.mjs`, parce qu'il faudrait rouvrir les tests figés pour un simple rangement.
+
+## 2026-12-03 : tranche 5, clôture et ADR
+- `adrCloseProblems` (`lib/adr.mjs`) lit l'inventaire de l'arbre courant (`currentTreePaths` de `lib/cli/adr.mjs`, exporté et réutilisé), fichiers non commités compris. Un ADR proposé est un fichier d'ADR à la racine du dossier `adr/` du chantier actif ; ceux des autres chantiers ne sont pas signalés (chantier abandonné, hors périmètre). Une citation n'est satisfaite que par un ADR figé (`isProtectedAdrPath` : dossier des ADR à toute profondeur, `adr/rejected/`) ; un ADR seulement proposé, où qu'il soit, ne la satisfait pas.
+- La portée « projet » se reconnaît sans casse ; une ligne de portée hors entrée est contrôlée (« avant toute entrée ») ; chaque numéro cité est contrôlé, borné à quatre chiffres.
+- `closeProblems` accepte `adrFacts` ; le CLI calcule les problèmes d'ADR à part pour choisir la conclusion (OD24). Écarté : passer `adrFacts` à `closeProblems` et recalculer, double calcul.
+- RD12 : `parsePorcelainPaths` et `parsePorcelainPathsWithSources` reposent sur une fonction interne `porcelainPaths(output, keepSources)`. Écarté : garder les deux boucles.
+- RD8 : import inutilisé retiré à la réouverture des tests (0b8f5bb).
+
+## 2026-12-03 : contrôle de surapprentissage de la tranche 5 (OD24 à OD28)
+- OD24 corrigé : quand seuls des ADR bloquent, close-check renvoie à `/atelier:adr` puis `atelier close-check`, pas à une nouvelle revue (accepter ou rejeter n'écrit que sous `docs/`).
+- OD25 corrigé : les messages citent `/atelier:adr` (écrit `FIXED_NAMES.adr`).
+- OD26 corrigé : un fichier à la racine du `adr/` du chantier qui commence par quatre chiffres sans être un nom d'ADR valide est refusé (ADR écrits à la main, AC-18).
+- OD27 corrigé : tous les numéros d'une ligne de portée sont contrôlés.
+- OD28 : tests ajoutés par réouverture (98da5fd, regel 5c168b0), avec ceux d'OD24 à OD27 ; `ignoreCase` non testé côté clôture, les chemins venant du disque.

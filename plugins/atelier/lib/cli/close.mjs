@@ -1,13 +1,16 @@
 // Closing commands: close-check and set-status.
 
 import { existsSync, readFileSync } from 'node:fs'
+import { join } from 'node:path'
 
+import { adrCloseProblems } from '../adr.mjs'
 import { closeProblems, isReviewExempt, setStatusRefusal } from '../close.mjs'
 import { reportCloseProblems } from '../follow-ups.mjs'
 import { hasIntegrationBranch } from '../integration.mjs'
 import { toProjectRelativePath, FIXED_NAMES } from '../common.mjs'
 import { childrenOf, openChildren } from '../relations.mjs'
 import { reviewCodeFiles } from '../review.mjs'
+import { currentTreePaths } from './adr.mjs'
 import { runChecksOnce } from './checks.mjs'
 import { workItemFilePath, findProjectRoot, gitObjectExists, isAncestorOfHead, requireConfig, samePath, today, uncommittedFiles } from './common.mjs'
 import { requireActiveWorkItem } from './identifiers.mjs'
@@ -51,6 +54,14 @@ function closeCheckProblems(projectRoot, config, workItem) {
   // The working copy of the report, not its committed version.
   const reportProblems = reportCloseProblems(existsSync(reportPath) ? readFileSync(reportPath, 'utf8') : null)
     .map((problem) => `${FIXED_NAMES.report} : ${problem}`)
+  const decisionsPath = workItemFilePath(projectRoot, workItem, FIXED_NAMES.decisions)
+  const adrFacts = {
+    folder: toProjectRelativePath(projectRoot, join(workItem.directory, FIXED_NAMES.adr)),
+    paths: currentTreePaths(projectRoot, config),
+    decisionsText: existsSync(decisionsPath) ? readFileSync(decisionsPath, 'utf8') : null,
+    config,
+  }
+  // The ADR problems are computed once, here, to know whether they are the only ones left.
   const problems = closeProblems({
     workItem,
     reviewFacts: reviewFacts(projectRoot, config, workItem, index),
@@ -62,11 +73,12 @@ function closeCheckProblems(projectRoot, config, workItem) {
     childReviews: childReviewsOf(projectRoot, workItem, index),
     defaultBranch: index ? defaultBranchOf(projectRoot) : null,
   })
-  return { problems: [...problems, ...reportProblems], reportOnly: problems.length === 0 }
+  const adrProblems = adrCloseProblems(adrFacts)
+  return { problems: [...problems, ...adrProblems, ...reportProblems], reportOnly: problems.length === 0 && adrProblems.length === 0, adrOnly: problems.length === 0 && adrProblems.length > 0 }
 }
 
-function formatCloseProblems(workItem, { problems, reportOnly }) {
-  const after = reportOnly ? 'Corrige le bilan, puis relance : atelier close-check' : isReviewExempt(workItem) ? 'Corrige, puis relance la clôture : /atelier:close' : 'Corrige, puis refais relire : /atelier:review'
+function formatCloseProblems(workItem, { problems, reportOnly, adrOnly }) {
+  const after = reportOnly ? 'Corrige le bilan, puis relance : atelier close-check' : adrOnly ? `Accepte ou rejette les ADR proposés : /atelier:${FIXED_NAMES.adr}, puis relance : atelier close-check` : isReviewExempt(workItem) ? 'Corrige, puis relance la clôture : /atelier:close' : 'Corrige, puis refais relire : /atelier:review'
   return `Clôture refusée :\n${problems.map((problem) => `- ${problem}`).join('\n')}\n${after}`
 }
 

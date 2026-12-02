@@ -186,9 +186,9 @@ export function toProjectRelativePath(projectRoot, filePath, pathApi = nodePath)
   return relativePath.split(pathApi.sep).join('/')
 }
 
-// Paths listed by `git status --porcelain -z`: NUL-separated and never quoted, so non-ASCII
-// names come out as they are. A rename or copy is followed by its original path, skipped.
-export function parsePorcelainPaths(output) {
+// A rename or copy is followed by its original path, kept after its destination when
+// `keepSources` is true, skipped otherwise.
+function porcelainPaths(output, keepSources) {
   const entries = output.split('\0')
   const paths = []
   for (let index = 0; index < entries.length; index += 1) {
@@ -199,27 +199,23 @@ export function parsePorcelainPaths(output) {
     paths.push(entry.slice(3))
     if (/[RC]/.test(entry.slice(0, 2))) {
       index += 1
+      if (keepSources && entries[index]) {
+        paths.push(entries[index])
+      }
     }
   }
   return paths
 }
 
+// Paths listed by `git status --porcelain -z`: NUL-separated and never quoted, so non-ASCII
+// names come out as they are. The original path of a rename or copy is skipped.
+export function parsePorcelainPaths(output) {
+  return porcelainPaths(output, false)
+}
+
 // Same listing, keeping the original path of a rename or copy after its destination.
 export function parsePorcelainPathsWithSources(output) {
-  const entries = output.split('\0')
-  const paths = []
-  for (let index = 0; index < entries.length; index += 1) {
-    const entry = entries[index]
-    if (entry.length < 4) {
-      continue
-    }
-    paths.push(entry.slice(3))
-    if (/[RC]/.test(entry.slice(0, 2)) && entries[index + 1]) {
-      paths.push(entries[index + 1])
-      index += 1
-    }
-  }
-  return paths
+  return porcelainPaths(output, true)
 }
 
 // Text of a file after an Edit, MultiEdit or Write, with normalized line endings, or null when

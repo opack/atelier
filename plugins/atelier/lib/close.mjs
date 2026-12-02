@@ -1,6 +1,7 @@
 // Closing a work item: why it cannot be closed yet, and why its status cannot change.
 // Pure functions: no access to the disk, git or the environment.
 
+import { adrCloseProblems } from './adr.mjs'
 import { specStatus, FIXED_NAMES } from './common.mjs'
 import { workItemBase, hasIntegrationBranch, integrationDeliveries } from './integration.mjs'
 import { parseRelations, relationCloseProblems } from './relations.mjs'
@@ -72,10 +73,12 @@ function sliceCloseProblems(workItem) {
 // (working copy) must all be treated, a point postponed to a slice included.
 // `childReviews` (see childReviewProblems) only for an EPIC with an integration branch;
 // `defaultBranch` is the name of the default branch, or null when unknown.
-export function closeProblems({ workItem, reviewFacts, uncommittedCode, uncommittedError, reviewUncommitted = false, checksFailure, index = null, childReviews = [], defaultBranch = null }) {
+// `adrFacts` (see adrCloseProblems) adds the problems of the ADRs, for any type of work item; null skips them.
+export function closeProblems({ workItem, reviewFacts, uncommittedCode, uncommittedError, reviewUncommitted = false, checksFailure, index = null, childReviews = [], defaultBranch = null, adrFacts = null }) {
   if (specStatus(workItem?.spec) !== 'signed') {
     return [`La spec de ${workItem?.id ?? 'ce chantier'} n’est pas signée (statut : ${specStatus(workItem?.spec)}).`]
   }
+  const adrProblems = adrFacts ? adrCloseProblems(adrFacts) : []
   const sliceProblems = sliceCloseProblems(workItem)
   const exempt = isReviewExempt(workItem)
   const problems = exempt || sliceProblems.length ? sliceProblems : reviewProblems(reviewFacts)
@@ -107,6 +110,7 @@ export function closeProblems({ workItem, reviewFacts, uncommittedCode, uncommit
   if (checksFailure) {
     problems.push(`Le contrôle « ${checksFailure.check.name} » échoue (${checksFailure.check.command}).`)
   }
+  problems.push(...adrProblems)
   return problems
 }
 
