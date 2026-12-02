@@ -1,4 +1,4 @@
-# 0011. Pas de rétrocompatibilité ni de repli pour des usages hypothétiques, tant qu'aucun projet tiers n'existe
+# 0011. Pas de rétrocompatibilité ni de repli pour des usages hypothétiques, tant qu'atelier ne sert à aucun projet réel
 
 - Date :
 - Décision prise le : 2026-12-01
@@ -15,9 +15,9 @@ Chaque changement de format ou de prérequis pose la même question : garder une
 À chaque fois, l'argument était le même : aucun projet tiers n'utilise atelier, le seul projet est ce dépôt, et l'utilisateur ne veut ni pollution par l'historique ni correction de cas hypothétiques. EPIC-14 (atelier sur n'importe quel dépôt) va rendre cette condition fausse.
 
 ## Décision
-- Tant qu'aucun projet tiers n'utilise atelier, un chantier ne doit ajouter ni lecture d'un ancien format, ni repli pour une ancienne version d'un outil, ni compatibilité pour un usage qui n'a pas de cas réel ; il doit documenter la version requise d'un outil plutôt que d'en gérer les anciennes.
+- Tant qu'atelier ne sert à aucun projet réel autre que ce dépôt, un chantier ne doit ajouter ni lecture d'un ancien format, ni repli pour une ancienne version d'un outil, ni compatibilité pour un usage qui n'a pas de cas réel ; il doit documenter la version requise d'un outil plutôt que d'en gérer les anciennes.
 - Un cas réel constaté dans ce dépôt (un chantier ouvert, un document existant que le code relit encore) justifie un traitement ; un cas imaginé, jamais.
-- Cette décision doit être réexaminée, et remplacée par un nouvel ADR si la réponse change, au plus tard quand un premier projet tiers adopte atelier (livraison du dépôt compagnon d'EPIC-14).
+- Cette décision doit être réexaminée, et remplacée par un nouvel ADR si la réponse change, au plus tard quand atelier commence à servir sur un vrai projet (au plus tard à la livraison du dépôt compagnon d'EPIC-14). Ce n'est pas un principe permanent : c'est une règle de période d'amorçage.
 
 ## Alternatives rejetées
 - Le statu quo implicite, décider au cas par cas sans règle : le même débat se rejoue à chaque chantier, avec des réponses qui peuvent diverger.
