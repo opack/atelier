@@ -4,13 +4,13 @@ Les étapes coûteuses et sans dialogue sont confiées à des sous-agents dont a
 
 Valeurs recommandées de la version installée :
 
-| Sous-agent | Lancé par | Modèle recommandé | Effort recommandé |
-|---|---|---|---|
-| `implementer` | `/atelier:build` | `sonnet` | `medium` |
-| `overfit-checker` | `/atelier:build` | `opus` | `medium` |
-| `planner` | `/atelier:plan` | `opus` | `high` |
-| `reviewer` | `/atelier:review` | `opus` | `high` |
-| `spec-critic` | `/atelier:sign` | `opus` | `high` |
+| Sous-agent | Rôle | Lancé par | Modèle recommandé | Effort recommandé |
+|---|---|---|---|---|
+| `implementer` | écrit le code de la tranche | `/atelier:build` | `sonnet` | `medium` |
+| `overfit-checker` | vérifie que le code ne surapprend pas les tests | `/atelier:build` | `opus` | `medium` |
+| `planner` | conçoit l’approche et le découpage en tranches | `/atelier:plan` | `opus` | `high` |
+| `reviewer` | relit le code | `/atelier:review` | `opus` | `high` |
+| `spec-critic` | relit la spec avant signature | `/atelier:sign` | `opus` | `high` |
 
 Pour chaque sous-agent, le modèle et l’effort se résolvent séparément, du plus fort au plus faible :
 

@@ -3,7 +3,6 @@ import { readFileSync } from 'node:fs'
 import { describe, it } from 'node:test'
 import { fileURLToPath } from 'node:url'
 import { parseFrontMatter } from '../lib/common.mjs'
-import { atelierRun, makeRepository } from './helpers.mjs'
 
 const DEFAULTS = {
   implementer: { model: 'sonnet', effort: 'medium' },
@@ -61,13 +60,6 @@ describe('agent settings: skills that launch the subagents', () => {
     for (const ownCode of ['Écris le code', 'Implémente la tranche']) {
       assert.ok(!text.includes(ownCode), `consigne où build code lui-même : « ${ownCode} »`)
     }
-  })
-
-  it('la commande refuse une option répétée, qui contournerait le refus de deux valeurs [FEAT-27 AC-7]', () => {
-    const directory = makeRepository('main')
-    const repeated = atelierRun(directory, 'agent-settings', 'reviewer', '--args', 'opus sonnet', '--args', '')
-    assert.equal(repeated.status, 1, repeated.output)
-    assert.match(repeated.output, /--args/)
   })
 })
 

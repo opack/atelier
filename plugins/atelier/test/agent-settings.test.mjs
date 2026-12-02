@@ -224,6 +224,13 @@ describe('agent settings: atelier agent-settings command', () => {
     assert.equal(repeated.model, 'opus')
     assert.equal(repeated.effort, 'high')
   })
+
+  it('la commande refuse une option répétée, qui contournerait le refus de deux valeurs [FEAT-27 AC-7]', () => {
+    const directory = makeRepository('main')
+    const repeated = atelierRun(directory, 'agent-settings', 'reviewer', '--args', 'opus sonnet', '--args', '')
+    assert.equal(repeated.status, 1, repeated.output)
+    assert.match(repeated.output, /--args/)
+  })
 })
 
 const pluginFile = (relativePath) => readFileSync(fileURLToPath(new URL(`../${relativePath}`, import.meta.url)), 'utf8')

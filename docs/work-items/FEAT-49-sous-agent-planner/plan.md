@@ -8,7 +8,7 @@ Le planner suit le modèle de `spec-critic` / `/atelier:sign` : une entrée dans
 - `plugins/atelier/.claude-plugin/plugin.json` : options `planner_model`, `planner_effort` ; version (tranche 2).
 - `plugins/atelier/agents/planner.md` : nouvel agent, lecture seule.
 - `plugins/atelier/skills/plan/SKILL.md` : résolution, lancement, relance, plus de mode plan.
-- `plugins/atelier/test/agent-settings.test.mjs` (ligne `opusplan` retirée) et nouveau `plugins/atelier/test/planner.test.mjs`.
+- `plugins/atelier/test/agent-settings.test.mjs` (ligne `opusplan` retirée) et nouveau `plugins/atelier/test/agent-settings-docs.test.mjs` (scission par sous-domaine en tranche 2, RD2, RD7).
 - `site/agent/modes.md`, `site/reference/commandes.md`, `site/reference/configuration.md`, `site/cycle/conception.md` (tranche 1).
 - Pages du ménage, `site/.vitepress/config.mjs`, renvois et glossaire (tranche 2).
 
