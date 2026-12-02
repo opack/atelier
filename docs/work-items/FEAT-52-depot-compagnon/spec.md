@@ -3,7 +3,7 @@ id: FEAT-52
 type: FEAT
 title: Dépôt compagnon
 status: draft
-tdd:                 # yes | no : décision humaine, obligatoire avant signature
+tdd: yes
 branch: feat/FEAT-52-depot-compagnon
 created_at: 2026-12-02
 rel_parent: EPIC-14
