@@ -61,3 +61,23 @@ Traitement d'un point, la cellule commence par l'un de ces mots-clés : corrigé
 | Aucun | | |
 
 - Bilan de la revue : RD8 et RD9 confirmés réglés ; aucun point nouveau.
+
+## Revue 1 : tranche 2 : 2026-12-02
+- Commit revu : 3c38ae0
+- Base : b67d604
+
+### Bloquant
+| Point | Fichier | Traitement |
+|---|---|---|
+| Aucun | | |
+
+### À discuter
+| Point | Fichier | Traitement |
+|---|---|---|
+| RD10. `status` dit « aucun code commité depuis » après le commit de retrait d'un SPIKE | plugins/atelier/lib/cli/next-step.mjs:115 | corrigé (d427ae6) : « aucun code à relire depuis » |
+| RD11. `plan.md` décalé du code livré (condition du filtre, emplacement des tests) | docs/work-items/FIX-54-livrables-spike/plan.md:10 | corrigé (03cea65) |
+| RD12. En-tête de `lib/cli/integration.mjs` qui ne décrit plus le module | plugins/atelier/lib/cli/integration.mjs:1 | corrigé (d427ae6) : en-tête seulement, placement du filtre gardé (consigné dans decisions.md) |
+| RD13. Helper `hookGate` dupliqué et second `import` de `./helpers.mjs` dans `close-spike.test.mjs` | plugins/atelier/test/close-spike.test.mjs:189 | reporté (bilan, suite : mettre `hookGate` en commun dans helpers.mjs à la prochaine réouverture de ces tests, choix de Didier) ; le second `import` est voulu (nouvelle ligne d'import en tête sous une ligne figée) |
+| RD14. SPIKE en TDD à tranche unique non testé après son retrait | plugins/atelier/lib/close.mjs:57 | reporté (tranche 3) : test ajouté dans la tranche 3, « TDD : non », sans rouvrir le gel (choix de Didier) |
+
+- Bilan de la revue : aucun bloquant ; traitements validés par Didier. Remarque hors diff reprise en tranche 3 avec SD7 : le commentaire de `closeProblems` dit encore qu'un SPIKE saute tout ce qui touche à la revue, faux en TDD.
