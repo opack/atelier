@@ -5,7 +5,7 @@ import { dirname } from 'node:path'
 import { decideStop } from '../stop-hook.mjs'
 import { testDrivenPhase } from '../tdd.mjs'
 import { gateStatePath, readGateState, runChecks, workingTreeId } from './checks.mjs'
-import { findProjectRoot, loadConfig, readStandardInput, uncommittedFiles } from './common.mjs'
+import { findProjectRoot, loadConfig, readStandardInput, uncommittedFiles, uncommittedPathsWithSources } from './common.mjs'
 import { activeWorkItem } from './identifiers.mjs'
 import { testFilesChangedSince } from './tdd.mjs'
 import { readBypass } from './write-guard.mjs'
@@ -37,6 +37,7 @@ function gate(projectRoot) {
     workItem,
     bypass: readBypass(projectRoot, branch),
     changedFiles: uncommittedFiles(projectRoot),
+    changedPathsWithSources: uncommittedPathsWithSources(projectRoot),
     tree: workingTreeId(projectRoot),
     changedTests: testDrivenPhase(workItem) === 'implementing'
       ? testFilesChangedSince(projectRoot, config, workItem.spec.data.tests_commit, workItem)

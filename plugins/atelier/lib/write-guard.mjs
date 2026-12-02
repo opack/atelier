@@ -1,6 +1,7 @@
 // Write guard: which writes to the spec and the code the process allows at each phase.
 // Pure functions: no access to the disk, git or the environment.
 
+import { isProtectedAdrPath } from './adr.mjs'
 import { matchesAny, specStatus, FIXED_NAMES } from './common.mjs'
 import { INTEGRATION_FIELD } from './integration.mjs'
 import { noActiveWorkItemMessage } from './pointer.mjs'
@@ -99,6 +100,12 @@ export function decideWrite(context) {
     return {
       allowed: false,
       reason: `atelier : « ${relativePath} » fait partie de l’état d’atelier ; seuls l’utilisateur et la commande atelier le modifient (débrayage : /atelier:off). Si un changement est nécessaire, demande-le à l’utilisateur.`,
+    }
+  }
+  if (isProtectedAdrPath(relativePath, config)) {
+    return {
+      allowed: false,
+      reason: `atelier : « ${relativePath} » est un ${VOCABULARY.adr.term} figé (accepté, remplacé ou rejeté) ; il ne s’écrit que par /atelier:${FIXED_NAMES.adr} (accepter, remplacer, rejeter). Pour le faire évoluer, crée un nouvel ${VOCABULARY.adr.term} qui le remplace (atelier ${FIXED_NAMES.adr} new <slug> <titre>, avec « ${VOCABULARY.adr.fields.supersedes} : NNNN ») ; l’utilisateur l’accepte par /atelier:${FIXED_NAMES.adr}.`,
     }
   }
   if (matches([`${config.workItemsDir}/**`]) && matches([FIXED_NAMES.spec])) {

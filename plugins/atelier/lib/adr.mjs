@@ -41,6 +41,27 @@ export function isAdrPath(path, config) {
   return Boolean(workItem) && folder === FIXED_NAMES.adr && rest.length > 0
 }
 
+// Whether a project-relative posix path is an ADR file that only /atelier:adr writes: accepted or
+// replaced (under the ADR folder, any depth) or rejected (under `adr/rejected/` of a work item). The
+// folders compare without case when the configuration ignores it; the file name keeps its format.
+export function isProtectedAdrPath(path, config) {
+  const name = path.slice(path.lastIndexOf('/') + 1)
+  if (!isAdrFileName(config.ignoreCase ? name.toLowerCase() : name)) {
+    return false
+  }
+  const fold = (text) => (config.ignoreCase ? text.toLowerCase() : text)
+  const folded = fold(path)
+  if (folded.startsWith(`${fold(config.adrDir)}/`)) {
+    return true
+  }
+  const prefix = `${fold(config.workItemsDir)}/`
+  if (!folded.startsWith(prefix)) {
+    return false
+  }
+  const [workItem, folder, rejected, ...rest] = folded.slice(prefix.length).split('/')
+  return Boolean(workItem) && folder === FIXED_NAMES.adr && rejected === FIXED_NAMES.rejected && rest.length > 0
+}
+
 // Next ADR number (four digits): the highest of the ADR files among `paths`, plus one.
 export function nextAdrNumber(paths, config) {
   const highest = Math.max(0, ...paths.filter((path) => isAdrPath(path, config)).map((path) => Number(path.slice(path.lastIndexOf('/') + 1, path.lastIndexOf('/') + 5))))

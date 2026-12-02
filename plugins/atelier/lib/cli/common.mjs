@@ -4,7 +4,7 @@ import { execFileSync, spawnSync } from 'node:child_process'
 import { existsSync, readFileSync } from 'node:fs'
 import { dirname, join } from 'node:path'
 import { fileURLToPath } from 'node:url'
-import { DEFAULT_CONFIG, parseCatFileBatch, parsePorcelainPaths, toProjectRelativePath } from '../common.mjs'
+import { DEFAULT_CONFIG, parseCatFileBatch, parsePorcelainPaths, parsePorcelainPathsWithSources, toProjectRelativePath } from '../common.mjs'
 
 // ---------- Project and configuration ----------
 
@@ -144,6 +144,11 @@ export function catFileBatch(projectRoot, requests) {
 // Files changed in the working tree (uncommitted, including untracked).
 export function uncommittedFiles(projectRoot) {
   return parsePorcelainPaths(gitRaw(projectRoot, ['status', '--porcelain', '-z', '--untracked-files=all']))
+}
+
+// Same, a rename or copy giving its source and its destination.
+export function uncommittedPathsWithSources(projectRoot) {
+  return parsePorcelainPathsWithSources(gitRaw(projectRoot, ['status', '--porcelain', '-z', '--untracked-files=all']))
 }
 
 export function isAncestor(projectRoot, commit, of) {

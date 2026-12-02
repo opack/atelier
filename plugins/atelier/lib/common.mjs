@@ -204,6 +204,24 @@ export function parsePorcelainPaths(output) {
   return paths
 }
 
+// Same listing, keeping the original path of a rename or copy after its destination.
+export function parsePorcelainPathsWithSources(output) {
+  const entries = output.split('\0')
+  const paths = []
+  for (let index = 0; index < entries.length; index += 1) {
+    const entry = entries[index]
+    if (entry.length < 4) {
+      continue
+    }
+    paths.push(entry.slice(3))
+    if (/[RC]/.test(entry.slice(0, 2)) && entries[index + 1]) {
+      paths.push(entries[index + 1])
+      index += 1
+    }
+  }
+  return paths
+}
+
 // Text of a file after an Edit, MultiEdit or Write, with normalized line endings, or null when
 // it cannot be known (the edit does not apply, so the tool itself will fail).
 export function applyToolEdit(currentText, toolName, toolInput) {

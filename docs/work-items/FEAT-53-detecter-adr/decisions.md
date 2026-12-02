@@ -91,3 +91,16 @@ Une décision qui dépasse le chantier (choix de lib, convention, architecture) 
 ## 2026-12-02 : revue 2 de la tranche 3 (RD7 à RD9)
 - RD8 reporté à la tranche 5 : l'import inutilisé de `readdirSync` dans adr-accept.test.mjs sera retiré à la prochaine réouverture des tests.
 - RD9 accepté : un échec de `git add --intent-to-add` après les écritures laisse l'acceptation faite sans JSON ; bruyant, rare, rattrapé par `git status`.
+
+## 2026-12-03 : tranche 4, garde et fin de tour sur les ADR
+- Reconnaissance d'un ADR figé (accepté, remplacé, rejeté) : `isProtectedAdrPath` dans `lib/adr.mjs`, partagée par la garde et la fin de tour. Écarté : la mettre dans `write-guard.mjs`, parce que la fin de tour dépendrait de la garde ; des globs via `matchesAny`, qui ne vérifient pas la structure `<chantier>/adr/rejected/`.
+- `adr/rejected/` est protégé à toute profondeur, comme le dossier des ADR.
+- Fin de tour : nouveau contexte `changedPathsWithSources` (chemins non commités, un déplacement avec ses deux chemins), lu par `uncommittedPathsWithSources` ; `uncommittedFiles` et `parsePorcelainPaths` inchangés. Le signalement a sa propre clé d'état `reportedAdr` et ne passe pas par le blocage répété (`block()`) : au tour suivant sur le même arbre, la fin de tour reprend son cours.
+
+## 2026-12-03 : contrôle de surapprentissage de la tranche 4 (OD18 à OD23)
+- OD18 corrigé : le refus de la garde renvoie la création d'un ADR à `atelier adr new` et l'acceptation à `/atelier:adr`.
+- OD19 corrigé : avec `ignoreCase`, le nom du fichier se compare aussi sans casse ; test reporté à la tranche 5.
+- OD20 écarté : deux `git status` identiques par fin de tour, quelques millisecondes, aucun échec réel.
+- OD21 reporté (tranche 5) : tests d'un sous-dossier quelconque de `docs/adr`, de la profondeur sous `rejected/`, de la casse en fin de tour, de `parsePorcelainPathsWithSources`, de l'ordre face aux tests figés, d'un chemin `./` ou absolu passé au hook.
+- OD22 : suite au bilan (validation de la configuration) : un `adrDir` ou un `workItemsDir` écrit avec `./` ou une barre finale désactive la garde sans message.
+- OD23 gardé : un ADR modifié et non commité est re-signalé à chaque nouvel état de l'arbre, comme le message « code sans chantier signé » ; à écrire dans `site/reference/limites.md` en tranche 9.
