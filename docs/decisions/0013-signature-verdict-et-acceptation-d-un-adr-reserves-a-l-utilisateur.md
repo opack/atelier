@@ -24,5 +24,5 @@ TEC-1 (2026-11-19) a réservé `/atelier:sign` et `/atelier:close` à l'utilisat
 ## Conséquences
 - Chaque chantier a au moins deux moments où l'humain doit être présent, ce qui rend visible ce qu'il a engagé.
 - Coût : un chantier s'arrête tant que l'utilisateur n'a pas répondu, même quand tout le reste est prêt.
-- Coût : `signed_by` vient de `git config user.name` ; dans une session cloud, c'est le nom de l'agent, à corriger à la main.
+- Limite : la signature atteste un engagement pris dans la conversation, pas une identité vérifiée.
 - Limite : la réserve d'invocation et l'exigence d'un « oui » sont des consignes et des réglages de Claude Code ; par le shell, l'agent peut lancer `atelier sign` (ADR 0004).

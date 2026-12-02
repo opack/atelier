@@ -23,5 +23,5 @@ TEC-1 (2026-11-09) a mis l'état dans l'en-tête de `spec.md` ; TEC-3 (2026-11-2
 ## Conséquences
 - `git log -p spec.md` raconte la vie du chantier ; un humain peut lire l'état sans le plugin.
 - Coût : chaque écriture de la CLI dans une spec signée doit être commitée aussitôt, sinon la comparaison à la version commitée la prend pour une modification du corps (TEC-3).
-- Coût : une erreur dans un champ d'état ne se corrige pas par une simple édition ; il faut une commande, le débrayage, ou une correction à la main assumée (cas de `signed_by` dans les sessions cloud).
+- Coût : une erreur dans un champ d'état ne se corrige pas par une simple édition ; il faut une commande ou le débrayage.
 - La protection ne vaut que contre les outils d'édition : par le shell, voir ADR 0004.

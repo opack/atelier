@@ -21,5 +21,5 @@ Une session cloud ignore les plugins déclarés par le dépôt (`enabledPlugins`
 
 ## Conséquences
 - Un chantier qui change la garde est jugé par la garde d'avant ; il n'en bénéficie qu'après sa fusion.
-- Coût : le cloud dépend d'un script hors du dépôt, que l'utilisateur tient à jour. TEC-19 l'a écrit en deux commandes (`marketplace add`, `install`) ; l'utilisateur l'a complété le 2026-11-30 (`marketplace update`, puis réinstallation). Une session peut malgré tout tourner sur une version en retard : constaté le 2026-12-02 au démarrage de TEC-51, plugin 0.13.0 installé pour une branche par défaut en 0.16.1.
+- Coût : le cloud dépend d'un script hors du dépôt, que l'utilisateur tient à jour. Si ce script n'installe pas la dernière version publiée, la session tourne sur un plugin en retard sans que rien ne le signale.
 - Coût : un chantier qui a besoin de sa propre nouveauté pour avancer (nouvelle commande) doit la lancer par `node plugins/atelier/bin/atelier` ou suivre les skills de la branche à la main.

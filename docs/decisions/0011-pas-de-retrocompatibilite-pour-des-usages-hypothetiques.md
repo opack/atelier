@@ -28,4 +28,3 @@ Chaque changement de format ou de prérequis pose la même question : garder une
 - Le code reste à une seule lecture par format, et les ruptures sont annoncées dans le bilan au lieu d'être amorties.
 - Coût : un projet tiers qui adopterait atelier avant le réexamen ne serait pas protégé d'une rupture.
 - Coût : les chantiers clos avant une rupture ne se relisent plus tous (chemins, identifiants `CA-n`) ; on l'accepte, ils ne sont plus rejoués.
-- Exceptions existantes, parce qu'elles servent des documents réels de ce dépôt : la lecture des `review.md` antérieurs à FEAT-7 (sections « Tour ») et le modèle `legacy` des chantiers sans tranches.
