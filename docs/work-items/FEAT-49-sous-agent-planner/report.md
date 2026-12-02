@@ -59,6 +59,6 @@ Revues : tranche 1 (revues 1 et 2), tranche 2 (revues 1 et 2), chantier (revue 1
 | RD7 | corrigé (576d47c) |
 | RD8 | reporté (suite F1) |
 
-- Verdict :
-- Validé par :
-- Date :
+- Verdict : accepté
+- Validé par : Didier
+- Date : 2026-12-02
