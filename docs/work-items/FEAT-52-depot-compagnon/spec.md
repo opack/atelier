@@ -12,7 +12,7 @@ rel_origin: FEAT-47/F4
 signed_by: Opack
 signed_at: 2026-12-02
 slice_tdd: yes
-tests_commit: 
+tests_commit: 5ea7b70
 slice: 2
 slice_base: ca3b191256d6d9ade71cdcd5a53d7e95835d16a7
 ---
@@ -168,3 +168,4 @@ Questions si manquant : qui peut lire / écrire quoi, et où l'autorisation est-
 - 2026-12-02 : tests rouverts (gel quitté : 38edef7) : revue 1 de la tranche 1 (RD3) : tests des garde-fous OB1, OD3, OD4, RB1, RD1, RD2
 - 2026-12-02 : tests regelés : 2cc5a24
 - 2026-12-02 : tests rouverts (gel quitté : ca3b191256d6d9ade71cdcd5a53d7e95835d16a7) : revue 3 de la tranche 1 (RD6 reporté, RD5) : test du chemin relatif sous un projet atteint par un lien, message d'un chemin irrésoluble, fusion du double import node:fs
+- 2026-12-02 : tests regelés : 5ea7b70
