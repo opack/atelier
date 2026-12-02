@@ -148,3 +148,20 @@ Traitement d'un point, la cellule commence par l'un de ces mots-clés : corrigé
 | RD21. La règle « modèle refusé → message et code 1 » est écrite dans quatre commandes | plugins/atelier/lib/cli/conventions.mjs:20 | exception acceptée (Didier, 2026-12-02 : quatre copies identiques et testées, gain faible ; à factoriser au prochain passage dans ces modules) |
 | RD22. Volet « build » d'AC-16 non vérifié | site/ | corrigé (build du site lancé et réussi le 2026-12-02 sur 48cbe9f, puis sur e3298d2 ; aucune modification nécessaire) |
 | RD23. Le `Revert` ou le `fixup!` d'un commit de fermeture de suite d'un autre chantier est signalé | plugins/atelier/lib/conventions.mjs:166 | exception acceptée (Didier, 2026-12-02 : cas rare, échec bruyant, traité en exception de revue) |
+
+## Revue 2 : chantier : 2026-12-02
+- Commit revu : 3ce7673
+- Base : 8109718 (git merge-base HEAD origin/main)
+- Corrections depuis la revue 1 : 030f884, e3298d2
+
+### Bloquant
+| Point | Fichier | Traitement |
+|---|---|---|
+| Aucun | | |
+
+### À discuter
+| Point | Fichier | Traitement |
+|---|---|---|
+| Aucun | | |
+
+- Bilan de la revue : RD19, RD20 et RD22 réglés ; tests (864), build du site et `check-commits` verts.
