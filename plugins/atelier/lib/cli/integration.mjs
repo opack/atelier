@@ -2,7 +2,7 @@
 
 import { workItemBase, integrationRefChoice } from '../integration.mjs'
 import { parseRelations } from '../relations.mjs'
-import { findProjectRoot, gitObjectExists, isAncestor, requireConfig } from './common.mjs'
+import { findProjectRoot, git, gitObjectExists, gitPaths, isAncestor, requireConfig } from './common.mjs'
 import { defaultBaseRef, defaultBranchName } from './identifiers.mjs'
 import { workItemIndex } from './relations.mjs'
 
@@ -72,6 +72,24 @@ export function baseRefOf(projectRoot, integration) {
 // reachable from them are the EPIC's and the other children's, not the work item's.
 export function integrationRefsOf(integration) {
   return integration ? [integration.local, integration.remote].filter(Boolean) : []
+}
+
+// Net delivery of a work item: { base (hash of the merge base with the base ref, recomputed at each
+// call, so a merge of the default branch into the branch adds nothing), files (changed from the base
+// to HEAD, renames split, atHead true when the base is HEAD itself: no commit of its own) }, or { error } when the base cannot be found or the integration branch
+// has diverged from its remote.
+export function netDiffOf(projectRoot, config, workItem, index = null) {
+  try {
+    const ref = baseRefOf(projectRoot, integrationBranchOf(projectRoot, config, workItem, index))
+    if (!ref) {
+      return { error: 'base introuvable (ni origin/HEAD, ni origin/main, ni origin/master, ni main, ni master).' }
+    }
+    const base = git(projectRoot, ['merge-base', ref, 'HEAD'])
+    const head = git(projectRoot, ['rev-parse', 'HEAD'])
+    return { base: base.slice(0, 7), atHead: base === head, files: gitPaths(projectRoot, ['diff', '--name-only', '--no-renames', '-z', base, 'HEAD']) }
+  } catch (error) {
+    return { error: `base introuvable ou inutilisable (${error.message.trim().split('\n')[0]}).` }
+  }
 }
 
 export function commandBase(options) {

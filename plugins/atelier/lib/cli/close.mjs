@@ -2,7 +2,7 @@
 
 import { existsSync, readFileSync } from 'node:fs'
 
-import { closeProblems, isReviewExempt, setStatusRefusal } from '../close.mjs'
+import { closeProblems, isReviewExempt, isSpike, setStatusRefusal } from '../close.mjs'
 import { reportCloseProblems } from '../follow-ups.mjs'
 import { hasIntegrationBranch } from '../integration.mjs'
 import { toProjectRelativePath, FIXED_NAMES } from '../common.mjs'
@@ -10,8 +10,9 @@ import { childrenOf, openChildren } from '../relations.mjs'
 import { reviewCodeFiles } from '../review.mjs'
 import { runChecksOnce } from './checks.mjs'
 import { workItemFilePath, findProjectRoot, gitObjectExists, isAncestorOfHead, requireConfig, samePath, today, uncommittedFiles } from './common.mjs'
-import { requireActiveWorkItem } from './identifiers.mjs'
-import { defaultBranchOf } from './integration.mjs'
+import { currentBranch, requireActiveWorkItem } from './identifiers.mjs'
+import { defaultBranchOf, netDiffOf } from './integration.mjs'
+import { readSpecHeaders } from './pointer.mjs'
 import { workItemIndex, isEpic, needsIndex } from './relations.mjs'
 import { reviewFacts } from './review.mjs'
 import { updateSpec } from './spec.mjs'
@@ -31,6 +32,24 @@ function childReviewsOf(projectRoot, workItem, index) {
       const inHistory = Boolean(reviewedCommit) && gitObjectExists(projectRoot, `${reviewedCommit}^{commit}`) && isAncestorOfHead(projectRoot, reviewedCommit)
       return { id: entry.id, reviewedCommit, inHistory }
     })
+}
+
+// What a SPIKE delivers (see spikeDeliveryProblems), null for any other type. The diff is only read
+// when the branch is the SPIKE's own.
+function spikeDeliveryOf(projectRoot, config, workItem, index) {
+  if (!isSpike(workItem)) {
+    return null
+  }
+  const branch = currentBranch(projectRoot)
+  const declaredBranch = workItem.spec.data.branch || null
+  const otherDeclaring = readSpecHeaders(projectRoot, config)
+    .filter((header) => header.id !== workItem.id && branch && header.data.branch === branch)
+    .map((header) => header.id)
+  const own = !otherDeclaring.length && (!declaredBranch || branch === declaredBranch)
+  return {
+    delivery: { currentBranch: branch, declaredBranch, otherDeclaring, ...(own ? netDiffOf(projectRoot, config, workItem, index) : {}) },
+    paths: { workItemDirectory: toProjectRelativePath(projectRoot, workItem.directory), decisionsDir: config.decisionsDir, config },
+  }
 }
 
 // Deterministic checks before closing (see closeProblems in lib/close.mjs). Runs the project checks.
@@ -61,6 +80,7 @@ function closeCheckProblems(projectRoot, config, workItem) {
     index,
     childReviews: childReviewsOf(projectRoot, workItem, index),
     defaultBranch: index ? defaultBranchOf(projectRoot) : null,
+    spikeDelivery: spikeDeliveryOf(projectRoot, config, workItem, index),
   })
   return { problems: [...problems, ...reportProblems], reportOnly: problems.length === 0 }
 }

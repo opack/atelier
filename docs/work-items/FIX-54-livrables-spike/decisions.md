@@ -24,3 +24,29 @@
 - Contexte : le planner proposait AC-7 dans une tranche à part.
 - Écarté : deux tranches, parce que la tranche 2 était minuscule et coûtait une revue de plus.
 - Conséquence : 4 tranches ; les tranches 3 (skills) et 4 (site) sont en TDD non, sans rien à tester hors AC-11, ajouté dans la tranche 3.
+
+## 2026-12-02 : tranche 1, calcul git dans `cli/integration.mjs`, règle pure dans `lib/close.mjs`
+- Contexte : la garde a besoin d'un merge-base et d'un diff net (E/S) et d'un classement des fichiers (pur).
+- Écarté : tout mettre dans `lib/cli/close.mjs`, parce que `cli/review` et `cli/tdd` réutiliseront le diff net en tranche 2.
+- Conséquence : `netDiffOf` dans `cli/integration.mjs`, `spikeDeliveryProblems` dans `lib/close.mjs` ; aucune scission (161 et 112 lignes).
+
+## 2026-12-02 : SPIKE sans `branch:` déclaré
+- Contexte : AC-13 compare la branche courante au `branch:` du SPIKE.
+- Écarté : refuser la clôture, parce qu'on ne peut rien comparer sans valeur déclarée ; seul le contrôle des autres chantiers (AC-7) s'applique.
+- Conséquence : une tête détachée avec `branch:` déclaré est refusée (branche courante vide).
+
+## 2026-12-02 : refus de branche avant le calcul du diff
+- Contexte : sur la mauvaise branche, le diff net ne veut rien dire.
+- Écarté : émettre aussi les refus du diff, parce qu'ils seraient trompeurs.
+- Conséquence : un seul refus de branche dans ce cas.
+
+## 2026-12-02 : dossier des ADR lu à un seul endroit
+- Contexte : `decisionsDir` aujourd'hui, `adrDir` après FEAT-53.
+- Conséquence : lecture dans `spikeDeliveryOf` seulement ; le message cite le hash court (7 caractères) de la base.
+
+## 2026-12-02 : points du contrôle de surapprentissage de la tranche 1 (validés par Didier)
+- OD1 (SPIKE rattaché à la branche par défaut : diff net vide, garde muette) : corrigé. `netDiffOf` rend `atHead` (merge-base = `HEAD`) et la règle pure refuse : un SPIKE sans commit propre se clôt sur sa propre branche, même si sa spec déclare `branch: main`. Refus évalué après l'erreur de base. Le test sera écrit au write-tests de la tranche 2 (tests figés).
+- OD2 (dossiers comparés par simple préfixe : `/` final, `./`, `ignoreCase`) : écarté, aucun cas réel.
+- OD3 (commentaire « SPIKE never merged » de `closeProblems`) : corrigé.
+- OD4 (tests de libellé lexicaux, cas limites absents) : écarté, tests figés ; seul le test d'OD1 sera ajouté en tranche 2.
+- OD5 (un SPIKE en TDD refusé pour du code à retirer est renvoyé vers `/atelier:review` au lieu de `/atelier:close`) : reporté à la tranche 2.
