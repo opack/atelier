@@ -76,3 +76,6 @@ Une décision qui dépasse le chantier (choix de lib, convention, architecture) 
 - OD15 (paramètre `workItemsDir` mort dans `checkProcessProblems`) : corrigé.
 - OD16 (`/atelier:init` demande encore de remplacer `docs/work-items` à la main, ce que le rendu fait déjà) : reporté en tranche 5.
 - OD17 (valeur du titre de PR rendu non vérifiée) : assertions ajoutées pendant la même réouverture.
+
+## 2026-12-02 : `template process` valide aussi les conventions (RD10)
+- `atelier template process` rend la section avec les conventions déclarées : il sort en erreur (code 1, clé nommée) sur un modèle refusé, par la même fonction que `check-process`. La liste des commandes qui valident (spec, « Déclarer ») s'étend donc à `template process` ; la tranche 5 le documente.
