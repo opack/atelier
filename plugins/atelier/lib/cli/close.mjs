@@ -34,8 +34,7 @@ function childReviewsOf(projectRoot, workItem, index) {
     })
 }
 
-// What a SPIKE delivers (see spikeDeliveryProblems), null for any other type. The diff is only read
-// when the branch is the SPIKE's own.
+// What a SPIKE delivers (see spikeDeliveryProblems), null for any other type.
 function spikeDeliveryOf(projectRoot, config, workItem, index) {
   if (!isSpike(workItem)) {
     return null
@@ -45,9 +44,8 @@ function spikeDeliveryOf(projectRoot, config, workItem, index) {
   const otherDeclaring = readSpecHeaders(projectRoot, config)
     .filter((header) => header.id !== workItem.id && branch && header.data.branch === branch)
     .map((header) => header.id)
-  const own = !otherDeclaring.length && (!declaredBranch || branch === declaredBranch)
   return {
-    delivery: { currentBranch: branch, declaredBranch, otherDeclaring, ...(own ? netDiffOf(projectRoot, config, workItem, index) : {}) },
+    delivery: { currentBranch: branch, declaredBranch, otherDeclaring, ...netDiffOf(projectRoot, config, workItem, index) },
     paths: { workItemDirectory: toProjectRelativePath(projectRoot, workItem.directory), decisionsDir: config.decisionsDir, config },
   }
 }

@@ -11,10 +11,11 @@ import { testDrivenPhase } from './tdd.mjs'
 
 // ---------- Close ----------
 
-// An EPIC (no code) and a SPIKE without TDD (its code is never merged, but the work item and its documents are) are closed without a
-// review. A SPIKE in TDD follows the whole process, review included, unless it was led under the
-// model before slices (legacy), which closed a SPIKE without review. An EPIC with an integration
-// branch has a review of the whole assembly, like a work item with a single slice.
+// An EPIC (no code) and a SPIKE without TDD (its code is never merged, but the work item and its
+// documents are) are closed without a review. A SPIKE in TDD follows the whole process, review
+// included, unless it was led under the model before slices (legacy), which closed a SPIKE without
+// review. An EPIC with an integration branch has a review of the whole assembly, like a work item
+// with a single slice.
 export function isReviewExempt(workItem) {
   const data = workItem?.spec?.data
   const type = (data?.type ?? '').toUpperCase()
@@ -22,7 +23,7 @@ export function isReviewExempt(workItem) {
     return !hasIntegrationBranch(data)
   }
   const { model } = sliceState(workItem)
-  return model === 'none' || (type === 'SPIKE' && model === 'legacy')
+  return model === 'none' || (isSpike(workItem) && model === 'legacy')
 }
 
 // Problems of the reviews of the children closed in the integration branch of an EPIC: each one
@@ -47,11 +48,13 @@ export function isSpike(workItem) {
 
 // Why a SPIKE cannot be delivered: it is merged, but only its documents (the work item folder and
 // the ADR folder). `delivery` = { currentBranch, declaredBranch, otherDeclaring (ids of the other
-// work items declaring the current branch), files (net diff from the base), base, atHead (the base is HEAD: no commit of its own), error (why the
-// base or the diff is unknown, or null) }; `paths` = { workItemDirectory, decisionsDir, config }.
+// work items declaring the current branch), files (net diff from the base), base (full hash),
+// atHead (the base is HEAD: no commit of its own), error (why the base or the diff is unknown, or
+// null) }; `paths` = { workItemDirectory, decisionsDir, config }.
 // Code and tests are to be removed by a commit; the other files become a follow-up of the report.
 export function spikeDeliveryProblems(delivery, { workItemDirectory, decisionsDir, config }) {
   const { currentBranch, declaredBranch, otherDeclaring = [], files = [], base = null, atHead = false, error = null } = delivery
+  const short = base ? base.slice(0, 7) : base
   const own = 'un SPIKE se clôt sur sa propre branche'
   if (otherDeclaring.length) {
     return [`La branche ${currentBranch} est aussi celle de ${otherDeclaring.join(', ')} : ${own}, sinon le travail d’un autre chantier serait pris pour le sien.`]
@@ -63,7 +66,7 @@ export function spikeDeliveryProblems(delivery, { workItemDirectory, decisionsDi
     return [`Base du SPIKE inutilisable : ${error}`]
   }
   if (atHead) {
-    return [`Le SPIKE n’a aucun commit propre depuis la base ${base} (HEAD y est) : ${own}, sinon son diff net est vide et ne prouve rien.`]
+    return [`Le SPIKE n’a aucun commit propre depuis la base ${short} (HEAD y est) : ${own}, sinon son diff net est vide et ne prouve rien.`]
   }
   const inside = (file) => [workItemDirectory, decisionsDir].some((folder) => file.startsWith(`${folder}/`))
   const outside = files.filter((file) => !inside(file))
@@ -73,10 +76,10 @@ export function spikeDeliveryProblems(delivery, { workItemDirectory, decisionsDi
   const others = outside.filter((file) => matchesAny(file, nonCode, ignoreCase))
   const problems = []
   if (code.length) {
-    problems.push(`Le SPIKE ne livre que ses documents, mais son diff depuis la base ${base} contient du code et des tests à retirer par un commit avant la clôture (${code.join(', ')}).`)
+    problems.push(`Le SPIKE ne livre que ses documents, mais son diff depuis la base ${short} contient du code et des tests à retirer par un commit avant la clôture (ramenés à la base ${short}) : ${code.join(', ')}.`)
   }
   if (others.length) {
-    problems.push(`Fichiers hors du chantier et des ADR dans le diff depuis la base ${base} : ce qu’ils apportent devient une suite Fn du bilan, puis ils sont ramenés à la base (${others.join(', ')}).`)
+    problems.push(`Fichiers hors du chantier et des ADR dans le diff depuis la base ${short} : ce qu’ils apportent devient une suite Fn du bilan, puis ils sont ramenés à la base (${others.join(', ')}).`)
   }
   return problems
 }
@@ -105,8 +108,8 @@ function sliceCloseProblems(workItem) {
 // Why the work item cannot be closed, as a list (empty when it can). `context` = { workItem,
 // reviewFacts (see reviewProblems), uncommittedCode (code files changed and not committed),
 // checksFailure (first failing check as { check }, or null), index (see buildWorkItemIndex, or
-// null when the work item has no relation and is not an EPIC) }. A SPIKE (its code is never merged, but
-// the work item and its documents are) and an EPIC (no code) skip everything related to the review.
+// null when the work item has no relation and is not an EPIC) }. A SPIKE (its code is never merged,
+// but the work item and its documents are) and an EPIC (no code) skip everything related to the review.
 // `uncommittedError` is the git error met while listing uncommitted files, if any.
 // `reviewUncommitted` is true when review.md has uncommitted changes; the points of `workItem.reviewText`
 // (working copy) must all be treated, a point postponed to a slice included.
