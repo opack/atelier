@@ -1,4 +1,5 @@
 ---
+argument-hint: "[modèle] [effort]"
 description: Conçoit le chantier actif à partir de sa spec signée — approche, fichiers touchés, découpage en tranches — et écrit plan.md après validation.
 ---
 
@@ -11,30 +12,31 @@ description: Conçoit le chantier actif à partir de sa spec signée — approch
 ## 1. Préalables
 
 - `atelier status --json` : il faut une spec **signée**. Sinon, arrête-toi et indique `/atelier:sign`.
-- Recommande à l'utilisateur d'être en **mode plan** pendant cette étape si ce n'est pas le cas.
 - **Ne modifie aucun fichier hors du dossier du chantier** pendant la conception.
 
-## 2. Analyser
+## 2. Modèle et effort du sous-agent
 
-Lis la spec, le journal de décisions s'il existe, puis le code concerné. Appuie-toi sur ce qui existe (conventions, utilitaires, couches) plutôt que d'inventer.
+Une seule fois pour toute la commande, relances comprises, lance
 
-## 3. Proposer
+```
+atelier agent-settings planner --user-model '${user_config.planner_model}' --user-effort '${user_config.planner_effort}' --args '$ARGUMENTS'
+```
 
-Présente, de façon concise :
-- **Approche** : la solution recommandée. S'il existe un vrai choix, 2 ou 3 options au plus, avec ta recommandation et pourquoi.
-- **Fichiers et couches touchés.**
-- **Tranches** : chacune livrable seule, relisible en moins de 15 minutes ; indique les `AC-x` couverts par chaque tranche. Chaque `AC` doit être couvert par au moins une tranche. Le cycle tests → build → revue tourne **par tranche**, dans l'ordre du plan : ordonne-les pour que chacune s'appuie sur des tranches déjà revues.
-- **TDD par tranche** : pour chaque tranche, propose la décision TDD (oui / non) avec ta recommandation, selon les mêmes repères que `/atelier:new` §5 : paires entrée / sortie vérifiables → oui ; doc, config, version, texte → non. Le `tdd` du chantier est la valeur par défaut ; « TDD : oui » exige au moins un `AC`. C'est l'utilisateur qui décide.
-- **Risques** et parades ; zones critiques (paiement, concurrence, règles de sécurité, autorisation, migrations) à relire ligne à ligne.
-- **Ce qui manque dans la spec**, si la conception révèle un trou : propose un amendement (`/atelier:amend`) plutôt que de le combler en silence.
+Si l'argument de la commande ou une valeur d'option substituée dans la ligne contient une apostrophe, arrête-toi sans lancer la commande et demande de la retirer : ces valeurs sont placées entre guillemets simples. Si la commande échoue, affiche son message et arrête-toi. Sinon, elle rend en JSON `model`, `effort`, leurs sources (`argument`, `utilisateur`, `recommandé`) et des avertissements. Annonce le modèle, l’effort, leur source et les avertissements, par exemple « planner : opus / high (recommandé) ». Passe `model` et `effort` à l’appel du sous-agent, à chaque lancement. Si cet appel est refusé parce que le modèle n'est pas disponible pour l'organisation, arrête-toi et indique l'argument de la commande ou l'option (`/plugin configure atelier`) à changer.
 
-**FEAT ou REF trop grand** : si le découpage produit des tranches qui ne tiennent pas dans un seul chantier (plusieurs PR, livrables indépendants), signale que le périmètre a la taille d'un EPIC et propose de l'organiser ainsi, sans forcer.
+## 3. Concevoir
 
-**EPIC** : on ne conçoit pas d'implémentation mais un découpage en chantiers (lots) : pour chaque lot, son type envisagé, son ordre, ses dépendances pressenties et les AC globaux qu'il couvre. Chaque AC global doit être couvert par au moins un lot.
+Lance le sous-agent `atelier:planner` en lui passant le chemin de la spec, celui de `decisions.md` s'il existe, celui du `plan.md` existant et la tranche en cours s'il y en a (reconception : `workItem.slice` de `atelier status --json`, à lire seulement si `plan.md` existe), et le type du chantier. Il lit la spec, le journal et le code, ne modifie rien et ne décide rien.
+
+**Relance** : quand une remarque de l'utilisateur remet en cause l'approche ou le découpage, relance le planner avec les mêmes entrées (chemins, tranche en cours, type) et les mêmes `model` / `effort` qu'au premier lancement, plus la remarque, sa proposition précédente et les choix déjà tranchés avec l'utilisateur. Une retouche de forme se fait sans relance ; en cas de doute, demande à l'utilisateur s'il veut une relance.
+
+## 4. Proposer
+
+Présente la proposition du planner telle quelle, sans la réécrire ni y mêler ta propre analyse, sous ses rubriques : approche, fichiers et couches, tranches avec AC et TDD, risques, manques de la spec, et pour un EPIC les lots. Si tu n'es pas d'accord sur un point, dis-le à part, en le signalant comme ton avis. Rappelle que les décisions (approche, TDD par tranche, découpage) appartiennent à l'utilisateur.
 
 Attends que l'utilisateur challenge et valide.
 
-## 4. Écrire
+## 5. Écrire
 
 1. `atelier template plan` (pour un EPIC : `atelier template plan-epic`) → `plan.md` dans le dossier du chantier, rempli avec la version validée. Les tranches sont les entrées numérotées de premier niveau de la section `## Tranches` (`1. <tranche> — AC couverts : AC-1, AC-2 — TDD : oui|non`) : atelier y lit leur nombre. Une tranche garde son numéro ; on ne retire du plan que des tranches à venir.
 2. Hors EPIC, lance `atelier check-plan` avant de commiter le plan. Sortie 2 : des problèmes sont listés, corrige le plan avec l'utilisateur et relance. Quand la commande écrit `slice_tdd` dans la spec (d'après la tranche 1), commite la spec avec le plan, dans le commit du plan (4.).

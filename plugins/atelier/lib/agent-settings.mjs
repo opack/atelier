@@ -7,6 +7,7 @@ export const EFFORTS = ['low', 'medium', 'high', 'xhigh', 'max']
 export const AGENT_DEFAULTS = {
   implementer: { model: 'sonnet', effort: 'medium' },
   'overfit-checker': { model: 'opus', effort: 'medium' },
+  planner: { model: 'opus', effort: 'high' },
   reviewer: { model: 'opus', effort: 'high' },
   'spec-critic': { model: 'opus', effort: 'high' },
 }
