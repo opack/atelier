@@ -130,3 +130,21 @@ Traitement d'un point, la cellule commence par l'un de ces mots-clés : corrigé
 | RD18. Titre de PR : depuis RD16, l'agent remplace lui-même les variables de la ligne rendue, contre la décision « les skills appellent `atelier conventions` » | plugins/atelier/skills/close/SKILL.md:48 | corrigé (b418ce7) |
 
 - Bilan de la revue : RB1, RD15, RD16 et RD17 réglés ; aucune régression hors RD18.
+
+## Revue 1 : chantier : 2026-12-02
+- Commit revu : 48cbe9f
+- Base : 8109718 (git merge-base HEAD origin/main)
+
+### Bloquant
+| Point | Fichier | Traitement |
+|---|---|---|
+| Aucun | | |
+
+### À discuter
+| Point | Fichier | Traitement |
+|---|---|---|
+| RD19. La page Templates du site montre la section Process par défaut sans dire qu'elle est rendue selon les conventions déclarées | site/reference/templates.md:75 | corrigé (030f884) |
+| RD20. `escapeRegExp` redéfini dans `lib/conventions.mjs` et trois exports inutilisés | plugins/atelier/lib/conventions.mjs:128 | corrigé (e3298d2) |
+| RD21. La règle « modèle refusé → message et code 1 » est écrite dans quatre commandes | plugins/atelier/lib/cli/conventions.mjs:20 | exception acceptée (Didier, 2026-12-02 : quatre copies identiques et testées, gain faible ; à factoriser au prochain passage dans ces modules) |
+| RD22. Volet « build » d'AC-16 non vérifié | site/ | corrigé (build du site lancé et réussi le 2026-12-02 sur 48cbe9f, puis sur e3298d2 ; aucune modification nécessaire) |
+| RD23. Le `Revert` ou le `fixup!` d'un commit de fermeture de suite d'un autre chantier est signalé | plugins/atelier/lib/conventions.mjs:166 | exception acceptée (Didier, 2026-12-02 : cas rare, échec bruyant, traité en exception de revue) |
