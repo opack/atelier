@@ -103,6 +103,7 @@ describe('process section rendered from the declared conventions', () => {
     assert.ok(!text.includes(DEFAULT_BRANCH), text)
     assert.ok(!text.includes(DEFAULT_COMMIT), text)
     assert.ok(!text.includes('[<ID>]'), `titre de PR encore au format par défaut :\n${text}`)
+    assert.ok(text.includes('titre de PR : `<ID>: <titre>`'), `titre de PR construit selon commitFormat attendu :\n${text}`)
     assert.equal(nonEmpty(text).length, nonEmpty(template('process')).length)
     assert.equal(changedLines(text).length, 2, changedLines(text).join('\n'))
   })
@@ -112,6 +113,8 @@ describe('process section rendered from the declared conventions', () => {
     configure(directory, NONE)
     const text = rendered(directory)
     assert.match(text, /branche au choix/i)
+    assert.ok(!text.includes('convention recommandée'), `convention recommandée sans convention de branche :\n${text}`)
+    assert.ok(text.includes('titre de PR : `<titre>`'), `titre de PR seul attendu :\n${text}`)
     assert.match(text, /sujets de commit libres/i)
     for (const absent of ['<type>', '<prefix>', '<scope>', '<description>', '[<ID>]']) {
       assert.ok(!text.includes(absent), `${absent} encore cité :\n${text}`)

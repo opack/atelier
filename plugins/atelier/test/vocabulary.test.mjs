@@ -43,6 +43,7 @@ test('VOCABULARY carries exactly the other keys of the spec, with today\'s value
     amendmentEntries: { reopened: 'tests rouverts', refrozen: 'tests regelés', leftFreeze: 'gel quitté' },
     slices: 'Tranches',
     plan: { coverage: 'AC couverts', tdd: 'TDD', yes: 'oui', no: 'non' },
+    process: { anyBranch: 'branche au choix', freeCommits: 'sujets de commit libres' },
     review: {
       tables: { blocking: 'Bloquant', discuss: 'À discuter' },
       legacyRound: 'Tour',
