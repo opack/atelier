@@ -1,6 +1,6 @@
 {
   "name": "atelier",
-  "version": "0.16.1",
+  "version": "0.17.0",
   "description": "Process IA artisanal : chantiers identifiés, spec signée avant le code, tests d'abord, revue indépendante et bilan versionné.",
   "author": {
     "name": "opack"
@@ -63,6 +63,33 @@
       "default": "recommandé (medium)",
       "options": [
         "recommandé (medium)",
+        "low",
+        "medium",
+        "high",
+        "xhigh",
+        "max"
+      ]
+    },
+    "planner_model": {
+      "type": "string",
+      "title": "Modèle de planner",
+      "description": "Modèle du sous-agent planner, conception (/atelier:plan). Un argument de la commande (ex. « opus ») l'emporte pour un appel. « recommandé (…) » suit la valeur recommandée par la version installée.",
+      "default": "recommandé (opus)",
+      "options": [
+        "recommandé (opus)",
+        "sonnet",
+        "opus",
+        "haiku",
+        "fable"
+      ]
+    },
+    "planner_effort": {
+      "type": "string",
+      "title": "Effort de planner",
+      "description": "Effort du sous-agent planner, conception (/atelier:plan). Un argument de la commande (ex. « high ») l'emporte pour un appel. « recommandé (…) » suit la valeur recommandée par la version installée.",
+      "default": "recommandé (high)",
+      "options": [
+        "recommandé (high)",
         "low",
         "medium",
         "high",

@@ -29,11 +29,3 @@ Sur ces zones, vous écrivez ou relisez **chaque ligne** :
 ## Savoir expliquer chaque ligne
 
 C’est le test final : vous devez pouvoir expliquer, à voix haute, chaque ligne que vous fusionnez. Si ce n’est pas le cas, ce n’est pas prêt.
-
-## Préserver vos compétences
-
-Un agent qui écrit tout fait perdre la fluence. Quelques garde-fous :
-
-- des **exercices réguliers sans IA** (katas chronométrés) ;
-- écrire **vous-même** le plan ou les tests de temps en temps ;
-- en revue, se poser la question : **saurais-je l’écrire ?**

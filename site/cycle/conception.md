@@ -10,9 +10,7 @@ Obligatoire pour `FEAT` et `REF`, recommandée pour les gros `TEC`, inutile pour
 /atelier:plan
 ```
 
-Passez en **mode plan** pendant cette étape : l’agent analyse sans modifier de fichier.
-
-L’agent lit la spec et le code concerné, puis propose :
+La commande confie la conception au sous-agent `planner` (lecture seule ; modèle et effort réglables, voir [Les sous-agents](../agent/modes)), qui lit la spec, le journal de décisions et le code concerné. La session présente sa proposition et dialogue avec vous :
 
 - **l’approche** recommandée, et s’il existe un vrai choix, deux ou trois options avec leurs compromis ;
 - **les fichiers et couches touchés** ;
@@ -21,6 +19,8 @@ L’agent lit la spec et le code concerné, puis propose :
 - **ce qui manque dans la spec**, si la conception révèle un trou (on l’amende plutôt que de le combler en silence).
 
 ## Votre rôle : challenger
+
+Une remise en cause de l’approche ou du découpage relance le `planner` avec votre remarque, sa proposition précédente et les choix déjà tranchés ; une simple retouche de forme se fait sans relance.
 
 C’est l’étape où l’on évite le plus d’erreurs. Questions utiles :
 
