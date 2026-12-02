@@ -10,7 +10,7 @@ source: discussion avec Didier, 2026-12-02 (site, page Fondations > Types, secti
 signed_by: Opack
 signed_at: 2026-12-02
 slice_tdd: yes
-tests_commit: 
+tests_commit: 6ae982b
 slice: 2
 slice_base: b67d604077cffc4acce07b62ddbed33ec9c18b39
 ---
