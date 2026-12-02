@@ -134,3 +134,20 @@ Traitement d'un point, la cellule commence par l'un de ces mots-clés : corrigé
 | RD18. Finitions : commentaires périmés, `stateFileReason` exporté sans usage, `configName` recopié, `candidates` ambigu | `plugins/atelier/lib/write-guard.mjs:86` | corrigé (eb3a240) : `configFile` dans `lib/companion.mjs`, `companionPaths` |
 
 - Bilan de la revue : aucun contournement de la garde trouvé ; RD16 à RD18 corrigés avec l'accord de Didier, sans réouverture des tests.
+
+## Revue 2 : tranche 3 : 2026-12-02
+- Commit revu : 4100c79
+- Base : fc5bd3b
+- Corrections depuis la revue 1 : eb3a240, acb625f, 4100c79
+
+### Bloquant
+| Point | Fichier | Traitement |
+|---|---|---|
+| Aucun | | |
+
+### À discuter
+| Point | Fichier | Traitement |
+|---|---|---|
+| RD19. `configFile` importé par un ré-export de `cli/companion-roots.mjs` en plus de son module | `plugins/atelier/lib/cli/companion-roots.mjs:15` | corrigé (02535a6) |
+
+- Bilan de la revue : RD16, RD17, RD18 confirmés réglés ; RD19 corrigé avec l'accord de Didier.
