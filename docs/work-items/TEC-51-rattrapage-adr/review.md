@@ -51,3 +51,20 @@ Traitement d'un point, la cellule commence par l'un de ces mots-clés : corrigé
 | RD16. ADR 0006 : `set-tdd no` sans effet sur le gel à la revue du chantier | docs/decisions/0006-*.md | corrigé (430e87d) |
 
 - Bilan de la revue : 1 bloquant, 4 à discuter, corrigés. Idée notée : le site (`projet/installation.md`) et `/atelier:init` décrivent un script cloud en deux étapes et promettent la dernière version, ce que l'ADR 0008 dément (hors périmètre, suite du bilan).
+
+## Revue 3 : 2026-12-02
+- Commit revu : 385edf2
+- Base : 47e3637
+- Corrections depuis la revue 2 : 430e87d
+
+### Bloquant
+| Point | Fichier | Traitement |
+|---|---|---|
+| RB4. ADR 0002 : « une skill ne refait jamais un contrôle » démenti par /atelier:review (code non commité, base divergée) ; `[<ID>]` des commits tenu par la seule prose | docs/decisions/0002-*.md | corrigé (07a20d7) : la skill peut anticiper un contrôle, la commande reste juge ; `[<ID>]` reste une consigne, coût nommé |
+
+### À discuter
+| Point | Fichier | Traitement |
+|---|---|---|
+| RD17. ADR 0002 : titre, Conséquences et renvoi de CLAUDE.md plus larges que la Décision bornée | docs/decisions/0002-*.md, CLAUDE.md | corrigé (07a20d7) |
+
+- Bilan de la revue : RD13 à RD16 vérifiés ; 1 bloquant, 1 à discuter, corrigés.
