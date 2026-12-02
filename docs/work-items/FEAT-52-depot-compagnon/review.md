@@ -168,3 +168,20 @@ Traitement d'un point, la cellule commence par l'un de ces mots-clés : corrigé
 | Aucun | | |
 
 - Bilan de la revue : RD19 confirmé réglé, sans nouveau point ; revue de la tranche 3 validée par Didier.
+
+## Revue 1 : tranche 4 : 2026-12-03
+- Commit revu : ff11ebe
+- Base : d40dddf
+
+### Bloquant
+| Point | Fichier | Traitement |
+|---|---|---|
+| Aucun | | |
+
+### À discuter
+| Point | Fichier | Traitement |
+|---|---|---|
+| RD20. Le refus d'un `.claude/settings.local.json` versionné conseille de modifier le dépôt du client | `plugins/atelier/lib/cli/companion.mjs:107` | corrigé (c388ea6) |
+| RD21. Tests d'OD16 rangés hors de `write-guard-companion.test.mjs`, import `node:path` en double dans `helpers-companion.mjs` | `plugins/atelier/test/companion-copy.test.mjs:247` | reporté (tranche 5) : déplacer à l'identique les deux tests d'OD16 dans le `describe` de `write-guard-companion.test.mjs` à l'écriture des tests de la tranche 5 ; l'import en double reste (ajouté pour ne pas modifier une ligne figée), exception acceptée par Didier |
+
+- Bilan de la revue : aucun bloquant ; RD20 corrigé, RD21 reporté en tranche 5, avec l'accord de Didier.
