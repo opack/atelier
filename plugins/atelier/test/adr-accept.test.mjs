@@ -1,0 +1,146 @@
+import assert from 'node:assert/strict'
+import { existsSync, readFileSync, readdirSync, writeFileSync } from 'node:fs'
+import { join } from 'node:path'
+import { describe, it } from 'node:test'
+import { fileURLToPath } from 'node:url'
+import { atelierOk, atelierRun, commitFiles, git, setHeader } from './helpers.mjs'
+import { adrRepository, adrRoot, adrText, changedPaths, proposedFolder, today } from './helpers-adr.mjs'
+
+// `atelier adr accept NNNN` and `atelier adr reject NNNN`: moves, replacement, trace entry in
+// decisions.md, touched paths in JSON (FEAT-53).
+
+const decisionsPath = 'docs/work-items/FEAT-20-x/decisions.md'
+const read = (directory, path) => readFileSync(join(directory, path), 'utf8')
+const sorted = (paths) => [...paths].sort()
+
+describe('atelier adr accept', () => {
+  it("écrit la Date du jour, déplace l'ADR dans le dossier des ADR et trace l'acceptation dans decisions.md [FEAT-53 AC-3]", () => {
+    const directory = adrRepository({ main: { 'docs/adr/0001-un.md': adrText('0001') }, proposed: { '0014-nouvelle.md': adrText('0014') } })
+    commitFiles(directory, { [decisionsPath]: '# Décisions : FEAT-20 Essai\n\n## 2026-12-01 : une décision\n- Portée : projet, ADR 0014\n' }, 'docs: decisions')
+    atelierOk(directory, 'adr', 'accept', '0014')
+    assert.equal(existsSync(join(directory, proposedFolder, '0014-nouvelle.md')), false)
+    const text = read(directory, `${adrRoot}/0014-nouvelle.md`)
+    assert.match(text, new RegExp(`^- Date : ${today()}[ \\t]*$`, 'm'))
+    assert.match(text, /^# 0014\. Règle 0014\n/)
+    assert.match(text, /^## Conséquences\n- Un coût accepté\.$/m, 'contenu conservé')
+    const decisions = read(directory, decisionsPath)
+    assert.ok(decisions.startsWith('# Décisions : FEAT-20 Essai\n\n## 2026-12-01 : une décision\n- Portée : projet, ADR 0014\n'), 'journal conservé')
+    assert.match(decisions, new RegExp(`^## ${today()} : ADR 0014 acceptée par Opack$`, 'm'))
+  })
+
+  it('rend en JSON exactement les chemins touchés, que le skill commite [FEAT-53 AC-3]', () => {
+    const directory = adrRepository({ proposed: { '0014-nouvelle.md': adrText('0014') } })
+    commitFiles(directory, { [`${proposedFolder}/0014-nouvelle.md`]: adrText('0014'), [decisionsPath]: '# Décisions\n' }, 'docs: adr proposé')
+    const paths = JSON.parse(atelierOk(directory, 'adr', 'accept', '0014'))
+    assert.deepEqual(sorted(paths), sorted([`${proposedFolder}/0014-nouvelle.md`, `${adrRoot}/0014-nouvelle.md`, decisionsPath]))
+    assert.deepEqual(changedPaths(directory), sorted(paths), 'aucun autre fichier touché')
+    git(directory, 'add', '-A', '--', ...paths)
+    git(directory, 'commit', '-q', '-m', 'docs: accept', '--', ...paths)
+    assert.equal(git(directory, 'status', '--porcelain', '--untracked-files=all'), '', 'le commit des chemins rendus laisse un arbre propre')
+  })
+
+  it("crée decisions.md depuis le template s'il manque [FEAT-53 AC-3]", () => {
+    const directory = adrRepository({ proposed: { '0001-premiere.md': adrText('0001') } })
+    const paths = JSON.parse(atelierOk(directory, 'adr', 'accept', '0001'))
+    assert.ok(paths.includes(decisionsPath), paths.join(', '))
+    const decisions = read(directory, decisionsPath)
+    assert.match(decisions, /^# Décisions : FEAT-20 /)
+    assert.match(decisions, new RegExp(`^## ${today()} : ADR 0001 acceptée par Opack$`, 'm'))
+    assert.ok(existsSync(join(directory, adrRoot, '0001-premiere.md')))
+  })
+
+  it('accepte un ADR créé par adr new dont les commentaires du template sont restés, sans remplacement (RD3) [FEAT-53 AC-3, AC-5]', () => {
+    const directory = adrRepository({ main: { 'docs/adr/0001-un.md': adrText('0001') } })
+    const path = atelierOk(directory, 'adr', 'new', 'avec-commentaires', 'Une règle avec les commentaires du template').trim().split('\n').pop()
+    const filled = read(directory, path)
+      .replace('## Contexte\n', '## Contexte\nCe qui impose la décision.\n')
+      .replace('## Décision\n', '## Décision\n- On doit faire ainsi.\n')
+      .replace('## Alternatives rejetées\n', '## Alternatives rejetées\n- Statu quo : coûte.\n- Autre : coûte aussi.\n')
+      .replace('## Conséquences\n', '## Conséquences\n- Un coût accepté.\n')
+    writeFileSync(join(directory, path), filled)
+    const paths = JSON.parse(atelierOk(directory, 'adr', 'accept', '0002'))
+    assert.ok(existsSync(join(directory, adrRoot, '0002-avec-commentaires.md')))
+    assert.ok(existsSync(join(directory, adrRoot, '0001-un.md')), "l'ADR 0001 reste en vigueur")
+    assert.equal(existsSync(join(directory, adrRoot, 'superseded')), false)
+    assert.equal(paths.some((touched) => touched.includes('superseded')), false, paths.join(', '))
+  })
+})
+
+describe('atelier adr accept : remplacement', () => {
+  it("déplace l'ADR remplacé dans superseded/ avec « Remplacée par » et sans sa ligne Statut, dans la même opération [FEAT-53 AC-5]", () => {
+    const replaced = adrText('0003', { fields: ['- Date : 2026-11-01', '- Statut : acceptée', "- Chantiers d'origine : FEAT-9"] })
+    const replacing = adrText('0014', { fields: ['- Date :', "- Chantiers d'origine : FEAT-20", '- Remplace : 0003'] })
+    const directory = adrRepository({ main: { 'docs/adr/0003-ancienne.md': replaced, 'docs/adr/0004-autre.md': adrText('0004') }, proposed: { '0014-nouvelle.md': replacing } })
+    const paths = JSON.parse(atelierOk(directory, 'adr', 'accept', '0014'))
+    assert.equal(existsSync(join(directory, adrRoot, '0003-ancienne.md')), false)
+    const moved = read(directory, `${adrRoot}/superseded/0003-ancienne.md`)
+    assert.match(moved, /^- Remplacée par : 0014[ \t]*$/m)
+    assert.doesNotMatch(moved, /Statut/)
+    assert.match(moved, /^# 0003\. Règle 0003\n/)
+    assert.match(moved, /^- Date : 2026-11-01$/m, 'date conservée')
+    assert.match(moved, /^## Décision\n- On doit faire ainsi\.$/m, 'contenu conservé')
+    assert.ok(existsSync(join(directory, adrRoot, '0014-nouvelle.md')))
+    assert.ok(existsSync(join(directory, adrRoot, '0004-autre.md')))
+    assert.deepEqual(sorted(paths), sorted([`${proposedFolder}/0014-nouvelle.md`, `${adrRoot}/0014-nouvelle.md`, `${adrRoot}/0003-ancienne.md`, `${adrRoot}/superseded/0003-ancienne.md`, decisionsPath]))
+    assert.deepEqual(changedPaths(directory), sorted(paths))
+  })
+
+  it("remplace l'ADR 0010 de ce dépôt, lu tel quel (en-tête avec Décision prise le et Statut) [FEAT-53 AC-5, AC-11]", () => {
+    const adrDirectory = fileURLToPath(new URL('../../../docs/adr/', import.meta.url))
+    const files = Object.fromEntries(readdirSync(adrDirectory).filter((name) => /^00(0\d|1[0-3])-/.test(name)).map((name) => [`docs/adr/${name}`, readFileSync(join(adrDirectory, name), 'utf8')]))
+    const name = Object.keys(files).find((path) => path.includes('/0010-')).split('/').pop()
+    const directory = adrRepository({ main: files, proposed: { '0015-noms-fixes.md': adrText('0015', { fields: ['- Date :', "- Chantiers d'origine : FEAT-20", '- Remplace : 0010'] }) } })
+    atelierOk(directory, 'adr', 'accept', '0015')
+    const moved = read(directory, `${adrRoot}/superseded/${name}`)
+    assert.match(moved, /^- Remplacée par : 0015[ \t]*$/m)
+    assert.doesNotMatch(moved, /^- Statut/m)
+    assert.match(moved, /^- Décision prise le : 2026-11-28$/m)
+    assert.equal(JSON.parse(atelierOk(directory, 'adr', 'list', '--json')).length, 13, '0001 à 0009, 0011 à 0013 et 0015')
+  })
+
+  it("refuse un « Remplace » vers un numéro absent du dossier des ADR ou déjà dans superseded/, sans rien écrire [FEAT-53 AC-5]", () => {
+    for (const target of ['0007', '0002']) {
+      const directory = adrRepository({
+        main: { 'docs/adr/0001-un.md': adrText('0001'), 'docs/adr/superseded/0002-deux.md': adrText('0002'), 'docs/work-items/FEAT-9-x/adr/0007-proposee-ailleurs.md': adrText('0007') },
+        proposed: { '0014-nouvelle.md': adrText('0014', { fields: ['- Date :', "- Chantiers d'origine : FEAT-20", `- Remplace : ${target}`] }) },
+      })
+      const before = changedPaths(directory)
+      const result = atelierRun(directory, 'adr', 'accept', '0014')
+      assert.notEqual(result.status, 0, result.output)
+      assert.match(result.output, new RegExp(target), result.output)
+      assert.deepEqual(changedPaths(directory), before, 'rien écrit')
+    }
+  })
+})
+
+describe('atelier adr reject', () => {
+  it("déplace l'ADR dans adr/rejected/ et trace le rejet, sans contrôle de forme ni de « Remplace » [FEAT-53 AC-6]", () => {
+    const malformed = '# Pas de numéro\n\n- Statut : proposée\n- Remplace : 0099\n\nUn brouillon.\n'
+    const directory = adrRepository({ main: { 'docs/adr/0001-un.md': adrText('0001') }, proposed: { '0014-brouillon.md': malformed } })
+    const paths = JSON.parse(atelierOk(directory, 'adr', 'reject', '0014'))
+    assert.equal(existsSync(join(directory, proposedFolder, '0014-brouillon.md')), false)
+    assert.equal(read(directory, `${proposedFolder}/rejected/0014-brouillon.md`), malformed, 'contenu inchangé')
+    assert.match(read(directory, decisionsPath), new RegExp(`^## ${today()} : ADR 0014 rejetée par Opack$`, 'm'))
+    assert.ok(existsSync(join(directory, adrRoot, '0001-un.md')))
+    assert.equal(existsSync(join(directory, adrRoot, '0014-brouillon.md')), false)
+    assert.deepEqual(sorted(paths), sorted([`${proposedFolder}/0014-brouillon.md`, `${proposedFolder}/rejected/0014-brouillon.md`, decisionsPath]))
+    assert.deepEqual(changedPaths(directory), sorted(paths))
+  })
+
+  it("refuse un numéro absent du dossier adr/ du chantier actif, sans rien écrire [FEAT-53 AC-6]", () => {
+    const directory = adrRepository({ main: { 'docs/adr/0001-un.md': adrText('0001') } })
+    const result = atelierRun(directory, 'adr', 'reject', '0001')
+    assert.notEqual(result.status, 0, result.output)
+    assert.match(result.output, /0001/, result.output)
+    assert.deepEqual(changedPaths(directory), [])
+  })
+
+  it('refuse sur un chantier actif clos [FEAT-53 AC-6]', () => {
+    const directory = adrRepository({ proposed: { '0014-tardive.md': adrText('0014') } })
+    setHeader(directory, 'FEAT-20', { status: 'done' })
+    const result = atelierRun(directory, 'adr', 'reject', '0014')
+    assert.notEqual(result.status, 0, result.output)
+    assert.match(result.output, /FEAT-20/, result.output)
+    assert.ok(existsSync(join(directory, proposedFolder, '0014-tardive.md')))
+  })
+})

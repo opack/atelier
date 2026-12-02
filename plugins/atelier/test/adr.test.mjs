@@ -130,3 +130,13 @@ describe('ADR 0001 à 0013 de ce dépôt', () => {
     assert.match(output, /docs\/work-items\/FEAT-20-x\/adr\/0014-essai\.md/)
   })
 })
+
+describe('atelier adr list : en-tête illisible (OD4)', () => {
+  it("avertit en nommant le fichier dont l'en-tête ne se lit pas, et liste les autres [FEAT-53 AC-12]", () => {
+    const directory = repositoryWith({ 'docs/adr/0002-deux.md': adr('0002', 'Deuxième règle'), 'docs/adr/0003-illisible.md': 'Titre sans numéro\n\n## Contexte\nTexte.\n' })
+    const result = atelierRun(directory, 'adr', 'list')
+    assert.equal(result.status, 0, result.output)
+    assertLine(result.output, [/docs\/adr\/0003-illisible\.md/, /en-tête/i])
+    assertLine(result.output, [/0002/, /Deuxième règle/])
+  })
+})
