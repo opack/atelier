@@ -129,3 +129,4 @@ Questions si manquant : qui peut lire / écrire quoi, et où l'autorisation est-
 - 2026-12-02 : tests regelés : 6073806
 - 2026-12-02 : tests rouverts (gel quitté : 6073806) : RD4 : le test du commit d'un ADR jamais commité dépend de la détection des renommages de git (--no-renames manquant)
 - 2026-12-02 : tests regelés : b96072c
+- 2026-12-02 : tests rouverts (gel quitté : 7484f00d886ab93f1a32274ba3e4c182b388eebe) : RD8 de la revue 2 de la tranche 3 : retirer l'import inutilisé de readdirSync dans adr-accept.test.mjs
