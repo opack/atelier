@@ -75,3 +75,19 @@ Traitement d'un point, la cellule commence par l'un de ces mots-clés : corrigé
 | Aucun | | |
 
 - Bilan de la revue : RD4, RD5, RD7 réglés ; aucun point nouveau.
+
+## Revue 1 : chantier : 2026-12-02
+- Commit revu : cb443ab
+- Base : 47e3637
+
+### Bloquant
+| Point | Fichier | Traitement |
+|---|---|---|
+| Aucun | | |
+
+### À discuter
+| Point | Fichier | Traitement |
+|---|---|---|
+| RD8. EPIC-50 (AC-7, AC-9) vise des consignes de conception qui ont déménagé dans agents/planner.md et projet/pret-pour-ia.md | plugins/atelier/agents/planner.md:11 | reporté (« Dette et suites » du bilan, F1 ; coordination prévenue pour EPIC-50) |
+
+- Bilan de la revue : AC-1 à AC-8 couverts, build et validation du plugin OK ; RD8 reporté au bilan.
