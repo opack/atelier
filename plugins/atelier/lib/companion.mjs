@@ -40,7 +40,7 @@ export function remoteKey(url) {
     ;[, host, path] = scp
   }
   const repositoryPath = normalizeRepositoryPath(path)
-  // A host still holding credentials (malformed URL) must never leak into a key.
+  // A host or path still holding credentials (malformed URL) must never leak into a key.
   if (host === '' || /[@:]/.test(host) || repositoryPath === null || /[@:]/.test(repositoryPath)) {
     return null
   }

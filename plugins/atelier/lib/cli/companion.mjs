@@ -39,7 +39,7 @@ function isWithin(outer, inner) {
 }
 
 // Absolute path with symbolic links resolved. The path may not exist: the nearest existing ancestor
-// is resolved and the rest of the path is appended.
+// is resolved and the rest of the path is appended. Throws on any error other than ENOENT / ENOTDIR.
 export function canonicalPath(path) {
   const absolute = resolve(path)
   const missing = []
@@ -82,11 +82,22 @@ function commandRegister(rest) {
     fail('Le dépôt n’a aucun remote exploitable (les remotes locaux ne comptent pas) : ajoute-en un avec `git remote add origin <url>`, puis relance.')
   }
   // The path is stored as given, made absolute; its canonical form is only for the comparison.
-  const companion = resolve(directory, companionArgument)
-  const projectRoot = canonicalPath(toplevel)
-  const canonicalCompanion = canonicalPath(companion)
+  let companion
+  let projectRoot
+  let canonicalCompanion
+  try {
+    // process.cwd() is physical (e.g. /private/var on macOS): inside the project, resolve from its logical root.
+    const canonicalRoot = canonicalPath(root)
+    const canonicalDirectory = canonicalPath(directory)
+    const base = isWithin(canonicalRoot, canonicalDirectory) ? resolve(root, relative(canonicalRoot, canonicalDirectory)) : directory
+    companion = resolve(base, companionArgument)
+    projectRoot = canonicalPath(toplevel)
+    canonicalCompanion = canonicalPath(companion)
+  } catch (error) {
+    fail(`Impossible de résoudre le chemin (${companionArgument}) : ${error.message} ; rien n’a été écrit.`)
+  }
   if (isWithin(projectRoot, canonicalCompanion) || isWithin(canonicalCompanion, projectRoot)) {
-    fail(`Le compagnon (${companion}) doit être un dépôt distinct du projet (${projectRoot}) : ni le même dossier, ni dans son arbre, ni un dossier qui le contient.`)
+    fail(`Le compagnon (${companion}) doit être un dépôt distinct du projet (${toplevel}) : ni le même dossier, ni dans son arbre, ni un dossier qui le contient.`)
   }
   const path = registryPath()
   let entries
