@@ -2,12 +2,12 @@
 id: TEC-51
 type: TEC
 title: Rattraper les ADR
-status: draft
+status: signed
 tdd: no
 branch: tec/TEC-51-rattrapage-adr
 created_at: 2026-12-02
-signed_by:
-signed_at:
+signed_by: Opack
+signed_at: 2026-12-02
 rel_parent: EPIC-50
 ---
 
