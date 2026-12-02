@@ -4,7 +4,7 @@ import { execFileSync, spawnSync } from 'node:child_process'
 import { existsSync, readFileSync } from 'node:fs'
 import { dirname, join } from 'node:path'
 import { fileURLToPath } from 'node:url'
-import { DEFAULT_CONFIG, parsePorcelainPaths, toProjectRelativePath } from '../common.mjs'
+import { DEFAULT_CONFIG, parseCatFileBatch, parsePorcelainPaths, toProjectRelativePath } from '../common.mjs'
 
 // ---------- Project and configuration ----------
 
@@ -127,6 +127,18 @@ export function committedFileText(projectRoot, relativePath, commit = 'HEAD') {
     return null
   }
   return gitRaw(projectRoot, ['show', `${commit}:${path}`])
+}
+
+// Objects requested through `git cat-file --batch` (requests on stdin, so no command line limit).
+export function catFileBatch(projectRoot, requests) {
+  if (!requests.length) {
+    return []
+  }
+  const result = spawnSync('git', ['cat-file', '--batch'], { cwd: projectRoot, input: `${requests.join('\n')}\n`, maxBuffer: 256 * 1024 * 1024 })
+  if (result.status !== 0) {
+    throw new Error(result.error?.message || result.stderr?.toString().trim() || 'git cat-file')
+  }
+  return parseCatFileBatch(result.stdout)
 }
 
 // Files changed in the working tree (uncommitted, including untracked).

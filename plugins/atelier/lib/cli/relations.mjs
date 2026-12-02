@@ -1,9 +1,8 @@
 // Relations read across branches (git cat-file) and shown by status and the session start hook.
 
-import { spawnSync } from 'node:child_process'
 import { existsSync, readFileSync, readdirSync } from 'node:fs'
 import { join, resolve } from 'node:path'
-import { parseCatFileBatch, parseFrontMatter, parseTreeEntries, shortRefName, FIXED_NAMES } from '../common.mjs'
+import { parseFrontMatter, parseTreeEntries, shortRefName, FIXED_NAMES } from '../common.mjs'
 import { VOCABULARY } from '../vocabulary.mjs'
 import { parseFollowUps } from '../follow-ups.mjs'
 import { versionFacts } from '../work-item-facts.mjs'
@@ -17,7 +16,7 @@ import {
   followUpReferencesOf,
   parseRelations,
 } from '../relations.mjs'
-import { gitOutput, gitRaw } from './common.mjs'
+import { catFileBatch, gitOutput, gitRaw } from './common.mjs'
 import { currentBranch } from './identifiers.mjs'
 
 // ---------- Work item index and relation summary ----------
@@ -42,18 +41,6 @@ function workItemsHere(projectRoot, config) {
     const planText = existsSync(planPath) ? readFileSync(planPath, 'utf8') : null
     return [{ id, directory: name, data, path, facts: versionFacts({ data, specBody: body, planText, files: readdirSync(path) }) }]
   })
-}
-
-// Objects requested through `git cat-file --batch` (requests on stdin, so no command line limit).
-function catFileBatch(projectRoot, requests) {
-  if (!requests.length) {
-    return []
-  }
-  const result = spawnSync('git', ['cat-file', '--batch'], { cwd: projectRoot, input: `${requests.join('\n')}\n`, maxBuffer: 256 * 1024 * 1024 })
-  if (result.status !== 0) {
-    throw new Error(result.error?.message || result.stderr?.toString().trim() || 'git cat-file')
-  }
-  return parseCatFileBatch(result.stdout)
 }
 
 // Every work item known in the current tree and in the other branches (local and remote), read
