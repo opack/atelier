@@ -25,7 +25,11 @@ Questions si manquant : qu'est-ce qui est hors périmètre ? Quelle est la plus 
 Une option du plugin, désactivée par défaut, ajoute à la fin de chaque réponse finale de Claude un pied de message qui reprend le bandeau d'état :
 
 - une ligne de séparation horizontale, rendue sur toute la largeur de l'affichage (un séparateur Markdown, pas une suite de tirets de longueur fixe) ;
-- puis les deux lignes du bandeau, telles que `atelier status --band` les rend : la ligne d'état (`atelier · <ID> <titre> · <tranche> · <phase> · <branche>`, avec les avertissements éventuels) et la prochaine étape.
+- puis les deux lignes du bandeau, telles que `atelier status --band` les rend : la ligne d'état (`atelier · <ID> <titre> · <tranche> · <phase> · <branche>`, avec les avertissements éventuels) et la prochaine étape, l'une sous l'autre sans ligne vide entre elles, pour former un bloc de pied de page.
+
+Les tons du bandeau passent en Markdown, pour distinguer le pied du reste de la réponse : un segment `strong` ou `warning` en gras, un segment `dim` (la prochaine étape) en italique, un segment `normal` tel quel.
+
+Là où le client n'interprète pas le Markdown (constaté dans le CLI pour le séparateur), le pied s'affiche en texte brut : accepté, le CLI a déjà le bandeau et l'option est désactivée par défaut.
 
 Le pied est ajouté par le mod, dans le flux de la réponse, pas par le modèle : Claude n'a rien à écrire, et le contenu est exact même s'il ne suit pas une consigne. Il reprend l'état déjà tenu par le mod (`$.state`, clé `atelier.band`), rafraîchi aux moments que FEAT-44 a fixés ; il ne relance aucun calcul.
 
@@ -34,29 +38,28 @@ Seule la réponse qui termine le tour reçoit le pied : pas les étapes intermé
 Le pied fait partie de la réponse enregistrée : il reste dans l'historique de la session, et le modèle le relit aux tours suivants. C'est accepté (une centaine de caractères par réponse) ; l'API des mods ne permet pas d'afficher sans enregistrer.
 
 Hors périmètre :
-- les couleurs et styles du bandeau (`tone`) : le pied est du texte, sans gras ni grisé ;
-- l'échappement des caractères Markdown dans les titres de chantier et les noms de branche ;
+- les couleurs du bandeau : Markdown n'en a pas, `warning` passe en gras ;
+- l'échappement des caractères Markdown dans les titres de chantier et les noms de branche (un `*` dans un titre peut fausser le gras) ;
 - la détection automatique du bandeau déjà affiché (CLI) pour éviter le doublon : l'option suffit ;
 - un pied sur les réponses des sous-agents.
 
 ## 3. Points techniques identifiés
 <!-- Fichiers / couches concernés, contraintes, dépendances. Optionnel. -->
-- `plugins/atelier/hooks/band.mjs` : un hook `turn.step` (générateur asynchrone, événement en flux) qui transmet les morceaux de la réponse et, sur une réponse finale, ajoute un morceau de texte au dernier bloc de texte avant le morceau `stop`. Réponse finale : `stopReason` `end_turn`, sans `agentId`.
-- ADR 0002 : le mod ne contient ni logique d'état ni texte affiché autre que le séparateur des segments. Le texte du pied (séparateur horizontal, lignes, sauts de ligne) est donc mis en forme par la CLI, dans `lib/band.mjs` (fonction pure testée), et rendu par `atelier status --band` avec les lignes ; le mod le range dans `$.state` au rafraîchissement et le recopie tel quel. Le contrat d'état `types/index.d.ts` change en conséquence.
+- `plugins/atelier/hooks/band.mjs` : un hook `turn.step` (générateur asynchrone, événement en flux) qui transmet les morceaux de la réponse et, sur une réponse finale, ajoute un morceau de texte au dernier bloc de texte avant le morceau `stop`. Réponse finale : `stopReason` `end_turn`, sans `agentId`. Les morceaux `engine` qui suivent le dernier texte (fin de bloc) sont retenus puis transmis après le pied, pour que le pied rejoigne ce bloc : forme éprouvée par l'essai (voir `decisions.md`).
+- ADR 0002 : le mod ne contient ni logique d'état ni texte affiché autre que le séparateur des segments. Le texte du pied (séparateur horizontal, lignes, sauts de ligne, gras et italique) est donc mis en forme par la CLI, dans `lib/band.mjs` (fonction pure testée), et rendu par `atelier status --band` avec les lignes ; le mod le range dans `$.state` au rafraîchissement et le recopie tel quel. Le contrat d'état `types/index.d.ts` change en conséquence.
 - `plugins/atelier/.claude-plugin/plugin.json` : nouvelle option `userConfig`, désactivée par défaut ; le module la lit dans `options` de `register`. Une modification de l'option recharge le module.
 - `site/reference/configuration.md` : documenter l'option.
 - Tests : `test/band.test.mjs` (texte du pied), `test/band-mod.test.mjs` (hook `turn.step` sur le moteur simulé).
 
 ## 4. Questions ouvertes
 <!-- Questions à trancher avant ou pendant la conception. Les réponses vont dans decisions.md. Optionnel. -->
-- Essai à faire en premier, avant les tests : un mod de quelques lignes qui ajoute un texte fixe en fin de réponse finale, éprouvé dans le CLI, Orca et claude.ai/code. Il vérifie que le morceau ajouté s'affiche, qu'il est rendu en Markdown, et quelle forme donne une ligne de séparation suivie de deux lignes distinctes (ligne vide avant le séparateur ; saut de ligne entre les deux lignes). Si un client n'affiche pas le pied, la spec est amendée (périmètre réduit aux clients qui l'affichent, ou abandon).
-- Ajouter le texte au dernier bloc de texte ou ouvrir un bloc à part : à trancher par l'essai.
+Aucune : l'essai avec un texte fixe (2026-12-03, dans Orca et le CLI) a tranché la forme du pied et l'ajout au dernier bloc de texte ; voir `decisions.md`.
 
 ## 5. Critères d'acceptation
 <!-- Format : - [ ] AC-1 : Étant donné …, quand …, alors …
 Chacun vérifiable : par un test automatique, ou par le moyen observable que la spec nomme (revue, CI, déploiement, mesure). Penser aux cas limites : vide, doublon, hors-ligne, utilisateur non autorisé, grand volume.
 Questions si manquant : chaque critère peut-il devenir un test, ou se vérifier par un moyen observable que la spec nomme ? Que se passe-t-il si la liste est vide, très grande, si l'utilisateur n'a pas le droit, si le réseau tombe ? -->
-- [ ] AC-1 : Étant donné un projet avec un chantier actif, quand `atelier status --band` est lancé, alors sa sortie donne, en plus des lignes du bandeau, le texte du pied : une ligne vide, un séparateur horizontal Markdown, puis la ligne d'état (segments joints par ` · `) et la prochaine étape, chacune rendue sur sa propre ligne.
+- [ ] AC-1 : Étant donné un projet avec un chantier actif, quand `atelier status --band` est lancé, alors sa sortie donne, en plus des lignes du bandeau, le texte du pied : deux sauts de ligne, `---`, une ligne vide, la ligne d'état suivie de deux espaces et d'un saut de ligne, puis la prochaine étape ; dans chaque ligne, les segments sont joints par ` · `, un segment `strong` ou `warning` est entouré de `**`, un segment `dim` de `*`, un segment `normal` est repris tel quel.
 - [ ] AC-2 : Étant donné un projet sans chantier actif, quand `atelier status --band` est lancé, alors le texte du pied reprend la ligne « aucun chantier actif » du bandeau et sa prochaine étape.
 - [ ] AC-3 : Étant donné un projet où atelier n'est pas installé, quand `atelier status --band` est lancé, alors le bandeau est vide et le texte du pied aussi.
 - [ ] AC-4 : Étant donné l'option activée et un état du bandeau rangé dans `$.state`, quand une réponse du fil principal se termine par `end_turn` et contient au moins un bloc de texte, alors le mod ajoute le texte du pied après le dernier texte de la réponse, avant le morceau `stop`, et transmet tous les autres morceaux inchangés et dans l'ordre.
@@ -68,7 +71,7 @@ Questions si manquant : chaque critère peut-il devenir un test, ou se vérifier
 - [ ] AC-10 : Étant donné l'option activée, quand le hook ajoute le pied, alors il ne lance aucune commande : il lit seulement `$.state`.
 - [ ] AC-11 : Étant donné l'option activée et une erreur pendant la lecture de l'état, quand une réponse finale passe, alors elle est transmise inchangée et complète.
 - [ ] AC-12 : Étant donné le manifeste du plugin, quand on lit son `userConfig`, alors il déclare l'option du pied, désactivée par défaut, et `site/reference/configuration.md` la décrit.
-- [ ] AC-13 : Étant donné l'option activée dans le CLI, dans Orca et sur claude.ai/code, quand Claude termine un tour sur un chantier actif, alors la réponse finale se termine par une ligne horizontale suivie des deux lignes du bandeau, et les réponses des étapes intermédiaires n'en ont pas. Vérifié hors test, par un essai dans chacun des trois clients, consigné dans le bilan.
+- [ ] AC-13 : Étant donné l'option activée dans Orca, quand Claude termine un tour sur un chantier actif, alors la réponse finale se termine par une ligne horizontale suivie des deux lignes du bandeau en bloc, la ligne d'état avec ses segments en gras et la prochaine étape en italique, et les réponses des étapes intermédiaires n'en ont pas ; dans le CLI, le même pied apparaît en fin de réponse finale. Vérifié hors test, par un essai avec le plugin de la branche dans Orca et dans le CLI, consigné dans le bilan. claude.ai/code et l'app desktop ne sont pas éprouvés : le bilan le note.
 
 ## 6. Non-fonctionnel
 <!-- Une ligne chacun, ou « N/A » + raison.
