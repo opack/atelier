@@ -104,3 +104,8 @@ Une décision qui dépasse le chantier (choix de lib, convention, architecture) 
 - OD21 reporté (tranche 5) : tests d'un sous-dossier quelconque de `docs/adr`, de la profondeur sous `rejected/`, de la casse en fin de tour, de `parsePorcelainPathsWithSources`, de l'ordre face aux tests figés, d'un chemin `./` ou absolu passé au hook.
 - OD22 : suite au bilan (validation de la configuration) : un `adrDir` ou un `workItemsDir` écrit avec `./` ou une barre finale désactive la garde sans message.
 - OD23 gardé : un ADR modifié et non commité est re-signalé à chaque nouvel état de l'arbre, comme le message « code sans chantier signé » ; à écrire dans `site/reference/limites.md` en tranche 9.
+
+## 2026-12-03 : revue 1 de la tranche 4 (RD10 à RD13)
+- RD10 : le refus de la garde ne conseille « Remplace : NNNN » que pour un ADR accepté ; un ADR rejeté ou remplacé se reprend par un nouvel ADR sans « Remplace ».
+- RD12 reporté à la tranche 5 : `parsePorcelainPaths` et `parsePorcelainPathsWithSources` se factorisent une fois leur comportement figé par les tests d'OD21.
+- RD13 : les tests de la fin de tour sur les ADR restent dans `stop-hook-adr.test.mjs` (sous-domaine ADR), qui recevra aussi ceux d'OD21. Écarté : les déplacer dans `stop-hook.test.mjs`, parce qu'il faudrait rouvrir les tests figés pour un simple rangement.

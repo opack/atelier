@@ -95,3 +95,22 @@ Idées du reviewer : `nextAdrNumber` sur une ligne longue ; les deux lots du niv
 | Aucun | | |
 
 - Bilan de la revue : RD7 réglé, aucun nouveau point.
+
+## Revue 1 : tranche 4 : 2026-12-03
+- Commit revu : 739c7a7
+- Base : 22aa1a1 (slice_base)
+
+### Bloquant
+| Point | Fichier | Traitement |
+|---|---|---|
+| Aucun | | |
+
+### À discuter
+| Point | Fichier | Traitement |
+|---|---|---|
+| RD10. Le refus de la garde conseille « Remplace » même pour un ADR rejeté ou remplacé | plugins/atelier/lib/write-guard.mjs | corrigé (8c644c5) |
+| RD11. Commentaire de isProtectedAdrPath contraire au code depuis OD19 | plugins/atelier/lib/adr.mjs, plugins/atelier/lib/stop-hook.mjs | corrigé (8c644c5) |
+| RD12. Deux lecteurs de git status --porcelain -z presque identiques | plugins/atelier/lib/common.mjs | reporté (tranche 5) : factoriser une fois le comportement figé par les tests d'OD21 (Didier, 2026-12-03) |
+| RD13. Tests de fin de tour dans stop-hook-adr.test.mjs alors que stop-hook.test.mjs est loin de 400 lignes | plugins/atelier/test/stop-hook-adr.test.mjs | exception acceptée (Didier, 2026-12-03 : déplacer demanderait de rouvrir les tests figés pour un rangement ; sous-domaine ADR de la fin de tour, consigné dans decisions.md) |
+
+- Bilan de la revue : aucun bloquant, RD10 et RD11 corrigés, RD12 reporté, RD13 accepté.
