@@ -5,17 +5,14 @@ import { execFileSync } from 'node:child_process'
 import { existsSync, readFileSync, realpathSync } from 'node:fs'
 import { homedir } from 'node:os'
 import { basename, dirname, join, relative, resolve } from 'node:path'
-import { decideRoots, isWithin, parseRegistry, remoteKey } from '../companion.mjs'
+import { configFile, decideRoots, isWithin, parseRegistry, remoteKey } from '../companion.mjs'
 
 // Where the file system usually ignores the case of paths.
 export function ignoresCase() {
   return ['win32', 'darwin'].includes(process.platform)
 }
 
-// The configuration file of a root (project or companion).
-export function configFile(root) {
-  return join(root, '.claude', 'atelier.json')
-}
+export { configFile }
 
 function gitText(directory, gitArguments) {
   try {
@@ -129,6 +126,6 @@ export function resolveRoots(codeRoot, { withIgnored = false } = {}) {
     if (hasProjectConfig) {
       return { mode: 'project', codeRoot, atelierRoot: codeRoot, problem: null, ignoredCompanion: null, registryError: error.message }
     }
-    return { mode: 'companion', codeRoot, atelierRoot: null, problem: `Compagnon illisible : ${error.message}`, ignoredCompanion: null, registryError: null, candidates: [] }
+    return { mode: 'companion', codeRoot, atelierRoot: null, problem: `Compagnon illisible : ${error.message}`, ignoredCompanion: null, registryError: null, companionPaths: [] }
   }
 }

@@ -1,7 +1,7 @@
 // Companion repository (FEAT-52): the key of a git remote and the registry that maps keys to companion paths.
 // Pure functions; reading the registry and resolving the roots live in cli/companion-roots.mjs, the commands in cli/companion.mjs.
 
-import { isAbsolute, relative, sep } from 'node:path'
+import { isAbsolute, join, relative, sep } from 'node:path'
 
 const URL_SCHEME = /^([a-z][a-z0-9+.-]*):\/\//i
 const SCP_LIKE = /^(?:[^@/\s]+@)?([^/:\s]+):(.+)$/
@@ -98,6 +98,11 @@ export function locateFile({ codeRoot, atelierRoot }, filePath, ignoreCase = fal
   return null
 }
 
+// The configuration file of a root (project or companion).
+export function configFile(root) {
+  return join(root, '.claude', 'atelier.json')
+}
+
 // The roots of a command, from what the disk and git said (all gathered by cli/companion-roots.mjs):
 // - `hasProjectConfig`: the project holds `.claude/atelier.json` (mode `project`, roots merged; the
 //   registry only serves `ignoredCompanion`, and a registry that cannot be read blocks nothing);
@@ -108,8 +113,8 @@ export function locateFile({ codeRoot, atelierRoot }, filePath, ignoreCase = fal
 // - `repository`: { codeCanonical, rootCanonical, rootLogical } the code root and the git root of the
 //   code repository (canonical), and the git root written as the code root is (null when unknown);
 // - `ignoreCase`: paths compare without case.
-// Returns { mode: 'project' | 'companion' | null, atelierRoot, problem, ignoredCompanion, candidates }; a problem is
-// a message for the user that names the paths involved (mode `companion`, atelierRoot null). `candidates`
+// Returns { mode: 'project' | 'companion' | null, atelierRoot, problem, ignoredCompanion, companionPaths }; a problem is
+// a message for the user that names the paths involved (mode `companion`, atelierRoot null). `companionPaths`
 // (mode `companion` only) are the companion paths the registry gives for the remotes, usable or not.
 // `registryError` is also returned in project mode (the session start reports it, nothing is blocked).
 export function decideRoots({ codeRoot, hasProjectConfig, keys = [], registry = {}, registryError = null, states = {}, repository = null, ignoreCase = false }) {
@@ -120,7 +125,7 @@ export function decideRoots({ codeRoot, hasProjectConfig, keys = [], registry = 
   if (keys.length === 0) {
     return { mode: null, atelierRoot: null, problem: null, ignoredCompanion: null, registryError: null }
   }
-  const outcome = (problem, atelierRoot = null) => ({ mode: 'companion', atelierRoot, problem, ignoredCompanion: null, registryError, candidates: found })
+  const outcome = (problem, atelierRoot = null) => ({ mode: 'companion', atelierRoot, problem, ignoredCompanion: null, registryError, companionPaths: found })
   if (registryError) {
     return outcome(`Registre des compagnons illisible : ${registryError}`)
   }
@@ -156,9 +161,9 @@ export function decideRoots({ codeRoot, hasProjectConfig, keys = [], registry = 
     return outcome(`Le compagnon ${path} n’est pas un dépôt git. Corrige le registre des compagnons.`)
   }
   if (!state.hasConfig) {
-    return outcome(`Le compagnon ${path} n’a pas de .claude/atelier.json : lance /atelier:init pour le configurer.`)
+    return outcome(`Le compagnon ${path} n’a pas de .claude/atelier.json : crée-le (l’agent ne peut pas l’écrire) ou retire son entrée du registre des compagnons, puis lance /atelier:init.`)
   }
-  return { mode: 'companion', atelierRoot: path, problem: null, ignoredCompanion: null, registryError: null, candidates: found }
+  return { mode: 'companion', atelierRoot: path, problem: null, ignoredCompanion: null, registryError: null, companionPaths: found }
 }
 
 // Whether the working copy is configured for the companion: `.atelier/` excluded by git and the

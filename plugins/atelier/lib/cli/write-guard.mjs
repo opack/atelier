@@ -4,9 +4,9 @@ import { execFileSync } from 'node:child_process'
 import { existsSync, mkdirSync, readFileSync, rmSync, writeFileSync } from 'node:fs'
 import { basename, dirname, join, resolve } from 'node:path'
 import { applyToolEdit, matchesAny, parseFrontMatter, toProjectRelativePath, FIXED_NAMES } from '../common.mjs'
-import { locateFile } from '../companion.mjs'
+import { configFile, locateFile } from '../companion.mjs'
 import { decideWrite, stateFileRefusal } from '../write-guard.mjs'
-import { canonicalPath, configFile, ignoresCase, registryPath, repositoryRoots, resolveRoots } from './companion-roots.mjs'
+import { canonicalPath, ignoresCase, registryPath, repositoryRoots, resolveRoots } from './companion-roots.mjs'
 import {
   committedFileText,
   configPath,
@@ -62,8 +62,8 @@ function denyWrite(reason) {
   }))
 }
 
-// PreToolUse hook. A failure must not let the write through: in a project using atelier,
-// the write is refused with the error.
+// PreToolUse hook. A failure must not let the write through: in a project using atelier, or with a
+// companion registered for its remotes, the write is refused with the error.
 export function hookGuard() {
   const input = readStandardInput()
   const projectRoot = input.cwd ? findProjectRoot(input.cwd) : findProjectRoot()
@@ -100,17 +100,6 @@ function registryFiles(filePath) {
   return { stateFiles: [registry, canonicalPath(registry)], writtenPaths: [resolve(filePath), canonicalPath(filePath)] }
 }
 
-// The root of the git repository of the project, canonical (the project itself outside git).
-function repositoryRoot(projectRoot) {
-  try {
-    const toplevel = execFileSync('git', ['rev-parse', '--show-toplevel'], { cwd: projectRoot, encoding: 'utf8', stdio: ['ignore', 'pipe', 'ignore'] }).trim()
-    if (toplevel) return canonicalPath(toplevel)
-  } catch {
-    // Outside git.
-  }
-  return canonicalPath(projectRoot)
-}
-
 // With an unusable companion: no write in the whole repository, none to the configuration of a candidate
 // companion (even to create it), none to the registry. Returns the reason or null.
 function unusableCompanionRefusal(projectRoot, roots, filePath) {
@@ -119,9 +108,10 @@ function unusableCompanionRefusal(projectRoot, roots, filePath) {
   const state = stateFileRefusal({ writtenPaths, stateFiles, ignoreCase })
   if (state) return state
   const blocked = `atelier : ${roots.problem} Aucune écriture n’est possible dans le dépôt tant que le compagnon n’est pas réparé : signale-le à l’utilisateur.`
-  const configs = (roots.candidates ?? []).flatMap((path) => [configFile(path), canonicalPath(configFile(path))])
+  const configs = (roots.companionPaths ?? []).flatMap((path) => [configFile(path), canonicalPath(configFile(path))])
   if (stateFileRefusal({ writtenPaths, stateFiles: configs, ignoreCase })) return blocked
-  const inRepository = [resolve(projectRoot), repositoryRoot(projectRoot), canonicalPath(projectRoot), repositoryRoots(projectRoot)?.rootLogical].filter(Boolean)
+  const repository = repositoryRoots(projectRoot)
+  const inRepository = [resolve(projectRoot), canonicalPath(projectRoot), repository?.rootCanonical, repository?.rootLogical].filter(Boolean)
   const inside = writtenPaths.some((path) => inRepository.some((base) => toProjectRelativePath(base, path) !== null))
   return inside ? blocked : null
 }

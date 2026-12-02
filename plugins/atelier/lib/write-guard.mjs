@@ -1,8 +1,9 @@
 // Write guard: which writes to the spec and the code the process allows at each phase.
 // Pure functions: no access to the disk, git or the environment.
 
-import { isAbsolute, join, normalize } from 'node:path'
+import { isAbsolute, normalize } from 'node:path'
 import { matchesAny, specStatus, FIXED_NAMES } from './common.mjs'
+import { configFile } from './companion.mjs'
 import { INTEGRATION_FIELD } from './integration.mjs'
 import { noActiveWorkItemMessage } from './pointer.mjs'
 import { parseAmendments } from './spec.mjs'
@@ -83,8 +84,8 @@ function amendmentRefusal(referenceSpec, proposedSpec) {
   return null
 }
 
-// The reason a file is atelier state, or a path of it as the messages cite it.
-export function stateFileReason(path) {
+// The refusal reason for a file that belongs to the atelier state; `path` is how the message names it.
+function stateFileReason(path) {
   return `atelier : « ${path} » fait partie de l’état d’atelier ; seuls l’utilisateur et la commande atelier le modifient (débrayage : /atelier:off). Si un changement est nécessaire, demande-le à l’utilisateur.`
 }
 
@@ -100,11 +101,13 @@ export function stateFileRefusal({ writtenPaths = [], stateFiles = [], ignoreCas
 // Decides whether the agent may write a file. Returns { allowed, reason }. The rules apply in order.
 // `context` = { relativePath (null outside the roots), root ('code' or 'atelier', the root of the file; 'code'
 // by default), toolName, config, workItem, candidates, branch, bypass, fileExists, existingSpec, proposedSpec,
-// committedSpec, committedSpecError } where the specs are the parsed spec file before and after the write, and
+// committedSpec, committedSpecError, writtenPaths, stateFiles } where the specs are the parsed spec file before and after the write, and
 // in HEAD (see specWriteRefusal). With a companion (`config.mode` 'companion'), a file of the companion follows
 // the spec, state and sensitive rules and is otherwise free; a file of the project follows the sensitive
 // and test paths of the companion's configuration, with only the declared free paths (and the Claude local
-// settings) free, and the work item rules for the rest.
+// settings) free, and the work item rules for the rest. With a companion, `stateFiles` (absolute paths of the
+// atelier state outside the roots, such as the registry of the companions, as written and canonical) and
+// `writtenPaths` (the written file, as written and canonical) refuse any write to such a state file.
 export function decideWrite(context) {
   const { relativePath, root = 'code', toolName, config, workItem, candidates = [], branch, bypass, fileExists, existingSpec, proposedSpec, committedSpec, committedSpecError } = context
   const stateRefusal = config.mode === 'companion' ? stateFileRefusal({ ...context, ignoreCase: config.ignoreCase }) : null
@@ -116,7 +119,7 @@ export function decideWrite(context) {
   }
   const companionMode = config.mode === 'companion'
   // How the messages cite the configuration: the companion's, absolute, with a companion.
-  const configName = companionMode && config.atelierRoot ? join(config.atelierRoot, '.claude', 'atelier.json') : '.claude/atelier.json'
+  const configName = companionMode && config.atelierRoot ? configFile(config.atelierRoot) : '.claude/atelier.json'
   const inCompanion = companionMode && root === 'atelier'
   const matches = (patterns) => matchesAny(relativePath, patterns, config.ignoreCase)
   if (matches(config.sensitivePaths)) {
