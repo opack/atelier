@@ -12,7 +12,7 @@ rel_origin: FEAT-47/F4
 signed_by: Opack
 signed_at: 2026-12-02
 slice_tdd: yes
-tests_commit: 0b91f2d
+tests_commit: 
 slice: 2
 slice_base: ca3b191256d6d9ade71cdcd5a53d7e95835d16a7
 ---
@@ -176,3 +176,4 @@ Questions si manquant : qui peut lire / écrire quoi, et où l'autorisation est-
 - 2026-12-02 : tests regelés : c91d14f
 - 2026-12-02 : tests rouverts (gel quitté : c91d14f) : revue 1 de la tranche 2 : RD8 (Claude lancé dans un sous-dossier), RD9 (racines imbriquées), RD13 b f g
 - 2026-12-02 : tests regelés : 0b91f2d
+- 2026-12-02 : tests rouverts (gel quitté : 0b91f2d) : revue 2 de la tranche 2 : RD14, le cas « égal » doit être refusé comme racines imbriquées
