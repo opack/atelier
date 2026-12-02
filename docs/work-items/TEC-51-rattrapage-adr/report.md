@@ -35,6 +35,7 @@ Lot 1 d'EPIC-50 : douze ADR de rattrapage (0002 à 0013, décisions A à J du §
 - Tracer les points de relecture de spec (SB, SD) dans `decisions.md` : la relecture de spec n'est pas archivée (RD27).
 
 ## 6. Dette assumée
+- Écarts aux ADR déjà couverts par des chantiers prévus, donc sans suite : `[<ID>]` dans les commits (FEAT-47, `check-commits`) ; deux langues (EPIC-14, lots 4 à 6) ; acceptation d'un ADR par commande et garde (FEAT de détection d'EPIC-50).
 - La branche est partie de `epic/EPIC-50-ne-plus-rater-adr` avant la fusion squash de #47 : ses cinq commits `[EPIC-50]` restent dans l'historique de la branche, sans différence de contenu avec `main`.
 - Le commit 17bcdaa n'a pas de scope (`docs:`), exception acceptée (RD10).
 - Le template `templates/adr.md` et l'ADR 0001 restent à l'ancien format jusqu'au FEAT de détection d'EPIC-50.
@@ -48,8 +49,6 @@ Lot 1 d'EPIC-50 : douze ADR de rattrapage (0002 à 0013, décisions A à J du §
 - F6 : identité du signataire : `signed_by` vient de `git config user.name`, nom de l'agent en session cloud ; le rendre juste sans édition à la main (écart à ADR 0003 et 0013).
 - F7 : version du plugin en session cloud : documenter le vrai script (`marketplace update`, réinstallation) dans `site/projet/installation.md` et `/atelier:init`, retirer la promesse « dernière version », et faire signaler au démarrage une version installée plus ancienne que celle de la branche par défaut (constaté le 2026-12-02 : 0.13.0 installée, 0.16.1 sur `main`) (écart à ADR 0008).
 - F8 : petites conformités : entrées d'amendement de `set-tdd` passées par `VOCABULARY` (ADR 0009) ; `workItemsDir` et `decisionsDir` lus par les skills `new`, `close`, `init` (ADR 0010) ; retrait de la lecture des sections « Tour » des vieux `review.md` si aucune commande n'en a besoin (ADR 0011).
-
-Déjà couverts ailleurs : `[<ID>]` dans les commits (FEAT-47, `check-commits`) ; deux langues (EPIC-14, lots 4 à 6) ; acceptation d'un ADR par commande et garde (FEAT de détection d'EPIC-50).
 
 ## 8. Verdict de revue
 Six revues (tranche unique), base 47e3637, revue enregistrée au commit aae8f32.
@@ -73,6 +72,6 @@ Six revues (tranche unique), base 47e3637, revue enregistrée au commit aae8f32.
 | RD26 | spec amendée |
 | RD27 | écarté (relecture de spec non archivée, décision de Didier du 2026-11-28) |
 
-- Verdict :
-- Validé par :
-- Date :
+- Verdict : accepté
+- Validé par : Didier
+- Date : 2026-12-02

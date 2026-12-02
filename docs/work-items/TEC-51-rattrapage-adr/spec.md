@@ -2,7 +2,7 @@
 id: TEC-51
 type: TEC
 title: Rattraper les ADR
-status: signed
+status: done
 tdd: no
 branch: tec/TEC-51-rattrapage-adr
 created_at: 2026-12-02
@@ -11,6 +11,7 @@ signed_at: 2026-12-02
 rel_parent: EPIC-50
 reviewed_commit: aae8f32463a7d46106a46120b713f6fd55e50e48
 slice: 1
+done_at: 2026-12-02
 ---
 
 # TEC-51 Rattraper les ADR
