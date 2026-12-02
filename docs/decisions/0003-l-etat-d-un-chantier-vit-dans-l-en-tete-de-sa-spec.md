@@ -8,7 +8,7 @@
 ## Contexte
 atelier doit savoir où en est un chantier : statut, signature, commit des tests figés, commit revu, tranche en cours. Cet état doit survivre au plugin, se lire dans git par un humain et voyager avec la branche du chantier. Il doit aussi résister à l'agent : un agent qui passe lui-même sa spec à `signed` ou change le commit revu vide la méthode de son sens.
 
-TEC-1 (2026-11-09) a mis l'état dans l'en-tête de `spec.md` ; TEC-3 (2026-11-20) a fixé quels champs seule la CLI écrit et comment la garde les protège ; FEAT-7 et FIX-20 y ont ajouté les champs de tranche (`slice`, `slice_base`, `last_slice`, `slice_tdd`) ; FEAT-46 (2026-12-01) y a ajouté `branch` et a sorti la désignation du chantier actif de l'état versionné. Alternatives reconstituées au rattrapage (EPIC-50), sauf celles qu'un chantier cite.
+TEC-1 (2026-11-09) a mis l'état dans l'en-tête de `spec.md` ; TEC-3 (2026-11-20) a fixé quels champs seule la CLI écrit et comment la garde les protège ; FEAT-7 et FIX-20 y ont ajouté les champs de tranche (`slice`, `slice_base`, `last_slice`, `slice_tdd`) ; FEAT-46 (2026-12-01) y a ajouté `branch` (branche où le chantier est mené, repli de la désignation) et a confié la désignation du chantier actif à un pointeur local non versionné (ADR 0005). Alternatives reconstituées au rattrapage (EPIC-50), sauf celles qu'un chantier cite.
 
 ## Décision
 - L'état d'un chantier doit vivre dans l'en-tête de sa `spec.md`, versionné avec elle, et nulle part ailleurs.

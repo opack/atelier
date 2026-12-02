@@ -17,7 +17,7 @@ TEC-1 (2026-11-19) a réservé `/atelier:sign` et `/atelier:close` à l'utilisat
 - Un ADR ne doit passer de `proposée` à `acceptée` ou `rejetée` que sur l'accord explicite de l'utilisateur, tracé jusqu'au FEAT de détection d'EPIC-50 par une entrée datée dans le `decisions.md` du chantier, dans le même commit que le changement de statut.
 
 ## Alternatives rejetées
-- Le statu quo d'avant TEC-3, des skills que l'agent peut lancer pour tout : il pouvait enchaîner rédaction, signature et clôture sans l'humain.
+- Le statu quo d'avant TEC-1, aucune réserve : l'agent aurait pu enchaîner rédaction, signature et clôture sans l'humain.
 - Réserver aussi `/atelier:amend` et `/atelier:review` : la revue renvoie vers l'amendement, et l'agent doit pouvoir les lancer ; l'accord exigé à l'intérieur suffit.
 - Déléguer la signature à un agent relecteur indépendant : il relit, il ne décide pas ; la responsabilité du périmètre reste humaine.
 

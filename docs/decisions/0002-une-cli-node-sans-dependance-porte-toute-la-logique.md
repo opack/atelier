@@ -11,8 +11,8 @@ atelier tient des règles qui doivent donner la même réponse à chaque fois : 
 TEC-1 a posé la règle (une CLI partagée par les skills et les hooks, logique testée par `node:test`) ; FEAT-44 l'a étendue au mod, qui n'affiche que ce que rend `atelier status --band`. Alternatives reconstituées au rattrapage (EPIC-50), sauf celles qu'un chantier cite.
 
 ## Décision
-- Toute règle d'atelier qui accepte, refuse ou calcule un état doit être tenue par une commande de la CLI `plugins/atelier/bin/atelier` et ses modules `lib/`, en JavaScript Node sans aucune dépendance.
-- Une skill ne doit jamais être la seule source d'une règle : elle appelle la commande qui la tient, et peut en rappeler l'effet pour guider l'agent.
+- Les contrôles d'atelier (complétude d'une spec, garde d'écriture, phase du TDD, péremption d'une revue, conditions de clôture) doivent être tenus par une commande de la CLI `plugins/atelier/bin/atelier` et ses modules `lib/`, en JavaScript Node sans aucune dépendance.
+- Une skill ne doit jamais refaire elle-même un contrôle qu'une commande tient : elle appelle la commande, et peut en rappeler l'effet pour guider l'agent. Les accords de l'utilisateur (ADR 0013) et l'enchaînement des commandes git restent des consignes de skill.
 - Les hooks ne doivent rien faire d'autre que lancer une commande `atelier hook-*`.
 - Le mod `hooks/band.mjs` ne doit contenir ni import, ni logique d'état, ni texte affiché autre que le séparateur des segments : il affiche la sortie de `atelier status --band`.
 

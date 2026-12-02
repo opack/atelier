@@ -13,7 +13,7 @@ La règle a pris sa forme en trois temps : TEC-1 (2026-11-13) fait du TDD une d�
 ## Décision
 - Le TDD d'un chantier doit être décidé par l'utilisateur, jamais déduit du type : `/atelier:new` pose toujours la question avec une recommandation, et la réponse s'écrit par `atelier set-tdd`. Seule exception : un EPIC, qui n'implémente rien, est toujours en `tdd: no` (la question n'est pas posée et `set-tdd yes` est refusé).
 - Chaque tranche du plan peut déclarer « TDD : oui » ou « TDD : non » ; la valeur effective (`slice_tdd`, sinon `tdd`) doit être écrite par la CLI seule et calculée par une seule règle (`effectiveTdd`).
-- En tranche TDD, la phase doit être appliquée par les hooks : pendant l'écriture des tests, seuls les fichiers de test sont modifiables ; une fois les tests figés (`tests_commit`), ils ne doivent plus changer, sauf réouverture tracée (`/atelier:write-tests`, entrée « tests rouverts » dans la spec) ou passage du chantier en `tdd: no` par `atelier set-tdd no`, tracé en amendement (refusé dans une tranche numérotée dont les tests sont figés).
+- En tranche TDD, la phase doit être appliquée par les hooks : pendant l'écriture des tests, seuls les fichiers de test sont modifiables ; une fois les tests figés (`tests_commit`), ils ne doivent plus changer, sauf réouverture tracée (`/atelier:write-tests`, entrée « tests rouverts » dans la spec) ou passage du chantier en `tdd: no` par `atelier set-tdd no`, tracé en amendement (sans effet sur le gel à la revue du chantier ; refusé dans une tranche numérotée dont les tests sont figés).
 - Après la signature, `tdd` ne doit changer que par `atelier set-tdd`, tracé en amendement.
 
 ## Alternatives rejetées
