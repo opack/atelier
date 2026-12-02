@@ -60,3 +60,7 @@ Une décision qui dépasse le chantier (choix de lib, convention, architecture) 
 - Contexte : risque du plan : `hooks/band.mjs` passe `env: { CLAUDE_PROJECT_DIR }` à `$.process.run` ; si le moteur remplaçait l'environnement, `CLAUDE_CONFIG_DIR` serait perdu.
 - Essai : mod de sonde chargé par `claude -p --plugin-dir`, `$.process.run` avec `env: { CLAUDE_PROJECT_DIR: '/x' }` : l'enfant voit `HOME` et une variable posée au lancement. Les types du moteur le disent : « Variables set over the host process's own environment ».
 - Conséquence : `env` complète l'environnement, `CLAUDE_CONFIG_DIR` est transmis ; ni amendement ni limite à documenter, `hooks/band.mjs` inchangé.
+
+## 2026-12-02 : points du contrôle de surapprentissage de la tranche 2
+- OD5, OD7, OD8, OD10, OD14 a-c corrigés, tests ajoutés par réouverture (c91d14f). Les motifs d'un compagnon inutilisable passent tous par `roots.problem` (un seul texte pour `status`, bandeau, `requireConfig`, `loadConfigOrFail`). Écarté : un `try/catch` par commande. Un chemin non absolu du registre est refusé avant la comparaison des alias. `check-process` passe aussi par `loadConfigOrFail`.
+- OD6 reporté en tranche 3, OD9 et OD13 en tranche 8 (plan, 5bc2383). OD11 écarté : la spec veut qu'un registre cassé soit signalé partout, le message nomme le fichier ; à réexaminer en tranche 3 si la garde gêne trop. OD12 : essai consigné ci-dessus. OD14 d (`git status` lancé deux fois dans `close`) écarté, coût négligeable.
