@@ -86,3 +86,21 @@ Traitement d'un point, la cellule commence par l'un de ces mots-clés : corrigé
 | RD19. ADR 0002 : liste des contrôles lisible comme des exemples ; plan et amend refusent seules une étape | docs/decisions/0002-*.md, CLAUDE.md | corrigé (387e50c) : liste fermée, autres préalables nommés comme consignes |
 
 - Bilan de la revue : aucun bloquant, 2 à discuter corrigés.
+
+## Revue 5 : 2026-12-02
+- Commit revu : 95af803
+- Base : 47e3637
+- Corrections depuis la revue 4 : 387e50c
+
+### Bloquant
+| Point | Fichier | Traitement |
+|---|---|---|
+| Aucun | | |
+
+### À discuter
+| Point | Fichier | Traitement |
+|---|---|---|
+| RD20. ADR 0002 : liste fermée sans check-plan ni hook-gate | docs/decisions/0002-*.md | corrigé (92f3fdd) |
+| RD21. ADR 0002 : « hors tranche 1 d'un chantier en tranches » ambigu | docs/decisions/0002-*.md | corrigé (92f3fdd) |
+
+- Bilan de la revue : RD18 et RD19 vérifiés conformes au code ; aucun bloquant, 2 retouches de formulation corrigées.
