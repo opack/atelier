@@ -337,6 +337,7 @@ describe('where the roots may lie (review 1 of slice 2)', () => {
       const status = statusOf(directory, configDir)
       assert.equal(status.mode, 'companion', label)
       assert.ok(status.companionProblem?.includes(companion), `${label} : ${status.companionProblem}`)
+      assert.match(status.companionProblem, /distinct/, label)
       const nextId = inClient(directory, configDir, 'next-id', 'FEAT')
       assert.equal(nextId.status, 1, `${label} : ${nextId.output}`)
     }
