@@ -5,7 +5,7 @@ import { join, resolve } from 'node:path'
 import { bandLines } from '../band.mjs'
 import { FIXED_NAMES } from '../common.mjs'
 import { copyState } from '../companion.mjs'
-import { canonicalPath } from './companion-roots.mjs'
+import { canonicalPath, ignoresCase } from './companion-roots.mjs'
 import { conventionsOf } from '../conventions.mjs'
 import { codeCommittedMatters, companionProblemStep, nextStep } from '../next-step.mjs'
 import { isOnBranch, unattachedWorkItems } from '../pointer.mjs'
@@ -37,7 +37,7 @@ function copyConfigured(projectRoot, roots) {
     // No settings, or unreadable ones: nothing is configured.
   }
   // Paths compare canonical (links resolved, no trailing slash), without case where the file system ignores it.
-  const ignoreCase = ['win32', 'darwin'].includes(process.platform)
+  const ignoreCase = ignoresCase()
   const canonical = (path) => {
     try {
       const resolved = canonicalPath(path)
@@ -76,7 +76,7 @@ function printCompanionProblem(projectRoot, roots, options) {
 
 export function commandStatus(options) {
   const projectRoot = findProjectRoot()
-  const { config, roots } = resolveConfig(projectRoot, { withIgnored: true })
+  const { config, roots } = resolveConfig(projectRoot, { withIgnored: options.includes('--json') })
   if (roots.problem) {
     printCompanionProblem(projectRoot, roots, options)
     return

@@ -1,20 +1,12 @@
 // Companion repository (FEAT-52): registry file and `atelier companion` commands.
 
 import { mkdirSync, writeFileSync } from 'node:fs'
-import { dirname, isAbsolute, relative, resolve, sep } from 'node:path'
-import { mergeRegistry } from '../companion.mjs'
-import { canonicalPath, readRegistry, registryPath, repositoryKeys } from './companion-roots.mjs'
+import { dirname, relative, resolve } from 'node:path'
+import { isWithin, mergeRegistry } from '../companion.mjs'
+import { canonicalPath, ignoresCase, readRegistry, registryPath, repositoryKeys } from './companion-roots.mjs'
 import { findProjectRoot, gitOutput } from './common.mjs'
 
 const USAGE = 'Usage : atelier companion register <chemin-du-compagnon>'
-
-// True when `inner` is `outer` or lies inside it; case ignored where the file system usually ignores it.
-function isWithin(outer, inner) {
-  const ignoreCase = ['win32', 'darwin'].includes(process.platform)
-  const normalize = (path) => (ignoreCase ? path.toLowerCase() : path)
-  const path = relative(normalize(outer), normalize(inner))
-  return path === '' || (path !== '..' && !path.startsWith(`..${sep}`) && !isAbsolute(path))
-}
 
 function fail(message) {
   console.error(message)
@@ -44,14 +36,14 @@ function commandRegister(rest) {
     // process.cwd() is physical (e.g. /private/var on macOS): inside the project, resolve from its logical root.
     const canonicalRoot = canonicalPath(root)
     const canonicalDirectory = canonicalPath(directory)
-    const base = isWithin(canonicalRoot, canonicalDirectory) ? resolve(root, relative(canonicalRoot, canonicalDirectory)) : directory
+    const base = isWithin(canonicalRoot, canonicalDirectory, ignoresCase()) ? resolve(root, relative(canonicalRoot, canonicalDirectory)) : directory
     companion = resolve(base, companionArgument)
     projectRoot = canonicalPath(toplevel)
     canonicalCompanion = canonicalPath(companion)
   } catch (error) {
     fail(`Impossible de résoudre le chemin (${companionArgument}) : ${error.message} ; rien n’a été écrit.`)
   }
-  if (isWithin(projectRoot, canonicalCompanion) || isWithin(canonicalCompanion, projectRoot)) {
+  if (isWithin(projectRoot, canonicalCompanion, ignoresCase()) || isWithin(canonicalCompanion, projectRoot, ignoresCase())) {
     fail(`Le compagnon (${companion}) doit être un dépôt distinct du projet (${toplevel}) : ni le même dossier, ni dans son arbre, ni un dossier qui le contient.`)
   }
   const path = registryPath()

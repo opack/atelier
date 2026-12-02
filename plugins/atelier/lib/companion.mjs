@@ -1,7 +1,7 @@
 // Companion repository (FEAT-52): the key of a git remote and the registry that maps keys to companion paths.
-// Pure functions; reading and writing the registry lives in cli/companion.mjs.
+// Pure functions; reading the registry and resolving the roots live in cli/companion-roots.mjs, the commands in cli/companion.mjs.
 
-import { isAbsolute } from 'node:path'
+import { isAbsolute, relative, sep } from 'node:path'
 
 const URL_SCHEME = /^([a-z][a-z0-9+.-]*):\/\//i
 const SCP_LIKE = /^(?:[^@/\s]+@)?([^/:\s]+):(.+)$/
@@ -78,17 +78,28 @@ export function mergeRegistry(entries, keys, path) {
 
 // ---------- The two roots ----------
 
+// True when `inner` is `outer` or lies inside it (paths already canonical); `ignoreCase` where the
+// file system usually ignores it.
+export function isWithin(outer, inner, ignoreCase = false) {
+  const normalize = (path) => (ignoreCase ? path.toLowerCase() : path)
+  const path = relative(normalize(outer), normalize(inner))
+  return path === '' || (path !== '..' && !path.startsWith(`..${sep}`) && !isAbsolute(path))
+}
+
 // The roots of a command, from what the disk and git said (all gathered by cli/companion-roots.mjs):
 // - `hasProjectConfig`: the project holds `.claude/atelier.json` (mode `project`, roots merged; the
 //   registry only serves `ignoredCompanion`, and a registry that cannot be read blocks nothing);
 // - `keys`: the keys of every remote of the code repository; none, and atelier stays silent (mode null);
 // - `registry` (key → path) or `registryError` (message), read only when keys exist;
 // - `states`: path → { exists, isGit, hasConfig, canonical } of each candidate companion
-//   (`canonical`: the path with links resolved, or null when it cannot be).
+//   (`canonical`: the path with links resolved, or null when it cannot be);
+// - `repository`: { codeCanonical, rootCanonical, rootLogical } the code root and the git root of the
+//   code repository (canonical), and the git root written as the code root is (null when unknown);
+// - `ignoreCase`: paths compare without case.
 // Returns { mode: 'project' | 'companion' | null, atelierRoot, problem, ignoredCompanion }; a problem is
 // a message for the user that names the paths involved (mode `companion`, atelierRoot null).
 // `registryError` is also returned in project mode (the session start reports it, nothing is blocked).
-export function decideRoots({ codeRoot, hasProjectConfig, keys = [], registry = {}, registryError = null, states = {} }) {
+export function decideRoots({ codeRoot, hasProjectConfig, keys = [], registry = {}, registryError = null, states = {}, repository = null, ignoreCase = false }) {
   const found = registryError ? [] : [...new Set(keys.filter((key) => Object.hasOwn(registry, key)).map((key) => registry[key]))]
   if (hasProjectConfig) {
     return { mode: 'project', atelierRoot: codeRoot, problem: null, ignoredCompanion: found[0] ?? null, registryError }
@@ -118,6 +129,10 @@ export function decideRoots({ codeRoot, hasProjectConfig, keys = [], registry = 
   }
   const [path] = distinct
   const state = states[path] ?? {}
+  // The settings of the working copy are read where Claude is launched: it must be the git root.
+  if (repository && !(isWithin(repository.rootCanonical, repository.codeCanonical, ignoreCase) && isWithin(repository.codeCanonical, repository.rootCanonical, ignoreCase))) {
+    return outcome(`Claude est lancé dans un sous-dossier (${codeRoot}) : lance-le à la racine du dépôt (${repository.rootLogical}) pour utiliser le compagnon.`)
+  }
   if (!state.exists) {
     return outcome(`Le compagnon ${path} est introuvable : le dossier n’existe pas. Clone-le ou corrige le registre des compagnons.`)
   }
@@ -126,6 +141,9 @@ export function decideRoots({ codeRoot, hasProjectConfig, keys = [], registry = 
   }
   if (!state.hasConfig) {
     return outcome(`Le compagnon ${path} n’a pas de .claude/atelier.json : lance /atelier:init pour le configurer.`)
+  }
+  if (repository && state.canonical && (isWithin(repository.rootCanonical, state.canonical, ignoreCase) || isWithin(state.canonical, repository.rootCanonical, ignoreCase))) {
+    return outcome(`Le compagnon ${path} doit être un dépôt distinct du projet (${repository.rootLogical}) : ni le même dossier, ni dans son arbre, ni un dossier qui le contient.`)
   }
   return { mode: 'companion', atelierRoot: path, problem: null, ignoredCompanion: null, registryError: null }
 }

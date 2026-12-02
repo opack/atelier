@@ -4,8 +4,18 @@
 import { execFileSync } from 'node:child_process'
 import { existsSync, readFileSync, realpathSync } from 'node:fs'
 import { homedir } from 'node:os'
-import { basename, dirname, join, resolve } from 'node:path'
-import { decideRoots, parseRegistry, remoteKey } from '../companion.mjs'
+import { basename, dirname, join, relative, resolve } from 'node:path'
+import { decideRoots, isWithin, parseRegistry, remoteKey } from '../companion.mjs'
+
+// Where the file system usually ignores the case of paths.
+export function ignoresCase() {
+  return ['win32', 'darwin'].includes(process.platform)
+}
+
+// The configuration file of a root (project or companion).
+export function configFile(root) {
+  return join(root, '.claude', 'atelier.json')
+}
 
 function gitText(directory, gitArguments) {
   try {
@@ -60,6 +70,17 @@ export function canonicalPath(path) {
   }
 }
 
+// Canonical code root and git root of the code repository, and the git root as the code root writes it
+// (derived from the code root when it lies inside, never the physical path of another spelling).
+function repositoryRoots(codeRoot) {
+  const toplevel = gitText(codeRoot, ['rev-parse', '--show-toplevel'])
+  if (toplevel === null) return null
+  const codeCanonical = canonicalPath(codeRoot)
+  const rootCanonical = canonicalPath(toplevel)
+  const rootLogical = isWithin(rootCanonical, codeCanonical, ignoresCase()) ? resolve(codeRoot, relative(codeCanonical, rootCanonical)) : toplevel
+  return { codeCanonical, rootCanonical, rootLogical }
+}
+
 function companionState(path) {
   let canonical = null
   try {
@@ -70,7 +91,7 @@ function companionState(path) {
   return {
     exists: existsSync(path),
     isGit: existsSync(join(path, '.git')),
-    hasConfig: existsSync(join(path, '.claude', 'atelier.json')),
+    hasConfig: existsSync(configFile(path)),
     canonical,
   }
 }
@@ -80,8 +101,8 @@ function companionState(path) {
 // read the registry to name the companion registered for its remotes (only status and the session
 // start need it); a registry that cannot be read then blocks nothing.
 export function resolveRoots(codeRoot, { withIgnored = false } = {}) {
-  const hasProjectConfig = existsSync(join(codeRoot, '.claude', 'atelier.json'))
-  const input = { codeRoot, hasProjectConfig }
+  const hasProjectConfig = existsSync(configFile(codeRoot))
+  const input = { codeRoot, hasProjectConfig, ignoreCase: ignoresCase() }
   try {
     if (!hasProjectConfig || withIgnored) {
       input.keys = repositoryKeys(codeRoot)
@@ -94,11 +115,15 @@ export function resolveRoots(codeRoot, { withIgnored = false } = {}) {
         if (!hasProjectConfig) {
           const candidates = input.keys.filter((key) => Object.hasOwn(input.registry ?? {}, key)).map((key) => input.registry[key])
           input.states = Object.fromEntries(candidates.map((path) => [path, companionState(path)]))
+          if (candidates.length > 0) {
+            input.repository = repositoryRoots(codeRoot)
+          }
         }
       }
     }
     return { ...decideRoots(input), codeRoot }
   } catch (error) {
+    // Defensive: no call above is expected to throw (the guard refuses on error, slice 3).
     // A project that holds atelier stays a project: nothing blocks, the failure is the registry's.
     if (hasProjectConfig) {
       return { mode: 'project', codeRoot, atelierRoot: codeRoot, problem: null, ignoredCompanion: null, registryError: error.message }

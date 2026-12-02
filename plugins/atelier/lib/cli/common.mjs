@@ -5,7 +5,7 @@ import { readFileSync } from 'node:fs'
 import { dirname, join } from 'node:path'
 import { fileURLToPath } from 'node:url'
 import { DEFAULT_CONFIG, parsePorcelainPaths, toProjectRelativePath } from '../common.mjs'
-import { resolveRoots } from './companion-roots.mjs'
+import { configFile, ignoresCase, resolveRoots } from './companion-roots.mjs'
 
 // ---------- Project and configuration ----------
 
@@ -25,7 +25,7 @@ export function findProjectRoot(startDirectory = process.cwd()) {
 }
 
 export function configPath(projectRoot) {
-  return join(projectRoot, '.claude', 'atelier.json')
+  return configFile(projectRoot)
 }
 
 // The roots of the command and its configuration (see resolveRoots): `config` is null when atelier
@@ -47,7 +47,7 @@ export function resolveConfig(projectRoot, options = {}) {
     return { roots: { ...roots, problem: `La configuration du compagnon (${path}) est illisible : ${error.message}` }, config: null }
   }
   // Paths are compared without case where the file system usually ignores it.
-  const ignoreCase = ['win32', 'darwin'].includes(process.platform)
+  const ignoreCase = ignoresCase()
   return { roots, config: { ...DEFAULT_CONFIG, ignoreCase, ...userConfig, mode: roots.mode, atelierRoot: roots.atelierRoot } }
 }
 
