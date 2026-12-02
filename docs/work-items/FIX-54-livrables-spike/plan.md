@@ -7,13 +7,13 @@ La base d'un SPIKE (merge-base avec `baseRefOf`) et son diff net se calculent da
 - `plugins/atelier/lib/close.mjs` : `isSpike`, règle pure de livraison (classement code et tests / autres fichiers, message avec le hash de la base), garde dans `closeProblems`, commentaires « never merged ».
 - `plugins/atelier/lib/cli/integration.mjs` : `netDiffOf` : base (merge-base) et diff net du SPIKE (erreur si base introuvable ou branche d'intégration divergée).
 - `plugins/atelier/lib/cli/close.mjs` : collecte de la livraison, branche courante comparée au `branch:` du SPIKE et aux autres chantiers (`readSpecHeaders`), message de suite de `close-check`.
-- `plugins/atelier/lib/cli/review.mjs` : filtre des fichiers ramenés à la base dans `reviewFacts` (SPIKE seulement).
-- `plugins/atelier/lib/cli/tdd.mjs` : même filtre dans `testFilesChangedSince` (SPIKE seulement, repli sans filtre si la base est introuvable).
+- `plugins/atelier/lib/cli/review.mjs` : filtre des fichiers ramenés à la base dans `reviewFacts` (SPIKE dont la revue du chantier est enregistrée, voir `decisions.md`, OB1 de la tranche 2).
+- `plugins/atelier/lib/cli/tdd.mjs` : même filtre dans `testFilesChangedSince` (même condition, repli sans filtre si la base est introuvable ou est `HEAD`).
 - `plugins/atelier/lib/cli/slices.mjs` : `sliceDeliveredFiles` réutilise `netDiffOf` (optionnel).
 - `plugins/atelier/templates/spec-spike.md` : `tdd: no`, commentaires d'en-tête et de `tdd`.
 - `plugins/atelier/skills/new`, `close`, `review`, `build` : SPIKE fusionné sans son code, retrait avant le bilan, pas de question TDD.
 - `site/fondations/types.md`, `site/guide/vue-ensemble.md`, `site/cycle/revue.md`, `site/cycle/cloture.md`, `site/reference/commandes.md`, `site/reference/glossaire.md` : « le code n'est jamais fusionné, le chantier l'est ».
-- `plugins/atelier/test/close.test.mjs` (SPIKE existants avec un commit de retrait), `test/close-spike.test.mjs` (nouveau), tests de `tdd`/`review` pour le retrait après la revue, `test/spec.test.mjs` (AC-11).
+- `plugins/atelier/test/close.test.mjs` (SPIKE existants avec un commit de retrait), `test/close-spike.test.mjs` (nouveau, tests du retrait après la revue compris : `close-check`, `tests-changed` et Stop hook), `test/spec.test.mjs` (AC-11).
 
 ## Tranches
 1. Garde du diff net d'un SPIKE, branche comprise — AC couverts : AC-1, AC-2, AC-3, AC-4, AC-5, AC-6, AC-7, AC-10, AC-13 — TDD : oui
