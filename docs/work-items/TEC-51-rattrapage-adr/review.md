@@ -31,3 +31,23 @@ Traitement d'un point, la cellule commence par l'un de ces mots-clés : corrigé
 | RD12. ADR 0012 : champs figés après signature, atomicité | docs/decisions/0012-*.md | corrigé (6b8f808) : gardés dans 0012, une ligne en Conséquences |
 
 - Bilan de la revue : 2 bloquants, 12 à discuter ; tout traité avec l'accord de Didier (2026-12-02).
+
+## Revue 2 : 2026-12-02
+- Commit revu : 960008e
+- Base : 47e3637
+- Corrections depuis la revue 1 : 6b8f808
+
+### Bloquant
+| Point | Fichier | Traitement |
+|---|---|---|
+| RB3. ADR 0002 : « une skill n'est jamais la seule source d'une règle », démenti par `/atelier:new` (recherche des EPIC à branche d'intégration) | docs/decisions/0002-*.md | corrigé (430e87d) : règle bornée aux contrôles tenus par une commande ; accords et enchaînements git restent des consignes |
+
+### À discuter
+| Point | Fichier | Traitement |
+|---|---|---|
+| RD13. CLAUDE.md : « atelier distingue la langue… » faux au présent | CLAUDE.md | corrigé (430e87d) : consigne aux chantiers qui rendent la langue réglable |
+| RD14. ADR 0013 : statu quo « d'avant TEC-3 » démenti par le Contexte | docs/decisions/0013-*.md | corrigé (430e87d) |
+| RD15. ADR 0003 : ce que FEAT-46 a changé, mal dit | docs/decisions/0003-*.md | corrigé (430e87d) |
+| RD16. ADR 0006 : `set-tdd no` sans effet sur le gel à la revue du chantier | docs/decisions/0006-*.md | corrigé (430e87d) |
+
+- Bilan de la revue : 1 bloquant, 4 à discuter, corrigés. Idée notée : le site (`projet/installation.md`) et `/atelier:init` décrivent un script cloud en deux étapes et promettent la dernière version, ce que l'ADR 0008 dément (hors périmètre, suite du bilan).
