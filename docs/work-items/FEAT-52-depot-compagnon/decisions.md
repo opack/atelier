@@ -64,3 +64,8 @@ Une décision qui dépasse le chantier (choix de lib, convention, architecture) 
 ## 2026-12-02 : points du contrôle de surapprentissage de la tranche 2
 - OD5, OD7, OD8, OD10, OD14 a-c corrigés, tests ajoutés par réouverture (c91d14f). Les motifs d'un compagnon inutilisable passent tous par `roots.problem` (un seul texte pour `status`, bandeau, `requireConfig`, `loadConfigOrFail`). Écarté : un `try/catch` par commande. Un chemin non absolu du registre est refusé avant la comparaison des alias. `check-process` passe aussi par `loadConfigOrFail`.
 - OD6 reporté en tranche 3, OD9 et OD13 en tranche 8 (plan, 5bc2383). OD11 écarté : la spec veut qu'un registre cassé soit signalé partout, le message nomme le fichier ; à réexaminer en tranche 3 si la garde gêne trop. OD12 : essai consigné ci-dessus. OD14 d (`git status` lancé deux fois dans `close`) écarté, coût négligeable.
+
+## 2026-12-02 : en compagnon, Claude se lance à la racine du dépôt du projet (RD8, RD15 de la tranche 2)
+- Contexte : lancé dans un sous-dossier, le compagnon s'activait avec ce sous-dossier pour racine du code ; la garde (tranche 3) n'aurait plus protégé le reste du dépôt.
+- Écarté : prendre la racine git comme racine du code, parce que Claude Code lit `.claude/settings.local.json` (et son `additionalDirectories`) dans le dossier de lancement.
+- Conséquence : hors de la racine git, le compagnon est inutilisable, avec un motif qui donne la racine où lancer Claude. La page du compagnon (tranche 11) le dit (« où lancer Claude »). Un compagnon égal au projet, contenu ou contenant est aussi refusé à la résolution, avant les autres motifs (RD9, RD14).

@@ -81,3 +81,21 @@ Traitement d'un point, la cellule commence par l'un de ces mots-clés : corrigé
 | RD13. Finitions : commentaire faux, expressions recopiées, variable mal nommée, `catch` défensif, double import, alias sans test, ligne vide | `plugins/atelier/lib/companion.mjs:2` | corrigé (edef527) pour le code ; tests (0b91f2d) pour le double import, le test des alias et la ligne vide |
 
 - Bilan de la revue : RD6 (tranche 1) confirmé réglé ; corrections et réouverture des tests avec l'accord de Didier.
+
+## Revue 2 : tranche 2 : 2026-12-02
+- Commit revu : 112f2f4
+- Base : ca3b191
+- Corrections depuis la revue 1 : 6100a28, 0b91f2d, 755d0ee, 447f391, edef527, 112f2f4
+
+### Bloquant
+| Point | Fichier | Traitement |
+|---|---|---|
+| Aucun | | |
+
+### À discuter
+| Point | Fichier | Traitement |
+|---|---|---|
+| RD14. Compagnon égal au projet : motif « lance /atelier:init », cas « égal » du test qui passait pour une autre raison | `plugins/atelier/lib/companion.mjs:142` | corrigé (290f9dc) : refus des racines imbriquées avant les autres motifs, assertion ajoutée (ea41a4c) |
+| RD15. Commentaire du `catch` de `resolveRoots` devenu faux, choix de RD8 non consigné | `plugins/atelier/lib/cli/companion-roots.mjs:126` | corrigé (290f9dc) : commentaire reformulé, entrée ajoutée à `decisions.md` |
+
+- Bilan de la revue : RD8, RD9, RD10, RD11, RD13 confirmés réglés ; RD12 reporté en tranche 6 ; RD14, RD15 corrigés avec l'accord de Didier.
