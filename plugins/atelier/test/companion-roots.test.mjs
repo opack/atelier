@@ -235,3 +235,59 @@ describe('identifiers in a companion', () => {
     assert.match(run.stdout, /^oui/)
   })
 })
+
+describe('safeguards of the roots (overfit check of slice 2)', () => {
+  it('rend un motif qui nomme la configuration du compagnon quand elle n’est pas du JSON valide [FEAT-52 AC-7]', () => {
+    const configDir = configDirectory()
+    const companion = companionRepository()
+    writeFileSync(join(companion, '.claude', 'atelier.json'), '{ broken')
+    writeRegistry(configDir, { [KEY]: companion })
+    const project = clientWithDecoys()
+    const status = statusOf(project, configDir)
+    assert.equal(status.mode, 'companion')
+    assert.ok(status.companionProblem?.includes(join(companion, '.claude', 'atelier.json')), status.companionProblem)
+    const nextId = inClient(project, configDir, 'next-id', 'FEAT')
+    assert.equal(nextId.status, 1, nextId.output)
+    assert.ok(nextId.stderr.includes(status.companionProblem), nextId.stderr)
+    const band = JSON.parse(inClient(project, configDir, 'status', '--band').stdout).flat()
+    assert.ok(band.some((segment) => segment.tone === 'warning'), JSON.stringify(band))
+  })
+
+  it('refuse un chemin non absolu dans le registre, en le nommant [FEAT-52 AC-7]', () => {
+    for (const path of ['../app-atelier', '~/missions/app-atelier']) {
+      const configDir = configDirectory()
+      writeRegistry(configDir, { [KEY]: path })
+      const status = statusOf(clientWithDecoys(), configDir)
+      assert.equal(status.mode, 'companion', path)
+      assert.ok(status.companionProblem?.includes(path), `${path} : ${status.companionProblem}`)
+      assert.match(status.companionProblem, /absolu/, path)
+    }
+  })
+
+  it('check-spec et template process sortent en erreur avec le motif d’un compagnon inutilisable [FEAT-52 AC-7]', () => {
+    const configDir = configDirectory()
+    const gone = join(temporaryDirectory('atelier-gone-'), 'app-atelier')
+    writeRegistry(configDir, { [KEY]: gone })
+    const project = clientWithDecoys()
+    const problem = statusOf(project, configDir).companionProblem
+    const spec = writeWorkItem(temporaryDirectory('atelier-spec-'), { id: 'FEAT-1' })
+    for (const command of [['check-spec', spec], ['template', 'process']]) {
+      const run = inClient(project, configDir, ...command)
+      assert.equal(run.status, 1, `${command[0]} : ${run.output}`)
+      assert.ok(run.stderr.includes(problem), `${command[0]} : ${run.stderr}`)
+    }
+  })
+
+  it('next-id et reserves-id ignorent un commitFormat invalide, qui ne régit pas le compagnon [FEAT-52 AC-13]', () => {
+    const configDir = configDirectory()
+    const companion = companionRepository(['FEAT-1', 'FEAT-2'], { commitFormat: '<inconnu> x' })
+    writeRegistry(configDir, { [KEY]: companion })
+    const project = clientWithDecoys()
+    const nextId = inClient(project, configDir, 'next-id', 'FEAT')
+    assert.equal(nextId.status, 0, nextId.output)
+    assert.equal(nextId.stdout.trim(), 'FEAT-3')
+    const reserves = inClient(project, configDir, 'conventions', 'reserves-id', 'FEAT-3')
+    assert.equal(reserves.status, 0, reserves.output)
+    assert.match(reserves.stdout, /^oui/)
+  })
+})

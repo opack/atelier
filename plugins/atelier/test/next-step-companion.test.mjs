@@ -1,8 +1,8 @@
 import assert from 'node:assert/strict'
-import { mkdirSync, writeFileSync } from 'node:fs'
+import { mkdirSync, symlinkSync, writeFileSync } from 'node:fs'
 import { join, resolve } from 'node:path'
 import { describe, it } from 'node:test'
-import { git, makeRepository, pointTo, writeWorkItem } from './helpers.mjs'
+import { git, makeRepository, pointTo, temporaryDirectory, writeWorkItem } from './helpers.mjs'
 import { clientWithDecoys, companionRepository, configDirectory, statusOf, writeRegistry } from './helpers-companion.mjs'
 
 // What `atelier status --json` says of the roots and of the working copy (FEAT-52, slice 2).
@@ -64,5 +64,21 @@ describe('status --json in a companion: the working copy', () => {
 
     writeFileSync(excludeFile(project), '# rien\n')
     assert.equal(statusOf(project, configDir).copyConfigured, false, 'accès seul')
+  })
+})
+
+describe('status --json in a companion: equivalent forms of the configuration (overfit check of slice 2)', () => {
+  it('reconnaît le compagnon écrit avec un / final ou par un lien, et l’exclusion écrite /.atelier/ ou .atelier [FEAT-52 AC-2]', () => {
+    const configDir = configDirectory()
+    const companion = companionRepository()
+    const project = clientWithDecoys()
+    writeRegistry(configDir, { [KEY]: companion })
+    const link = join(temporaryDirectory('atelier-links-'), 'lien-compagnon')
+    symlinkSync(companion, link)
+    for (const [exclusion, directory] of [['/.atelier/', `${companion}/`], ['.atelier', link], ['.atelier/', companion]]) {
+      writeFileSync(excludeFile(project), `# exclusions\n${exclusion}\n`)
+      writeLocalSettings(project, { permissions: { additionalDirectories: [directory] } })
+      assert.equal(statusOf(project, configDir).copyConfigured, true, `${exclusion} / ${directory}`)
+    }
   })
 })
