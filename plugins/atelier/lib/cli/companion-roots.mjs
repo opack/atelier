@@ -123,7 +123,8 @@ export function resolveRoots(codeRoot, { withIgnored = false } = {}) {
     }
     return { ...decideRoots(input), codeRoot }
   } catch (error) {
-    // Defensive: no call above is expected to throw (the guard refuses on error, slice 3).
+    // Reached when a path of the code repository cannot be resolved (canonicalPath in repositoryRoots may
+    // throw EACCES or ELOOP): the reason is returned as a problem instead of crashing the command.
     // A project that holds atelier stays a project: nothing blocks, the failure is the registry's.
     if (hasProjectConfig) {
       return { mode: 'project', codeRoot, atelierRoot: codeRoot, problem: null, ignoredCompanion: null, registryError: error.message }

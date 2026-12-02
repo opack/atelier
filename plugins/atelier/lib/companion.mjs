@@ -133,6 +133,9 @@ export function decideRoots({ codeRoot, hasProjectConfig, keys = [], registry = 
   if (repository && !(isWithin(repository.rootCanonical, repository.codeCanonical, ignoreCase) && isWithin(repository.codeCanonical, repository.rootCanonical, ignoreCase))) {
     return outcome(`Claude est lancé dans un sous-dossier (${codeRoot}) : lance-le à la racine du dépôt (${repository.rootLogical}) pour utiliser le compagnon.`)
   }
+  if (repository && state.canonical && (isWithin(repository.rootCanonical, state.canonical, ignoreCase) || isWithin(state.canonical, repository.rootCanonical, ignoreCase))) {
+    return outcome(`Le compagnon ${path} doit être un dépôt distinct du projet (${repository.rootLogical}) : ni le même dossier, ni dans son arbre, ni un dossier qui le contient.`)
+  }
   if (!state.exists) {
     return outcome(`Le compagnon ${path} est introuvable : le dossier n’existe pas. Clone-le ou corrige le registre des compagnons.`)
   }
@@ -141,9 +144,6 @@ export function decideRoots({ codeRoot, hasProjectConfig, keys = [], registry = 
   }
   if (!state.hasConfig) {
     return outcome(`Le compagnon ${path} n’a pas de .claude/atelier.json : lance /atelier:init pour le configurer.`)
-  }
-  if (repository && state.canonical && (isWithin(repository.rootCanonical, state.canonical, ignoreCase) || isWithin(state.canonical, repository.rootCanonical, ignoreCase))) {
-    return outcome(`Le compagnon ${path} doit être un dépôt distinct du projet (${repository.rootLogical}) : ni le même dossier, ni dans son arbre, ni un dossier qui le contient.`)
   }
   return { mode: 'companion', atelierRoot: path, problem: null, ignoredCompanion: null, registryError: null }
 }
