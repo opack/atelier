@@ -32,7 +32,7 @@ Une décision qui dépasse le chantier (choix de lib, convention, architecture) 
 ## 2026-12-02 : chemins canoniques pour le compagnon (OB1, OD1, OD3)
 - Contexte : overfit-checker de la tranche 1 : un lien symbolique (macOS `/var` → `/private/var`) contournait le refus d'un compagnon dans le projet ; `register` lisait le dossier courant plutôt que `CLAUDE_PROJECT_DIR` ; `..atelier` passait pour un parent.
 - Écarté : une comparaison de textes de chemins, parce qu'elle laisse écrire dans le dépôt du client sans erreur.
-- Conséquence : `canonicalPath` (realpath de l'ancêtre existant le plus proche, plus le reste) sert aux comparaisons et au chemin écrit dans le registre, et resservira en tranche 2 ; la racine du projet vient de `findProjectRoot`.
+- Conséquence : `canonicalPath` (realpath de l'ancêtre existant le plus proche, plus le reste) sert aux comparaisons et resservira en tranche 2 ; la zone interdite est la racine git (`--show-toplevel`) de la racine trouvée par `findProjectRoot` (RB1). Le registre garde le chemin tel que donné, rendu absolu (RD2 de la revue 1 : un chemin canonique `/private/var/…` sur macOS ferait échouer les tests et surprendrait l'utilisateur) ; toute comparaison canonise ses deux côtés.
 
 ## 2026-12-02 : `remoteKey` sans secret dans l'hôte (OD4), `insteadOf` non appliqué (OD2)
 - OD4 : un hôte qui garde `@` ou `:` (mot de passe avec `/` non encodé) donne `null`, pour ne jamais écrire un secret dans le registre.

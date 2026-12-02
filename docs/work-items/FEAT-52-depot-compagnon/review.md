@@ -1,0 +1,25 @@
+# Revue : FEAT-52 Dépôt compagnon
+
+<!-- Écrit par /atelier:review : une section par revue (passage du reviewer), la plus récente en dernier.
+Portée : « tranche N » (diff de la tranche), « chantier » (revue transversale après la dernière tranche), ou rien pour un chantier à tranche unique. Les revues d'une même portée sont numérotées (`## Revue 1 : tranche 1 : …`, `## Revue 2 : tranche 1 : …`) ; une revue 2 ou suivante (relance) ajoute sous la base une ligne `- Corrections depuis la revue <n> : <commits>`.
+Points : RB1, RB2… (bloquants) et RD1, RD2… (à discuter), numérotés en continu sur tout le chantier ; prochains numéros par `atelier review-ids`. Cellule « Point » : `RB2. Intitulé` ; un point encore ouvert repris dans une revue suivante : `RB2 (repris). Intitulé` ; un point qui change de gravité : `RB4 (ex-RD3). Intitulé`. Aucun point : `Aucun`.
+Traitement d'un point, la cellule commence par l'un de ces mots-clés : corrigé (commit), test ajouté, spec amendée, exception acceptée (par qui, pourquoi), écarté (pourquoi), reporté (autre chantier, suite `Fn` de la section « Suites » du bilan, ou `reporté (tranche N)`), requalifié (`requalifié (RB4)`), sans objet. Une cellule vide ou sans mot-clé laisse le point ouvert : `atelier set-reviewed` et `atelier close-check` refusent alors. -->
+
+## Revue 1 : tranche 1 : 2026-12-02
+- Commit revu : 07737fb
+- Base : 9908034
+
+### Bloquant
+| Point | Fichier | Traitement |
+|---|---|---|
+| RB1. Compagnon dans le dépôt du client accepté quand Claude est lancé dans un sous-dossier | `plugins/atelier/lib/cli/companion.mjs:73` | corrigé (6938d08) : zone interdite = racine git ; test 2cc5a24 |
+
+### À discuter
+| Point | Fichier | Traitement |
+|---|---|---|
+| RD1. Secret dans la clé par préfixe de transport `xxx::` ou `/` dans l'identifiant | `plugins/atelier/lib/companion.mjs:36` | corrigé (6938d08) : `null` dès qu'il reste `@` ou `:` dans le chemin ; test 2cc5a24 |
+| RD2. Chemin canonique écrit dans le registre, tests figés en échec sur macOS | `plugins/atelier/lib/cli/companion.mjs:81` | corrigé (6938d08) : chemin tel que donné, rendu absolu ; canonisation réservée aux comparaisons ; test 2cc5a24 |
+| RD3. Garde-fous OB1, OD3, OD4 (et RB1, RD1) sans test | `plugins/atelier/test/companion.test.mjs` | test ajouté (2cc5a24) |
+
+- Bilan de la revue : tout corrigé avec l'accord de Didier. Points de l'overfit-checker de la tranche : OB1, OD1, OD3, OD4 corrigés (5267f86) ; OD2 (`insteadOf` non appliqué) non corrigé, limite à documenter en tranche 11 (decisions.md).
+- Idées non retenues : retirer `?…`/`#…` de la clé, écriture atomique du registre, avertir quand le compagnon n'existe pas, refuser un compagnon dans l'arbre principal d'un worktree.
