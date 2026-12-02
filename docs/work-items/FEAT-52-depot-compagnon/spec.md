@@ -12,7 +12,7 @@ rel_origin: FEAT-47/F4
 signed_by: Opack
 signed_at: 2026-12-02
 slice_tdd: yes
-tests_commit: 
+tests_commit: c91d14f
 slice: 2
 slice_base: ca3b191256d6d9ade71cdcd5a53d7e95835d16a7
 ---
@@ -173,3 +173,4 @@ Questions si manquant : qui peut lire / écrire quoi, et où l'autorisation est-
 - 2026-12-02 : tests rouverts (gel quitté : 5ea7b70) : amendement d'AC-21 : le test TEC-39 lit le dossier du chantier, désormais absolu (AC-2)
 - 2026-12-02 : tests regelés : e00ef18
 - 2026-12-02 : tests rouverts (gel quitté : e00ef18) : contrôle de surapprentissage de la tranche 2 : cas OD5, OD7, OD8, OD10, OD14
+- 2026-12-02 : tests regelés : c91d14f
