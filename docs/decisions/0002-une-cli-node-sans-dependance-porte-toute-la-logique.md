@@ -1,0 +1,29 @@
+# 0002. Une CLI Node sans dépendance porte toute la logique d'atelier
+
+- Date :
+- Décision prise le : 2026-11-30
+- Statut : proposée
+- Chantiers d'origine : TEC-1, FEAT-44
+
+## Contexte
+atelier tient des règles qui doivent donner la même réponse à chaque fois : identifiant suivant, complétude d'une spec, signature, phase du TDD, péremption d'une revue, clôture. Elles servent à trois consommateurs : les skills (de la prose lue par l'agent), les hooks (des commandes lancées par Claude Code) et, depuis FEAT-44, le mod du bandeau d'état. Le plugin s'installe par une marketplace GitHub, sans étape de construction ni `npm install`, sur Windows, macOS, Linux et les conteneurs cloud.
+
+TEC-1 a posé la règle (une CLI partagée par les skills et les hooks, logique testée par `node:test`) ; FEAT-44 l'a étendue au mod, qui n'affiche que ce que rend `atelier status --band`.
+
+## Décision
+- Toute règle d'atelier qui décide (accepter, refuser, calculer un état ou une étape) doit vivre dans la CLI `plugins/atelier/bin/atelier` et ses modules `lib/`, en JavaScript Node sans aucune dépendance.
+- Les skills ne doivent jamais recoder une règle en prose : elles appellent la commande qui la tient et en rapportent la réponse.
+- Les hooks ne doivent rien faire d'autre que lancer une commande `atelier hook-*`.
+- Le mod `hooks/band.mjs` ne doit contenir ni import, ni logique d'état, ni texte affiché autre que le séparateur des segments : il affiche la sortie de `atelier status --band`.
+
+## Alternatives rejetées
+- Tout en prose dans les skills (l'option la plus crédible à l'époque, celle des premiers essais) : la complétude d'une spec et le blocage du code doivent être vérifiables et testés ; une consigne en prose se perd ou s'interprète.
+- Des hooks en shell ou en PowerShell : deux implémentations à tenir selon la plateforme, sans tests partagés.
+- Une CLI avec dépendances (parseur YAML, bibliothèque git) : il faudrait un `npm install` ou un paquet construit, que l'installation par marketplace ne fait pas.
+- Un mod qui lit lui-même l'état (FEAT-44) : une deuxième implémentation des règles, dans un environnement où l'on ne peut pas lancer de tests.
+
+## Conséquences
+- Une seule implémentation par règle, testée : `npm test` couvre ce que voient les skills, les hooks et le bandeau.
+- Coût : chaque besoin courant est recodé à la main (lecture de l'en-tête des specs, motifs de chemins, appels à git) ; un parseur maison a des limites qu'une bibliothèque n'aurait pas.
+- Coût : une skill ne peut rien décider de neuf sans une commande de la CLI, donc sans un chantier qui touche le code.
+- Node 20 au moins doit être présent sur la machine ; c'est le prérequis de Claude Code lui-même.
