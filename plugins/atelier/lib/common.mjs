@@ -129,9 +129,15 @@ export function setFrontMatterValues(text, values) {
 
 // ---------- Paths ----------
 
-// Patterns of the paths that are not code: the free paths, the work item documents and the atelier
-// state. `config` = { freePaths, workItemsDir }.
+// Patterns of the paths that are not code in the code repository: the free paths, the work item
+// documents and the atelier state. `config` = { freePaths, workItemsDir, mode }. With a companion
+// (mode `companion`) the work items live elsewhere and `freePaths` holds only the ones the companion
+// declared: the client's README.md, docs/ or work item folders are code, `.claude/settings.local.json`
+// (written by `atelier companion`) is not.
 export function nonCodePaths(config) {
+  if (config.mode === 'companion') {
+    return [...config.freePaths, '.atelier/**', '.claude/settings.local.json']
+  }
   return [...config.freePaths, `${config.workItemsDir}/**`, '.atelier/**']
 }
 

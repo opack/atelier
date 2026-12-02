@@ -130,9 +130,9 @@ export function branchNamesFromRefs(refs) {
 
 // Decides `atelier use <id>` on `branch`. `headers` are the specs of the current tree ([{ id, data }]),
 // `entries` the pointer entries, `changedFiles` the modified or untracked files, `freePaths`,
-// `workItemsDir` and `ignoreCase` come from the configuration, `branches` are the existing branch
+// `workItemsDir`, `mode` and `ignoreCase` come from the configuration, `branches` are the existing branch
 // names (local and remote). Returns { refusal } (a message) or { warnings }.
-export function decideUse({ id, branch, headers = [], entries = {}, changedFiles = [], freePaths = [], workItemsDir, ignoreCase = false, branches = [] }) {
+export function decideUse({ id, branch, headers = [], entries = {}, changedFiles = [], freePaths = [], workItemsDir, mode, ignoreCase = false, branches = [] }) {
   if (branch === null || branch === undefined) {
     return { refusal: UNKNOWN_BRANCH }
   }
@@ -151,7 +151,7 @@ export function decideUse({ id, branch, headers = [], entries = {}, changedFiles
   const left = leaving && !isClosed(leaving) ? leaving : null
   const warnings = []
   if (left) {
-    const code = changedFiles.filter((file) => !matchesAny(file, nonCodePaths({ freePaths, workItemsDir }), ignoreCase))
+    const code = changedFiles.filter((file) => !matchesAny(file, nonCodePaths({ freePaths, workItemsDir, mode }), ignoreCase))
     if (code.length) {
       const shown = code.slice(0, 5).join(', ')
       const more = code.length > 5 ? ` et ${code.length - 5} autre(s)` : ''

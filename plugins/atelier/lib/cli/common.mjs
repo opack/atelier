@@ -48,7 +48,11 @@ export function resolveConfig(projectRoot, options = {}) {
   }
   // Paths are compared without case where the file system usually ignores it.
   const ignoreCase = ignoresCase()
-  return { roots, config: { ...DEFAULT_CONFIG, ignoreCase, ...userConfig, mode: roots.mode, atelierRoot: roots.atelierRoot } }
+  const config = { ...DEFAULT_CONFIG, ignoreCase, ...userConfig, mode: roots.mode, atelierRoot: roots.atelierRoot }
+  // In companion mode `freePaths` holds only what the companion declared: the defaults (docs/, README.md...)
+  // suit the project that holds atelier, not the client's code, and the companion's own files are free anyway.
+  if (roots.mode === 'companion') config.freePaths = Array.isArray(userConfig.freePaths) ? userConfig.freePaths : []
+  return { roots, config }
 }
 
 // Returns null when atelier is not installed in the project: every hook then stays silent.

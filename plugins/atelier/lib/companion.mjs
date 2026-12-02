@@ -86,6 +86,18 @@ export function isWithin(outer, inner, ignoreCase = false) {
   return path === '' || (path !== '..' && !path.startsWith(`..${sep}`) && !isAbsolute(path))
 }
 
+// Which root holds a file: { root: 'code' | 'atelier', relativePath } (forward slashes), or null outside
+// both. `roots` = { codeRoot, atelierRoot }; the paths are absolute and canonical (links resolved).
+export function locateFile({ codeRoot, atelierRoot }, filePath, ignoreCase = false) {
+  for (const [root, base] of [['code', codeRoot], ['atelier', atelierRoot]]) {
+    if (typeof base === 'string' && isWithin(base, filePath, ignoreCase)) {
+      const rest = filePath.slice(base.length).replace(/^[\\/]+/, '')
+      return { root, relativePath: rest.split(sep).join('/') }
+    }
+  }
+  return null
+}
+
 // The roots of a command, from what the disk and git said (all gathered by cli/companion-roots.mjs):
 // - `hasProjectConfig`: the project holds `.claude/atelier.json` (mode `project`, roots merged; the
 //   registry only serves `ignoredCompanion`, and a registry that cannot be read blocks nothing);
@@ -96,8 +108,9 @@ export function isWithin(outer, inner, ignoreCase = false) {
 // - `repository`: { codeCanonical, rootCanonical, rootLogical } the code root and the git root of the
 //   code repository (canonical), and the git root written as the code root is (null when unknown);
 // - `ignoreCase`: paths compare without case.
-// Returns { mode: 'project' | 'companion' | null, atelierRoot, problem, ignoredCompanion }; a problem is
-// a message for the user that names the paths involved (mode `companion`, atelierRoot null).
+// Returns { mode: 'project' | 'companion' | null, atelierRoot, problem, ignoredCompanion, candidates }; a problem is
+// a message for the user that names the paths involved (mode `companion`, atelierRoot null). `candidates`
+// (mode `companion` only) are the companion paths the registry gives for the remotes, usable or not.
 // `registryError` is also returned in project mode (the session start reports it, nothing is blocked).
 export function decideRoots({ codeRoot, hasProjectConfig, keys = [], registry = {}, registryError = null, states = {}, repository = null, ignoreCase = false }) {
   const found = registryError ? [] : [...new Set(keys.filter((key) => Object.hasOwn(registry, key)).map((key) => registry[key]))]
@@ -107,7 +120,7 @@ export function decideRoots({ codeRoot, hasProjectConfig, keys = [], registry = 
   if (keys.length === 0) {
     return { mode: null, atelierRoot: null, problem: null, ignoredCompanion: null, registryError: null }
   }
-  const outcome = (problem, atelierRoot = null) => ({ mode: 'companion', atelierRoot, problem, ignoredCompanion: null, registryError })
+  const outcome = (problem, atelierRoot = null) => ({ mode: 'companion', atelierRoot, problem, ignoredCompanion: null, registryError, candidates: found })
   if (registryError) {
     return outcome(`Registre des compagnons illisible : ${registryError}`)
   }
@@ -145,7 +158,7 @@ export function decideRoots({ codeRoot, hasProjectConfig, keys = [], registry = 
   if (!state.hasConfig) {
     return outcome(`Le compagnon ${path} n’a pas de .claude/atelier.json : lance /atelier:init pour le configurer.`)
   }
-  return { mode: 'companion', atelierRoot: path, problem: null, ignoredCompanion: null, registryError: null }
+  return { mode: 'companion', atelierRoot: path, problem: null, ignoredCompanion: null, registryError: null, candidates: found }
 }
 
 // Whether the working copy is configured for the companion: `.atelier/` excluded by git and the

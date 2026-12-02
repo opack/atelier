@@ -72,7 +72,7 @@ export function canonicalPath(path) {
 
 // Canonical code root and git root of the code repository, and the git root as the code root writes it
 // (derived from the code root when it lies inside, never the physical path of another spelling).
-function repositoryRoots(codeRoot) {
+export function repositoryRoots(codeRoot) {
   const toplevel = gitText(codeRoot, ['rev-parse', '--show-toplevel'])
   if (toplevel === null) return null
   const codeCanonical = canonicalPath(codeRoot)
@@ -129,6 +129,6 @@ export function resolveRoots(codeRoot, { withIgnored = false } = {}) {
     if (hasProjectConfig) {
       return { mode: 'project', codeRoot, atelierRoot: codeRoot, problem: null, ignoredCompanion: null, registryError: error.message }
     }
-    return { mode: 'companion', codeRoot, atelierRoot: null, problem: `Compagnon illisible : ${error.message}`, ignoredCompanion: null, registryError: null }
+    return { mode: 'companion', codeRoot, atelierRoot: null, problem: `Compagnon illisible : ${error.message}`, ignoredCompanion: null, registryError: null, candidates: [] }
   }
 }

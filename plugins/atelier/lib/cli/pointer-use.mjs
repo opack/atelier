@@ -37,6 +37,7 @@ export function commandUse([typedId]) {
     changedFiles: uncommittedFiles(projectRoot),
     freePaths: config.freePaths,
     workItemsDir: config.workItemsDir,
+    mode: config.mode,
     ignoreCase: config.ignoreCase,
     branches: branchNamesFromRefs(refs),
   })
