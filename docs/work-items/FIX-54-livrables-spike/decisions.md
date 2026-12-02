@@ -28,14 +28,14 @@
 ## 2026-12-02 : tranche 1, calcul git dans `cli/integration.mjs`, règle pure dans `lib/close.mjs`
 - Contexte : la garde a besoin d'un merge-base et d'un diff net (E/S) et d'un classement des fichiers (pur).
 - Écarté : tout mettre dans `lib/cli/close.mjs`, parce que `cli/review` et `cli/tdd` réutiliseront le diff net en tranche 2.
-- Conséquence : `netDiffOf` dans `cli/integration.mjs`, `spikeDeliveryProblems` dans `lib/close.mjs` ; aucune scission (161 et 112 lignes).
+- Conséquence : `netDiffOf` dans `cli/integration.mjs`, `spikeDeliveryProblems` dans `lib/close.mjs` ; aucune scission (167 et 113 lignes).
 
 ## 2026-12-02 : SPIKE sans `branch:` déclaré
 - Contexte : AC-13 compare la branche courante au `branch:` du SPIKE.
 - Écarté : refuser la clôture, parce qu'on ne peut rien comparer sans valeur déclarée ; seul le contrôle des autres chantiers (AC-7) s'applique.
 - Conséquence : une tête détachée avec `branch:` déclaré est refusée : git rend `HEAD` pour branche courante, différente du `branch:` déclaré.
 
-## 2026-12-02 : refus de branche avant le calcul du diff
+## 2026-12-02 : refus de branche avant les refus du diff (révisé en revue 1, RD1 : le diff est toujours calculé)
 - Contexte : sur la mauvaise branche, le diff net ne veut rien dire.
 - Écarté : émettre aussi les refus du diff, parce qu'ils seraient trompeurs.
 - Conséquence : un seul refus de branche dans ce cas.
