@@ -266,3 +266,23 @@ describe('close of a SPIKE: code removed after the review', () => {
     assert.match(refused(empty, 'branche du SPIKE sans commit'), /propre branche/i)
   })
 })
+
+describe('frozen tests of a SPIKE before the review of the work item', () => {
+  it('signale un test figé supprimé ou une modification figée annulée tant que la revue du chantier n’est pas enregistrée (OB1) [FIX-54 AC-9]', () => {
+    for (const header of [{ slice: '1' }, { slice: 'chantier', last_slice: '3' }]) {
+      const directory = spikeRepository({ mainFiles: { 'test/kept.test.mjs': KEPT_TEST } })
+      commitFiles(directory, { 'test/explore.test.mjs': 'explore test\n', 'test/kept.test.mjs': `${KEPT_TEST}spike line\n` }, 'test(explore): [SPIKE-20] add failing tests')
+      const testsCommit = git(directory, 'rev-parse', '--short', 'HEAD').trim()
+      commitFiles(directory, { [PLAN_PATH]: threeSlices }, 'docs(work-items): [SPIKE-20] plan')
+      setHeader(directory, 'SPIKE-20', { tdd: 'yes', tests_commit: testsCommit, ...header })
+      commitFiles(directory, { 'src/explore.mjs': 'export const explore = 1\n', 'test/explore.test.mjs': null, 'test/kept.test.mjs': KEPT_TEST }, 'feat(explore): [SPIKE-20] explore')
+      const changed = atelierRun(directory, 'tests-changed')
+      assert.notEqual(changed.status, 0, `slice ${header.slice}\n${changed.output}`)
+      assert.match(changed.output, /test\/explore\.test\.mjs/)
+      assert.match(changed.output, /test\/kept\.test\.mjs/)
+      const hook = hookGate(directory)
+      assert.notEqual(hook.status, 0, `slice ${header.slice}\n${hook.output}`)
+      assert.match(hook.output, /explore\.test\.mjs/)
+    }
+  })
+})
