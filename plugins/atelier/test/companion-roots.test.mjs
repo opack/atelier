@@ -1,5 +1,5 @@
 import assert from 'node:assert/strict'
-import { mkdirSync, writeFileSync } from 'node:fs'
+import { mkdirSync, symlinkSync, writeFileSync } from 'node:fs'
 import { join } from 'node:path'
 import { describe, it } from 'node:test'
 import { commit, git, makeRepository, pointTo, temporaryDirectory, writeWorkItem } from './helpers.mjs'
@@ -289,5 +289,56 @@ describe('safeguards of the roots (overfit check of slice 2)', () => {
     const reserves = inClient(project, configDir, 'conventions', 'reserves-id', 'FEAT-3')
     assert.equal(reserves.status, 0, reserves.output)
     assert.match(reserves.stdout, /^oui/)
+  })
+})
+
+describe('where the roots may lie (review 1 of slice 2)', () => {
+  it('reconnaît un même compagnon écrit de deux façons par deux remotes [FEAT-52 AC-3]', () => {
+    const configDir = configDirectory()
+    const companion = companionRepository()
+    const link = join(temporaryDirectory('atelier-links-'), 'lien-compagnon')
+    symlinkSync(companion, link)
+    const project = clientWithDecoys({ origin: 'https://github.com/moi/app.git', upstream: 'https://github.com/client/app.git' })
+    writeRegistry(configDir, { 'github.com/moi/app': `${companion}/`, [KEY]: link })
+    assert.equal(statusOf(project, configDir).companionProblem, null)
+  })
+
+  it('demande de lancer Claude à la racine du dépôt quand il l’est dans un sous-dossier [FEAT-52 AC-2, AC-7]', () => {
+    const { configDir, project } = registeredClient()
+    const subdirectory = join(project, 'web')
+    mkdirSync(subdirectory)
+    const status = statusOf(subdirectory, configDir)
+    assert.equal(status.mode, 'companion')
+    assert.ok(status.companionProblem?.includes(project), status.companionProblem)
+    assert.match(status.companionProblem, /racine/)
+    const nextId = inClient(subdirectory, configDir, 'next-id', 'FEAT')
+    assert.equal(nextId.status, 1, nextId.output)
+    assert.ok(nextId.stderr.includes(status.companionProblem), nextId.stderr)
+  })
+
+  it('refuse un compagnon du registre qui contient le projet, y est contenu ou lui est égal [FEAT-52 AC-7]', () => {
+    // A companion holding the project: a client clone made inside the folder of the mission.
+    const outer = companionRepository()
+    const inside = join(outer, 'app')
+    mkdirSync(inside)
+    git(inside, 'init', '-q', '-b', 'main')
+    commit(inside, 'chore: init')
+    git(inside, 'remote', 'add', 'origin', 'https://github.com/client/app.git')
+    // A companion inside the project.
+    const project = clientWithDecoys()
+    const nested = join(project, 'atelier')
+    mkdirSync(join(nested, '.claude'), { recursive: true })
+    git(nested, 'init', '-q', '-b', 'main')
+    writeFileSync(join(nested, '.claude', 'atelier.json'), '{}')
+    commit(nested, 'chore: init')
+    for (const [label, directory, companion] of [['contient', inside, outer], ['contenu', project, nested], ['égal', project, project]]) {
+      const configDir = configDirectory()
+      writeRegistry(configDir, { [KEY]: companion })
+      const status = statusOf(directory, configDir)
+      assert.equal(status.mode, 'companion', label)
+      assert.ok(status.companionProblem?.includes(companion), `${label} : ${status.companionProblem}`)
+      const nextId = inClient(directory, configDir, 'next-id', 'FEAT')
+      assert.equal(nextId.status, 1, `${label} : ${nextId.output}`)
+    }
   })
 })

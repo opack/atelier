@@ -191,6 +191,7 @@ describe('safeguards of the key and the registry (review 1 of slice 1)', () => {
     assert.equal(run.status, 0, run.output)
     assert.deepEqual(readRegistry(configDir), { 'github.com/client/app': companion })
   })
+
   it('résout un chemin relatif depuis la racine logique d’un projet atteint par un lien [FEAT-52 AC-6]', () => {
     const configDir = configDirectory()
     const { project } = nestedProject()

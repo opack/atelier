@@ -1,8 +1,7 @@
 import { spawnSync } from 'node:child_process'
 import { existsSync, mkdirSync, readFileSync, writeFileSync } from 'node:fs'
 import { join } from 'node:path'
-import { atelierBin, commit, git, temporaryDirectory } from './helpers.mjs'
-import { writeWorkItem } from './helpers.mjs'
+import { atelierBin, commit, git, temporaryDirectory, writeWorkItem } from './helpers.mjs'
 
 // Utilities of the companion tests (FEAT-52): a registry kept under a temporary
 // `CLAUDE_CONFIG_DIR`, never the real one of the machine, and client repositories without atelier.
