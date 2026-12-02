@@ -42,3 +42,21 @@ Traitement d'un point, la cellule commence par l'un de ces mots-clés : corrigé
 | RD5. Finitions : commentaire de `remoteKey` limité à l'hôte, double import de `node:fs` dans les tests | `plugins/atelier/lib/companion.mjs:43`, `plugins/atelier/test/companion.test.mjs:3` | corrigé (b1d70ff) pour le commentaire ; import à fusionner à la prochaine réouverture des tests, accord de Didier |
 
 - Bilan de la revue : RB1, RD1, RD3 confirmés réglés ; RD2 repris, RD4, RD5 corrigés avec l'accord de Didier. Idée retenue (Didier) : le message de refus affiche la racine git telle que git la donne (b1d70ff).
+
+## Revue 3 : tranche 1 : 2026-12-02
+- Commit revu : ca3b191
+- Base : 9908034
+- Corrections depuis la revue 2 : b1d70ff, ca3b191
+
+### Bloquant
+| Point | Fichier | Traitement |
+|---|---|---|
+| Aucun | | |
+
+### À discuter
+| Point | Fichier | Traitement |
+|---|---|---|
+| RD6. Résolution logique d'un chemin relatif (RD2) et message de RD4 sans test | `plugins/atelier/lib/cli/companion.mjs:89` | reporté (tranche 2) : test du chemin relatif sous un projet atteint par un lien (`CLAUDE_PROJECT_DIR` logique, cwd physique), à la réouverture des tests de la tranche 2, avec la fusion de l'import en double (RD5) |
+| RD7. Message d'erreur qui cite le compagnon quand c'est la racine du projet qui échoue | `plugins/atelier/lib/cli/companion.mjs:97` | exception acceptée (Didier, 2026-12-02) : le message de Node nomme déjà le vrai chemin, cas rare (droits refusés), rien n'est écrit |
+
+- Bilan de la revue : RD2, RD4, RD5 confirmés réglés ; revue de la tranche 1 validée par Didier.
