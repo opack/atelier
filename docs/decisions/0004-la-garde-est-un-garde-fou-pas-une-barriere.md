@@ -8,7 +8,7 @@
 ## Contexte
 atelier fait respecter sa méthode par deux hooks : avant chaque outil d'édition (`hook-guard`, `PreToolUse` sur `Edit`, `Write`, `MultiEdit`, `NotebookEdit`) et en fin de tour (`hook-gate`, `Stop`). Un agent garde un shell, peut modifier `.claude/settings*.json` et peut lancer la CLI lui-même. Aucune analyse de commande shell n'est fiable : un interdit côté shell serait contourné par une autre écriture de la même commande.
 
-TEC-1 a tranché pendant sa relecture critique (2026-11-19) et l'a écrit dans sa spec (§5 « Limites connues »), repris dans `site/reference/limites.md`.
+TEC-1 a tranché pendant sa relecture critique (2026-11-19) et l'a écrit dans sa spec (§5 « Limites connues »), repris dans `site/reference/limites.md`. Alternatives reconstituées au rattrapage (EPIC-50), sauf celles qu'un chantier cite.
 
 ## Décision
 - La garde doit bloquer les écritures par les outils d'édition (code sans spec signée, tests figés, champs d'état, spec signée sans amendement, chemins sensibles et état d'atelier) et ne doit jamais prétendre bloquer le shell.

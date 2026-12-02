@@ -1,14 +1,14 @@
 # 0013. La signature d'une spec, le verdict de clôture et l'acceptation d'un ADR sont réservés à l'utilisateur
 
 - Date :
-- Décision prise le : 2026-11-20
+- Décision prise le : 2026-12-02
 - Statut : proposée
 - Chantiers d'origine : TEC-3
 
 ## Contexte
 La méthode repose sur trois engagements humains : la signature d'une spec (« elle suffit pour lancer le chantier »), le verdict de clôture (« le chantier livré me convient »), et, depuis EPIC-50, l'acceptation d'un ADR (« cette règle s'impose aux chantiers suivants »). Un agent qui prend lui-même ces décisions vide la méthode : il signerait la spec qu'il vient d'écrire et jugerait le code qu'il vient de produire.
 
-TEC-3 (2026-11-20) a réservé `/atelier:sign` et `/atelier:close` à l'utilisateur et laissé `/atelier:amend` et `/atelier:review` invocables par l'agent, l'accord humain étant exigé à l'intérieur. La spec d'EPIC-50 (§4) étend la règle à l'acceptation des ADR.
+TEC-1 (2026-11-19) a réservé `/atelier:sign` et `/atelier:close` à l'utilisateur (`disable-model-invocation`) ; TEC-3 (2026-11-20) les a gardés réservés et a laissé `/atelier:amend` et `/atelier:review` invocables par l'agent, l'accord humain étant exigé à l'intérieur. La spec d'EPIC-50, signée le 2026-12-02 (§4), étend la règle à l'acceptation des ADR. Alternatives reconstituées au rattrapage (EPIC-50), sauf celles qu'un chantier cite.
 
 ## Décision
 - `/atelier:sign` et `/atelier:close` doivent rester des commandes que seul l'utilisateur lance (`disable-model-invocation: true`).

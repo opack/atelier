@@ -3,12 +3,12 @@
 - Date :
 - Décision prise le : 2026-11-26
 - Statut : proposée
-- Chantiers d'origine : REF-34 (cadrage d'EPIC-14)
+- Chantiers d'origine : REF-34, EPIC-14
 
 ## Contexte
 atelier ne parle que français : templates, titres de sections lus par le code, messages des hooks et de la CLI, skills. Le français y est une grammaire : la CLI analyse « Critères d'acceptation », « Amendements » ou la colonne « Traitement » d'une revue. Le cas réel qui force la question : un projet client en anglais, mené par un utilisateur qui veut échanger en français.
 
-Le 2026-11-25, au cadrage d'EPIC-14, l'utilisateur a tranché : deux langues distinctes, jamais une seule. REF-34 (clos le 2026-11-26) a posé le prérequis : tous les termes des documents lus ou écrits par le code dans un seul vocabulaire, `VOCABULARY` (`lib/vocabulary.mjs`). Le cadre d'EPIC-14 (§4 « Langues ») détaille la mise en œuvre, que ses lots 4 à 6 livrent.
+Le 2026-11-25, au cadrage d'EPIC-14, l'utilisateur a tranché : deux langues distinctes, jamais une seule. REF-34 (clos le 2026-11-26) a posé le prérequis : tous les termes des documents lus ou écrits par le code dans un seul vocabulaire, `VOCABULARY` (`lib/vocabulary.mjs`). Le cadre d'EPIC-14 (§4 « Langues ») détaille la mise en œuvre, que ses lots 4 à 6 livrent. Alternatives reconstituées au rattrapage (EPIC-50), sauf celles qu'un chantier cite.
 
 ## Décision
 - atelier doit distinguer deux langues et ne jamais les confondre en un seul réglage : la langue du projet, celle des fichiers d'atelier, des commits et des PR, réglée dans la configuration commitée ; la langue de l'utilisateur, celle des messages des hooks et de la CLI et des échanges des skills, réglage personnel jamais commité, qui vaut par défaut la langue du projet.

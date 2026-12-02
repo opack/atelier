@@ -8,7 +8,7 @@
 ## Contexte
 Les chantiers vivaient dans `docs/chantiers/`, avec `revue.md`, `bilan.md` et un scope de commit `docs(chantiers)`. Avec deux langues (ADR 0009), il faut décider si ces noms se traduisent. Ce ne sont pas des mots lus par un humain dans une phrase : ce sont des identifiants que le code cherche sur le disque, que git suit dans l'historique, et que les liens du site et des autres chantiers citent.
 
-TEC-39 (clos le 2026-11-28) a renommé les noms en anglais et les a rassemblés dans `FIXED_NAMES` (`lib/common.mjs`), distinct du vocabulaire traduisible.
+TEC-39 (clos le 2026-11-28) a renommé les noms en anglais et les a rassemblés dans `FIXED_NAMES` (`lib/common.mjs`), distinct du vocabulaire traduisible. Alternatives reconstituées au rattrapage (EPIC-50), sauf celles qu'un chantier cite.
 
 ## Décision
 - Les noms des fichiers de chantier (`spec.md`, `plan.md`, `review.md`, `report.md`, `decisions.md`), les dossiers par défaut (`docs/work-items`, `docs/decisions`) et le scope de commit `docs(work-items)` doivent être les mêmes dans toutes les langues ; ils ne doivent jamais passer par `VOCABULARY`.

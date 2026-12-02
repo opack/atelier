@@ -8,11 +8,11 @@
 ## Contexte
 atelier tient des règles qui doivent donner la même réponse à chaque fois : identifiant suivant, complétude d'une spec, signature, phase du TDD, péremption d'une revue, clôture. Elles servent à trois consommateurs : les skills (de la prose lue par l'agent), les hooks (des commandes lancées par Claude Code) et, depuis FEAT-44, le mod du bandeau d'état. Le plugin s'installe par une marketplace GitHub, sans étape de construction ni `npm install`, sur Windows, macOS, Linux et les conteneurs cloud.
 
-TEC-1 a posé la règle (une CLI partagée par les skills et les hooks, logique testée par `node:test`) ; FEAT-44 l'a étendue au mod, qui n'affiche que ce que rend `atelier status --band`.
+TEC-1 a posé la règle (une CLI partagée par les skills et les hooks, logique testée par `node:test`) ; FEAT-44 l'a étendue au mod, qui n'affiche que ce que rend `atelier status --band`. Alternatives reconstituées au rattrapage (EPIC-50), sauf celles qu'un chantier cite.
 
 ## Décision
-- Toute règle d'atelier qui décide (accepter, refuser, calculer un état ou une étape) doit vivre dans la CLI `plugins/atelier/bin/atelier` et ses modules `lib/`, en JavaScript Node sans aucune dépendance.
-- Les skills ne doivent jamais recoder une règle en prose : elles appellent la commande qui la tient et en rapportent la réponse.
+- Toute règle d'atelier qui accepte, refuse ou calcule un état doit être tenue par une commande de la CLI `plugins/atelier/bin/atelier` et ses modules `lib/`, en JavaScript Node sans aucune dépendance.
+- Une skill ne doit jamais être la seule source d'une règle : elle appelle la commande qui la tient, et peut en rappeler l'effet pour guider l'agent.
 - Les hooks ne doivent rien faire d'autre que lancer une commande `atelier hook-*`.
 - Le mod `hooks/band.mjs` ne doit contenir ni import, ni logique d'état, ni texte affiché autre que le séparateur des segments : il affiche la sortie de `atelier status --band`.
 
@@ -26,4 +26,5 @@ TEC-1 a posé la règle (une CLI partagée par les skills et les hooks, logique 
 - Une seule implémentation par règle, testée : `npm test` couvre ce que voient les skills, les hooks et le bandeau.
 - Coût : chaque besoin courant est recodé à la main (lecture de l'en-tête des specs, motifs de chemins, appels à git) ; un parseur maison a des limites qu'une bibliothèque n'aurait pas.
 - Coût : une skill ne peut rien décider de neuf sans une commande de la CLI, donc sans un chantier qui touche le code.
-- Node 20 au moins doit être présent sur la machine ; c'est le prérequis de Claude Code lui-même.
+- Coût : des rappels en prose dans les skills doublent certaines règles de la CLI (base de revue, étape suivante, exemption du SPIKE) et doivent la suivre quand elle change.
+- Coût : atelier impose Node 20 au moins, installé à côté de Claude Code (prérequis documenté sur le site, page d'installation).

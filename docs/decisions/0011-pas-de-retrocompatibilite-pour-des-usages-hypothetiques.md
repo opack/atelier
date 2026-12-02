@@ -12,7 +12,7 @@ Chaque changement de format ou de prérequis pose la même question : garder une
 - TEC-39 : noms de fichiers changés sans lecture de repli des anciens noms ;
 - FEAT-46 : un chantier ouvert sans `branch:` cesse d'être actif, rupture voulue.
 
-À chaque fois, l'argument était le même : aucun projet tiers n'utilise atelier, le seul projet est ce dépôt, et l'utilisateur ne veut ni pollution par l'historique ni correction de cas hypothétiques. EPIC-14 (atelier sur n'importe quel dépôt) va rendre cette condition fausse.
+À chaque fois, l'argument était le même : aucun projet tiers n'utilise atelier, le seul projet est ce dépôt, et l'utilisateur ne veut ni pollution par l'historique ni correction de cas hypothétiques. EPIC-14 (atelier sur n'importe quel dépôt) va rendre cette condition fausse. Alternatives reconstituées au rattrapage (EPIC-50), sauf celles qu'un chantier cite.
 
 ## Décision
 - Tant qu'atelier ne sert à aucun projet réel autre que ce dépôt, un chantier ne doit ajouter ni lecture d'un ancien format, ni repli pour une ancienne version d'un outil, ni compatibilité pour un usage qui n'a pas de cas réel ; il doit documenter la version requise d'un outil plutôt que d'en gérer les anciennes.
