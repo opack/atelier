@@ -286,3 +286,17 @@ describe('frozen tests of a SPIKE before the review of the work item', () => {
     }
   })
 })
+
+describe('close of a SPIKE with a single slice: code removed after the review', () => {
+  it('ne périme pas la revue et ne signale aucun test figé quand le code et un test figé sont ramenés à la base, sans tranches au plan (RD14) [FIX-54 AC-8]', () => {
+    const directory = spikeRepository({ mainFiles: { 'test/kept.test.mjs': KEPT_TEST } })
+    commitFiles(directory, { 'test/explore.test.mjs': 'explore test\n', 'test/kept.test.mjs': `${KEPT_TEST}spike line\n` }, 'test(explore): [SPIKE-20] add failing tests')
+    const testsCommit = git(directory, 'rev-parse', '--short', 'HEAD').trim()
+    commitFiles(directory, { 'src/explore.mjs': 'export const explore = 1\n', 'src/kept.mjs': 'export const kept = 2\n' }, 'feat(explore): [SPIKE-20] explore')
+    setHeader(directory, 'SPIKE-20', { tdd: 'yes', slice: '1', tests_commit: testsCommit, reviewed_commit: headOf(directory) })
+    commitFiles(directory, backToBase, 'chore(explore): [SPIKE-20] remove exploration code')
+    accepted(directory, 'retrait après la revue, tranche unique')
+    const changed = atelierRun(directory, 'tests-changed')
+    assert.equal(changed.status, 0, changed.output)
+  })
+})

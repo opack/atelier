@@ -11,7 +11,7 @@ import { testDrivenPhase } from './tdd.mjs'
 
 // ---------- Close ----------
 
-// An EPIC (no code) and a SPIKE without TDD (its code is never merged, but the work item and its
+// An EPIC (no code) and a SPIKE without TDD (its code is never merged, the work item and its
 // documents are) are closed without a review. A SPIKE in TDD follows the whole process, review
 // included, unless it was led under the model before slices (legacy), which closed a SPIKE without
 // review. An EPIC with an integration branch has a review of the whole assembly, like a work item
@@ -131,8 +131,9 @@ function sliceCloseProblems(workItem) {
 // Why the work item cannot be closed, as a list (empty when it can). `context` = { workItem,
 // reviewFacts (see reviewProblems), uncommittedCode (code files changed and not committed),
 // checksFailure (first failing check as { check }, or null), index (see buildWorkItemIndex, or
-// null when the work item has no relation and is not an EPIC) }. A SPIKE (its code is never merged,
-// but the work item and its documents are) and an EPIC (no code) skip everything related to the review.
+// null when the work item has no relation and is not an EPIC) }. A SPIKE without TDD (its code is never
+// merged, the work item and its documents are) and an EPIC without integration branch (no code) skip
+// everything related to the review; a SPIKE in TDD follows the whole process, review included.
 // `uncommittedError` is the git error met while listing uncommitted files, if any.
 // `reviewUncommitted` is true when review.md has uncommitted changes; the points of `workItem.reviewText`
 // (working copy) must all be treated, a point postponed to a slice included.
