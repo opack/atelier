@@ -114,3 +114,20 @@ Idées du reviewer : `nextAdrNumber` sur une ligne longue ; les deux lots du niv
 | RD13. Tests de fin de tour dans stop-hook-adr.test.mjs alors que stop-hook.test.mjs est loin de 400 lignes | plugins/atelier/test/stop-hook-adr.test.mjs | exception acceptée (Didier, 2026-12-03 : déplacer demanderait de rouvrir les tests figés pour un rangement ; sous-domaine ADR de la fin de tour, consigné dans decisions.md) |
 
 - Bilan de la revue : aucun bloquant, RD10 et RD11 corrigés, RD12 reporté, RD13 accepté.
+
+## Revue 2 : tranche 4 : 2026-12-03
+- Commit revu : 72a2545
+- Base : 22aa1a1 (slice_base)
+- Corrections depuis la revue 1 : 8c644c5
+
+### Bloquant
+| Point | Fichier | Traitement |
+|---|---|---|
+| Aucun | | |
+
+### À discuter
+| Point | Fichier | Traitement |
+|---|---|---|
+| Aucun | | |
+
+- Bilan de la revue : RD10 et RD11 réglés, aucun nouveau point.
