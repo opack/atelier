@@ -83,3 +83,7 @@ Une décision qui dépasse le chantier (choix de lib, convention, architecture) 
 - OD15 écarté : les ADR que FEAT-52 numéroterait dans docs/decisions/ ne sont pas lus (ADR 0011) ; le plan prévoit de prévenir et d'amender FEAT-52.
 - OD16 écarté ici : `today()` est en UTC (partagé avec `sign`) ; suite au bilan.
 - OD17 : message des 1 500 mots tiré de la constante et commentaire raccourci, corrigés ; tests manquants (Date déjà remplie, CRLF, destination existante d'OD14, refus de « Remplace » sous --check) reportés à la tranche 5.
+
+## 2026-12-02 : revue 1 de la tranche 3 (RD4 à RD6)
+- RD4 : les chemins rendus par `adr accept` et `adr reject` se commitent tels quels par `git commit -- <chemins>`, sans `git add` : la CLI marque `--intent-to-add` les chemins non suivis, ceux d'origine avant les déplacements et ceux créés après (racine des ADR, superseded/, adr/rejected/, decisions.md nouveau), toujours après les contrôles. Le skill de la tranche 6 suivra cette séquence, différente de celle des autres skills. Écarté : un `git add` complet par la CLI, qui indexerait le contenu à la place du skill.
+- RD6 : l'ADR remplacé se cherche une fois ; la destination à la racine des ADR n'est plus contrôlée deux fois (doublon de numéro déjà signalé).
