@@ -113,3 +113,20 @@ Traitement d'un point, la cellule commence par l'un de ces mots-clés : corrigé
 | RD17. Le second test d'AC-18 passerait sans que `check-commits` lise les commits | plugins/atelier/test/conventions-commits.test.mjs:249 | corrigé (b11659f) |
 
 - Reports repris : OD4, OD16, RD10 et RD12 réglés dans e14982b.
+
+## Revue 2 : tranche 5 : 2026-12-02
+- Commit revu : 1023866
+- Base : d2b3585 (slice_base)
+- Corrections depuis la revue 1 : b11659f
+
+### Bloquant
+| Point | Fichier | Traitement |
+|---|---|---|
+| Aucun | | |
+
+### À discuter
+| Point | Fichier | Traitement |
+|---|---|---|
+| RD18. Titre de PR : depuis RD16, l'agent remplace lui-même les variables de la ligne rendue, contre la décision « les skills appellent `atelier conventions` » | plugins/atelier/skills/close/SKILL.md:48 | |
+
+- Bilan de la revue : RB1, RD15, RD16 et RD17 réglés ; aucune régression hors RD18.
