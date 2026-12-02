@@ -2,6 +2,7 @@ import { spawnSync } from 'node:child_process'
 import { existsSync, mkdirSync, readFileSync, writeFileSync } from 'node:fs'
 import { join } from 'node:path'
 import { atelierBin, commit, git, temporaryDirectory, writeWorkItem } from './helpers.mjs'
+import { resolve } from 'node:path'
 
 // Utilities of the companion tests (FEAT-52): a registry kept under a temporary
 // `CLAUDE_CONFIG_DIR`, never the real one of the machine, and client repositories without atelier.
@@ -111,4 +112,11 @@ export function hookIn(directory, configDir, hook, input = { cwd: directory }) {
   const env = { ...process.env, CLAUDE_PROJECT_DIR: directory, CLAUDE_CONFIG_DIR: configDir }
   const result = spawnSync(process.execPath, [atelierBin, hook], { cwd: directory, encoding: 'utf8', env, input: JSON.stringify(input) })
   return { status: result.status, stdout: result.stdout ?? '', stderr: result.stderr ?? '' }
+}
+
+// ---------- Slice 4: the working copy ----------
+
+// The exclude file of git shared by the working copies of `directory` (`git rev-parse --git-path info/exclude`).
+export function excludeFileOf(directory) {
+  return resolve(directory, git(directory, 'rev-parse', '--git-path', 'info/exclude').trim())
 }
