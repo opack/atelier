@@ -75,3 +75,23 @@ Traitement d'un point, la cellule commence par l'un de ces mots-clés : corrigé
 | Aucun | | |
 
 - Bilan de la revue : RD8 réglé sans régression ; aucun nouveau point.
+
+## Revue 1 : tranche 4 : 2026-12-02
+- Commit revu : 7df8de8
+- Base : a0b54e6 (slice_base)
+
+### Bloquant
+| Point | Fichier | Traitement |
+|---|---|---|
+| Aucun | | |
+
+### À discuter
+| Point | Fichier | Traitement |
+|---|---|---|
+| RD10. `template process` valide les conventions sans que la spec ni `decisions.md` le disent | plugins/atelier/lib/cli/docs.mjs:12 | corrigé (d3abebf) : entrée dans `decisions.md`, à documenter en tranche 5 |
+| RD11. Le rendu repère les lignes du template par des textes en dur, sans erreur si un repère manque | plugins/atelier/lib/docs.mjs:44 | exception acceptée (Didier : les tests d'AC-13 cassent en CI à toute dérive du template) |
+| RD12. `/atelier:init` ajoute la ligne signalée par `check-process` sans retirer l'ancienne : deux conventions contradictoires dans le CLAUDE.md | plugins/atelier/skills/init/SKILL.md:14 | reporté (tranche 5) |
+| RD13. Imports morts dans `docs.test.mjs`, second import `node:fs` mal placé dans `review.test.mjs` | plugins/atelier/test/docs.test.mjs:6 | exception acceptée (Didier : sans effet à l'exécution ; nettoyage à la prochaine réouverture des tests) |
+| RD14. Erreur de `buildCommitSubject` avalée dans `set-reviewed` et dans le rendu | plugins/atelier/lib/review.mjs:101 | exception acceptée (Didier : cas inatteignable, identifiant et description jamais vides) |
+
+- Bilan de la revue : aucun bloquant ; tranche conforme à AC-12, AC-13 et AC-14 (et aux deux tests AC-3 consignés). OD16 et RD12 à traiter en tranche 5 (`/atelier:init`).
