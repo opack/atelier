@@ -58,3 +58,20 @@ Traitement d'un point, la cellule commence par l'un de ces mots-clés : corrigé
 | RD7. plan.md cite un fichier de tests qui n'a jamais existé | docs/work-items/FEAT-49-sous-agent-planner/plan.md:11 | corrigé (576d47c) |
 
 - Bilan de la revue : aucun bloquant ; AC-6, AC-7, AC-8 tenus ; RD2 réglé ; RD4, RD5, RD7 corrigés, RD6 accepté.
+
+## Revue 2 : tranche 2 : 2026-12-02
+- Commit revu : 102717d
+- Base : 83d3792
+- Corrections depuis la revue 1 : 576d47c
+
+### Bloquant
+| Point | Fichier | Traitement |
+|---|---|---|
+| Aucun | | |
+
+### À discuter
+| Point | Fichier | Traitement |
+|---|---|---|
+| Aucun | | |
+
+- Bilan de la revue : RD4, RD5, RD7 réglés ; aucun point nouveau.
