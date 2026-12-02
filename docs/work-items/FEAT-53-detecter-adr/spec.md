@@ -12,7 +12,7 @@ rel_parent: EPIC-50
 rel_depends_on: TEC-51
 rel_origin: TEC-51/F1, FEAT-49/F1
 slice_tdd: yes
-tests_commit: 6073806
+tests_commit: 
 slice: 3
 slice_base: b4490617a82ceb2bb46c1500c43e729ef052d9bd
 ---
@@ -127,3 +127,4 @@ Questions si manquant : qui peut lire / écrire quoi, et où l'autorisation est-
 - 2026-12-02 : AC-18 étendu à l'ADR qui remplace l'ADR 0010 : le renommage de `docs/decisions` en `docs/adr` (clé `adrDir`) et les nouveaux noms `adr`, `rejected`, `superseded` changent une règle en vigueur, qui ne s'amende pas mais se remplace (Didier, au plan).
 - 2026-12-02 : tests rouverts (gel quitté : 66b0d55) : RD4 et RD5 de la revue 1 de la tranche 3 : commit des chemins d'un ADR jamais commité, lecture de l'ADR 0010 dans superseded/
 - 2026-12-02 : tests regelés : 6073806
+- 2026-12-02 : tests rouverts (gel quitté : 6073806) : RD4 : le test du commit d'un ADR jamais commité dépend de la détection des renommages de git (--no-renames manquant)
