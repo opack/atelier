@@ -57,9 +57,10 @@ export function reviewState(facts) {
 // files changed and not committed), specUncommitted, changedTests (frozen tests changed since
 // tests_commit) }. The points of `workItem.reviewText` (working copy of review.md) must all be treated.
 // `sliceBaseIsAncestor` is false when `slice_base` is no longer an ancestor of HEAD;
-// `sliceCodeFiles` are the code files committed since the start of the current slice, or null
-// when the review is not that of a slice of a work item with several slices.
-export function setReviewedRefusal({ workItem, uncommittedCode, specUncommitted, changedTests, sliceBaseIsAncestor = null, sliceCodeFiles = null }) {
+// `sliceDeliveredFiles` are the files delivered since the start of the current slice (see
+// deliveredFiles), or null when the review is not that of a slice of a work item with several
+// slices; `testDriven` tells whether the slice is in TDD (its tests do not count as delivered).
+export function setReviewedRefusal({ workItem, uncommittedCode, specUncommitted, changedTests, sliceBaseIsAncestor = null, sliceDeliveredFiles = null, testDriven = false }) {
   if (specStatus(workItem?.spec) !== 'signed') {
     return `la spec de ${workItem?.id ?? 'ce chantier'} n’est pas signée.`
   }
@@ -79,8 +80,9 @@ export function setReviewedRefusal({ workItem, uncommittedCode, specUncommitted,
   if (sliceBaseIsAncestor === false) {
     return `le début de la tranche (slice_base : ${workItem.spec.data.slice_base}) n’est plus un ancêtre de HEAD (rebase, historique réécrit). Seul l’utilisateur peut corriger slice_base dans l’en-tête de la spec.`
   }
-  if (sliceCodeFiles && !sliceCodeFiles.length) {
-    return 'tranche vide : aucun code commité depuis le début de la tranche. Implémente-la (/atelier:build) avant de la faire valider.'
+  if (sliceDeliveredFiles && !sliceDeliveredFiles.length) {
+    const tests = testDriven ? ' Les tests ne comptent pas.' : ''
+    return `tranche vide : rien n’a été commité hors du dossier du chantier depuis le début de la tranche.${tests} Implémente-la (/atelier:build) avant de la faire valider.`
   }
   const pointProblems = reviewPointProblems(parseReviewPoints(workItem.reviewText))
   if (pointProblems.length) {

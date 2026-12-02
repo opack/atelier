@@ -10,7 +10,7 @@ Un bug ne doit pas coûter une demi-journée de process. La voie rapide garde l�
 4. **Test de non-régression** qui reproduit le bug, rouge (si TDD).
 5. **Correction**, contrôles verts.
 6. **Revue** par un agent indépendant.
-7. **Bilan court** : cause réelle, correction, autres endroits où le même schéma existe.
+7. **Bilan court** : cause réelle, correction, autres endroits où le même schéma existe, et ses suites (« Aucune. » s’il n’y en a pas).
 
 Objectif : moins de cinq minutes de surcoût par rapport à une correction sans process.
 

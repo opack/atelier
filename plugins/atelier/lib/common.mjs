@@ -42,6 +42,53 @@ export function escapeRegExp(text) {
   return String(text).replace(/[.*+?^${}()|[\]\\]/g, '\\$&')
 }
 
+// The lines of a Markdown text with code blocks and HTML comment blocks blanked out, so that line
+// numbers are kept and an example table in either is not read. As in CommonMark, a fence closes on
+// the same character, at least as long, and a comment block starts with `<!--` at the start of a
+// line and ends with the line holding `-->`: a `<!--` inside a cell does not hide the rows after it.
+export function visibleLines(text) {
+  return scanVisibleLines(text).lines
+}
+
+// Whether the text ends inside an HTML comment block that is never closed (which hides what follows).
+export function hasUnclosedComment(text) {
+  return scanVisibleLines(text).unclosedComment
+}
+
+// Whether the text ends inside a code block that is never closed (which hides what follows).
+export function hasUnclosedCodeBlock(text) {
+  return scanVisibleLines(text).unclosedFence
+}
+
+function scanVisibleLines(text) {
+  let fence = null
+  let comment = false
+  const lines = String(text ?? '').normalize('NFC').split(/\r?\n/).map((line) => {
+    if (comment) {
+      comment = !line.includes('-->')
+      return ''
+    }
+    const marker = /^ {0,3}(`{3,}|~{3,})/.exec(line)?.[1]
+    if (fence) {
+      if (marker && marker[0] === fence[0] && marker.length >= fence.length && !line.trim().slice(marker.length).trim()) {
+        fence = null
+      }
+      return ''
+    }
+    if (marker) {
+      fence = marker
+      return ''
+    }
+    const open = /^ {0,3}<!--/.exec(line)
+    if (open) {
+      comment = !line.slice(open[0].length).includes('-->')
+      return ''
+    }
+    return line
+  })
+  return { lines, unclosedComment: comment, unclosedFence: fence !== null }
+}
+
 // ---------- Front matter ----------
 
 export function parseFrontMatter(text) {

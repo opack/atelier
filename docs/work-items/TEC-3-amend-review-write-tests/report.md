@@ -99,7 +99,7 @@ Premier passage : 5 écarts, tous dus à une erreur du script (`node --test test
 - Clôturer TEC-3 avec la 0.1.1 : on aurait clôturé sans revue le chantier qui la rend obligatoire.
 - Documenter `claude -p` et la CLI par `node` : fragile, et c'est un détail d'implémentation.
 
-## 6. Dette et suites
+## 6. Dette assumée
 - **Exception acceptée** : une erreur git en lisant la spec commitée bloque aussi l'édition d'une spec en brouillon (fail-closed). Le message le dit.
 - `formatStatus` (texte du rappel de début de session) n'est pas testé ; seule la logique derrière l'est.
 - Le rejeu de bout en bout est un script ponctuel, gardé hors du dépôt. Pour couvrir le vrai git en continu, il faudrait en faire un test d'intégration.
@@ -107,7 +107,10 @@ Premier passage : 5 écarts, tous dus à une erreur du script (`node --test test
 - Le `main` local du dépôt est en retard sur `origin/main` : à resynchroniser.
 - La dette de TEC-1 hors périmètre reste ouverte : écritures par le shell, budget du hook de fin, casse sous macOS.
 
-## 7. Verdict de revue
+## 7. Suites
+Aucune.
+
+## 8. Verdict de revue
 Repris de `revue.md` : 4 tours, base `307b77a`, commit revu final `f0ecc01`.
 - **Tour 1** :
   - 2 bloquants corrigés : premier gel non commité ; commit séparé de `set-tdd` en plein amendement ;

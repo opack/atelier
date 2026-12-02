@@ -17,7 +17,7 @@ import { workItemBaseOf } from './integration.mjs'
 import { readPointer, readSpecHeaders } from './pointer.mjs'
 import { workItemIndex, formatRelations, needsIndex, relationsSummary } from './relations.mjs'
 import { reviewSummary } from './review.mjs'
-import { sliceCodeFiles, slicePosition } from './slices.mjs'
+import { sliceDeliveredFiles, slicePosition } from './slices.mjs'
 import { readBypass } from './write-guard.mjs'
 
 // ---------- Status and session start ----------
@@ -126,7 +126,7 @@ function formatStatus(summary, sliceModel) {
   return lines.join('\n')
 }
 
-// Whether code was committed in the current slice, for the next step (see nextStep): in a slice
+// Whether files were delivered (see deliveredFiles) for the next step (see nextStep): in a slice
 // in TDD (effective TDD, see effectiveTdd), since the freeze of its tests, test files excluded;
 // otherwise since `slice_base` or the merge base with the work item's base, tests included. null
 // when it cannot change the next step, or cannot be computed (no base, git error, start of the
@@ -137,7 +137,7 @@ function codeCommittedFact(projectRoot, config, workItem, review, index = null) 
     const testDriven = effectiveTdd(workItem) === 'yes'
     const start = (testDriven ? workItem.spec.data.tests_commit : workItem.spec.data.slice_base) || null
     if (start && !isAncestorOfHead(projectRoot, start)) return null
-    const files = sliceCodeFiles(projectRoot, config, workItem, start, testDriven, index)
+    const files = sliceDeliveredFiles(projectRoot, config, workItem, start, testDriven, index)
     return files === null ? null : files.length > 0
   } catch {
     return null

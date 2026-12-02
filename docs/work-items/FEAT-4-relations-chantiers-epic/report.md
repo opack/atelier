@@ -61,15 +61,18 @@ Pour les utilisateurs du plugin : on ne clôt plus un chantier dont un prérequi
 - **Un `catch` de repli dans le rappel de démarrage et à l'abandon** : il couvrait un cas qu'on n'a pas su provoquer, donc du code non testable.
 - **Normaliser `chantiersDir` dans `loadConfig`** : comportement antérieur à FEAT-4, laissé hors périmètre.
 
-## 6. Dette et suites
-- **Dette connue, laissée en l'état : `chantiersDir` non normalisé.** Avec un `/` final, les motifs `${chantiersDir}/**` deviennent `//**` et ne correspondent plus à rien. La protection de la spec et l'exclusion des documents du chantier sautent alors en silence. Il n'y a pas de chantier pour l'instant : le cas ne se produit qu'avec cette configuration.
-- **Tests tranche par tranche : FEAT-7** (branche `FEAT-7-tdd-par-tranche`), cycle TDD complet par tranche. Ici, les tests figés d'un bloc et un contrôle global ont forcé un commit d'implémentation unique (b4377e7) au lieu des 7 tranches du plan.
+## 6. Dette assumée
 - **Dates de la CLI en UTC (`today()`)** : c'est voulu, pas une dette. Tout le monde partage la même référence, et la conversion en date locale se fait à l'affichage si besoin.
 - **Performance de l'index** (environ 170 ms sous Windows) : à reprendre seulement si une gêne est observée.
 - **Ligne de commande** : rien à prévoir, les requêtes `cat-file` passent par l'entrée standard.
 - **ADR** : `docs/decisions/0001-statut-juge-dans-l-arbre-courant.md` (statut jugé dans l'arbre courant, liens dans toutes les branches), à appliquer à tout futur index (Notion, vue globale).
 
-## 7. Verdict de revue
+## 7. Suites
+- F1 : `chantiersDir` non normalisé. Avec un `/` final, les motifs `${chantiersDir}/**` deviennent `//**` et ne correspondent plus à rien. La protection de la spec et l'exclusion des documents du chantier sautent alors en silence. Il n'y a pas de chantier pour l'instant : le cas ne se produit qu'avec cette configuration.
+- F2 : Tests tranche par tranche : FEAT-7 (branche `FEAT-7-tdd-par-tranche`), cycle TDD complet par tranche. Ici, les tests figés d'un bloc et un contrôle global ont forcé un commit d'implémentation unique (b4377e7) au lieu des 7 tranches du plan.
+  - faite le 2026-11-21 : par FEAT-7
+
+## 8. Verdict de revue
 Quatre tours de revue (base 8309779) :
 - **Tour 1 (b4377e7)** : un bloquant, B1, le hook de démarrage sans test. Test ajouté (99382a0) et `catch` retiré (6f70699). Six points à discuter :
   - D3 corrigé ;

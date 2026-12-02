@@ -1,10 +1,9 @@
-// Code committed by the work item and by its slice in progress, read from git.
+// Files committed by the work item and by its slice in progress, read from git.
 
 import { readFileSync, statSync } from 'node:fs'
 import { join, resolve } from 'node:path'
-import { codeLogArguments, matchesAny, FIXED_NAMES } from '../common.mjs'
-import { reviewCodeFiles } from '../review.mjs'
-import { checkPlanValues, planProblems, sliceState } from '../slices.mjs'
+import { codeLogArguments, toProjectRelativePath, FIXED_NAMES } from '../common.mjs'
+import { checkPlanValues, deliveredFiles, planProblems, sliceState } from '../slices.mjs'
 import { declaredSliceTdd } from '../tdd.mjs'
 import { VOCABULARY } from '../vocabulary.mjs'
 import { findProjectRoot, git, gitObjectExists, gitPaths, isAncestor, requireConfig } from './common.mjs'
@@ -49,18 +48,19 @@ export function refsToExclude(projectRoot, from, baseRefs) {
   return candidates.filter((ref) => gitObjectExists(projectRoot, `${ref}^{commit}`) && !isAncestor(projectRoot, oldest, ref))
 }
 
-// Code files committed since the start of the current slice: `slice_base`, or for the first
+// Files delivered by the current slice, committed since its start: `slice_base`, or for the first
 // slice the merge base with the work item's base (see baseRefOf: the default branch, or the
-// integration branch of its EPIC); null (no check) without one. In TDD, test files do not count:
-// each slice starts with the commit of its tests. Throws when the integration branch cannot be
-// resolved. `index` reuses an index of work items already built.
-export function sliceCodeFiles(projectRoot, config, workItem, sliceBase, testDriven, index = null) {
+// integration branch of its EPIC); null (no check) without one. See deliveredFiles for what counts.
+// Throws when the integration branch cannot be resolved. `index` reuses an index of work items
+// already built.
+export function sliceDeliveredFiles(projectRoot, config, workItem, sliceBase, testDriven, index = null) {
   const integration = integrationBranchOf(projectRoot, config, workItem, index)
   const baseRef = sliceBase ? null : baseRefOf(projectRoot, integration)
   const base = sliceBase ?? (baseRef ? git(projectRoot, ['merge-base', baseRef, 'HEAD']) : null)
   if (!base) return null
-  const files = reviewCodeFiles(codeFilesSince(projectRoot, base, null, integrationRefsOf(integration)), config)
-  return [...new Set(testDriven ? files.filter((file) => !matchesAny(file, config.testPaths, config.ignoreCase)) : files)]
+  const workItemFolder = toProjectRelativePath(projectRoot, workItem.directory)
+  const files = codeFilesSince(projectRoot, base, null, integrationRefsOf(integration))
+  return deliveredFiles(files, { workItemFolder, testDriven, config })
 }
 
 // ---------- check-plan ----------

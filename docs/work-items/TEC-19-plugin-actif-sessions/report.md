@@ -33,11 +33,14 @@ Les sessions Claude Code sur ce dépôt ont désormais le plugin atelier (skills
 - Marketplace de type `directory` pointée sur la copie de travail : chargerait la branche en place ; écartée pour la raison du §3.
 - Hook `SessionStart` qui installerait le plugin : les plugins sont chargés avant les hooks, l'installation ne vaudrait que pour la session suivante.
 
-## 6. Dette et suites
-- V-4 (local) à constater.
+## 6. Dette assumée
 - L'app desktop n'autocomplète pas les commandes `/atelier:*` d'un plugin installé dans le conteneur ; taper la commande complète fonctionne. Limite de l'app, rien à faire côté atelier ; à signaler dans le site si ça gêne.
 
-## 7. Verdict de revue
+## 7. Suites
+- F1 : V-4 (local) à constater.
+  - écartée le 2026-12-01 : plus d’objet, le plugin des sessions vient du script d’installation
+
+## 8. Verdict de revue
 <!-- Repris de revue.md : revues de tranche et du chantier, puis un point par identifiant (RB1, RD1…) avec son traitement final, exceptions acceptées comprises. -->
 Une revue (chantier à tranche unique), commit revu b7059e4, aucun point bloquant ; revue validée par Didier le 2026-11-23 et enregistrée au commit f472003.
 

@@ -23,7 +23,7 @@ import {
 import { requireActiveWorkItem } from './identifiers.mjs'
 import { workItemIndex, needsIndex } from './relations.mjs'
 import { integrationBranchOf, integrationRefsOf } from './integration.mjs'
-import { codeFilesSince, sliceCodeFiles } from './slices.mjs'
+import { codeFilesSince, sliceDeliveredFiles } from './slices.mjs'
 import { updateSpec } from './spec.mjs'
 import { testFilesChangedSince } from './tdd.mjs'
 
@@ -91,10 +91,12 @@ export function commandSetReviewed() {
   const sliceBase = workItem.spec.data.slice_base || null
   const sliceBaseIsAncestor = model === 'sliced' && sliceBase ? isAncestorOfHead(projectRoot, sliceBase) : null
   const index = needsIndex(workItem) ? workItemIndex(projectRoot, config) : null
-  let codeFiles = null
+  const testDriven = effectiveTdd(workItem) === 'yes'
+  let deliveredFiles = null
   try {
-    codeFiles = model === 'sliced' && slice !== 'chantier' && sliceBaseIsAncestor !== false
-      ? sliceCodeFiles(projectRoot, config, workItem, sliceBase, effectiveTdd(workItem) === 'yes', index)
+    deliveredFiles = model === 'sliced' && slice !== 'chantier' && sliceBaseIsAncestor !== false
+      // Counted since the start of the slice (tests excluded in TDD), not since the freeze of the tests.
+      ? sliceDeliveredFiles(projectRoot, config, workItem, sliceBase, testDriven, index)
       : null
   } catch (error) {
     console.error(`Revue non enregistrée : ${error.message}`)
@@ -103,7 +105,8 @@ export function commandSetReviewed() {
   const refusal = setReviewedRefusal({
     workItem,
     sliceBaseIsAncestor,
-    sliceCodeFiles: codeFiles,
+    sliceDeliveredFiles: deliveredFiles,
+    testDriven,
     uncommittedCode: reviewCodeFiles(uncommitted, config),
     specUncommitted: uncommitted.some((file) => samePath(config, file, specPath)),
     changedTests: testDrivenPhase(workItem) === 'implementing'

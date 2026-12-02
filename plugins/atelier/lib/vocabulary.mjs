@@ -107,4 +107,16 @@ export const VOCABULARY = deepFreeze({
     },
     empty: 'Aucun',
   },
+  // Follow-ups of a report: section titles, closing keywords of a follow-up, empty marker.
+  followUps: {
+    section: 'Suites',
+    assumedDebt: 'Dette assumée',
+    debtAndFollowUps: 'Dette et suites',
+    closures: {
+      dismissed: 'écartée',
+      done: 'faite',
+    },
+    dateMarker: 'le',
+    none: 'Aucune.',
+  },
 })

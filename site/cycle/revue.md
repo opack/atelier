@@ -91,7 +91,7 @@ Vous décidez du traitement de chaque point :
 | Une spec fausse ou incomplète | **spec amendée** : [amendement](./amendement) (`/atelier:amend`) |
 | Un écart que vous assumez, ou un point que vous choisissez de ne pas corriger après son bilan | **exception acceptée**, **explicitement** par vous, avec sa raison (le verdict, le cas échéant) |
 | Rien de fondé | **écarté**, avec la raison |
-| Un sujet pour plus tard, ou un chantier séparé | **reporté** : vers un autre chantier, la section « Dette et suites » du bilan, ou une tranche suivante (`reporté (tranche N)`), où il devra être repris et traité |
+| Un sujet pour plus tard, ou un chantier séparé | **reporté** : vers un autre chantier, la section « Suites » du bilan (une suite `Fn`, citable `FIX-22/F1`), ou une tranche suivante (`reporté (tranche N)`), où il devra être repris et traité |
 | Une gravité mal évaluée | **requalifié** (`requalifié (RB4)`), repris sous son nouvel identifiant |
 | Un point devenu caduc | **sans objet** |
 
@@ -123,7 +123,7 @@ Quand chaque point a un traitement, l’agent vous présente le résultat et vou
 
 Puis la spec et `review.md` sont commitées (`docs(work-items): [<ID>] review <tranche>`). Il n’y a pas de commande « tranche suivante » : c’est la validation de la revue qui fait avancer.
 
-La commande refuse sans spec signée, avec du code ou une spec non commités, en TDD si les tests ne sont pas figés ou ont changé depuis leur gel, pour une tranche sans aucun commit de code (« tranche vide »), si le début de la tranche n’est plus un ancêtre de `HEAD` (après un rebase : c’est à vous de corriger `slice_base`), ou si `review.md` a un problème, notamment : un point dont la dernière occurrence n’a pas de traitement, un identifiant présenté deux fois comme nouveau, un `RB` sous « À discuter » (ou l’inverse), une cellule « Point » mal formée (ancien format `B1.`), une ligne `RB…` / `RD…` hors d’un tableau de points, une ligne au nombre de cellules différent de l’en-tête (un `|` non échappé en `\|`), un titre proche de `### Bloquant` dont les points ne seraient pas lus, un `(repris)`, un `(ex-…)` ou un `requalifié` sans renvoi. Un `review.md` aux sections `## Tour …`, antérieur à cette nomenclature, n’est pas contrôlé.
+La commande refuse sans spec signée, avec du code ou une spec non commités, en TDD si les tests ne sont pas figés ou ont changé depuis leur gel, pour une « tranche vide » (rien n’a été commité hors du dossier du chantier depuis le début de la tranche ; en TDD, les tests ne comptent pas), si le début de la tranche n’est plus un ancêtre de `HEAD` (après un rebase : c’est à vous de corriger `slice_base`), ou si `review.md` a un problème, notamment : un point dont la dernière occurrence n’a pas de traitement, un identifiant présenté deux fois comme nouveau, un `RB` sous « À discuter » (ou l’inverse), une cellule « Point » mal formée (ancien format `B1.`), une ligne `RB…` / `RD…` hors d’un tableau de points, une ligne au nombre de cellules différent de l’en-tête (un `|` non échappé en `\|`), un titre proche de `### Bloquant` dont les points ne seraient pas lus, un `(repris)`, un `(ex-…)` ou un `requalifié` sans renvoi. Un `review.md` aux sections `## Tour …`, antérieur à cette nomenclature, n’est pas contrôlé.
 
 ## Une revue qui devient obsolète
 

@@ -67,13 +67,17 @@ Vérifications d'ensemble : `npm test` 256/256 vert ; plugin validé ; site cons
 - Numéros à zéros en tête (`RB02`, RD4) : écarté, les numéros sont fournis par `review-ids`.
 - Champ `problems` dans `review-ids --json` (RD21) : hors spec ; `set-reviewed` attrape tout.
 
-## 6. Dette et suites
-- RD20 : `checkSpec` prend tout `…` d'une section obligatoire pour un texte à compléter (faux positif sur CA-17, CA-18 et l'exemple JSON du §3). Chantier FIX à ouvrir.
-- Une tranche TDD sans critère d'acceptation ne peut pas être figée (`freeze-tests` exige un commit de test) : contourné ici par CA-19. Chantier FIX à ouvrir.
+## 6. Dette assumée
 - Tests non renforcés, signalés à l'utilisateur pendant les vérifications de surapprentissage : OD6, OD10, OD18, OD25, OD31, OD32, OD35, OD40, OD45 (sortie texte de `review-ids`, `closeProblems` sans test core de `revueUncommitted`, CA-11 et CA-19 limités à la présence de mots…).
 - Limite assumée : un `revue.md` qui garde une section `## Tour` échappe au contrôle.
 
-## 7. Verdict de revue
+## 7. Suites
+- F1 : (RD20) `checkSpec` prend tout `…` d'une section obligatoire pour un texte à compléter (faux positif sur CA-17, CA-18 et l'exemple JSON du §3). Chantier FIX à ouvrir.
+  - faite le 2026-11-23 : par FIX-22
+- F2 : Une tranche TDD sans critère d'acceptation ne peut pas être figée (`freeze-tests` exige un commit de test) : contourné ici par CA-19. Chantier FIX à ouvrir.
+  - faite le 2026-11-25 : par FIX-20
+
+## 8. Verdict de revue
 Revues de tranche : tranche 1 (6 revues), tranche 2 (2), tranches 3 et 4 (1 chacune), tranches 5 et 6 (2 chacune) ; revue du chantier : 2 revues, la dernière sans point, sur 474ed91 ; commit revu enregistré : 4a22813.
 
 | Point | Traitement |

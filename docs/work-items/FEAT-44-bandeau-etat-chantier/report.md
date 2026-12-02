@@ -44,13 +44,16 @@ Un bandeau au-dessus de la zone de saisie montre en permanence le chantier actif
 - `$.process.hookEnv()` pour l'environnement des hooks : crée le dossier de données du plugin, et un échec couperait le rafraîchissement.
 - Attendre FEAT-46 avant de clore : c'est FEAT-46, qui change la source du chantier actif, qui adapte le bandeau (choix de Didier).
 
-## 6. Dette et suites
-- F1 (RD15) : éprouver que le bandeau et les hooks lisent le même dossier après `/cd` ou un passage en worktree ; FIX si un écart apparaît.
-- F2 : FEAT-46 (chantier actif par pointeur) adapte le bandeau : plus de chantier « déduit » des commits, source par pointeur ou en-tête, plusieurs candidats ; amender AC-4 et AC-5 dans FEAT-46 ; version 0.15.0.
-- F3 (RD2, OD3) : libellés de phase en double avec `lib/list.mjs`, et mots du bandeau dans la langue de l'utilisateur : catalogue des messages d'EPIC-14.
+## 6. Dette assumée
 - Limite assumée : bandeau absent des fils de Projet de claude.ai (hors de portée du plugin).
 
-## 7. Verdict de revue
+## 7. Suites
+- F1 : (RD15) éprouver que le bandeau et les hooks lisent le même dossier après `/cd` ou un passage en worktree ; FIX si un écart apparaît.
+- F2 : FEAT-46 (chantier actif par pointeur) adapte le bandeau : plus de chantier « déduit » des commits, source par pointeur ou en-tête, plusieurs candidats ; amender AC-4 et AC-5 dans FEAT-46 ; version 0.15.0.
+  - faite le 2026-12-01 : par FEAT-46
+- F3 : (RD2, OD3) libellés de phase en double avec `lib/list.mjs`, et mots du bandeau dans la langue de l'utilisateur : catalogue des messages d'EPIC-14.
+
+## 8. Verdict de revue
 Revues : tranche 1 (2 revues), tranche 2 (2 revues), tranche 3 (3 revues), chantier (2 revues). Aucun bloquant sur tout le chantier.
 
 | Point | Traitement |

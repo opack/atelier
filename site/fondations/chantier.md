@@ -81,7 +81,7 @@ Un chantier en suppose un autre, naît d’un SPIKE ou d’une régression, ou c
 |---|---|---|
 | `rel_parent` | Le chantier appartient à cet EPIC (un seul) | Affiché ; compte pour la clôture de l’EPIC |
 | `rel_depends_on` | Le chantier ne peut être livré qu’après ceux-ci | Affiché avec leur statut ; vérifié à la clôture |
-| `rel_origin` | Le chantier découle de celui-ci (SPIKE, régression, suite d’un bilan) | Trace seule |
+| `rel_origin` | Le chantier découle de celui-ci (SPIKE, régression, suite d’un bilan) | Trace ; une référence `<ID>/Fn` met la suite en cours, puis la ferme quand ce chantier est `done` |
 | `rel_replaces` | Le chantier reprend un chantier abandonné | Trace seule |
 
 ```yaml
@@ -90,7 +90,7 @@ rel_depends_on: FEAT-41, TEC-42
 ```
 
 - **Découverts partout, jugés ici.** atelier trouve les chantiers dans toutes les branches (locales et distantes connues), mais un chantier ne compte comme clos que si son statut clos est **dans la branche courante**, c’est-à-dire fusionné. On ne livre pas un chantier dont le prérequis n’est pas dans la branche, et on ne clôt pas un EPIC pendant qu’un enfant avance ailleurs.
-- **Vérifiés avant signature** : un `rel_parent` ou un `rel_depends_on` doit exister dans l’une des branches ; un seul parent, qui est un EPIC non clos ; ni auto-référence ni cycle. `rel_origin` et `rel_replaces` acceptent les identifiants historiques (`BUG-421`).
+- **Vérifiés avant signature** : un `rel_parent` ou un `rel_depends_on` doit exister dans l’une des branches ; un seul parent, qui est un EPIC non clos ; ni auto-référence ni cycle. Une référence `<ID>/Fn` (`rel_origin`) doit viser une suite existante du bilan de `<ID>` dans la branche courante ; `rel_origin` et `rel_replaces` acceptent les identifiants historiques (`BUG-421`).
 - **Une dépendance abandonnée bloque** la clôture comme une dépendance ouverte : on retire la relation par amendement, ou on dépend du chantier qui la remplace.
 - **Rattachement après coup** : ajouter `rel_parent` à une spec signée passe par un amendement. Un chantier déjà clos ne se rattache pas : l’EPIC le cite dans son contexte.
 - `atelier status` affiche les relations du chantier courant et, pour un EPIC, ses enfants calculés.

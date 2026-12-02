@@ -62,6 +62,14 @@ test('VOCABULARY carries exactly the other keys of the spec, with today\'s value
       markers: { resumed: 'repris', formerly: 'ex-' },
       empty: 'Aucun',
     },
+    followUps: {
+      section: 'Suites',
+      assumedDebt: 'Dette assumée',
+      debtAndFollowUps: 'Dette et suites',
+      dateMarker: 'le',
+      closures: { dismissed: 'écartée', done: 'faite' },
+      none: 'Aucune.',
+    },
   })
 })
 

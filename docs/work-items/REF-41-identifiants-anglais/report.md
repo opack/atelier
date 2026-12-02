@@ -42,14 +42,16 @@ Les 54 identifiants français du code du plugin (`chantier`, `revue`, `bilan`, `
 - TDD pour le renommage : les tests figés auraient interdit de renommer dans `test/`.
 - 0.12.0 : rien ne change pour l'utilisateur.
 
-## 6. Dette et suites
-- F1 : la valeur `"chantier"` de `slice` (front matter, `status --json`) et l'étape `chantier-review` de `list --json` restent des valeurs françaises en dur dans `lib/` (`close.mjs`, `list.mjs`, `slices.mjs`) ; elles relèvent du multilingue d'EPIC-14 (passage par `VOCABULARY` ou valeurs machine anglaises).
-- F2 : la garde ne relève pas un mot collé sans frontière (`mychantier`) ni un chemin entre backticks dont seul un segment intérieur est ancien (`x.revue`) : limites acceptées, aucun cas.
-- F3 : `compare.mjs` affiche une ligne parasite « TAP version 13 » (import de `helpers.mjs`, qui charge `node:test`) : cosmétique, script jetable.
-- F4 : `lib/cli/next-step.mjs` garde `workItem: workItem`, reste mécanique de `chantier: chantier` ; à raccourcir au passage d'un prochain chantier (pas ici : la preuve exigeait l'égalité des jetons).
+## 6. Dette assumée
+- La garde ne relève pas un mot collé sans frontière (`mychantier`) ni un chemin entre backticks dont seul un segment intérieur est ancien (`x.revue`) : limites acceptées, aucun cas.
+- `compare.mjs` affiche une ligne parasite « TAP version 13 » (import de `helpers.mjs`, qui charge `node:test`) : cosmétique, script jetable.
 - Les branches ouvertes qui touchent `lib/` ou `test/` devront rejouer `rename.mjs` après avoir fusionné main (aucune aujourd'hui : EPIC-40 n'a que de la doc).
 
-## 7. Verdict de revue
+## 7. Suites
+- F1 : la valeur `"chantier"` de `slice` (front matter, `status --json`) et l'étape `chantier-review` de `list --json` restent des valeurs françaises en dur dans `lib/` (`close.mjs`, `list.mjs`, `slices.mjs`) ; elles relèvent du multilingue d'EPIC-14 (passage par `VOCABULARY` ou valeurs machine anglaises).
+- F2 : `lib/cli/next-step.mjs` garde `workItem: workItem`, reste mécanique de `chantier: chantier` ; à raccourcir au passage d'un prochain chantier (pas ici : la preuve exigeait l'égalité des jetons).
+
+## 8. Verdict de revue
 Tranche 1 : revues 1 et 2 ; tranche 2 : revues 1 et 2 ; tranche 3 : revues 1 et 2 ; revue du chantier sans point (commit revu b2efacd, revue enregistrée au commit 8bf3fcc).
 
 | Point | Traitement |

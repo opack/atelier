@@ -48,14 +48,18 @@ Cause réelle, confirmée : celle de la spec (confiance forte). Les règles n'ex
 - Des tests « négatifs » (ancienne formulation absente) : fragiles ; la revue suffit.
 - Renforcer les motifs trop faibles (OD8) : rouvrir les tests coûtait un cycle.
 
-## 6. Dette et suites
-- F1 : `agents/overfit-checker.md:19` signale comme « non couverts par les tests » des critères vérifiés hors test, et `skills/close/SKILL.md` demande « le test qui couvre » chaque AC (RD22) : petit FIX pour admettre le moyen hors test.
-- F2 : RD19 reporté à FEAT-43 : `site/cycle/tests.md` et `skills/write-tests/SKILL.md` autorisent le déplacement d'une scission que le gel refuse encore ; FEAT-43 réécrit ces phrases (remarques transmises à son fil, avec l'exemption déjà livrée dans la grille du reviewer et absente de `site/cycle/revue.md`).
-- F3 : à la clôture d'EPIC-17, tenir l'AC-4 dans l'esprit de RD21 (croissance d'un fichier trop long signalée).
-- F4 : motifs faibles de `docs-placement.test.mjs` (OD8) : `/scind/`, `/hors test/` satisfaits par une seule occurrence, exemption du fichier fourre-tout non protégée ; à renforcer à la prochaine réouverture de ces tests.
+## 6. Dette assumée
 - Les specs TEC et REF déjà closes sans `AC-x` restent telles quelles (hors périmètre).
 
-## 7. Verdict de revue
+## 7. Suites
+- F1 : `agents/overfit-checker.md:19` signale comme « non couverts par les tests » des critères vérifiés hors test, et `skills/close/SKILL.md` demande « le test qui couvre » chaque AC (RD22) : petit FIX pour admettre le moyen hors test.
+- F2 : RD19 reporté à FEAT-43 : `site/cycle/tests.md` et `skills/write-tests/SKILL.md` autorisent le déplacement d'une scission que le gel refuse encore ; FEAT-43 réécrit ces phrases (remarques transmises à son fil, avec l'exemption déjà livrée dans la grille du reviewer et absente de `site/cycle/revue.md`).
+  - faite le 2026-11-30 : par FEAT-43
+- F3 : à la clôture d'EPIC-17, tenir l'AC-4 dans l'esprit de RD21 (croissance d'un fichier trop long signalée).
+  - faite le 2026-11-30 : par EPIC-17
+- F4 : motifs faibles de `docs-placement.test.mjs` (OD8) : `/scind/`, `/hors test/` satisfaits par une seule occurrence, exemption du fichier fourre-tout non protégée ; à renforcer à la prochaine réouverture de ces tests.
+
+## 8. Verdict de revue
 Tranche 1 : revue 1 ; tranche 2 : revues 1 et 2 ; tranche 3 : revues 1 et 2 ; revue du chantier (commit revu 2db2cc6, revue enregistrée au commit 70690b7). Vérification de surapprentissage de la tranche 2 : OB1 et OD1 à OD8 (`decisions.md`).
 
 | Point | Traitement |
