@@ -2,15 +2,15 @@
 id: FEAT-52
 type: FEAT
 title: Dépôt compagnon
-status: draft
+status: signed
 tdd: yes
 branch: feat/FEAT-52-depot-compagnon
 created_at: 2026-12-02
 rel_parent: EPIC-14
 rel_depends_on: FEAT-46, FEAT-47
 rel_origin: FEAT-47/F4
-signed_by:
-signed_at:
+signed_by: Opack
+signed_at: 2026-12-02
 ---
 
 # FEAT-52 Dépôt compagnon
