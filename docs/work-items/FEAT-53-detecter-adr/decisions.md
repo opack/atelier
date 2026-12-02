@@ -68,3 +68,18 @@ Une décision qui dépasse le chantier (choix de lib, convention, architecture) 
 - OD8 écarté : titre non contrôlé (saut de ligne, titre en plusieurs arguments) ; Claude passe le titre entre guillemets, l'échec est bruyant et l'acceptation refuse un en-tête cassé.
 - OD9 corrigé : import inutilisé retiré.
 - OD10 reporté (tranche 7) : la ligne ADR de `/atelier:close` pointe vers l'ancien template ; elle disparaît en tranche 7.
+
+## 2026-12-02 : tranche 3, acceptation et rejet des ADR
+- Chemin d'origine d'un ADR jamais commité : avant le déplacement, la CLI le marque `git add --intent-to-add`, pour que les chemins rendus en JSON (anciens emplacements compris, AC-3) soient tous connus de git et que le skill puisse les commiter. Écarté : retirer du JSON les chemins non suivis, contraire à AC-3 ; `git mv`, qui échoue sur un fichier non suivi. Conséquence : la CLI écrit dans l'index, après les contrôles seulement (OD11).
+- Un refus nomme toutes les causes d'un coup ; « Chantiers d'origine » exige une valeur ; un « Remplace » qui n'est pas un numéro à quatre chiffres est refusé comme illisible ; plusieurs fichiers du même numéro dans le dossier adr/ du chantier sont refusés en les nommant.
+- Les mots se comptent hors commentaires (sinon les commentaires du template mangent environ 200 mots).
+- `reject` rend aussi les chemins touchés en JSON et refuse un chantier absent ou clos, un numéro absent, ou une destination existante.
+
+## 2026-12-02 : contrôle de surapprentissage de la tranche 3 (OD11 à OD17)
+- OD11 : voir l'entrée précédente, comportement gardé et consigné.
+- OD12 écarté : une ligne Date absente est insérée avec une ligne vide en trop ; seul un ADR écrit à la main sans Date est concerné, cosmétique.
+- OD13 : l'exception « copie du même chantier » ne vaut que sur les autres branches ; dans l'arbre courant, un doublon du même chantier est refusé, comme le fera close-check (AC-10). Commentaire ajouté.
+- OD14 corrigé : accept et reject refusent avant toute écriture une destination déjà présente (racine des ADR, superseded/, adr/rejected/), pour ne jamais écraser un ADR figé.
+- OD15 écarté : les ADR que FEAT-52 numéroterait dans docs/decisions/ ne sont pas lus (ADR 0011) ; le plan prévoit de prévenir et d'amender FEAT-52.
+- OD16 écarté ici : `today()` est en UTC (partagé avec `sign`) ; suite au bilan.
+- OD17 : message des 1 500 mots tiré de la constante et commentaire raccourci, corrigés ; tests manquants (Date déjà remplie, CRLF, destination existante d'OD14, refus de « Remplace » sous --check) reportés à la tranche 5.
