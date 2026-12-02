@@ -12,7 +12,7 @@ rel_origin: FEAT-47/F4
 signed_by: Opack
 signed_at: 2026-12-02
 slice_tdd: yes
-tests_commit: 
+tests_commit: 53636f6
 slice: 3
 slice_base: fc5bd3b2a15e29e5995298ff117fd7fac1e4537a
 ---
@@ -182,3 +182,4 @@ Questions si manquant : qui peut lire / écrire quoi, et où l'autorisation est-
 - 2026-12-02 : tests rouverts (gel quitté : 360ef5c) : contrôle de surapprentissage de la tranche 3 : OB2 (compagnon inutilisable et dépôt entier), OB3 et OD15 (configuration du compagnon et registre), OD18 (lien symbolique du projet)
 - 2026-12-02 : tests regelés : 8105acc
 - 2026-12-02 : tests rouverts (gel quitté : 8105acc) : relance du contrôle de surapprentissage de la tranche 3 : OD20 (lien symbolique entre le compagnon et le projet)
+- 2026-12-02 : tests regelés : 53636f6
