@@ -55,3 +55,16 @@ Une décision qui dépasse le chantier (choix de lib, convention, architecture) 
 - OD1 : le libellé « Remplace » des relations de chantier reste tiré de `VOCABULARY.adr.fields.supersedes`, avec un commentaire qui assume le partage. Écarté : une clé dédiée dans `VOCABULARY`, parce qu'elle demande de rouvrir les tests figés pour un seul libellé ; les libellés des relations (Parent, Dépendances, Origine, Remplace, Enfants) iront ensemble dans `VOCABULARY`, suite au bilan.
 - OD2 : écarté ici, AC-16 et AC-17 vérifient en revue que la documentation ne cite plus `decisionsDir` (tranches 8 et 9).
 - OD3 : plan aligné sur le journal (clé de `.claude/atelier.json` renommée par Claude, sur l'accord de Didier).
+
+## 2026-12-02 : tranche 2, lecture et création des ADR
+- Inventaire des autres branches : `for-each-ref` puis un `git cat-file --batch` par niveau d'arbre (dossier des ADR, dossiers de chantiers, dossiers `adr/`, puis un lot par niveau de sous-dossier), arbres dédoublonnés par identifiant : le nombre d'appels dépend de la profondeur, pas du nombre de branches (ADR 0001). Écarté : `git ls-tree -r` par branche, contraire à l'ADR 0001. `catFileBatch` déplacé dans `lib/cli/common.mjs` plutôt que dupliqué.
+- Refus « le fichier existe déjà » d'AC-2 (OD7) : impossible par construction (le numéro dépasse tous ceux de l'inventaire, dossier du chantier actif compris) ; gardé en filet, sans test (accord de Didier à la relecture des tests).
+- `adr new` laisse `Date :` vide : la date est celle de l'acceptation (tranche 3).
+
+## 2026-12-02 : contrôle de surapprentissage de la tranche 2 (OD4 à OD10)
+- OD4 et OD5 corrigés : `adr list` avertit sur stderr d'un en-tête illisible en nommant le fichier, et prend le numéro dans le nom du fichier, comme la numérotation. Le cas de l'en-tête illisible sera testé en tranche 3, avec le contrôle de forme.
+- OD6 reporté (tranche 3) : un test qui compte les appels git de l'inventaire (2 puis 10 branches, même compte), sur le code commun à `new` et `accept`.
+- OD7 : voir l'entrée précédente.
+- OD8 écarté : titre non contrôlé (saut de ligne, titre en plusieurs arguments) ; Claude passe le titre entre guillemets, l'échec est bruyant et l'acceptation refuse un en-tête cassé.
+- OD9 corrigé : import inutilisé retiré.
+- OD10 reporté (tranche 7) : la ligne ADR de `/atelier:close` pointe vers l'ancien template ; elle disparaît en tranche 7.
