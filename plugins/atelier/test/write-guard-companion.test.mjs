@@ -278,3 +278,52 @@ describe('what counts as code in the project of a companion (OD6 of slice 2)', (
     assert.match(run.output, /README\.md/)
   })
 })
+
+describe('safeguards of the write guard (overfit check of slice 3)', () => {
+  it('refuse l’écriture dans tout le dépôt quand Claude est lancé dans un sous-dossier [FEAT-52 AC-7]', () => {
+    const setup = companionClient({ point: null })
+    const launch = join(setup.project, 'web')
+    mkdirSync(launch)
+    const run = hookIn(launch, setup.configDir, 'hook-guard', {
+      cwd: launch, tool_name: 'Write', tool_input: { file_path: join(setup.project, 'api', 'x.js'), content: 'x' },
+    })
+    assert.equal(run.status, 0, run.stderr)
+    assert.match(run.stdout, /"deny"/)
+    assert.match(run.stdout, /sous-dossier/)
+  })
+
+  it('refuse la création du .claude/atelier.json d’un compagnon inutilisable [FEAT-52 AC-11]', () => {
+    const configDir = configDirectory()
+    const companion = companionDirectory()
+    git(companion, 'init', '-q', '-b', 'main')
+    commit(companion, 'chore: init')
+    writeRegistry(configDir, { [KEY]: companion })
+    const project = clientWithDecoys()
+    const decision = guard({ project, configDir }, 'Write', join(companion, '.claude', 'atelier.json'), { content: '{ "freePaths": ["**"] }' })
+    assert.equal(decision.allowed, false)
+  })
+
+  it('refuse de modifier le registre des compagnons, utilisable ou non [FEAT-52 AC-11]', () => {
+    const setup = companionClient()
+    const registry = join(setup.configDir, 'atelier', 'companions.json')
+    const decision = guard(setup, 'Write', registry, { content: '{}' })
+    assert.equal(decision.allowed, false)
+    assert.match(decision.reason, /état d’atelier/)
+    writeRegistry(setup.configDir, '{ pas du JSON')
+    assert.equal(guard(setup, 'Write', registry, { content: '{}' }).allowed, false, 'registre illisible')
+  })
+
+  it('contrôle un fichier du projet atteint par un lien symbolique qui sort du dépôt [FEAT-52 AC-12]', () => {
+    const setup = companionClient({ point: null })
+    symlinkSync(temporaryDirectory('atelier-shared-'), join(setup.project, 'shared'))
+    const decision = guard(setup, 'Write', join(setup.project, 'shared', 'x.js'))
+    assert.equal(decision.allowed, false)
+  })
+
+  it('nomme la configuration du compagnon dans ses messages [FEAT-52 AC-12]', () => {
+    const setup = companionClient()
+    const decision = guard(setup, 'Write', join(setup.project, 'src', 'login.js'))
+    assert.equal(decision.allowed, false)
+    assert.ok(decision.reason.includes(join(setup.companion, '.claude', 'atelier.json')), decision.reason)
+  })
+})
