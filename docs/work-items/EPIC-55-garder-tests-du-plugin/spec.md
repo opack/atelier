@@ -9,6 +9,7 @@ integration_branch: no
 created_at: 2026-12-02
 signed_by:
 signed_at:
+rel_origin: TEC-23/F1
 ---
 
 # EPIC-55 Ne garder que les tests du plugin
