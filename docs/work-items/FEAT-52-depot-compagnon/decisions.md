@@ -23,3 +23,17 @@ Une décision qui dépasse le chantier (choix de lib, convention, architecture) 
 - Contexte : choix laissés au plan par la spec (§4).
 - Écarté : une commande unique d'installation, parce que la copie neuve n'a besoin que de `setup`.
 - Conséquence : `register` inscrit la clé de chaque remote du dépôt (alias) ; `commit-docs` ne prend que des chemins du dossier du chantier (modèle d'ADR de FEAT-53).
+
+## 2026-12-02 : registre en objet JSON plat, jamais lu comme vide s'il est cassé (tranche 1)
+- Contexte : forme du registre, que l'utilisateur édite à la main pour retirer une entrée.
+- Écarté : un objet enveloppe (`{ "companions": … }`) ou une liste, parce que la clé seule suffit et que l'objet plat `{ clé: chemin }` est le plus simple à éditer.
+- Conséquence : `parseRegistry` lève une erreur sur un JSON invalide ou une autre forme (plutôt qu'un retour `{ error }`) ; `register` refuse alors sans écrire. Clés des remotes dédoublonnées.
+
+## 2026-12-02 : chemins canoniques pour le compagnon (OB1, OD1, OD3)
+- Contexte : overfit-checker de la tranche 1 : un lien symbolique (macOS `/var` → `/private/var`) contournait le refus d'un compagnon dans le projet ; `register` lisait le dossier courant plutôt que `CLAUDE_PROJECT_DIR` ; `..atelier` passait pour un parent.
+- Écarté : une comparaison de textes de chemins, parce qu'elle laisse écrire dans le dépôt du client sans erreur.
+- Conséquence : `canonicalPath` (realpath de l'ancêtre existant le plus proche, plus le reste) sert aux comparaisons et au chemin écrit dans le registre, et resservira en tranche 2 ; la racine du projet vient de `findProjectRoot`.
+
+## 2026-12-02 : `remoteKey` sans secret dans l'hôte (OD4), `insteadOf` non appliqué (OD2)
+- OD4 : un hôte qui garde `@` ou `:` (mot de passe avec `/` non encodé) donne `null`, pour ne jamais écrire un secret dans le registre.
+- OD2 écarté : appliquer `url.<base>.insteadOf` coûterait un appel git par remote, au-delà de la borne de performance de la spec ; un clone écrit avec un alias d'URL s'enregistre par alias de registre. Limite à documenter dans la page du compagnon (tranche 11).
