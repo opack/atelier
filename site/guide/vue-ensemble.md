@@ -2,7 +2,7 @@
 
 ## Une fois par projet
 
-[Installer atelier](../projet/installation) et écrire un [CLAUDE.md](../projet/claude-md) utile. C’est le socle sur lequel chaque chantier s’appuie.
+[Installer atelier](../projet/installation) et écrire un [CLAUDE.md](../projet/pret-pour-ia) utile. C’est la base sur laquelle chaque chantier s’appuie.
 
 ## À chaque chantier
 

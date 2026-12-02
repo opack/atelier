@@ -10,7 +10,7 @@
 
 atelier travaille sur la **tranche en cours** (`/atelier:status` l’indique : « Tranche 2/3 »). Pour un `SPIKE` sans TDD, hors du découpage en tranches, on peut nommer la tranche : `/atelier:build <tranche>`.
 
-Le code est écrit par le sous-agent `implementer`. Son modèle et son effort se règlent en argument (`/atelier:build opus high`), par option ou par la valeur recommandée : voir [Modes de travail](../agent/modes).
+Le code est écrit par le sous-agent `implementer`. Son modèle et son effort se règlent en argument (`/atelier:build opus high`), par option ou par la valeur recommandée : voir [Les sous-agents](../agent/modes).
 
 ## En TDD : les tests sont figés
 

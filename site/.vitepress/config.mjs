@@ -71,27 +71,18 @@ export default defineConfig({
       {
         text: 'Préparer le projet',
         items: [
+          { text: 'Projet prêt pour l’IA', link: '/projet/pret-pour-ia' },
           { text: 'Installer atelier', link: '/projet/installation' },
-          { text: 'Écrire le CLAUDE.md', link: '/projet/claude-md' },
-          { text: 'Règles, mémoire et décisions', link: '/projet/contexte' },
-          { text: 'Deux niveaux de gouvernance', link: '/projet/gouvernance' },
         ],
       },
       {
         text: 'Travailler avec l’agent',
         items: [
-          { text: 'Modes, modèles et effort', link: '/agent/modes' },
+          { text: 'Les sous-agents', link: '/agent/modes' },
           { text: 'Sessions et worktrees', link: '/agent/sessions' },
           { text: 'Relire du code généré', link: '/agent/revue' },
           { text: 'Ce qui reste humain', link: '/agent/responsabilites' },
-        ],
-      },
-      {
-        text: 'Au-delà du solo',
-        items: [
-          { text: 'En équipe', link: '/equipe/equipe' },
-          { text: 'Chez un client ou en entreprise', link: '/equipe/entreprise' },
-          { text: 'Mesurer', link: '/equipe/mesure' },
+          { text: 'Collaborer', link: '/agent/collaborer' },
         ],
       },
       {

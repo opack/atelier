@@ -10,7 +10,7 @@ Obligatoire pour `FEAT` et `REF`, recommandée pour les gros `TEC`, inutile pour
 /atelier:plan
 ```
 
-La commande confie la conception au sous-agent `planner` (lecture seule ; modèle et effort réglables, voir [Modes de travail](../agent/modes)), qui lit la spec, le journal de décisions et le code concerné. La session présente sa proposition et dialogue avec vous :
+La commande confie la conception au sous-agent `planner` (lecture seule ; modèle et effort réglables, voir [Les sous-agents](../agent/modes)), qui lit la spec, le journal de décisions et le code concerné. La session présente sa proposition et dialogue avec vous :
 
 - **l’approche** recommandée, et s’il existe un vrai choix, deux ou trois options avec leurs compromis ;
 - **les fichiers et couches touchés** ;

@@ -64,4 +64,4 @@ Utilisée par les commandes `/atelier:*` et par les hooks : l’agent la lance p
 | `overfit-checker` | Après le passage au vert | Vérifie que le code résout la spec et ne surapprend pas les tests. Points `OB1`…, `OD1`…. |
 | `reviewer` | À chaque revue, jusqu’à ce que chaque point ait un traitement | Points `RB1`…, `RD1`…, numérotés sur tout le chantier ; reprend un point encore ouvert sous son identifiant. Revue de tranche en huit dimensions, ligne à ligne ; revue du chantier transversale (couverture des AC, cohérence entre tranches, restes, écarts) ; revue d’ensemble d’un EPIC à branche d’intégration (cohérence entre lots, AC globaux, résolutions de conflits). Ne modifie rien. |
 
-Le modèle et l’effort recommandés de chaque sous-agent, et leur ordre de résolution, sont décrits dans [Modes de travail](../agent/modes).
+Le modèle et l’effort recommandés de chaque sous-agent, et leur ordre de résolution, sont décrits dans [Les sous-agents](../agent/modes).
