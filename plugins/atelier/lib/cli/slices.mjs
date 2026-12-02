@@ -38,7 +38,7 @@ export function codeFilesSince(projectRoot, from, fallbackDiffMerges, baseRefs =
 // work item branch merged into it after `from`) would hide them. The first-parent chain from HEAD is
 // the branch's own history, and ancestry is monotone along it: checking its oldest commit after
 // `from` is enough.
-function refsToExclude(projectRoot, from, baseRefs) {
+export function refsToExclude(projectRoot, from, baseRefs) {
   const base = defaultBaseRef(projectRoot)
   const name = base && defaultBranchName(projectRoot, base)
   const candidates = [...new Set([...(base ? [base] : []), ...(name ? [`refs/heads/${name}`] : []), ...baseRefs])]

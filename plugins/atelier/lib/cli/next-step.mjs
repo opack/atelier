@@ -4,6 +4,7 @@ import { readFileSync } from 'node:fs'
 import { join } from 'node:path'
 import { bandLines } from '../band.mjs'
 import { toProjectRelativePath, FIXED_NAMES } from '../common.mjs'
+import { conventionsOf } from '../conventions.mjs'
 import { codeCommittedMatters, nextStep } from '../next-step.mjs'
 import { isOnBranch, unattachedWorkItems } from '../pointer.mjs'
 import { sliceLabel, sliceState } from '../slices.mjs'
@@ -43,6 +44,7 @@ export function commandStatus(options) {
     branch,
     workItemSource: source,
     candidates,
+    conventions: conventionsOf(config),
     workItem: workItem
       ? {
           id: workItem.id,

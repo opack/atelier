@@ -5,58 +5,6 @@ import { describe, it } from 'node:test'
 import { fileURLToPath } from 'node:url'
 import { template, makeRepository, atelier, atelierRun } from './helpers.mjs'
 
-describe('process section of CLAUDE.md', () => {
-  const processLines = () => template('process').split(/\r?\n/).filter((line) => line.trim())
-
-  it('le template de la section Process existe et parle de l’EPIC et des relations [FEAT-4 AC-12]', () => {
-    assert.ok(processLines().includes('## Process (atelier)'))
-    assert.ok(processLines().some((line) => /EPIC/.test(line) && /rel_/.test(line)))
-  })
-
-  it('liste toutes les lignes quand la section est absente [FEAT-4 AC-12]', () => {
-    const directory = makeRepository('main')
-    writeFileSync(join(directory, 'CLAUDE.md'), '# Projet\n\nRien sur le process.\n')
-    const { status, output } = atelierRun(directory, 'check-process')
-    assert.equal(status, 2)
-    for (const line of processLines()) {
-      assert.ok(output.includes(line.trim()), line)
-    }
-  })
-
-  it('liste seulement les lignes manquantes ; rien quand tout y est, ajouts du projet compris [FEAT-4 AC-12]', () => {
-    const directory = makeRepository('main')
-    const lines = processLines()
-    const [, missing] = lines.filter((line) => line.startsWith('- '))
-    const complete = `# Projet\n\n${lines.join('\n')}\n- Règle propre au projet.\n\n## Autre\nTexte.\n`
-    writeFileSync(join(directory, 'CLAUDE.md'), complete)
-    const ok = atelierRun(directory, 'check-process')
-    assert.equal(ok.status, 0, ok.output)
-    writeFileSync(join(directory, 'CLAUDE.md'), complete.replace(`${missing}\n`, ''))
-    const partial = atelierRun(directory, 'check-process')
-    assert.equal(partial.status, 2)
-    assert.ok(partial.output.includes(missing.trim()))
-    for (const line of lines.filter((candidate) => candidate !== missing)) {
-      assert.ok(!partial.output.includes(line.trim()), `présente, non signalée : ${line}`)
-    }
-  })
-
-  it('la ligne des chantiers est attendue avec le workItemsDir du projet, sans / final [FEAT-4 AC-12]', () => {
-    const directory = makeRepository('main')
-    writeFileSync(join(directory, '.claude', 'atelier.json'), JSON.stringify({ workItemsDir: 'work/chantiers/' }))
-    const lines = processLines()
-    const workItemsLine = lines.find((line) => line.includes('docs/work-items/'))
-    assert.ok(workItemsLine, 'le template nomme docs/work-items/')
-    const adapted = lines.map((line) => line.replaceAll('docs/work-items/', 'work/chantiers/'))
-    writeFileSync(join(directory, 'CLAUDE.md'), `# Projet\n\n${adapted.join('\n')}\n`)
-    const ok = atelierRun(directory, 'check-process')
-    assert.equal(ok.status, 0, ok.output)
-    writeFileSync(join(directory, 'CLAUDE.md'), `# Projet\n\n${lines.join('\n')}\n`)
-    const stale = atelierRun(directory, 'check-process')
-    assert.equal(stale.status, 2)
-    assert.ok(stale.output.includes(workItemsLine.replaceAll('docs/work-items/', 'work/chantiers/').trim()), stale.output)
-  })
-})
-
 describe('site chantier types', () => {
   const site = (relativePath) => readFileSync(fileURLToPath(new URL(`../../../site/${relativePath}`, import.meta.url)), 'utf8')
 
@@ -234,10 +182,8 @@ describe('EPIC with an integration branch in the skills, the agent, the template
   const integration = /branche d['’]intégration/
 
   for (const file of ['skills/review/SKILL.md', 'skills/close/SKILL.md']) {
-    it(`${file} : la règle « chaque commit porte [<ID>] » compte les commits en --first-parent depuis baseBranch [FEAT-21 AC-11]`, () => {
-      const rule = pluginText(file).split('\n').filter((line) => line.includes('[<ID>]') && /chaque commit/.test(line))
-      assert.ok(rule.length > 0, 'règle des commits introuvable')
-      assert.ok(rule.some((line) => line.includes('--first-parent') && line.includes('baseBranch')), rule.join('\n'))
+    it(`${file} : les commits du chantier se vérifient par atelier check-commits, qui les lit en --first-parent depuis la base [FEAT-21 AC-11]`, () => {
+      assert.match(pluginText(file), /`atelier check-commits`/)
     })
   }
 

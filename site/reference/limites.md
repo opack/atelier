@@ -73,6 +73,14 @@ Le chantier actif d’une branche vient du pointeur `.atelier/pointer.json` puis
 - **Chantier clos toujours désigné** : un chantier clos reste le chantier actif de sa branche (code bloqué, motif « clos ») jusqu’au prochain `/atelier:use` sur cette branche (ou `/atelier:new`, qui le lance), ou dès qu’un seul chantier ouvert déclare la branche (le repli passe avant).
 - **Renommage de branche** : l’entrée du pointeur et `branch:` gardent l’ancien nom ; relancez `/atelier:use <ID>` sur la branche renommée.
 
+### L’identifiant non réservé
+
+Le commit poussé du brouillon réserve l’identifiant parce que `atelier next-id` le lit, après un `git fetch`, dans les noms de branche et les sujets de commit. Il ne le lit que dans une branche qui porte l’identifiant en tête d’un segment (`feature/FEAT-12-export`, pas `feature/export-FEAT-12`) et dans un sujet conforme au `commitFormat` déclaré, ou entre crochets (`[FEAT-12]`). Avec une branche sans identifiant (branche imposée, `branchFormat` sans `<ID>`) et un `commitFormat` sans `<ID>` ou à `null`, le push ne réserve rien : `/atelier:new` vous prévient (`atelier conventions reserves-id`). Seul le dossier du chantier, une fois fusionné dans une branche que les autres récupèrent, réserve alors le numéro ; un chantier ouvert ailleurs entre-temps peut prendre le même.
+
+### La vérification des commits
+
+`atelier check-commits` ne vérifie rien sans convention de commit (`commitFormat` à `null`). Avec un modèle sans `<ID>`, il vérifie la forme du sujet, pas le chantier qu’il désigne. Sur une branche partagée (`dev`), il accepte l’identifiant de tout chantier dont `branch:` porte la branche, clos ou non : il ne sait pas attribuer chaque commit à son chantier. Il ne lit que les commits du premier parent depuis la base de la revue et ne vérifie pas les fusions, faites avec le message par défaut de git. Un commit non conforme déjà poussé ne se réécrit pas : il reste dans l’historique, couvert par une exception de revue.
+
 ### Les arguments sous PowerShell et cmd
 
 Sous Windows, PowerShell et cmd lancent `atelier` par son lanceur `bin/atelier.cmd`, qui transmet les arguments à Node par l’intermédiaire de cmd. Comme pour tout lanceur `.cmd` (ceux de npm compris), cmd réinterprète au passage :
