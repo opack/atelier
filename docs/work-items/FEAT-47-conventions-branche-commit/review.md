@@ -90,8 +90,26 @@ Traitement d'un point, la cellule commence par l'un de ces mots-clés : corrigé
 |---|---|---|
 | RD10. `template process` valide les conventions sans que la spec ni `decisions.md` le disent | plugins/atelier/lib/cli/docs.mjs:12 | corrigé (d3abebf) : entrée dans `decisions.md`, à documenter en tranche 5 |
 | RD11. Le rendu repère les lignes du template par des textes en dur, sans erreur si un repère manque | plugins/atelier/lib/docs.mjs:44 | exception acceptée (Didier : les tests d'AC-13 cassent en CI à toute dérive du template) |
-| RD12. `/atelier:init` ajoute la ligne signalée par `check-process` sans retirer l'ancienne : deux conventions contradictoires dans le CLAUDE.md | plugins/atelier/skills/init/SKILL.md:14 | reporté (tranche 5) |
+| RD12. `/atelier:init` ajoute la ligne signalée par `check-process` sans retirer l'ancienne : deux conventions contradictoires dans le CLAUDE.md | plugins/atelier/skills/init/SKILL.md:14 | corrigé (e14982b), reporté de la tranche 5 |
 | RD13. Imports morts dans `docs.test.mjs`, second import `node:fs` mal placé dans `review.test.mjs` | plugins/atelier/test/docs.test.mjs:6 | exception acceptée (Didier : sans effet à l'exécution ; nettoyage à la prochaine réouverture des tests) |
 | RD14. Erreur de `buildCommitSubject` avalée dans `set-reviewed` et dans le rendu | plugins/atelier/lib/review.mjs:101 | exception acceptée (Didier : cas inatteignable, identifiant et description jamais vides) |
 
 - Bilan de la revue : aucun bloquant ; tranche conforme à AC-12, AC-13 et AC-14 (et aux deux tests AC-3 consignés). OD16 et RD12 à traiter en tranche 5 (`/atelier:init`).
+
+## Revue 1 : tranche 5 : 2026-12-02
+- Commit revu : cadac6f
+- Base : d2b3585 (slice_base) ; commits de la tranche relus seuls (26c5bda, e14982b, e6b613d), fusions de main (1dd5b20, cadac6f) relues par leurs seules résolutions
+
+### Bloquant
+| Point | Fichier | Traitement |
+|---|---|---|
+| RB1. Le site et le template du bilan présentent encore `[<ID>]` comme obligatoire (fermeture de suite, `/atelier:use`) et citent la règle « chaque commit porte l'identifiant » | site/cycle/cloture.md:29 | |
+
+### À discuter
+| Point | Fichier | Traitement |
+|---|---|---|
+| RD15. Un commit non conforme peut devenir deux points de revue (skill review au §1 et reviewer au point 8), au numéro non réglé | plugins/atelier/skills/review/SKILL.md:26 | |
+| RD16. Titre de PR : `close` compare `conventions.commit` à une valeur par défaut qu'il ne donne pas, règle déjà rendue par la section Process | plugins/atelier/skills/close/SKILL.md:48 | |
+| RD17. Le second test d'AC-18 passerait sans que `check-commits` lise les commits | plugins/atelier/test/conventions-commits.test.mjs:249 | |
+
+- Reports repris : OD4, OD16, RD10 et RD12 réglés dans e14982b.
