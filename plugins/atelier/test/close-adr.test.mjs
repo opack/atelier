@@ -6,6 +6,9 @@ import { closeProblems } from '../lib/close.mjs'
 import { DEFAULT_CONFIG } from '../lib/common.mjs'
 import { atelierRun, commitFiles, signedTec } from './helpers.mjs'
 import { adrRepository, adrText, firstAdrsOf } from './helpers-adr.mjs'
+import { mkdirSync, writeFileSync } from 'node:fs'
+import { join } from 'node:path'
+import { atelierOk, headOf, makeSlicedRepository, reviewTextOf, setHeader, workItemDirectoryOf } from './helpers.mjs'
 
 // Closing a work item with ADRs (FEAT-53): a proposed ADR left in its adr/ folder, a scope line of its
 // decisions.md citing no ADR or one neither accepted nor rejected, two ADR files of the same number.
@@ -154,5 +157,74 @@ describe('ADR 0001 à 0013 de ce dépôt à la clôture', () => {
     const { output } = atelierRun(directory, 'close-check')
     assert.ok(!output.includes('docs/adr/'), output)
     assert.doesNotMatch(output, /ADR|rattrapage|remplacement/, output)
+  })
+})
+
+describe('ADR à la clôture : cas limites (OD25 à OD28)', () => {
+  it('renvoie à /atelier:adr pour un ADR proposé ou une entrée fautive [FEAT-53 AC-10]', () => {
+    const decisionsText = decisions(entry('2026-12-01 : sans numéro', '- Portée : projet'), entry('2026-12-02 : absent', '- Portée : projet, ADR 0099'))
+    const problems = problemsOf({ paths: [`${folder}/0014-x.md`], decisionsText })
+    assert.equal(problems.length, 3, problems.join(' | '))
+    for (const problem of problems) assert.match(problem, /\/atelier:adr/, problem)
+  })
+
+  it("refuse un fichier à la racine du dossier adr/ du chantier qui commence par un numéro sans être un nom d'ADR valide [FEAT-53 AC-10]", () => {
+    for (const name of ['0014-Regle.md', '0014_regle.md', '0014-règle.md', '0014-regle.MD', '0014.md']) {
+      assertNamed(problemsOf({ paths: [`${folder}/${name}`] }), [`${folder}/${name}`], name)
+    }
+    assert.deepEqual(problemsOf({ paths: [`${folder}/notes.md`, `${folder}/.gitkeep`, `${folder}/rejected/0014_regle.md`, 'docs/work-items/FEAT-9-x/adr/0014-Regle.md'] }), [])
+  })
+
+  it('contrôle chaque numéro cité par une ligne de portée, borné à quatre chiffres [FEAT-53 AC-10]', () => {
+    const paths = ['docs/adr/0001-un.md', 'docs/adr/0014-x.md']
+    assertNamed(problemsOf({ paths, decisionsText: decisions(entry('2026-12-01 : deux règles', '- Portée : projet, ADR 0001, ADR 0099')) }), ['2026-12-01 : deux règles', '0099'], 'second numéro')
+    assert.deepEqual(problemsOf({ paths, decisionsText: decisions(entry('2026-12-01 : deux règles', '- Portée : projet, ADR 0001, ADR 0014')) }), [])
+    assertNamed(problemsOf({ paths, decisionsText: decisions(entry('2026-12-01 : cinq chiffres', '- Portée : projet, ADR 00145')) }), ['2026-12-01 : cinq chiffres'], 'ADR 00145 lu comme 0014')
+  })
+
+  it('contrôle une portée « Projet » en majuscule et une ligne de portée placée avant toute entrée [FEAT-53 AC-10]', () => {
+    assertNamed(problemsOf({ decisionsText: decisions(entry('2026-12-01 : majuscule', '- Portée : Projet, ADR 0099')) }), ['2026-12-01 : majuscule', '0099'], 'majuscule')
+    assertNamed(problemsOf({ decisionsText: '# Décisions : FEAT-20 Essai\n\n- Portée : projet, ADR 0098\n' }), ['0098'], 'avant toute entrée')
+  })
+
+  it("s'applique à un EPIC comme à tout chantier [FEAT-53 AC-10]", () => {
+    const epic = { ...signedTec, id: 'EPIC-7', spec: { data: { status: 'signed', type: 'EPIC' } } }
+    const adrFacts = { folder: 'docs/work-items/EPIC-7-x/adr', decisionsText: null, paths: ['docs/work-items/EPIC-7-x/adr/0014-x.md'], config: DEFAULT_CONFIG }
+    const problems = closeProblems({ workItem: epic, reviewFacts: { reviewedCommit: null }, uncommittedCode: [], checksFailure: null, adrFacts })
+    assert.ok(problems.some((problem) => problem.includes('docs/work-items/EPIC-7-x/adr/0014-x.md')), problems.join(' | '))
+  })
+})
+
+describe('atelier close-check : conclusion sur les seuls ADR (OD24)', () => {
+  // FEAT-20 reviewed and ready to close, then `files` written in its adr/ folder, uncommitted.
+  function closableRepository(files) {
+    const directory = makeSlicedRepository({ tdd: 'no' })
+    const workItemDirectory = workItemDirectoryOf(directory, 'FEAT-20')
+    const review = reviewTextOf([{ title: 'Revue : chantier : 2026-11-23', blocking: [['RB1. Point', '`src/a.mjs`', 'corrigé (abc1234)']] }])
+    commitFiles(directory, { 'src/a.mjs': 'code\n', [join(workItemDirectory, 'review.md').slice(directory.length + 1).replace(/\\/g, '/')]: review }, 'feat: a')
+    setHeader(directory, 'FEAT-20', { slice: 'chantier', last_slice: '3', reviewed_commit: headOf(directory) })
+    mkdirSync(join(workItemDirectory, 'adr'), { recursive: true })
+    for (const [name, text] of Object.entries(files)) writeFileSync(join(workItemDirectory, 'adr', name), text)
+    return directory
+  }
+
+  it("renvoie à /atelier:adr puis à close-check, pas à une nouvelle revue, quand seuls des ADR bloquent [FEAT-53 AC-10]", () => {
+    const directory = closableRepository({ '0014-proposee.md': adrText('0014') })
+    const { status, output } = atelierRun(directory, 'close-check')
+    assert.equal(status, 2, output)
+    assert.match(output, /\/atelier:adr/, output)
+    assert.match(output, /atelier close-check/, output)
+    assert.doesNotMatch(output, /\/atelier:review/, output)
+    atelierOk(directory, 'adr', 'reject', '0014')
+    atelierOk(directory, 'close-check')
+  })
+
+  it('renvoie à la revue quand un autre problème que les ADR bloque [FEAT-53 AC-10]', () => {
+    const directory = closableRepository({ '0014-proposee.md': adrText('0014') })
+    writeFileSync(join(directory, 'src/a.mjs'), 'code modifié\n')
+    const { status, output } = atelierRun(directory, 'close-check')
+    assert.equal(status, 2, output)
+    assert.match(output, /\/atelier:review/, output)
+    assert.ok(output.includes('0014-proposee.md'), output)
   })
 })
