@@ -10,7 +10,7 @@ source: discussion avec Didier, 2026-12-02 (site, page Fondations > Types, secti
 signed_by: Opack
 signed_at: 2026-12-02
 slice_tdd: yes
-tests_commit: 6ae982b
+tests_commit: 
 slice: 2
 slice_base: b67d604077cffc4acce07b62ddbed33ec9c18b39
 ---
@@ -92,3 +92,4 @@ Tout autre type garde la règle actuelle : un FEAT qui retire du code revu a une
 ## Amendements
 <!-- Après signature : une entrée datée par modification de la spec. -->
 - 2026-12-02 : ajout d'AC-13 (un SPIKE se clôt sur la branche que déclare son `branch:`) et précision du classement « code et tests » / « autres fichiers » (code = tout fichier hors des chemins non-code de la configuration), pourquoi : à la conception, un SPIKE mené sur la branche par défaut a un diff net vide et la garde ne voyait rien ; et `package.json` passait pour de la configuration alors que c'est du code au sens des chemins non-code.
+- 2026-12-02 : tests rouverts (gel quitté : 6ae982b) : OD8 de la tranche 2 : couvrir OB1, un SPIKE en TDD qui supprime ou annule un test figé avant la revue du chantier reste signalé
