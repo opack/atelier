@@ -12,7 +12,7 @@ rel_parent: EPIC-50
 rel_depends_on: TEC-51
 rel_origin: TEC-51/F1, FEAT-49/F1
 slice_tdd: yes
-tests_commit: 
+tests_commit: c3b3de6
 slice: 5
 slice_base: 7484f00d886ab93f1a32274ba3e4c182b388eebe
 ---
@@ -130,3 +130,4 @@ Questions si manquant : qui peut lire / écrire quoi, et où l'autorisation est-
 - 2026-12-02 : tests rouverts (gel quitté : 6073806) : RD4 : le test du commit d'un ADR jamais commité dépend de la détection des renommages de git (--no-renames manquant)
 - 2026-12-02 : tests regelés : b96072c
 - 2026-12-02 : tests rouverts (gel quitté : 7484f00d886ab93f1a32274ba3e4c182b388eebe) : RD8 de la revue 2 de la tranche 3 : retirer l'import inutilisé de readdirSync dans adr-accept.test.mjs
+- 2026-12-02 : tests regelés : c3b3de6
