@@ -10,11 +10,11 @@ Format `<TYPE>-<numéro>` : `FEAT-412`, `FIX-431`, `TEC-437`.
 
 - Le **compteur est unique par projet**, tous types confondus. `FIX-431` peut suivre `FEAT-430`.
 - Sans identifiant fourni, `/atelier:new` récupère d’abord le remote (`git fetch`), puis prend le numéro suivant le plus grand déjà utilisé, y compris dans l’historique git de toutes les branches (les anciens préfixes comme `FEA-26` ou `BUG-421` comptent).
-- Le commit du brouillon (`docs(work-items): [<ID>] spec draft`), poussé dès l’ouverture, **réserve le numéro** : les autres le voient après leur propre `git fetch`. Un numéro réservé reste pris, même si le chantier est abandonné ou renuméroté.
+- Le commit du brouillon (`docs(work-items): [<ID>] spec draft` avec la convention par défaut), poussé dès l’ouverture, **réserve le numéro** quand sa branche ou son sujet le porte : les autres le voient après leur propre `git fetch` (sinon, voir [L’identifiant non réservé](../reference/limites#l-identifiant-non-reserve)). Un numéro réservé reste pris, même si le chantier est abandonné ou renuméroté.
 
 ## Partout le même identifiant
 
-| Où | Format | Exemple |
+| Où | Format (branche, commits, PR : valeurs par défaut) | Exemple |
 |---|---|---|
 | Dossier | `docs/work-items/<ID>-<slug>/` | `docs/work-items/FIX-431-reconnexion/` |
 | Branche | `<type>/<ID>-<slug>` | `fix/FIX-431-reconnexion` |
@@ -22,18 +22,20 @@ Format `<TYPE>-<numéro>` : `FEAT-412`, `FIX-431`, `TEC-437`.
 | PR | `[<ID>] <titre>` | `[FIX-431] Reconnexion après mise en veille` |
 | Tests | Le nom finit par l’étiquette du critère | `reconnecte après 30 s en arrière-plan [FIX-431 AC-1]` |
 
+Les formats de branche et de commit sont ceux d’atelier quand le projet n’en déclare pas : un projet qui a ses propres règles (`feature/JIRA-123-…`, `JIRA-123: …`) les déclare dans `.claude/atelier.json`, ou n’en déclare aucune (voir [conventions déclarées](../reference/configuration#conventions-de-branche-et-de-commit)). atelier construit alors noms et sujets selon elles, et `atelier check-commits` vérifie les commits du chantier avant la revue et la clôture.
+
 Le type de chantier est indépendant du préfixe de commit : un chantier `TEC` peut produire des commits `fix(ci)` ou `feat(envelopes)`.
 
 Pour parcourir les chantiers du projet sans fouiller `docs/work-items/`, `/atelier:list` les liste (arbre courant et autres branches) avec leur statut et leur étape, et `/atelier:open <ID>` ouvre le dossier d’un chantier de l’arbre courant.
 
 ## Le chantier actif
 
-Le chantier actif est celui que vous avez **rattaché à la branche** avec `/atelier:use <ID>` (ou que `/atelier:new` y a rattaché). atelier ne lit ni le nom de la branche ni les commits : `<type>/<ID>-<slug>` reste une convention recommandée, sans effet sur la reconnaissance du chantier.
+Le chantier actif est celui que vous avez **rattaché à la branche** avec `/atelier:use <ID>` (ou que `/atelier:new` y a rattaché). atelier ne lit ni le nom de la branche ni les commits pour le trouver : la convention de branche, quelle qu’elle soit, est sans effet sur la reconnaissance du chantier.
 
 `atelier use` écrit à deux endroits :
 
 - le **pointeur** `.atelier/pointer.json`, qui associe la branche à l’identifiant. Il est propre à la copie de travail et **jamais versionné** : chaque clone, chaque worktree a le sien ;
-- le champ `branch:` de l’en-tête de la spec, versionné, qui dit sur quelle branche le chantier se mène. La commande l’écrit seule (champ réservé) et vous demande de commiter la spec ; `/atelier:use` le fait pour vous (`docs(work-items): [<ID>] use branch`) et pousse, sauf sur la branche par défaut où le commit reste local.
+- le champ `branch:` de l’en-tête de la spec, versionné, qui dit sur quelle branche le chantier se mène. La commande l’écrit seule (champ réservé) et vous demande de commiter la spec ; `/atelier:use` le fait pour vous (description `use branch`) et pousse, sauf sur la branche par défaut où le commit reste local.
 
 Résolution, dans cet ordre :
 

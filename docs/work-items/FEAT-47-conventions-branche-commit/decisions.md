@@ -79,3 +79,18 @@ Une décision qui dépasse le chantier (choix de lib, convention, architecture) 
 
 ## 2026-12-02 : `template process` valide aussi les conventions (RD10)
 - `atelier template process` rend la section avec les conventions déclarées : il sort en erreur (code 1, clé nommée) sur un modèle refusé, par la même fonction que `check-process`. La liste des commandes qui valident (spec, « Déclarer ») s'étend donc à `template process` ; la tranche 5 le documente.
+
+## 2026-12-02 : tranche 5, dispense des commits de fermeture de suite dans `check-commits`
+- Contexte : fusion de main (FEAT-45, FIX-48) en début de tranche ; review et close s'appuient désormais sur `check-commits` (AC-15), la dispense écrite par FEAT-45 dans leurs consignes doit donc passer dans la commande. Spec amendée (AC-18), avec l'accord de Didier.
+- Pure : `closesFollowUp` (`lib/conventions.mjs`) reconnaît le sujet construit selon le format avec le prefix et le scope des documents (`FIXED_NAMES`), l'identifiant lu à la place de `<ID>` et `close <ce même ID>/F<n>` ; `commandCheckCommits` filtre la liste des non conformes. Écarté : élargir les identifiants acceptés, qui rendrait conforme tout commit de l'autre chantier.
+- La tranche est « TDD : non » : le test AC-18 s'ajoute avec le code, dans `conventions-commits.test.mjs`, sans toucher aux lignes des tranches précédentes. La dispense est retirée des consignes de review, close et du reviewer.
+
+## 2026-12-02 : tranche 5, textes des skills, du reviewer et du site
+- Les skills ne composent plus aucun sujet : un encart « Sujets de commit » en tête de chaque skill qui commite (`new`, `use`, `sign`, `amend`, `plan`, `write-tests`, `build`, `review`, `close`) donne la forme `atelier conventions commit … | git commit -F -` (sujet passé par l'entrée standard, sans interprétation par le shell ; une erreur de la commande laisse le message vide et git n'enregistre rien). Les étapes ne donnent plus que la description (`spec draft`, `sign spec`…). Écarté : `git commit -m "$(atelier conventions commit …)"`, qui repasse par le shell.
+- OD4 vérifié : aucun skill ne lit `conventions.branch` ou `conventions.commit` comme un modèle à substituer. `new` lit seulement si une convention de branche existe (`null` ou non) et s'arrête sur tout autre texte (modèle refusé) ; `close` compare `conventions.commit` à la valeur par défaut pour le titre de PR, et sinon passe par `atelier conventions commit`, qui échoue sur un modèle refusé.
+- OD16 et RD12 : `/atelier:init` copie la section rendue telle quelle, et une ligne de branche ou de commits signalée par `check-process` remplace l'ancienne. RD10 : la liste des commandes qui valident les conventions (site, configuration) inclut `template process`.
+- Version 0.18.0 : main est en 0.16.1 et FEAT-49 prend 0.17.0 ; à revérifier avant la PR.
+
+## 2026-12-02 : test FEAT-21 AC-11 réécrit
+- Contexte : il exigeait dans review et close la règle « chaque commit porte [<ID>] » comptée en `--first-parent` depuis `baseBranch`, que la spec (AC-15) remplace par `atelier check-commits`.
+- Conséquence, avec l'accord de Didier : le test exige l'appel à `atelier check-commits` ; la lecture en premier parent depuis la base est testée par AC-8.

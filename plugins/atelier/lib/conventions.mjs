@@ -160,6 +160,17 @@ export function subjectIdentifier(template, subject) {
   return found && WORK_ITEM_TYPES.includes(found.split('-')[0].toUpperCase()) ? found.toUpperCase() : null
 }
 
+// Whether a subject closes a follow-up of a work item (FEAT-45): the documents commit of that work item
+// with `close <ID>/F<n>` for description (`docs(work-items): [FIX-22] close FIX-22/F1` with the
+// default). `template` is valid and not null.
+export function closesFollowUp(template, subject) {
+  const id = subjectIdentifier(template, subject)
+  const number = id && subject.match(new RegExp(`close ${escapeRegExp(id)}/F(\\d+)`))?.[1]
+  if (!number) return false
+  const built = buildCommitSubject(template, { prefix: FIXED_NAMES.commitPrefix, scope: FIXED_NAMES.commitScope, id, description: `close ${id}/F${number}` })
+  return built.value === subject
+}
+
 // Whether a work item identifier is read by `atelier next-id` for a branch and a commit template
 // (`template` is valid, or null): the branch carries it, or the subject built from the template does.
 // The same functions as next-id decide.

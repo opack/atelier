@@ -221,3 +221,42 @@ describe('atelier check-commits without a base', () => {
     assert.match(result.output, /diverg/i)
   })
 })
+
+describe('atelier check-commits and the commits closing a follow-up of another work item', () => {
+  // FEAT-13 on its branch, carrying commits named after FIX-22, which does not declare the branch.
+  function branchWithClosings(subjects) {
+    const directory = makeRepository('main')
+    git(directory, 'switch', '-q', '-c', 'feat/FEAT-13-export')
+    commitSpec(directory, { id: 'FEAT-13', tdd: 'no' }, 'docs(work-items): [FEAT-13] spec draft')
+    pointTo(directory, 'FEAT-13')
+    for (const subject of subjects) commit(directory, subject)
+    return directory
+  }
+
+  it('ne signale pas la fermeture d’une suite d’un autre chantier, mais ses autres commits et une fermeture au nom d’un autre identifiant [FEAT-47 AC-18]', () => {
+    const directory = branchWithClosings([
+      'docs(work-items): [FIX-22] close FIX-22/F1',
+      'docs(work-items): [FIX-22] spec draft',
+      'docs(work-items): [FIX-22] close FIX-23/F1',
+    ])
+    const result = checkCommits(directory)
+    assert.equal(result.status, 2, result.output)
+    assert.match(result.output, /\[FIX-22\] spec draft/)
+    assert.match(result.output, /\[FIX-22\] close FIX-23\/F1/)
+    assert.doesNotMatch(result.output, /close FIX-22\/F1/)
+  })
+
+  it('reconnaît la fermeture d’une suite selon le format déclaré [FEAT-47 AC-18]', () => {
+    const directory = branchWithClosings(['FIX-22: close FIX-22/F1'])
+    configure(directory, { commitFormat: '<ID>: <description>' })
+    const result = checkCommits(directory)
+    assert.doesNotMatch(result.output, /close FIX-22\/F1/)
+  })
+
+  it('ne dispense pas une fermeture de suite écrite hors du prefix et du scope des documents', () => {
+    const directory = branchWithClosings(['fix(cli): [FIX-22] close FIX-22/F1'])
+    const result = checkCommits(directory)
+    assert.equal(result.status, 2, result.output)
+    assert.match(result.output, /fix\(cli\): \[FIX-22\] close FIX-22\/F1/)
+  })
+})

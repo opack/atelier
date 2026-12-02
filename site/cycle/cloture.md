@@ -58,8 +58,8 @@ Un chantier clos rebloque le code sur sa branche : toute modification ultérieur
 
 ## 5. PR
 
-atelier propose la PR : titre `[<ID>] <titre>`, résumé du bilan, liens vers la spec, la revue et le bilan. Il ne la crée que si vous le demandez.
+atelier propose la PR : titre `[<ID>] <titre>` avec la convention de commit par défaut ; avec un `commitFormat` déclaré, le sujet construit selon lui avec le titre pour description (une fusion par squash en fait le sujet du commit livré) ; avec `null`, le titre seul. Puis le résumé du bilan, liens vers la spec, la revue et le bilan. Il ne la crée que si vous le demandez.
 
 Sa cible est la base du chantier (`baseBranch`). L’enfant d’un EPIC à branche d’intégration vise la branche d’intégration, et sa PR se fusionne par un **commit de fusion**, ni squash ni rebase : ils effaceraient le commit revu. L’EPIC à branche d’intégration se termine par une seule PR qui fusionne la branche d’intégration dans sa base (en général la branche par défaut ; la branche d’intégration du parent pour un sous-EPIC).
 
-Pendant l’EPIC, la branche par défaut avance : on la fusionne dans la branche d’intégration (`git merge`, commit `[<ID de l’EPIC>] merge <branche par défaut>`), **jamais de rebase**. Une fusion sans conflit sur du code laisse la revue d’ensemble à jour ; ses résolutions de conflits la périment, puisque c’est elle qui doit les relire. Elles se font sous [débrayage](./debrayage), levé aussitôt le commit de fusion fait : la branche de l’EPIC reste fermée au code.
+Pendant l’EPIC, la branche par défaut avance : on la fusionne dans la branche d’intégration (`git merge --no-edit`, message par défaut de git), **jamais de rebase**. Une fusion sans conflit sur du code laisse la revue d’ensemble à jour ; ses résolutions de conflits la périment, puisque c’est elle qui doit les relire. Elles se font sous [débrayage](./debrayage), levé aussitôt le commit de fusion fait : la branche de l’EPIC reste fermée au code.

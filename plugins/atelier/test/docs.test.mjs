@@ -182,10 +182,8 @@ describe('EPIC with an integration branch in the skills, the agent, the template
   const integration = /branche d['’]intégration/
 
   for (const file of ['skills/review/SKILL.md', 'skills/close/SKILL.md']) {
-    it(`${file} : la règle « chaque commit porte [<ID>] » compte les commits en --first-parent depuis baseBranch [FEAT-21 AC-11]`, () => {
-      const rule = pluginText(file).split('\n').filter((line) => line.includes('[<ID>]') && /chaque commit/.test(line))
-      assert.ok(rule.length > 0, 'règle des commits introuvable')
-      assert.ok(rule.some((line) => line.includes('--first-parent') && line.includes('baseBranch')), rule.join('\n'))
+    it(`${file} : les commits du chantier se vérifient par atelier check-commits, qui les lit en --first-parent depuis la base [FEAT-21 AC-11]`, () => {
+      assert.match(pluginText(file), /`atelier check-commits`/)
     })
   }
 

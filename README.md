@@ -63,7 +63,7 @@ Une spec signée qui s'avère fausse ou incomplète s'amende (`/atelier:amend`),
 
 Relations entre chantiers, dans l'en-tête de la spec : `rel_parent` (l'EPIC d'appartenance), `rel_depends_on` (prérequis, vérifiés à la clôture), `rel_origin` (trace ; `<ID>/Fn` suit une suite d'un bilan) et `rel_replaces` (trace). Un chantier ne compte comme clos que si son statut clos est fusionné dans la branche courante.
 
-Identifiants : `<TYPE>-<numéro>`, avec un compteur unique par projet (qui continue l'historique existant). Branche `<type>/<ID>-<slug>` (convention recommandée : le code ne la lit plus, le chantier actif est celui que `/atelier:use` a rattaché à la branche), commits `<prefix>(<scope>): [<ID>] …`, PR `[<ID>] <titre>`.
+Identifiants : `<TYPE>-<numéro>`, avec un compteur unique par projet (qui continue l'historique existant). Le chantier actif est celui que `/atelier:use` a rattaché à la branche : atelier ne lit ni le nom de la branche ni les commits pour le trouver. Branches et sujets de commit suivent les conventions que le projet déclare dans `.claude/atelier.json` (`branchFormat`, `commitFormat`, ou `null` pour aucune) ; sans déclaration, celles d'atelier : branche `<type>/<ID>-<slug>`, commits `<prefix>(<scope>): [<ID>] <description>`, PR `[<ID>] <titre>`. `atelier conventions` construit noms et sujets, `atelier check-commits` vérifie les commits du chantier avant la revue et la clôture.
 
 ## Commandes
 

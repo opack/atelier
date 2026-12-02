@@ -4,7 +4,7 @@
 
 import { join } from 'node:path'
 import { FIXED_NAMES, toProjectRelativePath } from '../common.mjs'
-import { buildBranchName, buildCommitSubject, reservesIdentifier, resolveTemplate, subjectConforms } from '../conventions.mjs'
+import { buildBranchName, buildCommitSubject, closesFollowUp, reservesIdentifier, resolveTemplate, subjectConforms } from '../conventions.mjs'
 import { findProjectRoot, git, requireConfig } from './common.mjs'
 import { currentBranch, requireActiveWorkItem } from './identifiers.mjs'
 import { baseRefOf, integrationBranchOf, integrationRefsOf } from './integration.mjs'
@@ -81,7 +81,8 @@ function workItemCommits(projectRoot, workItem, baseRef, integration) {
 
 // Checks the subjects of the commits of the active work item against commitFormat. Exit code: 0
 // without problem (or without convention), 2 with non-conforming commits, 1 when the check cannot be
-// made (refused template, no active work item, unknown or unusable base).
+// made (refused template, no active work item, unknown or unusable base). A commit closing a follow-up
+// of another work item (FEAT-45) is not reported.
 export function commandCheckCommits() {
   const projectRoot = findProjectRoot()
   const config = requireConfig(projectRoot)
@@ -98,7 +99,7 @@ export function commandCheckCommits() {
   }
   if (!baseRef) fail('Branche par défaut inconnue (ni origin/HEAD, ni main, ni master) : les commits du chantier ne peuvent pas être lus.')
   const ids = acceptedIds(projectRoot, config, workItem)
-  const wrong = workItemCommits(projectRoot, workItem, baseRef, integration).filter((commit) => !subjectConforms(template, commit.subject, ids))
+  const wrong = workItemCommits(projectRoot, workItem, baseRef, integration).filter((commit) => !subjectConforms(template, commit.subject, ids) && !closesFollowUp(template, commit.subject))
   if (!wrong.length) return
   console.error(`Commits qui ne suivent pas commitFormat :\n${wrong.map((commit) => `- ${commit.short} ${commit.subject}`).join('\n')}\nFormat attendu : ${template}`)
   process.exit(2)

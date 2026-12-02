@@ -31,6 +31,7 @@ Un EPIC sans l’option n’a pas de revue. Un EPIC à branche d’intégration 
 - Tous les contrôles sont verts (`atelier checks`).
 - En TDD, les tests sont figés et aucun n’a changé depuis leur gel (`atelier tests-changed`).
 - Le travail est commité : la revue porte sur un commit, pas sur un état de travail.
+- Les sujets des commits du chantier suivent la convention de commit du projet (`atelier check-commits`, voir les [conventions déclarées](../reference/configuration#conventions-de-branche-et-de-commit)). Seul le dernier commit, s’il n’est pas poussé, se corrige (`git commit --amend`) : les autres ne se réécrivent jamais, puisque le gel, les tranches et la revue reposent sur eux. Chacun devient un point de revue qui cite ses hashs courts, consigné **exception acceptée** si vous l’acceptez ; la revue et la clôture l’écartent ensuite.
 
 ## 2. Relecture indépendante
 
@@ -97,7 +98,7 @@ Vous décidez du traitement de chaque point :
 
 Une limite documentée plutôt que corrigée se consigne **corrigé**, avec le commit de la documentation. **écarté** reste réservé au point non fondé.
 
-La cellule « Traitement » commence par l’un de ces mots-clés (casse ignorée), suivi du détail libre. Vide, ou sans mot-clé (« À corriger au build »), elle laisse le point ouvert. Un commit qui traite un point le cite après l’identifiant du chantier : `fix(plugin): [TEC-15] RB2 refuse an empty treatment`.
+La cellule « Traitement » commence par l’un de ces mots-clés (casse ignorée), suivi du détail libre. Vide, ou sans mot-clé (« À corriger au build »), elle laisse le point ouvert. Un commit qui traite un point le cite en tête de sa description : `fix(plugin): [TEC-15] RB2 refuse an empty treatment` avec la convention par défaut.
 
 Après des corrections, on relance une **revue**. On continue jusqu’à ce que **chaque point ait un traitement**, les points à discuter compris.
 
@@ -121,7 +122,7 @@ Quand chaque point a un traitement, l’agent vous présente le résultat et vou
 - **dernière tranche** : passe à la revue du chantier (`slice: chantier`) ;
 - **revue du chantier**, chantier à tranche unique ou revue d’ensemble d’un EPIC : écrit le hash complet du commit revu (`reviewed_commit`), celui que la clôture vérifie.
 
-Puis la spec et `review.md` sont commitées (`docs(work-items): [<ID>] review <tranche>`). Il n’y a pas de commande « tranche suivante » : c’est la validation de la revue qui fait avancer.
+Puis la spec et `review.md` sont commitées, avec le sujet qu’indique `set-reviewed`, construit selon la convention de commit (`docs(work-items): [<ID>] review <tranche>` par défaut). Il n’y a pas de commande « tranche suivante » : c’est la validation de la revue qui fait avancer.
 
 La commande refuse sans spec signée, avec du code ou une spec non commités, en TDD si les tests ne sont pas figés ou ont changé depuis leur gel, pour une « tranche vide » (rien n’a été commité hors du dossier du chantier depuis le début de la tranche ; en TDD, les tests ne comptent pas), si le début de la tranche n’est plus un ancêtre de `HEAD` (après un rebase : c’est à vous de corriger `slice_base`), ou si `review.md` a un problème, notamment : un point dont la dernière occurrence n’a pas de traitement, un identifiant présenté deux fois comme nouveau, un `RB` sous « À discuter » (ou l’inverse), une cellule « Point » mal formée (ancien format `B1.`), une ligne `RB…` / `RD…` hors d’un tableau de points, une ligne au nombre de cellules différent de l’en-tête (un `|` non échappé en `\|`), un titre proche de `### Bloquant` dont les points ne seraient pas lus, un `(repris)`, un `(ex-…)` ou un `requalifié` sans renvoi. Un `review.md` aux sections `## Tour …`, antérieur à cette nomenclature, n’est pas contrôlé.
 
