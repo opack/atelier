@@ -106,7 +106,7 @@ function commandSetup() {
   }
   const settingsPath = join(projectRoot, LOCAL_SETTINGS)
   if (gitOutput(projectRoot, ['ls-files', '--error-unmatch', LOCAL_SETTINGS]) !== null) {
-    fail(`${LOCAL_SETTINGS} est versionné : atelier n’y écrit pas. Retire-le de git (git rm --cached) ou configure l’accès au compagnon à la main.`)
+    fail(`${LOCAL_SETTINGS} est versionné par ce dépôt : atelier n’y écrit pas. Donne l’accès au compagnon à chaque session avec \`claude --add-dir ${roots.atelierRoot}\` ou \`/add-dir ${roots.atelierRoot}\`.`)
   }
   let settings = {}
   if (existsSync(settingsPath)) {
