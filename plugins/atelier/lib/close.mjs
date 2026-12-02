@@ -76,7 +76,7 @@ export function spikeDeliveryProblems(delivery, { workItemDirectory, decisionsDi
   const others = outside.filter((file) => matchesAny(file, nonCode, ignoreCase))
   const problems = []
   if (code.length) {
-    problems.push(`Le SPIKE ne livre que ses documents, mais son diff depuis la base ${short} contient du code et des tests à retirer par un commit avant la clôture (ramenés à la base ${short}) : ${code.join(', ')}.`)
+    problems.push(`Le SPIKE ne livre que ses documents, mais son diff depuis la base ${short} contient du code et des tests à retirer par un commit avant la clôture (ramenés à la base) : ${code.join(', ')}.`)
   }
   if (others.length) {
     problems.push(`Fichiers hors du chantier et des ADR dans le diff depuis la base ${short} : ce qu’ils apportent devient une suite Fn du bilan, puis ils sont ramenés à la base (${others.join(', ')}).`)
