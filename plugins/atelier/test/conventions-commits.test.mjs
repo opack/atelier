@@ -250,6 +250,8 @@ describe('atelier check-commits and the commits closing a follow-up of another w
     const directory = branchWithClosings(['FIX-22: close FIX-22/F1'])
     configure(directory, { commitFormat: '<ID>: <description>' })
     const result = checkCommits(directory)
+    assert.equal(result.status, 2, result.output)
+    assert.match(result.output, /\[FEAT-13\] spec draft/)
     assert.doesNotMatch(result.output, /close FIX-22\/F1/)
   })
 
