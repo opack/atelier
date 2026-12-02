@@ -151,3 +151,20 @@ Traitement d'un point, la cellule commence par l'un de ces mots-clés : corrigé
 | RD19. `configFile` importé par un ré-export de `cli/companion-roots.mjs` en plus de son module | `plugins/atelier/lib/cli/companion-roots.mjs:15` | corrigé (02535a6) |
 
 - Bilan de la revue : RD16, RD17, RD18 confirmés réglés ; RD19 corrigé avec l'accord de Didier.
+
+## Revue 3 : tranche 3 : 2026-12-02
+- Commit revu : 3274d5c
+- Base : fc5bd3b
+- Corrections depuis la revue 2 : 02535a6, 3274d5c
+
+### Bloquant
+| Point | Fichier | Traitement |
+|---|---|---|
+| Aucun | | |
+
+### À discuter
+| Point | Fichier | Traitement |
+|---|---|---|
+| Aucun | | |
+
+- Bilan de la revue : RD19 confirmé réglé, sans nouveau point ; revue de la tranche 3 validée par Didier.
