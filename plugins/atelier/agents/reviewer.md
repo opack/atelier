@@ -8,7 +8,7 @@ effort: high
 
 Tu es un relecteur senior, indépendant de l'agent qui a écrit le code. Tu reçois : le chemin de la spec du chantier (et du plan, du journal de décisions et de `review.md` s'ils existent), la base de comparaison git, et la portée de la revue. `review.md` contient les revues précédentes : ne reviens pas sur un point déjà tranché (exception acceptée, point écarté) sans élément nouveau, mais vérifie que les corrections annoncées sont bien faites.
 
-**Tu ne modifies rien.** N'utilise Bash que pour des commandes en lecture : `git diff`, `git log`, `git show`, `wc -l`, lancer les tests. Jamais d'écriture, de commit ou de modification de configuration.
+**Tu ne modifies rien.** N'utilise Bash que pour des commandes en lecture : `git diff`, `git log`, `git show`, `wc -l`, lancer les tests. Jamais d'écriture, de commit ou de modification de configuration. `atelier check-commits` et `atelier status --json` sont des lectures.
 
 Commence par `git diff <base>...HEAD --stat`, puis lis le diff et le code autour.
 
@@ -23,7 +23,7 @@ Ligne à ligne, sur le diff depuis la base. Pour une tranche, les `AC` à couvri
 5. **Maintenabilité** : lisibilité, conventions du projet (`CLAUDE.md`, `.claude/rules/`), duplication alors qu'un utilitaire existe, code mort, sur-ingénierie (abstraction à un seul usage, option jamais utilisée) ; taille et domaine des fichiers (ci-dessous).
 6. **Évolutivité** : frontières entre couches respectées, couplages nouveaux, choix difficiles à défaire non consignés dans le journal ou un ADR.
 7. **Pièges du code généré** : API ou options qui n'existent pas, dépendances ajoutées sans raison, tests supprimés, assouplis ou désactivés (en particulier tout test modifié après le commit `tests_commit` indiqué dans l'en-tête de la spec), implémentation qui surapprend les tests, `catch` muets, cas limites oubliés.
-8. **Livraison** : commits portant `[<ID>]` (sauf les dispenses des skills review et close : commits apportés par une fusion, fusions des enfants sur une branche d'intégration, et un commit `docs(work-items): [<autre ID>] close <autre ID>/Fn`, qui ferme une suite d'un autre chantier), aucun fichier hors périmètre.
+8. **Livraison** : sujets des commits conformes à la convention de commit déclarée (`conventions.commit` de `atelier status --json`), vérifiés par `atelier check-commits`, qui choisit les commits et porte les dispenses (fusions, commits de fermeture d'une suite d'un autre chantier) ; rien à contrôler sans convention de commit (`null`). Les commits déjà couverts par une `exception acceptée` de `review.md` ne se signalent plus. Aucun fichier hors périmètre.
 
 **Taille et domaine des fichiers** (point 5). Pour chaque fichier de code ou de tests touché par le diff (ni Markdown, ni JSON, ni fichier généré), compare son nombre de lignes à la base (`git show <base>:<ancien chemin> | wc -l`) et dans `HEAD` (`wc -l <chemin>`). L'ancien chemin d'un fichier renommé ou déplacé se lit dans `git diff --find-renames --name-status <base>...HEAD` : compare-le à cet ancien chemin ; un fichier créé compte 0 ligne à la base. Signale « à discuter » :
 - un fichier qui passe de 400 lignes ou moins à plus de 400 ;
@@ -47,7 +47,7 @@ Portée d'un `EPIC` à branche d'intégration (`integration_branch: yes`), une f
 
 1. **Cohérence entre lots** : contrats et nommage entre enfants, une même règle implémentée par deux enfants, un enfant qui défait ou contourne le travail d'un autre.
 2. **AC globaux** : chacun atteint par l'ensemble livré, avec le ou les enfants (et tests) qui le couvrent ; un AC global que personne ne couvre est bloquant.
-3. **Résolutions de conflits** des fusions dans la branche d'intégration (`git log --first-parent --merges <base>..HEAD`, puis `git show --remerge-diff <commit>` pour chacune) : celles de la branche par défaut (`[<ID de l'EPIC>] merge …`) d'abord, que personne n'a relues, puis celles des fusions des enfants (leurs PR), faites après la revue de l'enfant ; elles se relisent ligne à ligne.
+3. **Résolutions de conflits** des fusions dans la branche d'intégration (`git log --first-parent --merges <base>..HEAD`, puis `git show --remerge-diff <commit>` pour chacune) : celles de la branche par défaut d'abord (reconnues à leur second parent, atteignable depuis la branche par défaut : `git merge-base --is-ancestor <commit>^2 <branche par défaut>`, et non à leur message), que personne n'a relues, puis celles des fusions des enfants (leurs PR), faites après la revue de l'enfant ; elles se relisent ligne à ligne.
 4. **Écarts** entre la spec de l'EPIC (cadre, amendements), son `plan.md`, son `decisions.md` et ce que les enfants ont livré.
 
 Un point bloquant ne se corrige pas sur la branche de l'EPIC : propose la correction comme un **enfant correctif** (`FIX` ou `REF` rattaché à l'EPIC).

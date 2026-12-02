@@ -7,7 +7,7 @@ import nodePath, { basename } from 'node:path'
 
 export const WORK_ITEM_TYPES = ['FEAT', 'FIX', 'REF', 'TEC', 'SPIKE', 'EPIC']
 
-// Fixed names of the work item files, folders and commit scope: identifiers read by the code, the
+// Fixed names of the work item files, folders and commit prefix and scope: identifiers read by the code, the
 // same in every language. The only place where they are written in lib/.
 export const FIXED_NAMES = Object.freeze({
   spec: 'spec.md',
@@ -17,7 +17,8 @@ export const FIXED_NAMES = Object.freeze({
   decisions: 'decisions.md',
   workItemsDir: 'docs/work-items',
   decisionsDir: 'docs/decisions',
-  commitScope: 'docs(work-items)',
+  commitPrefix: 'docs',
+  commitScope: 'work-items',
 })
 
 export const DEFAULT_CONFIG = {
@@ -25,6 +26,9 @@ export const DEFAULT_CONFIG = {
   decisionsDir: FIXED_NAMES.decisionsDir,
   checks: [],
   checkTimeoutSeconds: 300,
+  // Conventions of branch and commit subject (FEAT-47): templates with variables, null for none.
+  branchFormat: '<type>/<ID>-<slug>',
+  commitFormat: '<prefix>(<scope>): [<ID>] <description>',
   // Paths editable without a signed work item.
   freePaths: ['docs/**', '.claude/**', 'CLAUDE.md', 'README.md', '.gitignore'],
   // Paths never editable by the agent.

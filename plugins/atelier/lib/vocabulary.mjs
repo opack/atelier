@@ -61,6 +61,11 @@ export const VOCABULARY = deepFreeze({
     REF: 'endCriterion',
     EPIC: 'globalCriteria',
   },
+  // Wording of the process section of CLAUDE.md when a convention is declared as null.
+  process: {
+    anyBranch: 'branche au choix',
+    freeCommits: 'sujets de commit libres',
+  },
   amendments: 'Amendements',
   amendmentEntries: {
     reopened: 'tests rouverts',

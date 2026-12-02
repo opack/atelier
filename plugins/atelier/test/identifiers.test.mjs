@@ -144,3 +144,40 @@ describe('Next identifier: where the counter reads identifiers', () => {
     assert.deepEqual(branchNameIdentifiers('feature/JIRA-123'), ['JIRA-123'])
   })
 })
+
+// A repository with atelier installed, `conventions` declared in its configuration, and one empty
+// commit per subject on a branch `wip` whose name carries no identifier.
+function makeWipRepository(conventions, subjects) {
+  const directory = makeRepository('main')
+  writeFileSync(join(directory, '.claude', 'atelier.json'), JSON.stringify({ workItemsDir: 'docs/work-items', ...conventions }))
+  git(directory, 'switch', '-q', '-c', 'wip')
+  subjects.forEach((subject) => commit(directory, subject))
+  return directory
+}
+
+describe('Next identifier: subjects following the declared commitFormat', () => {
+  it('compte l’identifiant d’un sujet conforme au commitFormat déclaré [FEAT-47 AC-11]', () => {
+    const directory = makeWipRepository({ commitFormat: '<ID>: <description>' }, ['FEAT-60: spec draft'])
+    assert.equal(atelier(directory, 'next-id', 'FEAT').trim(), 'FEAT-61')
+  })
+
+  it('compte toujours les identifiants entre crochets avec un commitFormat déclaré [FEAT-47 AC-11]', () => {
+    const directory = makeWipRepository({ commitFormat: '<ID>: <description>' }, ['FEAT-60: spec draft', '[FEAT-70] x'])
+    assert.equal(atelier(directory, 'next-id', 'FEAT').trim(), 'FEAT-71')
+  })
+
+  it('ne compte ni un type étranger à atelier ni un sujet non conforme [FEAT-47 AC-11]', () => {
+    const directory = makeWipRepository({ commitFormat: '<ID>: <description>' }, ['FEAT-60: spec draft', 'JIRA-99: x', 'FEAT-80 x'])
+    assert.equal(atelier(directory, 'next-id', 'FEAT').trim(), 'FEAT-61')
+  })
+
+  it('ne compte que les identifiants entre crochets avec le format par défaut [FEAT-47 AC-11]', () => {
+    const directory = makeWipRepository({}, ['FEAT-60: spec draft', 'feat(cli): [FEAT-20] add'])
+    assert.equal(atelier(directory, 'next-id', 'FEAT').trim(), 'FEAT-21')
+  })
+
+  it('sort en erreur sur un commitFormat refusé, en nommant la clé', () => {
+    const directory = makeWipRepository({ commitFormat: '<ticket>: <description>' }, ['FEAT-60: spec draft'])
+    assert.throws(() => atelier(directory, 'next-id', 'FEAT'), (error) => error.status === 1 && /commitFormat/.test(error.stderr))
+  })
+})

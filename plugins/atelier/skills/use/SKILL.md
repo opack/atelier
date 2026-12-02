@@ -6,6 +6,8 @@ argument-hint: "<ID>"
 # Rattacher un chantier à la branche
 
 > La commande `atelier` est fournie par le plugin. Si elle est introuvable, utilise `node "${CLAUDE_PLUGIN_ROOT}/bin/atelier"`.
+>
+> Sujets de commit : `atelier conventions commit <prefix> <scope> <ID> '<description>'` les construit selon la convention du projet (`commitFormat`) ; ne compose jamais un sujet toi-même. Passe-le à git par l'entrée standard, sans interprétation par le shell : `atelier conventions commit … | git commit -F -`, la description entre apostrophes (une apostrophe s'y écrit `'\''`). Si la commande sort en erreur, git n'enregistre rien (message vide) : rapporte son message. Les commits de documents prennent le prefix `docs` et le scope `work-items`.
 
 Arguments reçus : `$ARGUMENTS`
 
@@ -28,7 +30,7 @@ Avant de commiter, regarde `git diff HEAD -- <dossier du chantier>/spec.md` : si
 
 ```
 git add <dossier du chantier>/spec.md
-git commit -m "docs(work-items): [<ID>] use branch" -- <dossier du chantier>/spec.md
+atelier conventions commit docs work-items <ID> 'use branch' | git commit -F - -- <dossier du chantier>/spec.md
 ```
 
 Le `--` limite le commit à la spec, même si d'autres fichiers étaient déjà dans l'index.

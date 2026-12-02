@@ -100,6 +100,37 @@ Créé par `/atelier:init`, puis modifié **par vous** : l’agent ne peut pas l
 | `freePaths` | `docs/**`, `.claude/**` (sauf `atelier.json`), `CLAUDE.md`, `README.md`, `.gitignore` | Modifiables sans chantier signé. |
 | `sensitivePaths` | `.env`, `.env.*`, `*.pem`, `*.key`, `**/secrets/**` | Jamais modifiables par l’agent. |
 | `testPaths` | `*.test.*`, `*.spec.*`, `*.snap`, `**/__tests__/**`, `**/__snapshots__/**`, `test/**`, `tests/**`, `e2e/**` | Ce qui compte comme test pour le TDD. |
+| `branchFormat` | `<type>/<ID>-<slug>` | Convention de nom de branche d’un chantier (voir ci-dessous). |
+| `commitFormat` | `<prefix>(<scope>): [<ID>] <description>` | Convention de sujet de commit (voir ci-dessous). |
+
+## Conventions de branche et de commit
+
+atelier n’impose pas ses noms de branche ni ses sujets de commit : il applique ceux que le projet déclare. Sans clé, ce sont les siens, et rien ne change.
+
+```json
+{
+  "branchFormat": "feature/<ID>-<slug>",
+  "commitFormat": "<ID>: <description>"
+}
+```
+
+- `branchFormat` : variables `<type>` (type du chantier en minuscules), `<ID>` et `<slug>`.
+- `commitFormat` : variables `<prefix>` (`feat`, `fix`, `docs`…), `<scope>`, `<ID>` et `<description>`. Les commits de documents de chantier prennent le prefix `docs` et le scope `work-items` : `docs(work-items): [FEAT-12] spec draft` avec la valeur par défaut, `FEAT-12: spec draft` avec l’exemple ci-dessus.
+- Clé à `null` : aucune convention. atelier ne crée alors aucune branche de lui-même (`/atelier:new` propose de rester sur la branche courante ou demande un nom) et ne vérifie aucun sujet de commit (il écrit la description seule).
+- Un modèle sans `<ID>` est admis (`feature/<slug>`, `<prefix>: <description>`) ; voir [L’identifiant non réservé](./limites#l-identifiant-non-reserve).
+
+Un modèle est refusé, avec un message qui nomme la clé, la règle enfreinte et les variables possibles, quand :
+
+- ce n’est ni une chaîne non vide ni `null` ;
+- il contient une variable inconnue (`<ticket>`) ou deux variables collées sans texte entre elles (`<ID><description>`) ;
+- `commitFormat` n’a pas `<description>`, ou contient `"`, `` ` ``, `$`, un retour à la ligne, ou un `<` ou un `>` hors d’une variable ;
+- `branchFormat` n’a ni `<ID>` ni `<slug>`, ou son texte hors variables sort de `A-Z a-z 0-9 . _ / -`, ou il contient `..` ou `//`, commence ou finit par `/` ou `.`, ou finit par `.lock`.
+
+Le refus n’a lieu que dans les commandes qui utilisent les conventions (`atelier status`, `atelier conventions`, `atelier check-commits`, `atelier check-process`, `atelier template process`, `atelier set-reviewed`, `atelier next-id`), jamais dans les hooks : une faute dans la configuration ne bloque pas sa correction.
+
+Les skills ne composent aucun nom : `atelier conventions branch` et `atelier conventions commit` les construisent, et `atelier check-commits` vérifie les sujets des commits du chantier avant la revue et la clôture (voir [Commandes](./commandes)). La section « Process (atelier) » du `CLAUDE.md`, rendue par `atelier template process`, cite les conventions déclarées ; après un changement de convention, `/atelier:init` remplace ses lignes de branche et de commits.
+
+La branche d’intégration d’un EPIC (`epic/<ID>-<slug>`) ne suit pas `branchFormat` : atelier calcule ce nom pour trouver la base des enfants.
 
 ## Mise à jour vers 0.11
 
@@ -120,9 +151,18 @@ Le bilan a deux sections, « Dette assumée » (rien à faire) et « Suites » (
 
 Pour suivre les suites d’un bilan déjà clos, répartissez son ancienne section entre les deux nouvelles, avec des identifiants `Fn`. C’est une exception datée au principe du bilan clos : consignez-la dans le journal de décisions du chantier qui fait la migration.
 
+## Mise à jour vers 0.18
+
+Sans `branchFormat` ni `commitFormat`, noms de branche, sujets de commit et titre de PR ne changent pas. Deux différences pourtant :
+
+- les fusions que demandent les skills (branche par défaut ou d’intégration dans une branche) gardent le message par défaut de git, au lieu de `[<ID>] merge <branche>` ;
+- `/atelier:review` et `/atelier:close` vérifient les sujets par `atelier check-commits`, plus strict que la seule présence de `[<ID>]` : un `feat: [FEAT-12] x` sans scope n’est plus conforme. Sur un chantier ouvert avant la mise à jour, un tel commit déjà poussé se consigne en exception de revue.
+
+Pour déclarer vos conventions, ajoutez les clés (voir [Conventions de branche et de commit](#conventions-de-branche-et-de-commit)), puis relancez `/atelier:init` : il remplace les lignes de branche et de commits de la section « Process (atelier) » du `CLAUDE.md`.
+
 ## Modèle et effort des sous-agents
 
-Ce sont des **options du plugin**, réglées par `/plugin configure atelier` et valables pour tous vos projets : elles ne passent pas par `.claude/atelier.json`. Pour chaque sous-agent, une option règle le modèle et une autre l’effort. L’ordre de résolution (argument de la commande, option, valeur recommandée) est décrit dans [Modes de travail](../agent/modes).
+Ce sont des **options du plugin**, réglées par `/plugin configure atelier` et valables pour tous vos projets : elles ne passent pas par `.claude/atelier.json`. Pour chaque sous-agent, une option règle le modèle et une autre l’effort. L’ordre de résolution (argument de la commande, option, valeur recommandée) est décrit dans [Les sous-agents](../agent/modes).
 
 | Option | Valeurs possibles |
 |---|---|
@@ -130,12 +170,14 @@ Ce sont des **options du plugin**, réglées par `/plugin configure atelier` et 
 | `implementer_effort` | `recommandé (…)`, `low`, `medium`, `high`, `xhigh`, `max` |
 | `overfit_checker_model` | `recommandé (…)`, `sonnet`, `opus`, `haiku`, `fable` |
 | `overfit_checker_effort` | `recommandé (…)`, `low`, `medium`, `high`, `xhigh`, `max` |
+| `planner_model` | `recommandé (…)`, `sonnet`, `opus`, `haiku`, `fable` |
+| `planner_effort` | `recommandé (…)`, `low`, `medium`, `high`, `xhigh`, `max` |
 | `reviewer_model` | `recommandé (…)`, `sonnet`, `opus`, `haiku`, `fable` |
 | `reviewer_effort` | `recommandé (…)`, `low`, `medium`, `high`, `xhigh`, `max` |
 | `spec_critic_model` | `recommandé (…)`, `sonnet`, `opus`, `haiku`, `fable` |
 | `spec_critic_effort` | `recommandé (…)`, `low`, `medium`, `high`, `xhigh`, `max` |
 
-Les valeurs recommandées de la version installée sont dans [Modes de travail](../agent/modes). `recommandé (…)` suit toujours celles de la version installée ; la parenthèse montre celle du jour où vous avez enregistré la configuration, et la valeur réellement utilisée est annoncée à chaque lancement. Choisir une autre valeur de la liste la fige.
+Les valeurs recommandées de la version installée sont dans [Les sous-agents](../agent/modes). `recommandé (…)` suit toujours celles de la version installée ; la parenthèse montre celle du jour où vous avez enregistré la configuration, et la valeur réellement utilisée est annoncée à chaque lancement. Choisir une autre valeur de la liste la fige.
 
 Une valeur inconnue est ignorée avec un avertissement : atelier retombe sur la valeur recommandée.
 

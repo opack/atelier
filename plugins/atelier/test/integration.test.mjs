@@ -165,3 +165,12 @@ describe('git reference of an integration branch', () => {
     assert.match(missing.error ?? '', /récupère|pousse/)
   })
 })
+
+describe('divergence of an integration branch', () => {
+  it('le message demande une fusion de la branche distante sans imposer de message de commit [FEAT-47 AC-14]', () => {
+    const { error } = integrationRefChoice({ branch: 'epic/EPIC-1-x', local: true, remote: true, localInRemote: false, remoteInLocal: false })
+    assert.match(error ?? '', /git merge (--no-edit )?origin\/epic\/EPIC-1-x/)
+    assert.match(error ?? '', /jamais un rebase/)
+    assert.doesNotMatch(error ?? '', /avec le message|\[<ID|merge origin\/\S+ »/)
+  })
+})

@@ -1,7 +1,8 @@
 // Review of a work item: code that counts, whether the recorded review still covers it, set-reviewed.
 // Pure functions: no access to the disk, git or the environment.
 
-import { matchesAny, nonCodePaths, specStatus, FIXED_NAMES } from './common.mjs'
+import { matchesAny, nonCodePaths, specStatus, DEFAULT_CONFIG, FIXED_NAMES } from './common.mjs'
+import { buildCommitSubject } from './conventions.mjs'
 import { parseReviewPoints, reviewPointProblems } from './review-points.mjs'
 import { planSlices, sliceState } from './slices.mjs'
 import { declaredSliceTdd, testDrivenPhase } from './tdd.mjs'
@@ -93,10 +94,14 @@ export function setReviewedRefusal({ workItem, uncommittedCode, specUncommitted,
 // What `atelier set-reviewed` writes at `head` (full hash), and what it says. A validated slice
 // review moves to the next slice, or to the review of the whole work item after the last one;
 // the review of the whole work item, or of a work item with a single slice, records
-// `reviewed_commit`.
-export function setReviewedUpdate(workItem, head) {
+// `reviewed_commit`. The commit subject it suggests follows `commitFormat` (valid template, or null).
+export function setReviewedUpdate(workItem, head, commitFormat = DEFAULT_CONFIG.commitFormat) {
   const { model, slice, sliceCount } = sliceState(workItem)
-  const commitHint = (label) => `Commite la spec et ${FIXED_NAMES.review} : ${FIXED_NAMES.commitScope}: [${workItem.id}] review ${label}`
+  const commitHint = (label) => {
+    const description = `review ${label}`.trimEnd()
+    const built = buildCommitSubject(commitFormat, { prefix: FIXED_NAMES.commitPrefix, scope: FIXED_NAMES.commitScope, id: workItem.id, description })
+    return `Commite la spec et ${FIXED_NAMES.review} : ${built.value ?? description}`
+  }
   if (model === 'sliced' && slice !== 'chantier') {
     if (slice < sliceCount) {
       // The TDD declared by the plan for the next slice applies; undeclared, the work item's.

@@ -13,14 +13,14 @@
 /atelier:new [type] [description, lien Notion ou Sentry]
 ```
 
-1. atelier choisit l’identifiant (après un `git fetch`, sauf si vous le fournissez), crée la branche et le dossier, copie le template du type. Vous pouvez aussi rester sur la branche courante (par exemple une branche imposée par l’environnement) : il ne crée alors pas de branche.
-2. **Rattachement** : `atelier use <ID>` rattache le chantier à la branche courante (pointeur local et `branch:` dans la spec). Pour rattacher plus tard un chantier existant, ou le changer de branche : `/atelier:use <ID>`, qui commite la spec (`docs(work-items): [<ID>] use branch`) et la pousse.
+1. atelier choisit l’identifiant (après un `git fetch`, sauf si vous le fournissez), puis la branche : hors de la branche par défaut, il vous propose de **rester sur la branche courante** (par exemple une branche imposée par l’environnement) ou d’en **créer une** nommée selon la convention de branche du projet (`atelier conventions branch`, voir les [conventions déclarées](../reference/configuration#conventions-de-branche-et-de-commit)). Depuis la branche par défaut, il crée toujours la branche ; sans convention de branche, il vous demande son nom. Puis il crée le dossier et copie le template du type.
+2. **Rattachement** : `atelier use <ID>` rattache le chantier à la branche courante (pointeur local et `branch:` dans la spec). Pour rattacher plus tard un chantier existant, ou le changer de branche : `/atelier:use <ID>`, qui commite la spec (description `use branch`) et la pousse.
 3. Il exploite d’abord vos sources : brouillon, trace Sentry, code existant.
 4. Il remplit ce qu’il peut **sans rien inventer**, et ne vous interroge que sur les manques.
 5. Il vous demande si le chantier se fait en **TDD**.
 6. atelier propose les suites ouvertes proches du sujet (`atelier follow-ups` ; `/atelier:follow-ups` les liste à tout moment) ; si vous en retenez une, `rel_origin: <ID>/Fn`.
 7. `atelier check-spec` vérifie la complétude.
-8. **Commit du brouillon** : la spec est commitée seule (`docs(work-items): [<ID>] spec draft`) puis poussée, sauf si vous refusez le push. Jamais sur la branche par défaut. Le brouillon ne se perd pas avec la session, et le commit poussé **réserve l’identifiant** : après un `git fetch`, `atelier next-id` le voit, quel que soit le nom de la branche distante. Chaque retouche du brouillon est commitée et poussée de la même façon.
+8. **Commit du brouillon** : la spec est commitée seule (`docs(work-items): [<ID>] spec draft` avec la convention par défaut) puis poussée, sauf si vous refusez le push. Jamais sur la branche par défaut. Le brouillon ne se perd pas avec la session, et le commit poussé **réserve l’identifiant** dès que sa branche ou son sujet le porte : après un `git fetch`, `atelier next-id` le voit. Quand ni l’un ni l’autre ne le porte (`atelier conventions reserves-id`), atelier vous prévient : voir [L’identifiant non réservé](../reference/limites#l-identifiant-non-reserve). Chaque retouche du brouillon est commitée et poussée de la même façon.
 
 ## Les questions : seulement sur les manques
 
