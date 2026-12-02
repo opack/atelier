@@ -9,6 +9,8 @@ created_at: 2026-12-02
 signed_by: Opack
 signed_at: 2026-12-02
 rel_origin: TEC-2/F1
+reviewed_commit: 83ca6b13498af30c5bfbdf4b9b2a953e9a49277b
+slice: 1
 ---
 
 # TEC-56 README réduit à un résumé qui renvoie au site
