@@ -87,3 +87,7 @@ Une décision qui dépasse le chantier (choix de lib, convention, architecture) 
 ## 2026-12-02 : revue 1 de la tranche 3 (RD4 à RD6)
 - RD4 : les chemins rendus par `adr accept` et `adr reject` se commitent tels quels par `git commit -- <chemins>`, sans `git add` : la CLI marque `--intent-to-add` les chemins non suivis, ceux d'origine avant les déplacements et ceux créés après (racine des ADR, superseded/, adr/rejected/, decisions.md nouveau), toujours après les contrôles. Le skill de la tranche 6 suivra cette séquence, différente de celle des autres skills. Écarté : un `git add` complet par la CLI, qui indexerait le contenu à la place du skill.
 - RD6 : l'ADR remplacé se cherche une fois ; la destination à la racine des ADR n'est plus contrôlée deux fois (doublon de numéro déjà signalé).
+
+## 2026-12-02 : revue 2 de la tranche 3 (RD7 à RD9)
+- RD8 reporté à la tranche 5 : l'import inutilisé de `readdirSync` dans adr-accept.test.mjs sera retiré à la prochaine réouverture des tests.
+- RD9 accepté : un échec de `git add --intent-to-add` après les écritures laisse l'acceptation faite sans JSON ; bruyant, rare, rattrapé par `git status`.

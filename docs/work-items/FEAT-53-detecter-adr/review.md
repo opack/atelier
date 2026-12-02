@@ -59,3 +59,22 @@ Idées du reviewer : `nextAdrNumber` sur une ligne longue ; les deux lots du niv
 | RD6. ADR remplacé cherché deux fois, refus en double, today redéfini dans les tests | plugins/atelier/lib/cli/adr.mjs, plugins/atelier/test/helpers-adr.mjs | corrigé (bf1937d, 6073806) |
 
 - Bilan de la revue : aucun bloquant, trois points à corriger (Didier, 2026-12-02) ; RD3, OD4 et OD6, reportés de la tranche 2, traités.
+
+## Revue 2 : tranche 3 : 2026-12-02
+- Commit revu : 0f241e1
+- Base : b449061 (slice_base)
+- Corrections depuis la revue 1 : 6073806, b96072c, bf1937d
+
+### Bloquant
+| Point | Fichier | Traitement |
+|---|---|---|
+| Aucun | | |
+
+### À discuter
+| Point | Fichier | Traitement |
+|---|---|---|
+| RD7. Valeur de retour de registerPaths inutile, commentaire faux | plugins/atelier/lib/cli/adr.mjs | corrigé (f918b12) |
+| RD8. readdirSync importé sans usage dans les tests rouverts | plugins/atelier/test/adr-accept.test.mjs | reporté (tranche 5) : retiré à la prochaine réouverture des tests ; la seconde ligne d'import est voulue (ligne d'import figée intacte) (Didier, 2026-12-02) |
+| RD9. Échec de git add --intent-to-add après les écritures : acceptation faite sans JSON rendu | plugins/atelier/lib/cli/adr.mjs | exception acceptée (Didier, 2026-12-02 : échec bruyant et rare, rattrapé par git status, verdict du relecteur suivi) |
+
+- Bilan de la revue : RD4 à RD6 réglés, aucun bloquant, RD7 corrigé, RD8 reporté, RD9 accepté.
