@@ -25,8 +25,9 @@ La revue doit être enregistrée et à jour (`/atelier:status` le dit). Pour un 
 3. **Choix techniques** structurants.
 4. **Éléments de code principaux** : ce qu’un nouveau venu doit lire en premier.
 5. **Pistes écartées**, et pourquoi. C’est ce qui évite de refaire le chemin.
-6. **Dette et suites.**
-7. **Verdict de revue**, repris de `review.md` : un point par identifiant (`RB1`, `RD1`…) avec son traitement final.
+6. **Dette assumée** : limites et raccourcis acceptés, rien à faire. Le ménage ponctuel (branche à supprimer, montée de version) se fait avant la clôture : ni dette ni suite.
+7. **Suites** : le travail ou la vérification à faire plus tard, une puce `- F1 : …` par suite (`F1`, `F2`… sans trou ; « Aucune. » s’il n’y en a pas). Une suite se cite depuis un autre chantier par `<ID>/Fn` (`FIX-22/F1`). Elle se ferme par un sous-élément `faite le AAAA-MM-JJ : …` ou `écartée le AAAA-MM-JJ : …`, ou automatiquement quand un chantier `done` la déclare dans `rel_origin: <ID>/Fn`. Après la clôture, une suite n’est ni renumérotée ni supprimée : on la ferme par un sous-élément daté, dans un commit `docs(work-items): [<ID>] close <ID>/Fn` sur la branche où l’on travaille. `atelier follow-ups` (ou `/atelier:follow-ups`) liste les suites ouvertes et en cours. Ce commit de fermeture porte l’identifiant du chantier d’origine : la règle « chaque commit porte l’identifiant de son chantier » en dispense celui qui ferme la suite d’un autre chantier.
+8. **Verdict de revue**, repris de `review.md` : un point par identifiant (`RB1`, `RD1`…) avec son traitement final.
 
 Pour un `FIX`, s’y ajoute la cause réelle (confirmée ou non) et les autres endroits où le même schéma existe. Pour un `SPIKE`, la réponse à la question.
 
@@ -46,9 +47,10 @@ Après votre verdict, juste avant de passer le chantier en `done`, `atelier clos
 - en TDD, les tests sont figés ;
 - chaque point de `review.md` a un traitement, aucun n’est encore `reporté (tranche N)`, aucun n’est mal formé (mêmes contrôles qu’à la [revue](./revue#_4-consigner-valider-passer-a-la-suite)), et `review.md` est commité ;
 - les dépendances (`rel_depends_on`) sont `done` dans la branche courante : pour l’enfant d’un EPIC à branche d’intégration, le message dit de fusionner la branche d’intégration ; un chantier hors de l’EPIC qui dépend d’un enfant livré seulement dans la branche d’intégration attend la clôture de l’EPIC ;
+- le bilan (`report.md`) est valable : présent, avec une section « Suites » (l’ancienne section unique des versions précédentes est refusée), des suites `F1`, `F2`… sans trou, sans doublon ni `F0` ou `F01`, des lignes de fermeture bien formées, sans commentaire ni bloc de code non refermé, et « Aucune. » seul quand il n’y a pas de suite ;
 - les contrôles de `.claude/atelier.json` sont verts.
 
-Un `SPIKE` ignore tout ce qui touche à la revue ; le reste s’applique. En cas d’échec : la liste des problèmes, et retour à `/atelier:review`.
+Un `SPIKE` ignore tout ce qui touche à la revue ; le reste s’applique. En cas d’échec : la liste des problèmes, et retour à `/atelier:review` ; si seul le bilan est fautif, corrigez-le et relancez `atelier close-check`.
 
 `atelier set-status done` refait les mêmes vérifications et refuse si l’une échoue. La clôture peut donc prendre le temps de la suite de tests.
 

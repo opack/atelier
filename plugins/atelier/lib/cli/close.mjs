@@ -1,6 +1,9 @@
 // Closing commands: close-check and set-status.
 
+import { existsSync, readFileSync } from 'node:fs'
+
 import { closeProblems, isReviewExempt, setStatusRefusal } from '../close.mjs'
+import { reportCloseProblems } from '../follow-ups.mjs'
 import { hasIntegrationBranch } from '../integration.mjs'
 import { toProjectRelativePath, FIXED_NAMES } from '../common.mjs'
 import { childrenOf, openChildren } from '../relations.mjs'
@@ -44,7 +47,11 @@ function closeCheckProblems(projectRoot, config, workItem) {
     uncommittedError = error.message
   }
   const index = needsIndex(workItem) ? workItemIndex(projectRoot, config) : null
-  return closeProblems({
+  const reportPath = workItemFilePath(projectRoot, workItem, FIXED_NAMES.report)
+  // The working copy of the report, not its committed version.
+  const reportProblems = reportCloseProblems(existsSync(reportPath) ? readFileSync(reportPath, 'utf8') : null)
+    .map((problem) => `${FIXED_NAMES.report} : ${problem}`)
+  const problems = closeProblems({
     workItem,
     reviewFacts: reviewFacts(projectRoot, config, workItem, index),
     uncommittedCode,
@@ -55,10 +62,11 @@ function closeCheckProblems(projectRoot, config, workItem) {
     childReviews: childReviewsOf(projectRoot, workItem, index),
     defaultBranch: index ? defaultBranchOf(projectRoot) : null,
   })
+  return { problems: [...problems, ...reportProblems], reportOnly: problems.length === 0 }
 }
 
-function formatCloseProblems(workItem, problems) {
-  const after = isReviewExempt(workItem) ? 'Corrige, puis relance la clôture : /atelier:close' : 'Corrige, puis refais relire : /atelier:review'
+function formatCloseProblems(workItem, { problems, reportOnly }) {
+  const after = reportOnly ? 'Corrige le bilan, puis relance : atelier close-check' : isReviewExempt(workItem) ? 'Corrige, puis relance la clôture : /atelier:close' : 'Corrige, puis refais relire : /atelier:review'
   return `Clôture refusée :\n${problems.map((problem) => `- ${problem}`).join('\n')}\n${after}`
 }
 
@@ -66,13 +74,13 @@ export function commandCloseCheck() {
   const projectRoot = findProjectRoot()
   const config = requireConfig(projectRoot)
   const workItem = requireActiveWorkItem(projectRoot, config)
-  const problems = closeCheckProblems(projectRoot, config, workItem)
-  if (problems.length) {
-    console.error(formatCloseProblems(workItem, problems))
+  const result = closeCheckProblems(projectRoot, config, workItem)
+  if (result.problems.length) {
+    console.error(formatCloseProblems(workItem, result))
     process.exitCode = 2
     return
   }
-  console.log('Clôture possible : revue à jour, travail commité, contrôles verts.')
+  console.log('Clôture possible : revue à jour, travail commité, bilan conforme, contrôles verts.')
 }
 
 export function commandSetStatus([status]) {
@@ -91,9 +99,9 @@ export function commandSetStatus([status]) {
     process.exit(2)
   }
   if (status === 'done') {
-    const problems = closeCheckProblems(projectRoot, config, workItem)
-    if (problems.length) {
-      console.error(formatCloseProblems(workItem, problems))
+    const result = closeCheckProblems(projectRoot, config, workItem)
+    if (result.problems.length) {
+      console.error(formatCloseProblems(workItem, result))
       process.exit(2)
     }
   }

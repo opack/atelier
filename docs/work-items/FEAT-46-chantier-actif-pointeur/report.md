@@ -57,15 +57,17 @@ Lot 1 d'EPIC-14. Le chantier actif ne se devine plus d'après le nom de la branc
 - Mention de la source dans le bandeau (AC-20) : pointeur et `branch:` sont deux déclarations explicites, rien à signaler.
 - Une sixième tranche pour le bandeau : AC-20 rattaché à la tranche 5 et testé par réouverture pendant la revue du chantier.
 
-## 6. Dette et suites
-- F1 (RD28, OD7) : `workItemIdFromText` n'a plus d'appelant dans `lib/`, seulement dans `test/helpers.mjs` (400 lignes) : le retirer avec la scission de `helpers.mjs` (petit REF).
-- F2 (RD30) : le refus « clos » de la garde ne rappelle pas les candidats de la branche ; à reprendre si un cas réel gêne (petit FIX, amendement du message).
-- F3 : `isEpicHeader` et ses équivalents dupliqués dans plusieurs modules ; à factoriser (petit REF).
+## 6. Dette assumée
+- (RD30) Le refus « clos » de la garde ne rappelle pas les candidats de la branche ; à reprendre si un cas réel gêne (petit FIX, amendement du message).
 - Limites assumées : OD4 (un EPIC sans `type:` dans l'en-tête devient candidat du repli), OD24 (remote dont le nom contient `/`), écriture non atomique du pointeur, `title: "Issue #12"` coupé si le `#` suit une espace (règle de `parseFrontMatter`).
 - Exception acceptée : RD6 (imports en double et pointeur fixé en dur dans un helper de test).
 - Pour EPIC-14 : FEAT-44 (déjà fusionné) et FEAT-45 doivent lancer `/atelier:use` après avoir fusionné main.
 
-## 7. Verdict de revue
+## 7. Suites
+- F1 : (RD28, OD7) `workItemIdFromText` n'a plus d'appelant dans `lib/`, seulement dans `test/helpers.mjs` (400 lignes) : le retirer avec la scission de `helpers.mjs` (petit REF).
+- F2 : `isEpicHeader` et ses équivalents dupliqués dans plusieurs modules ; à factoriser (petit REF).
+
+## 8. Verdict de revue
 Revues : tranche 1 (2), tranche 2 (1), tranche 3 (2), tranche 4 (2), tranche 5 (2), chantier (3, la troisième après la fusion de FEAT-44 et l'amendement AC-20). Aucun bloquant de revue ; OB1 et OB2 de surapprentissage corrigés.
 | Point | Traitement |
 |---|---|
@@ -99,7 +101,7 @@ Revues : tranche 1 (2), tranche 2 (1), tranche 3 (2), tranche 4 (2), tranche 5 (
 | RD24 à RD26 | corrigé (85629cf) |
 | RD27, RD29, RD31, RD32 | corrigé (3db7347) |
 | RD28 | corrigé pour les exports (3db7347) ; `workItemIdFromText` reporté (F1) |
-| RD30 | reporté (F2) |
+| RD30 | reporté (dette assumée) |
 | RD33, RD34 | corrigé (04c8be4) |
 | RD35 | corrigé (81096a5) |
 | RD36 | écarté (dates UTC et Paris toutes deux justes) |

@@ -37,11 +37,14 @@ Aucun écart à la spec, aucun amendement.
 - Tampon agrandi seul : corrigeait le plantage, pas le faux refus.
 - Diff commit par commit (`git log -p --diff-merges=remerge`) : aurait signalé les retouches de tests ajoutés dans la tranche même.
 
-## 6. Dette et suites
+## 6. Dette assumée
 - Sur git < 2.36 ou sans ref de la branche par défaut, le faux refus de CA-2 revient (repli de FIX-28, OD1 accepté) ; le plantage reste corrigé.
 - Un fichier de test modifié à la fois par le chantier et par `main` est comparé en entier : une ligne retirée par `main` y fait refuser le gel (regel possible).
 
-## 7. Verdict de revue
+## 7. Suites
+Aucune.
+
+## 8. Verdict de revue
 Une revue (chantier à tranche unique, 2026-11-25, commit revu 1f2ed1d, base a16af62) : aucun point. Vérification de surapprentissage : OD1 accepté (decisions.md).
 
 | Point | Traitement |

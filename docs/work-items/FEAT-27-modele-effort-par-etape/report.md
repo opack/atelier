@@ -46,12 +46,14 @@ Tous les tests sont dans `plugins/atelier/test/agent-settings.test.mjs`.
 - Retirer les `default` du manifeste : comportement de l'écran de configuration inconnu pour un champ vide.
 - Une page dédiée aux valeurs recommandées : doublon du tableau de `modes.md`, déjà vérifié par un test.
 
-## 6. Dette et suites
-- Au premier changement d'une valeur recommandée : vérifier ce que `/plugin configure` affiche pour une valeur enregistrée périmée (`recommandé (sonnet)` après un passage à opus), et ajuster la phrase de `configuration.md` si besoin.
+## 6. Dette assumée
 - Les tests de consignes et de doc ne vérifient que des mots clés (OD5, OD10, OD12, OD21, RD13) : la justesse du texte repose sur la revue.
 - Branche distante `claude/project-thread-wteqe5` à supprimer à la main (403 du proxy).
 
-## 7. Verdict de revue
+## 7. Suites
+- F1 : Au premier changement d'une valeur recommandée : vérifier ce que `/plugin configure` affiche pour une valeur enregistrée périmée (`recommandé (sonnet)` après un passage à opus), et ajuster la phrase de `configuration.md` si besoin.
+
+## 8. Verdict de revue
 Revues des tranches 1 à 5 et deux revues du chantier : aucun point bloquant.
 
 | Point | Traitement |

@@ -91,7 +91,7 @@ Vous décidez du traitement de chaque point :
 | Une spec fausse ou incomplète | **spec amendée** : [amendement](./amendement) (`/atelier:amend`) |
 | Un écart que vous assumez, ou un point que vous choisissez de ne pas corriger après son bilan | **exception acceptée**, **explicitement** par vous, avec sa raison (le verdict, le cas échéant) |
 | Rien de fondé | **écarté**, avec la raison |
-| Un sujet pour plus tard, ou un chantier séparé | **reporté** : vers un autre chantier, la section « Dette et suites » du bilan, ou une tranche suivante (`reporté (tranche N)`), où il devra être repris et traité |
+| Un sujet pour plus tard, ou un chantier séparé | **reporté** : vers un autre chantier, la section « Suites » du bilan (une suite `Fn`, citable `FIX-22/F1`), ou une tranche suivante (`reporté (tranche N)`), où il devra être repris et traité |
 | Une gravité mal évaluée | **requalifié** (`requalifié (RB4)`), repris sous son nouvel identifiant |
 | Un point devenu caduc | **sans objet** |
 

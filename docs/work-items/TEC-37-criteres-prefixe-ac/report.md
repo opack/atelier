@@ -43,15 +43,17 @@ Les critères d'acceptation s'écrivent `AC-n` (*Acceptance Criterion*) au lieu 
 - Ouvrir un FIX avant de valider la tranche 2 refusée « tranche vide » : il aurait cassé l'enchaînement TEC-37, TEC-39, REF.
 - Une note « Anciennes formes » sur le site : retirée à la demande de Didier, le site est la doc de la méthode.
 
-## 6. Dette et suites
-- `set-reviewed` refuse « tranche vide » une tranche TDD dont le livrable n'est qu'un document de `docs/chantiers/` (tranche 2, en-tête écrit à la main avec l'accord de Didier). À corriger : l'accepter, ou faire signaler ce cas par `check-plan` dès l'étape plan.
-- `checkSpec` accepte une section de critères qui ne fait que citer un `AC-n` ailleurs que dans un élément de liste (« voir AC-2 de FEAT-3 »), alors que `specCriteria` n'en tire aucun critère (OD4, reporté). L'aligner sur `listedCriteria`.
+## 6. Dette assumée
 - Le test d'AC-5 ne voit ni `CA-x` ni « CA globaux » et ne vérifie pas la conservation des numéros (OD9, accepté tel quel par Didier) ; sans suite tant qu'aucune autre migration de ce genre n'est prévue.
-- `highestChantierNumber` prend toujours un `AC-27` pour un identifiant de chantier, comme il prenait `CA-27` : bug déjà noté dans le hors-périmètre d'EPIC-17 (FIX isolé).
 - Les chantiers ouverts ailleurs au moment de la fusion doivent, en fusionnant `main`, amender leur spec et rouvrir leurs tests pour passer en `AC-n` ; TEC-39 est le premier concerné.
 - Les sessions sur ce dépôt n'écrivent `AC-n` qu'une fois le plugin mis à jour depuis `main` (0.10.0).
 
-## 7. Verdict de revue
+## 7. Suites
+- F1 : `set-reviewed` refuse « tranche vide » une tranche TDD dont le livrable n'est qu'un document de `docs/chantiers/` (tranche 2, en-tête écrit à la main avec l'accord de Didier). À corriger : l'accepter, ou faire signaler ce cas par `check-plan` dès l'étape plan.
+- F2 : `checkSpec` accepte une section de critères qui ne fait que citer un `AC-n` ailleurs que dans un élément de liste (« voir AC-2 de FEAT-3 »), alors que `specCriteria` n'en tire aucun critère (OD4, reporté). L'aligner sur `listedCriteria`.
+- F3 : `highestChantierNumber` prend toujours un `AC-27` pour un identifiant de chantier, comme il prenait `CA-27` : bug déjà noté dans le hors-périmètre d'EPIC-17 (FIX isolé).
+
+## 8. Verdict de revue
 Revues : tranche 1 (2 revues), tranche 2 (1, enregistrée à la main), tranche 3 (2), chantier (1). Aucun point bloquant sur tout le chantier.
 
 | Point | Traitement |

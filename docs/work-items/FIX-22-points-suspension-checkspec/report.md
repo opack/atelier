@@ -50,12 +50,14 @@ Tous les tests sont dans `plugins/atelier/test/check-spec-ellipsis.test.mjs`.
 - Exiger une espace après la puce dans `meaningfulContent` : aurait changé les contrôles « vide » et « critère numéroté ».
 - Un utilitaire commun pour la regex des commentaires (D4) et le retrait de l'export de `hideCode` (D5) : écartés en revue.
 
-## 6. Dette et suites
-- Un commentaire HTML non refermé dans une spec n'est pas signalé. Il a masqué tous les critères de cette spec au rendu sans que `checkSpec` le voie. C'est un petit chantier à ouvrir.
+## 6. Dette assumée
 - Les limites assumées sont en §6 de la spec : « … » voulu écrit en prose, `(…)` et `[…]`, `<!--` cité en code, code en ligne sur plusieurs lignes, blocs indentés sans délimiteur.
 - Si CA-18 de TEC-15 est écrit hors code dans sa version locale, il restera signalé : TEC-15 devra l'amender.
 
-## 7. Verdict de revue
+## 7. Suites
+- F1 : Un commentaire HTML non refermé dans une spec n'est pas signalé. Il a masqué tous les critères de cette spec au rendu sans que `checkSpec` le voie. C'est un petit chantier à ouvrir.
+
+## 8. Verdict de revue
 Deux revues sur le chantier, tranche unique (base `f662c5b`) :
 - **Revue 1** (`2e09ead`) : aucun bloquant. Cinq points à discuter : D1 corrigé (spec amendée, test ajouté, `7290fe9`), D2 noté en limite, D3 corrigé, D4 et D5 écartés par Didier.
 - **Revue 2** (`7290fe9`) : aucun point. Corrections vérifiées.

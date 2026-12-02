@@ -41,14 +41,14 @@ Aucun écart avec la spec. Le dernier test a été ajouté après réouverture d
 - Liste d'exclusion de préfixes : incomplète par nature.
 - Liste blanche de préfixes (types + `legacyPrefixes`) : touche la configuration, `/atelier:init` et le site ; laissée à EPIC-14.
 
-## 6. Dette et suites
-<!-- Ce qui reste à faire, raccourcis assumés, chantiers à ouvrir. -->
-
-- EPIC-14 : liste blanche de préfixes, pour qu'un `[JIRA-4521]`, une branche `feature/JIRA-123` ou `renovate/node-20` (sans suffixe) ne fassent plus sauter le compteur sur un dépôt client.
+## 6. Dette assumée
 - Accepté (spec §6) : les sujets de merge `Merge pull request #4 from …/TEC-5-…` ne comptent plus ; un `[CA-3]` seul entre crochets compte. Les trous déjà présents dans la numérotation (EPIC-14 à FIX-18) restent.
 - Les dossiers de chantier ne sont pas mis en majuscules avant extraction (comportement antérieur conservé) : un dossier `feat-7-x` ne compte pas.
 
-## 7. Verdict de revue
+## 7. Suites
+- F1 : EPIC-14 : liste blanche de préfixes, pour qu'un `[JIRA-4521]`, une branche `feature/JIRA-123` ou `renovate/node-20` (sans suffixe) ne fassent plus sauter le compteur sur un dépôt client.
+
+## 8. Verdict de revue
 <!-- Repris de revue.md : revues de tranche et du chantier, puis un point par identifiant (RB1, RD1…) avec son traitement final, exceptions acceptées comprises. -->
 
 Revue du 2026-11-23 (chantier à tranche unique, commit f791c96, base 3dc5c3a) : aucun point bloquant ni à discuter. Points du vérificateur de surapprentissage traités avant la revue : OD1 (site non mis à jour) corrigé dans 027c66b ; OD2 (tests trop faibles sur la casse, le `]` non exigé et l'identifiant en fin de branche) test ajouté dans 2aee2d3 après réouverture.

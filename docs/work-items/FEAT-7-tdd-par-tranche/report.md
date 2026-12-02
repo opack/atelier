@@ -50,12 +50,15 @@ Tous les tests sont dans `plugins/atelier/test/core.test.mjs` ; chaque nom de te
 - `git diff --text` pour le gel : il ne règle ni les fichiers vides ni les chemins entre guillemets.
 - Concaténer les problèmes de tranche et de revue à la clôture (point D5 du tour 1) : écarté, rien n'est faux.
 
-## 6. Dette et suites
+## 6. Dette assumée
 - Aucun test ne couvre le message « tests déjà rouverts » en `slice: chantier`. Exception acceptée en revue.
 - Aucun test ne vérifie qu'un chantier sans base de comparaison n'est pas soumis au contrôle « tranche vide ». Le test qui le faisait ne prouvait rien et a été retiré.
-- Le cycle par tranche n'a pas encore été vécu en vrai : le prochain chantier, mené avec 0.3.0, le rodera.
 
-## 7. Verdict de revue
+## 7. Suites
+- F1 : Le cycle par tranche n'a pas encore été vécu en vrai : le prochain chantier, mené avec 0.3.0, le rodera.
+  - faite le 2026-11-25 : rodé sur FIX-20 et FEAT-27
+
+## 8. Verdict de revue
 Repris de `revue.md` :
 - **Tour 1** (commit 23a09b1) : aucun bloquant.
   - D1, D2 : spec amendée, tests ajoutés, code corrigé.

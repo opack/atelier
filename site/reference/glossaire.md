@@ -5,7 +5,7 @@
 | **AC (critère d’acceptation)** | *Acceptance Criterion* : condition vérifiable qui dit quand le chantier est réussi, au format « Étant donné…, quand…, alors… ». Numéroté (`AC-1`) et couvert par au moins un test dont le nom finit par l’étiquette `[<ID> AC-1]`. Voir [Nomenclature des identifiants](./nomenclature). |
 | **ADR** (Architecture Decision Record) | Fiche courte qui consigne une décision d’architecture dépassant un chantier : contexte, décision, alternatives rejetées, conséquences. Rangée dans `docs/decisions/`. |
 | **Amendement** | Modification d’une spec après signature (`/atelier:amend`) : entrée datée dans la section « Amendements », éditions ciblées, nouvel accord humain. |
-| **Bilan** | `report.md` : synthèse écrite à la clôture (livré vs spécifié, choix, code principal, pistes écartées, dette, verdict). Sert d’historique. |
+| **Bilan** | `report.md` : synthèse écrite à la clôture (livré vs spécifié, choix, code principal, pistes écartées, dette assumée, suites, verdict). Sert d’historique. |
 | **Commit revu** | Commit sur lequel porte la revue (`reviewed_commit`). La clôture vérifie qu’aucun code n’a changé depuis. |
 | **Chantier** | Unité de travail identifiée (`FEAT-412`), de la spec au bilan. Un chantier = un dossier, une branche, une PR. |
 | **Débrayage** | Levée tracée du blocage avant signature, réservée à l’urgence de production. |
@@ -19,11 +19,12 @@
 | **Socle commun** | Règles partagées par tous les projets, dont chaque projet hérite. |
 | **Spec** | Document qui décrit l’intention du chantier : quoi, pourquoi, comment on saura que c’est réussi. |
 | **Spike** | Exploration bornée dans le temps ; code jetable, livrable = une réponse. |
+| **Suite** | Travail ou vérification laissé à faire par un chantier clos, `F1`, `F2`… dans la section « Suites » de son bilan ; citée `FIX-22/F1` depuis un autre chantier ([nomenclature](./nomenclature)). Ouverte ; en cours quand un chantier non abandonné la cite dans `rel_origin` ; fermée quand ce chantier est `done` dans la branche courante, ou par un sous-élément « faite » ou « écartée » daté ; `atelier follow-ups` liste celles qui restent. |
 | **Surapprentissage** | Implémentation qui fait passer les tests sans résoudre le problème (valeurs codées en dur, cas particuliers). |
 | **TDD** | Développement piloté par les tests : tests écrits, échoués et commités avant l’implémentation. Décidé chantier par chantier. |
 | **Test de caractérisation** | Test qui fige le comportement actuel d’un code avant de le restructurer. |
 | **Test de non-régression** | Test qui reproduit un bug : rouge avant la correction, vert après. |
-| **Traitement** | Sort d’un point de revue, écrit dans la colonne « Traitement » de `review.md` ; la cellule commence par un mot-clé : corrigé (commit), test ajouté, spec amendée, exception acceptée (par qui, pourquoi), écarté (pourquoi), reporté (chantier, « Dette et suites » du bilan, ou `reporté (tranche N)`), requalifié (`requalifié (RB4)`), sans objet. Sans mot-clé, le point est ouvert : `set-reviewed` et `close-check` refusent. |
+| **Traitement** | Sort d’un point de revue, écrit dans la colonne « Traitement » de `review.md` ; la cellule commence par un mot-clé : corrigé (commit), test ajouté, spec amendée, exception acceptée (par qui, pourquoi), écarté (pourquoi), reporté (chantier, suite `Fn` de la section « Suites » du bilan, ou `reporté (tranche N)`), requalifié (`requalifié (RB4)`), sans objet. Sans mot-clé, le point est ouvert : `set-reviewed` et `close-check` refusent. |
 | **Tranche** | Morceau de chantier livrable seul, relisible en moins de 15 minutes, numéroté dans `plan.md`. Unité du cycle : ses tests, son implémentation et sa revue se font à part, dans l’ordre du plan. La tranche en cours est dans l’en-tête de la spec (`slice`) ; chaque tranche déclare son TDD (`TDD : oui` ou `TDD : non`) dans le plan. |
 | **Verdict** | Décision humaine finale à la clôture : accepté, accepté avec exceptions, refusé. |
 | **Voie rapide** | Enchaînement court pour les corrections de bugs. |
