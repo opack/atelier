@@ -9,6 +9,8 @@ created_at: 2026-12-02
 signed_by: Opack
 signed_at: 2026-12-02
 rel_parent: EPIC-50
+reviewed_commit: aae8f32463a7d46106a46120b713f6fd55e50e48
+slice: 1
 ---
 
 # TEC-51 Rattraper les ADR
