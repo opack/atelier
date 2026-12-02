@@ -73,10 +73,12 @@ Non-fonctionnel :
 ## 7. Suites
 - F1 : (RD16) sous Windows, `git` et `explorer` sont cherchés par leur nom, d'abord dans le dossier courant ; les lancer par leur chemin absolu.
 - F2 : (OD18) les tests de CA-17 sont permissifs sur le libellé et sur la branche nommée ; à resserrer à une prochaine réouverture.
+  - écartée le 2026-12-02 : resserrement d'assertions laissé à une réouverture éventuelle : pas un travail à suivre.
 - F3 : (RD35) TEC-39 prévoit aussi la version 0.9.0 ; il doit passer en 0.10.0 et parler de mise à jour « depuis 0.9 ».
   - faite le 2026-11-28 : par TEC-39
 - F4 : Idées de revue : `write-guard.mjs:122` recopie `['done', 'abandoned']` au lieu de `CLOSED_STATUSES` ; `tdd.mjs:193` réécrit `reopeningPending`.
 - F5 : En cloud, la commande `atelier` du PATH est celle du plugin en cache, parfois plus ancienne : l'en-tête des skills ne prévoit que le cas d'une commande introuvable, pas d'une commande trop ancienne.
+  - écartée le 2026-12-02 : doublon de TEC-51/F7 (version du plugin en session cloud).
 - F6 : Méthode (décision de Didier, 2026-11-28) : les specs ne citent plus les points de relecture (SBx, SDx), dont le propos n'est consigné nulle part ; la relecture de spec n'est pas archivée ; un point écarté à la relecture va en une ligne dans `decisions.md`. À faire dans `/atelier:new` et le spec-critic ; les specs des chantiers clos restent telles quelles.
 - F7 : TEC à ouvrir : ranger `docs/chantiers/` en sous-dossiers par centaine ; `chantierIndex` est le seul lecteur à reprendre.
 - F8 : Suites des bilans (F1) : `atelier suites` pourra s'appuyer sur l'index de ce chantier.
