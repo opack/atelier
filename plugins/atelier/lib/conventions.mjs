@@ -4,11 +4,11 @@
 // a subject carries, and whether an identifier is read by next-id (reserves-id).
 // Pure functions: no access to the disk or git.
 
-import { FIXED_NAMES, WORK_ITEM_TYPES } from './common.mjs'
+import { escapeRegExp, FIXED_NAMES, WORK_ITEM_TYPES } from './common.mjs'
 import { branchNameIdentifiers, commitSubjectIdentifiers } from './identifiers.mjs'
 
-export const BRANCH_VARIABLES = ['type', 'ID', 'slug']
-export const COMMIT_VARIABLES = ['prefix', 'scope', 'ID', 'description']
+const BRANCH_VARIABLES = ['type', 'ID', 'slug']
+const COMMIT_VARIABLES = ['prefix', 'scope', 'ID', 'description']
 
 const VARIABLES = { branchFormat: BRANCH_VARIABLES, commitFormat: COMMIT_VARIABLES }
 const TOKEN = /<[^<>]*>/g
@@ -35,7 +35,7 @@ function branchShapeProblem(name) {
 
 // Problem of a template (a message naming the key, the broken rule and the possible variables), or
 // null when it is valid. `null` itself (no convention) is valid.
-export function templateProblem(key, template) {
+function templateProblem(key, template) {
   if (template === null) return null
   if (typeof template !== 'string') return refusal(key, 'la valeur doit être une chaîne non vide ou null')
   if (template === '') return refusal(key, 'la valeur est vide (une chaîne non vide ou null est attendue)')
@@ -123,10 +123,6 @@ export function buildCommitSubject(template, { prefix, scope, id, description })
   }
   const problem = valuesProblem(template, COMMIT_VARIABLES, values)
   return problem ? { error: `commitFormat : ${problem}.` } : { value: substitute(template, values) }
-}
-
-function escapeRegExp(text) {
-  return text.replace(/[.*+?^${}()|[\]\\]/g, '\\$&')
 }
 
 // Regular expression of the subjects following the template: the literal text as written, a variable
