@@ -44,3 +44,20 @@ Traitement d'un point, la cellule commence par l'un de ces mots-clés : corrigé
 | RD9. Hash de la base répété dans le message « code à retirer » | plugins/atelier/lib/close.mjs:79 | corrigé (9529014) |
 
 - Bilan de la revue : RD1 à RD7 confirmés ; 2 points mineurs corrigés sur décision de Didier. Idée corrigée avec RD8 : nombre de lignes cité dans decisions.md (167 et 113).
+
+## Revue 3 : tranche 1 : 2026-12-02
+- Commit revu : 1df0037
+- Base : 53aef06
+- Corrections depuis la revue 2 : 9529014, 136cd7e
+
+### Bloquant
+| Point | Fichier | Traitement |
+|---|---|---|
+| Aucun | | |
+
+### À discuter
+| Point | Fichier | Traitement |
+|---|---|---|
+| Aucun | | |
+
+- Bilan de la revue : RD8 et RD9 confirmés réglés ; aucun point nouveau.
