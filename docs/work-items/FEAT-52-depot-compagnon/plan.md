@@ -54,7 +54,7 @@ Chaque tranche déclare son TDD : une tranche qui n'a rien à tester (doc, site,
 6. Revue et commits du chantier : `reviewed_companion_commit`, `reviewFacts` et `close-check` en compagnon, plage de `check-commits` — AC couverts : AC-15, AC-16 — TDD : oui
 7. Commit des documents : `atelier commit-docs` (chemins du chantier seulement, sujet selon le mode, push borné et sans invite, `index.lock` signalé) — AC couverts : AC-17, AC-18 — TDD : oui
 8. Skills par la CLI et parcours complet : test d'architecture des commits de documents, parcours CLI complet en compagnon (qui passe par chaque lecteur déplacé en tranche 2 : `close-check`, `reopen-tests`, `follow-ups`, `list --open`, `set-reviewed`, leurres compris ; OD13), skills et agents réécrits vers `commit-docs` et `status --json`, chemins de spec affichés par `sign` et `set-status` absolus en compagnon (OD9) — AC couverts : AC-14, AC-19, AC-23 — TDD : oui
-9. `/atelier:init` variante compagnon (texte de la skill, vérifié en revue) — AC couverts : AC-22 — TDD : non
+9. `/atelier:init` variante compagnon (texte de la skill, vérifié en revue ; l'agent n'écrit jamais le `.claude/atelier.json` d'un compagnon enregistré, RD16 de la tranche 3 : il écrit celui d'un compagnon neuf avant de l'enregistrer, et fait écrire par l'utilisateur celui d'un compagnon déjà enregistré) — AC couverts : AC-22 — TDD : non
 10. Autres skills en mode compagnon : `new` sans push du projet, clôture d'EPIC sans branche ni PR dans le projet, `close` (lien de la PR du client, PR neutre) — AC couverts : AC-23 — TDD : non
 11. Site, ADR, README et version 0.19.0 — AC couverts : AC-24, AC-25 — TDD : non
 
