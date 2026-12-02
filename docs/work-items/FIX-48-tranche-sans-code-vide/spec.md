@@ -2,7 +2,7 @@
 id: FIX-48
 type: FIX
 title: Tranche sans code jugée vide
-status: signed
+status: done
 tdd: yes
 branch: fix/FIX-48-tranche-sans-code-vide
 created_at: 2026-12-01
@@ -13,6 +13,7 @@ signed_at: 2026-12-01
 tests_commit: c9dc7f9
 slice: 1
 reviewed_commit: 890abc07662d39ba1d40a9cdbf9a32a432a39cbb
+done_at: 2026-12-02
 ---
 
 # FIX-48 Tranche sans code jugée vide
