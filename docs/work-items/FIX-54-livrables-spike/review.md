@@ -81,3 +81,20 @@ Traitement d'un point, la cellule commence par l'un de ces mots-clés : corrigé
 | RD14. SPIKE en TDD à tranche unique non testé après son retrait | plugins/atelier/lib/close.mjs:57 | reporté (tranche 3) : test ajouté dans la tranche 3, « TDD : non », sans rouvrir le gel (choix de Didier) |
 
 - Bilan de la revue : aucun bloquant ; traitements validés par Didier. Remarque hors diff reprise en tranche 3 avec SD7 : le commentaire de `closeProblems` dit encore qu'un SPIKE saute tout ce qui touche à la revue, faux en TDD.
+
+## Revue 2 : tranche 2 : 2026-12-02
+- Commit revu : 12caf93
+- Base : b67d604
+- Corrections depuis la revue 1 : d427ae6, 03cea65
+
+### Bloquant
+| Point | Fichier | Traitement |
+|---|---|---|
+| Aucun | | |
+
+### À discuter
+| Point | Fichier | Traitement |
+|---|---|---|
+| Aucun | | |
+
+- Bilan de la revue : RD10 à RD12 confirmés réglés ; aucun point nouveau.
