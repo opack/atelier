@@ -2,7 +2,7 @@
 id: TEC-56
 type: TEC
 title: README réduit à un résumé qui renvoie au site
-status: signed
+status: done
 tdd: no
 branch: tec/TEC-56-readme-resume
 created_at: 2026-12-02
@@ -11,6 +11,7 @@ signed_at: 2026-12-02
 rel_origin: TEC-2/F1
 reviewed_commit: 83ca6b13498af30c5bfbdf4b9b2a953e9a49277b
 slice: 1
+done_at: 2026-12-02
 ---
 
 # TEC-56 README réduit à un résumé qui renvoie au site
