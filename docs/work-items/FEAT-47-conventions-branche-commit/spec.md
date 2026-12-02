@@ -11,7 +11,7 @@ signed_at: 2026-12-01
 rel_parent: EPIC-14
 rel_depends_on: FEAT-46
 slice_tdd: yes
-tests_commit: dd45fb5
+tests_commit: 
 slice: 4
 slice_base: a0b54e659edcc3968294274651f392fa72d4e9bb
 ---
@@ -135,3 +135,4 @@ Questions si manquant : qui peut lire / écrire quoi, et où l'autorisation est-
 - 2026-12-01 : `commitFormat` refusé aussi quand il contient un `<` ou un `>` hors d'une variable, pour qu'une variable mal fermée (`<ID: …`) ne passe pas pour du texte littéral et que la règle soit documentée en tranche 5 (RD1 de la revue de la tranche 1, RD5 de la revue de la tranche 2).
 - 2026-12-01 : tests rouverts (gel quitté : ac10385) : RD8 de la revue 1 de la tranche 3 : import de helpers au milieu de conventions.test.mjs et en-tête muet sur reserves-id
 - 2026-12-01 : tests regelés : 2e73710
+- 2026-12-02 : tests rouverts (gel quitté : dd45fb5) : OD14 et OD17 du contrôle de surapprentissage de la tranche 4 : formulations du cas null dans VOCABULARY (clé process du test REF-34), titre de PR rendu et ligne de branche sans « convention recommandée » (OD13)
