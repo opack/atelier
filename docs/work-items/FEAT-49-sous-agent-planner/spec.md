@@ -8,10 +8,11 @@ branch: feat/FEAT-49-sous-agent-planner
 created_at: 2026-12-01
 signed_by: Opack
 signed_at: 2026-12-01
-slice_tdd: no
+slice_tdd: 
 tests_commit: 
-slice: 2
-slice_base: 83d3792df54691af4199fee7a417ef988cc11d94
+slice: chantier
+slice_base: 253a72ad69ed9e71b2bdb6efdc1c8fe5235557d3
+last_slice: 2
 ---
 
 # FEAT-49 Sous-agent planner et site recentré sur la méthode
