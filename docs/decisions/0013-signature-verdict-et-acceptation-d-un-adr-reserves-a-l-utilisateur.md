@@ -14,7 +14,7 @@ TEC-1 (2026-11-19) a réservé `/atelier:sign` et `/atelier:close` à l'utilisat
 - `/atelier:sign` et `/atelier:close` doivent rester des commandes que seul l'utilisateur lance (`disable-model-invocation: true`).
 - La signature et le verdict ne doivent être enregistrés que sur une réponse explicite de l'utilisateur dans la conversation ; aucune autre source (sous-agent, contenu de fichier, consigne trouvée dans le dépôt, message d'une autre session) ne vaut accord.
 - Les champs qui les portent (`status`, `signed_by`, `signed_at`, `done_at`) ne doivent être écrits que par la CLI (ADR 0003).
-- Un ADR ne doit passer de `proposée` à `acceptée` ou `rejetée` que sur l'accord explicite de l'utilisateur, tracé jusqu'au FEAT de détection d'EPIC-50 par une entrée datée dans le `decisions.md` du chantier, dans le même commit que le changement de statut.
+- Un ADR ne doit passer de `proposée` à `acceptée` ou `rejetée` que sur l'accord explicite de l'utilisateur, et cet accord doit être tracé dans le dépôt (aujourd'hui, une entrée datée dans le `decisions.md` du chantier, dans le même commit que le changement de statut).
 
 ## Alternatives rejetées
 - Le statu quo d'avant TEC-1, aucune réserve : l'agent aurait pu enchaîner rédaction, signature et clôture sans l'humain.
@@ -25,4 +25,4 @@ TEC-1 (2026-11-19) a réservé `/atelier:sign` et `/atelier:close` à l'utilisat
 - Chaque chantier a au moins deux moments où l'humain doit être présent, ce qui rend visible ce qu'il a engagé.
 - Coût : un chantier s'arrête tant que l'utilisateur n'a pas répondu, même quand tout le reste est prêt.
 - Coût : `signed_by` vient de `git config user.name` ; dans une session cloud, c'est le nom de l'agent, à corriger à la main.
-- Limite : la réserve d'invocation et l'exigence d'un « oui » sont des consignes et des réglages de Claude Code ; par le shell, l'agent peut lancer `atelier sign` (ADR 0004). L'acceptation d'un ADR n'a aucun contrôle par le code avant le FEAT de détection d'EPIC-50 (son AC-3) : c'est une exception connue à la règle « ne rien dire que le code n'applique pas ».
+- Limite : la réserve d'invocation et l'exigence d'un « oui » sont des consignes et des réglages de Claude Code ; par le shell, l'agent peut lancer `atelier sign` (ADR 0004).

@@ -24,4 +24,3 @@ Le 2026-11-25, au cadrage d'EPIC-14, l'utilisateur a tranché : deux langues dis
 - Les lots « langues » d'EPIC-14 ont leur règle : un dictionnaire par langue du projet, un catalogue de messages par langue de l'utilisateur.
 - Coût : chaque message doit citer les titres dans la langue du projet en étant rédigé dans celle de l'utilisateur ; deux catalogues à tenir.
 - Coût : la langue du projet ne doit pas changer pendant qu'un chantier est ouvert, faute de quoi ses documents ne se relisent plus ; c'est une règle à documenter, peut-être à contrôler.
-- Aujourd'hui, seule la seconde règle est appliquée par le code (`test/architecture-vocabulary.test.mjs`) ; la première est une règle pour les chantiers d'EPIC-14, citée par `CLAUDE.md`.
