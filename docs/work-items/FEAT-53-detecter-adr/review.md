@@ -54,8 +54,8 @@ Idées du reviewer : `nextAdrNumber` sur une ligne longue ; les deux lots du niv
 ### À discuter
 | Point | Fichier | Traitement |
 |---|---|---|
-| RD4. Chemins rendus non commitables pour un ADR jamais commité | plugins/atelier/lib/cli/adr.mjs, plugins/atelier/test/adr-accept.test.mjs | |
-| RD5. Test du remplacement de l'ADR 0010 cassé quand 0010 sera dans superseded/ | plugins/atelier/test/adr-accept.test.mjs | |
-| RD6. ADR remplacé cherché deux fois, refus en double, today redéfini dans les tests | plugins/atelier/lib/cli/adr.mjs, plugins/atelier/test/helpers-adr.mjs | |
+| RD4. Chemins rendus non commitables pour un ADR jamais commité | plugins/atelier/lib/cli/adr.mjs, plugins/atelier/test/adr-accept.test.mjs | corrigé (bf1937d, tests 6073806, b96072c) |
+| RD5. Test du remplacement de l'ADR 0010 cassé quand 0010 sera dans superseded/ | plugins/atelier/test/adr-accept.test.mjs | test ajouté (6073806) |
+| RD6. ADR remplacé cherché deux fois, refus en double, today redéfini dans les tests | plugins/atelier/lib/cli/adr.mjs, plugins/atelier/test/helpers-adr.mjs | corrigé (bf1937d, 6073806) |
 
 - Bilan de la revue : aucun bloquant, trois points à corriger (Didier, 2026-12-02) ; RD3, OD4 et OD6, reportés de la tranche 2, traités.
