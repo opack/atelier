@@ -58,7 +58,7 @@ Format : - AC-1 : Étant donné …, quand …, alors … -->
 **Format.** Le template actuel (Contexte, Décision, Alternatives rejetées, Conséquences), dans la langue du projet (le français ici), moins de 1 500 mots, fichier `NNNN-titre-en-kebab-case.md`, numéro jamais réutilisé. En-tête en liste :
 - `Date :` date d'acceptation ;
 - `Décision prise le :` date de la décision d'origine, pour un ADR de rattrapage seulement ;
-- `Statut :` `proposée`, `acceptée`, `rejetée` ou `remplacée` ;
+- pas de statut écrit : l'emplacement du fichier le dit (proposé dans le dossier `adr/` du chantier qui le rédige, rejeté dans son `adr/rejected/`, accepté dans le dossier des décisions, remplacé dans son sous-dossier `superseded/`) ;
 - `Chantiers d'origine :` un ou plusieurs identifiants ;
 - `Remplace :` et `Remplacée par :` un numéro d'ADR, seulement entre ADR ; une règle remplacée qui n'a pas d'ADR se cite dans le Contexte.
 
@@ -68,7 +68,7 @@ Règles de contenu :
 - au moins une conséquence négative ;
 - la décision se formule en « doit / ne doit jamais » et énonce la règle voulue ; ce que le code n'applique pas encore n'en est pas retiré et n'est pas écrit dans l'ADR : c'est une suite du chantier qui écrit l'ADR, ou un critère d'un chantier prévu.
 
-Les termes que le code lira (statuts, noms des champs d'en-tête, marqueur de portée de `decisions.md`) entrent dans `VOCABULARY` ; le marqueur se décide dans le FEAT. Les ADR de rattrapage sont écrits dans ce format ; le FEAT aligne le template, le site (`site/projet/contexte.md` parle encore de « dix lignes ») et les contrôles sur ces ADR, sans les réécrire. L'ADR 0001 reste tel quel.
+Les termes que le code lira (noms des champs d'en-tête, marqueur de portée de `decisions.md`) entrent dans `VOCABULARY` ; le marqueur se décide dans le FEAT. Les ADR de rattrapage sont écrits dans ce format ; le FEAT aligne le template, le site (`site/projet/contexte.md` parle encore de « dix lignes ») et les contrôles sur ces ADR, sans les réécrire. L'ADR 0001 reste tel quel.
 
 **Décisions à rattraper.** Liste arrêtée à la signature ; un ajout passe par un amendement de cette spec, avant la clôture du TEC de rattrapage.
 
@@ -100,3 +100,4 @@ Les termes que le code lira (statuts, noms des champs d'en-tête, marqueur de po
 ## Amendements
 <!-- Après signature : une entrée datée par modification de la spec. -->
 - 2026-12-02 : §4, règles de contenu : un ADR énonce la règle voulue, un écart connu du code devient une suite du chantier qui l'écrit, jamais un retrait de la décision ni un contenu de l'ADR (Didier, revue de TEC-51).
+- 2026-12-02 : §4, format : l'état d'un ADR (proposé, accepté, rejeté, remplacé) est donné par l'emplacement de son fichier, plus par un champ `Statut` ; un ADR remplacé est rangé dans `superseded/`. Les transitions des critères AC-3 à AC-5 restent les mêmes ; la ligne `Statut :` des ADR 0001 à 0013 reste, inerte (Didier, cadrage de FEAT-53).
