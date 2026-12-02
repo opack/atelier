@@ -1,4 +1,5 @@
-// Base of a work item read from the project: `atelier base --parent <ID>` and the base shown by status.
+// Base of a work item read from the project (`atelier base --parent <ID>`, base shown by status), its net diff (`netDiffOf`),
+// and the filter dropping files of a SPIKE reverted to the base after its review (`withoutSpikeRevertedFiles`).
 
 import { isSpikeWorkItemReviewed, withoutRevertedToBase } from '../close.mjs'
 import { workItemBase, integrationRefChoice } from '../integration.mjs'
