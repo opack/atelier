@@ -23,3 +23,21 @@ Traitement d'un point, la cellule commence par l'un de ces mots-clés : corrigé
 - Bilan de la revue : aucun bloquant, deux exceptions acceptées.
 
 Idées du reviewer : surveiller les mots génériques de VOCABULARY.adr (Date, ADR, projet) dans les tranches 2 et 3 (COMMON_WORDS en parade) ; la ligne des noms fixes de CLAUDE.md citera l'ADR 0015 une fois accepté.
+
+## Revue 1 : tranche 2 : 2026-12-02
+- Commit revu : b449061
+- Base : e7ab2e2 (slice_base)
+
+### Bloquant
+| Point | Fichier | Traitement |
+|---|---|---|
+| Aucun | | |
+
+### À discuter
+| Point | Fichier | Traitement |
+|---|---|---|
+| RD3. Lignes de champ d'exemple (`- Remplace : NNNN`, `- Décision prise le :`) dans un commentaire du template, sous l'en-tête | plugins/atelier/templates/adr.md | reporté (tranche 3) : test d'un ADR créé par `adr new`, commentaires laissés, accepté sans remplacement (Didier, 2026-12-02) |
+
+- Bilan de la revue : aucun bloquant, un point reporté à la tranche 3.
+
+Idées du reviewer : `nextAdrNumber` sur une ligne longue ; les deux lots du niveau 1 de l'inventaire pourraient n'en faire qu'un ; `listAdrs` exportée pour les tranches 3 et 5.
