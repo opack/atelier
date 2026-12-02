@@ -3,7 +3,7 @@ id: FEAT-53
 type: FEAT
 title: Détecter les ADR au fil du chantier
 status: draft
-tdd:                 # yes | no : décision humaine, obligatoire avant signature
+tdd: yes
 branch: feat/FEAT-53-detecter-adr
 created_at: 2026-12-02
 signed_by:
@@ -62,8 +62,7 @@ Hors périmètre :
 
 ## 4. Questions ouvertes
 <!-- Questions à trancher avant ou pendant la conception. Les réponses vont dans decisions.md. Optionnel. -->
-- Nom de la commande d'acceptation. Proposition : `/atelier:adr <NNNN>` (accepter ou rejeter, demandé dans la conversation).
-- Forme du marqueur de portée. Proposition : une ligne `- Portée : projet, ADR NNNN` dans l'entrée de `decisions.md`.
+Tranchées par Didier le 2026-12-02 : commande d'acceptation `/atelier:adr <NNNN>` ; marqueur de portée en ligne `- Portée : projet, ADR NNNN` dans l'entrée de `decisions.md` ; close-check bloque sur un ADR né du chantier encore `proposée` ; l'acceptation refuse un ADR mal formé (forme seulement, le fond relève des consignes et de la revue).
 
 ## 5. Critères d'acceptation
 <!-- Format : - [ ] AC-1 : Étant donné …, quand …, alors …
