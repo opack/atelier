@@ -1,0 +1,47 @@
+# Décisions : FEAT-53 Détecter les ADR au fil du chantier
+
+<!-- Une entrée par décision, au moment où elle est prise. Court et brut : c'est un journal.
+Une décision qui dépasse le chantier (choix de lib, convention, architecture) remonte en ADR.
+
+## AAAA-MM-JJ : décision en une phrase
+- Contexte : ce qui a posé la question
+- Écarté : option, parce que raison
+- Conséquence : ce que ça implique pour la suite
+-->
+
+## 2026-12-02 : l'état d'un ADR est donné par son emplacement, le dossier des ADR devient docs/adr
+- Contexte : cadrage de la spec ; un statut écrit dans le fichier ne se voit pas et oblige le code à lire du français.
+- Écarté : sous-dossiers par statut dans docs/decisions, parce qu'un ADR changerait de chemin à chaque transition ; suffixe de statut dans le nom du fichier, pour la même raison ; garder docs/decisions, parce que « decisions » désignait aussi le journal du chantier.
+- Conséquence : §4 d'EPIC-50 amendé ; ADR 0014 et 0015 ci-dessous.
+
+## 2026-12-02 : relecture d'un ADR par le spec-critic en mode ADR
+- Contexte : il faut juger le fond d'un ADR avant son acceptation, après laquelle il est figé.
+- Écarté : un nouveau sous-agent, parce que le métier est celui du spec-critic (relire un document avant un engagement humain) ; le reviewer seul, parce qu'il voit l'ADR après son acceptation.
+
+## 2026-12-02 : la règle des ADR devient l'ADR 0014, rédigé à la main en proposé
+- Contexte : AC-18 et critère de fin d'EPIC-50 ; `atelier adr new` n'existe qu'à partir de la tranche 2. Numéro vérifié libre sur origin/main et toutes les branches distantes.
+- Écarté : attendre la commande pour le créer, parce que la décision se prend au plan, pas après coup ; le scinder par volet (critère, moment, emplacement, numéro, contenu), parce que c'est une seule règle, le dossier des ADR comme liste fermée des règles en vigueur ; la relecture à l'acceptation tranchera.
+- Portée : projet, ADR 0014
+
+## 2026-12-02 : l'ADR 0015 remplace l'ADR 0010 pour le dossier docs/adr
+- Contexte : le renommage en docs/adr (clé adrDir) et les noms adr, rejected, superseded contredisent l'ADR 0010, en vigueur ; un ADR ne s'amende pas, il se remplace (spec amendée, AC-18).
+- Écarté : laisser l'ADR 0010 tel quel, parce que la règle en vigueur nommerait un dossier qui n'existe plus.
+- Portée : projet, ADR 0015
+
+## 2026-12-02 : l'ADR 0013 n'est pas remplacé
+- Contexte : il parle de « passer de proposée à acceptée » ; avec l'état par emplacement, ce passage est un déplacement.
+- Écarté : le remplacer, parce que sa règle (l'acceptation est réservée à l'utilisateur et tracée) tient sur le fond.
+
+## 2026-12-02 : déroulé de /atelier:adr
+- Contexte : la spec ne disait pas ce que fait la commande hors du « oui ».
+- Décision : `/atelier:adr [NNNN] [accepter|rejeter]` ; sans numéro, liste les ADR proposés du chantier ; sans choix, demande accepter ou rejeter. Acceptation : `atelier adr accept NNNN --check` (forme, sans écrire), relecture du spec-critic, « J'accepte l'ADR NNNN ? », puis `atelier adr accept NNNN` et commit des chemins rendus. Rejet : sans relecture ni contrôle, « Je rejette l'ADR NNNN ? », puis `atelier adr reject NNNN`. Un « non » ne change rien.
+- Créer un ADR (`atelier adr new`) n'est pas réservé : Claude le fait à tout moment du chantier quand un choix passe le critère, et le signale à l'utilisateur.
+
+## 2026-12-02 : plan en 10 tranches
+- Écarté : scinder la tranche 3 (acceptation et rejet) en deux, jugé inutile par Didier.
+- Écarté : déclarer le dossier des ADR dans les chemins non-code (une acceptation après revue périmerait la revue d'un projet où docs/** n'est pas libre), parce qu'aucun cas réel : docs/** est libre par défaut.
+- Conséquence : un fil de pilotage et un fil par tranche, comme FEAT-47.
+
+## 2026-12-02 : le nom fixe « adr » s'écrit FIXED_NAMES.adr dans lib/
+- Contexte : `architecture-names` refuse un littéral `adr` isolé dans `lib/`, dont la clé de la commande et `/atelier:adr` dans un message.
+- Écarté : limiter le test aux segments de chemin, parce qu'il se compliquerait pour un seul nom.
