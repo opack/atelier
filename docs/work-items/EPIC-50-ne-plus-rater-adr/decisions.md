@@ -26,3 +26,8 @@ Une décision qui dépasse le chantier (choix de lib, convention, architecture) 
 
 ## 2026-12-02 : relecture de la spec, tout corrigé
 - SB1 et SD1 à SD12 corrigés avec l'accord de Didier, ajout des décisions I et J au tableau (SD8).
+
+## 2026-12-02 : plan en deux lots, le FEAT dépend du TEC
+- Contexte : plan validé par Didier.
+- Écarté : mener les deux lots en parallèle, parce que les contrôles du FEAT doivent accepter les ADR du TEC tels quels.
+- Conséquence : le TEC s'ouvre dans son propre fil, le FEAT après la clôture du TEC.
