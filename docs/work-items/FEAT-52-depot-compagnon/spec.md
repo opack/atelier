@@ -12,7 +12,7 @@ rel_origin: FEAT-47/F4
 signed_by: Opack
 signed_at: 2026-12-02
 slice_tdd: yes
-tests_commit: 
+tests_commit: 2cc5a24
 slice: 1
 ---
 
@@ -165,3 +165,4 @@ Questions si manquant : qui peut lire / écrire quoi, et où l'autorisation est-
 <!-- Après signature : une entrée datée par modification de la spec (date, quoi, pourquoi). -->
 - 2026-12-02 : manques relevés à la conception, validés par Didier : un registre illisible ne bloque rien dans un projet atelier (seul le démarrage le signale) ; un compagnon qui contient le projet est refusé comme celui qui y est contenu ; la plage de `check-commits` en compagnon part du `merge-base` avec la base ; le bandeau affiche le motif d'un compagnon inutilisable (AC-6, AC-7, AC-16). La commande de commit des documents ne prend plus d'ADR en option : selon le modèle d'ADR de FEAT-53, un ADR proposé vit dans le dossier du chantier ; les ADR de ce chantier suivent ce modèle et leur numéro est vérifié sur toutes les branches (AC-17, AC-25).
 - 2026-12-02 : tests rouverts (gel quitté : 38edef7) : revue 1 de la tranche 1 (RD3) : tests des garde-fous OB1, OD3, OD4, RB1, RD1, RD2
+- 2026-12-02 : tests regelés : 2cc5a24
