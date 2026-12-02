@@ -37,3 +37,26 @@ Une décision qui dépasse le chantier (choix de lib, convention, architecture) 
 ## 2026-12-02 : `remoteKey` sans secret dans l'hôte (OD4), `insteadOf` non appliqué (OD2)
 - OD4 : un hôte qui garde `@` ou `:` (mot de passe avec `/` non encodé) donne `null`, pour ne jamais écrire un secret dans le registre.
 - OD2 écarté : appliquer `url.<base>.insteadOf` coûterait un appel git par remote, au-delà de la borne de performance de la spec ; un clone écrit avec un alias d'URL s'enregistre par alias de registre. Limite à documenter dans la page du compagnon (tranche 11).
+
+## 2026-12-02 : résolution des racines dans `lib/cli/companion-roots.mjs` (tranche 2)
+- Contexte : `cli/common.mjs` appelle la résolution, et `cli/companion.mjs` importe `cli/common.mjs`.
+- Écarté : `resolveRoots` dans `cli/companion.mjs`, parce que le cycle d'import est refusé par le test d'architecture.
+- Conséquence : `cli/companion-roots.mjs` (registre, clés des remotes, `canonicalPath`, `resolveRoots`) n'importe rien de `cli/common.mjs` ; `decideRoots` (pur) prend `{ codeRoot, hasProjectConfig, keys, registry, registryError, states }`, les alias se comparent par chemin canonique. Sans clé de remote, le registre n'est jamais lu (AC-5, validé par Didier à la relecture des tests).
+
+## 2026-12-02 : `loadConfig` muet pour un compagnon inutilisable, motif lu par `requireConfig` et `status` (tranche 2)
+- Contexte : AC-7 veut le motif dans les commandes et `status`, alors que les hooks restent sur leur comportement jusqu'aux tranches 3 et 5.
+- Écarté : un `loadConfig` qui lève, parce qu'il ferait planter tous les hooks.
+- Conséquence : `resolveConfig` rend `{ roots, config }` ; en mode projet, registre et remotes ne sont lus que par `status` (`ignoredCompanion`), aucune autre commande ne paie d'appel git de plus. La garde refusera en tranche 3.
+
+## 2026-12-02 : AC-21 amendé, dossier du chantier absolu dans `status --json`
+- Contexte : le test TEC-39 joignait `workItem.directory` à la racine, contredisant AC-2.
+- Écarté : un second champ absolu, ou un chemin absolu en compagnon seulement, parce que les skills auraient deux formats à lire.
+- Conséquence : amendement 02254ec, une ligne du test retouchée après réouverture (e00ef18).
+
+## 2026-12-02 : minimum posé en tranche 2 pour la revue en compagnon
+- `reviewFacts` lit la spec dans le compagnon, à `reviewed_companion_commit` s'il existe ; sans lui la revue est obsolète. Le champ et `check-commits` se font en tranche 6.
+
+## 2026-12-02 : environnement du bandeau, essai réel (tranche 2, OD12)
+- Contexte : risque du plan : `hooks/band.mjs` passe `env: { CLAUDE_PROJECT_DIR }` à `$.process.run` ; si le moteur remplaçait l'environnement, `CLAUDE_CONFIG_DIR` serait perdu.
+- Essai : mod de sonde chargé par `claude -p --plugin-dir`, `$.process.run` avec `env: { CLAUDE_PROJECT_DIR: '/x' }` : l'enfant voit `HOME` et une variable posée au lancement. Les types du moteur le disent : « Variables set over the host process's own environment ».
+- Conséquence : `env` complète l'environnement, `CLAUDE_CONFIG_DIR` est transmis ; ni amendement ni limite à documenter, `hooks/band.mjs` inchangé.
