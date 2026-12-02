@@ -38,3 +38,23 @@ Traitement d'un point, la cellule commence par l'un de ces mots-clés : corrigé
 | Aucun | | |
 
 - Bilan de la revue : RD1 et RD3 réglés ; RD2 reste reporté à la tranche 2.
+
+## Revue 1 : tranche 2 : 2026-12-02
+- Commit revu : d193842
+- Base : 83d3792
+
+### Bloquant
+| Point | Fichier | Traitement |
+|---|---|---|
+| Aucun | | |
+
+### À discuter
+| Point | Fichier | Traitement |
+|---|---|---|
+| RD2 (repris). Fichier de tests nommé d'après le sujet, pas d'un sous-domaine | plugins/atelier/test/agent-settings.test.mjs, plugins/atelier/test/agent-settings-docs.test.mjs | corrigé (d193842), reporté de la tranche 1 |
+| RD4. Page « Les sous-agents » : le rôle de chacun n'est pas décrit | site/agent/modes.md:1 | corrigé (576d47c) |
+| RD5. Test de la commande agent-settings rangé dans le fichier docs | plugins/atelier/test/agent-settings-docs.test.mjs:66 | corrigé (576d47c) |
+| RD6. Restes de la scission : DEFAULTS copié, helpers en double | plugins/atelier/test/agent-settings-docs.test.mjs:8 | exception acceptée (Didier, 2026-12-02) : copies au service de tests figés qui ne bougeront pas, risque théorique |
+| RD7. plan.md cite un fichier de tests qui n'a jamais existé | docs/work-items/FEAT-49-sous-agent-planner/plan.md:11 | corrigé (576d47c) |
+
+- Bilan de la revue : aucun bloquant ; AC-6, AC-7, AC-8 tenus ; RD2 réglé ; RD4, RD5, RD7 corrigés, RD6 accepté.
