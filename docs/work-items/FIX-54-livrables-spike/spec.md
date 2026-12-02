@@ -2,13 +2,13 @@
 id: FIX-54
 type: FIX
 title: Livrables d'un SPIKE perdus faute de fusion
-status: draft
+status: signed
 tdd: yes
 branch: fix/FIX-54-livrables-spike
 created_at: 2026-12-02
 source: discussion avec Didier, 2026-12-02 (site, page Fondations > Types, section SPIKE)
-signed_by:
-signed_at:
+signed_by: Opack
+signed_at: 2026-12-02
 ---
 
 # FIX-54 Livrables d'un SPIKE perdus faute de fusion
