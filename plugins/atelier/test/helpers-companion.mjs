@@ -2,6 +2,7 @@ import { spawnSync } from 'node:child_process'
 import { existsSync, mkdirSync, readFileSync, writeFileSync } from 'node:fs'
 import { join } from 'node:path'
 import { atelierBin, commit, git, temporaryDirectory } from './helpers.mjs'
+import { writeWorkItem } from './helpers.mjs'
 
 // Utilities of the companion tests (FEAT-52): a registry kept under a temporary
 // `CLAUDE_CONFIG_DIR`, never the real one of the machine, and client repositories without atelier.
@@ -65,4 +66,50 @@ function register(directory, configDir, companion) {
 export {
   configDirectory, registryPathOf, readRegistry, registryText, writeRegistry,
   clientRepository, companionDirectory, atelierWithEnv, register,
+}
+
+// ---------- Slice 2: two roots ----------
+
+// A usable companion: a git repository with `.claude/atelier.json` (`config` added to
+// { workItemsDir: 'docs/work-items' }) and the signed work items `ids`, committed on main.
+export function companionRepository(ids = ['FEAT-1', 'FEAT-2'], config = {}) {
+  const directory = companionDirectory()
+  git(directory, 'init', '-q', '-b', 'main')
+  mkdirSync(join(directory, '.claude'))
+  writeFileSync(join(directory, '.claude', 'atelier.json'), JSON.stringify({ workItemsDir: 'docs/work-items', ...config }))
+  for (const id of ids) writeWorkItem(directory, { id, tdd: 'yes' })
+  git(directory, 'add', '.')
+  commit(directory, `docs(work-items): [${ids[0] ?? 'FEAT-1'}] spec`)
+  return directory
+}
+
+// A client repository holding decoys that must never count as work items: a `docs/work-items/FEAT-9-x`
+// folder, a `[FEAT-9]` commit and a `feat/FEAT-12-x` branch.
+export function clientWithDecoys(remotes = { origin: 'https://github.com/client/app.git' }) {
+  const directory = clientRepository(remotes)
+  writeWorkItem(directory, { id: 'FEAT-9' })
+  git(directory, 'add', '.')
+  commit(directory, 'fix: [FEAT-9] leurre du client')
+  git(directory, 'branch', 'feat/FEAT-12-x')
+  return directory
+}
+
+// `atelier <cliArguments>` in `directory` with the registry under `configDir`.
+export function inClient(directory, configDir, ...cliArguments) {
+  return atelierWithEnv(directory, { CLAUDE_CONFIG_DIR: configDir }, ...cliArguments)
+}
+
+// `atelier status --json` in `directory` with the registry under `configDir`, parsed (exit code checked).
+export function statusOf(directory, configDir) {
+  const run = inClient(directory, configDir, 'status', '--json')
+  if (run.status !== 0) throw new Error(`status --json : code ${run.status}\n${run.output}`)
+  return JSON.parse(run.stdout)
+}
+
+// A hook of the CLI (`hook-guard`, `hook-gate`, `hook-session-start`) run in `directory` with the
+// registry under `configDir` and `input` as its standard input.
+export function hookIn(directory, configDir, hook, input = { cwd: directory }) {
+  const env = { ...process.env, CLAUDE_PROJECT_DIR: directory, CLAUDE_CONFIG_DIR: configDir }
+  const result = spawnSync(process.execPath, [atelierBin, hook], { cwd: directory, encoding: 'utf8', env, input: JSON.stringify(input) })
+  return { status: result.status, stdout: result.stdout ?? '', stderr: result.stderr ?? '' }
 }

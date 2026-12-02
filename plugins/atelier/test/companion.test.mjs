@@ -1,6 +1,5 @@
 import assert from 'node:assert/strict'
-import { mkdirSync } from 'node:fs'
-import { symlinkSync } from 'node:fs'
+import { mkdirSync, symlinkSync } from 'node:fs'
 import { join, resolve } from 'node:path'
 import { describe, it } from 'node:test'
 import { remoteKey } from '../lib/companion.mjs'
@@ -191,5 +190,29 @@ describe('safeguards of the key and the registry (review 1 of slice 1)', () => {
     const run = register(project, configDir, companion)
     assert.equal(run.status, 0, run.output)
     assert.deepEqual(readRegistry(configDir), { 'github.com/client/app': companion })
+  })
+  it('résout un chemin relatif depuis la racine logique d’un projet atteint par un lien [FEAT-52 AC-6]', () => {
+    const configDir = configDirectory()
+    const { project } = nestedProject()
+    const links = temporaryDirectory('atelier-links-')
+    const logicalProject = join(links, 'app')
+    symlinkSync(project, logicalProject)
+    // Claude names the project by the link, while the process runs in the physical folder.
+    const run = atelierWithEnv(project, { CLAUDE_CONFIG_DIR: configDir, CLAUDE_PROJECT_DIR: logicalProject }, 'companion', 'register', '../app-atelier')
+    assert.equal(run.status, 0, run.output)
+    assert.deepEqual(readRegistry(configDir), { 'github.com/client/app': join(links, 'app-atelier') })
+  })
+
+  it('refuse un chemin de compagnon irrésoluble avec un message lisible, sans écrire le registre [FEAT-52 AC-6]', () => {
+    const configDir = configDirectory()
+    const { project } = nestedProject()
+    const links = temporaryDirectory('atelier-links-')
+    const loop = join(links, 'boucle')
+    symlinkSync(loop, loop)
+    const run = register(project, configDir, join(loop, 'atelier'))
+    assert.notEqual(run.status, 0, run.output)
+    assert.match(run.stderr, /Impossible de résoudre le chemin/)
+    assert.match(run.stderr, /boucle/)
+    assert.equal(registryText(configDir), null)
   })
 })
