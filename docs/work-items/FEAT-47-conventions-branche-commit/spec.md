@@ -10,10 +10,11 @@ signed_by: Opack
 signed_at: 2026-12-01
 rel_parent: EPIC-14
 rel_depends_on: FEAT-46
-slice_tdd: no
+slice_tdd: 
 tests_commit: 
-slice: 5
-slice_base: d2b35852c0bf97018b723f398292d8113adc7e34
+slice: chantier
+slice_base: 78ab02d6c7b6802b93b4475018195e833061ea9f
+last_slice: 5
 ---
 
 # FEAT-47 Conventions de branche et de commit déclarées
