@@ -105,7 +105,7 @@ export function decideWrite(context) {
   if (isProtectedAdrPath(relativePath, config)) {
     return {
       allowed: false,
-      reason: `atelier : « ${relativePath} » est un ${VOCABULARY.adr.term} figé (accepté, remplacé ou rejeté) ; il ne s’écrit que par /atelier:${FIXED_NAMES.adr} (accepter, remplacer, rejeter). Pour le faire évoluer, crée un nouvel ${VOCABULARY.adr.term} qui le remplace (atelier ${FIXED_NAMES.adr} new <slug> <titre>, avec « ${VOCABULARY.adr.fields.supersedes} : NNNN ») ; l’utilisateur l’accepte par /atelier:${FIXED_NAMES.adr}.`,
+      reason: `atelier : « ${relativePath} » est un ${VOCABULARY.adr.term} figé (accepté, remplacé ou rejeté) ; il ne s’écrit que par /atelier:${FIXED_NAMES.adr} (accepter, remplacer, rejeter). Pour le faire évoluer, crée un nouvel ${VOCABULARY.adr.term} (atelier ${FIXED_NAMES.adr} new <slug> <titre>) ; l’utilisateur l’accepte par /atelier:${FIXED_NAMES.adr}. Si l’${VOCABULARY.adr.term} visé est accepté (à la racine de ${config.adrDir}/), le nouveau le remplace avec « ${VOCABULARY.adr.fields.supersedes} : NNNN » ; s’il est rejeté ou déjà remplacé, le nouveau n’a pas de « ${VOCABULARY.adr.fields.supersedes} ».`,
     }
   }
   if (matches([`${config.workItemsDir}/**`]) && matches([FIXED_NAMES.spec])) {

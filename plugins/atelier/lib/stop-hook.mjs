@@ -13,9 +13,10 @@ import { VOCABULARY } from './vocabulary.mjs'
 // `block` is true the agent keeps working on `message`; otherwise `message`, if any, is for the user.
 // `state` ({ lastGreen, lastBlock, reportedUnsigned, reportedAdr }) is persisted between calls.
 // `context` = { config, workItem, bypass, changedFiles (uncommitted), changedPathsWithSources
-// (uncommitted, a rename or copy giving its source and its destination; default []), changedTests (frozen tests
-// modified since tests_commit), tree (identifies the working tree content, null when unknown),
-// state, runChecks (returns the first failing check as { check, output }, or null) }.
+// (uncommitted, a rename or copy giving its source and its destination; default []),
+// changedTests (frozen tests modified since tests_commit), tree (identifies the working tree
+// content, null when unknown), state, runChecks (returns the first failing check as
+// { check, output }, or null) }.
 export function decideStop(context) {
   const { config, workItem, bypass, changedFiles, changedTests, tree, runChecks } = context
   const state = { ...context.state }

@@ -43,7 +43,7 @@ export function isAdrPath(path, config) {
 
 // Whether a project-relative posix path is an ADR file that only /atelier:adr writes: accepted or
 // replaced (under the ADR folder, any depth) or rejected (under `adr/rejected/` of a work item). The
-// folders compare without case when the configuration ignores it; the file name keeps its format.
+// folders and the file name compare without case when the configuration ignores it.
 export function isProtectedAdrPath(path, config) {
   const name = path.slice(path.lastIndexOf('/') + 1)
   if (!isAdrFileName(config.ignoreCase ? name.toLowerCase() : name)) {
