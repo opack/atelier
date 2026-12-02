@@ -2,12 +2,12 @@
 id: FEAT-53
 type: FEAT
 title: Détecter les ADR au fil du chantier
-status: draft
+status: signed
 tdd: yes
 branch: feat/FEAT-53-detecter-adr
 created_at: 2026-12-02
-signed_by:
-signed_at:
+signed_by: Opack
+signed_at: 2026-12-02
 rel_parent: EPIC-50
 rel_depends_on: TEC-51
 rel_origin: TEC-51/F1, FEAT-49/F1
