@@ -73,3 +73,17 @@
 ## 2026-12-02 : points du contrôle de surapprentissage de la tranche 2
 - OB1 (le filtre s'appliquait avant la revue : un test figé supprimé ou une modification figée annulée pendant le build d'un SPIKE en TDD n'était plus signalé) : corrigé. Filtre seulement quand la revue du chantier est enregistrée (`isSpikeWorkItemReviewed` : SPIKE, `reviewed_commit`, revue du chantier ou chantier à tranche unique), et jamais quand la base est `HEAD`.
 - OD7 (commentaires de tête de `reviewFacts` et `testFilesChangedSince` muets sur le filtre) : corrigé.
+
+## 2026-12-02 : tranche 3, pas de question TDD pour un SPIKE
+- Contexte : le template `spec-spike.md` porte `tdd: no` (AC-11).
+- Écarté : poser quand même la question à `/atelier:new`, parce que la spec (§4) dit le contraire.
+- Conséquence : le skill dit seulement que `tdd: yes` reste possible (`atelier set-tdd yes`, process complet).
+
+## 2026-12-02 : tranche 3, test de RD14 en tranche unique
+- Contexte : RD14 (revue 1 de la tranche 2) vise la branche `single` d'`isSpikeWorkItemReviewed`.
+- Écarté : un en-tête sans `slice`, parce qu'avec `reviewed_commit` le chantier passe pour `legacy` et la branche visée n'est pas exercée.
+- Conséquence : le test pose `slice: '1'` sans `plan.md` ; ajouté en fin de `close-spike.test.mjs` (tranche « TDD : non », aucune ligne figée modifiée).
+
+## 2026-12-02 : tranche 3, ordre `close-check` puis bilan pour un SPIKE
+- Contexte : `/atelier:close` lance `close-check` avant le bilan pour connaître le diff à retirer, or `close-check` signale aussi le bilan absent.
+- Conséquence : le skill dit d'ignorer à ce stade les problèmes de bilan et de vérifier que la livraison n'est plus reprochée.
