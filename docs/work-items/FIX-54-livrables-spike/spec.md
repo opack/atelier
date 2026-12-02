@@ -9,10 +9,10 @@ created_at: 2026-12-02
 source: discussion avec Didier, 2026-12-02 (site, page Fondations > Types, section SPIKE)
 signed_by: Opack
 signed_at: 2026-12-02
-slice_tdd: yes
-tests_commit: d5e2e53
-slice: 2
-slice_base: b67d604077cffc4acce07b62ddbed33ec9c18b39
+slice_tdd: no
+tests_commit: 
+slice: 3
+slice_base: d7834a7e2feb6bdd1d1e61222e4760264718c55a
 ---
 
 # FIX-54 Livrables d'un SPIKE perdus faute de fusion
