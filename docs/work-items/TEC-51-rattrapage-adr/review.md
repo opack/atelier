@@ -68,3 +68,21 @@ Traitement d'un point, la cellule commence par l'un de ces mots-clés : corrigé
 | RD17. ADR 0002 : titre, Conséquences et renvoi de CLAUDE.md plus larges que la Décision bornée | docs/decisions/0002-*.md, CLAUDE.md | corrigé (07a20d7) |
 
 - Bilan de la revue : RD13 à RD16 vérifiés ; 1 bloquant, 1 à discuter, corrigés.
+
+## Revue 4 : 2026-12-02
+- Commit revu : 8ee326c
+- Base : 47e3637
+- Corrections depuis la revue 3 : 07a20d7
+
+### Bloquant
+| Point | Fichier | Traitement |
+|---|---|---|
+| Aucun | | |
+
+### À discuter
+| Point | Fichier | Traitement |
+|---|---|---|
+| RD18. ADR 0002 : divergence de la branche d'intégration tenue par la seule prose hors tranche 1 (set-reviewed ne la contrôle pas) | docs/decisions/0002-*.md | corrigé (387e50c) : coût nommé dans l'ADR ; correction du code reportée en suite F2 du bilan |
+| RD19. ADR 0002 : liste des contrôles lisible comme des exemples ; plan et amend refusent seules une étape | docs/decisions/0002-*.md, CLAUDE.md | corrigé (387e50c) : liste fermée, autres préalables nommés comme consignes |
+
+- Bilan de la revue : aucun bloquant, 2 à discuter corrigés.
