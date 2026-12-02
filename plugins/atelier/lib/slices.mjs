@@ -1,7 +1,7 @@
 // Slices of a work item: their count in the plan and the slice in progress.
 // Pure functions: no access to the disk, git or the environment.
 
-import { escapeRegExp } from './common.mjs'
+import { escapeRegExp, matchesAny } from './common.mjs'
 import { criterionIds, listedCriteria } from './criteria.mjs'
 import { ENTRY_START, parseAmendments } from './spec.mjs'
 import { VOCABULARY } from './vocabulary.mjs'
@@ -169,4 +169,17 @@ export function sliceState(workItem) {
 // « Tranche N/M », or « Tranche N (absente du plan) » once the plan no longer counts it.
 export function sliceLabel(slice, sliceCount) {
   return slice > sliceCount ? `Tranche ${slice} (absente du plan)` : `Tranche ${slice}/${sliceCount}`
+}
+
+// Files delivered by a slice among `files` (committed since its start): all of them except those of
+// the active work item's own folder (`workItemFolder`, relative to the project root, no trailing
+// slash) and `.atelier/**`; in a slice in TDD (`testDriven`), test files (`config.testPaths`) do not
+// count either, they are committed and frozen before the implementation. A sibling folder sharing
+// the prefix of the work item's folder is not part of it.
+export function deliveredFiles(files, { workItemFolder, testDriven, config }) {
+  const excluded = [`${workItemFolder}/**`, '.atelier/**']
+  return [...new Set(files.filter((file) => (
+    !matchesAny(file, excluded, config.ignoreCase)
+    && !(testDriven && matchesAny(file, config.testPaths, config.ignoreCase))
+  )))]
 }

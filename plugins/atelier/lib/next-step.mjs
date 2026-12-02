@@ -18,8 +18,9 @@ export function needsPlan(type, files) {
 
 // `review` is the state of the review ('none', 'current' or 'stale'), computed by the command.
 // `children` are the direct children of an EPIC, as { id, closed } (see describeRelation).
-// `codeCommitted` is true when code was committed since the start of the current slice (since
-// the freeze of its tests in TDD), false when not, null when unknown (see codeCommittedMatters).
+// `codeCommitted` is true when files outside the work item folder were committed in the
+// current slice (in TDD: since the freeze of its tests, tests excluded), false when not, null when
+// unknown (see codeCommittedMatters).
 // `candidates` are the work items declaring the branch when none is active (see resolveActiveWorkItem).
 export function nextStep(workItem, review = 'none', children = [], codeCommitted = null, candidates = [], branch = undefined) {
   if (!workItem) {
