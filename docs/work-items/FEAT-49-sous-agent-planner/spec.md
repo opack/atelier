@@ -13,6 +13,7 @@ tests_commit:
 slice: chantier
 slice_base: 253a72ad69ed9e71b2bdb6efdc1c8fe5235557d3
 last_slice: 2
+reviewed_commit: eccc8a07383584a3fc96b77f4e9a2524516f54b7
 ---
 
 # FEAT-49 Sous-agent planner et site recentré sur la méthode
