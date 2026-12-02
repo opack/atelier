@@ -4,6 +4,7 @@ import { spawnSync } from 'node:child_process'
 import { readFileSync } from 'node:fs'
 import { join } from 'node:path'
 import { toProjectRelativePath, FIXED_NAMES } from '../common.mjs'
+import { resolveTemplate } from '../conventions.mjs'
 import { reviewCodeFiles, reviewProblems, reviewState, setReviewedRefusal, setReviewedUpdate } from '../review.mjs'
 import { sliceState } from '../slices.mjs'
 import { amendmentsDiffer } from '../spec.mjs'
@@ -79,6 +80,11 @@ export function commandSetReviewed() {
   const projectRoot = findProjectRoot()
   const config = requireConfig(projectRoot)
   const workItem = requireActiveWorkItem(projectRoot, config)
+  const commitFormat = resolveTemplate(config, 'commitFormat')
+  if (commitFormat.error) {
+    console.error(commitFormat.error)
+    process.exit(1)
+  }
   const uncommitted = uncommittedFiles(projectRoot)
   const specPath = workItemFilePath(projectRoot, workItem, FIXED_NAMES.spec)
   const { model, slice } = sliceState(workItem)
@@ -108,7 +114,7 @@ export function commandSetReviewed() {
     console.error(`Revue non enregistrée : ${refusal}`)
     process.exit(2)
   }
-  const { values, message } = setReviewedUpdate(workItem, git(projectRoot, ['rev-parse', 'HEAD']))
+  const { values, message } = setReviewedUpdate(workItem, git(projectRoot, ['rev-parse', 'HEAD']), commitFormat.template)
   updateSpec(projectRoot, config, values)
   console.log(message)
 }

@@ -63,3 +63,16 @@ Une décision qui dépasse le chantier (choix de lib, convention, architecture) 
 - OD10 (la réponse de `reserves-id` ne dit pas quelle source réserve) : écarté, confort ; le skill ne lit que le premier mot.
 - OD11 (`reserves-id` ne valide pas l'identifiant reçu) : écarté, `/atelier:new` lui passe toujours la sortie de `next-id`.
 - OD12 (cas sans test : `Revert`/`fixup!` pour `next-id`, modèle refusé pour `reserves-id`) : écarté, code juste et échec bruyant.
+
+## 2026-12-02 : tranche 4, section Process rendue et indication de `set-reviewed`
+- `renderProcessSection` (`lib/docs.mjs`) rend le template à partir de `workItemsDir`, `branchFormat` et `commitFormat` ; `template process` et `check-process` s'en servent, et `checkProcessProblems` ne remplace plus rien lui-même (OD15).
+- Un format égal à la valeur par défaut compte comme non déclaré : `loadConfig` fusionne `DEFAULT_CONFIG`, la CLI ne distingue pas une clé absente d'une clé égale à la valeur par défaut. Écarté : lire le JSON brut, plus lourd et sans effet visible.
+- Titre de PR rendu : le sujet construit selon le format déclaré, `<prefix>`, `<scope>` et `<ID>` laissés en variables, `<titre>` pour description ; le titre seul avec `null`.
+- `set-reviewed` et `check-process` valident les conventions avant toute écriture (code 1, clé nommée) : tests étiquetés AC-3 ajoutés dans cette tranche, comme le volet `check-commits` en tranche 2.
+
+## 2026-12-02 : points de surapprentissage de la tranche 4
+- OD13 (ligne de branche « au choix » qui parlait encore de « convention recommandée ») : corrigé.
+- OD14 (formulations du cas `null` hors de `VOCABULARY`, refusées par le test figé de REF-34) : tests rouverts pour ajouter la clé `process`, formulations déplacées dans `VOCABULARY`.
+- OD15 (paramètre `workItemsDir` mort dans `checkProcessProblems`) : corrigé.
+- OD16 (`/atelier:init` demande encore de remplacer `docs/work-items` à la main, ce que le rendu fait déjà) : reporté en tranche 5.
+- OD17 (valeur du titre de PR rendu non vérifiée) : assertions ajoutées pendant la même réouverture.
