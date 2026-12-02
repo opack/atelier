@@ -78,3 +78,20 @@ Idées du reviewer : `nextAdrNumber` sur une ligne longue ; les deux lots du niv
 | RD9. Échec de git add --intent-to-add après les écritures : acceptation faite sans JSON rendu | plugins/atelier/lib/cli/adr.mjs | exception acceptée (Didier, 2026-12-02 : échec bruyant et rare, rattrapé par git status, verdict du relecteur suivi) |
 
 - Bilan de la revue : RD4 à RD6 réglés, aucun bloquant, RD7 corrigé, RD8 reporté, RD9 accepté.
+
+## Revue 3 : tranche 3 : 2026-12-02
+- Commit revu : 55f04c7
+- Base : b449061 (slice_base)
+- Corrections depuis la revue 2 : f918b12
+
+### Bloquant
+| Point | Fichier | Traitement |
+|---|---|---|
+| Aucun | | |
+
+### À discuter
+| Point | Fichier | Traitement |
+|---|---|---|
+| Aucun | | |
+
+- Bilan de la revue : RD7 réglé, aucun nouveau point.
