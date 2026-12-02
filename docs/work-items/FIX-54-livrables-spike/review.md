@@ -26,3 +26,21 @@ Traitement d'un point, la cellule commence par l'un de ces mots-clés : corrigé
 | RD7. « À retirer » ne convient pas à un fichier de la base modifié ou supprimé | plugins/atelier/lib/close.mjs:76 | corrigé (de5df24) |
 
 - Bilan de la revue : aucun bloquant ; 7 points à discuter, tous corrigés sur décision de Didier.
+
+## Revue 2 : tranche 1 : 2026-12-02
+- Commit revu : e68029b
+- Base : 53aef06
+- Corrections depuis la revue 1 : de5df24, 0c9d99f
+
+### Bloquant
+| Point | Fichier | Traitement |
+|---|---|---|
+| Aucun | | |
+
+### À discuter
+| Point | Fichier | Traitement |
+|---|---|---|
+| RD8. Titre d'une décision démenti par la correction de RD1 | docs/work-items/FIX-54-livrables-spike/decisions.md:38 | corrigé (136cd7e) |
+| RD9. Hash de la base répété dans le message « code à retirer » | plugins/atelier/lib/close.mjs:79 | corrigé (9529014) |
+
+- Bilan de la revue : RD1 à RD7 confirmés ; 2 points mineurs corrigés sur décision de Didier. Idée corrigée avec RD8 : nombre de lignes cité dans decisions.md (167 et 113).
