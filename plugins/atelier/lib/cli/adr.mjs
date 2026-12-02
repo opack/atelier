@@ -213,17 +213,16 @@ function moveFile(from, to) {
 }
 
 // Marks with an intent to add the `paths` (project-relative) git does not track yet, so that
-// `git commit -- <paths>` takes them without a `git add`. Returns the paths when git is there.
+// `git commit -- <paths>` takes them without a `git add`.
 function registerPaths(projectRoot, paths) {
   if (gitOutput(projectRoot, ['rev-parse', '--git-dir']) === null) {
-    return []
+    return
   }
   const tracked = new Set(gitRaw(projectRoot, ['ls-files', '-z', '--', ...paths]).split('\0'))
   const untracked = paths.filter((path) => !tracked.has(path) && existsSync(join(projectRoot, path)))
   if (untracked.length) {
     gitRaw(projectRoot, ['add', '--intent-to-add', '--', ...untracked])
   }
-  return paths
 }
 
 // Appends the trace entry to decisions.md of the work item (created from the template when missing).
