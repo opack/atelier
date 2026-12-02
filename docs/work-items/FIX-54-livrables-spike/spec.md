@@ -10,6 +10,8 @@ source: discussion avec Didier, 2026-12-02 (site, page Fondations > Types, secti
 signed_by: Opack
 signed_at: 2026-12-02
 slice_tdd: yes
+tests_commit: 6f841a5
+slice: 1
 ---
 
 # FIX-54 Livrables d'un SPIKE perdus faute de fusion
