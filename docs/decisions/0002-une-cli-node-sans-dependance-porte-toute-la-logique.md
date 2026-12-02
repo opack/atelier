@@ -11,7 +11,7 @@ atelier tient des règles qui doivent donner la même réponse à chaque fois : 
 TEC-1 a posé la règle (une CLI partagée par les skills et les hooks, logique testée par `node:test`) ; FEAT-44 l'a étendue au mod, qui n'affiche que ce que rend `atelier status --band`. Alternatives reconstituées au rattrapage (EPIC-50), sauf celles qu'un chantier cite.
 
 ## Décision
-- Les contrôles qui acceptent ou refusent une étape (complétude d'une spec par `check-spec` et `sign`, garde d'écriture, phase du TDD, péremption d'une revue, conditions de `set-reviewed` et de `close-check`) doivent être tenus par une commande de la CLI `plugins/atelier/bin/atelier` et ses modules `lib/`, en JavaScript Node sans aucune dépendance.
+- Les contrôles suivants, et eux seuls, doivent être tenus par une commande : complétude d'une spec (`check-spec`, `sign`), garde d'écriture, phase du TDD, péremption d'une revue, conditions de `set-reviewed` et de `close-check`. Ils vivent dans la CLI `plugins/atelier/bin/atelier` et ses modules `lib/`, en JavaScript Node sans aucune dépendance.
 - Une skill ne doit jamais être seule à tenir un contrôle qu'une commande tient : elle peut l'anticiper pour s'arrêter avant un long travail, mais la commande reste juge. Les accords de l'utilisateur (ADR 0013), l'enchaînement des commandes git et la forme des messages de commit (`[<ID>]`) restent des consignes de skill.
 - Les hooks ne doivent rien faire d'autre que lancer une commande `atelier hook-*`.
 - Le mod `hooks/band.mjs` ne doit contenir ni import, ni logique d'état, ni texte affiché autre que le séparateur des segments : il affiche la sortie de `atelier status --band`.
@@ -25,7 +25,9 @@ TEC-1 a posé la règle (une CLI partagée par les skills et les hooks, logique 
 ## Conséquences
 - Une seule implémentation qui fait foi par contrôle, testée : `npm test` couvre ce que voient les skills, les hooks et le bandeau.
 - Coût : chaque besoin courant est recodé à la main (lecture de l'en-tête des specs, motifs de chemins, appels à git) ; un parseur maison a des limites qu'une bibliothèque n'aurait pas.
-- Coût : une skill ne peut ajouter aucun contrôle sans une commande de la CLI, donc sans un chantier qui touche le code.
+- Coût : ajouter un contrôle à cette liste demande une commande de la CLI, donc un chantier qui touche le code.
+- Coût : les autres préalables d'étape restent des consignes de skill (spec signée avant `/atelier:plan`, spec signée et commitée avant `/atelier:amend`).
+- Coût : hors tranche 1 d'un chantier en tranches, la divergence de la branche d'intégration n'est vérifiée qu'en prose (`/atelier:review` §2) ; `set-reviewed` ne la contrôle pas (suite F2 du bilan de TEC-51).
 - Coût : la présence de `[<ID>]` dans chaque commit n'est vérifiée qu'en prose (`/atelier:review`, `/atelier:close`).
-- Coût : des rappels en prose dans les skills doublent certains contrôles de la CLI (code non commité, base de revue, étape suivante, exemption du SPIKE) et doivent la suivre quand elle change.
+- Coût : des rappels en prose dans les skills doublent certains contrôles de la CLI (code non commité, étape suivante, exemption du SPIKE) et doivent la suivre quand elle change.
 - Coût : atelier impose Node 20 au moins, installé à côté de Claude Code (prérequis documenté sur le site, page d'installation).
