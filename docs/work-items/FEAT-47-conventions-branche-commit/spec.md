@@ -2,7 +2,7 @@
 id: FEAT-47
 type: FEAT
 title: Conventions de branche et de commit déclarées
-status: signed
+status: done
 tdd: yes
 branch: feat/FEAT-47-conventions-branche-commit
 created_at: 2026-12-01
@@ -16,6 +16,7 @@ slice: chantier
 slice_base: 78ab02d6c7b6802b93b4475018195e833061ea9f
 last_slice: 5
 reviewed_commit: 69f884dfc7a6ca0d4509594f3124880ed202cf97
+done_at: 2026-12-02
 ---
 
 # FEAT-47 Conventions de branche et de commit déclarées
