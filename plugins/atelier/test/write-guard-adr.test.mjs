@@ -2,6 +2,10 @@ import assert from 'node:assert/strict'
 import { describe, it } from 'node:test'
 import { DEFAULT_CONFIG } from '../lib/common.mjs'
 import { decide, implementingWorkItem, signedWorkItem } from './helpers.mjs'
+import { execFileSync } from 'node:child_process'
+import { join } from 'node:path'
+import { atelierBin } from './helpers.mjs'
+import { adrRepository, adrRoot, adrText } from './helpers-adr.mjs'
 
 // The write guard on ADR files (FEAT-53): the accepted, superseded and rejected ones are written by
 // /atelier:adr only; the proposed ones, in the adr/ folder of an open work item, stay free.
@@ -74,5 +78,49 @@ describe('write guard: ADR files', () => {
     const decision = decide({ config, relativePath: 'docs/adr/0001-chantiers-identifies.md' })
     assert.equal(decision.allowed, false)
     assert.match(decision.reason, /fichier sensible/)
+  })
+})
+
+describe('write guard: ADR files, cas limites (OD21)', () => {
+  it('refuse un ADR dans un sous-dossier quelconque du dossier des ADR [FEAT-53 AC-8]', () => {
+    for (const relativePath of ['docs/adr/archives/0005-x.md', 'docs/adr/superseded/vieux/0003-x.md', 'docs/adr/a/b/c/0007-x.md']) {
+      refused(decide({ relativePath, toolName: 'Write' }), relativePath)
+    }
+  })
+
+  it("refuse à toute profondeur sous adr/rejected/, jamais dans le dossier adr/ du chantier ni ailleurs [FEAT-53 AC-8]", () => {
+    refused(decide({ relativePath: 'docs/work-items/FEAT-12-x/adr/rejected/2026/0014-x.md' }), 'sous-dossier de rejected/')
+    for (const relativePath of ['docs/work-items/FEAT-12-x/adr/brouillons/0014-x.md', 'docs/work-items/FEAT-12-x/rejected/0014-x.md', 'docs/work-items/adr/rejected/0014-x.md', 'docs/notes/adr/rejected/0014-x.md']) {
+      const decision = decide({ relativePath, toolName: 'Write' })
+      assert.ok(decision.allowed || !/\/atelier:adr/.test(decision.reason), relativePath)
+    }
+  })
+
+  it('compare aussi le nom du fichier sans casse quand la configuration ignore la casse, jamais sinon [FEAT-53 AC-8]', () => {
+    const config = { ...DEFAULT_CONFIG, ignoreCase: true }
+    refused(decide({ config, relativePath: 'docs/adr/0001-Chantiers-Identifies.md' }), 'nom en majuscules')
+    refused(decide({ config, relativePath: 'DOCS/ADR/SUPERSEDED/0010-NOMS.MD' }), 'tout en majuscules')
+    refused(decide({ config, relativePath: 'docs/work-items/FEAT-12-x/adr/rejected/0014-Regle.md' }), 'rejeté, nom en majuscules')
+    assert.equal(decide({ relativePath: 'docs/adr/0001-Majuscule.md', toolName: 'Write' }).allowed, true, 'casse respectée par défaut')
+  })
+
+  it('passe avant la règle des tests figés et celle des tests d’abord, même pour un chemin de test [FEAT-53 AC-8]', () => {
+    const config = { ...DEFAULT_CONFIG, testPaths: [...DEFAULT_CONFIG.testPaths, 'docs/adr/**'], freePaths: [] }
+    refused(decide({ config, relativePath: 'docs/adr/0001-x.md', workItem: implementingWorkItem }), 'tests figés')
+    refused(decide({ config, relativePath: 'docs/adr/0001-x.md', workItem: signedWorkItem }), "tests d'abord")
+  })
+
+  it('reconnaît un ADR figé dans un chemin absolu ou avec ./ passé au hook [FEAT-53 AC-8]', () => {
+    const directory = adrRepository({ main: { [`${adrRoot}/0001-un.md`]: adrText('0001') } })
+    for (const filePath of [join(directory, adrRoot, '0001-un.md'), `${directory}/./${adrRoot}/0001-un.md`, `${directory}/docs/./adr/../adr/0001-un.md`, join(directory, adrRoot, 'superseded', '0002-nouveau.md')]) {
+      const output = execFileSync(process.execPath, [atelierBin, 'hook-guard'], {
+        cwd: directory,
+        encoding: 'utf8',
+        env: { ...process.env, CLAUDE_PROJECT_DIR: directory },
+        input: JSON.stringify({ cwd: directory, tool_name: 'Write', tool_input: { file_path: filePath, content: 'x' } }),
+      })
+      assert.ok(output.trim(), `${filePath} accepté`)
+      assert.match(JSON.parse(output).hookSpecificOutput.permissionDecisionReason, /\/atelier:adr/, filePath)
+    }
   })
 })

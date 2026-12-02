@@ -1,5 +1,5 @@
 import assert from 'node:assert/strict'
-import { existsSync, readFileSync, readdirSync, writeFileSync } from 'node:fs'
+import { existsSync, readFileSync, writeFileSync } from 'node:fs'
 import { join } from 'node:path'
 import { describe, it } from 'node:test'
 import { fileURLToPath } from 'node:url'
@@ -159,5 +159,53 @@ describe('atelier adr reject', () => {
     assert.notEqual(result.status, 0, result.output)
     assert.match(result.output, /FEAT-20/, result.output)
     assert.ok(existsSync(join(directory, proposedFolder, '0014-tardive.md')))
+  })
+})
+
+describe('atelier adr accept et reject : cas limites (OD17)', () => {
+  it('remplace une Date déjà remplie par la date du jour, sans ajouter de seconde ligne [FEAT-53 AC-3]', () => {
+    const directory = adrRepository({ proposed: { '0014-datee.md': adrText('0014', { fields: ['- Date : 2020-01-01', "- Chantiers d'origine : FEAT-20"] }) } })
+    atelierOk(directory, 'adr', 'accept', '0014')
+    const text = read(directory, `${adrRoot}/0014-datee.md`)
+    assert.match(text, new RegExp(`^- Date : ${today()}[ \\t]*$`, 'm'))
+    assert.doesNotMatch(text, /2020-01-01/)
+    assert.equal(text.match(/^- Date\b/gm).length, 1, text)
+  })
+
+  it('accepte un ADR aux fins de ligne CRLF, en les gardant, et remplace un ADR CRLF [FEAT-53 AC-3, AC-5]', () => {
+    const crlf = (text) => text.replace(/\n/g, '\r\n')
+    const replaced = crlf(adrText('0003', { fields: ['- Date : 2026-11-01', '- Statut : acceptée', "- Chantiers d'origine : FEAT-9"] }))
+    const replacing = crlf(adrText('0014', { fields: ['- Date :', "- Chantiers d'origine : FEAT-20", '- Remplace : 0003'] }))
+    const directory = adrRepository({ main: { 'docs/adr/0003-ancienne.md': replaced }, proposed: { '0014-crlf.md': replacing } })
+    atelierOk(directory, 'adr', 'accept', '0014')
+    const accepted = read(directory, `${adrRoot}/0014-crlf.md`)
+    assert.ok(accepted.includes(`\r\n- Date : ${today()}\r\n`), JSON.stringify(accepted.slice(0, 120)))
+    assert.doesNotMatch(accepted.replace(/\r\n/g, ''), /\n/, 'aucune fin de ligne LF seule')
+    const superseded = read(directory, `${adrRoot}/superseded/0003-ancienne.md`)
+    assert.ok(superseded.includes('\r\n- Remplacée par : 0014\r\n'), JSON.stringify(superseded.slice(0, 160)))
+    assert.doesNotMatch(superseded, /Statut/)
+    assert.doesNotMatch(superseded.replace(/\r\n/g, ''), /\n/, 'aucune fin de ligne LF seule')
+  })
+
+  it('refuse sans rien écrire quand la destination dans superseded/ existe déjà [FEAT-53 AC-5]', () => {
+    const replacing = adrText('0014', { fields: ['- Date :', "- Chantiers d'origine : FEAT-20", '- Remplace : 0003'] })
+    const directory = adrRepository({ main: { 'docs/adr/0003-ancienne.md': adrText('0003'), 'docs/adr/superseded/0003-ancienne.md': adrText('0003', { title: 'Copie' }) }, proposed: { '0014-nouvelle.md': replacing } })
+    const before = changedPaths(directory)
+    const result = atelierRun(directory, 'adr', 'accept', '0014')
+    assert.notEqual(result.status, 0, result.output)
+    assert.ok(result.output.includes(`${adrRoot}/superseded/0003-ancienne.md`), result.output)
+    assert.deepEqual(changedPaths(directory), before, 'rien écrit')
+    assert.match(read(directory, `${adrRoot}/superseded/0003-ancienne.md`), /^# 0003\. Copie\n/, 'jamais écrasé')
+  })
+
+  it('refuse le rejet sans rien écrire quand la destination dans adr/rejected/ existe déjà [FEAT-53 AC-6]', () => {
+    const directory = adrRepository({ proposed: { '0014-doublon.md': adrText('0014') } })
+    commitFiles(directory, { [`${proposedFolder}/rejected/0014-doublon.md`]: adrText('0014', { title: 'Déjà rejeté' }) }, 'docs: adr rejeté')
+    const before = changedPaths(directory)
+    const result = atelierRun(directory, 'adr', 'reject', '0014')
+    assert.notEqual(result.status, 0, result.output)
+    assert.ok(result.output.includes(`${proposedFolder}/rejected/0014-doublon.md`), result.output)
+    assert.deepEqual(changedPaths(directory), before, 'rien écrit')
+    assert.match(read(directory, `${proposedFolder}/rejected/0014-doublon.md`), /^# 0014\. Déjà rejeté\n/, 'jamais écrasé')
   })
 })

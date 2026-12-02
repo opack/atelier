@@ -136,3 +136,10 @@ describe("inventaire des branches de l'acceptation (OD6)", () => {
     assert.equal(gitCalls(10), gitCalls(2))
   })
 })
+
+describe('atelier adr accept --check : remplacement (OD17)', () => {
+  it("refuse sous --check comme sans, sans rien écrire, un « Remplace » vers un numéro absent ou illisible [FEAT-53 AC-4, AC-5]", () => {
+    assertRefused(adrRepository({ main: { 'docs/adr/0001-un.md': adrText('0001') }, proposed: { '0014-x.md': adrText('0014', { fields: ['- Date :', origins, '- Remplace : 0099'] }) } }), /0099/)
+    assertRefused(adrRepository({ main: { 'docs/adr/0001-un.md': adrText('0001') }, proposed: { '0014-x.md': adrText('0014', { fields: ['- Date :', origins, '- Remplace : un'] }) } }), /Remplace/)
+  })
+})

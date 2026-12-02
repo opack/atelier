@@ -7,6 +7,7 @@ import { DEFAULT_CONFIG } from '../lib/common.mjs'
 import { decideStop } from '../lib/stop-hook.mjs'
 import { atelierBin, atelierOk, commitFiles, draftWorkItem, git, implementingWorkItem, signedTec, signedWorkItem } from './helpers.mjs'
 import { adrRepository, adrRoot, adrText, proposedFolder } from './helpers-adr.mjs'
+import { parsePorcelainPaths, parsePorcelainPathsWithSources } from '../lib/common.mjs'
 
 // The end of turn on ADR files (FEAT-53): an uncommitted change to an accepted, superseded or
 // rejected ADR is reported once, whatever the phase, the work item or the bypass; never undone.
@@ -134,5 +135,50 @@ describe('hook-gate: ADR files', () => {
     assert.equal(status, 2, output)
     assert.ok(output.includes(`${adrRoot}/0014-nouvelle.md`), output)
     assert.match(output, /\/atelier:adr/)
+  })
+})
+
+describe('stop hook: ADR files, cas limites (OD21)', () => {
+  it('signale un ADR dans un sous-dossier quelconque du dossier des ADR, ou à toute profondeur sous adr/rejected/ [FEAT-53 AC-9]', () => {
+    for (const path of ['docs/adr/archives/0005-x.md', 'docs/adr/a/b/0007-x.md', 'docs/work-items/FEAT-12-x/adr/rejected/2026/0014-x.md']) {
+      assertAdrReport(stop({ changedFiles: [path] }), path, path)
+    }
+    for (const path of ['docs/work-items/FEAT-12-x/adr/brouillons/0014-x.md', 'docs/work-items/FEAT-12-x/rejected/0014-x.md']) {
+      assert.equal(stop({ workItem: signedWorkItem, changedFiles: [path] }).block, false, path)
+    }
+  })
+
+  it('compare sans casse, nom du fichier compris, quand la configuration ignore la casse, jamais sinon [FEAT-53 AC-9]', () => {
+    const config = { ...checksConfig, ignoreCase: true }
+    for (const path of ['Docs/ADR/0001-x.md', 'docs/adr/0001-Chantiers-Identifies.md', 'docs/Work-Items/FEAT-12-x/ADR/Rejected/0014-Regle.md']) {
+      assertAdrReport(stop({ config, changedFiles: [path] }), path, path)
+    }
+    assert.equal(stop({ workItem: signedWorkItem, changedFiles: ['docs/adr/0001-Majuscule.md'] }).block, false, 'casse respectée par défaut')
+  })
+})
+
+describe('lecture de git status avec les chemins d’origine (OD21)', () => {
+  it("garde le chemin d'origine d'un renommage ou d'une copie après sa destination [FEAT-53 AC-9]", () => {
+    const output = ' M docs/notes/réunion.md\0?? src/a b.ts\0R  docs/work-items/FEAT-12-x/adr/0014-x.md\0docs/work-items/FEAT-12-x/adr/rejected/0014-x.md\0C  docs/adr/0002-copie.md\0docs/adr/0001-un.md\0 D docs/adr/0003-x.md\0'
+    assert.deepEqual(parsePorcelainPathsWithSources(output), [
+      'docs/notes/réunion.md',
+      'src/a b.ts',
+      'docs/work-items/FEAT-12-x/adr/0014-x.md',
+      'docs/work-items/FEAT-12-x/adr/rejected/0014-x.md',
+      'docs/adr/0002-copie.md',
+      'docs/adr/0001-un.md',
+      'docs/adr/0003-x.md',
+    ])
+    assert.deepEqual(parsePorcelainPathsWithSources(''), [])
+  })
+
+  it('lit un renommage dans le worktree comme dans l’index, et un renommage sans chemin d’origine sans planter [FEAT-53 AC-9]', () => {
+    assert.deepEqual(parsePorcelainPathsWithSources(' R docs/b.md\0docs/a.md\0RM docs/d.md\0docs/c.md\0'), ['docs/b.md', 'docs/a.md', 'docs/d.md', 'docs/c.md'])
+    assert.deepEqual(parsePorcelainPathsWithSources('R  docs/b.md\0'), ['docs/b.md'])
+  })
+
+  it('donne les mêmes destinations que la lecture sans chemins d’origine [FEAT-53 AC-9]', () => {
+    const output = ' M a.md\0R  c.md\0b.md\0?? d e.md\0C  g.md\0f.md\0'
+    assert.deepEqual(parsePorcelainPathsWithSources(output).filter((path) => !['b.md', 'f.md'].includes(path)), parsePorcelainPaths(output))
   })
 })
