@@ -103,13 +103,13 @@ Traitement d'un point, la cellule commence par l'un de ces mots-clés : corrigé
 ### Bloquant
 | Point | Fichier | Traitement |
 |---|---|---|
-| RB1. Le site et le template du bilan présentent encore `[<ID>]` comme obligatoire (fermeture de suite, `/atelier:use`) et citent la règle « chaque commit porte l'identifiant » | site/cycle/cloture.md:29 | |
+| RB1. Le site et le template du bilan présentent encore `[<ID>]` comme obligatoire (fermeture de suite, `/atelier:use`) et citent la règle « chaque commit porte l'identifiant » | site/cycle/cloture.md:29 | corrigé (b11659f) |
 
 ### À discuter
 | Point | Fichier | Traitement |
 |---|---|---|
-| RD15. Un commit non conforme peut devenir deux points de revue (skill review au §1 et reviewer au point 8), au numéro non réglé | plugins/atelier/skills/review/SKILL.md:26 | |
-| RD16. Titre de PR : `close` compare `conventions.commit` à une valeur par défaut qu'il ne donne pas, règle déjà rendue par la section Process | plugins/atelier/skills/close/SKILL.md:48 | |
-| RD17. Le second test d'AC-18 passerait sans que `check-commits` lise les commits | plugins/atelier/test/conventions-commits.test.mjs:249 | |
+| RD15. Un commit non conforme peut devenir deux points de revue (skill review au §1 et reviewer au point 8), au numéro non réglé | plugins/atelier/skills/review/SKILL.md:26 | corrigé (b11659f) |
+| RD16. Titre de PR : `close` compare `conventions.commit` à une valeur par défaut qu'il ne donne pas, règle déjà rendue par la section Process | plugins/atelier/skills/close/SKILL.md:48 | corrigé (b11659f) |
+| RD17. Le second test d'AC-18 passerait sans que `check-commits` lise les commits | plugins/atelier/test/conventions-commits.test.mjs:249 | corrigé (b11659f) |
 
 - Reports repris : OD4, OD16, RD10 et RD12 réglés dans e14982b.
