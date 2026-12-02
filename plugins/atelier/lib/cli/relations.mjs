@@ -4,6 +4,7 @@ import { spawnSync } from 'node:child_process'
 import { existsSync, readFileSync, readdirSync } from 'node:fs'
 import { join, resolve } from 'node:path'
 import { parseCatFileBatch, parseFrontMatter, parseTreeEntries, shortRefName, FIXED_NAMES } from '../common.mjs'
+import { VOCABULARY } from '../vocabulary.mjs'
 import { parseFollowUps } from '../follow-ups.mjs'
 import { versionFacts } from '../work-item-facts.mjs'
 import { workItemIdFromDirectoryName } from '../identifiers.mjs'
@@ -148,7 +149,8 @@ export function formatRelations(relations) {
     ['Parent', relations.parent.map(formatRelation)],
     ['Dépendances', relations.dependsOn.map(formatRelation)],
     ['Origine', relations.origin],
-    ['Remplace', relations.replaces],
+    // Same word as the ADR header field, shared on purpose until the relation labels move to VOCABULARY.
+    [VOCABULARY.adr.fields.supersedes, relations.replaces],
     ['Enfants', relations.children.map(formatRelation)],
   ]
   return lines.filter(([, values]) => values.length).map(([label, values]) => `${label} : ${values.join(', ')}`)

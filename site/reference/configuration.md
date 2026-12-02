@@ -81,7 +81,7 @@ Créé par `/atelier:init`, puis modifié **par vous** : l’agent ne peut pas l
 ```json
 {
   "workItemsDir": "docs/work-items",
-  "decisionsDir": "docs/decisions",
+  "adrDir": "docs/adr",
   "checks": [
     { "name": "types", "command": "npm run typecheck" },
     { "name": "lint", "command": "npm run lint" },
@@ -94,7 +94,7 @@ Créé par `/atelier:init`, puis modifié **par vous** : l’agent ne peut pas l
 | Clé | Défaut | Rôle |
 |---|---|---|
 | `workItemsDir` | `docs/work-items` | Dossier des chantiers. |
-| `decisionsDir` | `docs/decisions` | Dossier des ADR. |
+| `adrDir` | `docs/adr` | Dossier des ADR. |
 | `checks` | `[]` | Contrôles lancés en fin de tour, dans l’ordre. |
 | `checkTimeoutSeconds` | `300` | Durée maximale d’un contrôle. |
 | `freePaths` | `docs/**`, `.claude/**` (sauf `atelier.json`), `CLAUDE.md`, `README.md`, `.gitignore` | Modifiables sans chantier signé. |

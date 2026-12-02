@@ -22,7 +22,7 @@ Propose le contenu de `.claude/atelier.json`, puis écris-le après accord :
 ```json
 {
   "workItemsDir": "docs/work-items",
-  "decisionsDir": "docs/decisions",
+  "adrDir": "docs/adr",
   "checks": [
     { "name": "types", "command": "<commande>" },
     { "name": "lint", "command": "<commande>" },
@@ -49,7 +49,7 @@ Conventions de branche et de commit (clés facultatives) : `branchFormat` (varia
 }
 ```
 
-- Crée `docs/work-items/` et `docs/decisions/` (avec un `.gitkeep`).
+- Crée `docs/work-items/` et `docs/adr/` (avec un `.gitkeep`).
 - Ajoute `.atelier/` au `.gitignore` (état local : débrayage, état du hook de fin).
 - Ajoute au `CLAUDE.md` du projet (crée le fichier s'il n'existe pas), sans toucher au reste, la section « Process (atelier) » telle que la donne `atelier template process` : elle est déjà rendue avec le `workItemsDir` et les conventions du projet, rien n'y est à remplacer. Vérifie ensuite avec `atelier check-process` : rien ne doit manquer.
 

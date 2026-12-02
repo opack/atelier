@@ -16,14 +16,17 @@ export const FIXED_NAMES = Object.freeze({
   report: 'report.md',
   decisions: 'decisions.md',
   workItemsDir: 'docs/work-items',
-  decisionsDir: 'docs/decisions',
+  adrDir: 'docs/adr',
+  adr: 'adr',
+  rejected: 'rejected',
+  superseded: 'superseded',
   commitPrefix: 'docs',
   commitScope: 'work-items',
 })
 
 export const DEFAULT_CONFIG = {
   workItemsDir: FIXED_NAMES.workItemsDir,
-  decisionsDir: FIXED_NAMES.decisionsDir,
+  adrDir: FIXED_NAMES.adrDir,
   checks: [],
   checkTimeoutSeconds: 300,
   // Conventions of branch and commit subject (FEAT-47): templates with variables, null for none.

@@ -48,7 +48,7 @@ Dans une session Claude Code ouverte sur le répertoire du projet (les commandes
 `init` fait l’état des lieux, puis, après votre accord :
 
 1. **Configure les contrôles** dans `.claude/atelier.json` à partir de vos scripts (types, lint, tests). Il vérifie que la commande de tests teste vraiment quelque chose. Ensuite, ce fichier est le vôtre : l’agent peut le créer, pas le modifier.
-2. **Crée** `docs/work-items/` et `docs/decisions/`.
+2. **Crée** `docs/work-items/` et `docs/adr/`.
 3. **Ajoute** `.atelier/` au `.gitignore` (fichier local du débrayage).
 4. **Ajoute** une section « Process » au `CLAUDE.md`.
 5. **Déclare le plugin** dans `.claude/settings.json` : toute personne qui ouvre le projet se voit proposer atelier (sauf en session cloud, voir plus haut).
@@ -116,4 +116,4 @@ Cette version remplace, pour la session, le plugin installé du même nom.
 4. retirez la ligne `.atelier/` du `.gitignore`, et supprimez le dossier `.atelier/` ;
 5. désinstallez le plugin : `claude plugin uninstall atelier@atelier`.
 
-`docs/work-items/` et `docs/decisions/` restent : c’est l’historique du projet, de simples fichiers Markdown.
+`docs/work-items/` et `docs/adr/` restent : c’est l’historique du projet, de simples fichiers Markdown.
