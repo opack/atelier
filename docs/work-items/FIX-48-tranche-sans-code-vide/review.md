@@ -22,3 +22,20 @@ Traitement d'un point, la cellule commence par l'un de ces mots-clés : corrigé
 | RD3. Version du plugin non montée | `plugins/atelier/.claude-plugin/plugin.json` | corrigé (5aabe30, 0.16.1 après intégration de main en 0.16.0) |
 
 - Bilan de la revue : aucun bloquant ; main intégrée (842abcc) après cette revue.
+
+## Revue 2 : 2026-12-02
+- Commit revu : 890abc0
+- Base : d32abe0 (merge-base avec origin/main)
+- Corrections depuis la revue 1 : 842abcc (fusion de origin/main), c9dc7f9 (RD1), 5aabe30 (RD3), amendement de rel_origin, 890abc0 (review.md)
+
+### Bloquant
+| Point | Fichier | Traitement |
+|---|---|---|
+| Aucun | | |
+
+### À discuter
+| Point | Fichier | Traitement |
+|---|---|---|
+| RD4. Deux `import` de `./helpers.mjs` en tête du fichier de tests | `plugins/atelier/test/slices.test.mjs:4-5` | exception acceptée (Didier, 2026-12-02) : fusionner modifierait la ligne figée de FEAT-7, refusée par le gel ; la cause (le gel refuse une ligne d'import qui ne fait que gagner des noms) va en suite du bilan |
+
+- Bilan de la revue : aucun bloquant ; corrections de la revue 1 et résolution de la fusion vérifiées.

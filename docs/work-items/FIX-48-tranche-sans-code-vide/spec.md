@@ -12,6 +12,7 @@ signed_by: Opack
 signed_at: 2026-12-01
 tests_commit: c9dc7f9
 slice: 1
+reviewed_commit: 890abc07662d39ba1d40a9cdbf9a32a432a39cbb
 ---
 
 # FIX-48 Tranche sans code jugée vide
