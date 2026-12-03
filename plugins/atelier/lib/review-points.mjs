@@ -249,11 +249,11 @@ export function reviewPointProblems(parsed, { atClose = false } = {}) {
   return problems
 }
 
-const REVIEW_ID_PREFIXES = ['RB', 'RD', 'SB', 'SD', 'OB', 'OD']
+const REVIEW_ID_PREFIXES = ['RB', 'RD', 'SB', 'SD', 'OB', 'OD', 'AB', 'AD']
 
 // The next number of each review point prefix and the open review points of a work item, from the
 // texts of its review.md, spec.md and decisions.md (null when absent). RB/RD come from the table
-// rows of review.md, `ex-` references included, so that a number is never reused; SB/SD/OB/OD,
+// rows of review.md, `ex-` references included, so that a number is never reused; SB/SD/OB/OD/AB/AD,
 // which have no file of their own, from any mention in spec.md and decisions.md. A point is open
 // when its last occurrence has no recognised treatment; open points are in file order.
 export function nextReviewIds({ reviewText, spec, decisions }) {
@@ -275,7 +275,7 @@ export function nextReviewIds({ reviewText, spec, decisions }) {
       lastOccurrence.set(row.id, { ...row, section: section.title })
     }
   }
-  for (const [, id] of `${spec ?? ''}\n${decisions ?? ''}`.matchAll(/\b((?:SB|SD|OB|OD)\d+)\b/g)) {
+  for (const [, id] of `${spec ?? ''}\n${decisions ?? ''}`.matchAll(/\b((?:SB|SD|OB|OD|AB|AD)\d+)\b/g)) {
     record(id)
   }
   const open = [...lastOccurrence.values()]
