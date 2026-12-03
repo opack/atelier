@@ -12,7 +12,7 @@ rel_origin: FEAT-47/F4
 signed_by: Opack
 signed_at: 2026-12-02
 slice_tdd: yes
-tests_commit: 
+tests_commit: aecc35d
 slice: 5
 slice_base: bf7cd5b771e9959562bde1e0d34cdf10ef1423b9
 ---

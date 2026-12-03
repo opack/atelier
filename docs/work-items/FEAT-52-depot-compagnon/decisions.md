@@ -93,3 +93,8 @@ Une décision qui dépasse le chantier (choix de lib, convention, architecture) 
 - Contexte : `setup` refuse un `.claude/settings.local.json` versionné et conseille l'accès par session (`claude --add-dir` ou `/add-dir`, RD20), qui n'apparaît jamais dans ce fichier : `copyConfigured` resterait faux et le démarrage redemanderait `/atelier:init` en boucle.
 - Choix de Didier : en tranche 5, avec des réglages versionnés, la copie compte comme configurée dès que `.atelier/` est exclu (posé par `ensureAtelierDirectory` ou à la main), et le démarrage rappelle `/add-dir` au lieu de demander `/atelier:init`. Tests à écrire avec ceux de la tranche 5.
 - Écarté : poser l'exclusion de `.atelier/` malgré le refus de `setup`, parce qu'AC-9 veut que le refus n'écrive rien (amendement nécessaire).
+
+## 2026-12-03 : relecture des tests de la tranche 5 (choix de Didier)
+- 5D1 : avec un `.claude/settings.local.json` versionné, le démarrage rappelle `/add-dir` (et dit que l'exclusion de `.atelier/` se pose au premier `/atelier:use`) même avant l'exclusion, jamais `/atelier:init`, que `setup` refuserait aussitôt.
+- 5D2 : une session lancée dans un dossier enregistré comme compagnon dit en tête de lancer Claude dans le dossier du projet ; le reste du démarrage est inchangé (le compagnon y est vu comme un projet atelier). Le compagnon est reconnu par chemin canonique, même sans remote.
+- RD21 : les tests d'OD16 vont dans un `describe` imbriqué de `write-guard-companion.test.mjs`, avec ses propres utilitaires (le `companionClient` du fichier pointe FEAT-1 et n'a pas FEAT-2).
