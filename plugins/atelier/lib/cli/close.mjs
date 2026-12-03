@@ -2,7 +2,7 @@
 
 import { existsSync, readFileSync } from 'node:fs'
 
-import { closeProblems, isReviewExempt, setStatusRefusal } from '../close.mjs'
+import { closeProblems, isReviewExempt, isSpike, setStatusRefusal, spikeDeliveryProblems } from '../close.mjs'
 import { reportCloseProblems } from '../follow-ups.mjs'
 import { hasIntegrationBranch } from '../integration.mjs'
 import { toProjectRelativePath, FIXED_NAMES } from '../common.mjs'
@@ -10,8 +10,9 @@ import { childrenOf, openChildren } from '../relations.mjs'
 import { reviewCodeFiles } from '../review.mjs'
 import { runChecksOnce } from './checks.mjs'
 import { workItemFilePath, findProjectRoot, gitObjectExists, isAncestorOfHead, requireConfig, samePath, today, uncommittedFiles } from './common.mjs'
-import { requireActiveWorkItem } from './identifiers.mjs'
-import { defaultBranchOf } from './integration.mjs'
+import { currentBranch, requireActiveWorkItem } from './identifiers.mjs'
+import { defaultBranchOf, netDiffOf } from './integration.mjs'
+import { readSpecHeaders } from './pointer.mjs'
 import { workItemIndex, isEpic, needsIndex } from './relations.mjs'
 import { reviewFacts } from './review.mjs'
 import { updateSpec } from './spec.mjs'
@@ -33,6 +34,22 @@ function childReviewsOf(projectRoot, workItem, index) {
     })
 }
 
+// What a SPIKE delivers (see spikeDeliveryProblems), null for any other type.
+function spikeDeliveryOf(projectRoot, config, workItem, index) {
+  if (!isSpike(workItem)) {
+    return null
+  }
+  const branch = currentBranch(projectRoot)
+  const declaredBranch = workItem.spec.data.branch || null
+  const otherDeclaring = readSpecHeaders(projectRoot, config)
+    .filter((header) => header.id !== workItem.id && branch && header.data.branch === branch)
+    .map((header) => header.id)
+  return {
+    delivery: { currentBranch: branch, declaredBranch, otherDeclaring, ...netDiffOf(projectRoot, config, workItem, index) },
+    paths: { workItemDirectory: toProjectRelativePath(projectRoot, workItem.directory), decisionsDir: config.decisionsDir, config },
+  }
+}
+
 // Deterministic checks before closing (see closeProblems in lib/close.mjs). Runs the project checks.
 function closeCheckProblems(projectRoot, config, workItem) {
   let uncommittedCode = []
@@ -51,6 +68,7 @@ function closeCheckProblems(projectRoot, config, workItem) {
   // The working copy of the report, not its committed version.
   const reportProblems = reportCloseProblems(existsSync(reportPath) ? readFileSync(reportPath, 'utf8') : null)
     .map((problem) => `${FIXED_NAMES.report} : ${problem}`)
+  const spikeDelivery = spikeDeliveryOf(projectRoot, config, workItem, index)
   const problems = closeProblems({
     workItem,
     reviewFacts: reviewFacts(projectRoot, config, workItem, index),
@@ -61,12 +79,16 @@ function closeCheckProblems(projectRoot, config, workItem) {
     index,
     childReviews: childReviewsOf(projectRoot, workItem, index),
     defaultBranch: index ? defaultBranchOf(projectRoot) : null,
+    spikeDelivery,
   })
-  return { problems: [...problems, ...reportProblems], reportOnly: problems.length === 0 }
+  // Only the delivery of a SPIKE is refused (code to remove): the review stands, closing again is enough.
+  const deliveryProblems = spikeDelivery ? spikeDeliveryProblems(spikeDelivery.delivery, spikeDelivery.paths) : []
+  const reviewKept = problems.length > 0 && problems.every((problem) => deliveryProblems.includes(problem))
+  return { problems: [...problems, ...reportProblems], reportOnly: problems.length === 0, reviewKept }
 }
 
-function formatCloseProblems(workItem, { problems, reportOnly }) {
-  const after = reportOnly ? 'Corrige le bilan, puis relance : atelier close-check' : isReviewExempt(workItem) ? 'Corrige, puis relance la clôture : /atelier:close' : 'Corrige, puis refais relire : /atelier:review'
+function formatCloseProblems(workItem, { problems, reportOnly, reviewKept }) {
+  const after = reportOnly ? 'Corrige le bilan, puis relance : atelier close-check' : isReviewExempt(workItem) || reviewKept ? 'Corrige, puis relance la clôture : /atelier:close' : 'Corrige, puis refais relire : /atelier:review'
   return `Clôture refusée :\n${problems.map((problem) => `- ${problem}`).join('\n')}\n${after}`
 }
 

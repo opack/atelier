@@ -2,7 +2,7 @@ import assert from 'node:assert/strict'
 import { readFileSync } from 'node:fs'
 import { dirname, join } from 'node:path'
 import { describe, it } from 'node:test'
-import { fileURLToPath } from 'node:url'
+import { fileURLToPath, pathToFileURL } from 'node:url'
 
 const pluginRoot = join(dirname(fileURLToPath(import.meta.url)), '..')
 const readPluginFile = (relativePath) => readFileSync(join(pluginRoot, relativePath), 'utf8')
@@ -29,7 +29,7 @@ async function loadModule() {
     hooks.push({ event, matcher: hasMatcher ? matcherOrHook : null, hook: hasMatcher ? maybeHook : matcherOrHook })
   }
   globalThis.h = (type, props, ...children) => ({ type, props: props ?? {}, children: children.flat(Infinity).filter((child) => child !== null && child !== undefined && child !== false) })
-  const module = await import(`${modulePath}?instance=${Math.random()}`)
+  const module = await import(`${pathToFileURL(modulePath).href}?instance=${Math.random()}`)
   module.register(on, {})
   const matches = (matcher, e) => !matcher || Object.entries(matcher).every(([key, value]) => (Array.isArray(value) ? value.includes(e[key]) : e[key] === value))
   return { hooks, session: (options) => sessionOf(hooks, matches, options) }

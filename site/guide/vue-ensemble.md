@@ -49,7 +49,7 @@
   <path d="M240 435 H330 V318" class="cycle-link cycle-amend-link" />
   <text x="338" y="400" class="cycle-label" text-anchor="start">spec fausse</text>
 </svg>
-<figcaption>Pointillés : étape selon le type de chantier ou la décision TDD. La boucle <code>write-tests</code> → <code>build</code> → <code>review</code> tourne une fois par tranche du plan ; la revue du chantier n’existe que s’il y a plusieurs tranches. Un <code>SPIKE</code> sans TDD va de <code>build</code> à <code>close</code>, sans revue obligatoire.</figcaption>
+<figcaption>Pointillés : étape selon le type de chantier ou la décision TDD. La boucle <code>write-tests</code> → <code>build</code> → <code>review</code> tourne une fois par tranche du plan ; la revue du chantier n’existe que s’il y a plusieurs tranches. Un <code>SPIKE</code> sans TDD va de <code>build</code> à <code>close</code>, sans revue obligatoire ; son code est retiré avant la clôture.</figcaption>
 </figure>
 
 <style>
@@ -101,7 +101,7 @@ Tous les chantiers ne prennent pas toutes les étapes :
 | `FIX` | 1 → 2 → (4 si TDD) → 5 ⇄ 6 → 7, en [voie rapide](../cycle/correction) |
 | `REF` | 1 → 2 → 3 → (4 : tests de caractérisation si TDD) → 5 ⇄ 6 → 7 |
 | `TEC` | 1 → 2 → 5 ⇄ 6 → 7, spec de trois lignes pour une petite tâche |
-| `SPIKE` | 1 → 2 → exploration → 7, revue facultative, rien n’est fusionné |
+| `SPIKE` | 1 → 2 → exploration → 7, revue facultative, code retiré avant la clôture : seul le chantier est fusionné |
 
 Pour un chantier découpé en tranches, « (4) → 5 ⇄ 6 » se répète pour chaque tranche du plan, puis une revue du chantier (6) précède la clôture. Un `SPIKE` en TDD suit ce cycle complet, revues comprises.
 
