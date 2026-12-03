@@ -9,6 +9,8 @@ created_at: 2026-12-03
 signed_by: Opack
 signed_at: 2026-12-03
 slice_tdd: yes
+tests_commit: 53540a4
+slice: 1
 ---
 
 # FEAT-65 Statut du chantier en fin de réponse
