@@ -310,8 +310,25 @@ Idées du reviewer : `nextAdrNumber` sur une ligne longue ; les deux lots du niv
 ### À discuter
 | Point | Fichier | Traitement |
 |---|---|---|
-| RD37. README : refus de la garde, signal de fin de tour, préfixes AB/AD et refus de la clôture muets sur les ADR | README.md | corrigé (e6a1cb5) |
+| RD37. README : refus de la garde, signal de fin de tour, préfixes AB/AD et refus de la clôture muets sur les ADR | README.md | corrigé (e8acacf) |
 | RD38. Le rendu de `adrDir` dans la section Process n'est dit ni par /atelier:init ni par le site (tranche 9 planifiée avant) | plugins/atelier/skills/init/SKILL.md | corrigé (e6a1cb5 ; site en tranche 9, voir decisions.md) |
 | RD39. Un `adrDir` (comme un `workItemsDir`) à `/` final n'est pas normalisé : la garde des ADR ne reconnaît plus rien | plugins/atelier/lib/cli/common.mjs | reporté (suite au bilan : normaliser les dossiers de la configuration dans `loadConfig` ; mention « sans `/` final » sur la page de configuration du site en tranche 9) (Didier, 2026-12-03) |
 
 - Bilan de la revue : aucun bloquant ; ajout du rendu d'`adrDir` et section Process de CLAUDE.md validés par le reviewer ; RD37, RD38 corrigés et RD39 reporté sur l'accord de Didier.
+
+## Revue 2 : tranche 8 : 2026-12-03
+- Commit revu : 6a6a5fe
+- Base : 3249c06 (slice_base)
+- Corrections depuis la revue 1 : e6a1cb5, 6a6a5fe
+
+### Bloquant
+| Point | Fichier | Traitement |
+|---|---|---|
+| Aucun | | |
+
+### À discuter
+| Point | Fichier | Traitement |
+|---|---|---|
+| RD40. README : la liste des refus de la clôture enchaîne deux « ou si » et omet l'ADR mal nommé (correction de RD37) | README.md | corrigé (e8acacf) |
+
+- Bilan de la revue : aucun bloquant ; RD37 et RD38 vérifiés contre le code, sans régression ; RD40 corrigé sur l'accord de Didier.
