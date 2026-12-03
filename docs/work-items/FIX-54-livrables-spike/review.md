@@ -239,3 +239,20 @@ Traitement d'un point, la cellule commence par l'un de ces mots-clés : corrigé
 | RD27. Consigne de base en retard sans issue si la dépendance est fusionnée par squash | plugins/atelier/skills/close/SKILL.md:23 | corrigé (f03dba1) : fusionner la branche par défaut distante dans le SPIKE |
 
 - Bilan de la revue : RD25 et RD26 confirmés ; RD24 terminé et RD27 corrigé, traitements validés par Didier.
+
+## Revue 3 : chantier : 2026-12-03
+- Commit revu : 7c7d923
+- Base : 53aef06
+- Corrections depuis la revue 2 : f03dba1
+
+### Bloquant
+| Point | Fichier | Traitement |
+|---|---|---|
+| Aucun | | |
+
+### À discuter
+| Point | Fichier | Traitement |
+|---|---|---|
+| RD28. Consigne de base en retard qui fusionne la branche par défaut même quand la base est la branche d'intégration de l'EPIC | plugins/atelier/skills/close/SKILL.md:23 | corrigé (2640446) : règle générale, la branche de base du SPIKE |
+
+- Bilan de la revue : RD24 et RD27 confirmés ; RD28 corrigé, traitement validé par Didier.
