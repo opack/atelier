@@ -7,3 +7,17 @@
 - Second essai, forme (a) avec ces tons en Markdown : gras et italique rendus dans Orca et dans le CLI.
 - Écarté : forme (b), deux lignes trop séparées ; un bloc de texte à part, que l'essai n'a pas eu besoin d'éprouver.
 - Non éprouvé : claude.ai/code et l'app desktop ; Didier s'attend à un rendu proche de celui d'Orca.
+
+## 2026-12-03 — `turn.step` plutôt que `turn.complete` (SB1)
+- Contexte : la relecture de la spec a relevé qu'un hook `turn.complete` peut renvoyer `{ text }`, affiché sous la réponse sans être enregistré dans l'historique, ce qui éviterait la relecture du pied par le modèle.
+- Constat de l'essai : Orca n'affiche pas ce texte ; le CLI le montre comme une note préfixée du nom du plugin, sur une seule ligne, sauts de ligne cassés et Markdown non rendu.
+- Décision : garder `turn.step` ; le pied reste enregistré, et le risque d'imitation par le modèle est contrôlé par AC-14.
+
+## 2026-12-03 — Pas d'échappement Markdown pour `<ID>` (SB2)
+- Constat de l'essai : `/atelier:use <ID>` brut s'affiche tel quel dans Orca et le CLI ; sa forme échappée aussi.
+- Décision : aucun échappement ; il reste hors périmètre.
+
+## 2026-12-03 — Pas de valeur `auto` pour l'option (SD5)
+- Idée : n'ajouter le pied que là où le bandeau n'est pas dessiné, en observant les demandes de rendu de la rangée au-dessus du prompt (`ui.render` sur `AbovePrompt`).
+- Constat de l'essai : dans le CLI, la surface `terminal` la demande ; dans Orca, une demande a été vue au premier chargement du mod d'essai, aucune après un rechargement. Le signal ne dit pas de façon fiable si le bandeau est visible.
+- Décision : option booléenne `status_footer`, globale. Une détection fausse ferait disparaître le pied dans Orca, là où il sert : pire qu'un doublon dans le CLI, où le bandeau existe déjà.
