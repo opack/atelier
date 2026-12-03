@@ -48,6 +48,7 @@ On corrige la cause de chaque échec :
    - dans chaque worktree ; un nouveau clone fait aussi l'affaire.
 
    La règle couvre aussi les autres lectures de fichiers des tests qui supposent LF, pour les fichiers extraits par git, et les copies du plugin installées par git sous Windows.
+4. `.claude/atelier.json` : `checkTimeoutSeconds` passe de 120 à 300. Mesuré le 2026-12-03 sous Windows après les points 1 à 3 : `npm test` prend environ 2 min 35 s, ce qui dépasse 120 s. La durée de la suite elle-même reste l'affaire d'EPIC-55 (suite TEC-23/F1).
 
 Recherche du même schéma ailleurs (`lib/`, `bin/`, `hooks/`, `test/`), le 2026-12-03 :
 - `URL.pathname` : seulement `test/pointer.test.mjs:13`.
@@ -62,6 +63,7 @@ Aucune donnée à réparer.
 - [ ] AC-2 : Étant donné la même branche sous Linux (conteneur `node:20`), quand on lance `npm test`, alors la suite sort sans échec. Vérifié hors test : exécution dans le conteneur, résumé consigné dans la revue.
 - [ ] AC-3 : Étant donné un checkout Windows avec `core.autocrlf=true` après la correction, quand on lance `git ls-files --eol`, alors seuls les fichiers `*.cmd` sont en `w/crlf`, tous les autres fichiers texte en `w/lf` (SD2). Vérifié hors test : sortie de la commande consignée dans la revue.
 - [ ] AC-4 : Étant donné `plugins/atelier/lib`, `plugins/atelier/bin`, `plugins/atelier/hooks` et `plugins/atelier/test` après la correction, quand on y cherche les motifs `\.pathname` et `import\(`, chaque occurrence de `import(` étant examinée, alors on ne trouve aucun `.pathname` appliqué à une URL de fichier ni aucun `import()` d'un chemin absolu (SD3). Vérifié hors test : recherche refaite à la revue (pas de test d'architecture, choix du 2026-12-03).
+- [ ] AC-5 : Étant donné un checkout Windows de la branche dans le même état qu'en AC-1, quand on lance `atelier checks`, alors le contrôle `tests` réussit sans dépasser le délai (code de sortie 0). Vérifié hors test : exécution sous Windows, sortie consignée dans la revue.
 
 ## 6. Notes complémentaires
 <!-- Hors périmètre, contournement temporaire, communication utilisateur, autres endroits où ce schéma existe. Optionnel. -->
@@ -73,3 +75,4 @@ Aucune donnée à réparer.
 
 ## Amendements
 <!-- Après signature : une entrée datée par modification de la spec. -->
+- 2026-12-03 : ajout du point 4 de la solution (`checkTimeoutSeconds` de 120 à 300 s) et de l'AC-5. Pourquoi : une fois les 17 échecs corrigés, `npm test` passe sous Windows (860/860) mais prend environ 2 min 35 s. `atelier checks` échoue alors par délai dépassé (`spawnSync … ETIMEDOUT`), et le hook de fin bloque toujours.
