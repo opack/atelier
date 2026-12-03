@@ -14,6 +14,7 @@ tests_commit:
 slice: chantier
 slice_base: bfd5ba911f9c7c61d483a30148a949d9de243067
 last_slice: 4
+reviewed_commit: 7746ef0571219e4c4ced7cce2f6848640ec2bfc3
 ---
 
 # FIX-54 Livrables d'un SPIKE perdus faute de fusion
