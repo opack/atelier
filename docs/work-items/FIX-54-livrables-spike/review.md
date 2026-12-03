@@ -152,3 +152,20 @@ Traitement d'un point, la cellule commence par l'un de ces mots-clés : corrigé
 | RD21. Un SPIKE sans TDD refusé à la clôture renvoyé vers `/atelier:review` | site/cycle/cloture.md:65 | corrigé (278d54a) |
 
 - Bilan de la revue : aucun bloquant ; RD18 à RD21 corrigés, traitements validés par Didier.
+
+## Revue 2 : tranche 4 : 2026-12-03
+- Commit revu : 740d1b7
+- Base : 9800dfe
+- Corrections depuis la revue 1 : 278d54a
+
+### Bloquant
+| Point | Fichier | Traitement |
+|---|---|---|
+| Aucun | | |
+
+### À discuter
+| Point | Fichier | Traitement |
+|---|---|---|
+| RD22. L'exception du retrait après revue ne précise pas qu'elle vaut pour un retrait commité | site/reference/commandes.md:50 | corrigé (38e5fce) |
+
+- Bilan de la revue : RD18 à RD21 confirmés réglés ; RD22 corrigé, traitement validé par Didier ; idées reprises au passage dans site/cycle/cloture.md §4 (refus de livraison complets, renvoi à l’exception du SPIKE revu) ; idée sur la phrase du Stop hook du skill close non traitée (consigne juste, skill revu en tranche 3).
