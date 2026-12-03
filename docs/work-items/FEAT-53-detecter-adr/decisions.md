@@ -147,3 +147,7 @@ Une décision qui dépasse le chantier (choix de lib, convention, architecture) 
 ## 2026-12-03 : revue 1 de la tranche 6 (RD19 à RD21)
 - RD19 exception acceptée : l'import de `parsePorcelainPathsWithSources` reste dans stop-hook-adr.test.mjs après le déplacement de RD16 ; à retirer à la prochaine réouverture des tests.
 - RD20 : aucun texte du plugin ne cite un chantier d'atelier (EPIC-50) : il sert sur d'autres dépôts. À tenir en tranche 7 pour le critère donné à `/atelier:plan` et au planner.
+
+## 2026-12-03 : revue 1 de la tranche 7 (RD22 à RD28)
+- RD27 : `/atelier:sign` dit comment régler une contradiction avec un ADR par un ADR qui le remplace. `/atelier:build` ne dit pas de créer l'ADR d'une décision de portée projet prise par l'implementer : suite au bilan, la revue (RD sur un choix de portée projet non marqué) servant de filet. Écarté : l'ajouter ici, parce que build n'est pas dans le périmètre d'AC-15.
+- RD28 : le titre d'un ADR énonce la règle ; la forme « doit / ne doit jamais » vaut pour sa section Décision. Le critère est aligné à l'identique dans plan, le planner et le mode ADR du spec-critic.

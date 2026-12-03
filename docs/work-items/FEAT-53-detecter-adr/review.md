@@ -219,3 +219,25 @@ Idées du reviewer : `nextAdrNumber` sur une ligne longue ; les deux lots du niv
 | Aucun | | |
 
 - Bilan de la revue : RD20 et RD21 réglés, RD19 en exception acceptée, aucun nouveau point.
+
+## Revue 1 : tranche 7 : 2026-12-03
+- Commit revu : 499e7f7
+- Base : 568d3d9 (slice_base)
+
+### Bloquant
+| Point | Fichier | Traitement |
+|---|---|---|
+| Aucun | | |
+
+### À discuter
+| Point | Fichier | Traitement |
+|---|---|---|
+| RD22. ADR et decisions.md créés au cadrage jamais commités ni poussés par /atelier:new | plugins/atelier/skills/new/SKILL.md | corrigé (39d17de) |
+| RD23. Les agents ne savent pas où sont les ADR proposés du chantier qui remplacent un ADR en vigueur | plugins/atelier/agents/reviewer.md, spec-critic.md, planner.md | corrigé (39d17de) |
+| RD24. « Attends que l'utilisateur… » passé sous le sous-titre du critère dans /atelier:plan | plugins/atelier/skills/plan/SKILL.md | corrigé (39d17de) |
+| RD25. La liste des ADR absente de l'énumération des entrées du reviewer | plugins/atelier/skills/review/SKILL.md | corrigé (39d17de) |
+| RD26. /atelier:close ne couvre ni le numéro d'ADR en double ni le nom de fichier non reconnu | plugins/atelier/skills/close/SKILL.md | corrigé (39d17de) |
+| RD27. Rien ne dit de créer l'ADR à /atelier:sign ni à /atelier:build | plugins/atelier/skills/sign/SKILL.md | corrigé (39d17de) pour sign ; build hors AC-15, suite au bilan (décision du 2026-12-03) |
+| RD28. Titre d'ADR exigé en « doit / ne doit jamais » par le planner ; critère du spec-critic sans les signes | plugins/atelier/agents/planner.md, spec-critic.md | corrigé (39d17de) |
+
+- Bilan de la revue : aucun bloquant ; RD22 à RD28 corrigés sur l'accord de Didier.
