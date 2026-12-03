@@ -8,13 +8,16 @@ const pluginRoot = join(dirname(fileURLToPath(import.meta.url)), '..')
 const readPluginFile = (relativePath) => readFileSync(join(pluginRoot, relativePath), 'utf8')
 const modulePath = join(pluginRoot, 'hooks', 'band.mjs')
 
-// Lines as `atelier status --band` prints them.
+// Lines of the band, as `atelier status --band` prints them.
 const LINES = [
   [{ text: 'atelier', tone: 'strong' }, { text: 'FEAT-35 Lister', tone: 'strong' }, { text: 'tranche 2/5', tone: 'normal' }, { text: 'débrayage', tone: 'warning' }, { text: 'feat/FEAT-35-lister', tone: 'normal' }],
   [{ text: 'Écrire les tests : /atelier:write-tests', tone: 'dim' }],
 ]
 const OTHER_LINES = [[{ text: 'atelier', tone: 'strong' }, { text: 'aucun chantier actif', tone: 'normal' }, { text: 'main', tone: 'normal' }], [{ text: 'Ouvrir un chantier : /atelier:new', tone: 'dim' }]]
-const ok = (lines) => ({ exitCode: 0, stdout: `${JSON.stringify(lines)}\n`, stderr: '' })
+// The band state as `atelier status --band` prints it: lines and footer.
+const BAND = { lines: LINES, footer: '\n\n---\n\n**atelier** · **FEAT-35 Lister**  \n*Écrire les tests*' }
+const OTHER_BAND = { lines: OTHER_LINES, footer: '\n\n---\n\n**atelier** · aucun chantier actif  \n*Ouvrir un chantier*' }
+const ok = (band) => ({ exitCode: 0, stdout: `${JSON.stringify(band)}\n`, stderr: '' })
 
 // Lets pending promises (launches resolved, state writes) settle.
 const settle = () => new Promise((resolve) => setImmediate(resolve))
@@ -158,9 +161,9 @@ describe('status band mod: refresh', () => {
     await settle()
     assert.equal(engine.runs.length, 1)
     assert.equal(engine.stored(), undefined, 'la commande n’a pas encore répondu')
-    engine.runs[0].resolve(ok(LINES))
+    engine.runs[0].resolve(ok(BAND))
     await settle()
-    assert.deepEqual(engine.stored(), LINES)
+    assert.deepEqual(engine.stored(), BAND)
   })
 
   it('rend le résultat de session.start, classic.SessionStart et turn.complete sans attendre la commande [FEAT-44 AC-9]', async () => {
@@ -180,11 +183,11 @@ describe('status band mod: results', () => {
     await engine.afterTool('Edit')
     await settle()
     const [first, second] = engine.runs
-    second.resolve(ok(OTHER_LINES))
+    second.resolve(ok(OTHER_BAND))
     await settle()
-    first.resolve(ok(LINES))
+    first.resolve(ok(BAND))
     await settle()
-    assert.deepEqual(engine.stored(), OTHER_LINES)
+    assert.deepEqual(engine.stored(), OTHER_BAND)
   })
 
   it('ne mêle pas les lancements de deux sessions servies par le même module [FEAT-44 AC-10]', async () => {
@@ -194,23 +197,25 @@ describe('status band mod: results', () => {
     await first.emit('turn.complete')
     await second.emit('turn.complete')
     await settle()
-    second.runs[0].resolve(ok(OTHER_LINES))
-    first.runs[0].resolve(ok(LINES))
+    second.runs[0].resolve(ok(OTHER_BAND))
+    first.runs[0].resolve(ok(BAND))
     await settle()
-    assert.deepEqual(first.stored(), LINES)
-    assert.deepEqual(second.stored(), OTHER_LINES)
+    assert.deepEqual(first.stored(), BAND)
+    assert.deepEqual(second.stored(), OTHER_BAND)
   })
 
   it('garde le dernier état valide après un échec, une sortie illisible ou un délai dépassé [FEAT-44 AC-10]', async () => {
     const engine = await newSession()
     await engine.emit('session.start')
     await settle()
-    engine.runs[0].resolve(ok(LINES))
+    engine.runs[0].resolve(ok(BAND))
     await settle()
     const failures = [
       (run) => run.resolve({ exitCode: 1, stdout: '', stderr: 'boom' }),
       (run) => run.resolve({ exitCode: 0, stdout: 'pas du JSON', stderr: '' }),
       (run) => run.resolve({ exitCode: 0, stdout: '{"installed":true}', stderr: '' }),
+      (run) => run.resolve({ exitCode: 0, stdout: `${JSON.stringify(LINES)}\n`, stderr: '' }),
+      (run) => run.resolve(ok({ lines: LINES, footer: null })),
       (run) => run.reject(new Error('timed out')),
     ]
     for (const fail of failures) {
@@ -218,7 +223,7 @@ describe('status band mod: results', () => {
       await settle()
       fail(engine.runs.at(-1))
       await settle()
-      assert.deepEqual(engine.stored(), LINES)
+      assert.deepEqual(engine.stored(), BAND)
     }
   })
 
@@ -236,7 +241,7 @@ describe('status band mod: drawing', () => {
     const engine = await newSession()
     await engine.emit('session.start')
     await settle()
-    engine.runs[0].resolve(ok(LINES))
+    engine.runs[0].resolve(ok(BAND))
     await settle()
     const tree = await engine.render()
     assert.notEqual(tree, 'beneath')
@@ -268,13 +273,13 @@ describe('status band mod: drawing', () => {
     const noAtelier = await newSession()
     await noAtelier.emit('session.start')
     await settle()
-    noAtelier.runs[0].resolve(ok([]))
+    noAtelier.runs[0].resolve(ok({ lines: [], footer: '' }))
     await settle()
     assert.equal(await noAtelier.render(), 'beneath')
     const survey = await newSession()
     await survey.emit('session.start')
     await settle()
-    survey.runs[0].resolve(ok(LINES))
+    survey.runs[0].resolve(ok(BAND))
     await settle()
     assert.equal(await survey.render({ hasSurvey: true }), 'beneath')
   })
@@ -283,7 +288,7 @@ describe('status band mod: drawing', () => {
     const engine = await newSession()
     await engine.emit('classic.SessionStart', { hook_event_name: 'SessionStart', source: 'clear' })
     await settle()
-    engine.runs[0].resolve(ok(LINES))
+    engine.runs[0].resolve(ok(BAND))
     await settle()
     const tree = await engine.render()
     assert.notEqual(tree, 'beneath')
@@ -294,7 +299,7 @@ describe('status band mod: drawing', () => {
     const engine = await newSession()
     await engine.emit('session.start')
     await settle()
-    engine.runs[0].resolve(ok(LINES))
+    engine.runs[0].resolve(ok(BAND))
     await settle()
     const tree = await engine.render()
     assert.notEqual(tree, 'beneath')
