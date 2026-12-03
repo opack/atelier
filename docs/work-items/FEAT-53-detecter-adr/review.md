@@ -280,3 +280,20 @@ Idées du reviewer : `nextAdrNumber` sur une ligne longue ; les deux lots du niv
 | RD35. /atelier:sign ne commite l'ADR que si la relecture l'a créé, pas modifié (correction de RD30) | plugins/atelier/skills/sign/SKILL.md | corrigé (4abc7ab) |
 
 - Bilan de la revue : aucun bloquant ; RD29 à RD32 vérifiés ; RD33 à RD35 corrigés sur l'accord de Didier.
+
+## Revue 4 : tranche 7 : 2026-12-03
+- Commit revu : 3249c06
+- Base : 568d3d9 (slice_base)
+- Corrections depuis la revue 3 : 4abc7ab, 3249c06
+
+### Bloquant
+| Point | Fichier | Traitement |
+|---|---|---|
+| Aucun | | |
+
+### À discuter
+| Point | Fichier | Traitement |
+|---|---|---|
+| RD36. Description 'renumber ADR <ancien numéro>' sans numéro quand le nom de fichier n'est pas reconnu (correction de RD33) | plugins/atelier/skills/close/SKILL.md | exception acceptée (Didier, 2026-12-03 : verdict du reviewer, l'agent comble le trou sans effet sur le commit) |
+
+- Bilan de la revue : aucun bloquant ; RD33 à RD35 vérifiés, sans régression ; RD36 en exception acceptée.
