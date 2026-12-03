@@ -239,3 +239,22 @@ Traitement d'un point, la cellule commence par l'un de ces mots-clés : corrigé
 
 - RD21 et RD22, repris de la tranche 4 : réglés.
 - Bilan de la revue : aucun bloquant ; RD24 et RD26 corrigés, RD25 traité par amendement, avec l'accord de Didier.
+
+## Revue 2 : tranche 5 : 2026-12-03
+- Commit revu : 999378e
+- Base : bf7cd5b
+- Corrections depuis la revue 1 : b07b392, 8fbddc8, 999378e
+
+### Bloquant
+| Point | Fichier | Traitement |
+|---|---|---|
+| Aucun | | |
+
+### À discuter
+| Point | Fichier | Traitement |
+|---|---|---|
+| RD27. `decisions.md` cite `renderedProcessFor`, supprimée par la correction de RD26 | `docs/work-items/FEAT-52-depot-compagnon/decisions.md:103` | corrigé (11b086b) |
+
+- RD24, RD25, RD26 confirmés réglés.
+- Idée non retenue : le chemin absolu du compagnon est inséré par `.replace` avec une chaîne de remplacement (`lib/docs.mjs`), un chemin contenant `$&` y serait interprété ; `replaceOnce` l'évite ailleurs.
+- Bilan de la revue : RD27 corrigé ; revue de la tranche 5 validée par Didier.
