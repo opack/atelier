@@ -67,6 +67,7 @@ export function reviewFacts(projectRoot, config, workItem, index = null) {
       found: true,
       isAncestor: true,
       codeFilesSince: [...new Set(reviewCodeFiles(filesSince, config))],
+      specCommit,
       amendmentsChanged: reviewedSpec === null || amendmentsDiffer(readFileSync(join(workItem.directory, FIXED_NAMES.spec), 'utf8'), reviewedSpec),
     }
   } catch (error) {
@@ -129,6 +130,8 @@ export function commandSetReviewed() {
     process.exit(2)
   }
   const { values, message } = setReviewedUpdate(workItem, git(projectRoot, ['rev-parse', 'HEAD']), commitFormat.template)
-  updateSpec(projectRoot, config, values)
+  // In a companion, the commit of the documents at the time of the review is recorded next to it.
+  const companionValues = config.mode === 'companion' && values.reviewed_commit ? { reviewed_companion_commit: git(atelierRoot, ['rev-parse', 'HEAD']) } : {}
+  updateSpec(projectRoot, config, { ...values, ...companionValues })
   console.log(message)
 }

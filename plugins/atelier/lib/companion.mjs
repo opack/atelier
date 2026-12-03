@@ -83,7 +83,9 @@ export function mergeRegistry(entries, keys, path) {
 export function isWithin(outer, inner, ignoreCase = false) {
   const normalize = (path) => (ignoreCase ? path.toLowerCase() : path)
   const path = relative(normalize(outer), normalize(inner))
-  return path === '' || (path !== '..' && !path.startsWith(`..${sep}`) && !isAbsolute(path))
+  const within = path === '' || (path !== '..' && !path.startsWith(`..${sep}`) && !isAbsolute(path))
+  // `relative` ignores case on Windows: the prefix must also match exactly when case counts.
+  return within && (ignoreCase || inner.slice(0, outer.length) === outer)
 }
 
 // Which root holds a file: { root: 'code' | 'atelier', relativePath } (forward slashes), or null outside

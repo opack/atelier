@@ -19,9 +19,10 @@ export function reviewCodeFiles(files, config) {
 
 // Why the review recorded in the spec no longer covers the work item, as a list (empty when it is
 // current). `facts` = { reviewedCommit, gitError, found, isAncestor, codeFilesSince,
-// amendmentsChanged }, read from git by the command.
+// amendmentsChanged, specCommit (commit the spec is compared with; companion commit in companion mode) },
+// read from git by the command.
 export function reviewProblems(facts) {
-  const { reviewedCommit, gitError, found, isAncestor, codeFilesSince = [], amendmentsChanged } = facts
+  const { reviewedCommit, gitError, found, isAncestor, codeFilesSince = [], amendmentsChanged, specCommit } = facts
   if (!reviewedCommit) {
     return ['Aucune revue enregistrée (reviewed_commit absent).']
   }
@@ -40,7 +41,7 @@ export function reviewProblems(facts) {
     problems.push(`Revue obsolète : du code a été commité depuis le commit revu ${commit} (${codeFilesSince.join(', ')}).`)
   }
   if (amendmentsChanged) {
-    problems.push(`Revue obsolète : la spec a été amendée depuis le commit revu ${commit}.`)
+    problems.push(`Revue obsolète : la spec a été amendée depuis le commit revu ${(specCommit || reviewedCommit).slice(0, 7)}.`)
   }
   return problems
 }

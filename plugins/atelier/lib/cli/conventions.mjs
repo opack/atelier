@@ -78,6 +78,8 @@ function workItemCommits(projectRoot, workItem, baseRef, integration) {
   const log = git(projectRoot, ['log', '--first-parent', '--no-merges', '--reverse', '--format=%H%x00%h%x00%s', ...range])
   const commits = log ? log.split('\n').map((line) => { const [hash, short, subject] = line.split('\0'); return { hash, short, subject } }) : []
   const specPath = toProjectRelativePath(projectRoot, join(workItem.directory, FIXED_NAMES.spec))
+  // In companion mode the spec lies outside the project repository: the range stays that of the merge-base.
+  if (specPath === null) return commits
   const added = git(projectRoot, ['log', '--diff-filter=A', '--format=%H', `${from}..HEAD`, '--', specPath]).split('\n').filter(Boolean).pop()
   const start = commits.findIndex((commit) => commit.hash === added)
   return start >= 0 ? commits.slice(start) : commits
