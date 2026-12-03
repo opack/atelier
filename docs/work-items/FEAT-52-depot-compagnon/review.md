@@ -77,7 +77,7 @@ Traitement d'un point, la cellule commence par l'un de ces mots-clés : corrigé
 | RD9. Compagnon égal au projet, contenu ou contenant vérifié seulement à l'enregistrement | `plugins/atelier/lib/companion.mjs:106` | corrigé (edef527) : refus à la résolution, `isWithin` partagé avec `register`, testé (0b91f2d) |
 | RD10. `status --band` lit remotes et registre en mode projet sans s'en servir | `plugins/atelier/lib/cli/next-step.mjs:79` | corrigé (edef527) : lecture réservée à `--json` |
 | RD11. Test étiqueté AC-4 (tranche 5) écrit en tranche 2 | `plugins/atelier/test/next-step-companion.test.mjs:38` | corrigé (447f391) : le plan de la tranche 5 dit de tester le démarrage de session, test inchangé |
-| RD12. Tests de `next-id` et `reserves-id` dans le fichier de la résolution des racines | `plugins/atelier/test/companion-roots.test.mjs:212` | corrigé (8d77b6d), reporté de la tranche 2 |
+| RD12. Tests de `next-id` et `reserves-id` dans le fichier de la résolution des racines | `plugins/atelier/test/companion-roots.test.mjs:212` | corrigé (8d77b6d), reporté de la tranche 2 : tests de `reserves-id` déplacés dans `conventions-companion.test.mjs` ; ceux de `next-id` restent, la résolution des racines étant leur domaine |
 | RD13. Finitions : commentaire faux, expressions recopiées, variable mal nommée, `catch` défensif, double import, alias sans test, ligne vide | `plugins/atelier/lib/companion.mjs:2` | corrigé (edef527) pour le code ; tests (0b91f2d) pour le double import, le test des alias et la ligne vide |
 
 - Bilan de la revue : RD6 (tranche 1) confirmé réglé ; corrections et réouverture des tests avec l'accord de Didier.
@@ -258,3 +258,22 @@ Traitement d'un point, la cellule commence par l'un de ces mots-clés : corrigé
 - RD24, RD25, RD26 confirmés réglés.
 - Idée non retenue : le chemin absolu du compagnon est inséré par `.replace` avec une chaîne de remplacement (`lib/docs.mjs`), un chemin contenant `$&` y serait interprété ; `replaceOnce` l'évite ailleurs.
 - Bilan de la revue : RD27 corrigé ; revue de la tranche 5 validée par Didier.
+
+## Revue 1 : tranche 6 : 2026-12-03
+- Commit revu : 7dd408b
+- Base : 11b086b
+
+### Bloquant
+| Point | Fichier | Traitement |
+|---|---|---|
+| Aucun | | |
+
+### À discuter
+| Point | Fichier | Traitement |
+|---|---|---|
+| RD28. `close-check` d'un SPIKE en compagnon applique les dossiers du compagnon au dépôt du projet et refuse un SPIKE sans commit dans le projet | `plugins/atelier/lib/close.mjs:86` | reporté (tranche 8) : spec amendée (184fda8, AC-26, AC-23 complété), correction et tests en tranche 8 (choix de Didier) |
+| RD29. En compagnon, l'indication de commit de `set-reviewed` suit le `commitFormat` du client au lieu de renvoyer vers `atelier commit-docs` | `plugins/atelier/lib/review.mjs:100` | reporté (tranche 8) : avec les skills réécrites vers `commit-docs` (choix de Didier) |
+
+- RD12 confirmé réglé (déplacement à l'identique de `reserves-id`).
+- Résolution du conflit de la fusion 66e737c (`reviewFacts`) relue : juste.
+- Bilan de la revue : RD28 et RD29 reportés en tranche 8.
