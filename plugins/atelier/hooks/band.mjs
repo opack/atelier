@@ -1,4 +1,5 @@
 // Status band mod: refreshes the band state from the atelier CLI and draws it above the prompt.
+// With the `status_footer` option, it also appends the footer stored in the state to final answers.
 // Plain JavaScript, no import: the engine provides h and the hook context.
 
 const REFRESH_TOOLS = ['Bash', 'PowerShell', 'Edit', 'Write', 'MultiEdit', 'NotebookEdit']
