@@ -28,3 +28,8 @@ Une décision qui dépasse le chantier (choix de lib, convention, architecture) 
 - Contexte : option `integration_branch` de FEAT-21, figée à la signature.
 - Écarté : `yes`, parce que chaque lot a de la valeur livré seul et que la branche d'intégration n'ajouterait que des fusions et une revue d'ensemble.
 - Conséquence : chaque lot part de la branche par défaut et y est fusionné seul.
+
+## 2026-12-03 : le lot compagnon hérite des tests de chantier d'EPIC-55
+- Contexte : SB1 de la relecture de spec d'EPIC-55 ; EPIC-55 range les tests de chantier dans `<dossier du chantier>/tests/`, qui en mode compagnon vit hors du dépôt du projet (gel, `tests-changed` et `atelier checks` travaillent dans le dépôt du projet, imports relatifs vers le code cassés).
+- Écarté : traiter le mode compagnon dans EPIC-55, parce que le compagnon n'existe pas encore et que ce serait concevoir pour un cas sans usage.
+- Conséquence : le lot 3 décide où vivent et comment se lancent et se gèlent les tests de chantier en mode compagnon.
