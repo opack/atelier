@@ -219,4 +219,4 @@ Traitement d'un point, la cellule commence par l'un de ces mots-clés : corrigé
 |---|---|---|
 | Aucun | | |
 
-- Bilan de la revue : RD23 confirmé réglé, sans nouveau point.
+- Bilan de la revue : RD23 confirmé réglé, sans nouveau point ; revue de la tranche 4 validée par Didier.
