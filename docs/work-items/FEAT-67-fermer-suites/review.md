@@ -1,0 +1,43 @@
+# Revue : FEAT-67 Fermer une suite depuis /atelier:follow-ups
+
+<!-- Écrit par /atelier:review : une section par revue (passage du reviewer), la plus récente en dernier.
+Portée : « tranche N » (diff de la tranche), « chantier » (revue transversale après la dernière tranche), ou rien pour un chantier à tranche unique. Les revues d'une même portée sont numérotées (`## Revue 1 : tranche 1 : …`, `## Revue 2 : tranche 1 : …`) ; une revue 2 ou suivante (relance) ajoute sous la base une ligne `- Corrections depuis la revue <n> : <commits>`.
+Points : RB1, RB2… (bloquants) et RD1, RD2… (à discuter), numérotés en continu sur tout le chantier ; prochains numéros par `atelier review-ids`. Cellule « Point » : `RB2. Intitulé` ; un point encore ouvert repris dans une revue suivante : `RB2 (repris). Intitulé` ; un point qui change de gravité : `RB4 (ex-RD3). Intitulé`. Aucun point : `Aucun`.
+Traitement d'un point, la cellule commence par l'un de ces mots-clés : corrigé (commit), test ajouté, spec amendée, exception acceptée (par qui, pourquoi), écarté (pourquoi), reporté (autre chantier, suite `Fn` de la section « Suites » du bilan, ou `reporté (tranche N)`), requalifié (`requalifié (RB4)`), sans objet. Une cellule vide ou sans mot-clé laisse le point ouvert : `atelier set-reviewed` et `atelier close-check` refusent alors. -->
+
+## Revue 1 : tranche 1 : 2026-12-03
+- Commit revu : d062ffb
+- Base : 3550d81
+
+### Bloquant
+| Point | Fichier | Traitement |
+|---|---|---|
+| Aucun | | |
+
+### À discuter
+| Point | Fichier | Traitement |
+|---|---|---|
+| RD1. Champ `line` des suites calculé mais jamais lu | `plugins/atelier/lib/follow-ups.mjs:81` | corrigé (085ed39) |
+| RD2. Le journal affirme à tort qu'un `\r` isolé n'est pas refusé | `docs/work-items/FEAT-67-fermer-suites/decisions.md:59` | corrigé (f07ad10) ; le contrôle `/[\r\n  ]/` et son test vont dans la commande de la tranche 2 |
+| RD3. « nature de fermeture » dans le message, « genre » dans la spec | `plugins/atelier/lib/follow-ups.mjs:168` | corrigé (085ed39) |
+| RD4. L'en-tête du module ne mentionne pas l'écriture | `plugins/atelier/lib/follow-ups.mjs:1` | corrigé (085ed39) |
+| RD5. Fermer une suite qui porte une ligne de fermeture mal formée | `plugins/atelier/lib/follow-ups.mjs:164` | exception acceptée (Opack, 2026-12-03 : modifier une ligne existante est hors périmètre, la ligne valide l'emporte ; mention dans le skill en tranche 3, voir decisions.md) |
+
+- Bilan de la revue : aucun bloquant ; AC-2, AC-3, AC-4, AC-7 couverts ; OD1 et OD3 de la vérification de surapprentissage reportés en tranche 2 (decisions.md).
+
+## Revue 2 : tranche 1 : 2026-12-03
+- Commit revu : f07ad10
+- Base : 3550d81
+- Corrections depuis la revue 1 : 085ed39, f07ad10
+
+### Bloquant
+| Point | Fichier | Traitement |
+|---|---|---|
+| Aucun | | |
+
+### À discuter
+| Point | Fichier | Traitement |
+|---|---|---|
+| RD6. Commentaire de `readFollowUpsSection` non replié après le retrait de `line` | `plugins/atelier/lib/follow-ups.mjs:37` | reporté (tranche 2) : repli au passage dans un commit qui touche déjà ce fichier |
+
+- Bilan de la revue : corrections de RD1 à RD4 vérifiées, RD5 consigné ; aucun bloquant.
