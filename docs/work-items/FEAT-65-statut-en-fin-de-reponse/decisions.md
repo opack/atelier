@@ -21,3 +21,22 @@
 - Idée : n'ajouter le pied que là où le bandeau n'est pas dessiné, en observant les demandes de rendu de la rangée au-dessus du prompt (`ui.render` sur `AbovePrompt`).
 - Constat de l'essai : dans le CLI, la surface `terminal` la demande ; dans Orca, une demande a été vue au premier chargement du mod d'essai, aucune après un rechargement. Le signal ne dit pas de façon fiable si le bandeau est visible.
 - Décision : option booléenne `status_footer`, globale. Une détection fausse ferait disparaître le pied dans Orca, là où il sert : pire qu'un doublon dans le CLI, où le bandeau existe déjà.
+
+## 2026-12-03 — Plan : erreur du flux attrapée puis relancée
+- Décision : une erreur levée par le flux d'en dessous est attrapée, les morceaux `engine` retenus sont relâchés dans l'ordre, puis l'erreur est relancée ; le hook ne lève jamais d'exception lui-même. AC-15 couvre les deux formes d'échec : flux terminé sans `stop`, flux qui lève une erreur.
+- Écarté : un `finally` qui fait des `yield`, fragile si le moteur appelle `.return()` sur le générateur.
+
+## 2026-12-03 — Plan : sous-agents court-circuités
+- Décision : pour une réponse qui porte un `agentId`, le hook rend `yield* next(e)` sans rien retenir. Compatible avec AC-6 (réponse inchangée) ; la retenue « dans toute réponse » de la spec ne vise que le fil principal, où le pied peut s'insérer.
+- Écarté : retenir aussi les morceaux des sous-agents, latence sans utilité.
+
+## 2026-12-03 — Plan : moteur simulé dans `test/helpers-mod.mjs`
+- Décision : le moteur simulé du mod (`loadModule`, `sessionOf`, options, émetteur de flux `turn.step`, panne de `$.state.get`), partagé par `band-mod.test.mjs` et `band-mod-footer.test.mjs`, va dans un fichier dédié, sur le modèle de `helpers-source.mjs`.
+- Écarté : `test/helpers.mjs` (310 lignes), qui dépasserait 400 lignes.
+
+## 2026-12-03 — Plan : texte, `thinking`, puis `end_turn` accepté
+- Décision : une réponse finale dont le dernier texte est suivi d'un `thinking` reçoit le pied sur un bloc de texte déjà fermé ; comportement inconnu, accepté et observé pendant l'essai de la tranche 3, sans amendement.
+- Écarté : ne poser le pied que si le dernier morceau non `engine` avant `stop` est un texte (`/atelier:amend`) : cas rare, pas de preuve d'un défaut.
+
+## 2026-12-03 — Plan : tranche 3 sans TDD
+- Décision : la tranche 3 (essai réel, documentation, version) est « TDD : non », écart au `tdd: yes` du chantier : elle n'a rien à tester automatiquement.
