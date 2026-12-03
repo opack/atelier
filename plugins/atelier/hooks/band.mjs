@@ -57,12 +57,71 @@ async function hook($, e, next) {
   return result
 }
 
-export const register = (on) => {
+// Reads the footer the CLI stored; null when absent, invalid or unreadable.
+async function readFooter($) {
+  try {
+    const { value } = await $.state.get(STATE_REF)
+    return value && typeof value.footer === 'string' && value.footer !== '' ? value.footer : null
+  } catch {
+    return null
+  }
+}
+
+// Adds the stored footer to the last text block of a final answer, just before its stop chunk.
+// Engine chunks following a text block are held back so the footer lands right after that text.
+async function* footerStep($, e, next) {
+  const stream = next(e)
+  if (e.agentId) {
+    return yield* stream
+  }
+  let held = []
+  let textIndex = null
+  let holding = false
+  let result
+  try {
+    for (;;) {
+      let step
+      try {
+        step = await stream.next()
+      } catch (error) {
+        yield* held
+        throw error
+      }
+      if (step.done) {
+        result = step.value
+        break
+      }
+      const chunk = step.value
+      if (chunk.kind === 'engine' && holding) {
+        held.push(chunk)
+        continue
+      }
+      if (chunk.kind === 'stop' && chunk.stopReason === 'end_turn' && textIndex !== null) {
+        const footer = await readFooter($)
+        if (footer !== null) yield { kind: 'text', index: textIndex, text: footer }
+      }
+      const release = held
+      held = []
+      yield* release
+      yield chunk
+      holding = chunk.kind === 'text'
+      if (holding) textIndex = chunk.index
+    }
+    yield* held
+    return result
+  } finally {
+    await stream.return?.()
+  }
+}
+
+export const register = (on, options = {}) => {
   on('session.start', hook)
   on('classic.SessionStart', hook)
   on('turn.complete', hook)
   on('classic.PostToolUse', { tool_name: REFRESH_TOOLS }, hook)
   on('classic.PostToolUseFailure', { tool_name: REFRESH_TOOLS }, hook)
+
+  if (options.status_footer === true) on('turn.step', footerStep)
 
   on('ui.render', { component: 'AbovePrompt' }, async ($, e, next) => {
     try {

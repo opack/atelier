@@ -16,6 +16,12 @@
     "governance"
   ],
   "userConfig": {
+    "status_footer": {
+      "type": "boolean",
+      "title": "Statut en fin de réponse",
+      "description": "Ajoute le statut atelier (chantier, étape, prochaine étape) en pied de la réponse finale de Claude, sous le bandeau d'état.",
+      "default": false
+    },
     "implementer_model": {
       "type": "string",
       "title": "Modèle d'implementer",
