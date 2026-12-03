@@ -77,7 +77,7 @@ Traitement d'un point, la cellule commence par l'un de ces mots-clés : corrigé
 | RD9. Compagnon égal au projet, contenu ou contenant vérifié seulement à l'enregistrement | `plugins/atelier/lib/companion.mjs:106` | corrigé (edef527) : refus à la résolution, `isWithin` partagé avec `register`, testé (0b91f2d) |
 | RD10. `status --band` lit remotes et registre en mode projet sans s'en servir | `plugins/atelier/lib/cli/next-step.mjs:79` | corrigé (edef527) : lecture réservée à `--json` |
 | RD11. Test étiqueté AC-4 (tranche 5) écrit en tranche 2 | `plugins/atelier/test/next-step-companion.test.mjs:38` | corrigé (447f391) : le plan de la tranche 5 dit de tester le démarrage de session, test inchangé |
-| RD12. Tests de `next-id` et `reserves-id` dans le fichier de la résolution des racines | `plugins/atelier/test/companion-roots.test.mjs:212` | reporté (tranche 6) : déplacer à l'identique les tests de `reserves-id` dans `conventions-companion.test.mjs` à sa création |
+| RD12. Tests de `next-id` et `reserves-id` dans le fichier de la résolution des racines | `plugins/atelier/test/companion-roots.test.mjs:212` | corrigé (8d77b6d), reporté de la tranche 2 |
 | RD13. Finitions : commentaire faux, expressions recopiées, variable mal nommée, `catch` défensif, double import, alias sans test, ligne vide | `plugins/atelier/lib/companion.mjs:2` | corrigé (edef527) pour le code ; tests (0b91f2d) pour le double import, le test des alias et la ligne vide |
 
 - Bilan de la revue : RD6 (tranche 1) confirmé réglé ; corrections et réouverture des tests avec l'accord de Didier.
