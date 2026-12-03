@@ -49,3 +49,12 @@
 ## 2026-12-03 — Tranche 1 : surapprentissage
 - OD1 corrigé : l'en-tête de `lib/band.mjs` signale que `bandFooter` joint lui-même les segments, et que ` · ` est donc écrit ici et dans le mod (écart accepté à ADR 0002).
 - OD2 écarté : aucun test ne fixe l'absence de segment vide ou bordé d'espaces dans `bandLines` (qui donnerait `****` ou `** x**` dans le pied). Cas inatteignable aujourd'hui, défaut visible s'il survenait ; test trop faible signalé, non renforcé.
+
+## 2026-12-03 — Tranche 2 : réouverture des tests pour le moteur simulé
+- Contexte : le plan déplace le moteur simulé de `band-mod.test.mjs` (figé en tranche 1) dans `test/helpers-mod.mjs`. Pour éprouver l'option, `loadModule` doit passer `options` à `register` : une ligne figée change, ce qu'un simple déplacement ne permet pas.
+- Décision (Opack) : rouvrir les tests (`atelier reopen-tests`) ; le moteur est déplacé, paramétré par les options et complété (état rangé directement, lectures de l'état en panne, flux `turn.step`), sans changer ce que vérifient les tests de FEAT-44.
+- Écarté : un second moteur dans `helpers-mod.mjs`, laissant l'ancien en place, qui dupliquerait une cinquantaine de lignes.
+
+## 2026-12-03 — Tranche 2 : helpers des tests du plugin comptés comme tests
+- Constat : les `testPaths` par défaut (`test/**`) partent de la racine du dépôt ; `plugins/atelier/test/helpers*.mjs` n'étaient pas des fichiers de test pour atelier : le garde refusait de les écrire en phase « tests d'abord », et le gel ne les protégeait pas.
+- Décision (Opack) : `.claude/atelier.json` déclare `testPaths`, les valeurs par défaut plus `plugins/atelier/test/**`.
