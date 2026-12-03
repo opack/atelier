@@ -1,5 +1,7 @@
 // Lines of the status band: a pure transformation of the summary of `atelier status --json` into
-// lines of { text, tone } segments. The consumer joins the segments of a line.
+// lines of { text, tone } segments. The consumer joins the segments of a line; `bandFooter` joins them
+// itself with ' · ' for the Markdown footer, so that separator is written both here and in the
+// `hooks/band.mjs` mod (accepted deviation from ADR 0002, see the spec).
 
 import { needsPlan } from './next-step.mjs'
 import { sliceLabel } from './slices.mjs'
@@ -53,4 +55,18 @@ export function bandLines(summary) {
   if (workItem?.reviewState === 'stale') first.push(segment('revue obsolète', 'warning'))
   first.push(segment(branch && branch !== 'HEAD' ? branch : 'aucune branche', 'normal'))
   return [first, [segment(stepWithoutSlicePrefix(summary), 'dim')]]
+}
+
+const MARKDOWN_WRAP = { strong: '**', warning: '**', dim: '*' }
+
+function markdownSegment({ text, tone }) {
+  const mark = MARKDOWN_WRAP[tone] ?? ''
+  return `${mark}${text}${mark}`
+}
+
+// The band as a Markdown footer for the end of a reply: a rule, then one line per band line
+// (hard line breaks), segments joined by " · ". Empty when there is no band.
+export function bandFooter(lines) {
+  if (!lines || lines.length === 0) return ''
+  return `\n\n---\n\n${lines.map((line) => line.map(markdownSegment).join(' · ')).join('  \n')}`
 }

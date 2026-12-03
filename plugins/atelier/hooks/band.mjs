@@ -20,11 +20,11 @@ async function refresh($) {
     const env = { CLAUDE_PROJECT_DIR: cwd }
     const result = await $.process.run(['node', `${$.plugin.root}/bin/atelier`, 'status', '--band'], { cwd, env, timeoutMs: TIMEOUT_MS })
     if (result.exitCode !== 0) return
-    const lines = JSON.parse(result.stdout)
-    if (!Array.isArray(lines)) return
+    const { lines, footer } = JSON.parse(result.stdout)
+    if (!Array.isArray(lines) || typeof footer !== 'string') return
     const last = await $.state.get(LAUNCH_REF)
     if (last.value !== token) return
-    await $.state.set(STATE_REF, lines)
+    await $.state.set(STATE_REF, { lines, footer })
   } catch {
     // A failed refresh keeps the last valid state.
   }
@@ -68,9 +68,9 @@ export const register = (on) => {
     try {
       if (e.props && e.props.hasSurvey) return next(e)
       const { value } = await $.state.get(STATE_REF)
-      if (!Array.isArray(value) || value.length === 0) return next(e)
+      if (!value || !Array.isArray(value.lines) || value.lines.length === 0) return next(e)
       const { Box, Text } = $.ui.resolve(e)
-      return h(Box, { flexDirection: 'column' }, ...value.map((line) => drawLine(Text, line)))
+      return h(Box, { flexDirection: 'column' }, ...value.lines.map((line) => drawLine(Text, line)))
     } catch {
       return next(e)
     }

@@ -40,3 +40,12 @@
 
 ## 2026-12-03 — Plan : tranche 3 sans TDD
 - Décision : la tranche 3 (essai réel, documentation, version) est « TDD : non », écart au `tdd: yes` du chantier : elle n'a rien à tester automatiquement.
+
+## 2026-12-03 — Tranche 1 : rendu du pied
+- Décision : les marques du pied (`---`, `**`, `*`, ` · `) sont écrites dans `lib/band.mjs`, pas dans `VOCABULARY` : ce sont des marques de mise en forme, pas des termes de document de chantier.
+- Décision : `bandFooter` joint toutes les lignes du bandeau par `  \n`, sans supposer qu'il y en a deux. Écarté : ligne 1 et ligne 2 en dur, qui lieraient la fonction à la forme actuelle de `bandLines`.
+- Décision : un ton inconnu est rendu sans marque, comme `normal`.
+
+## 2026-12-03 — Tranche 1 : surapprentissage
+- OD1 corrigé : l'en-tête de `lib/band.mjs` signale que `bandFooter` joint lui-même les segments, et que ` · ` est donc écrit ici et dans le mod (écart accepté à ADR 0002).
+- OD2 écarté : aucun test ne fixe l'absence de segment vide ou bordé d'espaces dans `bandLines` (qui donnerait `****` ou `** x**` dans le pied). Cas inatteignable aujourd'hui, défaut visible s'il survenait ; test trop faible signalé, non renforcé.
