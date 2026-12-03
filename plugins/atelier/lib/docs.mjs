@@ -33,8 +33,8 @@ export function checkProcessProblems(templateText, claudeText) {
 // declared conventions `branchFormat` and `commitFormat` (valid templates, or null for none). The
 // template keeps the default values in clear; only the branch line and the commits line change, and
 // only for a convention that differs from the default one. A declared commit template also sets the
-// pull request title: the subject it builds with the title as description. Without a declared
-// convention the result is the template itself.
+// pull request title: the subject it builds with the title as description. With the default
+// directories and conventions, the result is the template itself.
 export function renderProcessSection(templateText, { workItemsDir = DEFAULT_CONFIG.workItemsDir, adrDir = DEFAULT_CONFIG.adrDir, branchFormat = DEFAULT_CONFIG.branchFormat, commitFormat = DEFAULT_CONFIG.commitFormat } = {}) {
   const quoted = (text) => `\`${text}\``
   const replaceOnce = (text, from, to) => text.replace(from, () => to)
