@@ -133,3 +133,4 @@ Questions si manquant : qui peut lire / écrire quoi, et où l'autorisation est-
 - 2026-12-02 : tests regelés : c3b3de6
 - 2026-12-02 : tests rouverts (gel quitté : c3b3de6) : OD24, OD26, OD27 et OD28 du contrôle de surapprentissage de la tranche 5 : conclusion de close-check sur les seuls ADR, ADR mal nommé, plusieurs numéros par ligne de portée, bords
 - 2026-12-02 : tests regelés : 71a4ba2
+- 2026-12-03 : tests rouverts (gel quitté : 7a7b899cb5ea89bc12635d6b7f2d88bf2a8f560d) : AC-14 : AB et AD ajoutés aux numéros de review-ids, trois attentes exactes de TEC-15 dans review-points-numbering.test.mjs les incluent
