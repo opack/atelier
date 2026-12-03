@@ -12,7 +12,7 @@ rel_origin: FEAT-47/F4
 signed_by: Opack
 signed_at: 2026-12-02
 slice_tdd: yes
-tests_commit: aecc35d
+tests_commit: 
 slice: 5
 slice_base: bf7cd5b771e9959562bde1e0d34cdf10ef1423b9
 ---
@@ -183,3 +183,4 @@ Questions si manquant : qui peut lire / écrire quoi, et où l'autorisation est-
 - 2026-12-02 : tests regelés : 8105acc
 - 2026-12-02 : tests rouverts (gel quitté : 8105acc) : relance du contrôle de surapprentissage de la tranche 3 : OD20 (lien symbolique entre le compagnon et le projet)
 - 2026-12-02 : tests regelés : 53636f6
+- 2026-12-03 : tests rouverts (gel quitté : aecc35d) : OB4, OD29, OD31 du contrôle de surapprentissage de la tranche 5 : démarrage en compagnon avec une convention invalide, chemin absolu de la configuration dans la section injectée, ligne qui nomme le compagnon
