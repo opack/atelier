@@ -256,3 +256,20 @@ Traitement d'un point, la cellule commence par l'un de ces mots-clés : corrigé
 | RD28. Consigne de base en retard qui fusionne la branche par défaut même quand la base est la branche d'intégration de l'EPIC | plugins/atelier/skills/close/SKILL.md:23 | corrigé (2640446) : règle générale, la branche de base du SPIKE |
 
 - Bilan de la revue : RD24 et RD27 confirmés ; RD28 corrigé, traitement validé par Didier.
+
+## Revue 4 : chantier : 2026-12-03
+- Commit revu : 2d1391e
+- Base : 53aef06
+- Corrections depuis la revue 3 : 2640446
+
+### Bloquant
+| Point | Fichier | Traitement |
+|---|---|---|
+| Aucun | | |
+
+### À discuter
+| Point | Fichier | Traitement |
+|---|---|---|
+| RD29. « Attends la fusion de la dépendance » ne dit pas où elle doit être fusionnée (SPIKE enfant d'EPIC, dépendance hors de l'EPIC) | plugins/atelier/skills/close/SKILL.md:23 | corrigé (6941e1c) |
+
+- Bilan de la revue : RD28 confirmé ; RD29 corrigé, traitement validé par Didier. Règle d'arrêt convenue avec Didier : une précision sur un cas rare et bruyant en revue suivante devient une suite du bilan.
