@@ -74,7 +74,7 @@ Idées du reviewer : `nextAdrNumber` sur une ligne longue ; les deux lots du niv
 | Point | Fichier | Traitement |
 |---|---|---|
 | RD7. Valeur de retour de registerPaths inutile, commentaire faux | plugins/atelier/lib/cli/adr.mjs | corrigé (f918b12) |
-| RD8. readdirSync importé sans usage dans les tests rouverts | plugins/atelier/test/adr-accept.test.mjs | reporté (tranche 5) : retiré à la prochaine réouverture des tests ; la seconde ligne d'import est voulue (ligne d'import figée intacte) (Didier, 2026-12-02) |
+| RD8. readdirSync importé sans usage dans les tests rouverts | plugins/atelier/test/adr-accept.test.mjs | corrigé (c3b3de6), reporté de la tranche 5 : retiré à la réouverture des tests ; la seconde ligne d'import est voulue (ligne d'import figée intacte) (Didier, 2026-12-02) |
 | RD9. Échec de git add --intent-to-add après les écritures : acceptation faite sans JSON rendu | plugins/atelier/lib/cli/adr.mjs | exception acceptée (Didier, 2026-12-02 : échec bruyant et rare, rattrapé par git status, verdict du relecteur suivi) |
 
 - Bilan de la revue : RD4 à RD6 réglés, aucun bloquant, RD7 corrigé, RD8 reporté, RD9 accepté.
@@ -110,7 +110,7 @@ Idées du reviewer : `nextAdrNumber` sur une ligne longue ; les deux lots du niv
 |---|---|---|
 | RD10. Le refus de la garde conseille « Remplace » même pour un ADR rejeté ou remplacé | plugins/atelier/lib/write-guard.mjs | corrigé (8c644c5) |
 | RD11. Commentaire de isProtectedAdrPath contraire au code depuis OD19 | plugins/atelier/lib/adr.mjs, plugins/atelier/lib/stop-hook.mjs | corrigé (8c644c5) |
-| RD12. Deux lecteurs de git status --porcelain -z presque identiques | plugins/atelier/lib/common.mjs | reporté (tranche 5) : factoriser une fois le comportement figé par les tests d'OD21 (Didier, 2026-12-03) |
+| RD12. Deux lecteurs de git status --porcelain -z presque identiques | plugins/atelier/lib/common.mjs | corrigé (53c2870), reporté de la tranche 5 : factorisé une fois le comportement figé par les tests d'OD21 (Didier, 2026-12-03) |
 | RD13. Tests de fin de tour dans stop-hook-adr.test.mjs alors que stop-hook.test.mjs est loin de 400 lignes | plugins/atelier/test/stop-hook-adr.test.mjs | exception acceptée (Didier, 2026-12-03 : déplacer demanderait de rouvrir les tests figés pour un rangement ; sous-domaine ADR de la fin de tour, consigné dans decisions.md) |
 
 - Bilan de la revue : aucun bloquant, RD10 et RD11 corrigés, RD12 reporté, RD13 accepté.
@@ -131,3 +131,56 @@ Idées du reviewer : `nextAdrNumber` sur une ligne longue ; les deux lots du niv
 | Aucun | | |
 
 - Bilan de la revue : RD10 et RD11 réglés, aucun nouveau point.
+
+## Revue 1 : tranche 5 : 2026-12-03
+- Commit revu : 53c2870
+- Base : 7484f00 (slice_base)
+
+### Bloquant
+| Point | Fichier | Traitement |
+|---|---|---|
+| Aucun | | |
+
+### À discuter
+| Point | Fichier | Traitement |
+|---|---|---|
+| RD14. adrFacts de closeProblems utilisé seulement par les tests, intégration des ADR en double | plugins/atelier/lib/close.mjs, plugins/atelier/lib/cli/close.mjs | corrigé (d3868a3) |
+| RD15. Conclusion « seuls des ADR bloquent » et message « sans numéro » qui orientent mal, « ADR » en dur | plugins/atelier/lib/cli/close.mjs, plugins/atelier/lib/adr.mjs | corrigé (d3868a3) |
+| RD16. Tests de parsePorcelainPathsWithSources rangés dans stop-hook-adr.test.mjs au lieu de common.test.mjs | plugins/atelier/test/stop-hook-adr.test.mjs | reporté (tranche 6) : déplacés à l'identique à l'écriture des tests de la tranche 6, sans réouverture |
+
+- Bilan de la revue : aucun bloquant ; RD8 et RD12, reportés vers cette tranche, réglés ; RD14 et RD15 corrigés, RD16 reporté.
+
+## Revue 2 : tranche 5 : 2026-12-03
+- Commit revu : d3868a3
+- Base : 7484f00 (slice_base)
+- Corrections depuis la revue 1 : d3868a3
+
+### Bloquant
+| Point | Fichier | Traitement |
+|---|---|---|
+| Aucun | | |
+
+### À discuter
+| Point | Fichier | Traitement |
+|---|---|---|
+| RD17. Conclusion « seuls des ADR bloquent » affichée à tort sur une spec non signée | plugins/atelier/lib/cli/close.mjs | corrigé (7a7b899) |
+| RD18. Message « sans numéro » qui n'invite pas à citer le numéro et omet les arguments d'adr new | plugins/atelier/lib/adr.mjs | corrigé (7a7b899) |
+
+- Bilan de la revue : RD14 et RD15 réglés, aucun bloquant, RD17 et RD18 corrigés.
+
+## Revue 3 : tranche 5 : 2026-12-03
+- Commit revu : 7a7b899
+- Base : 7484f00 (slice_base)
+- Corrections depuis la revue 2 : 7a7b899
+
+### Bloquant
+| Point | Fichier | Traitement |
+|---|---|---|
+| Aucun | | |
+
+### À discuter
+| Point | Fichier | Traitement |
+|---|---|---|
+| Aucun | | |
+
+- Bilan de la revue : RD17 et RD18 réglés, aucun nouveau point.

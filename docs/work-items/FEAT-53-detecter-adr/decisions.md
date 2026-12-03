@@ -123,3 +123,8 @@ Une décision qui dépasse le chantier (choix de lib, convention, architecture) 
 - OD26 corrigé : un fichier à la racine du `adr/` du chantier qui commence par quatre chiffres sans être un nom d'ADR valide est refusé (ADR écrits à la main, AC-18).
 - OD27 corrigé : tous les numéros d'une ligne de portée sont contrôlés.
 - OD28 : tests ajoutés par réouverture (98da5fd, regel 5c168b0), avec ceux d'OD24 à OD27 ; `ignoreCase` non testé côté clôture, les chemins venant du disque.
+
+## 2026-12-03 : revue 1 de la tranche 5 (RD14 à RD16)
+- RD14 : `closeProblems` est le seul point d'intégration des problèmes d'ADR ; le CLI ne les recalcule que pour choisir la conclusion (calcul pur et bon marché). Remplace l'option retenue à OD24 (calcul à part dans le CLI), qui laissait le paramètre aux seuls tests.
+- RD15 : conclusion neutre quand seuls des ADR bloquent (`/atelier:adr` pour un ADR proposé, bilan cité s'il bloque aussi) ; le libellé « avant toute entrée » reste un texte de message, hors `VOCABULARY`.
+- RD16 reporté à la tranche 6 : les tests de `parsePorcelainPathsWithSources` se déplacent à l'identique dans `common.test.mjs`.
