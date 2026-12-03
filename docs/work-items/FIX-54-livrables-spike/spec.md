@@ -11,8 +11,8 @@ signed_by: Opack
 signed_at: 2026-12-02
 slice_tdd: no
 tests_commit: 
-slice: 3
-slice_base: d7834a7e2feb6bdd1d1e61222e4760264718c55a
+slice: 4
+slice_base: 9800dfefc1cbb3794bf0c6745dd2a296d6f159d5
 ---
 
 # FIX-54 Livrables d'un SPIKE perdus faute de fusion
