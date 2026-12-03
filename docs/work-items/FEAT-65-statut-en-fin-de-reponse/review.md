@@ -56,3 +56,20 @@ Traitement d'un point, la cellule commence par l'un de ces mots-clés : corrigé
 | RD5. L'en-tête de `band.mjs` ne mentionne pas le pied | `plugins/atelier/hooks/band.mjs:1` | corrigé (ced9edc) |
 | RD6. Deux suppositions sur le moteur réel absentes de l'essai | `plugins/atelier/hooks/band.mjs:73-85`, `plan.md` | corrigé (ba11b85) : vérifications ajoutées à l'essai de la tranche 3 |
 | RD7. `testPaths` recopie les valeurs par défaut d'atelier | `.claude/atelier.json:3-13` | reporté (FIX à ouvrir : `test/**` valable à toute profondeur ou `testPaths` additif) |
+
+## Revue 2 : tranche 2 : 2026-12-03
+- Commit revu : f94821e
+- Base : 3745393 (slice_base)
+- Corrections depuis la revue 1 : ced9edc (RD4, RD5), ba11b85 (RD6)
+
+### Bloquant
+| Point | Fichier | Traitement |
+|---|---|---|
+| Aucun | | |
+
+### À discuter
+| Point | Fichier | Traitement |
+|---|---|---|
+| Aucun | | |
+
+- Bilan de la revue : corrections vérifiées, aucun nouveau point. RD7 reste à relier à un FIX réel (ou une suite `Fn` du bilan) avant la clôture.
