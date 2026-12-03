@@ -1,5 +1,5 @@
-// Follow-ups of a report (« Suites » section): reading the F<n> items and their closing lines, and
-// the state of a follow-up given the work items that cite it. Pure functions: no access to the disk.
+// Follow-ups of a report (« Suites » section): reading the F<n> items and their closing lines, inserting
+// a closing line, and the state of a follow-up given the work items that cite it. Pure functions: no access to the disk.
 
 import { escapeRegExp, hasUnclosedCodeBlock, hasUnclosedComment, visibleLines, FIXED_NAMES } from './common.mjs'
 import { VOCABULARY } from './vocabulary.mjs'
@@ -34,8 +34,7 @@ function isRealDate(date) {
 
 // Reads the « Suites » section of a report: { found (level-2 section present), debtAndFollowUps (the
 // old « Dette et suites » section is present), followUps (the F<n> items of the section, numbered or
-// not; each with `line` and `lastLine`, the indexes of its first line and of its last line of continuation
-// or sub-item, and `subIndent`, the indentation of its first sub-item, else the column of its content),
+// not; each with `lastLine`, the index of its last line of continuation or sub-item, and `subIndent`, the indentation of its first sub-item, else the column of its content),
 // strayItems (top-level list items without F<n>), hasNone (a « Aucune. » line) }.
 // A sub-item « écartée le AAAA-MM-JJ : raison » or « faite le AAAA-MM-JJ : constat » closes the follow-up;
 // one that starts with a closing keyword but is malformed (no date, invalid date, no text) closes nothing
@@ -78,7 +77,6 @@ export function readFollowUpsSection(reportText) {
         details: [],
         closure: null,
         malformedClosures: [],
-        line: index,
         lastLine: index,
         subIndent: ' '.repeat(ITEM_PREFIX.exec(line)[0].length),
       }
@@ -165,7 +163,7 @@ export function closeFollowUp(reportText, id, { kind, date, text }) {
   const keyword = Object.hasOwn(FOLLOW_UPS.closures, kind) ? FOLLOW_UPS.closures[kind] : undefined
   const cleaned = String(text ?? '').trim()
   if (!keyword) {
-    return { error: `nature de fermeture inconnue « ${kind} ».` }
+    return { error: `genre de fermeture inconnu « ${kind} » (attendu ${Object.keys(FOLLOW_UPS.closures).join(' ou ')}).` }
   }
   if (!isRealDate(date)) {
     return { error: `date « ${date} » invalide (attendu AAAA-MM-JJ).` }
