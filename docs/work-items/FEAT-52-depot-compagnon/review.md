@@ -203,3 +203,20 @@ Traitement d'un point, la cellule commence par l'un de ces mots-clés : corrigé
 | RD23. Chemin du compagnon non cité dans les commandes proposées | `plugins/atelier/lib/cli/companion.mjs:109` | corrigé (a8d864d) |
 
 - Bilan de la revue : RD20 confirmé réglé ; RD22 reporté en tranche 5, RD23 corrigé, avec l'accord de Didier.
+
+## Revue 3 : tranche 4 : 2026-12-03
+- Commit revu : 20cb7ad
+- Base : d40dddf
+- Corrections depuis la revue 2 : a8d864d, 20cb7ad
+
+### Bloquant
+| Point | Fichier | Traitement |
+|---|---|---|
+| Aucun | | |
+
+### À discuter
+| Point | Fichier | Traitement |
+|---|---|---|
+| Aucun | | |
+
+- Bilan de la revue : RD23 confirmé réglé, sans nouveau point.
