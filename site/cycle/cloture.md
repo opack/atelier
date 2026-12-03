@@ -18,11 +18,11 @@ La revue doit être enregistrée et à jour (`/atelier:status` le dit). Pour un 
 
 ## Clôture d’un SPIKE
 
-**Le code n’est jamais fusionné, le chantier l’est** : la PR d’un `SPIKE` n’apporte que ses documents (spec, bilan, `decisions.md`, ADR). Le code et les tests sont retirés de la branche avant le bilan. Un `SPIKE` se clôt sur sa propre branche, celle que déclare son `branch:` ; `atelier close-check` refuse si la branche est partagée avec un autre chantier.
+**Le code n’est jamais fusionné, le chantier l’est** : la PR d’un `SPIKE` n’apporte que ses documents (spec, bilan, `decisions.md`, ADR). Le code et les tests sont retirés de la branche avant le bilan. Un `SPIKE` se clôt sur sa propre branche, celle que déclare son `branch:` ; `atelier close-check` refuse si la branche courante n’est pas celle-là, si elle est partagée avec un autre chantier, ou si elle n’a aucun commit propre depuis la base.
 
 1. **Revue d’abord, en TDD** : un `SPIKE` en TDD passe sa revue du chantier avant le retrait ; sans TDD, il n’y a rien à attendre.
 2. **Le diff à retirer** : `atelier close-check` cite la base du `SPIKE` (le merge-base avec la branche par défaut, ou avec la branche d’intégration de l’EPIC le plus proche) et le diff net depuis cette base. Il distingue le **code et les tests** des **autres fichiers**. Il refuse si la base est introuvable ou si la branche d’intégration a divergé. Ignorez à ce stade ses reproches sur le bilan.
-3. **Code et tests** : retirés par `git restore --source=<base> --staged --worktree -- <fichiers>`, puis commités aussitôt, dans un commit à part (prefix `chore`). Un retrait non commité bloquerait la session : le Stop hook compare l’arbre à `HEAD`.
+3. **Code et tests** : retirés par `git restore --source=<base> --staged --worktree -- <fichiers>`, puis commités aussitôt, dans un commit à part (sujet construit par `atelier conventions commit`, prefix `chore` avec la convention par défaut). En TDD, un retrait non commité bloquerait la session : le Stop hook signale tout test figé modifié et non commité. Pour un `SPIKE` revu, ce commit ne rend pas la revue obsolète : seuls comptent les fichiers qui ne reviennent pas à leur état de la base.
 4. **Autres fichiers** (documentation, `README.md`, `CLAUDE.md`, bilan d’un autre chantier…) : ce qu’ils apportent devient une suite `Fn` du bilan, puis ils sont ramenés à la base de la même façon.
 5. **Relance de `atelier close-check`** avant d’écrire le bilan : il ne doit plus reprocher que le bilan manquant.
 
@@ -62,7 +62,7 @@ Après votre verdict, juste avant de passer le chantier en `done`, `atelier clos
 - le bilan (`report.md`) est valable : présent, avec une section « Suites » (l’ancienne section unique des versions précédentes est refusée), des suites `F1`, `F2`… sans trou, sans doublon ni `F0` ou `F01`, des lignes de fermeture bien formées, sans commentaire ni bloc de code non refermé, et « Aucune. » seul quand il n’y a pas de suite ;
 - les contrôles de `.claude/atelier.json` sont verts.
 
-Un `SPIKE` sans TDD ignore tout ce qui touche à la revue ; le reste s’applique, livraison comprise (voir [la clôture d’un SPIKE](#cloture-d-un-spike)). En cas d’échec : la liste des problèmes, et retour à `/atelier:review` ; si seul le bilan est fautif, corrigez-le et relancez `atelier close-check`. Pour un `SPIKE`, un refus qui ne vient que de la livraison (code ou fichiers à retirer, branche partagée, base inutilisable) se traite en retirant ou en corrigeant, puis en relançant `/atelier:close`, sans nouvelle revue.
+Un `SPIKE` sans TDD ignore tout ce qui touche à la revue ; le reste s’applique, livraison comprise (voir [la clôture d’un SPIKE](#cloture-d-un-spike)). En cas d’échec : la liste des problèmes, et retour à `/atelier:review` (pour un `SPIKE` sans TDD, sans revue : corrigez puis relancez `/atelier:close`) ; si seul le bilan est fautif, corrigez-le et relancez `atelier close-check`. Pour un `SPIKE`, un refus qui ne vient que de la livraison (code ou fichiers à retirer, branche partagée, base inutilisable) se traite en retirant ou en corrigeant, puis en relançant `/atelier:close`, sans nouvelle revue.
 
 `atelier set-status done` refait les mêmes vérifications et refuse si l’une échoue. La clôture peut donc prendre le temps de la suite de tests.
 
