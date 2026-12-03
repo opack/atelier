@@ -133,3 +133,22 @@ Traitement d'un point, la cellule commence par l'un de ces mots-clés : corrigé
 | Aucun | | |
 
 - Bilan de la revue : RD15 à RD17 confirmés réglés (commande `git restore` vérifiée sur fichiers ajoutés, modifiés, supprimés) ; aucun point nouveau.
+
+## Revue 1 : tranche 4 : 2026-12-03
+- Commit revu : cb0d9ab
+- Base : 9800dfe
+
+### Bloquant
+| Point | Fichier | Traitement |
+|---|---|---|
+| Aucun | | |
+
+### À discuter
+| Point | Fichier | Traitement |
+|---|---|---|
+| RD18. Le site dit encore que `/atelier:new` pose toujours la question TDD, SPIKE compris | site/cycle/intention.md:20 || corrigé (278d54a) |
+| RD19. Le site ne dit pas que le retrait du code d'un SPIKE revu laisse sa revue à jour | site/cycle/revue.md:132 || corrigé (278d54a) |
+| RD20. Clôture d'un SPIKE imprécise : Stop hook en TDD seulement, prefix `chore` selon la convention, refus de branche et sans commit propre absents | site/cycle/cloture.md:21 || corrigé (278d54a) |
+| RD21. Un SPIKE sans TDD refusé à la clôture renvoyé vers `/atelier:review` | site/cycle/cloture.md:65 || corrigé (278d54a) |
+
+- Bilan de la revue : aucun bloquant ; RD18 à RD21 corrigés, traitements validés par Didier.
