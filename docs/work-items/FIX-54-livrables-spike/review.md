@@ -273,3 +273,20 @@ Traitement d'un point, la cellule commence par l'un de ces mots-clés : corrigé
 | RD29. « Attends la fusion de la dépendance » ne dit pas où elle doit être fusionnée (SPIKE enfant d'EPIC, dépendance hors de l'EPIC) | plugins/atelier/skills/close/SKILL.md:23 | corrigé (6941e1c) |
 
 - Bilan de la revue : RD28 confirmé ; RD29 corrigé, traitement validé par Didier. Règle d'arrêt convenue avec Didier : une précision sur un cas rare et bruyant en revue suivante devient une suite du bilan.
+
+## Revue 5 : chantier : 2026-12-03
+- Commit revu : f8d1cdb
+- Base : 53aef06
+- Corrections depuis la revue 4 : 6941e1c
+
+### Bloquant
+| Point | Fichier | Traitement |
+|---|---|---|
+| Aucun | | |
+
+### À discuter
+| Point | Fichier | Traitement |
+|---|---|---|
+| Aucun | | |
+
+- Bilan de la revue : RD29 confirmé réglé ; aucun point nouveau.
