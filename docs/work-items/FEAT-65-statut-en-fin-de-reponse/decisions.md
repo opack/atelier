@@ -75,3 +75,7 @@
 ## 2026-12-03 — Tranche 2 : `atelier checks` trop court sous Windows
 - Constat : `npm test` prend environ 250 s sur le poste Windows ; `atelier checks` et le hook de fin le coupent (`spawnSync … ETIMEDOUT`) sans aucun test en échec. Suite vérifiée à part : 896/896.
 - Décision : défaut hors chantier, à ouvrir en FIX.
+
+## 2026-12-03 — Tranche 2 : revue 1
+- RD6 : deux suppositions sur le vrai moteur sont ajoutées à l'essai de la tranche 3 dans `plan.md` : `next(e)` rend un itérateur asynchrone (le fil principal appelle `.next()`), et aucun appel interne du moteur passant par `turn.step` (compaction, titre) ne reçoit le pied. Écarté : `for await` ou `stream[Symbol.asyncIterator]()` par précaution, sans preuve d'un besoin (ADR 0011).
+- RD7 reporté : `.claude/atelier.json` recopie les `testPaths` par défaut parce que `test/**` n'est ancré qu'à la racine ; un FIX séparé fera valoir `test/**` à toute profondeur (ou rendra `testPaths` additif), puis retirera la copie.
