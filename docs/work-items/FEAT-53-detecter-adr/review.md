@@ -241,3 +241,23 @@ Idées du reviewer : `nextAdrNumber` sur une ligne longue ; les deux lots du niv
 | RD28. Titre d'ADR exigé en « doit / ne doit jamais » par le planner ; critère du spec-critic sans les signes | plugins/atelier/agents/planner.md, spec-critic.md | corrigé (39d17de) |
 
 - Bilan de la revue : aucun bloquant ; RD22 à RD28 corrigés sur l'accord de Didier.
+
+## Revue 2 : tranche 7 : 2026-12-03
+- Commit revu : 6b58320
+- Base : 568d3d9 (slice_base)
+- Corrections depuis la revue 1 : 39d17de, 6b58320
+
+### Bloquant
+| Point | Fichier | Traitement |
+|---|---|---|
+| Aucun | | |
+
+### À discuter
+| Point | Fichier | Traitement |
+|---|---|---|
+| RD29. Phrase coupée dans les règles sur les ADR du reviewer et du spec-critic (correction de RD23) | plugins/atelier/agents/reviewer.md, spec-critic.md | corrigé (733496b) |
+| RD30. /atelier:sign dit de commiter l'ADR avec la spec mais ses commandes ne commitent que spec.md (correction de RD27) | plugins/atelier/skills/sign/SKILL.md | corrigé (733496b) |
+| RD31. Renumérotation d'un ADR incomplète et risquée dans /atelier:close (correction de RD26) | plugins/atelier/skills/close/SKILL.md | corrigé (733496b) |
+| RD32. « Commite la spec seule » contredit par le bloc ajouté dans /atelier:new (correction de RD22) | plugins/atelier/skills/new/SKILL.md | corrigé (733496b) |
+
+- Bilan de la revue : aucun bloquant ; RD22 à RD28 vérifiés ; RD29 à RD32, causés par les corrections, corrigés sur l'accord de Didier.
