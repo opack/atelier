@@ -39,3 +39,20 @@ Traitement d'un point, la cellule commence par l'un de ces mots-clés : corrigé
 | Aucun | | |
 
 - Bilan de la revue : corrections vérifiées, aucun nouveau point.
+
+## Revue 1 : tranche 2 : 2026-12-03
+- Commit revu : 42ad257
+- Base : 3745393 (slice_base)
+
+### Bloquant
+| Point | Fichier | Traitement |
+|---|---|---|
+| Aucun | | |
+
+### À discuter
+| Point | Fichier | Traitement |
+|---|---|---|
+| RD4. Description de l'option `status_footer` trompeuse | `plugins/atelier/.claude-plugin/plugin.json:22` | corrigé (ced9edc) |
+| RD5. L'en-tête de `band.mjs` ne mentionne pas le pied | `plugins/atelier/hooks/band.mjs:1` | corrigé (ced9edc) |
+| RD6. Deux suppositions sur le moteur réel absentes de l'essai | `plugins/atelier/hooks/band.mjs:73-85`, `plan.md` | corrigé (ba11b85) : vérifications ajoutées à l'essai de la tranche 3 |
+| RD7. `testPaths` recopie les valeurs par défaut d'atelier | `.claude/atelier.json:3-13` | reporté (FIX à ouvrir : `test/**` valable à toute profondeur ou `testPaths` additif) |
