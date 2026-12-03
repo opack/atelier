@@ -185,3 +185,21 @@ Traitement d'un point, la cellule commence par l'un de ces mots-clés : corrigé
 | RD21. Tests d'OD16 rangés hors de `write-guard-companion.test.mjs`, import `node:path` en double dans `helpers-companion.mjs` | `plugins/atelier/test/companion-copy.test.mjs:247` | reporté (tranche 5) : déplacer à l'identique les deux tests d'OD16 dans le `describe` de `write-guard-companion.test.mjs` à l'écriture des tests de la tranche 5 ; l'import en double reste (ajouté pour ne pas modifier une ligne figée), exception acceptée par Didier |
 
 - Bilan de la revue : aucun bloquant ; RD20 corrigé, RD21 reporté en tranche 5, avec l'accord de Didier.
+
+## Revue 2 : tranche 4 : 2026-12-03
+- Commit revu : 94cd2d3
+- Base : d40dddf
+- Corrections depuis la revue 1 : c388ea6, 94cd2d3
+
+### Bloquant
+| Point | Fichier | Traitement |
+|---|---|---|
+| Aucun | | |
+
+### À discuter
+| Point | Fichier | Traitement |
+|---|---|---|
+| RD22. Avec un `.claude/settings.local.json` versionné, l'accès par session conseillé laisse la copie « non configurée » pour toujours | `plugins/atelier/lib/cli/companion.mjs:109` | reporté (tranche 5) : avec des réglages versionnés, la copie compte comme configurée dès que `.atelier/` est exclu, et le démarrage rappelle `/add-dir` au lieu de demander `/atelier:init` (choix de Didier, voir decisions.md) |
+| RD23. Chemin du compagnon non cité dans les commandes proposées | `plugins/atelier/lib/cli/companion.mjs:109` | corrigé (a8d864d) |
+
+- Bilan de la revue : RD20 confirmé réglé ; RD22 reporté en tranche 5, RD23 corrigé, avec l'accord de Didier.
