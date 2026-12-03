@@ -2,11 +2,11 @@ import assert from 'node:assert/strict'
 import { readFileSync } from 'node:fs'
 import { dirname, join } from 'node:path'
 import { describe, it } from 'node:test'
-import { fileURLToPath, pathToFileURL } from 'node:url'
+import { fileURLToPath } from 'node:url'
+import { loadModule, newSession, settle } from './helpers-mod.mjs'
 
 const pluginRoot = join(dirname(fileURLToPath(import.meta.url)), '..')
 const readPluginFile = (relativePath) => readFileSync(join(pluginRoot, relativePath), 'utf8')
-const modulePath = join(pluginRoot, 'hooks', 'band.mjs')
 
 // Lines of the band, as `atelier status --band` prints them.
 const LINES = [
@@ -18,56 +18,6 @@ const OTHER_LINES = [[{ text: 'atelier', tone: 'strong' }, { text: 'aucun chanti
 const BAND = { lines: LINES, footer: '\n\n---\n\n**atelier** · **FEAT-35 Lister**  \n*Écrire les tests*' }
 const OTHER_BAND = { lines: OTHER_LINES, footer: '\n\n---\n\n**atelier** · aucun chantier actif  \n*Ouvrir un chantier*' }
 const ok = (band) => ({ exitCode: 0, stdout: `${JSON.stringify(band)}\n`, stderr: '' })
-
-// Lets pending promises (launches resolved, state writes) settle.
-const settle = () => new Promise((resolve) => setImmediate(resolve))
-
-// A fake engine, close to the real one: the module is loaded and registered once; each session has
-// its own `$` (project root, launches resolved or rejected by the test, state). Matchers compare
-// each key, a list matching one of its values. Draws with a fake `h` into plain nodes.
-async function loadModule() {
-  const hooks = []
-  const on = (event, matcherOrHook, maybeHook) => {
-    const hasMatcher = typeof matcherOrHook !== 'function'
-    hooks.push({ event, matcher: hasMatcher ? matcherOrHook : null, hook: hasMatcher ? maybeHook : matcherOrHook })
-  }
-  globalThis.h = (type, props, ...children) => ({ type, props: props ?? {}, children: children.flat(Infinity).filter((child) => child !== null && child !== undefined && child !== false) })
-  const module = await import(`${pathToFileURL(modulePath).href}?instance=${Math.random()}`)
-  module.register(on, {})
-  const matches = (matcher, e) => !matcher || Object.entries(matcher).every(([key, value]) => (Array.isArray(value) ? value.includes(e[key]) : e[key] === value))
-  return { hooks, session: (options) => sessionOf(hooks, matches, options) }
-}
-
-function sessionOf(hooks, matches, { root = '/projet', cwd = '/projet/worktree-agent', pluginRoot = '/plugin' } = {}) {
-  const runs = []
-  const state = new Map()
-  const $ = {
-    plugin: { root: pluginRoot },
-    session: { cwd: async () => cwd, root: async () => root },
-    process: { run: (argv, init = {}) => new Promise((resolve, reject) => runs.push({ argv, init, resolve, reject })) },
-    state: {
-      get: async (ref) => ({ value: state.get(`${ref.plugin}/${ref.key}`), version: 0 }),
-      set: async (ref, value) => {
-        assert.notEqual(value, undefined)
-        state.set(`${ref.plugin}/${ref.key}`, value)
-        return { isSet: true, version: 1 }
-      },
-    },
-    ui: { resolve: () => ({ Box: 'Box', Text: 'Text' }) },
-  }
-  const emit = async (event, e = {}, next = async () => 'core') => {
-    const found = hooks.filter((entry) => entry.event === event && matches(entry.matcher, e))
-    if (!found.length) return next(e)
-    return found[0].hook($, e, next)
-  }
-  const afterTool = (tool) => emit('classic.PostToolUse', { hook_event_name: 'PostToolUse', tool_name: tool, cwd })
-  const stored = () => state.get('atelier/band')
-  const render = (props = { hasSurvey: false }) => emit('ui.render', { component: 'AbovePrompt', surface: 'terminal', props }, async () => 'beneath')
-  return { runs, emit, afterTool, stored, render }
-}
-
-// One session of a freshly loaded module.
-const newSession = async (options) => (await loadModule()).session(options)
 
 // The text of a node and its descendants.
 const textOf = (node) => (typeof node === 'string' || typeof node === 'number' ? String(node) : (node.children ?? []).map(textOf).join(''))
