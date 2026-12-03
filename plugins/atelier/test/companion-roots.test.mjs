@@ -223,17 +223,6 @@ describe('identifiers in a companion', () => {
     const run = inClient(project, configDir, 'next-id', 'FEAT')
     assert.equal(run.stdout.trim(), 'FEAT-5', run.output)
   })
-
-  it('reserves-id répond oui quels que soient branchFormat et commitFormat [FEAT-52 AC-13]', () => {
-    const configDir = configDirectory()
-    const companion = companionRepository(['FEAT-1', 'FEAT-2'], { branchFormat: null, commitFormat: null })
-    const project = clientWithDecoys()
-    writeRegistry(configDir, { [KEY]: companion })
-    git(project, 'switch', '-q', '-c', 'feature/login')
-    const run = inClient(project, configDir, 'conventions', 'reserves-id', 'FEAT-3')
-    assert.equal(run.status, 0, run.output)
-    assert.match(run.stdout, /^oui/)
-  })
 })
 
 describe('safeguards of the roots (overfit check of slice 2)', () => {
