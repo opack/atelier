@@ -10,6 +10,8 @@ source: bilan de TEC-56 (suite F1)
 rel_origin: TEC-56/F1
 signed_by: Opack
 signed_at: 2026-12-03
+reviewed_commit: 4c956c2667eceaf28e8fa6ae6fd0a4d6db8d3692
+slice: 1
 ---
 
 # FIX-66 Suite de tests en échec sous Windows
