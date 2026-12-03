@@ -182,7 +182,7 @@ Traitement d'un point, la cellule commence par l'un de ces mots-clés : corrigé
 | Point | Fichier | Traitement |
 |---|---|---|
 | RD20. Le refus d'un `.claude/settings.local.json` versionné conseille de modifier le dépôt du client | `plugins/atelier/lib/cli/companion.mjs:107` | corrigé (c388ea6) |
-| RD21. Tests d'OD16 rangés hors de `write-guard-companion.test.mjs`, import `node:path` en double dans `helpers-companion.mjs` | `plugins/atelier/test/companion-copy.test.mjs:247` | reporté (tranche 5) : déplacer à l'identique les deux tests d'OD16 dans le `describe` de `write-guard-companion.test.mjs` à l'écriture des tests de la tranche 5 ; l'import en double reste (ajouté pour ne pas modifier une ligne figée), exception acceptée par Didier |
+| RD21. Tests d'OD16 rangés hors de `write-guard-companion.test.mjs`, import `node:path` en double dans `helpers-companion.mjs` | `plugins/atelier/test/companion-copy.test.mjs:247` | corrigé (aecc35d), reporté de la tranche 4 : les deux tests d'OD16 déplacés à l'identique dans le `describe` de `write-guard-companion.test.mjs` ; l'import en double reste (ajouté pour ne pas modifier une ligne figée), exception acceptée par Didier |
 
 - Bilan de la revue : aucun bloquant ; RD20 corrigé, RD21 reporté en tranche 5, avec l'accord de Didier.
 
@@ -199,7 +199,7 @@ Traitement d'un point, la cellule commence par l'un de ces mots-clés : corrigé
 ### À discuter
 | Point | Fichier | Traitement |
 |---|---|---|
-| RD22. Avec un `.claude/settings.local.json` versionné, l'accès par session conseillé laisse la copie « non configurée » pour toujours | `plugins/atelier/lib/cli/companion.mjs:109` | reporté (tranche 5) : avec des réglages versionnés, la copie compte comme configurée dès que `.atelier/` est exclu, et le démarrage rappelle `/add-dir` au lieu de demander `/atelier:init` (choix de Didier, voir decisions.md) |
+| RD22. Avec un `.claude/settings.local.json` versionné, l'accès par session conseillé laisse la copie « non configurée » pour toujours | `plugins/atelier/lib/cli/companion.mjs:109` | corrigé (9a56c32), reporté de la tranche 4 : avec des réglages versionnés, la copie compte comme configurée dès que `.atelier/` est exclu, et le démarrage rappelle `/add-dir` au lieu de demander `/atelier:init` (choix de Didier, voir decisions.md) |
 | RD23. Chemin du compagnon non cité dans les commandes proposées | `plugins/atelier/lib/cli/companion.mjs:109` | corrigé (a8d864d) |
 
 - Bilan de la revue : RD20 confirmé réglé ; RD22 reporté en tranche 5, RD23 corrigé, avec l'accord de Didier.
@@ -220,3 +220,22 @@ Traitement d'un point, la cellule commence par l'un de ces mots-clés : corrigé
 | Aucun | | |
 
 - Bilan de la revue : RD23 confirmé réglé, sans nouveau point ; revue de la tranche 4 validée par Didier.
+
+## Revue 1 : tranche 5 : 2026-12-03
+- Commit revu : b4e7d41
+- Base : bf7cd5b
+
+### Bloquant
+| Point | Fichier | Traitement |
+|---|---|---|
+| Aucun | | |
+
+### À discuter
+| Point | Fichier | Traitement |
+|---|---|---|
+| RD24. `status` (donc le bandeau) lit le fichier d'exclusion de git en projet atelier, appel git jeté | `plugins/atelier/lib/cli/next-step.mjs:41` | corrigé (b07b392) |
+| RD25. Spec non amendée pour RD22 et 5D1 : §2 demande encore `/atelier:init` avec des réglages versionnés | `docs/work-items/FEAT-52-depot-compagnon/spec.md:63` | spec amendée (8fbddc8) |
+| RD26. Finitions : code mort de `companionFolderNotice`, double enveloppe du rendu de la section, double résolution de `check-process`, lectures en double au démarrage, commentaire d'`excludeText`, remplacement d'OD29 sur une phrase entière, import `pointTo` inutile dans `companion-copy.test.mjs:6` | `plugins/atelier/lib/cli/docs.mjs:31` | corrigé (b07b392) ; l'import `pointTo` inutilisé reste (ligne figée, retrait réservé à une réouverture), exception acceptée par Didier ; le registre reste lu deux fois au démarrage (deux questions distinctes : compagnon du projet, dossier enregistré comme compagnon) |
+
+- RD21 et RD22, repris de la tranche 4 : réglés.
+- Bilan de la revue : aucun bloquant ; RD24 et RD26 corrigés, RD25 traité par amendement, avec l'accord de Didier.
