@@ -5,7 +5,7 @@ import { join } from 'node:path'
 import { checkProcessProblems, renderCompanionProcessSection, renderProcessSection } from '../docs.mjs'
 import { configFile } from '../companion.mjs'
 import { resolveTemplate } from '../conventions.mjs'
-import { findProjectRoot, loadConfigOrFail, pluginRoot, resolveConfig } from './common.mjs'
+import { findProjectRoot, loadConfigOrFail, pluginRoot } from './common.mjs'
 
 // ---------- Templates and process section ----------
 
@@ -27,8 +27,8 @@ export function renderProcessResult(config) {
   return { text: renderProcessSection(text, { workItemsDir: config.workItemsDir, ...conventions }) }
 }
 
-// The same, a refused convention ending the command.
-export function renderedProcessFor(config) {
+// The process section rendered from a configuration, a refused convention ending the command.
+function renderedProcess(config) {
   const { text, error } = renderProcessResult(config)
   if (error) {
     console.error(error)
@@ -37,21 +37,17 @@ export function renderedProcessFor(config) {
   return text
 }
 
-// The process section rendered from the project's configuration.
-function renderedProcess(projectRoot) {
-  return renderedProcessFor(loadConfigOrFail(projectRoot))
-}
-
 // Lines of the « Process (atelier) » section missing from the project's CLAUDE.md.
 export function commandCheckProcess() {
   const projectRoot = findProjectRoot()
-  if (resolveConfig(projectRoot).config?.mode === 'companion') {
+  const config = loadConfigOrFail(projectRoot)
+  if (config?.mode === 'companion') {
     console.error('Ce projet utilise un compagnon : la section Process lui est injectée au démarrage de la session, il n’y a pas de CLAUDE.md à vérifier.')
     process.exit(1)
   }
   const claudePath = join(projectRoot, 'CLAUDE.md')
   const missing = checkProcessProblems(
-    renderedProcess(projectRoot),
+    renderedProcess(config),
     existsSync(claudePath) ? readFileSync(claudePath, 'utf8') : null,
   )
   if (missing.length === 0) {
@@ -68,5 +64,5 @@ export function commandTemplate([name]) {
     console.error(`Template inconnu : ${name}`)
     process.exit(1)
   }
-  process.stdout.write(name === 'process' ? renderedProcess(findProjectRoot()) : readFileSync(path, 'utf8'))
+  process.stdout.write(name === 'process' ? renderedProcess(loadConfigOrFail(findProjectRoot())) : readFileSync(path, 'utf8'))
 }

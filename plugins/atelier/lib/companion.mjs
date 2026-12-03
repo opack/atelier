@@ -245,5 +245,5 @@ export function ignoredCompanionNotice(companionPath) {
 
 // The note of a session launched in the folder of a companion (`keys`: the remotes it is registered for).
 export function companionFolderNotice(keys) {
-  return `Ce dossier est enregistré comme compagnon atelier${keys.length > 0 ? ` (${keys.join(', ')})` : ''} : lance Claude dans le dossier du projet, pas ici.`
+  return `Ce dossier est enregistré comme compagnon atelier (${keys.join(', ')}) : lance Claude dans le dossier du projet, pas ici.`
 }

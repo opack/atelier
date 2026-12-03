@@ -26,7 +26,7 @@ import { readBypass } from './write-guard.mjs'
 
 // ---------- Status and session start ----------
 
-// The exclude file text of the working copy, or null (none to locate, or empty).
+// The exclude file text of the working copy, or null (none to locate, or no such file).
 function excludeText(projectRoot) {
   try {
     const path = excludeFilePath(projectRoot)
@@ -38,8 +38,11 @@ function excludeText(projectRoot) {
 }
 
 // Whether the working copy is set up for the companion (see copyState); null outside companion mode.
-function copyConfigured(projectRoot, roots, exclude = excludeText(projectRoot)) {
+// `known`: exclude text and versioned flag already read, if any.
+function copyConfigured(projectRoot, roots, known = {}) {
   if (roots.mode !== 'companion') return null
+  const exclude = 'exclude' in known ? known.exclude : excludeText(projectRoot)
+  const settingsVersioned = known.settingsVersioned ?? localSettingsVersioned(projectRoot)
   const settingsPath = join(projectRoot, LOCAL_SETTINGS)
   let settings = null
   try {
@@ -49,7 +52,7 @@ function copyConfigured(projectRoot, roots, exclude = excludeText(projectRoot)) 
   }
   const directories = settings?.permissions?.additionalDirectories
   const normalized = { permissions: { additionalDirectories: Array.isArray(directories) ? directories.filter((path) => typeof path === 'string').map(comparablePath) : [] } }
-  return copyState(exclude, normalized, comparablePath(roots.atelierRoot), localSettingsVersioned(projectRoot))
+  return copyState(exclude, normalized, comparablePath(roots.atelierRoot), settingsVersioned)
 }
 
 // Status of a project whose companion cannot be used: the reason, no work item.
@@ -101,7 +104,8 @@ export function commandStatus(options) {
     mode: roots.mode,
     codeRoot: projectRoot,
     atelierRoot: roots.atelierRoot,
-    copyConfigured: copyConfigured(projectRoot, roots),
+    // Only the JSON output carries it: neither the band nor the text read git for it.
+    copyConfigured: options.includes('--json') ? copyConfigured(projectRoot, roots) : null,
     companionProblem: null,
     ignoredCompanion: roots.ignoredCompanion,
     branch,
@@ -240,7 +244,7 @@ export function hookSessionStart() {
     const exclude = excludeText(projectRoot)
     const notice = copyNotice({
       atelierRoot: roots.atelierRoot,
-      configured: copyConfigured(projectRoot, roots, exclude),
+      configured: copyConfigured(projectRoot, roots, { exclude, settingsVersioned }),
       settingsVersioned,
       excluded: excludesAtelier(exclude),
     })
