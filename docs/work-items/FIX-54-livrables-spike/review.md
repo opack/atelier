@@ -186,3 +186,20 @@ Traitement d'un point, la cellule commence par l'un de ces mots-clés : corrigé
 | RD23. « Un retrait pas encore commité compte » inexact pour le code : la revue reste à jour, c'est la clôture qui refuse | site/cycle/revue.md:138 | corrigé (ed632be) : bout de phrase retiré, « et commité » suffit |
 
 - Bilan de la revue : RD22 et les idées reprises confirmés ; RD23 corrigé, traitement validé par Didier.
+
+## Revue 4 : tranche 4 : 2026-12-03
+- Commit revu : 56fb1f8
+- Base : 9800dfe
+- Corrections depuis la revue 3 : ed632be
+
+### Bloquant
+| Point | Fichier | Traitement |
+|---|---|---|
+| Aucun | | |
+
+### À discuter
+| Point | Fichier | Traitement |
+|---|---|---|
+| Aucun | | |
+
+- Bilan de la revue : RD23 confirmé réglé ; aucun point nouveau.
