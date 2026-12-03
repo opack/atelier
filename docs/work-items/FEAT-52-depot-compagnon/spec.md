@@ -61,6 +61,7 @@ Un compagnon enregistré mais inutilisable (dossier absent, pas un dépôt git, 
 **Démarrage de session.** Avec un compagnon, le hook de démarrage :
 - nomme le compagnon et son emplacement ;
 - si la copie n'est pas configurée (exclusion de `.atelier/` absente, ou compagnon absent de `additionalDirectories`), demande de lancer `/atelier:init` ;
+- si le dépôt du projet versionne `.claude/settings.local.json` (atelier n'y écrit jamais), la copie compte comme configurée dès que `.atelier/` est exclu, et le démarrage rappelle de donner l'accès au compagnon par `/add-dir`, jamais `/atelier:init`, avant comme après l'exclusion ;
 - injecte la section Process rendue pour la configuration du compagnon (`renderProcessSection`), qui tient lieu de section du `CLAUDE.md` : le dossier des chantiers y est le chemin absolu dans le compagnon, et une ligne dit que les documents se commitent par la CLI, dans le compagnon ;
 - puis donne l'état du chantier actif, comme aujourd'hui.
 
@@ -185,3 +186,4 @@ Questions si manquant : qui peut lire / écrire quoi, et où l'autorisation est-
 - 2026-12-02 : tests regelés : 53636f6
 - 2026-12-03 : tests rouverts (gel quitté : aecc35d) : OB4, OD29, OD31 du contrôle de surapprentissage de la tranche 5 : démarrage en compagnon avec une convention invalide, chemin absolu de la configuration dans la section injectée, ligne qui nomme le compagnon
 - 2026-12-03 : tests regelés : cb732f4
+- 2026-12-03 : démarrage de session avec un `.claude/settings.local.json` versionné par le dépôt du projet : copie configurée dès que `.atelier/` est exclu, rappel de `/add-dir` au lieu de `/atelier:init` (RD22 de la tranche 4 et 5D1, choix de Didier ; RD25 de la revue 1 de la tranche 5).
