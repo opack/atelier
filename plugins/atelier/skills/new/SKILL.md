@@ -106,7 +106,7 @@ Lance `atelier check-spec docs/work-items/<ID>-<slug>/spec.md`. Il vérifie auss
 
 ## 7. Fin
 
-Commite la spec seule, même en brouillon (si tout est déjà commité et poussé, il n'y a rien à faire), avec la description `spec draft` :
+Commite la spec seule (avec l'ADR du cadrage s'il y en a un : second bloc ci-dessous, à la place du premier), même en brouillon (si tout est déjà commité et poussé, il n'y a rien à faire), avec la description `spec draft` :
 
 ```
 git add <dossier du chantier>/spec.md
