@@ -8,10 +8,10 @@ branch: feat/FEAT-65-statut-en-fin-de-reponse
 created_at: 2026-12-03
 signed_by: Opack
 signed_at: 2026-12-03
-slice_tdd: yes
-tests_commit: 7ebf610
-slice: 2
-slice_base: 37453936833bf703d4bb8416cf63f9c1d0d91a8f
+slice_tdd: no
+tests_commit: 
+slice: 3
+slice_base: be6a5e49726982f14f7b96b35e53203802bfc3ab
 ---
 
 # FEAT-65 Statut du chantier en fin de réponse
