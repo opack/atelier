@@ -146,7 +146,7 @@ Idées du reviewer : `nextAdrNumber` sur une ligne longue ; les deux lots du niv
 |---|---|---|
 | RD14. adrFacts de closeProblems utilisé seulement par les tests, intégration des ADR en double | plugins/atelier/lib/close.mjs, plugins/atelier/lib/cli/close.mjs | corrigé (d3868a3) |
 | RD15. Conclusion « seuls des ADR bloquent » et message « sans numéro » qui orientent mal, « ADR » en dur | plugins/atelier/lib/cli/close.mjs, plugins/atelier/lib/adr.mjs | corrigé (d3868a3) |
-| RD16. Tests de parsePorcelainPathsWithSources rangés dans stop-hook-adr.test.mjs au lieu de common.test.mjs | plugins/atelier/test/stop-hook-adr.test.mjs | reporté (tranche 6) : déplacés à l'identique à l'écriture des tests de la tranche 6, sans réouverture |
+| RD16. Tests de parsePorcelainPathsWithSources rangés dans stop-hook-adr.test.mjs au lieu de common.test.mjs | plugins/atelier/test/stop-hook-adr.test.mjs | corrigé (fccf40f), reporté de la tranche 5 |
 
 - Bilan de la revue : aucun bloquant ; RD8 et RD12, reportés vers cette tranche, réglés ; RD14 et RD15 corrigés, RD16 reporté.
 
@@ -184,3 +184,21 @@ Idées du reviewer : `nextAdrNumber` sur une ligne longue ; les deux lots du niv
 | Aucun | | |
 
 - Bilan de la revue : RD17 et RD18 réglés, aucun nouveau point.
+
+## Revue 1 : tranche 6 : 2026-12-03
+- Commit revu : c122499
+- Base : 7a7b899 (slice_base)
+
+### Bloquant
+| Point | Fichier | Traitement |
+|---|---|---|
+| Aucun | | |
+
+### À discuter
+| Point | Fichier | Traitement |
+|---|---|---|
+| RD19. Import de parsePorcelainPathsWithSources devenu inutile dans stop-hook-adr.test.mjs après le déplacement de RD16 | plugins/atelier/test/stop-hook-adr.test.mjs | exception acceptée (Didier, 2026-12-03 : une réouverture des tests coûte plus que la ligne ; à retirer à la prochaine réouverture) |
+| RD20. Le spec-critic du plugin renvoie au « §4 de l'EPIC-50 », chantier interne à ce dépôt | plugins/atelier/agents/spec-critic.md | corrigé (15426b7) |
+| RD21. OD34 annonce AB2 et AD2 alors que sa propre mention les consomme | docs/work-items/FEAT-53-detecter-adr/decisions.md | corrigé (rappel sans numéro, decisions.md commité avec cette revue) |
+
+- Bilan de la revue : aucun bloquant ; RD16, reporté vers cette tranche, réglé (fccf40f) ; RD19 exception acceptée, RD20 et RD21 corrigés.

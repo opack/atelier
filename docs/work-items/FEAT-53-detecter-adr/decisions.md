@@ -141,5 +141,9 @@ Une décision qui dépasse le chantier (choix de lib, convention, architecture) 
 - OD31 corrigé : sur un « non », le skill commite les retouches de la relecture (ADR, `decisions.md`).
 - OD32 corrigé : le numéro et le choix sont ceux des préalables, posés en question si l'argument ne les donne pas.
 - OD33 : `nomenclature.md` (tranche 9) et `/atelier:amend` (tranche 7) ajoutés au plan pour les préfixes `AB` et `AD`.
-- OD34 écarté : AC-14 cite « AB1… et AD1… », la première relecture d'ADR commence à AB2 et AD2 ; un trou ne coûte rien. À rappeler en tranche 10.
+- OD34 écarté : les numéros AB et AD cités dans spec.md et decisions.md comptent, la première relecture d'ADR ne commence donc pas à 1 ; un trou ne coûte rien. À rappeler en tranche 10 (RD21 : rappel écrit sans numéro, qui le consommerait).
 - OD35 écarté : un rejet d'ADR inexistant demande l'accord puis échoue avec un message clair.
+
+## 2026-12-03 : revue 1 de la tranche 6 (RD19 à RD21)
+- RD19 exception acceptée : l'import de `parsePorcelainPathsWithSources` reste dans stop-hook-adr.test.mjs après le déplacement de RD16 ; à retirer à la prochaine réouverture des tests.
+- RD20 : aucun texte du plugin ne cite un chantier d'atelier (EPIC-50) : il sert sur d'autres dépôts. À tenir en tranche 7 pour le critère donné à `/atelier:plan` et au planner.
