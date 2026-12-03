@@ -92,3 +92,8 @@
 - Contexte : la spec (§4, SD5) cite `git checkout <base> --` pour les fichiers modifiés et `git rm` pour les ajoutés ; elle oublie les fichiers supprimés, et le message de `close-check` ne dit pas l'état de chaque fichier.
 - Écarté : classer les fichiers par `git diff --name-status` puis deux commandes, parce qu'une seule commande couvre les trois cas sans classement.
 - Conséquence : `/atelier:close` donne `git restore --source=<base> --staged --worktree -- <fichiers>` (vérifié sur fichiers ajoutés, modifiés et supprimés) ; détail d'exécution, sans amendement de la spec.
+
+## 2026-12-03 : tranche 4, section dédiée à la clôture d'un SPIKE sur le site
+- Contexte : `site/cycle/cloture.md` a un §1 « Préalable : une revue à jour » ; le retrait du code d'un SPIKE est une étape à part, avant le bilan.
+- Écarté : des ajouts dispersés dans le §1 et le §4, parce que les étapes du retrait (revue d'abord en TDD, diff net, `git restore`, autres fichiers en suite, relance de `close-check`) se lisent dans l'ordre.
+- Conséquence : section « Clôture d'un SPIKE » entre le §1 et le §2, ciblée par `fondations/types.md` (ancre `#cloture-d-un-spike`, vérifiée au build) ; `cycle/implementation.md` et la ligne `/atelier:build` de `reference/commandes.md`, exactes, ne changent pas. Version montée à 0.18.1 dans cette tranche (une montée après la revue la périmerait).
