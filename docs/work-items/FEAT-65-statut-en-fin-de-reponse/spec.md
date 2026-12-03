@@ -9,7 +9,7 @@ created_at: 2026-12-03
 signed_by: Opack
 signed_at: 2026-12-03
 slice_tdd: yes
-tests_commit: 
+tests_commit: 7ebf610
 slice: 2
 slice_base: 37453936833bf703d4bb8416cf63f9c1d0d91a8f
 ---
@@ -101,3 +101,4 @@ Questions si manquant : qui peut lire / écrire quoi, et où l'autorisation est-
 ## Amendements
 <!-- Après signature : une entrée datée par modification de la spec (date, quoi, pourquoi). -->
 - 2026-12-03 : tests rouverts (gel quitté : 37453936833bf703d4bb8416cf63f9c1d0d91a8f) : moteur simulé déplacé dans helpers-mod.mjs et paramétré par les options (plan, tranche 2), sans changer ce que vérifient les tests de FEAT-44
+- 2026-12-03 : tests regelés : 7ebf610
