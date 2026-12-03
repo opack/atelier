@@ -59,7 +59,8 @@ Format : - AC-1 : Étant donné …, quand …, alors … -->
 - AC-5 : Étant donné un chantier dont le plan est validé, quand l'utilisateur lance `/atelier:autopilot`, alors les étapes s'enchaînent sans relance manuelle, et l'autopilot s'arrête à la première décision, signature, revue du chantier ou clôture, en disant pourquoi et comment le relancer. Vérifié sur un chantier réel, consigné dans son bilan.
 - AC-6 : Étant donné un chantier en cours, quand l'utilisateur lance une commande d'étape à la main dans une session neuve, alors elle fait son étape et s'arrête, sans enchaîner la suivante.
 - AC-7 : Étant donné un chantier en supervision `minimal` arrivé à la revue du chantier, quand l'utilisateur la lance, alors elle s'ouvre sur un dossier de toutes les décisions prises par l'IA à sa place, classées par importance, chacune avec sa raison et son commit.
-- AC-8 : Étant donné la documentation, quand on lit le site et l'ADR de l'EPIC, alors les trois niveaux, la table « qui décide quoi » et l'autopilot y sont décrits.
+- AC-8 : Étant donné un chantier en supervision `minimal` dont une tranche « TDD : non » ne modifie que de la documentation et une autre modifie du code, quand on construit le dossier de décisions, alors seule la seconde y figure.
+- AC-9 : Étant donné la documentation, quand on lit le site et l'ADR de l'EPIC, alors les trois niveaux, la table « qui décide quoi » et l'autopilot y sont décrits.
 
 ## 4. Cadre
 <!-- Le cadre commun aux chantiers enfants : choix fonctionnels (vocabulaire, parcours, règles métier) et techniques
@@ -75,7 +76,7 @@ Format : - AC-1 : Étant donné …, quand …, alors … -->
 |---|---|---|---|
 | Signature de la spec, clôture (ADR 0013) | humain | humain | humain |
 | Amender la spec | humain | humain | humain (seul arrêt en cours de route) |
-| Validation du plan | humain | humain | voir la question ouverte sur ADR 0006 |
+| Validation du plan, dont le TDD de chaque tranche | humain | humain | IA ; une tranche sans TDD qui modifie du code est inscrite au dossier de décisions |
 | Modifier ou retirer une assertion figée | humain | humain | IA, inscrite au dossier de décisions |
 | Ajouter un test, reformuler un test sans changer ses assertions | humain | IA | IA |
 | Point de revue « à discuter » : correction directe | humain | IA | IA |
@@ -86,12 +87,14 @@ Format : - AC-1 : Étant donné …, quand …, alors … -->
 
 Le reviewer classe chaque point (correction directe, décision, information) ; la skill applique la table. Une décision prise par l'IA se consigne avec son auteur, dans le format existant (`exception acceptée (Claude, pourquoi)`).
 
+**TDD en `minimal` (ADR 0006).** Le plan n'est pas validé par l'humain et l'IA fixe le TDD de chaque tranche. Une tranche « TDD : non » qui ne modifie aucun fichier de code (doc, site, templates, configuration) n'est pas une décision ; une tranche « TDD : non » qui modifie du code est inscrite au dossier de décisions, avec la raison donnée dans le plan. Le classement se fait sur les fichiers réellement modifiés (comme la tranche sans code de FIX-48), pas sur la déclaration du plan. L'ADR 0006 est complété, pas contredit : le seul cas risqué, du code sans tests écrits d'abord, n'est jamais silencieux.
+
 **Communs à tous les niveaux.**
 - Une revue relancée porte sur le diff des corrections et ne remonte que les bloquants et les décisions ; ses remarques de forme sont corrigées sans nouvelle relance. Au-delà de deux passages sur la même portée, le reste est présenté à l'humain.
 - `plan.md` décrit ce qui a été fait : il est mis à jour dans le commit qui s'écarte du plan, la raison va dans `decisions.md`.
 - Une catégorie de point qui revient devient un contrôle automatique plutôt qu'un point de revue ; chaque enfant le note dans son bilan quand il en voit une.
 
-**Coût en code.** La supervision vit surtout dans le texte des skills et des agents. Le code se limite à la lecture et la validation de la clé, à sa résolution et au dossier de décisions, construit à partir de `review.md` et `decisions.md`. Aucun contrôle existant de `review.md` (`set-reviewed`, `close-check`) ne change de forme.
+**Coût en code.** La supervision vit surtout dans le texte des skills et des agents. Le code se limite à la lecture et la validation de la clé, à sa résolution et au dossier de décisions, construit à partir de `review.md`, `decisions.md` et des tranches du plan. Aucun contrôle existant de `review.md` (`set-reviewed`, `close-check`) ne change de forme.
 
 **Autopilot.** Skill lancée par l'utilisateur, qui invoque les skills d'étape (`plan`, `write-tests`, `build`, `review`) d'après `atelier status`. Elle ne franchit jamais `sign` ni `close`, réservées à l'utilisateur (ADR 0013). Elle se débraye à chaque arrêt, et l'état étant sur le disque, elle reprend dans la même session ou dans une neuve. L'écriture des tests passe à un nouveau sous-agent `test-writer`, pour que tout le travail lourd parte d'un contexte vierge. Les briefs des sous-agents ne portent que des chemins et les points à traiter, jamais un résumé de la conversation.
 
