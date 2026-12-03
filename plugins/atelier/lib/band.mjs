@@ -67,6 +67,6 @@ function markdownSegment({ text, tone }) {
 // The band as a Markdown footer for the end of a reply: a rule, then one line per band line
 // (hard line breaks), segments joined by " · ". Empty when there is no band.
 export function bandFooter(lines) {
-  if (!lines || lines.length === 0) return ''
+  if (lines.length === 0) return ''
   return `\n\n---\n\n${lines.map((line) => line.map(markdownSegment).join(' · ')).join('  \n')}`
 }
