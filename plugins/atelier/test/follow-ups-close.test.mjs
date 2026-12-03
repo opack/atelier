@@ -46,6 +46,11 @@ describe('fermer une suite : place et indentation', () => {
     assert.equal(result.report, insertedAfter(before, '    - détail b\n', `    - écartée le ${DATE} : plus utile\n`))
   })
 
+  it('après des lignes de continuation seules, se place sous la dernière, alignée sur le contenu de la puce [FEAT-67 AC-3]', () => {
+    const before = report('- F1 : texte un\n  qui continue\net encore\n- F2 : texte deux')
+    assert.equal(close(before).report, insertedAfter(before, 'et encore\n', `  - écartée le ${DATE} : plus utile\n`))
+  })
+
   it('suit un sous-élément séparé par une ligne vide, et la dernière suite avant le titre suivant [FEAT-67 AC-3]', () => {
     const before = report('- F1 : texte un\n  - détail a\n\n  - détail b\n- F2 : texte deux')
     assert.equal(close(before).report, insertedAfter(before, '  - détail b\n', `  - écartée le ${DATE} : plus utile\n`))
