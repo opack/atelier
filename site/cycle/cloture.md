@@ -53,7 +53,7 @@ Après votre verdict, juste avant de passer le chantier en `done`, `atelier clos
 
 - la spec est signée ;
 - `reviewed_commit` est renseigné et est un ancêtre de `HEAD` (sinon, après un rebase par exemple : nouvelle revue) ;
-- **aucun commit de code** depuis le commit revu : tests, `.claude/` et fusions compris ; seuls les autres chemins libres, le dossier du chantier et `.atelier/` ne comptent pas ;
+- **aucun commit de code** depuis le commit revu : tests, `.claude/` et fusions compris ; seuls les autres chemins libres, le dossier du chantier et `.atelier/` ne comptent pas, ni, pour un `SPIKE` revu, les fichiers ramenés à leur état de la base ([retrait du code](#cloture-d-un-spike)) ;
 - **aucun amendement** de la spec depuis la revue ;
 - aucun changement de code non commité ;
 - en TDD, les tests sont figés ;
@@ -62,7 +62,7 @@ Après votre verdict, juste avant de passer le chantier en `done`, `atelier clos
 - le bilan (`report.md`) est valable : présent, avec une section « Suites » (l’ancienne section unique des versions précédentes est refusée), des suites `F1`, `F2`… sans trou, sans doublon ni `F0` ou `F01`, des lignes de fermeture bien formées, sans commentaire ni bloc de code non refermé, et « Aucune. » seul quand il n’y a pas de suite ;
 - les contrôles de `.claude/atelier.json` sont verts.
 
-Un `SPIKE` sans TDD ignore tout ce qui touche à la revue ; le reste s’applique, livraison comprise (voir [la clôture d’un SPIKE](#cloture-d-un-spike)). En cas d’échec : la liste des problèmes, et retour à `/atelier:review` (pour un `SPIKE` sans TDD, sans revue : corrigez puis relancez `/atelier:close`) ; si seul le bilan est fautif, corrigez-le et relancez `atelier close-check`. Pour un `SPIKE`, un refus qui ne vient que de la livraison (code ou fichiers à retirer, branche partagée, base inutilisable) se traite en retirant ou en corrigeant, puis en relançant `/atelier:close`, sans nouvelle revue.
+Un `SPIKE` sans TDD ignore tout ce qui touche à la revue ; le reste s’applique, livraison comprise (voir [la clôture d’un SPIKE](#cloture-d-un-spike)). En cas d’échec : la liste des problèmes, et retour à `/atelier:review` (pour un `SPIKE` sans TDD, sans revue : corrigez puis relancez `/atelier:close`) ; si seul le bilan est fautif, corrigez-le et relancez `atelier close-check`. Pour un `SPIKE`, un refus qui ne vient que de la livraison (code ou fichiers à retirer, branche autre que celle du `branch:` ou partagée, aucun commit propre, base inutilisable) se traite en retirant ou en corrigeant, puis en relançant `/atelier:close`, sans nouvelle revue.
 
 `atelier set-status done` refait les mêmes vérifications et refuse si l’une échoue. La clôture peut donc prendre le temps de la suite de tests.
 
