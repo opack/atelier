@@ -2,13 +2,13 @@
 id: EPIC-55
 type: EPIC
 title: Ne garder que les tests du plugin
-status: draft
+status: signed
 tdd: no              # un EPIC n'implémente rien : toujours no
 branch: epic/EPIC-55-garder-tests-du-plugin
 integration_branch: no
 created_at: 2026-12-02
-signed_by:
-signed_at:
+signed_by: Opack
+signed_at: 2026-12-03
 ---
 
 # EPIC-55 Ne garder que les tests du plugin
