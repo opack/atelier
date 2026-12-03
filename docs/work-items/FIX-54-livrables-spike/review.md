@@ -221,3 +221,21 @@ Traitement d'un point, la cellule commence par l'un de ces mots-clés : corrigé
 | RD26. Consigne sur une base en retard prévue par le plan, non livrée (retrait du travail d'autrui) | plugins/atelier/skills/close/SKILL.md:23 | corrigé (e3bd284) |
 
 - Bilan de la revue : aucun bloquant ; RD24 à RD26 corrigés dans la documentation, traitements validés par Didier.
+
+## Revue 2 : chantier : 2026-12-03
+- Commit revu : e4b0407
+- Base : 53aef06
+- Corrections depuis la revue 1 : e3bd284
+
+### Bloquant
+| Point | Fichier | Traitement |
+|---|---|---|
+| Aucun | | |
+
+### À discuter
+| Point | Fichier | Traitement |
+|---|---|---|
+| RD24 (repris). « SPIKE revu » sans « en TDD » dans revue.md | site/cycle/revue.md:138 | corrigé (f03dba1) |
+| RD27. Consigne de base en retard sans issue si la dépendance est fusionnée par squash | plugins/atelier/skills/close/SKILL.md:23 | corrigé (f03dba1) : fusionner la branche par défaut distante dans le SPIKE |
+
+- Bilan de la revue : RD25 et RD26 confirmés ; RD24 terminé et RD27 corrigé, traitements validés par Didier.
