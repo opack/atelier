@@ -116,3 +116,20 @@ Traitement d'un point, la cellule commence par l'un de ces mots-clés : corrigé
 | RD17. Commentaires imprécis : exception legacy de `closeProblems`, SPIKE sans question TDD dans `TDD_RECOMMENDATION` | plugins/atelier/lib/close.mjs:136 | corrigé (85be4c8) ; `TDD_RECOMMENDATION` inutilisé : suite du bilan (code mort antérieur au chantier, choix de Didier) |
 
 - Bilan de la revue : aucun bloquant ; RD14 (repris de la tranche 2) réglé par le test de 0d25cad ; remarque SD7 sur le commentaire de `closeProblems` réglée ; traitements validés par Didier.
+
+## Revue 2 : tranche 3 : 2026-12-03
+- Commit revu : 8f7b434
+- Base : d7834a7
+- Corrections depuis la revue 1 : 85be4c8
+
+### Bloquant
+| Point | Fichier | Traitement |
+|---|---|---|
+| Aucun | | |
+
+### À discuter
+| Point | Fichier | Traitement |
+|---|---|---|
+| Aucun | | |
+
+- Bilan de la revue : RD15 à RD17 confirmés réglés (commande `git restore` vérifiée sur fichiers ajoutés, modifiés, supprimés) ; aucun point nouveau.
