@@ -241,3 +241,35 @@ describe('session start in a folder registered as a companion', () => {
     assert.doesNotMatch(sessionStart(companionRepository(), configDir), /dossier du projet/)
   })
 })
+
+// ---------- Slice 5: overfit check (OB4, OD29, OD31) ----------
+
+// The context injected before the process section (the whole context when there is none).
+function beforeProcessSection(start) {
+  const index = start.indexOf('## Process (atelier)')
+  return index === -1 ? start : start.slice(0, index)
+}
+
+describe('session start in a companion: overfit check of slice 5', () => {
+  it('nomme le compagnon hors de la section Process [FEAT-52 AC-9]', () => {
+    const { configDir, companion, project } = registeredClient()
+    const start = sessionStart(project, configDir)
+    assert.ok(beforeProcessSection(start).includes(companion), start)
+  })
+
+  it('donne le chemin absolu de la configuration du compagnon dans la section Process [FEAT-52 AC-20]', () => {
+    const { configDir, companion, project } = registeredClient()
+    const start = sessionStart(project, configDir)
+    assert.ok(start.includes(join(companion, '.claude', 'atelier.json')), start)
+    assert.ok(!start.includes('`.claude/atelier.json`'), start)
+  })
+
+  it('avec une convention refusée, cite l’erreur et donne le reste du contexte, sans sortir en erreur [FEAT-52 AC-9, AC-20]', () => {
+    const { configDir, companion, project } = registeredClient({ commitFormat: 'no-variables-here' })
+    pointTo(project, 'FEAT-1')
+    const start = sessionStart(project, configDir)
+    assert.ok(beforeProcessSection(start).includes(companion), start)
+    assert.match(start, /commitFormat/)
+    assert.ok(start.includes('Chantier : FEAT-1'), start)
+  })
+})
