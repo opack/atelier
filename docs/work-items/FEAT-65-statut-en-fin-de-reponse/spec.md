@@ -2,12 +2,12 @@
 id: FEAT-65
 type: FEAT
 title: Statut du chantier en fin de réponse
-status: draft
+status: signed
 tdd: yes
 branch: feat/FEAT-65-statut-en-fin-de-reponse
 created_at: 2026-12-03
-signed_by:
-signed_at:
+signed_by: Opack
+signed_at: 2026-12-03
 ---
 
 # FEAT-65 Statut du chantier en fin de réponse
