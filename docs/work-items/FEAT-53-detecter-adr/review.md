@@ -297,3 +297,21 @@ Idées du reviewer : `nextAdrNumber` sur une ligne longue ; les deux lots du niv
 | RD36. Description 'renumber ADR <ancien numéro>' sans numéro quand le nom de fichier n'est pas reconnu (correction de RD33) | plugins/atelier/skills/close/SKILL.md | exception acceptée (Didier, 2026-12-03 : verdict du reviewer, l'agent comble le trou sans effet sur le commit) |
 
 - Bilan de la revue : aucun bloquant ; RD33 à RD35 vérifiés, sans régression ; RD36 en exception acceptée.
+
+## Revue 1 : tranche 8 : 2026-12-03
+- Commit revu : b0336b8
+- Base : 3249c06 (slice_base)
+
+### Bloquant
+| Point | Fichier | Traitement |
+|---|---|---|
+| Aucun | | |
+
+### À discuter
+| Point | Fichier | Traitement |
+|---|---|---|
+| RD37. README : refus de la garde, signal de fin de tour, préfixes AB/AD et refus de la clôture muets sur les ADR | README.md | corrigé (e6a1cb5) |
+| RD38. Le rendu de `adrDir` dans la section Process n'est dit ni par /atelier:init ni par le site (tranche 9 planifiée avant) | plugins/atelier/skills/init/SKILL.md | corrigé (e6a1cb5 ; site en tranche 9, voir decisions.md) |
+| RD39. Un `adrDir` (comme un `workItemsDir`) à `/` final n'est pas normalisé : la garde des ADR ne reconnaît plus rien | plugins/atelier/lib/cli/common.mjs | reporté (suite au bilan : normaliser les dossiers de la configuration dans `loadConfig` ; mention « sans `/` final » sur la page de configuration du site en tranche 9) (Didier, 2026-12-03) |
+
+- Bilan de la revue : aucun bloquant ; ajout du rendu d'`adrDir` et section Process de CLAUDE.md validés par le reviewer ; RD37, RD38 corrigés et RD39 reporté sur l'accord de Didier.

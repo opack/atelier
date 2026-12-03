@@ -159,3 +159,7 @@ Une décision qui dépasse le chantier (choix de lib, convention, architecture) 
 - Contexte : la ligne ADR ajoutée à `process.md` nomme `docs/adr/`, comme la ligne des chantiers nomme `docs/work-items/`.
 - Écarté : laisser `docs/adr/` en dur dans la section rendue, parce qu'un projet qui déclare un autre `adrDir` recevrait une section fausse que `check-process` exigerait pourtant.
 - Conséquence : `renderProcessSection` remplace `docs/adr/` par l'`adrDir` du projet (`/` final ignoré), test ajouté dans `docs-process.test.mjs`. La section Process du `CLAUDE.md` de ce dépôt est désormais la section rendue : `atelier check-process` y passe.
+
+## 2026-12-03 : revue 1 de la tranche 8 (RD37 à RD39)
+- RD38 : en tranche 9, `site/reference/templates.md` et `site/reference/commandes.md` disent que la section Process est rendue avec le `workItemsDir`, l'`adrDir` et les conventions du projet.
+- RD39 reporté en suite du bilan : `loadConfig` ne normalise pas `workItemsDir` ni `adrDir` (un `/` final désactive la garde des ADR) ; défaut antérieur (FEAT-47), sans cas réel (ADR 0011). En tranche 9, la page de configuration du site écrit ces dossiers « sans `/` final ».
