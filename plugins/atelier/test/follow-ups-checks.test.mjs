@@ -192,6 +192,7 @@ describe('close-check lit le bilan, quel que soit le type', () => {
     for (const id of ['FIX-20', 'SPIKE-20']) {
       const directory = makeSlicedRepository({ id, tdd: 'no' })
       commitFiles(directory, { 'src/a.mjs': 'code\n' }, `fix: [${id}] a`)
+      if (id.startsWith('SPIKE')) commitFiles(directory, { 'src/a.mjs': null }, 'chore: remove exploration code') // FIX-54: a SPIKE delivers only its documents
       setHeader(directory, id, { slice: 'chantier', last_slice: '3', reviewed_commit: headOf(directory) })
       assert.equal(atelierRun(directory, 'close-check').status, 0, `${id} : bilan conforme`)
       rmSync(join(workItemDirectoryOf(directory, id), 'report.md'))

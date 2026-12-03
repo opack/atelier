@@ -29,7 +29,7 @@ import {
   uncommittedFiles,
 } from './common.mjs'
 import { requireActiveWorkItem } from './identifiers.mjs'
-import { integrationBranchOf, integrationRefsOf } from './integration.mjs'
+import { integrationBranchOf, integrationRefsOf, withoutSpikeRevertedFiles } from './integration.mjs'
 import { codeFilesSince } from './slices.mjs'
 import { appendAmendment, updateSpec } from './spec.mjs'
 
@@ -69,8 +69,9 @@ function candidatesDiff(projectRoot, base, candidates) {
 // branch do not explain (see testFilesChangedByWorkItem): a test file brought or extended by such a
 // merge, conflict included, does not count. When `commit` is no longer an ancestor of HEAD (rebase
 // after the freeze), the work item's history since the freeze cannot be read: the whole diff counts.
-// `workItem` gives the integration branch whose merges do not count either; `index` reuses an index
-// of work items already built.
+// `workItem` gives the integration branch whose merges do not count either; for a SPIKE whose work
+// item review is recorded, files brought back to the base are excluded too (see
+// withoutSpikeRevertedFiles). `index` reuses an index of work items already built.
 export function testFilesChangedSince(projectRoot, config, commit, workItem, index = null) {
   let committed
   if (isAncestorOfHead(projectRoot, commit)) {
@@ -80,6 +81,7 @@ export function testFilesChangedSince(projectRoot, config, commit, workItem, ind
     committed = gitPaths(projectRoot, ['diff', '--name-only', '-z', commit, '--'])
       .filter((file) => matchesAny(file, config.testPaths, config.ignoreCase))
   }
+  committed = withoutSpikeRevertedFiles(projectRoot, config, workItem, committed, index)
   return [...new Set([...committed, ...uncommittedTestFiles(projectRoot, config)])]
 }
 

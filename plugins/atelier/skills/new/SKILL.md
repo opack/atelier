@@ -27,7 +27,7 @@ Déduis le type des arguments s'il est donné ou évident, sinon demande-le :
 | `FIX` | Correction d'un bug |
 | `REF` | Restructuration du code, comportement inchangé |
 | `TEC` | Technique sans impact utilisateur direct : CI, outillage, dépendances, config, sécurité, infra, migration, petite maintenance |
-| `SPIKE` | Exploration bornée dans le temps ; code jetable |
+| `SPIKE` | Exploration bornée dans le temps ; code jetable : le code n'est jamais fusionné, le chantier l'est (spec, bilan, ADR) |
 | `EPIC` | Chantier d'organisation : une vision que plusieurs chantiers rattachés réalisent ; n'implémente rien |
 
 **EPIC ou pas ?** Si la demande couvre plusieurs livrables indépendants (types différents, ou plusieurs PR inévitables), propose d'ouvrir d'abord un `EPIC`, puis les chantiers qui s'y rattachent. À l'inverse, un EPIC demandé pour un seul livrable est un `FEAT` : dis-le. L'utilisateur tranche.
@@ -81,20 +81,22 @@ Règles d'écriture :
 
 ## 5. Décider : TDD ou pas ?
 
-Cette décision appartient à l'utilisateur : **pose toujours la question**, même si tout le reste de la spec est complet, sauf s'il y a déjà répondu (champ `tdd` renseigné ou réponse explicite dans la conversation).
+Cette décision appartient à l'utilisateur : **pose toujours la question**, même si tout le reste de la spec est complet, sauf s'il y a déjà répondu (champ `tdd` renseigné ou réponse explicite dans la conversation). Exception : un `SPIKE`, voir plus bas.
 
 Formule-la avec ta recommandation, en une ou deux lignes : « Faut-il mener ce chantier en TDD (tests écrits, commités et figés avant l'implémentation) ? Je recommande oui / non, parce que … ».
 
 Repères pour recommander :
 - **Oui** quand le comportement se décrit en paires entrée / sortie vérifiables : logique métier, calculs, règles d'autorisation, transformations de données, bug reproductible, refactor d'un code sensible.
 - **Non** quand un test coûterait plus qu'il ne protège : configuration, montée de version, changement de texte ou de mise en page, prototype, exploration, câblage trivial déjà couvert ailleurs.
-- Par défaut selon le type : `FEAT`, `FIX`, `REF` → plutôt oui ; `TEC`, `SPIKE` → plutôt non. Le contenu du chantier prime sur le type.
+- Par défaut selon le type : `FEAT`, `FIX`, `REF` → plutôt oui ; `TEC` → plutôt non. Le contenu du chantier prime sur le type.
 
 « Non » ne veut pas dire « aucun test » : des tests peuvent être ajoutés là où ils ont de la valeur, simplement sans phase imposée. Pas de test pour le principe.
 
 Ce `tdd` du chantier est la valeur par défaut des tranches : le plan pourra déclarer chaque tranche « TDD : oui » ou « TDD : non ».
 
 Enregistre la réponse : `atelier set-tdd yes` ou `atelier set-tdd no [raison]`.
+
+**SPIKE** : ne pose pas la question, le template porte `tdd: no` (son code est jetable). Dis seulement que `tdd: yes` reste possible : le chantier suit alors le process complet (tranches, gel des tests, revues), et l'utilisateur le demande par `atelier set-tdd yes`.
 
 **EPIC** : ne pose pas la question. Un EPIC n'implémente rien, il est toujours en `tdd: no` (déjà dans son template ; `atelier set-tdd yes` est refusé).
 
