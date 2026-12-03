@@ -13,7 +13,7 @@ Pour un FIX : sections 1, 2, 4, 7 et 8 suffisent, plus la cause réelle. -->
 <!-- Écarts par rapport à la spec, et pourquoi. -->
 
 ## 3. Choix techniques
-<!-- Les décisions structurantes, une ligne chacune. -->
+<!-- Les choix propres au chantier, une ligne chacun. Une décision de portée projet n'est pas écrite ici : renvoie à son ADR par son numéro (« ADR NNNN : titre »). -->
 
 ## 4. Éléments de code principaux
 <!-- Points d'entrée, modules / composants / fonctions créés ou modifiés, avec leur rôle. Ce qu'un nouveau venu doit lire en premier. -->

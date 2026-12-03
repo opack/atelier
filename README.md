@@ -85,6 +85,7 @@ Identifiants : `<TYPE>-<numéro>`, avec un compteur unique par projet (qui conti
 | `/atelier:list [demande]` | Liste les chantiers (arbre courant et autres branches) avec statut et étape, filtrés selon ta demande (« les FIX en cours », « les enfants d'EPIC-17 »). |
 | `/atelier:follow-ups [demande]` | Liste les suites ouvertes et en cours des bilans, filtrées selon ta demande (« les suites de FIX-22 », « celles en cours »), et propose `/atelier:new` avec `rel_origin: <ID>/Fn` pour en traiter une. |
 | `/atelier:open <ID>` | Ouvre le dossier d'un chantier de l'arbre courant dans l'explorateur de fichiers et donne son chemin. |
+| `/atelier:adr <NNNN>` | Accepte ou rejette un ADR proposé du chantier : relecture critique, puis ta confirmation explicite (réservée à toi). |
 | `/atelier:off <raison>` | Débrayage d'urgence de production : autorise le code sans spec, tracé. |
 
 ## Le cycle TDD, quand il est pertinent
@@ -127,9 +128,14 @@ docs/work-items/<ID>-<slug>/
   decisions.md   journal tenu pendant le chantier
   review.md      revues (par tranche, puis du chantier) : points et leur traitement
   report.md      synthèse finale + verdict de revue : l'historique du chantier
+  adr/           ADR proposés du chantier (`rejected/` pour les rejetés)
 ```
 
 L'état du chantier vit dans l'en-tête de `spec.md` (`status: draft | signed | done | abandoned`). Supprimer le plugin ne fait rien perdre.
+
+## Les ADR
+
+Une décision de portée projet, qui s'impose aux chantiers suivants, devient un ADR proposé dans le dossier `adr/` du chantier, au moment où elle est prise. Tu l'acceptes ou le rejettes par `/atelier:adr <NNNN>` : accepté, il rejoint `docs/adr/` (les ADR remplacés vont dans `docs/adr/superseded/`). La relecture de la spec, le plan et la revue lisent les ADR en vigueur, et `close-check` bloque la clôture tant qu'un ADR reste proposé.
 
 ## Pas encore disponible
 

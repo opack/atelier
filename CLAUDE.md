@@ -5,6 +5,7 @@ Plugin Claude Code (et sa marketplace) qui outille un process de développement 
 ## Structure
 - `.claude-plugin/marketplace.json` : la marketplace (un seul plugin).
 - `site/` : le site VitePress de la méthode (`npm run dev` / `npm run build` dans `site/`). La page Référence > Templates inclut les fichiers de `plugins/atelier/templates/` au build : à mettre à jour si un template est ajouté ou renommé. La version affichée (nav, page d'installation) est lue au build dans `plugins/atelier/.claude-plugin/plugin.json` : ne jamais la recopier à la main.
+- `docs/adr/` : les ADR acceptés (`superseded/` pour les remplacés) ; un ADR proposé vit dans `adr/` du dossier du chantier jusqu'à son acceptation par `/atelier:adr`.
 - `plugins/atelier/` : le plugin. `skills/` (commandes `/atelier:*`, dont le cycle TDD `tests` puis `build`), `agents/`, `hooks/hooks.json` (hooks, et sous `modules` le mod `hooks/band.mjs` du bandeau d'état : JavaScript pur, sans import, sans logique d'état ni texte affiché hors le séparateur des segments, qui affiche `atelier status --band` ; son contrat d'état est `types/index.d.ts` ; voir ADR 0002), `templates/`, `bin/atelier` (CLI utilisée par les skills et les hooks, qui porte toutes les règles d'atelier : voir ADR 0002), `lib/<domaine>.mjs` (logique pure du domaine, testée ; `lib/common.mjs` pour le socle partagé, dont `FIXED_NAMES` (noms fixes des fichiers et dossiers de chantier) ; `lib/vocabulary.mjs` pour le vocabulaire des documents de chantier, sans import), `lib/cli/<domaine>.mjs` (entrées / sorties du domaine : commandes, hooks, lectures du disque et de git ; `lib/cli/common.mjs` pour les utilitaires partagés), `lib/cli.mjs` (table des commandes et `main`). Les domaines sont ceux des fichiers de tests ; un module se scinde en `<domaine>-<sous-domaine>.mjs` au-delà de 400 lignes.
 - `plugins/atelier/test/` : un fichier `<domaine>.test.mjs` par domaine (`write-guard`, `review`, `close`, etc.), scindé en `<domaine>-<sous-domaine>.test.mjs` au-delà de 400 lignes ; `helpers.mjs` ne reçoit que les utilitaires partagés par plusieurs fichiers ; un test lié à un critère porte l'étiquette `[<ID> AC-x]` en suffixe de son nom.
 
@@ -27,4 +28,10 @@ Plugin Claude Code (et sa marketplace) qui outille un process de développement 
 - Toute évolution du comportement d'un hook : test dans `plugins/atelier/test/`.
 
 ## Process (atelier)
-- Ce dépôt s'applique sa propre méthode : chantiers dans `docs/work-items/`, branche `<type>/<ID>-<slug>`, commits `<prefix>(<scope>): [<ID>] <description>`.
+- Toute modification passe par un chantier : `docs/work-items/<ID>-<slug>/`, branche `<type>/<ID>-<slug>` (convention recommandée : atelier ne lit plus le nom de la branche, le chantier actif se désigne par `/atelier:use <ID>`).
+- Pas de modification de code tant que `spec.md` n'a pas `status: signed`.
+- Avant de déclarer une tâche terminée : contrôles de `.claude/atelier.json` verts.
+- Commits : `<prefix>(<scope>): [<ID>] <description>` ; titre de PR : `[<ID>] <titre>`.
+- Décision prise en cours de chantier : une entrée datée dans `decisions.md`.
+- Décision de portée projet : un ADR proposé (dossier `adr/` du chantier, ligne `- Portée : projet, ADR NNNN` dans `decisions.md`), accepté par l'utilisateur via `/atelier:adr` (il passe alors dans `docs/adr/`) ; respecter les ADR en vigueur (`atelier adr list`).
+- Sujet qui couvre plusieurs livrables : un EPIC d'abord (`/atelier:new`), puis des chantiers rattachés par `rel_parent` ; les autres liens se déclarent dans l'en-tête de la spec (`rel_depends_on`, `rel_origin`, `rel_replaces`).

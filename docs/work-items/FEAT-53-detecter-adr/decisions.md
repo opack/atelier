@@ -154,3 +154,8 @@ Une décision qui dépasse le chantier (choix de lib, convention, architecture) 
 
 ## 2026-12-03 : revue 3 de la tranche 7 (RD33 à RD35)
 - La renumérotation d'un ADR proposé (numéro en double, nom non reconnu) reste une procédure écrite dans `/atelier:close` (recréation par `atelier adr new`, report du contenu, `git rm` de l'ancien, commit). Suite au bilan : une commande `atelier adr renumber` qui fait tout d'un coup. Écarté ici : l'écrire, parce que la tranche est « TDD : non » et ne touche pas la CLI.
+
+## 2026-12-03 : tranche 8, `docs/adr/` rendu par `adrDir` dans la section Process
+- Contexte : la ligne ADR ajoutée à `process.md` nomme `docs/adr/`, comme la ligne des chantiers nomme `docs/work-items/`.
+- Écarté : laisser `docs/adr/` en dur dans la section rendue, parce qu'un projet qui déclare un autre `adrDir` recevrait une section fausse que `check-process` exigerait pourtant.
+- Conséquence : `renderProcessSection` remplace `docs/adr/` par l'`adrDir` du projet (`/` final ignoré), test ajouté dans `docs-process.test.mjs`. La section Process du `CLAUDE.md` de ce dépôt est désormais la section rendue : `atelier check-process` y passe.

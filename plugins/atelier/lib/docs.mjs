@@ -29,16 +29,18 @@ export function checkProcessProblems(templateText, claudeText) {
 
 // ---------- Rendering of the section ----------
 
-// The process section template rendered for a project: `workItemsDir` (trailing `/` ignored) and the
+// The process section template rendered for a project: `workItemsDir` and `adrDir` (trailing `/` ignored) and the
 // declared conventions `branchFormat` and `commitFormat` (valid templates, or null for none). The
 // template keeps the default values in clear; only the branch line and the commits line change, and
 // only for a convention that differs from the default one. A declared commit template also sets the
 // pull request title: the subject it builds with the title as description. Without a declared
 // convention the result is the template itself.
-export function renderProcessSection(templateText, { workItemsDir = DEFAULT_CONFIG.workItemsDir, branchFormat = DEFAULT_CONFIG.branchFormat, commitFormat = DEFAULT_CONFIG.commitFormat } = {}) {
+export function renderProcessSection(templateText, { workItemsDir = DEFAULT_CONFIG.workItemsDir, adrDir = DEFAULT_CONFIG.adrDir, branchFormat = DEFAULT_CONFIG.branchFormat, commitFormat = DEFAULT_CONFIG.commitFormat } = {}) {
   const quoted = (text) => `\`${text}\``
   const replaceOnce = (text, from, to) => text.replace(from, () => to)
-  let text = templateText.replaceAll(`${DEFAULT_CONFIG.workItemsDir}/`, `${workItemsDir.replace(/[\\/]+$/, '')}/`)
+  const trimmed = (dir) => `${dir.replace(/[\\/]+$/, '')}/`
+  let text = templateText.replaceAll(`${DEFAULT_CONFIG.workItemsDir}/`, trimmed(workItemsDir))
+  text = text.replaceAll(`${DEFAULT_CONFIG.adrDir}/`, trimmed(adrDir))
   if (branchFormat !== DEFAULT_CONFIG.branchFormat) {
     // Without a convention, the line no longer recommends one: "branche `<format>` (convention recommandée : X)" becomes "<anyBranch> (X)".
     const recommended = new RegExp(`branche ${escapeRegExp(quoted(DEFAULT_CONFIG.branchFormat))} \\(convention recommandée : `)

@@ -22,7 +22,7 @@ function renderedProcess(projectRoot) {
     }
     conventions[key] = resolved.template
   }
-  return renderProcessSection(text, { workItemsDir: config.workItemsDir, ...conventions })
+  return renderProcessSection(text, { workItemsDir: config.workItemsDir, adrDir: config.adrDir, ...conventions })
 }
 
 // Lines of the « Process (atelier) » section missing from the project's CLAUDE.md.
