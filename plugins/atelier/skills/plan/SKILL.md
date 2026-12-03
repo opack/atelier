@@ -32,13 +32,11 @@ Lance `atelier adr list` (les ADR en vigueur) ; si la commande échoue, poursuis
 
 ## 4. Proposer
 
-Présente la proposition du planner telle quelle, sans la réécrire ni y mêler ta propre analyse, sous ses rubriques : approche, fichiers et couches, tranches avec AC et TDD, risques, manques de la spec, décisions candidates à un ADR, et pour un EPIC les lots. Si tu n'es pas d'accord sur un point, dis-le à part, en le signalant comme ton avis. Rappelle que les décisions (approche, TDD par tranche, découpage) appartiennent à l'utilisateur.
+Présente la proposition du planner telle quelle, sans la réécrire ni y mêler ta propre analyse, sous ses rubriques : approche, fichiers et couches, tranches avec AC et TDD, risques, manques de la spec, décisions candidates à un ADR, et pour un EPIC les lots. Si tu n'es pas d'accord sur un point, dis-le à part, en le signalant comme ton avis. Rappelle que les décisions (approche, TDD par tranche, découpage) appartiennent à l'utilisateur. Attends que l'utilisateur challenge et valide.
 
-### Le critère d'un ADR
+## Le critère d'un ADR
 
 Un ADR consigne une règle qui s'impose aux chantiers suivants et qu'on serait tenté de défaire sans en connaître le pourquoi. Deux questions, deux oui = ADR : un autre chantier devra-t-il la respecter ? La défaire coûterait-elle plus qu'un chantier, ou rouvrirait-elle un débat tranché ? Signes : un autre chantier la cite, elle remplace une décision antérieure, elle tient sous une condition. Pas un ADR : un choix d'implémentation interne, le traitement d'un point de revue, l'ordonnancement d'un EPIC, une convention mécanique sans alternative débattue (elle va dans `CLAUDE.md`), une règle qu'un test d'architecture garde déjà et dont le pourquoi est évident.
-
-Attends que l'utilisateur challenge et valide.
 
 ## 5. Écrire
 

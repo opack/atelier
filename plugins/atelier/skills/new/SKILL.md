@@ -115,6 +115,13 @@ atelier conventions commit docs work-items <ID> 'spec draft' | git commit -F - -
 
 Le `--` limite le commit à la spec, même si d'autres fichiers étaient déjà dans l'index.
 
+Si le cadrage a créé un ADR proposé (dossier `adr/` du chantier) et son entrée de `decisions.md`, ils sont commités et poussés avec la spec, dans le même commit `spec draft` :
+
+```
+git add <dossier du chantier>/spec.md <dossier du chantier>/adr <dossier du chantier>/decisions.md
+atelier conventions commit docs work-items <ID> 'spec draft' | git commit -F - -- <dossier du chantier>/spec.md <dossier du chantier>/adr <dossier du chantier>/decisions.md
+```
+
 Puis pousse-le, sauf si l'utilisateur le refuse explicitement : ce commit, visible de tous après un `git fetch`, **réserve l'identifiant** quand sa branche ou son sujet le porte d'une façon que `atelier next-id` lit. Demande-le à `atelier conventions reserves-id <ID>` : sur « non » (ni la branche ni la convention de commit ne portent l'identifiant), préviens l'utilisateur que le push ne réserve pas l'identifiant : seul le dossier du chantier, une fois fusionné, le fera, et un chantier ouvert ailleurs d'ici là peut prendre le même.
 - Si la branche courante suit une branche distante **autre que la branche par défaut** (par exemple une branche imposée par l'environnement) : `git push <remote> HEAD:<nom distant>`, où `<nom distant>` est `git config branch.<branche>.merge` sans `refs/heads/` (jamais la sortie de `@{u}`, préfixée par le remote : elle créerait une branche distante `origin/…`). Garde cette forme explicite : un `git push` nu est refusé quand les noms local et distant diffèrent.
 - Sinon (pas de suivi, ou suivi de la branche par défaut) : `git push -u <remote> <branche>`. **Ne pousse jamais le brouillon sur la branche par défaut.**
