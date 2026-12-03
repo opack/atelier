@@ -202,3 +202,20 @@ Idées du reviewer : `nextAdrNumber` sur une ligne longue ; les deux lots du niv
 | RD21. OD34 annonce AB2 et AD2 alors que sa propre mention les consomme | docs/work-items/FEAT-53-detecter-adr/decisions.md | corrigé (rappel sans numéro, decisions.md commité avec cette revue) |
 
 - Bilan de la revue : aucun bloquant ; RD16, reporté vers cette tranche, réglé (fccf40f) ; RD19 exception acceptée, RD20 et RD21 corrigés.
+
+## Revue 2 : tranche 6 : 2026-12-03
+- Commit revu : acbd5f1
+- Base : 7a7b899 (slice_base)
+- Corrections depuis la revue 1 : 15426b7, acbd5f1
+
+### Bloquant
+| Point | Fichier | Traitement |
+|---|---|---|
+| Aucun | | |
+
+### À discuter
+| Point | Fichier | Traitement |
+|---|---|---|
+| Aucun | | |
+
+- Bilan de la revue : RD20 et RD21 réglés, RD19 en exception acceptée, aucun nouveau point.
