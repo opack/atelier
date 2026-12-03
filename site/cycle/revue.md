@@ -135,7 +135,7 @@ La [clôture](./cloture) vérifie que le code clôturé est **celui qui a été 
 - un amendement de la spec : le code a été relu contre une autre version ;
 - un rebase, qui fait disparaître le commit revu de l’historique. Pour un EPIC à branche d’intégration, un rebase de la branche d’intégration ou un enfant fusionné par squash efface les commits revus des enfants : la clôture de l’EPIC le refuse en nommant l’enfant.
 
-Exception pour un `SPIKE` dont la revue du chantier est enregistrée : un fichier ramené à son état de la base et commité ([retrait du code avant la clôture](./cloture#cloture-d-un-spike)) ne la rend pas obsolète, et un test figé ramené ainsi ne compte pas comme modifié ; toute autre modification compte.
+Exception pour un `SPIKE` en TDD dont la revue du chantier est enregistrée : un fichier ramené à son état de la base et commité ([retrait du code avant la clôture](./cloture#cloture-d-un-spike)) ne la rend pas obsolète, et un test figé ramené ainsi ne compte pas comme modifié ; toute autre modification compte.
 
 Les commits de documentation (chemins libres, dossier du chantier) ne la rendent pas obsolète : le bilan s’écrit après. `/atelier:status` indique si la revue est à jour, et sinon pourquoi.
 
