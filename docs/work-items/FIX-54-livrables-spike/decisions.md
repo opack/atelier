@@ -87,3 +87,8 @@
 ## 2026-12-02 : tranche 3, ordre `close-check` puis bilan pour un SPIKE
 - Contexte : `/atelier:close` lance `close-check` avant le bilan pour connaître le diff à retirer, or `close-check` signale aussi le bilan absent.
 - Conséquence : le skill dit d'ignorer à ce stade les problèmes de bilan et de vérifier que la livraison n'est plus reprochée.
+
+## 2026-12-03 : tranche 3, retrait du code d'un SPIKE par `git restore` (revue 1, RD16)
+- Contexte : la spec (§4, SD5) cite `git checkout <base> --` pour les fichiers modifiés et `git rm` pour les ajoutés ; elle oublie les fichiers supprimés, et le message de `close-check` ne dit pas l'état de chaque fichier.
+- Écarté : classer les fichiers par `git diff --name-status` puis deux commandes, parce qu'une seule commande couvre les trois cas sans classement.
+- Conséquence : `/atelier:close` donne `git restore --source=<base> --staged --worktree -- <fichiers>` (vérifié sur fichiers ajoutés, modifiés et supprimés) ; détail d'exécution, sans amendement de la spec.

@@ -78,7 +78,7 @@ Traitement d'un point, la cellule commence par l'un de ces mots-clés : corrigé
 | RD11. `plan.md` décalé du code livré (condition du filtre, emplacement des tests) | docs/work-items/FIX-54-livrables-spike/plan.md:10 | corrigé (03cea65) |
 | RD12. En-tête de `lib/cli/integration.mjs` qui ne décrit plus le module | plugins/atelier/lib/cli/integration.mjs:1 | corrigé (d427ae6) : en-tête seulement, placement du filtre gardé (consigné dans decisions.md) |
 | RD13. Helper `hookGate` dupliqué et second `import` de `./helpers.mjs` dans `close-spike.test.mjs` | plugins/atelier/test/close-spike.test.mjs:189 | reporté (bilan, suite : mettre `hookGate` en commun dans helpers.mjs à la prochaine réouverture de ces tests, choix de Didier) ; le second `import` est voulu (nouvelle ligne d'import en tête sous une ligne figée) |
-| RD14. SPIKE en TDD à tranche unique non testé après son retrait | plugins/atelier/lib/close.mjs:57 | reporté (tranche 3) : test ajouté dans la tranche 3, « TDD : non », sans rouvrir le gel (choix de Didier) |
+| RD14. SPIKE en TDD à tranche unique non testé après son retrait | plugins/atelier/lib/close.mjs:57 | corrigé (0d25cad), reporté de la tranche 2 : test ajouté dans la tranche 3, « TDD : non », sans rouvrir le gel (choix de Didier) |
 
 - Bilan de la revue : aucun bloquant ; traitements validés par Didier. Remarque hors diff reprise en tranche 3 avec SD7 : le commentaire de `closeProblems` dit encore qu'un SPIKE saute tout ce qui touche à la revue, faux en TDD.
 
@@ -98,3 +98,21 @@ Traitement d'un point, la cellule commence par l'un de ces mots-clés : corrigé
 | Aucun | | |
 
 - Bilan de la revue : RD10 à RD12 confirmés réglés ; aucun point nouveau.
+
+## Revue 1 : tranche 3 : 2026-12-03
+- Commit revu : 06123bb
+- Base : d7834a7
+
+### Bloquant
+| Point | Fichier | Traitement |
+|---|---|---|
+| Aucun | | |
+
+### À discuter
+| Point | Fichier | Traitement |
+|---|---|---|
+| RD15. `/atelier:close` dit « close-check pas avant » alors que le bloc SPIKE le lance avant le bilan ; base dite « de l'EPIC parent » | plugins/atelier/skills/close/SKILL.md:52 | corrigé (85be4c8) |
+| RD16. Retrait du code : fichiers supprimés oubliés, rien pour distinguer ajoutés et modifiés | plugins/atelier/skills/close/SKILL.md:24 | corrigé (85be4c8) : une seule commande `git restore --source=<base> --staged --worktree`, consigné dans decisions.md |
+| RD17. Commentaires imprécis : exception legacy de `closeProblems`, SPIKE sans question TDD dans `TDD_RECOMMENDATION` | plugins/atelier/lib/close.mjs:136 | corrigé (85be4c8) ; `TDD_RECOMMENDATION` inutilisé : suite du bilan (code mort antérieur au chantier, choix de Didier) |
+
+- Bilan de la revue : aucun bloquant ; RD14 (repris de la tranche 2) réglé par le test de 0d25cad ; remarque SD7 sur le commentaire de `closeProblems` réglée ; traitements validés par Didier.
