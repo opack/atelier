@@ -57,3 +57,14 @@ export function renderProcessSection(templateText, { workItemsDir = DEFAULT_CONF
   }
   return text
 }
+
+// The section as the session start injects it in a companion, in place of the project's CLAUDE.md
+// section: `workItemsDir` is the absolute folder of the work items in the companion, and a last line
+// says that the documents are committed in the companion by the CLI.
+export function renderCompanionProcessSection(templateText, conventions) {
+  const { configFile, ...rest } = conventions
+  const text = renderProcessSection(templateText, rest)
+    .replace('contrôles de `.claude/atelier.json` verts', `contrôles de \`${configFile}\` verts`)
+    .replace(/\n*$/, '\n')
+  return `${text}- Les documents du chantier se commitent dans le compagnon par la CLI : \`atelier commit-docs <ID> '<description>' <fichier du chantier>…\`, jamais par git dans le code du client.\n`
+}

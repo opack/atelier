@@ -4,9 +4,9 @@ import { existsSync, readFileSync } from 'node:fs'
 import { join, resolve } from 'node:path'
 import { bandLines } from '../band.mjs'
 import { FIXED_NAMES, LOCAL_SETTINGS } from '../common.mjs'
-import { copyState } from '../companion.mjs'
-import { excludeFilePath } from './companion.mjs'
-import { comparablePath } from './companion-roots.mjs'
+import { companionFolderNotice, copyNotice, copyState, excludesAtelier, ignoredCompanionNotice } from '../companion.mjs'
+import { excludeFilePath, localSettingsVersioned } from './companion.mjs'
+import { comparablePath, registeredAsCompanion } from './companion-roots.mjs'
 import { conventionsOf } from '../conventions.mjs'
 import { codeCommittedMatters, companionProblemStep, nextStep } from '../next-step.mjs'
 import { isOnBranch, unattachedWorkItems } from '../pointer.mjs'
@@ -14,7 +14,8 @@ import { sliceLabel, sliceState } from '../slices.mjs'
 import { checkSpec } from '../spec.mjs'
 import { effectiveTdd, testDrivenPhase } from '../tdd.mjs'
 import { VOCABULARY } from '../vocabulary.mjs'
-import { findProjectRoot, gitOutput, isAncestorOfHead, loadConfig, resolveConfig } from './common.mjs'
+import { findProjectRoot, gitOutput, isAncestorOfHead, resolveConfig } from './common.mjs'
+import { renderProcessResult } from './docs.mjs'
 import { activeWorkItem } from './identifiers.mjs'
 import { workItemBaseOf } from './integration.mjs'
 import { readPointer, readSpecHeaders } from './pointer.mjs'
@@ -25,15 +26,20 @@ import { readBypass } from './write-guard.mjs'
 
 // ---------- Status and session start ----------
 
-// Whether the working copy is set up for the companion (see copyState); null outside companion mode.
-function copyConfigured(projectRoot, roots) {
-  if (roots.mode !== 'companion') return null
-  let excludePath = null
+// The exclude file text of the working copy, or null (none to locate, or empty).
+function excludeText(projectRoot) {
   try {
-    excludePath = excludeFilePath(projectRoot)
+    const path = excludeFilePath(projectRoot)
+    return existsSync(path) ? readFileSync(path, 'utf8') : null
   } catch {
     // No exclude file to locate: nothing is excluded.
+    return null
   }
+}
+
+// Whether the working copy is set up for the companion (see copyState); null outside companion mode.
+function copyConfigured(projectRoot, roots, exclude = excludeText(projectRoot)) {
+  if (roots.mode !== 'companion') return null
   const settingsPath = join(projectRoot, LOCAL_SETTINGS)
   let settings = null
   try {
@@ -43,7 +49,7 @@ function copyConfigured(projectRoot, roots) {
   }
   const directories = settings?.permissions?.additionalDirectories
   const normalized = { permissions: { additionalDirectories: Array.isArray(directories) ? directories.filter((path) => typeof path === 'string').map(comparablePath) : [] } }
-  return copyState(excludePath && existsSync(excludePath) ? readFileSync(excludePath, 'utf8') : null, normalized, comparablePath(roots.atelierRoot))
+  return copyState(exclude, normalized, comparablePath(roots.atelierRoot), localSettingsVersioned(projectRoot))
 }
 
 // Status of a project whose companion cannot be used: the reason, no work item.
@@ -203,8 +209,14 @@ function codeCommittedFact(projectRoot, config, workItem, review, index = null) 
 
 export function hookSessionStart() {
   const projectRoot = findProjectRoot()
-  const config = loadConfig(projectRoot)
+  const { config, roots } = resolveConfig(projectRoot, { withIgnored: true })
+  const folderKeys = registeredAsCompanion(projectRoot)
+  const notices = folderKeys.length > 0 ? [companionFolderNotice(folderKeys)] : []
+  if (roots.problem) {
+    notices.push(`${roots.problem}\nProchaine étape : ${companionProblemStep()}`)
+  }
   if (!config) {
+    if (notices.length > 0) console.log(notices.join('\n'))
     return
   }
   const { branch, workItem, source, candidates } = activeWorkItem(projectRoot, config)
@@ -221,7 +233,26 @@ export function hookSessionStart() {
   const statusText = summary.workItem
     ? formatStatus({ ...summary, workItem: { ...summary.workItem, specProblems: [] } }, sliceState(workItem).model)
     : formatStatus(summary)
-  const lines = [`Projet géré avec atelier (process IA : chantiers, spec signée avant le code, tests d'abord, bilan).\n${statusText}`]
+  const lines = [...notices, 'Projet géré avec atelier (process IA : chantiers, spec signée avant le code, tests d\'abord, bilan).']
+  if (roots.mode === 'companion') {
+    lines.push(`Compagnon atelier : ${roots.atelierRoot} (chantiers, documents et configuration d'atelier).`)
+    const settingsVersioned = localSettingsVersioned(projectRoot)
+    const exclude = excludeText(projectRoot)
+    const notice = copyNotice({
+      atelierRoot: roots.atelierRoot,
+      configured: copyConfigured(projectRoot, roots, exclude),
+      settingsVersioned,
+      excluded: excludesAtelier(exclude),
+    })
+    if (notice) lines.push(notice)
+    const rendered = renderProcessResult(config)
+    lines.push(rendered.error ? `Section Process non rendue : ${rendered.error}` : rendered.text.trimEnd())
+  } else if (roots.registryError) {
+    lines.push(`Registre des compagnons illisible : ${roots.registryError}`)
+  } else if (roots.ignoredCompanion) {
+    lines.push(ignoredCompanionNotice(roots.ignoredCompanion))
+  }
+  lines.push(statusText)
   const { warning } = readPointer(projectRoot)
   if (warning) {
     lines.push(warning)

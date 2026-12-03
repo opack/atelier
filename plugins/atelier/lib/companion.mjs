@@ -179,6 +179,11 @@ function hasExcludeLine(text, line) {
   return (text ?? '').split('\n').some((entry) => forms.includes(entry.trimEnd()))
 }
 
+// Whether the exclude file text (or null) excludes `.atelier/`, in any equivalent spelling.
+export function excludesAtelier(text) {
+  return hasExcludeLine(text, '.atelier/')
+}
+
 // The exclude file text with `line` added once (equivalent spellings count); null text is empty.
 export function withExcludeLine(text, line) {
   if (hasExcludeLine(text, line)) {
@@ -213,7 +218,32 @@ export function withAdditionalDirectory(settings, path) {
 
 // Whether the working copy is configured for the companion: `.atelier/` excluded by git and the
 // companion among the additional directories of `.claude/settings.local.json` (parsed, or null).
-export function copyState(excludeText, settings, companionPath) {
+// With settings versioned by the client's repository (`settingsVersioned`) atelier never writes them:
+// the exclusion alone makes the copy configured, the access being given by `/add-dir` (RD22).
+export function copyState(excludeText, settings, companionPath, settingsVersioned = false) {
+  if (!excludesAtelier(excludeText)) return false
+  if (settingsVersioned) return true
   const directories = settings?.permissions?.additionalDirectories
-  return hasExcludeLine(excludeText, '.atelier/') && Array.isArray(directories) && directories.includes(companionPath)
+  return Array.isArray(directories) && directories.includes(companionPath)
+}
+
+// The lines the session start adds in a companion about the working copy (`configured`: see copyState).
+// With versioned settings the access is `/add-dir`, never `/atelier:init` (5D1); otherwise a copy
+// not configured asks for `/atelier:init`, and a configured one says nothing.
+export function copyNotice({ atelierRoot, configured, settingsVersioned, excluded }) {
+  if (settingsVersioned) {
+    const exclusion = excluded ? '' : ' L’exclusion de `.atelier/` par git se pose au premier `/atelier:use`.'
+    return `Réglages locaux versionnés par ce dépôt : atelier n’y écrit pas. Donne l’accès au compagnon à la session avec \`/add-dir "${atelierRoot}"\`.${exclusion}`
+  }
+  return configured ? null : 'Copie de travail non configurée pour le compagnon : lance /atelier:init.'
+}
+
+// The note of a project that holds atelier itself while a companion is registered for its remote.
+export function ignoredCompanionNotice(companionPath) {
+  return `Compagnon enregistré pour ce dépôt (${companionPath}) ignoré : le projet porte atelier lui-même.`
+}
+
+// The note of a session launched in the folder of a companion (`keys`: the remotes it is registered for).
+export function companionFolderNotice(keys) {
+  return `Ce dossier est enregistré comme compagnon atelier${keys.length > 0 ? ` (${keys.join(', ')})` : ''} : lance Claude dans le dossier du projet, pas ici.`
 }

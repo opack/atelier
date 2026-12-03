@@ -4,7 +4,7 @@
 import { execFileSync } from 'node:child_process'
 import { existsSync, readFileSync, realpathSync } from 'node:fs'
 import { homedir } from 'node:os'
-import { basename, dirname, join, relative, resolve } from 'node:path'
+import { basename, dirname, isAbsolute, join, relative, resolve } from 'node:path'
 import { configFile, decideRoots, isWithin, parseRegistry, remoteKey } from '../companion.mjs'
 
 // Where the file system usually ignores the case of paths.
@@ -137,4 +137,24 @@ export function resolveRoots(codeRoot, { withIgnored = false } = {}) {
     }
     return { mode: 'companion', codeRoot, atelierRoot: null, problem: `Compagnon illisible : ${error.message}`, ignoredCompanion: null, registryError: null, companionPaths: [] }
   }
+}
+
+// The remote keys under which the folder `directory` is registered as a companion (empty when it is
+// not one, or when the registry cannot be read). Recognized by canonical path, with or without remote.
+export function registeredAsCompanion(directory) {
+  let entries
+  let here
+  try {
+    entries = readRegistry()
+    here = canonicalPath(directory)
+  } catch {
+    return []
+  }
+  return Object.keys(entries).filter((key) => {
+    try {
+      return isAbsolute(entries[key]) && canonicalPath(entries[key]) === here
+    } catch {
+      return false
+    }
+  })
 }

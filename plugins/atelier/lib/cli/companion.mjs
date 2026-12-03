@@ -92,6 +92,11 @@ export function ensureAtelierDirectory(projectRoot, config) {
   mkdirSync(join(projectRoot, '.atelier'), { recursive: true })
 }
 
+// Whether the client's repository versions `.claude/settings.local.json` (atelier never writes it then).
+export function localSettingsVersioned(projectRoot) {
+  return gitOutput(projectRoot, ['ls-files', '--error-unmatch', LOCAL_SETTINGS]) !== null
+}
+
 // `atelier companion setup`: configures the working copy for its companion (exclusions, access).
 function commandSetup() {
   const projectRoot = findProjectRoot()
@@ -105,7 +110,7 @@ function commandSetup() {
     fail(roots.problem)
   }
   const settingsPath = join(projectRoot, LOCAL_SETTINGS)
-  if (gitOutput(projectRoot, ['ls-files', '--error-unmatch', LOCAL_SETTINGS]) !== null) {
+  if (localSettingsVersioned(projectRoot)) {
     fail(`${LOCAL_SETTINGS} est versionné par ce dépôt : atelier n’y écrit pas. Donne l’accès au compagnon à chaque session avec \`claude --add-dir "${roots.atelierRoot}"\` ou \`/add-dir "${roots.atelierRoot}"\`.`)
   }
   let settings = {}
