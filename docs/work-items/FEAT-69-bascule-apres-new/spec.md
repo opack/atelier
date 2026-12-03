@@ -3,7 +3,7 @@ id: FEAT-69
 type: FEAT
 title: Bascule réglable sur la branche créée par /atelier:new
 status: draft
-tdd:                 # yes | no : décision humaine, obligatoire avant signature
+tdd: yes
 branch: feat/FEAT-69-bascule-apres-new
 created_at: 2026-12-03
 signed_by:
@@ -32,9 +32,11 @@ Questions si manquant : qu'est-ce qui est hors périmètre ? Quelle est la plus 
 |---|---|
 | `"yes"` (défaut, clé absente) | reste sur la branche créée : comportement actuel |
 | `"no"` | une fois la spec commitée et poussée, revient sur la branche de départ : la branche du chantier existe, l'état de la copie de travail n'a pas changé |
-| `"ask"` | demande s'il faut rester sur la branche créée ou revenir sur la branche de départ |
+| `"ask"` | une fois la spec commitée et poussée, demande s'il faut rester sur la branche créée ou revenir sur la branche de départ |
 
 **Paramètres** de `/atelier:new` : `--switch` (rester sur la branche créée) et `--no-switch` (revenir sur la branche de départ). Ils l'emportent sur le réglage pour cet appel ; en mode `ask`, ils évitent la question. Une demande équivalente en langage naturel (« sans basculer ») vaut le paramètre.
+
+**HEAD détachée au départ** : il n'y a pas de branche où revenir. Quand un retour est possible (réglage `no` ou `ask` sans `--switch`, ou `--no-switch`), `/atelier:new` refuse avant de créer la branche, avec un message qui propose de passer sur une branche ou d'utiliser `--switch` : on n'est pas dans un état qui permet d'ouvrir le chantier comme demandé, donc on ne l'ouvre pas.
 
 **Fin de `/atelier:new` après un retour** : le message donne la branche du chantier et l'étape suivante (ouvrir un worktree sur cette branche, ou `git switch <branche>`), puis `/atelier:sign` une fois sur la branche.
 
@@ -71,7 +73,8 @@ Questions si manquant : chaque critère peut-il devenir un test, ou se vérifier
 - [ ] AC-6 : Étant donné le réglage à `"no"`, quand l'utilisateur choisit au §3 de rester sur la branche courante, alors `/atelier:new` ne change pas de branche et ne pose pas de question. Vérifié par revue du skill.
 - [ ] AC-7 : Étant donné le réglage à `"yes"` sans paramètre, quand `/atelier:new` crée une branche, alors son comportement est celui d'avant ce chantier. Vérifié par revue du skill.
 - [ ] AC-8 : Étant donné `switchAfterNew` refusé (AC-3), quand on lance `/atelier:new`, alors il s'arrête avant de créer la branche et rapporte le message. Vérifié par revue du skill.
-- [ ] AC-9 : Étant donné la documentation du site, quand on lit `reference/configuration` et `reference/commandes`, alors la clé `switchAfterNew`, ses valeurs et les paramètres `--switch` / `--no-switch` y sont décrits. Vérifié par revue.
+- [ ] AC-9 : Étant donné une HEAD détachée et le réglage à `"no"` ou `"ask"` sans `--switch` (ou `--no-switch` quel que soit le réglage), quand on lance `/atelier:new`, alors il s'arrête avant de créer la branche, sans rien commiter, avec un message qui propose de passer sur une branche ou d'utiliser `--switch`. Avec `--switch`, ou le réglage à `"yes"` sans paramètre, il ouvre le chantier comme aujourd'hui. Vérifié par revue du skill.
+- [ ] AC-10 : Étant donné la documentation du site, quand on lit `reference/configuration` et `reference/commandes`, alors la clé `switchAfterNew`, ses valeurs et les paramètres `--switch` / `--no-switch` y sont décrits. Vérifié par revue.
 
 ## 6. Non-fonctionnel
 <!-- Une ligne chacun, ou « N/A » + raison.
