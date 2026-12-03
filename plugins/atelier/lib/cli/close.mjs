@@ -76,7 +76,7 @@ function closeCheckProblems(projectRoot, config, workItem) {
     adrFacts,
   })
   const adrProblems = adrCloseProblems(adrFacts)
-  return { problems: [...problems, ...reportProblems], reportOnly: problems.length === 0, adrOnly: problems.length > 0 && problems.length === adrProblems.length, hasReportProblems: reportProblems.length > 0 }
+  return { problems: [...problems, ...reportProblems], reportOnly: problems.length === 0, adrOnly: problems.length > 0 && problems.every((problem) => adrProblems.includes(problem)), hasReportProblems: reportProblems.length > 0 }
 }
 
 function formatCloseProblems(workItem, { problems, reportOnly, adrOnly, hasReportProblems }) {
