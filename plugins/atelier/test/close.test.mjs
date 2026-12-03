@@ -207,6 +207,7 @@ describe('close of a sliced chantier', () => {
     commitFiles(directory, { 'test/a.test.mjs': 'test\n' }, 'test: a')
     const testsCommit = git(directory, 'rev-parse', '--short', 'HEAD').trim()
     commitFiles(directory, { 'src/a.mjs': 'code\n' }, 'feat: a')
+    commitFiles(directory, { 'src/a.mjs': null, 'test/a.test.mjs': null }, 'chore: remove exploration code') // FIX-54: a SPIKE delivers only its documents
     setHeader(directory, 'SPIKE-20', { tests_commit: testsCommit })
     const { status, output } = atelierRun(directory, 'close-check')
     assert.equal(status, 0, output)
@@ -218,6 +219,7 @@ describe('close of a sliced chantier', () => {
     assert.doesNotMatch(nextStep(spike), /tranche/i)
     const directory = makeSlicedRepository({ id: 'SPIKE-20', tdd: 'no' })
     commitFiles(directory, { 'src/a.mjs': 'code\n' }, 'feat: a')
+    commitFiles(directory, { 'src/a.mjs': null }, 'chore: remove exploration code') // FIX-54: a SPIKE delivers only its documents
     const summary = JSON.parse(atelierOk(directory, 'status', '--json'))
     assert.equal(summary.workItem.slice, null)
     assert.equal(summary.workItem.sliceCount, null)

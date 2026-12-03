@@ -17,7 +17,7 @@
 2. **Rattachement** : `atelier use <ID>` rattache le chantier à la branche courante (pointeur local et `branch:` dans la spec). Pour rattacher plus tard un chantier existant, ou le changer de branche : `/atelier:use <ID>`, qui commite la spec (description `use branch`) et la pousse.
 3. Il exploite d’abord vos sources : brouillon, trace Sentry, code existant.
 4. Il remplit ce qu’il peut **sans rien inventer**, et ne vous interroge que sur les manques.
-5. Il vous demande si le chantier se fait en **TDD**.
+5. Il vous demande si le chantier se fait en **TDD**, sauf pour un `SPIKE`, dont la valeur par défaut est `tdd: no` (`tdd: yes` reste possible), et pour un EPIC.
 6. atelier propose les suites ouvertes proches du sujet (`atelier follow-ups` ; `/atelier:follow-ups` les liste à tout moment) ; si vous en retenez une, `rel_origin: <ID>/Fn`.
 7. `atelier check-spec` vérifie la complétude.
 8. **Commit du brouillon** : la spec est commitée seule (`docs(work-items): [<ID>] spec draft` avec la convention par défaut) puis poussée, sauf si vous refusez le push. Jamais sur la branche par défaut. Le brouillon ne se perd pas avec la session, et le commit poussé **réserve l’identifiant** dès que sa branche ou son sujet le porte : après un `git fetch`, `atelier next-id` le voit. Quand ni l’un ni l’autre ne le porte (`atelier conventions reserves-id`), atelier vous prévient : voir [L’identifiant non réservé](../reference/limites#l-identifiant-non-reserve). Chaque retouche du brouillon est commitée et poussée de la même façon.

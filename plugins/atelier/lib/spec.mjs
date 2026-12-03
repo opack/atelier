@@ -10,7 +10,7 @@ import { VOCABULARY } from './vocabulary.mjs'
 
 // Recommended answer to "should this work item follow TDD?", per type. Only a suggestion:
 // the human always decides, in the `tdd` field of the spec header. An EPIC implements nothing:
-// it is always `tdd: no`, without asking.
+// it is always `tdd: no`. A SPIKE is `tdd: no` by default, `yes` on request. Neither is asked the question.
 export const TDD_RECOMMENDATION = { FEAT: 'yes', FIX: 'yes', REF: 'yes', TEC: 'no', SPIKE: 'no', EPIC: 'no' }
 
 // Sections required before signature, per work item type.
