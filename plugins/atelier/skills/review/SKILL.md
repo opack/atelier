@@ -33,6 +33,8 @@ Base de comparaison :
 
 Avant de lancer le sous-agent, `atelier review-ids --json` donne les prochains numéros (`next.RB`, `next.RD`) et les points ouverts (`open` : `id`, `title`, `section`). Ajoute-y les points dont la dernière occurrence dans `review.md` est `reporté (tranche N)` vers la tranche en cours (ou vers une tranche passée) : ils doivent être repris et traités dans cette revue.
 
+À chaque revue, lance `atelier adr list` (les ADR en vigueur) et passe sa sortie au reviewer ; si la commande échoue, poursuis sans la liste et signale-le. Si une décision de portée projet apparaît pendant le traitement des points, crée l'ADR comme `/atelier:plan` §5 : `atelier adr new <slug> '<titre>'`, ligne `- Portée : projet, ADR NNNN` dans `decisions.md`, signalé à l'utilisateur.
+
 Modèle et effort du reviewer : une seule fois pour toute la commande, relances comprises, lance
 
 ```
