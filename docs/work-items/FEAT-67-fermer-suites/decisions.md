@@ -47,3 +47,18 @@ Une décision qui dépasse le chantier (choix de lib, convention, architecture) 
 - Contexte : précisions laissées ouvertes par la spec (AC-3, AC-6).
 - Écarté : ajouter une fin de ligne finale au fichier, parce que rien d'autre que l'insertion ne doit changer ; garder les espaces de bord, parce que le lecteur relit le texte de fermeture avec `trim`.
 - Conséquence : tests de la tranche 1 et de la tranche 2.
+
+## 2026-12-03 : la contre-lecture compare toute la lecture du bilan, avant et après
+- Contexte : tranche 1, implémentation de `closeFollowUp` (AC-7).
+- Écarté : ne vérifier que la fermeture de la suite visée, parce qu'un texte pourrait créer une autre suite ou un titre sans être vu.
+- Conséquence : seule la suite visée peut changer ; une suite déjà fermée est aussi refusée par la contre-lecture (la première fermeture lue l'emporte), d'où l'ordre des contrôles en tranche 2 (refus d'AC-5 avant `closeFollowUp`).
+
+## 2026-12-03 : `closeFollowUp` refuse d'emblée les entrées invalides
+- Contexte : tranche 1 ; nature inconnue, date invalide, texte vide après `trim`, identifiant introuvable.
+- Écarté : laisser la contre-lecture les rejeter, parce que son message ne nommerait pas la vraie cause.
+- Conséquence : un `\r` isolé au milieu du texte n'est pas refusé ici (le lecteur ne le lit pas comme un retour à la ligne) ; la commande de la tranche 2 refuse les textes sur plusieurs lignes (AC-6).
+
+## 2026-12-03 : OD1 et OD3 reportés en tranche 2
+- Contexte : vérification de surapprentissage de la tranche 1.
+- OD1 : une suite déjà fermée est refusée par la contre-lecture avec un message qui accuse le texte ; la commande de la tranche 2 fait les refus d'AC-5 avant `closeFollowUp`, avec un test.
+- OD3 : aucun test ne couvre une suite à lignes de continuation seules (AC-3) ; le cas s'ajoute à l'écriture des tests de la tranche 2, les tests de la tranche 1 étant figés.

@@ -13,6 +13,7 @@ const DEBT_AND_FOLLOW_UPS_TITLE = new RegExp(`^(?:\\d+\\.?\\s+)?${escapeRegExp(F
 // The one list marker shared by every form of a line of the section: `-`, `*`, `+`, `1.` or `1)`.
 const MARKER = '(?:[-*+]|\\d+[.)])'
 const ITEM = new RegExp(`^ {0,1}${MARKER}\\s+F(\\d+)\\s*:\\s*(.*)$`)
+const ITEM_PREFIX = new RegExp(`^\\s*${MARKER}\\s+`)
 const TOP_ITEM = new RegExp(`^ {0,1}${MARKER}\\s+(.*\\S)\\s*$`)
 const SUB_ITEM = new RegExp(`^\\s+${MARKER}\\s+(.*\\S)\\s*$`)
 
@@ -33,7 +34,9 @@ function isRealDate(date) {
 
 // Reads the « Suites » section of a report: { found (level-2 section present), debtAndFollowUps (the
 // old « Dette et suites » section is present), followUps (the F<n> items of the section, numbered or
-// not), strayItems (top-level list items without F<n>), hasNone (a « Aucune. » line) }.
+// not; each with `line` and `lastLine`, the indexes of its first line and of its last line of continuation
+// or sub-item, and `subIndent`, the indentation of its first sub-item, else the column of its content),
+// strayItems (top-level list items without F<n>), hasNone (a « Aucune. » line) }.
 // A sub-item « écartée le AAAA-MM-JJ : raison » or « faite le AAAA-MM-JJ : constat » closes the follow-up;
 // one that starts with a closing keyword but is malformed (no date, invalid date, no text) closes nothing
 // and is listed in `malformedClosures`. Other sub-items are the `details`.
@@ -43,7 +46,8 @@ export function readFollowUpsSection(reportText) {
   let current = null
   let listOpen = false // a top-level list item was read, so sub-items have a parent
   let afterItem = false // the previous line was a list item or its continuation: a text line continues it
-  for (const line of visibleLines(reportText)) {
+  let subSeen = false // the current follow-up has a sub-item, whose indentation is its `subIndent`
+  for (const [index, line] of visibleLines(reportText).entries()) {
     const heading = /^ {0,3}##(?!#)\s+(.*?)\s*$/.exec(line)
     if (heading) {
       inSection = SECTION_TITLE.test(heading[1])
@@ -68,7 +72,17 @@ export function readFollowUpsSection(reportText) {
     }
     const item = ITEM.exec(line)
     if (item) {
-      current = { id: `F${item[1]}`, text: item[2].trim(), details: [], closure: null, malformedClosures: [] }
+      current = {
+        id: `F${item[1]}`,
+        text: item[2].trim(),
+        details: [],
+        closure: null,
+        malformedClosures: [],
+        line: index,
+        lastLine: index,
+        subIndent: ' '.repeat(ITEM_PREFIX.exec(line)[0].length),
+      }
+      subSeen = false
       result.followUps.push(current)
       listOpen = afterItem = true
       continue
@@ -97,6 +111,8 @@ export function readFollowUpsSection(reportText) {
       if (!afterItem) {
         current = null
         listOpen = false
+      } else if (current) {
+        current.lastLine = index
       }
       continue
     }
@@ -108,6 +124,11 @@ export function readFollowUpsSection(reportText) {
     afterItem = true
     if (!current) {
       continue
+    }
+    current.lastLine = index
+    if (!subSeen) {
+      current.subIndent = /^\s*/.exec(line)[0]
+      subSeen = true
     }
     const content = sub[1]
     if (!CLOSURE_START.test(content)) {
@@ -127,6 +148,61 @@ export function readFollowUpsSection(reportText) {
 // The follow-ups of a report: the `followUps` of its « Suites » section.
 export function parseFollowUps(reportText) {
   return readFollowUpsSection(reportText).followUps
+}
+
+const projection = ({ followUps, strayItems, looseLines, hasNone }) => JSON.stringify({
+  followUps: followUps.map(({ id, text, details, closure, malformedClosures }) => ({ id, text, details, closure, malformedClosures })),
+  strayItems,
+  looseLines,
+  hasNone,
+})
+
+// Closes the follow-up `id` of a report: adds the closing line `{ kind, date, text }` as a sub-item after
+// the last line of the follow-up, by position in the raw text (no other byte changes). The result is read
+// back and refused unless it closes exactly that follow-up with that text and changes nothing else.
+// Returns { report } or { error }.
+export function closeFollowUp(reportText, id, { kind, date, text }) {
+  const keyword = Object.hasOwn(FOLLOW_UPS.closures, kind) ? FOLLOW_UPS.closures[kind] : undefined
+  const cleaned = String(text ?? '').trim()
+  if (!keyword) {
+    return { error: `nature de fermeture inconnue « ${kind} ».` }
+  }
+  if (!isRealDate(date)) {
+    return { error: `date « ${date} » invalide (attendu AAAA-MM-JJ).` }
+  }
+  if (!cleaned) {
+    return { error: 'texte de fermeture vide.' }
+  }
+  const before = readFollowUpsSection(reportText)
+  const target = before.followUps.find((followUp) => followUp.id === id)
+  if (!target) {
+    return { error: `suite ${id} introuvable dans la section « ${FOLLOW_UPS.section} ».` }
+  }
+  const newLine = `${target.subIndent}- ${keyword} ${FOLLOW_UPS.dateMarker} ${date} : ${cleaned}`
+  // Offset of the end of the target's last line, whose terminator the new line takes.
+  let end = -1
+  for (let line = 0; line <= target.lastLine; line++) {
+    end = reportText.indexOf('\n', end + 1)
+    if (end === -1) {
+      break
+    }
+  }
+  let report
+  if (end === -1) {
+    // Last line without terminator: it gets the file's terminator, the new line none.
+    const eol = reportText.match(/\r?\n/g)?.at(-1) ?? '\n'
+    report = `${reportText}${eol}${newLine}`
+  } else {
+    const eol = reportText[end - 1] === '\r' ? '\r\n' : '\n'
+    report = `${reportText.slice(0, end + 1)}${newLine}${eol}${reportText.slice(end + 1)}`
+  }
+  const expected = structuredClone(before)
+  expected.followUps.find((followUp) => followUp.id === id).closure = { kind, date, text: cleaned.normalize('NFC') }
+  const after = readFollowUpsSection(report)
+  if (projection(after) !== projection(expected)) {
+    return { error: `le texte de fermeture changerait la lecture du bilan (retour à la ligne, titre ou suite dans le texte ?) : ${id} non fermée.` }
+  }
+  return { report }
 }
 
 // Why a report cannot close its work item, as a list (null: no report). Pure: the caller prefixes the
