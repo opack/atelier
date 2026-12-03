@@ -261,3 +261,22 @@ Idées du reviewer : `nextAdrNumber` sur une ligne longue ; les deux lots du niv
 | RD32. « Commite la spec seule » contredit par le bloc ajouté dans /atelier:new (correction de RD22) | plugins/atelier/skills/new/SKILL.md | corrigé (733496b) |
 
 - Bilan de la revue : aucun bloquant ; RD22 à RD28 vérifiés ; RD29 à RD32, causés par les corrections, corrigés sur l'accord de Didier.
+
+## Revue 3 : tranche 7 : 2026-12-03
+- Commit revu : 6fc5435
+- Base : 568d3d9 (slice_base)
+- Corrections depuis la revue 2 : 733496b, 6fc5435
+
+### Bloquant
+| Point | Fichier | Traitement |
+|---|---|---|
+| Aucun | | |
+
+### À discuter
+| Point | Fichier | Traitement |
+|---|---|---|
+| RD33. Renumérotation d'un ADR dans /atelier:close : la suppression de l'ancien fichier n'est jamais commitée (correction de RD31) | plugins/atelier/skills/close/SKILL.md | corrigé (4abc7ab) |
+| RD34. « En y reportant son contenu » écrase le titre renuméroté ; parenthèse sur « Remplace » sans cas réel (correction de RD31) | plugins/atelier/skills/close/SKILL.md | corrigé (4abc7ab) |
+| RD35. /atelier:sign ne commite l'ADR que si la relecture l'a créé, pas modifié (correction de RD30) | plugins/atelier/skills/sign/SKILL.md | corrigé (4abc7ab) |
+
+- Bilan de la revue : aucun bloquant ; RD29 à RD32 vérifiés ; RD33 à RD35 corrigés sur l'accord de Didier.

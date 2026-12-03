@@ -151,3 +151,6 @@ Une décision qui dépasse le chantier (choix de lib, convention, architecture) 
 ## 2026-12-03 : revue 1 de la tranche 7 (RD22 à RD28)
 - RD27 : `/atelier:sign` dit comment régler une contradiction avec un ADR par un ADR qui le remplace. `/atelier:build` ne dit pas de créer l'ADR d'une décision de portée projet prise par l'implementer : suite au bilan, la revue (RD sur un choix de portée projet non marqué) servant de filet. Écarté : l'ajouter ici, parce que build n'est pas dans le périmètre d'AC-15.
 - RD28 : le titre d'un ADR énonce la règle ; la forme « doit / ne doit jamais » vaut pour sa section Décision. Le critère est aligné à l'identique dans plan, le planner et le mode ADR du spec-critic.
+
+## 2026-12-03 : revue 3 de la tranche 7 (RD33 à RD35)
+- La renumérotation d'un ADR proposé (numéro en double, nom non reconnu) reste une procédure écrite dans `/atelier:close` (recréation par `atelier adr new`, report du contenu, `git rm` de l'ancien, commit). Suite au bilan : une commande `atelier adr renumber` qui fait tout d'un coup. Écarté ici : l'écrire, parce que la tranche est « TDD : non » et ne touche pas la CLI.
