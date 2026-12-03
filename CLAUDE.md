@@ -1,6 +1,6 @@
 # atelier
 
-Plugin Claude Code (et sa marketplace) qui outille un process de développement avec l'IA : chantiers identifiés, spec signée avant le code, tests d'abord, revue indépendante, bilan versionné. La méthode est décrite dans `README.md`.
+Plugin Claude Code (et sa marketplace) qui outille un process de développement avec l'IA : chantiers identifiés, spec signée avant le code, tests d'abord, revue indépendante, bilan versionné. La méthode est décrite sur le site (`site/`).
 
 ## Structure
 - `.claude-plugin/marketplace.json` : la marketplace (un seul plugin).
@@ -12,6 +12,7 @@ Plugin Claude Code (et sa marketplace) qui outille un process de développement 
 - Tests : `npm test` (node:test, aucune dépendance).
 - Validation du plugin : `claude plugin validate .` et `claude plugin validate ./plugins/atelier`.
 - Essai local : `claude --plugin-dir ./plugins/atelier` dans un autre projet ; `/reload-plugins` après modification.
+- Version : avant chaque fusion sur `main`, `npm run version:patch` (ou `version:minor`) ; Claude Code ne récupère une nouvelle version du plugin que si son numéro change.
 - Sessions sur ce dépôt : le plugin actif est celui de `main` (`.claude/settings.json` en local, script d'installation de l'environnement en cloud), pas celui de la branche (voir ADR 0008). Pour éprouver la version de la branche : `claude --plugin-dir ./plugins/atelier`.
 
 ## Conventions
