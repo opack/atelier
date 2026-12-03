@@ -28,3 +28,22 @@ Une décision qui dépasse le chantier (choix de lib, convention, architecture) 
 - Contexte : collision d'identifiant ; un autre chantier, `feat/FEAT-65-statut-en-fin-de-reponse`, a pris FEAT-65 vingt minutes plus tôt dans une session parallèle, avant que son brouillon soit visible au `next-id` de celui-ci.
 - Écarté : renuméroter l'autre, parce qu'il est arrivé en premier et qu'il est plus avancé (tests de la tranche 1 écrits).
 - Conséquence : spec et journal recopiés sans autre changement que l'identifiant, signature conservée (contenu signé identique) ; la branche `feat/FEAT-65-fermer-suites` est supprimée.
+
+## 2026-12-03 : trois tranches, skills et documentation réunis
+- Contexte : le planner proposait quatre tranches, dont deux de texte seul (skill `follow-ups`, puis skill `close` et documentation, une soixantaine de lignes en tout).
+- Écarté : deux tranches de texte, parce qu'elles coûtent une revue de plus sans rien protéger de plus.
+- Conséquence : tranche 3 « Skills et documentation », TDD : non, AC-8 à AC-11.
+
+## 2026-12-03 : le texte passe par un heredoc, éprouvé pour de vrai en tranche 3
+- Contexte : pendant le tri du 2026-12-02, un antislash écrit dans un heredoc `<<'EOF'` a été perdu (cause non établie : harnais ou rédaction).
+- Écarté : un fichier temporaire écrit avec Write comme chemin par défaut, parce que `hook-guard` intercepte Write ; il reste le repli si l'essai échoue.
+- Conséquence : la tranche 3 essaie le heredoc avec un texte qui contient `\b`, des backticks et une apostrophe.
+
+## 2026-12-03 : la commande affiche trois lignes stables
+- Contexte : AC-1 exige la référence normalisée et le chemin, AC-8 veut que le skill montre la ligne écrite.
+- Conséquence : la commande affiche la référence, le chemin relatif à la racine et la ligne écrite ; le skill reprend ces valeurs sans les recalculer.
+
+## 2026-12-03 : fichier sans fin de ligne finale gardé ainsi, texte nettoyé des espaces de bord
+- Contexte : précisions laissées ouvertes par la spec (AC-3, AC-6).
+- Écarté : ajouter une fin de ligne finale au fichier, parce que rien d'autre que l'insertion ne doit changer ; garder les espaces de bord, parce que le lecteur relit le texte de fermeture avec `trim`.
+- Conséquence : tests de la tranche 1 et de la tranche 2.
