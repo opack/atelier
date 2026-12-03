@@ -169,3 +169,20 @@ Traitement d'un point, la cellule commence par l'un de ces mots-clés : corrigé
 | RD22. L'exception du retrait après revue ne précise pas qu'elle vaut pour un retrait commité | site/reference/commandes.md:50 | corrigé (38e5fce) |
 
 - Bilan de la revue : RD18 à RD21 confirmés réglés ; RD22 corrigé, traitement validé par Didier ; idées reprises au passage dans site/cycle/cloture.md §4 (refus de livraison complets, renvoi à l’exception du SPIKE revu) ; idée sur la phrase du Stop hook du skill close non traitée (consigne juste, skill revu en tranche 3).
+
+## Revue 3 : tranche 4 : 2026-12-03
+- Commit revu : cacd243
+- Base : 9800dfe
+- Corrections depuis la revue 2 : 38e5fce
+
+### Bloquant
+| Point | Fichier | Traitement |
+|---|---|---|
+| Aucun | | |
+
+### À discuter
+| Point | Fichier | Traitement |
+|---|---|---|
+| RD23. « Un retrait pas encore commité compte » inexact pour le code : la revue reste à jour, c'est la clôture qui refuse | site/cycle/revue.md:138 | corrigé (ed632be) : bout de phrase retiré, « et commité » suffit |
+
+- Bilan de la revue : RD22 et les idées reprises confirmés ; RD23 corrigé, traitement validé par Didier.
