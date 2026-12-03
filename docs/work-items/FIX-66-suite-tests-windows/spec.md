@@ -2,7 +2,7 @@
 id: FIX-66
 type: FIX
 title: Suite de tests en échec sous Windows
-status: signed
+status: done
 tdd: no
 branch: fix/FIX-66-suite-tests-windows
 created_at: 2026-12-03
@@ -12,6 +12,7 @@ signed_by: Opack
 signed_at: 2026-12-03
 reviewed_commit: 4c956c2667eceaf28e8fa6ae6fd0a4d6db8d3692
 slice: 1
+done_at: 2026-12-03
 ---
 
 # FIX-66 Suite de tests en échec sous Windows
