@@ -54,11 +54,16 @@ Une décision qui dépasse le chantier (choix de lib, convention, architecture) 
 - Conséquence : seule la suite visée peut changer ; une suite déjà fermée est aussi refusée par la contre-lecture (la première fermeture lue l'emporte), d'où l'ordre des contrôles en tranche 2 (refus d'AC-5 avant `closeFollowUp`).
 
 ## 2026-12-03 : `closeFollowUp` refuse d'emblée les entrées invalides
-- Contexte : tranche 1 ; nature inconnue, date invalide, texte vide après `trim`, identifiant introuvable.
+- Contexte : tranche 1 ; genre inconnu, date invalide, texte vide après `trim`, identifiant introuvable.
 - Écarté : laisser la contre-lecture les rejeter, parce que son message ne nommerait pas la vraie cause.
-- Conséquence : un `\r` isolé au milieu du texte n'est pas refusé ici (le lecteur ne le lit pas comme un retour à la ligne) ; la commande de la tranche 2 refuse les textes sur plusieurs lignes (AC-6).
+- Conséquence : un `\r` isolé, ` ` ou ` ` dans le texte n'est refusé que par la contre-lecture, avec son message générique (le `.` des expressions du lecteur ne les traverse pas) ; la commande de la tranche 2 refuse les textes sur plusieurs lignes (AC-6) avec `/[\r\n  ]/`, et le teste (RD2).
 
 ## 2026-12-03 : OD1 et OD3 reportés en tranche 2
 - Contexte : vérification de surapprentissage de la tranche 1.
 - OD1 : une suite déjà fermée est refusée par la contre-lecture avec un message qui accuse le texte ; la commande de la tranche 2 fait les refus d'AC-5 avant `closeFollowUp`, avec un test.
 - OD3 : aucun test ne couvre une suite à lignes de continuation seules (AC-3) ; le cas s'ajoute à l'écriture des tests de la tranche 2, les tests de la tranche 1 étant figés.
+
+## 2026-12-03 : une ligne de fermeture mal formée reste en place sous la fermeture ajoutée
+- Contexte : revue 1 de la tranche 1 (RD5) ; fermer une suite qui porte déjà une ligne de fermeture mal formée ajoute la ligne valide dessous.
+- Écarté : retirer ou corriger la ligne mal formée, parce que modifier une ligne existante est hors périmètre (§2).
+- Conséquence : la ligne valide l'emporte ; le skill `follow-ups` le mentionne en tranche 3.
