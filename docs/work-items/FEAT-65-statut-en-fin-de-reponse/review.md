@@ -22,3 +22,20 @@ Traitement d'un point, la cellule commence par l'un de ces mots-clés : corrigé
 | RD3. Garde inutile dans `bandFooter` | `plugins/atelier/lib/band.mjs:70` | corrigé (c5477b9) |
 
 - Bilan de la revue : aucun bloquant ; trois points mineurs, tous traités.
+
+## Revue 2 : tranche 1 : 2026-12-03
+- Commit revu : 8193f59
+- Base : 3550d81 (merge-base avec main)
+- Corrections depuis la revue 1 : c5477b9 (RD3), 8193f59 (`plan.md` pour RD1)
+
+### Bloquant
+| Point | Fichier | Traitement |
+|---|---|---|
+| Aucun | | |
+
+### À discuter
+| Point | Fichier | Traitement |
+|---|---|---|
+| Aucun | | |
+
+- Bilan de la revue : corrections vérifiées, aucun nouveau point.
