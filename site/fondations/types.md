@@ -56,7 +56,9 @@ Des traces de debug sont parties en production deux fois ce trimestre.
 Une exploration **bornée dans le temps** pour répondre à une question.
 
 - **Spec** : la question, pourquoi, le budget de temps, ce qui compte comme réponse.
-- **Code jetable, jamais fusionné** : pas de revue obligatoire avant la clôture. Le livrable est une réponse dans le bilan, puis selon le cas une décision, l’abandon, ou un chantier à ouvrir, écrit en suite `Fn` dans « Suites ».
+- **Code jetable, retiré avant la clôture** : **le code n’est jamais fusionné, le chantier l’est**. Un `SPIKE` se fusionne toujours, mais n’apporte que ses documents (spec, bilan, `decisions.md`, ADR) : son code et ses tests sont retirés de la branche avant le bilan (voir [la clôture](../cycle/cloture#cloture-d-un-spike)). Le livrable est une réponse dans le bilan, puis selon le cas une décision, l’abandon, ou un chantier à ouvrir, écrit en suite `Fn` dans « Suites ».
+- **TDD** : `tdd: no` est la valeur par défaut du template ; sans TDD, pas de revue obligatoire avant la clôture. `tdd: yes` reste possible (`atelier set-tdd yes`) : le chantier suit alors le process complet (tranches, gel des tests, revues).
+- **Branche** : un `SPIKE` se clôt sur sa propre branche, celle que déclare son `branch:`, qu’aucun autre chantier ne partage.
 
 ## EPIC : ensemble de chantiers
 

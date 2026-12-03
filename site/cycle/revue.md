@@ -137,4 +137,4 @@ La [clôture](./cloture) vérifie que le code clôturé est **celui qui a été 
 
 Les commits de documentation (chemins libres, dossier du chantier) ne la rendent pas obsolète : le bilan s’écrit après. `/atelier:status` indique si la revue est à jour, et sinon pourquoi.
 
-Un `SPIKE` sans TDD, dont le code est jetable et jamais fusionné, n’a pas de revue obligatoire. En TDD, il suit le cycle complet, revues comprises.
+Un `SPIKE` sans TDD, dont le code est jetable (retiré avant la clôture : le code n’est jamais fusionné, le chantier l’est), n’a pas de revue obligatoire. En TDD, il suit le cycle complet, revues comprises, et sa revue du chantier précède le retrait du code.
