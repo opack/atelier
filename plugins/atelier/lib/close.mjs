@@ -133,7 +133,7 @@ function sliceCloseProblems(workItem) {
 // checksFailure (first failing check as { check }, or null), index (see buildWorkItemIndex, or
 // null when the work item has no relation and is not an EPIC) }. A SPIKE without TDD (its code is never
 // merged, the work item and its documents are) and an EPIC without integration branch (no code) skip
-// everything related to the review; a SPIKE in TDD follows the whole process, review included.
+// everything related to the review; a SPIKE in TDD follows the whole process, review included (unless legacy, see isReviewExempt).
 // `uncommittedError` is the git error met while listing uncommitted files, if any.
 // `reviewUncommitted` is true when review.md has uncommitted changes; the points of `workItem.reviewText`
 // (working copy) must all be treated, a point postponed to a slice included.
