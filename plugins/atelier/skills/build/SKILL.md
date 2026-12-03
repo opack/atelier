@@ -64,7 +64,7 @@ Présente un résumé de la tranche : fichiers modifiés, tests passés, points 
 Seulement après son accord :
 1. Vérifie `atelier tests-changed` : aucun test ne doit avoir changé depuis leur commit.
 2. Commite la tranche (un commit par tranche), prefix selon la nature du changement (`feat`, `fix`, `refactor`…), scope du domaine touché. Un commit qui corrige un point de revue le cite en tête de la description : `atelier conventions commit fix <scope> <ID> 'RB2 <description>'`.
-3. Suite : `/atelier:review`, la revue de la tranche (ou du chantier si tu corrigeais ses points). C'est la validation de cette revue qui fait passer à la tranche suivante. Pour un `SPIKE` sans TDD : la tranche suivante du plan (`/atelier:build <tranche>`), puis `/atelier:close` (revue facultative).
+3. Suite : `/atelier:review`, la revue de la tranche (ou du chantier si tu corrigeais ses points). C'est la validation de cette revue qui fait passer à la tranche suivante. Pour un `SPIKE` sans TDD : la tranche suivante du plan (`/atelier:build <tranche>`), puis `/atelier:close` (revue facultative), qui retire le code et les tests de la branche avant le bilan : le code d'un SPIKE n'est jamais fusionné, le chantier l'est.
 
 ## Sans TDD (`tdd: no`, ou tranche « TDD : non »)
 

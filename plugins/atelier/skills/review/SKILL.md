@@ -19,7 +19,7 @@ Chaque passage du sous-agent reviewer est une **revue** ; après correction des 
 
 ## 1. Contrôles
 
-- `atelier status --json` : il faut une spec **signée**. Pour un `SPIKE` sans TDD (code jetable, non fusionné), la revue est facultative : demande à l'utilisateur s'il la veut. Un `SPIKE` en TDD suit le process complet : revues obligatoires.
+- `atelier status --json` : il faut une spec **signée**. Pour un `SPIKE` sans TDD (code jetable : il n'est pas fusionné, `/atelier:close` le retire avant la clôture, mais le chantier l'est), la revue est facultative : demande à l'utilisateur s'il la veut. Un `SPIKE` en TDD suit le process complet : revues obligatoires.
 - `atelier checks` : tous les contrôles doivent être verts. Sinon, arrête-toi : retour à `/atelier:build`.
 - En TDD (`testDrivenPhase` ≠ `none`) : les tests doivent être figés (`implementing`), et `atelier tests-changed` ne doit signaler aucun test modifié depuis leur gel. Sinon, arrête-toi et explique-le à l'utilisateur.
 - Le travail doit être commité (`git status --porcelain` sans code modifié).

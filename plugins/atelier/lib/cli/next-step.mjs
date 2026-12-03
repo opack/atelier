@@ -179,7 +179,7 @@ function formatStatus(summary, sliceModel) {
     const { reviewedCommit, reviewState: state, reviewProblems: problems = [] } = summary.workItem
     if (reviewedCommit) {
       lines.push(state === 'current'
-        ? `Revue : commit ${reviewedCommit.slice(0, 7)}, à jour (aucun code commité depuis)`
+        ? `Revue : commit ${reviewedCommit.slice(0, 7)}, à jour (aucun code à relire depuis)`
         : `Revue : commit ${reviewedCommit.slice(0, 7)}, obsolète\n${problems.map((problem) => `  - ${problem}`).join('\n')}`)
     }
     if (status !== 'signed' && status !== 'done' && specProblems.length) {

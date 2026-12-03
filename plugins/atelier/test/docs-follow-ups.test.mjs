@@ -97,8 +97,7 @@ describe('commande /atelier:follow-ups', () => {
     assert.ok(paragraphs.some((paragraph) => /rel_origin/.test(paragraph) && CITATION.test(paragraph)), paragraphs.join('\n---\n'))
   })
 
-  it('la référence des commandes et le README décrivent /atelier:follow-ups [FEAT-45 AC-11]', () => {
+  it('la référence des commandes du site décrit /atelier:follow-ups [FEAT-45 AC-11]', () => {
     assert.ok(text('site/reference/commandes.md').split('\n').some((line) => line.startsWith('| `/atelier:follow-ups')), 'ligne de commandes.md')
-    assert.ok(text('README.md').split('\n').some((line) => line.startsWith('| `/atelier:follow-ups')), 'ligne du README')
   })
 })

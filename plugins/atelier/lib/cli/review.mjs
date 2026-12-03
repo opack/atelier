@@ -22,7 +22,7 @@ import {
 } from './common.mjs'
 import { requireActiveWorkItem } from './identifiers.mjs'
 import { workItemIndex, needsIndex } from './relations.mjs'
-import { integrationBranchOf, integrationRefsOf } from './integration.mjs'
+import { integrationBranchOf, integrationRefsOf, withoutSpikeRevertedFiles } from './integration.mjs'
 import { codeFilesSince, sliceDeliveredFiles } from './slices.mjs'
 import { updateSpec } from './spec.mjs'
 import { testFilesChangedSince } from './tdd.mjs'
@@ -32,7 +32,8 @@ import { testFilesChangedSince } from './tdd.mjs'
 // What git says about the review recorded in the spec (see reviewProblems in lib/review.mjs).
 // Any git error makes the review stale rather than failing. Code brought by a merge of the default
 // branch or of the integration branch of the work item's EPIC does not count, only the resolution of
-// the merge does. `index` reuses an index of work items already built.
+// the merge does. For a SPIKE whose work item review is recorded, files brought back to the base are
+// excluded too (see withoutSpikeRevertedFiles). `index` reuses an index of work items already built.
 export function reviewFacts(projectRoot, config, workItem, index = null) {
   const reviewedCommit = workItem?.spec?.data.reviewed_commit || null
   if (!reviewedCommit) {
@@ -49,7 +50,13 @@ export function reviewFacts(projectRoot, config, workItem, index = null) {
     if (ancestry.status !== 0) {
       throw new Error(ancestry.error?.message || ancestry.stderr?.trim() || 'git merge-base')
     }
-    const filesSince = codeFilesSince(projectRoot, reviewedCommit, 'first-parent', integrationRefsOf(integrationBranchOf(projectRoot, config, workItem, index)))
+    const filesSince = withoutSpikeRevertedFiles(
+      projectRoot,
+      config,
+      workItem,
+      codeFilesSince(projectRoot, reviewedCommit, 'first-parent', integrationRefsOf(integrationBranchOf(projectRoot, config, workItem, index))),
+      index,
+    )
     // The spec is read in the repository of the documents, at the commit recorded for it in a companion.
     const atelierRoot = atelierRootOf(projectRoot, config)
     const specPath = toProjectRelativePath(atelierRoot, join(workItem.directory, FIXED_NAMES.spec))
