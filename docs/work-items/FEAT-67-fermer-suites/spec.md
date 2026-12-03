@@ -9,6 +9,8 @@ created_at: 2026-12-03
 signed_by: Opack
 signed_at: 2026-12-03
 slice_tdd: yes
+tests_commit: 2bc1fd8
+slice: 1
 ---
 
 # FEAT-67 Fermer une suite depuis /atelier:follow-ups
