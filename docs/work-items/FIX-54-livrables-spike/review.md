@@ -203,3 +203,21 @@ Traitement d'un point, la cellule commence par l'un de ces mots-clés : corrigé
 | Aucun | | |
 
 - Bilan de la revue : RD23 confirmé réglé ; aucun point nouveau.
+
+## Revue 1 : chantier : 2026-12-03
+- Commit revu : ea15bfb
+- Base : 53aef06
+
+### Bloquant
+| Point | Fichier | Traitement |
+|---|---|---|
+| Aucun | | |
+
+### À discuter
+| Point | Fichier | Traitement |
+|---|---|---|
+| RD24. « SPIKE revu » sur le site alors que le filtre du retrait ne vaut que pour un SPIKE en TDD dont la revue du chantier est enregistrée | site/cycle/cloture.md:25 | corrigé (e3bd284) : libellé ; étendre le filtre à un SPIKE sans TDD revu devient une suite du bilan (choix de Didier) |
+| RD25. Fermer la suite d'un autre chantier sur la branche d'un SPIKE est refusé à la clôture, sans que la doc le dise | plugins/atelier/skills/close/SKILL.md:37 | corrigé (e3bd284) |
+| RD26. Consigne sur une base en retard prévue par le plan, non livrée (retrait du travail d'autrui) | plugins/atelier/skills/close/SKILL.md:23 | corrigé (e3bd284) |
+
+- Bilan de la revue : aucun bloquant ; RD24 à RD26 corrigés dans la documentation, traitements validés par Didier.
