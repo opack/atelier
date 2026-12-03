@@ -128,3 +128,18 @@ Une décision qui dépasse le chantier (choix de lib, convention, architecture) 
 - RD14 : `closeProblems` est le seul point d'intégration des problèmes d'ADR ; le CLI ne les recalcule que pour choisir la conclusion (calcul pur et bon marché). Remplace l'option retenue à OD24 (calcul à part dans le CLI), qui laissait le paramètre aux seuls tests.
 - RD15 : conclusion neutre quand seuls des ADR bloquent (`/atelier:adr` pour un ADR proposé, bilan cité s'il bloque aussi) ; le libellé « avant toute entrée » reste un texte de message, hors `VOCABULARY`.
 - RD16 reporté à la tranche 6 : les tests de `parsePorcelainPathsWithSources` se déplacent à l'identique dans `common.test.mjs`.
+
+## 2026-12-03 : tranche 6, commande /atelier:adr et spec-critic en mode ADR
+- Tests : trois attentes de TEC-15 qui comparent tous les numéros de `review-ids` complétées par `AB` et `AD`, par réouverture (1f936f3, accord de Didier) ; écarté : rendre `AB` et `AD` hors de `next` (option `--adr`), qui tordait la conception pour éviter le gel.
+- `atelier adr accept` et `atelier adr reject` écrivent toujours leurs chemins en JSON : le skill n'ajoute pas d'option `--json`. Écarté : une option `--json`, inutile.
+- Les ADR proposés du chantier se lisent dans son dossier `adr/` (racine) : `adr list` ne donne que ceux en vigueur. Après des retouches de l'ADR, le skill relance `adr accept NNNN --check`.
+- L'argument de `/atelier:adr` (numéro, choix) fait avertir `atelier agent-settings spec-critic` (« Argument … ignoré ») ; le skill dit de ne pas le répéter. Écarté : ajouter `spec-critic` aux agents qui acceptent un reste, parce que `/atelier:sign` le lance aussi et que c'est hors tranche ; suite au bilan.
+
+## 2026-12-03 : contrôle de surapprentissage de la tranche 6 (OD29 à OD35)
+- OD29 corrigé : en mode ADR, le spec-critic ouvre l'ADR remplacé ; une règle perdue sans le dire est bloquante.
+- OD30 corrigé : en mode ADR, bloquant = empêche d'accepter l'ADR ; un contenu de chantier reste bloquant (l'ADR accepté est figé).
+- OD31 corrigé : sur un « non », le skill commite les retouches de la relecture (ADR, `decisions.md`).
+- OD32 corrigé : le numéro et le choix sont ceux des préalables, posés en question si l'argument ne les donne pas.
+- OD33 : `nomenclature.md` (tranche 9) et `/atelier:amend` (tranche 7) ajoutés au plan pour les préfixes `AB` et `AD`.
+- OD34 écarté : AC-14 cite « AB1… et AD1… », la première relecture d'ADR commence à AB2 et AD2 ; un trou ne coûte rien. À rappeler en tranche 10.
+- OD35 écarté : un rejet d'ADR inexistant demande l'accord puis échoue avec un message clair.

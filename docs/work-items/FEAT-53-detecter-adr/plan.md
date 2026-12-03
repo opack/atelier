@@ -33,9 +33,9 @@ Chaque tranche déclare son TDD : une tranche qui n'a rien à tester (doc, site,
 4. Garde et fin de tour sur les ADR — AC couverts : AC-8, AC-9 — TDD : oui
 5. Clôture : problèmes des ADR dans `close-check` — AC couverts : AC-10, AC-11 — TDD : oui
 6. Commande `/atelier:adr` et spec-critic en mode ADR, numéros `AB` et `AD` — AC couverts : AC-7, AC-14 — TDD : oui
-7. Consignes des skills et des agents : liste des ADR en vigueur passée aux sous-agents, critère du §4, `adr new` dans `/atelier:plan`, retrait de la ligne ADR de `/atelier:close` — AC couverts : AC-15 — TDD : non
+7. Consignes des skills et des agents : liste des ADR en vigueur passée aux sous-agents, critère du §4, `adr new` dans `/atelier:plan`, retrait de la ligne ADR de `/atelier:close`, préfixes `AB` et `AD` dans `/atelier:amend` (OD33) — AC couverts : AC-15 — TDD : non
 8. Templates `decisions.md`, `process.md`, `report.md`, `CLAUDE.md` et `README.md` — AC couverts : AC-16 — TDD : non
-9. Site : section ADR, limites, commandes, glossaire, trace, revue — AC couverts : AC-17 — TDD : non
+9. Site : section ADR, limites, commandes, glossaire, nomenclature (préfixes `AB` et `AD`, OD33), trace, revue — AC couverts : AC-17 — TDD : non
 10. Version 0.19.0, essais d'AC-14 et AC-15 avec `claude --plugin-dir ./plugins/atelier`, acceptation des ADR 0014 et 0015 par le `/atelier:adr` de la branche avant la revue de la tranche — AC couverts : AC-17, AC-18 — TDD : non
 
 ## Risques et points d'attention
