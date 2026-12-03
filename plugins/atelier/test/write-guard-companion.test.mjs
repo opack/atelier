@@ -277,6 +277,49 @@ describe('what counts as code in the project of a companion (OD6 of slice 2)', (
     assert.notEqual(run.status, 0, run.output)
     assert.match(run.output, /README\.md/)
   })
+
+  // OD16 of slice 3: the local settings of Claude Code are not code for the stop hook nor for `use`.
+  describe('the local settings of the working copy are not code', () => {
+    // The working copy of slice 4 (RD21 of slice 4): work items FEAT-1 and FEAT-2, no active work item.
+    function companionClient() {
+      const configDir = configDirectory()
+      const companion = companionRepository(['FEAT-1', 'FEAT-2'])
+      const project = clientWithDecoys()
+      writeRegistry(configDir, { [KEY]: companion })
+      return { configDir, companion, project }
+    }
+
+    function writeLocalSettings(directory, content) {
+      mkdirSync(join(directory, '.claude'), { recursive: true })
+      writeFileSync(join(directory, '.claude', 'settings.local.json'), JSON.stringify(content, null, 2))
+    }
+
+    it('ne font pas réagir le hook d’arrêt, contrairement à un fichier de code [FEAT-52 AC-12]', () => {
+      const { configDir, project } = companionClient()
+      writeLocalSettings(project, { permissions: { additionalDirectories: ['/ailleurs'] } })
+      const settingsOnly = hookIn(project, configDir, 'hook-gate')
+      assert.equal(settingsOnly.status, 0, settingsOnly.stderr)
+      assert.equal(settingsOnly.stdout.trim(), '')
+      writeFileSync(join(project, 'app.js'), 'x\n')
+      const code = hookIn(project, configDir, 'hook-gate')
+      assert.equal(code.status, 2, code.stdout)
+      assert.match(code.stderr, /app\.js/)
+      assert.doesNotMatch(code.stderr, /settings\.local\.json/)
+    })
+
+    it('n’empêchent pas atelier use de changer de chantier, contrairement à un fichier de code [FEAT-52 AC-12]', () => {
+      const { configDir, project } = companionClient()
+      pointTo(project, 'FEAT-1')
+      writeLocalSettings(project, { permissions: { additionalDirectories: ['/ailleurs'] } })
+      const settingsOnly = inClient(project, configDir, 'use', 'FEAT-2')
+      assert.equal(settingsOnly.status, 0, settingsOnly.output)
+      writeFileSync(join(project, 'app.js'), 'x\n')
+      const code = inClient(project, configDir, 'use', 'FEAT-1')
+      assert.equal(code.status, 1, code.output)
+      assert.match(code.stderr, /app\.js/)
+      assert.doesNotMatch(code.stderr, /settings\.local\.json/)
+    })
+  })
 })
 
 describe('safeguards of the write guard (overfit check of slice 3)', () => {

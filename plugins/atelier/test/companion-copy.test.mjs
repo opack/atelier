@@ -243,32 +243,3 @@ describe('creating .atelier/ with a companion', () => {
     assert.equal(existsSync(join(project, '.atelier')), true)
   })
 })
-
-// OD16 of slice 3: the local settings of Claude Code are not code for the stop hook nor for `use`.
-describe('the local settings of the working copy are not code', () => {
-  it('ne font pas réagir le hook d’arrêt, contrairement à un fichier de code [FEAT-52 AC-12]', () => {
-    const { configDir, project } = companionClient()
-    writeLocalSettings(project, { permissions: { additionalDirectories: ['/ailleurs'] } })
-    const settingsOnly = hookIn(project, configDir, 'hook-gate')
-    assert.equal(settingsOnly.status, 0, settingsOnly.stderr)
-    assert.equal(settingsOnly.stdout.trim(), '')
-    writeFileSync(join(project, 'app.js'), 'x\n')
-    const code = hookIn(project, configDir, 'hook-gate')
-    assert.equal(code.status, 2, code.stdout)
-    assert.match(code.stderr, /app\.js/)
-    assert.doesNotMatch(code.stderr, /settings\.local\.json/)
-  })
-
-  it('n’empêchent pas atelier use de changer de chantier, contrairement à un fichier de code [FEAT-52 AC-12]', () => {
-    const { configDir, project } = companionClient()
-    pointTo(project, 'FEAT-1')
-    writeLocalSettings(project, { permissions: { additionalDirectories: ['/ailleurs'] } })
-    const settingsOnly = inClient(project, configDir, 'use', 'FEAT-2')
-    assert.equal(settingsOnly.status, 0, settingsOnly.output)
-    writeFileSync(join(project, 'app.js'), 'x\n')
-    const code = inClient(project, configDir, 'use', 'FEAT-1')
-    assert.equal(code.status, 1, code.output)
-    assert.match(code.stderr, /app\.js/)
-    assert.doesNotMatch(code.stderr, /settings\.local\.json/)
-  })
-})
