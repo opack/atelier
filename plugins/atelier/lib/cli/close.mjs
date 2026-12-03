@@ -8,6 +8,7 @@ import { closeProblems, isReviewExempt, setStatusRefusal } from '../close.mjs'
 import { reportCloseProblems } from '../follow-ups.mjs'
 import { hasIntegrationBranch } from '../integration.mjs'
 import { toProjectRelativePath, FIXED_NAMES } from '../common.mjs'
+import { VOCABULARY } from '../vocabulary.mjs'
 import { childrenOf, openChildren } from '../relations.mjs'
 import { reviewCodeFiles } from '../review.mjs'
 import { currentTreePaths } from './adr.mjs'
@@ -61,7 +62,7 @@ function closeCheckProblems(projectRoot, config, workItem) {
     decisionsText: existsSync(decisionsPath) ? readFileSync(decisionsPath, 'utf8') : null,
     config,
   }
-  // The ADR problems are computed once, here, to know whether they are the only ones left.
+  // closeProblems integrates the ADR rule; adrCloseProblems is only called again to know whether ADRs are the only blockers.
   const problems = closeProblems({
     workItem,
     reviewFacts: reviewFacts(projectRoot, config, workItem, index),
@@ -72,13 +73,15 @@ function closeCheckProblems(projectRoot, config, workItem) {
     index,
     childReviews: childReviewsOf(projectRoot, workItem, index),
     defaultBranch: index ? defaultBranchOf(projectRoot) : null,
+    adrFacts,
   })
   const adrProblems = adrCloseProblems(adrFacts)
-  return { problems: [...problems, ...adrProblems, ...reportProblems], reportOnly: problems.length === 0 && adrProblems.length === 0, adrOnly: problems.length === 0 && adrProblems.length > 0 }
+  return { problems: [...problems, ...reportProblems], reportOnly: problems.length === 0, adrOnly: problems.length > 0 && problems.length === adrProblems.length, hasReportProblems: reportProblems.length > 0 }
 }
 
-function formatCloseProblems(workItem, { problems, reportOnly, adrOnly }) {
-  const after = reportOnly ? 'Corrige le bilan, puis relance : atelier close-check' : adrOnly ? `Accepte ou rejette les ADR proposés : /atelier:${FIXED_NAMES.adr}, puis relance : atelier close-check` : isReviewExempt(workItem) ? 'Corrige, puis relance la clôture : /atelier:close' : 'Corrige, puis refais relire : /atelier:review'
+function formatCloseProblems(workItem, { problems, reportOnly, adrOnly, hasReportProblems }) {
+  const adrAfter = `Traite les ${VOCABULARY.adr.term} signalés (/atelier:${FIXED_NAMES.adr} pour un ${VOCABULARY.adr.term} proposé)${hasReportProblems ? ', corrige le bilan' : ''}, puis relance : atelier close-check`
+  const after = reportOnly ? 'Corrige le bilan, puis relance : atelier close-check' : adrOnly ? adrAfter : isReviewExempt(workItem) ? 'Corrige, puis relance la clôture : /atelier:close' : 'Corrige, puis refais relire : /atelier:review'
   return `Clôture refusée :\n${problems.map((problem) => `- ${problem}`).join('\n')}\n${after}`
 }
 

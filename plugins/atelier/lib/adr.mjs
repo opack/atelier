@@ -295,7 +295,7 @@ export function adrCloseProblems({ folder, decisionsText, paths, config }) {
     }
     const numbers = [...new Set([...value.matchAll(cited)].map((match) => match[1]))]
     if (!numbers.length) {
-      problems.push(`Entrée « ${title} » de ${FIXED_NAMES.decisions} : portée « ${ADR_TERMS.scope.project} » sans numéro d'${ADR_TERMS.term} valide (${ADR_TERMS.term} NNNN attendu ; à traiter avec ${command}).`)
+      problems.push(`Entrée « ${title} » de ${FIXED_NAMES.decisions} : portée « ${ADR_TERMS.scope.project} » sans numéro d'${ADR_TERMS.term} valide (crée l'${ADR_TERMS.term} avec atelier ${FIXED_NAMES.adr} new puis fais-le accepter avec ${command}, ou retire la portée « ${ADR_TERMS.scope.project} »).`)
     }
     for (const number of numbers.filter((candidate) => !decided.has(candidate))) {
       problems.push(`Entrée « ${title} » de ${FIXED_NAMES.decisions} : ${ADR_TERMS.term} ${number} ni accepté ni rejeté (absent de ${config.adrDir}/ et des dossiers rejetés ; à traiter avec ${command}).`)
