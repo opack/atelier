@@ -58,3 +58,20 @@
 ## 2026-12-03 — Tranche 2 : helpers des tests du plugin comptés comme tests
 - Constat : les `testPaths` par défaut (`test/**`) partent de la racine du dépôt ; `plugins/atelier/test/helpers*.mjs` n'étaient pas des fichiers de test pour atelier : le garde refusait de les écrire en phase « tests d'abord », et le gel ne les protégeait pas.
 - Décision (Opack) : `.claude/atelier.json` déclare `testPaths`, les valeurs par défaut plus `plugins/atelier/test/**`.
+
+## 2026-12-03 — Tranche 2 : forme du hook `turn.step`
+- Décision : seul un `engine` qui suit immédiatement un texte est retenu (indicateur `holding`) ; une réflexion ou un outil remet la retenue à faux, et le pied va alors juste avant le `stop`.
+- Décision : boucle manuelle sur `stream.next()` plutôt que `for await`, pour qu'aucun `try` n'entoure un `yield` et que les morceaux retenus soient relâchés avant de relancer une erreur du flux.
+- Décision : un `footer` vide dans l'état est traité comme absent : la réponse passe inchangée.
+- Décision : le hook rend le résultat du flux d'en dessous (`return yield* stream` pour un sous-agent, `step.value` sinon) ; voir OD4.
+
+## 2026-12-03 — Tranche 2 : surapprentissage
+- OD3 corrigé : la boucle est entourée d'un `finally` qui appelle `stream.return?.()`, sans `yield`, pour qu'un arrêt du tour referme le flux d'en dessous. Aucun test ajouté (tests figés).
+- OD4 corrigé : le hook rend le résultat du flux d'en dessous au lieu de `undefined`, juste quel que soit le contrat du vrai moteur.
+- OD5 reporté à l'essai de la tranche 3 : consigner le type de `options.status_footer` réellement reçu (un `'true'` en chaîne rendrait l'option inopérante) ; aucun repli (ADR 0011).
+- OD6 accepté : AC-4 (« `engine` reçus depuis le dernier texte ») et le §3 (retenue jusqu'au morceau suivant d'un autre type) divergent quand une réflexion suit le texte ; le code et le test suivent le §3, cas déjà accepté plus haut. Pas d'amendement.
+- OD7 écarté : tests trop faibles signalés, non renforcés (résultat du hook confondu avec celui du flux par le moteur simulé, arrêt par `return()` non testé, retenue chez un sous-agent invisible au test d'AC-6) ; l'essai réel de la tranche 3 couvre OD3 et OD4.
+
+## 2026-12-03 — Tranche 2 : `atelier checks` trop court sous Windows
+- Constat : `npm test` prend environ 250 s sur le poste Windows ; `atelier checks` et le hook de fin le coupent (`spawnSync … ETIMEDOUT`) sans aucun test en échec. Suite vérifiée à part : 896/896.
+- Décision : défaut hors chantier, à ouvrir en FIX.
