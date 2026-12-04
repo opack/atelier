@@ -109,3 +109,18 @@ Traitement d'un point, la cellule commence par l'un de ces mots-clés : corrigé
 | RD12. Recopier l'extrait tel quel peut écraser les options déjà réglées du plugin installé | `site/reference/configuration.md:94-102` | corrigé (52c1c3f) |
 
 - Idée retenue : « la ligne d'état en gras » dans le compte rendu de l'essai, précisé (81c02ad).
+
+## Revue 3 : tranche 3 : 2026-12-04
+- Commit revu : a93484a
+- Base : be6a5e4 (slice_base)
+- Corrections depuis la revue 2 : 52c1c3f (RD12), 81c02ad (idée de la revue 2)
+
+### Bloquant
+| Point | Fichier | Traitement |
+|---|---|---|
+| Aucun | | |
+
+### À discuter
+| Point | Fichier | Traitement |
+|---|---|---|
+| RD13. La phrase de RD12 ne couvre que le cas d'une entrée `atelier@atelier` déjà présente | `site/reference/configuration.md:106` | corrigé (1d60a24) |
