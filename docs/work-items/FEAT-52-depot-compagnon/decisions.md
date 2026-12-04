@@ -126,3 +126,10 @@ Une décision qui dépasse le chantier (choix de lib, convention, architecture) 
   - OD41 écarté, limite : le push vise la branche de même nom sur le remote, pas `branch.<b>.merge` ; un compagnon n'a normalement qu'une branche suivie sous son nom.
   - OD42 écarté : délai de 8 s au lieu des 15 s du plan, imposé par le test (moins de 10 s) ; un réseau lent donne un avertissement, le commit reste local.
   - OD44 : tests ajoutés (push par ssh avec `core.sshCommand`, `GIT_SSH_COMMAND` de l'utilisateur, HEAD détaché, rien à commiter, `pushRemote` unitaire).
+
+## 2026-12-04 : revue 1 de la tranche 7
+- RD30 corrigé : un échec de `git add` ou `git commit` qui mentionne `index.lock` affiche d'abord un message en français (verrou tenu par une autre opération git, réessayer, ne supprimer le verrou que si aucune autre session git ne tourne), puis la sortie brute de git. Détection en une ligne dans `lib/cli/commit-docs.mjs`, sans fonction pure : trop triviale.
+  - OD45 corrigé : commentaire rendu exact (la sortie de git reste affichée, notre consigne passe avant).
+  - OD46 reporté au début de la tranche 8 (`/atelier:write-tests`) : le test figé (`/index\.lock/`) passait déjà avant RD30 ; y ajouter une assertion sur le message français et la consigne de ne pas supprimer le verrou.
+  - OD47 écarté : tout échec qui mentionne `index.lock` (aussi « Permission denied ») déclenche le message ; filtrer sur « File exists » dépendrait de la langue de git, et la sortie brute qui suit donne la vraie cause.
+- RD31, limite : sans `GIT_SSH_COMMAND` ni `GIT_SSH`, le push ajoute `-o BatchMode=yes` à `core.sshCommand` (ou `ssh`), ce qui suppose OpenSSH ; une `core.sshCommand` vers `plink` ou `tortoiseplink` fait échouer le push (avertissement, commit local). Aucun cas réel (ADR 0011). L'isolation de `GIT_SSH` dans les tests (`commit-docs.test.mjs`, test ssh) rejoint le chantier TEC d'isolation de l'environnement git des tests, à ouvrir.
