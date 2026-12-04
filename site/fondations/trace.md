@@ -7,7 +7,7 @@ docs/work-items/FEAT-27-total-enveloppes/
   spec.md        l’intention signée
   plan.md        la conception, les tranches
   decisions.md   le journal tenu pendant le chantier
-  adr/           les ADR proposés par le chantier, jusqu’à leur acceptation
+  adr/           les ADR proposés par le chantier, jusqu’à leur acceptation ; les rejetés y restent, dans adr/rejected/
   review.md      les revues, par tranche puis du chantier : points et leur traitement
   report.md      la synthèse finale et le verdict de revue
 ```

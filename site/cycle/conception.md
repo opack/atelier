@@ -17,7 +17,7 @@ La commande confie la conception au sous-agent `planner` (lecture seule ; modèl
 - **les tranches**, chacune livrable seule, avec les critères qu’elle couvre et leur décision TDD (oui ou non, avec une recommandation : c’est vous qui tranchez) ;
 - **les risques** et les zones critiques à relire ligne à ligne ;
 - **ce qui manque dans la spec**, si la conception révèle un trou (on l’amende plutôt que de le combler en silence) ;
-- **les décisions candidates à un ADR** : un choix de la conception qui s’imposera aux chantiers suivants. Sur votre accord, `/atelier:plan` crée l’ADR proposé (`atelier adr new`) et ajoute la ligne `- Portée : projet, ADR NNNN` à l’entrée de `decisions.md`. Vous l’acceptez ensuite avec `/atelier:adr`, avant la clôture (voir [Les ADR](../projet/pret-pour-ia#les-adr)).
+- **les décisions candidates à un ADR** : un choix de la conception qui s’imposera aux chantiers suivants. Sur votre accord, `/atelier:plan` crée l’ADR proposé (`atelier adr new <slug> '<titre>'`) et ajoute la ligne `- Portée : projet, ADR NNNN` à l’entrée de `decisions.md`. Vous l’acceptez ensuite avec `/atelier:adr`, avant la clôture (voir [Les ADR](../projet/pret-pour-ia#les-adr)).
 
 ## Votre rôle : challenger
 

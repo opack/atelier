@@ -60,7 +60,7 @@ Le `CLAUDE.md` ne peut pas tout porter. Le reste du contexte se range selon sa p
 | Spécificités locales | `CLAUDE.md` (sous-dossier), chargé quand Claude travaille là | Oui (git) | Build, pièges |
 | Piège durable | `.claude/memory/` (versionné) | Oui | « Le warning AudioContext est connu, ne pas refactorer » |
 | Historique d’un chantier | `docs/work-items/<ID>/` | Oui | Spec, décisions, bilan |
-| Décision d’architecture | `docs/adr/NNNN-titre.md` (proposée, dans `adr/` du chantier) | Oui | Choix d’une bibliothèque |
+| Décision d’architecture | `docs/adr/NNNN-<slug>.md` (proposée, dans `adr/` du chantier) | Oui | Choix d’une bibliothèque |
 | Préférences personnelles | `CLAUDE.local.md` (ignoré par git), mémoire utilisateur | Non | Shell préféré |
 | Installation, vue d’ensemble | `README.md` | Oui | Pour les humains, pas de règles pour Claude |
 
@@ -106,7 +106,7 @@ Ne deviennent jamais des ADR : un choix d’implémentation interne, le traiteme
 
 ### Le moment
 
-L’ADR s’écrit **quand la décision se prend**, en général pendant `/atelier:plan`, jamais à la clôture pour cocher une case. L’entrée de `decisions.md` qui prend la décision porte la ligne `- Portée : projet, ADR NNNN`. Le planner signale les décisions candidates ; sur votre accord, `/atelier:plan` crée l’ADR avec `atelier adr new <slug> <titre>`.
+L’ADR s’écrit **quand la décision se prend**, en général pendant `/atelier:plan`, jamais à la clôture pour cocher une case. L’entrée de `decisions.md` qui prend la décision porte la ligne `- Portée : projet, ADR NNNN`. Le planner signale les décisions candidates ; sur votre accord, `/atelier:plan` crée l’ADR avec `atelier adr new <slug> '<titre>'`.
 
 Le numéro est le plus grand trouvé dans le dossier des ADR et dans les dossiers `adr/` des chantiers, dans l’arbre courant et dans les branches connues, plus un. Un numéro n’est jamais réutilisé et aucun trou n’est comblé. L’ADR se cite par son numéro (« ADR 0014 »), jamais par son chemin.
 
@@ -125,7 +125,7 @@ La racine de `docs/adr/` ne contient donc que des règles en vigueur.
 
 ### L’acceptation
 
-Accepter un ADR est votre décision, comme la signature d’une spec. `/atelier:adr` est réservée à l’utilisateur :
+Accepter un ADR est votre décision, comme la signature d’une spec. `/atelier:adr` est réservée à l’utilisateur. Elle enchaîne :
 
 1. un contrôle de forme (`atelier adr accept NNNN --check`) ;
 2. la relecture du sous-agent `spec-critic` en mode ADR, avec la liste des ADR en vigueur ; ses points sont numérotés `AB1`… (bloquants) et `AD1`… (à discuter) ;
@@ -153,7 +153,7 @@ La CLI ne contrôle que la forme (en-têtes, sections, longueur, numéro). Le fo
 
 ### Les garde-fous
 
-- `/atelier:close` ne propose plus d’ADR : `atelier close-check` refuse la clôture tant qu’un ADR du chantier reste proposé, qu’une ligne de portée projet ne cite pas un ADR accepté ou rejeté, ou que deux fichiers portent le même numéro.
+- L’ADR ne s’écrit pas à la clôture : `atelier close-check` refuse la clôture tant qu’un ADR du chantier reste proposé, qu’une ligne de portée projet ne cite pas un ADR accepté ou rejeté, ou que deux fichiers portent le même numéro.
 - La garde d’écriture refuse à l’agent d’écrire, avec ses outils d’édition, un ADR en vigueur, remplacé ou rejeté ; le contrôle de fin de tour signale une telle modification faite par le shell.
 
 Ces protections sont des garde-fous contre l’oubli, pas une barrière : voir [Garanties et limites](../reference/limites#les-adr).

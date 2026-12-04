@@ -33,7 +33,7 @@ La garde refuse les outils d’édition sur un ADR accepté, remplacé ou rejet�
 
 La fin de tour **signale** une modification non commitée, mais ne la défait jamais : l’agent vous la signale, la commite si elle vient de `/atelier:adr`, ou ignore le message. Tant que la modification n’est pas commitée, le message revient à chaque nouvel état de l’arbre de travail (il n’est pas dit une seule fois pour toutes), comme le message « code sans chantier signé ».
 
-La numérotation ne voit que les branches connues du dépôt local : une branche jamais poussée depuis un autre poste peut porter le même numéro, et la collision n’apparaît qu’à l’acceptation ou à la clôture.
+La numérotation ne voit que l’arbre courant et les branches déjà récupérées dans le dépôt local : une branche jamais poussée depuis un autre poste peut porter le même numéro. La collision apparaît à l’acceptation si l’autre branche a été récupérée entre-temps ; sinon, à la clôture d’un chantier dont l’arbre contient les deux ADR, au plus tard après leur fusion dans la branche par défaut. Elle bloque alors toute clôture jusqu’à ce que vous renumérotiez l’un des deux  : la garde refuse à l’agent de renommer un ADR en vigueur.
 
 ### Le gel des tests précédents
 

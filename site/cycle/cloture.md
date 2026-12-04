@@ -51,7 +51,7 @@ Après votre verdict, juste avant de passer le chantier en `done`, `atelier clos
 - aucun ADR du chantier n’est resté proposé : chacun est accepté ou rejeté par `/atelier:adr`, chaque ligne `- Portée : projet, ADR NNNN` de `decisions.md` cite un ADR accepté, remplacé ou rejeté, et aucun numéro n’est porté par deux fichiers ;
 - les contrôles de `.claude/atelier.json` sont verts.
 
-Un `SPIKE` ignore tout ce qui touche à la revue ; le reste s’applique. En cas d’échec : la liste des problèmes, et retour à `/atelier:review` ; si seul le bilan est fautif, corrigez-le et relancez `atelier close-check`.
+Un `SPIKE` ignore tout ce qui touche à la revue ; le reste s’applique. En cas d’échec : la liste des problèmes, et retour à `/atelier:review` ; si seul le bilan est fautif, corrigez-le et relancez `atelier close-check` ; si seuls des ADR bloquent, traitez-les par `/atelier:adr` (ou corrigez `decisions.md`) et relancez `atelier close-check`, sans nouvelle revue.
 
 `atelier set-status done` refait les mêmes vérifications et refuse si l’une échoue. La clôture peut donc prendre le temps de la suite de tests.
 
