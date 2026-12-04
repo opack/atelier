@@ -78,7 +78,14 @@ export function commandCommitDocs([id, description, ...files]) {
     fail(`Rien à commiter : les fichiers nommés n’ont pas changé dans ${atelierRoot}.`)
   }
   const committed = added.status === 0 ? runGit(atelierRoot, ['commit', '-q', '-m', subject.value, '--only', '--', ...paths]) : added
-  if (committed.status !== 0) fail(`Commit impossible dans ${atelierRoot} : ${(committed.stderr || committed.stdout || committed.error?.message || '').trim()}`)
+  if (committed.status !== 0) {
+    const output = (committed.stderr || committed.stdout || committed.error?.message || '').trim()
+    // Put our own advice before git's: another session may hold the lock, so removing it blindly is unsafe.
+    if (output.includes('index.lock')) {
+      fail(`Le dépôt ${atelierRoot} est verrouillé par une autre opération git (index.lock) : réessaie dans un instant ; ne supprime le verrou que si aucune autre session git n’est en cours.\n${output}`)
+    }
+    fail(`Commit impossible dans ${atelierRoot} : ${output}`)
+  }
   console.log(`Commit : ${subject.value}`)
   if (companion) pushCompanion(atelierRoot)
 }
