@@ -105,3 +105,8 @@ Une décision qui dépasse le chantier (choix de lib, convention, architecture) 
 ## 2026-12-04 : une demande sans référence `<ID>/Fn` explicite renvoie à la liste
 - Contexte : tranche 3, AC-9.
 - Écarté : proposer une fermeture déduite de la demande, parce que la spec exige une référence explicite.
+
+## 2026-12-04 : le skill compare la ligne écrite au texte avant de commiter (RD12)
+- Contexte : revue 1 de la tranche 3 ; l'essai du heredoc ne contenait que des antislashs isolés. Refait par le reviewer, un antislash double ressort simple, réduit avant le shell (entre l'agent et l'outil), pas par le heredoc. L'entrée « le skill passe le texte par un heredoc `<<'EOF'`, sans repli » concluait donc trop vite que rien ne se perd.
+- Écarté : le repli par fichier du scratchpad, parce qu'il passerait par la même couche.
+- Conséquence : heredoc gardé ; le skill compare la troisième ligne affichée au texte de l'utilisateur et, si elle diffère, ne commite pas et lance `git restore <bilan>`.

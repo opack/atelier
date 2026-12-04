@@ -15,7 +15,7 @@ Un seul lecteur des suites : `readFollowUpsSection` retient en plus, pour chaque
 - `plugins/atelier/test/follow-ups-close-command.test.mjs` : tests de la commande, avec son propre lanceur qui fournit l'entrée standard (tranche 2).
 - `plugins/atelier/skills/follow-ups/SKILL.md` : fermeture, question unique, heredoc, un commit par suite, en-tête.
 - `plugins/atelier/skills/close/SKILL.md` : renvoi d'un argument `<ID>/Fn` en tête du skill, puce « Suites » du §2.
-- `plugins/atelier/templates/report.md`, `site/cycle/cloture.md`, `site/reference/commandes.md`, `README.md` : la commande et la fermeture depuis `/atelier:follow-ups`.
+- `plugins/atelier/templates/report.md`, `site/cycle/cloture.md`, `site/reference/commandes.md` : la commande et la fermeture depuis `/atelier:follow-ups`.
 
 ## Tranches
 <!-- Une entrée numérotée de premier niveau par tranche, dans l'ordre : atelier y lit le nombre de tranches.
