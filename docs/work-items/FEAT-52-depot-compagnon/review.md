@@ -292,3 +292,20 @@ Traitement d'un point, la cellule commence par l'un de ces mots-clés : corrigé
 |---|---|---|
 | RD30. `index.lock` pris : seul le message brut de git, en anglais, est affiché, et il conseille de supprimer le verrou | `plugins/atelier/lib/cli/commit-docs.mjs:81` | corrigé (e6e5294) : message en français avant la sortie de git (réessayer, ne supprimer le verrou que si aucune autre session git ne tourne) ; OD45 corrigé, OD46 reporté au début de la tranche 8, OD47 écarté (419581c) |
 | RD31. ssh : `-o BatchMode=yes` toujours ajouté à `core.sshCommand` (plink le refuse), et le test ssh n'isole pas `GIT_SSH` | `plugins/atelier/lib/cli/commit-docs.mjs:46` | corrigé (419581c) : limite plink documentée dans `decisions.md` ; isolation de `GIT_SSH` dans les tests reportée au chantier TEC d'isolation de l'environnement git des tests (choix de Didier) |
+
+## Revue 2 : tranche 7 : 2026-12-04
+- Commit revu : f248dd4
+- Base : 7ad02cd
+- Corrections depuis la revue 1 : e6e5294, 419581c, f248dd4
+
+### Bloquant
+| Point | Fichier | Traitement |
+|---|---|---|
+| Aucun | | |
+
+### À discuter
+| Point | Fichier | Traitement |
+|---|---|---|
+| Aucun | | |
+
+- RD30 et RD31 confirmés traités ; OD46 (test du message français) reste reporté au début de la tranche 8.
