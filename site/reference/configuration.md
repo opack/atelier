@@ -103,6 +103,8 @@ Là où le bandeau n’est pas dessiné (Orca, sessions cloud), l’option `stat
 }
 ```
 
+Si `pluginConfigs` ou l’entrée `atelier@atelier` existe déjà (par exemple après un réglage des modèles des sous-agents), ajoutez seulement `"status_footer": true` à ses `options`, sans remplacer l’entrée : sinon les autres options seraient perdues.
+
 La clé est celle du plugin : `atelier@atelier` pour le plugin installé depuis la marketplace, `atelier@inline` pour un plugin chargé par `claude --plugin-dir`.
 
 Le contenu vient de `atelier status --band` (champ `footer`), comme celui du bandeau. Voir [Garanties et limites](./limites#le-pied-de-reponse) pour la version de Claude Code et le rendu.
