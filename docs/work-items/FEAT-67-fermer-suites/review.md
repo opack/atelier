@@ -133,3 +133,22 @@ Traitement d'un point, la cellule commence par l'un de ces mots-clés : corrigé
 | Aucun | | |
 
 - Bilan de la revue : correction de RD16 vérifiée ; aucun point ouvert.
+
+## Revue 1 : chantier : 2026-12-04
+- Commit revu : 2306795
+- Base : 3550d81
+
+### Bloquant
+| Point | Fichier | Traitement |
+|---|---|---|
+| Aucun | | |
+
+### À discuter
+| Point | Fichier | Traitement |
+|---|---|---|
+| RD17. Refus sur la branche d'un SPIKE dans le skill seul, alors que celui sur la branche par défaut est dans la commande ; choix non consigné | `plugins/atelier/skills/follow-ups/SKILL.md:40` | reporté (suite du bilan : déplacer le refus dans `atelier close-follow-up`, avec un test et un amendement ; choix consigné dans decisions.md, b227abb) |
+| RD18. Contrôles d'entrée (genre, texte vide, suite introuvable) écrits deux fois, avec des messages différents | `plugins/atelier/lib/cli/follow-ups.mjs:86` | exception acceptée (par l'utilisateur, 2026-12-04 : doublon assumé d'une fonction pure utilisable seule, aucun échec réel ; verdict du relecteur) |
+| RD19. Glossaire et référence des commandes restés sur l'ancien état (fermeture d'une suite, renvoi de `/atelier:close <ID>/Fn`, refus non listés) | `site/reference/glossaire.md:21` | corrigé (b1bdc1f) |
+| RD20. `plan.md` cite encore le champ `line` retiré et `process.stdin.isTTY` remplacé | `docs/work-items/FEAT-67-fermer-suites/plan.md:5` | corrigé (b227abb) |
+
+- Bilan de la revue : aucun bloquant ; AC-1 à AC-11 couverts ; RD11 et RD17 à reprendre en suites du bilan.
