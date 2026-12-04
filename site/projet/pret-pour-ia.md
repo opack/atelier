@@ -60,7 +60,7 @@ Le `CLAUDE.md` ne peut pas tout porter. Le reste du contexte se range selon sa p
 | Spécificités locales | `CLAUDE.md` (sous-dossier), chargé quand Claude travaille là | Oui (git) | Build, pièges |
 | Piège durable | `.claude/memory/` (versionné) | Oui | « Le warning AudioContext est connu, ne pas refactorer » |
 | Historique d’un chantier | `docs/work-items/<ID>/` | Oui | Spec, décisions, bilan |
-| Décision d’architecture | `docs/decisions/NNN-titre.md` | Oui | Choix d’une bibliothèque |
+| Décision d’architecture | `docs/adr/NNNN-titre.md` (proposée, dans `adr/` du chantier) | Oui | Choix d’une bibliothèque |
 | Préférences personnelles | `CLAUDE.local.md` (ignoré par git), mémoire utilisateur | Non | Shell préféré |
 | Installation, vue d’ensemble | `README.md` | Oui | Pour les humains, pas de règles pour Claude |
 
@@ -93,4 +93,67 @@ Faites le ménage à la clôture d’un chantier : ce qui relevait du chantier v
 
 ## Les ADR
 
-Un ADR (Architecture Decision Record) consigne une décision qui dépasse un chantier, en dix lignes : contexte, décision, alternatives rejetées, conséquences. Il cite le chantier d’origine. On ne le modifie pas : une nouvelle décision le remplace par un nouvel ADR.
+Un ADR (Architecture Decision Record) consigne une règle qui s’impose aux chantiers suivants, avec son contexte, ses alternatives rejetées et ses conséquences. Il sert à ne pas défaire sans le savoir une décision dont on a oublié le pourquoi. Le [template](../reference/templates#adr) donne le format.
+
+### Le critère
+
+Une décision devient un ADR quand deux questions reçoivent un oui :
+
+1. Un autre chantier devra-t-il la respecter ?
+2. La défaire coûterait-elle plus qu’un chantier, ou rouvrirait-elle un débat déjà tranché ?
+
+Ne deviennent jamais des ADR : un choix d’implémentation interne, le traitement d’un point de revue, l’ordonnancement d’un EPIC, une convention mécanique sans alternative débattue (elle va dans le `CLAUDE.md`), une règle qu’un test d’architecture garde déjà et dont le pourquoi est évident.
+
+### Le moment
+
+L’ADR s’écrit **quand la décision se prend**, en général pendant `/atelier:plan`, jamais à la clôture pour cocher une case. L’entrée de `decisions.md` qui prend la décision porte la ligne `- Portée : projet, ADR NNNN`. Le planner signale les décisions candidates ; sur votre accord, `/atelier:plan` crée l’ADR avec `atelier adr new <slug> <titre>`.
+
+Le numéro est le plus grand trouvé dans le dossier des ADR et dans les dossiers `adr/` des chantiers, dans l’arbre courant et dans les branches connues, plus un. Un numéro n’est jamais réutilisé et aucun trou n’est comblé. L’ADR se cite par son numéro (« ADR 0014 »), jamais par son chemin.
+
+### Les états
+
+L’**emplacement** du fichier dit si l’ADR s’applique ; aucun statut n’est écrit dans le fichier.
+
+| État | Emplacement |
+|---|---|
+| Proposé | `adr/` du chantier qui le rédige |
+| Rejeté | `adr/rejected/` du chantier |
+| En vigueur | racine de `docs/adr/` |
+| Remplacé | `docs/adr/superseded/`, avec la ligne « Remplacée par : NNNN » |
+
+La racine de `docs/adr/` ne contient donc que des règles en vigueur.
+
+### L’acceptation
+
+Accepter un ADR est votre décision, comme la signature d’une spec. `/atelier:adr` est réservée à l’utilisateur :
+
+1. un contrôle de forme (`atelier adr accept NNNN --check`) ;
+2. la relecture du sous-agent `spec-critic` en mode ADR, avec la liste des ADR en vigueur ; ses points sont numérotés `AB1`… (bloquants) et `AD1`… (à discuter) ;
+3. votre « oui » explicite à « J’accepte l’ADR NNNN ? » ;
+4. le déplacement dans `docs/adr/`, la date d’acceptation, une entrée de trace dans `decisions.md`, puis le commit des chemins touchés.
+
+Pour rejeter, il n’y a ni relecture ni contrôle de forme : votre « oui » suffit, l’ADR va dans `adr/rejected/` et l’entrée de trace le consigne.
+
+Un ADR en vigueur ne s’amende pas. Un changement, même partiel, est un nouvel ADR qui réénonce toute la règle et porte « Remplace : NNNN » : à son acceptation, l’ancien passe dans `superseded/`.
+
+### Les règles de contenu
+
+- **Une seule décision** : un « et » qui joint deux décisions qu’on pourrait défaire séparément en fait deux ADR.
+- **Au moins deux options écartées**, dont le statu quo, chacune avec sa raison.
+- **Au moins une conséquence négative** acceptée.
+- La règle voulue s’écrit en « doit / ne doit jamais ».
+- **Moins de 1 500 mots**.
+- **Aucun contenu de chantier** : ni écart du code, ni plan d’action, ni liste de corrections. Ce qui n’est pas encore appliqué va dans les suites du bilan du chantier.
+
+La CLI ne contrôle que la forme (en-têtes, sections, longueur, numéro). Le fond relève de la relecture du `spec-critic` et de la revue.
+
+### Qui les lit
+
+`atelier adr list` donne les ADR en vigueur (numéro, titre, chemin). La liste est passée au `spec-critic` (avant signature), au `planner` et au `reviewer`, qui ouvrent ceux qui touchent au chantier. Ils signalent en point **bloquant** une spec ou un code qui contredit un ADR en vigueur sans le remplacer, et en point **à discuter** une décision de portée projet non marquée.
+
+### Les garde-fous
+
+- `/atelier:close` ne propose plus d’ADR : `atelier close-check` refuse la clôture tant qu’un ADR du chantier reste proposé, qu’une ligne de portée projet ne cite pas un ADR accepté ou rejeté, ou que deux fichiers portent le même numéro.
+- La garde d’écriture refuse à l’agent d’écrire, avec ses outils d’édition, un ADR en vigueur, remplacé ou rejeté ; le contrôle de fin de tour signale une telle modification faite par le shell.
+
+Ces protections sont des garde-fous contre l’oubli, pas une barrière : voir [Garanties et limites](../reference/limites#les-adr).

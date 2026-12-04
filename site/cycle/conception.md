@@ -10,13 +10,14 @@ Obligatoire pour `FEAT` et `REF`, recommandée pour les gros `TEC`, inutile pour
 /atelier:plan
 ```
 
-La commande confie la conception au sous-agent `planner` (lecture seule ; modèle et effort réglables, voir [Les sous-agents](../agent/modes)), qui lit la spec, le journal de décisions et le code concerné. La session présente sa proposition et dialogue avec vous :
+La commande confie la conception au sous-agent `planner` (lecture seule ; modèle et effort réglables, voir [Les sous-agents](../agent/modes)), qui lit la spec, le journal de décisions, les ADR en vigueur (`atelier adr list`) et le code concerné. La session présente sa proposition et dialogue avec vous :
 
 - **l’approche** recommandée, et s’il existe un vrai choix, deux ou trois options avec leurs compromis ;
 - **les fichiers et couches touchés** ;
 - **les tranches**, chacune livrable seule, avec les critères qu’elle couvre et leur décision TDD (oui ou non, avec une recommandation : c’est vous qui tranchez) ;
 - **les risques** et les zones critiques à relire ligne à ligne ;
-- **ce qui manque dans la spec**, si la conception révèle un trou (on l’amende plutôt que de le combler en silence).
+- **ce qui manque dans la spec**, si la conception révèle un trou (on l’amende plutôt que de le combler en silence) ;
+- **les décisions candidates à un ADR** : un choix de la conception qui s’imposera aux chantiers suivants. Sur votre accord, `/atelier:plan` crée l’ADR proposé (`atelier adr new`) et ajoute la ligne `- Portée : projet, ADR NNNN` à l’entrée de `decisions.md`. Vous l’acceptez ensuite avec `/atelier:adr`, avant la clôture (voir [Les ADR](../projet/pret-pour-ia#les-adr)).
 
 ## Votre rôle : challenger
 

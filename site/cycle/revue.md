@@ -35,7 +35,7 @@ Un EPIC sans l’option n’a pas de revue. Un EPIC à branche d’intégration 
 
 ## 2. Relecture indépendante
 
-Le sous-agent `reviewer` relit le diff **sans avoir participé à l’écriture du code**. Il ne modifie rien. Il vérifie :
+Le sous-agent `reviewer` relit le diff **sans avoir participé à l’écriture du code**. Il ne modifie rien. Il reçoit la liste des ADR en vigueur et ouvre ceux qui touchent au diff. Il vérifie :
 
 | Dimension | Exemples |
 |---|---|
@@ -44,7 +44,7 @@ Le sous-agent `reviewer` relit le diff **sans avoir participé à l’écriture 
 | Performance | Requêtes en boucle, lectures excessives, abonnements non nettoyés |
 | Accessibilité | Clavier, ARIA, contraste, textes localisés |
 | Maintenabilité | Conventions, duplication, code mort, sur-ingénierie, taille et rangement des fichiers (voir ci-dessous) |
-| Évolutivité | Frontières entre couches, couplages, choix difficiles à défaire |
+| Évolutivité | Frontières entre couches, couplages, choix difficiles à défaire, contradiction avec un ADR en vigueur (bloquante), décision de portée projet non marquée (à discuter) |
 | Pièges du code généré | API inventées, dépendances ajoutées, tests affaiblis |
 | Livraison | Commits portant l’identifiant du chantier, aucun fichier hors périmètre |
 

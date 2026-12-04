@@ -4,8 +4,8 @@ atelier est un **garde-fou contre l’oubli, pas une barrière**. Il empêche de
 
 ## Ce qu’atelier garantit
 
-- Les **outils d’édition** de l’agent ne peuvent pas écrire de code sans chantier signé, modifier des tests figés, écrire dans l’état d’atelier, modifier les champs réservés de la spec, ni modifier une spec signée sans trace datée dans « Amendements ». Voir [Garde d’écriture](./configuration#garde-d-ecriture).
-- Le **contrôle de fin de tour** repère, après coup, ce qui a échappé à la garde : du code modifié sans chantier signé, un test figé modifié, des contrôles rouges.
+- Les **outils d’édition** de l’agent ne peuvent pas écrire de code sans chantier signé, modifier des tests figés, écrire dans l’état d’atelier, modifier les champs réservés de la spec, ni modifier une spec signée sans trace datée dans « Amendements », ni écrire un ADR accepté, remplacé ou rejeté (seul `/atelier:adr` le fait). Voir [Garde d’écriture](./configuration#garde-d-ecriture).
+- Le **contrôle de fin de tour** repère, après coup, ce qui a échappé à la garde : du code modifié sans chantier signé, un test figé modifié, des contrôles rouges, un ADR accepté, remplacé ou rejeté modifié.
 - La **clôture** refuse un chantier dont du code a changé depuis la revue (commit, fusion, rebase), ou dont la spec a été amendée depuis.
 - Les **contrôles** ne sont pas relancés sur un état du code déjà vert : `atelier checks`, `close-check`, `set-status done` et le contrôle de fin de tour partagent ce résultat. L’état est une empreinte git de l’arbre de travail : un changement limité à un fichier ignoré, à la version de Node ou à l’environnement n’est pas vu, y compris à la clôture. `atelier checks --force` relance.
 - La **trace** (spec, décisions, revue, bilan, commits identifiés) reste dans git, quoi qu’il arrive au plugin.
@@ -20,7 +20,20 @@ Par le shell, un agent peut aussi :
 
 - supprimer `.claude/atelier.json`, ce qui désactive les hooks ;
 - écrire le débrayage dans `.atelier/bypass.json` ;
-- lancer `atelier sign` sans votre accord.
+- lancer `atelier sign` sans votre accord ;
+- lancer `atelier adr accept` ou `atelier adr reject` sans votre accord.
+
+### Les ADR
+
+La garde refuse les outils d’édition sur un ADR accepté, remplacé ou rejeté ; elle ne voit pas le shell. Le contrôle de fin de tour signale, sans jamais la défaire, une modification **non commitée** de ces ADR (ajout, changement, suppression, déplacement). Ce qu’ils ne voient pas :
+
+- une modification d’ADR faite par le shell **et commitée** dans le même tour : la fin de tour ne la voit plus, seule la revue de l’historique la voit ;
+- `atelier adr accept` ou `atelier adr reject` lancé par l’agent sans votre accord, comme `atelier sign`. Ce qui l’en dissuade : la consigne de `/atelier:adr`, qui exige votre « oui » explicite, et le commit des chemins touchés, visible dans l’historique et dans la PR ;
+- l’identité de celui qui accepte : le nom de l’entrée de trace dans `decisions.md` vient de `git config user.name`, et la date est celle du jour. **La trace atteste un engagement, pas une identité.**
+
+La fin de tour **signale** une modification non commitée, mais ne la défait jamais : l’agent vous la signale, la commite si elle vient de `/atelier:adr`, ou ignore le message. Tant que la modification n’est pas commitée, le message revient à chaque nouvel état de l’arbre de travail (il n’est pas dit une seule fois pour toutes), comme le message « code sans chantier signé ».
+
+La numérotation ne voit que les branches connues du dépôt local : une branche jamais poussée depuis un autre poste peut porter le même numéro, et la collision n’apparaît qu’à l’acceptation ou à la clôture.
 
 ### Le gel des tests précédents
 

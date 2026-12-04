@@ -74,13 +74,15 @@ Les commentaires `<!-- -->` donnent les questions à se poser pour chaque sectio
 
 Ajoutée par `/atelier:init` ; `atelier check-process` signale les lignes manquantes.
 
-Ci-dessous, les valeurs par défaut : `atelier template process` rend la section avec le `workItemsDir` et les conventions de branche et de commit déclarés dans la [configuration](./configuration.md), et c'est ce rendu que `/atelier:init` écrit et que `atelier check-process` compare.
+Ci-dessous, les valeurs par défaut : `atelier template process` rend la section avec le `workItemsDir`, l'`adrDir` et les conventions de branche et de commit déclarés dans la [configuration](./configuration.md), et c'est ce rendu que `/atelier:init` écrit et que `atelier check-process` compare.
 
 ````markdown
 <!--@include: ../../plugins/atelier/templates/process.md{1,}-->
 ````
 
 ## ADR
+
+Créé par `atelier adr new` dans le dossier `adr/` du chantier, sans statut écrit : l’emplacement du fichier dit s’il est proposé, en vigueur, remplacé ou rejeté (voir [Les ADR](../projet/pret-pour-ia#les-adr)).
 
 ````markdown
 <!--@include: ../../plugins/atelier/templates/adr.md{1,}-->
