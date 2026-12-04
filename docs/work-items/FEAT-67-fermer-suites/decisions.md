@@ -110,3 +110,8 @@ Une décision qui dépasse le chantier (choix de lib, convention, architecture) 
 - Contexte : revue 1 de la tranche 3 ; l'essai du heredoc ne contenait que des antislashs isolés. Refait par le reviewer, un antislash double ressort simple, réduit avant le shell (entre l'agent et l'outil), pas par le heredoc. L'entrée « le skill passe le texte par un heredoc `<<'EOF'`, sans repli » concluait donc trop vite que rien ne se perd.
 - Écarté : le repli par fichier du scratchpad, parce qu'il passerait par la même couche.
 - Conséquence : heredoc gardé ; le skill compare la troisième ligne affichée au texte de l'utilisateur et, si elle diffère, ne commite pas et lance `git restore <bilan>`.
+
+## 2026-12-04 : la règle « pas de fermeture sur la branche d'un SPIKE » reste dans le skill (RD17)
+- Contexte : revue du chantier ; le refus sur la branche par défaut est dans la commande (ADR 0002), celui sur la branche d'un SPIKE seulement dans le skill (RD14), qui lit `atelier status --json`.
+- Écarté : le refus dans la commande dans ce chantier, parce qu'il lui ferait résoudre le chantier actif (nouveau couplage) pour un cas sans usage réel, et que l'erreur reste visible : `atelier close-check` du SPIKE refuse le bilan étranger.
+- Conséquence : reporté en suite du bilan (déplacer le refus dans `atelier close-follow-up`, avec un test et un amendement).

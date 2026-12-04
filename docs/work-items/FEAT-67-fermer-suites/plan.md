@@ -2,7 +2,7 @@
 
 ## Approche
 <!-- 2 à 5 lignes : la solution retenue et pourquoi elle plutôt qu'une autre. -->
-Un seul lecteur des suites : `readFollowUpsSection` retient en plus, pour chaque suite, `line`, `lastLine` (dernière ligne de continuation ou de sous-élément) et `subIndent`. Une fonction pure `closeFollowUp(reportText, id, { kind, date, text })` insère la ligne par position dans le texte brut (fin de ligne voisine, fichier sans fin de ligne finale gardé ainsi) puis relit le résultat et refuse s'il ne ferme pas exactement la suite visée (AC-7). `closeRefusal(followUp, citing)` distingue les trois refus d'AC-5. La commande `atelier close-follow-up <ID>/Fn <done|dismissed>` lit le texte sur l'entrée standard (refus si terminal), fait tous ses contrôles du moins cher au plus cher, branche par défaut comprise (`defaultBranchOf`), puis écrit et affiche trois lignes stables : référence normalisée, chemin relatif, ligne écrite. Le skill passe le texte par un heredoc à délimiteur entre apostrophes.
+Un seul lecteur des suites : `readFollowUpsSection` retient en plus, pour chaque suite, `lastLine` (dernière ligne de continuation ou de sous-élément) et `subIndent`. Une fonction pure `closeFollowUp(reportText, id, { kind, date, text })` insère la ligne par position dans le texte brut (fin de ligne voisine, fichier sans fin de ligne finale gardé ainsi) puis relit le résultat et refuse s'il ne ferme pas exactement la suite visée (AC-7). `closeRefusal(followUp, citing)` distingue les trois refus d'AC-5. La commande `atelier close-follow-up <ID>/Fn <done|dismissed>` lit le texte sur l'entrée standard (refus si terminal), fait tous ses contrôles du moins cher au plus cher, branche par défaut comprise (`defaultBranchOf`), puis écrit et affiche trois lignes stables : référence normalisée, chemin relatif, ligne écrite. Le skill passe le texte par un heredoc à délimiteur entre apostrophes.
 
 Écarté : un repérage séparé des positions dans la fonction d'insertion (il dupliquerait les règles du lecteur et divergerait) ; un fichier temporaire écrit avec Write pour le texte (`hook-guard` intercepte Write), gardé comme repli si le heredoc perd des caractères (tranche 3).
 
@@ -34,7 +34,7 @@ Chaque tranche déclare son TDD : une tranche qui n'a rien à tester (doc, site,
 <!-- - risque : parade -->
 - Le skill retombe sur `echo` ou `printf` et réintroduit l'échappement : heredoc écrit tel quel dans le skill, relu ligne à ligne en tranche 3.
 - Le heredoc perd des antislashs dans cet environnement (constaté pendant le tri du 2026-12-02, cause non établie) : essai réel en tranche 3, repli prévu.
-- Commande bloquée sur un terminal (`readFileSync(0)`) : refus si `process.stdin.isTTY`, erreur de lecture traitée comme un texte vide.
+- Commande bloquée sur un terminal (`readFileSync(0)`) : refus si `isatty(0)`, erreur de lecture traitée comme un texte vide.
 - Faux refus de la contre-lecture (NFC, `trim`) : comparaison sur `normalize('NFC')` du texte nettoyé, testée.
 - Lignes modifiées hors de l'insertion (fins de ligne mélangées, BOM) : insertion par position, test octet pour octet du reste du fichier.
 - Conflit de fusion quand deux branches ferment des suites du même bilan au même endroit : accepté, conflit trivial.
