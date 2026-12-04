@@ -34,7 +34,15 @@ describe('status --json in an atelier project', () => {
     assert.equal(status.copyConfigured, null)
     assert.equal(status.companionProblem, null)
     assert.equal(status.ignoredCompanion, null)
-    assert.equal(status.workItem.directory, join(project, 'docs', 'work-items', 'FEAT-4-x'))
+    assert.equal(status.workItem.directory, join(project, 'docs', 'work-items', 'FEAT-4-x').replaceAll('\\', '/'))
+  })
+
+  it('donne le dossier des chantiers déclaré par workItemsDir, absolu et écrit avec des / [FEAT-52 AC-2]', () => {
+    const configDir = configDirectory()
+    const project = makeRepository()
+    writeFileSync(join(project, '.claude', 'atelier.json'), JSON.stringify({ workItemsDir: 'suivi/items' }))
+    const status = statusOf(project, configDir)
+    assert.equal(status.workItemsDirectory, join(project, 'suivi', 'items').replaceAll('\\', '/'))
   })
 
   it('nomme le compagnon enregistré pour son remote, qu’il ignore [FEAT-52 AC-4]', () => {

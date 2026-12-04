@@ -32,7 +32,7 @@ describe('finding the companion', () => {
     assert.equal(status.atelierRoot, companion)
     assert.equal(status.companionProblem, null)
     assert.equal(status.workItem.id, 'FEAT-1')
-    assert.equal(status.workItem.directory, join(companion, 'docs', 'work-items', 'FEAT-1-x'))
+    assert.equal(status.workItem.directory, join(companion, 'docs', 'work-items', 'FEAT-1-x').replaceAll('\\', '/'))
 
     const listed = inClient(project, configDir, 'list', '--json')
     assert.equal(listed.status, 0, listed.output)
@@ -57,7 +57,7 @@ describe('finding the companion', () => {
     assert.equal(status.mode, 'companion')
     assert.equal(status.codeRoot, worktree)
     assert.equal(status.atelierRoot, companion)
-    assert.equal(status.workItem.directory, join(companion, 'docs', 'work-items', 'FEAT-2-x'))
+    assert.equal(status.workItem.directory, join(companion, 'docs', 'work-items', 'FEAT-2-x').replaceAll('\\', '/'))
   })
 
   it('trouve le compagnon par un remote qui n’est pas celui suivi par la branche [FEAT-52 AC-3]', () => {
@@ -96,6 +96,14 @@ describe('finding the companion', () => {
     const nextId = inClient(project, configDir, 'next-id', 'FEAT')
     assert.equal(nextId.status, 1, nextId.output)
     assert.ok(nextId.stderr.includes(first) && nextId.stderr.includes(second), nextId.stderr)
+  })
+
+  it('donne le dossier des chantiers du compagnon, absolu et écrit avec des / [FEAT-52 AC-2]', () => {
+    const { configDir, companion, project } = registeredClient()
+    pointTo(project, 'FEAT-1')
+    const status = statusOf(project, configDir)
+    assert.equal(status.workItemsDirectory, join(companion, 'docs', 'work-items').replaceAll('\\', '/'))
+    assert.ok(!status.workItemsDirectory.includes('\\') && !status.workItem.directory.includes('\\'), JSON.stringify(status))
   })
 })
 
