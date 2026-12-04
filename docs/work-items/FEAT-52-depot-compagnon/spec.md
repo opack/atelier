@@ -12,7 +12,7 @@ rel_origin: FEAT-47/F4
 signed_by: Opack
 signed_at: 2026-12-02
 slice_tdd: yes
-tests_commit: 
+tests_commit: d601874
 slice: 8
 slice_base: 635ba0887bea8a21617e9435b6c944e5efb3d93c
 ---
@@ -195,3 +195,4 @@ Questions si manquant : qui peut lire / écrire quoi, et où l'autorisation est-
 - 2026-12-04 : tests rouverts (gel quitté : 0c137a4) : revue 1 tranche 8, RD32 et RD35 (a) : workItem.directory avec des barres obliques et champ workItemsDirectory dans status --json
 - 2026-12-04 : AC-2 précise que les chemins de `status --json` (`codeRoot`, `atelierRoot`, dossier du chantier actif et nouveau champ `workItemsDirectory`, dossier des chantiers) sont absolus et écrits avec des `/`, et AC-21 étend sa tolérance aux trois lignes des tests figés qui comparent le dossier du chantier (`companion-roots.test.mjs`, `next-step-companion.test.mjs`), parce que le dossier du chantier sortait avec des barres obliques inverses sous Windows, que les skills l'insèrent dans des commandes shell, et que les skills lisaient un `workItemsDir` que `status --json` ne donne pas (RD32 et RD35 de la revue 1 de la tranche 8, choix de Didier).
 - 2026-12-05 : AC-2 restreint l'écriture avec des `/` au dossier du chantier actif et au dossier des chantiers, sans `codeRoot` ni `atelierRoot`, qui gardent la forme de leur source, parce que les écrire aussi avec des `/` aurait retouché une dizaine de lignes de tests figés hors de la tolérance d'AC-21, alors que les skills n'insèrent dans leurs commandes que ces deux dossiers et citent les racines entre guillemets (RD32 de la revue 1 de la tranche 8, choix de Didier).
+- 2026-12-04 : tests regelés : d601874
