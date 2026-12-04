@@ -79,3 +79,22 @@ Traitement d'un point, la cellule commence par l'un de ces mots-clés : corrigé
 | Aucun | | |
 
 - Bilan de la revue : corrections de RD6 à RD10 vérifiées ; RD11 à reprendre dans la section « Suites » du bilan à la clôture.
+
+## Revue 1 : tranche 3 : 2026-12-04
+- Commit revu : 72861ed
+- Base : aef938f
+
+### Bloquant
+| Point | Fichier | Traitement |
+|---|---|---|
+| Aucun | | |
+
+### À discuter
+| Point | Fichier | Traitement |
+|---|---|---|
+| RD12. Un antislash double arrive simple dans le bilan, le journal affirme qu'aucun caractère ne se perd | `plugins/atelier/skills/follow-ups/SKILL.md:39` | corrigé (69561b6, 1aed7ca) : le skill compare la ligne écrite au texte avant de commiter, journal rectifié |
+| RD13. Une demande de fermeture déroule aussi la liste et récupère le remote deux fois | `plugins/atelier/skills/follow-ups/SKILL.md:14` | corrigé (69561b6) |
+| RD14. Aucun avertissement sur la fermeture depuis la branche d'un SPIKE, refusée à sa clôture | `plugins/atelier/skills/follow-ups/SKILL.md:47` | corrigé (69561b6) |
+| RD15. `plan.md` cite encore `README.md` après l'amendement d'AC-11 | `docs/work-items/FEAT-67-fermer-suites/plan.md:18` | corrigé (1aed7ca) |
+
+- Bilan de la revue : AC-8 à AC-11 couverts par revue du skill et `npm test` ; quatre points à discuter, tous corrigés.
