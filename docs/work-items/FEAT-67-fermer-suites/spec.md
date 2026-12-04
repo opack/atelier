@@ -9,7 +9,7 @@ created_at: 2026-12-03
 signed_by: Opack
 signed_at: 2026-12-03
 slice_tdd: yes
-tests_commit: 2220f36
+tests_commit: 
 slice: 2
 slice_base: f07ad10aaa6b7c1bb7fe423cf10d8c6f3137ab04
 ---
@@ -82,3 +82,4 @@ Questions si manquant : qui peut lire / écrire quoi, et où l'autorisation est-
 <!-- Après signature : une entrée datée par modification de la spec (date, quoi, pourquoi). -->
 - 2026-12-03 : le refus de fermer une suite sur la branche par défaut passe dans la commande (AC-6, sortie 1, message qui propose de créer une branche) ; le skill relaie ce refus (AC-9), parce que `bin/atelier` porte les règles d'atelier (ADR 0002) et qu'un skill ne détermine pas la branche par défaut de façon fiable (conception du plan).
 - 2026-12-03 : commentaire du modèle du §5 rétabli et AC-1 remis en élément de liste, sans changer le texte d'aucun critère, parce qu'une retouche de la relecture avait collé AC-1 dans le commentaire, laissé non refermé, qui masquait la suite de la spec (vu par `atelier check-plan`).
+- 2026-12-04 : tests rouverts (gel quitté : 2220f36) : retirer le cas AC-7 « <!-- » de la commande : un <!-- en milieu de ligne n'ouvre aucun commentaire, le cas est inatteignable ; AC-7 reste couvert par le test de la tranche 1
