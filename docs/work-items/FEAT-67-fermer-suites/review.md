@@ -62,3 +62,20 @@ Traitement d'un point, la cellule commence par l'un de ces mots-clés : corrigé
 | RD11. Troisième copie locale d'un « afficher puis sortir avec 1 » (`refuse`, `fail`) | `plugins/atelier/lib/cli/follow-ups.mjs:40` | reporté (suite du bilan : petit chantier REF, un `fail` partagé dans `lib/cli/common.mjs`, hors périmètre de FEAT-67) |
 
 - Bilan de la revue : aucun bloquant ; AC-1, AC-2, AC-5, AC-6 couverts, AC-7 par le test pur de la tranche 1 ; tests rouverts pour RD7.
+
+## Revue 2 : tranche 2 : 2026-12-04
+- Commit revu : 96ba264
+- Base : f07ad10
+- Corrections depuis la revue 1 : da8b4cc, 20fb621, 03f632d, 14539f9, 96ba264
+
+### Bloquant
+| Point | Fichier | Traitement |
+|---|---|---|
+| Aucun | | |
+
+### À discuter
+| Point | Fichier | Traitement |
+|---|---|---|
+| Aucun | | |
+
+- Bilan de la revue : corrections de RD6 à RD10 vérifiées ; RD11 à reprendre dans la section « Suites » du bilan à la clôture.
