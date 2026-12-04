@@ -18,7 +18,7 @@
 | **Revue** | Passage du sous-agent relecteur indépendant, relancé après chaque correction jusqu’à ce que chaque point ait un traitement ; consignée dans `review.md`. **Revue de tranche** : le diff de la tranche, ligne à ligne ; sa validation fait passer à la tranche suivante. **Revue du chantier** : après la dernière tranche, transversale. Obsolète dès que du code est commité ou la spec amendée après le commit revu. |
 | **Signature** | Validation humaine qu’une spec suffit pour lancer le chantier. |
 | **Spec** | Document qui décrit l’intention du chantier : quoi, pourquoi, comment on saura que c’est réussi. |
-| **Spike** | Exploration bornée dans le temps ; code jetable, livrable = une réponse. |
+| **Spike** | Exploration bornée dans le temps ; code jetable, retiré avant la clôture (le code n’est jamais fusionné, le chantier l’est) ; livrable = une réponse. |
 | **Suite** | Travail ou vérification laissé à faire par un chantier clos, `F1`, `F2`… dans la section « Suites » de son bilan ; citée `FIX-22/F1` depuis un autre chantier ([nomenclature](./nomenclature)). Ouverte ; en cours quand un chantier non abandonné la cite dans `rel_origin` ; fermée quand ce chantier est `done` dans la branche courante, ou par un sous-élément « faite » ou « écartée » daté ; `atelier follow-ups` liste celles qui restent. |
 | **Surapprentissage** | Implémentation qui fait passer les tests sans résoudre le problème (valeurs codées en dur, cas particuliers). |
 | **TDD** | Développement piloté par les tests : tests écrits, échoués et commités avant l’implémentation. Décidé chantier par chantier. |

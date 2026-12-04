@@ -2,7 +2,7 @@
 
 import { readFileSync } from 'node:fs'
 import { join } from 'node:path'
-import { bandLines } from '../band.mjs'
+import { bandFooter, bandLines } from '../band.mjs'
 import { toProjectRelativePath, FIXED_NAMES } from '../common.mjs'
 import { conventionsOf } from '../conventions.mjs'
 import { codeCommittedMatters, nextStep } from '../next-step.mjs'
@@ -26,7 +26,7 @@ export function commandStatus(options) {
   const projectRoot = findProjectRoot()
   const config = loadConfig(projectRoot)
   if (!config) {
-    console.log(options.includes('--band') ? '[]' : JSON.stringify({ installed: false }))
+    console.log(options.includes('--band') ? JSON.stringify({ lines: [], footer: '' }) : JSON.stringify({ installed: false }))
     return
   }
   const { branch, workItem, source, candidates } = activeWorkItem(projectRoot, config)
@@ -72,7 +72,8 @@ export function commandStatus(options) {
     return
   }
   if (options.includes('--band')) {
-    console.log(JSON.stringify(bandLines(summary)))
+    const lines = bandLines(summary)
+    console.log(JSON.stringify({ lines, footer: bandFooter(lines) }))
     return
   }
   console.log(formatStatus(summary, sliceState(workItem).model))
@@ -112,7 +113,7 @@ function formatStatus(summary, sliceModel) {
     const { reviewedCommit, reviewState: state, reviewProblems: problems = [] } = summary.workItem
     if (reviewedCommit) {
       lines.push(state === 'current'
-        ? `Revue : commit ${reviewedCommit.slice(0, 7)}, à jour (aucun code commité depuis)`
+        ? `Revue : commit ${reviewedCommit.slice(0, 7)}, à jour (aucun code à relire depuis)`
         : `Revue : commit ${reviewedCommit.slice(0, 7)}, obsolète\n${problems.map((problem) => `  - ${problem}`).join('\n')}`)
     }
     if (status !== 'signed' && status !== 'done' && specProblems.length) {
