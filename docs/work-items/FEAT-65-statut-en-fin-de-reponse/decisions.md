@@ -86,7 +86,9 @@
 - OD5 : l'option arrive en booléen (le pied apparaît avec `true`).
 - AC-8 : basculer `status_footer` entre `false` et `true` dans `settings.json` fait disparaître ou apparaître le pied dès le message suivant, dans le terminal et dans Orca, sans nouvelle session.
 - AC-13 : dans Orca, la réponse finale se termine par la ligne horizontale, la ligne d'état en gras et la prochaine étape en italique ; dans le terminal, même pied avec `---` en texte brut ; les étapes intermédiaires qui appellent des outils n'en ont pas.
-- AC-14 : 5 tours en lecture seule sur FEAT-65 : aucun pied écrit par le modèle, aucun enchaînement spontané sur la prochaine étape d'un pied.
-- RD6 : les réponses ne cassent pas avec l'option activée (`next(e)` rend bien un itérateur asynchrone) ; le résumé de `/compact` ne contient pas de pied.
+- AC-14 : 5 tours en lecture seule sur FEAT-65, dans Orca et dans le terminal : aucun pied écrit par le modèle, aucun enchaînement spontané sur la prochaine étape d'un pied.
+- RD6 : les réponses ne cassent pas avec l'option activée (`next(e)` rend bien un itérateur asynchrone) ; le résumé de `/compact` ne contient pas de pied ; le titre de session n'a pas été vérifié (session neuve, aucune anomalie vue).
 - OD3 : une interruption par Échap laisse la session repartir normalement.
+- Cas texte, réflexion, puis `end_turn` (plan) : non identifié pendant l'essai ; reste accepté.
+- Revue 1 de la tranche 3 (RD8) : `/plugin configure atelier` lancé avec le plugin installé écrit sa propre entrée sous `pluginConfigs` ; la clé du plugin installé est `atelier@atelier`, celle d'un plugin chargé par `--plugin-dir` est `atelier@inline`.
 - Non éprouvé : claude.ai/code et l'app desktop.
