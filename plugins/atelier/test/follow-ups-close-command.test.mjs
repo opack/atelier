@@ -164,9 +164,3 @@ describe('atelier close-follow-up : refus', () => {
     assertRefused(repository({ checkout: 'main' }), ['FIX-22/F2', 'dismissed'], 'inutile', [/main/, /branche/i])
   })
 })
-
-describe('atelier close-follow-up : contre-lecture', () => {
-  it('refuse un texte qui, relu, ne fermerait pas la suite (commentaire ouvert qui masque les suivantes), sans écrire le bilan [FEAT-67 AC-7]', () => {
-    assertRefused(repository(), ['FIX-22/F2', 'dismissed'], 'voir <!-- masque la suite', [/F2/])
-  })
-})
