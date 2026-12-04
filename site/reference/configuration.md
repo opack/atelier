@@ -74,6 +74,37 @@ Il se rafraîchit au démarrage de la session et après `/clear`, à la fin de c
 
 C’est un *mod* Claude Code (`hooks/band.mjs`, déclaré sous `modules` dans `hooks/hooks.json`). Il ne calcule rien lui-même : tout le contenu vient de `atelier status --band`.
 
+## Statut en fin de réponse
+
+Là où le bandeau n’est pas dessiné (Orca, sessions cloud), l’option `status_footer` reprend le bandeau d’état **à la fin de chaque réponse finale du fil principal** : un séparateur, la ligne d’état en gras, puis la prochaine étape en italique.
+
+```
+---
+
+**atelier** · **FEAT-35 Lister les chantiers** · tranche 2/5 · tests d’abord · feat/FEAT-35-lister  
+*Tests d’abord : écrire les tests, vérifier qu’ils échouent, les commiter (aucune implémentation) : /atelier:write-tests*
+```
+
+- **Option du plugin**, de type booléen, **désactivée par défaut**. Elle s’active par `/plugin configure atelier` (clé `status_footer`) et ne passe pas par `.claude/atelier.json`.
+- **Globale** : comme toute option du plugin, elle vaut pour tous vos projets et tous vos clients. Dans le CLI et dans l’app desktop en session locale, où le bandeau est déjà affiché, le pied le double : c’est accepté.
+- **À désactiver pour un usage scripté** (`claude -p`, hôte du SDK) : le pied fait partie de la réponse finale, et un script qui la lit le recevrait.
+- Dans un dépôt sans atelier, il n’y a pas de pied.
+- Un changement de l’option vaut dès le message suivant, sans nouvelle session.
+
+`/plugin configure atelier` écrit l’option dans `~/.claude/settings.json`. Pour l’activer sans `/plugin` (script d’installation d’une session cloud, Orca où `/plugin` n’existe pas), écrivez cet extrait vous-même :
+
+```json
+"pluginConfigs": {
+  "atelier@inline": {
+    "options": { "status_footer": true }
+  }
+}
+```
+
+`atelier@inline` est la clé constatée pour le plugin chargé par `claude --plugin-dir`.
+
+Le contenu vient de `atelier status --band` (champ `footer`), comme celui du bandeau. Voir [Garanties et limites](./limites#le-pied-de-reponse) pour la version de Claude Code et le rendu.
+
 ## `.claude/atelier.json`
 
 Créé par `/atelier:init`, puis modifié **par vous** : l’agent ne peut pas le changer avec ses outils d’édition.

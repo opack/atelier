@@ -36,6 +36,12 @@ Le [bandeau d’état](./configuration#bandeau-d-etat) est un *mod* : selon la d
 
 Les fils de Projet de claude.ai n’affichent pas les bandeaux des plugins, quelle que soit la version.
 
+### Le pied de réponse
+
+L’option `status_footer` (voir [Statut en fin de réponse](./configuration#statut-en-fin-de-reponse)) a été éprouvée en 2.1.334 de Claude Code. Aucun comportement n’est garanti avec une version plus ancienne, et atelier ne prévoit pas de repli.
+
+Son rendu est éprouvé dans le CLI et dans Orca : le gras et l’italique sont rendus dans les deux, le séparateur est une ligne horizontale dans Orca et reste `---` en texte brut dans le CLI. Le rendu sur claude.ai/code et dans l’app desktop n’est pas éprouvé.
+
 ### L’identité du signataire
 
 `atelier sign` renseigne `signed_by` avec `git config user.name`. La commande ne distingue pas l’humain de l’agent qui la lance. **La signature atteste un engagement, pas une identité.** Ce qui la garantit :
