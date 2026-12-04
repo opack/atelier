@@ -79,3 +79,14 @@
 ## 2026-12-03 — Tranche 2 : revue 1
 - RD6 : deux suppositions sur le vrai moteur sont ajoutées à l'essai de la tranche 3 dans `plan.md` : `next(e)` rend un itérateur asynchrone (le fil principal appelle `.next()`), et aucun appel interne du moteur passant par `turn.step` (compaction, titre) ne reçoit le pied. Écarté : `for await` ou `stream[Symbol.asyncIterator]()` par précaution, sans preuve d'un besoin (ADR 0011).
 - RD7 reporté : `.claude/atelier.json` recopie les `testPaths` par défaut parce que `test/**` n'est ancré qu'à la racine ; un FIX séparé fera valoir `test/**` à toute profondeur (ou rendra `testPaths` additif), puis retirera la copie.
+
+## 2026-12-03 — Tranche 3 : essai réel (AC-13, AC-14)
+- Conditions : Claude Code 2.1.334, plugin de la branche chargé par `claude --plugin-dir ./plugins/atelier` ; le plugin installé est désactivé pour ce seul worktree (`.claude/settings.local.json` : `"enabledPlugins": { "atelier@atelier": false }`, exclu de git par `.git/info/exclude`), car Didier l'utilise dans d'autres sessions. Dans Orca, `/plugin` n'existe pas : l'option se règle dans le terminal ou dans `settings.json`, et vaut ensuite dans les deux.
+- Réglages : `/plugin configure atelier` écrit dans `~/.claude/settings.json` `"pluginConfigs": { "atelier@inline": { "options": { "status_footer": true, … } } }`. La clé lue pour un plugin chargé par `--plugin-dir` est `atelier@inline` ; celle du plugin installé n'a pas été constatée.
+- OD5 : l'option arrive en booléen (le pied apparaît avec `true`).
+- AC-8 : basculer `status_footer` entre `false` et `true` dans `settings.json` fait disparaître ou apparaître le pied dès le message suivant, dans le terminal et dans Orca, sans nouvelle session.
+- AC-13 : dans Orca, la réponse finale se termine par la ligne horizontale, la ligne d'état en gras et la prochaine étape en italique ; dans le terminal, même pied avec `---` en texte brut ; les étapes intermédiaires qui appellent des outils n'en ont pas.
+- AC-14 : 5 tours en lecture seule sur FEAT-65 : aucun pied écrit par le modèle, aucun enchaînement spontané sur la prochaine étape d'un pied.
+- RD6 : les réponses ne cassent pas avec l'option activée (`next(e)` rend bien un itérateur asynchrone) ; le résumé de `/compact` ne contient pas de pied.
+- OD3 : une interruption par Échap laisse la session repartir normalement.
+- Non éprouvé : claude.ai/code et l'app desktop.
