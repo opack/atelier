@@ -98,3 +98,21 @@ Traitement d'un point, la cellule commence par l'un de ces mots-clés : corrigé
 | RD15. `plan.md` cite encore `README.md` après l'amendement d'AC-11 | `docs/work-items/FEAT-67-fermer-suites/plan.md:18` | corrigé (1aed7ca) |
 
 - Bilan de la revue : AC-8 à AC-11 couverts par revue du skill et `npm test` ; quatre points à discuter, tous corrigés.
+
+## Revue 2 : tranche 3 : 2026-12-04
+- Commit revu : 7f8be17
+- Base : aef938f
+- Corrections depuis la revue 1 : 69561b6, 1aed7ca, 7f8be17
+
+### Bloquant
+| Point | Fichier | Traitement |
+|---|---|---|
+| Aucun | | |
+
+### À discuter
+| Point | Fichier | Traitement |
+|---|---|---|
+| RD16. La comparaison de RD12 met face à face la ligne entière et le texte seul | `plugins/atelier/skills/follow-ups/SKILL.md:52` | corrigé (fae3bba) |
+
+- Bilan de la revue : corrections de RD12 à RD15 vérifiées.
+- Idée non retenue : sur un SPIKE signé, citer la suite dans `rel_origin` demande un amendement ; le skill pourrait le dire.
