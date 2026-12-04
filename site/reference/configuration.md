@@ -76,7 +76,7 @@ C’est un *mod* Claude Code (`hooks/band.mjs`, déclaré sous `modules` dans `h
 
 ## Statut en fin de réponse
 
-Là où le bandeau n’est pas dessiné (Orca, sessions cloud), l’option `status_footer` reprend le bandeau d’état **à la fin de chaque réponse finale du fil principal** : un séparateur, la ligne d’état en gras, puis la prochaine étape en italique.
+Là où le bandeau n’est pas dessiné (Orca, sessions cloud), l’option `status_footer` reprend le bandeau d’état **à la fin de chaque réponse finale du fil principal** : un séparateur, la ligne d’état (identifiant et avertissements en gras), puis la prochaine étape en italique.
 
 ```
 ---
@@ -90,18 +90,20 @@ Là où le bandeau n’est pas dessiné (Orca, sessions cloud), l’option `stat
 - **À désactiver pour un usage scripté** (`claude -p`, hôte du SDK) : le pied fait partie de la réponse finale, et un script qui la lit le recevrait.
 - Dans un dépôt sans atelier, il n’y a pas de pied.
 - Un changement de l’option vaut dès le message suivant, sans nouvelle session.
+- Quand le contrôle de fin de tour d’atelier bloque la fin du tour et la relance, la réponse bloquée garde son pied et la suivante reçoit le sien : deux pieds dans le même tour, c’est accepté.
+- Le pied fait partie de la réponse enregistrée : il reste dans l’historique et le modèle le relit (environ 300 caractères par réponse finale).
 
 `/plugin configure atelier` écrit l’option dans `~/.claude/settings.json`. Pour l’activer sans `/plugin` (script d’installation d’une session cloud, Orca où `/plugin` n’existe pas), écrivez cet extrait vous-même :
 
 ```json
 "pluginConfigs": {
-  "atelier@inline": {
+  "atelier@atelier": {
     "options": { "status_footer": true }
   }
 }
 ```
 
-`atelier@inline` est la clé constatée pour le plugin chargé par `claude --plugin-dir`.
+La clé est celle du plugin : `atelier@atelier` pour le plugin installé depuis la marketplace, `atelier@inline` pour un plugin chargé par `claude --plugin-dir`.
 
 Le contenu vient de `atelier status --band` (champ `footer`), comme celui du bandeau. Voir [Garanties et limites](./limites#le-pied-de-reponse) pour la version de Claude Code et le rendu.
 
