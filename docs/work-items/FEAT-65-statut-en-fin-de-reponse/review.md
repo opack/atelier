@@ -124,3 +124,20 @@ Traitement d'un point, la cellule commence par l'un de ces mots-clés : corrigé
 | Point | Fichier | Traitement |
 |---|---|---|
 | RD13. La phrase de RD12 ne couvre que le cas d'une entrée `atelier@atelier` déjà présente | `site/reference/configuration.md:106` | corrigé (1d60a24) |
+
+## Revue 4 : tranche 3 : 2026-12-04
+- Commit revu : 69b3e01
+- Base : be6a5e4 (slice_base)
+- Corrections depuis la revue 3 : 1d60a24 (RD13)
+
+### Bloquant
+| Point | Fichier | Traitement |
+|---|---|---|
+| Aucun | | |
+
+### À discuter
+| Point | Fichier | Traitement |
+|---|---|---|
+| Aucun | | |
+
+- Bilan de la revue : correction vérifiée, aucun nouveau point.
