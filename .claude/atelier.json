@@ -1,5 +1,16 @@
 {
   "decisionsDir": "docs/decisions",
+  "testPaths": [
+    "*.test.*",
+    "*.spec.*",
+    "*.snap",
+    "**/__tests__/**",
+    "**/__snapshots__/**",
+    "test/**",
+    "tests/**",
+    "e2e/**",
+    "plugins/atelier/test/**"
+  ],
   "checks": [
     { "name": "tests", "command": "npm test" }
   ],
