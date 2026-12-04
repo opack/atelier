@@ -67,3 +67,28 @@ Une décision qui dépasse le chantier (choix de lib, convention, architecture) 
 - Contexte : revue 1 de la tranche 1 (RD5) ; fermer une suite qui porte déjà une ligne de fermeture mal formée ajoute la ligne valide dessous.
 - Écarté : retirer ou corriger la ligne mal formée, parce que modifier une ligne existante est hors périmètre (§2).
 - Conséquence : la ligne valide l'emporte ; le skill `follow-ups` le mentionne en tranche 3.
+
+## 2026-12-04 : refus d'AC-5 avant `closeFollowUp`, par `closeRefusal` (OD1 traité)
+- Contexte : tranche 2 ; la contre-lecture refuse aussi une suite déjà fermée, mais avec un message qui accuse le texte.
+- Conséquence : `closeRefusal(followUp, citing)` donne le message de chacun des trois refus (genre et date de la fermeture ; chantier et `done_at` ; chantiers et branches, « ici » pour l'arbre courant, avec la sortie : abandonner le chantier ou retirer la référence de son `rel_origin`).
+
+## 2026-12-04 : `closeFollowUp` rend la ligne écrite
+- Contexte : la commande affiche la ligne écrite (troisième ligne de sa sortie).
+- Écarté : recomposer la ligne dans la commande, parce que cela dupliquerait le format de `closeFollowUp`.
+
+## 2026-12-04 : branche par défaut contrôlée avant l'index des chantiers
+- Contexte : ordre des contrôles de la commande, du moins cher au plus cher.
+- Conséquence : sur la branche par défaut, la commande refuse sans lire les autres branches.
+
+## 2026-12-04 : cas AC-7 `<!--` de la commande retiré des tests
+- Contexte : le test exigeait le refus de `voir <!-- masque la suite` ; un `<!--` en milieu de ligne n'ouvre aucun commentaire (lecteur d'atelier comme CommonMark), le bilan relu ferme bien la suite.
+- Écarté : refuser `<!--` dans le texte (amendement), parce que cette règle ne protège de rien.
+- Conséquence : la contre-lecture est inatteignable depuis la commande (un texte multi-ligne est refusé avant, AC-6) ; AC-7 reste couvert par le test de `closeFollowUp` de la tranche 1.
+
+## 2026-12-04 : points de surapprentissage de la tranche 2
+- OD5 corrigé : refus sans branche courante (HEAD détachée), message distinct de celui de la branche par défaut ; sans test (tests figés).
+- OD6 corrigé : refus d'un argument en trop, avant la lecture de l'entrée standard (le texte passe sur l'entrée standard, jamais en argument) ; sans test (tests figés).
+- OD8 corrigé : exemple de nom de branche retiré du refus sur la branche par défaut (il pouvait contredire `branchFormat`).
+- OD4 reporté : `assertRefused` prend un plantage de Node pour un refus (sortie 1, chemin dans la trace) ; à exiger l'absence de trace de pile à la prochaine réouverture des tests, avec des tests pour OD5 et OD6.
+- OD7 reporté : `closeRefusal` sans test pur (« (ici) » et sortie proposée non vérifiés) ; même réouverture.
+- OD9 écarté : un bilan qui n'est pas en UTF-8 serait réécrit au-delà de l'insertion (U+FFFD), parce qu'atelier écrit ses bilans en UTF-8 et que le diff du commit le montrerait.

@@ -158,7 +158,7 @@ const projection = ({ followUps, strayItems, looseLines, hasNone }) => JSON.stri
 // Closes the follow-up `id` of a report: adds the closing line `{ kind, date, text }` as a sub-item after
 // the last line of the follow-up, by position in the raw text (no other byte changes). The result is read
 // back and refused unless it closes exactly that follow-up with that text and changes nothing else.
-// Returns { report } or { error }.
+// Returns { report, line (the closing line written, without indentation or marker) } or { error }.
 export function closeFollowUp(reportText, id, { kind, date, text }) {
   const keyword = Object.hasOwn(FOLLOW_UPS.closures, kind) ? FOLLOW_UPS.closures[kind] : undefined
   const cleaned = String(text ?? '').trim()
@@ -176,7 +176,8 @@ export function closeFollowUp(reportText, id, { kind, date, text }) {
   if (!target) {
     return { error: `suite ${id} introuvable dans la section « ${FOLLOW_UPS.section} ».` }
   }
-  const newLine = `${target.subIndent}- ${keyword} ${FOLLOW_UPS.dateMarker} ${date} : ${cleaned}`
+  const line = `${keyword} ${FOLLOW_UPS.dateMarker} ${date} : ${cleaned}`
+  const newLine = `${target.subIndent}- ${line}`
   // Offset of the end of the target's last line, whose terminator the new line takes.
   let end = -1
   for (let line = 0; line <= target.lastLine; line++) {
@@ -200,7 +201,26 @@ export function closeFollowUp(reportText, id, { kind, date, text }) {
   if (projection(after) !== projection(expected)) {
     return { error: `le texte de fermeture changerait la lecture du bilan (retour à la ligne, titre ou suite dans le texte ?) : ${id} non fermée.` }
   }
-  return { report }
+  return { report, line }
+}
+
+// Why a follow-up cannot be closed by hand, in French, or null when it is open. `followUp`: { id (the
+// reference <ID>/F<n>), closure }; `citing`: [{ id, status, branches, doneAt }] (see followUpState).
+export function closeRefusal(followUp, citing) {
+  const { state, by } = followUpState(followUp, citing)
+  if (state === 'open') {
+    return null
+  }
+  if (followUp.closure) {
+    const { kind, date } = followUp.closure
+    return `${followUp.id} est déjà fermée : ${FOLLOW_UPS.closures[kind]} ${FOLLOW_UPS.dateMarker} ${date}.`
+  }
+  if (state === 'closed') {
+    const closer = citing.find((item) => item.status === 'done')
+    return `${followUp.id} est déjà fermée par ${closer.id} (done le ${closer.doneAt}).`
+  }
+  const names = by.map(({ id, branches }) => `${id} (${branches.length ? branches.join(', ') : 'ici'})`).join(', ')
+  return `${followUp.id} est en cours : citée par ${names}. Abandonne ce chantier ou retire la référence de son rel_origin pour l’écarter.`
 }
 
 // Why a report cannot close its work item, as a list (null: no report). Pure: the caller prefixes the
