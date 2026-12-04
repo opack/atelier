@@ -1,6 +1,6 @@
 import assert from 'node:assert/strict'
 import { describe, it } from 'node:test'
-import { closeFollowUp, parseFollowUps } from '../lib/follow-ups.mjs'
+import { closeFollowUp, closeRefusal, parseFollowUps } from '../lib/follow-ups.mjs'
 
 // Closing a follow-up: inserting the dated closing line in the text of its report, at its place, without
 // touching any other line, then reading the result back. Pure: the report text in, the new text out.
@@ -125,5 +125,40 @@ describe('fermer une suite : contre-lecture', () => {
     const result = close(before, 'F1', { text })
     assert.equal(result.error, undefined)
     assert.equal(result.report, insertedAfter(before, '- F1 : texte un\n', `  - écartée le ${DATE} : ${text}\n`))
+  })
+})
+
+describe('fermer une suite : refus', () => {
+  const open = { id: 'FIX-22/F2', closure: null }
+
+  it('ne refuse pas une suite ouverte, même citée par un chantier abandonné [FEAT-67 AC-5]', () => {
+    assert.equal(closeRefusal(open, []), null)
+    assert.equal(closeRefusal(open, [{ id: 'FEAT-53', status: 'abandoned', branches: [], doneAt: '' }]), null)
+  })
+
+  it('refuse une suite déjà fermée par une ligne de fermeture, avec son genre et sa date [FEAT-67 AC-5]', () => {
+    const message = closeRefusal({ ...open, closure: { kind: 'dismissed', date: '2026-11-21', text: 'inutile' } }, [])
+    assert.match(message, /FIX-22\/F2/)
+    assert.match(message, /écartée le 2026-11-21/)
+  })
+
+  it('refuse une suite fermée par un chantier done, avec ce chantier et son done_at [FEAT-67 AC-5]', () => {
+    const message = closeRefusal(open, [{ id: 'TEC-51', status: 'done', branches: [], doneAt: '2026-11-25' }])
+    assert.match(message, /TEC-51/)
+    assert.match(message, /2026-11-25/)
+  })
+
+  it('refuse une suite en cours, avec ses chantiers, leurs branches (« ici » pour l’arbre courant) et l’issue [FEAT-67 AC-5]', () => {
+    const one = closeRefusal(open, [{ id: 'FEAT-52', status: 'signed', branches: [], doneAt: '' }])
+    assert.match(one, /FEAT-52 \(ici\)/)
+    assert.match(one, /\bce chantier\b/)
+    assert.match(one, /rel_origin/)
+    const two = closeRefusal(open, [
+      { id: 'FEAT-52', status: 'signed', branches: [], doneAt: '' },
+      { id: 'FEAT-60', status: 'draft', branches: ['feat/FEAT-60-x'], doneAt: '' },
+    ])
+    assert.match(two, /FEAT-52 \(ici\), FEAT-60 \(feat\/FEAT-60-x\)/)
+    assert.match(two, /\bces chantiers\b/)
+    assert.match(two, /rel_origin/)
   })
 })

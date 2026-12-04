@@ -70,6 +70,7 @@ function assertRefused(directory, cliArguments, input, patterns, label = `${cliA
   const result = closeRun(directory, cliArguments, input)
   assert.equal(result.status, 1, `${label}\n${result.output}`)
   patterns.forEach((pattern) => assert.match(result.output, pattern, label))
+  assert.doesNotMatch(result.output, /^\s+at /m, `${label} : plantage au lieu d’un refus\n${result.output}`)
   assert.equal(reportOf(directory, 'FIX-22'), reportBefore, label)
   assert.equal(workingTree(directory), treeBefore, label)
 }
@@ -155,12 +156,22 @@ describe('atelier close-follow-up : refus', () => {
     for (const text of ['', '   \n', '\n\n']) {
       assertRefused(directory, ['FIX-22/F2', 'dismissed'], text, [/texte/i])
     }
-    for (const text of ['un\ndeux', 'un\r\ndeux', 'un\rdeux', 'un deux', 'un deux', 'un\n\ndeux\n']) {
+    for (const text of ['un\ndeux', 'un\r\ndeux', 'un\rdeux', 'un\u2028deux', 'un\u2029deux', 'un\n\ndeux\n']) {
       assertRefused(directory, ['FIX-22/F2', 'dismissed'], text, [/ligne/i])
     }
   })
 
   it('sur la branche par défaut, ne ferme rien et propose de créer une branche [FEAT-67 AC-6]', () => {
     assertRefused(repository({ checkout: 'main' }), ['FIX-22/F2', 'dismissed'], 'inutile', [/main/, /branche/i])
+  })
+
+  it('sans branche courante (HEAD détachée), ne ferme rien et propose de créer une branche [FEAT-67 AC-6]', () => {
+    const directory = repository()
+    git(directory, 'switch', '-q', '--detach')
+    assertRefused(directory, ['FIX-22/F2', 'dismissed'], 'inutile', [/FIX-22\/F2/, /branche/i])
+  })
+
+  it('refuse un texte passé en argument, sans lire l’entrée standard [FEAT-67 AC-6]', () => {
+    assertRefused(repository(), ['FIX-22/F2', 'dismissed', 'plus utile'], 'inutile', [/entrée standard/i, /argument/i])
   })
 })
