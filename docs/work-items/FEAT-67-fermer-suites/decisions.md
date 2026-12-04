@@ -92,3 +92,7 @@ Une décision qui dépasse le chantier (choix de lib, convention, architecture) 
 - OD4 reporté : `assertRefused` prend un plantage de Node pour un refus (sortie 1, chemin dans la trace) ; à exiger l'absence de trace de pile à la prochaine réouverture des tests, avec des tests pour OD5 et OD6.
 - OD7 reporté : `closeRefusal` sans test pur (« (ici) » et sortie proposée non vérifiés) ; même réouverture.
 - OD9 écarté : un bilan qui n'est pas en UTF-8 serait réécrit au-delà de l'insertion (U+FFFD), parce qu'atelier écrit ses bilans en UTF-8 et que le diff du commit le montrerait.
+
+## 2026-12-04 : OD4 à OD7 traités dans la tranche 2 (RD7)
+- Contexte : revue 1 de la tranche 2 ; la tranche 3 est « TDD : non », le report « à la prochaine réouverture » revenait à jamais.
+- Conséquence : tests rouverts et regelés (20fb621) : `assertRefused` refuse une trace de pile, refus HEAD détachée et argument en trop testés, test pur de `closeRefusal` ; le message « en cours » s'accorde au nombre de chantiers, possessif compris (« son » / « leur ») (RD10).

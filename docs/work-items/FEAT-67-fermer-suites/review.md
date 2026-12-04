@@ -41,3 +41,24 @@ Traitement d'un point, la cellule commence par l'un de ces mots-clés : corrigé
 | RD6. Commentaire de `readFollowUpsSection` non replié après le retrait de `line` | `plugins/atelier/lib/follow-ups.mjs:37` | reporté (tranche 2) : repli au passage dans un commit qui touche déjà ce fichier |
 
 - Bilan de la revue : corrections de RD1 à RD4 vérifiées, RD5 consigné ; aucun bloquant.
+
+## Revue 1 : tranche 2 : 2026-12-04
+- Commit revu : f73791f
+- Base : f07ad10
+
+### Bloquant
+| Point | Fichier | Traitement |
+|---|---|---|
+| Aucun | | |
+
+### À discuter
+| Point | Fichier | Traitement |
+|---|---|---|
+| RD6 (repris). Commentaire de `readFollowUpsSection` non replié après le retrait de `line` | `plugins/atelier/lib/follow-ups.mjs:37` | corrigé (14539f9), reporté de la tranche 1 |
+| RD7. Tests des refus reportés à une réouverture qui n'aurait pas lieu (OD4 à OD7), `assertRefused` qui accepte un plantage | `plugins/atelier/test/follow-ups-close-command.test.mjs:67` | test ajouté (20fb621) |
+| RD8. `process.stdin.isTTY` rend l'entrée standard non bloquante sous Unix | `plugins/atelier/lib/cli/follow-ups.mjs:47` | corrigé (14539f9) |
+| RD9. Règle des chantiers qui citent une suite recopiée dans la couche CLI | `plugins/atelier/lib/cli/follow-ups.mjs:111` | corrigé (14539f9) |
+| RD10. `rel_origin` en dur et « ce chantier » au singulier dans le refus « en cours » | `plugins/atelier/lib/follow-ups.mjs:223` | corrigé (14539f9) |
+| RD11. Troisième copie locale d'un « afficher puis sortir avec 1 » (`refuse`, `fail`) | `plugins/atelier/lib/cli/follow-ups.mjs:40` | reporté (suite du bilan : petit chantier REF, un `fail` partagé dans `lib/cli/common.mjs`, hors périmètre de FEAT-67) |
+
+- Bilan de la revue : aucun bloquant ; AC-1, AC-2, AC-5, AC-6 couverts, AC-7 par le test pur de la tranche 1 ; tests rouverts pour RD7.
