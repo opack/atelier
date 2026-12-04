@@ -2,12 +2,12 @@
 id: FEAT-69
 type: FEAT
 title: Bascule réglable sur la branche créée par /atelier:new
-status: draft
+status: signed
 tdd: yes
 branch: feat/FEAT-69-bascule-apres-new
 created_at: 2026-12-03
-signed_by:
-signed_at:
+signed_by: Opack
+signed_at: 2026-12-04
 ---
 
 # FEAT-69 Bascule réglable sur la branche créée par /atelier:new
