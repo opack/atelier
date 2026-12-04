@@ -17,7 +17,7 @@ Traitement d'un point, la cellule commence par l'un de ces mots-clés : corrigé
 ### À discuter
 | Point | Fichier | Traitement |
 |---|---|---|
-| RD1. La doc de `atelier status --band` décrit encore un tableau | `site/reference/commandes.md:31` | reporté (tranche 3) : `commandes.md` ajouté à la tranche 3 de `plan.md`, avec la doc du chantier |
+| RD1. La doc de `atelier status --band` décrit encore un tableau | `site/reference/commandes.md:31` | corrigé (9716bd7), reporté de la tranche 3 |
 | RD2. Deux cas FEAT-65 ajoutés dans un test de FEAT-44 | `plugins/atelier/test/band-mod.test.mjs:217-218` | exception acceptée (Opack) : les cas sont justes (l'ancien format est une sortie illisible au sens de FEAT-44 AC-10) ; rouvrir les tests figés pour une étiquette n'apporte rien |
 | RD3. Garde inutile dans `bandFooter` | `plugins/atelier/lib/band.mjs:70` | corrigé (c5477b9) |
 
@@ -73,3 +73,22 @@ Traitement d'un point, la cellule commence par l'un de ces mots-clés : corrigé
 | Aucun | | |
 
 - Bilan de la revue : corrections vérifiées, aucun nouveau point. RD7 reste à relier à un FIX réel (ou une suite `Fn` du bilan) avant la clôture.
+
+## Revue 1 : tranche 3 : 2026-12-04
+- Commit revu : 83698c9
+- Base : be6a5e4 (slice_base)
+
+### Bloquant
+| Point | Fichier | Traitement |
+|---|---|---|
+| Aucun | | |
+
+### À discuter
+| Point | Fichier | Traitement |
+|---|---|---|
+| RD8. L'extrait `pluginConfigs` documenté ne vaut pas pour les cas qu'il vise | `site/reference/configuration.md:94-104` | corrigé (93f2914) : clé du plugin installé constatée (`atelier@atelier`) et documentée |
+| RD9. L'essai consigné omet trois vérifications | `decisions.md:83-92` | corrigé (c87d44b) : client des 5 tours, titre de session non vérifié, cas réflexion non identifié |
+| RD10. « La ligne d'état en gras » est inexact | `site/reference/configuration.md:79` | corrigé (93f2914) |
+| RD11. Deux effets visibles du pied non documentés | `site/reference/configuration.md:88-92` | corrigé (93f2914) |
+
+- RD1 (revue 1 de la tranche 1), reporté à cette tranche, jugé réglé par la revue : traitement reporté sur sa ligne.
