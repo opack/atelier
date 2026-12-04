@@ -12,9 +12,9 @@ rel_origin: FEAT-47/F4
 signed_by: Opack
 signed_at: 2026-12-02
 slice_tdd: yes
-tests_commit: 8d77b6d
-slice: 6
-slice_base: 11b086b51ca34967cdc49e975bc2dac1e465e911
+tests_commit: 
+slice: 7
+slice_base: 7ad02cd7e59a0a663b464fdad98247ba31c4cc24
 ---
 
 # FEAT-52 Dépôt compagnon
