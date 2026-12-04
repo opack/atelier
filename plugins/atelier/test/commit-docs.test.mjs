@@ -343,3 +343,18 @@ describe('pushRemote', () => {
     assert.equal(pushRemote({ tracked: null, remotes: [] }), null)
   })
 })
+
+// ---------- OD46 (review 1 of slice 7): the advice given on a held index.lock ----------
+
+describe('commit-docs and a held index.lock', () => {
+  it('explique en français le verrou tenu par une autre opération git, invite à réessayer et à ne supprimer le verrou que sans autre session git [FEAT-52 AC-17]', () => {
+    const { configDir, companion, project } = companionClient()
+    editSpec(companion, 'FEAT-1')
+    writeFileSync(join(companion, '.git', 'index.lock'), '')
+    const run = commitDocs(project, configDir, 'FEAT-1', 'amend spec', specPathOf(companion, 'FEAT-1'))
+    assert.notEqual(run.status, 0, run.output)
+    assert.match(run.output, /verrouillé par une autre opération git/)
+    assert.match(run.output, /réessaie/)
+    assert.match(run.output, /ne supprime le verrou que si aucune autre session git n’est en cours/)
+  })
+})

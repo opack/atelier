@@ -1,8 +1,10 @@
 import assert from 'node:assert/strict'
 import { appendFileSync, readFileSync } from 'node:fs'
+import { writeFileSync } from 'node:fs'
 import { join } from 'node:path'
 import { describe, it } from 'node:test'
 import { parseFrontMatter } from '../lib/common.mjs'
+import { setFrontMatterValues } from '../lib/common.mjs'
 import { atelierRun, commit, commitFiles, git, headOf, makeRepository, pointTo, specData, workItemDirectoryOf, writeWorkItem } from './helpers.mjs'
 import { clientWithDecoys, companionRepository, configDirectory, hookIn, inClient, statusOf, writeRegistry } from './helpers-companion.mjs'
 
@@ -102,5 +104,81 @@ describe('review in an atelier project', () => {
     const data = specData(project, 'FEAT-3')
     assert.equal(data.reviewed_commit, headOf(project))
     assert.equal(data.reviewed_companion_commit, undefined)
+  })
+})
+
+// ---------- Slice 8: tests postponed from slice 6 (OD37) and the commit hint of set-reviewed (RD29) ----------
+
+// Writes the header `values` of FEAT-3 in the companion and commits it, as the skill would.
+function setCompanionHeader(companion, values) {
+  const text = readFileSync(specPathOf(companion), 'utf8')
+  writeFileSync(specPathOf(companion), setFrontMatterValues(text, values))
+  commitCompanion(companion, 'docs(work-items): [FEAT-3] header')
+}
+
+// The reviewable client, its review recorded by set-reviewed and committed in the companion.
+function reviewedClient() {
+  const client = reviewableClient()
+  const run = inClient(client.project, client.configDir, 'set-reviewed')
+  assert.equal(run.status, 0, run.output)
+  commitCompanion(client.companion, 'docs(work-items): [FEAT-3] review')
+  assert.equal(reviewStateOf(client.project, client.configDir), 'current', 'précondition : revue à jour')
+  return client
+}
+
+function closeRefused(project, configDir) {
+  const run = inClient(project, configDir, 'close-check')
+  assert.notEqual(run.status, 0, run.output)
+}
+
+describe('review in a companion: cases postponed from slice 6 (OD37)', () => {
+  it('la validation d’une tranche intermédiaire n’écrit ni reviewed_commit ni reviewed_companion_commit [FEAT-52 AC-15]', () => {
+    const { configDir, companion, project } = reviewableClient()
+    const plan = '# Plan : FEAT-3\n\n## Tranches\n1. Connexion — AC couverts : AC-1 — TDD : non\n2. Déconnexion — AC couverts : AC-2 — TDD : non\n'
+    writeFileSync(join(workItemDirectoryOf(companion, 'FEAT-3'), 'plan.md'), plan)
+    setCompanionHeader(companion, { slice: '1', slice_base: git(project, 'rev-parse', 'HEAD~1').trim() })
+    const run = inClient(project, configDir, 'set-reviewed')
+    assert.equal(run.status, 0, run.output)
+    const header = headerOf(companion)
+    assert.equal(header.slice, '2')
+    assert.equal(header.reviewed_commit, undefined)
+    assert.equal(header.reviewed_companion_commit, undefined)
+  })
+
+  it('une revue sans reviewed_companion_commit est périmée, et close-check la refuse [FEAT-52 AC-15]', () => {
+    const { configDir, companion, project } = reviewedClient()
+    const text = readFileSync(specPathOf(companion), 'utf8').replace(/^reviewed_companion_commit:.*\n/m, '')
+    writeFileSync(specPathOf(companion), text)
+    commitCompanion(companion, 'docs(work-items): [FEAT-3] drop field')
+    assert.equal(headerOf(companion).reviewed_companion_commit, undefined)
+    assert.equal(reviewStateOf(project, configDir), 'stale')
+    closeRefused(project, configDir)
+  })
+
+  it('une revue dont le commit du compagnon est introuvable est périmée, et close-check la refuse [FEAT-52 AC-15]', () => {
+    const { configDir, companion, project } = reviewedClient()
+    setCompanionHeader(companion, { reviewed_companion_commit: 'f'.repeat(40) })
+    assert.equal(reviewStateOf(project, configDir), 'stale')
+    closeRefused(project, configDir)
+  })
+
+  it('un amendement écrit dans le compagnon après la revue, pas encore commité, la rend périmée [FEAT-52 AC-15]', () => {
+    const { configDir, companion, project } = reviewedClient()
+    appendFileSync(specPathOf(companion), '- 2026-12-04 : critère ajouté, pas encore commité\n')
+    assert.equal(reviewStateOf(project, configDir), 'stale')
+    closeRefused(project, configDir)
+  })
+})
+
+describe('the commit hint of set-reviewed in a companion (RD29)', () => {
+  it('renvoie vers atelier commit-docs, jamais vers un sujet construit selon le commitFormat du client [FEAT-52 AC-14]', () => {
+    const { configDir, companion, project } = reviewableClient()
+    const configPath = join(companion, '.claude', 'atelier.json')
+    writeFileSync(configPath, JSON.stringify({ ...JSON.parse(readFileSync(configPath, 'utf8')), commitFormat: '<ID>: <description>' }))
+    commitCompanion(companion, 'chore: commitFormat du client')
+    const run = inClient(project, configDir, 'set-reviewed')
+    assert.equal(run.status, 0, run.output)
+    assert.match(run.output, /atelier commit-docs/)
+    assert.doesNotMatch(run.output, /FEAT-3: review/)
   })
 })
