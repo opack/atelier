@@ -2,12 +2,12 @@
 id: TEC-70
 type: TEC
 title: Documenter l'usage d'atelier avec un ADE
-status: draft
+status: signed
 tdd: no
 branch: tec/TEC-70-doc-orca
 created_at: 2026-12-04
-signed_by:
-signed_at:
+signed_by: Opack
+signed_at: 2026-12-04
 rel_depends_on: FEAT-69
 ---
 
