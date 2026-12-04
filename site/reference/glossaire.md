@@ -18,7 +18,7 @@
 | **Signature** | Validation humaine qu’une spec suffit pour lancer le chantier. |
 | **Spec** | Document qui décrit l’intention du chantier : quoi, pourquoi, comment on saura que c’est réussi. |
 | **Spike** | Exploration bornée dans le temps ; code jetable, retiré avant la clôture (le code n’est jamais fusionné, le chantier l’est) ; livrable = une réponse. |
-| **Suite** | Travail ou vérification laissé à faire par un chantier clos, `F1`, `F2`… dans la section « Suites » de son bilan ; citée `FIX-22/F1` depuis un autre chantier ([nomenclature](./nomenclature)). Ouverte ; en cours quand un chantier non abandonné la cite dans `rel_origin` ; fermée quand ce chantier est `done` dans la branche courante, ou par un sous-élément « faite » ou « écartée » daté ; `atelier follow-ups` liste celles qui restent. |
+| **Suite** | Travail ou vérification laissé à faire par un chantier clos, `F1`, `F2`… dans la section « Suites » de son bilan ; citée `FIX-22/F1` depuis un autre chantier ([nomenclature](./nomenclature)). Ouverte ; en cours quand un chantier non abandonné la cite dans `rel_origin` ; fermée quand ce chantier est `done` dans la branche courante, ou par un sous-élément « faite » ou « écartée » daté, écrit à la main ou par `/atelier:follow-ups` (« écarte FIX-22/F1 : raison ») ; `atelier follow-ups` liste celles qui restent. |
 | **Surapprentissage** | Implémentation qui fait passer les tests sans résoudre le problème (valeurs codées en dur, cas particuliers). |
 | **TDD** | Développement piloté par les tests : tests écrits, échoués et commités avant l’implémentation. Décidé chantier par chantier. |
 | **Test de caractérisation** | Test qui fige le comportement actuel d’un code avant de le restructurer. |
