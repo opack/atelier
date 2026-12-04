@@ -8,10 +8,11 @@ branch: feat/FEAT-67-fermer-suites
 created_at: 2026-12-03
 signed_by: Opack
 signed_at: 2026-12-03
-slice_tdd: no
+slice_tdd: 
 tests_commit: 
-slice: 3
-slice_base: aef938fd63f7ea6c31f12ab0154114ea28d40ac1
+slice: chantier
+slice_base: e4a76214c2926e5898c1d3ba3548b32ed344ba69
+last_slice: 3
 ---
 
 # FEAT-67 Fermer une suite depuis /atelier:follow-ups
