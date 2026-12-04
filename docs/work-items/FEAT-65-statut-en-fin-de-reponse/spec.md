@@ -2,7 +2,7 @@
 id: FEAT-65
 type: FEAT
 title: Statut du chantier en fin de réponse
-status: signed
+status: done
 tdd: yes
 branch: feat/FEAT-65-statut-en-fin-de-reponse
 created_at: 2026-12-03
@@ -14,6 +14,7 @@ slice: chantier
 slice_base: 549676152867c635cbc1f25e90038b161f0fa888
 last_slice: 3
 reviewed_commit: 19221dc14a4c14633bc4487a8644ae2ab6510bca
+done_at: 2026-12-04
 ---
 
 # FEAT-65 Statut du chantier en fin de réponse
