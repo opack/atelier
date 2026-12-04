@@ -92,3 +92,20 @@ Traitement d'un point, la cellule commence par l'un de ces mots-clés : corrigé
 | RD11. Deux effets visibles du pied non documentés | `site/reference/configuration.md:88-92` | corrigé (93f2914) |
 
 - RD1 (revue 1 de la tranche 1), reporté à cette tranche, jugé réglé par la revue : traitement reporté sur sa ligne.
+
+## Revue 2 : tranche 3 : 2026-12-04
+- Commit revu : 0dd5877
+- Base : be6a5e4 (slice_base)
+- Corrections depuis la revue 1 : 93f2914 (RD8, RD10, RD11), c87d44b (RD8, RD9)
+
+### Bloquant
+| Point | Fichier | Traitement |
+|---|---|---|
+| Aucun | | |
+
+### À discuter
+| Point | Fichier | Traitement |
+|---|---|---|
+| RD12. Recopier l'extrait tel quel peut écraser les options déjà réglées du plugin installé | `site/reference/configuration.md:94-102` | corrigé (52c1c3f) |
+
+- Idée retenue : « la ligne d'état en gras » dans le compte rendu de l'essai, précisé (81c02ad).
