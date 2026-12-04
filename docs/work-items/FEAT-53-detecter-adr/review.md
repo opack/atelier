@@ -332,3 +332,22 @@ Idées du reviewer : `nextAdrNumber` sur une ligne longue ; les deux lots du niv
 | RD40. README : la liste des refus de la clôture enchaîne deux « ou si » et omet l'ADR mal nommé (correction de RD37) | README.md | corrigé (e8acacf) |
 
 - Bilan de la revue : aucun bloquant ; RD37 et RD38 vérifiés contre le code, sans régression ; RD40 corrigé sur l'accord de Didier.
+
+## Revue 1 : tranche 9 : 2026-12-04
+- Commit revu : f45f02d
+- Base : 0d6e9c0 (slice_base)
+
+### Bloquant
+| Point | Fichier | Traitement |
+|---|---|---|
+| Aucun | | |
+
+### À discuter
+| Point | Fichier | Traitement |
+|---|---|---|
+| RD41. La page de clôture renvoie à /atelier:review même quand seuls des ADR bloquent | site/cycle/cloture.md | corrigé (1457220) |
+| RD42. La limite sur les numéros d'ADR en double promet une détection à l'acceptation ou à la clôture que le code ne garantit pas | site/reference/limites.md | corrigé (1457220, 1a97092 pour l'ADR 0014 proposé) ; renumérotation d'un ADR en vigueur en double : suite au bilan (Didier, 2026-12-04) |
+| RD43. Les lignes adr et close-check de commandes.md omettent des refus réels de la CLI | site/reference/commandes.md | corrigé (1457220) |
+| RD44. Petites imprécisions de rédaction (nom NNNN-slug, ADR rejetés, liste réservée, historique de /atelier:close) | site/projet/pret-pour-ia.md | corrigé (1457220) |
+
+- Bilan de la revue : aucun bloquant ; RD41 à RD44 corrigés sur l'accord de Didier.

@@ -166,3 +166,6 @@ Une décision qui dépasse le chantier (choix de lib, convention, architecture) 
 
 ## 2026-12-04 : implémentation de la tranche 9 (site)
 - Pas de section « Mise à jour vers 0.19 » dans `site/reference/configuration.md` : AC-17 exige que le site ne cite plus le dossier ni la clé d’avant, et aucun projet réel n’a de migration à faire (ADR 0011). Option écartée : une section de migration sur le modèle de 0.11, qui aurait demandé d’amender AC-17. Validé par Didier.
+
+## 2026-12-04 : revue 1 de la tranche 9 (RD41 à RD44)
+- RD42 : la phrase sur les collisions de numéros est corrigée dans le site et dans l'ADR 0014 proposé, encore libre avant son acceptation en tranche 10. Suite au bilan : aucune procédure ne permet de renuméroter un ADR en vigueur en double, qui bloque alors toute clôture (la garde refuse à l'agent de le renommer).
