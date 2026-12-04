@@ -96,3 +96,12 @@ Une décision qui dépasse le chantier (choix de lib, convention, architecture) 
 ## 2026-12-04 : OD4 à OD7 traités dans la tranche 2 (RD7)
 - Contexte : revue 1 de la tranche 2 ; la tranche 3 est « TDD : non », le report « à la prochaine réouverture » revenait à jamais.
 - Conséquence : tests rouverts et regelés (20fb621) : `assertRefused` refuse une trace de pile, refus HEAD détachée et argument en trop testés, test pur de `closeRefusal` ; le message « en cours » s'accorde au nombre de chantiers, possessif compris (« son » / « leur ») (RD10).
+
+## 2026-12-04 : le skill passe le texte par un heredoc `<<'EOF'`, sans repli
+- Contexte : tranche 3, essai réel dans un dépôt jetable, par l'outil Bash, avec un texte qui contient `\b`, `\d`, des backticks, `$HOME`, `"$(id)"` et une apostrophe : la ligne écrite dans le bilan les contient tels quels (vérifié octet pour octet).
+- Écarté : le repli par fichier du scratchpad lu par `<`, parce que l'essai n'a perdu aucun caractère ; la perte du tri du 2026-12-02 venait de la rédaction, pas du harnais.
+- Conséquence : autre délimiteur entre apostrophes (`FIN_TEXTE`) si le texte contient une ligne `EOF`.
+
+## 2026-12-04 : une demande sans référence `<ID>/Fn` explicite renvoie à la liste
+- Contexte : tranche 3, AC-9.
+- Écarté : proposer une fermeture déduite de la demande, parce que la spec exige une référence explicite.

@@ -1,9 +1,9 @@
 ---
-description: Liste les suites ouvertes et en cours des bilans de chantiers clos, filtrées selon une demande en langage naturel.
-argument-hint: "[demande : « les suites de FIX-22 », « ce qui parle de tests », « celles en cours »…]"
+description: Liste les suites ouvertes et en cours des bilans de chantiers clos, filtrées selon une demande en langage naturel, ou ferme une suite (faite ou écartée) en écrivant la fermeture dans le bilan d'origine.
+argument-hint: "[demande : « les suites de FIX-22 », « ce qui parle de tests », « celles en cours », « écarte TEC-1/F2 : plus d'actualité », « FIX-25/F1 est faite par la CI »…]"
 ---
 
-# Lister les suites
+# Lister et fermer les suites
 
 > La commande `atelier` est fournie par le plugin. Si elle est introuvable, utilise `node "${CLAUDE_PLUGIN_ROOT}/bin/atelier"`. Elle est de la plomberie lancée par toi : l'utilisateur ne tape pas la CLI.
 
@@ -19,10 +19,39 @@ Puis lance `atelier follow-ups --json` **sans `2>&1`** : sortie d'erreur et sort
 
 ## 2. Filtrer selon la demande
 
-Filtre toi-même le tableau selon la demande : un sujet (mot présent dans le texte de la suite), un chantier d'origine (`FIX-22`), un état (ouverte ou en cours). Sans demande, montre tout. Une demande que ces filtres ne savent pas traduire (par auteur, par date…) : dis ce qui ne se filtre pas, et ne l'approche pas par un autre critère.
+Filtre toi-même le tableau selon la demande : un sujet (mot présent dans le texte de la suite), un chantier d'origine (`FIX-22`), un état (ouverte ou en cours). Sans demande, montre tout. Une demande de fermeture ne se filtre pas : elle se traite au §4. Une demande que ces filtres ne savent pas traduire (par auteur, par date…) : dis ce qui ne se filtre pas, et ne l'approche pas par un autre critère.
 
 ## 3. Présenter
 
-Pour chaque suite : son identifiant complet `<ID>/Fn` (par exemple `FIX-22/F1`), son texte, son état en français (« ouverte » ou « en cours »), la date de clôture du chantier d'origine et, pour une suite en cours, les chantiers qui la traitent (ici ou sur quelles branches). Sans suite, dis-le. Par défaut, la commande liste et s'arrête là : elle ne demande pas de choisir et ne lance rien.
+Pour chaque suite : son identifiant complet `<ID>/Fn` (par exemple `FIX-22/F1`), son texte, son état en français (« ouverte » ou « en cours »), la date de clôture du chantier d'origine et, pour une suite en cours, les chantiers qui la traitent (ici ou sur quelles branches). Sans suite, dis-le. Sans demande de fermeture, la commande liste et s'arrête là : elle ne demande pas de choisir et ne lance rien.
 
 Seulement si l'utilisateur dit vouloir traiter une suite, propose `/atelier:new` pour un nouveau chantier avec `rel_origin: <ID>/Fn` (par exemple `rel_origin: FIX-22/F1`) : la suite se ferme alors automatiquement quand ce chantier est `done`. Une suite en cours est déjà traitée par le chantier indiqué : dis-le si l'utilisateur la retient.
+
+## 4. Fermer une suite
+
+Seulement si la demande ferme une ou plusieurs suites (« écarte TEC-1/F2 : plus d'actualité », « FIX-25/F1 est faite par la CI du site »). Reconnais pour chacune la référence `<ID>/Fn`, le genre (faite : `done` ; écartée : `dismissed`) et le texte (le constat ou la raison, sur une seule ligne).
+
+- **Pas de référence `<ID>/Fn` explicite** (« écarte les suites sur les tests ») : ne ferme rien. Montre les suites qui correspondent (§1 à §3) et dis que la fermeture demande la référence exacte.
+- **Texte ou genre manquant** : demande-le, c'est ta seule question, et ne lance rien avant la réponse.
+- Récupère le remote comme au §1 (fetch sans bloquer en cas d'échec), une fois pour toute la demande.
+- **Plusieurs suites** : une à une ; un refus n'arrête pas les autres, rapporte-le à la fin avec les fermetures réussies.
+
+Pour chaque suite, passe le texte à la commande **par l'entrée standard**, dans un heredoc dont le délimiteur est entre apostrophes (le shell n'interprète alors rien : backticks, `$`, antislash et apostrophes du texte restent tels quels) ; jamais `echo` ni `printf`, jamais le texte en argument :
+
+```bash
+atelier close-follow-up <ID>/Fn <done|dismissed> <<'EOF'
+le texte, tel que l'utilisateur le donne
+EOF
+```
+
+Si le texte contient une ligne `EOF`, prends un autre délimiteur entre apostrophes (`<<'FIN_TEXTE'`). La commande écrit la fermeture dans le bilan d'origine, sans commiter, et affiche trois lignes : la référence normalisée, le chemin du bilan (relatif à la racine du projet) et la ligne écrite. Un refus (suite déjà fermée ou en cours, bilan modifié, texte invalide…) sort en erreur : relaie son message. Sur la branche par défaut, elle refuse et propose de créer une branche : relaie-le et propose d'en créer une avant de recommencer. Une ligne de fermeture mal formée déjà présente sous la suite reste en place : la ligne valide ajoutée l'emporte.
+
+Puis commite le seul bilan, avec la référence et le chemin affichés par la commande, un commit par suite :
+
+```bash
+atelier conventions commit docs work-items <ID> 'close <ID>/Fn' | git commit -F - -- <bilan>
+```
+
+Si le commit échoue, rapporte le message et indique `git restore <bilan>` pour défaire l'écriture.
+
+Après chaque commit, montre la ligne écrite et le hash du commit, indique `git revert <hash>` pour l'annuler, et dis que la fermeture ne vaut, ailleurs que sur la branche courante, qu'une fois cette branche fusionnée.
