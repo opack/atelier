@@ -152,3 +152,20 @@ Traitement d'un point, la cellule commence par l'un de ces mots-clés : corrigé
 | RD20. `plan.md` cite encore le champ `line` retiré et `process.stdin.isTTY` remplacé | `docs/work-items/FEAT-67-fermer-suites/plan.md:5` | corrigé (b227abb) |
 
 - Bilan de la revue : aucun bloquant ; AC-1 à AC-11 couverts ; RD11 et RD17 à reprendre en suites du bilan.
+
+## Revue 2 : chantier : 2026-12-04
+- Commit revu : be6f60b
+- Base : 3550d81
+- Corrections depuis la revue 1 : b1bdc1f, b227abb
+
+### Bloquant
+| Point | Fichier | Traitement |
+|---|---|---|
+| Aucun | | |
+
+### À discuter
+| Point | Fichier | Traitement |
+|---|---|---|
+| Aucun | | |
+
+- Bilan de la revue : corrections de RD17, RD19 et RD20 vérifiées ; aucun point ouvert.

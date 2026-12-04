@@ -13,6 +13,7 @@ tests_commit:
 slice: chantier
 slice_base: e4a76214c2926e5898c1d3ba3548b32ed344ba69
 last_slice: 3
+reviewed_commit: be6f60b85f6ce1f0568f6fd6de90284da10ed19a
 ---
 
 # FEAT-67 Fermer une suite depuis /atelier:follow-ups
