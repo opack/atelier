@@ -1,9 +1,10 @@
 import assert from 'node:assert/strict'
 import { spawn } from 'node:child_process'
-import { appendFileSync, chmodSync, mkdirSync, writeFileSync } from 'node:fs'
+import { appendFileSync, chmodSync, existsSync, mkdirSync, readFileSync, writeFileSync } from 'node:fs'
 import { createServer } from 'node:http'
 import { basename, join } from 'node:path'
 import { describe, it } from 'node:test'
+import { pushRemote } from '../lib/commit-docs.mjs'
 import { atelierBin, commit, git, headOf, makeRepository, pointTo, temporaryDirectory, workItemDirectoryOf, writeWorkItem } from './helpers.mjs'
 import { atelierWithEnv, clientWithDecoys, companionRepository, configDirectory, writeRegistry } from './helpers-companion.mjs'
 
@@ -272,5 +273,73 @@ describe('commit-docs pushes the companion', () => {
     } finally {
       server.close()
     }
+  })
+})
+
+// A stand-in for ssh, as a command line: it appends its arguments to `log` and fails, as a server
+// that refuses the key does.
+function sshRecorder() {
+  const directory = temporaryDirectory('atelier-ssh-')
+  const script = join(directory, 'ssh.mjs').replaceAll('\\', '/')
+  const log = join(directory, 'calls.log').replaceAll('\\', '/')
+  writeFileSync(script, "import { appendFileSync } from 'node:fs'\nappendFileSync(process.argv[2], process.argv.slice(3).join(' ') + '\\n')\nprocess.exit(1)\n")
+  return { command: `"${process.execPath.replaceAll('\\', '/')}" "${script}" "${log}"`, calls: () => (existsSync(log) ? readFileSync(log, 'utf8') : '') }
+}
+
+describe('commit-docs pushes the companion over ssh', () => {
+  it('garde la core.sshCommand du compagnon et y ajoute BatchMode=yes [FEAT-52 AC-18]', async () => {
+    const recorder = sshRecorder()
+    const { configDir, companion, project } = companionClient({ remotes: { origin: 'ssh://forge-client.example/equipe/compagnon.git' } })
+    git(companion, 'config', 'core.sshCommand', recorder.command)
+    editSpec(companion, 'FEAT-1')
+    const run = await commitDocsAsync(project, configDir, ['FEAT-1', 'amend spec', specPathOf(companion, 'FEAT-1')])
+    assert.equal(run.status, 0, run.output)
+    assert.match(recorder.calls(), /forge-client\.example/, `la commande ssh du compagnon n’a pas servi\n${run.output}`)
+    assert.match(recorder.calls(), /BatchMode=yes/)
+    assert.match(run.output, /push|pouss/i)
+  })
+
+  it('laisse la GIT_SSH_COMMAND de l’utilisateur passer avant tout [FEAT-52 AC-18]', () => {
+    const recorder = sshRecorder()
+    const { configDir, companion, project } = companionClient({ remotes: { origin: 'ssh://forge-client.example/equipe/compagnon.git' } })
+    git(companion, 'config', 'core.sshCommand', 'ssh -i cle-inexistante')
+    editSpec(companion, 'FEAT-1')
+    const run = atelierWithEnv(project, { CLAUDE_CONFIG_DIR: configDir, ...GIT_ENV, GIT_SSH_COMMAND: recorder.command }, 'commit-docs', 'FEAT-1', 'amend spec', specPathOf(companion, 'FEAT-1'))
+    assert.equal(run.status, 0, run.output)
+    assert.match(recorder.calls(), /forge-client\.example/, `la GIT_SSH_COMMAND de l’utilisateur n’a pas servi\n${run.output}`)
+  })
+})
+
+describe('commit-docs, cases without a push or without a change', () => {
+  it('en HEAD détaché, commite et avertit que rien n’est poussé [FEAT-52 AC-18]', () => {
+    const remote = bareRemote()
+    const { configDir, companion, project } = companionClient({ remotes: { origin: remote } })
+    git(companion, 'switch', '-q', '--detach')
+    editSpec(companion, 'FEAT-1')
+    const run = commitDocs(project, configDir, 'FEAT-1', 'amend spec', specPathOf(companion, 'FEAT-1'))
+    assert.equal(run.status, 0, run.output)
+    assert.equal(subjectOf(companion), 'docs(work-items): [FEAT-1] amend spec')
+    assert.match(run.output, /push|pouss/i, `aucun avertissement\n${run.output}`)
+    assert.equal(git(remote, 'for-each-ref').trim(), '', 'rien poussé')
+  })
+
+  it('dit clairement qu’il n’y a rien à commiter quand les fichiers nommés n’ont pas changé [FEAT-52 AC-17]', () => {
+    const { configDir, companion, project } = companionClient()
+    const companionHead = headOf(companion)
+    const run = commitDocs(project, configDir, 'FEAT-1', 'amend spec', specPathOf(companion, 'FEAT-1'))
+    assert.notEqual(run.status, 0, run.output)
+    assert.match(run.output, /rien à commiter/i)
+    assert.equal(headOf(companion), companionHead)
+  })
+})
+
+describe('pushRemote', () => {
+  it('choisit le remote suivi, sinon origin, sinon l’unique remote, sinon aucun [FEAT-52 AC-18]', () => {
+    assert.equal(pushRemote({ tracked: 'perso', remotes: ['origin', 'perso'] }), 'perso')
+    assert.equal(pushRemote({ tracked: 'https://forge.example/x.git', remotes: ['origin', 'perso'] }), 'origin')
+    assert.equal(pushRemote({ tracked: null, remotes: ['origin', 'perso'] }), 'origin')
+    assert.equal(pushRemote({ tracked: null, remotes: ['sauvegarde'] }), 'sauvegarde')
+    assert.equal(pushRemote({ tracked: null, remotes: ['perso', 'sauvegarde'] }), null)
+    assert.equal(pushRemote({ tracked: null, remotes: [] }), null)
   })
 })
