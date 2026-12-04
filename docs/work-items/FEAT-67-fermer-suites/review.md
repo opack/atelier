@@ -116,3 +116,20 @@ Traitement d'un point, la cellule commence par l'un de ces mots-clés : corrigé
 
 - Bilan de la revue : corrections de RD12 à RD15 vérifiées.
 - Idée non retenue : sur un SPIKE signé, citer la suite dans `rel_origin` demande un amendement ; le skill pourrait le dire.
+
+## Revue 3 : tranche 3 : 2026-12-04
+- Commit revu : d42a709
+- Base : aef938f
+- Corrections depuis la revue 2 : fae3bba, d42a709
+
+### Bloquant
+| Point | Fichier | Traitement |
+|---|---|---|
+| Aucun | | |
+
+### À discuter
+| Point | Fichier | Traitement |
+|---|---|---|
+| Aucun | | |
+
+- Bilan de la revue : correction de RD16 vérifiée ; aucun point ouvert.
