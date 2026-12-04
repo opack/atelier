@@ -141,3 +141,19 @@ Traitement d'un point, la cellule commence par l'un de ces mots-clés : corrigé
 | Aucun | | |
 
 - Bilan de la revue : correction vérifiée, aucun nouveau point.
+
+## Revue 1 : chantier : 2026-12-04
+- Commit revu : 812854c
+- Base : 3550d81 (merge-base avec main)
+
+### Bloquant
+| Point | Fichier | Traitement |
+|---|---|---|
+| Aucun | | |
+
+### À discuter
+| Point | Fichier | Traitement |
+|---|---|---|
+| Aucun | | |
+
+- Bilan de la revue : contrat `{ lines, footer }` cohérent entre CLI, mod, types et documentation ; tous les AC couverts (AC-13 et AC-14 par l'essai, à reprendre dans le bilan) ; écarts consignés. Avant la clôture : relier RD7 à un FIX réel ou à une suite du bilan.
