@@ -12,7 +12,7 @@ rel_origin: FEAT-47/F4
 signed_by: Opack
 signed_at: 2026-12-02
 slice_tdd: yes
-tests_commit: 0b5d643
+tests_commit: 
 slice: 7
 slice_base: 7ad02cd7e59a0a663b464fdad98247ba31c4cc24
 ---
@@ -190,3 +190,4 @@ Questions si manquant : qui peut lire / écrire quoi, et où l'autorisation est-
 - 2026-12-03 : tests regelés : cb732f4
 - 2026-12-03 : démarrage de session avec un `.claude/settings.local.json` versionné par le dépôt du projet : copie configurée dès que `.atelier/` est exclu, rappel de `/add-dir` au lieu de `/atelier:init` (RD22 de la tranche 4 et 5D1, choix de Didier ; RD25 de la revue 1 de la tranche 5).
 - 2026-12-03 : clôture d'un SPIKE en compagnon : aucune PR dans le projet, `close-check` juge la livraison sur le seul dépôt du projet (sans y appliquer les dossiers du compagnon) et accepte un SPIKE sans commit dans le projet (AC-26 ajouté, AC-23 complété), parce que le contrôle de livraison du SPIKE (FIX-54) appliquait au dépôt du client les dossiers du compagnon et refusait un SPIKE de pure recherche (RD28 de la revue 1 de la tranche 6, choix de Didier ; correction et tests en tranche 8).
+- 2026-12-04 : tests rouverts (gel quitté : 0b5d643) : OD44 de la tranche 7 : tests du push par ssh (OB5), du HEAD détaché (OD40), du message « rien à commiter » (OD43) et unitaire de pushRemote
