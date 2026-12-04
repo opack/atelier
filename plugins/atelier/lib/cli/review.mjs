@@ -129,7 +129,7 @@ export function commandSetReviewed() {
     console.error(`Revue non enregistrée : ${refusal}`)
     process.exit(2)
   }
-  const { values, message } = setReviewedUpdate(workItem, git(projectRoot, ['rev-parse', 'HEAD']), commitFormat.template)
+  const { values, message } = setReviewedUpdate(workItem, git(projectRoot, ['rev-parse', 'HEAD']), commitFormat.template, config.mode === 'companion')
   // In a companion, the commit of the documents at the time of the review is recorded next to it.
   const companionValues = config.mode === 'companion' && values.reviewed_commit ? { reviewed_companion_commit: git(atelierRoot, ['rev-parse', 'HEAD']) } : {}
   updateSpec(projectRoot, config, { ...values, ...companionValues })

@@ -95,11 +95,15 @@ export function setReviewedRefusal({ workItem, uncommittedCode, specUncommitted,
 // What `atelier set-reviewed` writes at `head` (full hash), and what it says. A validated slice
 // review moves to the next slice, or to the review of the whole work item after the last one;
 // the review of the whole work item, or of a work item with a single slice, records
-// `reviewed_commit`. The commit subject it suggests follows `commitFormat` (valid template, or null).
-export function setReviewedUpdate(workItem, head, commitFormat = DEFAULT_CONFIG.commitFormat) {
+// `reviewed_commit`. The commit subject it suggests follows `commitFormat` (valid template, or null); in a companion, `atelier commit-docs` is suggested instead.
+export function setReviewedUpdate(workItem, head, commitFormat = DEFAULT_CONFIG.commitFormat, companion = false) {
   const { model, slice, sliceCount } = sliceState(workItem)
   const commitHint = (label) => {
     const description = `review ${label}`.trimEnd()
+    // In a companion, the CLI builds the subject itself, whatever the commitFormat of the client.
+    if (companion) {
+      return `Commite la spec et ${FIXED_NAMES.review} : atelier commit-docs ${workItem.id} '${description}' <chemin de la spec> <chemin de ${FIXED_NAMES.review}>`
+    }
     const built = buildCommitSubject(commitFormat, { prefix: FIXED_NAMES.commitPrefix, scope: FIXED_NAMES.commitScope, id: workItem.id, description })
     return `Commite la spec et ${FIXED_NAMES.review} : ${built.value ?? description}`
   }

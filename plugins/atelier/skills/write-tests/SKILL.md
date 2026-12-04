@@ -7,7 +7,9 @@ argument-hint: "[raison, pour rouvrir des tests figés]"
 
 > La commande `atelier` est fournie par le plugin. Si elle est introuvable, utilise `node "${CLAUDE_PLUGIN_ROOT}/bin/atelier"`.
 >
-> Sujets de commit : `atelier conventions commit <prefix> <scope> <ID> '<description>'` les construit selon la convention du projet (`commitFormat`) ; ne compose jamais un sujet toi-même. Passe-le à git par l'entrée standard, sans interprétation par le shell : `atelier conventions commit … | git commit -F -`, la description entre apostrophes (une apostrophe s'y écrit `'\''`). Si la commande sort en erreur, git n'enregistre rien (message vide) : rapporte son message. Les commits de documents prennent le prefix `docs` et le scope `work-items`.
+> `<dossier du chantier>` : le `workItem.directory` (chemin absolu) de `atelier status --json`, jamais un chemin relatif au dossier courant ; `<atelierRoot>` : son `atelierRoot`. Pour un chantier neuf (`/atelier:new`) : `<atelierRoot>/<workItemsDir>/<ID>-<slug>`.
+>
+> Sujets de commit de code : `atelier conventions commit <prefix> <scope> <ID> '<description>'` les construit selon la convention du projet (`commitFormat`) ; ne compose jamais un sujet toi-même. Passe-le à git par l'entrée standard, sans interprétation par le shell : `atelier conventions commit … | git commit -F -`, la description entre apostrophes (une apostrophe s'y écrit `'\''`). Si la commande sort en erreur, git n'enregistre rien (message vide) : rapporte son message. Les documents d'un chantier ne se commitent jamais ainsi : `atelier commit-docs <ID> '<description>' <fichier du chantier>…` construit le sujet, commite les seuls fichiers nommés (chemins complets, au dossier du chantier) là où ils vivent (projet ou compagnon) et, en compagnon, les pousse ; rapporte son message s'il sort en erreur.
 
 Arguments reçus : `$ARGUMENTS`
 
@@ -23,12 +25,12 @@ Arguments reçus : `$ARGUMENTS`
 Rouvrir des tests figés :
 1. Demande la raison, sauf si elle est dans les arguments ou déjà donnée dans la conversation.
 2. `atelier reopen-tests <raison>` : vide `tests_commit` s'il est renseigné et ajoute à la spec l'entrée « tests rouverts (gel quitté : <hash>) : <raison> ». Elle refuse une deuxième réouverture avant le regel (« tests déjà rouverts »).
-3. Commite aussitôt la spec seule : `git add <dossier du chantier>/spec.md` puis `atelier conventions commit docs work-items <ID> 'reopen tests' | git commit -F - -- <dossier du chantier>/spec.md`.
+3. Commite aussitôt la spec seule : `atelier commit-docs <ID> 'reopen tests' <dossier du chantier>/spec.md`.
 4. Va à l'étape 1, en ne traitant que ce que la raison justifie.
 
 Puis :
 - Repère le framework de tests et les conventions du projet : emplacement, nommage, utilitaires de test existants. La commande de tests est dans `.claude/atelier.json`.
-- Si en cours de route le TDD s'avère inadapté (ex. rendu purement visuel), ne contourne pas : propose à l'utilisateur `atelier set-tdd yes|no <raison>`, tracé dans la spec. C'est sa décision. Dans un chantier en tranches, elle ne change que la tranche courante ; elle est refusée si les tests de la tranche sont figés, et `no` l'est pendant une réouverture. Corrige aussi `plan.md` en parallèle (« TDD : … » de la tranche), avec une entrée dans `decisions.md`. Après la commande, commite aussitôt la spec seule, description `set tdd`.
+- Si en cours de route le TDD s'avère inadapté (ex. rendu purement visuel), ne contourne pas : propose à l'utilisateur `atelier set-tdd yes|no <raison>`, tracé dans la spec. C'est sa décision. Dans un chantier en tranches, elle ne change que la tranche courante ; elle est refusée si les tests de la tranche sont figés, et `no` l'est pendant une réouverture. Corrige aussi `plan.md` en parallèle (« TDD : … » de la tranche), avec une entrée dans `decisions.md`. Après la commande, commite aussitôt la spec seule : `atelier commit-docs <ID> 'set tdd' <dossier du chantier>/spec.md`.
 
 ## Tests de la tranche seulement
 
@@ -83,7 +85,7 @@ Les tests sont la spécification exécutable du chantier. **Arrête-toi et deman
 Seulement quand l'utilisateur s'en déclare satisfait :
 1. Commite **les tests seuls**, prefix `test`, scope du domaine testé, description `add failing tests for AC-1..AC-n` (les `AC` de la tranche ; `add characterization tests` pour un REF ; après une réouverture, une description de ce qui change, ex. `cover AC-4 empty budget`).
 2. Fige-les : `atelier freeze-tests`. La commande refuse s'il reste des tests non commités, si le dernier commit ne contient pas de test, si une ligne d'un test d'une tranche précédente a été modifiée ou supprimée sans réouverture, un simple déplacement à l'identique étant accepté (elle liste les fichiers et leurs premières lignes non retrouvées : présente-les à l'utilisateur, qui décide de `/atelier:amend` et / ou `/atelier:write-tests <raison>` ; pas d'option pour passer outre), ou si le début de la tranche (`slice_base`) n'est plus un ancêtre de `HEAD` (seul l'utilisateur corrige ce champ). Après une réouverture, elle ajoute à la spec l'entrée « tests regelés : <hash> ».
-3. La commande écrit `tests_commit` dans la spec (au premier gel, aussi `slice: 1`, et l'entrée de regel le cas échéant) : commite aussitôt la spec seule, à chaque gel, description `freeze tests`. Rien de ce qu'écrit la commande ne reste non commité.
+3. La commande écrit `tests_commit` dans la spec (au premier gel, aussi `slice: 1`, et l'entrée de regel le cas échéant) : commite aussitôt la spec seule, à chaque gel : `atelier commit-docs <ID> 'freeze tests' <dossier du chantier>/spec.md`. Rien de ce qu'écrit la commande ne reste non commité.
 4. Indique la suite : `/atelier:build` (la tranche en cours). Conseille de repartir d'un contexte propre : les tests et le plan portent la mémoire.
 
 Une fois figés, les tests ne sont plus modifiables par l'agent jusqu'à la prochaine réouverture par cette commande.

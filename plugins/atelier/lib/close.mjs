@@ -73,9 +73,11 @@ export function withoutRevertedToBase(workItem, files, netFiles) {
 // the ADR folder). `delivery` = { currentBranch, declaredBranch, otherDeclaring (ids of the other
 // work items declaring the current branch), files (net diff from the base), base (full hash),
 // atHead (the base is HEAD: no commit of its own), error (why the base or the diff is unknown, or
-// null) }; `paths` = { workItemDirectory, decisionsDir, config }.
+// null) }; `paths` = { workItemDirectory, decisionsDir, config }; in a companion (`config.mode`), the documents
+// are not in the project: neither its folders nor the lack of commit of its own exempt or refuse anything.
 // Code and tests are to be removed by a commit; the other files become a follow-up of the report.
 export function spikeDeliveryProblems(delivery, { workItemDirectory, decisionsDir, config }) {
+  const companion = config.mode === 'companion'
   const { currentBranch, declaredBranch, otherDeclaring = [], files = [], base = null, atHead = false, error = null } = delivery
   const short = base ? base.slice(0, 7) : base
   const own = 'un SPIKE se clôt sur sa propre branche'
@@ -88,10 +90,12 @@ export function spikeDeliveryProblems(delivery, { workItemDirectory, decisionsDi
   if (error) {
     return [`Base du SPIKE inutilisable : ${error}`]
   }
-  if (atHead) {
+  // In a companion the documents live elsewhere: the project holds only code, the diff of the project may well be empty.
+  if (atHead && !companion) {
     return [`Le SPIKE n’a aucun commit propre depuis la base ${short} (HEAD y est) : ${own}, sinon son diff net est vide et ne prouve rien.`]
   }
-  const inside = (file) => [workItemDirectory, decisionsDir].some((folder) => file.startsWith(`${folder}/`))
+  // In a companion, no document of the work item is in the project: every file of its diff is judged.
+  const inside = (file) => !companion && [workItemDirectory, decisionsDir].some((folder) => file.startsWith(`${folder}/`))
   const outside = files.filter((file) => !inside(file))
   const nonCode = nonCodePaths(config)
   const ignoreCase = Boolean(config.ignoreCase)

@@ -16,7 +16,7 @@ import { defaultBranchOf, netDiffOf } from './integration.mjs'
 import { readSpecHeaders } from './pointer.mjs'
 import { workItemIndex, isEpic, needsIndex } from './relations.mjs'
 import { reviewFacts } from './review.mjs'
-import { updateSpec } from './spec.mjs'
+import { shownSpecPath, updateSpec } from './spec.mjs'
 
 // ---------- Close commands ----------
 
@@ -133,7 +133,7 @@ export function commandSetStatus([status]) {
   const open = status === 'abandoned' && isEpic(workItem) ? openChildren(workItemIndex(projectRoot, config), workItem.id) : []
   const values = status === 'done' ? { status, done_at: today() } : { status }
   const { specPath } = updateSpec(projectRoot, config, values)
-  console.log(toProjectRelativePath(atelierRootOf(projectRoot, config), specPath))
+  console.log(shownSpecPath(projectRoot, config, specPath))
   if (open.length) {
     const lines = open.map((child) => `- ${child.id} (${child.status ?? `sur ${child.branches.join(', ')}`})`)
     console.log(`Enfants encore ouverts de ${workItem.id}, à clore ou abandonner un par un :\n${lines.join('\n')}`)

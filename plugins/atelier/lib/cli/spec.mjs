@@ -18,6 +18,12 @@ export function updateSpec(projectRoot, config, values) {
   return { workItem, specPath }
 }
 
+// The path of the spec as the commands show it: relative to the atelier root, absolute in a companion
+// (the documents are outside the project, where the agent works).
+export function shownSpecPath(projectRoot, config, specPath) {
+  return config.mode === 'companion' ? specPath : toProjectRelativePath(atelierRootOf(projectRoot, config), specPath)
+}
+
 export function appendAmendment(specPath, entry) {
   writeFileSync(specPath, appendAmendmentEntry(readFileSync(specPath, 'utf8'), entry))
 }
@@ -67,5 +73,5 @@ export function commandSign() {
     signed_by: gitUserName(projectRoot),
     signed_at: today(),
   })
-  console.log(toProjectRelativePath(atelierRootOf(projectRoot, config), specPath))
+  console.log(shownSpecPath(projectRoot, config, specPath))
 }
