@@ -13,6 +13,8 @@ Une suite est un travail ou une vérification laissé à faire par un chantier c
 
 ## 1. Récupérer les suites
 
+Une demande de fermeture qui donne une référence `<ID>/Fn` va directement au §4, sans liste ; le fetch du §4 reste unique pour toute la demande.
+
 Si le dépôt a un remote (`git remote`), lance d'abord `GIT_TERMINAL_PROMPT=0 git fetch --all --prune --quiet` : l'état « en cours » et les chantiers qui traitent une suite viennent aussi des branches distantes. Un échec (réseau, droits) se signale en une ligne et ne bloque pas. Sans remote, ne lance pas de fetch et ne dis rien.
 
 Puis lance `atelier follow-ups --json` **sans `2>&1`** : sortie d'erreur et sortie standard ne se mélangent pas. Tu obtiens un tableau d'objets `id`, `origin`, `text`, `state` (`open` ou `in-progress`), `closedAt` et `by` (les chantiers qui la traitent, avec « ici » ou leurs branches). En cas d'échec, relaie le message et arrête-toi.
@@ -35,8 +37,9 @@ Seulement si la demande ferme une ou plusieurs suites (« écarte TEC-1/F2 : plu
 - **Texte ou genre manquant** : demande-le, c'est ta seule question, et ne lance rien avant la réponse.
 - Récupère le remote comme au §1 (fetch sans bloquer en cas d'échec), une fois pour toute la demande.
 - **Plusieurs suites** : une à une ; un refus n'arrête pas les autres, rapporte-le à la fin avec les fermetures réussies.
+- **Branche d'un SPIKE** : la fermeture d'une suite d'un autre chantier y serait refusée à la clôture du SPIKE (le bilan est hors du dossier du SPIKE). Si la branche courante est celle d'un SPIKE (`atelier status --json` : type du chantier), ne ferme pas : propose une autre branche, ou de citer la suite dans le `rel_origin: <ID>/Fn` du SPIKE.
 
-Pour chaque suite, passe le texte à la commande **par l'entrée standard**, dans un heredoc dont le délimiteur est entre apostrophes (le shell n'interprète alors rien : backticks, `$`, antislash et apostrophes du texte restent tels quels) ; jamais `echo` ni `printf`, jamais le texte en argument :
+Pour chaque suite, passe le texte à la commande **par l'entrée standard**, dans un heredoc dont le délimiteur est entre apostrophes (le shell n'interprète alors rien : backticks, `$`, antislash et apostrophes ne sont pas traités par lui) ; jamais `echo` ni `printf`, jamais le texte en argument :
 
 ```bash
 atelier close-follow-up <ID>/Fn <done|dismissed> <<'EOF'
@@ -45,6 +48,8 @@ EOF
 ```
 
 Si le texte contient une ligne `EOF`, prends un autre délimiteur entre apostrophes (`<<'FIN_TEXTE'`). La commande écrit la fermeture dans le bilan d'origine, sans commiter, et affiche trois lignes : la référence normalisée, le chemin du bilan (relatif à la racine du projet) et la ligne écrite. Un refus (suite déjà fermée ou en cours, bilan modifié, texte invalide…) sort en erreur : relaie son message. Sur la branche par défaut, elle refuse et propose de créer une branche : relaie-le et propose d'en créer une avant de recommencer. Une ligne de fermeture mal formée déjà présente sous la suite reste en place : la ligne valide ajoutée l'emporte.
+
+Avant de commiter, compare la ligne écrite (troisième ligne affichée) au texte donné par l'utilisateur : un antislash double peut arriver simple, la réduction ayant lieu avant le shell (entre l'agent et l'outil), hors de portée du heredoc. Si elle diffère, ne commite pas : lance `git restore <bilan>` et dis-le à l'utilisateur, avec la différence.
 
 Puis commite le seul bilan, avec la référence et le chemin affichés par la commande, un commit par suite :
 
