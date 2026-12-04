@@ -2,7 +2,7 @@
 id: FEAT-67
 type: FEAT
 title: Fermer une suite depuis /atelier:follow-ups
-status: signed
+status: done
 tdd: yes
 branch: feat/FEAT-67-fermer-suites
 created_at: 2026-12-03
@@ -14,6 +14,7 @@ slice: chantier
 slice_base: e4a76214c2926e5898c1d3ba3548b32ed344ba69
 last_slice: 3
 reviewed_commit: be6f60b85f6ce1f0568f6fd6de90284da10ed19a
+done_at: 2026-12-04
 ---
 
 # FEAT-67 Fermer une suite depuis /atelier:follow-ups
