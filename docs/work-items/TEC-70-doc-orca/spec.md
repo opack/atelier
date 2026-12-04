@@ -3,7 +3,7 @@ id: TEC-70
 type: TEC
 title: Documenter l'usage d'atelier avec Orca
 status: draft
-tdd:                 # yes | no : décision humaine, obligatoire avant signature
+tdd: no
 branch: tec/TEC-70-doc-orca
 created_at: 2026-12-04
 signed_by:
