@@ -3,8 +3,9 @@
 
 import { existsSync, readFileSync, writeFileSync } from 'node:fs'
 import { join } from 'node:path'
+import { isatty } from 'node:tty'
 import { FIXED_NAMES, toProjectRelativePath } from '../common.mjs'
-import { closeFollowUp, closeRefusal, followUpJson, followUpLines, openFollowUps, parseFollowUps } from '../follow-ups.mjs'
+import { citersOf, closeFollowUp, closeRefusal, followUpJson, followUpLines, openFollowUps, parseFollowUps } from '../follow-ups.mjs'
 import { followUpCiters, followUpReference, statusHere } from '../relations.mjs'
 import { VOCABULARY } from '../vocabulary.mjs'
 import { findProjectRoot, requireConfig, samePath, today, uncommittedFiles } from './common.mjs'
@@ -44,7 +45,7 @@ function refuse(message) {
 
 // Standard input as text; an unreadable input counts as empty. Refused on a terminal, where the read would block.
 function readRawStandardInput() {
-  if (process.stdin.isTTY) {
+  if (isatty(0)) {
     refuse('texte de fermeture attendu sur l’entrée standard (pas de terminal) : `atelier close-follow-up <ID>/Fn <done|dismissed> < texte`.')
   }
   try {
@@ -108,9 +109,8 @@ export function commandCloseFollowUp(argumentList) {
   if (!followUp) {
     refuse(`${name} : suite ${followUpId} introuvable dans le bilan ${relativePath}.`)
   }
-  const citing = followUpCiters(index)
-    .filter(({ references }) => references.some(([id, number]) => id === originId && number === followUpId))
-    .map(({ id, status, branches }) => ({ id, status, branches, doneAt: String(index.get(id)?.here?.done_at ?? '') }))
+  const citing = citersOf(followUpCiters(index), originId, followUpId)
+    .map((citer) => ({ ...citer, doneAt: String(index.get(citer.id)?.here?.done_at ?? '') }))
   const refusal = closeRefusal({ id: name, closure: followUp.closure }, citing)
   if (refusal) {
     refuse(refusal)

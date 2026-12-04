@@ -2,6 +2,7 @@
 // a closing line, and the state of a follow-up given the work items that cite it. Pure functions: no access to the disk.
 
 import { escapeRegExp, hasUnclosedCodeBlock, hasUnclosedComment, visibleLines, FIXED_NAMES } from './common.mjs'
+import { RELATION_FIELDS } from './relations.mjs'
 import { VOCABULARY } from './vocabulary.mjs'
 
 const FOLLOW_UPS = VOCABULARY.followUps
@@ -34,7 +35,8 @@ function isRealDate(date) {
 
 // Reads the « Suites » section of a report: { found (level-2 section present), debtAndFollowUps (the
 // old « Dette et suites » section is present), followUps (the F<n> items of the section, numbered or
-// not; each with `lastLine`, the index of its last line of continuation or sub-item, and `subIndent`, the indentation of its first sub-item, else the column of its content),
+// not; each with `lastLine`, the index of its last line of continuation or sub-item, and `subIndent`,
+// the indentation of its first sub-item, else the column of its content),
 // strayItems (top-level list items without F<n>), hasNone (a « Aucune. » line) }.
 // A sub-item « écartée le AAAA-MM-JJ : raison » or « faite le AAAA-MM-JJ : constat » closes the follow-up;
 // one that starts with a closing keyword but is malformed (no date, invalid date, no text) closes nothing
@@ -220,7 +222,8 @@ export function closeRefusal(followUp, citing) {
     return `${followUp.id} est déjà fermée par ${closer.id} (done le ${closer.doneAt}).`
   }
   const names = by.map(({ id, branches }) => `${id} (${branches.length ? branches.join(', ') : 'ici'})`).join(', ')
-  return `${followUp.id} est en cours : citée par ${names}. Abandonne ce chantier ou retire la référence de son rel_origin pour l’écarter.`
+  const [these, its] = by.length > 1 ? ['ces chantiers', 'leur'] : ['ce chantier', 'son']
+  return `${followUp.id} est en cours : citée par ${names}. Abandonne ${these} ou retire la référence de ${its} ${RELATION_FIELDS.origin} pour l’écarter.`
 }
 
 // Why a report cannot close its work item, as a list (null: no report). Pure: the caller prefixes the
@@ -300,15 +303,20 @@ export function followUpState(followUp, citing) {
 
 const numberOf = (id) => Number(/(\d+)$/.exec(id)?.[1] ?? 0)
 
+// The citers { id, status, branches } of the follow-up `followUpId` of the work item `origin`.
+export function citersOf(citers, origin, followUpId) {
+  return citers
+    .filter(({ references }) => references.some(([id, number]) => id === origin && number === followUpId))
+    .map(({ id, status, branches }) => ({ id, status, branches }))
+}
+
 // Open and in-progress follow-ups of the done work items. `origins`: [{ id, doneAt, reportText }];
 // `citers`: [{ id, status, branches, references: [[origin id, follow-up id]] }] (`branches` is empty
 // for a citer of the current tree). Sorted by closing date of the origin, work item number, follow-up
 // number. Entries: { id, origin, text, state, closedAt, by, malformed (malformed closing lines) }.
 export function openFollowUps(origins, citers) {
   const entries = origins.flatMap(({ id: origin, doneAt, reportText }) => parseFollowUps(reportText).flatMap((followUp) => {
-    const citing = citers
-      .filter(({ references }) => references.some(([id, number]) => id === origin && number === followUp.id))
-      .map(({ id, status, branches }) => ({ id, status, branches }))
+    const citing = citersOf(citers, origin, followUp.id)
     const { state, by } = followUpState(followUp, citing)
     return state === 'closed'
       ? []
