@@ -2,7 +2,7 @@
 id: FEAT-52
 type: FEAT
 title: Dépôt compagnon
-status: signed
+status: done
 tdd: yes
 branch: feat/FEAT-52-depot-compagnon
 created_at: 2026-12-02
@@ -17,6 +17,7 @@ slice: chantier
 slice_base: a349ad9e9c958605d4514333b1ef23da1bf4cdec
 last_slice: 11
 reviewed_commit: e16cbc014f9c8b7c42cec1e3640153dee6f65271
+done_at: 2026-12-05
 ---
 
 # FEAT-52 Dépôt compagnon
