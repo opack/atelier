@@ -14,7 +14,19 @@ La clôture ne relit pas et ne corrige pas le code : c’est le rôle de la [rev
 
 `/atelier:close` commence par `atelier use <ID>` pour rattacher le chantier à la branche courante (pour un EPIC, après être passé sur sa branche `epic/<ID>-<slug>`), et commite et pousse la spec si `branch:` a changé.
 
-La revue doit être enregistrée et à jour (`/atelier:status` le dit). Pour un chantier à plusieurs tranches, c’est la **revue du chantier**, après la dernière tranche : une tranche encore en cours, ou ajoutée au plan après la dernière revue de tranche, bloque la clôture. Sinon, retour à `/atelier:review`. Exceptions : un `SPIKE` sans TDD, dont le code n’est jamais fusionné, et un EPIC sans l’option de branche d’intégration, qui n’a pas de code. Un [EPIC à branche d’intégration](../fondations/types#epic-a-branche-d-integration) exige sa **revue d’ensemble** à jour, et que les revues de ses enfants soient encore dans l’historique de la branche d’intégration (aucun squash, aucun rebase) ; la clôture nomme l’enfant fautif.
+La revue doit être enregistrée et à jour (`/atelier:status` le dit). Pour un chantier à plusieurs tranches, c’est la **revue du chantier**, après la dernière tranche : une tranche encore en cours, ou ajoutée au plan après la dernière revue de tranche, bloque la clôture. Sinon, retour à `/atelier:review`. Exceptions : un `SPIKE` sans TDD (son code est retiré avant la clôture), et un EPIC sans l’option de branche d’intégration, qui n’a pas de code. Un [EPIC à branche d’intégration](../fondations/types#epic-a-branche-d-integration) exige sa **revue d’ensemble** à jour, et que les revues de ses enfants soient encore dans l’historique de la branche d’intégration (aucun squash, aucun rebase) ; la clôture nomme l’enfant fautif.
+
+## Clôture d’un SPIKE
+
+**Le code n’est jamais fusionné, le chantier l’est** : la PR d’un `SPIKE` n’apporte que ses documents (spec, bilan, `decisions.md`, ADR). Le code et les tests sont retirés de la branche avant le bilan. Un `SPIKE` se clôt sur sa propre branche, celle que déclare son `branch:` ; `atelier close-check` refuse si la branche courante n’est pas celle-là, si elle est partagée avec un autre chantier, ou si elle n’a aucun commit propre depuis la base.
+
+1. **Revue d’abord, en TDD** : un `SPIKE` en TDD passe sa revue du chantier avant le retrait ; sans TDD, il n’y a rien à attendre.
+2. **Le diff à retirer** : `atelier close-check` cite la base du `SPIKE` (le merge-base avec la branche par défaut distante, ou avec la branche d’intégration de l’EPIC le plus proche) et le diff net depuis cette base. Il distingue le **code et les tests** des **autres fichiers**. Il refuse si la base est introuvable ou si la branche d’intégration a divergé. Ignorez à ce stade ses reproches sur le bilan. Un fichier listé que le `SPIKE` n’a pas modifié lui-même ne se retire pas : la base est en retard (branche de base locale non poussée, ou autre branche fusionnée dans le `SPIKE`, par exemple celle d’une dépendance pas encore fusionnée). La branche de base est la branche par défaut, ou la branche d’intégration de l’EPIC le plus proche. Mettez la base à jour : poussez la branche de base, ou attendez que la dépendance soit fusionnée dans la branche de base ; puis `git fetch`, fusionnez la branche de base dans le `SPIKE` (`git merge --no-edit <branche>`, en prenant pour une branche d’intégration la plus avancée entre la locale et la distante, et pour la branche par défaut la distante), ce qui vaut aussi pour une dépendance fusionnée par squash et ne périme pas la revue, sauf conflit résolu sur du code, et relancez `atelier close-check`. Sinon le retrait annulerait le travail d’autrui, et la PR du `SPIKE` l’annulerait sur la branche de base.
+3. **Code et tests** : retirés par `git restore --source=<base> --staged --worktree -- <fichiers>`, puis commités aussitôt, dans un commit à part (sujet construit par `atelier conventions commit`, prefix `chore` avec la convention par défaut). En TDD, un retrait non commité bloquerait la session : le Stop hook signale tout test figé modifié et non commité. Pour un `SPIKE` en TDD dont la revue du chantier est enregistrée, ce commit ne rend pas la revue obsolète : seuls comptent les fichiers qui ne reviennent pas à leur état de la base.
+4. **Autres fichiers** (documentation, `README.md`, `CLAUDE.md`, bilan d’un autre chantier…) : ce qu’ils apportent devient une suite `Fn` du bilan, puis ils sont ramenés à la base de la même façon.
+5. **Relance de `atelier close-check`** avant d’écrire le bilan : il ne doit plus reprocher que le bilan manquant.
+
+Un extrait de code utile à la conclusion se recopie dans le bilan : il n’y a pas d’étiquette git pour garder le code. L’historique le garde ou non selon le mode de fusion de la PR (commit de fusion : atteignable ; squash : disparu). C’est accepté : seul l’arbre compte.
 
 ## 2. Bilan
 
@@ -26,10 +38,10 @@ La revue doit être enregistrée et à jour (`/atelier:status` le dit). Pour un 
 4. **Éléments de code principaux** : ce qu’un nouveau venu doit lire en premier.
 5. **Pistes écartées**, et pourquoi. C’est ce qui évite de refaire le chemin.
 6. **Dette assumée** : limites et raccourcis acceptés, rien à faire. Le ménage ponctuel (branche à supprimer, montée de version) se fait avant la clôture : ni dette ni suite.
-7. **Suites** : le travail ou la vérification à faire plus tard, une puce `- F1 : …` par suite (`F1`, `F2`… sans trou ; « Aucune. » s’il n’y en a pas). Une suite se cite depuis un autre chantier par `<ID>/Fn` (`FIX-22/F1`). Elle se ferme par un sous-élément `faite le AAAA-MM-JJ : …` ou `écartée le AAAA-MM-JJ : …`, ou automatiquement quand un chantier `done` la déclare dans `rel_origin: <ID>/Fn`. Après la clôture, une suite n’est ni renumérotée ni supprimée : on la ferme par un sous-élément daté, dans un commit de documents au nom du chantier d’origine, description `close <ID>/Fn` (`docs(work-items): [<ID>] close <ID>/Fn` avec la convention par défaut), sur la branche où l’on travaille. `atelier follow-ups` (ou `/atelier:follow-ups`) liste les suites ouvertes et en cours. Ce commit porte l’identifiant du chantier d’origine : `atelier check-commits` ne le signale pas sur la branche d’un autre chantier.
+7. **Suites** : le travail ou la vérification à faire plus tard, une puce `- F1 : …` par suite (`F1`, `F2`… sans trou ; « Aucune. » s’il n’y en a pas). Une suite se cite depuis un autre chantier par `<ID>/Fn` (`FIX-22/F1`). Elle se ferme par un sous-élément `faite le AAAA-MM-JJ : …` ou `écartée le AAAA-MM-JJ : …`, ou automatiquement quand un chantier `done` la déclare dans `rel_origin: <ID>/Fn`. Après la clôture, une suite n’est ni renumérotée ni supprimée : on la ferme depuis `/atelier:follow-ups` (« écarte FIX-22/F1 : raison »), qui écrit un sous-élément daté et le commite, un commit par suite, au nom du chantier d’origine, description `close <ID>/Fn` (`docs(work-items): [<ID>] close <ID>/Fn` avec la convention par défaut), sur la branche où l’on travaille (jamais la branche par défaut) ; la fermeture ne vaut ailleurs qu’une fois cette branche fusionnée. Sur la branche d’un `SPIKE`, une suite d’un autre chantier ne se ferme pas par un sous-élément (le bilan de l’autre chantier est hors du dossier du `SPIKE`, la clôture le refuse) : citez-la dans le `rel_origin: <ID>/Fn` du `SPIKE`, qui la ferme quand il est `done`, ou fermez-la sur une autre branche. `atelier follow-ups` (ou `/atelier:follow-ups`) liste les suites ouvertes et en cours. Ce commit porte l’identifiant du chantier d’origine : `atelier check-commits` ne le signale pas sur la branche d’un autre chantier.
 8. **Verdict de revue**, repris de `review.md` : un point par identifiant (`RB1`, `RD1`…) avec son traitement final.
 
-Pour un `FIX`, s’y ajoute la cause réelle (confirmée ou non) et les autres endroits où le même schéma existe. Pour un `SPIKE`, la réponse à la question.
+Pour un `FIX`, s’y ajoute la cause réelle (confirmée ou non) et les autres endroits où le même schéma existe. Pour un `SPIKE`, la réponse à la question, l’extrait de code utile à la conclusion (le code étant retiré), et la suite `Fn` que porte chaque « autre fichier » ramené à la base.
 
 ## 3. Verdict
 
@@ -41,7 +53,7 @@ Après votre verdict, juste avant de passer le chantier en `done`, `atelier clos
 
 - la spec est signée ;
 - `reviewed_commit` est renseigné et est un ancêtre de `HEAD` (sinon, après un rebase par exemple : nouvelle revue) ;
-- **aucun commit de code** depuis le commit revu : tests, `.claude/` et fusions compris ; seuls les autres chemins libres, le dossier du chantier et `.atelier/` ne comptent pas ;
+- **aucun commit de code** depuis le commit revu : tests, `.claude/` et fusions compris ; seuls les autres chemins libres, le dossier du chantier et `.atelier/` ne comptent pas, ni, pour un `SPIKE` en TDD dont la revue du chantier est enregistrée, les fichiers ramenés à leur état de la base ([retrait du code](#cloture-d-un-spike)) ;
 - **aucun amendement** de la spec depuis la revue ;
 - aucun changement de code non commité ;
 - en TDD, les tests sont figés ;
@@ -50,7 +62,7 @@ Après votre verdict, juste avant de passer le chantier en `done`, `atelier clos
 - le bilan (`report.md`) est valable : présent, avec une section « Suites » (l’ancienne section unique des versions précédentes est refusée), des suites `F1`, `F2`… sans trou, sans doublon ni `F0` ou `F01`, des lignes de fermeture bien formées, sans commentaire ni bloc de code non refermé, et « Aucune. » seul quand il n’y a pas de suite ;
 - les contrôles de `.claude/atelier.json` sont verts.
 
-Un `SPIKE` ignore tout ce qui touche à la revue ; le reste s’applique. En cas d’échec : la liste des problèmes, et retour à `/atelier:review` ; si seul le bilan est fautif, corrigez-le et relancez `atelier close-check`.
+Un `SPIKE` sans TDD ignore tout ce qui touche à la revue ; le reste s’applique, livraison comprise (voir [la clôture d’un SPIKE](#cloture-d-un-spike)). En cas d’échec : la liste des problèmes, et retour à `/atelier:review` (pour un `SPIKE` sans TDD, sans revue : corrigez puis relancez `/atelier:close`) ; si seul le bilan est fautif, corrigez-le et relancez `atelier close-check`. Pour un `SPIKE`, un refus qui ne vient que de la livraison (code ou fichiers à retirer, branche autre que celle du `branch:` ou partagée, aucun commit propre, base inutilisable) se traite en retirant ou en corrigeant, puis en relançant `/atelier:close`, sans nouvelle revue.
 
 `atelier set-status done` refait les mêmes vérifications et refuse si l’une échoue. La clôture peut donc prendre le temps de la suite de tests.
 
@@ -58,7 +70,7 @@ Un chantier clos rebloque le code sur sa branche : toute modification ultérieur
 
 ## 5. PR
 
-atelier propose la PR : titre `[<ID>] <titre>` avec la convention de commit par défaut ; avec un `commitFormat` déclaré, le sujet construit selon lui avec le titre pour description (une fusion par squash en fait le sujet du commit livré) ; avec `null`, le titre seul. Puis le résumé du bilan, liens vers la spec, la revue et le bilan. Il ne la crée que si vous le demandez.
+atelier propose la PR : titre `[<ID>] <titre>` avec la convention de commit par défaut ; avec un `commitFormat` déclaré, le sujet construit selon lui avec le titre pour description (une fusion par squash en fait le sujet du commit livré) ; avec `null`, le titre seul. Puis le résumé du bilan, liens vers la spec, la revue et le bilan. Il ne la crée que si vous le demandez. La PR d’un `SPIKE` est fusionnée comme les autres, et n’apporte que ses documents.
 
 Sa cible est la base du chantier (`baseBranch`). L’enfant d’un EPIC à branche d’intégration vise la branche d’intégration, et sa PR se fusionne par un **commit de fusion**, ni squash ni rebase : ils effaceraient le commit revu. L’EPIC à branche d’intégration se termine par une seule PR qui fusionne la branche d’intégration dans sa base (en général la branche par défaut ; la branche d’intégration du parent pour un sous-EPIC).
 

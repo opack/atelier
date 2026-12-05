@@ -1,6 +1,6 @@
 // Test commands: freeze-tests, reopen-tests, set-tdd, tests-changed, and the test files changed in git.
 
-import { matchesAny, FIXED_NAMES } from '../common.mjs'
+import { atelierRootOf, matchesAny, FIXED_NAMES } from '../common.mjs'
 import { parseAmendments } from '../spec.mjs'
 import {
   FREEZE_WITHOUT_TEST_MESSAGE,
@@ -29,7 +29,7 @@ import {
   uncommittedFiles,
 } from './common.mjs'
 import { requireActiveWorkItem } from './identifiers.mjs'
-import { integrationBranchOf, integrationRefsOf } from './integration.mjs'
+import { integrationBranchOf, integrationRefsOf, withoutSpikeRevertedFiles } from './integration.mjs'
 import { codeFilesSince } from './slices.mjs'
 import { appendAmendment, updateSpec } from './spec.mjs'
 
@@ -69,8 +69,9 @@ function candidatesDiff(projectRoot, base, candidates) {
 // branch do not explain (see testFilesChangedByWorkItem): a test file brought or extended by such a
 // merge, conflict included, does not count. When `commit` is no longer an ancestor of HEAD (rebase
 // after the freeze), the work item's history since the freeze cannot be read: the whole diff counts.
-// `workItem` gives the integration branch whose merges do not count either; `index` reuses an index
-// of work items already built.
+// `workItem` gives the integration branch whose merges do not count either; for a SPIKE whose work
+// item review is recorded, files brought back to the base are excluded too (see
+// withoutSpikeRevertedFiles). `index` reuses an index of work items already built.
 export function testFilesChangedSince(projectRoot, config, commit, workItem, index = null) {
   let committed
   if (isAncestorOfHead(projectRoot, commit)) {
@@ -80,6 +81,7 @@ export function testFilesChangedSince(projectRoot, config, commit, workItem, ind
     committed = gitPaths(projectRoot, ['diff', '--name-only', '-z', commit, '--'])
       .filter((file) => matchesAny(file, config.testPaths, config.ignoreCase))
   }
+  committed = withoutSpikeRevertedFiles(projectRoot, config, workItem, committed, index)
   return [...new Set([...committed, ...uncommittedTestFiles(projectRoot, config)])]
 }
 
@@ -164,10 +166,11 @@ export function commandFreezeTests() {
 
 // Whether a slice of the work item froze tests: a non-empty `tests_commit` in a committed
 // version of the spec.
-function testsFrozenBefore(projectRoot, workItem) {
+function testsFrozenBefore(projectRoot, config, workItem) {
   try {
-    const specPath = workItemFilePath(projectRoot, workItem, FIXED_NAMES.spec)
-    return git(projectRoot, ['log', '--format=%h', '-G', '^tests_commit: *[0-9a-f]', '--', specPath]) !== ''
+    const atelierRoot = atelierRootOf(projectRoot, config)
+    const specPath = workItemFilePath(atelierRoot, workItem, FIXED_NAMES.spec)
+    return git(atelierRoot, ['log', '--format=%h', '-G', '^tests_commit: *[0-9a-f]', '--', specPath]) !== ''
   } catch {
     return false
   }
@@ -182,7 +185,7 @@ export function commandReopenTests(reasonWords) {
   const projectRoot = findProjectRoot()
   const config = requireConfig(projectRoot)
   const workItem = requireActiveWorkItem(projectRoot, config)
-  const refusal = reopenTestsRefusal(workItem, { frozenBefore: testsFrozenBefore(projectRoot, workItem) })
+  const refusal = reopenTestsRefusal(workItem, { frozenBefore: testsFrozenBefore(projectRoot, config, workItem) })
   if (refusal) {
     console.error(`Réouverture refusée : ${refusal}`)
     process.exit(2)

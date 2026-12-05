@@ -3,7 +3,7 @@
 import { spawnSync } from 'node:child_process'
 import { existsSync, readFileSync, readdirSync } from 'node:fs'
 import { join, resolve } from 'node:path'
-import { parseCatFileBatch, parseFrontMatter, parseTreeEntries, shortRefName, FIXED_NAMES } from '../common.mjs'
+import { atelierRootOf, parseCatFileBatch, parseFrontMatter, parseTreeEntries, shortRefName, FIXED_NAMES } from '../common.mjs'
 import { parseFollowUps } from '../follow-ups.mjs'
 import { versionFacts } from '../work-item-facts.mjs'
 import { workItemIdFromDirectoryName } from '../identifiers.mjs'
@@ -25,7 +25,7 @@ import { currentBranch } from './identifiers.mjs'
 // data (spec header), facts (see versionFacts), path (absolute) }], sorted by directory name.
 // Directories without spec.md are ignored.
 function workItemsHere(projectRoot, config) {
-  const workItemsRoot = resolve(projectRoot, config.workItemsDir)
+  const workItemsRoot = resolve(atelierRootOf(projectRoot, config), config.workItemsDir)
   if (!existsSync(workItemsRoot)) {
     return []
   }
@@ -65,24 +65,26 @@ function catFileBatch(projectRoot, requests) {
 // `current` (the current branch) can be passed by a caller that already has it. Outside a git
 // repository there is no ref: only the current tree is indexed. Inside a repository the refs are
 // read even without a current branch (orphan branch before its first commit).
-export function workItemIndex(projectRoot, config, current = null) {
-  current ??= currentBranch(projectRoot)
-  const refsOutput = gitOutput(projectRoot, ['rev-parse', '--git-dir']) === null
+export function workItemIndex(codeRoot, config, current = null) {
+  // The refs and trees are those of the repository holding the documents.
+  const atelierRoot = atelierRootOf(codeRoot, config)
+  current ??= currentBranch(atelierRoot)
+  const refsOutput = gitOutput(atelierRoot, ['rev-parse', '--git-dir']) === null
     ? ''
-    : gitRaw(projectRoot, ['for-each-ref', '--format=%(refname)%00%(symref)%00%(committerdate:unix)', 'refs/heads', 'refs/remotes'])
+    : gitRaw(atelierRoot, ['for-each-ref', '--format=%(refname)%00%(symref)%00%(committerdate:unix)', 'refs/heads', 'refs/remotes'])
   const refs = refsOutput
     .split('\n')
     .map((line) => line.split('\0'))
     .filter(([ref, symref]) => ref && !symref && (current === null || ref !== `refs/heads/${current}`))
     .map(([ref, , date]) => ({ ref, date: Number(date) || 0 }))
-  const workItemsTrees = catFileBatch(projectRoot, refs.map(({ ref }) => `${ref}:${config.workItemsDir}`))
+  const workItemsTrees = catFileBatch(atelierRoot, refs.map(({ ref }) => `${ref}:${config.workItemsDir}`))
   const directories = refs.flatMap(({ ref, date }, index) => {
     const tree = workItemsTrees[index]
     const version = { branch: shortRefName(ref), date, local: ref.startsWith('refs/heads/') }
     return tree?.type === 'tree' ? workItemTreesOf(tree.content, tree.id.length / 2).map((entry) => ({ ...entry, ...version })) : []
   })
   const distinctTrees = [...new Set(directories.map((directory) => directory.tree))]
-  const objects = catFileBatch(projectRoot, distinctTrees.flatMap((tree) => [tree, `${tree}:${FIXED_NAMES.spec}`, `${tree}:${FIXED_NAMES.plan}`]))
+  const objects = catFileBatch(atelierRoot, distinctTrees.flatMap((tree) => [tree, `${tree}:${FIXED_NAMES.spec}`, `${tree}:${FIXED_NAMES.plan}`]))
   const facts = new Map(distinctTrees.map((tree, index) => {
     const [listing, spec, plan] = objects.slice(index * 3, index * 3 + 3)
     if (!spec) {
@@ -95,7 +97,7 @@ export function workItemIndex(projectRoot, config, current = null) {
   const branchHeaders = directories
     .filter((directory) => facts.get(directory.tree))
     .map(({ id, branch, date, local, directory, tree }) => ({ id, branch, date, local, directory, data: facts.get(tree).data, facts: facts.get(tree) }))
-  return buildWorkItemIndex(workItemsHere(projectRoot, config), branchHeaders)
+  return buildWorkItemIndex(workItemsHere(codeRoot, config), branchHeaders)
 }
 
 // Follow-ups (F<n> ids) of the reports of the work items cited as <ID>/F<n> in rel_origin, read from

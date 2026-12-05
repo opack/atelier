@@ -2,10 +2,10 @@
 
 import { readFileSync, writeFileSync } from 'node:fs'
 import { join } from 'node:path'
-import { parseFrontMatter, setFrontMatterValues, toProjectRelativePath, FIXED_NAMES } from '../common.mjs'
+import { atelierRootOf, parseFrontMatter, setFrontMatterValues, toProjectRelativePath, FIXED_NAMES } from '../common.mjs'
 import { hasRelations, relationProblems } from '../relations.mjs'
 import { appendAmendmentEntry, checkSpec } from '../spec.mjs'
-import { findProjectRoot, gitUserName, loadConfig, requireConfig, today } from './common.mjs'
+import { findProjectRoot, gitUserName, loadConfigOrFail, requireConfig, today } from './common.mjs'
 import { requireActiveWorkItem } from './identifiers.mjs'
 import { citedFollowUps, workItemIndex } from './relations.mjs'
 
@@ -16,6 +16,12 @@ export function updateSpec(projectRoot, config, values) {
   const specPath = join(workItem.directory, FIXED_NAMES.spec)
   writeFileSync(specPath, setFrontMatterValues(readFileSync(specPath, 'utf8'), values))
   return { workItem, specPath }
+}
+
+// The path of the spec as the commands show it: relative to the atelier root, absolute in a companion
+// (the documents are outside the project, where the agent works).
+export function shownSpecPath(projectRoot, config, specPath) {
+  return config.mode === 'companion' ? specPath : toProjectRelativePath(atelierRootOf(projectRoot, config), specPath)
 }
 
 export function appendAmendment(specPath, entry) {
@@ -38,7 +44,7 @@ function specProblems(projectRoot, config, text) {
 
 export function commandCheckSpec([path]) {
   const projectRoot = findProjectRoot()
-  const { problems, notes } = specProblems(projectRoot, loadConfig(projectRoot), readFileSync(path, 'utf8'))
+  const { problems, notes } = specProblems(projectRoot, loadConfigOrFail(projectRoot), readFileSync(path, 'utf8'))
   notes.forEach((note) => console.log(note))
   if (problems.length === 0) {
     console.log('Spec complète.')
@@ -67,5 +73,5 @@ export function commandSign() {
     signed_by: gitUserName(projectRoot),
     signed_at: today(),
   })
-  console.log(toProjectRelativePath(projectRoot, specPath))
+  console.log(shownSpecPath(projectRoot, config, specPath))
 }

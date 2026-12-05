@@ -36,6 +36,12 @@ Le [bandeau d’état](./configuration#bandeau-d-etat) est un *mod* : selon la d
 
 Les fils de Projet de claude.ai n’affichent pas les bandeaux des plugins, quelle que soit la version.
 
+### Le pied de réponse
+
+L’option `status_footer` (voir [Statut en fin de réponse](./configuration#statut-en-fin-de-reponse)) a été éprouvée en 2.1.334 de Claude Code. Aucun comportement n’est garanti avec une version plus ancienne, et atelier ne prévoit pas de repli.
+
+Son rendu est éprouvé dans le CLI et dans Orca : le gras et l’italique sont rendus dans les deux, le séparateur est une ligne horizontale dans Orca et reste `---` en texte brut dans le CLI. Le rendu sur claude.ai/code et dans l’app desktop n’est pas éprouvé.
+
 ### L’identité du signataire
 
 `atelier sign` renseigne `signed_by` avec `git config user.name`. La commande ne distingue pas l’humain de l’agent qui la lance. **La signature atteste un engagement, pas une identité.** Ce qui la garantit :
@@ -80,6 +86,10 @@ Le commit poussé du brouillon réserve l’identifiant parce que `atelier next-
 ### La vérification des commits
 
 `atelier check-commits` ne vérifie rien sans convention de commit (`commitFormat` à `null`). Avec un modèle sans `<ID>`, il vérifie la forme du sujet, pas le chantier qu’il désigne. Sur une branche partagée (`dev`), il accepte l’identifiant de tout chantier dont `branch:` porte la branche, clos ou non : il ne sait pas attribuer chaque commit à son chantier. Il ne lit que les commits du premier parent depuis la base de la revue et ne vérifie pas les fusions, faites avec le message par défaut de git. Un commit non conforme déjà poussé ne se réécrit pas : il reste dans l’historique, couvert par une exception de revue.
+
+### Le dépôt compagnon
+
+Le compagnon a ses propres limites, détaillées dans [Le dépôt compagnon](../projet/compagnon#limites) : pas de compagnon en session cloud (le scope utilisateur et le registre ne survivent pas à un conteneur neuf), `check-commits` qui vérifie aussi les commits d’autrui sur une branche partagée avec l’équipe du client, une branche d’intégration d’EPIC `epic/<ID>-<slug>` qui laisserait l’identifiant chez le client, des adresses https et ssh qui ne se rapprochent pas chez Azure DevOps et Bitbucket Server (enregistrez les deux), et `done` qui ne dit rien de la fusion chez le client.
 
 ### Les arguments sous PowerShell et cmd
 
