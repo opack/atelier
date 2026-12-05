@@ -61,7 +61,7 @@ export function commandCommitDocs([id, description, ...files]) {
   const directory = findWorkItemDirectory(projectRoot, config, id)
   if (!directory) fail(`Chantier ${id} introuvable dans ${atelierRoot}.`)
   // Allowed: the folder of the work item and the folder of the ADRs (decisionsDir, under the atelier root).
-  const decisionsDirectory = resolve(atelierRoot, config.decisionsDir ?? DEFAULT_CONFIG.decisionsDir)
+  const decisionsDirectory = resolve(atelierRoot, config.decisionsDir)
   const bases = [canonicalPath(directory), canonicalPath(decisionsDirectory)]
   const paths = files.map((file) => resolve(process.cwd(), file))
   for (const path of paths) {
