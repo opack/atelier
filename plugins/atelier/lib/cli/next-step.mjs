@@ -78,7 +78,8 @@ function printCompanionProblem(projectRoot, roots, options) {
   }
 }
 
-// Absolute paths of the JSON status are written with `/` on every system.
+// The work item folders of the JSON status (`workItem.directory`, `workItemsDirectory`)
+// are written with `/` on every system; the roots keep the form of their source (AC-2).
 function slashed(path) {
   return path.replaceAll('\\', '/')
 }
