@@ -536,10 +536,10 @@ Traitement d'un point, la cellule commence par l'un de ces mots-clés : corrigé
 ### À discuter
 | Point | Fichier | Traitement |
 |---|---|---|
-| RD69. Skill `follow-ups` en compagnon : `git restore <bilan>` lancé depuis le projet échoue, `revert` conseillé non poussé | `plugins/atelier/skills/follow-ups/SKILL.md:52` | |
-| RD70. Note de la garde d'écriture : registre dit « régi » sans dire qu'il est refusé, fichiers sensibles et fichiers libres du compagnon absents | `site/reference/configuration.md:30` | |
-| RD71. `close-follow-up` détecte le compagnon par `atelierRoot === projectRoot` au lieu de `config.mode` | `plugins/atelier/lib/cli/follow-ups.mjs:91` | |
-| RD72. Test `companion-follow-ups.test.mjs` hors du schéma `<domaine>-companion`, troisième copie de `GIT_ENV` | `plugins/atelier/test/companion-follow-ups.test.mjs:12` | |
+| RD69. Skill `follow-ups` en compagnon : `git restore <bilan>` lancé depuis le projet échoue, `revert` conseillé non poussé | `plugins/atelier/skills/follow-ups/SKILL.md:52` | corrigé (8f32295) : `git -C "<atelierRoot>" restore` et push après le revert en compagnon (choix de Didier) |
+| RD70. Note de la garde d'écriture : registre dit « régi » sans dire qu'il est refusé, fichiers sensibles et fichiers libres du compagnon absents | `site/reference/configuration.md:30` | corrigé (8f32295) : règles 2 à 4 pour le compagnon, libres sinon, registre toujours refusé (choix de Didier) |
+| RD71. `close-follow-up` détecte le compagnon par `atelierRoot === projectRoot` au lieu de `config.mode` | `plugins/atelier/lib/cli/follow-ups.mjs:91` | corrigé (eba55b6) : `config.mode !== 'companion'` (choix de Didier) |
+| RD72. Test `companion-follow-ups.test.mjs` hors du schéma `<domaine>-companion`, troisième copie de `GIT_ENV` | `plugins/atelier/test/companion-follow-ups.test.mjs:12` | corrigé (eba55b6) : renommé `follow-ups-companion.test.mjs`, `GIT_ENV` importé de `helpers-companion.mjs` pour ce seul fichier, copies des tests antérieurs laissées (choix de Didier) |
 
 - RB2, RD64, RD66 et RD68 confirmés réglés ; RD65 réglé en partie (RD70).
 - Idée du reviewer (non retenue) : en compagnon, le refus de fermer une suite depuis la branche d'un SPIKE est inutilement strict, sans danger.
