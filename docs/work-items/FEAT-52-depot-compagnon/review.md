@@ -620,3 +620,21 @@ Traitement d'un point, la cellule commence par l'un de ces mots-clés : corrigé
 | RD83. `skills/new` §3.3 : retirer le préfixe `atelierRoot` de `workItemsDirectory` échoue à la lettre sous Windows (séparateurs différents) | `plugins/atelier/skills/new/SKILL.md:42` | corrigé (7dcac36) : `workItemsDir` de `.claude/atelier.json` |
 
 - RD75 à RD79 confirmés réglés.
+
+## Revue 3 : chantier : 2026-12-05
+- Commit revu : 794cbe8
+- Base : 0fddd81
+- Corrections depuis la revue 2 : 7dcac36, 794cbe8
+
+### Bloquant
+| Point | Fichier | Traitement |
+|---|---|---|
+| Aucun | | |
+
+### À discuter
+| Point | Fichier | Traitement |
+|---|---|---|
+| Aucun | | |
+
+- RD80 à RD83 confirmés réglés.
+- Idée non retenue : avec un compagnon illisible parce que `repositoryRoots` lève, le `catch` de `hookGuard` refuse toute écriture ; « rien n'est protégé côté compagnon » est plus pessimiste que la réalité, sans danger.
