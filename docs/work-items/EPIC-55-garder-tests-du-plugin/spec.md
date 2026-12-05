@@ -74,6 +74,8 @@ Format : - AC-1 : Étant donné …, quand …, alors … -->
 
 **Garde-fous du nettoyage.** Aucun test de fonctionnement n'est retiré : un enfant ne retire que des tests des catégories A à D, chacun listé dans son bilan avec sa catégorie, et un cas douteux reste. Un test figé d'un chantier en cours ne se modifie jamais : avant de retirer ou de modifier un fichier de `test/`, l'enfant vérifie qu'aucune branche d'un chantier ouvert ne le touche (`git diff main...<branche> -- <fichier>`), et sinon attend la fusion de ce chantier. Fichiers de test de 400 lignes au plus.
 
+**Ordre et chantiers hors EPIC.** Le chantier enfant qui range les tests de chantier (AC-4 à AC-6) est fusionné dans `main` avant celui qui retire les tests de chantier de `test/` (catégorie A). À partir de cette fusion, aucun chantier, enfant ou non, n'est fusionné avec un test de chantier dans `test/` : un chantier ouvert avant met sa branche à jour depuis `main` et déplace les siens dans `<dossier du chantier>/tests/` avant sa revue. Aucun gel des autres chantiers n'est demandé.
+
 **Suites des bilans.** Un enfant ne cite en `rel_origin` qu'une suite qu'il traite entièrement, petits restes compris. Suites concernées : `TEC-51/F8` (retrait des sections « Tour », avec ses deux autres éléments : entrées d'amendement de `set-tdd` par `VOCABULARY`, `workItemsDir` et `decisionsDir` lus par les skills), `REF-34/F5` (test d'`escapeRegExp`), `FIX-42/F4` (motifs faibles de `docs-placement.test.mjs`), `FEAT-47/F2` (imports morts de `docs.test.mjs` et second import `node:fs` de `review.test.mjs`).
 
 **ADR.** La règle porte au moins une décision de portée projet, peut-être deux (le classement des tests ; le rangement et l'archivage des tests de chantier). Le plan de l'EPIC nomme l'enfant qui rédige chaque ADR, au plan de cet enfant, selon la règle des ADR en vigueur sur `main` à ce moment (EPIC-50).
@@ -89,3 +91,4 @@ Format : - AC-1 : Étant donné …, quand …, alors … -->
 ## Amendements
 <!-- Après signature : une entrée datée par modification de la spec. -->
 - 2026-12-03 : sans commande configurée, `atelier checks` échoue dès que `tests/` du chantier actif contient un fichier (AC-4, §4) ; le garde-fou sur les tests figés d'un chantier en cours dit comment les repérer ; retrait du chemin hors dépôt de la note de cadrage. Pourquoi : SD2 (un test de chantier jamais lancé passerait inaperçu), SD8 et SD9 de la relecture de spec, perdus lors de la fusion de deux relectures parallèles.
+- 2026-12-04 : ordre des enfants et règle de fusion pour les chantiers hors EPIC (§4, garde-fous). Pourquoi : un chantier ouvert avant que le rangement soit sur `main` remettrait sinon des tests de chantier dans `test/` après le nettoyage ; demande de l'utilisateur.
