@@ -80,10 +80,10 @@ Les fichiers d'atelier (configuration, chantiers, décisions) vivent dans un dé
 - `companionProblem` est `null` mais `copyConfigured` vaut `false` (copie neuve : clone ou worktree) : ne redemande pas l'emplacement, ne configure que la copie : `atelier companion setup`, puis C6 et C7. Si `setup` refuse parce que `.claude/settings.local.json` est versionné par le dépôt, relaie le message : l'accès se donne à chaque session par `/add-dir "<atelierRoot>"` ; `atelier` n'y écrit jamais.
 - `companionProblem` est renseigné : donne le motif, puis agis selon sa famille.
   - Claude lancé dans un sous-dossier : relance Claude à la racine du dépôt, rien d'autre.
-  - Configuration du compagnon absente (« sans `.claude/atelier.json` ») ou illisible : l'utilisateur l'écrit ou la corrige lui-même (contenu de C3) ; l'agent ne l'écrit jamais (la garde le refuse une fois le compagnon enregistré). Ne redemande jamais l'emplacement et ne crée pas de compagnon neuf : le registre pointerait sur un compagnon vide et les chantiers et identifiants existants seraient perdus de vue. Relance ensuite `atelier status --json`.
+  - Configuration du compagnon absente (« sans `.claude/atelier.json` ») ou illisible : l'utilisateur l'écrit ou la corrige lui-même (contenu de C3) ; l'agent ne l'écrit jamais (la garde le refuse une fois le compagnon enregistré). Ne redemande jamais l'emplacement et ne crée pas de compagnon neuf de toi-même : le registre pointerait sur un compagnon vide et les chantiers et identifiants existants seraient perdus de vue. Seule exception : l'utilisateur dit que ce dossier n'est pas son compagnon (enregistré par erreur) ; redemande alors l'emplacement (C2), puis C5 à C7 (`register` remplace l'entrée). Sinon, relance ensuite `atelier status --json`.
   - Registre illisible : l'utilisateur le corrige à la main d'abord, avant toute question (on ne sait pas encore si un compagnon est enregistré) ; rien n'est écrit tant qu'il l'est. Relance ensuite `atelier status --json`.
   - Compagnon illisible (accès refusé, boucle de liens) : l'utilisateur règle l'accès, puis relance `atelier status --json`.
-  - Dossier introuvable, pas un dépôt git, plusieurs compagnons, chemin non absolu, compagnon non distinct du projet : redemande l'emplacement (C2), crée le compagnon s'il est à créer (C4), puis C5, C6, C7. `atelier companion register "<chemin>"` remplace l'entrée du registre ; `atelier companion setup` ajoute le nouveau chemin à `additionalDirectories` (l'ancien y reste : à retirer à la main si besoin).
+  - Dossier introuvable, pas un dépôt git, plusieurs compagnons, chemin non absolu, compagnon non distinct du projet : redemande l'emplacement (C2), crée le compagnon s'il est à créer (C4, seulement pour un emplacement **autre** que celui déjà enregistré), puis C5, C6, C7. Pour recréer le compagnon au même emplacement : `git init` si besoin, puis l'utilisateur écrit lui-même la configuration (contenu de C3), car la garde refuse à l'agent d'écrire le `.claude/atelier.json` d'un chemin du registre ; ensuite C5 à C7. `atelier companion register "<chemin>"` remplace l'entrée du registre ; `atelier companion setup` ajoute le nouveau chemin à `additionalDirectories` (l'ancien y reste : à retirer à la main si besoin).
 
 ### C2. Emplacement
 
@@ -110,11 +110,11 @@ Demande l'emplacement du compagnon : un dossier existant qui a la forme d'un com
 }
 ```
 
-N'inclus que les contrôles qui existent et s'exécutent vite (règle du §2). `branchFormat` et `commitFormat` valent soit une chaîne de modèle, soit le littéral JSON `null` (sans guillemets, jamais la chaîne `"null"`).
+N'inclus que les contrôles qui existent et s'exécutent en moins de quelques minutes. `branchFormat` et `commitFormat` valent soit une chaîne de modèle, soit le littéral JSON `null` (sans guillemets, jamais la chaîne `"null"`).
 
 ### C4. Compagnon neuf
 
-Seulement pour un dossier à créer, et **avant** de l'enregistrer (atelier est encore muet ; une fois enregistré, la garde refuse d'écrire sa configuration). Après accord sur le contenu de C3 :
+Seulement pour un dossier à créer à un emplacement **autre** que celui déjà enregistré, et **avant** de l'enregistrer (atelier est encore muet ; une fois enregistré, la garde refuse d'écrire sa configuration). Après accord sur le contenu de C3 :
 
 1. `git init "<compagnon>"`, une seule branche.
 2. Écris `<compagnon>/.claude/atelier.json`.
