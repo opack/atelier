@@ -561,3 +561,21 @@ Traitement d'un point, la cellule commence par l'un de ces mots-clés : corrigé
 | RD74. Note de la garde d'écriture : « règles 2 à 4 » laisse croire que `.atelier/**` du compagnon est refusé | `site/reference/configuration.md:30` | corrigé (5acf4c0) : « fichiers sensibles, `.claude/atelier.json` du compagnon, spec » (choix de Didier) |
 
 - RD70, RD71 et RD72 confirmés réglés ; RD69 réglé pour `restore`, le push conseillé est repris en RD73.
+
+## Revue 4 : tranche 11 : 2026-12-05
+- Commit revu : f92d7a6
+- Base : 120b144
+- Corrections depuis la revue 3 : 5acf4c0
+
+### Bloquant
+| Point | Fichier | Traitement |
+|---|---|---|
+| Aucun | | |
+
+### À discuter
+| Point | Fichier | Traitement |
+|---|---|---|
+| Aucun | | |
+
+- RD73 et RD74 confirmés réglés.
+- Remarque du reviewer (non retenue) : apostrophe typographique isolée dans `skills/follow-ups/SKILL.md:62`, sans effet.
