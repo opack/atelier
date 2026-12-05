@@ -347,3 +347,27 @@ Traitement d'un point, la cellule commence par l'un de ces mots-clés : corrigé
 
 - RD32, RD34, RD35 et RD36 confirmés réglés ; OD55 et OD56 corrigés.
 - Idées du reviewer : `today()` donne la date UTC (entrées d'amendement hors de l'ordre chronologique après minuit, heure de Paris), FIX à ouvrir ; guillemets doubles insuffisants pour un chemin UNC ou contenant `$` (marginal) ; `init` crée ses dossiers par chemin relatif (tranche 9).
+
+## Revue 1 : tranche 9 : 2026-12-05
+- Commit revu : eb25ac1
+- Base : 6acc319
+
+### Bloquant
+| Point | Fichier | Traitement |
+|---|---|---|
+| Aucun | | |
+
+### À discuter
+| Point | Fichier | Traitement |
+|---|---|---|
+| RD40. Réparation d'un compagnon inutilisable : « redemande l'emplacement » pour des motifs qu'elle ne règle pas (sous-dossier, configuration ou registre illisible, accès refusé) ; risque de pointer le registre sur un compagnon vide | `plugins/atelier/skills/init/SKILL.md:81` | corrigé (96b51e2) : conduite par famille de motifs, guillemets autour de `<chemin>` (choix de Didier) |
+| RD41. « Ignore les sections 2 et 3 » laisse le §4 (commit dans le projet) applicable en compagnon | `plugins/atelier/skills/init/SKILL.md:75` | corrigé (96b51e2) |
+| RD42. Compagnon existant : rien ne fait vérifier `branchFormat` et `commitFormat` | `plugins/atelier/skills/init/SKILL.md:119` | corrigé (96b51e2) |
+| RD43. C2 : le remote exploitable est celui du projet, à vérifier avant de créer le compagnon | `plugins/atelier/skills/init/SKILL.md:87` | corrigé (96b51e2) |
+| RD44. Description et introduction restées « une fois par projet », section Process du `CLAUDE.md` | `plugins/atelier/skills/init/SKILL.md:2` | corrigé (96b51e2) |
+| RD45. « `setup` met à jour `additionalDirectories` » alors qu'il ajoute sans retirer l'ancien chemin | `plugins/atelier/skills/init/SKILL.md:83` | corrigé (96b51e2) : texte seulement, code inchangé (choix de Didier) |
+| RD46. « Vérifie sans rien exécuter » empêche de lire `CLAUDE_CONFIG_DIR` | `plugins/atelier/skills/init/SKILL.md:129` | corrigé (96b51e2) |
+| RD47. « Relance la session » ne suffit pas avec un `.claude/settings.local.json` versionné | `plugins/atelier/skills/init/SKILL.md:79` | corrigé (96b51e2) |
+| RD48. Exemple de configuration réduit à `types`, règle des contrôles non rappelée, dossiers créés en dur | `plugins/atelier/skills/init/SKILL.md:95` | corrigé (96b51e2) |
+
+- Bilan de la revue : AC-22, RD16, OD32 et RD39 tenus ; RD40 à RD48 corrigés avec l'accord de Didier.
