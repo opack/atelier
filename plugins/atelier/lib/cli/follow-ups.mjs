@@ -88,7 +88,7 @@ export function commandCloseFollowUp(argumentList) {
     refuse(`${name} : aucune branche courante (HEAD détachée) : crée d’abord une branche, puis ferme la suite.`)
   }
   // A companion has a single branch, the default one, which is where its commits go: only a project refuses it.
-  if (atelierRoot === projectRoot && branch === defaultBranchOf(atelierRoot)) {
+  if (config.mode !== 'companion' && branch === defaultBranchOf(atelierRoot)) {
     refuse(`${name} : la branche courante est la branche par défaut (${branch}) : crée d’abord une branche, puis ferme la suite.`)
   }
   const index = workItemIndex(projectRoot, config)

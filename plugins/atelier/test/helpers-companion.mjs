@@ -7,6 +7,16 @@ import { resolve } from 'node:path'
 // Utilities of the companion tests (FEAT-52): a registry kept under a temporary
 // `CLAUDE_CONFIG_DIR`, never the real one of the machine, and client repositories without atelier.
 
+// Git identity and configuration for the commands that commit, without the machine's own.
+export const GIT_ENV = {
+  GIT_AUTHOR_NAME: 'Test', GIT_AUTHOR_EMAIL: 'test@example.com',
+  GIT_COMMITTER_NAME: 'Test', GIT_COMMITTER_EMAIL: 'test@example.com',
+  GIT_CONFIG_COUNT: '3',
+  GIT_CONFIG_KEY_0: 'commit.gpgsign', GIT_CONFIG_VALUE_0: 'false',
+  GIT_CONFIG_KEY_1: 'user.name', GIT_CONFIG_VALUE_1: 'Test',
+  GIT_CONFIG_KEY_2: 'user.email', GIT_CONFIG_VALUE_2: 'test@example.com',
+}
+
 // A temporary Claude configuration directory, to pass as `CLAUDE_CONFIG_DIR`.
 function configDirectory() {
   return temporaryDirectory('atelier-config-')
