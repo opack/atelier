@@ -27,7 +27,7 @@ Elle s’applique **avant chaque écriture par les outils d’édition** de Clau
 | 7 | **Sans chantier signé** : branche sans chantier (`main`, HEAD détachée), spec en brouillon, chantier clos (`done` ou `abandoned`) | Refusé. Un chantier clos rebloque le code : il faut en ouvrir un nouveau |
 | 8 | **TDD** (si la tranche en cours est en TDD : `slice_tdd`, sinon `tdd` du chantier) | Phase tests : seuls les fichiers de `testPaths`. Phase implémentation : ces fichiers sont refusés |
 
-Avec un [compagnon](../projet/compagnon#au-quotidien), les fichiers du compagnon suivent les règles 2 à 4 (fichiers sensibles, `.claude/atelier.json` du compagnon, spec) et sont libres sinon. Le registre des compagnons est toujours refusé, et la création de `.claude/atelier.json` dans le projet l’est aussi.
+Avec un [compagnon](../projet/compagnon#au-quotidien), les fichiers du compagnon suivent les règles 2 à 4 (fichiers sensibles, `.claude/atelier.json` du compagnon, spec) et sont libres sinon. Le registre des compagnons est refusé (en session compagnon seulement : voir les [limites](../projet/compagnon#limites)), et la création de `.claude/atelier.json` dans le projet l’est aussi.
 
 Une spec est « non brouillon » dès qu’elle ne l’est plus dans le fichier **ou** dans sa version commitée (`HEAD`). Le corps est comparé à la version commitée : on peut écrire l’entrée d’amendement, puis modifier la spec en plusieurs éditions.
 
@@ -49,7 +49,7 @@ En cas d’erreur, ce hook **ne bloque pas**, mais le signale.
 
 ## Au démarrage d’une session
 
-Rappelle la branche, le chantier actif, son statut, ses documents, l’état de sa revue et la prochaine étape.
+Rappelle la branche, le chantier actif, son statut, ses documents, l’état de sa revue et la prochaine étape. Avec un [compagnon](../projet/compagnon#au-quotidien), le démarrage change : il nomme le compagnon, injecte la section « Process » rendue pour sa configuration, et donne le motif quand le compagnon est inutilisable.
 
 Sans chantier actif (hors HEAD détachée), le hook liste aussi les chantiers ouverts sans `branch:` (un EPIC sans branche d’intégration est exclu) en proposant `/atelier:use <ID>`. Il signale un pointeur `.atelier/pointer.json` illisible (traité comme vide) ou ses entrées invalides (ignorées).
 
@@ -222,7 +222,7 @@ Une valeur inconnue est ignorée avec un avertissement : atelier retombe sur la 
 
 Dans un [dépôt compagnon](../projet/compagnon), `.claude/atelier.json` est celui du compagnon, `workItemsDir` et `decisionsDir` sont relatifs à sa racine (toujours des chemins relatifs), et `branchFormat` et `commitFormat` y sont écrits explicitement : ils décrivent les conventions du dépôt du client (`null` si le client n’en a pas), pas celles des commits de documents, qui suivent toujours `docs(work-items): [<ID>] <description>`. `sensitivePaths` et `testPaths` s’appliquent aussi aux fichiers du client ; `freePaths` n’y vaut que s’il est déclaré explicitement.
 
-Le registre `~/.claude/atelier/companions.json` (sous `CLAUDE_CONFIG_DIR` si elle est définie) associe des clés de remote à des chemins de compagnons ; l’agent ne peut pas le modifier.
+Le registre `~/.claude/atelier/companions.json` (sous `CLAUDE_CONFIG_DIR` si elle est définie) associe des clés de remote à des chemins de compagnons ; la garde le refuse à l’agent dans une session compagnon seulement ; depuis un projet atelier, il reste modifiable (voir les [limites](../projet/compagnon#limites)).
 
 ## Le dossier `.atelier/`
 

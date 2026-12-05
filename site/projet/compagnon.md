@@ -64,7 +64,7 @@ Relancez ensuite la session (ou ajoutez le dossier par `/add-dir`) : l’accès 
 
 ### Où lancer Claude
 
-**Dans le dossier du projet**, jamais dans le compagnon : le compagnon est un dossier de documents. Lancé dans un dossier enregistré comme compagnon, le démarrage de session vous dit de lancer Claude dans le projet.
+**À la racine du dépôt git du projet**, jamais dans le compagnon : le compagnon est un dossier de documents. Lancé dans un dossier enregistré comme compagnon, le démarrage de session vous dit de lancer Claude dans le projet. Lancé dans un sous-dossier du projet, le compagnon est déclaré inutilisable, avec la racine où relancer : Claude Code lit `.claude/settings.local.json` dans le dossier de lancement, et la garde ne protégerait plus le reste du dépôt. Une session lancée dans un sous-dossier du compagnon n’est pas reconnue comme une session compagnon : le démarrage ne vous le dit pas.
 
 ### Activer le plugin au scope utilisateur
 
@@ -82,8 +82,10 @@ Un compagnon inutilisable n’est jamais une raison de se taire : la garde refus
 Le cycle d’un chantier est inchangé. Ce qui change :
 
 - **Le démarrage de session** nomme le compagnon et injecte la section « Process » rendue pour sa configuration, à la place de celle du `CLAUDE.md` : le dossier des chantiers y est le chemin absolu dans le compagnon. `atelier check-process`, sans `CLAUDE.md` à vérifier, n’a pas de sens et sort en erreur.
-- **La garde d’écriture** applique ses règles à chaque racine. Dans le compagnon, la spec signée est protégée comme dans un projet atelier, et la configuration du compagnon et le registre sont interdits à l’agent. Dans le dépôt du projet, tout fichier est du code (livrable du client), sauf `.claude/settings.local.json` et les `freePaths` que la configuration du compagnon déclare explicitement : `README.md` et `docs/` du client ne sont pas libres par défaut. Les `sensitivePaths` et `testPaths` du compagnon s’y appliquent.
-- **Les identifiants** (`atelier next-id`) ne comptent que le compagnon : les `[FIX-3]` du client sont ignorés.
+- **La garde d’écriture** applique ses règles à chaque racine. Dans le compagnon, la spec signée est protégée comme dans un projet atelier, et la configuration du compagnon est interdite à l’agent, et le registre aussi (voir les limites : seulement depuis une session compagnon). Dans le dépôt du projet, tout fichier est du code (livrable du client), sauf `.claude/settings.local.json` et les `freePaths` que la configuration du compagnon déclare explicitement : `README.md` et `docs/` du client ne sont pas libres par défaut. Les `sensitivePaths` et `testPaths` du compagnon s’y appliquent.
+- **Les identifiants** (`atelier next-id`) ne comptent que le compagnon : les `[FIX-3]` du client sont ignorés. Pour la même raison, `atelier conventions reserves-id` répond toujours oui : ce que lit `next-id` est le compagnon, quelles que soient les conventions du projet.
+- **`atelier check-commits`** juge les commits du chantier depuis le point où la branche du projet quitte sa base, et non depuis le commit qui a ajouté la spec : celle-ci n’est pas dans le dépôt du projet.
+- **`atelier close-check`** n’exige pas de commit propre à un SPIKE dans le projet : son travail vit dans le compagnon. Tout le diff du projet est jugé, sans exempter les dossiers des chantiers ni des ADR, qui sont ceux du compagnon : un fichier du client sous `docs/decisions/` est du code à retirer.
 - **`/atelier:new`** crée ou garde la branche du projet, sans la pousser : c’est le push du compagnon qui réserve l’identifiant.
 
 ## Les commits du compagnon
@@ -104,6 +106,10 @@ Un EPIC sans branche d’intégration se clôt sans branche ni PR dans le projet
 
 ## Limites
 
+- **Le registre est modifiable depuis un projet atelier.** La garde ne refuse l’écriture du registre que dans une session compagnon (et quand un compagnon enregistré est inutilisable). Depuis un projet atelier, ou un dépôt sans atelier, l’agent peut le modifier. Le risque : un registre vidé ou changé rend atelier muet sur le dépôt du client, sans signal. En cas de doute, relisez `companions.json`.
+- **Compagnon inutilisable : protection partielle.** Quand le compagnon est inutilisable (plusieurs compagnons, sous-dossier, configuration absente…), la garde refuse tout le dépôt du projet, le registre et le `.claude/atelier.json` des compagnons candidats, mais pas le reste des compagnons candidats : leurs specs signées n’y sont plus protégées. Avec un registre illisible, rien n’est protégé côté compagnon.
+- **Alias d’URL de git.** `url.<base>.insteadOf` n’est pas appliqué (un appel git de plus par remote) : un clone dont le remote est écrit avec un alias d’URL ne retrouve pas son compagnon. Enregistrez-le par alias (`atelier companion register`).
+- **`.claude/settings.local.json` avec BOM.** Il est refusé comme du JSON invalide, et `init` n’y écrit rien : retirez le BOM.
 - **Session cloud.** Le scope utilisateur et le registre ne survivent pas à un conteneur neuf : le compagnon n’est pas retrouvé en session Claude Code cloud.
 - **Branche partagée avec l’équipe du client.** Dans un compagnon, `atelier check-commits` part du point où la branche du projet quitte sa base : sur une branche que l’équipe du client alimente aussi, il vérifie leurs commits en plus des vôtres. Le partage du compagnon lui-même avec l’équipe n’est pas prévu.
 - **Un EPIC à branche d’intégration.** Sa branche `epic/<ID>-<slug>` est nommée par atelier et laisserait l’identifiant chez le client ; rien ne la refuse. Traitez le suivi (nommer la branche selon `branchFormat`, la retrouver par le `branch:` de l’EPIC) avant d’ouvrir un tel EPIC chez un client. Un EPIC sans branche d’intégration fonctionne.
