@@ -271,8 +271,8 @@ Traitement d'un point, la cellule commence par l'un de ces mots-clés : corrigé
 ### À discuter
 | Point | Fichier | Traitement |
 |---|---|---|
-| RD28. `close-check` d'un SPIKE en compagnon applique les dossiers du compagnon au dépôt du projet et refuse un SPIKE sans commit dans le projet | `plugins/atelier/lib/close.mjs:86` | reporté (tranche 8) : spec amendée (184fda8, AC-26, AC-23 complété), correction et tests en tranche 8 (choix de Didier) |
-| RD29. En compagnon, l'indication de commit de `set-reviewed` suit le `commitFormat` du client au lieu de renvoyer vers `atelier commit-docs` | `plugins/atelier/lib/review.mjs:100` | reporté (tranche 8) : avec les skills réécrites vers `commit-docs` (choix de Didier) |
+| RD28. `close-check` d'un SPIKE en compagnon applique les dossiers du compagnon au dépôt du projet et refuse un SPIKE sans commit dans le projet | `plugins/atelier/lib/close.mjs:86` | corrigé (bae20f5), reporté à la tranche 8 : spec amendée (184fda8, AC-26, AC-23 complété), SPIKE en compagnon jugé sur le seul dépôt du projet, tests AC-26 de `close-spike.test.mjs` (choix de Didier) |
+| RD29. En compagnon, l'indication de commit de `set-reviewed` suit le `commitFormat` du client au lieu de renvoyer vers `atelier commit-docs` | `plugins/atelier/lib/review.mjs:100` | corrigé (bae20f5), reporté à la tranche 8 : `setReviewedUpdate` renvoie vers `atelier commit-docs` en compagnon, test de `review-companion.test.mjs` (choix de Didier) |
 
 - RD12 confirmé réglé (déplacement à l'identique de `reserves-id`).
 - Résolution du conflit de la fusion 66e737c (`reviewFacts`) relue : juste.
@@ -309,3 +309,21 @@ Traitement d'un point, la cellule commence par l'un de ces mots-clés : corrigé
 | Aucun | | |
 
 - RD30 et RD31 confirmés traités ; OD46 (test du message français) reste reporté au début de la tranche 8.
+
+## Revue 1 : tranche 8 : 2026-12-05
+- Commit revu : bae20f5
+- Base : 635ba08
+
+### Bloquant
+| Point | Fichier | Traitement |
+|---|---|---|
+| Aucun | | |
+
+### À discuter
+| Point | Fichier | Traitement |
+|---|---|---|
+| RD32. Chemins absolus non cités dans les commandes des skills : barres obliques inverses de Windows perdues sous Git Bash, espaces coupés | `plugins/atelier/skills/use/SKILL.md:10` | corrigé (63fb515) : spec amendée (afa40d7, 184c3f7 : AC-2, dossier du chantier et dossier des chantiers écrits avec des `/`), tests (d601874), chemins entre guillemets doubles dans les 9 skills ; OD56 corrigé (choix de Didier) |
+| RD33. En compagnon, `/atelier:use` §3 et `/atelier:sign` (refus de signer) poussent encore la branche du projet chez le client | `plugins/atelier/skills/use/SKILL.md:38` | reporté (tranche 10) : ajouté au périmètre de la tranche 10 avec `new` (plan.md, choix de Didier) |
+| RD34. `/atelier:close` propose un ADR dans `docs/decisions/`, chemin relatif au dossier courant | `plugins/atelier/skills/close/SKILL.md:44` | corrigé (63fb515) : ADR sous `<atelierRoot>/<decisionsDir>/`, défaut `docs/decisions` (OD55) |
+| RD35. Les skills disent lire `workItemsDir` dans `atelier status --json`, qui ne le donne pas | `plugins/atelier/skills/new/SKILL.md:51` | corrigé (63fb515) : option (a), champ `workItemsDirectory` dans `status --json` (spec amendée afa40d7, tests d601874), lu par les skills (choix de Didier) |
+| RD36. Restes de forme dans les skills et les tests | `plugins/atelier/skills/use/SKILL.md:36` | corrigé (63fb515) : lignes vides en double retirées ; les doubles imports de `review-companion.test.mjs` restent, imposés par le gel (comme RD5, choix de Didier) |
