@@ -8,6 +8,7 @@ branch: tec/TEC-71-ton-documentation-site
 created_at: 2026-12-05
 signed_by: Opack
 signed_at: 2026-12-05
+slice_tdd: no
 ---
 
 # TEC-71 Ton de documentation pour le site
