@@ -468,3 +468,21 @@ Traitement d'un point, la cellule commence par l'un de ces mots-clés : corrigé
 
 - RD55, RD56, RD57 et RD59 confirmés réglés par a716c96.
 - Idées du reviewer (non retenues) : sujet `restore` imprécis pour une configuration illisible corrigée ; `"decisionsDir": null` ferait lever `resolve` (aucun cas réel, ADR 0011).
+
+## Revue 3 : tranche 10 : 2026-12-05
+- Commit revu : 8dff862
+- Base : 8b23692
+- Corrections depuis la revue 2 : 9e60c98, dbd6fc4, 8dff862
+
+### Bloquant
+| Point | Fichier | Traitement |
+|---|---|---|
+| Aucun | | |
+
+### À discuter
+| Point | Fichier | Traitement |
+|---|---|---|
+| RD63. `new` §7 : la consigne « sans remote dans le compagnon » ne dit pas comment le constater | `plugins/atelier/skills/new/SKILL.md:117` | corrigé (b7b0fd7) : `git -C "<atelierRoot>" remote` ne sort rien (choix de Didier) |
+
+- RD60, RD61 et RD62 confirmés réglés.
+- Idée du reviewer, retenue : `plan.md` (tranche 10) aligné sur l'amendement 9e60c98 (EPIC sans branche d'intégration).
