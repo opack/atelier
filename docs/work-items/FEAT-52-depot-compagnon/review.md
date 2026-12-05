@@ -323,7 +323,7 @@ Traitement d'un point, la cellule commence par l'un de ces mots-clés : corrigé
 | Point | Fichier | Traitement |
 |---|---|---|
 | RD32. Chemins absolus non cités dans les commandes des skills : barres obliques inverses de Windows perdues sous Git Bash, espaces coupés | `plugins/atelier/skills/use/SKILL.md:10` | corrigé (63fb515) : spec amendée (afa40d7, 184c3f7 : AC-2, dossier du chantier et dossier des chantiers écrits avec des `/`), tests (d601874), chemins entre guillemets doubles dans les 9 skills ; OD56 corrigé (choix de Didier) |
-| RD33. En compagnon, `/atelier:use` §3 et `/atelier:sign` (refus de signer) poussent encore la branche du projet chez le client | `plugins/atelier/skills/use/SKILL.md:38` | reporté (tranche 10) : ajouté au périmètre de la tranche 10 avec `new` (plan.md, choix de Didier) |
+| RD33. En compagnon, `/atelier:use` §3 et `/atelier:sign` (refus de signer) poussent encore la branche du projet chez le client | `plugins/atelier/skills/use/SKILL.md:38` | corrigé (960d70d), reporté de la tranche 10 : `use` §3 et le refus de `sign` ne poussent plus le projet en compagnon |
 | RD34. `/atelier:close` propose un ADR dans `docs/decisions/`, chemin relatif au dossier courant | `plugins/atelier/skills/close/SKILL.md:44` | corrigé (63fb515) : ADR sous `<atelierRoot>/<decisionsDir>/`, défaut `docs/decisions` (OD55) |
 | RD35. Les skills disent lire `workItemsDir` dans `atelier status --json`, qui ne le donne pas | `plugins/atelier/skills/new/SKILL.md:51` | corrigé (63fb515) : option (a), champ `workItemsDirectory` dans `status --json` (spec amendée afa40d7, tests d601874), lu par les skills (choix de Didier) |
 | RD36. Restes de forme dans les skills et les tests | `plugins/atelier/skills/use/SKILL.md:36` | corrigé (63fb515) : lignes vides en double retirées ; les doubles imports de `review-companion.test.mjs` restent, imposés par le gel (comme RD5, choix de Didier) |
@@ -342,7 +342,7 @@ Traitement d'un point, la cellule commence par l'un de ces mots-clés : corrigé
 | Point | Fichier | Traitement |
 |---|---|---|
 | RD37. Le commentaire de `slashed()` dit tous les chemins absolus de `status --json` écrits avec des `/`, alors que les racines gardent la forme de leur source | `plugins/atelier/lib/cli/next-step.mjs:81` | corrigé (95c7b72) : commentaire aligné sur AC-2 amendé |
-| RD38. En compagnon, l'ADR proposé par `/atelier:close` n'est jamais commité, et rien ne le signale | `plugins/atelier/skills/close/SKILL.md:44` | reporté (tranche 10) : commit de l'ADR dans le compagnon ajouté au périmètre de `close` de la tranche 10 (plan.md, e32c12f), choix entre une phrase de skill et `commit-docs` étendu au dossier des ADR (amendement d'AC-17) à y trancher (choix de Didier) |
+| RD38. En compagnon, l'ADR proposé par `/atelier:close` n'est jamais commité, et rien ne le signale | `plugins/atelier/skills/close/SKILL.md:44` | corrigé (960d70d), reporté de la tranche 10 : `commit-docs` accepte le dossier des ADR (AC-17 amendé, ac0a514), `close` commite l'ADR avec la spec et le bilan (choix de Didier) |
 | RD39. `workItemsDirectory` calculé par `resolve`, les autres lecteurs par `join` : justification de `decisions.md` trompeuse | `plugins/atelier/lib/cli/next-step.mjs:112` | corrigé (e32c12f) : justification réécrite dans `decisions.md`, code inchangé (choix de Didier) |
 
 - RD32, RD34, RD35 et RD36 confirmés réglés ; OD55 et OD56 corrigés.
@@ -428,3 +428,23 @@ Traitement d'un point, la cellule commence par l'un de ces mots-clés : corrigé
 
 - Bilan de la revue : RD53 et RD54 confirmés réglés ; AC-22 amendé tenu.
 - Idée du reviewer : dans le cas « configuration absente » d'un compagnon enregistré, la configuration que l'utilisateur réécrit n'est jamais commitée dans le compagnon (restaurer depuis git ou la commiter).
+
+## Revue 1 : tranche 10 : 2026-12-05
+- Commit revu : 960d70d
+- Base : 8b23692
+
+### Bloquant
+| Point | Fichier | Traitement |
+|---|---|---|
+| Aucun | | |
+
+### À discuter
+| Point | Fichier | Traitement |
+|---|---|---|
+| RD55. En compagnon, la clôture saute la PR de tout EPIC, y compris un EPIC à branche d'intégration ; lien de PR demandé pour un EPIC ou un SPIKE | `plugins/atelier/skills/close/SKILL.md:58` | |
+| RD56. `/atelier:new` §7 en compagnon affirme l'identifiant réservé même si `commit-docs` n'a rien poussé | `plugins/atelier/skills/new/SKILL.md:117` | |
+| RD57. Repli `?? DEFAULT_CONFIG.decisionsDir` inutile (`requireConfig` fusionne déjà les défauts), et entrée de `decisions.md` fondée dessus | `plugins/atelier/lib/cli/commit-docs.mjs:64` | |
+| RD58. `decisionsDir` non borné : un dossier des ADR large ouvre `commit-docs` à tout l'arbre | `plugins/atelier/lib/cli/commit-docs.mjs:65` | exception acceptée (Didier) : aucun cas réel, `init` écrit `docs/decisions` (ADR 0011) ; au plus une ligne de doc en tranche 11 |
+| RD59. `init` : commit de la configuration réécrite en échec si elle ne diffère pas de `HEAD`, sujet d'installation pour une réparation | `plugins/atelier/skills/init/SKILL.md:83` | |
+
+- RD33 et RD38 confirmés réglés par 960d70d.

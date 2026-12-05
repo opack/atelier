@@ -155,3 +155,9 @@ Une décision qui dépasse le chantier (choix de lib, convention, architecture) 
 - Compagnon existant ou déjà enregistré : l'agent n'écrit jamais son `.claude/atelier.json`, l'utilisateur le complète (RD16). Un registre illisible se corrige à la main, `register` refusant de l'écraser.
 - OD32 réglé : la variante compagnon saute `check-process`.
 - Relecture avant commit (choix de Didier) : `null` sans guillemets précisé pour `branchFormat` et `commitFormat`, rappel de `/add-dir` sans condition invérifiable, ligne `next-id` retirée. Écarté : garder `git init` sans vérifier l'identité git, même risque que l'installation d'un projet.
+
+## 2026-12-05 : tranche 10
+- RD38 (choix de Didier) : `atelier commit-docs` accepte aussi les fichiers de `decisionsDir` sous la racine d'atelier (amendement d'AC-17, ac0a514) ; `/atelier:close` commite l'ADR proposé avec la spec et le bilan, dans les deux modes. Écarté : une phrase de skill qui commite et pousse l'ADR par git dans le compagnon (logique de push sans invite recopiée en prose) ; l'ADR proposé dans le dossier du chantier par anticipation de FEAT-53 (écart au modèle en vigueur sur la branche).
+- Lien de la PR du client demandé au bilan (§2), avant le commit de clôture ; si la PR est créée au §3, le bilan est recommité seul (`report pr`). Écarté : le demander seulement après la PR, qui ferait toujours recommiter le bilan.
+- SPIKE en compagnon : les étapes de retrait du code du §1 restent, pour le code laissé dans le projet (`close-check` le signale, AC-26) ; seule la PR disparaît. Chantier avec du code en compagnon : PR proposée, neutre ; EPIC et SPIKE : aucune PR.
+- Pages du site qui décrivent `commit-docs` limité au dossier du chantier (`site/cycle/revue.md`, `site/reference/commandes.md`) : mises à jour en tranche 11.
