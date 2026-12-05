@@ -9,7 +9,7 @@ argument-hint: "<ID>"
 >
 > `<dossier du chantier>` : le `workItem.directory` (chemin absolu) de `atelier status --json`, jamais un chemin relatif au dossier courant ; `<atelierRoot>` : son `atelierRoot`. Pour un chantier neuf (`/atelier:new`) : `<workItemsDirectory>/<ID>-<slug>`, `workItemsDirectory` étant lu dans `atelier status --json`. Cite toujours ces chemins entre guillemets doubles dans les commandes.
 >
-> Sujets de commit de code : `atelier conventions commit <prefix> <scope> <ID> '<description>'` les construit selon la convention du projet (`commitFormat`) ; ne compose jamais un sujet toi-même. Passe-le à git par l'entrée standard, sans interprétation par le shell : `atelier conventions commit … | git commit -F -`, la description entre apostrophes (une apostrophe s'y écrit `'\''`). Si la commande sort en erreur, git n'enregistre rien (message vide) : rapporte son message. Les documents d'un chantier ne se commitent jamais ainsi : `atelier commit-docs <ID> '<description>' "<fichier du chantier>"…` construit le sujet, commite les seuls fichiers nommés (chemins complets, au dossier du chantier) là où ils vivent (projet ou compagnon) et, en compagnon, les pousse ; rapporte son message s'il sort en erreur.
+> Sujets de commit de code : `atelier conventions commit <prefix> <scope> <ID> '<description>'` les construit selon la convention du projet (`commitFormat`) ; ne compose jamais un sujet toi-même. Passe-le à git par l'entrée standard, sans interprétation par le shell : `atelier conventions commit … | git commit -F -`, la description entre apostrophes (une apostrophe s'y écrit `'\''`). Si la commande sort en erreur, git n'enregistre rien (message vide) : rapporte son message. Les documents d'un chantier ne se commitent jamais ainsi : `atelier commit-docs <ID> '<description>' "<fichier du chantier>"…` construit le sujet, commite les seuls fichiers nommés (chemins complets, au dossier du chantier ou à celui des ADR) là où ils vivent (projet ou compagnon) et, en compagnon, les pousse ; rapporte son message s'il sort en erreur.
 
 Arguments reçus : `$ARGUMENTS`
 
@@ -36,7 +36,9 @@ atelier commit-docs <ID> 'use branch' "<dossier du chantier>/spec.md"
 
 ## 3. Pousser
 
-Pousse selon les règles de `/atelier:new` §7 (remote : celui de la branche de suivi, sinon `origin`, sinon le seul remote ; sans remote, rien à pousser), sauf si l'utilisateur refuse. Teste les cas dans cet ordre :
+**En compagnon** (`mode` vaut `companion` dans `atelier status --json`) : aucun push du projet ; `atelier commit-docs` a déjà poussé le compagnon. Fin.
+
+Sinon, pousse selon les règles de `/atelier:new` §7 (remote : celui de la branche de suivi, sinon `origin`, sinon le seul remote ; sans remote, rien à pousser), sauf si l'utilisateur refuse. Teste les cas dans cet ordre :
 1. **Branche courante = branche par défaut** (sortie de `git symbolic-ref --short refs/remotes/<remote>/HEAD` sans le préfixe `<remote>/` : `origin/main` donne `main` ; cette référence manque souvent dans les clones des sessions cloud : à défaut, `main`, puis `master`, si elle existe sur le remote) : ne pousse jamais, le commit reste local. Dis-le à l'utilisateur : `branch:` y porte le nom de la branche par défaut, et ce commit n'est partagé que si la branche par défaut est poussée hors d'atelier ; d'ici là, les autres postes et les sessions cloud ne retrouvent pas le chantier par `branch:`. Rattacher un chantier à la branche par défaut est rarement voulu : propose plutôt une branche dédiée.
 2. La branche courante suit une branche distante autre que la branche par défaut : `git push <remote> HEAD:<nom distant>`, où `<nom distant>` est `git config branch.<branche>.merge` sans `refs/heads/`.
 3. Sinon : `git push -u <remote> <branche>`.

@@ -12,7 +12,7 @@ import { canonicalPath, ignoresCase } from './companion-roots.mjs'
 import { findProjectRoot, gitOutput, requireConfig } from './common.mjs'
 import { currentBranch, findWorkItemDirectory } from './identifiers.mjs'
 
-const USAGE = 'Usage : atelier commit-docs <ID> <description> <fichier-du-chantier>…'
+const USAGE = 'Usage : atelier commit-docs <ID> <description> <fichier-du-chantier-ou-adr>…'
 const PUSH_LIMIT_MS = 8000
 // Everything that could make git wait for an answer is switched off.
 const NO_PROMPT_ENV = { GIT_TERMINAL_PROMPT: '0', GCM_INTERACTIVE: 'never', GIT_ASKPASS: '', SSH_ASKPASS: '' }
@@ -60,11 +60,13 @@ export function commandCommitDocs([id, description, ...files]) {
   const atelierRoot = atelierRootOf(projectRoot, config)
   const directory = findWorkItemDirectory(projectRoot, config, id)
   if (!directory) fail(`Chantier ${id} introuvable dans ${atelierRoot}.`)
-  const base = canonicalPath(directory)
+  // Allowed: the folder of the work item and the folder of the ADRs (decisionsDir, under the atelier root).
+  const decisionsDirectory = resolve(atelierRoot, config.decisionsDir ?? DEFAULT_CONFIG.decisionsDir)
+  const bases = [canonicalPath(directory), canonicalPath(decisionsDirectory)]
   const paths = files.map((file) => resolve(process.cwd(), file))
   for (const path of paths) {
-    if (!isWithin(base, canonicalPath(path), ignoresCase())) {
-      fail(`${path} est hors du dossier du chantier ${id} (${directory}) : seuls ses documents se commitent par cette commande.`)
+    if (!bases.some((base) => isWithin(base, canonicalPath(path), ignoresCase()))) {
+      fail(`${path} est hors du dossier du chantier ${id} (${directory}) et du dossier des ADR (${decisionsDirectory}) : seuls les documents du chantier et les ADR se commitent par cette commande.`)
     }
   }
   const companion = config.mode === 'companion'

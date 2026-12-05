@@ -137,6 +137,28 @@ describe('commit-docs in a companion', () => {
     }
   })
 
+  it('commite aussi un ADR du decisionsDir du compagnon, jamais un fichier du decisionsDir du projet [FEAT-52 AC-17]', () => {
+    const { configDir, companion, project } = companionClient()
+    editSpec(companion, 'FEAT-1')
+    const adr = join(companion, 'docs', 'decisions', '0030-nouvel-adr.md')
+    mkdirSync(join(adr, '..'), { recursive: true })
+    writeFileSync(adr, '# 0030 Nouvel ADR\n')
+    const run = commitDocs(project, configDir, 'FEAT-1', 'close', specPathOf(companion, 'FEAT-1'), adr)
+    assert.equal(run.status, 0, run.output)
+    assert.equal(subjectOf(companion), 'docs(work-items): [FEAT-1] close')
+    assert.deepEqual(filesOfHead(companion), [relativeTo(companion, adr), relativeTo(companion, specPathOf(companion, 'FEAT-1'))].sort())
+
+    // The ADR folder of the client is not the one of the companion.
+    const clientAdr = join(project, 'docs', 'decisions', '0001-du-client.md')
+    mkdirSync(join(clientAdr, '..'), { recursive: true })
+    writeFileSync(clientAdr, '# 0001 Du client\n')
+    const companionHead = headOf(companion)
+    const refused = commitDocs(project, configDir, 'FEAT-1', 'close', clientAdr)
+    assert.notEqual(refused.status, 0, refused.output)
+    assert.ok(refused.output.includes('0001-du-client.md'), refused.output)
+    assert.equal(headOf(companion), companionHead)
+  })
+
   it('signale un commit bloqué par l’index.lock du compagnon [FEAT-52 AC-17]', () => {
     const { configDir, companion, project } = companionClient()
     editSpec(companion, 'FEAT-1')
