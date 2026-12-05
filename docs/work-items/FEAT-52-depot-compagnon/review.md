@@ -543,3 +543,21 @@ Traitement d'un point, la cellule commence par l'un de ces mots-clés : corrigé
 
 - RB2, RD64, RD66 et RD68 confirmés réglés ; RD65 réglé en partie (RD70).
 - Idée du reviewer (non retenue) : en compagnon, le refus de fermer une suite depuis la branche d'un SPIKE est inutilement strict, sans danger.
+
+## Revue 3 : tranche 11 : 2026-12-05
+- Commit revu : e394184
+- Base : 120b144
+- Corrections depuis la revue 2 : 8f32295, eba55b6
+
+### Bloquant
+| Point | Fichier | Traitement |
+|---|---|---|
+| Aucun | | |
+
+### À discuter
+| Point | Fichier | Traitement |
+|---|---|---|
+| RD73. Skill `follow-ups` : `git -C "<atelierRoot>" push` après le revert échoue sans branche suivie ni remote (`commit-docs` pousse `<remote> <branche>` sans `-u`) | `plugins/atelier/skills/follow-ups/SKILL.md:62` | |
+| RD74. Note de la garde d'écriture : « règles 2 à 4 » laisse croire que `.atelier/**` du compagnon est refusé | `site/reference/configuration.md:30` | |
+
+- RD70, RD71 et RD72 confirmés réglés ; RD69 réglé pour `restore`, le push conseillé est repris en RD73.
