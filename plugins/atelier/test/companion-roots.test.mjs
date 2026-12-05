@@ -112,7 +112,7 @@ describe('without a companion, atelier stays silent', () => {
   function assertSilent(directory, configDir, label) {
     assert.deepEqual(statusOf(directory, configDir), { installed: false }, label)
     const band = inClient(directory, configDir, 'status', '--band')
-    assert.equal(band.stdout.trim(), '[]', label)
+    assert.deepEqual(JSON.parse(band.stdout), { lines: [], footer: '' }, label)
     const start = hookIn(directory, configDir, 'hook-session-start')
     assert.deepEqual([start.status, start.stdout, start.stderr], [0, '', ''], label)
     const guard = hookIn(directory, configDir, 'hook-guard', {
@@ -193,7 +193,7 @@ describe('an unusable companion', () => {
       writeRegistry(configDir, registry)
       const band = inClient(clientWithDecoys(), configDir, 'status', '--band')
       assert.equal(band.status, 0, `${label} : ${band.output}`)
-      const segments = JSON.parse(band.stdout).flat()
+      const segments = JSON.parse(band.stdout).lines.flat()
       const warning = segments.find((segment) => segment.tone === 'warning')
       assert.ok(warning, `${label} : ${band.stdout}`)
       assertReason(segments.map((segment) => segment.text).join(' '), reason, label)
@@ -246,7 +246,7 @@ describe('safeguards of the roots (overfit check of slice 2)', () => {
     const nextId = inClient(project, configDir, 'next-id', 'FEAT')
     assert.equal(nextId.status, 1, nextId.output)
     assert.ok(nextId.stderr.includes(status.companionProblem), nextId.stderr)
-    const band = JSON.parse(inClient(project, configDir, 'status', '--band').stdout).flat()
+    const band = JSON.parse(inClient(project, configDir, 'status', '--band').stdout).lines.flat()
     assert.ok(band.some((segment) => segment.tone === 'warning'), JSON.stringify(band))
   })
 
