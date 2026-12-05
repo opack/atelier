@@ -74,6 +74,41 @@ Il se rafraîchit au démarrage de la session et après `/clear`, à la fin de c
 
 C’est un *mod* Claude Code (`hooks/band.mjs`, déclaré sous `modules` dans `hooks/hooks.json`). Il ne calcule rien lui-même : tout le contenu vient de `atelier status --band`.
 
+## Statut en fin de réponse
+
+Là où le bandeau n’est pas dessiné (Orca, sessions cloud), l’option `status_footer` reprend le bandeau d’état **à la fin de chaque réponse finale du fil principal** : un séparateur, la ligne d’état (identifiant et avertissements en gras), puis la prochaine étape en italique.
+
+```
+---
+
+**atelier** · **FEAT-35 Lister les chantiers** · tranche 2/5 · tests d’abord · feat/FEAT-35-lister  
+*Tests d’abord : écrire les tests, vérifier qu’ils échouent, les commiter (aucune implémentation) : /atelier:write-tests*
+```
+
+- **Option du plugin**, de type booléen, **désactivée par défaut**. Elle s’active par `/plugin configure atelier` (clé `status_footer`) et ne passe pas par `.claude/atelier.json`.
+- **Globale** : comme toute option du plugin, elle vaut pour tous vos projets et tous vos clients. Dans le CLI et dans l’app desktop en session locale, où le bandeau est déjà affiché, le pied le double : c’est accepté.
+- **À désactiver pour un usage scripté** (`claude -p`, hôte du SDK) : le pied fait partie de la réponse finale, et un script qui la lit le recevrait.
+- Dans un dépôt sans atelier, il n’y a pas de pied.
+- Un changement de l’option vaut dès le message suivant, sans nouvelle session.
+- Quand le contrôle de fin de tour d’atelier bloque la fin du tour et la relance, la réponse bloquée garde son pied et la suivante reçoit le sien : deux pieds dans le même tour, c’est accepté.
+- Le pied fait partie de la réponse enregistrée : il reste dans l’historique et le modèle le relit (environ 300 caractères par réponse finale).
+
+`/plugin configure atelier` écrit l’option dans `~/.claude/settings.json`. Pour l’activer sans `/plugin` (script d’installation d’une session cloud, Orca où `/plugin` n’existe pas), écrivez cet extrait vous-même :
+
+```json
+"pluginConfigs": {
+  "atelier@atelier": {
+    "options": { "status_footer": true }
+  }
+}
+```
+
+La clé est celle du plugin : `atelier@atelier` pour le plugin installé depuis la marketplace, `atelier@inline` pour un plugin chargé par `claude --plugin-dir`.
+
+Si `pluginConfigs` existe déjà, ajoutez-y l’entrée du plugin ; si l’entrée du plugin existe déjà (par exemple après un réglage des modèles des sous-agents), ajoutez seulement `"status_footer": true` à ses `options`. Ne remplacez rien, sinon les autres options seraient perdues.
+
+Le contenu vient de `atelier status --band` (champ `footer`), comme celui du bandeau. Voir [Garanties et limites](./limites#le-pied-de-reponse) pour la version de Claude Code et le rendu.
+
 ## `.claude/atelier.json`
 
 Créé par `/atelier:init`, puis modifié **par vous** : l’agent ne peut pas le changer avec ses outils d’édition.

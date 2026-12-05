@@ -1,7 +1,7 @@
 import assert from 'node:assert/strict'
 import { describe, it } from 'node:test'
-import { bandLines } from '../lib/band.mjs'
-import { atelier, atSliceTwo, git, temporaryDirectory, commit } from './helpers.mjs'
+import { bandFooter, bandLines } from '../lib/band.mjs'
+import { atelier, atSliceTwo, git, temporaryDirectory, commit, makeRepository } from './helpers.mjs'
 
 // A `atelier status --json` summary, as `commandStatus` builds it, with only what the band reads.
 function summaryOf({ workItem = {}, ...rest } = {}) {
@@ -50,7 +50,7 @@ describe('band lines of atelier status', () => {
 
   it('atelier status --band imprime ces lignes en JSON pour le chantier de la branche [FEAT-44 AC-1]', () => {
     const { directory } = atSliceTwo()
-    const lines = JSON.parse(atelier(directory, 'status', '--band'))
+    const { lines } = JSON.parse(atelier(directory, 'status', '--band'))
     const status = JSON.parse(atelier(directory, 'status', '--json'))
     assert.deepEqual(texts(lines[0]), ['atelier', 'FEAT-20 Essai FEAT-20', 'tranche 2/3', 'tests d’abord', 'feat/FEAT-20-x'])
     assert.equal(lines[1][0].text, status.nextStep.replace(/^Tranche 2\/3 : /, ''))
@@ -180,6 +180,50 @@ describe('band lines of atelier status', () => {
     const directory = temporaryDirectory('atelier-band-')
     git(directory, 'init', '-q', '-b', 'main')
     commit(directory, 'chore: init')
-    assert.deepEqual(JSON.parse(atelier(directory, 'status', '--band')), [])
+    assert.deepEqual(JSON.parse(atelier(directory, 'status', '--band')).lines, [])
+  })
+})
+
+describe('footer of atelier status', () => {
+  it('rend un séparateur, la ligne d’état puis la prochaine étape en bloc, chaque ton en Markdown [FEAT-65 AC-1]', () => {
+    assert.equal(bandFooter(bandLines(summaryOf())), [
+      '\n\n---\n\n',
+      '**atelier** · **FEAT-35 Lister les chantiers** · tranche 2/5 · tests d’abord · feat/FEAT-35-lister  \n',
+      '*Tests d’abord : écrire les tests : /atelier:write-tests*',
+    ].join(''))
+  })
+
+  it('met les avertissements en gras, comme les segments forts [FEAT-65 AC-1]', () => {
+    const summary = summaryOf({ bypass: { at: 'x', reason: 'y' }, workItem: { reviewState: 'stale', testDrivenPhase: 'implementing' } })
+    const footer = bandFooter(bandLines(summary))
+    assert.ok(footer.includes('**atelier** · **FEAT-35 Lister les chantiers** · tranche 2/5 · implémentation · **débrayage** · **revue obsolète** · feat/FEAT-35-lister  \n'), footer)
+  })
+
+  it('atelier status --band donne les lignes et le pied du chantier de la branche [FEAT-65 AC-1]', () => {
+    const { directory } = atSliceTwo()
+    const { lines, footer } = JSON.parse(atelier(directory, 'status', '--band'))
+    assert.equal(lines.length, 2)
+    assert.equal(footer, `\n\n---\n\n**atelier** · **FEAT-20 Essai FEAT-20** · tranche 2/3 · tests d’abord · feat/FEAT-20-x  \n*${lines[1][0].text}*`)
+  })
+
+  it('sans chantier actif, reprend « aucun chantier actif » et la prochaine étape [FEAT-65 AC-2]', () => {
+    const nextStep = 'Aucun chantier actif sur cette branche. Ouvrir un chantier : /atelier:new'
+    const summary = summaryOf({ workItem: null, workItemSource: null, branch: 'claude/session', nextStep })
+    assert.equal(bandFooter(bandLines(summary)), `\n\n---\n\n**atelier** · aucun chantier actif · claude/session  \n*${nextStep}*`)
+  })
+
+  it('atelier status --band sans chantier actif donne le pied « aucun chantier actif » [FEAT-65 AC-2]', () => {
+    const directory = makeRepository('main')
+    const { lines, footer } = JSON.parse(atelier(directory, 'status', '--band'))
+    assert.deepEqual(texts(lines[0]), ['atelier', 'aucun chantier actif', 'main'])
+    assert.equal(footer, `\n\n---\n\n**atelier** · aucun chantier actif · main  \n*${lines[1][0].text}*`)
+  })
+
+  it('ne rend aucun pied sans atelier, y compris par la CLI [FEAT-65 AC-3]', () => {
+    assert.equal(bandFooter(bandLines({ installed: false })), '')
+    const directory = temporaryDirectory('atelier-band-')
+    git(directory, 'init', '-q', '-b', 'main')
+    commit(directory, 'chore: init')
+    assert.deepEqual(JSON.parse(atelier(directory, 'status', '--band')), { lines: [], footer: '' })
   })
 })

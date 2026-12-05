@@ -8,7 +8,7 @@ import { commandCommitDocs } from './cli/commit-docs.mjs'
 import { commandCheckCommits, commandConventions } from './cli/conventions.mjs'
 import { commandCloseCheck, commandSetStatus } from './cli/close.mjs'
 import { commandCheckProcess, commandTemplate } from './cli/docs.mjs'
-import { commandFollowUps } from './cli/follow-ups.mjs'
+import { commandCloseFollowUp, commandFollowUps } from './cli/follow-ups.mjs'
 import { commandNextId } from './cli/identifiers.mjs'
 import { commandList } from './cli/list.mjs'
 import { commandOpen, commandPath } from './cli/list-open.mjs'
@@ -51,6 +51,7 @@ const commands = {
   companion: commandCompanion,
   'commit-docs': commandCommitDocs,
   'follow-ups': commandFollowUps,
+  'close-follow-up': commandCloseFollowUp,
   'agent-settings': commandAgentSettings,
   'hook-guard': hookGuard,
   'hook-gate': hookGate,

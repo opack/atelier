@@ -2,7 +2,7 @@
 
 import { existsSync, readFileSync } from 'node:fs'
 import { join, resolve } from 'node:path'
-import { bandLines } from '../band.mjs'
+import { bandFooter, bandLines } from '../band.mjs'
 import { FIXED_NAMES, LOCAL_SETTINGS } from '../common.mjs'
 import { companionFolderNotice, copyNotice, copyState, excludesAtelier, ignoredCompanionNotice } from '../companion.mjs'
 import { excludeFilePath, localSettingsVersioned } from './companion.mjs'
@@ -72,7 +72,8 @@ function printCompanionProblem(projectRoot, roots, options) {
   if (options.includes('--json')) {
     console.log(JSON.stringify(summary, null, 2))
   } else if (options.includes('--band')) {
-    console.log(JSON.stringify(bandLines(summary)))
+    const lines = bandLines(summary)
+    console.log(JSON.stringify({ lines, footer: bandFooter(lines) }))
   } else {
     console.log(`${roots.problem}\nProchaine étape : ${summary.nextStep}`)
   }
@@ -92,7 +93,7 @@ export function commandStatus(options) {
     return
   }
   if (!config) {
-    console.log(options.includes('--band') ? '[]' : JSON.stringify({ installed: false }))
+    console.log(options.includes('--band') ? JSON.stringify({ lines: [], footer: '' }) : JSON.stringify({ installed: false }))
     return
   }
   const { branch, workItem, source, candidates } = activeWorkItem(projectRoot, config)
@@ -146,7 +147,8 @@ export function commandStatus(options) {
     return
   }
   if (options.includes('--band')) {
-    console.log(JSON.stringify(bandLines(summary)))
+    const lines = bandLines(summary)
+    console.log(JSON.stringify({ lines, footer: bandFooter(lines) }))
     return
   }
   console.log(formatStatus(summary, sliceState(workItem).model))
