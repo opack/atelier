@@ -18,6 +18,10 @@ claude plugin install atelier@atelier
 
 Puis, dans chaque projet, dans une session Claude Code : `/atelier:init`.
 
+## Dépôt compagnon
+
+Sur un dépôt où l'on ne peut pas ajouter de fichiers (mission chez un client), `/atelier:init` propose un **dépôt compagnon** : les chantiers, les décisions et la configuration d'atelier vivent dans un dépôt git à part, enregistré pour le dépôt du client, qui ne reçoit rien. Voir <https://opack.github.io/atelier/projet/compagnon>.
+
 ## Documentation
 
 La méthode, le cycle, les commandes, les hooks et la mise à jour sont sur le site : <https://opack.github.io/atelier/> (sources dans `site/`).

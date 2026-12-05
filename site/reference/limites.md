@@ -87,6 +87,10 @@ Le commit poussé du brouillon réserve l’identifiant parce que `atelier next-
 
 `atelier check-commits` ne vérifie rien sans convention de commit (`commitFormat` à `null`). Avec un modèle sans `<ID>`, il vérifie la forme du sujet, pas le chantier qu’il désigne. Sur une branche partagée (`dev`), il accepte l’identifiant de tout chantier dont `branch:` porte la branche, clos ou non : il ne sait pas attribuer chaque commit à son chantier. Il ne lit que les commits du premier parent depuis la base de la revue et ne vérifie pas les fusions, faites avec le message par défaut de git. Un commit non conforme déjà poussé ne se réécrit pas : il reste dans l’historique, couvert par une exception de revue.
 
+### Le dépôt compagnon
+
+Le compagnon a ses propres limites, détaillées dans [Le dépôt compagnon](../projet/compagnon#limites) : pas de compagnon en session cloud (le scope utilisateur et le registre ne survivent pas à un conteneur neuf), `check-commits` qui vérifie aussi les commits d’autrui sur une branche partagée avec l’équipe du client, une branche d’intégration d’EPIC `epic/<ID>-<slug>` qui laisserait l’identifiant chez le client, des adresses https et ssh qui ne se rapprochent pas chez Azure DevOps et Bitbucket Server (enregistrez les deux), et `done` qui ne dit rien de la fusion chez le client.
+
 ### Les arguments sous PowerShell et cmd
 
 Sous Windows, PowerShell et cmd lancent `atelier` par son lanceur `bin/atelier.cmd`, qui transmet les arguments à Node par l’intermédiaire de cmd. Comme pour tout lanceur `.cmd` (ceux de npm compris), cmd réinterprète au passage :
