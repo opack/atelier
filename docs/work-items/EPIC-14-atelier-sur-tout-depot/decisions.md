@@ -33,3 +33,8 @@ Une décision qui dépasse le chantier (choix de lib, convention, architecture) 
 - Contexte : SB1 de la relecture de spec d'EPIC-55 ; EPIC-55 range les tests de chantier dans `<dossier du chantier>/tests/`, qui en mode compagnon vit hors du dépôt du projet (gel, `tests-changed` et `atelier checks` travaillent dans le dépôt du projet, imports relatifs vers le code cassés).
 - Écarté : traiter le mode compagnon dans EPIC-55, parce que le compagnon n'existe pas encore et que ce serait concevoir pour un cas sans usage.
 - Conséquence : le lot 3 décide où vivent et comment se lancent et se gèlent les tests de chantier en mode compagnon.
+
+## 2026-12-06 : l'héritage des tests de chantier d'EPIC-55 est levé
+- Contexte : EPIC-55 a réduit son périmètre (amendement du 2026-12-06) : plus de dossier `tests/` du chantier reconnu par atelier, une règle le remplace (invariant positif durable, ou preuve ponctuelle écrite dans la suite du projet puis retirée avant la revue de la dernière tranche).
+- Écarté : garder l'entrée du 2026-12-03, parce que la contrainte qu'elle transmettait au lot compagnon n'existe plus ; FEAT-52 a d'ailleurs été livré sans la traiter.
+- Conséquence : le mode compagnon n'a rien à faire pour les tests de chantier ; la règle d'EPIC-55 s'y applique telle quelle.
