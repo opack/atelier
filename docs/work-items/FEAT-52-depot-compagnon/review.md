@@ -600,3 +600,23 @@ Traitement d'un point, la cellule commence par l'un de ces mots-clés : corrigé
 
 - RD79 : idée du reviewer promue en point (choix de Didier), avec l'idée sur le `git fetch` de `skills/new:39`.
 - Idées non retenues : chemin injecté avec des `\` sous Windows (`lib/cli/docs.mjs:25`), ligne `commit-docs` sans les ADR (`lib/docs.mjs:69`), détection du compagnon par `specPath === null` (`lib/cli/conventions.mjs:82`), conversion `\` → `/` en double (`next-step.mjs:85`, `follow-ups.mjs:104`).
+
+## Revue 2 : chantier : 2026-12-05
+- Commit revu : e96fea4
+- Base : 0fddd81
+- Corrections depuis la revue 1 : 13b449b, e96fea4
+
+### Bloquant
+| Point | Fichier | Traitement |
+|---|---|---|
+| Aucun | | |
+
+### À discuter
+| Point | Fichier | Traitement |
+|---|---|---|
+| RD80. `skills/new` §3.3 : en compagnon, le « fetch du 1. » vise désormais le compagnon, alors que la branche d'intégration est dans le projet | `plugins/atelier/skills/new/SKILL.md:42` | corrigé (7dcac36) : ce fetch vise toujours le remote du projet |
+| RD81. Page du compagnon : « un fichier du client sous `docs/decisions/` est du code à retirer » n'est vrai que hors des `freePaths` déclarés | `site/projet/compagnon.md:88` | corrigé (7dcac36) (choix de Didier) |
+| RD82. Registre refusé aussi quand le compagnon est inutilisable (non dit dans `configuration.md`) ; compagnon illisible absent des limites | `site/reference/configuration.md:30` | corrigé (7dcac36) (choix de Didier) |
+| RD83. `skills/new` §3.3 : retirer le préfixe `atelierRoot` de `workItemsDirectory` échoue à la lettre sous Windows (séparateurs différents) | `plugins/atelier/skills/new/SKILL.md:42` | corrigé (7dcac36) : `workItemsDir` de `.claude/atelier.json` |
+
+- RD75 à RD79 confirmés réglés.
