@@ -441,10 +441,30 @@ Traitement d'un point, la cellule commence par l'un de ces mots-clés : corrigé
 ### À discuter
 | Point | Fichier | Traitement |
 |---|---|---|
-| RD55. En compagnon, la clôture saute la PR de tout EPIC, y compris un EPIC à branche d'intégration ; lien de PR demandé pour un EPIC ou un SPIKE | `plugins/atelier/skills/close/SKILL.md:58` | |
-| RD56. `/atelier:new` §7 en compagnon affirme l'identifiant réservé même si `commit-docs` n'a rien poussé | `plugins/atelier/skills/new/SKILL.md:117` | |
-| RD57. Repli `?? DEFAULT_CONFIG.decisionsDir` inutile (`requireConfig` fusionne déjà les défauts), et entrée de `decisions.md` fondée dessus | `plugins/atelier/lib/cli/commit-docs.mjs:64` | |
+| RD55. En compagnon, la clôture saute la PR de tout EPIC, y compris un EPIC à branche d'intégration ; lien de PR demandé pour un EPIC ou un SPIKE | `plugins/atelier/skills/close/SKILL.md:58` | corrigé (a716c96) : EPIC sans branche d'intégration seul sans PR, EPIC à branche d'intégration clos sur sa branche avec PR neutre, lien demandé pour un chantier avec du code (choix de Didier) |
+| RD56. `/atelier:new` §7 en compagnon affirme l'identifiant réservé même si `commit-docs` n'a rien poussé | `plugins/atelier/skills/new/SKILL.md:117` | corrigé (a716c96) : avertissement de `commit-docs` signalé à l'utilisateur (choix de Didier) |
+| RD57. Repli `?? DEFAULT_CONFIG.decisionsDir` inutile (`requireConfig` fusionne déjà les défauts), et entrée de `decisions.md` fondée dessus | `plugins/atelier/lib/cli/commit-docs.mjs:64` | corrigé (a716c96) : `resolve(atelierRoot, config.decisionsDir)`, entrée de `decisions.md` retirée (d7f583b) (choix de Didier) |
 | RD58. `decisionsDir` non borné : un dossier des ADR large ouvre `commit-docs` à tout l'arbre | `plugins/atelier/lib/cli/commit-docs.mjs:65` | exception acceptée (Didier) : aucun cas réel, `init` écrit `docs/decisions` (ADR 0011) ; au plus une ligne de doc en tranche 11 |
-| RD59. `init` : commit de la configuration réécrite en échec si elle ne diffère pas de `HEAD`, sujet d'installation pour une réparation | `plugins/atelier/skills/init/SKILL.md:83` | |
+| RD59. `init` : commit de la configuration réécrite en échec si elle ne diffère pas de `HEAD`, sujet d'installation pour une réparation | `plugins/atelier/skills/init/SKILL.md:83` | corrigé (a716c96) : `git restore` pour la version commitée, commit seulement si `status --porcelain` montre le fichier modifié, sujet `install` ou `restore atelier config` (choix de Didier) |
 
 - RD33 et RD38 confirmés réglés par 960d70d.
+
+## Revue 2 : tranche 10 : 2026-12-05
+- Commit revu : d7f583b
+- Base : 8b23692
+- Corrections depuis la revue 1 : a716c96, d7f583b
+
+### Bloquant
+| Point | Fichier | Traitement |
+|---|---|---|
+| Aucun | | |
+
+### À discuter
+| Point | Fichier | Traitement |
+|---|---|---|
+| RD60. AC-23, le §2 de la spec et `decisions.md` disent encore « EPIC : aucune PR » en compagnon, alors que la skill garde la PR d'un EPIC à branche d'intégration (RD55) | `docs/work-items/FEAT-52-depot-compagnon/spec.md:151` | spec amendée (9e60c98) : « EPIC sans branche d'intégration » dans AC-23 et au §2, entrée de `decisions.md` alignée (choix de Didier) |
+| RD61. `new` §7 cite « pas de remote » parmi les avertissements de `commit-docs`, qui ne dit rien sans remote | `plugins/atelier/skills/new/SKILL.md:117` | corrigé (dbd6fc4) : cas d'avertissement exacts, compagnon sans remote signalé par l'agent (choix de Didier) |
+| RD62. `close` §3 : PR d'un EPIC à branche d'intégration « vers la branche par défaut », contraire à la `baseBranch` de la sous-puce (sous-EPIC) | `plugins/atelier/skills/close/SKILL.md:58` | corrigé (dbd6fc4) : précision retirée, cible donnée par la `baseBranch` de la sous-puce (choix de Didier) |
+
+- RD55, RD56, RD57 et RD59 confirmés réglés par a716c96.
+- Idées du reviewer (non retenues) : sujet `restore` imprécis pour une configuration illisible corrigée ; `"decisionsDir": null` ferait lever `resolve` (aucun cas réel, ADR 0011).
