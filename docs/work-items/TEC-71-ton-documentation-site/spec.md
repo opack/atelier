@@ -26,7 +26,7 @@ Style retenu (« neutre + infinitif ») :
 - la personne qui signe, tranche ou rend le verdict est « l'utilisateur » (mot des ADR) ; « l'humain » seulement quand la phrase l'oppose à l'agent ;
 - consignes à l'infinitif (« Lancer `/atelier:init` à la racine du projet ») ;
 - titres jamais interrogatifs, même sans « ? » : infinitif pour une action (« Écrire les tests avant le code »), groupe nominal pour un concept (« Étapes suivantes ») ;
-- gras réservé à l'endroit où un terme est défini, aux mises en garde et au libellé en tête d'une étape numérotée ; retiré partout ailleurs ;
+- gras réservé à l'endroit où un terme est défini, aux mises en garde, au libellé en tête d'une étape numérotée et au libellé en tête d'un élément de liste ou de ligne de tableau qui le nomme ; retiré partout ailleurs, notamment dans les phrases ;
 - une question réellement posée par l'outil ou par l'utilisateur (« ce chantier se fait-il en TDD ? ») est une citation : elle reste, entre guillemets « », sans gras ; une citation qui contient « vous » se met en code en ligne ;
 - le parcours d'apprentissage passe par la structure (ordre des pages, liens précédent / suivant de VitePress, liens vers l'étape suivante), pas par l'adresse au lecteur. Ce chantier ne crée aucune section : il renomme seulement celles qui existent (« Et ensuite ? » devient « Étapes suivantes ») ; l'ADR pose le principe pour les pages futures.
 
@@ -60,7 +60,7 @@ Question si manquant : qu'est-ce qui pourrait changer pour l'utilisateur malgré
 <!-- Comment prouve-t-on que ça marche : CI verte, test de règles, déploiement sur un environnement, mesure avant / après.
 Format : - AC-1 : Étant donné …, quand …, alors … -->
 
-- AC-1 : Étant donné les pages réécrites, `config.mjs` et le front matter de `index.md`, quand on les relit, alors chaque règle de style du §1 est respectée : présent descriptif sans adresse au lecteur, « l'utilisateur » pour la personne qui décide, consignes à l'infinitif, ni question rhétorique ni accroche, titres à l'infinitif (action) ou nominaux (concept) et jamais interrogatifs même sans « ? », gras limité aux trois usages admis, questions citées entre guillemets, aucune section créée. Vérifié à la revue, page par page.
+- AC-1 : Étant donné les pages réécrites, `config.mjs` et le front matter de `index.md`, quand on les relit, alors chaque règle de style du §1 est respectée : présent descriptif sans adresse au lecteur, « l'utilisateur » pour la personne qui décide, consignes à l'infinitif, ni question rhétorique ni accroche, titres à l'infinitif (action) ou nominaux (concept) et jamais interrogatifs même sans « ? », gras limité aux usages admis, questions citées entre guillemets, aucune section créée. Vérifié à la revue, page par page.
 - AC-2 : Étant donné le diff du chantier sur `site/`, quand on compare chaque page avant / après, alors aucune règle, commande, valeur, exemple ni lien n'a disparu ou changé de sens ; seuls des passages sans contenu hors du ton ont été retirés. Vérifié à la revue.
 - AC-3 : Étant donné le site construit (`npm run build` dans `site/`), quand le build se termine, alors il n'a aucun lien mort (VitePress échoue sur un lien interne mort), et chaque lien interne vers une ancre pointe vers un titre existant. Build vérifié à la revue ; ancres vérifiées par le test d'AC-4.
 - AC-4 : Étant donné les fichiers `site/**/*.md` hors `node_modules/`, quand on lance `npm test`, alors un test `[TEC-71 AC-4]` échoue si l'un d'eux contient, hors blocs de code et code en ligne et sans tenir compte de la casse :
@@ -80,3 +80,4 @@ Format : - AC-1 : Étant donné …, quand …, alors … -->
 
 ## Amendements
 <!-- Après signature : une entrée datée par modification de la spec. -->
+- 2026-12-06 : le gras admet aussi le libellé en tête d'un élément de liste ou de ligne de tableau qui le nomme, et reste retiré dans les phrases ; la règle stricte retirait le gras d'environ 130 libellés et gênait le balayage des listes de référence (manque relevé à la conception).
