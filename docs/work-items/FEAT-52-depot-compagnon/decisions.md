@@ -147,3 +147,11 @@ Une décision qui dépasse le chantier (choix de lib, convention, architecture) 
 - `workItemsDirectory` vaut `resolve(atelierRoot, workItemsDir)`, qui retire un `/` final. Un `workItemsDir` absolu n'est géré par aucun lecteur (`identifiers`, `pointer`, `docs` composent par `join`) : `/atelier:init` écrit toujours un chemin relatif (RD39 de la revue 2 de la tranche 8).
 - Guillemets doubles autour des chemins dans les skills, prose comprise. Écarté : ne les mettre que dans les commandes, distinction fragile à maintenir.
 - Contrôle de surapprentissage (choix de Didier) : OD55 corrigé (défaut `docs/decisions` écrit dans `close`) ; écarté : un champ `decisionsDirectory` dans `status --json`, qui demanderait un amendement pour un cas marginal (`/atelier:init` écrit toujours la clé). OD56 corrigé (`"<fichier du chantier>"` et `"<fichier du chantier d'origine>"` entre guillemets dans les modèles de commande).
+
+## 2026-12-05 : tranche 9
+- Variante compagnon d'`/atelier:init` en section finale, appelée depuis l'état des lieux ; la variante projet reste intacte. Écarté : des branchements dans chaque étape, qui brouillaient l'installation actuelle.
+- Commit d'installation d'un compagnon neuf par `git -C "<compagnon>" commit`, hors convention comme celui d'un projet. Écarté : `atelier commit-docs`, qui exige un chantier et n'accepte que ses fichiers.
+- Activation au scope utilisateur vérifiée en lisant `enabledPlugins["atelier@atelier"]` dans `settings.json` (sous `CLAUDE_CONFIG_DIR` s'il est défini). Écarté : `claude plugin list`, qui exécute `claude`. Limite à documenter en tranche 11 : un plugin chargé par `--plugin-dir` n'y apparaît pas.
+- Compagnon existant ou déjà enregistré : l'agent n'écrit jamais son `.claude/atelier.json`, l'utilisateur le complète (RD16). Un registre illisible se corrige à la main, `register` refusant de l'écraser.
+- OD32 réglé : la variante compagnon saute `check-process`.
+- Relecture avant commit (choix de Didier) : `null` sans guillemets précisé pour `branchFormat` et `commitFormat`, rappel de `/add-dir` sans condition invérifiable, ligne `next-id` retirée. Écarté : garder `git init` sans vérifier l'identité git, même risque que l'installation d'un projet.
