@@ -144,6 +144,6 @@ Une décision qui dépasse le chantier (choix de lib, convention, architecture) 
 
 ## 2026-12-05 : revue 1 de la tranche 8
 - RD32 et RD35 (a), AC-2 amendé (2026-12-04, restreint le 2026-12-05) : `status --json` écrit avec des `/` le dossier du chantier et le nouveau champ `workItemsDirectory` (dossier des chantiers, absolu). `codeRoot` et `atelierRoot` gardent la forme de leur source. Écarté : les écrire aussi avec des `/`, qui aurait retouché une dizaine de lignes de tests figés hors de la tolérance d'AC-21.
-- `workItemsDirectory` vaut `resolve(atelierRoot, workItemsDir)`. Écarté : `join`, faux pour un `workItemsDir` absolu.
+- `workItemsDirectory` vaut `resolve(atelierRoot, workItemsDir)`, qui retire un `/` final. Un `workItemsDir` absolu n'est géré par aucun lecteur (`identifiers`, `pointer`, `docs` composent par `join`) : `/atelier:init` écrit toujours un chemin relatif (RD39 de la revue 2 de la tranche 8).
 - Guillemets doubles autour des chemins dans les skills, prose comprise. Écarté : ne les mettre que dans les commandes, distinction fragile à maintenir.
 - Contrôle de surapprentissage (choix de Didier) : OD55 corrigé (défaut `docs/decisions` écrit dans `close`) ; écarté : un champ `decisionsDirectory` dans `status --json`, qui demanderait un amendement pour un cas marginal (`/atelier:init` écrit toujours la clé). OD56 corrigé (`"<fichier du chantier>"` et `"<fichier du chantier d'origine>"` entre guillemets dans les modèles de commande).
