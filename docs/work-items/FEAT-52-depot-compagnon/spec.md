@@ -13,8 +13,8 @@ signed_by: Opack
 signed_at: 2026-12-02
 slice_tdd: no
 tests_commit: 
-slice: 10
-slice_base: 8b236922f3a711601f42b83e782e93d28a645944
+slice: 11
+slice_base: 120b144097686c9f70b4ae66182f988d334330de
 ---
 
 # FEAT-52 Dépôt compagnon

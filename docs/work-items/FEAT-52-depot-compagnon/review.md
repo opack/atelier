@@ -486,3 +486,21 @@ Traitement d'un point, la cellule commence par l'un de ces mots-clés : corrigé
 
 - RD60, RD61 et RD62 confirmés réglés.
 - Idée du reviewer, retenue : `plan.md` (tranche 10) aligné sur l'amendement 9e60c98 (EPIC sans branche d'intégration).
+
+## Revue 4 : tranche 10 : 2026-12-05
+- Commit revu : 120b144
+- Base : 8b23692
+- Corrections depuis la revue 3 : b7b0fd7, 120b144
+
+### Bloquant
+| Point | Fichier | Traitement |
+|---|---|---|
+| Aucun | | |
+
+### À discuter
+| Point | Fichier | Traitement |
+|---|---|---|
+| Aucun | | |
+
+- RD63 confirmé réglé ; `plan.md` cohérent avec l'amendement 9e60c98.
+- Idée du reviewer : `plan.md:58`, « sans branche d'intégration sans branche ni PR » se lit mal (deux « sans » de suite).
