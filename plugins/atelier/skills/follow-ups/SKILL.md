@@ -49,7 +49,7 @@ EOF
 
 Si le texte contient une ligne `EOF`, prends un autre délimiteur entre apostrophes (`<<'FIN_TEXTE'`). La commande écrit la fermeture dans le bilan d'origine, sans commiter, et affiche trois lignes : la référence normalisée, le chemin du bilan (relatif à la racine du projet ; chemin complet quand le bilan vit dans un compagnon, hors du projet) et la ligne écrite. Un refus (suite déjà fermée ou en cours, bilan modifié, texte invalide…) sort en erreur : relaie son message. En mode projet, sur la branche par défaut, elle refuse et propose de créer une branche : relaie-le et propose d'en créer une avant de recommencer. En compagnon, elle ne refuse pas la branche par défaut (la branche unique du compagnon) : ne propose jamais d'y créer une branche. Une ligne de fermeture mal formée déjà présente sous la suite reste en place : la ligne valide ajoutée l'emporte.
 
-Avant de commiter, compare le texte de la ligne écrite (troisième ligne affichée, après `<genre> le <date> : `) au texte donné par l'utilisateur : un antislash double peut arriver simple, la réduction ayant lieu avant le shell (entre l'agent et l'outil), hors de portée du heredoc. Si elle diffère, ne commite pas : lance `git restore <bilan>` et dis-le à l'utilisateur, avec la différence.
+Avant de commiter, compare le texte de la ligne écrite (troisième ligne affichée, après `<genre> le <date> : `) au texte donné par l'utilisateur : un antislash double peut arriver simple, la réduction ayant lieu avant le shell (entre l'agent et l'outil), hors de portée du heredoc. Si elle diffère, ne commite pas : lance `git restore <bilan>` (en compagnon : `git -C "<atelierRoot>" restore "<bilan>"`) et dis-le à l'utilisateur, avec la différence.
 
 Puis commite le seul bilan, avec la référence affichée par la commande ; `<bilan>` est le chemin complet du bilan (la racine d'atelier, `atelierRoot` de `atelier status --json`, jointe au chemin affiché quand il est relatif ; ne le déduis jamais du projet). La commande commite là où le bilan vit (projet ou compagnon) et, en compagnon, le pousse. Un commit par suite :
 
@@ -57,6 +57,6 @@ Puis commite le seul bilan, avec la référence affichée par la commande ; `<bi
 atelier commit-docs <ID> 'close <ID>/Fn' "<bilan>"
 ```
 
-Si le commit échoue, rapporte le message et indique `git restore <bilan>` pour défaire l'écriture.
+Si le commit échoue, rapporte le message et indique `git restore <bilan>` pour défaire l'écriture (en compagnon : `git -C "<atelierRoot>" restore "<bilan>"`).
 
-Après chaque commit, montre la ligne écrite et le hash du commit, indique `git revert <hash>` pour l'annuler (en compagnon : `git -C "<atelierRoot>" revert <hash>`), et, en mode projet, dis que la fermeture ne vaut, ailleurs que sur la branche courante, qu'une fois cette branche fusionnée (en compagnon, la fermeture vaut dès son commit : le compagnon n'a qu'une branche).
+Après chaque commit, montre la ligne écrite et le hash du commit, indique `git revert <hash>` pour l'annuler (en compagnon : `git -C "<atelierRoot>" revert <hash>`, puis `git -C "<atelierRoot>" push`), et, en mode projet, dis que la fermeture ne vaut, ailleurs que sur la branche courante, qu'une fois cette branche fusionnée (en compagnon, la fermeture vaut dès son commit : le compagnon n'a qu'une branche).

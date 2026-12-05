@@ -27,7 +27,7 @@ Elle s’applique **avant chaque écriture par les outils d’édition** de Clau
 | 7 | **Sans chantier signé** : branche sans chantier (`main`, HEAD détachée), spec en brouillon, chantier clos (`done` ou `abandoned`) | Refusé. Un chantier clos rebloque le code : il faut en ouvrir un nouveau |
 | 8 | **TDD** (si la tranche en cours est en TDD : `slice_tdd`, sinon `tdd` du chantier) | Phase tests : seuls les fichiers de `testPaths`. Phase implémentation : ces fichiers sont refusés |
 
-Avec un [compagnon](../projet/compagnon#au-quotidien), ces règles s’appliquent à chaque racine : les fichiers du compagnon suivent les règles de la spec et de la configuration (le compagnon et le registre des compagnons sont donc régis, non « hors du projet »), et la création de `.claude/atelier.json` dans le projet est refusée.
+Avec un [compagnon](../projet/compagnon#au-quotidien), les fichiers du compagnon suivent les règles 2 à 4 (fichiers sensibles, état, spec) et sont libres sinon. Le registre des compagnons est toujours refusé, et la création de `.claude/atelier.json` dans le projet l’est aussi.
 
 Une spec est « non brouillon » dès qu’elle ne l’est plus dans le fichier **ou** dans sa version commitée (`HEAD`). Le corps est comparé à la version commitée : on peut écrire l’entrée d’amendement, puis modifier la spec en plusieurs éditions.
 
