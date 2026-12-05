@@ -59,4 +59,4 @@ atelier commit-docs <ID> 'close <ID>/Fn' "<bilan>"
 
 Si le commit échoue, rapporte le message et indique `git restore <bilan>` pour défaire l'écriture (en compagnon : `git -C "<atelierRoot>" restore "<bilan>"`).
 
-Après chaque commit, montre la ligne écrite et le hash du commit, indique `git revert <hash>` pour l'annuler (en compagnon : `git -C "<atelierRoot>" revert <hash>`, puis `git -C "<atelierRoot>" push`), et, en mode projet, dis que la fermeture ne vaut, ailleurs que sur la branche courante, qu'une fois cette branche fusionnée (en compagnon, la fermeture vaut dès son commit : le compagnon n'a qu'une branche).
+Après chaque commit, montre la ligne écrite et le hash du commit, indique `git revert <hash>` pour l'annuler (en compagnon : `git -C "<atelierRoot>" revert <hash>`, puis, si le compagnon a un remote, `git -C "<atelierRoot>" push <remote> <branche>` : le remote suivi par la branche, sinon `origin`, sinon l’unique remote, comme `commit-docs`), et, en mode projet, dis que la fermeture ne vaut, ailleurs que sur la branche courante, qu'une fois cette branche fusionnée (en compagnon, la fermeture vaut dès son commit : le compagnon n'a qu'une branche).
