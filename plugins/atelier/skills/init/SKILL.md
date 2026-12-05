@@ -1,5 +1,5 @@
 ---
-description: Installe atelier dans le projet courant (configuration, dossiers, section Process du CLAUDE.md). À lancer une fois par projet.
+description: Installe atelier dans le projet courant, ou avec un dépôt compagnon (configuration, dossiers ; section Process du CLAUDE.md hors compagnon). À lancer une fois par projet, et dans chaque copie neuve (clone, worktree) d'un projet à compagnon ou après un déplacement du compagnon.
 disable-model-invocation: true
 ---
 
@@ -7,12 +7,12 @@ disable-model-invocation: true
 
 > La commande `atelier` est fournie par le plugin. Si elle est introuvable, utilise `node "${CLAUDE_PLUGIN_ROOT}/bin/atelier"`.
 
-Tu installes le process atelier dans le projet courant. Ne pose de questions que sur ce que tu ne peux pas déduire du dépôt.
+Tu installes le process atelier dans le projet courant, ou avec un dépôt compagnon (variante compagnon, dernière section). À lancer une fois par projet, et dans chaque copie neuve (clone, worktree) d'un projet à compagnon ou après un déplacement du compagnon. Ne pose de questions que sur ce que tu ne peux pas déduire du dépôt.
 
 ## 1. État des lieux
 
 - Lance `atelier status --json` et regarde `mode`, `installed`, `companionProblem` :
-  - `mode` vaut `companion`, ou `companionProblem` est renseigné : un compagnon est enregistré pour ce dépôt ; suis directement la **variante compagnon** (dernière section), sans reposer la question du mode.
+  - `mode` vaut `companion`, ou `companionProblem` est renseigné : le dépôt relève d'un compagnon (enregistré, ou dont le registre est illisible) ; suis directement la **variante compagnon** (dernière section), sans reposer la question du mode.
   - `installed` vaut `false` : le dépôt n'a ni configuration ni compagnon. Demande d'abord si le dépôt accueille les fichiers d'atelier (installation ci-dessous, inchangée) ou s'il faut un compagnon (variante compagnon : pour un dépôt qui n'est pas le tien, dont tu ne veux pas versionner les chantiers).
   - `installed` vaut `true` en mode `project` : si `ignoredCompanion` est renseigné, dis qu'un compagnon enregistré est ignoré parce que le dépôt porte sa propre configuration.
 - Si `installed` vaut `true` en mode `project`, dis-le, propose de vérifier la configuration existante, puis lance `atelier check-process` : s'il liste des lignes absentes de la section « Process (atelier) » du `CLAUDE.md` (nouvelle version du plugin), montre-les et propose de les ajouter à la section, sans réécrire ni retirer les autres lignes du projet. Une ligne de branche ou de commits signalée remplace l'ancienne ligne de branche ou de commits de la section (elle suit les conventions déclarées, qui ont pu changer) au lieu de s'y ajouter. N'écris qu'après accord. Rien d'autre à faire sur un projet déjà installé.
@@ -72,19 +72,22 @@ Conventions de branche et de commit (clés facultatives) : `branchFormat` (varia
 
 ## Variante compagnon
 
-Les fichiers d'atelier (configuration, chantiers, décisions) vivent dans un dépôt git distinct, le **compagnon** (un par mission) ; le dépôt du projet ne reçoit rien de versionné. Ignore les sections 2 et 3 ci-dessus. Tout ce qui suit s'exécute depuis le dépôt du projet ; `atelier status --json` donne `codeRoot` (le projet), `atelierRoot` (le compagnon, `null` s'il est inutilisable), `copyConfigured`, `companionProblem`.
+Les fichiers d'atelier (configuration, chantiers, décisions) vivent dans un dépôt git distinct, le **compagnon** (un par mission) ; le dépôt du projet ne reçoit rien de versionné. Ignore les sections 2 à 4 ci-dessus. Tout ce qui suit s'exécute depuis le dépôt du projet ; `atelier status --json` donne `codeRoot` (le projet), `atelierRoot` (le compagnon, `null` s'il est inutilisable), `copyConfigured`, `companionProblem`.
 
 ### C1. Cas déjà enregistré
 
-- `mode` vaut `companion`, `companionProblem` est `null`, `copyConfigured` vaut `true` : dis que tout est en place, ne change rien, rappelle que, si le compagnon n'est pas accessible dans la session, il faut la relancer ou faire `/add-dir "<atelierRoot>"`. Fin (saute les autres étapes, y compris `atelier check-process`, qui sort en erreur dans un compagnon).
-- `companionProblem` est `null` mais `copyConfigured` vaut `false` (copie neuve : clone ou worktree) : ne redemande pas l'emplacement, ne configure que la copie : `atelier companion setup`, puis C6 et C7. Si `setup` refuse parce que `.claude/settings.local.json` est versionné par le dépôt, relaie le message : l'accès se donne à chaque session par `/add-dir "<atelierRoot>"`, `atelier` n'y écrit jamais.
-- `companionProblem` est renseigné (dossier déplacé ou supprimé, pas un dépôt git, sans `.claude/atelier.json`, registre illisible, plusieurs compagnons) : donne le motif.
-  - Le motif est « sans `.claude/atelier.json` » : l'agent n'écrit jamais ce fichier une fois le compagnon enregistré (la garde le refuse). Propose le contenu (C3) et demande à l'utilisateur de l'écrire lui-même, puis relance `atelier status --json`.
-  - Sinon, redemande l'emplacement (C2) et remplace l'entrée du registre par `atelier companion register <chemin>`, puis `atelier companion setup` (qui met à jour `additionalDirectories`). Un registre illisible se corrige à la main : rien n'est écrit tant qu'il l'est.
+- `mode` vaut `companion`, `companionProblem` est `null`, `copyConfigured` vaut `true` : dis que tout est en place, ne change rien, rappelle que, si le compagnon n'est pas accessible dans la session, il faut la relancer ou, si `.claude/settings.local.json` est versionné par le dépôt, faire `/add-dir "<atelierRoot>"` à chaque session. Fin (saute les autres étapes, y compris `atelier check-process`, qui sort en erreur dans un compagnon).
+- `companionProblem` est `null` mais `copyConfigured` vaut `false` (copie neuve : clone ou worktree) : ne redemande pas l'emplacement, ne configure que la copie : `atelier companion setup`, puis C6 et C7. Si `setup` refuse parce que `.claude/settings.local.json` est versionné par le dépôt, relaie le message : l'accès se donne à chaque session par `/add-dir "<atelierRoot>"` ; `atelier` n'y écrit jamais.
+- `companionProblem` est renseigné : donne le motif, puis agis selon sa famille.
+  - Claude lancé dans un sous-dossier : relance Claude à la racine du dépôt, rien d'autre.
+  - Configuration du compagnon absente (« sans `.claude/atelier.json` ») ou illisible : l'utilisateur l'écrit ou la corrige lui-même (contenu de C3) ; l'agent ne l'écrit jamais (la garde le refuse une fois le compagnon enregistré). Ne redemande jamais l'emplacement et ne crée pas de compagnon neuf : le registre pointerait sur un compagnon vide et les chantiers et identifiants existants seraient perdus de vue. Relance ensuite `atelier status --json`.
+  - Registre illisible : l'utilisateur le corrige à la main d'abord, avant toute question (on ne sait pas encore si un compagnon est enregistré) ; rien n'est écrit tant qu'il l'est. Relance ensuite `atelier status --json`.
+  - Compagnon illisible (accès refusé, boucle de liens) : l'utilisateur règle l'accès, puis relance `atelier status --json`.
+  - Dossier introuvable, pas un dépôt git, plusieurs compagnons, chemin non absolu, compagnon non distinct du projet : redemande l'emplacement (C2), crée le compagnon s'il est à créer (C4), puis C5, C6, C7. `atelier companion register "<chemin>"` remplace l'entrée du registre ; `atelier companion setup` ajoute le nouveau chemin à `additionalDirectories` (l'ancien y reste : à retirer à la main si besoin).
 
 ### C2. Emplacement
 
-Demande l'emplacement du compagnon : un dossier existant qui a la forme d'un compagnon (dépôt git avec `.claude/atelier.json` à sa racine), ou un dossier à créer. Refuse un emplacement dans le projet, ou qui le contient (`register` le refuse aussi). Un dépôt sans remote exploitable (aucun, ou seulement des chemins locaux) ne peut pas être enregistré : dis-le et propose `git remote add origin <url>`.
+Demande l'emplacement du compagnon : un dossier existant qui a la forme d'un compagnon (dépôt git avec `.claude/atelier.json` à sa racine), ou un dossier à créer. Refuse un emplacement dans le projet, ou qui le contient (`register` le refuse aussi). C'est le dépôt du **projet** qui doit avoir un remote exploitable (ni aucun, ni seulement des chemins locaux) : vérifie-le (`git remote -v`) avant de créer quoi que ce soit ; sinon, dis-le et propose `git remote add origin <url>` dans le projet.
 
 ### C3. Configuration du compagnon
 
@@ -97,7 +100,9 @@ Demande l'emplacement du compagnon : un dossier existant qui a la forme d'un com
   "workItemsDir": "docs/work-items",
   "decisionsDir": "docs/decisions",
   "checks": [
-    { "name": "types", "command": "<commande>" }
+    { "name": "types", "command": "<commande>" },
+    { "name": "lint", "command": "<commande>" },
+    { "name": "tests", "command": "<commande>" }
   ],
   "branchFormat": "<modèle ou null>",
   "commitFormat": "<modèle ou null>",
@@ -105,7 +110,7 @@ Demande l'emplacement du compagnon : un dossier existant qui a la forme d'un com
 }
 ```
 
-`branchFormat` et `commitFormat` valent soit une chaîne de modèle, soit le littéral JSON `null` (sans guillemets, jamais la chaîne `"null"`).
+N'inclus que les contrôles qui existent et s'exécutent vite (règle du §2). `branchFormat` et `commitFormat` valent soit une chaîne de modèle, soit le littéral JSON `null` (sans guillemets, jamais la chaîne `"null"`).
 
 ### C4. Compagnon neuf
 
@@ -113,10 +118,10 @@ Seulement pour un dossier à créer, et **avant** de l'enregistrer (atelier est 
 
 1. `git init "<compagnon>"`, une seule branche.
 2. Écris `<compagnon>/.claude/atelier.json`.
-3. Crée `<compagnon>/docs/work-items/` et `<compagnon>/docs/decisions/` avec un `.gitkeep`, par chemins absolus (le dossier courant est le projet, pas le compagnon).
+3. Crée les dossiers `workItemsDir` et `decisionsDir` choisis en C3 (chemins absolus sous `<compagnon>`), chacun avec un `.gitkeep` (le dossier courant est le projet, pas le compagnon).
 4. Commite dans le compagnon : `git -C "<compagnon>" add -A`, puis `git -C "<compagnon>" commit -m "chore(atelier): install atelier"` (hors convention, comme l'installation du projet ; l'utilisateur l'adapte).
 
-Pour un dossier existant qui a la forme d'un compagnon, n'écris rien dans son `.claude/atelier.json` : s'il est à compléter (conventions, contrôles), l'utilisateur le fait.
+Pour un dossier existant qui a la forme d'un compagnon, n'écris rien dans son `.claude/atelier.json` : lis-le ; si `branchFormat` ou `commitFormat` manque, ou si un modèle porte `<ID>` sans accord de l'utilisateur, montre les lignes de C3 et demande à l'utilisateur de les écrire avant l'enregistrement. S'il est à compléter autrement (contrôles), l'utilisateur le fait.
 
 ### C5. Enregistrement et copie
 
@@ -126,7 +131,7 @@ Pour un dossier existant qui a la forme d'un compagnon, n'écris rien dans son `
 
 ### C6. Plugin au scope utilisateur
 
-Le plugin doit être activé pour l'utilisateur, puisque le projet ne le déclare pas. Vérifie sans rien exécuter : `enabledPlugins["atelier@atelier"]` doit valoir `true` dans `~/.claude/settings.json` (sous `CLAUDE_CONFIG_DIR` quand cette variable est définie). Sinon, donne les commandes sans les lancer :
+Le plugin doit être activé pour l'utilisateur, puisque le projet ne le déclare pas. Vérifie sans lancer `claude` ni les commandes d'installation (lire `CLAUDE_CONFIG_DIR` est permis) : `enabledPlugins["atelier@atelier"]` doit valoir `true` dans `~/.claude/settings.json` (sous `CLAUDE_CONFIG_DIR` quand cette variable est définie). Sinon, donne les commandes sans les lancer :
 
 ```bash
 claude plugin marketplace add opack/atelier
@@ -135,6 +140,6 @@ claude plugin install atelier@atelier --scope user
 
 ### C7. Fin
 
-- Dis de **relancer la session** (ou d'ajouter le compagnon par `/add-dir "<compagnon>"`) : l'accès écrit pendant la session peut ne pas y valoir.
+- Dis de **relancer la session** : l'accès écrit pendant la session peut ne pas y valoir. Si `.claude/settings.local.json` est versionné par le dépôt, `/add-dir "<compagnon>"` à chaque session.
 - Les documents des chantiers se commitent dans le compagnon par `atelier commit-docs`. Rien à commiter dans le projet.
 - Indique la suite : `/atelier:new` pour ouvrir le premier chantier.
