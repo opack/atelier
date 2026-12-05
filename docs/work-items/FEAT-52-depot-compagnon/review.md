@@ -327,3 +327,23 @@ Traitement d'un point, la cellule commence par l'un de ces mots-clés : corrigé
 | RD34. `/atelier:close` propose un ADR dans `docs/decisions/`, chemin relatif au dossier courant | `plugins/atelier/skills/close/SKILL.md:44` | corrigé (63fb515) : ADR sous `<atelierRoot>/<decisionsDir>/`, défaut `docs/decisions` (OD55) |
 | RD35. Les skills disent lire `workItemsDir` dans `atelier status --json`, qui ne le donne pas | `plugins/atelier/skills/new/SKILL.md:51` | corrigé (63fb515) : option (a), champ `workItemsDirectory` dans `status --json` (spec amendée afa40d7, tests d601874), lu par les skills (choix de Didier) |
 | RD36. Restes de forme dans les skills et les tests | `plugins/atelier/skills/use/SKILL.md:36` | corrigé (63fb515) : lignes vides en double retirées ; les doubles imports de `review-companion.test.mjs` restent, imposés par le gel (comme RD5, choix de Didier) |
+
+## Revue 2 : tranche 8 : 2026-12-05
+- Commit revu : 315c337
+- Base : 635ba08
+- Corrections depuis la revue 1 : 8089f58, afa40d7, 184c3f7, d601874, 015067a, 63fb515, 315c337
+
+### Bloquant
+| Point | Fichier | Traitement |
+|---|---|---|
+| Aucun | | |
+
+### À discuter
+| Point | Fichier | Traitement |
+|---|---|---|
+| RD37. Le commentaire de `slashed()` dit tous les chemins absolus de `status --json` écrits avec des `/`, alors que les racines gardent la forme de leur source | `plugins/atelier/lib/cli/next-step.mjs:81` | corrigé (95c7b72) : commentaire aligné sur AC-2 amendé |
+| RD38. En compagnon, l'ADR proposé par `/atelier:close` n'est jamais commité, et rien ne le signale | `plugins/atelier/skills/close/SKILL.md:44` | reporté (tranche 10) : commit de l'ADR dans le compagnon ajouté au périmètre de `close` de la tranche 10 (plan.md, e32c12f), choix entre une phrase de skill et `commit-docs` étendu au dossier des ADR (amendement d'AC-17) à y trancher (choix de Didier) |
+| RD39. `workItemsDirectory` calculé par `resolve`, les autres lecteurs par `join` : justification de `decisions.md` trompeuse | `plugins/atelier/lib/cli/next-step.mjs:112` | corrigé (e32c12f) : justification réécrite dans `decisions.md`, code inchangé (choix de Didier) |
+
+- RD32, RD34, RD35 et RD36 confirmés réglés ; OD55 et OD56 corrigés.
+- Idées du reviewer : `today()` donne la date UTC (entrées d'amendement hors de l'ordre chronologique après minuit, heure de Paris), FIX à ouvrir ; guillemets doubles insuffisants pour un chemin UNC ou contenant `$` (marginal) ; `init` crée ses dossiers par chemin relatif (tranche 9).
