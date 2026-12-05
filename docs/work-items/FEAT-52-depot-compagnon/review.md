@@ -392,3 +392,21 @@ Traitement d'un point, la cellule commence par l'un de ces mots-clés : corrigé
 
 - Bilan de la revue : RD40 à RD48 confirmés réglés ; RD49 à RD52 traités avec l'accord de Didier.
 - Idées du reviewer : le motif « Compagnon illisible » du `catch` de `resolveRoots` vient de la résolution du chemin du projet ; avec un `settings.local.json` versionné, `/atelier:init` relancé avant le premier hook se fait de nouveau refuser par `setup`.
+
+## Revue 3 : tranche 9 : 2026-12-05
+- Commit revu : b321cd4
+- Base : 6acc319
+- Corrections depuis la revue 2 : dcffac2, b9e9890, b321cd4
+
+### Bloquant
+| Point | Fichier | Traitement |
+|---|---|---|
+| Aucun | | |
+
+### À discuter
+| Point | Fichier | Traitement |
+|---|---|---|
+| RD53. Compagnon enregistré par erreur : l'exception passe de C2 à C5 sans C4 (création ou vérification des conventions) | `plugins/atelier/skills/init/SKILL.md:83` | corrigé (d254bde) |
+| RD54. Recréation au même emplacement : ni dossiers ni commit initial du compagnon, configuration jamais versionnée | `plugins/atelier/skills/init/SKILL.md:86` | corrigé (d254bde) : étapes 3 et 4 de C4 avant C5 à C7 |
+
+- Bilan de la revue : RD49 à RD52 confirmés réglés ; RD53 et RD54 corrigés avec l'accord de Didier.
