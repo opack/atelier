@@ -371,3 +371,24 @@ Traitement d'un point, la cellule commence par l'un de ces mots-clés : corrigé
 | RD48. Exemple de configuration réduit à `types`, règle des contrôles non rappelée, dossiers créés en dur | `plugins/atelier/skills/init/SKILL.md:95` | corrigé (96b51e2) |
 
 - Bilan de la revue : AC-22, RD16, OD32 et RD39 tenus ; RD40 à RD48 corrigés avec l'accord de Didier.
+
+## Revue 2 : tranche 9 : 2026-12-05
+- Commit revu : e772c65
+- Base : 6acc319
+- Corrections depuis la revue 1 : 96b51e2, e772c65
+
+### Bloquant
+| Point | Fichier | Traitement |
+|---|---|---|
+| Aucun | | |
+
+### À discuter
+| Point | Fichier | Traitement |
+|---|---|---|
+| RD49. AC-22 dit « elle le redemande sinon », la conduite par famille de motifs (RD40) ne redemande pas toujours l'emplacement | `docs/work-items/FEAT-52-depot-compagnon/spec.md:150` | spec amendée (b9e9890) : AC-22 redemande l'emplacement quand le motif porte sur lui, fait réparer le compagnon sinon (choix de Didier) |
+| RD50. « Ne redemande jamais l'emplacement » contredit le motif de la CLI, qui propose de retirer l'entrée d'un dossier enregistré par erreur | `plugins/atelier/skills/init/SKILL.md:83` | corrigé (dcffac2) |
+| RD51. La réparation passe par C4, que la garde refuse au même emplacement que l'entrée enregistrée | `plugins/atelier/skills/init/SKILL.md:86` | corrigé (dcffac2) : C4 seulement à un autre emplacement ; au même emplacement, l'utilisateur écrit la configuration |
+| RD52. Règle des contrôles renvoyée au §2 ignoré en compagnon, seuil devenu « vite » | `plugins/atelier/skills/init/SKILL.md:113` | corrigé (dcffac2) |
+
+- Bilan de la revue : RD40 à RD48 confirmés réglés ; RD49 à RD52 traités avec l'accord de Didier.
+- Idées du reviewer : le motif « Compagnon illisible » du `catch` de `resolveRoots` vient de la résolution du chemin du projet ; avec un `settings.local.json` versionné, `/atelier:init` relancé avant le premier hook se fait de nouveau refuser par `setup`.
