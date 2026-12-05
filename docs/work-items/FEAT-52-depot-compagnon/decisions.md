@@ -167,3 +167,11 @@ Une décision qui dépasse le chantier (choix de lib, convention, architecture) 
 - `atelier status --band` garde le contrat `{ lines, footer }` de FEAT-65, compagnon inutilisable compris. Écarté : garder `[]` en compagnon, le mod du bandeau n'attend qu'une forme. Les 4 tests figés de `companion-roots.test.mjs` qui lisent l'ancien format sont rouverts par `/atelier:write-tests`.
 - `atelier close-follow-up` (FEAT-67) juge branche, branche par défaut et bilan non commité dans le dépôt des documents (`atelierRootOf`). Écarté : `projectRoot`, qui en compagnon regarderait le dépôt du client. Le chemin du bilan est affiché complet quand il est hors du projet, pour que la skill `follow-ups` le passe tel quel à `atelier commit-docs`.
 - Les 4 tests de `companion-roots.test.mjs` (AC-5, AC-7) lisent la sortie `{ lines, footer }` de `status --band` : modifiés dans la tranche 11, sans TDD donc sans réouverture possible (`reopen-tests` refusé), choix de Didier ; la revue vérifie que seul le format lu change.
+
+## 2026-12-05 : tranche 11 (site, ADR, README, version)
+- ADR numérotés 0016 à 0018 : `origin/feat/FEAT-53-detecter-adr` a déjà pris 0014 et 0015 (ADR proposés dans son dossier `adr/`), règle d'AC-25 (dernier numéro sur toutes les branches). Écarté : 0014, collision à la fusion.
+- ADR écrits selon le modèle de cette branche (`Statut : proposée`, dans `docs/decisions/`). FEAT-53 change le modèle (ADR proposé dans le dossier du chantier, pas de statut écrit) et déplace les ADR vers `docs/adr/` : ces trois ADR seront à adapter à la fusion avec FEAT-53. Écarté : anticiper le modèle de FEAT-53, non fusionné.
+- Trois ADR : deux racines et registre réunis (indissociables), `done` en compagnon (complément de l'ADR 0001, qui reste en vigueur), format des commits du compagnon. ADR 0011 inchangé : le bilan dira s'il tient.
+- Site : une page `site/projet/compagnon.md` et des renvois courts (installation, commandes, configuration, limites, glossaire). Écarté : éclater le sujet entre les pages existantes. `reviewed_companion_commit` documenté dans la configuration (solde OD38).
+- Limite documentée : un plugin chargé par `--plugin-dir` n'apparaît pas dans `enabledPlugins`, la vérification du scope utilisateur de `init` le signale donc à tort comme absent.
+- Version 0.20.0 par `npm run version:minor` (0.19.1 → 0.20.0).
