@@ -10,12 +10,12 @@
 | **Chantier** | Unité de travail identifiée (`FEAT-412`), de la spec au bilan. Un chantier = un dossier, une branche, une PR. |
 | **Compagnon** (dépôt) | Dépôt git à part, un par mission, qui porte la configuration, les chantiers et les décisions d’atelier d’un dépôt où l’on ne peut rien ajouter. Retrouvé par le registre. Voir [Le dépôt compagnon](../projet/compagnon). |
 | **Débrayage** | Levée tracée du blocage avant signature, réservée à l’urgence de production. |
-| **Registre** | `~/.claude/atelier/companions.json` : associe des clés de remote à des chemins de compagnons. |
 | **Gel des tests** | En TDD, moment où les tests commités deviennent non modifiables par l’agent (`tests_commit`). |
 | **Journal de décisions** | `decisions.md` : une entrée datée par décision prise pendant le chantier. |
 | **Regel** | Nouveau gel des tests après une réouverture, tracé dans la spec. |
 | **Point de relecture** | Remarque d’un sous-agent de relecture, avec un identifiant stable : préfixe et numéro, continus sur tout le chantier. Revue de code : `RB1` (bloquant), `RD1` (à discuter), consignés dans `review.md`, jamais réutilisés ; relecture de spec : `SB1`, `SD1` ; surapprentissage : `OB1`, `OD1`, qui ne sont suivis que s’ils sont cités dans la spec ou `decisions.md`. Prochains numéros : `atelier review-ids`. On le cite dans la conversation, les commits, la spec, `decisions.md` et le bilan. Voir [Nomenclature des identifiants](./nomenclature). |
 | **Porte** | Contrôle à passer pour changer d’étape : automatique (types, lint, tests, complétude) ou humaine (signature, verdict). |
+| **Registre (des compagnons)** | `~/.claude/atelier/companions.json` : associe des clés de remote à des chemins de compagnons. |
 | **Revue** | Passage du sous-agent relecteur indépendant, relancé après chaque correction jusqu’à ce que chaque point ait un traitement ; consignée dans `review.md`. **Revue de tranche** : le diff de la tranche, ligne à ligne ; sa validation fait passer à la tranche suivante. **Revue du chantier** : après la dernière tranche, transversale. Obsolète dès que du code est commité ou la spec amendée après le commit revu. |
 | **Signature** | Validation humaine qu’une spec suffit pour lancer le chantier. |
 | **Spec** | Document qui décrit l’intention du chantier : quoi, pourquoi, comment on saura que c’est réussi. |

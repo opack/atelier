@@ -36,7 +36,7 @@ atelier interroge le registre avec la clé de **chaque** remote du dépôt, pas 
 
 ### Alias
 
-Plusieurs clés peuvent mener au même compagnon. Relancer `/atelier:init` dans un clone dont l’adresse n’est pas reconnue ajoute la sienne. Vous pouvez aussi enregistrer vous-même une entrée : `atelier companion register "<chemin-du-compagnon>"` depuis le dépôt du projet ajoute les clés de tous ses remotes, en gardant les autres entrées et en remplaçant celles qui existent déjà.
+Plusieurs clés peuvent mener au même compagnon. Relancer `/atelier:init` dans un clone dont l’adresse n’est pas reconnue ajoute la sienne. Vous pouvez aussi demander à l’agent de lancer `atelier companion register "<chemin-du-compagnon>"` depuis le dépôt du projet : la commande ajoute les clés de tous ses remotes, en gardant les autres entrées et en remplaçant celles qui existent déjà. Elle ne vérifie pas le dossier : si ce n’est pas un compagnon utilisable, `atelier status` le signale ensuite.
 
 ### Retirer une entrée
 
@@ -100,7 +100,7 @@ Les skills ne composent pas eux-mêmes les commits de documents : `atelier commi
 
 `done` veut dire **clos par atelier** : revue faite, bilan écrit, verdict donné. Il ne dit **rien de la fusion chez le client**, qu’atelier ne suit pas. À la clôture, `/atelier:close` demande le lien de la PR du client, s’il y en a une, et l’écrit dans le bilan. La PR proposée au client est neutre : elle ne cite ni atelier, ni les documents du compagnon, ni l’identifiant du chantier (sauf si le `commitFormat` du client le porte).
 
-Un EPIC sans branche d’intégration et un SPIKE se closent dans le compagnon, sans branche ni PR dans le projet.
+Un EPIC sans branche d’intégration se clôt sans branche ni PR dans le projet. Un SPIKE se clôt sur sa propre branche du projet, sans PR.
 
 ## Limites
 

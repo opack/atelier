@@ -11,7 +11,7 @@ L'ADR 0001 fait juger le statut d'un chantier dans l'arbre courant : un chantier
 - Dans un compagnon, `done` veut dire **clos par atelier** : revue faite, bilan écrit, verdict donné. Il ne dit rien de la fusion chez le client.
 - L'ADR 0001 reste en vigueur : le statut se juge dans l'arbre courant, qui est ici celui du compagnon (sa branche unique), et les liens dans toutes les branches. Seule la lecture de « fusionné » change : un chantier du compagnon est clos dès que `done` est commité dans le compagnon.
 - La clôture demande le lien de la PR du client, s'il y en a une, et l'écrit dans le bilan. La PR proposée au client est neutre : elle ne cite ni atelier, ni les documents du compagnon, ni l'identifiant du chantier (sauf si le `commitFormat` du client le porte).
-- Un EPIC sans branche d'intégration (sans code) et un SPIKE se closent dans le compagnon, sans branche ni PR dans le projet ; `close-check` juge le code d'un SPIKE sur le seul dépôt du projet.
+- Un EPIC sans branche d'intégration (sans code) se clôt sans branche ni PR dans le projet ; un SPIKE se clôt sur sa propre branche du projet, sans PR, et `close-check` juge son code sur le seul dépôt du projet.
 
 ## Alternatives rejetées
 - Attendre la fusion chez le client pour passer à `done` : atelier ne la voit pas, et un chantier resterait ouvert indéfiniment selon le rythme d'une équipe tierce.
