@@ -504,3 +504,21 @@ Traitement d'un point, la cellule commence par l'un de ces mots-clés : corrigé
 
 - RD63 confirmé réglé ; `plan.md` cohérent avec l'amendement 9e60c98.
 - Idée du reviewer : `plan.md:58`, « sans branche d'intégration sans branche ni PR » se lit mal (deux « sans » de suite).
+
+## Revue 1 : tranche 11 : 2026-12-05
+- Commit revu : ed14531
+- Base : 120b144
+
+### Bloquant
+| Point | Fichier | Traitement |
+|---|---|---|
+| RB2. `close-follow-up` refuse toujours en compagnon (branche unique = branche par défaut), conseil de créer une branche ; `git revert` et « fusionnée » faux en compagnon dans la skill `follow-ups` ; aucun test | `plugins/atelier/lib/cli/follow-ups.mjs:90` | |
+
+### À discuter
+| Point | Fichier | Traitement |
+|---|---|---|
+| RD64. Site et ADR 0017 : « un SPIKE se clôt sans branche dans le projet », faux (sa branche du projet est exigée) | `site/projet/compagnon.md:103` | |
+| RD65. Tableau de la garde d'écriture faux en compagnon (fichiers hors du projet, création de `.claude/atelier.json`) | `site/reference/configuration.md:15` | |
+| RD66. `site/cycle/revue.md` non mis à jour pour `commit-docs` en compagnon, malgré l'annonce de `decisions.md` | `site/cycle/revue.md:125` | |
+| RD67. Tests figés de la tranche 2 modifiés pour le format `{ lines, footer }` de FEAT-65 (ced69a2) ; `decisions.md` se contredit sur leur réouverture | `plugins/atelier/test/companion-roots.test.mjs:115` | exception acceptée (Didier) : format imposé par le contrat de FEAT-65 venu de main, seule la lecture change, aucune assertion affaiblie (vérifié par le reviewer) ; journal corrigé dans `decisions.md` |
+| RD68. Site : « Registre » hors de l'ordre du glossaire et ambigu ; `companion register` présenté comme à lancer soi-même, sans dire que le dossier n'est pas vérifié ; `ignoredCompanion` absent de `commandes.md` | `site/reference/glossaire.md:13` | |

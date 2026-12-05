@@ -175,3 +175,4 @@ Une décision qui dépasse le chantier (choix de lib, convention, architecture) 
 - Site : une page `site/projet/compagnon.md` et des renvois courts (installation, commandes, configuration, limites, glossaire). Écarté : éclater le sujet entre les pages existantes. `reviewed_companion_commit` documenté dans la configuration (solde OD38).
 - Limite documentée : un plugin chargé par `--plugin-dir` n'apparaît pas dans `enabledPlugins`, la vérification du scope utilisateur de `init` le signale donc à tort comme absent.
 - Version 0.20.0 par `npm run version:minor` (0.19.1 → 0.20.0).
+- Correction : les 4 tests de `companion-roots.test.mjs` n'ont pas été rouverts par `/atelier:write-tests` (entrée « fusion de main », 2e puce) : la tranche 11 est sans TDD ; ils ont été modifiés directement (ced69a2), consigné en exception acceptée (RD67).
