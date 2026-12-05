@@ -557,7 +557,7 @@ Traitement d'un point, la cellule commence par l'un de ces mots-clés : corrigé
 ### À discuter
 | Point | Fichier | Traitement |
 |---|---|---|
-| RD73. Skill `follow-ups` : `git -C "<atelierRoot>" push` après le revert échoue sans branche suivie ni remote (`commit-docs` pousse `<remote> <branche>` sans `-u`) | `plugins/atelier/skills/follow-ups/SKILL.md:62` | |
-| RD74. Note de la garde d'écriture : « règles 2 à 4 » laisse croire que `.atelier/**` du compagnon est refusé | `site/reference/configuration.md:30` | |
+| RD73. Skill `follow-ups` : `git -C "<atelierRoot>" push` après le revert échoue sans branche suivie ni remote (`commit-docs` pousse `<remote> <branche>` sans `-u`) | `plugins/atelier/skills/follow-ups/SKILL.md:62` | corrigé (5acf4c0) : `git -C "<atelierRoot>" push <remote> <branche>` si le compagnon a un remote, remote choisi comme `commit-docs` (choix de Didier) |
+| RD74. Note de la garde d'écriture : « règles 2 à 4 » laisse croire que `.atelier/**` du compagnon est refusé | `site/reference/configuration.md:30` | corrigé (5acf4c0) : « fichiers sensibles, `.claude/atelier.json` du compagnon, spec » (choix de Didier) |
 
 - RD70, RD71 et RD72 confirmés réglés ; RD69 réglé pour `restore`, le push conseillé est repris en RD73.
