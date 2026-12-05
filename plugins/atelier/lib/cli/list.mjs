@@ -2,6 +2,7 @@
 
 import { workItemSteps, formatList, listEntry, listItem, parseListArguments, selectWorkItems } from '../list.mjs'
 import { shownVersions } from '../list-versions.mjs'
+import { atelierRootOf } from '../common.mjs'
 import { findProjectRoot, requireConfig } from './common.mjs'
 import { currentBranch } from './identifiers.mjs'
 import { workItemIndex } from './relations.mjs'
@@ -24,7 +25,7 @@ export function commandList(argumentList) {
   const projectRoot = findProjectRoot()
   const config = requireConfig(projectRoot)
   // Steps are computed on all the known versions, before any filter (an EPIC looks at its children).
-  const branch = currentBranch(projectRoot)
+  const branch = currentBranch(atelierRootOf(projectRoot, config))
   const index = workItemIndex(projectRoot, config, branch)
   warnDuplicates(index)
   const versions = shownVersions(index, branch)

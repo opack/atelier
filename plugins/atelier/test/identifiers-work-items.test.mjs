@@ -44,7 +44,7 @@ describe('dossier des chantiers déclaré par workItemsDir', () => {
     const { workItem } = JSON.parse(atelier(directory, 'status', '--json'))
     assert.equal(workItem?.id, 'FEAT-12')
     assert.equal(workItem.title, 'Essai FEAT-12')
-    samePath(join(directory, workItem.directory ?? '?'), join(directory, 'suivi', 'items', 'FEAT-12-x'))
+    samePath(workItem.directory ?? '?', join(directory, 'suivi', 'items', 'FEAT-12-x'))
   })
 
   it('sans clé workItemsDir, atelier lit docs/work-items [TEC-39 AC-1]', () => {

@@ -7,7 +7,9 @@ argument-hint: "[modèle] [effort]"
 
 > La commande `atelier` est fournie par le plugin. Si elle est introuvable, utilise `node "${CLAUDE_PLUGIN_ROOT}/bin/atelier"`.
 >
-> Sujets de commit : `atelier conventions commit <prefix> <scope> <ID> '<description>'` les construit selon la convention du projet (`commitFormat`) ; ne compose jamais un sujet toi-même. Passe-le à git par l'entrée standard, sans interprétation par le shell : `atelier conventions commit … | git commit -F -`, la description entre apostrophes (une apostrophe s'y écrit `'\''`). Si la commande sort en erreur, git n'enregistre rien (message vide) : rapporte son message. Les commits de documents prennent le prefix `docs` et le scope `work-items`.
+> `<dossier du chantier>` : le `workItem.directory` (chemin absolu) de `atelier status --json`, jamais un chemin relatif au dossier courant ; `<atelierRoot>` : son `atelierRoot`. Pour un chantier neuf (`/atelier:new`) : `<workItemsDirectory>/<ID>-<slug>`, `workItemsDirectory` étant lu dans `atelier status --json`. Cite toujours ces chemins entre guillemets doubles dans les commandes.
+>
+> Sujets de commit de code : `atelier conventions commit <prefix> <scope> <ID> '<description>'` les construit selon la convention du projet (`commitFormat`) ; ne compose jamais un sujet toi-même. Passe-le à git par l'entrée standard, sans interprétation par le shell : `atelier conventions commit … | git commit -F -`, la description entre apostrophes (une apostrophe s'y écrit `'\''`). Si la commande sort en erreur, git n'enregistre rien (message vide) : rapporte son message. Les documents d'un chantier ne se commitent jamais ainsi : `atelier commit-docs <ID> '<description>' "<fichier du chantier>"…` construit le sujet, commite les seuls fichiers nommés (chemins complets, au dossier du chantier ou à celui des ADR) là où ils vivent (projet ou compagnon) et, en compagnon, les pousse ; rapporte son message s'il sort en erreur.
 
 Chaque passage du sous-agent reviewer est une **revue** ; après correction des points, on relance une revue, jusqu'à ce que chaque point ait un traitement. Elle porte sur un commit précis : toute correction se fait **ici**, pas à la clôture.
 
@@ -90,7 +92,7 @@ Seulement après son accord :
    - revue du chantier, chantier à tranche unique ou revue d'ensemble : écrit `reviewed_commit` (hash complet de `HEAD`).
 
    La commande refuse sans spec signée, avec du code non commité, avec des changements non commités de `spec.md`, en TDD si les tests ne sont pas figés ou ont changé depuis leur gel, si `slice_base` n'est plus un ancêtre de `HEAD` (seul l'utilisateur corrige ce champ), pour une « tranche vide » (rien n'a été commité hors du dossier du chantier depuis le début de la tranche ; en TDD, les tests ne comptent pas), ou si `review.md` (copie de travail) a un point sans traitement reconnu ou mal formé : elle liste alors les problèmes, à traiter à l'étape 3 ou 4, puis redemande la validation à l'utilisateur.
-2. Commite aussitôt la spec et `review.md` : `git add <dossier du chantier>/spec.md <dossier du chantier>/review.md` puis le commit que la commande indique, sujet construit selon la convention de commit (description `review <tranche>`, `<tranche>` : son numéro, ou `chantier` ; `review` seul pour un chantier à tranche unique), passé à git par `atelier conventions commit … | git commit -F -`.
+2. Commite aussitôt la spec et `review.md` : `atelier commit-docs <ID> 'review <tranche>' "<dossier du chantier>/spec.md" "<dossier du chantier>/review.md"`, suivis de `"<dossier du chantier>/decisions.md"` s'il existe ou a changé (`<tranche>` : son numéro, ou `chantier` ; `review` seul pour un chantier à tranche unique).
 3. Suite, donnée par la commande :
    - tranche suivante : `/atelier:write-tests` si elle est en TDD (`slice_tdd`, sinon `tdd` du chantier), sinon `/atelier:build` ;
    - revue du chantier : `/atelier:review` ;

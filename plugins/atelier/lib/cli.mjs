@@ -3,6 +3,8 @@
 
 import { commandAgentSettings } from './cli/agent-settings.mjs'
 import { commandChecks } from './cli/checks.mjs'
+import { commandCompanion } from './cli/companion.mjs'
+import { commandCommitDocs } from './cli/commit-docs.mjs'
 import { commandCheckCommits, commandConventions } from './cli/conventions.mjs'
 import { commandCloseCheck, commandSetStatus } from './cli/close.mjs'
 import { commandCheckProcess, commandTemplate } from './cli/docs.mjs'
@@ -46,6 +48,8 @@ const commands = {
   'review-ids': commandReviewIds,
   bypass: commandBypass,
   checks: commandChecks,
+  companion: commandCompanion,
+  'commit-docs': commandCommitDocs,
   'follow-ups': commandFollowUps,
   'close-follow-up': commandCloseFollowUp,
   'agent-settings': commandAgentSettings,

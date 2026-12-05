@@ -5,6 +5,7 @@ import { join } from 'node:path'
 import { describe, it } from 'node:test'
 import { assertLine, atelierRun, commit, commitFiles, epicPlan, git, headOf, makeRepository, makeWorkItemsRepository, pointTo, setHeader, writeWorkItem } from './helpers.mjs'
 import { atelierBin, threeSlices } from './helpers.mjs'
+import { clientWithDecoys, companionRepository, configDirectory, inClient, writeRegistry } from './helpers-companion.mjs'
 
 // Folder of the ADR read from the configuration, never the default one: the guard must read it there.
 const ADR_DIR = 'notes/adr'
@@ -298,5 +299,40 @@ describe('close of a SPIKE with a single slice: code removed after the review', 
     accepted(directory, 'retrait après la revue, tranche unique')
     const changed = atelierRun(directory, 'tests-changed')
     assert.equal(changed.status, 0, changed.output)
+  })
+})
+
+// ---------- FEAT-52 (RD28): close of a SPIKE in a companion ----------
+
+// A client repository with decoys on the branch `spike/explore`, without any commit of its own, and
+// its registered companion (`decisionsDir`: docs/decisions) holding SPIKE-20, signed, without TDD,
+// with a conforming report, active on that branch.
+function spikeInCompanion() {
+  const configDir = configDirectory()
+  const companion = companionRepository([], { decisionsDir: 'docs/decisions' })
+  writeWorkItem(companion, { id: 'SPIKE-20', tdd: 'no' })
+  git(companion, 'add', '-A')
+  commit(companion, 'docs(work-items): [SPIKE-20] spec')
+  const project = clientWithDecoys()
+  writeRegistry(configDir, { 'github.com/client/app': companion })
+  git(project, 'switch', '-q', '-c', 'spike/explore')
+  pointTo(project, 'SPIKE-20')
+  return { configDir, project }
+}
+
+describe('close of a SPIKE in a companion', () => {
+  it('signale un fichier du projet sous docs/decisions/ comme tout autre fichier de son diff net [FEAT-52 AC-26]', () => {
+    const { configDir, project } = spikeInCompanion()
+    commitFiles(project, { 'docs/decisions/0001-choix.md': '# ADR du client\n', 'docs/guide.md': '# Guide\n' }, 'docs: notes')
+    const run = inClient(project, configDir, 'close-check')
+    assert.notEqual(run.status, 0, run.output)
+    namedAsCode(run.output, 'docs/guide.md')
+    namedAsCode(run.output, 'docs/decisions/0001-choix.md')
+  })
+
+  it('accepte un SPIKE sans aucun commit dans le projet [FEAT-52 AC-26]', () => {
+    const { configDir, project } = spikeInCompanion()
+    const run = inClient(project, configDir, 'close-check')
+    assert.equal(run.status, 0, run.output)
   })
 })
