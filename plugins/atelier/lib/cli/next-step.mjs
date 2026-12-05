@@ -78,6 +78,11 @@ function printCompanionProblem(projectRoot, roots, options) {
   }
 }
 
+// Absolute paths of the JSON status are written with `/` on every system.
+function slashed(path) {
+  return path.replaceAll('\\', '/')
+}
+
 export function commandStatus(options) {
   const projectRoot = findProjectRoot()
   const { config, roots } = resolveConfig(projectRoot, { withIgnored: options.includes('--json') })
@@ -104,6 +109,7 @@ export function commandStatus(options) {
     mode: roots.mode,
     codeRoot: projectRoot,
     atelierRoot: roots.atelierRoot,
+    workItemsDirectory: slashed(resolve(config.atelierRoot, config.workItemsDir)),
     // Only the JSON output carries it: neither the band nor the text read git for it.
     copyConfigured: options.includes('--json') ? copyConfigured(projectRoot, roots) : null,
     companionProblem: null,
@@ -115,7 +121,7 @@ export function commandStatus(options) {
     workItem: workItem
       ? {
           id: workItem.id,
-          directory: workItem.directory ? resolve(workItem.directory) : null,
+          directory: workItem.directory ? slashed(resolve(workItem.directory)) : null,
           title: workItem.spec?.data.title ?? null,
           type: workItem.spec?.data.type ?? null,
           status: workItem.spec?.data.status ?? null,

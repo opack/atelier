@@ -7,9 +7,9 @@ argument-hint: "<ID>"
 
 > La commande `atelier` est fournie par le plugin. Si elle est introuvable, utilise `node "${CLAUDE_PLUGIN_ROOT}/bin/atelier"`.
 >
-> `<dossier du chantier>` : le `workItem.directory` (chemin absolu) de `atelier status --json`, jamais un chemin relatif au dossier courant ; `<atelierRoot>` : son `atelierRoot`. Pour un chantier neuf (`/atelier:new`) : `<atelierRoot>/<workItemsDir>/<ID>-<slug>`.
+> `<dossier du chantier>` : le `workItem.directory` (chemin absolu) de `atelier status --json`, jamais un chemin relatif au dossier courant ; `<atelierRoot>` : son `atelierRoot`. Pour un chantier neuf (`/atelier:new`) : `<workItemsDirectory>/<ID>-<slug>`, `workItemsDirectory` étant lu dans `atelier status --json`. Cite toujours ces chemins entre guillemets doubles dans les commandes.
 >
-> Sujets de commit de code : `atelier conventions commit <prefix> <scope> <ID> '<description>'` les construit selon la convention du projet (`commitFormat`) ; ne compose jamais un sujet toi-même. Passe-le à git par l'entrée standard, sans interprétation par le shell : `atelier conventions commit … | git commit -F -`, la description entre apostrophes (une apostrophe s'y écrit `'\''`). Si la commande sort en erreur, git n'enregistre rien (message vide) : rapporte son message. Les documents d'un chantier ne se commitent jamais ainsi : `atelier commit-docs <ID> '<description>' <fichier du chantier>…` construit le sujet, commite les seuls fichiers nommés (chemins complets, au dossier du chantier) là où ils vivent (projet ou compagnon) et, en compagnon, les pousse ; rapporte son message s'il sort en erreur.
+> Sujets de commit de code : `atelier conventions commit <prefix> <scope> <ID> '<description>'` les construit selon la convention du projet (`commitFormat`) ; ne compose jamais un sujet toi-même. Passe-le à git par l'entrée standard, sans interprétation par le shell : `atelier conventions commit … | git commit -F -`, la description entre apostrophes (une apostrophe s'y écrit `'\''`). Si la commande sort en erreur, git n'enregistre rien (message vide) : rapporte son message. Les documents d'un chantier ne se commitent jamais ainsi : `atelier commit-docs <ID> '<description>' "<fichier du chantier>"…` construit le sujet, commite les seuls fichiers nommés (chemins complets, au dossier du chantier) là où ils vivent (projet ou compagnon) et, en compagnon, les pousse ; rapporte son message s'il sort en erreur.
 
 Arguments reçus : `$ARGUMENTS`
 
@@ -24,16 +24,15 @@ Le chantier actif d'une branche est celui que `atelier use` y a rattaché : le p
 
 ## 2. Commiter la spec
 
-La commande dit « branch: … : commite la spec » quand la valeur change, mais ne te fie pas à cette seule ligne : elle compare au disque, pas à la version commitée, et une reprise après une interruption (spec déjà modifiée, pas commitée) ne l'affiche plus. Regarde donc `git -C <atelierRoot> status --porcelain -- <dossier du chantier>/spec.md` : si la spec diffère de `HEAD`, commite-la seule ; sinon, il n'y a rien à faire.
+La commande dit « branch: … : commite la spec » quand la valeur change, mais ne te fie pas à cette seule ligne : elle compare au disque, pas à la version commitée, et une reprise après une interruption (spec déjà modifiée, pas commitée) ne l'affiche plus. Regarde donc `git -C "<atelierRoot>" status --porcelain -- "<dossier du chantier>/spec.md"` : si la spec diffère de `HEAD`, commite-la seule ; sinon, il n'y a rien à faire.
 
-Avant de commiter, regarde `git -C <atelierRoot> diff HEAD -- <dossier du chantier>/spec.md` : si le diff touche d'autres lignes que `branch:`, ou si la spec n'est pas suivie par git, dis-le à l'utilisateur et demande-lui avant de commiter.
+Avant de commiter, regarde `git -C "<atelierRoot>" diff HEAD -- "<dossier du chantier>/spec.md"` : si le diff touche d'autres lignes que `branch:`, ou si la spec n'est pas suivie par git, dis-le à l'utilisateur et demande-lui avant de commiter.
 
 `<ID>` est l'identifiant tel que l'affiche `atelier use` (en majuscules), pas forcément tel qu'il a été tapé.
 
 ```
-atelier commit-docs <ID> 'use branch' <dossier du chantier>/spec.md
+atelier commit-docs <ID> 'use branch' "<dossier du chantier>/spec.md"
 ```
-
 
 ## 3. Pousser
 

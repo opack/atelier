@@ -7,9 +7,9 @@ argument-hint: "[type] [titre, description, lien Notion ou Sentry]"
 
 > La commande `atelier` est fournie par le plugin. Si elle est introuvable, utilise `node "${CLAUDE_PLUGIN_ROOT}/bin/atelier"`.
 >
-> `<dossier du chantier>` : le `workItem.directory` (chemin absolu) de `atelier status --json`, jamais un chemin relatif au dossier courant ; `<atelierRoot>` : son `atelierRoot`. Pour un chantier neuf (`/atelier:new`) : `<atelierRoot>/<workItemsDir>/<ID>-<slug>`.
+> `<dossier du chantier>` : le `workItem.directory` (chemin absolu) de `atelier status --json`, jamais un chemin relatif au dossier courant ; `<atelierRoot>` : son `atelierRoot`. Pour un chantier neuf (`/atelier:new`) : `<workItemsDirectory>/<ID>-<slug>`, `workItemsDirectory` étant lu dans `atelier status --json`. Cite toujours ces chemins entre guillemets doubles dans les commandes.
 >
-> Sujets de commit de code : `atelier conventions commit <prefix> <scope> <ID> '<description>'` les construit selon la convention du projet (`commitFormat`) ; ne compose jamais un sujet toi-même. Passe-le à git par l'entrée standard, sans interprétation par le shell : `atelier conventions commit … | git commit -F -`, la description entre apostrophes (une apostrophe s'y écrit `'\''`). Si la commande sort en erreur, git n'enregistre rien (message vide) : rapporte son message. Les documents d'un chantier ne se commitent jamais ainsi : `atelier commit-docs <ID> '<description>' <fichier du chantier>…` construit le sujet, commite les seuls fichiers nommés (chemins complets, au dossier du chantier) là où ils vivent (projet ou compagnon) et, en compagnon, les pousse ; rapporte son message s'il sort en erreur.
+> Sujets de commit de code : `atelier conventions commit <prefix> <scope> <ID> '<description>'` les construit selon la convention du projet (`commitFormat`) ; ne compose jamais un sujet toi-même. Passe-le à git par l'entrée standard, sans interprétation par le shell : `atelier conventions commit … | git commit -F -`, la description entre apostrophes (une apostrophe s'y écrit `'\''`). Si la commande sort en erreur, git n'enregistre rien (message vide) : rapporte son message. Les documents d'un chantier ne se commitent jamais ainsi : `atelier commit-docs <ID> '<description>' "<fichier du chantier>"…` construit le sujet, commite les seuls fichiers nommés (chemins complets, au dossier du chantier) là où ils vivent (projet ou compagnon) et, en compagnon, les pousse ; rapporte son message s'il sort en erreur.
 
 Arguments reçus : `$ARGUMENTS`
 
@@ -48,7 +48,7 @@ Déduis le type des arguments s'il est donné ou évident, sinon demande-le :
    Pour créer : `git switch --no-track -c <nom> <point de départ>`, le point de départ étant la branche par défaut à jour sans parent. `--no-track` est indispensable : partie de `<remote>/<branche par défaut>`, la branche la suivrait sinon, et le push du §7 enverrait le brouillon sur la branche par défaut.
 
    **Branche courante gardée** et point de départ qui est une branche d'intégration : fusionne-la dans la branche courante (`git merge --no-edit <référence choisie ci-dessus>`) avant le commit du brouillon, pour que l'enfant parte bien d'elle.
-4. Dossier : `<atelierRoot>/<workItemsDir>/<ID>-<slug>/` (`atelierRoot` et `workItemsDir` lus dans `atelier status --json`).
+4. Dossier : `<workItemsDirectory>/<ID>-<slug>/` (`workItemsDirectory` lu dans `atelier status --json`).
 5. Spec : `atelier template spec-<type en minuscules>` ; remplace `{{ID}}`, `{{TITLE}}`, `{{DATE}}` (AAAA-MM-JJ) et écris `spec.md`.
 6. **Rattacher** : une fois la spec écrite, lance `atelier use <ID>` : il rattache le chantier à la branche courante (pointeur local et `branch:` dans la spec). Si `use` refuse, arrête-toi et rapporte le message. Rapporte aussi ses avertissements. La spec est commitée et poussée au §7 (`branch:` y est déjà écrit) ; sur une branche imposée, un conteneur éphémère perd ce qui n'est pas poussé : chaque retouche de la spec est commitée et poussée après le §7.
 
@@ -104,16 +104,15 @@ Enregistre la réponse : `atelier set-tdd yes` ou `atelier set-tdd no [raison]`.
 
 ## 6. Vérifier
 
-Lance `atelier check-spec <atelierRoot>/<workItemsDir>/<ID>-<slug>/spec.md`. Il vérifie aussi les relations (identifiants connus dans les branches, parent unique et EPIC non clos, ni auto-référence ni cycle). Tant qu'il reste des points, traite-les avec l'utilisateur ou note ceux qu'il choisit de laisser pour plus tard.
+Lance `atelier check-spec "<workItemsDirectory>/<ID>-<slug>/spec.md"`. Il vérifie aussi les relations (identifiants connus dans les branches, parent unique et EPIC non clos, ni auto-référence ni cycle). Tant qu'il reste des points, traite-les avec l'utilisateur ou note ceux qu'il choisit de laisser pour plus tard.
 
 ## 7. Fin
 
 Commite la spec seule, même en brouillon (si tout est déjà commité et poussé, il n'y a rien à faire), avec la description `spec draft` :
 
 ```
-atelier commit-docs <ID> 'spec draft' <dossier du chantier>/spec.md
+atelier commit-docs <ID> 'spec draft' "<dossier du chantier>/spec.md"
 ```
-
 
 Puis pousse-le, sauf si l'utilisateur le refuse explicitement : ce commit, visible de tous après un `git fetch`, **réserve l'identifiant** quand sa branche ou son sujet le porte d'une façon que `atelier next-id` lit. Demande-le à `atelier conventions reserves-id <ID>` : sur « non » (ni la branche ni la convention de commit ne portent l'identifiant), préviens l'utilisateur que le push ne réserve pas l'identifiant : seul le dossier du chantier, une fois fusionné, le fera, et un chantier ouvert ailleurs d'ici là peut prendre le même.
 - Si la branche courante suit une branche distante **autre que la branche par défaut** (par exemple une branche imposée par l'environnement) : `git push <remote> HEAD:<nom distant>`, où `<nom distant>` est `git config branch.<branche>.merge` sans `refs/heads/` (jamais la sortie de `@{u}`, préfixée par le remote : elle créerait une branche distante `origin/…`). Garde cette forme explicite : un `git push` nu est refusé quand les noms local et distant diffèrent.
