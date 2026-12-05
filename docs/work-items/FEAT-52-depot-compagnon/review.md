@@ -579,3 +579,24 @@ Traitement d'un point, la cellule commence par l'un de ces mots-clés : corrigé
 
 - RD73 et RD74 confirmés réglés.
 - Remarque du reviewer (non retenue) : apostrophe typographique isolée dans `skills/follow-ups/SKILL.md:62`, sans effet.
+
+## Revue 1 : chantier : 2026-12-05
+- Commit revu : 0673aae
+- Base : 0fddd81
+
+### Bloquant
+| Point | Fichier | Traitement |
+|---|---|---|
+| Aucun | | |
+
+### À discuter
+| Point | Fichier | Traitement |
+|---|---|---|
+| RD75. ADR 0016 et `configuration.md` disent le registre refusé à l'agent, alors qu'il est libre hors du mode compagnon (limite OD21 non documentée) | `docs/decisions/0016-deux-racines-et-un-registre-pour-le-depot-compagnon.md:15` | corrigé (13b449b) : limite documentée (ADR, `configuration.md`, page du compagnon) ; refus du registre dans tous les modes où la garde tourne à reporter en suite du bilan (choix de Didier) |
+| RD76. Limites OD2, OD28, OD34 et RD8 promises pour la tranche 11 absentes de la page du compagnon | `site/projet/compagnon.md:105` | corrigé (13b449b) |
+| RD77. Pages de référence (CLI, démarrage de session) décrivent le seul mode projet | `site/reference/commandes.md:37` | corrigé (13b449b) : renvois vers la page du compagnon, `reserves-id`, `check-commits` et SPIKE de `close-check` décrits dans la page (choix de Didier) |
+| RD78. Compagnon inutilisable : la spec signée du compagnon n'est plus protégée par la garde | `plugins/atelier/lib/cli/write-guard.mjs:106` | corrigé (13b449b) : limite documentée dans la page du compagnon et `decisions.md`, garde inchangée (choix de Didier) |
+| RD79. `skills/new` : « dossier des chantiers » du `git show` des EPIC non défini (chemin absolu : `git show` en échec) ; en compagnon, `git show` et `fetch` visent le projet | `plugins/atelier/skills/new/SKILL.md:42` | corrigé (13b449b) : chemin relatif défini ; en compagnon, EPIC lus dans le compagnon et `fetch` du compagnon |
+
+- RD79 : idée du reviewer promue en point (choix de Didier), avec l'idée sur le `git fetch` de `skills/new:39`.
+- Idées non retenues : chemin injecté avec des `\` sous Windows (`lib/cli/docs.mjs:25`), ligne `commit-docs` sans les ADR (`lib/docs.mjs:69`), détection du compagnon par `specPath === null` (`lib/cli/conventions.mjs:82`), conversion `\` → `/` en double (`next-step.mjs:85`, `follow-ups.mjs:104`).
