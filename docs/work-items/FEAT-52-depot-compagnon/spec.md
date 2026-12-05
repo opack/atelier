@@ -11,10 +11,11 @@ rel_depends_on: FEAT-46, FEAT-47
 rel_origin: FEAT-47/F4
 signed_by: Opack
 signed_at: 2026-12-02
-slice_tdd: no
+slice_tdd: 
 tests_commit: 
-slice: 11
-slice_base: 120b144097686c9f70b4ae66182f988d334330de
+slice: chantier
+slice_base: a349ad9e9c958605d4514333b1ef23da1bf4cdec
+last_slice: 11
 ---
 
 # FEAT-52 Dépôt compagnon
