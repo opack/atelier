@@ -410,3 +410,21 @@ Traitement d'un point, la cellule commence par l'un de ces mots-clés : corrigé
 | RD54. Recréation au même emplacement : ni dossiers ni commit initial du compagnon, configuration jamais versionnée | `plugins/atelier/skills/init/SKILL.md:86` | corrigé (d254bde) : étapes 3 et 4 de C4 avant C5 à C7 |
 
 - Bilan de la revue : RD49 à RD52 confirmés réglés ; RD53 et RD54 corrigés avec l'accord de Didier.
+
+## Revue 4 : tranche 9 : 2026-12-05
+- Commit revu : 8b23692
+- Base : 6acc319
+- Corrections depuis la revue 3 : d254bde, 8b23692
+
+### Bloquant
+| Point | Fichier | Traitement |
+|---|---|---|
+| Aucun | | |
+
+### À discuter
+| Point | Fichier | Traitement |
+|---|---|---|
+| Aucun | | |
+
+- Bilan de la revue : RD53 et RD54 confirmés réglés ; AC-22 amendé tenu.
+- Idée du reviewer : dans le cas « configuration absente » d'un compagnon enregistré, la configuration que l'utilisateur réécrit n'est jamais commitée dans le compagnon (restaurer depuis git ou la commiter).
