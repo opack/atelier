@@ -522,3 +522,24 @@ Traitement d'un point, la cellule commence par l'un de ces mots-clés : corrigé
 | RD66. `site/cycle/revue.md` non mis à jour pour `commit-docs` en compagnon, malgré l'annonce de `decisions.md` | `site/cycle/revue.md:125` | corrigé (444b83d) : commit de revue par `commit-docs` en compagnon (choix de Didier) |
 | RD67. Tests figés de la tranche 2 modifiés pour le format `{ lines, footer }` de FEAT-65 (ced69a2) ; `decisions.md` se contredit sur leur réouverture | `plugins/atelier/test/companion-roots.test.mjs:115` | exception acceptée (Didier) : format imposé par le contrat de FEAT-65 venu de main, seule la lecture change, aucune assertion affaiblie (vérifié par le reviewer) ; journal corrigé dans `decisions.md` |
 | RD68. Site : « Registre » hors de l'ordre du glossaire et ambigu ; `companion register` présenté comme à lancer soi-même, sans dire que le dossier n'est pas vérifié ; `ignoredCompanion` absent de `commandes.md` | `site/reference/glossaire.md:13` | corrigé (444b83d, 5774bfb pour `ignoredCompanion`) : glossaire, `companion register`, `ignoredCompanion` (choix de Didier) |
+
+## Revue 2 : tranche 11 : 2026-12-05
+- Commit revu : 62f01d7
+- Base : 120b144
+- Corrections depuis la revue 1 : 5774bfb, 444b83d
+
+### Bloquant
+| Point | Fichier | Traitement |
+|---|---|---|
+| Aucun | | |
+
+### À discuter
+| Point | Fichier | Traitement |
+|---|---|---|
+| RD69. Skill `follow-ups` en compagnon : `git restore <bilan>` lancé depuis le projet échoue, `revert` conseillé non poussé | `plugins/atelier/skills/follow-ups/SKILL.md:52` | |
+| RD70. Note de la garde d'écriture : registre dit « régi » sans dire qu'il est refusé, fichiers sensibles et fichiers libres du compagnon absents | `site/reference/configuration.md:30` | |
+| RD71. `close-follow-up` détecte le compagnon par `atelierRoot === projectRoot` au lieu de `config.mode` | `plugins/atelier/lib/cli/follow-ups.mjs:91` | |
+| RD72. Test `companion-follow-ups.test.mjs` hors du schéma `<domaine>-companion`, troisième copie de `GIT_ENV` | `plugins/atelier/test/companion-follow-ups.test.mjs:12` | |
+
+- RB2, RD64, RD66 et RD68 confirmés réglés ; RD65 réglé en partie (RD70).
+- Idée du reviewer (non retenue) : en compagnon, le refus de fermer une suite depuis la branche d'un SPIKE est inutilement strict, sans danger.
