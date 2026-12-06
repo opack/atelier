@@ -10,6 +10,7 @@ Plugin Claude Code (et sa marketplace) qui outille un process de développement 
 
 ## Commandes
 - Tests : `npm test` (node:test, aucune dépendance).
+- Limite : un fichier de test lancé seul par `node --test <fichier>` n'est pas isolé de la configuration git de la machine ; ajouter `--import ./scripts/git-test-env.mjs`.
 - Validation du plugin : `claude plugin validate .` et `claude plugin validate ./plugins/atelier`.
 - Essai local : `claude --plugin-dir ./plugins/atelier` dans un autre projet ; `/reload-plugins` après modification.
 - Version : avant chaque fusion sur `main`, `npm run version:patch` (ou `version:minor`) ; Claude Code ne récupère une nouvelle version du plugin que si son numéro change.
