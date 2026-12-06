@@ -157,6 +157,30 @@ describe('git configuration isolation of the test suite', () => {
     assert.equal(path.resolve(repository, isolated.gitDirectory), join(repository, '.git'))
   })
 
+  it('the preload removes the inherited GIT_* variables of the spec and keeps GIT_TRACE* and GIT_EXEC_PATH [TEC-72 AC-1]', () => {
+    const removed = [
+      'GIT_ALTERNATE_OBJECT_DIRECTORIES', 'GIT_CONFIG', 'GIT_CONFIG_PARAMETERS', 'GIT_CONFIG_COUNT', 'GIT_OBJECT_DIRECTORY',
+      'GIT_DIR', 'GIT_WORK_TREE', 'GIT_IMPLICIT_WORK_TREE', 'GIT_GRAFT_FILE', 'GIT_INDEX_FILE', 'GIT_NO_REPLACE_OBJECTS',
+      'GIT_REPLACE_REF_BASE', 'GIT_PREFIX', 'GIT_SHALLOW_FILE', 'GIT_COMMON_DIR',
+      'GIT_CONFIG_KEY_0', 'GIT_CONFIG_VALUE_0', 'GIT_CONFIG_KEY_12', 'GIT_CONFIG_VALUE_12',
+      'GIT_CONFIG_SYSTEM', 'GIT_TEMPLATE_DIR', 'GIT_NAMESPACE', 'GIT_SSH', 'GIT_SSH_COMMAND',
+    ]
+    const kept = ['GIT_TRACE', 'GIT_TRACE_PERFORMANCE', 'GIT_EXEC_PATH']
+    // Windows environment names are case-insensitive: an inherited Git_Dir is the same variable as GIT_DIR.
+    const inherited = (name) => (process.platform === 'win32' ? name[0] + name.slice(1).toLowerCase() : name)
+    const environment = { ...baseEnvironment() }
+    for (const name of [...removed, ...kept]) {
+      for (const existing of Object.keys(environment)) if (existing.toUpperCase() === name) delete environment[existing]
+      environment[inherited(name)] = 'trap'
+    }
+    const printer = 'process.stdout.write(JSON.stringify(Object.keys(process.env).map((name) => name.toUpperCase())))'
+    const child = spawnSync(process.execPath, ['--import', preloadUrl, '-e', printer], { env: environment, encoding: 'utf8' })
+    assert.equal(child.status, 0, child.stderr)
+    const present = new Set(JSON.parse(child.stdout))
+    assert.deepEqual(removed.filter((name) => present.has(name)), [], 'removed by the preload')
+    assert.deepEqual(kept.filter((name) => !present.has(name)), [], 'kept by the preload')
+  })
+
   it('git run by a test file launched by npm test reads the tests configuration [TEC-72 AC-2]', () => {
     const directory = temporaryDirectory('atelier-tec72-own-')
     assert.ok(process.env.GIT_CONFIG_GLOBAL, 'GIT_CONFIG_GLOBAL is unset: the file was launched without the preload')
