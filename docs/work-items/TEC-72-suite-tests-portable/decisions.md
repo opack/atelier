@@ -64,7 +64,16 @@
   }
   JSON
   ```
-  `app_id` 15368 est GitHub Actions (lu sur les check runs de 57ebbc3) : seul le job `tests` de `tests.yml` satisfait le contrôle, pas un statut posé par un autre outil. Aucune règle classique à reprendre (404).
-- Retour arrière : `gh api -X DELETE repos/opack/atelier/branches/main/protection`, qui rend l'état d'avant (aucune protection classique ; le ruleset n'est pas touché).
-- Écarté : `contexts: ["tests"]`, forme dépréciée qui accepte un statut de n'importe quelle source ; un ruleset pour le contrôle obligatoire, parce que la spec (AC-5) le lit dans la protection classique.
+  À lancer sous bash (outil Bash, Git Bash), le heredoc n'existant pas sous PowerShell. `app_id` 15368 est GitHub Actions (lu sur les check runs de 57ebbc3) : un statut posé par un autre outil ne satisfait pas le contrôle. Limite (RD6) : tout job Actions nommé `tests` le satisfait, y compris dans un workflow modifié par la PR elle-même (un workflow `pull_request` tourne avec les fichiers de la PR) ; la relecture de la PR reste le garde-fou. Aucune règle classique à reprendre (404).
+- Retour arrière (RD8), consigné aussi au bilan :
+  - retour à l'état d'avant TEC-72 : `gh api -X DELETE repos/opack/atelier/branches/main/protection` (aucune protection classique ; le ruleset n'est pas touché) ; il retire toute la protection classique, y compris des règles ajoutées après TEC-72 ;
+  - CI qui bloque à tort (spec §6), retrait du seul contrôle obligatoire : `gh api -X DELETE repos/opack/atelier/branches/main/protection/required_status_checks`.
+- Écarté : `contexts: ["tests"]`, forme dépréciée dont le lien à l'application est implicite (celle qui a posé le statut récemment), là où `checks` le rend explicite et stable ; un ruleset pour le contrôle obligatoire, parce que la spec (AC-5) le lit dans la protection classique.
 - Fenêtre (SD15, SD20) : la PR #51 (`opack/Atelier`), ouverte vers `main`, attendra le contrôle `tests` entre la pose et la fusion de TEC-72.
+- Procédure de fin (RD7), dans l'ordre SD20, chaque étape avec l'accord de l'utilisateur, sous bash :
+  1. Pousser la branche du chantier, puis poser la protection (requête ci-dessus).
+  2. Essai en échec (AC-4) : `git switch -c tec/TEC-72-essai-echec` depuis HEAD ; ajouter `throw new Error('TEC-72 failing trial');` en tête de `plugins/atelier/lib/common.mjs` (la plupart des fichiers de tests le chargent, directement ou par la CLI : échec certain sur les 4 lancements) ; commit `[TEC-72]` ; `git push -u origin tec/TEC-72-essai-echec` ; `gh pr create --base main --head tec/TEC-72-essai-echec --title '[TEC-72] Essai en échec (ne pas fusionner)' --body 'PR jetable de TEC-72 (AC-4) : fermée sans fusion.'`. Jamais de `gh pr merge`, avec ou sans `--admin`.
+  3. Relevé : `gh pr view <n> --json headRefOid,mergeStateStatus,statusCheckRollup`, relu tant qu'un check run n'est pas `COMPLETED` ou que l'état vaut `UNKNOWN`. Attendu : `headRefOid` égal au commit cassé, `tests` en `FAILURE`, `mergeStateStatus` `BLOCKED`. Un `UNSTABLE` signifie que le contrôle n'est pas obligatoire : la pose a échoué, on s'arrête.
+  4. Nettoyage : `gh pr close <n> --delete-branch`, retour sur la branche du chantier, suppression de la branche locale si elle reste.
+  5. Relecture (AC-5) : `gh api repos/opack/atelier/branches/main/protection` donne `required_status_checks.strict: false`, `checks: [{"context":"tests","app_id":15368}]`, `enforce_admins.enabled: false` ; `allow_force_pushes.enabled: false` et `allow_deletions.enabled: false` y apparaissent : ce sont les valeurs par défaut de la protection classique, que le ruleset impose déjà, pas des règles nouvelles. `gh api repos/opack/atelier/rules/branches/main` donne toujours `deletion` et `non_fast_forward` (ruleset 27767692).
+  6. Lectures d'avant et d'après, relevé de l'essai, réglage et les deux retours arrière recopiés au bilan (`report.md`).
