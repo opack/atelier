@@ -58,6 +58,7 @@ function copyConfigured(projectRoot, roots, known = {}) {
 
 // Status of a project whose companion cannot be used: the reason, no work item.
 function printCompanionProblem(projectRoot, roots, options) {
+  const next = companionProblemStep()
   const summary = {
     installed: true,
     mode: roots.mode,
@@ -68,8 +69,8 @@ function printCompanionProblem(projectRoot, roots, options) {
     ignoredCompanion: null,
     branch: gitOutput(projectRoot, ['rev-parse', '--abbrev-ref', 'HEAD']),
     workItem: null,
-    nextStep: companionProblemStep().step,
-    nextCommand: companionProblemStep().command,
+    nextStep: next.step,
+    nextCommand: next.command,
   }
   if (options.includes('--json')) {
     console.log(JSON.stringify(summary, null, 2))
