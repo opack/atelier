@@ -34,6 +34,7 @@ claude --plugin-dir <chemin>/atelier/plugins/atelier
 
 - `/reload-plugins` après chaque modification : cette version remplace, pour la session, le plugin installé du même nom.
 - Tests : `npm test`.
+- CI : `.github/workflows/tests.yml` lance `npm test` (Node 22 et 24, Linux et Windows) à chaque PR vers `main` ; le job `tests` est obligatoire pour y fusionner.
 - Validation : `claude plugin validate .` et `claude plugin validate ./plugins/atelier`.
 - Prévisualiser le site : `npm run dev` dans `site/`.
 - Avant chaque fusion sur `main` : `npm run version:patch` (ou `version:minor`). Claude Code ne récupère une nouvelle version que si son numéro change.
