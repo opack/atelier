@@ -2,13 +2,13 @@
 id: EPIC-73
 type: EPIC
 title: Tableau de bord des chantiers
-status: draft
+status: signed
 tdd: no              # un EPIC n'implémente rien : toujours no
 branch: epic/EPIC-73-tableau-de-bord-chantiers
 integration_branch: no  # yes | no (vide : no) : branche d'intégration ; les enfants partent de la branche de l'EPIC et y sont fusionnés par commit de fusion, revue d'ensemble avant une seule fusion dans la branche par défaut ; figée à la signature
 created_at: 2026-12-06
-signed_by:
-signed_at:
+signed_by: Opack
+signed_at: 2026-12-06
 rel_depends_on: EPIC-17, FEAT-47, FEAT-52
 ---
 
@@ -62,7 +62,7 @@ Format : - AC-1 : Étant donné …, quand …, alors … -->
 - AC-13 : Étant donné un chantier signé et pas clos dont la branche (`branch:`) n'a reçu aucun commit depuis plus de N jours (14 par défaut, réglable dans la configuration du projet ; date de commit la plus récente entre la ref locale et la ref distante), quand l'utilisateur lance `atelier list --problems` ou ouvre la page, alors le chantier est signalé à l'arrêt avec la date de son dernier commit. Un EPIC se juge sur le dernier commit de ses enfants. Un chantier dont la branche n'existe plus est signalé « branche introuvable », pas à l'arrêt. Dans la page, l'âge se calcule au moment de l'affichage, pas de la génération.
 - AC-14 : Étant donné des commits portant le trailer `Atelier-Bypass:` dans la fenêtre de l'AC-3, quand la page est générée, alors chacun est montré avec son chantier (identifiant du sujet, sinon chantier dont le `branch:` nomme sa branche, sinon « sans chantier »), sa date, son auteur et sa raison. De plus, `atelier list --problems` et la page locale signalent les débrayages actifs de tous les worktrees du dépôt, avec leur branche, leur raison et leur chantier (celui dont le `branch:` nomme la branche, sinon « sans chantier »), comme oubliés si leur branche n'existe plus ou si leur chantier est clos.
 - AC-15 : Étant donné l'index des chantiers, quand l'utilisateur lance `atelier list --problems` ou ouvre la page, alors sont signalés comme doublons, avec leurs dossiers et leurs branches : un identifiant porté par plusieurs dossiers dans un même arbre ; un même numéro sous deux préfixes (FEAT-80 et TEC-80), où qu'ils soient ; un chantier pas clos dont deux branches portent chacune une version dont le `branch:` les nomme elles-mêmes. Ne sont pas des doublons : un chantier présent sur plusieurs branches par fusion, un dossier renommé d'une branche à l'autre, une ref locale et sa ref distante. Ce signalement remplace l'avertissement actuel de `atelier list` sur les dossiers multiples.
-- AC-16 : Étant donné un projet suivi par un dépôt compagnon, quand l'utilisateur lance `/atelier:dashboard` ou `atelier list --ready` / `--problems`, alors les chantiers sont lus dans le compagnon, les branches, commits et débrayages dans le dépôt du projet, et rien n'est ajouté aux fichiers suivis du dépôt du projet (la page s'écrit dans son `.atelier/`, exclu par git, ADR 0016) ; une fonction qui ne peut pas être calculée est absente de la page avec la mention « non disponible », jamais montrée vide.
+- AC-16 : Étant donné un projet suivi par un dépôt compagnon, quand l'utilisateur lance `/atelier:dashboard` ou `atelier list --ready` / `--problems`, alors les chantiers sont lus dans le compagnon, les branches, commits et débrayages dans le dépôt du projet, et rien n'est ajouté aux fichiers suivis du dépôt du projet (la page s'écrit dans son `.atelier/`, exclu par git, ADR 0016) ; une fonction qui ne peut pas être calculée est absente de la page avec la mention « non disponible », jamais montrée vide ; c'est le cas des refs supprimables (AC-12), faute de base commune entre les refs du projet et la branche du compagnon (SD1).
 
 ## 4. Cadre
 <!-- Le cadre commun aux chantiers enfants : choix fonctionnels (vocabulaire, parcours, règles métier) et techniques
