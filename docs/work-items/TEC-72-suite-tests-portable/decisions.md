@@ -47,3 +47,24 @@
 ## 2026-12-06 : tranche 4 (corrections révélées par la CI) retirée du plan
 - Contexte : la CI de la PR #61 est verte du premier coup sur les 4 lancements (run 47698620744, commit 57ebbc3) : aucun échec à corriger. Le plan prévoyait ce retrait.
 - Conséquence : l'ancienne tranche 5 (version, protection de `main`, essai en échec) devient la tranche 4, dernière du chantier. La preuve du `TEMP` en nom court de l'AC-3 est faite par les jobs `windows-latest`.
+
+## 2026-12-06 : protection de `main`, lectures d'avant, requête et retour arrière (tranche 4)
+- Lectures d'avant (2026-12-06) :
+  - `gh api repos/opack/atelier/branches/main/protection` : `404 Branch not protected`, aucune protection classique.
+  - `gh api repos/opack/atelier/rules/branches/main` : `[{"type":"deletion",…,"ruleset_id":27767692},{"type":"non_fast_forward",…,"ruleset_id":27767692}]`, ruleset `main` actif (interdiction de supprimer `main` et de forcer le push). Le `PUT` de la protection classique ne touche pas aux rulesets : ces deux règles restent.
+  - Dépôt public : la protection classique est disponible (pas de 403).
+- Requête, à exécuter avec l'accord de l'utilisateur, après la revue de la tranche :
+  ```
+  gh api -X PUT repos/opack/atelier/branches/main/protection --input - <<'JSON'
+  {
+    "required_status_checks": { "strict": false, "checks": [ { "context": "tests", "app_id": 15368 } ] },
+    "enforce_admins": false,
+    "required_pull_request_reviews": null,
+    "restrictions": null
+  }
+  JSON
+  ```
+  `app_id` 15368 est GitHub Actions (lu sur les check runs de 57ebbc3) : seul le job `tests` de `tests.yml` satisfait le contrôle, pas un statut posé par un autre outil. Aucune règle classique à reprendre (404).
+- Retour arrière : `gh api -X DELETE repos/opack/atelier/branches/main/protection`, qui rend l'état d'avant (aucune protection classique ; le ruleset n'est pas touché).
+- Écarté : `contexts: ["tests"]`, forme dépréciée qui accepte un statut de n'importe quelle source ; un ruleset pour le contrôle obligatoire, parce que la spec (AC-5) le lit dans la protection classique.
+- Fenêtre (SD15, SD20) : la PR #51 (`opack/Atelier`), ouverte vers `main`, attendra le contrôle `tests` entre la pose et la fusion de TEC-72.
