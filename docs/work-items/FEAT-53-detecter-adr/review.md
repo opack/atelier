@@ -369,3 +369,25 @@ Idées du reviewer : `nextAdrNumber` sur une ligne longue ; les deux lots du niv
 | RD46. Le renvoi de close-check vers /atelier:adr quand seuls des ADR bloquent ne couvre ni le doublon ni le nom de fichier non reconnu | plugins/atelier/lib/cli/close.mjs | corrigé (6976c49) |
 
 - Bilan de la revue : aucun bloquant ; RD45 et RD46 corrigés sur l'accord de Didier (2026-12-06).
+
+## Revue 3 : tranche 9 : 2026-12-06
+- Commit revu : f3ffcad
+- Base : 0d6e9c0 (slice_base)
+- Corrections depuis la revue 2 : 6976c49 ; fusion de la branche par défaut f3ffcad (FEAT-52, EPIC-55)
+
+### Bloquant
+| Point | Fichier | Traitement |
+|---|---|---|
+| RB1. En compagnon, `atelier adr` travaille dans le dépôt du client : `accept` y déplace l'ADR puis plante, `new` numérote d'après le client, `list` lit ses ADR | plugins/atelier/lib/cli/adr.mjs | reporté (tranche 10) |
+| RB2. En compagnon, la garde, la fin de tour et close-check jugent les ADR du dépôt du client et ne voient pas ceux du compagnon | plugins/atelier/lib/write-guard.mjs | reporté (tranche 10) |
+| RB3. La fusion a mis en vigueur les ADR 0016 à 0018 de FEAT-52 sans acceptation de l'utilisateur | docs/adr/0016-deux-racines-et-un-registre-pour-le-depot-compagnon.md | corrigé (7be88b2) : remis proposés dans adr/ du chantier, acceptés en tranche 11 |
+
+### À discuter
+| Point | Fichier | Traitement |
+|---|---|---|
+| RD47. En compagnon, la section Process rendue garde l'`adrDir` relatif, donc le dossier du client | plugins/atelier/lib/cli/docs.mjs | reporté (tranche 10) |
+| RD48. `/atelier:adr` commite par `atelier commit-docs`, qui échoue pour un ADR jamais commité (intent-to-add retiré par `git add -A`) | plugins/atelier/lib/cli/commit-docs.mjs | reporté (tranche 10) |
+| RD49. L'ADR 0014 ne dit plus qu'une collision entre deux ADR déjà en vigueur bloque toute clôture sans remède | docs/work-items/FEAT-53-detecter-adr/adr/0014-les-regles-de-portee-projet-vivent-dans-des-adr.md | corrigé (7be88b2) |
+| RD50. Les choix de résolution de la fusion ne sont pas consignés dans `decisions.md` | docs/work-items/FEAT-53-detecter-adr/decisions.md | corrigé (7be88b2) |
+
+- Bilan de la revue : RB1, RB2, RD47 et RD48 reportés à une nouvelle tranche 10 en TDD (critère compagnon par amendement, choix de Didier, 2026-12-06) ; RB3, RD49 et RD50 corrigés.
