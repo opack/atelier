@@ -1,7 +1,8 @@
 // Spec of a work item: required sections and their completeness, and the amendments section.
 // Pure functions: no access to the disk, git or the environment.
 
-import { WORK_ITEM_TYPES, escapeRegExp, normalize, parseFrontMatter } from './common.mjs'
+import { DEFAULT_CONFIG, WORK_ITEM_TYPES, escapeRegExp, normalize, parseFrontMatter } from './common.mjs'
+import { configFile } from './companion.mjs'
 import { integrationOptionProblems } from './integration.mjs'
 import { CRITERION_EXAMPLE, CRITERION_ID } from './criteria.mjs'
 import { VOCABULARY } from './vocabulary.mjs'
@@ -80,7 +81,59 @@ export function hideCode(text) {
   return kept.join('\n')
 }
 
-export function checkSpec(text) {
+// ---------- Supervision level ----------
+
+export const SUPERVISION_LEVELS = ['full', 'light', 'minimal']
+export const DEFAULT_SUPERVISION = 'light'
+
+const ALLOWED_LEVELS = `valeurs admises : ${SUPERVISION_LEVELS.join(', ')}`
+
+// An empty or absent value means "not declared".
+const declared = (value) => value !== undefined && value !== ''
+
+// Problem of the `supervision` field of the spec header, or null.
+export function specSupervisionProblem(value) {
+  if (!declared(value) || SUPERVISION_LEVELS.includes(value)) {
+    return null
+  }
+  return `En-tête : « supervision » vaut « ${value} » (${ALLOWED_LEVELS}). Laisse le champ vide pour le défaut du projet (par amendement si la spec est signée).`
+}
+
+// Problem of the `supervision` key of the configuration file (`configLabel`), or null.
+// A declared `null` is an error, not an absence: the key is tested with `hasOwn`.
+export function configSupervisionProblem(config, configLabel) {
+  if (!config || !Object.hasOwn(config, 'supervision') || config.supervision === '') {
+    return null
+  }
+  if (SUPERVISION_LEVELS.includes(config.supervision)) {
+    return null
+  }
+  return `Configuration : « supervision » vaut ${JSON.stringify(config.supervision)} dans ${configLabel} (${ALLOWED_LEVELS}).`
+}
+
+// The supervision level of a work item: the spec field, else the project configuration, else `light`.
+// { supervision, problem }: an invalid source gives a problem and never a fallback; a valid spec keeps
+// its level despite an invalid configuration (whose problem is still reported). An EPIC has no level.
+export function resolveSupervision(data, config, configLabel) {
+  const specProblem = specSupervisionProblem(data.supervision)
+  const configProblem = configSupervisionProblem(config, configLabel)
+  const problem = [specProblem, configProblem].filter(Boolean).join(' ') || null
+  if ((data.type ?? '').toUpperCase() === 'EPIC') {
+    return { supervision: null, problem: configProblem }
+  }
+  if (specProblem) {
+    return { supervision: null, problem }
+  }
+  if (declared(data.supervision)) {
+    return { supervision: data.supervision, problem }
+  }
+  if (configProblem) {
+    return { supervision: null, problem }
+  }
+  return { supervision: declared(config?.supervision) ? config.supervision : DEFAULT_SUPERVISION, problem: null }
+}
+
+export function checkSpec(text, config = DEFAULT_CONFIG) {
   const problems = []
   const { data, body } = parseFrontMatter(text)
   for (const key of ['id', 'type', 'title']) {
@@ -96,6 +149,13 @@ export function checkSpec(text) {
     problems.push('En-tête : un EPIC n’implémente rien, il est toujours en « tdd: no ».')
   }
   problems.push(...integrationOptionProblems(data))
+  const { problem: supervisionProblem } = resolveSupervision(data, config, configFile(config?.atelierRoot ?? '.'))
+  if (supervisionProblem) {
+    problems.push(supervisionProblem)
+  }
+  if (type === 'EPIC' && declared(data.supervision)) {
+    problems.push('En-tête : un EPIC n’a pas de niveau de supervision, le champ « supervision » doit rester vide.')
+  }
   const required = REQUIRED_SECTIONS[type]
   if (!required) {
     problems.push(`En-tête : type « ${data.type ?? ''} » inconnu (attendu : ${WORK_ITEM_TYPES.join(', ')}).`)

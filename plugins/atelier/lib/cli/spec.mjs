@@ -4,7 +4,8 @@ import { readFileSync, writeFileSync } from 'node:fs'
 import { join } from 'node:path'
 import { atelierRootOf, parseFrontMatter, setFrontMatterValues, toProjectRelativePath, FIXED_NAMES } from '../common.mjs'
 import { hasRelations, relationProblems } from '../relations.mjs'
-import { appendAmendmentEntry, checkSpec } from '../spec.mjs'
+import { configFile } from '../companion.mjs'
+import { appendAmendmentEntry, checkSpec, resolveSupervision } from '../spec.mjs'
 import { findProjectRoot, gitUserName, loadConfigOrFail, requireConfig, today } from './common.mjs'
 import { requireActiveWorkItem } from './identifiers.mjs'
 import { citedFollowUps, workItemIndex } from './relations.mjs'
@@ -30,7 +31,7 @@ export function appendAmendment(specPath, entry) {
 
 // Spec problems, relations included when atelier is installed: { problems, notes }.
 function specProblems(projectRoot, config, text) {
-  const problems = checkSpec(text)
+  const problems = checkSpec(text, config ?? undefined)
   const { data } = parseFrontMatter(text)
   if (!hasRelations(data)) {
     return { problems, notes: [] }
@@ -63,12 +64,17 @@ export function commandSign() {
     console.error(`Signature refusée : la spec de ${workItem.id} est déjà « ${status} ». Seule une spec en brouillon se signe.`)
     process.exit(2)
   }
-  const { problems } = specProblems(projectRoot, config, readFileSync(join(workItem.directory, FIXED_NAMES.spec), 'utf8'))
+  const text = readFileSync(join(workItem.directory, FIXED_NAMES.spec), 'utf8')
+  const { problems } = specProblems(projectRoot, config, text)
   if (problems.length) {
     console.error(`Spec incomplète, signature refusée :\n${problems.map((problem) => `- ${problem}`).join('\n')}`)
     process.exit(2)
   }
+  const { data } = parseFrontMatter(text)
+  const { supervision } = resolveSupervision(data, config, configFile(atelierRootOf(projectRoot, config)))
   const { specPath } = updateSpec(projectRoot, config, {
+    // The level is fixed at signature: written in an empty or absent field, a declared one stays.
+    ...(supervision && !data.supervision ? { supervision } : {}),
     status: 'signed',
     signed_by: gitUserName(projectRoot),
     signed_at: today(),

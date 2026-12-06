@@ -136,7 +136,7 @@ export function commandStatus(options) {
           baseBranch: base?.branch ?? null,
           baseEpic: base?.epic ?? null,
           files: workItem.files,
-          specProblems: workItem.spec ? checkSpec(readFileSync(join(workItem.directory, FIXED_NAMES.spec), 'utf8')) : [],
+          specProblems: workItem.spec ? checkSpec(readFileSync(join(workItem.directory, FIXED_NAMES.spec), 'utf8'), config) : [],
         }
       : null,
     bypass,
