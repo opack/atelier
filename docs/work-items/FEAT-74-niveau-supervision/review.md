@@ -17,9 +17,30 @@ Traitement d'un point, la cellule commence par l'un de ces mots-clés : corrigé
 ### À discuter
 | Point | Fichier | Traitement |
 |---|---|---|
-| RD1. Le test « enfant d'EPIC » ne distingue pas l'héritage de son absence (l'EPIC parent ne déclare pas de niveau) | plugins/atelier/test/spec-supervision.test.mjs:145 | reporté (tranche 2) : test où l'EPIC déclare `full` et l'enfant prend le niveau du projet, avec OD2 |
+| RD1. Le test « enfant d'EPIC » ne distingue pas l'héritage de son absence (l'EPIC parent ne déclare pas de niveau) | plugins/atelier/test/spec-supervision.test.mjs:145 | test ajouté (c5c249a), reporté de la tranche 2 : l'EPIC déclare `full`, l'enfant prend le niveau du projet |
 | RD2. Le message de configuration nomme un chemin absolu, hors de la convention `shownSpecPath` ; `lib/spec.mjs` importe `companion.mjs` pour une jointure | plugins/atelier/lib/spec.mjs:152 | reporté (tranche 2) : libellé fourni par la CLI, là où le texte s'affiche |
-| RD3. Problèmes de spec et de configuration réunis en une seule puce de `check-spec` / `sign`, avec un conseil trompeur | plugins/atelier/lib/spec.mjs:152 | reporté (tranche 2) : deux puces séparées, avec OD1 |
+| RD3. Problèmes de spec et de configuration réunis en une seule puce de `check-spec` / `sign`, avec un conseil trompeur | plugins/atelier/lib/spec.mjs:152 | corrigé (a9ef58d), reporté de la tranche 2 : deux puces séparées, `sign` refuse par « Configuration invalide » |
 | RD4. `sign` calcule un libellé de configuration inutilisé | plugins/atelier/lib/cli/spec.mjs:74 | reporté (tranche 2) : avec RD2, même ligne |
 
 - Bilan de la revue : aucun bloquant ; les quatre points touchent les messages et les tests que la tranche 2 reprend, reportés avec OD1 et OD2 (decisions.md).
+
+## Revue 1 : tranche 2 : 2026-12-06
+- Commit revu : 0c49886
+- Base : d33623e
+
+### Bloquant
+| Point | Fichier | Traitement |
+|---|---|---|
+| Aucun | | |
+
+### À discuter
+| Point | Fichier | Traitement |
+|---|---|---|
+| RD2 (repris). `lib/spec.mjs` importe encore `companion.mjs` pour un libellé par défaut que seuls les tests atteignent | plugins/atelier/lib/spec.mjs:148 | corrigé (d83ca5d) : valeur par défaut et import retirés |
+| RD4 (repris). `sign` calcule encore un libellé de configuration inutilisé, et pas le bon | plugins/atelier/lib/cli/spec.mjs:80 | corrigé (d83ca5d) : `resolveSupervision(data, config)` sans libellé |
+| RD5. `checkSpec` reçoit un paramètre `configLabel` que personne ne passe | plugins/atelier/lib/spec.mjs:200 | corrigé (d83ca5d) : paramètre retiré |
+| RD6. Une entrée de `decisions.md` décrit encore le libellé abandonné | docs/work-items/FEAT-74-niveau-supervision/decisions.md:46 | corrigé (8d69829) : l'entrée renvoie à OD6 |
+| RD7. Le test des templates (AC-8) est rangé dans le `describe` « supervision problems reported apart » | plugins/atelier/test/spec-supervision.test.mjs:185 | exception acceptée (utilisateur, 2026-12-06) : rouvrir le gel pour un simple rangement est disproportionné ; à déplacer à la prochaine réouverture des tests de ce fichier |
+
+- Points de la tranche 1 : RD1 et RD3 réglés (traitement dans la revue 1 de la tranche 1), RD2 et RD4 repris ci-dessus.
+- Bilan de la revue : aucun bloquant ; quatre corrections d'une ligne, une exception de rangement.
