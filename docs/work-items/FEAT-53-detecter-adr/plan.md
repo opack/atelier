@@ -36,7 +36,8 @@ Chaque tranche déclare son TDD : une tranche qui n'a rien à tester (doc, site,
 7. Consignes des skills et des agents : liste des ADR en vigueur passée aux sous-agents, critère du §4, `adr new` dans `/atelier:plan`, retrait de la ligne ADR de `/atelier:close`, préfixes `AB` et `AD` dans `/atelier:amend` (OD33) — AC couverts : AC-15 — TDD : non
 8. Templates `decisions.md`, `process.md`, `report.md`, `CLAUDE.md` et `README.md` — AC couverts : AC-16 — TDD : non
 9. Site : section ADR, limites, commandes, glossaire, nomenclature (préfixes `AB` et `AD`, OD33), trace, revue — AC couverts : AC-17 — TDD : non
-10. Version 0.19.0, essais d'AC-14 et AC-15 avec `claude --plugin-dir ./plugins/atelier`, acceptation des ADR 0014 et 0015 par le `/atelier:adr` de la branche avant la revue de la tranche — AC couverts : AC-17, AC-18 — TDD : non
+10. ADR en compagnon (ajoutée le 2026-12-06 après la fusion de FEAT-52, revue 3 de la tranche 9) : commandes `adr` sur la racine d'atelier, garde, fin de tour et `close-check` bornés aux ADR du compagnon, `adrDir` de la section Process rendue, `commit-docs` d'un ADR jamais commité, site (`compagnon.md`, `commandes.md`) — AC couverts : AC-19, AC-20 — TDD : oui
+11. Version 0.21.0, essais d'AC-14 et AC-15 avec `claude --plugin-dir ./plugins/atelier`, acceptation des ADR 0014 à 0018 par le `/atelier:adr` de la branche avant la revue de la tranche — AC couverts : AC-17, AC-18 — TDD : non
 
 ## Risques et points d'attention
 <!-- - risque : parade -->
