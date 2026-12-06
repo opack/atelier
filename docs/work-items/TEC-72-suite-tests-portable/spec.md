@@ -15,6 +15,7 @@ slice: chantier
 slice_base: 50ce621a1c7670a5b69f7981efd265652b75e7f2
 tests_commit: 
 last_slice: 4
+reviewed_commit: a90b62351b962a1ef59c20c5e81e476f1a87787e
 ---
 
 # TEC-72 Suite de tests portable
