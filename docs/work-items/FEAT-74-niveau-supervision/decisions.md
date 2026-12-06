@@ -24,6 +24,7 @@
 - Contexte : `vocabulary.test.mjs` [REF-34 AC-3] et `band.test.mjs:55` [FEAT-44 AC-1] font un `deepEqual` que cassent `VOCABULARY.supervision` et le nouveau segment du bandeau.
 - Écarté : contourner (pas de clé dans `VOCABULARY`, segment caché dans ce cas), parce que cela violerait l'ADR 0009 ou AC-5.
 - Conséquence : à l'écriture des tests de la tranche 2, ces deux assertions s'étendent à la nouvelle clé et au nouveau segment, sans rien changer d'autre.
+- Complément (tranche 2) : une troisième assertion casse pour la même raison, le pied complet de `band.test.mjs` [FEAT-65 AC-1] (`atelier status --band donne les lignes et le pied`), étendue de la même façon avec l'accord de l'utilisateur. Le gel refusant une ligne figée modifiée, les tests ont été rouverts pour ces deux lignes de `band.test.mjs`.
 
 ## 2026-12-06 : tranche 1, `checkSpec(text, config = DEFAULT_CONFIG)` et libellé du fichier de configuration
 - Contexte : `checkSpec` doit contrôler la configuration et nommer son fichier ; une dizaine de tests figés d'autres chantiers appellent `checkSpec(text)`.
