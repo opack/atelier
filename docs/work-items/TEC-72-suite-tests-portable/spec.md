@@ -13,7 +13,7 @@ rel_origin: FIX-25/F1, FEAT-52/F3
 slice_tdd: yes
 slice: 2
 slice_base: 579a2a2fba6c9f357480ca8e2b7aa03128a044e5
-tests_commit: 1b43b93
+tests_commit: 
 ---
 
 # TEC-72 Suite de tests portable
@@ -102,3 +102,4 @@ Format : - AC-1 : Étant donné …, quand …, alors … -->
 ## Amendements
 <!-- Après signature : une entrée datée par modification de la spec. -->
 - 2026-12-06 : retrait de `init.templateDir` vide du fichier de configuration des tests (§3), parce que la configuration globale et système neutralisée et `GIT_TEMPLATE_DIR` supprimé suffisent, et que ce réglage ferait disparaître `.git/info/exclude` sous deux utilitaires de test (décision du plan, `decisions.md`) ; l'ADR 0002 retiré du § Node 22 et de l'AC-6, parce que la règle des ADR sur `main` interdit de modifier un ADR et qu'un ADR de remplacement est disproportionné pour une ligne de coût : 0002 garde sa mention de Node 20, historique.
+- 2026-12-06 : tests rouverts (gel quitté : 1b43b93) : OD3 : les tests ne vérifient que 3 des variables GIT_* à retirer et pas la conservation de GIT_TRACE* et GIT_EXEC_PATH ; le défaut OD1 est passé
