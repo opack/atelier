@@ -179,3 +179,21 @@ Traitement d'un point, la cellule commence par l'un de ces mots-clés : corrigé
 | RD17. L'identifiant du chantier dans le préfixe du dossier temporaire (`atelier-tec72-`) de `helpers.test.mjs`, hors de l'exception RD2 | `plugins/atelier/test/helpers.test.mjs:9` | exception acceptée (Opack) : même motif que RD2, cosmétique ; renommer un seul des deux fichiers créerait une incohérence |
 
 - Bilan de la revue : AC couverts (AC-4 en échec et AC-5 à exécuter selon la procédure de `decisions.md`) ; `npm test` vert (1076 tests) ; aucune régression. Idée non retenue : retirer de `plan.md` les mentions périmées (`actions/*@v4`, « sous réserve de l'amendement »), sans effet.
+
+## Revue 2 : chantier : 2026-12-06
+- Commit revu : 738876d
+- Base : 301acef (merge-base avec main)
+- Corrections depuis la revue 1 : 6e36372 (RD16), 13359a6 (RD15, amendement d'EPIC-55), 738876d (review.md, decisions.md)
+
+### Bloquant
+| Point | Fichier | Traitement |
+|---|---|---|
+| Aucun | | |
+
+### À discuter
+| Point | Fichier | Traitement |
+|---|---|---|
+| RD18. Commit 13359a6 (`docs(work-items): [EPIC-55] amend spec`) signalé par `check-commits` : identifiant du parent au lieu du chantier de la branche | commit 13359a6 | exception acceptée (Opack) : amendement d'EPIC-55 fait depuis la branche de l'enfant pour RD15, l'identifiant décrit ce que le commit modifie ; le réécrire demanderait un rebase et un force-push pour un sujet faux |
+| RD19. La ligne CI de `CLAUDE.md` et du README ne cite que les PR vers `main`, pas celles vers `epic/**` ni les push sur `main` | `CLAUDE.md:13` | corrigé (cb00e21) |
+
+- Bilan de la revue : RD15 et RD16 vérifiés, aucune régression (seuls des fichiers Markdown changent). Idée retenue pour les suites du bilan : `check-commits` accepterait l'identifiant du parent (`rel_parent`) pour un commit qui ne touche que le dossier de ce parent.
