@@ -108,3 +108,22 @@ Traitement d'un point, la cellule commence par l'un de ces mots-clés : corrigé
 | RD10. Rien ne vérifie que `main` n'a pas bougé avant la pose (conflit de version : PR jetable `DIRTY`, essai inobservable) ; message du commit cassé non fixé | `docs/work-items/TEC-72-suite-tests-portable/decisions.md:74-76` | corrigé (9576c70) : contrôle `merge-base --is-ancestor` avant la pose, arrêt sur tout état autre que `BLOCKED` + `FAILURE`, message fixé |
 
 - Bilan de la revue : RD6, RD7, RD8 vérifiés ; AC-7 conforme ; procédure de fin conforme à SD20.
+
+## Revue 3 : tranche 4 : 2026-12-06
+- Commit revu : e7acbcb
+- Base : 57ebbc3 (slice_base)
+- Corrections depuis la revue 2 : 9576c70 (RD9, RD10), e7acbcb (review.md)
+
+### Bloquant
+| Point | Fichier | Traitement |
+|---|---|---|
+| Aucun | | |
+
+### À discuter
+| Point | Fichier | Traitement |
+|---|---|---|
+| RD11. « refaire `npm run version:minor` » après intégration de `main` monte une version déjà montée (0.22.0) | `docs/work-items/TEC-72-suite-tests-portable/decisions.md:74` | corrigé (54ed7d1) : version de `main` remise avant la montée |
+| RD12. Un arrêt au relevé laisse la PR jetable ouverte, sa branche et la protection, sans suite indiquée | `docs/work-items/TEC-72-suite-tests-portable/decisions.md:76` | corrigé (54ed7d1) : nettoyage puis arrêt, suite décidée avec l'utilisateur |
+| RD13. La relecture n'attend pas que `tests` apparaisse : une lecture trop tôt arrête à tort | `docs/work-items/TEC-72-suite-tests-portable/decisions.md:76` | corrigé (54ed7d1) : relu tant que `tests` n'y figure pas |
+
+- Bilan de la revue : RD9 et RD10 vérifiés ; `origin/main` (301acef) toujours ancêtre de HEAD. Idée retenue sans identifiant : modification et commit de la casse dans le même appel bash (ajoutée à l'étape 2).
