@@ -28,3 +28,12 @@ Une décision qui dépasse le chantier (choix de lib, convention, architecture) 
 - Contexte : `plugins/atelier/test/**` est dans `testPaths` ; en TDD, la phase d'implémentation ne pourrait pas écrire les détecteurs.
 - Écarté : détecteurs dans `scripts/` avec TDD, parce que du code qui ne sert qu'au test n'a pas à sortir du test.
 - Conséquence : les détecteurs sont testés sur des textes d'exemple dans le même fichier.
+
+## 2026-12-06 : recoupement avec EPIC-55 (tests du plugin)
+- Contexte : EPIC-55 (signé, non planifié) retire les tests de formulation (catégorie C, dont ceux de `docs*.test.mjs` qui citent des phrases du site) et prévoit dans son AC-3 le contrôle des ancres du site selon la règle de VitePress, que la tranche 2 écrit aussi.
+- Décision :
+  - aucun test existant n'est modifié par TEC-71 : les phrases citées par les tests restent mot pour mot, sinon un enfant d'EPIC-55 serait bloqué par sa règle « aucune branche ouverte ne touche le fichier » ;
+  - l'ADR du style (tranche 1) dit que le garde-fou vérifie des formes interdites par une règle durable, au sens du cadre d'EPIC-55, et non une formulation : il n'entre pas dans la catégorie C ;
+  - le contrôle d'ancres de `docs-style.test.mjs` (dont `slugify`) est celui que l'enfant d'EPIC-55 chargé de l'AC-3 reprend, sans en écrire un second.
+- Écarté : adapter les tests de formulation au fil de la réécriture (AC-6 le permet), parce que ces tests sont voués au retrait par EPIC-55 et que leur modification bloquerait ses enfants.
+- Conséquence : à signaler au planner d'EPIC-55 ; si une phrase citée ne peut pas rester mot pour mot, la question revient à l'utilisateur avant toute modification de test.
