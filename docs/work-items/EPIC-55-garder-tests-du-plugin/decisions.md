@@ -32,7 +32,7 @@ Une décision qui dépasse le chantier (choix de lib, convention, architecture) 
 ## 2026-12-06 : Node 22 minimum, CI sous Node 22 et 24
 - Contexte : Node 20, minimum déclaré, est en fin de vie depuis avril 2026 ; Node 22 le sera en avril 2027.
 - Écarté : garder Node 20, parce que l'ADR 0011 refuse les replis pour une version d'outil sans cas réel ; tester le seul minimum, parce que la fin de vie de Node 22 imposerait de refaire le travail en avril.
-- Conséquence : lot 5 ; `engines` des deux `package.json`, `CLAUDE.md`, site, ADR 0002.
+- Conséquence : lot 1 (suite portable) ; `engines` des deux `package.json`, `CLAUDE.md`, site, ADR 0002.
 
 ## 2026-12-06 : sept lots, la portabilité séparée de la vitesse
 - Contexte : relance du planner après l'extension.
