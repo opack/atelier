@@ -17,7 +17,7 @@ Plugin Claude Code (et sa marketplace) qui outille un process de développement 
 - Sessions sur ce dépôt : le plugin actif est celui de `main` (`.claude/settings.json` en local, script d'installation de l'environnement en cloud), pas celui de la branche (voir ADR 0008). Pour éprouver la version de la branche : `claude --plugin-dir ./plugins/atelier`.
 
 ## Conventions
-- Node ≥ 20, ESM, **aucune dépendance** : le plugin doit fonctionner partout sans `npm install` (voir ADR 0002).
+- Node ≥ 22, ESM, **aucune dépendance** : le plugin doit fonctionner partout sans `npm install` (voir ADR 0002).
 - Nouvelle logique dans le module de son domaine, sous forme de fonctions pures testées (`lib/<domaine>.mjs`) ; les lectures, écritures et affichages vont dans `lib/cli/<domaine>.mjs` (voir ADR 0002).
 - `lib/common.mjs` n'importe aucun module de `lib/`, un module pur n'importe jamais `lib/cli/`, aucun cycle d'import : `test/architecture.test.mjs` le vérifie.
 - Les termes des documents de chantier lus ou écrits par le code (titres de section, colonnes, mots-clés, marqueurs) viennent de `VOCABULARY` (`lib/vocabulary.mjs`), jamais en dur ; un terme nouveau s'y ajoute. `test/architecture-vocabulary.test.mjs` le vérifie pour les termes déjà présents. Voir ADR 0009.

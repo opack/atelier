@@ -2,6 +2,9 @@
   "name": "atelier-marketplace",
   "private": true,
   "type": "module",
+  "engines": {
+    "node": ">=22"
+  },
   "scripts": {
     "test": "node --import ./scripts/git-test-env.mjs --test plugins/atelier/test/*.test.mjs",
     "version:patch": "node scripts/bump-version.mjs patch",
