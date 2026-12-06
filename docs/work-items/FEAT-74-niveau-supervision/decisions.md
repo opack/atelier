@@ -24,3 +24,18 @@
 - Contexte : `vocabulary.test.mjs` [REF-34 AC-3] et `band.test.mjs:55` [FEAT-44 AC-1] font un `deepEqual` que cassent `VOCABULARY.supervision` et le nouveau segment du bandeau.
 - Écarté : contourner (pas de clé dans `VOCABULARY`, segment caché dans ce cas), parce que cela violerait l'ADR 0009 ou AC-5.
 - Conséquence : à l'écriture des tests de la tranche 2, ces deux assertions s'étendent à la nouvelle clé et au nouveau segment, sans rien changer d'autre.
+
+## 2026-12-06 : tranche 1, `checkSpec(text, config = DEFAULT_CONFIG)` et libellé du fichier de configuration
+- Contexte : `checkSpec` doit contrôler la configuration et nommer son fichier ; une dizaine de tests figés d'autres chantiers appellent `checkSpec(text)`.
+- Écarté : un troisième paramètre `configLabel` à `checkSpec`, parce qu'il change la signature du plan ; le libellé se déduit de `configFile(config.atelierRoot)`, qui nomme aussi le bon fichier en compagnon.
+- Conséquence : sans configuration, `checkSpec` suit `DEFAULT_CONFIG` (niveau `light`). OD4 (un futur appelant qui oublie la configuration n'est pas averti) est écarté : les deux appelants la passent, le risque est à surveiller en revue.
+
+## 2026-12-06 : tranche 1, nom du champ `supervision` en dur
+- Contexte : ADR 0009, termes des documents de chantier dans `VOCABULARY`.
+- Écarté : le nom du champ dans `VOCABULARY`, parce que les champs d'en-tête (`tdd`, `status`…) sont tous en dur ; `VOCABULARY.supervision` portera les libellés affichés (tranche 2).
+- Conséquence : aucune.
+
+## 2026-12-06 : tranche 1, points de surapprentissage
+- OD1 (un problème de configuration compté comme un manque de la spec par `status` et annoncé « Spec incomplète » par `sign`) : reporté à la tranche 2, qui réécrit ce texte et ajoute la ligne dédiée.
+- OD2 (le test des templates vérifie la présence de `supervision:`, pas qu'il est vide) : reporté à la réouverture des tests de la tranche 2.
+- OD3 (conseil « laisse le champ vide » faux pour une spec signée) : corrigé, le message précise « par amendement si la spec est signée ».
