@@ -43,7 +43,7 @@
 
 ## 2026-12-06 : tranche 2, libellé du fichier de configuration et séparation des problèmes
 - Contexte : `status` doit nommer le fichier de configuration dans `supervisionProblem` et sa ligne dédiée ; OD1 (tranche 1) demande de ne plus compter un problème de configuration comme un manque de la spec.
-- Écarté : passer le nom relatif à `checkSpec`, parce que cela changeait le comportement de la tranche 1 en compagnon. `status` nomme donc `.claude/atelier.json` en relatif (`configFileLabel`), `check-spec` et `sign` gardent le chemin absolu de `configFile`.
+- Écarté : passer le nom relatif à `checkSpec`, parce que cela changeait le comportement de la tranche 1 en compagnon. `status` nomme donc `.claude/atelier.json` en relatif (`configFileLabel`), `check-spec` et `sign` gardent le chemin absolu de `configFile` (remplacé par OD6 : un seul libellé, `configFileLabel`, pour les trois commandes ; RD6, revue 1 de la tranche 2).
 - Conséquence : `checkSpec` rend le problème de la spec et celui de la configuration en deux points séparés ; `resolveSupervision` garde un `problem` joint, qui alimente `supervisionProblem`. `specProblems` de `status --json` n'inclut plus le problème de configuration, qui vit dans `supervisionProblem`. `sign` refuse une configuration invalide par « Configuration invalide, signature refusée : … », sans « Spec incomplète » (OD1 traité).
 
 ## 2026-12-06 : tranche 2, points de surapprentissage
