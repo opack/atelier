@@ -161,3 +161,21 @@ Traitement d'un point, la cellule commence par l'un de ces mots-clés : corrigé
 | Aucun | | |
 
 - Bilan de la revue : RD14 vérifié ; procédure de fin exécutable telle quelle ; AC-7 conforme, AC-4 et AC-5 à exécuter selon la procédure de `decisions.md`. Idées non retenues : préciser l'étape 1 quand la fusion réussit sans conflit ou en laisse d'autres (échecs visibles, état juste).
+
+## Revue 1 : chantier : 2026-12-06
+- Commit revu : da0884a
+- Base : 301acef (merge-base avec main)
+
+### Bloquant
+| Point | Fichier | Traitement |
+|---|---|---|
+| Aucun | | |
+
+### À discuter
+| Point | Fichier | Traitement |
+|---|---|---|
+| RD15. L'AC-10 d'EPIC-55, porté par ce seul lot, exige l'ADR 0002 « mis à jour », que TEC-72 a écarté sans amender l'EPIC | `docs/work-items/EPIC-55-garder-tests-du-plugin/spec.md:58` | spec amendée (13359a6) : AC-10 d'EPIC-55 sans l'ADR 0002, lot 1 du plan aligné (sans ADR 0002 ni `templateDir`), renvoi dans `decisions.md` ; décidé par Opack |
+| RD16. Ni `CLAUDE.md` ni le README ne mentionnent la CI de tests ni le contrôle `tests` obligatoire pour fusionner sur `main` | `CLAUDE.md:12-16` | corrigé (6e36372) |
+| RD17. L'identifiant du chantier dans le préfixe du dossier temporaire (`atelier-tec72-`) de `helpers.test.mjs`, hors de l'exception RD2 | `plugins/atelier/test/helpers.test.mjs:9` | exception acceptée (Opack) : même motif que RD2, cosmétique ; renommer un seul des deux fichiers créerait une incohérence |
+
+- Bilan de la revue : AC couverts (AC-4 en échec et AC-5 à exécuter selon la procédure de `decisions.md`) ; `npm test` vert (1076 tests) ; aucune régression. Idée non retenue : retirer de `plan.md` les mentions périmées (`actions/*@v4`, « sous réserve de l'amendement »), sans effet.

@@ -13,7 +13,7 @@
 ## 2026-12-06 : ne pas modifier l'ADR 0002 pour le passage à Node 22
 - Contexte : la règle des ADR sur `main` (`site/projet/pret-pour-ia.md`) : « On ne le modifie pas : une nouvelle décision le remplace par un nouvel ADR. » La ligne de 0002 (« atelier impose Node 20 au moins ») est une conséquence factuelle de coût.
 - Écarté : un nouvel ADR qui remplace 0002, disproportionné pour une ligne de coût ; une exception à la règle, parce qu'elle affaiblit la règle pour un cas mineur.
-- Conséquence : le minimum Node 22 vit dans `engines`, `CLAUDE.md` et le site. L'AC-6 et le § Node 22 de la spec citent l'ADR 0002 : amendement requis (`/atelier:amend`) avant la tranche 3.
+- Conséquence : le minimum Node 22 vit dans `engines`, `CLAUDE.md` et le site. L'AC-6 et le § Node 22 de la spec citent l'ADR 0002 : amendement requis (`/atelier:amend`) avant la tranche 3. L'AC-10 d'EPIC-55 aussi : amendé le 2026-12-06 (RD15 de la revue du chantier), avec le lot 1 de son plan (sans ADR 0002 ni `templateDir`).
 
 ## 2026-12-06 : le test de l'AC-3 va dans un nouveau `helpers.test.mjs`
 - Contexte : le test porte sur les utilitaires de test partagés (`plugins/atelier/test/helpers.mjs`), un domaine qui n'avait pas de fichier de tests.
