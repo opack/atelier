@@ -197,3 +197,20 @@ Traitement d'un point, la cellule commence par l'un de ces mots-clés : corrigé
 | RD19. La ligne CI de `CLAUDE.md` et du README ne cite que les PR vers `main`, pas celles vers `epic/**` ni les push sur `main` | `CLAUDE.md:13` | corrigé (cb00e21) |
 
 - Bilan de la revue : RD15 et RD16 vérifiés, aucune régression (seuls des fichiers Markdown changent). Idée retenue pour les suites du bilan : `check-commits` accepterait l'identifiant du parent (`rel_parent`) pour un commit qui ne touche que le dossier de ce parent.
+
+## Revue 3 : chantier : 2026-12-06
+- Commit revu : d21b27f
+- Base : 301acef (merge-base avec main)
+- Corrections depuis la revue 2 : cb00e21 (RD19), d21b27f (review.md)
+
+### Bloquant
+| Point | Fichier | Traitement |
+|---|---|---|
+| Aucun | | |
+
+### À discuter
+| Point | Fichier | Traitement |
+|---|---|---|
+| RD20. Avec la correction de RD19, la ligne CI fait croire que le job `tests` est obligatoire aussi pour fusionner sur `epic/**` | `CLAUDE.md:13` | corrigé (ec6e926) |
+
+- Bilan de la revue : RD19 vérifié ; seuls des fichiers Markdown changent ; 13359a6 couvert par RD18.
