@@ -19,3 +19,13 @@
 - Contexte : le test porte sur les utilitaires de test partagés (`plugins/atelier/test/helpers.mjs`), un domaine qui n'avait pas de fichier de tests.
 - Écarté : `common.test.mjs`, parce qu'il teste `lib/common.mjs`, un autre domaine.
 - Conséquence : les prochains tests des utilitaires partagés vont dans `helpers.test.mjs`.
+
+## 2026-12-06 : une seule regex pour les variables `GIT_*` retirées (tranche 2)
+- Contexte : `scripts/git-test-env.mjs` retire une liste de noms exacts et les familles `GIT_CONFIG_KEY_n` / `GIT_CONFIG_VALUE_n`, avec des noms insensibles à la casse sous Windows.
+- Écarté : deux listes (noms exacts et préfixes), parce qu'une regex construite depuis la liste, avec le drapeau `i`, traite la casse de Windows en une seule passe.
+
+## 2026-12-06 : OD1 et OD2 corrigés, OD3 rouvre les tests, OD4 écarté (tranche 2)
+- OD1 : la regex est écrite dans un template literal, où `\d` devient `d`, donc `GIT_CONFIG_KEY_n` / `GIT_CONFIG_VALUE_n` ne sont pas retirés. Corrigé après la réouverture des tests (OD3), pour que le nouveau test échoue d'abord sur ce défaut.
+- OD2 : `XDG_CONFIG_HOME` gardait son `\` final sous Windows ; il vaut maintenant `path.dirname(fileURLToPath(import.meta.url))`.
+- OD3 : les tests ne piégeaient que 3 des variables à retirer et ne vérifiaient pas que `GIT_TRACE*` et `GIT_EXEC_PATH` sont gardés, ce qui a laissé passer OD1. Tests rouverts (`/atelier:write-tests`) pour vérifier la liste complète.
+- OD4 écarté : l'effet de `core.excludesFile =` et `core.attributesFile =` vides n'est pas prouvé isolément (le déplacement de `XDG_CONFIG_HOME` couvre déjà le piège de la machine A, et aucun piège ne porte sur les attributs). Les deux protections se recouvrent, aucun échec réel possible. L'AC-1 prouve donc moins que la phrase « comportement vérifié par l'AC-1 » de la spec.
