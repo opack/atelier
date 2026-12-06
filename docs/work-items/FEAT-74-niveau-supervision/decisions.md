@@ -52,3 +52,14 @@
 - OD7 (préfixe doublé de la ligne dédiée au démarrage de session) : corrigé.
 - OD8 (tests figés muets sur le démarrage de session avec une spec valide et une configuration invalide, sur l'absence du problème de configuration dans `specProblems`, sur l'absence de ligne dédiée quand tout est valide) : reporté, sans réouverture du gel ; à reprendre si les tests de la tranche sont rouverts.
 - Correction d'OD5 : `checkSpecParts(text, config, configLabel)` rend `{ problems, configProblem }` ; `checkSpec` garde sa signature et rend `[...problems, configProblem]`, le problème de configuration passant en dernier. Écarté : une option `{ withConfig: false }` de `checkSpec`, parce qu'un booléen y changerait le sens du résultat.
+
+## 2026-12-07 : tranche 3, commande d'un libellé qui en nomme deux
+- Contexte : plusieurs libellés de `nextStep` nomment deux commandes (« /atelier:build ; ensuite faire relire : /atelier:review », « Implémentation commitée : … (ou reprendre /atelier:build) »).
+- Écarté : prendre la première commande du libellé par analyse du texte, parce que SD4 l'interdit et qu'un libellé reformulé changerait la commande en silence.
+- Conséquence : `nextCommand` est la commande à lancer maintenant, fixée dans chaque branche de `nextAction` : `build` pour « build ; ensuite review » ou « build ; ensuite close » (SPIKE), `review` ou `close` pour une implémentation commitée. `STEP_COMMANDS` est un objet à clés nommées (`writeTests`, `build`…), pas une liste, pour que chaque branche cite sa commande par son nom.
+
+## 2026-12-07 : tranche 3, points de surapprentissage
+- OD9 (le commentaire de `STEP_COMMANDS` prétendait que libellé et commande ne peuvent pas diverger) : corrigé, il dit que chaque branche donne sa commande explicitement.
+- OD10 (commande du compagnon inutilisable ajoutée à part dans la CLI) : corrigé, `companionProblemStep()` rend `{ step, command }` comme `nextAction`.
+- OD11 (rien ne garantit qu'une future branche de `nextAction` ait son cas dans la table des tests) : commentaire de rappel sur `nextAction` et `phaseStep` ; mesurer la couverture des branches est écarté, disproportionné, et le test est figé.
+- OD12 (`hookSessionStart` appelait `nextAction(...).step`) : corrigé, il appelle `nextStep(...)`.
