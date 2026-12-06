@@ -15,7 +15,7 @@ La revue se fait **par tranche**, juste après son implémentation : un diff de 
 | Revue | Quand | Diff relu | Mandat |
 |---|---|---|---|
 | **De tranche** | Après chaque tranche | Depuis le début de la tranche (`slice_base`), depuis la branche par défaut pour la tranche 1 | Ligne à ligne, les huit dimensions ci-dessous |
-| **Du chantier** | Après la dernière tranche | Tout le chantier, depuis la branche par défaut | Transversal : chaque CA couvert par un test, cohérence entre tranches, restes de tranches précédentes, écarts entre spec, plan, décisions et code |
+| **Du chantier** | Après la dernière tranche | Tout le chantier, depuis la branche par défaut | Transversal : chaque AC couvert par un test qui passe, ou par le moyen hors test que la spec nomme, cohérence entre tranches, restes de tranches précédentes, écarts entre spec, plan, décisions et code |
 
 Un chantier sans plan, ou à une seule tranche, a une seule revue, sur tout le diff, ligne à ligne : pas de revue du chantier.
 
@@ -31,6 +31,7 @@ Un EPIC sans l’option n’a pas de revue. Un EPIC à branche d’intégration 
 - Tous les contrôles sont verts (`atelier checks`).
 - En TDD, les tests sont figés et aucun n’a changé depuis leur gel (`atelier tests-changed`).
 - Le travail est commité : la revue porte sur un commit, pas sur un état de travail.
+- Les sujets des commits du chantier suivent la convention de commit du projet (`atelier check-commits`, voir les [conventions déclarées](../reference/configuration#conventions-de-branche-et-de-commit)). Seul le dernier commit, s’il n’est pas poussé, se corrige (`git commit --amend`) : les autres ne se réécrivent jamais, puisque le gel, les tranches et la revue reposent sur eux. Chacun devient un point de revue qui cite ses hashs courts, consigné **exception acceptée** si vous l’acceptez ; la revue et la clôture l’écartent ensuite.
 
 ## 2. Relecture indépendante
 
@@ -38,11 +39,11 @@ Le sous-agent `reviewer` relit le diff **sans avoir participé à l’écriture 
 
 | Dimension | Exemples |
 |---|---|
-| Conformité à la spec | Chaque CA couvert par un test qui passe ; pas de hors périmètre |
+| Conformité à la spec | Chaque AC couvert par un test qui passe, ou par le moyen hors test que la spec nomme ; pas de hors périmètre |
 | Sécurité | Autorisation vérifiée côté serveur, entrées validées, aucun secret |
 | Performance | Requêtes en boucle, lectures excessives, abonnements non nettoyés |
 | Accessibilité | Clavier, ARIA, contraste, textes localisés |
-| Maintenabilité | Conventions, duplication, code mort, sur-ingénierie |
+| Maintenabilité | Conventions, duplication, code mort, sur-ingénierie, taille et rangement des fichiers (voir ci-dessous) |
 | Évolutivité | Frontières entre couches, couplages, choix difficiles à défaire |
 | Pièges du code généré | API inventées, dépendances ajoutées, tests affaiblis |
 | Livraison | Commits portant l’identifiant du chantier, aucun fichier hors périmètre |
@@ -51,6 +52,16 @@ Ses remarques sont classées **bloquant** / **à discuter**, avec `fichier:ligne
 
 - Un point **encore ouvert** à la revue suivante garde son identifiant, marqué `(repris)` : `RB2 (repris). Push non vérifié`.
 - Un point qui **change de gravité** prend un nouvel identifiant dans l’autre série et renvoie à l’ancien : `RB4 (ex-RD3)`. L’ancien est fermé par `requalifié (RB4)`.
+
+### Taille et rangement
+
+Pour chaque fichier de code ou de tests touché par le diff d’une tranche (ni Markdown, ni JSON, ni fichier généré), le relecteur compare son nombre de lignes à la base de la tranche et à `HEAD`. Un fichier renommé ou déplacé se compare à son ancien chemin, qu’il lit dans `git diff --find-renames --name-status` ; un fichier créé compte 0 ligne à la base. Il signale un point **à discuter** pour un fichier qui :
+
+- passe de 400 lignes ou moins à plus de 400 ;
+- grossit alors qu’il dépassait déjà 400 lignes, au lieu d’être scindé ;
+- reçoit du code ou des tests d’un autre domaine que le sien, ou est un fichier propre au chantier, créé par le diff.
+
+Un fichier scindé selon la règle de rangement ([tests](./tests#ou-ranger-les-tests), [implémentation](./implementation#ou-ranger-le-code)) ne déclenche aucune remarque, ni de taille, ni de test modifié : un test déplacé à l’identique n’est pas modifié, mais le relecteur vérifie que chacun l’est en entier (voir [Tests d’abord](./tests)). Sur un fichier fourre-tout qui existait déjà à la base (fichier unique, fichier par ticket ou par chantier), le relecteur ne signale que la taille, pas le mélange de domaines.
 
 ### Bilan de chaque point
 
@@ -74,20 +85,20 @@ La revue de l’agent **précède** la vôtre, elle ne la remplace pas. Voir [Re
 
 Vous décidez du traitement de chaque point :
 
-| Le point révèle… | Traitement (mot-clé dans `revue.md`) |
+| Le point révèle… | Traitement (mot-clé dans `review.md`) |
 |---|---|
 | Une erreur dans le code | **corrigé** (commit), comme une tranche (`/atelier:build`) |
 | Un test manquant ou faux | **test ajouté** : `/atelier:write-tests`, qui en TDD rouvre les tests figés, raison à l’appui |
 | Une spec fausse ou incomplète | **spec amendée** : [amendement](./amendement) (`/atelier:amend`) |
 | Un écart que vous assumez, ou un point que vous choisissez de ne pas corriger après son bilan | **exception acceptée**, **explicitement** par vous, avec sa raison (le verdict, le cas échéant) |
 | Rien de fondé | **écarté**, avec la raison |
-| Un sujet pour plus tard, ou un chantier séparé | **reporté** : vers un autre chantier, la section « Dette et suites » du bilan, ou une tranche suivante (`reporté (tranche N)`), où il devra être repris et traité |
+| Un sujet pour plus tard, ou un chantier séparé | **reporté** : vers un autre chantier, la section « Suites » du bilan (une suite `Fn`, citable `FIX-22/F1`), ou une tranche suivante (`reporté (tranche N)`), où il devra être repris et traité |
 | Une gravité mal évaluée | **requalifié** (`requalifié (RB4)`), repris sous son nouvel identifiant |
 | Un point devenu caduc | **sans objet** |
 
 Une limite documentée plutôt que corrigée se consigne **corrigé**, avec le commit de la documentation. **écarté** reste réservé au point non fondé.
 
-La cellule « Traitement » commence par l’un de ces mots-clés (casse ignorée), suivi du détail libre. Vide, ou sans mot-clé (« À corriger au build »), elle laisse le point ouvert. Un commit qui traite un point le cite après l’identifiant du chantier : `fix(plugin): [TEC-15] RB2 refuse an empty treatment`.
+La cellule « Traitement » commence par l’un de ces mots-clés (casse ignorée), suivi du détail libre. Vide, ou sans mot-clé (« À corriger au build »), elle laisse le point ouvert. Un commit qui traite un point le cite en tête de sa description : `fix(plugin): [TEC-15] RB2 refuse an empty treatment` avec la convention par défaut.
 
 Après des corrections, on relance une **revue**. On continue jusqu’à ce que **chaque point ait un traitement**, les points à discuter compris.
 
@@ -99,11 +110,11 @@ Sans règle, un relecteur relancé tire de nouvelles remarques à chaque passage
 
 - vérifie les corrections et signale leurs régressions ;
 - retient, quelle que soit sa gravité, un point **causé par une correction**, même sur du code déjà relu (un appelant devenu faux, une vérification devenue inutile), en nommant la correction qui le cause ;
-- ne retient un point sur du code inchangé, que la revue précédente pouvait déjà voir, que s’il est bloquant. Sinon, il le cite en une ligne dans une liste d’**idées**, sans identifiant : une idée n’entre pas dans les tableaux de `revue.md` et n’exige aucun traitement. Si vous voulez la traiter, elle devient un point nouveau, avec son numéro.
+- ne retient un point sur du code inchangé, que la revue précédente pouvait déjà voir, que s’il est bloquant. Sinon, il le cite en une ligne dans une liste d’**idées**, sans identifiant : une idée n’entre pas dans les tableaux de `review.md` et n’exige aucun traitement. Si vous voulez la traiter, elle devient un point nouveau, avec son numéro.
 
 ## 4. Consigner, valider, passer à la suite
 
-Chaque revue est consignée dans `revue.md`, dans le dossier du chantier : une section `## ` par revue, avec son numéro dans sa portée et cette portée (`## Revue 2 : tranche 1 : <date>`), la date, le commit revu (et, pour une [relance](#relance), la ligne `Corrections depuis la revue 1 :` qui cite les commits de correction), puis les tableaux `### Bloquant` et `### À discuter`, une ligne par point (`RB2. Intitulé`, ou `Aucun`) avec son traitement. Le relecteur lit les revues précédentes pour ne pas revenir sur ce qui est tranché.
+Chaque revue est consignée dans `review.md`, dans le dossier du chantier : une section `## ` par revue, avec son numéro dans sa portée et cette portée (`## Revue 2 : tranche 1 : <date>`), la date, le commit revu (et, pour une [relance](#relance), la ligne `Corrections depuis la revue 1 :` qui cite les commits de correction), puis les tableaux `### Bloquant` et `### À discuter`, une ligne par point (`RB2. Intitulé`, ou `Aucun`) avec son traitement. Le relecteur lit les revues précédentes pour ne pas revenir sur ce qui est tranché.
 
 Quand chaque point a un traitement, l’agent vous présente le résultat et vous demande **explicitement** de valider. Sans votre accord, rien n’est écrit : la tranche reste en cours. Après votre « oui », `atelier set-reviewed` :
 
@@ -111,9 +122,9 @@ Quand chaque point a un traitement, l’agent vous présente le résultat et vou
 - **dernière tranche** : passe à la revue du chantier (`slice: chantier`) ;
 - **revue du chantier**, chantier à tranche unique ou revue d’ensemble d’un EPIC : écrit le hash complet du commit revu (`reviewed_commit`), celui que la clôture vérifie.
 
-Puis la spec et `revue.md` sont commitées (`docs(chantiers): [<ID>] review <tranche>`). Il n’y a pas de commande « tranche suivante » : c’est la validation de la revue qui fait avancer.
+Puis la spec et `review.md` sont commitées, avec le sujet qu’indique `set-reviewed`, construit selon la convention de commit (`docs(work-items): [<ID>] review <tranche>` par défaut). Dans un [compagnon](../projet/compagnon), `atelier set-reviewed` indique à la place `atelier commit-docs <ID> 'review <tranche>' <spec> <review.md>`, qui commite dans le compagnon, avec le sujet `docs(work-items)` quel que soit `commitFormat`, et le pousse. Il n’y a pas de commande « tranche suivante » : c’est la validation de la revue qui fait avancer.
 
-La commande refuse sans spec signée, avec du code ou une spec non commités, en TDD si les tests ne sont pas figés ou ont changé depuis leur gel, pour une tranche sans aucun commit de code (« tranche vide »), si le début de la tranche n’est plus un ancêtre de `HEAD` (après un rebase : c’est à vous de corriger `slice_base`), ou si `revue.md` a un problème, notamment : un point dont la dernière occurrence n’a pas de traitement, un identifiant présenté deux fois comme nouveau, un `RB` sous « À discuter » (ou l’inverse), une cellule « Point » mal formée (ancien format `B1.`), une ligne `RB…` / `RD…` hors d’un tableau de points, une ligne au nombre de cellules différent de l’en-tête (un `|` non échappé en `\|`), un titre proche de `### Bloquant` dont les points ne seraient pas lus, un `(repris)`, un `(ex-…)` ou un `requalifié` sans renvoi. Un `revue.md` aux sections `## Tour …`, antérieur à cette nomenclature, n’est pas contrôlé.
+La commande refuse sans spec signée, avec du code ou une spec non commités, en TDD si les tests ne sont pas figés ou ont changé depuis leur gel, pour une « tranche vide » (rien n’a été commité hors du dossier du chantier depuis le début de la tranche ; en TDD, les tests ne comptent pas), si le début de la tranche n’est plus un ancêtre de `HEAD` (après un rebase : c’est à vous de corriger `slice_base`), ou si `review.md` a un problème, notamment : un point dont la dernière occurrence n’a pas de traitement, un identifiant présenté deux fois comme nouveau, un `RB` sous « À discuter » (ou l’inverse), une cellule « Point » mal formée (ancien format `B1.`), une ligne `RB…` / `RD…` hors d’un tableau de points, une ligne au nombre de cellules différent de l’en-tête (un `|` non échappé en `\|`), un titre proche de `### Bloquant` dont les points ne seraient pas lus, un `(repris)`, un `(ex-…)` ou un `requalifié` sans renvoi. Un `review.md` aux sections `## Tour …`, antérieur à cette nomenclature, n’est pas contrôlé.
 
 ## Une revue qui devient obsolète
 
@@ -124,6 +135,8 @@ La [clôture](./cloture) vérifie que le code clôturé est **celui qui a été 
 - un amendement de la spec : le code a été relu contre une autre version ;
 - un rebase, qui fait disparaître le commit revu de l’historique. Pour un EPIC à branche d’intégration, un rebase de la branche d’intégration ou un enfant fusionné par squash efface les commits revus des enfants : la clôture de l’EPIC le refuse en nommant l’enfant.
 
+Exception pour un `SPIKE` en TDD dont la revue du chantier est enregistrée : un fichier ramené à son état de la base et commité ([retrait du code avant la clôture](./cloture#cloture-d-un-spike)) ne la rend pas obsolète, et un test figé ramené ainsi ne compte pas comme modifié ; toute autre modification compte.
+
 Les commits de documentation (chemins libres, dossier du chantier) ne la rendent pas obsolète : le bilan s’écrit après. `/atelier:status` indique si la revue est à jour, et sinon pourquoi.
 
-Un `SPIKE` sans TDD, dont le code est jetable et jamais fusionné, n’a pas de revue obligatoire. En TDD, il suit le cycle complet, revues comprises.
+Un `SPIKE` sans TDD, dont le code est jetable (retiré avant la clôture : le code n’est jamais fusionné, le chantier l’est), n’a pas de revue obligatoire. En TDD, il suit le cycle complet, revues comprises, et sa revue du chantier précède le retrait du code.

@@ -5,19 +5,88 @@ import nodePath, { basename } from 'node:path'
 
 // ---------- Configuration defaults ----------
 
-export const CHANTIER_TYPES = ['FEAT', 'FIX', 'REF', 'TEC', 'SPIKE', 'EPIC']
+export const WORK_ITEM_TYPES = ['FEAT', 'FIX', 'REF', 'TEC', 'SPIKE', 'EPIC']
+
+// Fixed names of the work item files, folders and commit prefix and scope: identifiers read by the code, the
+// same in every language. The only place where they are written in lib/.
+export const FIXED_NAMES = Object.freeze({
+  spec: 'spec.md',
+  plan: 'plan.md',
+  review: 'review.md',
+  report: 'report.md',
+  decisions: 'decisions.md',
+  workItemsDir: 'docs/work-items',
+  decisionsDir: 'docs/decisions',
+  commitPrefix: 'docs',
+  commitScope: 'work-items',
+})
 
 export const DEFAULT_CONFIG = {
-  chantiersDir: 'docs/chantiers',
-  decisionsDir: 'docs/decisions',
+  workItemsDir: FIXED_NAMES.workItemsDir,
+  decisionsDir: FIXED_NAMES.decisionsDir,
   checks: [],
   checkTimeoutSeconds: 300,
-  // Paths editable without a signed chantier.
+  // Conventions of branch and commit subject (FEAT-47): templates with variables, null for none.
+  branchFormat: '<type>/<ID>-<slug>',
+  commitFormat: '<prefix>(<scope>): [<ID>] <description>',
+  // Paths editable without a signed work item.
   freePaths: ['docs/**', '.claude/**', 'CLAUDE.md', 'README.md', '.gitignore'],
   // Paths never editable by the agent.
   sensitivePaths: ['.env', '.env.*', '*.pem', '*.key', '**/secrets/**'],
   // Paths considered as tests (test files, fixtures, snapshots).
   testPaths: ['*.test.*', '*.spec.*', '*.snap', '**/__tests__/**', '**/__snapshots__/**', 'test/**', 'tests/**', 'e2e/**'],
+}
+
+// Escapes a text so that a RegExp built from it matches it literally.
+export function escapeRegExp(text) {
+  return String(text).replace(/[.*+?^${}()|[\]\\]/g, '\\$&')
+}
+
+// The lines of a Markdown text with code blocks and HTML comment blocks blanked out, so that line
+// numbers are kept and an example table in either is not read. As in CommonMark, a fence closes on
+// the same character, at least as long, and a comment block starts with `<!--` at the start of a
+// line and ends with the line holding `-->`: a `<!--` inside a cell does not hide the rows after it.
+export function visibleLines(text) {
+  return scanVisibleLines(text).lines
+}
+
+// Whether the text ends inside an HTML comment block that is never closed (which hides what follows).
+export function hasUnclosedComment(text) {
+  return scanVisibleLines(text).unclosedComment
+}
+
+// Whether the text ends inside a code block that is never closed (which hides what follows).
+export function hasUnclosedCodeBlock(text) {
+  return scanVisibleLines(text).unclosedFence
+}
+
+function scanVisibleLines(text) {
+  let fence = null
+  let comment = false
+  const lines = String(text ?? '').normalize('NFC').split(/\r?\n/).map((line) => {
+    if (comment) {
+      comment = !line.includes('-->')
+      return ''
+    }
+    const marker = /^ {0,3}(`{3,}|~{3,})/.exec(line)?.[1]
+    if (fence) {
+      if (marker && marker[0] === fence[0] && marker.length >= fence.length && !line.trim().slice(marker.length).trim()) {
+        fence = null
+      }
+      return ''
+    }
+    if (marker) {
+      fence = marker
+      return ''
+    }
+    const open = /^ {0,3}<!--/.exec(line)
+    if (open) {
+      comment = !line.slice(open[0].length).includes('-->')
+      return ''
+    }
+    return line
+  })
+  return { lines, unclosedComment: comment, unclosedFence: fence !== null }
 }
 
 // ---------- Front matter ----------
@@ -29,9 +98,11 @@ export function parseFrontMatter(text) {
   }
   const data = {}
   for (const line of match[1].split(/\r?\n/)) {
-    const keyValue = line.match(/^([A-Za-z_][\w-]*):\s*(.*?)\s*(#.*)?$/)
+    // As in YAML, `#` opens a comment only at the start of the value or after a space:
+    // `branch: fix/#12-x` keeps its `#`.
+    const keyValue = line.match(/^([A-Za-z_][\w-]*):\s*(.*?)\s*$/)
     if (keyValue) {
-      data[keyValue[1]] = keyValue[2].replace(/^["']|["']$/g, '')
+      data[keyValue[1]] = keyValue[2].replace(/(^|\s+)#.*$/, '').replace(/^["']|["']$/g, '')
     }
   }
   return { data, body: text.slice(match[0].length) }
@@ -54,6 +125,23 @@ export function setFrontMatterValues(text, values) {
     }
   }
   return `---\n${lines.join('\n')}\n---${text.slice(match[0].length)}`
+}
+
+// ---------- Paths ----------
+
+// Local settings of Claude Code in the working copy (written by `atelier companion setup`).
+export const LOCAL_SETTINGS = '.claude/settings.local.json'
+
+// Patterns of the paths that are not code in the code repository: the free paths, the work item
+// documents and the atelier state. `config` = { freePaths, workItemsDir, mode }. With a companion
+// (mode `companion`) the work items live elsewhere and `freePaths` holds only the ones the companion
+// declared: the client's README.md, docs/ or work item folders are code, `.claude/settings.local.json`
+// (written by `atelier companion`) is not.
+export function nonCodePaths(config) {
+  if (config.mode === 'companion') {
+    return [...config.freePaths, '.atelier/**', LOCAL_SETTINGS]
+  }
+  return [...config.freePaths, `${config.workItemsDir}/**`, '.atelier/**']
 }
 
 // ---------- Text ----------
@@ -92,6 +180,12 @@ export function matchesAny(relativePath, patterns, ignoreCase = false) {
     const regExp = globToRegExp(pattern)
     return pattern.includes('/') ? regExp.test(relativePath) : regExp.test(name)
   })
+}
+
+// Root of the work item documents: the companion repository in companion mode, else the project.
+// `config` is the resolved configuration (see loadConfig), which may carry no `atelierRoot`.
+export function atelierRootOf(projectRoot, config) {
+  return config?.atelierRoot ?? projectRoot
 }
 
 // Path of a file relative to the project, with forward slashes, or null when the file is
@@ -152,6 +246,12 @@ export function shortRefName(ref) {
   return ref.replace(/^refs\/(heads|remotes)\//, '')
 }
 
+// Name of a remote branch without its remote (`origin/feat/x` → `feat/x`): the name a spec
+// declares in `branch:`. Shared by `atelier use` and `atelier list`.
+export function withoutRemote(remoteBranch) {
+  return remoteBranch.split('/').slice(1).join('/')
+}
+
 // Objects printed by `git cat-file --batch`, in the order of the requests: { id, type, content
 // (Buffer) } for each object found, null for a missing one.
 export function parseCatFileBatch(output) {
@@ -199,7 +299,7 @@ export const specStatus = (spec) => spec?.data?.status || 'draft'
 
 // ---------- Git log arguments ----------
 
-// Arguments of the `git log` listing the files changed by the chantier since `from`: its own
+// Arguments of the `git log` listing the files changed by the work item since `from`: its own
 // commits, and of a merge commit only its resolution (what differs from the automatic merge), the
 // commits of the default branch (`excludedRefs`) left out (`--diff-merges=remerge`). Without any
 // ref to exclude, falls back to the caller's former command (`--diff-merges=<fallbackDiffMerges>`

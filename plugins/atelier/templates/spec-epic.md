@@ -4,6 +4,7 @@ type: EPIC
 title: {{TITLE}}
 status: draft
 tdd: no              # un EPIC n'implémente rien : toujours no
+branch:              # rempli par `atelier use`, ne pas éditer à la main
 integration_branch:  # yes | no (vide : no) : branche d'intégration ; les enfants partent de la branche de l'EPIC et y sont fusionnés par commit de fusion, revue d'ensemble avant une seule fusion dans la branche par défaut ; figée à la signature
 created_at: {{DATE}}
 signed_by:
@@ -25,7 +26,7 @@ Questions si manquant : qui l'utilise, pour faire quoi ? À quoi reconnaît-on q
 
 ## 3. Critères d'acceptation globaux
 <!-- Ce que l'ensemble doit permettre, vérifiable une fois les chantiers enfants livrés.
-Format : - CA-1 : Étant donné …, quand …, alors … -->
+Format : - AC-1 : Étant donné …, quand …, alors … -->
 
 ## 4. Cadre
 <!-- Le cadre commun aux chantiers enfants : choix fonctionnels (vocabulaire, parcours, règles métier) et techniques

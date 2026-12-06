@@ -4,6 +4,7 @@ type: FEAT
 title: {{TITLE}}
 status: draft
 tdd:                 # yes | no : décision humaine, obligatoire avant signature
+branch:              # rempli par `atelier use`, ne pas éditer à la main
 created_at: {{DATE}}
 signed_by:
 signed_at:
@@ -26,9 +27,9 @@ Questions si manquant : qu'est-ce qui est hors périmètre ? Quelle est la plus 
 <!-- Questions à trancher avant ou pendant la conception. Les réponses vont dans decisions.md. Optionnel. -->
 
 ## 5. Critères d'acceptation
-<!-- Format : - [ ] CA-1 : Étant donné …, quand …, alors …
-Chacun testable automatiquement. Penser aux cas limites : vide, doublon, hors-ligne, utilisateur non autorisé, grand volume.
-Questions si manquant : chaque critère peut-il devenir un test ? Que se passe-t-il si la liste est vide, très grande, si l'utilisateur n'a pas le droit, si le réseau tombe ? -->
+<!-- Format : - [ ] AC-1 : Étant donné …, quand …, alors …
+Chacun vérifiable : par un test automatique, ou par le moyen observable que la spec nomme (revue, CI, déploiement, mesure). Penser aux cas limites : vide, doublon, hors-ligne, utilisateur non autorisé, grand volume.
+Questions si manquant : chaque critère peut-il devenir un test, ou se vérifier par un moyen observable que la spec nomme ? Que se passe-t-il si la liste est vide, très grande, si l'utilisateur n'a pas le droit, si le réseau tombe ? -->
 
 ## 6. Non-fonctionnel
 <!-- Une ligne chacun, ou « N/A » + raison.

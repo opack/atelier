@@ -2,40 +2,40 @@ import assert from 'node:assert/strict'
 import { writeFileSync } from 'node:fs'
 import { join } from 'node:path'
 import { describe, it } from 'node:test'
-import { isRefreeze, refreezeTestsEntry, removedTestLines, reopenTestsEntry, reopenTestsRefusal, testDrivenPhase } from '../lib/tdd.mjs'
+import { isRefreeze, refreezeTestsEntry, reopenTestsEntry, reopenTestsRefusal, testDrivenPhase } from '../lib/tdd.mjs'
 import { parseFrontMatter } from '../lib/common.mjs'
 import { parseAmendments } from '../lib/spec.mjs'
-import { signedChantier, implementingChantier, signedTec, decide, git, commit, atelier, atelierRun, specData, slicedChantier, makeSlicedRepository, commitFiles, headOf, commitSpec, setHeader, specFileText, atelierOk, atSliceTwo, implementedSlice } from './helpers.mjs'
+import { signedWorkItem, implementingWorkItem, signedTec, decide, git, commit, atelier, atelierRun, specData, slicedWorkItem, makeSlicedRepository, commitFiles, headOf, commitSpec, setHeader, specFileText, atelierOk, atSliceTwo, implementedSlice } from './helpers.mjs'
 
 describe('test-driven phases', () => {
   it('follows the human decision in the spec, whatever the type', () => {
-    assert.equal(testDrivenPhase(signedChantier), 'writing-tests')
-    assert.equal(testDrivenPhase(implementingChantier), 'implementing')
+    assert.equal(testDrivenPhase(signedWorkItem), 'writing-tests')
+    assert.equal(testDrivenPhase(implementingWorkItem), 'implementing')
     assert.equal(testDrivenPhase(signedTec), 'none')
-    const featWithoutTdd = { ...signedChantier, spec: { data: { status: 'signed', type: 'FEAT', tdd: 'no' } } }
+    const featWithoutTdd = { ...signedWorkItem, spec: { data: { status: 'signed', type: 'FEAT', tdd: 'no' } } }
     assert.equal(testDrivenPhase(featWithoutTdd), 'none')
-    assert.equal(decide({ chantier: featWithoutTdd, relativePath: 'src/budget.ts' }).allowed, true)
+    assert.equal(decide({ workItem: featWithoutTdd, relativePath: 'src/budget.ts' }).allowed, true)
     const tecWithTdd = { ...signedTec, spec: { data: { status: 'signed', type: 'TEC', tdd: 'yes' } } }
     assert.equal(testDrivenPhase(tecWithTdd), 'writing-tests')
   })
 
   it('forbids any implementation code while writing tests', () => {
-    const decision = decide({ chantier: signedChantier, relativePath: 'src/budget.ts' })
+    const decision = decide({ workItem: signedWorkItem, relativePath: 'src/budget.ts' })
     assert.equal(decision.allowed, false)
     assert.match(decision.reason, /aucune implémentation/)
   })
 
   it('allows test files while writing tests', () => {
     for (const relativePath of ['src/budget.test.ts', 'src/Budget.spec.js', 'tests/e2e/flow.ts', 'src/__tests__/a.ts']) {
-      assert.equal(decide({ chantier: signedChantier, relativePath }).allowed, true, relativePath)
+      assert.equal(decide({ workItem: signedWorkItem, relativePath }).allowed, true, relativePath)
     }
   })
 
   it('freezes the tests while implementing', () => {
-    const decision = decide({ chantier: implementingChantier, relativePath: 'src/budget.test.ts' })
+    const decision = decide({ workItem: implementingWorkItem, relativePath: 'src/budget.test.ts' })
     assert.equal(decision.allowed, false)
     assert.match(decision.reason, /figés/)
-    assert.equal(decide({ chantier: implementingChantier, relativePath: 'src/budget.ts' }).allowed, true)
+    assert.equal(decide({ workItem: implementingWorkItem, relativePath: 'src/budget.ts' }).allowed, true)
   })
 })
 
@@ -64,14 +64,14 @@ describe('refreeze detection', () => {
 describe('reopen tests', () => {
   it('refuses a chantier without TDD or whose tests are not frozen', () => {
     assert.match(reopenTestsRefusal(signedTec), /ne suit pas le TDD/)
-    assert.match(reopenTestsRefusal(signedChantier), /pas figés/)
-    assert.equal(reopenTestsRefusal(implementingChantier), null)
+    assert.match(reopenTestsRefusal(signedWorkItem), /pas figés/)
+    assert.equal(reopenTestsRefusal(implementingWorkItem), null)
   })
 
   it('refuses a chantier that is no longer signed', () => {
     for (const status of ['draft', 'done', 'abandoned']) {
-      const chantier = { ...implementingChantier, spec: { data: { ...implementingChantier.spec.data, status } } }
-      assert.match(reopenTestsRefusal(chantier), /pas signée/, status)
+      const workItem = { ...implementingWorkItem, spec: { data: { ...implementingWorkItem.spec.data, status } } }
+      assert.match(reopenTestsRefusal(workItem), /pas signée/, status)
     }
   })
 })
@@ -81,7 +81,7 @@ function amendmentEntries(directory, id) {
 }
 
 describe('freezing the tests of a slice', () => {
-  it('le premier gel écrit tests_commit et slice: 1, avec ou sans plan, SPIKE compris [FEAT-7 CA-6]', () => {
+  it('le premier gel écrit tests_commit et slice: 1, avec ou sans plan, SPIKE compris [FEAT-7 AC-6]', () => {
     for (const options of [{}, { plan: null }, { id: 'SPIKE-20' }]) {
       const id = options.id ?? 'FEAT-20'
       const directory = makeSlicedRepository(options)
@@ -97,7 +97,7 @@ describe('freezing the tests of a slice', () => {
     ['ligne modifiée', { 'test/one.test.mjs': 'ligne a\nligne B\nligne c\n' }],
     ['fichier supprimé', { 'test/one.test.mjs': null }],
   ]) {
-    it(`en tranche 2, refuse le gel quand une ligne de test antérieure a changé (${label}) [FEAT-7 CA-7]`, () => {
+    it(`en tranche 2, refuse le gel quand une ligne de test antérieure a changé (${label}) [FEAT-7 AC-7]`, () => {
       const { directory } = atSliceTwo()
       commitFiles(directory, { ...change, 'test/two.test.mjs': 'test 2\n' }, 'test: two')
       const before = specFileText(directory, 'FEAT-20')
@@ -110,46 +110,7 @@ describe('freezing the tests of a slice', () => {
     })
   }
 
-  it('en tranche 2, un fichier de test renommé compte comme supprimé [FEAT-7 CA-7]', () => {
-    const { directory } = atSliceTwo()
-    git(directory, 'mv', 'test/one.test.mjs', 'test/renamed.test.mjs')
-    commit(directory, 'test: rename')
-    const before = specFileText(directory, 'FEAT-20')
-    const { status, output } = atelierRun(directory, 'freeze-tests')
-    assert.notEqual(status, 0)
-    assert.match(output, /test\/one\.test\.mjs/)
-    assert.equal(specFileText(directory, 'FEAT-20'), before)
-  })
-
-  it('extrait du diff les fichiers dont des lignes sont retirées [FEAT-7 CA-7]', () => {
-    const diff = [
-      'diff --git a/test/one.test.mjs b/test/one.test.mjs',
-      'index 1..2 100644',
-      '--- a/test/one.test.mjs',
-      '+++ b/test/one.test.mjs',
-      '@@ -1,3 +1,3 @@',
-      ' ligne a',
-      '-ligne b',
-      '+ligne B',
-      'diff --git a/test/gone.test.mjs b/test/gone.test.mjs',
-      'deleted file mode 100644',
-      '--- a/test/gone.test.mjs',
-      '+++ /dev/null',
-      '@@ -1 +0,0 @@',
-      '-tout',
-      'diff --git a/test/added.test.mjs b/test/added.test.mjs',
-      '--- a/test/added.test.mjs',
-      '+++ b/test/added.test.mjs',
-      '@@ -1 +1,2 @@',
-      ' x',
-      '+--- pas un en-tête',
-      '',
-    ].join('\n')
-    assert.deepEqual(removedTestLines(diff).sort(), ['test/gone.test.mjs', 'test/one.test.mjs'])
-    assert.deepEqual(removedTestLines(''), [])
-  })
-
-  it('en tranche 2, la réouverture trace le gel quitté (slice_base) ; le gel suivant accepte les modifications et trace le regel [FEAT-7 CA-8]', () => {
+  it('en tranche 2, la réouverture trace le gel quitté (slice_base) ; le gel suivant accepte les modifications et trace le regel [FEAT-7 AC-8]', () => {
     const { directory, base } = atSliceTwo()
     atelierOk(directory, 'reopen-tests', 'test', 'faux')
     assert.match(amendmentEntries(directory, 'FEAT-20').at(-1), new RegExp(`tests rouverts \\(gel quitté : ${base.slice(0, 7)}[0-9a-f]*\\) : test faux`))
@@ -160,7 +121,7 @@ describe('freezing the tests of a slice', () => {
     assert.ok(specData(directory, 'FEAT-20').tests_commit)
   })
 
-  it('une seconde réouverture avant le regel est refusée [FEAT-7 CA-8]', () => {
+  it('une seconde réouverture avant le regel est refusée [FEAT-7 AC-8]', () => {
     const { directory } = atSliceTwo()
     atelierOk(directory, 'reopen-tests', 'première')
     commitSpec(directory)
@@ -169,13 +130,13 @@ describe('freezing the tests of a slice', () => {
     assert.match(output, /tests déjà rouverts/)
   })
 
-  it('en phase « tests d’abord » de la tranche 1, la réouverture reste refusée ; en tranche 2 elle est possible [FEAT-7 CA-8]', () => {
-    assert.match(reopenTestsRefusal(slicedChantier({ slice: '1' })), /pas figés/)
-    assert.match(reopenTestsRefusal(slicedChantier()), /pas figés/)
-    assert.equal(reopenTestsRefusal(slicedChantier({ slice: '2', slice_base: 'a'.repeat(40) })), null)
+  it('en phase « tests d’abord » de la tranche 1, la réouverture reste refusée ; en tranche 2 elle est possible [FEAT-7 AC-8]', () => {
+    assert.match(reopenTestsRefusal(slicedWorkItem({ slice: '1' })), /pas figés/)
+    assert.match(reopenTestsRefusal(slicedWorkItem()), /pas figés/)
+    assert.equal(reopenTestsRefusal(slicedWorkItem({ slice: '2', slice_base: 'a'.repeat(40) })), null)
   })
 
-  it('en tranche 2, des tests seulement ajoutés (lignes, fichiers ; espaces et fins de ligne changés) se figent sans raison [FEAT-7 CA-9]', () => {
+  it('en tranche 2, des tests seulement ajoutés (lignes, fichiers ; espaces et fins de ligne changés) se figent sans raison [FEAT-7 AC-9]', () => {
     const { directory } = atSliceTwo()
     commitFiles(directory, {
       'test/one.test.mjs': 'ligne a\r\nligne b  \r\n  ligne    c\r\nligne d\r\n',
@@ -188,23 +149,23 @@ describe('freezing the tests of a slice', () => {
     assert.deepEqual(amendmentEntries(directory, 'FEAT-20'), [], 'aucune entrée de gel')
   })
 
-  it('en revue du chantier, la réouverture vide tests_commit, garde slice: chantier ; le gel suivant accepte les modifications [FEAT-7 CA-10]', () => {
+  it('en revue du chantier, la réouverture vide tests_commit, garde slice: chantier ; le gel suivant accepte les modifications [FEAT-7 AC-10]', () => {
     const { directory } = implementedSlice({ slice: 'chantier', extra: { last_slice: '3' } })
-    atelierOk(directory, 'reopen-tests', 'CA', 'sans', 'test')
+    atelierOk(directory, 'reopen-tests', 'AC', 'sans', 'test')
     let data = specData(directory, 'FEAT-20')
     assert.equal(data.tests_commit ?? '', '')
     assert.equal(data.slice, 'chantier')
     assert.match(amendmentEntries(directory, 'FEAT-20').at(-1), /tests rouverts/)
     commitSpec(directory)
-    assert.equal(JSON.parse(atelierOk(directory, 'status', '--json')).chantier.testDrivenPhase, 'writing-tests')
-    commitFiles(directory, { 'test/now.test.mjs': 'test modifié\n' }, 'test: cover CA')
+    assert.equal(JSON.parse(atelierOk(directory, 'status', '--json')).workItem.testDrivenPhase, 'writing-tests')
+    commitFiles(directory, { 'test/now.test.mjs': 'test modifié\n' }, 'test: cover AC')
     atelierOk(directory, 'freeze-tests')
     data = specData(directory, 'FEAT-20')
     assert.ok(data.tests_commit)
     assert.equal(data.slice, 'chantier')
   })
 
-  it('refuse le gel et la revue quand slice_base n’est plus un ancêtre de HEAD [FEAT-7 CA-11]', () => {
+  it('refuse le gel et la revue quand slice_base n’est plus un ancêtre de HEAD [FEAT-7 AC-11]', () => {
     for (const command of ['freeze-tests', 'set-reviewed']) {
       const directory = makeSlicedRepository({ tdd: command === 'freeze-tests' ? 'yes' : 'no' })
       git(directory, 'switch', '-q', '-c', 'side')
@@ -245,7 +206,7 @@ describe('gel après un gros diff ou une fusion de la branche par défaut', () =
     git(directory, 'merge', '-q', '--no-edit', 'main')
   }
 
-  it('fige les tests quand le diff depuis slice_base dépasse 1 Mo hors fichiers de test [FIX-31 CA-1]', () => {
+  it('fige les tests quand le diff depuis slice_base dépasse 1 Mo hors fichiers de test [FIX-31 AC-1]', () => {
     const { directory } = atSliceTwo()
     commitFiles(directory, { 'src/big.mjs': `// ${'x'.repeat(100)}\n`.repeat(20000) }, 'feat: big')
     commitFiles(directory, { 'test/two.test.mjs': 'test\n' }, 'test: two')
@@ -254,7 +215,7 @@ describe('gel après un gros diff ou une fusion de la branche par défaut', () =
     assert.ok(specData(directory, 'FEAT-20').tests_commit)
   })
 
-  it('ne refuse pas le gel pour un test modifié par la branche par défaut et apporté par une fusion [FIX-31 CA-2]', () => {
+  it('ne refuse pas le gel pour un test modifié par la branche par défaut et apporté par une fusion [FIX-31 AC-2]', () => {
     const directory = sliceTwoWithMainTest()
     mergeMainChangingItsTest(directory)
     commitFiles(directory, { 'test/two.test.mjs': 'test\n' }, 'test: two')
@@ -263,7 +224,7 @@ describe('gel après un gros diff ou une fusion de la branche par défaut', () =
     assert.ok(specData(directory, 'FEAT-20').tests_commit)
   })
 
-  it('refuse le gel en ne citant que le test d’une tranche précédente modifié par le chantier, malgré une fusion [FIX-31 CA-3]', () => {
+  it('refuse le gel en ne citant que le test d’une tranche précédente modifié par le chantier, malgré une fusion [FIX-31 AC-3]', () => {
     const directory = sliceTwoWithMainTest()
     mergeMainChangingItsTest(directory)
     commitFiles(directory, { 'test/one.test.mjs': 'ligne a\nligne B\n', 'test/two.test.mjs': 'test\n' }, 'test: two')
@@ -277,7 +238,7 @@ describe('gel après un gros diff ou une fusion de la branche par défaut', () =
 
 describe('tests modifiés depuis le gel, après une fusion de la branche par défaut', () => {
   // FIX-20 (single slice, TDD) on fix/FIX-20-x: `test/main.test.mjs` comes from the default branch,
-  // `test/fix.test.mjs` is the chantier's test; both frozen at `tests_commit`.
+  // `test/fix.test.mjs` is the work item's test; both frozen at `tests_commit`.
   function frozenFix() {
     const directory = makeSlicedRepository({ id: 'FIX-20', tdd: 'yes', plan: null })
     git(directory, 'switch', '-q', 'main')
@@ -297,7 +258,7 @@ describe('tests modifiés depuis le gel, après une fusion de la branche par dé
     git(directory, 'merge', '-q', '--no-edit', 'main')
   }
 
-  it('ne signale pas un test modifié par la branche par défaut et apporté par une fusion sans conflit [FIX-32 CA-1]', () => {
+  it('ne signale pas un test modifié par la branche par défaut et apporté par une fusion sans conflit [FIX-32 AC-1]', () => {
     const directory = frozenFix()
     mergeMainChangingItsTest(directory)
     const { status, output } = atelierRun(directory, 'tests-changed')
@@ -305,7 +266,7 @@ describe('tests modifiés depuis le gel, après une fusion de la branche par dé
     assert.doesNotMatch(output, /main\.test\.mjs/)
   })
 
-  it('signale le seul test figé modifié par un commit du chantier, malgré la fusion [FIX-32 CA-2]', () => {
+  it('signale le seul test figé modifié par un commit du chantier, malgré la fusion [FIX-32 AC-2]', () => {
     const directory = frozenFix()
     mergeMainChangingItsTest(directory)
     commitFiles(directory, { 'test/fix.test.mjs': 'ligne a\nligne B\n' }, 'fix: change a frozen test')
@@ -315,7 +276,7 @@ describe('tests modifiés depuis le gel, après une fusion de la branche par dé
     assert.doesNotMatch(output, /main\.test\.mjs/)
   })
 
-  it('signale un test figé auquel un commit du chantier ajoute une ligne, malgré la fusion [FIX-32 CA-2]', () => {
+  it('signale un test figé auquel un commit du chantier ajoute une ligne, malgré la fusion [FIX-32 AC-2]', () => {
     const directory = frozenFix()
     mergeMainChangingItsTest(directory)
     commitFiles(directory, { 'test/fix.test.mjs': 'ligne a\nligne b\nligne c\n' }, 'fix: extend a frozen test')
@@ -324,7 +285,7 @@ describe('tests modifiés depuis le gel, après une fusion de la branche par dé
     assert.match(output, /- test\/fix\.test\.mjs/)
   })
 
-  it('set-reviewed ne refuse pas la revue pour un test venu de la branche par défaut [FIX-32 CA-3]', () => {
+  it('set-reviewed ne refuse pas la revue pour un test venu de la branche par défaut [FIX-32 AC-3]', () => {
     const directory = frozenFix()
     commitFiles(directory, { 'src/fix.mjs': 'export const fix = 1\n' }, 'fix: fix')
     mergeMainChangingItsTest(directory)
@@ -333,7 +294,7 @@ describe('tests modifiés depuis le gel, après une fusion de la branche par dé
     assert.ok(specData(directory, 'FIX-20').reviewed_commit)
   })
 
-  it('signale un test figé modifié sans être commité [FIX-32 CA-4]', () => {
+  it('signale un test figé modifié sans être commité [FIX-32 AC-4]', () => {
     const directory = frozenFix()
     writeFileSync(join(directory, 'test/fix.test.mjs'), 'ligne a\nligne B\n')
     const { status, output } = atelierRun(directory, 'tests-changed')
@@ -341,7 +302,7 @@ describe('tests modifiés depuis le gel, après une fusion de la branche par dé
     assert.match(output, /- test\/fix\.test\.mjs/)
   })
 
-  it('ne signale pas un test figé modifié puis rétabli à l’identique par le chantier [FIX-32 CA-5]', () => {
+  it('ne signale pas un test figé modifié puis rétabli à l’identique par le chantier [FIX-32 AC-5]', () => {
     const directory = frozenFix()
     commitFiles(directory, { 'test/fix.test.mjs': 'ligne a\nligne B\n' }, 'fix: change a frozen test')
     commitFiles(directory, { 'test/fix.test.mjs': 'ligne a\nligne b\n' }, 'fix: restore it')
@@ -349,7 +310,7 @@ describe('tests modifiés depuis le gel, après une fusion de la branche par dé
     assert.equal(status, 0, output)
   })
 
-  // FIX-20's case: the chantier wrote its frozen test in `test/main.test.mjs`, a file shared with the
+  // FIX-20's case: the work item wrote its frozen test in `test/main.test.mjs`, a file shared with the
   // default branch, which then adds its own lines at the same place: the merge conflicts and is
   // resolved with `resolution`, then committed.
   function conflictOnSharedTest(resolution) {
@@ -372,13 +333,13 @@ describe('tests modifiés depuis le gel, après une fusion de la branche par dé
     return directory
   }
 
-  it('ne signale pas un test figé dont le conflit avec la branche par défaut est résolu en gardant les deux côtés [FIX-32 CA-6]', () => {
+  it('ne signale pas un test figé dont le conflit avec la branche par défaut est résolu en gardant les deux côtés [FIX-32 AC-6]', () => {
     const directory = conflictOnSharedTest('ligne a\nligne fix\nligne main\n')
     const { status, output } = atelierRun(directory, 'tests-changed')
     assert.equal(status, 0, output)
   })
 
-  it('signale un test figé dont la résolution du conflit modifie une ligne figée [FIX-32 CA-8]', () => {
+  it('signale un test figé dont la résolution du conflit modifie une ligne figée [FIX-32 AC-8]', () => {
     const directory = conflictOnSharedTest('ligne a\nligne fix modifiée\nligne main\n')
     const { status, output } = atelierRun(directory, 'tests-changed')
     assert.equal(status, 2, output)

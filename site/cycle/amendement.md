@@ -13,7 +13,7 @@ Une spec signée est un engagement : elle ne se réécrit pas, elle s’**amende
 0. **Si la décision TDD change** : votre accord à part, `atelier set-tdd`, commit aussitôt, avant le reste de l’amendement.
 1. **Entrée datée d’abord** : une ligne `- AAAA-MM-JJ : quoi, pourquoi` à la fin de la section « Amendements ». Si un point de relecture motive l’amendement, l’entrée le cite (`RB2`, `OD14`).
 2. **Éditions ciblées** de la spec, jamais une réécriture.
-3. **Impact** : critères ajoutés, modifiés, supprimés (pour un `TEC`, points de vérification), et ce qu’ils entraînent (tests, code, revue).
+3. **Impact** : critères `AC-x` ajoutés, modifiés, supprimés, et ce qu’ils entraînent (tests, code, revue).
 4. **Nouvel accord** : vous validez l’amendement. C’est une petite re-signature : le commit `amend spec` en est la trace, `signed_by` et `signed_at` restent ceux de la signature initiale. Sans votre accord, les modifications de la spec sont annulées. Pour que cette annulation ne perde rien d’autre, la commande exige au départ une spec sans changement non commité.
 5. **Suite** : en TDD, si des critères ont bougé, on rouvre les tests (`/atelier:write-tests <raison>`) ; sinon, retour à l’implémentation ou à la revue.
 
@@ -30,6 +30,8 @@ Dès que la spec n’est plus en brouillon, le hook refuse :
 La comparaison se fait avec la **version commitée** de la spec : on peut écrire l’entrée, puis modifier la spec en plusieurs éditions. Conséquence : une modification non commitée sans entrée, même faite par vous, bloque les éditions suivantes de l’agent jusqu’à son commit ou l’ajout d’une entrée.
 
 Le hook garantit qu’une modification laisse une **trace datée**. Il ne vérifie pas que l’entrée décrit bien la modification : c’est votre nouvel accord qui en juge.
+
+Une spec TEC, REF ou EPIC signée avant que le critère numéroté soit exigé, et encore ouverte, est signalée par `atelier check-spec` (notamment lors d’un amendement de ses relations) : on lui ajoute un `AC-1` par amendement.
 
 ## Amendement ou nouveau chantier ?
 

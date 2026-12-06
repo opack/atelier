@@ -1,0 +1,22 @@
+# Nomenclature des identifiants
+
+Tout ce qu’atelier numérote suit la même règle :
+
+- **une lettre par information**, en initiale anglaise : `R` (*Review*), `B` (*Blocking*), `D` (*to Discuss*)… ;
+- **un chiffre dit lequel** : `RB2` est le deuxième point bloquant de revue du chantier ;
+- **les codes ne se traduisent pas** : un projet en anglais comme en français écrit `AC-1` et `RB2`. Seuls leurs libellés (« Critères d’acceptation », « Bloquant ») suivent la langue des documents.
+
+Les numéros des points de relecture sont continus sur tout le chantier : ceux de revue (`RB`/`RD`) ne sont jamais réutilisés ; ceux de spec et de surapprentissage ne le sont pas tant qu’ils sont cités dans la spec ou `decisions.md`. `atelier review-ids` donne les prochains numéros. Les revues, elles, sont numérotées dans leur portée.
+
+Dans son propre chantier, un identifiant se cite seul (`AC-2`, `RB3`). Depuis un autre chantier, il est précédé de l’identifiant du chantier et d’une barre oblique : `FEAT-12/AC-2`, `FEAT-12/RB3`.
+
+| Identifiant | Ce qu’il désigne | Où il vit | Comment le citer ailleurs |
+|---|---|---|---|
+| `TYPE-n` (`FEAT-12`, `FIX-431`) | Un chantier. Le numéro est commun à tous les types (`atelier next-id`). | En-tête `id` de `spec.md`, nom du dossier `docs/work-items/<ID>-<slug>/` et de la branche | Tel quel : `[FEAT-12]` dans un sujet de commit avec la convention par défaut, à la place de `<ID>` d’une convention déclarée, `FEAT-12` partout ailleurs |
+| `AC-n` (*Acceptance Criterion*) | Un critère d’acceptation : quand le chantier est réussi. | Section de critères de `spec.md` (« Critères d’acceptation », « Critère de non-régression » d’un FIX, « Vérification » d’un TEC, « Critère de fin » d’un REF, critères globaux d’un EPIC) ; `AC couverts` de chaque tranche de `plan.md` | `FEAT-12/AC-2` ; dans un nom de test, l’étiquette finale `[FEAT-12 AC-2]` ou `[FEAT-12 AC-2, AC-3]` |
+| `SB` / `SD` (*Spec*, *Blocking* / *to Discuss*) | Un point de relecture de la spec, bloquant ou à discuter (`spec-critic`, avant signature). | La conversation de relecture ; cité dans la spec ou `decisions.md` là où il a changé quelque chose | `FEAT-12/SD3` |
+| `OB` / `OD` (*Overfit*) | Un point du contrôle de surapprentissage (`overfit-checker`, à l’implémentation). | Suivi seulement s’il est cité dans la spec ou `decisions.md` | `FEAT-12/OD1` |
+| `RB` / `RD` (*Review*) | Un point de revue de code, bloquant ou à discuter, avec son traitement. | Tableaux `### Bloquant` et `### À discuter` de `review.md` | Dans un commit de correction, en tête de la description : `fix(<scope>): [FEAT-12] RB2 …` avec la convention par défaut ; ailleurs : `FEAT-12/RB2` |
+| `Fn` (`F1`, `F2`…, *Follow-up*) | Une suite : du travail ou une vérification à faire plus tard, issu d’un chantier clos. | Section « Suites » de `report.md`, une puce `- F1 : …` par suite | `FIX-22/F1`, dans `rel_origin` ou ailleurs ; forme générale `<ID>/Fn` |
+| Tranche N | Un morceau du chantier livrable seul, unité du cycle tests, build, revue. | Entrée numérotée de la section « Tranches » de `plan.md` ; tranche en cours dans l’en-tête `slice` de la spec | « tranche 2 de FEAT-12 » ; `reporté (tranche 2)` dans `review.md` |
+| Revue N | Un passage du relecteur, numéroté dans sa portée (tranche ou chantier). | Section `## Revue N : <portée> : <date>` de `review.md` | « revue 2 de la tranche 1 de FEAT-12 » |

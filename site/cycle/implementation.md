@@ -10,7 +10,7 @@
 
 atelier travaille sur la **tranche en cours** (`/atelier:status` l’indique : « Tranche 2/3 »). Pour un `SPIKE` sans TDD, hors du découpage en tranches, on peut nommer la tranche : `/atelier:build <tranche>`.
 
-Le code est écrit par le sous-agent `implementer`. Son modèle et son effort se règlent en argument (`/atelier:build opus high`), par option ou par la valeur recommandée : voir [Modes de travail](../agent/modes).
+Le code est écrit par le sous-agent `implementer`. Son modèle et son effort se règlent en argument (`/atelier:build opus high`), par option ou par la valeur recommandée : voir [Les sous-agents](../agent/modes).
 
 ## En TDD : les tests sont figés
 
@@ -29,12 +29,16 @@ Quand on corrige un point de revue, le commit le cite après l’identifiant du 
 
 Quand la tranche est commitée, place à sa [revue](./revue). C’est la validation de cette revue qui fait passer à la tranche suivante.
 
+## Où ranger le code
+
+Le code va dans le module de son **domaine** : la partie du code qu’il porte, jamais le chantier qui l’a écrit. Quand le projet est déjà rangé par domaine, on suit ce rangement ; sinon on crée le module du domaine. Quand le module dépasse déjà 400 lignes, ou les dépasserait avec l’ajout, on le scinde comme un fichier de tests ([Tests d’abord](./tests#ou-ranger-les-tests)) : un module `<domaine>-<sous-domaine>` reçoit, à l’identique, tout le code existant de ce sous-domaine, avant les nouveautés.
+
 ## Sans TDD
 
-Ce cycle s’applique à un chantier `tdd: no` et à une tranche déclarée `TDD : non` d’un chantier en TDD. Dans cette tranche, les tests qu’on y écrit comptent comme du code de la tranche : ils ne sont pas figés. Ceux des tranches précédentes ne se modifient pas pour autant : aucun gel ne les protège ici, seule la revue, donc `implementer` s’arrête et le signale plutôt que d’en retoucher un.
+Ce cycle s’applique à un chantier `tdd: no` et à une tranche déclarée `TDD : non` d’un chantier en TDD. Dans cette tranche, les tests qu’on y écrit comptent comme du code de la tranche : ils ne sont pas figés. Ceux des tranches précédentes ne se modifient pas pour autant : aucun gel ne les protège ici, seule la revue, donc `implementer` s’arrête et le signale plutôt que d’en retoucher un. Un test seulement déplacé à l’identique n’est pas une modification : il ne s’arrête pas pour ça.
 
 1. `implementer` implémente la tranche selon la spec et le plan.
-2. Il ajoute des tests **là où ils ont de la valeur** : logique non triviale, cas limite fragile.
+2. Il ajoute des tests **là où ils ont de la valeur** : logique non triviale, cas limite fragile. Tout test ajouté se range dans le fichier de son domaine ; s’il est issu d’un critère, il porte l’étiquette `[<ID> AC-x]`, comme en [tests d’abord](./tests#ou-ranger-les-tests). Pour scinder, `implementer` peut déplacer à l’identique des tests d’une tranche précédente, en laissant les lignes d’origine telles quelles : la revue vérifie ces déplacements.
 3. Il itère jusqu’à ce que les contrôles soient verts.
 4. `/atelier:build` résume, vous validez, puis il commite.
 

@@ -3,12 +3,12 @@
 Chaque chantier laisse une trace dans le dépôt, à côté du code qu’il a produit.
 
 ```text
-docs/chantiers/FEAT-27-total-enveloppes/
+docs/work-items/FEAT-27-total-enveloppes/
   spec.md        l’intention signée
   plan.md        la conception, les tranches
   decisions.md   le journal tenu pendant le chantier
-  revue.md       les revues, par tranche puis du chantier : points et leur traitement
-  bilan.md       la synthèse finale et le verdict de revue
+  review.md      les revues, par tranche puis du chantier : points et leur traitement
+  report.md      la synthèse finale et le verdict de revue
 ```
 
 | Fichier | Quand | Pour qui | Types |
@@ -16,15 +16,15 @@ docs/chantiers/FEAT-27-total-enveloppes/
 | `spec.md` | Avant le code | L’agent et le relecteur | Tous |
 | `plan.md` | Après signature | L’agent, pendant l’implémentation | FEAT, REF, gros TEC |
 | `decisions.md` | Pendant | Vous, plus tard | Tous, si décisions |
-| `revue.md` | À la revue | Vous, le relecteur suivant | Tous, sauf SPIKE sans revue |
-| `bilan.md` | À la clôture | Le prochain qui touchera ce code | Tous |
+| `review.md` | À la revue | Vous, le relecteur suivant | Tous, sauf SPIKE sans revue |
+| `report.md` | À la clôture | Le prochain qui touchera ce code | Tous |
 
 ## Journal ou bilan ?
 
 Les deux ne font pas doublon :
 
 - `decisions.md` s’écrit **pendant**, au moment où la décision est prise. Une entrée courte, brute, datée : la décision, l’option écartée, la raison.
-- `bilan.md` s’écrit **à la fin**, se lit seul, et s’appuie sur le journal et le diff. C’est lui qui sert d’historique.
+- `report.md` s’écrit **à la fin**, se lit seul, et s’appuie sur le journal et le diff. C’est lui qui sert d’historique.
 
 ## Et les décisions qui dépassent le chantier ?
 

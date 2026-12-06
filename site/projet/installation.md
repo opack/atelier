@@ -48,12 +48,14 @@ Dans une session Claude Code ouverte sur le répertoire du projet (les commandes
 `init` fait l’état des lieux, puis, après votre accord :
 
 1. **Configure les contrôles** dans `.claude/atelier.json` à partir de vos scripts (types, lint, tests). Il vérifie que la commande de tests teste vraiment quelque chose. Ensuite, ce fichier est le vôtre : l’agent peut le créer, pas le modifier.
-2. **Crée** `docs/chantiers/` et `docs/decisions/`.
+2. **Crée** `docs/work-items/` et `docs/decisions/`.
 3. **Ajoute** `.atelier/` au `.gitignore` (fichier local du débrayage).
 4. **Ajoute** une section « Process » au `CLAUDE.md`.
 5. **Déclare le plugin** dans `.claude/settings.json` : toute personne qui ouvre le projet se voit proposer atelier (sauf en session cloud, voir plus haut).
 
 Si le projet a déjà des identifiants de chantier dans son historique, le compteur les continue.
+
+Sur un dépôt qui n’est pas le vôtre et où vous ne pouvez pas ajouter ces fichiers, `init` propose à la place un **dépôt compagnon** : voir [Le dépôt compagnon](./compagnon).
 
 ## Mettre à jour
 
@@ -70,6 +72,25 @@ claude plugin marketplace update atelier && claude plugin update atelier@atelier
 ```
 
 Puis redémarrez Claude Code.
+
+## Mise à jour vers 0.11
+
+Rupture pour tout projet en 0.10 ou avant : les fichiers de chantier changent de nom.
+
+Avant de commencer : migrez quand aucun chantier ouvert n’a de revue enregistrée (sinon, le déplacement de la spec la rend obsolète : refaites-la avec `/atelier:review`). Une branche ouverte avant la migration fusionne d’abord la branche par défaut, puis déplace son propre dossier et ses fichiers par `git mv`, comme à l’étape 1 : la fusion ne les déplace pas, et sans ce déplacement, la fusion de la branche recrée `docs/chantiers/`.
+
+À faire une fois, puis à commiter :
+
+1. renommez le dossier et les fichiers avec `git mv` : `docs/chantiers/` en `docs/work-items/`, puis, dans chaque chantier, `revue.md` en `review.md` et `bilan.md` en `report.md` ;
+2. dans `.claude/atelier.json`, renommez la clé `chantiersDir` en `workItemsDir` (une clé `chantiersDir` restante est ignorée sans message) ;
+3. dans la section « Process (atelier) » du `CLAUDE.md` du projet, remplacez à la main la ligne qui cite `docs/chantiers/` par celle du template (`atelier template process`) : `/atelier:init` ajoute la nouvelle sans retirer l’ancienne ;
+4. les commits de chantier utilisent désormais le scope `docs(work-items)` au lieu de `docs(chantiers)`.
+
+## Mise à jour vers 0.16
+
+Le bilan a deux sections, « Dette assumée » (rien à faire) et « Suites » (travail ou vérification à faire plus tard, une puce `F1`, `F2`… par suite). `atelier close-check` refuse un bilan qui garde l’ancienne section unique, et `atelier follow-ups` ne lit pas les anciens bilans.
+
+Pour suivre les suites d’un bilan déjà clos, répartissez son ancienne section entre les deux nouvelles, avec des identifiants `Fn`. C’est une exception datée au principe du bilan clos : consignez-la dans le journal de décisions du chantier qui fait la migration.
 
 ## Tester une version en cours
 
@@ -97,4 +118,4 @@ Cette version remplace, pour la session, le plugin installé du même nom.
 4. retirez la ligne `.atelier/` du `.gitignore`, et supprimez le dossier `.atelier/` ;
 5. désinstallez le plugin : `claude plugin uninstall atelier@atelier`.
 
-`docs/chantiers/` et `docs/decisions/` restent : c’est l’historique du projet, de simples fichiers Markdown.
+`docs/work-items/` et `docs/decisions/` restent : c’est l’historique du projet, de simples fichiers Markdown.

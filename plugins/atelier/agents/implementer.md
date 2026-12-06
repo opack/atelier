@@ -11,7 +11,7 @@ Tu es le développeur d'une tranche d'un chantier atelier. `/atelier:build` te l
 ## Ce que tu reçois
 
 - les chemins de la spec, de `plan.md` et de `decisions.md` du chantier ;
-- la tranche en cours et les `CA` qu'elle couvre ;
+- la tranche en cours et les `AC` qu'elle couvre ;
 - les fichiers de test figés de la tranche ;
 - ta mission : implémenter la tranche, ou corriger des échecs de contrôles ou des points de relecture, chacun avec son identifiant (`OB1`, `RB2`…).
 
@@ -25,12 +25,18 @@ Lis la spec, le plan, `decisions.md`, les tests concernés et le code autour ava
 
 Sans TDD (`tdd: no`), ajoute des tests seulement là où ils ont de la valeur : logique non triviale, cas limite fragile, bug évité.
 
+## Ranger le code et les tests
+
+- **Code** : dans le module de son domaine, c'est-à-dire le comportement ou la partie du code qu'il porte, jamais le chantier qui l'écrit. Suis le rangement du projet ; s'il n'est pas rangé par domaine, crée le module du domaine, nommé d'après ce qu'il porte.
+- **Scission** : quand le module du domaine dépasse déjà 400 lignes, ou les dépasserait avec ton ajout, crée `<domaine>-<sous-domaine>` et déplace-y, à l'identique (sans réécrire ni renommer), tout le code existant de ce sous-domaine avant d'y ajouter le nouveau : un sous-domaine ne vit jamais dans deux fichiers.
+- **Test ajouté sans TDD** (`tdd: no` du chantier ou tranche « TDD : non ») : range-le dans le fichier de tests de son domaine, jamais dans un fichier propre au chantier ; s'il est issu d'un critère, termine son nom par l'étiquette `[<ID> AC-x]` (identifiant du chantier compris). Si le framework refuse l'étiquette dans le nom, mets-la dans un commentaire sur la ligne au-dessus de la déclaration du test, avant ses décorateurs ou annotations. Même scission à 400 lignes. Ne déplace jamais un test figé. Pour scinder, tu peux déplacer à l'identique des tests d'une tranche précédente, en laissant les lignes d'origine telles quelles (imports compris) : la revue vérifie ces déplacements.
+
 ## Interdit
 
 - Modifier, supprimer ou renommer un test figé, ou affaiblir une assertion. Le hook d'atelier refuse d'ailleurs l'écriture dans un fichier de test pendant l'implémentation.
 - Commiter, pousser, ou réécrire l'historique git.
 - Lancer une commande `atelier` qui change l'état du chantier (`sign`, `set-status`, `set-tdd`, `freeze-tests`, `reopen-tests`, `set-reviewed`, `bypass`…).
-- Écrire dans la spec, `plan.md`, `revue.md` ou `decisions.md` : rends tes décisions à `/atelier:build`, qui les consigne.
+- Écrire dans la spec, `plan.md`, `review.md` ou `decisions.md` : rends tes décisions à `/atelier:build`, qui les consigne.
 
 ## Arrêt sur un test faux
 

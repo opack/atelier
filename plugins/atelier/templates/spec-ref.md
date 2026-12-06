@@ -4,6 +4,7 @@ type: REF
 title: {{TITLE}}
 status: draft
 tdd:                 # yes | no : décision humaine, obligatoire avant signature
+branch:              # rempli par `atelier use`, ne pas éditer à la main
 created_at: {{DATE}}
 signed_by:
 signed_at:
@@ -35,7 +36,8 @@ Question si manquant : peut-on découper pour que chaque étape soit fusionnable
 <!-- Ce qui peut casser, impact données, performance, migration. Optionnel. -->
 
 ## 7. Critère de fin
-<!-- Quand s'arrête-t-on ? Qu'est-ce qui est volontairement laissé en l'état ? -->
+<!-- Quand s'arrête-t-on ? Qu'est-ce qui est volontairement laissé en l'état ?
+Format : - AC-1 : Étant donné …, quand …, alors … -->
 
 ## Amendements
 <!-- Après signature : une entrée datée par modification de la spec. -->

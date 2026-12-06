@@ -1,60 +1,177 @@
 import assert from 'node:assert/strict'
 import { describe, it } from 'node:test'
 import { planSliceCount, sliceState } from '../lib/slices.mjs'
-import { planOf, threeSlices, slicedChantier, makeSlicedRepository, atelierOk } from './helpers.mjs'
+import { planOf, threeSlices, slicedWorkItem, makeSlicedRepository, atelierOk } from './helpers.mjs'
+import { atelierRun, commitFiles, git, headOf, setHeader, specFileText } from './helpers.mjs'
 
 describe('plan and current slice', () => {
-  it('compte les entrées numérotées de premier niveau de « Tranches » (sous-listes, commentaires et autres sections ignorés) [FEAT-7 CA-1]', () => {
+  it('compte les entrées numérotées de premier niveau de « Tranches » (sous-listes, commentaires et autres sections ignorés) [FEAT-7 AC-1]', () => {
     assert.equal(planSliceCount(threeSlices), 3)
     assert.equal(planSliceCount(threeSlices.replace(/\n/g, '\r\n')), 3, 'plan en CRLF')
   })
 
-  it('le nombre de tranches est le plus grand numéro [FEAT-7 CA-1]', () => {
+  it('le nombre de tranches est le plus grand numéro [FEAT-7 AC-1]', () => {
     assert.equal(planSliceCount(planOf([1, 2, 4])), 4)
   })
 
-  it('sans plan, sans section « Tranches » ou avec une seule entrée, une tranche unique [FEAT-7 CA-2]', () => {
+  it('sans plan, sans section « Tranches » ou avec une seule entrée, une tranche unique [FEAT-7 AC-2]', () => {
     for (const plan of [null, '# Plan\n\n## Approche\nTexte.\n', planOf([1])]) {
-      assert.equal(sliceState(slicedChantier({}, { plan })).model, 'single', String(plan))
+      assert.equal(sliceState(slicedWorkItem({}, { plan })).model, 'single', String(plan))
     }
   })
 
-  it('status --json donne slice et sliceCount null, et ne parle de tranche ni en texte ni dans la prochaine étape [FEAT-7 CA-2]', () => {
+  it('status --json donne slice et sliceCount null, et ne parle de tranche ni en texte ni dans la prochaine étape [FEAT-7 AC-2]', () => {
     for (const plan of [null, planOf([1])]) {
       const directory = makeSlicedRepository({ plan })
       const summary = JSON.parse(atelierOk(directory, 'status', '--json'))
-      assert.equal(summary.chantier.slice, null)
-      assert.equal(summary.chantier.sliceCount, null)
+      assert.equal(summary.workItem.slice, null)
+      assert.equal(summary.workItem.sliceCount, null)
       assert.doesNotMatch(summary.nextStep, /tranche/i)
       assert.doesNotMatch(atelierOk(directory, 'status'), /tranche/i)
     }
   })
 
-  it('sans champ slice ni trace de l’ancien modèle, la tranche en cours est la 1 [FEAT-7 CA-3]', () => {
-    assert.deepEqual(sliceState(slicedChantier()), { model: 'sliced', slice: 1, sliceCount: 3 })
+  it('sans champ slice ni trace de l’ancien modèle, la tranche en cours est la 1 [FEAT-7 AC-3]', () => {
+    assert.deepEqual(sliceState(slicedWorkItem()), { model: 'sliced', slice: 1, sliceCount: 3 })
     const summary = JSON.parse(atelierOk(makeSlicedRepository(), 'status', '--json'))
-    assert.equal(summary.chantier.slice, 1)
-    assert.equal(summary.chantier.sliceCount, 3)
+    assert.equal(summary.workItem.slice, 1)
+    assert.equal(summary.workItem.sliceCount, 3)
   })
 
-  it('avec slice: 2, la tranche en cours est la 2 [FEAT-7 CA-3]', () => {
-    assert.deepEqual(sliceState(slicedChantier({ slice: '2' })), { model: 'sliced', slice: 2, sliceCount: 3 })
+  it('avec slice: 2, la tranche en cours est la 2 [FEAT-7 AC-3]', () => {
+    assert.deepEqual(sliceState(slicedWorkItem({ slice: '2' })), { model: 'sliced', slice: 2, sliceCount: 3 })
     const summary = JSON.parse(atelierOk(makeSlicedRepository({ header: { slice: 2 } }), 'status', '--json'))
-    assert.equal(summary.chantier.slice, 2)
-    assert.equal(summary.chantier.sliceCount, 3)
+    assert.equal(summary.workItem.slice, 2)
+    assert.equal(summary.workItem.sliceCount, 3)
   })
 
-  it('un chantier de l’ancien modèle (tests_commit, reviewed_commit, tests rouverts ou regelés) est une tranche unique, quel que soit le plan [FEAT-7 CA-4]', () => {
-    const withAmendment = (entry) => ({ ...slicedChantier(), spec: { data: { status: 'signed', type: 'FEAT', tdd: 'yes' }, body: `# x\n\n## Amendements\n- ${entry}\n` } })
+  it('un chantier de l’ancien modèle (tests_commit, reviewed_commit, tests rouverts ou regelés) est une tranche unique, quel que soit le plan [FEAT-7 AC-4]', () => {
+    const withAmendment = (entry) => ({ ...slicedWorkItem(), spec: { data: { status: 'signed', type: 'FEAT', tdd: 'yes' }, body: `# x\n\n## Amendements\n- ${entry}\n` } })
     const legacy = [
-      slicedChantier({ tests_commit: 'abc1234' }),
-      slicedChantier({ reviewed_commit: 'a'.repeat(40) }, { tdd: 'no' }),
+      slicedWorkItem({ tests_commit: 'abc1234' }),
+      slicedWorkItem({ reviewed_commit: 'a'.repeat(40) }, { tdd: 'no' }),
       withAmendment('2026-11-01 : tests rouverts (gel quitté : abc1234) : oubli'),
       withAmendment('2026-11-02 : tests regelés : def5678'),
     ]
-    legacy.forEach((chantier, index) => assert.equal(sliceState(chantier).model, 'legacy', `cas ${index}`))
+    legacy.forEach((workItem, index) => assert.equal(sliceState(workItem).model, 'legacy', `cas ${index}`))
     const summary = JSON.parse(atelierOk(makeSlicedRepository({ header: { tests_commit: 'abc1234' } }), 'status', '--json'))
-    assert.equal(summary.chantier.slice, null)
-    assert.equal(summary.chantier.sliceCount, null)
+    assert.equal(summary.workItem.slice, null)
+    assert.equal(summary.workItem.sliceCount, null)
+  })
+})
+
+// Files delivered by a slice: everything committed since its start outside the active work item's
+// own folder (and .atelier/), tests excluded in a slice in TDD.
+describe('files delivered by a slice', () => {
+  const ownFolder = 'docs/work-items/FEAT-20-x'
+  const status = (directory) => JSON.parse(atelierOk(directory, 'status', '--json'))
+  const shortHead = (directory) => git(directory, 'rev-parse', '--short', 'HEAD').trim()
+  const reviewPattern = /Implémentation commitée : faire relire : \/atelier:review/
+
+  // Slice 2 of a work item with `tdd` (work item), slice 1's code committed before slice_base.
+  function atSliceTwo(tdd) {
+    const directory = makeSlicedRepository({ id: 'FEAT-20', tdd })
+    commitFiles(directory, { 'src/one.mjs': 'export const one = 1\n' }, 'feat: one')
+    setHeader(directory, 'FEAT-20', { slice: '2', slice_base: headOf(directory), slice_tdd: tdd })
+    return directory
+  }
+
+  // Slice 2 in TDD: the tests frozen, then `after` committed.
+  function tddSliceTwo({ after = null }) {
+    const directory = atSliceTwo('yes')
+    commitFiles(directory, { 'test/two.test.mjs': 'test\n' }, 'test: two')
+    setHeader(directory, 'FEAT-20', { tests_commit: shortHead(directory) })
+    if (after) commitFiles(directory, after, 'docs: after')
+    return directory
+  }
+
+  function assertEmptySliceRefusal(directory, label) {
+    const before = specFileText(directory, 'FEAT-20')
+    const { status: exitCode, output } = atelierRun(directory, 'set-reviewed')
+    assert.equal(exitCode, 2, `${label} : ${output}`)
+    assert.match(output, /tranche vide/i, label)
+    assert.equal(specFileText(directory, 'FEAT-20'), before, label)
+    return output
+  }
+
+  const deliveredOutsideCode = {
+    'README.md': '# Projet\n',
+    'docs/guide.md': '# Guide\n',
+    'CLAUDE.md': '# Consignes\n',
+    'docs/work-items/FEAT-21-y/report.md': '# Bilan\n',
+    [`${ownFolder}-bis/report.md`]: '# Bilan voisin\n',
+  }
+
+  it('tranche sans TDD qui ne livre que de la doc ou des documents d’autres chantiers : set-reviewed ne la dit pas vide [FIX-48 AC-1]', () => {
+    for (const [file, content] of Object.entries(deliveredOutsideCode)) {
+      const directory = atSliceTwo('no')
+      commitFiles(directory, { [file]: content }, 'docs: delivered')
+      const result = atelierRun(directory, 'set-reviewed')
+      assert.doesNotMatch(result.output, /tranche vide/i, file)
+      assert.equal(result.status, 0, `${file} : ${result.output}`)
+    }
+  })
+
+  it('tranche sans TDD qui ne touche que son propre dossier ou .atelier/ : set-reviewed la dit vide [FIX-48 AC-2]', () => {
+    const cases = {
+      'plan du chantier': { [`${ownFolder}/plan.md`]: `${threeSlices}\nNote.\n` },
+      'autre fichier du chantier': { [`${ownFolder}/notes.md`]: 'notes\n' },
+      'revue du chantier': { [`${ownFolder}/review.md`]: '# Revue\n' },
+      'état atelier': { '.atelier/state.json': '{}\n' },
+    }
+    for (const [label, files] of Object.entries(cases)) {
+      const directory = atSliceTwo('no')
+      commitFiles(directory, files, 'docs: own folder')
+      assert.equal(git(directory, 'status', '--porcelain').trim(), '', `${label} : tout est commité`)
+      assertEmptySliceRefusal(directory, label)
+    }
+  })
+
+  it('tranche TDD : tests seuls = vide ; README commité après le gel, ou code commité puis tests rouverts et regelés = non vide [FIX-48 AC-3]', () => {
+    assertEmptySliceRefusal(tddSliceTwo({}), 'tests seuls')
+
+    const refrozen = tddSliceTwo({ after: { 'src/two.mjs': 'export const two = 2\n' } })
+    atelierOk(refrozen, 'reopen-tests', 'test faux')
+    commitFiles(refrozen, {}, 'docs: reopen tests')
+    commitFiles(refrozen, { 'test/two.test.mjs': 'test corrigé\n' }, 'test: fix two')
+    atelierOk(refrozen, 'freeze-tests')
+    commitFiles(refrozen, {}, 'docs: freeze tests')
+
+    for (const [label, directory] of [['README après le gel', tddSliceTwo({ after: { 'README.md': '# Projet\n' } })], ['regel après implémentation', refrozen]]) {
+      const result = atelierRun(directory, 'set-reviewed')
+      assert.doesNotMatch(result.output, /tranche vide/i, label)
+      assert.equal(result.status, 0, `${label} : ${result.output}`)
+    }
+  })
+
+  it('status : codeCommitted vrai et revue proposée dès qu’un README est commité, faux pour le seul dossier du chantier [FIX-48 AC-4]', () => {
+    const sliceTwo = atSliceTwo('no')
+    commitFiles(sliceTwo, { [`${ownFolder}/notes.md`]: 'notes\n' }, 'docs: notes')
+    assert.equal(status(sliceTwo).workItem.codeCommitted, false, 'tranche 2, dossier du chantier seul')
+    commitFiles(sliceTwo, { 'README.md': '# Projet\n' }, 'docs: readme')
+
+    const single = makeSlicedRepository({ id: 'FEAT-20', tdd: 'no', plan: planOf([1]) })
+    commitFiles(single, { [`${ownFolder}/notes.md`]: 'notes\n' }, 'docs: notes')
+    assert.equal(status(single).workItem.codeCommitted, false, 'tranche unique, dossier du chantier seul')
+    commitFiles(single, { 'README.md': '# Projet\n' }, 'docs: readme')
+
+    const tdd = tddSliceTwo({ after: { 'README.md': '# Projet\n' } })
+
+    for (const [label, directory] of [['tranche 2 sans TDD', sliceTwo], ['tranche unique', single], ['tranche TDD', tdd]]) {
+      const summary = status(directory)
+      assert.equal(summary.workItem.codeCommitted, true, label)
+      assert.match(summary.nextStep, reviewPattern, label)
+    }
+  })
+
+  it('le refus d’une tranche vide dit que rien n’est commité hors du dossier du chantier, et en TDD que les tests ne comptent pas [FIX-48 AC-5]', () => {
+    const outsideFolder = /hors du dossier du chantier/i
+    const withoutTdd = atSliceTwo('no')
+    const plain = assertEmptySliceRefusal(withoutTdd, 'sans TDD')
+    assert.match(plain, outsideFolder)
+    assert.doesNotMatch(plain, /tests ne comptent pas/i)
+    const tdd = assertEmptySliceRefusal(tddSliceTwo({}), 'TDD')
+    assert.match(tdd, outsideFolder)
+    assert.match(tdd, /tests ne comptent pas/i)
   })
 })

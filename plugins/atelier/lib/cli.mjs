@@ -3,10 +3,17 @@
 
 import { commandAgentSettings } from './cli/agent-settings.mjs'
 import { commandChecks } from './cli/checks.mjs'
+import { commandCompanion } from './cli/companion.mjs'
+import { commandCommitDocs } from './cli/commit-docs.mjs'
+import { commandCheckCommits, commandConventions } from './cli/conventions.mjs'
 import { commandCloseCheck, commandSetStatus } from './cli/close.mjs'
 import { commandCheckProcess, commandTemplate } from './cli/docs.mjs'
+import { commandCloseFollowUp, commandFollowUps } from './cli/follow-ups.mjs'
 import { commandNextId } from './cli/identifiers.mjs'
+import { commandList } from './cli/list.mjs'
+import { commandOpen, commandPath } from './cli/list-open.mjs'
 import { commandBase } from './cli/integration.mjs'
+import { commandUse } from './cli/pointer-use.mjs'
 import { commandStatus, hookSessionStart } from './cli/next-step.mjs'
 import { commandReviewIds } from './cli/review-points.mjs'
 import { commandSetReviewed } from './cli/review.mjs'
@@ -18,7 +25,13 @@ import { commandBypass, hookGuard } from './cli/write-guard.mjs'
 
 const commands = {
   'next-id': commandNextId,
+  conventions: commandConventions,
+  'check-commits': commandCheckCommits,
   status: commandStatus,
+  use: commandUse,
+  list: commandList,
+  path: commandPath,
+  open: commandOpen,
   base: commandBase,
   'check-spec': commandCheckSpec,
   'check-plan': commandCheckPlan,
@@ -35,6 +48,10 @@ const commands = {
   'review-ids': commandReviewIds,
   bypass: commandBypass,
   checks: commandChecks,
+  companion: commandCompanion,
+  'commit-docs': commandCommitDocs,
+  'follow-ups': commandFollowUps,
+  'close-follow-up': commandCloseFollowUp,
   'agent-settings': commandAgentSettings,
   'hook-guard': hookGuard,
   'hook-gate': hookGate,
@@ -48,5 +65,5 @@ export function main(argumentList) {
     console.error(`Usage : atelier <${Object.keys(commands).join(' | ')}>`)
     process.exit(1)
   }
-  command(rest)
+  return command(rest)
 }

@@ -1,27 +1,32 @@
 // Closing commands: close-check and set-status.
 
-import { closeProblems, isReviewExempt, setStatusRefusal } from '../close.mjs'
+import { existsSync, readFileSync } from 'node:fs'
+import { join } from 'node:path'
+
+import { closeProblems, isReviewExempt, isSpike, setStatusRefusal, spikeDeliveryProblems } from '../close.mjs'
+import { reportCloseProblems } from '../follow-ups.mjs'
 import { hasIntegrationBranch } from '../integration.mjs'
-import { toProjectRelativePath } from '../common.mjs'
+import { atelierRootOf, toProjectRelativePath, FIXED_NAMES } from '../common.mjs'
 import { childrenOf, openChildren } from '../relations.mjs'
 import { reviewCodeFiles } from '../review.mjs'
 import { runChecksOnce } from './checks.mjs'
-import { chantierFilePath, findProjectRoot, gitObjectExists, isAncestorOfHead, requireConfig, samePath, today, uncommittedFiles } from './common.mjs'
-import { requireActiveChantier } from './identifiers.mjs'
-import { defaultBranchOf } from './integration.mjs'
-import { chantierIndex, isEpic, needsIndex } from './relations.mjs'
+import { workItemFilePath, findProjectRoot, gitObjectExists, isAncestorOfHead, requireConfig, samePath, today, uncommittedFiles } from './common.mjs'
+import { currentBranch, requireActiveWorkItem } from './identifiers.mjs'
+import { defaultBranchOf, netDiffOf } from './integration.mjs'
+import { readSpecHeaders } from './pointer.mjs'
+import { workItemIndex, isEpic, needsIndex } from './relations.mjs'
 import { reviewFacts } from './review.mjs'
-import { updateSpec } from './spec.mjs'
+import { shownSpecPath, updateSpec } from './spec.mjs'
 
 // ---------- Close commands ----------
 
 // Reviews of the children done in the current tree of an EPIC with an integration branch, those
 // exempt from review left out (see childReviewProblems).
-function childReviewsOf(projectRoot, chantier, index) {
-  if (!index || !hasIntegrationBranch(chantier.spec.data)) {
+function childReviewsOf(projectRoot, workItem, index) {
+  if (!index || !hasIntegrationBranch(workItem.spec.data)) {
     return []
   }
-  return childrenOf(index, chantier.id)
+  return childrenOf(index, workItem.id)
     .filter((entry) => entry.here?.status === 'done' && !isReviewExempt({ id: entry.id, spec: { data: entry.here, body: '' }, plan: null }))
     .map((entry) => {
       const reviewedCommit = entry.here.reviewed_commit || null
@@ -30,49 +35,76 @@ function childReviewsOf(projectRoot, chantier, index) {
     })
 }
 
+// What a SPIKE delivers (see spikeDeliveryProblems), null for any other type.
+function spikeDeliveryOf(projectRoot, config, workItem, index) {
+  if (!isSpike(workItem)) {
+    return null
+  }
+  const branch = currentBranch(projectRoot)
+  const declaredBranch = workItem.spec.data.branch || null
+  const otherDeclaring = readSpecHeaders(projectRoot, config)
+    .filter((header) => header.id !== workItem.id && branch && header.data.branch === branch)
+    .map((header) => header.id)
+  return {
+    delivery: { currentBranch: branch, declaredBranch, otherDeclaring, ...netDiffOf(projectRoot, config, workItem, index) },
+    paths: { workItemDirectory: toProjectRelativePath(projectRoot, workItem.directory), decisionsDir: config.decisionsDir, config },
+  }
+}
+
 // Deterministic checks before closing (see closeProblems in lib/close.mjs). Runs the project checks.
-function closeCheckProblems(projectRoot, config, chantier) {
+function closeCheckProblems(projectRoot, config, workItem) {
   let uncommittedCode = []
   let uncommittedError = null
-  let revueUncommitted = false
-  const revuePath = chantierFilePath(projectRoot, chantier, 'revue.md')
+  let reviewUncommitted = false
+  // review.md and the report live in the repository of the documents, the code in the code repository.
+  const atelierRoot = atelierRootOf(projectRoot, config)
+  const reviewPath = workItemFilePath(atelierRoot, workItem, FIXED_NAMES.review)
   try {
-    const uncommitted = uncommittedFiles(projectRoot)
-    uncommittedCode = reviewCodeFiles(uncommitted, config)
-    revueUncommitted = uncommitted.some((file) => samePath(config, file, revuePath))
+    uncommittedCode = reviewCodeFiles(uncommittedFiles(projectRoot), config)
+    reviewUncommitted = uncommittedFiles(atelierRoot).some((file) => samePath(config, file, reviewPath))
   } catch (error) {
     uncommittedError = error.message
   }
-  const index = needsIndex(chantier) ? chantierIndex(projectRoot, config) : null
-  return closeProblems({
-    chantier,
-    reviewFacts: reviewFacts(projectRoot, config, chantier, index),
+  const index = needsIndex(workItem) ? workItemIndex(projectRoot, config) : null
+  const reportPath = join(workItem.directory, FIXED_NAMES.report)
+  // The working copy of the report, not its committed version.
+  const reportProblems = reportCloseProblems(existsSync(reportPath) ? readFileSync(reportPath, 'utf8') : null)
+    .map((problem) => `${FIXED_NAMES.report} : ${problem}`)
+  const spikeDelivery = spikeDeliveryOf(projectRoot, config, workItem, index)
+  const problems = closeProblems({
+    workItem,
+    reviewFacts: reviewFacts(projectRoot, config, workItem, index),
     uncommittedCode,
     uncommittedError,
-    revueUncommitted,
+    reviewUncommitted,
     checksFailure: runChecksOnce(projectRoot, config).failure,
     index,
-    childReviews: childReviewsOf(projectRoot, chantier, index),
+    childReviews: childReviewsOf(projectRoot, workItem, index),
     defaultBranch: index ? defaultBranchOf(projectRoot) : null,
+    spikeDelivery,
   })
+  // Only the delivery of a SPIKE is refused (code to remove): the review stands, closing again is enough.
+  const deliveryProblems = spikeDelivery ? spikeDeliveryProblems(spikeDelivery.delivery, spikeDelivery.paths) : []
+  const reviewKept = problems.length > 0 && problems.every((problem) => deliveryProblems.includes(problem))
+  return { problems: [...problems, ...reportProblems], reportOnly: problems.length === 0, reviewKept }
 }
 
-function formatCloseProblems(chantier, problems) {
-  const after = isReviewExempt(chantier) ? 'Corrige, puis relance la clôture : /atelier:close' : 'Corrige, puis refais relire : /atelier:review'
+function formatCloseProblems(workItem, { problems, reportOnly, reviewKept }) {
+  const after = reportOnly ? 'Corrige le bilan, puis relance : atelier close-check' : isReviewExempt(workItem) || reviewKept ? 'Corrige, puis relance la clôture : /atelier:close' : 'Corrige, puis refais relire : /atelier:review'
   return `Clôture refusée :\n${problems.map((problem) => `- ${problem}`).join('\n')}\n${after}`
 }
 
 export function commandCloseCheck() {
   const projectRoot = findProjectRoot()
   const config = requireConfig(projectRoot)
-  const chantier = requireActiveChantier(projectRoot, config)
-  const problems = closeCheckProblems(projectRoot, config, chantier)
-  if (problems.length) {
-    console.error(formatCloseProblems(chantier, problems))
+  const workItem = requireActiveWorkItem(projectRoot, config)
+  const result = closeCheckProblems(projectRoot, config, workItem)
+  if (result.problems.length) {
+    console.error(formatCloseProblems(workItem, result))
     process.exitCode = 2
     return
   }
-  console.log('Clôture possible : revue à jour, travail commité, contrôles verts.')
+  console.log('Clôture possible : revue à jour, travail commité, bilan conforme, contrôles verts.')
 }
 
 export function commandSetStatus([status]) {
@@ -84,26 +116,26 @@ export function commandSetStatus([status]) {
   }
   const projectRoot = findProjectRoot()
   const config = requireConfig(projectRoot)
-  const chantier = requireActiveChantier(projectRoot, config)
-  const refusal = setStatusRefusal(chantier, status)
+  const workItem = requireActiveWorkItem(projectRoot, config)
+  const refusal = setStatusRefusal(workItem, status)
   if (refusal) {
     console.error(`Statut refusé : ${refusal}`)
     process.exit(2)
   }
   if (status === 'done') {
-    const problems = closeCheckProblems(projectRoot, config, chantier)
-    if (problems.length) {
-      console.error(formatCloseProblems(chantier, problems))
+    const result = closeCheckProblems(projectRoot, config, workItem)
+    if (result.problems.length) {
+      console.error(formatCloseProblems(workItem, result))
       process.exit(2)
     }
   }
   // Abandoning an EPIC does not cascade: its open children are only listed.
-  const open = status === 'abandoned' && isEpic(chantier) ? openChildren(chantierIndex(projectRoot, config), chantier.id) : []
+  const open = status === 'abandoned' && isEpic(workItem) ? openChildren(workItemIndex(projectRoot, config), workItem.id) : []
   const values = status === 'done' ? { status, done_at: today() } : { status }
   const { specPath } = updateSpec(projectRoot, config, values)
-  console.log(toProjectRelativePath(projectRoot, specPath))
+  console.log(shownSpecPath(projectRoot, config, specPath))
   if (open.length) {
     const lines = open.map((child) => `- ${child.id} (${child.status ?? `sur ${child.branches.join(', ')}`})`)
-    console.log(`Enfants encore ouverts de ${chantier.id}, à clore ou abandonner un par un :\n${lines.join('\n')}`)
+    console.log(`Enfants encore ouverts de ${workItem.id}, à clore ou abandonner un par un :\n${lines.join('\n')}`)
   }
 }

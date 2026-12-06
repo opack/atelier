@@ -1,12 +1,13 @@
 {
   "name": "atelier",
-  "version": "0.8.0",
+  "version": "0.20.0",
   "description": "Process IA artisanal : chantiers identifiés, spec signée avant le code, tests d'abord, revue indépendante et bilan versionné.",
   "author": {
     "name": "opack"
   },
   "repository": "https://github.com/opack/atelier",
   "license": "MIT",
+  "types": "./types/index.d.ts",
   "keywords": [
     "process",
     "spec",
@@ -15,6 +16,12 @@
     "governance"
   ],
   "userConfig": {
+    "status_footer": {
+      "type": "boolean",
+      "title": "Statut en fin de réponse",
+      "description": "Ajoute le bandeau d'état atelier (chantier, tranche, phase, prochaine étape) en pied de chaque réponse finale. Utile là où le bandeau ne s'affiche pas (Orca, cloud) ; à désactiver pour un usage scripté (claude -p, SDK).",
+      "default": false
+    },
     "implementer_model": {
       "type": "string",
       "title": "Modèle d'implementer",
@@ -62,6 +69,33 @@
       "default": "recommandé (medium)",
       "options": [
         "recommandé (medium)",
+        "low",
+        "medium",
+        "high",
+        "xhigh",
+        "max"
+      ]
+    },
+    "planner_model": {
+      "type": "string",
+      "title": "Modèle de planner",
+      "description": "Modèle du sous-agent planner, conception (/atelier:plan). Un argument de la commande (ex. « opus ») l'emporte pour un appel. « recommandé (…) » suit la valeur recommandée par la version installée.",
+      "default": "recommandé (opus)",
+      "options": [
+        "recommandé (opus)",
+        "sonnet",
+        "opus",
+        "haiku",
+        "fable"
+      ]
+    },
+    "planner_effort": {
+      "type": "string",
+      "title": "Effort de planner",
+      "description": "Effort du sous-agent planner, conception (/atelier:plan). Un argument de la commande (ex. « high ») l'emporte pour un appel. « recommandé (…) » suit la valeur recommandée par la version installée.",
+      "default": "recommandé (high)",
+      "options": [
+        "recommandé (high)",
         "low",
         "medium",
         "high",

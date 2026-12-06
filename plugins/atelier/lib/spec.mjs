@@ -1,32 +1,28 @@
-// Spec of a chantier: required sections and their completeness, and the amendments section.
+// Spec of a work item: required sections and their completeness, and the amendments section.
 // Pure functions: no access to the disk, git or the environment.
 
-import { CHANTIER_TYPES, normalize, parseFrontMatter } from './common.mjs'
+import { WORK_ITEM_TYPES, escapeRegExp, normalize, parseFrontMatter } from './common.mjs'
 import { integrationOptionProblems } from './integration.mjs'
+import { CRITERION_EXAMPLE, CRITERION_ID } from './criteria.mjs'
+import { VOCABULARY } from './vocabulary.mjs'
 
 // ---------- Spec completeness and amendments ----------
 
-// Recommended answer to "should this chantier follow TDD?", per type. Only a suggestion:
+// Recommended answer to "should this work item follow TDD?", per type. Only a suggestion:
 // the human always decides, in the `tdd` field of the spec header. An EPIC implements nothing:
-// it is always `tdd: no`, without asking.
+// it is always `tdd: no`. A SPIKE is `tdd: no` by default, `yes` on request. Neither is asked the question.
 export const TDD_RECOMMENDATION = { FEAT: 'yes', FIX: 'yes', REF: 'yes', TEC: 'no', SPIKE: 'no', EPIC: 'no' }
 
-// Sections required before signature, per chantier type.
+// Sections required before signature, per work item type.
 // A section matches when its heading (without its number) starts with the given title.
-export const REQUIRED_SECTIONS = {
-  FEAT: ['Contexte', 'Description', "Critères d'acceptation", 'Non-fonctionnel'],
-  FIX: ['Problème', 'Reproduction', 'Cause probable', 'Solution proposée', 'Critère de non-régression'],
-  REF: ['Périmètre', 'Pourquoi maintenant', 'État actuel', 'Preuve de non-régression', 'Stratégie', 'Critère de fin'],
-  TEC: ['Quoi', 'Pourquoi', 'Vérification'],
-  SPIKE: ['Question', 'Pourquoi', 'Budget', 'Ce qui compte comme réponse'],
-  EPIC: ['Vision', 'Pourquoi', "Critères d'acceptation globaux", 'Cadre', 'Hors périmètre'],
-}
+export const REQUIRED_SECTIONS = Object.fromEntries(
+  Object.entries(VOCABULARY.sections).map(([type, titles]) => [type, Object.values(titles)]),
+)
 
-// Sections that must contain at least one numbered acceptance criterion (CA-1, CA-2...).
-const CRITERIA_SECTIONS = {
-  FEAT: "Critères d'acceptation",
-  FIX: 'Critère de non-régression',
-}
+// Sections that must contain at least one numbered acceptance criterion (AC-1, AC-2...).
+const CRITERIA_SECTIONS = Object.fromEntries(
+  Object.entries(VOCABULARY.criteria).map(([type, key]) => [type, VOCABULARY.sections[type][key]]),
+)
 
 export function splitSections(body) {
   const sections = []
@@ -102,7 +98,7 @@ export function checkSpec(text) {
   problems.push(...integrationOptionProblems(data))
   const required = REQUIRED_SECTIONS[type]
   if (!required) {
-    problems.push(`En-tête : type « ${data.type ?? ''} » inconnu (attendu : ${CHANTIER_TYPES.join(', ')}).`)
+    problems.push(`En-tête : type « ${data.type ?? ''} » inconnu (attendu : ${WORK_ITEM_TYPES.join(', ')}).`)
     return problems
   }
   const sections = splitSections(body)
@@ -120,14 +116,14 @@ export function checkSpec(text) {
     if (UNFINISHED_TEXT.test(hideCode(section.lines.join('\n').replace(/<!--[\s\S]*?-->/g, 'x')))) {
       problems.push(`Section « ${title} » : texte à compléter (« … » isolé). S'il est voulu, mets-le en code en ligne.`)
     }
-    if (CRITERIA_SECTIONS[type] === title && !/\bCA-\d+\b/.test(content)) {
-      problems.push(`Section « ${title} » : aucun critère numéroté (CA-1, CA-2…).`)
+    if (CRITERIA_SECTIONS[type] === title && !CRITERION_ID.test(content)) {
+      problems.push(`Section « ${title} » : aucun critère numéroté (${CRITERION_EXAMPLE}).`)
     }
   }
   return problems
 }
 
-const AMENDMENTS_HEADING = /^## Amendements[ \t]*$/
+const AMENDMENTS_HEADING = new RegExp(`^## ${escapeRegExp(VOCABULARY.amendments)}[ \\t]*$`)
 
 const SECTION_END = /^#{1,2}\s/
 
@@ -190,7 +186,7 @@ export function appendAmendmentEntry(text, entry) {
   const [range] = amendmentSectionRanges(lines)
   let result
   if (!range) {
-    result = `${lines.join('\n').replace(/\s*$/, '')}\n\n## Amendements\n- ${entry}\n`
+    result = `${lines.join('\n').replace(/\s*$/, '')}\n\n## ${VOCABULARY.amendments}\n- ${entry}\n`
   } else {
     // After the last non-blank line of the section, so that blank lines before the next heading stay.
     let last = range[1] - 1

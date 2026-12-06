@@ -22,9 +22,25 @@ Par le shell, un agent peut aussi :
 - écrire le débrayage dans `.atelier/bypass.json` ;
 - lancer `atelier sign` sans votre accord.
 
+### Le gel des tests précédents
+
+Il compare des lignes : il ne voit ni une assertion ajoutée dans un test existant, ni une assertion supprimée recopiée dans un test neuf. Seule la revue les voit ([Tests](../cycle/tests)).
+
 ### La configuration de Claude Code
 
 `.claude/settings.json` et `.claude/settings.local.json` restent modifiables : `/atelier:init` y déclare le plugin, et ils portent aussi les réglages propres au projet. On peut donc y désactiver le plugin ou ses hooks.
+
+### La version de Claude Code
+
+Le [bandeau d’état](./configuration#bandeau-d-etat) est un *mod* : selon la documentation de Claude Code, les mods demandent la version 2.1.287 ou plus récente dans le terminal, et 2.1.286 ou plus récente dans l’app desktop (qui embarque sa propre copie de Claude Code). Le bandeau a été éprouvé en 2.1.332. Avec une version plus ancienne, il n’y a pas de bandeau ; atelier ne prévoit pas de repli.
+
+Les fils de Projet de claude.ai n’affichent pas les bandeaux des plugins, quelle que soit la version.
+
+### Le pied de réponse
+
+L’option `status_footer` (voir [Statut en fin de réponse](./configuration#statut-en-fin-de-reponse)) a été éprouvée en 2.1.334 de Claude Code. Aucun comportement n’est garanti avec une version plus ancienne, et atelier ne prévoit pas de repli.
+
+Son rendu est éprouvé dans le CLI et dans Orca : le gras et l’italique sont rendus dans les deux, le séparateur est une ligne horizontale dans Orca et reste `---` en texte brut dans le CLI. Le rendu sur claude.ai/code et dans l’app desktop n’est pas éprouvé.
 
 ### L’identité du signataire
 
@@ -51,16 +67,29 @@ Ce calcul suppose que la PR du chantier n’est pas fusionnée avant la clôture
 
 Seule la branche par défaut (`origin/main` et `main`, par exemple) est ignorée : le code apporté par une autre branche d’intégration (`develop`, `upstream/main` d’un fork) compte comme du code du chantier.
 
-### Le chantier déduit des commits
+### Le chantier actif par pointeur
 
-Sur une branche dont le nom ne porte pas d’identifiant, le chantier actif vient du commit `[<ID>]` le plus récent propre à la branche (voir [Le chantier actif](../fondations/chantier#le-chantier-actif)). Ce choix a des limites :
+Le chantier actif d’une branche vient du pointeur `.atelier/pointer.json` puis de `branch:` (voir [Le chantier actif](../fondations/chantier#le-chantier-actif)). Ce choix a des limites :
 
-- **Fusion par squash ou rebase** : les commits d’origine restent propres à la branche. Si la session continue sur la même branche imposée, l’ancien chantier (clos) reste actif jusqu’au prochain commit `[<ID>]`.
-- **Branches longues** (`develop`, `release/*`) : elles contiennent les commits des chantiers déjà fusionnés ; le chantier déduit est le dernier fusionné, souvent clos. L’écriture reste bloquée, mais le motif affiché est « clos » plutôt que « aucun chantier ».
-- **Référence distante périmée** : si `origin/main` n’a pas été rafraîchi (`git fetch`) alors que la branche part d’un `main` plus récent, les commits de chantiers déjà fusionnés comptent comme propres à la branche. Même effet que pour les branches longues.
-- **Plusieurs chantiers sur une même branche imposée** : le plus récent gagne, et une seule PR mêle deux chantiers. Ouvrez plutôt une session (donc une branche) par chantier.
-- **Identifiant présent par hasard dans un nom de branche imposé** (`users/bob/fix-12-crash`, `claude/spike-2-…`) : le nom est lu comme portant `FIX-12` ou `SPIKE-2`, et il l’emporte sur les commits. `/atelier:new` crée alors une branche `<type>/<ID>-<slug>` au lieu de proposer de rester sur la branche imposée.
-- **Branche créée depuis une branche de chantier non fusionnée** : sans commit propre, elle hérite du chantier de sa branche parente.
+- **Pointeur propre à la copie de travail** : un nouveau clone ou un autre poste n’a pas d’entrée. Le repli par `branch:` retrouve le chantier tant que la spec commitée porte la branche ; sinon, `/atelier:use <ID>`.
+- **Chantier déplacé alors que son ancienne branche existe encore** : `atelier use` sur une autre branche réécrit `branch:`, mais l’ancienne branche, si elle existe encore, garde son entrée de pointeur et sa version de la spec. La commande avertit ; supprimez l’ancienne branche, ou ne reprenez pas le chantier dessus.
+- **Entrées de pointeur des branches supprimées** : elles ne sont pas nettoyées. Elles sont inoffensives (une entrée dont le chantier n’existe plus dans l’arbre est ignorée) ; supprimer `.atelier/pointer.json` repart de zéro, le repli par `branch:` reconstruit l’essentiel.
+- **Remote dont le nom contient `/`** : `atelier list` compare une branche distante à `branch:` sans son premier segment (`origin/feat/x` devient `feat/x`) ; un remote nommé `team/origin` n’est pas reconnu, et la version affichée retombe sur les règles suivantes. Cas jugé trop marginal pour l’appel git supplémentaire qu’il coûterait.
+- **Plusieurs chantiers déclarant la même branche** : aucun n’est choisi par le repli ; `/atelier:use <ID>` tranche, et le pointeur l’emporte ensuite. Une seule PR mêlerait pourtant deux chantiers : préférez une branche par chantier.
+- **Chantier clos toujours désigné** : un chantier clos reste le chantier actif de sa branche (code bloqué, motif « clos ») jusqu’au prochain `/atelier:use` sur cette branche (ou `/atelier:new`, qui le lance), ou dès qu’un seul chantier ouvert déclare la branche (le repli passe avant).
+- **Renommage de branche** : l’entrée du pointeur et `branch:` gardent l’ancien nom ; relancez `/atelier:use <ID>` sur la branche renommée.
+
+### L’identifiant non réservé
+
+Le commit poussé du brouillon réserve l’identifiant parce que `atelier next-id` le lit, après un `git fetch`, dans les noms de branche et les sujets de commit. Il ne le lit que dans une branche qui porte l’identifiant en tête d’un segment (`feature/FEAT-12-export`, pas `feature/export-FEAT-12`) et dans un sujet conforme au `commitFormat` déclaré, ou entre crochets (`[FEAT-12]`). Avec une branche sans identifiant (branche imposée, `branchFormat` sans `<ID>`) et un `commitFormat` sans `<ID>` ou à `null`, le push ne réserve rien : `/atelier:new` vous prévient (`atelier conventions reserves-id`). Seul le dossier du chantier, une fois fusionné dans une branche que les autres récupèrent, réserve alors le numéro ; un chantier ouvert ailleurs entre-temps peut prendre le même.
+
+### La vérification des commits
+
+`atelier check-commits` ne vérifie rien sans convention de commit (`commitFormat` à `null`). Avec un modèle sans `<ID>`, il vérifie la forme du sujet, pas le chantier qu’il désigne. Sur une branche partagée (`dev`), il accepte l’identifiant de tout chantier dont `branch:` porte la branche, clos ou non : il ne sait pas attribuer chaque commit à son chantier. Il ne lit que les commits du premier parent depuis la base de la revue et ne vérifie pas les fusions, faites avec le message par défaut de git. Un commit non conforme déjà poussé ne se réécrit pas : il reste dans l’historique, couvert par une exception de revue.
+
+### Le dépôt compagnon
+
+Le compagnon a ses propres limites, détaillées dans [Le dépôt compagnon](../projet/compagnon#limites) : pas de compagnon en session cloud (le scope utilisateur et le registre ne survivent pas à un conteneur neuf), `check-commits` qui vérifie aussi les commits d’autrui sur une branche partagée avec l’équipe du client, une branche d’intégration d’EPIC `epic/<ID>-<slug>` qui laisserait l’identifiant chez le client, des adresses https et ssh qui ne se rapprochent pas chez Azure DevOps et Bitbucket Server (enregistrez les deux), et `done` qui ne dit rien de la fusion chez le client.
 
 ### Les arguments sous PowerShell et cmd
 

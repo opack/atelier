@@ -2,7 +2,7 @@
 // Pure functions: no access to the disk, git or the environment.
 
 import { checksGreenOn, withGreen } from './checks.mjs'
-import { matchesAny } from './common.mjs'
+import { matchesAny, nonCodePaths, FIXED_NAMES } from './common.mjs'
 import { testDrivenPhase } from './tdd.mjs'
 
 // ---------- Stop hook ----------
@@ -10,14 +10,14 @@ import { testDrivenPhase } from './tdd.mjs'
 // Decides what happens when the agent wants to stop. Returns { block, message, state }: when
 // `block` is true the agent keeps working on `message`; otherwise `message`, if any, is for the user.
 // `state` ({ lastGreen, lastBlock, reportedUnsigned }) is persisted between calls.
-// `context` = { config, chantier, bypass, changedFiles (uncommitted), changedTests (frozen tests
+// `context` = { config, workItem, bypass, changedFiles (uncommitted), changedTests (frozen tests
 // modified since tests_commit), tree (identifies the working tree content, null when unknown),
 // state, runChecks (returns the first failing check as { check, output }, or null) }.
 export function decideStop(context) {
-  const { config, chantier, bypass, changedFiles, changedTests, tree, runChecks } = context
+  const { config, workItem, bypass, changedFiles, changedTests, tree, runChecks } = context
   const state = { ...context.state }
-  const signed = chantier?.spec?.data?.status === 'signed'
-  const phase = signed ? testDrivenPhase(chantier) : 'none'
+  const signed = workItem?.spec?.data?.status === 'signed'
+  const phase = signed ? testDrivenPhase(workItem) : 'none'
   if (phase === 'writing-tests') {
     return { block: false, state }
   }
@@ -34,9 +34,9 @@ export function decideStop(context) {
   }
   const pass = (newState = state) => ({ block: false, state: { ...newState, lastBlock: null } })
   if (phase === 'implementing' && changedTests.length) {
-    return block(`atelier : des tests figés ont été modifiés (${changedTests.join(', ')}). Restaure-les (git checkout ${chantier.spec.data.tests_commit} -- <fichier>) et corrige l’implémentation. Si la modification vient d’une fusion de la branche par défaut (résolution de conflit), ne restaure rien : elle effacerait les apports de cette branche ; rouvre les tests (/atelier:write-tests <raison>) puis fige-les à nouveau. Si un test est réellement faux, arrête-toi et signale-le à l’utilisateur au lieu de le modifier.`)
+    return block(`atelier : des tests figés ont été modifiés (${changedTests.join(', ')}). Restaure-les (git checkout ${workItem.spec.data.tests_commit} -- <fichier>) et corrige l’implémentation. Si la modification vient d’une fusion de la branche par défaut (résolution de conflit), ne restaure rien : elle effacerait les apports de cette branche ; rouvre les tests (/atelier:write-tests <raison>) puis fige-les à nouveau. Si un test est réellement faux, arrête-toi et signale-le à l’utilisateur au lieu de le modifier.`)
   }
-  const ignoredPaths = [...config.freePaths, `${config.chantiersDir}/**`, '.atelier/**']
+  const ignoredPaths = nonCodePaths(config)
   const codeFiles = changedFiles.filter((file) => !matchesAny(file, ignoredPaths, config.ignoreCase))
   if (codeFiles.length === 0) {
     return pass()
