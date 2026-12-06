@@ -43,3 +43,7 @@
 ## 2026-12-06 : `actions/checkout@v5` et `actions/setup-node@v5` au lieu des `@v4` du plan (RD3, tranche 3)
 - Contexte : les `@v4` visent Node 20 ; GitHub les force sous Node 24 avec une annotation de dépréciation sur chaque job.
 - Écarté : `@v4` comme `site.yml` (le plan), parce qu'une CI neuve d'un chantier motivé par la fin de vie de Node 20 ne démarre pas avec des actions qui le visent. `setup-node@v5` n'active pas de cache sans `packageManager` dans `package.json` : rien d'autre ne change. `site.yml` est hors périmètre.
+
+## 2026-12-06 : tranche 4 (corrections révélées par la CI) retirée du plan
+- Contexte : la CI de la PR #61 est verte du premier coup sur les 4 lancements (run 47698620744, commit 57ebbc3) : aucun échec à corriger. Le plan prévoyait ce retrait.
+- Conséquence : l'ancienne tranche 5 (version, protection de `main`, essai en échec) devient la tranche 4, dernière du chantier. La preuve du `TEMP` en nom court de l'AC-3 est faite par les jobs `windows-latest`.
