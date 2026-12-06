@@ -12,7 +12,7 @@ rel_parent: EPIC-50
 rel_depends_on: TEC-51
 rel_origin: TEC-51/F1, FEAT-49/F1, FEAT-52/F4
 slice_tdd: yes
-tests_commit: 
+tests_commit: ad06d61
 slice: 10
 slice_base: b2c4dab56203fd533efad6c8c4dc88abe7c6ac0c
 ---
