@@ -2,7 +2,7 @@
 id: TEC-72
 type: TEC
 title: Suite de tests portable
-status: signed
+status: done
 tdd: yes
 branch: tec/TEC-72-suite-tests-portable
 created_at: 2026-12-06
@@ -16,6 +16,7 @@ slice_base: 50ce621a1c7670a5b69f7981efd265652b75e7f2
 tests_commit: 
 last_slice: 4
 reviewed_commit: a90b62351b962a1ef59c20c5e81e476f1a87787e
+done_at: 2026-12-06
 ---
 
 # TEC-72 Suite de tests portable
