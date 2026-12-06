@@ -29,3 +29,8 @@
 - OD2 : `XDG_CONFIG_HOME` gardait son `\` final sous Windows ; il vaut maintenant `path.dirname(fileURLToPath(import.meta.url))`.
 - OD3 : les tests ne piégeaient que 3 des variables à retirer et ne vérifiaient pas que `GIT_TRACE*` et `GIT_EXEC_PATH` sont gardés, ce qui a laissé passer OD1. Tests rouverts (`/atelier:write-tests`) pour vérifier la liste complète.
 - OD4 écarté : l'effet de `core.excludesFile =` et `core.attributesFile =` vides n'est pas prouvé isolément (le déplacement de `XDG_CONFIG_HOME` couvre déjà le piège de la machine A, et aucun piège ne porte sur les attributs). Les deux protections se recouvrent, aucun échec réel possible. L'AC-1 prouve donc moins que la phrase « comportement vérifié par l'AC-1 » de la spec.
+
+## 2026-12-06 : limite connue, des variables `GIT_*` gardées changent encore le résultat des tests (RD1, tranche 2)
+- Contexte : la liste des variables retirées (spec §3) garde toute autre `GIT_*`. Certaines changent ce que git produit : `GIT_DEFAULT_HASH=sha256` (hashs de 64 caractères, `companion-flow.test.mjs` en attend 40), `GIT_DEFAULT_REF_FORMAT`, `GIT_CEILING_DIRECTORIES`, et `GIT_AUTHOR_*` / `GIT_COMMITTER_*`, que git passe à ses hooks de commit.
+- Écarté : les ajouter à la liste, parce qu'aucun cas réel ne les pose (ni ce dépôt, ni la CI, et `npm test` ne tourne dans aucun hook git) et que la correction coûte un amendement et un nouveau cycle de tests figés.
+- Conséquence : un échec dû à l'une d'elles est bruyant (test en échec, pas de résultat faux). Le jour où `npm test` tourne dans un hook git ou sur une machine qui en pose une, elle rejoint la liste, avec amendement et test.
