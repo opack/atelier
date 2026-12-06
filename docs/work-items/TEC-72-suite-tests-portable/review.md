@@ -90,3 +90,21 @@ Traitement d'un point, la cellule commence par l'un de ces mots-clés : corrigé
 | RD8. La commande de retour arrière retire toute la protection classique, pas le seul contrôle (spec §6) | `docs/work-items/TEC-72-suite-tests-portable/decisions.md:68` | corrigé (a1cdb8b) : deux commandes consignées, à recopier au bilan |
 
 - Bilan de la revue : corps du `PUT` conforme à la spec et à l'API, exécutable tel quel ; AC-7 conforme (0.21.0, `main` en 0.20.0) ; `claude plugin validate` vert.
+
+## Revue 2 : tranche 4 : 2026-12-06
+- Commit revu : d2e5c02
+- Base : 57ebbc3 (slice_base)
+- Corrections depuis la revue 1 : a1cdb8b (RD6, RD7, RD8), d2e5c02 (review.md)
+
+### Bloquant
+| Point | Fichier | Traitement |
+|---|---|---|
+| Aucun | | |
+
+### À discuter
+| Point | Fichier | Traitement |
+|---|---|---|
+| RD9. `gh pr close --delete-branch` lancé depuis la branche jetable bascule sur `main` (extraite dans un autre worktree), échoue et laisse la branche distante | `docs/work-items/TEC-72-suite-tests-portable/decisions.md:77` | corrigé (9576c70) : retour sur la branche du chantier avant `gh pr close` |
+| RD10. Rien ne vérifie que `main` n'a pas bougé avant la pose (conflit de version : PR jetable `DIRTY`, essai inobservable) ; message du commit cassé non fixé | `docs/work-items/TEC-72-suite-tests-portable/decisions.md:74-76` | corrigé (9576c70) : contrôle `merge-base --is-ancestor` avant la pose, arrêt sur tout état autre que `BLOCKED` + `FAILURE`, message fixé |
+
+- Bilan de la revue : RD6, RD7, RD8 vérifiés ; AC-7 conforme ; procédure de fin conforme à SD20.
