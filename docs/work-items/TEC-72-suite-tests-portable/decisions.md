@@ -35,7 +35,11 @@
 - Écarté : les ajouter à la liste, parce qu'aucun cas réel ne les pose (ni ce dépôt, ni la CI, et `npm test` ne tourne dans aucun hook git) et que la correction coûte un amendement et un nouveau cycle de tests figés.
 - Conséquence : un échec dû à l'une d'elles est bruyant (test en échec, pas de résultat faux). Le jour où `npm test` tourne dans un hook git ou sur une machine qui en pose une, elle rejoint la liste, avec amendement et test.
 
-## 2026-12-06 : shell par défaut pour les étapes de la matrice, bash pour le seul agrégateur (tranche 3)
-- Contexte : sous `windows-latest`, le shell par défaut des étapes `run` est pwsh. Le script `test` ne dépend pas du shell : Node ≥ 21 développe lui-même le glob `*.test.mjs`.
-- Écarté : `shell: bash` sur toute la matrice. Il masquerait une casse de `npm test` sous le shell que les utilisateurs Windows ont réellement.
-- Conséquence : le job `tests` pose `shell: bash` pour son `test "…" = success`. Les étapes de `suite` gardent le shell par défaut de chaque plateforme.
+## 2026-12-06 : shell par défaut pour les étapes de la matrice (tranche 3, corrigé par RD4)
+- Contexte : sous Windows, npm lance les scripts de `package.json` par `cmd.exe` (`script-shell` par défaut), quel que soit le shell de l'étape : le shell de l'étape ne choisit que le lanceur de npm (`npm.cmd` sous pwsh et cmd, le script shell `npm` sous bash). Le script `test` ne dépend d'aucun shell : Node ≥ 21 développe lui-même le glob `*.test.mjs`.
+- Écarté : `shell: bash` sur la matrice, parce que le shell par défaut (pwsh) passe par `npm.cmd`, le lanceur qu'ont les utilisateurs de PowerShell et cmd.
+- Conséquence : aucune étape ne fixe de shell ; le job `tests`, sur `ubuntu-latest`, a déjà bash par défaut.
+
+## 2026-12-06 : `actions/checkout@v5` et `actions/setup-node@v5` au lieu des `@v4` du plan (RD3, tranche 3)
+- Contexte : les `@v4` visent Node 20 ; GitHub les force sous Node 24 avec une annotation de dépréciation sur chaque job.
+- Écarté : `@v4` comme `site.yml` (le plan), parce qu'une CI neuve d'un chantier motivé par la fin de vie de Node 20 ne démarre pas avec des actions qui le visent. `setup-node@v5` n'active pas de cache sans `packageManager` dans `package.json` : rien d'autre ne change. `site.yml` est hors périmètre.
