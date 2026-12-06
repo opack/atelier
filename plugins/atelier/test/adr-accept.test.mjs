@@ -209,3 +209,25 @@ describe('atelier adr accept et reject : cas limites (OD17)', () => {
     assert.match(read(directory, `${proposedFolder}/rejected/0014-doublon.md`), /^# 0014\. Déjà rejeté\n/, 'jamais écrasé')
   })
 })
+
+describe('atelier adr accept then atelier commit-docs', () => {
+  it("commite par commit-docs les chemins rendus pour un ADR jamais commité, sans laisser d'index chargé [FEAT-53 AC-20]", () => {
+    const directory = adrRepository({ main: { 'docs/adr/0003-ancienne.md': adrText('0003') }, proposed: { '0014-nouvelle.md': adrText('0014', { fields: ['- Date :', "- Chantiers d'origine : FEAT-20", '- Remplace : 0003'] }) } })
+    const paths = JSON.parse(atelierOk(directory, 'adr', 'accept', '0014'))
+    const committed = atelierRun(directory, 'commit-docs', 'FEAT-20', 'accept ADR 0014', ...paths)
+    assert.equal(committed.status, 0, committed.output)
+    assert.equal(git(directory, 'status', '--porcelain', '--untracked-files=all'), '', 'arbre et index propres après le commit')
+    const files = git(directory, 'show', '--name-status', '--no-renames', '--format=', 'HEAD').split('\n').filter(Boolean).sort()
+    assert.deepEqual(files, [`A\t${adrRoot}/0014-nouvelle.md`, `A\t${adrRoot}/superseded/0003-ancienne.md`, `A\t${decisionsPath}`, `D\t${adrRoot}/0003-ancienne.md`].sort())
+  })
+
+  it("commite par commit-docs les chemins rendus d'un rejet d'ADR jamais commité [FEAT-53 AC-20]", () => {
+    const directory = adrRepository({ proposed: { '0014-refusee.md': adrText('0014') } })
+    const paths = JSON.parse(atelierOk(directory, 'adr', 'reject', '0014'))
+    const committed = atelierRun(directory, 'commit-docs', 'FEAT-20', 'reject ADR 0014', ...paths)
+    assert.equal(committed.status, 0, committed.output)
+    assert.equal(git(directory, 'status', '--porcelain', '--untracked-files=all'), '', 'arbre et index propres après le commit')
+    const files = git(directory, 'show', '--name-only', '--no-renames', '--format=', 'HEAD').split('\n').filter(Boolean).sort()
+    assert.deepEqual(files, [`${proposedFolder}/rejected/0014-refusee.md`, decisionsPath].sort())
+  })
+})
