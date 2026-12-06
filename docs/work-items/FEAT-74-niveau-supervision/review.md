@@ -44,3 +44,21 @@ Traitement d'un point, la cellule commence par l'un de ces mots-clés : corrigé
 
 - Points de la tranche 1 : RD1 et RD3 réglés (traitement dans la revue 1 de la tranche 1), RD2 et RD4 repris ci-dessus.
 - Bilan de la revue : aucun bloquant ; quatre corrections d'une ligne, une exception de rangement.
+
+## Revue 2 : tranche 2 : 2026-12-06
+- Commit revu : dce2913
+- Base : d33623e
+- Corrections depuis la revue 1 : d83ca5d, 8d69829
+
+### Bloquant
+| Point | Fichier | Traitement |
+|---|---|---|
+| Aucun | | |
+
+### À discuter
+| Point | Fichier | Traitement |
+|---|---|---|
+| RD8. `checkSpec` n'a plus de libellé de fichier : une configuration invalide y donnerait « dans undefined » | plugins/atelier/lib/spec.mjs:199 | exception acceptée (utilisateur, 2026-12-06) : `checkSpec` ne sert qu'aux tests, sans configuration invalide ; rendre le libellé obligatoire toucherait des tests figés |
+
+- Idée (non retenue) : le commentaire de `configFileLabel` (plugins/atelier/lib/cli/spec.mjs:91) ne cite que `status`, alors que `check-spec` et `sign` l'utilisent aussi.
+- Bilan de la revue : RD2, RD4, RD5, RD6 réglés ; aucun bloquant.
