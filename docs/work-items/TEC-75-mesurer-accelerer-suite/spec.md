@@ -11,6 +11,7 @@ signed_at: 2026-12-06
 rel_parent: EPIC-55
 rel_depends_on: TEC-72
 rel_origin: TEC-23/F1
+slice_tdd: no
 ---
 
 # TEC-75 Mesurer et accélérer la suite de tests
