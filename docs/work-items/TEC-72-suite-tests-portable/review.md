@@ -144,3 +144,20 @@ Traitement d'un point, la cellule commence par l'un de ces mots-clés : corrigé
 | RD14. L'attente du relevé (tant que `tests` n'apparaît pas) ne finit jamais sur une PR `DIRTY`, qui ne lance aucune CI | `docs/work-items/TEC-72-suite-tests-portable/decisions.md:76` | corrigé (356fec1) : `DIRTY` arrête tout de suite |
 
 - Bilan de la revue : RD11, RD12, RD13 vérifiés. Idée retenue sans identifiant : `git add` et `git commit --no-edit` pour conclure la fusion à l'étape 1 (ajoutés).
+
+## Revue 5 : tranche 4 : 2026-12-06
+- Commit revu : b52f1da
+- Base : 57ebbc3 (slice_base)
+- Corrections depuis la revue 4 : 356fec1 (RD14), ca1ef29 et b52f1da (review.md)
+
+### Bloquant
+| Point | Fichier | Traitement |
+|---|---|---|
+| Aucun | | |
+
+### À discuter
+| Point | Fichier | Traitement |
+|---|---|---|
+| Aucun | | |
+
+- Bilan de la revue : RD14 vérifié ; procédure de fin exécutable telle quelle ; AC-7 conforme, AC-4 et AC-5 à exécuter selon la procédure de `decisions.md`. Idées non retenues : préciser l'étape 1 quand la fusion réussit sans conflit ou en laisse d'autres (échecs visibles, état juste).
