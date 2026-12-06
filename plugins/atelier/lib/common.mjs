@@ -1,3 +1,4 @@
+throw new Error('TEC-72 failing trial');
 // Shared ground of atelier: configuration defaults, front matter, path rules, reading of git output.
 // Pure functions: no access to the disk, git or the environment.
 
