@@ -34,11 +34,15 @@ export function commandConventions([subcommand, ...values]) {
   const projectRoot = findProjectRoot()
   const config = requireConfig(projectRoot)
   if (subcommand === 'reserves-id' && (values.length === 1 || values.length === 2)) {
-    const template = templateOrFail(config, 'commitFormat')
+    const companion = config.mode === 'companion'
+    // commitFormat does not govern a companion: an invalid one must not fail the command.
+    const template = companion ? null : templateOrFail(config, 'commitFormat')
     const [id, branch = currentBranch(projectRoot)] = values
-    const reserved = reservesIdentifier(id, branch, template)
+    const reserved = reservesIdentifier(id, branch, template, companion)
     return console.log(reserved
-      ? `oui : next-id lit ${id.toUpperCase()} (branche ${branch} ou format de commit).`
+      ? companion
+        ? `oui : next-id lit ${id.toUpperCase()} dans le compagnon (dossiers, commits et branches du compagnon), quelles que soient les conventions du projet.`
+        : `oui : next-id lit ${id.toUpperCase()} (branche ${branch} ou format de commit).`
       : `non : next-id ne lira pas ${id.toUpperCase()} (ni la branche ${branch} ni le format de commit ne le portent).`)
   }
   if (subcommand === 'branch' && values.length === 3) {
@@ -74,6 +78,8 @@ function workItemCommits(projectRoot, workItem, baseRef, integration) {
   const log = git(projectRoot, ['log', '--first-parent', '--no-merges', '--reverse', '--format=%H%x00%h%x00%s', ...range])
   const commits = log ? log.split('\n').map((line) => { const [hash, short, subject] = line.split('\0'); return { hash, short, subject } }) : []
   const specPath = toProjectRelativePath(projectRoot, join(workItem.directory, FIXED_NAMES.spec))
+  // In companion mode the spec lies outside the project repository: the range stays that of the merge-base.
+  if (specPath === null) return commits
   const added = git(projectRoot, ['log', '--diff-filter=A', '--format=%H', `${from}..HEAD`, '--', specPath]).split('\n').filter(Boolean).pop()
   const start = commits.findIndex((commit) => commit.hash === added)
   return start >= 0 ? commits.slice(start) : commits

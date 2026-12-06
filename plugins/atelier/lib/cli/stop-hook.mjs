@@ -1,10 +1,10 @@
 // Stop hook (gate): reads the state of the working tree and runs the checks when needed.
 
-import { mkdirSync, writeFileSync } from 'node:fs'
-import { dirname } from 'node:path'
+import { writeFileSync } from 'node:fs'
 import { decideStop } from '../stop-hook.mjs'
 import { testDrivenPhase } from '../tdd.mjs'
 import { gateStatePath, readGateState, runChecks, workingTreeId } from './checks.mjs'
+import { ensureAtelierDirectory } from './companion.mjs'
 import { findProjectRoot, loadConfig, readStandardInput, uncommittedFiles, uncommittedPathsWithSources } from './common.mjs'
 import { activeWorkItem } from './identifiers.mjs'
 import { testFilesChangedSince } from './tdd.mjs'
@@ -31,7 +31,7 @@ function gate(projectRoot) {
   }
   const { branch, workItem } = activeWorkItem(projectRoot, config)
   const statePath = gateStatePath(projectRoot)
-  mkdirSync(dirname(statePath), { recursive: true })
+  ensureAtelierDirectory(projectRoot, config)
   const decision = decideStop({
     config,
     workItem,

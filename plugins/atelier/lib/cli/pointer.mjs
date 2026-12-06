@@ -2,7 +2,7 @@
 
 import { existsSync, readFileSync, readdirSync } from 'node:fs'
 import { join } from 'node:path'
-import { parseFrontMatter, FIXED_NAMES } from '../common.mjs'
+import { atelierRootOf, parseFrontMatter, FIXED_NAMES } from '../common.mjs'
 import { workItemIdFromDirectoryName } from '../identifiers.mjs'
 import { INVALID_ENTRIES, parsePointer } from '../pointer.mjs'
 
@@ -44,7 +44,7 @@ export function readPointer(projectRoot) {
 
 // Headers of the specs of the current tree (work item folders holding a spec), as [{ id, data, directory }].
 export function readSpecHeaders(projectRoot, config) {
-  const workItemsRoot = join(projectRoot, config.workItemsDir)
+  const workItemsRoot = join(atelierRootOf(projectRoot, config), config.workItemsDir)
   if (!existsSync(workItemsRoot)) {
     return []
   }

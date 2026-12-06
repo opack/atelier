@@ -7,7 +7,7 @@ import { adrCloseProblems } from '../adr.mjs'
 import { closeProblems, isReviewExempt, isSpike, setStatusRefusal, spikeDeliveryProblems } from '../close.mjs'
 import { reportCloseProblems } from '../follow-ups.mjs'
 import { hasIntegrationBranch } from '../integration.mjs'
-import { toProjectRelativePath, FIXED_NAMES } from '../common.mjs'
+import { atelierRootOf, toProjectRelativePath, FIXED_NAMES } from '../common.mjs'
 import { VOCABULARY } from '../vocabulary.mjs'
 import { childrenOf, openChildren } from '../relations.mjs'
 import { reviewCodeFiles } from '../review.mjs'
@@ -19,7 +19,7 @@ import { defaultBranchOf, netDiffOf } from './integration.mjs'
 import { readSpecHeaders } from './pointer.mjs'
 import { workItemIndex, isEpic, needsIndex } from './relations.mjs'
 import { reviewFacts } from './review.mjs'
-import { updateSpec } from './spec.mjs'
+import { shownSpecPath, updateSpec } from './spec.mjs'
 
 // ---------- Close commands ----------
 
@@ -59,16 +59,17 @@ function closeCheckProblems(projectRoot, config, workItem) {
   let uncommittedCode = []
   let uncommittedError = null
   let reviewUncommitted = false
-  const reviewPath = workItemFilePath(projectRoot, workItem, FIXED_NAMES.review)
+  // review.md and the report live in the repository of the documents, the code in the code repository.
+  const atelierRoot = atelierRootOf(projectRoot, config)
+  const reviewPath = workItemFilePath(atelierRoot, workItem, FIXED_NAMES.review)
   try {
-    const uncommitted = uncommittedFiles(projectRoot)
-    uncommittedCode = reviewCodeFiles(uncommitted, config)
-    reviewUncommitted = uncommitted.some((file) => samePath(config, file, reviewPath))
+    uncommittedCode = reviewCodeFiles(uncommittedFiles(projectRoot), config)
+    reviewUncommitted = uncommittedFiles(atelierRoot).some((file) => samePath(config, file, reviewPath))
   } catch (error) {
     uncommittedError = error.message
   }
   const index = needsIndex(workItem) ? workItemIndex(projectRoot, config) : null
-  const reportPath = workItemFilePath(projectRoot, workItem, FIXED_NAMES.report)
+  const reportPath = join(workItem.directory, FIXED_NAMES.report)
   // The working copy of the report, not its committed version.
   const reportProblems = reportCloseProblems(existsSync(reportPath) ? readFileSync(reportPath, 'utf8') : null)
     .map((problem) => `${FIXED_NAMES.report} : ${problem}`)
@@ -146,7 +147,7 @@ export function commandSetStatus([status]) {
   const open = status === 'abandoned' && isEpic(workItem) ? openChildren(workItemIndex(projectRoot, config), workItem.id) : []
   const values = status === 'done' ? { status, done_at: today() } : { status }
   const { specPath } = updateSpec(projectRoot, config, values)
-  console.log(toProjectRelativePath(projectRoot, specPath))
+  console.log(shownSpecPath(projectRoot, config, specPath))
   if (open.length) {
     const lines = open.map((child) => `- ${child.id} (${child.status ?? `sur ${child.branches.join(', ')}`})`)
     console.log(`Enfants encore ouverts de ${workItem.id}, à clore ou abandonner un par un :\n${lines.join('\n')}`)

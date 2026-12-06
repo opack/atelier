@@ -113,3 +113,8 @@ function phaseStep(workItem, review = 'none', implemented = false) {
   }
   return `${build} ; ensuite faire relire : /atelier:review`
 }
+
+// Next step when the companion repository of the project is unusable (see decideRoots).
+export function companionProblemStep() {
+  return 'Compagnon inutilisable : le corriger ou le configurer : /atelier:init'
+}

@@ -7,7 +7,9 @@ argument-hint: "[type] [titre, description, lien Notion ou Sentry]"
 
 > La commande `atelier` est fournie par le plugin. Si elle est introuvable, utilise `node "${CLAUDE_PLUGIN_ROOT}/bin/atelier"`.
 >
-> Sujets de commit : `atelier conventions commit <prefix> <scope> <ID> '<description>'` les construit selon la convention du projet (`commitFormat`) ; ne compose jamais un sujet toi-même. Passe-le à git par l'entrée standard, sans interprétation par le shell : `atelier conventions commit … | git commit -F -`, la description entre apostrophes (une apostrophe s'y écrit `'\''`). Si la commande sort en erreur, git n'enregistre rien (message vide) : rapporte son message. Les commits de documents prennent le prefix `docs` et le scope `work-items`.
+> `<dossier du chantier>` : le `workItem.directory` (chemin absolu) de `atelier status --json`, jamais un chemin relatif au dossier courant ; `<atelierRoot>` : son `atelierRoot`. Pour un chantier neuf (`/atelier:new`) : `<workItemsDirectory>/<ID>-<slug>`, `workItemsDirectory` étant lu dans `atelier status --json`. Cite toujours ces chemins entre guillemets doubles dans les commandes.
+>
+> Sujets de commit de code : `atelier conventions commit <prefix> <scope> <ID> '<description>'` les construit selon la convention du projet (`commitFormat`) ; ne compose jamais un sujet toi-même. Passe-le à git par l'entrée standard, sans interprétation par le shell : `atelier conventions commit … | git commit -F -`, la description entre apostrophes (une apostrophe s'y écrit `'\''`). Si la commande sort en erreur, git n'enregistre rien (message vide) : rapporte son message. Les documents d'un chantier ne se commitent jamais ainsi : `atelier commit-docs <ID> '<description>' "<fichier du chantier>"…` construit le sujet, commite les seuls fichiers nommés (chemins complets, au dossier du chantier ou à celui des ADR) là où ils vivent (projet ou compagnon) et, en compagnon, les pousse ; rapporte son message s'il sort en erreur.
 
 Arguments reçus : `$ARGUMENTS`
 
@@ -34,10 +36,10 @@ Déduis le type des arguments s'il est donné ou évident, sinon demande-le :
 
 ## 3. Identifiant, branche, dossier
 
-1. Si l'utilisateur a fourni un identifiant, utilise-le. Sinon, récupère d'abord le remote pour voir les identifiants déjà pris ailleurs : `git fetch --quiet <remote>`, puis `atelier next-id <TYPE>`. Si le fetch échoue, signale-le (l'identifiant peut entrer en collision avec un chantier non récupéré) sans bloquer.
+1. Si l'utilisateur a fourni un identifiant, utilise-le. Sinon, récupère d'abord le remote pour voir les identifiants déjà pris ailleurs : `git fetch --quiet <remote>`, puis `atelier next-id <TYPE>`. **En compagnon**, `next-id` ne lit que le compagnon : récupère le remote du compagnon, `git -C "<atelierRoot>" fetch --quiet <remote>` (remote choisi comme ci-dessous, mais dans le compagnon), jamais celui du projet. Si le fetch échoue, signale-le (l'identifiant peut entrer en collision avec un chantier non récupéré) sans bloquer.
    - **Remote** (ici et en §7) : celui de la branche de suivi de la branche courante, sinon `origin`, sinon le seul remote existant. S'il y en a plusieurs sans qu'aucune de ces règles ne tranche, demande. Sans remote : ni fetch ni push.
 2. Slug : 2 à 5 mots du titre, en minuscules, sans accents, séparés par des tirets.
-3. Branche. **Parent d'abord** : avant de créer la branche, cherche les EPIC à branche d'intégration ouverts : les branches `epic/*` (`git branch -a --list '*epic/*'`), dont la spec (`git show <branche>:<dossier des chantiers>/<ID>-<slug>/spec.md`) porte `integration_branch: yes` et un statut ni `done` ni `abandoned`. S'il y en a un et que le parent n'est pas déjà donné, **demande** si le chantier se rattache à lui (ou à un EPIC enfant de celui-ci) ; le parent retenu s'écrit en `rel_parent` dans la spec (étape 5). Pour un chantier qui a un parent, le point de départ est la sortie de `atelier base --parent <ID du parent>` : la branche d'intégration de l'EPIC à branche d'intégration le plus proche en remontant les parents, sinon la branche par défaut ; présente à l'utilisateur un éventuel avertissement de la commande (parent introuvable, cycle). Quand c'est une branche d'intégration, fais le `git fetch <remote>` du 1. même si l'identifiant est fourni, puis pars de la plus avancée entre la branche locale et `<remote>/<branche>` (celle qui contient l'autre, ou la seule qui existe) ; si elles ont divergé, arrête-toi et demande de synchroniser la branche (sur elle : `git merge --no-edit <remote>/<branche>`, puis `git push` ; jamais `git pull`, qui rebase avec `pull.rebase=true`).
+3. Branche. **Parent d'abord** : avant de créer la branche, cherche les EPIC à branche d'intégration ouverts : les branches `epic/*` (`git branch -a --list '*epic/*'`), dont la spec (`git show <branche>:<dossier des chantiers>/<ID>-<slug>/spec.md`, où `<dossier des chantiers>` est le chemin du dossier des chantiers **relatif à la racine du dépôt qui les porte** : `workItemsDir` de `.claude/atelier.json` (par défaut `docs/work-items`), jamais le chemin absolu) porte `integration_branch: yes` et un statut ni `done` ni `abandoned`. **En compagnon**, les specs ne sont jamais sur les branches du projet et le compagnon n'a qu'une branche : ne lance pas ce `git show` ; lis les `spec.md` des dossiers `<ID>-<slug>` de `workItemsDirectory` (chemin absolu, dans le compagnon) et retiens les EPIC avec `integration_branch: yes` et un statut ni `done` ni `abandoned`. S'il y en a un et que le parent n'est pas déjà donné, **demande** si le chantier se rattache à lui (ou à un EPIC enfant de celui-ci) ; le parent retenu s'écrit en `rel_parent` dans la spec (étape 5). Pour un chantier qui a un parent, le point de départ est la sortie de `atelier base --parent <ID du parent>` : la branche d'intégration de l'EPIC à branche d'intégration le plus proche en remontant les parents, sinon la branche par défaut ; présente à l'utilisateur un éventuel avertissement de la commande (parent introuvable, cycle). Quand c'est une branche d'intégration, fais le `git fetch <remote>` du 1. même si l'identifiant est fourni (ici le fetch vise toujours le remote du projet, en compagnon aussi : la branche d'intégration vit dans le projet), puis pars de la plus avancée entre la branche locale et `<remote>/<branche>` (celle qui contient l'autre, ou la seule qui existe) ; si elles ont divergé, arrête-toi et demande de synchroniser la branche (sur elle : `git merge --no-edit <remote>/<branche>`, puis `git push` ; jamais `git pull`, qui rebase avec `pull.rebase=true`).
 
    Puis choisis la branche. Son nom est la sortie de `atelier conventions branch <TYPE> <ID> <slug>`, construite selon la convention du projet (`branchFormat`) : ne le compose jamais toi-même. `conventions.branch` de `atelier status --json` dit seulement s'il y a une convention de branche (un modèle) ou non (`null`) ; tout autre texte est le message d'un modèle refusé : arrête-toi et rapporte-le, sans le lire comme un modèle.
    - **Sur la branche par défaut** : crée la branche, jamais de brouillon sur la branche par défaut. Sans convention de branche (`null` : `conventions branch` sort en erreur), demande un nom à l'utilisateur.
@@ -46,7 +48,7 @@ Déduis le type des arguments s'il est donné ou évident, sinon demande-le :
    Pour créer : `git switch --no-track -c <nom> <point de départ>`, le point de départ étant la branche par défaut à jour sans parent. `--no-track` est indispensable : partie de `<remote>/<branche par défaut>`, la branche la suivrait sinon, et le push du §7 enverrait le brouillon sur la branche par défaut.
 
    **Branche courante gardée** et point de départ qui est une branche d'intégration : fusionne-la dans la branche courante (`git merge --no-edit <référence choisie ci-dessus>`) avant le commit du brouillon, pour que l'enfant parte bien d'elle.
-4. Dossier : `docs/work-items/<ID>-<slug>/` (ou le `workItemsDir` de la configuration).
+4. Dossier : `<workItemsDirectory>/<ID>-<slug>/` (`workItemsDirectory` lu dans `atelier status --json`).
 5. Spec : `atelier template spec-<type en minuscules>` ; remplace `{{ID}}`, `{{TITLE}}`, `{{DATE}}` (AAAA-MM-JJ) et écris `spec.md`.
 6. **Rattacher** : une fois la spec écrite, lance `atelier use <ID>` : il rattache le chantier à la branche courante (pointeur local et `branch:` dans la spec). Si `use` refuse, arrête-toi et rapporte le message. Rapporte aussi ses avertissements. La spec est commitée et poussée au §7 (`branch:` y est déjà écrit) ; sur une branche imposée, un conteneur éphémère perd ce qui n'est pas poussé : chaque retouche de la spec est commitée et poussée après le §7.
 
@@ -104,25 +106,23 @@ Enregistre la réponse : `atelier set-tdd yes` ou `atelier set-tdd no [raison]`.
 
 ## 6. Vérifier
 
-Lance `atelier check-spec docs/work-items/<ID>-<slug>/spec.md`. Il vérifie aussi les relations (identifiants connus dans les branches, parent unique et EPIC non clos, ni auto-référence ni cycle). Tant qu'il reste des points, traite-les avec l'utilisateur ou note ceux qu'il choisit de laisser pour plus tard.
+Lance `atelier check-spec "<workItemsDirectory>/<ID>-<slug>/spec.md"`. Il vérifie aussi les relations (identifiants connus dans les branches, parent unique et EPIC non clos, ni auto-référence ni cycle). Tant qu'il reste des points, traite-les avec l'utilisateur ou note ceux qu'il choisit de laisser pour plus tard.
 
 ## 7. Fin
 
 Commite la spec seule (avec l'ADR du cadrage s'il y en a un : second bloc ci-dessous, à la place du premier), même en brouillon (si tout est déjà commité et poussé, il n'y a rien à faire), avec la description `spec draft` :
 
 ```
-git add <dossier du chantier>/spec.md
-atelier conventions commit docs work-items <ID> 'spec draft' | git commit -F - -- <dossier du chantier>/spec.md
+atelier commit-docs <ID> 'spec draft' "<dossier du chantier>/spec.md"
 ```
 
-Le `--` limite le commit à la spec, même si d'autres fichiers étaient déjà dans l'index.
-
-Si le cadrage a créé un ADR proposé (dossier `adr/` du chantier) et son entrée de `decisions.md`, ils sont commités et poussés avec la spec, dans le même commit `spec draft` :
+Si le cadrage a créé un ADR proposé (dossier `adr/` du chantier) et son entrée de `decisions.md`, ils sont commités (et poussés) avec la spec, dans le même commit `spec draft` :
 
 ```
-git add <dossier du chantier>/spec.md <dossier du chantier>/adr <dossier du chantier>/decisions.md
-atelier conventions commit docs work-items <ID> 'spec draft' | git commit -F - -- <dossier du chantier>/spec.md <dossier du chantier>/adr <dossier du chantier>/decisions.md
+atelier commit-docs <ID> 'spec draft' "<dossier du chantier>/spec.md" "<dossier du chantier>/adr" "<dossier du chantier>/decisions.md"
 ```
+
+**En compagnon** (`mode` vaut `companion` dans `atelier status --json`) : ne pousse rien dans le projet. Le push du compagnon, fait par `atelier commit-docs`, réserve l'identifiant (`atelier conventions reserves-id` répond oui) ; la branche du projet, créée ou gardée comme ci-dessus, reste locale. Si `atelier commit-docs` avertit que rien n'a été poussé (HEAD détaché, plusieurs remotes, push refusé ou expiré), dis-le à l'utilisateur : l'identifiant n'est réservé, et les documents sauvegardés, qu'une fois le compagnon poussé. Sans remote dans le compagnon (`git -C "<atelierRoot>" remote` ne sort rien), `commit-docs` ne pousse rien et ne dit rien : préviens l'utilisateur que les documents ne sont sauvegardés que localement. Saute le push décrit ci-dessous et passe à l'indication de `/atelier:sign`.
 
 Puis pousse-le, sauf si l'utilisateur le refuse explicitement : ce commit, visible de tous après un `git fetch`, **réserve l'identifiant** quand sa branche ou son sujet le porte d'une façon que `atelier next-id` lit. Demande-le à `atelier conventions reserves-id <ID>` : sur « non » (ni la branche ni la convention de commit ne portent l'identifiant), préviens l'utilisateur que le push ne réserve pas l'identifiant : seul le dossier du chantier, une fois fusionné, le fera, et un chantier ouvert ailleurs d'ici là peut prendre le même.
 - Si la branche courante suit une branche distante **autre que la branche par défaut** (par exemple une branche imposée par l'environnement) : `git push <remote> HEAD:<nom distant>`, où `<nom distant>` est `git config branch.<branche>.merge` sans `refs/heads/` (jamais la sortie de `@{u}`, préfixée par le remote : elle créerait une branche distante `origin/…`). Garde cette forme explicite : un `git push` nu est refusé quand les noms local et distant diffèrent.

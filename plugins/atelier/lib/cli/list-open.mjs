@@ -3,6 +3,7 @@
 import { spawn } from 'node:child_process'
 import { shownVersions } from '../list-versions.mjs'
 import { explorerFor, locateError, openUsage, parseOpenArgument } from '../list-open.mjs'
+import { atelierRootOf } from '../common.mjs'
 import { findProjectRoot, requireConfig } from './common.mjs'
 import { currentBranch } from './identifiers.mjs'
 import { workItemIndex } from './relations.mjs'
@@ -20,7 +21,7 @@ function resolveDirectory(command, argumentList) {
   }
   const projectRoot = findProjectRoot()
   const config = requireConfig(projectRoot)
-  const branch = currentBranch(projectRoot)
+  const branch = currentBranch(atelierRootOf(projectRoot, config))
   const index = workItemIndex(projectRoot, config, branch)
   const entry = index.get(id)
   const directories = entry?.hereDirectories ?? []

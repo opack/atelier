@@ -1,6 +1,6 @@
 // Test commands: freeze-tests, reopen-tests, set-tdd, tests-changed, and the test files changed in git.
 
-import { matchesAny, FIXED_NAMES } from '../common.mjs'
+import { atelierRootOf, matchesAny, FIXED_NAMES } from '../common.mjs'
 import { parseAmendments } from '../spec.mjs'
 import {
   FREEZE_WITHOUT_TEST_MESSAGE,
@@ -166,10 +166,11 @@ export function commandFreezeTests() {
 
 // Whether a slice of the work item froze tests: a non-empty `tests_commit` in a committed
 // version of the spec.
-function testsFrozenBefore(projectRoot, workItem) {
+function testsFrozenBefore(projectRoot, config, workItem) {
   try {
-    const specPath = workItemFilePath(projectRoot, workItem, FIXED_NAMES.spec)
-    return git(projectRoot, ['log', '--format=%h', '-G', '^tests_commit: *[0-9a-f]', '--', specPath]) !== ''
+    const atelierRoot = atelierRootOf(projectRoot, config)
+    const specPath = workItemFilePath(atelierRoot, workItem, FIXED_NAMES.spec)
+    return git(atelierRoot, ['log', '--format=%h', '-G', '^tests_commit: *[0-9a-f]', '--', specPath]) !== ''
   } catch {
     return false
   }
@@ -184,7 +185,7 @@ export function commandReopenTests(reasonWords) {
   const projectRoot = findProjectRoot()
   const config = requireConfig(projectRoot)
   const workItem = requireActiveWorkItem(projectRoot, config)
-  const refusal = reopenTestsRefusal(workItem, { frozenBefore: testsFrozenBefore(projectRoot, workItem) })
+  const refusal = reopenTestsRefusal(workItem, { frozenBefore: testsFrozenBefore(projectRoot, config, workItem) })
   if (refusal) {
     console.error(`Réouverture refusée : ${refusal}`)
     process.exit(2)

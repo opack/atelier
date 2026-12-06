@@ -3,6 +3,8 @@ import { writeFileSync } from 'node:fs'
 import { join } from 'node:path'
 import { describe, it } from 'node:test'
 import { template, makeRepository, atelierRun } from './helpers.mjs'
+import { existsSync } from 'node:fs'
+import { clientWithDecoys, companionRepository, configDirectory, inClient, writeRegistry } from './helpers-companion.mjs'
 
 // The « Process (atelier) » section of CLAUDE.md: its template, `atelier check-process`, and the
 // section rendered from the configuration by `atelier template process` (FEAT-47: work items
@@ -166,6 +168,18 @@ describe('process section rendered from the declared conventions', () => {
     const result = atelierRun(directory, 'check-process')
     assert.equal(result.status, 1, result.output)
     assert.match(result.output, /commitFormat/)
+  })
+})
+
+describe('check-process in a companion', () => {
+  it('sort en erreur avec un message, sans CLAUDE.md à vérifier [FEAT-52 AC-20]', () => {
+    const configDir = configDirectory()
+    const project = clientWithDecoys()
+    writeRegistry(configDir, { 'github.com/client/app': companionRepository() })
+    const result = inClient(project, configDir, 'check-process')
+    assert.equal(result.status, 1, result.output)
+    assert.match(result.stderr, /compagnon/)
+    assert.equal(existsSync(join(project, 'CLAUDE.md')), false)
   })
 })
 
