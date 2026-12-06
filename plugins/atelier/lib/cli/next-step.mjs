@@ -8,7 +8,7 @@ import { companionFolderNotice, copyNotice, copyState, excludesAtelier, ignoredC
 import { excludeFilePath, localSettingsVersioned } from './companion.mjs'
 import { comparablePath, registeredAsCompanion } from './companion-roots.mjs'
 import { conventionsOf } from '../conventions.mjs'
-import { codeCommittedMatters, companionProblemStep, nextStep } from '../next-step.mjs'
+import { codeCommittedMatters, companionProblemStep, nextAction, nextStep } from '../next-step.mjs'
 import { isOnBranch, unattachedWorkItems } from '../pointer.mjs'
 import { sliceLabel, sliceState } from '../slices.mjs'
 import { checkSpecParts, resolveSupervision, supervisionLabel } from '../spec.mjs'
@@ -68,7 +68,8 @@ function printCompanionProblem(projectRoot, roots, options) {
     ignoredCompanion: null,
     branch: gitOutput(projectRoot, ['rev-parse', '--abbrev-ref', 'HEAD']),
     workItem: null,
-    nextStep: companionProblemStep(),
+    nextStep: companionProblemStep().step,
+    nextCommand: companionProblemStep().command,
   }
   if (options.includes('--json')) {
     console.log(JSON.stringify(summary, null, 2))
@@ -119,6 +120,7 @@ export function commandStatus(options) {
     console.error(base.warning)
   }
   const codeCommitted = codeCommittedFact(projectRoot, config, workItem, review.reviewState, index)
+  const next = nextAction(workItem, review.reviewState, relations?.children, codeCommitted, candidates, branch)
   const summary = {
     installed: true,
     mode: roots.mode,
@@ -154,7 +156,8 @@ export function commandStatus(options) {
         }
       : null,
     bypass,
-    nextStep: nextStep(workItem, review.reviewState, relations?.children, codeCommitted, candidates, branch),
+    nextStep: next.step,
+    nextCommand: next.command,
   }
   if (options.includes('--json')) {
     console.log(JSON.stringify(summary, null, 2))
@@ -247,7 +250,7 @@ export function hookSessionStart() {
   const folderKeys = registeredAsCompanion(projectRoot)
   const notices = folderKeys.length > 0 ? [companionFolderNotice(folderKeys)] : []
   if (roots.problem) {
-    notices.push(`${roots.problem}\nProchaine étape : ${companionProblemStep()}`)
+    notices.push(`${roots.problem}\nProchaine étape : ${companionProblemStep().step}`)
   }
   if (!config) {
     if (notices.length > 0) console.log(notices.join('\n'))
