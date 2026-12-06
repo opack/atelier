@@ -94,3 +94,4 @@ Questions si manquant : qui peut lire / écrire quoi, et où l'autorisation est-
 ## Amendements
 <!-- Après signature : une entrée datée par modification de la spec (date, quoi, pourquoi). -->
 - 2026-12-06 : place de `supervisionProblem` (`workItem.supervisionProblem`) et de `nextCommand` (premier niveau, à côté de `nextStep`) ; affichage d'une spec valide avec une configuration invalide ; `supervisionProblem` d'un EPIC et d'un chantier sans spec avec une configuration invalide (§2 « Voir », AC-2, AC-3, AC-4, AC-6). Pourquoi : manques relevés à la conception (`/atelier:plan`), la forme de `status --json` doit être fixée avant l'écriture des tests.
+- 2026-12-06 : tests rouverts (gel quitté : d33623eb776309c79826ff0309e800ccfe73753a) : extension ciblée de deux assertions figées de band.test.mjs [FEAT-44 AC-1, FEAT-65 AC-1] au segment de supervision (décision du 2026-12-06)
