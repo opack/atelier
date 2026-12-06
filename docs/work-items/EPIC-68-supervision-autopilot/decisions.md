@@ -28,3 +28,8 @@ Une décision qui dépasse le chantier (choix de lib, convention, architecture) 
 - Contexte : le dossier de décisions doit distinguer les décisions de l'IA des entrées qui portent un accord humain ; le §4 ne définissait le marqueur que pour `review.md`. Ajouté à la spec par amendement.
 - Écarté : laisser le lot 4 le trancher, parce que le lot 2 écrit déjà des décisions de l'IA ; le marqueur dans le corps de l'entrée, parce que le titre est la ligne la plus simple à lire pour le code.
 - Conséquence : `## AAAA-MM-JJ (Claude) : …`, terme dans `VOCABULARY`, à poser au lot 2.
+
+## 2026-12-06 : le retrait d'une preuve ponctuelle nommée au plan est déjà tranché
+- Contexte : EPIC-55 (règle des tests de chantier, AC-4 à AC-6) fait retirer, avant la revue de la dernière tranche, une preuve ponctuelle nommée au plan ou à la spec ; en TDD, ce retrait passe par la réouverture des tests. Or la relecture des tests à la réouverture (SB2) cherche les assertions perdues, et les niveaux `light` et `minimal` font du retrait d'une assertion figée un arrêt ou une décision.
+- Écarté : traiter ce retrait comme une assertion perdue ou une décision nouvelle, parce qu'il est décidé d'avance par le plan validé.
+- Conséquence : les lots d'EPIC-68 qui touchent la réouverture, le relecteur de tests ou la table « qui décide quoi » ne signalent ni ne font décider le retrait d'une preuve nommée au plan ou à la spec ; tout agent d'écriture des tests créé par EPIC-68 applique la règle d'EPIC-55 (son AC-6).
