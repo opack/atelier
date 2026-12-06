@@ -181,3 +181,31 @@ describe('supervision field of the spec templates', () => {
     }
   })
 })
+
+describe('supervision problems reported apart', () => {
+  it('le champ supervision des templates de spec est vide [FEAT-74 AC-8]', () => {
+    const directory = fileURLToPath(new URL('../templates/', import.meta.url))
+    for (const name of readdirSync(directory).filter((candidate) => /^spec-.+\.md$/.test(candidate) && candidate !== 'spec-epic.md')) {
+      const { data } = parseFrontMatter(readFileSync(join(directory, name), 'utf8'))
+      assert.equal(data.supervision, '', name)
+    }
+  })
+
+  it('check-spec donne le problème de la spec et celui de la configuration en deux points séparés [FEAT-74 AC-3]', () => {
+    const { status, output } = checkSpecWith({ id: 'TEC-30', relations: { supervision: 'Light' } }, { supervision: 1 })
+    assert.equal(status, 2, output)
+    const lines = output.split(/\r?\n/)
+    assert.ok(lines.some((line) => line.includes('Light') && !line.includes('atelier.json')), output)
+    assert.ok(lines.some((line) => line.includes('atelier.json') && !line.includes('Light')), output)
+  })
+
+  it('sign refuse une configuration invalide sans la dire spec incomplète [FEAT-74 AC-3]', () => {
+    const directory = makeWorkItemsRepository({ branches: { 'tec/TEC-40-x': [{ id: 'TEC-40', status: 'draft' }] }, checkout: 'tec/TEC-40-x' })
+    writeConfig(directory, { supervision: 'max' })
+    const { status, output } = atelierRun(directory, 'sign')
+    assert.notEqual(status, 0, output)
+    assertLine(output, [/atelier\.json/, ...ALLOWED])
+    assert.doesNotMatch(output, /Spec incomplète/)
+    assert.equal(specData(directory, 'TEC-40').status, 'draft')
+  })
+})
