@@ -2,7 +2,6 @@
 // Pure functions: no access to the disk, git or the environment.
 
 import { DEFAULT_CONFIG, WORK_ITEM_TYPES, escapeRegExp, normalize, parseFrontMatter } from './common.mjs'
-import { configFile } from './companion.mjs'
 import { integrationOptionProblems } from './integration.mjs'
 import { CRITERION_EXAMPLE, CRITERION_ID } from './criteria.mjs'
 import { VOCABULARY } from './vocabulary.mjs'
@@ -145,7 +144,7 @@ export function supervisionLabel({ supervision, supervisionProblem, type }) {
 
 // The problems of a spec text: { problems, configProblem }. The configuration problem (`configLabel`
 // names the file) is kept apart from the gaps of the spec, which are `problems`.
-export function checkSpecParts(text, config = DEFAULT_CONFIG, configLabel = configFile(config?.atelierRoot ?? '.')) {
+export function checkSpecParts(text, config = DEFAULT_CONFIG, configLabel) {
   const problems = []
   const { data, body } = parseFrontMatter(text)
   for (const key of ['id', 'type', 'title']) {
@@ -197,8 +196,8 @@ export function checkSpecParts(text, config = DEFAULT_CONFIG, configLabel = conf
 }
 
 // All the problems of a spec text, the configuration problem last.
-export function checkSpec(text, config = DEFAULT_CONFIG, configLabel) {
-  const { problems, configProblem } = checkSpecParts(text, config, configLabel)
+export function checkSpec(text, config = DEFAULT_CONFIG) {
+  const { problems, configProblem } = checkSpecParts(text, config)
   return configProblem ? [...problems, configProblem] : problems
 }
 

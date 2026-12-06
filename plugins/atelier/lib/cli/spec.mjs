@@ -77,7 +77,7 @@ export function commandSign() {
     process.exit(2)
   }
   const { data } = parseFrontMatter(text)
-  const { supervision } = resolveSupervision(data, config, configFile(atelierRootOf(projectRoot, config)))
+  const { supervision } = resolveSupervision(data, config)
   const { specPath } = updateSpec(projectRoot, config, {
     // The level is fixed at signature: written in an empty or absent field, a declared one stays.
     ...(supervision && !data.supervision ? { supervision } : {}),
