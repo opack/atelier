@@ -127,3 +127,20 @@ Traitement d'un point, la cellule commence par l'un de ces mots-clés : corrigé
 | RD13. La relecture n'attend pas que `tests` apparaisse : une lecture trop tôt arrête à tort | `docs/work-items/TEC-72-suite-tests-portable/decisions.md:76` | corrigé (54ed7d1) : relu tant que `tests` n'y figure pas |
 
 - Bilan de la revue : RD9 et RD10 vérifiés ; `origin/main` (301acef) toujours ancêtre de HEAD. Idée retenue sans identifiant : modification et commit de la casse dans le même appel bash (ajoutée à l'étape 2).
+
+## Revue 4 : tranche 4 : 2026-12-06
+- Commit revu : 3bf5b23
+- Base : 57ebbc3 (slice_base)
+- Corrections depuis la revue 3 : 54ed7d1 (RD11, RD12, RD13), 3bf5b23 (review.md)
+
+### Bloquant
+| Point | Fichier | Traitement |
+|---|---|---|
+| Aucun | | |
+
+### À discuter
+| Point | Fichier | Traitement |
+|---|---|---|
+| RD14. L'attente du relevé (tant que `tests` n'apparaît pas) ne finit jamais sur une PR `DIRTY`, qui ne lance aucune CI | `docs/work-items/TEC-72-suite-tests-portable/decisions.md:76` | corrigé (3bf5b23) : `DIRTY` arrête tout de suite |
+
+- Bilan de la revue : RD11, RD12, RD13 vérifiés. Idée retenue sans identifiant : `git add` et `git commit --no-edit` pour conclure la fusion à l'étape 1 (ajoutés).
