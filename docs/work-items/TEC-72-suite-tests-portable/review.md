@@ -141,6 +141,6 @@ Traitement d'un point, la cellule commence par l'un de ces mots-clés : corrigé
 ### À discuter
 | Point | Fichier | Traitement |
 |---|---|---|
-| RD14. L'attente du relevé (tant que `tests` n'apparaît pas) ne finit jamais sur une PR `DIRTY`, qui ne lance aucune CI | `docs/work-items/TEC-72-suite-tests-portable/decisions.md:76` | corrigé (3bf5b23) : `DIRTY` arrête tout de suite |
+| RD14. L'attente du relevé (tant que `tests` n'apparaît pas) ne finit jamais sur une PR `DIRTY`, qui ne lance aucune CI | `docs/work-items/TEC-72-suite-tests-portable/decisions.md:76` | corrigé (356fec1) : `DIRTY` arrête tout de suite |
 
 - Bilan de la revue : RD11, RD12, RD13 vérifiés. Idée retenue sans identifiant : `git add` et `git commit --no-edit` pour conclure la fusion à l'étape 1 (ajoutés).
