@@ -34,3 +34,8 @@
 - Contexte : la liste des variables retirées (spec §3) garde toute autre `GIT_*`. Certaines changent ce que git produit : `GIT_DEFAULT_HASH=sha256` (hashs de 64 caractères, `companion-flow.test.mjs` en attend 40), `GIT_DEFAULT_REF_FORMAT`, `GIT_CEILING_DIRECTORIES`, et `GIT_AUTHOR_*` / `GIT_COMMITTER_*`, que git passe à ses hooks de commit.
 - Écarté : les ajouter à la liste, parce qu'aucun cas réel ne les pose (ni ce dépôt, ni la CI, et `npm test` ne tourne dans aucun hook git) et que la correction coûte un amendement et un nouveau cycle de tests figés.
 - Conséquence : un échec dû à l'une d'elles est bruyant (test en échec, pas de résultat faux). Le jour où `npm test` tourne dans un hook git ou sur une machine qui en pose une, elle rejoint la liste, avec amendement et test.
+
+## 2026-12-06 : shell par défaut pour les étapes de la matrice, bash pour le seul agrégateur (tranche 3)
+- Contexte : sous `windows-latest`, le shell par défaut des étapes `run` est pwsh. Le script `test` ne dépend pas du shell : Node ≥ 21 développe lui-même le glob `*.test.mjs`.
+- Écarté : `shell: bash` sur toute la matrice. Il masquerait une casse de `npm test` sous le shell que les utilisateurs Windows ont réellement.
+- Conséquence : le job `tests` pose `shell: bash` pour son `test "…" = success`. Les étapes de `suite` gardent le shell par défaut de chaque plateforme.
