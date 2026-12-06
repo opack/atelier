@@ -55,3 +55,20 @@ Traitement d'un point, la cellule commence par l'un de ces mots-clés : corrigé
 | RD5. Pas de `concurrency` : un nouveau push n'annule pas les runs précédents | `.github/workflows/tests.yml:1-10` | exception acceptée (Opack) : hors spec, aucun échec réel, dépôt public (minutes gratuites) ; à rouvrir si la file Windows devient gênante |
 
 - Bilan de la revue : AC-6 conforme ; `tests.yml` conforme à la spec ; jobs ubuntu verts sur la PR #61, jobs windows en cours.
+
+## Revue 2 : tranche 3 : 2026-12-06
+- Commit revu : 57ebbc3
+- Base : 66d2d9a (slice_base)
+- Corrections depuis la revue 1 : 0ab35b8 (RD3, RD4), 57ebbc3 (decisions.md)
+
+### Bloquant
+| Point | Fichier | Traitement |
+|---|---|---|
+| Aucun | | |
+
+### À discuter
+| Point | Fichier | Traitement |
+|---|---|---|
+| Aucun | | |
+
+- Bilan de la revue : RD3 et RD4 vérifiés ; CI de la PR #61 verte sur 57ebbc3 (4 jobs `suite` et `tests`, aucune annotation de dépréciation) : AC-4 (partie workflow) et AC-6 conformes. Aucun échec révélé par la CI : la tranche 4 n'a rien à corriger.
