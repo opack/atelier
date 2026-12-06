@@ -62,3 +62,39 @@ Traitement d'un point, la cellule commence par l'un de ces mots-clés : corrigé
 
 - Idée (non retenue) : le commentaire de `configFileLabel` (plugins/atelier/lib/cli/spec.mjs:91) ne cite que `status`, alors que `check-spec` et `sign` l'utilisent aussi.
 - Bilan de la revue : RD2, RD4, RD5, RD6 réglés ; aucun bloquant.
+
+## Revue 1 : tranche 3 : 2026-12-07
+- Commit revu : 890d046
+- Base : e983ada
+
+### Bloquant
+| Point | Fichier | Traitement |
+|---|---|---|
+| Aucun | | |
+
+### À discuter
+| Point | Fichier | Traitement |
+|---|---|---|
+| RD9. La description des paramètres reste sur `nextStep(...args)`, qui n'a plus de signature | plugins/atelier/lib/next-step.mjs:35 | corrigé (d50de7d) : `nextAction` sous le bloc des paramètres, `nextStep` en renvoi |
+| RD10. `STEP_COMMANDS` est exporté sans importeur | plugins/atelier/lib/next-step.mjs:15 | corrigé (bbe70e4) : `export` retiré |
+| RD11. `companionProblemStep()` est appelé deux fois pour un seul objet | plugins/atelier/lib/cli/next-step.mjs:71 | corrigé (3ed60d3) : calculé une fois |
+| RD12. Un projet non initialisé (`{ installed: false }`) n'expose ni `nextStep` ni `nextCommand` | plugins/atelier/lib/cli/next-step.mjs:109 | reporté (EPIC-68, lot 3 autopilot) : hors AC-6 ; le lot qui consomme `nextCommand` décide s'il traite `installed: false` lui-même ou si `status` y rend `/atelier:init` |
+
+- Bilan de la revue : aucun bloquant ; trois corrections de lisibilité, un cas renvoyé au lot 3.
+
+## Revue 2 : tranche 3 : 2026-12-07
+- Commit revu : 3ed60d3
+- Base : e983ada
+- Corrections depuis la revue 1 : bbe70e4, d50de7d, 3ed60d3
+
+### Bloquant
+| Point | Fichier | Traitement |
+|---|---|---|
+| Aucun | | |
+
+### À discuter
+| Point | Fichier | Traitement |
+|---|---|---|
+| Aucun | | |
+
+- Bilan de la revue : RD9, RD10, RD11 réglés, sans régression ; RD12 reste reporté au lot 3 d'EPIC-68.
