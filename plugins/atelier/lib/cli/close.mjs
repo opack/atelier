@@ -102,7 +102,7 @@ function closeCheckProblems(projectRoot, config, workItem) {
 }
 
 function formatCloseProblems(workItem, { problems, reportOnly, adrOnly, reviewKept, hasReportProblems }) {
-  const adrAfter = `Traite les ${VOCABULARY.adr.term} signalés (/atelier:${FIXED_NAMES.adr} pour un ${VOCABULARY.adr.term} proposé)${hasReportProblems ? ', corrige le bilan' : ''}, puis relance : atelier close-check`
+  const adrAfter = `Traite les ${VOCABULARY.adr.term} signalés (/atelier:${FIXED_NAMES.adr} pour un ${VOCABULARY.adr.term} proposé ; pour un ${VOCABULARY.adr.term} en double ou un nom de fichier non reconnu, recrée l'${VOCABULARY.adr.term} proposé du chantier par atelier ${FIXED_NAMES.adr} new <slug> <titre>)${hasReportProblems ? ', corrige le bilan' : ''}, puis relance : atelier close-check`
   const after = reportOnly ? 'Corrige le bilan, puis relance : atelier close-check' : adrOnly ? adrAfter : isReviewExempt(workItem) || reviewKept ? 'Corrige, puis relance la clôture : /atelier:close' : 'Corrige, puis refais relire : /atelier:review'
   return `Clôture refusée :\n${problems.map((problem) => `- ${problem}`).join('\n')}\n${after}`
 }
