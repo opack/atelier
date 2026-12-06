@@ -8,6 +8,7 @@ integration_branch: no
 created_at: 2026-11-21
 signed_by: Opack
 signed_at: 2026-11-26
+branch: epic/EPIC-14-atelier-sur-tout-depot
 ---
 
 # EPIC-14 Travailler avec atelier sur n'importe quel dépôt
