@@ -38,12 +38,8 @@ export function needsPlan(type, files) {
 // current slice (in TDD: since the freeze of its tests, tests excluded), false when not, null when
 // unknown (see codeCommittedMatters).
 // `candidates` are the work items declaring the branch when none is active (see resolveActiveWorkItem).
-export function nextStep(...args) {
-  return nextAction(...args).step
-}
-
-// Same arguments as nextStep. Returns { step, command }: the label of the next step and the step
-// command it proposes, or null when the next step is not a step command.
+// Returns { step, command }: the label of the next step and the step command it proposes, or null
+// when the next step is not a step command.
 // Every new branch (`return`) here and in phaseStep needs its case in the `CASES` table of
 // test/next-step-command.test.mjs.
 export function nextAction(workItem, review = 'none', children = [], codeCommitted = null, candidates = [], branch = undefined) {
@@ -95,6 +91,11 @@ export function nextAction(workItem, review = 'none', children = [], codeCommitt
     return action(`Revue du chantier : faire relire l’ensemble : ${STEP_COMMANDS.review}`, STEP_COMMANDS.review)
   }
   return phaseStep(workItem, review, implemented)
+}
+
+// Label of nextAction (same arguments).
+export function nextStep(...args) {
+  return nextAction(...args).step
 }
 
 // Whether the code committed in the current slice can change the next step, so whether the
