@@ -10,13 +10,15 @@ Plugin Claude Code (et sa marketplace) qui outille un process de développement 
 
 ## Commandes
 - Tests : `npm test` (node:test, aucune dépendance).
+- CI : `.github/workflows/tests.yml` lance `npm test` (Node 22 et 24, Linux et Windows) à chaque PR vers `main` ou `epic/**` et à chaque push sur `main` ; le job `tests` est obligatoire pour fusionner sur `main` (pas sur `epic/**`).
+- Limite : un fichier de test lancé seul par `node --test <fichier>` n'est pas isolé de la configuration git de la machine ; ajouter `--import ./scripts/git-test-env.mjs`.
 - Validation du plugin : `claude plugin validate .` et `claude plugin validate ./plugins/atelier`.
 - Essai local : `claude --plugin-dir ./plugins/atelier` dans un autre projet ; `/reload-plugins` après modification.
 - Version : avant chaque fusion sur `main`, `npm run version:patch` (ou `version:minor`) ; Claude Code ne récupère une nouvelle version du plugin que si son numéro change.
 - Sessions sur ce dépôt : le plugin actif est celui de `main` (`.claude/settings.json` en local, script d'installation de l'environnement en cloud), pas celui de la branche (voir ADR 0008). Pour éprouver la version de la branche : `claude --plugin-dir ./plugins/atelier`.
 
 ## Conventions
-- Node ≥ 20, ESM, **aucune dépendance** : le plugin doit fonctionner partout sans `npm install` (voir ADR 0002).
+- Node ≥ 22, ESM, **aucune dépendance** : le plugin doit fonctionner partout sans `npm install` (voir ADR 0002).
 - Nouvelle logique dans le module de son domaine, sous forme de fonctions pures testées (`lib/<domaine>.mjs`) ; les lectures, écritures et affichages vont dans `lib/cli/<domaine>.mjs` (voir ADR 0002).
 - `lib/common.mjs` n'importe aucun module de `lib/`, un module pur n'importe jamais `lib/cli/`, aucun cycle d'import : `test/architecture.test.mjs` le vérifie.
 - Les termes des documents de chantier lus ou écrits par le code (titres de section, colonnes, mots-clés, marqueurs) viennent de `VOCABULARY` (`lib/vocabulary.mjs`), jamais en dur ; un terme nouveau s'y ajoute. `test/architecture-vocabulary.test.mjs` le vérifie pour les termes déjà présents. Voir ADR 0009.
