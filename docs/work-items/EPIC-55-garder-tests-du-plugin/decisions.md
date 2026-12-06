@@ -43,3 +43,8 @@ Une décision qui dépasse le chantier (choix de lib, convention, architecture) 
 - Contexte : la première numérotation suivait le récit (nettoyage, puis vitesse), pas l'ordre conseillé ; or des suites lancées en parallèle à 269 s dépassent le délai des contrôles.
 - Écarté : garder l'ordre du récit en conseillant un autre ordre à part, parce qu'un plan dont l'ordre affiché n'est pas l'ordre à suivre trompe ; laisser la correction au seul journal, parce que le plan venait d'être commité, sans fusion ni lot ouvert.
 - Conséquence : lots renumérotés : 1 suite portable, 2 mesure et dépôts partagés, 3 ancien modèle, 4 contrats, 5 règle, 6 retrait A et D, 7 CLI dans le processus ; au plus deux lots en même temps tant que le lot 2 n'est pas livré. La CI protège tous les lots suivants, chacun lance une suite moins coûteuse, et `test/helpers.mjs` est réécrit avant l'ouverture des branches du nettoyage.
+
+## 2026-12-07 : lot 2 sans scission de `test/helpers.mjs` (TEC-75, SD7)
+- Contexte : le plan prévoyait de scinder `test/helpers.mjs` au lot 2 ; il compte 311 lignes, sous la limite de 400.
+- Écarté : la scission, parce qu'elle grossit le diff et multiplie les conflits avec les branches ouvertes sans rien gagner ; mettre le code des dépôts modèles dans un nouveau fichier suffit, signatures exportées inchangées.
+- Conséquence : TEC-75 ajoute un fichier d'utilitaires et laisse `helpers.mjs` entier.
