@@ -40,3 +40,15 @@
 - OD1 (un problème de configuration compté comme un manque de la spec par `status` et annoncé « Spec incomplète » par `sign`) : reporté à la tranche 2, qui réécrit ce texte et ajoute la ligne dédiée.
 - OD2 (le test des templates vérifie la présence de `supervision:`, pas qu'il est vide) : reporté à la réouverture des tests de la tranche 2.
 - OD3 (conseil « laisse le champ vide » faux pour une spec signée) : corrigé, le message précise « par amendement si la spec est signée ».
+
+## 2026-12-06 : tranche 2, libellé du fichier de configuration et séparation des problèmes
+- Contexte : `status` doit nommer le fichier de configuration dans `supervisionProblem` et sa ligne dédiée ; OD1 (tranche 1) demande de ne plus compter un problème de configuration comme un manque de la spec.
+- Écarté : passer le nom relatif à `checkSpec`, parce que cela changeait le comportement de la tranche 1 en compagnon. `status` nomme donc `.claude/atelier.json` en relatif (`configFileLabel`), `check-spec` et `sign` gardent le chemin absolu de `configFile`.
+- Conséquence : `checkSpec` rend le problème de la spec et celui de la configuration en deux points séparés ; `resolveSupervision` garde un `problem` joint, qui alimente `supervisionProblem`. `specProblems` de `status --json` n'inclut plus le problème de configuration, qui vit dans `supervisionProblem`. `sign` refuse une configuration invalide par « Configuration invalide, signature refusée : … », sans « Spec incomplète » (OD1 traité).
+
+## 2026-12-06 : tranche 2, points de surapprentissage
+- OD5 (problème de configuration retiré par égalité de chaînes dans `status` et `sign`) : corrigé, la source est séparée dans le domaine pur.
+- OD6 (fichier de configuration nommé en absolu par `check-spec` et `sign`, en relatif par `status`) : corrigé avec OD5, un seul libellé pour les trois.
+- OD7 (préfixe doublé de la ligne dédiée au démarrage de session) : corrigé.
+- OD8 (tests figés muets sur le démarrage de session avec une spec valide et une configuration invalide, sur l'absence du problème de configuration dans `specProblems`, sur l'absence de ligne dédiée quand tout est valide) : reporté, sans réouverture du gel ; à reprendre si les tests de la tranche sont rouverts.
+- Correction d'OD5 : `checkSpecParts(text, config, configLabel)` rend `{ problems, configProblem }` ; `checkSpec` garde sa signature et rend `[...problems, configProblem]`, le problème de configuration passant en dernier. Écarté : une option `{ withConfig: false }` de `checkSpec`, parce qu'un booléen y changerait le sens du résultat.
