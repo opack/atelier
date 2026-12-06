@@ -133,7 +133,19 @@ export function resolveSupervision(data, config, configLabel) {
   return { supervision: declared(config?.supervision) ? config.supervision : DEFAULT_SUPERVISION, problem: null }
 }
 
-export function checkSpec(text, config = DEFAULT_CONFIG) {
+// The shown name of the supervision of a work item summary (`supervision`, `supervisionProblem`, `type`),
+// or null: an EPIC and a work item without spec have no level to show, and a level that is missing
+// because of a problem is shown as invalid.
+export function supervisionLabel({ supervision, supervisionProblem, type }) {
+  if (supervision) {
+    return VOCABULARY.supervision[supervision] ?? null
+  }
+  return supervisionProblem && String(type ?? '').toUpperCase() !== 'EPIC' ? VOCABULARY.supervision.invalid : null
+}
+
+// The problems of a spec text: { problems, configProblem }. The configuration problem (`configLabel`
+// names the file) is kept apart from the gaps of the spec, which are `problems`.
+export function checkSpecParts(text, config = DEFAULT_CONFIG, configLabel = configFile(config?.atelierRoot ?? '.')) {
   const problems = []
   const { data, body } = parseFrontMatter(text)
   for (const key of ['id', 'type', 'title']) {
@@ -149,17 +161,18 @@ export function checkSpec(text, config = DEFAULT_CONFIG) {
     problems.push('En-tête : un EPIC n’implémente rien, il est toujours en « tdd: no ».')
   }
   problems.push(...integrationOptionProblems(data))
-  const { problem: supervisionProblem } = resolveSupervision(data, config, configFile(config?.atelierRoot ?? '.'))
-  if (supervisionProblem) {
-    problems.push(supervisionProblem)
+  const specSupervision = type === 'EPIC' ? null : specSupervisionProblem(data.supervision)
+  if (specSupervision) {
+    problems.push(specSupervision)
   }
   if (type === 'EPIC' && declared(data.supervision)) {
     problems.push('En-tête : un EPIC n’a pas de niveau de supervision, le champ « supervision » doit rester vide.')
   }
+  const configProblem = configSupervisionProblem(config, configLabel)
   const required = REQUIRED_SECTIONS[type]
   if (!required) {
     problems.push(`En-tête : type « ${data.type ?? ''} » inconnu (attendu : ${WORK_ITEM_TYPES.join(', ')}).`)
-    return problems
+    return { problems, configProblem }
   }
   const sections = splitSections(body)
   for (const title of required) {
@@ -180,7 +193,13 @@ export function checkSpec(text, config = DEFAULT_CONFIG) {
       problems.push(`Section « ${title} » : aucun critère numéroté (${CRITERION_EXAMPLE}).`)
     }
   }
-  return problems
+  return { problems, configProblem }
+}
+
+// All the problems of a spec text, the configuration problem last.
+export function checkSpec(text, config = DEFAULT_CONFIG, configLabel) {
+  const { problems, configProblem } = checkSpecParts(text, config, configLabel)
+  return configProblem ? [...problems, configProblem] : problems
 }
 
 const AMENDMENTS_HEADING = new RegExp(`^## ${escapeRegExp(VOCABULARY.amendments)}[ \\t]*$`)

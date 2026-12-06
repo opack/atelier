@@ -5,7 +5,7 @@ import { join } from 'node:path'
 import { atelierRootOf, parseFrontMatter, setFrontMatterValues, toProjectRelativePath, FIXED_NAMES } from '../common.mjs'
 import { hasRelations, relationProblems } from '../relations.mjs'
 import { configFile } from '../companion.mjs'
-import { appendAmendmentEntry, checkSpec, resolveSupervision } from '../spec.mjs'
+import { appendAmendmentEntry, checkSpecParts, resolveSupervision } from '../spec.mjs'
 import { findProjectRoot, gitUserName, loadConfigOrFail, requireConfig, today } from './common.mjs'
 import { requireActiveWorkItem } from './identifiers.mjs'
 import { citedFollowUps, workItemIndex } from './relations.mjs'
@@ -29,24 +29,26 @@ export function appendAmendment(specPath, entry) {
   writeFileSync(specPath, appendAmendmentEntry(readFileSync(specPath, 'utf8'), entry))
 }
 
-// Spec problems, relations included when atelier is installed: { problems, notes }.
+// Spec problems, relations included when atelier is installed, and the configuration problem apart:
+// { problems, configProblem, notes }.
 function specProblems(projectRoot, config, text) {
-  const problems = checkSpec(text, config ?? undefined)
+  const { problems, configProblem } = checkSpecParts(text, config ?? undefined, config ? configFileLabel(projectRoot, config) : undefined)
   const { data } = parseFrontMatter(text)
   if (!hasRelations(data)) {
-    return { problems, notes: [] }
+    return { problems, configProblem, notes: [] }
   }
   if (!config) {
-    return { problems, notes: ['Relations (rel_*) non vérifiées : atelier n’est pas installé dans ce projet (pas de .claude/atelier.json).'] }
+    return { problems, configProblem, notes: ['Relations (rel_*) non vérifiées : atelier n’est pas installé dans ce projet (pas de .claude/atelier.json).'] }
   }
   const index = workItemIndex(projectRoot, config)
-  return { problems: [...problems, ...relationProblems(data, index, citedFollowUps(index, data))], notes: [] }
+  return { problems: [...problems, ...relationProblems(data, index, citedFollowUps(index, data))], configProblem, notes: [] }
 }
 
 export function commandCheckSpec([path]) {
   const projectRoot = findProjectRoot()
-  const { problems, notes } = specProblems(projectRoot, loadConfigOrFail(projectRoot), readFileSync(path, 'utf8'))
+  const { problems: gaps, configProblem, notes } = specProblems(projectRoot, loadConfigOrFail(projectRoot), readFileSync(path, 'utf8'))
   notes.forEach((note) => console.log(note))
+  const problems = configProblem ? [...gaps, configProblem] : gaps
   if (problems.length === 0) {
     console.log('Spec complète.')
     return
@@ -65,9 +67,13 @@ export function commandSign() {
     process.exit(2)
   }
   const text = readFileSync(join(workItem.directory, FIXED_NAMES.spec), 'utf8')
-  const { problems } = specProblems(projectRoot, config, text)
-  if (problems.length) {
-    console.error(`Spec incomplète, signature refusée :\n${problems.map((problem) => `- ${problem}`).join('\n')}`)
+  // A configuration problem is not a gap of the spec: reported apart, the signature is refused all the same.
+  const { problems: gaps, configProblem } = specProblems(projectRoot, config, text)
+  if (gaps.length || configProblem) {
+    const messages = []
+    if (gaps.length) messages.push(`Spec incomplète, signature refusée :\n${gaps.map((problem) => `- ${problem}`).join('\n')}`)
+    if (configProblem) messages.push(`Configuration invalide, signature refusée : ${configProblem}`)
+    console.error(messages.join('\n'))
     process.exit(2)
   }
   const { data } = parseFrontMatter(text)
@@ -80,4 +86,11 @@ export function commandSign() {
     signed_at: today(),
   })
   console.log(shownSpecPath(projectRoot, config, specPath))
+}
+
+// How the configuration file is named in the supervision problems shown by status: relative to the
+// project, absolute in a companion (see shownSpecPath).
+export function configFileLabel(projectRoot, config) {
+  const file = configFile(atelierRootOf(projectRoot, config))
+  return config.mode === 'companion' ? file : toProjectRelativePath(atelierRootOf(projectRoot, config), file)
 }
