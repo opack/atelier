@@ -1,0 +1,40 @@
+# Décisions : EPIC-55 Refondre la suite de tests du plugin
+
+<!-- Une entrée par décision, au moment où elle est prise. Court et brut : c'est un journal.
+Une décision qui dépasse le chantier (choix de lib, convention, architecture) remonte en ADR.
+
+## AAAA-MM-JJ : décision en une phrase
+- Contexte : ce qui a posé la question
+- Écarté : option, parce que raison
+- Conséquence : ce que ça implique pour la suite
+-->
+
+## 2026-12-03 : la version signée et poussée par une session parallèle est gardée
+- Contexte : deux relectures de spec menées en parallèle ont produit deux signatures ; celle de l'autre session était déjà poussée.
+- Écarté : forcer la version locale, parce qu'elle aurait écrasé une signature publiée ; ses points absents de la version distante (échec de `checks` sans commande, garde-fou des branches ouvertes, chemin hors dépôt) ont été repris par amendement.
+- Conséquence : branche remise sur `origin`, amendement du 2026-12-03.
+
+## 2026-12-06 : une règle plutôt qu'un mécanisme pour les tests de chantier
+- Contexte : à la conception, seuls 5 à 8 des quelque 85 tests à retirer sont de vraies preuves ponctuelles ; le reste relève de l'ancien modèle, de la formulation, ou de moitiés négatives d'un test positif existant.
+- Écarté : un dossier `tests/` du chantier reconnu par la garde, le gel, la revue et `checks`, avec commande de lancement et archivage `.archived`, parce qu'il demandait un lot FEAT lourd, une commande par runner (pytest et jest découvrent les tests dans tout le dépôt) et laissait le mode compagnon de FEAT-52 sans réponse.
+- Conséquence : amendement de réduction ; une preuve ponctuelle est un test ordinaire, nommé au plan ou à la spec, retiré avant la revue de la dernière tranche, cité au bilan.
+
+## 2026-12-06 : les preuves ponctuelles sont supprimées, pas déplacées
+- Contexte : après la fusion par squash, une preuve retirée n'est plus dans `main`.
+- Écarté : la déplacer dans le dossier du chantier avec une extension qu'aucun runner ne lit, parce qu'une preuve sert une fois, que ses imports relatifs ne marchent plus une fois déplacée, et qu'un doute ultérieur s'écrit en invariant positif.
+- Conséquence : la trace est le bilan, le commit de la branche et la PR qui le garde (AC-5).
+
+## 2026-12-06 : l'EPIC absorbe la suite rapide et portable
+- Contexte : la suite prend 269 s de médiane pour un délai de contrôle de 300 s, des tests cassent sous Windows, aucune CI ne lance les tests ; ces travaux touchent les mêmes utilitaires de test que le nettoyage.
+- Écarté : un chantier TEC séparé hors EPIC, parce qu'il devait de toute façon s'ordonner avec les lots du nettoyage ; un nouveau chantier plutôt qu'un amendement, parce que l'EPIC n'avait encore ni plan ni enfant.
+- Conséquence : amendement d'extension, AC-8 à AC-10, titre « Refondre la suite de tests du plugin » ; le dossier et la branche gardent leur nom.
+
+## 2026-12-06 : Node 22 minimum, CI sous Node 22 et 24
+- Contexte : Node 20, minimum déclaré, est en fin de vie depuis avril 2026 ; Node 22 le sera en avril 2027.
+- Écarté : garder Node 20, parce que l'ADR 0011 refuse les replis pour une version d'outil sans cas réel ; tester le seul minimum, parce que la fin de vie de Node 22 imposerait de refaire le travail en avril.
+- Conséquence : lot 5 ; `engines` des deux `package.json`, `CLAUDE.md`, site, ADR 0002.
+
+## 2026-12-06 : sept lots, la portabilité séparée de la vitesse
+- Contexte : relance du planner après l'extension.
+- Écarté : un seul lot pour la portabilité et les dépôts partagés, parce que la CI Windows doit protéger les gains de vitesse avant qu'on touche aux dépôts, et que les corrections révélées par les premiers passages en CI ne doivent pas se mêler à un changement de performance ; fusionner les lots 1 et 4, parce qu'il mêlerait un retrait de code critique (`sliceState`) et des retraits de tests ; fusionner le lot de règle avec le lot 2 ou le lot 4, parce que leurs attentes diffèrent (EPIC-68 pour la règle, branches ouvertes pour le lot 4).
+- Conséquence : lots 1, 2 et 5 en parallèle ; 3 après 2, 4 après 1, 6 après 5, 7 après 2, 4 et 6 ; mesure de l'AC-9 à la clôture de l'EPIC ; conception du lot 7 confirmée après la mesure du lot 6, avec un éventuel lot REF « moins de git par commande ».
