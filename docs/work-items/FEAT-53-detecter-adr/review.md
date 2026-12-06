@@ -351,3 +351,21 @@ Idées du reviewer : `nextAdrNumber` sur une ligne longue ; les deux lots du niv
 | RD44. Petites imprécisions de rédaction (nom NNNN-slug, ADR rejetés, liste réservée, historique de /atelier:close) | site/projet/pret-pour-ia.md | corrigé (1457220) |
 
 - Bilan de la revue : aucun bloquant ; RD41 à RD44 corrigés sur l'accord de Didier.
+
+## Revue 2 : tranche 9 : 2026-12-05
+- Commit revu : 9a6bf95
+- Base : 0d6e9c0 (slice_base)
+- Corrections depuis la revue 1 : 1457220, 1a97092 ; fusion de la branche par défaut 9a6bf95
+
+### Bloquant
+| Point | Fichier | Traitement |
+|---|---|---|
+| Aucun | | |
+
+### À discuter
+| Point | Fichier | Traitement |
+|---|---|---|
+| RD45. L'ADR 0014 se contredit : il fait renuméroter un ADR en vigueur en double, alors qu'un ADR en vigueur ne doit jamais être modifié | docs/work-items/FEAT-53-detecter-adr/adr/0014-les-regles-de-portee-projet-vivent-dans-des-adr.md | corrigé (6976c49) : seul l'ADR encore proposé se recrée sous un numéro libre ; la collision entre deux ADR en vigueur devient une suite du bilan |
+| RD46. Le renvoi de close-check vers /atelier:adr quand seuls des ADR bloquent ne couvre ni le doublon ni le nom de fichier non reconnu | plugins/atelier/lib/cli/close.mjs | corrigé (6976c49) |
+
+- Bilan de la revue : aucun bloquant ; RD45 et RD46 corrigés sur l'accord de Didier (2026-12-06).

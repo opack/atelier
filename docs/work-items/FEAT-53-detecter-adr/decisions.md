@@ -169,3 +169,8 @@ Une décision qui dépasse le chantier (choix de lib, convention, architecture) 
 
 ## 2026-12-04 : revue 1 de la tranche 9 (RD41 à RD44)
 - RD42 : la phrase sur les collisions de numéros est corrigée dans le site et dans l'ADR 0014 proposé, encore libre avant son acceptation en tranche 10. Suite au bilan : aucune procédure ne permet de renuméroter un ADR en vigueur en double, qui bloque alors toute clôture (la garde refuse à l'agent de le renommer).
+
+## 2026-12-06 : un ADR en double se règle en recréant l'ADR encore proposé
+- Contexte : revue 2 de la tranche 9 (RD45) ; l'ADR 0014 faisait renuméroter un ADR en vigueur, contraire à sa propre règle.
+- Écarté : autoriser la renumérotation d'un ADR en vigueur, parce qu'elle contredit « un ADR en vigueur ne doit jamais être modifié ».
+- Conséquence : la collision entre deux ADR déjà en vigueur n'a pas de remède outillé ; suite au bilan (avec `atelier adr renumber`, RD33). Les apostrophes de `'<titre>'` dans l'aide de la CLI, relevées à la même revue, vont aussi en suite.
