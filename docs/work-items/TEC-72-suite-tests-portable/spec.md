@@ -10,10 +10,10 @@ signed_by: Opack
 signed_at: 2026-12-06
 rel_parent: EPIC-55
 rel_origin: FIX-25/F1, FEAT-52/F3
-slice_tdd: yes
-slice: 2
-slice_base: 579a2a2fba6c9f357480ca8e2b7aa03128a044e5
-tests_commit: fc2de5d
+slice_tdd: no
+slice: 3
+slice_base: 66d2d9ac8de6c2236f0089ed54fc5d20c0250779
+tests_commit: 
 ---
 
 # TEC-72 Suite de tests portable
