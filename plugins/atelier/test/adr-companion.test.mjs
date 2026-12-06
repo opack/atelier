@@ -1,5 +1,6 @@
 import assert from 'node:assert/strict'
 import { existsSync, mkdirSync, realpathSync, writeFileSync } from 'node:fs'
+import { readFileSync } from 'node:fs'
 import { join, resolve } from 'node:path'
 import { describe, it } from 'node:test'
 import { commit, commitFiles, git, pointTo, workItemDirectoryOf, writeWorkItem } from './helpers.mjs'
@@ -158,5 +159,68 @@ describe('close check and process section on ADRs in a companion', () => {
     assert.equal(result.status, 0, result.output)
     assert.ok(result.stdout.includes(`${join(setup.companion, 'docs/adr')}/`), result.stdout)
     assert.ok(!result.stdout.includes('`docs/adr/`'), result.stdout)
+  })
+})
+
+describe('ADRs in a companion: cas complémentaires (OB1, OD36, OD38, OD40)', () => {
+  const gateOutput = (setup) => {
+    const result = hookIn(setup.project, setup.configDir, 'hook-gate', { cwd: setup.project })
+    return { status: result.status, output: `${result.stdout}${result.stderr}` }
+  }
+
+  it("la fin de tour signale une fois chaque nouvel état des ADR du compagnon, code du client inchangé [FEAT-53 AC-19]", () => {
+    const setup = companionWithAdrs({ tdd: 'no' })
+    writeFileSync(join(setup.companion, companionAdr('0001', 'un')), `${adrText('0001')}\nRetouche.\n`)
+    const first = gateOutput(setup)
+    assert.equal(first.status, 2, first.output)
+    assert.ok(first.output.includes('0001-un.md'), first.output)
+    const again = gateOutput(setup)
+    assert.doesNotMatch(again.output, /\/atelier:adr/, 'signalé une seule fois pour un même état')
+    writeFileSync(join(setup.companion, companionAdr('0002', 'deux')), `${adrText('0002')}\nRetouche.\n`)
+    const second = gateOutput(setup)
+    assert.equal(second.status, 2, second.output)
+    assert.ok(second.output.includes('0002-deux.md'), second.output)
+  })
+
+  it('adr list rend en compagnon des chemins qui désignent les fichiers du compagnon depuis le projet, en texte et en JSON [FEAT-53 AC-19]', () => {
+    const setup = companionWithAdrs()
+    const json = run(setup, 'adr', 'list', '--json')
+    assert.equal(json.status, 0, json.output)
+    for (const entry of JSON.parse(json.stdout)) {
+      const path = resolve(setup.project, entry.path)
+      assert.ok(existsSync(path) && inside(path, setup.companion), `${entry.path} ne désigne pas un fichier du compagnon`)
+    }
+    const text = run(setup, 'adr', 'list')
+    assert.equal(text.status, 0, text.output)
+    assert.ok(text.stdout.includes(join(setup.companion, companionAdr('0001', 'un'))), text.stdout)
+  })
+
+  it("trace l'acceptation au nom de l'utilisateur du dépôt du code, comme signed_by [FEAT-53 AC-19]", () => {
+    const setup = companionWithAdrs()
+    git(setup.project, 'config', 'user.name', 'Didier Client')
+    git(setup.companion, 'config', 'user.name', 'Autre Nom')
+    propose(setup.companion, '0004-nouvelle.md', adrText('0004'))
+    const accepted = inClient(setup.project, setup.configDir, 'adr', 'accept', '0004')
+    assert.equal(accepted.status, 0, accepted.output)
+    const decisions = readFileSync(join(workItemDirectoryOf(setup.companion, 'FEAT-1'), 'decisions.md'), 'utf8')
+    assert.match(decisions, /ADR 0004 acceptée par Didier Client$/m)
+  })
+
+  it("accepte en compagnon un ADR proposé déjà commité qui en remplace un, et commit-docs emporte suppression, déplacements et remplacement [FEAT-53 AC-19, AC-20]", () => {
+    const setup = companionWithAdrs()
+    propose(setup.companion, '0004-nouvelle.md', adrText('0004', { fields: ['- Date :', "- Chantiers d'origine : FEAT-1", '- Remplace : 0001'] }))
+    git(setup.companion, 'add', '-A')
+    commit(setup.companion, 'docs: adr proposé')
+    const accepted = run(setup, 'adr', 'accept', '0004')
+    assert.equal(accepted.status, 0, accepted.output)
+    assert.match(readFileSync(join(setup.companion, 'docs/adr/superseded/0001-un.md'), 'utf8'), /^- Remplacée par : 0004[ \t]*$/m)
+    const committed = run(setup, 'commit-docs', 'FEAT-1', 'accept ADR 0004', ...JSON.parse(accepted.stdout))
+    assert.equal(committed.status, 0, committed.output)
+    assert.equal(statusOfTree(setup.companion), '', 'le compagnon est propre après le commit des chemins rendus')
+    const files = git(setup.companion, 'show', '--name-status', '--no-renames', '--format=', 'HEAD').split('\n').filter(Boolean).sort()
+    assert.deepEqual(files, [
+      `A\t${companionAdr('0004', 'nouvelle')}`, 'A\tdocs/adr/superseded/0001-un.md', 'A\tdocs/work-items/FEAT-1-x/decisions.md',
+      `D\t${companionAdr('0001', 'un')}`, 'D\tdocs/work-items/FEAT-1-x/adr/0004-nouvelle.md',
+    ].sort())
   })
 })

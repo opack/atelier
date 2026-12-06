@@ -231,3 +231,16 @@ describe('atelier adr accept then atelier commit-docs', () => {
     assert.deepEqual(files, [`${proposedFolder}/rejected/0014-refusee.md`, decisionsPath].sort())
   })
 })
+
+describe('atelier adr accept then atelier commit-docs : ADR proposé déjà commité (OD40)', () => {
+  it("commite par commit-docs la suppression de l'emplacement proposé, l'ADR accepté et decisions.md [FEAT-53 AC-20]", () => {
+    const directory = adrRepository({ proposed: { '0014-nouvelle.md': adrText('0014') } })
+    commitFiles(directory, {}, 'docs: adr proposé')
+    const paths = JSON.parse(atelierOk(directory, 'adr', 'accept', '0014'))
+    const committed = atelierRun(directory, 'commit-docs', 'FEAT-20', 'accept ADR 0014', ...paths)
+    assert.equal(committed.status, 0, committed.output)
+    assert.equal(git(directory, 'status', '--porcelain', '--untracked-files=all'), '', 'arbre et index propres après le commit')
+    const files = git(directory, 'show', '--name-status', '--no-renames', '--format=', 'HEAD').split('\n').filter(Boolean).sort()
+    assert.deepEqual(files, [`A\t${adrRoot}/0014-nouvelle.md`, `A\t${decisionsPath}`, `D\t${proposedFolder}/0014-nouvelle.md`].sort())
+  })
+})
