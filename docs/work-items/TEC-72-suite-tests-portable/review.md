@@ -214,3 +214,20 @@ Traitement d'un point, la cellule commence par l'un de ces mots-clés : corrigé
 | RD20. Avec la correction de RD19, la ligne CI fait croire que le job `tests` est obligatoire aussi pour fusionner sur `epic/**` | `CLAUDE.md:13` | corrigé (ec6e926) |
 
 - Bilan de la revue : RD19 vérifié ; seuls des fichiers Markdown changent ; 13359a6 couvert par RD18.
+
+## Revue 4 : chantier : 2026-12-06
+- Commit revu : a7b7541
+- Base : 301acef (merge-base avec main)
+- Corrections depuis la revue 3 : ec6e926 (RD20), a7b7541 (review.md)
+
+### Bloquant
+| Point | Fichier | Traitement |
+|---|---|---|
+| Aucun | | |
+
+### À discuter
+| Point | Fichier | Traitement |
+|---|---|---|
+| Aucun | | |
+
+- Bilan de la revue : RD20 vérifié, sans régression sur RD19 ; seuls des fichiers Markdown changent ; 13359a6 couvert par RD18.
