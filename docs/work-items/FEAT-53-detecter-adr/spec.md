@@ -13,8 +13,8 @@ rel_depends_on: TEC-51
 rel_origin: TEC-51/F1, FEAT-49/F1
 slice_tdd: no
 tests_commit: 
-slice: 9
-slice_base: 0d6e9c0fbad9299951a4f3f3e6cbe3e052cbc8b7
+slice: 10
+slice_base: b2c4dab56203fd533efad6c8c4dc88abe7c6ac0c
 ---
 
 # FEAT-53 Détecter les ADR au fil du chantier
