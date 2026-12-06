@@ -1,7 +1,6 @@
 # 0017. Dans un compagnon, `done` veut dire « clos par atelier », jamais « fusionné chez le client »
 
-- Date : 2026-12-05
-- Statut : proposée
+- Date :
 - Chantiers d'origine : FEAT-52
 
 ## Contexte

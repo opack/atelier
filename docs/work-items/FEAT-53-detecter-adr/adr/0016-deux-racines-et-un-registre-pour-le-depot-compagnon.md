@@ -1,7 +1,6 @@
 # 0016. atelier distingue la racine du code et la racine d'atelier, et retrouve le compagnon par un registre de l'utilisateur
 
-- Date : 2026-12-05
-- Statut : proposée
+- Date :
 - Chantiers d'origine : FEAT-52
 
 ## Contexte

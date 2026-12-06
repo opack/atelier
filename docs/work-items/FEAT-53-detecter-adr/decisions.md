@@ -174,3 +174,13 @@ Une décision qui dépasse le chantier (choix de lib, convention, architecture) 
 - Contexte : revue 2 de la tranche 9 (RD45) ; l'ADR 0014 faisait renuméroter un ADR en vigueur, contraire à sa propre règle.
 - Écarté : autoriser la renumérotation d'un ADR en vigueur, parce qu'elle contredit « un ADR en vigueur ne doit jamais être modifié ».
 - Conséquence : la collision entre deux ADR déjà en vigueur n'a pas de remède outillé ; suite au bilan (avec `atelier adr renumber`, RD33). Les apostrophes de `'<titre>'` dans l'aide de la CLI, relevées à la même revue, vont aussi en suite.
+
+## 2026-12-06 : fusion de main (FEAT-52 compagnon) et revue 3 de la tranche 9
+- Contexte : la fusion f3ffcad apporte le mode compagnon (FEAT-52) et ses ADR 0016 à 0018, encore proposés, que sa suite FEAT-52/F4 demande d'adapter au modèle par emplacement.
+- Choix de la fusion : `decisionsDir` devient `adrDir` dans le code, les skills, le site et les tests venus de FEAT-52 (`close-spike.test.mjs`, `commit-docs.test.mjs` : le nom de clé seul change, l'intention reste) ; les skills `adr`, `new`, `plan`, `sign` et `close` commitent les ADR par `atelier commit-docs`, qu'exige `architecture-commits.test.mjs` de FEAT-52.
+- RB3 : la fusion avait placé 0016 à 0018 à la racine de `docs/adr/`, c'est-à-dire en vigueur sans acceptation. Corrigé : ils reviennent proposés dans `adr/` de FEAT-53 (« Chantiers d'origine : FEAT-52 » gardé, ligne `Statut` et date retirées, `adrDir` dans 0018) et seront acceptés par `/atelier:adr` avec 0014 et 0015. Écarté : les laisser en vigueur, parce que seule l'acceptation de l'utilisateur fait entrer un ADR dans le dossier des ADR.
+- RB1, RB2, RD47, RD48 (domaine ADR sans racine d'atelier en compagnon ; `commit-docs` qui échoue sur un ADR jamais commité) : reportés à une nouvelle tranche 10 en TDD, avec un critère compagnon ajouté par amendement (choix de Didier) ; l'ancienne tranche 10 (version, essais, acceptation des ADR) devient la tranche 11, la version restant la dernière tranche.
+- RD49 : l'ADR 0014 dit qu'une collision entre deux ADR déjà en vigueur n'a pas de remède outillé.
+- Portée : projet, ADR 0016
+- Portée : projet, ADR 0017
+- Portée : projet, ADR 0018
