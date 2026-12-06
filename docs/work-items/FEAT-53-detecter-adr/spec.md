@@ -12,7 +12,7 @@ rel_parent: EPIC-50
 rel_depends_on: TEC-51
 rel_origin: TEC-51/F1, FEAT-49/F1, FEAT-52/F4
 slice_tdd: yes
-tests_commit: 
+tests_commit: 6e78702
 slice: 10
 slice_base: b2c4dab56203fd533efad6c8c4dc88abe7c6ac0c
 ---
@@ -140,3 +140,4 @@ Questions si manquant : qui peut lire / écrire quoi, et où l'autorisation est-
 - 2026-12-06 : AC-19 et AC-20 ajoutés, AC-18 étendu aux ADR 0016 à 0018, `rel_origin` complété de FEAT-52/F4 : la fusion de main apporte le mode compagnon (FEAT-52), que le domaine ADR ignorait (RB1, RB2, RD47 de la revue 3 de la tranche 9), un `commit-docs` qui échoue sur un ADR jamais commité (RD48), et trois ADR proposés de FEAT-52 à adapter au modèle par emplacement puis à accepter (RB3) ; choix de Didier : une tranche en TDD dans ce chantier.
 - 2026-12-06 : TDD de la tranche 10 : activé : tranche 10 ajoutée au plan par l'amendement du 2026-12-06 (ADR en compagnon), déclarée TDD : oui
 - 2026-12-06 : tests rouverts (gel quitté : ad06d61) : OB1 et OD40 du contrôle de surapprentissage de la tranche 10 : seconde retouche d'ADR du compagnon, chemins de adr list, remplacement en compagnon, ADR proposé déjà commité
+- 2026-12-06 : tests regelés : 6e78702
