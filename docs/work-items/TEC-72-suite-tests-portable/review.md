@@ -72,3 +72,21 @@ Traitement d'un point, la cellule commence par l'un de ces mots-clés : corrigé
 | Aucun | | |
 
 - Bilan de la revue : RD3 et RD4 vérifiés ; CI de la PR #61 verte sur 57ebbc3 (4 jobs `suite` et `tests`, aucune annotation de dépréciation) : AC-4 (partie workflow) et AC-6 conformes. Aucun échec révélé par la CI : la tranche 4 n'a rien à corriger.
+
+## Revue 1 : tranche 4 : 2026-12-06
+- Commit revu : ec62b6a
+- Base : 57ebbc3 (slice_base)
+
+### Bloquant
+| Point | Fichier | Traitement |
+|---|---|---|
+| Aucun | | |
+
+### À discuter
+| Point | Fichier | Traitement |
+|---|---|---|
+| RD6. Justification de `app_id` inexacte (tout job Actions `tests` satisfait le contrôle, y compris d'un workflow modifié par la PR) et rejet de `contexts` mal motivé | `docs/work-items/TEC-72-suite-tests-portable/decisions.md:67,69` | corrigé (a1cdb8b) : limite documentée, motif de `contexts` réécrit |
+| RD7. Essai en échec (AC-4) et relecture (AC-5) pas décrits assez précisément pour être exécutés sans choix à la volée | `docs/work-items/TEC-72-suite-tests-portable/decisions.md:56-70` | corrigé (a1cdb8b) : procédure de fin écrite dans `decisions.md` (shell, branche, casse, PR, relevé, nettoyage, valeurs attendues) |
+| RD8. La commande de retour arrière retire toute la protection classique, pas le seul contrôle (spec §6) | `docs/work-items/TEC-72-suite-tests-portable/decisions.md:68` | corrigé (a1cdb8b) : deux commandes consignées, à recopier au bilan |
+
+- Bilan de la revue : corps du `PUT` conforme à la spec et à l'API, exécutable tel quel ; AC-7 conforme (0.21.0, `main` en 0.20.0) ; `claude plugin validate` vert.
