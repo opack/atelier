@@ -51,7 +51,6 @@ Question si manquant : qu'est-ce qui pourrait changer pour l'utilisateur malgré
 - Utilisateurs du plugin : Node 22 devient le prérequis documenté. Rien ne bloque Node 20 à l'exécution, mais il n'est plus testé.
 - Contributeurs : une PR vers `main` ne fusionne plus tant que les 4 lancements ne sont pas verts. Une PR ouverte avant la protection passe sous la règle à sa prochaine mise à jour.
 - Branches en cours : la protection ne vise que `main`. Les branches d'intégration (`epic/*`) ne sont pas protégées.
-- Coût : aucun, le dépôt est public (GitHub Actions gratuit sur les runners standard).
 - Durée : un lancement Windows de la CI peut dépasser les 269 s de la référence locale. Le délai des contrôles locaux (300 s) n'est pas en jeu ; un délai de job de 30 min borne la CI.
 
 ## 5. Vérification
