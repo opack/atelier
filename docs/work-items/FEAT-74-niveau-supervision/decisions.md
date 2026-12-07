@@ -111,3 +111,8 @@
 - `reference/commandes.md` : les entrées `/atelier:new`, `/atelier:sign`, `/atelier:status` ne sont pas retouchées ; le niveau y est décrit par les pages du cycle, la page supervision et la ligne `atelier status`.
 - La note de version de la PR (chantiers signés sans champ passés au niveau résolu) s'écrit à l'ouverture de la PR.
 - 2026-12-07 : ADR 0019 accepté par l'utilisateur (« oui », en réponse explicite à la question d'acceptation), avant la revue de la tranche 6, à sa demande ; toute correction de revue qui le touche rouvrira son acceptation.
+
+## 2026-12-07 : revue 1 de la tranche 6, ADR 0019 réaccepté
+- RD30 : l'ADR 0019 disait que `write-tests` ne transmet pas ses arguments au relecteur de tests ; il lui transmet la raison de la réouverture au regel, et seul `--args` d'`agent-settings` est exclu (SD6, OD14). Corrigé, avec la conséquence sur le gel : le reviewer signale un ajout d'assertion à chaque revue de tranche, pas « à chaque réouverture ».
+- RD31 : l'ADR 0019 est né « acceptée » dans fe9e8cf, et la trace de l'accord n'est arrivée que dans c08cdbe ; le statut « proposée » noté plus haut n'a jamais été commité. Écart constaté, réglé par cette réacceptation, commitée avec l'ADR modifié (ADR 0013).
+- 2026-12-07 : ADR 0019 corrigé (RD30) réaccepté par l'utilisateur (« oui », en réponse explicite à la question qui proposait la correction et la réacceptation).
