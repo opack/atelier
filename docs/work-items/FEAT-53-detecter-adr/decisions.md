@@ -214,3 +214,12 @@ Une décision qui dépasse le chantier (choix de lib, convention, architecture) 
 - Portée : projet, ADR 0019
 
 ## 2026-12-07 : ADR 0014 acceptée par Opack
+
+## 2026-12-08 : relecture de l'ADR 0015 (AD10 à AD13)
+- AD10 : seul le dossier des ADR par défaut ne s'appelle jamais `decisions` ; un projet reste libre de son `adrDir`. Écarté : interdire aussi ce chemin dans la configuration, qui refuserait un projet MADR existant.
+- AD11 : « en anglais » écrit dans la règle, et l'alternative des noms fixes en français reprise de l'ADR 0010.
+- AD12 écarté : la règle des noms invariants et celle de leurs valeurs restent un seul ADR, comme dans l'ADR 0010.
+- AD13 : la puce sur la configuration nomme `adr/`, `rejected/` et `superseded/`, en « ne doit jamais ».
+- Conséquence précisée (idée de la relecture) : une clé `decisionsDir` est ignorée sans message, le dossier des ADR retombe sur `docs/adr`.
+
+## 2026-12-07 : ADR 0015 acceptée par Opack
