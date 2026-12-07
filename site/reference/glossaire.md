@@ -8,7 +8,7 @@
 | **Bilan** | `report.md` : synthèse écrite à la clôture (livré vs spécifié, choix, code principal, pistes écartées, dette assumée, suites, verdict). Sert d’historique. |
 | **Commit revu** | Commit sur lequel porte la revue (`reviewed_commit`). La clôture vérifie qu’aucun code n’a changé depuis. |
 | **Chantier** | Unité de travail identifiée (`FEAT-412`), de la spec au bilan. Un chantier = un dossier, une branche, une PR. |
-| **Compagnon** (dépôt) | Dépôt git à part, un par mission, qui porte la configuration, les chantiers et les décisions d’atelier d’un dépôt où l’on ne peut rien ajouter. Retrouvé par le registre. Voir [Le dépôt compagnon](../projet/compagnon). |
+| **Compagnon** (dépôt) | Dépôt git à part, un par dépôt du projet, qui porte la configuration, les chantiers et les décisions d’atelier d’un dépôt où l’on ne peut rien ajouter. Retrouvé par le registre. Voir [Le dépôt compagnon](../projet/compagnon). |
 | **Débrayage** | Levée tracée du blocage avant signature, réservée à l’urgence de production. |
 | **Gel des tests** | En TDD, moment où les tests commités deviennent non modifiables par l’agent (`tests_commit`). |
 | **Journal de décisions** | `decisions.md` : une entrée datée par décision prise pendant le chantier. |

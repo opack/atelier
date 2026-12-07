@@ -1,6 +1,6 @@
 # Le dépôt compagnon
 
-Sur un dépôt où vous n’avez pas le droit d’ajouter des fichiers (la mission chez un client), atelier garde ses fichiers dans un **dépôt compagnon** : un dépôt git à part, un par mission. Le dépôt du client ne reçoit rien d’atelier.
+Sur un dépôt où vous n’avez pas le droit d’ajouter des fichiers (la mission chez un client), atelier garde ses fichiers dans un **dépôt compagnon** : un dépôt git à part, un par dépôt du projet (ses clones, worktrees et forks compris). Le dépôt du client ne reçoit rien d’atelier.
 
 ## Quand l’utiliser
 
