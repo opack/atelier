@@ -201,3 +201,16 @@ Une décision qui dépasse le chantier (choix de lib, convention, architecture) 
 - RD51 reporté en tranche 11 (choix de Didier) : un test où une ligne de portée cite un numéro d'ADR présent seulement chez le client, refusée par close-check en compagnon ; il protège la lecture de `decisions.md` par un chemin absolu (`close.mjs`), qui en compagnon rendait `null` avant cette tranche et en projet échouait depuis un sous-dossier. Ajouté en tranche 11 (TDD : non), sans rouvrir les tests figés.
 - RD53 exception acceptée : `adr-companion.test.mjs` réunit les tests compagnon de la garde, de la fin de tour, de close-check et de la section Process ; les déplacer demanderait de rouvrir des tests figés pour du rangement seul.
 - RD55 écarté : `isKnownToGit` ne teste pas le statut de ses appels git ; l'échec de `ls-files` juste après un `git add -A` réussi est quasi impossible.
+
+## 2026-12-07 : relecture de l'ADR 0014 (AD2 à AD9)
+- AD2 : la numérotation et la citation par numéro sortent de l'ADR 0014 dans l'ADR 0019, parce qu'elles se défont sans le reste (la suite sur les collisions la rouvrira). Écarté : scinder aussi le critère et les règles de forme, qui demandait d'amender AC-18 pour un gain moindre.
+- AD3 : un ADR rejeté ou remplacé se reprend par un nouvel ADR sans « Remplace », comme le veulent AC-5 et la garde.
+- AD4 : l'ajout de « Remplacée par » par l'acceptation est écrit comme la seule exception à l'immutabilité.
+- AD5 : la collision entre deux ADR en vigueur est écrite comme un effet de la règle (aucune sortie prévue, la règle se remplacera), sans décrire `close-check`. Écarté de nouveau : autoriser une réacceptation sous un numéro libre (entrée du 2026-12-06).
+- AD6 : un ADR proposé ne quitte `adr/` que par l'acceptation, le rejet ou sa recréation sous un numéro libre.
+- AD7 : le constat sur les relecteurs qui ne lisaient pas les ADR est retiré du Contexte. Une règle « une contradiction avec un ADR en vigueur est bloquante en relecture » est une suite possible.
+- AD8 : titre de l'ADR 0014 resserré.
+- AD9 : l'entrée dans `adr/rejected/` passe par `/atelier:adr`, plus par « la commande d'acceptation ».
+- Portée : projet, ADR 0019
+
+## 2026-12-07 : ADR 0014 acceptée par Opack
