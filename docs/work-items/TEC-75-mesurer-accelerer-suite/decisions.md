@@ -48,3 +48,18 @@ Une décision qui dépasse le chantier (choix de lib, convention, architecture) 
 - Contexte : définir les nombres de l'AC-1 pour qu'ils restent comparables (AC-3, lot 7).
 - Écarté : compter le `node --test` parent, parce qu'il ne charge pas le module préchargé et ne dépend pas des tests.
 - Conséquence : `node` = processus du fichier de test et ses descendants ; un `git` qui lance un `git` compte deux fois (un fichier de trace par processus) ; `git` de la CLI = ceux lancés sous un processus `bin/atelier`.
+
+## 2026-12-07 : mesure de départ (AC-1, AC-2)
+- Conditions : commit `03ea450` (tests identiques à `main` après TEC-72), arbre propre ; Node v22.23.1, git 2.45.1.windows.1, Windows_NT 10.0.26300, 12 cœurs ; aucune autre suite ni autre session Claude ou Orca en cours (déclaré par l'utilisateur).
+- `npm test` (`npm run measure:tests -- --suite`) : 130, 122, 123 s ; **médiane 123 s** ; 1076 tests, 1076 réussis.
+- Par fichier, en série (`npm run measure:tests -- --json`) : 75 fichiers, tous verts ; 1160 s en série ; **19 560 `git`** : 10 038 lancés par les tests, 9 522 par la CLI ; 1 141 `node`.
+- `git` des tests par sous-commande : maintenance 2 104, commit 2 018, add 1 940, rev-parse 1 835, switch 702, init 682, remote 170, branch 144.
+- `git` de la CLI par sous-commande : rev-parse 5 965, merge-base 830, config 471, status 435, log 305, rev-list 287, cat-file 247, for-each-ref 228.
+- Plus lents (série) : close-spike 71 s, companion-flow 68 s, tdd 60 s, review 57 s, slices 55 s, next-step 48 s, write-guard-companion 47 s, integration-git 45 s, pointer 41 s, companion-roots 40 s.
+- Plus gros lanceurs (`git` + `node`) : close-spike 1 329, companion-flow 1 276, review 1 059, tdd 1 053, slices 1 011, next-step 881, integration-git 832, write-guard-companion 811, pointer 775, companion-roots 679.
+- Part de la création des dépôts : 682 `init` ; un dépôt de base coûte environ 4 `git` (init, add, commit, maintenance), soit environ 2 700 `git` (14 % du total), dont environ 2 000 évitables par les modèles ; estimation : 5 à 10 s sur 123 s.
+- Constats :
+  - La référence d'EPIC-55 (269 s) ne vaut plus : mesurée avant TEC-72 et sur une machine chargée (`next-step` : 102 s sous charge plus tôt dans la journée, 48 s au repos). La médiane de départ du chantier est 123 s.
+  - Un `git maintenance run --auto` suit chaque commit (2 104 côté tests, 44 côté CLI) : 11 % des `git`, supprimables par `maintenance.auto false` dans `scripts/git-test-env.gitconfig`, sans toucher aux tests ni à `lib/`.
+  - La CLI lance presque la moitié des `git`, dont 61 % de `rev-parse` : le levier « moins de `git` par commande » et le lot 7 pèsent plus que les dépôts modèles.
+- Conséquence : arrêt pour `/atelier:amend` (seuil de l'AC-5 et manques du plan) avant toute ligne de la tranche 2.
