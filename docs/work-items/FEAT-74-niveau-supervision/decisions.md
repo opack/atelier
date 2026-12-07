@@ -101,3 +101,13 @@
 - Décision de l'utilisateur : RD18 (`workItem.testsStart`, liste des tests nouveaux calculée par la CLI) et la limite de RD25 sont pris en charge par TEC-95 « Sortir les recettes git des skills vers la CLI » (branche `tec/TEC-95-recettes-git-cli`), qui dépend de FEAT-74 et passe avant EPIC-55 / EPIC-68.
 - Au bilan : verser RD18 et RD25 comme une suite renvoyant à TEC-95, pas comme une suite isolée.
 - Écarté : consigner la leçon de méthode en mémoire ou dans `/atelier:plan`, parce qu'elle est déjà l'ADR 0002, dont TEC-95 ferme la faille (enchaînement des commandes git laissé aux skills).
+
+## 2026-12-07 : tranche 6, ADR et site
+- ADR 0019 (numéro vérifié libre sur toutes les branches), statut « proposée » en attendant l'acceptation de l'utilisateur (ADR 0013).
+- ADR 0006 : aucun précédent de « portée modifiée » dans `docs/decisions` ; ligne d'en-tête « Portée modifiée par : 0019 » et complément de la ligne de coût du regel. Écarté : réécrire sa « Décision », pour garder l'ajout minimal.
+- Site : page `fondations/supervision.md`, parce que la table et la résolution sont citées depuis quatre pages. Écarté : tout mettre dans `reference/configuration.md`.
+- La page supervision cite l'ADR 0019 en texte, sans lien : aucune page du site ne lie les ADR, et un lien vers `main` serait mort jusqu'à la fusion.
+- La table « qui décide quoi » est reprise complète (AC-11), avec la mention que seule la ligne de la relecture des tests est livrée par ce lot. Écarté : n'afficher que cette ligne.
+- `reference/commandes.md` : les entrées `/atelier:new`, `/atelier:sign`, `/atelier:status` ne sont pas retouchées ; le niveau y est décrit par les pages du cycle, la page supervision et la ligne `atelier status`.
+- La note de version de la PR (chantiers signés sans champ passés au niveau résolu) s'écrit à l'ouverture de la PR.
+- 2026-12-07 : ADR 0019 accepté par l'utilisateur (« oui », en réponse explicite à la question d'acceptation), avant la revue de la tranche 6, à sa demande ; toute correction de revue qui le touche rouvrira son acceptation.
