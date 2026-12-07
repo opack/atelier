@@ -12,6 +12,7 @@ Plugin Claude Code (et sa marketplace) qui outille un process de développement 
 - Tests : `npm test` (node:test, aucune dépendance).
 - CI : `.github/workflows/tests.yml` lance `npm test` (Node 22 et 24, Linux et Windows) à chaque PR vers `main` ou `epic/**` et à chaque push sur `main` ; le job `tests` est obligatoire pour fusionner sur `main` (pas sur `epic/**`).
 - Limite : un fichier de test lancé seul par `node --test <fichier>` n'est pas isolé de la configuration git de la machine ; ajouter `--import ./scripts/git-test-env.mjs`.
+- Mesure : `npm run measure:tests` donne, par fichier de test, la durée, les `git` lancés par les tests et par la CLI et les `node` ; `-- --suite` donne la médiane de 3 `npm test` et les conditions de mesure (utilisé par EPIC-55 : lots 2 et 7, clôture).
 - Validation du plugin : `claude plugin validate .` et `claude plugin validate ./plugins/atelier`.
 - Essai local : `claude --plugin-dir ./plugins/atelier` dans un autre projet ; `/reload-plugins` après modification.
 - Version : avant chaque fusion sur `main`, `npm run version:patch` (ou `version:minor`) ; Claude Code ne récupère une nouvelle version du plugin que si son numéro change.
