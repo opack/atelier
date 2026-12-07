@@ -49,7 +49,7 @@ En cas d’erreur, ce hook **ne bloque pas**, mais le signale.
 
 ## Au démarrage d’une session
 
-Rappelle la branche, le chantier actif, son statut, ses documents, l’état de sa revue et la prochaine étape. Avec un [compagnon](../projet/compagnon#au-quotidien), le démarrage change : il nomme le compagnon, injecte la section « Process » rendue pour sa configuration, et donne le motif quand le compagnon est inutilisable.
+Rappelle la branche, le chantier actif, son statut, son niveau de supervision (hors EPIC), ses documents, l’état de sa revue et la prochaine étape. Avec un [compagnon](../projet/compagnon#au-quotidien), le démarrage change : il nomme le compagnon, injecte la section « Process » rendue pour sa configuration, et donne le motif quand le compagnon est inutilisable.
 
 Sans chantier actif (hors HEAD détachée), le hook liste aussi les chantiers ouverts sans `branch:` (un EPIC sans branche d’intégration est exclu) en proposant `/atelier:use <ID>`. Il signale un pointeur `.atelier/pointer.json` illisible (traité comme vide) ou ses entrées invalides (ignorées).
 
@@ -63,6 +63,7 @@ Tests d’abord : écrire les tests, vérifier qu’ils échouent, les commiter 
 ```
 
 - **Première ligne** : identifiant du chantier et son titre, la tranche en cours (ou « revue du chantier »), la phase (« à planifier », « tests d’abord », « implémentation », « implémentation sans TDD », « brouillon », « clos »…), les avertissements « débrayage » et « revue obsolète », puis la branche.
+- **Niveau de supervision** : pour un chantier hors EPIC, un segment « supervision complète », « supervision légère » ou « supervision minimale » suit la phase ; « supervision invalide » quand il ne peut pas être résolu ; le segment passe en avertissement quand la spec ou la configuration a un problème de supervision. Un EPIC ou un chantier sans spec n’en affiche pas.
 - **Seconde ligne**, grisée : la prochaine étape, celle de `/atelier:status`.
 - **Sans chantier actif** : `atelier · aucun chantier actif · <branche>`, puis « Aucun chantier actif sur cette branche. Ouvre un chantier avec `/atelier:new`, ou rattache un chantier existant avec `/atelier:use <ID>`. ».
 - **Plusieurs chantiers déclarent la branche** (`branch:`) sans pointeur pour les départager : `atelier · plusieurs chantiers candidats · <branche>`, en avertissement, puis la prochaine étape qui les nomme et propose `/atelier:use <ID>`.
@@ -139,6 +140,7 @@ Créé par `/atelier:init`, puis modifié **par vous** : l’agent ne peut pas l
 | `testPaths` | `*.test.*`, `*.spec.*`, `*.snap`, `**/__tests__/**`, `**/__snapshots__/**`, `test/**`, `tests/**`, `e2e/**` | Ce qui compte comme test pour le TDD. |
 | `branchFormat` | `<type>/<ID>-<slug>` | Convention de nom de branche d’un chantier (voir ci-dessous). |
 | `commitFormat` | `<prefix>(<scope>): [<ID>] <description>` | Convention de sujet de commit (voir ci-dessous). |
+| `supervision` | (absent : `light`) | Niveau de supervision par défaut des chantiers : `full`, `light` ou `minimal` (voir [La supervision](../fondations/supervision)). Une valeur hors de ces trois, ou qui n’est pas du texte, est une erreur signalée par `atelier check-spec` et `atelier status`, jamais un repli ; `""` vaut « non déclaré ». Le champ `supervision` de la spec l’emporte. Sans effet sur un EPIC. |
 
 ## Conventions de branche et de commit
 
@@ -213,6 +215,8 @@ Ce sont des **options du plugin**, réglées par `/plugin configure atelier` et 
 | `reviewer_effort` | `recommandé (…)`, `low`, `medium`, `high`, `xhigh`, `max` |
 | `spec_critic_model` | `recommandé (…)`, `sonnet`, `opus`, `haiku`, `fable` |
 | `spec_critic_effort` | `recommandé (…)`, `low`, `medium`, `high`, `xhigh`, `max` |
+| `test_reviewer_model` | `recommandé (…)`, `sonnet`, `opus`, `haiku`, `fable` |
+| `test_reviewer_effort` | `recommandé (…)`, `low`, `medium`, `high`, `xhigh`, `max` |
 
 Les valeurs recommandées de la version installée sont dans [Les sous-agents](../agent/modes). `recommandé (…)` suit toujours celles de la version installée ; la parenthèse montre celle du jour où vous avez enregistré la configuration, et la valeur réellement utilisée est annoncée à chaque lancement. Choisir une autre valeur de la liste la fige.
 
@@ -242,6 +246,7 @@ Local, non versionné (ajouté au `.gitignore` par `/atelier:init` ; avec un com
 | `id`, `type`, `title` | — | `/atelier:new` |
 | `status` | `draft`, `signed`, `done`, `abandoned` | `atelier sign`, `atelier set-status` |
 | `tdd` | `yes`, `no` | Vous, en brouillon ; ensuite `atelier set-tdd` |
+| `supervision` | `full`, `light`, `minimal` (absent pour un EPIC) | `/atelier:new` l’écrit (défaut du projet) ; vous, en brouillon ; `atelier sign` l’écrit s’il est vide ; ensuite, amendement seulement |
 | `signed_by`, `signed_at` | — | `atelier sign` |
 | `done_at` | date | `atelier set-status done` |
 | `tests_commit` | hash git : gel des tests de la tranche en cours | `atelier freeze-tests`, `atelier reopen-tests`, `atelier set-reviewed` (vidé au passage de tranche) |
