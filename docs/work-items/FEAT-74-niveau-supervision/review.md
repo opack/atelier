@@ -310,3 +310,24 @@ Traitement d'un point, la cellule commence par l'un de ces mots-clés : corrigé
 | Aucun | | |
 
 - Bilan de la revue : RD36 réglé, sans régression.
+
+## Revue 1 : chantier : 2026-12-07
+- Commit revu : b613afc
+- Base : 301acef
+
+### Bloquant
+| Point | Fichier | Traitement |
+|---|---|---|
+| Aucun | | |
+
+### À discuter
+| Point | Fichier | Traitement |
+|---|---|---|
+| RD37. Le cas « chantier sans spec » d'AC-4 et d'AC-5 n'est vérifié que sur le bandeau, avec un résumé fabriqué | plugins/atelier/test/next-step-supervision.test.mjs:102 |  écarté : un chantier actif a toujours un `spec.md` (FEAT-46 AC-6), le cas n'existe pas par la CLI ; « sans chantier actif » est couvert par AC-4 (décision de l'utilisateur) |
+| RD38. Le message d'une valeur invalide conseille de vider le champ d'une spec signée, contraire à la spec et à l'ADR 0019 | plugins/atelier/lib/spec.mjs:98 |  corrigé (e2109bb) |
+| RD39. Le test « est-ce un EPIC » recodé deux fois alors que `isEpicHeader` existe | plugins/atelier/lib/spec.mjs:120 |  corrigé (e2109bb) |
+| RD40. Version du plugin non montée, branche en retard sur `main` | plugins/atelier/.claude-plugin/plugin.json:3 |  corrigé (3a27093, 23e28a9) : fusion de `main`, version 0.22.0 |
+| RD41. Reports sans destination tracée hors du chantier (RD12, RD7, OD8 ; RD18 et RD25 vers TEC-95) | docs/work-items/FEAT-74-niveau-supervision/review.md:81 | reporté : suites du bilan (RD12 vers le lot 3 d'EPIC-68, RD18 et RD25 vers TEC-95, RD7 et OD8 soldés dans e2109bb) |
+| RD42. Niveau par défaut `light` : le défaut doit être `full`, qui met le plus l'humain dans la boucle et ne change rien à la mise à jour (remarque de l'utilisateur) | plugins/atelier/lib/spec.mjs:86 | spec amendée (f378f48, 8534724) : défaut `full` dans FEAT-74 et EPIC-68 ; code, tests, ADR 0019 et site suivent |
+
+- Information du reviewer : sans `supervision` dans `.claude/atelier.json`, les chantiers signés sans le champ seraient passés en `light` à la fusion ; RD42 rend ce cas sans objet.
