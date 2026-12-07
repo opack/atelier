@@ -6,8 +6,8 @@ La **supervision** règle la place que vous prenez dans le cycle d’un chantier
 
 | Valeur | Affiché | Vous intervenez sur |
 |---|---|---|
-| `full` | supervision complète | tout, comme avant la supervision réglable |
-| `light` (défaut) | supervision légère | la spec, le plan, les décisions, la revue du chantier |
+| `full` (défaut) | supervision complète | tout, comme avant la supervision réglable |
+| `light` | supervision légère | la spec, le plan, les décisions, la revue du chantier |
 | `minimal` | supervision minimale | la spec et la revue du chantier |
 
 Pour l’instant, `light` et `minimal` ne diffèrent de `full` que par la **relecture des tests** avant leur gel (voir [Tests d’abord](../cycle/tests#qui-relit-les-tests)). Le reste de la table ci-dessous se met en place dans les lots suivants de l’EPIC « Supervision ajustable et autopilot ».
@@ -39,7 +39,7 @@ Seule la ligne « Relecture des tests avant leur gel » s’applique aujourd’h
 
 ## Comment le niveau se résout
 
-Une seule règle, celle de la CLI : le champ `supervision` de la spec, sinon la clé `supervision` de [`.claude/atelier.json`](../reference/configuration#claude-atelier-json), sinon `light`.
+Une seule règle, celle de la CLI : le champ `supervision` de la spec, sinon la clé `supervision` de [`.claude/atelier.json`](../reference/configuration#claude-atelier-json), sinon `full`. Le défaut met le plus l’humain dans la boucle : l’allègement se choisit, pour le projet ou pour un chantier.
 
 - Un champ vide vaut « non déclaré ».
 - Une valeur hors de `full`, `light`, `minimal` (la casse compte : `Light` est refusé), ou une valeur de configuration qui n’est pas du texte, est une **erreur**, jamais un repli : `atelier check-spec` la signale, `atelier sign` refuse de signer, et `atelier status` répond quand même, avec « supervision invalide » et le problème.
