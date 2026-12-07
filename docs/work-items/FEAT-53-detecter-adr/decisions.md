@@ -184,3 +184,13 @@ Une décision qui dépasse le chantier (choix de lib, convention, architecture) 
 - Portée : projet, ADR 0016
 - Portée : projet, ADR 0017
 - Portée : projet, ADR 0018
+
+## 2026-12-07 : implémentation de la tranche 10 (ADR en compagnon)
+- Chemins rendus par `atelier adr` : absolus en compagnon (`commit-docs` résout les chemins depuis le dossier courant, le projet), relatifs en projet comme avant. Écarté : des chemins relatifs au compagnon, faux depuis le projet.
+- `commit-docs` écarte, après `git add -A`, les chemins connus ni de l'index ni de `HEAD` (source d'un ADR jamais commité puis déplacé) (RD48). Écarté : `git rm --cached` ou `reset` sur ces chemins, inutile : filtrer la liste passée au commit suffit et ne laisse rien d'indexé hors des chemins rendus.
+- OB1 : en compagnon, l'état qui évite de re-signaler un ADR figé modifié est un identifiant d'arbre du compagnon, calculé avec un index rangé dans `.atelier/` du projet (`adr-index`). Écarté : l'index du compagnon lui-même, qui écrirait un fichier d'état dans son dépôt.
+- OD37 : la CLI `adr` cite des chemins absolus en compagnon ; la fin de tour cite des chemins relatifs et la racine du compagnon. La garde et close-check gardent des chemins relatifs (option la moins chère, choix de Didier).
+- OD38 : la trace « acceptée par » / « rejetée par » lit le `user.name` du dépôt du code, comme `signed_by` (choix de Didier). Écarté : celui du compagnon, qui pouvait donner deux noms à la même personne dans un même chantier.
+- OD40 : tests rouverts (744f9fa) et refigés (6e78702) pour la seconde retouche d'ADR du compagnon, les chemins de `adr list`, le nom de la trace, le remplacement en compagnon et l'ADR proposé déjà commité.
+- OD41 écarté (Didier) : la fin de tour en compagnon calcule l'arbre du compagnon à chaque tour (3 appels git) ; coût négligeable, le calcul paresseux changerait le contrat de `decideStop`.
+- OD42 : un numéro en conflit venu d'une autre branche est cité tel quel, suivi de « (autre branche) » ; seuls les chemins de l'arbre courant passent par `shownPath`.
