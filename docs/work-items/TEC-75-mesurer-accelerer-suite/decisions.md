@@ -70,3 +70,13 @@ Une décision qui dépasse le chantier (choix de lib, convention, architecture) 
 - Contexte : le plan impose de refaire la mesure si la revue de la tranche 1 fait corriger le script ; `c375cd4` (RD5, RD6) le corrige.
 - Écarté : refaire la mesure, parce que `c375cd4` ne touche ni au comptage (`countGit`, `measureFile`, compteur `node`), ni au chronométrage, ni à la boucle `--suite` (3 lancements sans argument) : il ajoute l'affichage des conditions, refuse un mauvais nombre de lancements et protège le nettoyage.
 - Conséquence : la mesure de départ (commit `03ea450`, `measure-baseline.json`) sert de référence aux tranches 2 et 3.
+
+## 2026-12-07 : `maintenance.auto false` seul, sans `gc.auto 0`
+- Contexte : premier levier de la tranche 2 (amendement du 2026-12-07) ; vérifié sur git 2.45.1 par `GIT_TRACE2_EVENT` sur un dépôt temporaire : après deux commits, 1 processus `maintenance` avec le fichier d'origine, 0 avec `maintenance.auto false`, 1 avec `gc.auto 0` seul.
+- Écarté : `gc.auto 0`, parce qu'il ne supprime pas le processus `git maintenance run --auto` et n'ajoute rien à `maintenance.auto false`.
+- Conséquence : `next-step` passe de 401 à 315 `git` des tests, `conventions` de 80 à 60, exactement le nombre de `maintenance` de départ ; tests verts.
+
+## 2026-12-07 : mesure après `maintenance.auto false` (référence de l'AC-3)
+- Conditions : `scripts/git-test-env.gitconfig` modifié sur `f12429c` (arbre modifié par cette seule ligne), mêmes Node, git, OS et cœurs que l'AC-2 ; machine non au repos : durées non comparables, comptes seuls retenus.
+- Résultat (`measure-after-maintenance.json`) : 75 fichiers verts ; **7 934 `git` des tests** (10 038 au départ, −2 104, toutes les `maintenance`) ; 9 478 `git` de la CLI (−44) ; 1 141 `node` ; 682 `init`, inchangés.
+- Conséquence : seuil de l'AC-5 (6 500) à 1 434 `git` ; les dépôts modèles sont gardés s'ils retirent au moins 1 500 `git` des tests de plus.
