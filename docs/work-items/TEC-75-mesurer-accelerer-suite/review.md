@@ -44,3 +44,20 @@ Traitement d'un point, la cellule commence par l'un de ces mots-clés : corrigé
 | RD8. Mesure non refaite après la correction du script, sans justification écrite | `docs/work-items/TEC-75-mesurer-accelerer-suite/decisions.md` | corrigé (1c43cc0) : entrée de `decisions.md`, comptage et chronométrage inchangés par c375cd4 |
 
 - Bilan de la revue : RD2, RD3, RD5, RD6 vérifiés réglés ; mesure de départ valable. Idée retenue au passage (1c43cc0) : la maintenance suit chaque commit ou fusion.
+
+## Revue 3 : tranche 1 : 2026-12-07
+- Commit revu : 80a4809
+- Base : 0b9dadc (merge-base avec `origin/main`)
+- Corrections depuis la revue 2 : 1c43cc0, 80a4809
+
+### Bloquant
+| Point | Fichier | Traitement |
+|---|---|---|
+| Aucun | | |
+
+### À discuter
+| Point | Fichier | Traitement |
+|---|---|---|
+| RD4 (repris). La mesure retire au chantier sa justification : seuil de l'AC-5, `maintenance.auto`, sort de la tranche 2 | `docs/work-items/TEC-75-mesurer-accelerer-suite/spec.md` | |
+
+- Bilan de la revue : RD7 et RD8 vérifiés réglés ; reste RD4, à trancher par `/atelier:amend`.
