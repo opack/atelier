@@ -331,3 +331,22 @@ Traitement d'un point, la cellule commence par l'un de ces mots-clés : corrigé
 | RD42. Niveau par défaut `light` : le défaut doit être `full`, qui met le plus l'humain dans la boucle et ne change rien à la mise à jour (remarque de l'utilisateur) | plugins/atelier/lib/spec.mjs:86 | spec amendée (f378f48, 8534724) : défaut `full` dans FEAT-74 et EPIC-68 ; code, tests, ADR 0019 et site suivent |
 
 - Information du reviewer : sans `supervision` dans `.claude/atelier.json`, les chantiers signés sans le champ seraient passés en `light` à la fusion ; RD42 rend ce cas sans objet.
+
+## Revue 2 : chantier : 2026-12-08
+- Commit revu : e0b500d
+- Base : 3b112b2
+- Corrections depuis la revue 1 : f378f48, 8534724, e2109bb, 4e6dfca, 16bdc83, 3a27093, 23e28a9
+
+### Bloquant
+| Point | Fichier | Traitement |
+|---|---|---|
+| RB2. Amendement du défaut `full` incomplet : AC-3 et AC-13 de FEAT-74, AC-1 d'EPIC-68 disent encore `light` | docs/work-items/FEAT-74-niveau-supervision/spec.md:80 | spec amendée (83c3d56, a9112e4) |
+
+### À discuter
+| Point | Fichier | Traitement |
+|---|---|---|
+| RD43. Le test d'AC-13 ne distingue plus le niveau du projet du défaut (cas « projet full ») | plugins/atelier/test/spec-supervision.test.mjs:131 | corrigé (8d01eff) |
+| RD44. Le plan donne encore `DEFAULT_SUPERVISION = 'light'` | docs/work-items/FEAT-74-niveau-supervision/plan.md:4 | corrigé (a9112e4) |
+
+- Bilan de la revue : RD37 (affirmation vérifiée dans le code), RD38, RD39, RD40, RD42, OD8 et RD7 réglés ; fusion de `main` sans conflit sémantique.
+- Idées non retenues : l'assertion « une seule ligne contient “supervision” » du test OD8 cassera bruyamment si un libellé de `nextStep` contient ce mot ; `findWorkItemDirectory` prend le premier dossier au même préfixe (cas pathologique d'un chantier actif sans spec).
