@@ -81,11 +81,15 @@
 ## 2026-12-07 : tranche 5, liste des tests écrits depuis le dernier gel
 - Contexte : `write-tests` doit transmettre au relecteur de tests les seuls tests nouveaux (RD13, RD16).
 - Écarté : se fier à la mémoire de la session, parce qu'un regel peut survenir dans une autre session ; transmettre tous les tests modifiés, parce que le relecteur croirait pouvoir corriger un test figé.
-- Conséquence : la skill l'établit par `git diff` depuis le hash « gel quitté : » de la dernière réouverture, sinon `slice_base`, sinon `git merge-base HEAD <baseBranch>`, et ne retient que les déclarations de test ajoutées sans déclaration retirée correspondante.
+- Conséquence : la skill l'établit par `git diff` depuis le hash « gel quitté : » de la dernière réouverture si aucun regel ne la suit (réouverture en cours, RB1), sinon `slice_base`, sinon `git merge-base HEAD <baseBranch>`, et ne retient que les tests dont aucun test du même nom (étiquette mise à part) n'existe au point de départ (RD19).
 
 ## 2026-12-07 : tranche 5, rédaction des skills
 - Arrêt sur `supervision: null` répété dans `new`, `sign` et `write-tests`. Écarté : le mutualiser, parce que chaque skill se lit seule.
 - `new` écrit le niveau après `atelier use`, lu dans `atelier status --json`. Écarté : lire la configuration directement, parce que la règle de résolution appartient à la CLI.
 - La configuration n'est jamais nommée en dur dans les skills (« le fichier que nomme le problème »), pour rester juste en compagnon.
-- La question de signature recommande de signer au niveau annoncé, sauf raison tirée de la spec ; changer de niveau passe par le champ de la spec ou par la configuration du projet (utilisateur seul).
+- La question de signature recommande de signer au niveau annoncé, sauf raison tirée de la spec ; changer de niveau passe par le champ de la spec, que `new` remplit dès l'ouverture : le défaut du projet ne s'applique que si ce champ est vide (RD20).
 - Test OD14 ([FEAT-74 AC-10], nouveau `it` dans `agent-settings-docs.test.mjs`) : il vérifie l'appel sans `--args` et les trois consignes du test FEAT-27 AC-11. Il ne vérifie pas les consignes « apostrophe » et « organisation », que FEAT-27 AC-11 ne vérifie pas non plus.
+
+## 2026-12-07 : tranche 5, revue 1
+- RD18 (la skill recode en prose le point de départ de la liste des tests nouveaux, contraire à l'ADR 0002) : palliatif dans `write-tests` (règle de base de `/atelier:review` §2, `git diff` à la racine du code) ; la vraie correction, `workItem.testsStart` calculé par la CLI, est reportée en suite du bilan. Écarté : la coder dans cette tranche sans TDD.
+- RD21 : les arrêts sur `supervision: null` recommandent `light` et disent que la skill reste arrêtée ; la relecture humaine en `full` n'est pas retouchée (« en `full`, rien ne change »).

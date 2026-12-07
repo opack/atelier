@@ -165,3 +165,21 @@ Traitement d'un point, la cellule commence par l'un de ces mots-clés : corrigé
 | Aucun | | |
 
 - Bilan de la revue : RD17 réglé, sans régression.
+
+## Revue 1 : tranche 5 : 2026-12-07
+- Commit revu : e46d113
+- Base : 509e0fb
+
+### Bloquant
+| Point | Fichier | Traitement |
+|---|---|---|
+| RB1. Le point de départ de la liste des tests nouveaux prend une réouverture déjà regelée | plugins/atelier/skills/write-tests/SKILL.md:104 | corrigé (e0adfb8) : seulement si aucune entrée « tests regelés » ne suit la dernière réouverture |
+
+### À discuter
+| Point | Fichier | Traitement |
+|---|---|---|
+| RD18. La règle « quels tests sont figés » est recodée en prose dans la skill (ADR 0002) et omet ce que la CLI gère | plugins/atelier/skills/write-tests/SKILL.md:104 | reporté (suite du bilan : `workItem.testsStart` calculé par la CLI) ; palliatif (e0adfb8) : règle de base de review §2, `git diff` à la racine du code |
+| RD19. « Correspond » non défini, liste vide non transmise, fichiers de test non délimités | plugins/atelier/skills/write-tests/SKILL.md:103 | corrigé (e0adfb8) |
+| RD20. La question de signature propose de changer le défaut du projet, sans effet sur le chantier | plugins/atelier/skills/sign/SKILL.md:39 | corrigé (e0adfb8) |
+| RD21. Les arrêts sur `supervision: null` ne donnent ni recommandation ni conséquence (AC-12) | plugins/atelier/skills/new/SKILL.md:54 | corrigé (e0adfb8) |
+| RD22. L'étape « 7. Supervision » se confond avec les renvois « au §7 » | plugins/atelier/skills/new/SKILL.md:53 | corrigé (e0adfb8) |
