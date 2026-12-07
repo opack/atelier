@@ -3,7 +3,7 @@ import { describe, it } from 'node:test'
 import { DEFAULT_CONFIG } from '../lib/common.mjs'
 import { buildWorkItemIndex, childrenOf, describeRelation, projectIndex, relationCloseProblems, statusHere } from '../lib/relations.mjs'
 import { readWorkItemIndex, workItemIndex } from '../lib/cli/relations.mjs'
-import { commit, git, makeRepository, setHeader, writeWorkItem } from './helpers.mjs'
+import { commit, git, makeRepository, writeWorkItem } from './helpers.mjs'
 
 // Projection of the work item index on a ref: each work item takes as its version « here » its
 // version in the tree of the ref; the other versions (other branches, committed version of the
@@ -40,7 +40,7 @@ describe('projection of the index on a ref', () => {
     const entry = projectIndex(index, { ref: 'main', currentBranch: CURRENT }).get('FEAT-1')
     assert.equal(statusHere(entry), 'done')
     assert.equal(entry.herePath, null)
-    assert.deepEqual(branchesOf(entry), [`${CURRENT} signed`, 'feat/FEAT-1-x signed'])
+    assert.deepEqual(branchesOf(entry), ['feat/FEAT-1-x signed', `${CURRENT} signed`])
   })
 
   it('chantier absent de la ref : statut null, avec les branches où il vit [FEAT-86 AC-17]', () => {
@@ -140,7 +140,7 @@ describe('committed version of the current branch read from git', () => {
     writeWorkItem(directory, { id: 'FEAT-9', status: 'signed' })
     git(directory, 'add', '-A')
     commit(directory, 'docs: FEAT-9')
-    setHeader(directory, 'FEAT-9', { status: 'done' })
+    writeWorkItem(directory, { id: 'FEAT-9', status: 'done' })
     writeWorkItem(directory, { id: 'FEAT-8', status: 'draft' })
 
     const config = { ...DEFAULT_CONFIG, workItemsDir: 'docs/work-items' }
