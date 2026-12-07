@@ -86,7 +86,7 @@
 ## 2026-12-07 : tranche 5, rédaction des skills
 - Arrêt sur `supervision: null` répété dans `new`, `sign` et `write-tests`. Écarté : le mutualiser, parce que chaque skill se lit seule.
 - `new` écrit le niveau après `atelier use`, lu dans `atelier status --json`. Écarté : lire la configuration directement, parce que la règle de résolution appartient à la CLI.
-- La configuration n'est jamais nommée en dur dans les skills (« le fichier que nomme le problème »), pour rester juste en compagnon.
+- La configuration n'est jamais nommée en dur dans les skills (« le fichier que nomme le problème »), pour rester juste en compagnon. Seule exception, juste aussi en compagnon : la recette de la liste des tests nouveaux de `write-tests` lit `testPaths` dans `<atelierRoot>/.claude/atelier.json` (RD27).
 - La question de signature recommande de signer au niveau annoncé, sauf raison tirée de la spec ; changer de niveau passe par le champ de la spec, que `new` remplit dès l'ouverture : le défaut du projet ne s'applique que si ce champ est vide (RD20).
 - Test OD14 ([FEAT-74 AC-10], nouveau `it` dans `agent-settings-docs.test.mjs`) : il vérifie l'appel sans `--args` et les trois consignes du test FEAT-27 AC-11. Il ne vérifie pas les consignes « apostrophe » et « organisation », que FEAT-27 AC-11 ne vérifie pas non plus.
 

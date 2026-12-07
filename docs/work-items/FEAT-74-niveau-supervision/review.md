@@ -221,3 +221,20 @@ Traitement d'un point, la cellule commence par l'un de ces mots-clés : corrigé
 | RD28. Le résumé de la règle de base contredit le §2 de review pour la branche par défaut ; « il » de l'arrêt ambigu | plugins/atelier/skills/write-tests/SKILL.md:104 | corrigé (db705ec) : renvoi pur au §2, arrêt limité au cas du merge-base |
 
 - Bilan de la revue : RD23, RD24, RD25 réglés. Idée retenue : puce découpée en sous-puces (db705ec).
+
+## Revue 4 : tranche 5 : 2026-12-07
+- Commit revu : ab0ebba
+- Base : 509e0fb
+- Corrections depuis la revue 3 : db705ec
+
+### Bloquant
+| Point | Fichier | Traitement |
+|---|---|---|
+| Aucun | | |
+
+### À discuter
+| Point | Fichier | Traitement |
+|---|---|---|
+| RD29. La recette ne désactive pas la détection des renommages : un fichier de test renommé fait passer ses tests figés pour nouveaux | plugins/atelier/skills/write-tests/SKILL.md:107 | corrigé (dc89029) : `--no-renames` sur les deux `git diff`, comme `candidatesDiff` |
+
+- Bilan de la revue : RD26, RD27, RD28 réglés. Idée retenue : exception de RD27 précisée dans `decisions.md`.
