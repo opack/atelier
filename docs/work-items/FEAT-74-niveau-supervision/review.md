@@ -275,3 +275,21 @@ Traitement d'un point, la cellule commence par l'un de ces mots-clés : corrigé
 | RD33. Deux pages disent encore que l'utilisateur relit toujours les tests | site/agent/responsabilites.md:13 | corrigé (662cc51) ; entrées du glossaire non retenues |
 | RD34. La référence CLI ne mentionne pas la supervision pour `atelier sign` et `atelier check-spec` | site/reference/commandes.md:48 | corrigé (662cc51) |
 | RD35. Imprécisions de la page supervision (spec valide avec configuration invalide, « Seul vous ») | site/fondations/supervision.md:45 | corrigé (662cc51) |
+
+## Revue 2 : tranche 6 : 2026-12-07
+- Commit revu : 388dfea
+- Base : 06ba94b
+- Corrections depuis la revue 1 : 662cc51, eaac2c9
+
+### Bloquant
+| Point | Fichier | Traitement |
+|---|---|---|
+| Aucun | | |
+
+### À discuter
+| Point | Fichier | Traitement |
+|---|---|---|
+| RD36. Espace en trop avant un point, introduite par la correction de RD30 | site/cycle/tests.md:89 | corrigé (2e5cd97) |
+
+- Bilan de la revue : RD30 à RD35 réglés, exacts par rapport au code, sans régression.
+- Idée non retenue : eaac2c9 touche l'ADR 0019 sous le scope `docs(work-items)`, voulu pour garder l'ADR et la trace de son acceptation dans un même commit (ADR 0013).
