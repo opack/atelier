@@ -1,0 +1,161 @@
+import assert from 'node:assert/strict'
+import { describe, it } from 'node:test'
+import { DEFAULT_CONFIG } from '../lib/common.mjs'
+import { buildWorkItemIndex, childrenOf, describeRelation, projectIndex, relationCloseProblems, statusHere } from '../lib/relations.mjs'
+import { readWorkItemIndex, workItemIndex } from '../lib/cli/relations.mjs'
+import { commit, git, makeRepository, setHeader, writeWorkItem } from './helpers.mjs'
+
+// Projection of the work item index on a ref: each work item takes as its version « here » its
+// version in the tree of the ref; the other versions (other branches, committed version of the
+// current branch, version on disk) stay known among its branches.
+
+const CURRENT = 'feat/FEAT-9-x'
+
+const header = (id, status, relations = {}) => ({ id, type: id.split('-')[0], title: `Essai ${id}`, status, ...relations })
+
+// Index built from headers: `disk` (current tree on disk), `head` (committed version of the current
+// branch), `branches` (branch name → headers).
+function indexOf({ disk = [], head = [], branches = {} }) {
+  const version = (data) => ({ id: data.id, directory: `${data.id}-x`, data, facts: { data } })
+  return buildWorkItemIndex(
+    disk.map((data) => ({ ...version(data), path: `/p/docs/work-items/${data.id}-x` })),
+    Object.entries(branches).flatMap(([branch, headers]) => headers.map((data) => ({ ...version(data), branch, date: 0, local: !branch.startsWith('origin/') }))),
+    head.map(version),
+  )
+}
+
+// Branches of a projected entry, sorted: « <branch> <status> », suffixed with « (non commitée) »
+// for the version on disk.
+function branchesOf(entry) {
+  return entry.branches.map((version) => `${version.branch} ${version.data.status}${version.uncommitted ? ' (non commitée)' : ''}`).sort()
+}
+
+describe('projection of the index on a ref', () => {
+  it('chantier présent dans la ref : statut « ici » de la ref, pas celui du disque ni des autres branches, sans chemin [FEAT-86 AC-17]', () => {
+    const index = indexOf({
+      disk: [header('FEAT-1', 'signed')],
+      head: [header('FEAT-1', 'signed')],
+      branches: { main: [header('FEAT-1', 'done')], 'feat/FEAT-1-x': [header('FEAT-1', 'signed')] },
+    })
+    const entry = projectIndex(index, { ref: 'main', currentBranch: CURRENT }).get('FEAT-1')
+    assert.equal(statusHere(entry), 'done')
+    assert.equal(entry.herePath, null)
+    assert.deepEqual(branchesOf(entry), [`${CURRENT} signed`, 'feat/FEAT-1-x signed'])
+  })
+
+  it('chantier absent de la ref : statut null, avec les branches où il vit [FEAT-86 AC-17]', () => {
+    const index = indexOf({
+      branches: { main: [], 'feat/FEAT-2-x': [header('FEAT-2', 'signed')], 'origin/feat/FEAT-2-x': [header('FEAT-2', 'signed')] },
+    })
+    const projected = projectIndex(index, { ref: 'main', currentBranch: CURRENT })
+    assert.equal(statusHere(projected.get('FEAT-2')), null)
+    assert.deepEqual(describeRelation(projected, 'FEAT-2'), { id: 'FEAT-2', status: null, closed: false, branches: ['feat/FEAT-2-x', 'origin/feat/FEAT-2-x'] })
+  })
+
+  it('chantier commité seulement sur la branche courante, disque identique : la branche courante parmi ses branches, sans marqueur [FEAT-86 AC-17]', () => {
+    const index = indexOf({ disk: [header('FEAT-3', 'done')], head: [header('FEAT-3', 'done')], branches: { main: [] } })
+    const projected = projectIndex(index, { ref: 'main', currentBranch: CURRENT })
+    assert.deepEqual(branchesOf(projected.get('FEAT-3')), [`${CURRENT} done`])
+    assert.deepEqual(describeRelation(projected, 'FEAT-3'), { id: 'FEAT-3', status: null, closed: false, branches: [CURRENT] })
+  })
+
+  it('disque différent du commit : les deux versions sous le nom de la branche courante, celle du disque « non commitée », nom non répété par describeRelation [FEAT-86 AC-17]', () => {
+    const index = indexOf({ disk: [header('FEAT-4', 'done')], head: [header('FEAT-4', 'signed')], branches: { main: [] } })
+    const projected = projectIndex(index, { ref: 'main', currentBranch: CURRENT })
+    assert.deepEqual(branchesOf(projected.get('FEAT-4')), [`${CURRENT} done (non commitée)`, `${CURRENT} signed`])
+    assert.deepEqual(describeRelation(projected, 'FEAT-4').branches, [CURRENT])
+  })
+
+  it('chantier sur le disque seulement : connu sous la branche courante, « non commitée », jamais introuvable [FEAT-86 AC-17]', () => {
+    const index = indexOf({ disk: [header('FEAT-5', 'draft')], branches: { main: [] } })
+    const projected = projectIndex(index, { ref: 'main', currentBranch: CURRENT })
+    assert.deepEqual(branchesOf(projected.get('FEAT-5')), [`${CURRENT} draft (non commitée)`])
+    assert.deepEqual(describeRelation(projected, 'FEAT-5'), { id: 'FEAT-5', status: null, closed: false, branches: [CURRENT] })
+  })
+
+  it('ref = branche courante : la version commitée est « ici », jamais le disque, qui reste parmi les branches s’il diffère [FEAT-86 AC-17]', () => {
+    const index = indexOf({
+      disk: [header('FEAT-6', 'done'), header('FEAT-7', 'draft'), header('FEAT-8', 'signed')],
+      head: [header('FEAT-6', 'signed'), header('FEAT-8', 'signed')],
+      branches: { main: [header('FEAT-6', 'draft')] },
+    })
+    const projected = projectIndex(index, { ref: CURRENT, currentBranch: CURRENT })
+    assert.equal(statusHere(projected.get('FEAT-6')), 'signed')
+    assert.deepEqual(branchesOf(projected.get('FEAT-6')), [`${CURRENT} done (non commitée)`, 'main draft'])
+    assert.equal(statusHere(projected.get('FEAT-7')), null, 'sur le disque seulement : absent de l’arbre commité')
+    assert.deepEqual(branchesOf(projected.get('FEAT-7')), [`${CURRENT} draft (non commitée)`])
+    assert.equal(statusHere(projected.get('FEAT-8')), 'signed')
+    assert.deepEqual(branchesOf(projected.get('FEAT-8')), [])
+  })
+
+  it('les liens restent l’union de toutes les versions, disque et commit de la branche courante compris [FEAT-86 AC-17]', () => {
+    const index = indexOf({
+      disk: [header('FEAT-10', 'draft', { rel_parent: 'EPIC-12' })],
+      head: [header('FEAT-11', 'draft', { rel_parent: 'EPIC-12' })],
+      branches: { main: [header('EPIC-12', 'signed'), header('FEAT-10', 'draft'), header('FEAT-11', 'draft')] },
+    })
+    const projected = projectIndex(index, { ref: 'main', currentBranch: CURRENT })
+    assert.deepEqual(childrenOf(projected, 'EPIC-12').map((entry) => entry.id).sort(), ['FEAT-10', 'FEAT-11'])
+  })
+
+  it('describeRelation et relationCloseProblems sur l’index projeté jugent dans la ref [FEAT-86 AC-17]', () => {
+    const index = indexOf({
+      disk: [header('FIX-21', 'signed'), header('FIX-22', 'done'), header('FIX-24', 'done')],
+      head: [header('FIX-21', 'signed'), header('FIX-22', 'done')],
+      branches: { main: [header('FIX-21', 'done'), header('FIX-23', 'abandoned')] },
+    })
+    const projected = projectIndex(index, { ref: 'main', currentBranch: CURRENT })
+    assert.deepEqual(describeRelation(projected, 'FIX-21'), { id: 'FIX-21', status: 'done', closed: true, branches: [] })
+    const problems = relationCloseProblems('FEAT-20', header('FEAT-20', 'signed', { rel_depends_on: 'FIX-21, FIX-22, FIX-23, FIX-24, FIX-25' }), projected)
+    const about = (id) => problems.filter((problem) => new RegExp(`\\b${id}\\b`).test(problem))
+    assert.deepEqual(about('FIX-21'), [], 'done dans la ref : livrée')
+    assert.match(about('FIX-22').join('\n'), new RegExp(`pas fusionnée.*${CURRENT}`))
+    assert.match(about('FIX-23').join('\n'), /abandonnée/)
+    assert.match(about('FIX-24').join('\n'), new RegExp(`pas fusionnée.*${CURRENT}`), 'sur le disque seulement : connue, pas introuvable')
+    assert.match(about('FIX-25').join('\n'), /introuvable/)
+  })
+
+  it('l’index brut n’est pas modifié par la projection : « ici » reste le disque [FEAT-86 AC-17]', () => {
+    const index = indexOf({
+      disk: [header('FEAT-30', 'done')],
+      head: [header('FEAT-30', 'signed')],
+      branches: { main: [header('FEAT-30', 'draft')] },
+    })
+    const before = structuredClone(index)
+    projectIndex(index, { ref: 'main', currentBranch: CURRENT })
+    projectIndex(index, { ref: CURRENT, currentBranch: CURRENT })
+    assert.deepEqual(index, before)
+    assert.equal(statusHere(index.get('FEAT-30')), 'done')
+    assert.deepEqual(describeRelation(index, 'FEAT-30').branches, [])
+  })
+})
+
+describe('committed version of the current branch read from git', () => {
+  it('l’index lu porte la version commitée de la branche courante, projetable sur elle comme sur une autre ref [FEAT-86 AC-17]', () => {
+    const directory = makeRepository('main')
+    writeWorkItem(directory, { id: 'FEAT-1', status: 'done' })
+    git(directory, 'add', '-A')
+    commit(directory, 'docs: FEAT-1')
+    git(directory, 'switch', '-q', '-c', CURRENT)
+    writeWorkItem(directory, { id: 'FEAT-9', status: 'signed' })
+    git(directory, 'add', '-A')
+    commit(directory, 'docs: FEAT-9')
+    setHeader(directory, 'FEAT-9', { status: 'done' })
+    writeWorkItem(directory, { id: 'FEAT-8', status: 'draft' })
+
+    const config = { ...DEFAULT_CONFIG, workItemsDir: 'docs/work-items' }
+    const { index, refs } = readWorkItemIndex(directory, config)
+    assert.ok(refs.includes('main'), JSON.stringify(refs))
+    assert.equal(statusHere(workItemIndex(directory, config).get('FEAT-9')), 'done', 'index brut : le disque')
+
+    const onCurrent = projectIndex(index, { ref: CURRENT, currentBranch: CURRENT })
+    assert.equal(statusHere(onCurrent.get('FEAT-9')), 'signed')
+    assert.deepEqual(branchesOf(onCurrent.get('FEAT-9')), [`${CURRENT} done (non commitée)`])
+    assert.equal(statusHere(onCurrent.get('FEAT-8')), null)
+    assert.deepEqual(branchesOf(onCurrent.get('FEAT-8')), [`${CURRENT} draft (non commitée)`])
+
+    const onMain = projectIndex(index, { ref: 'main', currentBranch: CURRENT })
+    assert.equal(statusHere(onMain.get('FEAT-1')), 'done')
+    assert.deepEqual(describeRelation(onMain, 'FEAT-9'), { id: 'FEAT-9', status: null, closed: false, branches: [CURRENT] })
+  })
+})
