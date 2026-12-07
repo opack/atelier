@@ -1,5 +1,7 @@
 import assert from 'node:assert/strict'
 import { describe, it } from 'node:test'
+import { writeFileSync } from 'node:fs'
+import { dirname, join } from 'node:path'
 import { DEFAULT_CONFIG } from '../lib/common.mjs'
 import { buildWorkItemIndex, childrenOf, describeRelation, projectIndex, relationCloseProblems, statusHere } from '../lib/relations.mjs'
 import { readWorkItemIndex, workItemIndex } from '../lib/cli/relations.mjs'
@@ -128,6 +130,26 @@ describe('projection of the index on a ref', () => {
     assert.equal(statusHere(index.get('FEAT-30')), 'done')
     assert.deepEqual(describeRelation(index, 'FEAT-30').branches, [])
   })
+
+  it('disque identique au commit hors liste des fichiers : pas de version « non commitée » ; une autre différence en donne une [FEAT-86 AC-17]', () => {
+    const data = header('FEAT-40', 'signed')
+    const facts = (files, sliceCount = 2) => ({ data, sliceCount, reopened: false, refreezing: false, files })
+    const indexWith = (diskFacts) => buildWorkItemIndex(
+      [{ id: 'FEAT-40', directory: 'FEAT-40-x', data, facts: diskFacts, path: '/p/docs/work-items/FEAT-40-x' }],
+      [],
+      [{ id: 'FEAT-40', directory: 'FEAT-40-x', data, facts: facts(['plan.md', 'spec.md']) }],
+    )
+    const projectedBranches = (diskFacts) => branchesOf(projectIndex(indexWith(diskFacts), { ref: 'main', currentBranch: CURRENT }).get('FEAT-40'))
+    assert.deepEqual(projectedBranches(facts(['spec.md', '.DS_Store', 'plan.md'])), [`${CURRENT} signed`])
+    assert.deepEqual(projectedBranches(facts(['plan.md', 'spec.md'], 3)), [`${CURRENT} signed`, `${CURRENT} signed (non commitée)`])
+  })
+
+  it('chantier seulement dans la version commitée de la branche courante : absent de l’index brut, connu dans la projection [FEAT-86 AC-17]', () => {
+    const index = indexOf({ head: [header('FEAT-41', 'signed')], branches: { main: [] } })
+    assert.equal(index.has('FEAT-41'), false)
+    assert.deepEqual(branchesOf(projectIndex(index, { ref: 'main', currentBranch: CURRENT }).get('FEAT-41')), [`${CURRENT} signed`])
+    assert.equal(statusHere(projectIndex(index, { ref: CURRENT, currentBranch: CURRENT }).get('FEAT-41')), 'signed')
+  })
 })
 
 describe('committed version of the current branch read from git', () => {
@@ -157,5 +179,17 @@ describe('committed version of the current branch read from git', () => {
     const onMain = projectIndex(index, { ref: 'main', currentBranch: CURRENT })
     assert.equal(statusHere(onMain.get('FEAT-1')), 'done')
     assert.deepEqual(describeRelation(onMain, 'FEAT-9'), { id: 'FEAT-9', status: null, closed: false, branches: [CURRENT] })
+  })
+
+  it('un fichier non suivi dans le dossier d’un chantier identique au commit ne le marque pas « non commitée » [FEAT-86 AC-17]', () => {
+    const directory = makeRepository('main')
+    const specPath = writeWorkItem(directory, { id: 'FEAT-1', status: 'done' })
+    git(directory, 'add', '-A')
+    commit(directory, 'docs: FEAT-1')
+    git(directory, 'switch', '-q', '-c', CURRENT)
+    writeFileSync(join(dirname(specPath), 'notes.txt'), 'brouillon\n')
+
+    const { index } = readWorkItemIndex(directory, { ...DEFAULT_CONFIG, workItemsDir: 'docs/work-items' })
+    assert.deepEqual(branchesOf(projectIndex(index, { ref: 'main', currentBranch: CURRENT }).get('FEAT-1')), [`${CURRENT} done`])
   })
 })
