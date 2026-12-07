@@ -412,3 +412,20 @@ Idées du reviewer : `nextAdrNumber` sur une ligne longue ; les deux lots du niv
 | RD56. OD36 et OD39 manquent au journal | docs/work-items/FEAT-53-detecter-adr/decisions.md | corrigé (journal du 2026-12-07) |
 
 - Bilan de la revue : aucun bloquant ; traitements validés par Didier (2026-12-07).
+
+## Revue 2 : tranche 10 : 2026-12-07
+- Commit revu : a5ec995
+- Base : b2c4dab (slice_base)
+- Corrections depuis la revue 1 : 58968d4
+
+### Bloquant
+| Point | Fichier | Traitement |
+|---|---|---|
+| Aucun | | |
+
+### À discuter
+| Point | Fichier | Traitement |
+|---|---|---|
+| RD57. La ligne commit-docs dit qu'un chemin jamais connu de git est une erreur, faux pour un fichier neuf | site/reference/commandes.md | corrigé (624d4b8) |
+
+- Bilan de la revue : aucun bloquant ; RD52, RD54 et RD56 vérifiés corrigés ; RD57 corrigé.
