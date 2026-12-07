@@ -132,3 +132,20 @@ Traitement d'un point, la cellule commence par l'un de ces mots-clés : corrigé
 | RD16. Fermeture de RD10 : « reporté de la tranche 3 » inverse le report | `docs/work-items/TEC-75-mesurer-accelerer-suite/review.md` | corrigé (ced0a9b) : « sans objet (reporté en tranche 3) » |
 
 - Bilan de la revue : RD13 et RD14 vérifiés réglés, chiffres recalculés (dispersions, −35 %, durées des jobs Windows des 4 runs) ; fermeture de RD10 acceptée par l'outil.
+
+## Revue 3 : tranche 3 : 2026-12-07
+- Commit revu : 7de1aed
+- Base : e140603 (`slice_base`)
+- Corrections depuis la revue 2 : ced0a9b
+
+### Bloquant
+| Point | Fichier | Traitement |
+|---|---|---|
+| Aucun | | |
+
+### À discuter
+| Point | Fichier | Traitement |
+|---|---|---|
+| Aucun | | |
+
+- Bilan de la revue : RD15 et RD16 vérifiés réglés (sommes des `measure-*.json` refaites).
