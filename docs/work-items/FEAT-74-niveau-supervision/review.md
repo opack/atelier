@@ -238,3 +238,21 @@ Traitement d'un point, la cellule commence par l'un de ces mots-clés : corrigé
 | RD29. La recette ne désactive pas la détection des renommages : un fichier de test renommé fait passer ses tests figés pour nouveaux | plugins/atelier/skills/write-tests/SKILL.md:107 | corrigé (dc89029) : `--no-renames` sur les deux `git diff`, comme `candidatesDiff` |
 
 - Bilan de la revue : RD26, RD27, RD28 réglés. Idée retenue : exception de RD27 précisée dans `decisions.md`.
+
+## Revue 5 : tranche 5 : 2026-12-07
+- Commit revu : 06ba94b
+- Base : 509e0fb
+- Corrections depuis la revue 4 : dc89029, 06ba94b
+
+### Bloquant
+| Point | Fichier | Traitement |
+|---|---|---|
+| Aucun | | |
+
+### À discuter
+| Point | Fichier | Traitement |
+|---|---|---|
+| Aucun | | |
+
+- Bilan de la revue : RD29 réglé, sans régression.
+- Idée non retenue : « vidé par une scission » serait plus exact en « supprimé par une scission » (sans effet sur la liste).

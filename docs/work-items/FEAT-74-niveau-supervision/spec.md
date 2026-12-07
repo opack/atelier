@@ -11,8 +11,8 @@ signed_at: 2026-12-06
 rel_parent: EPIC-68
 slice_tdd: no
 tests_commit: 
-slice: 5
-slice_base: 509e0fb74d513e31023bf6c7f02f1239c4ca1dad
+slice: 6
+slice_base: 06ba94bccd0455a4384af284be90c4932098af45
 ---
 
 # FEAT-74 Niveau de supervision
