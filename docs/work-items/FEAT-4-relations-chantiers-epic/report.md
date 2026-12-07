@@ -69,6 +69,7 @@ Pour les utilisateurs du plugin : on ne clôt plus un chantier dont un prérequi
 
 ## 7. Suites
 - F1 : `chantiersDir` non normalisé. Avec un `/` final, les motifs `${chantiersDir}/**` deviennent `//**` et ne correspondent plus à rien. La protection de la spec et l'exclusion des documents du chantier sautent alors en silence. Il n'y a pas de chantier pour l'instant : le cas ne se produit qu'avec cette configuration.
+  - écartée le 2026-12-02 : `chantiersDir` n'existe plus ; le défaut est suivi sous son nom actuel par TEC-39/F1.
 - F2 : Tests tranche par tranche : FEAT-7 (branche `FEAT-7-tdd-par-tranche`), cycle TDD complet par tranche. Ici, les tests figés d'un bloc et un contrôle global ont forcé un commit d'implémentation unique (b4377e7) au lieu des 7 tranches du plan.
   - faite le 2026-11-21 : par FEAT-7
 
