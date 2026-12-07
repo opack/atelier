@@ -9,6 +9,7 @@ integration_branch:  # yes | no (vide : no) : branche d'intégration ; les enfan
 created_at: 2026-12-07
 signed_by:
 signed_at:
+rel_depends_on: EPIC-73
 ---
 
 # EPIC-85 App de gestion atelier
