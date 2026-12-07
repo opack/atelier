@@ -52,7 +52,7 @@ Dans une session Claude Code ouverte sur le dépôt du projet :
 
 Sur un dépôt sans configuration ni compagnon enregistré, `init` demande si le dépôt accueille les fichiers d’atelier ou s’il faut un compagnon. Pour un compagnon, il :
 
-1. demande l’emplacement : un dossier existant qui a la forme d’un compagnon, ou un dossier à créer (`git init`, configuration, dossiers des chantiers et des décisions, commit d’installation) ;
+1. demande l’emplacement : un dossier existant qui a la forme d’un compagnon, ou un dossier à créer (`git init`, configuration, dossiers des chantiers et des ADR, commit d’installation) ;
 2. détecte les contrôles du projet (ils s’exécutent dans le dépôt du projet) ;
 3. écrit `branchFormat` et `commitFormat` explicitement : les conventions du client qu’il détecte, que vous validez, sinon `null`. Un ticket du client (`JIRA-123`) n’est jamais traduit en identifiant d’atelier, qui n’a rien à faire dans ses branches ni dans ses commits ;
 4. enregistre le compagnon dans le registre ;

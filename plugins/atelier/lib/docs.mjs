@@ -61,7 +61,7 @@ export function renderProcessSection(templateText, { workItemsDir = DEFAULT_CONF
 }
 
 // The section as the session start injects it in a companion, in place of the project's CLAUDE.md
-// section: `workItemsDir` is the absolute folder of the work items in the companion, and a last line
+// section: `workItemsDir` and `adrDir` are the absolute folders of the work items and of the ADRs in the companion, and a last line
 // says that the documents are committed in the companion by the CLI.
 export function renderCompanionProcessSection(templateText, options) {
   const { configFile, ...rest } = options

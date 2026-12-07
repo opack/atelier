@@ -16,7 +16,7 @@ import { currentBranch, requireActiveWorkItem } from './identifiers.mjs'
 const NAME = FIXED_NAMES.adr
 const USAGE = `Usage : atelier ${NAME} new <slug> <titre> | atelier ${NAME} list [--json] | atelier ${NAME} accept <NNNN> [--check] | atelier ${NAME} reject <NNNN>`
 
-// Path as shown to the user: project-relative, or absolute in a companion so that it can be handed as is to
+// Path as shown to the user: relative to the atelier root, or absolute in a companion so that it can be handed as is to
 // `atelier commit-docs` run from the project.
 function shownPath(root, config, relativePath) {
   return config.mode === 'companion' ? join(root, relativePath) : relativePath
@@ -29,43 +29,43 @@ function fail(message) {
 
 // ---------- Inventory ----------
 
-// Files (project-relative posix paths) under a folder of the current tree, sub-folders included.
-function filesUnder(projectRoot, relativeDirectory) {
-  const root = join(projectRoot, relativeDirectory)
+// Files (atelier-root-relative posix paths) under a folder of the current tree, sub-folders included.
+function filesUnder(atelierRoot, relativeDirectory) {
+  const root = join(atelierRoot, relativeDirectory)
   if (!existsSync(root)) {
     return []
   }
   return readdirSync(root, { withFileTypes: true }).flatMap((entry) => {
     const path = `${relativeDirectory}/${entry.name}`
-    return entry.isDirectory() ? filesUnder(projectRoot, path) : [path]
+    return entry.isDirectory() ? filesUnder(atelierRoot, path) : [path]
   })
 }
 
 // ADR files of the current tree, uncommitted ones included.
-export function currentTreePaths(projectRoot, config) {
-  const workItemsRoot = join(projectRoot, config.workItemsDir)
+export function currentTreePaths(atelierRoot, config) {
+  const workItemsRoot = join(atelierRoot, config.workItemsDir)
   const workItemFolders = existsSync(workItemsRoot) ? readdirSync(workItemsRoot) : []
   return [
-    ...filesUnder(projectRoot, config.adrDir),
-    ...workItemFolders.flatMap((name) => filesUnder(projectRoot, `${config.workItemsDir}/${name}/${NAME}`)),
+    ...filesUnder(atelierRoot, config.adrDir),
+    ...workItemFolders.flatMap((name) => filesUnder(atelierRoot, `${config.workItemsDir}/${name}/${NAME}`)),
   ]
 }
 
 // Files of the ADR folders of every other branch (local and remote), with a number of git calls that
 // depends on the depth of the folders, not on the number of branches: the refs, then each level of trees
 // read in one `git cat-file --batch`.
-function otherBranchesPaths(projectRoot, config, current) {
-  if (gitOutput(projectRoot, ['rev-parse', '--git-dir']) === null) {
+function otherBranchesPaths(atelierRoot, config, current) {
+  if (gitOutput(atelierRoot, ['rev-parse', '--git-dir']) === null) {
     return []
   }
-  const refs = gitRaw(projectRoot, ['for-each-ref', '--format=%(refname)%00%(symref)', 'refs/heads', 'refs/remotes'])
+  const refs = gitRaw(atelierRoot, ['for-each-ref', '--format=%(refname)%00%(symref)', 'refs/heads', 'refs/remotes'])
     .split('\n')
     .map((line) => line.split('\0'))
     .filter(([ref, symref]) => ref && !symref && (current === null || ref !== `refs/heads/${current}`))
     .map(([ref]) => ref)
   const trees = new Map() // tree id → entries
   const load = (requests) => {
-    const objects = catFileBatch(projectRoot, requests)
+    const objects = catFileBatch(atelierRoot, requests)
     return objects.map((object) => {
       if (object?.type !== 'tree') {
         return null
@@ -140,8 +140,8 @@ function adrNew(projectRoot, config, [slug, title]) {
 // ---------- list ----------
 
 // ADRs in force: files at the root of the ADR folder of the current tree.
-export function listAdrs(projectRoot, config) {
-  const root = join(projectRoot, config.adrDir)
+export function listAdrs(atelierRoot, config) {
+  const root = join(atelierRoot, config.adrDir)
   if (!existsSync(root)) {
     return []
   }
@@ -189,32 +189,32 @@ function requireProposedAdr(projectRoot, config, number) {
 }
 
 // Every check of the acceptance, before any write: problems (empty when it can proceed).
-function acceptProblems(projectRoot, config, { relativeFolder, name }, number, text) {
+function acceptProblems(atelierRoot, config, { relativeFolder, name }, number, text) {
   const problems = checkAdrForm(text, number)
-  const adrRoot = join(projectRoot, config.adrDir)
+  const adrRoot = join(atelierRoot, config.adrDir)
   const rootNames = existsSync(adrRoot) ? readdirSync(adrRoot) : []
   problems.push(...checkReplacement(text, rootNames, config))
-  const currentPaths = currentTreePaths(projectRoot, config)
+  const currentPaths = currentTreePaths(atelierRoot, config)
   const conflicts = conflictingAdrPaths({
     number,
     currentPaths,
-    otherPaths: otherBranchesPaths(projectRoot, config, currentBranch(projectRoot)),
+    otherPaths: otherBranchesPaths(atelierRoot, config, currentBranch(atelierRoot)),
     ownPath: `${relativeFolder}/${name}`,
     ownFolder: relativeFolder,
     config,
   })
   // Only the files of the current tree are on the disk: the others are on another branch.
-  problems.push(...conflicts.map((path) => `Le numéro ${number} est déjà porté par ${currentPaths.includes(path) ? shownPath(projectRoot, config, path) : `${path} (autre branche)`}.`))
+  problems.push(...conflicts.map((path) => `Le numéro ${number} est déjà porté par ${currentPaths.includes(path) ? shownPath(atelierRoot, config, path) : `${path} (autre branche)`}.`))
   const replaced = replacedNumber(text).number
   const replacedName = replaced ? rootNames.find((entry) => isAdrFileName(entry) && entry.startsWith(`${replaced}-`)) : null
   // The destination at the root of the ADR folder is covered by the conflicts above.
-  problems.push(...existingDestinations(projectRoot, config, replacedName ? [`${config.adrDir}/${FIXED_NAMES.superseded}/${replacedName}`] : []))
+  problems.push(...existingDestinations(atelierRoot, config, replacedName ? [`${config.adrDir}/${FIXED_NAMES.superseded}/${replacedName}`] : []))
   return { problems, replacedName }
 }
 
-// Problems for the destinations (project-relative paths) that already exist: a move never overwrites.
-function existingDestinations(projectRoot, config, destinations) {
-  return destinations.filter((path) => existsSync(join(projectRoot, path))).map((path) => `La destination ${shownPath(projectRoot, config, path)} existe déjà.`)
+// Problems for the destinations (paths relative to the atelier root) that already exist: a move never overwrites.
+function existingDestinations(atelierRoot, config, destinations) {
+  return destinations.filter((path) => existsSync(join(atelierRoot, path))).map((path) => `La destination ${shownPath(atelierRoot, config, path)} existe déjà.`)
 }
 
 // Moves a file (creating the destination folder); the paths are absolute.
@@ -223,27 +223,27 @@ function moveFile(from, to) {
   renameSync(from, to)
 }
 
-// Marks with an intent to add the `paths` (project-relative) git does not track yet, so that
+// Marks with an intent to add the `paths` (relative to the atelier root) git does not track yet, so that
 // `git commit -- <paths>` takes them without a `git add`.
-function registerPaths(projectRoot, paths) {
-  if (gitOutput(projectRoot, ['rev-parse', '--git-dir']) === null) {
+function registerPaths(atelierRoot, paths) {
+  if (gitOutput(atelierRoot, ['rev-parse', '--git-dir']) === null) {
     return
   }
-  const tracked = new Set(gitRaw(projectRoot, ['ls-files', '-z', '--', ...paths]).split('\0'))
-  const untracked = paths.filter((path) => !tracked.has(path) && existsSync(join(projectRoot, path)))
+  const tracked = new Set(gitRaw(atelierRoot, ['ls-files', '-z', '--', ...paths]).split('\0'))
+  const untracked = paths.filter((path) => !tracked.has(path) && existsSync(join(atelierRoot, path)))
   if (untracked.length) {
-    gitRaw(projectRoot, ['add', '--intent-to-add', '--', ...untracked])
+    gitRaw(atelierRoot, ['add', '--intent-to-add', '--', ...untracked])
   }
 }
 
 // Appends the trace entry to decisions.md of the work item (created from the template when missing).
-function writeTrace(projectRoot, workItem, trace, userRoot) {
+function writeTrace(atelierRoot, workItem, trace, codeRoot) {
   const path = join(workItem.directory, FIXED_NAMES.decisions)
   const current = existsSync(path)
     ? readFileSync(path, 'utf8')
     : renderDecisionsLog(readFileSync(join(pluginRoot, 'templates', FIXED_NAMES.decisions), 'utf8'), { id: workItem.id, title: workItem.spec.data?.title ?? '' })
-  writeFileSync(path, appendAdrTrace(current, { ...trace, userName: gitUserName(userRoot) }))
-  return toProjectRelativePath(projectRoot, path)
+  writeFileSync(path, appendAdrTrace(current, { ...trace, userName: gitUserName(codeRoot) }))
+  return toProjectRelativePath(atelierRoot, path)
 }
 
 function adrAccept(projectRoot, config, [number, ...options]) {
