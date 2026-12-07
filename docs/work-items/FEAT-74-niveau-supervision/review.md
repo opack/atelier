@@ -98,3 +98,19 @@ Traitement d'un point, la cellule commence par l'un de ces mots-clés : corrigé
 | Aucun | | |
 
 - Bilan de la revue : RD9, RD10, RD11 réglés, sans régression ; RD12 reste reporté au lot 3 d'EPIC-68.
+
+## Revue 1 : tranche 4 : 2026-12-07
+- Commit revu : 945e6b4
+- Base : 3ed60d3
+
+### Bloquant
+| Point | Fichier | Traitement |
+|---|---|---|
+| Aucun | | |
+
+### À discuter
+| Point | Fichier | Traitement |
+|---|---|---|
+| RD13. Le relecteur de tests ne peut pas savoir quels tests sont figés, alors que son classement en dépend | plugins/atelier/agents/test-reviewer.md:13 | corrigé (2f343d6) : le brief reçoit la liste des tests écrits ou modifiés depuis le dernier gel ; sa transmission par `write-tests` revient à la tranche 5 (voir `decisions.md`) |
+| RD14. Le brief n'exclut pas les AC que la spec dit vérifiés hors test | plugins/atelier/agents/test-reviewer.md:22 | corrigé (2f343d6) |
+| RD15. « Preuve ponctuelle » n'est pas défini pour l'agent | plugins/atelier/agents/test-reviewer.md:36 | corrigé (2f343d6) |

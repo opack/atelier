@@ -73,3 +73,7 @@
 - OD13 (un regel dont la raison ne vise aucun AC laissait un périmètre vide, donc des tests regelés sans relecture) : corrigé, le relecteur relit alors chaque AC de la tranche et le dit en information.
 - OD14 (un modèle ou un effort glissé dans les arguments change encore le réglage de `test-reviewer`) : reporté à la tranche 5 ; l'appel de `write-tests` ne doit pas porter `--args`, et l'on étend le test FEAT-27 AC-11 (`agent-settings-docs.test.mjs`) à `test-reviewer`. Écarté : refuser les arguments dans le code, parce que seule la skill peut causer l'erreur et que le changement toucherait aussi `overfit-checker`.
 - OD15 (apostrophes typographiques dans les descriptions des deux options du manifeste) : corrigé.
+
+## 2026-12-07 : tranche 4, revue 1
+- RD13 (le relecteur de tests ne sait pas quels tests sont figés) : corrigé dans le brief, qui reçoit la liste des tests écrits ou modifiés depuis le dernier gel ; reste à la tranche 5 : `write-tests` la transmet au lancement (tests qu'il vient d'écrire, ou `git diff <tests_commit>` au regel).
+- RD14 (AC vérifiés hors test) et RD15 (« preuve ponctuelle » non définie) : corrigés dans le brief.
