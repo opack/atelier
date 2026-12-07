@@ -75,5 +75,5 @@
 - OD15 (apostrophes typographiques dans les descriptions des deux options du manifeste) : corrigé.
 
 ## 2026-12-07 : tranche 4, revue 1
-- RD13 (le relecteur de tests ne sait pas quels tests sont figés) : corrigé dans le brief, qui reçoit la liste des tests écrits ou modifiés depuis le dernier gel ; reste à la tranche 5 : `write-tests` la transmet au lancement (tests qu'il vient d'écrire, ou `git diff <tests_commit>` au regel).
+- RD13 (le relecteur de tests ne sait pas quels tests sont figés) : corrigé dans le brief, qui reçoit la liste des tests écrits ou modifiés depuis le dernier gel ; reste à la tranche 5 : `write-tests` la transmet au lancement (les seuls tests écrits depuis le dernier gel, jamais un test existant modifié depuis : RD16).
 - RD14 (AC vérifiés hors test) et RD15 (« preuve ponctuelle » non définie) : corrigés dans le brief.

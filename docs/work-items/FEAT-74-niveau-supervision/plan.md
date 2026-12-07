@@ -30,7 +30,7 @@ Le relecteur de tests est un sous-agent en lecture seule (`agents/test-reviewer.
 2. Exposition et affichage : `workItem.supervision` et `workItem.supervisionProblem` dans `status --json`, texte de `status` avec la ligne dédiée, démarrage de session, bandeau, `VOCABULARY.supervision` — AC couverts : AC-1, AC-2, AC-3, AC-4, AC-5 — TDD : oui
 3. `nextCommand` : `nextAction`, `STEP_COMMANDS`, réponse d'un compagnon inutilisable, table de cohérence sur chaque branche — AC couverts : AC-6 — TDD : oui
 4. Sous-agent `test-reviewer` : agent, `AGENT_DEFAULTS`, options dans `plugin.json` et leur déclaration — AC couverts : AC-14, AC-10 — TDD : oui
-5. Skills `new`, `sign`, `write-tests` : champ écrit à l'ouverture, niveau annoncé à la signature, relecteur de tests en `light` / `minimal`, arrêt sur `null` — AC couverts : AC-8, AC-9, AC-10, AC-12 — TDD : non
+5. Skills `new`, `sign`, `write-tests` : champ écrit à l'ouverture, niveau annoncé à la signature, relecteur de tests en `light` / `minimal` (lancé sans `--args`, test FEAT-27 AC-11 étendu à `test-reviewer` : OD14 ; liste des seuls tests écrits depuis le dernier gel transmise au relecteur : RD13, RD16), arrêt sur `null` — AC couverts : AC-8, AC-9, AC-10, AC-12 — TDD : non
 6. ADR de la supervision, mise à jour de l'ADR 0006, site — AC couverts : AC-11 — TDD : non
 
 ## Risques et points d'attention

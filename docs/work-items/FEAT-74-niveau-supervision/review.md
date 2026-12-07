@@ -114,3 +114,20 @@ Traitement d'un point, la cellule commence par l'un de ces mots-clés : corrigé
 | RD13. Le relecteur de tests ne peut pas savoir quels tests sont figés, alors que son classement en dépend | plugins/atelier/agents/test-reviewer.md:13 | corrigé (2f343d6) : le brief reçoit la liste des tests écrits ou modifiés depuis le dernier gel ; sa transmission par `write-tests` revient à la tranche 5 (voir `decisions.md`) |
 | RD14. Le brief n'exclut pas les AC que la spec dit vérifiés hors test | plugins/atelier/agents/test-reviewer.md:22 | corrigé (2f343d6) |
 | RD15. « Preuve ponctuelle » n'est pas défini pour l'agent | plugins/atelier/agents/test-reviewer.md:36 | corrigé (2f343d6) |
+
+## Revue 2 : tranche 4 : 2026-12-07
+- Commit revu : e8c3e3f
+- Base : 3ed60d3
+- Corrections depuis la revue 1 : 2f343d6, e8c3e3f
+
+### Bloquant
+| Point | Fichier | Traitement |
+|---|---|---|
+| Aucun | | |
+
+### À discuter
+| Point | Fichier | Traitement |
+|---|---|---|
+| RD16. Un test figé modifié pendant une réouverture passe pour non figé dans le brief du relecteur de tests | plugins/atelier/agents/test-reviewer.md:13 | corrigé (dea7bcf) : seuls les tests écrits depuis le dernier gel sont non figés ; `plan.md` (tranche 5) et `decisions.md` mis à jour |
+
+- Bilan de la revue : RD13, RD14, RD15 réglés, sans régression. Idée du relecteur retenue : la tranche 5 du plan cite désormais OD14 et la transmission de la liste.
