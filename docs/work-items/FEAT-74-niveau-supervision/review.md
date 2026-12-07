@@ -183,3 +183,22 @@ Traitement d'un point, la cellule commence par l'un de ces mots-clés : corrigé
 | RD20. La question de signature propose de changer le défaut du projet, sans effet sur le chantier | plugins/atelier/skills/sign/SKILL.md:39 | corrigé (e0adfb8) |
 | RD21. Les arrêts sur `supervision: null` ne donnent ni recommandation ni conséquence (AC-12) | plugins/atelier/skills/new/SKILL.md:54 | corrigé (e0adfb8) |
 | RD22. L'étape « 7. Supervision » se confond avec les renvois « au §7 » | plugins/atelier/skills/new/SKILL.md:53 | corrigé (e0adfb8) |
+
+## Revue 2 : tranche 5 : 2026-12-07
+- Commit revu : b2ba38b
+- Base : 509e0fb
+- Corrections depuis la revue 1 : e0adfb8, b2ba38b
+
+### Bloquant
+| Point | Fichier | Traitement |
+|---|---|---|
+| Aucun | | |
+
+### À discuter
+| Point | Fichier | Traitement |
+|---|---|---|
+| RD23. La recette git du point de départ résume mal la règle de base de review §2 et laisse `<fichiers de test>` indéfini | plugins/atelier/skills/write-tests/SKILL.md:104 | corrigé (8ba595a) : renvoi au §2 de `/atelier:review`, `git diff --name-only` filtré par `testPaths` |
+| RD24. Le nouvel arrêt sur `baseBranch` nul ne donne ni remède, ni recommandation, ni conséquence (AC-12) | plugins/atelier/skills/write-tests/SKILL.md:104 | corrigé (8ba595a) |
+| RD25. La définition par le nom compte comme nouveau un test figé renommé, et comme figé un test nouveau homonyme | plugins/atelier/skills/write-tests/SKILL.md:104 | corrigé (ea2abb8) : limite documentée dans `decisions.md`, versée dans la suite `workItem.testsStart` (RD18) |
+
+- Bilan de la revue : RB1, RD19 à RD22 réglés ; palliatif de RD18 juste.
