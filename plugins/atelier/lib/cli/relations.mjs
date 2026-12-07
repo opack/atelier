@@ -62,10 +62,16 @@ function catFileBatch(projectRoot, requests) {
 // and its plan. Only the facts of each
 // version are kept (header, slice count, files...), not the texts. A branch entry carries
 // `date` (unix time of the last commit) and `local` (a local branch, not a remote-tracking one).
-// `current` (the current branch) can be passed by a caller that already has it. Outside a git
+// `readWorkItemIndex` also gives the refs read; the committed tree of HEAD (version of the current
+// branch) comes in the same batches. `current` (the current branch) can be passed by a caller that already has it. Outside a git
 // repository there is no ref: only the current tree is indexed. Inside a repository the refs are
 // read even without a current branch (orphan branch before its first commit).
 export function workItemIndex(codeRoot, config, current = null) {
+  return readWorkItemIndex(codeRoot, config, current).index
+}
+
+// { index, refs }: the index and the names of the refs it read (the current branch excluded).
+export function readWorkItemIndex(codeRoot, config, current = null) {
   // The refs and trees are those of the repository holding the documents.
   const atelierRoot = atelierRootOf(codeRoot, config)
   current ??= currentBranch(atelierRoot)
@@ -77,13 +83,14 @@ export function workItemIndex(codeRoot, config, current = null) {
     .map((line) => line.split('\0'))
     .filter(([ref, symref]) => ref && !symref && (current === null || ref !== `refs/heads/${current}`))
     .map(([ref, , date]) => ({ ref, date: Number(date) || 0 }))
-  const workItemsTrees = catFileBatch(atelierRoot, refs.map(({ ref }) => `${ref}:${config.workItemsDir}`))
+  const readHead = refsOutput !== '' && current !== null
+  const workItemsTrees = catFileBatch(atelierRoot, [...refs.map(({ ref }) => `${ref}:${config.workItemsDir}`), ...(readHead ? [`HEAD:${config.workItemsDir}`] : [])])
+  const treesOf = (tree, version) => (tree?.type === 'tree' ? workItemTreesOf(tree.content, tree.id.length / 2).map((entry) => ({ ...entry, ...version })) : [])
   const directories = refs.flatMap(({ ref, date }, index) => {
-    const tree = workItemsTrees[index]
-    const version = { branch: shortRefName(ref), date, local: ref.startsWith('refs/heads/') }
-    return tree?.type === 'tree' ? workItemTreesOf(tree.content, tree.id.length / 2).map((entry) => ({ ...entry, ...version })) : []
+    return treesOf(workItemsTrees[index], { branch: shortRefName(ref), date, local: ref.startsWith('refs/heads/') })
   })
-  const distinctTrees = [...new Set(directories.map((directory) => directory.tree))]
+  const headDirectories = readHead ? treesOf(workItemsTrees[refs.length], {}) : []
+  const distinctTrees = [...new Set([...directories, ...headDirectories].map((directory) => directory.tree))]
   const objects = catFileBatch(atelierRoot, distinctTrees.flatMap((tree) => [tree, `${tree}:${FIXED_NAMES.spec}`, `${tree}:${FIXED_NAMES.plan}`]))
   const facts = new Map(distinctTrees.map((tree, index) => {
     const [listing, spec, plan] = objects.slice(index * 3, index * 3 + 3)
@@ -97,7 +104,10 @@ export function workItemIndex(codeRoot, config, current = null) {
   const branchHeaders = directories
     .filter((directory) => facts.get(directory.tree))
     .map(({ id, branch, date, local, directory, tree }) => ({ id, branch, date, local, directory, data: facts.get(tree).data, facts: facts.get(tree) }))
-  return buildWorkItemIndex(workItemsHere(codeRoot, config), branchHeaders)
+  const heads = headDirectories
+    .filter((directory) => facts.get(directory.tree))
+    .map(({ id, directory, tree }) => ({ id, directory, data: facts.get(tree).data, facts: facts.get(tree) }))
+  return { index: buildWorkItemIndex(workItemsHere(codeRoot, config), branchHeaders, heads), refs: refs.map(({ ref }) => shortRefName(ref)) }
 }
 
 // Follow-ups (F<n> ids) of the reports of the work items cited as <ID>/F<n> in rel_origin, read from
