@@ -149,3 +149,22 @@ Traitement d'un point, la cellule commence par l'un de ces mots-clés : corrigé
 | Aucun | | |
 
 - Bilan de la revue : RD15 et RD16 vérifiés réglés (sommes des `measure-*.json` refaites).
+
+## Revue 1 : chantier : 2026-12-08
+- Commit revu : 287f8d2
+- Base : 0b9dadc (`git merge-base HEAD main`)
+
+### Bloquant
+| Point | Fichier | Traitement |
+|---|---|---|
+| Aucun | | |
+
+### À discuter
+| Point | Fichier | Traitement |
+|---|---|---|
+| RD17. Conséquences de la mesure non remontées à EPIC-55 : AC-9 déjà tenu (123 s), CLI dominante | `docs/work-items/EPIC-55-garder-tests-du-plugin/plan.md:33` | corrigé (440482c) : entrée datée dans `EPIC-55/decisions.md`, conception du lot 7 à relancer et AC-9 à amender |
+| RD18. Levier `rev-parse` des utilitaires de test (1 842 `git`) jamais tranché | `docs/work-items/TEC-75-mesurer-accelerer-suite/plan.md:46` | reporté : suite au bilan (ouvrir un TEC ou rattacher au lot 7) ; l'estimation de `plan.md:11` reste, le journal fait foi |
+| RD19. Le script de mesure comptera les `git` de la CLI dans ceux des tests après le lot 7 | `scripts/measure-tests-node-counter.mjs:13` | corrigé (440482c) : limite documentée dans `EPIC-55/decisions.md`, là où le lot 7 la lira |
+| RD20. Commit d'une décision d'EPIC-55 sous l'identifiant du parent (440482c) | `docs/work-items/EPIC-55-garder-tests-du-plugin/decisions.md` | exception acceptée (Opack) : même motif que RD1, `commit-docs` refuse un fichier d'EPIC-55 sous l'identifiant TEC-75 |
+
+- Idées du reviewer, pour le bilan : « 28 lignes » de l'amendement 2 contre 27 dans `decisions.md` ; mention « EPIC-55 : lots 2 et 7 » de `CLAUDE.md:15` à revoir à la clôture d'EPIC-55 ; un `npm test` à 314 s sous charge, au-dessus des 300 s de `checkTimeoutSeconds` ; le bilan doit reprendre les mesures des AC-1, AC-2 et AC-5, SD8 et la suite `check-plan` / `set-reviewed`.
