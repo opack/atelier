@@ -239,3 +239,4 @@ Une décision qui dépasse le chantier (choix de lib, convention, architecture) 
 - Relance de la relecture de l'ADR 0016 (AB6, AD20 à AD25) : AB6, le coût d'un changement de clé renvoie à l'ADR 0011 au lieu d'exiger une migration ; AD20, une copie neuve doit être configurée ; AD21, l'alternative « registre illisible lu comme vide » est ajoutée ; AD22, le scope utilisateur passe en conséquence de l'ADR 0016 ; AD23, l'ordre de résolution est écrit en « doit » ; AD24, le fichier de l'ADR 0016 est renommé `0016-depot-compagnon-distinct-du-code.md` ; AD25, la garde protège le registre partout, la configuration du compagnon en usage ou des candidats ; idée retenue : « dépôt du client » défini.
 
 ## 2026-12-07 : ADR 0016 acceptée par Opack
+- AD19 (relance de la relecture de l'ADR 0016) : le site dit « un compagnon par dépôt du projet » au lieu de « un par mission » (`site/projet/compagnon.md`, `site/reference/glossaire.md`), en tranche 11 (choix de Didier, c51b769).
