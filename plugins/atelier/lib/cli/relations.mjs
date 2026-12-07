@@ -63,9 +63,10 @@ function catFileBatch(projectRoot, requests) {
 // version are kept (header, slice count, files...), not the texts. A branch entry carries
 // `date` (unix time of the last commit) and `local` (a local branch, not a remote-tracking one).
 // `readWorkItemIndex` also gives the refs read; the committed tree of HEAD (version of the current
-// branch) comes in the same batches. `current` (the current branch) can be passed by a caller that already has it. Outside a git
-// repository there is no ref: only the current tree is indexed. Inside a repository the refs are
-// read even without a current branch (orphan branch before its first commit).
+// branch) comes in the same batches. `current` (the current branch) can be passed by a caller that
+// already has it. Outside a git repository there is no ref: only the current tree is indexed.
+// Inside a repository the refs are read even without a current branch (orphan branch before its
+// first commit).
 export function workItemIndex(codeRoot, config, current = null) {
   return readWorkItemIndex(codeRoot, config, current).index
 }

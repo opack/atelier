@@ -92,12 +92,17 @@ export function buildWorkItemIndex(here, branchHeaders, heads = []) {
 // raw index is left untouched. The versions added to `branches` (committed and on disk) have
 // neither `date` nor `directory`: the projected index is not meant for `shownVersions` or
 // `mostRecent`. Same version = same header, slice count, reopened and refreezing; the list of files
-// is not compared (read from the disk on one side, from the tree on the other).
+// is not compared (read from the disk on one side, from the tree on the other). In the projected
+// index `herePath` is null and `hereDirectories` is emptied.
 export function projectIndex(index, { ref, currentBranch }) {
   const signature = ({ data, facts }) => JSON.stringify([data, facts?.sliceCount, facts?.reopened, facts?.refreezing])
   const sameVersion = (a, b) => signature(a) === signature(b)
   const projected = new Map()
-  const heads = index.heads ?? new Map()
+  if (!index.heads) {
+    throw new Error('index sans versions de HEAD : projectIndex demande un index rendu par buildWorkItemIndex')
+  }
+  const heads = index.heads
+  const onCurrent = ref === currentBranch
   const raw = new Map(index)
   for (const id of heads.keys()) {
     if (!raw.has(id)) {
@@ -105,7 +110,6 @@ export function projectIndex(index, { ref, currentBranch }) {
     }
   }
   for (const [id, entry] of raw) {
-    const onCurrent = ref === currentBranch
     const disk = entry.here ? { data: entry.here, facts: entry.hereFacts } : null
     const head = heads.has(id) ? { data: heads.get(id).data, facts: heads.get(id).facts } : null
     const inRef = onCurrent ? head : entry.branches.find((branch) => branch.branch === ref) ?? null
