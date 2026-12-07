@@ -68,3 +68,8 @@ Une décision qui dépasse le chantier (choix de lib, convention, architecture) 
 - Contexte : la projection garde la première version du chantier sur la ref ; les liens d'un doublon sur cette même ref sortent de l'union.
 - Écarté : les remettre dans `branches`, parce que le cas est très rare et qu'un doublon est déjà signalé ailleurs (lot 4 pour `list`).
 - Conséquence : à reprendre si la ligne est touchée pour une autre raison.
+
+## 2026-12-07 : test de l'erreur de `projectIndex` sans `heads` reporté à la tranche 3 (OD7, reporté)
+- Contexte : RD1 remplace le repli muet par une erreur ; aucun test figé ne la vérifie.
+- Écarté : rouvrir les tests de la tranche 1 pour un test de 4 lignes, parce que la tranche 3 (TDD) écrit de toute façon des tests et crée le premier appelant de `projectIndex`.
+- Conséquence : la tranche 3 ajoute à `relations-projection.test.mjs` un test `assert.throws` de `projectIndex` sur un index sans `heads`, avec RD2 (`currentBranch` null).

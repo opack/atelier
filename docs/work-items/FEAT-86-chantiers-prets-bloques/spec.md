@@ -10,8 +10,9 @@ signed_by: Opack
 signed_at: 2026-12-07
 rel_parent: EPIC-73
 slice_tdd: yes
-tests_commit: 3f81c0a
-slice: 1
+tests_commit: 
+slice: 2
+slice_base: d8b394ab59ce072afc140a2f41939d38b00f6bed
 ---
 
 # FEAT-86 Chantiers prêts et bloqués dans atelier list
