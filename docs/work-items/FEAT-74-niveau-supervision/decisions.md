@@ -77,3 +77,15 @@
 ## 2026-12-07 : tranche 4, revue 1
 - RD13 (le relecteur de tests ne sait pas quels tests sont figés) : corrigé dans le brief, qui reçoit la liste des tests écrits ou modifiés depuis le dernier gel ; reste à la tranche 5 : `write-tests` la transmet au lancement (les seuls tests écrits depuis le dernier gel, jamais un test existant modifié depuis : RD16).
 - RD14 (AC vérifiés hors test) et RD15 (« preuve ponctuelle » non définie) : corrigés dans le brief.
+
+## 2026-12-07 : tranche 5, liste des tests écrits depuis le dernier gel
+- Contexte : `write-tests` doit transmettre au relecteur de tests les seuls tests nouveaux (RD13, RD16).
+- Écarté : se fier à la mémoire de la session, parce qu'un regel peut survenir dans une autre session ; transmettre tous les tests modifiés, parce que le relecteur croirait pouvoir corriger un test figé.
+- Conséquence : la skill l'établit par `git diff` depuis le hash « gel quitté : » de la dernière réouverture, sinon `slice_base`, sinon `git merge-base HEAD <baseBranch>`, et ne retient que les déclarations de test ajoutées sans déclaration retirée correspondante.
+
+## 2026-12-07 : tranche 5, rédaction des skills
+- Arrêt sur `supervision: null` répété dans `new`, `sign` et `write-tests`. Écarté : le mutualiser, parce que chaque skill se lit seule.
+- `new` écrit le niveau après `atelier use`, lu dans `atelier status --json`. Écarté : lire la configuration directement, parce que la règle de résolution appartient à la CLI.
+- La configuration n'est jamais nommée en dur dans les skills (« le fichier que nomme le problème »), pour rester juste en compagnon.
+- La question de signature recommande de signer au niveau annoncé, sauf raison tirée de la spec ; changer de niveau passe par le champ de la spec ou par la configuration du projet (utilisateur seul).
+- Test OD14 ([FEAT-74 AC-10], nouveau `it` dans `agent-settings-docs.test.mjs`) : il vérifie l'appel sans `--args` et les trois consignes du test FEAT-27 AC-11. Il ne vérifie pas les consignes « apostrophe » et « organisation », que FEAT-27 AC-11 ne vérifie pas non plus.
