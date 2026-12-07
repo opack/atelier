@@ -256,3 +256,22 @@ Traitement d'un point, la cellule commence par l'un de ces mots-clés : corrigé
 
 - Bilan de la revue : RD29 réglé, sans régression.
 - Idée non retenue : « vidé par une scission » serait plus exact en « supprimé par une scission » (sans effet sur la liste).
+
+## Revue 1 : tranche 6 : 2026-12-07
+- Commit revu : c08cdbe
+- Base : 06ba94b
+
+### Bloquant
+| Point | Fichier | Traitement |
+|---|---|---|
+| Aucun | | |
+
+### À discuter
+| Point | Fichier | Traitement |
+|---|---|---|
+| RD30. L'ADR 0019 et le site disent que le relecteur de tests ne reçoit pas les arguments de `write-tests`, alors qu'il reçoit la raison de la réouverture | docs/decisions/0019-la-supervision-se-regle-par-chantier-et-confie-la-relecture-des-tests-a-un-relecteur.md:41 | corrigé (662cc51, eaac2c9) : seul `--args` d'`agent-settings` est exclu ; ADR réaccepté |
+| RD31. ADR 0019 commité « acceptée » sans la trace d'accord dans le même commit (ADR 0013) | docs/work-items/FEAT-74-niveau-supervision/decisions.md:106 | corrigé (eaac2c9) : réacceptation commitée avec l'ADR modifié, écart constaté dans `decisions.md` |
+| RD32. Les exemples du bandeau et du pied n'ont pas le segment de supervision | site/reference/configuration.md:61 | corrigé (662cc51) |
+| RD33. Deux pages disent encore que l'utilisateur relit toujours les tests | site/agent/responsabilites.md:13 | corrigé (662cc51) ; entrées du glossaire non retenues |
+| RD34. La référence CLI ne mentionne pas la supervision pour `atelier sign` et `atelier check-spec` | site/reference/commandes.md:48 | corrigé (662cc51) |
+| RD35. Imprécisions de la page supervision (spec valide avec configuration invalide, « Seul vous ») | site/fondations/supervision.md:45 | corrigé (662cc51) |
