@@ -58,7 +58,7 @@ Sans chantier actif (hors HEAD détachée), le hook liste aussi les chantiers ou
 Au-dessus de la zone de saisie, un bandeau rappelle en permanence où en est le chantier actif :
 
 ```
-atelier · FEAT-35 Lister les chantiers · tranche 2/5 · tests d’abord · feat/FEAT-35-lister
+atelier · FEAT-35 Lister les chantiers · tranche 2/5 · tests d’abord · supervision légère · feat/FEAT-35-lister
 Tests d’abord : écrire les tests, vérifier qu’ils échouent, les commiter (aucune implémentation) : /atelier:write-tests
 ```
 
@@ -84,7 +84,7 @@ Là où le bandeau n’est pas dessiné (Orca, sessions cloud), l’option `stat
 ```
 ---
 
-**atelier** · **FEAT-35 Lister les chantiers** · tranche 2/5 · tests d’abord · feat/FEAT-35-lister  
+**atelier** · **FEAT-35 Lister les chantiers** · tranche 2/5 · tests d’abord · supervision légère · feat/FEAT-35-lister  
 *Tests d’abord : écrire les tests, vérifier qu’ils échouent, les commiter (aucune implémentation) : /atelier:write-tests*
 ```
 
