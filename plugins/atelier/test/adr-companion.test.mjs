@@ -224,3 +224,13 @@ describe('ADRs in a companion: cas complémentaires (OB1, OD36, OD38, OD40)', ()
     ].sort())
   })
 })
+
+describe('close check reading decisions.md of a companion', () => {
+  it("close-check refuse une ligne de portée vers un ADR qui n'existe que dans le docs/adr/ du client, et cite le titre de l'entrée [FEAT-53 AC-19]", () => {
+    const setup = companionWithAdrs()
+    commitFiles(setup.companion, { 'docs/work-items/FEAT-1-x/decisions.md': '# Décisions : FEAT-1\n\n## 2026-12-01 : la règle du client\n- Portée : projet, ADR 0009\n' }, 'docs: decisions')
+    const result = run(setup, 'close-check')
+    assert.notEqual(result.status, 0, result.output)
+    assert.ok(result.output.includes('la règle du client'), result.output)
+  })
+})
