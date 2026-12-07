@@ -75,7 +75,7 @@ Traitement d'un point, la cellule commence par l'un de ces mots-clés : corrigé
 | Point | Fichier | Traitement |
 |---|---|---|
 | RD9. Le test de l'AC-4 ne vérifie que le HEAD du modèle | `plugins/atelier/test/helpers.test.mjs` | corrigé (ac7d903) : état complet du modèle comparé |
-| RD10. Seuil absolu de l'AC-5 (6 550) à 34 `git` de marge si l'AC-2 est refait | `docs/work-items/TEC-75-mesurer-accelerer-suite/spec.md` | sans objet, reporté de la tranche 3 : `main` non fusionnée depuis la mesure de départ, ses commits ne touchent ni `plugins/` ni `scripts/` (vérifié en revue 1 de la tranche 3) |
+| RD10. Seuil absolu de l'AC-5 (6 550) à 34 `git` de marge si l'AC-2 est refait | `docs/work-items/TEC-75-mesurer-accelerer-suite/spec.md` | sans objet (reporté en tranche 3) : `main` non fusionnée depuis la mesure de départ, ses commits ne touchent ni `plugins/` ni `scripts/` (vérifié en revue 1 de la tranche 3) |
 | RD11. Arbre mesuré non nommé, « 28 lignes » au lieu de 27, deux leviers dans un seul commit | `docs/work-items/TEC-75-mesurer-accelerer-suite/decisions.md` | corrigé (bfc79e0) : arbre mesuré nommé, 27 lignes ; commit unique 36f38cc : exception acceptée (Opack), déjà poussé, la tranche 3 mesure un commit propre |
 | RD12. Modèle à moitié construit laissé dans le dossier temporaire si `build` échoue | `plugins/atelier/test/helpers-templates.mjs` | exception acceptée (Opack) : code de test, cas limité à une suite déjà en échec, coût négligeable |
 
