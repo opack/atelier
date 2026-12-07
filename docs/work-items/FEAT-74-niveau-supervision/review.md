@@ -293,3 +293,20 @@ Traitement d'un point, la cellule commence par l'un de ces mots-clés : corrigé
 
 - Bilan de la revue : RD30 à RD35 réglés, exacts par rapport au code, sans régression.
 - Idée non retenue : eaac2c9 touche l'ADR 0019 sous le scope `docs(work-items)`, voulu pour garder l'ADR et la trace de son acceptation dans un même commit (ADR 0013).
+
+## Revue 3 : tranche 6 : 2026-12-07
+- Commit revu : 775d464
+- Base : 06ba94b
+- Corrections depuis la revue 2 : 2e5cd97
+
+### Bloquant
+| Point | Fichier | Traitement |
+|---|---|---|
+| Aucun | | |
+
+### À discuter
+| Point | Fichier | Traitement |
+|---|---|---|
+| Aucun | | |
+
+- Bilan de la revue : RD36 réglé, sans régression.
