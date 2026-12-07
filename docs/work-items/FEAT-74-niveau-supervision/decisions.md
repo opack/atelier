@@ -93,3 +93,6 @@
 ## 2026-12-07 : tranche 5, revue 1
 - RD18 (la skill recode en prose le point de départ de la liste des tests nouveaux, contraire à l'ADR 0002) : palliatif dans `write-tests` (règle de base de `/atelier:review` §2, `git diff` à la racine du code) ; la vraie correction, `workItem.testsStart` calculé par la CLI, est reportée en suite du bilan. Écarté : la coder dans cette tranche sans TDD.
 - RD21 : les arrêts sur `supervision: null` recommandent `light` et disent que la skill reste arrêtée ; la relecture humaine en `full` n'est pas retouchée (« en `full`, rien ne change »).
+
+## 2026-12-07 : tranche 5, revue 2
+- RD25 (limites de la définition « nouveau » par le nom) : la règle reste. Un test figé renommé pendant une réouverture passe pour nouveau, et un test nouveau homonyme d'un test existant passe pour figé ; les noms générés (`test.each`, boucles) sont indécidables par le nom. Écarté : « déclaration remplacée au même endroit », qui réintroduit le flou de RD19. Ces cas rares échouent du côté sûr ou presque ; la suite `workItem.testsStart` (RD18) les reprendra.
