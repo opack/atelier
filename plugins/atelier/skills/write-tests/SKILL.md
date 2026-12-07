@@ -17,7 +17,7 @@ Arguments reçus : `$ARGUMENTS`
 
 ## 0. Préalables
 
-`atelier status --json` : il faut une spec **signée**. `slice` et `sliceCount` donnent la tranche en cours (`null` pour un chantier à tranche unique ; `"chantier"` pendant la revue du chantier). Hors EPIC, si `workItem.supervision` vaut `null`, arrête-toi sans supposer de niveau : cite `workItem.supervisionProblem` et demande à l'utilisateur de le corriger (voir §3) ; recommande `light` (le défaut) sauf intention contraire, et précise que la skill reste arrêtée tant que ce n'est pas corrigé. Puis, selon `testDrivenPhase` :
+`atelier status --json` : il faut une spec **signée**. `slice` et `sliceCount` donnent la tranche en cours (`null` pour un chantier à tranche unique ; `"chantier"` pendant la revue du chantier). Hors EPIC, si `workItem.supervision` vaut `null`, arrête-toi sans supposer de niveau : cite `workItem.supervisionProblem` et demande à l'utilisateur de le corriger (voir §3) ; recommande `full` (le défaut) sauf intention contraire, et précise que la skill reste arrêtée tant que ce n'est pas corrigé. Puis, selon `testDrivenPhase` :
 - **`none`** : l'utilisateur a choisi de ne pas mener ce chantier, ou cette tranche, en TDD (`tdd: no` du chantier, ou tranche déclarée « TDD : non » dans le plan, `slice_tdd: no`). Il n'y a ni phase « tests d'abord » ni gel : dis-le et propose `/atelier:build`, où les tests s'ajoutent avec le code.
 - **`writing-tests`** : tests de la tranche en cours, ou tests déjà rouverts. Va à l'étape 1. Si un test d'une tranche précédente doit changer (argument fourni), rouvre-le d'abord comme ci-dessous : c'est possible dès la tranche 2.
 - **`implementing`** : les tests sont figés. Les rouvrir est une décision de l'utilisateur.
@@ -80,7 +80,7 @@ Présente un tableau : test, `AC` couvert, résultat, raison de l'échec. Signal
 
 ## 3. Faire relire, puis commiter et figer les tests
 
-Les tests sont la spécification exécutable du chantier. Qui les relit dépend du niveau de supervision (`workItem.supervision` de `atelier status --json`) : si elle vaut `null` (problème dans `workItem.supervisionProblem`), arrête-toi dès le §0 sans supposer de niveau : cite le problème et demande à l'utilisateur de le corriger (la configuration du projet, le fichier que nomme le problème, que seul lui écrit ; la spec, par amendement) ; recommande `light` (le défaut) sauf intention contraire, et précise que la skill reste arrêtée tant que ce n'est pas corrigé.
+Les tests sont la spécification exécutable du chantier. Qui les relit dépend du niveau de supervision (`workItem.supervision` de `atelier status --json`) : si elle vaut `null` (problème dans `workItem.supervisionProblem`), arrête-toi dès le §0 sans supposer de niveau : cite le problème et demande à l'utilisateur de le corriger (la configuration du projet, le fichier que nomme le problème, que seul lui écrit ; la spec, par amendement) ; recommande `full` (le défaut) sauf intention contraire, et précise que la skill reste arrêtée tant que ce n'est pas corrigé.
 
 ### En `full` : relecture humaine
 

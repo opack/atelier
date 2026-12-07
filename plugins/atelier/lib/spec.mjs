@@ -2,7 +2,7 @@
 // Pure functions: no access to the disk, git or the environment.
 
 import { DEFAULT_CONFIG, WORK_ITEM_TYPES, escapeRegExp, normalize, parseFrontMatter } from './common.mjs'
-import { integrationOptionProblems } from './integration.mjs'
+import { integrationOptionProblems, isEpicHeader } from './integration.mjs'
 import { CRITERION_EXAMPLE, CRITERION_ID } from './criteria.mjs'
 import { VOCABULARY } from './vocabulary.mjs'
 
@@ -83,7 +83,7 @@ export function hideCode(text) {
 // ---------- Supervision level ----------
 
 export const SUPERVISION_LEVELS = ['full', 'light', 'minimal']
-export const DEFAULT_SUPERVISION = 'light'
+export const DEFAULT_SUPERVISION = 'full'
 
 const ALLOWED_LEVELS = `valeurs admises : ${SUPERVISION_LEVELS.join(', ')}`
 
@@ -95,7 +95,7 @@ export function specSupervisionProblem(value) {
   if (!declared(value) || SUPERVISION_LEVELS.includes(value)) {
     return null
   }
-  return `En-tête : « supervision » vaut « ${value} » (${ALLOWED_LEVELS}). Laisse le champ vide pour le défaut du projet (par amendement si la spec est signée).`
+  return `En-tête : « supervision » vaut « ${value} » (${ALLOWED_LEVELS}). Corrige la valeur (par amendement si la spec est signée) ; en brouillon, un champ vide prend le défaut du projet.`
 }
 
 // Problem of the `supervision` key of the configuration file (`configLabel`), or null.
@@ -110,14 +110,14 @@ export function configSupervisionProblem(config, configLabel) {
   return `Configuration : « supervision » vaut ${JSON.stringify(config.supervision)} dans ${configLabel} (${ALLOWED_LEVELS}).`
 }
 
-// The supervision level of a work item: the spec field, else the project configuration, else `light`.
+// The supervision level of a work item: the spec field, else the project configuration, else the default (`full`).
 // { supervision, problem }: an invalid source gives a problem and never a fallback; a valid spec keeps
 // its level despite an invalid configuration (whose problem is still reported). An EPIC has no level.
 export function resolveSupervision(data, config, configLabel) {
   const specProblem = specSupervisionProblem(data.supervision)
   const configProblem = configSupervisionProblem(config, configLabel)
   const problem = [specProblem, configProblem].filter(Boolean).join(' ') || null
-  if ((data.type ?? '').toUpperCase() === 'EPIC') {
+  if (isEpicHeader(data)) {
     return { supervision: null, problem: configProblem }
   }
   if (specProblem) {
@@ -139,7 +139,7 @@ export function supervisionLabel({ supervision, supervisionProblem, type }) {
   if (supervision) {
     return VOCABULARY.supervision[supervision] ?? null
   }
-  return supervisionProblem && String(type ?? '').toUpperCase() !== 'EPIC' ? VOCABULARY.supervision.invalid : null
+  return supervisionProblem && !isEpicHeader({ type }) ? VOCABULARY.supervision.invalid : null
 }
 
 // The problems of a spec text: { problems, configProblem }. The configuration problem (`configLabel`

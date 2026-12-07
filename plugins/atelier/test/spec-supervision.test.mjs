@@ -29,10 +29,10 @@ function checkSpecWith(spec, config = {}) {
 }
 
 describe('supervision level resolution', () => {
-  it('le champ de la spec, sinon la configuration, sinon light [FEAT-74 AC-1]', () => {
+  it('le champ de la spec, sinon la configuration, sinon full [FEAT-74 AC-1]', () => {
     assert.deepEqual(resolve({ supervision: 'minimal' }, configWith('full')), { supervision: 'minimal', problem: null })
-    assert.deepEqual(resolve({}, configWith('full')), { supervision: 'full', problem: null })
-    assert.deepEqual(resolve({}), { supervision: 'light', problem: null })
+    assert.deepEqual(resolve({}, configWith('minimal')), { supervision: 'minimal', problem: null })
+    assert.deepEqual(resolve({}), { supervision: 'full', problem: null })
     assert.deepEqual(resolve({ supervision: '' }, configWith('minimal')), { supervision: 'minimal', problem: null }, 'champ vide : défaut du projet')
   })
 
@@ -51,7 +51,7 @@ describe('supervision level resolution', () => {
       assert.ok(problem.includes(CONFIG_LABEL), JSON.stringify(value))
       ALLOWED.forEach((allowed) => assert.match(problem, allowed, JSON.stringify(value)))
     }
-    assert.deepEqual(resolve({}, configWith('')), { supervision: 'light', problem: null })
+    assert.deepEqual(resolve({}, configWith('')), { supervision: 'full', problem: null })
   })
 
   it('une spec valide garde son niveau malgré une configuration invalide, dont le problème est signalé [FEAT-74 AC-3]', () => {
@@ -129,7 +129,7 @@ describe('signature fixes the supervision level', () => {
   it('écrit le niveau résolu dans un champ vide ou absent, laisse un champ renseigné [FEAT-74 AC-13]', () => {
     for (const [label, header, config, expected] of [
       ['absent, projet full', {}, { supervision: 'full' }, 'full'],
-      ['absent, rien déclaré', {}, {}, 'light'],
+      ['absent, rien déclaré', {}, {}, 'full'],
       ['vide, projet full', { supervision: '' }, { supervision: 'full' }, 'full'],
       ['renseigné', { supervision: 'minimal' }, { supervision: 'full' }, 'minimal'],
     ]) {
@@ -180,9 +180,7 @@ describe('supervision field of the spec templates', () => {
       assert.equal('supervision' in data, name !== 'spec-epic.md', name)
     }
   })
-})
 
-describe('supervision problems reported apart', () => {
   it('le champ supervision des templates de spec est vide [FEAT-74 AC-8]', () => {
     const directory = fileURLToPath(new URL('../templates/', import.meta.url))
     for (const name of readdirSync(directory).filter((candidate) => /^spec-.+\.md$/.test(candidate) && candidate !== 'spec-epic.md')) {
@@ -190,7 +188,9 @@ describe('supervision problems reported apart', () => {
       assert.equal(data.supervision, '', name)
     }
   })
+})
 
+describe('supervision problems reported apart', () => {
   it('check-spec donne le problème de la spec et celui de la configuration en deux points séparés [FEAT-74 AC-3]', () => {
     const { status, output } = checkSpecWith({ id: 'TEC-30', relations: { supervision: 'Light' } }, { supervision: 1 })
     assert.equal(status, 2, output)

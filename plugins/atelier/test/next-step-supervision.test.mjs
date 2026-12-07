@@ -33,11 +33,11 @@ function assertProblemLine(text, problem, label = problem) {
 }
 
 describe('supervision level exposed by status', () => {
-  it('workItem.supervision : le champ de la spec, sinon la configuration, sinon light [FEAT-74 AC-1]', () => {
+  it('workItem.supervision : le champ de la spec, sinon la configuration, sinon full [FEAT-74 AC-1]', () => {
     for (const [label, header, config, expected] of [
       ['spec minimal, projet full', { supervision: 'minimal' }, { supervision: 'full' }, 'minimal'],
-      ['spec sans champ, projet full', {}, { supervision: 'full' }, 'full'],
-      ['rien nulle part', {}, {}, 'light'],
+      ['spec sans champ, projet minimal', {}, { supervision: 'minimal' }, 'minimal'],
+      ['rien nulle part', {}, {}, 'full'],
       ['champ vide, projet minimal', { supervision: '' }, { supervision: 'minimal' }, 'minimal'],
     ]) {
       const { workItem } = statusJson(repositoryOf('TEC-40', header, config))
@@ -67,7 +67,7 @@ describe('supervision level exposed by status', () => {
       ALLOWED.forEach((allowed) => assert.ok(workItem.supervisionProblem.includes(allowed), JSON.stringify(value)))
     }
     const { workItem } = statusJson(repositoryOf('TEC-40', {}, { supervision: '' }))
-    assert.equal(workItem.supervision, 'light')
+    assert.equal(workItem.supervision, 'full')
     assert.equal(workItem.supervisionProblem, null)
   })
 
@@ -113,7 +113,8 @@ describe('supervision level shown by status, the session start and the band', ()
   it('affiche le nom du niveau effectif, défaut compris, venu de VOCABULARY [FEAT-74 AC-5]', () => {
     for (const [level, header, config] of [
       ['full', {}, { supervision: 'full' }],
-      ['light', {}, {}],
+      ['full', {}, {}],
+      ['light', { supervision: 'light' }, {}],
       ['minimal', { supervision: 'minimal' }, { supervision: 'full' }],
     ]) {
       const name = VOCABULARY.supervision?.[level]
@@ -183,5 +184,29 @@ describe('supervision level shown by status, the session start and the band', ()
   it('un problème de la configuration seule n’est pas compté comme un manque de la spec [FEAT-74 AC-3]', () => {
     const directory = repositoryOf('TEC-40', { status: 'draft' }, { supervision: 'max' })
     assert.doesNotMatch(statusText(directory), /À compléter dans la spec/)
+  })
+})
+
+describe('supervision problem kept apart from the spec gaps', () => {
+  it('une spec valide et une configuration invalide : le démarrage de session donne le niveau de la spec et le problème de la configuration [FEAT-74 AC-3]', () => {
+    const directory = repositoryOf('TEC-40', { supervision: 'minimal' }, { supervision: 'max' })
+    const text = sessionStart(directory)
+    assert.ok(text.includes(VOCABULARY.supervision?.minimal), text)
+    assert.ok(!text.includes(VOCABULARY.supervision?.invalid), text)
+    assertProblemLine(text, statusJson(directory).workItem.supervisionProblem)
+  })
+
+  it('le problème de la configuration n’est pas dans specProblems, il est signalé à part [FEAT-74 AC-3]', () => {
+    const { workItem } = statusJson(repositoryOf('TEC-40', { status: 'draft' }, { supervision: 'max' }))
+    assert.ok(workItem.supervisionProblem?.includes('.claude/atelier.json'), workItem.supervisionProblem)
+    assert.ok(!workItem.specProblems.some((problem) => problem.includes('.claude/atelier.json') || problem.includes('supervision')), workItem.specProblems.join('\n'))
+  })
+
+  it('quand tout est valide, le texte de status n’a pas de ligne dédiée au problème de supervision [FEAT-74 AC-5]', () => {
+    const directory = repositoryOf('TEC-40', { supervision: 'minimal' }, { supervision: 'full' })
+    assert.equal(statusJson(directory).workItem.supervisionProblem, null)
+    const lines = linesOf(statusText(directory))
+    assert.ok(!lines.some((line) => line.includes('.claude/atelier.json') || ALLOWED.every((allowed) => line.includes(allowed))), lines.join('\n'))
+    assert.equal(lines.filter((line) => line.includes('supervision')).length, 1, lines.join('\n'))
   })
 })

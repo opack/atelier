@@ -18,7 +18,7 @@ La signature est une décision humaine : « cette spec suffit pour lancer le cha
 
 - `atelier status --json` : il faut un chantier actif avec une spec en `draft`. Si elle est déjà signée, dis-le et arrête-toi.
 - `atelier check-spec <chemin de spec.md>` : s'il reste des points, liste-les et propose de les traiter avant d'aller plus loin. La signature est refusée tant que la spec est incomplète.
-- Hors EPIC (un EPIC n'a pas de niveau de supervision), si `workItem.supervision` de `atelier status --json` vaut `null`, arrête-toi sans supposer de niveau : cite `workItem.supervisionProblem` et demande à l'utilisateur de le corriger (la configuration du projet, le fichier que nomme le problème, que seul lui écrit ; le champ `supervision:` de la spec, par édition en brouillon) ; recommande `light` (le défaut) sauf intention contraire, et précise que la skill reste arrêtée tant que ce n'est pas corrigé.
+- Hors EPIC (un EPIC n'a pas de niveau de supervision), si `workItem.supervision` de `atelier status --json` vaut `null`, arrête-toi sans supposer de niveau : cite `workItem.supervisionProblem` et demande à l'utilisateur de le corriger (la configuration du projet, le fichier que nomme le problème, que seul lui écrit ; le champ `supervision:` de la spec, par édition en brouillon) ; recommande `full` (le défaut) sauf intention contraire, et précise que la skill reste arrêtée tant que ce n'est pas corrigé.
 
 ## 2. Relecture critique
 

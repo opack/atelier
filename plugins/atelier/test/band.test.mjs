@@ -53,7 +53,7 @@ describe('band lines of atelier status', () => {
     const { directory } = atSliceTwo()
     const { lines } = JSON.parse(atelier(directory, 'status', '--band'))
     const status = JSON.parse(atelier(directory, 'status', '--json'))
-    assert.deepEqual(texts(lines[0]), ['atelier', 'FEAT-20 Essai FEAT-20', 'tranche 2/3', 'tests d’abord', 'supervision légère', 'feat/FEAT-20-x'])
+    assert.deepEqual(texts(lines[0]), ['atelier', 'FEAT-20 Essai FEAT-20', 'tranche 2/3', 'tests d’abord', 'supervision complète', 'feat/FEAT-20-x'])
     assert.equal(lines[1][0].text, status.nextStep.replace(/^Tranche 2\/3 : /, ''))
     assert.equal(lines[1][0].tone, 'dim')
   })
@@ -232,7 +232,7 @@ describe('footer of atelier status', () => {
     const { directory } = atSliceTwo()
     const { lines, footer } = JSON.parse(atelier(directory, 'status', '--band'))
     assert.equal(lines.length, 2)
-    assert.equal(footer, `\n\n---\n\n**atelier** · **FEAT-20 Essai FEAT-20** · tranche 2/3 · tests d’abord · supervision légère · feat/FEAT-20-x  \n*${lines[1][0].text}*`)
+    assert.equal(footer, `\n\n---\n\n**atelier** · **FEAT-20 Essai FEAT-20** · tranche 2/3 · tests d’abord · supervision complète · feat/FEAT-20-x  \n*${lines[1][0].text}*`)
   })
 
   it('sans chantier actif, reprend « aucun chantier actif » et la prochaine étape [FEAT-65 AC-2]', () => {
