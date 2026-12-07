@@ -92,3 +92,4 @@ Une décision qui dépasse le chantier (choix de lib, convention, architecture) 
 - Médiane de 3 `npm test` : 113 s (118, 113, 108 ; 123 s à l'AC-2, seuil 115 s) ; 1077 tests, tous verts.
 - Mesure par fichier (`measure-final.json`) : 75 fichiers verts ; `git` des tests 10 038 → 6 518 (seuil 6 550 ; 6 516 en tranche 2, plus 2 par la correction RD9) ; `git` de la CLI 9 522 → 9 478 ; `node` 1 141 inchangés ; `maintenance` 2 104 → 0, `init` 682 → 202, `add` 1 940 → 1 462, `commit` 2 018 → 1 539.
 - AC-6 : `git diff main... --stat -- plugins/atelier/test/` ne touche qu'un `*.test.mjs`, `helpers.test.mjs` (test de l'AC-4) ; aucune autre retouche de test ; 1 076 tests au départ, 1 077 à la fin (plus le test de l'AC-4).
+- CI : run 47908331155 sur `ae78939` (PR #64, brouillon), vert sous Linux et Windows, Node 22 et 24.
