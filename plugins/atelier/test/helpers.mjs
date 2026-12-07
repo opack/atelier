@@ -1,6 +1,6 @@
 import assert from 'node:assert/strict'
 import { execFileSync, spawnSync } from 'node:child_process'
-import { existsSync, mkdirSync, mkdtempSync, readFileSync, readdirSync, rmSync, writeFileSync } from 'node:fs'
+import { existsSync, mkdirSync, mkdtempSync, readFileSync, readdirSync, realpathSync, rmSync, writeFileSync } from 'node:fs'
 import { tmpdir } from 'node:os'
 import path, { join } from 'node:path'
 import { after } from 'node:test'
@@ -35,7 +35,8 @@ const temporaryDirectories = []
 after(() => temporaryDirectories.forEach((directory) => rmSync(directory, { recursive: true, force: true })))
 
 function temporaryDirectory(prefix) {
-  const directory = mkdtempSync(join(tmpdir(), prefix))
+  // Resolved (long names, symlinks) so that it compares equal to what git reports.
+  const directory = realpathSync.native(mkdtempSync(join(tmpdir(), prefix)))
   temporaryDirectories.push(directory)
   return directory
 }

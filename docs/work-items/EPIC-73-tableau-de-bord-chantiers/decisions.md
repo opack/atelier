@@ -1,0 +1,65 @@
+# Décisions : EPIC-73 Vue d'ensemble des chantiers
+
+<!-- Une entrée par décision, au moment où elle est prise. Court et brut : c'est un journal.
+Une décision qui dépasse le chantier (choix de lib, convention, architecture) remonte en ADR.
+
+## AAAA-MM-JJ : décision en une phrase
+- Contexte : ce qui a posé la question
+- Écarté : option, parce que raison
+- Conséquence : ce que ça implique pour la suite
+-->
+
+## 2026-12-07 : la page est un instantané en lecture seule, la future app de gestion consomme son modèle JSON
+- Contexte : crainte d'une mini-bibliothèque SVG, de composants et d'un mini-framework JS ; souhait d'une page interactive et qui se rafraîchit.
+- Écarté : rendre la page évolutive (Vue recopié dans le plugin, rafraîchissement, mode surveillance), parce qu'un fichier statique ne peut ni agir ni se rafraîchir : ce serait construire le front de l'app de gestion sur une fondation à jeter. La valeur est dans les règles et les données de la CLI (ADR 0002), que l'app reprendra par le contrat de l'AC-17.
+- Conséquence : amendement du 2026-12-07 (renommage en `overview`, AC-17, rafraîchissement hors périmètre) ; pas de framework, JavaScript de page limité à la recherche et à l'âge calculé à l'affichage.
+
+## 2026-12-07 : `atelier overview` plutôt que `dashboard`
+- Contexte : « dashboard » promet un écran vivant.
+- Écarté : `status --all`, parce que `status` décrit le chantier actif et sa prochaine étape, appelé par les hooks et le bandeau ; `board`, qui promet un kanban manipulable ; `report`, qui désigne déjà le bilan.
+- Conséquence : `atelier overview --json` / `--html`, skill `/atelier:overview`, « vue d'ensemble » dans les textes.
+
+## 2026-12-07 : graphe en SVG calculé à la génération, sans bibliothèque
+- Contexte : l'AC-2 demande un graphe.
+- Écarté : Mermaid ou une bibliothèque recopiée, parce que dépendance et poids ; un arbre indenté, parce que ce n'est pas un graphe.
+- Conséquence : mise en couches simple, sans réduction des croisements ; la liste texte des relations est la référence des tests, le SVG n'est vérifié que sur sa structure.
+
+## 2026-12-07 : le modèle ne porte que des données et des codes, aucun texte affiché
+- Contexte : le modèle est un contrat pour d'autres consommateurs et la page sera traduite.
+- Écarté : des phrases françaises dans le JSON, parce qu'elles lient le contrat à une langue et à la page.
+- Conséquence : causes, natures et raisons d'indisponibilité en codes ; textes dans `TEXTS` de la page et dans la sortie texte de `list` ; noms d'auteur seulement, jamais d'adresse.
+
+## 2026-12-07 : le contrat de données est posé au lot 2, avec la page
+- Contexte : AC-17 ; le lot 1 ne livre que `list --ready`.
+- Écarté : `overview --json` dès le lot 1, parce que la forme serait figée avant que la page ait montré ses besoins.
+- Conséquence : le JSON de `--ready` a dès le lot 1 la forme de la section `ready` ; chaque lot suivant ajoute une section sans changer `schemaVersion`.
+
+## 2026-12-07 : huit lots ; suites à part, historique avant refs supprimables, incohérences en deux lots
+- Contexte : découpage de la spec (§2) en cinq livrables.
+- Écarté : suites dans le lot de la page, parce que leur lecture dans l'arbre de la branche de référence est un mécanisme à relire seul ; refs supprimables avec les autres incohérences, parce que l'AC-12 est la règle git la plus risquée et réutilise le commit de fusion trouvé par l'historique.
+- Conséquence : après le lot 2, les lots 3, 4, 5 et 7 avancent en parallèle ; TDD oui pour les lots 1 à 7, mixte pour le lot 8.
+
+## 2026-12-07 : une configuration invalide est ignorée et signalée, sans sortie en erreur
+- Contexte : AC-8 et AC-9 ne disent pas si `--ready` échoue sur une limite invalide ou un EPIC inconnu.
+- Écarté : sortie en erreur, parce qu'une coquille dans la configuration empêcherait de générer la page, contre l'esprit de « rien ne bloque ».
+- Conséquence : message clair sur stderr, code 0, message repris par la page ; un EPIC inconnu est signalé et le reste de l'ordre s'applique (lot 1).
+
+## 2026-12-07 : la branche de référence, quand c'est la branche courante, se lit dans l'arbre commité de `HEAD`
+- Contexte : sans remote, la branche de référence peut être la branche courante, dont l'index prend l'arbre de travail.
+- Écarté : l'arbre de travail, parce que deux générations sans commit entre elles différeraient et que la page locale divergerait de la page publiée (« git est la seule source »).
+- Conséquence : écrit dans l'ADR du lot 1.
+
+## 2026-12-07 : l'arrêt d'un chantier se juge dans la page, à l'affichage
+- Contexte : l'AC-13 calcule l'âge à l'affichage, mais la liste des chantiers à l'arrêt en dépend.
+- Écarté : un amendement, parce que l'AC-13 l'implique déjà ; un calcul à la génération, parce que la page publiée vieillit entre deux pushes.
+- Conséquence : le modèle porte la date du dernier commit de chaque chantier commencé et le seuil ; `list --problems` juge à l'heure de la commande (lot 4).
+
+## 2026-12-07 : un débrayage est oublié si son chantier est clos selon la version que montre `atelier list`
+- Contexte : AC-14 ne dit pas dans quel arbre juger « clos ».
+- Écarté : l'arbre de la branche de référence, parce qu'un chantier clos sur sa branche pas encore fusionnée garderait un débrayage qui ne sert plus.
+- Conséquence : même règle que « Commencé, non commencé » du cadre (lot 4).
+
+## 2026-12-07 : `--html [chemin]`, `.atelier/overview.html` par défaut
+- Contexte : le mode injecté écrit dans `site/public/atelier/`, la spec ne prévoit que `.atelier/`.
+- Écarté : un chemin fixe, parce qu'il interdit le mode injecté.
+- Conséquence : option posée au lot 2, utilisée par le workflow du lot 8.
