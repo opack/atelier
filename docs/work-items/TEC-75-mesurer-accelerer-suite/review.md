@@ -75,7 +75,7 @@ Traitement d'un point, la cellule commence par l'un de ces mots-clés : corrigé
 | Point | Fichier | Traitement |
 |---|---|---|
 | RD9. Le test de l'AC-4 ne vérifie que le HEAD du modèle | `plugins/atelier/test/helpers.test.mjs` | corrigé (ac7d903) : état complet du modèle comparé |
-| RD10. Seuil absolu de l'AC-5 (6 550) à 34 `git` de marge si l'AC-2 est refait | `docs/work-items/TEC-75-mesurer-accelerer-suite/spec.md` | reporté (tranche 3) : amender en baisse relative (3 488) seulement si `main` est intégrée avant la mesure finale |
+| RD10. Seuil absolu de l'AC-5 (6 550) à 34 `git` de marge si l'AC-2 est refait | `docs/work-items/TEC-75-mesurer-accelerer-suite/spec.md` | sans objet, reporté de la tranche 3 : `main` non fusionnée depuis la mesure de départ, ses commits ne touchent ni `plugins/` ni `scripts/` (vérifié en revue 1 de la tranche 3) |
 | RD11. Arbre mesuré non nommé, « 28 lignes » au lieu de 27, deux leviers dans un seul commit | `docs/work-items/TEC-75-mesurer-accelerer-suite/decisions.md` | corrigé (bfc79e0) : arbre mesuré nommé, 27 lignes ; commit unique 36f38cc : exception acceptée (Opack), déjà poussé, la tranche 3 mesure un commit propre |
 | RD12. Modèle à moitié construit laissé dans le dossier temporaire si `build` échoue | `plugins/atelier/test/helpers-templates.mjs` | exception acceptée (Opack) : code de test, cas limité à une suite déjà en échec, coût négligeable |
 
@@ -97,3 +97,20 @@ Traitement d'un point, la cellule commence par l'un de ces mots-clés : corrigé
 | Aucun | | |
 
 - Bilan de la revue : RD9 et RD11 vérifiés réglés ; la correction RD9 ajoute quelques `git` à `helpers.test.mjs`, sans effet sur l'AC-3 (fichier déjà excepté) ; la tranche 3 mesure un arbre propre.
+
+## Revue 1 : tranche 3 : 2026-12-07
+- Commit revu : fe9b72b
+- Base : e140603 (`slice_base`)
+
+### Bloquant
+| Point | Fichier | Traitement |
+|---|---|---|
+| Aucun | | |
+
+### À discuter
+| Point | Fichier | Traitement |
+|---|---|---|
+| RD13. Seuil de durée tenu de 2 s pour une dispersion de 10 s, non dit | `docs/work-items/TEC-75-mesurer-accelerer-suite/decisions.md` | corrigé (1274930) : gain de durée présenté comme non acquis, gain sûr sur les comptes, CLI désignée comme levier suivant |
+| RD14. Durées de CI Windows sans gain visible, non dit | `docs/work-items/TEC-75-mesurer-accelerer-suite/decisions.md` | corrigé (1274930) : durées CI trop bruitées, mesure locale |
+
+- Bilan de la revue : chiffres de la mesure finale recalculés fichier par fichier, exacts ; arbre mesuré = code livré ; AC-6 tenu (1077 tests) ; CI verte sur `ae78939` et `fe9b72b` ; RD10 sans objet ; médiane consignée comme à l'AC-2, suffisante.
