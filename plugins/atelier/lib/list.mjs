@@ -14,6 +14,9 @@ export { versionFacts } from './work-item-facts.mjs'
 
 // ---------- Step ----------
 
+// Labels of the steps of a work item not started (single source, also used by the ready report).
+export const NOT_STARTED_LABELS = { draft: 'brouillon', plan: 'à planifier' }
+
 // The step of every version, as Map id -> { step, stepLabel }. `versions` are { id, ...facts }
 // of all the known work items: the children of an EPIC are searched among them.
 export function workItemSteps(versions) {
@@ -36,10 +39,10 @@ function stepOf(version, versions) {
     return { step: 'done', stepLabel: 'clos' }
   }
   if (status !== 'signed') {
-    return { step: 'draft', stepLabel: 'brouillon' }
+    return { step: 'draft', stepLabel: NOT_STARTED_LABELS.draft }
   }
   if (needsPlan(type, files)) {
-    return { step: 'plan', stepLabel: 'à planifier' }
+    return { step: 'plan', stepLabel: NOT_STARTED_LABELS.plan }
   }
   if (type === 'EPIC') {
     return epicStep(version, versions)
@@ -83,8 +86,8 @@ function epicStep(version, versions) {
 const LIST_STATUSES = ['draft', 'signed', 'done', 'abandoned']
 const LIST_SORTS = ['id', 'status', 'type']
 const VALUE_OPTIONS = ['--status', '--type', '--parent', '--sort']
-const FLAG_OPTIONS = ['--all', '--json']
-const USAGE = 'Usage : atelier list [texte…] [--status <s,…>] [--type <T,…>] [--parent <ID>] [--all] [--sort id|status|type] [--json]'
+const FLAG_OPTIONS = ['--all', '--json', '--ready']
+const USAGE = 'Usage : atelier list [texte…] [--status <s,…>] [--type <T,…>] [--parent <ID>] [--all] [--sort id|status|type] [--json]\n        atelier list --ready [--json]'
 
 function refused(message) {
   return { error: `${message}\n${USAGE}` }
@@ -101,7 +104,7 @@ function unknownValues(option, values, admitted) {
     : null
 }
 
-// Parses the arguments of `atelier list` into { words, statuses, types, parent, all, sort, json },
+// Parses the arguments of `atelier list` into { words, statuses, types, parent, all, sort, json, ready },
 // or { error } (French message naming the faulty argument and, for a value, the admitted ones).
 export function parseListArguments(argumentList) {
   const seen = new Set()
@@ -129,6 +132,12 @@ export function parseListArguments(argumentList) {
       index++
     }
   }
+  if (seen.has('--ready')) {
+    const conflict = words.length ? `« ${words[0]} »` : [...seen].find((option) => option !== '--ready' && option !== '--json')
+    if (conflict) {
+      return refused(`--ready ne se combine qu’avec --json : ${conflict} est refusé.`)
+    }
+  }
   const statuses = listValues(values['--status'] ?? '').map((value) => value.toLowerCase())
   const types = listValues(values['--type'] ?? '').map((value) => value.toUpperCase())
   const sort = values['--sort'] ?? 'id'
@@ -139,7 +148,7 @@ export function parseListArguments(argumentList) {
   if (problem) {
     return problem
   }
-  return { words, statuses, types, parent, all: seen.has('--all'), sort, json: seen.has('--json') }
+  return { words, statuses, types, parent, all: seen.has('--all'), sort, json: seen.has('--json'), ready: seen.has('--ready') }
 }
 
 // ---------- Selection and sort ----------
