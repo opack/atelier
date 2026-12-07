@@ -63,3 +63,13 @@
 - OD10 (commande du compagnon inutilisable ajoutée à part dans la CLI) : corrigé, `companionProblemStep()` rend `{ step, command }` comme `nextAction`.
 - OD11 (rien ne garantit qu'une future branche de `nextAction` ait son cas dans la table des tests) : commentaire de rappel sur `nextAction` et `phaseStep` ; mesurer la couverture des branches est écarté, disproportionné, et le test est figé.
 - OD12 (`hookSessionStart` appelait `nextAction(...).step`) : corrigé, il appelle `nextStep(...)`.
+
+## 2026-12-07 : tranche 4, forme de l'agent `test-reviewer`
+- Contexte : le brief de `test-reviewer` s'inspire des autres agents en lecture seule (`overfit-checker`, `spec-critic`).
+- Écarté : reprendre leurs sections « bilan de chaque point » et « relance », parce que la spec exclut bloquants, identifiants et relance pour ce relecteur (SD5, SD7) ; lui donner `Bash` comme `overfit-checker`, parce qu'AC-10 le veut en `Read, Grep, Glob` exactement.
+- Conséquence : rendu en trois listes (corrections directes, décisions, informations), format que la spec ne fixait pas.
+
+## 2026-12-07 : tranche 4, points de surapprentissage
+- OD13 (un regel dont la raison ne vise aucun AC laissait un périmètre vide, donc des tests regelés sans relecture) : corrigé, le relecteur relit alors chaque AC de la tranche et le dit en information.
+- OD14 (un modèle ou un effort glissé dans les arguments change encore le réglage de `test-reviewer`) : reporté à la tranche 5 ; l'appel de `write-tests` ne doit pas porter `--args`, et l'on étend le test FEAT-27 AC-11 (`agent-settings-docs.test.mjs`) à `test-reviewer`. Écarté : refuser les arguments dans le code, parce que seule la skill peut causer l'erreur et que le changement toucherait aussi `overfit-checker`.
+- OD15 (apostrophes typographiques dans les descriptions des deux options du manifeste) : corrigé.
