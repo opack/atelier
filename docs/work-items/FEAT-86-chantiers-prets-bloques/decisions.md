@@ -48,3 +48,23 @@ Une décision qui dépasse le chantier (choix de lib, convention, architecture) 
 - Contexte : le planner proposait quatre tranches, la troisième à scinder si sa revue dépassait 15 minutes.
 - Écarté : scinder à mi-revue, parce que la scission se décide mieux avant les tests ; une tranche de documentation sans TDD, parce qu'un cycle de revue de plus pour peu.
 - Conséquence : tranche 3 (référence et compagnon), tranche 4 (intégration et repli), configuration et documentation en tranche 5.
+
+## 2026-12-07 : « disque différent du commit » compare en-tête, `sliceCount`, `reopened` et `refreezing`, pas les fichiers (OD1)
+- Contexte : la projection range la version du disque parmi les branches, marquée « non commitée », quand elle diffère de la version commitée de la branche courante (tranche 1).
+- Écarté : comparer tous les `facts` (première implémentation), parce que `files` vient de `readdirSync` sur le disque (non trié, fichiers non suivis compris) et de l'arbre côté git : un chantier identique au commit ressortait « non commitée » (OD1) ; comparer l'en-tête seul, parce qu'un plan changé (`sliceCount`) ou une réouverture ne seraient pas vus.
+- Conséquence : un fichier ajouté sans commit au dossier d'un chantier ne le marque pas « non commitée ».
+
+## 2026-12-07 : les versions commitées de la branche courante vivent dans `index.heads`, propriété non énumérable, pas dans les entrées (OD2)
+- Contexte : créer une entrée pour un chantier présent seulement dans HEAD changeait l'index brut (`relationProblems` à la signature), contre « index brut inchangé ».
+- Écarté : des champs `head` dans les entrées, pour la raison ci-dessus ; une WeakMap de module, parce qu'elle sépare la donnée de l'index qui la porte.
+- Conséquence : un index cloné ou reconstruit perd `heads` et la projection fait alors comme sans HEAD. Les versions ajoutées à `branches` par la projection ont `local: true`, sans `date` ni `directory` : l'index projeté n'est pas destiné à `shownVersions` ni à `mostRecent` (OD4, dit en commentaire). `readWorkItemIndex` expose les noms courts des refs lues, sans symrefs ni branche courante.
+
+## 2026-12-07 : `openFollowUps` sur l'index projeté demande de lire les bilans dans la ref (OD5, reporté au lot 6)
+- Contexte : la projection met `herePath` à `null` ; `commandFollowUps` construit ses origines avec `herePath` et ne trouverait aucune suite.
+- Écarté : lire les bilans dès la tranche 1, parce que c'est une lecture de la couche cli propre au lot 6 ; les règles pures restent valables.
+- Conséquence : le lot 6 de l'EPIC-73 lit les bilans dans l'arbre de la ref.
+
+## 2026-12-07 : dossiers en double d'un même chantier sur la ref non traités par la projection (OD6, écarté)
+- Contexte : la projection garde la première version du chantier sur la ref ; les liens d'un doublon sur cette même ref sortent de l'union.
+- Écarté : les remettre dans `branches`, parce que le cas est très rare et qu'un doublon est déjà signalé ailleurs (lot 4 pour `list`).
+- Conséquence : à reprendre si la ligne est touchée pour une autre raison.
