@@ -38,3 +38,13 @@ Une décision qui dépasse le chantier (choix de lib, convention, architecture) 
 - Contexte : l'AC-4 a la forme entrée / sortie.
 - Écarté : TDD pour l'AC-4, parce que `plugins/atelier/test/**` fait partie des `testPaths` (le gel bloquerait l'implémentation, qui vit sous `test/`) et que l'indépendance est déjà vraie avec l'ancien code : le test ne serait pas rouge par conception.
 - Conséquence : test de l'AC-4 écrit avec l'implémentation, en garde-fou d'invariant.
+
+## 2026-12-07 : le mode `--suite` lance `npm test` lui-même, par le shell
+- Contexte : la médiane doit mesurer exactement la commande de référence, glob compris, sous Linux et Windows.
+- Écarté : recopier la commande du script `test`, parce qu'elle pourrait diverger du `package.json`.
+- Conséquence : durée de mur de `npm test` (npm compris) ; nombre de tests lu sur la sortie, aux formes TAP (`# tests`, Node 22 sans TTY) et spec (`ℹ tests`, Node 24) ; code de sortie de chaque lancement affiché.
+
+## 2026-12-07 : ce que comptent les processus du script de mesure
+- Contexte : définir les nombres de l'AC-1 pour qu'ils restent comparables (AC-3, lot 7).
+- Écarté : compter le `node --test` parent, parce qu'il ne charge pas le module préchargé et ne dépend pas des tests.
+- Conséquence : `node` = processus du fichier de test et ses descendants ; un `git` qui lance un `git` compte deux fois (un fichier de trace par processus) ; `git` de la CLI = ceux lancés sous un processus `bin/atelier`.
