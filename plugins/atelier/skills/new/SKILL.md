@@ -16,7 +16,7 @@ Arguments reçus : `$ARGUMENTS`
 ## 1. Préalables
 
 - Lance `atelier status --json`. Si `installed` vaut `false`, arrête-toi et propose `/atelier:init`.
-- Si un chantier actif non clos existe (`workItem` non nul et `status` ni `done` ni `abandoned` dans `atelier status --json`), demande s'il faut en ouvrir un nouveau ou continuer celui-ci. Si tu continues un chantier dont la spec est en brouillon, toute retouche de la spec est commitée et poussée comme en §7, avec le même message.
+- Si un chantier actif non clos existe (`workItem` non nul et `status` ni `done` ni `abandoned` dans `atelier status --json`), demande s'il faut en ouvrir un nouveau ou continuer celui-ci. Si tu continues un chantier dont la spec est en brouillon, toute retouche de la spec est commitée et poussée comme au §7 (Fin), avec le même message.
 - Si le dépôt a des modifications non commitées, signale-le avant de changer de branche.
 
 ## 2. Type
@@ -50,8 +50,8 @@ Déduis le type des arguments s'il est donné ou évident, sinon demande-le :
    **Branche courante gardée** et point de départ qui est une branche d'intégration : fusionne-la dans la branche courante (`git merge --no-edit <référence choisie ci-dessus>`) avant le commit du brouillon, pour que l'enfant parte bien d'elle.
 4. Dossier : `<workItemsDirectory>/<ID>-<slug>/` (`workItemsDirectory` lu dans `atelier status --json`).
 5. Spec : `atelier template spec-<type en minuscules>` ; remplace `{{ID}}`, `{{TITLE}}`, `{{DATE}}` (AAAA-MM-JJ) et écris `spec.md`.
-6. **Rattacher** : une fois la spec écrite, lance `atelier use <ID>` : il rattache le chantier à la branche courante (pointeur local et `branch:` dans la spec). Si `use` refuse, arrête-toi et rapporte le message. Rapporte aussi ses avertissements. La spec est commitée et poussée au §7 (`branch:` y est déjà écrit) ; sur une branche imposée, un conteneur éphémère perd ce qui n'est pas poussé : chaque retouche de la spec est commitée et poussée après le §7.
-7. **Supervision** (hors EPIC, qui n'a pas de champ `supervision`) : relance `atelier status --json` après `atelier use`. Si `workItem.supervision` vaut `null`, arrête-toi sans supposer de niveau : cite `workItem.supervisionProblem` et demande à l'utilisateur de le corriger (la configuration du projet, le fichier que nomme le problème, que seul lui écrit ; la valeur du champ `supervision:` de la spec, en brouillon). Sinon, écris ce niveau, le défaut du projet (`light` si le projet n'en déclare pas), dans le champ `supervision:` de la spec, sans poser de question. Il reste visible et modifiable en brouillon ; `/atelier:sign` l'annonce et le fige.
+6. **Rattacher** : une fois la spec écrite, lance `atelier use <ID>` : il rattache le chantier à la branche courante (pointeur local et `branch:` dans la spec). Si `use` refuse, arrête-toi et rapporte le message. Rapporte aussi ses avertissements. La spec est commitée et poussée au §7 (Fin) (`branch:` y est déjà écrit) ; sur une branche imposée, un conteneur éphémère perd ce qui n'est pas poussé : chaque retouche de la spec est commitée et poussée après le §7.
+7. **Supervision** (hors EPIC, qui n'a pas de champ `supervision`) : relance `atelier status --json` après `atelier use`. Si `workItem.supervision` vaut `null`, arrête-toi sans supposer de niveau : cite `workItem.supervisionProblem` et demande à l'utilisateur de le corriger (la configuration du projet, le fichier que nomme le problème, que seul lui écrit ; la valeur du champ `supervision:` de la spec, en brouillon) ; recommande `light` (le défaut) sauf intention contraire, et précise que la skill reste arrêtée tant que ce n'est pas corrigé. Sinon, écris ce niveau, le défaut du projet (`light` si le projet n'en déclare pas), dans le champ `supervision:` de la spec, sans poser de question. Il reste visible et modifiable en brouillon ; `/atelier:sign` l'annonce et le fige.
 
 ## 4. Remplir la spec
 
