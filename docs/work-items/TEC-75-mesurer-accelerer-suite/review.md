@@ -80,3 +80,20 @@ Traitement d'un point, la cellule commence par l'un de ces mots-clés : corrigé
 | RD12. Modèle à moitié construit laissé dans le dossier temporaire si `build` échoue | `plugins/atelier/test/helpers-templates.mjs` | exception acceptée (Opack) : code de test, cas limité à une suite déjà en échec, coût négligeable |
 
 - Bilan de la revue : aucun bloquant ; chiffres de `decisions.md` recalculés depuis les JSON par le relecteur ; AC-3 tenu par fichier (rapport 3,00), `helpers.test.mjs` excepté et justifié ; 1077 tests verts, aucun modèle laissé dans `%TEMP%`.
+
+## Revue 2 : tranche 2 : 2026-12-07
+- Commit revu : cc615c3
+- Base : 0b155d1 (`slice_base`)
+- Corrections depuis la revue 1 : bfc79e0, ac7d903
+
+### Bloquant
+| Point | Fichier | Traitement |
+|---|---|---|
+| Aucun | | |
+
+### À discuter
+| Point | Fichier | Traitement |
+|---|---|---|
+| Aucun | | |
+
+- Bilan de la revue : RD9 et RD11 vérifiés réglés ; la correction RD9 ajoute quelques `git` à `helpers.test.mjs`, sans effet sur l'AC-3 (fichier déjà excepté) ; la tranche 3 mesure un arbre propre.
