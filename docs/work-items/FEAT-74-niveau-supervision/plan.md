@@ -1,7 +1,7 @@
 # Plan : FEAT-74 Niveau de supervision
 
 ## Approche
-Une règle pure dans `lib/spec.mjs` : `SUPERVISION_LEVELS`, `DEFAULT_SUPERVISION = 'light'`, `configSupervisionProblem`, `specSupervisionProblem` et `resolveSupervision(data, config, configLabel)` → `{ supervision, problem }`. Cette règle ne se replie jamais quand une source est invalide et ne lève jamais d'exception. `checkSpec(text, config)` ajoute les deux problèmes, ce qui fait refuser `sign` sans code de plus. Le champ de configuration se teste avec `Object.hasOwn`, pour que `"supervision": null` soit une erreur et non une absence ; `supervision` n'entre pas dans `DEFAULT_CONFIG`.
+Une règle pure dans `lib/spec.mjs` : `SUPERVISION_LEVELS`, `DEFAULT_SUPERVISION = 'full'` (`light` avant l'amendement du 2026-12-07), `configSupervisionProblem`, `specSupervisionProblem` et `resolveSupervision(data, config, configLabel)` → `{ supervision, problem }`. Cette règle ne se replie jamais quand une source est invalide et ne lève jamais d'exception. `checkSpec(text, config)` ajoute les deux problèmes, ce qui fait refuser `sign` sans code de plus. Le champ de configuration se teste avec `Object.hasOwn`, pour que `"supervision": null` soit une erreur et non une absence ; `supervision` n'entre pas dans `DEFAULT_CONFIG`.
 
 La CLI se contente d'exposer la règle. `status` (JSON, texte, `--band`) et le démarrage de session portent `workItem.supervision` et `workItem.supervisionProblem`. Les libellés viennent de `VOCABULARY.supervision`.
 
