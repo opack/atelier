@@ -61,3 +61,22 @@ Traitement d'un point, la cellule commence par l'un de ces mots-clés : corrigé
 | RD4 (repris). La mesure retire au chantier sa justification : seuil de l'AC-5, `maintenance.auto`, sort de la tranche 2 | `docs/work-items/TEC-75-mesurer-accelerer-suite/spec.md` | spec amendée (4fdd71d) : référence 123 s, `maintenance.auto false` en premier levier, modèles sous condition, AC-3 par fichier, seuils de l'AC-5 |
 
 - Bilan de la revue : RD7 et RD8 vérifiés réglés ; reste RD4, à trancher par `/atelier:amend`.
+
+## Revue 1 : tranche 2 : 2026-12-07
+- Commit revu : 36f38cc
+- Base : 0b155d1 (`slice_base`)
+
+### Bloquant
+| Point | Fichier | Traitement |
+|---|---|---|
+| Aucun | | |
+
+### À discuter
+| Point | Fichier | Traitement |
+|---|---|---|
+| RD9. Le test de l'AC-4 ne vérifie que le HEAD du modèle | `plugins/atelier/test/helpers.test.mjs` | corrigé (ac7d903) : état complet du modèle comparé |
+| RD10. Seuil absolu de l'AC-5 (6 550) à 34 `git` de marge si l'AC-2 est refait | `docs/work-items/TEC-75-mesurer-accelerer-suite/spec.md` | reporté (tranche 3) : amender en baisse relative (3 488) seulement si `main` est intégrée avant la mesure finale |
+| RD11. Arbre mesuré non nommé, « 28 lignes » au lieu de 27, deux leviers dans un seul commit | `docs/work-items/TEC-75-mesurer-accelerer-suite/decisions.md` | corrigé (bfc79e0) : arbre mesuré nommé, 27 lignes ; commit unique 36f38cc : exception acceptée (Opack), déjà poussé, la tranche 3 mesure un commit propre |
+| RD12. Modèle à moitié construit laissé dans le dossier temporaire si `build` échoue | `plugins/atelier/test/helpers-templates.mjs` | exception acceptée (Opack) : code de test, cas limité à une suite déjà en échec, coût négligeable |
+
+- Bilan de la revue : aucun bloquant ; chiffres de `decisions.md` recalculés depuis les JSON par le relecteur ; AC-3 tenu par fichier (rapport 3,00), `helpers.test.mjs` excepté et justifié ; 1077 tests verts, aucun modèle laissé dans `%TEMP%`.
