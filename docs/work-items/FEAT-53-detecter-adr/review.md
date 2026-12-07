@@ -391,3 +391,24 @@ Idées du reviewer : `nextAdrNumber` sur une ligne longue ; les deux lots du niv
 | RD50. Les choix de résolution de la fusion ne sont pas consignés dans `decisions.md` | docs/work-items/FEAT-53-detecter-adr/decisions.md | corrigé (7be88b2) |
 
 - Bilan de la revue : RB1, RB2, RD47 et RD48 reportés à une nouvelle tranche 10 en TDD (critère compagnon par amendement, choix de Didier, 2026-12-06) ; RB3, RD49 et RD50 corrigés.
+
+## Revue 1 : tranche 10 : 2026-12-07
+- Commit revu : 2ed7b01
+- Base : b2c4dab (slice_base)
+
+### Bloquant
+| Point | Fichier | Traitement |
+|---|---|---|
+| Aucun | | |
+
+### À discuter
+| Point | Fichier | Traitement |
+|---|---|---|
+| RD51. En compagnon, la lecture de decisions.md par close-check n'est protégée par aucun test qui échouerait sans elle | plugins/atelier/test/adr-companion.test.mjs | reporté (tranche 11) |
+| RD52. Dans adr.mjs, des paramètres nommés projectRoot reçoivent la racine d'atelier | plugins/atelier/lib/cli/adr.mjs | corrigé (58968d4) |
+| RD53. adr-companion.test.mjs réunit les tests compagnon de quatre autres domaines | plugins/atelier/test/adr-companion.test.mjs | exception acceptée : rouvrir des tests figés pour du rangement seul n'en vaut pas le coût (decisions.md) |
+| RD54. Trois imprécisions du site (dossier des décisions, arbre du compagnon, chemin ignoré par commit-docs) | site/reference/commandes.md | corrigé (58968d4) |
+| RD55. isKnownToGit ne vérifie pas le statut de ses appels git | plugins/atelier/lib/cli/commit-docs.mjs | écarté : échec de ls-files juste après un git add réussi quasi impossible (decisions.md) |
+| RD56. OD36 et OD39 manquent au journal | docs/work-items/FEAT-53-detecter-adr/decisions.md | corrigé (journal du 2026-12-07) |
+
+- Bilan de la revue : aucun bloquant ; traitements validés par Didier (2026-12-07).

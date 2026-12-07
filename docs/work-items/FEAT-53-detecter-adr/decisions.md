@@ -194,3 +194,10 @@ Une décision qui dépasse le chantier (choix de lib, convention, architecture) 
 - OD40 : tests rouverts (744f9fa) et refigés (6e78702) pour la seconde retouche d'ADR du compagnon, les chemins de `adr list`, le nom de la trace, le remplacement en compagnon et l'ADR proposé déjà commité.
 - OD41 écarté (Didier) : la fin de tour en compagnon calcule l'arbre du compagnon à chaque tour (3 appels git) ; coût négligeable, le calcul paresseux changerait le contrat de `decideStop`.
 - OD42 : un numéro en conflit venu d'une autre branche est cité tel quel, suivi de « (autre branche) » ; seuls les chemins de l'arbre courant passent par `shownPath`.
+- OD36 corrigé : `adr list` rend en compagnon des chemins absolus (via `shownPath`), en texte et en JSON, comme `new`, `accept` et `reject`.
+- OD39 corrigé : `site/projet/compagnon.md` (puce « Les ADR ») et `site/reference/commandes.md` (`adr new`, `list`, `accept`, `reject`, `commit-docs`) décrivent les ADR en compagnon.
+
+## 2026-12-07 : revue 1 de la tranche 10 (RD51 à RD56)
+- RD51 reporté en tranche 11 (choix de Didier) : un test où une ligne de portée cite un numéro d'ADR présent seulement chez le client, refusée par close-check en compagnon ; il protège la lecture de `decisions.md` par un chemin absolu (`close.mjs`), qui en compagnon rendait `null` avant cette tranche et en projet échouait depuis un sous-dossier. Ajouté en tranche 11 (TDD : non), sans rouvrir les tests figés.
+- RD53 exception acceptée : `adr-companion.test.mjs` réunit les tests compagnon de la garde, de la fin de tour, de close-check et de la section Process ; les déplacer demanderait de rouvrir des tests figés pour du rangement seul.
+- RD55 écarté : `isKnownToGit` ne teste pas le statut de ses appels git ; l'échec de `ls-files` juste après un `git add -A` réussi est quasi impossible.
