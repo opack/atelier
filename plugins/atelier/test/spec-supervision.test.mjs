@@ -128,9 +128,9 @@ describe('signature fixes the supervision level', () => {
 
   it('écrit le niveau résolu dans un champ vide ou absent, laisse un champ renseigné [FEAT-74 AC-13]', () => {
     for (const [label, header, config, expected] of [
-      ['absent, projet full', {}, { supervision: 'full' }, 'full'],
+      ['absent, projet minimal', {}, { supervision: 'minimal' }, 'minimal'],
       ['absent, rien déclaré', {}, {}, 'full'],
-      ['vide, projet full', { supervision: '' }, { supervision: 'full' }, 'full'],
+      ['vide, projet minimal', { supervision: '' }, { supervision: 'minimal' }, 'minimal'],
       ['renseigné', { supervision: 'minimal' }, { supervision: 'full' }, 'minimal'],
     ]) {
       const { status, output, data } = sign('TEC-40', header, config)
