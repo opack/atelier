@@ -10,7 +10,7 @@ signed_by: Opack
 signed_at: 2026-12-07
 rel_parent: EPIC-73
 slice_tdd: yes
-tests_commit: 
+tests_commit: e8540d1
 slice: 1
 ---
 
@@ -190,3 +190,4 @@ Dépôts de fixture avec : branche par défaut seule (sans remote, avec remote s
 <!-- Après signature : une entrée datée par modification de la spec (date, quoi, pourquoi). -->
 - 2026-12-07 : version du disque dans l'index projeté rangée parmi les branches, sous le nom de la branche courante, avec le marqueur « non commitée » ; seule une cause de blocage l'écarte de ses `branches` (définition « Projection de l'index sur une ref », AC-17). Pourquoi : la définition du §2 et l'AC-17 se contredisaient (relevé par le planner) ; ranger cette version parmi les branches garde `describeRelation` et `relationCloseProblems` inchangés pour les lots 3 et 6.
 - 2026-12-07 : tests rouverts (gel quitté : d17d15f) : ordre attendu incompatible avec le tri de branchesOf (relations-projection.test.mjs l.43) ; setHeader commite, le done de FEAT-9 doit rester sur le disque sans commit (l.143)
+- 2026-12-07 : tests regelés : e8540d1
