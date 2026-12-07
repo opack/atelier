@@ -2,12 +2,12 @@
 id: TEC-95
 type: TEC
 title: Sortir les recettes git des skills vers la CLI
-status: draft
+status: signed
 tdd: yes
 branch: tec/TEC-95-recettes-git-cli
 created_at: 2026-12-07
-signed_by:
-signed_at:
+signed_by: Opack
+signed_at: 2026-12-07
 rel_parent: EPIC-61
 rel_depends_on: FEAT-74
 ---
