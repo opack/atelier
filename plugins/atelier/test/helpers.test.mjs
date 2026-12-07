@@ -39,6 +39,6 @@ describe('shared test utilities', () => {
     assert.deepEqual(state(second), before)
     assert.equal(git(second, 'status', '--porcelain'), '')
     assert.notEqual(headOf(first), headOf(second))
-    assert.equal(headOf(makeRepository('trunk')), headOf(second))
+    assert.deepEqual(state(makeRepository('trunk')), before)
   })
 })
