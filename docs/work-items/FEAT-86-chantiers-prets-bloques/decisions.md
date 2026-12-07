@@ -73,3 +73,29 @@ Une décision qui dépasse le chantier (choix de lib, convention, architecture) 
 - Contexte : RD1 remplace le repli muet par une erreur ; aucun test figé ne la vérifie.
 - Écarté : rouvrir les tests de la tranche 1 pour un test de 4 lignes, parce que la tranche 3 (TDD) écrit de toute façon des tests et crée le premier appelant de `projectIndex`.
 - Conséquence : la tranche 3 ajoute à `relations-projection.test.mjs` un test `assert.throws` de `projectIndex` sur un index sans `heads`, avec RD2 (`currentBranch` null).
+
+## 2026-12-07 : dépendances jugées sur l'union des versions, projetées sur la base du candidat (tranche 2)
+- Contexte : `readyReport` reçoit les bases en données (`baseOf`) ; une dépendance se juge sur la ref de la base, avec une projection en cache par ref.
+- Écarté : déclarer introuvable une dépendance qui n'existe que dans HEAD, parce qu'elle existe pour l'utilisateur ; son statut vient de sa première version projetée.
+- Conséquence : causes dans l'ordre `not-found`, `abandoned`, `not-in-base`, `not-done` ; `uncommitted` vrai seulement quand une version `done` est sur le disque sans version `done` commitée sur la branche courante.
+
+## 2026-12-07 : libellés d'étape de `--ready` pris dans `list.mjs` (tranche 2, OD8)
+- Contexte : la sortie texte réutilise `formatList`, mais le JSON de `--ready` ne porte que le code d'étape.
+- Écarté : une table locale dans `ready.mjs` (première implémentation), parce qu'un renommage dans `stepOf` aurait fait diverger `list` et `--ready` sans test qui le voie (OD8).
+- Conséquence : `list.mjs` exporte les libellés, une seule source.
+
+## 2026-12-07 : « ; » sépare branches et disque dans la cause `not-in-base` (tranche 2)
+- Écarté : une virgule, ambiguë avec la liste des branches.
+
+## 2026-12-07 : `wipLimit`, `epicPriority` et branche de référence introuvable hors du cœur de la tranche 2
+- Contexte : `wipLimit` est un nombre passé tel quel, `warnings` passe au résultat, tri par numéro puis identifiant.
+- Conséquence : la tranche 3 fournit `baseOf` et filtre les candidats sans référence ; la tranche 5 valide `wipLimit` et `epicPriority` et trie par priorité.
+
+## 2026-12-07 : test du parent qui fixe la base reporté à la tranche 4 (OD9, reporté)
+- Contexte : `baseOf` doit recevoir le parent de la version montrée, sinon le premier de l'union ; le `baseOf` des tests figés ignore `parent`.
+- Écarté : rouvrir les tests de la tranche 2, parce que le risque n'existe qu'une fois `workItemBase` branché.
+- Conséquence : la tranche 4 vérifie les arguments de `baseOf` (TEC-91 : `parent: 'EPIC-73'` ; versions aux parents différents, §7 de la spec).
+
+## 2026-12-07 : `--ready` accepté mais pas encore aiguillé (OD10, reporté à la tranche 3)
+- Contexte : à la fin de la tranche 2, `atelier list --ready` affiche la liste ordinaire.
+- Conséquence : la revue de la tranche 3 vérifie que les tests de bout en bout comparent la sortie de `--ready` au rapport, pas seulement le code de sortie ; ne pas fusionner avant la tranche 3.
