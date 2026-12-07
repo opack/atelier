@@ -58,6 +58,6 @@ Traitement d'un point, la cellule commence par l'un de ces mots-clés : corrigé
 ### À discuter
 | Point | Fichier | Traitement |
 |---|---|---|
-| RD4 (repris). La mesure retire au chantier sa justification : seuil de l'AC-5, `maintenance.auto`, sort de la tranche 2 | `docs/work-items/TEC-75-mesurer-accelerer-suite/spec.md` | |
+| RD4 (repris). La mesure retire au chantier sa justification : seuil de l'AC-5, `maintenance.auto`, sort de la tranche 2 | `docs/work-items/TEC-75-mesurer-accelerer-suite/spec.md` | spec amendée (4fdd71d) : référence 123 s, `maintenance.auto false` en premier levier, modèles sous condition, AC-3 par fichier, seuils de l'AC-5 |
 
 - Bilan de la revue : RD7 et RD8 vérifiés réglés ; reste RD4, à trancher par `/atelier:amend`.
