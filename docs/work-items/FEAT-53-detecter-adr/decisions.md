@@ -223,3 +223,19 @@ Une décision qui dépasse le chantier (choix de lib, convention, architecture) 
 - Conséquence précisée (idée de la relecture) : une clé `decisionsDir` est ignorée sans message, le dossier des ADR retombe sur `docs/adr`.
 
 ## 2026-12-07 : ADR 0015 acceptée par Opack
+
+## 2026-12-08 : relecture de l'ADR 0016 (AB2 à AB5, AD14 à AD18)
+- AB2 : l'ADR 0016 est scindé ; il garde les deux racines et la forme du compagnon, l'ADR 0020 prend le registre, la résolution et le scope utilisateur.
+- AB3 : les deux ADR sont réécrits en « doit / ne doit jamais ».
+- AB4 : le statu quo d'une seule racine est ajouté aux alternatives des deux ADR.
+- AB5 : la règle dit que la garde refuse l'écriture du registre partout où elle tourne ; le manque actuel dans un projet atelier reste la suite FEAT-52/F1, hors ADR.
+- AD14 : le registre illisible, jamais lu comme vide, et son coût sont écrits dans l'ADR 0020.
+- AD15 : « atelier ne doit jamais écrire dans un fichier versionné du client » devient une règle de l'ADR 0016.
+- AD16 : un compagnon sert un seul dépôt du projet (clones, worktrees et forks compris).
+- AD17 : retirés de la règle : l'absence de commande de désinscription, les signatures à une racine, les messages du démarrage et des commandes.
+- AD18 : la conséquence sur l'ADR 0011 est remplacée par le coût d'un changement de la clé de remote.
+- Idées retenues : la racine du code est la racine git ; des remotes vers des compagnons différents sont une erreur ; la divergence entre machines renvoie à l'ADR 0018.
+- Portée : projet, ADR 0020
+- Relance de la relecture de l'ADR 0016 (AB6, AD20 à AD25) : AB6, le coût d'un changement de clé renvoie à l'ADR 0011 au lieu d'exiger une migration ; AD20, une copie neuve doit être configurée ; AD21, l'alternative « registre illisible lu comme vide » est ajoutée ; AD22, le scope utilisateur passe en conséquence de l'ADR 0016 ; AD23, l'ordre de résolution est écrit en « doit » ; AD24, le fichier de l'ADR 0016 est renommé `0016-depot-compagnon-distinct-du-code.md` ; AD25, la garde protège le registre partout, la configuration du compagnon en usage ou des candidats ; idée retenue : « dépôt du client » défini.
+
+## 2026-12-07 : ADR 0016 acceptée par Opack
