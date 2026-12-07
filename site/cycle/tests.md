@@ -86,7 +86,7 @@ Cela dépend du niveau de supervision du chantier, figé à la [signature](./sig
   - **décision** : vous tranchez, avec options, recommandation et conséquence, et la décision qui change quelque chose va dans `decisions.md`. Une correction qui touche la spec, un test figé (modifier ou retirer une assertion) ou une interface publique est toujours une décision, et l’agent ne ramène jamais une décision à une correction directe ;
   - **information** : rapportée, sans arrêt.
 
-  Le relecteur de tests n’a ni bloquant ni identifiant de point. Son modèle et son effort se règlent par les options `test_reviewer_model` et `test_reviewer_effort` ([Modèle et effort des sous-agents](../reference/configuration#modele-et-effort-des-sous-agents)) . Au regel, il reçoit la raison de la réouverture (les arguments de `/atelier:write-tests` ou l’entrée « tests rouverts » de la spec) ; ces arguments ne règlent ni son modèle ni son effort.
+  Le relecteur de tests n’a ni bloquant ni identifiant de point. Son modèle et son effort se règlent par les options `test_reviewer_model` et `test_reviewer_effort` ([Modèle et effort des sous-agents](../reference/configuration#modele-et-effort-des-sous-agents)). Au regel, il reçoit la raison de la réouverture (les arguments de `/atelier:write-tests` ou l’entrée « tests rouverts » de la spec) ; ces arguments ne règlent ni son modèle ni son effort.
 
 Quand la supervision d’un chantier hors EPIC est invalide, `/atelier:write-tests` s’arrête et cite le problème : corrigez-le (configuration ou spec, voir [La supervision](../fondations/supervision#comment-le-niveau-se-resout)).
 
