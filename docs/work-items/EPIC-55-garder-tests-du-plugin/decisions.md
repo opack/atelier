@@ -48,3 +48,8 @@ Une décision qui dépasse le chantier (choix de lib, convention, architecture) 
 - Contexte : le plan prévoyait de scinder `test/helpers.mjs` au lot 2 ; il compte 311 lignes, sous la limite de 400.
 - Écarté : la scission, parce qu'elle grossit le diff et multiplie les conflits avec les branches ouvertes sans rien gagner ; mettre le code des dépôts modèles dans un nouveau fichier suffit, signatures exportées inchangées.
 - Conséquence : TEC-75 ajoute un fichier d'utilitaires et laisse `helpers.mjs` entier.
+
+## 2026-12-08 : mesure du lot 2, conception du lot 7 à relancer et AC-9 à amender (TEC-75, RD17, RD19)
+- Contexte : TEC-75 mesure une médiane de départ de 123 s (`TEC-75/decisions.md`) : la référence de 269 s du §2 n'est plus valable, et l'AC-9 (au plus 135 s) était déjà tenu avant tout levier. Après le lot 2, la CLI lance plus de `git` que les tests (9 478 contre 6 518), dont environ 63 % de `rev-parse` : la condition posée au plan (« la spec amendée avant le lot 7 si ce levier domine ») est remplie.
+- Écarté : garder l'AC-9 et la cible du lot 7 en l'état, parce qu'un critère déjà atteint ne prouverait rien à la clôture.
+- Conséquence : avant le lot 7, relancer la conception (CLI dans le processus et REF « moins de `git` par commande ») et amender l'AC-9 sur une nouvelle référence. Le script `npm run measure:tests` repère la CLI à son processus `bin/atelier` : une fois la CLI appelée dans le processus du test, ses `git` seront comptés avec ceux des tests (colonne CLI vers 0) ; sa répartition est à revoir au lot 7, le total reste comparable.
