@@ -9,10 +9,10 @@ created_at: 2026-12-06
 signed_by: Opack
 signed_at: 2026-12-06
 rel_parent: EPIC-68
-slice_tdd: yes
-tests_commit: 196a07c
-slice: 4
-slice_base: 3ed60d371e35557816fc5c4ab71593240cf78449
+slice_tdd: no
+tests_commit: 
+slice: 5
+slice_base: 509e0fb74d513e31023bf6c7f02f1239c4ca1dad
 ---
 
 # FEAT-74 Niveau de supervision

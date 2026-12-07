@@ -148,3 +148,20 @@ Traitement d'un point, la cellule commence par l'un de ces mots-clés : corrigé
 | RD17. Le deux-points du brief fait lire la liste des tests figés comme une définition limitée aux tests modifiés | plugins/atelier/agents/test-reviewer.md:13 | corrigé (8c5e212) : inclusion explicite (« y compris … et ceux des mêmes fichiers … ») |
 
 - Bilan de la revue : RD16 réglé, brief, `plan.md` et `decisions.md` cohérents.
+
+## Revue 4 : tranche 4 : 2026-12-07
+- Commit revu : 509e0fb
+- Base : 3ed60d3
+- Corrections depuis la revue 3 : 8c5e212, 509e0fb
+
+### Bloquant
+| Point | Fichier | Traitement |
+|---|---|---|
+| Aucun | | |
+
+### À discuter
+| Point | Fichier | Traitement |
+|---|---|---|
+| Aucun | | |
+
+- Bilan de la revue : RD17 réglé, sans régression.
