@@ -131,3 +131,20 @@ Traitement d'un point, la cellule commence par l'un de ces mots-clés : corrigé
 | RD16. Un test figé modifié pendant une réouverture passe pour non figé dans le brief du relecteur de tests | plugins/atelier/agents/test-reviewer.md:13 | corrigé (dea7bcf) : seuls les tests écrits depuis le dernier gel sont non figés ; `plan.md` (tranche 5) et `decisions.md` mis à jour |
 
 - Bilan de la revue : RD13, RD14, RD15 réglés, sans régression. Idée du relecteur retenue : la tranche 5 du plan cite désormais OD14 et la transmission de la liste.
+
+## Revue 3 : tranche 4 : 2026-12-07
+- Commit revu : c95c9cb
+- Base : 3ed60d3
+- Corrections depuis la revue 2 : dea7bcf, c95c9cb
+
+### Bloquant
+| Point | Fichier | Traitement |
+|---|---|---|
+| Aucun | | |
+
+### À discuter
+| Point | Fichier | Traitement |
+|---|---|---|
+| RD17. Le deux-points du brief fait lire la liste des tests figés comme une définition limitée aux tests modifiés | plugins/atelier/agents/test-reviewer.md:13 | corrigé (8c5e212) : inclusion explicite (« y compris … et ceux des mêmes fichiers … ») |
+
+- Bilan de la revue : RD16 réglé, brief, `plan.md` et `decisions.md` cohérents.
