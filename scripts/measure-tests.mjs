@@ -51,13 +51,26 @@ function measureFile(file) {
   const cli = fs.existsSync(cliDir) ? countGit(cliDir) : { total: 0, bySubcommand: {} }
   const tests = countGit(traceDir)
   const result = { file, ms, status: run.status, gitTests: tests.total, gitCli: cli.total, node: fs.readdirSync(nodeDir).length, testsBySubcommand: tests.bySubcommand, cliBySubcommand: cli.bySubcommand }
-  fs.rmSync(tmp, { recursive: true, force: true })
+  try { fs.rmSync(tmp, { recursive: true, force: true }) } catch { /* e.g. EBUSY on Windows: keep the measure, leave the folder */ }
   return result
 }
 
 const top = (counts, n = 5) => Object.entries(counts).sort((a, b) => b[1] - a[1]).slice(0, n).map(([k, v]) => `${k} ${v}`).join(', ')
 const sum = (rows, key) => rows.reduce((total, row) => total + row[key], 0)
 const merge = (rows, key) => rows.reduce((all, row) => { for (const [k, v] of Object.entries(row[key])) all[k] = (all[k] ?? 0) + v; return all }, {})
+
+function conditions() {
+  const git = (...a) => spawnSync('git', a, { cwd: root, encoding: 'utf8' }).stdout.trim()
+  return { node: process.version, git: git('--version'), os: `${os.type()} ${os.release()}`, cpus: os.cpus().length, commit: git('rev-parse', 'HEAD'), clean: !git('status', '--porcelain') }
+}
+
+function printConditions() {
+  const c = conditions()
+  console.log('Conditions de mesure')
+  console.log(`- Node ${c.node} ; ${c.git}`)
+  console.log(`- OS ${c.os} ; ${c.cpus} cœurs`)
+  console.log(`- commit ${c.commit} ; arbre ${c.clean ? 'propre' : 'modifié'}`)
+}
 
 function perFile(args) {
   const json = args.includes('--json')
@@ -71,7 +84,7 @@ function perFile(args) {
     ms: sum(rows, 'ms'), gitTests: sum(rows, 'gitTests'), gitCli: sum(rows, 'gitCli'), node: sum(rows, 'node'),
     testsBySubcommand: merge(rows, 'testsBySubcommand'), cliBySubcommand: merge(rows, 'cliBySubcommand'),
   }
-  if (json) return console.log(JSON.stringify({ files: rows, totals }, null, 2))
+  if (json) return console.log(JSON.stringify({ files: rows, totals, conditions: conditions() }, null, 2))
 
   const pad = (value, width) => String(value).padStart(width)
   console.log('\nPar fichier (durée en série, triée de la plus longue à la plus courte)')
@@ -87,11 +100,16 @@ function perFile(args) {
   console.log(`durée en série : ${totals.ms} ms ; git tests : ${totals.gitTests} ; git CLI : ${totals.gitCli} ; node : ${totals.node} (processus du fichier de test compris)`)
   console.log(`sous-commandes git des tests : ${top(totals.testsBySubcommand)}`)
   console.log(`sous-commandes git de la CLI : ${top(totals.cliBySubcommand)}`)
+  printConditions()
 }
 
 function suite(args) {
   const rest = args.filter((a) => a !== '--suite')
-  const n = Number(rest[0] ?? 3)
+  const n = rest[0] === undefined ? 3 : Number(rest[0])
+  if (!Number.isInteger(n) || n < 1) {
+    console.error(`--suite attend un entier positif (nombre de lancements), reçu : ${rest[0]}`)
+    process.exit(1)
+  }
   // `npm test` itself, through the shell: same behavior as the real command, glob included.
   const durations = []
   const statuses = []
@@ -107,15 +125,11 @@ function suite(args) {
   }
   const sorted = [...durations].sort((a, b) => a - b)
   const median = sorted.length % 2 ? sorted[(sorted.length - 1) / 2] : (sorted[sorted.length / 2 - 1] + sorted[sorted.length / 2]) / 2
-  const git = (...a) => spawnSync('git', a, { cwd: root, encoding: 'utf8' }).stdout.trim()
   console.log(`Durées de npm test : ${durations.join(', ')} s`)
-  console.log(`Codes de sortie : ${statuses.join(", ")}${statuses.some((c) => c !== 0) ? " (lancement en échec)" : ""}`)
+  console.log(`Codes de sortie : ${statuses.join(', ')}${statuses.some((c) => c !== 0) ? ' (lancement en échec)' : ''}`)
   console.log(`Médiane : ${median} s`)
   console.log(`Tests : ${counts.tests} (réussis ${counts.pass}, échoués ${counts.fail}), dernier lancement`)
-  console.log('Conditions de mesure')
-  console.log(`- Node ${process.version} ; ${git('--version')}`)
-  console.log(`- OS ${os.type()} ${os.release()} ; ${os.cpus().length} cœurs`)
-  console.log(`- commit ${git('rev-parse', 'HEAD')} ; arbre ${git('status', '--porcelain') ? 'modifié' : 'propre'}`)
+  printConditions()
 }
 
 const args = process.argv.slice(2)
