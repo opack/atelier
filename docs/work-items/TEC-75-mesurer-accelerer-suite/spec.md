@@ -12,8 +12,8 @@ rel_parent: EPIC-55
 rel_depends_on: TEC-72
 rel_origin: TEC-23/F1
 slice_tdd: no
-slice: 2
-slice_base: 0b155d17ec789ff2964bb322e84c58ebe631bb28
+slice: 3
+slice_base: e140603f4fba7c1e3d7bbf0e19110dc51286e882
 tests_commit: 
 ---
 
