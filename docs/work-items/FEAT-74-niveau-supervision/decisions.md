@@ -96,3 +96,8 @@
 
 ## 2026-12-07 : tranche 5, revue 2
 - RD25 (limites de la définition « nouveau » par le nom) : la règle reste. Un test figé renommé pendant une réouverture passe pour nouveau, et un test nouveau homonyme d'un test existant passe pour figé ; les noms générés (`test.each`, boucles) sont indécidables par le nom. Écarté : « déclaration remplacée au même endroit », qui réintroduit le flou de RD19. Ces cas rares échouent du côté sûr ou presque ; la suite `workItem.testsStart` (RD18) les reprendra.
+
+## 2026-12-07 : suite de RD18 confiée à TEC-95
+- Décision de l'utilisateur : RD18 (`workItem.testsStart`, liste des tests nouveaux calculée par la CLI) et la limite de RD25 sont pris en charge par TEC-95 « Sortir les recettes git des skills vers la CLI » (branche `tec/TEC-95-recettes-git-cli`), qui dépend de FEAT-74 et passe avant EPIC-55 / EPIC-68.
+- Au bilan : verser RD18 et RD25 comme une suite renvoyant à TEC-95, pas comme une suite isolée.
+- Écarté : consigner la leçon de méthode en mémoire ou dans `/atelier:plan`, parce qu'elle est déjà l'ADR 0002, dont TEC-95 ferme la faille (enchaînement des commandes git laissé aux skills).
