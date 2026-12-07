@@ -116,3 +116,10 @@
 - RD30 : l'ADR 0019 disait que `write-tests` ne transmet pas ses arguments au relecteur de tests ; il lui transmet la raison de la réouverture au regel, et seul `--args` d'`agent-settings` est exclu (SD6, OD14). Corrigé, avec la conséquence sur le gel : le reviewer signale un ajout d'assertion à chaque revue de tranche, pas « à chaque réouverture ».
 - RD31 : l'ADR 0019 est né « acceptée » dans fe9e8cf, et la trace de l'accord n'est arrivée que dans c08cdbe ; le statut « proposée » noté plus haut n'a jamais été commité. Écart constaté, réglé par cette réacceptation, commitée avec l'ADR modifié (ADR 0013).
 - 2026-12-07 : ADR 0019 corrigé (RD30) réaccepté par l'utilisateur (« oui », en réponse explicite à la question qui proposait la correction et la réacceptation).
+
+## 2026-12-07 : revue 1 du chantier, défaut `full`, ADR 0019 réaccepté
+- RD42 : niveau par défaut `full` au lieu de `light`, décision de l'utilisateur (le défaut met le plus l'humain dans la boucle et ne change rien à la mise à jour ; l'allègement se choisit). Specs FEAT-74 et EPIC-68 amendées (f378f48, 8534724), code et tests (e2109bb), site (4e6dfca), ADR 0019 corrigé (défaut, règle, alternative « défaut `light` » rejetée, alternative du repli reformulée : la faute de frappe « changerait le niveau », conséquence sur les chantiers signés).
+- Tests du bandeau [FEAT-44 AC-1] et [FEAT-65 AC-1] (`band.test.mjs`) : ils attendaient « supervision légère » pour une fixture sans niveau, donc le défaut ; décision de l'utilisateur : attendre « supervision complète ». Écarté : déclarer `light` dans la fixture partagée.
+- RD37 écarté (décision de l'utilisateur) : un chantier actif a toujours un `spec.md` (FEAT-46 AC-6), le cas « chantier actif sans spec » n'existe pas par la CLI ; « sans chantier actif » est couvert par AC-4. Écarté : exporter `supervisionFacts` pour tester un état impossible.
+- OD8 et RD7 soldés dans e2109bb (trois tests ajoutés, test des templates déplacé à l'identique).
+- 2026-12-07 : ADR 0019 modifié (RD42) réaccepté par l'utilisateur (« oui », en réponse explicite à la question qui proposait la modification et la réacceptation).
