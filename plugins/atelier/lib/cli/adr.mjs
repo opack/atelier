@@ -3,7 +3,7 @@
 
 import { existsSync, mkdirSync, readFileSync, readdirSync, renameSync, writeFileSync } from 'node:fs'
 import { dirname, join } from 'node:path'
-import { FIXED_NAMES, parseTreeEntries, toProjectRelativePath } from '../common.mjs'
+import { atelierRootOf, FIXED_NAMES, parseTreeEntries, toProjectRelativePath } from '../common.mjs'
 import { VOCABULARY } from '../vocabulary.mjs'
 import {
   acceptedAdrText, appendAdrTrace, checkAdrForm, checkReplacement, conflictingAdrPaths, formatAdrList, isAdrFileName,
@@ -15,6 +15,12 @@ import { currentBranch, requireActiveWorkItem } from './identifiers.mjs'
 
 const NAME = FIXED_NAMES.adr
 const USAGE = `Usage : atelier ${NAME} new <slug> <titre> | atelier ${NAME} list [--json] | atelier ${NAME} accept <NNNN> [--check] | atelier ${NAME} reject <NNNN>`
+
+// Path as shown to the user: project-relative, or absolute in a companion so that it can be handed as is to
+// `atelier commit-docs` run from the project.
+function shownPath(root, config, relativePath) {
+  return config.mode === 'companion' ? join(root, relativePath) : relativePath
+}
 
 function fail(message) {
   console.error(message)
@@ -106,6 +112,7 @@ function otherBranchesPaths(projectRoot, config, current) {
 // ---------- new ----------
 
 function adrNew(projectRoot, config, [slug, title]) {
+  const root = atelierRootOf(projectRoot, config)
   if (!slug || !isValidAdrSlug(slug)) {
     fail(`Slug invalide « ${slug ?? ''} » : minuscules et chiffres séparés par des tirets simples (a-z, 0-9, -).`)
   }
@@ -117,17 +124,17 @@ function adrNew(projectRoot, config, [slug, title]) {
   if (CLOSED_STATUSES.includes(status)) {
     fail(`Le chantier actif ${workItem.id} est ${status} : un ${VOCABULARY.adr.term} se rédige dans un chantier ouvert.`)
   }
-  const current = currentBranch(projectRoot)
-  const number = nextAdrNumber([...currentTreePaths(projectRoot, config), ...otherBranchesPaths(projectRoot, config, current)], config)
+  const current = currentBranch(root)
+  const number = nextAdrNumber([...currentTreePaths(root, config), ...otherBranchesPaths(root, config, current)], config)
   const folder = join(workItem.directory, NAME)
   const target = join(folder, `${number}-${slug}.md`)
   if (existsSync(target)) {
-    fail(`${toProjectRelativePath(projectRoot, target)} existe déjà.`)
+    fail(`${shownPath(root, config, toProjectRelativePath(root, target))} existe déjà.`)
   }
   const template = readFileSync(join(pluginRoot, 'templates', `${NAME}.md`), 'utf8')
   mkdirSync(folder, { recursive: true })
   writeFileSync(target, renderAdr(template, { number, title: title.trim(), workItemId: workItem.id }))
-  console.log(toProjectRelativePath(projectRoot, target))
+  console.log(shownPath(root, config, toProjectRelativePath(root, target)))
 }
 
 // ---------- list ----------
@@ -153,7 +160,8 @@ export function listAdrs(projectRoot, config) {
 }
 
 function adrList(projectRoot, config, options) {
-  const entries = listAdrs(projectRoot, config)
+  const root = atelierRootOf(projectRoot, config)
+  const entries = listAdrs(root, config).map((entry) => ({ ...entry, path: shownPath(root, config, entry.path) }))
   if (options.includes('--json')) {
     return console.log(JSON.stringify(entries, null, 2))
   }
@@ -172,9 +180,10 @@ function requireProposedAdr(projectRoot, config, number) {
   }
   const folder = join(workItem.directory, NAME)
   const names = existsSync(folder) ? readdirSync(folder, { withFileTypes: true }).filter((entry) => entry.isFile() && isAdrFileName(entry.name) && entry.name.startsWith(`${number}-`)).map((entry) => entry.name) : []
-  const relativeFolder = toProjectRelativePath(projectRoot, folder)
+  const relativeFolder = toProjectRelativePath(atelierRootOf(projectRoot, config), folder)
+  const shownFolder = shownPath(atelierRootOf(projectRoot, config), config, relativeFolder)
   if (names.length !== 1) {
-    fail(names.length ? `Plusieurs fichiers portent le numéro ${number} dans ${relativeFolder}/ : ${names.join(', ')}.` : `Aucun ${VOCABULARY.adr.term} ${number} proposé dans ${relativeFolder}/ (le fichier ${number}-*.md doit s'y trouver, hors ${FIXED_NAMES.rejected}/).`)
+    fail(names.length ? `Plusieurs fichiers portent le numéro ${number} dans ${shownFolder}/ : ${names.join(', ')}.` : `Aucun ${VOCABULARY.adr.term} ${number} proposé dans ${shownFolder}/ (le fichier ${number}-*.md doit s'y trouver, hors ${FIXED_NAMES.rejected}/).`)
   }
   return { workItem, folder, relativeFolder, name: names[0] }
 }
@@ -185,25 +194,27 @@ function acceptProblems(projectRoot, config, { relativeFolder, name }, number, t
   const adrRoot = join(projectRoot, config.adrDir)
   const rootNames = existsSync(adrRoot) ? readdirSync(adrRoot) : []
   problems.push(...checkReplacement(text, rootNames, config))
+  const currentPaths = currentTreePaths(projectRoot, config)
   const conflicts = conflictingAdrPaths({
     number,
-    currentPaths: currentTreePaths(projectRoot, config),
+    currentPaths,
     otherPaths: otherBranchesPaths(projectRoot, config, currentBranch(projectRoot)),
     ownPath: `${relativeFolder}/${name}`,
     ownFolder: relativeFolder,
     config,
   })
-  problems.push(...conflicts.map((path) => `Le numéro ${number} est déjà porté par ${path}.`))
+  // Only the files of the current tree are on the disk: the others are on another branch.
+  problems.push(...conflicts.map((path) => `Le numéro ${number} est déjà porté par ${currentPaths.includes(path) ? shownPath(projectRoot, config, path) : `${path} (autre branche)`}.`))
   const replaced = replacedNumber(text).number
   const replacedName = replaced ? rootNames.find((entry) => isAdrFileName(entry) && entry.startsWith(`${replaced}-`)) : null
   // The destination at the root of the ADR folder is covered by the conflicts above.
-  problems.push(...existingDestinations(projectRoot, replacedName ? [`${config.adrDir}/${FIXED_NAMES.superseded}/${replacedName}`] : []))
+  problems.push(...existingDestinations(projectRoot, config, replacedName ? [`${config.adrDir}/${FIXED_NAMES.superseded}/${replacedName}`] : []))
   return { problems, replacedName }
 }
 
 // Problems for the destinations (project-relative paths) that already exist: a move never overwrites.
-function existingDestinations(projectRoot, destinations) {
-  return destinations.filter((path) => existsSync(join(projectRoot, path))).map((path) => `La destination ${path} existe déjà.`)
+function existingDestinations(projectRoot, config, destinations) {
+  return destinations.filter((path) => existsSync(join(projectRoot, path))).map((path) => `La destination ${shownPath(projectRoot, config, path)} existe déjà.`)
 }
 
 // Moves a file (creating the destination folder); the paths are absolute.
@@ -226,20 +237,21 @@ function registerPaths(projectRoot, paths) {
 }
 
 // Appends the trace entry to decisions.md of the work item (created from the template when missing).
-function writeTrace(projectRoot, workItem, trace) {
+function writeTrace(projectRoot, workItem, trace, userRoot) {
   const path = join(workItem.directory, FIXED_NAMES.decisions)
   const current = existsSync(path)
     ? readFileSync(path, 'utf8')
     : renderDecisionsLog(readFileSync(join(pluginRoot, 'templates', FIXED_NAMES.decisions), 'utf8'), { id: workItem.id, title: workItem.spec.data?.title ?? '' })
-  writeFileSync(path, appendAdrTrace(current, { ...trace, userName: gitUserName(projectRoot) }))
+  writeFileSync(path, appendAdrTrace(current, { ...trace, userName: gitUserName(userRoot) }))
   return toProjectRelativePath(projectRoot, path)
 }
 
 function adrAccept(projectRoot, config, [number, ...options]) {
+  const root = atelierRootOf(projectRoot, config)
   const proposed = requireProposedAdr(projectRoot, config, number)
   const { workItem, folder, relativeFolder, name } = proposed
   const text = readFileSync(join(folder, name), 'utf8')
-  const { problems, replacedName } = acceptProblems(projectRoot, config, proposed, number, text)
+  const { problems, replacedName } = acceptProblems(root, config, proposed, number, text)
   if (problems.length) {
     fail(`${VOCABULARY.adr.term} ${number} non accepté, rien n'a été écrit :\n${problems.map((problem) => `- ${problem}`).join('\n')}`)
   }
@@ -247,10 +259,10 @@ function adrAccept(projectRoot, config, [number, ...options]) {
     return
   }
   const date = today()
-  const adrRoot = join(projectRoot, config.adrDir)
+  const adrRoot = join(root, config.adrDir)
   const oldPaths = [`${relativeFolder}/${name}`, ...(replacedName ? [`${config.adrDir}/${replacedName}`] : [])]
   const touched = [...oldPaths, `${config.adrDir}/${name}`]
-  registerPaths(projectRoot, oldPaths)
+  registerPaths(root, oldPaths)
   if (replacedName) {
     const replacedPath = join(adrRoot, replacedName)
     writeFileSync(replacedPath, supersededAdrText(readFileSync(replacedPath, 'utf8'), number))
@@ -259,24 +271,25 @@ function adrAccept(projectRoot, config, [number, ...options]) {
   }
   writeFileSync(join(folder, name), acceptedAdrText(text, date))
   moveFile(join(folder, name), join(adrRoot, name))
-  touched.push(writeTrace(projectRoot, workItem, { accepted: true, number, date }))
-  registerPaths(projectRoot, touched) // created paths, once written
-  console.log(JSON.stringify(touched))
+  touched.push(writeTrace(root, workItem, { accepted: true, number, date }, projectRoot))
+  registerPaths(root, touched) // created paths, once written
+  console.log(JSON.stringify(touched.map((path) => shownPath(root, config, path))))
 }
 
 function adrReject(projectRoot, config, [number]) {
+  const root = atelierRootOf(projectRoot, config)
   const { workItem, folder, relativeFolder, name } = requireProposedAdr(projectRoot, config, number)
-  const exists = existingDestinations(projectRoot, [`${relativeFolder}/${FIXED_NAMES.rejected}/${name}`])
+  const exists = existingDestinations(root, config, [`${relativeFolder}/${FIXED_NAMES.rejected}/${name}`])
   if (exists.length) {
     fail(`${VOCABULARY.adr.term} ${number} non rejeté, rien n'a été écrit :\n${exists.map((problem) => `- ${problem}`).join('\n')}`)
   }
   const origin = `${relativeFolder}/${name}`
-  registerPaths(projectRoot, [origin])
+  registerPaths(root, [origin])
   moveFile(join(folder, name), join(folder, FIXED_NAMES.rejected, name))
-  const trace = writeTrace(projectRoot, workItem, { accepted: false, number, date: today() })
+  const trace = writeTrace(root, workItem, { accepted: false, number, date: today() }, projectRoot)
   const touched = [origin, `${relativeFolder}/${FIXED_NAMES.rejected}/${name}`, trace]
-  registerPaths(projectRoot, touched)
-  console.log(JSON.stringify(touched))
+  registerPaths(root, touched)
+  console.log(JSON.stringify(touched.map((path) => shownPath(root, config, path))))
 }
 
 export function commandAdr([subcommand, ...values]) {

@@ -1,6 +1,8 @@
 // Stop hook (gate): reads the state of the working tree and runs the checks when needed.
 
 import { writeFileSync } from 'node:fs'
+import { join } from 'node:path'
+import { atelierRootOf } from '../common.mjs'
 import { decideStop } from '../stop-hook.mjs'
 import { testDrivenPhase } from '../tdd.mjs'
 import { gateStatePath, readGateState, runChecks, workingTreeId } from './checks.mjs'
@@ -32,13 +34,18 @@ function gate(projectRoot) {
   const { branch, workItem } = activeWorkItem(projectRoot, config)
   const statePath = gateStatePath(projectRoot)
   ensureAtelierDirectory(projectRoot, config)
+  const atelierRoot = atelierRootOf(projectRoot, config)
+  const inCompanion = config.mode === 'companion'
   const decision = decideStop({
     config,
     workItem,
     bypass: readBypass(projectRoot, branch),
     changedFiles: uncommittedFiles(projectRoot),
-    changedPathsWithSources: uncommittedPathsWithSources(projectRoot),
+    // In a companion the ADRs live in the companion, not in the code repository.
+    changedPathsWithSources: uncommittedPathsWithSources(atelierRoot),
     tree: workingTreeId(projectRoot),
+    adrTree: inCompanion ? workingTreeId(atelierRoot, join(projectRoot, '.atelier', 'adr-index')) : undefined,
+    adrRoot: inCompanion ? atelierRoot : null,
     changedTests: testDrivenPhase(workItem) === 'implementing'
       ? testFilesChangedSince(projectRoot, config, workItem.spec.data.tests_commit, workItem)
       : [],

@@ -73,10 +73,10 @@ function closeCheckProblems(projectRoot, config, workItem) {
   // The working copy of the report, not its committed version.
   const reportProblems = reportCloseProblems(existsSync(reportPath) ? readFileSync(reportPath, 'utf8') : null)
     .map((problem) => `${FIXED_NAMES.report} : ${problem}`)
-  const decisionsPath = workItemFilePath(projectRoot, workItem, FIXED_NAMES.decisions)
+  const decisionsPath = join(workItem.directory, FIXED_NAMES.decisions)
   const adrFacts = {
-    folder: toProjectRelativePath(projectRoot, join(workItem.directory, FIXED_NAMES.adr)),
-    paths: currentTreePaths(projectRoot, config),
+    folder: toProjectRelativePath(atelierRoot, join(workItem.directory, FIXED_NAMES.adr)),
+    paths: currentTreePaths(atelierRoot, config),
     decisionsText: existsSync(decisionsPath) ? readFileSync(decisionsPath, 'utf8') : null,
     config,
   }

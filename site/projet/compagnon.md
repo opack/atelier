@@ -86,6 +86,7 @@ Le cycle d’un chantier est inchangé. Ce qui change :
 - **Les identifiants** (`atelier next-id`) ne comptent que le compagnon : les `[FIX-3]` du client sont ignorés. Pour la même raison, `atelier conventions reserves-id` répond toujours oui : ce que lit `next-id` est le compagnon, quelles que soient les conventions du projet.
 - **`atelier check-commits`** juge les commits du chantier depuis le point où la branche du projet quitte sa base, et non depuis le commit qui a ajouté la spec : celle-ci n’est pas dans le dépôt du projet.
 - **`atelier close-check`** n’exige pas de commit propre à un SPIKE dans le projet : son travail vit dans le compagnon. Tout le diff du projet est jugé, sans exempter les dossiers des chantiers ni des ADR, qui sont ceux du compagnon : un fichier du client sous `docs/adr/` est jugé comme tout fichier du projet : du code à retirer, ou une suite Fn s’il est dans les `freePaths` déclarés.
+- **Les ADR** vivent dans le compagnon : les commandes `atelier adr` y travaillent (numérotation, dossier, `decisions.md`) et rendent des chemins absolus, que `atelier commit-docs` accepte tels quels. La garde et la fin de tour ne protègent que les ADR du compagnon : un `docs/adr/` du client reste du code. `atelier close-check` juge les ADR du compagnon.
 - **`/atelier:new`** crée ou garde la branche du projet, sans la pousser : c’est le push du compagnon qui réserve l’identifiant.
 
 ## Les commits du compagnon

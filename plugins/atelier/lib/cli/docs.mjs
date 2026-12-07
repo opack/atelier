@@ -22,7 +22,7 @@ export function renderProcessResult(config) {
     conventions[key] = resolved.template
   }
   if (config.mode === 'companion') {
-    return { text: renderCompanionProcessSection(text, { workItemsDir: join(config.atelierRoot, config.workItemsDir), configFile: configFile(config.atelierRoot), ...conventions }) }
+    return { text: renderCompanionProcessSection(text, { workItemsDir: join(config.atelierRoot, config.workItemsDir), adrDir: join(config.atelierRoot, config.adrDir), configFile: configFile(config.atelierRoot), ...conventions }) }
   }
   return { text: renderProcessSection(text, { workItemsDir: config.workItemsDir, adrDir: config.adrDir, ...conventions }) }
 }

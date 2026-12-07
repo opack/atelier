@@ -27,6 +27,12 @@ function runGit(directory, gitArguments, { env = {}, timeout } = {}) {
   return spawnSync('git', gitArguments, { cwd: directory, encoding: 'utf8', stdio: ['ignore', 'pipe', 'pipe'], env: { ...process.env, ...env }, timeout, killSignal: 'SIGKILL' })
 }
 
+// Whether `path` is in the index or in the difference between the index and HEAD (a staged deletion).
+function isKnownToGit(directory, path) {
+  const inIndex = runGit(directory, ['ls-files', '-z', '--', path]).stdout
+  return Boolean(inIndex) || Boolean(runGit(directory, ['diff', '--cached', '--name-only', '-z', '--', path]).stdout)
+}
+
 function pushCompanion(atelierRoot) {
   const branch = currentBranch(atelierRoot)
   const remotes = (gitOutput(atelierRoot, ['remote']) ?? '').split('\n').filter(Boolean)
@@ -76,10 +82,13 @@ export function commandCommitDocs([id, description, ...files]) {
   const subject = buildCommitSubject(resolved.template, { prefix: FIXED_NAMES.commitPrefix, scope: FIXED_NAMES.commitScope, id, description })
   if (subject.error) fail(subject.error)
   const added = runGit(atelierRoot, ['add', '-A', '--', ...paths])
-  if (added.status === 0 && runGit(atelierRoot, ['diff', '--cached', '--quiet', '--', ...paths]).status === 0) {
+  // A path known neither to the index nor to HEAD (a never committed file that was moved away) has nothing to
+  // commit and would make `git commit -- <path>` fail.
+  const known = added.status === 0 ? paths.filter((path) => isKnownToGit(atelierRoot, path)) : paths
+  if (added.status === 0 && (known.length === 0 || runGit(atelierRoot, ['diff', '--cached', '--quiet', '--', ...known]).status === 0)) {
     fail(`Rien à commiter : les fichiers nommés n’ont pas changé dans ${atelierRoot}.`)
   }
-  const committed = added.status === 0 ? runGit(atelierRoot, ['commit', '-q', '-m', subject.value, '--only', '--', ...paths]) : added
+  const committed = added.status === 0 ? runGit(atelierRoot, ['commit', '-q', '-m', subject.value, '--only', '--', ...known]) : added
   if (committed.status !== 0) {
     const output = (committed.stderr || committed.stdout || committed.error?.message || '').trim()
     // Put our own advice before git's: another session may hold the lock, so removing it blindly is unsafe.

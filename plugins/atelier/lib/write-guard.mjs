@@ -131,7 +131,7 @@ export function decideWrite(context) {
   if (stateGuarded) {
     return { allowed: false, reason: stateFileReason(relativePath) }
   }
-  if (isProtectedAdrPath(relativePath, config)) {
+  if ((!companionMode || inCompanion) && isProtectedAdrPath(relativePath, config)) {
     return {
       allowed: false,
       reason: `atelier : « ${relativePath} » est un ${VOCABULARY.adr.term} figé (accepté, remplacé ou rejeté) ; il ne s’écrit que par /atelier:${FIXED_NAMES.adr} (accepter, remplacer, rejeter). Pour le faire évoluer, crée un nouvel ${VOCABULARY.adr.term} (atelier ${FIXED_NAMES.adr} new <slug> <titre>) ; l’utilisateur l’accepte par /atelier:${FIXED_NAMES.adr}. Si l’${VOCABULARY.adr.term} visé est accepté (à la racine de ${config.adrDir}/), le nouveau le remplace avec « ${VOCABULARY.adr.fields.supersedes} : NNNN » ; s’il est rejeté ou déjà remplacé, le nouveau n’a pas de « ${VOCABULARY.adr.fields.supersedes} ».`,
