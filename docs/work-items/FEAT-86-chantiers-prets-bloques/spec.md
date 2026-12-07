@@ -10,7 +10,7 @@ signed_by: Opack
 signed_at: 2026-12-07
 rel_parent: EPIC-73
 slice_tdd: yes
-tests_commit: 
+tests_commit: 3f81c0a
 slice: 1
 ---
 
@@ -192,3 +192,4 @@ Dépôts de fixture avec : branche par défaut seule (sans remote, avec remote s
 - 2026-12-07 : tests rouverts (gel quitté : d17d15f) : ordre attendu incompatible avec le tri de branchesOf (relations-projection.test.mjs l.43) ; setHeader commite, le done de FEAT-9 doit rester sur le disque sans commit (l.143)
 - 2026-12-07 : tests regelés : e8540d1
 - 2026-12-07 : tests rouverts (gel quitté : e8540d1) : OD1 et OD3 : disque identique au commit hors liste des fichiers ; OD2 et OD3 : index brut sans entrée pour un chantier seulement dans HEAD
+- 2026-12-07 : tests regelés : 3f81c0a
