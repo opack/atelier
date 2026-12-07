@@ -25,3 +25,22 @@ Traitement d'un point, la cellule commence par l'un de ces mots-clés : corrigé
 | RD6. Petites fragilités du script (`--suite` non numérique, nettoyage, guillemets) | `scripts/measure-tests.mjs` | corrigé (c375cd4) |
 
 - Bilan de la revue : aucun bloquant ; comptes, médiane et lecture de la sortie vérifiés par le relecteur ; RD4 à trancher par `/atelier:amend` avant la tranche 2.
+
+## Revue 2 : tranche 1 : 2026-12-07
+- Commit revu : 818727a
+- Base : 0b9dadc (merge-base avec `origin/main`)
+- Corrections depuis la revue 1 : ce26587, c375cd4, 818727a
+
+### Bloquant
+| Point | Fichier | Traitement |
+|---|---|---|
+| Aucun | | |
+
+### À discuter
+| Point | Fichier | Traitement |
+|---|---|---|
+| RD4 (repris). La mesure retire au chantier sa justification : seuil de l'AC-5, `maintenance.auto`, sort de la tranche 2 | `docs/work-items/TEC-75-mesurer-accelerer-suite/spec.md` | |
+| RD7. L'estimation « borne haute » n'en est pas une, un chiffre de l'exemple est faux | `docs/work-items/TEC-75-mesurer-accelerer-suite/decisions.md` | corrigé (1c43cc0) : 18 `init`, 633 copies au plus, ordre de grandeur non mesuré |
+| RD8. Mesure non refaite après la correction du script, sans justification écrite | `docs/work-items/TEC-75-mesurer-accelerer-suite/decisions.md` | corrigé (1c43cc0) : entrée de `decisions.md`, comptage et chronométrage inchangés par c375cd4 |
+
+- Bilan de la revue : RD2, RD3, RD5, RD6 vérifiés réglés ; mesure de départ valable. Idée retenue au passage (1c43cc0) : la maintenance suit chaque commit ou fusion.
