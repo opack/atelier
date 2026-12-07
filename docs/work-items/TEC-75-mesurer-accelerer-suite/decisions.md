@@ -95,3 +95,9 @@ Une décision qui dépasse le chantier (choix de lib, convention, architecture) 
 - CI : run 47908331155 sur `ae78939` (PR #64, brouillon), vert sous Linux et Windows, Node 22 et 24.
 - Lecture (RD13) : seuil de durée tenu de 2 s seulement ; le gain de durée (−10 s) est de l'ordre de la dispersion entre lancements (10 s ici, 8 s à l'AC-2) : il n'est pas acquis. Le gain sûr est celui des comptes (−35 % de `git` des tests, `maintenance` supprimés). La CLI (9 478 `git`, 44 de moins par la seule maintenance ; 1 141 `node`, dont un par fichier de test, inchangés) pèse désormais plus que les tests : c'est le levier suivant (lot 7, moins de `git` par commande), pas les tests.
 - CI (RD14) : durées des jobs Windows de 6 à 9 min avant (`0b9dadc`, `3b112b2`) comme après (`ae78939`, `fe9b72b`) : trop bruitées pour mesurer un gain ; la mesure reste locale (`npm run measure:tests`).
+
+## 2026-12-07 : passage à la revue du chantier fait à la main
+- Contexte : la tranche 3 (mesure finale, sans code, comme le plan la déclare) ne commite rien hors du dossier du chantier ; `atelier set-reviewed` la refuse comme « tranche vide », sans exception possible. Revue de la tranche 3 validée par Opack après trois revues (RD13 à RD16 corrigés).
+- Décision : Opack écrit lui-même dans l'en-tête de la spec ce que `set-reviewed` aurait écrit pour la dernière tranche (`slice: chantier`, `last_slice: 3`, `slice_base: 33b0d0d`, `slice_tdd` vide), d'après `setReviewedUpdate`.
+- Écarté : commiter un fichier hors du dossier du chantier pour lever la garde (livrable fabriqué) ; ouvrir d'abord un FIX d'atelier (bloquerait TEC-75 pour une transition).
+- Suite au bilan : `check-plan` accepte une tranche « sans code » que `set-reviewed` ne peut pas valider ; à corriger dans atelier (accepter une tranche de mesure ou de documents déclarée au plan, ou la refuser dès le plan).

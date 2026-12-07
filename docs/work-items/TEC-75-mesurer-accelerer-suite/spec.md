@@ -11,9 +11,10 @@ signed_at: 2026-12-06
 rel_parent: EPIC-55
 rel_depends_on: TEC-72
 rel_origin: TEC-23/F1
-slice_tdd: no
-slice: 3
-slice_base: e140603f4fba7c1e3d7bbf0e19110dc51286e882
+slice_tdd: 
+slice: chantier
+last_slice: 3
+slice_base: 33b0d0dcbe93ceec6e9acdc521cc01f2c72187f1
 tests_commit: 
 ---
 
