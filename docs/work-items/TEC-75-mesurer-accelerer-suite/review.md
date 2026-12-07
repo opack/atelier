@@ -114,3 +114,21 @@ Traitement d'un point, la cellule commence par l'un de ces mots-clés : corrigé
 | RD14. Durées de CI Windows sans gain visible, non dit | `docs/work-items/TEC-75-mesurer-accelerer-suite/decisions.md` | corrigé (1274930) : durées CI trop bruitées, mesure locale |
 
 - Bilan de la revue : chiffres de la mesure finale recalculés fichier par fichier, exacts ; arbre mesuré = code livré ; AC-6 tenu (1077 tests) ; CI verte sur `ae78939` et `fe9b72b` ; RD10 sans objet ; médiane consignée comme à l'AC-2, suffisante.
+
+## Revue 2 : tranche 3 : 2026-12-07
+- Commit revu : b7b48c2
+- Base : e140603 (`slice_base`)
+- Corrections depuis la revue 1 : 1274930, b7b48c2
+
+### Bloquant
+| Point | Fichier | Traitement |
+|---|---|---|
+| Aucun | | |
+
+### À discuter
+| Point | Fichier | Traitement |
+|---|---|---|
+| RD15. Comptes de la CLI présentés comme inchangés depuis le départ, `node` attribués à la seule CLI | `docs/work-items/TEC-75-mesurer-accelerer-suite/decisions.md` | corrigé (ced0a9b) : −44 `git` par la maintenance, un `node` par fichier de test |
+| RD16. Fermeture de RD10 : « reporté de la tranche 3 » inverse le report | `docs/work-items/TEC-75-mesurer-accelerer-suite/review.md` | corrigé (ced0a9b) : « sans objet (reporté en tranche 3) » |
+
+- Bilan de la revue : RD13 et RD14 vérifiés réglés, chiffres recalculés (dispersions, −35 %, durées des jobs Windows des 4 runs) ; fermeture de RD10 acceptée par l'outil.
