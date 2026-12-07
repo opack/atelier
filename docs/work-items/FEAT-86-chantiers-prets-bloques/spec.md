@@ -9,6 +9,7 @@ created_at: 2026-12-07
 signed_by: Opack
 signed_at: 2026-12-07
 rel_parent: EPIC-73
+slice_tdd: yes
 ---
 
 # FEAT-86 Chantiers prêts et bloqués dans atelier list
