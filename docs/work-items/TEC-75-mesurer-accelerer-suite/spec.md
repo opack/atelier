@@ -12,6 +12,9 @@ rel_parent: EPIC-55
 rel_depends_on: TEC-72
 rel_origin: TEC-23/F1
 slice_tdd: no
+slice: 2
+slice_base: 0b155d17ec789ff2964bb322e84c58ebe631bb28
+tests_commit: 
 ---
 
 # TEC-75 Mesurer et accélérer la suite de tests
