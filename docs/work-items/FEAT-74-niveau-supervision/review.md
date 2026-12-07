@@ -202,3 +202,22 @@ Traitement d'un point, la cellule commence par l'un de ces mots-clés : corrigé
 | RD25. La définition par le nom compte comme nouveau un test figé renommé, et comme figé un test nouveau homonyme | plugins/atelier/skills/write-tests/SKILL.md:104 | corrigé (ea2abb8) : limite documentée dans `decisions.md`, versée dans la suite `workItem.testsStart` (RD18) |
 
 - Bilan de la revue : RB1, RD19 à RD22 réglés ; palliatif de RD18 juste.
+
+## Revue 3 : tranche 5 : 2026-12-07
+- Commit revu : cf5f316
+- Base : 509e0fb
+- Corrections depuis la revue 2 : 8ba595a, ea2abb8
+
+### Bloquant
+| Point | Fichier | Traitement |
+|---|---|---|
+| Aucun | | |
+
+### À discuter
+| Point | Fichier | Traitement |
+|---|---|---|
+| RD26. Les déclarations des fichiers de test non suivis se lisent dans un `git diff` qui ne les montre pas | plugins/atelier/skills/write-tests/SKILL.md:104 | corrigé (db705ec) : fichiers suivis lus dans le diff, non suivis en entier |
+| RD27. `testPaths` « de la configuration » renvoie le plus souvent à une clé absente, sans dire de quel fichier | plugins/atelier/skills/write-tests/SKILL.md:104 | corrigé (db705ec) : `<atelierRoot>/.claude/atelier.json`, sinon fichiers de test repérés au §0 |
+| RD28. Le résumé de la règle de base contredit le §2 de review pour la branche par défaut ; « il » de l'arrêt ambigu | plugins/atelier/skills/write-tests/SKILL.md:104 | corrigé (db705ec) : renvoi pur au §2, arrêt limité au cas du merge-base |
+
+- Bilan de la revue : RD23, RD24, RD25 réglés. Idée retenue : puce découpée en sous-puces (db705ec).
