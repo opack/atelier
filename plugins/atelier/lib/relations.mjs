@@ -98,11 +98,11 @@ function headsOf(index, caller) {
 // committed one or when there is none (under the current branch's name, `uncommitted: true`). The
 // raw index is left untouched. The versions added to `branches` (committed and on disk) have
 // neither `date` nor `directory`: the projected index is not meant for `shownVersions` or
-// `mostRecent`. Same version = same header, slice count, reopened and refreezing; the list of files
+// `mostRecent`. Same version = same header, slice count and refreezing; the list of files
 // is not compared (read from the disk on one side, from the tree on the other). In the projected
 // index `herePath` is null and `hereDirectories` is emptied.
 export function projectIndex(index, { ref, currentBranch }) {
-  const signature = ({ data, facts }) => JSON.stringify([data, facts?.sliceCount, facts?.reopened, facts?.refreezing])
+  const signature = ({ data, facts }) => JSON.stringify([data, facts?.sliceCount, facts?.refreezing])
   const sameVersion = (a, b) => signature(a) === signature(b)
   const projected = new Map()
   const heads = headsOf(index, 'projectIndex')
@@ -170,7 +170,7 @@ function linksOf(entry, relation) {
 }
 
 // Ids a work item is linked to through `relation`, in the union of all its known versions: current
-// tree, other branches and committed version of the current branch (ADR 0001).
+// tree, other branches and committed version of the current branch (ADR 0025).
 export function knownLinks(index, id, relation) {
   const entry = index.get(id)
   const head = headsOf(index, 'knownLinks').get(id)
