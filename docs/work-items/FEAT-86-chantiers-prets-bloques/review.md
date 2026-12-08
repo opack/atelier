@@ -191,3 +191,21 @@ Traitement d'un point, la cellule commence par l'un de ces mots-clés : corrigé
 
 - Bilan de la revue : corrections de la revue 1 vérifiées (RB1, RD15 à RD19, RD21 réglés ; RD20 en exception acceptée) ; seuls des documents ont changé depuis la revue 1.
 - Idée non retenue : citer `no-reference-branch` dans la liste des avertissements de la skill `list`, déjà couverte par la consigne générale.
+
+## Revue 3 : tranche 5 : 2026-12-08
+- Commit revu : 2eab3d5
+- Base : f938722
+- Corrections depuis la revue 2 : 70f09a0, 4086add
+
+### Bloquant
+| Point | Fichier | Traitement |
+|---|---|---|
+| Aucun | | |
+
+### À discuter
+| Point | Fichier | Traitement |
+|---|---|---|
+| Aucun | | |
+
+- Bilan de la revue : RD22 et RD23 réglés sans nouveau point ; seuls des documents ont changé depuis la revue 2 ; `adr accept 0024 --check` et `check-commits` passent.
+- Idée non retenue : reprendre « le plus proche » pour l'EPIC ancêtre dans `site/reference/commandes.md:36`.
