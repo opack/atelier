@@ -55,7 +55,24 @@ Traitement d'un point, la cellule commence par l'un de ces mots-clés : corrigé
 |---|---|---|
 | RD2 (repris). Identifiant non ASCII : `prétest('x')` lu comme un test établi | `plugins/atelier/lib/test-names.mjs:121-122` | corrigé (e5129f2), reporté de la tranche 2 : identifiants en `\p{L}` / `\p{N}`, test sous AC-2 (82c9cd3) ; marques combinantes consignées comme limite (OD11) |
 | RD1 (repris). Liste des limites amendée incomplète : `${…}`, `t.test` indirect, division après `++` / `--` | `plugins/atelier/lib/test-names.mjs:71`, `:131-133`, `:149-153` | corrigé (e5129f2), reporté de la tranche 2 : `${…}` signalé, `++` / `--` corrigés dans les deux lecteurs (82c9cd3 pour `test/helpers-source.mjs`), sous-test indirect consigné (fccb8f0), spec qui renvoie à `decisions.md` (c829a0f) |
-| RD5. Fins de ligne : la comparaison « fichier identique » porte sur les sources brutes, un fichier CRLF sur le disque et LF dans git passe pour modifié | `plugins/atelier/lib/new-tests.mjs:50` | |
-| RD6. Collision de clés : le séparateur ` > ` confond `describe('a > b')` et `describe('a') > describe('b')` | `plugins/atelier/lib/new-tests.mjs:8`, `:12` | |
+| RD5. Fins de ligne : la comparaison « fichier identique » porte sur les sources brutes, un fichier CRLF sur le disque et LF dans git passe pour modifié | `plugins/atelier/lib/new-tests.mjs:50` | corrigé (ca920c9) : fins de ligne normalisées avant la comparaison, test ajouté (67be66e) |
+| RD6. Collision de clés : le séparateur ` > ` confond `describe('a > b')` et `describe('a') > describe('b')` | `plugins/atelier/lib/new-tests.mjs:8`, `:12` | corrigé (ca920c9) : clé de comparaison distincte du nom affiché, test ajouté (67be66e) ; collision résiduelle par `\0` corrigée sous RD7 |
 
 - Bilan de la revue : aucun bloquant ; RD1 et RD2 réglés ; RD5 et RD6 à corriger dans la fonction pure (tests rouverts), relance prévue.
+
+## Revue 2 : tranche 2 : 2026-12-08
+- Commit revu : ca920c9
+- Base : 199c9f7 (`slice_base`)
+- Corrections depuis la revue 1 : 67be66e, ca920c9
+
+### Bloquant
+| Point | Fichier | Traitement |
+|---|---|---|
+| Aucun | | |
+
+### À discuter
+| Point | Fichier | Traitement |
+|---|---|---|
+| RD7. Commentaire de la clé inexact : un nom peut contenir `\0`, la clé jointe par ce caractère peut encore entrer en collision | `plugins/atelier/lib/new-tests.mjs:12-13` | corrigé (cc6f365) : clé construite par `JSON.stringify`, sans collision possible |
+
+- Bilan de la revue : aucun bloquant ; RD5 et RD6 réglés ; RD7, causé par la correction de RD6, corrigé d'une ligne.
