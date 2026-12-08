@@ -3,7 +3,7 @@ id: FEAT-100
 type: FEAT
 title: Nettoyer les branches locales des chantiers terminés
 status: draft
-tdd:                 # yes | no : décision humaine, obligatoire avant signature
+tdd: yes
 branch: feat/FEAT-100-nettoyer-branches-locales
 created_at: 2026-12-08
 signed_by:
@@ -31,28 +31,29 @@ Consommateurs : l'utilisateur, qui la lance régulièrement à la main ; plus ta
 <!-- Comportement attendu, du point de vue de l'utilisateur. Hors périmètre explicite.
 Questions si manquant : qu'est-ce qui est hors périmètre ? Quelle est la plus petite version utile ? -->
 
-**Commande `atelier branches`.** Par défaut, elle liste chaque branche locale avec son chantier, le statut de ce chantier sur la branche de référence, son verdict (supprimable ou gardée) et sa raison. Elle ne modifie rien.
+**Commande `atelier branches`.** Par défaut, elle liste chaque branche locale avec son chantier, le statut de ce chantier sur la branche de référence, son verdict et sa raison. Elle ne modifie rien. Trois verdicts : supprimable (nettoyée par `--delete`), supprimable à la main (jamais nettoyée en masse, supprimée seulement si elle est nommée), gardée.
 
-- `--delete` supprime toutes les branches supprimables (`git branch -D`, ou `-d` pour une branche contenue dans la branche de référence) ; `--delete <branche>…` ne supprime que celles nommées, et refuse en bloc si l'une n'est pas supprimable. Le verdict est recalculé au moment de la suppression.
+- `--delete` supprime toutes les branches supprimables (`git branch -D`, ou `-d` pour une branche contenue dans la branche de référence), jamais une branche supprimable à la main ; `--delete <branche>…` ne supprime que celles nommées, supprimables ou supprimables à la main (`-D`), et refuse en bloc si l'une est gardée. Le verdict est recalculé au moment de la suppression.
 - `--json` rend le même résultat sous une forme stable (`schemaVersion: 1`), avec un code de raison en anglais par branche et le texte en français.
 
 **Branche de référence** : celle de l'EPIC-73 (§4, « Branche de référence ») : `defaultBaseRef` (`origin/HEAD`, puis `origin/main`, `origin/master`, `main`, `master`). Le statut d'un chantier se lit dans l'arbre de cette branche, jamais sur la branche examinée.
 
 **Chantier d'une branche** : celui dont le `branch:`, dans l'arbre de la branche de référence, nomme la branche ; à défaut, celui dont l'identifiant est porté par le nom de la branche selon la convention de branche du projet (`branchFormat`).
 
-**Supprimable** : une branche locale est supprimable si, dans cet ordre, aucune raison de la garder ne s'applique :
+**Verdict** : la première règle qui s'applique, dans cet ordre, donne le verdict d'une branche locale :
 1. elle est la branche de référence ou la branche courante → gardée ;
 2. elle est extraite dans un worktree, y compris un worktree `prunable` (dossier disparu) → gardée, worktree nommé ;
 3. elle n'a pas de chantier reconnaissable :
    - supprimable (`-d`) si son dernier commit est contenu dans la branche de référence ;
    - gardée sinon, signalée « sans chantier » ;
 4. son chantier est absent de la branche de référence → gardée (chantier jamais fusionné) ;
-5. son chantier n'y est pas `done` (ouvert, ou `abandoned`, voir §4) → gardée, avec le statut ;
-6. le commit de la branche de référence (premier parent) qui a passé ce chantier à `done` est introuvable → gardée ;
-7. un fichier qu'elle modifie depuis sa base commune avec la branche de référence diffère de l'arbre de ce commit → gardée, fichiers nommés ;
-8. sinon → supprimable (`-D`), raison « livrée dans <commit> ».
+5. son chantier y est `abandoned` → supprimable à la main, raison « chantier abandonné » : la branche garde la trace d'un chantier écarté, sa suppression est un choix de l'utilisateur, jamais un nettoyage ;
+6. son chantier n'y est pas `done` (ouvert) → gardée, avec le statut ;
+7. le commit de la branche de référence (premier parent) qui a passé ce chantier à `done` est introuvable → gardée ;
+8. un fichier qu'elle modifie depuis sa base commune avec la branche de référence diffère de l'arbre de ce commit → gardée, fichiers nommés ;
+9. sinon → supprimable (`-D`), raison « livrée dans <commit> ».
 
-C'est la règle de l'AC-12 de l'EPIC-73, appliquée aux branches locales, enrichie des points 1 à 6.
+C'est la règle de l'AC-12 de l'EPIC-73, appliquée aux branches locales, enrichie des points 1 à 7.
 
 **Skill `/atelier:branches`** : propose d'abord `git fetch --prune <remote>` (pour que `[gone]` et la branche de référence soient à jour) et `git worktree prune` s'il y a des worktrees `prunable` ; lance la liste ; montre les supprimables et les gardées ; demande confirmation avant `atelier branches --delete`. Chaque étape reste faisable à la main.
 
@@ -78,8 +79,7 @@ C'est la règle de l'AC-12 de l'EPIC-73, appliquée aux branches locales, enrich
 ## 4. Questions ouvertes
 <!-- Questions à trancher avant ou pendant la conception. Les réponses vont dans decisions.md. Optionnel. -->
 
-- Q1. Chantier `abandoned` : aucun commit de fusion, donc pas de preuve de contenu. Proposé : gardé, raison « abandonné : à supprimer à la main » ; aucun cas réel aujourd'hui (ADR 0011).
-- Q2. Branche sans chantier contenue dans la branche de référence (`opack/*` aujourd'hui) : proposé supprimable par `git branch -d`, git garantissant qu'aucun commit n'est perdu.
+Aucune : les réponses sont dans `decisions.md`.
 
 ## 5. Critères d'acceptation
 <!-- Format : - [ ] AC-1 : Étant donné …, quand …, alors …
@@ -96,8 +96,9 @@ Questions si manquant : chaque critère peut-il devenir un test, ou se vérifier
 - [ ] AC-8 : Étant donné une branche dont le nom ne porte aucun identifiant de chantier et qu'aucun `branch:` ne nomme, quand la commande la juge, alors elle est supprimable par `-d` si son dernier commit est contenu dans la branche de référence, et gardée, raison « sans chantier », sinon.
 - [ ] AC-9 : Étant donné la branche de référence, la branche courante, ou une branche extraite dans un autre worktree, y compris un worktree `prunable`, quand la commande les juge, alors elles sont gardées ; la raison d'une branche extraite nomme le worktree et indique s'il est `prunable`.
 - [ ] AC-10 : Étant donné une branche dont le chantier est nommé par son seul nom de branche (aucun `branch:` ne la nomme, cas réel : `feat/FEAT-4-bilan-suites`, FEAT-4 ayant `branch: feat/FEAT-4-relations-chantiers-epic`), quand la commande la juge, alors elle est jugée sur ce chantier comme par l'AC-2 ou l'AC-3.
-- [ ] AC-11 : Étant donné des branches supprimables et gardées, quand l'utilisateur lance `atelier branches --delete`, alors seules les supprimables sont supprimées, chacune rapportée ; avec `--delete <branche>…`, si une branche nommée n'est pas supprimable ou n'existe pas, rien n'est supprimé et la commande sort en erreur avec sa raison.
-- [ ] AC-12 : Étant donné `--json`, quand la commande s'exécute, avec ou sans `--delete`, alors elle écrit un seul objet JSON `schemaVersion: 1` : la branche de référence, et pour chaque branche son nom, son chantier (identifiant et statut sur la branche de référence, ou `null`), son verdict, un code de raison stable en anglais, le texte de la raison en français, sa distante (nom, supprimée ou non, commits d'avance) et, avec `--delete`, si elle a été supprimée. Le type est décrit dans `types/`.
+- [ ] AC-11 : Étant donné des branches supprimables, supprimables à la main et gardées, quand l'utilisateur lance `atelier branches --delete`, alors seules les supprimables sont supprimées, chacune rapportée ; avec `--delete <branche>…`, les branches nommées supprimables ou supprimables à la main sont supprimées, et si une branche nommée est gardée ou n'existe pas, rien n'est supprimé et la commande sort en erreur avec sa raison.
+- [ ] AC-16 : Étant donné une branche dont le chantier est `abandoned` sur la branche de référence, quand la commande la juge, alors elle est supprimable à la main, raison « chantier abandonné » ; `atelier branches --delete` ne la supprime pas, `atelier branches --delete <cette branche>` la supprime.
+- [ ] AC-12 : Étant donné `--json`, quand la commande s'exécute, avec ou sans `--delete`, alors elle écrit un seul objet JSON `schemaVersion: 1` : la branche de référence, et pour chaque branche son nom, son chantier (identifiant et statut sur la branche de référence, ou `null`), son verdict (`deletable`, `manual` ou `kept`), un code de raison stable en anglais, le texte de la raison en français, sa distante (nom, supprimée ou non, commits d'avance) et, avec `--delete`, si elle a été supprimée. Le type est décrit dans `types/`.
 - [ ] AC-13 : Étant donné une branche de référence introuvable, ou un projet suivi par un dépôt compagnon, quand l'utilisateur lance la commande, alors rien n'est supprimé, un message clair dit pourquoi la commande n'est pas disponible, et `--json` rend `schemaVersion: 1` avec la raison dans `unavailable`.
 - [ ] AC-14 : Étant donné aucune branche locale autre que la branche de référence, quand l'utilisateur lance la commande, alors elle le dit et sort sans erreur.
 - [ ] AC-15 : Étant donné le skill `/atelier:branches`, quand l'utilisateur le lance, alors il propose `git fetch --prune` et, s'il y a des worktrees `prunable`, `git worktree prune`, montre la liste, et ne lance `atelier branches --delete` qu'après confirmation explicite. Vérifié par relecture du skill à la revue.
