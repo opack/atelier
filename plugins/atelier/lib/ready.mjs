@@ -4,6 +4,7 @@
 // Pure functions: no access to the disk, git or the environment.
 
 import { NOT_STARTED_LABELS, byNumber, formatList, listEntry, workItemSteps } from './list.mjs'
+import { fallbackReasonText, integrationAction } from './integration.mjs'
 import { shownVersions } from './list-versions.mjs'
 import { knownLinks, projectIndex, statusHere } from './relations.mjs'
 
@@ -81,19 +82,9 @@ export function readyReport(index, { currentBranch, baseOf, wipLimit = null, war
 
 // ---------- Output ----------
 
-const FALLBACK_REASONS = {
-  'parent-not-found': (parent) => `le parent ${parent} est introuvable dans les branches du projet`,
-  'parent-cycle': (parent) => `cycle rel_parent sur ${parent}`,
-  'epic-directory-not-found': (parent) => `dossier de l’EPIC ${parent} introuvable`,
-}
-
 // Message of a `base-fallback` warning ({ id, reason, parent }): the base of the work item falls back to the reference branch.
 export function baseFallbackMessage({ id, reason, parent }) {
-  const why = FALLBACK_REASONS[reason]
-  if (!why) {
-    throw new Error(`Unknown base-fallback reason: ${reason}`)
-  }
-  return `Attention : base de ${id} prise sur la branche de référence : ${why(parent)}.`
+  return `Attention : base de ${id} prise sur la branche de référence : ${fallbackReasonText(reason, parent)}.`
 }
 
 const wipLine = ({ limit, count, reached }) => (limit === null ? null : `Travaux en cours : ${count} / ${limit}${reached ? ' (limite atteinte)' : ''}`)
@@ -119,9 +110,9 @@ function causeLine(cause) {
     case 'base-unavailable':
       switch (cause.reason) {
         case 'diverged':
-          return `base indisponible : la branche d’intégration ${cause.branch} a divergé de sa branche distante ; synchronise-la par une fusion (git merge --no-edit origin/${cause.branch}, puis git push)`
+          return `base indisponible : la branche d’intégration ${cause.branch} a divergé de sa branche distante ; ${integrationAction(cause.branch, 'diverged')}`
         case 'missing':
-          return `base indisponible : la branche d’intégration ${cause.branch} est introuvable ; récupère-la (git fetch) ou pousse-la`
+          return `base indisponible : la branche d’intégration ${cause.branch} est introuvable ; ${integrationAction(cause.branch, 'missing')}`
         default:
           throw new Error(`Unknown base-unavailable reason: ${cause.reason}`)
       }
