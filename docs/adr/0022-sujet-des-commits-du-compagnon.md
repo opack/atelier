@@ -1,6 +1,6 @@
 # 0022. Dans un compagnon, le sujet des commits de documents suit toujours le format par défaut d'atelier
 
-- Date :
+- Date : 2026-12-08
 - Chantiers d'origine : FEAT-52, FEAT-53
 
 ## Contexte

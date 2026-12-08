@@ -266,3 +266,17 @@ Une décision qui dépasse le chantier (choix de lib, convention, architecture) 
 - Relance de la relecture de l'ADR 0018 (AD32) : la réservation de l'identifiant par le push ne vaut que pour une copie qui récupère le remote ; idée retenue : le push suit les commits de documents faits par atelier.
 
 ## 2026-12-08 : ADR 0018 acceptée par Opack
+
+## 2026-12-08 : relecture des ADR 0019 à 0022 (AD33 à AD35)
+- AD33 : l'ADR 0021 couvre le contenu du code poussé chez le client (noms de tests, commentaires), avec le coût « le lien d'un test à son critère ne vit pas dans le code du client ». Écarté : garder les étiquettes `[<ID> AC-x]` comme exception nommée. Suite au bilan : en compagnon, les skills `write-tests`, `build` et l'agent `implementer` imposent `[<ID> AC-x]` dans les noms de tests, contraire à l'ADR 0021.
+- AD34 : la conséquence de l'ADR 0021 sur la branche d'intégration d'EPIC reprend l'exception des conventions déclarées.
+- AD35 : l'ADR 0019 donne la raison de la citation par numéro (le chemin change avec l'état).
+- Idées retenues : dans l'ADR 0020, seul un remote qui a une clé est concerné par un registre illisible ; dans l'ADR 0019, une branche supprimée sans fusion libère ses numéros.
+
+## 2026-12-08 : ADR 0019 acceptée par Opack
+
+## 2026-12-08 : ADR 0020 acceptée par Opack
+
+## 2026-12-08 : ADR 0021 acceptée par Opack
+
+## 2026-12-08 : ADR 0022 acceptée par Opack
