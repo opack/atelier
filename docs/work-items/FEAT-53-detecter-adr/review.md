@@ -378,15 +378,15 @@ Idées du reviewer : `nextAdrNumber` sur une ligne longue ; les deux lots du niv
 ### Bloquant
 | Point | Fichier | Traitement |
 |---|---|---|
-| RB1. En compagnon, `atelier adr` travaille dans le dépôt du client : `accept` y déplace l'ADR puis plante, `new` numérote d'après le client, `list` lit ses ADR | plugins/atelier/lib/cli/adr.mjs | reporté (tranche 10) |
-| RB2. En compagnon, la garde, la fin de tour et close-check jugent les ADR du dépôt du client et ne voient pas ceux du compagnon | plugins/atelier/lib/write-guard.mjs | reporté (tranche 10) |
+| RB1. En compagnon, `atelier adr` travaille dans le dépôt du client : `accept` y déplace l'ADR puis plante, `new` numérote d'après le client, `list` lit ses ADR | plugins/atelier/lib/cli/adr.mjs | corrigé (8a10483), reporté de la tranche 10 |
+| RB2. En compagnon, la garde, la fin de tour et close-check jugent les ADR du dépôt du client et ne voient pas ceux du compagnon | plugins/atelier/lib/write-guard.mjs | corrigé (8a10483), reporté de la tranche 10 |
 | RB3. La fusion a mis en vigueur les ADR 0016 à 0018 de FEAT-52 sans acceptation de l'utilisateur | docs/adr/0016-deux-racines-et-un-registre-pour-le-depot-compagnon.md | corrigé (7be88b2) : remis proposés dans adr/ du chantier, acceptés en tranche 11 |
 
 ### À discuter
 | Point | Fichier | Traitement |
 |---|---|---|
-| RD47. En compagnon, la section Process rendue garde l'`adrDir` relatif, donc le dossier du client | plugins/atelier/lib/cli/docs.mjs | reporté (tranche 10) |
-| RD48. `/atelier:adr` commite par `atelier commit-docs`, qui échoue pour un ADR jamais commité (intent-to-add retiré par `git add -A`) | plugins/atelier/lib/cli/commit-docs.mjs | reporté (tranche 10) |
+| RD47. En compagnon, la section Process rendue garde l'`adrDir` relatif, donc le dossier du client | plugins/atelier/lib/cli/docs.mjs | corrigé (8a10483), reporté de la tranche 10 |
+| RD48. `/atelier:adr` commite par `atelier commit-docs`, qui échoue pour un ADR jamais commité (intent-to-add retiré par `git add -A`) | plugins/atelier/lib/cli/commit-docs.mjs | corrigé (8a10483), reporté de la tranche 10 |
 | RD49. L'ADR 0014 ne dit plus qu'une collision entre deux ADR déjà en vigueur bloque toute clôture sans remède | docs/work-items/FEAT-53-detecter-adr/adr/0014-les-regles-de-portee-projet-vivent-dans-des-adr.md | corrigé (7be88b2) |
 | RD50. Les choix de résolution de la fusion ne sont pas consignés dans `decisions.md` | docs/work-items/FEAT-53-detecter-adr/decisions.md | corrigé (7be88b2) |
 
@@ -404,7 +404,7 @@ Idées du reviewer : `nextAdrNumber` sur une ligne longue ; les deux lots du niv
 ### À discuter
 | Point | Fichier | Traitement |
 |---|---|---|
-| RD51. En compagnon, la lecture de decisions.md par close-check n'est protégée par aucun test qui échouerait sans elle | plugins/atelier/test/adr-companion.test.mjs | reporté (tranche 11) |
+| RD51. En compagnon, la lecture de decisions.md par close-check n'est protégée par aucun test qui échouerait sans elle | plugins/atelier/test/adr-companion.test.mjs | corrigé (160e59c), reporté de la tranche 11 |
 | RD52. Dans adr.mjs, des paramètres nommés projectRoot reçoivent la racine d'atelier | plugins/atelier/lib/cli/adr.mjs | corrigé (58968d4) |
 | RD53. adr-companion.test.mjs réunit les tests compagnon de quatre autres domaines | plugins/atelier/test/adr-companion.test.mjs | exception acceptée : rouvrir des tests figés pour du rangement seul n'en vaut pas le coût (decisions.md) |
 | RD54. Trois imprécisions du site (dossier des décisions, arbre du compagnon, chemin ignoré par commit-docs) | site/reference/commandes.md | corrigé (58968d4) |
@@ -429,3 +429,23 @@ Idées du reviewer : `nextAdrNumber` sur une ligne longue ; les deux lots du niv
 | RD57. La ligne commit-docs dit qu'un chemin jamais connu de git est une erreur, faux pour un fichier neuf | site/reference/commandes.md | corrigé (624d4b8) |
 
 - Bilan de la revue : aucun bloquant ; RD52, RD54 et RD56 vérifiés corrigés ; RD57 corrigé.
+
+## Revue 1 : tranche 11 : 2026-12-08
+- Commit revu : b6c0252
+- Base : fc8aa84 (slice_base)
+
+### Bloquant
+| Point | Fichier | Traitement |
+|---|---|---|
+| RB4. Version 0.21.0 déjà prise par main (TEC-72) : la fusion passerait sans conflit et sans changement de numéro | plugins/atelier/.claude-plugin/plugin.json | corrigé (96dc54f fusion de main, e8b764f version 0.22.0) |
+| RB5. La skill init dit « un compagnon par mission », contraire à l'ADR 0016 | plugins/atelier/skills/init/SKILL.md | corrigé (f7de992) |
+
+### À discuter
+| Point | Fichier | Traitement |
+|---|---|---|
+| RD58. commit-docs échoue sur un ancien chemin déjà retiré de l'index (git mv, relance après un commit raté) | plugins/atelier/lib/cli/commit-docs.mjs | corrigé (72578d9) |
+| RD59. today() rend la date UTC, pas la date locale | plugins/atelier/lib/cli/common.mjs | reporté : suite du bilan (fonction partagée hors du domaine ADR) |
+| RD60. Le site présente la neutralité chez le client comme acquise malgré les écarts AD29 et AD33 | site/projet/compagnon.md | corrigé (89c87e1) |
+| RD61. Essais d'AC-14 et AC-15 prévus en tranche 11, sans trace | docs/work-items/FEAT-53-detecter-adr/plan.md | reporté (tranche 11) : AC-14 consigné dans decisions.md (AB5, AB9) ; essai d'AC-15 à mener par Didier avec `claude --plugin-dir ./plugins/atelier` |
+
+- Idées : 160e59c regroupe le test de RD51 et la version sous `chore(release)` ; l'ADR 0016, réécrit dans FEAT-53, ne cite que FEAT-52 en origine (conforme à AC-18).

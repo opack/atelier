@@ -281,3 +281,10 @@ Une décision qui dépasse le chantier (choix de lib, convention, architecture) 
 
 ## 2026-12-08 : ADR 0022 acceptée par Opack
 - Site aligné sur l'ADR 0021 (`site/projet/compagnon.md`, neutralité chez le client).
+
+## 2026-12-08 : revue 1 de la tranche 11 (RB4, RB5, RD58 à RD61)
+- RB4 : `main` était déjà en 0.21.0 (TEC-72) ; `main` est fusionnée dans la branche (96dc54f) et la version passe en 0.22.0. La version 0.21.0 du plan est dépassée.
+- RD59 reporté en suite du bilan : `today()` (`lib/cli/common.mjs`) donne la date UTC, pas la date locale (ADR 0015 et 0016 datés du 2026-12-07, acceptés le 8 à Paris) ; fonction partagée hors du domaine ADR.
+- RD61 : essai d'AC-14 tenu par les relectures réelles de cette tranche : AB5 (manque du code écrit comme règle dans l'ADR 0016) et AB9 (contenu de chantier dans l'ADR 0017), signalés bloquants par le spec-critic en mode ADR, avec le plugin de la branche. L'essai d'AC-15 reste à mener par Didier dans une session `claude --plugin-dir ./plugins/atelier` avant la revue du chantier.
+- Suite au bilan : la spec signée d'EPIC-73 (venue de `main` à la fusion) cite `decisionsDir` dans son AC-11, clé remplacée par `adrDir` (ADR 0015) ; à amender dans EPIC-73.
+- RD58 : les tests vivent dans `commit-docs-moved.test.mjs`, car `commit-docs.test.mjs` aurait dépassé 400 lignes ; écarté : déplacer des tests existants.
