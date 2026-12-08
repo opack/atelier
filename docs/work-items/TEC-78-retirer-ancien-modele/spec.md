@@ -2,7 +2,7 @@
 id: TEC-78
 type: TEC
 title: Retirer l'ancien modèle d'avant les tranches
-status: signed
+status: done
 tdd: no
 supervision: full
 branch: tec/TEC-78-retirer-ancien-modele
@@ -13,6 +13,7 @@ rel_parent: EPIC-55
 rel_origin: TEC-51/F8
 reviewed_commit: 5079f4487ab2eb2b8d1a486ff16ae3f29b9fa745
 slice: 1
+done_at: 2026-12-08
 ---
 
 # TEC-78 Retirer l'ancien modèle d'avant les tranches

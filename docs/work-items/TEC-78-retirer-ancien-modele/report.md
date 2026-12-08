@@ -59,6 +59,6 @@ Revue 1 (02fd215) : aucun bloquant, quatre points à discuter. Revue 2 (dbb2014)
 | RD3. Filtre `['single', 'sliced']` hérité de l'ancien modèle | corrigé (b763a1a) |
 | RD4. Trois formes de `set-tdd` sans test | reporté (suite F1) |
 
-- Verdict :
-- Validé par :
-- Date :
+- Verdict : accepté
+- Validé par : Didier
+- Date : 2026-12-08
