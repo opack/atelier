@@ -2,8 +2,8 @@
 
 - Date : 2026-12-02
 - Décision prise le : 2026-11-28
-- Statut : acceptée
 - Chantiers d'origine : TEC-39
+- Remplacée par : 0015
 
 ## Contexte
 Les chantiers vivaient dans `docs/chantiers/`, avec `revue.md`, `bilan.md` et un scope de commit `docs(chantiers)`. Avec deux langues (ADR 0009), il faut décider si ces noms se traduisent. Ce ne sont pas des mots lus par un humain dans une phrase : ce sont des identifiants que le code cherche sur le disque, que git suit dans l'historique, et que les liens du site et des autres chantiers citent.

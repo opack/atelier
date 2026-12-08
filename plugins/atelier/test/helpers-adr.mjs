@@ -1,0 +1,65 @@
+import { mkdirSync, readFileSync, readdirSync, writeFileSync } from 'node:fs'
+import { join } from 'node:path'
+import { today } from '../lib/cli/common.mjs'
+import { commitFiles, git, makeSlicedRepository, workItemDirectoryOf } from './helpers.mjs'
+
+// Shared by the ADR acceptance and rejection tests (FEAT-53).
+
+const sections = { Contexte: 'Ce qui impose la décision.', Décision: '- On doit faire ainsi.', 'Alternatives rejetées': '- Statu quo : coûte.\n- Autre : coûte aussi.', Conséquences: '- Un coût accepté.' }
+
+// Text of an ADR. `fields`: header lines after the title (default: Date empty, Chantiers d'origine
+// FEAT-20); `body`: { section: text } replacing the default sections (a null text drops the section).
+function adrText(number, { title = `Règle ${number}`, fields = ['- Date :', "- Chantiers d'origine : FEAT-20"], body = {} } = {}) {
+  const all = { ...sections, ...body }
+  const parts = Object.entries(all).filter(([, text]) => text !== null).map(([name, text]) => `## ${name}\n${text}\n`)
+  return `# ${number}. ${title}\n\n${fields.join('\n')}\n\n${parts.join('\n')}`
+}
+
+const adrRoot = 'docs/adr'
+const proposedFolder = 'docs/work-items/FEAT-20-x/adr'
+
+// FEAT-20 active on feat/FEAT-20-x, the user named Opack, `main` files committed on main and merged,
+// each of `branches` ({ name: files }) a local branch created from main, then `proposed` ({ name:
+// text }) written, uncommitted, in the adr/ folder of FEAT-20.
+function adrRepository({ main = {}, branches = {}, proposed = {} } = {}) {
+  const directory = makeSlicedRepository()
+  git(directory, 'config', 'user.name', 'Opack')
+  if (Object.keys(main).length) {
+    git(directory, 'switch', '-q', 'main')
+    commitFiles(directory, main, 'docs: adr')
+  }
+  for (const [branch, files] of Object.entries(branches)) {
+    git(directory, 'switch', '-q', '-c', branch, 'main')
+    commitFiles(directory, files, 'docs: adr de branche')
+  }
+  git(directory, 'switch', '-q', 'feat/FEAT-20-x')
+  git(directory, 'merge', '-q', '--no-edit', 'main')
+  const folder = join(workItemDirectoryOf(directory, 'FEAT-20'), 'adr')
+  mkdirSync(folder, { recursive: true })
+  for (const [name, text] of Object.entries(proposed)) writeFileSync(join(folder, name), text)
+  return directory
+}
+
+// Paths of the uncommitted changes (untracked files one by one).
+function changedPaths(directory) {
+  return git(directory, 'status', '--porcelain', '--untracked-files=all', '--no-renames')
+    .split('\n')
+    .filter(Boolean)
+    .map((line) => line.slice(3).replace(/^"|"$/g, ''))
+    .sort()
+}
+
+// The ADRs 0001 to 0013 of a folder, wherever they are below it (superseded/ included): { name: text }.
+function firstAdrsOf(directory) {
+  return Object.fromEntries(readdirSync(directory, { withFileTypes: true }).flatMap((entry) => {
+    if (entry.isDirectory()) return Object.entries(firstAdrsOf(join(directory, entry.name)))
+    return /^00(0[1-9]|1[0-3])-/.test(entry.name) ? [[entry.name, readFileSync(join(directory, entry.name), 'utf8')]] : []
+  }))
+}
+
+// Commits exactly `paths`, as /atelier:adr does: `git commit -- <paths>`, without `git add`.
+function commitPaths(directory, paths) {
+  git(directory, 'commit', '-q', '-m', 'docs: adr', '--', ...paths)
+}
+
+export { adrText, adrRoot, proposedFolder, adrRepository, changedPaths, today, firstAdrsOf, commitPaths }

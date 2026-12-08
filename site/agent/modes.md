@@ -10,7 +10,8 @@ Valeurs recommandées de la version installée :
 | `overfit-checker` | vérifie que le code ne surapprend pas les tests | `/atelier:build` | `opus` | `medium` |
 | `planner` | conçoit l’approche et le découpage en tranches | `/atelier:plan` | `opus` | `high` |
 | `reviewer` | relit le code | `/atelier:review` | `opus` | `high` |
-| `spec-critic` | relit la spec avant signature | `/atelier:sign` | `opus` | `high` |
+| `spec-critic` | relit la spec avant signature, ou un ADR proposé avant son acceptation | `/atelier:sign`, `/atelier:adr` | `opus` | `high` |
+| `test-reviewer` | relit les tests avant leur gel, à la place de l’utilisateur, en supervision `light` et `minimal` ([La supervision](../fondations/supervision)) | `/atelier:write-tests` | `opus` | `high` |
 
 Pour chaque sous-agent, le modèle et l’effort se résolvent séparément, du plus fort au plus faible :
 
@@ -18,6 +19,6 @@ Pour chaque sous-agent, le modèle et l’effort se résolvent séparément, du 
 2. **votre option**, réglée une fois pour tous vos projets avec `/plugin configure atelier` (`implementer_model`, `reviewer_effort`…). Une option laissée sur `recommandé (…)` (ou vide) suit la valeur recommandée de la version installée.
 3. **la valeur recommandée** du tableau.
 
-Dans `/atelier:build`, l’argument ne règle qu’`implementer` : `overfit-checker` suit votre option ou la valeur recommandée.
+Dans `/atelier:build`, l’argument ne règle qu’`implementer` : `overfit-checker` suit votre option ou la valeur recommandée. De même `test-reviewer` ne se règle que par ses options (`test_reviewer_model`, `test_reviewer_effort`) : l’argument de `/atelier:write-tests` est la raison d’une réouverture, pas un réglage.
 
 Avant de lancer un sous-agent, la commande annonce ce qu’elle utilise et d’où vient chaque valeur, par exemple « implementer : sonnet / medium (recommandé) ».
