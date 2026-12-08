@@ -40,6 +40,16 @@ describe('agent settings: skills that launch the subagents', () => {
     }
   })
 
+  it('write-tests résout test-reviewer par la commande, sans l’argument de la commande, et en suit le résultat [FEAT-74 AC-10]', () => {
+    const text = skill('write-tests')
+    assert.ok(text.includes(call('test-reviewer', false)), `write-tests : appel attendu « ${call('test-reviewer', false)} »`)
+    const line = text.split(/\r?\n/).find((candidate) => candidate.includes('atelier agent-settings test-reviewer'))
+    assert.doesNotMatch(line, /--args/)
+    for (const instruction of instructions) {
+      assert.ok(text.includes(instruction), `write-tests : consigne attendue « ${instruction} »`)
+    }
+  })
+
   it('dans build, overfit-checker est résolu sans l’argument de la commande [FEAT-27 AC-11]', () => {
     const line = skill('build').split(/\r?\n/).find((candidate) => candidate.includes('atelier agent-settings overfit-checker'))
     assert.ok(line, 'appel pour overfit-checker absent')

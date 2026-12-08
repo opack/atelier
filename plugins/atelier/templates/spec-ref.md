@@ -4,6 +4,7 @@ type: REF
 title: {{TITLE}}
 status: draft
 tdd:                 # yes | no : décision humaine, obligatoire avant signature
+supervision:         # full | light | minimal : vide = défaut du projet (full), fixé à la signature
 branch:              # rempli par `atelier use`, ne pas éditer à la main
 created_at: {{DATE}}
 signed_by:
