@@ -109,3 +109,12 @@ Une décision qui dépasse le chantier (choix de lib, convention, architecture) 
 - Contexte : aucun test figé ne déclare un lien du candidat dans sa seule version `head` ; retirer `head` de `knownLinks` passerait tous les tests.
 - Écarté : rouvrir les tests de la tranche 2, parce que la tranche 3 (TDD) écrit de toute façon le test de l'erreur sans `heads` (OD7).
 - Conséquence : la tranche 3 ajoute un test direct de `knownLinks` (lien présent dans la seule version `head`, erreur sans `heads`).
+
+## 2026-12-08 : branche courante sans commit refusée par `--ready` (tranche 3, RD2)
+- Contexte : sur une branche sans commit, `currentBranch` vaut null ; la projection rangeait les versions du disque sous une branche `null` (message de clôture à nom vide).
+- Écarté : garder les versions du disque sans nom de branche (une règle de plus dans la projection), ou lire le nom de la branche non née (lecture git partagée modifiée), pour un cas rare.
+- Conséquence : `projectIndex` lève une erreur claire sans branche courante ; `atelier list --ready` sur une branche sans commit refuse par un message clair et sort en code 1.
+
+## 2026-12-08 : cas d'intégration des AC-5 et AC-7 testés en tranche 4
+- Contexte : la tranche 3 couvre AC-5 et AC-7 sur la branche de référence ; la liste partielle sans branche de référence (chantiers sur une branche d'intégration) et la branche d'intégration courante lue dans l'arbre commité de HEAD demandent le choix des branches d'intégration.
+- Conséquence : la tranche 4 écrit ces tests avec AC-4 et AC-8.
