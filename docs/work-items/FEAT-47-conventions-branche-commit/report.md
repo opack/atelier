@@ -80,6 +80,7 @@ atelier n'impose plus ses conventions de branche et de commit : `.claude/atelier
 Une suite se ferme par un sous-élément `faite le` ou `écartée le`, ou automatiquement quand un chantier done déclare `rel_origin: <ID>/Fn`. Après la clôture, une suite n'est ni renumérotée ni supprimée : on la ferme par un sous-élément daté, dans un commit de documents au nom du chantier d'origine, description `close <ID>/Fn` (`docs(work-items): [<ID>] close <ID>/Fn` avec la convention par défaut), sur la branche où l'on travaille. -->
 - F1 : factoriser la règle « modèle refusé → message et code 1 » écrite dans quatre commandes (`requireTemplate` dans `lib/cli/common.mjs`) au prochain passage dans ces modules (RD21).
 - F2 : retirer les imports morts de `test/docs.test.mjs` et replacer le second import `node:fs` de `test/review.test.mjs` à la prochaine réouverture de ces tests (RD13).
+  - écartée le 2026-12-02 : cosmétique dans les tests, sans effet.
 - F3 : faire détecter par `test/architecture-names.test.mjs` les valeurs `docs` et `work-items` écrites seules dans `lib/` (idée OD9 de la tranche 3).
 - F4 : lot 3 d'EPIC-14 : `/atelier:init` en mode compagnon écrit `branchFormat` et `commitFormat` explicitement (conventions du client ou `null`), sans quoi la convention d'atelier laisserait `[<ID>]` dans le dépôt du client ; décider du format des commits du compagnon.
 
