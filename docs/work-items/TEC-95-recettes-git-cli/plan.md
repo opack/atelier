@@ -1,0 +1,44 @@
+# Plan : TEC-95 Sortir les recettes git des skills vers la CLI
+
+## Approche
+<!-- 2 à 5 lignes : la solution retenue et pourquoi elle plutôt qu'une autre. -->
+Deux domaines purs et une commande, sans réécrire le gel ni la réouverture. `lib/test-names.mjs` lit les déclarations de test par une lecture lexicale (chaînes, templates et `${}` imbriqués, commentaires, expressions régulières littérales sautés) et rend les déclarations lisibles et les illisibles avec leur motif ; `test/architecture.test.mjs` l'importe à la place de sa `testNames`. `lib/new-tests.mjs` compare les fichiers au point de départ et dans l'arbre de travail (`newTests`) et choisit le point de départ (`testsStartChoice`). `atelier new-tests --json` (`lib/cli/new-tests.mjs`) fait les lectures git à `codeRoot` et calcule le merge-base par `baseRefOf(integrationBranchOf(...))`, la règle de base déjà commune à `set-reviewed` et `check-commits`.
+
+Sortie : `{ "testsStart": { "commit", "origin": "reopening|slice_base|merge-base" }, "tests": [{ "file", "name" }], "wholeFiles": [{ "file", "reasons" }] }` ; en erreur `{ "error": { "reason", "message" } }`, code 2, motifs `default-branch-unknown`, `integration-diverged`, `integration-missing`, `start-not-ancestor`, `start-missing`, `git`. `--json` seul : la skill est l'unique consommateur.
+
+## Fichiers et couches touchés
+<!-- - chemin : rôle du changement -->
+- `plugins/atelier/lib/test-names.mjs` (nouveau, pur) : lecture lexicale des déclarations.
+- `plugins/atelier/lib/new-tests.mjs` (nouveau, pur) : `newTests`, `testsStartChoice`.
+- `plugins/atelier/lib/tdd.mjs` : lecture du hash qui suit « gel quitté » (`VOCABULARY.amendmentEntries.leftFreeze`), à côté de `reopenTestsEntry` et `isRefreeze`.
+- `plugins/atelier/lib/cli/new-tests.mjs` (nouveau) : la commande ; `ls-tree` filtré par `testPaths` puis un seul `cat-file --batch` au point de départ, fichiers suivis et non suivis lus sur le disque, `diff --no-renames --name-only -z`, `\r\n` normalisés.
+- `plugins/atelier/lib/cli/common.mjs`, `plugins/atelier/lib/cli/relations.mjs` : `catFileBatch` déplacée et exportée.
+- `plugins/atelier/lib/cli.mjs` : entrée `new-tests`.
+- `plugins/atelier/test/test-names.test.mjs`, `new-tests.test.mjs`, `new-tests-command.test.mjs` (nouveaux) ; `plugins/atelier/test/architecture.test.mjs` : import au lieu de la copie locale.
+- `plugins/atelier/skills/write-tests/SKILL.md`, `plugins/atelier/agents/test-reviewer.md`, `site/reference/commandes.md` : prose.
+- `docs/decisions/00NN-….md` (nouvel ADR, numéro vérifié à l'écriture : 0019 est pris) ; `docs/decisions/0002-….md` : la seule ligne « Portée modifiée par : 00NN (TEC-95) ».
+- Non touchés : `lib/cli/next-step.mjs`, `lib/band.mjs` (`status` et bandeau inchangés, AC-1).
+
+## Tranches
+<!-- Une entrée numérotée de premier niveau par tranche, dans l'ordre : atelier y lit le nombre de tranches.
+Chaque tranche : livrable seule, relisible en moins de 15 minutes ; tests, build et revue se font par tranche.
+Une tranche garde son numéro ; on ne retire du plan que des tranches à venir.
+Chaque tranche déclare son TDD : une tranche qui n'a rien à tester (doc, site, version) se déclare « TDD : non » ; « TDD : oui » exige au moins un AC.
+1. <tranche> — AC couverts : AC-1, AC-2 — TDD : oui|non -->
+1. Lecture lexicale des noms de test (`lib/test-names.mjs`), importée par `test/architecture.test.mjs` ; déclarations illisibles (nom non littéral, `.each`, `t.test` à premier argument littéral, `suite`, imbrication non établie, import de `node:test` renommé ou en espace de noms, texte non refermé) ; test-oracle sur les fichiers de test réels du dépôt — AC couverts : AC-2 — TDD : oui
+2. Comparaison pure `newTests` : étiquette, test déplacé de fichier, fichier renommé ou scindé, test passé sous un autre `describe`, test modifié, homonyme, autre langage, fichier inchangé jamais listé ; écart du test figé renommé consigné — AC couverts : AC-2 — TDD : oui
+3. Point de départ et commande `atelier new-tests --json` (`testsStart`, origine, erreurs), listes encore vides — AC couverts : AC-1 — TDD : oui
+4. Listes réelles de la commande : git et arbre de travail à `codeRoot`, test non commité dans un fichier suivi, fichier non suivi, compagnon, liste vide distincte d'une erreur — AC couverts : AC-2, AC-9 — TDD : oui
+5. Prose : `write-tests` (appel de la commande, arrêt en `light` et `minimal`), brief de `test-reviewer`, page de référence ; comparaison règle par règle prose contre code dans `review.md` — AC couverts : AC-3, AC-6, AC-7, AC-8 — TDD : non
+6. Inventaire des recettes git dans `decisions.md`, nouvel ADR « proposée », mention dans l'ADR 0002 — AC couverts : AC-4, AC-5 — TDD : non
+
+## Risques et points d'attention
+<!-- - risque : parade -->
+- Lecture lexicale désynchronisée (regex, template imbriqué, `\r\n`) : toute fin de lecture anormale met le fichier à relire en entier ; test-oracle sur les fichiers réels en tranche 1 ; normalisation des fins de ligne. Zone à relire ligne à ligne.
+- Test déclaré sous un import renommé (`import { it as check }`, `import * as t`) : un import de `node:test` autre que `describe`, `it`, `test` met le fichier à relire en entier (tranche 1).
+- Noms de `it` génériques répétés d'un `describe` à l'autre : un vrai test nouveau souvent compté déplacé (côté sûr, plus de décisions en `light` et `minimal`) ; chaque fichier à relire porte son motif.
+- Faux positifs `t.test` (`pattern.test('…')`) : fichiers à relire en plus, côté sûr.
+- Base différente de la prose : `baseRefOf` se rabat sur `origin/main` puis `main` quand `origin/HEAD` manque (la prose s'arrêtait) et préfère la branche distante (`review` §2 préfère la locale) ; écarts consignés pour AC-6.
+- Choix du point de départ (réouverture, regel, hash court ou long) et erreurs git : une exception avalée qui rendrait une liste vide au lieu d'une erreur viole AC-2. Zones à relire ligne à ligne.
+- Retrait de lignes dans `test/architecture.test.mjs`, fichier de test figé : possible seulement en tranche 1 (pas de `slice_base`, la garde ne vérifie pas les lignes retirées) ; en tranche 2 ou plus, il faudrait une réouverture.
+- Points de spec à trancher par `/atelier:amend` avant la tranche 2 : (A) tests apportés par une fusion de la branche de base après le point de départ, qui passeraient pour nouveaux (parade proposée : compter aussi comme existants les noms présents au merge-base avec la base) ; (B) un test nouveau dans un fichier à relire en entier figure dans les deux listes, et la règle de décision d'AC-7 vaut pour tout le fichier.
