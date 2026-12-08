@@ -10,7 +10,7 @@ signed_by: Opack
 signed_at: 2026-12-07
 rel_parent: EPIC-73
 slice_tdd: yes
-tests_commit: 
+tests_commit: 34821e5
 slice: 4
 slice_base: 6c2d0a254ed3495bea7c8853753c37b416a177d9
 ---
@@ -195,3 +195,4 @@ Dépôts de fixture avec : branche par défaut seule (sans remote, avec remote s
 - 2026-12-07 : tests rouverts (gel quitté : e8540d1) : OD1 et OD3 : disque identique au commit hors liste des fichiers ; OD2 et OD3 : index brut sans entrée pour un chantier seulement dans HEAD
 - 2026-12-07 : tests regelés : 3f81c0a
 - 2026-12-08 : tests rouverts (gel quitté : e867f0f) : RD10, RD11, RD13 (revue 1 tranche 4) et OD18 avancé de la tranche 5 : tests manquants
+- 2026-12-08 : tests regelés : 34821e5
