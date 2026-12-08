@@ -112,3 +112,41 @@ Traitement d'un point, la cellule commence par l'un de ces mots-clés : corrigé
 | Aucun | | |
 
 - Bilan de la revue : RD9 corrigé sans régression (sur une branche sans commit, l'index est lu avant le refus, comme pour la liste ordinaire) ; RD10 et RD11 attendus en tranche 4.
+
+## Revue 1 : tranche 4 : 2026-12-08
+- Commit revu : 4782ff4
+- Base : 6c2d0a2
+
+### Bloquant
+| Point | Fichier | Traitement |
+|---|---|---|
+| Aucun | | |
+
+### À discuter
+| Point | Fichier | Traitement |
+|---|---|---|
+| RD4 (repris). Texte de l'action de `base-unavailable` en double entre `integrationRefChoice` et `causeLine` | `plugins/atelier/lib/ready.mjs:119-127`, `plugins/atelier/lib/integration.mjs:85,93` | corrigé (c692108) : `integrationAction`, seule source de l'action, reprise de la tranche 4 |
+| RD10 (repris). « Aucun chantier jugé : branche de référence introuvable. » toujours sans test | `plugins/atelier/lib/ready.mjs:150-153` | test ajouté (34821e5) : test pur de `formatReady` avec et sans `no-reference-branch` |
+| RD11 (repris). Variante « sans origin/HEAD » de l'AC-6 pas assurée d'être sans `origin/HEAD` (git ≥ 2.48) | `plugins/atelier/test/ready-git.test.mjs:151-165` | test ajouté (34821e5) : `git remote set-head origin -d` et absence d'`origin/HEAD` vérifiée |
+| RD13. Test de bout en bout de l'avertissement des dossiers multiples sous `--ready`, promis par RD9, non écrit | `plugins/atelier/lib/cli/list.mjs:29-33` | test ajouté (34821e5) : deux dossiers `FEAT-3-*`, avertissement vérifié sous `--ready` en texte et en JSON |
+| RD14. Raisons de `base-fallback` écrites deux fois (`warning` de `workItemBase` et `FALLBACK_REASONS`), lignes de 151 à 165 caractères | `plugins/atelier/lib/integration.mjs:63,66,70`, `plugins/atelier/lib/ready.mjs:84-97` | corrigé (c692108) : `fallbackReasonText`, d'où viennent `warning` et `baseFallbackMessage` ; lignes sous 120 caractères |
+
+- Bilan de la revue : code de la tranche juste (AC-4, AC-5, AC-7, AC-8 couverts par des tests discriminants) ; les reports RD4, RD10, RD11 et le test promis par RD9 n'avaient pas été transmis à l'écriture des tests. Plan retenu : rouvrir les tests pour RD10, RD11, RD13 et OD18 (avancé de la tranche 5), puis corriger RD4 et RD14 ensemble.
+
+## Revue 2 : tranche 4 : 2026-12-08
+- Commit revu : f938722
+- Base : 6c2d0a2
+- Corrections depuis la revue 1 : 34821e5, c692108
+
+### Bloquant
+| Point | Fichier | Traitement |
+|---|---|---|
+| Aucun | | |
+
+### À discuter
+| Point | Fichier | Traitement |
+|---|---|---|
+| Aucun | | |
+
+- Bilan de la revue : RD4 et RD14 réglés sans régression (textes des messages identiques ou enrichis de « jamais un rebase » dans la cause) ; RD10, RD11, RD13 et OD18 couverts par des tests discriminants ; gel respecté.
+- Idées non retenues : lignes encore longues (`integration.mjs:101`, `ready.mjs:85,113`) et ordre des imports de `ready.mjs`, cosmétiques.

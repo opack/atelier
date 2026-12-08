@@ -167,6 +167,7 @@ Une décision qui dépasse le chantier (choix de lib, convention, architecture) 
 ## 2026-12-08 : points de surapprentissage de la tranche 4 (OD17 à OD20)
 - OD17, corrigé : le message de `base-fallback` dit « base prise sur la branche de référence », vrai aussi sans branche de référence.
 - OD18, reporté à la tranche 5 : aucun test ne couvre une branche d'intégration courante en avance sur sa distante, avec une dépendance `done` commitée en local (une régression qui perdrait « branche courante = ref locale existante » lirait la distante sans bruit). Écarté : rouvrir le gel pour protéger un code juste ; la tranche 5 (TDD) ajoute ce test.
+  - Suite : finalement couvert dès la tranche 4 (34821e5), avec la réouverture des tests pour RD10, RD11 et RD13.
 - OD19, corrigé en partie : `REMOTE` exporté de `lib/cli/integration.mjs` et partagé avec `lib/cli/ready.mjs`. Écarté : factoriser l'appel à `integrationRefChoice` (seule la source de l'existence des refs diffère), hors du sujet de la tranche.
 - OD20, écarté : `epic-directory-not-found` testé en pur seulement, parce que ce cas n'est guère atteignable dans un vrai dépôt git.
 
