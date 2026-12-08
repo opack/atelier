@@ -4,6 +4,7 @@ type: TEC
 title: Retirer les tests de chantier restants
 status: draft
 tdd:                 # yes | no : décision humaine, obligatoire avant signature
+supervision: full    # full | light | minimal : vide = défaut du projet (full), fixé à la signature
 branch: tec/TEC-80-retirer-tests-chantier
 created_at: 2026-12-06
 signed_by:
@@ -19,26 +20,54 @@ Petite tâche (règle ESLint, montée de version) : seules les sections 1, 2 et 
 
 ## 1. Quoi
 <!-- Le changement technique, en une ou deux phrases. -->
-Brouillon ouvert d'avance pour le suivi du plan de EPIC-55 (lot 6) : à compléter quand le chantier démarre (/atelier:new sur cette branche, après avoir fusionné la branche par défaut).
-
-Tests A et D restants d'EPIC-55 (`migration.test.mjs`, `architecture-old-names.test.mjs`, instantanés de `vocabulary.test.mjs`, moitiés négatives), renommages restants, recensement final sur `main` ; suite `REF-34/F5`. AC d'EPIC-55 visé : AC-1 (solde).
+Retirer de `plugins/atelier/test/` les tests restants des catégories A (preuves de migration, moitiés négatives) et D (instantanés du vocabulaire) d'EPIC-55, hors fichiers du lot 4, et renommer les tests et `describe` nommés par l'histoire d'un chantier. C'est le lot 6 d'EPIC-55 : il solde l'AC-1 de l'EPIC.
 
 ## 2. Pourquoi
 <!-- Le déclencheur : risque, dépréciation, échéance, douleur récurrente, faille. Ce qui arrive si on ne fait rien. -->
+Ces tests ne protègent aucun comportement : ils prouvent qu'une migration passée (TEC-37, TEC-39, REF-41) a été faite, ou recopient les valeurs du vocabulaire au moment de REF-34 et FEAT-53. Ils obligent la suite à connaître des formes mortes, ce que l'ADR 0011 refuse, et cassent à chaque évolution du vocabulaire (FIX-42 l'a déjà subi, EPIC-14 le subira avec la langue du projet). Sans ce chantier, l'AC-1 d'EPIC-55 reste ouvert et l'EPIC ne peut pas être clos.
 
 ## 3. Périmètre
 <!-- Fichiers, services, environnements concernés. Hors périmètre. Optionnel pour une petite tâche. -->
+Recensement fait sur `main` `ca63391` le 2026-12-08, à refaire au début de la dernière tranche (AC-4).
+
+**A. Preuves de migration, à retirer.**
+- `migration.test.mjs` entier (3 tests, TEC-37) et `architecture-old-names.test.mjs` entier (2 tests, TEC-39).
+- `review-names.test.mjs` : « ignore un revue.md », « pas ceux d'un revue.md voisin » et « template revue et template bilan échouent » ; les tests positifs du fichier restent.
+- `identifiers-work-items.test.mjs` : « la clé chantiersDir n'est plus lue ».
+- `criteria.test.mjs` : « les anciennes formes ne sont plus lues comme des critères » et « l'ancien segment « CA couverts » ne couvre rien » ; dans « une section qui ne porte que des CA-n est signalée », l'exemple passe à une section sans critère et l'assertion sur `CA-` part.
+- `architecture.test.mjs` : la règle `RETIRED_CRITERION_ID` (préfixes CA-n et V-n dans les noms de tests) et le test « une ancienne forme est refusée » ; la partie positive de ce test (étiquette AC-n acceptée, AC-n hors de l'étiquette finale refusé, minuscules refusées) reste.
+- Moitiés négatives, la moitié positive restant : `'chantiersDir' in DEFAULT_CONFIG` (`architecture-names.test.mjs`), « pas chantier ni chantierSource » (`identifiers.test.mjs`).
+
+**D. Instantanés, dans `vocabulary.test.mjs`.**
+- Retirés : les instantanés des sections par type, des autres clés de la spec, de `REQUIRED_SECTIONS` et des termes d'un ADR (FEAT-53), et la lecture de `parseReviewPoints`, doublon de `review-points-reading.test.mjs`.
+- Restent : le gel profond, l'ordre des traitements (lu par `lib/review-points.mjs`), et `isTreatment`, réécrit sur les valeurs de `VOCABULARY.review.treatments` au lieu d'une liste recopiée.
+- Le test d'`escapeRegExp` passe dans `common.test.mjs` (contenu de la suite `REF-34/F5`, écartée le 2026-12-02 : pas de `rel_origin`).
+
+**À renommer seulement** (nom par le comportement) : « comme avant » (`band-mod-footer.test.mjs`), « comme aujourd'hui » (`checks.test.mjs`, `review.test.mjs`), « legacy prefixes included » (deux tests de `identifiers.test.mjs`), les `describe` « cases deferred from the review… » (`list-open.test.mjs`, `list-versions.test.mjs`) et « complements » (`plan.test.mjs`).
+
+**Hors périmètre.**
+- `docs*.test.mjs` et `agent-settings*.test.mjs`, y compris leurs tests A (« ne citent plus l'ancien préfixe », « plus de tour », anciens titres du site) : lot 4 (TEC-76).
+- Les formes interdites par une règle durable gardent leur test (les mots français dans les identifiants de `architecture-identifiers.test.mjs`, la forme composée `docs(work-items)`).
+- Les commentaires qui racontent l'histoire d'un chantier hors des noms de tests (`follow-ups-reports.test.mjs`) : l'AC-1 d'EPIC-55 ne vise que les noms.
+- Aucun changement dans `lib/`, les skills, les agents ni le site.
 
 ## 4. Impacts indirects
 <!-- Comportement visible malgré tout ? Données, déploiement, coûts, autres développeurs. Optionnel pour une petite tâche.
 Question si manquant : qu'est-ce qui pourrait changer pour l'utilisateur malgré tout ? -->
+Aucun comportement du plugin ne change. Les chantiers ouverts qui modifient un des fichiers touchés entreront en conflit à leur fusion : avant de retirer ou de modifier un fichier de `test/`, le chantier vérifie qu'aucune branche d'un chantier ouvert ne le touche (`git diff main...<branche> -- <fichier>`), et sinon attend la fusion de ce chantier (garde-fou d'EPIC-55). Au 2026-12-08, seul `architecture.test.mjs` est concerné, par TEC-95. Pas de montée de version : aucun fichier livré du plugin ne change.
 
 ## 5. Vérification
 <!-- Comment prouve-t-on que ça marche : CI verte, test de règles, déploiement sur un environnement, mesure avant / après.
 Format : - AC-1 : Étant donné …, quand …, alors … -->
+- AC-1 : Étant donné la liste du §3, quand le chantier est fusionné, alors chaque test listé est retiré, réécrit ou renommé comme indiqué, et le bilan liste chacun avec sa catégorie (A, D ou renommage) et son fichier ; vérifié en revue.
+- AC-2 : Étant donné un test retiré ou réduit, quand on lit la suite, alors le comportement positif qu'il accompagnait reste vérifié par un autre test, cité au bilan, et `npm test` passe en CI (Linux et Windows, Node 22 et 24) ; vérifié en revue et par la CI de la PR.
+- AC-3 : Étant donné le retrait d'un test, quand on lit la suite, alors aucun test nouveau ne vérifie l'absence d'une forme retirée pour prouver ce retrait ; vérifié en revue.
+- AC-4 : Étant donné `main` à jour au début de la dernière tranche, quand le recensement est refait (étiquettes des chantiers de migration TEC-37, TEC-39, REF-41, REF-34, et noms de tests qui citent une forme retirée ou l'histoire d'un chantier), alors il ne reste que les exceptions du §3 (lot 4, formes interdites), et un test A ou D apparu depuis le 2026-12-08 hors du lot 4 est traité par ce chantier ; résultat du recensement cité au bilan, vérifié en revue.
+- AC-5 : Étant donné `vocabulary.test.mjs` et `common.test.mjs`, quand on les lit, alors le test d'`escapeRegExp` est dans `common.test.mjs` et plus dans `vocabulary.test.mjs` ; vérifié en revue.
 
 ## 6. Retour arrière
 <!-- Comment annuler si ça casse en production. Optionnel pour une petite tâche. -->
+`git revert` du commit de fusion : seuls des fichiers de test changent.
 
 ## Amendements
 <!-- Après signature : une entrée datée par modification de la spec. -->
