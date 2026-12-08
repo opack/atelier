@@ -134,4 +134,11 @@ export const VOCABULARY = deepFreeze({
     scope: { label: 'Portée', project: 'projet' },
     trace: { accepted: 'acceptée par', rejected: 'rejetée par' },
   },
+  // Shown names of the supervision levels, and of a level that cannot be resolved.
+  supervision: {
+    full: 'supervision complète',
+    light: 'supervision légère',
+    minimal: 'supervision minimale',
+    invalid: 'supervision invalide',
+  },
 })

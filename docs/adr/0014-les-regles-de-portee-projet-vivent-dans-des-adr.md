@@ -6,7 +6,7 @@
 ## Contexte
 Jusqu'à EPIC-50, la seule incitation à écrire un ADR était une ligne en fin de `/atelier:close`, au pire moment, sans critère ni contrôle (règle sans ADR, citée ici parce qu'elle est remplacée). Douze décisions qui s'imposaient aux chantiers suivants sont restées dans des bilans, des journaux et la mémoire de l'assistant, jusqu'à leur rattrapage en ADR 0002 à 0013 par TEC-51.
 
-Le modèle d'alors avait d'autres failles : le statut d'un ADR était écrit dans le fichier, dans un dossier que l'agent pouvait écrire librement, si bien qu'il pouvait déclarer « acceptée » une règle qu'il venait de rédiger, ou réécrire une règle acceptée ; pour savoir quelles règles s'appliquaient, il fallait ouvrir chaque fichier ; et le numéro se choisissait à la main (sa règle relève de l'ADR 0019).
+Le modèle d'alors avait d'autres failles : le statut d'un ADR était écrit dans le fichier, dans un dossier que l'agent pouvait écrire librement, si bien qu'il pouvait déclarer « acceptée » une règle qu'il venait de rédiger, ou réécrire une règle acceptée ; pour savoir quelles règles s'appliquaient, il fallait ouvrir chaque fichier ; et le numéro se choisissait à la main (sa règle relève de l'ADR 0023).
 
 La spec d'EPIC-50, signée et amendée le 2026-12-02 (§4), a fixé le cadre ; FEAT-53 l'a précisé. L'accord de l'utilisateur sur un ADR relève de l'ADR 0013, que cette décision ne remplace pas.
 

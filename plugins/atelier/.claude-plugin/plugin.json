@@ -156,6 +156,33 @@
         "xhigh",
         "max"
       ]
+    },
+    "test_reviewer_model": {
+      "type": "string",
+      "title": "Modèle de test-reviewer",
+      "description": "Modèle du sous-agent test-reviewer, relecture des tests avant leur gel (/atelier:write-tests). Réglable seulement par cette option : les arguments de /atelier:write-tests sont la raison d'une réouverture. « recommandé (…) » suit la valeur recommandée par la version installée.",
+      "default": "recommandé (opus)",
+      "options": [
+        "recommandé (opus)",
+        "sonnet",
+        "opus",
+        "haiku",
+        "fable"
+      ]
+    },
+    "test_reviewer_effort": {
+      "type": "string",
+      "title": "Effort de test-reviewer",
+      "description": "Effort du sous-agent test-reviewer, relecture des tests avant leur gel (/atelier:write-tests). Réglable seulement par cette option : les arguments de /atelier:write-tests sont la raison d'une réouverture. « recommandé (…) » suit la valeur recommandée par la version installée.",
+      "default": "recommandé (high)",
+      "options": [
+        "recommandé (high)",
+        "low",
+        "medium",
+        "high",
+        "xhigh",
+        "max"
+      ]
     }
   }
 }
