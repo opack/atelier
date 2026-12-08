@@ -93,3 +93,8 @@ Une décision qui dépasse le chantier (choix de lib, convention, architecture) 
 - Contexte : RD4 de la revue 1 de la tranche 1 : l'oracle (`helpers-node-test-recorder.mjs`) importe les 89 fichiers de test dans un processus enfant et rejoue la préparation faite au niveau des `describe` (dépôts git) : environ 15 s mesurées seul, à chaque `npm test` ; il casse, bruyamment, si un fichier de test importe un export de `node:test` que la doublure n'imite pas.
 - Écarté : rediriger aussi les `helpers*.mjs` vers des doublures, fragile et lourd pour le gain.
 - Conséquence : coût assumé, l'oracle étant ce qui protège la lecture lexicale ; à mesurer (`npm run measure:tests`) et à transmettre à EPIC-55, qui porte la durée de la suite.
+
+## 2026-12-08 : sous-test indirect, limite connue ; liste des limites tenue ici seule (RD1 repris)
+- Contexte : RD1 (repris) de la revue 2 de la tranche 1 : la liste des limites amendée dans la spec était incomplète. L'amendement du 2026-12-08 retire l'énumération de la spec : cette section et les précédentes sont la seule liste tenue des limites de la lecture.
+- Limite : un `t.test` appelé de façon indirecte (`t['test'](…)`, `const sub = t.test`) n'est pas signalé ; seul `t.test(` suivi d'un nom littéral l'est. Écarté : signaler tout accès à un membre `test` d'un objet quelconque, pour les faux positifs.
+- Corrigés en tranche 2 (ne sont plus des limites) : déclaration écrite dans le `${…}` d'un template, division après `++` / `--` lue comme une regex, identifiant non ASCII (RD2) ; même correction reportée à la main dans `test/helpers-source.mjs` (RD3).

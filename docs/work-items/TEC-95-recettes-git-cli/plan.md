@@ -16,7 +16,7 @@ Sortie : `{ "testsStart": { "commit", "origin": "reopening|slice_base|merge-base
 - `plugins/atelier/lib/cli.mjs` : entrée `new-tests`.
 - `plugins/atelier/test/test-names.test.mjs`, `new-tests.test.mjs`, `new-tests-command.test.mjs` (nouveaux) ; `plugins/atelier/test/architecture.test.mjs` : import au lieu de la copie locale.
 - `plugins/atelier/skills/write-tests/SKILL.md`, `plugins/atelier/agents/test-reviewer.md`, `site/reference/commandes.md` : prose.
-- `docs/decisions/00NN-….md` (nouvel ADR, numéro vérifié à l'écriture : 0019 est pris) ; `docs/decisions/0002-….md` : la seule ligne « Portée modifiée par : 00NN (TEC-95) ».
+- `docs/adr/00NN-….md` (nouvel ADR, numéro vérifié à l’écriture : 0023 est pris) ; `docs/adr/0002-….md` : la seule ligne « Portée modifiée par : 00NN (TEC-95) ».
 - Non touchés : `lib/cli/next-step.mjs`, `lib/band.mjs` (`status` et bandeau inchangés, AC-1).
 
 ## Tranches
