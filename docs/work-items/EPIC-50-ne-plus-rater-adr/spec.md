@@ -2,13 +2,14 @@
 id: EPIC-50
 type: EPIC
 title: Ne plus rater les ADR
-status: signed
+status: done
 tdd: no              # un EPIC n'implémente rien : toujours no
 branch: epic/EPIC-50-ne-plus-rater-adr
 integration_branch: no
 created_at: 2026-12-02
 signed_by: Opack
 signed_at: 2026-12-02
+done_at: 2026-12-08
 ---
 
 # EPIC-50 Ne plus rater les ADR
