@@ -59,4 +59,4 @@ En `light` et `minimal`, le sous-agent `test-reviewer` relit les tests avant leu
 - Il classe chaque point : **correction directe** (ajouter ou renforcer un test), **décision**, **information**. Dans le doute, c’est une décision, et une correction qui touche la spec, un test figé ou une interface publique en est toujours une.
 - Il n’a **ni bloquant ni identifiant de point** : un défaut grave qui se corrige en ajoutant un test est une correction directe.
 
-La décision d’architecture est l’ADR 0019, dans `docs/decisions/` du dépôt d’atelier.
+La décision d’architecture est l’ADR 0019, dans `docs/adr/` du dépôt d’atelier.

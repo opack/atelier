@@ -1,23 +1,39 @@
 // Stop hook: whether the turn may end, given the phase, the changed files and the checks.
 // Pure functions: no access to the disk, git or the environment.
 
+import { isProtectedAdrPath } from './adr.mjs'
 import { checksGreenOn, withGreen } from './checks.mjs'
 import { matchesAny, nonCodePaths, FIXED_NAMES } from './common.mjs'
 import { testDrivenPhase } from './tdd.mjs'
+import { VOCABULARY } from './vocabulary.mjs'
 
 // ---------- Stop hook ----------
 
 // Decides what happens when the agent wants to stop. Returns { block, message, state }: when
 // `block` is true the agent keeps working on `message`; otherwise `message`, if any, is for the user.
-// `state` ({ lastGreen, lastBlock, reportedUnsigned }) is persisted between calls.
-// `context` = { config, workItem, bypass, changedFiles (uncommitted), changedTests (frozen tests
-// modified since tests_commit), tree (identifies the working tree content, null when unknown),
-// state, runChecks (returns the first failing check as { check, output }, or null) }.
+// `state` ({ lastGreen, lastBlock, reportedUnsigned, reportedAdr }) is persisted between calls.
+// `context` = { config, workItem, bypass, changedFiles (uncommitted), changedPathsWithSources
+// (uncommitted, a rename or copy giving its source and its destination; default []),
+// adrRoot (root of the companion that holds the ADRs, null in a project), adrTree (identifies the tree of the ADRs, the companion's in a companion; default tree),
+// changedTests (frozen tests modified since tests_commit), tree (identifies the working tree
+// content, null when unknown), state, runChecks (returns the first failing check as
+// { check, output }, or null) }.
 export function decideStop(context) {
   const { config, workItem, bypass, changedFiles, changedTests, tree, runChecks } = context
   const state = { ...context.state }
   const signed = workItem?.spec?.data?.status === 'signed'
   const phase = signed ? testDrivenPhase(workItem) : 'none'
+  // A frozen ADR changed outside /atelier:adr: reported once per state of the tree, whatever the
+  // phase, the work item or the bypass; the end of turn then goes on as usual.
+  const adrTree = context.adrTree === undefined ? tree : context.adrTree
+  const changedAdrs = [...new Set((context.changedPathsWithSources ?? []).filter((path) => isProtectedAdrPath(path, config)))]
+  if (changedAdrs.length && adrTree !== null && state.reportedAdr !== adrTree) {
+    return {
+      block: true,
+      message: `atelier : un ${VOCABULARY.adr.term} figé a changé (${changedAdrs.join(', ')}${context.adrRoot ? `, dans le compagnon ${context.adrRoot}` : ''}). Si c’est toi, par une commande shell par exemple, signale-le à l’utilisateur : un ${VOCABULARY.adr.term} figé ne se modifie que par /atelier:${FIXED_NAMES.adr}. Si la modification vient de /atelier:${FIXED_NAMES.adr}, commite les chemins qu’il a rendus. Sinon, ignore ce message. Ne la défais jamais.`,
+      state: { ...state, reportedAdr: adrTree },
+    }
+  }
   if (phase === 'writing-tests') {
     return { block: false, state }
   }
