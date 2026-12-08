@@ -98,3 +98,17 @@ Une décision qui dépasse le chantier (choix de lib, convention, architecture) 
 - Contexte : RD1 (repris) de la revue 2 de la tranche 1 : la liste des limites amendée dans la spec était incomplète. L'amendement du 2026-12-08 retire l'énumération de la spec : cette section et les précédentes sont la seule liste tenue des limites de la lecture.
 - Limite : un `t.test` appelé de façon indirecte (`t['test'](…)`, `const sub = t.test`) n'est pas signalé ; seul `t.test(` suivi d'un nom littéral l'est. Écarté : signaler tout accès à un membre `test` d'un objet quelconque, pour les faux positifs.
 - Corrigés en tranche 2 (ne sont plus des limites) : déclaration écrite dans le `${…}` d'un template, division après `++` / `--` lue comme une regex, identifiant non ASCII (RD2) ; même correction reportée à la main dans `test/helpers-source.mjs` (RD3).
+
+## 2026-12-08 : comparaison newTests, choix de l'implémentation (tranche 2)
+- Homonyme : `homonym` n'est posé que pour une clé qui existait déjà (au point de départ ou au merge-base) et dont le compte actuel dépasse le plus grand des deux. Écarté : la lecture littérale « dépasse ses deux comptes » pour une clé neuve, qui ferait de tout test nouveau un homonyme (1 > 0). Limite : un nom neuf déclaré deux fois dans le chantier n'est pas signalé ; ses deux déclarations sont listées nouvelles.
+- `moved` : le nom du `it` seul, étiquette retirée, est comparé aux derniers segments des tests existants. Un nom court et courant (`cas`) sous un nouveau `describe` passe pour déplacé : fichier à relire en entier au lieu d'un test listé (côté sûr, voir les risques du plan).
+- Étiquette : retirée en fin de chaque segment si elle suit le format `[<LETTRES>-<n> AC-…]` ; une étiquette d'un autre format n'est pas normalisée.
+- Existants et comptes d'homonymes portent sur toutes les déclarations de test, établies ou non ; un test nouveau doit en plus être établi : une déclaration non établie n'est jamais listée, son fichier est déjà à relire en entier.
+- Déclaration, `suite` ou chaîne `node:test` dans l'expression `${…}` d'un template : motif `generated-name`, sans déclaration lue.
+
+## 2026-12-08 : contrôle de surapprentissage de la tranche 2 (OD9 à OD13)
+- OD9 : un test supprimé puis réécrit par le chantier échappait aux deux listes quand le merge-base, ancêtre du point de départ, apportait son nom. Spec amendée : le merge-base ne compte que s'il n'est pas un ancêtre du point de départ ; la CLI (tranche 3) passe alors `base` vide.
+- OD10 : homonyme d'un nom neuf et test non établi, choix de l'implémentation contraires à la lettre d'AC-2 : spec amendée.
+- OD11, limites de la lecture : marques combinantes d'un identifiant (`prétest` en NFD lu comme `test`), `t.test` à nom littéral dans l'expression `${…}` d'un template, identifiant écrit en échappement `\u`. Écarté : `\p{ID_Start}` / `\p{ID_Continue}`, qui demanderait aussi une réouverture pour `test/helpers-source.mjs`, pour des cas quasi inexistants.
+- OD12 : un fichier identique s'entend au même chemin ; un fichier illisible renommé à l'identique est à relire en entier (côté sûr) : spec précisée par le même amendement.
+- OD13 : tests rouverts pour fixer `moved` sur un nom présent au seul merge-base, le test non établi non listé et l'absence d'`homonym` pour un nom neuf déclaré deux fois.
