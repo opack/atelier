@@ -37,9 +37,19 @@ function hookStandIn(hook) {
 
 for (const standIn of [suiteStandIn, testStandIn]) standIn.only = standIn.skip = standIn.todo = standIn
 
+// The default export of node:test is test itself, carrying the other declarations as members.
+const defaultStandIn = (...args) => testStandIn(...args)
+Object.assign(defaultStandIn, {
+  only: testStandIn, skip: testStandIn, todo: testStandIn,
+  describe: suiteStandIn, suite: suiteStandIn, it: testStandIn, test: testStandIn,
+  after: hookStandIn, before: hookStandIn, afterEach: hookStandIn, beforeEach: hookStandIn,
+})
+
 export {
   suiteStandIn as describe, suiteStandIn as suite, testStandIn as it, testStandIn as test,
+  testStandIn as only, testStandIn as skip, testStandIn as todo,
   hookStandIn as after, hookStandIn as before, hookStandIn as afterEach, hookStandIn as beforeEach,
+  defaultStandIn as default,
 }
 
 const DRIVER = `

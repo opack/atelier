@@ -1,6 +1,7 @@
 import { describe, it } from 'node:test'
 import assert from 'node:assert/strict'
-import { readdirSync, readFileSync } from 'node:fs'
+import { mkdtempSync, readdirSync, readFileSync, rmSync, writeFileSync } from 'node:fs'
+import { tmpdir } from 'node:os'
 import { dirname, join } from 'node:path'
 import { fileURLToPath } from 'node:url'
 import { readTestDeclarations } from '../lib/test-names.mjs'
@@ -127,6 +128,24 @@ describe('lecture des déclarations de test', () => {
     assert.deepEqual(reasons("import { after, describe, it } from 'node:test'\nimport { readFile as read } from 'node:fs'\n"), [])
   })
 
+  it('un import de node:test qui déclare sous un autre nom (skip, todo, only, suite) ou un chargement par require ou import() rend le fichier illisible [TEC-95 AC-2]', () => {
+    assert.deepEqual(reasons("import { skip, todo } from 'node:test'\n"), ['renamed-import'])
+    assert.deepEqual(reasons("import { describe, only } from 'node:test'\n"), ['renamed-import'])
+    assert.deepEqual(reasons("import { suite } from 'node:test'\n"), ['renamed-import'])
+    assert.deepEqual(reasons("const { it: check } = require('node:test')\n"), ['renamed-import'])
+    assert.deepEqual(reasons("const nodeTest = require('node:test')\n"), ['renamed-import'])
+    assert.deepEqual(reasons("const nodeTest = await import('node:test')\n"), ['renamed-import'])
+    assert.deepEqual(reasons("const { describe, it } = require('node:test')\n"), [])
+    assert.deepEqual(reasons("import { afterEach, beforeEach, describe, it, mock, test } from 'node:test'\n"), [])
+  })
+
+  it('un membre de describe, it ou test autre que only, skip, todo et each (test.it, test.describe, suite.skip) rend la déclaration illisible [TEC-95 AC-2]', () => {
+    assert.deepEqual(reasons("import test from 'node:test'\ntest.it('par test.it', () => {})\n"), ['member'])
+    assert.deepEqual(reasons("test.describe('groupe', () => {})\n"), ['member'])
+    assert.deepEqual(reasons("suite.skip('groupe', () => {})\n"), ['suite'])
+    assert.deepEqual(reasons("describe.skip('groupe', () => {\n  it.only('cas', () => {})\n})\n"), [])
+  })
+
   it('un texte non refermé (chaîne, template, commentaire, bloc) rend le fichier illisible [TEC-95 AC-2]', () => {
     const cases = [
       "it('non refermé, () => {})\n",
@@ -156,5 +175,29 @@ describe('lecture des déclarations des fichiers de test du dépôt', () => {
       assert.deepEqual(joined(declarations.map(({ path }) => path)), joined(recorded[file]), file)
     }
     assert.ok(wholeFiles > 0, 'aucun fichier entièrement lisible')
+  })
+
+  it('un fichier écrit avec les autres formes de node:test (défaut, membres, skip et todo importés, import()) n’est jamais lu sans motif à tort [TEC-95 AC-2]', () => {
+    const directory = mkdtempSync(join(tmpdir(), 'test-names-'))
+    try {
+      const fixtures = {
+        'default-members.mjs': "import test from 'node:test'\ntest.describe('groupe', () => {\n  test.it('par test.it', () => {})\n})\n",
+        'named-shorthands.mjs': "import { skip, todo } from 'node:test'\nskip('par skip', () => {})\ntodo('par todo')\n",
+        'dynamic-import.mjs': "const { it } = await import('node:test')\nit('par import()', () => {})\n",
+      }
+      const files = Object.entries(fixtures).map(([name, source]) => {
+        const file = join(directory, name)
+        writeFileSync(file, source)
+        return file
+      })
+      const recorded = recordedTestPaths(files)
+      for (const file of files) {
+        assert.ok(recorded[file].length > 0, `${file} : node:test n’y voit aucun test`)
+        const { unreadable } = read(readFileSync(file, 'utf8'))
+        assert.ok(unreadable.length > 0, `${file} : des tests que la lecture ne voit pas, sans motif`)
+      }
+    } finally {
+      rmSync(directory, { recursive: true, force: true })
+    }
   })
 })
