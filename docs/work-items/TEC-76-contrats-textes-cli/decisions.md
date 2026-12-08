@@ -164,3 +164,15 @@ Sabotage : `## 7. Suites` renommé dans `report.md` : les deux tests du template
 - Écarté : garder le libellé comme cas douteux, parce qu'il ne tient qu'aux CLAUDE.md des projets, pas au code.
 - Écarté (RD16) : vérifier que la première ligne du template est un titre `## …`, parce que `checkProcessProblems` prend cette ligne comme repère quel que soit son niveau : ce serait un test de forme.
 - Conséquence : test retiré ; le contrat réel (aucune ligne du template après la première n'est un titre de niveau 1 ou 2) est tenu par les tests de comportement de `check-process`.
+
+## 2026-12-09 : RD20, sabotages des contrats 1 et 4 (pour le bilan)
+- Commande inventée (`atelier agent-setings` dans `skills/build/SKILL.md`) : échec `plugins/atelier/skills/build/SKILL.md:29: command "atelier agent-setings" is not in the CLI table`.
+- Variable inventée (`${user_config.implementer_efort}` dans la même ligne) : échec `plugins/atelier/skills/build/SKILL.md:29: variable "${user_config.implementer_efort}" is not in userConfig of plugin.json`.
+- Option retirée (ligne `implementer_effort` de `site/reference/configuration.md`) : échec `options missing from site/reference/configuration.md: implementer_effort`.
+- Les trois annulés ; refaits sur la branche à la revue du chantier, la revue 1 de la tranche 1 ne les avait que simulés.
+
+## 2026-12-09 : RD21, cas douteux gardés aux tranches 4 et 5
+- `(repris)`, `(ex-…)`, reporté, requalifié dans les agents, skills et templates : formes que `review.md` doit porter pour que le code les analyse ; lues dans `VOCABULARY.review` (RD12).
+- `integration_branch` dans `spec-epic` : champ de l'en-tête lu par le code ; lu dans `INTEGRATION_FIELD` (RD12).
+- Format `- F1 : …` en commentaire de « Suites » : format analysé par `parseFollowUps`, qui vérifie l'exemple du template.
+- `baseBranch` dans `review` et `close` : clé de `atelier status --json` dont les skills dépendent. Elle est écrite en littéral dans `lib/cli/next-step.mjs`, sans constante exportée ; écarté de l'exporter, parce que la spec ne change que l'export de la table des commandes : le test la cherche donc en littéral.
