@@ -2,12 +2,12 @@
 id: FEAT-100
 type: FEAT
 title: Nettoyer les branches locales des chantiers terminés
-status: draft
+status: signed
 tdd: yes
 branch: feat/FEAT-100-nettoyer-branches-locales
 created_at: 2026-12-08
-signed_by:
-signed_at:
+signed_by: Opack
+signed_at: 2026-12-08
 rel_parent: EPIC-73
 rel_depends_on: FEAT-86
 ---
