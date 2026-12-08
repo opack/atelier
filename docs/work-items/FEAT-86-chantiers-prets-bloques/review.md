@@ -18,7 +18,7 @@ Traitement d'un point, la cellule commence par l'un de ces mots-clés : corrigé
 | Point | Fichier | Traitement |
 |---|---|---|
 | RD1. `projectIndex` retombe sans bruit sur un HEAD vide quand l'index a perdu sa propriété cachée `heads` (copie, filtre) | `plugins/atelier/lib/relations.mjs:100` | corrigé (d8b394a) : erreur claire au lieu du repli ; test reporté à la tranche 3 (OD7, `decisions.md`) |
-| RD2. `currentBranch` null (branche orpheline sans commit) : versions rangées sous une branche `null`, message de clôture à nom vide | `plugins/atelier/lib/relations.mjs:114` | reporté (tranche 3) : la tranche 3 fixe les entrées de `projectIndex` ; aucun appelant avant elle |
+| RD2. `currentBranch` null (branche orpheline sans commit) : versions rangées sous une branche `null`, message de clôture à nom vide | `plugins/atelier/lib/relations.mjs:114` | corrigé (c5af51b), reporté de la tranche 3 : `projectIndex` lève une erreur claire sans branche courante ; `list --ready` refuse en code 1 |
 | RD3. Lisibilité : `onCurrent` invariant recalculé dans la boucle, commentaire de 130 caractères, `hereDirectories` vidé non dit | `plugins/atelier/lib/relations.mjs:108`, `plugins/atelier/lib/cli/relations.mjs:65` | corrigé (d8b394a) |
 
 - Bilan de la revue : aucun bloquant ; RD1 (erreur claire au lieu du repli) et RD3 corrigés ensemble, RD2 reporté à la tranche 3.
@@ -76,3 +76,39 @@ Traitement d'un point, la cellule commence par l'un de ces mots-clés : corrigé
 | Aucun | | |
 
 - Bilan de la revue : RD5 à RD8 et OD12 corrigés sans régression ; RD4 attendu en tranche 4, OD11 (test de `knownLinks`) en tranche 3.
+
+## Revue 1 : tranche 3 : 2026-12-08
+- Commit revu : a483fb5
+- Base : bb58dd3
+
+### Bloquant
+| Point | Fichier | Traitement |
+|---|---|---|
+| Aucun | | |
+
+### À discuter
+| Point | Fichier | Traitement |
+|---|---|---|
+| RD9. Avertissement des dossiers multiples perdu sous `--ready`, contre `decisions.md` (entrée du 2026-12-07) | `plugins/atelier/lib/cli/list.mjs:28-31` | corrigé (6c2d0a2) : branche et index lus une fois dans `commandList`, `warnDuplicates` avant l'aiguillage ; test de bout en bout en tranche 4 |
+| RD10. Message « Aucun chantier jugé : branche de référence introuvable. » écrit sans test | `plugins/atelier/lib/ready.mjs:136-138` | reporté (tranche 4) : la tranche 4 teste les textes de la liste partielle ; assertion de bout en bout et test pur de `formatReady`, par ajout |
+| RD11. Variante « sans origin/HEAD » de l'AC-6 : `git fetch` crée `origin/HEAD` depuis git 2.48 (`followRemoteHEAD`), le repli `origin/main` n'est plus couvert | `plugins/atelier/test/ready-git.test.mjs:54,151-165` | reporté (tranche 4) : avec OD13, qui retouche ce test ; `git remote set-head origin -d` et absence d'`origin/HEAD` vérifiée |
+| RD12. Finitions : import en double de `relations.mjs`, message d'erreur qui recopie `BASE_REF_CANDIDATES` | `plugins/atelier/test/relations-projection.test.mjs:8`, `plugins/atelier/lib/cli/ready.mjs:26` | exception acceptée (utilisateur, 2026-12-08) : cosmétique, sans échec réel ; à reprendre si ces lignes sont touchées |
+
+- Bilan de la revue : aucun bloquant ; RD2 réglé par c5af51b (repris de la tranche 1), OD7 et OD11 faits ; RD9 corrigé, RD10 et RD11 reportés à la tranche 4, RD12 accepté.
+
+## Revue 2 : tranche 3 : 2026-12-08
+- Commit revu : 6c2d0a2
+- Base : bb58dd3
+- Corrections depuis la revue 1 : 6c2d0a2
+
+### Bloquant
+| Point | Fichier | Traitement |
+|---|---|---|
+| Aucun | | |
+
+### À discuter
+| Point | Fichier | Traitement |
+|---|---|---|
+| Aucun | | |
+
+- Bilan de la revue : RD9 corrigé sans régression (sur une branche sans commit, l'index est lu avant le refus, comme pour la liste ordinaire) ; RD10 et RD11 attendus en tranche 4.
