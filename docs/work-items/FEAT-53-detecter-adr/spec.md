@@ -11,10 +11,11 @@ signed_at: 2026-12-02
 rel_parent: EPIC-50
 rel_depends_on: TEC-51
 rel_origin: TEC-51/F1, FEAT-49/F1, FEAT-52/F4
-slice_tdd: no
+slice_tdd: 
 tests_commit: 
-slice: 11
-slice_base: fc8aa844ab05a64827bc280de31dbc0fe6113279
+slice: chantier
+slice_base: 2fdfc29eea01c61e275f96be2c56340c20ec74a7
+last_slice: 11
 ---
 
 # FEAT-53 Détecter les ADR au fil du chantier
