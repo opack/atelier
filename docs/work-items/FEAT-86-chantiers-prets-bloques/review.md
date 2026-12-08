@@ -39,3 +39,40 @@ Traitement d'un point, la cellule commence par l'un de ces mots-clés : corrigé
 | Aucun | | |
 
 - Bilan de la revue : RD1 et RD3 corrigés sans effet de bord ; RD2 et OD7 (test de l'erreur) attendus en tranche 3.
+
+## Revue 1 : tranche 2 : 2026-12-07
+- Commit revu : 9e14bfc
+- Base : d8b394a
+
+### Bloquant
+| Point | Fichier | Traitement |
+|---|---|---|
+| Aucun | | |
+
+### À discuter
+| Point | Fichier | Traitement |
+|---|---|---|
+| RD4. Texte de `base-unavailable` écrit avant son test (AC-4) et en double des messages d'`integrationRefChoice` | `plugins/atelier/lib/ready.mjs:114-121`, `plugins/atelier/lib/integration.mjs:78,86` | reporté (tranche 4) : la tranche 4 teste les textes `diverged` et `missing` et fait d'`integrationRefChoice` et de `causeLine` une seule source pour l'action à faire |
+| RD5. `base.unavailable` étalé tel quel dans le JSON : un champ `error` de l'appelant y mettrait une phrase (AC-14) | `plugins/atelier/lib/ready.mjs:81` | corrigé (2d0be64) |
+| RD6. Champs du chantier et tri par numéro recopiés de `list.mjs` | `plugins/atelier/lib/ready.mjs:12,70-78,89` | corrigé (2d0be64) : `listEntry` et `byNumber` partagés |
+| RD7. `ready.mjs` lit la propriété cachée `index.heads` et refait l'union des liens de toutes les versions | `plugins/atelier/lib/ready.mjs:16-22` | corrigé (2d0be64) : `knownLinks` dans `relations.mjs` ; test reporté à la tranche 3 (OD11, `decisions.md`) |
+| RD8. Lignes de 158 à 204 caractères, dont la règle de `uncommitted` | `plugins/atelier/lib/ready.mjs:42,111` | corrigé (2d0be64) |
+
+- Bilan de la revue : aucun bloquant ; RD5 à RD8 corrigés ensemble, avec OD12 (commentaire de `linksOf`) ; RD4 reporté à la tranche 4.
+
+## Revue 2 : tranche 2 : 2026-12-08
+- Commit revu : bb58dd3
+- Base : d8b394a
+- Corrections depuis la revue 1 : 2d0be64, bb58dd3
+
+### Bloquant
+| Point | Fichier | Traitement |
+|---|---|---|
+| Aucun | | |
+
+### À discuter
+| Point | Fichier | Traitement |
+|---|---|---|
+| Aucun | | |
+
+- Bilan de la revue : RD5 à RD8 et OD12 corrigés sans régression ; RD4 attendu en tranche 4, OD11 (test de `knownLinks`) en tranche 3.
