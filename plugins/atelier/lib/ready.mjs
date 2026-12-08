@@ -34,15 +34,72 @@ function causeOf(dependency, projected, shown, currentBranch) {
   return { cause: 'not-done', dependency, status: shownStatus }
 }
 
+// Valid `wipLimit` (positive integer) or null; a declared invalid value adds an `invalid-wip-limit` warning.
+function validWipLimit(value, warnings) {
+  if (value === undefined) {
+    return null
+  }
+  if (Number.isInteger(value) && value > 0) {
+    return value
+  }
+  warnings.push({ code: 'invalid-wip-limit', value })
+  return null
+}
+
+// Rank of each EPIC of `epicPriority` (identifiers in upper case; a duplicate keeps its first rank).
+// An invalid list is ignored whole (`invalid-epic-priority`); an identifier unknown to the index or
+// not an EPIC is skipped (`unknown-epic`).
+function epicPriorityRanks(value, byId, warnings) {
+  const ranks = new Map()
+  if (value === undefined) {
+    return ranks
+  }
+  if (!Array.isArray(value) || !value.every((entry) => typeof entry === 'string')) {
+    warnings.push({ code: 'invalid-epic-priority', value })
+    return ranks
+  }
+  value.forEach((entry, position) => {
+    const id = entry.toUpperCase()
+    if (byId.get(id)?.data.type !== 'EPIC') {
+      warnings.push({ code: 'unknown-epic', id: entry })
+    } else if (!ranks.has(id)) {
+      ranks.set(id, position)
+    }
+  })
+  return ranks
+}
+
+// Rank of the first listed EPIC found going up the `parent` links from the work item (its own parents
+// first); Infinity when none is listed. Stops on a cycle.
+function epicRank(index, { id, parent }, ranks) {
+  if (!ranks.size) {
+    return Infinity
+  }
+  const seen = new Set([id])
+  let current = parent[0] ?? knownLinks(index, id, 'parent')[0] ?? null
+  while (current && !seen.has(current)) {
+    if (ranks.has(current)) {
+      return ranks.get(current)
+    }
+    seen.add(current)
+    current = knownLinks(index, current, 'parent')[0] ?? null
+  }
+  return Infinity
+}
+
 // Report of the ready and blocked work items: { ready, blocked, wip, warnings }.
 // - `index`: index of the known work items (buildWorkItemIndex) and `currentBranch`;
 // - `baseOf({ id, parent })` (parent: the one that fixes the base, or null): { ref } (a branch of
 //   the index, or `currentBranch` for its committed version), { unavailable: { branch, reason } },
 //   or null when the base is unknown (the candidate is then judged neither ready nor blocked);
-// - `wipLimit` (positive integer or null) and `warnings`, passed on to the report.
-export function readyReport(index, { currentBranch, baseOf, wipLimit = null, warnings = [] }) {
+// - `config`: the raw `wipLimit` and `epicPriority` of the project (validated here, an invalid value is
+//   ignored and gives a warning);
+// - `warnings`: those already collected by the caller, completed and passed on to the report.
+export function readyReport(index, { currentBranch, baseOf, config = {}, warnings = [] }) {
   const shown = shownVersions(index, currentBranch)
   const byId = new Map(shown.map((version) => [version.id, version]))
+  const wipLimit = validWipLimit(config.wipLimit, warnings)
+  const epicRanks = epicPriorityRanks(config.epicPriority, byId, warnings)
   const steps = workItemSteps(shown)
   const projections = new Map()
   const projectedOn = (ref) => {
@@ -71,7 +128,8 @@ export function readyReport(index, { currentBranch, baseOf, wipLimit = null, war
       ready.push(item)
     }
   }
-  const sorted = (items) => items.sort(byNumber)
+  const rankOf = (item) => epicRank(index, item, epicRanks)
+  const sorted = (items) => items.sort((a, b) => rankOf(a) - rankOf(b) || byNumber(a, b))
   return {
     ready: sorted(ready),
     blocked: sorted(blocked),
@@ -85,6 +143,23 @@ export function readyReport(index, { currentBranch, baseOf, wipLimit = null, war
 // Message of a `base-fallback` warning ({ id, reason, parent }): the base of the work item falls back to the reference branch.
 export function baseFallbackMessage({ id, reason, parent }) {
   return `Attention : base de ${id} prise sur la branche de référence : ${fallbackReasonText(reason, parent)}.`
+}
+
+// Codes of the warnings on the configuration.
+export const CONFIG_WARNING_CODES = new Set(['invalid-wip-limit', 'invalid-epic-priority', 'unknown-epic'])
+
+// Message of a warning on the configuration (`invalid-wip-limit`, `invalid-epic-priority`, `unknown-epic`).
+export function configWarningMessage(warning) {
+  switch (warning.code) {
+    case 'invalid-wip-limit':
+      return `Attention : wipLimit ${JSON.stringify(warning.value)} ignoré : un entier strictement positif est attendu.`
+    case 'invalid-epic-priority':
+      return `Attention : epicPriority ${JSON.stringify(warning.value)} ignoré : une liste d’identifiants d’EPIC est attendue.`
+    case 'unknown-epic':
+      return `Attention : epicPriority : ${warning.id} est inconnu ou n’est pas un EPIC, ignoré.`
+    default:
+      throw new Error(`Unknown configuration warning: ${warning.code}`)
+  }
 }
 
 const wipLine = ({ limit, count, reached }) => (limit === null ? null : `Travaux en cours : ${count} / ${limit}${reached ? ' (limite atteinte)' : ''}`)

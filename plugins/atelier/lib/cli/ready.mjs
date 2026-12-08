@@ -2,7 +2,7 @@
 // Reads git (reference branch, refs, ancestry); the rules are in ../ready.mjs and ../integration.mjs.
 
 import { workItemBase, integrationRefChoice } from '../integration.mjs'
-import { baseFallbackMessage, formatReady, readyReport } from '../ready.mjs'
+import { baseFallbackMessage, CONFIG_WARNING_CODES, configWarningMessage, formatReady, readyReport } from '../ready.mjs'
 import { isAncestor } from './common.mjs'
 import { REMOTE } from './integration.mjs'
 import { referenceBranchRef } from './identifiers.mjs'
@@ -63,8 +63,13 @@ export function commandReady(projectRoot, config, options, branch, index, refs) 
     warnings.push({ code: 'no-reference-branch' })
     console.error('Attention : la branche de référence est introuvable (ni origin/HEAD, ni origin/main, ni origin/master, ni main, ni master) : les chantiers qui en dépendent ne sont pas jugés.')
   }
-  const wipLimit = Number.isInteger(config.wipLimit) && config.wipLimit > 0 ? config.wipLimit : null
-  const report = readyReport(index, { currentBranch: branch, baseOf, wipLimit, warnings })
-  report.warnings.filter(({ code }) => code === 'base-fallback').forEach((warning) => console.error(baseFallbackMessage(warning)))
+  const report = readyReport(index, { currentBranch: branch, baseOf, config, warnings })
+  for (const warning of report.warnings) {
+    if (warning.code === 'base-fallback') {
+      console.error(baseFallbackMessage(warning))
+    } else if (CONFIG_WARNING_CODES.has(warning.code)) {
+      console.error(configWarningMessage(warning))
+    }
+  }
   console.log(options.json ? JSON.stringify(report, null, 2) : formatReady(report))
 }
