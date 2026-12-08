@@ -1,9 +1,9 @@
 import assert from 'node:assert/strict'
 import { readdirSync, readFileSync, statSync } from 'node:fs'
-import { join, relative, sep } from 'node:path'
+import { join, posix, relative, sep } from 'node:path'
 import { describe, test } from 'node:test'
 import { fileURLToPath } from 'node:url'
-import { DEFAULT_CONFIG } from '../lib/common.mjs'
+import { DEFAULT_CONFIG, visibleLines } from '../lib/common.mjs'
 import { commands } from '../lib/cli.mjs'
 
 const pluginRoot = fileURLToPath(new URL('..', import.meta.url))
@@ -61,6 +61,91 @@ function variableCitations(text) {
     [...line.matchAll(/\$\{user_config\.([A-Za-z0-9_]+)\}/g)].map((match) => ({ line: index + 1, name: match[1] })))
 }
 
+// VitePress 1.6 `slugify` (@mdit-vue/shared), then the suffix `-1`, `-2`… of a title already seen.
+function slugify(title) {
+  return title
+    .normalize('NFKD')
+    .replace(/[\u0300-\u036F]/g, '')
+    .replace(/[\u0000-\u001f]/g, '')
+    .replace(/[\s~`!@#$%^&*()\-_+=[\]{}|\;:"'“”‘’<>,.?/]+/g, '-')
+    .replace(/-{2,}/g, '-')
+    .replace(/^-+|-+$/g, '')
+    .replace(/^(\d)/, '_$1')
+    .toLowerCase()
+}
+
+// The anchors of a page: one per heading outside code blocks and HTML comments.
+function anchorsOf(text) {
+  const used = new Set()
+  const anchors = []
+  for (const line of visibleLines(text.replace(/^---\r?\n[\s\S]*?\r?\n---(\r?\n|$)/, ''))) {
+    const match = /^ {0,3}#{1,6}[ \t]+(.*?)(?:[ \t]+#+)?[ \t]*$/.exec(line)
+    if (!match) continue
+    const explicit = /\s*\{#([^}\s]+)\}$/.exec(match[1])
+    let id
+    if (explicit) {
+      id = explicit[1]
+    } else {
+      const base = slugify(match[1].replace(/\[([^\]]*)\]\([^)]*\)/g, '$1').replace(/[`*]/g, ''))
+      id = base
+      for (let n = 1; used.has(id); n++) id = `${base}-${n}`
+    }
+    used.add(id)
+    anchors.push(id)
+  }
+  return anchors
+}
+
+const siteRoot = join(repositoryRoot, 'site')
+const toPosix = (path) => path.split(sep).join('/')
+
+// The page (path relative to the site, with `.md`) a link target designates, looked up in the listing of its folder (case included).
+function findPage(route) {
+  const listed = (directory, name) => {
+    try {
+      return readdirSync(join(siteRoot, directory)).includes(name)
+    } catch {
+      return false
+    }
+  }
+  const bare = route.replace(/\.md$/, '').replace(/\/$/, '')
+  const candidates = route.endsWith('/') ? [`${bare}/index.md`] : [`${bare}.md`, `${bare}/index.md`]
+  return candidates.find((candidate) => listed(posix.dirname(candidate), posix.basename(candidate)))
+}
+
+// The internal links of the site: [{ source, target }], source being a page path relative to the site.
+function siteLinks() {
+  const links = []
+  for (const file of filesUnder(siteRoot, (path) => path.endsWith('.md'))) {
+    const source = toPosix(relative(siteRoot, file))
+    const text = readFileSync(file, 'utf8')
+    const body = visibleLines(text).join('\n').replace(/`[^`\n]*`/g, '')
+    for (const match of body.matchAll(/\]\(([^)\s]+)/g)) links.push({ source, target: match[1] })
+    if (source === 'index.md') {
+      const frontMatter = /^---\r?\n([\s\S]*?)\r?\n---/.exec(text)?.[1] ?? ''
+      for (const match of frontMatter.matchAll(/^\s*link:\s*(\S+)\s*$/gm)) links.push({ source, target: match[1] })
+    }
+  }
+  const config = readFileSync(join(siteRoot, '.vitepress', 'config.mjs'), 'utf8')
+  for (const match of config.matchAll(/\blink:\s*'([^']*)'/g)) links.push({ source: '.vitepress/config.mjs', target: match[1] })
+  return links
+}
+
+// The problem of a link, if any: a missing page or a missing anchor.
+function linkProblem({ source, target }, anchorsByPage) {
+  if (/^[a-z][a-z0-9+.-]*:/i.test(target)) return null
+  const [path, fragment] = target.split('#')
+  let page = source
+  if (path) {
+    const route = path.startsWith('/') ? posix.normalize(path.slice(1)) : posix.join(posix.dirname(source), path)
+    page = findPage(route)
+    if (!page) return `${source}: link "${target}" leads to no page`
+  }
+  if (fragment === undefined || fragment === '') return null
+  const anchors = anchorsByPage(page)
+  return anchors.includes(decodeURIComponent(fragment)) ? null : `${source}: link "${target}" leads to no heading of ${page}`
+}
+
 describe('contracts between texts and the CLI', () => {
   test('the extractor reads commands in code only, with CommonMark fences [TEC-76 AC-1]', () => {
     const lines = [
@@ -116,5 +201,52 @@ describe('contracts between texts and the CLI', () => {
     assert.ok(keys.length > 0)
     const missing = keys.filter((key) => !page.includes(`\`${key}\``))
     assert.deepEqual(missing, [], `options missing from site/reference/configuration.md: ${missing.join(', ')}`)
+  })
+
+  test('anchors follow the VitePress rule: accents, quotes, code, digits, duplicates, explicit id [TEC-76 AC-2]', () => {
+    const text = [
+      '---',
+      'title: x',
+      '---',
+      // Real titles of the site: cycle/intention, cycle/tests, projet/pret-pour-ia, cycle/cloture.
+      '## Écrire de bons critères d’acceptation',
+      '## Pourquoi les tests d’abord ?',
+      '## Les règles par dossier : `.claude/rules/`',
+      '## 1. Préalable : une revue à jour',
+      '## Doublon',
+      '## Doublon',
+      '## Doublon',
+      '## Un titre {#mon-id}',
+      '```md',
+      '## Dans un bloc',
+      '```',
+      '<!--',
+      '## Dans un commentaire',
+      '-->',
+      '## Voir [le glossaire](./glossaire) et **fort**'
+    ].join('\r\n')
+    assert.deepEqual(anchorsOf(text), [
+      'ecrire-de-bons-criteres-d-acceptation',
+      'pourquoi-les-tests-d-abord',
+      'les-regles-par-dossier-claude-rules',
+      '_1-prealable-une-revue-a-jour',
+      'doublon',
+      'doublon-1',
+      'doublon-2',
+      'mon-id',
+      'voir-le-glossaire-et-fort'
+    ])
+  })
+
+  test('every internal link of the site leads to an existing page and heading [TEC-76 AC-2]', () => {
+    const cache = new Map()
+    const anchorsByPage = (page) => {
+      if (!cache.has(page)) cache.set(page, anchorsOf(readFileSync(join(siteRoot, page), 'utf8')))
+      return cache.get(page)
+    }
+    const links = siteLinks()
+    assert.ok(links.length > 50 && links.some(({ target }) => target.includes('#')), 'the extractor read too few links')
+    const problems = links.map((link) => linkProblem(link, anchorsByPage)).filter(Boolean)
+    assert.deepEqual(problems, [])
   })
 })
