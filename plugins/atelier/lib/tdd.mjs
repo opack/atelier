@@ -3,7 +3,7 @@
 
 import { specStatus } from './common.mjs'
 import { sliceState } from './slices.mjs'
-import { ENTRY_START, parseAmendments } from './spec.mjs'
+import { parseAmendments } from './spec.mjs'
 import { VOCABULARY } from './vocabulary.mjs'
 
 // ---------- Test-driven phases ----------
@@ -92,9 +92,30 @@ export function refreezeTestsEntry(date, commit) {
 // last "tests regelés" entry (or there is none). Position decides, not dates. The pre-0.2.0
 // format (`tests rouverts : <raison>`) starts the same way.
 export function isRefreeze(entries) {
-  const lastIndexOf = (label) => entries.findLastIndex((entry) => entry.replace(ENTRY_START, '').startsWith(label))
+  return lastPendingReopening(entries) !== null
+}
+
+// An entry without its list dash and date, whether it comes from parseAmendments (with the dash) or not.
+const ENTRY_PREFIX = /^(?:- )?\d{4}-\d{2}-\d{2} : /
+
+// The last reopening entry when it is not followed by a refreeze entry, else null.
+export function lastPendingReopening(entries) {
+  const lastIndexOf = (label) => entries.findLastIndex((entry) => entry.replace(ENTRY_PREFIX, '').startsWith(label))
   const lastReopen = lastIndexOf(VOCABULARY.amendmentEntries.reopened)
-  return lastReopen >= 0 && lastReopen > lastIndexOf(VOCABULARY.amendmentEntries.refrozen)
+  return lastReopen >= 0 && lastReopen > lastIndexOf(VOCABULARY.amendmentEntries.refrozen) ? entries[lastReopen] : null
+}
+
+// The hash after « gel quitté : » of the reopening not followed by a refreeze, as written (short or
+// full), or null without a pending reopening or hash.
+export function reopeningStartOf(entries) {
+  const entry = lastPendingReopening(entries)
+  const prefix = `(${VOCABULARY.amendmentEntries.leftFreeze} : `
+  const start = entry?.indexOf(prefix) ?? -1
+  if (start < 0) {
+    return null
+  }
+  const hash = entry.slice(start + prefix.length).split(')')[0].trim()
+  return hash || null
 }
 
 // Why `atelier reopen-tests` is refused for this work item, or null. `frozenBefore` is true when

@@ -75,7 +75,7 @@ export function workItemBase(index, parentId, defaultBranch) {
 // other; never the default branch. Returns { ref: 'local' | 'remote' } or { error }.
 export function integrationRefChoice({ branch, local, remote, localInRemote = false, remoteInLocal = false }) {
   if (!local && !remote) {
-    return { error: `la branche d’intégration ${branch} est introuvable, ni locale ni distante : récupère-la (git fetch) ou pousse-la.` }
+    return { reason: 'missing', error: `la branche d’intégration ${branch} est introuvable, ni locale ni distante : récupère-la (git fetch) ou pousse-la.` }
   }
   if (!local || (remote && localInRemote)) {
     return { ref: 'remote' }
@@ -83,7 +83,7 @@ export function integrationRefChoice({ branch, local, remote, localInRemote = fa
   if (!remote || remoteInLocal) {
     return { ref: 'local' }
   }
-  return { error: `la branche d’intégration ${branch} et sa branche distante ont divergé : synchronise-la par une fusion, jamais un rebase (sur elle : git merge --no-edit origin/${branch}, puis git push) avant de continuer.` }
+  return { reason: 'diverged', error: `la branche d’intégration ${branch} et sa branche distante ont divergé : synchronise-la par une fusion, jamais un rebase (sur elle : git merge --no-edit origin/${branch}, puis git push) avant de continuer.` }
 }
 
 // Dependencies among `ids` that are not in the current tree and are `done` only in the integration

@@ -52,8 +52,18 @@ export function integrationBranchOf(projectRoot, config, workItem, index = null)
 // when the integration branch has diverged from its remote or is missing: falling back to the
 // default branch would count the work of the other children of the EPIC.
 export function baseRefOf(projectRoot, integration) {
+  const choice = baseRefChoiceOf(projectRoot, integration)
+  if (choice.error) {
+    throw new Error(choice.error)
+  }
+  return choice.ref
+}
+
+// Same choice without throwing: { ref } (null when the default branch is unknown), or
+// { error, reason } with reason 'missing' or 'diverged' (see integrationRefChoice).
+export function baseRefChoiceOf(projectRoot, integration) {
   if (!integration) {
-    return defaultBaseRef(projectRoot)
+    return { ref: defaultBaseRef(projectRoot) }
   }
   const { branch, local, remote } = integration
   const both = Boolean(local && remote)
@@ -65,9 +75,9 @@ export function baseRefOf(projectRoot, integration) {
     remoteInLocal: both && isAncestor(projectRoot, remote, local),
   })
   if (choice.error) {
-    throw new Error(choice.error)
+    return choice
   }
-  return choice.ref === 'local' ? local : remote
+  return { ref: choice.ref === 'local' ? local : remote }
 }
 
 // Existing refs of the integration branch (see integrationBranchOf), [] without one: commits

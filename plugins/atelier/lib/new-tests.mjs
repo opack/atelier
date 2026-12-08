@@ -2,6 +2,7 @@
 // the merge-base with the review base (TEC-95). Pure: no I/O, the sources are given.
 
 import { readTestDeclarations } from './test-names.mjs'
+import { lastPendingReopening, reopeningStartOf } from './tdd.mjs'
 
 const READ_EXTENSION = /\.(?:mjs|js|cjs)$/
 const LABEL = /\s*\[[A-Za-z]+-\d+\s+AC-[^\]]*\]\s*$/
@@ -69,4 +70,14 @@ export function newTests({ start, base, current }) {
     if (reasons.size > 0) wholeFiles.push({ file, reasons: [...reasons].sort(byText) })
   }
   return { tests, wholeFiles }
+}
+
+// Starting point of the new tests → { commit, origin }: the hash of a pending reopening (commit null
+// when its entry has no readable hash: never a fallback), else `sliceBase` (null when empty), else `mergeBase`.
+export function testsStartOf({ amendments, sliceBase, mergeBase }) {
+  const reopening = reopeningStartOf(amendments)
+  if (reopening || lastPendingReopening(amendments) !== null) {
+    return { commit: reopening, origin: 'reopening' }
+  }
+  return sliceBase ? { commit: sliceBase, origin: 'slice_base' } : { commit: mergeBase, origin: 'merge-base' }
 }
