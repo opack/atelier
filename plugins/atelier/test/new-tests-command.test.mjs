@@ -128,6 +128,32 @@ describe('point de départ impossible à établir', () => {
     rewriteSpec(directory, { header: { slice: 2, slice_base: sliceEnd }, body: amendments(reopenTestsEntry('2026-12-08', 'fffffff', 'x')) })
     refused(directory, 'start-missing')
   })
+
+  it('réouverture en cours sans hash « gel quitté » lisible : erreur start-missing, jamais de repli sur slice_base [TEC-95 AC-1]', () => {
+    const { directory, sliceEnd } = withSliceOne()
+    rewriteSpec(directory, { header: { slice: 2, slice_base: sliceEnd }, body: amendments('2026-12-08 : tests rouverts : raison sans hash') })
+    refused(directory, 'start-missing')
+    rewriteSpec(directory, { header: { slice: 2, slice_base: sliceEnd }, body: amendments('2026-12-08 : tests rouverts (gel quitté : ) : hash vide') })
+    refused(directory, 'start-missing')
+  })
+
+  it('hash « gel quitté » qui n’est plus un ancêtre de HEAD : erreur start-not-ancestor [TEC-95 AC-1]', () => {
+    const { directory, sliceEnd } = withSliceOne()
+    git(directory, 'switch', '-q', '-c', 'ailleurs', 'main')
+    commitFiles(directory, { 'src/elsewhere.mjs': 'export const elsewhere = 1\n' }, 'feat: elsewhere')
+    const elsewhere = headOf(directory)
+    git(directory, 'switch', '-q', 'feat/FEAT-20-x')
+    rewriteSpec(directory, { header: { slice: 2, slice_base: sliceEnd }, body: amendments(reopenTestsEntry('2026-12-08', elsewhere, 'x')) })
+    refused(directory, 'start-not-ancestor')
+  })
+
+  it('réouverture en tranche 1, sans slice_base : le hash « gel quitté » [TEC-95 AC-1]', () => {
+    const { directory, testsCommit } = withSliceOne()
+    rewriteSpec(directory, { body: amendments(reopenTestsEntry('2026-12-08', testsCommit, 'cas oublié')) })
+    const result = newTestsCommand(directory)
+    assert.equal(result.status, 0, result.stderr)
+    assert.deepEqual(result.json.testsStart, { commit: testsCommit, origin: 'reopening' })
+  })
 })
 
 describe('point de départ d’un enfant d’EPIC à branche d’intégration', () => {
