@@ -99,3 +99,13 @@ Une décision qui dépasse le chantier (choix de lib, convention, architecture) 
 ## 2026-12-07 : `--ready` accepté mais pas encore aiguillé (OD10, reporté à la tranche 3)
 - Contexte : à la fin de la tranche 2, `atelier list --ready` affiche la liste ordinaire.
 - Conséquence : la revue de la tranche 3 vérifie que les tests de bout en bout comparent la sortie de `--ready` au rapport, pas seulement le code de sortie ; ne pas fusionner avant la tranche 3.
+
+## 2026-12-08 : vérification de `heads` partagée par `headsOf`, sans faire appeler `knownLinks` par `projectIndex` (tranche 2, RD7)
+- Contexte : RD7 sort l'union des liens de toutes les versions de `ready.mjs` vers `relations.mjs` (`knownLinks`), qui doit lever la même erreur claire que `projectIndex` sans `heads`.
+- Écarté : faire reposer `projectIndex` sur `knownLinks`, parce que les deux n'ont pas le même rôle ; seule la vérification de `heads` est commune.
+- Conséquence : fonction privée `headsOf(index, caller)`, le message d'erreur nomme l'appelant.
+
+## 2026-12-08 : test de l'union avec la version commitée dans `knownLinks` reporté à la tranche 3 (OD11, reporté)
+- Contexte : aucun test figé ne déclare un lien du candidat dans sa seule version `head` ; retirer `head` de `knownLinks` passerait tous les tests.
+- Écarté : rouvrir les tests de la tranche 2, parce que la tranche 3 (TDD) écrit de toute façon le test de l'erreur sans `heads` (OD7).
+- Conséquence : la tranche 3 ajoute un test direct de `knownLinks` (lien présent dans la seule version `head`, erreur sans `heads`).
