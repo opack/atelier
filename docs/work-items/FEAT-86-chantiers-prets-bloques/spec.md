@@ -2,7 +2,7 @@
 id: FEAT-86
 type: FEAT
 title: Chantiers prêts et bloqués dans atelier list
-status: signed
+status: done
 tdd: yes
 branch: feat/FEAT-86-chantiers-prets-bloques
 created_at: 2026-12-07
@@ -15,6 +15,7 @@ slice: chantier
 slice_base: 9498f359151e81aa628a7d6c475f317ac6b7cfcf
 last_slice: 5
 reviewed_commit: 998245a43cc2e8330765fbb0e2c12a948ffb8f65
+done_at: 2026-12-08
 ---
 
 # FEAT-86 Chantiers prêts et bloqués dans atelier list
