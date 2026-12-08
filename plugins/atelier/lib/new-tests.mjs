@@ -9,7 +9,9 @@ const SEPARATOR = ' > '
 
 const byText = (left, right) => (left < right ? -1 : left > right ? 1 : 0)
 const strip = (name) => name.replace(LABEL, '')
-const keyOf = (path) => path.map(strip).join(SEPARATOR)
+// The key joins with a character no name contains, so that describe('a > b') and describe('a') > describe('b') differ.
+const keyOf = (path) => path.map(strip).join('\u0000')
+const eol = (source) => source?.replace(/\r\n/g, '\n')
 
 // Reads every file of a tree → Map file → { declarations, unreadable } (files that are not read are left out).
 function readTree(files) {
@@ -46,7 +48,8 @@ export function newTests({ start, base, current }) {
   const tests = []
   const wholeFiles = []
   for (const file of Object.keys(current).sort(byText)) {
-    if (current[file] === start[file] || current[file] === base[file]) continue
+    const source = eol(current[file])
+    if (source === eol(start[file]) || source === eol(base[file])) continue
     if (!READ_EXTENSION.test(file)) {
       wholeFiles.push({ file, reasons: ['other-language'] })
       continue
