@@ -13,13 +13,15 @@ const tools = (agent) => String(parseFrontMatter(pluginFile(`agents/${agent}.md`
 const optionKey = (agent, kind) => `${agent.replaceAll('-', '_')}_${kind}`
 
 describe('agent settings: defaults declared in the plugin files and the site', () => {
-  it('le manifeste déclare, par sous-agent, une option de modèle et une d’effort, « recommandé (<défaut du code>) » en tête d’une liste fermée [FEAT-27 AC-10]', () => {
+  it('le manifeste déclare, par sous-agent, une option facultative de modèle et une d’effort, « recommandé (<défaut du code>) » en tête d’une liste fermée [FEAT-27 AC-10]', () => {
     const userConfig = JSON.parse(pluginFile('.claude-plugin/plugin.json')).userConfig ?? {}
     for (const [agent, expected] of Object.entries(AGENT_DEFAULTS)) {
       for (const [kind, allowed] of [['model', MODELS], ['effort', EFFORTS]]) {
         const key = optionKey(agent, kind)
         const option = userConfig[key]
         assert.ok(option, `option ${key} absente`)
+        assert.equal(option.type, 'string', key)
+        assert.notEqual(option.required, true, key)
         assert.equal(option.default, `recommandé (${expected[kind]})`, key)
         assert.equal(option.options[0], option.default, `${key} : « ${option.default} » en tête de liste`)
         assert.deepEqual(option.options.slice(1).sort(), [...allowed].sort(), key)
@@ -63,12 +65,11 @@ describe('agent settings: tools declared by the agents', () => {
 describe('agent settings: skills that launch the subagents', () => {
   const skill = (name) => pluginFile(`skills/${name}/SKILL.md`)
   const call = (agent, withArguments) => {
-    const option = agent.replaceAll('-', '_')
-    const base = `atelier agent-settings ${agent} --user-model '\${user_config.${option}_model}' --user-effort '\${user_config.${option}_effort}'`
+    const base = `atelier agent-settings ${agent} --user-model '\${user_config.${optionKey(agent, 'model')}}' --user-effort '\${user_config.${optionKey(agent, 'effort')}}'`
     return withArguments ? `${base} --args '$ARGUMENTS'` : base
   }
 
-  it('sign, review, build et plan résolvent leurs sous-agents par l’appel exact de la commande [FEAT-27 AC-11]', () => {
+  it('sign, review, build, plan et write-tests résolvent leurs sous-agents par l’appel exact de la commande [FEAT-27 AC-11]', () => {
     for (const [name, agents] of [
       ['sign', [['spec-critic', true]]],
       ['review', [['reviewer', true]]],

@@ -139,8 +139,9 @@ describe('agent settings: command argument', () => {
 })
 
 describe('agent settings: planner and test-reviewer', () => {
+  const label = { planner: 'FEAT-49 AC-1', 'test-reviewer': 'FEAT-74 AC-14' }
   for (const agent of ['planner', 'test-reviewer']) {
-    it(`${agent} : l’argument l’emporte sur l’option, qui l’emporte sur la valeur recommandée [FEAT-49 AC-1]`, () => {
+    it(`${agent} : l’argument l’emporte sur l’option, qui l’emporte sur la valeur recommandée [${label[agent]}]`, () => {
       const fromArgument = resolve(agent, { userModel: 'haiku', userEffort: 'low', args: 'sonnet medium' })
       assert.equal(fromArgument.model, 'sonnet')
       assert.equal(fromArgument.effort, 'medium')
@@ -152,7 +153,7 @@ describe('agent settings: planner and test-reviewer', () => {
       assert.deepEqual(fromOption.sources, { model: 'utilisateur', effort: 'recommandé' })
     })
 
-    it(`${agent} : un mot d’argument qui n’est ni un modèle ni un effort est signalé comme ignoré [FEAT-49 AC-1]`, () => {
+    it(`${agent} : un mot d’argument qui n’est ni un modèle ni un effort est signalé comme ignoré [${label[agent]}]`, () => {
       const result = resolve(agent, { args: 'opus foo' })
       assert.equal(result.model, 'opus')
       assert.equal(result.warnings.length, 1)
@@ -193,6 +194,7 @@ describe('agent settings: atelier agent-settings command', () => {
     assert.match(repeated.output, /--args/)
   })
 })
+
 describe('agent settings: atelier agent-settings test-reviewer', () => {
   it('rend le défaut sans option, les valeurs des options sinon [FEAT-74 AC-14]', () => {
     const directory = makeRepository('main')
