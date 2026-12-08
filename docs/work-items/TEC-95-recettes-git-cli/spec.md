@@ -11,7 +11,7 @@ signed_at: 2026-12-07
 rel_parent: EPIC-61
 rel_depends_on: FEAT-74
 slice_tdd: yes
-tests_commit: eb86c87
+tests_commit: 
 slice: 1
 ---
 
@@ -81,3 +81,4 @@ Format : - AC-1 : Étant donné …, quand …, alors … -->
 <!-- Après signature : une entrée datée par modification de la spec. -->
 - 2026-12-08 : tests rouverts (gel quitté : 5cb3dc0) : le cas if du test d'imbrication s'appelle « sous condition », que le filtre startsWith('dans ') ne trouve pas : test impossible à satisfaire, renommé « dans une condition »
 - 2026-12-08 : tests regelés : eb86c87
+- 2026-12-08 : tests rouverts (gel quitté : eb86c87) : OB1/OD4 du contrôle de surapprentissage : les formes de node:test autres que l'appel nu (test.it, test.describe, skip/todo/only importés, require ou import() de node:test, membre inconnu) doivent rendre le fichier illisible ; tests et oracle à étendre
