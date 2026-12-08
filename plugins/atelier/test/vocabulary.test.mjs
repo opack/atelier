@@ -70,6 +70,7 @@ test('VOCABULARY carries exactly the other keys of the spec, with today\'s value
       closures: { dismissed: 'écartée', done: 'faite' },
       none: 'Aucune.',
     },
+    supervision: { full: 'supervision complète', light: 'supervision légère', minimal: 'supervision minimale', invalid: 'supervision invalide' },
   })
 })
 

@@ -5,6 +5,7 @@
 
 import { needsPlan } from './next-step.mjs'
 import { sliceLabel } from './slices.mjs'
+import { supervisionLabel } from './spec.mjs'
 
 const segment = (text, tone) => ({ text, tone })
 
@@ -54,6 +55,8 @@ export function bandLines(summary) {
   } else {
     first.push(segment('aucun chantier actif', 'normal'))
   }
+  const level = workItem ? supervisionLabel(workItem) : null
+  if (level) first.push(segment(level, workItem.supervisionProblem ? 'warning' : 'normal'))
   if (bypass) first.push(segment('débrayage', 'warning'))
   if (workItem?.reviewState === 'stale') first.push(segment('revue obsolète', 'warning'))
   first.push(segment(branch && branch !== 'HEAD' ? branch : 'aucune branche', 'normal'))
