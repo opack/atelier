@@ -119,4 +119,11 @@ export const VOCABULARY = deepFreeze({
     dateMarker: 'le',
     none: 'Aucune.',
   },
+  // Shown names of the supervision levels, and of a level that cannot be resolved.
+  supervision: {
+    full: 'supervision complète',
+    light: 'supervision légère',
+    minimal: 'supervision minimale',
+    invalid: 'supervision invalide',
+  },
 })
