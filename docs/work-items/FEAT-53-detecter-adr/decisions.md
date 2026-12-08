@@ -240,3 +240,16 @@ Une décision qui dépasse le chantier (choix de lib, convention, architecture) 
 
 ## 2026-12-07 : ADR 0016 acceptée par Opack
 - AD19 (relance de la relecture de l'ADR 0016) : le site dit « un compagnon par dépôt du projet » au lieu de « un par mission » (`site/projet/compagnon.md`, `site/reference/glossaire.md`), en tranche 11 (choix de Didier, c51b769).
+
+## 2026-12-08 : relecture de l'ADR 0017 (AB7 à AB10, AD26 à AD28)
+- AB7 : l'ADR 0017 ne garde que le sens de `done` ; la neutralité de ce qu'atelier propose au client devient l'ADR 0021 ; les procédures de clôture (lien de PR au bilan, EPIC sans branche, SPIKE sur sa branche) sortent de l'ADR, elles sont dans la skill `close` et sur le site.
+- AB8 : l'ADR 0017 est écrit en « doit / ne doit jamais ».
+- AB9 : la limite sur la branche d'intégration d'EPIC (contenu de chantier, doublon de FEAT-52/F2) est retirée ; la règle voulue est dans l'ADR 0021.
+- AB10 : l'ADR 0017 applique l'ADR 0001 tel quel (arbre courant du compagnon, le disque fait foi), sans « commité » ni changement de lecture.
+- AD26 : le statu quo (ADR 0001 lu à la lettre) est nommé.
+- AD27 : la dépendance levée sans fusion chez le client est écrite comme un coût.
+- AD28 : la clôture est définie par ses contrôles et le verdict, sans liste qui oublierait le SPIKE sans TDD.
+- Portée : projet, ADR 0021
+- Relance de la relecture de l'ADR 0017 (AB11, AD29) : AB11, l'exception de l'ADR 0021 couvre ce que portent `branchFormat` et `commitFormat` déclarés pour le client, y compris un identifiant que l'utilisateur a choisi d'y garder (`/atelier:init` §C3) ; écarté : interdire l'identifiant dans les conventions d'un compagnon, qui retirerait un choix offert à l'utilisateur. AD29 reporté en suite du bilan : en compagnon, le trailer `Atelier-Bypass:` du débrayage cite atelier dans les commits du client (`lib/cli/write-guard.mjs`, skills `off` et `close`), contraire à l'ADR 0021 ; pas de trailer ou un trailer neutre, à trancher dans ce chantier-là.
+
+## 2026-12-08 : ADR 0017 acceptée par Opack
