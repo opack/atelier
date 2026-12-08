@@ -446,7 +446,7 @@ Idées du reviewer : `nextAdrNumber` sur une ligne longue ; les deux lots du niv
 | RD58. commit-docs échoue sur un ancien chemin déjà retiré de l'index (git mv, relance après un commit raté) | plugins/atelier/lib/cli/commit-docs.mjs | corrigé (72578d9) |
 | RD59. today() rend la date UTC, pas la date locale | plugins/atelier/lib/cli/common.mjs | reporté : suite du bilan (fonction partagée hors du domaine ADR) |
 | RD60. Le site présente la neutralité chez le client comme acquise malgré les écarts AD29 et AD33 | site/projet/compagnon.md | corrigé (89c87e1) |
-| RD61. Essais d'AC-14 et AC-15 prévus en tranche 11, sans trace | docs/work-items/FEAT-53-detecter-adr/plan.md | reporté (tranche 11) : AC-14 consigné dans decisions.md (AB5, AB9) ; essai d'AC-15 à mener par Didier avec `claude --plugin-dir ./plugins/atelier` |
+| RD61. Essais d'AC-14 et AC-15 prévus en tranche 11, sans trace | docs/work-items/FEAT-53-detecter-adr/plan.md | requalifié (RB6), reporté de la tranche 11 : AC-14 consigné dans decisions.md (AB5, AB9) |
 
 - Idées : 160e59c regroupe le test de RD51 et la version sous `chore(release)` ; l'ADR 0016, réécrit dans FEAT-53, ne cite que FEAT-52 en origine (conforme à AC-18).
 
@@ -485,3 +485,24 @@ Idées du reviewer : `nextAdrNumber` sur une ligne longue ; les deux lots du niv
 | Aucun | | |
 
 - Bilan : RD63 vérifié corrigé ; RD62 en suite ; cellule de RD39 plus signalée par close-check ; RD61 reste le verrou de clôture (essai d'AC-15).
+
+## Revue 1 : chantier : 2026-12-08
+- Commit revu : 2701f05
+- Base : 31a3e0e (merge-base avec origin/main)
+
+### Bloquant
+| Point | Fichier | Traitement |
+|---|---|---|
+| RB6 (ex-RD61). Essai d'AC-15 jamais mené : le critère n'est pas vérifié à la revue du chantier | docs/work-items/FEAT-53-detecter-adr/spec.md | corrigé (essai consigné dans decisions.md, entrée « revue 1 du chantier » : SB1 du spec-critic et RB1 du reviewer sur la démonstration FEAT-99 contraire à l'ADR 0001) |
+
+### À discuter
+| Point | Fichier | Traitement |
+|---|---|---|
+| RD64. AC-16 non tenu pour README.md, résolution de la fusion cd39d3a non consignée | README.md | spec amendée (7db0216) |
+| RD65. FIX-54/F4, faite par cette branche, restera ouverte | docs/work-items/FEAT-53-detecter-adr/spec.md | spec amendée (7db0216) |
+| RD66. La suite RD62 oublie EPIC-61, qui suit aussi l'ancien modèle des ADR | docs/work-items/FEAT-53-detecter-adr/decisions.md | reporté : suite du bilan, élargie à EPIC-61 (decisions.md) |
+| RD67. Les options du spec-critic et la page des sous-agents ignorent /atelier:adr | plugins/atelier/.claude-plugin/plugin.json | corrigé (4770169) |
+| RD68. Le build du site (AC-17) n'est pas tracé pour l'état final | site/ | corrigé (build réussi sur l'état final, consigné dans decisions.md) |
+| RD69. L'import mort couvert par l'exception RD19 n'a jamais été retiré | plugins/atelier/test/stop-hook-adr.test.mjs | corrigé (b4ddb7e) |
+
+- Note pour le bilan : les ADR 0019 à 0022 ont été relus ensemble et acceptés en un seul commit (fd934b0).
