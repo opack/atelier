@@ -1,7 +1,7 @@
 import assert from 'node:assert/strict'
 import { existsSync, mkdirSync, realpathSync, writeFileSync } from 'node:fs'
 import { readFileSync } from 'node:fs'
-import { join, resolve } from 'node:path'
+import { join, resolve, sep } from 'node:path'
 import { describe, it } from 'node:test'
 import { commit, commitFiles, git, pointTo, workItemDirectoryOf, writeWorkItem } from './helpers.mjs'
 import { adrText } from './helpers-adr.mjs'
@@ -47,7 +47,7 @@ function propose(companion, name, text) {
 }
 
 const statusOfTree = (directory) => git(directory, 'status', '--porcelain', '--untracked-files=all')
-const inside = (path, root) => realpathSync(path).startsWith(`${realpathSync(root)}/`)
+const inside = (path, root) => realpathSync(path).startsWith(`${realpathSync(root)}${sep}`)
 const filesOfHead = (directory) => git(directory, 'show', '--name-only', '--no-renames', '--format=', 'HEAD').trim().split('\n').filter(Boolean).sort()
 
 function run(setup, ...cliArguments) {
