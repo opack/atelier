@@ -11,6 +11,7 @@ signed_by: Opack
 signed_at: 2026-12-08
 rel_parent: EPIC-55
 rel_depends_on: TEC-78
+slice_tdd: no
 ---
 
 # TEC-80 Retirer les tests de chantier restants
