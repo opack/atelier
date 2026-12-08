@@ -11,7 +11,7 @@ signed_at: 2026-12-07
 rel_parent: EPIC-61
 rel_depends_on: FEAT-74
 slice_tdd: yes
-tests_commit: 82c9cd3
+tests_commit: 
 slice: 2
 slice_base: 199c9f798f63232874d7fe35ff699c3848255ddc
 ---
@@ -91,3 +91,4 @@ Format : - AC-1 : Étant donné …, quand …, alors … -->
 - 2026-12-08 : AC-2 et § 3 (Noms de test) : `t.test` n'est illisible qu'à nom littéral, et les limites connues de la lecture lexicale (`t.test` à nom non littéral, regex après la `)` d'une condition ou la `}` d'un bloc, nom de module calculé, test déclaré par un autre module ou une enveloppe) deviennent des écarts connus consignés dans `decisions.md`, comme le test figé renommé ; pourquoi : RD1 de la revue 1 de la tranche 1, ces limites (OD1, OD2, OD6, OD7 du contrôle de surapprentissage) n'étaient consignées que dans `decisions.md`, contre le texte signé (ADR 0012)
 - 2026-12-08 : § 3 (Noms de test, Point de départ, Brief du relecteur), AC-1, AC-2 et AC-7 : la spec cesse d'énumérer les limites connues de la lecture et renvoie à `decisions.md`, seule liste tenue ; un nom présent au merge-base de `HEAD` avec la base de la revue compte comme existant, et un fichier identique au point de départ ou au merge-base n'est jamais à relire en entier ; un test nouveau d'un fichier à relire en entier figure dans les deux listes et la règle de décision vaut pour tout le fichier, ce test compris ; la commande sort en erreur si le merge-base ne peut pas être établi ; pourquoi : RD1 (repris) de la revue 2 de la tranche 1 (liste amendée incomplète), et points (A) et (B) du plan : les tests apportés par une fusion de la base après le point de départ passaient pour nouveaux, et le cas d'un test nouveau dans un fichier à relire en entier n'était pas tranché
 - 2026-12-08 : § 3 (Point de départ, test homonyme) et AC-2 : le merge-base ne compte que s'il n'est pas un ancêtre du point de départ ; le compte des homonymes ne vaut que pour un nom qui existait au point de départ ou au merge-base ; seul un test nouveau à chemin établi est listé ; un fichier « identique » l'est au même chemin ; pourquoi : OD9 du contrôle de surapprentissage de la tranche 2 (un test supprimé puis réécrit par le chantier échappait aux deux listes, en silence), OD10 (homonyme d'un nom neuf et test non établi, choix consignés contre la lettre d'AC-2) et OD12
+- 2026-12-08 : tests rouverts (gel quitté : 82c9cd3) : OD13 du contrôle de surapprentissage de la tranche 2 : fixer moved sur un nom présent au seul merge-base, le test non établi non listé et l'absence d'homonym pour un nom neuf déclaré deux fois
