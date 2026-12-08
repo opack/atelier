@@ -44,3 +44,8 @@ Une décision qui dépasse le chantier (choix de lib, convention, architecture) 
 - Retenu : branche par défaut locale toujours gardée (SB1) ; identifiant lu par `branchNameIdentifiers` (SD1) ; échecs de suppression rapportés, code 1 (SD2) ; commit de fusion défini comme l'AC-3 d'EPIC-73, historique incomplet (SD4) ; comparaison de contenu précisée, rebase limité (SD5) ; reprise de FEAT-86 motivée (SD7) ; skill qui passe les noms confirmés (SD8) ; contrat JSON complété (SD9) ; chantier ambigu, tri, refus d'une branche inexistante (SD11).
 - Écarté : traiter les enfants d'un EPIC à branche d'intégration (SD3), parce qu'aucun cas réel (ADR 0011) : limite documentée ; signer l'amendement d'EPIC-73 avant FEAT-100 (SD6), parce qu'il ne protège de rien de plus qu'avant la fusion : AC-18 ; un tableau exhaustif des 45 branches (SD10), parce qu'il serait périmé avant l'implémentation : cas attendus listés sans réserve, les autres justifiés en revue.
 - Conséquence : AC-17, AC-18, AC-19 ajoutés ; AC-2, AC-3, AC-8, AC-9, AC-11, AC-12, AC-14, AC-15 précisés.
+
+## 2026-12-08 : relance de la relecture critique (SD12 à SD15)
+- Contexte : second passage du relecteur, sur les sections retouchées.
+- Retenu : §7 juste sur les raisons (worktree pour EPIC-55, EPIC-68, EPIC-73, FEAT-86 ; FEAT-74, désormais `done`, jugée sur son contenu) et AC-4, AC-6 sans cas réel périmé (SD12) ; AC-14 limité à la commande sans nom (SD13) ; confirmation du skill limitée aux supprimables, une branche « à la main » nommée par l'utilisateur seul (SD14) ; code de raison par issue du verdict (SD15).
+- Conséquence : aucun nouveau critère.
