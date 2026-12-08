@@ -59,10 +59,10 @@ Une décision qui dépasse le chantier (choix de lib, convention, architecture) 
 - Écarté : des champs `head` dans les entrées, pour la raison ci-dessus ; une WeakMap de module, parce qu'elle sépare la donnée de l'index qui la porte.
 - Conséquence : un index cloné ou reconstruit perd `heads` et la projection fait alors comme sans HEAD. Les versions ajoutées à `branches` par la projection ont `local: true`, sans `date` ni `directory` : l'index projeté n'est pas destiné à `shownVersions` ni à `mostRecent` (OD4, dit en commentaire). `readWorkItemIndex` expose les noms courts des refs lues, sans symrefs ni branche courante.
 
-## 2026-12-07 : `openFollowUps` sur l'index projeté demande de lire les bilans dans la ref (OD5, reporté au lot 6)
+## 2026-12-07 : `openFollowUps` sur l'index projeté demande de lire les bilans dans la ref (OD5, reporté au lot 3)
 - Contexte : la projection met `herePath` à `null` ; `commandFollowUps` construit ses origines avec `herePath` et ne trouverait aucune suite.
-- Écarté : lire les bilans dès la tranche 1, parce que c'est une lecture de la couche cli propre au lot 6 ; les règles pures restent valables.
-- Conséquence : le lot 6 de l'EPIC-73 lit les bilans dans l'arbre de la ref.
+- Écarté : lire les bilans dès la tranche 1, parce que c'est une lecture de la couche cli propre au lot 3 ; les règles pures restent valables.
+- Conséquence : le lot 3 de l'EPIC-73 (FEAT-88) lit les bilans dans l'arbre de la ref.
 
 ## 2026-12-07 : dossiers en double d'un même chantier sur la ref non traités par la projection (OD6, écarté)
 - Contexte : la projection garde la première version du chantier sur la ref ; les liens d'un doublon sur cette même ref sortent de l'union.
@@ -185,7 +185,7 @@ Une décision qui dépasse le chantier (choix de lib, convention, architecture) 
 ## 2026-12-08 : points de surapprentissage de la tranche 5 (OD21 à OD25)
 - OD21, écarté : un EPIC inconnu en double dans `epicPriority` est signalé deux fois ; bruit visible, sans effet sur l'ordre.
 - OD22, corrigé : la sortie d'erreur ne passe à `configWarningMessage` que les trois codes de configuration, un code futur ne fait plus planter `--ready`.
-- OD23, écarté : la remontée suit le premier parent de l'union des versions d'un EPIC, comme `baseOf` ; remonter par la version affichée casserait cette cohérence pour un cas rare (EPIC re-parenté sur une seule branche), sans effet hors de l'ordre d'affichage.
+- OD23, écarté : la remontée du rang suit le premier parent de l'union des versions d'un EPIC ; celle de la base (`workItemBase`) suit `headerOf` (version du disque, sinon la première branche) : les deux ne coïncident qu'au premier niveau (RD24) ; remonter le rang par la version affichée ne vaut que pour un cas rare (EPIC re-parenté sur une seule branche), sans effet hors de l'ordre d'affichage.
 - OD24, accepté : le test CLI d'un `epicPriority` invalide ne vérifie pas la valeur dans le message (le code l'affiche) ; test figé trop faible, signalé sans renforcement.
 - OD25, corrigé : `commandes.md` donne la règle exacte du rang ; `configuration.md` annonce « aucune » comme défaut d'`epicPriority`.
 
@@ -194,3 +194,7 @@ Une décision qui dépasse le chantier (choix de lib, convention, architecture) 
 - Écarté : un ADR dans `docs/decisions/` comme le prévoyait la spec (§3), dossier remplacé sur `main` par `docs/adr/` et l'état par l'emplacement ; un ADR qui ne dirait que la règle de la vue d'ensemble, parce qu'un changement partiel d'un ADR en vigueur est un nouvel ADR qui réénonce toute la règle (ADR 0014).
 - Conséquence : ADR 0024 proposé dans le dossier `adr/` du chantier, « Remplace : 0001 », à accepter par `/atelier:adr 0024` avant la clôture.
 - Portée : projet, ADR 0024
+
+## 2026-12-08 : revue du chantier (RD24, RD25)
+- RD24, exception acceptée par l'utilisateur : la règle « parent de la version montrée, sinon premier de l'union » est écrite deux fois dans `lib/ready.mjs` (base, l.118 ; rang, l.79), et la remontée du rang au-delà du premier niveau suit l'union, pas `headerOf` comme la base. Écarté : factoriser maintenant (environ 4 lignes, comportement inchangé), parce qu'il faudrait une relance complète pour un refactoring sans effet visible ; seul l'ordre d'affichage peut diverger, dans un cas rare. À reprendre si ces lignes sont touchées. La phrase d'OD23, qui disait la remontée « comme `baseOf` », est corrigée.
+- RD25, corrigé : OD5 renvoie au lot 3 (FEAT-88, suites), pas au lot 6. À la clôture, une suite pour FEAT-87 (lot 2) : extraire de `commandReady` (`lib/cli/ready.mjs`) une fonction qui rend le rapport sans rien afficher, et lire l'index par `readWorkItemIndex` pour avoir les `refs` ; pas maintenant, faute d'un second appelant.
