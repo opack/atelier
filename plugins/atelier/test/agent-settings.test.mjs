@@ -295,3 +295,78 @@ describe('agent settings: planner', () => {
   })
 })
 }
+
+{
+function resolve(options = {}) {
+  return resolveAgentSettings('test-reviewer', { userModel: undefined, userEffort: undefined, args: '', ...options })
+}
+
+describe('agent settings: test-reviewer', () => {
+  it('sans option ni argument, test-reviewer reçoit opus / high, source « recommandé » [FEAT-74 AC-14]', () => {
+    const result = resolve()
+    assert.equal(result.refusal, null)
+    assert.equal(result.model, 'opus')
+    assert.equal(result.effort, 'high')
+    assert.deepEqual(result.sources, { model: 'recommandé', effort: 'recommandé' })
+    assert.deepEqual(result.warnings, [])
+  })
+
+  it('les options test_reviewer_model et test_reviewer_effort réglées l’emportent, source « utilisateur » [FEAT-74 AC-14]', () => {
+    const result = resolve({ userModel: 'sonnet', userEffort: 'medium' })
+    assert.equal(result.refusal, null)
+    assert.equal(result.model, 'sonnet')
+    assert.equal(result.effort, 'medium')
+    assert.deepEqual(result.sources, { model: 'utilisateur', effort: 'utilisateur' })
+    assert.deepEqual(result.warnings, [])
+  })
+
+  it('un mot d’argument qui n’est ni un modèle ni un effort est signalé comme ignoré, jamais transmis [FEAT-74 AC-14]', () => {
+    const result = resolve({ args: 'AC-4 oublié' })
+    assert.equal(result.model, 'opus')
+    assert.equal(result.effort, 'high')
+    assert.equal(result.warnings.length, 1)
+    assert.match(result.warnings[0], /ignor/i)
+  })
+
+  it('la commande agent-settings test-reviewer rend opus / high sans option, les valeurs des options sinon [FEAT-74 AC-14]', () => {
+    const directory = makeRepository('main')
+    const recommended = JSON.parse(atelier(directory, 'agent-settings', 'test-reviewer', '--user-model', '${user_config.test_reviewer_model}', '--user-effort', 'recommandé (high)'))
+    assert.equal(recommended.model, 'opus')
+    assert.equal(recommended.effort, 'high')
+    assert.deepEqual(recommended.sources, { model: 'recommandé', effort: 'recommandé' })
+
+    const fromOptions = JSON.parse(atelier(directory, 'agent-settings', 'test-reviewer', '--user-model', 'haiku', '--user-effort', 'xhigh'))
+    assert.equal(fromOptions.model, 'haiku')
+    assert.equal(fromOptions.effort, 'xhigh')
+    assert.deepEqual(fromOptions.sources, { model: 'utilisateur', effort: 'utilisateur' })
+  })
+
+  it('le manifeste déclare test_reviewer_model et test_reviewer_effort, facultatives, « recommandé (…) » par défaut et en tête d’une liste fermée [FEAT-74 AC-14]', () => {
+    const userConfig = JSON.parse(pluginFile('.claude-plugin/plugin.json')).userConfig ?? {}
+    for (const [key, expected, allowed] of [
+      ['test_reviewer_model', 'opus', ['sonnet', 'opus', 'haiku', 'fable']],
+      ['test_reviewer_effort', 'high', ['low', 'medium', 'high', 'xhigh', 'max']],
+    ]) {
+      const option = userConfig[key]
+      assert.ok(option, `option ${key} absente`)
+      assert.equal(option.type, 'string', key)
+      assert.notEqual(option.required, true, key)
+      assert.equal(option.default, `recommandé (${expected})`, key)
+      assert.equal(option.options[0], option.default, key)
+      assert.deepEqual(option.options.slice(1).sort(), [...allowed].sort(), key)
+    }
+  })
+
+  it('l’agent test-reviewer est en opus / high, comme le défaut du code [FEAT-74 AC-14]', () => {
+    const { data } = parseFrontMatter(pluginFile('agents/test-reviewer.md'))
+    assert.equal(data.name, 'test-reviewer')
+    assert.equal(data.model, 'opus')
+    assert.equal(data.effort, 'high')
+  })
+
+  it('l’agent test-reviewer est en lecture seule : Read, Grep, Glob exactement, les corrections revenant à la skill [FEAT-74 AC-10]', () => {
+    const { data } = parseFrontMatter(pluginFile('agents/test-reviewer.md'))
+    assert.deepEqual(String(data.tools).split(',').map((tool) => tool.trim()).sort(), ['Glob', 'Grep', 'Read'])
+  })
+})
+}

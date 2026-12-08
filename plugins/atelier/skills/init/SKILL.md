@@ -26,7 +26,7 @@ Propose le contenu de `.claude/atelier.json`, puis écris-le après accord :
 ```json
 {
   "workItemsDir": "docs/work-items",
-  "decisionsDir": "docs/decisions",
+  "adrDir": "docs/adr",
   "checks": [
     { "name": "types", "command": "<commande>" },
     { "name": "lint", "command": "<commande>" },
@@ -53,9 +53,9 @@ Conventions de branche et de commit (clés facultatives) : `branchFormat` (varia
 }
 ```
 
-- Crée `docs/work-items/` et `docs/decisions/` (avec un `.gitkeep`).
+- Crée `docs/work-items/` et `docs/adr/` (avec un `.gitkeep`).
 - Ajoute `.atelier/` au `.gitignore` (état local : débrayage, état du hook de fin).
-- Ajoute au `CLAUDE.md` du projet (crée le fichier s'il n'existe pas), sans toucher au reste, la section « Process (atelier) » telle que la donne `atelier template process` : elle est déjà rendue avec le `workItemsDir` et les conventions du projet, rien n'y est à remplacer. Vérifie ensuite avec `atelier check-process` : rien ne doit manquer.
+- Ajoute au `CLAUDE.md` du projet (crée le fichier s'il n'existe pas), sans toucher au reste, la section « Process (atelier) » telle que la donne `atelier template process` : elle est déjà rendue avec le `workItemsDir`, l'`adrDir` et les conventions du projet, rien n'y est à remplacer. Vérifie ensuite avec `atelier check-process` : rien ne doit manquer.
 
 ## 4. Fin
 
@@ -72,7 +72,7 @@ Conventions de branche et de commit (clés facultatives) : `branchFormat` (varia
 
 ## Variante compagnon
 
-Les fichiers d'atelier (configuration, chantiers, décisions) vivent dans un dépôt git distinct, le **compagnon** (un par mission) ; le dépôt du projet ne reçoit rien de versionné. Ignore les sections 2 à 4 ci-dessus. Tout ce qui suit s'exécute depuis le dépôt du projet ; `atelier status --json` donne `codeRoot` (le projet), `atelierRoot` (le compagnon, `null` s'il est inutilisable), `copyConfigured`, `companionProblem`.
+Les fichiers d'atelier (configuration, chantiers, décisions) vivent dans un dépôt git distinct, le **compagnon** (un par dépôt du projet, ses clones, worktrees et forks compris) ; le dépôt du projet ne reçoit rien de versionné. Ignore les sections 2 à 4 ci-dessus. Tout ce qui suit s'exécute depuis le dépôt du projet ; `atelier status --json` donne `codeRoot` (le projet), `atelierRoot` (le compagnon, `null` s'il est inutilisable), `copyConfigured`, `companionProblem`.
 
 ### C1. Cas déjà enregistré
 
@@ -83,22 +83,22 @@ Les fichiers d'atelier (configuration, chantiers, décisions) vivent dans un dé
   - Configuration du compagnon absente (« sans `.claude/atelier.json` ») ou illisible : l'utilisateur l'écrit ou la corrige lui-même (contenu de C3) ; l'agent ne l'écrit jamais (la garde le refuse une fois le compagnon enregistré). Si le fichier est suivi par git dans le compagnon (chemin enregistré, `<compagnon>`) et que l'utilisateur veut en retrouver la version commitée, il suffit de `git -C "<compagnon>" restore -- .claude/atelier.json`, sans commit. Sinon, une fois qu'il l'a écrite ou corrigée, commite-la dans le compagnon, sans rien d'autre, seulement si `git -C "<compagnon>" status --porcelain -- .claude/atelier.json` la montre modifiée ou nouvelle : `git -C "<compagnon>" add -- .claude/atelier.json`, puis `git -C "<compagnon>" commit -m "<sujet>" -- .claude/atelier.json`, avec pour sujet `chore(atelier): install atelier` pour une configuration jamais commitée, `chore(atelier): restore atelier config` sinon (hors convention, comme le commit de C4 ; l'utilisateur l'adapte). Ne redemande jamais l'emplacement et ne crée pas de compagnon neuf de toi-même : le registre pointerait sur un compagnon vide et les chantiers et identifiants existants seraient perdus de vue. Seule exception : l'utilisateur dit que ce dossier n'est pas son compagnon (enregistré par erreur) ; redemande alors l'emplacement (C2), puis C4 s'il y a lieu (compagnon à créer à un autre emplacement, ou vérification des conventions d'un compagnon existant), puis C5 à C7 (`register` remplace l'entrée). Sinon, relance ensuite `atelier status --json`.
   - Registre illisible : l'utilisateur le corrige à la main d'abord, avant toute question (on ne sait pas encore si un compagnon est enregistré) ; rien n'est écrit tant qu'il l'est. Relance ensuite `atelier status --json`.
   - Compagnon illisible (accès refusé, boucle de liens) : l'utilisateur règle l'accès, puis relance `atelier status --json`.
-  - Dossier introuvable, pas un dépôt git, plusieurs compagnons, chemin non absolu, compagnon non distinct du projet : redemande l'emplacement (C2), crée le compagnon s'il est à créer (C4, seulement pour un emplacement **autre** que celui déjà enregistré), puis C5, C6, C7. Pour recréer le compagnon au même emplacement : `git init` si besoin, puis l'utilisateur écrit lui-même la configuration (contenu de C3), car la garde refuse à l'agent d'écrire le `.claude/atelier.json` d'un chemin du registre ; ensuite les étapes 3 et 4 de C4 (création des dossiers `workItemsDir` et `decisionsDir` avec `.gitkeep`, puis commit initial dans le compagnon), puis C5 à C7. `atelier companion register "<chemin>"` remplace l'entrée du registre ; `atelier companion setup` ajoute le nouveau chemin à `additionalDirectories` (l'ancien y reste : à retirer à la main si besoin).
+  - Dossier introuvable, pas un dépôt git, plusieurs compagnons, chemin non absolu, compagnon non distinct du projet : redemande l'emplacement (C2), crée le compagnon s'il est à créer (C4, seulement pour un emplacement **autre** que celui déjà enregistré), puis C5, C6, C7. Pour recréer le compagnon au même emplacement : `git init` si besoin, puis l'utilisateur écrit lui-même la configuration (contenu de C3), car la garde refuse à l'agent d'écrire le `.claude/atelier.json` d'un chemin du registre ; ensuite les étapes 3 et 4 de C4 (création des dossiers `workItemsDir` et `adrDir` avec `.gitkeep`, puis commit initial dans le compagnon), puis C5 à C7. `atelier companion register "<chemin>"` remplace l'entrée du registre ; `atelier companion setup` ajoute le nouveau chemin à `additionalDirectories` (l'ancien y reste : à retirer à la main si besoin).
 
 ### C2. Emplacement
 
-Demande l'emplacement du compagnon : un dossier existant qui a la forme d'un compagnon (dépôt git avec `.claude/atelier.json` à sa racine), ou un dossier à créer. Refuse un emplacement dans le projet, ou qui le contient (`register` le refuse aussi). C'est le dépôt du **projet** qui doit avoir un remote exploitable (ni aucun, ni seulement des chemins locaux) : vérifie-le (`git remote -v`) avant de créer quoi que ce soit ; sinon, dis-le et propose `git remote add origin <url>` dans le projet.
+Demande l'emplacement du compagnon : un dossier existant qui a la forme d'un compagnon (dépôt git avec `.claude/atelier.json` à sa racine), ou un dossier à créer. Pour un dossier existant, demande à l’utilisateur si ce compagnon sert déjà un autre dépôt du projet, et refuse-le si oui : plusieurs dépôts sur un compagnon ne sont pas pris en charge (ADR 0016). Refuse un emplacement dans le projet, ou qui le contient (`register` le refuse aussi). C'est le dépôt du **projet** qui doit avoir un remote exploitable (ni aucun, ni seulement des chemins locaux) : vérifie-le (`git remote -v`) avant de créer quoi que ce soit ; sinon, dis-le et propose `git remote add origin <url>` dans le projet.
 
 ### C3. Configuration du compagnon
 
 - Détecte les contrôles du projet (types, lint, tests) comme en §1 ; vérifie de même que la commande de tests fait quelque chose. Ils s'exécutent dans le dépôt du projet.
 - Détecte les conventions du client (noms des branches et sujets de `git log`, hook commitlint) et propose `branchFormat` et `commitFormat`, que l'utilisateur valide. Écris-les **toujours explicitement** : une clé absente vaudrait la convention d'atelier, qui mettrait `[<ID>]` chez le client. Sans convention claire : `null`. Ne traduis jamais un ticket du client (`JIRA-123`) en `<ID>` : propose un modèle sans `<ID>` (ou `null`) et, si l'utilisateur tient à garder `<ID>`, préviens que l'identifiant d'atelier se retrouvera dans les branches et commits du client.
-- Contenu proposé, `workItemsDir` et `decisionsDir` toujours en **chemins relatifs** à la racine du compagnon :
+- Contenu proposé, `workItemsDir` et `adrDir` toujours en **chemins relatifs** à la racine du compagnon :
 
 ```json
 {
   "workItemsDir": "docs/work-items",
-  "decisionsDir": "docs/decisions",
+  "adrDir": "docs/adr",
   "checks": [
     { "name": "types", "command": "<commande>" },
     { "name": "lint", "command": "<commande>" },
@@ -118,7 +118,7 @@ Seulement pour un dossier à créer à un emplacement **autre** que celui déjà
 
 1. `git init "<compagnon>"`, une seule branche.
 2. Écris `<compagnon>/.claude/atelier.json`.
-3. Crée les dossiers `workItemsDir` et `decisionsDir` choisis en C3 (chemins absolus sous `<compagnon>`), chacun avec un `.gitkeep` (le dossier courant est le projet, pas le compagnon).
+3. Crée les dossiers `workItemsDir` et `adrDir` choisis en C3 (chemins absolus sous `<compagnon>`), chacun avec un `.gitkeep` (le dossier courant est le projet, pas le compagnon).
 4. Commite dans le compagnon : `git -C "<compagnon>" add -A`, puis `git -C "<compagnon>" commit -m "chore(atelier): install atelier"` (hors convention, comme l'installation du projet ; l'utilisateur l'adapte).
 
 Pour un dossier existant qui a la forme d'un compagnon, n'écris rien dans son `.claude/atelier.json` : lis-le ; si `branchFormat` ou `commitFormat` manque, ou si un modèle porte `<ID>` sans accord de l'utilisateur, montre les lignes de C3 et demande à l'utilisateur de les écrire avant l'enregistrement. S'il est à compléter autrement (contrôles), l'utilisateur le fait.

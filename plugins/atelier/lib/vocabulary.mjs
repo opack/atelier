@@ -119,4 +119,26 @@ export const VOCABULARY = deepFreeze({
     dateMarker: 'le',
     none: 'Aucune.',
   },
+  // ADR: term, header fields, section titles, scope line and trace entries.
+  adr: {
+    term: 'ADR',
+    fields: {
+      date: 'Date',
+      decidedOn: 'Décision prise le',
+      origins: "Chantiers d'origine",
+      supersedes: 'Remplace',
+      supersededBy: 'Remplacée par',
+      status: 'Statut',
+    },
+    sections: { context: 'Contexte', decision: 'Décision', rejectedAlternatives: 'Alternatives rejetées', consequences: 'Conséquences' },
+    scope: { label: 'Portée', project: 'projet' },
+    trace: { accepted: 'acceptée par', rejected: 'rejetée par' },
+  },
+  // Shown names of the supervision levels, and of a level that cannot be resolved.
+  supervision: {
+    full: 'supervision complète',
+    light: 'supervision légère',
+    minimal: 'supervision minimale',
+    invalid: 'supervision invalide',
+  },
 })

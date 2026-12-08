@@ -9,6 +9,7 @@ import { DEFAULT_CONFIG, parseFrontMatter, setFrontMatterValues } from '../lib/c
 import { workItemIdFromText } from '../lib/identifiers.mjs'
 import { decideWrite } from '../lib/write-guard.mjs'
 import { readSource, WORD } from './helpers-source.mjs'
+import { copyOfTemplate } from './helpers-templates.mjs'
 
 const templatesDirectory = fileURLToPath(new URL('../templates/', import.meta.url))
 
@@ -52,11 +53,13 @@ function commit(directory, subject) {
 // A repository with atelier installed and a first commit on `defaultBranch`.
 function makeRepository(defaultBranch = 'main') {
   const directory = temporaryDirectory('atelier-tec6-')
-  git(directory, 'init', '-q', '-b', defaultBranch)
-  mkdirSync(join(directory, '.claude'))
-  writeFileSync(join(directory, '.claude', 'atelier.json'), JSON.stringify({ workItemsDir: 'docs/work-items' }))
-  git(directory, 'add', '.')
-  commit(directory, 'chore: init')
+  copyOfTemplate(`repository:${defaultBranch}`, (templateDirectory) => {
+    git(templateDirectory, 'init', '-q', '-b', defaultBranch)
+    mkdirSync(join(templateDirectory, '.claude'))
+    writeFileSync(join(templateDirectory, '.claude', 'atelier.json'), JSON.stringify({ workItemsDir: 'docs/work-items' }))
+    git(templateDirectory, 'add', '.')
+    commit(templateDirectory, 'chore: init')
+  }, directory)
   return directory
 }
 

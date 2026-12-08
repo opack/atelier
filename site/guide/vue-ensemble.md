@@ -74,7 +74,7 @@
 | [1. Intention](../cycle/intention) | Décidez du périmètre et du TDD | Rédige, questionne les manques | Contrôle de complétude |
 | [2. Signature](../cycle/signature) | Signez | Prépare, relit de façon critique | Hook : pas de code avant |
 | [3. Conception](../cycle/conception) | Challengez, validez | Propose approche et tranches | Votre validation |
-| [4. Tests d’abord](../cycle/tests) | Relisez les tests | Écrit les tests, les fait échouer | Hook : seuls les tests sont modifiables |
+| [4. Tests d’abord](../cycle/tests) | Relisez les tests (`full`) ou tranchez les décisions du relecteur de tests | Écrit les tests, les fait échouer | Hook : seuls les tests sont modifiables |
 | [5. Implémentation](../cycle/implementation) | Validez chaque tranche | Code jusqu’au vert | Hooks : tests figés, contrôles verts |
 | [6. Revue](../cycle/revue) | Tranchez chaque point, validez chaque revue | Fait relire chaque tranche, puis le chantier ; corrige | Sous-agent indépendant, passage de tranche à votre validation, commit revu enregistré |
 | [7. Clôture](../cycle/cloture) | Rendez le verdict | Vérifie, écrit le bilan | Aucun code depuis la revue, votre verdict |
