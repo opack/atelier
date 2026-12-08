@@ -16,7 +16,7 @@ Sortie : `{ "testsStart": { "commit", "origin": "reopening|slice_base|merge-base
 - `plugins/atelier/lib/cli.mjs` : entrée `new-tests`.
 - `plugins/atelier/test/test-names.test.mjs`, `new-tests.test.mjs`, `new-tests-command.test.mjs` (nouveaux) ; `plugins/atelier/test/architecture.test.mjs` : import au lieu de la copie locale.
 - `plugins/atelier/skills/write-tests/SKILL.md`, `plugins/atelier/agents/test-reviewer.md`, `site/reference/commandes.md` : prose.
-- `docs/adr/00NN-….md` (nouvel ADR, numéro vérifié à l’écriture : 0023 est pris) ; `docs/adr/0002-….md` : la seule ligne « Portée modifiée par : 00NN (TEC-95) ».
+- `<dossier du chantier>/adr/00NN-….md` (nouvel ADR proposé, numéro vérifié à l’écriture selon l’ADR 0023) : règle complète de l’ADR 0002 réénoncée, phrase visée changée, « Remplace : 0002 » ; l’ADR 0002 n’est pas modifié (amendement du 2026-12-08, ADR 0014).
 - Non touchés : `lib/cli/next-step.mjs`, `lib/band.mjs` (`status` et bandeau inchangés, AC-1).
 
 ## Tranches
@@ -30,7 +30,7 @@ Chaque tranche déclare son TDD : une tranche qui n'a rien à tester (doc, site,
 3. Point de départ et commande `atelier new-tests --json` (`testsStart`, origine, erreurs), listes encore vides — AC couverts : AC-1 — TDD : oui
 4. Listes réelles de la commande : git et arbre de travail à `codeRoot`, test non commité dans un fichier suivi, fichier non suivi, compagnon, liste vide distincte d'une erreur — AC couverts : AC-2, AC-9 — TDD : oui
 5. Prose : `write-tests` (appel de la commande, arrêt en `light` et `minimal`), brief de `test-reviewer`, page de référence ; comparaison règle par règle prose contre code dans `review.md` — AC couverts : AC-3, AC-6, AC-7, AC-8 — TDD : non
-6. Inventaire des recettes git dans `decisions.md`, nouvel ADR « proposée », mention dans l'ADR 0002 — AC couverts : AC-4, AC-5 — TDD : non
+6. Inventaire des recettes git dans `decisions.md`, nouvel ADR proposé qui remplace l'ADR 0002 — AC couverts : AC-4, AC-5 — TDD : non
 
 ## Risques et points d'attention
 <!-- - risque : parade -->
