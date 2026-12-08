@@ -2,6 +2,7 @@ import { describe, it } from 'node:test'
 import assert from 'node:assert/strict'
 import { spawnSync } from 'node:child_process'
 import { mkdirSync, writeFileSync } from 'node:fs'
+import { chmodSync, rmSync, unlinkSync } from 'node:fs'
 import { dirname, join } from 'node:path'
 import { refreezeTestsEntry, reopenTestsEntry } from '../lib/tdd.mjs'
 import { atelierBin, commit, commitFiles, git, headOf, makeRepository, planOf, pointTo, writeWorkItem } from './helpers.mjs'
@@ -146,5 +147,59 @@ describe('listes dans un projet à compagnon', () => {
     const result = JSON.parse(run.stdout)
     assert.deepEqual(result.tests, [{ file: 'test/login.test.mjs', name: 'groupe > connexion' }])
     assert.deepEqual(result.wholeFiles, [])
+  })
+})
+
+describe('listes : chemins, suppressions et objets git manquants', () => {
+  // Removes the loose object `id` of the repository `directory`, as a damaged or partial clone would lack it.
+  function removeObject(directory, id) {
+    const path = join(directory, '.git', 'objects', id.slice(0, 2), id.slice(2))
+    chmodSync(path, 0o644)
+    unlinkSync(path)
+  }
+
+  function failureOf(directory) {
+    const result = spawnSync(process.execPath, [atelierBin, 'new-tests', '--json'], {
+      cwd: directory,
+      encoding: 'utf8',
+      env: { ...process.env, CLAUDE_PROJECT_DIR: directory },
+    })
+    assert.notEqual(result.status, 0, `${result.stdout}${result.stderr}`)
+    return JSON.parse(result.stdout).error
+  }
+
+  it('un chemin avec accents et espaces est lu, suivi ou non suivi [TEC-95 AC-2]', () => {
+    const directory = workItemRepository()
+    commitFiles(directory, { 'test/déjà vu.test.mjs': testFile('suivi') }, 'test: déjà vu')
+    rewriteSpec(directory, { header: { slice: 2, slice_base: headOf(directory) } })
+    writeFiles(directory, { 'test/déjà vu.test.mjs': testFile('suivi', 'ajouté'), 'test/été chaud.test.mjs': testFile('neuf') })
+    assert.deepEqual(listsOf(directory).tests, [
+      { file: 'test/déjà vu.test.mjs', name: 'groupe > ajouté' },
+      { file: 'test/été chaud.test.mjs', name: 'groupe > neuf' },
+    ])
+  })
+
+  it('un fichier de test suivi supprimé de l’arbre de travail n’est ni listé ni à relire, sans erreur [TEC-95 AC-2]', () => {
+    const directory = workItemRepository()
+    rmSync(join(directory, 'test', 'a.test.mjs'))
+    const result = listsOf(directory)
+    assert.deepEqual([result.tests, result.wholeFiles], [[], []])
+  })
+
+  it('un fichier de test du point de départ dont le contenu manque dans git : erreur, jamais une source vide [TEC-95 AC-2]', () => {
+    const directory = workItemRepository()
+    removeObject(directory, git(directory, 'rev-parse', 'HEAD:test/a.test.mjs').trim())
+    const error = failureOf(directory)
+    assert.equal(error.reason, 'git')
+    assert.match(error.message, /test\/a\.test\.mjs|introuvable|missing/i)
+  })
+
+  it('une erreur de git rend le message de git, pas « Command failed » [TEC-95 AC-2]', () => {
+    const directory = workItemRepository()
+    removeObject(directory, git(directory, 'rev-parse', 'HEAD:test').trim())
+    const error = failureOf(directory)
+    assert.equal(error.reason, 'git')
+    assert.ok(error.message.length > 0)
+    assert.doesNotMatch(error.message, /Command failed/)
   })
 })
