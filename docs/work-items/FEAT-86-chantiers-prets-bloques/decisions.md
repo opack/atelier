@@ -188,3 +188,9 @@ Une décision qui dépasse le chantier (choix de lib, convention, architecture) 
 - OD23, écarté : la remontée suit le premier parent de l'union des versions d'un EPIC, comme `baseOf` ; remonter par la version affichée casserait cette cohérence pour un cas rare (EPIC re-parenté sur une seule branche), sans effet hors de l'ordre d'affichage.
 - OD24, accepté : le test CLI d'un `epicPriority` invalide ne vérifie pas la valeur dans le message (le code l'affiche) ; test figé trop faible, signalé sans renforcement.
 - OD25, corrigé : `commandes.md` donne la règle exacte du rang ; `configuration.md` annonce « aucune » comme défaut d'`epicPriority`.
+
+## 2026-12-08 : l'ADR qui précise l'ADR 0001 est l'ADR 0024, qui le remplace (AC-19)
+- Contexte : `main` fusionné dans la branche (règle des ADR de l'ADR 0014, numérotation de l'ADR 0023) ; un ADR en vigueur ne se précise plus, il se remplace par un ADR qui réénonce toute la règle.
+- Écarté : un ADR dans `docs/decisions/` comme le prévoyait la spec (§ Livrables), dossier remplacé sur `main` par `docs/adr/` et l'état par l'emplacement ; un ADR qui ne dirait que la règle de la vue d'ensemble, parce qu'un changement partiel d'un ADR en vigueur est un nouvel ADR qui réénonce toute la règle (ADR 0014).
+- Conséquence : ADR 0024 proposé dans le dossier `adr/` du chantier, « Remplace : 0001 », à accepter par `/atelier:adr 0024` avant la clôture.
+- Portée : projet, ADR 0024
