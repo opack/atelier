@@ -2,7 +2,7 @@
 id: TEC-75
 type: TEC
 title: Mesurer et accélérer la suite de tests
-status: signed
+status: done
 tdd: no
 branch: tec/TEC-75-mesurer-accelerer-suite
 created_at: 2026-12-06
@@ -17,6 +17,7 @@ last_slice: 3
 slice_base: 33b0d0dcbe93ceec6e9acdc521cc01f2c72187f1
 tests_commit: 
 reviewed_commit: 440482c5abac162938fa6e954a765e7df05422d0
+done_at: 2026-12-08
 ---
 
 # TEC-75 Mesurer et accélérer la suite de tests
