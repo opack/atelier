@@ -202,3 +202,13 @@ Une décision qui dépasse le chantier (choix de lib, convention, architecture) 
 ## 2026-12-08 : l'ADR proposé passe de 0024 à 0025
 - Contexte : `atelier adr accept 0024 --check` refuse, le numéro 0024 est déjà porté par l'ADR proposé de FEAT-87 (`0024-modele-vue-ensemble-contrat-versionne-en-codes.md`, autre branche) ; ADR 0023 : le plus grand numéro vu sur toutes les branches, plus un, jamais réutilisé.
 - Conséquence : l'ADR devient 0025 ; les points de revue qui citent l'ADR 0024 (review.md) désignent cet ADR sous son ancien numéro.
+
+## 2026-12-08 : relecture de l'ADR 0025 avant acceptation (AB1, AB2, AD1 à AD3)
+- AB1, corrigé : la règle de la branche de base ne vaut que pour la livraison (« clos ou non » d'un autre chantier) ; l'avancement propre d'un chantier se lit dans la version que montre `atelier list`, comme le fait `--ready` (AC-9) ; alternative « tout juger dans la base » ajoutée.
+- AB2, corrigé : l'ADR précise que l'ADR 0017 ne fixe que le sens de `done` dans un compagnon et suit cet ADR pour le lieu du jugement. Écarté : remplacer aussi l'ADR 0017, parce que sa décision propre ne change pas.
+- AD1, corrigé : « vue d'ensemble » définie dans la Décision.
+- AD2, corrigé : alternative qui justifie la lecture différente de la branche d'intégration (plus avancée des deux refs) et de la branche de référence (ref de suivi).
+- AD3, corrigé en partie : la seconde exception de coût est chiffrée (au plus un appel git par ref) ; la règle de coût reste dans la Décision.
+- AD4, écarté : le choix entre plusieurs parents de l'union reste un détail d'implémentation, à reprendre avec RD24.
+
+## 2026-12-08 : ADR 0025 acceptée par Opack
