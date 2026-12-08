@@ -23,3 +23,20 @@ Traitement d'un point, la cellule commence par l'un de ces mots-clés : corrigé
 | RD4. Coût (environ 15 s) et couplage de l'oracle | `plugins/atelier/test/test-names.test.mjs:179-196`, `plugins/atelier/test/helpers-node-test-recorder.mjs:55-75` | corrigé (f9c8957) : coût et couplage assumés et documentés dans `decisions.md`, à mesurer et transmettre à EPIC-55, verdict du relecteur suivi |
 
 - Bilan de la revue : aucun bloquant ; RD1 par amendement, RD2 reporté à la tranche 2, RD3 et RD4 documentés.
+
+## Revue 2 : tranche 1 : 2026-12-08
+- Commit revu : a8c357b
+- Base : b1af9dd (merge-base avec `main`)
+- Corrections depuis la revue 1 : f9c8957, aa80517, a8c357b (documents seulement ; `atelier checks` non repassé, machine saturée par d'autres suites, dernier vert sur ca8a94d, code inchangé, écart accepté par l'utilisateur)
+
+### Bloquant
+| Point | Fichier | Traitement |
+|---|---|---|
+| Aucun | | |
+
+### À discuter
+| Point | Fichier | Traitement |
+|---|---|---|
+| RD1 (repris). Liste des limites connues amendée incomplète : déclaration dans `${…}`, `t.test` hors appel direct (`t['test']`, alias), division après `++` / `--` lue comme une regex | `spec.md:40`, `spec.md:67`, `plugins/atelier/lib/test-names.mjs:69-73`, `:92`, `:278` | reporté (tranche 2) : code de `${…}` et de `++` / `--` corrigé avec RD2, tests ajoutés sous AC-2, correction reportée à la main dans `test/helpers-source.mjs` ; dans l'amendement d'avant la tranche 2, la spec cesse d'énumérer les limites et renvoie à `decisions.md`, seule liste tenue, où s'ajoutent le sous-test indirect et `++` / `--` |
+
+- Bilan de la revue : aucun bloquant ; RD3 et RD4 réglés ; RD1 réglé en partie (`t.test` à nom littéral exact), le reste reporté à la tranche 2 avec RD2.
