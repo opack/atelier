@@ -11,7 +11,7 @@ signed_at: 2026-12-07
 rel_parent: EPIC-61
 rel_depends_on: FEAT-74
 slice_tdd: yes
-tests_commit: ef12d20
+tests_commit: 
 slice: 2
 slice_base: 199c9f798f63232874d7fe35ff699c3848255ddc
 ---
@@ -93,3 +93,4 @@ Format : - AC-1 : Étant donné …, quand …, alors … -->
 - 2026-12-08 : § 3 (Point de départ, test homonyme) et AC-2 : le merge-base ne compte que s'il n'est pas un ancêtre du point de départ ; le compte des homonymes ne vaut que pour un nom qui existait au point de départ ou au merge-base ; seul un test nouveau à chemin établi est listé ; un fichier « identique » l'est au même chemin ; pourquoi : OD9 du contrôle de surapprentissage de la tranche 2 (un test supprimé puis réécrit par le chantier échappait aux deux listes, en silence), OD10 (homonyme d'un nom neuf et test non établi, choix consignés contre la lettre d'AC-2) et OD12
 - 2026-12-08 : tests rouverts (gel quitté : 82c9cd3) : OD13 du contrôle de surapprentissage de la tranche 2 : fixer moved sur un nom présent au seul merge-base, le test non établi non listé et l'absence d'homonym pour un nom neuf déclaré deux fois
 - 2026-12-08 : tests regelés : ef12d20
+- 2026-12-08 : tests rouverts (gel quitté : ef12d20) : RD5 et RD6 de la revue 1 de la tranche 2 : fins de ligne normalisées avant la comparaison « fichier identique », clé de comparaison sans collision avec un nom qui contient ' > '
