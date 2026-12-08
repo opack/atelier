@@ -83,3 +83,13 @@ Une décision qui dépasse le chantier (choix de lib, convention, architecture) 
 - Contexte : `npm test` prend 290 s au calme et 517 s sous charge ; `atelier checks` (300 s) échouait par délai dépassé (`ETIMEDOUT`) sans aucun test en échec, ce qui bloquait la revue de la tranche 1.
 - Écarté : passer par `main` dans un autre chantier, parce que le blocage touche tous les chantiers dès maintenant et qu'il aurait fallu attendre une fusion ; une option utilisateur du délai, qui n'existe pas (fonctionnalité à ouvrir si besoin).
 - Conséquence : `.claude/atelier.json`, `checkTimeoutSeconds` 600, modifié à la main par l'utilisateur (la garde le refuse aux agents), commité à part dans ce chantier ; profite à tous les chantiers à la fusion. La durée de la suite reste l'affaire d'EPIC-55.
+
+## 2026-12-08 : deux lecteurs lexicaux de JS, pour l'instant (RD3)
+- Contexte : RD3 de la revue 1 de la tranche 1 : `test/helpers-source.mjs` (`readSource`, tests d'architecture) découpe déjà le JS, avec la même règle de regex que `lib/test-names.mjs`.
+- Écarté : un seul lecteur dans `lib/` dès cette tranche (environ 100 lignes déplacées ou adaptées, tests d'architecture à revalider), disproportionné ; les contrats diffèrent (lecteur tolérant pour l'architecture, strict pour `test-names` : texte non refermé signalé, échappements décodés) et `lib/` ne peut pas importer `test/`.
+- Conséquence : les deux coexistent ; un correctif de l'un (classe des identifiants, RD2 ; regex, OD2) se reporte à la main sur l'autre. Fusion à proposer à TEC-96 ou à un REF.
+
+## 2026-12-08 : coût et couplage de l'oracle assumés (RD4)
+- Contexte : RD4 de la revue 1 de la tranche 1 : l'oracle (`helpers-node-test-recorder.mjs`) importe les 89 fichiers de test dans un processus enfant et rejoue la préparation faite au niveau des `describe` (dépôts git) : environ 15 s mesurées seul, à chaque `npm test` ; il casse, bruyamment, si un fichier de test importe un export de `node:test` que la doublure n'imite pas.
+- Écarté : rediriger aussi les `helpers*.mjs` vers des doublures, fragile et lourd pour le gain.
+- Conséquence : coût assumé, l'oracle étant ce qui protège la lecture lexicale ; à mesurer (`npm run measure:tests`) et à transmettre à EPIC-55, qui porte la durée de la suite.
