@@ -103,6 +103,8 @@ Les skills ne composent pas eux-mêmes les commits de documents : `atelier commi
 
 `done` veut dire **clos par atelier** : revue faite, bilan écrit, verdict donné. Il ne dit **rien de la fusion chez le client**, qu’atelier ne suit pas. À la clôture, `/atelier:close` demande le lien de la PR du client, s’il y en a une, et l’écrit dans le bilan. Rien de ce qu’atelier propose au dépôt du client (branche, commits et leur contenu, PR) ne cite atelier, les documents du compagnon ou l’identifiant du chantier, sauf ce que portent les conventions déclarées pour le client (`branchFormat`, `commitFormat`) ; voir l’ADR 0021.
 
+Deux écarts sont connus et attendent leurs suites : en compagnon, le débrayage ajoute encore le trailer `Atelier-Bypass:` aux commits du client, et les tests qu’atelier écrit portent encore l’étiquette `[<ID> AC-x]` dans leur nom.
+
 Un EPIC sans branche d’intégration se clôt sans branche ni PR dans le projet. Un SPIKE se clôt sur sa propre branche du projet, sans PR.
 
 ## Limites
