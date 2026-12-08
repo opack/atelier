@@ -71,6 +71,10 @@ export const VOCABULARY = deepFreeze({
     reopened: 'tests rouverts',
     refrozen: 'tests regelés',
     leftFreeze: 'gel quitté',
+    sliceTdd: 'TDD de la tranche',
+    tdd: 'TDD',
+    enabled: 'activé',
+    disabled: 'désactivé',
   },
   slices: 'Tranches',
   plan: {
@@ -84,7 +88,6 @@ export const VOCABULARY = deepFreeze({
       blocking: 'Bloquant',
       discuss: 'À discuter',
     },
-    legacyRound: 'Tour',
     columns: {
       point: 'Point',
       file: 'Fichier',
