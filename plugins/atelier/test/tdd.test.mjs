@@ -47,9 +47,8 @@ describe('refreeze detection', () => {
     assert.equal(isRefreeze(entries('2026-11-01 : critère ajouté')), false)
   })
 
-  it('recognizes a refreeze after a reopening, old format included', () => {
+  it('recognizes a refreeze after a reopening', () => {
     assert.equal(isRefreeze(entries(reopenTestsEntry('2026-11-02', 'abc', 'oubli'))), true)
-    assert.equal(isRefreeze(entries('2026-11-02 : tests rouverts : oubli')), true, 'pre-0.2.0 format')
     assert.equal(isRefreeze(entries(reopenTestsEntry('2026-11-02', 'abc', 'oubli'), refreezeTestsEntry('2026-11-03', 'def'))), false)
   })
 

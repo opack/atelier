@@ -276,12 +276,13 @@ export function setTddRefusal(workItem, value) {
 export function setTddUpdate(workItem, value, date, reason = '') {
   const signed = workItem.spec.data.status === 'signed'
   const slice = signed ? numberedSlice(workItem) : null
-  const change = value === 'yes' ? 'activé' : 'désactivé'
+  const entries = VOCABULARY.amendmentEntries
+  const change = value === 'yes' ? entries.enabled : entries.disabled
   const suffix = reason ? ` : ${reason}` : ''
   if (slice !== null) {
-    return { values: { slice_tdd: value }, entry: `${date} : TDD de la tranche ${slice} : ${change}${suffix}` }
+    return { values: { slice_tdd: value }, entry: `${date} : ${entries.sliceTdd} ${slice} : ${change}${suffix}` }
   }
   // A slice TDD written outside a numbered slice (a plan with a single slice) follows the work item.
   const sliceTdd = String(workItem.spec.data.slice_tdd ?? '').trim() ? { slice_tdd: value } : {}
-  return { values: { tdd: value, ...sliceTdd }, entry: signed ? `${date} : TDD ${change}${suffix}` : null }
+  return { values: { tdd: value, ...sliceTdd }, entry: signed ? `${date} : ${entries.tdd} ${change}${suffix}` : null }
 }
