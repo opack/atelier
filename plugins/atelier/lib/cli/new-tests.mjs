@@ -1,11 +1,14 @@
 // new-tests command: the starting point of the new tests of the active work item, as JSON.
 
-import { testsStartOf } from '../new-tests.mjs'
+import { existsSync, readFileSync, statSync } from 'node:fs'
+import { join } from 'node:path'
+import { matchesAny } from '../common.mjs'
+import { newTests, testsStartOf } from '../new-tests.mjs'
 import { parseAmendments } from '../spec.mjs'
 import { VOCABULARY } from '../vocabulary.mjs'
-import { findProjectRoot, git, gitObjectExists, isAncestor, requireConfig } from './common.mjs'
-import { requireActiveWorkItem } from './identifiers.mjs'
-import { baseRefChoiceOf, integrationBranchOf } from './integration.mjs'
+import { catFileBatch, findProjectRoot, git, gitObjectExists, gitPaths, gitRaw, isAncestor, requireConfig } from './common.mjs'
+import { BASE_REF_CANDIDATE_NAMES, requireActiveWorkItem } from './identifiers.mjs'
+import { baseRefChoiceOf, integrationOfBase, workItemBaseOf } from './integration.mjs'
 
 class StartError extends Error {
   constructor(reason, message) {
@@ -28,16 +31,31 @@ function resolveCommit(projectRoot, name, what) {
   return git(projectRoot, ['rev-parse', `${name}^{commit}`])
 }
 
-// { commit, origin } of the new tests of `workItem`, or throws a StartError.
+// First non-empty line of the stderr of a failed git command, else of the error message.
+function gitMessageOf(error) {
+  const text = error.stderr?.toString() || error.message
+  return text.split('\n').map((line) => line.trim()).find(Boolean) ?? 'git'
+}
+
+// { start: { commit, origin }, mergeBase, warning } of the new tests of `workItem`, or throws a StartError.
 function testsStartOfWorkItem(projectRoot, config, workItem) {
-  const choice = baseRefChoiceOf(projectRoot, integrationBranchOf(projectRoot, config, workItem))
+  const base = workItemBaseOf(projectRoot, config, workItem)
+  const choice = baseRefChoiceOf(projectRoot, integrationOfBase(projectRoot, base))
   if (choice.error) {
     throw new StartError(choice.reason === 'diverged' ? 'integration-diverged' : 'integration-missing', choice.error)
   }
   if (!choice.ref) {
-    throw new StartError('default-branch-unknown', 'branche par défaut introuvable (ni origin/HEAD, ni origin/main, ni origin/master, ni main, ni master).')
+    throw new StartError('default-branch-unknown', `branche par défaut introuvable (ni ${BASE_REF_CANDIDATE_NAMES.join(', ni ')}).`)
   }
-  const mergeBase = git(projectRoot, ['merge-base', choice.ref, 'HEAD'])
+  let mergeBase
+  try {
+    mergeBase = git(projectRoot, ['merge-base', choice.ref, 'HEAD'])
+  } catch (error) {
+    if (error.status === 1 && !error.stderr?.toString().trim()) {
+      throw new StartError('merge-base-missing', `HEAD n’a aucun ancêtre commun avec la base de revue ${choice.ref.replace(/^refs\/remotes\//, '')} : le point de départ des tests est introuvable (historique incomplet ? clone superficiel : « git fetch --unshallow »).`)
+    }
+    throw error
+  }
   const start = testsStartOf({
     amendments: parseAmendments(workItem.spec.body ?? '').entries,
     sliceBase: workItem.spec.data.slice_base || null,
@@ -50,7 +68,31 @@ function testsStartOfWorkItem(projectRoot, config, workItem) {
   if (start.origin !== 'merge-base' && !isAncestor(projectRoot, commit, 'HEAD')) {
     throw new StartError('start-not-ancestor', `le point de départ ${commit} n’est plus un ancêtre de HEAD (rebase, historique réécrit).`)
   }
-  return { commit, origin: start.origin }
+  return { start: { commit, origin: start.origin }, mergeBase, warning: base.warning ?? null }
+}
+
+// Test files (`config.testPaths`) of the tree of `commit` → { [file]: source }.
+function testFilesAt(projectRoot, config, commit) {
+  const entries = gitRaw(projectRoot, ['ls-tree', '-r', '-z', commit]).split('\0').filter(Boolean)
+    .map((entry) => /^\d+ blob (\S+)\t([\s\S]*)$/.exec(entry))
+    .filter((match) => match && matchesAny(match[2], config.testPaths, config.ignoreCase))
+  const objects = catFileBatch(projectRoot, entries.map((match) => match[1]))
+  return Object.fromEntries(entries.map((match, index) => {
+    if (!objects[index]) throw new StartError('git', `le contenu du fichier de test ${match[2]} est introuvable dans git.`)
+    return [match[2], objects[index].content.toString('utf8')]
+  }))
+}
+
+// Test files of the working tree, tracked or not and not ignored, read from the disk (a deleted file is left out).
+function testFilesOfWorkingTree(projectRoot, config) {
+  const files = {}
+  for (const file of gitPaths(projectRoot, ['ls-files', '-z', '--cached', '--others', '--exclude-standard'])) {
+    const path = join(projectRoot, file)
+    if (matchesAny(file, config.testPaths, config.ignoreCase) && existsSync(path) && statSync(path).isFile()) {
+      files[file] = readFileSync(path, 'utf8')
+    }
+  }
+  return files
 }
 
 export function commandNewTests() {
@@ -58,9 +100,17 @@ export function commandNewTests() {
   const config = requireConfig(projectRoot)
   const workItem = requireActiveWorkItem(projectRoot, config)
   try {
-    console.log(JSON.stringify({ testsStart: testsStartOfWorkItem(projectRoot, config, workItem), tests: [], wholeFiles: [] }))
+    const { start, mergeBase, warning } = testsStartOfWorkItem(projectRoot, config, workItem)
+    // A merge-base that is an ancestor of the starting point counts for nothing: only the starting point does (OD9).
+    const baseIsOld = start.origin === 'merge-base' || isAncestor(projectRoot, mergeBase, start.commit)
+    const lists = newTests({
+      start: testFilesAt(projectRoot, config, start.commit),
+      base: baseIsOld ? {} : testFilesAt(projectRoot, config, mergeBase),
+      current: testFilesOfWorkingTree(projectRoot, config),
+    })
+    console.log(JSON.stringify({ testsStart: start, ...lists, ...(warning ? { warning } : {}) }))
   } catch (error) {
-    console.log(JSON.stringify({ error: { reason: error.reason ?? 'git', message: error.message.trim().split('\n')[0] } }))
+    console.log(JSON.stringify({ error: { reason: error.reason ?? 'git', message: gitMessageOf(error) } }))
     process.exitCode = 2
   }
 }

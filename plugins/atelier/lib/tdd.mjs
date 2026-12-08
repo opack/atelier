@@ -3,7 +3,7 @@
 
 import { specStatus } from './common.mjs'
 import { sliceState } from './slices.mjs'
-import { parseAmendments } from './spec.mjs'
+import { ENTRY_START_OPTIONAL_DASH, parseAmendments } from './spec.mjs'
 import { VOCABULARY } from './vocabulary.mjs'
 
 // ---------- Test-driven phases ----------
@@ -95,12 +95,9 @@ export function isRefreeze(entries) {
   return lastPendingReopening(entries) !== null
 }
 
-// An entry without its list dash and date, whether it comes from parseAmendments (with the dash) or not.
-const ENTRY_PREFIX = /^(?:- )?\d{4}-\d{2}-\d{2} : /
-
 // The last reopening entry when it is not followed by a refreeze entry, else null.
 export function lastPendingReopening(entries) {
-  const lastIndexOf = (label) => entries.findLastIndex((entry) => entry.replace(ENTRY_PREFIX, '').startsWith(label))
+  const lastIndexOf = (label) => entries.findLastIndex((entry) => entry.replace(ENTRY_START_OPTIONAL_DASH, '').startsWith(label))
   const lastReopen = lastIndexOf(VOCABULARY.amendmentEntries.reopened)
   return lastReopen >= 0 && lastReopen > lastIndexOf(VOCABULARY.amendmentEntries.refrozen) ? entries[lastReopen] : null
 }

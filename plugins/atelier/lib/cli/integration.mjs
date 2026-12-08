@@ -5,7 +5,7 @@ import { isSpikeWorkItemReviewed, withoutRevertedToBase } from '../close.mjs'
 import { workItemBase, integrationRefChoice } from '../integration.mjs'
 import { parseRelations } from '../relations.mjs'
 import { findProjectRoot, git, gitObjectExists, gitPaths, isAncestor, requireConfig } from './common.mjs'
-import { defaultBaseRef, defaultBranchName } from './identifiers.mjs'
+import { BASE_REF_CANDIDATE_NAMES, defaultBaseRef, defaultBranchName } from './identifiers.mjs'
 import { workItemIndex } from './relations.mjs'
 
 // ---------- Base of a work item ----------
@@ -43,7 +43,11 @@ function integrationRefs(projectRoot, branch) {
 // { branch, local, remote } (each ref full, or null); null when the work item's base is the default
 // branch. Computed once per command and passed to baseRefOf and integrationRefsOf.
 export function integrationBranchOf(projectRoot, config, workItem, index = null) {
-  const base = workItemBaseOf(projectRoot, config, workItem, index)
+  return integrationOfBase(projectRoot, workItemBaseOf(projectRoot, config, workItem, index))
+}
+
+// Same, from a base already computed by workItemBaseOf (which also carries its warning).
+export function integrationOfBase(projectRoot, base) {
   return base.epic ? { branch: base.branch, ...integrationRefs(projectRoot, base.branch) } : null
 }
 
@@ -94,7 +98,7 @@ export function netDiffOf(projectRoot, config, workItem, index = null) {
   try {
     const ref = baseRefOf(projectRoot, integrationBranchOf(projectRoot, config, workItem, index))
     if (!ref) {
-      return { error: 'base introuvable (ni origin/HEAD, ni origin/main, ni origin/master, ni main, ni master).' }
+      return { error: `base introuvable (ni ${BASE_REF_CANDIDATE_NAMES.join(', ni ')}).` }
     }
     const base = git(projectRoot, ['merge-base', ref, 'HEAD'])
     const head = git(projectRoot, ['rev-parse', 'HEAD'])
