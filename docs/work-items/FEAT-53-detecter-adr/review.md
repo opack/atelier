@@ -312,7 +312,7 @@ Idées du reviewer : `nextAdrNumber` sur une ligne longue ; les deux lots du niv
 |---|---|---|
 | RD37. README : refus de la garde, signal de fin de tour, préfixes AB/AD et refus de la clôture muets sur les ADR | README.md | corrigé (e8acacf) |
 | RD38. Le rendu de `adrDir` dans la section Process n'est dit ni par /atelier:init ni par le site (tranche 9 planifiée avant) | plugins/atelier/skills/init/SKILL.md | corrigé (e6a1cb5 ; site en tranche 9, voir decisions.md) |
-| RD39. Un `adrDir` (comme un `workItemsDir`) à `/` final n'est pas normalisé : la garde des ADR ne reconnaît plus rien | plugins/atelier/lib/cli/common.mjs | reporté (suite au bilan : normaliser les dossiers de la configuration dans `loadConfig` ; mention « sans `/` final » sur la page de configuration du site en tranche 9) (Didier, 2026-12-03) |
+| RD39. Un `adrDir` (comme un `workItemsDir`) à `/` final n'est pas normalisé : la garde des ADR ne reconnaît plus rien | plugins/atelier/lib/cli/common.mjs | reporté (suite au bilan : normaliser les dossiers de la configuration dans `loadConfig` ; mention « sans `/` final » ajoutée à la page de configuration du site, `site/reference/configuration.md`) (Didier, 2026-12-03) |
 
 - Bilan de la revue : aucun bloquant ; ajout du rendu d'`adrDir` et section Process de CLAUDE.md validés par le reviewer ; RD37, RD38 corrigés et RD39 reporté sur l'accord de Didier.
 
@@ -449,3 +449,22 @@ Idées du reviewer : `nextAdrNumber` sur une ligne longue ; les deux lots du niv
 | RD61. Essais d'AC-14 et AC-15 prévus en tranche 11, sans trace | docs/work-items/FEAT-53-detecter-adr/plan.md | reporté (tranche 11) : AC-14 consigné dans decisions.md (AB5, AB9) ; essai d'AC-15 à mener par Didier avec `claude --plugin-dir ./plugins/atelier` |
 
 - Idées : 160e59c regroupe le test de RD51 et la version sous `chore(release)` ; l'ADR 0016, réécrit dans FEAT-53, ne cite que FEAT-52 en origine (conforme à AC-18).
+
+## Revue 2 : tranche 11 : 2026-12-08
+- Commit revu : a441e88
+- Base : fc8aa84 (slice_base)
+- Corrections depuis la revue 1 : 96dc54f, e8b764f, f7de992, 72578d9, 89c87e1
+
+### Bloquant
+| Point | Fichier | Traitement |
+|---|---|---|
+| Aucun | | |
+
+### À discuter
+| Point | Fichier | Traitement |
+|---|---|---|
+| RD62. La spec signée d'EPIC-73, arrivée par la fusion de main, suit l'ancien modèle des ADR (ADR 0018 cité pour le format des commits, ADR qui « précise » 0001, `decisionsDir`) | docs/work-items/EPIC-73-tableau-de-bord-chantiers/spec.md | reporté : suite du bilan, élargie (decisions.md) ; fils d'EPIC-73 à prévenir |
+| RD63. Le fichier de tests de RD58 recopie GIT_ENV et porte à tort l'étiquette AC-20 | plugins/atelier/test/commit-docs-moved.test.mjs | corrigé (6890659) |
+
+- Bilan : RB4, RB5, RD58, RD60 vérifiés corrigés ; RD61 gardé « reporté (tranche 11) » comme verrou de clôture tant que l'essai d'AC-15 n'est pas fait.
+- Idées : cellule de RD39 reformulée pour ne plus être lue comme un report vers une tranche ; l'expression qui détecte ces reports est trop large (suite possible) ; `write-guard-companion.test.mjs` utilise `docs/decisions/…` comme chemin libre, correct mais trompeur.

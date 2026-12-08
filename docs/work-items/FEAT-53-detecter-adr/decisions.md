@@ -288,3 +288,8 @@ Une décision qui dépasse le chantier (choix de lib, convention, architecture) 
 - RD61 : essai d'AC-14 tenu par les relectures réelles de cette tranche : AB5 (manque du code écrit comme règle dans l'ADR 0016) et AB9 (contenu de chantier dans l'ADR 0017), signalés bloquants par le spec-critic en mode ADR, avec le plugin de la branche. L'essai d'AC-15 reste à mener par Didier dans une session `claude --plugin-dir ./plugins/atelier` avant la revue du chantier.
 - Suite au bilan : la spec signée d'EPIC-73 (venue de `main` à la fusion) cite `decisionsDir` dans son AC-11, clé remplacée par `adrDir` (ADR 0015) ; à amender dans EPIC-73.
 - RD58 : les tests vivent dans `commit-docs-moved.test.mjs`, car `commit-docs.test.mjs` aurait dépassé 400 lignes ; écarté : déplacer des tests existants.
+
+## 2026-12-08 : revue 2 de la tranche 11 (RD62, RD63)
+- RD62 : la suite EPIC-73 est élargie : sa spec signée (venue de main) cite `decisionsDir` (AC-11), l'ADR 0018 pour le format des commits de documents en compagnon (devenu l'ADR 0022), et prévoit un ADR qui « précise » l'ADR 0001, ce que l'ADR 0014 interdit (un remplacement réénonce la règle). Ses enfants partent de main, où les ADR sont encore dans `docs/decisions` : ils doivent attendre la fusion de FEAT-53 et créer leurs ADR par `atelier adr new`, sinon un numéro en double (0019 et suivants) n'apparaît qu'à la fusion.
+- RD63 : `commit-docs-moved.test.mjs` importe `GIT_ENV` de `helpers-companion.mjs` et ne porte plus l'étiquette AC-20.
+- Suite possible : l'expression qui détecte un report vers une tranche dans `review.md` lit toute parenthèse finissant par « tranche N » (cellule de RD39, reformulée).
