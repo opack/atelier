@@ -164,6 +164,25 @@ describe('atelier list --ready on the reference branch', () => {
     })
   }
 
+  it('origin/HEAD vers origin/develop, origin/main en retard : la cible d’origin/HEAD est lue [FEAT-86 AC-6]', () => {
+    const directory = makeRepository('main')
+    writeWorkItem(directory, { id: 'FIX-10', status: 'draft' })
+    writeWorkItem(directory, { id: 'FEAT-3', status: 'draft', relations: { rel_depends_on: 'FIX-10' } })
+    commitAll(directory)
+    addOrigin(directory)
+    git(directory, 'switch', '-q', '-c', 'develop')
+    writeWorkItem(directory, { id: 'FIX-10', status: 'done', relations: { branch: '' } })
+    commitAll(directory, 'docs(work-items): FIX-10 done')
+    git(directory, 'push', '-q', 'origin', 'develop')
+    git(directory, 'switch', '-q', 'main')
+    git(directory, 'branch', '-q', '-D', 'develop')
+    git(directory, 'remote', 'set-head', 'origin', 'develop')
+
+    const result = ready(directory)
+    assert.ok(ids(result.ready).includes('FEAT-3'), JSON.stringify(result))
+    assert.ok(!ids(result.blocked).includes('FEAT-3'), JSON.stringify(result))
+  })
+
   it('branche de référence introuvable : message sur la sortie d’erreur, aucun chantier jugé, avertissement no-reference-branch, code 0 [FEAT-86 AC-7]', () => {
     const directory = makeRepository('trunk')
     writeWorkItem(directory, { id: 'FEAT-3', status: 'draft' })
