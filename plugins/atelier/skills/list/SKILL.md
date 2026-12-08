@@ -1,6 +1,6 @@
 ---
-description: Liste les chantiers du projet (arbre courant et autres branches) avec leur statut et leur étape, filtrés selon une demande en langage naturel.
-argument-hint: "[demande : « les FIX en cours », « les enfants d'EPIC-17 », « tout, triés par statut »…]"
+description: Liste les chantiers du projet (arbre courant et autres branches) avec leur statut et leur étape, filtrés selon une demande en langage naturel, ou prêts, bloqués et quoi prendre ensuite.
+argument-hint: "[demande : « les FIX en cours », « les enfants d'EPIC-17 », « tout, triés par statut », « prêts, bloqués, quoi prendre ensuite »…]"
 ---
 
 # Lister les chantiers
@@ -25,6 +25,7 @@ Traduis la demande en arguments de `atelier list` :
 | `--parent <ID>` | enfants d'un EPIC (ou d'un parent) |
 | `--all` | ajoute les chantiers clos (`done`, `abandoned`) |
 | `--sort id\|status\|type` | tri (par défaut : numéro) |
+| `--ready` | chantiers non commencés prêts ou bloqués, avec les causes ; seul, avec au plus `--json` |
 
 Sans `--status` ni `--all`, seuls les chantiers ouverts sont listés. Exemples :
 
