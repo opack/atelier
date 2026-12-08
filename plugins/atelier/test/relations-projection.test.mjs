@@ -4,6 +4,7 @@ import { writeFileSync } from 'node:fs'
 import { dirname, join } from 'node:path'
 import { DEFAULT_CONFIG } from '../lib/common.mjs'
 import { buildWorkItemIndex, childrenOf, describeRelation, projectIndex, relationCloseProblems, statusHere } from '../lib/relations.mjs'
+import { knownLinks } from '../lib/relations.mjs'
 import { readWorkItemIndex, workItemIndex } from '../lib/cli/relations.mjs'
 import { commit, git, makeRepository, writeWorkItem } from './helpers.mjs'
 
@@ -191,5 +192,29 @@ describe('committed version of the current branch read from git', () => {
 
     const { index } = readWorkItemIndex(directory, { ...DEFAULT_CONFIG, workItemsDir: 'docs/work-items' })
     assert.deepEqual(branchesOf(projectIndex(index, { ref: 'main', currentBranch: CURRENT }).get('FEAT-1')), [`${CURRENT} done`])
+  })
+})
+
+describe('inputs of projectIndex and knownLinks', () => {
+  it('index sans versions de HEAD (copie, filtre) : projectIndex et knownLinks lèvent une erreur claire [FEAT-86 AC-17]', () => {
+    const copy = new Map(indexOf({ branches: { main: [header('FEAT-1', 'done')] } }))
+    assert.throws(() => projectIndex(copy, { ref: 'main', currentBranch: CURRENT }), /buildWorkItemIndex/)
+    assert.throws(() => knownLinks(copy, 'FEAT-1', 'dependsOn'), /buildWorkItemIndex/)
+  })
+
+  it('sans branche courante (branche sans commit) : projectIndex lève une erreur claire au lieu de ranger le disque sous un nom vide', () => {
+    const index = indexOf({ disk: [header('FEAT-2', 'draft')], branches: { main: [] } })
+    assert.throws(() => projectIndex(index, { ref: 'main', currentBranch: null }), /branche courante/)
+  })
+
+  it('knownLinks : union des liens de toutes les versions, celle commitée sur la branche courante comprise, même seule [FEAT-86 AC-1]', () => {
+    const index = indexOf({
+      disk: [header('FEAT-60', 'draft')],
+      head: [header('FEAT-60', 'draft', { rel_depends_on: 'FIX-61' }), header('FEAT-62', 'draft', { rel_parent: 'EPIC-63' })],
+      branches: { main: [header('FEAT-60', 'draft', { rel_depends_on: 'FIX-64' })] },
+    })
+    assert.deepEqual(knownLinks(index, 'FEAT-60', 'dependsOn').sort(), ['FIX-61', 'FIX-64'])
+    assert.deepEqual(knownLinks(index, 'FEAT-62', 'parent'), ['EPIC-63'])
+    assert.deepEqual(knownLinks(index, 'TEC-99', 'dependsOn'), [])
   })
 })
