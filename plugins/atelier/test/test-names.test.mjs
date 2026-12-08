@@ -149,7 +149,11 @@ describe('lecture des déclarations de test', () => {
   it('une référence à describe, it ou test hors d’un appel, d’un membre ou d’un import (alias, déstructuration, accès calculé) rend le fichier illisible [TEC-95 AC-2]', () => {
     assert.deepEqual(reasons("const check = it\ncheck('cas', () => {})\n"), ['alias'])
     assert.deepEqual(reasons("import test from 'node:test'\nconst { it: check } = test\ncheck('cas', () => {})\n"), ['alias'])
-    const cases = ["it['only']('cas', () => {})\n", "it?.('cas', () => {})\n", ";(0, it)('cas', () => {})\n", "const cases = [describe, test]\n"]
+    assert.deepEqual(reasons("const check = it.only\ncheck('cas', () => {})\n"), ['alias'])
+    const cases = [
+      "it['only']('cas', () => {})\n", "it?.('cas', () => {})\n", ";(0, it)('cas', () => {})\n", "const cases = [describe, test]\n",
+      "test.skip.call(null, 'cas', () => {})\n", "const cases = [it.skip, it.todo]\n",
+    ]
     for (const source of cases) assert.ok(reasons(source).length > 0, source)
     assert.deepEqual(reasons("import { describe, it } from 'node:test'\nfunction test() {}\ndescribe('groupe', () => {\n  it('cas', () => {})\n})\n"), [])
   })
@@ -199,6 +203,7 @@ describe('lecture des déclarations des fichiers de test du dépôt', () => {
         'named-shorthands.mjs': "import { skip, todo } from 'node:test'\nskip('par skip', () => {})\ntodo('par todo')\n",
         'dynamic-import.mjs': "const { it } = await import('node:test')\nit('par import()', () => {})\n",
         'default-destructured.mjs': "import test from 'node:test'\nconst { it: check } = test\ncheck('par déstructuration', () => {})\n",
+        'modifier-alias.mjs': "import { it } from 'node:test'\nconst check = it.only\ncheck('par alias de modificateur', () => {})\n",
         'computed-member.mjs': "import { it } from 'node:test'\nit['only']('par accès calculé', () => {})\n",
       }
       const files = Object.entries(fixtures).map(([name, source]) => {
