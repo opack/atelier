@@ -57,3 +57,38 @@ Idée du reviewer, non traitée : un code en ligne à doubles backticks inverse 
 | Aucun | | |
 
 - Bilan de la revue : RD3 réglé (403 citations identiques sur tout le corpus, blocs équilibrés, cas construit discriminant dans les deux sens). Aucun point nouveau.
+
+## Revue 1 : tranche 2 : 2026-12-08
+- Commit revu : 61713f8
+- Base : b05e817 (`slice_base`)
+
+### Bloquant
+| Point | Fichier | Traitement |
+|---|---|---|
+| Aucun | | |
+
+### À discuter
+| Point | Fichier | Traitement |
+|---|---|---|
+| RD4. Lecture des liens gardée par un seul compte (> 50, une ancre) : perte de la lecture de `config.mjs` ou du frontmatter de `index.md`, ou forme de lien toujours valide, sans signal ; ancre explicite dans le décompte des doublons fixée par aucun cas | `plugins/atelier/test/docs-contracts.test.mjs:248` | corrigé (a893e44) |
+| RD5. `slugify` infidèle à VitePress : barre oblique inverse absente de la classe de caractères ; commentaire attribuant le suffixe `-1` à `slugify` | `plugins/atelier/test/docs-contracts.test.mjs:70` | corrigé (a893e44) |
+| RD6. `findPage` ne vérifie la casse que du nom de fichier (`../Cycle/revue` passe sous Windows), accepte une cible hors du site, et une ancre mal encodée lève une `URIError` sans nommer la source | `plugins/atelier/test/docs-contracts.test.mjs:103` | corrigé (a893e44) : casse de chaque segment et repli sur le fragment brut ; cible hors du site non traitée, limite acceptée par l'utilisateur (aucun cas réel, le build VitePress la refuse) |
+
+- Bilan de la revue : aucun bloquant ; `slugify` relu contre la source de VitePress 1.6.4 et comparaison au build refaite (33 pages, 235 ancres, 0 écart) ; 181 liens lus, toutes les formes de la spec présentes ; sabotages de l'AC-6 refaits en mémoire. RD4, RD5, RD6 : correction décidée par l'utilisateur.
+
+## Revue 2 : tranche 2 : 2026-12-08
+- Commit revu : a893e44
+- Base : b05e817 (`slice_base`)
+- Corrections depuis la revue 1 : a893e44
+
+### Bloquant
+| Point | Fichier | Traitement |
+|---|---|---|
+| Aucun | | |
+
+### À discuter
+| Point | Fichier | Traitement |
+|---|---|---|
+| RD7. Assertion `slugify('C:\x y')` en double dans le test de résolution des liens (déjà fixée par le test des ancres) ; commentaire de `slugify` mal ponctué | `plugins/atelier/test/docs-contracts.test.mjs:265` | exception acceptée (Opack, 2026-12-08) : doublon inoffensif, une revue de plus pour une ligne de propreté ne vaut pas son coût |
+
+- Bilan de la revue : RD4, RD5, RD6 réglés (gardes par source effectives : 37 liens de `config.mjs`, 2 du frontmatter, 64 liens d'ancre ; `slugify` identique à `rSpecial` de VitePress, comparaison au build refaite : 0 écart sur 235 titres ; casse par segment et repli du décodage distingués). Aucune régression.
