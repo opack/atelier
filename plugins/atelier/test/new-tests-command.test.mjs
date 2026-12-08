@@ -154,6 +154,27 @@ describe('point de départ impossible à établir', () => {
     assert.equal(result.status, 0, result.stderr)
     assert.deepEqual(result.json.testsStart, { commit: testsCommit, origin: 'reopening' })
   })
+
+  it('HEAD sans ancêtre commun avec la branche par défaut : erreur merge-base-missing qui nomme la base [TEC-95 AC-1]', () => {
+    const directory = makeRepository('main')
+    git(directory, 'switch', '-q', '--orphan', 'feat/FEAT-20-x')
+    commitFiles(directory, { '.claude/atelier.json': JSON.stringify({ workItemsDir: 'docs/work-items' }) }, 'chore: init')
+    writeWorkItem(directory, { id: 'FEAT-20', tdd: 'yes', files: { 'plan.md': planOf([1, 2]) } })
+    git(directory, 'add', '-A')
+    commit(directory, 'docs(work-items): [FEAT-20] spec')
+    pointTo(directory, 'FEAT-20')
+    refused(directory, 'merge-base-missing')
+    assert.match(newTestsCommand(directory).json.error.message, /main/)
+  })
+
+  it('parent EPIC introuvable : la base retombe sur la branche par défaut, avec un avertissement dans la sortie [TEC-95 AC-1]', () => {
+    const { directory, mainHead } = withSliceOne()
+    rewriteSpec(directory, { header: { rel_parent: 'EPIC-9' } })
+    const output = started(directory)
+    assert.deepEqual(output.testsStart, { commit: mainHead, origin: 'merge-base' })
+    assert.match(output.warning ?? '', /EPIC-9/)
+    assert.equal(started(withSliceOne().directory).warning ?? null, null)
+  })
 })
 
 describe('point de départ d’un enfant d’EPIC à branche d’intégration', () => {
