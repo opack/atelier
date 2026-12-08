@@ -11,6 +11,9 @@ signed_at: 2026-12-08
 rel_parent: EPIC-55
 rel_origin: FIX-42/F4, FEAT-47/F2
 slice_tdd: no
+slice: 2
+slice_base: b05e8174da523660aa3fcc463aada7e7e97214f4
+tests_commit: 
 ---
 
 # TEC-76 Contrats entre textes et CLI

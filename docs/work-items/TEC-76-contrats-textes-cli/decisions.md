@@ -29,3 +29,8 @@
 - Contexte : l'extracteur doit savoir si une ligne est dans un bloc de code ; les textes n'utilisent que des blocs entourés de ``` ou ~~~.
 - Écarté : traiter aussi les blocs indentés de quatre espaces, parce qu'aucun texte n'en contient et que ce serait du code sans cas réel (ADR 0011).
 - Conséquence : un bloc indenté apparu plus tard ne serait pas lu par le contrat 1 ; à ajouter s'il en apparaît.
+
+## 2026-12-08 : RD1, règle des blocs de code recopiée dans le test
+- Contexte : le contrat 1 doit repérer les blocs de code selon la règle CommonMark (même caractère, longueur au moins égale) ; `scanVisibleLines` de `lib/common.mjs` l'applique mais n'est pas exporté, et `visibleLines` efface les commentaires HTML que le contrat 1 doit lire.
+- Écarté : exporter `scanVisibleLines` ou ajouter une option à `visibleLines`, parce que la spec ne change que l'export de la table des commandes dans le plugin.
+- Conséquence : la règle est recopiée en quelques lignes dans `docs-contracts.test.mjs` et fixée par un cas construit (bloc imbriqué, CRLF).
