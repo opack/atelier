@@ -35,13 +35,16 @@ function citingFiles() {
 // The `atelier <name>` citations at the start of an inline code or of a line of a code block.
 function commandCitations(text) {
   const citations = []
-  let inFence = false
+  let fence = null
   text.split(/\r?\n/).forEach((line, index) => {
     const candidates = []
-    if (/^\s*(```|~~~)/.test(line)) {
-      inFence = !inFence
-    } else if (inFence) {
-      candidates.push(line)
+    // CommonMark fences: closed only by the same character, at least as long, nothing but spaces after.
+    const marker = /^ {0,3}(`{3,}|~{3,})/.exec(line)?.[1]
+    if (fence) {
+      if (marker && marker[0] === fence[0] && marker.length >= fence.length && !line.trim().slice(marker.length).trim()) fence = null
+      else candidates.push(line)
+    } else if (marker) {
+      fence = marker
     } else {
       line.split('`').forEach((segment, position) => position % 2 === 1 && candidates.push(segment))
     }
@@ -59,6 +62,28 @@ function variableCitations(text) {
 }
 
 describe('contracts between texts and the CLI', () => {
+  test('the extractor reads commands in code only, with CommonMark fences [TEC-76 AC-1]', () => {
+    const lines = [
+      'Lancer `atelier status` pour voir.',
+      '```sh',
+      '  atelier checks',
+      '```',
+      'Un `atelier <ID>` et un `atelier · x`.',
+      'atelier ne fait rien ici.',
+      '````md',
+      '```',
+      'atelier review',
+      '````',
+      'atelier propose autre chose.'
+    ]
+    const text = lines.join('\r\n')
+    assert.deepEqual(commandCitations(text), [
+      { line: 1, name: 'status' },
+      { line: 3, name: 'checks' },
+      { line: 9, name: 'review' }
+    ])
+  })
+
   test('every cited atelier command and ${user_config.x} variable exists [TEC-76 AC-1]', () => {
     let commandCount = 0
     let variableCount = 0
