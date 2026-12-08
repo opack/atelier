@@ -172,3 +172,22 @@ Traitement d'un point, la cellule commence par l'un de ces mots-clés : corrigé
 | RD21. `decisions.md` cite « § Livrables », absent de la spec ; `plan.md` annonce encore `docs/decisions/` | `decisions.md:194`, `plan.md:24` | corrigé (fc408a2) |
 
 - Bilan de la revue : code de la tranche juste (AC-9 à AC-12 couverts par des tests discriminants, OD15 soldé, fusion de `main` bien résolue) ; points sur l'ADR 0024 (AC-19) et la documentation (AC-18).
+
+## Revue 2 : tranche 5 : 2026-12-08
+- Commit revu : 1d6a689
+- Base : f938722
+- Corrections depuis la revue 1 : fc408a2, 7e3d388
+
+### Bloquant
+| Point | Fichier | Traitement |
+|---|---|---|
+| Aucun | | |
+
+### À discuter
+| Point | Fichier | Traitement |
+|---|---|---|
+| RD22. ADR 0024 : formulation affaiblie par fc408a2 (« premier » EPIC ancêtre perdu, règle de coût sans « doit », titre sans « ou de référence ») | `adr/0024-…md:1,14,19` | corrigé (70f09a0) : premier EPIC ancêtre (le plus proche), coût en « doit rester », titre complété ; chantiers d'origine FEAT-4 et FEAT-86 |
+| RD23. Référence de `--ready` : cas du compagnon rangé dans la définition de la branche de référence, ambigu pour un enfant d'EPIC à branche d'intégration | `site/reference/commandes.md:36` | corrigé (4086add) : en compagnon, toutes les dépendances jugées dans l'arbre commité de sa branche courante, sans branche d'intégration |
+
+- Bilan de la revue : corrections de la revue 1 vérifiées (RB1, RD15 à RD19, RD21 réglés ; RD20 en exception acceptée) ; seuls des documents ont changé depuis la revue 1.
+- Idée non retenue : citer `no-reference-branch` dans la liste des avertissements de la skill `list`, déjà couverte par la consigne générale.
