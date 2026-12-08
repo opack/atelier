@@ -19,3 +19,13 @@
 - Contexte : le plan d'EPIC-55 envisageait une tranche TDD sur les ancres.
 - Écarté : TDD sur `slugify`, parce que la spec le place dans `test/docs-contracts.test.mjs`, chemin protégé par le gel des tests : il ne pourrait pas être écrit après le gel.
 - Conséquence : `slugify` vérifié par ses cas propres, le sabotage (AC-6) et la comparaison au build.
+
+## 2026-12-08 : tranche 1, contrôle des branches ouvertes et fusion de `main`
+- Contexte : `main` avait reçu FEAT-74 (`plugin.json`, `configuration.md`, `agent-settings*.test.mjs`, skills) ; `git diff origin/main...<branche>` sur `lib/cli.mjs`, les six fichiers de tests visés, `review.test.mjs` et `docs-contracts.test.mjs` : seule `feat/FEAT-53-detecter-adr` en touche (`lib/cli.mjs`, `docs-process.test.mjs`), comme prévu par la spec.
+- Écarté : écrire les contrats 1 et 4 sur la base antérieure à FEAT-74, parce qu'ils vérifieraient des textes déjà dépassés.
+- Conséquence : `main` fusionnée dans la branche avant la tranche (1133 tests verts) ; `docs-process.test.mjs` reste traité en dernier (tranche 5).
+
+## 2026-12-08 : contrat 1, blocs de code repérés par leurs seules lignes de clôture
+- Contexte : l'extracteur doit savoir si une ligne est dans un bloc de code ; les textes n'utilisent que des blocs entourés de ``` ou ~~~.
+- Écarté : traiter aussi les blocs indentés de quatre espaces, parce qu'aucun texte n'en contient et que ce serait du code sans cas réel (ADR 0011).
+- Conséquence : un bloc indenté apparu plus tard ne serait pas lu par le contrat 1 ; à ajouter s'il en apparaît.
