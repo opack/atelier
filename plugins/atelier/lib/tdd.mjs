@@ -89,8 +89,7 @@ export function refreezeTestsEntry(date, commit) {
 }
 
 // Whether freezing the tests now is a refreeze: the last "tests rouverts" entry comes after the
-// last "tests regelés" entry (or there is none). Position decides, not dates. The pre-0.2.0
-// format (`tests rouverts : <raison>`) starts the same way.
+// last "tests regelés" entry (or there is none). Position decides, not dates.
 export function isRefreeze(entries) {
   const lastIndexOf = (label) => entries.findLastIndex((entry) => entry.replace(ENTRY_START, '').startsWith(label))
   const lastReopen = lastIndexOf(VOCABULARY.amendmentEntries.reopened)
@@ -246,7 +245,7 @@ export function freezeTestsRefusal({ workItem, sliceBaseIsAncestor, removedTestF
 // work item of the slice cycle also writes `slice: 1`.
 export function freezeTestsValues(workItem, commit) {
   const { model } = sliceState(workItem)
-  const firstOfCycle = ['single', 'sliced'].includes(model) && !String(workItem.spec.data.slice ?? '').trim()
+  const firstOfCycle = model !== 'none' && !String(workItem.spec.data.slice ?? '').trim()
   return { tests_commit: commit, ...(firstOfCycle ? { slice: '1' } : {}) }
 }
 
