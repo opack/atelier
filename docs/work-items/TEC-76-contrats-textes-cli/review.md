@@ -197,3 +197,38 @@ Idée du reviewer, non traitée : un code en ligne à doubles backticks inverse 
 | RD19. Test du format F1 : présence vérifiée par `readFollowUpsSection`, découpage par `heading()` plus strict : un titre sans numéro casse sur un `TypeError` au lieu du message | `plugins/atelier/test/docs-follow-ups.test.mjs:28` | exception acceptée (utilisateur, 2026-12-08) : verdict du relecteur suivi, échec immédiat et bruyant, seul le diagnostic est moins clair ; une revue de plus pour une ligne n'en vaut pas le coût |
 
 - Bilan de la revue : RD16, RD17, RD18 réglés sans régression ; 18 tests verts sur les deux fichiers.
+
+## Revue 1 : chantier : 2026-12-09
+- Commit revu : 81347d0
+- Base : a0080ad (`git merge-base HEAD main`)
+
+### Bloquant
+| Point | Fichier | Traitement |
+|---|---|---|
+| Aucun | | |
+
+### À discuter
+| Point | Fichier | Traitement |
+|---|---|---|
+| RD20. Sabotages de l'AC-6 sur les contrats 1 et 4 non consignés (seulement simulés en revue) | `docs/work-items/TEC-76-contrats-textes-cli/decisions.md` | corrigé (4e917cd) : trois sabotages refaits sur la branche, messages d'échec au journal |
+| RD21. Cas douteux des tranches 4 et 5 gardés sans leur raison (AC-5), littéral `baseBranch` inexpliqué | `docs/work-items/TEC-76-contrats-textes-cli/decisions.md` | corrigé (4e917cd) : une raison par cas au journal, littéral de `baseBranch` justifié |
+
+- Bilan de la revue : aucun bloquant ; AC-1 à AC-4 et AC-7 tenus, AC-5 et AC-6 tenus sur le code, preuves manquantes au journal (RD20, RD21) ; aucun ADR fusionné sur main depuis la base. RD20, RD21 : correction décidée par l'utilisateur.
+- Idées non retenues : utilitaire partagé de lecture des fichiers et de parcours récursif dans `helpers.mjs` ; forme inégale des assertions du contrat 3 ; `test(` anglais de `docs-contracts.test.mjs` ; « Dette et suites » encore détecté par `lib/follow-ups.mjs:245` (suite à proposer au bilan) ; limite `@include` du contrat 2 (`plan.md`) à reporter au bilan ; `npm run version:patch` avant la fusion.
+
+## Revue 2 : chantier : 2026-12-09
+- Commit revu : 4e917cd
+- Base : a0080ad (`git merge-base HEAD main`)
+- Corrections depuis la revue 1 : 4e917cd
+
+### Bloquant
+| Point | Fichier | Traitement |
+|---|---|---|
+| Aucun | | |
+
+### À discuter
+| Point | Fichier | Traitement |
+|---|---|---|
+| Aucun | | |
+
+- Bilan de la revue : RD20 et RD21 réglés (messages des sabotages conformes au code du test, raisons des cas douteux conformes au code) ; journal seul, aucune régression possible.
