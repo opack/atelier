@@ -11,7 +11,7 @@ signed_at: 2026-12-07
 rel_parent: EPIC-61
 rel_depends_on: FEAT-74
 slice_tdd: yes
-tests_commit: 
+tests_commit: 8fbe49b
 slice: 4
 slice_base: d91b47c8524ec565957a33fc04c7e4fd678ebef2
 ---
@@ -99,3 +99,4 @@ Format : - AC-1 : Étant donné …, quand …, alors … -->
 - 2026-12-08 : tests rouverts (gel quitté : ffd233a) : OD14 et OD16 du contrôle de surapprentissage de la tranche 3 : réouverture en cours sans hash « gel quitté » lisible en erreur start-missing, hash de réouverture non ancêtre de HEAD, réouverture en tranche 1 sans slice_base
 - 2026-12-08 : tests regelés : abe22b7
 - 2026-12-08 : tests rouverts (gel quitté : 14fd08a) : OD17 et OD18 du contrôle de surapprentissage de la tranche 4 : objet git manquant en erreur, message tiré du stderr de git, chemin accentué avec espace, fichier de test supprimé
+- 2026-12-08 : tests regelés : 8fbe49b
