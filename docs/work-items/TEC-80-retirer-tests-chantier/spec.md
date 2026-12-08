@@ -3,7 +3,7 @@ id: TEC-80
 type: TEC
 title: Retirer les tests de chantier restants
 status: draft
-tdd:                 # yes | no : décision humaine, obligatoire avant signature
+tdd: no
 supervision: full    # full | light | minimal : vide = défaut du projet (full), fixé à la signature
 branch: tec/TEC-80-retirer-tests-chantier
 created_at: 2026-12-06
