@@ -468,3 +468,20 @@ Idées du reviewer : `nextAdrNumber` sur une ligne longue ; les deux lots du niv
 
 - Bilan : RB4, RB5, RD58, RD60 vérifiés corrigés ; RD61 gardé « reporté (tranche 11) » comme verrou de clôture tant que l'essai d'AC-15 n'est pas fait.
 - Idées : cellule de RD39 reformulée pour ne plus être lue comme un report vers une tranche ; l'expression qui détecte ces reports est trop large (suite possible) ; `write-guard-companion.test.mjs` utilise `docs/decisions/…` comme chemin libre, correct mais trompeur.
+
+## Revue 3 : tranche 11 : 2026-12-08
+- Commit revu : 4efcb75
+- Base : fc8aa84 (slice_base)
+- Corrections depuis la revue 2 : 6890659
+
+### Bloquant
+| Point | Fichier | Traitement |
+|---|---|---|
+| Aucun | | |
+
+### À discuter
+| Point | Fichier | Traitement |
+|---|---|---|
+| Aucun | | |
+
+- Bilan : RD63 vérifié corrigé ; RD62 en suite ; cellule de RD39 plus signalée par close-check ; RD61 reste le verrou de clôture (essai d'AC-15).
