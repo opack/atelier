@@ -61,13 +61,13 @@ function variableCitations(text) {
     [...line.matchAll(/\$\{user_config\.([A-Za-z0-9_]+)\}/g)].map((match) => ({ line: index + 1, name: match[1] })))
 }
 
-// VitePress 1.6 `slugify` (@mdit-vue/shared), then the suffix `-1`, `-2`… of a title already seen.
+// VitePress 1.6 `slugify` (@mdit-vue/shared), (the suffix `-1`, `-2`… of a title already seen is added by `anchorsOf`).
 function slugify(title) {
   return title
     .normalize('NFKD')
     .replace(/[\u0300-\u036F]/g, '')
     .replace(/[\u0000-\u001f]/g, '')
-    .replace(/[\s~`!@#$%^&*()\-_+=[\]{}|\;:"'“”‘’<>,.?/]+/g, '-')
+    .replace(/[\s~`!@#$%^&*()\-_+=[\]{}|\\;:"'“”‘’<>,.?/]+/g, '-')
     .replace(/-{2,}/g, '-')
     .replace(/^-+|-+$/g, '')
     .replace(/^(\d)/, '_$1')
@@ -99,18 +99,25 @@ function anchorsOf(text) {
 const siteRoot = join(repositoryRoot, 'site')
 const toPosix = (path) => path.split(sep).join('/')
 
-// The page (path relative to the site, with `.md`) a link target designates, looked up in the listing of its folder (case included).
+// The page (path relative to the site, with `.md`) a link target designates; each segment is looked up in the listing of its parent folder (case included).
 function findPage(route) {
-  const listed = (directory, name) => {
-    try {
-      return readdirSync(join(siteRoot, directory)).includes(name)
-    } catch {
-      return false
+  const exists = (candidate) => {
+    let directory = siteRoot
+    for (const segment of candidate.split('/').filter((name) => name && name !== '.')) {
+      if (segment !== '..') {
+        try {
+          if (!readdirSync(directory).includes(segment)) return false
+        } catch {
+          return false
+        }
+      }
+      directory = join(directory, segment)
     }
+    return true
   }
   const bare = route.replace(/\.md$/, '').replace(/\/$/, '')
   const candidates = route.endsWith('/') ? [`${bare}/index.md`] : [`${bare}.md`, `${bare}/index.md`]
-  return candidates.find((candidate) => listed(posix.dirname(candidate), posix.basename(candidate)))
+  return candidates.find(exists)
 }
 
 // The internal links of the site: [{ source, target }], source being a page path relative to the site.
@@ -143,7 +150,13 @@ function linkProblem({ source, target }, anchorsByPage) {
   }
   if (fragment === undefined || fragment === '') return null
   const anchors = anchorsByPage(page)
-  return anchors.includes(decodeURIComponent(fragment)) ? null : `${source}: link "${target}" leads to no heading of ${page}`
+  let heading = fragment
+  try {
+    heading = decodeURIComponent(fragment)
+  } catch {
+    // Badly encoded fragment: the raw text is looked up, and the link reported if it matches nothing.
+  }
+  return anchors.includes(heading) ? null : `${source}: link "${target}" leads to no heading of ${page}`
 }
 
 describe('contracts between texts and the CLI', () => {
@@ -217,6 +230,8 @@ describe('contracts between texts and the CLI', () => {
       '## Doublon',
       '## Doublon',
       '## Un titre {#mon-id}',
+      '## mon-id',
+      '## C:\\x y',
       '```md',
       '## Dans un bloc',
       '```',
@@ -234,8 +249,27 @@ describe('contracts between texts and the CLI', () => {
       'doublon-1',
       'doublon-2',
       'mon-id',
+      'mon-id-1',
+      'c-x-y',
       'voir-le-glossaire-et-fort'
     ])
+  })
+
+  test('links are resolved to pages and headings, case and bad encoding included [TEC-76 AC-2]', () => {
+    const anchorsByPage = (page) => (page === 'cycle/revue.md' ? ['avec-atelier'] : ['x'])
+    const problem = (target) => linkProblem({ source: 'cycle/tests.md', target }, anchorsByPage)
+    for (const target of ['./revue', '../cycle/revue', 'revue.md', '/cycle/revue', '/cycle/revue.md#avec-atelier', '#x', 'https://exemple.fr/a#b', '/cycle/revue#avec%2Datelier']) {
+      assert.equal(problem(target), null, target)
+    }
+    assert.equal(findPage('cycle/revue'), 'cycle/revue.md')
+    assert.equal(slugify('C:\\x y'), 'c-x-y')
+    assert.match(problem('./absente'), /leads to no page/)
+    assert.match(problem('/cycle/'), /leads to no page/)
+    assert.match(problem('../Cycle/revue'), /leads to no page/)
+    assert.match(problem('./Revue'), /leads to no page/)
+    assert.match(problem('/cycle/revue#absente'), /leads to no heading of cycle\/revue\.md/)
+    assert.match(problem('#y'), /leads to no heading of cycle\/tests\.md/)
+    assert.match(problem('#%E9'), /leads to no heading/)
   })
 
   test('every internal link of the site leads to an existing page and heading [TEC-76 AC-2]', () => {
@@ -245,7 +279,11 @@ describe('contracts between texts and the CLI', () => {
       return cache.get(page)
     }
     const links = siteLinks()
-    assert.ok(links.length > 50 && links.some(({ target }) => target.includes('#')), 'the extractor read too few links')
+    const count = (accept) => links.filter(accept).length
+    assert.ok(count(({ source }) => source === '.vitepress/config.mjs') > 0, 'no link read from config.mjs')
+    assert.ok(count(({ source, target }) => source === 'index.md' && target.startsWith('/')) > 0, 'no link read from the frontmatter of index.md')
+    assert.ok(count(({ target }) => target.includes('#')) > 5, 'too few anchor links read')
+    assert.ok(links.length > 50, 'the extractor read too few links')
     const problems = links.map((link) => linkProblem(link, anchorsByPage)).filter(Boolean)
     assert.deepEqual(problems, [])
   })
