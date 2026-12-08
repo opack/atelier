@@ -46,3 +46,35 @@ Une décision qui dépasse le chantier (choix de lib, convention, architecture) 
   - un fichier de `testPaths` qui n'est pas du JS (JSON, `.snap`), modifié, part en entier au relecteur : bruit accepté, côté sûr ;
   - « imbrication non établie » : tout bloc englobant une déclaration qui n'est pas le corps d'un `describe` (fonction, `for`, `if`) ;
   - sans chantier actif ni spec signée, la commande sort comme les autres (`requireActiveWorkItem`, texte, code 1), pas en JSON : la skill a déjà lu `atelier status`.
+
+## 2026-12-08 : tranche 1, test d'imbrication corrigé par réouverture
+- Contexte : le cas `if` du test d'imbrication s'appelait « sous condition », que le filtre `startsWith('dans ')` ne trouvait pas : test impossible à satisfaire.
+- Conséquence : tests rouverts, cas renommé « dans une condition », regel (eb86c87).
+
+## 2026-12-08 : `t-test` sur tout `.test('littéral'`, accolades non appariées en `unterminated`
+- Contexte : choix de l'implémentation de la lecture lexicale (tranche 1).
+- Écarté : limiter `t-test` au corps d'un `it` / `test`, plus précis mais plus complexe ; les faux positifs (`pattern.test('abc')`) mettent un fichier de plus à relire en entier, côté sûr.
+- Conséquence : un `{` ou un `}` sans sa paire rend le fichier illisible, comme un texte non refermé.
+
+## 2026-12-08 : OB1, les autres formes de `node:test` rendent le fichier illisible
+- Contexte : OB1 du contrôle de surapprentissage : `test.it`, `test.describe`, `skip` / `todo` / `only` importés, `require` et `import()` de `node:test` passaient sans motif, contre « jamais absent en silence » (AC-2). OD4 : aucun test ne les couvrait.
+- Conséquence : tests rouverts (oracle étendu à des fixtures écrites avec ces formes, regel 9a48789) ; motif `member` pour un membre de `describe` / `it` / `test` hors `only`, `skip`, `todo`, `each` ; `suite.` donne `suite` ; un import nommé de `node:test` hors d'une liste blanche (`describe`, `it`, `test`, hooks, `mock`, `assert`, `snapshot`, `run`) donne `renamed-import` ; `import('node:test')` toujours, `require('node:test')` sauf déstructuration sans renommage de noms de la liste blanche.
+- Écarté : une liste noire (`skip`, `todo`, `only`, `suite`), parce qu'un export inconnu ou futur passerait sans motif ; lire la déstructuration d'un `import()`, parce qu'elle est plus difficile à suivre après un `await`.
+- Limite : une variable locale nommée `test` suivie d'un `.` donne un faux `member` (côté sûr).
+
+## 2026-12-08 : limites connues de la lecture lexicale (OD1, OD2, OD3, alias)
+- OD1, écart avec la spec : AC-2 range `t.test` parmi les illisibles sans condition ; la lecture ne le signale qu'avec un premier argument littéral (`t.test(name, …)` à nom variable passe sans motif). Écarté : suivre le premier paramètre de la fonction passée à `it` / `test` (environ 10 lignes), parce que le cas n'existe pas dans le dépôt et que le `it` parent apparaît modifié dans le diff. À reprendre dans la comparaison d'AC-6.
+- OD2 : une regex après la `)` d'un `if` / `while` / `for` ou la `}` d'un bloc est lue comme une division ; deux regex à backtick ainsi placées peuvent masquer un test. Scénario jugé quasi inexistant ; limite écrite en commentaire dans le code.
+- OD3, écarté : une déclaration dans une branche de ternaire en corps de `describe` est établie ; le chemin existe dans la source, la comparaison de la tranche 2 n'est pas faussée.
+
+## 2026-12-08 : OD5, règles fermées plutôt qu'une liste de formes
+- Contexte : OD5 du deuxième contrôle de surapprentissage : la correction d'OB1 énumérait des chargeurs et des syntaxes ; `const { it: check } = test`, `it['only']`, `it?.(`, `(0, it)`, `process.getBuiltinModule('node:test')`, `module.require('node:test')` passaient encore sans motif.
+- Conséquence : tests rouverts et regelés (e6afba9) ; deux règles : toute référence nue à `describe` / `it` / `test` hors appel, membre, `function` ou clause d'import donne `alias` ; toute chaîne valant `node:test` hors d'un import ou d'un `require` déstructuré sûrs donne `renamed-import`. L'ancienne limite « alias local » disparaît.
+- Écarté : compléter la liste des formes, parce qu'elle resterait ouverte.
+- Limites : `alias` n'est émis qu'une fois par fichier (le motif décrit le fichier) ; une variable ou un paramètre local nommé `it`, `test` ou `describe` donne `alias`, et `const test = require('node:test')` donne `renamed-import` (faux positifs, côté sûr) ; une déclaration écrite dans le `${…}` d'un template reste invisible (idée du relecteur, cas quasi inexistant).
+
+## 2026-12-08 : OB2, modificateur sans appel ; fin des passages du contrôle de surapprentissage
+- Contexte : OB2 du troisième contrôle : `const check = it.only`, `test.skip.call(…)`, `[it.skip, it.todo]` passaient sans motif, la règle `alias` ne couvrant pas un modificateur sans appel derrière ; OD8 : aucun test ne le couvrait.
+- Conséquence : tests rouverts (cas ajoutés aux tests et à l'oracle) ; un modificateur non suivi de `(` donne `alias`. Plus de passage du contrôle de surapprentissage sur cette tranche : la lecture lexicale par fichier ne peut fermer toutes les formes (OD6, OD7), la revue de la tranche relit l'ensemble.
+- OD6, limite : un nom de module calculé (`require('node:' + 'test')`, `` import(`node:${''}test`) ``) n'est pas suivi. Écarté : signaler tout `require(` / `import(` à argument non littéral, pour les faux positifs sur des `import()` légitimes ; la forme ne s'écrit pas par hasard.
+- OD7, limite : un test déclaré par un autre module (`import { it as check } from './kit.mjs'`, enveloppe `itWith(…)` dans `helpers.mjs`) n'est pas vu ; le module intermédiaire n'est signalé que s'il est modifié. Écarté : suivre les imports locaux, qui fait sortir la lecture du cadre lexical par fichier. Cas le plus plausible des limites (factorisation d'utilitaires de test) : à reprendre dans la comparaison d'AC-6 et en revue du chantier.
