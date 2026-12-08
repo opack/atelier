@@ -1,4 +1,4 @@
-# 0024. Le statut d'un chantier se juge dans l'arbre courant, sauf pour la vue d'ensemble qui le juge dans la branche de base ou de référence ; ses liens dans toutes les branches
+# 0025. Le statut d'un chantier se juge dans l'arbre courant, sauf pour la vue d'ensemble qui le juge dans la branche de base ou de référence ; ses liens dans toutes les branches
 
 - Date :
 - Chantiers d'origine : FEAT-4, FEAT-86

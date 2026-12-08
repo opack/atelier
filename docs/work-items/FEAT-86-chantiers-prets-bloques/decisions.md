@@ -189,12 +189,16 @@ Une décision qui dépasse le chantier (choix de lib, convention, architecture) 
 - OD24, accepté : le test CLI d'un `epicPriority` invalide ne vérifie pas la valeur dans le message (le code l'affiche) ; test figé trop faible, signalé sans renforcement.
 - OD25, corrigé : `commandes.md` donne la règle exacte du rang ; `configuration.md` annonce « aucune » comme défaut d'`epicPriority`.
 
-## 2026-12-08 : l'ADR qui précise l'ADR 0001 est l'ADR 0024, qui le remplace (AC-19)
+## 2026-12-08 : l'ADR qui précise l'ADR 0001 est l'ADR 0025, qui le remplace (AC-19)
 - Contexte : `main` fusionné dans la branche (règle des ADR de l'ADR 0014, numérotation de l'ADR 0023) ; un ADR en vigueur ne se précise plus, il se remplace par un ADR qui réénonce toute la règle.
 - Écarté : un ADR dans `docs/decisions/` comme le prévoyait la spec (§3), dossier remplacé sur `main` par `docs/adr/` et l'état par l'emplacement ; un ADR qui ne dirait que la règle de la vue d'ensemble, parce qu'un changement partiel d'un ADR en vigueur est un nouvel ADR qui réénonce toute la règle (ADR 0014).
-- Conséquence : ADR 0024 proposé dans le dossier `adr/` du chantier, « Remplace : 0001 », à accepter par `/atelier:adr 0024` avant la clôture.
-- Portée : projet, ADR 0024
+- Conséquence : ADR 0025 (d'abord numéroté 0024) proposé dans le dossier `adr/` du chantier, « Remplace : 0001 », à accepter par `/atelier:adr 0025` avant la clôture.
+- Portée : projet, ADR 0025
 
 ## 2026-12-08 : revue du chantier (RD24, RD25)
 - RD24, exception acceptée par l'utilisateur : la règle « parent de la version montrée, sinon premier de l'union » est écrite deux fois dans `lib/ready.mjs` (base, l.118 ; rang, l.79), et la remontée du rang au-delà du premier niveau suit l'union, pas `headerOf` comme la base. Écarté : factoriser maintenant (environ 4 lignes, comportement inchangé), parce qu'il faudrait une relance complète pour un refactoring sans effet visible ; seul l'ordre d'affichage peut diverger, dans un cas rare. À reprendre si ces lignes sont touchées. La phrase d'OD23, qui disait la remontée « comme `baseOf` », est corrigée.
 - RD25, corrigé : OD5 renvoie au lot 3 (FEAT-88, suites), pas au lot 6. À la clôture, une suite pour FEAT-87 (lot 2) : extraire de `commandReady` (`lib/cli/ready.mjs`) une fonction qui rend le rapport sans rien afficher, et lire l'index par `readWorkItemIndex` pour avoir les `refs` ; pas maintenant, faute d'un second appelant.
+
+## 2026-12-08 : l'ADR proposé passe de 0024 à 0025
+- Contexte : `atelier adr accept 0024 --check` refuse, le numéro 0024 est déjà porté par l'ADR proposé de FEAT-87 (`0024-modele-vue-ensemble-contrat-versionne-en-codes.md`, autre branche) ; ADR 0023 : le plus grand numéro vu sur toutes les branches, plus un, jamais réutilisé.
+- Conséquence : l'ADR devient 0025 ; les points de revue qui citent l'ADR 0024 (review.md) désignent cet ADR sous son ancien numéro.

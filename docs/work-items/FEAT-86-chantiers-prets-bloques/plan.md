@@ -21,7 +21,7 @@ Trois couches (ADR 0002). **Index enrichi sans appel git de plus** : `workItemIn
 - `plugins/atelier/test/relations-projection.test.mjs`, `ready.test.mjs`, `ready-git.test.mjs`, `ready-integration.test.mjs`, `ready-companion.test.mjs` (nouveaux) ; réutiliser les helpers et montages existants (`integration-git.test.mjs`).
 - `plugins/atelier/skills/list/SKILL.md` : demandes « prêts / bloqués / quoi prendre ensuite », demande filtrée, ligne « par dépendance ».
 - `site/reference/commandes.md`, `site/reference/configuration.md` : `--ready`, causes, `wipLimit`, `epicPriority`.
-- `adr/0024-…md` du dossier du chantier (nouveau) : ADR proposé qui remplace l'ADR 0001, accepté par `/atelier:adr` (voir `decisions.md`).
+- `adr/0025-…md` du dossier du chantier (nouveau) : ADR proposé qui remplace l'ADR 0001, accepté par `/atelier:adr` (voir `decisions.md`).
 - Inchangés : `DEFAULT_CONFIG`, `VOCABULARY`, `FIXED_NAMES`.
 
 ## Tranches
