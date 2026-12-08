@@ -63,3 +63,8 @@ Une décision qui dépasse le chantier (choix de lib, convention, architecture) 
 - Contexte : le mode injecté écrit dans `site/public/atelier/`, la spec ne prévoit que `.atelier/`.
 - Écarté : un chemin fixe, parce qu'il interdit le mode injecté.
 - Conséquence : option posée au lot 2, utilisée par le workflow du lot 8.
+
+## 2026-12-08 : FEAT-100 s'insère après FEAT-86, avant les lots 5 et 6
+- Contexte : le nettoyage des branches locales (FEAT-100, `atelier branches`) a besoin de la règle de l'AC-12 et de la recherche du commit de fusion ; amendement du 2026-12-08. Le plan de l'EPIC reste tel quel, l'écart est noté ici.
+- Écarté : laisser FEAT-91 signaler sans supprimer, parce qu'après une fusion par squash l'utilisateur supprime à la main par `git branch -D`, sans aucune protection.
+- Conséquence : FEAT-100 dépend de FEAT-86 et avance en parallèle de FEAT-87 ; FEAT-90 (lot 5) réutilise sa recherche du commit de fusion au lieu de la créer ; FEAT-91 (lot 6) dépend de FEAT-89 et FEAT-100, applique la règle de FEAT-100 aux refs distantes (sans les exclusions propres au local) et affiche le verdict ; FEAT-93 dépend aussi de FEAT-100.

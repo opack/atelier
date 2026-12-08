@@ -16,18 +16,20 @@ Elle s’applique **avant chaque écriture par les outils d’édition** de Clau
 | 2 | **Fichier sensible** (`sensitivePaths`) | Toujours refusé, même en débrayage |
 | 3 | **État d’atelier** : `.atelier/**` | Refusé |
 |   | `.claude/atelier.json` | Création autorisée (c’est ce que fait `/atelier:init`), modification et suppression refusées : la configuration est modifiée par l’humain |
-| 4 | **En-tête de spec** : `status`, `signed_by`, `signed_at`, `done_at`, `tests_commit`, `reviewed_commit`, `reviewed_companion_commit`, `branch`, `slice`, `slice_base`, `slice_tdd`, `last_slice` | Ne changent que par la commande `atelier` |
+| 4 | **ADR figé** : fichier d’ADR (`NNNN-<slug>.md`) du dossier des ADR (`adrDir`, sous-dossiers compris, donc accepté ou remplacé) ou d’un `adr/rejected/` de chantier, existant ou non | Refusé, même en débrayage ; le message renvoie à `/atelier:adr` |
+|   | ADR proposé (dans `adr/` du chantier, hors `rejected/`) ; fichier qui n’est pas un ADR (`.gitkeep`) | Règles ordinaires : la suite du tableau s’applique |
+| 5 | **En-tête de spec** : `status`, `signed_by`, `signed_at`, `done_at`, `tests_commit`, `reviewed_commit`, `reviewed_companion_commit`, `branch`, `slice`, `slice_base`, `slice_tdd`, `last_slice` | Ne changent que par la commande `atelier` |
 |   | `tdd` | Libre en brouillon ; ensuite, seulement par `atelier set-tdd`, tracé en amendement |
 |   | `id`, `type` | Figés dès que la spec n’est plus en brouillon |
 |   | Réécriture complète d’une spec non brouillon (`abandoned` compris) | Refusée |
 |   | Corps ou autre champ d’en-tête d’une spec non brouillon | Refusés sans nouvelle entrée datée à la fin de « Amendements » ; entrées existantes intouchables ; une seule section (voir [Amender la spec](../cycle/amendement)) |
 |   | Édition de spec impossible à vérifier, version commitée illisible | Refusée |
-| 5 | **Chemins libres** (`freePaths`) | Autorisés |
-| 6 | **Débrayage actif** sur la branche | Autorisé |
-| 7 | **Sans chantier signé** : branche sans chantier (`main`, HEAD détachée), spec en brouillon, chantier clos (`done` ou `abandoned`) | Refusé. Un chantier clos rebloque le code : il faut en ouvrir un nouveau |
-| 8 | **TDD** (si la tranche en cours est en TDD : `slice_tdd`, sinon `tdd` du chantier) | Phase tests : seuls les fichiers de `testPaths`. Phase implémentation : ces fichiers sont refusés |
+| 6 | **Chemins libres** (`freePaths`) | Autorisés |
+| 7 | **Débrayage actif** sur la branche | Autorisé |
+| 8 | **Sans chantier signé** : branche sans chantier (`main`, HEAD détachée), spec en brouillon, chantier clos (`done` ou `abandoned`) | Refusé. Un chantier clos rebloque le code : il faut en ouvrir un nouveau |
+| 9 | **TDD** (si la tranche en cours est en TDD : `slice_tdd`, sinon `tdd` du chantier) | Phase tests : seuls les fichiers de `testPaths`. Phase implémentation : ces fichiers sont refusés |
 
-Avec un [compagnon](../projet/compagnon#au-quotidien), les fichiers du compagnon suivent les règles 2 à 4 (fichiers sensibles, `.claude/atelier.json` du compagnon, spec) et sont libres sinon. Le registre des compagnons est refusé (en session compagnon seulement, y compris quand le compagnon est inutilisable : voir les [limites](../projet/compagnon#limites)), et la création de `.claude/atelier.json` dans le projet l’est aussi.
+Avec un [compagnon](../projet/compagnon#au-quotidien), les fichiers du compagnon suivent les règles 2 à 5 (fichiers sensibles, `.claude/atelier.json` du compagnon, ADR figés, spec) et sont libres sinon. Le registre des compagnons est refusé (en session compagnon seulement, y compris quand le compagnon est inutilisable : voir les [limites](../projet/compagnon#limites)), et la création de `.claude/atelier.json` dans le projet l’est aussi.
 
 Une spec est « non brouillon » dès qu’elle ne l’est plus dans le fichier **ou** dans sa version commitée (`HEAD`). Le corps est comparé à la version commitée : on peut écrire l’entrée d’amendement, puis modifier la spec en plusieurs éditions.
 
@@ -39,11 +41,12 @@ En cas d’erreur (configuration illisible, par exemple), la garde **refuse** pl
 
 Il s’exécute quand l’agent s’apprête à rendre la main.
 
-1. **Phase tests (TDD)** : aucun contrôle, des tests rouges sont attendus.
-2. **Phase implémentation (TDD)** : si un test figé a été modifié depuis `tests_commit`, y compris par le shell ou par un commit, le tour est bloqué.
-3. **Code modifié sans chantier signé** : du code changé hors des chemins libres, sans débrayage (typiquement par le shell), bloque le tour **une fois** et l’agent doit vous le signaler. Un même état de l’arbre de travail n’est signalé qu’une fois.
-4. **Contrôles du projet** (`checks`) : lancés seulement si du code a changé hors des chemins libres, de `workItemsDir` et de `.atelier/`, **et** si cet état n’est pas déjà passé au vert (par ce hook, ou par `atelier checks`, `close-check` ou `set-status done`). Rouge : l’agent continue.
-5. **Anti-boucle** : si l’agent bute sans rien changer à l’arbre de travail depuis le blocage précédent, il est autorisé à s’arrêter, et l’échec vous est montré **une fois**. Les contrôles ne sont pas relancés sur un état connu comme rouge. Tant que l’agent fait progresser le code, il continue d’itérer.
+1. **ADR figé modifié** : une modification **non commitée** d’un ADR accepté, remplacé ou rejeté (ajout, changement, suppression, déplacement) bloque le tour **une fois par état de l’arbre de travail**, dans toutes les phases, avec ou sans chantier actif, débrayage compris. L’agent vous la signale s’il l’a faite par le shell, la commite si elle vient de `/atelier:adr`, et ne la défait jamais. Sur ce même état, la fin de tour suivante passe aux étapes ci-dessous.
+2. **Phase tests (TDD)** : aucun autre contrôle, des tests rouges sont attendus.
+3. **Phase implémentation (TDD)** : si un test figé a été modifié depuis `tests_commit`, y compris par le shell ou par un commit, le tour est bloqué.
+4. **Code modifié sans chantier signé** : du code changé hors des chemins libres, sans débrayage (typiquement par le shell), bloque le tour **une fois** et l’agent doit vous le signaler. Un même état de l’arbre de travail n’est signalé qu’une fois.
+5. **Contrôles du projet** (`checks`) : lancés seulement si du code a changé hors des chemins libres, de `workItemsDir` et de `.atelier/`, **et** si cet état n’est pas déjà passé au vert (par ce hook, ou par `atelier checks`, `close-check` ou `set-status done`). Rouge : l’agent continue.
+6. **Anti-boucle** : si l’agent bute sans rien changer à l’arbre de travail depuis le blocage précédent, il est autorisé à s’arrêter, et l’échec vous est montré **une fois**. Les contrôles ne sont pas relancés sur un état connu comme rouge. Tant que l’agent fait progresser le code, il continue d’itérer.
 
 En cas d’erreur, ce hook **ne bloque pas**, mais le signale.
 
@@ -119,7 +122,7 @@ Créé par `/atelier:init`, puis modifié **par vous** : l’agent ne peut pas l
 ```json
 {
   "workItemsDir": "docs/work-items",
-  "decisionsDir": "docs/decisions",
+  "adrDir": "docs/adr",
   "checks": [
     { "name": "types", "command": "npm run typecheck" },
     { "name": "lint", "command": "npm run lint" },
@@ -129,10 +132,10 @@ Créé par `/atelier:init`, puis modifié **par vous** : l’agent ne peut pas l
 }
 ```
 
-| Clé | Défaut | Rôle |
+| Clé | Valeur par défaut | Rôle |
 |---|---|---|
-| `workItemsDir` | `docs/work-items` | Dossier des chantiers. |
-| `decisionsDir` | `docs/decisions` | Dossier des ADR. |
+| `workItemsDir` | `docs/work-items` | Dossier des chantiers, sans `/` final. |
+| `adrDir` | `docs/adr` | Dossier des ADR, sans `/` final. |
 | `checks` | `[]` | Contrôles lancés en fin de tour, dans l’ordre. |
 | `checkTimeoutSeconds` | `300` | Durée maximale d’un contrôle. |
 | `freePaths` | `docs/**`, `.claude/**` (sauf `atelier.json`), `CLAUDE.md`, `README.md`, `.gitignore` | Modifiables sans chantier signé. |
@@ -224,7 +227,7 @@ Une valeur inconnue est ignorée avec un avertissement : atelier retombe sur la 
 
 ## Dépôt compagnon
 
-Dans un [dépôt compagnon](../projet/compagnon), `.claude/atelier.json` est celui du compagnon, `workItemsDir` et `decisionsDir` sont relatifs à sa racine (toujours des chemins relatifs), et `branchFormat` et `commitFormat` y sont écrits explicitement : ils décrivent les conventions du dépôt du client (`null` si le client n’en a pas), pas celles des commits de documents, qui suivent toujours `docs(work-items): [<ID>] <description>`. `sensitivePaths` et `testPaths` s’appliquent aussi aux fichiers du client ; `freePaths` n’y vaut que s’il est déclaré explicitement.
+Dans un [dépôt compagnon](../projet/compagnon), `.claude/atelier.json` est celui du compagnon, `workItemsDir` et `adrDir` sont relatifs à sa racine (toujours des chemins relatifs), et `branchFormat` et `commitFormat` y sont écrits explicitement : ils décrivent les conventions du dépôt du client (`null` si le client n’en a pas), pas celles des commits de documents, qui suivent toujours `docs(work-items): [<ID>] <description>`. `sensitivePaths` et `testPaths` s’appliquent aussi aux fichiers du client ; `freePaths` n’y vaut que s’il est déclaré explicitement.
 
 Le registre `~/.claude/atelier/companions.json` (sous `CLAUDE_CONFIG_DIR` si elle est définie) associe des clés de remote à des chemins de compagnons ; la garde le refuse à l’agent dans une session compagnon seulement (y compris quand le compagnon est inutilisable) ; depuis un projet atelier, il reste modifiable (voir les [limites](../projet/compagnon#limites)).
 

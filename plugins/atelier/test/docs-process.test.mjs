@@ -182,3 +182,19 @@ describe('check-process in a companion', () => {
     assert.equal(existsSync(join(project, 'CLAUDE.md')), false)
   })
 })
+
+describe('process section rendered with the ADR directory', () => {
+  const configure = (directory) => writeFileSync(join(directory, '.claude', 'atelier.json'), JSON.stringify({ workItemsDir: 'docs/work-items', adrDir: 'notes/adr/' }))
+
+  it('template process nomme l’adrDir déclaré et check-process accepte la section rendue [FEAT-53 AC-16]', () => {
+    const directory = makeRepository('main')
+    configure(directory)
+    const result = atelierRun(directory, 'template', 'process')
+    assert.equal(result.status, 0, result.output)
+    assert.ok(result.output.includes('notes/adr/'), result.output)
+    assert.ok(!result.output.includes('docs/adr/'), result.output)
+    writeFileSync(join(directory, 'CLAUDE.md'), `# Projet\n\n${result.output}\n## Autre\nTexte.\n`)
+    const check = atelierRun(directory, 'check-process')
+    assert.equal(check.status, 0, check.output)
+  })
+})
