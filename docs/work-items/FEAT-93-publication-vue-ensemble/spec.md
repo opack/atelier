@@ -9,7 +9,7 @@ created_at: 2026-12-07
 signed_by:
 signed_at:
 rel_parent: EPIC-73
-rel_depends_on: FEAT-87, FEAT-88, FEAT-89, FEAT-90, FEAT-91, FEAT-92
+rel_depends_on: FEAT-87, FEAT-88, FEAT-89, FEAT-90, FEAT-91, FEAT-92, FEAT-100
 ---
 
 # FEAT-93 Publication optionnelle de la vue d'ensemble
