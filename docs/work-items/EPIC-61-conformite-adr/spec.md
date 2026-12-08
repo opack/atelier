@@ -2,13 +2,13 @@
 id: EPIC-61
 type: EPIC
 title: Conformité aux ADR
-status: draft
+status: signed
 tdd: no              # un EPIC n'implémente rien : toujours no
 branch: epic/EPIC-61-conformite-adr
 integration_branch: no  # yes | no (vide : no) : branche d'intégration ; les enfants partent de la branche de l'EPIC et y sont fusionnés par commit de fusion, revue d'ensemble avant une seule fusion dans la branche par défaut ; figée à la signature
 created_at: 2026-12-03
-signed_by:
-signed_at:
+signed_by: Opack
+signed_at: 2026-12-08
 rel_origin: TEC-51/F2
 ---
 
