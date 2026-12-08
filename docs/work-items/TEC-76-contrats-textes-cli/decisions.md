@@ -54,3 +54,52 @@
 - Comparaison au build (VitePress 1.6.4, `npm run build` dans `site/`) : 33 pages, 235 titres, `id` du HTML produit contre `slugify` et `anchorsOf` du test : 0 écart, titres `_3-…` compris. Rien de commité.
 - Liens et ancres morts révélés : aucun ; aucun texte du site corrigé.
 - Sabotage page inexistante (`../cycle/revueX#…` dans `site/agent/revue.md`) : échec `agent/revue.md: link "../cycle/revueX#_3-traiter-chaque-point" leads to no page`. Sabotage ancre faussée (`#_3-traiter-chaque-pointe`) : échec `… leads to no heading of cycle/revue.md`. Les deux annulés.
+
+## 2026-12-08 : tranche 3, fusion de `main` (FEAT-53, EPIC-50)
+- Contexte : `main` avait reçu FEAT-53 et EPIC-50, qui touchent les agents, des skills, `plugin.json` et `site/agent/modes.md`, lus par les contrats de la tranche ; aucune branche ouverte ne touche `agent-settings*.test.mjs` ni `lib/agent-settings.mjs`.
+- Écarté : travailler sur la base antérieure, parce que les contrats vérifieraient des textes dépassés.
+- Conséquence : `main` fusionnée, seul conflit la ligne prévue de `lib/cli.mjs` (export gardé, entrée `adr` ajoutée) ; 1276 tests verts. FEAT-53 étant fusionné, `docs-process.test.mjs` n'est plus sous le garde-fou en tranche 5.
+
+## 2026-12-08 : tranche 3, tableau test → catégorie de `agent-settings*.test.mjs`
+`agent-settings.test.mjs` (372 → 209 lignes) ne garde que le comportement ; `agent-settings-docs.test.mjs` (198 → 92 lignes) regroupe les contrats texte-code, lus dans `AGENT_DEFAULTS`, `MODELS`, `EFFORTS`. La copie `DEFAULTS` disparaît.
+
+| Fichier d'origine | Test ou `describe` | Sort |
+|---|---|---|
+| agent-settings | defaults and user options : 6 tests [FEAT-27 AC-1, 2, 3, 3, 6, 8] | gardés ; AC-1 lit `AGENT_DEFAULTS` (couvre `planner`, `test-reviewer`) |
+| agent-settings | command argument : 5 tests [FEAT-27 AC-4, 5, 7, 8, 9] | gardés |
+| agent-settings | atelier agent-settings command : 3 tests [FEAT-27 AC-5, 7, 7] | gardés |
+| agent-settings | defaults declared : manifeste, en-têtes, `modes.md` [FEAT-27 AC-10] | regroupés dans `-docs` |
+| agent-settings | implementer peut éditer, section « Interdit », « Arrêt : test à revoir » [FEAT-27 AC-13] | scindé : « peut éditer » regroupé ; le reste retiré C (contrat entre deux textes) |
+| agent-settings | planner : défaut opus / high [FEAT-49 AC-1] | fondu dans la boucle des défauts |
+| agent-settings | planner : argument l'emporte, mot ignoré [FEAT-49 AC-1] | gardés, renommés « `<agent>` : … », boucle `planner` / `test-reviewer` |
+| agent-settings | planner : manifeste `planner_*` [FEAT-49 AC-2] | fondu dans la boucle du manifeste |
+| agent-settings | planner : opus / high, lecture seule [FEAT-49 AC-3] | scindé : défauts fondus ; outils regroupés dans `-docs` |
+| agent-settings | test-reviewer : défaut, options, mot ignoré, manifeste, en-tête [FEAT-74 AC-14] | fondus dans les boucles génériques |
+| agent-settings | test-reviewer : commande `agent-settings test-reviewer` [FEAT-74 AC-14] | gardé, renommé « rend le défaut sans option, les valeurs des options sinon » |
+| agent-settings | test-reviewer en lecture seule [FEAT-74 AC-10] | regroupé dans `-docs` avec `planner` |
+| -docs | sign, review, build résolvent leurs sous-agents [FEAT-27 AC-11] | regroupé : appel exact (sign, review, build, plan, write-tests) ; consignes en phrases retirées C |
+| -docs | write-tests résout test-reviewer sans `--args` [FEAT-74 AC-10] | regroupé (appel exact) ; consignes retirées C |
+| -docs | build : overfit-checker sans `--args` [FEAT-27 AC-11] | regroupé |
+| -docs | build confie le code à implementer et lance `atelier checks` [FEAT-27 AC-12] | scindé : `atelier checks` gardé, réduit à l'appel ; sections, `atelier:implementer`, « Écris le code » retirés C |
+| -docs | documentation : `modes.md` ordre de résolution [FEAT-27 AC-14] | retiré C |
+| -docs | documentation : `configuration.md` liste les 8 options [FEAT-27 AC-14] | retiré, absorbé par le contrat 4 ; renvoi vers `modes` retiré C |
+| -docs | documentation : `commandes.md`, `limites.md`, `argument-hint` [FEAT-27 AC-14] | retirés C |
+| -docs | /atelier:plan : `argument-hint` [FEAT-49 AC-4] | retiré C |
+| -docs | /atelier:plan résout planner et lance `atelier:planner` [FEAT-49 AC-4] | scindé : appel exact regroupé ; consignes et lancement retirés C |
+| -docs | /atelier:plan : plan existant, tranche, relance [FEAT-49 AC-4] | retiré C |
+| -docs | /atelier:plan ne recommande plus le mode plan [FEAT-49 AC-4] | retiré A |
+| -docs | site : `modes.md` planner opus / high, pas d'`opusplan` [FEAT-49 AC-5] | scindé : défauts regroupés ; `opusplan` retiré A |
+| -docs | site : `commandes.md` décrit planner [FEAT-49 AC-5] | retiré C |
+| -docs | site : `configuration.md` liste `planner_*` [FEAT-49 AC-5] | retiré, absorbé par le contrat 4 |
+| -docs | site : `conception.md` cite planner, ni mode plan ni `opusplan` [FEAT-49 AC-5] | retiré A et C |
+
+Aucun nom de test ou de `describe` n'était nommé par l'histoire d'un chantier ; les étiquettes `[<ID> AC-x]` restent.
+
+## 2026-12-08 : tranche 3, cas douteux gardés
+- Outils de `test-reviewer` (`Read`, `Grep`, `Glob` exactement), non cité par la spec : même propriété de sécurité que `planner`, déjà testée (FEAT-74 AC-10).
+- Appel exact `atelier agent-settings test-reviewer` dans `write-tests`, non listé au contrat 3 : appel dont la skill dépend, déjà testé ; aucun test ajouté pour `adr`.
+- Tests de comportement `planner` / `test-reviewer` (argument, mot ignoré) : écarté de les retirer comme redondants, parce que c'est du comportement que la spec garde ; fondus en boucle.
+
+## 2026-12-08 : tranche 3, appel `agent-settings` vérifié sur sa ligne
+- Écarté : simple inclusion de la chaîne, parce qu'elle laisserait passer un `--args` ajouté après l'appel de `overfit-checker` ou `test-reviewer`.
+- Conséquence : le test lit la ligne qui porte l'appel et y vérifie l'absence de `--args`.
