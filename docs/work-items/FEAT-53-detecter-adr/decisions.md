@@ -280,3 +280,4 @@ Une décision qui dépasse le chantier (choix de lib, convention, architecture) 
 ## 2026-12-08 : ADR 0021 acceptée par Opack
 
 ## 2026-12-08 : ADR 0022 acceptée par Opack
+- Site aligné sur l'ADR 0021 (`site/projet/compagnon.md`, neutralité chez le client).
