@@ -169,3 +169,8 @@ Une décision qui dépasse le chantier (choix de lib, convention, architecture) 
 - OD18, reporté à la tranche 5 : aucun test ne couvre une branche d'intégration courante en avance sur sa distante, avec une dépendance `done` commitée en local (une régression qui perdrait « branche courante = ref locale existante » lirait la distante sans bruit). Écarté : rouvrir le gel pour protéger un code juste ; la tranche 5 (TDD) ajoute ce test.
 - OD19, corrigé en partie : `REMOTE` exporté de `lib/cli/integration.mjs` et partagé avec `lib/cli/ready.mjs`. Écarté : factoriser l'appel à `integrationRefChoice` (seule la source de l'existence des refs diffère), hors du sujet de la tranche.
 - OD20, écarté : `epic-directory-not-found` testé en pur seulement, parce que ce cas n'est guère atteignable dans un vrai dépôt git.
+
+## 2026-12-08 : une seule source pour l'action d'une branche d'intégration indisponible et pour les raisons du repli (tranche 4, RD4 et RD14)
+- Contexte : textes en double entre `integrationRefChoice` et `causeLine` (RD4), entre le `warning` de `workItemBase` et `baseFallbackMessage` (RD14).
+- Écarté : une phrase entière commune, parce que les préfixes diffèrent (« ont divergé : … avant de continuer » dans l'erreur, « a divergé … ; … » dans la cause) ; `integrationAction(branch, reason)` ne rend que l'action, avec « jamais un rebase » et « sur elle : », chaque appelant garde son préfixe.
+- Écarté : perdre le parcours du cycle dans le `warning` de `next-step`, ou le recalculer dans `ready.mjs` ; `fallbackReasonText(reason, parent, detail)` prend le parcours en `detail` facultatif (« cycle rel_parent (A → B → A) », sinon « sur X »).
