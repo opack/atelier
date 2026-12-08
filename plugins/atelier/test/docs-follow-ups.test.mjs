@@ -3,7 +3,7 @@ import { readFileSync } from 'node:fs'
 import { join } from 'node:path'
 import { describe, it } from 'node:test'
 import { fileURLToPath } from 'node:url'
-import { parseFollowUps } from '../lib/follow-ups.mjs'
+import { parseFollowUps, readFollowUpsSection } from '../lib/follow-ups.mjs'
 import { VOCABULARY } from '../lib/vocabulary.mjs'
 
 // The follow-ups in the report template and the skills that call `atelier follow-ups`: the sections
@@ -20,11 +20,11 @@ describe('follow-ups in the report template', () => {
 
   it('le template porte les sections « Dette assumée » et « Suites » lues par le code [FEAT-45 AC-8]', () => {
     assert.ok(heading(assumedDebt), `section « ${assumedDebt} »`)
-    assert.ok(heading(followUpsSection), `section « ${followUpsSection} »`)
+    assert.ok(readFollowUpsSection(report()).found, `section « ${followUpsSection} »`)
   })
 
   it('le format `- F1 : …` donné en commentaire de la section des suites est celui que le code analyse [FEAT-45 AC-8]', () => {
-    assert.ok(heading(followUpsSection), `section « ${followUpsSection} »`)
+    assert.ok(readFollowUpsSection(report()).found, `section « ${followUpsSection} »`)
     const section = report().split(heading(followUpsSection))[1].split(/\n## /)[0]
     const example = comments(section).find((body) => /^\s*- F1 : /m.test(body))
     assert.ok(example, section)

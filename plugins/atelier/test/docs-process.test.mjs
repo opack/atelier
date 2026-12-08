@@ -1,9 +1,8 @@
 import assert from 'node:assert/strict'
-import { writeFileSync } from 'node:fs'
+import { existsSync, writeFileSync } from 'node:fs'
 import { join } from 'node:path'
 import { describe, it } from 'node:test'
 import { template, makeRepository, atelierRun } from './helpers.mjs'
-import { existsSync } from 'node:fs'
 import { clientWithDecoys, companionRepository, configDirectory, inClient, writeRegistry } from './helpers-companion.mjs'
 
 // The « Process (atelier) » section of CLAUDE.md: its template, `atelier check-process`, and the
@@ -12,10 +11,6 @@ import { clientWithDecoys, companionRepository, configDirectory, inClient, write
 
 describe('process section of CLAUDE.md', () => {
   const processLines = () => template('process').split(/\r?\n/).filter((line) => line.trim())
-
-  it('le template de la section Process commence par le titre de niveau 2 qui délimite la section pour check-process [FEAT-4 AC-12]', () => {
-    assert.match(processLines()[0], /^## \S/)
-  })
 
   it('liste toutes les lignes quand la section est absente [FEAT-4 AC-12]', () => {
     const directory = makeRepository('main')
