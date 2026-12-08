@@ -2,13 +2,13 @@
 id: TEC-80
 type: TEC
 title: Retirer les tests de chantier restants
-status: draft
+status: signed
 tdd: no
 supervision: full    # full | light | minimal : vide = défaut du projet (full), fixé à la signature
 branch: tec/TEC-80-retirer-tests-chantier
 created_at: 2026-12-06
-signed_by:
-signed_at:
+signed_by: Opack
+signed_at: 2026-12-08
 rel_parent: EPIC-55
 rel_depends_on: TEC-78
 ---
@@ -37,12 +37,12 @@ Recensement fait sur `main` `ca63391` le 2026-12-08, complété après la relect
 - `criteria.test.mjs` : « les anciennes formes ne sont plus lues comme des critères » et « l'ancien segment « CA couverts » ne couvre rien » ; dans « une section qui ne porte que des CA-n est signalée », l'exemple passe à une section sans critère et l'assertion sur `CA-` part.
 - `architecture.test.mjs` : la règle `RETIRED_CRITERION_ID` (préfixes CA-n et V-n dans les noms de tests) et le test « une ancienne forme est refusée » ; la partie positive de ce test (étiquette AC-n acceptée, AC-n hors de l'étiquette finale refusé, minuscules refusées) reste.
 - Moitiés négatives, la moitié positive restant : `'chantiersDir' in DEFAULT_CONFIG` et `'decisionsDir' in DEFAULT_CONFIG` / `in FIXED_NAMES` (`architecture-names.test.mjs`, FEAT-53), « pas chantier ni chantierSource » (`identifiers.test.mjs`) (SB1).
-- Un test réduit à sa moitié positive prend un nom qui décrit cette moitié, sans citer la forme retirée (« ne connaît plus chantiersDir », « ne connaît plus decisionsDir », « pas chantier ni chantierSource », « une ancienne forme est refusée ») (SD4).
+- Un test réduit à sa moitié positive ou réécrit prend un nom qui décrit ce qu'il vérifie, sans citer la forme retirée : « ne connaît plus chantiersDir », « ne connaît plus decisionsDir », « pas chantier ni chantierSource », « une ancienne forme est refusée », « une section qui ne porte que des CA-n est signalée », « ignore un revue.md », « pas ceux d'un revue.md voisin » (SD4, SD8).
 
 **D. Instantanés, dans `vocabulary.test.mjs`.**
 - Retirés : les instantanés des sections par type, des autres clés de la spec, de `REQUIRED_SECTIONS` et des termes d'un ADR (FEAT-53) ; la lecture de `parseReviewPoints`, doublon de `review-points-reading.test.mjs` ; le test d'`isTreatment`, doublon de « un traitement commence par un mot-clé, quelle que soit sa casse » de `review-points-checks.test.mjs` (SD3).
 - Restent : le gel profond ; l'ordre des traitements, vérifié sur les clés de `VOCABULARY.review.treatments` (de `fixed` à `notApplicable`) et non plus sur leurs valeurs, l'ordre servant à la liste affichée par les messages (SD2).
-- Ajouté : chaque clé de `VOCABULARY.criteria` désigne une section existante du même type dans `VOCABULARY.sections`, sans valeur recopiée ; cet invariant, gardé par le cadre d'EPIC-55, n'était vérifié que dans un instantané retiré (SD1).
+- Ajouté : pour chaque type de `VOCABULARY.criteria`, sa valeur est une clé de `VOCABULARY.sections[<type>]`, sans valeur recopiée (SD9) ; cet invariant, gardé par le cadre d'EPIC-55, n'était vérifié que dans un instantané retiré (SD1).
 - Le test d'`escapeRegExp` passe dans `common.test.mjs` (contenu de la suite `REF-34/F5`, écartée le 2026-12-02 : pas de `rel_origin`).
 
 **À renommer seulement** (nom par le comportement) : « comme avant » (`band-mod-footer.test.mjs`, `next-step.test.mjs`, `tdd-slice.test.mjs`), « texte actuel » (deux tests de `next-step.test.mjs`), « comme aujourd'hui » (`checks.test.mjs`, `review.test.mjs`), « legacy prefixes included » (deux tests de `identifiers.test.mjs`), les `describe` « cases deferred from the review… » (`list-open.test.mjs`, `list-versions.test.mjs`) et « complements » (`plan.test.mjs`).
