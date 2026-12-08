@@ -105,7 +105,7 @@ Aucun nom de test ou de `describe` n'était nommé par l'histoire d'un chantier 
 - Conséquence : le test lit la ligne qui porte l'appel et y vérifie l'absence de `--args`.
 
 ## 2026-12-08 : tranche 4, tableau test → catégorie de `docs.test.mjs` et `docs-placement.test.mjs`
-Garde-fou : aucune branche ouverte ne touche `docs.test.mjs`, `docs-placement.test.mjs` ni `review.test.mjs` (`git diff origin/main...<branche>`), `main` déjà fusionnée. `docs.test.mjs` passe de 318 à 59 lignes ; `docs-placement.test.mjs` (65 lignes) est supprimé (`FIX-42/F4`) ; `review.test.mjs` 219 → 218 lignes, imports `node:fs` fusionnés (`FEAT-47/F2`). Les imports morts de `docs.test.mjs` (`join`, `writeFileSync`, `template`, `makeRepository`, `atelier`, `atelierRun`) sont retirés.
+Garde-fou : aucune branche ouverte ne touche `docs.test.mjs`, `docs-placement.test.mjs` ni `review.test.mjs` (`git diff origin/main...<branche>`), `main` déjà fusionnée. `docs.test.mjs` passe de 318 à 61 lignes ; `docs-placement.test.mjs` (65 lignes) est supprimé (`FIX-42/F4`) ; `review.test.mjs` 219 → 218 lignes, imports `node:fs` fusionnés (`FEAT-47/F2`). Les imports morts de `docs.test.mjs` (`join`, `writeFileSync`, `template`, `makeRepository`, `atelier`, `atelierRun`) sont retirés.
 
 | Fichier d'origine | Test ou `describe` | Sort |
 |---|---|---|
@@ -128,7 +128,7 @@ Garde-fou : aucune branche ouverte ne touche `docs.test.mjs`, `docs-placement.te
 | docs | nomenclature, barre latérale, glossaire → nomenclature [TEC-37 AC-7] | retirés C |
 | docs | `documentation of moved tests` [FEAT-43 AC-6, AC-7] | retirés C |
 | docs | `suites des bilans sur le site` [FEAT-45 AC-10] | retirés C |
-| docs | `README as a summary` [TEC-56 AC-2] | retiré A |
+| docs | `README as a summary` [TEC-56 AC-2] | retiré : sections détaillées absentes, A ; 50 lignes au plus, taille d'un texte sans contrat avec le code (§1 de la spec : un test sur un texte ne vérifie qu'un contrat avec le code), hors A, C et D (RD13) |
 | docs-placement | `placement and labelling rules in the instructions` : 9 tests [FIX-42 AC-4 à 7] | fichier supprimé, tous retirés C |
 
 ## 2026-12-08 : tranche 4, inclusion des templates vérifiée par sous-chaîne

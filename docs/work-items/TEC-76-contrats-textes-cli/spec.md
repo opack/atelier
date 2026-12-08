@@ -11,8 +11,8 @@ signed_at: 2026-12-08
 rel_parent: EPIC-55
 rel_origin: FIX-42/F4, FEAT-47/F2
 slice_tdd: no
-slice: 4
-slice_base: 10c5e62976c1e0f2cd6038a4b06f2933c1a2f16b
+slice: 5
+slice_base: 2d7eb95316dc9543b639990aa92cc354aa7b2b36
 tests_commit: 
 ---
 

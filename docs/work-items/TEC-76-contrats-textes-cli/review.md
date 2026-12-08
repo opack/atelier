@@ -127,3 +127,38 @@ Idée du reviewer, non traitée : un code en ligne à doubles backticks inverse 
 | RD11. Nombres de lignes du journal (209 et 92) faux depuis 10c5e62 (211 et 93) | `docs/work-items/TEC-76-contrats-textes-cli/decisions.md` | corrigé (commit de la revue de la tranche 3) |
 
 - Bilan de la revue : RD8, RD9, RD10 réglés (assertions du manifeste rétablies sur les six agents, étiquettes conformes aux tests d'origine, `optionKey` seule règle des clés) ; aucune régression ; fichiers de 211 et 93 lignes.
+
+## Revue 1 : tranche 4 : 2026-12-08
+- Commit revu : c01b57c
+- Base : 10c5e62 (`slice_base`)
+
+### Bloquant
+| Point | Fichier | Traitement |
+|---|---|---|
+| Aucun | | |
+
+### À discuter
+| Point | Fichier | Traitement |
+|---|---|---|
+| RD12. Cas douteux gardés (`(repris)`, `(ex-…)`, reporté, requalifié, `integration_branch`) avec les valeurs du code recopiées en dur | `plugins/atelier/test/docs.test.mjs:28` | corrigé (2d7eb95) : motifs construits depuis `VOCABULARY.review.markers`, `VOCABULARY.review.treatments` et `INTEGRATION_FIELD` |
+| RD13. Test du README classé A alors que sa limite de 50 lignes n'est ni A, ni C, ni D | `docs/work-items/TEC-76-contrats-textes-cli/decisions.md` | corrigé (commit de la revue de la tranche 4) : retrait gardé, limite de taille classée hors A, C et D au tableau du journal (taille d'un texte sans contrat avec le code) |
+| RD14. `pluginText` défini deux fois dans `docs.test.mjs` | `plugins/atelier/test/docs.test.mjs:20` | corrigé (2d7eb95) |
+
+- Bilan de la revue : aucun bloquant ; AC-4 tenu (`review-ids`, `check-commits`, `base --parent`, chaque template inclus, 13 au lieu de 2) ; catégories du tableau justes hors RD13 (AC-5) ; aucun import inutilisé, fichiers de 59 et 218 lignes (AC-7). RD12, RD13, RD14 : correction décidée par l'utilisateur.
+
+## Revue 2 : tranche 4 : 2026-12-08
+- Commit revu : 2d7eb95
+- Base : 10c5e62 (`slice_base`)
+- Corrections depuis la revue 1 : 2d7eb95
+
+### Bloquant
+| Point | Fichier | Traitement |
+|---|---|---|
+| Aucun | | |
+
+### À discuter
+| Point | Fichier | Traitement |
+|---|---|---|
+| RD15. Nombre de lignes de `docs.test.mjs` (59) faux depuis 2d7eb95 (61) | `docs/work-items/TEC-76-contrats-textes-cli/decisions.md` | corrigé (commit de la revue de la tranche 4) |
+
+- Bilan de la revue : RD12, RD13, RD14 réglés (motifs identiques aux anciens, lus dans le code ; `pluginText` unique ; reclassement fidèle au §1 de la spec) ; aucune régression, 1200 tests verts.
