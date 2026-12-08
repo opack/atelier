@@ -12,6 +12,9 @@ signed_at: 2026-12-08
 rel_parent: EPIC-55
 rel_depends_on: TEC-78
 slice_tdd: no
+slice: 2
+slice_base: 350930b6bb84a102b3e8727c6c0d4c94da5b7b7c
+tests_commit: 
 ---
 
 # TEC-80 Retirer les tests de chantier restants
