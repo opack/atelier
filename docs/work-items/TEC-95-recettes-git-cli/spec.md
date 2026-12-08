@@ -11,7 +11,7 @@ signed_at: 2026-12-07
 rel_parent: EPIC-61
 rel_depends_on: FEAT-74
 slice_tdd: yes
-tests_commit: 
+tests_commit: e6afba9
 slice: 1
 ---
 
@@ -84,3 +84,4 @@ Format : - AC-1 : Étant donné …, quand …, alors … -->
 - 2026-12-08 : tests rouverts (gel quitté : eb86c87) : OB1/OD4 du contrôle de surapprentissage : les formes de node:test autres que l'appel nu (test.it, test.describe, skip/todo/only importés, require ou import() de node:test, membre inconnu) doivent rendre le fichier illisible ; tests et oracle à étendre
 - 2026-12-08 : tests regelés : 9a48789
 - 2026-12-08 : tests rouverts (gel quitté : 9a48789) : OD5 du contrôle de surapprentissage : fermer la classe au lieu d'énumérer les formes ; une référence nue à describe, it ou test hors appel, membre ou import (alias, déstructuration du défaut, it['only'], it?.(), (0, it)) et toute chaîne 'node:test' hors d'un import sûr rendent le fichier illisible
+- 2026-12-08 : tests regelés : e6afba9
