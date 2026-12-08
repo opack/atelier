@@ -11,7 +11,7 @@ signed_at: 2026-12-07
 rel_parent: EPIC-61
 rel_depends_on: FEAT-74
 slice_tdd: yes
-tests_commit: 5cb3dc0
+tests_commit: 
 slice: 1
 ---
 
@@ -79,3 +79,4 @@ Format : - AC-1 : Étant donné …, quand …, alors … -->
 
 ## Amendements
 <!-- Après signature : une entrée datée par modification de la spec. -->
+- 2026-12-08 : tests rouverts (gel quitté : 5cb3dc0) : le cas if du test d'imbrication s'appelle « sous condition », que le filtre startsWith('dans ') ne trouve pas : test impossible à satisfaire, renommé « dans une condition »
