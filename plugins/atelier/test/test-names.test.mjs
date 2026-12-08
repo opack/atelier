@@ -146,6 +146,20 @@ describe('lecture des déclarations de test', () => {
     assert.deepEqual(reasons("describe.skip('groupe', () => {\n  it.only('cas', () => {})\n})\n"), [])
   })
 
+  it('une référence à describe, it ou test hors d’un appel, d’un membre ou d’un import (alias, déstructuration, accès calculé) rend le fichier illisible [TEC-95 AC-2]', () => {
+    assert.deepEqual(reasons("const check = it\ncheck('cas', () => {})\n"), ['alias'])
+    assert.deepEqual(reasons("import test from 'node:test'\nconst { it: check } = test\ncheck('cas', () => {})\n"), ['alias'])
+    const cases = ["it['only']('cas', () => {})\n", "it?.('cas', () => {})\n", ";(0, it)('cas', () => {})\n", "const cases = [describe, test]\n"]
+    for (const source of cases) assert.ok(reasons(source).length > 0, source)
+    assert.deepEqual(reasons("import { describe, it } from 'node:test'\nfunction test() {}\ndescribe('groupe', () => {\n  it('cas', () => {})\n})\n"), [])
+  })
+
+  it('une chaîne node:test hors d’un import ou d’un require sûr rend le fichier illisible [TEC-95 AC-2]', () => {
+    assert.ok(reasons("const { it: check } = process.getBuiltinModule('node:test')\n").includes('renamed-import'))
+    assert.ok(reasons("const { it: check } = module.require('node:test')\n").includes('renamed-import'))
+    assert.ok(reasons("const name = 'node:test'\n").includes('renamed-import'))
+  })
+
   it('un texte non refermé (chaîne, template, commentaire, bloc) rend le fichier illisible [TEC-95 AC-2]', () => {
     const cases = [
       "it('non refermé, () => {})\n",
@@ -184,6 +198,8 @@ describe('lecture des déclarations des fichiers de test du dépôt', () => {
         'default-members.mjs': "import test from 'node:test'\ntest.describe('groupe', () => {\n  test.it('par test.it', () => {})\n})\n",
         'named-shorthands.mjs': "import { skip, todo } from 'node:test'\nskip('par skip', () => {})\ntodo('par todo')\n",
         'dynamic-import.mjs': "const { it } = await import('node:test')\nit('par import()', () => {})\n",
+        'default-destructured.mjs': "import test from 'node:test'\nconst { it: check } = test\ncheck('par déstructuration', () => {})\n",
+        'computed-member.mjs': "import { it } from 'node:test'\nit['only']('par accès calculé', () => {})\n",
       }
       const files = Object.entries(fixtures).map(([name, source]) => {
         const file = join(directory, name)
