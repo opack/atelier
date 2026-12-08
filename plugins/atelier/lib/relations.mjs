@@ -106,6 +106,9 @@ export function projectIndex(index, { ref, currentBranch }) {
   const sameVersion = (a, b) => signature(a) === signature(b)
   const projected = new Map()
   const heads = headsOf(index, 'projectIndex')
+  if (!currentBranch) {
+    throw new Error('projectIndex demande une branche courante : une branche sans commit n’a pas de version commitée à projeter')
+  }
   const onCurrent = ref === currentBranch
   const raw = new Map(index)
   for (const id of heads.keys()) {

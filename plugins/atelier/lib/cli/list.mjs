@@ -6,6 +6,7 @@ import { atelierRootOf } from '../common.mjs'
 import { findProjectRoot, requireConfig } from './common.mjs'
 import { currentBranch } from './identifiers.mjs'
 import { workItemIndex } from './relations.mjs'
+import { commandReady } from './ready.mjs'
 
 // One work item with several directories in the current tree is listed once; the warning names them.
 function warnDuplicates(index) {
@@ -24,6 +25,10 @@ export function commandList(argumentList) {
   }
   const projectRoot = findProjectRoot()
   const config = requireConfig(projectRoot)
+  if (options.ready) {
+    commandReady(projectRoot, config, options)
+    return
+  }
   // Steps are computed on all the known versions, before any filter (an EPIC looks at its children).
   const branch = currentBranch(atelierRootOf(projectRoot, config))
   const index = workItemIndex(projectRoot, config, branch)

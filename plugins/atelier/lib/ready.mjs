@@ -36,7 +36,8 @@ function causeOf(dependency, projected, shown, currentBranch) {
 // Report of the ready and blocked work items: { ready, blocked, wip, warnings }.
 // - `index`: index of the known work items (buildWorkItemIndex) and `currentBranch`;
 // - `baseOf({ id, parent })` (parent: the one that fixes the base, or null): { ref } (a branch of
-//   the index, or `currentBranch` for its committed version) or { unavailable: { branch, reason } };
+//   the index, or `currentBranch` for its committed version), { unavailable: { branch, reason } },
+//   or null when the base is unknown (the candidate is then judged neither ready nor blocked);
 // - `wipLimit` (positive integer or null) and `warnings`, passed on to the report.
 export function readyReport(index, { currentBranch, baseOf, wipLimit = null, warnings = [] }) {
   const shown = shownVersions(index, currentBranch)
@@ -57,6 +58,9 @@ export function readyReport(index, { currentBranch, baseOf, wipLimit = null, war
     const { id, type, title, status, parent: own } = listEntry(version)
     const item = { id, type, title, status, step: steps.get(id).step, location: version.location, parent: own }
     const base = baseOf({ id, parent: own[0] ?? knownLinks(index, id, 'parent')[0] ?? null })
+    if (!base) {
+      continue
+    }
     const causes = base.unavailable
       ? [{ cause: 'base-unavailable', branch: base.unavailable.branch, reason: base.unavailable.reason }]
       : knownLinks(index, id, 'dependsOn').map((dependency) => causeOf(dependency, projectedOn(base.ref), byId, currentBranch)).filter(Boolean)
@@ -122,14 +126,16 @@ function sectionsLines(...sections) {
 
 // Text of the report: the work in progress (when a limit is declared), then the ready and the
 // blocked work items; an empty section takes one line, no work item not started takes one line.
-export function formatReady({ ready, blocked, wip }) {
+export function formatReady({ ready, blocked, wip, warnings = [] }) {
   const sections = []
   const line = wipLine(wip)
   if (line) {
     sections.push([line])
   }
   if (!ready.length && !blocked.length) {
-    sections.push(['Aucun chantier non commencé.'])
+    // Without a reference branch nothing was judged: do not claim there is nothing to judge.
+    const unjudged = warnings.some((warning) => warning.code === 'no-reference-branch')
+    sections.push([unjudged ? 'Aucun chantier jugé : branche de référence introuvable.' : 'Aucun chantier non commencé.'])
   } else {
     const [readyLines, blockedLines] = sectionsLines(ready, blocked)
     sections.push(ready.length ? ['Prêts', ...readyLines] : ['Prêts : aucun'])
