@@ -14,7 +14,7 @@ tests_commit: ee86eab
 slice: chantier
 slice_base: 9498f359151e81aa628a7d6c475f317ac6b7cfcf
 last_slice: 5
-reviewed_commit: 57e1e239e01c9ed7c7a124ca2c5deab2a95b75ef
+reviewed_commit: 998245a43cc2e8330765fbb0e2c12a948ffb8f65
 ---
 
 # FEAT-86 Chantiers prêts et bloqués dans atelier list

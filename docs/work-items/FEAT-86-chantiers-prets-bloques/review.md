@@ -226,3 +226,21 @@ Traitement d'un point, la cellule commence par l'un de ces mots-clés : corrigé
 | RD25. Renvois aux lots suivants de l'EPIC-73 : OD5 vers le mauvais lot, extraction attendue par FEAT-87 non signalée | `decisions.md:62-65`, `plugins/atelier/lib/cli/ready.mjs:101-144` | corrigé (69d663a) : OD5 renvoie au lot 3 (FEAT-88) ; suite pour FEAT-87 notée dans `decisions.md`, à ouvrir au bilan |
 
 - Bilan de la revue : AC-1 à AC-17 couverts par des tests qui passent, AC-18 conforme, AC-19 en attente de l'acceptation de l'ADR 0024 ; architecture (ADR 0002), coût git (§6), absence de régression d'`atelier list` et de restes provisoires vérifiés.
+
+## Revue 2 : chantier : 2026-12-08
+- Commit revu : 87932f9
+- Base : ca63391 (origin/main, fusionné par fcca58d)
+- Corrections depuis la revue 1 : 74cbb2d (ADR 0024 renuméroté 0025), 339e776 (ADR 0025 accepté), fcca58d (fusion de origin/main, TEC-78), 87932f9 (version 0.24.0)
+
+### Bloquant
+| Point | Fichier | Traitement |
+|---|---|---|
+| Aucun | | |
+
+### À discuter
+| Point | Fichier | Traitement |
+|---|---|---|
+| RD26. Clé `reopened`, retirée par TEC-78, encore lue par la signature de `projectIndex` | `plugins/atelier/lib/relations.mjs:101,105` | corrigé (998245a) : terme retiré de la signature et du commentaire ; fixture du test figé laissée, inoffensive |
+| RD27. Commentaire de `knownLinks` renvoyant à l'ADR 0001, remplacé | `plugins/atelier/lib/relations.mjs:173` | corrigé (998245a) : renvoi à l'ADR 0025 |
+
+- Bilan de la revue : fusion de main sans conflit ni régression (1344/1344 tests), version 0.23.1 → 0.24.0 juste, ADR 0025 accepté et cohérent avec le code (AC-19) ; RD26 et RD27 corrigés sans relance, aucun comportement ne change (tests des relations et de `--ready` : 80/80).
