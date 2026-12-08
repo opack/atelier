@@ -9,7 +9,7 @@ created_at: 2026-12-06
 signed_by:
 signed_at:
 rel_parent: EPIC-68
-rel_depends_on: FEAT-74
+rel_depends_on: FEAT-74, TEC-95
 ---
 
 # FEAT-77 Supervision light
