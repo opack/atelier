@@ -1,0 +1,25 @@
+# Revue : TEC-95 Sortir les recettes git des skills vers la CLI
+
+<!-- Écrit par /atelier:review : une section par revue (passage du reviewer), la plus récente en dernier.
+Portée : « tranche N » (diff de la tranche), « chantier » (revue transversale après la dernière tranche), ou rien pour un chantier à tranche unique. Les revues d'une même portée sont numérotées (`## Revue 1 : tranche 1 : …`, `## Revue 2 : tranche 1 : …`) ; une revue 2 ou suivante (relance) ajoute sous la base une ligne `- Corrections depuis la revue <n> : <commits>`.
+Points : RB1, RB2… (bloquants) et RD1, RD2… (à discuter), numérotés en continu sur tout le chantier ; prochains numéros par `atelier review-ids`. Cellule « Point » : `RB2. Intitulé` ; un point encore ouvert repris dans une revue suivante : `RB2 (repris). Intitulé` ; un point qui change de gravité : `RB4 (ex-RD3). Intitulé`. Aucun point : `Aucun`.
+Traitement d'un point, la cellule commence par l'un de ces mots-clés : corrigé (commit), test ajouté, spec amendée, exception acceptée (par qui, pourquoi), écarté (pourquoi), reporté (autre chantier, suite `Fn` de la section « Suites » du bilan, ou `reporté (tranche N)`), requalifié (`requalifié (RB4)`), sans objet. Une cellule vide ou sans mot-clé laisse le point ouvert : `atelier set-reviewed` et `atelier close-check` refusent alors. -->
+
+## Revue 1 : tranche 1 : 2026-12-08
+- Commit revu : ca8a94d
+- Base : b1af9dd (merge-base avec `main`)
+
+### Bloquant
+| Point | Fichier | Traitement |
+|---|---|---|
+| Aucun | | |
+
+### À discuter
+| Point | Fichier | Traitement |
+|---|---|---|
+| RD1. Limites de la lecture contraires au texte signé d'AC-2, consignées sans amendement (OD1, OD2, OD6, OD7) | `spec.md:40`, `spec.md:67`, `plugins/atelier/lib/test-names.mjs:278` | spec amendée (aa80517) : `t.test` illisible à nom littéral, limites connues de la lecture nommées au § 3 et dans AC-2 comme écarts consignés dans `decisions.md` |
+| RD2. Identifiant non ASCII : `prétest('x')` lu comme un test établi, sans motif | `plugins/atelier/lib/test-names.mjs:120-121` | reporté (tranche 2) : classe Unicode (`\p{L}`, `\p{N}`) comme `test/helpers-source.mjs`, avec un test ajouté en tranche 2 (AC-2), plutôt qu'une cinquième réouverture des tests de la tranche 1 |
+| RD3. Deux lecteurs lexicaux de JS, sans décision consignée | `plugins/atelier/lib/test-names.mjs:66-142`, `plugins/atelier/test/helpers-source.mjs:57-58` | corrigé (f9c8957) : limite documentée dans `decisions.md` (contrats différents, `lib/` n'importe pas `test/`, fusion à proposer à TEC-96 ou à un REF), verdict du relecteur suivi |
+| RD4. Coût (environ 15 s) et couplage de l'oracle | `plugins/atelier/test/test-names.test.mjs:179-196`, `plugins/atelier/test/helpers-node-test-recorder.mjs:55-75` | corrigé (f9c8957) : coût et couplage assumés et documentés dans `decisions.md`, à mesurer et transmettre à EPIC-55, verdict du relecteur suivi |
+
+- Bilan de la revue : aucun bloquant ; RD1 par amendement, RD2 reporté à la tranche 2, RD3 et RD4 documentés.
