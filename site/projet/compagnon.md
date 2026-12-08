@@ -1,6 +1,6 @@
 # Le dépôt compagnon
 
-Sur un dépôt où vous n’avez pas le droit d’ajouter des fichiers (la mission chez un client), atelier garde ses fichiers dans un **dépôt compagnon** : un dépôt git à part, un par mission. Le dépôt du client ne reçoit rien d’atelier.
+Sur un dépôt où vous n’avez pas le droit d’ajouter des fichiers (la mission chez un client), atelier garde ses fichiers dans un **dépôt compagnon** : un dépôt git à part, un par dépôt du projet (ses clones, worktrees et forks compris). Le dépôt du client ne reçoit rien d’atelier.
 
 ## Quand l’utiliser
 
@@ -52,7 +52,7 @@ Dans une session Claude Code ouverte sur le dépôt du projet :
 
 Sur un dépôt sans configuration ni compagnon enregistré, `init` demande si le dépôt accueille les fichiers d’atelier ou s’il faut un compagnon. Pour un compagnon, il :
 
-1. demande l’emplacement : un dossier existant qui a la forme d’un compagnon, ou un dossier à créer (`git init`, configuration, dossiers des chantiers et des décisions, commit d’installation) ;
+1. demande l’emplacement : un dossier existant qui a la forme d’un compagnon, ou un dossier à créer (`git init`, configuration, dossiers des chantiers et des ADR, commit d’installation) ;
 2. détecte les contrôles du projet (ils s’exécutent dans le dépôt du projet) ;
 3. écrit `branchFormat` et `commitFormat` explicitement : les conventions du client qu’il détecte, que vous validez, sinon `null`. Un ticket du client (`JIRA-123`) n’est jamais traduit en identifiant d’atelier, qui n’a rien à faire dans ses branches ni dans ses commits ;
 4. enregistre le compagnon dans le registre ;
@@ -85,7 +85,8 @@ Le cycle d’un chantier est inchangé. Ce qui change :
 - **La garde d’écriture** applique ses règles à chaque racine. Dans le compagnon, la spec signée est protégée comme dans un projet atelier, et la configuration du compagnon est interdite à l’agent, et le registre aussi (voir les limites : seulement depuis une session compagnon). Dans le dépôt du projet, tout fichier est du code (livrable du client), sauf `.claude/settings.local.json` et les `freePaths` que la configuration du compagnon déclare explicitement : `README.md` et `docs/` du client ne sont pas libres par défaut. Les `sensitivePaths` et `testPaths` du compagnon s’y appliquent.
 - **Les identifiants** (`atelier next-id`) ne comptent que le compagnon : les `[FIX-3]` du client sont ignorés. Pour la même raison, `atelier conventions reserves-id` répond toujours oui : ce que lit `next-id` est le compagnon, quelles que soient les conventions du projet.
 - **`atelier check-commits`** juge les commits du chantier depuis le point où la branche du projet quitte sa base, et non depuis le commit qui a ajouté la spec : celle-ci n’est pas dans le dépôt du projet.
-- **`atelier close-check`** n’exige pas de commit propre à un SPIKE dans le projet : son travail vit dans le compagnon. Tout le diff du projet est jugé, sans exempter les dossiers des chantiers ni des ADR, qui sont ceux du compagnon : un fichier du client sous `docs/decisions/` est jugé comme tout fichier du projet : du code à retirer, ou une suite Fn s’il est dans les `freePaths` déclarés.
+- **`atelier close-check`** n’exige pas de commit propre à un SPIKE dans le projet : son travail vit dans le compagnon. Tout le diff du projet est jugé, sans exempter les dossiers des chantiers ni des ADR, qui sont ceux du compagnon : un fichier du client sous `docs/adr/` est jugé comme tout fichier du projet : du code à retirer, ou une suite Fn s’il est dans les `freePaths` déclarés.
+- **Les ADR** vivent dans le compagnon : les commandes `atelier adr` y travaillent (numérotation, dossier, `decisions.md`) et rendent des chemins absolus, que `atelier commit-docs` accepte tels quels. La garde et la fin de tour ne protègent que les ADR du compagnon : un `docs/adr/` du client reste du code. `atelier close-check` juge les ADR du compagnon.
 - **`/atelier:new`** crée ou garde la branche du projet, sans la pousser : c’est le push du compagnon qui réserve l’identifiant.
 
 ## Les commits du compagnon
@@ -100,7 +101,9 @@ Les skills ne composent pas eux-mêmes les commits de documents : `atelier commi
 
 ## Ce que veut dire « done » dans un compagnon
 
-`done` veut dire **clos par atelier** : revue faite, bilan écrit, verdict donné. Il ne dit **rien de la fusion chez le client**, qu’atelier ne suit pas. À la clôture, `/atelier:close` demande le lien de la PR du client, s’il y en a une, et l’écrit dans le bilan. La PR proposée au client est neutre : elle ne cite ni atelier, ni les documents du compagnon, ni l’identifiant du chantier (sauf si le `commitFormat` du client le porte).
+`done` veut dire **clos par atelier** : revue faite, bilan écrit, verdict donné. Il ne dit **rien de la fusion chez le client**, qu’atelier ne suit pas. À la clôture, `/atelier:close` demande le lien de la PR du client, s’il y en a une, et l’écrit dans le bilan. Rien de ce qu’atelier propose au dépôt du client (branche, commits et leur contenu, PR) ne cite atelier, les documents du compagnon ou l’identifiant du chantier, sauf ce que portent les conventions déclarées pour le client (`branchFormat`, `commitFormat`) ; voir l’ADR 0021.
+
+Deux écarts sont connus et attendent leurs suites : en compagnon, le débrayage ajoute encore le trailer `Atelier-Bypass:` aux commits du client, et les tests qu’atelier écrit portent encore l’étiquette `[<ID> AC-x]` dans leur nom.
 
 Un EPIC sans branche d’intégration se clôt sans branche ni PR dans le projet. Un SPIKE se clôt sur sa propre branche du projet, sans PR.
 

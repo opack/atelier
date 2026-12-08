@@ -370,3 +370,19 @@ describe('write guard on an EPIC', () => {
     assert.equal(decide({ workItem: epic, bypass: { reason: 'urgence' } }).allowed, true)
   })
 })
+
+describe('supervision level after signature', () => {
+  it('refuse de changer supervision d’une spec signée sans amendement, et d’écrire la configuration [FEAT-74 AC-7]', () => {
+    const relativePath = 'docs/work-items/FEAT-20-x/spec.md'
+    const signedText = '---\nid: FEAT-20\ntype: FEAT\ntitle: X\nstatus: signed\ntdd: yes\nsupervision: full\n---\n# FEAT-20\n\n## Amendements\n'
+    const write = (proposed) => decide({ relativePath, existingSpec: parseFrontMatter(signedText), proposedSpec: parseFrontMatter(proposed), committedSpec: parseFrontMatter(signedText) })
+    for (const newValue of ['supervision: minimal', 'supervision:']) {
+      const decision = write(signedText.replace('supervision: full', newValue))
+      assert.equal(decision.allowed, false, newValue)
+      assert.match(decision.reason, /Amendements/, newValue)
+    }
+    const amended = signedText.replace('supervision: full', 'supervision: light').replace('## Amendements\n', '## Amendements\n- 2026-12-06 : supervision légère, pourquoi\n')
+    assert.equal(write(amended).allowed, true, 'avec une entrée d’amendement')
+    assert.equal(decide({ relativePath: '.claude/atelier.json', fileExists: true }).allowed, false)
+  })
+})

@@ -44,7 +44,7 @@ function stepOf(version, versions) {
   if (type === 'EPIC') {
     return epicStep(version, versions)
   }
-  const facts = { sliceCount: version.sliceCount, reopened: version.reopened, refreezing: version.refreezing }
+  const facts = { sliceCount: version.sliceCount, refreezing: version.refreezing }
   const workItem = { id: version.id, spec: { data }, facts }
   const { model, slice, sliceCount } = sliceState(workItem)
   const prefix = model === 'sliced' && slice !== 'chantier' ? `${sliceLabel(slice, sliceCount)} : ` : ''
