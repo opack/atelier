@@ -92,3 +92,38 @@ Idée du reviewer, non traitée : un code en ligne à doubles backticks inverse 
 | RD7. Assertion `slugify('C:\x y')` en double dans le test de résolution des liens (déjà fixée par le test des ancres) ; commentaire de `slugify` mal ponctué | `plugins/atelier/test/docs-contracts.test.mjs:265` | exception acceptée (Opack, 2026-12-08) : doublon inoffensif, une revue de plus pour une ligne de propreté ne vaut pas son coût |
 
 - Bilan de la revue : RD4, RD5, RD6 réglés (gardes par source effectives : 37 liens de `config.mjs`, 2 du frontmatter, 64 liens d'ancre ; `slugify` identique à `rSpecial` de VitePress, comparaison au build refaite : 0 écart sur 235 titres ; casse par segment et repli du décodage distingués). Aucune régression.
+
+## Revue 1 : tranche 3 : 2026-12-08
+- Commit revu : 70c0d87
+- Base : a893e44 (`slice_base`) ; diff de la tranche relu depuis la fusion de `main` 90204d6, dont la résolution du conflit de `lib/cli.mjs` est vérifiée à part
+
+### Bloquant
+| Point | Fichier | Traitement |
+|---|---|---|
+| Aucun | | |
+
+### À discuter
+| Point | Fichier | Traitement |
+|---|---|---|
+| RD8. Type `string` et caractère facultatif des options du manifeste plus vérifiés après le regroupement, retrait non consigné | `plugins/atelier/test/agent-settings-docs.test.mjs:15` | corrigé (10c5e62) |
+| RD9. Titre du test des appels qui oublie `write-tests` ; étiquettes FEAT-49 sur des cas de `test-reviewer` venus de FEAT-74 | `plugins/atelier/test/agent-settings-docs.test.mjs:59` | corrigé (10c5e62) : titre complété, étiquette par agent dans la boucle `planner` / `test-reviewer` ; les deux tests regroupés de `-docs` gardent leur étiquette principale (appels de `plan` et `write-tests`, outils de `test-reviewer` regroupés, voir le tableau du journal) |
+| RD10. Ligne vide manquante entre deux `describe` ; règle des clés d'option recalculée dans `call` au lieu d'`optionKey` | `plugins/atelier/test/agent-settings.test.mjs:195` | corrigé (10c5e62) |
+
+- Bilan de la revue : aucun bloquant ; fusion 90204d6 correcte (seul `export` diffère de `main`) ; AC-4 tenu hors RD8, les 47 tests d'origine figurent au tableau du journal avec des catégories justes (AC-5) ; fichiers sous 400 lignes, aucun import inutilisé (AC-7). RD8, RD9, RD10 : correction décidée par l'utilisateur.
+
+## Revue 2 : tranche 3 : 2026-12-08
+- Commit revu : 10c5e62
+- Base : a893e44 (`slice_base`)
+- Corrections depuis la revue 1 : 10c5e62
+
+### Bloquant
+| Point | Fichier | Traitement |
+|---|---|---|
+| Aucun | | |
+
+### À discuter
+| Point | Fichier | Traitement |
+|---|---|---|
+| RD11. Nombres de lignes du journal (209 et 92) faux depuis 10c5e62 (211 et 93) | `docs/work-items/TEC-76-contrats-textes-cli/decisions.md` | corrigé (commit de la revue de la tranche 3) |
+
+- Bilan de la revue : RD8, RD9, RD10 réglés (assertions du manifeste rétablies sur les six agents, étiquettes conformes aux tests d'origine, `optionKey` seule règle des clés) ; aucune régression ; fichiers de 211 et 93 lignes.

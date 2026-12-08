@@ -61,7 +61,7 @@
 - Conséquence : `main` fusionnée, seul conflit la ligne prévue de `lib/cli.mjs` (export gardé, entrée `adr` ajoutée) ; 1276 tests verts. FEAT-53 étant fusionné, `docs-process.test.mjs` n'est plus sous le garde-fou en tranche 5.
 
 ## 2026-12-08 : tranche 3, tableau test → catégorie de `agent-settings*.test.mjs`
-`agent-settings.test.mjs` (372 → 209 lignes) ne garde que le comportement ; `agent-settings-docs.test.mjs` (198 → 92 lignes) regroupe les contrats texte-code, lus dans `AGENT_DEFAULTS`, `MODELS`, `EFFORTS`. La copie `DEFAULTS` disparaît.
+`agent-settings.test.mjs` (372 → 211 lignes) ne garde que le comportement ; `agent-settings-docs.test.mjs` (198 → 93 lignes) regroupe les contrats texte-code, lus dans `AGENT_DEFAULTS`, `MODELS`, `EFFORTS`. La copie `DEFAULTS` disparaît.
 
 | Fichier d'origine | Test ou `describe` | Sort |
 |---|---|---|
