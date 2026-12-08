@@ -17,8 +17,12 @@ Une décision qui s'impose aux chantiers suivants (portée projet) devient un AD
 
 ## 2026-12-08 : TEC-51/F8 retirée des origines
 - Contexte : suite TEC-78/F2 ; TEC-78 (EPIC-55) a soldé TEC-51/F8.
-- Conséquence : `rel_origin` de l'EPIC limité à TEC-51/F2 à F7 ; TEC-78/F2 fermée comme faite.
+- Conséquence : TEC-78/F2 fermée comme faite. Le `rel_origin` de l'EPIC ne garde ensuite que TEC-51/F2, la seule suite qu'il ferme lui-même ; F3 à F7 vont aux enfants qui les traitent (AC-7).
 
 ## 2026-12-08 : enfants réservés en brouillon
 - Contexte : demande de l'utilisateur, pour lancer les chantiers facilement.
 - Conséquence : TEC-101 (F4), TEC-102 (F3 et refus d'une branche d'intégration divergée), FEAT-103 (F5), FIX-104 (F6), TEC-105 (F7), en plus de TEC-95 et TEC-96 ; TEC-96 devra retirer TEC-51/F2 et F4 de son `rel_origin` (§4 de la spec).
+
+## 2026-12-08 : l'ADR prévu par TEC-95 suit l'ADR 0014
+- Contexte : relecture de la spec de l'EPIC ; le §3 et l'AC-4 de TEC-95 prévoient « Portée modifiée par » dans l'ADR 0002 et une liste d'écarts dans le nouvel ADR, ce que l'ADR 0014 interdit (le précédent 0006 / 0019 l'enfreint déjà).
+- Conséquence : TEC-95 s'amende avant d'écrire l'ADR (nouvel ADR qui réénonce 0002 et porte « Remplace : 0002 », sans écarts) ; son fil a été prévenu le 2026-12-08.
