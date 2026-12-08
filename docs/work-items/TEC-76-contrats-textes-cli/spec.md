@@ -2,7 +2,7 @@
 id: TEC-76
 type: TEC
 title: Contrats entre textes et CLI
-status: signed
+status: done
 tdd: no
 branch: tec/TEC-76-contrats-textes-cli
 created_at: 2026-12-06
@@ -16,6 +16,7 @@ slice_base: c3cc462e29cd0cd4446ba47c8d7ea3e45815b02c
 tests_commit: 
 last_slice: 5
 reviewed_commit: 639be3758226ff80c85aaa3dea2993c865493852
+done_at: 2026-12-08
 ---
 
 # TEC-76 Contrats entre textes et CLI
