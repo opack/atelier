@@ -1,8 +1,8 @@
 import assert from 'node:assert/strict'
 import { describe, it } from 'node:test'
-import { writeFileSync, mkdirSync } from 'node:fs'
+import { cpSync, writeFileSync, mkdirSync } from 'node:fs'
 import { join } from 'node:path'
-import { commit, git, makeRepository, temporaryDirectory, writeWorkItem } from './helpers.mjs'
+import { commit, git, makeRepository, temporaryDirectory, workItemDirectoryOf, writeWorkItem } from './helpers.mjs'
 import { atelierWithEnv } from './helpers-companion.mjs'
 
 // `atelier list --ready` on real repositories: the reference branch (its remote-tracking ref when
@@ -157,6 +157,11 @@ describe('atelier list --ready on the reference branch', () => {
       addOrigin(directory)
       if (withOriginHead) git(directory, 'remote', 'set-head', 'origin', 'main')
       pushAheadOfLocalMain(directory, () => writeWorkItem(directory, { id: 'FIX-10', status: 'done' }))
+      if (!withOriginHead) {
+        // git fetch creates origin/HEAD since git 2.48 (remote.origin.followRemoteHEAD): remove it.
+        git(directory, 'remote', 'set-head', 'origin', '-d')
+        assert.throws(() => git(directory, 'rev-parse', '--verify', '-q', 'refs/remotes/origin/HEAD'))
+      }
 
       const result = ready(directory)
       assert.ok(ids(result.ready).includes('FEAT-3'), JSON.stringify(result))
@@ -200,6 +205,18 @@ describe('atelier list --ready on the reference branch', () => {
     assert.equal(text.status, 0, text.output)
     assert.match(text.stderr, /branche de référence/)
     assert.doesNotMatch(text.stdout, /FEAT-3|FIX-4/)
+  })
+
+  it('deux dossiers du même identifiant dans l’arbre courant : le doublon reste signalé sous --ready', () => {
+    const directory = makeRepository('main')
+    writeWorkItem(directory, { id: 'FEAT-3', status: 'draft' })
+    cpSync(workItemDirectoryOf(directory, 'FEAT-3'), join(directory, 'docs', 'work-items', 'FEAT-3-autre'), { recursive: true })
+    commitAll(directory)
+
+    for (const result of [run(directory), run(directory, '--json')]) {
+      assert.equal(result.status, 0, result.output)
+      assert.match(result.stderr, /FEAT-3 a plusieurs dossiers/)
+    }
   })
 
   it('branche courante sans commit : refus clair, code 1, au lieu de ranger le disque sous un nom vide', () => {

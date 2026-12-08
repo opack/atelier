@@ -191,6 +191,24 @@ describe('integration branch checked out', () => {
   })
 })
 
+describe('integration branch checked out, ahead of its remote-tracking ref', () => {
+  it('dépendance done commitée sur la branche d’intégration courante, pas encore poussée : livrée, la ref locale est lue [FEAT-86 AC-4, AC-5]', () => {
+    const directory = makeRepository('main')
+    writeWorkItem(directory, { id: 'EPIC-1', relations: INTEGRATION })
+    writeWorkItem(directory, { id: 'FEAT-2', status: 'draft', relations: { rel_parent: 'EPIC-1', rel_depends_on: 'FIX-4' } })
+    writeWorkItem(directory, { id: 'FIX-4', status: 'signed', files: PLAN })
+    commitAll(directory)
+    git(directory, 'switch', '-q', '-c', EPIC_BRANCH)
+    setRef(directory, REMOTE_EPIC, hashOf(directory, 'main'))
+    writeWorkItem(directory, { id: 'FIX-4', status: 'done', files: PLAN })
+    commitAll(directory, 'docs(work-items): FIX-4 done')
+
+    const result = ready(directory)
+    assert.deepEqual(ids(result.ready), ['FEAT-2'], JSON.stringify(result))
+    assert.deepEqual(result.blocked, [])
+  })
+})
+
 describe('reference branch not found', () => {
   it('liste partielle : les chantiers à base d’intégration sont jugés, les autres non, code 0 [FEAT-86 AC-7]', () => {
     const directory = makeRepository('trunk')

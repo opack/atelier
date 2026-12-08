@@ -232,6 +232,12 @@ describe('empty sections of --ready', () => {
     assert.doesNotMatch(lines[0], /Prêts : aucun|Bloqués : aucun/)
   })
 
+  it('aucun chantier jugé faute de branche de référence : la ligne le dit, au lieu de « aucun chantier non commencé » [FEAT-86 AC-7]', () => {
+    const empty = { ready: [], blocked: [], wip: { limit: null, count: 0, reached: false } }
+    assert.equal(formatReady({ ...empty, warnings: [{ code: 'no-reference-branch' }] }).trim(), 'Aucun chantier jugé : branche de référence introuvable.')
+    assert.equal(formatReady({ ...empty, warnings: [] }).trim(), 'Aucun chantier non commencé.')
+  })
+
   it('des bloqués sans prêt : « Prêts : aucun » ; des prêts sans bloqué : « Bloqués : aucun » [FEAT-86 AC-15]', () => {
     const blockedOnly = formatReady(report(indexOf({ branches: { main: [version('FIX-2', 'draft', { rel_depends_on: 'TEC-99' })] } })))
     assert.match(blockedOnly, /^Prêts : aucun$/m)
