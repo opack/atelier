@@ -43,24 +43,31 @@ export function integrationBranchName(directory) {
 // the closest ancestor EPIC declaring the option, following `rel_parent` from the parent; otherwise
 // `defaultBranch` (null when unknown). An EPIC is not its own ancestor: its base is that of its
 // parent. A parent missing from the index or a `rel_parent` cycle gives the default branch and a
-// warning. `index` comes from buildWorkItemIndex. Returns { branch, epic, warning }.
+// warning. `index` comes from buildWorkItemIndex. Returns { branch, epic, warning, fallback }, where
+// `fallback` ({ reason, parent }, absent without fallback) says why the default branch was taken: the
+// reason (`parent-not-found`, `parent-cycle`, `epic-directory-not-found`) and the parent at fault.
 export function workItemBase(index, parentId, defaultBranch) {
-  const fallback = (warning = null) => ({ branch: defaultBranch ?? null, epic: null, warning })
+  const fallback = (warning = null, reason = null, parent = null) => ({
+    branch: defaultBranch ?? null,
+    epic: null,
+    warning,
+    ...(reason && { fallback: { reason, parent } }),
+  })
   const visited = new Set()
   let current = parentId ? String(parentId).toUpperCase() : null
   while (current) {
     if (visited.has(current)) {
-      return fallback(`Base : cycle rel_parent (${[...visited, current].join(' → ')}) ; base prise sur la branche par défaut.`)
+      return fallback(`Base : cycle rel_parent (${[...visited, current].join(' → ')}) ; base prise sur la branche par défaut.`, 'parent-cycle', current)
     }
     visited.add(current)
     const entry = index.get(current)
     const data = headerOf(entry)
     if (!data) {
-      return fallback(`Base : le parent ${current} est introuvable dans les branches du projet ; base prise sur la branche par défaut.`)
+      return fallback(`Base : le parent ${current} est introuvable dans les branches du projet ; base prise sur la branche par défaut.`, 'parent-not-found', current)
     }
     if (hasIntegrationBranch(data)) {
       if (!entry.directory) {
-        return fallback(`Base : dossier de l’EPIC ${current} introuvable ; base prise sur la branche par défaut.`)
+        return fallback(`Base : dossier de l’EPIC ${current} introuvable ; base prise sur la branche par défaut.`, 'epic-directory-not-found', current)
       }
       return { branch: integrationBranchName(entry.directory), epic: current, warning: null }
     }
@@ -72,10 +79,10 @@ export function workItemBase(index, parentId, defaultBranch) {
 // Git reference to use for the integration branch `branch`, from what git says about its local
 // branch and its remote-tracking branch (`local`, `remote`: whether each exists; `localInRemote`,
 // `remoteInLocal`: whether one contains the other). The more advanced one when one contains the
-// other; never the default branch. Returns { ref: 'local' | 'remote' } or { error }.
+// other; never the default branch. Returns { ref: 'local' | 'remote' } or { error, reason: 'missing' | 'diverged' }.
 export function integrationRefChoice({ branch, local, remote, localInRemote = false, remoteInLocal = false }) {
   if (!local && !remote) {
-    return { error: `la branche d’intégration ${branch} est introuvable, ni locale ni distante : récupère-la (git fetch) ou pousse-la.` }
+    return { reason: 'missing', error: `la branche d’intégration ${branch} est introuvable, ni locale ni distante : récupère-la (git fetch) ou pousse-la.` }
   }
   if (!local || (remote && localInRemote)) {
     return { ref: 'remote' }
@@ -83,7 +90,7 @@ export function integrationRefChoice({ branch, local, remote, localInRemote = fa
   if (!remote || remoteInLocal) {
     return { ref: 'local' }
   }
-  return { error: `la branche d’intégration ${branch} et sa branche distante ont divergé : synchronise-la par une fusion, jamais un rebase (sur elle : git merge --no-edit origin/${branch}, puis git push) avant de continuer.` }
+  return { reason: 'diverged', error: `la branche d’intégration ${branch} et sa branche distante ont divergé : synchronise-la par une fusion, jamais un rebase (sur elle : git merge --no-edit origin/${branch}, puis git push) avant de continuer.` }
 }
 
 // Dependencies among `ids` that are not in the current tree and are `done` only in the integration

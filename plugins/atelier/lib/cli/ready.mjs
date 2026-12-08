@@ -1,27 +1,70 @@
-// list --ready command: the ready and blocked work items, judged in the tree of the base branch.
-// Reads git (reference branch, index); the rules are in ../ready.mjs.
+// list --ready command: the ready and blocked work items, each judged in the tree of its base branch.
+// Reads git (reference branch, refs, ancestry); the rules are in ../ready.mjs and ../integration.mjs.
 
-import { formatReady, readyReport } from '../ready.mjs'
+import { workItemBase, integrationRefChoice } from '../integration.mjs'
+import { baseFallbackMessage, formatReady, readyReport } from '../ready.mjs'
+import { isAncestor } from './common.mjs'
+import { REMOTE } from './integration.mjs'
 import { referenceBranchRef } from './identifiers.mjs'
 
-// The base of every work item, for now: the branch of the companion, else the reference branch
-// (null when unknown). The current branch is read in its committed tree, never on disk.
-function baseRef(projectRoot, config, branch) {
-  return config.mode === 'companion' ? branch : referenceBranchRef(projectRoot)
+// Base of an integration branch `name`, judged from the refs of the index (`refs`: names of the refs
+// it read, the current branch excluded): { ref } (a name of the index, or `currentBranch` for its
+// committed version) or { unavailable: { branch, reason } }. The current branch counts as an existing
+// local branch. At most two ancestry questions, asked only when both refs exist.
+function integrationBase(projectRoot, name, refs, currentBranch) {
+  const remoteName = `${REMOTE}/${name}`
+  const local = name === currentBranch || refs.has(name)
+  const remote = refs.has(remoteName)
+  const both = local && remote
+  const choice = integrationRefChoice({
+    branch: name,
+    local,
+    remote,
+    localInRemote: both && isAncestor(projectRoot, `refs/heads/${name}`, `refs/remotes/${remoteName}`),
+    remoteInLocal: both && isAncestor(projectRoot, `refs/remotes/${remoteName}`, `refs/heads/${name}`),
+  })
+  if (choice.error) {
+    return { unavailable: { branch: name, reason: choice.reason } }
+  }
+  return { ref: choice.ref === 'remote' ? remoteName : name }
 }
 
-export function commandReady(projectRoot, config, options, branch, index) {
+export function commandReady(projectRoot, config, options, branch, index, refs) {
   if (!branch) {
     console.error('Branche courante sans commit : fais un premier commit avant de lancer atelier list --ready.')
     process.exit(1)
   }
-  const ref = baseRef(projectRoot, config, branch)
+  const refNames = new Set(refs)
+  const reference = config.mode === 'companion' ? branch : referenceBranchRef(projectRoot)
   const warnings = []
-  if (!ref) {
+  const chosen = new Map()
+  const integrationOf = (name) => {
+    if (!chosen.has(name)) {
+      chosen.set(name, integrationBase(projectRoot, name, refNames, branch))
+    }
+    return chosen.get(name)
+  }
+  // Base of a candidate: the integration branch of an ancestor EPIC, otherwise the reference branch
+  // (null when unknown: the candidate is not judged). In a companion project the base is the branch
+  // of the companion.
+  const baseOf = ({ id, parent }) => {
+    if (parent && config.mode !== 'companion') {
+      const base = workItemBase(index, parent, null)
+      if (base.epic) {
+        return integrationOf(base.branch)
+      }
+      if (base.fallback) {
+        warnings.push({ code: 'base-fallback', id, ...base.fallback })
+      }
+    }
+    return reference ? { ref: reference } : null
+  }
+  if (!reference) {
     warnings.push({ code: 'no-reference-branch' })
     console.error('Attention : la branche de référence est introuvable (ni origin/HEAD, ni origin/main, ni origin/master, ni main, ni master) : les chantiers qui en dépendent ne sont pas jugés.')
   }
   const wipLimit = Number.isInteger(config.wipLimit) && config.wipLimit > 0 ? config.wipLimit : null
-  const report = readyReport(index, { currentBranch: branch, baseOf: () => (ref ? { ref } : null), wipLimit, warnings })
+  const report = readyReport(index, { currentBranch: branch, baseOf, wipLimit, warnings })
+  report.warnings.filter(({ code }) => code === 'base-fallback').forEach((warning) => console.error(baseFallbackMessage(warning)))
   console.log(options.json ? JSON.stringify(report, null, 2) : formatReady(report))
 }

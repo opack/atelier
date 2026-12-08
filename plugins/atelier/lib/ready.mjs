@@ -81,6 +81,21 @@ export function readyReport(index, { currentBranch, baseOf, wipLimit = null, war
 
 // ---------- Output ----------
 
+const FALLBACK_REASONS = {
+  'parent-not-found': (parent) => `le parent ${parent} est introuvable dans les branches du projet`,
+  'parent-cycle': (parent) => `cycle rel_parent sur ${parent}`,
+  'epic-directory-not-found': (parent) => `dossier de l’EPIC ${parent} introuvable`,
+}
+
+// Message of a `base-fallback` warning ({ id, reason, parent }): the base of the work item falls back to the reference branch.
+export function baseFallbackMessage({ id, reason, parent }) {
+  const why = FALLBACK_REASONS[reason]
+  if (!why) {
+    throw new Error(`Unknown base-fallback reason: ${reason}`)
+  }
+  return `Attention : base de ${id} prise sur la branche de référence : ${why(parent)}.`
+}
+
 const wipLine = ({ limit, count, reached }) => (limit === null ? null : `Travaux en cours : ${count} / ${limit}${reached ? ' (limite atteinte)' : ''}`)
 
 function causeLine(cause) {
