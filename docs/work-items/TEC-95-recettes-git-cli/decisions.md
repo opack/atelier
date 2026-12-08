@@ -112,3 +112,14 @@ Une décision qui dépasse le chantier (choix de lib, convention, architecture) 
 - OD11, limites de la lecture : marques combinantes d'un identifiant (`prétest` en NFD lu comme `test`), `t.test` à nom littéral dans l'expression `${…}` d'un template, identifiant écrit en échappement `\u`. Écarté : `\p{ID_Start}` / `\p{ID_Continue}`, qui demanderait aussi une réouverture pour `test/helpers-source.mjs`, pour des cas quasi inexistants.
 - OD12 : un fichier identique s'entend au même chemin ; un fichier illisible renommé à l'identique est à relire en entier (côté sûr) : spec précisée par le même amendement.
 - OD13 : tests rouverts pour fixer `moved` sur un nom présent au seul merge-base, le test non établi non listé et l'absence d'`homonym` pour un nom neuf déclaré deux fois.
+
+## 2026-12-08 : point de départ et commande new-tests, choix de l'implémentation (tranche 3)
+- Lecture des entrées d'amendement : `isRefreeze` et la nouvelle `reopeningStartOf` (lib/tdd.mjs) acceptent une entrée avec ou sans tiret de liste (préfixe tolérant), parce que `testsStartOf` reçoit aussi des entrées brutes ; sans changement pour les entrées lues par `parseAmendments`.
+- Divergence ou absence de la branche d'intégration : `integrationRefChoice` porte un champ `reason` (`missing`, `diverged`) que la CLI lit, plutôt que d'analyser le texte de l'erreur ; `baseRefChoiceOf` (lib/cli/integration.mjs) rend le choix sans lever, `baseRefOf` lève comme avant. Écarté : recalculer le choix dans la commande.
+- `start-not-ancestor` vaut pour `slice_base` et pour une réouverture ; le merge-base n'y est jamais soumis (il l'est par construction).
+- Message d'erreur : première ligne de l'exception ; `start-missing` et `start-not-ancestor` écrits par la commande, en français ; toute autre exception donne le motif `git`.
+
+## 2026-12-08 : contrôle de surapprentissage de la tranche 3 (OD14 à OD16)
+- OD14 : une réouverture en cours sans hash « gel quitté » lisible retombait en silence sur `slice_base` ; tests rouverts (abe22b7), `testsStartOf` rend alors `{ commit: null, origin: 'reopening' }` et la commande sort en `start-missing`.
+- OD15 (a), reporté à la tranche 5 : sans configuration ni chantier actif, la commande sort en code 1 sans JSON ; la prose de `write-tests` dira qu'un code non nul sans JSON est aussi un arrêt. (b), accepté : toute exception non prévue garde le motif `git` (sortie JSON et code 2 plutôt qu'une pile brute ; bruyant). (c) corrigé : libellé du point de départ selon son origine.
+- OD16 : tests ajoutés dans la même réouverture (hash de réouverture non ancêtre, réouverture en tranche 1 sans `slice_base`).
