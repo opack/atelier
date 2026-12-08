@@ -123,3 +123,17 @@ Une décision qui dépasse le chantier (choix de lib, convention, architecture) 
 - OD14 : une réouverture en cours sans hash « gel quitté » lisible retombait en silence sur `slice_base` ; tests rouverts (abe22b7), `testsStartOf` rend alors `{ commit: null, origin: 'reopening' }` et la commande sort en `start-missing`.
 - OD15 (a), reporté à la tranche 5 : sans configuration ni chantier actif, la commande sort en code 1 sans JSON ; la prose de `write-tests` dira qu'un code non nul sans JSON est aussi un arrêt. (b), accepté : toute exception non prévue garde le motif `git` (sortie JSON et code 2 plutôt qu'une pile brute ; bruyant). (c) corrigé : libellé du point de départ selon son origine.
 - OD16 : tests ajoutés dans la même réouverture (hash de réouverture non ancêtre, réouverture en tranche 1 sans `slice_base`).
+
+## 2026-12-09 : listes réelles de la commande new-tests, choix de l'implémentation (tranche 4)
+- Base du chantier calculée une seule fois dans la commande (`workItemBaseOf` puis `integrationOfBase`), pour faire remonter le `warning` de `workItemBase` (RD9) sans lire deux fois l'index ; `warning` omis de la sortie quand il n'y en a pas.
+- OD9 : `base` vide quand l'origine est le merge-base ou quand le merge-base est un ancêtre du point de départ.
+- RD8 : `git merge-base` en échec sans stderr (aucun ancêtre commun) donne `merge-base-missing`, message qui nomme la base ; toute autre erreur git prend la première ligne non vide du stderr.
+- RD10 : candidats de la branche par défaut affichés depuis `BASE_REF_CANDIDATES` (lib/cli/identifiers.mjs). RD12 : variante du début d'entrée tolérante au tiret exportée depuis lib/spec.mjs.
+- Arbre de travail : `git ls-files --cached --others --exclude-standard` filtré par `testPaths`, fichiers absents du disque écartés ; au point de départ et au merge-base, `ls-tree` puis un seul `cat-file --batch`. Un objet introuvable donne une source vide (cas jugé impossible).
+
+## 2026-12-09 : contrôle de surapprentissage de la tranche 4 (OD17 à OD22)
+- OD17 : un objet git introuvable au point de départ ou au merge-base donnait une source vide en silence ; erreur `git` qui nomme le fichier (tests rouverts, 8fbe49b).
+- OD18 : message tiré du stderr de git, chemin accentué avec espace et fichier de test supprimé fixés par des tests dans la même réouverture.
+- OD19, limite connue : un fichier de test non suivi et ignoré par git (`.gitignore`) n'est dans aucune liste. Écarté : un motif `ignored` et un appel `ls-files --ignored` de plus, pour un fichier qui ne peut pas être commité ni gelé.
+- OD20 : message `merge-base-missing` en forme courte de la base, avec la piste d'un clone superficiel. OD22 : message de `netDiffOf` construit depuis les mêmes candidats (RD10).
+- OD21, accepté : l'avertissement de base (RD9) ne figure que dans une sortie réussie ; l'erreur reste bruyante.
