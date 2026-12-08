@@ -113,8 +113,44 @@ Une décision qui dépasse le chantier (choix de lib, convention, architecture) 
 ## 2026-12-08 : branche courante sans commit refusée par `--ready` (tranche 3, RD2)
 - Contexte : sur une branche sans commit, `currentBranch` vaut null ; la projection rangeait les versions du disque sous une branche `null` (message de clôture à nom vide).
 - Écarté : garder les versions du disque sans nom de branche (une règle de plus dans la projection), ou lire le nom de la branche non née (lecture git partagée modifiée), pour un cas rare.
-- Conséquence : `projectIndex` lève une erreur claire sans branche courante ; `atelier list --ready` sur une branche sans commit refuse par un message clair et sort en code 1.
+- Conséquence : `projectIndex` lève une erreur claire sans branche courante ; `atelier list --ready` sur une branche sans commit refuse par un message clair et sort en code 1. Remplace la conséquence « sans commit, tenu pour vide » de l'entrée du 2026-12-07 (OD14).
 
 ## 2026-12-08 : cas d'intégration des AC-5 et AC-7 testés en tranche 4
 - Contexte : la tranche 3 couvre AC-5 et AC-7 sur la branche de référence ; la liste partielle sans branche de référence (chantiers sur une branche d'intégration) et la branche d'intégration courante lue dans l'arbre commité de HEAD demandent le choix des branches d'intégration.
 - Conséquence : la tranche 4 écrit ces tests avec AC-4 et AC-8.
+
+## 2026-12-08 : base provisoire de `--ready` en tranche 3 (référence, ou branche courante dans un compagnon)
+- Contexte : `baseOf` de `lib/cli/ready.mjs` doit choisir la base de chaque candidat ; `workItemBase` et les branches d'intégration relèvent de la tranche 4 (AC-4, AC-8).
+- Écarté : brancher dès maintenant `workItemBase` et le choix local / distant, hors des tests de la tranche.
+- Conséquence : jusqu'à la tranche 4, un candidat à base d'intégration est jugé sur la référence et `base-fallback` n'est jamais émis ; sans référence, `baseOf` rend `null` (candidat ni prêt ni bloqué) et l'avertissement `no-reference-branch` part dans `warnings` et sur stderr, code 0.
+
+## 2026-12-08 : la référence est la ref de suivi, `origin/HEAD` résolu (tranche 3)
+- Contexte : `defaultBaseRef` rend `origin/HEAD` sans le résoudre ; l'index connaît les branches par leur nom (`origin/main`).
+- Écarté : modifier `defaultBaseRef`, partagé avec d'autres commandes.
+- Conséquence : `referenceBranchRef` (`lib/cli/identifiers.mjs`) rend la cible d'`origin/HEAD`, sinon `defaultBaseRef` ; jamais le `main` local quand la ref de suivi existe ; sans remote, la branche locale, lue dans l'arbre commité de HEAD quand c'est la branche courante.
+
+## 2026-12-08 : compagnon : base = branche courante du compagnon, configuration du compagnon (tranche 3)
+- Contexte : AC-16 ; `requireConfig` lit déjà la configuration du compagnon.
+- Écarté : appeler `defaultBaseRef` du projet.
+- Conséquence : aucune lecture de la branche de référence du projet, aucune écriture.
+
+## 2026-12-08 : `wipLimit` filtré au minimum en tranche 3
+- Contexte : le test compagnon attend `limit: 2` ; la validation (`invalid-wip-limit`) est la tranche 5.
+- Conséquence : entier > 0 passé tel quel, sinon `null`, sans avertissement jusqu'à la tranche 5.
+
+## 2026-12-08 : sortie texte sans branche de référence (OD12, corrigé)
+- Contexte : sans référence, aucun candidat n'est jugé et `formatReady` affirmait « Aucun chantier non commencé. », démenti par l'avertissement sur stderr.
+- Conséquence : listes vides avec l'avertissement `no-reference-branch` : « Aucun chantier jugé : branche de référence introuvable. » ; en liste partielle (tranche 4), les chantiers jugés s'affichent normalement.
+
+## 2026-12-08 : test d'`origin/HEAD` pointant ailleurs que `main` reporté à la tranche 4 (OD13, reporté)
+- Contexte : les tests AC-6 font pointer `origin/HEAD` vers `origin/main`, la cible que `defaultBaseRef` choisit sans lui ; le code résout bien `origin/HEAD`.
+- Écarté : rouvrir le gel de la tranche 3 pour un test qui protège un code juste.
+- Conséquence : la tranche 4 ajoute une variante où `origin/HEAD` pointe vers `origin/develop` alors qu'`origin/main` existe en retard.
+
+## 2026-12-08 : filtre de `wipLimit` dans `lib/cli/ready.mjs` (OD15, reporté à la tranche 5)
+- Contexte : la règle minimale (entier > 0, sinon `null`) vit dans la couche cli ; la validation pure est la tranche 5 (AC-10).
+- Conséquence : la tranche 5 déplace la validation dans `lib/ready.mjs` et supprime cette ligne ; sa revue le vérifie.
+
+## 2026-12-08 : résolution d'`origin/HEAD` dupliquée entre `referenceBranchRef` et `defaultBranchName` (OD16, écarté)
+- Écarté : extraire une fonction commune, refactorisation hors du sujet de la tranche pour un risque faible.
+- Conséquence : à reprendre seulement si ces lignes sont touchées pour une autre raison.
