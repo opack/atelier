@@ -2,7 +2,7 @@
 id: FEAT-74
 type: FEAT
 title: Niveau de supervision
-status: signed
+status: done
 tdd: yes
 branch: feat/FEAT-74-niveau-supervision
 created_at: 2026-12-06
@@ -15,6 +15,7 @@ slice: chantier
 slice_base: 775d46420e9779d5d6155051039498b507b8eb78
 last_slice: 6
 reviewed_commit: d928fde4acb7327eeb522a96a36beb4f79f8e205
+done_at: 2026-12-08
 ---
 
 # FEAT-74 Niveau de supervision
