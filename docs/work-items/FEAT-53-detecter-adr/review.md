@@ -506,3 +506,20 @@ Idées du reviewer : `nextAdrNumber` sur une ligne longue ; les deux lots du niv
 | RD69. L'import mort couvert par l'exception RD19 n'a jamais été retiré | plugins/atelier/test/stop-hook-adr.test.mjs | corrigé (b4ddb7e) |
 
 - Note pour le bilan : les ADR 0019 à 0022 ont été relus ensemble et acceptés en un seul commit (fd934b0).
+
+## Revue 2 : chantier : 2026-12-08
+- Commit revu : 7603919
+- Base : 31a3e0e (merge-base avec origin/main)
+- Corrections depuis la revue 1 : 4770169, b4ddb7e, 7db0216
+
+### Bloquant
+| Point | Fichier | Traitement |
+|---|---|---|
+| Aucun | | |
+
+### À discuter
+| Point | Fichier | Traitement |
+|---|---|---|
+| Aucun | | |
+
+- Bilan : RB6 et RD64 à RD69 vérifiés ; l'écart à la lettre d'AC-15 (session non relancée par `--plugin-dir`, plugin de la branche déjà actif) est acceptable sans exception, à préciser au bilan pour AC-14, AC-15 et AC-18.
