@@ -107,7 +107,7 @@ describe('lecture des déclarations de test', () => {
   it('une déclaration hors du corps d’un describe (boucle, condition, fonction, forEach, autre test) n’a pas d’imbrication établie [TEC-95 AC-2]', () => {
     const cases = [
       "for (const value of values) {\n  it('dans une boucle', () => {})\n}\n",
-      "if (enabled) {\n  it('sous condition', () => {})\n}\n",
+      "if (enabled) {\n  it('dans une condition', () => {})\n}\n",
       "function cases() {\n  it('dans une fonction', () => {})\n}\n",
       "describe('groupe', () => {\n  values.forEach((value) => it('dans un forEach', () => {}))\n})\n",
       "it('parent', () => {\n  it('dans un test', () => {})\n})\n",
