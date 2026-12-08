@@ -3,23 +3,11 @@
 // done) is given by the caller as data, `baseOf`.
 // Pure functions: no access to the disk, git or the environment.
 
-import { NOT_STARTED_LABELS, formatList, workItemSteps } from './list.mjs'
+import { NOT_STARTED_LABELS, byNumber, formatList, listEntry, workItemSteps } from './list.mjs'
 import { shownVersions } from './list-versions.mjs'
-import { parseRelations, projectIndex, statusHere } from './relations.mjs'
+import { knownLinks, projectIndex, statusHere } from './relations.mjs'
 
 const NOT_STARTED_STEPS = Object.keys(NOT_STARTED_LABELS)
-
-const number = (id) => Number(id.split('-')[1])
-
-// Header of every known version of a work item: current tree, other branches, committed version of
-// the current branch (the union of their links is what counts, ADR 0001).
-function allHeaders(index, entry) {
-  return [entry.here, ...entry.branches.map((branch) => branch.data), index.heads.get(entry.id)?.data].filter(Boolean)
-}
-
-function union(headers, relation) {
-  return [...new Set(headers.flatMap((data) => parseRelations(data)[relation]))]
-}
 
 // Why a dependency is not delivered in the projected index (see readyReport), or null when it is.
 function causeOf(dependency, projected, shown, currentBranch) {
@@ -39,7 +27,8 @@ function causeOf(dependency, projected, shown, currentBranch) {
     const committed = done.filter((branch) => !branch.uncommitted)
     const onDisk = done.some((branch) => branch.uncommitted)
     const branches = [...new Set(committed.map((branch) => branch.branch))]
-    return { cause: 'not-in-base', dependency, status: 'done', branches, uncommitted: onDisk && !committed.some((branch) => branch.branch === currentBranch) }
+    const uncommitted = onDisk && !committed.some((branch) => branch.branch === currentBranch)
+    return { cause: 'not-in-base', dependency, status: 'done', branches, uncommitted }
   }
   return { cause: 'not-done', dependency, status: shownStatus }
 }
@@ -65,28 +54,19 @@ export function readyReport(index, { currentBranch, baseOf, wipLimit = null, war
   const ready = []
   const blocked = []
   for (const version of notStarted) {
-    const headers = allHeaders(index, index.get(version.id))
-    const own = parseRelations(version.data).parent
-    const item = {
-      id: version.id,
-      type: version.data.type,
-      title: version.data.title ?? '',
-      status: version.data.status,
-      step: steps.get(version.id).step,
-      location: version.location,
-      parent: own,
-    }
-    const base = baseOf({ id: version.id, parent: own[0] ?? union(headers, 'parent')[0] ?? null })
+    const { id, type, title, status, parent: own } = listEntry(version)
+    const item = { id, type, title, status, step: steps.get(id).step, location: version.location, parent: own }
+    const base = baseOf({ id, parent: own[0] ?? knownLinks(index, id, 'parent')[0] ?? null })
     const causes = base.unavailable
-      ? [{ cause: 'base-unavailable', ...base.unavailable }]
-      : union(headers, 'dependsOn').map((dependency) => causeOf(dependency, projectedOn(base.ref), byId, currentBranch)).filter(Boolean)
+      ? [{ cause: 'base-unavailable', branch: base.unavailable.branch, reason: base.unavailable.reason }]
+      : knownLinks(index, id, 'dependsOn').map((dependency) => causeOf(dependency, projectedOn(base.ref), byId, currentBranch)).filter(Boolean)
     if (causes.length) {
       blocked.push({ ...item, causes })
     } else {
       ready.push(item)
     }
   }
-  const sorted = (items) => items.sort((a, b) => number(a.id) - number(b.id) || a.id.localeCompare(b.id))
+  const sorted = (items) => items.sort(byNumber)
   return {
     ready: sorted(ready),
     blocked: sorted(blocked),
@@ -108,7 +88,13 @@ function causeLine(cause) {
     case 'not-done':
       return `${cause.dependency} : pas livrée (statut : ${cause.status})`
     case 'not-in-base': {
-      const places = [...(cause.branches.length ? [`done sur ${cause.branches.join(', ')}`] : []), ...(cause.uncommitted ? ['done sur le disque, pas commitée'] : [])]
+      const places = []
+      if (cause.branches.length) {
+        places.push(`done sur ${cause.branches.join(', ')}`)
+      }
+      if (cause.uncommitted) {
+        places.push('done sur le disque, pas commitée')
+      }
       return `${cause.dependency} : livrée mais pas dans la branche de base (${places.join(' ; ')})`
     }
     case 'base-unavailable':

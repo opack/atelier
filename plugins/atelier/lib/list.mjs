@@ -192,9 +192,12 @@ function matches(entry, { words, statuses, types, parent }, openOnly) {
 
 const number = (id) => Number(id.split('-')[1])
 
+// Comparator of entries { id }: by number, then by identifier.
+export const byNumber = (a, b) => number(a.id) - number(b.id) || a.id.localeCompare(b.id)
+
 function compare(sort) {
   const rank = (entry) => (sort === 'status' ? LIST_STATUSES.indexOf(entry.status) : WORK_ITEM_TYPES.indexOf(entry.type))
-  return (a, b) => (sort === 'id' ? 0 : rank(a) - rank(b)) || number(a.id) - number(b.id) || a.id.localeCompare(b.id)
+  return (a, b) => (sort === 'id' ? 0 : rank(a) - rank(b)) || byNumber(a, b)
 }
 
 // Selected entries, sorted, and whether the default « open » filter dropped closed work items that

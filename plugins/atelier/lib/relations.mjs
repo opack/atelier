@@ -58,7 +58,7 @@ export function workItemTreesOf(content, idLength = 20) {
 // `branchHeaders` [{ branch, id, directory, data, ... }] and `heads` [{ id, directory, data,
 // facts }] (committed versions of the current branch); `directory` may be missing. The heads
 // create no entry: they are kept apart, in the non-enumerable `heads` property of the index (a Map
-// id → { directory, data, facts }), for `projectIndex` only.
+// id → { directory, data, facts }), for `projectIndex` and `knownLinks`.
 export function buildWorkItemIndex(here, branchHeaders, heads = []) {
   const index = new Map()
   const entry = (id) => {
@@ -84,6 +84,13 @@ export function buildWorkItemIndex(here, branchHeaders, heads = []) {
   return index
 }
 
+function headsOf(index, caller) {
+  if (!index.heads) {
+    throw new Error(`index sans versions de HEAD : ${caller} demande un index rendu par buildWorkItemIndex`)
+  }
+  return index.heads
+}
+
 // Projection of the index on a ref (a branch name as listed in the index, or `currentBranch` for its
 // committed version): each work item takes as its version « here » its version in the tree of the
 // ref (null when absent, and no path). Its other versions stay known among its branches: other
@@ -98,10 +105,7 @@ export function projectIndex(index, { ref, currentBranch }) {
   const signature = ({ data, facts }) => JSON.stringify([data, facts?.sliceCount, facts?.reopened, facts?.refreezing])
   const sameVersion = (a, b) => signature(a) === signature(b)
   const projected = new Map()
-  if (!index.heads) {
-    throw new Error('index sans versions de HEAD : projectIndex demande un index rendu par buildWorkItemIndex')
-  }
-  const heads = index.heads
+  const heads = headsOf(index, 'projectIndex')
   const onCurrent = ref === currentBranch
   const raw = new Map(index)
   for (const id of heads.keys()) {
@@ -156,9 +160,19 @@ function typeOf(entry) {
   return versions(entry).map((data) => (data.type ?? '').toUpperCase()).find(Boolean) ?? ''
 }
 
-// Ids an entry is linked to through `relation`: union of all its known versions.
+// Ids an entry is linked to through `relation`: union of its current and other-branch versions,
+// without the committed version of the current branch, kept apart in `heads` (unlike `knownLinks`).
 function linksOf(entry, relation) {
   return new Set(versions(entry).flatMap((data) => parseRelations(data)[relation]))
+}
+
+// Ids a work item is linked to through `relation`, in the union of all its known versions: current
+// tree, other branches and committed version of the current branch (ADR 0001).
+export function knownLinks(index, id, relation) {
+  const entry = index.get(id)
+  const head = headsOf(index, 'knownLinks').get(id)
+  const datas = [...(entry ? versions(entry) : []), ...(head ? [head.data] : [])]
+  return [...new Set(datas.flatMap((data) => parseRelations(data)[relation]))]
 }
 
 // Direct children of a work item: those whose header, in any version, names it as parent.
