@@ -3,6 +3,7 @@
 // waiting for credentials. Reads the disk and git.
 
 import { spawnSync } from 'node:child_process'
+import { existsSync } from 'node:fs'
 import { resolve } from 'node:path'
 import { atelierRootOf, DEFAULT_CONFIG, FIXED_NAMES } from '../common.mjs'
 import { isWithin } from '../companion.mjs'
@@ -27,10 +28,13 @@ function runGit(directory, gitArguments, { env = {}, timeout } = {}) {
   return spawnSync('git', gitArguments, { cwd: directory, encoding: 'utf8', stdio: ['ignore', 'pipe', 'pipe'], env: { ...process.env, ...env }, timeout, killSignal: 'SIGKILL' })
 }
 
-// Whether `path` is in the index or in the difference between the index and HEAD (a staged deletion).
+function isInIndex(directory, path) {
+  return Boolean(runGit(directory, ['ls-files', '-z', '--', path]).stdout)
+}
+
+// Whether `path` is in the index, in HEAD (a committed file moved away, or a deletion already staged).
 function isKnownToGit(directory, path) {
-  const inIndex = runGit(directory, ['ls-files', '-z', '--', path]).stdout
-  return Boolean(inIndex) || Boolean(runGit(directory, ['diff', '--cached', '--name-only', '-z', '--', path]).stdout)
+  return isInIndex(directory, path) || Boolean(runGit(directory, ['ls-tree', '-r', '--name-only', '-z', 'HEAD', '--', path]).stdout)
 }
 
 function pushCompanion(atelierRoot) {
@@ -81,7 +85,10 @@ export function commandCommitDocs([id, description, ...files]) {
   if (resolved.error) fail(resolved.error)
   const subject = buildCommitSubject(resolved.template, { prefix: FIXED_NAMES.commitPrefix, scope: FIXED_NAMES.commitScope, id, description })
   if (subject.error) fail(subject.error)
-  const added = runGit(atelierRoot, ['add', '-A', '--', ...paths])
+  // `git add -A` fails on a path that is neither on the disk nor in the index (already staged away, or moved
+  // out of HEAD's place): `git commit --only` below still takes it into account when HEAD has it.
+  const present = paths.filter((path) => existsSync(path) || isInIndex(atelierRoot, path))
+  const added = present.length === 0 ? { status: 0 } : runGit(atelierRoot, ['add', '-A', '--', ...present])
   // A path known neither to the index nor to HEAD (a never committed file that was moved away) has nothing to
   // commit and would make `git commit -- <path>` fail.
   const known = added.status === 0 ? paths.filter((path) => isKnownToGit(atelierRoot, path)) : paths
