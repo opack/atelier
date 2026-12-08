@@ -13,13 +13,14 @@ Une décision qui s'impose aux chantiers suivants (portée projet) devient un AD
 ## 2026-12-08 : le modèle de la vue d'ensemble est un contrat de données en codes, versionné par `schemaVersion`
 - Contexte : relecture de la spec (SD1, SD2) ; les lots suivants de l'EPIC-73 et FEAT-62 (renommage de `chantier-review`) toucheront au modèle.
 - Écarté : laisser la règle au seul cadre de l'EPIC, parce qu'une règle qui s'impose aux autres chantiers vit dans un ADR (ADR 0014).
-- Conséquence : tant qu'aucun lecteur extérieur n'existe, le renommage d'un code par FEAT-62 adapte le type sans incrémenter `schemaVersion`.
+- Écarté : suspendre l'incrément de `schemaVersion` tant qu'aucun lecteur extérieur n'existe (ADR 0011), parce qu'il aurait fallu amender la spec signée de l'EPIC-73 pour épargner un entier (SD12, choix de Didier).
+- Conséquence : le renommage d'un code par FEAT-62 (`chantier-review`) incrémente `schemaVersion`.
 - Portée : projet, ADR 0024
 
 ## 2026-12-08 : sans branche de référence, la section `ready` reste affichée en partiel, `unavailable` reste vide
 - Contexte : la spec de FEAT-86 annonçait que le lot 2 reporterait l'avertissement `no-reference-branch` dans `unavailable` (SD3).
 - Écarté : déclarer `ready` « non disponible », parce que FEAT-86 juge quand même les chantiers dont la base est une branche d'intégration : la section n'est pas vide, elle est partielle ; la masquer cacherait ces chantiers.
-- Conséquence : la page affiche l'avertissement en tête de la section ; `unavailable` attend les lots suivants (refs supprimables dans un compagnon).
+- Conséquence : la page affiche l'avertissement en tête de la section ; `unavailable` attend les lots suivants (refs supprimables dans un compagnon). Le plan de l'EPIC-73, qui cite `no-reference-branch` parmi les raisons d'indisponibilité, reste tel quel (un plan d'EPIC ne se réécrit pas) : cette entrée en tient lieu.
 
 ## 2026-12-08 : la page voit tous les chantiers, clos repliés, sans filtre dans ce lot
 - Contexte : Didier craint qu'afficher tous les chantiers, clos compris, devienne vite ingérable et lent.

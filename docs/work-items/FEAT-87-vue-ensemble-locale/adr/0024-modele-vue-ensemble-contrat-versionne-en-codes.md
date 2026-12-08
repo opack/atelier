@@ -22,7 +22,7 @@ Le modèle de `atelier overview --json` doit être un contrat de données indép
 - il doit porter `schemaVersion`, et un changement incompatible (clé retirée ou renommée, sens ou type d'une valeur changé, code renommé) doit l'incrémenter ; ajouter une section ou une clé ne l'incrémente pas ;
 - la page doit être une fonction de ce seul modèle, sans autre lecture.
 
-Tant qu'aucun lecteur extérieur à atelier n'existe (ADR 0011), un changement incompatible ne doit pas incrémenter `schemaVersion` : le type déclaré dans `plugins/atelier/types/` est adapté dans le même chantier. La règle d'incrément s'applique dès le premier lecteur extérieur, publication comprise.
+La règle d'incrément vaut dès maintenant, même sans lecteur extérieur à atelier : le type déclaré dans `plugins/atelier/types/` change dans le même chantier.
 
 ## Alternatives rejetées
 <!-- Au moins deux options écartées, dont le statu quo, chacune avec sa raison.
@@ -30,11 +30,11 @@ Option : raison. -->
 - Le statu quo, laisser chaque lot décider : la règle serait redécidée à chaque section, et un libellé glissé dans le modèle ne se verrait qu'au moment de traduire la page.
 - Des phrases françaises dans le modèle, prêtes à afficher : elles lient le contrat à une langue et à une page, et chaque lecteur devrait les analyser pour en retrouver le sens.
 - Pas de numéro de version, le type faisant foi : un lecteur extérieur n'aurait aucun moyen de détecter un modèle qu'il ne sait pas lire.
-- Incrémenter `schemaVersion` dès maintenant à chaque rupture : un compteur qui monte sans aucun lecteur à protéger (ADR 0011).
+- Suspendre l'incrément tant qu'aucun lecteur extérieur n'existe (ADR 0011) : une exception de plus à lire et à réactiver au bon moment, pour épargner un entier qui ne coûte rien ; un lecteur apparu sans que la règle soit réactivée ne serait pas protégé.
 
 ## Conséquences
 <!-- Ce que la règle implique, avec au moins une conséquence négative acceptée.
 Aucun contenu de chantier : ni écart du code, ni plan d'action, ni correction ; ces suites vont dans le bilan du chantier. -->
 - Chaque lecteur porte ses propres textes et sa table des codes ; un code nouveau demande d'ajouter son texte chez chaque lecteur.
 - Le modèle se lit sans la page : la future app de gestion le reprend sans réinventer les règles (ADR 0002).
-- Coût : les codes hérités d'autres commandes (étapes de `atelier list`) entrent dans le contrat tels quels, y compris un code qui devra être renommé ; tant que l'incrément est suspendu, un lecteur qui apparaîtrait sans que la règle soit réactivée ne serait pas protégé.
+- Coût : les codes hérités d'autres commandes (étapes de `atelier list`) entrent dans le contrat tels quels, y compris un code qui devra être renommé : ce renommage incrémentera `schemaVersion` alors qu'aucun lecteur extérieur n'existe encore.

@@ -93,7 +93,7 @@ Hors périmètre :
 - Les sections des lots suivants : suites (lot 3), incohérences et `atelier list --problems` (lot 4), historique (lot 5), refs supprimables (lot 6), recherche (lot 7), publication (lot 8).
 - Tout JavaScript dans la page (lot 4), toute interaction, tout rafraîchissement.
 - La traduction de la page (EPIC-14) : les textes sont seulement regroupés dans `TEXTS`.
-- Le renommage des codes d'étape de `atelier list` (`chantier-review` : REF-41/F1, en cours dans FEAT-62) : le modèle reprend les codes de `list` tels qu'ils sont ; tant qu'aucun lecteur extérieur n'existe, ce renommage adapte le type sans incrémenter `schemaVersion` (ADR 0024 proposé, SD1).
+- Le renommage des codes d'étape de `atelier list` (`chantier-review` : REF-41/F1, en cours dans FEAT-62) : le modèle reprend les codes de `list` tels qu'ils sont ; ce renommage est un changement incompatible, qui incrémente `schemaVersion` (cadre de l'EPIC-73, ADR 0024 proposé, SD1, SD12).
 - La réduction des croisements du graphe et sa mise en page pour un grand nombre de chantiers.
 - Filtrer les chantiers dans la page (par statut, type, EPIC, mot) : demande JavaScript, à reprendre au lot 4 (premier JavaScript de page) ou au lot 7 (recherche). Ce lot se limite à replier les clos.
 
