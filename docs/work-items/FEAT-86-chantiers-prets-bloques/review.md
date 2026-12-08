@@ -150,3 +150,25 @@ Traitement d'un point, la cellule commence par l'un de ces mots-clés : corrigé
 
 - Bilan de la revue : RD4 et RD14 réglés sans régression (textes des messages identiques ou enrichis de « jamais un rebase » dans la cause) ; RD10, RD11, RD13 et OD18 couverts par des tests discriminants ; gel respecté.
 - Idées non retenues : lignes encore longues (`integration.mjs:101`, `ready.mjs:85,113`) et ordre des imports de `ready.mjs`, cosmétiques.
+
+## Revue 1 : tranche 5 : 2026-12-08
+- Commit revu : 2f81d44
+- Base : f938722
+
+### Bloquant
+| Point | Fichier | Traitement |
+|---|---|---|
+| RB1. ADR 0024 : la règle de la vue d'ensemble ne couvre que les prêts et bloqués, pas les incohérences ni les refs supprimables (AC-19) | `docs/work-items/FEAT-86-chantiers-prets-bloques/adr/0024-…md:13,31` | corrigé (fc408a2) : toute la vue d'ensemble juge dans la branche de base, ou de référence sans chantier candidat |
+
+### À discuter
+| Point | Fichier | Traitement |
+|---|---|---|
+| RD15. ADR 0024 : « ref de suivi toujours préférée » contredit le choix local / distant d'une branche d'intégration ; compagnon absent | `adr/0024-…md:14-15,28` | corrigé (fc408a2) : préférence limitée à la branche de référence, branche d'intégration lue dans la plus avancée, cas du compagnon |
+| RD16. ADR 0024 : règle de coût contradictoire, cite un AC d'EPIC | `adr/0024-…md:18` | corrigé (fc408a2) : deux exceptions bornées, sans référence à l'EPIC |
+| RD17. ADR 0024 : alternatives et conséquence de l'ADR 0001 remplacé perdues | `adr/0024-…md:20-31` | corrigé (fc408a2) : alternatives « tout dans l'arbre courant » et « version la plus récente », conséquence de la branche oubliée, chantier présent seulement ailleurs compté ouvert |
+| RD18. Référence de `--ready` incomplète : branche de référence non définie, codes JSON des causes et avertissements absents | `site/reference/commandes.md:36` | corrigé (7e3d388) |
+| RD19. Skill `list` et sa ligne du site sans `--ready` hors des exemples | `plugins/atelier/skills/list/SKILL.md:2-3,19-26`, `site/reference/commandes.md:20` | corrigé (7e3d388) |
+| RD20. Rang de priorité recalculé à chaque comparaison du tri | `plugins/atelier/lib/ready.mjs:131-132` | exception acceptée : l'utilisateur, coût négligeable au volume réel (une centaine de chantiers) ; à reprendre si ces lignes sont retouchées |
+| RD21. `decisions.md` cite « § Livrables », absent de la spec ; `plan.md` annonce encore `docs/decisions/` | `decisions.md:194`, `plan.md:24` | corrigé (fc408a2) |
+
+- Bilan de la revue : code de la tranche juste (AC-9 à AC-12 couverts par des tests discriminants, OD15 soldé, fusion de `main` bien résolue) ; points sur l'ADR 0024 (AC-19) et la documentation (AC-18).
