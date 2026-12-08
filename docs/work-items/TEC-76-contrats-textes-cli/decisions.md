@@ -103,3 +103,35 @@ Aucun nom de test ou de `describe` n'était nommé par l'histoire d'un chantier 
 ## 2026-12-08 : tranche 3, appel `agent-settings` vérifié sur sa ligne
 - Écarté : simple inclusion de la chaîne, parce qu'elle laisserait passer un `--args` ajouté après l'appel de `overfit-checker` ou `test-reviewer`.
 - Conséquence : le test lit la ligne qui porte l'appel et y vérifie l'absence de `--args`.
+
+## 2026-12-08 : tranche 4, tableau test → catégorie de `docs.test.mjs` et `docs-placement.test.mjs`
+Garde-fou : aucune branche ouverte ne touche `docs.test.mjs`, `docs-placement.test.mjs` ni `review.test.mjs` (`git diff origin/main...<branche>`), `main` déjà fusionnée. `docs.test.mjs` passe de 318 à 59 lignes ; `docs-placement.test.mjs` (65 lignes) est supprimé (`FIX-42/F4`) ; `review.test.mjs` 219 → 218 lignes, imports `node:fs` fusionnés (`FEAT-47/F2`). Les imports morts de `docs.test.mjs` (`join`, `writeFileSync`, `template`, `makeRepository`, `atelier`, `atelierRun`) sont retirés.
+
+| Fichier d'origine | Test ou `describe` | Sort |
+|---|---|---|
+| docs | `site chantier types` : six types, `## EPIC`, spec-epic et plan-epic inclus [FEAT-4 AC-13] | scindé : « Six types » et `## EPIC` retirés C ; inclusion généralisée à chaque template (`readdirSync`, 13), `describe` renommé `templates on the site` |
+| docs | `vocabulary of the review` : « tour » [FEAT-7 AC-27] | retiré A |
+| docs | `prefixes…` : `<fichier>` mentionne RB et RD… (9 fichiers) [TEC-15 AC-11] | retiré C |
+| docs | `prefixes…` : la skill amend cite un identifiant [TEC-15 AC-11] | retiré C |
+| docs | `prefixes…` : review, sign, build appellent `atelier review-ids` [TEC-15 AC-11] | gardé (contrat 3) |
+| docs | `prefixes…` : `(repris)`, `(ex-…)`, reporté, requalifié [TEC-15 AC-11] | gardé, cas douteux ; `describe` renommé `review points in agents, skills and templates` |
+| docs | `site reference pages` : `commandes.md`, glossaire [TEC-15 AC-19] | retirés C |
+| docs | `calibrated review points` [FEAT-30 AC-1 à 6] | retirés C |
+| docs | `calibrated review points in the documentation` [FEAT-30 AC-7] | retiré C (ancres couvertes par le contrat 2) |
+| docs | EPIC : `atelier check-commits` dans review et close [FEAT-21 AC-11] | gardé (contrat 3), renommé « `<fichier>` appelle atelier check-commits » (l'ancien nom décrivait `--first-parent`, non vérifié) |
+| docs | EPIC : `baseBranch`, `atelier base --parent`, branche d'intégration dans plan [FEAT-21 AC-12] | scindé : `baseBranch` (review, close) gardé, cas douteux ; `atelier base --parent` dans new gardé (contrat 3) ; plan retiré C |
+| docs | EPIC : close, commit de fusion, revue d'ensemble, enfant correctif, rebase [FEAT-21 AC-12] | retiré C |
+| docs | EPIC : reviewer « revue d'ensemble », spec-epic `integration_branch` [FEAT-21 AC-12] | scindé : reviewer retiré C ; `integration_branch` gardé, cas douteux |
+| docs | EPIC : le site décrit la branche d'intégration et `atelier base` [FEAT-21 AC-12] | retiré C |
+| docs | `describe` EPIC | renommé `commands and fields used by the EPIC skills and template` |
+| docs | ancien préfixe `CA` [TEC-37 AC-6] | retiré A |
+| docs | nomenclature, barre latérale, glossaire → nomenclature [TEC-37 AC-7] | retirés C |
+| docs | `documentation of moved tests` [FEAT-43 AC-6, AC-7] | retirés C |
+| docs | `suites des bilans sur le site` [FEAT-45 AC-10] | retirés C |
+| docs | `README as a summary` [TEC-56 AC-2] | retiré A |
+| docs-placement | `placement and labelling rules in the instructions` : 9 tests [FIX-42 AC-4 à 7] | fichier supprimé, tous retirés C |
+
+## 2026-12-08 : tranche 4, inclusion des templates vérifiée par sous-chaîne
+- Contexte : la page des templates inclut chaque fichier par `<!--@include: ../../plugins/atelier/templates/<nom>{1,}-->`.
+- Écarté : une expression régulière sur la ligne, parce que la recherche de `@include: ../../plugins/atelier/templates/<nom>{` suffit et évite qu'un nom préfixe d'un autre passe.
+- Conséquence : un changement du chemin relatif ou de la forme `{…}` de la directive casse le test, à mettre à jour avec la page.
