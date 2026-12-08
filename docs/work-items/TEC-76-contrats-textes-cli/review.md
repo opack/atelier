@@ -162,3 +162,38 @@ Idée du reviewer, non traitée : un code en ligne à doubles backticks inverse 
 | RD15. Nombre de lignes de `docs.test.mjs` (59) faux depuis 2d7eb95 (61) | `docs/work-items/TEC-76-contrats-textes-cli/decisions.md` | corrigé (commit de la revue de la tranche 4) |
 
 - Bilan de la revue : RD12, RD13, RD14 réglés (motifs identiques aux anciens, lus dans le code ; `pluginText` unique ; reclassement fidèle au §1 de la spec) ; aucune régression, 1200 tests verts.
+
+## Revue 1 : tranche 5 : 2026-12-08
+- Commit revu : 10e1f21
+- Base : 2d7eb95 (`slice_base`)
+
+### Bloquant
+| Point | Fichier | Traitement |
+|---|---|---|
+| Aucun | | |
+
+### À discuter
+| Point | Fichier | Traitement |
+|---|---|---|
+| RD16. Test D1 du titre Process : niveau `##` que `check-process` n'exige pas, contrat déjà tenu par les tests de comportement | `plugins/atelier/test/docs-process.test.mjs:16` | corrigé (c3cc462) : test retiré, ligne classée C et entrée D1 récrite au journal |
+| RD17. Section « Suites » cherchée par une regex du test au lieu du lecteur du code | `plugins/atelier/test/docs-follow-ups.test.mjs:21` | corrigé (c3cc462) : présence vérifiée par `readFollowUpsSection` |
+| RD18. Imports `node:fs` en double reportés en suite alors que le fichier est déjà modifié | `plugins/atelier/test/docs-process.test.mjs:2` | corrigé (c3cc462) : imports fusionnés, entrée du journal retirée |
+
+- Bilan de la revue : aucun bloquant ; tableau test → catégorie juste ligne à ligne hors RD16 ; AC-4 tenu (`follow-ups` dans `new`, `follow-ups --json` dans `follow-ups`, sections de `report.md`) ; 1192 tests verts. RD16, RD17, RD18 : correction décidée par l'utilisateur.
+
+## Revue 2 : tranche 5 : 2026-12-08
+- Commit revu : c3cc462
+- Base : 2d7eb95 (`slice_base`)
+- Corrections depuis la revue 1 : c3cc462
+
+### Bloquant
+| Point | Fichier | Traitement |
+|---|---|---|
+| Aucun | | |
+
+### À discuter
+| Point | Fichier | Traitement |
+|---|---|---|
+| RD19. Test du format F1 : présence vérifiée par `readFollowUpsSection`, découpage par `heading()` plus strict : un titre sans numéro casse sur un `TypeError` au lieu du message | `plugins/atelier/test/docs-follow-ups.test.mjs:28` | exception acceptée (utilisateur, 2026-12-08) : verdict du relecteur suivi, échec immédiat et bruyant, seul le diagnostic est moins clair ; une revue de plus pour une ligne n'en vaut pas le coût |
+
+- Bilan de la revue : RD16, RD17, RD18 réglés sans régression ; 18 tests verts sur les deux fichiers.

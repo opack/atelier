@@ -137,11 +137,11 @@ Garde-fou : aucune branche ouverte ne touche `docs.test.mjs`, `docs-placement.te
 - Conséquence : un changement du chemin relatif ou de la forme `{…}` de la directive casse le test, à mettre à jour avec la page.
 
 ## 2026-12-08 : tranche 5, tableau test → catégorie de `docs-follow-ups.test.mjs` et `docs-process.test.mjs`
-Garde-fou : aucune branche ouverte ni `main` (TEC-78) ne touche ces deux fichiers (`git diff origin/main...<branche>`). `docs-follow-ups.test.mjs` passe de 103 à 45 lignes, `docs-process.test.mjs` de 200 à 199 ; imports et helpers devenus inutiles retirés (`readdirSync`, `filesUnder`, `CITATION`, `IDENTIFIER`).
+Garde-fou : aucune branche ouverte ni `main` (TEC-78) ne touche ces deux fichiers (`git diff origin/main...<branche>`). `docs-follow-ups.test.mjs` passe de 103 à 45 lignes, `docs-process.test.mjs` de 200 à 194 ; imports et helpers devenus inutiles retirés (`readdirSync`, `filesUnder`, `CITATION`, `IDENTIFIER`).
 
 | Fichier d'origine | Test ou `describe` | Sort |
 |---|---|---|
-| docs-follow-ups | sections « Dette assumée » et « Suites » de `report.md` [FEAT-45 AC-8] | gardé (contrat gardé du §3), titres lus dans `VOCABULARY.followUps` ; `describe` renommé `follow-ups in the report template` |
+| docs-follow-ups | sections « Dette assumée » et « Suites » de `report.md` [FEAT-45 AC-8] | gardé (contrat gardé du §3), titres lus dans `VOCABULARY.followUps`, section « Suites » cherchée par `readFollowUpsSection` (RD17) ; `describe` renommé `follow-ups in the report template` |
 | docs-follow-ups | même test : absence de « Dette et suites » | retiré A |
 | docs-follow-ups | format `- F1 : …` en commentaire de « Suites » [FEAT-45 AC-8] | cas douteux gardé, vérifié par `parseFollowUps` (ids F1, F2, F3) au lieu d'un motif en dur |
 | docs-follow-ups | consigne FIX citant le numéro de « Suites » [FEAT-45 AC-8] | retiré C |
@@ -152,18 +152,15 @@ Garde-fou : aucune branche ouverte ni `main` (TEC-78) ne touche ces deux fichier
 | docs-follow-ups | skill `follow-ups` : `atelier follow-ups --json`, « langage naturel » [FEAT-45 AC-11] | scindé : appel gardé (contrat 3) ; formulation retirée C |
 | docs-follow-ups | proposition de `/atelier:new` avec `rel_origin: <ID>/Fn` [FEAT-45 AC-11] | retiré C |
 | docs-follow-ups | ligne `/atelier:follow-ups` de `commandes.md` [FEAT-45 AC-11] | retiré C |
-| docs-process | le template existe et parle de l'EPIC et des relations [FEAT-4 AC-12] | scindé : « EPIC et `rel_` » retiré C ; libellé `## Process (atelier)` remplacé par le contrat réel (D1), renommé « commence par le titre de niveau 2 qui délimite la section pour check-process » |
+| docs-process | le template existe et parle de l'EPIC et des relations [FEAT-4 AC-12] | retiré C, libellé `## Process (atelier)` compris (D1, RD16) |
 | docs-process | `template process` imprime la section « d'aujourd'hui » [FEAT-47 AC-13] | renommé « la section par défaut » |
 | docs-process | commentaire d'en-tête citant FEAT-47 | renommé, mention du chantier retirée |
 | docs-process | autres tests (`check-process`, `template process`, compagnon, `adrDir`) | gardés (comportement) |
 
-Sabotage : `## 7. Suites` renommé dans `report.md` : les deux tests du template échouent ; ligne ajoutée avant le titre de `templates/process.md` : le test D1 échoue. Annulés.
+Sabotage : `## 7. Suites` renommé dans `report.md` : les deux tests du template échouent ; ligne ajoutée avant le titre de `templates/process.md` : 7 tests de comportement de `check-process` échouent. Annulés.
 
 ## 2026-12-08 : tranche 5, D1 titre de la section Process
 - Contexte : `checkProcessProblems` (`lib/docs.mjs`) prend la première ligne du template comme titre et repère la fin de la section sur `^#{1,2}\s` ; le libellé `## Process (atelier)` n'est pas dans le code.
 - Écarté : garder le libellé comme cas douteux, parce qu'il ne tient qu'aux CLAUDE.md des projets, pas au code.
-- Conséquence : le test vérifie que la première ligne du template est un titre `## …`.
-
-## 2026-12-08 : tranche 5, imports `node:fs` en double de `docs-process.test.mjs`
-- Écarté : les fusionner dans la tranche, parce que FEAT-47/F2 ne vise que `docs.test.mjs` et `review.test.mjs`.
-- Conséquence : à lister en suite au bilan.
+- Écarté (RD16) : vérifier que la première ligne du template est un titre `## …`, parce que `checkProcessProblems` prend cette ligne comme repère quel que soit son niveau : ce serait un test de forme.
+- Conséquence : test retiré ; le contrat réel (aucune ligne du template après la première n'est un titre de niveau 1 ou 2) est tenu par les tests de comportement de `check-process`.

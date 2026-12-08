@@ -10,10 +10,11 @@ signed_by: Opack
 signed_at: 2026-12-08
 rel_parent: EPIC-55
 rel_origin: FIX-42/F4, FEAT-47/F2
-slice_tdd: no
-slice: 5
-slice_base: 2d7eb95316dc9543b639990aa92cc354aa7b2b36
+slice_tdd: 
+slice: chantier
+slice_base: c3cc462e29cd0cd4446ba47c8d7ea3e45815b02c
 tests_commit: 
+last_slice: 5
 ---
 
 # TEC-76 Contrats entre textes et CLI
