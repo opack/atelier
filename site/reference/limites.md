@@ -4,8 +4,8 @@ atelier est un **garde-fou contre l’oubli, pas une barrière**. Il empêche de
 
 ## Ce qu’atelier garantit
 
-- Les **outils d’édition** de l’agent ne peuvent pas écrire de code sans chantier signé, modifier des tests figés, écrire dans l’état d’atelier, modifier les champs réservés de la spec, ni modifier une spec signée sans trace datée dans « Amendements ». Voir [Garde d’écriture](./configuration#garde-d-ecriture).
-- Le **contrôle de fin de tour** repère, après coup, ce qui a échappé à la garde : du code modifié sans chantier signé, un test figé modifié, des contrôles rouges.
+- Les **outils d’édition** de l’agent ne peuvent pas écrire de code sans chantier signé, modifier des tests figés, écrire dans l’état d’atelier, modifier les champs réservés de la spec, ni modifier une spec signée sans trace datée dans « Amendements », ni écrire un ADR accepté, remplacé ou rejeté (seul `/atelier:adr` le fait). Voir [Garde d’écriture](./configuration#garde-d-ecriture).
+- Le **contrôle de fin de tour** repère, après coup, ce qui a échappé à la garde : du code modifié sans chantier signé, un test figé modifié, des contrôles rouges, un ADR accepté, remplacé ou rejeté modifié.
 - La **clôture** refuse un chantier dont du code a changé depuis la revue (commit, fusion, rebase), ou dont la spec a été amendée depuis.
 - Les **contrôles** ne sont pas relancés sur un état du code déjà vert : `atelier checks`, `close-check`, `set-status done` et le contrôle de fin de tour partagent ce résultat. L’état est une empreinte git de l’arbre de travail : un changement limité à un fichier ignoré, à la version de Node ou à l’environnement n’est pas vu, y compris à la clôture. `atelier checks --force` relance.
 - La **trace** (spec, décisions, revue, bilan, commits identifiés) reste dans git, quoi qu’il arrive au plugin.
@@ -20,7 +20,20 @@ Par le shell, un agent peut aussi :
 
 - supprimer `.claude/atelier.json`, ce qui désactive les hooks ;
 - écrire le débrayage dans `.atelier/bypass.json` ;
-- lancer `atelier sign` sans votre accord.
+- lancer `atelier sign` sans votre accord ;
+- lancer `atelier adr accept` ou `atelier adr reject` sans votre accord.
+
+### Les ADR
+
+La garde refuse les outils d’édition sur un ADR accepté, remplacé ou rejeté ; elle ne voit pas le shell. Le contrôle de fin de tour signale, sans jamais la défaire, une modification **non commitée** de ces ADR (ajout, changement, suppression, déplacement). Ce qu’ils ne voient pas :
+
+- une modification d’ADR faite par le shell **et commitée** dans le même tour : la fin de tour ne la voit plus, seule la revue de l’historique la voit ;
+- `atelier adr accept` ou `atelier adr reject` lancé par l’agent sans votre accord, comme `atelier sign`. Ce qui l’en dissuade : la consigne de `/atelier:adr`, qui exige votre « oui » explicite, et le commit des chemins touchés, visible dans l’historique et dans la PR ;
+- l’identité de celui qui accepte : le nom de l’entrée de trace dans `decisions.md` vient de `git config user.name`, et la date est celle du jour. **La trace atteste un engagement, pas une identité.**
+
+La fin de tour **signale** une modification non commitée, mais ne la défait jamais : l’agent vous la signale, la commite si elle vient de `/atelier:adr`, ou ignore le message. Tant que la modification n’est pas commitée, le message revient à chaque nouvel état de l’arbre de travail (en compagnon, celui du compagnon : un changement du seul code du client ne le fait pas revenir ; il n’est pas dit une seule fois pour toutes), comme le message « code sans chantier signé ».
+
+La numérotation ne voit que l’arbre courant et les branches déjà récupérées dans le dépôt local : une branche jamais poussée depuis un autre poste peut porter le même numéro. La collision apparaît à l’acceptation si l’autre branche a été récupérée entre-temps ; sinon, à la clôture d’un chantier dont l’arbre contient les deux ADR, au plus tard après leur fusion dans la branche par défaut. Elle bloque alors toute clôture jusqu’à ce que l’ADR encore proposé soit recréé sous un numéro libre (`atelier adr new`). Si les deux sont déjà en vigueur, aucune commande ne règle aujourd’hui la collision : un ADR en vigueur ne se modifie pas, et la garde refuse à l’agent de le renommer.
 
 ### Le gel des tests précédents
 
@@ -35,6 +48,12 @@ Il compare des lignes : il ne voit ni une assertion ajoutée dans un test exista
 Le [bandeau d’état](./configuration#bandeau-d-etat) est un *mod* : selon la documentation de Claude Code, les mods demandent la version 2.1.287 ou plus récente dans le terminal, et 2.1.286 ou plus récente dans l’app desktop (qui embarque sa propre copie de Claude Code). Le bandeau a été éprouvé en 2.1.332. Avec une version plus ancienne, il n’y a pas de bandeau ; atelier ne prévoit pas de repli.
 
 Les fils de Projet de claude.ai n’affichent pas les bandeaux des plugins, quelle que soit la version.
+
+### Le pied de réponse
+
+L’option `status_footer` (voir [Statut en fin de réponse](./configuration#statut-en-fin-de-reponse)) a été éprouvée en 2.1.334 de Claude Code. Aucun comportement n’est garanti avec une version plus ancienne, et atelier ne prévoit pas de repli.
+
+Son rendu est éprouvé dans le CLI et dans Orca : le gras et l’italique sont rendus dans les deux, le séparateur est une ligne horizontale dans Orca et reste `---` en texte brut dans le CLI. Le rendu sur claude.ai/code et dans l’app desktop n’est pas éprouvé.
 
 ### L’identité du signataire
 
@@ -80,6 +99,10 @@ Le commit poussé du brouillon réserve l’identifiant parce que `atelier next-
 ### La vérification des commits
 
 `atelier check-commits` ne vérifie rien sans convention de commit (`commitFormat` à `null`). Avec un modèle sans `<ID>`, il vérifie la forme du sujet, pas le chantier qu’il désigne. Sur une branche partagée (`dev`), il accepte l’identifiant de tout chantier dont `branch:` porte la branche, clos ou non : il ne sait pas attribuer chaque commit à son chantier. Il ne lit que les commits du premier parent depuis la base de la revue et ne vérifie pas les fusions, faites avec le message par défaut de git. Un commit non conforme déjà poussé ne se réécrit pas : il reste dans l’historique, couvert par une exception de revue.
+
+### Le dépôt compagnon
+
+Le compagnon a ses propres limites, détaillées dans [Le dépôt compagnon](../projet/compagnon#limites) : pas de compagnon en session cloud (le scope utilisateur et le registre ne survivent pas à un conteneur neuf), `check-commits` qui vérifie aussi les commits d’autrui sur une branche partagée avec l’équipe du client, une branche d’intégration d’EPIC `epic/<ID>-<slug>` qui laisserait l’identifiant chez le client, des adresses https et ssh qui ne se rapprochent pas chez Azure DevOps et Bitbucket Server (enregistrez les deux), et `done` qui ne dit rien de la fusion chez le client.
 
 ### Les arguments sous PowerShell et cmd
 

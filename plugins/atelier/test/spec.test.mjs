@@ -222,3 +222,11 @@ describe('numbered criteria required for TEC, REF and EPIC', () => {
     assertCriteriaRequired('EPIC-30', "Critères d'acceptation globaux", '- Un client se crée et se contacte.')
   })
 })
+
+describe('template of a SPIKE', () => {
+  it('le template spec-spike porte tdd: no dans son en-tête [FIX-54 AC-11]', () => {
+    const directory = makeRepository('main')
+    const header = atelier(directory, 'template', 'spec-spike').split(/^---$/m)[1]
+    assert.match(header, /^tdd:\s*no\b/m)
+  })
+})

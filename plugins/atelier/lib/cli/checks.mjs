@@ -1,9 +1,10 @@
 // Checks run by the checks command, the closing check and the stop hook, cached per working tree.
 
 import { execFileSync, spawnSync } from 'node:child_process'
-import { existsSync, mkdirSync, readFileSync, writeFileSync } from 'node:fs'
+import { existsSync, readFileSync, writeFileSync } from 'node:fs'
 import { join } from 'node:path'
 import { checksGreenOn, withGreen } from '../checks.mjs'
+import { ensureAtelierDirectory } from './companion.mjs'
 import { findProjectRoot, requireConfig } from './common.mjs'
 
 // ---------- Running the checks ----------
@@ -32,7 +33,7 @@ export function runChecksOnce(projectRoot, config, { force = false } = {}) {
   if (config.checks.length === 0) {
     return { failure: null, reused: false }
   }
-  const tree = currentTreeId(projectRoot)
+  const tree = currentTreeId(projectRoot, config)
   const state = tree === null ? {} : cachedGateState(projectRoot)
   if (!force && checksGreenOn(state, tree)) {
     return { failure: null, reused: true }
@@ -86,9 +87,9 @@ function cachedGateState(projectRoot) {
 }
 
 // Id of the working tree, or null when git cannot compute it (no repository, `.atelier` unusable).
-function currentTreeId(projectRoot) {
+function currentTreeId(projectRoot, config) {
   try {
-    mkdirSync(join(projectRoot, '.atelier'), { recursive: true })
+    ensureAtelierDirectory(projectRoot, config)
     return workingTreeId(projectRoot)
   } catch {
     return null
@@ -97,8 +98,9 @@ function currentTreeId(projectRoot) {
 
 // Identifies the content of the working tree (tracked and untracked files, `.atelier/` excluded),
 // through a separate index kept in `.atelier/` so that the real index is never touched.
-export function workingTreeId(projectRoot) {
-  const env = { ...process.env, GIT_INDEX_FILE: join(projectRoot, '.atelier', 'gate-index') }
+// `indexFile` is the separate index (default: in `.atelier/` of `projectRoot`).
+export function workingTreeId(projectRoot, indexFile = join(projectRoot, '.atelier', 'gate-index')) {
+  const env = { ...process.env, GIT_INDEX_FILE: indexFile }
   // No exclude pathspec: git rejects it when `.atelier/` is ignored, as /atelier:init does.
   // When it is not ignored, `add` stages the gate's own index, which changes under git's feet:
   // `--force` lets `rm` drop it anyway (without it, rm fails and no tree id can be computed).

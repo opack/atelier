@@ -3,7 +3,7 @@
 import { execFileSync } from 'node:child_process'
 import { existsSync, readFileSync, readdirSync } from 'node:fs'
 import { join } from 'node:path'
-import { parseFrontMatter, FIXED_NAMES } from '../common.mjs'
+import { atelierRootOf, DEFAULT_CONFIG, parseFrontMatter, FIXED_NAMES } from '../common.mjs'
 import {
   branchNameIdentifiers,
   commitSubjectIdentifiers,
@@ -21,7 +21,7 @@ export function currentBranch(projectRoot) {
 }
 
 export function findWorkItemDirectory(projectRoot, config, workItemId) {
-  const workItemsRoot = join(projectRoot, config.workItemsDir)
+  const workItemsRoot = join(atelierRootOf(projectRoot, config), config.workItemsDir)
   if (!existsSync(workItemsRoot)) {
     return null
   }
@@ -96,21 +96,23 @@ function gitLines(projectRoot, gitArguments) {
   }
 }
 
+// In a companion, the three sources are the companion's: the code repository holds none of the identifiers.
 // Each source has its own extraction rule: work item folders as they are, bracketed identifiers of
 // commit subjects (and those following `commitTemplate`, when not null), identifiers opening a
 // segment of branch names.
 export function collectUsedIdentifiers(projectRoot, config, commitTemplate = null) {
   const names = []
-  const workItemsRoot = join(projectRoot, config.workItemsDir)
+  const atelierRoot = atelierRootOf(projectRoot, config)
+  const workItemsRoot = join(atelierRoot, config.workItemsDir)
   if (existsSync(workItemsRoot)) {
     names.push(...readdirSync(workItemsRoot))
   }
-  for (const subject of gitLines(projectRoot, ['log', '--all', '--format=%s', '-n', '5000'])) {
+  for (const subject of gitLines(atelierRoot, ['log', '--all', '--format=%s', '-n', '5000'])) {
     names.push(...commitSubjectIdentifiers(subject))
     const declared = commitTemplate === null ? null : subjectIdentifier(commitTemplate, subject)
     if (declared) names.push(declared)
   }
-  for (const branch of gitLines(projectRoot, ['branch', '--all', '--format=%(refname:short)'])) {
+  for (const branch of gitLines(atelierRoot, ['branch', '--all', '--format=%(refname:short)'])) {
     names.push(...branchNameIdentifiers(branch))
   }
   return names
@@ -119,7 +121,8 @@ export function collectUsedIdentifiers(projectRoot, config, commitTemplate = nul
 export function commandNextId([type]) {
   const projectRoot = findProjectRoot()
   const config = requireConfig(projectRoot)
-  const resolved = resolveTemplate(config, 'commitFormat')
+  // commitFormat only governs the project repository: the commits of a companion follow the default convention.
+  const resolved = config.mode === 'companion' ? { template: DEFAULT_CONFIG.commitFormat } : resolveTemplate(config, 'commitFormat')
   if (resolved.error) {
     console.error(resolved.error)
     process.exit(1)

@@ -37,16 +37,23 @@ test('VOCABULARY carries the sections of each type with their French titles [REF
 })
 
 test('VOCABULARY carries exactly the other keys of the spec, with today\'s values [REF-34 AC-3]', () => {
-  const { sections, criteria, ...others } = VOCABULARY
+  const { sections, criteria, adr, ...others } = VOCABULARY
   assert.deepEqual(others, {
     amendments: 'Amendements',
-    amendmentEntries: { reopened: 'tests rouverts', refrozen: 'tests regelés', leftFreeze: 'gel quitté' },
+    amendmentEntries: {
+      reopened: 'tests rouverts',
+      refrozen: 'tests regelés',
+      leftFreeze: 'gel quitté',
+      sliceTdd: 'TDD de la tranche',
+      tdd: 'TDD',
+      enabled: 'activé',
+      disabled: 'désactivé',
+    },
     slices: 'Tranches',
     plan: { coverage: 'AC couverts', tdd: 'TDD', yes: 'oui', no: 'non' },
     process: { anyBranch: 'branche au choix', freeCommits: 'sujets de commit libres' },
     review: {
       tables: { blocking: 'Bloquant', discuss: 'À discuter' },
-      legacyRound: 'Tour',
       columns: { point: 'Point', file: 'Fichier', treatment: 'Traitement' },
       treatments: {
         fixed: 'corrigé',
@@ -70,6 +77,7 @@ test('VOCABULARY carries exactly the other keys of the spec, with today\'s value
       closures: { dismissed: 'écartée', done: 'faite' },
       none: 'Aucune.',
     },
+    supervision: { full: 'supervision complète', light: 'supervision légère', minimal: 'supervision minimale', invalid: 'supervision invalide' },
   })
 })
 
@@ -125,4 +133,21 @@ test('parseReviewPoints reads a point under « ### Bloquant » and under « ### 
     ['RB1', 'Bloquant', 'a.mjs', 'corrigé'],
     ['RD2', 'À discuter', 'b.mjs', 'écarté'],
   ])
+})
+
+test('VOCABULARY carries the terms of an ADR: header fields, sections, scope line and trace entries [FEAT-53 AC-13]', () => {
+  assert.deepEqual(VOCABULARY.adr, {
+    term: 'ADR',
+    fields: {
+      date: 'Date',
+      decidedOn: 'Décision prise le',
+      origins: "Chantiers d'origine",
+      supersedes: 'Remplace',
+      supersededBy: 'Remplacée par',
+      status: 'Statut',
+    },
+    sections: { context: 'Contexte', decision: 'Décision', rejectedAlternatives: 'Alternatives rejetées', consequences: 'Conséquences' },
+    scope: { label: 'Portée', project: 'projet' },
+    trace: { accepted: 'acceptée par', rejected: 'rejetée par' },
+  })
 })

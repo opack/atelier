@@ -3,7 +3,7 @@
 import { spawnSync } from 'node:child_process'
 import { readFileSync } from 'node:fs'
 import { join } from 'node:path'
-import { toProjectRelativePath, FIXED_NAMES } from '../common.mjs'
+import { atelierRootOf, toProjectRelativePath, FIXED_NAMES } from '../common.mjs'
 import { resolveTemplate } from '../conventions.mjs'
 import { reviewCodeFiles, reviewProblems, reviewState, setReviewedRefusal, setReviewedUpdate } from '../review.mjs'
 import { sliceState } from '../slices.mjs'
@@ -22,7 +22,7 @@ import {
 } from './common.mjs'
 import { requireActiveWorkItem } from './identifiers.mjs'
 import { workItemIndex, needsIndex } from './relations.mjs'
-import { integrationBranchOf, integrationRefsOf } from './integration.mjs'
+import { integrationBranchOf, integrationRefsOf, withoutSpikeRevertedFiles } from './integration.mjs'
 import { codeFilesSince, sliceDeliveredFiles } from './slices.mjs'
 import { updateSpec } from './spec.mjs'
 import { testFilesChangedSince } from './tdd.mjs'
@@ -32,7 +32,8 @@ import { testFilesChangedSince } from './tdd.mjs'
 // What git says about the review recorded in the spec (see reviewProblems in lib/review.mjs).
 // Any git error makes the review stale rather than failing. Code brought by a merge of the default
 // branch or of the integration branch of the work item's EPIC does not count, only the resolution of
-// the merge does. `index` reuses an index of work items already built.
+// the merge does. For a SPIKE whose work item review is recorded, files brought back to the base are
+// excluded too (see withoutSpikeRevertedFiles). `index` reuses an index of work items already built.
 export function reviewFacts(projectRoot, config, workItem, index = null) {
   const reviewedCommit = workItem?.spec?.data.reviewed_commit || null
   if (!reviewedCommit) {
@@ -49,14 +50,24 @@ export function reviewFacts(projectRoot, config, workItem, index = null) {
     if (ancestry.status !== 0) {
       throw new Error(ancestry.error?.message || ancestry.stderr?.trim() || 'git merge-base')
     }
-    const filesSince = codeFilesSince(projectRoot, reviewedCommit, 'first-parent', integrationRefsOf(integrationBranchOf(projectRoot, config, workItem, index)))
-    const specPath = toProjectRelativePath(projectRoot, join(workItem.directory, FIXED_NAMES.spec))
-    const reviewedSpec = committedFileText(projectRoot, specPath, reviewedCommit)
+    const filesSince = withoutSpikeRevertedFiles(
+      projectRoot,
+      config,
+      workItem,
+      codeFilesSince(projectRoot, reviewedCommit, 'first-parent', integrationRefsOf(integrationBranchOf(projectRoot, config, workItem, index))),
+      index,
+    )
+    // The spec is read in the repository of the documents, at the commit recorded for it in a companion.
+    const atelierRoot = atelierRootOf(projectRoot, config)
+    const specPath = toProjectRelativePath(atelierRoot, join(workItem.directory, FIXED_NAMES.spec))
+    const specCommit = config.mode === 'companion' ? workItem.spec.data.reviewed_companion_commit || null : reviewedCommit
+    const reviewedSpec = specCommit === null ? null : committedFileText(atelierRoot, specPath, specCommit)
     return {
       reviewedCommit,
       found: true,
       isAncestor: true,
       codeFilesSince: [...new Set(reviewCodeFiles(filesSince, config))],
+      specCommit,
       amendmentsChanged: reviewedSpec === null || amendmentsDiffer(readFileSync(join(workItem.directory, FIXED_NAMES.spec), 'utf8'), reviewedSpec),
     }
   } catch (error) {
@@ -86,7 +97,8 @@ export function commandSetReviewed() {
     process.exit(1)
   }
   const uncommitted = uncommittedFiles(projectRoot)
-  const specPath = workItemFilePath(projectRoot, workItem, FIXED_NAMES.spec)
+  const atelierRoot = atelierRootOf(projectRoot, config)
+  const specPath = workItemFilePath(atelierRoot, workItem, FIXED_NAMES.spec)
   const { model, slice } = sliceState(workItem)
   const sliceBase = workItem.spec.data.slice_base || null
   const sliceBaseIsAncestor = model === 'sliced' && sliceBase ? isAncestorOfHead(projectRoot, sliceBase) : null
@@ -108,7 +120,7 @@ export function commandSetReviewed() {
     sliceDeliveredFiles: deliveredFiles,
     testDriven,
     uncommittedCode: reviewCodeFiles(uncommitted, config),
-    specUncommitted: uncommitted.some((file) => samePath(config, file, specPath)),
+    specUncommitted: uncommittedFiles(atelierRoot).some((file) => samePath(config, file, specPath)),
     changedTests: testDrivenPhase(workItem) === 'implementing'
       ? testFilesChangedSince(projectRoot, config, workItem.spec.data.tests_commit, workItem, index)
       : [],
@@ -117,7 +129,9 @@ export function commandSetReviewed() {
     console.error(`Revue non enregistrée : ${refusal}`)
     process.exit(2)
   }
-  const { values, message } = setReviewedUpdate(workItem, git(projectRoot, ['rev-parse', 'HEAD']), commitFormat.template)
-  updateSpec(projectRoot, config, values)
+  const { values, message } = setReviewedUpdate(workItem, git(projectRoot, ['rev-parse', 'HEAD']), commitFormat.template, config.mode === 'companion')
+  // In a companion, the commit of the documents at the time of the review is recorded next to it.
+  const companionValues = config.mode === 'companion' && values.reviewed_commit ? { reviewed_companion_commit: git(atelierRoot, ['rev-parse', 'HEAD']) } : {}
+  updateSpec(projectRoot, config, { ...values, ...companionValues })
   console.log(message)
 }

@@ -1,12 +1,16 @@
 // Command-line entry point of atelier, used by the skills (through `atelier <command>`)
 // and by the hooks. Every user-facing message is in French, like the rest of the method.
 
+import { FIXED_NAMES } from './common.mjs'
+import { commandAdr } from './cli/adr.mjs'
 import { commandAgentSettings } from './cli/agent-settings.mjs'
 import { commandChecks } from './cli/checks.mjs'
+import { commandCompanion } from './cli/companion.mjs'
+import { commandCommitDocs } from './cli/commit-docs.mjs'
 import { commandCheckCommits, commandConventions } from './cli/conventions.mjs'
 import { commandCloseCheck, commandSetStatus } from './cli/close.mjs'
 import { commandCheckProcess, commandTemplate } from './cli/docs.mjs'
-import { commandFollowUps } from './cli/follow-ups.mjs'
+import { commandCloseFollowUp, commandFollowUps } from './cli/follow-ups.mjs'
 import { commandNextId } from './cli/identifiers.mjs'
 import { commandList } from './cli/list.mjs'
 import { commandOpen, commandPath } from './cli/list-open.mjs'
@@ -22,6 +26,7 @@ import { commandFreezeTests, commandReopenTests, commandSetTdd, commandTestsChan
 import { commandBypass, hookGuard } from './cli/write-guard.mjs'
 
 const commands = {
+  [FIXED_NAMES.adr]: commandAdr,
   'next-id': commandNextId,
   conventions: commandConventions,
   'check-commits': commandCheckCommits,
@@ -46,7 +51,10 @@ const commands = {
   'review-ids': commandReviewIds,
   bypass: commandBypass,
   checks: commandChecks,
+  companion: commandCompanion,
+  'commit-docs': commandCommitDocs,
   'follow-ups': commandFollowUps,
+  'close-follow-up': commandCloseFollowUp,
   'agent-settings': commandAgentSettings,
   'hook-guard': hookGuard,
   'hook-gate': hookGate,

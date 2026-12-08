@@ -89,8 +89,7 @@ export function refreezeTestsEntry(date, commit) {
 }
 
 // Whether freezing the tests now is a refreeze: the last "tests rouverts" entry comes after the
-// last "tests regelés" entry (or there is none). Position decides, not dates. The pre-0.2.0
-// format (`tests rouverts : <raison>`) starts the same way.
+// last "tests regelés" entry (or there is none). Position decides, not dates.
 export function isRefreeze(entries) {
   const lastIndexOf = (label) => entries.findLastIndex((entry) => entry.replace(ENTRY_START, '').startsWith(label))
   const lastReopen = lastIndexOf(VOCABULARY.amendmentEntries.reopened)
@@ -246,7 +245,7 @@ export function freezeTestsRefusal({ workItem, sliceBaseIsAncestor, removedTestF
 // work item of the slice cycle also writes `slice: 1`.
 export function freezeTestsValues(workItem, commit) {
   const { model } = sliceState(workItem)
-  const firstOfCycle = ['single', 'sliced'].includes(model) && !String(workItem.spec.data.slice ?? '').trim()
+  const firstOfCycle = model !== 'none' && !String(workItem.spec.data.slice ?? '').trim()
   return { tests_commit: commit, ...(firstOfCycle ? { slice: '1' } : {}) }
 }
 
@@ -276,12 +275,13 @@ export function setTddRefusal(workItem, value) {
 export function setTddUpdate(workItem, value, date, reason = '') {
   const signed = workItem.spec.data.status === 'signed'
   const slice = signed ? numberedSlice(workItem) : null
-  const change = value === 'yes' ? 'activé' : 'désactivé'
+  const entries = VOCABULARY.amendmentEntries
+  const change = value === 'yes' ? entries.enabled : entries.disabled
   const suffix = reason ? ` : ${reason}` : ''
   if (slice !== null) {
-    return { values: { slice_tdd: value }, entry: `${date} : TDD de la tranche ${slice} : ${change}${suffix}` }
+    return { values: { slice_tdd: value }, entry: `${date} : ${entries.sliceTdd} ${slice} : ${change}${suffix}` }
   }
   // A slice TDD written outside a numbered slice (a plan with a single slice) follows the work item.
   const sliceTdd = String(workItem.spec.data.slice_tdd ?? '').trim() ? { slice_tdd: value } : {}
-  return { values: { tdd: value, ...sliceTdd }, entry: signed ? `${date} : TDD ${change}${suffix}` : null }
+  return { values: { tdd: value, ...sliceTdd }, entry: signed ? `${date} : ${entries.tdd} ${change}${suffix}` : null }
 }

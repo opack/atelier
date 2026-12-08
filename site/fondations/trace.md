@@ -7,6 +7,7 @@ docs/work-items/FEAT-27-total-enveloppes/
   spec.md        l’intention signée
   plan.md        la conception, les tranches
   decisions.md   le journal tenu pendant le chantier
+  adr/           les ADR proposés par le chantier, jusqu’à leur acceptation ; les rejetés y restent, dans adr/rejected/
   review.md      les revues, par tranche puis du chantier : points et leur traitement
   report.md      la synthèse finale et le verdict de revue
 ```
@@ -28,7 +29,7 @@ Les deux ne font pas doublon :
 
 ## Et les décisions qui dépassent le chantier ?
 
-Un choix de bibliothèque, une convention, une décision d’architecture remontent en **ADR** (Architecture Decision Record) dans `docs/decisions/`. Le chantier d’origine y est cité.
+Une décision qui s’impose aux chantiers suivants devient un **ADR** (Architecture Decision Record), écrit **au moment où elle se prend**, en général au plan, et non à la clôture. Il est proposé dans `adr/` du chantier ; une fois accepté par vous, il vit dans `docs/adr/`, avec le chantier d’origine cité. L’entrée de `decisions.md` qui prend la décision renvoie à son numéro. Voir [Les ADR](../projet/pret-pour-ia#les-adr).
 
 ## Pourquoi dans le dépôt ?
 

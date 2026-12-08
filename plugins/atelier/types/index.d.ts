@@ -2,6 +2,6 @@ export type BandSegment = { text: string; tone: 'strong' | 'normal' | 'dim' | 'w
 
 declare module 'claude-code' {
   interface PluginState {
-    atelier: { band: BandSegment[][]; launch: number }
+    atelier: { band: { lines: BandSegment[][]; footer: string }; launch: number }
   }
 }

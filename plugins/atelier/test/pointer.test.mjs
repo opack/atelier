@@ -3,6 +3,7 @@ import { execFileSync, spawnSync } from 'node:child_process'
 import { mkdirSync, readFileSync, writeFileSync } from 'node:fs'
 import { join } from 'node:path'
 import { describe, it } from 'node:test'
+import { fileURLToPath } from 'node:url'
 import * as pureIdentifiers from '../lib/identifiers.mjs'
 import { parsePointer, resolveActiveWorkItem } from '../lib/pointer.mjs'
 import * as pointerModule from '../lib/pointer.mjs'
@@ -10,7 +11,7 @@ import {
   atelier, atelierRun, atelierBin, git, commit, makeRepository, writeWorkItem, workItemDirectoryOf, pointTo, epicPlan, mjsFiles, temporaryDirectory,
 } from './helpers.mjs'
 
-const libDirectory = new URL('../lib/', import.meta.url).pathname
+const libDirectory = fileURLToPath(new URL('../lib/', import.meta.url))
 
 // `status --json` of the repository, with what it printed on stderr (`output`).
 function status(directory) {

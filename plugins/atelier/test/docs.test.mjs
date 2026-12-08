@@ -165,7 +165,6 @@ describe('calibrated review points in the documentation', () => {
     'site/cycle/revue.md': [/### Bilan de chaque point/, /coût de la non-correction/, /silencieux/, /option la moins chère/, /### Relance/, /que s’il est bloquant/, /idées/],
     'site/cycle/signature.md': [/revue#bilan-de-chaque-point/, /revue#relance/],
     'site/cycle/implementation.md': [/option la moins chère/, /revue#bilan-de-chaque-point/, /revue#relance/],
-    'README.md': [/coût de la non-correction/, /option la moins chère/, /relance/],
   }
 
   for (const [file, patterns] of Object.entries(pages)) {
@@ -304,5 +303,16 @@ describe('suites des bilans sur le site', () => {
     assert.ok(row, 'ligne atelier follow-ups')
     assert.match(row, /--json/)
     assert.match(row, /suite/i)
+  })
+})
+
+describe('README as a summary', () => {
+  const readme = readFileSync(fileURLToPath(new URL('../../../README.md', import.meta.url)), 'utf8')
+
+  it('le README n’a plus les sections détaillées du site et fait au plus 50 lignes [TEC-56 AC-2]', () => {
+    const retired = ['Principes', 'Mise à jour', 'Types de chantier', 'Commandes', 'Le cycle TDD', 'Ce que font les hooks', 'Dossier de chantier', 'Pas encore disponible']
+    const titles = readme.split('\n').filter((line) => /^#{1,6}\s/.test(line)).map((line) => line.replace(/^#+\s+/, '').trim())
+    assert.deepEqual(titles.filter((title) => retired.some((name) => title.startsWith(name))), [])
+    assert.ok(readme.trimEnd().split('\n').length <= 50, 'au plus 50 lignes')
   })
 })

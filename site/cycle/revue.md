@@ -35,7 +35,7 @@ Un EPIC sans l’option n’a pas de revue. Un EPIC à branche d’intégration 
 
 ## 2. Relecture indépendante
 
-Le sous-agent `reviewer` relit le diff **sans avoir participé à l’écriture du code**. Il ne modifie rien. Il vérifie :
+Le sous-agent `reviewer` relit le diff **sans avoir participé à l’écriture du code**. Il ne modifie rien. Il reçoit la liste des ADR en vigueur et ouvre ceux qui touchent au diff. Il vérifie :
 
 | Dimension | Exemples |
 |---|---|
@@ -44,7 +44,7 @@ Le sous-agent `reviewer` relit le diff **sans avoir participé à l’écriture 
 | Performance | Requêtes en boucle, lectures excessives, abonnements non nettoyés |
 | Accessibilité | Clavier, ARIA, contraste, textes localisés |
 | Maintenabilité | Conventions, duplication, code mort, sur-ingénierie, taille et rangement des fichiers (voir ci-dessous) |
-| Évolutivité | Frontières entre couches, couplages, choix difficiles à défaire |
+| Évolutivité | Frontières entre couches, couplages, choix difficiles à défaire, contradiction avec un ADR en vigueur (bloquante), décision de portée projet non marquée (à discuter) |
 | Pièges du code généré | API inventées, dépendances ajoutées, tests affaiblis |
 | Livraison | Commits portant l’identifiant du chantier, aucun fichier hors périmètre |
 
@@ -122,9 +122,9 @@ Quand chaque point a un traitement, l’agent vous présente le résultat et vou
 - **dernière tranche** : passe à la revue du chantier (`slice: chantier`) ;
 - **revue du chantier**, chantier à tranche unique ou revue d’ensemble d’un EPIC : écrit le hash complet du commit revu (`reviewed_commit`), celui que la clôture vérifie.
 
-Puis la spec et `review.md` sont commitées, avec le sujet qu’indique `set-reviewed`, construit selon la convention de commit (`docs(work-items): [<ID>] review <tranche>` par défaut). Il n’y a pas de commande « tranche suivante » : c’est la validation de la revue qui fait avancer.
+Puis la spec et `review.md` sont commitées, avec le sujet qu’indique `set-reviewed`, construit selon la convention de commit (`docs(work-items): [<ID>] review <tranche>` par défaut). Dans un [compagnon](../projet/compagnon), `atelier set-reviewed` indique à la place `atelier commit-docs <ID> 'review <tranche>' <spec> <review.md>`, qui commite dans le compagnon, avec le sujet `docs(work-items)` quel que soit `commitFormat`, et le pousse. Il n’y a pas de commande « tranche suivante » : c’est la validation de la revue qui fait avancer.
 
-La commande refuse sans spec signée, avec du code ou une spec non commités, en TDD si les tests ne sont pas figés ou ont changé depuis leur gel, pour une « tranche vide » (rien n’a été commité hors du dossier du chantier depuis le début de la tranche ; en TDD, les tests ne comptent pas), si le début de la tranche n’est plus un ancêtre de `HEAD` (après un rebase : c’est à vous de corriger `slice_base`), ou si `review.md` a un problème, notamment : un point dont la dernière occurrence n’a pas de traitement, un identifiant présenté deux fois comme nouveau, un `RB` sous « À discuter » (ou l’inverse), une cellule « Point » mal formée (ancien format `B1.`), une ligne `RB…` / `RD…` hors d’un tableau de points, une ligne au nombre de cellules différent de l’en-tête (un `|` non échappé en `\|`), un titre proche de `### Bloquant` dont les points ne seraient pas lus, un `(repris)`, un `(ex-…)` ou un `requalifié` sans renvoi. Un `review.md` aux sections `## Tour …`, antérieur à cette nomenclature, n’est pas contrôlé.
+La commande refuse sans spec signée, avec du code ou une spec non commités, en TDD si les tests ne sont pas figés ou ont changé depuis leur gel, pour une « tranche vide » (rien n’a été commité hors du dossier du chantier depuis le début de la tranche ; en TDD, les tests ne comptent pas), si le début de la tranche n’est plus un ancêtre de `HEAD` (après un rebase : c’est à vous de corriger `slice_base`), ou si `review.md` a un problème, notamment : un point dont la dernière occurrence n’a pas de traitement, un identifiant présenté deux fois comme nouveau, un `RB` sous « À discuter » (ou l’inverse), une cellule « Point » mal formée (ancien format `B1.`), une ligne `RB…` / `RD…` hors d’un tableau de points, une ligne au nombre de cellules différent de l’en-tête (un `|` non échappé en `\|`), un titre proche de `### Bloquant` dont les points ne seraient pas lus, un `(repris)`, un `(ex-…)` ou un `requalifié` sans renvoi.
 
 ## Une revue qui devient obsolète
 
@@ -135,6 +135,8 @@ La [clôture](./cloture) vérifie que le code clôturé est **celui qui a été 
 - un amendement de la spec : le code a été relu contre une autre version ;
 - un rebase, qui fait disparaître le commit revu de l’historique. Pour un EPIC à branche d’intégration, un rebase de la branche d’intégration ou un enfant fusionné par squash efface les commits revus des enfants : la clôture de l’EPIC le refuse en nommant l’enfant.
 
+Exception pour un `SPIKE` en TDD dont la revue du chantier est enregistrée : un fichier ramené à son état de la base et commité ([retrait du code avant la clôture](./cloture#cloture-d-un-spike)) ne la rend pas obsolète, et un test figé ramené ainsi ne compte pas comme modifié ; toute autre modification compte.
+
 Les commits de documentation (chemins libres, dossier du chantier) ne la rendent pas obsolète : le bilan s’écrit après. `/atelier:status` indique si la revue est à jour, et sinon pourquoi.
 
-Un `SPIKE` sans TDD, dont le code est jetable et jamais fusionné, n’a pas de revue obligatoire. En TDD, il suit le cycle complet, revues comprises.
+Un `SPIKE` sans TDD, dont le code est jetable (retiré avant la clôture : le code n’est jamais fusionné, le chantier l’est), n’a pas de revue obligatoire. En TDD, il suit le cycle complet, revues comprises, et sa revue du chantier précède le retrait du code.
