@@ -14,6 +14,7 @@ tests_commit:
 slice: chantier
 slice_base: 775d46420e9779d5d6155051039498b507b8eb78
 last_slice: 6
+reviewed_commit: d928fde4acb7327eeb522a96a36beb4f79f8e205
 ---
 
 # FEAT-74 Niveau de supervision

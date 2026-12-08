@@ -367,3 +367,20 @@ Traitement d'un point, la cellule commence par l'un de ces mots-clés : corrigé
 | RD45. AC-1 d'EPIC-68 : le cas « projet `full` » ne se distingue plus du défaut | docs/work-items/EPIC-68-supervision-autopilot/spec.md:55 | spec amendée (bee8427) : projet `minimal` et spec `light` |
 
 - Bilan de la revue : RB2, RD43 et RD44 réglés ; plus aucune mention de `light` comme défaut.
+
+## Revue 4 : chantier : 2026-12-08
+- Commit revu : d928fde
+- Base : 3b112b2
+- Corrections depuis la revue 3 : bee8427
+
+### Bloquant
+| Point | Fichier | Traitement |
+|---|---|---|
+| Aucun | | |
+
+### À discuter
+| Point | Fichier | Traitement |
+|---|---|---|
+| Aucun | | |
+
+- Bilan de la revue : RD45 réglé, AC-1 d'EPIC-68 cohérent avec l'AC-1 de FEAT-74 et le code. À la revue d'ensemble d'EPIC-68, l'AC-1 global (spec `light` sur projet `minimal`) se vérifie par la règle générique « la spec l'emporte », testée par [FEAT-74 AC-1].
