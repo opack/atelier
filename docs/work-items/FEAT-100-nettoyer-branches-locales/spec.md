@@ -9,6 +9,7 @@ created_at: 2026-12-08
 signed_by:
 signed_at:
 rel_parent: EPIC-73
+rel_depends_on: FEAT-86
 ---
 
 # FEAT-100 Nettoyer les branches locales des chantiers terminés
