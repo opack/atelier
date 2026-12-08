@@ -32,7 +32,7 @@ Recensement fait sur `main` `ca63391` le 2026-12-08, complété après la relect
 
 **A. Preuves de migration, à retirer.**
 - `migration.test.mjs` entier (3 tests, TEC-37) et `architecture-old-names.test.mjs` entier (2 tests, TEC-39).
-- `review-names.test.mjs` : « template revue et template bilan échouent » ; « ignore un revue.md » et « pas ceux d'un revue.md voisin » sont réduits à leur moitié positive (lecture de `review.md` par `readWorkItem` et `review-ids`), sans `revue.md` (SD7).
+- `review-names.test.mjs` : « template revue et template bilan échouent » est réécrit sur un nom de template inconnu quelconque, sous un nom par le comportement (« un template inconnu échoue »), car c'est le seul test du refus d'un template inconnu ; « ignore un revue.md » et « pas ceux d'un revue.md voisin » sont réduits à leur moitié positive (lecture de `review.md` par `readWorkItem` et `review-ids`), sans `revue.md` (SD7).
 - `identifiers-work-items.test.mjs` : « la clé chantiersDir n'est plus lue ».
 - `criteria.test.mjs` : « les anciennes formes ne sont plus lues comme des critères » et « l'ancien segment « CA couverts » ne couvre rien » ; dans « une section qui ne porte que des CA-n est signalée », l'exemple passe à une section sans critère et l'assertion sur `CA-` part.
 - `architecture.test.mjs` : la règle `RETIRED_CRITERION_ID` (préfixes CA-n et V-n dans les noms de tests) et le test « une ancienne forme est refusée » ; la partie positive de ce test (étiquette AC-n acceptée, AC-n hors de l'étiquette finale refusé, minuscules refusées) reste.
@@ -51,7 +51,7 @@ Recensement fait sur `main` `ca63391` le 2026-12-08, complété après la relect
 - `docs*.test.mjs` et `agent-settings*.test.mjs`, y compris leurs tests A (« ne citent plus l'ancien préfixe », « plus de tour », anciens titres du site) : lot 4 (TEC-76).
 - Les formes interdites par une règle durable gardent leur test (les mots français dans les identifiants de `architecture-identifiers.test.mjs`, la forme composée `docs(work-items)`).
 - Les noms de tests qui citent un point de revue entre parenthèses (« (RD4) », « (OD17) », une trentaine hors lot 4) : le nom décrit déjà le comportement, la référence ne fait que suivre (SD6).
-- Les commentaires qui racontent l'histoire d'un chantier hors des noms de tests (`follow-ups-reports.test.mjs`) : l'AC-1 d'EPIC-55 ne vise que les noms.
+- Les commentaires qui racontent l'histoire d'un chantier hors des noms de tests (`follow-ups-reports.test.mjs`) : l'AC-1 d'EPIC-55 ne vise que les noms. Exception : le commentaire d'en-tête d'un fichier réduit par ce chantier (`criteria.test.mjs`, `review-names.test.mjs`, `identifiers-work-items.test.mjs`…) est corrigé pour ne plus décrire les tests retirés.
 - Aucun changement dans `lib/`, les skills, les agents ni le site.
 
 ## 4. Impacts indirects
@@ -74,3 +74,4 @@ Format : - AC-1 : Étant donné …, quand …, alors … -->
 
 ## Amendements
 <!-- Après signature : une entrée datée par modification de la spec. -->
+- 2026-12-09 : le test « template revue et template bilan échouent » est réécrit (un template inconnu quelconque échoue) au lieu d'être retiré, et les commentaires d'en-tête des fichiers réduits suivent la réduction. Pourquoi : manques relevés par le planner ; ce test est le seul à vérifier le refus d'un template inconnu (AC-2), et les commentaires décriraient des tests retirés.
