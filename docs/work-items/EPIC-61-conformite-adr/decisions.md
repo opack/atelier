@@ -26,3 +26,8 @@ Une décision qui s'impose aux chantiers suivants (portée projet) devient un AD
 ## 2026-12-08 : l'ADR prévu par TEC-95 suit l'ADR 0014
 - Contexte : relecture de la spec de l'EPIC ; le §3 et l'AC-4 de TEC-95 prévoient « Portée modifiée par » dans l'ADR 0002 et une liste d'écarts dans le nouvel ADR, ce que l'ADR 0014 interdit (le précédent 0006 / 0019 l'enfreint déjà).
 - Conséquence : TEC-95 s'amende avant d'écrire l'ADR (nouvel ADR qui réénonce 0002 et porte « Remplace : 0002 », sans écarts) ; son fil a été prévenu le 2026-12-08.
+
+## 2026-12-08 : plan adopté tel que proposé par le planner
+- Contexte : conception de l'EPIC ; sept lots sur les enfants déjà ouverts.
+- Écarté : un ADR pour la règle du remote ou la source du signataire au niveau de l'EPIC, parce que ces décisions se prennent dans TEC-96 et FIX-104 ; un nouvel ADR qui réénonce 0008 pour sa conséquence devenue inexacte, parce que sa décision ne change pas.
+- Conséquence : spec amendée le même jour (AC-1, AC-3, AC-7, §4) sur les manques relevés par le planner.
