@@ -209,3 +209,20 @@ Traitement d'un point, la cellule commence par l'un de ces mots-clés : corrigé
 
 - Bilan de la revue : RD22 et RD23 réglés sans nouveau point ; seuls des documents ont changé depuis la revue 2 ; `adr accept 0024 --check` et `check-commits` passent.
 - Idée non retenue : reprendre « le plus proche » pour l'EPIC ancêtre dans `site/reference/commandes.md:36`.
+
+## Revue 1 : chantier : 2026-12-08
+- Commit revu : 4279de0
+- Base : a0080ad (origin/main, fusionné par 38ca935 ; le main local, en retard, aurait fait entrer main dans le diff)
+
+### Bloquant
+| Point | Fichier | Traitement |
+|---|---|---|
+| Aucun | | |
+
+### À discuter
+| Point | Fichier | Traitement |
+|---|---|---|
+| RD24. Parent qui fixe la base et le rang écrit deux fois ; remontée du rang différente de celle de la base au-delà du premier niveau ; OD23 justifié à tort | `plugins/atelier/lib/ready.mjs:79,85,118`, `decisions.md:188` | exception acceptée : l'utilisateur, factorisation sans effet visible qui demanderait une relance complète ; seul l'ordre d'affichage peut diverger, cas rare ; phrase d'OD23 corrigée (69d663a) |
+| RD25. Renvois aux lots suivants de l'EPIC-73 : OD5 vers le mauvais lot, extraction attendue par FEAT-87 non signalée | `decisions.md:62-65`, `plugins/atelier/lib/cli/ready.mjs:101-144` | corrigé (69d663a) : OD5 renvoie au lot 3 (FEAT-88) ; suite pour FEAT-87 notée dans `decisions.md`, à ouvrir au bilan |
+
+- Bilan de la revue : AC-1 à AC-17 couverts par des tests qui passent, AC-18 conforme, AC-19 en attente de l'acceptation de l'ADR 0024 ; architecture (ADR 0002), coût git (§6), absence de régression d'`atelier list` et de restes provisoires vérifiés.
