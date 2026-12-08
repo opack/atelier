@@ -9,7 +9,7 @@ created_at: 2026-12-07
 signed_by:
 signed_at:
 rel_parent: EPIC-73
-rel_depends_on: FEAT-87
+rel_depends_on: FEAT-87, FEAT-100
 ---
 
 # FEAT-90 Historique des chantiers sur 30 jours
