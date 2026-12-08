@@ -26,3 +26,13 @@ Une décision qui s'impose aux chantiers suivants (portée projet) devient un AD
 - Contexte : Didier craint qu'afficher tous les chantiers, clos compris, devienne vite ingérable et lent.
 - Écarté : un filtre dans la page, parce qu'il demande du JavaScript, prévu à partir du lot 4 ; exclure les clos, parce que la vision de l'EPIC montre aussi les chantiers terminés.
 - Conséquence : clos (selon l'arbre courant, ADR 0001, SB1) dans un bloc replié, relations entre deux clos retirées du graphe et de la liste de la page ; le filtre est à reprendre au lot 4 ou au lot 7. Le coût ne change pas : l'index lit déjà tous les chantiers.
+
+## 2026-12-08 : textes des causes et avertissements de `ready` recopiés dans `TEXTS` de la page
+- Contexte : conception (planner) ; FEAT-86 a déjà des phrases pour sa sortie texte.
+- Écarté : réutiliser les phrases de FEAT-86, parce que la spec veut un seul `TEXTS` pour la page, à traduire d'un bloc.
+- Conséquence : un test exige un texte de `TEXTS` pour chaque code d'étape, de cause et d'avertissement.
+
+## 2026-12-08 : quatre tranches, le graphe reste dans ce lot
+- Contexte : le plan de l'EPIC-73 sort le graphe dans un lot à part au-delà de quatre tranches.
+- Écarté : scinder la tranche 1 (modèle pur, puis commande), parce qu'elle passerait le lot à cinq tranches et imposerait un amendement et un lot de plus pour le graphe.
+- Conséquence : tranche 1 à six AC, cas d'un même modèle.
