@@ -39,7 +39,7 @@ function commandCitations(text) {
   text.split(/\r?\n/).forEach((line, index) => {
     const candidates = []
     // CommonMark fences: closed only by the same character, at least as long, nothing but spaces after.
-    const marker = /^ {0,3}(`{3,}|~{3,})/.exec(line)?.[1]
+    const marker = /^\s*(`{3,}|~{3,})/.exec(line)?.[1]
     if (fence) {
       if (marker && marker[0] === fence[0] && marker.length >= fence.length && !line.trim().slice(marker.length).trim()) fence = null
       else candidates.push(line)
@@ -74,13 +74,19 @@ describe('contracts between texts and the CLI', () => {
       '```',
       'atelier review',
       '````',
-      'atelier propose autre chose.'
+      'atelier propose autre chose.',
+      '   - sous-point :',
+      '     ```bash',
+      '     atelier close',
+      '     ```',
+      'atelier termine ici.'
     ]
     const text = lines.join('\r\n')
     assert.deepEqual(commandCitations(text), [
       { line: 1, name: 'status' },
       { line: 3, name: 'checks' },
-      { line: 9, name: 'review' }
+      { line: 9, name: 'review' },
+      { line: 14, name: 'close' }
     ])
   })
 
