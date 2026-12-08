@@ -15,7 +15,7 @@ slice: chantier
 slice_base: c3cc462e29cd0cd4446ba47c8d7ea3e45815b02c
 tests_commit: 
 last_slice: 5
-reviewed_commit: 4e917cd02acaa8542bbe865873631e7f2405d98e
+reviewed_commit: 639be3758226ff80c85aaa3dea2993c865493852
 ---
 
 # TEC-76 Contrats entre textes et CLI

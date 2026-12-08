@@ -232,3 +232,20 @@ Idée du reviewer, non traitée : un code en ligne à doubles backticks inverse 
 | Aucun | | |
 
 - Bilan de la revue : RD20 et RD21 réglés (messages des sabotages conformes au code du test, raisons des cas douteux conformes au code) ; journal seul, aucune régression possible.
+
+## Revue 3 : chantier : 2026-12-09
+- Commit revu : 639be37
+- Base : 8640495 (`git merge-base HEAD main`)
+- Corrections depuis la revue 2 : b8f6b50 (fusion de main, sans conflit), 639be37 (version 0.23.2)
+
+### Bloquant
+| Point | Fichier | Traitement |
+|---|---|---|
+| Aucun | | |
+
+### À discuter
+| Point | Fichier | Traitement |
+|---|---|---|
+| Aucun | | |
+
+- Bilan de la revue : fusion de main (TEC-78, EPIC-61) sans effet sur les contrats (aucune commande, option ni page nouvelle ; 104 tests des fichiers concernés verts) ; une seule montée de patch (0.23.1 → 0.23.2) ; aucun ADR nouveau.
