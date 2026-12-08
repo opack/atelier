@@ -15,8 +15,6 @@ const NORMALIZED_POINT_TABLES = POINT_TABLES.map(normalize)
 
 const POINT_COLUMNS = [REVIEW.columns.point, REVIEW.columns.file, REVIEW.columns.treatment]
 
-const LEGACY_ROUND = new RegExp(`^${escapeRegExp(REVIEW.legacyRound)}\\b`)
-
 const RESUMED = REVIEW.markers.resumed
 const FORMER_PREFIX = REVIEW.markers.formerly
 
@@ -55,8 +53,6 @@ const isDelimiterRow = (line) => line.trim().startsWith('|') && tableCells(line)
 // Each section also lists what would make points vanish unseen: `nearTables`, the `###` titles
 // close to a point table title (`### Bloquants`), and `strays`, the rows outside a point table
 // whose first cell starts with a point id.
-// `legacy` is true for a review.md written before FEAT-7 (`## Tour …` sections), which the review
-// checks leave alone.
 export function parseReviewPoints(text) {
   const sections = []
   let section = null
@@ -120,7 +116,7 @@ export function parseReviewPoints(text) {
       line: index + 1,
     })
   })
-  return { legacy: sections.some((candidate) => LEGACY_ROUND.test(candidate.title)), sections }
+  return { sections }
 }
 
 // A `###` title that reads like a point table title without being one: case, accents and `*`
@@ -165,11 +161,7 @@ function requalifiedTarget(treatment) {
 // `(repris)` or `(ex-<ID>)` with nothing above to refer to, a `requalifié (<ID>)` that no
 // `<ID> (ex-…)` takes up further down. With `atClose`, a point whose last occurrence is
 // « reporté (tranche N) » is a problem too.
-// A legacy review.md (`## Tour` sections) is not checked.
 export function reviewPointProblems(parsed, { atClose = false } = {}) {
-  if (parsed.legacy) {
-    return []
-  }
   const problems = []
   const lastOccurrence = new Map()
   const newOccurrences = new Map()

@@ -40,13 +40,20 @@ test('VOCABULARY carries exactly the other keys of the spec, with today\'s value
   const { sections, criteria, adr, ...others } = VOCABULARY
   assert.deepEqual(others, {
     amendments: 'Amendements',
-    amendmentEntries: { reopened: 'tests rouverts', refrozen: 'tests regelés', leftFreeze: 'gel quitté' },
+    amendmentEntries: {
+      reopened: 'tests rouverts',
+      refrozen: 'tests regelés',
+      leftFreeze: 'gel quitté',
+      sliceTdd: 'TDD de la tranche',
+      tdd: 'TDD',
+      enabled: 'activé',
+      disabled: 'désactivé',
+    },
     slices: 'Tranches',
     plan: { coverage: 'AC couverts', tdd: 'TDD', yes: 'oui', no: 'non' },
     process: { anyBranch: 'branche au choix', freeCommits: 'sujets de commit libres' },
     review: {
       tables: { blocking: 'Bloquant', discuss: 'À discuter' },
-      legacyRound: 'Tour',
       columns: { point: 'Point', file: 'Fichier', treatment: 'Traitement' },
       treatments: {
         fixed: 'corrigé',
