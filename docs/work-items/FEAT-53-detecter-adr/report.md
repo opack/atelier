@@ -2,7 +2,7 @@
 
 ## 1. Résumé
 Lot 2 d'EPIC-50. Un ADR naît au moment de la décision (`atelier adr new`), son état est son emplacement, et seul l'utilisateur l'accepte ou le rejette (`/atelier:adr`), après relecture par le spec-critic en mode ADR ; garde, fin de tour et `close-check` protègent les ADR figés, et les relecteurs reçoivent la liste des ADR en vigueur, en projet comme en compagnon.
-Les 20 AC sont atteints en 11 tranches, trois avec un écart à la lettre (AC-14, AC-15, AC-18). Les ADR passent de `docs/decisions/` à `docs/adr/` ; les ADR 0014 à 0022 sont acceptés, 0010 est remplacé par 0015. Version 0.22.0.
+Les 20 AC sont atteints en 11 tranches, trois avec un écart à la lettre (AC-14, AC-15, AC-18). Les ADR passent de `docs/decisions/` à `docs/adr/` ; les ADR 0014 à 0022 sont acceptés, 0010 est remplacé par 0015. Version 0.23.0.
 
 ## 2. Livré vs spécifié
 | Critère | Statut | Test |
@@ -34,7 +34,7 @@ Les 20 AC sont atteints en 11 tranches, trois avec un écart à la lettre (AC-14
 - AC-14, AC-15 et AC-18 : le plugin de la branche était celui de la session (skills et agents chargés depuis `./plugins/atelier` de ce worktree), sans relance par `claude --plugin-dir`. La revue 2 du chantier a jugé cet écart à la lettre acceptable.
 - AC-16 : amendé le 2026-12-08, il ne vise plus `README.md`, réduit sur `main` par TEC-56.
 - AC-17 : le build du site réussit sur l'état final. Version 0.22.0, 0.21.0 étant déjà prise par `main` (RB4).
-- AC-18 : les ADR 0014 à 0018 sont acceptés. Les relectures ont fait naître 0019 à 0022 par scission : 0019 (numérotation) sort de 0014, 0020 (registre) de 0016, 0021 (neutralité) de 0017, 0022 (sujet des commits) de 0018. L'ADR 0010 est remplacé par 0015. 0019 à 0022 ont été relus ensemble et acceptés en un seul commit (fd934b0).
+- AC-18 : les ADR 0014 à 0018 sont acceptés. Les relectures ont fait naître 0019 à 0022 par scission : 0019 (numérotation) sort de 0014, 0020 (registre) de 0016, 0021 (neutralité) de 0017, 0022 (sujet des commits) de 0018. L'ADR 0010 est remplacé par 0015. 0019 à 0022 ont été relus ensemble et acceptés en un seul commit (fd934b0). Après la clôture, la fusion de `main` (19d08dd) a apporté l'ADR 0019 de FEAT-74, accepté avant le nôtre : notre 0019 (numérotation) est devenu l'ADR 0023, renvoi de l'ADR 0014 compris, par décision de Didier.
 - Écarts au plan : version annoncée 0.19.0 puis 0.21.0, livrée 0.22.0 ; test `agent-settings-docs` prévu, non complété ; tranche 10 (ADR en compagnon) ajoutée après la fusion de FEAT-52 ; acceptation élargie aux ADR 0019 à 0022.
 
 ## 3. Choix techniques
@@ -58,7 +58,7 @@ Les 20 AC sont atteints en 11 tranches, trois avec un écart à la lettre (AC-14
   - ADR 0016 : Les documents d'atelier peuvent vivre dans un dépôt compagnon, distinct du code, sans rien écrire chez le client ;
   - ADR 0017 : Dans un compagnon, `done` veut dire « clos par atelier », jamais « fusionné chez le client » ;
   - ADR 0018 : Le compagnon se synchronise par un push qui ne bloque jamais, jamais par un pull ;
-  - ADR 0019 : Le numéro d'un ADR est le plus grand numéro vu sur toutes les branches, plus un, jamais réutilisé ;
+  - ADR 0023 (accepté sous le numéro 0019, renuméroté à la fusion de `main`) : Le numéro d'un ADR est le plus grand numéro vu sur toutes les branches, plus un, jamais réutilisé ;
   - ADR 0020 : Le compagnon se retrouve par un registre de l'utilisateur, interrogé avec la clé de chaque remote ;
   - ADR 0021 : Rien de ce qu'atelier propose au dépôt du client ne cite atelier, le chantier ou le compagnon ;
   - ADR 0022 : Dans un compagnon, le sujet des commits de documents suit toujours le format par défaut d'atelier.
@@ -94,7 +94,7 @@ Les 20 AC sont atteints en 11 tranches, trois avec un écart à la lettre (AC-14
 
 ## 6. Dette assumée
 - Garde et fin de tour sont un garde-fou, pas une barrière (ADR 0004) : elles ne voient ni une modification commitée par le shell, ni un `atelier adr accept` lancé par l'agent. Limite écrite dans `site/reference/limites.md`.
-- Une collision entre deux ADR déjà en vigueur n'a aucune sortie prévue et bloque toute clôture (ADR 0019, suite F7). Une collision avec une branche jamais poussée n'est vue qu'à l'acceptation ou à la clôture.
+- Une collision entre deux ADR déjà en vigueur n'a aucune sortie prévue et bloque toute clôture (ADR 0023, suite F7 ; le cas s'est produit à la fusion de `main`, réglé à la main). Une collision avec une branche jamais poussée n'est vue qu'à l'acceptation ou à la clôture.
 - Un ADR figé modifié et non commité est re-signalé à chaque nouvel état de l'arbre (OD23).
 - Les ADR proposés d'un chantier abandonné restent dans son dossier, hors vigueur, sans contrôle.
 - Les ADR 0001 à 0013 gardent une ligne `Statut :` inerte.

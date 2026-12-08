@@ -301,3 +301,8 @@ Une décision qui dépasse le chantier (choix de lib, convention, architecture) 
 - RD68 : `npm ci && npm run build` dans `site/` réussit sur l'état final, sans avertissement.
 - RD69 : l'import mort de `stop-hook-adr.test.mjs` est retiré (b4ddb7e), ce que prévoyait l'exception RD19.
 - Pour le bilan : les ADR 0019 à 0022 ont été relus ensemble (AD33 à AD35) et acceptés en un seul commit (fd934b0).
+
+## 2026-12-08 : fusion de main après la clôture
+- La fusion de `main` (19d08dd) apporte l'ADR 0019 de FEAT-74 (supervision), accepté sur `main` avant notre ADR 0019 (numérotation) : deux ADR en vigueur portaient le même numéro, cas sans remède prévu (suite F7). Décision de Didier : notre ADR devient l'ADR 0023 (renommé par le shell, la garde refusant de toucher un ADR en vigueur), et le renvoi de l'ADR 0014 suit. L'ADR de FEAT-74 passe de `docs/decisions/` à `docs/adr/`, et `site/fondations/supervision.md` le dit.
+- Version 0.23.0, 0.22.0 étant prise par FEAT-74 (781b757).
+- Conflits résolus en gardant les deux apports : bloc `adr` et bloc `supervision` de `VOCABULARY`, signature qui écrit la supervision et commite les ADR de la relecture, `spec-critic` et `test-reviewer` dans `site/agent/modes.md`, `adrDir` et supervision dans `site/reference/commandes.md`. `npm test` : 1274 tests verts.
