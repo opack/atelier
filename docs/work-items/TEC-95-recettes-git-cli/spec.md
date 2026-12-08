@@ -11,7 +11,7 @@ signed_at: 2026-12-07
 rel_parent: EPIC-61
 rel_depends_on: FEAT-74
 slice_tdd: yes
-tests_commit: 14fd08a
+tests_commit: 
 slice: 4
 slice_base: d91b47c8524ec565957a33fc04c7e4fd678ebef2
 ---
@@ -98,3 +98,4 @@ Format : - AC-1 : Étant donné …, quand …, alors … -->
 - 2026-12-08 : § 3 (Nouvel ADR), § 4 et AC-4 : le nouvel ADR, proposé dans le dossier `adr/` du chantier, réénonce toute la règle de l'ADR 0002 en ne changeant que la phrase visée et porte « Remplace : 0002 » ; l'ADR 0002 n'est pas modifié (son acceptation le passe dans `superseded/`) ; l'ADR ne nomme pas les recettes renvoyées à TEC-96, qui restent dans l'inventaire de `decisions.md` et deviennent des suites du bilan ; les chantiers suivants s'appuient sur la règle du cadre d'EPIC-61, pas sur l'ADR proposé ; pourquoi : relecture de la spec d'EPIC-61, validée par l'utilisateur : le texte signé contredisait l'ADR 0014 (un ADR en vigueur ne se modifie jamais, un ADR ne contient pas de contenu de chantier)
 - 2026-12-08 : tests rouverts (gel quitté : ffd233a) : OD14 et OD16 du contrôle de surapprentissage de la tranche 3 : réouverture en cours sans hash « gel quitté » lisible en erreur start-missing, hash de réouverture non ancêtre de HEAD, réouverture en tranche 1 sans slice_base
 - 2026-12-08 : tests regelés : abe22b7
+- 2026-12-08 : tests rouverts (gel quitté : 14fd08a) : OD17 et OD18 du contrôle de surapprentissage de la tranche 4 : objet git manquant en erreur, message tiré du stderr de git, chemin accentué avec espace, fichier de test supprimé
