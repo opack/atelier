@@ -2,7 +2,7 @@
 id: FEAT-53
 type: FEAT
 title: Détecter les ADR au fil du chantier
-status: signed
+status: done
 tdd: yes
 branch: feat/FEAT-53-detecter-adr
 created_at: 2026-12-02
@@ -17,6 +17,7 @@ slice: chantier
 slice_base: 2fdfc29eea01c61e275f96be2c56340c20ec74a7
 last_slice: 11
 reviewed_commit: 6e9a5ee3978139303a00565f22126c64bc1c289b
+done_at: 2026-12-08
 ---
 
 # FEAT-53 Détecter les ADR au fil du chantier
