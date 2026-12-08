@@ -177,6 +177,21 @@ describe('fichiers à relire en entier', () => {
     })
   })
 
+  it('un fichier qui ne diffère que par ses fins de ligne (CRLF sur le disque, LF dans git) est identique [TEC-95 AC-2]', () => {
+    const lf = "it(label, () => {})\n" + group('groupe', 'cas')
+    const start = { 'test/a.test.mjs': lf }
+    const current = { 'test/a.test.mjs': lf.replace(/\n/g, '\r\n') }
+    assert.deepEqual(run(start, current), { tests: [], wholeFiles: [] })
+  })
+
+  it('un nom de describe qui contient « > » ne se confond pas avec des describe imbriqués [TEC-95 AC-2]', () => {
+    const start = { 'test/a.test.mjs': group('a > b', 'c') }
+    const current = { 'test/a.test.mjs': `${group('a > b', 'c')}describe('a', () => {\n  describe('b', () => {\n    it('d', () => {})\n  })\n})\n` }
+    const nested = `${group('a > b', 'c')}describe('a', () => {\n  describe('b', () => {\n    it('c', () => {})\n  })\n})\n`
+    assert.deepEqual(run(start, current).tests, [{ file: 'test/a.test.mjs', name: 'a > b > d' }])
+    assert.deepEqual(run(start, { 'test/a.test.mjs': nested }).wholeFiles, [{ file: 'test/a.test.mjs', reasons: ['moved'] }])
+  })
+
   it('un fichier supprimé n’est ni listé ni à relire [TEC-95 AC-2]', () => {
     const start = { 'test/a.test.mjs': "it(label, () => {})\n", 'test/b.test.mjs': group('b', 'cas') }
     assert.deepEqual(run(start, { 'test/b.test.mjs': group('b', 'cas') }), { tests: [], wholeFiles: [] })
