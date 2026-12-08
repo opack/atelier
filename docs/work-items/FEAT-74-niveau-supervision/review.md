@@ -350,3 +350,20 @@ Traitement d'un point, la cellule commence par l'un de ces mots-clés : corrigé
 
 - Bilan de la revue : RD37 (affirmation vérifiée dans le code), RD38, RD39, RD40, RD42, OD8 et RD7 réglés ; fusion de `main` sans conflit sémantique.
 - Idées non retenues : l'assertion « une seule ligne contient “supervision” » du test OD8 cassera bruyamment si un libellé de `nextStep` contient ce mot ; `findWorkItemDirectory` prend le premier dossier au même préfixe (cas pathologique d'un chantier actif sans spec).
+
+## Revue 3 : chantier : 2026-12-08
+- Commit revu : 952ef65
+- Base : 3b112b2
+- Corrections depuis la revue 2 : 83c3d56, a9112e4, 8d01eff
+
+### Bloquant
+| Point | Fichier | Traitement |
+|---|---|---|
+| Aucun | | |
+
+### À discuter
+| Point | Fichier | Traitement |
+|---|---|---|
+| RD45. AC-1 d'EPIC-68 : le cas « projet `full` » ne se distingue plus du défaut | docs/work-items/EPIC-68-supervision-autopilot/spec.md:55 | spec amendée (bee8427) : projet `minimal` et spec `light` |
+
+- Bilan de la revue : RB2, RD43 et RD44 réglés ; plus aucune mention de `light` comme défaut.
