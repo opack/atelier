@@ -76,3 +76,23 @@ Traitement d'un point, la cellule commence par l'un de ces mots-clés : corrigé
 | RD7. Commentaire de la clé inexact : un nom peut contenir `\0`, la clé jointe par ce caractère peut encore entrer en collision | `plugins/atelier/lib/new-tests.mjs:12-13` | corrigé (cc6f365) : clé construite par `JSON.stringify`, sans collision possible |
 
 - Bilan de la revue : aucun bloquant ; RD5 et RD6 réglés ; RD7, causé par la correction de RD6, corrigé d'une ligne.
+
+## Revue 1 : tranche 3 : 2026-12-09
+- Commit revu : d91b47c
+- Base : 7906141 (`slice_base`)
+
+### Bloquant
+| Point | Fichier | Traitement |
+|---|---|---|
+| Aucun | | |
+
+### À discuter
+| Point | Fichier | Traitement |
+|---|---|---|
+| RD8. Motif `git` : le message ne garde que « Command failed: git … » et perd la cause donnée par git | `plugins/atelier/lib/cli/new-tests.mjs:40`, `:63` | reporté (tranche 4) : première ligne du stderr de git dans le message, avec un test, la tranche reprenant la commande et ses tests |
+| RD9. Avertissement de `workItemBase` perdu : parent EPIC introuvable ou cycle `rel_parent` donnent en silence la branche par défaut comme base | `plugins/atelier/lib/cli/new-tests.mjs:33`, `plugins/atelier/lib/cli/integration.mjs:44-47` | reporté (tranche 4) : `warning` exposé dans la sortie JSON, avec un test ; la prose de `write-tests` (tranche 5) l'affiche |
+| RD10. Liste des branches candidates recopiée en dur dans le message `default-branch-unknown` | `plugins/atelier/lib/cli/new-tests.mjs:39` | reporté (tranche 4) : message construit depuis `BASE_REF_CANDIDATES` |
+| RD11. Fichier de tests `new-tests-start.test.mjs` créé pour un domaine dont le fichier est sous 400 lignes | `plugins/atelier/test/new-tests-start.test.mjs:1` | reporté (tranche 4) : tests déplacés à l'identique dans `new-tests.test.mjs` à l'écriture des tests de la tranche 4, sans réouverture |
+| RD12. `ENTRY_PREFIX` double `ENTRY_START` | `plugins/atelier/lib/tdd.mjs:99`, `plugins/atelier/lib/spec.mjs:208` | reporté (tranche 4) : variante tolérante exportée depuis `spec.mjs` |
+
+- Bilan de la revue : aucun bloquant ; AC-1 couvert ; les cinq points touchent la commande ou ses tests que la tranche 4 reprend : reportés en tranche 4, accord de l'utilisateur.

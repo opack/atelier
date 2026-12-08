@@ -11,9 +11,9 @@ signed_at: 2026-12-07
 rel_parent: EPIC-61
 rel_depends_on: FEAT-74
 slice_tdd: yes
-tests_commit: abe22b7
-slice: 3
-slice_base: 7906141342add1b5a892ab88750e3ead30f1081a
+tests_commit: 
+slice: 4
+slice_base: d91b47c8524ec565957a33fc04c7e4fd678ebef2
 ---
 
 # TEC-95 Sortir les recettes git des skills vers la CLI
