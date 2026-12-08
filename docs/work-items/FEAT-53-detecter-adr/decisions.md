@@ -253,3 +253,16 @@ Une décision qui dépasse le chantier (choix de lib, convention, architecture) 
 - Relance de la relecture de l'ADR 0017 (AB11, AD29) : AB11, l'exception de l'ADR 0021 couvre ce que portent `branchFormat` et `commitFormat` déclarés pour le client, y compris un identifiant que l'utilisateur a choisi d'y garder (`/atelier:init` §C3) ; écarté : interdire l'identifiant dans les conventions d'un compagnon, qui retirerait un choix offert à l'utilisateur. AD29 reporté en suite du bilan : en compagnon, le trailer `Atelier-Bypass:` du débrayage cite atelier dans les commits du client (`lib/cli/write-guard.mjs`, skills `off` et `close`), contraire à l'ADR 0021 ; pas de trailer ou un trailer neutre, à trancher dans ce chantier-là.
 
 ## 2026-12-08 : ADR 0017 acceptée par Opack
+
+## 2026-12-08 : relecture de l'ADR 0018 (AB12 à AB15, AD30, AD31)
+- AB12 : l'ADR 0018 ne garde que la synchronisation du compagnon (push qui ne bloque jamais, jamais de pull), que cite l'ADR 0016 ; le format du sujet devient l'ADR 0022 ; le fichier est renommé `0018-le-compagnon-se-synchronise-par-un-push-qui-ne-bloque-jamais.md`.
+- AB13 : retirés des ADR : la signature de `commit-docs`, le choix du remote, le délai, le code de sortie, `BatchMode`, `index.lock`, `reviewed_companion_commit` et la phrase fausse sur `check-commits` (tous décrits sur le site, sauf cette dernière) ; le point « Revue » est l'ADR 0007 appliqué tel quel.
+- AB14 : les ADR 0018 et 0022 sont écrits en « doit / ne doit jamais ».
+- AB15 : le statu quo « ne jamais pousser » est écarté, avec la raison du push (copie hors de la machine, réservation de l'identifiant) ; le statu quo « `commitFormat` partout » est nommé dans l'ADR 0022.
+- AD30 : le refus du pull se justifie par les conflits que l'agent résoudrait seul, et le coût d'un remote qui a avancé est écrit.
+- AD31 : « une seule commande commite les documents » n'est pas un ADR (gardée par `test/architecture-commits.test.mjs`, application de l'ADR 0002) ; elle devient une ligne des Conventions de `CLAUDE.md`.
+- Idées retenues : titre qui dit la règle ; conséquence « pas de ticket du client dans l'historique du compagnon » dans l'ADR 0022 ; « dans un projet, la commande ne pousse pas » quitte l'ADR.
+- Portée : projet, ADR 0022
+- Relance de la relecture de l'ADR 0018 (AD32) : la réservation de l'identifiant par le push ne vaut que pour une copie qui récupère le remote ; idée retenue : le push suit les commits de documents faits par atelier.
+
+## 2026-12-08 : ADR 0018 acceptée par Opack
