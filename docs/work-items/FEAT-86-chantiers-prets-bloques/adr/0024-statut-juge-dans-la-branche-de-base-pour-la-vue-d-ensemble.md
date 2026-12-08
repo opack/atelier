@@ -1,7 +1,7 @@
-# 0024. Le statut d'un chantier se juge dans l'arbre courant, sauf pour la vue d'ensemble qui le juge dans la branche de base ; ses liens dans toutes les branches
+# 0024. Le statut d'un chantier se juge dans l'arbre courant, sauf pour la vue d'ensemble qui le juge dans la branche de base ou de référence ; ses liens dans toutes les branches
 
 - Date :
-- Chantiers d'origine : FEAT-86
+- Chantiers d'origine : FEAT-4, FEAT-86
 - Remplace : 0001
 
 ## Contexte
@@ -11,12 +11,12 @@ L'ADR 0001 (FEAT-4) juge le statut d'un chantier dans l'arbre courant et ses lie
 - **Découverte et liens : toutes les branches.** Un chantier doit être connu s'il existe dans l'arbre courant, une branche locale ou une branche distante connue. Un lien (`rel_parent`, `rel_depends_on`…) doit compter dès qu'une de ses versions le déclare, version du disque comprise.
 - **Statut, pour agir depuis la branche : l'arbre courant.** Un chantier ne doit compter comme clos que si son statut clos est présent dans la branche où l'on est, c'est-à-dire fusionné ; un chantier présent seulement sur une autre branche compte comme ouvert, quel que soit son statut là-bas. Pour la branche courante, le disque fait foi, modifications non commitées comprises.
 - **Statut, pour la vue d'ensemble : la branche de base ou de référence, jamais l'arbre courant.** Tout jugement de la vue d'ensemble doit lire le statut dans la branche de base du chantier qu'il juge (les dépendances d'un chantier candidat, par exemple), et dans la branche de référence quand il ne porte sur aucun chantier candidat (une ref ou une branche à supprimer, par exemple) :
-  - la base d'un chantier est la branche d'intégration de son EPIC ancêtre qui en déclare une, sinon la branche de référence ;
+  - la base d'un chantier est la branche d'intégration de son premier EPIC ancêtre (le plus proche) qui en déclare une, sinon la branche de référence ;
   - la branche de référence est la cible d'`origin/HEAD`, résolue vers sa ref de suivi, sinon la première qui existe de `origin/main`, `origin/master`, `main`, `master` ; pour elle, une ref de suivi doit toujours être préférée à la branche locale du même nom ;
   - une branche d'intégration doit se lire dans la plus avancée de sa ref locale et de sa ref distante, la branche courante comptant comme ref locale ; si elles ont divergé, ou si aucune n'existe, la base est indisponible et ne doit jamais être remplacée par la branche de référence ;
   - quand la branche lue est la branche courante, son statut doit se lire dans l'arbre commité de `HEAD`, jamais sur le disque ;
   - dans un dépôt compagnon, la branche de base et de référence est la branche courante du compagnon, lue dans son arbre commité de `HEAD` (`done` y veut dire clos par atelier, ADR 0017).
-- **Coût : indépendant du nombre de branches et de chantiers**, à deux exceptions bornées près : au plus deux appels git par branche d'intégration utilisée, et une comparaison de contenu par ref rattachée à un chantier `done` dans la branche de référence (refs supprimables).
+- **Coût : le nombre d'appels git doit rester indépendant du nombre de branches et de chantiers**, à deux exceptions bornées près : au plus deux appels git par branche d'intégration utilisée, et une comparaison de contenu par ref rattachée à un chantier `done` dans la branche de référence (refs supprimables).
 
 ## Alternatives rejetées
 - Le statu quo, l'ADR 0001 pour tout : la vue d'ensemble dépendrait de la branche où l'on est, et annoncerait prêt depuis une branche de chantier ce qui ne l'est pas sur la base où le travail commencera.
