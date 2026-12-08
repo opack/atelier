@@ -175,3 +175,16 @@ Une décision qui dépasse le chantier (choix de lib, convention, architecture) 
 - Contexte : textes en double entre `integrationRefChoice` et `causeLine` (RD4), entre le `warning` de `workItemBase` et `baseFallbackMessage` (RD14).
 - Écarté : une phrase entière commune, parce que les préfixes diffèrent (« ont divergé : … avant de continuer » dans l'erreur, « a divergé … ; … » dans la cause) ; `integrationAction(branch, reason)` ne rend que l'action, avec « jamais un rebase » et « sur elle : », chaque appelant garde son préfixe.
 - Écarté : perdre le parcours du cycle dans le `warning` de `next-step`, ou le recalculer dans `ready.mjs` ; `fallbackReasonText(reason, parent, detail)` prend le parcours en `detail` facultatif (« cycle rel_parent (A → B → A) », sinon « sur X »).
+
+## 2026-12-08 : validation de `wipLimit` et `epicPriority` (tranche 5)
+- `wipLimit` : seule une clé absente vaut « non déclaré » ; toute valeur présente qui n'est pas un entier strictement positif, `null` compris, donne `invalid-wip-limit` (AC-10). La règle provisoire de `lib/cli/ready.mjs` est supprimée (OD15 soldé).
+- Rang : celui du premier EPIC listé rencontré en remontant `rel_parent` (AC-11). Écarté : le meilleur rang parmi les ancêtres, contraire à la spec et au test d'AC-11.
+- `unknown-epic` garde l'identifiant tel que saisi, la comparaison se fait en majuscules. Écarté : l'identifiant mis en majuscules, moins parlant pour l'utilisateur.
+- `epicPriority` qui n'est pas une liste de chaînes : ignoré en entier (`invalid-epic-priority`), sans `unknown-epic` pour ses entrées.
+
+## 2026-12-08 : points de surapprentissage de la tranche 5 (OD21 à OD25)
+- OD21, écarté : un EPIC inconnu en double dans `epicPriority` est signalé deux fois ; bruit visible, sans effet sur l'ordre.
+- OD22, corrigé : la sortie d'erreur ne passe à `configWarningMessage` que les trois codes de configuration, un code futur ne fait plus planter `--ready`.
+- OD23, écarté : la remontée suit le premier parent de l'union des versions d'un EPIC, comme `baseOf` ; remonter par la version affichée casserait cette cohérence pour un cas rare (EPIC re-parenté sur une seule branche), sans effet hors de l'ordre d'affichage.
+- OD24, accepté : le test CLI d'un `epicPriority` invalide ne vérifie pas la valeur dans le message (le code l'affiche) ; test figé trop faible, signalé sans renforcement.
+- OD25, corrigé : `commandes.md` donne la règle exacte du rang ; `configuration.md` annonce « aucune » comme défaut d'`epicPriority`.
