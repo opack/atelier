@@ -9,8 +9,8 @@ const SEPARATOR = ' > '
 
 const byText = (left, right) => (left < right ? -1 : left > right ? 1 : 0)
 const strip = (name) => name.replace(LABEL, '')
-// The key joins with a character no name contains, so that describe('a > b') and describe('a') > describe('b') differ.
-const keyOf = (path) => path.map(strip).join('\u0000')
+// The key serializes the path as JSON, so that describe('a > b') and describe('a') > describe('b') never collide, whatever characters the names contain.
+const keyOf = (path) => JSON.stringify(path.map(strip))
 const eol = (source) => source?.replace(/\r\n/g, '\n')
 
 // Reads every file of a tree → Map file → { declarations, unreadable } (files that are not read are left out).
