@@ -4,6 +4,7 @@ type: FEAT
 title: Vue d'ensemble locale et son contrat JSON
 status: draft
 tdd:                 # yes | no : décision humaine, obligatoire avant signature
+supervision: full    # full | light | minimal : vide = défaut du projet (full), fixé à la signature
 branch: feat/FEAT-87-vue-ensemble-locale
 created_at: 2026-12-07
 signed_by:
@@ -20,16 +21,92 @@ Questions si manquant : quel problème utilisateur, observé où ? Que se passe-
 
 Lot 2 de l'EPIC-73 (vue d'ensemble des chantiers), voir son `plan.md` et son `decisions.md`. AC de l'EPIC couverts : AC-1, AC-2, AC-4 (local), AC-16 (page), AC-17 ; rendu de AC-7, AC-8, AC-9.
 
-Objectif : `atelier overview --json` rend le modèle versionné de tout le dépôt (contrat de l'AC-17, typé dans `types/overview.d.ts`) ; `--html [chemin]` en écrit une page autonome (chantiers, statut, étape, tranche, branche, relations en graphe SVG et en liste texte, prêts et bloqués) et `/atelier:overview` l'ouvre en local.
+Aujourd'hui, voir tous les chantiers demande de lancer `/atelier:list` dans une session, et rien ne montre les relations entre chantiers autrement qu'une colonne « parent ». Le lot 1 (FEAT-86) dit ce qui est prêt et bloqué, mais seulement en texte, dans `atelier list --ready`. Sans ce lot, il n'existe ni page à ouvrir, ni modèle de données sur lequel les lots 3 à 8 de l'EPIC puissent ajouter leurs sections, ni contrat pour la future app de gestion.
 
-Spec embryonnaire : le reste se construit au cadrage du lot.
+Ce lot pose le contrat (`atelier overview --json`, `schemaVersion: 1`) et son premier consommateur, la page locale. Les lots suivants ajoutent chacun une section au modèle et à la page sans changer `schemaVersion`.
 
 ## 2. Description
 <!-- Comportement attendu, du point de vue de l'utilisateur. Hors périmètre explicite.
 Questions si manquant : qu'est-ce qui est hors périmètre ? Quelle est la plus petite version utile ? -->
 
+`/atelier:overview` écrit la page de la vue d'ensemble dans `.atelier/overview.html` et l'ouvre dans le navigateur ; sans navigateur (session cloud), elle donne le chemin du fichier. La page montre :
+
+- **Chantiers** : tous les chantiers connus de `atelier list`, clos compris, chacun avec identifiant, type, titre, statut, étape, tranche (« 2/5 ») pour un chantier en tranches, branche (`branch:`) et emplacement de la version montrée (« ici » ou la ref), dans l'ordre de `atelier list`.
+- **Prêts et bloqués** : le rendu de la section `ready` (lot 1) : prêts, bloqués avec la cause de chaque dépendance, travaux en cours et limite, avertissements de configuration, chacun en phrase.
+- **Relations** : un graphe SVG des chantiers liés (`rel_parent`, `rel_depends_on`, `rel_origin`, `rel_replaces`) et la liste texte des mêmes relations (source, relation, cible), lisible au lecteur d'écran.
+- **En-tête** : date et heure de la génération, branche de référence (ou son absence), mode (projet ou compagnon).
+- Une section qui ne peut pas être calculée est absente, remplacée par la mention « non disponible » et sa raison, jamais montrée vide.
+
+La commande sous-jacente :
+
+- `atelier overview --json` : écrit le modèle sur la sortie standard.
+- `atelier overview --html [chemin]` : écrit la page dans `chemin` (relatif au dossier courant), sinon dans `.atelier/overview.html` à la racine du dépôt du projet ; crée les dossiers manquants ; affiche le chemin absolu du fichier écrit.
+- `atelier overview --open` : comme `--html`, puis ouvre la page dans le navigateur par défaut (macOS `open`, Windows `cmd /c start "" <chemin>`, Linux `xdg-open` quand un affichage existe). Sans affichage ou en cas d'échec de l'ouverture, la commande dit pourquoi la page n'a pas été ouverte, affiche le chemin et sort en code 0.
+- Sans option, avec `--json` et `--html` ou `--open` ensemble, ou avec une option inconnue : message d'usage, code 1.
+- Les avertissements du calcul (configuration invalide, branche de référence introuvable, repli de base : ceux de `atelier list --ready`) vont sur la sortie d'erreur dans tous les modes ; ils sont aussi dans le modèle (`ready.warnings`) et dans la page.
+
+Le modèle (forme exacte des clés ; les valeurs sont indicatives) :
+
+```json
+{
+  "schemaVersion": 1,
+  "generatedAt": "2026-12-08T18:30:00.000Z",
+  "mode": "project",
+  "referenceBranch": "origin/main",
+  "workItems": [
+    { "id": "FEAT-87", "type": "FEAT", "title": "Vue d'ensemble locale et son contrat JSON", "status": "signed",
+      "step": "build", "slice": { "current": 2, "count": 4 }, "branch": "feat/FEAT-87-vue-ensemble-locale",
+      "location": "origin/feat/FEAT-87-vue-ensemble-locale", "parent": ["EPIC-73"],
+      "dependsOn": ["FEAT-86"], "origin": [], "replaces": [], "createdAt": "2026-12-07" }
+  ],
+  "relations": [
+    { "source": "FEAT-87", "relation": "parent", "target": "EPIC-73", "targetKnown": true },
+    { "source": "FEAT-87", "relation": "depends-on", "target": "FEAT-86", "targetKnown": true },
+    { "source": "FIX-95", "relation": "origin", "target": "FEAT-45", "followUp": "F1", "targetKnown": true }
+  ],
+  "ready": { "ready": [], "blocked": [], "wip": { "limit": null, "count": 0, "reached": false }, "warnings": [] },
+  "unavailable": []
+}
+```
+
+Définitions :
+
+- **Chantiers du modèle** : les versions montrées par `atelier list` (`shownVersions`), clos compris, dans son ordre par défaut. `step` est le code d'étape de `atelier list --json` (`draft`, `plan`, `tests`, `build`, `reviewed`, `chantier-review`, `done`, `abandoned`, `epic-children`, `epic-close`, `epic-abandon`), jamais son libellé. `slice` vaut `{ current, count }` quand le chantier est en tranches et sur une tranche numérotée (`sliceState`), `null` sinon. `branch` est le champ `branch:` de la version montrée (`null` s'il est vide). `location` vaut `null` pour l'arbre courant, sinon la ref de la version montrée. `parent` suit la règle de FEAT-86 (version montrée, sinon premier de l'union) et est une liste. `dependsOn`, `origin` et `replaces` sont l'union des valeurs de toutes les versions connues, disque compris (ADR 0001), dans l'ordre d'apparition ; `origin` garde la forme écrite (`FEAT-45/F1`). `createdAt` est `created_at` tel qu'écrit, `null` s'il manque.
+- **Relations** : une entrée par lien distinct (source, relation, cible), relations `parent`, `depends-on`, `origin`, `replaces`, triées par source dans l'ordre des chantiers, puis par relation dans cet ordre, puis par cible. Pour un `rel_origin` qui cite une suite (`FEAT-45/F1`), `target` est le chantier et `followUp` la suite ; sans suite, pas de clé `followUp`. `targetKnown` dit si la cible est connue de l'index.
+- **`ready`** : exactement le JSON de `atelier list --ready --json` (FEAT-86), calculé par les mêmes fonctions.
+- **`mode`** : `project` ou `companion`. **`referenceBranch`** : la branche de référence résolue (FEAT-86 : ref de suivi, cible d'`origin/HEAD` résolue ; dans un compagnon, la branche courante du compagnon), `null` si elle est introuvable.
+- **`unavailable`** : liste de `{ section, reason }`, en codes. Ce lot n'y met rien : la section `ready` reste calculée quand la branche de référence est introuvable (liste partielle de FEAT-86, avertissement `no-reference-branch`, que la page affiche en tête de la section). La clé existe pour les lots suivants (refs supprimables dans un compagnon, lot 6).
+- **Aucun texte affiché dans le modèle** : ni libellé d'étape, ni phrase, ni adresse mail, ni chemin absolu de la machine ; seuls les titres des chantiers et les valeurs écrites dans les en-têtes y figurent tels quels.
+
+La page :
+
+- Un seul fichier HTML autonome : styles en ligne, aucune ressource externe, aucun réseau, aucun JavaScript dans ce lot.
+- Une fonction pure du modèle : `renderOverviewPage(model)` rend la page sans lire ni git ni le disque ; tous les textes affichés viennent d'un seul objet `TEXTS`.
+- Le modèle est embarqué tel quel dans la page (`<script type="application/json" id="atelier-overview">`), pour les lots suivants et tout autre lecteur.
+- Toute donnée du modèle passe par un seul utilitaire d'échappement HTML (texte et attributs) ; le modèle embarqué passe par un seul utilitaire d'échappement du JSON (`<`, `>`, `&`, U+2028, U+2029 écrits en `\uXXXX`).
+- Graphe : seulement les chantiers qui ont au moins une relation (source ou cible, cible inconnue comprise, dessinée « introuvable ») ; rangs calculés selon `rel_parent` et `rel_depends_on` (le parent au-dessus de l'enfant, la dépendance au-dessus de celui qui en dépend), un cycle arrêtant le calcul du rang sans erreur ; colonnes dans l'ordre des chantiers ; traits droits, un style de trait par relation, légende ; chaque nœud porte l'identifiant et le statut en texte, sa couleur suit le statut ; aucune réduction des croisements. Sans relation, la section dit qu'il n'y en a aucune, sans SVG.
+
+Compagnon (AC-16 de l'EPIC) : chantiers et configuration lus dans le compagnon, branches et refs dans le dépôt du projet comme le fait FEAT-86 ; la page s'écrit dans le `.atelier/` du dépôt du projet, exclu par git (ADR 0016) ; rien n'est écrit dans le compagnon ni dans les fichiers suivis du dépôt du projet.
+
+Hors périmètre :
+
+- Les sections des lots suivants : suites (lot 3), incohérences et `atelier list --problems` (lot 4), historique (lot 5), refs supprimables (lot 6), recherche (lot 7), publication (lot 8).
+- Tout JavaScript dans la page (lot 4), toute interaction, tout rafraîchissement.
+- Filtrer ou trier les chantiers dans la page.
+- La traduction de la page (EPIC-14) : les textes sont seulement regroupés dans `TEXTS`.
+- Le renommage des codes d'étape de `atelier list` (`chantier-review` : REF-41/F1, en cours dans FEAT-62) : le modèle reprend les codes de `list` tels qu'ils sont.
+- La réduction des croisements du graphe et sa mise en page pour un grand nombre de chantiers.
+
 ## 3. Points techniques identifiés
 <!-- Fichiers / couches concernés, contraintes, dépendances. Optionnel. -->
+
+- Dépend du code de FEAT-86 (`lib/ready.mjs` ou équivalent, projection de l'index sur une ref, résolution de la branche de référence) : les tests et le code de ce lot s'écrivent après sa fusion et la montée de sa version (plan de l'EPIC-73, ADR 0008).
+- Assemblage du modèle : module pur `lib/overview.mjs` (une ligne d'assemblage par section, pour que les lots suivants n'entrent pas en conflit) ; lectures dans `lib/cli/overview.mjs`, qui réutilise `workItemIndex` (une seule construction de l'index, partagée par `workItems`, `relations` et `ready`), `shownVersions`, `workItemSteps`, `sliceState`.
+- Rendu : module pur `lib/overview-page.mjs` (une fonction de rendu par section, `TEXTS`, utilitaires d'échappement) ; graphe dans `lib/overview-graph.mjs` si le rendu dépasse 400 lignes.
+- Type du modèle : `plugins/atelier/types/overview.d.ts`, un bloc par section.
+- Ouverture du navigateur : réutiliser la logique d'`explorerFor` (`lib/list-open.mjs`) et de `launch` (`lib/cli/list-open.mjs`), avec `cmd /c start "" <chemin>` sous Windows ; aucun test n'ouvre de navigateur.
+- Table des commandes (`lib/cli.mjs`), skill `plugins/atelier/skills/overview/SKILL.md`, site : `site/reference/commandes.md` (commande, skill, options, contrat et `schemaVersion`), et la page du guide qui parle de suivre les chantiers si elle existe.
+- Lot qui risque de dépasser 4 tranches : le plan de l'EPIC prévoit alors de sortir l'AC-6 (graphe et liste des relations) dans un lot à part, juste après.
 
 ## 4. Questions ouvertes
 <!-- Questions à trancher avant ou pendant la conception. Les réponses vont dans decisions.md. Optionnel. -->
@@ -39,17 +116,34 @@ Questions si manquant : qu'est-ce qui est hors périmètre ? Quelle est la plus 
 Chacun vérifiable : par un test automatique, ou par le moyen observable que la spec nomme (revue, CI, déploiement, mesure). Penser aux cas limites : vide, doublon, hors-ligne, utilisateur non autorisé, grand volume.
 Questions si manquant : chaque critère peut-il devenir un test, ou se vérifier par un moyen observable que la spec nomme ? Que se passe-t-il si la liste est vide, très grande, si l'utilisateur n'a pas le droit, si le réseau tombe ? -->
 
+- [ ] AC-1 : Étant donné un dépôt avec des chantiers dans l'arbre courant et sur d'autres branches, locales et distantes, dont des clos, quand l'utilisateur lance `atelier overview --json`, alors la sortie est un JSON qui a exactement les clés de premier niveau du §2 (`schemaVersion` à 1, `generatedAt` en ISO 8601, `mode`, `referenceBranch`, `workItems`, `relations`, `ready`, `unavailable`) et sort en code 0 ; `workItems` contient un élément par chantier que montre `atelier list --all`, dans son ordre, chacun avec exactement les clés du §2.
+- [ ] AC-2 : Étant donné un chantier en tranches sur sa tranche 2 d'un plan qui en compte 4, un chantier sans tranche, un chantier à la revue du chantier et un chantier sans `branch:`, quand le modèle est calculé, alors `step` est le code de `atelier list --json` (jamais son libellé), `slice` vaut `{ "current": 2, "count": 4 }` pour le premier et `null` pour les autres, `branch` vaut `null` pour le dernier, `location` vaut `null` dans l'arbre courant et la ref ailleurs.
+- [ ] AC-3 : Étant donné un chantier dont deux versions déclarent des `rel_depends_on` différents, un `rel_origin: FEAT-45/F1`, un `rel_replaces`, et une cible inconnue de l'index, quand le modèle est calculé, alors `dependsOn`, `origin` et `replaces` du chantier sont l'union de ses versions, et `relations` contient une entrée par lien distinct, dans l'ordre du §2, avec `followUp: "F1"` pour la suite citée (cible `FEAT-45`) et `targetKnown: false` pour la cible inconnue.
+- [ ] AC-4 : Étant donné un dépôt et sa configuration, quand le modèle est calculé, alors sa section `ready` est identique (comparaison profonde) à la sortie de `atelier list --ready --json` sur le même dépôt, branche de référence introuvable et configuration invalide comprises ; dans ces deux cas, `unavailable` reste vide, `referenceBranch` vaut `null` pour la première, et les avertissements sont aussi écrits sur la sortie d'erreur.
+- [ ] AC-5 : Étant donné un modèle fourni, sans dépôt git, quand la page est générée par `renderOverviewPage`, alors elle montre chaque chantier avec son statut, l'étape (libellé de `TEXTS`), la tranche, la branche et l'emplacement ; les prêts, les bloqués avec chaque cause en phrase, les travaux en cours et la limite quand elle existe ; chaque avertissement en phrase ; la date de génération, la branche de référence (ou son absence) et le mode ; chaque entrée de `unavailable` par la mention « non disponible » et sa raison, à la place de sa section. Elle ne contient ni `<script>` exécutable, ni ressource externe (`src` ou `href` vers une URL), et embarque le modèle dans `<script type="application/json" id="atelier-overview">`, qui se relit à l'identique par `JSON.parse`.
+- [ ] AC-6 : Étant donné un modèle avec des relations des quatre natures, une cible inconnue, un cycle `rel_depends_on` et des chantiers sans relation, quand la page est générée, alors la liste texte des relations a une ligne par entrée de `relations` (source, relation en mots, cible, suite citée s'il y en a), et le SVG a un nœud par chantier lié (cible inconnue comprise, marquée introuvable) et aucun pour un chantier sans relation, un trait par relation, l'identifiant et le statut en texte dans chaque nœud, un parent ou une dépendance sur un rang au-dessus de sa source hors cycle, et le cycle ne fait pas échouer la génération. Sans aucune relation, la section le dit et ne contient pas de SVG.
+- [ ] AC-7 : Étant donné un modèle dont un titre, une branche, une raison d'avertissement et une cible de relation contiennent `</script>`, `<img src=x onerror=alert(1)>`, `"`, `'`, `&` et U+2028, quand la page est générée, alors aucun de ces textes n'apparaît non échappé dans le HTML (texte, attributs, SVG), le modèle embarqué ne contient ni `<`, ni `>`, ni `&`, ni U+2028, ni U+2029 littéraux et se relit à l'identique, et la page affichée montre ces textes tels qu'écrits.
+- [ ] AC-8 : Étant donné le modèle calculé sur un dépôt de fixture, quand on compare ses clés aux déclarations de `plugins/atelier/types/overview.d.ts`, alors chaque clé du modèle, à tous les niveaux (chantier, relation, section `ready`, cause, avertissement), est déclarée dans le type, et le type déclare `schemaVersion: 1`.
+- [ ] AC-9 : Étant donné un projet atelier, quand l'utilisateur lance `atelier overview --html` sans chemin, alors la page est écrite dans `.atelier/overview.html` à la racine du dépôt du projet (dossier créé s'il manque), le chemin absolu est affiché, la commande sort en code 0 et `git status --porcelain` du dépôt est inchangé ; avec un chemin, la page est écrite à ce chemin (relatif au dossier courant, dossiers créés) ; une page existante est remplacée.
+- [ ] AC-10 : Étant donné `atelier overview --open` dans un environnement sans affichage graphique (Linux sans `DISPLAY` ni `WAYLAND_DISPLAY`), quand la commande est lancée, alors la page est écrite comme par `--html`, la sortie dit qu'elle n'a pas été ouverte et pourquoi, donne le chemin et la commande sort en code 0. Le choix de la commande d'ouverture par plateforme (macOS `open`, Windows `cmd /c start "" <chemin>`, Linux `xdg-open`) est une fonction pure testée sans lancer de navigateur.
+- [ ] AC-11 : Étant donné `atelier overview` sans option, avec `--json` et `--html` ensemble, avec `--json` et `--open` ensemble, ou avec une option inconnue, quand la commande est lancée, alors elle refuse par un message d'usage qui nomme l'option en cause (ou l'absence d'option) et sort en code 1, sans rien écrire.
+- [ ] AC-12 : Étant donné un projet suivi par un dépôt compagnon, quand l'utilisateur lance `atelier overview --json` puis `--html`, alors les chantiers et la configuration sont lus dans le compagnon, `mode` vaut `companion` et `referenceBranch` est la branche courante du compagnon, la page est écrite dans le `.atelier/` du dépôt du projet, et ni les fichiers suivis du dépôt du projet ni le compagnon ne changent (`git status --porcelain` inchangé dans les deux).
+- [ ] AC-13 : Étant donné le modèle calculé sur des dépôts de fixture qui ont un auteur git avec une adresse, des chantiers dans l'arbre courant et un compagnon, quand on le sérialise, alors il ne contient ni adresse mail, ni chemin absolu de la machine (racine du dépôt, du compagnon ou dossier d'un chantier), ni libellé d'étape (`stepLabel`).
+- [ ] AC-14 : Étant donné `/atelier:overview`, quand l'utilisateur la lance, alors la skill lance `atelier overview --open`, rend le chemin de la page, relaie la raison quand la page n'a pas été ouverte et les avertissements de la sortie d'erreur, sans rien ajouter. La page Référence > Commandes du site documente `/atelier:overview`, `atelier overview` et ses options, le fichier écrit, le contrat (`types/overview.d.ts`, règle de `schemaVersion`). Vérifié par revue.
+
 ## 6. Non-fonctionnel
 <!-- Une ligne chacun, ou « N/A » + raison.
 Questions si manquant : qui peut lire / écrire quoi, et où l'autorisation est-elle vérifiée côté serveur ? Quel volume réaliste ? Comment l'utilise-t-on au clavier et au lecteur d'écran ? -->
-- Sécurité / autorisation :
-- Performance :
-- Accessibilité :
-- Données personnelles :
-- Compatibilité :
+- Sécurité / autorisation : commande locale qui ne lit que ce que `atelier list` lit déjà ; toute donnée injectée dans la page est échappée par un seul utilitaire HTML et un seul utilitaire JSON (AC-7), en prévision du mode injecté du lot 8 où la page partage l'origine du site ; aucun JavaScript exécutable dans ce lot. Relecture ligne à ligne des utilitaires d'échappement.
+- Performance : nombre d'appels git indépendant du nombre de branches et de chantiers (ADR 0001) : une seule construction de l'index, partagée par toutes les sections, plus les appels de `atelier list --ready` ; vérifié par revue du code.
+- Accessibilité : tableaux HTML avec en-têtes de colonnes ; le statut d'un nœud est écrit en texte, jamais porté par la seule couleur ; le SVG a un titre et renvoie à la liste texte des relations, qui en est l'équivalent pour le lecteur d'écran ; aucune interaction dans ce lot.
+- Données personnelles : aucune adresse mail ni chemin absolu de la machine dans le modèle ni dans la page (AC-13) ; les titres et les valeurs des en-têtes figurent tels qu'écrits.
+- Compatibilité : Node ≥ 22, Linux et Windows (CI), projet simple et compagnon ; page lisible dans un navigateur récent sans réseau ; `atelier list` inchangé.
 
 ## 7. Données de test
 <!-- Jeux de données, comptes, cas à reproduire. Optionnel. -->
+
+Dépôts de fixture : chantiers dans l'arbre courant, sur une branche locale et sur une branche distante, dont des `done` et `abandoned` ; un chantier en tranches (tranche 2 sur 4), un à la revue du chantier, un sans tranche, un sans `branch:` ; versions qui déclarent des `rel_depends_on` différents ; `rel_origin` vers une suite (`FEAT-45/F1`), `rel_replaces`, cible inconnue, cycle `rel_depends_on` ; configuration avec `wipLimit` et `epicPriority` valides et invalides ; dépôt sans branche de référence ; compagnon ; auteur git avec adresse. Modèles fournis sans dépôt pour le rendu : modèle vide (aucun chantier), modèle sans relation, modèle avec une entrée dans `unavailable`, modèle aux textes piégés (`</script>`, `<img src=x onerror=alert(1)>`, `"`, `'`, `&`, U+2028).
 
 ## Amendements
 <!-- Après signature : une entrée datée par modification de la spec (date, quoi, pourquoi). -->
