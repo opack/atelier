@@ -68,7 +68,7 @@ function skipRegex(text, start) {
 // (usually ending as 'unterminated', the safe side).
 function regexAllowed(previous) {
   if (!previous) return true
-  if (previous.type === 'punct') return !CLOSERS[previous.value]
+  if (previous.type === 'punct') return !CLOSERS[previous.value] && previous.value !== '++' && previous.value !== '--'
   return previous.type === 'id' && REGEX_KEYWORDS.has(previous.value)
 }
 
@@ -80,6 +80,7 @@ function scan(text, start, out, inTemplate) {
   const readTemplate = (from) => {
     let value = ''
     let hasExpression = false
+    const expression = []
     let at = from + 1
     while (at < text.length) {
       const char = text[at]
@@ -87,9 +88,9 @@ function scan(text, start, out, inTemplate) {
         const escape = readEscape(text, at)
         value += escape.value
         at = escape.next
-      } else if (char === '`') return { token: { type: 'template', value, hasExpression }, next: at + 1 }
+      } else if (char === '`') return { token: { type: 'template', value, hasExpression, expression }, next: at + 1 }
       else if (char === '$' && text[at + 1] === '{') {
-        at = scan(text, at + 2, [], true)
+        at = scan(text, at + 2, expression, true)
         value += ' '
         hasExpression = true
       } else { value += char; at++ }
@@ -117,8 +118,8 @@ function scan(text, start, out, inTemplate) {
     } else if (char === '/' && regexAllowed(out.at(-1))) {
       index = skipRegex(text, index)
       out.push({ type: 'regex' })
-    } else if (/[A-Za-z_$]/.test(char)) {
-      const word = /^[\w$]+/.exec(text.slice(index))[0]
+    } else if (/^[\p{L}_$]/u.test(text.slice(index, index + 2))) {
+      const word = /^[\p{L}\p{N}_$]+/u.exec(text.slice(index))[0]
       out.push({ type: 'id', value: word })
       index += word.length
     } else if (/[0-9]/.test(char)) {
@@ -126,6 +127,9 @@ function scan(text, start, out, inTemplate) {
       out.push({ type: 'number' })
     } else if (char === '=' && next === '>') {
       out.push({ type: 'punct', value: '=>' })
+      index += 2
+    } else if ((char === '+' || char === '-') && next === char) {
+      out.push({ type: 'punct', value: char + char })
       index += 2
     } else {
       if (inTemplate && char === '{') depth++
@@ -139,6 +143,13 @@ function scan(text, start, out, inTemplate) {
   }
   if (inTemplate) throw new Unterminated()
   return index
+}
+
+// Whether tokens (a template's expressions included, nested ones too) hold a word or string that may declare a test.
+function mentionsDeclaration(tokens) {
+  return tokens.some((token, index) => (token.type === 'id' && (DECLARATION_NAMES.has(token.value) || token.value === 'suite') && !(tokens[index - 1]?.value === '.'))
+    || (token.type === 'string' && token.value === 'node:test')
+    || (token.type === 'template' && (token.value === 'node:test' || mentionsDeclaration(token.expression))))
 }
 
 const isPunct = (token, value) => token?.type === 'punct' && token.value === value
@@ -268,6 +279,7 @@ export function readTestDeclarations(source) {
     const token = tokens[index]
     const previous = tokens[index - 1]
     if (unsafe.has(index)) unreadable.push({ reason: 'renamed-import' })
+    if (token.type === 'template' && mentionsDeclaration(token.expression)) unreadable.push({ reason: 'generated-name' })
     if (token.type === 'id' && !isPunct(previous, '.')) {
       if (token.value === 'suite' && (isPunct(tokens[index + 1], '(') || isPunct(tokens[index + 1], '.'))) unreadable.push({ reason: 'suite' })
       else if (DECLARATION_NAMES.has(token.value) && !isId(previous, 'function') && !exempt.has(index)) {
