@@ -222,3 +222,31 @@ describe('lecture des déclarations des fichiers de test du dépôt', () => {
     }
   })
 })
+
+describe('lecture des déclarations : identifiants, expressions de template et incréments', () => {
+  it('un identifiant non ASCII qui contient describe, it ou test n’est ni une déclaration ni un motif [TEC-95 AC-2]', () => {
+    const source = "prétest('x', () => {})\nconst testé = 1\nconst ité = describeś\nit('vrai', () => {})\n"
+    assert.deepEqual(paths(source), ['vrai'])
+    assert.deepEqual(reasons(source), [])
+  })
+
+  it('une déclaration écrite dans l’expression ${…} d’un template n’est jamais absente en silence [TEC-95 AC-2]', () => {
+    const source = "const text = `${it('dans une expression', () => {})}`\n"
+    const { declarations, unreadable } = read(source)
+    assert.ok(unreadable.length > 0 || declarations.some(({ name }) => name === 'dans une expression'), 'déclaration ni lue ni signalée')
+    assert.ok(!declarations.some(({ established }) => established), 'une déclaration dans un template n’a pas d’imbrication établie')
+  })
+
+  it('une division après ++ ou -- n’est pas lue comme une expression régulière [TEC-95 AC-2]', () => {
+    const source = [
+      'const half = count++ / 2',
+      "it('après ++', () => {})",
+      'const rest = total-- / 2',
+      "it('après --', () => {})",
+      "const both = index++ / 2, after = it('masqué sinon', () => {}), last = size / 1",
+      '',
+    ].join('\n')
+    assert.deepEqual(paths(source), ['après ++', 'après --', 'masqué sinon'])
+    assert.deepEqual(reasons(source), [])
+  })
+})
