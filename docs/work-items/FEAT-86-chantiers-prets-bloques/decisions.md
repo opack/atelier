@@ -154,3 +154,18 @@ Une décision qui dépasse le chantier (choix de lib, convention, architecture) 
 ## 2026-12-08 : résolution d'`origin/HEAD` dupliquée entre `referenceBranchRef` et `defaultBranchName` (OD16, écarté)
 - Écarté : extraire une fonction commune, refactorisation hors du sujet de la tranche pour un risque faible.
 - Conséquence : à reprendre seulement si ces lignes sont touchées pour une autre raison.
+
+## 2026-12-08 : existence des refs d'intégration lue dans les refs de l'index (tranche 4)
+- Contexte : AC-4 et §6 de la spec (existence lue dans l'index, au plus 2 `isAncestor` par branche d'intégration).
+- Écarté : `gitObjectExists` par ref comme `integrationRefs` (`lib/cli/integration.mjs`), parce que ce sont des appels git en plus ; déduire l'existence des `branches` de l'index, parce qu'une branche sans chantier dans son arbre serait vue absente.
+- Conséquence : `readWorkItemIndex` rend les refs lues ; la branche courante compte comme ref locale existante ; `isAncestor` seulement quand les deux refs existent, en cache par branche d'intégration. Ref locale retenue : son nom (l'arbre commité de HEAD si c'est la branche courante) ; distante : `origin/<branche>`.
+
+## 2026-12-08 : `fallback` absent de `workItemBase` sans repli (tranche 4)
+- Écarté : `fallback: null` dans tous les cas, parce que les tests FEAT-21 comparent le retour de `workItemBase` par `deepEqual` strict.
+- Conséquence : la clé n'apparaît qu'en cas de repli. Le compagnon ne passe pas par `workItemBase` : sa base reste la branche courante du compagnon. La base provisoire de la tranche 3 est soldée.
+
+## 2026-12-08 : points de surapprentissage de la tranche 4 (OD17 à OD20)
+- OD17, corrigé : le message de `base-fallback` dit « base prise sur la branche de référence », vrai aussi sans branche de référence.
+- OD18, reporté à la tranche 5 : aucun test ne couvre une branche d'intégration courante en avance sur sa distante, avec une dépendance `done` commitée en local (une régression qui perdrait « branche courante = ref locale existante » lirait la distante sans bruit). Écarté : rouvrir le gel pour protéger un code juste ; la tranche 5 (TDD) ajoute ce test.
+- OD19, corrigé en partie : `REMOTE` exporté de `lib/cli/integration.mjs` et partagé avec `lib/cli/ready.mjs`. Écarté : factoriser l'appel à `integrationRefChoice` (seule la source de l'existence des refs diffère), hors du sujet de la tranche.
+- OD20, écarté : `epic-directory-not-found` testé en pur seulement, parce que ce cas n'est guère atteignable dans un vrai dépôt git.
