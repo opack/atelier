@@ -8,7 +8,7 @@ const { theme } = useData()
 
 ## Sur votre machine
 
-Prérequis : [Node.js](https://nodejs.org) 20 ou plus récent et [git](https://git-scm.com) 2.36 ou plus récent (voir [La version de git](../reference/limites#la-version-de-git)).
+Prérequis : [Node.js](https://nodejs.org) 22 ou plus récent et [git](https://git-scm.com) 2.36 ou plus récent (voir [La version de git](../reference/limites#la-version-de-git)).
 
 ```bash
 claude plugin marketplace add opack/atelier
@@ -20,7 +20,7 @@ claude plugin install atelier@atelier
 
 ## Sous Windows
 
-atelier fonctionne dans PowerShell, cmd et Git Bash. Il faut **Node.js 20 ou plus récent** dans le `PATH` (`node --version` pour vérifier).
+atelier fonctionne dans PowerShell, cmd et Git Bash. Il faut **Node.js 22 ou plus récent** dans le `PATH` (`node --version` pour vérifier).
 
 Le plugin fournit deux lanceurs pour sa commande `atelier` : `bin/atelier` (script Node, utilisé par Git Bash, Linux et macOS) et `bin/atelier.cmd` (utilisé par PowerShell et cmd). Avec une version d’atelier qui ne fournit pas encore `atelier.cmd`, PowerShell ouvre la fenêtre « Ouvrir avec… » au lieu d’exécuter la commande : mettez à jour le plugin (voir [Mettre à jour](#mettre-a-jour)).
 
