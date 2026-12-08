@@ -25,14 +25,14 @@ export function commandList(argumentList) {
   }
   const projectRoot = findProjectRoot()
   const config = requireConfig(projectRoot)
-  if (options.ready) {
-    commandReady(projectRoot, config, options)
-    return
-  }
-  // Steps are computed on all the known versions, before any filter (an EPIC looks at its children).
   const branch = currentBranch(atelierRootOf(projectRoot, config))
   const index = workItemIndex(projectRoot, config, branch)
   warnDuplicates(index)
+  if (options.ready) {
+    commandReady(projectRoot, config, options, branch, index)
+    return
+  }
+  // Steps are computed on all the known versions, before any filter (an EPIC looks at its children).
   const versions = shownVersions(index, branch)
   const steps = workItemSteps(versions)
   const byId = new Map(versions.map((version) => [version.id, version]))
