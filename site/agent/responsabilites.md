@@ -10,7 +10,7 @@ atelier automatise le mécanique et le déterministe. Le reste vous appartient.
 | Le TDD : oui ou non | Intention |
 | La signature de la spec | Signature |
 | Le choix d’approche | Conception |
-| La relecture des tests | Tests d’abord |
+| La relecture des tests (en supervision `full` ; sinon les décisions du relecteur de tests, voir [La supervision](../fondations/supervision)) | Tests d’abord |
 | La validation de chaque tranche | Implémentation |
 | Le verdict | Clôture |
 | « L’IA me ralentit-elle ici ? » | Tout le temps |

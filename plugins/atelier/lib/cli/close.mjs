@@ -3,12 +3,15 @@
 import { existsSync, readFileSync } from 'node:fs'
 import { join } from 'node:path'
 
+import { adrCloseProblems } from '../adr.mjs'
 import { closeProblems, isReviewExempt, isSpike, setStatusRefusal, spikeDeliveryProblems } from '../close.mjs'
 import { reportCloseProblems } from '../follow-ups.mjs'
 import { hasIntegrationBranch } from '../integration.mjs'
 import { atelierRootOf, toProjectRelativePath, FIXED_NAMES } from '../common.mjs'
+import { VOCABULARY } from '../vocabulary.mjs'
 import { childrenOf, openChildren } from '../relations.mjs'
 import { reviewCodeFiles } from '../review.mjs'
+import { currentTreePaths } from './adr.mjs'
 import { runChecksOnce } from './checks.mjs'
 import { workItemFilePath, findProjectRoot, gitObjectExists, isAncestorOfHead, requireConfig, samePath, today, uncommittedFiles } from './common.mjs'
 import { currentBranch, requireActiveWorkItem } from './identifiers.mjs'
@@ -47,7 +50,7 @@ function spikeDeliveryOf(projectRoot, config, workItem, index) {
     .map((header) => header.id)
   return {
     delivery: { currentBranch: branch, declaredBranch, otherDeclaring, ...netDiffOf(projectRoot, config, workItem, index) },
-    paths: { workItemDirectory: toProjectRelativePath(projectRoot, workItem.directory), decisionsDir: config.decisionsDir, config },
+    paths: { workItemDirectory: toProjectRelativePath(projectRoot, workItem.directory), adrDir: config.adrDir, config },
   }
 }
 
@@ -70,6 +73,14 @@ function closeCheckProblems(projectRoot, config, workItem) {
   // The working copy of the report, not its committed version.
   const reportProblems = reportCloseProblems(existsSync(reportPath) ? readFileSync(reportPath, 'utf8') : null)
     .map((problem) => `${FIXED_NAMES.report} : ${problem}`)
+  const decisionsPath = join(workItem.directory, FIXED_NAMES.decisions)
+  const adrFacts = {
+    folder: toProjectRelativePath(atelierRoot, join(workItem.directory, FIXED_NAMES.adr)),
+    paths: currentTreePaths(atelierRoot, config),
+    decisionsText: existsSync(decisionsPath) ? readFileSync(decisionsPath, 'utf8') : null,
+    config,
+  }
+  // closeProblems integrates the ADR rule; adrCloseProblems is only called again to know whether ADRs are the only blockers.
   const spikeDelivery = spikeDeliveryOf(projectRoot, config, workItem, index)
   const problems = closeProblems({
     workItem,
@@ -82,15 +93,18 @@ function closeCheckProblems(projectRoot, config, workItem) {
     childReviews: childReviewsOf(projectRoot, workItem, index),
     defaultBranch: index ? defaultBranchOf(projectRoot) : null,
     spikeDelivery,
+    adrFacts,
   })
+  const adrProblems = adrCloseProblems(adrFacts)
   // Only the delivery of a SPIKE is refused (code to remove): the review stands, closing again is enough.
   const deliveryProblems = spikeDelivery ? spikeDeliveryProblems(spikeDelivery.delivery, spikeDelivery.paths) : []
   const reviewKept = problems.length > 0 && problems.every((problem) => deliveryProblems.includes(problem))
-  return { problems: [...problems, ...reportProblems], reportOnly: problems.length === 0, reviewKept }
+  return { problems: [...problems, ...reportProblems], reportOnly: problems.length === 0, adrOnly: problems.length > 0 && problems.every((problem) => adrProblems.includes(problem)), reviewKept, hasReportProblems: reportProblems.length > 0 }
 }
 
-function formatCloseProblems(workItem, { problems, reportOnly, reviewKept }) {
-  const after = reportOnly ? 'Corrige le bilan, puis relance : atelier close-check' : isReviewExempt(workItem) || reviewKept ? 'Corrige, puis relance la clôture : /atelier:close' : 'Corrige, puis refais relire : /atelier:review'
+function formatCloseProblems(workItem, { problems, reportOnly, adrOnly, reviewKept, hasReportProblems }) {
+  const adrAfter = `Traite les ${VOCABULARY.adr.term} signalés (/atelier:${FIXED_NAMES.adr} pour un ${VOCABULARY.adr.term} proposé ; pour un ${VOCABULARY.adr.term} en double ou un nom de fichier non reconnu, recrée l'${VOCABULARY.adr.term} proposé du chantier par atelier ${FIXED_NAMES.adr} new <slug> <titre>)${hasReportProblems ? ', corrige le bilan' : ''}, puis relance : atelier close-check`
+  const after = reportOnly ? 'Corrige le bilan, puis relance : atelier close-check' : adrOnly ? adrAfter : isReviewExempt(workItem) || reviewKept ? 'Corrige, puis relance la clôture : /atelier:close' : 'Corrige, puis refais relire : /atelier:review'
   return `Clôture refusée :\n${problems.map((problem) => `- ${problem}`).join('\n')}\n${after}`
 }
 

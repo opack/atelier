@@ -1,0 +1,314 @@
+// ADRs: file names, numbering, header reading, rendering of a new one, form checks and rewriting for
+// acceptance, replacement and rejection. Pure functions: the disk and git are read by cli/adr.mjs.
+// The old `Statut` line of the first ADRs is never read.
+
+import { FIXED_NAMES, escapeRegExp } from './common.mjs'
+import { VOCABULARY } from './vocabulary.mjs'
+
+const ADR_FILE_NAME = /^\d{4}-[a-z0-9]+(-[a-z0-9]+)*\.md$/
+const SLUG = /^[a-z0-9]+(-[a-z0-9]+)*$/
+const HEADER_LINE = /^# (\d{4})\. (.+?)\s*$/
+
+export function isAdrFileName(name) {
+  return ADR_FILE_NAME.test(name)
+}
+
+export function isValidAdrSlug(slug) {
+  return SLUG.test(slug)
+}
+
+// Number and title read from the `# NNNN. Title` first line, or null.
+export function parseAdrHeader(text) {
+  const match = HEADER_LINE.exec(text.split('\n', 1)[0].replace(/\r$/, ''))
+  return match ? { number: match[1], title: match[2] } : null
+}
+
+// Whether a project-relative posix path is an ADR file: under the ADR folder (any depth), or under
+// the adr folder of a work item (any depth).
+export function isAdrPath(path, config) {
+  const name = path.slice(path.lastIndexOf('/') + 1)
+  if (!isAdrFileName(name)) {
+    return false
+  }
+  if (path.startsWith(`${config.adrDir}/`)) {
+    return true
+  }
+  const prefix = `${config.workItemsDir}/`
+  if (!path.startsWith(prefix)) {
+    return false
+  }
+  const [workItem, folder, ...rest] = path.slice(prefix.length).split('/')
+  return Boolean(workItem) && folder === FIXED_NAMES.adr && rest.length > 0
+}
+
+// Whether a project-relative posix path is an ADR file that only /atelier:adr writes: accepted or
+// replaced (under the ADR folder, any depth) or rejected (under `adr/rejected/` of a work item). The
+// folders and the file name compare without case when the configuration ignores it.
+export function isProtectedAdrPath(path, config) {
+  const name = path.slice(path.lastIndexOf('/') + 1)
+  if (!isAdrFileName(config.ignoreCase ? name.toLowerCase() : name)) {
+    return false
+  }
+  const fold = (text) => (config.ignoreCase ? text.toLowerCase() : text)
+  const folded = fold(path)
+  if (folded.startsWith(`${fold(config.adrDir)}/`)) {
+    return true
+  }
+  const prefix = `${fold(config.workItemsDir)}/`
+  if (!folded.startsWith(prefix)) {
+    return false
+  }
+  const [workItem, folder, rejected, ...rest] = folded.slice(prefix.length).split('/')
+  return Boolean(workItem) && folder === FIXED_NAMES.adr && rejected === FIXED_NAMES.rejected && rest.length > 0
+}
+
+// Next ADR number (four digits): the highest of the ADR files among `paths`, plus one.
+export function nextAdrNumber(paths, config) {
+  const highest = Math.max(0, ...paths.filter((path) => isAdrPath(path, config)).map((path) => Number(path.slice(path.lastIndexOf('/') + 1, path.lastIndexOf('/') + 5))))
+  return String(highest + 1).padStart(4, '0')
+}
+
+// Text of a new ADR from the template.
+export function renderAdr(template, { number, title, workItemId }) {
+  const values = { NUMBER: number, TITLE: title, ID: workItemId }
+  return template.replace(/\{\{(NUMBER|TITLE|ID)\}\}/g, (_, key) => values[key])
+}
+
+// Entries { number, title, path } by increasing number.
+export function sortAdrs(entries) {
+  return [...entries].sort((a, b) => a.number.localeCompare(b.number) || a.path.localeCompare(b.path))
+}
+
+export function formatAdrList(entries) {
+  return entries.map(({ number, title, path }) => `${number}  ${title}  (${path})`).join('\n')
+}
+
+// ---------- Acceptance and rejection ----------
+
+const WORD_LIMIT = 1500
+const COLON = '[\\s\u00a0\u202f]*:'
+const ADR_TERMS = VOCABULARY.adr
+
+// Text without its HTML comments; the line breaks inside them are kept, so that line `n` of the result
+// is line `n` of the original.
+function hideComments(text) {
+  return text.replace(/<!--[\s\S]*?-->/g, (comment) => comment.replace(/[^\n]/g, ''))
+}
+
+function fieldPattern(label) {
+  return new RegExp(`^- ${escapeRegExp(label)}${COLON}(.*)$`)
+}
+
+// Header of the ADR: the lines before the first section. Index of the line of the field `label` (comments
+// ignored) and its value, or null.
+function findField(text, label) {
+  const lines = hideComments(text).split('\n')
+  const end = lines.findIndex((line) => /^## /.test(line))
+  const pattern = fieldPattern(label)
+  for (let index = 0; index < (end === -1 ? lines.length : end); index++) {
+    const match = pattern.exec(lines[index].replace(/\r$/, ''))
+    if (match) {
+      return { index, value: match[1].trim() }
+    }
+  }
+  return null
+}
+
+// Text of each section (`## Title`), comments hidden.
+function readSections(text) {
+  const sections = new Map()
+  let current = null
+  for (const line of hideComments(text).split('\n')) {
+    const heading = /^## (.+?)\s*$/.exec(line.replace(/\r$/, ''))
+    if (heading) {
+      current = []
+      sections.set(heading[1], current)
+    } else if (current) {
+      current.push(line)
+    }
+  }
+  return sections
+}
+
+// Problems of form of an ADR file named `<number>-….md` (empty when it can be accepted).
+export function checkAdrForm(text, number) {
+  const problems = []
+  const header = parseAdrHeader(text)
+  if (!header) {
+    problems.push('Titre illisible (attendu : « # NNNN. Titre »).')
+  } else if (header.number !== number) {
+    problems.push(`Le numéro du titre (${header.number}) diffère de celui du fichier (${number}).`)
+  }
+  if (!findField(text, ADR_TERMS.fields.origins)?.value) {
+    problems.push(`Champ « ${ADR_TERMS.fields.origins} » absent ou vide.`)
+  }
+  if (findField(text, ADR_TERMS.fields.status)) {
+    problems.push(`Ligne « ${ADR_TERMS.fields.status} » à retirer : l'emplacement du fichier dit son état.`)
+  }
+  const sections = readSections(text)
+  for (const title of Object.values(ADR_TERMS.sections)) {
+    if (!(sections.get(title) ?? []).join('\n').trim()) {
+      problems.push(`Section « ${title} » absente ou vide (hors commentaires).`)
+    }
+  }
+  const words = hideComments(text).split(/\s+/).filter(Boolean).length
+  if (words > WORD_LIMIT) {
+    problems.push(`${words} mots : au plus ${WORD_LIMIT.toLocaleString('fr-FR').replace(/[  ]/g, ' ')} (hors commentaires).`)
+  }
+  return problems
+}
+
+// Number named by the replacement field of the ADR: { number } (null when the field is absent) or
+// { number: null, invalid: true } when its value is not a four-digit number.
+export function replacedNumber(text) {
+  const field = findField(text, ADR_TERMS.fields.supersedes)
+  if (!field) {
+    return { number: null }
+  }
+  return /^\d{4}$/.test(field.value) ? { number: field.value } : { number: null, invalid: true, value: field.value }
+}
+
+// Problems of the replacement field: the target must be at the root of the ADR folder (`rootNames`: the
+// file names found there).
+export function checkReplacement(text, rootNames, config) {
+  const { number, invalid, value } = replacedNumber(text)
+  if (invalid) {
+    return [`« ${ADR_TERMS.fields.supersedes} : ${value} » illisible (attendu : un numéro à quatre chiffres).`]
+  }
+  if (number && !rootNames.some((name) => isAdrFileName(name) && name.startsWith(`${number}-`))) {
+    return [`« ${ADR_TERMS.fields.supersedes} : ${number} » vise un ${ADR_TERMS.term} absent de ${config.adrDir}/ (déjà remplacé, rejeté ou seulement proposé).`]
+  }
+  return []
+}
+
+// Paths of ADR files carrying `number` elsewhere than in the file being accepted: in the current tree
+// (`currentPaths`, the file itself `ownPath` excepted), or on another branch (`otherPaths`) outside the
+// adr folder of the same work item (`ownFolder`).
+// The exception for a copy of the same number in the adr folder of the same work item only holds for
+// other branches. In the current tree, any other file of the same number is refused, even in the
+// rejected folder of the same work item, as close-check will (AC-10).
+export function conflictingAdrPaths({ number, currentPaths, otherPaths, ownPath, ownFolder, config }) {
+  const carries = (path) => isAdrPath(path, config) && path.slice(path.lastIndexOf('/') + 1).startsWith(`${number}-`)
+  const current = currentPaths.filter((path) => path !== ownPath && carries(path))
+  const others = otherPaths.filter((path) => !path.startsWith(`${ownFolder}/`) && carries(path))
+  return [...new Set([...current, ...others])].sort()
+}
+
+// Text of the ADR once accepted: the date of the acceptance written in its Date line.
+export function acceptedAdrText(text, date) {
+  const line = `- ${ADR_TERMS.fields.date} : ${date}`
+  const field = findField(text, ADR_TERMS.fields.date)
+  const lines = text.split('\n')
+  if (field) {
+    lines[field.index] = lines[field.index].endsWith('\r') ? `${line}\r` : line
+  } else {
+    lines.splice(1, 0, '', line)
+  }
+  return lines.join('\n')
+}
+
+// Text of the ADR once replaced: without its Status line, with the line naming its replacement after
+// its last header field.
+export function supersededAdrText(text, replacingNumber) {
+  const lines = text.split('\n')
+  const status = findField(text, ADR_TERMS.fields.status)
+  if (status) {
+    lines.splice(status.index, 1)
+  }
+  const stripped = hideComments(lines.join('\n')).split('\n')
+  const end = stripped.findIndex((line) => /^## /.test(line))
+  let last = 0
+  for (let index = 1; index < (end === -1 ? stripped.length : end); index++) {
+    if (/^- [^:]+:/.test(stripped[index])) {
+      last = index
+    }
+  }
+  const eol = lines[last].endsWith('\r') ? '\r' : ''
+  lines.splice(last + 1, 0, `- ${ADR_TERMS.fields.supersededBy} : ${replacingNumber}${eol}`)
+  if (last === 0) {
+    lines.splice(1, 0, eol)
+  }
+  return lines.join('\n')
+}
+
+// decisions.md with the trace entry of an acceptance (`accepted`) or of a rejection.
+export function appendAdrTrace(decisionsText, { accepted, number, date, userName }) {
+  const verb = accepted ? ADR_TERMS.trace.accepted : ADR_TERMS.trace.rejected
+  const entry = `## ${date} : ${ADR_TERMS.term} ${number} ${verb} ${userName}\n`
+  const base = decisionsText.replace(/\s+$/, '')
+  return `${base}\n\n${entry}`
+}
+
+// decisions.md of a work item that has none yet, from the template.
+export function renderDecisionsLog(template, { id, title }) {
+  return template.replace(/\{\{(ID|TITLE)\}\}/g, (_, key) => (key === 'ID' ? id : title))
+}
+
+// ---------- Closing ----------
+
+const fileNameOf = (path) => path.slice(path.lastIndexOf('/') + 1)
+const numberOfFile = (path) => fileNameOf(path).slice(0, 4)
+
+// Entries { title, value } of decisions.md that carry a scope line (comments ignored).
+function scopeLines(decisionsText) {
+  const pattern = fieldPattern(ADR_TERMS.scope.label)
+  const entries = []
+  let title = 'avant toute entrée'
+  for (const raw of hideComments(decisionsText).split('\n')) {
+    const line = raw.replace(/\r$/, '')
+    const heading = /^## (.+?)\s*$/.exec(line)
+    if (heading) {
+      title = heading[1]
+      continue
+    }
+    const match = pattern.exec(line)
+    if (match) {
+      entries.push({ title, value: match[1].trim() })
+    }
+  }
+  return entries
+}
+
+// Reasons why the work item cannot be closed because of ADRs (empty when none): a proposed ADR left in
+// its adr folder (`folder`), an entry of decisions.md of project scope citing no ADR, or one neither
+// accepted nor rejected, and several ADR files of the same number among `paths` (the ADR folder and the
+// adr folders of every work item of the current tree). The `Statut` line is never read.
+export function adrCloseProblems({ folder, decisionsText, paths, config }) {
+  const problems = []
+  const command = `/atelier:${FIXED_NAMES.adr}`
+  for (const path of paths) {
+    if (!path.startsWith(`${folder}/`) || path.slice(folder.length + 1).includes('/')) {
+      continue
+    }
+    if (isAdrFileName(fileNameOf(path))) {
+      problems.push(`${ADR_TERMS.term} proposé non traité : ${path} (à accepter ou rejeter avec ${command} avant la clôture).`)
+    } else if (/^\d{4}/.test(fileNameOf(path))) {
+      problems.push(`Nom de fichier non reconnu : ${path} (attendu : NNNN-<slug>.md ; à renommer ou à retirer).`)
+    }
+  }
+  const decided = new Set(paths.filter((path) => isProtectedAdrPath(path, config)).map(numberOfFile))
+  const cited = new RegExp(`${escapeRegExp(ADR_TERMS.term)}\\s+(\\d{4})(?!\\d)`, 'g')
+  const project = new RegExp(`^${escapeRegExp(ADR_TERMS.scope.project)}(?![\\p{L}\\p{N}])`, 'iu')
+  for (const { title, value } of scopeLines(decisionsText ?? '')) {
+    if (!project.test(value)) {
+      continue
+    }
+    const numbers = [...new Set([...value.matchAll(cited)].map((match) => match[1]))]
+    if (!numbers.length) {
+      problems.push(`Entrée « ${title} » de ${FIXED_NAMES.decisions} : portée « ${ADR_TERMS.scope.project} » sans numéro d'${ADR_TERMS.term} valide (crée l'${ADR_TERMS.term} avec atelier ${FIXED_NAMES.adr} new <slug> <titre>, cite son numéro dans la ligne de portée (${ADR_TERMS.term} NNNN), puis fais-le accepter avec ${command}, ou retire la portée « ${ADR_TERMS.scope.project} »).`)
+    }
+    for (const number of numbers.filter((candidate) => !decided.has(candidate))) {
+      problems.push(`Entrée « ${title} » de ${FIXED_NAMES.decisions} : ${ADR_TERMS.term} ${number} ni accepté ni rejeté (absent de ${config.adrDir}/ et des dossiers rejetés ; à traiter avec ${command}).`)
+    }
+  }
+  const byNumber = new Map()
+  for (const path of paths.filter((candidate) => isAdrPath(candidate, config))) {
+    byNumber.set(numberOfFile(path), [...(byNumber.get(numberOfFile(path)) ?? []), path])
+  }
+  for (const [number, files] of byNumber) {
+    if (files.length > 1) {
+      problems.push(`${ADR_TERMS.term} ${number} en double : ${[...files].sort().join(', ')}.`)
+    }
+  }
+  return problems
+}
