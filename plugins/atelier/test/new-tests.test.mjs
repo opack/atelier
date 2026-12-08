@@ -157,6 +157,26 @@ describe('fichiers à relire en entier', () => {
     assert.deepEqual(run(start, current), { tests: [], wholeFiles: [] })
   })
 
+  it('un test passé sous un autre describe dont le nom n’existe qu’au merge-base est déplacé, pas nouveau [TEC-95 AC-2]', () => {
+    const start = { 'test/a.test.mjs': group('groupe', 'x') }
+    const base = { ...start, 'test/m.test.mjs': group('base', 'cas commun') }
+    const current = { ...base, 'test/n.test.mjs': group('autre', 'cas commun') }
+    assert.deepEqual(run(start, current, base), { tests: [], wholeFiles: [{ file: 'test/n.test.mjs', reasons: ['moved'] }] })
+  })
+
+  it('un test nouveau dont le chemin n’est pas établi n’est pas listé, son fichier est à relire en entier [TEC-95 AC-2]', () => {
+    const current = { 'test/a.test.mjs': "if (enabled) {\n  it('neuf', () => {})\n}\n" }
+    assert.deepEqual(run({}, current), { tests: [], wholeFiles: [{ file: 'test/a.test.mjs', reasons: ['nesting'] }] })
+  })
+
+  it('un nom neuf déclaré deux fois n’est pas un homonyme : ses deux déclarations sont nouvelles [TEC-95 AC-2]', () => {
+    const current = { 'test/a.test.mjs': group('groupe', 'neuf', 'neuf') }
+    assert.deepEqual(run({}, current), {
+      tests: [{ file: 'test/a.test.mjs', name: 'groupe > neuf' }, { file: 'test/a.test.mjs', name: 'groupe > neuf' }],
+      wholeFiles: [],
+    })
+  })
+
   it('un fichier supprimé n’est ni listé ni à relire [TEC-95 AC-2]', () => {
     const start = { 'test/a.test.mjs': "it(label, () => {})\n", 'test/b.test.mjs': group('b', 'cas') }
     assert.deepEqual(run(start, { 'test/b.test.mjs': group('b', 'cas') }), { tests: [], wholeFiles: [] })
