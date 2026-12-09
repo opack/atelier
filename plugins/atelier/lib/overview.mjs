@@ -86,3 +86,40 @@ export function overviewModel({ index, versions, ready, referenceBranch, current
     unavailable: [],
   }
 }
+
+export const OVERVIEW_USAGE = 'Usage : atelier overview --json | --html [chemin] | --open [chemin]'
+
+const OVERVIEW_OPTIONS = ['--json', '--html', '--open']
+
+// The mode and the optional path of `atelier overview` arguments: { mode, path } (path: null when
+// not given), or { error } naming the cause. A value starting with `--` is never a path.
+export function parseOverviewArguments(argumentList) {
+  if (argumentList.length === 0) {
+    return { error: 'Option manquante : une des options --json, --html ou --open est requise.' }
+  }
+  const [first, ...rest] = argumentList
+  if (!OVERVIEW_OPTIONS.includes(first)) {
+    return { error: first.startsWith('--') ? `Option inconnue : ${first}.` : `Argument refusé : ${first}.` }
+  }
+  const [second, ...others] = rest
+  if (second !== undefined && second.startsWith('--')) {
+    return {
+      error: OVERVIEW_OPTIONS.includes(second)
+        ? second === first
+          ? `Option répétée : ${second}.`
+          : `Options incompatibles : ${first} et ${second}.`
+        : `Option inconnue : ${second}.`,
+    }
+  }
+  if (second !== undefined && first === '--json') {
+    return { error: `Argument refusé : ${second} (--json n’accepte pas de chemin).` }
+  }
+  if (others.length > 0) {
+    const [extra] = others
+    if (extra.startsWith('--') && OVERVIEW_OPTIONS.includes(extra)) {
+      return { error: extra === first ? `Option répétée : ${extra}.` : `Options incompatibles : ${first} et ${extra}.` }
+    }
+    return { error: extra.startsWith('--') ? `Option inconnue : ${extra}.` : `Argument refusé : ${extra}.` }
+  }
+  return { mode: first.slice(2), path: second ?? null }
+}
