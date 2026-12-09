@@ -2,13 +2,13 @@
 id: FEAT-88
 type: FEAT
 title: Suites des bilans dans la vue d'ensemble
-status: draft
+status: signed
 tdd: yes
 supervision: full
 branch: feat/FEAT-88-suites-vue-ensemble
 created_at: 2026-12-07
-signed_by:
-signed_at:
+signed_by: Opack
+signed_at: 2026-12-09
 rel_parent: EPIC-73
 rel_depends_on: FEAT-87
 ---
