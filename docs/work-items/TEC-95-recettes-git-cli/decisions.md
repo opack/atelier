@@ -137,3 +137,8 @@ Une décision qui dépasse le chantier (choix de lib, convention, architecture) 
 - OD19, limite connue : un fichier de test non suivi et ignoré par git (`.gitignore`) n'est dans aucune liste. Écarté : un motif `ignored` et un appel `ls-files --ignored` de plus, pour un fichier qui ne peut pas être commité ni gelé.
 - OD20 : message `merge-base-missing` en forme courte de la base, avec la piste d'un clone superficiel. OD22 : message de `netDiffOf` construit depuis les mêmes candidats (RD10).
 - OD21, accepté : l'avertissement de base (RD9) ne figure que dans une sortie réussie ; l'erreur reste bruyante.
+
+## 2026-12-09 : revue 1 de la tranche 4 (RD15, RD16, RD18)
+- RD15, accepté : la règle OD9 (merge-base ignoré quand il est l'origine ou un ancêtre du point de départ) reste dans la commande (`lib/cli/new-tests.mjs`), couverte par un test de commande ; à rapatrier dans `lib/new-tests.mjs` si un second appelant apparaît. Écarté : une réouverture des tests pour deux tests purs.
+- RD16, limite connue : un fichier de test qui est un lien symbolique est lu comme le texte de sa cible au point de départ et comme la cible dans l'arbre de travail ; si la cible est hors des chemins de test, ses tests passent pour nouveaux. Aucun lien de ce genre dans le dépôt.
+- RD18, accepté : imports en double d'un même module dans `new-tests.test.mjs` et `new-tests-lists.test.mjs`, restes du déplacement RD11 et de la réouverture OD17/OD18 ; sans effet, à fusionner à une prochaine réouverture de ces fichiers.
