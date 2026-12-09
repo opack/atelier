@@ -44,7 +44,7 @@ function namesPath(output, path) {
 }
 
 // The identifiers of the work items of the model embedded in the page at `path`.
-const pageIds = (path) => embeddedModel(readFileSync(path, 'utf8')).workItems.map((item) => item.id)
+const pageIds = (path) => JSON.parse(embeddedModel(readFileSync(path, 'utf8'))).workItems.map((item) => item.id)
 
 describe('atelier overview --html', () => {
   it('sans chemin : page écrite dans .atelier/overview.html à la racine (dossier créé), chemin absolu affiché, code 0, git status inchangé [FEAT-87 AC-9]', () => {

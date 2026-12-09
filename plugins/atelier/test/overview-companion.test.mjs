@@ -40,7 +40,7 @@ describe('atelier overview in a companion', () => {
     const page = join(project, '.atelier', 'overview.html')
     assert.ok(existsSync(page), `page absente du dépôt du projet\n${html.output}`)
     assert.ok(!existsSync(join(companion, '.atelier', 'overview.html')), 'page écrite dans le compagnon')
-    const embedded = embeddedModel(readFileSync(page, 'utf8'))
+    const embedded = JSON.parse(embeddedModel(readFileSync(page, 'utf8')))
     assert.equal(embedded.mode, 'companion')
     assert.deepEqual(embedded.workItems.map((item) => item.id).sort(), ['FEAT-1', 'FEAT-2'])
 
