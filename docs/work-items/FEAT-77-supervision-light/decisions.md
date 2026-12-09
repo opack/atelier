@@ -73,3 +73,8 @@ Une décision qui s'impose aux chantiers suivants (portée projet) devient un AD
 ## 2026-12-09 : RD4 à RD7 de la revue 1 de la tranche 2
 - RD6 : « fichier que l'utilisateur lit ou écrit » rendait presque toute correction de texte « décision » ; restreint au format d'un fichier lu ou écrit par l'utilisateur ou un programme (configuration, documents de chantier), option (b) choisie par Didier contre (a) laisser tel quel (light n'allège presque rien) et (c) « interface publique » seul (interprétation libre).
 - RD7 : le renommage « idées » → « informations » des consommateurs (skills `review` et `build`, `site/cycle/revue.md`) est ajouté au plan, tranches 3, 4 et 5.
+
+## 2026-12-09 : tranche 3, place des informations et forme de la validation en `full`
+- Informations : une ligne `- Informations :` sous les tableaux de chaque revue du template `review.md`, en texte libre, qu'aucun code ne lit (seules les lignes de tableau `RB`/`RD` sont lues) ; choix de Didier.
+- Écarté : du texte libre sans emplacement, parce que chaque revue les placerait ailleurs.
+- Validation en `full` : présentée avec options (valider, reprendre un point nommé), recommandation et conséquence, lecture littérale d'AC-10 ; choix de Didier.
