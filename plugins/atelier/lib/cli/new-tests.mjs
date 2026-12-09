@@ -2,12 +2,12 @@
 
 import { existsSync, readFileSync, statSync } from 'node:fs'
 import { join } from 'node:path'
-import { matchesAny } from '../common.mjs'
+import { matchesAny, shortRefName } from '../common.mjs'
 import { newTests, testsStartOf } from '../new-tests.mjs'
 import { parseAmendments } from '../spec.mjs'
 import { VOCABULARY } from '../vocabulary.mjs'
 import { catFileBatch, findProjectRoot, git, gitObjectExists, gitPaths, gitRaw, isAncestor, requireConfig } from './common.mjs'
-import { BASE_REF_CANDIDATE_NAMES, requireActiveWorkItem, shortRef } from './identifiers.mjs'
+import { BASE_REF_CANDIDATE_NAMES, requireActiveWorkItem } from './identifiers.mjs'
 import { baseRefChoiceOf, integrationOfBase, workItemBaseOf } from './integration.mjs'
 
 class StartError extends Error {
@@ -54,7 +54,7 @@ function testsStartOfWorkItem(projectRoot, config, workItem) {
     mergeBase = git(projectRoot, ['merge-base', choice.ref, 'HEAD'])
   } catch (error) {
     if (error.status === 1 && !error.stderr?.toString().trim()) {
-      throw new StartError('merge-base-missing', `HEAD n’a aucun ancêtre commun avec la base de revue ${shortRef(choice.ref)} : le point de départ des tests est introuvable (historique incomplet ? clone superficiel : « git fetch --unshallow »).`)
+      throw new StartError('merge-base-missing', `HEAD n’a aucun ancêtre commun avec la base de revue ${shortRefName(choice.ref)} : le point de départ des tests est introuvable (historique incomplet ? clone superficiel : « git fetch --unshallow »).`)
     }
     throw error
   }
