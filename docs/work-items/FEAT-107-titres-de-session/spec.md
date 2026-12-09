@@ -6,6 +6,7 @@ status: draft
 tdd:                 # yes | no : décision humaine, obligatoire avant signature
 supervision: full
 branch: feat/FEAT-107-titres-de-session
+rel_depends_on: FEAT-108
 created_at: 2026-12-09
 signed_by:
 signed_at:
@@ -83,7 +84,7 @@ Hors périmètre :
 ## 4. Questions ouvertes
 <!-- Questions à trancher avant ou pendant la conception. Les réponses vont dans decisions.md. Optionnel. -->
 
-- Dépendance : la colonne « Chantier » (ajout, remplissage par `/atelier:new`, mise à jour, EPIC ouverts) est l'objet d'un chantier préalable, décision de Didier du 2026-12-09 ; son identifiant ira en `rel_depends_on` dès qu'il est ouvert. FEAT-89 en dépend aussi pour la vérification croisée.
+- Dépendance : la colonne « Chantier » (ajout, remplissage par `/atelier:new`, mise à jour, EPIC ouverts) est l'objet d'un chantier préalable, décision de Didier du 2026-12-09 ; FEAT-108 « Lier les lots d'un EPIC à leurs chantiers », déclaré en `rel_depends_on`. FEAT-89 en dépend aussi pour la vérification croisée.
 - Un placeholder inconnu ou un `{?` non refermé : proposition, `atelier title` sort en erreur en nommant le problème ; le hook laisse le titre inchangé et affiche une fois par session un message à l'utilisateur (`systemMessage`).
 
 ## 5. Critères d'acceptation
