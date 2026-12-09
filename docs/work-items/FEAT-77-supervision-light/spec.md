@@ -2,13 +2,13 @@
 id: FEAT-77
 type: FEAT
 title: Supervision light
-status: draft
+status: signed
 tdd: yes
 supervision: light   # full | light | minimal : vide = défaut du projet (full), fixé à la signature
 branch: feat/FEAT-77-supervision-light
 created_at: 2026-12-06
-signed_by:
-signed_at:
+signed_by: Opack
+signed_at: 2026-12-09
 rel_parent: EPIC-68
 rel_depends_on: FEAT-74, TEC-95
 rel_origin: FEAT-74/F3
