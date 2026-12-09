@@ -124,3 +124,20 @@ Traitement d'un point, la cellule commence par l'un de ces mots-clés : corrigé
 | Aucun | | |
 
 - Bilan de la revue : RD10 réglé par l'utilitaire commun, test probant ; aucun point nouveau.
+
+## Revue 1 : chantier : 2026-12-09
+- Commit revu : 685fbdd
+- Base : 8eda450
+
+### Bloquant
+| Point | Fichier | Traitement |
+|---|---|---|
+| Aucun | | |
+
+### À discuter
+| Point | Fichier | Traitement |
+|---|---|---|
+| RD11. Ordre des sections de la page (chantiers, relations, prêts et bloqués) différent de la spec, du site et de la skill (chantiers, prêts et bloqués, relations) | `plugins/atelier/lib/overview-page.mjs` | test ajouté (e9681d2), corrigé (9d7bd79) |
+| RD12. `plan.md` décrit encore des choix défaits par RB1 et RD1 (`isClosedHere`, parent par `lib/ready.mjs`, `steps`, ADR 0002) et omet trois fichiers touchés | `docs/work-items/FEAT-87-vue-ensemble-locale/plan.md` | corrigé (8d4e24c) |
+
+- Bilan de la revue : AC-1 à AC-13 couverts par des tests qui passent, AC-14 conforme ; ADR 0021, 0025, 0026 respectés ; deux points à discuter corrigés, revue 2 à lancer.
