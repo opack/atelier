@@ -161,3 +161,20 @@ Traitement d'un point, la cellule commence par l'un de ces mots-clés : corrigé
 
 - Bilan de la revue : RD12 réglé et essayé (paquet sans tests ni dépendant qui ne compile pas : sortie 1 ; doublons sans effet ; dépendant relancé ; fichier à la racine du module) ; exemple go relu en entier ; nx : `project.json` déjà pris en compte par `--files`.
 - Idée notée : un `.go` dans un dossier que `go list` refuse (`testdata/`, contraintes `//go:build`) sort de la liste en silence, sans conséquence réelle.
+
+## Revue 1 : tranche 6 : 2026-12-09
+- Commit revu : e726eac
+- Base : a08e2ff
+
+### Bloquant
+| Point | Fichier | Traitement |
+|---|---|---|
+| Aucun | | |
+
+### À discuter
+| Point | Fichier | Traitement |
+|---|---|---|
+| Aucun | | |
+
+- Bilan de la revue : mesure AC-16 (ca6a785) conforme à l'AC (deux domaines, médiane de 3, sous 15 s, suite complète mesurée sur la même machine) ; fusion de main fd5d5cc sans conflit ni effet sur le code du chantier (seul `site/reference/commandes.md` touché des deux côtés, ligne `atelier checks` intacte ; fichiers apportés par main bien rangés par `selectTests`) ; version 0.27.0 (minor depuis 0.26.0) correcte.
+- Note pour le bilan : la mesure a été faite sur 7937154, avant la fusion de main, qui ne fait que retirer des tests des domaines mesurés ; reporter mesure et conditions au bilan, comme l'exige l'AC-16.
