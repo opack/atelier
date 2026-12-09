@@ -313,3 +313,16 @@ describe('page of the overview: phrases of the ready section and unavailable sec
     assert.ok(mention > text.indexOf('FEAT-51'), 'section inconnue listée avant la fin des sections')
   })
 })
+
+describe('ordre des sections de la page', () => {
+  it('les sections dans l’ordre de la spec : chantiers, puis prêts et bloqués, puis relations [FEAT-87 AC-5, AC-6]', () => {
+    const html = renderOverviewPage(modelOf({
+      ready: FILLED_READY,
+      workItems: [workItemOf('FEAT-20', { dependsOn: ['FEAT-21'] }), workItemOf('FEAT-21')],
+      relations: [{ source: 'FEAT-20', relation: 'depends-on', target: 'FEAT-21', targetKnown: true }],
+    }))
+    const headings = [...html.matchAll(/<h2\b[^>]*>([\s\S]*?)<\/h2>/gi)].map((match) => visibleText(match[1]))
+    const expected = [TEXTS.sections.workItems, TEXTS.sections.ready, TEXTS.sections.relations]
+    assert.deepEqual(headings.filter((heading) => expected.includes(heading)), expected)
+  })
+})
