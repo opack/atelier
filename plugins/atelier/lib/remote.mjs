@@ -21,8 +21,21 @@ export function defaultBranchCandidates({ remote, remotes }) {
   return remotes.length === 0 ? ['refs/heads/main', 'refs/heads/master'] : []
 }
 
-// Message of the refusal when several remotes remain without a choice.
-// No final full stop: callers close the sentence or wrap it in parentheses.
-export function remoteRefusalMessage(remotes) {
-  return `plusieurs remotes (${remotes.join(', ')}) sans « ${DEFAULT_REMOTE} » ni remote suivi par la branche : atelier ne choisit pas à ta place. Renomme celui du dépôt du projet (git remote rename <remote> ${DEFAULT_REMOTE}) ou règle le suivi de la branche (git branch --set-upstream-to=<remote>/<branche>)`
+// Message of the refusal when several remotes remain without a choice. `context` is mandatory:
+// 'default' for the default branch, which ignores tracking (only renaming a remote helps), 'branch' for a
+// branch read or pushed (renaming a remote, or setting the tracking of the branch). `branch`, optional and
+// read only for 'branch', names the local branch concerned (often not the current one, e.g. the integration
+// branch of an EPIC) so the tracking command is complete; without it, placeholders stand in.
+// No final full stop, nor closing parenthesis: callers close the sentence or wrap it in parentheses.
+export function remoteRefusalMessage(remotes, context, branch) {
+  const rename = `git remote rename <remote> ${DEFAULT_REMOTE}`
+  if (context === 'default') {
+    return `plusieurs remotes sans « ${DEFAULT_REMOTE} » : ${remotes.join(', ')} ; atelier ne choisit pas à ta place. Renomme celui à utiliser : ${rename}`
+  }
+  if (context === 'branch') {
+    const tracked = branch ? `la branche ${branch}` : 'la branche'
+    const upstream = branch ? `git branch --set-upstream-to=<remote>/${branch} ${branch}` : 'git branch --set-upstream-to=<remote>/<branche>'
+    return `plusieurs remotes sans « ${DEFAULT_REMOTE} » ni remote suivi par ${tracked} : ${remotes.join(', ')} ; atelier ne choisit pas à ta place. Renomme celui à utiliser (${rename}) ou règle le suivi de la branche : ${upstream}`
+  }
+  throw new Error(`remoteRefusalMessage: unknown context ${context}`)
 }

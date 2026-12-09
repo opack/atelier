@@ -37,6 +37,6 @@ export function defaultBranchCandidatesOf(projectRoot) {
 export function defaultBranchUnknownDetail(projectRoot) {
   const { candidates, remotes } = defaultBranchCandidatesOf(projectRoot)
   return candidates.length === 0 && remotes.length > 0
-    ? remoteRefusalMessage(remotes)
+    ? remoteRefusalMessage(remotes, 'default')
     : `ni ${candidates.map(shortRefName).join(', ni ')}`
 }

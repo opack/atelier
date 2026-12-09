@@ -39,7 +39,7 @@ function integrationRefs(projectRoot, branch) {
   const existing = (ref) => (gitObjectExists(projectRoot, `${ref}^{commit}`) ? ref : null)
   const { remote: remoteName, remotes } = remoteOfBranch(projectRoot, branch)
   // Several remotes without a choice: the branch is not read on an arbitrary one (see baseRefChoiceOf).
-  const refusal = remoteName === null && remotes.length > 0 ? remoteRefusalMessage(remotes) : null
+  const refusal = remoteName === null && remotes.length > 0 ? remoteRefusalMessage(remotes, 'branch', branch) : null
   return {
     refusal,
     local: existing(`refs/heads/${branch}`),
@@ -73,7 +73,8 @@ export function baseRefOf(projectRoot, integration) {
 }
 
 // Same choice without throwing: { ref } (null when the default branch is unknown), or
-// { error, reason } with reason 'missing' or 'diverged' (see integrationRefChoice).
+// { error, reason } with reason 'missing' or 'diverged' (see integrationRefChoice), or 'remote-unchosen'
+// when several remotes remain without a choice.
 export function baseRefChoiceOf(projectRoot, integration) {
   if (!integration) {
     return { ref: defaultBaseRef(projectRoot) }

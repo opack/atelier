@@ -45,7 +45,8 @@ function testsStartOfWorkItem(projectRoot, config, workItem) {
   const base = workItemBaseOf(projectRoot, config, workItem)
   const choice = baseRefChoiceOf(projectRoot, integrationOfBase(projectRoot, base))
   if (choice.error) {
-    throw new StartError(choice.reason === 'diverged' ? 'integration-diverged' : 'integration-missing', choice.error)
+    const reasons = { diverged: 'integration-diverged', 'remote-unchosen': 'remote-unchosen' }
+    throw new StartError(reasons[choice.reason] ?? 'integration-missing', choice.error)
   }
   if (!choice.ref) {
     throw new StartError('default-branch-unknown', `branche par défaut introuvable (${defaultBranchUnknownDetail(projectRoot)}).`)

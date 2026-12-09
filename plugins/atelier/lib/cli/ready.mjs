@@ -16,7 +16,7 @@ function integrationBase(projectRoot, name, refs, currentBranch, remotes, remote
   const { remote: remoteOfName } = remoteOfBranch(projectRoot, name, remotes)
   if (remoteOfName === null && remotes.length > 0) {
     // No remote chosen: the branch is not read on an arbitrary one, the work items that depend on it are not judged.
-    console.error(`Attention : la branche d’intégration ${name} ne peut pas être lue : ${remoteRefusalMessage(remotes)} ; les chantiers qui en dépendent ne sont pas jugés.`)
+    console.error(`Attention : la branche d’intégration ${name} ne peut pas être lue : ${remoteRefusalMessage(remotes, 'branch', name)} ; les chantiers qui en dépendent ne sont pas jugés.`)
     return null
   }
   remoteByBranch[name] = remoteOfName

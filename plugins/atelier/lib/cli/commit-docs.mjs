@@ -48,7 +48,7 @@ function pushCompanion(atelierRoot) {
   }
   const { remote } = remoteOfBranch(atelierRoot, branch, remotes)
   if (remote === null) {
-    console.warn(`Avertissement : ${remoteRefusalMessage(remotes)}. Rien n’a été poussé.`)
+    console.warn(`Avertissement : ${remoteRefusalMessage(remotes, 'branch', branch)} (dans le dépôt compagnon). Rien n’a été poussé.`)
     return
   }
   const env = { ...NO_PROMPT_ENV }
