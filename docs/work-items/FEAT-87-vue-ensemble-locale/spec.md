@@ -12,7 +12,7 @@ signed_at: 2026-12-08
 rel_parent: EPIC-73
 rel_depends_on: FEAT-86
 slice_tdd: yes
-tests_commit: fe45d65
+tests_commit: 
 slice: 1
 ---
 
@@ -159,3 +159,4 @@ Dépôts de fixture : chantiers dans l'arbre courant, sur une branche locale et 
   - AC-2 : `closed: true` pour le chantier `done` sur sa seule branche.
   - AC-5, AC-6 : cas « `done` hors de l'arbre courant » retirés.
   - Performance : ADR 0025 au lieu de l'ADR 0001.
+- 2026-12-09 : tests rouverts (gel quitté : fe45d65) : RB1 : closed suit la version montrée par atelier list (ADR 0025), spec amendée
