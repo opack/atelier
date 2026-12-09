@@ -30,3 +30,8 @@
 - Contexte : le planner proposait une tranche « ADR » sans code.
 - Écarté : une tranche à part, parce que `/atelier:plan` crée l'ADR retenu dans le commit du plan et qu'une tranche sans code ne mérite pas un fil.
 - Conséquence : 6 tranches.
+
+## 2026-12-09 : tranche 1, parties pures d'AC-1 et AC-4 testées d'avance ; arrêt au premier échec testé en tranche 2
+- Contexte : `decideStop` filtre la liste par `nonCodePaths` et passe au complet sans base lisible dès la tranche 1, alors que le plan range AC-1 et AC-4 en tranche 2 ; l'arrêt de la série au premier échec (AC-3) est une propriété du lanceur de la CLI, qui ignore encore le plan en tranche 1.
+- Écarté : laisser ce code de la tranche 1 sans test jusqu'à la tranche 2 ; tester l'arrêt au premier échec par un test pur, impossible avec un lanceur unique.
+- Conséquence : deux tests purs étiquetés AC-1 et AC-4 en tranche 1 ; en tranche 2, un test de bout en bout avec deux contrôles factices (le premier échoue, le second ne tourne pas), étiqueté AC-3 (accord de Didier).
