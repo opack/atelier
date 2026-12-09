@@ -37,3 +37,13 @@ Une décision qui s'impose aux chantiers suivants (portée projet) devient un AD
 - Contexte : Didier (22:03) : pas de « moins pire », les objectifs doivent concorder ; sinon une nouvelle ligne de lot.
 - Conséquence : `atelier epic-lot --add '<objectif>'` ajoute une ligne en fin de tableau ; le jugement de concordance est fait par la skill et décidé par l'utilisateur, pas par la CLI ; ADR 0030 : deux écritures permises après le premier commit (colonne, ligne ajoutée). Migration : TEC-64 (EPIC-14) et REF-41 (EPIC-17) en lots ajoutés, à valider avec Didier dans la tranche de migration.
 - Portée : projet, ADR 0030
+
+## 2026-12-09 : plan en 7 tranches, module `lib/epic-lots.mjs` à part
+- Contexte : proposition du planner validée par Didier.
+- Écarté : étendre `lib/slices.mjs`, parce que le tableau des lots d'un EPIC est un autre domaine que les tranches.
+- Conséquence : tranches 5 (skills), 6 (site) et 7 (migration et version) en « TDD : non » ; tests FIX-20 AC-12 révisés en tranche 1.
+
+## 2026-12-09 : amendement de la spec et ADR 0030 complété
+- Contexte : trous relevés par le planner (`--add` relancé ou pour un enfant inscrit, `|` et saut de ligne, avertissement sur un plan invalide, type de l'enfant), validés par Didier.
+- Conséquence : l'ADR 0030 dit que la concordance d'objectif est proposée par l'agent et décidée par l'utilisateur, jamais calculée par la CLI (pour que FEAT-89 ne la juge pas).
+- Portée : projet, ADR 0030

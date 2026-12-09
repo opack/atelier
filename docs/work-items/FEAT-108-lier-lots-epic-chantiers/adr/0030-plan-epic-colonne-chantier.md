@@ -18,7 +18,7 @@ Un EPIC découpe sa vision en lots, dans le tableau « Lots » de son plan ; cha
 <!-- Une décision, un compromis : un « et » qui joint deux décisions qu'on pourrait défaire séparément en fait deux ADR.
 Formule la règle voulue en « doit / ne doit jamais ». Ce que le code n'applique pas encore n'en est pas retiré et n'est
 pas écrit ici. -->
-- Le plan d'un EPIC doit porter, dans son tableau « Lots », une colonne « Chantier » qui donne les identifiants des chantiers qui réalisent chaque lot, ou rien. Tout enfant de l'EPIC doit y figurer, dans un seul lot, dont l'objectif doit concorder avec le sien ; un enfant ne doit jamais être rangé dans un lot qui ne le décrit pas.
+- Le plan d'un EPIC doit porter, dans son tableau « Lots », une colonne « Chantier » qui donne les identifiants des chantiers qui réalisent chaque lot, ou rien. Tout enfant de l'EPIC doit y figurer, dans un seul lot, dont l'objectif doit concorder avec le sien ; un enfant ne doit jamais être rangé dans un lot qui ne le décrit pas. La concordance est un jugement : elle doit être proposée par l'agent et décidée par l'utilisateur, jamais calculée par la CLI, qui ne fait qu'écrire le choix.
 - Après son premier commit, le plan d'un EPIC ne doit changer que par la CLI, et seulement de deux façons : la colonne « Chantier », et une ligne de lot ajoutée en fin de tableau pour un enfant dont aucun lot ne concorde. Une ligne existante ne doit jamais être réécrite hors de cette colonne.
 - La colonne situe un enfant dans un lot ; elle ne doit jamais remplacer le rattachement, qui reste déclaré chez l'enfant (`rel_parent`).
 
