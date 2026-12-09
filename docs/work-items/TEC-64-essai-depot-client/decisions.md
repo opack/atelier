@@ -19,3 +19,13 @@ Une décision qui s'impose aux chantiers suivants (portée projet) devient un AD
 - Contexte : `tdd: yes` dans la spec ; ADR, essai et clôture n'ont pas de paire entrée / sortie à tester.
 - Écarté : tout en TDD, parce que des tests sur un constat manuel ou une version seraient factices.
 - Conséquence : tranches 1 et 2 en TDD, 3 à 6 sans ; une tranche de correction insérée pendant l'essai est en TDD.
+
+## 2026-12-09 : le registre est contrôlé en tête de la garde, sans git, avec un motif qui cite le chemin du registre
+- Contexte : tranche 1, le registre doit être refusé partout où la garde tourne, avec le même motif.
+- Écarté : citer le chemin écrit (comme les autres fichiers d'état), parce qu'il varie (lien, `..`) et que le motif doit être identique dans tous les modes ; contrôler après `resolveConfig`, parce qu'il lance git.
+- Conséquence : `registryRefusal` (pur) en tête de `decideWrite`, et `denyRegistryWrite` en tête de `guardWrite`, avec la casse du système de fichiers (`ignoresCase()`, OD1) ; le refus du registre devenu mort dans `unusableCompanionRefusal` est retiré (OD2). Le site dit la limite : une écriture par commande (Bash, PowerShell) n'est pas vue par la garde (OD4).
+
+## 2026-12-09 : OD3 écarté, une erreur de résolution du chemin laisse passer l'écriture là où atelier est muet
+- Contexte : `canonicalPath` relance une erreur autre que ENOENT/ENOTDIR (boucle de liens, accès refusé) ; `hookGuard` ne refuse sur erreur que dans un projet atelier ou un compagnon.
+- Écarté : refuser le registre sur erreur de résolution, parce que ça change le garde-fou (ADR 0004 : une erreur ne bloque pas là où atelier est muet) pour un chemin fabriqué exprès.
+- Conséquence : limite acceptée, sans test.
