@@ -11,9 +11,9 @@ signed_at: 2026-12-08
 rel_parent: EPIC-73
 rel_depends_on: FEAT-86
 slice_tdd: yes
-tests_commit: dcac810
-slice: 2
-slice_base: c5bb1d45092e674fc315a4eaf9053e63171ff464
+tests_commit: 
+slice: 3
+slice_base: 10cc9aa94855dbda1957560e12ad4233d966f6f8
 ---
 
 # FEAT-100 Nettoyer les branches locales des chantiers terminés

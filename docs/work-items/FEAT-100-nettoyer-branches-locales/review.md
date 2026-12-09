@@ -56,3 +56,20 @@ Traitement d'un point, la cellule commence par l'un de ces mots-clés : corrigé
 | RD5. Restes des corrections : commentaire « computed once » inexact, découpage des hashs complets dans `lib/cli/` (ADR 0026), utilitaires de test en double | plugins/atelier/lib/merge-commit.mjs:97, plugins/atelier/lib/cli/merge-commit.mjs:47, plugins/atelier/test/merge-commit.test.mjs:273, :307 | corrigé (3ee355f) : commentaire et hashs complets ; utilitaires de test laissés (tests figés, choix de Didier) |
 
 - Choix de Didier (2026-12-09) : corriger RD4 (parseur positionnel, tests rouverts) et RD5 (code seulement, utilitaires de test laissés) ; limite de `--diff-merges=combined` (résolution qui prend la version d'un seul parent) notée dans decisions.md.
+
+## Revue 3 : tranche 2 : 2026-12-09
+- Commit revu : 10cc9aa
+- Base : c5bb1d4 (slice_base)
+- Corrections depuis la revue 2 : dcac810 (tests), 3ee355f (code)
+
+### Bloquant
+| Point | Fichier | Traitement |
+|---|---|---|
+| Aucun | | |
+
+### À discuter
+| Point | Fichier | Traitement |
+|---|---|---|
+| Aucun | | |
+
+- RD4 et RD5 vérifiés corrigés ; le parseur positionnel essayé sans régression (commits vides, fusion sans changement, first-parent, commit racine, chemin commençant par `:`).
