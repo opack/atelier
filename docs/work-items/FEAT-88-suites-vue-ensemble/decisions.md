@@ -29,3 +29,18 @@ Une décision qui s'impose aux chantiers suivants (portée projet) devient un AD
 - Contexte : la table des raisons change aussi le « non disponible » des sections existantes ; `main:<chemin>` est ambigu avec un tag homonyme.
 - Écarté : une phrase réservée à la seule section des suites, parce que les lots 6 et 8 en auront besoin ; le nom court de la branche, pour l'ambiguïté.
 - Conséquence : un code de raison connu s'affiche en phrase partout, un code inconnu tel quel ; la CLI passe `refs/heads/…`, `refs/remotes/…` ou `HEAD`.
+
+## 2026-12-09 : tranche 1, dossier projeté d'un chantier absent de la ref = dossier brut
+- Contexte : `projectIndex` donne à l'entrée projetée le dossier de la version de la ref ; sans version dans la ref, il faut une valeur.
+- Écarté : `null`, parce qu'il perdrait une information sans gain : `followUpReports` ne retient que les chantiers `done` dans la ref.
+- Conséquence : le dossier projeté n'est fiable que pour un chantier présent dans la ref.
+
+## 2026-12-09 : OD1 (tranche 1) écarté, citeur jugé dans la ref mais cité par l'union de ses versions
+- Contexte : un chantier présent dans la ref qui ne cite une suite que sur une autre version met la suite « en cours » avec « branche de référence ».
+- Écarté : ne retenir que les références de la version de la ref, parce que ce serait une règle propre à la vue d'ensemble, différente de `atelier follow-ups`, ce que la spec exclut.
+- Conséquence : cas rare et sans perte (la suite reste visible) ; s'il se présente, une suite commune aux deux commandes.
+
+## 2026-12-09 : OD2 (tranche 1) écarté, `reports` vide par défaut dans `overviewModel`
+- Contexte : un appelant qui oublie `reports` obtient `followUps: []` sans signal.
+- Écarté : `reports` obligatoire avec une branche de référence, parce que les appels de FEAT-87 qui ne le passent pas devraient changer.
+- Conséquence : la revue de la tranche 2 vérifie que la CLI passe bien `reports` ; ses tests de bout en bout le détectent.
