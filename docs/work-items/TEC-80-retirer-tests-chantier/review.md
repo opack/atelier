@@ -123,3 +123,20 @@ Note du relecteur : citer au bilan l'invariant SD9 comme test ajouté par l'AC-1
 | Aucun | | |
 
 - Bilan de la revue : retrait de `RETIRED_CRITERION_ID` et réduction du test conformes au §3 ; les quatre renommages décrivent leur corps ; le recensement de l'AC-4 était incomplet (RB1, RB2), complété dans `decisions.md`.
+
+## Revue 2 : tranche 4 : 2026-12-09
+- Commit revu : cbe1765
+- Base : 3a24160 (slice_base) ; diff relu depuis d4da241
+- Corrections depuis la revue 1 : f578ea9
+
+### Bloquant
+| Point | Fichier | Traitement |
+|---|---|---|
+| Aucun | | |
+
+### À discuter
+| Point | Fichier | Traitement |
+|---|---|---|
+| RD3. Deux `describe` renommés citent un sujet absent de leurs tests (commit des documents, lignes de portée) | plugins/atelier/test/review-companion.test.mjs:134, plugins/atelier/test/adr-companion.test.mjs:165 | |
+
+- Bilan de la revue : RB1 et RB2 réglés ; recensement complet hors exception du §3.
