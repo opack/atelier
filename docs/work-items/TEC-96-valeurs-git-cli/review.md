@@ -85,9 +85,42 @@ Idées (sans traitement) : rendre `remoteName` obligatoire dans `integrationRefC
 ### À discuter
 | Point | Fichier | Traitement |
 |---|---|---|
-| RD17. Le conseil de suivi échoue sans branche d'intégration locale ou poussée sur le remote visé | lib/remote.mjs:35-37 | reporté (tranche 2) : ajouter l'alternative `git branch --track <b> <remote>/<b>`, avec la réouverture des tests d'OD5 (accord Didier) |
-| RD18. Forme « branche nommée » du conseil (OD7) couverte par aucun test | lib/remote.mjs:35-36, test/remote.test.mjs:52-57 | reporté (tranche 2) : assertion avec une branche nommée, avec la réouverture des tests d'OD5 (accord Didier) |
+| RD17. Le conseil de suivi échoue sans branche d'intégration locale ou poussée sur le remote visé | lib/remote.mjs:35-37 | corrigé (6e7242c, test 6b2845c), reporté de la tranche 1 : alternative `git branch --track <b> <remote>/<b>` (revue 1 de la tranche 2) |
+| RD18. Forme « branche nommée » du conseil (OD7) couverte par aucun test | lib/remote.mjs:35-36, test/remote.test.mjs:52-57 | corrigé (test 6b2845c), reporté de la tranche 1 : assertion avec la branche nommée `epic/EPIC-1-x` (revue 1 de la tranche 2) |
 
 - Bilan de la revue : RD13 à RD16 et OD7 vérifiés corrigés ; RD17 et RD18, nés d'OD7, reportés à la tranche 2, qui rouvre déjà les tests pour OD5. Tranche validée par Didier.
 
 Idée (sans traitement) : dans l'avertissement du push du compagnon, placer « (dans le dépôt compagnon) » avant la commande, à reprendre en tranche 2.
+
+## Revue 1 : tranche 2 : 2026-12-09
+- Commit revu : 1363bf4
+- Base : 0c746b5 (slice_base)
+
+### Bloquant
+| Point | Fichier | Traitement |
+|---|---|---|
+| Aucun | | |
+
+### À discuter
+| Point | Fichier | Traitement |
+|---|---|---|
+| RD19. Le message `default-branch-unknown` conseille `git fetch` et `set-head`, inopérants quand la branche par défaut est inconnue faute de remote choisi | lib/remote.mjs:56-58, lib/cli/remote-command.mjs:26 | reporté (tranche 3) : conseil limité au cas où un remote est choisi pour la branche par défaut, avec un test, lors de la réouverture des tests de la tranche 3 et d'OD13 (accord Didier) |
+| RD20. `new` §3.1 ne pose plus de question avec plusieurs remotes sans choix, sans entrée de décision ; libellé faux en HEAD détaché | skills/new/SKILL.md:40, decisions.md (entrée 1), adr/0028:22 | corrigé (c3f5708) : entrée de decisions.md (revue 1 de la tranche 2), entrée 1 du relevé et ADR 0028 alignés, cas détaché reformulé (accord Didier) |
+| RD21. Tests de `atelier remote` dans `remote-command.test.mjs`, contre la consigne de RD15 | test/remote-command.test.mjs:1, decisions.md (revue 3, RD15) | corrigé (entrée de decisions.md, revue 1 de la tranche 2) : une commande nouvelle propre au remote a son `remote-<commande>.test.mjs`, `remote-git.test.mjs` garde la règle appliquée par les commandes existantes (accord Didier) |
+
+- Bilan de la revue : aucun bloquant ; RD17 et RD18, repris de la tranche 1, vérifiés corrigés ; RD20 et RD21 corrigés par les documents, RD19 reporté à la tranche 3.
+
+AC-5, prose supprimée de la tranche et ce qui la remplace (relevé du reviewer) :
+- remote suivi par la branche courante, sinon `origin`, sinon l'unique : `remoteChoice` (`project.remote`), tests de `remote-command` et `remote.test` ;
+- plusieurs remotes sans issue : `remote: null`, `push.reason` `remote-unchosen` et `push.message`, test « plusieurs remotes sans origin ni suivi », plus de question (decisions, RD20) ;
+- sans remote, ni fetch ni push : `no-remote`, test « aucun remote » ;
+- remote et absence de remote du compagnon : `companion.remote`, `companion.remotes`, tests « le compagnon a ses propres remotes », « compagnon sans remote » ;
+- forme du push (`HEAD:<distante>`, sinon `-u <R> <b>`, jamais sur la branche par défaut) : `pushPlan`, tests de `remote-command` ; suivi d'un remote qui n'est plus celui de la règle ignoré (decisions, build de la tranche 2), non testé (OD13) ;
+- branche par défaut inconnue : pas de push (relevé, règle 8 ; test « branche par défaut inconnue ») ;
+- HEAD détaché : `detached`, test « HEAD détaché » ;
+- push du revert en compagnon (`follow-ups`) : `companion.push.args` = `pushPlan`, comme `commit-docs` (OD8) ;
+- remote exploitable d'`init` : `usable` (`repositoryKeys`), tests « remote https », « chemins locaux », « aucun remote » ;
+- `git remote add origin` d'`init` : `git remote add <nom> <url>` (decisions, OD11) ;
+- `fetch --all` de `list` et `follow-ups` laissé en prose (relevé, règle 9).
+
+Idées (sans traitement) : `remoteReport` relit `branch.<b>.remote` déjà lu par `remoteOfBranch` ; `usable` calculé pour le compagnon sans lecteur ; étiquette AC-5 des tests de `remote-command` trompeuse (AC-5 vérifié par la revue) ; `atelier remote` sur un `atelier.json` illisible donne une trace brute ; `remoteName` obligatoire dans `integrationRefChoice` (avec OD13).
