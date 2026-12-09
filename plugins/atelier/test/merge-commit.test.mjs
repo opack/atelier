@@ -1,0 +1,212 @@
+import assert from 'node:assert/strict'
+import { mkdirSync, rmSync, writeFileSync } from 'node:fs'
+import { dirname, join } from 'node:path'
+import { describe, it } from 'node:test'
+import { pathToFileURL } from 'node:url'
+import { loadConfig } from '../lib/cli/common.mjs'
+import { contentDeliveries, mergeCommits } from '../lib/cli/merge-commit.mjs'
+import { commit, git, makeRepository, temporaryDirectory, writeWorkItem } from './helpers.mjs'
+
+// Merge commit of a work item (first commit of the reference branch, following the first parent,
+// where the work item, found by its identifier, is `done`) and comparison of a branch's content with
+// it (each file the branch changes since its common base with the reference has the blob of the
+// merge commit, a deleted file is absent from it). Commits are given abbreviated, as `git rev-parse
+// --short` gives them.
+//
+// mergeCommits(projectRoot, config, reference, ids) → Map id → commit, null when not found.
+// contentDeliveries(projectRoot, reference, [{ name, commit }]) → Map name → { commit, base,
+// differingFiles } (the `delivery` that judgeBranch reads; base null when not found).
+
+const short = (directory, revision) => git(directory, 'rev-parse', '--short', revision).trim()
+
+// `files`: path → content, null to delete the file.
+function writeFiles(directory, files) {
+  for (const [path, content] of Object.entries(files)) {
+    if (content === null) {
+      rmSync(join(directory, path))
+    } else {
+      mkdirSync(dirname(join(directory, path)), { recursive: true })
+      writeFileSync(join(directory, path), content)
+    }
+  }
+}
+
+function commitAll(directory, subject, files = {}) {
+  writeFiles(directory, files)
+  git(directory, 'add', '-A')
+  commit(directory, subject)
+}
+
+const BASE_FILES = { 'src/a.txt': 'a0\n', 'src/b.txt': 'b0\n', 'src/d.txt': 'd0\n' }
+// Modification, deletion and addition, so that a delivered branch covers the three.
+const CODE = { 'src/a.txt': 'a1\n', 'src/d.txt': null, 'src/e.txt': 'e1\n' }
+
+// main with the base files; branch `feat/<id>-x` from it: code commit (signed), then the closure
+// (done) as its last commit. main then gets a commit of its own, so that a rebase rewrites commits.
+function repositoryWithBranch({ id = 'FEAT-1', code = CODE } = {}) {
+  const directory = makeRepository('main')
+  commitAll(directory, 'chore: base', BASE_FILES)
+  const branch = addBranch(directory, { id, code })
+  commitAll(directory, 'chore: autre chose', { 'src/other.txt': 'o1\n' })
+  return { directory, branch }
+}
+
+function addBranch(directory, { id, code }) {
+  const branch = `feat/${id}-x`
+  git(directory, 'switch', '-q', '-c', branch, 'main')
+  writeWorkItem(directory, { id, status: 'signed' })
+  commitAll(directory, `feat: [${id}] code`, code)
+  writeWorkItem(directory, { id, status: 'done' })
+  commitAll(directory, `docs(work-items): [${id}] close`)
+  git(directory, 'switch', '-q', 'main')
+  return branch
+}
+
+// Merges `branch` into main as GitHub does: squash, merge commit, or rebase (commits replayed on
+// main). Returns the commit where the work item becomes done on main.
+function mergeInto(directory, branch, style) {
+  if (style === 'squash') {
+    git(directory, 'merge', '--squash', '-q', branch)
+    commit(directory, `feat: squash ${branch}`)
+  } else if (style === 'merge') {
+    git(directory, 'merge', '--no-ff', '-q', '-m', `Merge ${branch}`, branch)
+  } else {
+    for (const replayed of git(directory, 'rev-list', '--reverse', `main..${branch}`).trim().split('\n')) {
+      git(directory, 'cherry-pick', replayed)
+    }
+  }
+  return short(directory, 'HEAD')
+}
+
+// A commit on `branch` after its merge.
+function commitOnBranch(directory, branch, files, move = null) {
+  git(directory, 'switch', '-q', branch)
+  if (move) git(directory, 'mv', ...move)
+  commitAll(directory, 'feat: après la fusion', files)
+  git(directory, 'switch', '-q', 'main')
+}
+
+const mergeCommitOf = (directory, id, reference = 'main') => mergeCommits(directory, loadConfig(directory), reference, [id]).get(id)
+const deliveryOf = (directory, branch, mergeCommit, reference = 'main') =>
+  contentDeliveries(directory, reference, [{ name: branch, commit: mergeCommit }]).get(branch)
+
+describe('merge commit of a work item', () => {
+  for (const style of ['squash', 'merge', 'rebase']) {
+    it(`fusion par ${style} : le commit où le chantier devient done sur la branche de référence, en suivant le premier parent [FEAT-100 AC-2]`, () => {
+      const { directory, branch } = repositoryWithBranch()
+      const merged = mergeInto(directory, branch, style)
+      commitAll(directory, 'chore: ensuite', { 'src/later.txt': 'l\n' })
+      assert.equal(mergeCommitOf(directory, 'FEAT-1'), merged)
+    })
+  }
+
+  it('plusieurs chantiers en un appel : chacun son commit, null pour un chantier signé ou absent de la branche de référence [FEAT-100 AC-2]', () => {
+    const { directory, branch } = repositoryWithBranch()
+    const first = mergeInto(directory, branch, 'squash')
+    const second = mergeInto(directory, addBranch(directory, { id: 'FIX-2', code: { 'src/f.txt': 'f\n' } }), 'merge')
+    writeWorkItem(directory, { id: 'TEC-3', status: 'signed' })
+    commitAll(directory, 'docs(work-items): [TEC-3] spec')
+    const found = mergeCommits(directory, loadConfig(directory), 'main', ['FEAT-1', 'FIX-2', 'TEC-3', 'FEAT-9'])
+    assert.deepEqual([...found.entries()].sort(), [['FEAT-1', first], ['FEAT-9', null], ['FIX-2', second], ['TEC-3', null]])
+  })
+
+  it('dossier du chantier renommé après la fusion : le commit de fusion est trouvé par l’identifiant [FEAT-100 AC-17]', () => {
+    const { directory, branch } = repositoryWithBranch()
+    const merged = mergeInto(directory, branch, 'squash')
+    git(directory, 'mv', 'docs/work-items/FEAT-1-x', 'docs/work-items/FEAT-1-renomme')
+    commitAll(directory, 'docs(work-items): [FEAT-1] rename')
+    assert.equal(mergeCommitOf(directory, 'FEAT-1'), merged)
+  })
+})
+
+// Shallow clone of a repository whose main is: base, branch point, other commit, squash of FEAT-1,
+// one more commit. With `depth` 3 the squash is inside the history; with 2 it is its boundary, whose
+// parent is unknown: nothing proves that the work item was not already done before.
+function shallowClone(depth) {
+  const { directory: origin, branch } = repositoryWithBranch()
+  const merged = mergeInto(origin, branch, 'squash')
+  commitAll(origin, 'chore: ensuite', { 'src/later.txt': 'l\n' })
+  const clone = join(temporaryDirectory('atelier-shallow-'), 'clone')
+  git(origin, 'clone', '-q', '--depth', String(depth), '--no-single-branch', pathToFileURL(origin).href, clone)
+  git(clone, 'branch', '-q', branch, `origin/${branch}`)
+  return { clone, branch, merged }
+}
+
+describe('merge commit in a shallow history', () => {
+  it('commit de fusion dans l’historique superficiel, sous sa limite : trouvé [FEAT-100 AC-17]', () => {
+    const { clone, merged } = shallowClone(3)
+    assert.equal(mergeCommitOf(clone, 'FEAT-1'), merged)
+  })
+
+  it('commit de fusion à la limite de l’historique superficiel : introuvable (null), sans erreur [FEAT-100 AC-17]', () => {
+    const { clone } = shallowClone(2)
+    assert.equal(mergeCommitOf(clone, 'FEAT-1'), null)
+  })
+
+  it('base commune hors de l’historique superficiel : base null, sans erreur [FEAT-100 AC-17]', () => {
+    const { clone, branch, merged } = shallowClone(3)
+    const delivery = deliveryOf(clone, branch, merged)
+    assert.equal(delivery.commit, merged)
+    assert.equal(delivery.base, null)
+  })
+
+  it('commit de fusion introuvable : la livraison le dit (commit null), sans erreur [FEAT-100 AC-17]', () => {
+    const { clone, branch } = shallowClone(2)
+    assert.equal(deliveryOf(clone, branch, null).commit, null)
+  })
+})
+
+describe('content of a branch compared with the merge commit', () => {
+  for (const style of ['squash', 'merge', 'rebase']) {
+    it(`fusion par ${style}, modification, suppression et ajout livrés : aucun fichier différent, base commune trouvée [FEAT-100 AC-2]`, () => {
+      const { directory, branch } = repositoryWithBranch()
+      const merged = mergeInto(directory, branch, style)
+      const delivery = deliveryOf(directory, branch, merged)
+      assert.equal(delivery.commit, merged)
+      assert.ok(delivery.base)
+      assert.deepEqual(delivery.differingFiles, [])
+    })
+  }
+
+  it('fichier modifié de nouveau sur la branche de référence après la fusion : comparé au commit de fusion, pas à sa pointe [FEAT-100 AC-2]', () => {
+    const { directory, branch } = repositoryWithBranch()
+    const merged = mergeInto(directory, branch, 'squash')
+    commitAll(directory, 'feat: autre chantier', { 'src/a.txt': 'a9\n', 'src/e.txt': null, 'src/d.txt': 'd9\n' })
+    assert.deepEqual(deliveryOf(directory, branch, merged).differingFiles, [])
+  })
+
+  const afterMerge = [
+    ['modifie un fichier', { 'src/a.txt': 'a2\n' }, null, ['src/a.txt']],
+    ['ajoute un fichier', { 'src/new.txt': 'n\n' }, null, ['src/new.txt']],
+    ['supprime un fichier', { 'src/b.txt': null }, null, ['src/b.txt']],
+    ['renomme un fichier (les deux chemins)', {}, ['src/a.txt', 'src/c.txt'], ['src/a.txt', 'src/c.txt']],
+  ]
+  for (const [change, files, move, expected] of afterMerge) {
+    it(`commit postérieur à la fusion qui ${change} : fichiers nommés, triés [FEAT-100 AC-3]`, () => {
+      const { directory, branch } = repositoryWithBranch()
+      const merged = mergeInto(directory, branch, 'squash')
+      commitOnBranch(directory, branch, files, move)
+      assert.deepEqual(deliveryOf(directory, branch, merged).differingFiles, expected)
+    })
+  }
+
+  it('nom de fichier accentué : livré, rien de différent ; modifié après la fusion, nommé tel quel [FEAT-100 AC-2, AC-3]', () => {
+    const { directory, branch } = repositoryWithBranch({ code: { 'src/café.txt': 'c1\n' } })
+    const merged = mergeInto(directory, branch, 'squash')
+    assert.deepEqual(deliveryOf(directory, branch, merged).differingFiles, [])
+    commitOnBranch(directory, branch, { 'src/café.txt': 'c2\n' })
+    assert.deepEqual(deliveryOf(directory, branch, merged).differingFiles, ['src/café.txt'])
+  })
+
+  it('plusieurs branches en un appel : chacune sa livraison [FEAT-100 AC-2, AC-3]', () => {
+    const { directory, branch } = repositoryWithBranch()
+    const other = addBranch(directory, { id: 'FIX-2', code: { 'src/f.txt': 'f\n' } })
+    const first = mergeInto(directory, branch, 'squash')
+    const second = mergeInto(directory, other, 'squash')
+    commitOnBranch(directory, other, { 'src/f.txt': 'f2\n' })
+    const deliveries = contentDeliveries(directory, 'main', [{ name: branch, commit: first }, { name: other, commit: second }])
+    assert.deepEqual(deliveries.get(branch).differingFiles, [])
+    assert.equal(deliveries.get(other).commit, second)
+    assert.deepEqual(deliveries.get(other).differingFiles, ['src/f.txt'])
+  })
+})
