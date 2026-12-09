@@ -93,3 +93,7 @@ Une décision qui s'impose aux chantiers suivants (portée projet) devient un AD
 - Contexte : revue 1 de la tranche 1. `set-reviewed` refuse une tranche qui ne livre que des fichiers du dossier du chantier (« tranche vide », règle de FIX-48, AC-2) : c'est le cas du relevé et de l'ADR proposé, seuls livrables de la tranche 1.
 - Écarté : un FIX pour qu'un ADR proposé compte comme livré, parce qu'il revient sur une règle voulue par FIX-48 et bloque TEC-96 ; un livrable artificiel hors du dossier.
 - Conséquence : la tranche 1 couvre le relevé, l'ADR 0028 et la règle du remote dans la CLI (AC-1, AC-2, AC-7, TDD oui) ; les tranches 3 à 7 deviennent 2 à 6. La revue 1 de la tranche 1 (documents) est consignée ; la validation de la tranche viendra après le code. Choix de Didier.
+
+## 2026-12-09 : suite pour le bilan, contexte propre après une revue
+- Contexte : après la revue de la tranche 1, Didier demande si la méthode dit quand repartir d'un nouveau fil. Elle le dit après `/atelier:plan` et après `/atelier:write-tests`, pas à la fin de `/atelier:review` (passage à la tranche suivante, à la revue du chantier ou à la clôture).
+- Conséquence : suite à inscrire au bilan de TEC-96 (accord Didier) : la fin de `/atelier:review` conseille de repartir d'un contexte propre, comme `plan` et `write-tests`, et `site/agent/sessions.md` liste les étapes après lesquelles repartir. Hors du périmètre de TEC-96.
