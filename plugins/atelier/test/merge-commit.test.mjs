@@ -337,3 +337,19 @@ describe('content of a branch with paths that cat-file cannot read, after the ov
     assert.match(differingFiles[0], /^caf/)
   })
 })
+
+describe('content of a branch with paths that the parsing of the history could cut', () => {
+  const cut = [
+    ['commence par un saut de ligne', '\nnew.txt'],
+    ['contient l’octet 0x01', 'a\x01b.txt'],
+  ]
+  for (const [change, name] of cut) {
+    it(`commit postérieur à la fusion qui ajoute un fichier dont le nom ${change} : nommé tel quel, jamais jugé identique [FEAT-100 AC-3]`, () => {
+      const { directory, branch } = repositoryWithBranch()
+      const merged = mergeInto(directory, branch, 'squash')
+      const blob = execFileSync('git', ['hash-object', '-w', '--stdin'], { cwd: directory, encoding: 'utf8', input: 'x\n' }).trim()
+      commitRawTree(directory, branch, { added: [Buffer.from(`100644 blob ${blob}\t${name}`)] })
+      assert.deepEqual(deliveryOf(directory, branch, merged).differingFiles, [name])
+    })
+  }
+})
