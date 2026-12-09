@@ -178,6 +178,16 @@ export function knownLinks(index, id, relation) {
   return [...new Set(datas.flatMap((data) => parseRelations(data)[relation]))]
 }
 
+// Parents of a work item: those of its shown version (`own`), otherwise the first one known in the
+// union of its versions (knownLinks), otherwise none. Shared by the ready report and the overview.
+export function parentsOf(index, id, own) {
+  if (own.length) {
+    return own
+  }
+  const first = knownLinks(index, id, 'parent')[0]
+  return first ? [first] : []
+}
+
 // Direct children of a work item: those whose header, in any version, names it as parent.
 export function childrenOf(index, id) {
   return [...index.values()].filter((entry) => entry.id !== id && linksOf(entry, 'parent').has(id))

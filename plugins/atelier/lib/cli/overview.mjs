@@ -28,6 +28,7 @@ export function commandOverview(argumentList) {
     versions: shownVersions(index, branch),
     ready: report,
     referenceBranch,
+    currentBranch: branch,
     mode: config.mode === 'companion' ? 'companion' : 'project',
     generatedAt: new Date().toISOString(),
   })

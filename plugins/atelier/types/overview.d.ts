@@ -22,6 +22,8 @@ export type OverviewWorkItem = {
   branch: string | null
   location: string | null
   closed: boolean
+  // Done in the shown version but not in the reference branch (false without a reference branch).
+  awaitingDelivery: boolean
   parent: string[]
   dependsOn: string[]
   origin: string[]

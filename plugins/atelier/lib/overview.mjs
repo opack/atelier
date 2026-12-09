@@ -3,7 +3,7 @@
 // Pure functions: no access to the disk, git or the environment.
 
 import { byNumber, listEntry, workItemSteps } from './list.mjs'
-import { followUpReference, isClosedHere, knownLinks, parseRelations } from './relations.mjs'
+import { CLOSED_STATUSES, followUpReference, knownLinks, parentsOf, projectIndex, statusHere } from './relations.mjs'
 import { sliceState } from './slices.mjs'
 
 export const SCHEMA_VERSION = 1
@@ -21,11 +21,12 @@ function sliceOf(version) {
 }
 
 // A work item of the model, from its shown version. Links: union of all the known versions (the
-// index), `origin` normalized as parseRelations does; `parent` as the ready report reads it.
-function workItemEntry(version, step, index) {
+// index), `origin` normalized as parseRelations does; `parent` as the ready report reads it. Closed:
+// status of the shown version (ADR 0025); awaiting delivery: done there, not done in `reference`
+// (the index projected on the reference branch, null when unknown).
+function workItemEntry(version, step, index, reference) {
   const { id, type, title, status, parent: own } = listEntry(version)
   const union = (relation) => knownLinks(index, id, relation)
-  const first = knownLinks(index, id, 'parent')[0]
   return {
     id,
     type,
@@ -35,8 +36,9 @@ function workItemEntry(version, step, index) {
     slice: sliceOf(version),
     branch: version.data.branch || null,
     location: version.location ?? null,
-    closed: isClosedHere(index.get(id)),
-    parent: own.length ? own : first ? [first] : [],
+    closed: CLOSED_STATUSES.includes(status),
+    awaitingDelivery: status === 'done' && reference !== null && statusHere(reference.get(id)) !== 'done',
+    parent: parentsOf(index, id, own),
     dependsOn: union('dependsOn'),
     origin: union('origin'),
     replaces: union('replaces'),
@@ -45,10 +47,10 @@ function workItemEntry(version, step, index) {
 }
 
 // The work items of the model: the shown versions, in the default order of `atelier list`.
-function workItemsOf(versions, index) {
+function workItemsOf(versions, index, reference) {
   const steps = workItemSteps(versions)
   return versions
-    .map((version) => workItemEntry(version, steps.get(version.id).step, index))
+    .map((version) => workItemEntry(version, steps.get(version.id).step, index, reference))
     .sort(byNumber)
 }
 
@@ -68,9 +70,11 @@ function relationsOf(workItems, index) {
 }
 
 // The model: `index` (buildWorkItemIndex), `versions` (shownVersions of it), `ready` (the ready report),
-// `referenceBranch`, `mode` and `generatedAt` (ISO 8601) are given by the caller. One line per section.
-export function overviewModel({ index, versions, ready, referenceBranch, mode, generatedAt }) {
-  const workItems = workItemsOf(versions, index)
+// `referenceBranch` (null when unknown), `currentBranch`, `mode` and `generatedAt` (ISO 8601) are given
+// by the caller. One line per section.
+export function overviewModel({ index, versions, ready, referenceBranch, currentBranch, mode, generatedAt }) {
+  const reference = referenceBranch ? projectIndex(index, { ref: referenceBranch, currentBranch }) : null
+  const workItems = workItemsOf(versions, index, reference)
   return {
     schemaVersion: SCHEMA_VERSION,
     generatedAt,
