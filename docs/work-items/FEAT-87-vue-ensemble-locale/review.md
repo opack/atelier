@@ -1,0 +1,25 @@
+# Revue : FEAT-87 Vue d'ensemble locale et son contrat JSON
+
+<!-- Écrit par /atelier:review : une section par revue (passage du reviewer), la plus récente en dernier.
+Portée : « tranche N » (diff de la tranche), « chantier » (revue transversale après la dernière tranche), ou rien pour un chantier à tranche unique. Les revues d'une même portée sont numérotées (`## Revue 1 : tranche 1 : …`, `## Revue 2 : tranche 1 : …`) ; une revue 2 ou suivante (relance) ajoute sous la base une ligne `- Corrections depuis la revue <n> : <commits>`.
+Points : RB1, RB2… (bloquants) et RD1, RD2… (à discuter), numérotés en continu sur tout le chantier ; prochains numéros par `atelier review-ids`. Cellule « Point » : `RB2. Intitulé` ; un point encore ouvert repris dans une revue suivante : `RB2 (repris). Intitulé` ; un point qui change de gravité : `RB4 (ex-RD3). Intitulé`. Aucun point : `Aucun`.
+Traitement d'un point, la cellule commence par l'un de ces mots-clés : corrigé (commit), test ajouté, spec amendée, exception acceptée (par qui, pourquoi), écarté (pourquoi), reporté (autre chantier, suite `Fn` de la section « Suites » du bilan, ou `reporté (tranche N)`), requalifié (`requalifié (RB4)`), sans objet. Une cellule vide ou sans mot-clé laisse le point ouvert : `atelier set-reviewed` et `atelier close-check` refusent alors. -->
+
+## Revue 1 : tranche 1 : 2026-12-09
+- Commit revu : aaebc5a
+- Base : 50ed6a8
+
+### Bloquant
+| Point | Fichier | Traitement |
+|---|---|---|
+| RB1. `closed` jugé dans l'arbre courant (ADR 0001), alors que l'ADR 0025 juge l'avancement propre par la version montrée par `atelier list` | `plugins/atelier/lib/overview.mjs` | spec amendée (3118967, et clé `awaitingDelivery` demandée par Didier), test ajouté (9c09e46, d609b17), corrigé (8e2cba3) |
+
+### À discuter
+| Point | Fichier | Traitement |
+|---|---|---|
+| RD1. Règle du parent (version montrée, sinon premier de l'union) recopiée trois fois | `plugins/atelier/lib/ready.mjs`, `plugins/atelier/lib/overview.mjs` | corrigé (8e2cba3) : `parentsOf` dans `lib/relations.mjs` |
+| RD2. Import `parseRelations` inutilisé | `plugins/atelier/lib/overview.mjs` | corrigé (8e2cba3) |
+| RD3. Pas de test des cas d'OD4 (relations dédoublonnées et triées) sur un index en mémoire | `plugins/atelier/test/overview-command.test.mjs` | reporté (tranche 3) |
+| RD4. Export `PLAN_OF_FOUR` inutilisé | `plugins/atelier/test/helpers-overview.mjs` | corrigé (9c09e46) |
+
+- Bilan de la revue : un bloquant (règle de clôture contraire à l'ADR 0025) et quatre points à discuter, traités ; revue 2 à lancer.

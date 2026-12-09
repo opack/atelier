@@ -51,3 +51,8 @@ Une décision qui s'impose aux chantiers suivants (portée projet) devient un AD
 - Contexte : après RB1, un `done` sur sa seule branche est clos ; Didier veut aussi voir qu'il n'est pas encore livré.
 - Écarté : lire seulement la colonne Emplacement (à interpréter à la main) ; reporter au lot 4 (chaque chantier passe par cet état entre sa clôture et sa fusion, ce n'est pas un cas rare).
 - Conséquence : une clé booléenne calculée sur la projection de l'index sur la branche de référence (déjà faite par FEAT-86, sans appel git de plus) ; reste en `schemaVersion: 1`, rien n'étant livré. Choix de Didier.
+
+## 2026-12-09 : règle du parent partagée dans `relations.mjs` (RD1)
+- Contexte : la règle « parents de la version montrée, sinon premier parent connu » était recopiée dans `ready.mjs` (deux fois) et `overview.mjs`.
+- Écarté : la ranger dans `ready.mjs`, alors qu'elle s'appuie sur `knownLinks` de `relations.mjs` et que `overview.mjs` n'a pas à dépendre du rapport des prêts.
+- Conséquence : `parentsOf(index, id, own)` dans `lib/relations.mjs`, trois appelants ; la projection sur la branche de référence pour `awaitingDelivery` est calculée une fois par modèle.
