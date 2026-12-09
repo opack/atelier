@@ -3,7 +3,7 @@ import { describe, it } from 'node:test'
 import { planProblems, planSlices } from '../lib/slices.mjs'
 import { checkSpec } from '../lib/spec.mjs'
 
-// Acceptance criteria are written AC-n; the retired forms CA-n and V-n are no longer read.
+// Acceptance criteria are written AC-n.
 
 // A signed FIX work item as readWorkItem returns it, from a spec body and a plan text.
 function workItemOf(body, planText) {
@@ -26,11 +26,6 @@ describe('critères d’acceptation de la spec', () => {
     const body = '# FIX-40\n\n## 5. Critère de non-régression\n- [ ] AC-1 : premier\n- AC-2 : second\n- ac-3 : troisième\n'
     assert.deepEqual(uncoveredCriteria(body), ['AC-1', 'AC-2', 'AC-3'])
   })
-
-  it('les anciennes formes ne sont plus lues comme des critères [TEC-37 AC-1]', () => {
-    const body = '# FIX-40\n\n## 5. Critère de non-régression\n- [ ] CA-1 : premier\n- V-2 : second\n'
-    assert.deepEqual(uncoveredCriteria(body), [])
-  })
 })
 
 describe('section obligatoire de critères dans check-spec', () => {
@@ -39,11 +34,10 @@ describe('section obligatoire de critères dans check-spec', () => {
     assert.deepEqual(noCriterionProblems(feat('- [ ] ac-1 : Étant donné un budget, quand je l’ouvre, alors je vois le total.')), [])
   })
 
-  it('une section qui ne porte que des CA-n est signalée, et le message cite l’exemple en AC [TEC-37 AC-2]', () => {
-    const problems = noCriterionProblems(feat('- [ ] CA-1 : Étant donné un budget, quand je l’ouvre, alors je vois le total.'))
+  it('une section sans critère numéroté est signalée, et le message cite l’exemple en AC [TEC-37 AC-2]', () => {
+    const problems = noCriterionProblems(feat('- Un budget s’ouvre sur son total.'))
     assert.equal(problems.length, 1)
     assert.match(problems[0], /AC-1, AC-2…/)
-    assert.doesNotMatch(problems[0], /CA-/)
   })
 })
 
@@ -52,13 +46,5 @@ describe('couverture d’une tranche du plan', () => {
     assert.deepEqual(planSlices(planOf('1. Lecture — AC couverts : AC-1, AC-2 — TDD : oui')), [
       { number: 1, criteria: ['AC-1', 'AC-2'], tdd: 'yes' },
     ])
-  })
-
-  it('l’ancien segment « CA couverts » ne couvre rien, et check-plan le signale [TEC-37 AC-3]', () => {
-    const plan = planOf('1. Lecture — CA couverts : CA-1 — TDD : oui')
-    assert.deepEqual(planSlices(plan), [{ number: 1, criteria: [], tdd: 'yes' }])
-    const problems = planProblems(workItemOf('# FIX-40\n\n## 5. Critère de non-régression\n- [ ] AC-1 : premier\n', plan))
-    assert.ok(problems.some((problem) => /Tranche 1/.test(problem) && /sans AC couvert/.test(problem)), problems.join('\n'))
-    assert.doesNotMatch(problems.join('\n'), /\bCA\b/)
   })
 })

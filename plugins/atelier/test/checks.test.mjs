@@ -113,7 +113,7 @@ describe('checks run once per working tree', () => {
     assert.equal(runs(), 2)
   })
 
-  it('sans empreinte calculable, les contrôles sont lancés comme aujourd’hui [TEC-23 AC-7]', () => {
+  it('sans empreinte calculable, les contrôles sont relancés à chaque appel [TEC-23 AC-7]', () => {
     const { directory, runs } = closableRepository()
     rmSync(join(directory, '.atelier'), { recursive: true, force: true }) // the pointer: branch: still designates the work item
     writeFileSync(join(directory, '.atelier'), 'un fichier à la place du dossier\n')

@@ -1,6 +1,8 @@
 // Command-line entry point of atelier, used by the skills (through `atelier <command>`)
 // and by the hooks. Every user-facing message is in French, like the rest of the method.
 
+import { FIXED_NAMES } from './common.mjs'
+import { commandAdr } from './cli/adr.mjs'
 import { commandAgentSettings } from './cli/agent-settings.mjs'
 import { commandChecks } from './cli/checks.mjs'
 import { commandCompanion } from './cli/companion.mjs'
@@ -9,6 +11,7 @@ import { commandCheckCommits, commandConventions } from './cli/conventions.mjs'
 import { commandCloseCheck, commandSetStatus } from './cli/close.mjs'
 import { commandCheckProcess, commandTemplate } from './cli/docs.mjs'
 import { commandCloseFollowUp, commandFollowUps } from './cli/follow-ups.mjs'
+import { commandNewTests } from './cli/new-tests.mjs'
 import { commandNextId } from './cli/identifiers.mjs'
 import { commandList } from './cli/list.mjs'
 import { commandOpen, commandPath } from './cli/list-open.mjs'
@@ -23,8 +26,10 @@ import { hookGate } from './cli/stop-hook.mjs'
 import { commandFreezeTests, commandReopenTests, commandSetTdd, commandTestsChanged } from './cli/tdd.mjs'
 import { commandBypass, hookGuard } from './cli/write-guard.mjs'
 
-const commands = {
+export const commands = {
+  [FIXED_NAMES.adr]: commandAdr,
   'next-id': commandNextId,
+  'new-tests': commandNewTests,
   conventions: commandConventions,
   'check-commits': commandCheckCommits,
   status: commandStatus,

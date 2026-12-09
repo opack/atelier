@@ -54,6 +54,7 @@ Aucune.
 - F4 : Le lot 3 d'EPIC-17 ajoutera les sections de critères TEC et REF au vocabulaire. Le test de CA-2 l'y obligera.
   - faite le 2026-11-29 : par FIX-42
 - F5 : Le test d'`escapeRegExp` peut être déplacé de `vocabulary.test.mjs` vers `common.test.mjs` (RD3), maintenant que la preuve de CA-1 est faite.
+  - écartée le 2026-12-02 : cosmétique ; EPIC-55 refond les tests du vocabulaire.
 - F6 : Le futur FEAT des suites des bilans doit passer par `VOCABULARY` pour les titres qu'il lit.
 
 ## 8. Verdict de revue
