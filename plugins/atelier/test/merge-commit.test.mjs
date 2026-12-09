@@ -302,3 +302,38 @@ describe('content of a branch with paths that cat-file cannot read', () => {
     assert.deepEqual(deliveryOf(directory, branch, merged).differingFiles, ['sub'])
   })
 })
+
+// Commit on `branch` whose tree is the tip's tree without the root entries `removed` and with the raw
+// root entries `added` (Buffers `<mode> <type> <id>\t<name>`, a name in any bytes): plumbing only.
+function commitRawTree(directory, branch, { removed = [], added = [] }) {
+  const tip = git(directory, 'rev-parse', `refs/heads/${branch}`).trim()
+  const kept = execFileSync('git', ['ls-tree', '-z', tip], { cwd: directory }).toString('latin1').split('\0').filter(Boolean)
+    .filter((entry) => !removed.includes(entry.split('\t')[1])).map((entry) => Buffer.from(entry, 'latin1'))
+  const input = Buffer.concat([...kept, ...added].flatMap((entry) => [entry, Buffer.from([0])]))
+  const tree = execFileSync('git', ['mktree', '-z'], { cwd: directory, input }).toString().trim()
+  const next = git(directory, 'commit-tree', tree, '-p', tip, '-m', 'feat: après la fusion').trim()
+  git(directory, 'update-ref', `refs/heads/${branch}`, next)
+}
+
+describe('content of a branch with paths that cat-file cannot read, after the overfit check', () => {
+  it('commit postérieur à la fusion qui supprime un sous-module présent avant la branche : nommé, jamais jugé identique [FEAT-100 AC-3]', () => {
+    const directory = makeRepository('main')
+    commitAll(directory, 'chore: base', BASE_FILES)
+    commitRawTree(directory, 'main', { added: [Buffer.from(`160000 commit ${'1'.repeat(40)}\tsub`)] })
+    git(directory, 'reset', '-q', '--hard', 'main')
+    const branch = addBranch(directory, { id: 'FEAT-1', code: CODE })
+    const merged = mergeInto(directory, branch, 'squash')
+    commitRawTree(directory, branch, { removed: ['sub'] })
+    assert.deepEqual(deliveryOf(directory, branch, merged).differingFiles, ['sub'])
+  })
+
+  it('commit postérieur à la fusion qui ajoute un fichier au nom hors UTF-8 : nommé, jamais jugé identique [FEAT-100 AC-3]', () => {
+    const { directory, branch } = repositoryWithBranch()
+    const merged = mergeInto(directory, branch, 'squash')
+    const blob = execFileSync('git', ['hash-object', '-w', '--stdin'], { cwd: directory, encoding: 'utf8', input: 'x\n' }).trim()
+    commitRawTree(directory, branch, { added: [Buffer.concat([Buffer.from(`100644 blob ${blob}\tcaf`), Buffer.from([0xe9])])] })
+    const { differingFiles } = deliveryOf(directory, branch, merged)
+    assert.equal(differingFiles.length, 1)
+    assert.match(differingFiles[0], /^caf/)
+  })
+})
