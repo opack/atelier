@@ -5,7 +5,7 @@ import { isSpikeWorkItemReviewed, withoutRevertedToBase } from '../close.mjs'
 import { workItemBase, integrationRefChoice } from '../integration.mjs'
 import { parseRelations } from '../relations.mjs'
 import { findProjectRoot, git, gitObjectExists, gitPaths, isAncestor, requireConfig } from './common.mjs'
-import { defaultBaseRef, defaultBranchName } from './identifiers.mjs'
+import { BASE_REF_CANDIDATE_NAMES, defaultBaseRef, defaultBranchName } from './identifiers.mjs'
 import { workItemIndex } from './relations.mjs'
 
 // ---------- Base of a work item ----------
@@ -31,7 +31,7 @@ export function workItemBaseOf(projectRoot, config, workItem, index = null) {
   return baseOfParent(projectRoot, config, parseRelations(workItem?.spec?.data).parent[0] ?? null, index)
 }
 
-const REMOTE = 'origin'
+export const REMOTE = 'origin'
 
 // Existing refs of the integration branch `branch`: { local, remote }, each a full ref or null.
 function integrationRefs(projectRoot, branch) {
@@ -43,7 +43,11 @@ function integrationRefs(projectRoot, branch) {
 // { branch, local, remote } (each ref full, or null); null when the work item's base is the default
 // branch. Computed once per command and passed to baseRefOf and integrationRefsOf.
 export function integrationBranchOf(projectRoot, config, workItem, index = null) {
-  const base = workItemBaseOf(projectRoot, config, workItem, index)
+  return integrationOfBase(projectRoot, workItemBaseOf(projectRoot, config, workItem, index))
+}
+
+// Same, from a base already computed by workItemBaseOf (which also carries its warning).
+export function integrationOfBase(projectRoot, base) {
   return base.epic ? { branch: base.branch, ...integrationRefs(projectRoot, base.branch) } : null
 }
 
@@ -52,8 +56,18 @@ export function integrationBranchOf(projectRoot, config, workItem, index = null)
 // when the integration branch has diverged from its remote or is missing: falling back to the
 // default branch would count the work of the other children of the EPIC.
 export function baseRefOf(projectRoot, integration) {
+  const choice = baseRefChoiceOf(projectRoot, integration)
+  if (choice.error) {
+    throw new Error(choice.error)
+  }
+  return choice.ref
+}
+
+// Same choice without throwing: { ref } (null when the default branch is unknown), or
+// { error, reason } with reason 'missing' or 'diverged' (see integrationRefChoice).
+export function baseRefChoiceOf(projectRoot, integration) {
   if (!integration) {
-    return defaultBaseRef(projectRoot)
+    return { ref: defaultBaseRef(projectRoot) }
   }
   const { branch, local, remote } = integration
   const both = Boolean(local && remote)
@@ -65,9 +79,9 @@ export function baseRefOf(projectRoot, integration) {
     remoteInLocal: both && isAncestor(projectRoot, remote, local),
   })
   if (choice.error) {
-    throw new Error(choice.error)
+    return choice
   }
-  return choice.ref === 'local' ? local : remote
+  return { ref: choice.ref === 'local' ? local : remote }
 }
 
 // Existing refs of the integration branch (see integrationBranchOf), [] without one: commits
@@ -84,7 +98,7 @@ export function netDiffOf(projectRoot, config, workItem, index = null) {
   try {
     const ref = baseRefOf(projectRoot, integrationBranchOf(projectRoot, config, workItem, index))
     if (!ref) {
-      return { error: 'base introuvable (ni origin/HEAD, ni origin/main, ni origin/master, ni main, ni master).' }
+      return { error: `base introuvable (ni ${BASE_REF_CANDIDATE_NAMES.join(', ni ')}).` }
     }
     const base = git(projectRoot, ['merge-base', ref, 'HEAD'])
     const head = git(projectRoot, ['rev-parse', 'HEAD'])
@@ -119,7 +133,7 @@ export function commandBase(options) {
     console.error(warning)
   }
   if (!branch) {
-    console.error('Branche par défaut inconnue (ni origin/HEAD, ni main, ni master).')
+    console.error(`Branche par défaut inconnue (ni ${BASE_REF_CANDIDATE_NAMES.join(', ni ')}).`)
     process.exit(2)
   }
   console.log(branch)
