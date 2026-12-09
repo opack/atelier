@@ -5,7 +5,7 @@ import { join } from 'node:path'
 import { atelierRootOf } from '../common.mjs'
 import { decideStop } from '../stop-hook.mjs'
 import { testDrivenPhase } from '../tdd.mjs'
-import { gateStatePath, readGateState, runChecks, workingTreeId } from './checks.mjs'
+import { changedPathsBetween, gateStatePath, readGateState, runChecks, workingTreeId } from './checks.mjs'
 import { ensureAtelierDirectory } from './companion.mjs'
 import { findProjectRoot, loadConfig, readStandardInput, uncommittedFiles, uncommittedPathsWithSources } from './common.mjs'
 import { activeWorkItem } from './identifiers.mjs'
@@ -35,6 +35,7 @@ function gate(projectRoot) {
   const statePath = gateStatePath(projectRoot)
   ensureAtelierDirectory(projectRoot, config)
   const atelierRoot = atelierRootOf(projectRoot, config)
+  const tree = workingTreeId(projectRoot)
   const inCompanion = config.mode === 'companion'
   const decision = decideStop({
     config,
@@ -43,16 +44,15 @@ function gate(projectRoot) {
     changedFiles: uncommittedFiles(projectRoot),
     // In a companion the ADRs live in the companion, not in the code repository.
     changedPathsWithSources: uncommittedPathsWithSources(atelierRoot),
-    tree: workingTreeId(projectRoot),
+    tree,
     adrTree: inCompanion ? workingTreeId(atelierRoot, join(projectRoot, '.atelier', 'adr-index')) : undefined,
     adrRoot: inCompanion ? atelierRoot : null,
     changedTests: testDrivenPhase(workItem) === 'implementing'
       ? testFilesChangedSince(projectRoot, config, workItem.spec.data.tests_commit, workItem)
       : [],
     state: readGateState(projectRoot),
-    // Reduced commands are wired in a later slice: the plan is ignored, the full commands run.
-    codeFilesSince: () => null,
-    runChecks: () => runChecks(projectRoot, config),
+    codeFilesSince: (base) => changedPathsBetween(projectRoot, base, tree),
+    runChecks: (plan, changed) => runChecks(projectRoot, config, plan, changed),
   })
   writeFileSync(statePath, JSON.stringify(decision.state, null, 2))
   if (decision.block) {
