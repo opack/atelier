@@ -122,3 +122,19 @@ Traitement d'un point, la cellule commence par l'un de ces mots-clés : corrigé
 | RD18. Imports en double dans deux fichiers de tests figés | `plugins/atelier/test/new-tests.test.mjs:3-4`, `plugins/atelier/test/new-tests-lists.test.mjs:4-5` | exception acceptée (Didier, 2026-12-09) : verdict suivi, sans effet, à fusionner à une prochaine réouverture |
 
 - Bilan de la revue : aucun bloquant ; RD8 à RD12 réglés ; RD13, RD14, RD16, RD17 corrigés ; RD15 et RD18 acceptés.
+
+## Revue 2 : tranche 4 : 2026-12-09
+- Commit revu : fbd1ffd (relance de la revue 1, commit 28c5aa3 ; corrections bd40435, fbd1ffd)
+- Base : d91b47c (`slice_base`)
+
+### Bloquant
+| Point | Fichier | Traitement |
+|---|---|---|
+| Aucun | | |
+
+### À discuter
+| Point | Fichier | Traitement |
+|---|---|---|
+| RD19. `shortRef` double `shortRefName` de `lib/common.mjs` | `plugins/atelier/lib/cli/identifiers.mjs:51-54` | corrigé (303b53c) : `shortRef` retirée, `shortRefName` utilisée |
+
+- Bilan de la revue : corrections de la revue 1 justes et complètes ; aucun bloquant ; RD19 corrigé.
