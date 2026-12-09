@@ -58,3 +58,19 @@ Traitement d'un point, la cellule commence par l'un de ces mots-clés : corrigé
 | RD8. `escapeRegExp` recopié dans le helper de test alors qu'il existe dans `lib/common.mjs` | `plugins/atelier/test/helpers-overview-page.mjs` | exception acceptée (Didier, 2026-12-09) : une ligne dans un fichier figé, une réouverture des tests coûterait plus que la duplication |
 
 - Bilan de la revue : aucun bloquant ; échappement relu ligne à ligne, correct ; RD6 et RD7 reportés en tranche 3, RD8 accepté.
+
+## Revue 1 : tranche 3 : 2026-12-09
+- Commit revu : 9d7c2bc
+- Base : ab08951
+
+### Bloquant
+| Point | Fichier | Traitement |
+|---|---|---|
+| Aucun | | |
+
+### À discuter
+| Point | Fichier | Traitement |
+|---|---|---|
+| RD9. La liste texte des relations, qui fait foi, ne dit pas qu'une cible est introuvable, alors que le graphe le dit | `plugins/atelier/lib/overview-page.mjs` | corrigé (ab8ec8d) : « (introuvable) » après la cible, même critère que le graphe ; test au lot 4 avec OD13 |
+
+- Bilan de la revue : aucun bloquant ; traitements de RD3, RD5, RD6 et RD7 vérifiés ; un trait par relation montrée vérifié à la main sur ce dépôt (OD13 reporté au lot 4) ; RD9 à corriger (choix de Didier).

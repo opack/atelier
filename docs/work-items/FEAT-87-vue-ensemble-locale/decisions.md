@@ -81,3 +81,8 @@ Une décision qui s'impose aux chantiers suivants (portée projet) devient un AD
 - OD11 (traits qui passent sous d'autres nœuds : sur ce dépôt, « FEAT-87 a pour parent EPIC-73 » passe sous FEAT-86) : phrase sous le SVG qui renvoie à la liste texte, qui fait foi, et `aria-describedby` du SVG vers la liste. Écarté : réduire les croisements (hors périmètre, § Hors périmètre de la spec) ; la mise en page devient une suite du bilan.
 - OD12 (traits sans sens, ambigus pour `origin` et `replaces` sur un même rang) : corrigé, flèche `marker-end`, trait arrêté au bord du nœud cible.
 - OD13 (aucun test ne compte les traits du SVG ni leurs styles) : reporté au lot 4, sans rouvrir les tests figés pour ça.
+
+## 2026-12-09 : tranche 3, revue 1 (RD9)
+- Contexte : la liste texte des relations, qui fait foi, ne signalait pas une cible introuvable (cas réel : `rel_parent` mal recopié dans un en-tête).
+- Conséquence : « (introuvable) » après la cible dans la liste, même critère que le nœud du graphe. Choix de Didier.
+- Écarté : rouvrir les tests figés pour ce seul point ; son test s'ajoute au lot 4, avec celui d'OD13.
