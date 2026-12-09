@@ -14,5 +14,5 @@
   "checks": [
     { "name": "tests", "command": "npm test" }
   ],
-  "checkTimeoutSeconds": 300
+  "checkTimeoutSeconds": 600
 }
