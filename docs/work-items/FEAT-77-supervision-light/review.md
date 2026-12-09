@@ -102,3 +102,24 @@ Idée pour la tranche 3 : la skill `review` doit lire `reviewCount: 0` avec `val
   - Les renvois aux comportements de `write-tests` et `build` en `light` n'existent qu'à la tranche 4 ; y écrire la règle de l'écart au plan sans la doubler.
   - La forme d'une ligne sous `- Informations :` n'est pas fixée, sans risque pour le parseur.
 - Bilan de la revue : quatre points à discuter, tous corrigés avec l'accord de Didier.
+
+## Revue 2 : tranche 3 : 2026-12-09
+- Commit revu : a0978ba
+- Base : c9bca90
+- Corrections depuis la revue 1 : abd222f (skill et reviewer), 2ef2790 (plan et décisions)
+
+### Bloquant
+| Point | Fichier | Traitement |
+|---|---|---|
+| Aucun | | |
+
+### À discuter
+| Point | Fichier | Traitement |
+|---|---|---|
+| RD12. Revue d'ensemble d'un EPIC à configuration invalide : arrêt seulement à la validation | `plugins/atelier/skills/review/SKILL.md` | corrigé (26a40eb, option b choisie par Didier, sans revue 3) |
+| RD13. Correction directe en `light` : présentation complète au §2, une ligne au §3 | `plugins/atelier/skills/review/SKILL.md` | corrigé (26a40eb) |
+
+- Informations :
+  - Au §5, seul le texte de `validationReason` distingue « reprendre » de « s'arrêter » pour une validation vide ; un code de cas dans le JSON le réglerait si besoin.
+  - « Ne remonte que des bloquants et des décisions » figure deux fois au §2 depuis RD9, sans contradiction.
+- Bilan de la revue : RD8 à RD11 réglés sans régression ; RD12 et RD13, causés par les corrections, corrigés avec l'accord de Didier, sans troisième revue (son choix).
