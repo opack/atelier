@@ -12,7 +12,7 @@ signed_at: 2026-12-08
 rel_parent: EPIC-73
 rel_depends_on: FEAT-86
 slice_tdd: yes
-tests_commit: 46b352e
+tests_commit: 
 slice: 4
 slice_base: 75bbd9ab51e6149d59b3d5068234d30197a7a9fa
 ---
@@ -166,3 +166,4 @@ Dépôts de fixture : chantiers dans l'arbre courant, sur une branche locale et 
   - AC-2 : `awaitingDelivery` pour le `done` de l'arbre courant (`false`) et celui de sa seule branche (`true`).
   - AC-5 : mention et compte dans le bloc des clos.
 - 2026-12-09 : tests regelés : d609b17
+- 2026-12-09 : tests rouverts (gel quitté : 46b352e) : embeddedModel rend le texte du JSON embarqué, pas l'objet : JSON.parse manquant dans overview-html et overview-companion
