@@ -12,7 +12,7 @@ signed_at: 2026-12-08
 rel_parent: EPIC-73
 rel_depends_on: FEAT-86
 slice_tdd: yes
-tests_commit: 
+tests_commit: d609b17
 slice: 1
 ---
 
@@ -164,3 +164,4 @@ Dépôts de fixture : chantiers dans l'arbre courant, sur une branche locale et 
   - §2, Chantiers et Chantiers du modèle, exemple du modèle : clé `awaitingDelivery`, mention et compte dans le bloc des clos.
   - AC-2 : `awaitingDelivery` pour le `done` de l'arbre courant (`false`) et celui de sa seule branche (`true`).
   - AC-5 : mention et compte dans le bloc des clos.
+- 2026-12-09 : tests regelés : d609b17
