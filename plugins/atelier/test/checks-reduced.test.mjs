@@ -258,3 +258,45 @@ describe('file names never interpreted by the shell', () => {
     assert.equal(existsSync(join(directory, 'canary')), false, 'aucun nom exécuté par le shell')
   })
 })
+
+describe('the list goes to reduced commands only', () => {
+  // A list left in the environment by a parent process (another project, another turn).
+  function inherited() {
+    const listFile = join(temporaryDirectory('atelier-feat98-inherited-'), 'list')
+    writeFileSync(listFile, 'src/ailleurs.mjs\n')
+    return { ...process.env, ATELIER_CHANGED_FILES: listFile }
+  }
+
+  function runWith(directory, env, ...cliArguments) {
+    const result = spawnSync(process.execPath, [atelierBin, ...cliArguments], {
+      cwd: directory,
+      encoding: 'utf8',
+      input: JSON.stringify({ cwd: directory }),
+      env: { ...env, CLAUDE_PROJECT_DIR: directory },
+    })
+    return { status: result.status, output: `${result.stdout ?? ''}${result.stderr ?? ''}` }
+  }
+
+  it('dans un plan mixte, le contrôle lancé au complet ne reçoit pas la liste, même héritée de l’environnement [FEAT-98 AC-1]', () => {
+    const { directory, probe } = reducedRepository({ checks: { lint: { reduced: true }, tests: {} } })
+    greenBase(directory, probe)
+    write(directory, 'src/keep.mjs', 'export const keep = 2\n')
+    const { status, output } = runWith(directory, inherited(), 'hook-gate')
+    assert.equal(status, 0, output)
+    assert.deepEqual(probe.runs().slice(-2), ['lint:reduced', 'tests:full'])
+    assert.equal(path.resolve(probe.env('lint')), path.resolve(directory, '.atelier', 'changed-files'))
+    assert.deepEqual(probe.list('lint'), ['src/keep.mjs'])
+    assert.equal(probe.env('tests'), null, 'aucune liste pour une commande complète')
+  })
+
+  for (const command of [['hook-gate'], ['checks']]) {
+    it(`${command.join(' ')} au niveau complet ne transmet pas une liste héritée de l’environnement [FEAT-98 AC-4]`, () => {
+      const { directory, probe } = reducedRepository()
+      write(directory, 'src/keep.mjs', 'export const keep = 2\n')
+      const { status, output } = runWith(directory, inherited(), ...command)
+      assert.equal(status, 0, output)
+      assert.deepEqual(probe.runs(), ['tests:full'])
+      assert.equal(probe.env('tests'), null, 'aucune liste pour une commande complète')
+    })
+  }
+})
