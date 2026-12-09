@@ -13,7 +13,7 @@ rel_parent: EPIC-68
 rel_depends_on: FEAT-74, TEC-95
 rel_origin: FEAT-74/F3
 slice_tdd: yes
-tests_commit: 
+tests_commit: 6c3a73c
 slice: 1
 ---
 
@@ -104,3 +104,4 @@ Questions si manquant : qui peut lire / écrire quoi, et où l'autorisation est-
 - 2026-12-09 : tests rouverts (gel quitté : 8dbd1c8) : revue 1 tranche 1 : RB1 (une spec valide garde son niveau avec une configuration invalide, ADR 0019) et RD1 (titre non reconnu quand la portée n'a aucune revue reconnue)
 - 2026-12-09 : tests regelés : 067591f
 - 2026-12-09 : tests rouverts (gel quitté : 067591f) : nom du describe ajouté pour RB1 RD1 portant l'identifiant du chantier (REF-29 AC-4)
+- 2026-12-09 : tests regelés : 6c3a73c
