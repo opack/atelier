@@ -1,4 +1,5 @@
 import assert from 'node:assert/strict'
+import { execFileSync } from 'node:child_process'
 import { mkdirSync, rmSync, writeFileSync } from 'node:fs'
 import { dirname, join } from 'node:path'
 import { describe, it } from 'node:test'
@@ -252,5 +253,52 @@ describe('content of a branch synchronized with the reference', () => {
     commitAll(directory, 'chore: encore un autre chantier', { 'src/b.txt': 'b3\n' })
     const merged = mergeInto(directory, branch, 'squash')
     assert.deepEqual(deliveryOf(directory, branch, merged).differingFiles, [])
+  })
+})
+
+describe('content of a branch whose own merge commit changes files', () => {
+  it('commit de fusion de la branche de référence dans la branche, après la fusion, qui modifie un fichier touché par aucun autre commit de la branche : nommé [FEAT-100 AC-3]', () => {
+    const { directory, branch } = repositoryWithBranch()
+    const merged = mergeInto(directory, branch, 'squash')
+    git(directory, 'switch', '-q', branch)
+    git(directory, 'merge', '--no-ff', '--no-commit', '-q', 'main')
+    commitAll(directory, 'Merge main', { 'src/b.txt': 'b2\n' })
+    git(directory, 'switch', '-q', 'main')
+    assert.deepEqual(deliveryOf(directory, branch, merged).differingFiles, ['src/b.txt'])
+  })
+})
+
+// Commit on `branch` whose tree is the tip's tree plus root entries `[{ mode, type, id, name }]`,
+// written with plumbing only: names that no file system of the CI accepts never reach the disk.
+function commitTreeEntries(directory, branch, entries) {
+  const tip = git(directory, 'rev-parse', `refs/heads/${branch}`).trim()
+  const listed = git(directory, 'ls-tree', '-z', tip).split('\0').filter(Boolean)
+  const added = entries.map(({ mode, type, id, name }) => `${mode} ${type} ${id}\t${name}`)
+  const tree = execFileSync('git', ['mktree', '-z'], { cwd: directory, encoding: 'utf8', input: `${[...listed, ...added].join('\0')}\0` }).trim()
+  const next = git(directory, 'commit-tree', tree, '-p', tip, '-m', 'feat: après la fusion').trim()
+  git(directory, 'update-ref', `refs/heads/${branch}`, next)
+}
+
+describe('content of a branch with paths that cat-file cannot read', () => {
+  const unreadable = [
+    ['un chemin qui contient un saut de ligne', 'new\nline.txt'],
+    ['un chemin qui finit par un retour chariot', 'cr.txt\r'],
+  ]
+  for (const [change, name] of unreadable) {
+    it(`commit postérieur à la fusion qui ajoute ${change} : nommé, jamais jugé identique [FEAT-100 AC-3]`, () => {
+      const { directory, branch } = repositoryWithBranch()
+      const merged = mergeInto(directory, branch, 'squash')
+      const blob = execFileSync('git', ['hash-object', '-w', '--stdin'], { cwd: directory, encoding: 'utf8', input: 'x\n' }).trim()
+      commitTreeEntries(directory, branch, [{ mode: '100644', type: 'blob', id: blob, name }])
+      assert.deepEqual(deliveryOf(directory, branch, merged).differingFiles, [name])
+    })
+  }
+
+  // The commit of a submodule lives in its own repository, never in this one.
+  it('commit postérieur à la fusion qui ajoute un sous-module : nommé, jamais jugé identique [FEAT-100 AC-3]', () => {
+    const { directory, branch } = repositoryWithBranch()
+    const merged = mergeInto(directory, branch, 'squash')
+    commitTreeEntries(directory, branch, [{ mode: '160000', type: 'commit', id: '1'.repeat(40), name: 'sub' }])
+    assert.deepEqual(deliveryOf(directory, branch, merged).differingFiles, ['sub'])
   })
 })
