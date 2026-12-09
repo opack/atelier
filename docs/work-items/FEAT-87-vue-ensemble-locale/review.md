@@ -23,3 +23,20 @@ Traitement d'un point, la cellule commence par l'un de ces mots-clés : corrigé
 | RD4. Export `PLAN_OF_FOUR` inutilisé | `plugins/atelier/test/helpers-overview.mjs` | corrigé (9c09e46) |
 
 - Bilan de la revue : un bloquant (règle de clôture contraire à l'ADR 0025) et quatre points à discuter, traités ; revue 2 à lancer.
+
+## Revue 2 : tranche 1 : 2026-12-09
+- Commit revu : 6fca976
+- Base : 50ed6a8
+- Corrections depuis la revue 1 : 3118967, 9c09e46, d609b17, 8e2cba3
+
+### Bloquant
+| Point | Fichier | Traitement |
+|---|---|---|
+| Aucun | | |
+
+### À discuter
+| Point | Fichier | Traitement |
+|---|---|---|
+| RD5. Les tests d'`awaitingDelivery` ne distinguent pas la branche de référence de l'emplacement ; cas `done` sur la branche courante non fusionnée, `abandoned` et sans branche de référence non testés | `plugins/atelier/test/overview-command.test.mjs` | reporté (tranche 3) : avec RD3, sur un index en mémoire |
+
+- Bilan de la revue : aucun bloquant ; RB1 et RD1-RD4 réglés ; RD5 reporté en tranche 3 avec RD3.
