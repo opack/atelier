@@ -10,6 +10,7 @@ signed_by: Opack
 signed_at: 2026-12-08
 rel_parent: EPIC-73
 rel_depends_on: FEAT-86
+slice_tdd: yes
 ---
 
 # FEAT-100 Nettoyer les branches locales des chantiers terminés
@@ -86,11 +87,11 @@ Chaque étape reste faisable à la main.
 
 - Logique pure : `lib/branches.mjs` (verdict et raison à partir de faits fournis) ; lectures git et suppression : `lib/cli/branches.mjs` ; commande dans `lib/cli.mjs` ; type `types/branches.d.ts` ; skill `skills/branches/` ; page de référence du site.
 - Primitive « commit de fusion d'un chantier » (§2) : créée ici, réutilisée par FEAT-90 (lot 5 de l'EPIC-73), qui ne la crée plus.
-- Reprise de FEAT-86 (lot 1 de l'EPIC-73, d'où `rel_depends_on`) : la projection de l'index des chantiers sur une ref, pour lire le statut sur la branche de référence sans recoder cette lecture ; et son ADR qui précise l'ADR 0001, dont la borne de coût de l'AC-12 (une comparaison par ref nommée par un chantier `done`) rend la comparaison de contenu conforme à l'ADR 0001 (SD7).
+- Reprise de FEAT-86 (lot 1 de l'EPIC-73, d'où `rel_depends_on`) : la projection de l'index des chantiers sur une ref, pour lire le statut sur la branche de référence sans recoder cette lecture ; et son ADR 0025, qui remplace l'ADR 0001 et dont la borne de coût (au plus un appel git par ref rattachée à un chantier `done`) rend la comparaison de contenu conforme (SD7).
 - Lectures réutilisées : `workItemIndex` (chantiers de chaque ref, `branch:`), `defaultBaseRef`, `defaultBranchName`, `branchNameIdentifiers`, `catFileBatch`.
 - Worktrees : `git worktree list --porcelain` (branche extraite, `prunable`).
 - Termes des documents via `VOCABULARY`, noms via `FIXED_NAMES`, textes en français, identifiants en anglais.
-- **Amendement de l'EPIC-73**, à faire sur sa branche avant la fusion de FEAT-100 (vérifié à la revue de FEAT-100, AC-18) : « Hors périmètre » (la suppression d'une branche sur demande explicite n'en fait plus partie) ; AC-12 (il renvoie à la règle de FEAT-100, qui juge aussi les branches sans chantier et lit le chantier dans le nom de branche) ; plan (FEAT-100 avant les lots 5 et 6 ; FEAT-91 dépend de FEAT-100 et n'affiche que son verdict ; la primitive de fusion vient de FEAT-100) (SD6).
+- **Amendement de l'EPIC-73**, à faire sur sa branche avant la fusion de FEAT-100 (vérifié à la revue de FEAT-100, AC-18) : « Hors périmètre » (la suppression d'une branche sur demande explicite n'en fait plus partie) ; AC-12 (il renvoie à la règle de FEAT-100, qui juge aussi les branches sans chantier et lit le chantier dans le nom de branche) ; écart au plan, noté dans le `decisions.md` de l'EPIC, dont le plan reste tel quel (FEAT-100 avant les lots 5 et 6 ; FEAT-91 dépend de FEAT-100 et n'affiche que son verdict ; la primitive de fusion vient de FEAT-100) (SD6).
 - Montée de version mineure avant fusion (nouvelle commande).
 
 ## 4. Questions ouvertes
@@ -120,7 +121,7 @@ Questions si manquant : chaque critère peut-il devenir un test, ou se vérifier
 - [ ] AC-15 : Étant donné le skill `/atelier:branches`, quand l'utilisateur le lance, alors il propose `git fetch --prune <remote>` avec le remote rendu par `atelier branches --json` (aucun fetch s'il est `null`) et, si la commande signale des worktrees `prunable`, `git worktree prune`, sans déduire lui-même ces valeurs de git, montre la liste avec la commande qui supprime chaque branche supprimable à la main, et ne lance `atelier branches --delete` qu'après confirmation explicite, avec exactement les noms confirmés ; sa confirmation ne couvre que les supprimables, une branche supprimable à la main n'étant supprimée que nommée par l'utilisateur. Vérifié par relecture du skill à la revue.
 - [ ] AC-16 : Étant donné une branche dont le chantier est `abandoned` sur la branche de référence, quand la commande la juge, alors elle est supprimable à la main, raison « chantier abandonné » ; `atelier branches --delete` ne la supprime pas, `atelier branches --delete <cette branche>` la supprime.
 - [ ] AC-17 : Étant donné une branche dont le chantier est `done` sur la branche de référence mais dont le commit de fusion ou la base commune est introuvable (historique superficiel), quand la commande la juge, alors elle est gardée avec une raison qui le dit, sans erreur. Étant donné une branche au chantier ambigu (deux `branch:` la nomment, ou son nom porte deux identifiants de chantier), elle est gardée, chantiers candidats nommés. Étant donné un chantier dont le dossier a été renommé après la fusion, le commit de fusion est trouvé par l'identifiant.
-- [ ] AC-18 : Étant donné la revue de FEAT-100, quand elle valide la fusion, alors l'amendement de l'EPIC-73 décrit au §3 (hors périmètre, AC-12, plan) est signé sur la branche de l'EPIC. Vérifié à la revue.
+- [ ] AC-18 : Étant donné la revue de FEAT-100, quand elle valide la fusion, alors l'amendement de l'EPIC-73 décrit au §3 (hors périmètre, AC-12) est signé sur la branche de l'EPIC et l'écart au plan est noté dans son `decisions.md`. Vérifié à la revue.
 - [ ] AC-19 : Étant donné un `git branch -d` ou `-D` refusé par git pendant `--delete`, quand la commande s'exécute, alors les autres branches sont traitées, l'erreur de git est rapportée pour la branche refusée et la commande sort en code 1.
 
 ## 6. Non-fonctionnel
@@ -146,3 +147,4 @@ Dépôts de fixture pour : fusion par squash, par commit de fusion, par rebase ;
 ## Amendements
 <!-- Après signature : une entrée datée par modification de la spec (date, quoi, pourquoi). -->
 - 2026-12-09 : le remote à récupérer et les worktrees `prunable` sont rendus par `atelier branches --json` (AC-12) et le skill s'en sert au lieu de les déduire de git (§2, AC-15), pour se conformer à l'ADR 0026, accepté après la signature, qui interdit à un skill de déduire une valeur de git.
+- 2026-12-09 : le §3 cite l'ADR 0025, qui remplace l'ADR 0001 ; l'AC-18 vise l'écart au plan noté dans le `decisions.md` de l'EPIC-73, et non une modification de son plan, qu'un EPIC ne modifie pas après coup. Signalé par le planner à la conception.
