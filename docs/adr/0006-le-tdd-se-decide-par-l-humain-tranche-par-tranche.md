@@ -4,6 +4,7 @@
 - Décision prise le : 2026-11-25
 - Statut : acceptée
 - Chantiers d'origine : TEC-1, FEAT-7, FIX-20
+- Portée modifiée par : 0019 (FEAT-74) : le TDD se décide toujours par l'humain, tranche par tranche, mais la relecture des tests avant leur gel dépend désormais du niveau de supervision : humaine en `full`, confiée à un relecteur de tests en `light` et `minimal`
 
 ## Contexte
 Écrire les tests d'abord protège la logique métier et coûte plus qu'il ne rapporte sur une page du site, une montée de version ou une configuration. Les consignes en prose (« n'écris pas d'implémentation », « ne touche pas aux tests ») se perdent ; un agent qui fait passer des tests en les modifiant défait le TDD sans bruit.
@@ -25,5 +26,5 @@ La règle a pris sa forme en trois temps : TEC-1 (2026-11-13) fait du TDD une d�
 ## Conséquences
 - Les tests figés sont une preuve : l'implémentation ne peut pas les adapter à son code sans que ça se voie.
 - Coût : une question de plus à l'ouverture de chaque chantier, et une ligne de plus par tranche dans le plan.
-- Coût : corriger un test faux demande une réouverture, un nouveau gel et parfois une nouvelle relecture.
+- Coût : corriger un test faux demande une réouverture, un nouveau gel et parfois une nouvelle relecture (par l'humain en `full`, par le relecteur de tests en `light` et `minimal` : ADR 0019).
 - Limite : une implémentation codée en dur passe les tests ; seuls `overfit-checker` et la revue peuvent la repérer.

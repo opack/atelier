@@ -1,6 +1,8 @@
 // Command-line entry point of atelier, used by the skills (through `atelier <command>`)
 // and by the hooks. Every user-facing message is in French, like the rest of the method.
 
+import { FIXED_NAMES } from './common.mjs'
+import { commandAdr } from './cli/adr.mjs'
 import { commandAgentSettings } from './cli/agent-settings.mjs'
 import { commandChecks } from './cli/checks.mjs'
 import { commandCompanion } from './cli/companion.mjs'
@@ -23,7 +25,8 @@ import { hookGate } from './cli/stop-hook.mjs'
 import { commandFreezeTests, commandReopenTests, commandSetTdd, commandTestsChanged } from './cli/tdd.mjs'
 import { commandBypass, hookGuard } from './cli/write-guard.mjs'
 
-const commands = {
+export const commands = {
+  [FIXED_NAMES.adr]: commandAdr,
   'next-id': commandNextId,
   conventions: commandConventions,
   'check-commits': commandCheckCommits,

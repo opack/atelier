@@ -1,8 +1,8 @@
 # 0001. Le statut d'un chantier se juge dans l'arbre courant, ses liens dans toutes les branches
 
 - Date : 2026-11-21
-- Statut : acceptée
 - Chantier d'origine : FEAT-4
+- Remplacée par : 0025
 
 ## Contexte
 Chaque chantier vit sur sa branche jusqu'à sa fusion : sa spec, donc son statut et ses relations (`rel_*`), peut différer d'une branche à l'autre. Tout ce qui raisonne sur plusieurs chantiers (clôture d'un EPIC, dépendances, `status`, et demain un index Notion ou une vue d'ensemble) doit dire quelle version fait foi. Lire seulement l'arbre courant ignore les chantiers pas encore fusionnés ; lire seulement les branches laisse croire livré ce qui ne l'est pas dans la branche où l'on est.

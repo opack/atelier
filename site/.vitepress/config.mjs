@@ -51,6 +51,7 @@ export default defineConfig({
           { text: 'Le chantier', link: '/fondations/chantier' },
           { text: 'Types de chantier', link: '/fondations/types' },
           { text: 'La trace : dossier de chantier', link: '/fondations/trace' },
+          { text: 'La supervision', link: '/fondations/supervision' },
         ],
       },
       {
