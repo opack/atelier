@@ -126,3 +126,20 @@ Traitement d'un point, la cellule commence par l'un de ces mots-clés : corrigé
 | RD11. Exemple go : sans paquet retenu, `xargs go test` teste le dossier courant et échoue (régression de RD8) | site/guide/commande-reduite.md:169 | corrigé (02a9bca) |
 
 - Bilan de la revue : RD8, RD9 et RD10 réglés ; RD11 corrigé (liste en variable, sortie 0 si vide), essayé sur un module jetable (paquet sans tests touché : sortie 0 ; module et aide de test touchés : les bons paquets relancés). Idée intégrée au même commit : `nx.json` et `project.json` dans `SHARED` pour l'exemple nx.
+
+## Revue 3 : tranche 5 : 2026-12-09
+- Commit revu : 8f9fa26
+- Base : e77213c
+- Corrections depuis la revue 2 : 02a9bca (RD11), 8f9fa26
+
+### Bloquant
+| Point | Fichier | Traitement |
+|---|---|---|
+| Aucun | | |
+
+### À discuter
+| Point | Fichier | Traitement |
+|---|---|---|
+| RD12. Exemple go : un paquet touché sans tests ni dépendant n'est plus compilé, faux vert (régression de RD11) | site/guide/commande-reduite.md:172 | corrigé (2fadcb6) |
+
+- Bilan de la revue : RD11 réglé sur le dossier courant, mais `exit 0` crée RD12 ; corrigé par `exec go test $touched $pkgs`, essayé sur un module jetable (erreur de compilation dans `cmd/` : sortie 1 ; corrigée : 0 ; module touché : compilé, dépendants relancés). Idée intégrée au même commit : seul `nx.json` dans `SHARED`, nx retenant déjà le projet d'un `project.json` modifié.
