@@ -9,6 +9,8 @@ branch: tec/TEC-106-ci-windows-en-trois
 created_at: 2026-12-09
 signed_by: Opack
 signed_at: 2026-12-09
+reviewed_commit: d22593c13b8a96704dfb7bf30780060607228790
+slice: 1
 ---
 
 # TEC-106 Découper la CI Windows en quatre
