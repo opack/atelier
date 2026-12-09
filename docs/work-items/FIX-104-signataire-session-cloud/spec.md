@@ -11,7 +11,7 @@ source:
 signed_by:
 signed_at:
 rel_parent: EPIC-61
-rel_origin: TEC-51/F6
+rel_origin: TEC-51/F6, TEC-95/F11
 ---
 
 # FIX-104 Signataire juste en session cloud
