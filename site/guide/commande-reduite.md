@@ -1,6 +1,6 @@
 # La commande réduite
 
-En fin de tour, atelier lance les contrôles du projet dès que du code a changé. Une **commande réduite** permet de ne vérifier que ce qui découle des fichiers changés, sans attendre toute la suite à chaque tour. La revue et la clôture relancent toujours tout.
+En fin de tour, atelier lance les contrôles du projet dès que du code a changé. Une **commande réduite** permet de ne vérifier que ce qui découle des fichiers changés, sans attendre toute la suite à chaque tour. La revue et la clôture exigent toujours un vert complet.
 
 ## Pourquoi la régler
 
@@ -77,7 +77,7 @@ const changed = changedFiles()
 const fullSuite =
   changed === null ||
   changed.length > 300 || // ligne de commande trop longue sous Windows
-  changed.some((file) => !existsSync(file)) || // fichier supprimé : jest ne retrouve plus ses tests
+  changed.some((file) => !existsSync(file)) || // fichier supprimé ou renommé : jest ne retrouve plus ses tests
   changed.some((file) => SHARED.some((shared) => file === shared || file.startsWith(shared)))
 const args = fullSuite ? [] : ['--findRelatedTests', '--passWithNoTests', ...changed]
 // Sans shell : les noms de fichiers arrivent intacts à jest.
@@ -92,7 +92,7 @@ Le script doit rendre le code de sortie du lanceur : 0 si tout passe, autre chos
 - **Une fin de tour plus rapide** : seuls les tests choisis par votre commande tournent.
 - **Une liste limitée à ce qui a changé depuis le dernier vert**, réduit ou complet. Après un vert réduit, la liste du tour suivant part de cet état, pas du dernier vert complet.
 - **Un vert réduit ne vaut que pour la fin de tour.** `atelier checks` (que lance la revue), `close-check` et `set-status done` ne réutilisent qu’un vert complet : sur un état vert au niveau réduit, ils lancent les commandes complètes. Seuls eux, et la fin de tour quand elle a tout lancé au niveau complet, enregistrent un vert complet.
-- **Le rattrapage se fait à la revue et à la clôture**, qui relancent tout. Un test que votre commande n’a pas choisi n’est vu qu’à ce moment-là.
+- **Le rattrapage se fait à la revue et à la clôture**, qui exigent un vert complet. Un test que votre commande n’a pas choisi n’est vu qu’à ce moment-là.
 
 ## Le risque d’une commande trop étroite
 
@@ -121,7 +121,7 @@ jest --findRelatedTests --passWithNoTests src/a.js src/b.js
 
 ### vitest
 
-`vitest related` fait de même (il suit les imports statiques, pas les imports dynamiques). Ajoutez `--run`, sinon vitest peut rester en mode surveillance :
+`vitest related` fait de même (il suit les imports, y compris `import('./x.js')` quand le chemin est écrit en toutes lettres, mais pas un import dont le chemin est calculé, comme `import(chemin)`). Ajoutez `--run`, sinon vitest peut rester en mode surveillance :
 
 ```sh
 vitest related --run --passWithNoTests src/a.ts src/b.ts
