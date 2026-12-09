@@ -78,3 +78,9 @@ Une décision qui s'impose aux chantiers suivants (portée projet) devient un AD
 - Informations : une ligne `- Informations :` sous les tableaux de chaque revue du template `review.md`, en texte libre, qu'aucun code ne lit (seules les lignes de tableau `RB`/`RD` sont lues) ; choix de Didier.
 - Écarté : du texte libre sans emplacement, parce que chaque revue les placerait ailleurs.
 - Validation en `full` : présentée avec options (valider, reprendre un point nommé), recommandation et conséquence, lecture littérale d'AC-10 ; choix de Didier.
+
+## 2026-12-09 : RD9 de la revue 1 de la tranche 3, règle de relance portée aussi par le reviewer
+- Contexte : la skill `review` dit qu'une relance ne remonte que des bloquants et des décisions (AC-8), mais `agents/reviewer.md` acceptait en relance un point causé par une correction « quelle que soit sa gravité », classé éventuellement en correction directe de fond ; en `light`, l'IA aurait pu valider une correction que personne n'a relue.
+- Choix de Didier : options (a) + (b) ; la skill rappelle la règle au reviewer en relance et borne les « corrections non relues » à celles des bloquants et des décisions, et `reviewer.md` porte lui-même la règle (une correction directe n'est admise en relance que pour la forme), pour valoir aussi hors de la skill.
+- Écart au plan : `agents/reviewer.md`, fichier de la tranche 2, est modifié en tranche 3 (abd222f) ; plan mis à jour.
+- Écarté : (c) ne rien faire, parce qu'une correction de fond pouvait passer en validation par l'IA sans relecture.
