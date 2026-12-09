@@ -7,31 +7,33 @@ import { workItemIdFromDirectoryName } from './identifiers.mjs'
 // Commits printed by `git log -z --raw --no-renames --no-abbrev` with the format `%x01%H %P`, newest
 // first: [{ hash, parents, changes: [{ status, blob, modes, path }] }]. `blob` is the one after
 // the change (all zeros for a deletion; for a combined merge, those of the result); `modes` are all the
-// modes of the change (the source ones then the arrival one), so that a deleted submodule is known. A change is a token
-// starting with `:` followed by its path; the separator between the header and the changes differs
-// between a simple commit (`\0\n`) and a merge commit (`\0\0`), so any other token is skipped.
+// modes of the change (the source ones then the arrival one), so that a deleted submodule is known.
+// The output is read by position over its NUL-separated tokens: a header token starts with `\x01`
+// (`%H %P`) and opens a commit, a change token starts with `:` and is followed by its path token, any
+// other token (empty) is skipped. Git puts a line break before the first change of a simple commit; it
+// is removed from the header and change tokens only, never from a path, which is taken as it is (it may
+// contain `\x01`, `:` or a line break).
 export function parseHistory(output) {
-  return output.split('\x01').slice(1).map((chunk) => {
-    const [header, ...rest] = chunk.split('\0')
-    const [hash, ...parents] = header.trim().split(' ')
-    const tokens = rest.map((token) => token.replace(/^\n/, ''))
-    const changes = []
-    for (let index = 0; index < tokens.length; index += 1) {
-      if (!tokens[index].startsWith(':')) {
-        continue
-      }
+  const tokens = output.split('\0')
+  const commits = []
+  for (let index = 0; index < tokens.length; index += 1) {
+    const token = tokens[index].replace(/^\n/, '')
+    if (token.startsWith('\x01')) {
+      const [hash, ...parents] = token.slice(1).trim().split(' ')
+      commits.push({ hash, parents, changes: [] })
+    } else if (token.startsWith(':') && commits.length) {
       // `:m m sha sha S` (one parent) or `::m m m sha sha sha SS` (combined merge): one source mode per
       // parent, the result mode, one blob per parent and the result blob, then the status.
-      const colons = tokens[index].match(/^:+/)[0].length
-      const fields = tokens[index].slice(colons).split(' ')
+      const colons = token.match(/^:+/)[0].length
+      const fields = token.slice(colons).split(' ')
       const path = tokens[index + 1]
       index += 1
       if (path) {
-        changes.push({ status: fields.at(-1), blob: fields.at(-2), modes: fields.slice(0, colons + 1), path })
+        commits.at(-1).changes.push({ status: fields.at(-1), blob: fields.at(-2), modes: fields.slice(0, colons + 1), path })
       }
     }
-    return { hash, parents, changes }
-  })
+  }
+  return commits
 }
 
 // Identifier of the work item whose `spec.md` the path is (`docs/work-items/FEAT-1-x/spec.md`,
@@ -77,9 +79,10 @@ export function findMergeCommits({ commits, ids, doneBlobs, shallow, workItemsDi
   return found
 }
 
-// Merge bases printed by `git rev-parse <a>...<b> …`: for each pair, its two tips then one
-// `^<base>` line per merge base, none when the histories share no commit. First base of each pair,
-// null when there is none.
+// Merge bases printed by `git rev-parse <a>...<b> … <c>^{commit} …`: for each of the `count` pairs, its
+// two tips then one `^<base>` line per merge base (none when the histories share no commit), then the
+// `count` full hashes of the commits. `bases` is the first base of each pair, null when there is none;
+// `commits` the full hashes.
 export function parseMergeBases(output, count) {
   const bases = []
   const lines = output.split('\n').filter(Boolean)
@@ -91,39 +94,26 @@ export function parseMergeBases(output, count) {
     }
     bases.push(found[0] ?? null)
   }
-  return bases
+  return { bases, commits: lines.slice(-count) }
 }
 
-// Paths that `git cat-file --batch-check` cannot be asked about, computed once: a line break would shift
-// the answers and a carriage return is not safe on the line; a submodule (in any mode of a change, even
-// a deletion) has its commit in another repository; a name that is not UTF-8 is read with the
-// replacement character U+FFFD, which is not the name that git knows.
-function unreadablePaths(commits) {
-  const unreadable = new Set()
-  for (const { changes } of commits) {
-    for (const { path, modes } of changes) {
-      if (/[\n\r\uFFFD]/.test(path) || modes.includes('160000')) {
-        unreadable.add(path)
-      }
-    }
-  }
-  return unreadable
+// Paths of the commits of a branch, computed once: `touched` (both paths of a renaming count; sorted,
+// without duplicates), `unreadable` (those that `git cat-file --batch-check` cannot be asked about: a
+// line break would shift the answers and a carriage return is not safe on the line; a submodule, in any
+// mode of a change even a deletion, has its commit in another repository; a name that is not UTF-8 is
+// read with the replacement character U+FFFD, which is not the name that git knows) and `comparable`
+// (touched and readable, whose blob can be compared).
+export function branchPaths(commits) {
+  const changes = commits.flatMap((commit) => commit.changes)
+  const touched = [...new Set(changes.map(({ path }) => path))].sort()
+  const unreadable = new Set(changes.filter(({ path, modes }) => /[\n\r\uFFFD]/.test(path) || modes.includes('160000')).map(({ path }) => path))
+  return { touched, unreadable, comparable: touched.filter((path) => !unreadable.has(path)) }
 }
 
-// Paths touched by the commits (both paths of a renaming count), sorted, without duplicates.
-const touchedPaths = (commits) => [...new Set(commits.flatMap(({ changes }) => changes.map(({ path }) => path)))].sort()
-
-// Paths whose blob can be compared: the touched paths except those that cat-file cannot read.
-export const comparablePaths = (commits) => {
-  const unreadable = unreadablePaths(commits)
-  return touchedPaths(commits).filter((path) => !unreadable.has(path))
-}
-
-// Files touched by the commits of a branch (`commits`, as parseHistory gives them) whose content differs
-// between the last commit of the branch (`branchBlobs`) and the merge commit (`mergeBlobs`): blob of each
-// comparable path (see comparablePaths), null when absent, an absence being a value. A path that cat-file
+// Files touched by the commits of a branch whose content differs between the last commit of the branch
+// (`branchBlobs`) and the merge commit (`mergeBlobs`): blob of each comparable path,
+// null when absent, an absence being a value. `paths` is what branchPaths gives. A path that cat-file
 // cannot read always counts as differing. Sorted, without duplicates.
-export function differingFiles(commits, branchBlobs, mergeBlobs) {
-  const unreadable = unreadablePaths(commits)
-  return touchedPaths(commits).filter((path) => unreadable.has(path) || (branchBlobs.get(path) ?? null) !== (mergeBlobs.get(path) ?? null))
+export function differingFiles({ touched, unreadable }, branchBlobs, mergeBlobs) {
+  return touched.filter((path) => unreadable.has(path) || (branchBlobs.get(path) ?? null) !== (mergeBlobs.get(path) ?? null))
 }

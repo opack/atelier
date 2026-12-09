@@ -1,7 +1,7 @@
 // Git reads of the merge commit of a work item and of the comparison of a branch with it.
 
 import { atelierRootOf } from '../common.mjs'
-import { comparablePaths, differingFiles, findMergeCommits, isDoneSpec, parseHistory, parseMergeBases, specBlobs } from '../merge-commit.mjs'
+import { branchPaths, differingFiles, findMergeCommits, isDoneSpec, parseHistory, parseMergeBases, specBlobs } from '../merge-commit.mjs'
 import { catFileBatch, catFileBatchCheck, gitRaw } from './common.mjs'
 
 // Merge commit of each work item on `reference`: Map id → short hash, null when the work item is not
@@ -43,8 +43,7 @@ export function contentDeliveries(projectRoot, reference, branches) {
     return deliveries
   }
   const revisions = gitRaw(projectRoot, ['rev-parse', ...judged.map(({ name }) => `${reference}...refs/heads/${name}`), ...judged.map(({ commit }) => `${commit}^{commit}`)])
-  const bases = parseMergeBases(revisions, judged.length)
-  const fullHashes = revisions.split('\n').filter(Boolean).slice(-judged.length)
+  const { bases, commits: fullHashes } = parseMergeBases(revisions, judged.length)
   const compared = judged.flatMap(({ name, commit }, index) => {
     if (!bases[index]) {
       return []
@@ -52,16 +51,17 @@ export function contentDeliveries(projectRoot, reference, branches) {
     deliveries.get(name).base = bases[index]
     const log = gitRaw(projectRoot, ['log', '--diff-merges=combined', '--root', '--raw', '--no-renames', '--no-abbrev', '-z', '--format=%x01%H %P', `${reference}..refs/heads/${name}`, '--'])
     const commits = parseHistory(log)
-    return [{ name, full: fullHashes[index], commits, paths: comparablePaths(commits) }]
+    return [{ name, full: fullHashes[index], paths: branchPaths(commits) }]
   })
-  const requests = compared.flatMap(({ name, full, paths }) => paths.flatMap((path) => [`refs/heads/${name}:${path}`, `${full}:${path}`]))
+  const requests = compared.flatMap(({ name, full, paths: { comparable } }) => comparable.flatMap((path) => [`refs/heads/${name}:${path}`, `${full}:${path}`]))
   const found = catFileBatchCheck(projectRoot, requests)
   let offset = 0
-  for (const { name, commits, paths } of compared) {
-    const branchBlobs = new Map(paths.map((path, index) => [path, found[offset + 2 * index]]))
-    const mergeBlobs = new Map(paths.map((path, index) => [path, found[offset + 2 * index + 1]]))
-    offset += 2 * paths.length
-    deliveries.get(name).differingFiles = differingFiles(commits, branchBlobs, mergeBlobs)
+  for (const { name, paths } of compared) {
+    const { comparable } = paths
+    const branchBlobs = new Map(comparable.map((path, index) => [path, found[offset + 2 * index]]))
+    const mergeBlobs = new Map(comparable.map((path, index) => [path, found[offset + 2 * index + 1]]))
+    offset += 2 * comparable.length
+    deliveries.get(name).differingFiles = differingFiles(paths, branchBlobs, mergeBlobs)
   }
   return deliveries
 }
