@@ -146,7 +146,7 @@ const args = fullSuite
 const result = spawnSync(process.execPath, args, { stdio: 'inherit' })
 ```
 
-nx lance alors tous les tests des projets touchés et de ceux qui en dépendent : la sélection est plus large qu’avec jest ou vitest, mais suit le graphe du dépôt.
+nx lance alors tous les tests des projets touchés et de ceux qui en dépendent : la sélection est plus large qu’avec jest ou vitest, mais suit le graphe du dépôt. Dans `SHARED`, remplacez `jest.config.js` par les fichiers de configuration de nx (`nx.json`, et les `project.json` des projets).
 
 ### go test
 
@@ -166,10 +166,12 @@ done < "$list"
 touched=$(grep '\.go$' "$list" | while IFS= read -r file; do go list "./$(dirname "$file")"; done | sort -u | tr '\n' ' ')
 [ -n "$touched" ] || exec go test ./...
 # Les paquets dont les tests dépendent d’un paquet touché, y compris par leurs seuls fichiers _test.go.
-go list -test -f '{{.ImportPath}}{{range .Deps}} {{.}}{{end}}' ./... |
+pkgs=$(go list -test -f '{{.ImportPath}}{{range .Deps}} {{.}}{{end}}' ./... |
   awk -v touched="$touched" 'BEGIN { n = split(touched, t, " "); for (i = 1; i <= n; i++) set[t[i]] = 1 }
-    $1 ~ /\.test$/ { for (i = 2; i <= NF; i++) if ($i in set) { print substr($1, 1, length($1) - 5); next } }' |
-  xargs go test
+    $1 ~ /\.test$/ { for (i = 2; i <= NF; i++) if ($i in set) { print substr($1, 1, length($1) - 5); next } }')
+# Aucun test ne dépend des paquets touchés : rien à lancer.
+[ -n "$pkgs" ] || exit 0
+exec go test $pkgs
 ```
 
 Déclarez-le par exemple sous `scripts/tests-reduits.sh`, avec `"reducedCommand": "sh scripts/tests-reduits.sh"`. Sous Windows, la commande passe par `cmd.exe` : `sh` doit alors être dans le `PATH` (Git Bash, par exemple).
