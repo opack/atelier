@@ -35,17 +35,14 @@ describe('effective TDD of the current slice (slice_tdd)', () => {
       ['tranche non déclarée, tests figés', slicedWorkItem({ slice: '2', slice_base: base, tests_commit: 'abc1234' }), 'implementing'],
       ['tranche non déclarée, sans TDD', slicedWorkItem({ slice: '2', slice_base: base }, { tdd: 'no' }), 'none'],
       ['chantier sans plan', slicedWorkItem({}, { plan: null }), 'writing-tests'],
-      ['modèle legacy', slicedWorkItem({ tests_commit: 'abc1234' }, { plan: null }), 'implementing'],
-      ['modèle legacy sans TDD', slicedWorkItem({ reviewed_commit: base }, { plan: null, tdd: 'no' }), 'none'],
       ['tranche absente du plan', slicedWorkItem({ slice: '5', slice_base: base }), 'writing-tests'],
     ]
     for (const [label, workItem, phase] of cases) {
       assert.equal(testDrivenPhase(workItem), phase, label)
     }
-    assert.equal(sliceState(slicedWorkItem({ tests_commit: 'abc1234' }, { plan: null })).model, 'legacy')
   })
 
-  it('sans slice_tdd, l’enregistrement d’une revue et la clôture restent ceux d’avant [FIX-20 AC-4]', () => {
+  it('sans slice_tdd, l’enregistrement d’une revue et la clôture suivent le tdd du chantier [FIX-20 AC-4]', () => {
     const sliceOne = slicedWorkItem({ slice: '1', tests_commit: 'abc1234' }, { plan: planOf([1, 2]) })
     const update = setReviewedUpdate(sliceOne, base)
     assert.equal(update.values.slice, '2')
@@ -54,8 +51,8 @@ describe('effective TDD of the current slice (slice_tdd)', () => {
     const writing = slicedWorkItem({ slice: '2', slice_base: base })
     const refusal = setReviewedRefusal({ workItem: writing, uncommittedCode: [], specUncommitted: false, changedTests: [] })
     assert.match(refusal, /pas figés/)
-    const legacy = slicedWorkItem({ reviewed_commit: base }, { plan: null })
-    const problems = closeProblems({ workItem: legacy, reviewFacts: reviewed, uncommittedCode: [], checksFailure: null })
+    const withoutPlan = slicedWorkItem({ reviewed_commit: base }, { plan: null })
+    const problems = closeProblems({ workItem: withoutPlan, reviewFacts: reviewed, uncommittedCode: [], checksFailure: null })
     assert.ok(problems.some((problem) => /pas figés/.test(problem)), problems.join('\n'))
   })
 
@@ -150,7 +147,6 @@ describe('slice TDD across transitions and commands', () => {
   it('un chantier repassé en tdd: no après le gel, sans TDD de tranche, n’a plus de tests figés [FIX-20 AC-4]', () => {
     for (const workItem of [
       slicedWorkItem({ slice: '1', tests_commit: 'abc1234' }, { plan: null, tdd: 'no' }),
-      slicedWorkItem({ tests_commit: 'abc1234' }, { plan: null, tdd: 'no' }),
       slicedWorkItem({ slice: '2', slice_base: base, tests_commit: 'abc1234' }, { tdd: 'no' }),
     ]) {
       assert.equal(testDrivenPhase(workItem), 'none', JSON.stringify(workItem.spec.data))
