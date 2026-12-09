@@ -106,3 +106,20 @@ Note du relecteur : citer au bilan l'invariant SD9 comme test ajouté par l'AC-1
 | Aucun | | |
 
 - Bilan de la revue : les 9 tests et 3 `describe` du §3 « À renommer seulement » sont renommés par ce qu'ils vérifient, étiquettes inchangées, aucune autre ligne touchée. Le plan annonce « onze » tests : erreur de compte du plan, le bilan reprend la liste de la spec (9 tests, 3 `describe`).
+
+## Revue 1 : tranche 4 : 2026-12-09
+- Commit revu : f6acb25
+- Base : 3a24160 (slice_base) ; la fusion de `main` d4da241 (TEC-95) n'appartient pas à la tranche, diff relu depuis d4da241
+
+### Bloquant
+| Point | Fichier | Traitement |
+|---|---|---|
+| RB1. Test A oublié au recensement : « les fonctions de déduction … n'existent plus » | plugins/atelier/test/pointer.test.mjs:138 | corrigé (f578ea9) |
+| RB2. Cinq `describe` nommés par l'histoire oubliés au recensement | list-step, review-companion, adr-companion, next-step-companion, pointer (`.test.mjs`) | corrigé (f578ea9) |
+
+### À discuter
+| Point | Fichier | Traitement |
+|---|---|---|
+| Aucun | | |
+
+- Bilan de la revue : retrait de `RETIRED_CRITERION_ID` et réduction du test conformes au §3 ; les quatre renommages décrivent leur corps ; le recensement de l'AC-4 était incomplet (RB1, RB2), complété dans `decisions.md`.
