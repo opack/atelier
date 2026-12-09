@@ -94,6 +94,10 @@ Une décision qui s'impose aux chantiers suivants (portée projet) devient un AD
 - Écarté : un FIX pour qu'un ADR proposé compte comme livré, parce qu'il revient sur une règle voulue par FIX-48 et bloque TEC-96 ; un livrable artificiel hors du dossier.
 - Conséquence : la tranche 1 couvre le relevé, l'ADR 0028 et la règle du remote dans la CLI (AC-1, AC-2, AC-7, TDD oui) ; les tranches 3 à 7 deviennent 2 à 6. La revue 1 de la tranche 1 (documents) est consignée ; la validation de la tranche viendra après le code. Choix de Didier.
 
+## 2026-12-09 : suite pour le bilan, contexte propre après une revue
+- Contexte : après la revue de la tranche 1, Didier demande si la méthode dit quand repartir d'un nouveau fil. Elle le dit après `/atelier:plan` et après `/atelier:write-tests`, pas à la fin de `/atelier:review` (passage à la tranche suivante, à la revue du chantier ou à la clôture).
+- Conséquence : suite à inscrire au bilan de TEC-96 (accord Didier) : la fin de `/atelier:review` conseille de repartir d'un contexte propre, comme `plan` et `write-tests`, et `site/agent/sessions.md` liste les étapes après lesquelles repartir. Hors du périmètre de TEC-96.
+
 ## 2026-12-09 : tests figés d'anciens chantiers complétés pour déclarer leur remote
 - Contexte : écriture des tests de la tranche 1. La règle du remote (ADR 0028) ne lit que les remotes déclarés et n'utilise plus `main` ni `master` en local quand un remote existe. 14 tests figés (FEAT-21 AC-6, FEAT-47 AC-10, FEAT-52 AC-16 et AC-26, FEAT-86 AC-4, FIX-54 AC-6, TEC-95 AC-1 et AC-2) simulaient un remote sans le déclarer (refs `origin/*` écrites à la main) ou déclaraient un remote jamais récupéré (dépôt client du compagnon). Mesuré sur un prototype jetable de la règle.
 - Écarté : assouplir la règle (remotes déduits de `refs/remotes/*`, repli sur le `main` local), parce que c'est l'alternative que l'ADR 0028 rejette, et pour aucun cas réel.
