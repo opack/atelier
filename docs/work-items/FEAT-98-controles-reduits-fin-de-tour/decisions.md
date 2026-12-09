@@ -35,3 +35,12 @@
 - Contexte : `decideStop` filtre la liste par `nonCodePaths` et passe au complet sans base lisible dès la tranche 1, alors que le plan range AC-1 et AC-4 en tranche 2 ; l'arrêt de la série au premier échec (AC-3) est une propriété du lanceur de la CLI, qui ignore encore le plan en tranche 1.
 - Écarté : laisser ce code de la tranche 1 sans test jusqu'à la tranche 2 ; tester l'arrêt au premier échec par un test pur, impossible avec un lanceur unique.
 - Conséquence : deux tests purs étiquetés AC-1 et AC-4 en tranche 1 ; en tranche 2, un test de bout en bout avec deux contrôles factices (le premier échoue, le second ne tourne pas), étiqueté AC-3 (accord de Didier).
+
+## 2026-12-09 : tranche 1, choix de l'implémentation
+- La commande réduite est lancée sans les espaces qui l'entourent (`validReducedCommand` rend le texte nettoyé). Écarté : lancer la valeur brute, sans intérêt.
+- `withGreen(state, tree, level)` vaut `'full'` par défaut. Écarté : un niveau obligatoire, parce que le défaut garde corrects les appelants existants ; `runChecksOnce` le passe quand même explicitement.
+
+## 2026-12-09 : OD1 écarté (retour sur un vert complet sans avancer `lastAnyGreen`)
+- Contexte : quand l'état revient sur `lastGreen`, la fin de tour passe sans noter `lastAnyGreen` ; la liste du tour suivant est alors un sur-ensemble (fichiers déjà vérifiés verts).
+- Écarté : la correction (2 lignes), parce qu'elle demande de rouvrir les tests figés pour un cas rare (modification annulée puis reprise) qui ne coûte que des tests en trop, jamais un contrôle perdu.
+- Conséquence : aucune sur la justesse ; un peu de temps en trop dans ce cas (accord de Didier).
