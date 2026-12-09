@@ -115,8 +115,8 @@ Compagnon, page, coût
 ## 6. Non-fonctionnel
 <!-- Une ligne chacun, ou « N/A » + raison.
 Questions si manquant : qui peut lire / écrire quoi, et où l'autorisation est-elle vérifiée côté serveur ? Quel volume réaliste ? Comment l'utilise-t-on au clavier et au lecteur d'écran ? -->
-- Sécurité / autorisation : identifiants, dossiers, branches et raisons de débrayage viennent de branches que n'importe qui peut pousser, ou de fichiers locaux : échappés par l'utilitaire unique de la page (AC-22) ; le script de page ne lit que le modèle embarqué, jamais le DOM rendu ni le réseau.
-- Performance : coût git constant, au plus deux appels de plus que `atelier list` (AC-23).
+- Sécurité / autorisation : identifiants, dossiers, branches et raisons de débrayage viennent de branches que n'importe qui peut pousser, ou de fichiers locaux : échappés par l'utilitaire unique de la page (AC-21) ; le script de page ne lit que le modèle embarqué, jamais le DOM rendu ni le réseau.
+- Performance : coût git constant, au plus deux appels de plus que `atelier list` (AC-22).
 - Accessibilité : listes HTML sémantiques, nature de l'incohérence écrite en toutes lettres, jamais portée par la seule couleur ; contenu lisible sans JavaScript (AC-13).
 - Données personnelles : aucune adresse mail ; raisons de débrayage montrées telles qu'écrites, page locale seulement (la publication est le lot 8).
 - Compatibilité : section ajoutée au contrat, `schemaVersion` inchangé (ADR 0024) ; chemins de worktrees Windows et Linux ; Node 22 et 24 (CI).
