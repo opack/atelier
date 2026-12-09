@@ -12,7 +12,7 @@ signed_at: 2026-12-08
 rel_parent: EPIC-73
 rel_depends_on: FEAT-86
 slice_tdd: yes
-tests_commit: b9c960c
+tests_commit: 
 slice: 4
 slice_base: 75bbd9ab51e6149d59b3d5068234d30197a7a9fa
 ---
@@ -168,3 +168,4 @@ Dépôts de fixture : chantiers dans l'arbre courant, sur une branche locale et 
 - 2026-12-09 : tests regelés : d609b17
 - 2026-12-09 : tests rouverts (gel quitté : 46b352e) : embeddedModel rend le texte du JSON embarqué, pas l'objet : JSON.parse manquant dans overview-html et overview-companion
 - 2026-12-09 : tests regelés : b9c960c
+- 2026-12-09 : tests rouverts (gel quitté : b9c960c) : RD10 : en compagnon, la page par défaut doit poser l'exclusion git de .atelier/ (cas d'un compagnon sans exclusion préalable)
