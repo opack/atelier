@@ -38,3 +38,21 @@ Traitement d'un point, la cellule commence par l'un de ces mots-clés : corrigé
 
 - Choix de Didier (2026-12-09) : corriger RB1, RD2 et RD3 ; tests rouverts pour RB1 et RD2. Vérification de surapprentissage des corrections : OD7 à OD9 corrigés (5322765), voir decisions.md.
 - Idées du relecteur (sans traitement exigé) : plan (Approche) et en-tête du test figé parlent encore de « base commune » ; le §2 ne dit pas comment un commit de fusion touche un fichier ; liste des chemins calculée deux fois ; commentaire de `mergeCommits` (« 3 appels » au lieu de 2).
+
+## Revue 2 : tranche 2 : 2026-12-09
+- Commit revu : da4b78e
+- Base : c5bb1d4 (slice_base)
+- Corrections depuis la revue 1 : 171cf90, 42f3cb6 (tests), 5322765 (code), e37f8f4 (ADR 0029)
+
+### Bloquant
+| Point | Fichier | Traitement |
+|---|---|---|
+| Aucun | | |
+
+### À discuter
+| Point | Fichier | Traitement |
+|---|---|---|
+| RD4. Un chemin qui commence par un saut de ligne le perd au parsing (`\n` retiré en tête de chaque jeton) et peut être jugé identique ; même défaut pour un chemin qui contient `\x01` | plugins/atelier/lib/merge-commit.mjs:17 | corrigé (3ee355f), tests ajoutés (dcac810) |
+| RD5. Restes des corrections : commentaire « computed once » inexact, découpage des hashs complets dans `lib/cli/` (ADR 0026), utilitaires de test en double | plugins/atelier/lib/merge-commit.mjs:97, plugins/atelier/lib/cli/merge-commit.mjs:47, plugins/atelier/test/merge-commit.test.mjs:273, :307 | corrigé (3ee355f) : commentaire et hashs complets ; utilitaires de test laissés (tests figés, choix de Didier) |
+
+- Choix de Didier (2026-12-09) : corriger RD4 (parseur positionnel, tests rouverts) et RD5 (code seulement, utilitaires de test laissés) ; limite de `--diff-merges=combined` (résolution qui prend la version d'un seul parent) notée dans decisions.md.
