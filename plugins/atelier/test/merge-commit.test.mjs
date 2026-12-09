@@ -233,3 +233,24 @@ describe('content of a branch that goes back after the merge', () => {
     assert.deepEqual(deliveryOf(directory, branch, merged).differingFiles, ['src/a.txt'])
   })
 })
+
+describe('content of a branch synchronized with the reference', () => {
+  it('branche qui a fusionné la branche de référence, retouchée ensuite par celle-ci avant le squash : aucun fichier différent [FEAT-100 AC-2]', () => {
+    const directory = makeRepository('main')
+    commitAll(directory, 'chore: base', BASE_FILES)
+    const branch = 'feat/FEAT-1-x'
+    git(directory, 'switch', '-q', '-c', branch, 'main')
+    writeWorkItem(directory, { id: 'FEAT-1', status: 'signed' })
+    commitAll(directory, 'feat: [FEAT-1] code', CODE)
+    git(directory, 'switch', '-q', 'main')
+    commitAll(directory, 'chore: autre chantier', { 'src/b.txt': 'b2\n' })
+    git(directory, 'switch', '-q', branch)
+    git(directory, 'merge', '--no-ff', '-q', '-m', 'Merge main', 'main')
+    writeWorkItem(directory, { id: 'FEAT-1', status: 'done' })
+    commitAll(directory, 'docs(work-items): [FEAT-1] close')
+    git(directory, 'switch', '-q', 'main')
+    commitAll(directory, 'chore: encore un autre chantier', { 'src/b.txt': 'b3\n' })
+    const merged = mergeInto(directory, branch, 'squash')
+    assert.deepEqual(deliveryOf(directory, branch, merged).differingFiles, [])
+  })
+})
