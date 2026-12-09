@@ -12,6 +12,7 @@ signed_at: 2026-12-09
 rel_parent: EPIC-14
 rel_depends_on: FEAT-52
 rel_origin: TEC-1/F1, FIX-18/F1, FEAT-21/F2, FEAT-52/F1, FEAT-52/F5, FEAT-53/F4
+slice_tdd: yes
 ---
 
 # TEC-64 Essai d'atelier sur un dépôt client
