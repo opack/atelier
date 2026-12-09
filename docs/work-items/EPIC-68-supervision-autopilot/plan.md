@@ -22,7 +22,7 @@ AC-11 est transversal : chaque lot le vérifie sur les skills qu'il modifie, la 
 
 ## Risques et points d'attention
 
-- Relecteur de tests à la place de l'humain dès le niveau par défaut (lot 1), l'affaiblissement le plus fort de l'EPIC : son brief exige, pour chaque AC de la tranche, l'assertion qui le vérifie et ses cas limites, jamais la simple présence d'un test ; dans le doute, il classe le point en décision. À relire ligne à ligne.
+- Relecteur de tests à la place de l'humain en `light` et `minimal` (lot 1 ; le défaut est `full` depuis l'amendement du 2026-12-07), l'affaiblissement le plus fort de l'EPIC : son brief exige, pour chaque AC de la tranche, l'assertion qui le vérifie et ses cas limites, jamais la simple présence d'un test ; dans le doute, il classe le point en décision. À relire ligne à ligne.
 - `set-reviewed` lancé sans « oui » humain en `light` (lot 2) : la condition « aucun point n'attend l'humain » se vérifie dans `review.md` (traitements tous `corrigé` ou `test ajouté`), pas sur une impression de la skill ; `sign` et `close` restent en `disable-model-invocation: true` (ADR 0013).
 - L'autopilot doit distinguer « étape finie » de « l'étape attend l'humain » (lot 3) : comparer `atelier status --json` avant et après chaque skill d'étape (phase, tranche, état de revue, commit des tests) ; il continue si l'état a avancé sur le disque, sinon il s'arrête et présente la sollicitation ; contrat de fin d'étape explicite dans chaque skill en complément.
 - Boucles de relance : le plafond de deux passages (lot 2) est la parade ; le lot 3 l'éprouve en conditions réelles.

@@ -98,8 +98,9 @@ function currentTreeId(projectRoot, config) {
 
 // Identifies the content of the working tree (tracked and untracked files, `.atelier/` excluded),
 // through a separate index kept in `.atelier/` so that the real index is never touched.
-export function workingTreeId(projectRoot) {
-  const env = { ...process.env, GIT_INDEX_FILE: join(projectRoot, '.atelier', 'gate-index') }
+// `indexFile` is the separate index (default: in `.atelier/` of `projectRoot`).
+export function workingTreeId(projectRoot, indexFile = join(projectRoot, '.atelier', 'gate-index')) {
+  const env = { ...process.env, GIT_INDEX_FILE: indexFile }
   // No exclude pathspec: git rejects it when `.atelier/` is ignored, as /atelier:init does.
   // When it is not ignored, `add` stages the gate's own index, which changes under git's feet:
   // `--force` lets `rm` drop it anyway (without it, rm fails and no tree id can be computed).

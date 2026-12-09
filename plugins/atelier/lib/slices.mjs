@@ -136,13 +136,12 @@ export function planSliceCount(planText) {
   return planSlices(planText).reduce((count, slice) => Math.max(count, slice.number), 0)
 }
 
-// A work item may carry `facts` ({ sliceCount, reopened, refreezing }, see versionFacts in
-// work-item-facts.mjs) in place of the texts of its plan and spec. Only sliceState (sliceCount, reopened)
+// A work item may carry `facts` ({ sliceCount, refreezing }, see versionFacts in
+// work-item-facts.mjs) in place of the texts of its plan and spec. Only sliceState (sliceCount)
 // and testDrivenPhase (refreezing) read them; the other rules still need the texts.
 // Where the work item stands in its slices. `model`:
 // 'none'   : SPIKE without TDD, outside the slice cycle;
-// 'legacy' : signed before slices existed (no `slice`, but a freeze, a review or a reopening);
-// 'single' : a single slice (no plan, or a plan with at most one slice): today's cycle;
+// 'single' : a single slice (no plan, or a plan with at most one slice; a work item without `slice` is in slice 1);
 // 'sliced' : several slices; `slice` is the current one (a number, or `'chantier'` for the
 //            review of the whole work item) and `sliceCount` the number of slices of the plan.
 // `slice` and `sliceCount` are null unless the model is 'sliced'.
@@ -153,11 +152,6 @@ export function sliceState(workItem) {
     return flat('none')
   }
   const written = String(data.slice ?? '').trim()
-  if (!written) {
-    if (data.tests_commit || data.reviewed_commit || (workItem?.facts?.reopened ?? hasReopeningEntry(workItem))) {
-      return flat('legacy')
-    }
-  }
   const slice = written === 'chantier' ? 'chantier' : Number(written || 1)
   const sliceCount = workItem?.facts?.sliceCount ?? planSliceCount(workItem?.plan)
   if (sliceCount <= 1 && slice === 1) {
