@@ -11,6 +11,7 @@ signed_by:
 signed_at:
 rel_parent: EPIC-61
 rel_origin: TEC-51/F5
+rel_depends_on: FEAT-98
 ---
 
 # FEAT-103 Signaler une spec signée modifiée sans amendement
