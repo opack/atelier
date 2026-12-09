@@ -64,3 +64,13 @@ Une décision qui dépasse le chantier (choix de lib, convention, architecture) 
 - Contexte : FEAT-91 et l'app de gestion (EPIC-85) jugeront aussi qu'une branche peut disparaître ; revenir au seul statut est tentant sans connaître le squash et les commits posés après la fusion.
 - Écarté : la laisser dans l'AC-12 d'EPIC-73 et la spec de FEAT-100, parce qu'elle s'impose à d'autres chantiers (ADR 0014).
 - Portée : projet, ADR 0029
+
+## 2026-12-09 : tranche 1, chantier lu aussi après un tiret du nom, en majuscules seulement (OD1)
+- Contexte : `branchNameIdentifiers` ne lit un identifiant qu'en début de nom ou après `/`, alors que l'AC-17 veut `feat/FEAT-4-FIX-9-x` ambigu ; une lecture après chaque `-` sans casse faisait de `fix/FIX-30-suite-fix-25` une branche ambiguë et de `feature/JIRA-12-tec-2` un chantier TEC-2.
+- Écarté : modifier `branchNameIdentifiers`, parce que `next-id` et `reserves-id` s'en servent ; lire les morceaux sans casse, pour les faux chantiers ci-dessus.
+- Conséquence : `lib/branches.mjs` lit en plus, après un `-`, les seuls identifiants au type en majuscules (choix de Didier, test ajouté par réouverture).
+
+## 2026-12-09 : tranche 1, points du relecteur de surapprentissage reportés
+- OD2 (refus de `deletionTargets` non testés, code `unknown` hors de la liste vérifiée, nom donné deux fois) : tests en tranche 4.
+- OD3 (la distante est ignorée par le verdict pur : `[gone]` et l'avance non prouvés) : bout en bout en tranche 3.
+- La règle 1 se lit dans l'ordre référence, par défaut, courante ; un statut autre que `done`, `abandoned` ou absent vaut « ouvert » ; le tri compare les noms sans locale.
