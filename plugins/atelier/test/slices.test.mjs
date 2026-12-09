@@ -31,7 +31,7 @@ describe('plan and current slice', () => {
     }
   })
 
-  it('sans champ slice ni trace de l’ancien modèle, la tranche en cours est la 1 [FEAT-7 AC-3]', () => {
+  it('sans champ slice, la tranche en cours est la 1 [FEAT-7 AC-3]', () => {
     assert.deepEqual(sliceState(slicedWorkItem()), { model: 'sliced', slice: 1, sliceCount: 3 })
     const summary = JSON.parse(atelierOk(makeSlicedRepository(), 'status', '--json'))
     assert.equal(summary.workItem.slice, 1)
@@ -43,20 +43,6 @@ describe('plan and current slice', () => {
     const summary = JSON.parse(atelierOk(makeSlicedRepository({ header: { slice: 2 } }), 'status', '--json'))
     assert.equal(summary.workItem.slice, 2)
     assert.equal(summary.workItem.sliceCount, 3)
-  })
-
-  it('un chantier de l’ancien modèle (tests_commit, reviewed_commit, tests rouverts ou regelés) est une tranche unique, quel que soit le plan [FEAT-7 AC-4]', () => {
-    const withAmendment = (entry) => ({ ...slicedWorkItem(), spec: { data: { status: 'signed', type: 'FEAT', tdd: 'yes' }, body: `# x\n\n## Amendements\n- ${entry}\n` } })
-    const legacy = [
-      slicedWorkItem({ tests_commit: 'abc1234' }),
-      slicedWorkItem({ reviewed_commit: 'a'.repeat(40) }, { tdd: 'no' }),
-      withAmendment('2026-11-01 : tests rouverts (gel quitté : abc1234) : oubli'),
-      withAmendment('2026-11-02 : tests regelés : def5678'),
-    ]
-    legacy.forEach((workItem, index) => assert.equal(sliceState(workItem).model, 'legacy', `cas ${index}`))
-    const summary = JSON.parse(atelierOk(makeSlicedRepository({ header: { tests_commit: 'abc1234' } }), 'status', '--json'))
-    assert.equal(summary.workItem.slice, null)
-    assert.equal(summary.workItem.sliceCount, null)
   })
 })
 

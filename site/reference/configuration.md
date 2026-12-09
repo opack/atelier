@@ -16,16 +16,20 @@ Elle s’applique **avant chaque écriture par les outils d’édition** de Clau
 | 2 | **Fichier sensible** (`sensitivePaths`) | Toujours refusé, même en débrayage |
 | 3 | **État d’atelier** : `.atelier/**` | Refusé |
 |   | `.claude/atelier.json` | Création autorisée (c’est ce que fait `/atelier:init`), modification et suppression refusées : la configuration est modifiée par l’humain |
-| 4 | **En-tête de spec** : `status`, `signed_by`, `signed_at`, `done_at`, `tests_commit`, `reviewed_commit`, `branch`, `slice`, `slice_base`, `slice_tdd`, `last_slice` | Ne changent que par la commande `atelier` |
+| 4 | **ADR figé** : fichier d’ADR (`NNNN-<slug>.md`) du dossier des ADR (`adrDir`, sous-dossiers compris, donc accepté ou remplacé) ou d’un `adr/rejected/` de chantier, existant ou non | Refusé, même en débrayage ; le message renvoie à `/atelier:adr` |
+|   | ADR proposé (dans `adr/` du chantier, hors `rejected/`) ; fichier qui n’est pas un ADR (`.gitkeep`) | Règles ordinaires : la suite du tableau s’applique |
+| 5 | **En-tête de spec** : `status`, `signed_by`, `signed_at`, `done_at`, `tests_commit`, `reviewed_commit`, `reviewed_companion_commit`, `branch`, `slice`, `slice_base`, `slice_tdd`, `last_slice` | Ne changent que par la commande `atelier` |
 |   | `tdd` | Libre en brouillon ; ensuite, seulement par `atelier set-tdd`, tracé en amendement |
 |   | `id`, `type` | Figés dès que la spec n’est plus en brouillon |
 |   | Réécriture complète d’une spec non brouillon (`abandoned` compris) | Refusée |
 |   | Corps ou autre champ d’en-tête d’une spec non brouillon | Refusés sans nouvelle entrée datée à la fin de « Amendements » ; entrées existantes intouchables ; une seule section (voir [Amender la spec](../cycle/amendement)) |
 |   | Édition de spec impossible à vérifier, version commitée illisible | Refusée |
-| 5 | **Chemins libres** (`freePaths`) | Autorisés |
-| 6 | **Débrayage actif** sur la branche | Autorisé |
-| 7 | **Sans chantier signé** : branche sans chantier (`main`, HEAD détachée), spec en brouillon, chantier clos (`done` ou `abandoned`) | Refusé. Un chantier clos rebloque le code : il faut en ouvrir un nouveau |
-| 8 | **TDD** (si la tranche en cours est en TDD : `slice_tdd`, sinon `tdd` du chantier) | Phase tests : seuls les fichiers de `testPaths`. Phase implémentation : ces fichiers sont refusés |
+| 6 | **Chemins libres** (`freePaths`) | Autorisés |
+| 7 | **Débrayage actif** sur la branche | Autorisé |
+| 8 | **Sans chantier signé** : branche sans chantier (`main`, HEAD détachée), spec en brouillon, chantier clos (`done` ou `abandoned`) | Refusé. Un chantier clos rebloque le code : il faut en ouvrir un nouveau |
+| 9 | **TDD** (si la tranche en cours est en TDD : `slice_tdd`, sinon `tdd` du chantier) | Phase tests : seuls les fichiers de `testPaths`. Phase implémentation : ces fichiers sont refusés |
+
+Avec un [compagnon](../projet/compagnon#au-quotidien), les fichiers du compagnon suivent les règles 2 à 5 (fichiers sensibles, `.claude/atelier.json` du compagnon, ADR figés, spec) et sont libres sinon. Le registre des compagnons est refusé (en session compagnon seulement, y compris quand le compagnon est inutilisable : voir les [limites](../projet/compagnon#limites)), et la création de `.claude/atelier.json` dans le projet l’est aussi.
 
 Une spec est « non brouillon » dès qu’elle ne l’est plus dans le fichier **ou** dans sa version commitée (`HEAD`). Le corps est comparé à la version commitée : on peut écrire l’entrée d’amendement, puis modifier la spec en plusieurs éditions.
 
@@ -37,17 +41,18 @@ En cas d’erreur (configuration illisible, par exemple), la garde **refuse** pl
 
 Il s’exécute quand l’agent s’apprête à rendre la main.
 
-1. **Phase tests (TDD)** : aucun contrôle, des tests rouges sont attendus.
-2. **Phase implémentation (TDD)** : si un test figé a été modifié depuis `tests_commit`, y compris par le shell ou par un commit, le tour est bloqué.
-3. **Code modifié sans chantier signé** : du code changé hors des chemins libres, sans débrayage (typiquement par le shell), bloque le tour **une fois** et l’agent doit vous le signaler. Un même état de l’arbre de travail n’est signalé qu’une fois.
-4. **Contrôles du projet** (`checks`) : lancés seulement si du code a changé hors des chemins libres, de `workItemsDir` et de `.atelier/`, **et** si cet état n’est pas déjà passé au vert (par ce hook, ou par `atelier checks`, `close-check` ou `set-status done`). Rouge : l’agent continue.
-5. **Anti-boucle** : si l’agent bute sans rien changer à l’arbre de travail depuis le blocage précédent, il est autorisé à s’arrêter, et l’échec vous est montré **une fois**. Les contrôles ne sont pas relancés sur un état connu comme rouge. Tant que l’agent fait progresser le code, il continue d’itérer.
+1. **ADR figé modifié** : une modification **non commitée** d’un ADR accepté, remplacé ou rejeté (ajout, changement, suppression, déplacement) bloque le tour **une fois par état de l’arbre de travail**, dans toutes les phases, avec ou sans chantier actif, débrayage compris. L’agent vous la signale s’il l’a faite par le shell, la commite si elle vient de `/atelier:adr`, et ne la défait jamais. Sur ce même état, la fin de tour suivante passe aux étapes ci-dessous.
+2. **Phase tests (TDD)** : aucun autre contrôle, des tests rouges sont attendus.
+3. **Phase implémentation (TDD)** : si un test figé a été modifié depuis `tests_commit`, y compris par le shell ou par un commit, le tour est bloqué.
+4. **Code modifié sans chantier signé** : du code changé hors des chemins libres, sans débrayage (typiquement par le shell), bloque le tour **une fois** et l’agent doit vous le signaler. Un même état de l’arbre de travail n’est signalé qu’une fois.
+5. **Contrôles du projet** (`checks`) : lancés seulement si du code a changé hors des chemins libres, de `workItemsDir` et de `.atelier/`, **et** si cet état n’est pas déjà passé au vert (par ce hook, ou par `atelier checks`, `close-check` ou `set-status done`). Rouge : l’agent continue.
+6. **Anti-boucle** : si l’agent bute sans rien changer à l’arbre de travail depuis le blocage précédent, il est autorisé à s’arrêter, et l’échec vous est montré **une fois**. Les contrôles ne sont pas relancés sur un état connu comme rouge. Tant que l’agent fait progresser le code, il continue d’itérer.
 
 En cas d’erreur, ce hook **ne bloque pas**, mais le signale.
 
 ## Au démarrage d’une session
 
-Rappelle la branche, le chantier actif, son statut, ses documents, l’état de sa revue et la prochaine étape.
+Rappelle la branche, le chantier actif, son statut, son niveau de supervision (hors EPIC), ses documents, l’état de sa revue et la prochaine étape. Avec un [compagnon](../projet/compagnon#au-quotidien), le démarrage change : il nomme le compagnon, injecte la section « Process » rendue pour sa configuration, et donne le motif quand le compagnon est inutilisable.
 
 Sans chantier actif (hors HEAD détachée), le hook liste aussi les chantiers ouverts sans `branch:` (un EPIC sans branche d’intégration est exclu) en proposant `/atelier:use <ID>`. Il signale un pointeur `.atelier/pointer.json` illisible (traité comme vide) ou ses entrées invalides (ignorées).
 
@@ -56,11 +61,12 @@ Sans chantier actif (hors HEAD détachée), le hook liste aussi les chantiers ou
 Au-dessus de la zone de saisie, un bandeau rappelle en permanence où en est le chantier actif :
 
 ```
-atelier · FEAT-35 Lister les chantiers · tranche 2/5 · tests d’abord · feat/FEAT-35-lister
+atelier · FEAT-35 Lister les chantiers · tranche 2/5 · tests d’abord · supervision légère · feat/FEAT-35-lister
 Tests d’abord : écrire les tests, vérifier qu’ils échouent, les commiter (aucune implémentation) : /atelier:write-tests
 ```
 
 - **Première ligne** : identifiant du chantier et son titre, la tranche en cours (ou « revue du chantier »), la phase (« à planifier », « tests d’abord », « implémentation », « implémentation sans TDD », « brouillon », « clos »…), les avertissements « débrayage » et « revue obsolète », puis la branche.
+- **Niveau de supervision** : pour un chantier hors EPIC, un segment « supervision complète », « supervision légère » ou « supervision minimale » suit la phase ; « supervision invalide » quand il ne peut pas être résolu ; le segment passe en avertissement quand la spec ou la configuration a un problème de supervision. Un EPIC ou un chantier sans spec n’en affiche pas.
 - **Seconde ligne**, grisée : la prochaine étape, celle de `/atelier:status`.
 - **Sans chantier actif** : `atelier · aucun chantier actif · <branche>`, puis « Aucun chantier actif sur cette branche. Ouvre un chantier avec `/atelier:new`, ou rattache un chantier existant avec `/atelier:use <ID>`. ».
 - **Plusieurs chantiers déclarent la branche** (`branch:`) sans pointeur pour les départager : `atelier · plusieurs chantiers candidats · <branche>`, en avertissement, puis la prochaine étape qui les nomme et propose `/atelier:use <ID>`.
@@ -74,6 +80,41 @@ Il se rafraîchit au démarrage de la session et après `/clear`, à la fin de c
 
 C’est un *mod* Claude Code (`hooks/band.mjs`, déclaré sous `modules` dans `hooks/hooks.json`). Il ne calcule rien lui-même : tout le contenu vient de `atelier status --band`.
 
+## Statut en fin de réponse
+
+Là où le bandeau n’est pas dessiné (Orca, sessions cloud), l’option `status_footer` reprend le bandeau d’état **à la fin de chaque réponse finale du fil principal** : un séparateur, la ligne d’état (identifiant et avertissements en gras), puis la prochaine étape en italique.
+
+```
+---
+
+**atelier** · **FEAT-35 Lister les chantiers** · tranche 2/5 · tests d’abord · supervision légère · feat/FEAT-35-lister  
+*Tests d’abord : écrire les tests, vérifier qu’ils échouent, les commiter (aucune implémentation) : /atelier:write-tests*
+```
+
+- **Option du plugin**, de type booléen, **désactivée par défaut**. Elle s’active par `/plugin configure atelier` (clé `status_footer`) et ne passe pas par `.claude/atelier.json`.
+- **Globale** : comme toute option du plugin, elle vaut pour tous vos projets et tous vos clients. Dans le CLI et dans l’app desktop en session locale, où le bandeau est déjà affiché, le pied le double : c’est accepté.
+- **À désactiver pour un usage scripté** (`claude -p`, hôte du SDK) : le pied fait partie de la réponse finale, et un script qui la lit le recevrait.
+- Dans un dépôt sans atelier, il n’y a pas de pied.
+- Un changement de l’option vaut dès le message suivant, sans nouvelle session.
+- Quand le contrôle de fin de tour d’atelier bloque la fin du tour et la relance, la réponse bloquée garde son pied et la suivante reçoit le sien : deux pieds dans le même tour, c’est accepté.
+- Le pied fait partie de la réponse enregistrée : il reste dans l’historique et le modèle le relit (environ 300 caractères par réponse finale).
+
+`/plugin configure atelier` écrit l’option dans `~/.claude/settings.json`. Pour l’activer sans `/plugin` (script d’installation d’une session cloud, Orca où `/plugin` n’existe pas), écrivez cet extrait vous-même :
+
+```json
+"pluginConfigs": {
+  "atelier@atelier": {
+    "options": { "status_footer": true }
+  }
+}
+```
+
+La clé est celle du plugin : `atelier@atelier` pour le plugin installé depuis la marketplace, `atelier@inline` pour un plugin chargé par `claude --plugin-dir`.
+
+Si `pluginConfigs` existe déjà, ajoutez-y l’entrée du plugin ; si l’entrée du plugin existe déjà (par exemple après un réglage des modèles des sous-agents), ajoutez seulement `"status_footer": true` à ses `options`. Ne remplacez rien, sinon les autres options seraient perdues.
+
+Le contenu vient de `atelier status --band` (champ `footer`), comme celui du bandeau. Voir [Garanties et limites](./limites#le-pied-de-reponse) pour la version de Claude Code et le rendu.
+
 ## `.claude/atelier.json`
 
 Créé par `/atelier:init`, puis modifié **par vous** : l’agent ne peut pas le changer avec ses outils d’édition.
@@ -81,7 +122,7 @@ Créé par `/atelier:init`, puis modifié **par vous** : l’agent ne peut pas l
 ```json
 {
   "workItemsDir": "docs/work-items",
-  "decisionsDir": "docs/decisions",
+  "adrDir": "docs/adr",
   "checks": [
     { "name": "types", "command": "npm run typecheck" },
     { "name": "lint", "command": "npm run lint" },
@@ -91,10 +132,10 @@ Créé par `/atelier:init`, puis modifié **par vous** : l’agent ne peut pas l
 }
 ```
 
-| Clé | Défaut | Rôle |
+| Clé | Valeur par défaut | Rôle |
 |---|---|---|
-| `workItemsDir` | `docs/work-items` | Dossier des chantiers. |
-| `decisionsDir` | `docs/decisions` | Dossier des ADR. |
+| `workItemsDir` | `docs/work-items` | Dossier des chantiers, sans `/` final. |
+| `adrDir` | `docs/adr` | Dossier des ADR, sans `/` final. |
 | `checks` | `[]` | Contrôles lancés en fin de tour, dans l’ordre. |
 | `checkTimeoutSeconds` | `300` | Durée maximale d’un contrôle. |
 | `freePaths` | `docs/**`, `.claude/**` (sauf `atelier.json`), `CLAUDE.md`, `README.md`, `.gitignore` | Modifiables sans chantier signé. |
@@ -102,6 +143,9 @@ Créé par `/atelier:init`, puis modifié **par vous** : l’agent ne peut pas l
 | `testPaths` | `*.test.*`, `*.spec.*`, `*.snap`, `**/__tests__/**`, `**/__snapshots__/**`, `test/**`, `tests/**`, `e2e/**` | Ce qui compte comme test pour le TDD. |
 | `branchFormat` | `<type>/<ID>-<slug>` | Convention de nom de branche d’un chantier (voir ci-dessous). |
 | `commitFormat` | `<prefix>(<scope>): [<ID>] <description>` | Convention de sujet de commit (voir ci-dessous). |
+| `wipLimit` | aucune | Nombre maximal de chantiers commencés (signés, pas clos, EPIC exclus). Entier strictement positif ; `atelier list --ready` affiche les travaux en cours et « limite atteinte » quand le nombre atteint la limite. Une autre valeur est ignorée, avec un avertissement sur la sortie d’erreur. |
+| `epicPriority` | aucune | Liste d’identifiants d’EPIC, du plus prioritaire au moins prioritaire (casse ignorée, un doublon garde son premier rang). `atelier list --ready` trie chaque chantier selon le premier EPIC listé parmi ses ancêtres, puis par numéro ; les autres passent après. Un identifiant inconnu ou qui n’est pas un EPIC est ignoré avec un avertissement ; une valeur qui n’est pas une liste de chaînes est ignorée en entier. |
+| `supervision` | (absent : `full`) | Niveau de supervision par défaut des chantiers : `full`, `light` ou `minimal` (voir [La supervision](../fondations/supervision)). Une valeur hors de ces trois, ou qui n’est pas du texte, est une erreur signalée par `atelier check-spec` et `atelier status`, jamais un repli ; `""` vaut « non déclaré ». Le champ `supervision` de la spec l’emporte. Sans effet sur un EPIC. |
 
 ## Conventions de branche et de commit
 
@@ -176,14 +220,22 @@ Ce sont des **options du plugin**, réglées par `/plugin configure atelier` et 
 | `reviewer_effort` | `recommandé (…)`, `low`, `medium`, `high`, `xhigh`, `max` |
 | `spec_critic_model` | `recommandé (…)`, `sonnet`, `opus`, `haiku`, `fable` |
 | `spec_critic_effort` | `recommandé (…)`, `low`, `medium`, `high`, `xhigh`, `max` |
+| `test_reviewer_model` | `recommandé (…)`, `sonnet`, `opus`, `haiku`, `fable` |
+| `test_reviewer_effort` | `recommandé (…)`, `low`, `medium`, `high`, `xhigh`, `max` |
 
 Les valeurs recommandées de la version installée sont dans [Les sous-agents](../agent/modes). `recommandé (…)` suit toujours celles de la version installée ; la parenthèse montre celle du jour où vous avez enregistré la configuration, et la valeur réellement utilisée est annoncée à chaque lancement. Choisir une autre valeur de la liste la fige.
 
 Une valeur inconnue est ignorée avec un avertissement : atelier retombe sur la valeur recommandée.
 
+## Dépôt compagnon
+
+Dans un [dépôt compagnon](../projet/compagnon), `.claude/atelier.json` est celui du compagnon, `workItemsDir` et `adrDir` sont relatifs à sa racine (toujours des chemins relatifs), et `branchFormat` et `commitFormat` y sont écrits explicitement : ils décrivent les conventions du dépôt du client (`null` si le client n’en a pas), pas celles des commits de documents, qui suivent toujours `docs(work-items): [<ID>] <description>`. `sensitivePaths` et `testPaths` s’appliquent aussi aux fichiers du client ; `freePaths` n’y vaut que s’il est déclaré explicitement.
+
+Le registre `~/.claude/atelier/companions.json` (sous `CLAUDE_CONFIG_DIR` si elle est définie) associe des clés de remote à des chemins de compagnons ; la garde le refuse à l’agent dans une session compagnon seulement (y compris quand le compagnon est inutilisable) ; depuis un projet atelier, il reste modifiable (voir les [limites](../projet/compagnon#limites)).
+
 ## Le dossier `.atelier/`
 
-Local, non versionné (ajouté au `.gitignore` par `/atelier:init`), protégé contre les outils d’édition de l’agent. Il contient :
+Local, non versionné (ajouté au `.gitignore` par `/atelier:init` ; avec un compagnon, exclu dans le fichier d’exclusion de git de la copie de travail), protégé contre les outils d’édition de l’agent. Il contient :
 
 | Fichier | Rôle |
 |---|---|
@@ -199,6 +251,7 @@ Local, non versionné (ajouté au `.gitignore` par `/atelier:init`), protégé c
 | `id`, `type`, `title` | — | `/atelier:new` |
 | `status` | `draft`, `signed`, `done`, `abandoned` | `atelier sign`, `atelier set-status` |
 | `tdd` | `yes`, `no` | Vous, en brouillon ; ensuite `atelier set-tdd` |
+| `supervision` | `full`, `light`, `minimal` (absent pour un EPIC) | `/atelier:new` l’écrit (défaut du projet) ; vous, en brouillon ; `atelier sign` l’écrit s’il est vide ; ensuite, amendement seulement |
 | `signed_by`, `signed_at` | — | `atelier sign` |
 | `done_at` | date | `atelier set-status done` |
 | `tests_commit` | hash git : gel des tests de la tranche en cours | `atelier freeze-tests`, `atelier reopen-tests`, `atelier set-reviewed` (vidé au passage de tranche) |
@@ -207,6 +260,7 @@ Local, non versionné (ajouté au `.gitignore` par `/atelier:init`), protégé c
 | `slice_base` | hash git complet : commit revu qui a clos la tranche précédente | `atelier set-reviewed` |
 | `last_slice` | numéro de la dernière tranche revue | `atelier set-reviewed` |
 | `reviewed_commit` | hash git complet : revue du chantier, ou de l’unique tranche | `atelier set-reviewed` |
+| `reviewed_companion_commit` | hash git complet : commit du compagnon au moment de la revue (compagnon seulement, voir [Le dépôt compagnon](../projet/compagnon#les-commits-du-compagnon)) | `atelier set-reviewed` |
 | `branch` | nom de la branche où le chantier se mène | `atelier use` |
 
 Un chantier signé sans `slice` mais avec `tests_commit`, `reviewed_commit` ou des tests rouverts / regelés a été mené avant le cycle par tranche : il est traité comme une tranche unique et se termine comme avant.

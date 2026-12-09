@@ -2,9 +2,11 @@
 
 import { workItemSteps, formatList, listEntry, listItem, parseListArguments, selectWorkItems } from '../list.mjs'
 import { shownVersions } from '../list-versions.mjs'
+import { atelierRootOf } from '../common.mjs'
 import { findProjectRoot, requireConfig } from './common.mjs'
 import { currentBranch } from './identifiers.mjs'
-import { workItemIndex } from './relations.mjs'
+import { readWorkItemIndex } from './relations.mjs'
+import { commandReady } from './ready.mjs'
 
 // One work item with several directories in the current tree is listed once; the warning names them.
 function warnDuplicates(index) {
@@ -23,10 +25,14 @@ export function commandList(argumentList) {
   }
   const projectRoot = findProjectRoot()
   const config = requireConfig(projectRoot)
-  // Steps are computed on all the known versions, before any filter (an EPIC looks at its children).
-  const branch = currentBranch(projectRoot)
-  const index = workItemIndex(projectRoot, config, branch)
+  const branch = currentBranch(atelierRootOf(projectRoot, config))
+  const { index, refs } = readWorkItemIndex(projectRoot, config, branch)
   warnDuplicates(index)
+  if (options.ready) {
+    commandReady(projectRoot, config, options, branch, index, refs)
+    return
+  }
+  // Steps are computed on all the known versions, before any filter (an EPIC looks at its children).
   const versions = shownVersions(index, branch)
   const steps = workItemSteps(versions)
   const byId = new Map(versions.map((version) => [version.id, version]))

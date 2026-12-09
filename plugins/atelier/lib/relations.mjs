@@ -54,9 +54,12 @@ export function workItemTreesOf(content, idLength = 20) {
 // (facts and absolute path of its directory in the current tree), hereDirectories (names of its
 // directories in the current tree: several when the identifier is duplicated, the last one is
 // kept), branches ([{ branch, data, ... }] in the other branches, with whatever else the reader
-// recorded: facts, date, local) }. `here` is [{ id, directory, data, facts, path }] and
-// `branchHeaders` [{ branch, id, directory, data, ... }]; `directory` may be missing.
-export function buildWorkItemIndex(here, branchHeaders) {
+// recorded: facts, date, local) }. `here` is [{ id, directory, data, facts, path }],
+// `branchHeaders` [{ branch, id, directory, data, ... }] and `heads` [{ id, directory, data,
+// facts }] (committed versions of the current branch); `directory` may be missing. The heads
+// create no entry: they are kept apart, in the non-enumerable `heads` property of the index (a Map
+// id → { directory, data, facts }), for `projectIndex` and `knownLinks`.
+export function buildWorkItemIndex(here, branchHeaders, heads = []) {
   const index = new Map()
   const entry = (id) => {
     if (!index.has(id)) {
@@ -76,7 +79,64 @@ export function buildWorkItemIndex(here, branchHeaders) {
     known.branches.push(version)
     known.directory ??= directory ?? null
   })
+  const committed = new Map(heads.map(({ id, directory, data, facts }) => [id, { directory: directory ?? null, data, facts: facts ?? null }]))
+  Object.defineProperty(index, 'heads', { value: committed, enumerable: false })
   return index
+}
+
+function headsOf(index, caller) {
+  if (!index.heads) {
+    throw new Error(`index sans versions de HEAD : ${caller} demande un index rendu par buildWorkItemIndex`)
+  }
+  return index.heads
+}
+
+// Projection of the index on a ref (a branch name as listed in the index, or `currentBranch` for its
+// committed version): each work item takes as its version « here » its version in the tree of the
+// ref (null when absent, and no path). Its other versions stay known among its branches: other
+// branches, committed version of the current branch, and version on disk when it differs from the
+// committed one or when there is none (under the current branch's name, `uncommitted: true`). The
+// raw index is left untouched. The versions added to `branches` (committed and on disk) have
+// neither `date` nor `directory`: the projected index is not meant for `shownVersions` or
+// `mostRecent`. Same version = same header, slice count and refreezing; the list of files
+// is not compared (read from the disk on one side, from the tree on the other). In the projected
+// index `herePath` is null and `hereDirectories` is emptied.
+export function projectIndex(index, { ref, currentBranch }) {
+  const signature = ({ data, facts }) => JSON.stringify([data, facts?.sliceCount, facts?.refreezing])
+  const sameVersion = (a, b) => signature(a) === signature(b)
+  const projected = new Map()
+  const heads = headsOf(index, 'projectIndex')
+  if (!currentBranch) {
+    throw new Error('projectIndex demande une branche courante : une branche sans commit n’a pas de version commitée à projeter')
+  }
+  const onCurrent = ref === currentBranch
+  const raw = new Map(index)
+  for (const id of heads.keys()) {
+    if (!raw.has(id)) {
+      raw.set(id, { id, directory: heads.get(id).directory, here: null, hereFacts: null, herePath: null, hereDirectories: [], branches: [] })
+    }
+  }
+  for (const [id, entry] of raw) {
+    const disk = entry.here ? { data: entry.here, facts: entry.hereFacts } : null
+    const head = heads.has(id) ? { data: heads.get(id).data, facts: heads.get(id).facts } : null
+    const inRef = onCurrent ? head : entry.branches.find((branch) => branch.branch === ref) ?? null
+    const branches = entry.branches.filter((branch) => branch.branch !== ref)
+    if (head && !onCurrent) {
+      branches.push({ branch: currentBranch, local: true, ...head })
+    }
+    if (disk && !(head && sameVersion(disk, head))) {
+      branches.push({ branch: currentBranch, local: true, ...disk, uncommitted: true })
+    }
+    projected.set(id, {
+      ...entry,
+      here: inRef?.data ?? null,
+      hereFacts: inRef?.facts ?? null,
+      herePath: null,
+      hereDirectories: [],
+      branches,
+    })
+  }
+  return projected
 }
 
 // Header of a work item as the index knows it: in the current tree first, otherwise its first
@@ -103,9 +163,19 @@ function typeOf(entry) {
   return versions(entry).map((data) => (data.type ?? '').toUpperCase()).find(Boolean) ?? ''
 }
 
-// Ids an entry is linked to through `relation`: union of all its known versions.
+// Ids an entry is linked to through `relation`: union of its current and other-branch versions,
+// without the committed version of the current branch, kept apart in `heads` (unlike `knownLinks`).
 function linksOf(entry, relation) {
   return new Set(versions(entry).flatMap((data) => parseRelations(data)[relation]))
+}
+
+// Ids a work item is linked to through `relation`, in the union of all its known versions: current
+// tree, other branches and committed version of the current branch (ADR 0025).
+export function knownLinks(index, id, relation) {
+  const entry = index.get(id)
+  const head = headsOf(index, 'knownLinks').get(id)
+  const datas = [...(entry ? versions(entry) : []), ...(head ? [head.data] : [])]
+  return [...new Set(datas.flatMap((data) => parseRelations(data)[relation]))]
 }
 
 // Direct children of a work item: those whose header, in any version, names it as parent.
@@ -121,7 +191,7 @@ export function describeRelation(index, id) {
     id,
     status: statusHere(entry),
     closed: isClosedHere(entry),
-    branches: entry && !entry.here ? entry.branches.map((branch) => branch.branch) : [],
+    branches: entry && !entry.here ? [...new Set(entry.branches.map((branch) => branch.branch))] : [],
   }
 }
 

@@ -1,0 +1,1556 @@
+{
+  "files": [
+    {
+      "file": "agent-settings-docs.test.mjs",
+      "ms": 144,
+      "status": 0,
+      "gitTests": 0,
+      "gitCli": 0,
+      "node": 1,
+      "testsBySubcommand": {},
+      "cliBySubcommand": {}
+    },
+    {
+      "file": "agent-settings.test.mjs",
+      "ms": 805,
+      "status": 0,
+      "gitTests": 3,
+      "gitCli": 0,
+      "node": 5,
+      "testsBySubcommand": {
+        "init": 1,
+        "add": 1,
+        "commit": 1
+      },
+      "cliBySubcommand": {}
+    },
+    {
+      "file": "architecture-commits.test.mjs",
+      "ms": 125,
+      "status": 0,
+      "gitTests": 0,
+      "gitCli": 0,
+      "node": 1,
+      "testsBySubcommand": {},
+      "cliBySubcommand": {}
+    },
+    {
+      "file": "architecture-identifiers.test.mjs",
+      "ms": 252,
+      "status": 0,
+      "gitTests": 0,
+      "gitCli": 0,
+      "node": 1,
+      "testsBySubcommand": {},
+      "cliBySubcommand": {}
+    },
+    {
+      "file": "architecture-names.test.mjs",
+      "ms": 234,
+      "status": 0,
+      "gitTests": 0,
+      "gitCli": 0,
+      "node": 1,
+      "testsBySubcommand": {},
+      "cliBySubcommand": {}
+    },
+    {
+      "file": "architecture-old-names.test.mjs",
+      "ms": 145,
+      "status": 0,
+      "gitTests": 0,
+      "gitCli": 0,
+      "node": 1,
+      "testsBySubcommand": {},
+      "cliBySubcommand": {}
+    },
+    {
+      "file": "architecture-vocabulary.test.mjs",
+      "ms": 686,
+      "status": 0,
+      "gitTests": 0,
+      "gitCli": 0,
+      "node": 1,
+      "testsBySubcommand": {},
+      "cliBySubcommand": {}
+    },
+    {
+      "file": "architecture.test.mjs",
+      "ms": 162,
+      "status": 0,
+      "gitTests": 0,
+      "gitCli": 0,
+      "node": 1,
+      "testsBySubcommand": {},
+      "cliBySubcommand": {}
+    },
+    {
+      "file": "band-mod-footer.test.mjs",
+      "ms": 146,
+      "status": 0,
+      "gitTests": 0,
+      "gitCli": 0,
+      "node": 1,
+      "testsBySubcommand": {},
+      "cliBySubcommand": {}
+    },
+    {
+      "file": "band-mod.test.mjs",
+      "ms": 150,
+      "status": 0,
+      "gitTests": 0,
+      "gitCli": 0,
+      "node": 1,
+      "testsBySubcommand": {},
+      "cliBySubcommand": {}
+    },
+    {
+      "file": "band.test.mjs",
+      "ms": 3820,
+      "status": 0,
+      "gitTests": 33,
+      "gitCli": 19,
+      "node": 7,
+      "testsBySubcommand": {
+        "init": 3,
+        "add": 9,
+        "commit": 11,
+        "switch": 2,
+        "rev-parse": 8
+      },
+      "cliBySubcommand": {
+        "rev-parse": 16,
+        "config": 3
+      }
+    },
+    {
+      "file": "checks.test.mjs",
+      "ms": 21652,
+      "status": 0,
+      "gitTests": 124,
+      "gitCli": 204,
+      "node": 42,
+      "testsBySubcommand": {
+        "init": 1,
+        "add": 34,
+        "commit": 34,
+        "switch": 11,
+        "rev-parse": 44
+      },
+      "cliBySubcommand": {
+        "add": 20,
+        "rm": 20,
+        "write-tree": 20,
+        "rev-parse": 88,
+        "status": 14,
+        "merge-base": 18,
+        "rev-list": 6,
+        "log": 6,
+        "ls-files": 6,
+        "show": 6
+      }
+    },
+    {
+      "file": "close-spike.test.mjs",
+      "ms": 64852,
+      "status": 0,
+      "gitTests": 335,
+      "gitCli": 778,
+      "node": 34,
+      "testsBySubcommand": {
+        "init": 5,
+        "add": 94,
+        "commit": 96,
+        "switch": 37,
+        "rev-parse": 93,
+        "merge": 2,
+        "stash": 2,
+        "update-ref": 1,
+        "reset": 1,
+        "remote": 2,
+        "branch": 2
+      },
+      "cliBySubcommand": {
+        "rev-parse": 518,
+        "status": 61,
+        "merge-base": 75,
+        "diff": 52,
+        "for-each-ref": 3,
+        "cat-file": 6,
+        "rev-list": 23,
+        "log": 15,
+        "ls-files": 7,
+        "show": 7,
+        "add": 3,
+        "rm": 3,
+        "write-tree": 3,
+        "config": 2
+      }
+    },
+    {
+      "file": "close.test.mjs",
+      "ms": 28162,
+      "status": 0,
+      "gitTests": 201,
+      "gitCli": 270,
+      "node": 20,
+      "testsBySubcommand": {
+        "init": 1,
+        "add": 50,
+        "commit": 50,
+        "rev-parse": 73,
+        "switch": 27
+      },
+      "cliBySubcommand": {
+        "rev-parse": 175,
+        "status": 34,
+        "for-each-ref": 8,
+        "cat-file": 16,
+        "merge-base": 17,
+        "diff": 5,
+        "rev-list": 4,
+        "log": 4,
+        "ls-files": 3,
+        "show": 3,
+        "config": 1
+      }
+    },
+    {
+      "file": "commit-docs.test.mjs",
+      "ms": 29895,
+      "status": 0,
+      "gitTests": 307,
+      "gitCli": 154,
+      "node": 28,
+      "testsBySubcommand": {
+        "init": 26,
+        "rev-parse": 101,
+        "add": 44,
+        "commit": 39,
+        "remote": 27,
+        "branch": 16,
+        "switch": 19,
+        "log": 9,
+        "show": 5,
+        "diff": 9,
+        "for-each-ref": 8,
+        "config": 4
+      },
+      "cliBySubcommand": {
+        "config": 34,
+        "rev-parse": 33,
+        "add": 17,
+        "diff": 15,
+        "commit": 14,
+        "remote": 12,
+        "push": 7,
+        "receive-pack": 4,
+        "pack-objects": 4,
+        "unpack-objects": 4,
+        "rev-list": 4,
+        "for-each-ref": 4,
+        "_run_dashed_": 1,
+        "remote-curl": 1
+      }
+    },
+    {
+      "file": "common.test.mjs",
+      "ms": 133,
+      "status": 0,
+      "gitTests": 0,
+      "gitCli": 0,
+      "node": 1,
+      "testsBySubcommand": {},
+      "cliBySubcommand": {}
+    },
+    {
+      "file": "companion-copy.test.mjs",
+      "ms": 24593,
+      "status": 0,
+      "gitTests": 233,
+      "gitCli": 152,
+      "node": 36,
+      "testsBySubcommand": {
+        "init": 17,
+        "rev-parse": 90,
+        "add": 36,
+        "commit": 36,
+        "remote": 16,
+        "branch": 18,
+        "status": 16,
+        "worktree": 2,
+        "reset": 2
+      },
+      "cliBySubcommand": {
+        "config": 27,
+        "rev-parse": 68,
+        "ls-files": 14,
+        "check-ignore": 7,
+        "for-each-ref": 4,
+        "status": 8,
+        "add": 8,
+        "rm": 8,
+        "write-tree": 8
+      }
+    },
+    {
+      "file": "companion-flow.test.mjs",
+      "ms": 65804,
+      "status": 0,
+      "gitTests": 107,
+      "gitCli": 1025,
+      "node": 86,
+      "testsBySubcommand": {
+        "init": 5,
+        "add": 25,
+        "commit": 25,
+        "rev-parse": 18,
+        "switch": 4,
+        "remote": 3,
+        "branch": 3,
+        "status": 15,
+        "log": 2,
+        "ls-files": 6,
+        "show": 1
+      },
+      "cliBySubcommand": {
+        "rev-parse": 639,
+        "for-each-ref": 8,
+        "status": 36,
+        "add": 25,
+        "diff": 31,
+        "commit": 25,
+        "config": 66,
+        "show": 15,
+        "merge-base": 79,
+        "rev-list": 31,
+        "log": 33,
+        "ls-files": 23,
+        "remote": 14
+      }
+    },
+    {
+      "file": "companion-roots.test.mjs",
+      "ms": 31197,
+      "status": 0,
+      "gitTests": 255,
+      "gitCli": 183,
+      "node": 74,
+      "testsBySubcommand": {
+        "init": 22,
+        "rev-parse": 68,
+        "add": 46,
+        "commit": 51,
+        "remote": 35,
+        "branch": 29,
+        "worktree": 1,
+        "reset": 1,
+        "config": 2
+      },
+      "cliBySubcommand": {
+        "config": 71,
+        "rev-parse": 95,
+        "ls-files": 7,
+        "for-each-ref": 2,
+        "log": 4,
+        "branch": 4
+      }
+    },
+    {
+      "file": "companion.test.mjs",
+      "ms": 6054,
+      "status": 0,
+      "gitTests": 33,
+      "gitCli": 40,
+      "node": 21,
+      "testsBySubcommand": {
+        "init": 8,
+        "add": 1,
+        "commit": 8,
+        "remote": 16
+      },
+      "cliBySubcommand": {
+        "rev-parse": 20,
+        "config": 20
+      }
+    },
+    {
+      "file": "conventions-commits.test.mjs",
+      "ms": 22069,
+      "status": 0,
+      "gitTests": 166,
+      "gitCli": 212,
+      "node": 16,
+      "testsBySubcommand": {
+        "init": 2,
+        "add": 21,
+        "commit": 58,
+        "switch": 25,
+        "rev-parse": 45,
+        "log": 4,
+        "merge": 4,
+        "stash": 4,
+        "branch": 1,
+        "update-ref": 1,
+        "reset": 1
+      },
+      "cliBySubcommand": {
+        "rev-parse": 157,
+        "merge-base": 26,
+        "rev-list": 8,
+        "log": 16,
+        "for-each-ref": 2,
+        "cat-file": 3
+      }
+    },
+    {
+      "file": "conventions-companion.test.mjs",
+      "ms": 7385,
+      "status": 0,
+      "gitTests": 67,
+      "gitCli": 51,
+      "node": 5,
+      "testsBySubcommand": {
+        "init": 5,
+        "rev-parse": 15,
+        "add": 16,
+        "commit": 17,
+        "remote": 4,
+        "branch": 4,
+        "switch": 6
+      },
+      "cliBySubcommand": {
+        "config": 4,
+        "rev-parse": 37,
+        "merge-base": 6,
+        "rev-list": 2,
+        "log": 2
+      }
+    },
+    {
+      "file": "conventions.test.mjs",
+      "ms": 7582,
+      "status": 0,
+      "gitTests": 9,
+      "gitCli": 20,
+      "node": 62,
+      "testsBySubcommand": {
+        "init": 1,
+        "add": 1,
+        "commit": 3,
+        "switch": 4
+      },
+      "cliBySubcommand": {
+        "config": 5,
+        "rev-parse": 11,
+        "log": 2,
+        "branch": 2
+      }
+    },
+    {
+      "file": "criteria.test.mjs",
+      "ms": 126,
+      "status": 0,
+      "gitTests": 0,
+      "gitCli": 0,
+      "node": 1,
+      "testsBySubcommand": {},
+      "cliBySubcommand": {}
+    },
+    {
+      "file": "docs-follow-ups.test.mjs",
+      "ms": 136,
+      "status": 0,
+      "gitTests": 0,
+      "gitCli": 0,
+      "node": 1,
+      "testsBySubcommand": {},
+      "cliBySubcommand": {}
+    },
+    {
+      "file": "docs-placement.test.mjs",
+      "ms": 124,
+      "status": 0,
+      "gitTests": 0,
+      "gitCli": 0,
+      "node": 1,
+      "testsBySubcommand": {},
+      "cliBySubcommand": {}
+    },
+    {
+      "file": "docs-process.test.mjs",
+      "ms": 3431,
+      "status": 0,
+      "gitTests": 16,
+      "gitCli": 2,
+      "node": 20,
+      "testsBySubcommand": {
+        "init": 3,
+        "add": 4,
+        "commit": 4,
+        "remote": 1,
+        "rev-parse": 3,
+        "branch": 1
+      },
+      "cliBySubcommand": {
+        "config": 1,
+        "rev-parse": 1
+      }
+    },
+    {
+      "file": "docs.test.mjs",
+      "ms": 192,
+      "status": 0,
+      "gitTests": 0,
+      "gitCli": 0,
+      "node": 1,
+      "testsBySubcommand": {},
+      "cliBySubcommand": {}
+    },
+    {
+      "file": "follow-ups-checks.test.mjs",
+      "ms": 25465,
+      "status": 0,
+      "gitTests": 94,
+      "gitCli": 352,
+      "node": 27,
+      "testsBySubcommand": {
+        "init": 1,
+        "add": 22,
+        "commit": 22,
+        "rev-parse": 40,
+        "switch": 9
+      },
+      "cliBySubcommand": {
+        "rev-parse": 204,
+        "status": 22,
+        "merge-base": 35,
+        "rev-list": 11,
+        "log": 11,
+        "ls-files": 11,
+        "show": 11,
+        "for-each-ref": 15,
+        "cat-file": 30,
+        "diff": 2
+      }
+    },
+    {
+      "file": "follow-ups-close-command.test.mjs",
+      "ms": 25597,
+      "status": 0,
+      "gitTests": 270,
+      "gitCli": 139,
+      "node": 32,
+      "testsBySubcommand": {
+        "init": 1,
+        "add": 41,
+        "commit": 41,
+        "rev-parse": 91,
+        "switch": 40,
+        "status": 56
+      },
+      "cliBySubcommand": {
+        "rev-parse": 92,
+        "for-each-ref": 13,
+        "cat-file": 26,
+        "status": 8
+      }
+    },
+    {
+      "file": "follow-ups-close.test.mjs",
+      "ms": 133,
+      "status": 0,
+      "gitTests": 0,
+      "gitCli": 0,
+      "node": 1,
+      "testsBySubcommand": {},
+      "cliBySubcommand": {}
+    },
+    {
+      "file": "follow-ups-command.test.mjs",
+      "ms": 4844,
+      "status": 0,
+      "gitTests": 50,
+      "gitCli": 21,
+      "node": 6,
+      "testsBySubcommand": {
+        "init": 1,
+        "add": 8,
+        "commit": 8,
+        "rev-parse": 26,
+        "switch": 7
+      },
+      "cliBySubcommand": {
+        "rev-parse": 10,
+        "for-each-ref": 5,
+        "cat-file": 6
+      }
+    },
+    {
+      "file": "follow-ups-companion.test.mjs",
+      "ms": 2109,
+      "status": 0,
+      "gitTests": 17,
+      "gitCli": 14,
+      "node": 3,
+      "testsBySubcommand": {
+        "init": 2,
+        "add": 4,
+        "commit": 4,
+        "rev-parse": 2,
+        "remote": 1,
+        "branch": 2,
+        "log": 1,
+        "status": 1
+      },
+      "cliBySubcommand": {
+        "config": 2,
+        "rev-parse": 6,
+        "for-each-ref": 1,
+        "status": 1,
+        "add": 1,
+        "diff": 1,
+        "commit": 1,
+        "remote": 1
+      }
+    },
+    {
+      "file": "follow-ups-reports.test.mjs",
+      "ms": 149,
+      "status": 0,
+      "gitTests": 0,
+      "gitCli": 0,
+      "node": 1,
+      "testsBySubcommand": {},
+      "cliBySubcommand": {}
+    },
+    {
+      "file": "follow-ups.test.mjs",
+      "ms": 136,
+      "status": 0,
+      "gitTests": 0,
+      "gitCli": 0,
+      "node": 1,
+      "testsBySubcommand": {},
+      "cliBySubcommand": {}
+    },
+    {
+      "file": "git-test-env.test.mjs",
+      "ms": 2389,
+      "status": 0,
+      "gitTests": 40,
+      "gitCli": 0,
+      "node": 6,
+      "testsBySubcommand": {
+        "init": 4,
+        "check-ignore": 8,
+        "config": 21,
+        "rev-parse": 4,
+        "add": 1,
+        "commit": 1,
+        "cat-file": 1
+      },
+      "cliBySubcommand": {}
+    },
+    {
+      "file": "helpers.test.mjs",
+      "ms": 1658,
+      "status": 0,
+      "gitTests": 27,
+      "gitCli": 0,
+      "node": 1,
+      "testsBySubcommand": {
+        "init": 2,
+        "rev-parse": 9,
+        "add": 3,
+        "commit": 2,
+        "status": 3,
+        "branch": 2,
+        "ls-files": 2,
+        "config": 3,
+        "switch": 1
+      },
+      "cliBySubcommand": {}
+    },
+    {
+      "file": "identifiers-work-items.test.mjs",
+      "ms": 6045,
+      "status": 0,
+      "gitTests": 44,
+      "gitCli": 42,
+      "node": 10,
+      "testsBySubcommand": {
+        "init": 1,
+        "add": 10,
+        "commit": 10,
+        "switch": 9,
+        "rev-parse": 14
+      },
+      "cliBySubcommand": {
+        "config": 4,
+        "rev-parse": 25,
+        "log": 1,
+        "branch": 1,
+        "for-each-ref": 3,
+        "cat-file": 6,
+        "ls-files": 1,
+        "show": 1
+      }
+    },
+    {
+      "file": "identifiers.test.mjs",
+      "ms": 8500,
+      "status": 0,
+      "gitTests": 64,
+      "gitCli": 59,
+      "node": 15,
+      "testsBySubcommand": {
+        "init": 2,
+        "add": 5,
+        "commit": 21,
+        "switch": 11,
+        "branch": 5,
+        "rev-parse": 8,
+        "remote": 3,
+        "push": 1,
+        "receive-pack": 1,
+        "pack-objects": 1,
+        "unpack-objects": 1,
+        "rev-list": 2,
+        "for-each-ref": 1,
+        "fetch": 1,
+        "upload-pack": 1
+      },
+      "cliBySubcommand": {
+        "config": 4,
+        "rev-parse": 27,
+        "log": 11,
+        "branch": 9,
+        "merge-base": 6,
+        "rev-list": 2
+      }
+    },
+    {
+      "file": "integration-close.test.mjs",
+      "ms": 32976,
+      "status": 0,
+      "gitTests": 221,
+      "gitCli": 337,
+      "node": 12,
+      "testsBySubcommand": {
+        "init": 1,
+        "add": 46,
+        "commit": 47,
+        "switch": 40,
+        "rev-parse": 62,
+        "merge": 13,
+        "stash": 12
+      },
+      "cliBySubcommand": {
+        "rev-parse": 211,
+        "status": 22,
+        "for-each-ref": 11,
+        "cat-file": 22,
+        "merge-base": 35,
+        "rev-list": 9,
+        "log": 9,
+        "ls-files": 9,
+        "show": 9
+      }
+    },
+    {
+      "file": "integration-git.test.mjs",
+      "ms": 44980,
+      "status": 0,
+      "gitTests": 273,
+      "gitCli": 427,
+      "node": 17,
+      "testsBySubcommand": {
+        "init": 1,
+        "add": 51,
+        "commit": 53,
+        "switch": 88,
+        "rev-parse": 26,
+        "merge": 23,
+        "stash": 23,
+        "update-ref": 4,
+        "branch": 3,
+        "reset": 1
+      },
+      "cliBySubcommand": {
+        "config": 4,
+        "rev-parse": 260,
+        "for-each-ref": 15,
+        "cat-file": 30,
+        "merge-base": 60,
+        "rev-list": 14,
+        "log": 13,
+        "status": 18,
+        "ls-files": 2,
+        "show": 5,
+        "diff": 6
+      }
+    },
+    {
+      "file": "integration.test.mjs",
+      "ms": 9903,
+      "status": 0,
+      "gitTests": 74,
+      "gitCli": 78,
+      "node": 11,
+      "testsBySubcommand": {
+        "init": 2,
+        "add": 19,
+        "commit": 19,
+        "switch": 19,
+        "rev-parse": 15
+      },
+      "cliBySubcommand": {
+        "config": 6,
+        "rev-parse": 55,
+        "for-each-ref": 6,
+        "cat-file": 11
+      }
+    },
+    {
+      "file": "list-open-exit.test.mjs",
+      "ms": 155,
+      "status": 0,
+      "gitTests": 0,
+      "gitCli": 0,
+      "node": 1,
+      "testsBySubcommand": {},
+      "cliBySubcommand": {}
+    },
+    {
+      "file": "list-open.test.mjs",
+      "ms": 7448,
+      "status": 0,
+      "gitTests": 39,
+      "gitCli": 55,
+      "node": 20,
+      "testsBySubcommand": {
+        "init": 1,
+        "add": 9,
+        "commit": 9,
+        "rev-parse": 10,
+        "switch": 10
+      },
+      "cliBySubcommand": {
+        "rev-parse": 31,
+        "for-each-ref": 12,
+        "cat-file": 12
+      }
+    },
+    {
+      "file": "list-output.test.mjs",
+      "ms": 13868,
+      "status": 0,
+      "gitTests": 42,
+      "gitCli": 48,
+      "node": 26,
+      "testsBySubcommand": {
+        "init": 1,
+        "add": 11,
+        "commit": 11,
+        "rev-parse": 12,
+        "switch": 7
+      },
+      "cliBySubcommand": {
+        "rev-parse": 32,
+        "for-each-ref": 16
+      }
+    },
+    {
+      "file": "list-selection.test.mjs",
+      "ms": 25380,
+      "status": 0,
+      "gitTests": 64,
+      "gitCli": 87,
+      "node": 30,
+      "testsBySubcommand": {
+        "init": 1,
+        "add": 8,
+        "commit": 8,
+        "rev-parse": 40,
+        "switch": 7
+      },
+      "cliBySubcommand": {
+        "rev-parse": 58,
+        "for-each-ref": 29
+      }
+    },
+    {
+      "file": "list-step.test.mjs",
+      "ms": 392,
+      "status": 0,
+      "gitTests": 0,
+      "gitCli": 0,
+      "node": 1,
+      "testsBySubcommand": {},
+      "cliBySubcommand": {}
+    },
+    {
+      "file": "list-versions.test.mjs",
+      "ms": 57975,
+      "status": 0,
+      "gitTests": 251,
+      "gitCli": 112,
+      "node": 25,
+      "testsBySubcommand": {
+        "init": 7,
+        "add": 38,
+        "commit": 38,
+        "rev-parse": 25,
+        "switch": 46,
+        "remote": 6,
+        "push": 11,
+        "receive-pack": 11,
+        "pack-objects": 11,
+        "unpack-objects": 11,
+        "rev-list": 17,
+        "for-each-ref": 11,
+        "branch": 6,
+        "fetch": 6,
+        "upload-pack": 6,
+        "merge": 1
+      },
+      "cliBySubcommand": {
+        "rev-parse": 48,
+        "for-each-ref": 24,
+        "cat-file": 40
+      }
+    },
+    {
+      "file": "merged-code.test.mjs",
+      "ms": 50680,
+      "status": 0,
+      "gitTests": 177,
+      "gitCli": 274,
+      "node": 13,
+      "testsBySubcommand": {
+        "init": 1,
+        "add": 45,
+        "commit": 45,
+        "switch": 26,
+        "rev-parse": 40,
+        "merge": 8,
+        "stash": 8,
+        "update-ref": 2,
+        "branch": 2
+      },
+      "cliBySubcommand": {
+        "config": 8,
+        "rev-parse": 185,
+        "merge-base": 34,
+        "rev-list": 11,
+        "log": 12,
+        "ls-files": 8,
+        "show": 8,
+        "status": 8
+      }
+    },
+    {
+      "file": "migration.test.mjs",
+      "ms": 168,
+      "status": 0,
+      "gitTests": 0,
+      "gitCli": 0,
+      "node": 1,
+      "testsBySubcommand": {},
+      "cliBySubcommand": {}
+    },
+    {
+      "file": "next-step-companion.test.mjs",
+      "ms": 20809,
+      "status": 0,
+      "gitTests": 155,
+      "gitCli": 135,
+      "node": 38,
+      "testsBySubcommand": {
+        "init": 16,
+        "add": 28,
+        "commit": 29,
+        "rev-parse": 54,
+        "remote": 16,
+        "branch": 12
+      },
+      "cliBySubcommand": {
+        "config": 37,
+        "rev-parse": 79,
+        "ls-files": 18,
+        "check-ignore": 1
+      }
+    },
+    {
+      "file": "next-step.test.mjs",
+      "ms": 81330,
+      "status": 0,
+      "gitTests": 255,
+      "gitCli": 451,
+      "node": 29,
+      "testsBySubcommand": {
+        "init": 1,
+        "add": 66,
+        "commit": 66,
+        "switch": 34,
+        "rev-parse": 88
+      },
+      "cliBySubcommand": {
+        "config": 25,
+        "rev-parse": 322,
+        "for-each-ref": 8,
+        "cat-file": 15,
+        "merge-base": 47,
+        "rev-list": 15,
+        "log": 15,
+        "ls-files": 2,
+        "show": 2
+      }
+    },
+    {
+      "file": "plan.test.mjs",
+      "ms": 7905,
+      "status": 0,
+      "gitTests": 35,
+      "gitCli": 11,
+      "node": 10,
+      "testsBySubcommand": {
+        "init": 1,
+        "add": 9,
+        "commit": 9,
+        "switch": 4,
+        "rev-parse": 12
+      },
+      "cliBySubcommand": {
+        "rev-parse": 11
+      }
+    },
+    {
+      "file": "pointer-use.test.mjs",
+      "ms": 31770,
+      "status": 0,
+      "gitTests": 102,
+      "gitCli": 182,
+      "node": 29,
+      "testsBySubcommand": {
+        "init": 2,
+        "add": 18,
+        "commit": 18,
+        "rev-parse": 37,
+        "switch": 15,
+        "checkout": 1,
+        "branch": 1,
+        "remote": 1,
+        "push": 1,
+        "receive-pack": 1,
+        "pack-objects": 1,
+        "unpack-objects": 1,
+        "rev-list": 2,
+        "for-each-ref": 1,
+        "fetch": 1,
+        "upload-pack": 1
+      },
+      "cliBySubcommand": {
+        "rev-parse": 112,
+        "for-each-ref": 23,
+        "status": 23,
+        "config": 5,
+        "merge-base": 9,
+        "rev-list": 5,
+        "log": 5
+      }
+    },
+    {
+      "file": "pointer.test.mjs",
+      "ms": 38455,
+      "status": 0,
+      "gitTests": 152,
+      "gitCli": 463,
+      "node": 45,
+      "testsBySubcommand": {
+        "init": 1,
+        "add": 26,
+        "commit": 27,
+        "switch": 25,
+        "rev-parse": 70,
+        "worktree": 1,
+        "branch": 1,
+        "reset": 1
+      },
+      "cliBySubcommand": {
+        "config": 28,
+        "rev-parse": 352,
+        "merge-base": 47,
+        "rev-list": 17,
+        "log": 17,
+        "for-each-ref": 1,
+        "cat-file": 1
+      }
+    },
+    {
+      "file": "relations.test.mjs",
+      "ms": 4184,
+      "status": 0,
+      "gitTests": 44,
+      "gitCli": 20,
+      "node": 3,
+      "testsBySubcommand": {
+        "init": 2,
+        "add": 7,
+        "commit": 7,
+        "rev-parse": 10,
+        "switch": 7,
+        "remote": 1,
+        "push": 1,
+        "receive-pack": 1,
+        "pack-objects": 1,
+        "unpack-objects": 1,
+        "rev-list": 2,
+        "for-each-ref": 1,
+        "fetch": 1,
+        "upload-pack": 1,
+        "branch": 1
+      },
+      "cliBySubcommand": {
+        "config": 2,
+        "rev-parse": 12,
+        "for-each-ref": 2,
+        "cat-file": 4
+      }
+    },
+    {
+      "file": "review-companion.test.mjs",
+      "ms": 31241,
+      "status": 0,
+      "gitTests": 160,
+      "gitCli": 381,
+      "node": 24,
+      "testsBySubcommand": {
+        "init": 10,
+        "add": 44,
+        "commit": 44,
+        "rev-parse": 37,
+        "remote": 8,
+        "branch": 8,
+        "switch": 9
+      },
+      "cliBySubcommand": {
+        "config": 22,
+        "rev-parse": 259,
+        "status": 26,
+        "merge-base": 16,
+        "rev-list": 14,
+        "log": 14,
+        "ls-files": 19,
+        "show": 11
+      }
+    },
+    {
+      "file": "review-names.test.mjs",
+      "ms": 1322,
+      "status": 0,
+      "gitTests": 9,
+      "gitCli": 1,
+      "node": 6,
+      "testsBySubcommand": {
+        "rev-parse": 3,
+        "init": 1,
+        "add": 2,
+        "commit": 2,
+        "switch": 1
+      },
+      "cliBySubcommand": {
+        "rev-parse": 1
+      }
+    },
+    {
+      "file": "review-points-checks.test.mjs",
+      "ms": 152,
+      "status": 0,
+      "gitTests": 0,
+      "gitCli": 0,
+      "node": 1,
+      "testsBySubcommand": {},
+      "cliBySubcommand": {}
+    },
+    {
+      "file": "review-points-numbering.test.mjs",
+      "ms": 800,
+      "status": 0,
+      "gitTests": 7,
+      "gitCli": 1,
+      "node": 2,
+      "testsBySubcommand": {
+        "init": 1,
+        "add": 2,
+        "commit": 2,
+        "switch": 1,
+        "rev-parse": 1
+      },
+      "cliBySubcommand": {
+        "rev-parse": 1
+      }
+    },
+    {
+      "file": "review-points-reading.test.mjs",
+      "ms": 241,
+      "status": 0,
+      "gitTests": 2,
+      "gitCli": 0,
+      "node": 1,
+      "testsBySubcommand": {
+        "rev-parse": 2
+      },
+      "cliBySubcommand": {}
+    },
+    {
+      "file": "review-points-refusal.test.mjs",
+      "ms": 23739,
+      "status": 0,
+      "gitTests": 133,
+      "gitCli": 272,
+      "node": 11,
+      "testsBySubcommand": {
+        "init": 1,
+        "add": 39,
+        "commit": 39,
+        "switch": 10,
+        "rev-parse": 44
+      },
+      "cliBySubcommand": {
+        "rev-parse": 170,
+        "status": 24,
+        "merge-base": 40,
+        "rev-list": 13,
+        "log": 13,
+        "ls-files": 6,
+        "show": 6
+      }
+    },
+    {
+      "file": "review.test.mjs",
+      "ms": 50213,
+      "status": 0,
+      "gitTests": 304,
+      "gitCli": 564,
+      "node": 22,
+      "testsBySubcommand": {
+        "init": 1,
+        "add": 93,
+        "commit": 93,
+        "switch": 20,
+        "rev-parse": 97
+      },
+      "cliBySubcommand": {
+        "rev-parse": 369,
+        "status": 48,
+        "merge-base": 86,
+        "rev-list": 29,
+        "log": 28,
+        "config": 1,
+        "diff": 3
+      }
+    },
+    {
+      "file": "slices.test.mjs",
+      "ms": 48916,
+      "status": 0,
+      "gitTests": 282,
+      "gitCli": 532,
+      "node": 29,
+      "testsBySubcommand": {
+        "init": 1,
+        "add": 84,
+        "commit": 84,
+        "switch": 22,
+        "rev-parse": 87,
+        "status": 4
+      },
+      "cliBySubcommand": {
+        "config": 10,
+        "rev-parse": 364,
+        "status": 33,
+        "merge-base": 72,
+        "rev-list": 24,
+        "log": 25,
+        "show": 1,
+        "diff": 3
+      }
+    },
+    {
+      "file": "spec-ellipsis.test.mjs",
+      "ms": 156,
+      "status": 0,
+      "gitTests": 0,
+      "gitCli": 0,
+      "node": 1,
+      "testsBySubcommand": {},
+      "cliBySubcommand": {}
+    },
+    {
+      "file": "spec.test.mjs",
+      "ms": 7650,
+      "status": 0,
+      "gitTests": 41,
+      "gitCli": 58,
+      "node": 21,
+      "testsBySubcommand": {
+        "init": 1,
+        "add": 7,
+        "commit": 7,
+        "rev-parse": 20,
+        "switch": 6
+      },
+      "cliBySubcommand": {
+        "rev-parse": 22,
+        "for-each-ref": 10,
+        "cat-file": 19,
+        "config": 7
+      }
+    },
+    {
+      "file": "stop-hook.test.mjs",
+      "ms": 143,
+      "status": 0,
+      "gitTests": 0,
+      "gitCli": 0,
+      "node": 1,
+      "testsBySubcommand": {},
+      "cliBySubcommand": {}
+    },
+    {
+      "file": "tdd-freeze.test.mjs",
+      "ms": 20948,
+      "status": 0,
+      "gitTests": 140,
+      "gitCli": 212,
+      "node": 10,
+      "testsBySubcommand": {
+        "init": 1,
+        "add": 46,
+        "commit": 47,
+        "switch": 9,
+        "rev-parse": 36,
+        "mv": 1
+      },
+      "cliBySubcommand": {
+        "rev-parse": 122,
+        "status": 9,
+        "show": 9,
+        "merge-base": 27,
+        "rev-list": 9,
+        "log": 9,
+        "diff": 27
+      }
+    },
+    {
+      "file": "tdd-slice-status.test.mjs",
+      "ms": 24834,
+      "status": 0,
+      "gitTests": 147,
+      "gitCli": 289,
+      "node": 18,
+      "testsBySubcommand": {
+        "init": 1,
+        "add": 42,
+        "commit": 42,
+        "switch": 13,
+        "rev-parse": 49
+      },
+      "cliBySubcommand": {
+        "rev-parse": 217,
+        "status": 5,
+        "merge-base": 36,
+        "rev-list": 12,
+        "log": 12,
+        "config": 7
+      }
+    },
+    {
+      "file": "tdd-slice.test.mjs",
+      "ms": 19239,
+      "status": 0,
+      "gitTests": 165,
+      "gitCli": 123,
+      "node": 20,
+      "testsBySubcommand": {
+        "init": 1,
+        "add": 57,
+        "commit": 57,
+        "switch": 10,
+        "rev-parse": 40
+      },
+      "cliBySubcommand": {
+        "rev-parse": 86,
+        "status": 3,
+        "show": 3,
+        "merge-base": 9,
+        "rev-list": 3,
+        "log": 8,
+        "diff": 6,
+        "config": 5
+      }
+    },
+    {
+      "file": "tdd.test.mjs",
+      "ms": 49092,
+      "status": 0,
+      "gitTests": 409,
+      "gitCli": 404,
+      "node": 27,
+      "testsBySubcommand": {
+        "init": 1,
+        "add": 111,
+        "commit": 113,
+        "switch": 62,
+        "rev-parse": 86,
+        "merge": 18,
+        "stash": 18
+      },
+      "cliBySubcommand": {
+        "rev-parse": 233,
+        "status": 24,
+        "show": 16,
+        "merge-base": 50,
+        "rev-list": 21,
+        "log": 20,
+        "diff": 39,
+        "config": 1
+      }
+    },
+    {
+      "file": "vocabulary.test.mjs",
+      "ms": 124,
+      "status": 0,
+      "gitTests": 0,
+      "gitCli": 0,
+      "node": 1,
+      "testsBySubcommand": {},
+      "cliBySubcommand": {}
+    },
+    {
+      "file": "windows-launcher.test.mjs",
+      "ms": 342,
+      "status": 0,
+      "gitTests": 4,
+      "gitCli": 0,
+      "node": 1,
+      "testsBySubcommand": {
+        "init": 2,
+        "check-attr": 2
+      },
+      "cliBySubcommand": {}
+    },
+    {
+      "file": "write-guard-companion.test.mjs",
+      "ms": 36618,
+      "status": 0,
+      "gitTests": 334,
+      "gitCli": 224,
+      "node": 60,
+      "testsBySubcommand": {
+        "init": 28,
+        "add": 78,
+        "commit": 81,
+        "rev-parse": 88,
+        "remote": 30,
+        "branch": 29
+      },
+      "cliBySubcommand": {
+        "config": 59,
+        "rev-parse": 131,
+        "ls-files": 7,
+        "show": 7,
+        "status": 8,
+        "add": 3,
+        "rm": 3,
+        "write-tree": 3,
+        "for-each-ref": 3
+      }
+    },
+    {
+      "file": "write-guard.test.mjs",
+      "ms": 159,
+      "status": 0,
+      "gitTests": 0,
+      "gitCli": 0,
+      "node": 1,
+      "testsBySubcommand": {},
+      "cliBySubcommand": {}
+    }
+  ],
+  "totals": {
+    "ms": 1141388,
+    "gitTests": 6516,
+    "gitCli": 9478,
+    "node": 1141,
+    "testsBySubcommand": {
+      "init": 202,
+      "add": 1462,
+      "commit": 1539,
+      "switch": 703,
+      "rev-parse": 1843,
+      "merge": 69,
+      "stash": 67,
+      "update-ref": 8,
+      "reset": 7,
+      "remote": 170,
+      "branch": 146,
+      "log": 16,
+      "show": 6,
+      "diff": 9,
+      "for-each-ref": 22,
+      "config": 30,
+      "status": 95,
+      "worktree": 4,
+      "ls-files": 8,
+      "check-ignore": 8,
+      "cat-file": 1,
+      "push": 14,
+      "receive-pack": 14,
+      "pack-objects": 14,
+      "unpack-objects": 14,
+      "rev-list": 23,
+      "fetch": 9,
+      "upload-pack": 9,
+      "checkout": 1,
+      "mv": 1,
+      "check-attr": 2
+    },
+    "cliBySubcommand": {
+      "rev-parse": 5965,
+      "config": 471,
+      "add": 77,
+      "rm": 34,
+      "write-tree": 34,
+      "status": 435,
+      "merge-base": 830,
+      "rev-list": 287,
+      "log": 305,
+      "ls-files": 143,
+      "show": 120,
+      "diff": 190,
+      "for-each-ref": 228,
+      "cat-file": 247,
+      "commit": 40,
+      "remote": 27,
+      "push": 7,
+      "receive-pack": 4,
+      "pack-objects": 4,
+      "unpack-objects": 4,
+      "_run_dashed_": 1,
+      "remote-curl": 1,
+      "check-ignore": 8,
+      "branch": 16
+    }
+  },
+  "conditions": {
+    "node": "v22.23.1",
+    "git": "git version 2.45.1.windows.1",
+    "os": "Windows_NT 10.0.26300",
+    "cpus": 12,
+    "commit": "b09ae1d78a2301c5d159857d24ee1ecfaef6d69a",
+    "clean": false
+  }
+}

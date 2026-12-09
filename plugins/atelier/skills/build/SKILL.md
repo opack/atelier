@@ -7,7 +7,9 @@ argument-hint: "[modèle] [effort] [tranche, seulement pour un SPIKE sans TDD]"
 
 > La commande `atelier` est fournie par le plugin. Si elle est introuvable, utilise `node "${CLAUDE_PLUGIN_ROOT}/bin/atelier"`.
 >
-> Sujets de commit : `atelier conventions commit <prefix> <scope> <ID> '<description>'` les construit selon la convention du projet (`commitFormat`) ; ne compose jamais un sujet toi-même. Passe-le à git par l'entrée standard, sans interprétation par le shell : `atelier conventions commit … | git commit -F -`, la description entre apostrophes (une apostrophe s'y écrit `'\''`). Si la commande sort en erreur, git n'enregistre rien (message vide) : rapporte son message. Les commits de documents prennent le prefix `docs` et le scope `work-items`.
+> `<dossier du chantier>` : le `workItem.directory` (chemin absolu) de `atelier status --json`, jamais un chemin relatif au dossier courant ; `<atelierRoot>` : son `atelierRoot`. Pour un chantier neuf (`/atelier:new`) : `<workItemsDirectory>/<ID>-<slug>`, `workItemsDirectory` étant lu dans `atelier status --json`. Cite toujours ces chemins entre guillemets doubles dans les commandes.
+>
+> Sujets de commit de code : `atelier conventions commit <prefix> <scope> <ID> '<description>'` les construit selon la convention du projet (`commitFormat`) ; ne compose jamais un sujet toi-même. Passe-le à git par l'entrée standard, sans interprétation par le shell : `atelier conventions commit … | git commit -F -`, la description entre apostrophes (une apostrophe s'y écrit `'\''`). Si la commande sort en erreur, git n'enregistre rien (message vide) : rapporte son message. Les documents d'un chantier ne se commitent jamais ainsi : `atelier commit-docs <ID> '<description>' "<fichier du chantier>"…` construit le sujet, commite les seuls fichiers nommés (chemins complets, au dossier du chantier ou à celui des ADR) là où ils vivent (projet ou compagnon) et, en compagnon, les pousse ; rapporte son message s'il sort en erreur.
 
 Tu travailles sur **la tranche en cours** (`slice` dans `atelier status --json`, `null` pour un chantier à tranche unique : tout le chantier). **Tu n'écris pas le code toi-même** : tout le code de cette commande passe par le sous-agent `atelier:implementer`. Toi, tu le lances, tu contrôles, tu fais valider et tu commites.
 
@@ -64,7 +66,7 @@ Présente un résumé de la tranche : fichiers modifiés, tests passés, points 
 Seulement après son accord :
 1. Vérifie `atelier tests-changed` : aucun test ne doit avoir changé depuis leur commit.
 2. Commite la tranche (un commit par tranche), prefix selon la nature du changement (`feat`, `fix`, `refactor`…), scope du domaine touché. Un commit qui corrige un point de revue le cite en tête de la description : `atelier conventions commit fix <scope> <ID> 'RB2 <description>'`.
-3. Suite : `/atelier:review`, la revue de la tranche (ou du chantier si tu corrigeais ses points). C'est la validation de cette revue qui fait passer à la tranche suivante. Pour un `SPIKE` sans TDD : la tranche suivante du plan (`/atelier:build <tranche>`), puis `/atelier:close` (revue facultative).
+3. Suite : `/atelier:review`, la revue de la tranche (ou du chantier si tu corrigeais ses points). C'est la validation de cette revue qui fait passer à la tranche suivante. Pour un `SPIKE` sans TDD : la tranche suivante du plan (`/atelier:build <tranche>`), puis `/atelier:close` (revue facultative), qui retire le code et les tests de la branche avant le bilan : le code d'un SPIKE n'est jamais fusionné, le chantier l'est.
 
 ## Sans TDD (`tdd: no`, ou tranche « TDD : non »)
 
