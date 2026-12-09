@@ -208,9 +208,10 @@ function readySection(model) {
 
 const relationWords = (code) => textOf(TEXTS.relations, code) ?? code
 
-function relationLine(relation) {
+function relationLine(relation, missing) {
+  const notFound = missing.has(relation.target) ? ` (${TEXTS.graphNotFound})` : ''
   const followUp = relation.followUp ? ` (${TEXTS.followUp(relation.followUp)})` : ''
-  return `<li>${e(`${relation.source} ${relationWords(relation.relation)} ${relation.target}${followUp}`)}</li>`
+  return `<li>${e(`${relation.source} ${relationWords(relation.relation)} ${relation.target}${notFound}${followUp}`)}</li>`
 }
 
 const NODE = { width: 140, height: 44, gapX: 30, gapY: 50, margin: 10, legendRow: 18 }
@@ -272,7 +273,8 @@ function relationsSection(model) {
   if (!layout.edges.length) {
     return `<section>${heading}<p>${e(TEXTS.noRelations)}</p></section>`
   }
-  return `<section>${heading}<ul id="${RELATIONS_ID}">${layout.edges.map(relationLine).join('')}</ul>${graphSvg(layout, model)}<p>${e(TEXTS.graphListWins)}</p></section>`
+  const missing = new Set(layout.nodes.filter((node) => !node.known).map((node) => node.id))
+  return `<section>${heading}<ul id="${RELATIONS_ID}">${layout.edges.map((relation) => relationLine(relation, missing)).join('')}</ul>${graphSvg(layout, model)}<p>${e(TEXTS.graphListWins)}</p></section>`
 }
 
 // Sections drawn by the page, in order; an unavailable one is drawn in its own place.
