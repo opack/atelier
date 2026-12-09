@@ -1,0 +1,84 @@
+// Model of the overview (`atelier overview --json`, contract in types/overview.d.ts, ADR 0024): the
+// work items, their relations and the ready section, as data in codes (no displayed text).
+// Pure functions: no access to the disk, git or the environment.
+
+import { byNumber, listEntry, workItemSteps } from './list.mjs'
+import { followUpReference, isClosedHere, knownLinks, parseRelations } from './relations.mjs'
+import { sliceState } from './slices.mjs'
+
+export const SCHEMA_VERSION = 1
+
+// Relations of the model, in the order of the output.
+const RELATION_KINDS = [['parent', 'parent'], ['dependsOn', 'depends-on'], ['origin', 'origin'], ['replaces', 'replaces']]
+
+// { current, count } for a signed work item on a numbered slice of a sliced plan, null otherwise.
+function sliceOf(version) {
+  if (version.data.status !== 'signed') {
+    return null
+  }
+  const { model, slice, sliceCount } = sliceState({ id: version.id, spec: { data: version.data }, facts: { sliceCount: version.sliceCount, refreezing: version.refreezing } })
+  return model === 'sliced' && typeof slice === 'number' ? { current: slice, count: sliceCount } : null
+}
+
+// A work item of the model, from its shown version. Links: union of all the known versions (the
+// index), `origin` normalized as parseRelations does; `parent` as the ready report reads it.
+function workItemEntry(version, step, index) {
+  const { id, type, title, status, parent: own } = listEntry(version)
+  const union = (relation) => (relation === 'origin' ? [...new Set(knownLinks(index, id, relation).map((value) => value.toUpperCase()))] : knownLinks(index, id, relation))
+  const first = knownLinks(index, id, 'parent')[0]
+  return {
+    id,
+    type,
+    title,
+    status,
+    step,
+    slice: sliceOf(version),
+    branch: version.data.branch || null,
+    location: version.location ?? null,
+    closed: isClosedHere(index.get(id)),
+    parent: own.length ? own : first ? [first] : [],
+    dependsOn: union('dependsOn'),
+    origin: union('origin'),
+    replaces: union('replaces'),
+    createdAt: version.data.created_at ?? null,
+  }
+}
+
+// The work items of the model: the shown versions, in the default order of `atelier list`.
+function workItemsOf(versions, index) {
+  const steps = workItemSteps(versions)
+  return versions
+    .map((version) => workItemEntry(version, steps.get(version.id).step, index))
+    .sort(byNumber)
+}
+
+const followUpNumber = (followUp) => (followUp ? Number(followUp.slice(1)) : 0)
+
+// One entry per distinct link, deduced from the fields of the work items of the model only: by source
+// (order of the work items), relation, target (by number), cited follow-up.
+function relationsOf(workItems, index) {
+  const links = workItems.flatMap((workItem, position) => RELATION_KINDS.flatMap(([field, relation], kind) => workItem[field].map((value) => {
+    const [target, followUp] = relation === 'origin' ? (followUpReference(value) ?? [value, null]) : [value, null]
+    return { position, kind, source: workItem.id, relation, target, followUp, targetKnown: index.has(target) }
+  })))
+  const unique = new Map(links.map((link) => [`${link.source}\0${link.relation}\0${link.target}\0${link.followUp ?? ''}`, link]))
+  return [...unique.values()]
+    .sort((a, b) => a.position - b.position || a.kind - b.kind || byNumber({ id: a.target }, { id: b.target }) || followUpNumber(a.followUp) - followUpNumber(b.followUp))
+    .map(({ source, relation, target, followUp, targetKnown }) => ({ source, relation, target, ...(followUp && { followUp }), targetKnown }))
+}
+
+// The model: `index` (buildWorkItemIndex), `versions` (shownVersions of it), `ready` (the ready report),
+// `referenceBranch`, `mode` and `generatedAt` (ISO 8601) are given by the caller. One line per section.
+export function overviewModel({ index, versions, ready, referenceBranch, mode, generatedAt }) {
+  const workItems = workItemsOf(versions, index)
+  return {
+    schemaVersion: SCHEMA_VERSION,
+    generatedAt,
+    mode,
+    referenceBranch,
+    workItems,
+    relations: relationsOf(workItems, index),
+    ready,
+    unavailable: [],
+  }
+}

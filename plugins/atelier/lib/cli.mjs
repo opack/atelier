@@ -14,6 +14,7 @@ import { commandCloseFollowUp, commandFollowUps } from './cli/follow-ups.mjs'
 import { commandNextId } from './cli/identifiers.mjs'
 import { commandList } from './cli/list.mjs'
 import { commandOpen, commandPath } from './cli/list-open.mjs'
+import { commandOverview } from './cli/overview.mjs'
 import { commandBase } from './cli/integration.mjs'
 import { commandUse } from './cli/pointer-use.mjs'
 import { commandStatus, hookSessionStart } from './cli/next-step.mjs'
@@ -33,6 +34,7 @@ const commands = {
   status: commandStatus,
   use: commandUse,
   list: commandList,
+  overview: commandOverview,
   path: commandPath,
   open: commandOpen,
   base: commandBase,
