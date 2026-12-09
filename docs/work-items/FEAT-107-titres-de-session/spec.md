@@ -11,6 +11,8 @@ created_at: 2026-12-09
 signed_by: Opack
 signed_at: 2026-12-09
 slice_tdd: yes
+tests_commit: 086292e
+slice: 1
 ---
 
 # FEAT-107 Titres de session configurables
