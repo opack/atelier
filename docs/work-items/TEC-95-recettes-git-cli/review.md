@@ -96,3 +96,29 @@ Traitement d'un point, la cellule commence par l'un de ces mots-clés : corrigé
 | RD12. `ENTRY_PREFIX` double `ENTRY_START` | `plugins/atelier/lib/tdd.mjs:99`, `plugins/atelier/lib/spec.mjs:208` | reporté (tranche 4) : variante tolérante exportée depuis `spec.mjs` |
 
 - Bilan de la revue : aucun bloquant ; AC-1 couvert ; les cinq points touchent la commande ou ses tests que la tranche 4 reprend : reportés en tranche 4, accord de l'utilisateur.
+
+## Revue 1 : tranche 4 : 2026-12-09
+- Commit revu : 28c5aa3
+- Base : d91b47c (`slice_base`)
+
+### Bloquant
+| Point | Fichier | Traitement |
+|---|---|---|
+| Aucun | | |
+
+### À discuter
+| Point | Fichier | Traitement |
+|---|---|---|
+| RD8 (repris). Motif `git` : le message perd la cause donnée par git | `plugins/atelier/lib/cli/new-tests.mjs:35-38`, `:55` | corrigé (28c5aa3), reporté de la tranche 3 : motif `merge-base-missing`, première ligne du stderr de git ; tests 14fd08a, 8fbe49b |
+| RD9 (repris). Avertissement de la base perdu | `plugins/atelier/lib/cli/new-tests.mjs:111` | corrigé (28c5aa3), reporté de la tranche 3 : `warning` dans la sortie JSON ; test 14fd08a |
+| RD10 (repris). Liste des branches candidates recopiée en dur | `plugins/atelier/lib/cli/new-tests.mjs`, `plugins/atelier/lib/cli/integration.mjs` | corrigé (28c5aa3), reporté de la tranche 3 : messages construits depuis `BASE_REF_CANDIDATE_NAMES` |
+| RD11 (repris). Fichier de tests `new-tests-start.test.mjs` en trop | `plugins/atelier/test/new-tests.test.mjs:203-238` | corrigé (14fd08a), reporté de la tranche 3 : tests déplacés à l'identique, ancien fichier supprimé |
+| RD12 (repris). `ENTRY_PREFIX` double `ENTRY_START` | `plugins/atelier/lib/spec.mjs:211`, `plugins/atelier/lib/tdd.mjs:100` | corrigé (28c5aa3), reporté de la tranche 3 : `ENTRY_START_OPTIONAL_DASH` exporté par `spec.mjs` |
+| RD13. Contrat de sortie du plan en retard : ni `merge-base-missing` ni `warning` | `docs/work-items/TEC-95-recettes-git-cli/plan.md:7` | corrigé (bd40435) |
+| RD14. Deux messages recopient une liste incomplète des branches candidates | `plugins/atelier/lib/cli/conventions.mjs:106`, `plugins/atelier/lib/cli/integration.mjs:136` | corrigé (fbd1ffd) : messages construits depuis `BASE_REF_CANDIDATE_NAMES` |
+| RD15. Règle OD9 décidée dans `lib/cli/`, pas dans une fonction pure | `plugins/atelier/lib/cli/new-tests.mjs:104-109` | exception acceptée (Didier, 2026-12-09) : verdict suivi, réouverture disproportionnée ; consignée (bd40435), à rapatrier si un second appelant apparaît |
+| RD16. Un fichier de test lien symbolique est lu de deux façons | `plugins/atelier/lib/cli/new-tests.mjs:77`, `:91` | corrigé (bd40435) : limite documentée dans `decisions.md` |
+| RD17. Message `git` tiré d'une ligne `warning:` ; forme courte de la base partielle | `plugins/atelier/lib/cli/new-tests.mjs:35-38`, `:55` | corrigé (fbd1ffd) : ligne `fatal:` ou `error:` d'abord, `shortRef` partagée |
+| RD18. Imports en double dans deux fichiers de tests figés | `plugins/atelier/test/new-tests.test.mjs:3-4`, `plugins/atelier/test/new-tests-lists.test.mjs:4-5` | exception acceptée (Didier, 2026-12-09) : verdict suivi, sans effet, à fusionner à une prochaine réouverture |
+
+- Bilan de la revue : aucun bloquant ; RD8 à RD12 réglés ; RD13, RD14, RD16, RD17 corrigés ; RD15 et RD18 acceptés.
