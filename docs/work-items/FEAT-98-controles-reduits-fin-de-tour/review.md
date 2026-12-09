@@ -39,3 +39,19 @@ Traitement d'un point, la cellule commence par l'un de ces mots-clés : corrigé
 | RD5. `hookGate` dupliqué dans trois fichiers de test au lieu de `helpers.mjs` | plugins/atelier/test/checks-reduced.test.mjs:61 | reporté (Suites du bilan de FEAT-98 : factoriser `hookGate` dans `helpers.mjs` à la prochaine réouverture des tests du domaine) |
 
 - Bilan de la revue : aucun bloquant ; AC-1, AC-4, AC-6, AC-8, AC-11 couverts et verts, test AC-3 « premier échec arrête la série » ajouté comme convenu en revue 1 ; `runChecksOnce` toujours au complet, `ATELIER_CHANGED_FILES` réservée aux commandes réduites (OB1), aucun chemin passé au shell ; ADR 0026 respecté ; `npm test` 1381/1381.
+
+## Revue 1 : tranche 3 : 2026-12-09
+- Commit revu : 94173ea
+- Base : a0c9c52
+
+### Bloquant
+| Point | Fichier | Traitement |
+|---|---|---|
+| Aucun | | |
+
+### À discuter
+| Point | Fichier | Traitement |
+|---|---|---|
+| Aucun | | |
+
+- Bilan de la revue : aucun point ; AC-10 couvert de bout en bout et vert (`status` texte et JSON avec ou sans chantier, note de `check-spec` hors code 2, `sign` accepté, fin de tour au niveau complet) ; `reducedCommandProblems` réutilise `validReducedCommand` ; aucun test modifié depuis 856fb4d ; aucun fichier au-delà de 400 lignes ; ADR 0026 respecté ; `npm test` 1392/1392.
