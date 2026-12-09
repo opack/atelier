@@ -47,3 +47,17 @@ Une décision qui s'impose aux chantiers suivants (portée projet) devient un AD
 - Contexte : trous relevés par le planner (`--add` relancé ou pour un enfant inscrit, `|` et saut de ligne, avertissement sur un plan invalide, type de l'enfant), validés par Didier.
 - Conséquence : l'ADR 0030 dit que la concordance d'objectif est proposée par l'agent et décidée par l'utilisateur, jamais calculée par la CLI (pour que FEAT-89 ne la juge pas).
 - Portée : projet, ADR 0030
+
+## 2026-12-09 : tranche 1, « — » pas encore au vocabulaire
+- Contexte : ajouter `VOCABULARY.epicPlan.none` fait signaler par le test d'architecture du vocabulaire la regex `/\s+[—–]\s+/` de `lib/slices.mjs`, qui sépare les segments d'une tranche et n'est pas la cellule vide d'un lot.
+- Écarté : l'ajouter dès la tranche 1, comme le plan le prévoit.
+- Conséquence : rien ne lit ce terme avant `epic-lot --add` (tranche 2), qui l'ajoutera et lèvera ce conflit.
+
+## 2026-12-09 : tranche 1, libellé « Chantier » de `set-tdd` (OD5)
+- Contexte : « Chantier » devient un terme du vocabulaire (colonne du plan d'EPIC) ; le libellé de `set-tdd` (`lib/cli/tdd.mjs`), chaîne entière « Chantier », est alors refusé par le test d'architecture du vocabulaire.
+- Écarté : ajouter « Chantier » aux mots communs du test, ce qui rouvre un test figé ; lire le libellé dans `VOCABULARY.epicPlan`, ce qui confondrait un mot d'interface et une colonne de document.
+- Conséquence : quatre messages complets au lieu d'un préfixe, texte affiché inchangé ; modification hors plan acceptée par Didier.
+
+## 2026-12-09 : tranche 1, points de surapprentissage
+- OD1 (message de colonne absente), OD2 (seule la ligne sous l'en-tête est un séparateur), OD3 (ligne au nombre de cellules différent de l'en-tête signalée), OD4 (pas de zéro en tête dans un identifiant), OD6 (clé `coveredCriteria`, `criteria` étant sautée par le contrôle de vocabulaire) : corrigés, choix de Didier.
+- Ces cas ne sont couverts par aucun test (tests figés) : Didier n'a pas rouvert les tests pour cette tranche.
