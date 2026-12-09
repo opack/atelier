@@ -13,7 +13,7 @@ rel_origin: TEC-95/F1, TEC-95/F2, TEC-95/F4
 rel_depends_on: TEC-95
 supervision: full
 slice_tdd: yes
-tests_commit: 54bb9ec
+tests_commit: 
 slice: 1
 ---
 
@@ -96,3 +96,4 @@ Format : - AC-1 : Étant donné …, quand …, alors … -->
 - 2026-12-09 : TDD de la tranche 1 : activé : fusion des tranches 1 et 2 (choix Didier) : la tranche 1 code la règle du remote
 - 2026-12-09 : tests rouverts (gel quitté : e751a2f) : OD1 et OD2 (surapprentissage, tranche 1) : refus de follow-ups close sur branche par défaut inconnue, refus d'une branche d'intégration sans remote choisi
 - 2026-12-09 : tests regelés : 54bb9ec
+- 2026-12-09 : tests rouverts (gel quitté : 54bb9ec) : revue 3 de la tranche 1 : RD13 (refus sans choix de remote, conseil par contexte), RD14 (motif remote-unchosen de new-tests), RD16 (repli sans <R>/HEAD testé)
