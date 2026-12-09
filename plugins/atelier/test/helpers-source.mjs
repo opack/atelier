@@ -72,6 +72,12 @@ function readSource(source) {
         push('comment', source.slice(start, i), start)
       } else if (char === "'" || char === '"') readQuoted(char)
       else if (char === '`') readTemplate()
+      else if ((char === '+' || char === '-') && source[i + 1] === char) {
+        // ++ / -- (TEC-95, RD1): a "/" after them is a division, not a regular expression.
+        push('code', char + char, i)
+        i += 2
+        previous = { kind: 'value' }
+      }
       else if (char === '/' && regexAllowed()) readRegex()
       else if (WORD.test(char)) {
         const start = i
