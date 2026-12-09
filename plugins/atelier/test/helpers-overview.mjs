@@ -85,4 +85,4 @@ function overviewOf(directory) {
   return { model: JSON.parse(result.stdout), result }
 }
 
-export { PLAN_OF_FOUR, commitAll, overviewWorld, run, overviewOf }
+export { commitAll, overviewWorld, run, overviewOf }

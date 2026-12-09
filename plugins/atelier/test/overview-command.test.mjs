@@ -66,7 +66,7 @@ describe('atelier overview --json', () => {
     }
   })
 
-  it('branche déclarée (null sans branch:), emplacement de la version montrée, clos jugé dans l’arbre courant, date de création [FEAT-87 AC-2]', () => {
+  it('branche déclarée (null sans branch:), emplacement de la version montrée, clos jugé sur la version montrée, date de création [FEAT-87 AC-2]', () => {
     assert.equal(item('TEC-25').branch, null)
     assert.equal(item('FEAT-40').branch, 'feat/FEAT-40-x')
     assert.equal(item('FIX-23').location, null)
@@ -74,7 +74,7 @@ describe('atelier overview --json', () => {
     assert.equal(item('FEAT-40').location, 'origin/feat/FEAT-40-x')
     assert.equal(item('FIX-23').closed, true)
     assert.equal(item('FEAT-45').closed, true)
-    assert.equal(item('FIX-26').closed, false, 'done sur sa seule branche non fusionnée : pas clos ici (ADR 0001)')
+    assert.equal(item('FIX-26').closed, true, 'done sur sa seule branche non fusionnée : clos, version montrée par list (ADR 0025)')
     assert.equal(item('FEAT-21').closed, false)
     assert.equal(item('TEC-25').createdAt, '2026-12-07')
     assert.equal(item('FEAT-21').createdAt, null)
