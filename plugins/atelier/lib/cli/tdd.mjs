@@ -214,10 +214,16 @@ export function commandSetTdd([value, ...reasonWords]) {
   if (entry) {
     appendAmendment(specPath, entry)
   }
-  const scope = 'slice_tdd' in values ? 'Tranche' : 'Chantier'
-  console.log(value === 'yes'
-    ? `${scope} en TDD : tests écrits, commités et figés avant l’implémentation.`
-    : `${scope} sans TDD : pas de phase tests d’abord imposée.`)
+  const forSlice = 'slice_tdd' in values
+  if (value === 'yes') {
+    console.log(forSlice
+      ? 'Tranche en TDD : tests écrits, commités et figés avant l’implémentation.'
+      : 'Chantier en TDD : tests écrits, commités et figés avant l’implémentation.')
+  } else {
+    console.log(forSlice
+      ? 'Tranche sans TDD : pas de phase tests d’abord imposée.'
+      : 'Chantier sans TDD : pas de phase tests d’abord imposée.')
+  }
 }
 
 export function commandTestsChanged() {

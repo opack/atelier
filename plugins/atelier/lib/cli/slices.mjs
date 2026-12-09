@@ -3,6 +3,7 @@
 import { readFileSync, statSync } from 'node:fs'
 import { join, resolve } from 'node:path'
 import { codeLogArguments, toProjectRelativePath, FIXED_NAMES } from '../common.mjs'
+import { epicPlanProblems } from '../epic-lots.mjs'
 import { checkPlanValues, deliveredFiles, planProblems, sliceState } from '../slices.mjs'
 import { declaredSliceTdd } from '../tdd.mjs'
 import { VOCABULARY } from '../vocabulary.mjs'
@@ -67,15 +68,12 @@ export function sliceDeliveredFiles(projectRoot, config, workItem, sliceBase, te
 
 // Checks the plan of the active work item (or the plan at `planPath`) against its spec before the
 // plan is committed. Exit code: 0 without problems, 2 with problems, 1 when the plan is missing.
-// On a plan without problems, writes the TDD of slice 1 into the spec (see checkPlanValues).
+// On a plan without problems, writes the TDD of slice 1 into the spec (see checkPlanValues);
+// the plan of an EPIC is checked on its « Lots » table (see epicPlanProblems), nothing is written.
 export function commandCheckPlan([planPath]) {
   const projectRoot = findProjectRoot()
   const config = requireConfig(projectRoot)
   const workItem = requireActiveWorkItem(projectRoot, config)
-  if ((workItem.spec.data.type ?? '').toUpperCase() === 'EPIC') {
-    console.log(`${workItem.id} est un EPIC : ses lots n’ont pas de TDD, le plan n’est pas contrôlé.`)
-    return
-  }
   const ownPlan = join(workItem.directory, FIXED_NAMES.plan)
   const path = planPath ? resolve(process.cwd(), planPath) : ownPlan
   if (!statSync(path, { throwIfNoEntry: false })?.isFile()) {
@@ -83,10 +81,16 @@ export function commandCheckPlan([planPath]) {
     process.exit(1)
   }
   const withPlan = { ...workItem, plan: readFileSync(path, 'utf8') }
-  const problems = planProblems(withPlan)
+  const isEpic = (workItem.spec.data.type ?? '').toUpperCase() === 'EPIC'
+  const problems = isEpic ? epicPlanProblems(withPlan.plan) : planProblems(withPlan)
   if (problems.length) {
     console.error(`Le plan de ${workItem.id} a des problèmes :\n${problems.map((problem) => `- ${problem}`).join('\n')}`)
     process.exit(2)
+  }
+  // The lots of an EPIC have no TDD: nothing to write.
+  if (isEpic) {
+    console.log('Plan sans problème.')
+    return
   }
   // Only the work item's own plan decides the TDD of slice 1: another file is checked, nothing more.
   if (path !== resolve(ownPlan)) {

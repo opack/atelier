@@ -1,0 +1,161 @@
+// Lots of an EPIC: the table of the « Lots » section of its plan, and its checks.
+// Pure functions: no access to the disk, git or the environment.
+
+import { escapeRegExp, WORK_ITEM_TYPES } from './common.mjs'
+import { VOCABULARY } from './vocabulary.mjs'
+
+const LOTS = VOCABULARY.epicPlan
+const LOTS_HEADING = new RegExp(`^##\\s+${escapeRegExp(LOTS.section)}\\s*$`)
+const WORK_ITEM_ID = new RegExp(`^(?:${WORK_ITEM_TYPES.join('|')})-[1-9]\\d*$`)
+const SEPARATOR_ROW = /^\|?[\s:|-]+\|?$/
+// Separator of the work item identifiers of a « Chantier » cell: a comma and a space.
+const IDENTIFIER_SEPARATOR = ', '
+
+// The text with every HTML comment blanked out, line breaks kept: same length, so that a position
+// in the result is a position in the original text.
+export function maskComments(text) {
+  return text.replace(/<!--[\s\S]*?-->/g, (comment) => comment.replace(/[^\r\n]/g, ' '))
+}
+
+// Cells of a table row line: raw text between the pipes, with its bounds in the whole text
+// (`start` inclusive, `end` exclusive) and its trimmed `text`.
+function rowCells(line, lineStart) {
+  const first = line.indexOf('|')
+  const cells = []
+  let start = first + 1
+  const bounds = []
+  for (let index = first + 1; index < line.length; index++) {
+    if (line[index] === '|') {
+      bounds.push([start, index])
+      start = index + 1
+    }
+  }
+  if (line.slice(start).trim()) {
+    bounds.push([start, line.length])
+  }
+  for (const [from, to] of bounds) {
+    cells.push({ start: lineStart + from, end: lineStart + to, text: line.slice(from, to).trim() })
+  }
+  return cells
+}
+
+// The « Lots » table of an EPIC plan, read by the name of its columns, HTML comments ignored.
+// `kind` is 'ok' or what is wrong: 'no-section', 'no-table', 'several-tables', 'empty-table',
+// 'no-column' (no « Chantier » column). With 'ok' (and 'empty-table', 'no-column'), `header` are the
+// cells of the header row, `columns` the index of each column by its name (-1 when absent), `rows`
+// the data rows ({ line (0-based, in the text), start, end, cells }) and `end` the offset of the end
+// of the last table row (before its line break).
+export function readLotsTable(planText) {
+  const text = maskComments(planText ?? '')
+  const lines = []
+  let offset = 0
+  for (const raw of text.split('\n')) {
+    lines.push({ text: raw.replace(/\r$/, ''), start: offset })
+    offset += raw.length + 1
+  }
+  const heading = lines.findIndex((line) => LOTS_HEADING.test(line.text))
+  if (heading < 0) {
+    return { kind: 'no-section' }
+  }
+  const blocks = []
+  let current = null
+  for (let index = heading + 1; index < lines.length; index++) {
+    const line = lines[index]
+    if (/^#{1,2}\s/.test(line.text)) {
+      break
+    }
+    if (line.text.trim().startsWith('|')) {
+      if (!current) {
+        current = []
+        blocks.push(current)
+      }
+      current.push({ ...line, line: index })
+    } else {
+      current = null
+    }
+  }
+  if (!blocks.length) {
+    return { kind: 'no-table' }
+  }
+  if (blocks.length > 1) {
+    return { kind: 'several-tables' }
+  }
+  const [headerLine, ...others] = blocks[0]
+  const header = rowCells(headerLine.text, headerLine.start).map((cell) => cell.text)
+  const columns = Object.fromEntries(Object.entries(LOTS.columns).map(([key, name]) => [key, header.indexOf(name)]))
+  // Only the line right after the header can be the separator row; any other line is a lot row.
+  const dataLines = others.length && SEPARATOR_ROW.test(others[0].text.trim()) ? others.slice(1) : others
+  const rows = dataLines
+    .map((line) => ({
+      line: line.line,
+      start: line.start,
+      end: line.start + line.text.length,
+      cells: rowCells(line.text, line.start),
+    }))
+  const last = blocks[0].at(-1)
+  const table = { header, columns, rows, end: last.start + last.text.length }
+  if (columns.workItem < 0 || columns.order < 0) {
+    return { kind: 'no-column', ...table }
+  }
+  return { kind: rows.length ? 'ok' : 'empty-table', ...table }
+}
+
+// Identifiers of a « Chantier » cell text: null when the cell is not a well formed list (empty
+// is the empty list).
+export function workItemsOfCell(cellText) {
+  const text = cellText.trim()
+  if (!text) {
+    return []
+  }
+  const identifiers = text.split(IDENTIFIER_SEPARATOR)
+  return identifiers.every((identifier) => WORK_ITEM_ID.test(identifier)) ? identifiers : null
+}
+
+// Problems of the plan of an EPIC, checked by `atelier check-plan`: « Lots » section, a single
+// non-empty table, a « Chantier » column, positive and unique orders, well formed « Chantier »
+// cells, no identifier cited twice. Each problem about a row names its lot.
+export function epicPlanProblems(planText) {
+  const table = readLotsTable(planText)
+  const section = `« ## ${LOTS.section} »`
+  const name = `« ${LOTS.columns.workItem} »`
+  switch (table.kind) {
+    case 'no-section':
+      return [`Section ${section} absente du plan.`]
+    case 'no-table':
+      return [`Aucun tableau dans la section ${section}.`]
+    case 'several-tables':
+      return [`Plusieurs tableaux dans la section ${section} : un seul est permis.`]
+    case 'empty-table':
+      return [`Le tableau de la section ${section} n’a aucune ligne de lot.`]
+    case 'no-column': {
+      const missing = ['order', 'workItem'].filter((key) => table.columns[key] < 0).map((key) => `« ${LOTS.columns[key]} »`)
+      return [`Le tableau de la section ${section} n’a pas de colonne ${missing.join(' ni ')}.`]
+    }
+  }
+  const problems = []
+  const orders = new Set()
+  const cited = new Set()
+  table.rows.forEach((row, index) => {
+    const order = row.cells[table.columns.order]?.text ?? ''
+    const label = order || `ligne ${index + 1}`
+    if (!/^[1-9]\d*$/.test(order)) {
+      problems.push(`Lot ${label} : l’ordre doit être un entier positif.`)
+    } else if (orders.has(order)) {
+      problems.push(`Lot ${label} : ordre en double dans le plan.`)
+    }
+    orders.add(order)
+    if (row.cells.length !== table.header.length) {
+      problems.push(`Lot ${label} : ${row.cells.length} cellule(s) au lieu de ${table.header.length} (celles de l’en-tête).`)
+    }
+    const identifiers = workItemsOfCell(row.cells[table.columns.workItem]?.text ?? '')
+    if (identifiers === null) {
+      problems.push(`Lot ${label} : la colonne ${name} doit être vide ou une liste d’identifiants (TEC-80) séparés par « , » (virgule, espace).`)
+      return
+    }
+    for (const identifier of [...new Set(identifiers.filter((id, position) => identifiers.indexOf(id) !== position || cited.has(id)))]) {
+      problems.push(`Lot ${label} : ${identifier} est cité plusieurs fois dans le plan.`)
+    }
+    identifiers.forEach((id) => cited.add(id))
+  })
+  return problems
+}
