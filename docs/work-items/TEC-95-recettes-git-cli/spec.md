@@ -10,10 +10,11 @@ signed_by: Opack
 signed_at: 2026-12-07
 rel_parent: EPIC-61
 rel_depends_on: FEAT-74
-slice_tdd: no
+slice_tdd: 
 tests_commit: 
-slice: 6
-slice_base: ad70e71888fd6c0fcd117b7992c2d0569530d911
+slice: chantier
+slice_base: 5a9b64fd523552404fe17619c3829823cd563ec3
+last_slice: 6
 ---
 
 # TEC-95 Sortir les recettes git des skills vers la CLI
