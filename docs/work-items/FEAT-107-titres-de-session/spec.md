@@ -3,7 +3,7 @@ id: FEAT-107
 type: FEAT
 title: Titres de session configurables
 status: draft
-tdd:                 # yes | no : décision humaine, obligatoire avant signature
+tdd: yes
 supervision: full
 branch: feat/FEAT-107-titres-de-session
 rel_depends_on: FEAT-108
@@ -85,7 +85,7 @@ Hors périmètre :
 <!-- Questions à trancher avant ou pendant la conception. Les réponses vont dans decisions.md. Optionnel. -->
 
 - Dépendance : la colonne « Chantier » (ajout, remplissage par `/atelier:new`, mise à jour, EPIC ouverts) est l'objet d'un chantier préalable, décision de Didier du 2026-12-09 ; FEAT-108 « Lier les lots d'un EPIC à leurs chantiers », déclaré en `rel_depends_on`. FEAT-89 en dépend aussi pour la vérification croisée.
-- Un placeholder inconnu ou un `{?` non refermé : proposition, `atelier title` sort en erreur en nommant le problème ; le hook laisse le titre inchangé et affiche une fois par session un message à l'utilisateur (`systemMessage`).
+- Format invalide (placeholder inconnu, `{?` non refermé) : tranché par Didier le 2026-12-09, `atelier title` sort en erreur en nommant le problème ; le hook laisse le titre inchangé et prévient une fois par session (`systemMessage`) : AC-6 et AC-13.
 
 ## 5. Critères d'acceptation
 <!-- Format : - [ ] AC-1 : Étant donné …, quand …, alors …
