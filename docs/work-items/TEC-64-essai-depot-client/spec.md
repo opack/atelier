@@ -2,13 +2,13 @@
 id: TEC-64
 type: TEC
 title: Essai d'atelier sur un dépôt client
-status: draft
+status: signed
 tdd: yes             # yes | no : décision humaine, obligatoire avant signature
 supervision: full     # full | light | minimal : vide = défaut du projet (full), fixé à la signature
 branch: tec/TEC-64-essai-depot-client
 created_at: 2026-12-03
-signed_by:
-signed_at:
+signed_by: Opack
+signed_at: 2026-12-09
 rel_parent: EPIC-14
 rel_depends_on: FEAT-52
 rel_origin: TEC-1/F1, FIX-18/F1, FEAT-21/F2, FEAT-52/F1, FEAT-52/F5, FEAT-53/F4
