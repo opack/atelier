@@ -2,13 +2,13 @@
 id: FEAT-98
 type: FEAT
 title: Contrôles réduits en fin de tour
-status: draft
+status: signed
 tdd: yes
-supervision:         # full | light | minimal : vide = défaut du projet (full), fixé à la signature
+supervision: full
 branch: feat/FEAT-98-controles-reduits-fin-de-tour
 created_at: 2026-12-08
-signed_by:
-signed_at:
+signed_by: Opack
+signed_at: 2026-12-09
 rel_parent: EPIC-97
 ---
 
