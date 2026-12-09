@@ -141,3 +141,20 @@ Traitement d'un point, la cellule commence par l'un de ces mots-clés : corrigé
 | RD12. `plan.md` décrit encore des choix défaits par RB1 et RD1 (`isClosedHere`, parent par `lib/ready.mjs`, `steps`, ADR 0002) et omet trois fichiers touchés | `docs/work-items/FEAT-87-vue-ensemble-locale/plan.md` | corrigé (8d4e24c) |
 
 - Bilan de la revue : AC-1 à AC-13 couverts par des tests qui passent, AC-14 conforme ; ADR 0021, 0025, 0026 respectés ; deux points à discuter corrigés, revue 2 à lancer.
+
+## Revue 2 : chantier : 2026-12-09
+- Commit revu : d2e3174
+- Base : 8eda450
+- Corrections depuis la revue 1 : 8d4e24c, e9681d2, 9d7bd79
+
+### Bloquant
+| Point | Fichier | Traitement |
+|---|---|---|
+| Aucun | | |
+
+### À discuter
+| Point | Fichier | Traitement |
+|---|---|---|
+| Aucun | | |
+
+- Bilan de la revue : RD11 et RD12 réglés, aucune régression (site, skill, tests) ; aucun point nouveau.
