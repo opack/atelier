@@ -137,7 +137,16 @@ Dans le script ci-dessus, remplacez le lancement par `['node_modules/vitest/vite
 nx affected -t test --files=libs/a/src/index.ts,apps/web/src/main.ts
 ```
 
-Dans un script Node, construisez l’argument `` `--files=${changed.join(',')}` `` et lancez nx sans shell. nx lance alors tous les tests des projets touchés et de ceux qui en dépendent : la sélection est plus large qu’avec jest ou vitest, mais suit le graphe du dépôt.
+Dans le script ci-dessus, lancez nx par son script JavaScript, sans shell : sous Windows, `nx` est un `nx.cmd`, que Node ne lance pas sans shell. Gardez le repli sur toute la suite (`['node_modules/nx/bin/nx.js', 'run-many', '-t', 'test']`) quand la liste est absente ou trop longue pour une ligne de commande :
+
+```js
+const args = fullSuite
+  ? ['node_modules/nx/bin/nx.js', 'run-many', '-t', 'test']
+  : ['node_modules/nx/bin/nx.js', 'affected', '-t', 'test', `--files=${changed.join(',')}`]
+const result = spawnSync(process.execPath, args, { stdio: 'inherit' })
+```
+
+nx lance alors tous les tests des projets touchés et de ceux qui en dépendent : la sélection est plus large qu’avec jest ou vitest, mais suit le graphe du dépôt.
 
 ### go test
 
