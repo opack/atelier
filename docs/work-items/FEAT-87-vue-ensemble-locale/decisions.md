@@ -68,3 +68,16 @@ Une décision qui s'impose aux chantiers suivants (portée projet) devient un AD
 - Contexte : contrôle de surapprentissage de la tranche 2 (OD6 à OD9), traitements choisis par Didier.
 - OD6 (« Aucun chantier non commencé » sans branche de référence), OD7 (« non disponible » à la place de sa section, titre de section compris ; clé inconnue listée en fin de page), OD8 (raisons de repli et de base indisponible dans `TEXTS`) : corrigés.
 - Écarté : rouvrir les tests figés. Les tests d'OD6, OD7 et OD9 (« limite atteinte », assertions sur la ligne des travaux en cours) s'ajoutent en tranche 3, avec RD3 et RD5.
+
+## 2026-12-09 : tranche 3, choix du graphe des relations
+- Contexte : implémentation de la tranche 3 (relations dans la page, `graphLayout` dans `lib/overview-graph.mjs`).
+- Rang calculé sur `parent` et `depends-on` seulement, comme le demande la spec. Écarté : faire monter aussi `origin` et `replaces` (non demandé, et crée des cycles artificiels).
+- Nœud « connu » s'il est dans `model.workItems`, pas d'après `targetKnown` : le graphe ne dépend que de la liste des chantiers.
+- `textOf` (RD7) : un code n'est cherché dans `TEXTS` que parmi ses clés propres (`Object.hasOwn`) ; un code `hasOwnProperty` ou `__proto__` s'affiche tel qu'écrit.
+
+## 2026-12-09 : tranche 3, points de surapprentissage
+- Contexte : contrôle de surapprentissage de la tranche 3 (OD10 à OD13), traitements choisis par Didier (recommandations suivies).
+- OD10 (couleur du nœud selon le statut, exigée par la spec) : corrigé, table statut → couleur, blanc pour un statut inconnu.
+- OD11 (traits qui passent sous d'autres nœuds : sur ce dépôt, « FEAT-87 a pour parent EPIC-73 » passe sous FEAT-86) : phrase sous le SVG qui renvoie à la liste texte, qui fait foi, et `aria-describedby` du SVG vers la liste. Écarté : réduire les croisements (hors périmètre, § Hors périmètre de la spec) ; la mise en page devient une suite du bilan.
+- OD12 (traits sans sens, ambigus pour `origin` et `replaces` sur un même rang) : corrigé, flèche `marker-end`, trait arrêté au bord du nœud cible.
+- OD13 (aucun test ne compte les traits du SVG ni leurs styles) : reporté au lot 4, sans rouvrir les tests figés pour ça.

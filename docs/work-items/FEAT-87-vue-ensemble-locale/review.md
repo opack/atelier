@@ -19,7 +19,7 @@ Traitement d'un point, la cellule commence par l'un de ces mots-clés : corrigé
 |---|---|---|
 | RD1. Règle du parent (version montrée, sinon premier de l'union) recopiée trois fois | `plugins/atelier/lib/ready.mjs`, `plugins/atelier/lib/overview.mjs` | corrigé (8e2cba3) : `parentsOf` dans `lib/relations.mjs` |
 | RD2. Import `parseRelations` inutilisé | `plugins/atelier/lib/overview.mjs` | corrigé (8e2cba3) |
-| RD3. Pas de test des cas d'OD4 (relations dédoublonnées et triées) sur un index en mémoire | `plugins/atelier/test/overview-command.test.mjs` | reporté (tranche 3) |
+| RD3. Pas de test des cas d'OD4 (relations dédoublonnées et triées) sur un index en mémoire | `plugins/atelier/test/overview-command.test.mjs` | corrigé (22701f7), reporté de la tranche 1 |
 | RD4. Export `PLAN_OF_FOUR` inutilisé | `plugins/atelier/test/helpers-overview.mjs` | corrigé (9c09e46) |
 
 - Bilan de la revue : un bloquant (règle de clôture contraire à l'ADR 0025) et quatre points à discuter, traités ; revue 2 à lancer.
@@ -37,7 +37,7 @@ Traitement d'un point, la cellule commence par l'un de ces mots-clés : corrigé
 ### À discuter
 | Point | Fichier | Traitement |
 |---|---|---|
-| RD5. Les tests d'`awaitingDelivery` ne distinguent pas la branche de référence de l'emplacement ; cas `done` sur la branche courante non fusionnée, `abandoned` et sans branche de référence non testés | `plugins/atelier/test/overview-command.test.mjs` | reporté (tranche 3) : avec RD3, sur un index en mémoire |
+| RD5. Les tests d'`awaitingDelivery` ne distinguent pas la branche de référence de l'emplacement ; cas `done` sur la branche courante non fusionnée, `abandoned` et sans branche de référence non testés | `plugins/atelier/test/overview-command.test.mjs` | corrigé (22701f7), reporté de la tranche 1 : avec RD3, sur un index en mémoire |
 
 - Bilan de la revue : aucun bloquant ; RB1 et RD1-RD4 réglés ; RD5 reporté en tranche 3 avec RD3.
 
@@ -53,8 +53,8 @@ Traitement d'un point, la cellule commence par l'un de ces mots-clés : corrigé
 ### À discuter
 | Point | Fichier | Traitement |
 |---|---|---|
-| RD6. Parade « test d'architecture » du risque Échappement absente : seuls certains chemins de données sont piégés (ni `id`, `type`, branches d'une cause, parent d'un repli) | `plugins/atelier/test/` | reporté (tranche 3) : modèle aux chaînes toutes piégées, avant le SVG |
-| RD7. Codes cherchés dans `TEXTS` par simple indexation (prototype lu) ; recherche morte dans `unknownUnavailable` | `plugins/atelier/lib/overview-page.mjs` | reporté (tranche 3) : utilitaire `textOf` sur `Object.hasOwn` |
+| RD6. Parade « test d'architecture » du risque Échappement absente : seuls certains chemins de données sont piégés (ni `id`, `type`, branches d'une cause, parent d'un repli) | `plugins/atelier/test/` | corrigé (22701f7), reporté de la tranche 2 : modèle aux chaînes toutes piégées, avant le SVG |
+| RD7. Codes cherchés dans `TEXTS` par simple indexation (prototype lu) ; recherche morte dans `unknownUnavailable` | `plugins/atelier/lib/overview-page.mjs` | corrigé (6882058), reporté de la tranche 2 : utilitaire `textOf` sur `Object.hasOwn` |
 | RD8. `escapeRegExp` recopié dans le helper de test alors qu'il existe dans `lib/common.mjs` | `plugins/atelier/test/helpers-overview-page.mjs` | exception acceptée (Didier, 2026-12-09) : une ligne dans un fichier figé, une réouverture des tests coûterait plus que la duplication |
 
 - Bilan de la revue : aucun bloquant ; échappement relu ligne à ligne, correct ; RD6 et RD7 reportés en tranche 3, RD8 accepté.
