@@ -143,3 +143,21 @@ Traitement d'un point, la cellule commence par l'un de ces mots-clés : corrigé
 | RD12. Exemple go : un paquet touché sans tests ni dépendant n'est plus compilé, faux vert (régression de RD11) | site/guide/commande-reduite.md:172 | corrigé (2fadcb6) |
 
 - Bilan de la revue : RD11 réglé sur le dossier courant, mais `exit 0` crée RD12 ; corrigé par `exec go test $touched $pkgs`, essayé sur un module jetable (erreur de compilation dans `cmd/` : sortie 1 ; corrigée : 0 ; module touché : compilé, dépendants relancés). Idée intégrée au même commit : seul `nx.json` dans `SHARED`, nx retenant déjà le projet d'un `project.json` modifié.
+
+## Revue 4 : tranche 5 : 2026-12-09
+- Commit revu : a08e2ff
+- Base : e77213c
+- Corrections depuis la revue 3 : 2fadcb6 (RD12), a08e2ff
+
+### Bloquant
+| Point | Fichier | Traitement |
+|---|---|---|
+| Aucun | | |
+
+### À discuter
+| Point | Fichier | Traitement |
+|---|---|---|
+| Aucun | | |
+
+- Bilan de la revue : RD12 réglé et essayé (paquet sans tests ni dépendant qui ne compile pas : sortie 1 ; doublons sans effet ; dépendant relancé ; fichier à la racine du module) ; exemple go relu en entier ; nx : `project.json` déjà pris en compte par `--files`.
+- Idée notée : un `.go` dans un dossier que `go list` refuse (`testdata/`, contraintes `//go:build`) sort de la liste en silence, sans conséquence réelle.

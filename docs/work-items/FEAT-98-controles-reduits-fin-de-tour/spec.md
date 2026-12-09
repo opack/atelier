@@ -12,8 +12,8 @@ signed_at: 2026-12-09
 rel_parent: EPIC-97
 slice_tdd: no
 tests_commit: 
-slice: 5
-slice_base: e77213cb7c9094200b90168f6ebbb6939a8b786b
+slice: 6
+slice_base: a08e2ff58f7645b5ada69f9d448c017cd22d35f6
 ---
 
 # FEAT-98 Contrôles réduits en fin de tour
