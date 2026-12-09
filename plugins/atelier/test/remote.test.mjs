@@ -56,3 +56,19 @@ describe('refusal when several remotes remain without a choice', () => {
     assert.match(message, /git branch --set-upstream-to=<remote>\/<branche>/)
   })
 })
+
+describe('tracking advice of the refusal: existing or missing local branch', () => {
+  it('branche nommée : suivi de la branche locale existante, ou création de la branche locale qui suit la distante [TEC-96 AC-2]', () => {
+    const message = remoteRefusalMessage(['alpha', 'beta'], 'branch', 'epic/EPIC-1-x')
+    assert.match(message, /alpha, beta/)
+    assert.match(message, /la branche epic\/EPIC-1-x/)
+    assert.ok(message.includes('git branch --set-upstream-to=<remote>/epic/EPIC-1-x epic/EPIC-1-x'), message)
+    assert.ok(message.includes('git branch --track epic/EPIC-1-x <remote>/epic/EPIC-1-x'), message)
+  })
+
+  it('branche non nommée : les deux commandes de suivi, avec des emplacements à remplir [TEC-96 AC-2]', () => {
+    const message = remoteRefusalMessage(['alpha', 'beta'], 'branch')
+    assert.ok(message.includes('git branch --set-upstream-to=<remote>/<branche>'), message)
+    assert.ok(message.includes('git branch --track <branche> <remote>/<branche>'), message)
+  })
+})
