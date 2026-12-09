@@ -68,7 +68,7 @@ Traitement d'un point, la cellule commence par l'un de ces mots-clés : corrigé
 ### À discuter
 | Point | Fichier | Traitement |
 |---|---|---|
-| RD6. Script lancé par un chemin qui passe par un lien : `main` ne tourne pas, sortie 0 sans aucun test | scripts/affected-tests.mjs:74 | |
+| RD6. Script lancé par un chemin qui passe par un lien : `main` ne tourne pas, sortie 0 sans aucun test | scripts/affected-tests.mjs:74 | corrigé (6aa00f2) |
 | RD7. La règle « fichier non reconnu : suite complète » n'est couverte par aucun test | scripts/affected-tests.mjs:46 | reporté (Suites du bilan de FEAT-98 : cas paramétré skill, template, autre script, plugin.json → `'all'`, à la prochaine réouverture des tests du domaine, avec RD5) |
 
 - Bilan de la revue : aucun bloquant ; AC-12 couvert et vert (25/25), script lancé de bout en bout ; correspondance domaine, fichiers partagés, `architecture*`, isolation git, Windows et code de sortie sans remarque ; ADR 0026 respecté ; RD6 reproduit par un lien symbolique (exit 0, rien d'affiché).

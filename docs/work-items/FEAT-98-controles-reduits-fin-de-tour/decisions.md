@@ -64,3 +64,9 @@
 - OD2 reporté au bilan (Suites) : un module ne retient que les tests de son domaine, pas ceux des autres domaines qui l'importent (ex. `lib/checks.mjs` ne lance pas `stop-hook-reduced.test.mjs`). Écarté pour cette tranche : retenir les tests qui importent le module, parce qu'il faut amender AC-12 et rouvrir les tests ; la régression reste vue à la revue et à la clôture, qui relancent tout. Le guide (tranche 5) cite ce cas comme exemple de commande trop étroite.
 - OD3 écarté : un test modifié seul ne lance pas les tests d'architecture ; le défaut de convention est vu à la revue, et la correction demanderait d'amender la spec.
 - OD4 écarté : `main` n'a pas de test ; il est correct à la lecture et la mesure de la tranche 6 le fait tourner.
+
+## 2026-12-09 : tranche 4, correction de RD6 (choix de Didier)
+- `main` tourne quand `realpathSync(process.argv[1])` vaut le chemin réel du script (commit 6aa00f2) : Node résout déjà les liens et jonctions du fichier principal dans `import.meta.url`.
+- L'appel est dans un `try/catch` qui rend « pas un lancement direct ». Écarté : l'expression seule, parce que `test-names.test.mjs` charge les tests en `--eval`, où `argv[1]` n'est pas un chemin (ENOENT à l'import du script).
+- OD5 écarté : le `catch` muet pourrait refaire un vert réduit sans test si `isMain()` se trompait ; aucun scénario réel, et la revue comme la clôture relancent la suite complète. Correction possible si le script est retouché : séparer la logique pure du point d'entrée.
+- OD6 écarté : le cas `--eval` n'est couvert que par `test-names.test.mjs` ; une régression y reste bruyante à la suite complète, et la couvrir demanderait de rouvrir les tests.
