@@ -11,7 +11,7 @@ signed_by: Opack
 signed_at: 2026-12-09
 rel_parent: EPIC-97
 slice_tdd: yes
-tests_commit: 
+tests_commit: 54c2ac8
 slice: 4
 slice_base: 94173ea0aa5ba2daf3967668c02004f61de7fd1d
 ---
@@ -100,3 +100,4 @@ Dépôts de test des utilitaires existants, avec des contrôles factices (`node 
 - 2026-12-09 : tests rouverts (gel quitté : 1ba5587) : OB1 : ATELIER_CHANGED_FILES ne doit arriver qu'aux commandes réduites (plan mixte, variable héritée)
 - 2026-12-09 : tests regelés : 960f696
 - 2026-12-09 : tests rouverts (gel quitté : 5ad9b39) : RD6 (revue 1 tranche 4) : script lancé par un chemin qui passe par un lien ou une jonction, main ne tourne pas
+- 2026-12-09 : tests regelés : 54c2ac8
