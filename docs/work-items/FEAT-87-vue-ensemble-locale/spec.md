@@ -12,7 +12,7 @@ signed_at: 2026-12-08
 rel_parent: EPIC-73
 rel_depends_on: FEAT-86
 slice_tdd: 
-tests_commit: 
+tests_commit: e9681d2
 slice: chantier
 slice_base: e444074efedaa60da2ebe9db051c8529171bd328
 last_slice: 4
@@ -172,3 +172,4 @@ Dépôts de fixture : chantiers dans l'arbre courant, sur une branche locale et 
 - 2026-12-09 : tests rouverts (gel quitté : b9c960c) : RD10 : en compagnon, la page par défaut doit poser l'exclusion git de .atelier/ (cas d'un compagnon sans exclusion préalable)
 - 2026-12-09 : tests regelés : a4ed64b
 - 2026-12-09 : tests rouverts (gel quitté : a4ed64b) : RD11 de la revue 1 du chantier : fixer l'ordre des sections de la page (chantiers, prêts et bloqués, relations)
+- 2026-12-09 : tests regelés : e9681d2
