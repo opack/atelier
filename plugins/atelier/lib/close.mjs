@@ -7,7 +7,7 @@ import { workItemBase, hasIntegrationBranch, integrationDeliveries } from './int
 import { parseRelations, relationCloseProblems } from './relations.mjs'
 import { parseReviewPoints, reviewPointProblems } from './review-points.mjs'
 import { reviewProblems } from './review.mjs'
-import { sliceLabel, sliceState } from './slices.mjs'
+import { sliceLabel, sliceState, WORK_ITEM_SLICE } from './slices.mjs'
 import { testDrivenPhase } from './tdd.mjs'
 
 // ---------- Close ----------
@@ -54,7 +54,7 @@ export function isSpikeWorkItemReviewed(workItem) {
     return false
   }
   const { model, slice } = sliceState(workItem)
-  return model === 'single' || (model === 'sliced' && slice === 'chantier')
+  return model === 'single' || (model === 'sliced' && slice === WORK_ITEM_SLICE)
 }
 
 // Files left out when a SPIKE is given back to its base after the review of the work item (see
@@ -118,7 +118,7 @@ function sliceCloseProblems(workItem) {
   if (model !== 'sliced') {
     return []
   }
-  if (slice !== 'chantier') {
+  if (slice !== WORK_ITEM_SLICE) {
     return [`${sliceLabel(slice, sliceCount)} en cours : la mener à terme et la faire valider (/atelier:review), jusqu’à la revue du chantier.`]
   }
   const problems = []

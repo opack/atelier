@@ -84,6 +84,8 @@ export const VOCABULARY = deepFreeze({
     no: 'non',
   },
   review: {
+    title: 'Revue',
+    workItemScope: 'chantier',
     tables: {
       blocking: 'Bloquant',
       discuss: 'À discuter',

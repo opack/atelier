@@ -1,0 +1,184 @@
+// Who validates the review under way: the user or the AI. Closed by default: only a review whose
+// points are all released by a fix (or an added test) is validated by the AI, and only under a
+// light or minimal supervision. Pure functions: no access to the disk, git or the environment.
+
+import { escapeRegExp, FIXED_NAMES } from './common.mjs'
+import { hasIntegrationBranch, isEpicHeader } from './integration.mjs'
+import { isPostponedToSlice, parseReviewPoints } from './review-points.mjs'
+import { sliceState, WORK_ITEM_SLICE } from './slices.mjs'
+import { VOCABULARY } from './vocabulary.mjs'
+
+const REVIEW = VOCABULARY.review
+const SLICE_WORD = REVIEW.postponedSlice
+const WORK_ITEM_WORD = REVIEW.workItemScope
+
+const DATE = '\\d{4}-\\d{2}-\\d{2}'
+const TITLE = escapeRegExp(REVIEW.title)
+// `Revue 1 : tranche 2 : 2026-12-09`, `Revue 1 : chantier : 2026-12-09`, `Revue 1 : 2026-12-09`.
+const SLICE_TITLE = new RegExp(`^${TITLE} \\d+ : ${escapeRegExp(SLICE_WORD)} (\\d+) : ${DATE}$`)
+const WORK_ITEM_TITLE = new RegExp(`^${TITLE} \\d+ : ${escapeRegExp(WORK_ITEM_WORD)} : ${DATE}$`)
+const SINGLE_TITLE = new RegExp(`^${TITLE} \\d+ : ${DATE}$`)
+
+// What a review section title says about its scope: { kind: 'slice', number } | { kind: 'workItem' }
+// | { kind: 'single' } | null for a title that is not a review title.
+function sectionScope(title) {
+  const slice = SLICE_TITLE.exec(title)
+  if (slice) return { kind: 'slice', number: Number(slice[1]) }
+  if (WORK_ITEM_TITLE.test(title)) return { kind: 'workItem' }
+  if (SINGLE_TITLE.test(title)) return { kind: 'single' }
+  return null
+}
+
+// Only these treatments release a point to discuss; case ignored, the keyword must end the word.
+const RELEASING = new RegExp(`^(?:${[REVIEW.treatments.fixed, REVIEW.treatments.testAdded].map(escapeRegExp).join('|')})(?!\\p{L})`, 'iu')
+
+const isReleasing = (treatment) => RELEASING.test(String(treatment ?? '').normalize('NFC').trim())
+
+const POSTPONED_NUMBER = new RegExp(`\\b${escapeRegExp(SLICE_WORD)}\\s+(\\d+)`, 'iu')
+
+// The scope under review of a work item: { kind, number } like sectionScope, or null.
+function currentScope(workItem) {
+  const state = sliceState(workItem)
+  if (state.model === 'sliced') {
+    return state.slice === WORK_ITEM_SLICE ? { kind: 'workItem' } : { kind: 'slice', number: state.slice }
+  }
+  return { kind: 'single' }
+}
+
+const sameScope = (left, right) => left.kind === right.kind && left.number === right.number
+
+function scopeLabel(scope) {
+  if (scope.kind === 'slice') return `${SLICE_WORD} ${scope.number}`
+  return scope.kind === 'workItem' ? WORK_ITEM_WORD : null
+}
+
+// The newest slice a postponement can already target: the current one, or the last of the plan
+// for the review of the whole work item.
+function currentSliceNumber(scope, data) {
+  if (scope.kind === 'slice') return scope.number
+  if (scope.kind === 'workItem') return Number(data.last_slice) || Infinity
+  return 1
+}
+
+// Whether a section of another scope than the one under review cannot belong to this review: a scope
+// that does not exist for it (future slice, work item review outside the review of the work item,
+// no scope in a sliced work item, slice title in a single-slice work item), or one placed after the
+// first section of the scope under review. Earlier slices before the work item review are normal.
+function isImpossibleSection(sectionOf, scope, sliceNumber, afterCurrent) {
+  if (afterCurrent) return true
+  if (scope.kind === 'single') return sectionOf.kind !== 'single'
+  if (sectionOf.kind === 'single' || sectionOf.kind === 'workItem') return scope.kind !== 'workItem' || sectionOf.kind === 'single'
+  return sectionOf.number > sliceNumber
+}
+
+// Points that wait for the user, in file order: { id, section, reason }. `id` is null for what is not
+// a point read in a table of the scope: a `## ` title that is not a review title, a section of an
+// impossible scope or placed after the review under way, and, in the scope, a near-miss table title,
+// a point row outside a table or a row that is not a point.
+function waitingPoints(parsed, scope, sliceNumber) {
+  const entries = []
+  const lastOccurrence = new Map()
+  const firstCurrent = parsed.sections.findIndex((section) => {
+    const sectionOf = sectionScope(section.title)
+    return sectionOf !== null && sameScope(sectionOf, scope)
+  })
+  parsed.sections.forEach((section, sectionIndex) => {
+    const sectionOf = sectionScope(section.title)
+    if (!sectionOf) {
+      entries.push({ key: [sectionIndex, 0], id: null, section: section.title, reason: `« ${section.title} » n’est pas un titre de revue reconnu (« ${REVIEW.title} N : ${SLICE_WORD} M : <date> »)` })
+    }
+    const inScope = sectionOf !== null && sameScope(sectionOf, scope)
+    if (sectionOf && !inScope && isImpossibleSection(sectionOf, scope, sliceNumber, firstCurrent >= 0 && sectionIndex > firstCurrent)) {
+      entries.push({ key: [sectionIndex, 0], id: null, section: section.title, reason: `« ${section.title} » : portée impossible ou placée après la revue en cours, elle n’est pas lue comme telle` })
+    }
+    if (inScope) {
+      for (const { title, line } of section.nearTables) {
+        entries.push({ key: [sectionIndex, line], id: null, section: section.title, reason: `titre « ### ${title} » ni « ${REVIEW.tables.blocking} » ni « ${REVIEW.tables.discuss} » : ses points ne sont pas lus` })
+      }
+      for (const { point, line } of section.strays) {
+        entries.push({ key: [sectionIndex, line], id: null, section: section.title, reason: `« ${point} » : ligne de point hors d’un tableau « ${REVIEW.tables.blocking} » ou « ${REVIEW.tables.discuss} », non lue` })
+      }
+    }
+    for (const row of section.rows) {
+      if (!row.id) {
+        if (inScope) {
+          entries.push({ key: [sectionIndex, row.line], id: null, section: section.title, reason: `« ${row.point} » n’est pas un point lisible` })
+        }
+        continue
+      }
+      lastOccurrence.set(row.id, { row, section: section.title, sectionIndex, inScope })
+    }
+  })
+  for (const [id, { row, section, sectionIndex, inScope }] of lastOccurrence) {
+    const treatment = row.treatment.trim()
+    let reason = null
+    if (inScope) {
+      if (id.startsWith('RB')) {
+        reason = 'bloquant de la portée : toujours validé par l’utilisateur'
+      } else if (!isReleasing(treatment)) {
+        reason = treatment ? `traitement « ${treatment} » : seuls « ${REVIEW.treatments.fixed} » et « ${REVIEW.treatments.testAdded} » libèrent un point` : 'sans traitement'
+      }
+    } else if (isPostponedToSlice(treatment)) {
+      const target = Number(POSTPONED_NUMBER.exec(treatment)?.[1])
+      if (target <= sliceNumber) {
+        reason = `reporté vers ${SLICE_WORD} ${target}, non repris`
+      }
+    }
+    if (reason) {
+      entries.push({ key: [sectionIndex, row.line], id, section, reason })
+    }
+  }
+  return entries.sort((a, b) => a.key[0] - b.key[0] || a.key[1] - b.key[1]).map(({ id, section, reason }) => ({ id, section, reason }))
+}
+
+// Who validates the review of the scope under way. `workItem` gives `spec`, `plan` and `reviewText`
+// (review.md or null); `supervision` and `supervisionProblem` are those `resolveSupervision` gives.
+// { scope ('tranche N', 'chantier' or null), reviewCount, waiting, validation ('ai', 'user' or null),
+// validationReason }. A null validation is never a validation by the AI.
+export function reviewValidation({ workItem, supervision, supervisionProblem }) {
+  const data = workItem?.spec?.data
+  const empty = { scope: null, reviewCount: 0, waiting: [], validation: null }
+  const none = (validationReason, rest = {}) => ({ ...empty, ...rest, validation: null, validationReason })
+  if (!data) {
+    return none('hors d’une revue : aucune spec')
+  }
+  if (data.status !== 'signed') {
+    return none('hors d’une revue : spec non signée')
+  }
+  if (data.reviewed_commit) {
+    return none('hors d’une revue : revue déjà enregistrée (reviewed_commit présent)')
+  }
+  if (isEpicHeader(data) && !hasIntegrationBranch(data)) {
+    return none('hors d’une revue : EPIC sans branche d’intégration')
+  }
+  if (supervisionProblem) {
+    return none(`niveau de supervision invalide : ${supervisionProblem}`)
+  }
+  const scope = currentScope(workItem)
+  const parsed = parseReviewPoints(workItem.reviewText ?? '')
+  const reviewCount = parsed.sections.filter((section) => {
+    const sectionOf = sectionScope(section.title)
+    return sectionOf && sameScope(sectionOf, scope)
+  }).length
+  const base = { scope: scopeLabel(scope), reviewCount }
+  if (reviewCount === 0) {
+    return none(`aucune revue de la portée en cours (${base.scope ?? 'chantier à tranche unique'}) consignée dans ${FIXED_NAMES.review}`, base)
+  }
+  const waiting = waitingPoints(parsed, scope, currentSliceNumber(scope, data))
+  const result = (validation, validationReason) => ({ ...base, waiting, validation, validationReason })
+  if (isEpicHeader(data)) {
+    return result('user', 'revue d’ensemble d’un EPIC : validée par l’utilisateur')
+  }
+  if (scope.kind === 'workItem' || scope.kind === 'single') {
+    return result('user', scope.kind === 'workItem' ? 'revue du chantier : validée par l’utilisateur' : 'chantier à tranche unique : validé par l’utilisateur')
+  }
+  if (supervision === 'light' || supervision === 'minimal') {
+    return waiting.length === 0
+      ? result('ai', `supervision ${supervision} et aucun point n’attend l’utilisateur`)
+      : result('user', `supervision ${supervision}, mais ${waiting.length} point(s) attendent l’utilisateur`)
+  }
+  if (supervision === 'full') {
+    return result('user', 'supervision full : validée par l’utilisateur')
+  }
+  return result(null, 'niveau de supervision inconnu : aucune validation par l’IA')
+}
