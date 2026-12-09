@@ -98,6 +98,6 @@ Revues : tranche 1 (2), tranche 2 (2), tranche 3 (1), tranche 4 (2), tranche 5 (
 | RD30 | corrigé (50cb0d9) |
 | RD31 | corrigé (50cb0d9) : « Opack », comme les signatures ; cause renvoyée à FIX-104 |
 
-- Verdict :
-- Validé par :
-- Date :
+- Verdict : accepté
+- Validé par : Didier
+- Date : 2026-12-09

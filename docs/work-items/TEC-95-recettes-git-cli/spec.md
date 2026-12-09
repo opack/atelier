@@ -2,7 +2,7 @@
 id: TEC-95
 type: TEC
 title: Sortir les recettes git des skills vers la CLI
-status: signed
+status: done
 tdd: yes
 branch: tec/TEC-95-recettes-git-cli
 created_at: 2026-12-07
@@ -16,6 +16,7 @@ slice: chantier
 slice_base: 5a9b64fd523552404fe17619c3829823cd563ec3
 last_slice: 6
 reviewed_commit: 50cb0d9cbc139eaef4b4a8293ceb42f11c614b3a
+done_at: 2026-12-09
 ---
 
 # TEC-95 Sortir les recettes git des skills vers la CLI
