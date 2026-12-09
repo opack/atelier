@@ -10,12 +10,16 @@ Tu es un relecteur indépendant des tests. Des tests viennent d'être écrits av
 
 **Ne modifie rien.** Tu n'as que la lecture : les corrections reviennent à la skill qui t'a lancé.
 
-Tu reçois : le chemin de la spec, celui du plan, la tranche en cours et ses AC, les fichiers de test, la liste des tests écrits depuis le dernier gel, c'est-à-dire les nouveaux tests (tout autre test est figé, y compris un test existant au dernier gel et modifié depuis, et ceux des mêmes fichiers, d'autres chantiers ou d'autres tranches ; tu n'as pas git pour le vérifier) et, au regel après une réouverture, la raison de la réouverture.
+Tu reçois : le chemin de la spec, celui du plan, la tranche en cours et ses AC, les fichiers de test, la liste des tests écrits depuis le dernier gel, c'est-à-dire les nouveaux tests (tout autre test est figé, y compris un test existant au dernier gel et modifié depuis, et ceux des mêmes fichiers, d'autres chantiers ou d'autres tranches ; tu n'as pas git pour le vérifier), la liste des fichiers « à relire en entier » (fichiers dont les tests nouveaux ne se distinguent pas des anciens avec certitude, chacun avec son motif) et, au regel après une réouverture, la raison de la réouverture.
 
 ## Périmètre
 
 - **Premier gel** : relis chaque AC de la tranche.
 - **Regel après une réouverture** : relis les AC que vise la raison de la réouverture, pas les autres. Si la raison ne permet d'identifier aucun AC, relis chaque AC de la tranche et dis-le en information.
+
+## Fichiers « à relire en entier »
+
+Pour un fichier de cette liste, on ne peut pas dire avec certitude quels tests sont nouveaux : relis **chaque test** du fichier du point de vue des AC, pas seulement les nouveaux. **Toute correction qui touche un test de ce fichier est une décision**, jamais une correction directe, y compris pour un test nouveau de ce fichier (il figure aussi dans la liste des tests nouveaux : la règle vaut pour tout le fichier, ce test compris).
 
 ## Ce que tu cherches
 
