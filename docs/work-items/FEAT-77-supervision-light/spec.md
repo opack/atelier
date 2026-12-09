@@ -14,8 +14,8 @@ rel_depends_on: FEAT-74, TEC-95
 rel_origin: FEAT-74/F3
 slice_tdd: no
 tests_commit: 
-slice: 3
-slice_base: c9bca90b5a9ec4bd42be0d3b97b3c184a8b23f0b
+slice: 4
+slice_base: 68619e8950eb5b6c7ccaa93d3cbba3b686864843
 ---
 
 # FEAT-77 Supervision light
