@@ -106,7 +106,7 @@ describe('review and next slice', () => {
     assert.equal(data.slice, 'chantier')
   })
 
-  it('un chantier à tranche unique enregistre reviewed_commit comme aujourd’hui [FEAT-7 AC-16]', () => {
+  it('un chantier à tranche unique enregistre le commit revu dans reviewed_commit [FEAT-7 AC-16]', () => {
     for (const plan of [null, planOf([1])]) {
       const directory = makeSlicedRepository({ tdd: 'no', plan })
       commitFiles(directory, { 'src/a.mjs': 'code\n' }, 'feat: a')
@@ -128,7 +128,7 @@ describe('review and next slice', () => {
     assert.match(JSON.parse(atelierOk(directory, 'status', '--json')).nextStep, /\/atelier:build/)
   })
 
-  it('les refus actuels de set-reviewed ne changent pas de tranche [FEAT-7 AC-19]', () => {
+  it('un set-reviewed refusé (code non commité, tests modifiés ou non figés) ne change pas de tranche [FEAT-7 AC-19]', () => {
     const uncommitted = implementedSlice({ slice: 2 }).directory
     writeFileSync(join(uncommitted, 'src', 'pending.mjs'), 'code\n')
     const testsChanged = implementedSlice({ slice: 2 }).directory
