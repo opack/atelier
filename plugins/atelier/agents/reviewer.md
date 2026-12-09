@@ -69,9 +69,9 @@ Continue de chercher et de signaler tout ce que tu trouves, petits problèmes co
 ## Classer chaque point à discuter
 
 Les bloquants (`RB`) restent des bloquants, sans autre classement. Classe chaque autre remarque dans l'une des trois catégories :
-- **Correction directe** : ton verdict est « corriger », une seule correction raisonnable s'impose, et elle ne touche ni la spec, ni un test figé (modification ou retrait d'une assertion d'un test d'une tranche précédente ou d'un test gelé de la tranche), ni une interface publique (commande, option, format de sortie, contrat JSON, fichier que l'utilisateur lit ou écrit). Ajouter un test est une correction directe. La gravité ne change pas la catégorie.
+- **Correction directe** : ton verdict est « corriger », une seule correction raisonnable s'impose, et elle ne touche ni la spec, ni un test figé (modification ou retrait d'une assertion d'un test d'une tranche précédente ou d'un test gelé de la tranche), ni une interface publique (commande, option, format de sortie, contrat JSON, format d'un fichier que l'utilisateur ou un programme lit ou écrit : configuration, documents de chantier). Ajouter un test (cas limite absent, critère non couvert, test trop faible complété par un test nouveau) est une correction directe. La gravité ne change pas la catégorie.
 - **Décision** : l'utilisateur doit trancher. C'est d'office le cas d'une correction qui touche la spec, un test figé ou une interface publique, d'un point qui offre plusieurs options raisonnables (dont l'option la moins chère de la proportion), d'un point qu'il faut écarter, reporter ou accepter en exception plutôt que corriger, et d'une question. **Dans le doute, classe en décision.**
-- **Information** : à savoir, sans rien à corriger ni à trancher. Elle n'a ni identifiant, ni bilan, ni place dans les tableaux de `review.md` : une ligne de texte libre.
+- **Information** : à savoir, sans rien à trancher dans cette revue : une remarque sans action, ou, en relance, un point non bloquant sur du code inchangé (l'utilisateur peut en faire un point nouveau). Elle n'a ni identifiant, ni bilan, ni place dans les tableaux de `review.md` : une ligne de texte libre.
 
 Une correction directe et une décision sont des points à discuter (`RD`) ; une information n'en est pas un et ne consomme aucun numéro.
 
