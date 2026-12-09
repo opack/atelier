@@ -4,6 +4,7 @@ type: FEAT
 title: Incohérences des chantiers dans atelier list
 status: draft
 tdd:                 # yes | no : décision humaine, obligatoire avant signature
+supervision: full
 branch: feat/FEAT-89-incoherences-list-problems
 created_at: 2026-12-07
 signed_by:
@@ -18,38 +19,113 @@ rel_depends_on: FEAT-87, FEAT-108
 <!-- Pourquoi maintenant ? Qui est concerné ? Quel problème (pas la solution) ?
 Questions si manquant : quel problème utilisateur, observé où ? Que se passe-t-il si on ne fait rien ? -->
 
-Lot 4 de l'EPIC-73 (vue d'ensemble des chantiers), voir son `plan.md` et son `decisions.md`. AC de l'EPIC couverts : AC-13, AC-14 (débrayages actifs), AC-15, AC-16.
+Lot 4 de l'EPIC-73 (vue d'ensemble des chantiers), voir son `plan.md` et son `decisions.md`. AC de l'EPIC couverts : AC-13, AC-14 (débrayages actifs), AC-15, AC-16 (pour ces fonctions). Hors des AC de l'EPIC, ce chantier prend aussi la vérification croisée entre le plan d'un EPIC et les `rel_parent` de ses enfants (`decisions.md` d'EPIC-73, 2026-12-09), qui s'appuie sur la colonne « Chantier » des plans d'EPIC posée par FEAT-108.
 
-Objectif : `atelier list --problems` (texte et JSON) et la vue d'ensemble signalent, sans rien bloquer, les doublons (qui remplacent l'avertissement actuel de `list`), les chantiers à l'arrêt ou à la branche introuvable, et les débrayages actifs de tous les worktrees, dont les oubliés. Premier JavaScript de la page : âge et arrêt jugés à l'affichage.
+Aujourd'hui, les incohérences des chantiers ne se voient nulle part, ou mal :
+- un identifiant porté par deux dossiers n'est signalé que par un avertissement de `atelier list` sur l'arbre courant ; un même numéro sous deux préfixes (FEAT-80 et TEC-80) ou deux branches qui se réclament du même chantier passent inaperçus (collision FIX-42/FEAT-43 déjà arrivée) ;
+- un chantier signé dont la branche ne bouge plus depuis des semaines, ou dont la branche a disparu, ne se distingue pas d'un chantier vivant ;
+- un débrayage (`atelier bypass on`) laissé actif dans un worktree, ou survivant à sa branche ou à son chantier, ne se voit que par `atelier status` dans ce worktree ;
+- rien ne vérifie qu'un EPIC et ses enfants se déclarent mutuellement : un enfant au mauvais `rel_parent`, ou un lot du plan qui cite un chantier qui ne s'y rattache pas, faussent l'avancement de l'EPIC et le titre des sessions (FEAT-107).
 
-Spec embryonnaire : le reste se construit au cadrage du lot.
+Sans ce chantier, ces écarts ne se découvrent qu'en cas de problème (identifiant en double à la fusion, débrayage qui laisse passer une écriture, EPIC qu'on croit terminé).
 
 ## 2. Description
 <!-- Comportement attendu, du point de vue de l'utilisateur. Hors périmètre explicite.
 Questions si manquant : qu'est-ce qui est hors périmètre ? Quelle est la plus petite version utile ? -->
 
+`atelier list --problems` (texte, et JSON avec `--json`) et la vue d'ensemble (`atelier overview`, section « Incohérences » de la page et clé `problems` du modèle) signalent quatre familles d'incohérences, sans rien bloquer ni corriger : code de sortie 0 dès que le calcul aboutit, qu'il y ait des incohérences ou non.
+
+1. **Doublons** (AC-15 de l'EPIC), avec leurs dossiers et leurs branches : un identifiant porté par plusieurs dossiers dans un même arbre ; un même numéro sous deux préfixes, où qu'ils soient ; un chantier pas clos dont deux branches portent chacune une version dont le `branch:` les nomme elles-mêmes. Ne sont pas des doublons : un chantier présent sur plusieurs branches par fusion, un dossier renommé d'une branche à l'autre, une ref locale et sa ref distante. L'avertissement actuel de `atelier list` et de `atelier overview` sur les dossiers multiples disparaît.
+2. **Chantiers à l'arrêt** (AC-13 de l'EPIC) : un chantier commencé (signé, pas clos, selon la version que montre `atelier list`) dont la branche (`branch:`) n'a reçu aucun commit depuis plus de N jours, N valant 14 par défaut et se réglant par la clé `staleDays` de `.claude/atelier.json` ; la date retenue est la plus récente entre la ref locale et la ref distante. Un EPIC se juge sur le dernier commit des branches de ses enfants commencés, jamais sur sa propre branche (sauf EPIC à branche d'intégration, qui se juge aussi sur elle). Un chantier commencé dont la branche n'existe ni en local ni en distant est signalé « branche introuvable », pas à l'arrêt. `atelier list --problems` juge à l'heure de la commande ; la page porte la date du dernier commit de chaque chantier commencé et le seuil, et juge à l'affichage, par son JavaScript (`decisions.md` d'EPIC-73, 2026-12-07).
+3. **Débrayages** (AC-14 de l'EPIC, partie locale) : le débrayage de chaque worktree du dépôt du projet (`git worktree list`), avec sa branche, sa raison, sa date et son chantier (celui dont le `branch:` nomme la branche, sinon « sans chantier »), signalé « oublié » si sa branche n'existe plus ou si son chantier est clos selon la version que montre `atelier list` (`decisions.md` d'EPIC-73, 2026-12-07).
+4. **Plan d'EPIC et enfants** (hors AC de l'EPIC), pour chaque EPIC pas clos dont le plan a la colonne « Chantier » (FEAT-108), plan et `rel_parent` lus dans la version que montre `atelier list` : un chantier cité au plan qui est inconnu ou dont le `rel_parent` n'est pas cet EPIC ; un chantier cité par deux lots ; un chantier qui déclare l'EPIC pour parent sans figurer au plan.
+
+La page gagne une section « Incohérences », après « Suites ouvertes » (FEAT-88) si elle existe, sinon après « Prêts et bloqués », et avant « Relations », avec une sous-section par famille. C'est le premier JavaScript de la page : un module sans import (`lib/overview-script.mjs`), testé sous node et embarqué dans la page comme `hooks/band.mjs` l'est dans le mod du bandeau. Sans JavaScript, la page montre les chantiers commencés avec la date de leur dernier commit et le seuil, sans les trier.
+
+Dans un projet suivi par un compagnon (AC-16 de l'EPIC), les chantiers se lisent dans le compagnon, les branches, les dates de commit et les débrayages dans le dépôt du projet.
+
+Hors périmètre :
+- Les refs supprimables (AC-12 de l'EPIC) : lot 6.
+- Les commits `Atelier-Bypass:` de l'historique (AC-14, première partie) : lot 5.
+- Les débrayages des autres postes (hors périmètre de l'EPIC).
+- Toute correction automatique : lever un débrayage, renommer un dossier, écrire un `rel_parent` ou une cellule du plan.
+- La colonne « Chantier » elle-même (template, `check-plan`, commande qui écrit la cellule, `/atelier:new`, remplissage des EPIC ouverts) : FEAT-108.
+- Les filtres de `atelier list` (statut, type, mots) : ils ne s'appliquent pas à `--problems`, qui ne se combine qu'avec `--json`.
+
 ## 3. Points techniques identifiés
 <!-- Fichiers / couches concernés, contraintes, dépendances. Optionnel. -->
 
+- Logique pure dans un module de domaine `lib/problems.mjs` (doublons, arrêt, débrayages, plan d'EPIC), à partir de l'index des chantiers (`readWorkItemIndex`, déjà lu une fois par `list` et `overview`), des dates des refs (déjà dans l'index : `date`, `local`) et des faits lus par la CLI. Lectures dans `lib/cli/problems.mjs` (ADR 0026) : `git worktree list --porcelain`, puis `.atelier/bypass.json` de chaque worktree sur le disque.
+- Index : `buildWorkItemIndex` ne garde aujourd'hui qu'un dossier par chantier pour les versions de branche ; les doublons « même arbre » et « dossier renommé » demandent le dossier de chaque version de branche (FEAT-88 prévoit le même ajout : premier fusionné, l'autre le reprend).
+- Plan d'EPIC : `versionFacts` gagne les lots du plan d'un EPIC (ordre et chantier de chaque ligne), lus par le lecteur que livre FEAT-108 (termes par `VOCABULARY`, ADR 0009). Aucun appel git de plus : le plan est déjà lu par lot de `cat-file --batch`.
+- Compagnon : l'index lit les refs du compagnon ; les dates des branches de chantier et l'existence des branches se lisent dans le dépôt du projet, par un `for-each-ref` de plus (un seul, quel que soit le nombre de branches).
+- Coût git constant (ADR 0001 / 0025, plan de l'EPIC) : au plus deux appels de plus que `atelier list` (`worktree list` ; `for-each-ref` du projet en compagnon), indépendants du nombre de chantiers, de branches et de worktrees.
+- Modèle (ADR 0024) : clé `problems` de premier niveau, son type dans `types/overview.d.ts`, `schemaVersion` reste 1 ; la sortie `--problems --json` est exactement cette section. `staleDays` invalide (pas un entier strictement positif) : ignoré au profit de 14 et signalé par un avertissement en code, comme `wipLimit` (`lib/ready.mjs`).
+- Page : fonction de rendu de la section dans `lib/overview-page.mjs` (322 lignes : scinder en `overview-page-<section>.mjs` si elle dépasse 400), textes dans `TEXTS` par code, échappement par l'utilitaire unique ; `lib/overview-script.mjs` (`ageInDays`, et le tri des chantiers à l'arrêt) embarqué dans un `<script>` sans import.
+- `warnDuplicates` (`lib/cli/relations.mjs`) disparaît ; `locateError` de `/atelier:open` (`lib/list-open.mjs`) garde son refus, qui n'est pas un avertissement de liste.
+- Worktrees : FEAT-100 (pas encore fusionné) lit `git worktree list` pour ses verdicts ; si FEAT-100 est fusionné avant la tranche concernée, réutiliser sa lecture plutôt qu'en écrire une seconde.
+- Skill `/atelier:list` (demande des incohérences en langage naturel), skill `/atelier:overview`, site (Référence > Commandes, Configuration pour `staleDays`) dans la même PR.
+- ADR à respecter : 0024, 0025, 0026, 0009, 0015, 0016 (rien n'est écrit dans les fichiers suivis du projet en compagnon).
+
 ## 4. Questions ouvertes
 <!-- Questions à trancher avant ou pendant la conception. Les réponses vont dans decisions.md. Optionnel. -->
+
+- Q1. `atelier list` sans option, quand des doublons existent : silence complet, ou une ligne sur la sortie d'erreur qui renvoie à `atelier list --problems` (doublons seulement, déjà calculables sans coût) ? Proposition : la ligne de renvoi.
+- Q2. Enfant qui déclare l'EPIC sans figurer au plan : incohérence (à corriger en ajoutant le chantier au plan, si FEAT-108 le permet) ou simple mention ? Proposition : incohérence, puisque la colonne rend le plan exhaustif ; à aligner avec FEAT-108 (FEAT-100, enfant d'EPIC-73 sans lot, serait signalé aujourd'hui).
+- Q3. Débrayage d'un worktree dont le `branch` n'est plus la branche extraite dans ce worktree (inactif tant qu'on n'y revient pas) : signalé comme les autres, avec la branche extraite en plus ? Proposition : oui.
 
 ## 5. Critères d'acceptation
 <!-- Format : - [ ] AC-1 : Étant donné …, quand …, alors …
 Chacun vérifiable : par un test automatique, ou par le moyen observable que la spec nomme (revue, CI, déploiement, mesure). Penser aux cas limites : vide, doublon, hors-ligne, utilisateur non autorisé, grand volume.
 Questions si manquant : chaque critère peut-il devenir un test, ou se vérifier par un moyen observable que la spec nomme ? Que se passe-t-il si la liste est vide, très grande, si l'utilisateur n'a pas le droit, si le réseau tombe ? -->
 
+Commande et contrat
+- [ ] AC-1 : Étant donné un dépôt, quand on lance `atelier list --problems --json`, alors la sortie est un objet aux clés `duplicates`, `stale`, `bypasses`, `epicPlans`, `staleDays` et `warnings`, identique à la clé `problems` de `atelier overview --json`, déclarée dans `types/overview.d.ts` ; `schemaVersion` vaut toujours 1 ; le code de sortie est 0 avec ou sans incohérence. `--problems` combiné à une autre option que `--json` ou à des mots est refusé (message, code 1), comme `--ready`.
+- [ ] AC-2 : Étant donné un dépôt sans incohérence, quand on lance `atelier list --problems`, alors la sortie texte dit qu'aucune incohérence n'est trouvée, et la section « Incohérences » de la page le dit aussi ; chaque famille vide est omise du texte.
+
+Doublons
+- [ ] AC-3 : Étant donné un identifiant porté par deux dossiers dans l'arbre courant, ou dans l'arbre d'une même branche, quand on lance `--problems`, alors un doublon est signalé avec l'identifiant, les dossiers et l'arbre (« arbre courant » ou la branche).
+- [ ] AC-4 : Étant donné FEAT-80 sur une branche et TEC-80 sur une autre (ou dans le même arbre), alors un doublon de numéro est signalé avec les deux identifiants, leurs dossiers et leurs branches.
+- [ ] AC-5 : Étant donné un chantier pas clos dont deux branches portent chacune une version dont le `branch:` nomme la branche qui la porte, alors un doublon de branche est signalé avec les deux branches ; un chantier clos dans ce cas n'est pas signalé.
+- [ ] AC-6 : Étant donné un chantier présent sur plusieurs branches par fusion (même `branch:` partout), un dossier renommé d'une branche à l'autre (même identifiant, un dossier par arbre), une ref locale et sa ref distante, alors aucun doublon n'est signalé.
+- [ ] AC-7 : Étant donné un identifiant porté par deux dossiers dans l'arbre courant, quand on lance `atelier list` ou `atelier overview --json`, alors l'ancien avertissement « a plusieurs dossiers dans l'arbre courant » n'est plus écrit (selon Q1 : une seule ligne de renvoi à `--problems`, ou rien).
+
+Chantiers à l'arrêt
+- [ ] AC-8 : Étant donné un chantier commencé dont la branche a son dernier commit il y a 15 jours, et un autre il y a 13 jours, sans `staleDays`, quand on lance `--problems`, alors seul le premier est signalé à l'arrêt, avec la date de son dernier commit ; avec `staleDays: 20`, aucun ne l'est.
+- [ ] AC-9 : Étant donné une ref locale ancienne et sa ref distante récente (ou l'inverse), alors la date retenue est la plus récente des deux.
+- [ ] AC-10 : Étant donné un chantier commencé dont la branche n'existe ni en local ni en distant, alors il est signalé « branche introuvable » et pas à l'arrêt ; un chantier non commencé (brouillon, à planifier sans signature) ou clos n'est jamais signalé.
+- [ ] AC-11 : Étant donné un EPIC sans branche d'intégration dont la branche n'existe plus et dont un enfant commencé a reçu un commit il y a 2 jours, alors l'EPIC n'est ni à l'arrêt ni « branche introuvable » ; si le dernier commit de tous ses enfants commencés a plus de N jours, il est signalé à l'arrêt avec la date du plus récent ; sans enfant commencé, il n'est pas signalé.
+- [ ] AC-12 : Étant donné `staleDays` qui vaut `0`, `-3`, `1.5` ou `"14"`, alors le seuil de 14 jours s'applique et un avertissement `invalid-stale-days` porte la valeur, en texte comme en JSON, sans changer le code de sortie.
+- [ ] AC-13 : Étant donné un modèle fourni (sans dépôt git) dont un chantier a son dernier commit 10 jours avant `generatedAt`, avec un seuil de 14, quand la page est ouverte 5 jours après `generatedAt`, alors son script le montre à l'arrêt avec un âge de 15 jours (vérifié en testant sous node les fonctions de `lib/overview-script.mjs` avec une date d'affichage fournie, et en vérifiant que la page embarque ce module sans import) ; sans JavaScript, la page montre la date du dernier commit et le seuil.
+
+Débrayages
+- [ ] AC-14 : Étant donné deux worktrees du dépôt, chacun avec un `.atelier/bypass.json`, quand on lance `--problems` depuis l'un d'eux, alors les deux débrayages sont signalés avec leur worktree, leur branche, leur raison, leur date et leur chantier (« sans chantier » si aucun `branch:` ne nomme la branche).
+- [ ] AC-15 : Étant donné un débrayage dont la branche n'existe plus, ou dont le chantier est `done` ou `abandoned` dans la version que montre `atelier list`, alors il est signalé « oublié » ; un débrayage sur une branche vivante d'un chantier pas clos est signalé actif, pas oublié.
+- [ ] AC-16 : Étant donné un `.atelier/bypass.json` illisible (JSON invalide) dans un worktree, alors il est signalé comme débrayage illisible avec son chemin, et le reste du calcul aboutit.
+
+Plan d'EPIC et enfants
+- [ ] AC-17 : Étant donné un EPIC pas clos dont la colonne « Chantier » du plan cite FEAT-1 (`rel_parent` : cet EPIC), FEAT-2 (`rel_parent` : un autre EPIC), FEAT-3 (inconnu) et FEAT-1 une seconde fois, et un FEAT-4 qui déclare l'EPIC pour parent sans figurer au plan, quand on lance `--problems`, alors sont signalés, avec l'EPIC, le lot et le chantier : FEAT-2 (parent différent, avec son parent), FEAT-3 (inconnu), FEAT-1 (cité par deux lots, avec les deux lots) et FEAT-4 (absent du plan) ; FEAT-1 n'est signalé que pour la double citation.
+- [ ] AC-18 : Étant donné un EPIC clos, ou dont le plan n'a pas de colonne « Chantier », ou sans plan, alors aucun écart de plan n'est signalé pour lui.
+
+Compagnon, page, coût
+- [ ] AC-19 : Étant donné un projet suivi par un compagnon, quand on lance `--problems`, alors les doublons et le plan d'EPIC se jugent sur les chantiers du compagnon, l'arrêt et « branche introuvable » sur les refs du dépôt du projet, les débrayages sur les worktrees du dépôt du projet ; aucun fichier suivi du dépôt du projet n'est modifié.
+- [ ] AC-20 : Étant donné un modèle fourni (sans dépôt git) avec une incohérence de chaque famille, quand la page est générée, alors la section « Incohérences » vient avant « Relations » et après les sections « Prêts et bloqués » et « Suites ouvertes » présentes, montre chaque incohérence avec ses éléments, et un identifiant, un dossier, une branche ou une raison qui contient `</script>`, `"`, `&` ou U+2028 est échappé, dans la section comme dans le modèle embarqué.
+- [ ] AC-21 : Étant donné un dépôt avec 1 puis 3 worktrees et 1 puis 3 branches de chantier, quand on lance `atelier list --problems --json`, alors le nombre d'appels à git est le même dans les quatre cas et dépasse d'au plus deux celui de `atelier list --json` (vérifié par un test qui compte les appels à git).
+- [ ] AC-22 : Étant donné la skill `/atelier:list`, la skill `/atelier:overview` et le site (Référence > Commandes, page de configuration), quand ce chantier est livré, alors ils décrivent `--problems`, ses quatre familles, la section de la page et `staleDays`, en vouvoyant le lecteur (vérifié par revue et `npm run build` dans `site/`).
+
 ## 6. Non-fonctionnel
 <!-- Une ligne chacun, ou « N/A » + raison.
 Questions si manquant : qui peut lire / écrire quoi, et où l'autorisation est-elle vérifiée côté serveur ? Quel volume réaliste ? Comment l'utilise-t-on au clavier et au lecteur d'écran ? -->
-- Sécurité / autorisation :
-- Performance :
-- Accessibilité :
-- Données personnelles :
-- Compatibilité :
+- Sécurité / autorisation : identifiants, dossiers, branches et raisons de débrayage viennent de branches que n'importe qui peut pousser, ou de fichiers locaux : échappés par l'utilitaire unique de la page (AC-20) ; le script de page ne lit que le modèle embarqué, jamais le DOM rendu ni le réseau.
+- Performance : coût git constant, au plus deux appels de plus que `atelier list` (AC-21).
+- Accessibilité : listes HTML sémantiques, nature de l'incohérence écrite en toutes lettres, jamais portée par la seule couleur ; contenu lisible sans JavaScript (AC-13).
+- Données personnelles : aucune adresse mail ; raisons de débrayage montrées telles qu'écrites, page locale seulement (la publication est le lot 8).
+- Compatibilité : section ajoutée au contrat, `schemaVersion` inchangé (ADR 0024) ; chemins de worktrees Windows et Linux ; Node 22 et 24 (CI).
 
 ## 7. Données de test
 <!-- Jeux de données, comptes, cas à reproduire. Optionnel. -->
+
+Dépôts jetables des tests de `list` et de la vue d'ensemble : branche de référence `main` et sa ref distante, branches de chantier aux dates de commit fixées (`GIT_COMMITTER_DATE`), un second worktree (`git worktree add`), des `.atelier/bypass.json` écrits à la main, un EPIC avec un plan à colonne « Chantier » au format de FEAT-108. Sur ce dépôt : la collision FIX-42/FEAT-43 n'est plus dans l'historique, mais `atelier list --problems` lancé avant la fusion de ce chantier sert de mesure de référence, consignée dans le bilan.
 
 ## Amendements
 <!-- Après signature : une entrée datée par modification de la spec (date, quoi, pourquoi). -->
