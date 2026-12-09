@@ -99,3 +99,4 @@ Format : - AC-1 : Étant donné …, quand …, alors … -->
 - 2026-12-09 : tests regelés : 54bb9ec
 - 2026-12-09 : tests rouverts (gel quitté : 54bb9ec) : revue 3 de la tranche 1 : RD13 (refus sans choix de remote, conseil par contexte), RD14 (motif remote-unchosen de new-tests), RD16 (repli sans <R>/HEAD testé)
 - 2026-12-09 : tests regelés : cf83737
+- 2026-12-09 : tests rouverts (gel quitté : 0c746b5acb8c2baf9561e911c96b72ac2a5c7a59) : tranche 2 : OD5 (retrait de pushRemote, test figé de commit-docs), RD17 (conseil git branch --track sans branche locale) et RD18 (conseil avec une branche nommée), reportés de la tranche 1
