@@ -11,7 +11,7 @@ signed_at: 2026-12-08
 rel_parent: EPIC-73
 rel_depends_on: FEAT-86
 slice_tdd: yes
-tests_commit: 
+tests_commit: f4b360f
 slice: 2
 slice_base: c5bb1d45092e674fc315a4eaf9053e63171ff464
 ---
@@ -155,3 +155,4 @@ Dépôts de fixture pour : fusion par squash, par commit de fusion, par rebase ;
 - 2026-12-09 : tests regelés : 4dc01e4
 - 2026-12-09 : la comparaison de contenu (§2) porte sur les fichiers touchés par les commits propres à la branche, et non plus sur le diff net depuis la base commune, qui laissait passer un fichier rétabli ou supprimé de nouveau après la fusion, contrairement à l'AC-3 (OB1 de la vérification de surapprentissage de la tranche 2).
 - 2026-12-09 : tests rouverts (gel quitté : 490fe8c) : OB1 : un fichier rétabli ou supprimé de nouveau après la fusion doit être comparé
+- 2026-12-09 : tests regelés : f4b360f
