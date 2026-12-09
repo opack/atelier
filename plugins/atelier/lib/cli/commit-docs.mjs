@@ -8,7 +8,8 @@ import { resolve } from 'node:path'
 import { atelierRootOf, DEFAULT_CONFIG, FIXED_NAMES } from '../common.mjs'
 import { isWithin } from '../companion.mjs'
 import { buildCommitSubject, resolveTemplate } from '../conventions.mjs'
-import { pushRemote } from '../commit-docs.mjs'
+import { remoteRefusalMessage } from '../remote.mjs'
+import { remoteOfBranch, remotesOf } from './remote.mjs'
 import { canonicalPath, ignoresCase } from './companion-roots.mjs'
 import { findProjectRoot, gitOutput, requireConfig } from './common.mjs'
 import { currentBranch, findWorkItemDirectory } from './identifiers.mjs'
@@ -39,16 +40,15 @@ function isKnownToGit(directory, path) {
 
 function pushCompanion(atelierRoot) {
   const branch = currentBranch(atelierRoot)
-  const remotes = (gitOutput(atelierRoot, ['remote']) ?? '').split('\n').filter(Boolean)
+  const remotes = remotesOf(atelierRoot)
   if (remotes.length === 0) return
   if (!branch || branch === 'HEAD') {
     console.warn('Avertissement : le compagnon est en HEAD détaché : rien n’a été poussé.')
     return
   }
-  const tracked = gitOutput(atelierRoot, ['config', '--get', `branch.${branch}.remote`])
-  const remote = pushRemote({ tracked, remotes })
+  const { remote } = remoteOfBranch(atelierRoot, branch, remotes)
   if (remote === null) {
-    console.warn(`Avertissement : plusieurs remotes sans « origin » ni remote suivi par ${branch} : rien n’a été poussé.`)
+    console.warn(`Avertissement : ${remoteRefusalMessage(remotes)}. Rien n’a été poussé.`)
     return
   }
   const env = { ...NO_PROMPT_ENV }

@@ -2,6 +2,7 @@
 // the base of a work item, i.e. the branch its work starts from and is reviewed against.
 // Pure functions: no access to the disk, git or the environment.
 
+import { DEFAULT_REMOTE } from './remote.mjs'
 import { headerOf, parseRelations } from './relations.mjs'
 
 // ---------- Integration branch ----------
@@ -95,10 +96,10 @@ export function workItemBase(index, parentId, defaultBranch) {
 }
 
 // Action to take when the integration branch `branch` is unavailable (`reason`: 'missing' | 'diverged').
-export function integrationAction(branch, reason) {
+export function integrationAction(branch, reason, remoteName) {
   switch (reason) {
     case 'diverged':
-      return `synchronise-la par une fusion, jamais un rebase (sur elle : git merge --no-edit origin/${branch}, puis git push)`
+      return `synchronise-la par une fusion, jamais un rebase (sur elle : git merge --no-edit ${remoteName}/${branch}, puis git push)`
     case 'missing':
       return 'récupère-la (git fetch) ou pousse-la'
     default:
@@ -110,7 +111,7 @@ export function integrationAction(branch, reason) {
 // branch and its remote-tracking branch (`local`, `remote`: whether each exists; `localInRemote`,
 // `remoteInLocal`: whether one contains the other). The more advanced one when one contains the
 // other; never the default branch. Returns { ref: 'local' | 'remote' } or { error, reason: 'missing' | 'diverged' }.
-export function integrationRefChoice({ branch, local, remote, localInRemote = false, remoteInLocal = false }) {
+export function integrationRefChoice({ branch, local, remote, localInRemote = false, remoteInLocal = false, remoteName = DEFAULT_REMOTE }) {
   if (!local && !remote) {
     return { reason: 'missing', error: `la branche d’intégration ${branch} est introuvable, ni locale ni distante : ${integrationAction(branch, 'missing')}.` }
   }
@@ -120,7 +121,7 @@ export function integrationRefChoice({ branch, local, remote, localInRemote = fa
   if (!remote || remoteInLocal) {
     return { ref: 'local' }
   }
-  return { reason: 'diverged', error: `la branche d’intégration ${branch} et sa branche distante ont divergé : ${integrationAction(branch, 'diverged')} avant de continuer.` }
+  return { reason: 'diverged', error: `la branche d’intégration ${branch} et sa branche distante ont divergé : ${integrationAction(branch, 'diverged', remoteName)} avant de continuer.` }
 }
 
 // Dependencies among `ids` that are not in the current tree and are `done` only in the integration

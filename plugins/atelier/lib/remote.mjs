@@ -1,0 +1,28 @@
+// The rule of the remote and of the default branch (ADR 0028). Pure functions: no access to the disk or git.
+// Every command, skill or agent that needs a remote goes through this rule; reads of git are in cli/remote.mjs.
+
+// The remote taken when a branch tracks none: the only name written here.
+export const DEFAULT_REMOTE = 'origin'
+
+// Remote of a branch: the one it tracks (when it still exists), else `origin`, else the only remote.
+// → { remote, remotes }: `remote` is null without any remote, or when several remain and nothing tells
+// which one to take (never an arbitrary choice); `remotes` is the list given, for the message of a refusal.
+export function remoteChoice({ tracked, remotes }) {
+  if (tracked && remotes.includes(tracked)) return { remote: tracked, remotes }
+  if (remotes.includes(DEFAULT_REMOTE)) return { remote: DEFAULT_REMOTE, remotes }
+  return { remote: remotes.length === 1 ? remotes[0] : null, remotes }
+}
+
+// Full refs that may designate the default branch, in order of preference: `<R>/HEAD`, `<R>/main`,
+// `<R>/master` on the chosen remote, never a local branch; the local `main` and `master` only in a
+// repository without any remote; none when several remotes remain without a choice.
+export function defaultBranchCandidates({ remote, remotes }) {
+  if (remote) return ['HEAD', 'main', 'master'].map((name) => `refs/remotes/${remote}/${name}`)
+  return remotes.length === 0 ? ['refs/heads/main', 'refs/heads/master'] : []
+}
+
+// Message of the refusal when several remotes remain without a choice.
+// No final full stop: callers close the sentence or wrap it in parentheses.
+export function remoteRefusalMessage(remotes) {
+  return `plusieurs remotes (${remotes.join(', ')}) sans « ${DEFAULT_REMOTE} » ni remote suivi par la branche : atelier ne choisit pas à ta place. Renomme celui du dépôt du projet (git remote rename <remote> ${DEFAULT_REMOTE}) ou règle le suivi de la branche (git branch --set-upstream-to=<remote>/<branche>)`
+}

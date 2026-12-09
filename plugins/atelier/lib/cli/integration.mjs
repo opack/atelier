@@ -5,7 +5,9 @@ import { isSpikeWorkItemReviewed, withoutRevertedToBase } from '../close.mjs'
 import { workItemBase, integrationRefChoice } from '../integration.mjs'
 import { parseRelations } from '../relations.mjs'
 import { findProjectRoot, git, gitObjectExists, gitPaths, isAncestor, requireConfig } from './common.mjs'
-import { BASE_REF_CANDIDATE_NAMES, defaultBaseRef, defaultBranchName } from './identifiers.mjs'
+import { defaultBaseRef, defaultBranchName } from './identifiers.mjs'
+import { defaultBranchUnknownDetail, remoteOfBranch } from './remote.mjs'
+import { remoteRefusalMessage } from '../remote.mjs'
 import { workItemIndex } from './relations.mjs'
 
 // ---------- Base of a work item ----------
@@ -31,12 +33,19 @@ export function workItemBaseOf(projectRoot, config, workItem, index = null) {
   return baseOfParent(projectRoot, config, parseRelations(workItem?.spec?.data).parent[0] ?? null, index)
 }
 
-export const REMOTE = 'origin'
-
-// Existing refs of the integration branch `branch`: { local, remote }, each a full ref or null.
+// Existing refs of the integration branch `branch`: { local, remote, remoteName }, each ref full or
+// null. It is read on its own remote (the one it tracks, see remoteOfBranch), whatever the current branch.
 function integrationRefs(projectRoot, branch) {
   const existing = (ref) => (gitObjectExists(projectRoot, `${ref}^{commit}`) ? ref : null)
-  return { local: existing(`refs/heads/${branch}`), remote: existing(`refs/remotes/${REMOTE}/${branch}`) }
+  const { remote: remoteName, remotes } = remoteOfBranch(projectRoot, branch)
+  // Several remotes without a choice: the branch is not read on an arbitrary one (see baseRefChoiceOf).
+  const refusal = remoteName === null && remotes.length > 0 ? remoteRefusalMessage(remotes) : null
+  return {
+    refusal,
+    local: existing(`refs/heads/${branch}`),
+    remote: remoteName ? existing(`refs/remotes/${remoteName}/${branch}`) : null,
+    remoteName,
+  }
 }
 
 // The integration branch imposed on the work item by an ancestor EPIC, with its existing refs:
@@ -69,10 +78,14 @@ export function baseRefChoiceOf(projectRoot, integration) {
   if (!integration) {
     return { ref: defaultBaseRef(projectRoot) }
   }
-  const { branch, local, remote } = integration
+  const { branch, local, remote, remoteName, refusal } = integration
+  if (refusal) {
+    return { error: `la branche d’intégration ${branch} ne peut pas être lue : ${refusal}.`, reason: 'remote-unchosen' }
+  }
   const both = Boolean(local && remote)
   const choice = integrationRefChoice({
     branch,
+    remoteName,
     local: Boolean(local),
     remote: Boolean(remote),
     localInRemote: both && isAncestor(projectRoot, local, remote),
@@ -98,7 +111,7 @@ export function netDiffOf(projectRoot, config, workItem, index = null) {
   try {
     const ref = baseRefOf(projectRoot, integrationBranchOf(projectRoot, config, workItem, index))
     if (!ref) {
-      return { error: `base introuvable (ni ${BASE_REF_CANDIDATE_NAMES.join(', ni ')}).` }
+      return { error: `base introuvable (${defaultBranchUnknownDetail(projectRoot)}).` }
     }
     const base = git(projectRoot, ['merge-base', ref, 'HEAD'])
     const head = git(projectRoot, ['rev-parse', 'HEAD'])
@@ -133,7 +146,7 @@ export function commandBase(options) {
     console.error(warning)
   }
   if (!branch) {
-    console.error(`Branche par défaut inconnue (ni ${BASE_REF_CANDIDATE_NAMES.join(', ni ')}).`)
+    console.error(`Branche par défaut inconnue (${defaultBranchUnknownDetail(projectRoot)}).`)
     process.exit(2)
   }
   console.log(branch)

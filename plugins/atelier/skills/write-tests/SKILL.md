@@ -100,7 +100,7 @@ sans `--args` : les arguments de la commande sont la raison d'une réouverture, 
 
 Établis ensuite, avant de lancer le relecteur, les listes à lui transmettre : lance `atelier new-tests --json`. Elle calcule elle-même le point de départ, les tests nouveaux et les fichiers à relire en entier : tu ne les déduis jamais de git. Sa sortie est du JSON : `testsStart` (`commit`, `origin`), `tests`, `wholeFiles` et, le cas échéant, `warning`.
 - Si `warning` est présent, affiche-le à l'utilisateur.
-- Si la commande sort en erreur (code 2), son JSON porte `error.reason` et `error.message` : **arrête-toi**, cite le motif et le message, et ne lance ni le relecteur ni le gel tant que ce n'est pas réglé. Pour `default-branch-unknown`, recommande à l'utilisateur de définir la branche par défaut du dépôt (`git remote set-head origin --auto`) ; pour les autres motifs, c'est à lui de corriger l'état du dépôt ou de la spec que décrit le message.
+- Si la commande sort en erreur (code 2), son JSON porte `error.reason` et `error.message` : **arrête-toi**, cite le motif et le message, et ne lance ni le relecteur ni le gel tant que ce n'est pas réglé. Pour `default-branch-unknown`, recommande à l'utilisateur d'appliquer ce que dit le message, qui nomme le remote concerné (par exemple `git fetch` puis `git remote set-head <remote> --auto`, ou `git remote rename` quand plusieurs remotes sont en cause) ; pour les autres motifs, c'est à lui de corriger l'état du dépôt ou de la spec que décrit le message.
 - Un code de sortie non nul sans JSON lisible (par exemple faute de chantier actif ou de configuration) est aussi un arrêt : cite le message affiché.
 
 Puis lance `atelier:test-reviewer` une seule fois, avec :

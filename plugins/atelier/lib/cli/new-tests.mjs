@@ -7,7 +7,8 @@ import { newTests, testsStartOf } from '../new-tests.mjs'
 import { parseAmendments } from '../spec.mjs'
 import { VOCABULARY } from '../vocabulary.mjs'
 import { catFileBatch, findProjectRoot, git, gitObjectExists, gitPaths, gitRaw, isAncestor, requireConfig } from './common.mjs'
-import { BASE_REF_CANDIDATE_NAMES, requireActiveWorkItem } from './identifiers.mjs'
+import { requireActiveWorkItem } from './identifiers.mjs'
+import { defaultBranchUnknownDetail } from './remote.mjs'
 import { baseRefChoiceOf, integrationOfBase, workItemBaseOf } from './integration.mjs'
 
 class StartError extends Error {
@@ -47,7 +48,7 @@ function testsStartOfWorkItem(projectRoot, config, workItem) {
     throw new StartError(choice.reason === 'diverged' ? 'integration-diverged' : 'integration-missing', choice.error)
   }
   if (!choice.ref) {
-    throw new StartError('default-branch-unknown', `branche par défaut introuvable (ni ${BASE_REF_CANDIDATE_NAMES.join(', ni ')}).`)
+    throw new StartError('default-branch-unknown', `branche par défaut introuvable (${defaultBranchUnknownDetail(projectRoot)}).`)
   }
   let mergeBase
   try {
