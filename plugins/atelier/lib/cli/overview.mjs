@@ -12,6 +12,7 @@ import { findProjectRoot, requireConfig } from './common.mjs'
 import { currentBranch } from './identifiers.mjs'
 import { readWorkItemIndex, warnDuplicates } from './relations.mjs'
 import { readyOfIndex } from './ready.mjs'
+import { ensureAtelierDirectory } from './companion.mjs'
 
 // Default page, at the root of the working copy of the project (never in the companion).
 const DEFAULT_PAGE = join('.atelier', 'overview.html')
@@ -60,6 +61,9 @@ export async function commandOverview(argumentList) {
     return
   }
   const target = parsed.path === null ? join(projectRoot, DEFAULT_PAGE) : resolve(process.cwd(), parsed.path)
+  if (parsed.path === null) {
+    ensureAtelierDirectory(projectRoot, config)
+  }
   writePage(target, renderOverviewPage(model))
   if (parsed.mode === 'html') {
     console.log(target)
