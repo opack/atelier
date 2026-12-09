@@ -170,7 +170,7 @@ Traitement d'un point, la cellule commence par l'un de ces mots-clés : corrigé
 ### À discuter
 | Point | Fichier | Traitement |
 |---|---|---|
-| RD24. Deux lignes ajoutées par RD20 citent `integrationOfBase` au lieu de la fonction qui choisit la base | `docs/work-items/TEC-95-recettes-git-cli/review.md` (tableau AC-6) | corrigé (TMP) : `integrationRefChoice` et `baseRefChoiceOf`, test I ajouté au cas « seulement distante » |
+| RD24. Deux lignes ajoutées par RD20 citent `integrationOfBase` au lieu de la fonction qui choisit la base | `docs/work-items/TEC-95-recettes-git-cli/review.md` (tableau AC-6) | corrigé (ad70e71) : `integrationRefChoice` et `baseRefChoiceOf`, test I ajouté au cas « seulement distante » |
 
 - Bilan de la revue : corrections de la revue 1 justes et complètes ; aucun bloquant ; RD24 corrigé.
 
