@@ -11,7 +11,7 @@ Une décision qui dépasse le chantier (choix de lib, convention, architecture) 
 
 ## 2026-12-08 : un chantier sous EPIC-73 porte la règle de l'AC-12 et la suppression ; FEAT-91 ne fera qu'afficher
 - Contexte : l'AC-12 d'EPIC-73 définit déjà quand une ref est supprimable (FEAT-91, lot 6, brouillon vide), mais EPIC-73 exclut toute suppression ; le besoin est une commande de nettoyage utilisable tout de suite.
-- Écarté : compléter FEAT-91, parce qu'il hérite de l'exclusion d'EPIC-73 et attend les lots 4 et 5 ; un chantier hors EPIC-73 avec sa propre règle (statut seul), parce que deux définitions de « supprimable » divergeraient (ADR 0002).
+- Écarté : compléter FEAT-91, parce qu'il hérite de l'exclusion d'EPIC-73 et attend les lots 4 et 5 ; un chantier hors EPIC-73 avec sa propre règle (statut seul), parce que deux définitions de « supprimable » divergeraient (ADR 0026, qui remplace le 0002).
 - Conséquence : amendement d'EPIC-73 (hors périmètre, plan) ; FEAT-91 dépendra de FEAT-100 ; FEAT-90 réutilisera la primitive du commit de fusion.
 
 ## 2026-12-08 : la sécurité vient de la comparaison de contenu, pas du seul statut
@@ -49,3 +49,8 @@ Une décision qui dépasse le chantier (choix de lib, convention, architecture) 
 - Contexte : second passage du relecteur, sur les sections retouchées.
 - Retenu : §7 juste sur les raisons (worktree pour EPIC-55, EPIC-68, EPIC-73, FEAT-86 ; FEAT-74, désormais `done`, jugée sur son contenu) et AC-4, AC-6 sans cas réel périmé (SD12) ; AC-14 limité à la commande sans nom (SD13) ; confirmation du skill limitée aux supprimables, une branche « à la main » nommée par l'utilisateur seul (SD14) ; code de raison par issue du verdict (SD15).
 - Conséquence : aucun nouveau critère.
+
+## 2026-12-09 : la commande rend le remote à récupérer et les worktrees `prunable`
+- Contexte : l'ADR 0026, accepté après la signature, interdit à un skill de déduire une valeur de git ; le skill choisissait le remote du fetch (règle de `/atelier:new`) et décidait seul de proposer `git worktree prune`.
+- Écarté : réutiliser la règle en prose de `/atelier:new`, parce que c'est elle que TEC-96 doit sortir des skills ; une commande générale du remote, parce qu'elle relève de TEC-96 (si elle existe avant le build, la commande s'appuie dessus).
+- Conséquence : le remote est celui de la branche de référence (`null` si elle est locale, aucun fetch) ; `--json` rend aussi la liste des worktrees `prunable` ; amendement de la spec (§2, AC-12, AC-15).
