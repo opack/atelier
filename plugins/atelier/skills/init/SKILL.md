@@ -87,7 +87,7 @@ Les fichiers d'atelier (configuration, chantiers, décisions) vivent dans un dé
 
 ### C2. Emplacement
 
-Demande l'emplacement du compagnon : un dossier existant qui a la forme d'un compagnon (dépôt git avec `.claude/atelier.json` à sa racine), ou un dossier à créer. Pour un dossier existant, demande à l’utilisateur si ce compagnon sert déjà un autre dépôt du projet, et refuse-le si oui : plusieurs dépôts sur un compagnon ne sont pas pris en charge (ADR 0016). Refuse un emplacement dans le projet, ou qui le contient (`register` le refuse aussi). C'est le dépôt du **projet** qui doit avoir un remote exploitable (ni aucun, ni seulement des chemins locaux) : vérifie-le (`git remote -v`) avant de créer quoi que ce soit ; sinon, dis-le et propose `git remote add origin <url>` dans le projet.
+Demande l'emplacement du compagnon : un dossier existant qui a la forme d'un compagnon (dépôt git avec `.claude/atelier.json` à sa racine), ou un dossier à créer. Pour un dossier existant, demande à l’utilisateur si ce compagnon sert déjà un autre dépôt du projet, et refuse-le si oui : plusieurs dépôts sur un compagnon ne sont pas pris en charge (ADR 0016). Refuse un emplacement dans le projet, ou qui le contient (`register` le refuse aussi). C'est le dépôt du **projet** qui doit avoir un remote exploitable (ni aucun, ni seulement des chemins locaux) : vérifie-le avant de créer quoi que ce soit : `project.usable` de `atelier remote --json` (sans `2>&1`) doit valoir `true` ; sinon, dis-le et propose `git remote add <nom> <url>` dans le projet.
 
 ### C3. Configuration du compagnon
 

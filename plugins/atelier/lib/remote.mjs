@@ -34,8 +34,35 @@ export function remoteRefusalMessage(remotes, context, branch) {
   }
   if (context === 'branch') {
     const tracked = branch ? `la branche ${branch}` : 'la branche'
-    const upstream = branch ? `git branch --set-upstream-to=<remote>/${branch} ${branch}` : 'git branch --set-upstream-to=<remote>/<branche>'
-    return `plusieurs remotes sans « ${DEFAULT_REMOTE} » ni remote suivi par ${tracked} : ${remotes.join(', ')} ; atelier ne choisit pas à ta place. Renomme celui à utiliser (${rename}) ou règle le suivi de la branche : ${upstream}`
+    const name = branch ?? '<branche>'
+    const upstream = `git branch --set-upstream-to=<remote>/${name} ${name}`
+    const track = `git branch --track ${name} <remote>/${name}`
+    return `plusieurs remotes sans « ${DEFAULT_REMOTE} » ni remote suivi par ${tracked} : ${remotes.join(', ')} ; atelier ne choisit pas à ta place. Renomme celui à utiliser (${rename}) ou règle le suivi de la branche : ${upstream} (branche locale existante) ou ${track} (branche locale à créer)`
   }
   throw new Error(`remoteRefusalMessage: unknown context ${context}`)
+}
+
+// The push of the current branch, as the arguments of git or the reason there is none. `branch` is null
+// when HEAD is detached; `remote` comes from remoteChoice; `defaultBranch` is the short name of the default
+// branch (null when unknown, then `defaultBranchDetail` ends the message); `trackedMerge` is the branch
+// `branch` merges from (`branch.<b>.merge`, without `refs/heads/`) when it tracks `remote`, else null.
+// In a companion the branch is always pushed under its own name, even the default one (commit-docs).
+// → { args, reason, message }: `args` null with a `reason` among no-remote, detached, remote-unchosen,
+// default-branch-unknown, default-branch; `message` only explains remote-unchosen and default-branch-unknown.
+export function pushPlan({ branch, remotes, remote, companion, defaultBranch, defaultBranchDetail, trackedMerge }) {
+  const none = (reason, message = null) => ({ args: null, reason, message })
+  if (remotes.length === 0) return none('no-remote')
+  if (!branch) return none('detached')
+  if (remote === null) return none('remote-unchosen', remoteRefusalMessage(remotes, 'branch', branch))
+  if (companion) return { args: ['push', remote, branch], reason: null, message: null }
+  if (defaultBranch === null) {
+    return none('default-branch-unknown', `branche par défaut inconnue (${defaultBranchDetail}) : atelier ne peut pas savoir si ${branch} en est une, rien n’est poussé. Pousse d’abord la branche par défaut sur ${remote}, ou lance \`git fetch ${remote}\` puis \`git remote set-head ${remote} --auto\``)
+  }
+  if (branch === defaultBranch) return none('default-branch')
+  // A branch tracking a remote branch other than the default one keeps the explicit form: a bare push is
+  // refused when the local and remote names differ.
+  const args = trackedMerge && trackedMerge !== defaultBranch
+    ? ['push', remote, `HEAD:${trackedMerge}`]
+    : ['push', '-u', remote, branch]
+  return { args, reason: null, message: null }
 }
