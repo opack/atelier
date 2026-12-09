@@ -157,3 +157,19 @@ Note du relecteur : citer au bilan l'invariant SD9 comme test ajouté par l'AC-1
 | Aucun | | |
 
 - Bilan de la revue : RD3 réglé, chaque mot des deux noms correspond à un test de son bloc.
+
+## Revue 1 : chantier : 2026-12-09
+- Commit revu : 4e8d903
+- Base : 8eda450 (merge-base avec main)
+
+### Bloquant
+| Point | Fichier | Traitement |
+|---|---|---|
+| Aucun | | |
+
+### À discuter
+| Point | Fichier | Traitement |
+|---|---|---|
+| Aucun | | |
+
+- Bilan de la revue : AC-1 à AC-5 tenus sur tout le diff (seuls des fichiers de test et les documents du chantier changent) ; aucun test de fonctionnement perdu ; aucun fichier de test au-delà de 400 lignes ; site inchangé, rien à y refléter ; `npm test` vert (1336 tests). Version du plugin non montée, conformément au §4 de la spec (aucun fichier exécuté par le plugin ne change).
