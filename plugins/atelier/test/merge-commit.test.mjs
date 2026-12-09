@@ -210,3 +210,26 @@ describe('content of a branch compared with the merge commit', () => {
     assert.deepEqual(deliveries.get(other).differingFiles, ['src/f.txt'])
   })
 })
+
+describe('content of a branch that goes back after the merge', () => {
+  const goingBack = [
+    ['supprime de nouveau un fichier que la branche avait ajouté', { 'src/e.txt': null }, ['src/e.txt']],
+    ['rétablit un fichier dans son état d’avant la branche', { 'src/a.txt': 'a0\n' }, ['src/a.txt']],
+  ]
+  for (const [change, files, expected] of goingBack) {
+    it(`commit postérieur à la fusion qui ${change} : absent du diff net, mais nommé [FEAT-100 AC-3]`, () => {
+      const { directory, branch } = repositoryWithBranch()
+      const merged = mergeInto(directory, branch, 'squash')
+      commitOnBranch(directory, branch, files)
+      assert.deepEqual(deliveryOf(directory, branch, merged).differingFiles, expected)
+    })
+  }
+
+  it('étiquette du même nom que la branche, sur un commit plus ancien : c’est la branche qui est comparée [FEAT-100 AC-3]', () => {
+    const { directory, branch } = repositoryWithBranch()
+    const merged = mergeInto(directory, branch, 'squash')
+    git(directory, 'tag', branch, branch)
+    commitOnBranch(directory, branch, { 'src/a.txt': 'a2\n' })
+    assert.deepEqual(deliveryOf(directory, branch, merged).differingFiles, ['src/a.txt'])
+  })
+})
