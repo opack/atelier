@@ -225,6 +225,23 @@ Traitement d'un point, la cellule commence par l'un de ces mots-clés : corrigé
 
 - Bilan de la revue : les 9 AC atteints ; RB3 et RD27 à RD29 corrigés. ADR 0026 relu (AD1 corrigé, AD2 écarté, voir `decisions.md`) et accepté par l'utilisateur.
 
+## Revue 2 : chantier : 2026-12-09
+- Commit revu : dcf4345 (relance de la revue 1, commit 425faca ; corrections 3b8bba4, d65b917, 6413ac7, 55daa53)
+- Base : 899271c (merge-base avec `main`)
+
+### Bloquant
+| Point | Fichier | Traitement |
+|---|---|---|
+| Aucun | | |
+
+### À discuter
+| Point | Fichier | Traitement |
+|---|---|---|
+| RD30. `plan.md` cite `lib/integration.mjs`, que le chantier n'a pas modifié | `docs/work-items/TEC-95-recettes-git-cli/plan.md:16` | corrigé (50cb0d9) |
+| RD31. L'acceptation de l'ADR 0026 est tracée « par Claude » (nom git du conteneur) | `docs/work-items/TEC-95-recettes-git-cli/decisions.md:204` | corrigé (50cb0d9) : « Opack », comme les signatures ; cause renvoyée à FIX-104 |
+
+- Bilan de la revue : corrections de la revue 1 justes et complètes ; RD30 et RD31 corrigés ; `lib/band.mjs:4` garde la mention de l'ADR 0002 (dérogation historique réénoncée par 0026).
+
 ## Comparaison prose contre code (AC-6)
 
 Prose supprimée : la puce « liste des seuls tests écrits depuis le dernier gel » de `plugins/atelier/skills/write-tests/SKILL.md` à `HEAD` avant la tranche 5 (définition, point de départ, recette, transmission). Code qui la remplace : `plugins/atelier/lib/new-tests.mjs` (`newTests`, `testsStartOf`), `plugins/atelier/lib/cli/new-tests.mjs` (`commandNewTests`, `testsStartOfWorkItem`, `testFilesAt`, `testFilesOfWorkingTree`), `plugins/atelier/lib/tdd.mjs` (`reopeningStartOf`), `plugins/atelier/lib/cli/integration.mjs` (`baseRefChoiceOf`, `workItemBaseOf`). Tests : `plugins/atelier/test/new-tests.test.mjs` (N), `new-tests-lists.test.mjs` (L), `new-tests-command.test.mjs` (C), `integration.test.mjs` (I), `integration-git.test.mjs` (G). Ce que la skill garde en prose : la raison de la réouverture transmise au relecteur, l'arrêt (relecteur non lancé, pas de gel) et l'affichage de `warning`.

@@ -15,6 +15,7 @@ tests_commit:
 slice: chantier
 slice_base: 5a9b64fd523552404fe17619c3829823cd563ec3
 last_slice: 6
+reviewed_commit: 50cb0d9cbc139eaef4b4a8293ceb42f11c614b3a
 ---
 
 # TEC-95 Sortir les recettes git des skills vers la CLI
