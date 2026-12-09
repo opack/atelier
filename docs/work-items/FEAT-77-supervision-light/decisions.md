@@ -39,3 +39,19 @@ Une décision qui s'impose aux chantiers suivants (portée projet) devient un AD
 - Contexte : la spec dit « hors d'une revue, validation vide » sans dire si une revue obsolète en est une.
 - Écarté : vérifier par git que `reviewed_commit` est à jour, parce que la règle resterait pure sans git et qu'une revue obsolète se refait en portée chantier ou tranche unique, que l'utilisateur valide de toute façon.
 - Conséquence : `reviewed_commit` présent → validation vide.
+
+## 2026-12-09 : deux tests figés rouverts à l'implémentation de la tranche 1, sans le marqueur `Claude`
+- Contexte : `implementer` s'est arrêté sur deux tests à revoir : un identifiant français (`chantierReview`) dans un test de la tranche, et la liste exacte de `VOCABULARY` (REF-34 AC-3) sans les termes `Revue` et `chantier`, que la fonction lit.
+- Écarté : ajouter aussi le marqueur `Claude` à `VOCABULARY` comme le prévoit le plan, parce qu'aucun code ne le lit (il ne sert qu'aux templates et aux skills, tranches 3 et 4) : choix de l'utilisateur.
+- Conséquence : réouverture (ae01557) ; `review.title` et `review.workItemScope` ajoutés. Le terme `chantier` entré dans `VOCABULARY`, `architecture-vocabulary` refuse ses littéraux : ils sont remplacés par `WORK_ITEM_SLICE` (`lib/slices.mjs`) dans 7 modules de `lib/`, sans autre changement. Constat pour le bilan (FEAT-74/F3) : le relecteur de tests n'a vu aucun des deux.
+
+## 2026-12-09 : OB1 et OD1 (surapprentissage, tranche 1) corrigés, tests ajoutés
+- Contexte : OB1, une section de revue d'une portée impossible (tranche future, `chantier` hors de la revue du chantier, titre sans portée dans un chantier à tranches) ou placée après la revue en cours était ignorée en silence et l'IA validait ; OD1, un tableau mal titré ou une ligne de point hors tableau dans la portée ne figurait pas dans `waiting`.
+- Écarté : laisser `set-reviewed` refuser seul les cas d'OD1, parce que `review-ids --json` annoncerait `ai` à tort entre-temps ; ignorer les sections hors portée placées après la revue, parce que c'est l'échec silencieux d'OB1.
+- Conséquence : réouverture des tests (8dbd1c8) ; ces sections et ces lignes attendent l'utilisateur avec `id` null (une ligne hors tableau n'est pas un point lu, son identifiant est cité dans la raison). OD2 (relance) : commentaire de `waitingPoints` replacé et complété.
+
+## 2026-12-09 : règles de lecture de la validation fixées à l'implémentation
+- Un point hors de la portée en cours n'attend que s'il est reporté vers cette tranche ou une tranche passée sans reprise ; sans traitement, `set-reviewed` le refuse déjà.
+- Une ligne mal formée dans une section de la portée attend, avec `id` null (fermé par défaut).
+- `scope` vaut null pour un chantier à tranche unique, un EPIC et un SPIKE sans TDD.
+- Un niveau de supervision null sans problème, hors EPIC, donne une validation vide : jamais d'IA par défaut.
