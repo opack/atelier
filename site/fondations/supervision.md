@@ -55,7 +55,7 @@ Le niveau est écrit dans la spec par `/atelier:new` (le défaut du projet, sans
 En `light` et `minimal`, le sous-agent `test-reviewer` relit les tests avant leur gel **à votre place**. Il ne s’ajoute pas à votre relecture : les tests n’ont jamais qu’une relecture. En `full`, il n’est pas lancé.
 
 - Il cherche l’assertion qui vérifie chaque critère et ses cas limites, jamais la simple présence d’un test.
-- Il est lancé **une fois**, en lecture seule, avec la liste des tests nouveaux.
+- Il est lancé **une fois**, en lecture seule, avec les listes que calcule `atelier new-tests --json` : les tests nouveaux et les fichiers à relire en entier, où toute correction d’un test est une décision.
 - Il classe chaque point : **correction directe** (ajouter ou renforcer un test), **décision**, **information**. Dans le doute, c’est une décision, et une correction qui touche la spec, un test figé ou une interface publique en est toujours une.
 - Il n’a **ni bloquant ni identifiant de point** : un défaut grave qui se corrige en ajoutant un test est une correction directe.
 
