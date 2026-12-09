@@ -137,6 +137,6 @@ Note du relecteur : citer au bilan l'invariant SD9 comme test ajouté par l'AC-1
 ### À discuter
 | Point | Fichier | Traitement |
 |---|---|---|
-| RD3. Deux `describe` renommés citent un sujet absent de leurs tests (commit des documents, lignes de portée) | plugins/atelier/test/review-companion.test.mjs:134, plugins/atelier/test/adr-companion.test.mjs:165 | |
+| RD3. Deux `describe` renommés citent un sujet absent de leurs tests (commit des documents, lignes de portée) | plugins/atelier/test/review-companion.test.mjs:134, plugins/atelier/test/adr-companion.test.mjs:165 | corrigé (e9cc787) |
 
 - Bilan de la revue : RB1 et RB2 réglés ; recensement complet hors exception du §3.
