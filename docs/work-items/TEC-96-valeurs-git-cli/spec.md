@@ -40,20 +40,24 @@ Toutes les entrées de l'inventaire de TEC-95 dont le sort est « TEC-96 », sau
 - **Branches et bases (F2)** : EPIC à branche d'intégration ouverts et point de départ d'un chantier (`new` l. 42, 48) ; branche par défaut (`use` l. 42) ; base de la revue (`review` l. 34) ; branches de clôture : branche d'un EPIC réutilisée ou créée, branche par défaut à fusionner, base à fusionner dans un SPIKE (`close` l. 23, 25, 28).
 - **État du dépôt (F3, sauf `amend`)** : spec différente de `HEAD` et diff limité à `branch:` (`use` l. 27, 29) ; travail commité et dernier commit poussé (`review` l. 27, 28) ; configuration du compagnon modifiée ou nouvelle (`init` l. 83).
 - **Mesures du reviewer (F4)** : `agents/reviewer.md` l. 28 et 50.
+- `plan` : aucune entrée (la skill lit `baseBranch` de la CLI), malgré sa mention dans le plan d'EPIC-61.
 
 Ce que demandent ces entrées :
-
-
 - **Relevé des divergences, en premier** : pour chaque doublon, les divergences actuelles entre la prose et le code (cas, ordre des replis, valeurs par défaut), consignées dans `decisions.md` avec la règle retenue, avant tout changement de code.
 - **Doublons prose / code** :
   - choix du remote et forme du push : `skills/new/SKILL.md` §7, `skills/use/SKILL.md` §3, `skills/follow-ups/SKILL.md` (revert d'une fermeture en compagnon) ; code : `pushRemote()` ;
   - branche par défaut : `skills/use/SKILL.md` §3 ; code : `defaultBranchOf()` (`lib/cli/integration.mjs`), `defaultBranchName()` et `defaultBaseRef()` (`lib/cli/identifiers.mjs`) ;
   - base de la revue (merge-base avec `baseBranch`, la plus avancée de la branche d'intégration locale ou distante) : `skills/review/SKILL.md` §2 ; code : `baseRefOf()` et le calcul de base de `check-commits` ;
   - EPIC à branche d'intégration ouverts (`git branch -a`, puis `git show` de chaque spec) : `skills/new/SKILL.md` §3 ; code : l'index des chantiers sur toutes les branches (`lib/cli/relations.mjs`) ;
-  - spec commitée seulement si son diff ne touche que `branch:` : `skills/use/SKILL.md` §2.
+  - spec commitée seulement si son diff ne touche que `branch:` : `skills/use/SKILL.md` §2 ;
+  - remote du projet exploitable (ni aucun, ni seulement des chemins locaux) : `skills/init/SKILL.md` ; code : `repositoryKeys` (`lib/cli/companion.mjs`), qui refuse déjà « aucun remote exploitable ».
 - **Mesures du reviewer** (`agents/reviewer.md`) : taille des fichiers touchés à la base et dans `HEAD`, renommages suivis ; fusions de la branche par défaut dans une branche d'intégration. Fournies par la CLI, l'agent lit le résultat.
 - Chaque puce est remplacée par l'appel à la commande qui rend la valeur ; une valeur que la CLI ne rend pas encore est ajoutée à une commande existante ou nouvelle.
-- **Règle du remote** : une seule règle, tenue par la CLI, pour le fetch, le push et la lecture d'une branche d'intégration ou de la branche par défaut (plus de `origin` en dur). Candidate à un ADR, proposé dans ce chantier s'il engage le projet (plan d'EPIC-61) ; TEC-102 et TEC-105 s'en servent.
+- **Règle du remote** : une seule règle, tenue par la CLI, pour le fetch, le push et la lecture d'une branche d'intégration, de la branche par défaut ou de la branche de référence, y compris le cas sans issue (plusieurs remotes, aucun suivi, pas d'`origin`), tranché dans le relevé (AC-1). Plus aucun `origin` en dur dans `lib/` hors de la fonction qui porte la règle (si la règle retient `origin` comme repli), dont, sur l'arbre au démarrage du chantier :
+  - `REMOTE` et ses lecteurs : `integrationRefs` et `baseRefOf` (`lib/cli/integration.mjs`), `lib/cli/ready.mjs` (`list --ready` lit `origin/<branche>`) ;
+  - `BASE_REF_CANDIDATES`, `defaultBranchName`, `defaultBaseRef` et `referenceBranchRef` (`lib/cli/identifiers.mjs`) : `origin/HEAD`, `origin/main`, `origin/master`, retrait du préfixe `origin/` ;
+  - le message de `integrationAction` (`lib/integration.mjs`, `git merge --no-edit origin/<branche>`) et celui de la branche de référence introuvable (`lib/cli/ready.mjs`).
+- **ADR de la règle du remote** : la règle s'impose aux chantiers suivants (TEC-102 et TEC-105 s'en servent) ; elle fait l'objet d'un ADR proposé dans `adr/` du chantier, avec la ligne `- Portée : projet, ADR NNNN` dans `decisions.md`.
 
 **Hors périmètre**
 - Ce qui demande un jugement reste en prose : traitement des points de revue, questions et accords de l'utilisateur, conventions de branche et de commit proposées par `/atelier:init` (l. 41, 95 de l'inventaire, laissées en prose par TEC-95).
@@ -66,17 +70,18 @@ Ce que demandent ces entrées :
 Question si manquant : qu'est-ce qui pourrait changer pour l'utilisateur malgré tout ? -->
 - Là où prose et code divergent, la règle retenue change le comportement d'une skill ou d'une commande (remote choisi, branche par défaut reconnue, base de la revue) : un dépôt sans `origin`, ou dont `origin/HEAD` manque, peut voir une réponse différente. Chaque changement est consigné dans `decisions.md`.
 - Les chantiers ouverts qui modifient `new`, `use`, `review`, `close`, `list`, `follow-ups`, `init` ou `agents/reviewer.md` devront être fusionnés avant, ou repris après ; TEC-105 (EPIC-61 lot 7) touche aussi `init` et suit la règle du remote de ce chantier.
-- La CLI gagne des commandes ou des champs JSON : leur contrat figure dans la page de référence du site si elle les liste.
+- Site, dans la même PR : la page de référence des commandes (`site/reference/commandes.md`) pour les commandes et champs JSON ajoutés, et les pages qui décrivent une règle changée par le relevé (au moins `site/projet/compagnon.md`, remote du push, et `site/cycle/cloture.md`, base du SPIKE) ; vérifié en revue.
 
 ## 5. Vérification
 <!-- Comment prouve-t-on que ça marche : CI verte, test de règles, déploiement sur un environnement, mesure avant / après.
 Format : - AC-1 : Étant donné …, quand …, alors … -->
-- AC-1 : Étant donné le chantier démarré, quand on lit `decisions.md`, alors sa première entrée relève, pour chaque doublon du périmètre, les divergences entre la prose et le code (cas, ordre des replis, valeurs par défaut), dont celles de `integrationRefs` (toujours `origin`) et de `defaultBaseRef` (`main` et `master` en local), et la règle retenue pour chacune ; elle est commitée avant le premier commit de code.
-- AC-2 : Étant donné un dépôt dont le remote suivi n'est pas `origin`, ou sans `origin` avec un seul remote, quand une commande lit une branche d'intégration ou la branche par défaut, alors elle utilise le remote retenu par la règle consignée en AC-1, couvert par un test.
-- AC-3 : Étant donné chaque entrée de l'inventaire de TEC-95 laissée à ce chantier, quand on relit la skill ou l'agent à la fin du chantier, alors il appelle la commande qui rend la valeur et ne la déduit plus de git ; vérifié par la revue du chantier, entrée par entrée.
+- AC-1 : Étant donné le chantier démarré, quand on lit `decisions.md`, alors sa première entrée datée relève, pour chaque doublon du périmètre, les divergences entre la prose et le code (cas, ordre des replis, valeurs par défaut), dont celles de `integrationRefs` (toujours `origin`) et de `defaultBaseRef` (`main` et `master` en local), et la règle retenue pour chacune ; elle est commitée avant le premier commit de code.
+- AC-2 : Étant donné un dépôt dont le remote suivi n'est pas `origin`, ou sans `origin` avec un seul remote, quand une commande lit une branche d'intégration, la branche par défaut ou la branche de référence, alors elle utilise le remote retenu par la règle consignée en AC-1 ; un test par commande qui lit un remote (au moins `list --ready`, `check-commits`, `set-reviewed`, `close-check` et les commandes ajoutées par ce chantier), et plus aucun `origin` en dur dans `lib/` hors de la fonction de la règle (vérifié en revue par un `grep`).
+- AC-3 : Étant donné chaque entrée de l'inventaire de TEC-95 laissée à ce chantier, quand on relit la skill ou l'agent à la fin du chantier, alors il appelle la commande qui rend la valeur et ne la déduit plus de git, ou la laisse en prose avec une raison consignée dans `decisions.md` (une valeur mêlée à une question ou un accord de l'utilisateur) ; vérifié par la revue du chantier, entrée par entrée.
 - AC-4 : Étant donné `agents/reviewer.md` à la fin du chantier, quand le reviewer mesure la taille des fichiers touchés et repère les fusions de la branche par défaut, alors il lit ces valeurs dans une sortie de la CLI, couverte par des tests (fichier renommé, ajouté, supprimé ; fusion de la branche par défaut ; fusion d'un enfant).
 - AC-5 : **Revue renforcée, prose contre code.** Étant donné chaque règle déplacée de la prose vers la CLI par ce chantier, quand la revue qui la couvre a lieu, alors `review.md` contient une comparaison, règle par règle, de la prose supprimée et du code qui la remplace, où chaque cas, chaque « sinon » et chaque repli de la prose a soit son équivalent dans le code et le nom du test qui le couvre, soit un renvoi à l'entrée de `decisions.md` qui consigne l'écart décidé ; aucune règle sans l'un ou l'autre. Vérifié par la revue et par la relecture de `review.md` avant `set-reviewed`.
 - AC-6 : Étant donné le chantier terminé, quand on lance `npm test`, alors la suite passe (CI verte sous Linux et Windows, Node 22 et 24).
+- AC-7 : Étant donné le chantier prêt à clore, quand on lance `atelier adr list`, alors l'ADR de la règle du remote y figure, accepté par l'utilisateur via `/atelier:adr`.
 
 ## 6. Retour arrière
 <!-- Comment annuler si ça casse en production. Optionnel pour une petite tâche. -->
