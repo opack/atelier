@@ -36,3 +36,8 @@ Une décision qui s'impose aux chantiers suivants (portée projet) devient un AD
 - Contexte : le plan de l'EPIC-73 sort le graphe dans un lot à part au-delà de quatre tranches.
 - Écarté : scinder la tranche 1 (modèle pur, puis commande), parce qu'elle passerait le lot à cinq tranches et imposerait un amendement et un lot de plus pour le graphe.
 - Conséquence : tranche 1 à six AC, cas d'un même modèle.
+
+## 2026-12-09 : tranche 1, points de surapprentissage
+- Contexte : contrôle de surapprentissage de la tranche 1 (OD1 à OD5).
+- Écarté : rouvrir les tests figés pour OD4 (repli du parent sur une autre version, dédoublonnage d'`origin` non couverts), parce qu'ajouter ces tests dans une tranche suivante suffit, sans réouverture.
+- Conséquence : OD1, OD2, OD3, OD5 corrigés ; OD4 reporté aux tests de la tranche 3 (relations dans la page). `warnDuplicates` partagé depuis `lib/cli/relations.mjs`.
