@@ -156,14 +156,16 @@ done < "$list"
 # Chemins d’import des paquets touchés.
 touched=$(grep '\.go$' "$list" | while IFS= read -r file; do go list "./$(dirname "$file")"; done | sort -u | tr '\n' ' ')
 [ -n "$touched" ] || exec go test ./...
-# Les paquets touchés et ceux qui en dépendent.
-go list -f '{{.ImportPath}}{{range .Deps}} {{.}}{{end}}' ./... |
+# Les paquets dont les tests dépendent d’un paquet touché, y compris par leurs seuls fichiers _test.go.
+go list -test -f '{{.ImportPath}}{{range .Deps}} {{.}}{{end}}' ./... |
   awk -v touched="$touched" 'BEGIN { n = split(touched, t, " "); for (i = 1; i <= n; i++) set[t[i]] = 1 }
-    { for (i = 1; i <= NF; i++) if ($i in set) { print $1; next } }' |
+    $1 ~ /\.test$/ { for (i = 2; i <= NF; i++) if ($i in set) { print substr($1, 1, length($1) - 5); next } }' |
   xargs go test
 ```
 
-Sans la recherche des dépendants (le `go list -f` final), une modification d’un paquet ne lancerait pas les tests des paquets qui l’importent : c’est le piège de la commande trop étroite.
+Déclarez-le par exemple sous `scripts/tests-reduits.sh`, avec `"reducedCommand": "sh scripts/tests-reduits.sh"`. Sous Windows, la commande passe par `cmd.exe` : `sh` doit alors être dans le `PATH` (Git Bash, par exemple).
+
+Sans la recherche des dépendants (le `go list -test` final), une modification d’un paquet ne lancerait pas les tests des paquets qui l’importent. Sans `-test`, elle oublierait aussi les paquets qui ne l’importent que dans leurs fichiers `_test.go`, typiquement une aide de test : c’est le piège de la commande trop étroite. `go list -test` décrit le binaire de test de chaque paquet (`<paquet>.test`), dont les dépendances comprennent celles de ses tests.
 
 ### pytest-testmon
 
