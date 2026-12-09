@@ -20,3 +20,21 @@ Traitement d'un point, la cellule commence par l'un de ces mots-clés : corrigé
 | RD1. Étiquettes d'AC erronées sur deux tests (contrat du type étiqueté AC-17 au lieu d'AC-12, tri étiqueté AC-16 au lieu d'AC-1) | plugins/atelier/test/branches.test.mjs:229, :242 | exception acceptée (Didier, 2026-12-09) : rouvrir les tests pour deux étiquettes ne vaut pas un cycle de réouverture ; AC-16 et AC-17 ont leurs vrais tests, AC-1 et AC-12 auront les leurs en tranche 3 |
 
 - Bilan de la revue : aucun bloquant ; RD1 en exception acceptée. Points du relecteur de surapprentissage (OD1 corrigé, OD2 et OD3 reportés aux tranches 4 et 3) dans decisions.md.
+
+## Revue 1 : tranche 2 : 2026-12-09
+- Commit revu : 1d9d141
+- Base : c5bb1d4 (slice_base)
+
+### Bloquant
+| Point | Fichier | Traitement |
+|---|---|---|
+| RB1. Les changements d'un commit de fusion de la branche sont perdus au parsing (en-tête séparé par `\0\0`, paires décalées) : un fichier modifié seulement dans ce commit n'est jamais comparé | plugins/atelier/lib/merge-commit.mjs:14 | corrigé (5322765), test ajouté (171cf90) |
+
+### À discuter
+| Point | Fichier | Traitement |
+|---|---|---|
+| RD2. Une réponse de `cat-file --batch-check` lue comme une absence rend « identiques » deux côtés introuvables (chemin avec `\n` ou finissant par `\r`, sous-module, réponse inconnue) | plugins/atelier/lib/common.mjs:297, plugins/atelier/lib/cli/common.mjs:187, plugins/atelier/lib/merge-commit.mjs:95 | corrigé (5322765), tests ajoutés (171cf90, 42f3cb6 : OD7 sous-module supprimé, OD8 nom hors UTF-8, réponse inconnue de cat-file) |
+| RD3. L'ADR 0029 proposé décrit encore le diff net depuis la base commune, écarté par l'amendement OB1 | docs/work-items/FEAT-100-nettoyer-branches-locales/adr/0029-branche-supprimable-sur-preuve-de-contenu.md:10 | corrigé (e37f8f4) |
+
+- Choix de Didier (2026-12-09) : corriger RB1, RD2 et RD3 ; tests rouverts pour RB1 et RD2. Vérification de surapprentissage des corrections : OD7 à OD9 corrigés (5322765), voir decisions.md.
+- Idées du relecteur (sans traitement exigé) : plan (Approche) et en-tête du test figé parlent encore de « base commune » ; le §2 ne dit pas comment un commit de fusion touche un fichier ; liste des chemins calculée deux fois ; commentaire de `mergeCommits` (« 3 appels » au lieu de 2).
