@@ -2,14 +2,14 @@
 id: FEAT-107
 type: FEAT
 title: Titres de session configurables
-status: draft
+status: signed
 tdd: yes
 supervision: full
 branch: feat/FEAT-107-titres-de-session
 rel_depends_on: FEAT-108
 created_at: 2026-12-09
-signed_by:
-signed_at:
+signed_by: Opack
+signed_at: 2026-12-09
 ---
 
 # FEAT-107 Titres de session configurables
