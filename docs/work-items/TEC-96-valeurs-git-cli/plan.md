@@ -17,19 +17,18 @@ Une seule règle choisit le remote et la branche par défaut : un nouveau domain
 - `site/reference/commandes.md`, `site/projet/compagnon.md`, `site/cycle/cloture.md` ; `plugin.json` (`npm run version:minor`).
 
 ## Tranches
-1. Relevé des divergences prose / code dans `decisions.md` (première entrée datée) et ADR proposé de la règle du remote, commités avant tout code — AC couverts : AC-1, AC-7 — TDD : non
-2. Règle du remote et de la branche par défaut dans la CLI (`lib/remote.mjs`, `lib/cli/remote.mjs`), retrait des `origin` en dur, tests du remote retenu par `list --ready`, `check-commits`, `set-reviewed`, `close-check` — AC couverts : AC-2 — TDD : oui
-3. Commande `atelier remote --json` (projet et compagnon : remote, présence, remote exploitable, forme du push) et prose du fetch et du push de `new`, `use`, `follow-ups`, `list`, `init` — AC couverts : AC-2, AC-3, AC-5 — TDD : oui
-4. Bases et points de départ : `atelier base` étendu, prose de `new`, `review`, `close` — AC couverts : AC-2, AC-3, AC-5 — TDD : oui
-5. État du dépôt : spec comparée à `HEAD` et diff limité à `branch:` (`use`), travail commité et dernier commit poussé (`review`), configuration du compagnon (`init`) — AC couverts : AC-3, AC-5 — TDD : oui
-6. Mesures du reviewer : `atelier review-measures --json` et `agents/reviewer.md` — AC couverts : AC-4, AC-5 — TDD : oui
-7. Site (commandes, compagnon, clôture), `npm run version:minor`, `grep` final des `origin` dans `lib/` — AC couverts : AC-6 — TDD : non
+1. Relevé des divergences prose / code dans `decisions.md` (première entrée datée) et ADR proposé de la règle du remote, commités avant tout code, puis règle du remote et de la branche par défaut dans la CLI (`lib/remote.mjs`, `lib/cli/remote.mjs`), retrait des `origin` en dur, tests du remote retenu par `list --ready`, `check-commits`, `set-reviewed`, `close-check` — AC couverts : AC-1, AC-2, AC-7 — TDD : oui
+2. Commande `atelier remote --json` (projet et compagnon : remote, présence, remote exploitable, forme du push) et prose du fetch et du push de `new`, `use`, `follow-ups`, `list`, `init` — AC couverts : AC-2, AC-3, AC-5 — TDD : oui
+3. Bases et points de départ : `atelier base` étendu, prose de `new`, `review`, `close` — AC couverts : AC-2, AC-3, AC-5 — TDD : oui
+4. État du dépôt : spec comparée à `HEAD` et diff limité à `branch:` (`use`), travail commité et dernier commit poussé (`review`), configuration du compagnon (`init`) — AC couverts : AC-3, AC-5 — TDD : oui
+5. Mesures du reviewer : `atelier review-measures --json` et `agents/reviewer.md` — AC couverts : AC-4, AC-5 — TDD : oui
+6. Site (commandes, compagnon, clôture), `npm run version:minor`, `grep` final des `origin` dans `lib/` — AC couverts : AC-6 — TDD : non
 
 ## Risques et points d'attention
-- Tests figés d'anciens chantiers qui citent `origin` dans un message (`ready-integration.test.mjs`, `close-spike.test.mjs`) : verts si la règle garde `origin` en repli et le message sa forme ; sinon, réouverture par `/atelier:write-tests` en tranche 2, signalée.
+- Tests figés d'anciens chantiers qui citent `origin` dans un message (`ready-integration.test.mjs`, `close-spike.test.mjs`) : verts si la règle garde `origin` en repli et le message sa forme ; sinon, réouverture par `/atelier:write-tests` en tranche 1, signalée.
 - Règle liée à la branche courante (remote suivi) : `set-reviewed` et `close-check` doivent lire la branche d'intégration sur le même remote quelle que soit la branche courante ; à trancher dans le relevé.
 - `git fetch` crée `<remote>/HEAD` depuis git 2.48 : tests avec et sans `<remote>/HEAD`.
 - Textes affichés qui citent `origin` (`git remote add origin <url>`, « plusieurs remotes sans origin ») : reformulés à partir de la règle, consigné dans le relevé.
 - Repli local `main` / `master` (ADR 0011) : gardé seulement sans remote (dépôt local, tests), tranché dans le relevé.
-- Recouvrement TEC-102 (lecture « non commité » pour `amend`, refus d'une branche divergée sur le remote de la règle) et TEC-105 (`init`) : la lecture de la tranche 5 est réutilisable par TEC-102.
+- Recouvrement TEC-102 (lecture « non commité » pour `amend`, refus d'une branche divergée sur le remote de la règle) et TEC-105 (`init`) : la lecture de la tranche 4 est réutilisable par TEC-102.
 - Taille de `lib/cli/integration.mjs` (140 lignes) : scission en `integration-base.mjs` si elle approche 400 lignes.
