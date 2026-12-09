@@ -109,3 +109,20 @@ Traitement d'un point, la cellule commence par l'un de ces mots-clés : corrigé
 
 - Bilan de la revue : aucun bloquant ; AC-13 et AC-14 couverts, vouvoiement et « valeur par défaut » respectés, ancres vérifiées, ADR 0027 non cité ; site non compilé (pas de `node_modules`). RD8 corrigé avec `go list -test`, essayé sur un module jetable (aide de test modifiée : le paquet qui ne l'importe que dans ses tests est relancé). Deux idées intégrées à RD8 et RD10 (ligne `reducedCommand` de l'exemple go et `sh` dans le `PATH` sous Windows ; « supprimé ou renommé » dans le script jest).
 - Idées non retenues : code de sortie 5 de pytest-testmon quand aucun test n'est choisi (à vérifier) ; seuil de 300 fichiers du script jest (additionner les longueurs) ; paquet Go dont tous les fichiers sont supprimés mais le dossier reste.
+
+## Revue 2 : tranche 5 : 2026-12-09
+- Commit revu : 37f4aea
+- Base : e77213c
+- Corrections depuis la revue 1 : 15111a1 (RD8), b5bd497 (RD9), 9a37f8a (RD10), 37f4aea
+
+### Bloquant
+| Point | Fichier | Traitement |
+|---|---|---|
+| Aucun | | |
+
+### À discuter
+| Point | Fichier | Traitement |
+|---|---|---|
+| RD11. Exemple go : sans paquet retenu, `xargs go test` teste le dossier courant et échoue (régression de RD8) | site/guide/commande-reduite.md:169 | corrigé (02a9bca) |
+
+- Bilan de la revue : RD8, RD9 et RD10 réglés ; RD11 corrigé (liste en variable, sortie 0 si vide), essayé sur un module jetable (paquet sans tests touché : sortie 0 ; module et aide de test touchés : les bons paquets relancés). Idée intégrée au même commit : `nx.json` et `project.json` dans `SHARED` pour l'exemple nx.
