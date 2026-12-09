@@ -107,3 +107,20 @@ Traitement d'un point, la cellule commence par l'un de ces mots-clés : corrigé
 | RD10. La page par défaut est écrite dans `.atelier/` sans `ensureAtelierDirectory` : en compagnon sans exclusion posée, elle apparaît non suivie dans le dépôt du client | `plugins/atelier/lib/cli/overview.mjs` | corrigé (a6b4370) : `ensureAtelierDirectory` avant la page par défaut ; test ajouté (a4ed64b), compagnon sans exclusion préalable |
 
 - Bilan de la revue : AC-9 à AC-12 conformes, AC-14 (skill, site) vérifié, version 0.26.0, aucun test figé modifié.
+
+## Revue 2 : tranche 4 : 2026-12-09
+- Commit revu : 074bd9a
+- Base : 75bbd9a
+- Corrections depuis la revue 1 : a4ed64b, a6b4370
+
+### Bloquant
+| Point | Fichier | Traitement |
+|---|---|---|
+| Aucun | | |
+
+### À discuter
+| Point | Fichier | Traitement |
+|---|---|---|
+| Aucun | | |
+
+- Bilan de la revue : RD10 réglé par l'utilitaire commun, test probant ; aucun point nouveau.
