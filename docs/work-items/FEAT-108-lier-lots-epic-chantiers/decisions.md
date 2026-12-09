@@ -1,0 +1,29 @@
+# Décisions : FEAT-108 Lier les lots d'un EPIC à leurs chantiers
+
+<!-- Une entrée par décision, au moment où elle est prise. Court et brut : c'est un journal.
+Une décision qui s'impose aux chantiers suivants (portée projet) devient un ADR proposé, créé au moment de la décision (pas à la clôture) par `atelier adr new <slug> '<titre>'` ; l'entrée porte la ligne `- Portée : projet, ADR NNNN`, et l'utilisateur l'accepte ou le rejette par `/atelier:adr NNNN` avant la clôture. -->
+
+## 2026-12-09 : chantier autonome dont dépendent FEAT-89 et FEAT-107
+- Contexte : la colonne « Chantier » était prévue dans FEAT-107 (AC-8 à AC-10 de son brouillon), mais FEAT-89 en a davantage besoin pour signaler les incohérences entre un EPIC et ses enfants.
+- Écarté : la colonne dans FEAT-89 (FEAT-107 dépendrait d'un chantier sans rapport avec les titres) ; la colonne dans FEAT-107 (FEAT-89 dépendrait des titres de session).
+- Conséquence : FEAT-89 et FEAT-107 déclarent `rel_depends_on: FEAT-108` ; la vérification croisée plan ↔ `rel_parent` reste à FEAT-89.
+
+## 2026-12-09 : TDD oui
+- Contexte : la commande, `check-plan` d'un EPIC et `commit-docs` se décrivent en paires entrée / sortie (choix de Didier, sur recommandation).
+- Conséquence : le remplissage des EPIC ouverts et le site iront dans une tranche « TDD : non ».
+
+## 2026-12-09 : le plan d'un EPIC est écrit une fois, sauf sa colonne « Chantier », que seule la CLI écrit
+- Contexte : la règle s'impose à FEAT-89, FEAT-107 et aux skills `new` et `plan` (choix de Didier, sur recommandation).
+- Conséquence : ADR proposé créé dès le cadrage (SD6), à accepter par `/atelier:adr 0030` avant la clôture.
+- Portée : projet, ADR 0030
+
+## 2026-12-09 : préfixes d'identifiant retirés du texte des lots d'EPIC-61 et d'EPIC-97
+- Contexte : ces deux plans portaient l'identifiant de l'enfant au début du texte du lot, faute de colonne (choix de Didier, sur recommandation).
+- Écarté : les garder, parce que l'identifiant serait écrit deux fois et pourrait diverger de la colonne.
+
+## 2026-12-09 : les liens de l'enfant se lisent dans toutes ses versions, le plan de l'EPIC dans l'arbre courant
+- Contexte : les enfants des EPIC ouverts vivent souvent sur d'autres branches ; la commande doit pouvoir les placer (choix de Didier, sur recommandation). Relecture SB1 : « la version montrée par `atelier list` » seule contredisait l'ADR 0025 ; le parent se lit par `parentsOf` (version montrée, sinon union) et `rel_replaces` dans l'union des versions.
+
+## 2026-12-09 : la mise à la colonne des plans d'EPIC existants se fait une fois, à la main
+- Contexte : relecture SD7 ; `epic-lot` refuse un plan sans colonne et un EPIC clos, et l'ADR 0030 interdit de réécrire un plan après son premier commit, hors colonne.
+- Conséquence : correction unique dans ce chantier, bornée à l'ajout et au remplissage de la colonne (§7) et au retrait des préfixes et du tableau commenté ; l'ADR 0030 le dit dans ses conséquences.
