@@ -53,6 +53,8 @@ test('VOCABULARY carries exactly the other keys of the spec, with today\'s value
     plan: { coverage: 'AC couverts', tdd: 'TDD', yes: 'oui', no: 'non' },
     process: { anyBranch: 'branche au choix', freeCommits: 'sujets de commit libres' },
     review: {
+      title: 'Revue',
+      workItemScope: 'chantier',
       tables: { blocking: 'Bloquant', discuss: 'À discuter' },
       columns: { point: 'Point', file: 'Fichier', treatment: 'Traitement' },
       treatments: {

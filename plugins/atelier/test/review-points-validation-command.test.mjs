@@ -73,9 +73,9 @@ describe('atelier review-ids --json and the validation', () => {
   })
 
   it('hors d’une revue (spec non signée, revue enregistrée) : validation vide, next inchangé [FEAT-77 AC-2]', () => {
-    const chantierReview = reviewTextOf([{ title: `Revue 1 : chantier : ${DATE}`, discuss: [['RD1. Point', '`b.mjs`', 'corrigé (bbb2222)']] }])
-    assert.equal(reviewIds(repositoryWith({ supervision: 'light', slice: 'chantier' }, chantierReview)).validation, 'user', 'revue du chantier non enregistrée')
-    for (const [label, header, reviewText, nextRB] of [['spec non signée', { status: 'draft', supervision: 'light', slice: '2' }, sliceTwoReview('corrigé (bbb2222)'), 2], ['revue enregistrée', { supervision: 'light', slice: 'chantier', reviewed_commit: 'abc1234' }, chantierReview, 1]]) {
+    const workItemReview = reviewTextOf([{ title: `Revue 1 : chantier : ${DATE}`, discuss: [['RD1. Point', '`b.mjs`', 'corrigé (bbb2222)']] }])
+    assert.equal(reviewIds(repositoryWith({ supervision: 'light', slice: 'chantier' }, workItemReview)).validation, 'user', 'revue du chantier non enregistrée')
+    for (const [label, header, reviewText, nextRB] of [['spec non signée', { status: 'draft', supervision: 'light', slice: '2' }, sliceTwoReview('corrigé (bbb2222)'), 2], ['revue enregistrée', { supervision: 'light', slice: 'chantier', reviewed_commit: 'abc1234' }, workItemReview, 1]]) {
       const ids = reviewIds(repositoryWith(header, reviewText))
       assert.equal(ids.validation, null, label)
       assert.deepEqual(ids.next, { RB: nextRB, RD: 2, SB: 1, SD: 1, OB: 1, OD: 1, AB: 1, AD: 1 }, label)
