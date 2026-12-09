@@ -90,3 +90,22 @@ Traitement d'un point, la cellule commence par l'un de ces mots-clés : corrigé
 
 - Bilan de la revue : RD6 corrigé et vérifié (lancement par un lien vers le dépôt et vers le script : `main` tourne ; ancienne version 54a1a07 reproduite muette), chargement par `import()` sans exécution de `main`, 26/26 tests, gel respecté, aucun ADR contredit.
 - Idée notée : `node --preserve-symlinks-main` garderait le chemin du lien dans `import.meta.url` et rendrait `isMain()` faux ; aucun lancement de ce type dans le dépôt.
+
+## Revue 1 : tranche 5 : 2026-12-09
+- Commit revu : 382e916
+- Base : e77213c
+
+### Bloquant
+| Point | Fichier | Traitement |
+|---|---|---|
+| Aucun | | |
+
+### À discuter
+| Point | Fichier | Traitement |
+|---|---|---|
+| RD8. Exemple go test : les paquets qui n'importent le module que dans leurs tests ne sont pas relancés (`Deps` ignore les `_test.go`) | site/guide/commande-reduite.md:160 | corrigé (15111a1) |
+| RD9. « Lancez nx sans shell » échoue sous Windows (`nx.cmd`), sans forme ni repli donnés | site/guide/commande-reduite.md:140 | corrigé (b5bd497) |
+| RD10. Formulations inexactes : vitest et imports dynamiques, « déclare » au lieu de « valide », « relancent tout », « comme avant » | site/guide/commande-reduite.md:3, site/reference/configuration.md:48, site/cycle/implementation.md:50 | corrigé (9a37f8a) |
+
+- Bilan de la revue : aucun bloquant ; AC-13 et AC-14 couverts, vouvoiement et « valeur par défaut » respectés, ancres vérifiées, ADR 0027 non cité ; site non compilé (pas de `node_modules`). RD8 corrigé avec `go list -test`, essayé sur un module jetable (aide de test modifiée : le paquet qui ne l'importe que dans ses tests est relancé). Deux idées intégrées à RD8 et RD10 (ligne `reducedCommand` de l'exemple go et `sh` dans le `PATH` sous Windows ; « supprimé ou renommé » dans le script jest).
+- Idées non retenues : code de sortie 5 de pytest-testmon quand aucun test n'est choisi (à vérifier) ; seuil de 300 fichiers du script jest (additionner les longueurs) ; paquet Go dont tous les fichiers sont supprimés mais le dossier reste.
