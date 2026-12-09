@@ -46,3 +46,11 @@ export function checksPlan(config, changed) {
       : { check, command: reduced, level: 'reduced' }
   })
 }
+
+// One problem per check whose `reducedCommand` is present but not a non-empty text (null included);
+// such a check simply runs its full command.
+export function reducedCommandProblems(config) {
+  return config.checks
+    .filter((check) => check?.reducedCommand !== undefined && validReducedCommand(check) === null)
+    .map((check) => `Contrôle « ${check.name} » : reducedCommand doit être un texte non vide ; sa commande complète est lancée à la place.`)
+}
