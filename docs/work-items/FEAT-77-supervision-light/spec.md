@@ -4,6 +4,7 @@ type: FEAT
 title: Supervision light
 status: draft
 tdd:                 # yes | no : décision humaine, obligatoire avant signature
+supervision: full    # full | light | minimal : vide = défaut du projet (full), fixé à la signature
 branch: feat/FEAT-77-supervision-light
 created_at: 2026-12-06
 signed_by:
@@ -17,16 +18,45 @@ rel_depends_on: FEAT-74, TEC-95
 ## 1. Contexte
 <!-- Pourquoi maintenant ? Qui est concerné ? Quel problème (pas la solution) ?
 Questions si manquant : quel problème utilisateur, observé où ? Que se passe-t-il si on ne fait rien ? -->
-Brouillon ouvert d'avance pour le suivi du plan de EPIC-68 (lot 2) : à compléter quand le chantier démarre (/atelier:new sur cette branche, après avoir fusionné la branche par défaut).
+Lot 2 d'EPIC-68 (« Supervision ajustable et autopilot »). Le lot 1 (FEAT-74, 0.22.0) a posé le niveau de supervision (`full`, `light`, `minimal`), sa résolution et le relecteur de tests, seule ligne de la table « qui décide quoi » (EPIC-68 §4, ADR 0019) qui s'applique aujourd'hui. En `light`, l'utilisateur relit encore chaque point de revue et valide chaque revue de tranche et chaque commit de `build`, alors que 4 points sur 5 ne font que relayer « corrige » (mesure d'EPIC-68 §2) : le niveau n'allège presque rien.
 
-Classement des points (correction directe, décision, information) par le reviewer, l'overfit-checker et le relecteur de tests ; table appliquée pour `full` et `light` dans `review`, `build` et `write-tests` ; validation par l'IA quand aucun point n'attend l'humain ; arrêts ; relance limitée ; `plan.md` tenu à jour ; marqueur `Claude` des décisions ; site. AC d'EPIC-68 visés : AC-3, AC-4 (`light`), AC-9, AC-11.
+Ce chantier rend `light` complet : les relecteurs classent leurs points, les skills `review`, `build` et `write-tests` appliquent la table pour `full` et `light`, l'IA valide une revue de tranche ou un commit de tranche quand aucun point n'attend l'humain, les relances sont bornées, `plan.md` décrit ce qui a été fait, et les décisions de l'IA portent le marqueur `Claude`. AC d'EPIC-68 visés : AC-3 (vérifié sur le lot 3, mené en `light` après la fusion de ce lot), AC-4 (`light`), AC-9, AC-11.
+
+Si on ne fait rien, l'autopilot (lot 3) n'aurait rien à enchaîner : chaque tranche s'arrêterait sur une validation humaine.
 
 ## 2. Description
 <!-- Comportement attendu, du point de vue de l'utilisateur. Hors périmètre explicite.
 Questions si manquant : qu'est-ce qui est hors périmètre ? Quelle est la plus petite version utile ? -->
 
+**Classement des points.** Le reviewer et l'overfit-checker gardent leurs bloquants (`RB`, `OB`) et classent chaque point à discuter (`RD`, `OD`) en **correction directe**, **décision** ou **information**, avec les règles du relecteur de tests (ADR 0019) : dans le doute, décision ; une correction qui touche la spec, un test figé ou une interface publique est d'office une décision. La skill peut relever un point vers « décision », jamais l'abaisser. Une information se rapporte sans identifiant ni traitement : elle s'écrit en texte libre sous la section de la revue, comme une idée de relance, jamais dans les tableaux.
+
+**Table appliquée, `full` et `light`** (`minimal` se comporte comme `light` jusqu'au lot 4 : jamais moins d'humain que prévu) :
+- `full` : inchangé, aux règles communes près (relances, `plan.md`, sollicitations sous forme de décision).
+- `light`, revue : les corrections directes sont faites sans question et consignées `corrigé (<commit>)` ou `test ajouté` ; les décisions et les bloquants vont à l'utilisateur ; requalifier un bloquant lui revient. Quand la CLI dit qu'aucun point de la portée n'attend l'humain, la skill lance `atelier set-reviewed` sans question et annonce ce qu'elle a validé. La revue du chantier et la revue unique d'un chantier à tranche unique restent validées par l'utilisateur.
+- `light`, `build` : les points de l'overfit-checker suivent les mêmes lignes ; le commit de la tranche se fait sans question quand aucun point n'a été une décision, qu'aucun bloquant n'a été levé et qu'`implementer` ne s'est pas arrêté sur « Arrêt : test à revoir ».
+- `light`, `write-tests` : ajouter un test ou le reformuler sans changer ses assertions, sur un point de revue `test ajouté`, ne demande pas l'accord de l'utilisateur pour rouvrir les tests ; modifier ou retirer une assertion figée l'arrête, avec options, recommandation et conséquence.
+- À tous les niveaux, une correction qui demande d'amender la spec arrête le chantier pour l'utilisateur (`/atelier:amend`).
+
+**Validation calculée par la CLI** (ADR 0026) : `atelier review-ids --json` donne, pour la portée en cours, le nombre de revues déjà consignées dans `review.md`, les points dont la dernière occurrence n'est ni `corrigé` ni `test ajouté` (ou qui n'ont pas de traitement), et qui valide : l'IA ou l'utilisateur. La skill ne le déduit jamais elle-même de `review.md`.
+
+**Relances bornées, à tous les niveaux.** Une relance porte sur le diff des corrections et ne remonte que les bloquants et les décisions ; ses remarques de forme sont corrigées sans nouvelle relance, `atelier checks` au vert. Après deux revues sur la même portée, il n'y en a pas de troisième : ce qui reste est présenté à l'utilisateur (en `full` et `light`).
+
+**`plan.md` tenu à jour.** Il décrit ce qui a été fait : un écart au plan pendant une tranche le met à jour dans le commit qui s'écarte, la raison va dans `decisions.md`. En `light`, l'IA décide d'un écart et le consigne, sauf s'il touche le périmètre ou le TDD d'une tranche : il revient alors à l'utilisateur.
+
+**Marqueur `Claude`.** Une entrée de `decisions.md` écrite par l'IA sans accord humain porte `(Claude)` dans son titre (`## AAAA-MM-JJ (Claude) : …`), terme pris dans `VOCABULARY` ; une entrée sans marqueur porte un accord humain.
+
+**Sollicitations.** Dans `review`, `build` et `write-tests`, toute question à l'utilisateur présente options, recommandation et conséquence ; aucune n'attend un simple « ok » (la validation d'une revue ou d'un commit en `full` comprise).
+
+**Site** : page « La supervision » (ce qui est livré), pages du cycle (revue, implémentation, tests) et commande `review-ids`.
+
+Hors périmètre : l'autopilot, le sous-agent `test-writer` et le champ `nextCommand` côté enchaînement (lot 3) ; la délégation de `minimal` et le dossier de décisions (lot 4) ; une nouvelle colonne ou un nouveau format de `review.md` (`set-reviewed` et `close-check` ne changent pas de forme) ; une garde technique qui empêcherait l'agent de lancer `set-reviewed` sans accord (les niveaux s'appliquent par consignes, ADR 0019).
+
 ## 3. Points techniques identifiés
 <!-- Fichiers / couches concernés, contraintes, dépendances. Optionnel. -->
+- Code : `lib/review-points.mjs` (portée et numéro des sections `## Revue N : <portée> : <date>`, points qui attendent l'humain), `lib/cli/review-points.mjs` (`review-ids --json`, avec le niveau lu par `status`), `lib/vocabulary.mjs` (titre de revue, marqueur `Claude`). Pas de nouvelle commande.
+- Textes : `skills/review`, `skills/build`, `skills/write-tests`, `agents/reviewer.md`, `agents/overfit-checker.md`, `templates/decisions.md` si le marqueur y figure.
+- ADR 0019 (table, relecteur de tests), ADR 0026 (la règle de validation est dans la CLI), ADR 0013 (sign, adr, close inchangés), ADR 0008 (ce chantier ne profite pas de son propre comportement).
+- Décision d'EPIC-68 du 2026-12-06 : le retrait d'une preuve ponctuelle nommée au plan n'est ni signalé ni soumis à décision.
 
 ## 4. Questions ouvertes
 <!-- Questions à trancher avant ou pendant la conception. Les réponses vont dans decisions.md. Optionnel. -->
@@ -35,15 +65,26 @@ Questions si manquant : qu'est-ce qui est hors périmètre ? Quelle est la plus 
 <!-- Format : - [ ] AC-1 : Étant donné …, quand …, alors …
 Chacun vérifiable : par un test automatique, ou par le moyen observable que la spec nomme (revue, CI, déploiement, mesure). Penser aux cas limites : vide, doublon, hors-ligne, utilisateur non autorisé, grand volume.
 Questions si manquant : chaque critère peut-il devenir un test, ou se vérifier par un moyen observable que la spec nomme ? Que se passe-t-il si la liste est vide, très grande, si l'utilisateur n'a pas le droit, si le réseau tombe ? -->
+- [ ] AC-1 : Étant donné un chantier en `light` dont les revues de la tranche en cours dans `review.md` n'ont que des points traités `corrigé` ou `test ajouté`, ou aucun point, quand on lance `atelier review-ids --json`, alors la validation revient à l'IA ; avec un point de cette portée traité autrement (`écarté`, `exception acceptée`, `reporté`, `requalifié`, `spec amendée`, `sans objet`) ou sans traitement, elle revient à l'utilisateur, et ce point est listé.
+- [ ] AC-2 : Étant donné un chantier en `full`, la revue du chantier, un chantier à tranche unique ou un EPIC, quand on lance `atelier review-ids --json`, alors la validation revient à l'utilisateur ; en `minimal`, comme en `light` ; avec une supervision invalide, la validation est vide et le problème est donné, jamais un repli.
+- [ ] AC-3 : Étant donné un `review.md` qui a zéro, une ou deux revues de la portée en cours (et d'autres portées), quand on lance `atelier review-ids --json`, alors il donne le nombre de revues de cette portée seule.
+- [ ] AC-4 : Étant donné le reviewer et l'overfit-checker, quand on les relit, alors chaque point à discuter est classé correction directe, décision ou information selon les règles de la Description, et une information n'a ni identifiant ni place dans les tableaux. Vérifié par la revue.
+- [ ] AC-5 : Étant donné la skill `review` en `light`, quand on la relit, alors elle corrige sans question les corrections directes, soumet décisions et bloquants à l'utilisateur, et lance `set-reviewed` sans question seulement quand `review-ids` attribue la validation à l'IA. Vérifié par la revue.
+- [ ] AC-6 : Étant donné la skill `build` en `light`, quand on la relit, alors le commit de la tranche se fait sans question seulement si aucun point de l'overfit-checker n'a été une décision ou un bloquant et qu'`implementer` ne s'est pas arrêté. Vérifié par la revue.
+- [ ] AC-7 : Étant donné les skills `review`, `build` et `write-tests`, quand une correction demande d'amender la spec, ou, en `light`, de modifier ou retirer une assertion figée, alors elles s'arrêtent pour l'utilisateur ; ajouter un test en `light` ne demande pas son accord. Vérifié par la revue.
+- [ ] AC-8 : Étant donné la skill `review`, quand on la relit, alors une relance porte sur le diff des corrections, ne remonte que les bloquants et les décisions, et aucune troisième revue d'une même portée n'est lancée : ce qui reste est présenté à l'utilisateur. Vérifié par la revue.
+- [ ] AC-9 : Étant donné un écart au plan pendant une tranche, quand on relit `build` et `review`, alors `plan.md` est mis à jour dans le commit qui s'écarte, la raison va dans `decisions.md`, et une entrée écrite par l'IA sans accord humain porte le marqueur `Claude` pris dans `VOCABULARY`. Vérifié par la revue.
+- [ ] AC-10 : Étant donné les skills `review`, `build` et `write-tests`, quand on les relit, alors chaque sollicitation de l'utilisateur présente options, recommandation et conséquence, et aucune n'attend un simple « ok ». Vérifié par la revue (EPIC-68 AC-11).
+- [ ] AC-11 : Étant donné le site, quand on lit la page « La supervision » et les pages du cycle, alors ce que ce lot livre y est décrit, le bloc « Ce qui est déjà livré » est à jour, et `review-ids --json` est documentée. Vérifié par la revue (EPIC-68 AC-9).
 
 ## 6. Non-fonctionnel
 <!-- Une ligne chacun, ou « N/A » + raison.
 Questions si manquant : qui peut lire / écrire quoi, et où l'autorisation est-elle vérifiée côté serveur ? Quel volume réaliste ? Comment l'utilise-t-on au clavier et au lecteur d'écran ? -->
-- Sécurité / autorisation :
-- Performance :
-- Accessibilité :
-- Données personnelles :
-- Compatibilité :
+- Sécurité / autorisation : N/A, aucune donnée ni accès nouveau ; les accords réservés (sign, amend, adr, close) ne changent pas (ADR 0013).
+- Performance : N/A, `review-ids` lit déjà `review.md`.
+- Accessibilité : N/A, pas d'interface.
+- Données personnelles : N/A.
+- Compatibilité : ajout de champs à `review-ids --json`, existants inchangés ; les chantiers en cours en `light` passent au nouveau comportement sans transition (ADR 0011), dit dans la note de version.
 
 ## 7. Données de test
 <!-- Jeux de données, comptes, cas à reproduire. Optionnel. -->
