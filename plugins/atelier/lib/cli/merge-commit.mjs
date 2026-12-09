@@ -1,0 +1,63 @@
+// Git reads of the merge commit of a work item and of the comparison of a branch with it.
+
+import { atelierRootOf } from '../common.mjs'
+import { differingFiles, findMergeCommits, isDoneSpec, parseHistory, parseMergeBases, specBlobs } from '../merge-commit.mjs'
+import { catFileBatch, catFileBatchCheck, gitRaw } from './common.mjs'
+
+// Merge commit of each work item on `reference`: Map id → short hash, null when the work item is not
+// `done` there, is absent, or becomes `done` at the limit of a shallow history. Git calls: 4 (shallow
+// history, log, cat-file, short hashes), 3 when none is found, none without identifiers.
+export function mergeCommits(projectRoot, config, reference, ids) {
+  if (!ids.length) {
+    return new Map()
+  }
+  const root = atelierRootOf(projectRoot, config)
+  const shallow = gitRaw(root, ['rev-parse', '--is-shallow-repository']).trim() === 'true'
+  const log = gitRaw(root, ['log', '--first-parent', '--diff-merges=first-parent', '--root', '--raw', '--no-renames', '--no-abbrev', '-z', '--format=%x01%H %P', reference, '--', config.workItemsDir])
+  const commits = parseHistory(log)
+  const blobs = specBlobs(commits, ids, config.workItemsDir)
+  const doneBlobs = new Set(catFileBatch(root, blobs).flatMap((object, index) => (object && isDoneSpec(object.content.toString('utf8')) ? [blobs[index]] : [])))
+  const found = findMergeCommits({ commits, ids, doneBlobs, shallow, workItemsDir: config.workItemsDir })
+  const hashes = [...new Set([...found.values()].filter(Boolean))]
+  const shortHashes = hashes.length ? gitRaw(root, ['log', '--no-walk=unsorted', '--format=%h', ...hashes]).split('\n').filter(Boolean) : []
+  return new Map([...found].map(([id, hash]) => [id, hash && shortHashes[hashes.indexOf(hash)]]))
+}
+
+// Content of branches compared with their merge commit: Map name → { commit, base, differingFiles }.
+// `base` is the common base of the branch and `reference`, null when outside the (shallow) history;
+// `differingFiles` is null when it cannot be computed (no commit, no base), else the files touched by
+// the commits of the branch (those reachable from it and not from `reference`) whose blob at the last
+// commit of the branch is not the one at the merge commit. The branch is always given as
+// `refs/heads/<name>`, so that a tag of the same name is never taken. Git calls: one rev-parse for all
+// the bases, one log per branch with a commit and a base, one cat-file for all the blobs. A merge
+// commit on the branch is listed with `--diff-merges=combined`: it lists only the files that differ from
+// all its parents (conflict resolutions, changes of the merge itself), so that a merge of the reference
+// into the branch does not count the files it brings from the reference (ADR 0025).
+export function contentDeliveries(projectRoot, reference, branches) {
+  const deliveries = new Map(branches.map(({ name, commit }) => [name, { commit: commit ?? null, base: null, differingFiles: null }]))
+  const judged = branches.filter(({ commit }) => commit)
+  if (!judged.length) {
+    return deliveries
+  }
+  const bases = parseMergeBases(gitRaw(projectRoot, ['rev-parse', ...judged.map(({ name }) => `${reference}...refs/heads/${name}`)]), judged.length)
+  const compared = judged.flatMap(({ name, commit }, index) => {
+    if (!bases[index]) {
+      return []
+    }
+    deliveries.get(name).base = bases[index]
+    const log = gitRaw(projectRoot, ['log', '--diff-merges=combined', '--root', '--raw', '--no-renames', '--no-abbrev', '-z', '--format=%x01%H %P', `${reference}..refs/heads/${name}`, '--'])
+    const commits = parseHistory(log)
+    const paths = [...new Set(commits.flatMap(({ changes }) => changes.map(({ path }) => path)))]
+    return [{ name, commit, commits, paths }]
+  })
+  const requests = compared.flatMap(({ name, commit, paths }) => paths.flatMap((path) => [`refs/heads/${name}:${path}`, `${commit}:${path}`]))
+  const found = catFileBatchCheck(projectRoot, requests)
+  let offset = 0
+  for (const { name, commits, paths } of compared) {
+    const branchBlobs = new Map(paths.map((path, index) => [path, found[offset + 2 * index]]))
+    const mergeBlobs = new Map(paths.map((path, index) => [path, found[offset + 2 * index + 1]]))
+    offset += 2 * paths.length
+    deliveries.get(name).differingFiles = differingFiles(commits, branchBlobs, mergeBlobs)
+  }
+  return deliveries
+}

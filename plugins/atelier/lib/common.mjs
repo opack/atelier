@@ -292,6 +292,15 @@ export function parseCatFileBatch(output) {
   return objects
 }
 
+// Ids printed by `git cat-file --batch-check`, in the order of the requests: the id of each object
+// found, null for a missing one (`<request> missing`).
+export function parseBatchCheck(output) {
+  return output
+    .split('\n')
+    .filter(Boolean)
+    .map((line) => line.match(/^([0-9a-f]{40,64}) \w+ \d+$/)?.[1] ?? null)
+}
+
 // Entries of a raw tree object (`<mode> <name>\0<binary id>`), as { mode, name, id } with a hex id.
 // `idLength` is the length in bytes of an object id (20 for SHA-1, 32 for SHA-256).
 export function parseTreeEntries(content, idLength = 20) {
