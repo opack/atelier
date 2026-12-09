@@ -70,3 +70,10 @@
 - L'appel est dans un `try/catch` qui rend « pas un lancement direct ». Écarté : l'expression seule, parce que `test-names.test.mjs` charge les tests en `--eval`, où `argv[1]` n'est pas un chemin (ENOENT à l'import du script).
 - OD5 écarté : le `catch` muet pourrait refaire un vert réduit sans test si `isMain()` se trompait ; aucun scénario réel, et la revue comme la clôture relancent la suite complète. Correction possible si le script est retouché : séparer la logique pure du point d'entrée.
 - OD6 écarté : le cas `--eval` n'est couvert que par `test-names.test.mjs` ; une régression y reste bruyante à la suite complète, et la couvrir demanderait de rouvrir les tests.
+
+## 2026-12-09 : tranche 5, site et guide (validé par Didier)
+- L'ADR 0027 n'est pas cité par son numéro : le site ne cite que des ADR acceptés, et une mention « proposé » deviendrait fausse à l'acceptation. Écarté : le citer comme proposé.
+- Entrée « La commande réduite » en fin de la section « Commencer » de la barre latérale : la page vit dans `site/guide/`, et le plan parlait d'une section « Guide » qui n'existe pas. Écarté : « Préparer le projet », dont les pages vivent sous `site/projet/`.
+- `reducedCommand` a sa propre section dans `configuration.md`, et la ligne `checks` du tableau y renvoie. Écarté : une ligne de premier niveau dans le tableau, parce que la clé appartient à un contrôle, pas au fichier.
+- Pages corrigées hors plan parce qu'elles étaient devenues fausses : la ligne `atelier checks` de `commandes.md` et la garantie sur les contrôles de `limites.md`. `cycle/implementation.md` reçoit une puce de renvoi vers le guide.
+- Les options des lanceurs (jest, vitest, nx, testmon) ne sont confirmées que par recherche web, car leurs sites officiels sont bloqués par le réseau du cloud. Le guide invite à les vérifier ; le script go test a été essayé sur un module Go temporaire.
