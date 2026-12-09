@@ -3,13 +3,13 @@ id: TEC-96
 type: TEC
 title: Valeurs git des skills et du reviewer rendues par la CLI
 status: draft
-tdd:                 # yes | no : décision humaine, obligatoire avant signature
+tdd: yes             # yes | no : décision humaine, obligatoire avant signature
 branch: tec/TEC-96-valeurs-git-cli
 created_at: 2026-12-07
 signed_by:
 signed_at:
 rel_parent: EPIC-61
-rel_origin: TEC-51/F2, TEC-51/F4
+rel_origin: TEC-95/F1, TEC-95/F2, TEC-95/F4
 rel_depends_on: TEC-95
 ---
 
@@ -20,21 +20,29 @@ Petite tâche (règle ESLint, montée de version) : seules les sections 1, 2 et 
 
 ## 1. Quoi
 <!-- Le changement technique, en une ou deux phrases. -->
-Les valeurs que les skills et le reviewer déduisent encore de git (remote, branche par défaut, base de la revue, EPIC à branche d'intégration ouverts, nature d'un diff de spec, mesures de taille et de fusions) sont rendues par la CLI ; la prose qui les recalcule est remplacée par l'appel à la commande. Entrée : l'inventaire livré par TEC-95.
+Les valeurs que les skills et le reviewer déduisent encore de git (remote, branche par défaut, base de la revue, EPIC à branche d'intégration ouverts, état du dépôt, nature d'un diff de spec, mesures de taille et de fusions) sont rendues par la CLI ; la prose qui les recalcule est remplacée par l'appel à la commande. Entrée : l'inventaire livré par TEC-95 (`decisions.md` de TEC-95, entrée « inventaire des recettes git »), suites TEC-95/F1 à F4.
 
 ## 2. Pourquoi
 <!-- Le déclencheur : risque, dépréciation, échéance, douleur récurrente, faille. Ce qui arrive si on ne fait rien. -->
 - **Deux sources de vérité.** Plusieurs puces recalculent en prose ce que la CLI calcule déjà. Elles peuvent diverger, et divergent déjà :
   - remote : la prose prend le remote suivi, sinon `origin`, sinon le seul remote (`pushRemote()`, `lib/commit-docs.mjs`, suit la même règle), quand `integrationRefs` (`lib/cli/integration.mjs`) lit toujours `origin` ;
   - branche par défaut : la prose prend `git symbolic-ref --short refs/remotes/<remote>/HEAD`, sinon `main`, puis `master` s'ils existent sur le remote, quand `defaultBaseRef` (`lib/cli/identifiers.mjs`) essaie aussi `main` et `master` en local.
-- **L'ADR 0002** (amendé par TEC-95) veut qu'une skill enchaîne des commandes git avec des valeurs que la CLI lui donne, sans les déduire elle-même de git. Les suites TEC-51/F2 (base, branche par défaut, remote, EPIC à branche d'intégration ouverts tenus par la CLI) et TEC-51/F4 (calculs rendus par la CLI) visent le même écart.
+- **L'ADR 0026** (qui remplace l'ADR 0002) veut qu'une skill ou un agent enchaîne des commandes git avec des valeurs que la CLI lui donne, sans les déduire lui-même de git. TEC-95 a inventorié les recettes qui l'enfreignent et en a laissé 24 à ce chantier (suites TEC-95/F1 à F4). La suite TEC-51/F2 vise le même écart ; partagée avec TEC-102 (refus d'une branche d'intégration divergée), elle est fermée par EPIC-61, pas par ce chantier.
 - **Le reviewer mesure à la main** : tailles des fichiers à la base et dans `HEAD` en suivant les renommages, fusions de la branche par défaut repérées par `git merge-base --is-ancestor <commit>^2`. Une erreur de recette y fausse la revue sans que rien ne le signale.
 
 Si on ne fait rien : une skill et une commande donnent deux réponses différentes à la même question (quelle base, quel remote), et l'erreur n'apparaît qu'à l'usage, sur un dépôt sans `origin` ou sans `origin/HEAD`.
 
 ## 3. Périmètre
 <!-- Fichiers, services, environnements concernés. Hors périmètre. Optionnel pour une petite tâche. -->
-Toutes les entrées de l'inventaire de TEC-95 (`decisions.md` de TEC-95) laissées à ce chantier, dont au moins :
+Toutes les entrées de l'inventaire de TEC-95 dont le sort est « TEC-96 », sauf la recette de `skills/amend/SKILL.md` (spec sans changement non commité), que la spec d'EPIC-61 donne à TEC-102. Les lignes citées sont celles de l'inventaire, au commit de TEC-95 :
+
+- **Remotes (F1)** : remote du fetch et du push et forme du push (`new` l. 39-40, 126, 129-130 ; `use` l. 41, 43-44 ; `follow-ups` l. 62) ; dépôt avec ou sans remote, donc fetch ou non (`list` l. 14 ; `follow-ups` l. 18) ; remote du projet exploitable (`init` l. 90).
+- **Branches et bases (F2)** : EPIC à branche d'intégration ouverts et point de départ d'un chantier (`new` l. 42, 48) ; branche par défaut (`use` l. 42) ; base de la revue (`review` l. 34) ; branches de clôture : branche d'un EPIC réutilisée ou créée, branche par défaut à fusionner, base à fusionner dans un SPIKE (`close` l. 23, 25, 28).
+- **État du dépôt (F3, sauf `amend`)** : spec différente de `HEAD` et diff limité à `branch:` (`use` l. 27, 29) ; travail commité et dernier commit poussé (`review` l. 27, 28) ; configuration du compagnon modifiée ou nouvelle (`init` l. 83).
+- **Mesures du reviewer (F4)** : `agents/reviewer.md` l. 28 et 50.
+
+Ce que demandent ces entrées :
+
 
 - **Relevé des divergences, en premier** : pour chaque doublon, les divergences actuelles entre la prose et le code (cas, ordre des replis, valeurs par défaut), consignées dans `decisions.md` avec la règle retenue, avant tout changement de code.
 - **Doublons prose / code** :
@@ -45,9 +53,11 @@ Toutes les entrées de l'inventaire de TEC-95 (`decisions.md` de TEC-95) laissé
   - spec commitée seulement si son diff ne touche que `branch:` : `skills/use/SKILL.md` §2.
 - **Mesures du reviewer** (`agents/reviewer.md`) : taille des fichiers touchés à la base et dans `HEAD`, renommages suivis ; fusions de la branche par défaut dans une branche d'intégration. Fournies par la CLI, l'agent lit le résultat.
 - Chaque puce est remplacée par l'appel à la commande qui rend la valeur ; une valeur que la CLI ne rend pas encore est ajoutée à une commande existante ou nouvelle.
+- **Règle du remote** : une seule règle, tenue par la CLI, pour le fetch, le push et la lecture d'une branche d'intégration ou de la branche par défaut (plus de `origin` en dur). Candidate à un ADR, proposé dans ce chantier s'il engage le projet (plan d'EPIC-61) ; TEC-102 et TEC-105 s'en servent.
 
 **Hors périmètre**
-- Ce qui demande un jugement reste en prose : traitement des points de revue, questions et accords de l'utilisateur.
+- Ce qui demande un jugement reste en prose : traitement des points de revue, questions et accords de l'utilisateur, conventions de branche et de commit proposées par `/atelier:init` (l. 41, 95 de l'inventaire, laissées en prose par TEC-95).
+- La recette de `/atelier:amend` (TEC-102) et celle de `/atelier:sign` (TEC-101). TEC-95/F3 n'est donc pas citée ici : TEC-102 la cite, après ce chantier.
 - Les commandes git qui agissent (commit, push, fetch, switch, merge) restent lancées par les skills, avec les valeurs rendues par la CLI.
 - Les autres suites de TEC-51 portées par EPIC-61 (préalables refusés par les commandes, signature, version du plugin).
 
@@ -55,7 +65,7 @@ Toutes les entrées de l'inventaire de TEC-95 (`decisions.md` de TEC-95) laissé
 <!-- Comportement visible malgré tout ? Données, déploiement, coûts, autres développeurs. Optionnel pour une petite tâche.
 Question si manquant : qu'est-ce qui pourrait changer pour l'utilisateur malgré tout ? -->
 - Là où prose et code divergent, la règle retenue change le comportement d'une skill ou d'une commande (remote choisi, branche par défaut reconnue, base de la revue) : un dépôt sans `origin`, ou dont `origin/HEAD` manque, peut voir une réponse différente. Chaque changement est consigné dans `decisions.md`.
-- Les chantiers ouverts qui modifient `new`, `use`, `review` ou `agents/reviewer.md` devront être fusionnés avant, ou repris après.
+- Les chantiers ouverts qui modifient `new`, `use`, `review`, `close`, `list`, `follow-ups`, `init` ou `agents/reviewer.md` devront être fusionnés avant, ou repris après ; TEC-105 (EPIC-61 lot 7) touche aussi `init` et suit la règle du remote de ce chantier.
 - La CLI gagne des commandes ou des champs JSON : leur contrat figure dans la page de référence du site si elle les liste.
 
 ## 5. Vérification
