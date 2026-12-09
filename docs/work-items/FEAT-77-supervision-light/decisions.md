@@ -55,3 +55,12 @@ Une décision qui s'impose aux chantiers suivants (portée projet) devient un AD
 - Une ligne mal formée dans une section de la portée attend, avec `id` null (fermé par défaut).
 - `scope` vaut null pour un chantier à tranche unique, un EPIC et un SPIKE sans TDD.
 - Un niveau de supervision null sans problème, hors EPIC, donne une validation vide : jamais d'IA par défaut.
+
+## 2026-12-09 : revue 1 de la tranche 1 : RB1, RD1, RD3 corrigés, RD2 par amendement
+- Contexte : RB1, une configuration invalide vidait la validation d'une spec au niveau valide, contre l'ADR 0019 ; RD1, sans revue reconnue de la portée, une section mal titrée était tue ; RD2, le marqueur `Claude` retiré de `VOCABULARY` restait exigé par l'AC-9 ; RD3, commentaire, condition, modèle de titre et branche morte inexacts.
+- Écarté : rajouter le marqueur `Claude` à `VOCABULARY` en tranche 3 ou 4, parce qu'aucun code ne le lit et que la liste exacte de REF-34 AC-3 serait rouverte une fois de plus.
+- Conséquence : tests rouverts et regelés (067591f, puis 6c3a73c pour un nom de `describe` qui portait l'identifiant du chantier), code 411bcf8, amendement 75bb5ac (Description, AC-1, AC-2, AC-9), plan mis à jour.
+
+## 2026-12-09 : OD3 et OD4 (surapprentissage des corrections de la revue 1)
+- OD3, un EPIC avec une configuration invalide a une validation vide au lieu de « utilisateur » : exception acceptée par l'utilisateur, parce que le cas est rare, prudent (jamais une validation par l'IA) et que `status` signale déjà la configuration.
+- OD4, sans revue consignée, la raison ne citait plus le problème de configuration : corrigé dans 411bcf8, sans test (texte de la raison).
