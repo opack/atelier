@@ -12,7 +12,7 @@ rel_parent: EPIC-61
 rel_origin: TEC-95/F1, TEC-95/F2, TEC-95/F4
 rel_depends_on: TEC-95
 supervision: full
-slice_tdd: no
+slice_tdd: yes
 ---
 
 # TEC-96 Valeurs git des skills et du reviewer rendues par la CLI
@@ -91,3 +91,4 @@ Format : - AC-1 : Étant donné …, quand …, alors … -->
 
 ## Amendements
 <!-- Après signature : une entrée datée par modification de la spec. -->
+- 2026-12-09 : TDD de la tranche 1 : activé : fusion des tranches 1 et 2 (choix Didier) : la tranche 1 code la règle du remote

@@ -12,12 +12,12 @@ Une seule règle choisit le remote et la branche par défaut : un nouveau domain
 - `lib/spec.mjs` ou `lib/pointer.mjs`, `lib/cli/pointer-use.mjs` : spec comparée à `HEAD`, diff limité à `branch:`.
 - `lib/review-measures.mjs`, `lib/cli/review-measures.mjs` (nouveaux) : tailles à la base et dans `HEAD`, renommages, fusions classées.
 - `lib/cli.mjs` : table des commandes.
-- `skills/new`, `use`, `review`, `close`, `list`, `follow-ups`, `init` (`SKILL.md`), `agents/reviewer.md` : la prose lit les sorties de la CLI.
+- `skills/new`, `use`, `review`, `close`, `list`, `follow-ups`, `init`, `write-tests` (`SKILL.md`), `agents/reviewer.md` : la prose lit les sorties de la CLI.
 - `test/remote*.test.mjs`, `test/review-measures.test.mjs` (nouveaux), ajouts dans les fichiers de tests des commandes qui lisent un remote.
 - `site/reference/commandes.md`, `site/projet/compagnon.md`, `site/cycle/cloture.md` ; `plugin.json` (`npm run version:minor`).
 
 ## Tranches
-1. Relevé des divergences prose / code dans `decisions.md` (première entrée datée) et ADR proposé de la règle du remote, commités avant tout code, puis règle du remote et de la branche par défaut dans la CLI (`lib/remote.mjs`, `lib/cli/remote.mjs`), retrait des `origin` en dur, tests du remote retenu par `list --ready`, `check-commits`, `set-reviewed`, `close-check` — AC couverts : AC-1, AC-2, AC-7 — TDD : oui
+1. Relevé des divergences prose / code dans `decisions.md` (première entrée datée) et ADR proposé de la règle du remote, commités avant tout code, puis règle du remote et de la branche par défaut dans la CLI (`lib/remote.mjs`, `lib/cli/remote.mjs`), retrait des `origin` en dur, tests du remote retenu par `list --ready`, `check-commits`, `set-reviewed`, `close-check`, messages qui nomment R (dont `new-tests`) et prose de `write-tests` §3 qui cite ce message (RD4, RD10) — AC couverts : AC-1, AC-2, AC-7 (AC-1 vérifié par la revue, relevé commité en e9e8b15 ; AC-7 par `atelier adr list` à la clôture ; tests pour AC-2 seulement) — TDD : oui
 2. Commande `atelier remote --json` (projet et compagnon : remote, présence, remote exploitable, forme du push) et prose du fetch et du push de `new`, `use`, `follow-ups`, `list`, `init` — AC couverts : AC-2, AC-3, AC-5 — TDD : oui
 3. Bases et points de départ : `atelier base` étendu, prose de `new`, `review`, `close` — AC couverts : AC-2, AC-3, AC-5 — TDD : oui
 4. État du dépôt : spec comparée à `HEAD` et diff limité à `branch:` (`use`), travail commité et dernier commit poussé (`review`), configuration du compagnon (`init`) — AC couverts : AC-3, AC-5 — TDD : oui

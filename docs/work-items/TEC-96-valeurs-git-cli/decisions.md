@@ -81,7 +81,7 @@ Une décision qui s'impose aux chantiers suivants (portée projet) devient un AD
 15. **Textes affichés qui nomment `origin`.** `commit-docs` (« plusieurs remotes sans « origin » »), `register` (`git remote add origin <url>`), `list --ready` (« ni origin/HEAD, ni origin/main… »), `integrationAction` (`origin/<branche>`), et la prose de `write-tests` (§3, `git remote set-head origin --auto` conseillé pour `default-branch-unknown`, hors inventaire de TEC-95, RD4 : la skill citera le message de `new-tests`, qui nommera R) : construits à partir de la règle (candidats et remote réellement essayés), plus aucun `origin` en dur hors de `lib/remote.mjs` (AC-2).
 
 - Écarté : le remote de la branche courante pour toute lecture (prose actuelle), parce que deux commandes lancées depuis deux branches liraient la même branche d'intégration sur deux remotes ; `origin` seul, parce qu'un dépôt sans `origin` (fork, remote renommé) est un cas réel des dépôts clients d'EPIC-14 ; la branche locale d'abord pour la base, parce que `set-reviewed` juge sur la distante.
-- Conséquence : la tranche 2 code les règles 1 à 4 et 15, les tranches 3 à 6 les commandes et la prose. Changement visible : sur un dépôt avec remote, plus de repli sur `main`/`master` locaux ; sans `origin`, les commandes lisent le remote suivi ou l'unique au lieu de ne rien trouver.
+- Conséquence : la tranche 1 code les règles 1 à 4 et 15, les tranches 2 à 5 les commandes et la prose (numérotation du plan en 6 tranches). Changement visible : sur un dépôt avec remote, plus de repli sur `main`/`master` locaux ; sans `origin`, les commandes lisent le remote suivi ou l'unique au lieu de ne rien trouver.
 - Portée : projet, ADR 0028
 
 ## 2026-12-09 : valeurs rendues par trois commandes rangées par usage
