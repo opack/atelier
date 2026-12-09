@@ -11,6 +11,7 @@ signed_by: Opack
 signed_at: 2026-12-09
 rel_parent: EPIC-73
 rel_depends_on: FEAT-87
+slice_tdd: yes
 ---
 
 # FEAT-88 Suites des bilans dans la vue d'ensemble
