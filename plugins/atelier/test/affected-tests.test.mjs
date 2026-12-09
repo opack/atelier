@@ -4,6 +4,9 @@ import { join } from 'node:path'
 import { describe, it } from 'node:test'
 import { readChangedFiles, selectTests } from '../../../scripts/affected-tests.mjs'
 import { temporaryDirectory } from './helpers.mjs'
+import { spawnSync } from 'node:child_process'
+import { symlinkSync } from 'node:fs'
+import { fileURLToPath } from 'node:url'
 
 const lib = 'plugins/atelier/lib'
 const test = 'plugins/atelier/test'
@@ -121,5 +124,22 @@ describe('affected-tests : lecture de la liste', () => {
   it('un fichier de liste illisible donne une liste absente [FEAT-98 AC-12]', () => {
     const directory = temporaryDirectory('atelier-affected-')
     assert.equal(readChangedFiles({ ATELIER_CHANGED_FILES: join(directory, 'missing') }), null)
+  })
+})
+
+describe('affected-tests : lancement', () => {
+  it('lancé par un chemin qui passe par une jonction, le script choisit et annonce ses tests [FEAT-98 AC-12]', () => {
+    const root = fileURLToPath(new URL('../../../', import.meta.url))
+    const directory = temporaryDirectory('atelier-affected-')
+    const link = join(directory, 'depot')
+    symlinkSync(root, link, 'junction')
+    const list = join(directory, 'changed-files')
+    writeFileSync(list, `${test}/supprime-depuis-le-vert.test.mjs\n`, 'utf8')
+    const result = spawnSync(process.execPath, [join(link, 'scripts', 'affected-tests.mjs')], {
+      env: { ...process.env, ATELIER_CHANGED_FILES: list },
+      encoding: 'utf8',
+    })
+    assert.equal(result.status, 0)
+    assert.match(result.stderr, /Aucun test à lancer/)
   })
 })
