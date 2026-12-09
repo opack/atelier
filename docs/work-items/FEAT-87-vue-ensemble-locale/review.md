@@ -40,3 +40,21 @@ Traitement d'un point, la cellule commence par l'un de ces mots-clés : corrigé
 | RD5. Les tests d'`awaitingDelivery` ne distinguent pas la branche de référence de l'emplacement ; cas `done` sur la branche courante non fusionnée, `abandoned` et sans branche de référence non testés | `plugins/atelier/test/overview-command.test.mjs` | reporté (tranche 3) : avec RD3, sur un index en mémoire |
 
 - Bilan de la revue : aucun bloquant ; RB1 et RD1-RD4 réglés ; RD5 reporté en tranche 3 avec RD3.
+
+## Revue 1 : tranche 2 : 2026-12-09
+- Commit revu : ab08951
+- Base : 567ccc6
+
+### Bloquant
+| Point | Fichier | Traitement |
+|---|---|---|
+| Aucun | | |
+
+### À discuter
+| Point | Fichier | Traitement |
+|---|---|---|
+| RD6. Parade « test d'architecture » du risque Échappement absente : seuls certains chemins de données sont piégés (ni `id`, `type`, branches d'une cause, parent d'un repli) | `plugins/atelier/test/` | reporté (tranche 3) : modèle aux chaînes toutes piégées, avant le SVG |
+| RD7. Codes cherchés dans `TEXTS` par simple indexation (prototype lu) ; recherche morte dans `unknownUnavailable` | `plugins/atelier/lib/overview-page.mjs` | reporté (tranche 3) : utilitaire `textOf` sur `Object.hasOwn` |
+| RD8. `escapeRegExp` recopié dans le helper de test alors qu'il existe dans `lib/common.mjs` | `plugins/atelier/test/helpers-overview-page.mjs` | exception acceptée (Didier, 2026-12-09) : une ligne dans un fichier figé, une réouverture des tests coûterait plus que la duplication |
+
+- Bilan de la revue : aucun bloquant ; échappement relu ligne à ligne, correct ; RD6 et RD7 reportés en tranche 3, RD8 accepté.
