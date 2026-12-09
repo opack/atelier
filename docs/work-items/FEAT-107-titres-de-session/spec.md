@@ -42,21 +42,35 @@ Placeholders (noms anglais, stables) :
 | `{epic}` | numéro de l'EPIC parent (`rel_parent`), vide sans parent EPIC | `55` |
 | `{epic_id}` | identifiant de l'EPIC parent | `EPIC-55` |
 | `{lot}` | ordre du lot du chantier dans le plan de l'EPIC parent (colonne « Chantier »), vide sinon | `6` |
-| `{slice}` | numéro de la tranche en cours, vide hors tranche | `2` |
-| `{slices}` | nombre de tranches du plan, vide sans plan | `4` |
-| `{progress}` | `{slice}/{slices}` dès qu'une tranche est commencée, sinon `{step}` | `2/4` |
+| `{slice}` | numéro de la tranche en cours d'un chantier à plusieurs tranches, vide sinon (tranche unique, revue du chantier, clôture, sans plan) | `2` |
+| `{slices}` | nombre de tranches d'un chantier à plusieurs tranches, vide sinon | `4` |
+| `{progress}` | `{slice}/{slices}` quand les deux sont présents, sinon `{step}` (SD1) | `2/4` |
 | `{step}` | étape courante, en mot court | `tests` |
 | `{branch}` | branche courante | `tec/TEC-80-retirer-tests-chantier` |
 
-Mots de `{step}` : `spec` (brouillon, signature), `plan`, `tests`, `build`, `review` (revue de tranche ou du chantier), `bilan` (clôture), `done`, `abandoned`, et `lots` pour un EPIC signé et planifié dont les enfants sont en cours. Ils sont écrits ici en une seule langue ; leur traduction relève de FEAT-63 (catalogue des messages).
+Mots de `{step}` (SD2) : ils se dérivent de la prochaine commande d'étape que calcule déjà la CLI (`nextCommand` de `atelier status --json`), sans nouveau classement des phases :
 
-**Groupes optionnels.** Un groupe `{?…}` disparaît entièrement si l'un des placeholders qu'il contient est vide ; les groupes s'imbriquent. Ainsi, avec le format par défaut : `[E55 L6] TEC-80 2/4 · …` pour un lot d'EPIC, `[E73] FEAT-100 spec · …` pour un enfant absent du plan de son EPIC, `FEAT-107 spec · …` sans EPIC. Les espaces en trop (début, fin, doubles) sont retirés du résultat.
+| État | `{step}` |
+|---|---|
+| statut `done` ou `abandoned` | `done`, `abandoned` |
+| prochaine commande `/atelier:new` ou `/atelier:sign` (pas de spec, brouillon) | `spec` |
+| `/atelier:plan` | `plan` |
+| `/atelier:write-tests` | `tests` |
+| `/atelier:build` | `build` |
+| `/atelier:review` (revue de tranche, du chantier, d'ensemble d'un EPIC) | `review` |
+| `/atelier:close` | `bilan` |
+| EPIC signé et planifié sans commande d'étape (enfants à ouvrir ou en cours) | `lots` |
+| aucun des cas précédents | `spec` si la spec est en brouillon, sinon vide |
 
-**Le numéro de lot.** `{lot}` est l'« Ordre » de la ligne du tableau des lots du plan de l'EPIC parent dont la colonne « Chantier » cite le chantier. Cette colonne, son remplissage et sa mise à jour viennent d'un chantier préalable (voir §4) ; FEAT-107 ne fait que la lire. Un enfant absent de la colonne n'a pas de lot. Les incohérences entre le plan et les `rel_parent` relèvent de FEAT-89.
+Ils sont écrits ici en une seule langue, et `bilan` détonne parmi des mots anglais : leur langue et leur traduction relèvent de FEAT-63 (catalogue des messages), à qui ce point est signalé.
+
+**Groupes optionnels.** Un groupe `{?…}` disparaît entièrement si l'un de ses propres placeholders, hors ceux de ses groupes imbriqués, est vide ; les groupes s'imbriquent, et un groupe sans placeholder propre reste toujours (SD3). Grammaire (SD3) : `{nom}` pour un placeholder du tableau, `{?…}` pour un groupe ; tout autre usage d'accolade est invalide (`}` isolé, `{}`, `{?}` vide compris, `{inconnu}`, groupe non refermé). Pas d'accolade littérale. Une valeur faite seulement d'espaces compte comme vide. Ainsi, avec le format par défaut : `[E55 L6] TEC-80 2/4 · …` pour un lot d'EPIC, `[E73] FEAT-100 spec · …` pour un enfant absent du plan de son EPIC, `FEAT-107 spec · …` sans EPIC. Les espaces en trop (début, fin, doubles) sont retirés du résultat.
+
+**Le numéro de lot.** `{lot}` est l'« Ordre » de la ligne du tableau des lots du plan de l'EPIC parent dont la colonne « Chantier » cite le chantier, l'identifiant étant comparé à l'identique à chacun des identifiants de la cellule (`FEAT-10` ne trouve pas `FEAT-107`) ; si plusieurs lignes le citaient (plan incohérent), la première l'emporte (SD4). Cette colonne, son remplissage et sa mise à jour viennent d'un chantier préalable (voir §4) ; FEAT-107 ne fait que la lire. Un enfant absent de la colonne n'a pas de lot. Les incohérences entre le plan et les `rel_parent` relèvent de FEAT-89.
 
 **Application, un seul canal par session.**
-- Hors session de Projet (CLI, Claude Code Desktop, IDE, cloud hors Projet) : un hook `UserPromptSubmit` rend `hookSpecificOutput.sessionTitle`. Il ne remplace pas un titre donné à la main (`/rename`) : il n'écrit que si le titre courant (`session_title` reçu par le hook) est vide ou est le dernier titre écrit par atelier dans cette session.
-- En session de Projet (variable d'environnement `CLAUDE_CODE_ENTRYPOINT=remote_projects`) : le Projet ignore `sessionTitle`. Le hook injecte à la place une ligne de contexte (`additionalContext`) qui donne le titre attendu et demande à l'agent de l'appliquer s'il a un moyen de renommer la conversation, **seulement quand le titre attendu change** dans la session. Invisible pour l'utilisateur.
+- Hors session de Projet (CLI, Claude Code Desktop, IDE, cloud hors Projet) : un hook `UserPromptSubmit` rend `hookSpecificOutput.sessionTitle`. Il écrit quand atelier n'a encore rien écrit dans la session (première prise en main, même si Claude Code a déjà nommé la conversation tout seul : SB1), puis seulement si le titre courant (`session_title` reçu par le hook) est vide ou est le dernier titre écrit par atelier. Ainsi un titre donné à la main (`/rename`) après la première prise en main n'est plus remplacé ; un `/rename` fait avant qu'un chantier soit actif l'est, et la page des limites le dit. Les deux titres se comparent après normalisation des espaces (SD5).
+- En session de Projet (variable d'environnement `CLAUDE_CODE_ENTRYPOINT=remote_projects`) : le Projet ignore `sessionTitle`. Le hook injecte à la place une ligne de contexte (`additionalContext`), **seulement quand le titre attendu change** dans la session, invisible pour l'utilisateur. La phrase est fixe et présente le titre comme une donnée (SD6) : « Titre attendu de cette conversation selon atelier : <titre>. À appliquer si un outil permet de renommer la conversation et que l'utilisateur ne l'a pas nommée lui-même. » Un fil renommé à la main n'est donc protégé que par le jugement de l'agent, et un titre que l'agent n'applique pas n'est pas redemandé avant le prochain changement : la page des limites le dit.
 - La variable `CLAUDE_CODE_ENTRYPOINT` n'est pas documentée. Si elle disparaît, le hook retombe sur `sessionTitle` : les fils de Projet perdent le renommage automatique, rien ne casse.
 
 **Commande.** `atelier title` affiche le titre calculé pour le chantier actif (format passé en argument ou celui de l'option), pour essayer un format et pour les skills.
@@ -78,14 +92,16 @@ Hors périmètre :
 - `lib/title.mjs` (pur) : analyse du format, rendu à partir d'un résumé d'état, mot de `{step}`, décision du hook (écrire, injecter, ne rien faire). `lib/cli/title.mjs` : commande `atelier title`, entrée `atelier hook-title` (lecture de l'entrée du hook, de l'option `CLAUDE_PLUGIN_OPTION_SESSION_TITLE_FORMAT`, du dernier titre écrit). ADR 0026 : toute la règle est dans la CLI.
 - `hooks/hooks.json` : entrée `UserPromptSubmit` ; `plugin.json` : option `session_title_format` (type `string`, sans `options`).
 - Lecture du lot : par la fonction de lecture de la colonne « Chantier » que livre le chantier préalable (plan lu dans l'arbre courant, ADR 0025) ; pas de seconde lecture du tableau dans FEAT-107.
-- Dernier titre écrit par session : petit état local dans `.atelier/` (déjà ignoré par git), borné en taille.
+- Dernier titre écrit par session : petit état local dans `.atelier/` de la racine du code, compagnon compris (déjà ignoré par git), écrit de façon atomique (fichier temporaire puis renommage), borné en taille (SD5).
+- Sondes à faire au début de la construction et à noter dans `decisions.md` (SB1, SD5) : Claude Code renomme-t-il encore la conversation après un `sessionTitle` rendu au premier prompt ? Tronque-t-il ou normalise-t-il un `sessionTitle` (longueur maximale, caractères comme `·`) ? Une troncature se traite en comparant sur la longueur conservée.
+- Détection d'une session de Projet par une variable non documentée, avec repli : une entrée dans `decisions.md`, sans ADR.
 - Coût : le hook est synchrone avant chaque prompt. `atelier status` coûte environ 70 ms sans chantier actif ; à mesurer avec un chantier actif avant le plan.
 
 ## 4. Questions ouvertes
 <!-- Questions à trancher avant ou pendant la conception. Les réponses vont dans decisions.md. Optionnel. -->
 
 - Dépendance : la colonne « Chantier » (ajout, remplissage par `/atelier:new`, mise à jour, EPIC ouverts) est l'objet d'un chantier préalable, décision de Didier du 2026-12-09 ; FEAT-108 « Lier les lots d'un EPIC à leurs chantiers », déclaré en `rel_depends_on`. FEAT-89 en dépend aussi pour la vérification croisée.
-- Format invalide (placeholder inconnu, `{?` non refermé) : tranché par Didier le 2026-12-09, `atelier title` sort en erreur en nommant le problème ; le hook laisse le titre inchangé et prévient une fois par session (`systemMessage`) : AC-6 et AC-13.
+- Format invalide (placeholder inconnu, `{?` non refermé) : tranché par Didier le 2026-12-09, `atelier title` sort en erreur en nommant le problème ; le hook laisse le titre inchangé et prévient une fois par session (`systemMessage`) : AC-6 et AC-14.
 
 ## 5. Critères d'acceptation
 <!-- Format : - [ ] AC-1 : Étant donné …, quand …, alors …
@@ -93,34 +109,35 @@ Chacun vérifiable : par un test automatique, ou par le moyen observable que la 
 Questions si manquant : chaque critère peut-il devenir un test, ou se vérifier par un moyen observable que la spec nomme ? Que se passe-t-il si la liste est vide, très grande, si l'utilisateur n'a pas le droit, si le réseau tombe ? -->
 
 Format et rendu
-- [ ] AC-1 : Étant donné un chantier actif TEC-80, enfant d'EPIC-55 cité au lot 6 de son plan, en tranche 2 sur 4, quand on rend le format par défaut, alors le titre est `[E55 L6] TEC-80 2/4 · <titre de la spec>`.
+- [ ] AC-1 : Étant donné un chantier actif TEC-80, enfant d'EPIC-55 cité au lot 6 de son plan (dans une cellule qui porte aussi d'autres identifiants, dont un qui commence par `TEC-80`, comme `TEC-800`), en tranche 2 sur 4, quand on rend le format par défaut, alors le titre est `[E55 L6] TEC-80 2/4 · <titre de la spec>`.
 - [ ] AC-2 : Étant donné un chantier enfant d'un EPIC dont le plan ne le cite pas, quand on rend le format par défaut, alors le titre est `[E<n>] <ID> <progress> · <titre>` (groupe du lot supprimé) ; étant donné un chantier sans parent EPIC, alors il est `<ID> <progress> · <titre>`, sans crochets ni espace en tête.
 - [ ] AC-3 : Étant donné chacun des placeholders du tableau de la §2, quand on rend un format qui le contient seul, alors il vaut la valeur décrite, et une chaîne vide quand la donnée manque.
-- [ ] AC-4 : Étant donné un chantier hors tranche, quand on rend `{progress}`, alors il vaut `{step}` ; `{step}` vaut, selon l'état : `spec` (brouillon), `plan` (signé sans plan), `tests`, `build`, `review` (revue de tranche ou du chantier), `bilan` (clôture à faire), `done`, `abandoned`, `lots` (EPIC signé et planifié).
-- [ ] AC-5 : Étant donné des groupes `{?…}` imbriqués, quand un placeholder d'un groupe intérieur est vide, alors seul ce groupe disparaît ; quand un placeholder du groupe extérieur (hors groupe intérieur) est vide, alors le groupe extérieur disparaît en entier. Les espaces de début, de fin et doublés sont retirés du résultat.
-- [ ] AC-6 : Étant donné un format avec un placeholder inconnu ou un groupe non refermé, quand on lance `atelier title`, alors la commande sort en erreur (code non nul) avec un message qui nomme le placeholder ou la position fautive, et n'affiche aucun titre.
-- [ ] AC-7 : Étant donné un chantier actif, quand on lance `atelier title` sans argument, alors elle affiche le titre rendu avec le format de l'option (le format par défaut si l'option est absente ou vide) ; avec un format en argument, elle rend ce format ; sans chantier actif, elle n'affiche rien et sort avec le code 0.
+- [ ] AC-4 : Étant donné chacune des lignes du tableau des mots de `{step}` (§2), quand on rend `{step}`, alors il vaut le mot de la ligne ; étant donné un chantier à tranche unique, en revue du chantier, à clôturer ou clos, quand on rend `{progress}`, alors il vaut `{step}` (`build`, `review`, `bilan`, `done`…) et jamais un texte en `n/` ou `chantier/N` ; étant donné une tranche dont le numéro dépasse le nombre du plan, alors `{progress}` vaut `5/4`.
+- [ ] AC-5 : Étant donné des groupes `{?…}` imbriqués, quand un placeholder d'un groupe intérieur est vide, alors seul ce groupe disparaît ; quand un placeholder propre au groupe extérieur est vide, alors le groupe extérieur disparaît en entier ; un groupe sans placeholder propre reste ; une valeur faite d'espaces compte comme vide. Les espaces de début, de fin et doublés sont retirés du résultat.
+- [ ] AC-6 : Étant donné un format avec un placeholder inconnu, un groupe non refermé, un `}` isolé, `{}` ou `{?}`, quand on lance `atelier title`, alors la commande sort en erreur (code non nul) avec un message qui nomme le placeholder ou la position fautive, et n'affiche aucun titre.
+- [ ] AC-7 : Étant donné un chantier actif, quand on lance `atelier title` sans argument, alors elle affiche le titre rendu avec le format de l'option (le format par défaut si l'option est absente ou vide) ; avec un format en argument, elle rend ce format ; sans chantier actif, avec plusieurs chantiers candidats, un pointeur vers un chantier sans spec, un compagnon inutilisable, ou le format `off`, elle n'affiche rien et sort avec le code 0 (SD7).
 
 Hook
 - [ ] AC-8 : Étant donné une session hors Projet, un chantier actif et une entrée de hook dont `session_title` est vide, quand le hook `UserPromptSubmit` s'exécute, alors il rend `hookSpecificOutput.sessionTitle` égal au titre de `atelier title`.
-- [ ] AC-9 : Étant donné une session hors Projet dont `session_title` diffère du dernier titre écrit par atelier dans cette session (titre donné par `/rename`), quand le hook s'exécute, alors il ne rend aucun `sessionTitle`.
-- [ ] AC-10 : Étant donné une session avec `CLAUDE_CODE_ENTRYPOINT=remote_projects`, quand le hook s'exécute deux fois de suite avec le même titre attendu, alors la première exécution rend un `additionalContext` qui contient le titre attendu et aucun `sessionTitle`, et la seconde ne rend rien ; quand le titre attendu change, alors il rend de nouveau un `additionalContext`.
-- [ ] AC-11 : Étant donné une session sans `CLAUDE_CODE_ENTRYPOINT` ou avec une autre valeur, quand le hook s'exécute, alors il suit le comportement hors Projet (AC-8, AC-9) et ne rend jamais d'`additionalContext` de titre.
-- [ ] AC-12 : Étant donné l'option à `off`, ou aucun chantier actif, ou un dépôt sans atelier, quand le hook s'exécute, alors il ne rend rien (sortie vide, code 0).
-- [ ] AC-13 : Étant donné un format invalide, quand le hook s'exécute, alors il ne touche pas au titre et rend un `systemMessage` qui nomme le problème, une seule fois par session.
-- [ ] AC-14 : Étant donné une erreur inattendue dans le calcul (état illisible, exception), quand le hook s'exécute, alors il sort avec le code 0 sans sortie : le prompt n'est jamais bloqué.
-- [ ] AC-15 : Étant donné l'état local des derniers titres, quand plus de 50 sessions y sont enregistrées, alors seules les 50 plus récentes sont gardées.
+- [ ] AC-9 : Étant donné une session hors Projet où atelier a déjà écrit un titre et dont `session_title` diffère de ce dernier titre après normalisation des espaces (titre donné par `/rename`), quand le hook s'exécute, alors il ne rend aucun `sessionTitle` ; s'il n'en diffère que par les espaces, il rend le titre attendu quand celui-ci a changé.
+- [ ] AC-10 : Étant donné une session hors Projet où atelier n'a encore rien écrit et dont `session_title` est un titre non vide (donné par Claude Code ou à la main), quand le hook s'exécute avec un chantier actif, alors il rend `sessionTitle` (SB1).
+- [ ] AC-11 : Étant donné une session avec `CLAUDE_CODE_ENTRYPOINT=remote_projects`, quand le hook s'exécute deux fois de suite avec le même titre attendu, alors la première exécution rend un `additionalContext` égal à la phrase fixe du §2 avec le titre attendu, et aucun `sessionTitle`, et la seconde ne rend rien ; quand le titre attendu change, alors il rend de nouveau un `additionalContext`.
+- [ ] AC-12 : Étant donné une session sans `CLAUDE_CODE_ENTRYPOINT` ou avec une autre valeur, quand le hook s'exécute, alors il suit le comportement hors Projet (AC-8, AC-9) et ne rend jamais d'`additionalContext` de titre.
+- [ ] AC-13 : Étant donné l'option à `off`, aucun chantier actif, plusieurs chantiers candidats, un pointeur vers un chantier sans spec, un compagnon inutilisable ou un dépôt sans atelier, quand le hook s'exécute, alors il ne rend rien (sortie vide, code 0).
+- [ ] AC-14 : Étant donné un format invalide, quand le hook s'exécute, alors il ne touche pas au titre et rend un `systemMessage` qui nomme le problème, une seule fois par session.
+- [ ] AC-15 : Étant donné une erreur inattendue dans le calcul (état illisible, exception), quand le hook s'exécute, alors il sort avec le code 0 sans sortie : le prompt n'est jamais bloqué.
+- [ ] AC-16 : Étant donné l'état local des derniers titres, quand plus de 50 sessions y sont enregistrées, alors seules les 50 plus récentes sont gardées ; l'état est rangé dans `.atelier/` de la racine du code, en compagnon aussi.
 
 Plugin et site
-- [ ] AC-16 : Étant donné `plugin.json`, alors il déclare l'option `session_title_format` (type `string`, valeur par défaut le format de Didier) et `hooks.json` une entrée `UserPromptSubmit` vers la CLI ; `claude plugin validate ./plugins/atelier` passe. Vérifié par test et par la commande à la revue.
-- [ ] AC-17 : Étant donné le site, alors la page de configuration décrit l'option, chaque placeholder, les groupes `{?…}`, `off` et trois exemples rendus ; la page des limites décrit le cas des sessions de Projet (titre appliqué par l'agent, repli sans renommage automatique) sans nommer la variable non documentée ; en vouvoyant le lecteur. Vérifié par relecture à la revue et `npm run build` dans `site/`.
-- [ ] AC-18 : Étant donné ce dépôt, un chantier actif en tranche, quand on mesure `atelier hook-title` (médiane de 10 exécutions, Linux, machine de la CI ou conteneur cloud), alors la durée est inférieure à 300 ms. Vérifié par mesure notée dans le bilan.
+- [ ] AC-17 : Étant donné `plugin.json`, alors il déclare l'option `session_title_format` (type `string`, valeur par défaut le format de Didier) et `hooks.json` une entrée `UserPromptSubmit` vers la CLI ; `claude plugin validate ./plugins/atelier` passe. Vérifié par test et par la commande à la revue.
+- [ ] AC-18 : Étant donné le site, alors la page de configuration décrit l'option, chaque placeholder, les groupes `{?…}`, `off` et trois exemples rendus ; la page des limites décrit le `/rename` fait avant la première prise en main (remplacé) et le cas des sessions de Projet (titre appliqué par l'agent, renommage manuel non protégé, pas de nouvelle demande avant le prochain changement, repli sans renommage automatique) sans nommer la variable non documentée ; elle dit aussi qu'aucune accolade littérale n'est possible ; en vouvoyant le lecteur. Vérifié par relecture à la revue et `npm run build` dans `site/`.
+- [ ] AC-19 : Étant donné ce dépôt, un chantier actif en tranche, quand on mesure `atelier hook-title` (médiane de 10 exécutions, Linux, machine de la CI ou conteneur cloud), alors la durée est inférieure à 300 ms. Vérifié par mesure notée dans le bilan, avec une mesure indicative sous Windows.
 
 ## 6. Non-fonctionnel
 <!-- Une ligne chacun, ou « N/A » + raison.
 Questions si manquant : qui peut lire / écrire quoi, et où l'autorisation est-elle vérifiée côté serveur ? Quel volume réaliste ? Comment l'utilise-t-on au clavier et au lecteur d'écran ? -->
 - Sécurité / autorisation : le hook ne lit que l'état local du dépôt et l'option de l'utilisateur ; l'`additionalContext` ne contient que le titre et une phrase fixe, présentée comme un fait (pas comme un ordre système).
-- Performance : hook synchrone avant chaque prompt, délai du hook 10 s, budget de 300 ms (AC-18) ; un échec laisse le titre inchangé (AC-14).
+- Performance : hook synchrone avant chaque prompt, délai du hook 10 s, budget de 300 ms (AC-19) ; un échec laisse le titre inchangé (AC-15).
 - Accessibilité : N/A, aucune interface ; le titre est du texte simple.
 - Données personnelles : N/A, le titre ne porte que des données de chantier.
 - Compatibilité : Windows, macOS, Linux (CI Node 22 et 24) ; version de Claude Code requise pour `sessionTitle` et `session_title` documentée sur le site (ADR 0011 : pas de repli pour une version antérieure).
