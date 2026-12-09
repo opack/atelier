@@ -55,3 +55,20 @@ Traitement d'un point, la cellule commence par l'un de ces mots-clés : corrigé
 | Aucun | | |
 
 - Bilan de la revue : aucun point ; AC-10 couvert de bout en bout et vert (`status` texte et JSON avec ou sans chantier, note de `check-spec` hors code 2, `sign` accepté, fin de tour au niveau complet) ; `reducedCommandProblems` réutilise `validReducedCommand` ; aucun test modifié depuis 856fb4d ; aucun fichier au-delà de 400 lignes ; ADR 0026 respecté ; `npm test` 1392/1392.
+
+## Revue 1 : tranche 4 : 2026-12-09
+- Commit revu : 54a1a07
+- Base : 94173ea
+
+### Bloquant
+| Point | Fichier | Traitement |
+|---|---|---|
+| Aucun | | |
+
+### À discuter
+| Point | Fichier | Traitement |
+|---|---|---|
+| RD6. Script lancé par un chemin qui passe par un lien : `main` ne tourne pas, sortie 0 sans aucun test | scripts/affected-tests.mjs:74 | |
+| RD7. La règle « fichier non reconnu : suite complète » n'est couverte par aucun test | scripts/affected-tests.mjs:46 | reporté (Suites du bilan de FEAT-98 : cas paramétré skill, template, autre script, plugin.json → `'all'`, à la prochaine réouverture des tests du domaine, avec RD5) |
+
+- Bilan de la revue : aucun bloquant ; AC-12 couvert et vert (25/25), script lancé de bout en bout ; correspondance domaine, fichiers partagés, `architecture*`, isolation git, Windows et code de sortie sans remarque ; ADR 0026 respecté ; RD6 reproduit par un lien symbolique (exit 0, rien d'affiché).
