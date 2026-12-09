@@ -49,3 +49,25 @@ Traitement d'un point, la cellule commence par l'un de ces mots-clés : corrigé
 - Bilan de la revue : RB1 et RD9 à RD12, tous causés par les corrections de la revue 1 et par la fusion des tranches, corrigés. Relevé et ADR jugés conformes au code. Validation de la tranche après son code (tranche vide sinon).
 
 Idées (sans traitement) : conseiller `git remote set-head <R> --auto` dans le message « branche par défaut inconnue » ; `site/reference/limites.md` et `commandes.md` citent `origin/main` et la liste des candidats : à revoir en tranche 6 ; nommer dans l'entrée 15 les messages construits avec `BASE_REF_CANDIDATE_NAMES`.
+
+## Revue 3 : tranche 1 : 2026-12-09
+- Commit revu : 34574c7 (code de la règle du remote, premier passage sur le code et les tests)
+- Base : 8eda450 (merge-base avec main)
+- Corrections depuis la revue 2 : tranche fusionnée avec l'ex-tranche 2 ; tests e751a2f, 54bb9ec (gel 447e979) ; code 3d7e3ad ; decisions 34574c7
+
+### Bloquant
+| Point | Fichier | Traitement |
+|---|---|---|
+| Aucun | | |
+
+### À discuter
+| Point | Fichier | Traitement |
+|---|---|---|
+| RD13. Refus « plusieurs remotes sans choix » : le conseil de régler un suivi est inopérant pour la branche par défaut | lib/remote.mjs:26, adr/0028:22, decisions.md:20 | corrigé (240ca52) : message selon le contexte (`default` : renommage seul ; `branch` : renommage ou suivi), ADR et relevé alignés (accord Didier) ; test ajouté (cf83737) |
+| RD14. `new-tests` classe « remote non choisi » en `integration-missing` | lib/cli/new-tests.mjs:48 | corrigé (240ca52) : motif `remote-unchosen`, cité par write-tests et le site ; test ajouté (cf83737) |
+| RD15. Tests des commandes rangés dans `remote-git.test.mjs`, à l'inverse du plan, sans entrée de décision | test/remote-git.test.mjs, plan.md:12 | corrigé (entrée de decisions.md, revue 3) : emplacement fixé pour les tranches suivantes, TEC-102 et TEC-105 |
+| RD16. Repli sans `<R>/HEAD` exercé ou non selon la version de git | test/remote-git.test.mjs:76-87, :178-196 | test ajouté (cf83737) : `<R>/HEAD` retiré par `git remote set-head <R> -d` |
+
+- Bilan de la revue : aucun bloquant, 4 points à discuter traités (accord Didier). Tests rouverts (db12723) et regelés (cf83737). Contrôle de surapprentissage des corrections : OD7 (conseil de suivi sans la branche locale) corrigé dans 240ca52.
+
+Idées (sans traitement) : rendre `remoteName` obligatoire dans `integrationRefChoice` en tranche 2, avec la réouverture d'OD5 ; `cli/ready.mjs` construit `null/<branche>` sans remote (sans effet) ; `formatReady` peut écrire `undefined/<branche>` si la table manque ; l'entrée OD2 annonce des refus testés pour `set-reviewed` et `close-check` que seul `check-commits` teste.
