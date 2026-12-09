@@ -16,6 +16,7 @@ slice: chantier
 slice_base: 5db427d217f710d287ee77c94015c8ed79791f37
 tests_commit: 
 last_slice: 4
+reviewed_commit: 7c320a4e94d188b31fd316b5f2ba197585de4a46
 ---
 
 # TEC-80 Retirer les tests de chantier restants
