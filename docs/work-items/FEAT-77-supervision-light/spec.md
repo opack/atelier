@@ -3,14 +3,15 @@ id: FEAT-77
 type: FEAT
 title: Supervision light
 status: draft
-tdd:                 # yes | no : décision humaine, obligatoire avant signature
-supervision: full    # full | light | minimal : vide = défaut du projet (full), fixé à la signature
+tdd: yes
+supervision: light   # full | light | minimal : vide = défaut du projet (full), fixé à la signature
 branch: feat/FEAT-77-supervision-light
 created_at: 2026-12-06
 signed_by:
 signed_at:
 rel_parent: EPIC-68
 rel_depends_on: FEAT-74, TEC-95
+rel_origin: FEAT-74/F3
 ---
 
 # FEAT-77 Supervision light
@@ -56,6 +57,7 @@ Hors périmètre : l'autopilot, le sous-agent `test-writer` et le champ `nextCom
 - Code : `lib/review-points.mjs` (portée et numéro des sections `## Revue N : <portée> : <date>`, points qui attendent l'humain), `lib/cli/review-points.mjs` (`review-ids --json`, avec le niveau lu par `status`), `lib/vocabulary.mjs` (titre de revue, marqueur `Claude`). Pas de nouvelle commande.
 - Textes : `skills/review`, `skills/build`, `skills/write-tests`, `agents/reviewer.md`, `agents/overfit-checker.md`, `templates/decisions.md` si le marqueur y figure.
 - ADR 0019 (table, relecteur de tests), ADR 0026 (la règle de validation est dans la CLI), ADR 0013 (sign, adr, close inchangés), ADR 0008 (ce chantier ne profite pas de son propre comportement).
+- Ce chantier est mené en `light` avec le plugin de main (ADR 0008) : sa tranche en TDD est le premier essai réel du relecteur de tests (suite FEAT-74/F3), le reste suit le comportement de main, donc celui de `full`. Le constat de l'essai va au bilan.
 - Décision d'EPIC-68 du 2026-12-06 : le retrait d'une preuve ponctuelle nommée au plan n'est ni signalé ni soumis à décision.
 
 ## 4. Questions ouvertes
