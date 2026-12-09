@@ -13,7 +13,7 @@ rel_parent: EPIC-68
 rel_depends_on: FEAT-74, TEC-95
 rel_origin: FEAT-74/F3
 slice_tdd: yes
-tests_commit: 
+tests_commit: 067591f
 slice: 1
 ---
 
@@ -102,3 +102,4 @@ Questions si manquant : qui peut lire / écrire quoi, et où l'autorisation est-
 - 2026-12-09 : tests rouverts (gel quitté : ae01557) : OB1 et OD1 du vérificateur de surapprentissage (tranche 1) : une section de revue de portée impossible ou placée après la revue en cours, un tableau mal titré et une ligne de point hors tableau dans la portée doivent attendre l'utilisateur ; aucun test ne les couvre
 - 2026-12-09 : tests regelés : 8dbd1c8
 - 2026-12-09 : tests rouverts (gel quitté : 8dbd1c8) : revue 1 tranche 1 : RB1 (une spec valide garde son niveau avec une configuration invalide, ADR 0019) et RD1 (titre non reconnu quand la portée n'a aucune revue reconnue)
+- 2026-12-09 : tests regelés : 067591f
