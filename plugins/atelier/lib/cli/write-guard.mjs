@@ -165,7 +165,6 @@ function guardWrite(input, projectRoot) {
     candidates,
     branch,
     bypass: readBypass(projectRoot, branch),
-    ...(config.mode === 'companion' ? registryFiles(filePath) : {}),
     fileExists,
     existingSpec: currentText === null ? null : parseFrontMatter(currentText),
     proposedSpec: proposedText === null ? null : parseFrontMatter(proposedText),

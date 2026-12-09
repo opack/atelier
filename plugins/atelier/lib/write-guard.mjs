@@ -120,6 +120,8 @@ export function registryRefusal(context) {
 // settings) free, and the work item rules for the rest. In every mode, `stateFiles` (the registry of the
 // companions, absolute, as written and canonical) and `writtenPaths` (the written file, as written and
 // canonical) refuse any write to the registry, before every other rule (ADR 0020).
+// The CLI (guardWrite) applies `registryRefusal` before resolving the configuration, so it does not pass
+// `stateFiles` to `decideWrite`.
 export function decideWrite(context) {
   const { relativePath, root = 'code', toolName, config, workItem, candidates = [], branch, bypass, fileExists, existingSpec, proposedSpec, committedSpec, committedSpecError } = context
   const stateRefusal = registryRefusal({ ...context, ignoreCase: config.ignoreCase })
