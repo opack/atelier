@@ -1,6 +1,7 @@
 import assert from 'node:assert/strict'
+import { spawnSync } from 'node:child_process'
 import { describe, it } from 'node:test'
-import { atelierRun, commit, commitFiles, epicPlan, git, makeRepository, planOf, pointTo, temporaryDirectory, writeWorkItem } from './helpers.mjs'
+import { atelierBin, atelierRun, commit, commitFiles, epicPlan, git, makeRepository, planOf, pointTo, temporaryDirectory, writeWorkItem } from './helpers.mjs'
 import { atelierWithEnv } from './helpers-companion.mjs'
 
 // The rule of the remote (ADR 0028) applied by the commands that read a remote: the remote of a
@@ -258,5 +259,70 @@ describe('default branch read on the remote of the rule (atelier base)', () => {
     assert.equal(error.reason, 'default-branch-unknown')
     assert.match(error.message, /upstream/)
     assert.doesNotMatch(error.message, /origin/)
+  })
+})
+
+describe('several remotes without a choice: the commands that judge refuse', () => {
+  it('check-commits : branche d’intégration locale sans suivi, plusieurs remotes sans origin : refus qui nomme les remotes, pas de jugement sur la locale [TEC-96 AC-2]', () => {
+    const directory = makeRepository('main')
+    addRemote(directory, 'alpha')
+    addRemote(directory, 'beta')
+    push(directory, 'alpha', 'main')
+    push(directory, 'beta', 'main')
+    childOfIntegration(directory)
+    commit(directory, 'feat(own): [FEAT-2] own code')
+
+    const result = atelierRun(directory, 'check-commits')
+    assert.equal(result.status, 1, result.output)
+    assert.match(result.output, /alpha/)
+    assert.match(result.output, /beta/)
+    assert.match(result.output, /git remote rename/)
+  })
+
+  it('list --ready : branche d’intégration sans remote choisi, le chantier qui en dépend n’est pas jugé prêt et le message nomme les remotes [TEC-96 AC-2]', () => {
+    const directory = makeRepository('main')
+    writeWorkItem(directory, { id: 'EPIC-1', relations: { integration_branch: 'yes' } })
+    writeWorkItem(directory, { id: 'FEAT-2', status: 'draft', relations: { rel_parent: 'EPIC-1', rel_depends_on: 'FIX-4' } })
+    writeWorkItem(directory, { id: 'FIX-4', status: 'signed', files: { 'plan.md': '# Plan\n' } })
+    commitAll(directory)
+    addRemote(directory, 'alpha')
+    addRemote(directory, 'beta')
+    push(directory, 'alpha', 'main')
+    push(directory, 'beta', 'main')
+    // FIX-4 done in the local integration branch only: reading it without a chosen remote would judge FEAT-2 ready.
+    git(directory, 'switch', '-q', '-c', EPIC_BRANCH)
+    writeWorkItem(directory, { id: 'FIX-4', status: 'done', files: { 'plan.md': '# Plan\n' }, relations: { branch: '' } })
+    commitAll(directory, 'docs(work-items): [FIX-4] done')
+    git(directory, 'switch', '-q', 'main')
+
+    const result = ready(directory)
+    assert.ok(!ids(result.ready).includes('FEAT-2'), JSON.stringify(result))
+    assert.match(result.stderr, /alpha/)
+    assert.match(result.stderr, /beta/)
+  })
+
+  it('close-follow-up : branche par défaut inconnue (plusieurs remotes sans origin), ne ferme rien et nomme les remotes [TEC-96 AC-2]', () => {
+    const directory = makeRepository('main')
+    const report = '# Bilan : essai\n\n## 6. Dette assumée\n- une limite.\n\n## 7. Suites\n- F1 : relire\n\n## 8. Verdict de revue\nok\n'
+    writeWorkItem(directory, { id: 'FIX-22', status: 'done', relations: { done_at: '2026-11-20' }, files: { 'report.md': report } })
+    commitAll(directory)
+    addRemote(directory, 'alpha')
+    addRemote(directory, 'beta')
+    push(directory, 'alpha', 'main')
+    push(directory, 'beta', 'main')
+    const before = git(directory, 'rev-parse', 'HEAD').trim()
+
+    const result = spawnSync(process.execPath, [atelierBin, 'close-follow-up', 'FIX-22/F1', 'dismissed'], {
+      cwd: directory,
+      encoding: 'utf8',
+      input: 'plus utile',
+      env: { ...process.env, CLAUDE_PROJECT_DIR: directory },
+    })
+    const output = `${result.stdout ?? ''}${result.stderr ?? ''}`
+    assert.equal(result.status, 1, output)
+    assert.match(output, /alpha/)
+    assert.match(output, /beta/)
+    assert.equal(git(directory, 'status', '--porcelain', '--untracked-files=all'), '', output)
+    assert.equal(git(directory, 'rev-parse', 'HEAD').trim(), before)
   })
 })
