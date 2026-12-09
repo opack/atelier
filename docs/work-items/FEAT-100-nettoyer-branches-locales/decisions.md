@@ -54,3 +54,13 @@ Une décision qui dépasse le chantier (choix de lib, convention, architecture) 
 - Contexte : l'ADR 0026, accepté après la signature, interdit à un skill de déduire une valeur de git ; le skill choisissait le remote du fetch (règle de `/atelier:new`) et décidait seul de proposer `git worktree prune`.
 - Écarté : réutiliser la règle en prose de `/atelier:new`, parce que c'est elle que TEC-96 doit sortir des skills ; une commande générale du remote, parce qu'elle relève de TEC-96 (si elle existe avant le build, la commande s'appuie dessus).
 - Conséquence : le remote est celui de la branche de référence (`null` si elle est locale, aucun fetch) ; `--json` rend aussi la liste des worktrees `prunable` ; amendement de la spec (§2, AC-12, AC-15).
+
+## 2026-12-09 : conception en 5 tranches, la dernière sans TDD
+- Contexte : `/atelier:plan`, proposition du planner validée par Didier.
+- Écarté : skill, site et version en TDD (valeur par défaut de la spec), parce qu'ils n'ont aucune paire entrée / sortie à tester (AC-15 et AC-18 se vérifient à la revue).
+- Conséquence : primitive du commit de fusion dans son propre domaine (`lib/merge-commit.mjs`), pour FEAT-90 ; contenance par un seul `for-each-ref --merged` ; un `git branch -d|-D` par branche supprimée, pour attribuer chaque erreur (AC-19), borné au nombre de branches supprimées ; la confrontation au §7 se fait sur un clone complet (le clone cloud est superficiel).
+
+## 2026-12-09 : la preuve de contenu, seule base d'une branche supprimable, devient une règle de projet
+- Contexte : FEAT-91 et l'app de gestion (EPIC-85) jugeront aussi qu'une branche peut disparaître ; revenir au seul statut est tentant sans connaître le squash et les commits posés après la fusion.
+- Écarté : la laisser dans l'AC-12 d'EPIC-73 et la spec de FEAT-100, parce qu'elle s'impose à d'autres chantiers (ADR 0014).
+- Portée : projet, ADR 0029
