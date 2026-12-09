@@ -300,3 +300,31 @@ describe('the list goes to reduced commands only', () => {
     })
   }
 })
+
+describe('invalid reduced command at the end of the turn', () => {
+  // A repository whose `tests` check declares the invalid reduced command `reduced`, with a full green
+  // recorded by `atelier checks`, so that only the validity of the reduced command decides the level.
+  function invalidReducedRepository(reduced) {
+    const probe = makeProbe()
+    const directory = makeSlicedRepository({ tdd: 'no' })
+    commitFiles(directory, {
+      '.claude/atelier.json': JSON.stringify({ workItemsDir: 'docs/work-items', checks: [{ name: 'tests', command: probe.command('tests', 'full'), reducedCommand: reduced }] }),
+      'src/keep.mjs': 'export const keep = 1\n',
+    }, 'feat: base')
+    greenBase(directory, probe)
+    return { directory, probe }
+  }
+
+  for (const reduced of ['', '   ', 42]) {
+    it(`reducedCommand ${JSON.stringify(reduced)} : la fin de tour lance la commande complète, sans erreur du hook, et enregistre un vert complet [FEAT-98 AC-10]`, () => {
+      const { directory, probe } = invalidReducedRepository(reduced)
+      write(directory, 'src/keep.mjs', 'export const keep = 2\n')
+      const { status, output } = hookGate(directory)
+      assert.equal(status, 0, output)
+      assert.deepEqual(probe.runs(), ['tests:full', 'tests:full'])
+      assert.equal(probe.env('tests'), null, 'aucune liste pour une commande complète')
+      const gate = gateOf(directory)
+      assert.equal(gate.lastAnyGreen, gate.lastGreen)
+    })
+  }
+})
