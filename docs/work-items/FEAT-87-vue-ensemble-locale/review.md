@@ -104,6 +104,6 @@ Traitement d'un point, la cellule commence par l'un de ces mots-clés : corrigé
 ### À discuter
 | Point | Fichier | Traitement |
 |---|---|---|
-| RD10. La page par défaut est écrite dans `.atelier/` sans `ensureAtelierDirectory` : en compagnon sans exclusion posée, elle apparaît non suivie dans le dépôt du client | `plugins/atelier/lib/cli/overview.mjs` | |
+| RD10. La page par défaut est écrite dans `.atelier/` sans `ensureAtelierDirectory` : en compagnon sans exclusion posée, elle apparaît non suivie dans le dépôt du client | `plugins/atelier/lib/cli/overview.mjs` | corrigé (a6b4370) : `ensureAtelierDirectory` avant la page par défaut ; test ajouté (a4ed64b), compagnon sans exclusion préalable |
 
 - Bilan de la revue : AC-9 à AC-12 conformes, AC-14 (skill, site) vérifié, version 0.26.0, aucun test figé modifié.
