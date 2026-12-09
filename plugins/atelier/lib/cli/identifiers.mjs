@@ -3,7 +3,7 @@
 import { execFileSync } from 'node:child_process'
 import { existsSync, readFileSync, readdirSync } from 'node:fs'
 import { join } from 'node:path'
-import { atelierRootOf, DEFAULT_CONFIG, parseFrontMatter, FIXED_NAMES } from '../common.mjs'
+import { atelierRootOf, DEFAULT_CONFIG, parseFrontMatter, FIXED_NAMES, shortRefName } from '../common.mjs'
 import {
   branchNameIdentifiers,
   commitSubjectIdentifiers,
@@ -46,7 +46,10 @@ export function readWorkItem(projectRoot, config, workItemId) {
 }
 
 // refs/remotes/origin/HEAD is missing from cloud clones, hence the fallbacks.
-const BASE_REF_CANDIDATES = ['refs/remotes/origin/HEAD', 'origin/main', 'origin/master', 'main', 'master']
+export const BASE_REF_CANDIDATES = ['refs/remotes/origin/HEAD', 'origin/main', 'origin/master', 'main', 'master']
+
+// The same candidates as shown to the user (origin/HEAD, origin/main…).
+export const BASE_REF_CANDIDATE_NAMES = BASE_REF_CANDIDATES.map(shortRefName)
 
 export function defaultBaseRef(projectRoot) {
   return BASE_REF_CANDIDATES.find(

@@ -2,8 +2,8 @@
 
 - Date : 2026-12-02
 - Décision prise le : 2026-11-30
-- Statut : acceptée
 - Chantiers d'origine : TEC-1, FEAT-44
+- Remplacée par : 0026
 
 ## Contexte
 atelier tient des règles qui doivent donner la même réponse à chaque fois : identifiant suivant, complétude d'une spec, signature, phase du TDD, péremption d'une revue, clôture. Elles servent à trois consommateurs : les skills (de la prose lue par l'agent), les hooks (des commandes lancées par Claude Code) et, depuis FEAT-44, le mod du bandeau d'état. Le plugin s'installe par une marketplace GitHub, sans étape de construction ni `npm install`, sur Windows, macOS, Linux et les conteneurs cloud.
