@@ -27,7 +27,7 @@ Pour un `FEAT` ou un `REF` dont le périmètre a la taille d'un EPIC (plusieurs 
 
 ## Reconception
 
-Si un `plan.md` existe, les tranches déjà commencées ou revues gardent leur numéro : on ne retire que des tranches à venir. La tranche en cours t'est donnée pour que tu situes ce qui est déjà fait.
+Si un `plan.md` existe, les tranches déjà commencées ou revues gardent leur numéro : on ne retire que des tranches à venir. La tranche en cours t'est donnée pour que tu situes ce qui est déjà fait. Les lignes `- AC-x : fichier › nom du test` sous une tranche déjà commencée (lien test ↔ critère d'un compagnon) sont recopiées telles quelles dans ta proposition.
 
 ## EPIC
 

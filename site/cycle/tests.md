@@ -34,7 +34,7 @@ Les tests des tranches précédentes restent figés : on **ajoute** des tests, o
 
 ### Étape 1 : écrire les tests
 
-Chaque `AC-x` testable de la spec donne au moins un test, dont le nom se termine par l’étiquette du critère, identifiant du chantier compris :
+Chaque `AC-x` testable de la spec donne au moins un test, dont le nom se termine par l’étiquette du critère, identifiant du chantier compris (hors [compagnon](../projet/compagnon), où il n’y a pas d’étiquette) :
 
 ```js
 test('refuse un montant négatif [FEAT-12 AC-2]', () => { … })
@@ -43,9 +43,9 @@ test('refuse un montant négatif [FEAT-12 AC-2]', () => { … })
 - **FEAT** : un test par critère d’acceptation de la tranche.
 - **TEC** : un test par critère testable ; un critère que la spec dit vérifié hors test (revue, CI, déploiement, mesure) n’en demande pas.
 - **FIX** : un test qui reproduit le bug.
-- **REF** : des tests de caractérisation, qui figent le comportement actuel. Exception : eux doivent **passer** dès maintenant. Chacun porte l’étiquette du critère du « Critère de fin » qu’il protège.
+- **REF** : des tests de caractérisation, qui figent le comportement actuel. Exception : eux doivent **passer** dès maintenant. Chacun porte l’étiquette du critère du « Critère de fin » qu’il protège (hors compagnon).
 
-L’étiquette vaut pour **tout test issu d’un critère**, quel que soit le type du chantier. Si le nom du test ne peut pas la contenir telle quelle (framework qui refuse les crochets, par exemple), elle va dans un commentaire sur la ligne au-dessus de la déclaration du test, avant ses décorateurs ou annotations.
+Hors compagnon, l’étiquette vaut pour **tout test issu d’un critère**, quel que soit le type du chantier. Si le nom du test ne peut pas la contenir telle quelle (framework qui refuse les crochets, par exemple), elle va dans un commentaire sur la ligne au-dessus de la déclaration du test, avant ses décorateurs ou annotations. En compagnon, aucune étiquette n’entre dans le nom ni dans un commentaire d’un test du projet : le lien test ↔ critère s’écrit dans le `plan.md` du chantier, sous la tranche, à raison d’une ligne `- AC-x : fichier › nom du test` par couple test ↔ critère (un test qui couvre deux critères donne deux lignes, un critère couvert par plusieurs tests en donne plusieurs). Ces lignes sont commitées dans le compagnon, et la revue les lit là.
 
 ### Où ranger les tests
 

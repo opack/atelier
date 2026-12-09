@@ -51,11 +51,12 @@ Dans le doute, demande à l'utilisateur avant de modifier ou de supprimer.
 Pars des critères d'acceptation de la spec : chaque `AC-x` donne une situation (entrée) et un résultat attendu (sortie).
 
 - **Pas de test pour le principe** : un test par comportement qui compte, pas de test redondant ni de test de détail d'implémentation.
-- **Étiquette** : quel que soit le type de chantier (FEAT, FIX, TEC, REF…), le nom de tout test issu d'un critère se termine par l'étiquette `[<ID> AC-x]`, identifiant du chantier compris (`refuse un montant négatif [FEAT-12 AC-2]`, ou `[FEAT-12 AC-2, AC-3]` pour plusieurs critères) ; aucun autre identifiant de critère dans le nom. Si le framework refuse l'étiquette telle quelle dans le nom, mets-la dans un commentaire sur la ligne au-dessus de la déclaration du test, avant ses décorateurs ou annotations.
+- **Étiquette** (hors compagnon) : quel que soit le type de chantier (FEAT, FIX, TEC, REF…), le nom de tout test issu d'un critère se termine par l'étiquette `[<ID> AC-x]`, identifiant du chantier compris (`refuse un montant négatif [FEAT-12 AC-2]`, ou `[FEAT-12 AC-2, AC-3]` pour plusieurs critères) ; aucun autre identifiant de critère dans le nom. Si le framework refuse l'étiquette telle quelle dans le nom, mets-la dans un commentaire sur la ligne au-dessus de la déclaration du test, avant ses décorateurs ou annotations.
+- **Compagnon** (`mode` de `atelier status --json` : `mode` vaut `companion`) : aucune étiquette `[<ID> AC-x]` dans le nom ni dans un commentaire d'un test du projet (dépôt du client neutre) ; le lien test ↔ critère s'écrit dans le `plan.md` du chantier, sous la tranche, une ligne `- AC-x : fichier › nom du test` par couple test ↔ critère (un test qui couvre deux critères donne deux lignes, un critère couvert par plusieurs tests en donne plusieurs).
 - **FEAT** : au moins un test par `AC-x` de la tranche.
-- **FIX** : un test qui reproduit le bug, lié à l'`AC` de non-régression par son étiquette.
-- **TEC** : un test par `AC-x` testable, avec son étiquette ; un critère que la spec dit vérifié hors test (revue, CI, déploiement, mesure) n'en demande pas.
-- **REF** : des **tests de caractérisation** qui figent le comportement actuel. Chacun porte l'étiquette de l'`AC` du « Critère de fin » qu'il protège. Exception à l'étape 2 (les tests échouent d'abord) : eux doivent **passer** dès maintenant, puisque le code existe et ne doit pas changer de comportement.
+- **FIX** : un test qui reproduit le bug, lié à l'`AC` de non-régression (étiquette hors compagnon, ligne du plan en compagnon).
+- **TEC** : un test par `AC-x` testable, avec son étiquette (hors compagnon) ; un critère que la spec dit vérifié hors test (revue, CI, déploiement, mesure) n'en demande pas.
+- **REF** : des **tests de caractérisation** qui figent le comportement actuel. Chacun porte (étiquette hors compagnon, ligne du plan en compagnon) l'`AC` du « Critère de fin » qu'il protège. Exception à l'étape 2 (les tests échouent d'abord) : eux doivent **passer** dès maintenant, puisque le code existe et ne doit pas changer de comportement.
 
 Rangement :
 - **Domaine** : le comportement observable ou la partie du code que le test vérifie, jamais le chantier qui l'écrit. Chaque test va dans le fichier de tests de son domaine, jamais dans un fichier propre au chantier. Si le projet est déjà rangé par domaine, suis son rangement ; s'il n'est pas rangé par domaine (fichier unique, fichier par ticket ou par chantier), crée le fichier du domaine, nommé d'après le module ou le comportement testé.
@@ -106,6 +107,7 @@ sans `--args` : les arguments de la commande sont la raison d'une réouverture, 
 Puis lance `atelier:test-reviewer` une seule fois, avec :
 - les chemins de la spec et de `plan.md`, la tranche en cours et ses `AC` ;
 - les fichiers de test ;
+- le `mode` de `atelier status --json` (le relecteur n'a pas Bash) : en compagnon (`mode` vaut `companion`), les tests ne portent aucune étiquette et le lien test ↔ critère est lu dans les lignes `- AC-x : fichier › nom du test` de `plan.md`, que tu écris avant de le lancer ;
 - **les listes que rend `atelier new-tests --json`**, telles quelles : `tests` (les tests écrits depuis le dernier gel, chacun avec son `file` et son `name`) et `wholeFiles` (les fichiers « à relire en entier », chacun avec ses `reasons`). Transmets toujours les deux, « aucun » pour une liste vide ; dis-lui que, pour un fichier de `wholeFiles`, il relit chaque test et que toute correction touchant un test de ce fichier est une décision ;
 - au regel après une réouverture, la raison de la réouverture (les arguments de la commande ou l'entrée « tests rouverts » de la spec).
 
@@ -121,9 +123,9 @@ Puis, sans demander à l'utilisateur de relire les tests, passe au commit et au 
 ### Commit et gel
 
 Seulement quand les tests sont relus (en `full`, quand l'utilisateur s'en déclare satisfait) :
-1. Commite **les tests seuls**, prefix `test`, scope du domaine testé, description `add failing tests for AC-1..AC-n` (les `AC` de la tranche ; `add characterization tests` pour un REF ; après une réouverture, une description de ce qui change, ex. `cover AC-4 empty budget`).
+1. Commite **les tests seuls**, prefix `test`, scope du domaine testé, description `add failing tests for AC-1..AC-n` (les `AC` de la tranche ; `add characterization tests` pour un REF ; après une réouverture, une description de ce qui change, ex. `cover AC-4 empty budget`). En compagnon, la description va au dépôt du client : elle décrit le comportement testé (`add failing tests for budget limits`) et ne cite aucun identifiant du compagnon (`AC-x`, `RB2`, `OD3`…).
 2. Fige-les : `atelier freeze-tests`. La commande refuse s'il reste des tests non commités, si le dernier commit ne contient pas de test, si une ligne d'un test d'une tranche précédente a été modifiée ou supprimée sans réouverture, un simple déplacement à l'identique étant accepté (elle liste les fichiers et leurs premières lignes non retrouvées : présente-les à l'utilisateur, qui décide de `/atelier:amend` et / ou `/atelier:write-tests <raison>` ; pas d'option pour passer outre), ou si le début de la tranche (`slice_base`) n'est plus un ancêtre de `HEAD` (seul l'utilisateur corrige ce champ). Après une réouverture, elle ajoute à la spec l'entrée « tests regelés : <hash> ».
-3. La commande écrit `tests_commit` dans la spec (au premier gel, aussi `slice: 1`, et l'entrée de regel le cas échéant) : commite aussitôt la spec seule, à chaque gel : `atelier commit-docs <ID> 'freeze tests' "<dossier du chantier>/spec.md"`. Rien de ce qu'écrit la commande ne reste non commité.
+3. La commande écrit `tests_commit` dans la spec (au premier gel, aussi `slice: 1`, et l'entrée de regel le cas échéant) : commite aussitôt la spec à chaque gel : `atelier commit-docs <ID> 'freeze tests' "<dossier du chantier>/spec.md"` ; en compagnon, ajoute-y `"<dossier du chantier>/plan.md"` (lignes du lien test ↔ critère de la tranche). Rien de ce qu'écrit la commande ne reste non commité.
 4. Indique la suite : `/atelier:build` (la tranche en cours). Conseille de repartir d'un contexte propre : les tests et le plan portent la mémoire.
 
 Une fois figés, les tests ne sont plus modifiables par l'agent jusqu'à la prochaine réouverture par cette commande.
