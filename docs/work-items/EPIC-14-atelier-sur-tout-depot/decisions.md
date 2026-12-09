@@ -38,3 +38,8 @@ Une décision qui dépasse le chantier (choix de lib, convention, architecture) 
 - Contexte : EPIC-55 a réduit son périmètre (amendement du 2026-12-06) : plus de dossier `tests/` du chantier reconnu par atelier, une règle le remplace (invariant positif durable, ou preuve ponctuelle écrite dans la suite du projet puis retirée avant la revue de la dernière tranche).
 - Écarté : garder l'entrée du 2026-12-03, parce que la contrainte qu'elle transmettait au lot compagnon n'existe plus ; FEAT-52 a d'ailleurs été livré sans la traiter.
 - Conséquence : le mode compagnon n'a rien à faire pour les tests de chantier ; la règle d'EPIC-55 s'y applique telle quelle.
+
+## 2026-12-09 : TEC-64, essai sur un dépôt client, est rattaché hors plan
+- Contexte : le compagnon (lot 3, FEAT-52) n'a jamais servi sur un vrai dépôt ; TEC-64 l'éprouve sur Envo, un vrai bug mené de bout en bout, et corrige d'abord la garde du registre (FEAT-52/F1).
+- Écarté : en faire un lot du plan, parce qu'il ne livre pas une capacité de l'EPIC mais vérifie le lot 3 et ses suites ; envo-admin comme cible, parce qu'il est mené en mode intégré.
+- Conséquence : TEC-64 porte `rel_parent: EPIC-14` sans numéro de lot ; il passe avant les lots 4 et 5.
