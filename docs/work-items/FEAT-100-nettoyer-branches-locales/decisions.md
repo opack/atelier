@@ -74,3 +74,8 @@ Une décision qui dépasse le chantier (choix de lib, convention, architecture) 
 - OD2 (refus de `deletionTargets` non testés, code `unknown` hors de la liste vérifiée, nom donné deux fois) : tests en tranche 4.
 - OD3 (la distante est ignorée par le verdict pur : `[gone]` et l'avance non prouvés) : bout en bout en tranche 3.
 - La règle 1 se lit dans l'ordre référence, par défaut, courante ; un statut autre que `done`, `abandoned` ou absent vaut « ouvert » ; le tri compare les noms sans locale.
+
+## 2026-12-09 : tranche 1, étiquettes de deux tests laissées telles quelles (RD1)
+- Contexte : le test du contrat `types/branches.d.ts` porte AC-17 au lieu d'AC-12, celui du tri AC-16 au lieu d'AC-1 ; la tranche 1 couvre par avance une partie de l'AC-1 et de l'AC-12.
+- Écarté : rouvrir les tests figés pour deux étiquettes.
+- Conséquence : exception acceptée par Didier ; à réétiqueter si les tests de la tranche 1 sont rouverts pour une autre raison.
