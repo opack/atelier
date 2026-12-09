@@ -13,7 +13,7 @@ rel_parent: EPIC-68
 rel_depends_on: FEAT-74, TEC-95
 rel_origin: FEAT-74/F3
 slice_tdd: yes
-tests_commit: 
+tests_commit: 8dbd1c8
 slice: 1
 ---
 
@@ -100,3 +100,4 @@ Questions si manquant : qui peut lire / écrire quoi, et où l'autorisation est-
 - 2026-12-09 : tests rouverts (gel quitté : e243626) : deux tests figés à revoir à l'implémentation de la tranche 1 : identifiant français chantierReview dans review-points-validation-command.test.mjs, et liste exacte de VOCABULARY (REF-34 AC-3) sans les termes Revue et chantier que la tranche y ajoute
 - 2026-12-09 : tests regelés : ae01557
 - 2026-12-09 : tests rouverts (gel quitté : ae01557) : OB1 et OD1 du vérificateur de surapprentissage (tranche 1) : une section de revue de portée impossible ou placée après la revue en cours, un tableau mal titré et une ligne de point hors tableau dans la portée doivent attendre l'utilisateur ; aucun test ne les couvre
+- 2026-12-09 : tests regelés : 8dbd1c8
