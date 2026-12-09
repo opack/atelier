@@ -4,6 +4,7 @@ import { fileURLToPath } from 'node:url'
 import { describe, it } from 'node:test'
 import { renderOverviewPage, TEXTS } from '../lib/overview-page.mjs'
 import { embeddedModel, foldedBlocks, modelOf, readyItemOf, rowText, rowsNaming, unfolded, visibleText, workItemOf } from './helpers-overview-page.mjs'
+import { sectionTitled, svgsOf } from './helpers-overview-page.mjs'
 
 // The page of the overview (FEAT-87 slice 2): `renderOverviewPage(model)` renders a given model,
 // without a repository; every displayed text comes from `TEXTS`.
@@ -264,5 +265,51 @@ describe('page of the overview: header, unavailable sections, embedded model', (
     }
     assert.doesNotMatch(html, /<link\b|@import|url\(/i, 'ressource externe dans les styles')
     assert.deepEqual(JSON.parse(embeddedModel(html)), MIXED)
+  })
+})
+
+describe('page of the overview: phrases of the ready section and unavailable sections', () => {
+  it('sans prêt ni bloqué : « Aucun chantier jugé » sans branche de référence, « Aucun chantier non commencé » sinon, jamais les deux [FEAT-87 AC-5]', () => {
+    const unjudged = readyText({ warnings: [{ code: 'no-reference-branch' }] })
+    assert.ok(unjudged.includes('Aucun chantier jugé'), unjudged)
+    assert.ok(!unjudged.includes('Aucun chantier non commencé'), unjudged)
+    const judged = readyText({})
+    assert.ok(judged.includes('Aucun chantier non commencé'), judged)
+    assert.ok(!judged.includes('Aucun chantier jugé'), judged)
+  })
+
+  it('« limite atteinte » seulement quand la limite des travaux en cours est atteinte [FEAT-87 AC-5]', () => {
+    assert.match(readyText({ wip: { limit: 2, count: 2, reached: true } }), /limite atteinte/i)
+    assert.doesNotMatch(readyText({ wip: { limit: 3, count: 2, reached: false } }), /limite atteinte/i)
+  })
+
+  it('la section des chantiers non disponible : son titre suivi de « non disponible » et de sa raison, sans ses lignes [FEAT-87 AC-5]', () => {
+    const html = renderOverviewPage(modelOf({ ready: FILLED_READY, workItems: [workItemOf('FEAT-20')], unavailable: [{ section: 'workItems', reason: 'index-unreadable' }] }))
+    const section = sectionTitled(html, TEXTS.sections.workItems)
+    assert.match(visibleText(section), /non disponible/)
+    assert.ok(visibleText(section).includes('index-unreadable'))
+    assert.equal(rowsNaming(html, 'FEAT-20').length, 0, 'ligne d’un chantier d’une section non disponible')
+    assert.ok(visibleText(html).includes('FEAT-50'), 'les autres sections restent montrées')
+  })
+
+  it('la section des relations non disponible : son titre suivi de « non disponible », sans liste ni SVG [FEAT-87 AC-6]', () => {
+    const html = renderOverviewPage(modelOf({
+      workItems: [workItemOf('FEAT-20', { dependsOn: ['FEAT-21'] }), workItemOf('FEAT-21')],
+      relations: [{ source: 'FEAT-20', relation: 'depends-on', target: 'FEAT-21', targetKnown: true }],
+      unavailable: [{ section: 'relations', reason: 'refs-unreadable' }],
+    }))
+    const section = sectionTitled(html, TEXTS.sections.relations)
+    assert.match(visibleText(section), /non disponible/)
+    assert.equal(svgsOf(html).length, 0)
+    assert.doesNotMatch(section, /<li\b/i)
+  })
+
+  it('une section inconnue de la page, déclarée non disponible, listée après les sections avec sa raison [FEAT-87 AC-5]', () => {
+    const html = renderOverviewPage(modelOf({ ready: FILLED_READY, workItems: [workItemOf('FEAT-20')], unavailable: [{ section: 'deliveries', reason: 'refs-unreadable' }] }))
+    const text = visibleText(html)
+    const mention = text.indexOf('deliveries')
+    assert.ok(mention >= 0, 'section inconnue non listée')
+    assert.ok(text.indexOf('refs-unreadable', mention) >= 0, 'raison absente')
+    assert.ok(mention > text.indexOf('FEAT-51'), 'section inconnue listée avant la fin des sections')
   })
 })

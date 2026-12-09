@@ -1,0 +1,154 @@
+import assert from 'node:assert/strict'
+import { readFileSync } from 'node:fs'
+import { fileURLToPath } from 'node:url'
+import { describe, it } from 'node:test'
+import { graphLayout } from '../lib/overview-graph.mjs'
+import { renderOverviewPage, TEXTS } from '../lib/overview-page.mjs'
+import { modelOf, sectionTitled, svgsOf, visibleText, workItemOf } from './helpers-overview-page.mjs'
+
+// Relations in the page of the overview (FEAT-87 slice 3): the text list of the relations and the SVG
+// graph, drawn from a given model. `graphLayout(model)` gives what the graph draws: { nodes: [{ id,
+// rank (0 at the top), column (0 at the left), known }], edges (the relations shown, as in the model) }.
+
+const typesPath = fileURLToPath(new URL('../types/overview.d.ts', import.meta.url))
+
+// The codes of the relations (union of `relation:` of OverviewRelation).
+function relationCodes() {
+  const union = readFileSync(typesPath, 'utf8').match(/^\s*relation:\s*([^\n]+)$/m)
+  assert.ok(union, 'union des relations absente de types/overview.d.ts')
+  return [...union[1].matchAll(/'([^']+)'/g)].map((match) => match[1])
+}
+
+const closedItem = (id, fields = {}) => workItemOf(id, { status: 'done', step: 'done', closed: true, ...fields })
+const link = (source, relation, target, fields = {}) => ({ source, relation, target, ...fields, targetKnown: fields.targetKnown ?? true })
+
+// Relations of the four kinds, an unknown target, a cycle of dependencies, work items without
+// relation and a relation between two closed work items.
+const RELATED = modelOf({
+  workItems: [
+    workItemOf('EPIC-1', { step: 'epic-children' }),
+    workItemOf('FEAT-20', { parent: ['EPIC-1'], dependsOn: ['FEAT-21'], origin: ['FEAT-45/F1'], replaces: ['FEAT-99'] }),
+    workItemOf('FEAT-21', { status: 'draft', step: 'draft' }),
+    workItemOf('FEAT-22', { dependsOn: ['FEAT-23'] }),
+    workItemOf('FEAT-23', { dependsOn: ['FEAT-22'] }),
+    closedItem('FIX-30', { dependsOn: ['FIX-31'] }),
+    closedItem('FIX-31'),
+    closedItem('FEAT-45'),
+    workItemOf('TEC-50'),
+  ],
+  relations: [
+    link('FEAT-20', 'parent', 'EPIC-1'),
+    link('FEAT-20', 'depends-on', 'FEAT-21'),
+    link('FEAT-20', 'origin', 'FEAT-45', { followUp: 'F1' }),
+    link('FEAT-20', 'replaces', 'FEAT-99', { targetKnown: false }),
+    link('FEAT-22', 'depends-on', 'FEAT-23'),
+    link('FEAT-23', 'depends-on', 'FEAT-22'),
+    link('FIX-30', 'depends-on', 'FIX-31'),
+  ],
+})
+
+const SHOWN = RELATED.relations.filter((relation) => relation.source !== 'FIX-30')
+const NODE_IDS = ['EPIC-1', 'FEAT-20', 'FEAT-21', 'FEAT-22', 'FEAT-23', 'FEAT-45', 'FEAT-99']
+const STATUS_OF = { 'EPIC-1': 'signed', 'FEAT-20': 'signed', 'FEAT-21': 'draft', 'FEAT-22': 'signed', 'FEAT-23': 'signed', 'FEAT-45': 'done' }
+
+const relationsSection = (html) => sectionTitled(html, TEXTS.sections.relations)
+const withoutSvg = (html) => html.replace(/<svg\b[\s\S]*?<\/svg>/gi, ' ')
+
+// The lines of the text list of the relations: the `<li>` of the section, outside the SVG.
+const listLines = (html) => (withoutSvg(relationsSection(html)).match(/<li\b[\s\S]*?<\/li>/gi) ?? []).map(visibleText)
+
+// The innermost `<g>` groups of `svg` (a node: its identifier and its status in text).
+const innermostGroups = (svg) => [...svg.matchAll(/<g\b[^>]*>((?:(?!<g\b)[\s\S])*?)<\/g>/gi)].map((match) => visibleText(match[1]))
+
+describe('relations in the page: text list', () => {
+  const html = renderOverviewPage(RELATED)
+
+  it('un texte de TEXTS par code de relation du contrat [FEAT-87 AC-6]', () => {
+    const codes = relationCodes()
+    assert.deepEqual([...codes].sort(), ['depends-on', 'origin', 'parent', 'replaces'])
+    for (const code of codes) {
+      assert.equal(typeof TEXTS.relations[code], 'string', `pas de texte pour la relation ${code}`)
+      assert.notEqual(TEXTS.relations[code].trim(), '', code)
+    }
+  })
+
+  it('une ligne par relation dont un bout au moins n’est pas clos, avec source, relation en mots, cible et suite citée ; aucune entre deux clos [FEAT-87 AC-6]', () => {
+    const lines = listLines(html)
+    assert.equal(lines.length, SHOWN.length, `lignes : ${lines.join(' | ')}`)
+    SHOWN.forEach((relation, position) => {
+      const line = lines[position]
+      for (const expected of [relation.source, TEXTS.relations[relation.relation], relation.target, ...(relation.followUp ? [relation.followUp] : [])]) {
+        assert.ok(line.includes(expected), `« ${expected} » absent de la ligne « ${line} »`)
+      }
+    })
+    assert.ok(!lines.some((line) => line.includes('depends-on')), 'code de relation affiché au lieu de ses mots')
+    assert.ok(!lines.some((line) => line.includes('FIX-30') || line.includes('FIX-31')), 'relation entre deux clos listée')
+  })
+})
+
+describe('relations in the page: graph', () => {
+  const html = renderOverviewPage(RELATED)
+  const layout = graphLayout(RELATED)
+  const rankOf = (id) => layout.nodes.find((node) => node.id === id).rank
+
+  it('un nœud par chantier relié par une relation montrée, cible inconnue comprise et marquée inconnue, aucun pour un autre chantier ; un trait par relation montrée [FEAT-87 AC-6]', () => {
+    assert.deepEqual(layout.nodes.map((node) => node.id).sort(), [...NODE_IDS].sort())
+    assert.deepEqual(layout.nodes.filter((node) => !node.known).map((node) => node.id), ['FEAT-99'])
+    assert.deepEqual(layout.edges, SHOWN)
+  })
+
+  it('un parent ou une dépendance sur un rang au-dessus de sa source hors cycle ; le cycle ne fait pas échouer la génération ; colonnes dans l’ordre des chantiers [FEAT-87 AC-6]', () => {
+    for (const node of layout.nodes) {
+      assert.ok(Number.isInteger(node.rank) && node.rank >= 0, `rang de ${node.id} : ${node.rank}`)
+      assert.ok(Number.isInteger(node.column) && node.column >= 0, `colonne de ${node.id} : ${node.column}`)
+    }
+    assert.ok(rankOf('EPIC-1') < rankOf('FEAT-20'), 'le parent au-dessus de l’enfant')
+    assert.ok(rankOf('FEAT-21') < rankOf('FEAT-20'), 'la dépendance au-dessus de celui qui en dépend')
+    const places = layout.nodes.map((node) => `${node.rank}:${node.column}`)
+    assert.equal(new Set(places).size, places.length, `deux nœuds à la même place : ${places.join(', ')}`)
+    const order = RELATED.workItems.map((item) => item.id)
+    const known = layout.nodes.filter((node) => node.known)
+    for (const a of known) {
+      for (const b of known) {
+        if (a.rank === b.rank && order.indexOf(a.id) < order.indexOf(b.id)) {
+          assert.ok(a.column < b.column, `${a.id} avant ${b.id} dans le rang ${a.rank}`)
+        }
+      }
+    }
+  })
+
+  it('un SVG titré dans la section des relations, chaque nœud avec son identifiant et son statut en texte, la cible inconnue dite introuvable, une légende des relations [FEAT-87 AC-6]', () => {
+    const svgs = svgsOf(relationsSection(html))
+    assert.equal(svgs.length, 1, 'un seul SVG dans la section des relations')
+    const [svg] = svgs
+    const title = svg.match(/<title\b[^>]*>([\s\S]*?)<\/title>/i)
+    assert.ok(title && visibleText(title[1]) !== '', 'SVG sans titre')
+    const groups = innermostGroups(svg)
+    for (const [id, status] of Object.entries(STATUS_OF)) {
+      assert.ok(groups.some((group) => group.includes(id) && group.includes(status)), `nœud de ${id} sans son statut « ${status} »`)
+    }
+    assert.ok(groups.some((group) => group.includes('FEAT-99') && /introuvable/i.test(group)), 'cible inconnue non dite introuvable')
+    const text = visibleText(svg)
+    for (const id of ['TEC-50', 'FIX-30', 'FIX-31']) {
+      assert.ok(!text.includes(id), `${id} dessiné sans relation montrée`)
+    }
+    for (const code of relationCodes()) {
+      assert.ok(text.includes(TEXTS.relations[code]), `légende sans « ${TEXTS.relations[code]} »`)
+    }
+  })
+
+  it('sans relation à montrer (aucune, ou seulement entre deux clos), la section le dit et ne contient pas de SVG [FEAT-87 AC-6]', () => {
+    const none = modelOf({ workItems: [workItemOf('FEAT-20'), workItemOf('TEC-50')] })
+    const closedOnly = modelOf({
+      workItems: [workItemOf('FEAT-20'), closedItem('FIX-30', { dependsOn: ['FIX-31'] }), closedItem('FIX-31')],
+      relations: [link('FIX-30', 'depends-on', 'FIX-31')],
+    })
+    for (const model of [none, closedOnly]) {
+      const section = relationsSection(renderOverviewPage(model))
+      assert.match(visibleText(section), /aucune relation/i)
+      assert.equal(svgsOf(section).length, 0, 'SVG sans relation à montrer')
+      assert.equal(listLines(renderOverviewPage(model)).length, 0)
+      assert.deepEqual(graphLayout(model), { nodes: [], edges: [] })
+    }
+  })
+})

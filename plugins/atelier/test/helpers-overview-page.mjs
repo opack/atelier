@@ -105,3 +105,20 @@ function embeddedModel(html) {
 }
 
 export { decodeEntities, embeddedModel, foldedBlocks, modelOf, readyItemOf, rowText, rowsNaming, unfolded, visibleText, workItemOf }
+
+// The `<section>` of `html` whose `<h2>` reads `title` (fails when there is none or more than one).
+function sectionTitled(html, title) {
+  const sections = (html.match(/<section\b[\s\S]*?<\/section>/gi) ?? []).filter((section) => {
+    const heading = section.match(/<h2\b[^>]*>([\s\S]*?)<\/h2>/i)
+    return heading && visibleText(heading[1]) === title
+  })
+  assert.equal(sections.length, 1, `une section « ${title} » attendue, ${sections.length} trouvée(s)`)
+  return sections[0]
+}
+
+// The `<svg>` elements of `html`, whole.
+function svgsOf(html) {
+  return html.match(/<svg\b[\s\S]*?<\/svg>/gi) ?? []
+}
+
+export { sectionTitled, svgsOf }
