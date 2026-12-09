@@ -27,3 +27,8 @@ Une décision qui s'impose aux chantiers suivants (portée projet) devient un AD
 ## 2026-12-09 : la mise à la colonne des plans d'EPIC existants se fait une fois, à la main
 - Contexte : relecture SD7 ; `epic-lot` refuse un plan sans colonne et un EPIC clos, et l'ADR 0030 interdit de réécrire un plan après son premier commit, hors colonne.
 - Conséquence : correction unique dans ce chantier, bornée à l'ajout et au remplissage de la colonne (§7) et au retrait des préfixes et du tableau commenté ; l'ADR 0030 le dit dans ses conséquences.
+
+## 2026-12-09 : tout enfant d'un EPIC planifié figure dans la colonne ; plusieurs chantiers par cellule
+- Contexte : Didier (fil de FEAT-89) : un enfant rattaché à un EPIC doit être inscrit en face du bon lot, un enfant absent étant une incohérence ; risque d'un lot déjà occupé. Enfants hors plan existants : TEC-64, FEAT-100, REF-34, REF-36, REF-41.
+- Écarté (en attente de confirmation de Didier) : une ligne ajoutée au plan pour l'enfant hors lot, seconde exception à « écrit une fois ».
+- Conséquence : cellule = identifiants séparés par « , » ; `epic-lot` ajoute au lieu de refuser un lot occupé ; `check-spec` avertit d'un enfant absent du plan, `/atelier:sign` et `/atelier:amend` proposent le lot.
