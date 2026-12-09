@@ -268,7 +268,7 @@ describe('review sections and points that cannot be read as the scope under revi
   })
 })
 
-describe('review 1 of slice 1 (FEAT-77): configuration problem and unrecognized titles', () => {
+describe('configuration problem and unrecognized titles', () => {
   const cleanSliceTwo = reviewTextOf([{ title: `Revue 1 : tranche 2 : ${DATE}`, discuss: [['RD2. Corrigé', '`b.mjs`', 'corrigé (bbb2222)']] }])
   const configProblem = '.claude/atelier.json : « supervision » vaut « max » (full, light, minimal).'
 
