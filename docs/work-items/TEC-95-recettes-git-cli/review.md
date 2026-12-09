@@ -174,6 +174,22 @@ Traitement d'un point, la cellule commence par l'un de ces mots-clés : corrigé
 
 - Bilan de la revue : corrections de la revue 1 justes et complètes ; aucun bloquant ; RD24 corrigé.
 
+## Revue 1 : tranche 6 : 2026-12-09
+- Commit revu : f0d7906
+- Base : ad70e71 (`slice_base`)
+
+### Bloquant
+| Point | Fichier | Traitement |
+|---|---|---|
+| RB1. L'inventaire oublie deux recettes qui déduisent une valeur de git (`amend` l. 21, `init` l. 90) | `docs/work-items/TEC-95-recettes-git-cli/decisions.md` (inventaire) | corrigé (b48723f) : deux lignes au tableau, sort TEC-96, comptes passés à 28 et 25 |
+
+### À discuter
+| Point | Fichier | Traitement |
+|---|---|---|
+| Aucun | | |
+
+- Bilan de la revue : RB1 corrigé ; ADR 0026, fusion de `main` et version 0.25.0 conformes.
+
 ## Comparaison prose contre code (AC-6)
 
 Prose supprimée : la puce « liste des seuls tests écrits depuis le dernier gel » de `plugins/atelier/skills/write-tests/SKILL.md` à `HEAD` avant la tranche 5 (définition, point de départ, recette, transmission). Code qui la remplace : `plugins/atelier/lib/new-tests.mjs` (`newTests`, `testsStartOf`), `plugins/atelier/lib/cli/new-tests.mjs` (`commandNewTests`, `testsStartOfWorkItem`, `testFilesAt`, `testFilesOfWorkingTree`), `plugins/atelier/lib/tdd.mjs` (`reopeningStartOf`), `plugins/atelier/lib/cli/integration.mjs` (`baseRefChoiceOf`, `workItemBaseOf`). Tests : `plugins/atelier/test/new-tests.test.mjs` (N), `new-tests-lists.test.mjs` (L), `new-tests-command.test.mjs` (C), `integration.test.mjs` (I), `integration-git.test.mjs` (G). Ce que la skill garde en prose : la raison de la réouverture transmise au relecteur, l'arrêt (relecteur non lancé, pas de gel) et l'affichage de `warning`.
