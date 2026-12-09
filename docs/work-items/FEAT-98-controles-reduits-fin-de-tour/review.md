@@ -20,3 +20,22 @@ Traitement d'un point, la cellule commence par l'un de ces mots-clés : corrigé
 | RD1. Commit f4cf7e9 hors convention (`[EPIC-97] amend spec` sur la branche de FEAT-98) | commit f4cf7e9 | exception acceptée (Didier, 2026-12-09) : amendement de l'EPIC parent validé par Didier, fait sur cette branche ; le commit ne se réécrit pas |
 
 - Bilan de la revue : aucun bloquant ; AC-2, AC-3 (hors arrêt au premier échec, renvoyé en tranche 2), AC-5, AC-6, AC-7, AC-9, AC-10 (décision) tenus ; AC-15 : ADR 0027 conforme à la règle codée, ligne de portée présente. Comportement du hook inchangé tant que la tranche 2 n'est pas branchée.
+
+## Revue 1 : tranche 2 : 2026-12-09
+- Commit revu : a0c9c52
+- Base : c030870 (diff propre à la tranche : 0119b38..a0c9c52, 0119b38 étant la fusion de main/TEC-95)
+
+### Bloquant
+| Point | Fichier | Traitement |
+|---|---|---|
+| Aucun | | |
+
+### À discuter
+| Point | Fichier | Traitement |
+|---|---|---|
+| RD2. Fichier de liste unique `.atelier/changed-files` partagé par des fins de tour simultanées | plugins/atelier/lib/cli/checks.mjs:31 | écarté (Didier, 2026-12-09) : pas de scénario réaliste (deux fins de tour simultanées dans le même dossier) ; même course déjà présente sur `gate.json`, rattrapée par le passage complet |
+| RD3. Un nom de fichier contenant un saut de ligne casse le format « un chemin par ligne » | plugins/atelier/lib/cli/checks.mjs:33 | écarté (Didier, 2026-12-09) : pas de scénario réaliste ; le script de la tranche 4 lancerait alors toute la suite |
+| RD4. `git diff` sans `--` après les deux identifiants d'arbre | plugins/atelier/lib/cli/checks.mjs:16 | écarté (Didier, 2026-12-09) : pas de scénario réaliste ; une ambiguïté ferait échouer git, donc niveau complet |
+| RD5. `hookGate` dupliqué dans trois fichiers de test au lieu de `helpers.mjs` | plugins/atelier/test/checks-reduced.test.mjs:61 | reporté (Suites du bilan de FEAT-98 : factoriser `hookGate` dans `helpers.mjs` à la prochaine réouverture des tests du domaine) |
+
+- Bilan de la revue : aucun bloquant ; AC-1, AC-4, AC-6, AC-8, AC-11 couverts et verts, test AC-3 « premier échec arrête la série » ajouté comme convenu en revue 1 ; `runChecksOnce` toujours au complet, `ATELIER_CHANGED_FILES` réservée aux commandes réduites (OB1), aucun chemin passé au shell ; ADR 0026 respecté ; `npm test` 1381/1381.
