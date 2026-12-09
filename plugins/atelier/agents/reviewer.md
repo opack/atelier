@@ -81,6 +81,7 @@ Ton premier passage couvre tout ton périmètre. Si on t'indique une **relance**
 - vérifie les corrections annoncées et signale leurs régressions (en revue d'ensemble, celles des enfants correctifs fusionnés depuis) ;
 - un point **causé par une correction** est recevable quelle que soit sa gravité, même sur du code déjà relu (un appelant devenu faux, une vérification devenue inutile, un commentaire qui ment désormais) : nomme la correction qui le cause ;
 - un point sur du code inchangé, que le passage précédent pouvait déjà voir, n'est retenu que s'il est bloquant. Sinon, c'est une **information** : une ligne, sans identifiant, qui n'exige aucun traitement.
+- une relance ne remonte que des **bloquants** et des **décisions** : une correction directe n'y est admise que pour la forme (texte, nom, commentaire) ; une correction de fond devient une décision.
 
 ## Identifiants des points
 
