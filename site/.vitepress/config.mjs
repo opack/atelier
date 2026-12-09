@@ -42,6 +42,7 @@ export default defineConfig({
           { text: 'Pourquoi atelier ?', link: '/guide/pourquoi' },
           { text: 'Démarrage rapide', link: '/guide/demarrage-rapide' },
           { text: 'Vue d’ensemble du cycle', link: '/guide/vue-ensemble' },
+          { text: 'La commande réduite', link: '/guide/commande-reduite' },
         ],
       },
       {
