@@ -201,4 +201,4 @@ Une décision qui dépasse le chantier (choix de lib, convention, architecture) 
 - AD1 : le Contexte de l'ADR 0026 annonce la correction du prérequis de Node (22), seul écart avec l'ADR 0002 hors de la phrase visée.
 - AD2, écarté : étendre aux agents l'interdiction de recoder une règle (2e puce de la Décision) ; AC-4 ne permet de changer que la phrase sur le déroulé, et ce serait une règle nouvelle. Suite au bilan, pour un prochain ADR.
 
-## 2026-12-09 : ADR 0026 acceptée par Claude
+## 2026-12-09 : ADR 0026 acceptée par Opack

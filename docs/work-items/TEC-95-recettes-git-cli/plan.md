@@ -13,7 +13,7 @@ Sortie : `{ "testsStart": { "commit", "origin": "reopening|slice_base|merge-base
 - `plugins/atelier/lib/tdd.mjs` : lecture du hash qui suit « gel quitté » (`VOCABULARY.amendmentEntries.leftFreeze`), à côté de `reopenTestsEntry` et `isRefreeze`.
 - `plugins/atelier/lib/cli/new-tests.mjs` (nouveau) : la commande ; `ls-tree` filtré par `testPaths` puis un seul `cat-file --batch` au point de départ, fichiers suivis et non suivis lus sur le disque, `diff --no-renames --name-only -z`, `\r\n` normalisés.
 - `plugins/atelier/lib/cli/common.mjs` : `catFileBatch`, déjà partagée (FEAT-53), réutilisée.
-- `plugins/atelier/lib/cli/integration.mjs`, `plugins/atelier/lib/integration.mjs` : `baseRefChoiceOf`, `integrationOfBase`, motif `reason` de `integrationRefChoice` ; messages construits depuis les candidats de la branche par défaut.
+- `plugins/atelier/lib/cli/integration.mjs` : `baseRefChoiceOf`, `integrationOfBase` ; messages construits depuis les candidats de la branche par défaut.
 - `plugins/atelier/lib/cli/identifiers.mjs`, `plugins/atelier/lib/cli/conventions.mjs` : `BASE_REF_CANDIDATES` exporté et `BASE_REF_CANDIDATE_NAMES` ; message des conventions construit depuis ces candidats.
 - `plugins/atelier/lib/spec.mjs` : `ENTRY_START_OPTIONAL_DASH` (début d'entrée d'amendement), lu par `lib/tdd.mjs`.
 - `plugins/atelier/lib/cli.mjs` : entrée `new-tests`.
