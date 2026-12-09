@@ -5,7 +5,7 @@ import { existsSync, readFileSync, rmSync, writeFileSync } from 'node:fs'
 import { basename, join, resolve } from 'node:path'
 import { applyToolEdit, matchesAny, parseFrontMatter, toProjectRelativePath, FIXED_NAMES } from '../common.mjs'
 import { configFile, locateFile } from '../companion.mjs'
-import { decideWrite, registryRefusal, stateFileRefusal } from '../write-guard.mjs'
+import { decideWrite, registryRefusal, hitsStateFile } from '../write-guard.mjs'
 import { canonicalPath, ignoresCase, registryPath, repositoryRoots, resolveRoots } from './companion-roots.mjs'
 import {
   committedFileText,
@@ -108,7 +108,7 @@ function unusableCompanionRefusal(projectRoot, roots, filePath) {
   const ignoreCase = ignoresCase()
   const blocked = `atelier : ${roots.problem} Aucune écriture n’est possible dans le dépôt tant que le compagnon n’est pas réparé : signale-le à l’utilisateur.`
   const configs = (roots.companionPaths ?? []).flatMap((path) => [configFile(path), canonicalPath(configFile(path))])
-  if (stateFileRefusal({ writtenPaths, stateFiles: configs, ignoreCase })) return blocked
+  if (hitsStateFile({ writtenPaths, stateFiles: configs, ignoreCase })) return blocked
   const repository = repositoryRoots(projectRoot)
   const inRepository = [resolve(projectRoot), canonicalPath(projectRoot), repository?.rootCanonical, repository?.rootLogical].filter(Boolean)
   const inside = writtenPaths.some((path) => inRepository.some((base) => toProjectRelativePath(base, path) !== null))

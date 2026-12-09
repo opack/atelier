@@ -92,15 +92,10 @@ function stateFileReason(path) {
 
 // Whether the file is one of the absolute `stateFiles` (as written and canonical). `writtenPaths` are the
 // file as written and canonical.
-function hitsStateFile({ writtenPaths = [], stateFiles = [], ignoreCase = false }) {
+export function hitsStateFile({ writtenPaths = [], stateFiles = [], ignoreCase = false }) {
   const normal = (path) => (ignoreCase ? normalize(path).toLowerCase() : normalize(path))
   const states = new Set(stateFiles.filter((path) => isAbsolute(path)).map(normal))
   return writtenPaths.some((path) => isAbsolute(path) && states.has(normal(path)))
-}
-
-// The refusal reason for a file of the atelier state outside the roots, named as written, or null.
-export function stateFileRefusal(context) {
-  return hitsStateFile(context) ? stateFileReason(context.writtenPaths[0]) : null
 }
 
 // The refusal reason for the registry of the companions (`stateFiles`), or null. It is the same in every
