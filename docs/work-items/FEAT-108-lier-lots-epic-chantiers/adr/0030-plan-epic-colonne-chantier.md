@@ -18,8 +18,8 @@ Un EPIC découpe sa vision en lots, dans le tableau « Lots » de son plan ; cha
 <!-- Une décision, un compromis : un « et » qui joint deux décisions qu'on pourrait défaire séparément en fait deux ADR.
 Formule la règle voulue en « doit / ne doit jamais ». Ce que le code n'applique pas encore n'en est pas retiré et n'est
 pas écrit ici. -->
-- Le plan d'un EPIC doit porter, dans son tableau « Lots », une colonne « Chantier » qui donne les identifiants des chantiers qui réalisent chaque lot, ou rien. Tout enfant de l'EPIC doit y figurer, dans un seul lot ; un enfant qui ne réalise aucun lot prévu rejoint le plus proche.
-- Cette colonne est la seule partie du plan d'un EPIC qui peut changer après son premier commit, et elle ne doit être écrite que par la CLI ; le reste du plan ne doit jamais être réécrit.
+- Le plan d'un EPIC doit porter, dans son tableau « Lots », une colonne « Chantier » qui donne les identifiants des chantiers qui réalisent chaque lot, ou rien. Tout enfant de l'EPIC doit y figurer, dans un seul lot, dont l'objectif doit concorder avec le sien ; un enfant ne doit jamais être rangé dans un lot qui ne le décrit pas.
+- Après son premier commit, le plan d'un EPIC ne doit changer que par la CLI, et seulement de deux façons : la colonne « Chantier », et une ligne de lot ajoutée en fin de tableau pour un enfant dont aucun lot ne concorde. Une ligne existante ne doit jamais être réécrite hors de cette colonne.
 - La colonne situe un enfant dans un lot ; elle ne doit jamais remplacer le rattachement, qui reste déclaré chez l'enfant (`rel_parent`).
 
 
@@ -28,7 +28,8 @@ pas écrit ici. -->
 Option : raison. -->
 - Statu quo (aucun lien écrit, lots et enfants rapprochés par leurs titres) : rapprochement à l'œil, invérifiable par la CLI ; les identifiants ajoutés à la main dans le texte des lots divergent sans que rien le signale.
 - Numéro de lot dans l'en-tête de l'enfant (`epic_lot`) : le lien serait déclaré chez l'enfant comme les autres, mais un plan relu ne montrerait pas quels lots sont pris, et deux enfants pourraient déclarer le même lot sans que le plan le voie.
-- Ligne ajoutée au tableau pour un enfant hors lot : le plan perdrait sa valeur de découpage prévu, et la règle « écrit une fois » aurait une seconde exception.
+- Enfant rangé dans le lot « le moins éloigné » quand aucun ne concorde : le plan mentirait sur ce que réalise chaque lot.
+- Enfant laissé hors du plan : le lien entre l'EPIC et l'enfant ne serait vérifiable que d'un côté.
 - Plan d'EPIC entièrement réécrit au fil des enfants : le plan cesserait d'être la trace du découpage prévu, que le bilan confronte au réalisé.
 
 
@@ -36,7 +37,7 @@ Option : raison. -->
 <!-- Ce que la règle implique, avec au moins une conséquence négative acceptée.
 Aucun contenu de chantier : ni écart du code, ni plan d'action, ni correction ; ces suites vont dans le bilan du chantier. -->
 - Le plan d'un EPIC dit quels chantiers réalisent chaque lot, lisible par un humain comme par la CLI.
-- Un enfant imprévu est rangé dans un lot qui ne le décrivait pas exactement : l'écart se lit dans le bilan de l'EPIC, pas dans le plan.
+- Le tableau des lots mêle le découpage prévu et des lots ajoutés en cours de route ; seuls `decisions.md` et le bilan de l'EPIC disent lesquels étaient prévus.
 - Une même relation est écrite à deux endroits (le `rel_parent` de l'enfant et la cellule du plan) : ils peuvent diverger, ce qu'un contrôle doit signaler.
 - Deux enfants ouverts en parallèle sur des branches différentes s'inscrivent dans le même plan sans se voir tant que l'un n'a pas fusionné ; un conflit de fusion peut en résulter.
 - Un plan d'EPIC sans la colonne est un plan à corriger, pas un ancien format à lire : un plan antérieur à cette règle se corrige une fois, à la main, en ajoutant la colonne.

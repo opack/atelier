@@ -30,5 +30,10 @@ Une décision qui s'impose aux chantiers suivants (portée projet) devient un AD
 
 ## 2026-12-09 : tout enfant d'un EPIC planifié figure dans la colonne ; plusieurs chantiers par cellule
 - Contexte : Didier (fil de FEAT-89) : un enfant rattaché à un EPIC doit être inscrit en face du bon lot, un enfant absent étant une incohérence ; risque d'un lot déjà occupé. Enfants hors plan existants : TEC-64, FEAT-100, REF-34, REF-36, REF-41.
-- Écarté (en attente de confirmation de Didier) : une ligne ajoutée au plan pour l'enfant hors lot, seconde exception à « écrit une fois ».
+- Écarté : ranger un enfant dans « le lot le plus proche » quand aucun objectif ne concorde (Didier, 22:03 : le plan doit dire vrai).
 - Conséquence : cellule = identifiants séparés par « , » ; `epic-lot` ajoute au lieu de refuser un lot occupé ; `check-spec` avertit d'un enfant absent du plan, `/atelier:sign` et `/atelier:amend` proposent le lot.
+
+## 2026-12-09 : un enfant s'inscrit dans un lot dont l'objectif concorde, sinon un lot est ajouté
+- Contexte : Didier (22:03) : pas de « moins pire », les objectifs doivent concorder ; sinon une nouvelle ligne de lot.
+- Conséquence : `atelier epic-lot --add '<objectif>'` ajoute une ligne en fin de tableau ; le jugement de concordance est fait par la skill et décidé par l'utilisateur, pas par la CLI ; ADR 0030 : deux écritures permises après le premier commit (colonne, ligne ajoutée). Migration : TEC-64 (EPIC-14) et REF-41 (EPIC-17) en lots ajoutés, à valider avec Didier dans la tranche de migration.
+- Portée : projet, ADR 0030
