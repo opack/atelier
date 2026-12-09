@@ -47,3 +47,19 @@ describe('atelier overview in a companion', () => {
     assert.deepEqual({ companion: status(companion), project: status(project) }, before)
   })
 })
+
+describe('atelier overview in a companion, without the exclusion of .atelier/', () => {
+  it('--html dans un projet dont .atelier/ n’est pas encore exclu par git : l’exclusion est posée, la page n’apparaît pas dans git status [FEAT-87 AC-12]', () => {
+    const configDir = configDirectory()
+    const companion = companionRepository(['FEAT-1'], { branchFormat: null })
+    const project = clientWithDecoys()
+    writeRegistry(configDir, { 'github.com/client/app': companion })
+    const status = (directory) => git(directory, 'status', '--porcelain', '--untracked-files=all')
+    const before = { companion: status(companion), project: status(project) }
+
+    const html = inClient(project, configDir, 'overview', '--html')
+    assert.equal(html.status, 0, html.output)
+    assert.ok(existsSync(join(project, '.atelier', 'overview.html')), `page absente du dépôt du projet\n${html.output}`)
+    assert.deepEqual({ companion: status(companion), project: status(project) }, before)
+  })
+})
