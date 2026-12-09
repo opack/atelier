@@ -64,3 +64,8 @@ Une décision qui s'impose aux chantiers suivants (portée projet) devient un AD
 ## 2026-12-09 : OD3 et OD4 (surapprentissage des corrections de la revue 1)
 - OD3, un EPIC avec une configuration invalide a une validation vide au lieu de « utilisateur » : exception acceptée par l'utilisateur, parce que le cas est rare, prudent (jamais une validation par l'IA) et que `status` signale déjà la configuration.
 - OD4, sans revue consignée, la raison ne citait plus le problème de configuration : corrigé dans 411bcf8, sans test (texte de la raison).
+
+## 2026-12-09 : la liste « Idées » des relances devient « Informations »
+- Contexte : en relance, le reviewer et l'overfit-checker rangeaient les remarques sur du code inchangé dans une liste « Idées », sans identifiant ; la tranche 2 crée la catégorie « information », sans identifiant ni place dans les tableaux, que la spec décrit « comme une idée de relance ».
+- Écarté : garder les deux listes, parce qu'elles disent la même chose et que la skill aurait deux noms à lire pour un seul traitement (texte libre sous la section de la revue).
+- Hors périmètre : `spec-critic` garde sa liste « Idées » (la spec ne vise que le reviewer et l'overfit-checker).
