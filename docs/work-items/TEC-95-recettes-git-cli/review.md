@@ -158,6 +158,22 @@ Traitement d'un point, la cellule commence par l'un de ces mots-clés : corrigé
 
 - Bilan de la revue : aucun bloquant ; RD20 à RD23 corrigés.
 
+## Revue 2 : tranche 5 : 2026-12-09
+- Commit revu : ef7d408 (relance de la revue 1, commit 1ac2f0a ; corrections 418fa62, bc9d645)
+- Base : 303b53c (`slice_base`)
+
+### Bloquant
+| Point | Fichier | Traitement |
+|---|---|---|
+| Aucun | | |
+
+### À discuter
+| Point | Fichier | Traitement |
+|---|---|---|
+| RD24. Deux lignes ajoutées par RD20 citent `integrationOfBase` au lieu de la fonction qui choisit la base | `docs/work-items/TEC-95-recettes-git-cli/review.md` (tableau AC-6) | corrigé (TMP) : `integrationRefChoice` et `baseRefChoiceOf`, test I ajouté au cas « seulement distante » |
+
+- Bilan de la revue : corrections de la revue 1 justes et complètes ; aucun bloquant ; RD24 corrigé.
+
 ## Comparaison prose contre code (AC-6)
 
 Prose supprimée : la puce « liste des seuls tests écrits depuis le dernier gel » de `plugins/atelier/skills/write-tests/SKILL.md` à `HEAD` avant la tranche 5 (définition, point de départ, recette, transmission). Code qui la remplace : `plugins/atelier/lib/new-tests.mjs` (`newTests`, `testsStartOf`), `plugins/atelier/lib/cli/new-tests.mjs` (`commandNewTests`, `testsStartOfWorkItem`, `testFilesAt`, `testFilesOfWorkingTree`), `plugins/atelier/lib/tdd.mjs` (`reopeningStartOf`), `plugins/atelier/lib/cli/integration.mjs` (`baseRefChoiceOf`, `workItemBaseOf`). Tests : `plugins/atelier/test/new-tests.test.mjs` (N), `new-tests-lists.test.mjs` (L), `new-tests-command.test.mjs` (C), `integration.test.mjs` (I), `integration-git.test.mjs` (G). Ce que la skill garde en prose : la raison de la réouverture transmise au relecteur, l'arrêt (relecteur non lancé, pas de gel) et l'affichage de `warning`.
@@ -175,8 +191,8 @@ Prose supprimée : la puce « liste des seuls tests écrits depuis le dernier ge
 | La base se choisit comme au §2 de `/atelier:review` pour la tranche 1 (branche d'intégration de l'EPIC, sinon branche par défaut) | `lib/cli/integration.mjs:baseRefChoiceOf`, `workItemBaseOf` (règle commune de `set-reviewed` et `check-commits`) | C : `sans slice_base : le merge-base avec la branche d’intégration [TEC-95 AC-1]` ; C : `le merge-base suit une fusion de la branche par défaut dans la branche du chantier [TEC-95 AC-1]` |
 | (Écart) §2 de `review` : la prose s'arrêtait sans `origin/HEAD` et préférait la branche locale | `baseRefChoiceOf` : repli sur `origin/main` puis `main`, préférence pour la branche distante | `decisions.md`, entrée « 2026-12-08 : la base du merge-base est celle de `baseRefOf` » |
 | … l'EPIC à branche d'intégration le plus proche parmi les ancêtres ; sans EPIC à l'option, la branche par défaut | `lib/integration.mjs:workItemBase`, lue par `lib/cli/integration.mjs:workItemBaseOf` | I : `EPIC imbriqués : l’EPIC à l’option le plus proche impose sa branche ; un EPIC n’est pas son propre ancêtre [FEAT-21 AC-5]` ; I : `sans EPIC ancêtre, ou avec des EPIC ancêtres sans l’option ou à no : la branche par défaut [FEAT-21 AC-1]` |
-| … entre la branche locale et la distante, la plus avancée (celle qui contient l'autre) | `lib/integration.mjs:integrationRefChoice`, `lib/cli/integration.mjs:integrationOfBase` | I : `la plus avancée quand l’une contient l’autre, une erreur nommant la branche sinon [FEAT-21 AC-6]` ; G : `locale en retard sur la distante : la distante sert de base [FEAT-21 AC-6]` ; G : `distante en retard sur la locale : la locale sert de base [FEAT-21 AC-6]` |
-| … la distante quand la locale n'existe pas | `lib/cli/integration.mjs:integrationOfBase` | G : `seulement distante : la branche de suivi sert de base [FEAT-21 AC-6]` |
+| … entre la branche locale et la distante, la plus avancée (celle qui contient l'autre) | `lib/integration.mjs:integrationRefChoice`, `lib/cli/integration.mjs:baseRefChoiceOf` (ascendance) | I : `la plus avancée quand l’une contient l’autre, une erreur nommant la branche sinon [FEAT-21 AC-6]` ; G : `locale en retard sur la distante : la distante sert de base [FEAT-21 AC-6]` ; G : `distante en retard sur la locale : la locale sert de base [FEAT-21 AC-6]` |
+| … la distante quand la locale n'existe pas | `lib/integration.mjs:integrationRefChoice` | G : `seulement distante : la branche de suivi sert de base [FEAT-21 AC-6]` ; I : `la plus avancée quand l’une contient l’autre, une erreur nommant la branche sinon [FEAT-21 AC-6]` |
 | Branche d'intégration absente ou divergée : la prose renvoyait au §2 de `review` (arrêt) | `lib/cli/new-tests.mjs:testsStartOfWorkItem` (`integration-missing`, `integration-diverged`) | C : `branche d’intégration absente : erreur integration-missing [TEC-95 AC-1]` ; C : `branche d’intégration divergée de son remote : erreur integration-diverged [TEC-95 AC-1]` |
 | Si `workItem.baseBranch` vaut `null` (branche par défaut inconnue), arrêt : le relecteur n'est pas lancé, les tests ne sont pas figés | `lib/cli/new-tests.mjs:testsStartOfWorkItem` (`default-branch-unknown`, code 2) ; l'arrêt lui-même est dans la skill (AC-3) | C : `branche par défaut introuvable : erreur default-branch-unknown, même avec slice_base [TEC-95 AC-1]` ; l'arrêt, vérifié par la revue du chantier (AC-3) |
 | … dans ce dernier cas seulement (merge-base) : la prose ne s'arrêtait pas avec une réouverture ou `slice_base` | le code établit toujours le merge-base : l'erreur vaut aussi avec `slice_base` (amendement du 2026-12-08, AC-1 : « le merge-base … ne peut pas être établi ») | C : `branche par défaut introuvable : erreur default-branch-unknown, même avec slice_base [TEC-95 AC-1]` |
