@@ -2,7 +2,7 @@
 id: FEAT-87
 type: FEAT
 title: Vue d'ensemble locale et son contrat JSON
-status: signed
+status: done
 tdd: yes
 supervision: full    # full | light | minimal : vide = défaut du projet (full), fixé à la signature
 branch: feat/FEAT-87-vue-ensemble-locale
@@ -17,6 +17,7 @@ slice: chantier
 slice_base: e444074efedaa60da2ebe9db051c8529171bd328
 last_slice: 4
 reviewed_commit: 23c8d099ac38cfd94a2ef74733786aed8c7ebe04
+done_at: 2026-12-09
 ---
 
 # FEAT-87 Vue d'ensemble locale et son contrat JSON

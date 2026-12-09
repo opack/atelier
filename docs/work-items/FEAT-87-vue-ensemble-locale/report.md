@@ -78,6 +78,6 @@ Revues : tranche 1 (2 revues), tranche 2 (1), tranche 3 (2), tranche 4 (2), chan
 | RD11 | test ajouté (e9681d2), corrigé (9d7bd79) |
 | RD12 | corrigé (8d4e24c) |
 
-- Verdict :
-- Validé par :
-- Date :
+- Verdict : accepté
+- Validé par : Didier
+- Date : 2026-12-09
