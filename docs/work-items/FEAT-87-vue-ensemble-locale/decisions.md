@@ -46,3 +46,8 @@ Une décision qui s'impose aux chantiers suivants (portée projet) devient un AD
 - Contexte : l'ADR 0025, fusionné avec FEAT-86, remplace l'ADR 0001 sur lequel s'appuyait SB1 ; la vue d'ensemble juge l'avancement propre d'un chantier par la version que montre `atelier list`.
 - Écarté : garder l'arbre courant (contredit l'ADR 0025, et la page changerait avec la branche où l'on est) ; juger dans la branche de base (réservé par l'ADR 0025 à la livraison des autres chantiers, ici on décrit chaque chantier).
 - Conséquence : un `done` sur sa seule branche non fusionnée est clos et replié ; spec amendée (AC-2, AC-5, AC-6), test de l'AC-2 rouvert. Choix de Didier.
+
+## 2026-12-09 : clos « en attente de livraison » (`awaitingDelivery`)
+- Contexte : après RB1, un `done` sur sa seule branche est clos ; Didier veut aussi voir qu'il n'est pas encore livré.
+- Écarté : lire seulement la colonne Emplacement (à interpréter à la main) ; reporter au lot 4 (chaque chantier passe par cet état entre sa clôture et sa fusion, ce n'est pas un cas rare).
+- Conséquence : une clé booléenne calculée sur la projection de l'index sur la branche de référence (déjà faite par FEAT-86, sans appel git de plus) ; reste en `schemaVersion: 1`, rien n'étant livré. Choix de Didier.
