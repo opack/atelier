@@ -150,3 +150,43 @@ Une décision qui dépasse le chantier (choix de lib, convention, architecture) 
 
 ## 2026-12-09 : revue 1 de la tranche 5 (RD23)
 - RD23 : la phrase « Un objet introuvable donne une source vide (cas jugé impossible) » de l'entrée « listes réelles de la commande new-tests » (tranche 4) ne vaut plus depuis OD17 : un objet introuvable au point de départ ou au merge-base sort en erreur `git` qui nomme le fichier.
+
+## 2026-12-09 : l'ADR 0026 proposé remplace l'ADR 0002 : une skill ou un agent ne déduit jamais une valeur de git
+- Contexte : § 3 (Nouvel ADR) et AC-4 ; la phrase « Le déroulé (questions à l'utilisateur, recueil de ses accords, enchaînement des commandes git) reste dans les skills » de l'ADR 0002 laissait les skills et les agents choisir eux-mêmes des valeurs à partir de sorties de git. Numéro créé par `atelier adr new` (plus grand numéro vu : 0025, sur `origin/main`, après `git fetch --all`), `atelier adr accept 0026 --check` sans problème.
+- Écarté : confier aussi à la CLI les commandes git qui agissent, parce qu'elles suivent un accord recueilli par la skill (hors périmètre, § 3) ; garder la prose sous relecture renforcée, parce qu'une revue de prose ne converge pas (FEAT-74).
+- Conséquence : l'ADR réénonce toute la règle de l'ADR 0002 ; la Décision ne change que la phrase visée, avec la définition de « déduire une valeur de git » du § 3 ; l'ADR 0002 n'est pas modifié. Remplace la conséquence de l'entrée du 2026-12-07 (« l'ADR 0002 reçoit « Portée modifiée par » »), devenue fausse depuis l'amendement du 2026-12-08 : à l'acceptation, l'ADR 0002 passe dans `superseded/`.
+- Portée : projet, ADR 0026
+
+## 2026-12-09 : inventaire des recettes git des skills et des agents
+- Contexte : AC-5. Relevé fait sur l'arbre de travail au commit 9384d1e (HEAD de la tranche 6, sans modification des skills ni des agents depuis), puis refait après la fusion de `main` (abacf01) : sortie des deux grep identique, lignes comprises, par `grep -n 'git '` et `grep -nE 'sinon|à défaut|faute de'` sur `plugins/atelier/skills/*/SKILL.md` et `plugins/atelier/agents/*.md` : 56 lignes pour le premier, 34 pour le second, 78 lignes distinctes. 26 de ces lignes déduisent une valeur de git : elles sont couvertes par les 23 lignes du tableau qui suivent la première ; celle-ci rappelle la recette de `write-tests` traitée ici, retirée de la skill en tranche 5 et donc absente du grep ; les autres affichent une sortie de git (`git diff` montré à l'utilisateur, hash affiché), lancent une commande qui agit (commit, push, fetch, merge, restore, revert, checkout, switch, `git init`), lisent une valeur que la CLI donne déjà (`baseBranch`, `close-check`, `conventions`), décrivent les commandes permises d'un agent, ou ne parlent pas de git (« sinon » d'un déroulé ou d'une question).
+- Sort : « TEC-96 » veut dire laissée au chantier suivant ; chacune y devient une suite du bilan.
+
+| Fichier:ligne | Valeur déduite de git | Code de la CLI qui la calcule déjà | Sort |
+|---|---|---|---|
+| `skills/write-tests/SKILL.md` (puce « liste des seuls tests écrits depuis le dernier gel », aujourd'hui l. 101) | point de départ du dernier gel, tests nouveaux, fichiers à relire en entier | `atelier new-tests --json` (`lib/new-tests.mjs`, `lib/cli/new-tests.mjs`) | traitée ici (TEC-95) |
+| `skills/new/SKILL.md:39-40` | remote du fetch et du push (suivi, sinon `origin`, sinon l'unique) | `pushRemote` (`lib/commit-docs.mjs`), pour le compagnon seulement | TEC-96 |
+| `skills/new/SKILL.md:42` | EPIC à branche d'intégration ouverts (`git branch -a --list '*epic/*'`, `git show <branche>:…/spec.md`) | `workItemIndex` (`lib/cli/relations.mjs`) et `hasIntegrationBranch` (`lib/integration.mjs`) | TEC-96 |
+| `skills/new/SKILL.md:42` | point de départ : la plus avancée entre la branche d'intégration locale et `<remote>/<branche>`, arrêt si divergées | `integrationRefChoice` (`lib/integration.mjs`), `baseRefChoiceOf` (`lib/cli/integration.mjs`) ; `atelier base --parent` ne rend que le nom | TEC-96 |
+| `skills/new/SKILL.md:48` | point de départ sans parent : branche par défaut « à jour » (locale ou distante) | `defaultBranchOf` (`lib/cli/integration.mjs`), nom seulement | TEC-96 |
+| `skills/new/SKILL.md:126` | compagnon sans remote (`git -C … remote` vide), donc avertir l'utilisateur | `pushCompanion` (`lib/cli/commit-docs.mjs`) le sait mais ne le dit pas | TEC-96 |
+| `skills/new/SKILL.md:129-130` | forme du push : suivi d'une branche distante autre que la branche par défaut, nom distant (`git config branch.<b>.merge`) | aucun | TEC-96 |
+| `skills/use/SKILL.md:27` | spec différente de `HEAD` (`git status --porcelain`), donc commit ou rien | aucun (`atelier use` compare au disque) | TEC-96 |
+| `skills/use/SKILL.md:29` | diff de la spec limité à `branch:`, donc commit sans demander | aucun | TEC-96 |
+| `skills/use/SKILL.md:41` | remote du push (renvoi à `new` §7) | `pushRemote` (`lib/commit-docs.mjs`) | TEC-96 |
+| `skills/use/SKILL.md:42` | branche par défaut (`git symbolic-ref`, à défaut `main`, puis `master`) | `defaultBranchOf`, `BASE_REF_CANDIDATES` (`lib/cli/identifiers.mjs`), dans un autre ordre (`origin/HEAD`, `origin/main`, `origin/master`, `main`, `master`) | TEC-96 |
+| `skills/use/SKILL.md:43-44` | forme du push et nom distant | aucun | TEC-96 |
+| `skills/review/SKILL.md:27` | travail commité (`git status --porcelain`), donc arrêt | `uncommittedFiles` (`lib/cli/common.mjs`) | TEC-96 |
+| `skills/review/SKILL.md:28` | dernier commit poussé ou non, donc `commit --amend` permis | aucun | TEC-96 |
+| `skills/review/SKILL.md:34` | base de la revue : merge-base, la plus avancée entre locale et distante, divergence, branche distante si la locale manque, branche par défaut inconnue | `baseRefOf`, `baseRefChoiceOf` (`lib/cli/integration.mjs`), partagés par `set-reviewed`, `check-commits` et `new-tests` ; écarts consignés le 2026-12-08 (« la base du merge-base est celle de `baseRefOf` ») | TEC-96 |
+| `skills/close/SKILL.md:23` | branche d'un EPIC : réutilisée si elle existe, sinon créée ; la plus avancée entre locale et distante, arrêt si divergées | `integrationRefChoice` (`lib/integration.mjs`) | TEC-96 |
+| `skills/close/SKILL.md:25` | branche par défaut à fusionner dans la branche d'intégration | `defaultBranchOf` (`lib/cli/integration.mjs`) | TEC-96 |
+| `skills/close/SKILL.md:28` | référence de la base à fusionner dans le SPIKE (la plus avancée pour une branche d'intégration, `<remote>/<branche>` pour la branche par défaut) | `integrationRefChoice`, `baseRefOf` | TEC-96 |
+| `skills/follow-ups/SKILL.md:62` | remote du push du compagnon (suivi, sinon `origin`, sinon l'unique) | `pushRemote` (`lib/commit-docs.mjs`) | TEC-96 |
+| `skills/list/SKILL.md:14`, `skills/follow-ups/SKILL.md:18` | dépôt avec ou sans remote (`git remote`), donc fetch ou non | aucun en commande (lecture de `git remote` dans `pushCompanion`) | TEC-96 |
+| `skills/init/SKILL.md:83` | configuration du compagnon modifiée ou nouvelle (`git status --porcelain`), donc commit et choix du sujet (jamais commitée ou restaurée) | aucun | TEC-96 |
+| `agents/reviewer.md:28` | tailles des fichiers à la base et dans `HEAD`, ancien chemin d'un fichier renommé | aucun | TEC-96 (mesures du reviewer) |
+| `agents/reviewer.md:50` | fusions de la branche par défaut dans la branche d'intégration (`git merge-base --is-ancestor <commit>^2 …`) | `isAncestor` (`lib/cli/common.mjs`), sans la règle | TEC-96 (mesures du reviewer) |
+| `skills/init/SKILL.md:95` | conventions de branche et de commit du client, tirées des noms de branches et de `git log` | aucun | laissée en prose : une proposition que l'utilisateur valide ou corrige avant toute écriture ; l'inférence d'une convention est un jugement, pas une règle de choix |
+
+## 2026-12-09 : version de Node dans l'ADR 0026
+- L'ADR 0026 écrit « Node 22 au moins », la version qu'exigent les `package.json`, au lieu de « Node 20 » repris de l'ADR 0002 : un fait corrigé, pas un changement de la règle (Didier, 2026-12-09).
