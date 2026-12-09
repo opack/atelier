@@ -20,7 +20,7 @@ describe('spec completeness', () => {
     for (const [type, titles] of Object.entries(REQUIRED_SECTIONS)) {
       const problems = checkSpec(template(`spec-${type.toLowerCase()}`))
       for (const title of titles) {
-        assert.ok(!problems.some((problem) => problem.includes(title) && problem.includes('absente')), `${type} : section « ${title} » absente du template`)
+        assert.ok(problems.includes(`Section « ${title} » vide.`), `${type} : section « ${title} » non trouvée (ou non vide) dans le template`)
       }
     }
   })
