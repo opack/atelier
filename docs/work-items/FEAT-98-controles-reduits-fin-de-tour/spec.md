@@ -11,8 +11,9 @@ signed_by: Opack
 signed_at: 2026-12-09
 rel_parent: EPIC-97
 slice_tdd: yes
-tests_commit: c4e0860
-slice: 1
+tests_commit: 
+slice: 2
+slice_base: c030870ffb4522777983a352874ac8b464411976
 ---
 
 # FEAT-98 Contrôles réduits en fin de tour
