@@ -139,6 +139,25 @@ Traitement d'un point, la cellule commence par l'un de ces mots-clés : corrigé
 
 - Bilan de la revue : corrections de la revue 1 justes et complètes ; aucun bloquant ; RD19 corrigé.
 
+## Revue 1 : tranche 5 : 2026-12-09
+- Commit revu : 1ac2f0a
+- Base : 303b53c (`slice_base`)
+
+### Bloquant
+| Point | Fichier | Traitement |
+|---|---|---|
+| Aucun | | |
+
+### À discuter
+| Point | Fichier | Traitement |
+|---|---|---|
+| RD20. Le tableau AC-6 tasse en une ligne les cas du choix de la base (§2 de `review`) | `docs/work-items/TEC-95-recettes-git-cli/review.md:156` | corrigé (bc9d645) : trois lignes, chacune avec les tests de `integration.test.mjs` et `integration-git.test.mjs` qui la couvrent |
+| RD21. `supervision.md` parle encore d'une seule liste | `site/fondations/supervision.md:58` | corrigé (418fa62) : les deux listes de `atelier new-tests --json` |
+| RD22. Les codes de `reasons` ne sont expliqués nulle part | `plugins/atelier/agents/test-reviewer.md:13` | corrigé (418fa62) : motif indicatif, la règle de relecture vaut quel qu'il soit |
+| RD23. Une entrée de `decisions.md` citée par AC-6 dit le contraire du code depuis OD17 | `docs/work-items/TEC-95-recettes-git-cli/decisions.md:132` | corrigé (bc9d645) : entrée datée qui annule la phrase par renvoi à OD17 |
+
+- Bilan de la revue : aucun bloquant ; RD20 à RD23 corrigés.
+
 ## Comparaison prose contre code (AC-6)
 
 Prose supprimée : la puce « liste des seuls tests écrits depuis le dernier gel » de `plugins/atelier/skills/write-tests/SKILL.md` à `HEAD` avant la tranche 5 (définition, point de départ, recette, transmission). Code qui la remplace : `plugins/atelier/lib/new-tests.mjs` (`newTests`, `testsStartOf`), `plugins/atelier/lib/cli/new-tests.mjs` (`commandNewTests`, `testsStartOfWorkItem`, `testFilesAt`, `testFilesOfWorkingTree`), `plugins/atelier/lib/tdd.mjs` (`reopeningStartOf`), `plugins/atelier/lib/cli/integration.mjs` (`baseRefChoiceOf`, `workItemBaseOf`). Tests : `plugins/atelier/test/new-tests.test.mjs` (N), `new-tests-lists.test.mjs` (L), `new-tests-command.test.mjs` (C), `integration.test.mjs` (I), `integration-git.test.mjs` (G). Ce que la skill garde en prose : la raison de la réouverture transmise au relecteur, l'arrêt (relecteur non lancé, pas de gel) et l'affichage de `warning`.
