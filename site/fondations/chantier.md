@@ -26,7 +26,7 @@ Les formats de branche et de commit sont ceux d’atelier quand le projet n’en
 
 Le type de chantier est indépendant du préfixe de commit : un chantier `TEC` peut produire des commits `fix(ci)` ou `feat(envelopes)`.
 
-Pour parcourir les chantiers du projet sans fouiller `docs/work-items/`, `/atelier:list` les liste (arbre courant et autres branches) avec leur statut et leur étape, et `/atelier:open <ID>` ouvre le dossier d’un chantier de l’arbre courant.
+Pour parcourir les chantiers du projet sans fouiller `docs/work-items/`, `/atelier:list` les liste (arbre courant et autres branches) avec leur statut et leur étape, et `/atelier:open <ID>` ouvre le dossier d’un chantier de l’arbre courant. Pour une vue d’ensemble (tous les chantiers, prêts et bloqués, graphe des relations), `/atelier:overview` écrit une page locale et l’ouvre dans votre navigateur.
 
 ## Le chantier actif
 
