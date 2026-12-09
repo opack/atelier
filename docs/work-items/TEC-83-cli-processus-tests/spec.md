@@ -31,6 +31,7 @@ Les utilitaires de test appellent la CLI dans le processus du test (`main` de `l
 <!-- Fichiers, services, environnements concernés. Hors périmètre. Optionnel pour une petite tâche. -->
 - Dans le périmètre : `plugins/atelier/test/helpers*.mjs` (le harnais : `atelierRun` et les appels directs du binaire), les fichiers de test qui lancent `bin/atelier` eux-mêmes, et les tests de bout en bout gardés sur le binaire.
 - Le harnais rend le même `{ status, output }` en processus que par le binaire, et aussi `stdout` et `stderr` séparés (`output` vaut `stdout` puis `stderr`, comme par le binaire) : il intercepte `process.exit` (44 appels dans `lib/`) en retenant le premier code de sortie, rend une exception comme `bin/atelier` (son message, code 1), remet `process.exitCode` à zéro après chaque appel, et pose le temps de l'appel le dossier courant, `CLAUDE_PROJECT_DIR` et les variables d'environnement données (ajoutées ou retirées), toutes restaurées ensuite ; les aides qui lèvent une erreur sur un code non nul (`atelier()` d'`identifiers.test.mjs`) gardent ce comportement.
+- `CLAUDE.md` : la règle « les tests appellent la CLI dans le processus, le binaire est réservé au bout en bout » y est citée avec l'ADR qui la porte.
 - Le harnais refuse par une erreur explicite, sans rien lancer : une commande qui lit l'entrée standard (`hook-guard`, `hook-gate`, `close-follow-up`), parce que dans le processus elle lirait l'entrée du test ; une commande dont `main` rend une promesse (`open`, `overview`), parce que sa sortie arriverait après la capture. Ces commandes restent sur le binaire.
 - Hors périmètre : tout changement de `lib/` (si une commande ne peut pas tourner dans le processus sans y toucher, elle reste sur le binaire et le bilan le dit) ; le cache des `git` par commande (lot 8 d'EPIC-55) ; `scripts/measure-tests.mjs` : la colonne des `git` de la CLI tombera vers 0, ses `git` comptant désormais avec ceux des tests (journal d'EPIC-55, 2026-12-08) ; le total reste comparable et la répartition revient au lot 8, qui mesure son levier sur le total.
 
@@ -56,3 +57,4 @@ Format : - AC-1 : Étant donné …, quand …, alors … -->
 
 ## Amendements
 <!-- Après signature : une entrée datée par modification de la spec. -->
+- 2026-12-09 : `CLAUDE.md` entre dans le périmètre (§3), pour citer l'ADR qui porte la règle des appels de la CLI dans les tests. Pourquoi : manque relevé par le planner, les prochains tests doivent connaître la règle ; accord de l'utilisateur à la validation du plan.
