@@ -10,6 +10,22 @@ import { declaredSliceTdd, numberedSlice, testDrivenPhase } from './tdd.mjs'
 
 // ---------- Next step ----------
 
+// The commands of the steps of the process; labels name the commands through these constants,
+// and each branch gives its command explicitly.
+const STEP_COMMANDS = {
+  sign: '/atelier:sign',
+  plan: '/atelier:plan',
+  writeTests: '/atelier:write-tests',
+  build: '/atelier:build',
+  review: '/atelier:review',
+  close: '/atelier:close',
+  new: '/atelier:new',
+  init: '/atelier:init',
+}
+
+// A next step: its label and the step command it proposes (null when it is not a step command).
+const action = (step, command = null) => ({ step, command })
+
 // Whether a signed work item of this type still lacks its plan: FEAT, REF and EPIC are designed
 // before being built.
 export function needsPlan(type, files) {
@@ -22,54 +38,64 @@ export function needsPlan(type, files) {
 // current slice (in TDD: since the freeze of its tests, tests excluded), false when not, null when
 // unknown (see codeCommittedMatters).
 // `candidates` are the work items declaring the branch when none is active (see resolveActiveWorkItem).
-export function nextStep(workItem, review = 'none', children = [], codeCommitted = null, candidates = [], branch = undefined) {
+// Returns { step, command }: the label of the next step and the step command it proposes, or null
+// when the next step is not a step command.
+// Every new branch (`return`) here and in phaseStep needs its case in the `CASES` table of
+// test/next-step-command.test.mjs.
+export function nextAction(workItem, review = 'none', children = [], codeCommitted = null, candidates = [], branch = undefined) {
   if (!workItem) {
-    return noActiveWorkItemMessage(candidates, branch)
+    return action(noActiveWorkItemMessage(candidates, branch))
   }
   if (!workItem.directory || !workItem.spec) {
-    return `Pas de spec pour ${workItem.id}. Ouvrir le chantier : /atelier:new`
+    return action(`Pas de spec pour ${workItem.id}. Ouvrir le chantier : ${STEP_COMMANDS.new}`, STEP_COMMANDS.new)
   }
   const status = workItem.spec.data.status ?? 'draft'
   const type = (workItem.spec.data.type ?? '').toUpperCase()
   if (status === 'done') {
-    return 'Chantier clôturé. Ouvrir la PR si ce n’est pas fait.'
+    return action('Chantier clôturé. Ouvrir la PR si ce n’est pas fait.')
   }
   if (status === 'abandoned') {
-    return 'Chantier abandonné.'
+    return action('Chantier abandonné.')
   }
   if (status !== 'signed') {
-    return 'Compléter la spec puis la signer : /atelier:sign'
+    return action(`Compléter la spec puis la signer : ${STEP_COMMANDS.sign}`, STEP_COMMANDS.sign)
   }
   if (needsPlan(type, workItem.files)) {
-    return type === 'EPIC' ? 'Concevoir le découpage en chantiers : /atelier:plan' : 'Concevoir : /atelier:plan'
+    return action(`${type === 'EPIC' ? 'Concevoir le découpage en chantiers' : 'Concevoir'} : ${STEP_COMMANDS.plan}`, STEP_COMMANDS.plan)
   }
   if (type === 'EPIC') {
     const open = children.filter((child) => !child.closed)
     if (!children.length) {
-      return `Ouvrir les chantiers prévus au plan, rattachés par « rel_parent: ${workItem.id} » : /atelier:new`
+      return action(`Ouvrir les chantiers prévus au plan, rattachés par « rel_parent: ${workItem.id} » : ${STEP_COMMANDS.new}`, STEP_COMMANDS.new)
     }
     if (open.length) {
-      return `${open.length} enfant(s) encore ouvert(s) : ${open.map((child) => child.id).join(', ')}. Les mener à terme (et ouvrir les lots restants du plan : /atelier:new), puis clôturer l’EPIC.`
+      return action(`${open.length} enfant(s) encore ouvert(s) : ${open.map((child) => child.id).join(', ')}. Les mener à terme (et ouvrir les lots restants du plan : ${STEP_COMMANDS.new}), puis clôturer l’EPIC.`)
     }
     if (!children.some((child) => child.status === 'done')) {
-      return 'Tous les enfants sont clos, aucun n’est done : la vision n’a pas été réalisée. Abandonner l’EPIC : atelier set-status abandoned'
+      return action('Tous les enfants sont clos, aucun n’est done : la vision n’a pas été réalisée. Abandonner l’EPIC : atelier set-status abandoned')
     }
     if (hasIntegrationBranch(workItem.spec.data) && review !== 'current') {
-      return review === 'stale'
-        ? 'Tous les enfants sont clos, mais l’EPIC a changé depuis la revue d’ensemble (code ou spec) : la refaire : /atelier:review'
-        : 'Tous les enfants sont clos : revue d’ensemble de l’EPIC (cohérence entre lots, AC globaux, résolutions de conflits) : /atelier:review'
+      return action(review === 'stale'
+        ? `Tous les enfants sont clos, mais l’EPIC a changé depuis la revue d’ensemble (code ou spec) : la refaire : ${STEP_COMMANDS.review}`
+        : `Tous les enfants sont clos : revue d’ensemble de l’EPIC (cohérence entre lots, AC globaux, résolutions de conflits) : ${STEP_COMMANDS.review}`, STEP_COMMANDS.review)
     }
-    return 'Tous les enfants sont clos : clôturer l’EPIC (bilan prévu / réalisé) : /atelier:close'
+    return action(`Tous les enfants sont clos : clôturer l’EPIC (bilan prévu / réalisé) : ${STEP_COMMANDS.close}`, STEP_COMMANDS.close)
   }
   const { model, slice, sliceCount } = sliceState(workItem)
   const implemented = review === 'none' && codeCommitted === true
   if (model === 'sliced' && slice !== 'chantier') {
-    return `${sliceLabel(slice, sliceCount)} : ${phaseStep(workItem, 'none', implemented)}`
+    const inSlice = phaseStep(workItem, 'none', implemented)
+    return action(`${sliceLabel(slice, sliceCount)} : ${inSlice.step}`, inSlice.command)
   }
   if (model === 'sliced' && review === 'none' && testDrivenPhase(workItem) !== 'writing-tests') {
-    return 'Revue du chantier : faire relire l’ensemble : /atelier:review'
+    return action(`Revue du chantier : faire relire l’ensemble : ${STEP_COMMANDS.review}`, STEP_COMMANDS.review)
   }
   return phaseStep(workItem, review, implemented)
+}
+
+// Label of nextAction (same arguments).
+export function nextStep(...args) {
+  return nextAction(...args).step
 }
 
 // Whether the code committed in the current slice can change the next step, so whether the
@@ -89,32 +115,35 @@ function sliceWithoutTdd(workItem) {
 }
 
 // Next step of the current phase (tests, build, review, close), for a slice or the work item.
+// Every new branch needs its case in `CASES` (test/next-step-command.test.mjs).
 // `implemented`: code was committed in the slice and no review covers it.
 function phaseStep(workItem, review = 'none', implemented = false) {
   const phase = testDrivenPhase(workItem)
   if (phase === 'writing-tests') {
-    return 'Tests d’abord : écrire les tests, vérifier qu’ils échouent, les commiter (aucune implémentation) : /atelier:write-tests'
+    return action(`Tests d’abord : écrire les tests, vérifier qu’ils échouent, les commiter (aucune implémentation) : ${STEP_COMMANDS.writeTests}`, STEP_COMMANDS.writeTests)
   }
   const build = phase === 'implementing'
-    ? 'Implémenter jusqu’à ce que tous les tests passent, sans modifier les tests, puis commiter : /atelier:build'
-    : `Implémenter (sans TDD pour ${sliceWithoutTdd(workItem) ? 'cette tranche' : 'ce chantier'}), puis commiter : /atelier:build`
-  const resume = '(ou reprendre /atelier:build si elle n’est pas finie)'
+    ? `Implémenter jusqu’à ce que tous les tests passent, sans modifier les tests, puis commiter : ${STEP_COMMANDS.build}`
+    : `Implémenter (sans TDD pour ${sliceWithoutTdd(workItem) ? 'cette tranche' : 'ce chantier'}), puis commiter : ${STEP_COMMANDS.build}`
+  const resume = `(ou reprendre ${STEP_COMMANDS.build} si elle n’est pas finie)`
   if (isReviewExempt(workItem)) {
-    return implemented ? `Implémentation commitée : clôturer : /atelier:close ${resume}` : `${build} ; ensuite clôturer : /atelier:close`
+    return implemented
+      ? action(`Implémentation commitée : clôturer : ${STEP_COMMANDS.close} ${resume}`, STEP_COMMANDS.close)
+      : action(`${build} ; ensuite clôturer : ${STEP_COMMANDS.close}`, STEP_COMMANDS.build)
   }
   if (review === 'current') {
-    return 'Revue à jour : clôturer (bilan, verdict) : /atelier:close'
+    return action(`Revue à jour : clôturer (bilan, verdict) : ${STEP_COMMANDS.close}`, STEP_COMMANDS.close)
   }
   if (review === 'stale') {
-    return 'Le code ou la spec a changé depuis la revue : refaire relire : /atelier:review'
+    return action(`Le code ou la spec a changé depuis la revue : refaire relire : ${STEP_COMMANDS.review}`, STEP_COMMANDS.review)
   }
   if (implemented) {
-    return `Implémentation commitée : faire relire : /atelier:review ${resume}`
+    return action(`Implémentation commitée : faire relire : ${STEP_COMMANDS.review} ${resume}`, STEP_COMMANDS.review)
   }
-  return `${build} ; ensuite faire relire : /atelier:review`
+  return action(`${build} ; ensuite faire relire : ${STEP_COMMANDS.review}`, STEP_COMMANDS.build)
 }
 
 // Next step when the companion repository of the project is unusable (see decideRoots).
 export function companionProblemStep() {
-  return 'Compagnon inutilisable : le corriger ou le configurer : /atelier:init'
+  return action(`Compagnon inutilisable : le corriger ou le configurer : ${STEP_COMMANDS.init}`, STEP_COMMANDS.init)
 }

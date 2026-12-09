@@ -15,8 +15,6 @@ const NORMALIZED_POINT_TABLES = POINT_TABLES.map(normalize)
 
 const POINT_COLUMNS = [REVIEW.columns.point, REVIEW.columns.file, REVIEW.columns.treatment]
 
-const LEGACY_ROUND = new RegExp(`^${escapeRegExp(REVIEW.legacyRound)}\\b`)
-
 const RESUMED = REVIEW.markers.resumed
 const FORMER_PREFIX = REVIEW.markers.formerly
 
@@ -55,8 +53,6 @@ const isDelimiterRow = (line) => line.trim().startsWith('|') && tableCells(line)
 // Each section also lists what would make points vanish unseen: `nearTables`, the `###` titles
 // close to a point table title (`### Bloquants`), and `strays`, the rows outside a point table
 // whose first cell starts with a point id.
-// `legacy` is true for a review.md written before FEAT-7 (`## Tour …` sections), which the review
-// checks leave alone.
 export function parseReviewPoints(text) {
   const sections = []
   let section = null
@@ -120,7 +116,7 @@ export function parseReviewPoints(text) {
       line: index + 1,
     })
   })
-  return { legacy: sections.some((candidate) => LEGACY_ROUND.test(candidate.title)), sections }
+  return { sections }
 }
 
 // A `###` title that reads like a point table title without being one: case, accents and `*`
@@ -165,11 +161,7 @@ function requalifiedTarget(treatment) {
 // `(repris)` or `(ex-<ID>)` with nothing above to refer to, a `requalifié (<ID>)` that no
 // `<ID> (ex-…)` takes up further down. With `atClose`, a point whose last occurrence is
 // « reporté (tranche N) » is a problem too.
-// A legacy review.md (`## Tour` sections) is not checked.
 export function reviewPointProblems(parsed, { atClose = false } = {}) {
-  if (parsed.legacy) {
-    return []
-  }
   const problems = []
   const lastOccurrence = new Map()
   const newOccurrences = new Map()
@@ -249,11 +241,11 @@ export function reviewPointProblems(parsed, { atClose = false } = {}) {
   return problems
 }
 
-const REVIEW_ID_PREFIXES = ['RB', 'RD', 'SB', 'SD', 'OB', 'OD']
+const REVIEW_ID_PREFIXES = ['RB', 'RD', 'SB', 'SD', 'OB', 'OD', 'AB', 'AD']
 
 // The next number of each review point prefix and the open review points of a work item, from the
 // texts of its review.md, spec.md and decisions.md (null when absent). RB/RD come from the table
-// rows of review.md, `ex-` references included, so that a number is never reused; SB/SD/OB/OD,
+// rows of review.md, `ex-` references included, so that a number is never reused; SB/SD/OB/OD/AB/AD,
 // which have no file of their own, from any mention in spec.md and decisions.md. A point is open
 // when its last occurrence has no recognised treatment; open points are in file order.
 export function nextReviewIds({ reviewText, spec, decisions }) {
@@ -275,7 +267,7 @@ export function nextReviewIds({ reviewText, spec, decisions }) {
       lastOccurrence.set(row.id, { ...row, section: section.title })
     }
   }
-  for (const [, id] of `${spec ?? ''}\n${decisions ?? ''}`.matchAll(/\b((?:SB|SD|OB|OD)\d+)\b/g)) {
+  for (const [, id] of `${spec ?? ''}\n${decisions ?? ''}`.matchAll(/\b((?:SB|SD|OB|OD|AB|AD)\d+)\b/g)) {
     record(id)
   }
   const open = [...lastOccurrence.values()]

@@ -43,3 +43,18 @@ Une décision qui dépasse le chantier (choix de lib, convention, architecture) 
 - Contexte : la première numérotation suivait le récit (nettoyage, puis vitesse), pas l'ordre conseillé ; or des suites lancées en parallèle à 269 s dépassent le délai des contrôles.
 - Écarté : garder l'ordre du récit en conseillant un autre ordre à part, parce qu'un plan dont l'ordre affiché n'est pas l'ordre à suivre trompe ; laisser la correction au seul journal, parce que le plan venait d'être commité, sans fusion ni lot ouvert.
 - Conséquence : lots renumérotés : 1 suite portable, 2 mesure et dépôts partagés, 3 ancien modèle, 4 contrats, 5 règle, 6 retrait A et D, 7 CLI dans le processus ; au plus deux lots en même temps tant que le lot 2 n'est pas livré. La CI protège tous les lots suivants, chacun lance une suite moins coûteuse, et `test/helpers.mjs` est réécrit avant l'ouverture des branches du nettoyage.
+
+## 2026-12-07 : lot 2 sans scission de `test/helpers.mjs` (TEC-75, SD7)
+- Contexte : le plan prévoyait de scinder `test/helpers.mjs` au lot 2 ; il compte 311 lignes, sous la limite de 400.
+- Écarté : la scission, parce qu'elle grossit le diff et multiplie les conflits avec les branches ouvertes sans rien gagner ; mettre le code des dépôts modèles dans un nouveau fichier suffit, signatures exportées inchangées.
+- Conséquence : TEC-75 ajoute un fichier d'utilitaires et laisse `helpers.mjs` entier.
+
+## 2026-12-08 : mesure du lot 2, conception du lot 7 à relancer et AC-9 à amender (TEC-75, RD17, RD19)
+- Contexte : TEC-75 mesure une médiane de départ de 123 s (`TEC-75/decisions.md`) : la référence de 269 s du §2 n'est plus valable, et l'AC-9 (au plus 135 s) était déjà tenu avant tout levier. Après le lot 2, la CLI lance plus de `git` que les tests (9 478 contre 6 518), dont environ 63 % de `rev-parse` : la condition posée au plan (« la spec amendée avant le lot 7 si ce levier domine ») est remplie.
+- Écarté : garder l'AC-9 et la cible du lot 7 en l'état, parce qu'un critère déjà atteint ne prouverait rien à la clôture.
+- Conséquence : avant le lot 7, relancer la conception (CLI dans le processus et REF « moins de `git` par commande ») et amender l'AC-9 sur une nouvelle référence. Le script `npm run measure:tests` repère la CLI à son processus `bin/atelier` : une fois la CLI appelée dans le processus du test, ses `git` seront comptés avec ceux des tests (colonne CLI vers 0) ; sa répartition est à revoir au lot 7, le total reste comparable.
+
+## 2026-12-08 : mesures pour la conception du lot 7 (session hors chantier, EPIC-97)
+- Contexte : mesure sous WSL (Ubuntu 26.04, Node 22.23.5, 12 cœurs) : `npm test` de 44 à 54 s ; 214 s en série, fichier par fichier.
+- Constats : la suite lance 1188 fois `bin/atelier` (217 `status`, 116 `adr`, 89 `list`) ; un lancement coûte de 55 à 70 ms de plus qu'un appel de `main` dans le processus, soit environ 75 s de CPU sur 214 ; `status --band` lance 21 `git`, dont 7 relisent dans la même commande une valeur déjà lue (`origin/HEAD` 4 fois, `rev-parse --abbrev-ref HEAD` 2 fois) ; l'index des relations relit toutes les branches quand le chantier a des liens.
+- Conséquence : entrée pour la conception à relancer du lot 7 ; un cache limité à une commande, vidé après chaque écriture git de la commande, supprime les doublons sans risque de lecture périmée.

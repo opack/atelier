@@ -2,6 +2,7 @@ import assert from 'node:assert/strict'
 import path from 'node:path'
 import { describe, it } from 'node:test'
 import { applyToolEdit, matchesAny, parseFrontMatter, parsePorcelainPaths, setFrontMatterValues, toProjectRelativePath } from '../lib/common.mjs'
+import { parsePorcelainPathsWithSources } from '../lib/common.mjs'
 
 describe('front matter', () => {
   it('parses values and ignores trailing comments', () => {
@@ -60,5 +61,31 @@ describe('path patterns', () => {
     assert.ok(matchesAny('config/.env.local', ['.env.*']))
     assert.ok(matchesAny('src/secrets/token.txt', ['**/secrets/**']))
     assert.ok(!matchesAny('src/environment.ts', ['.env', '.env.*']))
+  })
+})
+
+describe('lecture de git status avec les chemins d’origine (OD21)', () => {
+  it("garde le chemin d'origine d'un renommage ou d'une copie après sa destination [FEAT-53 AC-9]", () => {
+    const output = ' M docs/notes/réunion.md\0?? src/a b.ts\0R  docs/work-items/FEAT-12-x/adr/0014-x.md\0docs/work-items/FEAT-12-x/adr/rejected/0014-x.md\0C  docs/adr/0002-copie.md\0docs/adr/0001-un.md\0 D docs/adr/0003-x.md\0'
+    assert.deepEqual(parsePorcelainPathsWithSources(output), [
+      'docs/notes/réunion.md',
+      'src/a b.ts',
+      'docs/work-items/FEAT-12-x/adr/0014-x.md',
+      'docs/work-items/FEAT-12-x/adr/rejected/0014-x.md',
+      'docs/adr/0002-copie.md',
+      'docs/adr/0001-un.md',
+      'docs/adr/0003-x.md',
+    ])
+    assert.deepEqual(parsePorcelainPathsWithSources(''), [])
+  })
+
+  it('lit un renommage dans le worktree comme dans l’index, et un renommage sans chemin d’origine sans planter [FEAT-53 AC-9]', () => {
+    assert.deepEqual(parsePorcelainPathsWithSources(' R docs/b.md\0docs/a.md\0RM docs/d.md\0docs/c.md\0'), ['docs/b.md', 'docs/a.md', 'docs/d.md', 'docs/c.md'])
+    assert.deepEqual(parsePorcelainPathsWithSources('R  docs/b.md\0'), ['docs/b.md'])
+  })
+
+  it('donne les mêmes destinations que la lecture sans chemins d’origine [FEAT-53 AC-9]', () => {
+    const output = ' M a.md\0R  c.md\0b.md\0?? d e.md\0C  g.md\0f.md\0'
+    assert.deepEqual(parsePorcelainPathsWithSources(output).filter((path) => !['b.md', 'f.md'].includes(path)), parsePorcelainPaths(output))
   })
 })
