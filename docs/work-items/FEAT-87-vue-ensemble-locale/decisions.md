@@ -25,7 +25,7 @@ Une décision qui s'impose aux chantiers suivants (portée projet) devient un AD
 ## 2026-12-08 : la page voit tous les chantiers, clos repliés, sans filtre dans ce lot
 - Contexte : Didier craint qu'afficher tous les chantiers, clos compris, devienne vite ingérable et lent.
 - Écarté : un filtre dans la page, parce qu'il demande du JavaScript, prévu à partir du lot 4 ; exclure les clos, parce que la vision de l'EPIC montre aussi les chantiers terminés.
-- Conséquence : clos (selon l'arbre courant, ADR 0001, SB1) dans un bloc replié, relations entre deux clos retirées du graphe et de la liste de la page ; le filtre est à reprendre au lot 4 ou au lot 7. Le coût ne change pas : l'index lit déjà tous les chantiers.
+- Conséquence : clos (statut de la version montrée par `atelier list`, ADR 0025, RB1) dans un bloc replié, relations entre deux clos retirées du graphe et de la liste de la page ; le filtre est à reprendre au lot 4 ou au lot 7. Le coût ne change pas : l'index lit déjà tous les chantiers.
 
 ## 2026-12-08 : textes des causes et avertissements de `ready` recopiés dans `TEXTS` de la page
 - Contexte : conception (planner) ; FEAT-86 a déjà des phrases pour sa sortie texte.
@@ -41,3 +41,8 @@ Une décision qui s'impose aux chantiers suivants (portée projet) devient un AD
 - Contexte : contrôle de surapprentissage de la tranche 1 (OD1 à OD5).
 - Écarté : rouvrir les tests figés pour OD4 (repli du parent sur une autre version, dédoublonnage d'`origin` non couverts), parce qu'ajouter ces tests dans une tranche suivante suffit, sans réouverture.
 - Conséquence : OD1, OD2, OD3, OD5 corrigés ; OD4 reporté aux tests de la tranche 3 (relations dans la page). `warnDuplicates` partagé depuis `lib/cli/relations.mjs`.
+
+## 2026-12-09 : `closed` suit la version montrée par `atelier list` (RB1)
+- Contexte : l'ADR 0025, fusionné avec FEAT-86, remplace l'ADR 0001 sur lequel s'appuyait SB1 ; la vue d'ensemble juge l'avancement propre d'un chantier par la version que montre `atelier list`.
+- Écarté : garder l'arbre courant (contredit l'ADR 0025, et la page changerait avec la branche où l'on est) ; juger dans la branche de base (réservé par l'ADR 0025 à la livraison des autres chantiers, ici on décrit chaque chantier).
+- Conséquence : un `done` sur sa seule branche non fusionnée est clos et replié ; spec amendée (AC-2, AC-5, AC-6), test de l'AC-2 rouvert. Choix de Didier.
