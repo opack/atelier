@@ -24,3 +24,22 @@ Traitement d'un point, la cellule commence par l'un de ces mots-clés : corrigé
 - Bilan de la revue : un bloquant et trois points à discuter, tous traités avec l'accord de Didier. Surapprentissage des corrections : OD3 en exception acceptée, OD4 corrigé (voir `decisions.md`).
 
 Idée sans traitement : exiger les deux tableaux du template dans une section de revue (un seul cas dans le dépôt, qui n'était pas une revue).
+
+## Revue 2 : tranche 1 : 2026-12-09
+- Commit revu : c75f192
+- Base : 8eda450
+- Corrections depuis la revue 1 : 067591f, 6c3a73c (tests), 411bcf8 (code), 75bb5ac (amendement), 5652113 (plan et décisions)
+
+### Bloquant
+| Point | Fichier | Traitement |
+|---|---|---|
+| Aucun | | |
+
+### À discuter
+| Point | Fichier | Traitement |
+|---|---|---|
+| Aucun | | |
+
+- Bilan de la revue : les quatre points de la revue 1 sont traités, sans régression (1386 tests verts).
+
+Idée pour la tranche 3 : la skill `review` doit lire `reviewCount: 0` avec `validation: 'user'` comme « revue à faire, et une section illisible à montrer à l'utilisateur », pas comme une revue à faire valider.
