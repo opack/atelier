@@ -13,7 +13,7 @@ rel_parent: EPIC-14
 rel_depends_on: FEAT-52
 rel_origin: TEC-1/F1, FIX-18/F1, FEAT-21/F2, FEAT-52/F1, FEAT-52/F5, FEAT-53/F4
 slice_tdd: yes
-tests_commit: 
+tests_commit: a06bcdc
 slice: 2
 slice_base: 9f1f6b22e2ee8198499dcec182ff3a28035f3603
 ---
