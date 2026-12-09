@@ -3,7 +3,7 @@ id: FEAT-88
 type: FEAT
 title: Suites des bilans dans la vue d'ensemble
 status: draft
-tdd:                 # yes | no : décision humaine, obligatoire avant signature
+tdd: yes
 supervision: full
 branch: feat/FEAT-88-suites-vue-ensemble
 created_at: 2026-12-07
