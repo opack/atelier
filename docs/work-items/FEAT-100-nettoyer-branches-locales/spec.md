@@ -50,7 +50,7 @@ Questions si manquant : qu'est-ce qui est hors périmètre ? Quelle est la plus 
 
 **Commit de fusion d'un chantier** : le premier commit de la branche de référence, en suivant le premier parent, où la version du chantier, repérée par son identifiant quel que soit son dossier, est `done` (même définition que l'AC-3 de l'EPIC-73 ; SD4).
 
-**Comparaison de contenu** : pour chaque fichier que la branche modifie entre sa base commune avec la branche de référence et son dernier commit (`git diff --no-renames`, les deux chemins d'un renommage comptent), le blob du dernier commit de la branche doit être celui de l'arbre du commit de fusion ; un fichier supprimé par la branche doit en être absent (SD5).
+**Comparaison de contenu** : pour chaque fichier touché par au moins un commit propre à la branche (atteint depuis son dernier commit mais pas depuis la branche de référence ; `git log --raw --no-renames`, les deux chemins d'un renommage comptent), le blob du dernier commit de la branche doit être celui de l'arbre du commit de fusion ; un fichier absent du dernier commit de la branche doit en être absent (SD5). Un fichier rétabli dans son état d'avant ou supprimé de nouveau après la fusion est donc comparé, même s'il ne figure plus dans le diff net depuis la base commune (OB1).
 
 **Verdict** : la première règle qui s'applique, dans cet ordre, donne le verdict d'une branche locale :
 1. elle est la branche de référence, la branche par défaut locale ou la branche courante → gardée (SB1) ;
@@ -153,3 +153,4 @@ Dépôts de fixture pour : fusion par squash, par commit de fusion, par rebase ;
 - 2026-12-09 : le §3 cite l'ADR 0025, qui remplace l'ADR 0001 ; l'AC-18 vise l'écart au plan noté dans le `decisions.md` de l'EPIC-73, et non une modification de son plan, qu'un EPIC ne modifie pas après coup. Signalé par le planner à la conception.
 - 2026-12-09 : tests rouverts (gel quitté : 7b56ac8) : OD1 : un identifiant en minuscules lu après un tiret du slug ne fait pas un chantier
 - 2026-12-09 : tests regelés : 4dc01e4
+- 2026-12-09 : la comparaison de contenu (§2) porte sur les fichiers touchés par les commits propres à la branche, et non plus sur le diff net depuis la base commune, qui laissait passer un fichier rétabli ou supprimé de nouveau après la fusion, contrairement à l'AC-3 (OB1 de la vérification de surapprentissage de la tranche 2).
