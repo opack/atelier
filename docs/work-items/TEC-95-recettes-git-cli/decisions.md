@@ -147,3 +147,6 @@ Une décision qui dépasse le chantier (choix de lib, convention, architecture) 
 - Sans clé `testPaths` dans `.claude/atelier.json`, la commande lit la valeur par défaut de `lib/common.mjs` (`requireConfig`) ; le repérage des fichiers de test par l'agent (§0 de la skill) disparaît. Écarté : garder ce repérage en prose, c'était une valeur déduite hors de la CLI. Tous les tests de la commande tournent sans la clé.
 - Pour `default-branch-unknown`, la skill recommande toujours `git remote set-head origin --auto` à l'utilisateur : une aide à corriger le dépôt, qui ne déduit aucune valeur de git. Écarté : la retirer, l'utilisateur perdrait l'indication que la prose lui donnait.
 - `agents/test-reviewer.md` reçoit une section « Fichiers à relire en entier » (AC-7), que la skill rappelle en une phrase. Écarté : dire qu'ajouter un test reste une correction directe dans un tel fichier, la spec ne le dit pas.
+
+## 2026-12-09 : revue 1 de la tranche 5 (RD23)
+- RD23 : la phrase « Un objet introuvable donne une source vide (cas jugé impossible) » de l'entrée « listes réelles de la commande new-tests » (tranche 4) ne vaut plus depuis OD17 : un objet introuvable au point de départ ou au merge-base sort en erreur `git` qui nomme le fichier.
