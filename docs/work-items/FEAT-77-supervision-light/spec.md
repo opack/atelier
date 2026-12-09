@@ -13,7 +13,7 @@ rel_parent: EPIC-68
 rel_depends_on: FEAT-74, TEC-95
 rel_origin: FEAT-74/F3
 slice_tdd: yes
-tests_commit: e243626
+tests_commit: 
 slice: 1
 ---
 
@@ -97,3 +97,4 @@ Questions si manquant : qui peut lire / écrire quoi, et où l'autorisation est-
 ## Amendements
 <!-- Après signature : une entrée datée par modification de la spec (date, quoi, pourquoi). -->
 - 2026-12-09 : un titre `## ` de `review.md` qui n'est pas un titre de revue reconnu renvoie la validation à l'utilisateur, et un point `reporté (tranche N)` vers la tranche en cours ou une tranche passée, non repris, compte parmi les points qui l'attendent (Description, AC-1), parce que l'un et l'autre laisseraient l'IA valider à tort sans que rien le signale ; manques relevés par la conception (`/atelier:plan`).
+- 2026-12-09 : tests rouverts (gel quitté : e243626) : deux tests figés à revoir à l'implémentation de la tranche 1 : identifiant français chantierReview dans review-points-validation-command.test.mjs, et liste exacte de VOCABULARY (REF-34 AC-3) sans les termes Revue et chantier que la tranche y ajoute
