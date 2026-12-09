@@ -49,3 +49,18 @@
 - `check-spec` affiche le problème en note (ligne brute, comme la note sur les relations), hors des problèmes qui donnent le code 2. Écarté : le ranger parmi les problèmes de la spec, ce qui changerait le code de sortie et ferait refuser `sign` (contraire à AC-10).
 - `reducedCommandProblems` lit `config.checks` directement, sans passer par `checkSpecParts` : la clé ne concerne pas la spec. Elle réutilise `validReducedCommand`, celle de la fin de tour : une valeur signalée est exactement une valeur remplacée par la commande complète.
 - Fin de tour : rien à changer, `checksPlan` passait déjà par `validReducedCommand`.
+
+## 2026-12-09 : tranche 4, choix de `scripts/affected-tests.mjs`
+- Un fichier que le script ne reconnaît pas (skill, agent, template, site, autre script, `plugin.json`) lance toute la suite, comme un module de `lib/` sans test de domaine. Écarté : l'ignorer, parce qu'on ne sait pas quels tests le lisent (les tests `docs*` lisent le site et les skills).
+- Les tests d'architecture ne s'ajoutent que pour un module de `lib/` ou `lib/cli/` ; un fichier de test changé est lancé seul (spec et test figé).
+- `main` ne tourne qu'en lancement direct, sans shell, `cwd` à la racine, et rend le code de sortie de `node --test` (1 sur signal ou erreur de lancement) ; une sélection vide sort 0.
+
+## 2026-12-09 : tranche 4, majorant du domaine `next-step`
+- `npm run measure:tests -- next-step*.test.mjs architecture*.test.mjs` (commit 967a8ec + script non commité, Node 22.23.5, git 2.43.0, Linux 4 cœurs, cloud) : 9,4 s pour `next-step*`, 1,2 s pour `architecture*`, 10,5 s en série. Sous les 15 s : pas d'alerte.
+- Lancement réel du script (fichiers en parallèle), 3 passages : `lib/next-step.mjs` 9,0 à 9,9 s (10 fichiers, 113 tests) ; `lib/stop-hook.mjs` 1,0 à 1,1 s (9 fichiers, 76 tests). Suite complète (`npm test`) sur la même machine : 66 s.
+- La mesure d'AC-16 (tranche 6) reste à faire avec `hook-gate` et la clé déclarée.
+
+## 2026-12-09 : tranche 4, points du contrôle de surapprentissage (choix de Didier)
+- OD2 reporté au bilan (Suites) : un module ne retient que les tests de son domaine, pas ceux des autres domaines qui l'importent (ex. `lib/checks.mjs` ne lance pas `stop-hook-reduced.test.mjs`). Écarté pour cette tranche : retenir les tests qui importent le module, parce qu'il faut amender AC-12 et rouvrir les tests ; la régression reste vue à la revue et à la clôture, qui relancent tout. Le guide (tranche 5) cite ce cas comme exemple de commande trop étroite.
+- OD3 écarté : un test modifié seul ne lance pas les tests d'architecture ; le défaut de convention est vu à la revue, et la correction demanderait d'amender la spec.
+- OD4 écarté : `main` n'a pas de test ; il est correct à la lecture et la mesure de la tranche 6 le fait tourner.
