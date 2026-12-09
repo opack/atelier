@@ -2,13 +2,13 @@
 id: TEC-106
 type: TEC
 title: Découper la CI Windows en trois
-status: draft
+status: signed
 tdd: no
 supervision: full    # full | light | minimal : vide = défaut du projet (full), fixé à la signature
 branch: tec/TEC-106-ci-windows-en-trois
 created_at: 2026-12-09
-signed_by:
-signed_at:
+signed_by: Opack
+signed_at: 2026-12-09
 ---
 
 # TEC-106 Découper la CI Windows en trois
