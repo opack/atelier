@@ -57,6 +57,12 @@ describe('chantier d’une branche', () => {
   it('rend tous les candidats quand le nom porte deux identifiants de chantier [FEAT-100 AC-17]', () => {
     assert.deepEqual(workItemOfBranch('feat/FEAT-4-FIX-9-x', []).candidates.toSorted(), ['FEAT-4', 'FIX-9'])
   })
+
+  it('ne lit pas un chantier dans un mot du slug en minuscules [FEAT-100 AC-8, AC-17]', () => {
+    assert.deepEqual(workItemOfBranch('fix/FIX-30-suite-fix-25', []), { candidates: ['FIX-30'] })
+    assert.deepEqual(workItemOfBranch('feat/foo-fix-9', []), { candidates: [] })
+    assert.deepEqual(workItemOfBranch('feature/JIRA-12-tec-2', []), { candidates: [] })
+  })
 })
 
 describe('verdict : branches protégées et worktrees', () => {
