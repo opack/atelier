@@ -143,6 +143,8 @@ Créé par `/atelier:init`, puis modifié **par vous** : l’agent ne peut pas l
 | `testPaths` | `*.test.*`, `*.spec.*`, `*.snap`, `**/__tests__/**`, `**/__snapshots__/**`, `test/**`, `tests/**`, `e2e/**` | Ce qui compte comme test pour le TDD. |
 | `branchFormat` | `<type>/<ID>-<slug>` | Convention de nom de branche d’un chantier (voir ci-dessous). |
 | `commitFormat` | `<prefix>(<scope>): [<ID>] <description>` | Convention de sujet de commit (voir ci-dessous). |
+| `wipLimit` | aucune | Nombre maximal de chantiers commencés (signés, pas clos, EPIC exclus). Entier strictement positif ; `atelier list --ready` affiche les travaux en cours et « limite atteinte » quand le nombre atteint la limite. Une autre valeur est ignorée, avec un avertissement sur la sortie d’erreur. |
+| `epicPriority` | aucune | Liste d’identifiants d’EPIC, du plus prioritaire au moins prioritaire (casse ignorée, un doublon garde son premier rang). `atelier list --ready` trie chaque chantier selon le premier EPIC listé parmi ses ancêtres, puis par numéro ; les autres passent après. Un identifiant inconnu ou qui n’est pas un EPIC est ignoré avec un avertissement ; une valeur qui n’est pas une liste de chaînes est ignorée en entier. |
 | `supervision` | (absent : `full`) | Niveau de supervision par défaut des chantiers : `full`, `light` ou `minimal` (voir [La supervision](../fondations/supervision)). Une valeur hors de ces trois, ou qui n’est pas du texte, est une erreur signalée par `atelier check-spec` et `atelier status`, jamais un repli ; `""` vaut « non déclaré ». Le champ `supervision` de la spec l’emporte. Sans effet sur un EPIC. |
 
 ## Conventions de branche et de commit

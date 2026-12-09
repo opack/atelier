@@ -6,7 +6,7 @@ import { join } from 'node:path'
 import { FIXED_NAMES, toProjectRelativePath } from '../common.mjs'
 import { buildBranchName, buildCommitSubject, closesFollowUp, reservesIdentifier, resolveTemplate, subjectConforms } from '../conventions.mjs'
 import { findProjectRoot, git, requireConfig } from './common.mjs'
-import { currentBranch, requireActiveWorkItem } from './identifiers.mjs'
+import { BASE_REF_CANDIDATE_NAMES, currentBranch, requireActiveWorkItem } from './identifiers.mjs'
 import { baseRefOf, integrationBranchOf, integrationRefsOf } from './integration.mjs'
 import { readSpecHeaders } from './pointer.mjs'
 import { refsToExclude } from './slices.mjs'
@@ -103,7 +103,7 @@ export function commandCheckCommits() {
   } catch (error) {
     fail(error.message)
   }
-  if (!baseRef) fail('Branche par défaut inconnue (ni origin/HEAD, ni main, ni master) : les commits du chantier ne peuvent pas être lus.')
+  if (!baseRef) fail(`Branche par défaut inconnue (ni ${BASE_REF_CANDIDATE_NAMES.join(', ni ')}) : les commits du chantier ne peuvent pas être lus.`)
   const ids = acceptedIds(projectRoot, config, workItem)
   const wrong = workItemCommits(projectRoot, workItem, baseRef, integration).filter((commit) => !subjectConforms(template, commit.subject, ids) && !closesFollowUp(template, commit.subject))
   if (!wrong.length) return

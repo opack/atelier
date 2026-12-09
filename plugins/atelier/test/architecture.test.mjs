@@ -6,6 +6,7 @@ import { fileURLToPath } from 'node:url'
 import { mjsFiles } from './helpers.mjs'
 import { WORK_ITEM_TYPES } from '../lib/common.mjs'
 import { CRITERION_ID, FINAL_TAG } from '../lib/criteria.mjs'
+import { readTestDeclarations } from '../lib/test-names.mjs'
 
 // Structural rules of lib/ and test/ (EPIC-17). The checks are plain functions of source texts, so
 // that each rule can be shown failing on a fabricated example. This file is left out of the name
@@ -22,48 +23,9 @@ function oversizedFiles(files) {
   return files.filter(({ text }) => text.replace(/\n$/, '').split('\n').length > MAX_LINES).map(({ path }) => path)
 }
 
-// Reads the string starting at text[start] (quote, double quote or backquote). Returns its static
-// part (template expressions dropped), or null when it is not closed.
-function readLiteral(text, start) {
-  const quote = text[start]
-  let value = ''
-  for (let index = start + 1; index < text.length; index++) {
-    const char = text[index]
-    if (char === '\\') { value += text[++index] ?? ''; continue }
-    if (char === quote) return value
-    if (quote === '`' && char === '$' && text[index + 1] === '{') {
-      let depth = 1
-      index += 2
-      while (index < text.length && depth > 0) {
-        if (text[index] === '{') depth++
-        else if (text[index] === '}') depth--
-        index++
-      }
-      index--
-      value += ' '
-      continue
-    }
-    value += char
-  }
-  return null
-}
-
-// Names given to describe / it / test in a source: a literal whole, a template by its static part;
-// a variable or any other expression is ignored.
-function testNames(source) {
-  const names = []
-  for (const match of source.matchAll(/(?<![\w.$])(describe|it|test)(?:\.(?:only|skip|todo))?\(\s*/g)) {
-    const start = match.index + match[0].length
-    if (!['\'', '"', '`'].includes(source[start])) continue
-    const name = readLiteral(source, start)
-    if (name !== null) names.push({ kind: match[1] === 'describe' ? 'describe' : 'test', name })
-  }
-  return names
-}
-
 function nameProblems(source) {
   const problems = []
-  for (const { kind, name } of testNames(source)) {
+  for (const { kind, name } of readTestDeclarations(source).declarations) {
     if (kind === 'describe' && WORK_ITEM_ID.test(name)) problems.push(`describe nommé d'après un chantier : « ${name} »`)
     else if (kind === 'test' && CRITERION_ID.test(name.replace(FINAL_TAG, ''))) {
       problems.push(`critère hors de l'étiquette finale [<ID> AC-n] : « ${name} »`)
