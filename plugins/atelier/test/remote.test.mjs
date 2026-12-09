@@ -1,6 +1,7 @@
 import assert from 'node:assert/strict'
 import { describe, it } from 'node:test'
 import { defaultBranchCandidates, remoteChoice } from '../lib/remote.mjs'
+import { remoteRefusalMessage } from '../lib/remote.mjs'
 
 // The rule of the remote (ADR 0028): one pure function chooses the remote of a branch, another the
 // refs that may designate the default branch on it. The commands that apply it: remote-git.test.mjs.
@@ -37,5 +38,21 @@ describe('candidates of the default branch', () => {
 
   it('plusieurs remotes sans choix : aucun candidat, la branche par défaut est inconnue [TEC-96 AC-2]', () => {
     assert.deepEqual(defaultBranchCandidates({ remote: null, remotes: ['alpha', 'beta'] }), [])
+  })
+})
+
+describe('refusal when several remotes remain without a choice', () => {
+  it('branche par défaut : seul le renommage d’un remote en origin est proposé, jamais le suivi, qu’elle ignore [TEC-96 AC-2]', () => {
+    const message = remoteRefusalMessage(['alpha', 'beta'], 'default')
+    assert.match(message, /alpha, beta/)
+    assert.match(message, /git remote rename <remote> origin/)
+    assert.doesNotMatch(message, /set-upstream|suivi/)
+  })
+
+  it('branche lue ou poussée : renommage d’un remote en origin, ou suivi de la branche [TEC-96 AC-2]', () => {
+    const message = remoteRefusalMessage(['alpha', 'beta'], 'branch')
+    assert.match(message, /alpha, beta/)
+    assert.match(message, /git remote rename <remote> origin/)
+    assert.match(message, /git branch --set-upstream-to=<remote>\/<branche>/)
   })
 })

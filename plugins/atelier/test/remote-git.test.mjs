@@ -326,3 +326,53 @@ describe('several remotes without a choice: the commands that judge refuse', () 
     assert.equal(git(directory, 'rev-parse', 'HEAD').trim(), before)
   })
 })
+
+describe('review 3 of slice 1: refusal advice, new-tests reason, default branch without <R>/HEAD', () => {
+  it('base : branche par défaut sans remote choisi, la branche courante en suit un : refus qui ne conseille que le renommage [TEC-96 AC-2]', () => {
+    const directory = makeRepository('main')
+    writeWorkItem(directory, { id: 'EPIC-1' })
+    commitAll(directory)
+    addRemote(directory, 'alpha')
+    addRemote(directory, 'beta')
+    git(directory, 'push', '-q', '-u', 'alpha', 'main')
+    push(directory, 'beta', 'main')
+
+    const result = atelierRun(directory, 'base', '--parent', 'EPIC-1')
+    assert.equal(result.status, 2, result.output)
+    assert.match(result.output, /alpha/)
+    assert.match(result.output, /beta/)
+    assert.match(result.output, /git remote rename/)
+    assert.doesNotMatch(result.output, /set-upstream/)
+  })
+
+  it('new-tests : branche d’intégration sans remote choisi (plusieurs remotes sans origin ni suivi), motif remote-unchosen [TEC-96 AC-2]', () => {
+    const directory = makeRepository('main')
+    addRemote(directory, 'alpha')
+    addRemote(directory, 'beta')
+    push(directory, 'alpha', 'main')
+    push(directory, 'beta', 'main')
+    childOfIntegration(directory)
+
+    const result = atelierWithEnv(directory, {}, 'new-tests', '--json')
+    assert.notEqual(result.status, 0, result.output)
+    const { error } = JSON.parse(result.stdout)
+    assert.equal(error.reason, 'remote-unchosen')
+    assert.match(error.message, /alpha/)
+    assert.match(error.message, /beta/)
+  })
+
+  it('base : unique remote sans <R>/HEAD (retiré), branche par défaut <R>/main, sans main local [TEC-96 AC-2]', () => {
+    const directory = makeRepository('main')
+    writeWorkItem(directory, { id: 'EPIC-1' })
+    commitAll(directory)
+    addRemote(directory, 'upstream')
+    push(directory, 'upstream', 'main')
+    git(directory, 'remote', 'set-head', 'upstream', '-d')
+    git(directory, 'switch', '-q', '-c', 'work')
+    git(directory, 'branch', '-q', '-D', 'main')
+
+    const result = atelierRun(directory, 'base', '--parent', 'EPIC-1')
+    assert.equal(result.status, 0, result.output)
+    assert.equal(result.output.trim(), 'main')
+  })
+})
