@@ -3,7 +3,7 @@ id: TEC-83
 type: TEC
 title: CLI dans le processus des tests
 status: draft
-tdd:                 # yes | no : décision humaine, obligatoire avant signature
+tdd: yes                # yes | no : décision humaine, obligatoire avant signature
 branch: tec/TEC-83-cli-processus-tests
 created_at: 2026-12-06
 signed_by:
