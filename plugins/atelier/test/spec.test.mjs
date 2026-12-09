@@ -6,6 +6,7 @@ import { appendAmendmentEntry, checkSpec, parseAmendments } from '../lib/spec.mj
 import { parseFrontMatter } from '../lib/common.mjs'
 import { refreezeTestsEntry, reopenTestsEntry } from '../lib/tdd.mjs'
 import { template, temporaryDirectory, makeRepository, atelier, completeBodies, specText, writeWorkItem, makeWorkItemsRepository, atelierRun, specData, assertLine } from './helpers.mjs'
+import { REQUIRED_SECTIONS } from '../lib/spec.mjs'
 
 describe('spec completeness', () => {
   it('reports every required section of an untouched template as empty', () => {
@@ -13,6 +14,15 @@ describe('spec completeness', () => {
     assert.ok(problems.some((problem) => problem.includes('Contexte')))
     assert.ok(problems.some((problem) => problem.includes("Critères d'acceptation")))
     assert.ok(problems.some((problem) => problem.includes('Non-fonctionnel')))
+  })
+
+  it('finds every required section of the untouched template of each type [TEC-80 AC-1]', () => {
+    for (const [type, titles] of Object.entries(REQUIRED_SECTIONS)) {
+      const problems = checkSpec(template(`spec-${type.toLowerCase()}`))
+      for (const title of titles) {
+        assert.ok(!problems.some((problem) => problem.includes(title) && problem.includes('absente')), `${type} : section « ${title} » absente du template`)
+      }
+    }
   })
 
   it('accepts a complete spec', () => {
