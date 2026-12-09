@@ -13,6 +13,8 @@ rel_parent: EPIC-68
 rel_depends_on: FEAT-74, TEC-95
 rel_origin: FEAT-74/F3
 slice_tdd: yes
+tests_commit: e243626
+slice: 1
 ---
 
 # FEAT-77 Supervision light
