@@ -71,3 +71,23 @@ Idées (sans traitement) : conseiller `git remote set-head <R> --auto` dans le m
 - Bilan de la revue : aucun bloquant, 4 points à discuter traités (accord Didier). Tests rouverts (db12723) et regelés (cf83737). Contrôle de surapprentissage des corrections : OD7 (conseil de suivi sans la branche locale) corrigé dans 240ca52.
 
 Idées (sans traitement) : rendre `remoteName` obligatoire dans `integrationRefChoice` en tranche 2, avec la réouverture d'OD5 ; `cli/ready.mjs` construit `null/<branche>` sans remote (sans effet) ; `formatReady` peut écrire `undefined/<branche>` si la table manque ; l'entrée OD2 annonce des refus testés pour `set-reviewed` et `close-check` que seul `check-commits` teste.
+
+## Revue 4 : tranche 1 : 2026-12-09
+- Commit revu : 0c746b5
+- Base : 8eda450 (merge-base avec main)
+- Corrections depuis la revue 3 : db12723, cf83737 (gel b78e673), 240ca52, 0c746b5
+
+### Bloquant
+| Point | Fichier | Traitement |
+|---|---|---|
+| Aucun | | |
+
+### À discuter
+| Point | Fichier | Traitement |
+|---|---|---|
+| RD17. Le conseil de suivi échoue sans branche d'intégration locale ou poussée sur le remote visé | lib/remote.mjs:35-37 | reporté (tranche 2) : ajouter l'alternative `git branch --track <b> <remote>/<b>`, avec la réouverture des tests d'OD5 (accord Didier) |
+| RD18. Forme « branche nommée » du conseil (OD7) couverte par aucun test | lib/remote.mjs:35-36, test/remote.test.mjs:52-57 | reporté (tranche 2) : assertion avec une branche nommée, avec la réouverture des tests d'OD5 (accord Didier) |
+
+- Bilan de la revue : RD13 à RD16 et OD7 vérifiés corrigés ; RD17 et RD18, nés d'OD7, reportés à la tranche 2, qui rouvre déjà les tests pour OD5. Tranche validée par Didier.
+
+Idée (sans traitement) : dans l'avertissement du push du compagnon, placer « (dans le dépôt compagnon) » avant la commande, à reprendre en tranche 2.
