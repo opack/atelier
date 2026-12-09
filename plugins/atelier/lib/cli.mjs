@@ -25,7 +25,7 @@ import { hookGate } from './cli/stop-hook.mjs'
 import { commandFreezeTests, commandReopenTests, commandSetTdd, commandTestsChanged } from './cli/tdd.mjs'
 import { commandBypass, hookGuard } from './cli/write-guard.mjs'
 
-const commands = {
+export const commands = {
   [FIXED_NAMES.adr]: commandAdr,
   'next-id': commandNextId,
   conventions: commandConventions,
