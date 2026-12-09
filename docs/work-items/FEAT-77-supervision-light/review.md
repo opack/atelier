@@ -79,3 +79,26 @@ Idée pour la tranche 3 : la skill `review` doit lire `reviewCount: 0` avec `val
 | Aucun | | |
 
 - Bilan de la revue : les quatre points de la revue 1 sont réglés, sans régression (1386 tests verts).
+
+## Revue 1 : tranche 3 : 2026-12-09
+- Commit revu : 4369e53
+- Base : c9bca90
+
+### Bloquant
+| Point | Fichier | Traitement |
+|---|---|---|
+| Aucun | | |
+
+### À discuter
+| Point | Fichier | Traitement |
+|---|---|---|
+| RD8. La revue d'ensemble d'un EPIC s'arrête sur une supervision `null` | `plugins/atelier/skills/review/SKILL.md` | corrigé (abd222f) |
+| RD9. Ce qu'une relance remonte diffère entre la skill et le reviewer | `plugins/atelier/skills/review/SKILL.md`, `plugins/atelier/agents/reviewer.md` | corrigé (abd222f, options a + b choisies par Didier, écart au plan 2ef2790) |
+| RD10. Le §2 fait trancher l'utilisateur sur chaque point, contre `light` | `plugins/atelier/skills/review/SKILL.md` | corrigé (abd222f) |
+| RD11. Validation vide : « arrête-toi » et « reprends au §2 » se contredisent | `plugins/atelier/skills/review/SKILL.md` | corrigé (abd222f) |
+
+- Informations :
+  - La skill relève encore elle-même dans `review.md` les points `reporté (tranche N)` à reprendre, alors que `waiting` de `review-ids --json` les donne (antérieur au diff, ADR 0026).
+  - Les renvois aux comportements de `write-tests` et `build` en `light` n'existent qu'à la tranche 4 ; y écrire la règle de l'écart au plan sans la doubler.
+  - La forme d'une ligne sous `- Informations :` n'est pas fixée, sans risque pour le parseur.
+- Bilan de la revue : quatre points à discuter, tous corrigés avec l'accord de Didier.
