@@ -90,3 +90,19 @@ Note du relecteur : citer au bilan l'invariant SD9 comme test ajouté par l'AC-1
 | Aucun | | |
 
 - Bilan de la revue : RD2 réglé ; le test de contrat exige que chaque section exigée soit trouvée, vide, dans le template de chaque type.
+
+## Revue 1 : tranche 3 : 2026-12-09
+- Commit revu : 71fbe59
+- Base : 7efc0ad (slice_base)
+
+### Bloquant
+| Point | Fichier | Traitement |
+|---|---|---|
+| Aucun | | |
+
+### À discuter
+| Point | Fichier | Traitement |
+|---|---|---|
+| Aucun | | |
+
+- Bilan de la revue : les 9 tests et 3 `describe` du §3 « À renommer seulement » sont renommés par ce qu'ils vérifient, étiquettes inchangées, aucune autre ligne touchée. Le plan annonce « onze » tests : erreur de compte du plan, le bilan reprend la liste de la spec (9 tests, 3 `describe`).
