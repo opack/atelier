@@ -36,7 +36,7 @@ const isReleasing = (treatment) => RELEASING.test(String(treatment ?? '').normal
 
 const POSTPONED_NUMBER = new RegExp(`\\b${escapeRegExp(SLICE_WORD)}\\s+(\\d+)`, 'iu')
 
-// The scope under review of a work item: { kind, number } like sectionScope, or null.
+// The scope under review of a work item: { kind, number } like sectionScope (never null).
 function currentScope(workItem) {
   const state = sliceState(workItem)
   if (state.model === 'sliced') {
@@ -46,6 +46,12 @@ function currentScope(workItem) {
 }
 
 const sameScope = (left, right) => left.kind === right.kind && left.number === right.number
+
+// The title model of a review section of the scope under review.
+function titleModel(scope) {
+  if (scope.kind === 'slice') return `${REVIEW.title} N : ${SLICE_WORD} ${scope.number} : <date>`
+  return scope.kind === 'workItem' ? `${REVIEW.title} N : ${WORK_ITEM_WORD} : <date>` : `${REVIEW.title} N : <date>`
+}
 
 function scopeLabel(scope) {
   if (scope.kind === 'slice') return `${SLICE_WORD} ${scope.number}`
@@ -67,7 +73,8 @@ function currentSliceNumber(scope, data) {
 function isImpossibleSection(sectionOf, scope, sliceNumber, afterCurrent) {
   if (afterCurrent) return true
   if (scope.kind === 'single') return sectionOf.kind !== 'single'
-  if (sectionOf.kind === 'single' || sectionOf.kind === 'workItem') return scope.kind !== 'workItem' || sectionOf.kind === 'single'
+  // Never called for the scope under review: a section without slice is impossible in any other scope.
+  if (sectionOf.kind !== 'slice') return true
   return sectionOf.number > sliceNumber
 }
 
@@ -85,7 +92,7 @@ function waitingPoints(parsed, scope, sliceNumber) {
   parsed.sections.forEach((section, sectionIndex) => {
     const sectionOf = sectionScope(section.title)
     if (!sectionOf) {
-      entries.push({ key: [sectionIndex, 0], id: null, section: section.title, reason: `« ${section.title} » n’est pas un titre de revue reconnu (« ${REVIEW.title} N : ${SLICE_WORD} M : <date> »)` })
+      entries.push({ key: [sectionIndex, 0], id: null, section: section.title, reason: `« ${section.title} » n’est pas un titre de revue reconnu (« ${titleModel(scope)} »)` })
     }
     const inScope = sectionOf !== null && sameScope(sectionOf, scope)
     if (sectionOf && !inScope && isImpossibleSection(sectionOf, scope, sliceNumber, firstCurrent >= 0 && sectionIndex > firstCurrent)) {
@@ -151,9 +158,11 @@ export function reviewValidation({ workItem, supervision, supervisionProblem }) 
   if (isEpicHeader(data) && !hasIntegrationBranch(data)) {
     return none('hors d’une revue : EPIC sans branche d’intégration')
   }
-  if (supervisionProblem) {
+  // A valid spec keeps its level with an invalid configuration (ADR 0019): only a missing level stops here.
+  if (supervisionProblem && !supervision) {
     return none(`niveau de supervision invalide : ${supervisionProblem}`)
   }
+  const problemSuffix = supervisionProblem ? ` (configuration invalide, niveau de la spec conservé : ${supervisionProblem})` : ''
   const scope = currentScope(workItem)
   const parsed = parseReviewPoints(workItem.reviewText ?? '')
   const reviewCount = parsed.sections.filter((section) => {
@@ -161,11 +170,17 @@ export function reviewValidation({ workItem, supervision, supervisionProblem }) 
     return sectionOf && sameScope(sectionOf, scope)
   }).length
   const base = { scope: scopeLabel(scope), reviewCount }
-  if (reviewCount === 0) {
-    return none(`aucune revue de la portée en cours (${base.scope ?? 'chantier à tranche unique'}) consignée dans ${FIXED_NAMES.review}`, base)
-  }
   const waiting = waitingPoints(parsed, scope, currentSliceNumber(scope, data))
-  const result = (validation, validationReason) => ({ ...base, waiting, validation, validationReason })
+  if (reviewCount === 0) {
+    // No review of the scope: a section that cannot be read as any review still sends to the user.
+    const unreadable = waiting.filter((entry) => entry.id === null)
+    if (unreadable.length > 0) {
+      const titles = [...new Set(unreadable.map((entry) => `« ${entry.section} »`))].join(', ')
+      return { ...base, waiting, validation: 'user', validationReason: `aucune revue de la portée en cours, mais section(s) non lue(s) comme revue : ${titles}${problemSuffix}` }
+    }
+    return none(`aucune revue de la portée en cours (${base.scope ?? 'chantier à tranche unique'}) consignée dans ${FIXED_NAMES.review}${problemSuffix}`, { ...base, waiting })
+  }
+  const result = (validation, validationReason) => ({ ...base, waiting, validation, validationReason: `${validationReason}${problemSuffix}` })
   if (isEpicHeader(data)) {
     return result('user', 'revue d’ensemble d’un EPIC : validée par l’utilisateur')
   }

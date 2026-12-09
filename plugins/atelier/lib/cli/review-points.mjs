@@ -22,9 +22,7 @@ export function commandReviewIds(options) {
   }
   const ids = nextReviewIds({ reviewText: workItem.reviewText, spec: readText(FIXED_NAMES.spec), decisions: readText(FIXED_NAMES.decisions) })
   if (options.includes('--json')) {
-    const { supervision, problem } = workItem.spec
-      ? resolveSupervision(workItem.spec.data, config, configFileLabel(projectRoot, config))
-      : { supervision: null, problem: null }
+    const { supervision, problem } = resolveSupervision(workItem.spec.data, config, configFileLabel(projectRoot, config))
     const validation = reviewValidation({ workItem, supervision, supervisionProblem: problem })
     console.log(JSON.stringify({ ...ids, ...validation }, null, 2))
     return
