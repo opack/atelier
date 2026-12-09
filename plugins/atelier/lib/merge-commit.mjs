@@ -4,22 +4,30 @@
 import { FIXED_NAMES, parseFrontMatter } from './common.mjs'
 import { workItemIdFromDirectoryName } from './identifiers.mjs'
 
-// Commits printed by `git log --first-parent -z --raw --no-renames --no-abbrev` with the format
-// `%x01%H %P`, newest first: [{ hash, parents, changes: [{ status, blob, path }] }]. `blob` is the
-// blob after the change (all zeros for a deletion).
+// Commits printed by `git log -z --raw --no-renames --no-abbrev` with the format `%x01%H %P`, newest
+// first: [{ hash, parents, changes: [{ status, blob, modes, path }] }]. `blob` is the one after
+// the change (all zeros for a deletion; for a combined merge, those of the result); `modes` are all the
+// modes of the change (the source ones then the arrival one), so that a deleted submodule is known. A change is a token
+// starting with `:` followed by its path; the separator between the header and the changes differs
+// between a simple commit (`\0\n`) and a merge commit (`\0\0`), so any other token is skipped.
 export function parseHistory(output) {
   return output.split('\x01').slice(1).map((chunk) => {
     const [header, ...rest] = chunk.split('\0')
     const [hash, ...parents] = header.trim().split(' ')
-    const tokens = rest.join('\0').replace(/^\n/, '').split('\0')
+    const tokens = rest.map((token) => token.replace(/^\n/, ''))
     const changes = []
-    for (let index = 0; index + 1 < tokens.length; index += 2) {
-      // `:m m sha sha S` (one parent) or `::m m m sha sha sha SS` (combined merge): the result blob and the
-      // status are always the last two fields.
-      const fields = tokens[index].split(' ')
+    for (let index = 0; index < tokens.length; index += 1) {
+      if (!tokens[index].startsWith(':')) {
+        continue
+      }
+      // `:m m sha sha S` (one parent) or `::m m m sha sha sha SS` (combined merge): one source mode per
+      // parent, the result mode, one blob per parent and the result blob, then the status.
+      const colons = tokens[index].match(/^:+/)[0].length
+      const fields = tokens[index].slice(colons).split(' ')
       const path = tokens[index + 1]
+      index += 1
       if (path) {
-        changes.push({ status: fields.at(-1), blob: fields.at(-2), path })
+        changes.push({ status: fields.at(-1), blob: fields.at(-2), modes: fields.slice(0, colons + 1), path })
       }
     }
     return { hash, parents, changes }
@@ -86,11 +94,36 @@ export function parseMergeBases(output, count) {
   return bases
 }
 
-// Files touched by the commits of a branch (`commits`, as parseHistory gives them; both paths of a
-// renaming count) whose content differs between the last commit of the branch (`branchBlobs`) and the
-// merge commit (`mergeBlobs`): blob of each path, null when absent, an absence being a value. Sorted,
-// without duplicates.
+// Paths that `git cat-file --batch-check` cannot be asked about, computed once: a line break would shift
+// the answers and a carriage return is not safe on the line; a submodule (in any mode of a change, even
+// a deletion) has its commit in another repository; a name that is not UTF-8 is read with the
+// replacement character U+FFFD, which is not the name that git knows.
+function unreadablePaths(commits) {
+  const unreadable = new Set()
+  for (const { changes } of commits) {
+    for (const { path, modes } of changes) {
+      if (/[\n\r\uFFFD]/.test(path) || modes.includes('160000')) {
+        unreadable.add(path)
+      }
+    }
+  }
+  return unreadable
+}
+
+// Paths touched by the commits (both paths of a renaming count), sorted, without duplicates.
+const touchedPaths = (commits) => [...new Set(commits.flatMap(({ changes }) => changes.map(({ path }) => path)))].sort()
+
+// Paths whose blob can be compared: the touched paths except those that cat-file cannot read.
+export const comparablePaths = (commits) => {
+  const unreadable = unreadablePaths(commits)
+  return touchedPaths(commits).filter((path) => !unreadable.has(path))
+}
+
+// Files touched by the commits of a branch (`commits`, as parseHistory gives them) whose content differs
+// between the last commit of the branch (`branchBlobs`) and the merge commit (`mergeBlobs`): blob of each
+// comparable path (see comparablePaths), null when absent, an absence being a value. A path that cat-file
+// cannot read always counts as differing. Sorted, without duplicates.
 export function differingFiles(commits, branchBlobs, mergeBlobs) {
-  const paths = new Set(commits.flatMap(({ changes }) => changes.map(({ path }) => path)))
-  return [...paths].filter((path) => (branchBlobs.get(path) ?? null) !== (mergeBlobs.get(path) ?? null)).sort()
+  const unreadable = unreadablePaths(commits)
+  return touchedPaths(commits).filter((path) => unreadable.has(path) || (branchBlobs.get(path) ?? null) !== (mergeBlobs.get(path) ?? null))
 }

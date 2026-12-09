@@ -1,12 +1,13 @@
 // Git reads of the merge commit of a work item and of the comparison of a branch with it.
 
 import { atelierRootOf } from '../common.mjs'
-import { differingFiles, findMergeCommits, isDoneSpec, parseHistory, parseMergeBases, specBlobs } from '../merge-commit.mjs'
+import { comparablePaths, differingFiles, findMergeCommits, isDoneSpec, parseHistory, parseMergeBases, specBlobs } from '../merge-commit.mjs'
 import { catFileBatch, catFileBatchCheck, gitRaw } from './common.mjs'
 
 // Merge commit of each work item on `reference`: Map id → short hash, null when the work item is not
 // `done` there, is absent, or becomes `done` at the limit of a shallow history. Git calls: 4 (shallow
-// history, log, cat-file, short hashes), 3 when none is found, none without identifiers.
+// history, log, cat-file, short hashes), 3 when no merge commit is found, 2 when no spec has a blob, none
+// without identifiers.
 export function mergeCommits(projectRoot, config, reference, ids) {
   if (!ids.length) {
     return new Map()
@@ -29,7 +30,9 @@ export function mergeCommits(projectRoot, config, reference, ids) {
 // the commits of the branch (those reachable from it and not from `reference`) whose blob at the last
 // commit of the branch is not the one at the merge commit. The branch is always given as
 // `refs/heads/<name>`, so that a tag of the same name is never taken. Git calls: one rev-parse for all
-// the bases, one log per branch with a commit and a base, one cat-file for all the blobs. A merge
+// the bases (and the full hashes of the commits), one log per branch with a commit and a base, one
+// cat-file for all the blobs, asked with full hashes only, and never for a path that cat-file cannot read
+// (line break, carriage return, U+FFFD, submodule: such a path always differs). A merge
 // commit on the branch is listed with `--diff-merges=combined`: it lists only the files that differ from
 // all its parents (conflict resolutions, changes of the merge itself), so that a merge of the reference
 // into the branch does not count the files it brings from the reference (ADR 0025).
@@ -39,7 +42,9 @@ export function contentDeliveries(projectRoot, reference, branches) {
   if (!judged.length) {
     return deliveries
   }
-  const bases = parseMergeBases(gitRaw(projectRoot, ['rev-parse', ...judged.map(({ name }) => `${reference}...refs/heads/${name}`)]), judged.length)
+  const revisions = gitRaw(projectRoot, ['rev-parse', ...judged.map(({ name }) => `${reference}...refs/heads/${name}`), ...judged.map(({ commit }) => `${commit}^{commit}`)])
+  const bases = parseMergeBases(revisions, judged.length)
+  const fullHashes = revisions.split('\n').filter(Boolean).slice(-judged.length)
   const compared = judged.flatMap(({ name, commit }, index) => {
     if (!bases[index]) {
       return []
@@ -47,10 +52,9 @@ export function contentDeliveries(projectRoot, reference, branches) {
     deliveries.get(name).base = bases[index]
     const log = gitRaw(projectRoot, ['log', '--diff-merges=combined', '--root', '--raw', '--no-renames', '--no-abbrev', '-z', '--format=%x01%H %P', `${reference}..refs/heads/${name}`, '--'])
     const commits = parseHistory(log)
-    const paths = [...new Set(commits.flatMap(({ changes }) => changes.map(({ path }) => path)))]
-    return [{ name, commit, commits, paths }]
+    return [{ name, full: fullHashes[index], commits, paths: comparablePaths(commits) }]
   })
-  const requests = compared.flatMap(({ name, commit, paths }) => paths.flatMap((path) => [`refs/heads/${name}:${path}`, `${commit}:${path}`]))
+  const requests = compared.flatMap(({ name, full, paths }) => paths.flatMap((path) => [`refs/heads/${name}:${path}`, `${full}:${path}`]))
   const found = catFileBatchCheck(projectRoot, requests)
   let offset = 0
   for (const { name, commits, paths } of compared) {
