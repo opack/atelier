@@ -33,7 +33,7 @@ function integrationBase(projectRoot, name, refs, currentBranch) {
 // The warnings are written on the standard error. Shared by `list --ready` and `overview`.
 export function readyOfIndex(projectRoot, config, branch, index, refs) {
   if (!branch) {
-    console.error('Branche courante sans commit : fais un premier commit avant de lancer atelier list --ready.')
+    console.error('Branche courante sans commit : fais un premier commit avant de lancer cette commande.')
     process.exit(1)
   }
   const refNames = new Set(refs)

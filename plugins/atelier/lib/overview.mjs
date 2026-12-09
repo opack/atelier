@@ -24,7 +24,7 @@ function sliceOf(version) {
 // index), `origin` normalized as parseRelations does; `parent` as the ready report reads it.
 function workItemEntry(version, step, index) {
   const { id, type, title, status, parent: own } = listEntry(version)
-  const union = (relation) => (relation === 'origin' ? [...new Set(knownLinks(index, id, relation).map((value) => value.toUpperCase()))] : knownLinks(index, id, relation))
+  const union = (relation) => knownLinks(index, id, relation)
   const first = knownLinks(index, id, 'parent')[0]
   return {
     id,
@@ -40,7 +40,7 @@ function workItemEntry(version, step, index) {
     dependsOn: union('dependsOn'),
     origin: union('origin'),
     replaces: union('replaces'),
-    createdAt: version.data.created_at ?? null,
+    createdAt: version.data.created_at || null,
   }
 }
 

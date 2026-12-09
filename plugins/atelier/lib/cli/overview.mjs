@@ -5,7 +5,7 @@ import { overviewModel } from '../overview.mjs'
 import { atelierRootOf } from '../common.mjs'
 import { findProjectRoot, requireConfig } from './common.mjs'
 import { currentBranch } from './identifiers.mjs'
-import { readWorkItemIndex } from './relations.mjs'
+import { readWorkItemIndex, warnDuplicates } from './relations.mjs'
 import { readyOfIndex } from './ready.mjs'
 
 const USAGE = 'Usage : atelier overview --json'
@@ -21,6 +21,7 @@ export function commandOverview(argumentList) {
   const branch = currentBranch(atelierRootOf(projectRoot, config))
   // One construction of the index, shared by all the sections.
   const { index, refs } = readWorkItemIndex(projectRoot, config, branch)
+  warnDuplicates(index)
   const { report, referenceBranch } = readyOfIndex(projectRoot, config, branch, index, refs)
   const model = overviewModel({
     index,

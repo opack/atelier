@@ -5,17 +5,8 @@ import { shownVersions } from '../list-versions.mjs'
 import { atelierRootOf } from '../common.mjs'
 import { findProjectRoot, requireConfig } from './common.mjs'
 import { currentBranch } from './identifiers.mjs'
-import { readWorkItemIndex } from './relations.mjs'
+import { readWorkItemIndex, warnDuplicates } from './relations.mjs'
 import { commandReady } from './ready.mjs'
-
-// One work item with several directories in the current tree is listed once; the warning names them.
-function warnDuplicates(index) {
-  for (const { id, hereDirectories } of index.values()) {
-    if (hereDirectories.length > 1) {
-      console.error(`Attention : ${id} a plusieurs dossiers dans l’arbre courant (${hereDirectories.join(', ')}) ; un seul est listé.`)
-    }
-  }
-}
 
 export function commandList(argumentList) {
   const options = parseListArguments(argumentList)
