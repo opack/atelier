@@ -11,10 +11,11 @@ signed_by: Opack
 signed_at: 2026-12-08
 rel_parent: EPIC-55
 rel_depends_on: TEC-78
-slice_tdd: no
-slice: 4
-slice_base: 3a241608e22b25c529205c134338d176cce360c0
+slice_tdd: 
+slice: chantier
+slice_base: 5db427d217f710d287ee77c94015c8ed79791f37
 tests_commit: 
+last_slice: 4
 ---
 
 # TEC-80 Retirer les tests de chantier restants
