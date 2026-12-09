@@ -203,7 +203,7 @@ describe('no branch is declared by its spec', () => {
   })
 })
 
-describe('cases deferred from the review of slice 2', () => {
+describe('filter words and duplicate folders', () => {
   it('un texte entre guillemets est découpé en mots [FEAT-35 AC-4]', () => {
     const directory = makeWorkItemsRepository({
       main: [

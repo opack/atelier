@@ -126,7 +126,7 @@ describe('relations shown by status', () => {
     assert.doesNotMatch(reminder, /\/atelier:review/)
   })
 
-  it('compatibilité : un chantier sans rel_* s’affiche comme avant', () => {
+  it('un chantier sans rel_* n’affiche aucune ligne de relation', () => {
     const directory = makeWorkItemsRepository({ branches: { 'tec/TEC-8-x': [{ id: 'TEC-8' }] }, checkout: 'tec/TEC-8-x' })
     assert.doesNotMatch(atelier(directory, 'status'), /^(Parent|Dépendances|Origine|Remplace|Enfants) :/m)
   })
@@ -173,7 +173,7 @@ describe('next step once the implementation is committed', () => {
     sameText(nextStep(slicedWithoutTdd, 'none', [], true), `Tranche 2/2 : ${toReview}`)
   })
 
-  it('tranche en cours sans TDD, sans code commité ou signal absent : texte actuel [FIX-26 AC-2]', () => {
+  it('tranche en cours sans TDD, sans code commité ou signal absent : implémenter, préfixé par la tranche [FIX-26 AC-2]', () => {
     for (const codeCommitted of [false, null, undefined]) {
       sameText(nextStep(slicedWithoutTdd, 'none', [], codeCommitted), `Tranche 2/2 : ${buildWithoutTdd}`, String(codeCommitted))
     }
@@ -262,7 +262,7 @@ describe('status and session start once the implementation is committed', () => 
     assert.match(after.nextStep, reviewPattern)
   })
 
-  it('début de tranche introuvable ou hors de l’historique : null, texte actuel, sans échec [FIX-26 AC-10]', () => {
+  it('début de tranche introuvable ou hors de l’historique : code commité inconnu (null), prochaine étape implémenter, sans échec [FIX-26 AC-10]', () => {
     const missing = refAtSliceTwo()
     commitFiles(missing, { 'src/two.mjs': 'export const two = 2\n' }, 'refactor: two')
     setHeader(missing, 'REF-20', { slice_base: 'f'.repeat(40) })

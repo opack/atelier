@@ -46,7 +46,7 @@ async function assertUnchanged(engine, chunks, e) {
 }
 
 describe('status footer: option', () => {
-  it('n’enregistre aucun hook turn.step sans l’option ou l’option désactivée, et rafraîchit et dessine le bandeau comme avant [FEAT-65 AC-8]', async () => {
+  it('n’enregistre aucun hook turn.step sans l’option ou l’option désactivée, et rafraîchit et dessine le bandeau sans toucher à la réponse [FEAT-65 AC-8]', async () => {
     for (const options of [{}, { status_footer: false }]) {
       const module = await loadModule(options)
       assert.deepEqual(module.hooks.filter((entry) => entry.event === 'turn.step'), [], JSON.stringify(options))

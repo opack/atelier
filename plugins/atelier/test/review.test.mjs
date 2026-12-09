@@ -107,7 +107,7 @@ describe('review and next slice', () => {
     assert.equal(data.slice, 'chantier')
   })
 
-  it('un chantier à tranche unique enregistre reviewed_commit comme aujourd’hui [FEAT-7 AC-16]', () => {
+  it('un chantier à tranche unique enregistre le commit revu dans reviewed_commit [FEAT-7 AC-16]', () => {
     for (const plan of [null, planOf([1])]) {
       const directory = makeSlicedRepository({ tdd: 'no', plan })
       commitFiles(directory, { 'src/a.mjs': 'code\n' }, 'feat: a')
