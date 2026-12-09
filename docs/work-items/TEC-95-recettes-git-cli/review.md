@@ -190,6 +190,23 @@ Traitement d'un point, la cellule commence par l'un de ces mots-clés : corrigé
 
 - Bilan de la revue : RB1 corrigé ; ADR 0026, fusion de `main` et version 0.25.0 conformes.
 
+## Revue 2 : tranche 6 : 2026-12-09
+- Commit revu : b48723f (relance de la revue 1, commit f0d7906 ; correction b48723f)
+- Base : ad70e71 (`slice_base`)
+
+### Bloquant
+| Point | Fichier | Traitement |
+|---|---|---|
+| RB2. L'inventaire oublie `init/SKILL.md:41` (conventions tirées des branches et de `git log`) | `docs/work-items/TEC-95-recettes-git-cli/decisions.md` (inventaire) | corrigé (634ffbf) : ajouté à la ligne de `init:95`, même sort ; compte passé à 29 |
+
+### À discuter
+| Point | Fichier | Traitement |
+|---|---|---|
+| RD25. `init:90` décrit comme le remote du compagnon, c'est celui du projet | `docs/work-items/TEC-95-recettes-git-cli/decisions.md` (inventaire) | corrigé (634ffbf) |
+| RD26. Deux lignes ajoutées par RB1 cassent l'ordre du tableau | `docs/work-items/TEC-95-recettes-git-cli/decisions.md` (inventaire) | corrigé (634ffbf) : `amend` après `review:34`, `init:83` avant `init:90` |
+
+- Bilan de la revue : RB1 vérifié ; RB2, RD25 et RD26 corrigés.
+
 ## Comparaison prose contre code (AC-6)
 
 Prose supprimée : la puce « liste des seuls tests écrits depuis le dernier gel » de `plugins/atelier/skills/write-tests/SKILL.md` à `HEAD` avant la tranche 5 (définition, point de départ, recette, transmission). Code qui la remplace : `plugins/atelier/lib/new-tests.mjs` (`newTests`, `testsStartOf`), `plugins/atelier/lib/cli/new-tests.mjs` (`commandNewTests`, `testsStartOfWorkItem`, `testFilesAt`, `testFilesOfWorkingTree`), `plugins/atelier/lib/tdd.mjs` (`reopeningStartOf`), `plugins/atelier/lib/cli/integration.mjs` (`baseRefChoiceOf`, `workItemBaseOf`). Tests : `plugins/atelier/test/new-tests.test.mjs` (N), `new-tests-lists.test.mjs` (L), `new-tests-command.test.mjs` (C), `integration.test.mjs` (I), `integration-git.test.mjs` (G). Ce que la skill garde en prose : la raison de la réouverture transmise au relecteur, l'arrêt (relecteur non lancé, pas de gel) et l'affichage de `warning`.
