@@ -12,9 +12,9 @@ signed_at: 2026-12-08
 rel_parent: EPIC-73
 rel_depends_on: FEAT-86
 slice_tdd: yes
-tests_commit: 22701f7
-slice: 3
-slice_base: ab089517cb5847ddbc3a8092c1756ad0f769b934
+tests_commit: 
+slice: 4
+slice_base: 75bbd9ab51e6149d59b3d5068234d30197a7a9fa
 ---
 
 # FEAT-87 Vue d'ensemble locale et son contrat JSON
