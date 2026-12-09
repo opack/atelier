@@ -72,3 +72,21 @@ Traitement d'un point, la cellule commence par l'un de ces mots-clés : corrigé
 | RD7. La règle « fichier non reconnu : suite complète » n'est couverte par aucun test | scripts/affected-tests.mjs:46 | reporté (Suites du bilan de FEAT-98 : cas paramétré skill, template, autre script, plugin.json → `'all'`, à la prochaine réouverture des tests du domaine, avec RD5) |
 
 - Bilan de la revue : aucun bloquant ; AC-12 couvert et vert (25/25), script lancé de bout en bout ; correspondance domaine, fichiers partagés, `architecture*`, isolation git, Windows et code de sortie sans remarque ; ADR 0026 respecté ; RD6 reproduit par un lien symbolique (exit 0, rien d'affiché).
+
+## Revue 2 : tranche 4 : 2026-12-09
+- Commit revu : 5daa3d9
+- Base : 94173ea
+- Corrections depuis la revue 1 : 7d569d5, 54c2ac8, f55d2a0 (test RD6), 6aa00f2 (RD6), 5daa3d9
+
+### Bloquant
+| Point | Fichier | Traitement |
+|---|---|---|
+| Aucun | | |
+
+### À discuter
+| Point | Fichier | Traitement |
+|---|---|---|
+| Aucun | | |
+
+- Bilan de la revue : RD6 corrigé et vérifié (lancement par un lien vers le dépôt et vers le script : `main` tourne ; ancienne version 54a1a07 reproduite muette), chargement par `import()` sans exécution de `main`, 26/26 tests, gel respecté, aucun ADR contredit.
+- Idée notée : `node --preserve-symlinks-main` garderait le chemin du lien dans `import.meta.url` et rendrait `isMain()` faux ; aucun lancement de ce type dans le dépôt.
