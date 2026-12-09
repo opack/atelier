@@ -48,8 +48,13 @@ export function readWorkItem(projectRoot, config, workItemId) {
 // refs/remotes/origin/HEAD is missing from cloud clones, hence the fallbacks.
 export const BASE_REF_CANDIDATES = ['refs/remotes/origin/HEAD', 'origin/main', 'origin/master', 'main', 'master']
 
+// Short form of a ref as shown to the user (refs/remotes/origin/HEAD → origin/HEAD).
+export function shortRef(ref) {
+  return ref.replace(/^refs\/(remotes|heads)\//, '')
+}
+
 // The same candidates as shown to the user (origin/HEAD, origin/main…).
-export const BASE_REF_CANDIDATE_NAMES = BASE_REF_CANDIDATES.map((ref) => ref.replace(/^refs\/remotes\//, ''))
+export const BASE_REF_CANDIDATE_NAMES = BASE_REF_CANDIDATES.map(shortRef)
 
 export function defaultBaseRef(projectRoot) {
   return BASE_REF_CANDIDATES.find(

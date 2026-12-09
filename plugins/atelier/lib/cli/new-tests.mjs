@@ -7,7 +7,7 @@ import { newTests, testsStartOf } from '../new-tests.mjs'
 import { parseAmendments } from '../spec.mjs'
 import { VOCABULARY } from '../vocabulary.mjs'
 import { catFileBatch, findProjectRoot, git, gitObjectExists, gitPaths, gitRaw, isAncestor, requireConfig } from './common.mjs'
-import { BASE_REF_CANDIDATE_NAMES, requireActiveWorkItem } from './identifiers.mjs'
+import { BASE_REF_CANDIDATE_NAMES, requireActiveWorkItem, shortRef } from './identifiers.mjs'
 import { baseRefChoiceOf, integrationOfBase, workItemBaseOf } from './integration.mjs'
 
 class StartError extends Error {
@@ -31,10 +31,12 @@ function resolveCommit(projectRoot, name, what) {
   return git(projectRoot, ['rev-parse', `${name}^{commit}`])
 }
 
-// First non-empty line of the stderr of a failed git command, else of the error message.
+// First stderr line of a failed git command starting with « fatal: » or « error: », else the first
+// non-empty one, else the first of the error message.
 function gitMessageOf(error) {
   const text = error.stderr?.toString() || error.message
-  return text.split('\n').map((line) => line.trim()).find(Boolean) ?? 'git'
+  const lines = text.split('\n').map((line) => line.trim()).filter(Boolean)
+  return lines.find((line) => /^(fatal|error):/.test(line)) ?? lines[0] ?? 'git'
 }
 
 // { start: { commit, origin }, mergeBase, warning } of the new tests of `workItem`, or throws a StartError.
@@ -52,7 +54,7 @@ function testsStartOfWorkItem(projectRoot, config, workItem) {
     mergeBase = git(projectRoot, ['merge-base', choice.ref, 'HEAD'])
   } catch (error) {
     if (error.status === 1 && !error.stderr?.toString().trim()) {
-      throw new StartError('merge-base-missing', `HEAD n’a aucun ancêtre commun avec la base de revue ${choice.ref.replace(/^refs\/remotes\//, '')} : le point de départ des tests est introuvable (historique incomplet ? clone superficiel : « git fetch --unshallow »).`)
+      throw new StartError('merge-base-missing', `HEAD n’a aucun ancêtre commun avec la base de revue ${shortRef(choice.ref)} : le point de départ des tests est introuvable (historique incomplet ? clone superficiel : « git fetch --unshallow »).`)
     }
     throw error
   }

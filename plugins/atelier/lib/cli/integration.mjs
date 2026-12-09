@@ -133,7 +133,7 @@ export function commandBase(options) {
     console.error(warning)
   }
   if (!branch) {
-    console.error('Branche par défaut inconnue (ni origin/HEAD, ni main, ni master).')
+    console.error(`Branche par défaut inconnue (ni ${BASE_REF_CANDIDATE_NAMES.join(', ni ')}).`)
     process.exit(2)
   }
   console.log(branch)
