@@ -2,7 +2,7 @@
 // Pure functions: no access to the disk, git or the environment.
 
 import { isProtectedAdrPath } from './adr.mjs'
-import { checksGreenOn, withGreen } from './checks.mjs'
+import { anyGreenOn, checksGreenOn, checksPlan, hasReducedCommands, withGreen } from './checks.mjs'
 import { matchesAny, nonCodePaths, FIXED_NAMES } from './common.mjs'
 import { testDrivenPhase } from './tdd.mjs'
 import { VOCABULARY } from './vocabulary.mjs'
@@ -16,8 +16,10 @@ import { VOCABULARY } from './vocabulary.mjs'
 // (uncommitted, a rename or copy giving its source and its destination; default []),
 // adrRoot (root of the companion that holds the ADRs, null in a project), adrTree (identifies the tree of the ADRs, the companion's in a companion; default tree),
 // changedTests (frozen tests modified since tests_commit), tree (identifies the working tree
-// content, null when unknown), state, runChecks (returns the first failing check as
-// { check, output }, or null) }.
+// content, null when unknown), state ({ lastGreen, lastAnyGreen, … }), codeFilesSince(base) (files
+// changed since the tree `base`, null when unknown; called only with a reduced command and a
+// green at any level), runChecks(plan, changed) (plan = [{ check, command, level }]; returns the
+// first failure as { check, command, output }, or null) }.
 export function decideStop(context) {
   const { config, workItem, bypass, changedFiles, changedTests, tree, runChecks } = context
   const state = { ...context.state }
@@ -64,16 +66,26 @@ export function decideStop(context) {
       state: { ...state, reportedUnsigned: tree },
     }
   }
-  if (config.checks.length === 0 || checksGreenOn(state, tree)) {
+  const reduced = hasReducedCommands(config)
+  if (config.checks.length === 0 || checksGreenOn(state, tree) || (reduced && anyGreenOn(state, tree))) {
     return pass()
   }
   if (tree !== null && state.lastBlock === tree) {
     // Already known to fail on this exact tree: no need to run the checks again.
     return block(state.lastMessage)
   }
-  const failure = runChecks()
-  if (!failure) {
-    return pass(withGreen(state, tree))
+  let changed = null
+  if (reduced && state.lastAnyGreen) {
+    const since = context.codeFilesSince(state.lastAnyGreen)
+    changed = since === null || since === undefined ? null : since.filter((file) => !matchesAny(file, ignoredPaths, config.ignoreCase))
+    if (changed?.length === 0) {
+      return pass(withGreen(state, tree, 'reduced'))
+    }
   }
-  return block(`atelier : le contrôle « ${failure.check.name} » échoue (${failure.check.command}). Continue à corriger l’implémentation jusqu’à ce que tout passe, sans modifier les tests.\n\n${failure.output}`)
+  const plan = checksPlan(config, changed)
+  const failure = runChecks(plan, changed)
+  if (!failure) {
+    return pass(withGreen(state, tree, plan.every((entry) => entry.level === 'full') ? 'full' : 'reduced'))
+  }
+  return block(`atelier : le contrôle « ${failure.check.name} » échoue (${failure.command}). Continue à corriger l’implémentation jusqu’à ce que tout passe, sans modifier les tests.\n\n${failure.output}`)
 }

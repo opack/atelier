@@ -50,6 +50,8 @@ function gate(projectRoot) {
       ? testFilesChangedSince(projectRoot, config, workItem.spec.data.tests_commit, workItem)
       : [],
     state: readGateState(projectRoot),
+    // Reduced commands are wired in a later slice: the plan is ignored, the full commands run.
+    codeFilesSince: () => null,
     runChecks: () => runChecks(projectRoot, config),
   })
   writeFileSync(statePath, JSON.stringify(decision.state, null, 2))

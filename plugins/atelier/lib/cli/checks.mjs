@@ -21,7 +21,7 @@ export function runChecks(projectRoot, config) {
     })
     if (result.status !== 0) {
       const output = `${result.stdout ?? ''}\n${result.stderr ?? ''}`.trim().split('\n').slice(-60).join('\n')
-      return { check, output: result.error ? `${result.error.message}\n${output}` : output }
+      return { check, command: check.command, output: result.error ? `${result.error.message}\n${output}` : output }
     }
   }
   return null
@@ -41,7 +41,7 @@ export function runChecksOnce(projectRoot, config, { force = false } = {}) {
   const failure = runChecks(projectRoot, config)
   if (!failure && tree !== null) {
     try {
-      writeFileSync(gateStatePath(projectRoot), JSON.stringify(withGreen(cachedGateState(projectRoot), tree), null, 2))
+      writeFileSync(gateStatePath(projectRoot), JSON.stringify(withGreen(cachedGateState(projectRoot), tree, 'full'), null, 2))
     } catch {
       // The pass is only a cache: failing to record it means running the checks again next time.
     }
