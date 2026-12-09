@@ -11,7 +11,7 @@ signed_at: 2026-12-08
 rel_parent: EPIC-73
 rel_depends_on: FEAT-86
 slice_tdd: yes
-tests_commit: 
+tests_commit: 42f3cb6
 slice: 2
 slice_base: c5bb1d45092e674fc315a4eaf9053e63171ff464
 ---
@@ -161,3 +161,4 @@ Dépôts de fixture pour : fusion par squash, par commit de fusion, par rebase ;
 - 2026-12-09 : tests rouverts (gel quitté : 25f8fc8) : revue 1 de la tranche 2 : RB1 (changements d'un commit de fusion de la branche perdus au parsing) et RD2 (chemins illisibles par cat-file jugés identiques)
 - 2026-12-09 : tests regelés : 171cf90
 - 2026-12-09 : tests rouverts (gel quitté : 171cf90) : vérification de surapprentissage après la revue 1 de la tranche 2 : OD7 (sous-module supprimé par la branche jugé identique), OD8 (nom de fichier hors UTF-8 jugé identique), ligne inconnue de cat-file --batch-check
+- 2026-12-09 : tests regelés : 42f3cb6
