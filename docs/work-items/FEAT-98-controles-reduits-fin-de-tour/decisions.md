@@ -44,3 +44,8 @@
 - Contexte : quand l'état revient sur `lastGreen`, la fin de tour passe sans noter `lastAnyGreen` ; la liste du tour suivant est alors un sur-ensemble (fichiers déjà vérifiés verts).
 - Écarté : la correction (2 lignes), parce qu'elle demande de rouvrir les tests figés pour un cas rare (modification annulée puis reprise) qui ne coûte que des tests en trop, jamais un contrôle perdu.
 - Conséquence : aucune sur la justesse ; un peu de temps en trop dans ce cas (accord de Didier).
+
+## 2026-12-09 : tranche 3, signalement d'un `reducedCommand` invalide
+- `check-spec` affiche le problème en note (ligne brute, comme la note sur les relations), hors des problèmes qui donnent le code 2. Écarté : le ranger parmi les problèmes de la spec, ce qui changerait le code de sortie et ferait refuser `sign` (contraire à AC-10).
+- `reducedCommandProblems` lit `config.checks` directement, sans passer par `checkSpecParts` : la clé ne concerne pas la spec. Elle réutilise `validReducedCommand`, celle de la fin de tour : une valeur signalée est exactement une valeur remplacée par la commande complète.
+- Fin de tour : rien à changer, `checksPlan` passait déjà par `validReducedCommand`.
