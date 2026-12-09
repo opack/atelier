@@ -1,0 +1,88 @@
+# Décisions : TEC-96 Valeurs git des skills et du reviewer rendues par la CLI
+
+<!-- Une entrée par décision, au moment où elle est prise. Court et brut : c'est un journal.
+Une décision qui s'impose aux chantiers suivants (portée projet) devient un ADR proposé, créé au moment de la décision (pas à la clôture) par `atelier adr new <slug> '<titre>'` ; l'entrée porte la ligne `- Portée : projet, ADR NNNN`, et l'utilisateur l'accepte ou le rejette par `/atelier:adr NNNN` avant la clôture.
+
+## AAAA-MM-JJ : décision en une phrase
+- Contexte : ce qui a posé la question
+- Écarté : option, parce que raison
+- Conséquence : ce que ça implique pour la suite
+- Portée : projet, ADR NNNN (seulement si la décision s'impose aux chantiers suivants)
+-->
+
+## 2026-12-09 : relevé des divergences prose / code et règles retenues (AC-1)
+- Contexte : AC-1, avant tout code. Relevé sur l'arbre au commit 1776117 (`main` 8eda450 fusionné). Pour chaque doublon du §3 : ce que dit la prose, ce que fait le code, l'écart, la règle retenue. « R » désigne le remote retenu par la règle 1 ; « la branche concernée » est celle qu'on lit ou qu'on pousse.
+
+1. **Remote d'une branche.**
+   - Prose (`new` §3 et §7, `use` §3, `follow-ups`) : remote suivi par la branche courante, sinon `origin`, sinon l'unique ; plusieurs sans issue : demander ; aucun : ni fetch ni push.
+   - Code : `pushRemote` (`lib/commit-docs.mjs`) suit la prose, pour le compagnon seulement ; `REMOTE = 'origin'` en dur dans `integrationRefs` et `baseRefOf` (`lib/cli/integration.mjs`) et dans `lib/cli/ready.mjs` (`list --ready`) ; `BASE_REF_CANDIDATES` (`lib/cli/identifiers.mjs`) ne connaît que `origin`.
+   - Écart : sur un dépôt dont le remote suivi n'est pas `origin` (ou sans `origin`), la skill pousse et fetch sur un remote et les commandes lisent la branche d'intégration et la branche par défaut sur un autre, ou ne les trouvent pas. La prose lie le remote à la branche courante : `set-reviewed` et `close-check` liraient une branche d'intégration sur un remote différent selon la branche où l'on se trouve.
+   - Règle retenue : une seule fonction pure (`lib/remote.mjs`). Le remote d'une branche concernée est celui qu'elle suit en local (`branch.<nom>.remote`, s'il existe encore), sinon `origin`, sinon l'unique remote ; sinon aucun. Pour la branche courante (push, fetch), c'est la règle de la prose ; pour une branche d'intégration, la branche concernée est la branche d'intégration elle-même, pas la branche courante. Sans branche concernée (branche par défaut, dépôt), `origin`, sinon l'unique. Cas sans issue (plusieurs remotes, aucun suivi, pas d'`origin`) : la commande ne choisit pas ; elle refuse en nommant les remotes (lecture) ou rend `remote: null` avec la liste (`atelier remote --json`), et la skill demande à l'utilisateur : une valeur mêlée à une question, laissée en prose (AC-3).
+2. **Branche par défaut.**
+   - Prose (`use` §3) : `git symbolic-ref --short refs/remotes/<remote>/HEAD` sans le préfixe, à défaut `main`, puis `master`, s'ils existent sur le remote.
+   - Code : `defaultBaseRef` essaie `origin/HEAD`, `origin/main`, `origin/master`, puis `main` et `master` en local ; `defaultBranchName` retire `origin/` ; `referenceBranchRef` lit `origin/HEAD`.
+   - Écart : la prose s'arrête au remote, le code retombe sur les branches locales même quand un remote existe ; le code ne connaît qu'`origin`.
+   - Règle retenue : `<R>/HEAD` résolu, sinon `<R>/main`, sinon `<R>/master` ; les branches locales `main` puis `master` seulement sans aucun remote (dépôt local, dépôts de tests : cas réel). Avec un remote où rien n'est trouvé : branche par défaut inconnue (message qui nomme les candidats essayés sur R). Le repli local quand un remote existe n'a pas de cas réel (ADR 0011). Sans `<R>/HEAD` (clones des sessions cloud ; `git fetch` le crée depuis git 2.48) : les tests couvrent les deux cas.
+3. **Branche d'intégration : ref retenue.**
+   - Prose (`new` §3, `review` §2, `close`) : la plus avancée entre la locale et `<remote>/<branche>` (celle qui contient l'autre, ou la seule qui existe) ; divergées ou absentes : arrêt et demande de synchroniser (`git merge --no-edit <remote>/<branche>`, puis `git push`) ou de `git fetch`.
+   - Code : `integrationRefChoice` (`lib/integration.mjs`) suit la prose, sur `origin` seulement ; le message d'`integrationAction` écrit `origin/<branche>` en dur.
+   - Écart : le remote seul.
+   - Règle retenue : celle du code, sur R de la branche d'intégration (règle 1) ; le message nomme R.
+4. **Base de la revue** (`review` §2).
+   - Prose : `git merge-base HEAD <baseBranch>` ; branche d'intégration : règle 3 ; branche par défaut : la locale, sinon `<remote>/<baseBranch>` si la locale n'existe pas ; `baseBranch` nul : indice `git symbolic-ref … origin/HEAD`.
+   - Code : `baseRefOf` prend la ref de `defaultBaseRef`, donc la branche distante d'abord ; `check-commits` et `set-reviewed` font de même.
+   - Écart : la prose prend la locale d'abord, le code la distante.
+   - Règle retenue : celle du code, `<R>/<branche par défaut>` (règle 2) : c'est la référence partagée, et `set-reviewed` juge déjà sur elle ; une locale en retard ou en avance (commits non poussés) fausserait la base. L'indice `symbolic-ref` disparaît au profit du message de la commande.
+5. **EPIC à branche d'intégration ouverts** (`new` §3).
+   - Prose : branches `epic/*` (`git branch -a --list '*epic/*'`), spec lue par `git show`, `integration_branch: yes`, statut ni `done` ni `abandoned` ; en compagnon, les specs du compagnon.
+   - Code : `workItemIndex` (`lib/cli/relations.mjs`) lit les specs de toutes les branches ; `hasIntegrationBranch` (`lib/integration.mjs`).
+   - Écart : la prose ne regarde que les branches nommées `epic/*` ; l'index lit toutes les branches.
+   - Règle retenue : l'index, EPIC avec `integration_branch: yes` dont la version de sa branche d'intégration (ref de la règle 3) n'est ni `done` ni `abandoned` ; même lecture en compagnon (l'index lit déjà le compagnon).
+6. **Point de départ d'un chantier** (`new` §3).
+   - Prose : avec parent, `atelier base --parent` puis la ref de la règle 3 ; sans parent, « la branche par défaut à jour ».
+   - Code : `atelier base --parent` rend un nom de branche, pas la ref.
+   - Écart : « à jour » n'est pas défini en prose (locale ou distante).
+   - Règle retenue : la commande rend la ref de départ : règle 3 pour une branche d'intégration, `<R>/<branche par défaut>` après fetch sinon (règle 4). `--no-track` reste à la skill.
+7. **Branches de clôture** (`close`).
+   - Prose : branche d'un EPIC réutilisée si elle existe, sinon créée depuis `baseBranch` à jour ; branche d'intégration : règle 3 ; branche par défaut fusionnée dans la branche d'intégration par `git merge --no-edit <branche par défaut>` (nom local) ; base fusionnée dans un SPIKE : règle 3 ou `<remote>/<branche>`.
+   - Code : `integrationRefChoice`, `baseRefOf`.
+   - Écart : la fusion de la branche par défaut dans la branche d'intégration prend la locale, celle du SPIKE la distante.
+   - Règle retenue : toujours `<R>/<branche par défaut>` après fetch (règle 4) : une locale en retard ferait manquer des commits.
+8. **Forme du push** (`new` §7, `use` §3).
+   - Prose : branche courante = branche par défaut : pas de push ; suivi d'une branche distante autre que la branche par défaut : `git push <remote> HEAD:<nom distant>` (`branch.<b>.merge` sans `refs/heads/`) ; sinon `git push -u <remote> <branche>`.
+   - Code : aucun.
+   - Règle retenue : celle de la prose, rendue par `atelier remote --json` (remote de la règle 1, branche par défaut de la règle 2) ; la skill lance le push.
+9. **Présence d'un remote** (`list`, `follow-ups`, `new` en compagnon).
+   - Prose : `git remote` vide ou non ; fetch de tous les remotes sinon.
+   - Code : lecture de `git remote` dans `pushCompanion`, sans commande.
+   - Règle retenue : identique, rendue par `atelier remote --json` (projet ou compagnon) ; `fetch --all` reste à la skill.
+10. **Remote exploitable** (`init`).
+    - Prose : `git remote -v`, ni aucun, ni seulement des chemins locaux ; sinon proposer `git remote add origin <url>`.
+    - Code : `repositoryKeys` (`lib/cli/companion-roots.mjs`) ignore les remotes locaux ; `register` refuse avec le même conseil.
+    - Règle retenue : `repositoryKeys`, rendue par `atelier remote --json` ; le conseil devient `git remote add <nom> <url>`.
+11. **Spec à commiter** (`use` §2).
+    - Prose : `git status --porcelain` de la spec (diffère de `HEAD` : commit), `git diff HEAD` (autres lignes que `branch:`, ou spec non suivie : demander).
+    - Code : `atelier use` compare au disque.
+    - Règle retenue : `atelier use` compare à `HEAD` et dit : rien à commiter, commit sans demander (seul `branch:` diffère), ou demander (spec non suivie, ou autres lignes) ; la question reste à la skill.
+12. **Travail commité, dernier commit poussé** (`review` §1).
+    - Prose : `git status --porcelain` « sans code modifié » ; « s'il n'est pas poussé » sans règle.
+    - Code : `uncommittedFiles` (`lib/cli/common.mjs`).
+    - Règle retenue : la CLI rend les fichiers non commités (la skill s'arrête s'il y en a, hors fichiers ignorés par git) et si `HEAD` est poussé : ancêtre de la branche suivie (`@{u}`), sinon de `<R>/<branche courante>` ; sans l'une ni l'autre, non poussé.
+13. **Configuration du compagnon** (`init`).
+    - Prose : `git -C <compagnon> status --porcelain -- .claude/atelier.json` : nouvelle, modifiée ou inchangée, donc commit et sujet (`install` jamais commitée, `restore` sinon).
+    - Code : aucun.
+    - Règle retenue : la CLI rend l'état (nouvelle, modifiée, inchangée) ; la skill commite avec le sujet correspondant.
+14. **Mesures du reviewer** (`agents/reviewer.md`).
+    - Prose : lignes à la base (`git show <base>:<ancien chemin> | wc -l`, ancien chemin par `git diff --find-renames --name-status <base>...HEAD`, 0 pour un fichier créé) et dans `HEAD`, hors Markdown, JSON et fichiers générés ; fusions de la branche par défaut reconnues à leur second parent (`git merge-base --is-ancestor <commit>^2 <branche par défaut>`), les autres étant des fusions d'enfants.
+    - Code : aucun (`isAncestor` sans la règle).
+    - Règle retenue : celle de la prose, rendue par `atelier review-measures --json` ; « branche par défaut » = `<R>/<branche par défaut>` (règle 2). Un fichier supprimé compte 0 ligne dans `HEAD`.
+15. **Textes affichés qui nomment `origin`.** `commit-docs` (« plusieurs remotes sans « origin » »), `register` (`git remote add origin <url>`), `list --ready` (« ni origin/HEAD, ni origin/main… »), `integrationAction` (`origin/<branche>`) : construits à partir de la règle (candidats et remote réellement essayés), plus aucun `origin` en dur hors de `lib/remote.mjs` (AC-2).
+
+- Écarté : le remote de la branche courante pour toute lecture (prose actuelle), parce que deux commandes lancées depuis deux branches liraient la même branche d'intégration sur deux remotes ; `origin` seul, parce qu'un dépôt sans `origin` (fork, remote renommé) est un cas réel des dépôts clients d'EPIC-14 ; la branche locale d'abord pour la base, parce que `set-reviewed` juge sur la distante.
+- Conséquence : la tranche 2 code les règles 1 à 4 et 15, les tranches 3 à 6 les commandes et la prose. Changement visible : sur un dépôt avec remote, plus de repli sur `main`/`master` locaux ; sans `origin`, les commandes lisent le remote suivi ou l'unique au lieu de ne rien trouver.
+- Portée : projet, ADR 0028
+
+## 2026-12-09 : valeurs rendues par trois commandes rangées par usage
+- Contexte : plan, approche validée par Didier.
+- Écarté : une commande fourre-tout (`atelier git-values`), parce qu'elle mêle quatre domaines dans un module vite au-delà de 400 lignes ; le passage par `status`, parce que `lib/cli/next-step.mjs` est déjà chargé et touché par TEC-101 et TEC-105.
+- Conséquence : `atelier remote --json`, `atelier base` étendu, `atelier review-measures --json`.
