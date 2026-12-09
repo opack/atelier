@@ -17,32 +17,109 @@ signed_at:
 <!-- Pourquoi maintenant ? Qui est concerné ? Quel problème (pas la solution) ?
 Questions si manquant : quel problème utilisateur, observé où ? Que se passe-t-il si on ne fait rien ? -->
 
+Un EPIC découpe sa vision en lots, dans le tableau « Lots » de son plan. Chaque lot devient un chantier enfant, qui déclare son parent (`rel_parent`). Mais rien ne dit quel enfant réalise quel lot : le plan ne cite aucun identifiant, et l'enfant ne cite pas son numéro de lot. On le retrouve à l'œil, en comparant les titres. Deux EPIC (61 et 97) ont contourné le manque en préfixant le texte du lot par l'identifiant, à la main.
+
+Deux chantiers en ont besoin :
+- FEAT-89 (incohérences des chantiers) doit vérifier qu'un EPIC est relié aux bons enfants : il lui faut le lien lot ↔ chantier écrit quelque part ;
+- FEAT-107 (titres de session) affiche le numéro de lot d'un enfant (`[E55 L6] TEC-80 …`).
+
+Ce chantier écrit ce lien et le tient à jour. FEAT-89 et FEAT-107 en dépendent (décision de Didier, 2026-12-09). Base de départ : les AC-8 à AC-10 du brouillon de FEAT-107, qui les lui retire.
+
 ## 2. Description
 <!-- Comportement attendu, du point de vue de l'utilisateur. Hors périmètre explicite.
 Questions si manquant : qu'est-ce qui est hors périmètre ? Quelle est la plus petite version utile ? -->
 
+**La colonne.** Le tableau « Lots » du plan d'EPIC gagne une colonne « Chantier », juste après « Ordre ». Elle porte l'identifiant du chantier qui réalise le lot, ou rien. C'est la seule partie du plan d'EPIC écrite après coup, et seulement par la CLI : le reste du plan reste « écrit une fois ». Le rattachement, lui, reste déclaré chez l'enfant (`rel_parent`) : la colonne ne fait que le situer dans un lot.
+
+**La commande.** `atelier epic-lot` travaille sur un chantier enfant (le chantier actif, ou celui passé en argument) et sur le plan de son EPIC parent, lu et écrit dans l'arbre courant :
+- `atelier epic-lot` (avec `--json` pour les skills) liste les lots du plan : ordre, début du texte du lot, chantier, et si le lot est libre ;
+- `atelier epic-lot <ordre> [<ID>]` écrit l'identifiant dans la cellule « Chantier » du lot, sans toucher à aucun autre octet du plan.
+
+Elle refuse, avec un message et un code non nul : un chantier sans `rel_parent`, un parent qui n'est pas un EPIC, un plan d'EPIC absent de l'arbre courant, un lot inexistant, un lot déjà pris par un autre chantier, un chantier déjà cité par un autre lot. Relancée à l'identique, elle ne change rien et réussit.
+
+**Mise à jour.**
+- *Reprise* : un chantier qui déclare `rel_replaces: X` peut prendre le lot de X ; la cellule passe de X à lui. C'est le seul cas où une cellule prise change.
+- *Enfant ouvert avant le plan* : `/atelier:plan` d'un EPIC liste les chantiers qui le déclarent déjà pour parent et propose, pour chacun, le lot qu'il réalise ; les réponses de l'utilisateur sont écrites dans la colonne du plan avant son commit.
+- *Enfant ouvert sans lot* : la commande peut être lancée plus tard, à tout moment, pour lui donner un lot.
+
+**`/atelier:new`.** En ouvrant un enfant d'EPIC dont le plan existe, la skill propose les lots libres (et le lot d'un chantier qu'il remplace) ; le lot retenu est écrit par la commande, et le plan de l'EPIC est commité avec la spec de l'enfant, dans le commit `spec draft` de l'enfant (donc dans sa PR). Sans lot retenu (enfant hors plan), rien n'est écrit. `atelier commit-docs` accepte donc, en plus des documents du chantier et des ADR, le `plan.md` de son EPIC parent.
+
+**`check-plan` d'un EPIC.** Il ne contrôle aujourd'hui rien. Il vérifie désormais le tableau « Lots » : colonne « Chantier » présente, ordres uniques, cellule vide ou identifiant de chantier bien formé, aucun identifiant cité deux fois. Une colonne vide est valide.
+
+**Les EPIC ouverts.** Les plans des EPIC non clos reçoivent la colonne, remplie d'après les enfants existants (voir §7) ; les préfixes d'identifiant ajoutés à la main dans le texte des lots d'EPIC-61 et d'EPIC-97 sont retirés. Les EPIC clos restent tels quels (pas de lecture de l'ancien format, ADR 0011 : un plan d'EPIC sans la colonne est un plan à corriger).
+
+**Site.** La colonne, la commande et la mise à jour sont décrites (pages de la méthode sur les EPIC, référence de la CLI, `/atelier:new`, `/atelier:plan`) ; le template se met à jour seul dans Référence > Templates.
+
+Hors périmètre :
+- la vérification croisée plan ↔ `rel_parent` des enfants (chantier cité sans déclarer l'EPIC, enfant qui déclare l'EPIC sans figurer au plan) : FEAT-89 ;
+- le numéro de lot dans les titres de session : FEAT-107 ;
+- libérer un lot ou changer un enfant de lot hors reprise : on corrige le plan à la main, cas rare ;
+- un lot réalisé par plusieurs chantiers : un lot, un chantier, comme le dit le template.
+
 ## 3. Points techniques identifiés
 <!-- Fichiers / couches concernés, contraintes, dépendances. Optionnel. -->
 
+- Logique pure dans un module du domaine des plans (lecture du tableau « Lots » par le nom des colonnes, écriture d'une cellule, contrôle d'un plan d'EPIC) ; entrées / sorties dans `lib/cli/` (ADR 0026). Termes (« Lots », « Ordre », « Chantier ») dans `VOCABULARY` (ADR 0009), `plan.md` par `FIXED_NAMES` (ADR 0015).
+- Le `rel_parent` et le `rel_replaces` de l'enfant se lisent dans la version que montre `atelier list` (ADR 0025 : un lien compte dès qu'une version le déclare), pour que la commande serve aussi aux enfants dont la spec vit sur une autre branche (remplissage des EPIC ouverts) ; le plan de l'EPIC, lui, dans l'arbre courant.
+- `templates/plan-epic.md`, `skills/new/SKILL.md`, `skills/plan/SKILL.md` (règle « écrit une fois » nuancée, enfants déjà ouverts), `agents/planner.md` si le planner écrit le tableau.
+- `atelier commit-docs` : élargir les fichiers acceptés au `plan.md` de l'EPIC parent, et à lui seul.
+- `lib/cli/slices.mjs` : `check-plan` d'un EPIC ne sort plus « le plan n'est pas contrôlé ».
+
 ## 4. Questions ouvertes
 <!-- Questions à trancher avant ou pendant la conception. Les réponses vont dans decisions.md. Optionnel. -->
+
+- ADR : « le plan d'un EPIC est écrit une fois, sauf sa colonne Chantier, que seule la CLI écrit ; le rattachement reste déclaré chez l'enfant » s'impose aux chantiers suivants (FEAT-89, FEAT-107, skills `new` et `plan`). Proposition : un ADR proposé dès le plan de ce chantier, accepté avant la clôture.
 
 ## 5. Critères d'acceptation
 <!-- Format : - [ ] AC-1 : Étant donné …, quand …, alors …
 Chacun vérifiable : par un test automatique, ou par le moyen observable que la spec nomme (revue, CI, déploiement, mesure). Penser aux cas limites : vide, doublon, hors-ligne, utilisateur non autorisé, grand volume.
 Questions si manquant : chaque critère peut-il devenir un test, ou se vérifier par un moyen observable que la spec nomme ? Que se passe-t-il si la liste est vide, très grande, si l'utilisateur n'a pas le droit, si le réseau tombe ? -->
 
+Colonne et contrôle
+- [ ] AC-1 : Étant donné le template `plan-epic`, alors son tableau des lots a une colonne « Chantier » juste après « Ordre », vide dans les lignes d'exemple.
+- [ ] AC-2 : Étant donné un plan d'EPIC dont la colonne « Chantier » est vide ou ne porte que des identifiants bien formés, chacun une fois, quand on lance `atelier check-plan` sur l'EPIC actif, alors il sort avec le code 0 ; étant donné un plan sans colonne « Chantier », un ordre en double, une cellule qui n'est pas un identifiant ou un identifiant cité par deux lots, alors il sort avec le code 2 et nomme chaque problème avec son lot.
+
+Commande
+- [ ] AC-3 : Étant donné un enfant dont le `rel_parent` est un EPIC planifié, quand on lance `atelier epic-lot --json`, alors il rend chaque lot du plan avec son ordre, le début de son texte, son chantier (ou `null`) et s'il est libre pour cet enfant (cellule vide, ou cellule qui porte un chantier que l'enfant remplace par `rel_replaces`) ; sans `--json`, la même liste en texte.
+- [ ] AC-4 : Étant donné un lot sans chantier, quand on lance `atelier epic-lot <ordre>` pour un enfant de cet EPIC, alors la cellule « Chantier » du lot reçoit l'identifiant de l'enfant et aucun autre octet du plan ne change (fins de ligne comprises) ; relancée à l'identique, la commande ne change rien et sort avec le code 0.
+- [ ] AC-5 : Étant donné un lot dont la cellule porte X et un enfant qui déclare `rel_replaces: X`, quand on lance `atelier epic-lot <ordre>` pour cet enfant, alors la cellule passe de X à l'enfant.
+- [ ] AC-6 : Étant donné chacun des cas suivants, quand on lance `atelier epic-lot <ordre>`, alors la commande refuse (message qui nomme la cause, code non nul) sans écrire : chantier sans `rel_parent` ; parent qui n'est pas un EPIC ; plan de l'EPIC absent de l'arbre courant ; lot inexistant ; lot pris par un chantier que l'enfant ne remplace pas ; enfant déjà cité par un autre lot ; identifiant d'enfant inconnu.
+- [ ] AC-7 : Étant donné un enfant dont la spec n'existe que sur une autre branche et y déclare l'EPIC pour parent, quand on lance `atelier epic-lot <ordre> <ID>` depuis une branche qui porte le plan de l'EPIC, alors la cellule est écrite.
+
+Commit et skills
+- [ ] AC-8 : Étant donné un enfant d'EPIC, quand on lance `atelier commit-docs <ID de l'enfant> '…' <spec de l'enfant> <plan de son EPIC parent>`, alors les deux fichiers sont commités dans un seul commit au sujet de l'enfant ; le plan d'un autre EPIC, ou tout autre fichier du dossier de l'EPIC, est refusé comme aujourd'hui.
+- [ ] AC-9 : Étant donné l'ouverture d'un enfant d'EPIC par `/atelier:new`, alors la skill propose les lots libres que rend `atelier epic-lot --json`, écrit le lot retenu par `atelier epic-lot` et commite le plan de l'EPIC avec la spec de l'enfant ; sans lot retenu ou sans plan d'EPIC, rien n'est écrit au plan. Vérifié par relecture de `skills/new/SKILL.md` à la revue.
+- [ ] AC-10 : Étant donné `/atelier:plan` sur un EPIC dont des chantiers déclarent déjà l'EPIC pour parent, alors la skill propose pour chacun le lot qu'il réalise et écrit les réponses de l'utilisateur dans la colonne « Chantier » avant le commit du plan ; la règle « écrit une fois » y exclut la colonne. Vérifié par relecture de `skills/plan/SKILL.md` (et de `agents/planner.md` s'il écrit le tableau) à la revue.
+
+Données et site
+- [ ] AC-11 : Étant donné les plans des EPIC non clos à la fusion (14, 40, 55, 61, 68, 73, 97 au 2026-12-09), alors chacun a la colonne « Chantier » remplie selon le §7 (complété des enfants ouverts d'ici là), les préfixes d'identifiant du texte des lots d'EPIC-61 et d'EPIC-97 sont retirés, et `atelier check-plan` passe sur chacun. Vérifié à la revue.
+- [ ] AC-12 : Étant donné le site, alors il décrit la colonne « Chantier », `atelier epic-lot` (liste, écriture, refus, reprise par `rel_replaces`) et le choix du lot dans `/atelier:new` et `/atelier:plan`, en vouvoyant le lecteur. Vérifié par relecture à la revue et `npm run build` dans `site/`.
+
 ## 6. Non-fonctionnel
 <!-- Une ligne chacun, ou « N/A » + raison.
 Questions si manquant : qui peut lire / écrire quoi, et où l'autorisation est-elle vérifiée côté serveur ? Quel volume réaliste ? Comment l'utilise-t-on au clavier et au lecteur d'écran ? -->
-- Sécurité / autorisation :
-- Performance :
-- Accessibilité :
-- Données personnelles :
-- Compatibilité :
+- Sécurité / autorisation : N/A, la commande n'écrit que le plan d'EPIC du dépôt local, dans l'arbre courant.
+- Performance : lecture d'un seul plan ; la lecture des versions de l'enfant suit le coût de `atelier list` (ADR 0025, indépendant du nombre de branches).
+- Accessibilité : N/A, aucune interface graphique.
+- Données personnelles : N/A, identifiants de chantiers seulement.
+- Compatibilité : Windows, macOS, Linux (CI Node 22 et 24) ; fins de ligne CRLF du plan préservées (AC-4) ; en compagnon, le plan vit dans le compagnon et `commit-docs` le pousse comme les autres documents.
 
 ## 7. Données de test
 <!-- Jeux de données, comptes, cas à reproduire. Optionnel. -->
+
+Remplissage des EPIC ouverts (relevé du 2026-12-09, `atelier list --all`) :
+
+| EPIC | Lots → chantiers | Hors plan |
+|---|---|---|
+| EPIC-14 | 1 FEAT-46, 2 FEAT-47, 3 FEAT-52, 4 FEAT-62, 5 FEAT-63, 6 — | TEC-64 |
+| EPIC-40 | aucun enfant | — |
+| EPIC-55 | 1 TEC-72, 2 TEC-75, 3 TEC-78, 4 TEC-76, 5 FEAT-81, 6 TEC-80, 7 TEC-83 | — |
+| EPIC-61 | 1 TEC-95, 2 TEC-96, 3 TEC-101, 4 TEC-102, 5 FEAT-103, 6 FIX-104, 7 TEC-105 | — |
+| EPIC-68 | 1 FEAT-74, 2 FEAT-77, 3 FEAT-79, 4 FEAT-82 | — |
+| EPIC-73 | 1 FEAT-86, 2 FEAT-87, 3 FEAT-88, 4 FEAT-89, 5 FEAT-90, 6 FEAT-91, 7 FEAT-92, 8 FEAT-93 | FEAT-100 |
+| EPIC-97 | 1 FEAT-98, 2 FEAT-99 | — |
+
+Tests : dépôts jetables avec un EPIC planifié (lots libres et pris, fins de ligne CRLF), un enfant sur la branche courante, un enfant sur une autre branche, un enfant qui remplace un chantier abandonné, un chantier sans parent, un parent qui n'est pas un EPIC.
 
 ## Amendements
 <!-- Après signature : une entrée datée par modification de la spec (date, quoi, pourquoi). -->
