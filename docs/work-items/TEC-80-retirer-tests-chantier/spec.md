@@ -2,7 +2,7 @@
 id: TEC-80
 type: TEC
 title: Retirer les tests de chantier restants
-status: signed
+status: done
 tdd: no
 supervision: full    # full | light | minimal : vide = défaut du projet (full), fixé à la signature
 branch: tec/TEC-80-retirer-tests-chantier
@@ -17,6 +17,7 @@ slice_base: 5db427d217f710d287ee77c94015c8ed79791f37
 tests_commit: 
 last_slice: 4
 reviewed_commit: 7c320a4e94d188b31fd316b5f2ba197585de4a46
+done_at: 2026-12-09
 ---
 
 # TEC-80 Retirer les tests de chantier restants

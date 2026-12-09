@@ -70,6 +70,6 @@ Revues de tranche : tranche 1 (1 revue, aucun point), tranche 2 (3 revues), tran
 | RB2. Cinq `describe` nommés par l'histoire oubliés au recensement | corrigé (f578ea9) |
 | RD3. Deux `describe` renommés citent un sujet absent de leurs tests | corrigé (e9cc787) |
 
-- Verdict :
-- Validé par :
-- Date :
+- Verdict : accepté
+- Validé par : Didier
+- Date : 2026-12-09
