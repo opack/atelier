@@ -43,3 +43,22 @@ Idée sans traitement : exiger les deux tableaux du template dans une section de
 - Bilan de la revue : les quatre points de la revue 1 sont traités, sans régression (1386 tests verts).
 
 Idée pour la tranche 3 : la skill `review` doit lire `reviewCount: 0` avec `validation: 'user'` comme « revue à faire, et une section illisible à montrer à l'utilisateur », pas comme une revue à faire valider.
+
+## Revue 1 : tranche 2 : 2026-12-09
+- Commit revu : c7cbc57
+- Base : 75e1850
+
+### Bloquant
+| Point | Fichier | Traitement |
+|---|---|---|
+| Aucun | | |
+
+### À discuter
+| Point | Fichier | Traitement |
+|---|---|---|
+| RD4. « Ajouter un test » classé différemment par le reviewer et l'overfit-checker | `plugins/atelier/agents/overfit-checker.md` | corrigé (c12aff9) |
+| RD5. La définition d'« information » contredit la règle de relance | `plugins/atelier/agents/reviewer.md`, `plugins/atelier/agents/overfit-checker.md` | corrigé (c12aff9) |
+| RD6. « Fichier que l'utilisateur lit ou écrit » fait de presque tout point une décision | `plugins/atelier/agents/reviewer.md`, `plugins/atelier/agents/overfit-checker.md` | corrigé (c12aff9, option b choisie par Didier) |
+| RD7. Le renommage « idées » → « informations » manque au plan des tranches 3 à 5 | `docs/work-items/FEAT-77-supervision-light/plan.md` | corrigé (plan mis à jour, voir `decisions.md`) |
+
+- Bilan de la revue : quatre points à discuter, tous corrigés avec l'accord de Didier.

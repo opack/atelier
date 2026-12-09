@@ -69,3 +69,7 @@ Une décision qui s'impose aux chantiers suivants (portée projet) devient un AD
 - Contexte : en relance, le reviewer et l'overfit-checker rangeaient les remarques sur du code inchangé dans une liste « Idées », sans identifiant ; la tranche 2 crée la catégorie « information », sans identifiant ni place dans les tableaux, que la spec décrit « comme une idée de relance ».
 - Écarté : garder les deux listes, parce qu'elles disent la même chose et que la skill aurait deux noms à lire pour un seul traitement (texte libre sous la section de la revue).
 - Hors périmètre : `spec-critic` garde sa liste « Idées » (la spec ne vise que le reviewer et l'overfit-checker).
+
+## 2026-12-09 : RD4 à RD7 de la revue 1 de la tranche 2
+- RD6 : « fichier que l'utilisateur lit ou écrit » rendait presque toute correction de texte « décision » ; restreint au format d'un fichier lu ou écrit par l'utilisateur ou un programme (configuration, documents de chantier), option (b) choisie par Didier contre (a) laisser tel quel (light n'allège presque rien) et (c) « interface publique » seul (interprétation libre).
+- RD7 : le renommage « idées » → « informations » des consommateurs (skills `review` et `build`, `site/cycle/revue.md`) est ajouté au plan, tranches 3, 4 et 5.
