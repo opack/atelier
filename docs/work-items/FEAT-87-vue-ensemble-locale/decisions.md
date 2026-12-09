@@ -104,3 +104,4 @@ Une décision qui s'impose aux chantiers suivants (portée projet) devient un AD
 - AD5 : ajouter un code n'incrémente pas, le retirer incrémente ; un lecteur tolère une clé ou un code inconnus.
 - AD6 : un lecteur ne lit que la version courante (ADR 0011).
 - AD7 : `atelier list` n'est plus présenté comme un lecteur du modèle.
+- Relance de la relecture : AD8 (seules les adresses mail et les données propres à la machine sont exclues ; noms publiés annoncés, EPIC-73 AC-6), AD9 (options de rendu bornées aux choix de présentation ; toute donnée entre dans le modèle), AD10 (« tant que l'ADR 0011 s'applique »), AD11 (« raisons d'indisponibilité » codes, « raisons de débrayage » textes) : corrigés, accord de Didier.
