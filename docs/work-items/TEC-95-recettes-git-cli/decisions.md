@@ -196,3 +196,9 @@ Une décision qui dépasse le chantier (choix de lib, convention, architecture) 
 ## 2026-12-09 : revue 1 du chantier (RB3), test figé renommé
 - Limite connue, exigée par AC-2 et le § 3 de la spec : un test figé dont le nom du `it` change passe pour nouveau dans `tests` d'`atelier new-tests --json`. Conséquence réelle : le relecteur de tests peut proposer de le modifier comme une correction directe, sans décision de l'utilisateur ; le gel ne le protège que s'il appartient à une tranche précédente.
 - Écarté : détecter le renommage en comparant le corps des tests au point de départ, ce qui demande une lecture du corps que la lecture lexicale des noms ne fait pas, et une heuristique de ressemblance sans seuil sûr.
+
+## 2026-12-09 : relecture de l'ADR 0026 (AD1, AD2)
+- AD1 : le Contexte de l'ADR 0026 annonce la correction du prérequis de Node (22), seul écart avec l'ADR 0002 hors de la phrase visée.
+- AD2, écarté : étendre aux agents l'interdiction de recoder une règle (2e puce de la Décision) ; AC-4 ne permet de changer que la phrase sur le déroulé, et ce serait une règle nouvelle. Suite au bilan, pour un prochain ADR.
+
+## 2026-12-09 : ADR 0026 acceptée par Claude

@@ -1,6 +1,6 @@
 # 0026. Une CLI Node sans dépendance porte toutes les règles d'atelier, y compris les valeurs tirées de git
 
-- Date :
+- Date : 2026-12-09
 - Chantiers d'origine : TEC-1, FEAT-44, TEC-95
 - Remplace : 0002
 
@@ -9,7 +9,7 @@ atelier tient des règles qui doivent donner la même réponse à chaque fois : 
 
 TEC-1 a posé la règle (une CLI partagée par les skills et les hooks, logique testée par `node:test`) ; FEAT-44 l'a étendue au mod, qui n'affiche que ce que rend `atelier status --band`. L'ADR 0002 l'a consignée au rattrapage (EPIC-50), avec des alternatives reconstituées.
 
-L'ADR 0002 laissait aux skills « l'enchaînement des commandes git ». Par cette porte, des skills et des agents choisissaient eux-mêmes, à partir de sorties de git, un remote, une base de comparaison, une branche ou une liste de fichiers : des règles écrites en prose, qu'aucun test n'exécute et qu'une revue ne peut éprouver qu'en les relisant. FEAT-74 a enchaîné une dizaine de points de revue sur la seule liste des tests nouveaux transmise au relecteur de tests, sans converger ; TEC-95 a confié ce calcul à la CLI. Cette décision réénonce toute la règle de l'ADR 0002 et n'en change que la phrase sur le déroulé laissé aux skills.
+L'ADR 0002 laissait aux skills « l'enchaînement des commandes git ». Par cette porte, des skills et des agents choisissaient eux-mêmes, à partir de sorties de git, un remote, une base de comparaison, une branche ou une liste de fichiers : des règles écrites en prose, qu'aucun test n'exécute et qu'une revue ne peut éprouver qu'en les relisant. FEAT-74 a enchaîné une dizaine de points de revue sur la seule liste des tests nouveaux transmise au relecteur de tests, sans converger ; TEC-95 a confié ce calcul à la CLI. Cette décision réénonce toute la règle de l'ADR 0002 et n'en change que la phrase sur le déroulé laissé aux skills. Elle corrige aussi le prérequis de Node (22 au moins, celui qu'exigent les `package.json`) : un fait, pas une règle.
 
 ## Décision
 - Toute règle d'atelier qui accepte, refuse ou calcule un état ou une étape doit être tenue par une commande de la CLI `plugins/atelier/bin/atelier` et ses modules `lib/`, en JavaScript Node sans aucune dépendance.
