@@ -86,3 +86,10 @@ Une décision qui s'impose aux chantiers suivants (portée projet) devient un AD
 - Contexte : la liste texte des relations, qui fait foi, ne signalait pas une cible introuvable (cas réel : `rel_parent` mal recopié dans un en-tête).
 - Conséquence : « (introuvable) » après la cible dans la liste, même critère que le nœud du graphe. Choix de Didier.
 - Écarté : rouvrir les tests figés pour ce seul point ; son test s'ajoute au lot 4, avec celui d'OD13.
+
+## 2026-12-09 : tranche 4, tests et implémentation
+- Tests rouverts une fois (choix de Didier) : `embeddedModel` rend le texte du JSON embarqué, deux tests le prenaient pour l'objet ; `JSON.parse` ajouté, regel b9c960c.
+- OD13 et RD9 : tests ajoutés dans `overview-graph.test.mjs`, ils passent sur le code de la tranche 3 (garde-fous).
+- `--open` : test avec un faux `xdg-open` qui reçoit le chemin de la page, au-delà de la lettre d'AC-10, pour qu'une commande qui n'ouvrirait jamais la page ne passe pas. `explorerFor` reste testé en pur par FEAT-35.
+- Racine par défaut : `findProjectRoot()` comme le reste d'atelier (`CLAUDE_PROJECT_DIR`, sinon racine git du dossier courant). Écarté : `git rev-parse --show-toplevel` propre à cette commande, qui divergerait des autres commandes pour une session déplacée dans un worktree (cas de FEAT-44/F1).
+- `parseOverviewArguments` pur dans `lib/overview.mjs` (`{ mode, path }` ou `{ error }`), `launch` exporté de `lib/cli/list-open.mjs` et réutilisé ; après un lancement réussi, « Page ouverte : <chemin> », comme `atelier open`.
