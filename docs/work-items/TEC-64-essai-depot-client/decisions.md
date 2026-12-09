@@ -29,3 +29,8 @@ Une décision qui s'impose aux chantiers suivants (portée projet) devient un AD
 - Contexte : `canonicalPath` relance une erreur autre que ENOENT/ENOTDIR (boucle de liens, accès refusé) ; `hookGuard` ne refuse sur erreur que dans un projet atelier ou un compagnon.
 - Écarté : refuser le registre sur erreur de résolution, parce que ça change le garde-fou (ADR 0004 : une erreur ne bloque pas là où atelier est muet) pour un chemin fabriqué exprès.
 - Conséquence : limite acceptée, sans test.
+
+## 2026-12-09 : la limite « hors projet atelier » de l'ADR 0020 est levée par la tranche 1 (RD2)
+- Contexte : l'ADR 0020 (accepté, figé) dit en Conséquences que, dans un dépôt sans atelier, la garde ne tourne pas et qu'un registre vidé depuis là rend atelier muet sans signal. Depuis la tranche 1, la garde refuse le registre partout où elle tourne, même dans un dépôt muet ou hors de tout dépôt git.
+- Écarté : un ADR qui remplace 0020 pour cette seule phrase, parce que la Décision de l'ADR reste juste et que le poids d'une acceptation ne se justifie pas.
+- Conséquence : la seule limite restante est l'écriture par une commande (Bash, PowerShell), que le site documente ; le bilan reprend cet écart de texte de l'ADR 0020.
