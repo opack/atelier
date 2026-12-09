@@ -31,7 +31,7 @@ export function workItemBaseOf(projectRoot, config, workItem, index = null) {
   return baseOfParent(projectRoot, config, parseRelations(workItem?.spec?.data).parent[0] ?? null, index)
 }
 
-const REMOTE = 'origin'
+export const REMOTE = 'origin'
 
 // Existing refs of the integration branch `branch`: { local, remote }, each a full ref or null.
 function integrationRefs(projectRoot, branch) {

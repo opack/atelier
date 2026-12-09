@@ -66,6 +66,14 @@ export function defaultBranchName(projectRoot, base) {
   return resolved ? resolved.replace(/^origin\//, '') : null
 }
 
+// Reference branch as the ref the index knows it by (`origin/main`, `main`), or null when unknown:
+// the default base ref, with origin/HEAD resolved to its target (the remote-tracking ref is read,
+// never the local branch of the same name).
+export function referenceBranchRef(projectRoot) {
+  const base = defaultBaseRef(projectRoot)
+  return base === 'refs/remotes/origin/HEAD' ? gitOutput(projectRoot, ['rev-parse', '--abbrev-ref', base]) || null : base
+}
+
 // The pointer entry of the branch, else the unique work item declaring it (see resolveActiveWorkItem).
 export function activeWorkItem(projectRoot, config) {
   const branch = currentBranch(projectRoot)

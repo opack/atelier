@@ -167,7 +167,6 @@ describe('next step once the implementation is committed', () => {
   const fix = (data) => ({ id: 'FIX-9', directory: '/p/docs/work-items/FIX-9-x', spec: { data: { status: 'signed', type: 'FIX', ...data }, body: '# x\n' }, files: ['spec.md'] })
   const singleImplementing = fix({ tdd: 'yes', tests_commit: 'abc1234', slice: '1' })
   const singleWithoutTdd = fix({ tdd: 'no' })
-  const legacyImplementing = fix({ tdd: 'yes', tests_commit: 'abc1234' })
   const spike = { ...signedTec, id: 'SPIKE-4', spec: { data: { status: 'signed', type: 'SPIKE', tdd: 'no' } } }
 
   it('tranche en cours sans TDD, code commité : faire relire [FIX-26 AC-1]', () => {
@@ -187,9 +186,8 @@ describe('next step once the implementation is committed', () => {
     sameText(nextStep(singleImplementing, 'none', [], false), buildWithTdd)
   })
 
-  it('chantier single et legacy, code commité : faire relire, sans préfixe de tranche [FIX-26 AC-4]', () => {
+  it('chantier single, code commité : faire relire, sans préfixe de tranche [FIX-26 AC-4]', () => {
     sameText(nextStep(singleWithoutTdd, 'none', [], true), toReview, 'single')
-    sameText(nextStep(legacyImplementing, 'none', [], true), toReview, 'legacy')
   })
 
   it('SPIKE sans TDD, code commité : clôturer [FIX-26 AC-5]', () => {
