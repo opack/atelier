@@ -1,0 +1,91 @@
+// Contract of `atelier overview --json` (FEAT-87, ADR 0024): data in codes, no displayed text.
+// A change that is not compatible increments `schemaVersion`.
+
+export type OverviewModel = {
+  schemaVersion: 1
+  generatedAt: string
+  mode: 'project' | 'companion'
+  referenceBranch: string | null
+  workItems: OverviewWorkItem[]
+  relations: OverviewRelation[]
+  ready: ReadySection
+  unavailable: Unavailable[]
+}
+
+export type OverviewWorkItem = {
+  id: string
+  type: string
+  title: string
+  status: string
+  step: 'draft' | 'plan' | 'tests' | 'build' | 'reviewed' | 'chantier-review' | 'done' | 'abandoned' | 'epic-children' | 'epic-close' | 'epic-abandon'
+  slice: OverviewSlice | null
+  branch: string | null
+  location: string | null
+  closed: boolean
+  // Done in the shown version but not in the reference branch (false without a reference branch).
+  awaitingDelivery: boolean
+  parent: string[]
+  dependsOn: string[]
+  origin: string[]
+  replaces: string[]
+  createdAt: string | null
+}
+
+export type OverviewSlice = {
+  current: number
+  count: number
+}
+
+export type OverviewRelation = {
+  source: string
+  relation: 'parent' | 'depends-on' | 'origin' | 'replaces'
+  target: string
+  followUp?: string
+  targetKnown: boolean
+}
+
+export type ReadySection = {
+  ready: ReadyItem[]
+  blocked: BlockedItem[]
+  wip: WipState
+  warnings: ReadyWarning[]
+}
+
+export type ReadyItem = {
+  id: string
+  type: string
+  title: string
+  status: string
+  step: string
+  location: string | null
+  parent: string[]
+}
+
+export type BlockedItem = ReadyItem & {
+  causes: BlockingCause[]
+}
+
+export type BlockingCause =
+  | { cause: 'not-found'; dependency: string }
+  | { cause: 'abandoned'; dependency: string; status: 'abandoned' }
+  | { cause: 'not-done'; dependency: string; status: string }
+  | { cause: 'not-in-base'; dependency: string; status: 'done'; branches: string[]; uncommitted: boolean }
+  | { cause: 'base-unavailable'; branch: string; reason: 'missing' | 'diverged' }
+
+export type WipState = {
+  limit: number | null
+  count: number
+  reached: boolean
+}
+
+export type ReadyWarning =
+  | { code: 'no-reference-branch' }
+  | { code: 'base-fallback'; id: string; reason: 'parent-not-found' | 'parent-cycle' | 'epic-directory-not-found'; parent: string }
+  | { code: 'invalid-wip-limit'; value: unknown }
+  | { code: 'invalid-epic-priority'; value: unknown }
+  | { code: 'unknown-epic'; id: string }
+
+export type Unavailable = {
+  section: string
+  reason: string
+}
