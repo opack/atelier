@@ -11,7 +11,7 @@ signed_at: 2026-12-08
 rel_parent: EPIC-73
 rel_depends_on: FEAT-86
 slice_tdd: yes
-tests_commit: 
+tests_commit: 25f8fc8
 slice: 2
 slice_base: c5bb1d45092e674fc315a4eaf9053e63171ff464
 ---
@@ -157,3 +157,4 @@ Dépôts de fixture pour : fusion par squash, par commit de fusion, par rebase ;
 - 2026-12-09 : tests rouverts (gel quitté : 490fe8c) : OB1 : un fichier rétabli ou supprimé de nouveau après la fusion doit être comparé
 - 2026-12-09 : tests regelés : f4b360f
 - 2026-12-09 : tests rouverts (gel quitté : f4b360f) : OB2 : un merge de la branche de référence dans la branche ne fait pas comparer les fichiers qu’il apporte
+- 2026-12-09 : tests regelés : 25f8fc8
