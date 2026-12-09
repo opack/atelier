@@ -84,3 +84,9 @@ Une décision qui s'impose aux chantiers suivants (portée projet) devient un AD
 - Choix de Didier : options (a) + (b) ; la skill rappelle la règle au reviewer en relance et borne les « corrections non relues » à celles des bloquants et des décisions, et `reviewer.md` porte lui-même la règle (une correction directe n'est admise en relance que pour la forme), pour valoir aussi hors de la skill.
 - Écart au plan : `agents/reviewer.md`, fichier de la tranche 2, est modifié en tranche 3 (abd222f) ; plan mis à jour.
 - Écarté : (c) ne rien faire, parce qu'une correction de fond pouvait passer en validation par l'IA sans relecture.
+
+## 2026-12-09 : tranche 4, commit de `build` sans question et `set-tdd`
+- Commit sans question en `light` : aux conditions d'AC-6 s'ajoute « aucune autre décision n'est allée à l'utilisateur » (décision d'`implementer`, écart au plan qui touche le périmètre ou le TDD), plus strict que la spec et conforme à son « seulement si » ; choix de Didier.
+- Écarté : la règle mot pour mot d'AC-6, parce qu'une décision tranchée par l'utilisateur pendant la tranche n'empêcherait plus le commit sans question.
+- `set-tdd` (`write-tests`) commite désormais `plan.md` et `decisions.md` avec la spec, qu'il modifiait sans les commiter (AC-9) ; choix de Didier.
+- La règle de l'écart au plan est écrite une fois dans `build` (section « Écart au plan »), comme dans `review` (information de la revue de la tranche 3).
