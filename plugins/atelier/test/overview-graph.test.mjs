@@ -152,3 +152,38 @@ describe('relations in the page: graph', () => {
     }
   })
 })
+
+describe('relations in the page: lines of the graph and missing targets', () => {
+  const html = renderOverviewPage(RELATED)
+  const [svg] = svgsOf(relationsSection(html))
+  // The style of a `<line>`: its dash, `solid` without one.
+  const styleOf = (attributes) => attributes.match(/stroke-dasharray="([^"]*)"/)?.[1] ?? 'solid'
+  const lineStyles = () => [...svg.matchAll(/<line\b([^>]*)\/?>/gi)].map((match) => styleOf(match[1]))
+  // The style of each relation in the legend: the line drawn just before its words.
+  const legendStyles = () => new Map([...svg.matchAll(/<line\b([^>]*)\/?>\s*<text\b[^>]*>([^<]*)<\/text>/gi)].map((match) => [visibleText(match[2]), styleOf(match[1])]))
+
+  it('un trait par relation montrée et un par entrée de légende, un style de trait distinct par relation, chaque trait au style de sa relation dans la légende [FEAT-87 AC-6]', () => {
+    const codes = relationCodes()
+    const legend = legendStyles()
+    const styleOfCode = new Map(codes.map((code) => [code, legend.get(TEXTS.relations[code])]))
+    for (const [code, style] of styleOfCode) {
+      assert.ok(style !== undefined, `légende sans trait pour « ${TEXTS.relations[code]} »`)
+    }
+    assert.equal(new Set(styleOfCode.values()).size, codes.length, `styles de la légende : ${JSON.stringify([...styleOfCode])}`)
+    const styles = lineStyles()
+    assert.equal(styles.length, SHOWN.length + codes.length, `traits : ${styles.join(', ')}`)
+    for (const code of codes) {
+      const expected = SHOWN.filter((relation) => relation.relation === code).length + 1
+      const count = styles.filter((style) => style === styleOfCode.get(code)).length
+      assert.equal(count, expected, `traits au style de « ${code} » : ${count}, attendu ${expected}`)
+    }
+  })
+
+  it('la liste des relations dit « (introuvable) » après une cible inconnue, et seulement après elle [FEAT-87 AC-6]', () => {
+    const lines = listLines(html)
+    const missing = lines.filter((line) => line.includes('FEAT-99'))
+    assert.equal(missing.length, 1, lines.join(' | '))
+    assert.ok(missing[0].includes(`FEAT-99 (${TEXTS.graphNotFound})`), missing[0])
+    assert.ok(!lines.filter((line) => !line.includes('FEAT-99')).some((line) => line.includes(TEXTS.graphNotFound)), lines.join(' | '))
+  })
+})

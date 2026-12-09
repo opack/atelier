@@ -1,0 +1,49 @@
+import assert from 'node:assert/strict'
+import { appendFileSync, existsSync, readFileSync } from 'node:fs'
+import { join } from 'node:path'
+import { describe, it } from 'node:test'
+import { git } from './helpers.mjs'
+import { clientWithDecoys, companionRepository, configDirectory, excludeFileOf, inClient, writeRegistry } from './helpers-companion.mjs'
+import { embeddedModel } from './helpers-overview-page.mjs'
+
+// `atelier overview` in a project followed by a companion (FEAT-87 slice 4): work items and
+// configuration read in the companion, the page written in the `.atelier/` of the project repository,
+// nothing changed in either repository.
+
+// Companion on its branch `trunk` (FEAT-1, FEAT-2); client project on `main` with decoys (FEAT-9),
+// `.atelier/` excluded by git as the companion setup sets it.
+function world() {
+  const configDir = configDirectory()
+  const companion = companionRepository(['FEAT-1', 'FEAT-2'], { branchFormat: null })
+  git(companion, 'switch', '-q', '-c', 'trunk')
+  const project = clientWithDecoys()
+  appendFileSync(excludeFileOf(project), '\n.atelier/\n')
+  writeRegistry(configDir, { 'github.com/client/app': companion })
+  return { companion, project, configDir }
+}
+
+describe('atelier overview in a companion', () => {
+  it('--json puis --html : chantiers du compagnon, mode companion, branche de référence du compagnon, page dans le .atelier/ du projet, aucun des deux dépôts changé [FEAT-87 AC-12]', () => {
+    const { companion, project, configDir } = world()
+    const status = (directory) => git(directory, 'status', '--porcelain', '--untracked-files=all')
+    const before = { companion: status(companion), project: status(project) }
+
+    const json = inClient(project, configDir, 'overview', '--json')
+    assert.equal(json.status, 0, json.output)
+    const model = JSON.parse(json.stdout)
+    assert.equal(model.mode, 'companion')
+    assert.equal(model.referenceBranch, 'trunk')
+    assert.deepEqual(model.workItems.map((item) => item.id).sort(), ['FEAT-1', 'FEAT-2'])
+
+    const html = inClient(project, configDir, 'overview', '--html')
+    assert.equal(html.status, 0, html.output)
+    const page = join(project, '.atelier', 'overview.html')
+    assert.ok(existsSync(page), `page absente du dépôt du projet\n${html.output}`)
+    assert.ok(!existsSync(join(companion, '.atelier', 'overview.html')), 'page écrite dans le compagnon')
+    const embedded = embeddedModel(readFileSync(page, 'utf8'))
+    assert.equal(embedded.mode, 'companion')
+    assert.deepEqual(embedded.workItems.map((item) => item.id).sort(), ['FEAT-1', 'FEAT-2'])
+
+    assert.deepEqual({ companion: status(companion), project: status(project) }, before)
+  })
+})
