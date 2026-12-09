@@ -11,10 +11,11 @@ signed_by: Opack
 signed_at: 2026-12-08
 rel_parent: EPIC-73
 rel_depends_on: FEAT-86
-slice_tdd: yes
+slice_tdd: 
 tests_commit: a4ed64b
-slice: 4
-slice_base: 75bbd9ab51e6149d59b3d5068234d30197a7a9fa
+slice: chantier
+slice_base: e444074efedaa60da2ebe9db051c8529171bd328
+last_slice: 4
 ---
 
 # FEAT-87 Vue d'ensemble locale et son contrat JSON
