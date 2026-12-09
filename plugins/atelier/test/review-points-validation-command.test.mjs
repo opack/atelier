@@ -82,3 +82,13 @@ describe('atelier review-ids --json and the validation', () => {
     }
   })
 })
+
+describe('atelier review-ids --json with a valid spec and an invalid configuration', () => {
+  it('la spec garde son niveau : l’IA valide en light, et le problème de configuration est cité [FEAT-77 AC-2]', () => {
+    const directory = repositoryWith({ supervision: 'light', slice: '2' }, sliceTwoReview('corrigé (bbb2222)'))
+    writeFileSync(join(directory, '.claude', 'atelier.json'), JSON.stringify({ workItemsDir: 'docs/work-items', supervision: 'max' }))
+    const ids = reviewIds(directory)
+    assert.equal(ids.validation, 'ai')
+    assert.ok(ids.validationReason?.includes('.claude/atelier.json'), ids.validationReason)
+  })
+})

@@ -267,3 +267,55 @@ describe('review sections and points that cannot be read as the scope under revi
     assert.ok(result.waiting.every((entry) => entry.reason))
   })
 })
+
+describe('review 1 of slice 1 (FEAT-77): configuration problem and unrecognized titles', () => {
+  const cleanSliceTwo = reviewTextOf([{ title: `Revue 1 : tranche 2 : ${DATE}`, discuss: [['RD2. Corrigé', '`b.mjs`', 'corrigé (bbb2222)']] }])
+  const configProblem = '.claude/atelier.json : « supervision » vaut « max » (full, light, minimal).'
+
+  it('une spec valide garde son niveau avec une configuration invalide, dont le problème est cité [FEAT-77 AC-2]', () => {
+    const result = reviewValidation({ workItem: sliceTwo(cleanSliceTwo), supervision: 'light', supervisionProblem: configProblem })
+    assert.equal(result.validation, 'ai')
+    assert.ok(result.validationReason?.includes(configProblem), result.validationReason)
+    const full = reviewValidation({ workItem: sliceTwo(cleanSliceTwo), supervision: 'full', supervisionProblem: configProblem })
+    assert.equal(full.validation, 'user')
+    assert.ok(full.validationReason?.includes(configProblem), full.validationReason)
+    const dismissed = reviewTextOf([{ title: `Revue 1 : tranche 2 : ${DATE}`, discuss: [['RD2. Point', '`b.mjs`', 'écarté : doublon']] }])
+    const waitingOne = reviewValidation({ workItem: sliceTwo(dismissed), supervision: 'light', supervisionProblem: configProblem })
+    assert.equal(waitingOne.validation, 'user')
+    assert.ok(waitingOne.validationReason?.includes(configProblem), waitingOne.validationReason)
+  })
+
+  it('sans revue reconnue de la tranche, un titre ## non reconnu renvoie à l’utilisateur et est listé [FEAT-77 AC-1]', () => {
+    const title = `Revue 1 : tranche 2 (relance) : ${DATE}`
+    const reviewText = reviewTextOf([sliceOneReview, { title, discuss: [['RD2. Point', '`b.mjs`', 'écarté : doublon']] }])
+    const result = light(sliceTwo(reviewText))
+    assert.equal(result.reviewCount, 0)
+    assert.equal(result.validation, 'user')
+    const entry = result.waiting.find((candidate) => candidate.id === null)
+    assert.ok(entry, JSON.stringify(result.waiting))
+    assert.equal(entry.section, title)
+    assert.ok(result.validationReason?.includes(title), result.validationReason)
+  })
+
+  it('sans revue reconnue de la tranche, une section d’une portée impossible renvoie à l’utilisateur et est listée [FEAT-77 AC-1]', () => {
+    for (const title of [`Revue 1 : tranche 3 : ${DATE}`, `Revue 1 : chantier : ${DATE}`]) {
+      const reviewText = reviewTextOf([sliceOneReview, { title, discuss: [['RD2. Point', '`b.mjs`', 'corrigé (bbb2222)']] }])
+      const result = light(sliceTwo(reviewText))
+      assert.equal(result.reviewCount, 0, title)
+      assert.equal(result.validation, 'user', title)
+      const entry = result.waiting.find((candidate) => candidate.id === null)
+      assert.ok(entry, `${title} : ${JSON.stringify(result.waiting)}`)
+      assert.equal(entry.section, title)
+      assert.ok(result.validationReason?.includes(title), result.validationReason)
+    }
+  })
+
+  it('sans revue de la tranche, un point reporté vers elle est listé, et la validation reste vide [FEAT-77 AC-1]', () => {
+    const reviewText = reviewTextOf([{ title: `Revue 1 : tranche 1 : ${DATE}`, discuss: [['RD1. Reporté', '`a.mjs`', 'reporté (tranche 2)']] }])
+    const result = light(sliceTwo(reviewText))
+    assert.equal(result.reviewCount, 0)
+    assert.equal(result.validation, null)
+    assert.ok(result.validationReason?.trim())
+    assert.deepEqual(waitingIds(result), ['RD1'])
+  })
+})
