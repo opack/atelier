@@ -234,3 +234,36 @@ describe('number of reviews of the scope under review', () => {
     assert.equal(result.scope, 'chantier')
   })
 })
+
+describe('review sections and points that cannot be read as the scope under review', () => {
+  const cleanSliceTwo = { title: `Revue 1 : tranche 2 : ${DATE}`, discuss: [['RD2. Corrigé', '`b.mjs`', 'corrigé (bbb2222)']] }
+
+  it('une section d’une portée impossible ou placée après la revue en cours attend l’utilisateur, avec son titre [FEAT-77 AC-1]', () => {
+    for (const title of [`Revue 2 : tranche 3 : ${DATE}`, `Revue 2 : ${DATE}`, `Revue 2 : chantier : ${DATE}`, `Revue 2 : tranche 1 : ${DATE}`]) {
+      const reviewText = reviewTextOf([sliceOneReview, cleanSliceTwo, { title, blocking: [['RB5. Grave', '`b.mjs`', 'corrigé (ccc3333)']] }])
+      const result = light(sliceTwo(reviewText))
+      assert.equal(result.validation, 'user', title)
+      const entry = result.waiting.find((candidate) => candidate.section === title)
+      assert.ok(entry, `${title} : ${JSON.stringify(result.waiting)}`)
+      assert.ok(entry.reason, title)
+    }
+  })
+
+  it('un tableau de points mal titré dans la revue en cours attend l’utilisateur [FEAT-77 AC-1]', () => {
+    const table = (row) => `| Point | Fichier | Traitement |\n|---|---|---|\n${row}\n`
+    const reviewText = `# Revue : TEC-30 Essai\n\n## Revue 1 : tranche 2 : ${DATE}\n- Commit revu : abc1234\n\n### Bloquants\n${table('| RB5. Grave | `b.mjs` | corrigé (bbb2222) |')}\n### À discuter\n${table('| RD2. Corrigé | `b.mjs` | corrigé (bbb2222) |')}`
+    const result = light(sliceTwo(reviewText))
+    assert.equal(result.validation, 'user')
+    assert.ok(result.waiting.length > 0)
+    assert.ok(result.waiting.every((entry) => entry.reason))
+  })
+
+  it('une ligne de point hors tableau dans la revue en cours attend l’utilisateur [FEAT-77 AC-1]', () => {
+    const table = (row) => `| Point | Fichier | Traitement |\n|---|---|---|\n${row}\n`
+    const reviewText = `# Revue : TEC-30 Essai\n\n## Revue 1 : tranche 2 : ${DATE}\n- Commit revu : abc1234\n\n| RD5. Hors tableau | \`b.mjs\` | écarté : doublon |\n\n### À discuter\n${table('| RD2. Corrigé | `b.mjs` | corrigé (bbb2222) |')}`
+    const result = light(sliceTwo(reviewText))
+    assert.equal(result.validation, 'user')
+    assert.ok(result.waiting.length > 0)
+    assert.ok(result.waiting.every((entry) => entry.reason))
+  })
+})
