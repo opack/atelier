@@ -12,7 +12,7 @@ Elle s’applique **avant chaque écriture par les outils d’édition** de Clau
 
 | # | Règle | Décision |
 |---|---|---|
-| 1 | **Fichier hors du projet** (sous Windows, y compris sur un autre lecteur) | Autorisé : atelier ne régit que le projet |
+| 1 | **Fichier hors du projet** (sous Windows, y compris sur un autre lecteur) | Autorisé : atelier ne régit que le projet. Exception : le registre des compagnons, refusé partout avant toute autre règle, même en débrayage |
 | 2 | **Fichier sensible** (`sensitivePaths`) | Toujours refusé, même en débrayage |
 | 3 | **État d’atelier** : `.atelier/**` | Refusé |
 |   | `.claude/atelier.json` | Création autorisée (c’est ce que fait `/atelier:init`), modification et suppression refusées : la configuration est modifiée par l’humain |
@@ -29,7 +29,7 @@ Elle s’applique **avant chaque écriture par les outils d’édition** de Clau
 | 8 | **Sans chantier signé** : branche sans chantier (`main`, HEAD détachée), spec en brouillon, chantier clos (`done` ou `abandoned`) | Refusé. Un chantier clos rebloque le code : il faut en ouvrir un nouveau |
 | 9 | **TDD** (si la tranche en cours est en TDD : `slice_tdd`, sinon `tdd` du chantier) | Phase tests : seuls les fichiers de `testPaths`. Phase implémentation : ces fichiers sont refusés |
 
-Avec un [compagnon](../projet/compagnon#au-quotidien), les fichiers du compagnon suivent les règles 2 à 5 (fichiers sensibles, `.claude/atelier.json` du compagnon, ADR figés, spec) et sont libres sinon. Le registre des compagnons est refusé (en session compagnon seulement, y compris quand le compagnon est inutilisable : voir les [limites](../projet/compagnon#limites)), et la création de `.claude/atelier.json` dans le projet l’est aussi.
+Avec un [compagnon](../projet/compagnon#au-quotidien), les fichiers du compagnon suivent les règles 2 à 5 (fichiers sensibles, `.claude/atelier.json` du compagnon, ADR figés, spec) et sont libres sinon. Le registre des compagnons est refusé dans tous les modes (voir ci-dessous), et la création de `.claude/atelier.json` dans le projet l’est aussi.
 
 Une spec est « non brouillon » dès qu’elle ne l’est plus dans le fichier **ou** dans sa version commitée (`HEAD`). Le corps est comparé à la version commitée : on peut écrire l’entrée d’amendement, puis modifier la spec en plusieurs éditions.
 
@@ -231,7 +231,7 @@ Une valeur inconnue est ignorée avec un avertissement : atelier retombe sur la 
 
 Dans un [dépôt compagnon](../projet/compagnon), `.claude/atelier.json` est celui du compagnon, `workItemsDir` et `adrDir` sont relatifs à sa racine (toujours des chemins relatifs), et `branchFormat` et `commitFormat` y sont écrits explicitement : ils décrivent les conventions du dépôt du client (`null` si le client n’en a pas), pas celles des commits de documents, qui suivent toujours `docs(work-items): [<ID>] <description>`. `sensitivePaths` et `testPaths` s’appliquent aussi aux fichiers du client ; `freePaths` n’y vaut que s’il est déclaré explicitement.
 
-Le registre `~/.claude/atelier/companions.json` (sous `CLAUDE_CONFIG_DIR` si elle est définie) associe des clés de remote à des chemins de compagnons ; la garde le refuse à l’agent dans une session compagnon seulement (y compris quand le compagnon est inutilisable) ; depuis un projet atelier, il reste modifiable (voir les [limites](../projet/compagnon#limites)).
+Le registre `~/.claude/atelier/companions.json` (sous `CLAUDE_CONFIG_DIR` si elle est définie) associe des clés de remote à des chemins de compagnons ; la garde refuse son écriture par les outils d’édition de Claude Code partout où elle tourne (projet atelier, dépôt où atelier est muet, hors dépôt git, compagnon utilisable ou non, même en débrayage) ; une écriture par une commande (Bash, PowerShell), un terminal ou un script n’est pas vue par la garde. Vous seul le modifiez, à la main, ou par `/atelier:init` et `atelier companion register` (voir les [limites](../projet/compagnon#limites)).
 
 ## Le dossier `.atelier/`
 

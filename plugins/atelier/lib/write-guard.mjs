@@ -90,13 +90,24 @@ function stateFileReason(path) {
   return `atelier : « ${path} » fait partie de l’état d’atelier ; seuls l’utilisateur et la commande atelier le modifient (débrayage : /atelier:off). Si un changement est nécessaire, demande-le à l’utilisateur.`
 }
 
-// Whether the file is one of the absolute `stateFiles` (the registry of the companions, as written and
-// canonical). `writtenPaths` are the file as written and canonical. Returns the refusal reason or null.
-export function stateFileRefusal({ writtenPaths = [], stateFiles = [], ignoreCase = false }) {
+// Whether the file is one of the absolute `stateFiles` (as written and canonical). `writtenPaths` are the
+// file as written and canonical.
+function hitsStateFile({ writtenPaths = [], stateFiles = [], ignoreCase = false }) {
   const normal = (path) => (ignoreCase ? normalize(path).toLowerCase() : normalize(path))
   const states = new Set(stateFiles.filter((path) => isAbsolute(path)).map(normal))
-  const hit = writtenPaths.some((path) => isAbsolute(path) && states.has(normal(path)))
-  return hit ? stateFileReason(writtenPaths[0]) : null
+  return writtenPaths.some((path) => isAbsolute(path) && states.has(normal(path)))
+}
+
+// The refusal reason for a file of the atelier state outside the roots, named as written, or null.
+export function stateFileRefusal(context) {
+  return hitsStateFile(context) ? stateFileReason(context.writtenPaths[0]) : null
+}
+
+// The refusal reason for the registry of the companions (`stateFiles`), or null. It is the same in every
+// mode and never offers the bypass: the registry is changed by the user, or by /atelier:init.
+export function registryRefusal(context) {
+  if (!hitsStateFile(context)) return null
+  return `atelier : le registre des compagnons (« ${context.stateFiles[0]} ») fait partie de l’état d’atelier ; l’agent ne le modifie jamais, quelle que soit la session. L’utilisateur le change à la main, ou par /atelier:init (ou « atelier companion register »). Si un changement est nécessaire, demande-le à l’utilisateur.`
 }
 
 // Decides whether the agent may write a file. Returns { allowed, reason }. The rules apply in order.
@@ -106,12 +117,12 @@ export function stateFileRefusal({ writtenPaths = [], stateFiles = [], ignoreCas
 // in HEAD (see specWriteRefusal). With a companion (`config.mode` 'companion'), a file of the companion follows
 // the spec, state and sensitive rules and is otherwise free; a file of the project follows the sensitive
 // and test paths of the companion's configuration, with only the declared free paths (and the Claude local
-// settings) free, and the work item rules for the rest. With a companion, `stateFiles` (absolute paths of the
-// atelier state outside the roots, such as the registry of the companions, as written and canonical) and
-// `writtenPaths` (the written file, as written and canonical) refuse any write to such a state file.
+// settings) free, and the work item rules for the rest. In every mode, `stateFiles` (the registry of the
+// companions, absolute, as written and canonical) and `writtenPaths` (the written file, as written and
+// canonical) refuse any write to the registry, before every other rule (ADR 0020).
 export function decideWrite(context) {
   const { relativePath, root = 'code', toolName, config, workItem, candidates = [], branch, bypass, fileExists, existingSpec, proposedSpec, committedSpec, committedSpecError } = context
-  const stateRefusal = config.mode === 'companion' ? stateFileRefusal({ ...context, ignoreCase: config.ignoreCase }) : null
+  const stateRefusal = registryRefusal({ ...context, ignoreCase: config.ignoreCase })
   if (stateRefusal) {
     return { allowed: false, reason: stateRefusal }
   }

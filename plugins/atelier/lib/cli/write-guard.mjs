@@ -5,7 +5,7 @@ import { existsSync, readFileSync, rmSync, writeFileSync } from 'node:fs'
 import { basename, join, resolve } from 'node:path'
 import { applyToolEdit, matchesAny, parseFrontMatter, toProjectRelativePath, FIXED_NAMES } from '../common.mjs'
 import { configFile, locateFile } from '../companion.mjs'
-import { decideWrite, stateFileRefusal } from '../write-guard.mjs'
+import { decideWrite, registryRefusal, stateFileRefusal } from '../write-guard.mjs'
 import { canonicalPath, ignoresCase, registryPath, repositoryRoots, resolveRoots } from './companion-roots.mjs'
 import {
   committedFileText,
@@ -102,12 +102,10 @@ function registryFiles(filePath) {
 }
 
 // With an unusable companion: no write in the whole repository, none to the configuration of a candidate
-// companion (even to create it), none to the registry. Returns the reason or null.
+// companion (even to create it). The registry is refused earlier, by guardWrite. Returns the reason or null.
 function unusableCompanionRefusal(projectRoot, roots, filePath) {
-  const { stateFiles, writtenPaths } = registryFiles(filePath)
+  const writtenPaths = [resolve(filePath), canonicalPath(filePath)]
   const ignoreCase = ignoresCase()
-  const state = stateFileRefusal({ writtenPaths, stateFiles, ignoreCase })
-  if (state) return state
   const blocked = `atelier : ${roots.problem} Aucune écriture n’est possible dans le dépôt tant que le compagnon n’est pas réparé : signale-le à l’utilisateur.`
   const configs = (roots.companionPaths ?? []).flatMap((path) => [configFile(path), canonicalPath(configFile(path))])
   if (stateFileRefusal({ writtenPaths, stateFiles: configs, ignoreCase })) return blocked
@@ -117,9 +115,21 @@ function unusableCompanionRefusal(projectRoot, roots, filePath) {
   return inside ? blocked : null
 }
 
+// The registry of the companions is atelier state wherever the guard runs: checked before the
+// configuration is resolved, in every mode, without git. Returns true when the write was refused.
+// A failure to resolve the paths propagates to hookGuard, which lets the write through where atelier is silent.
+function denyRegistryWrite(filePath) {
+  const refusal = registryRefusal({ ...registryFiles(filePath), ignoreCase: ignoresCase() })
+  if (refusal) denyWrite(refusal)
+  return refusal !== null
+}
+
 function guardWrite(input, projectRoot) {
-  const { config, roots } = resolveConfig(projectRoot)
   const filePath = input.tool_input?.file_path ?? input.tool_input?.notebook_path
+  if (filePath && denyRegistryWrite(filePath)) {
+    return
+  }
+  const { config, roots } = resolveConfig(projectRoot)
   if (!filePath || (!config && !roots.problem)) {
     return
   }
