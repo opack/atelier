@@ -1,9 +1,9 @@
 // Runs only the tests affected by the files changed since the last green check.
 // Used as the reduced check command of this repository (FEAT-98): the list of
 // changed files comes from the file named by ATELIER_CHANGED_FILES.
-import { readFileSync, readdirSync } from 'node:fs'
+import { readFileSync, readdirSync, realpathSync } from 'node:fs'
 import { dirname, resolve } from 'node:path'
-import { fileURLToPath, pathToFileURL } from 'node:url'
+import { fileURLToPath } from 'node:url'
 import { spawnSync } from 'node:child_process'
 
 const PLUGIN = 'plugins/atelier'
@@ -71,4 +71,14 @@ function main() {
   process.exit(result.status ?? 1)
 }
 
-if (process.argv[1] && import.meta.url === pathToFileURL(resolve(process.argv[1])).href) main()
+// Compare real paths so that a symbolic link or junction still runs the script.
+// argv[1] is not always a file path (e.g. under --eval): then this is not a direct run.
+function isMain() {
+  try {
+    return Boolean(process.argv[1]) && realpathSync(process.argv[1]) === fileURLToPath(import.meta.url)
+  } catch {
+    return false
+  }
+}
+
+if (isMain()) main()
