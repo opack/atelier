@@ -24,3 +24,13 @@ Une décision qui s'impose aux chantiers suivants (portée projet) devient un AD
 - Contexte : l'AC-4 demande de refaire le recensement des tests A et D sur `main` à jour.
 - Écarté : un test qui cherche les formes retirées, parce que c'est un test d'absence, interdit par l'AC-3 et la règle d'EPIC-55.
 - Conséquence : la commande de recherche et son résultat sont cités au bilan.
+
+## 2026-12-09 : l'invariant des critères porte l'étiquette `[TEC-80 AC-1]`
+- Contexte : tranche 2, test ajouté « the criteria section of each type is one of the sections of that type » (SD9 de la relecture de spec).
+- Écarté : le laisser sans étiquette, parce qu'il découle de l'AC-1 (test ajouté comme indiqué au §3) et que l'étiquette le rend traçable.
+- Conséquence : le bilan le cite parmi les tests de l'AC-1.
+
+## 2026-12-09 : le test d'`escapeRegExp` va au niveau racine de `common.test.mjs`
+- Contexte : AC-5, déplacement du test depuis `vocabulary.test.mjs`.
+- Écarté : un `describe` dédié, parce que le déplacement reste ainsi à l'identique ; l'import passe par une ligne ajoutée, les lignes existantes restent telles quelles sauf `test` ajouté à l'import de `node:test`.
+- Conséquence : aucune.

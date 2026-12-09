@@ -30,3 +30,63 @@ Correspondance pour le bilan (AC-1, AC-2), moitié positive gardée par :
 - refus d’un template inconnu (review-names, A) : le test réécrit « un template inconnu échoue ».
 
 Idée du relecteur : nommer le template absent autrement qu’`inconnu` pour la lisibilité du message.
+
+## Revue 1 : tranche 2 : 2026-12-09
+- Commit revu : ab4768c
+- Base : 350930b (slice_base)
+
+### Bloquant
+| Point | Fichier | Traitement |
+|---|---|---|
+| Aucun | | |
+
+### À discuter
+| Point | Fichier | Traitement |
+|---|---|---|
+| RD1. Plus aucun test ne relie les sections exigées de TEC, REF et SPIKE à leur template | plugins/atelier/test/vocabulary.test.mjs:1 | corrigé (f103ee6), spec amendée (ec1214b) : test de contrat template ↔ sections exigées dans spec.test.mjs, choix Didier |
+
+- Bilan de la revue : catégorie D complète, rien retiré en trop ; ordre des traitements sur les clés ; invariant SD9 sans valeur recopiée ; `escapeRegExp` déplacé à l'identique (AC-5) ; aucun test d'absence (AC-3).
+
+Correspondance pour le bilan (AC-1, AC-2, catégorie D), comportement positif gardé par :
+- sections par type et `REQUIRED_SECTIONS` : `spec.test.mjs` « reports every required section of an untouched template as empty », « accepts a complete spec », « requires numbered criteria and flags unfinished text », describe « numbered criteria required for TEC, REF and EPIC », `spec-ellipsis.test.mjs` « sanity: the complete specs used below report nothing », et le test ajouté pour RD1 ;
+- `criteria` : le test ajouté « the criteria section of each type is one of the sections of that type » ;
+- autres clés de la spec : `amendments` et `amendmentEntries` dans `spec.test.mjs` et `tdd-slice.test.mjs` ; `slices`, `plan` dans `plan.test.mjs` ; `process` dans `docs-process.test.mjs` [FEAT-47 AC-13] (lot 4, à garder) ; `review` dans `review-points-*.test.mjs` ; `followUps` dans `follow-ups-*.test.mjs` ; `supervision` dans `band.test.mjs`, `next-step-supervision.test.mjs` ;
+- termes d'un ADR : `adr-new.test.mjs` [FEAT-53 AC-1], `adr-accept.test.mjs` [FEAT-53 AC-5, AC-6, AC-11], `adr-companion.test.mjs` [FEAT-53 AC-19] ;
+- `isTreatment` : `review-points-checks.test.mjs` « un traitement commence par un mot-clé, quelle que soit sa casse » [TEC-15 AC-4] ;
+- `parseReviewPoints` : `review-points-reading.test.mjs` [TEC-15 AC-12].
+
+Note du relecteur : citer au bilan l'invariant SD9 comme test ajouté par l'AC-1, pas comme sa preuve.
+
+## Revue 2 : tranche 2 : 2026-12-09
+- Commit revu : f103ee6
+- Base : 350930b (slice_base)
+- Corrections depuis la revue 1 : ec1214b, f103ee6
+
+### Bloquant
+| Point | Fichier | Traitement |
+|---|---|---|
+| Aucun | | |
+
+### À discuter
+| Point | Fichier | Traitement |
+|---|---|---|
+| RD2. Le test de contrat reste vert si le message « absente » de checkSpec change | plugins/atelier/test/spec.test.mjs:23 | corrigé (7efc0ad) : assertion positive sur « Section « X » vide. » ; scénario réel retenu par Didier : la traduction des messages (EPIC-14, ADR 0009) |
+
+- Bilan de la revue : RD1 réglé ; le test de contrat échoue bien quand une section exigée manque à un template (vérifié pour les six types).
+
+## Revue 3 : tranche 2 : 2026-12-09
+- Commit revu : 7efc0ad
+- Base : 350930b (slice_base)
+- Corrections depuis la revue 2 : 7efc0ad
+
+### Bloquant
+| Point | Fichier | Traitement |
+|---|---|---|
+| Aucun | | |
+
+### À discuter
+| Point | Fichier | Traitement |
+|---|---|---|
+| Aucun | | |
+
+- Bilan de la revue : RD2 réglé ; le test de contrat exige que chaque section exigée soit trouvée, vide, dans le template de chaque type.

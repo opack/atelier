@@ -12,8 +12,8 @@ signed_at: 2026-12-08
 rel_parent: EPIC-55
 rel_depends_on: TEC-78
 slice_tdd: no
-slice: 2
-slice_base: 350930b6bb84a102b3e8727c6c0d4c94da5b7b7c
+slice: 3
+slice_base: 7efc0adf88e5c6124eacc5b99a3f0ca577662849
 tests_commit: 
 ---
 
