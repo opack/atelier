@@ -2,14 +2,15 @@
 id: TEC-83
 type: TEC
 title: CLI dans le processus des tests
-status: draft
+status: signed
 tdd: yes                # yes | no : décision humaine, obligatoire avant signature
 branch: tec/TEC-83-cli-processus-tests
 created_at: 2026-12-06
-signed_by:
-signed_at:
+signed_by: Opack
+signed_at: 2026-12-09
 rel_parent: EPIC-55
 rel_depends_on: TEC-75, TEC-76, TEC-80
+supervision: full
 ---
 
 # TEC-83 CLI dans le processus des tests
