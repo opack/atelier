@@ -10,6 +10,7 @@ created_at: 2026-12-08
 signed_by: Opack
 signed_at: 2026-12-09
 rel_parent: EPIC-97
+slice_tdd: yes
 ---
 
 # FEAT-98 Contrôles réduits en fin de tour
