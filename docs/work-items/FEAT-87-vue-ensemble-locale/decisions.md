@@ -56,3 +56,15 @@ Une décision qui s'impose aux chantiers suivants (portée projet) devient un AD
 - Contexte : la règle « parents de la version montrée, sinon premier parent connu » était recopiée dans `ready.mjs` (deux fois) et `overview.mjs`.
 - Écarté : la ranger dans `ready.mjs`, alors qu'elle s'appuie sur `knownLinks` de `relations.mjs` et que `overview.mjs` n'a pas à dépendre du rapport des prêts.
 - Conséquence : `parentsOf(index, id, own)` dans `lib/relations.mjs`, trois appelants ; la projection sur la branche de référence pour `awaitingDelivery` est calculée une fois par modèle.
+
+## 2026-12-09 : tranche 2, choix de rendu de la page
+- Contexte : implémentation de la tranche 2 (page sans graphe) ; choix validés par Didier à la relecture des tests.
+- `TEXTS.steps`, `TEXTS.causes` et `TEXTS.warnings` indexés par code (codes lus dans `types/overview.d.ts` par le test) ; statut, raison d'une entrée `unavailable` et valeur chaîne d'un avertissement affichés tels qu'écrits (une valeur d'un autre type en JSON) ; colonne « Statut de la spec » (« Statut » seul est un terme de `VOCABULARY`, refusé par `architecture-vocabulary.test.mjs`).
+- Causes d'un bloqué en liste dans la ligne du chantier, pour garder une ligne par chantier.
+- Écarté : lever une erreur sur un code sans texte ; la page affiche le code, le test impose l'exhaustivité de `TEXTS`.
+- Conséquence : les phrases d'action de base indisponible reprennent celles de FEAT-86 (tutoiement, commande git exacte), recopiées sans import.
+
+## 2026-12-09 : tranche 2, points de surapprentissage
+- Contexte : contrôle de surapprentissage de la tranche 2 (OD6 à OD9), traitements choisis par Didier.
+- OD6 (« Aucun chantier non commencé » sans branche de référence), OD7 (« non disponible » à la place de sa section, titre de section compris ; clé inconnue listée en fin de page), OD8 (raisons de repli et de base indisponible dans `TEXTS`) : corrigés.
+- Écarté : rouvrir les tests figés. Les tests d'OD6, OD7 et OD9 (« limite atteinte », assertions sur la ligne des travaux en cours) s'ajoutent en tranche 3, avec RD3 et RD5.
