@@ -10,7 +10,7 @@ Deux corrections du plugin d'abord, testées ici : la garde refuse le registre d
 - `plugins/atelier/lib/cli/write-guard.mjs` : `guardWrite` compare au registre dans tous les modes (mode muet et hors dépôt compris), `unusableCompanionRefusal` reprend le même motif, casse par `ignoresCase()` hors compagnon.
 - `plugins/atelier/test/write-guard-registry.test.mjs` (nouveau) : AC-1, AC-2 ; `write-guard-companion.test.mjs` : assertion du motif si le texte change (ajout de lignes, pas de modification d'un test figé sans réouverture).
 - `plugins/atelier/skills/write-tests/SKILL.md`, `skills/build/SKILL.md`, `agents/implementer.md`, `agents/reviewer.md`, `agents/test-reviewer.md` : exception du compagnon pour l'étiquette, lien test ↔ critère dans le plan.
-- `plugins/atelier/test/docs-companion.test.mjs` (nouveau) : AC-9.
+- `plugins/atelier/test/docs-test-labels.test.mjs` (nouveau) : AC-9.
 - `site/projet/compagnon.md`, `site/reference/configuration.md` : registre ; `site/cycle/tests.md`, `site/cycle/implementation.md`, `site/reference/glossaire.md`, `site/reference/nomenclature.md`, `site/fondations/chantier.md` : étiquette.
 - `docs/work-items/TEC-64-essai-depot-client/adr/` : ADR proposé `Remplace : 0011` ; `CLAUDE.md` : ligne 0011 des Conventions (clôture).
 - `docs/work-items/TEC-64-essai-depot-client/decisions.md` : journal de l'essai.
