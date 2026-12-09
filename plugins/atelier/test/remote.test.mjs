@@ -1,0 +1,41 @@
+import assert from 'node:assert/strict'
+import { describe, it } from 'node:test'
+import { defaultBranchCandidates, remoteChoice } from '../lib/remote.mjs'
+
+// The rule of the remote (ADR 0028): one pure function chooses the remote of a branch, another the
+// refs that may designate the default branch on it. The commands that apply it: remote-git.test.mjs.
+
+describe('remote chosen by the rule', () => {
+  it('le remote suivi s’il existe encore, sinon origin, sinon l’unique remote [TEC-96 AC-2]', () => {
+    assert.deepEqual(remoteChoice({ tracked: 'fork', remotes: ['origin', 'fork'] }), { remote: 'fork', remotes: ['origin', 'fork'] })
+    assert.equal(remoteChoice({ tracked: 'disparu', remotes: ['origin', 'fork'] }).remote, 'origin')
+    assert.equal(remoteChoice({ tracked: null, remotes: ['fork', 'origin'] }).remote, 'origin')
+    assert.equal(remoteChoice({ tracked: null, remotes: ['upstream'] }).remote, 'upstream')
+  })
+
+  it('plusieurs remotes sans suivi ni origin : aucun choix, la liste des remotes rendue, sans erreur levée [TEC-96 AC-2]', () => {
+    assert.deepEqual(remoteChoice({ tracked: null, remotes: ['alpha', 'beta'] }), { remote: null, remotes: ['alpha', 'beta'] })
+    assert.deepEqual(remoteChoice({ tracked: 'disparu', remotes: ['alpha', 'beta'] }), { remote: null, remotes: ['alpha', 'beta'] })
+  })
+
+  it('aucun remote : aucun choix [TEC-96 AC-2]', () => {
+    assert.deepEqual(remoteChoice({ tracked: null, remotes: [] }), { remote: null, remotes: [] })
+  })
+})
+
+describe('candidates of the default branch', () => {
+  it('sur le remote retenu : <R>/HEAD, puis <R>/main, puis <R>/master, jamais une branche locale [TEC-96 AC-2]', () => {
+    assert.deepEqual(
+      defaultBranchCandidates({ remote: 'upstream', remotes: ['upstream'] }),
+      ['refs/remotes/upstream/HEAD', 'refs/remotes/upstream/main', 'refs/remotes/upstream/master'],
+    )
+  })
+
+  it('sans aucun remote : les branches locales main, puis master [TEC-96 AC-2]', () => {
+    assert.deepEqual(defaultBranchCandidates({ remote: null, remotes: [] }), ['refs/heads/main', 'refs/heads/master'])
+  })
+
+  it('plusieurs remotes sans choix : aucun candidat, la branche par défaut est inconnue [TEC-96 AC-2]', () => {
+    assert.deepEqual(defaultBranchCandidates({ remote: null, remotes: ['alpha', 'beta'] }), [])
+  })
+})

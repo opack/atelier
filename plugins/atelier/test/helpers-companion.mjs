@@ -103,6 +103,7 @@ export function clientWithDecoys(remotes = { origin: 'https://github.com/client/
   writeWorkItem(directory, { id: 'FEAT-9' })
   git(directory, 'add', '.')
   commit(directory, 'fix: [FEAT-9] leurre du client')
+  for (const name of Object.keys(remotes)) git(directory, 'update-ref', `refs/remotes/${name}/main`, 'main')
   git(directory, 'branch', 'feat/FEAT-12-x')
   return directory
 }

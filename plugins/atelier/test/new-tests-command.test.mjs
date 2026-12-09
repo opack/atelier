@@ -183,6 +183,8 @@ describe('point de départ d’un enfant d’EPIC à branche d’intégration', 
   // main, then EPIC-1's integration branch, then FEAT-20 (child of EPIC-1) started from it.
   function childOfIntegration() {
     const directory = makeRepository('main')
+    git(directory, 'remote', 'add', 'origin', directory)
+    git(directory, 'update-ref', 'refs/remotes/origin/main', 'main')
     git(directory, 'switch', '-q', '-c', EPIC_BRANCH)
     writeWorkItem(directory, { id: 'EPIC-1', relations: { integration_branch: 'yes' }, files: epicPlan })
     git(directory, 'add', '-A')
