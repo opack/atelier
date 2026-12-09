@@ -11,7 +11,7 @@ signed_at: 2026-12-08
 rel_parent: EPIC-73
 rel_depends_on: FEAT-86
 slice_tdd: yes
-tests_commit: 7b56ac8
+tests_commit: 
 slice: 1
 ---
 
@@ -150,3 +150,4 @@ Dépôts de fixture pour : fusion par squash, par commit de fusion, par rebase ;
 <!-- Après signature : une entrée datée par modification de la spec (date, quoi, pourquoi). -->
 - 2026-12-09 : le remote à récupérer et les worktrees `prunable` sont rendus par `atelier branches --json` (AC-12) et le skill s'en sert au lieu de les déduire de git (§2, AC-15), pour se conformer à l'ADR 0026, accepté après la signature, qui interdit à un skill de déduire une valeur de git.
 - 2026-12-09 : le §3 cite l'ADR 0025, qui remplace l'ADR 0001 ; l'AC-18 vise l'écart au plan noté dans le `decisions.md` de l'EPIC-73, et non une modification de son plan, qu'un EPIC ne modifie pas après coup. Signalé par le planner à la conception.
+- 2026-12-09 : tests rouverts (gel quitté : 7b56ac8) : OD1 : un identifiant en minuscules lu après un tiret du slug ne fait pas un chantier
