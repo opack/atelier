@@ -23,6 +23,7 @@ Sous Windows, la CI répartit les fichiers de test en quatre jobs parallèles pa
 
 ## 5. Pistes écartées
 - Trois morceaux : job le plus lent à 5 min 35 (morceaux déséquilibrés, de 2 min 30 à 5 min 15).
+- Réduire le nombre de processus de la suite (moins de `git` par commande de la CLI) : levier de fond, déjà porté par le plan d'EPIC-55 (conception relancée avant le lot 7).
 - Dix morceaux : plafond de 20 jobs simultanés du compte, une seule PR à la fois.
 
 ## 6. Dette assumée
@@ -30,8 +31,7 @@ Sous Windows, la CI répartit les fichiers de test en quatre jobs parallèles pa
 - Le slug et la branche (`ci-windows-en-trois`) disent « trois » alors que le chantier livre quatre morceaux : figés.
 
 ## 7. Suites
-- F1 : cadrer le REF « moins de `git` par commande de la CLI » (environ 12 700 `git` lancés par la CLI sur une suite de 22 000), après TEC-96 : c'est le levier de fond sur la durée de la suite, sur toutes les plateformes.
-- F2 : mesurer sous Windows le dossier temporaire sur `D:` (`RUNNER_TEMP`) et la concurrence de `node --test`, écartés du périmètre.
+Aucune.
 
 ## 8. Verdict de revue
 Revue 1 (84bc724) : aucun bloquant, RD1. Revue 2 (e8a5178) : aucun point.
@@ -40,6 +40,6 @@ Revue 1 (84bc724) : aucun bloquant, RD1. Revue 2 (e8a5178) : aucun point.
 |---|---|
 | RD1 | corrigé (e8a5178) : commentaire qui lie le total des morceaux Windows à la liste `shard` |
 
-- Verdict :
-- Validé par :
-- Date :
+- Verdict : accepté
+- Validé par : Didier
+- Date : 2026-12-09
