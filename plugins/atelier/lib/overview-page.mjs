@@ -278,7 +278,7 @@ function relationsSection(model) {
 }
 
 // Sections drawn by the page, in order; an unavailable one is drawn in its own place.
-const SECTIONS = ['workItems', 'relations', 'ready']
+const SECTIONS = ['workItems', 'ready', 'relations']
 
 function unavailableSection(entry) {
   return `<section><h2>${e(TEXTS.sections[entry.section])}</h2><p>${e(TEXTS.sectionUnavailable(entry.reason))}</p></section>`
