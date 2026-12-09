@@ -16,6 +16,7 @@ tests_commit: e9681d2
 slice: chantier
 slice_base: e444074efedaa60da2ebe9db051c8529171bd328
 last_slice: 4
+reviewed_commit: 23c8d099ac38cfd94a2ef74733786aed8c7ebe04
 ---
 
 # FEAT-87 Vue d'ensemble locale et son contrat JSON
