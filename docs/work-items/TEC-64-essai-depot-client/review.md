@@ -39,8 +39,25 @@ Idées du reviewer (non retenues comme points) : lien d'ancre au lieu de « voir
 ### À discuter
 | Point | Fichier | Traitement |
 |---|---|---|
-| RD5. L'entrée RD2 de decisions.md dit « seule limite restante » et oublie la limite d'OD3 | docs/work-items/TEC-64-essai-depot-client/decisions.md:36 | |
+| RD5. L'entrée RD2 de decisions.md dit « seule limite restante » et oublie la limite d'OD3 | docs/work-items/TEC-64-essai-depot-client/decisions.md:36 | corrigé (a46c31a) |
 
 - Bilan de la revue : RD2 à RD4 réglés ; aucun bloquant ; un point à discuter.
 
 Idée du reviewer (non retenue comme point) : site/projet/compagnon.md:112 ne cite pas la limite d'OD3 (erreur de résolution du chemin dans un dépôt muet).
+
+## Revue 3 : tranche 1 : 2026-12-09
+- Commit revu : a46c31a
+- Base : 8eda450
+- Corrections depuis la revue 2 : a46c31a
+
+### Bloquant
+| Point | Fichier | Traitement |
+|---|---|---|
+| Aucun | | |
+
+### À discuter
+| Point | Fichier | Traitement |
+|---|---|---|
+| Aucun | | |
+
+- Bilan de la revue : RD5 réglé ; aucun point nouveau.
