@@ -1,6 +1,6 @@
 # 0024. Le modèle de la vue d'ensemble est un contrat versionné, en codes
 
-- Date :
+- Date : 2026-12-09
 - Chantiers d'origine : FEAT-87
 <!-- Champs facultatifs, une ligne chacun, sous Chantiers d'origine :
 - Décision prise le : AAAA-MM-JJ (ADR de rattrapage seulement : date de la décision d'origine)
