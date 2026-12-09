@@ -261,7 +261,7 @@ describe('versions chosen by the branch header, never by the branch name', () =>
     assert.equal(byId(listed(directory), 'FEAT-50').location, 'origin/travail-budget')
   })
 
-  it('un identifiant dans le nom d’une branche ne la fait plus choisir : sans branch: qui la déclare, l’arbre courant [FEAT-46 AC-13]', () => {
+  it('un identifiant dans le nom d’une branche ne la fait pas choisir : sans branch: qui la déclare, l’arbre courant [FEAT-46 AC-13]', () => {
     const directory = makeRepository('main')
     writeWorkItem(directory, { id: 'FEAT-51', status: 'draft' })
     commitAt(directory, 1)

@@ -128,7 +128,7 @@ describe('review and next slice', () => {
     assert.match(JSON.parse(atelierOk(directory, 'status', '--json')).nextStep, /\/atelier:build/)
   })
 
-  it('les refus actuels de set-reviewed ne changent pas de tranche [FEAT-7 AC-19]', () => {
+  it('un set-reviewed refusé (code non commité, tests modifiés ou non figés) ne change pas de tranche [FEAT-7 AC-19]', () => {
     const uncommitted = implementedSlice({ slice: 2 }).directory
     writeFileSync(join(uncommitted, 'src', 'pending.mjs'), 'code\n')
     const testsChanged = implementedSlice({ slice: 2 }).directory

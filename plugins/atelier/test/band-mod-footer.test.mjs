@@ -150,7 +150,7 @@ describe('status footer: answers left unchanged', () => {
     await assertUnchanged(engine, [stop('end_turn', 1)])
   })
 
-  it('laisse passer la réponse finale sans pied valide dans l’état : jamais rafraîchi, vide, ancien tableau, pied qui n’est pas une chaîne [FEAT-65 AC-9]', async () => {
+  it('laisse passer la réponse finale sans pied valide dans l’état : jamais rafraîchi, vide, tableau, pied qui n’est pas une chaîne [FEAT-65 AC-9]', async () => {
     const response = [text(0, 'Réponse.', 1), engineItem(2), stop('end_turn', 3)]
     await assertUnchanged(await enabledSession(), response)
     for (const band of [null, { lines: [], footer: '' }, LINES, { lines: LINES }, { lines: LINES, footer: null }, { lines: LINES, footer: 42 }, 'pied']) {
