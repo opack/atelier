@@ -258,7 +258,7 @@ function beforeProcessSection(start) {
   return index === -1 ? start : start.slice(0, index)
 }
 
-describe('session start in a companion: overfit check of slice 5', () => {
+describe('session start in a companion: companion name, configuration path, refused convention', () => {
   it('nomme le compagnon hors de la section Process [FEAT-52 AC-9]', () => {
     const { configDir, companion, project } = registeredClient()
     const start = sessionStart(project, configDir)

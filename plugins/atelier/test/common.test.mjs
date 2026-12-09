@@ -1,9 +1,10 @@
 import assert from 'node:assert/strict'
 import path from 'node:path'
-import { describe, it } from 'node:test'
+import { describe, it, test } from 'node:test'
 import { applyToolEdit, matchesAny, parseFrontMatter, parsePorcelainPaths, setFrontMatterValues, toProjectRelativePath } from '../lib/common.mjs'
 import { parsePorcelainPathsWithSources } from '../lib/common.mjs'
 import { parseBatchCheck } from '../lib/common.mjs'
+import { escapeRegExp } from '../lib/common.mjs'
 
 describe('front matter', () => {
   it('parses values and ignores trailing comments', () => {
@@ -97,4 +98,10 @@ describe('git cat-file --batch-check output', () => {
     assert.deepEqual(parseBatchCheck(`${id} blob 3\nHEAD:x missing\n`), [id, null])
     assert.throws(() => parseBatchCheck('abc1234:x ambiguous\n'))
   })
+})
+
+test('escapeRegExp makes a RegExp match its text literally', () => {
+  const special = 'a.b*c+d?e^f${g}(h)|i[j]k\\l'
+  assert.ok(new RegExp(`^${escapeRegExp(special)}$`).test(special))
+  assert.ok(!new RegExp(`^${escapeRegExp('a.b')}$`).test('axb'))
 })
