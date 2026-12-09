@@ -68,13 +68,29 @@ L’agent présente un tableau : test, critère couvert, résultat, raison. Un t
 
 ### Étape 3 : relire, commiter, figer
 
-Les tests sont la spécification exécutable : **relisez-les**. Puis :
+Les tests sont la spécification exécutable : ils sont **relus** avant le gel. Puis :
 
 1. commit des tests seuls ;
 2. `atelier freeze-tests` : refuse s’il reste des tests non commités, si le dernier commit ne contient aucun test, ou si une ligne d’un test d’une tranche précédente a été modifiée ou supprimée sans réouverture (un test seulement déplacé passe) ; note le commit dans la spec (`tests_commit`, et `slice: 1` au premier gel) ;
 3. commit de la spec seule, aussitôt (`freeze tests`).
 
 À partir de là, les tests sont **figés** : l’agent ne peut plus les modifier.
+
+### Qui relit les tests
+
+Cela dépend du niveau de supervision du chantier, figé à la [signature](./signature) (voir [La supervision](../fondations/supervision)).
+
+- **`full`** : **vous** relisez les tests, seul, avant le gel. Aucun relecteur de tests n’intervient.
+- **`light` et `minimal`** : le sous-agent `test-reviewer` les relit **à votre place**, une seule fois, et vous n’avez pas à les relire. Au premier gel, il relit chaque critère de la tranche ; au regel après une réouverture, les critères que vise la raison de la réouverture. Il cherche l’assertion qui vérifie chaque critère et ses cas limites, pas la simple présence d’un test, et classe chaque point :
+  - **correction directe** (ajouter ou renforcer un test) : l’agent la fait sans vous demander, puis refait la vérification « échoue pour la bonne raison », sans relancer le relecteur ;
+  - **décision** : vous tranchez, avec options, recommandation et conséquence, et la décision qui change quelque chose va dans `decisions.md`. Une correction qui touche la spec, un test figé (modifier ou retirer une assertion) ou une interface publique est toujours une décision, et l’agent ne ramène jamais une décision à une correction directe ;
+  - **information** : rapportée, sans arrêt.
+
+  Il reçoit deux listes que calcule `atelier new-tests --json` ([Ligne de commande](../reference/commandes#ligne-de-commande-atelier)), jamais l'agent à partir de git : les tests écrits depuis le dernier gel, et les fichiers « à relire en entier », dont les tests nouveaux ne se distinguent pas des anciens avec certitude. Pour un tel fichier, il relit chaque test et toute correction qui touche un test de ce fichier est une décision, y compris pour un test nouveau. Si la commande sort en erreur (branche par défaut introuvable, point de départ perdu après un rebase…), `/atelier:write-tests` s'arrête et cite le motif : le relecteur n'est pas lancé et les tests ne sont pas figés tant que ce n'est pas réglé.
+
+  Le relecteur de tests n’a ni bloquant ni identifiant de point. Son modèle et son effort se règlent par les options `test_reviewer_model` et `test_reviewer_effort` ([Modèle et effort des sous-agents](../reference/configuration#modele-et-effort-des-sous-agents)). Au regel, il reçoit la raison de la réouverture (les arguments de `/atelier:write-tests` ou l’entrée « tests rouverts » de la spec) ; ces arguments ne règlent ni son modèle ni son effort.
+
+Quand la supervision d’un chantier hors EPIC est invalide, `/atelier:write-tests` s’arrête et cite le problème : corrigez-le (configuration ou spec, voir [La supervision](../fondations/supervision#comment-le-niveau-se-resout)).
 
 ## Pas de test pour le principe
 

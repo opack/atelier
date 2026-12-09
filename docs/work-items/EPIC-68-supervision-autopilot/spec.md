@@ -25,8 +25,8 @@ L'utilisateur règle, par projet et par chantier, la place qu'il prend dans le c
 
 | Valeur | Affiché | L'humain intervient sur |
 |---|---|---|
-| `full` | supervision complète | tout, comme avant la supervision réglable, aux règles communes près (§4, SD1) |
-| `light` (défaut) | supervision légère | la spec, le plan, les décisions, la revue du chantier |
+| `full` (défaut) | supervision complète | tout, comme avant la supervision réglable, aux règles communes près (§4, SD1) |
+| `light` | supervision légère | la spec, le plan, les décisions, la revue du chantier |
 | `minimal` | supervision minimale | la spec et la revue du chantier, comme un product owner face à une équipe |
 
 Dans tous les niveaux, chaque sollicitation est une **décision** : options, recommandation, conséquence. Jamais un « tu valides ? » qui appelle un « ok » sans relecture. Les accords réservés à l'utilisateur (signature, amendement, acceptation d'un ADR, clôture) restent un « oui » explicite, précédé des options, de la recommandation et de la conséquence (SD12).
@@ -52,7 +52,7 @@ Plusieurs chantiers plutôt qu'un : le réglage et son tri des points, l'enchaî
 <!-- Ce que l'ensemble doit permettre, vérifiable une fois les chantiers enfants livrés.
 Format : - AC-1 : Étant donné …, quand …, alors … -->
 
-- AC-1 : Étant donné un projet dont `.claude/atelier.json` déclare `supervision: full` et un chantier dont la spec ne déclare rien, quand on lit `atelier status --json`, alors la supervision effective est `full` ; avec `supervision: minimal` dans la spec, elle est `minimal` ; sans déclaration nulle part, elle est `light` ; une valeur hors des trois est une erreur de `atelier check-spec` et de `atelier status`, jamais un repli (SD8).
+- AC-1 : Étant donné un projet dont `.claude/atelier.json` déclare `supervision: minimal` et un chantier dont la spec ne déclare rien, quand on lit `atelier status --json`, alors la supervision effective est `minimal` ; avec `supervision: light` dans la spec, elle est `light` ; sans déclaration nulle part, elle est `full` ; une valeur hors des trois est une erreur de `atelier check-spec` et de `atelier status`, jamais un repli (SD8).
 - AC-2 : Étant donné une spec signée, quand l'agent tente de modifier son champ `supervision` sans amendement, ou d'écrire `.claude/atelier.json`, alors la garde le refuse, comme pour tout autre champ de spec signée et comme aujourd'hui pour la configuration.
 - AC-3 : Étant donné une revue de tranche en supervision `light` sans bloquant, dont tous les points à discuter sont des corrections directes (SD2), quand la revue se termine, alors les points sont corrigés et consignés sans question à l'utilisateur, et la tranche suivante peut commencer sans validation humaine. Vérifié sur un chantier réel, consigné dans son bilan.
 - AC-4 : Étant donné une supervision `light` ou `minimal`, quand une correction demande d'amender la spec, alors le chantier s'arrête pour l'utilisateur ; quand elle demande de modifier ou de retirer une assertion d'un test figé, alors il s'arrête pour l'utilisateur en `light` et la décision est inscrite au dossier de décisions en `minimal`.
@@ -73,7 +73,7 @@ Format : - AC-1 : Étant donné …, quand …, alors … -->
 
 **Vocabulaire.** Clé `supervision`, valeurs `full`, `light`, `minimal`, en anglais dans l'en-tête de la spec et dans `.claude/atelier.json`. Les noms affichés (« supervision complète / légère / minimale ») viennent de `VOCABULARY` tant que le catalogue des messages de l'utilisateur (ADR 0009) n'existe pas, jamais en dur ; ils s'affichent dans `atelier status` et dans le bandeau d'état (SD14).
 
-**Résolution.** Le champ de la spec, sinon `.claude/atelier.json`, sinon `light`, par une seule règle de la CLI (ADR 0002), exposée par `atelier status --json`. Une valeur hors des trois est une erreur de `check-spec` et de `status`, jamais un repli (SD8). Le champ est posé à `/atelier:new`, sans question (le défaut du projet), visible et modifiable avant signature, annoncé par `/atelier:sign` dans sa question (SD8), figé ensuite : il ne change que par un amendement accepté par l'utilisateur (ADR 0012, SD16). Les chantiers déjà signés sans le champ passent au niveau résolu, sans compatibilité (ADR 0011) ; la note de version le signale (SD8). Le champ ne s'applique pas à un EPIC et ses enfants n'en héritent pas (SD13) : un EPIC se traite comme en `full`, sans dossier de décisions, `atelier status --json` expose pour lui une supervision vide et l'autopilot le refuse avec un message clair (SD17).
+**Résolution.** Le champ de la spec, sinon `.claude/atelier.json`, sinon `full`, par une seule règle de la CLI (ADR 0002), exposée par `atelier status --json`. Une valeur hors des trois est une erreur de `check-spec` et de `status`, jamais un repli (SD8). Le champ est posé à `/atelier:new`, sans question (le défaut du projet), visible et modifiable avant signature, annoncé par `/atelier:sign` dans sa question (SD8), figé ensuite : il ne change que par un amendement accepté par l'utilisateur (ADR 0012, SD16). Les chantiers déjà signés sans le champ passent au niveau résolu, sans compatibilité (ADR 0011) ; la note de version le signale (SD8). Le champ ne s'applique pas à un EPIC et ses enfants n'en héritent pas (SD13) : un EPIC se traite comme en `full`, sans dossier de décisions, `atelier status --json` expose pour lui une supervision vide et l'autopilot le refuse avec un message clair (SD17).
 
 **Qui décide quoi.** Ce qui affaiblit une garantie ou change le contrat revient à l'humain ; ce qui la renforce ou la reformule revient à l'agent.
 
@@ -134,3 +134,6 @@ Le reviewer, le relecteur de tests et l'overfit-checker classent chaque point (c
 <!-- Après signature : une entrée datée par modification de la spec. -->
 
 - 2026-12-04 : trois ajouts issus de la conception (/atelier:plan). La prochaine étape est exposée sous forme structurée par `atelier status --json` (champ `nextCommand`), pour que l'autopilot ne dépende pas d'un libellé en français. « Vérifié sur un chantier réel » désigne un chantier mené après la fusion du lot qui livre le comportement, au plus tard avant la clôture de l'EPIC : avec l'ADR 0008, un lot ne peut s'éprouver lui-même. Les entrées de `decisions.md` écrites par l'IA portent le marqueur `Claude`, comme les traitements de `review.md`, pour que le dossier de décisions les distingue des entrées qui portent un accord humain.
+- 2026-12-07 : niveau par défaut `full` au lieu de `light` (table du §1, « Résolution » du §4), parce que le défaut doit être celui qui met le plus l'humain dans la boucle et ne rien changer à la mise à jour : l'allègement se choisit, par projet (`.claude/atelier.json`) ou par chantier. Décision de l'utilisateur pendant la revue du chantier FEAT-74 (RD42).
+- 2026-12-08 : AC-1 « sans déclaration nulle part, elle est `full` », oublié par l'amendement du 2026-12-07 (FEAT-74, RB2 de la revue 2 du chantier).
+- 2026-12-08 : AC-1, cas du projet `minimal` et de la spec `light`, pour que le niveau du projet reste distinct du défaut `full` (FEAT-74, RD45 de la revue 3 du chantier).

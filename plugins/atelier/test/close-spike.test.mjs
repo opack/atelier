@@ -43,7 +43,7 @@ function namedAsFollowUp(output, file) {
 // conforming) on its own branch `spike/SPIKE-20-x`, which it declares.
 function spikeRepository({ defaultBranch = 'main', mainFiles = {} } = {}) {
   const directory = makeRepository(defaultBranch)
-  writeFileSync(join(directory, '.claude', 'atelier.json'), JSON.stringify({ workItemsDir: 'docs/work-items', decisionsDir: ADR_DIR }))
+  writeFileSync(join(directory, '.claude', 'atelier.json'), JSON.stringify({ workItemsDir: 'docs/work-items', adrDir: ADR_DIR }))
   commitFiles(directory, { 'src/kept.mjs': 'export const kept = 1\n', ...mainFiles }, 'chore: project')
   git(directory, 'switch', '-q', '-c', SPIKE_BRANCH)
   writeWorkItem(directory, { id: 'SPIKE-20', tdd: 'no' })
@@ -305,11 +305,11 @@ describe('close of a SPIKE with a single slice: code removed after the review', 
 // ---------- FEAT-52 (RD28): close of a SPIKE in a companion ----------
 
 // A client repository with decoys on the branch `spike/explore`, without any commit of its own, and
-// its registered companion (`decisionsDir`: docs/decisions) holding SPIKE-20, signed, without TDD,
+// its registered companion (`adrDir`: docs/adr) holding SPIKE-20, signed, without TDD,
 // with a conforming report, active on that branch.
 function spikeInCompanion() {
   const configDir = configDirectory()
-  const companion = companionRepository([], { decisionsDir: 'docs/decisions' })
+  const companion = companionRepository([], { adrDir: 'docs/adr' })
   writeWorkItem(companion, { id: 'SPIKE-20', tdd: 'no' })
   git(companion, 'add', '-A')
   commit(companion, 'docs(work-items): [SPIKE-20] spec')
@@ -321,13 +321,13 @@ function spikeInCompanion() {
 }
 
 describe('close of a SPIKE in a companion', () => {
-  it('signale un fichier du projet sous docs/decisions/ comme tout autre fichier de son diff net [FEAT-52 AC-26]', () => {
+  it('signale un fichier du projet sous docs/adr/ comme tout autre fichier de son diff net [FEAT-52 AC-26]', () => {
     const { configDir, project } = spikeInCompanion()
-    commitFiles(project, { 'docs/decisions/0001-choix.md': '# ADR du client\n', 'docs/guide.md': '# Guide\n' }, 'docs: notes')
+    commitFiles(project, { 'docs/adr/0001-choix.md': '# ADR du client\n', 'docs/guide.md': '# Guide\n' }, 'docs: notes')
     const run = inClient(project, configDir, 'close-check')
     assert.notEqual(run.status, 0, run.output)
     namedAsCode(run.output, 'docs/guide.md')
-    namedAsCode(run.output, 'docs/decisions/0001-choix.md')
+    namedAsCode(run.output, 'docs/adr/0001-choix.md')
   })
 
   it('accepte un SPIKE sans aucun commit dans le projet [FEAT-52 AC-26]', () => {

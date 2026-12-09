@@ -203,7 +203,7 @@ describe('no branch is declared by its spec', () => {
   })
 })
 
-describe('cases deferred from the review of slice 2', () => {
+describe('filter words and duplicate folders', () => {
   it('un texte entre guillemets est découpé en mots [FEAT-35 AC-4]', () => {
     const directory = makeWorkItemsRepository({
       main: [
@@ -261,7 +261,7 @@ describe('versions chosen by the branch header, never by the branch name', () =>
     assert.equal(byId(listed(directory), 'FEAT-50').location, 'origin/travail-budget')
   })
 
-  it('un identifiant dans le nom d’une branche ne la fait plus choisir : sans branch: qui la déclare, l’arbre courant [FEAT-46 AC-13]', () => {
+  it('un identifiant dans le nom d’une branche ne la fait pas choisir : sans branch: qui la déclare, l’arbre courant [FEAT-46 AC-13]', () => {
     const directory = makeRepository('main')
     writeWorkItem(directory, { id: 'FEAT-51', status: 'draft' })
     commitAt(directory, 1)

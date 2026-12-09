@@ -179,17 +179,10 @@ describe('close of a sliced chantier', () => {
     assert.match(output, /tranche 4 du plan non revue/i)
   })
 
-  it('clôture possible avec la revue du chantier à jour, et pour un chantier de l’ancien modèle revu [FEAT-7 AC-23]', () => {
+  it('clôture possible avec la revue du chantier à jour [FEAT-7 AC-23]', () => {
     const sliced = reviewedWorkItem({ header: { slice: 'chantier', last_slice: '3' } })
     const slicedResult = atelierRun(sliced, 'close-check')
     assert.equal(slicedResult.status, 0, slicedResult.output)
-    const legacy = makeSlicedRepository({ tdd: 'yes' })
-    commitFiles(legacy, { 'test/a.test.mjs': 'test\n' }, 'test: a')
-    const testsCommit = git(legacy, 'rev-parse', '--short', 'HEAD').trim()
-    commitFiles(legacy, { 'src/a.mjs': 'code\n' }, 'feat: a')
-    setHeader(legacy, 'FEAT-20', { tests_commit: testsCommit, reviewed_commit: headOf(legacy) })
-    const legacyResult = atelierRun(legacy, 'close-check')
-    assert.equal(legacyResult.status, 0, legacyResult.output)
   })
 
   it('un SPIKE en TDD suit le cycle par tranche et sa clôture exige la revue du chantier [FEAT-7 AC-25]', () => {
@@ -200,17 +193,6 @@ describe('close of a sliced chantier', () => {
     const { status, output } = atelierRun(directory, 'close-check')
     assert.notEqual(status, 0)
     assert.match(output, /revue du chantier/i)
-  })
-
-  it('un SPIKE en TDD de l’ancien modèle se clôt sans revue exigée [FEAT-7 AC-25]', () => {
-    const directory = makeSlicedRepository({ id: 'SPIKE-20', tdd: 'yes' })
-    commitFiles(directory, { 'test/a.test.mjs': 'test\n' }, 'test: a')
-    const testsCommit = git(directory, 'rev-parse', '--short', 'HEAD').trim()
-    commitFiles(directory, { 'src/a.mjs': 'code\n' }, 'feat: a')
-    commitFiles(directory, { 'src/a.mjs': null, 'test/a.test.mjs': null }, 'chore: remove exploration code') // FIX-54: a SPIKE delivers only its documents
-    setHeader(directory, 'SPIKE-20', { tests_commit: testsCommit })
-    const { status, output } = atelierRun(directory, 'close-check')
-    assert.equal(status, 0, output)
   })
 
   it('un SPIKE sans TDD reste hors tranches : pas de slice, pas de message de tranche, clôture sans revue [FEAT-7 AC-25]', () => {

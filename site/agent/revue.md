@@ -28,7 +28,9 @@ Le code généré se relit **comme n’importe quel code**, avec quelques piège
 ### Évolutivité
 - [ ] Frontières entre couches respectées
 - [ ] Pas de couplage nouveau qui bloquerait une évolution prévisible
-- [ ] Choix difficiles à défaire consignés (journal ou ADR)
+- [ ] Choix difficiles à défaire consignés dans le journal
+- [ ] Aucun ADR en vigueur contredit sans être remplacé
+- [ ] Décision de portée projet consignée en ADR (pas seulement dans le journal)
 
 ### Sécurité
 - [ ] **Autorisation** vérifiée côté serveur à chaque accès (pas seulement l’authentification)
@@ -49,7 +51,7 @@ Le code généré se relit **comme n’importe quel code**, avec quelques piège
 
 ## Nommer les points
 
-Chaque remarque d’un sous-agent porte un identifiant stable : `RB1` / `RD1` pour la revue de code, `SB1` / `SD1` pour la relecture de spec, `OB1` / `OD1` pour le surapprentissage. Citez-le plutôt que de paraphraser (« RB2 », pas « le truc du push ») : dans la conversation, les commits, la spec et le bilan, il désigne toujours le même point (pour `SB`/`SD`/`OB`/`OD`, tant qu’il est cité dans la spec ou `decisions.md` : sinon, son numéro peut être redonné à une session suivante). Voir [Revue](../cycle/revue#_3-traiter-chaque-point).
+Chaque remarque d’un sous-agent porte un identifiant stable : `RB1` / `RD1` pour la revue de code, `SB1` / `SD1` pour la relecture de spec, `AB1` / `AD1` pour la relecture d’un ADR, `OB1` / `OD1` pour le surapprentissage. Citez-le plutôt que de paraphraser (« RB2 », pas « le truc du push ») : dans la conversation, les commits, la spec et le bilan, il désigne toujours le même point (pour `SB`/`SD`/`AB`/`AD`/`OB`/`OD`, tant qu’il est cité dans la spec ou `decisions.md` : sinon, son numéro peut être redonné à une session suivante). Voir [Revue](../cycle/revue#_3-traiter-chaque-point).
 
 ## Les pièges spécifiques au code généré
 
