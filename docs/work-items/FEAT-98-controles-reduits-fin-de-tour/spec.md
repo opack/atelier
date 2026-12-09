@@ -11,7 +11,7 @@ signed_by: Opack
 signed_at: 2026-12-09
 rel_parent: EPIC-97
 slice_tdd: yes
-tests_commit: 1ba5587
+tests_commit: 
 slice: 2
 slice_base: c030870ffb4522777983a352874ac8b464411976
 ---
@@ -97,3 +97,4 @@ Dépôts de test des utilitaires existants, avec des contrôles factices (`node 
 
 ## Amendements
 <!-- Après signature : une entrée datée par modification de la spec (date, quoi, pourquoi). -->
+- 2026-12-09 : tests rouverts (gel quitté : 1ba5587) : OB1 : ATELIER_CHANGED_FILES ne doit arriver qu'aux commandes réduites (plan mixte, variable héritée)
