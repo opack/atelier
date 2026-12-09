@@ -74,3 +74,20 @@ Traitement d'un point, la cellule commence par l'un de ces mots-clés : corrigé
 | RD9. La liste texte des relations, qui fait foi, ne dit pas qu'une cible est introuvable, alors que le graphe le dit | `plugins/atelier/lib/overview-page.mjs` | corrigé (ab8ec8d) : « (introuvable) » après la cible, même critère que le graphe ; test au lot 4 avec OD13 |
 
 - Bilan de la revue : aucun bloquant ; traitements de RD3, RD5, RD6 et RD7 vérifiés ; un trait par relation montrée vérifié à la main sur ce dépôt (OD13 reporté au lot 4) ; RD9 à corriger (choix de Didier).
+
+## Revue 2 : tranche 3 : 2026-12-09
+- Commit revu : e9ebdf6
+- Base : ab08951
+- Corrections depuis la revue 1 : ab8ec8d
+
+### Bloquant
+| Point | Fichier | Traitement |
+|---|---|---|
+| Aucun | | |
+
+### À discuter
+| Point | Fichier | Traitement |
+|---|---|---|
+| Aucun | | |
+
+- Bilan de la revue : RD9 corrigé, cohérent avec le graphe et échappé ; aucun point nouveau.
