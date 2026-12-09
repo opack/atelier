@@ -94,3 +94,13 @@ Une décision qui s'impose aux chantiers suivants (portée projet) devient un AD
 - Racine par défaut : `findProjectRoot()` comme le reste d'atelier (`CLAUDE_PROJECT_DIR`, sinon racine git du dossier courant). Écarté : `git rev-parse --show-toplevel` propre à cette commande, qui divergerait des autres commandes pour une session déplacée dans un worktree (cas de FEAT-44/F1).
 - `parseOverviewArguments` pur dans `lib/overview.mjs` (`{ mode, path }` ou `{ error }`), `launch` exporté de `lib/cli/list-open.mjs` et réutilisé ; après un lancement réussi, « Page ouverte : <chemin> », comme `atelier open`.
 - OD14 (contrôle de surapprentissage de la tranche 4 : commentaire d'en-tête de `lib/cli/overview.mjs` qui ne parlait que de `--json`) : corrigé (85ca2a3), accord de Didier. Aucun autre point.
+
+## 2026-12-09 : relecture de l'ADR 0024
+- AB1 : la conséquence négative énonce la règle générale (un code repris d'une autre commande, renommé, incrémente `schemaVersion`), sans viser `chantier-review`, que FEAT-62 renommera.
+- AD1 : renvoi à l'ADR 0026 au lieu de 0002, remplacé.
+- AD2 : l'interdiction des adresses mail et des chemins absolus est motivée dans le Contexte (modèle publié, calculé sur plusieurs machines). Écarté : sortir le versionnement dans un ADR séparé, les trois règles formant un seul contrat (choix de Didier).
+- AD3 : les textes lus dans les documents ou dans git sont des données ; seul un texte produit par atelier pour l'affichage est interdit.
+- AD4 : toute page, locale ou publiée, est une fonction du modèle et des options de rendu passées par la commande ; chemins du modèle relatifs à la racine du dépôt des documents.
+- AD5 : ajouter un code n'incrémente pas, le retirer incrémente ; un lecteur tolère une clé ou un code inconnus.
+- AD6 : un lecteur ne lit que la version courante (ADR 0011).
+- AD7 : `atelier list` n'est plus présenté comme un lecteur du modèle.
