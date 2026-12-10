@@ -69,7 +69,7 @@ Traitement d'un point, la cellule commence par l'un de ces mots-clés : corrigé
 ### À discuter
 | Point | Fichier | Traitement |
 |---|---|---|
-| RD5. Décision du hook (canal de Projet, état illisible) codée dans `lib/cli/title-hook.mjs` et non dans une fonction pure de `lib/title.mjs` | `plugins/atelier/lib/cli/title-hook.mjs:50-68` | reporté (tranche 4) : extraire une fonction pure de décision du hook (avec ses tests purs, comme OD16) avant d'ajouter `additionalContext` et `systemMessage` (accord de Didier) |
+| RD5. Décision du hook (canal de Projet, état illisible) codée dans `lib/cli/title-hook.mjs` et non dans une fonction pure de `lib/title.mjs` | `plugins/atelier/lib/cli/title-hook.mjs:50-68` | corrigé (5ee5405), reporté de la tranche 3 : fonction pure `titleHookAnswer` dans `lib/title.mjs`, avec ses tests purs (accord de Didier) |
 | RD6. `OPTION_VARIABLE` exporté sans aucun import | `plugins/atelier/lib/cli/title.mjs:13` | corrigé (38318bb) |
 
 - Bilan de la revue : aucun bloquant ; AC-8, 9, 10, 12, 13, 15, 16, 17 couverts par des tests verts, gel respecté (aucun test modifié depuis a1c47ab), RD4 de la tranche 2 réglé, hook essayé à la main (135 à 164 ms sur ce dépôt).
