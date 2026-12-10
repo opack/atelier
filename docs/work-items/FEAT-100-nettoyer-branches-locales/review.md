@@ -160,13 +160,32 @@ Traitement d'un point, la cellule commence par l'un de ces mots-clés : corrigé
 ### À discuter
 | Point | Fichier | Traitement |
 |---|---|---|
-| RD12. La skill supprime avec `--json`, qui ne rend pas le commit de la branche supprimée : le `(était <hash>)` de RD10 n'apparaît jamais par `/atelier:branches` | plugins/atelier/skills/branches/SKILL.md:45 | |
-| RD13. Lecture incomplète du résultat de `--delete` : branches non visées (`deleted: false`, `error: null`), `unavailable` ou erreur sur la sortie d'erreur non traités | plugins/atelier/skills/branches/SKILL.md:47 | |
-| RD14. Noms de branche et remote passés au shell sans règle de citation | plugins/atelier/skills/branches/SKILL.md:24 | |
-| RD15. Limites de `atelier branches` absentes de la page Garanties et limites du site | site/reference/limites.md | |
-| RD16. La skill montre `atelier branches --delete <branche>` sans dire comment la faire lancer, alors que l'utilisateur ne tape pas la CLI | plugins/atelier/skills/branches/SKILL.md:34 | |
+| RD12. La skill supprime avec `--json`, qui ne rend pas le commit de la branche supprimée : le `(était <hash>)` de RD10 n'apparaît jamais par `/atelier:branches` | plugins/atelier/skills/branches/SKILL.md:45 | corrigé (1b3ea22) |
+| RD13. Lecture incomplète du résultat de `--delete` : branches non visées (`deleted: false`, `error: null`), `unavailable` ou erreur sur la sortie d'erreur non traités | plugins/atelier/skills/branches/SKILL.md:47 | corrigé (1b3ea22) |
+| RD14. Noms de branche et remote passés au shell sans règle de citation | plugins/atelier/skills/branches/SKILL.md:24 | corrigé (1b3ea22) |
+| RD15. Limites de `atelier branches` absentes de la page Garanties et limites du site | site/reference/limites.md | corrigé (1b3ea22) |
+| RD16. La skill montre `atelier branches --delete <branche>` sans dire comment la faire lancer, alors que l'utilisateur ne tape pas la CLI | plugins/atelier/skills/branches/SKILL.md:34 | corrigé (1b3ea22) |
 
 - Vérifié par le reviewer : 1580/1580 tests, plugin validé, check-commits vert, AC-15 couvert par la skill, AC-18 satisfait sur main, fusion 4483707 sans fichier de FEAT-100.
 - Choix de Didier (2026-12-10) : corriger RD12 par l'ajout de `commit` aux entrées de `--delete --json` (option a), et RD13 à RD16.
 - Idées retenues avec ces corrections : justification fausse de l'ordre `--json --delete` dans decisions.md ; dire pourquoi une branche nommée est gardée avant de s'arrêter quand tout est gardé.
 - Idées non retenues : préciser « demande-lui lesquelles » ; relayer `upstream.ahead` ; citer `/atelier:branches` dans sessions.md et limites.md (ancienne branche) ; `disable-model-invocation` ; FEAT-77 et FEAT-88 devront passer au-dessus de 0.30.0 si FEAT-100 fusionne d'abord ; libellé « à supprimer à la main » de l'AC-12 d'EPIC-73 à reprendre par FEAT-91.
+
+## Revue 2 : tranche 5 : 2026-12-10
+- Commit revu : 8448b76
+- Base : 42de4cb (slice_base) ; diff propre à la tranche : 4483707..8448b76
+- Corrections depuis la revue 1 : 1b3ea22, 8448b76
+
+### Bloquant
+| Point | Fichier | Traitement |
+|---|---|---|
+| Aucun | | |
+
+### À discuter
+| Point | Fichier | Traitement |
+|---|---|---|
+| RD17. Le hash de la branche supprimée est rangé deux fois dans `deleteBranches` (`commit` de l'outcome et `Map` pour `formatDeletion`) | plugins/atelier/lib/cli/branches.mjs:115 | |
+| RD18. `limites.md` présente la restauration par `git branch <nom> <commit>` comme toujours possible, alors que `git gc` peut élaguer le commit | site/reference/limites.md:45 | |
+
+- RD12 à RD16 vérifiés corrigés : 72/72 tests `branches*`, gel intact (lignes ajoutées seulement), check-commits vert.
+- Idées non retenues : commentaire d'en-tête de `branches-delete.test.mjs` sans `commit` (gel) ; amendement d'AC-12 pour citer `commit` ; apostrophes dans les commandes seulement affichées.
