@@ -22,3 +22,21 @@ Traitement d'un point, la cellule commence par l'un de ces mots-clés : corrigé
 - Bilan de la revue : aucun point ; AC-1 à AC-6 (partie modèle) conformes, tests figés intacts, 104 tests ciblés verts.
 
 Idées (sans traitement exigé) : en tranche 3, la page cessera d'afficher « Section non disponible : followUps » sans branche de référence (followUps absent de SECTIONS en attendant) ; commentaires de relations.mjs (l. 57 et 102) à rejustifier, et celui de projectIndex à compléter (directory sur la version commitée) ; en tranche 2, vérifier que la CLI passe `reports` à overviewModel (OD2).
+
+## Revue 1 : tranche 2 : 2026-12-10
+- Commit revu : 7934fd3
+- Base : 6a7398d (slice_base)
+
+### Bloquant
+| Point | Fichier | Traitement |
+|---|---|---|
+| Aucun | | |
+
+### À discuter
+| Point | Fichier | Traitement |
+|---|---|---|
+| Aucun | | |
+
+- Bilan de la revue : aucun point ; AC-1, 2, 3, 4, 6, 7, 9, 10 conformes, tests figés intacts (aucun changement depuis 938877e), `npm test` 1431/1431 verts. OD2 vérifié : un seul appel à `overviewModel` (`lib/cli/overview.mjs`), qui passe toujours `reports` (référence = branche courante par `HEAD`, branche distante par `refs/remotes/…`, sans référence sans lecture, compagnon dans le dépôt des documents). `refs` dédoublonné sans effet sur ses appelants (`readyOfIndex` en fait un `Set`).
+
+Idées (sans traitement exigé) : le chemin « autre branche locale » (`refs/heads/…`) n'est pas encore testé : c'est OD4, déjà prévu aux tests de la tranche 3.
