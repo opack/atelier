@@ -156,3 +156,21 @@ Informations du relecteur (sans traitement) : ordre des refus (lacunes puis trac
 - Bilan de la revue : aucun bloquant ; AC-6, AC-7, AC-8, AC-16 couverts ; refus « sans TDD » avant la garde de trace (RD7) ; RD8 et RD12 vérifiés ; RD13 reporté à la tranche 10, avec l'accord de Didier.
 
 Informations du relecteur (sans traitement) : le code contredit l'ADR 0019 tant que l'ADR 0036, qui le remplace, n'est pas accepté (tranche 10) ; `signTraceRefusal` rend un message complet, `freezeTraceRefusal` un fragment préfixé par la CLI : les tranches 5 et 8 choisissent l'un des deux contrats ; champs vides `tests_reviewed_at`/`overfit_checked_at` ajoutés à tout chantier en tranches, comme `tests_commit`.
+
+## Revue 1 : tranche 5 : 2026-12-10
+- Commit revu : 554b544
+- Base : 34e317c (slice_base)
+
+### Bloquant
+| Point | Fichier | Traitement |
+|---|---|---|
+| Aucun | | |
+
+### À discuter
+| Point | Fichier | Traitement |
+|---|---|---|
+| RD14. Le commentaire de `setReviewedRefusal` ne dit pas que `testDriven` déclenche l'exigence de la trace d'overfit-checker | plugins/atelier/lib/review.mjs:64 | corrigé (6780d86) : commentaire complété (TDD effectif, trace d'overfit-checker exigée), accord Didier |
+
+- Bilan de la revue : aucun bloquant ; AC-9, AC-10, AC-16 couverts, pas de surapprentissage ; RD13 (tranche 10) et OD3 (tranche 9) restent reportés.
+
+Idée du relecteur (sans traitement) : sans trace, le refus tombe avant celui de « slice_base n'est plus un ancêtre de HEAD » ; à regarder en tranche 9, si les refus de trace sont unifiés.
