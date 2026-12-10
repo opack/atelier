@@ -199,3 +199,25 @@ Idée pour la tranche 3 : la skill `review` doit lire `reviewCount: 0` avec `val
   - `site/agent/responsabilites.md` ne cite pas la tranche reprise ni la correction d'une décision comme cas de validation humaine du commit ; le lien vers « La supervision » couvre ce détail.
   - `site/fondations/supervision.md` : « Ce n'est jamais elle qui en juge à la lecture de `review.md` » suit un sujet double (revue et commit).
 - Bilan de la revue : quatre corrections directes, faites sans question (supervision `light`). Après la revue, FEAT-98 a été fusionné dans main en 0.27.0 : main fusionné à nouveau (8608218, conflit de `site/reference/commandes.md` résolu en gardant la ligne `checks` de main et la ligne `review-ids` de la branche), version passée en 0.28.0 et note renommée « Mise à jour vers 0.28 » (f8e4eb7).
+
+## Revue 2 : tranche 5 : 2026-12-10
+- Commit revu : 8872975
+- Base : 05ba9ad
+- Corrections depuis la revue 1 : ba1021b (RD26 à RD29), 8608218 (fusion de main, FEAT-98), f8e4eb7 (version 0.28.0), 8872975 (revue et décisions)
+
+### Bloquant
+| Point | Fichier | Traitement |
+|---|---|---|
+| Aucun | | |
+
+### À discuter
+| Point | Fichier | Traitement |
+|---|---|---|
+| RD26 (repris). `validation` : la puce « vous » de la page Revue gardait « quand un point vous attend » sans la condition d'une revue consignée | `site/cycle/revue.md` | corrigé (ac7734c) |
+| RD30. Le guide disait qu'en `full` vous ne validez que les tranches où un point vous attend (causé par RD27) | `site/guide/vue-ensemble.md` | corrigé (ac7734c) |
+
+- Informations :
+  - RD26 dans `commandes.md`, RD27 à RD29, la résolution de la fusion 8608218 et la version 0.28.0 sont justes ; la note « Mise à jour vers 0.28 » n'a rien à ajouter pour FEAT-98 (option facultative, sans migration).
+  - `vue-ensemble.md` résume en `light` « quand une décision vous attend » en dessous de la réalité (bloquant, arrêt, tranche reprise) et ne nomme pas `minimal` ; le lien vers l'étape couvre le détail.
+  - La puce « vous » de `revue.md`, ambiguë sur « en `full` », a été réécrite avec RD26.
+- Bilan de la revue : deux corrections de forme, faites sans question (`light`) et sans troisième revue.
