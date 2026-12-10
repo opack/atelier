@@ -19,3 +19,8 @@ Une entrée écrite par l'IA sans accord de l'utilisateur, à tout niveau de sup
 ## 2026-12-10 : relecture de la spec intégrée telle que proposée
 - Contexte : relecture avant signature (2 bloquants, 10 points à discuter, 4 sur l'ADR 0038), validée par Didier, qui suit les recommandations.
 - Conséquence : `.claude/settings.json` de ce dépôt active `atelier-band` ; `/atelier:init` ne le déclare pas.
+
+## 2026-12-10 : le pied de réponse suit le mod tel quel, sans travail pour le garder utile
+- Contexte : le pied (`status_footer`) était fait pour le cloud ; il fonctionne mal et sera retiré, Didier le tient pour déjà mort.
+- Écarté : décider l'installation d'`atelier-band` dans le cloud selon l'essai, pour y garder le pied.
+- Conséquence : l'environnement cloud n'installe qu'`atelier` ; le site ne change que la clé de l'option.
