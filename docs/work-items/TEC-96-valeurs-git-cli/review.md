@@ -156,8 +156,8 @@ Idées (sans traitement) : `review/SKILL.md:34` cite encore `refs/remotes/origin
 ### À discuter
 | Point | Fichier | Traitement |
 |---|---|---|
-| RD23. `atelier base --json` rend `mergeBase: null` sans erreur quand `git merge-base` échoue (clone superficiel, aucun ancêtre commun) : `review` §2 ne prévoit pas ce cas | lib/cli/integration.mjs:182-188, skills/review/SKILL.md:30 | reporté (tranche 4) : `base.error` `merge-base-missing` avec un message, un test et une phrase de `review` §2, à la réouverture des tests de la tranche 4 avec OD19 (accord Didier) |
-| RD24. La phrase de `new` §3 sur `atelier base --parent` sans `--json` n'existe que pour le motif de `docs.test.mjs` (FEAT-21), et cette forme n'a plus de lecteur | skills/new/SKILL.md:42, test/docs.test.mjs:54-55, lib/cli/integration.mjs:211-227 | reporté (tranche 4) : `docs.test.mjs` exige `atelier base --json`, phrase retirée, forme sans `--json` retirée de la CLI (ADR 0011), à la réouverture des tests de la tranche 4 (accord Didier) |
+| RD23. `atelier base --json` rend `mergeBase: null` sans erreur quand `git merge-base` échoue (clone superficiel, aucun ancêtre commun) : `review` §2 ne prévoit pas ce cas | lib/cli/integration.mjs:182-188, skills/review/SKILL.md:30 | corrigé (b0ffdcd, test 830bca8), reporté de la tranche 3 : `base.error` `merge-base-missing` avec un message, un test et une phrase de `review` §2, à la réouverture des tests de la tranche 4 avec OD19 (accord Didier) |
+| RD24. La phrase de `new` §3 sur `atelier base --parent` sans `--json` n'existe que pour le motif de `docs.test.mjs` (FEAT-21), et cette forme n'a plus de lecteur | skills/new/SKILL.md:42, test/docs.test.mjs:54-55, lib/cli/integration.mjs:211-227 | corrigé (b0ffdcd, tests 830bca8 et 1e3c512), reporté de la tranche 3 : `docs.test.mjs` exige `atelier base --json`, phrase retirée, forme sans `--json` retirée de la CLI (ADR 0011), à la réouverture des tests de la tranche 4 (accord Didier) |
 | RD25. Trois trous dans la prose de `close` : fetch sans seconde lecture de la base (sous-EPIC), `git fetch` sur un remote qui peut valoir `null`, EPIC absent de `epics` | skills/close/SKILL.md:23, :25, :28 | corrigé (828a180) (accord Didier) |
 
 - Bilan de la revue : aucun bloquant ; RD19 et RD22, repris de la tranche 2, vérifiés corrigés (927e3d4) ; OD12 réglé ; RD25 corrigé, RD23 et RD24 reportés à la tranche 4.
@@ -201,3 +201,22 @@ Idée (sans traitement) : à la seconde lecture après le fetch, l'EPIC peut dis
 - Bilan de la revue : RD26 vérifié corrigé, sans régression.
 
 Idée (sans traitement) : `new` §3 cite pour `error` des `epics` « divergée ou introuvable », sans le cas `remote-unchosen` que `close` cite ; `error.message` est relayé de toute façon.
+
+## Revue 1 : tranche 4 : 2026-12-10
+- Commit revu : 4abc0b1
+- Base : 6895f44 (slice_base)
+
+### Bloquant
+| Point | Fichier | Traitement |
+|---|---|---|
+| Aucun | | |
+
+### À discuter
+| Point | Fichier | Traitement |
+|---|---|---|
+| RD27. Le message `merge-base-missing` de `new-tests` cite la ref complète (`refs/remotes/origin/HEAD`) depuis la mise en commun d'OD22 | lib/cli/integration.mjs:24, lib/cli/new-tests.mjs:54 | corrigé (47a3209) : `mergeBaseOf` passe le nom court au message ; assertion à ajouter à la réouverture des tests de la tranche 5 (accord Didier) |
+| RD28. La garde d'OD17 (version retenue sans `integration_branch` : EPIC non listé) n'a pas de test | lib/integration.mjs:162, test/integration-base.test.mjs | reporté (tranche 5) : test ajouté à la liste de la réouverture des tests de la tranche 5 dans decisions.md (accord Didier) |
+| RD29. « pousse comme au §3 » renvoie au §3 de `/atelier:use` alors que `close` et `plan` ont chacune un §3 | skills/close/SKILL.md:20, skills/plan/SKILL.md:50 | corrigé (47a3209) : « comme au §3 de `/atelier:use` » (accord Didier) |
+| RD30. `plan` §6 pousse deux fois, la seconde avec un `<remote>` déduit par la skill (ADR 0026) | skills/plan/SKILL.md:50 | corrigé (47a3209) : un seul push, celui du §3 de `/atelier:use` (`project.push.args`), même sans spec à commiter ; la suite « `plan` §6 déduit `<remote>` » de decisions.md est retirée (accord Didier) |
+
+- RD23 et RD24 (reportés de la tranche 3) : réglés par b0ffdcd, tests 830bca8 et 1e3c512 ; leurs cellules de la tranche 3 sont réécrites. OD14, OD16, OD18, OD19 couverts ; OD17 en partie (RD28).

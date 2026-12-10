@@ -170,4 +170,8 @@ Une décision qui s'impose aux chantiers suivants (portée projet) devient un AD
 - OD25 (corrigé) : `distinctCompanions` est extraite de `decideRoots` (`lib/companion.mjs`) et partagée avec `repo-state`, qui regroupe les chemins du registre par chemin canonique. `init` relaie `companionProblem` quand `companion` vaut `null` en mode compagnon.
 - OD26 (corrigé, prose) : `init` ne propose `git restore --source=HEAD --staged --worktree` que si la configuration est suivie et `modified` ou `missing` ; un refus de git (configuration seulement indexée, absente de `HEAD`) se traite comme `new`. Ambiguïté connue : `missing` ne distingue pas une configuration commitée d'une seulement indexée ; écarté : un champ `committed` sans test.
 - Tests à ajouter à la réouverture de la tranche 5 : `specCommitDecision` (CRLF, `branch:` ajouté), `configState` (état `A `), `pushed` par `<R>/<branche>` (OD21), `merge-base-missing` en clone superficiel et sur une branche d'intégration, OD23.
-- Suites pour le bilan : `plan` §6 déduit encore `<remote>` pour `git push -u` ; `site/reference/commandes.md` (`repo-state`, JSON de `base`) complété en tranche 6.
+- Suites pour le bilan : `site/reference/commandes.md` (`repo-state`, JSON de `base`) complété en tranche 6.
+
+## 2026-12-10 : revue 1 de la tranche 4
+- RD27, RD29, RD30 corrigés (47a3209), accord Didier. RD30 : `plan` §6 pousse la branche d'intégration une seule fois, par `project.push.args` du §3 de `/atelier:use` ; la suite « `plan` §6 déduit encore `<remote>` » est retirée.
+- Tests ajoutés à la liste de la réouverture de la tranche 5 : RD28 (une version retenue sans `integration_branch` ne liste pas l'EPIC), RD27 (le message `merge-base-missing` de `new-tests` ne cite pas `refs/`), `use --json` quand seule la valeur de `branch:` change dans `HEAD`, `repo-state` avec plusieurs compagnons distincts (`companion: null`). OD23 n'est porté que par cette liste, pas par le plan.
