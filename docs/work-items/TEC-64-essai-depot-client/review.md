@@ -218,3 +218,26 @@ Idées du reviewer, rangées dans les suites prévues : `.claude/atelier.json` n
 | Aucun | | |
 
 - Bilan de la revue : RD18 et RD19 réglés ; aucun point nouveau.
+
+## Revue 1 : tranche 4 : 2026-12-10
+- Commit revu : 013da77
+- Base : b9838ac (fusion de main 4ebfb64 exclue de la relecture)
+
+### Bloquant
+| Point | Fichier | Traitement |
+|---|---|---|
+| Aucun | | |
+
+### À discuter
+| Point | Fichier | Traitement |
+|---|---|---|
+| RD20. La limite du compagnon n'est pas dite dans les skills plan et build, le planner et la page de conception | plugins/atelier/skills/plan/SKILL.md:45 | corrigé (c72cd75) |
+| RD21. La lecture des entrées de tranche est recopiée de `planSlices` dans `sliceDeclaredNoCode` | plugins/atelier/lib/slices.mjs:48 | corrigé (c72cd75) |
+| RD22. De la logique pure dans `lib/cli/slices.mjs` (`sliceIsDeclaredNoCode`, découpage du journal) | plugins/atelier/lib/cli/slices.mjs:72 | corrigé (c72cd75) |
+| RD23. Commentaires devenus faux, exclusion morte de `.atelier/**`, apostrophe droite | plugins/atelier/lib/slices.mjs:213 | corrigé (c72cd75) |
+| RD24. AC-4 constaté sur un Envo qui n'était pas propre, écart non nommé | docs/work-items/TEC-64-essai-depot-client/decisions.md:80 | corrigé (écart nommé au journal, constat non refait, choix de Didier) |
+| RD25. Une déclaration « sans livrable de code » mal placée est ignorée sans que `check-plan` le signale | plugins/atelier/lib/slices.mjs:52 | reporté (suite du bilan) |
+
+- Bilan de la revue : aucun bloquant ; RD20 à RD24 corrigés, RD25 reporté en suite du bilan, selon l'arbitrage de Didier.
+
+Idées du reviewer : `atelier set-tdd yes` n'est pas refusé dans une tranche déclarée (seul `check-plan` l'est) ; le constat d'AC-6 sur `feature/JIRA-9999` est faible par construction (voulu par la spec).

@@ -78,6 +78,7 @@ Une décision qui s'impose aux chantiers suivants (portée projet) devient un AD
 ## 2026-12-10 : essai, mise en place du compagnon sans écriture dans Envo (AC-4)
 - Contexte : Envo sur sa branche par défaut, à jour, un seul fichier non suivi présent avant l'essai (fichier de l'utilisateur, sans rapport avec atelier) ; `/atelier:init` en compagnon vers le dossier `envo-atelier`, voisin d'Envo.
 - Constat : `atelier status --json` rend `mode: companion`, `atelierRoot` = le dossier du compagnon, `workItemsDirectory` dans le compagnon, `companionProblem: null`, `copyConfigured: true` ; `git status` d'Envo inchangé (le même fichier non suivi, rien d'autre).
+- Écart : AC-4 suppose un Envo propre (`git status` vide) ; il ne l'était pas avant l'essai. Le constat porte sur le différentiel avant / après, qui prouve la même chose : `/atelier:init` n'a rien écrit de visible dans Envo. Écarté : refaire le constat à la lettre en déplaçant un instant le fichier, geste qui n'ajoute aucune preuve (RD24 de la revue de la tranche 4, choix de Didier).
 - Conséquence : AC-4 constaté ; aucune friction.
 
 ## 2026-12-10 : essai, le compteur des identifiants ne suit que le compagnon (AC-6)
@@ -113,3 +114,8 @@ Une décision qui s'impose aux chantiers suivants (portée projet) devient un AD
 - OD16 : non testés, la tranche 1 déclarée (début au merge-base) et la casse ignorée (`Review.md` sous Windows). Écarté : rouvrir les tests une deuxième fois ; le code passe par le même filtre (`matchesAny`, `ignoreCase`) déjà testé ailleurs. Choix de Didier.
 - OD17 : un commit de `plan.md` seul suffit à rendre une tranche déclarée « livrée » (conforme à la lettre d'AC-11). Écarté : exclure `plan.md` (amendement, réouverture des tests, pour un cas que la revue humaine, qui précède `set-reviewed`, attrape). Limite documentée dans `site/cycle/conception.md`. Choix de Didier.
 - OD18 : `status` propose `/atelier:build` dans une tranche déclarée sans livraison ; `build/SKILL.md` gagne la section « Tranche déclarée « — sans livrable de code » » (ni `implementer` ni `overfit-checker`, commit par `commit-docs` sans `spec.md` ni `review.md`, puis `/atelier:review`). Choix de Didier.
+
+## 2026-12-10 : revue de la tranche 4, points RD20 à RD25
+- RD20 à RD23 corrigés (c72cd75) : limite du compagnon dite dans les skills plan et build, le planner et `site/cycle/conception.md` (lien vers la page du mode compagnon, qui décrit déjà la limite) ; lecture des entrées de tranche partagée (`sliceEntries`) ; règle `sliceIsDeclaredNoCode` et découpage du journal (`commitsOfLog`) déplacés dans `lib/slices.mjs`, sans test nouveau (les tests de la tranche sont figés et les couvrent de bout en bout) ; commentaires à jour, exclusion morte de `.atelier/**` retirée.
+- RD24 : écart d'AC-4 nommé dans l'entrée du journal, constat non refait. Choix de Didier.
+- RD25 : une déclaration « — sans livrable de code » mal placée est ignorée sans que `check-plan` le signale ; reportée en suite du bilan (cas rare et bruyant). Choix de Didier.
