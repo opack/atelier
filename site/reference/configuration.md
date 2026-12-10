@@ -229,9 +229,89 @@ Une valeur inconnue est ignorée avec un avertissement : atelier retombe sur la 
 
 ## Titre de session
 
-L’option `session_title_format` est une **option du plugin**, de type chaîne, réglée par `/plugin configure atelier` : elle vaut pour tous vos projets et ne passe pas par `.claude/atelier.json`. Elle contient le modèle du titre du chantier actif, avec des placeholders entre accolades (`{id}`, `{title}`, `{progress}`…) et des groupes optionnels `{?…}`. Sa valeur par défaut est `{?[E{epic}{? L{lot}}] }{id} {progress} · {title}` ; la valeur `off` désactive le titre.
+Quand vous menez plusieurs chantiers en parallèle, les titres que Claude Code donne seul aux conversations (« Fix tests », « Review slice ») ne disent ni le chantier ni où il en est. L’option `session_title_format` fait calculer par atelier le titre de la conversation à partir de l’état du chantier actif, avant chaque prompt. Sans chantier actif, le titre n’est pas touché.
 
-`atelier title` affiche le titre calculé avec ce format, ou avec celui que vous lui passez en argument, qui l’emporte pour un appel. Il n’affiche rien (code de sortie 0) sans chantier actif, et sort en erreur en nommant le problème si le format est invalide. La section complète (placeholders, groupes, exemples) viendra avec le reste de la fonction.
+C’est une **option du plugin**, de type chaîne, réglée par `/plugin configure atelier` (ou `/config`) : elle vaut pour tous vos projets, et ne passe pas par `.claude/atelier.json`, car c’est une préférence personnelle. Sa valeur par défaut est :
+
+```
+{?[E{epic}{? L{lot}}] }{id} {progress} · {title}
+```
+
+La valeur `off` désactive la fonction. Une option vide ou faite d’espaces vaut la valeur par défaut.
+
+### Les placeholders
+
+Les noms sont en anglais et ne changent pas, quelle que soit la langue de vos documents. Un placeholder dont la donnée manque vaut une chaîne vide.
+
+| Placeholder | Valeur | Exemple |
+|---|---|---|
+| `{id}` | Identifiant du chantier. | `FEAT-12` |
+| `{title}` | Titre de la spec. | `Export CSV des factures` |
+| `{type}` | Type du chantier. | `FEAT` |
+| `{epic}` | Numéro de l’EPIC parent (`rel_parent`) ; vide sans parent EPIC. | `7` |
+| `{epic_id}` | Identifiant de l’EPIC parent ; vide sans parent EPIC. | `EPIC-7` |
+| `{lot}` | Ordre du lot du chantier dans le plan de son EPIC parent, d’après la colonne « Chantier » du tableau des lots ; vide si l’EPIC ne cite pas le chantier. | `6` |
+| `{slice}` | Numéro de la tranche en cours, pour un chantier à plusieurs tranches ; vide pour une tranche unique, la revue du chantier, la clôture et un chantier sans plan. | `2` |
+| `{slices}` | Nombre de tranches du plan, dans les mêmes cas que `{slice}`. | `4` |
+| `{progress}` | `{slice}/{slices}` quand les deux sont présents, sinon `{step}`. Une tranche qui dépasse le nombre du plan donne par exemple `5/4`. | `2/4`, `review` |
+| `{step}` | Étape courante, en mot court (voir ci-dessous). | `tests` |
+| `{branch}` | Branche courante ; vide en HEAD détachée. | `feat/FEAT-12-export-csv` |
+
+Les mots de `{step}` suivent la prochaine étape que calcule `atelier status` :
+
+| Étape | `{step}` |
+|---|---|
+| Spec à écrire ou en brouillon | `spec` |
+| Plan à écrire | `plan` |
+| Tests à écrire | `tests` |
+| Implémentation | `build` |
+| Revue (d’une tranche, du chantier, d’ensemble d’un EPIC) | `review` |
+| Clôture | `bilan` |
+| EPIC signé et planifié, dont les lots sont à ouvrir ou en cours (hors revue d’ensemble et clôture) | `lots` |
+| Chantier clos | `done` ou `abandoned` |
+
+Ces mots sont écrits en une seule langue (`bilan` détonne parmi des mots anglais) ; ils ne se traduisent pas pour l’instant. Pour un chantier clos, `{progress}` vaut l’étape (`done` ou `abandoned`) et `{slice}` et `{slices}` sont vides, quelle que soit la tranche où il s’est arrêté.
+
+### Les groupes optionnels
+
+Un groupe `{?…}` disparaît entièrement quand l’un de ses propres placeholders est vide. Une valeur faite seulement d’espaces compte comme vide.
+
+- Les groupes s’imbriquent : un placeholder vide d’un groupe intérieur ne fait disparaître que ce groupe, un placeholder vide propre au groupe extérieur le fait disparaître en entier, groupes intérieurs compris. Dans le format par défaut, `{? L{lot}}` disparaît seul quand le chantier n’a pas de lot, et `{?[E{epic}…] }` disparaît entier sans EPIC parent.
+- Un groupe sans placeholder propre reste toujours.
+- Les espaces de début, de fin et doublés sont retirés du résultat.
+
+Tout autre usage d’une accolade est refusé : `}` isolé, `{}`, `{?}`, placeholder inconnu, groupe non refermé. Aucune accolade littérale n’est possible dans un format (voir les [limites](./limites#le-titre-de-session)).
+
+### Exemples
+
+Les rendus ci-dessous sont ceux de la commande `atelier title`, pour un chantier `FEAT-12` « Export CSV des factures », en tranche 2 sur 4, à l’étape d’implémentation.
+
+| Format | Titre obtenu |
+|---|---|
+| Valeur par défaut, chantier sans EPIC parent | `FEAT-12 2/4 · Export CSV des factures` |
+| Valeur par défaut, chantier enfant de l’EPIC 7 que le plan de l’EPIC ne cite pas | `[E7] FEAT-12 2/4 · Export CSV des factures` |
+| `{id} {step} ({branch})` | `FEAT-12 build (feat/FEAT-12-export-csv)` |
+
+Dans le deuxième exemple, le groupe `{? L{lot}}` a disparu parce que `{lot}` est vide : le crochet ne garde que le numéro de l’EPIC.
+
+### Essayer un format
+
+`atelier title` affiche le titre calculé pour le chantier actif avec le format de l’option, ou avec celui que vous lui passez en argument, qui l’emporte pour un appel (mettez-le entre guillemets) : `atelier title '{id} · {step}'`. Il n’affiche rien (code de sortie 0) sans chantier actif, avec plusieurs chantiers candidats, ou quand le format est `off` ou vide. Un format invalide fait sortir la commande en erreur, en nommant le placeholder ou la position fautive, même sans chantier actif.
+
+L’option n’est visible que des hooks : Claude Code ne la transmet pas aux commandes qu’il lance par l’outil Bash. Une skill qui appelle `atelier title` doit donc passer le format en argument (`'${user_config.session_title_format}'`, remplacé par Claude Code dans le contenu de la skill) ; lancé à la main dans un terminal, `atelier title` sans argument prend la valeur par défaut.
+
+### Comment le titre est appliqué
+
+Un hook s’exécute avant chaque prompt (`UserPromptSubmit`) et demande à Claude Code de renommer la conversation, comme le ferait `/rename`.
+
+- Au premier prompt où un chantier est actif, atelier écrit son titre, même si Claude Code avait déjà nommé la conversation tout seul.
+- Ensuite, il ne réécrit que si le titre courant est vide ou est encore le dernier titre qu’il a écrit : un titre que vous donnez à la main par `/rename` après cette première prise en main n’est plus remplacé.
+- Un format invalide laisse le titre inchangé et affiche un message, une seule fois tant que le format reste invalide ; le message revient si le format, redevenu valide, est de nouveau invalide.
+- Une erreur inattendue ne bloque jamais le prompt.
+
+atelier garde, dans `.atelier/session-titles.json`, le dernier titre écrit pour chacune des 50 sessions les plus récentes.
+
+Dans un fil de Projet de claude.ai, le renommage passe autrement : voir les [limites](./limites#le-titre-de-session).
 
 ## Dépôt compagnon
 
@@ -248,6 +328,7 @@ Local, non versionné (ajouté au `.gitignore` par `/atelier:init` ; avec un com
 | `bypass.json` | Le débrayage en cours, avec sa branche et sa raison. |
 | `gate.json` | L’état du contrôle de fin de tour : dernier état vert, dernier blocage. Le dernier état vert est partagé avec `atelier checks`, `close-check` et `set-status done`, qui ne relancent pas les contrôles sur un code déjà vert. Le supprimer force simplement le prochain lancement. |
 | `pointer.json` | Le pointeur : branche → chantier. Propre à la copie de travail, écrit par `atelier use`. Le supprimer repart de zéro (le repli par `branch:` reconstruit l’essentiel). |
+| `session-titles.json` | Le dernier titre de session écrit par atelier pour chacune des 50 sessions les plus récentes (voir [Titre de session](#titre-de-session)). Le supprimer est sans danger : le prochain titre est réécrit. |
 | `gate-index` | L’index git temporaire qui sert à calculer l’état de l’arbre de travail. |
 
 ## En-tête de `spec.md`
