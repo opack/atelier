@@ -1,5 +1,6 @@
 // list command: the work items of the project, one per line (or as JSON).
 
+import { resolve } from 'node:path'
 import { workItemSteps, formatList, listEntry, listItem, parseListArguments, selectWorkItems } from '../list.mjs'
 import { shownVersions } from '../list-versions.mjs'
 import { atelierRootOf } from '../common.mjs'
@@ -22,14 +23,15 @@ export function commandList(argumentList) {
   const { index, refs, branchRefs } = readWorkItemIndex(projectRoot, config, branch)
   const companion = config.mode === 'companion'
   if (options.problems) {
-    const section = problemsSection(index, { currentBranch: branch, companion, generatedAt: new Date().toISOString(), ...problemsInputs(projectRoot, config, branchRefs) })
+    const inputs = problemsInputs(projectRoot, config, branchRefs)
+    const section = problemsSection(index, { currentBranch: branch, companion, generatedAt: new Date().toISOString(), ...inputs })
     if (options.json) {
       console.log(JSON.stringify(section, null, 2))
     } else {
       for (const warning of section.warnings) {
         console.error(problemsWarningMessage(warning))
       }
-      console.log(formatProblems(section))
+      console.log(formatProblems(section, { absolute: (path) => resolve(inputs.worktreeRoot, path) }))
     }
     return
   }

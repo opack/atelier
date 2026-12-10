@@ -102,12 +102,11 @@ export type OverviewFollowUpCiter = {
   branches: string[]
 }
 
-// Inconsistencies among the work items (FEAT-89). `bypasses` and `epicPlans` are typed by the
-// slices that compute them.
+// Inconsistencies among the work items (FEAT-89). `epicPlans` is typed by the slice that computes it.
 export type ProblemsSection = {
   duplicates: DuplicateProblem[]
   stale: StaleProblem[]
-  bypasses: unknown[]
+  bypasses: BypassProblem[]
   epicPlans: unknown[]
   staleDays: number
   warnings: ProblemsWarning[]
@@ -118,6 +117,23 @@ export type ProblemsSection = {
 export type StaleProblem =
   | { id: string; lastCommitAt: string; stale: boolean }
   | { id: string; code: 'branch-not-found' }
+
+// The bypass of a worktree (`worktree`: its path relative to the root of the documents repository,
+// `.` for the main worktree of a project, `../…` in a companion). `checkedOut`: the branch checked out
+// in the worktree (null: detached HEAD); `workItems`: the work items whose `branch:` names `branch`;
+// `forgotten`: null when active. A file that is not a JSON object with `branch`, `reason` and `at` is
+// `unreadable`.
+export type BypassProblem =
+  | {
+      worktree: string
+      branch: string
+      reason: string
+      at: string
+      checkedOut: string | null
+      workItems: string[]
+      forgotten: null | 'branch-not-found' | 'work-item-closed'
+    }
+  | { worktree: string; code: 'unreadable' }
 
 export type ProblemsWarning = { code: 'invalid-stale-days'; value: unknown }
 

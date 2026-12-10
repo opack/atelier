@@ -13,14 +13,14 @@ import { CLOSED_STATUSES, parentsOf, parseRelations } from './relations.mjs'
 export const STALE_DAYS = 14
 
 // The `problems` section of the overview model (and of `atelier list --problems --json`): the
-// families of inconsistencies, in codes. The families `bypasses` and `epicPlans` are computed by
-// later slices and stay empty until then. `refs` (see staleProblems), `staleDays` and `warnings`
-// (see staleDaysOf) are given by the caller, with `generatedAt` (ISO 8601).
-export function problemsSection(index, { currentBranch, companion, refs, staleDays, warnings, generatedAt }) {
+// families of inconsistencies, in codes. The family `epicPlans` is computed by a later slice and
+// stays empty until then. `refs` (see staleProblems), `worktrees` (see bypassProblems), `staleDays`
+// and `warnings` (see staleDaysOf) are given by the caller, with `generatedAt` (ISO 8601).
+export function problemsSection(index, { currentBranch, companion, refs, worktrees = [], staleDays, warnings, generatedAt }) {
   return {
     duplicates: duplicateProblems(index, { currentBranch, companion }),
     stale: staleProblems(index, { currentBranch, refs, staleDays, generatedAt }),
-    bypasses: [],
+    bypasses: bypassProblems(index, { currentBranch, refs, worktrees }),
     epicPlans: [],
     staleDays,
     warnings,
@@ -162,6 +162,82 @@ function branchDuplicates(index, currentBranch) {
   return problems
 }
 
+// The bypasses of the worktrees, in the order of `worktrees`. `worktrees`: [{ path (relative to the
+// root of the documents repository), branch (checked out; null: detached HEAD), bypassText (text of
+// its `.atelier/bypass.json`; null: no file) }], prunable worktrees left out by the caller. Each
+// bypass is
+// - { worktree, branch, reason, at, checkedOut, workItems, forgotten }: `workItems` are the work
+//   items whose `branch:` (version shown by `atelier list`) names the branch of the bypass, sorted;
+//   `forgotten` is null (active), 'branch-not-found' (no ref, local or remote, for its branch) or
+//   'work-item-closed' (it has work items and all are done or abandoned);
+// - { worktree, code: 'unreadable' }: the file is not a JSON object with `branch`, `reason` and `at`
+//   as strings.
+// `refs`: as for staleProblems.
+export function bypassProblems(index, { currentBranch, refs, worktrees }) {
+  const branches = new Set(refs.map(declaredName))
+  const shown = shownVersions(index, currentBranch)
+  const problems = []
+  for (const { path, branch: checkedOut, bypassText } of worktrees) {
+    if (bypassText === null || bypassText === undefined) {
+      continue
+    }
+    const bypass = parseBypass(bypassText)
+    if (!bypass) {
+      problems.push({ worktree: path, code: 'unreadable' })
+      continue
+    }
+    const { branch, reason, at } = bypass
+    const named = shown.filter((version) => version.data.branch === branch)
+    const workItems = named.map((version) => version.id).sort()
+    const closed = named.length > 0 && named.every((version) => CLOSED_STATUSES.includes(specStatus({ data: version.data })))
+    const forgotten = !branches.has(branch) ? 'branch-not-found' : closed ? 'work-item-closed' : null
+    problems.push({ worktree: path, branch, reason, at, checkedOut, workItems, forgotten })
+  }
+  return problems
+}
+
+// The content of a `bypass.json`: { branch, reason, at }, or null when it is not a JSON object
+// carrying them as strings.
+function parseBypass(text) {
+  let value
+  try {
+    value = JSON.parse(text)
+  } catch {
+    return null
+  }
+  if (!value || typeof value !== 'object' || Array.isArray(value)) {
+    return null
+  }
+  const { branch, reason, at } = value
+  return [branch, reason, at].every((field) => typeof field === 'string') ? { branch, reason, at } : null
+}
+
+// The worktrees of `git worktree list --porcelain -z`: [{ path, branch (short name; null: detached
+// HEAD), prunable }], in the order of git (the main worktree first); a bare repository is left out.
+export function parseWorktrees(output) {
+  const worktrees = []
+  let current = null
+  for (const field of output.split('\0')) {
+    if (field === '') {
+      current = null
+      continue
+    }
+    const [key, ...rest] = field.split(' ')
+    const value = rest.join(' ')
+    if (key === 'worktree') {
+      current = { path: value, branch: null, prunable: false, bare: false }
+      worktrees.push(current)
+    } else if (current && key === 'branch') {
+      current.branch = value.replace(/^refs\/heads\//, '')
+    } else if (current && key === 'prunable') {
+      current.prunable = true
+    } else if (current && key === 'bare') {
+      current.bare = true
+    }
+  }
+  return worktrees.filter((worktree) => !worktree.bare).map(({ path, branch, prunable }) => ({ path, branch, prunable }))
+}
+
 // ---------- Text ----------
 
 const place = (location) => location ?? 'arbre courant'
@@ -201,9 +277,36 @@ export function problemsWarningMessage(warning) {
   return Object.hasOwn(PROBLEMS_WARNING_TEXTS, warning.code) ? PROBLEMS_WARNING_TEXTS[warning.code](warning) : warning.code
 }
 
+const FORGOTTEN_TEXTS = {
+  'branch-not-found': 'oublié : branche introuvable',
+  'work-item-closed': 'oublié : chantier clos',
+}
+
+// A bypass, its worktree given by `absolute` (the absolute path of a path of the model).
+function formatBypass(problem, absolute) {
+  if (problem.code) {
+    return `- ${absolute(`${problem.worktree}/.atelier/bypass.json`)} : débrayage illisible`
+  }
+  const parts = [
+    `branche ${problem.branch}`,
+    `raison « ${problem.reason} »`,
+    `depuis ${problem.at}`,
+    problem.workItems.length ? problem.workItems.join(', ') : 'sans chantier',
+  ]
+  if (problem.checkedOut !== problem.branch) {
+    parts.push(`branche extraite : ${problem.checkedOut ?? 'détachée'}`)
+  }
+  if (problem.forgotten) {
+    parts.push(FORGOTTEN_TEXTS[problem.forgotten] ?? `oublié : ${problem.forgotten}`)
+  }
+  return `- ${absolute(problem.worktree)} : ${parts.join(', ')}`
+}
+
 // The text of `atelier list --problems`: one block per non-empty family, or a single line saying
 // there is no inconsistency. The warnings are not part of it (the command writes them on the error output).
-export function formatProblems(section) {
+// `absolute` turns a path of the model (relative to the root of the documents repository) into the
+// absolute path shown.
+export function formatProblems(section, { absolute = (path) => path } = {}) {
   const blocks = []
   if (section.duplicates.length) {
     blocks.push(['Doublons :', ...section.duplicates.map(formatDuplicate)].join('\n'))
@@ -215,6 +318,9 @@ export function formatProblems(section) {
   const notFound = section.stale.filter((problem) => problem.code)
   if (notFound.length) {
     blocks.push(['Branche introuvable :', ...notFound.map(formatStale)].join('\n'))
+  }
+  if (section.bypasses.length) {
+    blocks.push(['Débrayages :', ...section.bypasses.map((problem) => formatBypass(problem, absolute))].join('\n'))
   }
   return blocks.length ? blocks.join('\n\n') : 'Aucune incohérence trouvée.'
 }
