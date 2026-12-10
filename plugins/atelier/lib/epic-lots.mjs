@@ -1,7 +1,7 @@
 // Lots of an EPIC: the table of the « Lots » section of its plan, and its checks.
 // Pure functions: no access to the disk, git or the environment.
 
-import { escapeRegExp, WORK_ITEM_TYPES } from './common.mjs'
+import { escapeRegExp, visibleLines, WORK_ITEM_TYPES } from './common.mjs'
 import { VOCABULARY } from './vocabulary.mjs'
 
 const LOTS = VOCABULARY.epicPlan
@@ -10,12 +10,6 @@ const WORK_ITEM_ID = new RegExp(`^(?:${WORK_ITEM_TYPES.join('|')})-[1-9]\\d*$`)
 const SEPARATOR_ROW = /^\|?[\s:|-]+\|?$/
 // Separator of the work item identifiers of a « Chantier » cell: a comma and a space.
 const IDENTIFIER_SEPARATOR = ', '
-
-// The text with every HTML comment blanked out, line breaks kept: same length, so that a position
-// in the result is a position in the original text.
-export function maskComments(text) {
-  return text.replace(/<!--[\s\S]*?-->/g, (comment) => comment.replace(/[^\r\n]/g, ' '))
-}
 
 // Cells of a table row line: raw text between the pipes, with its bounds in the whole text
 // (`start` inclusive, `end` exclusive) and its trimmed `text`.
@@ -39,20 +33,23 @@ function rowCells(line, lineStart) {
   return cells
 }
 
-// The « Lots » table of an EPIC plan, read by the name of its columns, HTML comments ignored.
+// The « Lots » table of an EPIC plan, read by the name of its columns, HTML comment blocks and code
+// blocks ignored (as `visibleLines` sees them).
 // `kind` is 'ok' or what is wrong: 'no-section', 'no-table', 'several-tables', 'empty-table',
 // 'no-column' (no « Chantier » column). With 'ok' (and 'empty-table', 'no-column'), `header` are the
 // cells of the header row, `columns` the index of each column by its name (-1 when absent), `rows`
 // the data rows ({ line (0-based, in the text), start, end, cells }) and `end` the offset of the end
 // of the last table row (before its line break).
 export function readLotsTable(planText) {
-  const text = maskComments(planText ?? '')
+  const text = planText ?? ''
+  const visible = visibleLines(text)
   const lines = []
   let offset = 0
-  for (const raw of text.split('\n')) {
-    lines.push({ text: raw.replace(/\r$/, ''), start: offset })
+  text.split('\n').forEach((raw, index) => {
+    // A hidden line keeps its place (line numbers, offsets in the original text) but is read empty.
+    lines.push({ text: visible[index] ? raw.replace(/\r$/, '') : '', start: offset })
     offset += raw.length + 1
-  }
+  })
   const heading = lines.findIndex((line) => LOTS_HEADING.test(line.text))
   if (heading < 0) {
     return { kind: 'no-section' }
