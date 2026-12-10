@@ -29,3 +29,8 @@ Une décision qui dépasse le chantier (choix de lib, convention, architecture) 
 - Contexte : relance du spec-critic, aucun bloquant ; Didier valide les 13 points, avec la création par la CLI pour SD13.
 - Écarté : faire écrire la configuration du compagnon par l'utilisateur (SD13), parce que c'est une friction à chaque installation.
 - Conséquence : SD11 (`register` refuse un worktree lié), SD12 (réenregistrement proposé pour tout compagnon introuvable), SD13 (AC-12), SD14 (exclusion d'un `.gitignore` versionné insuffisante), SD15 (lien entre racine et compagnon seulement), SD16 (pas de copie principale), SD17 (contrôles du client), SD18 (« distinct » gardé), SD19 (cadre d'EPIC-14), SD20 (clonage 60 s, forme vérifiée), SD21 (AC-7, AC-10 précisés), SD22 (exclusion vérifiée) ; AD4 dans l'ADR 0039.
+
+## 2026-12-10 : plan en 7 tranches, configuration de `create` sur l'entrée standard
+- Contexte : proposition du planner en 9 tranches ; Didier préfère moins de tranches, mais pas de tranches denses qui multiplient les tours de revue.
+- Écarté : 9 tranches, parce que `prepare` et `create`, puis la skill et le site, partagent les mêmes fichiers et peu de cas limites ; 6 tranches, parce que joindre les emplacements interdits à la résolution ferait une tranche à cas limites (liens, casse, worktrees) comme la tranche 2 de FEAT-52 ; passer la configuration de `create` en argument JSON ou par un fichier temporaire, parce que le quoting des commandes de contrôle est fragile, sous Windows surtout.
+- Conséquence : tranches 1 à 7 du plan, toutes en TDD (la tranche 7 pour le test des consignes de la skill, le site suit).
