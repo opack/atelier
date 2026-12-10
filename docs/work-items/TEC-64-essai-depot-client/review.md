@@ -162,3 +162,22 @@ Idées du reviewer, intégrées en 9e60d24 : « doit être documentée » pour l
 - Bilan de la revue : RD9 à RD12 réglés ; cinq points nouveaux nés de la correction 9e60d24, tous corrigés selon l'arbitrage de Didier (validation graduée selon que le fichier appartient à atelier seul, à un autre outil ou est de la prose).
 
 Idées du reviewer, intégrées en eb2bcba : « aucune correction propre à une ancienne forme » au lieu de « jamais dans le code » ; ligne de RD12 corrigée en decisions.md:62 dans la revue 1.
+
+## Revue 3 : tranche 3 : 2026-12-10
+- Commit revu : d72a4e8
+- Base : 17d252b
+- Corrections depuis la revue 2 : eb2bcba
+
+### Bloquant
+| Point | Fichier | Traitement |
+|---|---|---|
+| Aucun | | |
+
+### À discuter
+| Point | Fichier | Traitement |
+|---|---|---|
+| Aucun | | |
+
+- Bilan de la revue : RD13 à RD17 réglés ; aucun point nouveau.
+
+Idées du reviewer (non retenues comme points) : dire si une ligne non reconnue dans une section lue (une ligne `CA-3` parmi des `AC-n`) est refusée, à tester dans la suite Fn de la tranche 6 ; confirmer à l'acceptation que le numéro 0037 vient d'`atelier adr new`.
