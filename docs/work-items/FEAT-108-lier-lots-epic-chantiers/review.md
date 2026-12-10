@@ -128,3 +128,22 @@ Traitement d'un point, la cellule commence par l'un de ces mots-clés : corrigé
 | Aucun | | |
 
 - Bilan de la revue : RD9 vérifié corrigé, sans régression ; aucun point ; tranche 2 prête à valider.
+
+## Revue 1 : tranche 3 : 2026-12-10
+- Commit revu : c5b50ae
+- Base : 2aac41e (slice_base)
+
+### Bloquant
+| Point | Fichier | Traitement |
+|---|---|---|
+| RB1. Un enfant abandonné seulement sur une autre branche sort d'`elsewhere`, contre l'ADR 0025 | `plugins/atelier/lib/cli/epic-lots.mjs:118` | corrigé (9f39d4c) : filtre `abandoned` et `isAbandonedEverywhere` retirés, OD16 revu dans `decisions.md` ; sans test (tests figés) |
+
+### À discuter
+| Point | Fichier | Traitement |
+|---|---|---|
+| RD10. Deux commentaires faux depuis la tranche (en-tête du module, `resolveEpicPlan`) | `plugins/atelier/lib/cli/epic-lots.mjs:1` | corrigé (66b97b1) |
+| RD11. Branches d'un enfant recalculées alors que `describeRelation` le fait | `plugins/atelier/lib/cli/epic-lots.mjs:117` | corrigé (6e50635) : enfants construits par `describeRelation`, `inTree` retiré |
+| RD12. Garde d'usage illisible et en partie redondante | `plugins/atelier/lib/cli/epic-lots.mjs:133` | corrigé (25e7bd7) : conditions nommées, comportement constant |
+
+- Bilan de la revue : RB1, RD10 à RD12 corrigés (accord de Didier), sans test (tests figés).
+- Idées (sans traitement) : libellé « en cours ailleurs » discutable pour un enfant `done` ou abandonné non fusionné (« hors du plan, sur d'autres branches ») : à trancher en tranche 5 ou 6 ; deux imports de `helpers.mjs` à fusionner dans `test/epic-lots-command.test.mjs` à sa prochaine réouverture.
