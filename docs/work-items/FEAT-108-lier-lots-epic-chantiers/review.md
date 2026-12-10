@@ -257,3 +257,26 @@ Traitement d'un point, la cellule commence par l'un de ces mots-clés : corrigé
   - `test/epic-lots-command.test.mjs:252,287` garde l'ancien libellé (déjà noté).
   - Un enfant connu seulement sur une autre branche a `path: null` dans `atelier list --all --json` : le planner n'a que son titre, suffisant pour proposer un lot.
   - `/atelier:plan` §5 : le 2. et le 3. se renvoient l'un à l'autre, à aplanir si on y repasse.
+
+## Revue 1 : tranche 6 : 2026-12-10
+- Commit revu : a037037
+- Base : 10c6587 (slice_base)
+
+### Bloquant
+| Point | Fichier | Traitement |
+|---|---|---|
+| Aucun | | |
+
+### À discuter
+| Point | Fichier | Traitement |
+|---|---|---|
+| RD22. « Une seule exception » au plan écrit une fois, alors que la CLI écrit aussi les lots ajoutés | `site/fondations/types.md:69`, `site/cycle/conception.md:47` | corrigé (81ec47c) |
+| RD23. Reprise par `rel_replaces` décrite de façon ambiguë (« inscrit dans un autre lot », remplacement qui semble automatique) | `site/reference/commandes.md:53`, `site/fondations/chantier.md:87` | corrigé (81ec47c) |
+| RD24. Contrôles de `check-plan` d'un EPIC sans le nombre de cellules (un `\|` dans le texte d'un lot) | `site/reference/commandes.md:51`, `site/cycle/conception.md:47` | corrigé (81ec47c) |
+| RD25. Build du site non vérifié (AC-12) | `site/` | sans objet : `npm ci && npm run build` lancé dans `site/` sur a037037 pendant la revue, vert (et de nouveau vert sur 81ec47c) |
+
+- Bilan de la revue : RD22 à RD24 corrigés avec l'accord de Didier, sans test (tranche TDD non) ; RD25 sans objet avec son accord.
+- Informations :
+  - La liste des refus d'`epic-lot` (`commandes.md:55`) omet le refus de `--add` sur un tableau sans colonne « Lot » ou « Type envisagé » ; aucun plan réel dans ce cas.
+  - `amendement.md:36` ne décrit que l'amendement qui ajoute `rel_parent`, la skill `amend` réagit à tout avertissement de lot : plus étroit, pas faux.
+  - ADR 0030 encore proposé : `/atelier:adr 0030` avant la clôture.
