@@ -5,6 +5,11 @@ import { describe, it } from 'node:test'
 import { git, writeWorkItem } from './helpers.mjs'
 import { clientWithDecoys, companionRepository, configDirectory, inClient, writeRegistry } from './helpers-companion.mjs'
 import { commitAll, overviewOf, overviewWorld } from './helpers-overview.mjs'
+import { shownVersions } from '../lib/list-versions.mjs'
+import { overviewModel } from '../lib/overview.mjs'
+import { buildWorkItemIndex } from '../lib/relations.mjs'
+import { VOCABULARY } from '../lib/vocabulary.mjs'
+import { versionFacts } from '../lib/work-item-facts.mjs'
 
 // The contract of `atelier overview --json` (FEAT-87 slice 1, ADR 0024): every key of the model is
 // declared in plugins/atelier/types/overview.d.ts, in the type of its level; the model carries no
@@ -95,5 +100,32 @@ describe('contract of atelier overview --json', () => {
     const model = JSON.parse(result.stdout)
     assert.deepEqual(model.workItems.map((workItem) => workItem.id).sort(), ['FEAT-3', 'FIX-4'])
     assertClean(result.stdout, [project, companion, configDir])
+  })
+
+  it('chaque clé d’une suite et de ses citeurs est déclarée dans son type, followUps déclaré dans le modèle [FEAT-88 AC-1]', () => {
+    const header = (id, status, fields = {}) => ({ id, type: 'FEAT', title: `Essai ${id}`, status, ...fields })
+    const version = (data) => ({ id: data.id, directory: `${data.id}-x`, data, facts: versionFacts({ data, specBody: '', planText: '', files: ['spec.md'] }) })
+    const inMain = [header('FEAT-10', 'done', { done_at: '2026-12-01' }), header('FEAT-12', 'signed', { rel_origin: 'FEAT-10/F1' })].map(version)
+    const index = buildWorkItemIndex([], inMain.map((entry) => ({ ...entry, branch: 'main', date: 0, local: true })), [])
+    const model = overviewModel({
+      index,
+      versions: shownVersions(index, 'feat/FEAT-1-x'),
+      ready: { ready: [], blocked: [], wip: { limit: null, count: 0, reached: false }, warnings: [] },
+      referenceBranch: 'main',
+      currentBranch: 'feat/FEAT-1-x',
+      mode: 'project',
+      generatedAt: '2026-12-09T12:00:00.000Z',
+      reports: new Map([['FEAT-10', `## ${VOCABULARY.followUps.section}\n\n- F1 : en cours\n- F2 : ouverte\n`]]),
+    })
+    const text = readFileSync(typesPath, 'utf8')
+    assertDeclared(text, 'OverviewModel', model)
+    assert.deepEqual(model.followUps.map((entry) => entry.state), ['in-progress', 'open'])
+    for (const entry of model.followUps) {
+      assertDeclared(text, 'OverviewFollowUp', entry)
+      for (const citer of entry.by) {
+        assertDeclared(text, 'OverviewFollowUpCiter', citer)
+      }
+    }
+    assertDeclared(text, 'Unavailable', { section: 'followUps', reason: 'no-reference-branch' })
   })
 })
