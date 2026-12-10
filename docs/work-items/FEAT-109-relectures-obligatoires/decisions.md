@@ -97,3 +97,6 @@ Une décision qui s'impose aux chantiers suivants (portée projet) devient un AD
 - Seule la présence d'une trace non vide compte : ni supervision ni débrayage, comme pour `signTraceRefusal`.
 - Effacement par valeurs vides (`ERASED_TEST_TRACES`), comme `tests_commit: ''`, dans les deux branches de `setReviewedUpdate` et dans `reopen-tests`. Écarté : supprimer les clés de l'en-tête, mécanisme absent du code.
 - Vérification du surapprentissage : aucun point. Information reportée à la tranche 9 : tirer les noms de `ERASED_TEST_TRACES` de `REVIEWER_FIELDS` avec l'unification du prédicat de trace. Rappel pour la tranche 10 : `write-tests` commite la trace avant le commit des tests.
+
+## 2026-12-10 : tranche 4, revue (accord Didier)
+- RD13 reporté à la tranche 10 : retirer de `review-traces-sign.test.mjs` les imports inutiles (`git`, `headOf`, `writeReview`, `commitFiles`, `makeSlicedRepository`) laissés par le déplacement du bloc `close-check`. Écarté : rouvrir les tests figés de la tranche 4 pour une ligne cosmétique.

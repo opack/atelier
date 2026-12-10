@@ -10,9 +10,11 @@ created_at: 2026-12-09
 signed_by: Opack
 signed_at: 2026-12-10
 slice_tdd: yes
-tests_commit: 73d0e0c
-slice: 4
-slice_base: 5a61c5a640f94953fb4101343a38cde40b6d3a5e
+tests_commit: 
+slice: 5
+slice_base: 34e317c77851f23afccc248c10b31530a05befd9
+tests_reviewed_at: 
+overfit_checked_at: 
 ---
 
 # FEAT-109 Rendre les relectures obligatoires

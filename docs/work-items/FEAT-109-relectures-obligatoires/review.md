@@ -138,3 +138,21 @@ Informations du relecteur (sans traitement) : ordre des refus (lacunes puis trac
 | Aucun | | |
 
 - Bilan de la revue : RD10 et RD11 vérifiés corrigés, sans régression (même en-tête lu, aucun code mort, message conforme à AC-2) ; aucun test touché depuis 59df2eb ; RD12 reporté à la tranche 4.
+
+## Revue 1 : tranche 4 : 2026-12-10
+- Commit revu : 34e317c
+- Base : 5a61c5a (slice_base)
+
+### Bloquant
+| Point | Fichier | Traitement |
+|---|---|---|
+| Aucun | | |
+
+### À discuter
+| Point | Fichier | Traitement |
+|---|---|---|
+| RD13. Cinq imports devenus inutiles (`git`, `headOf`, `writeReview`, `commitFiles`, `makeSlicedRepository`) après le déplacement du bloc `close-check` (RD12) | plugins/atelier/test/review-traces-sign.test.mjs:5 | reporté (tranche 10) : nettoyage dans la tranche « TDD : non », sans rouvrir les tests figés pour une ligne cosmétique (accord Didier) |
+
+- Bilan de la revue : aucun bloquant ; AC-6, AC-7, AC-8, AC-16 couverts ; refus « sans TDD » avant la garde de trace (RD7) ; RD8 et RD12 vérifiés ; RD13 reporté à la tranche 10, avec l'accord de Didier.
+
+Informations du relecteur (sans traitement) : le code contredit l'ADR 0019 tant que l'ADR 0036, qui le remplace, n'est pas accepté (tranche 10) ; `signTraceRefusal` rend un message complet, `freezeTraceRefusal` un fragment préfixé par la CLI : les tranches 5 et 8 choisissent l'un des deux contrats ; champs vides `tests_reviewed_at`/`overfit_checked_at` ajoutés à tout chantier en tranches, comme `tests_commit`.
