@@ -4,7 +4,8 @@ import { existsSync } from 'node:fs'
 import { configFile, distinctCompanions } from '../companion.mjs'
 import { comparablePath } from './companion-roots.mjs'
 import { toProjectRelativePath } from '../common.mjs'
-import { codeFiles, configState } from '../repo-state.mjs'
+import { configState } from '../repo-state.mjs'
+import { reviewCodeFiles } from '../review.mjs'
 import { findProjectRoot, gitOutput, gitRaw, isAncestor, resolveConfig, uncommittedFiles } from './common.mjs'
 import { currentBranch } from './identifiers.mjs'
 import { remoteOfBranch } from './remote.mjs'
@@ -30,7 +31,7 @@ function projectState(root, config) {
   const head = currentBranch(root)
   const branch = head && head !== 'HEAD' ? head : null
   const uncommitted = uncommittedFiles(root)
-  return { branch, uncommitted, uncommittedCode: config ? codeFiles(uncommitted, config) : null, pushed: isPushed(root, branch) }
+  return { branch, uncommitted, uncommittedCode: config ? reviewCodeFiles(uncommitted, config) : null, pushed: isPushed(root, branch) }
 }
 
 // State of `.claude/atelier.json` in the companion `root`: one `git status` and one `git ls-files`.

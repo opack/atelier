@@ -1,7 +1,7 @@
 // Review of a work item: code that counts, whether the recorded review still covers it, set-reviewed.
 // Pure functions: no access to the disk, git or the environment.
 
-import { matchesAny, nonCodePaths, specStatus, DEFAULT_CONFIG, FIXED_NAMES } from './common.mjs'
+import { LOCAL_SETTINGS, matchesAny, nonCodePaths, specStatus, DEFAULT_CONFIG, FIXED_NAMES } from './common.mjs'
 import { buildCommitSubject } from './conventions.mjs'
 import { parseReviewPoints, reviewPointProblems } from './review-points.mjs'
 import { planSlices, sliceState } from './slices.mjs'
@@ -11,10 +11,13 @@ import { declaredSliceTdd, testDrivenPhase } from './tdd.mjs'
 
 // Files that count as code for the review: everything outside the free paths, the work item
 // documents and the atelier state. `.claude/**` is not free here, so that checks and hooks
-// cannot be weakened after the review, whatever the free path patterns. Tests count as code.
+// cannot be weakened after the review, whatever the free path patterns, except the local settings
+// of Claude Code in companion mode (written by `atelier companion`). Tests count as code.
+// `atelier repo-state` uses the same rule for `project.uncommittedCode` (review §1).
 export function reviewCodeFiles(files, config) {
   const ignoredPaths = nonCodePaths(config)
-  return files.filter((file) => matchesAny(file, ['.claude/**'], config.ignoreCase) || !matchesAny(file, ignoredPaths, config.ignoreCase))
+  const kept = config.mode === 'companion' ? (file) => !matchesAny(file, [LOCAL_SETTINGS], config.ignoreCase) : () => true
+  return files.filter((file) => (matchesAny(file, ['.claude/**'], config.ignoreCase) && kept(file)) || !matchesAny(file, ignoredPaths, config.ignoreCase))
 }
 
 // Why the review recorded in the spec no longer covers the work item, as a list (empty when it is

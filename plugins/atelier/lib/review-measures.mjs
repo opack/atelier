@@ -65,8 +65,8 @@ export function measuredFiles(entries, linesAtBaseOf, linesAtHeadOf) {
   })
 }
 
-// Merges from `git log --first-parent --merges --reverse --format=%H%x00%P%x00%s%x00` lines (one record
-// per line, fields separated by NUL): { commit, parents (second one first), subject }.
+// Merges from `git log --first-parent --merges --reverse --format=%H%x00%P%x00%s` (one merge per line,
+// fields separated by NUL): { commit, secondParent, subject }.
 export function parseMergeLog(output) {
   return output.split('\n').filter(Boolean).map((line) => {
     const [commit, parents, subject] = line.split('\0')
