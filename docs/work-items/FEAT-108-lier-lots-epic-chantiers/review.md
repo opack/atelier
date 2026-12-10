@@ -368,3 +368,24 @@ Traitement d'un point, la cellule commence par l'un de ces mots-clés : corrigé
 - Informations :
   - La section « Décision » de l'ADR 0030 dit toujours « ne doit changer que par la CLI » ; la correction à la main n'apparaît que dans « Conséquences », comme exception tracée. Pas contradictoire ; à nommer dans la Décision si on le souhaite à l'acceptation (`/atelier:adr 0030`).
   - Le « ailleurs » restant dans le commentaire de `epic-lots-command.test.mjs:253` désigne le champ JSON `elsewhere` : juste.
+
+## Revue 3 : chantier : 2026-12-10
+- Commit revu : b066fdd
+- Base : b057d8d (merge-base avec main avant la fusion) ; diff de la fusion de main e168edb (TEC-96) dans la branche, b066fdd, résolutions relues par `git show --remerge-diff`, après la clôture (revue devenue obsolète)
+- Corrections depuis la revue 2 : b066fdd (fusion de main : `plugin.json` 0.32.0 gardé, imports de `lib/cli/commit-docs.mjs` des deux côtés, `skills/plan/SKILL.md` §5 étapes 2 à 6 de FEAT-108 et étape 7 de main)
+
+### Bloquant
+| Point | Fichier | Traitement |
+|---|---|---|
+| Aucun | | |
+
+### À discuter
+| Point | Fichier | Traitement |
+|---|---|---|
+| RD32. Le code et la skill de FEAT-108 citent l'ADR 0025, remplacé par l'ADR 0041 | `plugins/atelier/lib/epic-lots.mjs:280`, `plugins/atelier/lib/cli/epic-lots.mjs:36`, `:169`, `plugins/atelier/skills/plan/SKILL.md:31` | corrigé (44cb124), accord de Didier |
+
+- Bilan de la revue : résolutions justes, aucun contenu de main perdu, aucune recette git ajoutée dans une skill par FEAT-108 ; `npm test` (1856) et build du site verts.
+- Informations :
+  - L'ADR 0030, accepté avant la fusion, cite l'ADR 0025 : trace de l'ADR en vigueur à son acceptation, à laisser (règle identique dans l'ADR 0041).
+  - Main garde des renvois à l'ADR 0025 (`lib/relations.mjs`, `lib/overview.mjs`, `lib/cli/merge-commit.mjs`, deux tests) : suite F4 de TEC-96.
+  - `check-commits` signale toujours les 9 commits `[EPIC-xx]` : exception RD26.
