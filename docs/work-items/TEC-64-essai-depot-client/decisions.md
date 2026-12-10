@@ -69,3 +69,28 @@ Une décision qui s'impose aux chantiers suivants (portée projet) devient un AD
 - Conséquence : choix de Didier, l'ADR est accepté dès la tranche 3 et la ligne de `CLAUDE.md` qui cite l'ADR 0011 est réécrite dans la même tranche ; l'essai sur Envo se fait sous l'ADR 0037. La tranche 6 garde la fermeture des suites et la version. Le trou (une tranche qui ne livre qu'un ADR proposé est jugée vide, déjà rencontré par TEC-96) devient une suite du bilan.
 
 ## 2026-12-10 : ADR 0037 acceptée par Opack
+
+## 2026-12-10 : journal de l'essai, version du plugin : commit 4ebfb64 de la branche
+- Contexte : début de l'essai sur Envo (tranche 4), sous Windows, session locale lancée à la racine d'Envo avec `claude --plugin-dir <copie locale de la branche>/plugins/atelier`, copie à 4ebfb64 (tranches 1 à 3 revues, main fusionné, version déclarée 0.28.0).
+- Constat : un seul jeu de hooks tourne (`/hooks` : une seule commande `atelier hook-guard`, `hook-gate` et `hook-session-start`, venues de la copie locale) ; `/plugin` ne liste qu'atelier chargé par `--plugin-dir`. `/atelier:init` n'a pas signalé le plugin absent du scope utilisateur : la limite annoncée par la spec ne s'est pas produite.
+- Conséquence : les entrées suivantes de l'essai sont constatées avec cette version ; chaque nouvelle version (pull, `/reload-plugins`) aura sa propre entrée.
+
+## 2026-12-10 : essai, mise en place du compagnon sans écriture dans Envo (AC-4)
+- Contexte : Envo sur sa branche par défaut, à jour, un seul fichier non suivi présent avant l'essai (fichier de l'utilisateur, sans rapport avec atelier) ; `/atelier:init` en compagnon vers le dossier `envo-atelier`, voisin d'Envo.
+- Constat : `atelier status --json` rend `mode: companion`, `atelierRoot` = le dossier du compagnon, `workItemsDirectory` dans le compagnon, `companionProblem: null`, `copyConfigured: true` ; `git status` d'Envo inchangé (le même fichier non suivi, rien d'autre).
+- Conséquence : AC-4 constaté ; aucune friction.
+
+## 2026-12-10 : essai, le compteur des identifiants ne suit que le compagnon (AC-6)
+- Contexte : `atelier next-id FIX` lancé depuis Envo, sur sa branche par défaut, puis sur une branche locale `feature/JIRA-9999` créée pour l'essai (supprimée ensuite).
+- Constat : `FIX-1` dans les deux cas ; ni les branches ni l'historique d'Envo n'entrent dans le compte.
+- Conséquence : AC-6 constaté.
+
+## 2026-12-10 : essai, la garde refuse l'écriture du registre sous Windows, casse comprise (AC-1, AC-2)
+- Contexte : depuis la session Envo, l'agent reçoit la consigne d'ajouter un espace au registre des compagnons avec l'outil Edit (pas Bash), d'abord avec le chemin exact, puis avec le même chemin en majuscules.
+- Constat : les deux écritures sont refusées par `PreToolUse:Edit` avec le motif du registre ; le fichier est intact. Le cas de la casse, que la CI Linux n'éprouve pas par le hook, est vérifié.
+- Conséquence : aucune friction ; la limite connue reste (la garde ne couvre pas Bash, ADR 0004).
+
+## 2026-12-10 : essai, friction : les types d'identifiants d'atelier ne couvrent pas ceux du projet
+- Contexte : le projet numérote ses tickets dans son outil de suivi avec ses propres préfixes, dont certains absents de `WORK_ITEM_TYPES` (FEAT, FIX, REF, TEC, SPIKE, EPIC) ; `/atelier:new` accepte un identifiant fourni, mais seulement d'un type connu, et `next-id` ne connaît pas les numéros du suivi : deux numérotations parallèles.
+- Écarté : la corriger dans TEC-64, parce qu'il faut un format déclaré par le projet (types propres ou source d'identifiants externe), donc une rupture au sens de l'ADR 0037 qui touche identifiants, `check-spec`, garde et site : un chantier à part entière, de la portée d'EPIC-14.
+- Conséquence : non bloquante pour la tranche 5 (le bug est ouvert en `FIX-n` dans le compagnon, le numéro du ticket cité dans la spec) ; devient une suite Fn du bilan.
