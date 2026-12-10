@@ -124,6 +124,6 @@ function deleteBranches(projectRoot, result, options) {
     }
   }
   const final = deletionResult(result, outcomes, refused)
-  console.log(options.json ? JSON.stringify(final, null, 2) : formatDeletion(final, new Map(final.branches.filter(({ commit }) => commit).map(({ name, commit }) => [name, commit]))))
+  console.log(options.json ? JSON.stringify(final, null, 2) : formatDeletion(final))
   if (refused.length > 0 || [...outcomes.values()].some(({ deleted }) => !deleted)) process.exitCode = 1
 }

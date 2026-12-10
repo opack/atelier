@@ -240,13 +240,12 @@ export function deletionResult(result, outcomes, refused) {
   return { ...result, branches, refused }
 }
 
-// Text output of `--delete`: one line per deleted branch (with the commit it pointed to, to restore
-// it by `git branch <name> <commit>`), per branch git refused, per refused name.
-// commits: Map name → short hash of the deleted branch.
-export function formatDeletion(result, commits = new Map()) {
+// Text output of `--delete`: one line per deleted branch (with the commit it pointed to, from `commit`,
+// to restore it by `git branch <name> <commit>`), per branch git refused, per refused name.
+export function formatDeletion(result) {
   const lines = []
-  for (const { name, deleted, error } of result.branches) {
-    if (deleted) lines.push(commits.has(name) ? `supprimée : ${name} (était ${commits.get(name)})` : `supprimée : ${name}`)
+  for (const { name, deleted, error, commit } of result.branches) {
+    if (deleted) lines.push(commit ? `supprimée : ${name} (était ${commit})` : `supprimée : ${name}`)
     else if (error) lines.push(`non supprimée : ${name} : ${error}`)
   }
   for (const { name, text } of result.refused) lines.push(`refusée : ${name} : ${text}`)
