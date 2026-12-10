@@ -11,7 +11,7 @@ signed_by: Opack
 signed_at: 2026-12-10
 rel_parent: EPIC-14
 slice_tdd: yes
-tests_commit: 
+tests_commit: 3383130
 slice: 2
 slice_base: 8e310a50a8d631f6b8e90ad589a4613aeb074cf7
 ---
