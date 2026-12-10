@@ -82,3 +82,22 @@ Idée du relecteur (sans traitement) : le commentaire de recordReviewRefusal pou
 - Bilan de la revue : aucun bloquant ; noms, nombre de tests et assertions inchangés (comparaison mécanique des 21 fichiers) ; cinq points à discuter traités avec l'accord de Didier.
 
 Idées du relecteur (sans traitement) : l'alias `reviewedAdrRepository as adrRepository` masque une fixture relue ; `tracedSlice` pose aussi les traces en portée « chantier ».
+
+## Revue 2 : tranche 2 : 2026-12-10
+- Commit revu : 425de54
+- Base : 07d5743 (slice_base)
+- Corrections depuis la revue 1 : 27dd4dd, 650bffb
+
+### Bloquant
+| Point | Fichier | Traitement |
+|---|---|---|
+| Aucun | | |
+
+### À discuter
+| Point | Fichier | Traitement |
+|---|---|---|
+| Aucun | | |
+
+- Bilan de la revue : RD5 à RD9 vérifiés corrigés ; noms, nombre de tests et valeurs attendues inchangés ; aucune autre fixture de prochaine étape ou de refus pur oubliée.
+
+Idées du relecteur (sans traitement) : dans `review.test.mjs`, les cas « pas figés » et « tests changés » imposent aux tranches 5 et 6 de placer leurs gardes après ces refus (ordre naturel) ; second import de `reviewTextOf` sur une ligne à part.
