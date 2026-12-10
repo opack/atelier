@@ -114,9 +114,11 @@ function deleteBranches(projectRoot, result, options) {
   const outcomes = new Map()
   const commits = new Map()
   if (refused.length === 0) {
+    // Every flag is computed before the first deletion: an unknown reason throws with nothing deleted.
+    const flags = new Map(targets.map((judgment) => [judgment.name, deletionFlag(judgment)]))
     for (const judgment of targets) {
       const commit = spawnSync('git', ['rev-parse', '--verify', '--quiet', '--short', `refs/heads/${judgment.name}`], { cwd: projectRoot, encoding: 'utf8' }).stdout?.trim()
-      const run = spawnSync('git', ['branch', deletionFlag(judgment), '--', judgment.name], { cwd: projectRoot, encoding: 'utf8' })
+      const run = spawnSync('git', ['branch', flags.get(judgment.name), '--', judgment.name], { cwd: projectRoot, encoding: 'utf8' })
       outcomes.set(judgment.name, run.status === 0
         ? { deleted: true, error: null }
         : { deleted: false, error: gitErrorLine(run.stderr) || `git a échoué (code ${run.status})` })
