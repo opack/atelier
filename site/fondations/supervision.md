@@ -51,7 +51,7 @@ Une section de `review.md` qui ne se lit pas comme une revue (titre `## ` non re
 
 La **revue du chantier**, la revue unique d’un chantier à tranche unique et la revue d’ensemble d’un EPIC restent les vôtres, à tous les niveaux. Une supervision invalide ne valide rien (validation vide, problème cité), sauf une spec au niveau valide avec une configuration invalide : le niveau de la spec s’applique et le problème de la configuration est cité.
 
-Le commit d’une tranche se fait sans question quand, pendant `/atelier:build`, aucun point de l’overfit-checker n’a été une décision, aucun bloquant n’a été levé, aucune autre décision ne vous a été soumise et `implementer` ne s’est pas arrêté sur un test à revoir. Une tranche reprise après un arrêt (tests rouverts, spec amendée) vous revient aussi. Le détail est dans [Implémentation](../cycle/implementation#valider-puis-commiter).
+Le commit d’une tranche se fait sans question quand, pendant `/atelier:build`, aucun point de l’overfit-checker n’a été une décision, aucun bloquant n’a été levé, aucune autre décision ne vous a été soumise et `implementer` ne s’est pas arrêté sur un test à revoir. Une tranche reprise (spec amendée, ou tests rouverts par votre décision, depuis le début de la tranche, selon `atelier status --json`) vous revient aussi. Le détail est dans [Implémentation](../cycle/implementation#valider-puis-commiter).
 
 ## Ce qui vaut à tous les niveaux
 
