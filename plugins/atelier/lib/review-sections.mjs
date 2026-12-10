@@ -27,7 +27,7 @@ const WELL_FORMED_TITLE = new RegExp(
 
 // The scope of a review section title, written canonically (`tranche 2`, `chantier`, `ensemble`);
 // null when the title is not a review title, `{ malformed: true }` when its scope is absent or
-// malformed, or its date is not a real YYYY-MM-DD date.
+// malformed, its date is not a real YYYY-MM-DD date, or text follows the date.
 export function reviewTitleScope(title) {
   if (!REVIEW_TITLE.test(title)) {
     return null
@@ -51,8 +51,8 @@ export function currentReviewScope(workItem) {
 }
 
 // Why the review cannot be recorded for want of a section of the scope under review in
-// `workItem.reviewText` (working copy of review.md, null when absent), or null. A review title whose
-// scope is absent or malformed is refused first, whatever the scope under review; the other
+// `workItem.reviewText` (working copy of review.md, null when absent), or null. A malformed review
+// title (see reviewTitleScope) is refused first, whatever the scope under review; the other
 // level-2 titles, and titles in a code block or an HTML comment, are ignored. The caller adds the
 // « review not recorded » prefix.
 export function reviewSectionRefusal(workItem) {
