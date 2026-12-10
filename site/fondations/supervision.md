@@ -6,7 +6,7 @@ La **supervision** règle la place que vous prenez dans le cycle d’un chantier
 
 | Valeur | Affiché | Vous intervenez sur |
 |---|---|---|
-| `full` (défaut) | supervision complète | tout, comme avant la supervision réglable |
+| `full` (valeur par défaut) | supervision complète | tout, comme avant la supervision réglable |
 | `light` | supervision légère | la spec, le plan, les décisions, la revue du chantier |
 | `minimal` | supervision minimale | la spec et la revue du chantier |
 
@@ -64,14 +64,14 @@ Le commit d’une tranche se fait sans question quand, pendant `/atelier:build`,
 
 ## Comment le niveau se résout
 
-Une seule règle, celle de la CLI : le champ `supervision` de la spec, sinon la clé `supervision` de [`.claude/atelier.json`](../reference/configuration#claude-atelier-json), sinon `full`. Le défaut met le plus l’humain dans la boucle : l’allègement se choisit, pour le projet ou pour un chantier.
+Une seule règle, celle de la CLI : le champ `supervision` de la spec, sinon la clé `supervision` de [`.claude/atelier.json`](../reference/configuration#claude-atelier-json), sinon `full`. La valeur par défaut met le plus l’humain dans la boucle : l’allègement se choisit, pour le projet ou pour un chantier.
 
 - Un champ vide vaut « non déclaré ».
 - Une valeur hors de `full`, `light`, `minimal` (la casse compte : `Light` est refusé), ou une valeur de configuration qui n’est pas du texte, est une **erreur**, jamais un repli : `atelier check-spec` la signale, `atelier sign` refuse de signer, et `atelier status` répond quand même, avec « supervision invalide » et le problème.
 - Une spec au niveau valide le garde même si la configuration est invalide : le niveau s’affiche, en avertissement, et le problème de la configuration reste signalé.
 - Un **EPIC** n’a pas de niveau : le champ ne s’y applique pas, ses enfants n’en héritent pas, et il se traite comme en `full`.
 
-Le niveau est écrit dans la spec par `/atelier:new` (le défaut du projet, sans question), annoncé par `/atelier:sign`, puis **figé à la signature** : il ne change plus que par un [amendement](../cycle/amendement). Vous seul écrivez `.claude/atelier.json`. Les skills `new`, `sign` et `write-tests` s’arrêtent sur un niveau invalide plutôt que d’en supposer un.
+Le niveau est écrit dans la spec par `/atelier:new` (la valeur par défaut du projet, sans question), annoncé par `/atelier:sign`, puis **figé à la signature** : il ne change plus que par un [amendement](../cycle/amendement). Vous seul écrivez `.claude/atelier.json`. Les skills `new`, `sign` et `write-tests` s’arrêtent sur un niveau invalide plutôt que d’en supposer un.
 
 `atelier status` et le [bandeau d’état](../reference/configuration#bandeau-d-etat) affichent le niveau, et `atelier status --json` l’expose (`workItem.supervision`, `workItem.supervisionProblem`), avec `nextCommand`, la commande d’étape à lancer maintenant. Voir [Commandes](../reference/commandes).
 
