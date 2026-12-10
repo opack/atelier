@@ -348,3 +348,23 @@ Traitement d'un point, la cellule commence par l'un de ces mots-clés : corrigé
   - Build du site vert après la fusion b67a7f9.
   - EPIC-94 (brouillon) devra inscrire chaque lot ouvert par `atelier epic-lot` (ADR 0030).
   - Les 9 commits `[EPIC-xx]` restent signalés par `check-commits` : couverts par l'exception RD26.
+
+## Revue 2 : chantier : 2026-12-10
+- Commit revu : 08eb092
+- Base : b057d8d (merge-base avec main) ; diff de la relance 60f5c7b..08eb092
+- Corrections depuis la revue 1 : 1045851, c14991e, aa42ae9, 18a7687, 9641fd4
+
+### Bloquant
+| Point | Fichier | Traitement |
+|---|---|---|
+| Aucun | | |
+
+### À discuter
+| Point | Fichier | Traitement |
+|---|---|---|
+| Aucun | | |
+
+- Bilan de la revue : RD28 à RD31 vérifiés corrigés, sans régression ; `npm test` vert.
+- Informations :
+  - La section « Décision » de l'ADR 0030 dit toujours « ne doit changer que par la CLI » ; la correction à la main n'apparaît que dans « Conséquences », comme exception tracée. Pas contradictoire ; à nommer dans la Décision si on le souhaite à l'acceptation (`/atelier:adr 0030`).
+  - Le « ailleurs » restant dans le commentaire de `epic-lots-command.test.mjs:253` désigne le champ JSON `elsewhere` : juste.
