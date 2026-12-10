@@ -68,5 +68,5 @@ export function recordReviewValues(data, reviewer, { adr = null, date }) {
 // Whatever the type and the date of the trace: only its presence counts.
 export function signTraceRefusal(workItem) {
   if (String(workItem.spec.data.spec_reviewed_at ?? '').trim()) return null
-  return `Signature refusée : la spec de ${workItem.id} n’a pas été relue par spec-critic (aucune trace ${REVIEWER_FIELDS['spec-critic']} dans l’en-tête). Lance la relecture par /atelier:sign, qui enregistre la trace (atelier record-review spec-critic), puis signe.`
+  return `Signature refusée : la spec de ${workItem.id} n’a pas été relue par spec-critic (aucune trace ${REVIEWER_FIELDS['spec-critic']} dans l’en-tête). Fais relire la spec par spec-critic avec /atelier:sign, qui signe après la relecture.`
 }

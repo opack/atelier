@@ -83,12 +83,12 @@ export function commandSign() {
     process.exit(2)
   }
   // Checked once the content is complete: the review is of no use on a spec that cannot be signed anyway.
-  const traceRefusal = signTraceRefusal({ id: workItem.id, spec: { data: parseFrontMatter(text).data } })
+  const traceRefusal = signTraceRefusal(workItem)
   if (traceRefusal) {
     console.error(traceRefusal)
     process.exit(2)
   }
-  const { data } = parseFrontMatter(text)
+  const { data } = workItem.spec
   const { supervision } = resolveSupervision(data, config)
   const { specPath } = updateSpec(projectRoot, config, {
     // The level is fixed at signature: written in an empty or absent field, a declared one stays.
