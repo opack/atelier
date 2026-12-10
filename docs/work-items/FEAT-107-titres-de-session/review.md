@@ -52,7 +52,25 @@ Traitement d'un point, la cellule commence par l'un de ces mots-clés : corrigé
 | Point | Fichier | Traitement |
 |---|---|---|
 | RD3. Statut par défaut recalculé (`data.status ?? 'draft'`) au lieu de `specStatus` | `plugins/atelier/lib/cli/title.mjs:41` | exception acceptée (Didier) : seul un `status:` vide diffère, la CLI n'en écrit jamais (ADR 0003), et `nextAction` écrit aussi `??` |
-| RD4. Branche d'erreur de `renderTitle` morte dans `commandTitle` (format déjà validé par `formatError`) | `plugins/atelier/lib/cli/title.mjs:70-74` | reporté (tranche 3) : la tranche 3 retouche ce fichier pour `hook-title` (choix de Didier) |
+| RD4. Branche d'erreur de `renderTitle` morte dans `commandTitle` (format déjà validé par `formatError`) | `plugins/atelier/lib/cli/title.mjs:70-74` | corrigé (651a88f), reporté de la tranche 2 : la tranche 3 retouche ce fichier pour `hook-title` (choix de Didier) |
 
 - Bilan de la revue : aucun bloquant ; contrat OD7 respecté (`step` vient de `stepWord`), aucun nom de personne dans le code, les tests ni le site ; OD8, OD12, OD13 restent reportés en tranche 3.
 - Idée : la phrase provisoire du site (« La section complète… viendra ») est à remplacer en tranche 6, comme prévu.
+
+## Revue 1 : tranche 3 : 2026-12-10
+- Commit revu : 0cb6e1d
+- Base : c2daab1
+
+### Bloquant
+| Point | Fichier | Traitement |
+|---|---|---|
+| Aucun | | |
+
+### À discuter
+| Point | Fichier | Traitement |
+|---|---|---|
+| RD5. Décision du hook (canal de Projet, état illisible) codée dans `lib/cli/title-hook.mjs` et non dans une fonction pure de `lib/title.mjs` | `plugins/atelier/lib/cli/title-hook.mjs:50-68` | reporté (tranche 4) : extraire une fonction pure de décision du hook (avec ses tests purs, comme OD16) avant d'ajouter `additionalContext` et `systemMessage` (accord de Didier) |
+| RD6. `OPTION_VARIABLE` exporté sans aucun import | `plugins/atelier/lib/cli/title.mjs:13` | corrigé (38318bb) |
+
+- Bilan de la revue : aucun bloquant ; AC-8, 9, 10, 12, 13, 15, 16, 17 couverts par des tests verts, gel respecté (aucun test modifié depuis a1c47ab), RD4 de la tranche 2 réglé, hook essayé à la main (135 à 164 ms sur ce dépôt).
+- Idée gardée pour la mesure de la tranche 6 : lire l'état avant le calcul git, pour sortir aussitôt d'une session renommée à la main.
