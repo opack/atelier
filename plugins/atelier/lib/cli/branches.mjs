@@ -112,7 +112,6 @@ export function commandBranches(argumentList) {
 function deleteBranches(projectRoot, result, options) {
   const { targets, refused } = deletionTargets(result.branches, options.names)
   const outcomes = new Map()
-  const commits = new Map()
   if (refused.length === 0) {
     // Every flag is computed before the first deletion: an unknown reason throws with nothing deleted.
     const flags = new Map(targets.map((judgment) => [judgment.name, deletionFlag(judgment)]))
@@ -122,10 +121,9 @@ function deleteBranches(projectRoot, result, options) {
       outcomes.set(judgment.name, run.status === 0
         ? { deleted: true, error: null, commit: commit || null }
         : { deleted: false, error: gitErrorLine(run.stderr) || `git a échoué (code ${run.status})`, commit: null })
-      if (run.status === 0 && commit) commits.set(judgment.name, commit)
     }
   }
   const final = deletionResult(result, outcomes, refused)
-  console.log(options.json ? JSON.stringify(final, null, 2) : formatDeletion(final, commits))
+  console.log(options.json ? JSON.stringify(final, null, 2) : formatDeletion(final, new Map(final.branches.filter(({ commit }) => commit).map(({ name, commit }) => [name, commit]))))
   if (refused.length > 0 || [...outcomes.values()].some(({ deleted }) => !deleted)) process.exitCode = 1
 }
