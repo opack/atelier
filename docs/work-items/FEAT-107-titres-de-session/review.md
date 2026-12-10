@@ -112,3 +112,23 @@ Traitement d'un point, la cellule commence par l'un de ces mots-clés : corrigé
   - Commentaire d'en-tête de `test/title-hook.test.mjs` (« outside a Project session ») périmé : à reprendre à une prochaine réouverture.
   - Double `import` du même module dans `test/title.test.mjs:3-4`, sans effet.
   - Le hook refait le calcul git à chaque prompt d'une session déjà avertie : rejoint l'idée gardée pour la mesure de la tranche 6.
+
+## Revue 2 : tranche 4 : 2026-12-10
+- Commit revu : c8f6e44
+- Base : 4ae359b
+- Corrections depuis la revue 1 : 4070634, addc2a5, c8f6e44
+
+### Bloquant
+| Point | Fichier | Traitement |
+|---|---|---|
+| Aucun | | |
+
+### À discuter
+| Point | Fichier | Traitement |
+|---|---|---|
+| RD9. `plan.md` dit encore « `systemMessage` une fois par session » après l'amendement d'AC-14 | `docs/work-items/FEAT-107-titres-de-session/plan.md:17` | corrigé (4d4b644) : « une fois par épisode d'erreur » |
+
+- Informations :
+  - Retirer la ligne de RD7 a un seul effet de bord : format valide, titre vide et état illisible remettent l'état à `{}` (silence, code 0, AC-15), cohérent avec le cas d'un titre non vide.
+  - Noms de tests gelés `title-hook.test.mjs:301` et `title.test.mjs:337` (« une seule fois par session ») et commentaire d'en-tête de `lib/cli/title-hook.mjs:2` à reprendre à une prochaine réouverture : vrais dans leur scénario.
+  - `npm test` : 1 498 tests verts ; `check-commits` à 0.
