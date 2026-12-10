@@ -5,7 +5,7 @@
 import { readFileSync, writeFileSync } from 'node:fs'
 import { join } from 'node:path'
 import { atelierRootOf, FIXED_NAMES } from '../common.mjs'
-import { epicLotListing, epicPlanProblems, isWorkItemId, lotAt, lotCiting, missingLotWarning, readLotsTable, replacedIn, withAddedLot, withWorkItemInLot } from '../epic-lots.mjs'
+import { epicLotListing, epicPlanProblems, isWorkItemId, lotAt, lotCiting, missingLotWarning, objectiveProblem, readLotsTable, replacedIn, withAddedLot, withWorkItemInLot } from '../epic-lots.mjs'
 import { shownVersions } from '../list-versions.mjs'
 import { childrenOf, describeRelation, isClosedHere, knownLinks, parentsOf, parseRelations } from '../relations.mjs'
 import { VOCABULARY } from '../vocabulary.mjs'
@@ -18,20 +18,6 @@ const USAGE = 'Usage : atelier epic-lot [--json] [<ID>]\n        atelier epic-lo
 function refuse(message) {
   console.error(message)
   process.exit(1)
-}
-
-// Why an objective cannot be written in a table cell, or null.
-function objectiveProblem(objective) {
-  if (!objective.trim()) {
-    return 'L’objectif du lot est vide.'
-  }
-  if (objective.includes('|')) {
-    return 'L’objectif du lot ne peut pas contenir « | » (séparateur des cellules du tableau).'
-  }
-  if (/[\r\n]/.test(objective)) {
-    return 'L’objectif du lot doit tenir sur une seule ligne.'
-  }
-  return null
 }
 
 // The child, its parent EPIC and the plan of the EPIC, or a refusal (exit 1). `writing` words the

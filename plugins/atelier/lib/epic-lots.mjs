@@ -252,6 +252,20 @@ export function isWorkItemId(text) {
   return WORK_ITEM_ID.test(String(text).toUpperCase())
 }
 
+// Why an objective cannot be written in a table cell, or null.
+export function objectiveProblem(objective) {
+  if (!objective.trim()) {
+    return 'L’objectif du lot est vide.'
+  }
+  if (objective.includes('|')) {
+    return 'L’objectif du lot ne peut pas contenir « | » (séparateur des cellules du tableau).'
+  }
+  if (/[\r\n]/.test(objective)) {
+    return 'L’objectif du lot doit tenir sur une seule ligne.'
+  }
+  return null
+}
+
 // The first 60 characters of a lot text, followed by « … » when it is longer.
 export function shownLotText(text) {
   const characters = [...text]
