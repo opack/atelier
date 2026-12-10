@@ -102,16 +102,24 @@ export type OverviewFollowUpCiter = {
   branches: string[]
 }
 
-// Inconsistencies among the work items (FEAT-89). `stale`, `bypasses` and `epicPlans` are typed by
-// the slices that compute them.
+// Inconsistencies among the work items (FEAT-89). `bypasses` and `epicPlans` are typed by the
+// slices that compute them.
 export type ProblemsSection = {
   duplicates: DuplicateProblem[]
-  stale: unknown[]
+  stale: StaleProblem[]
   bypasses: unknown[]
   epicPlans: unknown[]
   staleDays: number
-  warnings: unknown[]
+  warnings: ProblemsWarning[]
 }
+
+// A started work item judged on the last commit of its branch (`lastCommitAt`, ISO 8601; `stale`: more
+// than `staleDays` days old), or whose branch exists neither locally nor remotely.
+export type StaleProblem =
+  | { id: string; lastCommitAt: string; stale: boolean }
+  | { id: string; code: 'branch-not-found' }
+
+export type ProblemsWarning = { code: 'invalid-stale-days'; value: unknown }
 
 // `locations`: the trees where the duplicate occurs (null: the current tree, else a branch).
 export type DuplicateProblem =

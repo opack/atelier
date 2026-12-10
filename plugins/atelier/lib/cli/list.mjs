@@ -6,8 +6,9 @@ import { atelierRootOf } from '../common.mjs'
 import { findProjectRoot, requireConfig } from './common.mjs'
 import { currentBranch } from './identifiers.mjs'
 import { readWorkItemIndex } from './relations.mjs'
-import { duplicateProblems, duplicatesPointer, formatProblems, problemsSection } from '../problems.mjs'
+import { duplicateProblems, duplicatesPointer, formatProblems, problemsSection, problemsWarningMessage } from '../problems.mjs'
 import { commandReady } from './ready.mjs'
+import { problemsInputs } from './problems.mjs'
 
 export function commandList(argumentList) {
   const options = parseListArguments(argumentList)
@@ -18,11 +19,18 @@ export function commandList(argumentList) {
   const projectRoot = findProjectRoot()
   const config = requireConfig(projectRoot)
   const branch = currentBranch(atelierRootOf(projectRoot, config))
-  const { index, refs } = readWorkItemIndex(projectRoot, config, branch)
+  const { index, refs, branchRefs } = readWorkItemIndex(projectRoot, config, branch)
   const companion = config.mode === 'companion'
   if (options.problems) {
-    const section = problemsSection(index, { currentBranch: branch, companion })
-    console.log(options.json ? JSON.stringify(section, null, 2) : formatProblems(section))
+    const section = problemsSection(index, { currentBranch: branch, companion, generatedAt: new Date().toISOString(), ...problemsInputs(projectRoot, config, branchRefs) })
+    if (options.json) {
+      console.log(JSON.stringify(section, null, 2))
+    } else {
+      for (const warning of section.warnings) {
+        console.error(problemsWarningMessage(warning))
+      }
+      console.log(formatProblems(section))
+    }
     return
   }
   if (options.ready) {

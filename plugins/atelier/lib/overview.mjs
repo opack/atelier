@@ -6,7 +6,7 @@
 import { followUpJson, openFollowUps } from './follow-ups.mjs'
 import { byNumber, listEntry, workItemSteps } from './list.mjs'
 import { CLOSED_STATUSES, followUpCiters, followUpReference, knownLinks, parentsOf, projectIndex, statusHere } from './relations.mjs'
-import { problemsSection } from './problems.mjs'
+import { problemsSection, staleDaysOf } from './problems.mjs'
 import { sliceState } from './slices.mjs'
 
 export const SCHEMA_VERSION = 1
@@ -95,8 +95,9 @@ function followUpsOf(reference, reports) {
 
 // The model: `index` (buildWorkItemIndex), `versions` (shownVersions of it), `ready` (the ready report),
 // `referenceBranch` (null when unknown), `currentBranch`, `mode`, `generatedAt` (ISO 8601) and
-// `reports` (id → report text, read in the reference branch) are given by the caller. One line per section.
-export function overviewModel({ index, versions, ready, referenceBranch, currentBranch, mode, generatedAt, reports = new Map() }) {
+// `reports` (id → report text, read in the reference branch) and `problemsInput` ({ refs, staleDays, warnings }, see
+// problemsSection) are given by the caller. One line per section.
+export function overviewModel({ index, versions, ready, referenceBranch, currentBranch, mode, generatedAt, reports = new Map(), problemsInput = { refs: [], ...staleDaysOf({}) } }) {
   const reference = referenceBranch ? projectIndex(index, { ref: referenceBranch, currentBranch }) : null
   const workItems = workItemsOf(versions, index, reference)
   return {
@@ -108,7 +109,7 @@ export function overviewModel({ index, versions, ready, referenceBranch, current
     relations: relationsOf(workItems, index),
     ready,
     followUps: reference ? followUpsOf(reference, reports) : [],
-    problems: problemsSection(index, { currentBranch, companion: mode === 'companion' }),
+    problems: problemsSection(index, { currentBranch, companion: mode === 'companion', generatedAt, ...problemsInput }),
     unavailable: reference ? [] : [{ section: 'followUps', reason: 'no-reference-branch' }],
   }
 }

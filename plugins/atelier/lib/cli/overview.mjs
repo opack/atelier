@@ -12,6 +12,7 @@ import { catFileBatch, findProjectRoot, requireConfig } from './common.mjs'
 import { currentBranch } from './identifiers.mjs'
 import { readWorkItemIndex } from './relations.mjs'
 import { readyOfIndex } from './ready.mjs'
+import { problemsInputs } from './problems.mjs'
 import { ensureAtelierDirectory } from './companion.mjs'
 
 // Default page, at the root of the working copy of the project (never in the companion).
@@ -57,7 +58,7 @@ export async function commandOverview(argumentList) {
   const config = requireConfig(projectRoot)
   const branch = currentBranch(atelierRootOf(projectRoot, config))
   // One construction of the index, shared by all the sections.
-  const { index, refs, fullRefs } = readWorkItemIndex(projectRoot, config, branch)
+  const { index, refs, fullRefs, branchRefs } = readWorkItemIndex(projectRoot, config, branch)
   const { report, referenceBranch } = readyOfIndex(projectRoot, config, branch, index, refs)
   const model = overviewModel({
     index,
@@ -68,6 +69,7 @@ export async function commandOverview(argumentList) {
     currentBranch: branch,
     mode: config.mode === 'companion' ? 'companion' : 'project',
     generatedAt: new Date().toISOString(),
+    problemsInput: problemsInputs(projectRoot, config, branchRefs),
   })
   if (parsed.mode === 'json') {
     console.log(JSON.stringify(model, null, 2))

@@ -4,6 +4,7 @@
 // `embedJson`. No script other than the embedded model, no external resource, no JavaScript.
 
 import { graphLayout } from './overview-graph.mjs'
+import { PROBLEMS_WARNING_TEXTS } from './problems.mjs'
 
 const json = (value) => (typeof value === 'string' ? value : JSON.stringify(value))
 
@@ -61,6 +62,7 @@ export const TEXTS = {
     'base-fallback': (warning) => `Attention : base de ${warning.id} prise sur la branche de référence : ${(textOf(TEXTS.fallbackReasons, warning.reason) ?? (() => warning.reason))(warning.parent)}.`,
     'invalid-wip-limit': (warning) => `Attention : wipLimit ${json(warning.value)} ignoré : un entier strictement positif est attendu.`,
     'invalid-epic-priority': (warning) => `Attention : epicPriority ${json(warning.value)} ignoré : une liste d’identifiants d’EPIC est attendue.`,
+    'invalid-stale-days': PROBLEMS_WARNING_TEXTS['invalid-stale-days'],
     'unknown-epic': (warning) => `Attention : epicPriority : ${warning.id} est inconnu ou n’est pas un EPIC, ignoré.`,
   },
   relations: { parent: 'a pour parent', 'depends-on': 'dépend de', origin: 'a pour origine', replaces: 'remplace' },

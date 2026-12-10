@@ -4,23 +4,81 @@
 import { specStatus } from './common.mjs'
 import { workItemNumber } from './identifiers.mjs'
 import { carriesCurrentBranch, carryingBranches, declaredName, shownVersions } from './list-versions.mjs'
-import { CLOSED_STATUSES } from './relations.mjs'
+import { byNumber } from './list.mjs'
+import { isStale } from './overview-script.mjs'
+import { hasIntegrationBranch, isEpicHeader } from './integration.mjs'
+import { CLOSED_STATUSES, parentsOf, parseRelations } from './relations.mjs'
 
-// Days without activity after which a work item is stale (the fixed threshold of the section).
+// Days without activity after which a work item is stale: the default threshold, replaced by `staleDays` of the configuration.
 export const STALE_DAYS = 14
 
 // The `problems` section of the overview model (and of `atelier list --problems --json`): the
-// families of inconsistencies, in codes. The families `stale`, `bypasses` and `epicPlans` are
-// computed by later slices and stay empty until then.
-export function problemsSection(index, { currentBranch, companion }) {
+// families of inconsistencies, in codes. The families `bypasses` and `epicPlans` are computed by
+// later slices and stay empty until then. `refs` (see staleProblems), `staleDays` and `warnings`
+// (see staleDaysOf) are given by the caller, with `generatedAt` (ISO 8601).
+export function problemsSection(index, { currentBranch, companion, refs, staleDays, warnings, generatedAt }) {
   return {
     duplicates: duplicateProblems(index, { currentBranch, companion }),
-    stale: [],
+    stale: staleProblems(index, { currentBranch, refs, staleDays, generatedAt }),
     bypasses: [],
     epicPlans: [],
-    staleDays: STALE_DAYS,
-    warnings: [],
+    staleDays,
+    warnings,
   }
+}
+
+// The threshold of the configuration (`staleDays`): { staleDays, warnings }. Absent: the default;
+// not a strictly positive integer: the default and an `invalid-stale-days` warning with the value.
+export function staleDaysOf(config) {
+  const value = config?.staleDays
+  if (value === undefined) {
+    return { staleDays: STALE_DAYS, warnings: [] }
+  }
+  if (Number.isInteger(value) && value > 0) {
+    return { staleDays: value, warnings: [] }
+  }
+  return { staleDays: STALE_DAYS, warnings: [{ code: 'invalid-stale-days', value }] }
+}
+
+// Stale work items, sorted by number then identifier: each started work item (signed, not closed,
+// in the version shown by `atelier list`) is judged as
+// - { id, lastCommitAt (ISO 8601), stale }: the most recent last commit of the local ref and the
+//   remote ref of its branch; stale when more than `staleDays` days older than `generatedAt`;
+// - { id, code: 'branch-not-found' }: no ref for its branch, or an empty `branch:`.
+// An EPIC is judged on its started direct children that are not EPICs (and on its own branch when
+// it has an integration branch); without any date, it is not reported.
+// `refs`: the refs of the repository holding the branches, the current branch included:
+// [{ branch (short name), local, date (unix time of the last commit) }].
+export function staleProblems(index, { currentBranch, refs, staleDays, generatedAt }) {
+  const dates = new Map()
+  for (const ref of refs) {
+    const name = declaredName(ref)
+    const { date } = ref
+    dates.set(name, Math.max(dates.get(name) ?? 0, date))
+  }
+  const dateOf = (branch) => (branch && dates.has(branch) ? dates.get(branch) : null)
+  const started = shownVersions(index, currentBranch).filter((version) => specStatus({ data: version.data }) === 'signed')
+  const startedById = new Map(started.map((version) => [version.id, version]))
+  const judged = (id, date) => ({ id, lastCommitAt: new Date(date * 1000).toISOString(), stale: isStale(new Date(date * 1000).toISOString(), generatedAt, staleDays) })
+  const problems = []
+  for (const { id, data } of started) {
+    if (!isEpicHeader(data)) {
+      const date = dateOf(data.branch)
+      problems.push(date === null ? { id, code: 'branch-not-found' } : judged(id, date))
+      continue
+    }
+    const childDates = started
+      .filter((child) => !isEpicHeader(child.data) && parentsOf(index, child.id, parseRelations(child.data).parent).includes(id))
+      .map((child) => dateOf(child.data.branch))
+    if (hasIntegrationBranch(data)) {
+      childDates.push(dateOf(data.branch))
+    }
+    const known = childDates.filter((date) => date !== null)
+    if (known.length) {
+      problems.push(judged(id, Math.max(...known)))
+    }
+  }
+  return problems.sort(byNumber)
 }
 
 // Duplicates among the work items of the index:
@@ -38,7 +96,7 @@ export function duplicateProblems(index, { currentBranch, companion }) {
     ...sameTreeDuplicates(index),
     ...numberDuplicates(index),
     ...(companion ? [] : branchDuplicates(index, currentBranch)),
-  ]
+  ].sort((a, b) => (a.number ?? workItemNumber(a.id)) - (b.number ?? workItemNumber(b.id)) || (a.id ?? '').localeCompare(b.id ?? ''))
 }
 
 // The directories of an entry per tree: [location, directories] (null: current tree).
@@ -74,15 +132,15 @@ function sameTreeDuplicates(index) {
 }
 
 function numberDuplicates(index) {
-  const byNumber = new Map()
+  const byId = new Map()
   for (const entry of index.values()) {
     const number = workItemNumber(entry.id)
     const versions = [...treesOf(entry)].flatMap(([location, directories]) => directories.map((directory) => ({ location, directory })))
-    byNumber.set(number, [...(byNumber.get(number) ?? []), { id: entry.id, versions }])
+    byId.set(number, [...(byId.get(number) ?? []), { id: entry.id, versions }])
   }
-  return [...byNumber]
+  return [...byId]
     .filter(([, workItems]) => workItems.length > 1)
-    .map(([number, workItems]) => ({ kind: 'number', number, workItems }))
+    .map(([number, workItems]) => ({ kind: 'number', number, workItems: workItems.sort((a, b) => a.id.localeCompare(b.id)) }))
 }
 
 function branchDuplicates(index, currentBranch) {
@@ -128,12 +186,35 @@ function formatDuplicate(problem) {
   return `- ${problem.id} : porté par plusieurs branches (${problem.branches.join(', ')})`
 }
 
+function formatStale(problem) {
+  return problem.code ? `- ${problem.id} : branche introuvable` : `- ${problem.id} : dernier commit le ${problem.lastCommitAt.slice(0, 10)}`
+}
+
+// The texts of the warnings of the `problems` section, by code: the only place where they are
+// written (the overview page takes them from here).
+export const PROBLEMS_WARNING_TEXTS = {
+  'invalid-stale-days': (warning) => `Attention : staleDays ${JSON.stringify(warning.value)} ignoré : un entier strictement positif est attendu.`,
+}
+
+// The message of a warning of the `problems` section; an unknown code is shown as written.
+export function problemsWarningMessage(warning) {
+  return Object.hasOwn(PROBLEMS_WARNING_TEXTS, warning.code) ? PROBLEMS_WARNING_TEXTS[warning.code](warning) : warning.code
+}
+
 // The text of `atelier list --problems`: one block per non-empty family, or a single line saying
-// there is no inconsistency.
+// there is no inconsistency. The warnings are not part of it (the command writes them on the error output).
 export function formatProblems(section) {
   const blocks = []
   if (section.duplicates.length) {
     blocks.push(['Doublons :', ...section.duplicates.map(formatDuplicate)].join('\n'))
+  }
+  const halted = section.stale.filter((problem) => !problem.code && problem.stale)
+  if (halted.length) {
+    blocks.push([`À l'arrêt (plus de ${section.staleDays} jours sans commit) :`, ...halted.map(formatStale)].join('\n'))
+  }
+  const notFound = section.stale.filter((problem) => problem.code)
+  if (notFound.length) {
+    blocks.push(['Branche introuvable :', ...notFound.map(formatStale)].join('\n'))
   }
   return blocks.length ? blocks.join('\n\n') : 'Aucune incohérence trouvée.'
 }
