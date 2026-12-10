@@ -6,6 +6,7 @@ import { FIXED_NAMES } from '../common.mjs'
 import { nextReviewIds } from '../review-points.mjs'
 import { reviewValidation } from '../review-points-validation.mjs'
 import { resolveSupervision } from '../spec.mjs'
+import { reviewSummary } from './review.mjs'
 import { configFileLabel } from './spec.mjs'
 import { findProjectRoot, requireConfig } from './common.mjs'
 import { requireActiveWorkItem } from './identifiers.mjs'
@@ -23,7 +24,8 @@ export function commandReviewIds(options) {
   const ids = nextReviewIds({ reviewText: workItem.reviewText, spec: readText(FIXED_NAMES.spec), decisions: readText(FIXED_NAMES.decisions) })
   if (options.includes('--json')) {
     const { supervision, problem } = resolveSupervision(workItem.spec.data, config, configFileLabel(projectRoot, config))
-    const validation = reviewValidation({ workItem, supervision, supervisionProblem: problem })
+    const reviewState = workItem.spec?.data.reviewed_commit ? reviewSummary(projectRoot, config, workItem).reviewState : null
+    const validation = reviewValidation({ workItem, supervision, supervisionProblem: problem, reviewState })
     console.log(JSON.stringify({ ...ids, ...validation }, null, 2))
     return
   }

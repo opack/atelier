@@ -139,10 +139,11 @@ function waitingPoints(parsed, scope, sliceNumber) {
 }
 
 // Who validates the review of the scope under way. `workItem` gives `spec`, `plan` and `reviewText`
-// (review.md or null); `supervision` and `supervisionProblem` are those `resolveSupervision` gives.
+// (review.md or null); `supervision` and `supervisionProblem` are those `resolveSupervision` gives;
+// `reviewState` is the state of a recorded review ('current' or 'stale', see reviewState in review.mjs).
 // { scope ('tranche N', 'chantier' or null), reviewCount, waiting, validation ('ai', 'user' or null),
 // validationReason }. A null validation is never a validation by the AI.
-export function reviewValidation({ workItem, supervision, supervisionProblem }) {
+export function reviewValidation({ workItem, supervision, supervisionProblem, reviewState = null }) {
   const data = workItem?.spec?.data
   const empty = { scope: null, reviewCount: 0, waiting: [], validation: null }
   const none = (validationReason, rest = {}) => ({ ...empty, ...rest, validation: null, validationReason })
@@ -152,8 +153,10 @@ export function reviewValidation({ workItem, supervision, supervisionProblem }) 
   if (data.status !== 'signed') {
     return none('hors d’une revue : spec non signée')
   }
-  if (data.reviewed_commit) {
-    return none('hors d’une revue : revue déjà enregistrée (reviewed_commit présent)')
+  // A recorded review that became stale is redone: it goes on below, and its scope (the work item, or
+  // a single slice) always goes to the user.
+  if (data.reviewed_commit && reviewState !== 'stale') {
+    return none('hors d’une revue : revue déjà enregistrée et à jour (reviewed_commit présent)')
   }
   if (isEpicHeader(data) && !hasIntegrationBranch(data)) {
     return none('hors d’une revue : EPIC sans branche d’intégration')
