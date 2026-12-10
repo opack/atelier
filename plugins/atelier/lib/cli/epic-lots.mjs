@@ -125,8 +125,13 @@ export function commandEpicLot(cliArguments) {
   }
   const adding = cliArguments[0] === '--add'
   const [first, id] = adding ? [cliArguments[1], cliArguments[2]] : [cliArguments[0], cliArguments[1]]
-  // Wider than WORK_ITEM_ID on purpose: also catches a malformed or unknown-type id.
-  if (first === undefined || (!adding && (/^[a-z]+-\d+$/i.test(first) || first.startsWith('-'))) || cliArguments.length > (adding ? 3 : 2) || first === '--json' || id === '--json') {
+  const tooMany = cliArguments.length > (adding ? 3 : 2)
+  // Writing takes a lot order first: an identifier or an option there is a misuse. Wider than
+  // WORK_ITEM_ID on purpose: also catches a malformed or unknown-type id.
+  const notAnOrder = !adding && first !== undefined && (/^[a-z]+-\d+$/i.test(first) || first.startsWith('-'))
+  // `--json` only goes with the listing.
+  const jsonInWrite = first === '--json' || id === '--json'
+  if (first === undefined || tooMany || notAnOrder || jsonInWrite) {
     refuse(USAGE)
   }
   const objective = adding ? first.trim() : null
