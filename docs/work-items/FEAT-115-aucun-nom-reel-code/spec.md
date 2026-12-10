@@ -32,13 +32,13 @@ Deux exceptions :
 Qui la porte :
 - **Écrire** : l'agent `implementer` et la skill `/atelier:write-tests` énoncent la règle et ses exceptions.
 - **Contrôler** : le `reviewer` la vérifie sur le diff à chaque revue (tranche, chantier, ensemble d'un EPIC) et le `test-reviewer` sur les tests qu'il relit ; un nom réel hors exception est un point bloquant.
-- **Savoir quels noms sont réels** : une commande de la CLI rend les noms des personnes qui ont validé dans le projet (signataires des specs, noms des traces de validation des documents de chantier) ; `/atelier:review` et `/atelier:write-tests` la passent au relecteur, qui ne voit pas la conversation.
+- **Savoir quels noms sont réels** : une commande de la CLI rend les noms des personnes connues du projet : auteurs et committers des commits git, signataires des specs, noms des traces de validation des documents de chantier. Elle écarte les comptes qui ne sont pas des personnes : les noms terminés par `[bot]`, le committer des fusions faites sur GitHub (`GitHub`) et l'agent (`Claude`). `/atelier:review` et `/atelier:write-tests` passent cette liste au relecteur, qui ne voit pas la conversation.
 - **Site** : la règle et ses exceptions sont décrites pour le lecteur (vouvoyé), avec le contrôle de la revue.
 - **Ce dépôt** : les deux occurrences du contexte sont remplacées.
 
 Hors périmètre :
 - un contrôle bloquant automatique (hook, `close-check`) : la règle se tient par l'agent qui écrit et le relecteur qui juge, la CLI ne fait que donner les noms ;
-- l'auteur et le committer des commits git (métadonnées de git, pas du contenu du projet) ;
+- réécrire l'auteur et le committer des commits git (métadonnées de git, pas du contenu du projet) : ils servent seulement de source de noms ;
 - les documents de chantier des chantiers clos, et les traces de validation en général ;
 - les noms de tiers légitimement cités par le contenu du projet à la demande explicite de l'utilisateur (voir §4).
 
@@ -56,13 +56,13 @@ Hors périmètre :
 <!-- Questions à trancher avant ou pendant la conception. Les réponses vont dans decisions.md. Optionnel. -->
 - Nom écrit à la demande explicite de l'utilisateur (licence, crédits, champ `author` de son propre paquet) : troisième exception, ou la règle reste absolue ? Proposition : exception, l'agent n'écrit le nom que si l'utilisateur le demande pour cet endroit précis, et la revue le traite en exception acceptée.
 - Nom réel dans le diff : bloquant (proposé) ou à discuter ?
-- Source des noms réels : signataires et traces de validation seulement (proposé), ou aussi les auteurs des commits git (plus de faux positifs : bots, agent) ?
 
 ## 5. Critères d'acceptation
 <!-- Format : - [ ] AC-1 : Étant donné …, quand …, alors …
 Chacun vérifiable : par un test automatique, ou par le moyen observable que la spec nomme (revue, CI, déploiement, mesure). Penser aux cas limites : vide, doublon, hors-ligne, utilisateur non autorisé, grand volume.
 Questions si manquant : chaque critère peut-il devenir un test, ou se vérifier par un moyen observable que la spec nomme ? Que se passe-t-il si la liste est vide, très grande, si l'utilisateur n'a pas le droit, si le réseau tombe ? -->
-- [ ] AC-1 : Étant donné des chantiers dont les specs portent `signed_by` et dont `decisions.md`, `review.md` et `report.md` portent des traces de validation (« acceptée par X », « validée par Y »), quand on lance la commande des noms, alors elle rend chaque nom une seule fois (dédoublonné, casse d'origine), trié, sans les mots qui suivent le nom dans la phrase.
+- [ ] AC-1 : Étant donné un dépôt dont les commits ont des auteurs et des committers, et des chantiers dont les specs portent `signed_by` et dont `decisions.md`, `review.md` et `report.md` portent des traces de validation (« acceptée par X », « validée par Y »), quand on lance la commande des noms, alors elle rend chaque nom de ces trois sources une seule fois (dédoublonné, casse d'origine), trié, sans les mots qui suivent le nom dans la phrase.
+- [ ] AC-11 : Étant donné des commits dont l'auteur ou le committer est `dependabot[bot]`, `GitHub` ou `Claude`, et une trace « acceptée par Claude », quand on lance la commande des noms, alors aucun de ces noms n'est rendu, et les autres noms de ces commits le sont.
 - [ ] AC-2 : Étant donné un projet sans chantier, ou des chantiers sans signataire ni trace, quand on lance la commande des noms, alors elle rend une liste vide, sans erreur.
 - [ ] AC-3 : Étant donné un projet en mode compagnon, quand on lance la commande des noms, alors elle lit les documents de chantier du compagnon.
 - [ ] AC-4 : Étant donné une spec en brouillon (`signed_by` vide) ou une trace sans nom (« acceptée par » en fin de ligne), quand on lance la commande des noms, alors aucun nom vide ni aucun mot parasite n'apparaît.
@@ -77,7 +77,7 @@ Questions si manquant : chaque critère peut-il devenir un test, ou se vérifier
 <!-- Une ligne chacun, ou « N/A » + raison.
 Questions si manquant : qui peut lire / écrire quoi, et où l'autorisation est-elle vérifiée côté serveur ? Quel volume réaliste ? Comment l'utilise-t-on au clavier et au lecteur d'écran ? -->
 - Sécurité / autorisation : N/A, lecture locale de documents déjà présents dans le dépôt.
-- Performance : une lecture des documents de chantier par revue ; une centaine de chantiers, pas de git lancé.
+- Performance : une lecture des documents de chantier et un seul `git log` par appel ; une centaine de chantiers.
 - Accessibilité : N/A, sortie texte de la CLI.
 - Données personnelles : c'est l'objet du chantier ; la commande ne fait que relire des noms déjà écrits dans les traces, sans les écrire ailleurs.
 - Compatibilité : Node ≥ 22, sans dépendance (ADR 0026) ; mode projet et compagnon.

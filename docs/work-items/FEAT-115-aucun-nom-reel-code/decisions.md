@@ -16,3 +16,8 @@ Une entrée écrite par l'IA sans accord de l'utilisateur, à tout niveau de sup
 - Écarté : laisser la règle à chaque projet, parce que le risque est le même partout où l'agent connaît un nom.
 - Conséquence : exceptions limitées aux traces de validation des documents de chantier et aux logins de dépôt employés comme identifiants techniques.
 - Portée : projet, ADR 0042
+
+## 2026-12-10 : les auteurs et committers git sont une source de noms réels, hors bots, GitHub et l'agent
+- Contexte : proposé de s'en tenir aux signataires et aux traces pour éviter « Claude » et « GitHub » ; l'utilisateur préfère inclure les auteurs git et exclure ces valeurs.
+- Écarté : signataires et traces seulement, parce que sur un projet d'équipe les auteurs des commits sont justement les noms réels les plus probables.
+- Conséquence : exclusion des noms terminés par `[bot]`, de `GitHub` et de `Claude` ; la lecture de git se fait dans la CLI (ADR 0026).
