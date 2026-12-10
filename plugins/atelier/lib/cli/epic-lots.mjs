@@ -178,10 +178,10 @@ export function commandEpicLot(cliArguments) {
 // The `check-spec` warning about a child of an EPIC missing from the « Chantier » column of the
 // plan of its parent, or null. Only the plan of the current tree counts; no parent, a parent that is
 // not an EPIC or absent from the tree, or no plan: nothing to say.
-export function lotWarningFor(config, data, { branch, index }) {
+export function lotWarningFor(data, { branch, index }) {
   const id = String(data.id ?? '').toUpperCase()
-  // Only the parent declared by this spec counts, not the one of another version.
-  const [parentId] = parseRelations(data).parent
+  // The parent declared by any version counts, as for commit-docs and epic-lot (ADR 0025).
+  const [parentId] = parentsOf(index, id, parseRelations(data).parent)
   if (!parentId) {
     return null
   }

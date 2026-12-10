@@ -56,12 +56,13 @@ export function commandCheckSpec([path]) {
   const config = loadConfigOrFail(projectRoot)
   const text = readFileSync(path, 'utf8')
   const data = parseFrontMatter(text).data
-  // Read once for the relations check and the warning below.
-  const tree = config && hasRelations(data) ? readTree(projectRoot, config) : null
+  // Read once for the relations check and the warning below; the parent may be declared by
+  // another version only, so a spec without rel_* is looked up too.
+  const tree = config && (hasRelations(data) || data.id) ? readTree(projectRoot, config) : null
   const { problems: gaps, configProblem, notes } = specProblems(projectRoot, config, text, tree)
   notes.forEach((note) => console.log(note))
   // A warning only: the exit code does not change.
-  const warning = tree ? lotWarningFor(config, data, tree) : null
+  const warning = tree ? lotWarningFor(data, tree) : null
   if (warning) console.log(`Avertissement : ${warning}`)
   const problems = configProblem ? [...gaps, configProblem] : gaps
   if (problems.length === 0) {
