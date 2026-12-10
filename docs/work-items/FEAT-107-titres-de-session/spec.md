@@ -10,7 +10,7 @@ rel_depends_on: FEAT-108
 created_at: 2026-12-09
 signed_by: Opack
 signed_at: 2026-12-09
-slice_tdd: yes
+slice_tdd: no
 tests_commit: 
 slice: 5
 slice_base: 51fa4087f47bcfcf1978377ee5815d8b5409f880
@@ -168,3 +168,4 @@ Questions si manquant : qui peut lire / écrire quoi, et où l'autorisation est-
 - 2026-12-10 : AC-14 et la question ouverte du format invalide disent « une seule fois par épisode d'erreur » au lieu d'« une seule fois par session », pour suivre le choix OD21 de Didier déjà appliqué par le code et les tests ; RD8 de la revue 1 de la tranche 4 (accord de Didier).
 - 2026-12-10 : tests rouverts (gel quitté : e658cc4) : RD7 de la revue 1 de la tranche 4 : session avertie dont le format redevient valide mais rend un titre vide : warned effacé (choix de Didier)
 - 2026-12-10 : tests regelés : addc2a5
+- 2026-12-10 : TDD de la tranche 5 : désactivé : tranches 5 et 6 inversées (FEAT-108 pas fusionné), la tranche 5 est le site, choix de Didier
