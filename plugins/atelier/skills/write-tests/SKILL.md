@@ -26,7 +26,7 @@ Arguments reçus : `$ARGUMENTS`
 - **`writing-tests`** : tests de la tranche en cours, ou tests déjà rouverts. Va à l'étape 1. Si un test d'une tranche précédente doit changer (argument fourni), rouvre-le d'abord comme ci-dessous : c'est possible dès la tranche 2.
 - **`implementing`** : les tests sont figés. Les rouvrir est une décision de l'utilisateur, sauf en `light` pour **ajouter** un test, ou en reformuler un sans changer ses assertions, sur un point de revue ou de surapprentissage à traiter `test ajouté` : rouvre alors sans demander son accord, et dis-le.
 
-À tous les niveaux, modifier ou retirer une **assertion figée** arrête la skill pour l'utilisateur, avec les options, ta recommandation et leur conséquence (modifier parce que le test est faux, amender d'abord la spec par `/atelier:amend`, ou laisser le test tel quel), sauf si l'utilisateur l'a lui-même déjà décidé pour cette assertion (sa raison en argument ou dans la conversation ; une raison écrite par Claude ne compte pas) ; une correction qui demande d'**amender la spec** l'arrête aussi (`/atelier:amend`).
+À tous les niveaux, modifier ou retirer une **assertion figée** arrête la skill pour l'utilisateur, avec les options, ta recommandation et leur conséquence (modifier parce que le test est faux, amender d'abord la spec par `/atelier:amend`, ou laisser le test tel quel), sauf si l'utilisateur l'a lui-même déjà décidé pour cette assertion (sa décision en argument ou dans la conversation, choix d'une option que tu lui as présentée compris ; une raison que Claude passe sans qu'il l'ait choisie ne compte pas) ; une correction qui demande d'**amender la spec** l'arrête aussi (`/atelier:amend`).
 
 Rouvrir des tests figés :
 1. Demande la raison, sauf si elle est dans les arguments ou déjà donnée dans la conversation (en `light`, l'identifiant du point à traiter `test ajouté` et sa raison, l'AC visé, suffisent : ne les redemande pas).
@@ -50,7 +50,7 @@ Les tests des tranches précédentes (et ceux du projet antérieurs au chantier)
 - **Modifier** un test existant seulement s'il était faux, ou si la spec a été amendée (`/atelier:amend`).
 - **Supprimer** un test seulement si un critère a disparu, donc après un amendement.
 
-Dans le doute, demande à l'utilisateur avant de modifier ou de supprimer, avec les options, ta recommandation et leur conséquence. En `light`, ajouter un test ne demande pas son accord ; modifier ou supprimer une assertion figée, toujours.
+Dans le doute, demande à l'utilisateur avant de modifier ou de supprimer, avec les options, ta recommandation et leur conséquence. En `light`, ajouter un test ne demande pas son accord ; modifier ou supprimer une assertion figée, toujours, sauf s'il l'a déjà décidé pour cette assertion (§0).
 
 ## 1. Écrire les tests à partir des paires entrée / sortie attendues
 
