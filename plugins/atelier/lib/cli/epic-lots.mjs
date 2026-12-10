@@ -33,7 +33,7 @@ function resolveEpicPlan(cliId, writing, planAction) {
   if (!child) {
     refuse(`Chantier inconnu : ${childId}.`)
   }
-  // The links are those of all the versions of the child (ADR 0025): the parent of its shown
+  // The links are those of all the versions of the child (ADR 0041): the parent of its shown
   // version, else the first known one.
   const [parentId] = parentsOf(index, childId, parseRelations(child.data).parent)
   if (!parentId) {
@@ -166,7 +166,7 @@ export function commandEpicLot(cliArguments) {
 // not an EPIC or absent from the tree, or no plan: nothing to say.
 export function lotWarningFor(data, { branch, index }) {
   const id = String(data.id ?? '').toUpperCase()
-  // The parent declared by any version counts, as for commit-docs and epic-lot (ADR 0025).
+  // The parent declared by any version counts, as for commit-docs and epic-lot (ADR 0041).
   const [parentId] = parentsOf(index, id, parseRelations(data).parent)
   if (!parentId) {
     return null

@@ -277,7 +277,7 @@ export function shownLotText(text) {
 // `children` the children of the EPIC known anywhere, [{ id, branches }] (describeRelation: `branches`
 // is empty when the child is in the current tree). A child is « elsewhere » when it is absent from the
 // current tree and from the plan, whatever its status on its branches: only the current tree judges a
-// status (ADR 0025).
+// status (ADR 0041).
 export function epicLotListing({ epic, workItem, table, replaces, children }) {
   const lots = table.rows.map((row) => lotOf(table, row))
   const cited = new Set(lots.flatMap((lot) => lot.identifiers))
