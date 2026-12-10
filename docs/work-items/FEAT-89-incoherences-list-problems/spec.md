@@ -12,7 +12,7 @@ signed_at: 2026-12-09
 rel_parent: EPIC-73
 rel_depends_on: FEAT-87, FEAT-108
 slice_tdd: yes
-tests_commit: 
+tests_commit: cd5135f
 slice: 5
 slice_base: a9cbe815436c42128a176b1d330366028beafb08
 ---
@@ -153,3 +153,4 @@ Dépôts jetables des tests de `list` et de la vue d'ensemble : branche de réf�
 - 2026-12-10 : tests rouverts (gel quitté : 2d9e7f6) : OB1 (page sans incohérence avec des chantiers commencés récents), OD19 (marquage par le script testé sous node), OD20 (accord de la règle d'âge entre CLI et page), OD22 (chantiers à l'arrêt en tête par le script) : tests ajoutés, décision Didier
 - 2026-12-10 : tests regelés : efc74ec
 - 2026-12-10 : tests rouverts (gel quitté : efc74ec) : revue 1 de la tranche 5, choix Didier : RD17 test qui exécute le script de page, RD18 retrait de ageInDays et de son assertion AC-13
+- 2026-12-10 : tests regelés : cd5135f
