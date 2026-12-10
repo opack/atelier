@@ -44,3 +44,21 @@ Traitement d'un point, la cellule commence par l'un de ces mots-clés : corrigé
 | RD7. Le refus de `close-follow-up` renvoie vers `hookIn`, qui ne passe ni ses arguments ni un texte brut | plugins/atelier/test/helpers-cli.mjs:40 | test ajouté (919971e) : message propre à `close-follow-up` (binaire par `spawnSync` avec `input`), test de RD3 corrigé en conséquence (tests rouverts 87f4d63, accord Didier) |
 
 - Idée (sans traitement) : le test de RD4 compare à `util.format`, pas au binaire ; une fausse `main` ne peut pas tourner dans le binaire.
+
+## Revue 3 : tranche 1 : 2026-12-10
+- Commit revu : 3296b13
+- Base : 802bfb0 (merge-base avec origin/main)
+- Corrections depuis la revue 2 : 87f4d63, 919971e, 7031db8, 3296b13
+- Relecteur : opus / high (recommandé) ; RD7 vérifié réglé
+
+### Bloquant
+| Point | Fichier | Traitement |
+|---|---|---|
+| Aucun | | |
+
+### À discuter
+| Point | Fichier | Traitement |
+|---|---|---|
+| Aucun | | |
+
+- Idée (sans traitement) : `close-follow-up` est nommé en dur dans le message alors qu'il figure dans `stdinCommands` ; scinder la liste (hooks, texte brut) si elle grandit.
