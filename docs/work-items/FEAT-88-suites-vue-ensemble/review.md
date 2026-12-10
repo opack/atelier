@@ -112,3 +112,20 @@ Idées (sans traitement exigé) : la ligne `atelier overview` de `commandes.md` 
 - Bilan de la revue : AC-1 à AC-8 et AC-10 couverts par des tests qui les citent, AC-9 et AC-11 vérifiés par revue ; aucun écart spec / plan / decisions / code ; ADR 0024, 0025, 0026, 0015, 0009 respectés ; `overview --json` et `follow-ups --json` rendent les mêmes 88 suites sur ce dépôt ; fusions 17b12aa et 9153deb au remerge-diff vide.
 
 Idées (sans traitement exigé) : `followUpReports` et `followUpsOf` appliquent la même règle (origine `done` dans la ref), une source unique éviterait qu'elles divergent ; commentaires de `lib/relations.mjs:57` et `lib/cli/relations.mjs:64` à rejustifier (faits dans b8be929, accord de Didier).
+
+## Revue 2 : chantier : 2026-12-10
+- Commit revu : 16d95b9
+- Base : 8a037c5 (merge-base avec main)
+- Corrections depuis la revue 1 : b8be929
+
+### Bloquant
+| Point | Fichier | Traitement |
+|---|---|---|
+| Aucun | | |
+
+### À discuter
+| Point | Fichier | Traitement |
+|---|---|---|
+| RD4. Rejustification incomplète du commentaire de buildWorkItemIndex (causée par b8be929) | `plugins/atelier/lib/relations.mjs:61` | corrigé (bf642e3) |
+
+- Bilan de la revue : RD3 réglé (en-tête exact : suites jugées sur l'index projeté sur la branche de référence) ; rejustifications sans changement de mots ni d'ordre ; diff depuis 67c8e50 limité aux commentaires.
