@@ -1,21 +1,17 @@
 import assert from 'node:assert/strict'
-import { execFileSync, spawnSync } from 'node:child_process'
+import { execFileSync } from 'node:child_process'
 import { mkdirSync, writeFileSync } from 'node:fs'
 import { join } from 'node:path'
 import { describe, it } from 'node:test'
 import { parsePointer, resolveActiveWorkItem } from '../lib/pointer.mjs'
 import * as pointerModule from '../lib/pointer.mjs'
 import {
-  atelier, atelierRun, atelierBin, git, commit, makeRepository, writeWorkItem, workItemDirectoryOf, pointTo, epicPlan, temporaryDirectory,
+  atelier, atelierRun, atelierBin, git, commit, makeRepository, writeWorkItem, workItemDirectoryOf, pointTo, epicPlan, temporaryDirectory, runCli,
 } from './helpers.mjs'
 
 // `status --json` of the repository, with what it printed on stderr (`output`).
 function status(directory) {
-  const result = spawnSync(process.execPath, [atelierBin, 'status', '--json'], {
-    cwd: directory,
-    encoding: 'utf8',
-    env: { ...process.env, CLAUDE_PROJECT_DIR: directory },
-  })
+  const result = runCli(directory, ['status', '--json'])
   assert.equal(result.status, 0, result.stderr)
   return { ...JSON.parse(result.stdout), output: result.stderr }
 }
