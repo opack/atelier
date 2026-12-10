@@ -3,7 +3,7 @@ id: FEAT-115
 type: FEAT
 title: Aucun nom de personne réelle dans le code
 status: draft
-tdd:                 # yes | no : décision humaine, obligatoire avant signature
+tdd: yes
 supervision: full    # full | light | minimal : vide = défaut du projet (full), fixé à la signature
 branch: feat/FEAT-115-aucun-nom-reel-code
 created_at: 2026-12-10
@@ -28,6 +28,7 @@ Règle de la méthode : l'agent n'écrit jamais le nom d'une personne réelle (l
 Deux exceptions :
 - les **traces de validation** dans les documents de chantier (`spec.md`, `decisions.md`, `review.md`, `report.md` : `signed_by`, « acceptée par X », « validée par Y ») : elles disent qui a décidé, c'est leur rôle ;
 - un **login de dépôt** employé comme identifiant technique (préfixe de branche dans une donnée de test, champ `author` ou propriétaire d'une marketplace, chemin `<login>/<dépôt>` d'une URL).
+- un nom que l'utilisateur demande explicitement d'écrire à un endroit précis (licence, crédits, champ `author` de son propre paquet) : l'agent l'écrit à cet endroit seulement, et la revue le consigne en exception acceptée.
 
 Qui la porte :
 - **Écrire** : l'agent `implementer` et la skill `/atelier:write-tests` énoncent la règle et ses exceptions.
@@ -39,8 +40,7 @@ Qui la porte :
 Hors périmètre :
 - un contrôle bloquant automatique (hook, `close-check`) : la règle se tient par l'agent qui écrit et le relecteur qui juge, la CLI ne fait que donner les noms ;
 - réécrire l'auteur et le committer des commits git (métadonnées de git, pas du contenu du projet) : ils servent seulement de source de noms ;
-- les documents de chantier des chantiers clos, et les traces de validation en général ;
-- les noms de tiers légitimement cités par le contenu du projet à la demande explicite de l'utilisateur (voir §4).
+- les documents de chantier des chantiers clos, et les traces de validation en général.
 
 ## 3. Points techniques identifiés
 <!-- Fichiers / couches concernés, contraintes, dépendances. Optionnel. -->
@@ -54,8 +54,7 @@ Hors périmètre :
 
 ## 4. Questions ouvertes
 <!-- Questions à trancher avant ou pendant la conception. Les réponses vont dans decisions.md. Optionnel. -->
-- Nom écrit à la demande explicite de l'utilisateur (licence, crédits, champ `author` de son propre paquet) : troisième exception, ou la règle reste absolue ? Proposition : exception, l'agent n'écrit le nom que si l'utilisateur le demande pour cet endroit précis, et la revue le traite en exception acceptée.
-- Nom réel dans le diff : bloquant (proposé) ou à discuter ?
+Aucune : les choix du cadrage sont dans `decisions.md`.
 
 ## 5. Critères d'acceptation
 <!-- Format : - [ ] AC-1 : Étant donné …, quand …, alors …

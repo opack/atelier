@@ -21,3 +21,8 @@ Une entrée écrite par l'IA sans accord de l'utilisateur, à tout niveau de sup
 - Contexte : proposé de s'en tenir aux signataires et aux traces pour éviter « Claude » et « GitHub » ; l'utilisateur préfère inclure les auteurs git et exclure ces valeurs.
 - Écarté : signataires et traces seulement, parce que sur un projet d'équipe les auteurs des commits sont justement les noms réels les plus probables.
 - Conséquence : exclusion des noms terminés par `[bot]`, de `GitHub` et de `Claude` ; la lecture de git se fait dans la CLI (ADR 0026).
+
+## 2026-12-10 : TDD oui, manquement bloquant, exception pour un nom demandé explicitement
+- Contexte : questions ouvertes du cadrage, tranchées par l'utilisateur selon les propositions.
+- Écarté : une règle sans exception de demande explicite, parce que l'agent refuserait une demande légitime (licence, crédits) ; un manquement « à discuter », parce qu'un nom publié se retire mal.
+- Conséquence : la commande des noms se construit en TDD ; consignes des agents et site en tranche « TDD : non ».

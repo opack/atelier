@@ -1,4 +1,4 @@
-# 0042. Aucun nom de personne réelle dans ce que l'agent écrit au projet, hors traces de validation et logins de dépôt
+# 0042. Aucun nom de personne réelle dans ce que l'agent écrit au projet, hors traces de validation, logins de dépôt et demande explicite
 
 - Date :
 - Chantiers d'origine : FEAT-115
@@ -22,6 +22,7 @@ L'agent ne doit jamais écrire le nom d'une personne réelle dans le code, les t
 Seules exceptions :
 - les traces de validation des documents de chantier (signataire d'une spec, « acceptée par », « validée par ») : elles disent qui a décidé ;
 - un login de dépôt employé comme identifiant technique (préfixe de branche, propriétaire d'une marketplace, champ `author`, chemin d'une URL).
+- un nom que l'utilisateur demande explicitement d'écrire à un endroit précis (licence, crédits) : à cet endroit seulement.
 
 ## Alternatives rejetées
 <!-- Au moins deux options écartées, dont le statu quo, chacune avec sa raison.
