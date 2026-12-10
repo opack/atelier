@@ -66,6 +66,6 @@ Revues de tranche : tranche 1, aucun point ; tranche 2, aucun point (OD2 vérifi
 | RD3. L'en-tête de lib/overview.mjs ne cite pas les suites | corrigé (b8be929) |
 | RD4. Rejustification incomplète du commentaire de buildWorkItemIndex | corrigé (bf642e3) |
 
-- Verdict :
-- Validé par :
-- Date :
+- Verdict : accepté
+- Validé par : Didier
+- Date : 2026-12-10

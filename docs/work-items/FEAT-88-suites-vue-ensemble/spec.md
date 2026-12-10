@@ -2,7 +2,7 @@
 id: FEAT-88
 type: FEAT
 title: Suites des bilans dans la vue d'ensemble
-status: signed
+status: done
 tdd: yes
 supervision: full
 branch: feat/FEAT-88-suites-vue-ensemble
@@ -17,6 +17,7 @@ slice: chantier
 slice_base: f130c06dde16c3fdbaa95d2e6653d24edd90a3e8
 last_slice: 4
 reviewed_commit: df9cfe190e1602d8e42ca65e8283a0a56b0a5594
+done_at: 2026-12-10
 ---
 
 # FEAT-88 Suites des bilans dans la vue d'ensemble
