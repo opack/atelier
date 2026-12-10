@@ -112,15 +112,18 @@ export function commandBranches(argumentList) {
 function deleteBranches(projectRoot, result, options) {
   const { targets, refused } = deletionTargets(result.branches, options.names)
   const outcomes = new Map()
+  const commits = new Map()
   if (refused.length === 0) {
     for (const judgment of targets) {
+      const commit = spawnSync('git', ['rev-parse', '--verify', '--quiet', '--short', `refs/heads/${judgment.name}`], { cwd: projectRoot, encoding: 'utf8' }).stdout?.trim()
       const run = spawnSync('git', ['branch', deletionFlag(judgment), '--', judgment.name], { cwd: projectRoot, encoding: 'utf8' })
       outcomes.set(judgment.name, run.status === 0
         ? { deleted: true, error: null }
         : { deleted: false, error: gitErrorLine(run.stderr) || `git a échoué (code ${run.status})` })
+      if (run.status === 0 && commit) commits.set(judgment.name, commit)
     }
   }
   const final = deletionResult(result, outcomes, refused)
-  console.log(options.json ? JSON.stringify(final, null, 2) : formatDeletion(final))
-  if (refused.length > 0 || [...outcomes.values()].some(({ deleted }) => !deleted)) process.exit(1)
+  console.log(options.json ? JSON.stringify(final, null, 2) : formatDeletion(final, commits))
+  if (refused.length > 0 || [...outcomes.values()].some(({ deleted }) => !deleted)) process.exitCode = 1
 }

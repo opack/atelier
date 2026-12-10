@@ -220,8 +220,14 @@ const VERDICT_LABELS = { deletable: 'supprimable', manual: 'supprimable à la ma
 // ---------- Deletion (`atelier branches --delete`) ----------
 
 // `git branch` flag of a deletion: `-d` (git checks the merge itself) for a branch without work item
-// whose last commit is in the reference branch, `-D` for the others (delivered, or deletable by hand).
-export const deletionFlag = (judgment) => (judgment.reason === 'no-work-item-contained' ? '-d' : '-D')
+// whose last commit is in the reference branch, `-D` only for rules 6 and 10 (deletable by hand, or
+// delivered). Closed table: any other reason throws, so that no new reason gets `-D` by default.
+const DELETION_FLAGS = { 'no-work-item-contained': '-d', delivered: '-D', 'work-item-abandoned': '-D' }
+export function deletionFlag(judgment) {
+  const flag = DELETION_FLAGS[judgment.reason]
+  if (!flag) throw new Error(`Raison de suppression inconnue : ${judgment.reason}`)
+  return flag
+}
 
 // First line of the error printed by git, without its `error: ` prefix.
 export const gitErrorLine = (stderr) => (stderr ?? '').split(/\r?\n/)[0].replace(/^error: /, '').trim()
@@ -233,11 +239,13 @@ export function deletionResult(result, outcomes, refused) {
   return { ...result, branches, refused }
 }
 
-// Text output of `--delete`: one line per deleted branch, per branch git refused, per refused name.
-export function formatDeletion(result) {
+// Text output of `--delete`: one line per deleted branch (with the commit it pointed to, to restore
+// it by `git branch <name> <commit>`), per branch git refused, per refused name.
+// commits: Map name → short hash of the deleted branch.
+export function formatDeletion(result, commits = new Map()) {
   const lines = []
   for (const { name, deleted, error } of result.branches) {
-    if (deleted) lines.push(`supprimée : ${name}`)
+    if (deleted) lines.push(commits.has(name) ? `supprimée : ${name} (était ${commits.get(name)})` : `supprimée : ${name}`)
     else if (error) lines.push(`non supprimée : ${name} : ${error}`)
   }
   for (const { name, text } of result.refused) lines.push(`refusée : ${name} : ${text}`)
