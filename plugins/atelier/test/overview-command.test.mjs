@@ -6,7 +6,7 @@ import { commitAll, overviewOf, overviewWorld, run } from './helpers-overview.mj
 // `atelier overview --json`: the model of the overview (FEAT-87 slice 1), computed on a real
 // repository. The keys and the codes are the contract (ADR 0024).
 
-const TOP_LEVEL_KEYS = ['generatedAt', 'mode', 'ready', 'referenceBranch', 'relations', 'schemaVersion', 'unavailable', 'workItems']
+const TOP_LEVEL_KEYS = ['generatedAt', 'mode', 'problems', 'ready', 'referenceBranch', 'relations', 'schemaVersion', 'unavailable', 'workItems']
 const WORK_ITEM_KEYS = ['awaitingDelivery', 'branch', 'closed', 'createdAt', 'dependsOn', 'id', 'location', 'origin', 'parent', 'replaces', 'slice', 'status', 'step', 'title', 'type']
 
 // `atelier list --all --json`, parsed (exit code 0 checked).
