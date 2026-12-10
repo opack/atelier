@@ -54,3 +54,9 @@ Une décision qui s'impose aux chantiers suivants (portée projet) devient un AD
 - Contexte : `docs-test-labels.test.mjs` se contente du mot « compagnon » sur la ligne qui parle d'étiquette, ne vérifie pas que le critère figure dans le lien, et ne couvre ni le site ni overfit-checker.
 - Écarté : rouvrir les tests, parce que les consignes sont relues à la revue et que le risque est un retour en arrière futur, pas un défaut présent.
 - Conséquence : les consignes et le site se vérifient à la revue de la tranche.
+
+## 2026-12-10 : un changement de format lu par atelier est une rupture détectée et annoncée
+- Contexte : tranche 3, l'ADR 0011 cesse de valoir avec Envo ; des fichiers relus par atelier (registre, configuration et documents du compagnon, chantiers clos) vivent désormais hors de ce dépôt.
+- Écarté : la migration outillée (recommandée par le planner), parce qu'une migration testée par changement de format coûte à chaque chantier pour un seul utilisateur qui peut corriger à la main ; la double lecture avec dépréciation, parce qu'elle double lectures et tests pour des utilisateurs qui n'existent pas encore.
+- Conséquence : jamais de lecture silencieuse d'un ancien format, rupture annoncée au bilan et sur le site avec la correction à la main, version mineure au moins ; réexamen dès qu'atelier sert un autre utilisateur que son auteur.
+- Portée : projet, ADR 0037
