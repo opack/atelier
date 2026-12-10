@@ -2,7 +2,7 @@
 id: FEAT-98
 type: FEAT
 title: Contrôles réduits en fin de tour
-status: signed
+status: done
 tdd: yes
 supervision: full
 branch: feat/FEAT-98-controles-reduits-fin-de-tour
@@ -16,6 +16,7 @@ slice: chantier
 slice_base: e726eac27f1b9a024a06dc3c590855c4e221fa58
 last_slice: 6
 reviewed_commit: 4bff5122cd01ff83f42005c7d4ef49b800420e38
+done_at: 2026-12-10
 ---
 
 # FEAT-98 Contrôles réduits en fin de tour

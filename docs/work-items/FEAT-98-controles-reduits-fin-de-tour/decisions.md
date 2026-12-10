@@ -89,4 +89,4 @@
 - AD2 : le titre nomme les deux sources d'un vert complet (atelier, agent à l'identique). Écarté : scinder en deux ADR, contraire au choix d'EPIC-97 d'un seul ADR.
 - AD3 : la puce 2 pose la propriété d'un vert complet au lieu de la liste des commandes, passée dans le Contexte ; la puce 1 dit « doit lancer ». La conséquence « le site explique… » est retirée (livrable, pas conséquence).
 
-## 2026-12-10 : ADR 0027 acceptée par Claude
+## 2026-12-10 : ADR 0027 acceptée par Opack
