@@ -79,4 +79,4 @@
 - AD3 : conséquence négative ajoutée : la sortie réelle du binaire n'est plus vérifiée que par les tests du lanceur pour les commandes qui tournent dans le processus.
 - AD4 : le besoin d'un processus séparé est défini (boucle d'événements à garder libre, signal, environnement impossible à porter dans le processus, bout en bout d'un hook).
 
-## 2026-12-10 : ADR 0033 acceptée par Claude
+## 2026-12-10 : ADR 0033 acceptée par Didier
