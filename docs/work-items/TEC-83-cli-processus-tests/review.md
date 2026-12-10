@@ -117,3 +117,18 @@ Traitement d'un point, la cellule commence par l'un de ces mots-clés : corrigé
 | RD15. AC-5 (CI verte sous Linux et Windows) non prouvé | docs/work-items/TEC-83-cli-processus-tests/spec.md | corrigé (PR #82 ouverte en brouillon, CI verte sur b8feb60, run 48532039834 : Node 22 et 24, Linux et les 4 lots Windows) |
 
 - Idées (sans traitement) : l'en-tête de `checks-reduced.test.mjs` parle encore de bout en bout pour `atelier checks`, qui tourne dans le processus ; `environmentChanges` n'a pas de test direct ; ordre des noms importés dans `list-open` et `checks-reduced`.
+
+## Revue 1 : chantier : 2026-12-10
+- Commit revu : ea28601 (fusion de main db214d1, FEAT-77, sans conflit)
+- Base : db214d1 (origin/main, merge-base)
+- Relecteur : opus / high (recommandé) ; 1 588 tests sur 1 588 en local ; mesure : 423 `node`, dont 328 pour les fichiers de la base fa25470 (AC-3 amendé tenu), 95 pour les fichiers ajoutés depuis (2 de plus que la tranche 3 : les deux fichiers de FEAT-77) ; inventaire AC-4 conforme ; ADR 0033 cohérent avec le code, à accepter avant la clôture
+
+### Bloquant
+| Point | Fichier | Traitement |
+|---|---|---|
+| RB1. CI rouge sur ea28601 : le commit racine de la branche orpheline du test TEC-95 AC-1 peut avoir le même hash que celui du dépôt modèle, maintenant que la CLI tourne dans le processus (moins d'une seconde entre les deux) | plugins/atelier/test/new-tests-command.test.mjs:156 | test ajouté (56f346a) : sujet `chore: orphan init`, assertion inchangée ; tests rouverts et regelés (accord Didier) |
+
+### À discuter
+| Point | Fichier | Traitement |
+|---|---|---|
+| RD16. L'en-tête de `checks-reduced.test.mjs` parle encore de bout en bout pour `atelier checks`, qui tourne dans le processus | plugins/atelier/test/checks-reduced.test.mjs:8 | corrigé (56f346a) : en-tête réécrit, dans la même réouverture (accord Didier) |
