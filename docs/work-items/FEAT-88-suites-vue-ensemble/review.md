@@ -58,3 +58,22 @@ Idées (sans traitement exigé) : le chemin « autre branche locale » (`refs/he
 - Bilan de la revue : aucun point ; AC-5, AC-6, AC-8 conformes, tests figés intacts (aucun changement depuis 531c398), 86 tests ciblés verts, `atelier checks` vert (1441/1441). Échappement relu ligne à ligne : toute donnée des suites passe par `escapeHtml` (ligne, citeurs, titre, raison via `textOf` sur `Object.hasOwn`), aucune dans un attribut ; modèle embarqué par `embedJson`. Idée de la revue 1 de la tranche 1 réglée (`followUps` dans `SECTIONS`).
 
 Idées (sans traitement exigé) : le test OD4 (tag `main` homonyme) est un test de garde, vert dès la tranche 2, malgré le sujet « add failing tests » de 531c398 ; une suite `in-progress` sans citeur s'afficherait sans sous-liste, cas que le contrat ne produit pas.
+
+## Revue 1 : tranche 4 : 2026-12-10
+- Commit revu : 27c3407
+- Base : eff46f2 (slice_base)
+
+### Bloquant
+| Point | Fichier | Traitement |
+|---|---|---|
+| Aucun | | |
+
+### À discuter
+| Point | Fichier | Traitement |
+|---|---|---|
+| RD1. Prénom de l'utilisateur dans decisions.md | `docs/work-items/FEAT-88-suites-vue-ensemble/decisions.md:82` | écarté : une trace de qui a décidé est voulue dans les documents de chantier ; seuls le code et les tests ne doivent citer personne |
+| RD2. Le démarrage rapide omet les suites ouvertes dans la description de la vue d'ensemble | `site/guide/demarrage-rapide.md:46` | corrigé (331a6ef) |
+
+- Bilan de la revue : fusion de main 9153deb sans conflit (remerge-diff vide) ; skill et site exacts par rapport au code (`lib/overview.mjs`, `lib/cli/overview.mjs`, `lib/overview-page.mjs`), vouvoiement respecté, version 0.28.0 (FEAT-77 aussi en 0.28.0 : le second fusionné remonte en 0.29.0), mesure de durée consignée dans decisions.md pour le bilan (AC-10).
+
+Idées (sans traitement exigé) : la ligne `atelier overview` de `commandes.md` pourrait nommer la section « Suites ouvertes » et la référence `<ID>/Fn`.
