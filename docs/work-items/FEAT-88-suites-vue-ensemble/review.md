@@ -40,3 +40,21 @@ Idées (sans traitement exigé) : en tranche 3, la page cessera d'afficher « Se
 - Bilan de la revue : aucun point ; AC-1, 2, 3, 4, 6, 7, 9, 10 conformes, tests figés intacts (aucun changement depuis 938877e), `npm test` 1431/1431 verts. OD2 vérifié : un seul appel à `overviewModel` (`lib/cli/overview.mjs`), qui passe toujours `reports` (référence = branche courante par `HEAD`, branche distante par `refs/remotes/…`, sans référence sans lecture, compagnon dans le dépôt des documents). `refs` dédoublonné sans effet sur ses appelants (`readyOfIndex` en fait un `Set`).
 
 Idées (sans traitement exigé) : le chemin « autre branche locale » (`refs/heads/…`) n'est pas encore testé : c'est OD4, déjà prévu aux tests de la tranche 3.
+
+## Revue 1 : tranche 3 : 2026-12-10
+- Commit revu : 7e8e781
+- Base : 4c335bb (slice_base)
+
+### Bloquant
+| Point | Fichier | Traitement |
+|---|---|---|
+| Aucun | | |
+
+### À discuter
+| Point | Fichier | Traitement |
+|---|---|---|
+| Aucun | | |
+
+- Bilan de la revue : aucun point ; AC-5, AC-6, AC-8 conformes, tests figés intacts (aucun changement depuis 531c398), 86 tests ciblés verts, `atelier checks` vert (1441/1441). Échappement relu ligne à ligne : toute donnée des suites passe par `escapeHtml` (ligne, citeurs, titre, raison via `textOf` sur `Object.hasOwn`), aucune dans un attribut ; modèle embarqué par `embedJson`. Idée de la revue 1 de la tranche 1 réglée (`followUps` dans `SECTIONS`).
+
+Idées (sans traitement exigé) : le test OD4 (tag `main` homonyme) est un test de garde, vert dès la tranche 2, malgré le sujet « add failing tests » de 531c398 ; une suite `in-progress` sans citeur s'afficherait sans sous-liste, cas que le contrat ne produit pas.
