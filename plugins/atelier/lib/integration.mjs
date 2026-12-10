@@ -2,7 +2,8 @@
 // the base of a work item, i.e. the branch its work starts from and is reviewed against.
 // Pure functions: no access to the disk, git or the environment.
 
-import { headerOf, parseRelations } from './relations.mjs'
+import { DEFAULT_REMOTE } from './remote.mjs'
+import { CLOSED_STATUSES, headerOf, parseRelations } from './relations.mjs'
 
 // ---------- Integration branch ----------
 
@@ -95,10 +96,10 @@ export function workItemBase(index, parentId, defaultBranch) {
 }
 
 // Action to take when the integration branch `branch` is unavailable (`reason`: 'missing' | 'diverged').
-export function integrationAction(branch, reason) {
+export function integrationAction(branch, reason, remoteName) {
   switch (reason) {
     case 'diverged':
-      return `synchronise-la par une fusion, jamais un rebase (sur elle : git merge --no-edit origin/${branch}, puis git push)`
+      return `synchronise-la par une fusion, jamais un rebase (sur elle : git merge --no-edit ${remoteName}/${branch}, puis git push)`
     case 'missing':
       return 'récupère-la (git fetch) ou pousse-la'
     default:
@@ -110,7 +111,7 @@ export function integrationAction(branch, reason) {
 // branch and its remote-tracking branch (`local`, `remote`: whether each exists; `localInRemote`,
 // `remoteInLocal`: whether one contains the other). The more advanced one when one contains the
 // other; never the default branch. Returns { ref: 'local' | 'remote' } or { error, reason: 'missing' | 'diverged' }.
-export function integrationRefChoice({ branch, local, remote, localInRemote = false, remoteInLocal = false }) {
+export function integrationRefChoice({ branch, local, remote, localInRemote = false, remoteInLocal = false, remoteName = DEFAULT_REMOTE }) {
   if (!local && !remote) {
     return { reason: 'missing', error: `la branche d’intégration ${branch} est introuvable, ni locale ni distante : ${integrationAction(branch, 'missing')}.` }
   }
@@ -120,7 +121,7 @@ export function integrationRefChoice({ branch, local, remote, localInRemote = fa
   if (!remote || remoteInLocal) {
     return { ref: 'local' }
   }
-  return { reason: 'diverged', error: `la branche d’intégration ${branch} et sa branche distante ont divergé : ${integrationAction(branch, 'diverged')} avant de continuer.` }
+  return { reason: 'diverged', error: `la branche d’intégration ${branch} et sa branche distante ont divergé : ${integrationAction(branch, 'diverged', remoteName)} avant de continuer.` }
 }
 
 // Dependencies among `ids` that are not in the current tree and are `done` only in the integration
@@ -140,4 +141,36 @@ export function integrationDeliveries(index, ids, defaultBranch = null) {
     }
   }
   return deliveries
+}
+
+// Open EPICs with an integration branch, read from every branch of the index: [{ id, branch }] by id.
+// An EPIC is open when the version of its integration branch is neither done nor abandoned: the version
+// on `chosenRefOf(branch)` (short ref the rule chose, null when none; the tree's when it is `currentBranch`), else the most recent version found
+// on a branch of that name (local or remote-tracking), else the one of `currentBranch` or of the tree. The version kept must declare the integration branch.
+export function openIntegrationEpics(index, { currentBranch, chosenRefOf }) {
+  const epics = []
+  for (const entry of index.values()) {
+    const declared = [entry.here, ...entry.branches.map((version) => version.data)].filter((data) => hasIntegrationBranch(data))
+    if (declared.length === 0 || !entry.directory) continue
+    const branch = integrationBranchName(entry.directory)
+    const chosen = chosenRefOf(branch)
+    const named = entry.branches.filter((version) => version.branch === branch || version.branch.endsWith(`/${branch}`))
+    const found = named.find((version) => version.branch === chosen)
+      ?? [...named].sort((a, b) => (b.date ?? 0) - (a.date ?? 0))[0]
+    // The index leaves out the current branch: when the rule chose it, its version is the one of the tree.
+    const chosenHere = chosen && chosen === currentBranch ? entry.here : null
+    const data = chosenHere ?? found?.data ?? (branch === currentBranch ? entry.here : null) ?? headerOf(entry)
+    if (!hasIntegrationBranch(data)) continue
+    if (!CLOSED_STATUSES.includes(data?.status || 'draft')) {
+      epics.push({ id: entry.id, branch })
+    }
+  }
+  return epics.sort((a, b) => a.id.localeCompare(b.id))
+}
+
+// Message when HEAD has no common ancestor with the base `ref` (`shallow`: a shallow clone, whose history
+// may only be incomplete).
+export function mergeBaseMissingMessage(ref, shallow = false) {
+  const advice = shallow ? ' Le clone est superficiel : « git fetch --unshallow » récupère l’historique complet.' : ''
+  return `HEAD n’a aucun ancêtre commun avec la base ${ref} : elle ne peut pas servir de base.${advice}`
 }

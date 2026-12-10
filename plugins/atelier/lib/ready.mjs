@@ -164,7 +164,7 @@ export function configWarningMessage(warning) {
 
 const wipLine = ({ limit, count, reached }) => (limit === null ? null : `Travaux en cours : ${count} / ${limit}${reached ? ' (limite atteinte)' : ''}`)
 
-function causeLine(cause) {
+function causeLine(cause, remotes) {
   switch (cause.cause) {
     case 'abandoned':
       return `${cause.dependency} : abandonnée`
@@ -185,7 +185,7 @@ function causeLine(cause) {
     case 'base-unavailable':
       switch (cause.reason) {
         case 'diverged':
-          return `base indisponible : la branche d’intégration ${cause.branch} a divergé de sa branche distante ; ${integrationAction(cause.branch, 'diverged')}`
+          return `base indisponible : la branche d’intégration ${cause.branch} a divergé de sa branche distante ; ${integrationAction(cause.branch, 'diverged', remotes[cause.branch])}`
         case 'missing':
           return `base indisponible : la branche d’intégration ${cause.branch} est introuvable ; ${integrationAction(cause.branch, 'missing')}`
         default:
@@ -198,16 +198,17 @@ function causeLine(cause) {
 
 // Lines of each section: the work items in the columns of `atelier list` (one formatting for all, so
 // the columns line up across sections), then the causes under each.
-function sectionsLines(...sections) {
+function sectionsLines(sections, remotes) {
   const items = sections.flat()
   const rows = formatList(items.map((item) => ({ ...item, stepLabel: NOT_STARTED_LABELS[item.step], parent: item.parent.join(', ') }))).split('\n')
   let position = 0
-  return sections.map((section) => section.flatMap((item) => [rows[position++], ...(item.causes ?? []).map((cause) => `  ${causeLine(cause)}`)]))
+  return sections.map((section) => section.flatMap((item) => [rows[position++], ...(item.causes ?? []).map((cause) => `  ${causeLine(cause, remotes)}`)]))
 }
 
 // Text of the report: the work in progress (when a limit is declared), then the ready and the
 // blocked work items; an empty section takes one line, no work item not started takes one line.
-export function formatReady({ ready, blocked, wip, warnings = [] }) {
+// `remotes`: remote read for each integration branch (branch → remote), for the action of a diverged one.
+export function formatReady({ ready, blocked, wip, warnings = [] }, remotes = {}) {
   const sections = []
   const line = wipLine(wip)
   if (line) {
@@ -218,7 +219,7 @@ export function formatReady({ ready, blocked, wip, warnings = [] }) {
     const unjudged = warnings.some((warning) => warning.code === 'no-reference-branch')
     sections.push([unjudged ? 'Aucun chantier jugé : branche de référence introuvable.' : 'Aucun chantier non commencé.'])
   } else {
-    const [readyLines, blockedLines] = sectionsLines(ready, blocked)
+    const [readyLines, blockedLines] = sectionsLines([ready, blocked], remotes)
     sections.push(ready.length ? ['Prêts', ...readyLines] : ['Prêts : aucun'])
     sections.push(blocked.length ? ['Bloqués', ...blockedLines] : ['Bloqués : aucun'])
   }
