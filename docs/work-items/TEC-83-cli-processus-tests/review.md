@@ -1,0 +1,28 @@
+# Revue : TEC-83 CLI dans le processus des tests
+
+<!-- Écrit par /atelier:review : une section par revue (passage du reviewer), la plus récente en dernier.
+Portée : « tranche N » (diff de la tranche), « chantier » (revue transversale après la dernière tranche), ou rien pour un chantier à tranche unique. Les revues d'une même portée sont numérotées (`## Revue 1 : tranche 1 : …`, `## Revue 2 : tranche 1 : …`) ; une revue 2 ou suivante (relance) ajoute sous la base une ligne `- Corrections depuis la revue <n> : <commits>`.
+Points : RB1, RB2… (bloquants) et RD1, RD2… (à discuter), numérotés en continu sur tout le chantier ; prochains numéros par `atelier review-ids`. Cellule « Point » : `RB2. Intitulé` ; un point encore ouvert repris dans une revue suivante : `RB2 (repris). Intitulé` ; un point qui change de gravité : `RB4 (ex-RD3). Intitulé`. Aucun point : `Aucun`.
+Traitement d'un point, la cellule commence par l'un de ces mots-clés : corrigé (commit), test ajouté, spec amendée, exception acceptée (par qui, pourquoi), écarté (pourquoi), reporté (autre chantier, suite `Fn` de la section « Suites » du bilan, ou `reporté (tranche N)`), requalifié (`requalifié (RB4)`), sans objet. Une cellule vide ou sans mot-clé laisse le point ouvert : `atelier set-reviewed` et `atelier close-check` refusent alors. -->
+
+## Revue 1 : tranche 1 : 2026-12-10
+- Commit revu : f9fccd5
+- Base : 802bfb0 (merge-base avec origin/main)
+- Relecteur : opus / high (recommandé)
+
+### Bloquant
+| Point | Fichier | Traitement |
+|---|---|---|
+| Aucun | | |
+
+### À discuter
+| Point | Fichier | Traitement |
+|---|---|---|
+| RD1. Trois commits portent l'identifiant d'EPIC-55 (f2248d3, 00de7eb, 562ae02) | historique | exception acceptée (Didier, 2026-12-10) : amendement du parent fait volontairement sur cette branche, format respecté, réécrire l'historique n'apporte rien ; couvre aussi c5f773b, qui met à jour la ligne de risque du lot 7 du plan d'EPIC-55 (41 `catch`, 5 commandes refusées) |
+| RD2. Aucun test pour une exception levée après une sortie simulée | plugins/atelier/test/helpers-cli.mjs:96 | test ajouté (4a906f1) : le comportement était déjà en place, le test le protège |
+| RD3. Le refus renvoie à `atelierBinaryRun`, qui ne transmet pas l'entrée standard | plugins/atelier/test/helpers-cli.mjs:38 | test ajouté (4a906f1) : le refus d'une commande qui lit l'entrée standard renvoie vers `hookIn`, celui d'une commande asynchrone vers `atelierBinaryRun` (harnais corrigé dans le même commit, tests rouverts) |
+| RD4. Le message d'une valeur levée qui n'est pas une `Error` diffère du binaire | plugins/atelier/test/helpers-cli.mjs:100 | test ajouté (4a906f1) : `util.format`, comme `console.error` dans `bin/atelier` |
+| RD5. `atelierBinaryRun` avec `env` sans test | plugins/atelier/test/helpers-cli.mjs:142 | reporté (tranche 3) : au premier usage d'`env` par le binaire (accord Didier) |
+| RD6. Fichier de tests à 397 lignes, `import` au milieu | plugins/atelier/test/helpers-cli.test.mjs:305 | test ajouté (4a906f1) : scission vers `helpers-cli-isolation.test.mjs`, `import` en tête, deux lignes reformatées |
+
+- Bilan de la revue : aucun bloquant ; tests rouverts une fois pour RD2, RD3, RD4 et RD6 (753be1f), regelés à 4a906f1 (168a46c) ; suite 1 436/1 436.
