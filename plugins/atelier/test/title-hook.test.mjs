@@ -256,3 +256,87 @@ describe('title hook: declaration', () => {
     ])
   })
 })
+
+// The fixed sentence a Project session receives as context, with the expected title.
+const projectContext = (title) => `Titre attendu de cette conversation selon atelier : ${title}. À appliquer si un outil permet de renommer la conversation et que l'utilisateur ne l'a pas nommée lui-même.`
+
+// The context line a run gives in a Project session; fails when it gives none, or a session title too.
+function injectedContext(run, label) {
+  const output = answer(run, label)
+  assert.equal(output.hookSpecificOutput?.hookEventName, 'UserPromptSubmit', label)
+  assert.equal(output.hookSpecificOutput?.sessionTitle, undefined, `${label} : sessionTitle inattendu`)
+  assert.equal(typeof output.hookSpecificOutput?.additionalContext, 'string', `${label} : aucun additionalContext`)
+  return output.hookSpecificOutput.additionalContext
+}
+
+// The warning a run gives; fails when it gives none, or touches the title.
+function warning(run, label) {
+  const output = answer(run, label)
+  assert.equal(output.hookSpecificOutput, undefined, `${label} : le titre est touché`)
+  assert.equal(typeof output.systemMessage, 'string', `${label} : aucun systemMessage`)
+  return output.systemMessage
+}
+
+describe('title hook: Project session', () => {
+  const project = { entrypoint: 'remote_projects' }
+
+  it('rend la phrase fixe en additionalContext, puis rien tant que le titre attendu ne change pas [FEAT-107 AC-11]', () => {
+    const { directory } = atSliceTwo()
+    assert.equal(injectedContext(hookTitle(directory, promptInput(directory, 's1'), project), 'premier prompt'), projectContext(EXPECTED))
+    assertSilent(hookTitle(directory, promptInput(directory, 's1'), project), 'même titre attendu')
+    const changed = hookTitle(directory, promptInput(directory, 's1'), { ...project, option: '{id} {step}' })
+    assert.equal(injectedContext(changed, 'titre attendu changé'), projectContext('FEAT-20 tests'))
+    assertSilent(hookTitle(directory, promptInput(directory, 's1'), { ...project, option: '{id} {step}' }), 'nouveau titre déjà donné')
+  })
+
+  it('ne tient pas compte du titre courant de la session, et chaque session reçoit le sien [FEAT-107 AC-11]', () => {
+    const { directory } = atSliceTwo()
+    assert.equal(injectedContext(hookTitle(directory, promptInput(directory, 's1', 'Mon titre'), project), 's1'), projectContext(EXPECTED))
+    assertSilent(hookTitle(directory, promptInput(directory, 's1', 'Autre titre'), project), 's1 renommée, titre attendu inchangé')
+    assert.equal(injectedContext(hookTitle(directory, promptInput(directory, 's2'), project), 's2'), projectContext(EXPECTED))
+  })
+})
+
+describe('title hook: invalid format', () => {
+  it('prévient par un systemMessage qui nomme le problème, une seule fois par session [FEAT-107 AC-14]', () => {
+    const { directory } = atSliceTwo()
+    const option = '{id} {etape}'
+    assert.match(warning(hookTitle(directory, promptInput(directory, 's1'), { option }), 'premier prompt'), /etape/)
+    assertSilent(hookTitle(directory, promptInput(directory, 's1'), { option }), 'second prompt')
+    assert.match(warning(hookTitle(directory, promptInput(directory, 's2'), { option }), 'autre session'), /etape/)
+  })
+
+  it('prévient aussi une session de Projet, une seule fois [FEAT-107 AC-14]', () => {
+    const { directory } = atSliceTwo()
+    const options = { option: '{?[E{epic}] {id}', entrypoint: 'remote_projects' }
+    assert.match(warning(hookTitle(directory, promptInput(directory, 's1'), options), 'premier prompt'), /\b1\b/)
+    assertSilent(hookTitle(directory, promptInput(directory, 's1'), options), 'second prompt')
+  })
+
+  it('après l’avertissement, un format corrigé écrit le titre [FEAT-107 AC-14]', () => {
+    const { directory } = atSliceTwo()
+    warning(hookTitle(directory, promptInput(directory, 's1'), { option: '{id} {etape}' }), 'format invalide')
+    assert.equal(writtenTitle(hookTitle(directory, promptInput(directory, 's1')), 'format corrigé'), EXPECTED)
+  })
+
+  it('un format devenu invalide laisse le titre écrit et garde la protection d’un titre donné à la main [FEAT-107 AC-14]', () => {
+    const { directory } = atSliceTwo()
+    writtenTitle(hookTitle(directory, promptInput(directory, 's1')), 'premier titre')
+    warning(hookTitle(directory, promptInput(directory, 's1', EXPECTED), { option: '{id}}' }), 'format invalide')
+    assertSilent(hookTitle(directory, promptInput(directory, 's1', EXPECTED)), 'format corrigé, titre inchangé')
+    assertSilent(hookTitle(directory, promptInput(directory, 's1', 'Mon titre'), { option: '{id} {step}' }), 'renommé à la main')
+  })
+})
+
+describe('title hook: after an unreadable state', () => {
+  it('le prompt suivant écrit de nouveau le titre [FEAT-107 AC-15]', () => {
+    const { directory } = atSliceTwo()
+    const local = join(directory, '.atelier')
+    const before = entriesOf(local)
+    writtenTitle(hookTitle(directory, promptInput(directory, 's1')))
+    const added = entriesOf(local).filter((name) => !before.includes(name))
+    for (const name of added) writeFileSync(join(local, name), '{ pas du json')
+    assertSilent(hookTitle(directory, promptInput(directory, 's1', EXPECTED)), 'état illisible')
+    assert.equal(writtenTitle(hookTitle(directory, promptInput(directory, 's1', 'Mon titre')), 'prompt suivant'), EXPECTED)
+  })
+})
