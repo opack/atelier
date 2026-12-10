@@ -5,6 +5,7 @@ import { describe, it } from 'node:test'
 import {
   atelier, atelierRun, git, commit, makeRepository, writeWorkItem, workItemDirectoryOf, pointTo, specData, temporaryDirectory,
 } from './helpers.mjs'
+import { atelierWithEnv, clientRepository, companionRepository, configDirectory, writeRegistry } from './helpers-companion.mjs'
 
 // `atelier use <id>`: { status, output } (stdout and stderr).
 const use = (directory, id) => atelierRun(directory, 'use', id)
@@ -206,5 +207,61 @@ describe('atelier use: identifier case', () => {
     assert.equal(result.status, 0, result.output)
     assert.deepEqual(JSON.parse(pointerOf(directory)), { dev: 'FEAT-1' })
     assert.equal(specData(directory, 'FEAT-1').branch, 'dev')
+  })
+})
+
+// `atelier use <ID> --json` (TEC-96, slice 4): what the skill does with the spec, compared with HEAD
+// (not with the disk: a resumed run, spec already modified, gives the same answer). On stdout:
+//   { id, branch, spec: { path, commit, reason } }
+// `path`: the absolute path of the spec (in the companion in companion mode); `commit`: no (nothing to
+// commit), yes (commit it without asking) or ask (ask the user first); `reason`: unchanged (same as HEAD),
+// branch-only (only `branch:` differs from HEAD), untracked (the spec is not tracked by git),
+// other-lines (other lines than `branch:` differ from HEAD). Warnings stay on stderr.
+describe('atelier use --json: the spec compared with HEAD', () => {
+  const useJson = (directory, id, env = {}) => {
+    const run = atelierWithEnv(directory, env, 'use', id, '--json')
+    assert.equal(run.status, 0, run.output)
+    return JSON.parse(run.stdout)
+  }
+
+  it('seul branch: diffère de HEAD : à commiter sans demander, aussi à la reprise, spec déjà modifiée ; une fois commitée, rien à faire [TEC-96 AC-3]', () => {
+    const directory = repositoryOn('dev', { main: [{ id: 'FEAT-1' }] })
+    const path = join(workItemDirectoryOf(directory, 'FEAT-1'), 'spec.md')
+    const expected = { id: 'FEAT-1', branch: 'dev', spec: { path, commit: 'yes', reason: 'branch-only' } }
+    assert.deepEqual(useJson(directory, 'FEAT-1'), expected)
+    assert.deepEqual(useJson(directory, 'FEAT-1'), expected, 'reprise : spec modifiée, pas commitée')
+    git(directory, 'add', '-A')
+    commit(directory, 'docs(work-items): [FEAT-1] use branch')
+    assert.deepEqual(useJson(directory, 'FEAT-1').spec, { path, commit: 'no', reason: 'unchanged' })
+  })
+
+  it('autres lignes que branch: modifiées et non commitées : demander, que branch: change ou non [TEC-96 AC-3]', () => {
+    const directory = repositoryOn('dev', { main: [{ id: 'FEAT-1' }, { id: 'FEAT-2', relations: { branch: 'dev' } }] })
+    for (const id of ['FEAT-1', 'FEAT-2']) {
+      const path = join(workItemDirectoryOf(directory, id), 'spec.md')
+      writeFileSync(path, `${readFileSync(path, 'utf8')}\nLigne ajoutée hors d’atelier.\n`)
+      assert.deepEqual(useJson(directory, id).spec, { path, commit: 'ask', reason: 'other-lines' }, id)
+    }
+  })
+
+  it('spec non suivie par git : demander [TEC-96 AC-3]', () => {
+    const directory = repositoryOn('dev', { main: [{ id: 'FEAT-1' }] })
+    writeWorkItem(directory, { id: 'FEAT-2' })
+    const path = join(workItemDirectoryOf(directory, 'FEAT-2'), 'spec.md')
+    assert.deepEqual(useJson(directory, 'FEAT-2').spec, { path, commit: 'ask', reason: 'untracked' })
+  })
+
+  it('en compagnon : la spec du compagnon, comparée au HEAD du compagnon, jamais à celui du projet [TEC-96 AC-3]', () => {
+    const configDir = configDirectory()
+    const companion = companionRepository(['FEAT-1'])
+    const project = clientRepository({ origin: 'https://github.com/client/app.git' })
+    writeRegistry(configDir, { 'github.com/client/app': companion })
+    git(project, 'switch', '-q', '-c', 'feature/login')
+    const env = { CLAUDE_CONFIG_DIR: configDir }
+    const path = join(workItemDirectoryOf(companion, 'FEAT-1'), 'spec.md')
+    assert.deepEqual(useJson(project, 'FEAT-1', env).spec, { path, commit: 'yes', reason: 'branch-only' })
+    git(companion, 'add', '-A')
+    commit(companion, 'docs(work-items): [FEAT-1] use branch')
+    assert.deepEqual(useJson(project, 'FEAT-1', env).spec, { path, commit: 'no', reason: 'unchanged' })
   })
 })

@@ -252,3 +252,21 @@ describe('atelier remote: slice 3, advice of the messages (RD19, RD22) and cases
     assert.equal(remoteOf(project, configDir).companion.usable, true)
   })
 })
+
+describe('atelier remote: unknown default branch on the remote chosen for it', () => {
+  it('la branche courante suit un autre remote : le conseil nomme le remote de la branche par défaut (origin), pas celui de la branche courante [TEC-96 AC-2]', () => {
+    const directory = makeRepository('main')
+    addRemote(directory, 'origin')
+    addRemote(directory, 'fork')
+    push(directory, 'fork', 'main')
+    git(directory, 'switch', '-q', '-c', 'feat/FEAT-1-x')
+    git(directory, 'config', 'branch.feat/FEAT-1-x.remote', 'fork')
+    git(directory, 'config', 'branch.feat/FEAT-1-x.merge', 'refs/heads/feat/FEAT-1-x')
+    const { project } = remoteOf(directory)
+    assert.equal(project.remote, 'fork')
+    assert.equal(project.push.reason, 'default-branch-unknown')
+    assert.ok(project.push.message.includes('git fetch origin'), project.push.message)
+    assert.ok(project.push.message.includes('git remote set-head origin --auto'), project.push.message)
+    assert.doesNotMatch(project.push.message, /git fetch fork|set-head fork/)
+  })
+})

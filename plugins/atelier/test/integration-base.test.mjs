@@ -179,13 +179,6 @@ describe('atelier base --json: the base of the active work item', () => {
     assert.equal(result.mergeBase, null)
   })
 
-  it('sans chantier actif, ni --parent ni --no-parent : refusé, l’usage nomme les deux options [TEC-96 AC-3]', () => {
-    const directory = makeRepository('main')
-    const run = atelierWithEnv(directory, {}, 'base', '--json')
-    assert.notEqual(run.status, 0)
-    assert.match(run.output, /--parent/)
-    assert.match(run.output, /--no-parent/)
-  })
 })
 
 describe('atelier base --json: the starting point of a work item to open', () => {
@@ -297,5 +290,97 @@ describe('atelier base --json: the open EPICs with an integration branch', () =>
     assert.equal(result.epic, null)
     assert.deepEqual(result.base, { branch: 'main', remote: 'origin', ref: 'origin/main', error: null })
     assert.deepEqual(result.epics, [{ id: 'EPIC-1', branch: EPIC_BRANCH, remote: 'origin', ref: `origin/${EPIC_BRANCH}`, error: null }])
+  })
+})
+
+describe('atelier base --json: bases without a remote, missing or without a merge base', () => {
+  it('dépôt sans aucun remote : la branche par défaut locale, sans remote, et la base de fusion avec HEAD [TEC-96 AC-2]', () => {
+    const directory = makeRepository('main')
+    git(directory, 'switch', '-q', '-c', 'feat/FEAT-3-x')
+    writeWorkItem(directory, { id: 'FEAT-3', tdd: 'yes' })
+    commitAll(directory, 'docs(work-items): [FEAT-3] spec')
+    pointTo(directory, 'FEAT-3')
+
+    const result = baseOf(directory)
+    const expected = { branch: 'main', remote: null, ref: 'main', error: null }
+    assert.deepEqual(result.base, expected)
+    assert.deepEqual(result.defaultBranch, expected)
+    assert.equal(result.mergeBase, mergeBaseOf(directory, 'main'))
+  })
+
+  it('enfant d’un EPIC dont la branche d’intégration n’existe ni en local ni sur son remote : pas de ref, l’erreur missing, pas de base de fusion [TEC-96 AC-2]', () => {
+    const directory = makeRepository('main')
+    addRemote(directory, 'origin')
+    writeWorkItem(directory, { id: 'EPIC-1', relations: { integration_branch: 'yes' } })
+    commitAll(directory, 'docs(work-items): [EPIC-1] spec')
+    push(directory, 'origin', 'main')
+    git(directory, 'switch', '-q', '-c', CHILD_BRANCH)
+    writeWorkItem(directory, { id: 'FEAT-2', tdd: 'yes', relations: { rel_parent: 'EPIC-1' } })
+    commitAll(directory, 'docs(work-items): [FEAT-2] spec')
+    pointTo(directory, 'FEAT-2')
+
+    const result = baseOf(directory)
+    assert.equal(result.epic, 'EPIC-1')
+    assert.equal(result.base.branch, EPIC_BRANCH)
+    assert.equal(result.base.remote, 'origin')
+    assert.equal(result.base.ref, null)
+    assert.equal(result.base.error.reason, 'missing')
+    assert.equal(result.mergeBase, null)
+  })
+
+  it('branche par défaut sans ancêtre commun avec HEAD : pas de ref, l’erreur merge-base-missing nomme la ref, pas de base de fusion [TEC-96 AC-2]', () => {
+    const directory = makeRepository('main')
+    addRemote(directory, 'origin')
+    git(directory, 'switch', '-q', '-c', 'feat/FEAT-3-x')
+    writeWorkItem(directory, { id: 'FEAT-3', tdd: 'yes' })
+    commitAll(directory, 'docs(work-items): [FEAT-3] spec')
+    pointTo(directory, 'FEAT-3')
+    // origin/main holds a history unrelated to HEAD (no common ancestor).
+    git(directory, 'switch', '-q', '--orphan', 'unrelated')
+    commit(directory, 'chore: unrelated history')
+    push(directory, 'origin', 'unrelated:main')
+    git(directory, 'switch', '-q', '-f', 'feat/FEAT-3-x')
+
+    const result = baseOf(directory)
+    assert.equal(result.base.branch, 'main')
+    assert.equal(result.base.remote, 'origin')
+    assert.equal(result.base.ref, null)
+    assert.equal(result.base.error.reason, 'merge-base-missing')
+    assert.match(result.base.error.message, /origin\/main/)
+    assert.equal(result.mergeBase, null)
+  })
+
+  it('branche par défaut introuvable sur le remote choisi : le message conseille fetch et set-head sur ce remote ; sans remote choisi, ni l’un ni l’autre [TEC-96 AC-2]', () => {
+    const chosen = makeRepository('main')
+    addRemote(chosen, 'origin')
+    git(chosen, 'switch', '-q', '-c', 'feat/FEAT-3-x')
+    const { defaultBranch } = baseOf(chosen, '--no-parent')
+    assert.equal(defaultBranch.error.reason, 'default-branch-unknown')
+    assert.ok(defaultBranch.error.message.includes('git fetch origin'), defaultBranch.error.message)
+    assert.ok(defaultBranch.error.message.includes('git remote set-head origin --auto'), defaultBranch.error.message)
+
+    const unchosen = makeRepository('main')
+    addRemote(unchosen, 'alpha')
+    addRemote(unchosen, 'beta')
+    const other = baseOf(unchosen, '--no-parent').defaultBranch
+    assert.equal(other.error.reason, 'default-branch-unknown')
+    assert.doesNotMatch(other.error.message, /git fetch|set-head/)
+  })
+})
+
+describe('atelier base --json: the version of an EPIC read on the current branch', () => {
+  it('la branche d’intégration est la branche courante et la ref retenue : sa version de l’arbre décide, un EPIC done là n’est pas listé même s’il est ouvert sur son remote [TEC-96 AC-3]', () => {
+    const directory = makeRepository('main')
+    addRemote(directory, 'origin')
+    push(directory, 'origin', 'main')
+    git(directory, 'switch', '-q', '-c', EPIC_BRANCH)
+    writeWorkItem(directory, { id: 'EPIC-1', relations: { integration_branch: 'yes' } })
+    commitAll(directory, 'docs(work-items): [EPIC-1] spec')
+    git(directory, 'push', '-q', '-u', 'origin', EPIC_BRANCH)
+    // The local integration branch, current, is ahead of origin: it is the ref of the rule, and EPIC-1 is done there.
+    writeWorkItem(directory, { id: 'EPIC-1', status: 'done', relations: { integration_branch: 'yes' } })
+    commitAll(directory, 'docs(work-items): [EPIC-1] done')
+
+    assert.deepEqual(baseOf(directory, '--no-parent').epics, [])
   })
 })

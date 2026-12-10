@@ -92,3 +92,21 @@ describe('form of the push (pushPlan)', () => {
     assert.deepEqual(plan({ branch: 'main' }), { args: null, reason: 'default-branch', message: null })
   })
 })
+
+describe('form of the push (pushPlan): unknown default branch', () => {
+  const unknown = (overrides) => pushPlan({ branch: 'feat/FEAT-1-x', remotes: ['origin', 'fork'], remote: 'fork', companion: false, defaultBranch: null, defaultBranchDetail: 'ni origin/HEAD, ni origin/main, ni origin/master', trackedMerge: null, ...overrides })
+
+  it('le conseil nomme le remote de la branche par défaut, pas celui de la branche courante [TEC-96 AC-2]', () => {
+    const { args, reason, message } = unknown({ defaultRemote: 'origin' })
+    assert.equal(args, null)
+    assert.equal(reason, 'default-branch-unknown')
+    assert.ok(message.includes('git fetch origin'), message)
+    assert.ok(message.includes('git remote set-head origin --auto'), message)
+    assert.doesNotMatch(message, /fork/)
+  })
+
+  it('hors compagnon, le remote de la branche par défaut est obligatoire : son absence lève une erreur, null voulant dire « aucun remote choisi » [TEC-96 AC-2]', () => {
+    assert.throws(() => unknown({}))
+    assert.doesNotMatch(unknown({ defaultRemote: null }).message, /git fetch|set-head/)
+  })
+})
