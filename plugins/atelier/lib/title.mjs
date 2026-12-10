@@ -214,10 +214,49 @@ export function shouldWriteTitle({ current, last, expected }) {
   return normalizeTitle(expected) !== shown
 }
 
-// sessions: { [sessionId]: last written title }, in order of writing → the same with `title` written for
+// sessions: { [sessionId]: entry kept for the session }, in order of writing → the same with `entry` kept for
 // `sessionId` (now the most recent), only the most recent REMEMBERED_SESSIONS kept.
-export function rememberTitle(sessions, sessionId, title) {
+export function rememberTitle(sessions, sessionId, entry) {
   const { [sessionId]: _replaced, ...others } = sessions
-  const kept = Object.entries({ ...others, [sessionId]: title }).slice(-REMEMBERED_SESSIONS)
+  const kept = Object.entries({ ...others, [sessionId]: entry }).slice(-REMEMBERED_SESSIONS)
   return Object.fromEntries(kept)
+}
+
+// ---------- Hook answer ----------
+
+// The session of a Project ignores `sessionTitle`: its title goes through the context of the prompt.
+const PROJECT_ENTRYPOINT = 'remote_projects'
+
+const projectContext = (title) =>
+  `Titre attendu de cette conversation selon atelier : ${title}. À appliquer si un outil permet de renommer la conversation et que l'utilisateur ne l'a pas nommée lui-même.`
+
+const formatWarning = (problem) =>
+  `Format du titre de session invalide, aucun titre n'est écrit : ${problem} Corrigez l'option session_title_format (/plugin configure atelier).`
+
+const SILENT = Object.freeze({ output: null, entry: null })
+
+// The decision of the title hook for one prompt: { output, entry }. `output` is the JSON the hook prints
+// (null for silence); `entry` is what the session keeps from now on ({ title, warned }): a non-null entry is
+// to be written, even with a null output (silence). `entry` in the input is the one kept before (undefined
+// for a session never answered); `expected` is the title to give (null when the format is invalid, with its
+// message in `problem`). A valid format clears the warning flag: one warning per episode of error.
+export function titleHookAnswer({ entrypoint, current, entry, expected, problem }) {
+  if (problem) {
+    if (entry?.warned) return SILENT
+    // A warned session keeps the title atelier wrote, so a title given by hand stays protected.
+    return { output: { systemMessage: formatWarning(problem) }, entry: { ...entry, warned: true } }
+  }
+  const answer = validFormatAnswer({ entrypoint, current, entry, expected })
+  if (answer.output === null && entry?.warned) return { output: null, entry: entry.title === undefined ? {} : { title: entry.title } }
+  return answer
+}
+
+function validFormatAnswer({ entrypoint, current, entry, expected }) {
+  if (!expected) return SILENT
+  if (entrypoint === PROJECT_ENTRYPOINT) {
+    if (entry?.title !== undefined && normalizeTitle(entry.title) === normalizeTitle(expected)) return SILENT
+    return { output: { hookSpecificOutput: { hookEventName: 'UserPromptSubmit', additionalContext: projectContext(expected) } }, entry: { title: expected } }
+  }
+  if (!shouldWriteTitle({ current, last: entry?.title, expected })) return SILENT
+  return { output: { hookSpecificOutput: { hookEventName: 'UserPromptSubmit', sessionTitle: expected } }, entry: { title: expected } }
 }

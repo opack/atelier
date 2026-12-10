@@ -1,21 +1,20 @@
-// hook-title: the `UserPromptSubmit` hook that writes the title of the active work item as the session title.
+// hook-title: the `UserPromptSubmit` hook that writes the title of the active work item as the session title
+// (in a Project, it injects the expected title as context instead) and warns once when the format is invalid.
 // It never blocks a prompt: any failure ends silently with code 0.
 
 import { existsSync, readFileSync, renameSync, rmSync, writeFileSync } from 'node:fs'
 import { join } from 'node:path'
-import { formatError, renderTitle, rememberTitle, shouldWriteTitle, titleSummary } from '../title.mjs'
+import { formatError, renderTitle, rememberTitle, titleHookAnswer, titleSummary } from '../title.mjs'
 import { findProjectRoot, readStandardInput, resolveConfig } from './common.mjs'
 import { ensureAtelierDirectory } from './companion.mjs'
 import { readPointer } from './pointer.mjs'
 import { activeTitleFacts, isOff, resolveFormat } from './title.mjs'
 
 const ENTRYPOINT_VARIABLE = 'CLAUDE_CODE_ENTRYPOINT'
-// The session of a Project ignores `sessionTitle`: its title goes through another channel.
-const PROJECT_ENTRYPOINT = 'remote_projects'
 
 const statePath = (projectRoot) => join(projectRoot, '.atelier', 'session-titles.json')
 
-// The last written title of each session (empty without a file); null when the file is unreadable.
+// The entry { title, warned } kept for each session (empty without a file); null when the file is unreadable.
 function readSessions(projectRoot) {
   const path = statePath(projectRoot)
   if (!existsSync(path)) return {}
@@ -42,14 +41,13 @@ function writeSessions(projectRoot, config, sessions) {
   }
 }
 
-// The title to write for this input, or null when the hook stays silent. Writes the state when it answers.
-function titleToWrite(input) {
+// The JSON to print for this input, or null when the hook stays silent. Writes the state when it answers.
+function hookOutput(input) {
   const sessionId = input.session_id
   if (typeof sessionId !== 'string' || sessionId === '') return null
-  // Project sessions: the title goes through the context of the prompt, not written here yet.
-  if (process.env[ENTRYPOINT_VARIABLE] === PROJECT_ENTRYPOINT) return null
   const format = resolveFormat([])
-  if (isOff(format) || formatError(format)) return null
+  if (isOff(format)) return null
+  const problem = formatError(format)
   const projectRoot = findProjectRoot(typeof input.cwd === 'string' && input.cwd ? input.cwd : process.cwd())
   const resolved = resolveConfig(projectRoot)
   const { config, roots } = resolved
@@ -58,25 +56,25 @@ function titleToWrite(input) {
   if (readPointer(projectRoot).warning) return null
   const facts = activeTitleFacts(projectRoot, resolved)
   if (!facts) return null
-  const expected = renderTitle(format, titleSummary(facts)).title
-  if (!expected) return null
+  const expected = problem ? null : renderTitle(format, titleSummary(facts)).title
+  if (!problem && !expected) return null
   const known = readSessions(projectRoot)
   if (!known) {
     // Unreadable state: reset it so that the next prompt works, and stay silent for this one.
     writeSessions(projectRoot, config, {})
     return null
   }
-  const last = Object.hasOwn(known, sessionId) ? known[sessionId] : undefined
-  if (!shouldWriteTitle({ current: input.session_title, last, expected })) return null
+  const entry = Object.hasOwn(known, sessionId) ? known[sessionId] : undefined
+  const answer = titleHookAnswer({ entrypoint: process.env[ENTRYPOINT_VARIABLE], current: input.session_title, entry, expected, problem })
   // Read again just before writing: another session may have written in between.
-  writeSessions(projectRoot, config, rememberTitle(readSessions(projectRoot) ?? {}, sessionId, expected))
-  return expected
+  if (answer.entry) writeSessions(projectRoot, config, rememberTitle(readSessions(projectRoot) ?? {}, sessionId, answer.entry))
+  return answer.output
 }
 
 export function hookTitle() {
   try {
-    const title = titleToWrite(readStandardInput())
-    if (title) console.log(JSON.stringify({ hookSpecificOutput: { hookEventName: 'UserPromptSubmit', sessionTitle: title } }))
+    const output = hookOutput(readStandardInput())
+    if (output) console.log(JSON.stringify(output))
   } catch {
     // Never block a prompt.
   }
