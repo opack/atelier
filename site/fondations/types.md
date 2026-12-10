@@ -66,9 +66,12 @@ Une vision plus large qu’un chantier, que **plusieurs chantiers rattachés** r
 
 - **Étapes** : spec, signature, plan (le découpage), chantiers enfants, clôture.
 - **Spec** : vision, pourquoi, critères d’acceptation globaux (au moins un `AC-x`), cadre fonctionnel et technique commun, hors périmètre.
-- **Plan** : les lots prévus, avec leur type, leur ordre et leurs dépendances pressenties. Écrit une fois puis laissé tel quel : les écarts vont dans `decisions.md`, la confrontation prévu / réalisé dans le bilan.
+- **Plan** : les lots prévus, avec leur type, leur ordre et leurs dépendances pressenties. Écrit une fois puis laissé tel quel : les écarts vont dans `decisions.md`, la confrontation prévu / réalisé dans le bilan. Une seule exception, la colonne « Chantier » du tableau « Lots » (voir ci-dessous).
+- **Lien lot ↔ chantier** : le tableau « Lots » a une colonne « Chantier », juste après « Ordre », qui dit quels chantiers réalisent chaque lot. Elle porte des identifiants séparés par « , » (`FEAT-88, FEAT-100`), ou rien. Tout enfant d’un EPIC planifié doit y figurer, dans un seul lot ; plusieurs chantiers peuvent réaliser le même lot. Après le premier commit du plan, seule la commande [`atelier epic-lot`](../reference/commandes) y écrit, et seulement deux choses : un identifiant dans la colonne, et une ligne de lot ajoutée en fin de tableau pour un enfant qu’aucun lot ne décrit. Le reste du plan n’est jamais réécrit. Le rattachement reste déclaré chez l’enfant (`rel_parent`) : la colonne ne fait que le situer dans un lot.
 - **TDD** : jamais (`tdd: no` d’office). Aucun code sur sa branche `epic/<ID>-<slug>`, ni revue (sauf la revue d’ensemble d’un [EPIC à branche d’intégration](#epic-a-branche-d-integration)).
 - **Clôture** : quand tous ses enfants sont clos et qu’au moins l’un d’eux est `done`. Sinon la vision n’a pas été réalisée : l’EPIC est abandonné.
+
+Un enfant ne s’inscrit dans un lot que si l’objectif du lot et le sien concordent (même intention, même formulée autrement), jamais dans « le moins mauvais » : sinon, un lot est ajouté au plan. La skill propose, vous décidez ; la CLI ne juge pas. La proposition a lieu à l’ouverture de l’enfant (`/atelier:new`), à la conception du plan de l’EPIC pour les enfants déjà ouverts (`/atelier:plan`), et à la signature ou à l’amendement d’un chantier qui se rattache après coup.
 
 Un chantier s’y rattache par `rel_parent` (voir [les relations entre chantiers](./chantier#relations-entre-chantiers)). Un EPIC peut lui-même appartenir à un EPIC ; au-delà de deux niveaux, le découpage est sans doute trop fin.
 

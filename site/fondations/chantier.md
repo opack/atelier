@@ -84,7 +84,7 @@ Un chantier en suppose un autre, naît d’un SPIKE ou d’une régression, ou c
 | `rel_parent` | Le chantier appartient à cet EPIC (un seul) | Affiché ; compte pour la clôture de l’EPIC |
 | `rel_depends_on` | Le chantier ne peut être livré qu’après ceux-ci | Affiché avec leur statut ; vérifié à la clôture |
 | `rel_origin` | Le chantier découle de celui-ci (SPIKE, régression, suite d’un bilan) | Trace ; une référence `<ID>/Fn` met la suite en cours, puis la ferme quand ce chantier est `done` |
-| `rel_replaces` | Le chantier reprend un chantier abandonné | Trace seule |
+| `rel_replaces` | Le chantier reprend un chantier abandonné | Trace ; dans le plan d’un EPIC, le remplaçant prend la place du remplacé dans le lot qu’il réalise (voir [`atelier epic-lot`](../reference/commandes)) |
 
 ```yaml
 rel_parent: EPIC-40
@@ -95,6 +95,7 @@ rel_depends_on: FEAT-41, TEC-42
 - **Vérifiés avant signature** : un `rel_parent` ou un `rel_depends_on` doit exister dans l’une des branches ; un seul parent, qui est un EPIC non clos ; ni auto-référence ni cycle. Une référence `<ID>/Fn` (`rel_origin`) doit viser une suite existante du bilan de `<ID>` dans la branche courante ; `rel_origin` et `rel_replaces` acceptent les identifiants historiques (`BUG-421`).
 - **Une dépendance abandonnée bloque** la clôture comme une dépendance ouverte : on retire la relation par amendement, ou on dépend du chantier qui la remplace.
 - **Rattachement après coup** : ajouter `rel_parent` à une spec signée passe par un amendement. Un chantier déjà clos ne se rattache pas : l’EPIC le cite dans son contexte.
+- **Lot de l’EPIC** : un enfant d’un EPIC planifié est inscrit dans la colonne « Chantier » du plan de l’EPIC ; atelier avertit, sans bloquer, quand il ne l’est pas (voir [EPIC : ensemble de chantiers](./types#epic-ensemble-de-chantiers)).
 - `atelier status` affiche les relations du chantier courant et, pour un EPIC, ses enfants calculés.
 - **Base d’un chantier** : la branche dont il part et contre laquelle il est revu. C’est la branche par défaut, sauf pour l’enfant d’un [EPIC à branche d’intégration](./types#epic-a-branche-d-integration) : sa base est la branche d’intégration de l’EPIC ancêtre le plus proche qui déclare `integration_branch: yes`. `atelier status --json` l’expose (`baseBranch`, et l’EPIC qui l’impose dans `baseEpic`).
 

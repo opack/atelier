@@ -92,6 +92,10 @@ Le chantier actif d’une branche vient du pointeur `.atelier/pointer.json` puis
 - **Chantier clos toujours désigné** : un chantier clos reste le chantier actif de sa branche (code bloqué, motif « clos ») jusqu’au prochain `/atelier:use` sur cette branche (ou `/atelier:new`, qui le lance), ou dès qu’un seul chantier ouvert déclare la branche (le repli passe avant).
 - **Renommage de branche** : l’entrée du pointeur et `branch:` gardent l’ancien nom ; relancez `/atelier:use <ID>` sur la branche renommée.
 
+### Les lots pris en parallèle
+
+Le plan d’un EPIC se lit et s’écrit dans l’arbre courant : `atelier epic-lot` ne voit pas ce que les autres branches y ont inscrit. Deux enfants ouverts en parallèle peuvent donc prendre le même lot, ou un même enfant prendre deux lots sur deux branches. Le conflit n’apparaît qu’à la fusion du plan, que vous résolvez alors à la main. La liste d’`atelier epic-lot` signale les enfants « absent du plan, connu sur : » suivi des branches : ils ont peut-être déjà pris un lot sur leur branche.
+
 ### L’identifiant non réservé
 
 Le commit poussé du brouillon réserve l’identifiant parce que `atelier next-id` le lit, après un `git fetch`, dans les noms de branche et les sujets de commit. Il ne le lit que dans une branche qui porte l’identifiant en tête d’un segment (`feature/FEAT-12-export`, pas `feature/export-FEAT-12`) et dans un sujet conforme au `commitFormat` déclaré, ou entre crochets (`[FEAT-12]`). Avec une branche sans identifiant (branche imposée, `branchFormat` sans `<ID>`) et un `commitFormat` sans `<ID>` ou à `null`, le push ne réserve rien : `/atelier:new` vous prévient (`atelier conventions reserves-id`). Seul le dossier du chantier, une fois fusionné dans une branche que les autres récupèrent, réserve alors le numéro ; un chantier ouvert ailleurs entre-temps peut prendre le même.
