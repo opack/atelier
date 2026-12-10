@@ -186,3 +186,24 @@ Traitement d'un point, la cellule commence par l'un de ces mots-clés : corrigé
   - Une spec sans `id` mais avec `rel_parent` affiche un identifiant vide dans l'avertissement, à côté du problème « id manquant ».
   - Un EPIC parent clos reçoit la proposition `atelier epic-lot`, que `epic-lot` refuse (déjà noté).
   - `missingLotWarning` n'est testée qu'à travers la CLI.
+
+## Revue 2 : tranche 4 : 2026-12-10
+- Commit revu : 8ee3433
+- Base : 885d68c (slice_base)
+- Corrections depuis la revue 1 : 9b848d3, 8ee3433
+
+### Bloquant
+| Point | Fichier | Traitement |
+|---|---|---|
+| Aucun | | |
+
+### À discuter
+| Point | Fichier | Traitement |
+|---|---|---|
+| RD14. `decisions.md` décrit encore OD19 avec l'ancien choix (a) et range (b), désormais appliqué, parmi les écartés | `docs/work-items/FEAT-108-lier-lots-epic-chantiers/decisions.md:100` | corrigé (entrée OD19 réécrite, commit de cette revue) |
+
+- Bilan de la revue : RB2 et RD13 vérifiés corrigés, conformes à l'ADR 0025, aucune régression (1445 tests) ; RD14 corrigé (forme, journal seul).
+- Informations :
+  - RB2 n'est couvert par aucun test (parent déclaré seulement par une autre version, spec sans `rel_*`) : tests figés, choix de Didier.
+  - Une spec qui retire `rel_parent` reste avertie tant qu'une autre version garde le lien (ADR 0025).
+  - `check-spec` d'une spec avec `id` lance 1 `for-each-ref` et jusqu'à 2 `cat-file --batch`, indépendamment du nombre de branches.
