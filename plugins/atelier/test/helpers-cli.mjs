@@ -37,7 +37,12 @@ function isExitCode(code) {
 export function runInProcess(main, directory, args, { env = {} } = {}) {
   // Refused before anything is touched, and before `main` could run.
   if (refusedCommands.includes(args[0])) {
-    const instead = stdinCommands.includes(args[0]) ? 'qui lit l’entrée standard : utiliser hookIn (helpers-companion.mjs), qui la transmet au binaire' : 'dont main rend une promesse : utiliser atelierBinaryRun'
+    const instead =
+      args[0] === 'close-follow-up'
+        ? 'qui lit un texte sur l’entrée standard : lancer le binaire par spawnSync avec input'
+        : stdinCommands.includes(args[0])
+          ? 'qui lit l’entrée standard : utiliser hookIn (helpers-companion.mjs), qui la transmet au binaire'
+          : 'dont main rend une promesse : utiliser atelierBinaryRun'
     throw new HarnessError(`runInProcess : la commande ${args[0]} ne peut pas tourner dans le processus, ${instead}`)
   }
   if (running) throw new HarnessError('runInProcess : appel réentrant, le processus ne porte qu’un appel à la fois')

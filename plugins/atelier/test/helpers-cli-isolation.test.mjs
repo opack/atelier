@@ -345,12 +345,15 @@ describe('harness: failures and messages as in the binary', () => {
     }
   })
 
-  it('le refus d’une commande qui lit l’entrée standard renvoie vers hookIn, celui d’une commande asynchrone vers atelierBinaryRun [TEC-83 AC-2]', () => {
+  it('le refus d’un hook renvoie vers hookIn, celui de close-follow-up vers spawnSync avec input, celui d’une commande asynchrone vers atelierBinaryRun [TEC-83 AC-2]', () => {
     const directory = temporaryDirectory('atelier-tec83-')
-    for (const name of ['hook-guard', 'hook-gate', 'close-follow-up']) {
+    for (const name of ['hook-guard', 'hook-gate']) {
       const { error } = assertNoLeak(() => runInProcess(fakeMain().fake, directory, [name], leakOptions))
       assert.match(error?.message ?? '', /hookIn/, name)
     }
+    const closeFollowUp = assertNoLeak(() => runInProcess(fakeMain().fake, directory, ['close-follow-up'], leakOptions))
+    assert.match(closeFollowUp.error?.message ?? '', /spawnSync avec input/)
+    assert.doesNotMatch(closeFollowUp.error?.message ?? '', /hookIn/)
     for (const name of ['open', 'overview']) {
       const { error } = assertNoLeak(() => runInProcess(fakeMain().fake, directory, [name], leakOptions))
       assert.match(error?.message ?? '', /atelierBinaryRun/, name)
