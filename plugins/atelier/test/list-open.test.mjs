@@ -137,7 +137,7 @@ describe('atelier open: fallback on the path', { skip: process.platform !== 'lin
   })
 })
 
-describe('atelier list: cases deferred from the reviews of slice 3', () => {
+describe('atelier list: outside git, declared branch and branch without commit', () => {
   it('hors d’un dépôt git : les chantiers de l’arbre courant [FEAT-35 AC-15]', () => {
     const directory = temporaryDirectory('atelier-feat35-nogit-')
     mkdirSync(join(directory, '.claude'))

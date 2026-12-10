@@ -1,0 +1,125 @@
+import assert from 'node:assert/strict'
+
+// Shared by the tests of the page of the overview (FEAT-87): models given without a repository, and
+// readings of the HTML (visible text, rows, folded blocks, embedded model).
+
+// A work item of the model with every key of the contract; `fields` replaces the defaults.
+function workItemOf(id, fields = {}) {
+  return {
+    id,
+    type: id.split('-')[0],
+    title: `Titre de ${id}`,
+    status: 'signed',
+    step: 'build',
+    slice: null,
+    branch: null,
+    location: null,
+    closed: false,
+    awaitingDelivery: false,
+    parent: [],
+    dependsOn: [],
+    origin: [],
+    replaces: [],
+    createdAt: null,
+    ...fields,
+  }
+}
+
+// A model of the contract (schemaVersion 1); `fields` replaces the defaults.
+function modelOf(fields = {}) {
+  return {
+    schemaVersion: 1,
+    generatedAt: '2026-12-08T18:30:00.000Z',
+    mode: 'project',
+    referenceBranch: 'origin/main',
+    workItems: [],
+    relations: [],
+    ready: { ready: [], blocked: [], wip: { limit: null, count: 0, reached: false }, warnings: [] },
+    followUps: [],
+    unavailable: [],
+    ...fields,
+  }
+}
+
+// An item of the ready section (ready or, with `causes`, blocked).
+function readyItemOf(id, fields = {}) {
+  return { id, type: id.split('-')[0], title: `Titre de ${id}`, status: 'signed', step: 'draft', location: null, parent: [], ...fields }
+}
+
+const NAMED_ENTITIES = { amp: '&', lt: '<', gt: '>', quot: '"', apos: "'", nbsp: '\u00a0' }
+
+// Text of `html` with its character references decoded (named, decimal, hexadecimal).
+function decodeEntities(html) {
+  return html.replace(/&(#x[0-9a-fA-F]+|#\d+|[a-zA-Z]+);/g, (whole, reference) => {
+    if (reference.startsWith('#x') || reference.startsWith('#X')) {
+      return String.fromCodePoint(parseInt(reference.slice(2), 16))
+    }
+    if (reference.startsWith('#')) {
+      return String.fromCodePoint(Number(reference.slice(1)))
+    }
+    return NAMED_ENTITIES[reference] ?? whole
+  })
+}
+
+// What a reader sees of `html`: without scripts, styles and tags, references decoded, ASCII spaces
+// collapsed (U+2028 and U+2029 are kept: they are part of the texts to show as written).
+function visibleText(html) {
+  const withoutBlocks = html.replace(/<script\b[\s\S]*?<\/script>/gi, ' ').replace(/<style\b[\s\S]*?<\/style>/gi, ' ')
+  return decodeEntities(withoutBlocks.replace(/<[^>]*>/g, ' ')).replace(/[ \t\r\n\f]+/g, ' ').trim()
+}
+
+// The `<details>` blocks of `html`, whole.
+function foldedBlocks(html) {
+  return html.match(/<details\b[\s\S]*?<\/details>/gi) ?? []
+}
+
+// `html` without its `<details>` blocks: what is visible without unfolding.
+function unfolded(html) {
+  return html.replace(/<details\b[\s\S]*?<\/details>/gi, ' ')
+}
+
+const escapeRegExp = (text) => text.replace(/[.*+?^${}()|[\]\\]/g, '\\$&')
+
+// The table rows (`<tr>`) of `html` whose visible text names `id` as a whole word.
+function rowsNaming(html, id) {
+  const word = new RegExp(`(^|[^A-Za-z0-9-])${escapeRegExp(id)}($|[^A-Za-z0-9-])`)
+  return (html.match(/<tr\b[\s\S]*?<\/tr>/gi) ?? []).filter((row) => word.test(visibleText(row)))
+}
+
+// The visible text of the single row of `id` (fails when there is none or more than one).
+function rowText(html, id) {
+  const rows = rowsNaming(html, id)
+  assert.equal(rows.length, 1, `une ligne attendue pour ${id}, ${rows.length} trouvée(s)`)
+  return visibleText(rows[0])
+}
+
+// The content of `<script type="application/json" id="atelier-overview">`, as written in the page.
+function embeddedModel(html) {
+  const tags = html.match(/<script\b[^>]*>/gi) ?? []
+  const embedding = tags.filter((tag) => /\bid=["']?atelier-overview\b/.test(tag))
+  assert.equal(embedding.length, 1, `un seul <script id="atelier-overview"> attendu : ${tags.join(' ')}`)
+  assert.match(embedding[0], /\btype=["']?application\/json["']?/)
+  const start = html.indexOf(embedding[0]) + embedding[0].length
+  const end = html.indexOf('</script>', start)
+  assert.ok(end > start, 'modèle embarqué non refermé')
+  return html.slice(start, end)
+}
+
+export { decodeEntities, embeddedModel, foldedBlocks, modelOf, readyItemOf, rowText, rowsNaming, unfolded, visibleText, workItemOf }
+
+// The `<section>` of `html` whose `<h2>` reads `title` (fails when there is none or more than one).
+function sectionTitled(html, title) {
+  const sections = (html.match(/<section\b[\s\S]*?<\/section>/gi) ?? []).filter((section) => {
+    const heading = section.match(/<h2\b[^>]*>([\s\S]*?)<\/h2>/i)
+    return heading && visibleText(heading[1]) === title
+  })
+  assert.equal(sections.length, 1, `une section « ${title} » attendue, ${sections.length} trouvée(s)`)
+  return sections[0]
+}
+
+// The `<svg>` elements of `html`, whole.
+function svgsOf(html) {
+  return html.match(/<svg\b[\s\S]*?<\/svg>/gi) ?? []
+}
+
+export { sectionTitled, svgsOf }

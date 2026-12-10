@@ -1,17 +1,13 @@
 import assert from 'node:assert/strict'
 import { execFileSync, spawnSync } from 'node:child_process'
-import { mkdirSync, readFileSync, writeFileSync } from 'node:fs'
+import { mkdirSync, writeFileSync } from 'node:fs'
 import { join } from 'node:path'
 import { describe, it } from 'node:test'
-import { fileURLToPath } from 'node:url'
-import * as pureIdentifiers from '../lib/identifiers.mjs'
 import { parsePointer, resolveActiveWorkItem } from '../lib/pointer.mjs'
 import * as pointerModule from '../lib/pointer.mjs'
 import {
-  atelier, atelierRun, atelierBin, git, commit, makeRepository, writeWorkItem, workItemDirectoryOf, pointTo, epicPlan, mjsFiles, temporaryDirectory,
+  atelier, atelierRun, atelierBin, git, commit, makeRepository, writeWorkItem, workItemDirectoryOf, pointTo, epicPlan, temporaryDirectory,
 } from './helpers.mjs'
-
-const libDirectory = fileURLToPath(new URL('../lib/', import.meta.url))
 
 // `status --json` of the repository, with what it printed on stderr (`output`).
 function status(directory) {
@@ -125,7 +121,7 @@ describe('active work item resolved by the spec header branch', () => {
   })
 })
 
-describe('end of the heuristics', () => {
+describe('the branch name and commit subjects do not designate the active work item', () => {
   it('ni le nom de la branche ni les commits [<ID>] ne rendent un chantier actif [FEAT-46 AC-5]', () => {
     const directory = repositoryOn('feat/FEAT-12-budget', [{ id: 'FEAT-12', relations: noBranch }])
     commit(directory, 'feat(budget): [FEAT-12] add budget')
@@ -133,15 +129,6 @@ describe('end of the heuristics', () => {
     assert.equal(summary.workItem, null)
     assert.equal(summary.workItemSource, null)
     assert.match(guardOnCode(directory), /aucun chantier actif/i)
-  })
-
-  it('les fonctions de déduction par nom de branche et par commits n’existent plus ; celles de next-id restent [FEAT-46 AC-5]', () => {
-    const source = mjsFiles(libDirectory).map((file) => readFileSync(file, 'utf8')).join('\n')
-    for (const name of ['workItemIdFromCommitSubjects', 'workItemIdFromBranchCommits', 'branchCommitSubjects']) {
-      assert.doesNotMatch(source, new RegExp(`\\b${name}\\b`), name)
-    }
-    assert.equal(typeof pureIdentifiers.branchNameIdentifiers, 'function')
-    assert.equal(typeof pureIdentifiers.commitSubjectIdentifiers, 'function')
   })
 })
 

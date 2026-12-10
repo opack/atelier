@@ -47,6 +47,7 @@ Ce cycle s’applique à un chantier `tdd: no` et à une tranche déclarée `TDD
 Avant que l’agent ne rende la main, le hook de fin lance les contrôles de `.claude/atelier.json` (types, lint, tests) si du code a changé hors des chemins libres. Rouge : l’agent continue.
 
 - Un état déjà passé au vert n’est pas recontrôlé.
+- Une [commande réduite](../guide/commande-reduite) peut ne lancer que les tests concernés par les fichiers changés ; la revue et la clôture exigent un vert complet.
 - **Anti-boucle** : si l’agent bute sans rien changer, il est autorisé à s’arrêter, et l’échec vous est montré une fois. Un état connu comme rouge n’est pas recontrôlé.
 - Du code modifié par le shell sans chantier signé est signalé, une fois par état de l’arbre de travail.
 

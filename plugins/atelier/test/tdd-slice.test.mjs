@@ -29,7 +29,7 @@ describe('effective TDD of the current slice (slice_tdd)', () => {
     assert.equal(testDrivenPhase(spike), 'none')
   })
 
-  it('sans slice_tdd, la phase suit le tdd du chantier et tests_commit, comme avant [FIX-20 AC-4]', () => {
+  it('sans slice_tdd, la phase suit le tdd du chantier et tests_commit [FIX-20 AC-4]', () => {
     const cases = [
       ['tranche non déclarée, TDD', slicedWorkItem({ slice: '2', slice_base: base }), 'writing-tests'],
       ['tranche non déclarée, tests figés', slicedWorkItem({ slice: '2', slice_base: base, tests_commit: 'abc1234' }), 'implementing'],

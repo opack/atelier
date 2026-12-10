@@ -105,7 +105,7 @@ describe('code apporté par une fusion de la branche par défaut', () => {
     assert.match(result.output, /tranche vide/i)
   })
 
-  it('sans référence à exclure, le calcul actuel s’applique sans erreur [FIX-28 AC-7]', () => {
+  it('sans référence à exclure (pas de branche par défaut, ou branche déjà fusionnée), tout le code commité depuis la revue compte, sans erreur [FIX-28 AC-7]', () => {
     const noDefault = reviewedFix()
     git(noDefault, 'branch', '-m', 'main', 'trunk')
     commitFiles(noDefault, { 'src/after.mjs': 'export const after = 1\n' }, 'fix: after')

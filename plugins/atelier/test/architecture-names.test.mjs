@@ -53,9 +53,8 @@ describe('noms fixes des chantiers dans lib/', () => {
     assert.deepEqual(Object.values(FIXED_NAMES).sort(), [...CLOSED_LIST.filter((name) => name !== 'docs(work-items)'), 'docs', 'work-items'].sort())
   })
 
-  it('la configuration par défaut lit docs/work-items et ne connaît plus chantiersDir [TEC-39 AC-1, AC-4]', () => {
+  it('la configuration par défaut lit docs/work-items [TEC-39 AC-1, AC-4]', () => {
     assert.equal(DEFAULT_CONFIG.workItemsDir, 'docs/work-items')
-    assert.equal('chantiersDir' in DEFAULT_CONFIG, false)
   })
 
   it('signale un nom fixe dans une chaîne, un gabarit ou un message [TEC-39 AC-4]', () => {
@@ -111,11 +110,9 @@ describe('noms fixes des chantiers dans lib/', () => {
     assert.deepEqual(problems, [], 'tirer ces noms de FIXED_NAMES (lib/common.mjs) au lieu de les écrire en dur')
   })
 
-  it('la configuration par défaut lit docs/adr et ne connaît plus decisionsDir [FEAT-53 AC-13]', () => {
+  it('la configuration par défaut lit docs/adr, identique à FIXED_NAMES [FEAT-53 AC-13]', () => {
     assert.equal(DEFAULT_CONFIG.adrDir, 'docs/adr')
     assert.equal(DEFAULT_CONFIG.adrDir, FIXED_NAMES.adrDir)
-    assert.equal('decisionsDir' in DEFAULT_CONFIG, false)
-    assert.equal('decisionsDir' in FIXED_NAMES, false)
   })
 
   it('FIXED_NAMES porte le dossier des ADR et les noms adr, rejected, superseded [FEAT-53 AC-13]', () => {
