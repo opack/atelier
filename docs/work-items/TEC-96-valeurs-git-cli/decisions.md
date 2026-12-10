@@ -192,3 +192,7 @@ Une décision qui s'impose aux chantiers suivants (portée projet) devient un AD
 - RD33 (corrigé 824480c, accord Didier) : `project.uncommittedCode` d'`atelier repo-state` suit la règle de `set-reviewed` et `close-check` (`reviewCodeFiles`) : `.claude/**` reste du code sous tout chemin libre, pour que `review` §1 s'arrête là où `set-reviewed` refuserait. `codeFiles` (tri de `use`, décidé à OD23) est retiré. En compagnon, `reviewCodeFiles` laisse de côté `.claude/settings.local.json` (écrit par `atelier companion`), qui bloquait `set-reviewed` et `close-check` à tort. Tests rouverts b32a617, commités 179519c, regelés a8ce3d5 (relus par Didier).
 - OD31 (corrigé 824480c) : la prose de `review` §1 dit l'exception de `settings.local.json` en compagnon.
 - OD32 (exception acceptée, Didier) : en compagnon, un client qui versionne `.claude/settings.local.json` peut y changer hooks ou permissions après la revue sans la périmer. Accepté : réglage local à la machine, aucun projet réel en compagnon (ADR 0011). Écarté : n'exclure le fichier que s'il n'est pas versionné (une lecture git de plus pour un cas hypothétique).
+
+## 2026-12-10 : revue 2 de la tranche 5
+- RD36 (corrigé) : relevé AC-5 de la tranche 5 complété des noms de tests dans review.md.
+- RD37 (reporté, tranche 6, accord Didier) : rouvrir `test/repo-state.test.mjs` en tranche 6 pour corriger le commentaire du contrat de `uncommittedCode` (« as `set-reviewed` counts them (`reviewCodeFiles`) »). Écarté : rouvrir les tests en tranche 5 pour deux lignes de commentaire.

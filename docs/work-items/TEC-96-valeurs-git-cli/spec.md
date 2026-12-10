@@ -12,10 +12,10 @@ rel_parent: EPIC-61
 rel_origin: TEC-95/F1, TEC-95/F2, TEC-95/F4
 rel_depends_on: TEC-95
 supervision: full
-slice_tdd: yes
-tests_commit: 179519c
-slice: 5
-slice_base: ca095e29821047d6b3e64a75f3c9b4082846b992
+slice_tdd: no
+tests_commit: 
+slice: 6
+slice_base: ccc2ed71e5ad00864219a6835d58840b06c19802
 ---
 
 # TEC-96 Valeurs git des skills et du reviewer rendues par la CLI

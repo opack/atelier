@@ -272,4 +272,32 @@ Idée (sans traitement) : `new` §3 cite pour `error` des `epics` « divergée o
 | RD35. Le commentaire de `parseMergeLog` décrit un autre format et une autre forme de retour | lib/review-measures.mjs:68 | corrigé (824480c) (accord Didier) |
 
 - Points repris : RD28 et RD32 réglés par e01bc3d (traitement écrit dans la revue 3 de la tranche 4).
-- AC-5 (prose retirée et son remplaçant) : `reviewer.md` l. 28 (tailles : `linesAt`/`countLines`, `parseNameStatus`, `isMeasured`, `sizeVerdict`, binaires OD30, base sans ancêtre OD28 ; « code ou tests » rétabli par RD34), l. 50 (fusions : `parseMergeLog`, `mergeOrigin` sur la branche par défaut de la règle du remote), `review` §1 (`project.uncommittedCode`, règle de `set-reviewed` depuis RD33).
+- AC-5 : relevé complet (avec les tests) dans la revue 2 de la tranche 5 (RD36).
+
+## Revue 2 : tranche 5 : 2026-12-10
+- Commit revu : ccc2ed7
+- Base : ca095e2 (slice_base)
+- Corrections depuis la revue 1 : b32a617, 179519c, a8ce3d5, 824480c, 5db68a0
+
+### Bloquant
+| Point | Fichier | Traitement |
+|---|---|---|
+| Aucun | | |
+
+### À discuter
+| Point | Fichier | Traitement |
+|---|---|---|
+| RD36. Le relevé AC-5 de la revue 1 de la tranche 5 ne cite aucun test | review.md (revue 1 de la tranche 5) | corrigé (relevé ci-dessous, commit de cette revue) (accord Didier) |
+| RD37. Le commentaire figé de `repo-state.test.mjs` dit encore que `uncommittedCode` trie comme `use`, faux depuis RD33 | test/repo-state.test.mjs:135 | reporté (tranche 6) : réouverture de ce fichier en tranche 6 (« as `set-reviewed` counts them (`reviewCodeFiles`) »), entrée dans decisions.md (accord Didier) |
+
+- RD33, RD34, RD35 et OD31 vérifiés corrigés, sans régression.
+
+Relevé AC-5 de la tranche 5 (prose retirée, remplaçant, test ; tests dans `test/review-measures.test.mjs` sauf mention) :
+- `reviewer.md` l. 28, lignes à la base et dans `HEAD`, ancien chemin d'un renommage, fichier créé à 0 ligne (`git show … \| wc -l`, `--find-renames`) : `parseNameStatus`, `linesAt`, `countLines`, `measuredFiles` ; tests « fichier ajouté, modifié, supprimé, renommé… » et « dernière ligne sans saut de ligne : comptée comme wc -l… ».
+- Ni Markdown, ni JSON : `isMeasured` ; test « Markdown et JSON écartés… ». Binaires écartés : OD30, test « fichier binaire écarté de files… ».
+- Code ou tests seulement, fichiers générés écartés : laissés au jugement du reviewer (prose de `reviewer.md:28`, RD34).
+- Seuil de 400 lignes (franchi, ou grossit au-delà) : `sizeVerdict` ; test « seuil de 400 lignes… ».
+- Base sans ancêtre commun avec `HEAD` : OD28, test « base sans ancêtre commun avec HEAD… ». Commande en échec, signalée sans mesure à la main : test « sans --json, sans --base ou avec une base qui n'est pas un commit… ».
+- `reviewer.md` l. 50, fusions au premier parent dans l'ordre, branche par défaut reconnue à son second parent et non au message (`git log --first-parent --merges`, `merge-base --is-ancestor`) : `parseMergeLog`, `mergeOrigin` ; tests « fusion d'un enfant puis de la branche par défaut… », « un message qui nomme la branche par défaut ne suffit pas… », « aucune fusion depuis la base… ».
+- Branche par défaut sur le remote de la règle (ADR 0028) : test « branche par défaut sur le remote de la règle… » ; inconnue (`from: null`, `warning`) : test « branche par défaut inconnue… ». Fusion faite dans un enfant : OD29, test « fusion faite dans un enfant… ».
+- `review` §1, code non commité (« les documents du chantier mis à part ») : `project.uncommittedCode` par `reviewCodeFiles` ; tests `repo-state.test.mjs` « le code non commité, sans les documents du chantier, les freePaths ni .atelier », « .claude/** non commité compte comme code… », « mode compagnon : docs/work-items… », « sans configuration d'atelier (init) : uncommittedCode vaut null… » ; `review.test.mjs` « leaves .claude/settings.local.json out in companion mode… ».
