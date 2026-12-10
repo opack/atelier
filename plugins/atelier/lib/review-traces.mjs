@@ -1,0 +1,64 @@
+// Traces of the reviewers' passes (spec-critic, test-reviewer, overfit-checker) written in the spec
+// header by `atelier record-review`. Pure functions: the disk is read and written by cli/review-traces.mjs.
+
+import { testDrivenPhase } from './tdd.mjs'
+
+// Header fields of the traces, written only by the atelier command.
+export const REVIEW_TRACE_FIELDS = ['spec_reviewed_at', 'tests_reviewed_at', 'overfit_checked_at', 'adrs_reviewed']
+
+// The header field holding the date of each reviewer's pass.
+const REVIEWER_FIELDS = {
+  'spec-critic': 'spec_reviewed_at',
+  'test-reviewer': 'tests_reviewed_at',
+  'overfit-checker': 'overfit_checked_at',
+}
+
+export const REVIEWERS = Object.keys(REVIEWER_FIELDS)
+
+// The ADR numbers of the `adrs_reviewed` header value ("0035, 0036"), without duplicates.
+export function parseReviewedAdrs(value) {
+  return [...new Set(String(value ?? '').split(/[,\s]+/).filter(Boolean))]
+}
+
+// The traces of a spec header, as `atelier status --json` shows them.
+export function reviewTraces(data) {
+  return {
+    spec: data.spec_reviewed_at || null,
+    tests: data.tests_reviewed_at || null,
+    overfit: data.overfit_checked_at || null,
+    adrs: parseReviewedAdrs(data.adrs_reviewed),
+  }
+}
+
+// Why `atelier record-review <reviewer> [--adr NNNN]` cannot record now, or null. `adrExists`: the
+// proposed ADR named by `--adr` is in the adr folder of the work item (only read when `adr` is given).
+export function recordReviewRefusal(workItem, reviewer, { adr = null, adrExists = false } = {}) {
+  if (!REVIEWERS.includes(reviewer)) {
+    return `relecteur « ${reviewer ?? ''} » inconnu ou absent (attendu : ${REVIEWERS.join(', ')}).`
+  }
+  if (adr !== null) {
+    if (reviewer !== 'spec-critic') {
+      return '« --adr » ne s’emploie qu’avec spec-critic.'
+    }
+    return adrExists ? null : `l’ADR ${adr} n’est pas proposé dans le dossier du chantier ${workItem.id}.`
+  }
+  if (reviewer !== 'spec-critic' && workItem.spec.data.status !== 'signed') {
+    return `${reviewer} relit les tests ou l’implémentation d’une spec signée : la spec de ${workItem.id} n’est pas signée (brouillon, close ou abandonnée).`
+  }
+  const phase = testDrivenPhase(workItem)
+  if (reviewer === 'spec-critic') {
+    return (workItem.spec.data.status || 'draft') === 'draft' ? null : `la spec de ${workItem.id} est déjà signée : spec-critic relit une spec en brouillon (seul un ADR proposé se relit après la signature : --adr NNNN).`
+  }
+  if (reviewer === 'test-reviewer') {
+    return phase === 'writing-tests' ? null : 'test-reviewer relit les tests pendant leur écriture : ce chantier n’est pas en phase « tests d’abord ».'
+  }
+  return phase === 'implementing' ? null : 'overfit-checker relit l’implémentation d’une tranche TDD dont les tests sont figés : ce chantier n’est pas en phase d’implémentation.'
+}
+
+// The header values to write for the pass of `reviewer` on `date`.
+export function recordReviewValues(data, reviewer, { adr = null, date }) {
+  if (adr !== null) {
+    return { adrs_reviewed: parseReviewedAdrs([data.adrs_reviewed, adr].join(' ')).join(', ') }
+  }
+  return { [REVIEWER_FIELDS[reviewer]]: date }
+}

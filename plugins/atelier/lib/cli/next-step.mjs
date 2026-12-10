@@ -9,6 +9,7 @@ import { excludeFilePath, localSettingsVersioned } from './companion.mjs'
 import { comparablePath, registeredAsCompanion } from './companion-roots.mjs'
 import { conventionsOf } from '../conventions.mjs'
 import { codeCommittedMatters, companionProblemStep, nextAction, nextStep } from '../next-step.mjs'
+import { reviewTraces } from '../review-traces.mjs'
 import { isOnBranch, unattachedWorkItems } from '../pointer.mjs'
 import { sliceLabel, sliceState } from '../slices.mjs'
 import { checkSpecParts, resolveSupervision, supervisionLabel } from '../spec.mjs'
@@ -148,6 +149,7 @@ export function commandStatus(options) {
           ...slicePosition(workItem),
           ...review,
           codeCommitted,
+          reviewTraces: workItem.spec ? reviewTraces(workItem.spec.data) : null,
           relations,
           baseBranch: base?.branch ?? null,
           baseEpic: base?.epic ?? null,
