@@ -4,17 +4,18 @@ import { mkdirSync, realpathSync, rmSync, symlinkSync, writeFileSync } from 'nod
 import { join } from 'node:path'
 import { describe, it } from 'node:test'
 import {
-  atelierBin, workItemDirectoryOf, commitOnDay, git, listed, makeWorkItemsRepository, makeRepository, temporaryDirectory, writeWorkItem,
+  workItemDirectoryOf, commitOnDay, git, listed, makeWorkItemsRepository, makeRepository, environmentChanges, runCli, temporaryDirectory, writeWorkItem,
 } from './helpers.mjs'
 
 // `atelier path` and `atelier open`: the absolute path of a work item directory, the errors, the
 // file explorer chosen per platform and the fallback on the path. Also the cases of the listing
 // deferred from the reviews of slice 3.
 
-// Runs atelier from `cwd` with exactly `env` (CLAUDE_PROJECT_DIR is not added).
+// Runs atelier from `cwd` with exactly `env` (CLAUDE_PROJECT_DIR is not added): `path` in the process, `open`
+// by the binary, which receives `env` as is, PATH included.
 function run(cwd, cliArguments, env = { ...process.env, CLAUDE_PROJECT_DIR: cwd }) {
-  const result = spawnSync(process.execPath, [atelierBin, ...cliArguments], { cwd, encoding: 'utf8', env })
-  return { status: result.status, stdout: result.stdout ?? '', output: `${result.stdout ?? ''}${result.stderr ?? ''}` }
+  const result = runCli(cwd, cliArguments, environmentChanges(env))
+  return { status: result.status, stdout: result.stdout, output: result.output }
 }
 
 function withoutProjectDirectory(env = process.env) {
