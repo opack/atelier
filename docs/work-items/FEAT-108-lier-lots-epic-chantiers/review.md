@@ -111,3 +111,20 @@ Traitement d'un point, la cellule commence par l'un de ces mots-clés : corrigé
 | RD9. L'identifiant remplacé est recalculé dans `lib/cli` en relisant le plan écrit | `plugins/atelier/lib/cli/epic-lots.mjs:112` | corrigé (814146f) : fonction pure `replacedIn` partagée par `withWorkItemInLot` et la CLI, sans test (tests figés) |
 
 - Bilan de la revue : RD8 vérifié corrigé ; aucun bloquant ; RD9 corrigé (accord de Didier).
+
+## Revue 3 : tranche 2 : 2026-12-10
+- Commit revu : dc9f701
+- Base : cd5423a (slice_base)
+- Corrections depuis la revue 2 : 814146f
+
+### Bloquant
+| Point | Fichier | Traitement |
+|---|---|---|
+| Aucun | | |
+
+### À discuter
+| Point | Fichier | Traitement |
+|---|---|---|
+| Aucun | | |
+
+- Bilan de la revue : RD9 vérifié corrigé, sans régression ; aucun point ; tranche 2 prête à valider.
