@@ -11,7 +11,7 @@ created_at: 2026-12-09
 signed_by: Opack
 signed_at: 2026-12-09
 slice_tdd: yes
-tests_commit: fd44c09
+tests_commit: 
 slice: 4
 slice_base: 4ae359b4439543b7a922ccdd3ab37cf8ecb2e06b
 ---
@@ -163,3 +163,4 @@ Questions si manquant : qui peut lire / écrire quoi, et où l'autorisation est-
 - 2026-12-10 : traces des décisions de Didier rétablies (contexte, hors périmètre, questions ouvertes), retirées à tort par l'amendement précédent : ce sont des signatures, à conserver ; seul le format par défaut (§2, AC-17) reste décrit sans nom. Demande de Didier.
 - 2026-12-10 : tests rouverts (gel quitté : c2daab1dc9a9a6d94a057605950a254c7bd2e61d) : FEAT-44 AC-8 fige le contenu de hooks.json : la tranche 3 y ajoute l'entrée UserPromptSubmit du titre
 - 2026-12-10 : tests regelés : a1c47ab
+- 2026-12-10 : tests rouverts (gel quitté : fd44c09) : OD21 : un avertissement par épisode d'erreur (warned effacé dès que le format redevient valide), choix de Didier
