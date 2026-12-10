@@ -205,3 +205,24 @@ describe('staleDays of the configuration', () => {
     }
   })
 })
+
+describe('stale work items: remote other than origin, null staleDays', () => {
+  it('ref distante d’un remote autre qu’origin : retrouvée par son nom déclaré, elle donne la date [FEAT-89 AC-9]', () => {
+    const index = indexOf({ disk: [header('FEAT-1', 'signed', { branch: 'feat/FEAT-1-a' })] })
+    const problems = staleOf(index, [
+      { branch: 'feat/FEAT-1-a', local: true, date: unixDaysAgo(20) },
+      { branch: 'upstream/feat/FEAT-1-a', local: false, date: unixDaysAgo(2) },
+    ])
+    assert.deepEqual(problems, [{ id: 'FEAT-1', lastCommitAt: isoDaysAgo(2), stale: false }])
+  })
+
+  it('ref seulement sur un remote autre qu’origin : pas de branche introuvable [FEAT-89 AC-9, AC-10]', () => {
+    const index = indexOf({ disk: [header('FEAT-1', 'signed', { branch: 'feat/FEAT-1-a' })] })
+    const problems = staleOf(index, [{ branch: 'upstream/feat/FEAT-1-a', local: false, date: unixDaysAgo(16) }])
+    assert.deepEqual(problems, [{ id: 'FEAT-1', lastCommitAt: isoDaysAgo(16), stale: true }])
+  })
+
+  it('staleDays null : seuil de 14 jours et avertissement invalid-stale-days qui porte null [FEAT-89 AC-12]', () => {
+    assert.deepEqual(staleDaysOf({ staleDays: null }), { staleDays: 14, warnings: [{ code: 'invalid-stale-days', value: null }] })
+  })
+})

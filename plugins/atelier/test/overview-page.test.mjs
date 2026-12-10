@@ -17,6 +17,15 @@ function declaredCodes(pattern) {
   return [...new Set([...text.matchAll(pattern)].map((match) => match[1]))]
 }
 
+// The codes of the warnings: the `code: '…'` of the types whose name ends with `Warning` (other
+// codes of the model, such as a stale work item whose branch is not found, are not warnings).
+function warningCodes() {
+  const text = readFileSync(typesPath, 'utf8')
+  const declarations = [...text.matchAll(/^export type \w+Warning\b[\s\S]*?(?=^export type |(?![\s\S]))/gm)].map((match) => match[0])
+  assert.ok(declarations.length > 0, 'aucun type d’avertissement dans types/overview.d.ts')
+  return [...new Set(declarations.flatMap((declaration) => [...declaration.matchAll(/code:\s*'([^']+)'/g)].map((match) => match[1])))]
+}
+
 // The codes of the steps (union of `step:` of OverviewWorkItem), of the causes and of the warnings.
 function stepCodes() {
   const text = readFileSync(typesPath, 'utf8')
@@ -76,7 +85,7 @@ describe('page of the overview: work items', () => {
     for (const cause of declaredCodes(/cause:\s*'([^']+)'/g)) {
       assert.ok(['string', 'function'].includes(typeof TEXTS.causes[cause]), `pas de texte pour la cause ${cause}`)
     }
-    for (const code of declaredCodes(/code:\s*'([^']+)'/g)) {
+    for (const code of warningCodes()) {
       assert.ok(['string', 'function'].includes(typeof TEXTS.warnings[code]), `pas de texte pour l’avertissement ${code}`)
     }
   })

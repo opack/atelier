@@ -220,3 +220,27 @@ describe('atelier list --problems: stale work items in a companion', () => {
     assert.deepEqual({ companion: status(companion), project: status(project) }, before)
   })
 })
+
+describe('atelier list --problems: a warning alone is not an inconsistency', () => {
+  it('staleDays invalide sans incohérence : « Aucune incohérence trouvée. » sur la sortie standard, l’avertissement sur la sortie d’erreur, code 0 [FEAT-89 AC-2, AC-12]', () => {
+    const directory = makeRepository('main')
+    writeWorkItem(directory, { id: 'FEAT-1', status: 'draft' })
+    commitAll(directory)
+    writeFileSync(join(directory, '.claude', 'atelier.json'), JSON.stringify({ workItemsDir: 'docs/work-items', staleDays: 0 }))
+    const result = run(directory, 'list', '--problems')
+    assert.equal(result.status, 0, result.output)
+    assert.match(result.stdout, /Aucune incohérence trouvée\./, result.output)
+    assert.doesNotMatch(result.stdout, /staleDays/, result.output)
+    assert.match(result.stderr, /staleDays/, result.output)
+  })
+
+  it('texte : une branche introuvable n’est pas rangée sous le titre des chantiers à l’arrêt [FEAT-89 AC-10]', () => {
+    const directory = makeRepository('main')
+    writeWorkItem(directory, { id: 'FEAT-3', relations: { branch: 'feat/FEAT-3-supprimee' } })
+    commitAll(directory)
+    const result = run(directory, 'list', '--problems')
+    assert.equal(result.status, 0, result.output)
+    assert.match(result.stdout, /branche introuvable/i, result.output)
+    assert.doesNotMatch(result.stdout, /arrêt/i, result.output)
+  })
+})
