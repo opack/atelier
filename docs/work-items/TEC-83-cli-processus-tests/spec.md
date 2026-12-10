@@ -11,10 +11,11 @@ signed_at: 2026-12-09
 rel_parent: EPIC-55
 rel_depends_on: TEC-75, TEC-76, TEC-80
 supervision: full
-slice_tdd: no
+slice_tdd: 
 tests_commit: 
-slice: 3
-slice_base: c51f5b44cbd5b1c216b17e99d620b21a792c23bd
+slice: chantier
+slice_base: 0d5f0df290162817e06e59aa77b6249841326f80
+last_slice: 3
 ---
 
 # TEC-83 CLI dans le processus des tests
