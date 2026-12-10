@@ -2,12 +2,14 @@
 // Both return { status, output, stdout, stderr }, `output` being stdout then stderr. See TEC-83 and ADR 0033.
 import { spawnSync } from 'node:child_process'
 import { fileURLToPath } from 'node:url'
+import { format } from 'node:util'
 
 const atelierBin = fileURLToPath(new URL('../bin/atelier', import.meta.url))
 
 // Commands that cannot run in the process: they read the standard input, or their `main` returns a promise.
 // A test recoups this list with the `commands` table of lib/cli.mjs.
-export const refusedCommands = ['hook-guard', 'hook-gate', 'close-follow-up', 'open', 'overview']
+const stdinCommands = ['hook-guard', 'hook-gate', 'close-follow-up']
+export const refusedCommands = [...stdinCommands, 'open', 'overview']
 
 // Thrown by the fake process.exit to unwind the stack, as the real one would stop the process.
 class SimulatedExit extends Error {
@@ -35,7 +37,8 @@ function isExitCode(code) {
 export function runInProcess(main, directory, args, { env = {} } = {}) {
   // Refused before anything is touched, and before `main` could run.
   if (refusedCommands.includes(args[0])) {
-    throw new HarnessError(`runInProcess : la commande ${args[0]} ne peut pas tourner dans le processus (entrée standard ou promesse) : utiliser atelierBinaryRun`)
+    const instead = stdinCommands.includes(args[0]) ? 'qui lit l’entrée standard : utiliser hookIn (helpers-companion.mjs), qui la transmet au binaire' : 'dont main rend une promesse : utiliser atelierBinaryRun'
+    throw new HarnessError(`runInProcess : la commande ${args[0]} ne peut pas tourner dans le processus, ${instead}`)
   }
   if (running) throw new HarnessError('runInProcess : appel réentrant, le processus ne porte qu’un appel à la fois')
 
@@ -94,10 +97,10 @@ export function runInProcess(main, directory, args, { env = {} } = {}) {
     } catch (error) {
       if (error instanceof SimulatedExit && exit) return result(checkedCode(exit.code))
       if (exit) {
-        throw new HarnessError(`runInProcess : main a levé « ${error?.message ?? error} » après une sortie simulée (code ${exit.code}) : le binaire se serait arrêté avant`)
+        throw new HarnessError(`runInProcess : main a levé « ${format(error?.message ?? error)} » après une sortie simulée (code ${exit.code}) : le binaire se serait arrêté avant`)
       }
-      // Same as bin/atelier: the message on the error output, code 1.
-      captured.stderr += `${error?.message ?? error}\n`
+      // Same as bin/atelier (console.error formats the value): the message on the error output, code 1.
+      captured.stderr += `${format(error?.message ?? error)}\n`
       return result(1)
     }
     if (typeof returned?.then === 'function') {
