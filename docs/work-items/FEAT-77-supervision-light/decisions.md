@@ -100,3 +100,9 @@ Une décision qui s'impose aux chantiers suivants (portée projet) devient un AD
 - RD22, option (a) : en `light`, un lancement de `build` qui reprend une tranche arrêtée (réouverture des tests ou amendement depuis la base de la tranche) fait valider le commit par l'utilisateur ; choix de Didier. Écartés : (b) l'arrêt tranché vaut accord pour la suite, qui lit AC-6 par lancement ; (c) ne rien faire.
 - RD25, option (a) : le marqueur `(Claude)` tombe dès que le commit passe par la validation de l'utilisateur, à tout niveau ; choix de Didier. Écartés : (b) ne jamais le retirer, qui change son sens ; (c) ne rien faire.
 - Pas de troisième revue après RD22 à RD25 (retouches d'une ou deux lignes) ; choix de Didier.
+
+## 2026-12-10 (Claude) : conflit de la fusion de main dans vocabulary.test.mjs résolu par la version de main
+- Contexte : tranche 5, fusion de main (FEAT-87, TEC-106, TEC-80) avant `version:minor`, accord de Didier. TEC-80 a retiré de `test/vocabulary.test.mjs` les tests de valeurs de REF-34 AC-3, dont celui que la tranche 1 avait complété (`review.title`, `review.workItemScope`, ae01557).
+- Décision : garder le fichier de main tel quel ; le retrait de TEC-80 est voulu et les termes ajoutés par la tranche 1 restent couverts par les tests de FEAT-77.
+- Écarté : réintroduire le test complété, ce qui annulerait le retrait de TEC-80.
+- Version : 0.27.0 (main était en 0.26.0), note « Mise à jour vers 0.27 » dans `site/projet/installation.md`.
