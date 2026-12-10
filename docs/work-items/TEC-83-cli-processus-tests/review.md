@@ -26,3 +26,21 @@ Traitement d'un point, la cellule commence par l'un de ces mots-clés : corrigé
 | RD6. Fichier de tests à 397 lignes, `import` au milieu | plugins/atelier/test/helpers-cli.test.mjs:305 | test ajouté (4a906f1) : scission vers `helpers-cli-isolation.test.mjs`, `import` en tête, deux lignes reformatées |
 
 - Bilan de la revue : aucun bloquant ; tests rouverts une fois pour RD2, RD3, RD4 et RD6 (753be1f), regelés à 4a906f1 (168a46c) ; suite 1 436/1 436.
+
+## Revue 2 : tranche 1 : 2026-12-10
+- Commit revu : 02362ce
+- Base : 802bfb0 (merge-base avec origin/main)
+- Corrections depuis la revue 1 : 753be1f, 4a906f1, 168a46c, c5f773b, 02362ce
+- Relecteur : opus / high (recommandé) ; RD2, RD4, RD6 vérifiés réglés, RD3 réglé sauf pour `close-follow-up` (RD7)
+
+### Bloquant
+| Point | Fichier | Traitement |
+|---|---|---|
+| Aucun | | |
+
+### À discuter
+| Point | Fichier | Traitement |
+|---|---|---|
+| RD7. Le refus de `close-follow-up` renvoie vers `hookIn`, qui ne passe ni ses arguments ni un texte brut | plugins/atelier/test/helpers-cli.mjs:40 | test ajouté (919971e) : message propre à `close-follow-up` (binaire par `spawnSync` avec `input`), test de RD3 corrigé en conséquence (tests rouverts 87f4d63, accord Didier) |
+
+- Idée (sans traitement) : le test de RD4 compare à `util.format`, pas au binaire ; une fausse `main` ne peut pas tourner dans le binaire.
