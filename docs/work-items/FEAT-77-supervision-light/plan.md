@@ -5,13 +5,14 @@ Toute la règle de validation tient dans une fonction pure, exposée par `atelie
 
 ## Fichiers et couches touchés
 - `plugins/atelier/lib/vocabulary.mjs` : titre de revue (`Revue`), portée `chantier` (la portée `tranche` existe déjà). Le marqueur `Claude` des entrées de `decisions.md` n'y entre pas : aucun code ne le lit (amendement du 2026-12-09, RD2).
-- `plugins/atelier/lib/review-points-validation.mjs` (nouveau ; `review-points.mjs` fait déjà 278 lignes) : fonction pure de validation, appuyée sur `parseReviewPoints`, `isTreatment` et `isPostponedToSlice`.
+- `plugins/atelier/lib/review-points-validation.mjs` (nouveau ; `review-points.mjs` fait déjà 278 lignes) : fonction pure de validation, appuyée sur `parseReviewPoints` et `isPostponedToSlice`.
+- `plugins/atelier/lib/slices.mjs` : constante `WORK_ITEM_SLICE` (la valeur `chantier` du champ `slice`), qui remplace le littéral dans `lib/band.mjs`, `lib/close.mjs`, `lib/list.mjs`, `lib/next-step.mjs`, `lib/review.mjs`, `lib/tdd.mjs` et `lib/cli/review.mjs` (tranche 1, voir `decisions.md`).
 - `plugins/atelier/lib/cli/review-points.mjs` : champs `scope`, `reviewCount`, `waiting`, `validation` (`ai`, `user` ou `null`) et `validationReason` au premier niveau de `review-ids --json`, à côté de `next` et `open`, inchangés ; niveau lu par `resolveSupervision`, la règle de `status`.
 - `plugins/atelier/test/review-points-validation.test.mjs` (nouveau) ; `test/review-points-numbering.test.mjs` : le test TEC-15 AC-10 compare tout le JSON de `review-ids` d'un bloc, reformulé en comparant `next` et `open` un à un, sans assertion perdue.
 - `plugins/atelier/agents/reviewer.md`, `agents/overfit-checker.md` : classement des points à discuter ; en tranche 3, `reviewer.md` reçoit aussi la règle de relance (bloquants et décisions seulement, RD9).
 - `plugins/atelier/skills/review/SKILL.md`, `skills/build/SKILL.md`, `skills/write-tests/SKILL.md` : table appliquée, relances bornées, `plan.md` tenu à jour, sollicitations sous forme de décision.
 - `plugins/atelier/templates/review.md` (informations en texte libre), `templates/decisions.md` (marqueur `(Claude)`).
-- `site/fondations/supervision.md`, `site/cycle/` (revue, implémentation, tests), `site/reference/commandes.md` (`review-ids --json`).
+- `site/fondations/supervision.md`, `site/cycle/` (revue, implémentation, tests), `site/reference/commandes.md` (`review-ids --json`), `site/reference/configuration.md`, `site/guide/vue-ensemble.md`, `site/agent/responsabilites.md`, `site/projet/installation.md` (note « Mise à jour vers 0.28 »).
 - `plugins/atelier/.claude-plugin/plugin.json` : version mineure, par `npm run version:minor`, en dernière tranche.
 
 ## Tranches
