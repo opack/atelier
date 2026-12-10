@@ -74,3 +74,20 @@ Traitement d'un point, la cellule commence par l'un de ces mots-clés : corrigé
 
 - Bilan de la revue : aucun bloquant ; AC-8, 9, 10, 12, 13, 15, 16, 17 couverts par des tests verts, gel respecté (aucun test modifié depuis a1c47ab), RD4 de la tranche 2 réglé, hook essayé à la main (135 à 164 ms sur ce dépôt).
 - Idée gardée pour la mesure de la tranche 6 : lire l'état avant le calcul git, pour sortir aussitôt d'une session renommée à la main.
+
+## Revue 2 : tranche 3 : 2026-12-10
+- Commit revu : 417bf7e
+- Base : c2daab1
+- Corrections depuis la revue 1 : 38318bb
+
+### Bloquant
+| Point | Fichier | Traitement |
+|---|---|---|
+| Aucun | | |
+
+### À discuter
+| Point | Fichier | Traitement |
+|---|---|---|
+| Aucun | | |
+
+- Bilan de la revue : RD6 réglé, tests title* verts, gel respecté ; RD5 reste reporté en tranche 4.
