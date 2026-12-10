@@ -122,3 +122,16 @@ Une décision qui s'impose aux chantiers suivants (portée projet) devient un AD
 - Test-reviewer : trois ajouts (refus hors TDD, ordre après « tests changés », `ensemble` hors EPIC) et la citation du titre vérifiée hors de la forme attendue (option A ; écartés : changer le titre `Revue`, ne rien faire).
 - Laissé au build, à consigner : `## Revues …` ou `## Revue de code` (mal formé ou ignoré), un titre dans un commentaire HTML ou un bloc de code, une date mal formée.
 - Garde simulée puis retirée : les 26 tests et toute la suite passent (hors test d'architecture du vocabulaire, attendu pour le simulacre écrit en dur).
+
+## 2026-12-10 : tranche 6, implémentation (accord Didier)
+- Module `lib/review-sections.mjs`, domaine du fichier de tests `review-sections.test.mjs` (écarté : `review-points.mjs`, qui porte les points partagés avec `close-check` ; la spec §4 citait `review-points.mjs`, le rangement suit CLAUDE.md : un domaine par fichier de tests).
+- Titres relus par `parseReviewPoints`, donc par `visibleLines` : un titre dans un commentaire HTML ou un bloc de code est ignoré (écarté : un second parseur de titres).
+- Grammaire tolérante : `Revue[ N] : <portée>[ : <date>]`, espaces libres autour de « : », numéros à partir de 1, casse exacte ; « tranche 12 » ne vaut pas pour la tranche 2.
+- Seul un titre de niveau 2 dont le premier mot est exactement « Revue » est lu : `## Revues …` et `## revue …` sont ignorés, `## Revue de code` est refusé comme mal formé.
+- Une date doit être une vraie date AAAA-MM-JJ, sinon le titre est mal formé ; `isRealDate` déplacé tel quel de `follow-ups.mjs` dans `common.mjs` (écarté : une seconde fonction de date).
+- Portée en cours : `ensemble` pour un EPIC à branche d'intégration, `tranche N` pendant la tranche N, `chantier` dans tous les autres cas (revue du chantier, tranche unique, SPIKE sans TDD, EPIC sans branche d'intégration).
+- Ordre : la garde passe après « tranche vide », juste avant le contrôle des points (écarté : juste après la trace overfit, qui exigerait une section pour une tranche encore vide). Les titres mal formés sont refusés avant la section manquante.
+- `VOCABULARY.review.heading` et `VOCABULARY.review.scopes` ajoutés ; « chantier » entrant dans `VOCABULARY`, le test d'architecture refuse le littéral : remplacé par `WORK_ITEM_REVIEW` (`slices.mjs`) dans 9 modules, sans changement de comportement (écartés : la portée en dur, deux termes pour une même valeur).
+- OD4 (un commentaire ou un bloc de code non fermé masque la section, et le refus renvoie à tort vers `reviewer`) : reporté aux tests de la tranche 7 (même domaine), détection par `hasUnclosedComment` / `hasUnclosedCodeBlock`.
+- OD5 (les choix ci-dessus ne sont protégés par aucun test) : consignés ici ; la tranche 7 ajoute au moins le cas « titre dans un commentaire ou un bloc de code ».
+- OD6 (`WORK_ITEM_REVIEW` lie la valeur d'en-tête `slice: chantier` au terme du vocabulaire) : aucun changement ; le chantier qui rendra la langue des documents réglable devra séparer les deux valeurs.
