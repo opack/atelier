@@ -147,3 +147,20 @@ Traitement d'un point, la cellule commence par l'un de ces mots-clés : corrigé
 
 - Bilan de la revue : RB1, RD10 à RD12 corrigés (accord de Didier), sans test (tests figés).
 - Idées (sans traitement) : libellé « en cours ailleurs » discutable pour un enfant `done` ou abandonné non fusionné (« hors du plan, sur d'autres branches ») : à trancher en tranche 5 ou 6 ; deux imports de `helpers.mjs` à fusionner dans `test/epic-lots-command.test.mjs` à sa prochaine réouverture.
+
+## Revue 2 : tranche 3 : 2026-12-10
+- Commit revu : 08072bc
+- Base : 2aac41e (slice_base)
+- Corrections depuis la revue 1 : 9f39d4c, 6e50635, 66b97b1, 25e7bd7
+
+### Bloquant
+| Point | Fichier | Traitement |
+|---|---|---|
+| Aucun | | |
+
+### À discuter
+| Point | Fichier | Traitement |
+|---|---|---|
+| Aucun | | |
+
+- Bilan de la revue : RB1, RD10 à RD12 vérifiés corrigés, comportement de RD11 et RD12 identique, aucune régression ; aucun point ; tranche 3 prête à valider.
