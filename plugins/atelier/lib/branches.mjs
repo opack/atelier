@@ -21,6 +21,7 @@ export const BRANCH_REASON_CODES = [
   'work-item-open',
   'history-incomplete',
   'content-differs',
+  'delivered-upstream',
   'delivered',
 ]
 
@@ -48,7 +49,9 @@ function identifiersInName(name) {
 
 const verdictOf = (branch, verdict, reason, text) => ({ name: branch.name, verdict, reason, text })
 
-// branch = { name, worktree, candidates, status, contained, delivery }, context = { reference,
+// branch = { name, worktree, candidates, status, contained, delivery, upstream, upstreamDelivery }
+// (`upstream`: { name, gone, ahead } or null; `upstreamDelivery`: the content comparison applied to the
+// remote branch, { commit, base, differingFiles } or null when not computed), context = { reference,
 // defaultBranch, currentBranch } → { name, verdict, reason, text }. The first rule that applies wins.
 export function judgeBranch(branch, context) {
   const kept = (reason, text) => verdictOf(branch, 'kept', reason, text)
@@ -95,8 +98,13 @@ export function judgeBranch(branch, context) {
     return kept('history-incomplete', 'historique incomplet : commit de fusion ou base commune introuvable')
   }
 
-  // Rule 9: a file differs from the merge commit.
+  // Rule 9: a file differs from the merge commit, unless the branch is only behind its remote branch
+  // (its last commit is an ancestor of it) and that remote branch passes the comparison itself (ADR 0029).
   if (delivery.differingFiles.length > 0) {
+    const { upstream, upstreamDelivery } = branch
+    if (upstream && !upstream.gone && upstream.ahead === 0 && upstreamDelivery?.commit && upstreamDelivery.base && upstreamDelivery.differingFiles?.length === 0) {
+      return verdictOf(branch, 'deletable', 'delivered-upstream', `livrée par sa distante ${upstream.name} dans ${upstreamDelivery.commit}`)
+    }
     return kept('content-differs', `fichiers différents du commit de fusion : ${delivery.differingFiles.join(', ')}`)
   }
 
@@ -130,15 +138,17 @@ export function deletionTargets(judgments, names) {
 
 export const BRANCHES_SCHEMA_VERSION = 1
 
-// Local branches printed by `git for-each-ref --format=%(refname)%00%(upstream:short)%00%(upstream:track)
-// refs/heads` → [{ name, upstream: null | { name, gone, ahead } }]. `ahead` is the number of commits not
-// pushed (0 when none), null when the remote branch is gone.
+// Local branches printed by `git for-each-ref --format=%(refname)%00%(upstream:short)%00%(upstream:track)%00%(upstream)
+// refs/heads` → [{ name, upstream: null | { name, gone, ahead }, upstreamRef? }]. `ahead` is the number of
+// commits not pushed (0 when none), null when the remote branch is gone. `upstreamRef` is the full ref of
+// the upstream (`refs/remotes/…` or `refs/heads/…`), internal: never part of the JSON `upstream`.
 export function parseLocalBranches(output) {
   return output.split('\n').filter(Boolean).map((line) => {
-    const [ref, upstream, track = ''] = line.split('\0')
+    const [ref, upstream, track = '', upstreamRef = ''] = line.split('\0')
     const gone = track.includes('gone')
     const ahead = Number(track.match(/ahead (\d+)/)?.[1] ?? 0)
-    return { name: shortRefName(ref), upstream: upstream ? { name: upstream, gone, ahead: gone ? null : ahead } : null }
+    const parsed = { name: shortRefName(ref), upstream: upstream ? { name: upstream, gone, ahead: gone ? null : ahead } : null }
+    return upstream && upstreamRef ? { ...parsed, upstreamRef } : parsed
   })
 }
 
@@ -168,10 +178,10 @@ export function branchInputs({ locals, worktrees, referenceItems, contained }) {
   const checkedOut = new Map(worktrees.filter(({ branch }) => branch).map(({ branch, path, prunable }) => [branch, { path, prunable }]))
   const statuses = new Map(referenceItems.map(({ id, status }) => [id, status]))
   const containedNames = new Set(contained)
-  return locals.map(({ name, upstream }) => {
+  return locals.map(({ name, upstream, upstreamRef }) => {
     const { candidates } = workItemOfBranch(name, referenceItems)
     const status = candidates.length === 1 ? statuses.get(candidates[0]) ?? null : null
-    return { name, upstream, worktree: checkedOut.get(name) ?? null, candidates, status, contained: containedNames.has(name) }
+    return { name, upstream, upstreamRef, worktree: checkedOut.get(name) ?? null, candidates, status, contained: containedNames.has(name) }
   })
 }
 
@@ -186,10 +196,19 @@ export function needsDelivery(input, context) {
     && ![context.reference, context.defaultBranch, context.currentBranch].includes(input.name)
 }
 
-// Entries of the result, judged and sorted. `deliveries`: Map name → delivery of the branch.
-export function branchEntries(inputs, deliveries, context) {
+// Branches whose remote branch may prove the delivery: the content differs from the merge commit, and the
+// remote branch exists and holds the last commit of the branch (`ahead` 0). `deliveries`: Map name →
+// delivery of the branch.
+export function needsUpstreamDelivery(input, deliveries) {
+  const { upstream } = input
+  return Boolean(upstream && !upstream.gone && upstream.ahead === 0 && deliveries.get(input.name)?.differingFiles?.length > 0)
+}
+
+// Entries of the result, judged and sorted. `deliveries`: Map name → delivery of the branch;
+// `upstreamDeliveries`: Map name → delivery of its remote branch (only the branches that need it).
+export function branchEntries(inputs, deliveries, context, upstreamDeliveries = new Map()) {
   const entries = inputs.map((input) => {
-    const judgment = judgeBranch({ ...input, delivery: deliveries.get(input.name) ?? null }, context)
+    const judgment = judgeBranch({ ...input, delivery: deliveries.get(input.name) ?? null, upstreamDelivery: upstreamDeliveries.get(input.name) ?? null }, context)
     return {
       name: input.name,
       workItem: input.candidates.length === 1 ? { id: input.candidates[0], status: input.status } : null,
@@ -220,9 +239,10 @@ const VERDICT_LABELS = { deletable: 'supprimable', manual: 'supprimable à la ma
 // ---------- Deletion (`atelier branches --delete`) ----------
 
 // `git branch` flag of a deletion: `-d` (git checks the merge itself) for a branch without work item
-// whose last commit is in the reference branch, `-D` only for rules 6 and 10 (deletable by hand, or
-// delivered). Closed table: any other reason throws, so that no new reason gets `-D` by default.
-const DELETION_FLAGS = { 'no-work-item-contained': '-d', delivered: '-D', 'work-item-abandoned': '-D' }
+// whose last commit is in the reference branch, `-D` only for rules 6, 9 and 10 (deletable by hand,
+// delivered by its remote branch, or delivered). Closed table: any other reason throws, so that no
+// new reason gets `-D` by default.
+const DELETION_FLAGS = { 'no-work-item-contained': '-d', delivered: '-D', 'delivered-upstream': '-D', 'work-item-abandoned': '-D' }
 export function deletionFlag(judgment) {
   const flag = DELETION_FLAGS[judgment.reason]
   if (!flag) throw new Error(`Raison de suppression inconnue : ${judgment.reason}`)

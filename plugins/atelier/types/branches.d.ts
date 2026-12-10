@@ -16,6 +16,8 @@ export type BranchReasonCode =
   | 'work-item-open'
   | 'history-incomplete'
   | 'content-differs'
+  /** Behind its remote branch, which carries the delivered content (ADR 0029). */
+  | 'delivered-upstream'
   | 'delivered';
 
 export interface BranchJudgment {

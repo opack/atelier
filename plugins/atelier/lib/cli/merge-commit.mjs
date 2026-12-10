@@ -28,8 +28,9 @@ export function mergeCommits(projectRoot, config, reference, ids) {
 // `base` is the common base of the branch and `reference`, null when outside the (shallow) history;
 // `differingFiles` is null when it cannot be computed (no commit, no base), else the files touched by
 // the commits of the branch (those reachable from it and not from `reference`) whose blob at the last
-// commit of the branch is not the one at the merge commit. The branch is always given as
-// `refs/heads/<name>`, so that a tag of the same name is never taken. Git calls: one rev-parse for all
+// commit of the branch is not the one at the merge commit. The branch is given as `refs/heads/<name>` (so
+// that a tag of the same name is never taken), or as the full `ref` of its entry (a remote branch,
+// `refs/remotes/<upstream>`: the same comparison applied to it; the Map key stays `name`). Git calls: one rev-parse for all
 // the bases (and the full hashes of the commits), one log per branch with a commit and a base, one
 // cat-file for all the blobs, asked with full hashes only, and never for a path that cat-file cannot read
 // (line break, carriage return, U+FFFD, submodule: such a path always differs). A merge
@@ -37,23 +38,24 @@ export function mergeCommits(projectRoot, config, reference, ids) {
 // all its parents (conflict resolutions, changes of the merge itself), so that a merge of the reference
 // into the branch does not count the files it brings from the reference (ADR 0025).
 export function contentDeliveries(projectRoot, reference, branches) {
+  const refOf = ({ name, ref }) => ref ?? `refs/heads/${name}`
   const deliveries = new Map(branches.map(({ name, commit }) => [name, { commit: commit ?? null, base: null, differingFiles: null }]))
   const judged = branches.filter(({ commit }) => commit)
   if (!judged.length) {
     return deliveries
   }
-  const revisions = gitRaw(projectRoot, ['rev-parse', ...judged.map(({ name }) => `${reference}...refs/heads/${name}`), ...judged.map(({ commit }) => `${commit}^{commit}`)])
+  const revisions = gitRaw(projectRoot, ['rev-parse', ...judged.map((branch) => `${reference}...${refOf(branch)}`), ...judged.map(({ commit }) => `${commit}^{commit}`)])
   const { bases, commits: fullHashes } = parseMergeBases(revisions, judged.length)
-  const compared = judged.flatMap(({ name, commit }, index) => {
+  const compared = judged.flatMap((branch, index) => {
     if (!bases[index]) {
       return []
     }
-    deliveries.get(name).base = bases[index]
-    const log = gitRaw(projectRoot, ['log', '--diff-merges=combined', '--root', '--raw', '--no-renames', '--no-abbrev', '-z', '--format=%x01%H %P', `${reference}..refs/heads/${name}`, '--'])
+    deliveries.get(branch.name).base = bases[index]
+    const log = gitRaw(projectRoot, ['log', '--diff-merges=combined', '--root', '--raw', '--no-renames', '--no-abbrev', '-z', '--format=%x01%H %P', `${reference}..${refOf(branch)}`, '--'])
     const commits = parseHistory(log)
-    return [{ name, full: fullHashes[index], paths: branchPaths(commits) }]
+    return [{ name: branch.name, ref: refOf(branch), full: fullHashes[index], paths: branchPaths(commits) }]
   })
-  const requests = compared.flatMap(({ name, full, paths: { comparable } }) => comparable.flatMap((path) => [`refs/heads/${name}:${path}`, `${full}:${path}`]))
+  const requests = compared.flatMap(({ ref, full, paths: { comparable } }) => comparable.flatMap((path) => [`${ref}:${path}`, `${full}:${path}`]))
   const found = catFileBatchCheck(projectRoot, requests)
   let offset = 0
   for (const { name, paths } of compared) {

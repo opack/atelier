@@ -41,6 +41,7 @@ La numérotation ne voit que l’arbre courant et les branches déjà récupér�
 
 - un enfant d’un EPIC à branche d’intégration est comparé à la branche de référence, pas à celle de l’EPIC : il reste en général gardé, avec la raison « fichiers différents » ;
 - une fusion par rebase dont la clôture n’est pas le dernier commit de la branche (montée de version ou correction posée après) laisse la branche gardée, avec la même raison ;
+- une branche en retard sur une distante déjà élaguée (`[gone]`) reste gardée, avec la raison « fichiers différents » : sans la distante, rien ne prouve que son contenu est livré. Supprimez-la avec git si vous savez son contenu livré. `/atelier:list` et `/atelier:follow-ups` lancent `git fetch --all --prune` et élaguent donc ces distantes : lancez `/atelier:branches` avant eux pour garder la preuve ;
 - le verdict vaut au moment où vous lancez la commande, pas à l’instant de chaque suppression : une branche qui avance entre le jugement et la suppression par `git branch -D` est supprimée sans que son nouveau commit soit jugé ;
 - une branche supprimée se restaure par `git branch <nom> <commit>` avec le hash que la commande rapporte, tant que git n’a pas élagué ce commit (`git gc`, en général après quelques semaines).
 

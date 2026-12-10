@@ -21,7 +21,7 @@ Si `unavailable` n'est pas `null` (la commande sort alors en code 1), relaie son
 
 Ces commandes ne se déduisent pas : tu n'utilises que les valeurs rendues au §1.
 
-- `remote` non `null` : propose `git fetch --prune '<remote>'` avec cette valeur (entre apostrophes simples ; si elle contient une apostrophe, ne lance rien et dis-le) (la distante supprimée à la fusion devient `[gone]` et la branche de référence est à jour). `remote` vaut `null` : aucun fetch, ne dis rien.
+- `remote` non `null` : propose `git fetch '<remote>'` (sans `--prune`) avec cette valeur (entre apostrophes simples ; si elle contient une apostrophe, ne lance rien et dis-le) (la branche de référence et les distantes sont mises à jour ; élaguer effacerait la distante dont dépend la preuve « livrée par sa distante »). `remote` vaut `null` : aucun fetch, ne dis rien.
 - `prunableWorktrees` non vide : propose `git worktree prune` et nomme les chemins concernés. Liste vide : rien à proposer.
 
 Ne lance que ce que l'utilisateur accepte. Un échec (réseau, droits) se signale en une ligne et ne bloque pas. Si tu as lancé au moins une de ces commandes, relance `atelier branches --json` et travaille sur ce nouveau résultat ; sinon garde le premier.

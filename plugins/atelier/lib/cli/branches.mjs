@@ -15,6 +15,7 @@ import {
   formatDeletion,
   gitErrorLine,
   needsDelivery,
+  needsUpstreamDelivery,
   parseLocalBranches,
   parseWorktrees,
   referenceStatus,
@@ -59,7 +60,7 @@ function readResult(projectRoot, config, reference, defaultBranch, current) {
   const referenceItems = [...projectIndex(index, { ref: reference, currentBranch: current }).values()]
     .filter((entry) => entry.here)
     .map((entry) => ({ id: entry.id, branch: entry.here.branch, status: referenceStatus(entry.here) }))
-  const locals = parseLocalBranches(gitRaw(projectRoot, ['for-each-ref', '--format=%(refname)%00%(upstream:short)%00%(upstream:track)', 'refs/heads']))
+  const locals = parseLocalBranches(gitRaw(projectRoot, ['for-each-ref', '--format=%(refname)%00%(upstream:short)%00%(upstream:track)%00%(upstream)', 'refs/heads']))
   const worktrees = parseWorktrees(gitRaw(projectRoot, ['worktree', 'list', '--porcelain']))
   const contained = gitRaw(projectRoot, ['for-each-ref', `--merged=${reference}`, '--format=%(refname)', 'refs/heads']).split('\n').filter(Boolean).map(shortRefName)
   const remotes = gitRaw(projectRoot, ['remote']).split('\n').filter(Boolean)
@@ -68,12 +69,17 @@ function readResult(projectRoot, config, reference, defaultBranch, current) {
   const inputs = branchInputs({ locals, worktrees, referenceItems, contained })
   const judged = inputs.filter((input) => needsDelivery(input, context))
   const commits = mergeCommits(projectRoot, config, reference, [...new Set(judged.map(({ candidates }) => candidates[0]))])
-  const deliveries = contentDeliveries(projectRoot, reference, judged.map(({ name, candidates }) => ({ name, commit: commits.get(candidates[0]) ?? null })))
+  const mergeCommitOf = ({ candidates }) => commits.get(candidates[0]) ?? null
+  const deliveries = contentDeliveries(projectRoot, reference, judged.map((input) => ({ name: input.name, commit: mergeCommitOf(input) })))
+  // Second grouped pass: the same comparison applied to the remote branch of the branches that may be
+  // proven by it (ADR 0029).
+  const behind = judged.filter((input) => needsUpstreamDelivery(input, deliveries))
+  const upstreamDeliveries = contentDeliveries(projectRoot, reference, behind.map((input) => ({ name: input.name, commit: mergeCommitOf(input), ref: input.upstreamRef })))
   return branchesResult({
     referenceBranch: reference,
     remote,
     prunableWorktrees: worktrees.filter(({ prunable }) => prunable).map(({ path }) => path),
-    branches: branchEntries(inputs, deliveries, context),
+    branches: branchEntries(inputs, deliveries, context, upstreamDeliveries),
   })
 }
 
