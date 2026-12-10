@@ -40,5 +40,6 @@ Aucun contenu de chantier : ni écart du code, ni plan d'action, ni correction ;
 - Le tableau des lots mêle le découpage prévu et des lots ajoutés en cours de route ; seuls `decisions.md` et le bilan de l'EPIC disent lesquels étaient prévus.
 - Une même relation est écrite à deux endroits (le `rel_parent` de l'enfant et la cellule du plan) : ils peuvent diverger, ce qu'un contrôle doit signaler.
 - Deux enfants ouverts en parallèle sur des branches différentes s'inscrivent dans le même plan sans se voir tant que l'un n'a pas fusionné ; un conflit de fusion peut en résulter.
+- Retirer un identifiant de la colonne ou le déplacer d'un lot à l'autre, hors reprise, n'a pas de commande : cela se fait à la main, en exception tracée dans le `decisions.md` de l'EPIC.
 - Un plan d'EPIC sans la colonne est un plan à corriger, pas un ancien format à lire : un plan antérieur à cette règle se corrige une fois, à la main, en ajoutant la colonne.
 
