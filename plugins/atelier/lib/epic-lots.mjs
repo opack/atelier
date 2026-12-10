@@ -199,6 +199,16 @@ function lotOf(table, row) {
   }
 }
 
+// The identifier of `identifiers` (a lot's « Chantier » cell) that `id` takes the place of: the
+// first of them found in `replaced` (its rel_replaces), or null when there is none or `id` is
+// already in the cell.
+export function replacedIn(identifiers, id, replaced = []) {
+  if (identifiers.includes(id)) {
+    return null
+  }
+  return identifiers.find((identifier) => replaced.includes(identifier)) ?? null
+}
+
 // The plan text with `id` in the « Chantier » cell of the lot at `order`: after the identifiers
 // already there, or in the place of the first of `replaced` found there. Unchanged when `id` is
 // already in the cell. The lot must exist and the plan have no problem (epicPlanProblems).
@@ -208,8 +218,8 @@ export function withWorkItemInLot(planText, order, id, replaced = []) {
   if (lot.identifiers.includes(id)) {
     return planText
   }
-  const taken = lot.identifiers.findIndex((identifier) => replaced.includes(identifier))
-  const identifiers = taken < 0 ? [...lot.identifiers, id] : lot.identifiers.map((identifier, position) => (position === taken ? id : identifier))
+  const taken = replacedIn(lot.identifiers, id, replaced)
+  const identifiers = taken === null ? [...lot.identifiers, id] : lot.identifiers.map((identifier) => (identifier === taken ? id : identifier))
   const cell = lot.row.cells[table.columns.workItem]
   const raw = planText.slice(cell.start, cell.end)
   const text = identifiers.join(IDENTIFIER_SEPARATOR)

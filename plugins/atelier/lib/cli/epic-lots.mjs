@@ -4,7 +4,7 @@
 import { readFileSync, writeFileSync } from 'node:fs'
 import { join } from 'node:path'
 import { atelierRootOf, FIXED_NAMES } from '../common.mjs'
-import { epicPlanProblems, lotAt, lotCiting, readLotsTable, withAddedLot, withWorkItemInLot } from '../epic-lots.mjs'
+import { epicPlanProblems, lotAt, lotCiting, readLotsTable, replacedIn, withAddedLot, withWorkItemInLot } from '../epic-lots.mjs'
 import { shownVersions } from '../list-versions.mjs'
 import { isClosedHere, knownLinks, parentsOf, parseRelations } from '../relations.mjs'
 import { VOCABULARY } from '../vocabulary.mjs'
@@ -108,10 +108,9 @@ export function commandEpicLot(cliArguments) {
     if (citing && citing.order !== lot.order) {
       refuse(`${childId} est déjà cité par le lot ${citing.order} de ${parentId} : un chantier n’est dans qu’un lot.`)
     }
-    text = withWorkItemInLot(planText, lot.order, childId, knownLinks(index, childId, 'replaces'))
-    // The identifier the child took the place of (rel_replaces), read back from the written cell.
-    const written = lotAt(readLotsTable(text), lot.order).identifiers
-    const replaced = lot.identifiers.find((identifier) => !written.includes(identifier))
+    const replaces = knownLinks(index, childId, 'replaces')
+    text = withWorkItemInLot(planText, lot.order, childId, replaces)
+    const replaced = replacedIn(lot.identifiers, childId, replaces)
     const place = replaced ? `, à la place de ${replaced}` : ''
     message = `${childId} ${citing ? 'est déjà inscrit dans' : 'inscrit dans'} le lot ${lot.order} de ${parentId}${place}.`
   }
