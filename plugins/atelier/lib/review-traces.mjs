@@ -41,7 +41,7 @@ export function recordReviewRefusal(workItem, reviewer, { adr = null, adrExists 
     if (reviewer !== 'spec-critic') {
       return '« --adr » ne s’emploie qu’avec spec-critic.'
     }
-    return adrExists ? null : `l’${VOCABULARY.adr.term} ${adr} n’est pas proposé (un seul fichier ${adr}-*.md) dans le dossier du chantier ${workItem.id}.`
+    return adrExists ? null : `l’${VOCABULARY.adr.term} ${adr} n’est pas proposé, ou l’est plusieurs fois (un seul fichier ${adr}-*.md attendu), dans le dossier du chantier ${workItem.id}.`
   }
   if (reviewer !== 'spec-critic' && workItem.spec.data.status !== 'signed') {
     return `${reviewer} relit les tests ou l’implémentation d’une spec signée : la spec de ${workItem.id} n’est pas signée (brouillon, close ou abandonnée).`
