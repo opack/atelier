@@ -21,7 +21,7 @@ export function mergeBaseOf(projectRoot, ref) {
   } catch (error) {
     if (error.status === 1 && !error.stderr?.toString().trim()) {
       const shallow = gitOutput(projectRoot, ['rev-parse', '--is-shallow-repository']) === 'true'
-      return { error: { reason: 'merge-base-missing', message: mergeBaseMissingMessage(ref, shallow) } }
+      return { error: { reason: 'merge-base-missing', message: mergeBaseMissingMessage(shortRefName(ref), shallow) } }
     }
     throw error
   }
