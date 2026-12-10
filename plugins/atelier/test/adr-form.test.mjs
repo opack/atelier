@@ -1,9 +1,8 @@
 import assert from 'node:assert/strict'
-import { spawnSync } from 'node:child_process'
 import { existsSync, readFileSync } from 'node:fs'
 import { join } from 'node:path'
 import { describe, it } from 'node:test'
-import { atelierBin, atelierOk, atelierRun, git, makeRepository, setHeader } from './helpers.mjs'
+import { atelierOk, atelierRun, git, makeRepository, runCli, setHeader } from './helpers.mjs'
 import { adrRepository, adrRoot, adrText, changedPaths, proposedFolder } from './helpers-adr.mjs'
 
 // Form checks of `atelier adr accept NNNN [--check]`: every check passes before anything is written
@@ -127,7 +126,7 @@ describe("inventaire des branches de l'acceptation (OD6)", () => {
     const branches = Object.fromEntries(Array.from({ length: count }, (_, index) => [`feat/FEAT-${70 + index}-x`, { [`docs/work-items/FEAT-${70 + index}-x/adr/${String(20 + index).padStart(4, '0')}-b.md`]: adrText(String(20 + index).padStart(4, '0')), [`docs/work-items/FEAT-${70 + index}-x/adr/rejected/${String(40 + index).padStart(4, '0')}-r.md`]: adrText('0040') }]))
     const directory = adrRepository({ main: { 'docs/adr/0001-un.md': adrText('0001') }, branches, proposed: { '0014-x.md': adrText('0014') } })
     const trace = join(directory, '.git', 'trace.log')
-    const result = spawnSync(process.execPath, [atelierBin, 'adr', 'accept', '0014', '--check'], { cwd: directory, encoding: 'utf8', env: { ...process.env, CLAUDE_PROJECT_DIR: directory, GIT_TRACE: trace } })
+    const result = runCli(directory, ['adr', 'accept', '0014', '--check'], { GIT_TRACE: trace })
     assert.equal(result.status, 0, `${result.stdout}${result.stderr}`)
     return readFileSync(trace, 'utf8').split('\n').filter((line) => /trace: built-in: git /.test(line)).length
   }

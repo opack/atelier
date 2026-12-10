@@ -5,6 +5,7 @@ import { join } from 'node:path'
 import { atelierRootOf, parseFrontMatter, setFrontMatterValues, toProjectRelativePath, FIXED_NAMES } from '../common.mjs'
 import { hasRelations, relationProblems } from '../relations.mjs'
 import { configFile } from '../companion.mjs'
+import { reducedCommandProblems } from '../checks.mjs'
 import { appendAmendmentEntry, checkSpecParts, resolveSupervision } from '../spec.mjs'
 import { findProjectRoot, gitUserName, loadConfigOrFail, requireConfig, today } from './common.mjs'
 import { currentBranch, requireActiveWorkItem } from './identifiers.mjs'
@@ -64,6 +65,9 @@ export function commandCheckSpec([path]) {
   // A warning only: the exit code does not change.
   const warning = tree ? lotWarningFor(data, tree) : null
   if (warning) console.log(`Avertissement : ${warning}`)
+  if (config) {
+    reducedCommandProblems(config).forEach((note) => console.log(note))
+  }
   const problems = configProblem ? [...gaps, configProblem] : gaps
   if (problems.length === 0) {
     console.log('Spec complète.')
