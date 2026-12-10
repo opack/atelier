@@ -26,3 +26,9 @@ Une entrée écrite par l'IA sans accord de l'utilisateur, à tout niveau de sup
 - Contexte : questions ouvertes du cadrage, tranchées par l'utilisateur selon les propositions.
 - Écarté : une règle sans exception de demande explicite, parce que l'agent refuserait une demande légitime (licence, crédits) ; un manquement « à discuter », parce qu'un nom publié se retire mal.
 - Conséquence : la commande des noms se construit en TDD ; consignes des agents et site en tranche « TDD : non ».
+
+## 2026-12-10 : relecture de la spec, traitements acceptés par l'utilisateur
+- SB1 (nom d'une trace en prose sans limite définie) : la prose des traces n'est plus lue ; sources = auteurs et committers git, `user.name`, `signed_by`. Le réglage du nom de celui qui décide (FIX-104) s'ajoutera aux sources dans FIX-104, qui en porte le critère (option 1, sans dépendance entre les chantiers).
+- Écarté : des délimiteurs autour des noms dans les traces, parce que les traces passées sont en prose et qu'un nom de trace a toujours une source qu'on peut lire directement ; `rel_depends_on: FIX-104`, parce qu'il bloquerait ce chantier.
+- SB2 : un login employé pour désigner une personne compte comme un nom ; signataires, `user.name` et traces simulés reçoivent un nom fictif (tests et site de ce dépôt corrigés). Écarté : admettre le login public.
+- SD1 documents de chantier couverts, hors traces ; SD2 le relecteur cite l'emplacement, pas le nom ; SD3 demande explicite consignée dans `decisions.md` ; SD4 `user.name` en source, valeur de repli écartée, dépôt sans commit vide, skills qui poursuivent sans la liste ; SD5 exclusion exacte, casses distinctes, `localeCompare` ; SD6 compagnon : commits du code et du compagnon, sans limite ; SD7 coquilles.

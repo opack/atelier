@@ -17,12 +17,12 @@ L'agent qui écrit le code connaît le nom de l'utilisateur et celui des personn
 <!-- Une décision, un compromis : un « et » qui joint deux décisions qu'on pourrait défaire séparément en fait deux ADR.
 Formule la règle voulue en « doit / ne doit jamais ». Ce que le code n'applique pas encore n'en est pas retiré et n'est
 pas écrit ici. -->
-L'agent ne doit jamais écrire le nom d'une personne réelle dans le code, les tests, les commentaires, les métadonnées ou la documentation du projet : il écrit « l'utilisateur », « le signataire », ou un nom fictif pour une donnée de test. La revue doit le vérifier sur chaque diff, et un manquement est bloquant.
+L'agent ne doit jamais écrire le nom d'une personne réelle dans le code, les tests, les commentaires, les métadonnées, la documentation du projet ou les documents de chantier : il écrit « l'utilisateur », « le signataire », ou un nom fictif pour une donnée de test, y compris pour simuler un signataire. La revue doit le vérifier sur chaque diff, et un manquement est bloquant.
 
-Seules exceptions :
+Le relecteur cite un manquement par son emplacement, sans recopier le nom. Seules exceptions :
 - les traces de validation des documents de chantier (signataire d'une spec, « acceptée par », « validée par ») : elles disent qui a décidé ;
-- un login de dépôt employé comme identifiant technique (préfixe de branche, propriétaire d'une marketplace, champ `author`, chemin d'une URL).
-- un nom que l'utilisateur demande explicitement d'écrire à un endroit précis (licence, crédits) : à cet endroit seulement.
+- un login de dépôt employé comme identifiant technique (préfixe de branche, propriétaire d'une marketplace, champ `author`, chemin d'une URL) ; employé pour désigner une personne, un login compte comme un nom ;
+- un nom que l'utilisateur demande explicitement d'écrire à un endroit précis (licence, crédits) : à cet endroit seulement, la demande étant consignée dans le journal du chantier.
 
 ## Alternatives rejetées
 <!-- Au moins deux options écartées, dont le statu quo, chacune avec sa raison.
