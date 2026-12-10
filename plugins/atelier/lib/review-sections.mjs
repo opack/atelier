@@ -27,7 +27,7 @@ const WELL_FORMED_TITLE = new RegExp(
 
 // The scope of a review section title, written canonically (`tranche 2`, `chantier`, `ensemble`);
 // null when the title is not a review title, `{ malformed: true }` when its scope is absent or
-// malformed, or its date is not a real AAAA-MM-JJ date.
+// malformed, or its date is not a real YYYY-MM-DD date.
 export function reviewTitleScope(title) {
   if (!REVIEW_TITLE.test(title)) {
     return null
@@ -62,7 +62,7 @@ export function reviewSectionRefusal(workItem) {
   const scopes = `${SCOPES.slice} N, ${SCOPES.workItem} ou ${SCOPES.overall}`
   if (malformed.length) {
     const cited = malformed.map(({ title }) => `- « ## ${title} »`).join('\n')
-    return `${FIXED_NAMES.review} a des titres de revue dont la portée est absente ou mal formée :\n${cited}\nForme attendue : « ${REVIEW_TITLE_FORM} » (portée : ${scopes} ; numéro et date facultatifs, date AAAA-MM-JJ).`
+    return `${FIXED_NAMES.review} a des titres de revue mal formés (portée absente ou mal formée, date qui n’est pas AAAA-MM-JJ, ou texte après la date) :\n${cited}\nForme attendue : « ${REVIEW_TITLE_FORM} » (portée : ${scopes} ; numéro et date facultatifs, date AAAA-MM-JJ).`
   }
   const scope = currentReviewScope(workItem)
   if (read.some((entry) => entry.scope === scope)) {

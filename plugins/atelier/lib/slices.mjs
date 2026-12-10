@@ -146,7 +146,7 @@ export function planSliceCount(planText) {
 // Where the work item stands in its slices. `model`:
 // 'none'   : SPIKE without TDD, outside the slice cycle;
 // 'single' : a single slice (no plan, or a plan with at most one slice; a work item without `slice` is in slice 1);
-// 'sliced' : several slices; `slice` is the current one (a number, or `'chantier'` for the
+// 'sliced' : several slices; `slice` is the current one (a number, or WORK_ITEM_REVIEW for the
 //            review of the whole work item) and `sliceCount` the number of slices of the plan.
 // `slice` and `sliceCount` are null unless the model is 'sliced'.
 export function sliceState(workItem) {

@@ -157,7 +157,7 @@ export function normalize(text) {
     .trim()
 }
 
-// A date written AAAA-MM-JJ that exists in the calendar.
+// A date written YYYY-MM-DD that exists in the calendar.
 export function isRealDate(date) {
   const parsed = new Date(`${date}T00:00:00Z`)
   return !Number.isNaN(parsed.getTime()) && parsed.toISOString().slice(0, 10) === date
