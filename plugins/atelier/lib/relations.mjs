@@ -54,9 +54,10 @@ export function workItemTreesOf(content, idLength = 20) {
 // (facts and absolute path of its directory in the current tree), hereDirectories (names of its
 // directories in the current tree: several when the identifier is duplicated, the last one is
 // kept), branches ([{ branch, data, ... }] in the other branches, with whatever else the reader
-// recorded: facts, date, local, and `directory`, the name of its directory in that branch) }. `here` is [{ id, directory, data, facts, path }],
-// `branchHeaders` [{ branch, id, directory, data, ... }] and `heads` [{ id, directory, data,
-// facts }] (committed versions of the current branch); `directory` may be missing. The heads
+// recorded: facts, date, local, and `directory`, the name of its directory in that branch) }.
+// `here` is [{ id, directory, data, facts, path }], `branchHeaders` [{ branch, id, directory, data,
+// ... }] and `heads` [{ id, directory, data, facts }] (committed versions of the current branch);
+// `directory` may be missing. The heads
 // create no entry: they are kept apart, in the non-enumerable `heads` property of the index (a Map
 // id → { directory, data, facts }), for `projectIndex` and `knownLinks`.
 export function buildWorkItemIndex(here, branchHeaders, heads = []) {

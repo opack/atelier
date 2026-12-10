@@ -59,9 +59,10 @@ export function workItemIndex(codeRoot, config, current = null) {
   return readWorkItemIndex(codeRoot, config, current).index
 }
 
-// { index, refs, fullRefs }: the index, the names of the refs it read (the current branch excluded) and
-// `fullRefs`, a Map name → full ref (refs/heads/… or refs/remotes/…, the local branch first on a clash).
-// `for-each-ref` sorts by ref name (refs/heads before refs/remotes), the order `projectIndex` relies on to take the first version of a name.
+// { index, refs, fullRefs }: the index, the names of the refs it read (the current branch
+// excluded) and `fullRefs`, a Map name → full ref (refs/heads/… or refs/remotes/…, the local branch
+// first on a clash). `for-each-ref` sorts by ref name (refs/heads before refs/remotes), the order
+// `projectIndex` relies on to take the first version of a name.
 export function readWorkItemIndex(codeRoot, config, current = null) {
   // The refs and trees are those of the repository holding the documents.
   const atelierRoot = atelierRootOf(codeRoot, config)

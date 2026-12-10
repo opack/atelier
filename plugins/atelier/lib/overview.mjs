@@ -1,5 +1,6 @@
 // Model of the overview (`atelier overview --json`, contract in types/overview.d.ts, ADR 0024): the
-// work items, their relations and the ready section, as data in codes (no displayed text).
+// work items, their relations, the ready section and the open follow-ups (judged in the reference
+// branch), as data in codes (no displayed text).
 // Pure functions: no access to the disk, git or the environment.
 
 import { followUpJson, openFollowUps } from './follow-ups.mjs'
