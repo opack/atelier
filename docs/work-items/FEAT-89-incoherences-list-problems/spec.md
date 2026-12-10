@@ -12,7 +12,7 @@ signed_at: 2026-12-09
 rel_parent: EPIC-73
 rel_depends_on: FEAT-87, FEAT-108
 slice_tdd: yes
-tests_commit: ecae12a
+tests_commit: 
 slice: 4
 slice_base: 49de940da3151fdf5169883be767999a210649e0
 ---
@@ -146,3 +146,4 @@ Dépôts jetables des tests de `list` et de la vue d'ensemble : branche de réf�
 - 2026-12-10 : tests regelés : 3730706
 - 2026-12-10 : tests rouverts (gel quitté : 3730706) : OD13 (test pur du lecteur de git worktree list) et OD14 (bypass.json illisible par le système, AC-16) : ajouts seulement, choix de Didier
 - 2026-12-10 : tests regelés : ecae12a
+- 2026-12-10 : tests rouverts (gel quitté : ecae12a) : revue 1 de la tranche 4 : RD15 ordre des chantiers d'un débrayage par numéro puis identifiant, RD16 texte en compagnon (chemin absolu du worktree du projet), accord Didier
