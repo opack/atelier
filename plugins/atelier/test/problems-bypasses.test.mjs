@@ -181,3 +181,14 @@ describe('worktrees: git worktree list --porcelain -z', () => {
     assert.deepEqual(parseWorktrees(''), [])
   })
 })
+
+describe('bypasses: order of the work items', () => {
+  it('chantiers d’un débrayage triés par numéro puis par identifiant, comme les autres familles [FEAT-89 AC-14]', () => {
+    const index = indexOf({
+      disk: ['FEAT-10', 'FEAT-9', 'FIX-9', 'FIX-1'].map((id) => header(id, 'signed', { branch: 'feat/commune' })),
+    })
+    const worktrees = [{ path: '.', branch: 'feat/commune', bypassText: bypassText({ branch: 'feat/commune', reason: 'r', at: AT }) }]
+    const [bypass] = bypassesOf(index, worktrees, [ref('feat/commune')])
+    assert.deepEqual(bypass.workItems, ['FIX-1', 'FEAT-9', 'FIX-9', 'FEAT-10'])
+  })
+})

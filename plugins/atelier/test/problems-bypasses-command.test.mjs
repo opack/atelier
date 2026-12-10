@@ -248,3 +248,21 @@ describe('atelier list --problems: bypasses in a companion', () => {
     assert.deepEqual({ companion: status(companion), project: status(project), second: status(second) }, before)
   })
 })
+
+describe('atelier list --problems: bypasses of a companion in the text', () => {
+  it('texte en compagnon : chaque débrayage avec le chemin absolu de son worktree dans le dépôt du projet [FEAT-89 AC-14, AC-20]', () => {
+    const configDir = configDirectory()
+    const companion = companionRepository([], { branchFormat: null })
+    writeWorkItem(companion, { id: 'FEAT-1', relations: { branch: 'feat/FEAT-1-x' } })
+    commitAll(companion)
+    const project = clientWithDecoys()
+    const second = addWorktree(project, 'feat/FEAT-1-x', { create: true })
+    writeRegistry(configDir, { 'github.com/client/app': companion })
+    writeBypass(project, { branch: 'main', reason: 'principal du projet', at: AT })
+    writeBypass(second, { branch: 'feat/FEAT-1-x', reason: 'second du projet', at: AT })
+    const result = inClient(second, configDir, 'list', '--problems')
+    assert.equal(result.status, 0, result.output)
+    assert.ok(mentions(lineWith(result.stdout, 'principal du projet'), project), result.stdout)
+    assert.ok(mentions(lineWith(result.stdout, 'second du projet'), second), result.stdout)
+  })
+})
