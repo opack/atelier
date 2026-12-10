@@ -102,3 +102,22 @@ Traitement d'un point, la cellule commence par l'un de ces mots-clés : corrigé
   - « branche introuvable » écrit sous le titre et sur la ligne du chantier (exigé par un test figé).
   - Tranche 5 : rendre `problems.warnings` dans la page par `warningText` et `e()`.
   - ADR 0034 proposé à faire accepter par `/atelier:adr` avant la clôture.
+
+## Revue 2 : tranche 3 : 2026-12-10
+- Commit revu : 540e008
+- Base : 20c61a3
+- Corrections depuis la revue 1 : ada2c40
+
+### Bloquant
+| Point | Fichier | Traitement |
+|---|---|---|
+| Aucun | | |
+
+### À discuter
+| Point | Fichier | Traitement |
+|---|---|---|
+| Aucun | | |
+
+- Bilan de la revue : RD10 à RD12 vérifiés corrigés, sans régression (1626 tests verts, tests figés intacts) ; RD9 reste reporté à la tranche 5.
+- Informations :
+  - `REF_LIST_ARGUMENTS` est déclarée après sa première utilisation dans `lib/cli/relations.mjs` (sans effet à l'exécution).
