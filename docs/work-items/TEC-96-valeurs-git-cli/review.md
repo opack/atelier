@@ -288,7 +288,7 @@ Idée (sans traitement) : `new` §3 cite pour `error` des `epics` « divergée o
 | Point | Fichier | Traitement |
 |---|---|---|
 | RD36. Le relevé AC-5 de la revue 1 de la tranche 5 ne cite aucun test | review.md (revue 1 de la tranche 5) | corrigé (relevé ci-dessous, commit de cette revue) (accord Didier) |
-| RD37. Le commentaire figé de `repo-state.test.mjs` dit encore que `uncommittedCode` trie comme `use`, faux depuis RD33 | test/repo-state.test.mjs:135 | reporté (tranche 6) : réouverture de ce fichier en tranche 6 (« as `set-reviewed` counts them (`reviewCodeFiles`) »), entrée dans decisions.md (accord Didier) |
+| RD37. Le commentaire figé de `repo-state.test.mjs` dit encore que `uncommittedCode` trie comme `use`, faux depuis RD33 | test/repo-state.test.mjs:135 | corrigé (ba5b4b2), reporté de la tranche 5 : commentaire corrigé au build de la tranche 6 sans réouverture (`reopen-tests` refuse une tranche « TDD : non »), entrée dans decisions.md (accord Didier) |
 
 - RD33, RD34, RD35 et OD31 vérifiés corrigés, sans régression.
 
@@ -301,3 +301,49 @@ Relevé AC-5 de la tranche 5 (prose retirée, remplaçant, test ; tests dans `te
 - `reviewer.md` l. 50, fusions au premier parent dans l'ordre, branche par défaut reconnue à son second parent et non au message (`git log --first-parent --merges`, `merge-base --is-ancestor`) : `parseMergeLog`, `mergeOrigin` ; tests « fusion d'un enfant puis de la branche par défaut… », « un message qui nomme la branche par défaut ne suffit pas… », « aucune fusion depuis la base… ».
 - Branche par défaut sur le remote de la règle (ADR 0028) : test « branche par défaut sur le remote de la règle… » ; inconnue (`from: null`, `warning`) : test « branche par défaut inconnue… ». Fusion faite dans un enfant : OD29, test « fusion faite dans un enfant… ».
 - `review` §1, code non commité (« les documents du chantier mis à part ») : `project.uncommittedCode` par `reviewCodeFiles` ; tests `repo-state.test.mjs` « le code non commité, sans les documents du chantier, les freePaths ni .atelier », « .claude/** non commité compte comme code… », « mode compagnon : docs/work-items… », « sans configuration d'atelier (init) : uncommittedCode vaut null… » ; `review.test.mjs` « leaves .claude/settings.local.json out in companion mode… ».
+
+## Revue 1 : tranche 6 : 2026-12-10
+- Commit revu : 9e6b614
+- Base : ccc2ed7 (slice_base) ; fusion de `main` 8b1c47c revue par sa résolution (`git show --remerge-diff`)
+
+### Bloquant
+| Point | Fichier | Traitement |
+|---|---|---|
+| Aucun | | |
+
+### À discuter
+| Point | Fichier | Traitement |
+|---|---|---|
+| RD38. `limites.md` prête à `status`, au bandeau, à `base` et à `list --ready` des refus et des affichages qu'ils n'ont pas, et omet `branches` | site/reference/limites.md:112 | corrigé (32d98ae) : refus de `check-commits` et `branches`, de `close-check` pour un `SPIKE` et de `set-reviewed` pour une branche d'intégration illisible en tranche 1 (précisé par RD42) ; erreur dans le JSON de `base` ; avertissement de `list --ready` ; `baseBranch: null` de `status --json` (accord Didier) |
+| RD39. `commandes.md` : `base.ref` local sans remote, `companion: null` de `repo-state` (plusieurs compagnons, dossier hors git), valeurs de `spec.reason` d'`use --json`, `push.message` en HEAD détaché | site/reference/commandes.md:41, 44, 45, 46 | corrigé (32d98ae) (accord Didier) |
+| RD40. Aucun test d'`atelier branches` avec plusieurs remotes sans `origin`, comportement changé par la fusion de `main` | test/branches-git.test.mjs:219 | test ajouté : « deux remotes sans origin : indisponible no-reference… » dans `branches-git.test.mjs` (accord Didier) |
+| RD41. `decisions.md` écarte le remote du modèle de la vue d'ensemble au motif d'une rupture de contrat que l'ADR 0024 ne prévoit pas | decisions.md (entrée tranche 6), lib/overview-page.mjs:37 | corrigé (32d98ae) : raison réécrite dans `decisions.md` ; ajout de `remote` à la cause `base-unavailable` inscrit en suite du bilan (option 2, choix Didier) |
+
+- Point repris : RD37 réglé (commentaire de `test/repo-state.test.mjs` corrigé au build de la tranche 6, ba5b4b2).
+- Informations :
+  - `npm test` 1818/1818 en local ; CI de la PR à vérifier (Windows, Node 22/24).
+  - Test figé de FEAT-100 modifié par choix de Didier : assertion juste au regard de l'ADR 0028 (`upstream/main`, remote `upstream`).
+  - Résolution de la fusion 8b1c47c conforme (ADR 0026, 0028, 0029, 0033) ; `remoteOfReference` supprimé sans perte.
+  - `grep` des `origin` dans `lib/` : seul `DEFAULT_REMOTE` (lib/remote.mjs:5) et des exemples en commentaire.
+  - ADR 0028 encore proposé : à accepter par `/atelier:adr` avant clôture (AC-7).
+  - Les messages de la CLI tutoient (`remoteRefusalMessage`) alors que le site vouvoie : cohérent avec les autres messages de la CLI.
+
+## Revue 2 : tranche 6 : 2026-12-10
+- Commit revu : 32d98ae
+- Base : ccc2ed7 (slice_base)
+- Corrections depuis la revue 1 : 32d98ae (code, site, test), decisions.md et review.md dans le commit de la revue
+
+### Bloquant
+| Point | Fichier | Traitement |
+|---|---|---|
+| Aucun | | |
+
+### À discuter
+| Point | Fichier | Traitement |
+|---|---|---|
+| RD42. `limites.md` dit encore que `set-reviewed` et `close-check` refusent avec plusieurs remotes sans `origin`, vrai seulement pour un `SPIKE` ou une branche d'intégration illisible en tranche 1 | site/reference/limites.md:112, review.md (RD38) | corrigé (32d98ae) : phrase du site et cellule de RD38 alignées sur le code (accord Didier) |
+
+- RD38, RD39, RD40, RD41 vérifiés corrigés, sans régression ; RD40 discriminant (un remote choisi au hasard le ferait échouer).
+- Informations :
+  - Forme : puces des informations de la revue 1 indentées, ligne du test de RD40 corrigée (219) ; commentaire de `pushPlan` (lib/remote.mjs:52) aligné sur `detached` avec message.
+  - ADR 0028 encore proposé : à accepter par `/atelier:adr` avant clôture (AC-7).
