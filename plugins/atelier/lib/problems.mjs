@@ -3,7 +3,7 @@
 
 import { specStatus } from './common.mjs'
 import { workItemNumber } from './identifiers.mjs'
-import { declaredName, shownVersions } from './list-versions.mjs'
+import { carriesCurrentBranch, carryingBranches, declaredName, shownVersions } from './list-versions.mjs'
 import { CLOSED_STATUSES } from './relations.mjs'
 
 // Duplicates among the work items of the index:
@@ -76,8 +76,8 @@ function branchDuplicates(index, currentBranch) {
     if (!version || CLOSED_STATUSES.includes(specStatus({ data: version.data }))) {
       continue
     }
-    const branches = new Set(entry.branches.filter((branch) => branch.facts.data?.branch === declaredName(branch)).map(declaredName))
-    if (currentBranch && entry.here?.branch === currentBranch) {
+    const branches = new Set(carryingBranches(entry).map(declaredName))
+    if (carriesCurrentBranch(entry, currentBranch)) {
       branches.add(currentBranch)
     }
     if (branches.size > 1) {

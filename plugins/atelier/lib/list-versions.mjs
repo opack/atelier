@@ -16,6 +16,17 @@ export function declaredName(branch) {
   return branch.local ? branch.branch : withoutRemote(branch.branch)
 }
 
+// Whether the spec of the current tree declares the current branch (`branch:`).
+export function carriesCurrentBranch(entry, currentBranch) {
+  return Boolean(entry.here && currentBranch && entry.here.branch === currentBranch)
+}
+
+// The other branches whose version of the spec declares them (a remote branch compared without its
+// remote prefix, see declaredName).
+export function carryingBranches(entry) {
+  return entry.branches.filter((branch) => branch.facts.data?.branch === declaredName(branch))
+}
+
 // The version of an index entry that is shown, by the first rule that applies:
 // 1. the spec of the current tree declares the current branch (`branch:`): the current tree;
 // 2. the work item is closed in the current tree: the current tree (a status never goes back);
@@ -28,13 +39,13 @@ export function declaredName(branch) {
 function chooseVersion(entry, currentBranch) {
   const here = entry.here ? { facts: entry.hereFacts, location: null } : null
   const onBranch = (branch) => ({ facts: branch.facts, location: branch.branch })
-  if (here && currentBranch && entry.here.branch === currentBranch) {
+  if (carriesCurrentBranch(entry, currentBranch)) {
     return here
   }
   if (here && CLOSED_STATUSES.includes(specStatus({ data: entry.here }))) {
     return here
   }
-  const carrying = entry.branches.filter((branch) => branch.facts.data?.branch === declaredName(branch))
+  const carrying = carryingBranches(entry)
   if (carrying.length) {
     return onBranch(mostRecent(carrying))
   }

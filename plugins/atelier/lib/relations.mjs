@@ -53,8 +53,8 @@ export function workItemTreesOf(content, idLength = 20) {
 // current tree first, or null), here (header in the current tree, or null), hereFacts and herePath
 // (facts and absolute path of its directory in the current tree), hereDirectories (names of its
 // directories in the current tree: several when the identifier is duplicated, the last one is
-// kept), branches ([{ branch, directory (name of the directory, or null), data, ... }] in the other branches, with whatever else the reader
-// recorded: facts, date, local) }. `here` is [{ id, directory, data, facts, path }],
+// kept), branches ([{ branch, data, ... }] in the other branches, with whatever else the reader
+// recorded: facts, date, local, and `directory`, the name of its directory in that branch) }. `here` is [{ id, directory, data, facts, path }],
 // `branchHeaders` [{ branch, id, directory, data, ... }] and `heads` [{ id, directory, data,
 // facts }] (committed versions of the current branch); `directory` may be missing. The heads
 // create no entry: they are kept apart, in the non-enumerable `heads` property of the index (a Map
