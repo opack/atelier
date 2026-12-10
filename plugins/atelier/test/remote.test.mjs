@@ -2,6 +2,7 @@ import assert from 'node:assert/strict'
 import { describe, it } from 'node:test'
 import { defaultBranchCandidates, remoteChoice } from '../lib/remote.mjs'
 import { remoteRefusalMessage } from '../lib/remote.mjs'
+import { pushPlan } from '../lib/remote.mjs'
 
 // The rule of the remote (ADR 0028): one pure function chooses the remote of a branch, another the
 // refs that may designate the default branch on it. The commands that apply it: remote-git.test.mjs.
@@ -70,5 +71,24 @@ describe('tracking advice of the refusal: existing or missing local branch', () 
     const message = remoteRefusalMessage(['alpha', 'beta'], 'branch')
     assert.ok(message.includes('git branch --set-upstream-to=<remote>/<branche>'), message)
     assert.ok(message.includes('git branch --track <branche> <remote>/<branche>'), message)
+  })
+})
+
+describe('form of the push (pushPlan)', () => {
+  const plan = (overrides) => pushPlan({ branch: 'feat/FEAT-1-x', remotes: ['origin'], remote: 'origin', companion: false, defaultBranch: 'main', defaultBranchDetail: null, trackedMerge: null, ...overrides })
+
+  it('suivi d’une branche distante autre que la branche par défaut : HEAD:<distante> ; suivi de la branche par défaut ou aucun suivi : -u sous son propre nom [TEC-96 AC-2]', () => {
+    assert.deepEqual(plan({ trackedMerge: 'session-distante' }).args, ['push', 'origin', 'HEAD:session-distante'])
+    assert.deepEqual(plan({ trackedMerge: 'main' }).args, ['push', '-u', 'origin', 'feat/FEAT-1-x'])
+    assert.deepEqual(plan({}).args, ['push', '-u', 'origin', 'feat/FEAT-1-x'])
+  })
+
+  it('compagnon : la branche sous son nom, même la branche par défaut, et même quand celle-ci est inconnue [TEC-96 AC-2]', () => {
+    assert.deepEqual(plan({ companion: true, branch: 'main' }), { args: ['push', 'origin', 'main'], reason: null, message: null })
+    assert.deepEqual(plan({ companion: true, branch: 'main', defaultBranch: null }).args, ['push', 'origin', 'main'])
+  })
+
+  it('branche courante = branche par défaut, hors compagnon : pas de push [TEC-96 AC-2]', () => {
+    assert.deepEqual(plan({ branch: 'main' }), { args: null, reason: 'default-branch', message: null })
   })
 })
