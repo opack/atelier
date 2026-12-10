@@ -34,6 +34,6 @@ Option : raison. -->
 <!-- Ce que la règle implique, avec au moins une conséquence négative acceptée.
 Aucun contenu de chantier : ni écart du code, ni plan d'action, ni correction ; ces suites vont dans le bilan du chantier. -->
 - Les skills et la CLI du plugin principal se chargent partout où Claude Code charge un plugin, avec ou sans mods ; ses hooks ne tournent que là où Claude Code les exécute.
-- Négatif : l'utilisateur qui veut le bandeau installe et met à jour deux plugins, et une option d'affichage (`status_footer`) se règle sur le second.
+- Négatif : l'utilisateur qui veut le bandeau installe et met à jour deux plugins, et les options d'affichage se règlent sur le second.
 - Négatif : le plugin du mod dépend de l'emplacement d'installation du plugin principal, qu'il doit retrouver lui-même faute d'API pour cela ; un changement de cet emplacement par Claude Code peut le priver de bandeau sans toucher au plugin principal.
 - Les deux plugins montent de version ensemble.
