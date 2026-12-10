@@ -14,6 +14,7 @@ tests_commit:
 slice: chantier
 slice_base: 8246556018cf298b9f339345323caef8fbb9f285
 last_slice: 7
+reviewed_commit: c1f9f60e3fcb4fdad988e669ed82925f5589af3c
 ---
 
 # FEAT-108 Lier les lots d'un EPIC à leurs chantiers
