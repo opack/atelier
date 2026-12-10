@@ -47,7 +47,7 @@ describe('atelier review-measures: the files of the diff and their size', () => 
     commitFiles(directory, {
       'src/kept.mjs': lines(12),
       'src/gone.mjs': null,
-      'src/added.mjs': lines(5),
+      'src/added.mjs': lines(5, 'added'),
       'src/new-name.mjs': `${lines(30)}${lines(2, 'extra')}`,
     }, 'feat: change')
 
@@ -203,5 +203,43 @@ describe('atelier review-measures: usage', () => {
     const unknown = atelierRun(directory, 'review-measures', '--json', '--base', 'nulle-part')
     assert.equal(unknown.status, 1)
     assert.match(unknown.output, /nulle-part/)
+  })
+})
+
+// Slice 5, reopening (OD28, OD29, OD30).
+describe('atelier review-measures: reopening of slice 5', () => {
+  it('fichier binaire écarté de files, même s’il compte plus de 400 octets de saut de ligne [TEC-96 AC-4]', () => {
+    const directory = makeRepository('main')
+    const base = headOf(directory)
+    commitFiles(directory, { 'assets/logo.png': `\u0000PNG${'\n'.repeat(450)}`, 'src/app.mjs': lines(3) }, 'feat: logo')
+    assert.deepEqual(measuresOf(directory, base).files.map((file) => file.path), ['src/app.mjs'])
+  })
+
+  it('fusion faite dans un enfant (main fusionnée chez lui) : absente de merges, seule la fusion de l’enfant compte [TEC-96 AC-4]', () => {
+    const directory = makeRepository('main')
+    git(directory, 'switch', '-q', '-c', 'epic/EPIC-1-x')
+    const base = headOf(directory)
+    git(directory, 'switch', '-q', '-c', 'feat/FEAT-2-x')
+    commitFiles(directory, { 'src/child.mjs': lines(3) }, 'feat: child')
+    git(directory, 'switch', '-q', 'main')
+    commitFiles(directory, { 'src/main.mjs': lines(2) }, 'feat: main moves on')
+    git(directory, 'switch', '-q', 'feat/FEAT-2-x')
+    git(directory, 'merge', '-q', '--no-ff', '-m', 'Merge main into child', 'main')
+    git(directory, 'switch', '-q', 'epic/EPIC-1-x')
+    git(directory, 'merge', '-q', '--no-ff', '-m', '[FEAT-2] Enfant (#12)', 'feat/FEAT-2-x')
+    assert.deepEqual(measuresOf(directory, base).merges.map((merge) => merge.subject), ['[FEAT-2] Enfant (#12)'])
+  })
+
+  it('base sans ancêtre commun avec HEAD : refusée, code 1, par le message de merge-base-missing qui nomme la base, pas par l’échec brut de git [TEC-96 AC-4]', () => {
+    const directory = makeRepository('main')
+    git(directory, 'switch', '-q', '--orphan', 'other')
+    commitFiles(directory, { 'src/other.mjs': lines(1) }, 'feat: unrelated')
+    const base = headOf(directory)
+    git(directory, 'switch', '-q', 'main')
+    const run = atelierRun(directory, 'review-measures', '--json', '--base', base)
+    assert.equal(run.status, 1)
+    assert.ok(run.output.includes(base), run.output)
+    assert.match(run.output, /aucun ancêtre commun/)
+    assert.doesNotMatch(run.output, /fatal:|Command failed|\n\s+at /)
   })
 })

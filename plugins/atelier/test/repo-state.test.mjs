@@ -207,3 +207,21 @@ describe('atelier repo-state: companion, slice 5', () => {
     assert.equal(stateOf(project, configDir).companion, null)
   })
 })
+
+// Slice 5, reopening (OD29): in companion mode, the folder of the work items is code in the project
+// (the work items live in the companion), the local settings of Claude Code are not.
+describe('atelier repo-state: uncommitted code in companion mode', () => {
+  it('mode compagnon : docs/work-items du projet compte comme code, settings.local.json et .atelier non [TEC-96 AC-3]', () => {
+    const configDir = configDirectory()
+    const companion = companionRepository(['FEAT-1'])
+    const project = clientRepository({ origin: `https://${KEY}.git` })
+    writeRegistry(configDir, { [KEY]: companion })
+    git(project, 'switch', '-q', '-c', 'feature/login')
+    for (const folder of ['docs/work-items', '.claude', '.atelier', 'src']) mkdirSync(join(project, folder), { recursive: true })
+    writeFileSync(join(project, 'docs', 'work-items', 'notes.txt'), 'du client\n')
+    writeFileSync(join(project, '.claude', 'settings.local.json'), '{}\n')
+    writeFileSync(join(project, '.atelier', 'pointer.json'), '{}\n')
+    writeFileSync(join(project, 'src', 'app.js'), 'export const a = 1\n')
+    assert.deepEqual([...stateOf(project, configDir).project.uncommittedCode].sort(), ['docs/work-items/notes.txt', 'src/app.js'])
+  })
+})
