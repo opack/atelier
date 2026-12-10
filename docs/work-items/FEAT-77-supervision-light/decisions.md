@@ -106,3 +106,8 @@ Une décision qui s'impose aux chantiers suivants (portée projet) devient un AD
 - Décision : garder le fichier de main tel quel ; le retrait de TEC-80 est voulu et les termes ajoutés par la tranche 1 restent couverts par les tests de FEAT-77.
 - Écarté : réintroduire le test complété, ce qui annulerait le retrait de TEC-80.
 - Version : 0.27.0 (main était en 0.26.0), note « Mise à jour vers 0.27 » dans `site/projet/installation.md`.
+
+## 2026-12-10 (Claude) : version 0.28.0 après la fusion de FEAT-98 en 0.27.0
+- Contexte : revue 1 de la tranche 5 ; FEAT-98 a été fusionné dans main en 0.27.0 (PR 79) pendant la revue.
+- Décision : fusionner main (8608218 ; conflit de `site/reference/commandes.md` résolu par la ligne `checks` de main et la ligne `review-ids` de la branche), passer en 0.28.0 et renommer la note « Mise à jour vers 0.28 » (f8e4eb7). La note décrit FEAT-77 seul : FEAT-98 n'en a pas écrit.
+- Écarté : garder 0.27.0, que Claude Code ne verrait pas comme une nouvelle version.

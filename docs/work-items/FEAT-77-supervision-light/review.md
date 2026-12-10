@@ -175,3 +175,27 @@ Idée pour la tranche 3 : la skill `review` doit lire `reviewCount: 0` avec `val
   - `review` garde sa propre phrase sur le marqueur `(Claude)` dans « Écart au plan », sans contradiction.
   - Le §0 de `write-tests` renvoie au §3 pour corriger un niveau `null`, et le §3 dit comment : cohérent.
 - Bilan de la revue : RD14 à RD21 réglés ; RD22 à RD25, causés par les corrections, corrigés avec l'accord de Didier, sans troisième revue (son choix).
+
+## Revue 1 : tranche 5 : 2026-12-10
+- Commit revu : a14fc15
+- Base : 05ba9ad (fusion de main 90b9b23 : seule sa résolution compte, `test/vocabulary.test.mjs` pris de main)
+
+### Bloquant
+| Point | Fichier | Traitement |
+|---|---|---|
+| Aucun | | |
+
+### À discuter
+| Point | Fichier | Traitement |
+|---|---|---|
+| RD26. `validation` : `user` « dès que `waiting` n'est pas vide » inexact sans revue de la portée (report non repris → `null`, section illisible → `user`) | `site/reference/commandes.md`, `site/cycle/revue.md` | corrigé (ba1021b) |
+| RD27. Le guide dit encore que vous validez chaque tranche et chaque revue, faux en `light` | `site/guide/vue-ensemble.md` | corrigé (ba1021b) |
+| RD28. « Les mêmes règles valent pour `spec-critic` » englobait les corrections directes sans question | `site/cycle/revue.md` | corrigé (ba1021b) |
+| RD29. « défaut » employé seul au lieu de « valeur par défaut » | `site/fondations/supervision.md`, `site/reference/configuration.md` | corrigé (ba1021b) |
+
+- Informations :
+  - `site/cycle/signature.md` n'annonce, pour `light`, que le relecteur de tests, fidèle à `skills/sign` que FEAT-77 ne touche pas : l'annonce ne dit plus tout ce que `light` délègue.
+  - `skills/sign/SKILL.md` écrit aussi « le défaut » (texte de skill, hors site).
+  - `site/agent/responsabilites.md` ne cite pas la tranche reprise ni la correction d'une décision comme cas de validation humaine du commit ; le lien vers « La supervision » couvre ce détail.
+  - `site/fondations/supervision.md` : « Ce n'est jamais elle qui en juge à la lecture de `review.md` » suit un sujet double (revue et commit).
+- Bilan de la revue : quatre corrections directes, faites sans question (supervision `light`). Après la revue, FEAT-98 a été fusionné dans main en 0.27.0 : main fusionné à nouveau (8608218, conflit de `site/reference/commandes.md` résolu en gardant la ligne `checks` de main et la ligne `review-ids` de la branche), version passée en 0.28.0 et note renommée « Mise à jour vers 0.28 » (f8e4eb7).
