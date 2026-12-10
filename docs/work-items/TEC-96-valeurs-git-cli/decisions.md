@@ -214,3 +214,17 @@ Une décision qui s'impose aux chantiers suivants (portée projet) devient un AD
 - RD48 : `new` §3 et `close` §1 décident « branche courante = branche par défaut » en comparant `project.branch` d'`atelier remote --json` à `defaultBranch.branch` d'`atelier base --json`, que la skill lit déjà.
 - RD47 : le choix de la ref d'une branche d'intégration est codé deux fois, dans `integrationBase` (`lib/cli/ready.mjs`, pour `list --ready`) et dans `integrationRefs` / `baseRefChoiceOf` (`lib/cli/integration.mjs`). Elles appliquent la même règle (`integrationRefChoice`, `remoteOfBranch`). La différence est la source : `ready` lit l'existence des refs dans l'index des chantiers déjà construit, sans relancer git, alors que l'autre interroge git. Les deux copies sont gardées dans ce chantier. Leur factorisation, avec un test d'existence injectable, est une suite du bilan pour TEC-102, qui modifiera ce code pour le refus d'une branche divergée.
 - RD43 et RD44 corrigés (39844e0, 68e631f) : test d'un EPIC `abandoned`, et conseil `git fetch` / `set-head` dans une seule fonction pure (`defaultBranchUnknownAdvice`, `lib/remote.mjs`).
+
+## 2026-12-10 : relecture critique de l'ADR 0028, ADR 0041 qui remplace l'ADR 0025
+- AB1 : l'ADR 0025, en vigueur, désignait la branche de référence de la vue d'ensemble par `origin/HEAD`, `origin/main`, `origin/master`, puis `main` et `master` en local, contre l'ADR 0028 que le code suit déjà. L'ADR 0041 remplace l'ADR 0025 : il le reprend à l'identique, sauf la branche de référence (branche par défaut au sens de l'ADR 0028), la conséquence « résoudre `<remote>/HEAD` », l'appel git qui lit le suivi d'une branche d'intégration dans la règle de coût, et une alternative rejetée (garder la désignation de 0025). Le Contexte de l'ADR 0028 cite 0025 et 0041. Écarté : « Remplace : 0025 » dans l'ADR 0028, qui devrait alors reprendre toutes les règles de 0025 et porterait deux décisions.
+- AD1 : alternatives ajoutées à l'ADR 0028 : demander à l'utilisateur (RD20, ADR 0026) et une clé de configuration (RD5, ADR 0011).
+- AD2 : le remote suivi ne compte que s'il est l'un des remotes du dépôt.
+- AD3 : coût accepté, `remote.pushDefault` et `branch.<b>.pushRemote` ne sont pas lus (fork triangulaire).
+- AD4 : « jamais `origin` à la place du remote retenu » passe des Conséquences à la Décision.
+- AD5 : le repli local seulement sans remote est écrit « tant que l'ADR 0011 s'applique ».
+- Relance (AD6 à AD8, accord Didier) : l'ADR 0041 renvoie à la désignation de l'ADR 0028 sans la recopier (AD6), écrit les cas de base indisponible sans repli, remote non désigné et branche de référence inconnue (AD7), et son Contexte dit tout ce qui change par rapport à 0025 (AD8). Numéro 0041 et non 0040, réservé par TEC-71.
+- Portée : projet, ADR 0041
+
+## 2026-12-10 : ADR 0028 acceptée par Opack
+
+## 2026-12-10 : ADR 0041 acceptée par Opack
