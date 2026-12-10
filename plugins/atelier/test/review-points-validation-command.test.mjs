@@ -3,6 +3,7 @@ import { writeFileSync } from 'node:fs'
 import { join } from 'node:path'
 import { describe, it } from 'node:test'
 import { atelierOk, commitFiles, makeSlicedRepository, reviewTextOf } from './helpers.mjs'
+import { headOf, setHeader } from './helpers.mjs'
 
 // `atelier review-ids --json` (FEAT-77): next to `next` and `open`, unchanged, the validation of the
 // review under way: scope, reviewCount, waiting, validation ('ai', 'user' or null), validationReason.
@@ -75,10 +76,25 @@ describe('atelier review-ids --json and the validation', () => {
   it('hors d’une revue (spec non signée, revue enregistrée) : validation vide, next inchangé [FEAT-77 AC-2]', () => {
     const workItemReview = reviewTextOf([{ title: `Revue 1 : chantier : ${DATE}`, discuss: [['RD1. Point', '`b.mjs`', 'corrigé (bbb2222)']] }])
     assert.equal(reviewIds(repositoryWith({ supervision: 'light', slice: 'chantier' }, workItemReview)).validation, 'user', 'revue du chantier non enregistrée')
-    for (const [label, header, reviewText, nextRB] of [['spec non signée', { status: 'draft', supervision: 'light', slice: '2' }, sliceTwoReview('corrigé (bbb2222)'), 2], ['revue enregistrée', { supervision: 'light', slice: 'chantier', reviewed_commit: 'abc1234' }, workItemReview, 1]]) {
-      const ids = reviewIds(repositoryWith(header, reviewText))
+    const recorded = repositoryWith({ supervision: 'light', slice: 'chantier' }, workItemReview)
+    setHeader(recorded, 'FEAT-20', { reviewed_commit: headOf(recorded) })
+    for (const [label, directory, nextRB] of [['spec non signée', repositoryWith({ status: 'draft', supervision: 'light', slice: '2' }, sliceTwoReview('corrigé (bbb2222)')), 2], ['revue enregistrée à jour', recorded, 1]]) {
+      const ids = reviewIds(directory)
       assert.equal(ids.validation, null, label)
       assert.deepEqual(ids.next, { RB: nextRB, RD: 2, SB: 1, SD: 1, OB: 1, OD: 1, AB: 1, AD: 1 }, label)
+    }
+  })
+
+  it('revue enregistrée devenue obsolète (code commité depuis, commit revu introuvable) : l’utilisateur valide la revue refaite [FEAT-77 AC-2]', () => {
+    const workItemReview = reviewTextOf([{ title: `Revue 1 : chantier : ${DATE}`, discuss: [['RD1. Point', '`b.mjs`', 'corrigé (bbb2222)']] }])
+    const codeAfter = repositoryWith({ supervision: 'light', slice: 'chantier' }, workItemReview)
+    setHeader(codeAfter, 'FEAT-20', { reviewed_commit: headOf(codeAfter) })
+    commitFiles(codeAfter, { 'src/after.mjs': 'export const after = 1\n' }, 'feat: after')
+    const unknown = repositoryWith({ supervision: 'light', slice: 'chantier', reviewed_commit: 'f'.repeat(40) }, workItemReview)
+    for (const [label, directory] of [['code commité depuis', codeAfter], ['commit revu introuvable', unknown]]) {
+      const ids = reviewIds(directory)
+      assert.equal(ids.validation, 'user', label)
+      assert.equal(ids.scope, 'chantier', label)
     }
   })
 })

@@ -196,6 +196,19 @@ describe('who validates, by supervision and scope', () => {
       assert.equal(reviewValidation({ workItem, supervision, supervisionProblem: null }).validation, null, label)
     }
   })
+
+  it('revue enregistrée devenue obsolète (reviewState stale) : la revue se refait et l’utilisateur la valide, même en light [FEAT-77 AC-2]', () => {
+    const cases = [
+      ['revue du chantier', { ...slicedWorkItem({ slice: 'chantier', reviewed_commit: 'abc1234' }), reviewText: reviewTextOf([{ title: `Revue 1 : chantier : ${DATE}` }, { title: `Revue 2 : chantier : ${DATE}` }]) }, 'chantier'],
+      ['tranche unique', { ...slicedWorkItem({ reviewed_commit: 'abc1234' }, { plan: null }), reviewText: reviewTextOf([{ title: `Revue 1 : ${DATE}` }]) }, null],
+    ]
+    for (const [label, workItem, scope] of cases) {
+      const result = reviewValidation({ workItem, supervision: 'light', supervisionProblem: null, reviewState: 'stale' })
+      assert.equal(result.validation, 'user', label)
+      assert.equal(result.scope, scope, label)
+      assert.equal(reviewValidation({ workItem, supervision: 'light', supervisionProblem: null, reviewState: 'current' }).validation, null, `${label} à jour`)
+    }
+  })
 })
 
 describe('number of reviews of the scope under review', () => {
