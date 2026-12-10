@@ -22,7 +22,8 @@ export function followUpReference(value) {
   return match ? [match[1].toUpperCase(), `F${match[2]}`] : null
 }
 
-export const CLOSED_STATUSES = ['done', 'abandoned']
+const ABANDONED_STATUS = 'abandoned'
+export const CLOSED_STATUSES = ['done', ABANDONED_STATUS]
 
 function relationValues(value) {
   return String(value ?? '').split(',').map((part) => part.trim()).filter(Boolean)
@@ -153,6 +154,13 @@ export function statusHere(entry) {
 // Closed means closed in the current tree: a work item closed only on its branch is still open.
 export function isClosedHere(entry) {
   return CLOSED_STATUSES.includes(statusHere(entry))
+}
+
+// Whether every known version of an entry (current tree and other branches) is abandoned; an absent
+// status counts as draft. False for an entry with no version. A `done` entry is not abandoned.
+export function isAbandonedEverywhere(entry) {
+  const all = versions(entry)
+  return all.length > 0 && all.every((data) => data.status === ABANDONED_STATUS)
 }
 
 function versions(entry) {

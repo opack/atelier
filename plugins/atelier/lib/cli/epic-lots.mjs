@@ -4,15 +4,15 @@
 import { readFileSync, writeFileSync } from 'node:fs'
 import { join } from 'node:path'
 import { atelierRootOf, FIXED_NAMES } from '../common.mjs'
-import { epicPlanProblems, lotAt, lotCiting, readLotsTable, replacedIn, withAddedLot, withWorkItemInLot } from '../epic-lots.mjs'
+import { epicLotListing, epicPlanProblems, isWorkItemId, lotAt, lotCiting, readLotsTable, replacedIn, withAddedLot, withWorkItemInLot } from '../epic-lots.mjs'
 import { shownVersions } from '../list-versions.mjs'
-import { isClosedHere, knownLinks, parentsOf, parseRelations } from '../relations.mjs'
+import { childrenOf, isAbandonedEverywhere, isClosedHere, knownLinks, parentsOf, parseRelations } from '../relations.mjs'
 import { VOCABULARY } from '../vocabulary.mjs'
 import { findProjectRoot, requireConfig } from './common.mjs'
 import { currentBranch, requireActiveWorkItem } from './identifiers.mjs'
 import { readWorkItemIndex } from './relations.mjs'
 
-const USAGE = 'Usage : atelier epic-lot <ordre> [<ID>]\n        atelier epic-lot --add \'<objectif>\' [<ID>]'
+const USAGE = 'Usage : atelier epic-lot [--json] [<ID>]\n        atelier epic-lot <ordre> [<ID>]\n        atelier epic-lot --add \'<objectif>\' [<ID>]'
 
 function refuse(message) {
   console.error(message)
@@ -33,22 +33,13 @@ function objectiveProblem(objective) {
   return null
 }
 
-export function commandEpicLot(cliArguments) {
-  const adding = cliArguments[0] === '--add'
-  const [first, id] = adding ? [cliArguments[1], cliArguments[2]] : [cliArguments[0], cliArguments[1]]
-  if (first === undefined || cliArguments.length > (adding ? 3 : 2)) {
-    refuse(USAGE)
-  }
-  const objective = adding ? first.trim() : null
-  if (adding) {
-    const problem = objectiveProblem(first)
-    if (problem) {
-      refuse(problem)
-    }
-  }
+// The child, its parent EPIC and the plan of the EPIC, or a refusal (exit 1). `writing` only
+// words the refusal about an EPIC absent from the tree.
+// `planAction(childId)` ends the message about a plan with problems.
+function resolveEpicPlan(cliId, writing, planAction) {
   const projectRoot = findProjectRoot()
   const config = requireConfig(projectRoot)
-  const childId = (id ?? requireActiveWorkItem(projectRoot, config).id).toUpperCase()
+  const childId = (cliId ?? requireActiveWorkItem(projectRoot, config).id).toUpperCase()
   const branch = currentBranch(atelierRootOf(projectRoot, config))
   const { index } = readWorkItemIndex(projectRoot, config, branch)
   const child = shownVersions(index, branch).find((version) => version.id === childId)
@@ -67,10 +58,10 @@ export function commandEpicLot(cliArguments) {
   }
   const entry = index.get(parentId)
   if (isClosedHere(entry)) {
-    refuse(`${parentId} est clos : ses lots ne se modifient plus.`)
+    refuse(`${parentId} est clos : ses lots ne se ${writing ? 'modifient' : 'choisissent'} plus.`)
   }
   if (!entry.herePath) {
-    refuse(`${parentId} est absent de l’arbre courant : son plan ne peut pas être modifié ici.`)
+    refuse(`${parentId} est absent de l’arbre courant : son plan ne peut pas être ${writing ? 'modifié' : 'lu'} ici.`)
   }
   const planPath = join(entry.herePath, FIXED_NAMES.plan)
   let planText
@@ -84,9 +75,72 @@ export function commandEpicLot(cliArguments) {
   }
   const problems = epicPlanProblems(planText)
   if (problems.length) {
-    refuse(`Le plan de ${parentId} a des problèmes (corrige-les avant d’inscrire ${childId}) :\n${problems.map((problem) => `- ${problem}`).join('\n')}`)
+    refuse(`Le plan de ${parentId} a des problèmes (corrige-les avant ${planAction(childId)}) :\n${problems.map((problem) => `- ${problem}`).join('\n')}`)
   }
-  const table = readLotsTable(planText)
+  return { index, child, childId, parentId, planPath, planText, table: readLotsTable(planText) }
+}
+
+// The listing mode: no argument, `--json`, or a single work item identifier.
+function isListing(cliArguments) {
+  const rest = cliArguments.filter((argument) => argument !== '--json')
+  return rest.length === 0 || (rest.length === 1 && isWorkItemId(rest[0]))
+}
+
+function listingText({ epic, workItem, lots, inLot, replacedLots, elsewhere }) {
+  const lines = [`Lots de ${epic}, pour ${workItem} :`]
+  for (const lot of lots) {
+    lines.push(`  ${lot.order}  ${lot.text}${lot.workItems.length ? `  (${lot.workItems.join(', ')})` : ''}`)
+  }
+  if (inLot !== null) {
+    lines.push(`${workItem} est déjà inscrit dans le lot ${inLot}.`)
+  }
+  for (const { id, order } of replacedLots) {
+    lines.push(`${workItem} remplace ${id}, cité par le lot ${order}.`)
+  }
+  for (const { id, branches } of elsewhere) {
+    lines.push(`${id} en cours ailleurs, absent du plan : ${branches.join(' ')}`)
+  }
+  return lines.join('\n')
+}
+
+function listLots(cliArguments) {
+  const json = cliArguments.includes('--json')
+  const [id] = cliArguments.filter((argument) => argument !== '--json')
+  const { index, childId, parentId, table } = resolveEpicPlan(id, false, () => 'de lister les lots')
+  const listing = epicLotListing({
+    epic: parentId,
+    workItem: childId,
+    table,
+    replaces: knownLinks(index, childId, 'replaces'),
+    children: childrenOf(index, parentId).map((entry) => ({
+      id: entry.id,
+      inTree: Boolean(entry.here),
+      abandoned: isAbandonedEverywhere(entry),
+      branches: [...new Set(entry.branches.map((version) => version.branch))],
+    })),
+  })
+  console.log(json ? JSON.stringify(listing, null, 2) : listingText(listing))
+}
+
+export function commandEpicLot(cliArguments) {
+  if (isListing(cliArguments)) {
+    listLots(cliArguments)
+    return
+  }
+  const adding = cliArguments[0] === '--add'
+  const [first, id] = adding ? [cliArguments[1], cliArguments[2]] : [cliArguments[0], cliArguments[1]]
+  // Wider than WORK_ITEM_ID on purpose: also catches a malformed or unknown-type id.
+  if (first === undefined || (!adding && (/^[a-z]+-\d+$/i.test(first) || first.startsWith('-'))) || cliArguments.length > (adding ? 3 : 2) || first === '--json' || id === '--json') {
+    refuse(USAGE)
+  }
+  const objective = adding ? first.trim() : null
+  if (adding) {
+    const problem = objectiveProblem(first)
+    if (problem) {
+      refuse(problem)
+    }
+  }
+  const { index, child, childId, parentId, planPath, planText, table } = resolveEpicPlan(id, true, (childId) => `d’inscrire ${childId}`)
   const citing = lotCiting(table, childId)
   let text
   let message

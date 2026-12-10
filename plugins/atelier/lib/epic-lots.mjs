@@ -240,3 +240,44 @@ export function withAddedLot(planText, { id, objective, type }) {
   const eol = atEnd.startsWith('\r\n') || (!atEnd && planText.includes('\r\n')) ? '\r\n' : '\n'
   return `${planText.slice(0, table.end)}${eol}${line}${atEnd}`
 }
+
+// ---------- Listing ----------
+
+// Longest lot text shown by the listing, and the mark of a cut text.
+const SHOWN_TEXT_LENGTH = 60
+const CUT_MARK = '…'
+
+// Whether `text` is a work item identifier (any case), as opposed to a lot order.
+export function isWorkItemId(text) {
+  return WORK_ITEM_ID.test(String(text).toUpperCase())
+}
+
+// The first 60 characters of a lot text, followed by « … » when it is longer.
+export function shownLotText(text) {
+  const characters = [...text]
+  return characters.length > SHOWN_TEXT_LENGTH ? `${characters.slice(0, SHOWN_TEXT_LENGTH).join('')}${CUT_MARK}` : text
+}
+
+// What `atelier epic-lot` lists for the child `workItem` of the EPIC `epic`. `table` is a
+// readLotsTable result of kind 'ok'; `replaces` the ids the child replaces (all its versions);
+// `children` the children of the EPIC known anywhere, [{ id, inTree, abandoned, branches }] (`abandoned`:
+// all its known versions are abandoned; a `done` child stays, it may have taken a lot). A child is
+// « elsewhere » when it is absent from the current tree and from the plan, and not abandoned.
+export function epicLotListing({ epic, workItem, table, replaces, children }) {
+  const lots = table.rows.map((row) => lotOf(table, row))
+  const cited = new Set(lots.flatMap((lot) => lot.identifiers))
+  const orderOf = (id) => {
+    const lot = lots.find((candidate) => candidate.identifiers.includes(id))
+    return lot ? Number(lot.order) : null
+  }
+  return {
+    epic,
+    workItem,
+    lots: lots.map((lot) => ({ order: Number(lot.order), text: shownLotText(lot.text), workItems: lot.identifiers })),
+    inLot: orderOf(workItem),
+    replacedLots: replaces.filter((id) => orderOf(id) !== null).map((id) => ({ id, order: orderOf(id) })),
+    elsewhere: children
+      .filter((child) => child.id !== workItem && !child.inTree && !child.abandoned && !cited.has(child.id))
+      .map(({ id, branches }) => ({ id, branches })),
+  }
+}
