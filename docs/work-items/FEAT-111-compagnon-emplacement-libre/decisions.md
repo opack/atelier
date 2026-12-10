@@ -34,3 +34,18 @@ Une décision qui dépasse le chantier (choix de lib, convention, architecture) 
 - Contexte : proposition du planner en 9 tranches ; Didier préfère moins de tranches, mais pas de tranches denses qui multiplient les tours de revue.
 - Écarté : 9 tranches, parce que `prepare` et `create`, puis la skill et le site, partagent les mêmes fichiers et peu de cas limites ; 6 tranches, parce que joindre les emplacements interdits à la résolution ferait une tranche à cas limites (liens, casse, worktrees) comme la tranche 2 de FEAT-52 ; passer la configuration de `create` en argument JSON ou par un fichier temporaire, parce que le quoting des commandes de contrôle est fragile, sous Windows surtout.
 - Conséquence : tranches 1 à 7 du plan, toutes en TDD (la tranche 7 pour le test des consignes de la skill, le site suit).
+
+## 2026-12-10 : tranche 1, « ignoré » jugé par `git check-ignore -q` sur `<chemin>/` depuis la racine canonique
+- Contexte : implémentation de la tranche 1 (implementer).
+- Écarté : `check-ignore -v`, parce que la source de l'exclusion ne sert qu'à la préparation (tranche 5) ; le chemin sans `/` final, parce qu'un motif `dossier/` ne s'applique pas à un dossier qui n'existe pas encore.
+- Conséquence : le jugement est fait dans la collecte des états (`ignoredByGit`, `lib/cli/companion-roots.mjs`), passé à `decideRoots` par `states[path].ignored` (absent = non ignoré) ; un seul git de plus, et seulement pour un compagnon dans l'arbre ; toute erreur de git vaut « non ignoré ».
+
+## 2026-12-10 : tranche 1, pas encore de `lib/cli/companion-place.mjs`
+- Contexte : `ignoredByGit` tient dans `lib/cli/companion-roots.mjs` (environ 185 lignes).
+- Écarté : créer le module dès la tranche 1, parce qu'il n'aurait qu'une fonction.
+- Conséquence : la tranche 2 crée `lib/cli/companion-place.mjs` pour les faits d'emplacement et peut y déplacer `ignoredByGit`. Le motif « non ignoré » passe avant « introuvable », comme le motif d'un compagnon dans le projet de FEAT-52.
+
+## 2026-12-10 : tranche 1, OD1 corrigé (fichier d'exclusion nommé par git)
+- Contexte : l'overfit-checker relève que le motif de refus nommait `.git/info/exclude` en dur, faux quand `.git` est un fichier (sous-module, `--separate-git-dir`, worktree lié) ; Didier choisit de corriger.
+- Écarté : garder le chemin en dur, parce que la consigne serait inapplicable dans ces cas ; calculer le chemin réel, parce que la résolution est pure et qu'un git de plus à chaque commande ne vaut pas ce gain.
+- Conséquence : le motif renvoie au « fichier d'exclusion commun de git (`git rev-parse --git-path info/exclude`) ». Informations notées pour plus tard : un nom de dossier avec `*`, `[` ou `:` en tête est lu comme un motif par `check-ignore` (tranche 5, SD22) ; le message gardé pour le projet lui-même dit encore « ni dans son arbre » (à revoir avant la clôture).
