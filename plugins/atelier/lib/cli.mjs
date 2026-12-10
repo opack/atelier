@@ -20,6 +20,7 @@ import { commandUse } from './cli/pointer-use.mjs'
 import { commandStatus, hookSessionStart } from './cli/next-step.mjs'
 import { commandRemote } from './cli/remote-command.mjs'
 import { commandRepoState } from './cli/repo-state.mjs'
+import { commandReviewMeasures } from './cli/review-measures.mjs'
 import { commandReviewIds } from './cli/review-points.mjs'
 import { commandSetReviewed } from './cli/review.mjs'
 import { commandCheckPlan } from './cli/slices.mjs'
@@ -53,6 +54,7 @@ export const commands = {
   'close-check': commandCloseCheck,
   'tests-changed': commandTestsChanged,
   'review-ids': commandReviewIds,
+  'review-measures': commandReviewMeasures,
   bypass: commandBypass,
   checks: commandChecks,
   companion: commandCompanion,

@@ -4,7 +4,7 @@ import { existsSync } from 'node:fs'
 import { configFile, distinctCompanions } from '../companion.mjs'
 import { comparablePath } from './companion-roots.mjs'
 import { toProjectRelativePath } from '../common.mjs'
-import { configState } from '../repo-state.mjs'
+import { codeFiles, configState } from '../repo-state.mjs'
 import { findProjectRoot, gitOutput, gitRaw, isAncestor, resolveConfig, uncommittedFiles } from './common.mjs'
 import { currentBranch } from './identifiers.mjs'
 import { remoteOfBranch } from './remote.mjs'
@@ -26,10 +26,11 @@ function isPushed(root, branch) {
   return remote ? headIn(root, `refs/remotes/${remote}/${branch}`) : false
 }
 
-function projectState(root) {
+function projectState(root, config) {
   const head = currentBranch(root)
   const branch = head && head !== 'HEAD' ? head : null
-  return { branch, uncommitted: uncommittedFiles(root), pushed: isPushed(root, branch) }
+  const uncommitted = uncommittedFiles(root)
+  return { branch, uncommitted, uncommittedCode: config ? codeFiles(uncommitted, config) : null, pushed: isPushed(root, branch) }
 }
 
 // State of `.claude/atelier.json` in the companion `root`: one `git status` and one `git ls-files`.
@@ -56,6 +57,6 @@ export function commandRepoState(rest) {
     process.exit(1)
   }
   const projectRoot = findProjectRoot()
-  const { roots } = resolveConfig(projectRoot)
-  console.log(JSON.stringify({ project: projectState(projectRoot), companion: companionState(roots) }, null, 2))
+  const { roots, config } = resolveConfig(projectRoot)
+  console.log(JSON.stringify({ project: projectState(projectRoot, config), companion: companionState(roots) }, null, 2))
 }
