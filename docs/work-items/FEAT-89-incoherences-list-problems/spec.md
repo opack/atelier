@@ -12,7 +12,7 @@ signed_at: 2026-12-09
 rel_parent: EPIC-73
 rel_depends_on: FEAT-87, FEAT-108
 slice_tdd: yes
-tests_commit: 
+tests_commit: f8ac3fc
 slice: 2
 slice_base: f98579c626cca02465aba57c8bf79bf2da0a80dd
 ---
@@ -137,3 +137,4 @@ Dépôts jetables des tests de `list` et de la vue d'ensemble : branche de réf�
 - 2026-12-10 : tests rouverts (gel quitté : efeb363) : AC-7 et AC-1 : adapter deux tests figés d'avant le chantier, l'ancien avertissement des doublons sous --ready (ready-git) et la clé problems du modèle (TOP_LEVEL_KEYS d'overview-command)
 - 2026-12-10 : tests regelés : b4bcbea
 - 2026-12-10 : tests rouverts (gel quitté : b4bcbea) : AC-7 : adapter le test figé FEAT-35 AC-15 de list-versions, qui attend l'ancien avertissement des doublons dans la sortie de list (oublié à la réouverture précédente)
+- 2026-12-10 : tests regelés : f8ac3fc
