@@ -1,6 +1,6 @@
 ---
 description: Liste les branches locales avec un verdict (supprimables, supprimables à la main, gardées), propose de récupérer le remote et d'élaguer les worktrees disparus, puis supprime sur confirmation explicite les branches des chantiers terminés.
-argument-hint: "[branche à supprimer à la main : « supprime aussi feat/FEAT-12-x »…]"
+argument-hint: "[branche supprimable à la main à supprimer : « supprime aussi feat/FEAT-12-x »…]"
 ---
 
 # Nettoyer les branches locales
