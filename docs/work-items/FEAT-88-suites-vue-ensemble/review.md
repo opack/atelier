@@ -94,3 +94,21 @@ Idées (sans traitement exigé) : la ligne `atelier overview` de `commandes.md` 
 | Aucun | | |
 
 - Bilan de la revue : correction de RD2 exacte (ordre des sections de la page, même formulation que `site/fondations/chantier.md`), sans effet de bord.
+
+## Revue 1 : chantier : 2026-12-10
+- Commit revu : 67c8e50
+- Base : 8a037c5 (merge-base avec main)
+
+### Bloquant
+| Point | Fichier | Traitement |
+|---|---|---|
+| Aucun | | |
+
+### À discuter
+| Point | Fichier | Traitement |
+|---|---|---|
+| RD3. L'en-tête de lib/overview.mjs ne cite pas les suites parmi les sections du modèle | `plugins/atelier/lib/overview.mjs:1` | corrigé (b8be929) |
+
+- Bilan de la revue : AC-1 à AC-8 et AC-10 couverts par des tests qui les citent, AC-9 et AC-11 vérifiés par revue ; aucun écart spec / plan / decisions / code ; ADR 0024, 0025, 0026, 0015, 0009 respectés ; `overview --json` et `follow-ups --json` rendent les mêmes 88 suites sur ce dépôt ; fusions 17b12aa et 9153deb au remerge-diff vide.
+
+Idées (sans traitement exigé) : `followUpReports` et `followUpsOf` appliquent la même règle (origine `done` dans la ref), une source unique éviterait qu'elles divergent ; commentaires de `lib/relations.mjs:57` et `lib/cli/relations.mjs:64` à rejustifier (faits dans b8be929, accord de Didier).
