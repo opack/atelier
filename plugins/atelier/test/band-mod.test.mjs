@@ -36,6 +36,7 @@ describe('status band mod: declaration', () => {
       PreToolUse: [{ matcher: 'Edit|Write|MultiEdit|NotebookEdit', hooks: [{ type: 'command', command: 'node "${CLAUDE_PLUGIN_ROOT}/bin/atelier" hook-guard', timeout: 10 }] }],
       Stop: [{ hooks: [{ type: 'command', command: 'node "${CLAUDE_PLUGIN_ROOT}/bin/atelier" hook-gate', timeout: 600 }] }],
       SessionStart: [{ hooks: [{ type: 'command', command: 'node "${CLAUDE_PLUGIN_ROOT}/bin/atelier" hook-session-start', timeout: 10 }] }],
+      UserPromptSubmit: [{ hooks: [{ type: 'command', command: 'node "${CLAUDE_PLUGIN_ROOT}/bin/atelier" hook-title', timeout: 10 }] }],
     })
     const manifest = JSON.parse(readPluginFile('.claude-plugin/plugin.json'))
     assert.equal(manifest.types, './types/index.d.ts')

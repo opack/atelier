@@ -182,3 +182,20 @@ describe('session_title_format option', () => {
     assert.equal('options' in option, false)
   })
 })
+
+describe('title: cases added after the review of slice 2', () => {
+  it('un enfant d’EPIC dont la tranche est implémentée rend l’EPIC, la tranche et review [FEAT-107 AC-3]', () => {
+    const { directory } = implementedSlice({ slice: 2, extra: { rel_parent: 'EPIC-5' } })
+    writeWorkItem(directory, { id: 'EPIC-5', relations: { branch: '' }, files: epicPlan })
+    commitSpec(directory)
+    assert.equal(titleOk(directory, {}, '{epic_id} {step} {progress}'), 'EPIC-5 review 2/3')
+    assert.equal(titleOk(directory), '[E5] FEAT-20 2/3 · Essai FEAT-20')
+  })
+
+  it('un format invalide sort en erreur même sans chantier actif [FEAT-107 AC-6]', () => {
+    const run = title(repositoryOn('dev', [{ id: 'FEAT-1', relations: { branch: '' } }]), {}, '{inconnu}')
+    assert.notEqual(run.status, 0, run.output)
+    assert.equal(run.stdout, '', run.stdout)
+    assert.match(run.stderr, /inconnu/)
+  })
+})
