@@ -6,6 +6,7 @@ import { atelierRootOf, parseFrontMatter, setFrontMatterValues, toProjectRelativ
 import { hasRelations, relationProblems } from '../relations.mjs'
 import { configFile } from '../companion.mjs'
 import { reducedCommandProblems } from '../checks.mjs'
+import { signTraceRefusal } from '../review-traces.mjs'
 import { appendAmendmentEntry, checkSpecParts, resolveSupervision } from '../spec.mjs'
 import { findProjectRoot, gitUserName, loadConfigOrFail, requireConfig, today } from './common.mjs'
 import { requireActiveWorkItem } from './identifiers.mjs'
@@ -79,6 +80,12 @@ export function commandSign() {
     if (gaps.length) messages.push(`Spec incomplète, signature refusée :\n${gaps.map((problem) => `- ${problem}`).join('\n')}`)
     if (configProblem) messages.push(`Configuration invalide, signature refusée : ${configProblem}`)
     console.error(messages.join('\n'))
+    process.exit(2)
+  }
+  // Checked once the content is complete: the review is of no use on a spec that cannot be signed anyway.
+  const traceRefusal = signTraceRefusal({ id: workItem.id, spec: { data: parseFrontMatter(text).data } })
+  if (traceRefusal) {
+    console.error(traceRefusal)
     process.exit(2)
   }
   const { data } = parseFrontMatter(text)
