@@ -100,3 +100,10 @@ Une décision qui s'impose aux chantiers suivants (portée projet) devient un AD
 
 ## 2026-12-10 : tranche 4, revue (accord Didier)
 - RD13 reporté à la tranche 10 : retirer de `review-traces-sign.test.mjs` les imports inutiles (`git`, `headOf`, `writeReview`, `commitFiles`, `makeSlicedRepository`) laissés par le déplacement du bloc `close-check`. Écarté : rouvrir les tests figés de la tranche 4 pour une ligne cosmétique.
+
+## 2026-12-10 : tranche 5, écriture des tests (accord Didier)
+- Tests dans `review-traces-set-reviewed.test.mjs` (découpage `review-traces-<commande>`).
+- Un chantier TDD à tranche unique exige la trace du surapprentissage (AC-9 : « tranche en TDD ») ; la dispense d'AC-10 pour « la revue du chantier » vise la revue qui suit la dernière tranche d'un chantier en tranches.
+- La garde suit le TDD effectif de la tranche (`slice_tdd` prime sur `tdd`) : une tranche « TDD : oui » d'un chantier `tdd: no` exige la trace, une tranche unique « TDD : non » d'un chantier TDD ne l'exige pas ; AC-10 se lit « chantier sans aucune tranche en TDD » (décision du test-reviewer, recommandée et acceptée). Écarté : une garde fondée sur le `tdd` du chantier.
+- Test « trace vide » renommé « trace du surapprentissage vide » : à l'étiquette près homonyme du test d'AC-6, `new-tests` le confondait avec lui.
+- Garde simulée puis retirée (TDD effectif, hors revue du chantier, après les refus « pas figés » et « tests changés ») : les 11 tests et toute la suite passent.
