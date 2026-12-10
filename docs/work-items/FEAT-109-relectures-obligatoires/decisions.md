@@ -66,3 +66,10 @@ Une décision qui s'impose aux chantiers suivants (portée projet) devient un AD
 - OD1 : `overfit-checker` accepté sur une spec close, réglé par la même condition.
 - OD2 : le refus de la garde sur un champ de trace renvoie aussi vers `atelier record-review <relecteur>`.
 - Test trop faible : aucun test d'AC-4 ne couvre un brouillon. Écarté : rouvrir les tests de la tranche 1. Conséquence : le cas « record-review test-reviewer sur un brouillon refusé » s'ajoute aux tests de la tranche 4.
+
+## 2026-12-10 : tranche 2, migration des tests existants (accord Didier)
+- Contexte : les gardes des tranches 3 à 8 casseraient les tests qui lancent `sign`, `freeze-tests`, `set-reviewed` et `adr accept` sans trace ni section de revue à portée.
+- Méthode : des gardes temporaires imitant les refus de T3 à T8 ont été posées dans `lib/`, d'abord après puis avant les refus existants (66 tests, plus 23 tests de refus qui auraient échoué pour une autre raison), puis retirées ; tous passent avec et sans elles. Aucune assertion changée.
+- Helpers `tracedSlice`, `writeReview` (sections numérotées par portée, HEAD réel comme commit revu) et `reviewedAdrRepository`. Écarté : ajouter les traces par défaut à `implementedSlice` et `adrRepository`, parce que les tests de la tranche 1 vérifient l'absence de trace.
+- Écarté : renommer en « tranche 2 » la section du test du point reporté (scénario changé) ; une section vide de la tranche 2 s'ajoute à la section d'origine. Écarté : un `commit-docs` à échec toléré dans le parcours compagnon (masquerait une panne).
+- Conséquence : en tranche 4, l'étape `review 2` du parcours compagnon doit commiter la trace du surapprentissage (`commit-docs`) une fois que `set-reviewed` l'efface, sinon `set-reviewed` refuse une spec non commitée.
