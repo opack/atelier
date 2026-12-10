@@ -177,8 +177,27 @@ Idées (sans traitement) : le message `missing` de `integrationAction` (lib/inte
 ### À discuter
 | Point | Fichier | Traitement |
 |---|---|---|
-| RD26. Correction de RD25 incomplète : le fetch de la branche d'intégration d'un EPIC (`remote` de son entrée dans `epics`) reste sans la réserve « quand il est renseigné », alors que ce `remote` vaut `null` sans remote | skills/close/SKILL.md:23 | |
+| RD26. Correction de RD25 incomplète : le fetch de la branche d'intégration d'un EPIC (`remote` de son entrée dans `epics`) reste sans la réserve « quand il est renseigné », alors que ce `remote` vaut `null` sans remote | skills/close/SKILL.md:23 | corrigé (9bb4be5) : réserve ajoutée, et l'arrêt « EPIC absent de `epics` » vaut aussi à la seconde lecture (idée de la revue reprise) (accord Didier) |
 
 - Bilan de la revue : RD25 vérifié corrigé pour deux trous sur trois ; RD26 né de cette correction.
 
 Idée (sans traitement) : à la seconde lecture après le fetch, l'EPIC peut disparaître de `epics` (version distante passée à `done`) ; la phrase « si l'EPIC n'y figure pas » ne dit pas qu'elle vaut aussi pour cette relecture.
+
+## Revue 3 : tranche 3 : 2026-12-10
+- Commit revu : 9bb4be5
+- Base : 436833b (slice_base)
+- Corrections depuis la revue 2 : 9bb4be5
+
+### Bloquant
+| Point | Fichier | Traitement |
+|---|---|---|
+| Aucun | | |
+
+### À discuter
+| Point | Fichier | Traitement |
+|---|---|---|
+| Aucun | | |
+
+- Bilan de la revue : RD26 vérifié corrigé, sans régression.
+
+Idée (sans traitement) : `new` §3 cite pour `error` des `epics` « divergée ou introuvable », sans le cas `remote-unchosen` que `close` cite ; `error.message` est relayé de toute façon.
