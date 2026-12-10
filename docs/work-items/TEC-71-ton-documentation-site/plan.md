@@ -14,7 +14,7 @@ Les détecteurs vivent dans le fichier de test (comme `oldNamesIn` dans `archite
 - `site/.vitepress/config.mjs` : entrée de barre latérale « Pourquoi atelier ? ».
 - `docs/adr/0040-<slug>.md` : ADR du style (0040 est libre au 2026-12-10, à revérifier avant la fusion).
 - `CLAUDE.md`, section « Conventions » : renvoi vers l'ADR.
-- `plugins/atelier/test/docs-style.test.mjs` (nouveau) : garde-fou `[TEC-71 AC-4]` ; `docs.test.mjs` (61 lignes) dépasserait 400.
+- `plugins/atelier/test/docs-style.test.mjs` (nouveau) : garde-fou `[TEC-71 AC-4]` ; fichier à part : le style est un sous-domaine de `docs`, distinct des contrats (`docs-contracts`).
 - `docs/work-items/TEC-71-ton-documentation-site/decisions.md` : choix de style tranchés en cours de route, tests adaptés (AC-6).
 
 Aucun fichier de `lib/`, des skills, des agents ni des templates.
