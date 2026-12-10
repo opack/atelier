@@ -12,9 +12,9 @@ signed_at: 2026-12-09
 rel_parent: EPIC-73
 rel_depends_on: FEAT-87, FEAT-108
 slice_tdd: yes
-tests_commit: bdc8805
-slice: 4
-slice_base: 49de940da3151fdf5169883be767999a210649e0
+tests_commit: 
+slice: 5
+slice_base: a9cbe815436c42128a176b1d330366028beafb08
 ---
 
 # FEAT-89 Incohérences des chantiers dans atelier list
