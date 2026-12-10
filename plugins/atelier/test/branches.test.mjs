@@ -292,3 +292,57 @@ describe('branches à supprimer', () => {
     assert.match(refusal.slice(0, refusal.indexOf('}')), /'unknown'/)
   })
 })
+
+// Rule 9 amended (RD20 of the review of the whole work item): a branch whose content differs from the
+// merge commit, but which is only behind its remote branch, is deletable when that remote branch passes
+// the content comparison itself. Facts: `upstream` ({ name, gone, ahead }: `ahead` 0 means the last commit
+// of the branch is an ancestor of its remote branch) and `upstreamDelivery` (the content comparison
+// applied to the remote branch: { commit, base, differingFiles }, null when not computed).
+describe('verdict : branche livrée par sa distante', () => {
+  const DIFFERS = { ...DELIVERED, differingFiles: ['docs/work-items/FEAT-4-x/spec.md'] }
+  const UPSTREAM = { name: 'origin/feat/FEAT-4-x', gone: false, ahead: 0 }
+  const behind = (fields = {}) => judge({ delivery: DIFFERS, upstream: UPSTREAM, upstreamDelivery: DELIVERED, ...fields })
+
+  it('rend supprimable une branche en retard sur sa distante dont le contenu est livré, et nomme la distante et le commit de fusion [FEAT-100 AC-20]', () => {
+    const judgment = behind()
+    assert.equal(judgment.verdict, 'deletable')
+    assert.equal(judgment.reason, 'delivered-upstream')
+    assert.ok(BRANCH_REASON_CODES.includes('delivered-upstream'))
+    assert.match(judgment.text, /livrée par sa distante origin\/feat\/FEAT-4-x dans abc1234/)
+  })
+
+  it('garde la branche, fichiers nommés, quand sa distante est supprimée [FEAT-100 AC-20]', () => {
+    const judgment = behind({ upstream: { ...UPSTREAM, gone: true, ahead: null } })
+    assert.equal(judgment.verdict, 'kept')
+    assert.equal(judgment.reason, 'content-differs')
+    assert.match(judgment.text, /docs\/work-items\/FEAT-4-x\/spec\.md/)
+  })
+
+  it('garde la branche quand elle porte un commit absent de sa distante [FEAT-100 AC-20]', () => {
+    const judgment = behind({ upstream: { ...UPSTREAM, ahead: 1 } })
+    assert.equal(judgment.verdict, 'kept')
+    assert.equal(judgment.reason, 'content-differs')
+  })
+
+  it('garde la branche quand sa distante porte elle-même un fichier différent du commit de fusion [FEAT-100 AC-20]', () => {
+    const judgment = behind({ upstreamDelivery: { ...DELIVERED, differingFiles: ['src/b.txt'] } })
+    assert.equal(judgment.verdict, 'kept')
+    assert.equal(judgment.reason, 'content-differs')
+  })
+
+  it('garde la branche quand la comparaison de sa distante n’a pas de commit de fusion ou de base commune [FEAT-100 AC-20]', () => {
+    assert.equal(behind({ upstreamDelivery: { ...DELIVERED, base: null } }).verdict, 'kept')
+    assert.equal(behind({ upstreamDelivery: { ...DELIVERED, commit: null } }).verdict, 'kept')
+    assert.equal(behind({ upstreamDelivery: null }).verdict, 'kept')
+  })
+
+  it('garde une branche sans distante configurée [FEAT-100 AC-20]', () => {
+    const judgment = behind({ upstream: null })
+    assert.equal(judgment.verdict, 'kept')
+    assert.equal(judgment.reason, 'content-differs')
+  })
+
+  it('une branche livrée elle-même reste « livrée », même en retard sur sa distante [FEAT-100 AC-20]', () => {
+    assert.equal(behind({ delivery: DELIVERED }).reason, 'delivered')
+  })
+})
