@@ -48,3 +48,7 @@ Une décision qui s'impose aux chantiers suivants (portée projet) devient un AD
 - Les mots de `{step}` (dont `bilan`) restent en dur dans `lib/title.mjs` ; leur traduction relève de FEAT-63.
 - Écarté : une constante de vocabulaire pour `chantier` (aucune n'existe, les autres modules comparent ce mot en dur).
 - Surapprentissage (Didier, 2026-12-10) : OD1 corrigé (mots d'un chantier clos dans une constante partagée par `stepWord` et `{progress}`), OD2 corrigé (tranche numérotée seulement avec un nombre de tranches positif), OD3 corrigé (positions d'erreur comptées en caractères) ; OD4 écarté (tous les blancs réduits à une espace : souhaitable pour un titre) ; OD5 : cette entrée.
+
+## 2026-12-10 : revue 1 de la tranche 1
+- RD1 (Didier) : `{slice}` et `{slices}` vides pour un chantier clos, comme `{progress}` ; la règle de clôture vit dans `sliceNumber` (`6129a47`). Le champ `status` dans le résumé est écarté pour l'instant : le résumé se construit en tranche 2.
+- Surapprentissage de la correction (Didier, 2026-12-10) : OD6 corrigé (commentaires décalés) ; OD7 traité par un commentaire de contrat : un chantier clos se reconnaît à son mot d'étape, donc `step` du résumé doit venir de `stepWord`. À vérifier à la revue de la tranche 2, qui construit le résumé ; option écartée : `status` dans le résumé (réouverture des tests pour un appelant qui n'existe pas encore).
