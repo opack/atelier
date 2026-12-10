@@ -12,7 +12,7 @@ function mostRecent(branches) {
 }
 
 // The name a spec declares for a listed branch: a remote branch without its remote (see withoutRemote).
-function declaredName(branch) {
+export function declaredName(branch) {
   return branch.local ? branch.branch : withoutRemote(branch.branch)
 }
 

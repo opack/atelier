@@ -53,7 +53,7 @@ export function workItemTreesOf(content, idLength = 20) {
 // current tree first, or null), here (header in the current tree, or null), hereFacts and herePath
 // (facts and absolute path of its directory in the current tree), hereDirectories (names of its
 // directories in the current tree: several when the identifier is duplicated, the last one is
-// kept), branches ([{ branch, data, ... }] in the other branches, with whatever else the reader
+// kept), branches ([{ branch, directory (name of the directory, or null), data, ... }] in the other branches, with whatever else the reader
 // recorded: facts, date, local) }. `here` is [{ id, directory, data, facts, path }],
 // `branchHeaders` [{ branch, id, directory, data, ... }] and `heads` [{ id, directory, data,
 // facts }] (committed versions of the current branch); `directory` may be missing. The heads
@@ -76,7 +76,7 @@ export function buildWorkItemIndex(here, branchHeaders, heads = []) {
   })
   branchHeaders.forEach(({ id, directory, ...version }) => {
     const known = entry(id)
-    known.branches.push(version)
+    known.branches.push({ ...version, directory: directory ?? null })
     known.directory ??= directory ?? null
   })
   const committed = new Map(heads.map(({ id, directory, data, facts }) => [id, { directory: directory ?? null, data, facts: facts ?? null }]))

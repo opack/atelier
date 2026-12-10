@@ -18,6 +18,12 @@ export function workItemIdFromDirectoryName(name) {
   return match ? `${match[1].toUpperCase()}-${match[2]}` : null
 }
 
+// Number of a work item identifier (`FEAT-12` → 12), null when `id` has no identifier form.
+export function workItemNumber(id) {
+  const match = id?.match(/^[A-Za-z]+-(\d+)$/)
+  return match ? Number(match[1]) : null
+}
+
 // The counter is shared by all types: the next number follows the highest one ever used,
 // whatever its prefix (including legacy prefixes such as FEA or BUG found in commit messages).
 export function highestWorkItemNumber(names) {
