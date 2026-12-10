@@ -8,8 +8,8 @@ import { fileURLToPath } from 'node:url'
 import { DEFAULT_CONFIG, parseFrontMatter, setFrontMatterValues } from '../lib/common.mjs'
 import { workItemIdFromText } from '../lib/identifiers.mjs'
 import { decideWrite } from '../lib/write-guard.mjs'
+import { main as cliMain } from '../lib/cli.mjs'
 import { atelierBinaryRun, refusedCommands, runInProcess } from './helpers-cli.mjs'
-import { main } from '../lib/cli.mjs'
 import { readSource, WORD } from './helpers-source.mjs'
 import { copyOfTemplate } from './helpers-templates.mjs'
 
@@ -70,7 +70,7 @@ function makeRepository(defaultBranch = 'main') {
 function runCli(directory, cliArguments, env = {}) {
   return refusedCommands.includes(cliArguments[0])
     ? atelierBinaryRun(directory, cliArguments, { env })
-    : runInProcess(main, directory, cliArguments, { env })
+    : runInProcess(cliMain, directory, cliArguments, { env })
 }
 
 // The standard output of the command; a non-zero exit throws an error carrying status, stdout and stderr.
