@@ -1,10 +1,10 @@
-// Base of a work item read from the project (`atelier base --parent <ID>`, base shown by status), its net diff (`netDiffOf`),
+// Base of a work item read from the project (`atelier base --json`, base shown by status), its net diff (`netDiffOf`),
 // and the filter dropping files of a SPIKE reverted to the base after its review (`withoutSpikeRevertedFiles`).
 
 import { isSpikeWorkItemReviewed, withoutRevertedToBase } from '../close.mjs'
-import { workItemBase, integrationRefChoice, openIntegrationEpics } from '../integration.mjs'
+import { workItemBase, integrationRefChoice, mergeBaseMissingMessage, openIntegrationEpics } from '../integration.mjs'
 import { parseRelations } from '../relations.mjs'
-import { findProjectRoot, git, gitObjectExists, gitPaths, isAncestor, requireConfig } from './common.mjs'
+import { findProjectRoot, git, gitObjectExists, gitOutput, gitPaths, isAncestor, requireConfig } from './common.mjs'
 import { activeWorkItem, currentBranch, defaultBaseRef, defaultBranchName, referenceBranchRef } from './identifiers.mjs'
 import { defaultBranchRemote, defaultBranchUnknownDetail, remoteOfBranch } from './remote.mjs'
 import { remoteRefusalMessage } from '../remote.mjs'
@@ -12,6 +12,20 @@ import { shortRefName } from '../common.mjs'
 import { workItemIndex } from './relations.mjs'
 
 // ---------- Base of a work item ----------
+
+// { mergeBase } of `ref` and HEAD, or { error: { reason: 'merge-base-missing', message } } when they have no common
+// ancestor (git merge-base exits 1 without a message). Any other failure of git is thrown.
+export function mergeBaseOf(projectRoot, ref) {
+  try {
+    return { mergeBase: git(projectRoot, ['merge-base', ref, 'HEAD']) }
+  } catch (error) {
+    if (error.status === 1 && !error.stderr?.toString().trim()) {
+      const shallow = gitOutput(projectRoot, ['rev-parse', '--is-shallow-repository']) === 'true'
+      return { error: { reason: 'merge-base-missing', message: mergeBaseMissingMessage(ref, shallow) } }
+    }
+    throw error
+  }
+}
 
 // Short name of the default branch, or null when unknown.
 export function defaultBranchOf(projectRoot) {
@@ -178,13 +192,15 @@ function commandBaseJson(options) {
   const parent = active ? parseRelations(active.spec.data).parent[0] ?? null : given?.toUpperCase() ?? null
   const { branch, epic, warning } = baseOfParent(projectRoot, config, parent, index)
   const integration = epic ? integrationOfBase(projectRoot, { branch, epic }) : null
-  const base = integration ? integrationReport(projectRoot, integration) : defaultBranchReport(projectRoot)
+  let base = integration ? integrationReport(projectRoot, integration) : defaultBranchReport(projectRoot)
   let mergeBase = null
   if (base.ref) {
-    try {
-      mergeBase = git(projectRoot, ['merge-base', base.ref, 'HEAD'])
-    } catch {
-      mergeBase = null
+    // No common ancestor with HEAD: the ref is of no use as a base, the message names it.
+    const found = mergeBaseOf(projectRoot, base.ref)
+    if (found.error) {
+      base = { ...base, ref: null, error: found.error }
+    } else {
+      mergeBase = found.mergeBase
     }
   }
   const reports = new Map()
@@ -198,31 +214,11 @@ function commandBaseJson(options) {
 }
 
 export function commandBase(options) {
-  // Only --json, --parent <ID> and --no-parent exist: anything else is refused.
+  // Only --json, --parent <ID> and --no-parent exist, and --json is mandatory: anything else is refused.
   const known = options.filter((option, i) => ['--json', '--parent', '--no-parent'].includes(option) || options[i - 1] === '--parent')
-  if (known.length !== options.length) {
+  if (known.length !== options.length || !options.includes('--json')) {
     console.error(BASE_USAGE)
     process.exit(1)
   }
-  if (options.includes('--json')) {
-    commandBaseJson(options)
-    return
-  }
-  const position = options.indexOf('--parent')
-  const parentId = position >= 0 ? options[position + 1] : null
-  if (!parentId || parentId.startsWith('-')) {
-    console.error('Usage : atelier base --parent <ID> (base d’un chantier à ouvrir sous l’EPIC <ID>)')
-    process.exit(1)
-  }
-  const projectRoot = findProjectRoot()
-  const config = requireConfig(projectRoot)
-  const { branch, warning } = baseOfParent(projectRoot, config, parentId)
-  if (warning) {
-    console.error(warning)
-  }
-  if (!branch) {
-    console.error(`Branche par défaut inconnue (${defaultBranchUnknownDetail(projectRoot)}).`)
-    process.exit(2)
-  }
-  console.log(branch)
+  commandBaseJson(options)
 }

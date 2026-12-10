@@ -18,20 +18,21 @@ Le chantier actif d'une branche est celui que `atelier use` y a rattaché : le p
 ## 1. Rattacher
 
 - Sans identifiant dans les arguments, demande lequel (`atelier list` aide à le retrouver).
-- Lance `atelier use <ID>`.
+- Lance `atelier use <ID> --json` : il rend sur la sortie standard `{ id, branch, spec: { path, commit, reason } }`.
 - **Refus** (code de sortie non nul : chantier absent de l'arbre courant, clos, HEAD détachée, modifications de code non commitées en quittant un autre chantier, nom de branche inutilisable…) : rapporte le message tel quel, ne contourne rien et arrête-toi.
 - **Avertissements** (lignes `atelier : …` sur la sortie d'erreur, par exemple un chantier quitté qui a des tests figés sans revue, ou une ancienne branche de ce chantier qui existe encore) : rapporte-les à l'utilisateur.
 
 ## 2. Commiter la spec
 
-La commande dit « branch: … : commite la spec » quand la valeur change, mais ne te fie pas à cette seule ligne : elle compare au disque, pas à la version commitée, et une reprise après une interruption (spec déjà modifiée, pas commitée) ne l'affiche plus. Regarde donc `git -C "<atelierRoot>" status --porcelain -- "<dossier du chantier>/spec.md"` : si la spec diffère de `HEAD`, commite-la seule ; sinon, il n'y a rien à faire.
+La commande compare elle-même la spec à `HEAD` (celui du compagnon en compagnon), y compris à la reprise après une interruption : ne regarde pas git, lis `spec.commit` (et `spec.reason`) :
+- `yes` (`branch-only` : seul `branch:` diffère de `HEAD`) : commite la spec seule, sans demander ;
+- `ask` (`other-lines` : d'autres lignes que `branch:` diffèrent de `HEAD` ; `untracked` : la spec n'est pas suivie par git) : dis-le à l'utilisateur et demande-lui avant de commiter ;
+- `no` (`unchanged`) : rien à faire.
 
-Avant de commiter, regarde `git -C "<atelierRoot>" diff HEAD -- "<dossier du chantier>/spec.md"` : si le diff touche d'autres lignes que `branch:`, ou si la spec n'est pas suivie par git, dis-le à l'utilisateur et demande-lui avant de commiter.
-
-`<ID>` est l'identifiant tel que l'affiche `atelier use` (en majuscules), pas forcément tel qu'il a été tapé.
+`<ID>` est l'`id` rendu par `atelier use` (en majuscules), pas forcément tel qu'il a été tapé.
 
 ```
-atelier commit-docs <ID> 'use branch' "<dossier du chantier>/spec.md"
+atelier commit-docs <ID> 'use branch' "<spec.path>"
 ```
 
 ## 3. Pousser

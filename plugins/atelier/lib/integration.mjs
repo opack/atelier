@@ -167,3 +167,10 @@ export function openIntegrationEpics(index, { currentBranch, chosenRefOf }) {
   }
   return epics.sort((a, b) => a.id.localeCompare(b.id))
 }
+
+// Message when HEAD has no common ancestor with the base `ref` (`shallow`: a shallow clone, whose history
+// may only be incomplete).
+export function mergeBaseMissingMessage(ref, shallow = false) {
+  const advice = shallow ? ' Le clone est superficiel : « git fetch --unshallow » récupère l’historique complet.' : ''
+  return `HEAD n’a aucun ancêtre commun avec la base ${ref} : elle ne peut pas servir de base.${advice}`
+}
