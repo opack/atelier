@@ -2,13 +2,13 @@
 id: FEAT-110
 type: FEAT
 title: Sortir le bandeau d'état du plugin principal
-status: draft
+status: signed
 tdd: yes
 supervision: full   # full | light | minimal : vide = défaut du projet (full), fixé à la signature
 branch: feat/FEAT-110-sortir-bandeau-plugin
 created_at: 2026-12-10
-signed_by:
-signed_at:
+signed_by: Opack
+signed_at: 2026-12-10
 ---
 
 # FEAT-110 Sortir le bandeau d'état du plugin principal
