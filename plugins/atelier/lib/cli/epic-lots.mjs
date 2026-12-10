@@ -6,7 +6,7 @@ import { join } from 'node:path'
 import { atelierRootOf, FIXED_NAMES } from '../common.mjs'
 import { epicLotListing, epicPlanProblems, isWorkItemId, lotAt, lotCiting, readLotsTable, replacedIn, withAddedLot, withWorkItemInLot } from '../epic-lots.mjs'
 import { shownVersions } from '../list-versions.mjs'
-import { childrenOf, isAbandonedEverywhere, isClosedHere, knownLinks, parentsOf, parseRelations } from '../relations.mjs'
+import { childrenOf, isClosedHere, knownLinks, parentsOf, parseRelations } from '../relations.mjs'
 import { VOCABULARY } from '../vocabulary.mjs'
 import { findProjectRoot, requireConfig } from './common.mjs'
 import { currentBranch, requireActiveWorkItem } from './identifiers.mjs'
@@ -115,7 +115,6 @@ function listLots(cliArguments) {
     children: childrenOf(index, parentId).map((entry) => ({
       id: entry.id,
       inTree: Boolean(entry.here),
-      abandoned: isAbandonedEverywhere(entry),
       branches: [...new Set(entry.branches.map((version) => version.branch))],
     })),
   })
