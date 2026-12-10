@@ -11,10 +11,11 @@ signed_by: Opack
 signed_at: 2026-12-09
 rel_parent: EPIC-73
 rel_depends_on: FEAT-87
-slice_tdd: no
+slice_tdd: 
 tests_commit: 
-slice: 4
-slice_base: eff46f2c615fa40d842651262b0a45980e757810
+slice: chantier
+slice_base: f130c06dde16c3fdbaa95d2e6653d24edd90a3e8
+last_slice: 4
 ---
 
 # FEAT-88 Suites des bilans dans la vue d'ensemble
