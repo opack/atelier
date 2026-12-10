@@ -69,7 +69,7 @@ export function readWorkItemIndex(codeRoot, config, current = null) {
   current ??= currentBranch(atelierRoot)
   const refsOutput = gitOutput(atelierRoot, ['rev-parse', '--git-dir']) === null
     ? ''
-    : gitRaw(atelierRoot, ['for-each-ref', '--format=%(refname)%00%(symref)%00%(committerdate:unix)', 'refs/heads', 'refs/remotes'])
+    : gitRaw(atelierRoot, REF_LIST_ARGUMENTS)
   const allRefs = parseRefs(refsOutput)
   const refs = allRefs.filter(({ ref }) => current === null || ref !== `refs/heads/${current}`)
   const readHead = refsOutput !== '' && current !== null
@@ -110,6 +110,9 @@ export function readWorkItemIndex(codeRoot, config, current = null) {
   }
 }
 
+// The `for-each-ref` call whose output `parseRefs` reads: its fields and their order go together.
+const REF_LIST_ARGUMENTS = ['for-each-ref', '--format=%(refname)%00%(symref)%00%(committerdate:unix)', 'refs/heads', 'refs/remotes']
+
 // The refs of a `for-each-ref` output (name, symref, unix date), the symbolic ones left out.
 function parseRefs(output) {
   return output
@@ -124,7 +127,7 @@ const branchRefOf = ({ ref, date }) => ({ branch: shortRefName(ref), local: ref.
 // The branches (local and remote, the current one included) of the repository of the code, with the
 // date of their last commit: [{ branch, local, date }].
 export function readBranchRefs(codeRoot) {
-  const output = gitOutput(codeRoot, ['for-each-ref', '--format=%(refname)%00%(symref)%00%(committerdate:unix)', 'refs/heads', 'refs/remotes'])
+  const output = gitOutput(codeRoot, REF_LIST_ARGUMENTS)
   return output === null ? [] : parseRefs(output).map(branchRefOf)
 }
 

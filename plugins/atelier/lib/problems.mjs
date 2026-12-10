@@ -132,13 +132,13 @@ function sameTreeDuplicates(index) {
 }
 
 function numberDuplicates(index) {
-  const byId = new Map()
+  const workItemsByNumber = new Map()
   for (const entry of index.values()) {
     const number = workItemNumber(entry.id)
     const versions = [...treesOf(entry)].flatMap(([location, directories]) => directories.map((directory) => ({ location, directory })))
-    byId.set(number, [...(byId.get(number) ?? []), { id: entry.id, versions }])
+    workItemsByNumber.set(number, [...(workItemsByNumber.get(number) ?? []), { id: entry.id, versions }])
   }
-  return [...byId]
+  return [...workItemsByNumber]
     .filter(([, workItems]) => workItems.length > 1)
     .map(([number, workItems]) => ({ kind: 'number', number, workItems: workItems.sort((a, b) => a.id.localeCompare(b.id)) }))
 }
@@ -210,7 +210,7 @@ export function formatProblems(section) {
   }
   const halted = section.stale.filter((problem) => !problem.code && problem.stale)
   if (halted.length) {
-    blocks.push([`À l'arrêt (plus de ${section.staleDays} jours sans commit) :`, ...halted.map(formatStale)].join('\n'))
+    blocks.push([`À l’arrêt (plus de ${section.staleDays} jours sans commit) :`, ...halted.map(formatStale)].join('\n'))
   }
   const notFound = section.stale.filter((problem) => problem.code)
   if (notFound.length) {
