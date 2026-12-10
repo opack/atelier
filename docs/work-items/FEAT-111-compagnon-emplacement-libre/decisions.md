@@ -19,3 +19,8 @@ Une décision qui dépasse le chantier (choix de lib, convention, architecture) 
 - Contexte : cadrage avec Didier (Q2 et Q3 de la spec).
 - Écarté : reporter le clonage, parce qu'une copie neuve sans compagnon perd la moitié du gain ; faire poser l'exclusion par `register`, parce qu'un enregistrement doit rester une écriture du registre seule.
 - Conséquence : une commande de la CLI prépare le dossier (exclusion) avant la création ou le clonage.
+
+## 2026-12-10 : relecture critique de la spec et de l'ADR 0039 intégrée en entier
+- Contexte : relecture par le sous-agent spec-critic ; Didier valide le traitement proposé pour chaque point.
+- Écarté : rien.
+- Conséquence : SB1 (copie configurée sans `additionalDirectories`, AC-7), SB2 (`.atelier/` lui-même refusé, AC-2), SB3 (emplacement par défaut dans la copie principale, worktree lié refusé, AC-4, AC-8), SD1 (« ignoré » jugé par `git check-ignore`, ligne ancrée seulement si besoin), SD2 (compagnon dans l'arbre plus ignoré = inutilisable, AC-3), SD3 (cas positifs et compagnon hors de `.atelier/`, AC-5, AC-6), SD4 (clonage par la CLI sans invite, délai borné, AC-9), SD5 (réenregistrement proposé, rappel du remote, AC-3, AC-10), SD6 (outils du client, site et ADR), SD7 (amendement du cadre d'EPIC-14, pages du site, AC-11), SD8 (déplacement manuel hors périmètre), SD9 (fichiers suivis, liens, casse, AC-2 ; sous-module documenté), SD10 (création par la CLI) ; AB1 et AD1 à AD3 dans l'ADR 0039 (règles de l'ADR 0016 réénoncées, exclusion, formulations, conséquences).
