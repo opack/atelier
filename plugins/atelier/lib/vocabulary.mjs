@@ -88,8 +88,12 @@ export const VOCABULARY = deepFreeze({
       dependencies: 'Dépendances pressenties',
       coveredCriteria: 'AC globaux couverts',
     },
+    // Content of a cell a lot added by `atelier epic-lot --add` has nothing to say in.
+    none: '—',
   },
   plan: {
+    // Separators of the segments of a slice entry (criteria, TDD), surrounded by spaces.
+    segmentSeparators: ['—', '–'],
     coverage: 'AC couverts',
     tdd: 'TDD',
     yes: 'oui',

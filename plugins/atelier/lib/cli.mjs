@@ -11,6 +11,7 @@ import { commandCheckCommits, commandConventions } from './cli/conventions.mjs'
 import { commandCloseCheck, commandSetStatus } from './cli/close.mjs'
 import { commandCheckProcess, commandTemplate } from './cli/docs.mjs'
 import { commandCloseFollowUp, commandFollowUps } from './cli/follow-ups.mjs'
+import { commandEpicLot } from './cli/epic-lots.mjs'
 import { commandNewTests } from './cli/new-tests.mjs'
 import { commandNextId } from './cli/identifiers.mjs'
 import { commandList } from './cli/list.mjs'
@@ -42,6 +43,7 @@ export const commands = {
   base: commandBase,
   'check-spec': commandCheckSpec,
   'check-plan': commandCheckPlan,
+  'epic-lot': commandEpicLot,
   'check-process': commandCheckProcess,
   template: commandTemplate,
   sign: commandSign,

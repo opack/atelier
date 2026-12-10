@@ -167,3 +167,66 @@ export function epicPlanProblems(planText) {
   })
   return problems
 }
+
+// ---------- Writing ----------
+// Writes replace only the bytes aimed at, by position in the original text: line endings, the
+// commented table and everything else stay as they are.
+
+// The lot of the table citing `id` in its « Chantier » cell: { order, text (the lot's text),
+// identifiers } or null. `table` is a readLotsTable result of kind 'ok'.
+export function lotCiting(table, id) {
+  for (const row of table.rows) {
+    const identifiers = workItemsOfCell(row.cells[table.columns.workItem]?.text ?? '') ?? []
+    if (identifiers.includes(id)) {
+      return lotOf(table, row)
+    }
+  }
+  return null
+}
+
+// The lot of the table at `order` (as written in the plan): { order, text, identifiers } or null.
+export function lotAt(table, order) {
+  const row = table.rows.find((candidate) => candidate.cells[table.columns.order]?.text === order)
+  return row ? lotOf(table, row) : null
+}
+
+function lotOf(table, row) {
+  return {
+    order: row.cells[table.columns.order].text,
+    text: table.columns.lot < 0 ? '' : (row.cells[table.columns.lot]?.text ?? ''),
+    identifiers: workItemsOfCell(row.cells[table.columns.workItem]?.text ?? '') ?? [],
+    row,
+  }
+}
+
+// The plan text with `id` in the « Chantier » cell of the lot at `order`: after the identifiers
+// already there, or in the place of the first of `replaced` found there. Unchanged when `id` is
+// already in the cell. The lot must exist and the plan have no problem (epicPlanProblems).
+export function withWorkItemInLot(planText, order, id, replaced = []) {
+  const table = readLotsTable(planText)
+  const lot = lotAt(table, order)
+  if (lot.identifiers.includes(id)) {
+    return planText
+  }
+  const taken = lot.identifiers.findIndex((identifier) => replaced.includes(identifier))
+  const identifiers = taken < 0 ? [...lot.identifiers, id] : lot.identifiers.map((identifier, position) => (position === taken ? id : identifier))
+  const cell = lot.row.cells[table.columns.workItem]
+  const raw = planText.slice(cell.start, cell.end)
+  const text = identifiers.join(IDENTIFIER_SEPARATOR)
+  const written = raw.trim() ? `${raw.slice(0, raw.length - raw.trimStart().length)}${text}${raw.slice(raw.trimEnd().length)}` : ` ${text} `
+  return planText.slice(0, cell.start) + written + planText.slice(cell.end)
+}
+
+// The plan text with a lot added right after the last row of the table: the next order (the
+// greatest + 1), `id`, `objective`, `type`, and « — » in every other column (found by their name
+// in the header). The line ending of the table is reused.
+export function withAddedLot(planText, { id, objective, type }) {
+  const table = readLotsTable(planText)
+  const orders = table.rows.map((row) => Number(row.cells[table.columns.order]?.text)).filter(Number.isInteger)
+  const values = { order: String(Math.max(0, ...orders) + 1), workItem: id, lot: objective, envisagedType: type }
+  const byName = new Map(Object.entries(LOTS.columns).map(([key, name]) => [name, values[key] ?? LOTS.none]))
+  const line = `| ${table.header.map((name) => byName.get(name) ?? LOTS.none).join(' | ')} |`
+  const atEnd = planText.slice(table.end)
+  const eol = atEnd.startsWith('\r\n') || (!atEnd && planText.includes('\r\n')) ? '\r\n' : '\n'
+  return `${planText.slice(0, table.end)}${eol}${line}${atEnd}`
+}
