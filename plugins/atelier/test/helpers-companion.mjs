@@ -1,7 +1,7 @@
 import { spawnSync } from 'node:child_process'
 import { existsSync, mkdirSync, readFileSync, writeFileSync } from 'node:fs'
 import { join } from 'node:path'
-import { atelierBin, commit, git, temporaryDirectory, writeWorkItem } from './helpers.mjs'
+import { atelierBin, commit, runCli, git, temporaryDirectory, writeWorkItem } from './helpers.mjs'
 import { resolve } from 'node:path'
 import { copyOfTemplate } from './helpers-templates.mjs'
 
@@ -65,10 +65,7 @@ function companionDirectory() {
 // Runs the CLI in `directory` with `env` added to the environment (`CLAUDE_CONFIG_DIR` most often);
 // a key set to `undefined` is removed from the environment.
 function atelierWithEnv(directory, env, ...cliArguments) {
-  const fullEnv = { ...process.env, CLAUDE_PROJECT_DIR: directory, ...env }
-  for (const [key, value] of Object.entries(fullEnv)) if (value === undefined) delete fullEnv[key]
-  const result = spawnSync(process.execPath, [atelierBin, ...cliArguments], { cwd: directory, encoding: 'utf8', env: fullEnv })
-  return { status: result.status, stdout: result.stdout ?? '', stderr: result.stderr ?? '', output: `${result.stdout ?? ''}${result.stderr ?? ''}` }
+  return runCli(directory, cliArguments, env)
 }
 
 // `atelier companion register <companion>` in `directory`, with the registry under `configDir`.

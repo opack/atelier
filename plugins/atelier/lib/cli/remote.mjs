@@ -5,8 +5,13 @@ import { defaultBranchCandidates, remoteChoice, remoteRefusalMessage } from '../
 import { shortRefName } from '../common.mjs'
 import { gitOutput } from './common.mjs'
 
-// The remotes are read once per repository root and per process: no command of the CLI changes them.
+// The remotes are read once per repository root and per call of `main` (ADR 0033: emptied by clearRemoteCache
+// at the start of each call): no command of the CLI changes them.
 const remotesByRoot = new Map()
+
+export function clearRemoteCache() {
+  remotesByRoot.clear()
+}
 
 // Names of the remotes of the repository.
 export function remotesOf(projectRoot) {

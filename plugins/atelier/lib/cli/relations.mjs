@@ -59,7 +59,10 @@ export function workItemIndex(codeRoot, config, current = null) {
   return readWorkItemIndex(codeRoot, config, current).index
 }
 
-// { index, refs }: the index and the names of the refs it read (the current branch excluded).
+// { index, refs, fullRefs }: the index, the names of the refs it read (the current branch
+// excluded) and `fullRefs`, a Map name → full ref (refs/heads/… or refs/remotes/…, the local branch
+// first on a clash). `for-each-ref` sorts by ref name (refs/heads before refs/remotes), the order
+// `projectIndex` relies on to take the first version of a name.
 export function readWorkItemIndex(codeRoot, config, current = null) {
   // The refs and trees are those of the repository holding the documents.
   const atelierRoot = atelierRootOf(codeRoot, config)
@@ -96,7 +99,13 @@ export function readWorkItemIndex(codeRoot, config, current = null) {
   const heads = headDirectories
     .filter((directory) => facts.get(directory.tree))
     .map(({ id, directory, tree }) => ({ id, directory, data: facts.get(tree).data, facts: facts.get(tree) }))
-  return { index: buildWorkItemIndex(workItemsHere(codeRoot, config), branchHeaders, heads), refs: refs.map(({ ref }) => shortRefName(ref)) }
+  const fullRefs = new Map()
+  for (const { ref } of refs) {
+    if (!fullRefs.has(shortRefName(ref))) {
+      fullRefs.set(shortRefName(ref), ref)
+    }
+  }
+  return { index: buildWorkItemIndex(workItemsHere(codeRoot, config), branchHeaders, heads), refs: [...fullRefs.keys()], fullRefs }
 }
 
 // Follow-ups (F<n> ids) of the reports of the work items cited as <ID>/F<n> in rel_origin, read from
@@ -154,4 +163,13 @@ export function formatRelations(relations) {
     ['Enfants', relations.children.map(formatRelation)],
   ]
   return lines.filter(([, values]) => values.length).map(([label, values]) => `${label} : ${values.join(', ')}`)
+}
+
+// One work item with several directories in the current tree is listed once; the warning names them.
+export function warnDuplicates(index) {
+  for (const { id, hereDirectories } of index.values()) {
+    if (hereDirectories.length > 1) {
+      console.error(`Attention : ${id} a plusieurs dossiers dans l’arbre courant (${hereDirectories.join(', ')}) ; un seul est listé.`)
+    }
+  }
 }

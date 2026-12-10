@@ -38,9 +38,11 @@ function integrationBase(projectRoot, name, refs, currentBranch, remotes, remote
   return { ref: choice.ref === 'remote' ? remoteName : name }
 }
 
-export function commandReady(projectRoot, config, options, branch, index, refs) {
+// The ready report of an index already built, and the reference branch it used (null when unknown).
+// The warnings are written on the standard error. Shared by `list --ready` and `overview`.
+export function readyOfIndex(projectRoot, config, branch, index, refs) {
   if (!branch) {
-    console.error('Branche courante sans commit : fais un premier commit avant de lancer atelier list --ready.')
+    console.error('Branche courante sans commit : fais un premier commit avant de lancer cette commande.')
     process.exit(1)
   }
   const refNames = new Set(refs)
@@ -82,5 +84,10 @@ export function commandReady(projectRoot, config, options, branch, index, refs) 
       console.error(configWarningMessage(warning))
     }
   }
+  return { report, referenceBranch: reference ?? null, remoteByBranch }
+}
+
+export function commandReady(projectRoot, config, options, branch, index, refs) {
+  const { report, remoteByBranch } = readyOfIndex(projectRoot, config, branch, index, refs)
   console.log(options.json ? JSON.stringify(report, null, 2) : formatReady(report, remoteByBranch))
 }

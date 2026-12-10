@@ -1,11 +1,10 @@
 import { describe, it } from 'node:test'
 import assert from 'node:assert/strict'
-import { spawnSync } from 'node:child_process'
 import { mkdirSync, writeFileSync } from 'node:fs'
 import { chmodSync, rmSync, unlinkSync } from 'node:fs'
 import { dirname, join } from 'node:path'
 import { refreezeTestsEntry, reopenTestsEntry } from '../lib/tdd.mjs'
-import { atelierBin, commit, commitFiles, git, headOf, makeRepository, planOf, pointTo, writeWorkItem } from './helpers.mjs'
+import { commit, commitFiles, git, headOf, makeRepository, planOf, pointTo, runCli, writeWorkItem } from './helpers.mjs'
 import { clientWithDecoys, companionRepository, configDirectory, inClient, writeRegistry } from './helpers-companion.mjs'
 
 // The lists of `atelier new-tests --json` (slice 4): the new tests and the files to review in full,
@@ -13,11 +12,7 @@ import { clientWithDecoys, companionRepository, configDirectory, inClient, write
 // root of the code (codeRoot).
 
 function listsOf(directory, env = {}) {
-  const result = spawnSync(process.execPath, [atelierBin, 'new-tests', '--json'], {
-    cwd: directory,
-    encoding: 'utf8',
-    env: { ...process.env, CLAUDE_PROJECT_DIR: directory, ...env },
-  })
+  const result = runCli(directory, ['new-tests', '--json'], env)
   assert.equal(result.status, 0, `${result.stdout}${result.stderr}`)
   return JSON.parse(result.stdout)
 }
@@ -159,11 +154,7 @@ describe('listes : chemins, suppressions et objets git manquants', () => {
   }
 
   function failureOf(directory) {
-    const result = spawnSync(process.execPath, [atelierBin, 'new-tests', '--json'], {
-      cwd: directory,
-      encoding: 'utf8',
-      env: { ...process.env, CLAUDE_PROJECT_DIR: directory },
-    })
+    const result = runCli(directory, ['new-tests', '--json'])
     assert.notEqual(result.status, 0, `${result.stdout}${result.stderr}`)
     return JSON.parse(result.stdout).error
   }

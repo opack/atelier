@@ -49,8 +49,15 @@ export function readWorkItem(projectRoot, config, workItemId) {
 // The refs that may designate the default branch come from the rule of the remote (cli/remote.mjs):
 // <R>/HEAD is missing from cloud clones, hence <R>/main and <R>/master.
 
-// Resolved once per repository root and per process: no command of the CLI moves these refs.
+// Resolved once per repository root and per call of `main` (ADR 0033: emptied by clearBaseRefCache at the
+// start of each call): no command of the CLI moves these refs.
 const baseRefByRoot = new Map()
+const abbreviatedByRef = new Map()
+
+export function clearBaseRefCache() {
+  baseRefByRoot.clear()
+  abbreviatedByRef.clear()
+}
 
 export function defaultBaseRef(projectRoot) {
   if (!baseRefByRoot.has(projectRoot)) {
@@ -60,8 +67,6 @@ export function defaultBaseRef(projectRoot) {
   }
   return baseRefByRoot.get(projectRoot)
 }
-
-const abbreviatedByRef = new Map()
 
 // `rev-parse --abbrev-ref <ref>`, read once per root and ref.
 function abbreviatedRef(projectRoot, ref) {
@@ -84,8 +89,7 @@ export function defaultBranchName(projectRoot, base) {
 // Reference branch as the ref the index knows it by (`origin/main`, `main`), or null when unknown:
 // the default base ref, with <R>/HEAD resolved to its target (the remote-tracking ref is read,
 // never the local branch of the same name).
-export function referenceBranchRef(projectRoot) {
-  const base = defaultBaseRef(projectRoot)
+export function referenceBranchRef(projectRoot, base = defaultBaseRef(projectRoot)) {
   if (!base) return null
   return base.endsWith('/HEAD') ? abbreviatedRef(projectRoot, base) || null : shortRefName(base)
 }

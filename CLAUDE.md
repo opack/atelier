@@ -11,7 +11,7 @@ Plugin Claude Code (et sa marketplace) qui outille un process de développement 
 
 ## Commandes
 - Tests : `npm test` (node:test, aucune dépendance).
-- CI : `.github/workflows/tests.yml` lance `npm test` (Node 22 et 24, Linux et Windows) à chaque PR vers `main` ou `epic/**` et à chaque push sur `main` ; le job `tests` est obligatoire pour fusionner sur `main` (pas sur `epic/**`).
+- CI : `.github/workflows/tests.yml` lance `npm test` (Node 22 et 24, Linux et Windows ; sous Windows, la suite est répartie en quatre jobs par `--test-shard`, passé par `NODE_OPTIONS`) à chaque PR vers `main` ou `epic/**` et à chaque push sur `main` ; le job `tests` est obligatoire pour fusionner sur `main` (pas sur `epic/**`).
 - Limite : un fichier de test lancé seul par `node --test <fichier>` n'est pas isolé de la configuration git de la machine ; ajouter `--import ./scripts/git-test-env.mjs`.
 - Mesure : `npm run measure:tests` donne, par fichier de test, la durée, les `git` lancés par les tests et par la CLI et les `node` ; `-- --suite` donne la médiane de 3 `npm test` et les conditions de mesure (utilisé par EPIC-55 : lots 2 et 7, clôture).
 - Validation du plugin : `claude plugin validate .` et `claude plugin validate ./plugins/atelier`.
@@ -32,6 +32,7 @@ Plugin Claude Code (et sa marketplace) qui outille un process de développement 
 - Les skills ne posent de questions que sur ce qui manque dans les documents.
 - Un document de chantier ou un ADR ne se commite que par `atelier commit-docs`, qui sait où il vit (projet ou compagnon) : `test/architecture-commits.test.mjs` le vérifie.
 - Toute évolution du comportement d'un hook : test dans `plugins/atelier/test/`.
+- Les tests appellent la CLI dans leur propre processus, par `runCli` (`test/helpers.mjs`) ou les utilitaires bâtis dessus ; ils ne lancent `bin/atelier` que pour un test de bout en bout : le lanceur, une commande qui lit l'entrée standard (`hook-guard`, `hook-gate`, `close-follow-up`) ou dont `main` rend une promesse (`open`, `overview`), ou un besoin d'un processus séparé. Voir ADR 0033.
 
 ## Process (atelier)
 - Toute modification passe par un chantier : `docs/work-items/<ID>-<slug>/`, branche `<type>/<ID>-<slug>` (convention recommandée : atelier ne lit plus le nom de la branche, le chantier actif se désigne par `/atelier:use <ID>`).

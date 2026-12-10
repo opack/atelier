@@ -6,7 +6,7 @@
 import { NOT_STARTED_LABELS, byNumber, formatList, listEntry, workItemSteps } from './list.mjs'
 import { fallbackReasonText, integrationAction } from './integration.mjs'
 import { shownVersions } from './list-versions.mjs'
-import { knownLinks, projectIndex, statusHere } from './relations.mjs'
+import { knownLinks, parentsOf, projectIndex, statusHere } from './relations.mjs'
 
 const NOT_STARTED_STEPS = Object.keys(NOT_STARTED_LABELS)
 
@@ -76,7 +76,7 @@ function epicRank(index, { id, parent }, ranks) {
     return Infinity
   }
   const seen = new Set([id])
-  let current = parent[0] ?? knownLinks(index, id, 'parent')[0] ?? null
+  let current = parentsOf(index, id, parent)[0] ?? null
   while (current && !seen.has(current)) {
     if (ranks.has(current)) {
       return ranks.get(current)
@@ -115,7 +115,7 @@ export function readyReport(index, { currentBranch, baseOf, config = {}, warning
   for (const version of notStarted) {
     const { id, type, title, status, parent: own } = listEntry(version)
     const item = { id, type, title, status, step: steps.get(id).step, location: version.location, parent: own }
-    const base = baseOf({ id, parent: own[0] ?? knownLinks(index, id, 'parent')[0] ?? null })
+    const base = baseOf({ id, parent: parentsOf(index, id, own)[0] ?? null })
     if (!base) {
       continue
     }

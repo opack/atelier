@@ -1,11 +1,11 @@
 import assert from 'node:assert/strict'
-import { execFileSync, spawnSync } from 'node:child_process'
+import { execFileSync } from 'node:child_process'
 import { cpSync, readFileSync, realpathSync, writeFileSync } from 'node:fs'
 import { join } from 'node:path'
 import { describe, it } from 'node:test'
 import { setFrontMatterValues } from '../lib/common.mjs'
 import {
-  atelierBin, atelierOk, workItemDirectoryOf, epicPlan, git, listed, listedIds, makeWorkItemsRepository, makeRepository,
+  atelierOk, runCli, workItemDirectoryOf, epicPlan, git, listed, listedIds, makeWorkItemsRepository, makeRepository,
   temporaryDirectory, threeSlices, writeWorkItem,
 } from './helpers.mjs'
 
@@ -203,7 +203,7 @@ describe('no branch is declared by its spec', () => {
   })
 })
 
-describe('cases deferred from the review of slice 2', () => {
+describe('filter words and duplicate folders', () => {
   it('un texte entre guillemets est découpé en mots [FEAT-35 AC-4]', () => {
     const directory = makeWorkItemsRepository({
       main: [
@@ -221,7 +221,7 @@ describe('cases deferred from the review of slice 2', () => {
     const duplicate = join(directory, 'docs', 'work-items', 'FEAT-1-autre')
     cpSync(workItemDirectoryOf(directory, 'FEAT-1'), duplicate, { recursive: true })
     commitAt(directory, 1)
-    const result = spawnSync(process.execPath, [atelierBin, 'list', '--json'], { cwd: directory, encoding: 'utf8', env: { ...process.env, CLAUDE_PROJECT_DIR: directory } })
+    const result = runCli(directory, ['list', '--json'])
     assert.equal(result.status, 0, result.stderr)
     assert.deepEqual(JSON.parse(result.stdout).map((workItem) => workItem.id), ['FEAT-1'])
     const output = atelierOk(directory, 'list')
@@ -261,7 +261,7 @@ describe('versions chosen by the branch header, never by the branch name', () =>
     assert.equal(byId(listed(directory), 'FEAT-50').location, 'origin/travail-budget')
   })
 
-  it('un identifiant dans le nom d’une branche ne la fait plus choisir : sans branch: qui la déclare, l’arbre courant [FEAT-46 AC-13]', () => {
+  it('un identifiant dans le nom d’une branche ne la fait pas choisir : sans branch: qui la déclare, l’arbre courant [FEAT-46 AC-13]', () => {
     const directory = makeRepository('main')
     writeWorkItem(directory, { id: 'FEAT-51', status: 'draft' })
     commitAt(directory, 1)

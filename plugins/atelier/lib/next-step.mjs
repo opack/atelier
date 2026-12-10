@@ -5,7 +5,7 @@ import { FIXED_NAMES } from './common.mjs'
 import { isReviewExempt } from './close.mjs'
 import { hasIntegrationBranch } from './integration.mjs'
 import { noActiveWorkItemMessage } from './pointer.mjs'
-import { sliceLabel, sliceState } from './slices.mjs'
+import { sliceLabel, sliceState, WORK_ITEM_SLICE } from './slices.mjs'
 import { declaredSliceTdd, numberedSlice, testDrivenPhase } from './tdd.mjs'
 
 // ---------- Next step ----------
@@ -83,7 +83,7 @@ export function nextAction(workItem, review = 'none', children = [], codeCommitt
   }
   const { model, slice, sliceCount } = sliceState(workItem)
   const implemented = review === 'none' && codeCommitted === true
-  if (model === 'sliced' && slice !== 'chantier') {
+  if (model === 'sliced' && slice !== WORK_ITEM_SLICE) {
     const inSlice = phaseStep(workItem, 'none', implemented)
     return action(`${sliceLabel(slice, sliceCount)} : ${inSlice.step}`, inSlice.command)
   }
@@ -106,7 +106,7 @@ export function codeCommittedMatters(workItem, review) {
   if (!data || data.status !== 'signed' || (data.type ?? '').toUpperCase() === 'EPIC') {
     return false
   }
-  return review === 'none' && testDrivenPhase(workItem) !== 'writing-tests' && sliceState(workItem).slice !== 'chantier'
+  return review === 'none' && testDrivenPhase(workItem) !== 'writing-tests' && sliceState(workItem).slice !== WORK_ITEM_SLICE
 }
 
 // Whether the current numbered slice of a work item with several slices is declared without TDD.

@@ -1,8 +1,10 @@
 import assert from 'node:assert/strict'
 import path from 'node:path'
-import { describe, it } from 'node:test'
+import { describe, it, test } from 'node:test'
 import { applyToolEdit, matchesAny, parseFrontMatter, parsePorcelainPaths, setFrontMatterValues, toProjectRelativePath } from '../lib/common.mjs'
 import { parsePorcelainPathsWithSources } from '../lib/common.mjs'
+import { parseBatchCheck } from '../lib/common.mjs'
+import { escapeRegExp } from '../lib/common.mjs'
 
 describe('front matter', () => {
   it('parses values and ignores trailing comments', () => {
@@ -88,4 +90,18 @@ describe('lecture de git status avec les chemins d’origine (OD21)', () => {
     const output = ' M a.md\0R  c.md\0b.md\0?? d e.md\0C  g.md\0f.md\0'
     assert.deepEqual(parsePorcelainPathsWithSources(output).filter((path) => !['b.md', 'f.md'].includes(path)), parsePorcelainPaths(output))
   })
+})
+
+describe('git cat-file --batch-check output', () => {
+  it('lit l’id d’un objet trouvé et null pour une absence, mais lève une erreur pour toute autre réponse, jamais lue comme une absence [FEAT-100 AC-3]', () => {
+    const id = 'a'.repeat(40)
+    assert.deepEqual(parseBatchCheck(`${id} blob 3\nHEAD:x missing\n`), [id, null])
+    assert.throws(() => parseBatchCheck('abc1234:x ambiguous\n'))
+  })
+})
+
+test('escapeRegExp makes a RegExp match its text literally', () => {
+  const special = 'a.b*c+d?e^f${g}(h)|i[j]k\\l'
+  assert.ok(new RegExp(`^${escapeRegExp(special)}$`).test(special))
+  assert.ok(!new RegExp(`^${escapeRegExp('a.b')}$`).test('axb'))
 })
