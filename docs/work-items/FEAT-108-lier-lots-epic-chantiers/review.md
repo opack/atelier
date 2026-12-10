@@ -77,3 +77,20 @@ Traitement d'un point, la cellule commence par l'un de ces mots-clés : corrigé
 | Aucun | | |
 
 - Bilan de la revue : aucun point ; tranche 1 prête à valider.
+
+## Revue 1 : tranche 2 : 2026-12-10
+- Commit revu : f862d5b
+- Base : cd5423a (slice_base)
+
+### Bloquant
+| Point | Fichier | Traitement |
+|---|---|---|
+| Aucun | | |
+
+### À discuter
+| Point | Fichier | Traitement |
+|---|---|---|
+| RD8. La reprise par `rel_replaces` retire X de la cellule sans le dire | `plugins/atelier/lib/cli/epic-lots.mjs:112` | corrigé (28a1412) : le message ajoute « , à la place de X » |
+
+- Bilan de la revue : aucun bloquant ; RD8 corrigé (accord de Didier).
+- Idées (sans traitement) : un enfant déjà inscrit qui déclare ensuite `rel_replaces: X` (X dans la même cellule) ne retire pas X à la relance ; commentaire de `lotOf` sans `row` ; `shownVersions` calculé deux fois ; ligne de `--add` non indentée sous un tableau indenté ; tests purs de `withWorkItemInLot` et `withAddedLot` absents (esprit d'OD11).
