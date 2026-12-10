@@ -86,7 +86,7 @@ Traitement d'un point, la cellule commence par l'un de ces mots-clés : corrigé
 ### À discuter
 | Point | Fichier | Traitement |
 |---|---|---|
-| RD6. Le verdict `manual` s'affiche « à supprimer à la main » en sortie texte, au lieu de « supprimable à la main » (spec §2, AC-16) | plugins/atelier/lib/branches.mjs:211 | corrigé (81d156d), reporté de la tranche 3 |
+| RD6. Le verdict `manual` s'affiche « à supprimer à la main » en sortie texte, au lieu de « supprimable à la main » (spec §2, AC-16) | plugins/atelier/lib/branches.mjs:211 | corrigé (81d156d), reporté de la tranche 3 : choix de Didier, la tranche 4 réécrit la sortie texte avec `--delete` |
 
 - Vérifié par le reviewer : 1492/1492 tests, commande lancée sur ce dépôt (0,14 s, clone superficiel : §7 et mesure des 5 s restent à faire sur un clone complet), HEAD détachée et lancement depuis un worktree lié essayés sur des dépôts jetables.
 - Idées pour la tranche 4 : `defaultBaseRef` résolu deux fois (`lib/cli/branches.mjs:62`, 3 appels git en double) ; `--delete --json` rend un texte sur stderr au lieu d'un objet JSON (bouchon de la tranche 3, AC-12) ; `assertUnavailable` ne vérifie pas `referenceBranch` et `remote` à `null` (à ajouter à la réouverture des tests) ; `commitAll` double `commitFiles` dans `test/helpers-branches.mjs`.
@@ -109,4 +109,23 @@ Traitement d'un point, la cellule commence par l'un de ces mots-clés : corrigé
 | RD10. La sortie de `--delete` ne donne pas le commit de la branche supprimée : un `-D` regretté est difficile à défaire | plugins/atelier/lib/cli/branches.mjs:117 | corrigé (dac19da) : `supprimée : <branche> (était <hash court>)` en sortie texte ; JSON inchangé |
 
 - RD6 (repris) vérifié réglé par 81d156d. Vérifié par le reviewer : 1511/1511 tests, gel intact depuis 9a64a20, check-commits vert, commande sur ce dépôt en 0,27 s.
+- Choix de Didier (2026-12-10) : corriger RD7 à RD10.
 - Idées non retenues : import en double dans `test/branches-git.test.mjs:6` (à fondre si les tests sont rouverts) ; ternaire redondant `lib/cli/branches.mjs:92` ; lignes d'échec de `--delete` sur stderr ; code de sortie de `--delete` calculé par une fonction pure ; rappel des branches « supprimables à la main » laissées par `--delete` sans nom ; `parseArguments` dépend de l'ordre des arguments.
+
+## Revue 2 : tranche 4 : 2026-12-10
+- Commit revu : c01cfd7
+- Base : 78e18a3 (slice_base)
+- Corrections depuis la revue 1 : dac19da, 6fd7d78
+
+### Bloquant
+| Point | Fichier | Traitement |
+|---|---|---|
+| Aucun | | |
+
+### À discuter
+| Point | Fichier | Traitement |
+|---|---|---|
+| RD11. Avec la table fermée de RD9, `deletionFlag` est appelé dans la boucle : une raison inconnue lèverait après avoir supprimé les branches précédentes, sans leur rapport `(était <hash>)` | plugins/atelier/lib/cli/branches.mjs:118 | corrigé (b71f60a) : drapeaux calculés avant la première suppression, sans test (tests figés) ; choix de Didier |
+
+- RD7 à RD10 vérifiés corrigés, dont `--delete` lancé sur un dépôt jetable (`branchesWorld`) : `supprimée : … (était <hash>)`, code 1 et « Rien n'a été supprimé. » sur un refus.
+- Idée non retenue : lire le hash par `%(objectname:short)` dans le `for-each-ref` déjà lancé au lieu d'un `rev-parse` par branche supprimée (il serait lu plus tôt).
