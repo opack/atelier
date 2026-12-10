@@ -61,3 +61,8 @@ Une décision qui s'impose aux chantiers suivants (portée projet) devient un AD
 ## 2026-12-09 : tranche 1, points de surapprentissage
 - OD1 (message de colonne absente), OD2 (seule la ligne sous l'en-tête est un séparateur), OD3 (ligne au nombre de cellules différent de l'en-tête signalée), OD4 (pas de zéro en tête dans un identifiant), OD6 (clé `coveredCriteria`, `criteria` étant sautée par le contrôle de vocabulaire) : corrigés, choix de Didier.
 - Ces cas ne sont couverts par aucun test (tests figés) : Didier n'a pas rouvert les tests pour cette tranche.
+
+## 2026-12-10 : revue de la tranche 1, lecture du tableau par `visibleLines` (RD1, RD4)
+- Contexte : la tranche 1 masquait les commentaires HTML par sa propre regex, alors que `visibleLines` (`lib/common.mjs`) fixe déjà ce qui est visible dans un document de chantier (blocs de code, commentaire non refermé, `<!--` seulement en début de ligne).
+- Écarté : garder la regex, qui masque aussi un commentaire à l'intérieur d'une ligne, au prix de deux règles différentes du « visible ».
+- Conséquence : blocs de commentaire et blocs de code ignorés ; un commentaire dans une cellule est lu comme du texte (une cellule « Chantier » `<!-- à remplir -->` est refusée par `check-plan`) ; la tranche 2 écrit aux positions du texte d'origine.
