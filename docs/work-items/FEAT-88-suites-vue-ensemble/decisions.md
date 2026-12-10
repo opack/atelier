@@ -62,3 +62,16 @@ Une décision qui s'impose aux chantiers suivants (portée projet) devient un AD
 
 ## 2026-12-09 : OD5 (tranche 2) corrigé, commentaire de `fullRefs`
 - Le commentaire de `readWorkItemIndex` dit que la branche locale passe d'abord par l'ordre de `for-each-ref`, celui de la projection.
+
+## 2026-12-10 : tranche 3, citeurs d'une suite en sous-liste
+- Contexte : une suite en cours nomme ses citeurs et leurs branches (ou « branche de référence »).
+- Écarté : les citeurs à plat dans la ligne de la suite, parce que la ligne devient illisible avec plusieurs citeurs et branches.
+- Conséquence : `<ul>` imbriquée, un `<li>` « citée par ID (branches) » par citeur ; une suite ouverte n'a pas de sous-liste.
+
+## 2026-12-10 : tranche 3, `TEXTS.unavailableReasons` pour toutes les sections
+- Contexte : la raison `no-reference-branch` de la section des suites s'affiche en toutes lettres.
+- Écarté : une traduction réservée aux suites, parce que `unavailableSection` et `unknownUnavailable` sont communes à toutes les sections.
+- Conséquence : toute raison connue de `TEXTS.unavailableReasons` est traduite ; un code inconnu reste affiché tel quel (comportement des autres sections inchangé).
+
+## 2026-12-10 : OD6 (tranche 3) corrigé, ponctuation dans `TEXTS`
+- La ligne d'une suite et le titre avec le nombre viennent de `TEXTS.followUpItem` et `TEXTS.followUpsTitle`, comme le promet l'en-tête du module.
