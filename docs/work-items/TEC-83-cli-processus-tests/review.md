@@ -22,7 +22,7 @@ Traitement d'un point, la cellule commence par l'un de ces mots-clés : corrigé
 | RD2. Aucun test pour une exception levée après une sortie simulée | plugins/atelier/test/helpers-cli.mjs:96 | test ajouté (4a906f1) : le comportement était déjà en place, le test le protège |
 | RD3. Le refus renvoie à `atelierBinaryRun`, qui ne transmet pas l'entrée standard | plugins/atelier/test/helpers-cli.mjs:38 | test ajouté (4a906f1) : le refus d'une commande qui lit l'entrée standard renvoie vers `hookIn`, celui d'une commande asynchrone vers `atelierBinaryRun` (harnais corrigé dans le même commit, tests rouverts) |
 | RD4. Le message d'une valeur levée qui n'est pas une `Error` diffère du binaire | plugins/atelier/test/helpers-cli.mjs:100 | test ajouté (4a906f1) : `util.format`, comme `console.error` dans `bin/atelier` |
-| RD5. `atelierBinaryRun` avec `env` sans test | plugins/atelier/test/helpers-cli.mjs:142 | reporté (tranche 3) : au premier usage d'`env` par le binaire (accord Didier) |
+| RD5. `atelierBinaryRun` avec `env` sans test | plugins/atelier/test/helpers-cli.mjs:142 | test ajouté (49b6b60), reporté de la tranche 1 : variable ajoutée et variable retirée comparées au processus, avec témoin ; jugé réglé à la revue 1 de la tranche 3 |
 | RD6. Fichier de tests à 397 lignes, `import` au milieu | plugins/atelier/test/helpers-cli.test.mjs:305 | test ajouté (4a906f1) : scission vers `helpers-cli-isolation.test.mjs`, `import` en tête, deux lignes reformatées |
 
 - Bilan de la revue : aucun bloquant ; tests rouverts une fois pour RD2, RD3, RD4 et RD6 (753be1f), regelés à 4a906f1 (168a46c) ; suite 1 436/1 436.
@@ -97,3 +97,23 @@ Traitement d'un point, la cellule commence par l'un de ces mots-clés : corrigé
 | Point | Fichier | Traitement |
 |---|---|---|
 | RD11. La liste des tests de l'entrée RD8 oublie `overviewOf` (helpers-overview.mjs) et ses 5 appels | docs/work-items/TEC-83-cli-processus-tests/decisions.md:51 | corrigé (entrée RD8 complétée, commitée avec cette revue) : appels d'`overviewOf` ajoutés, règle étendue à tout utilitaire bâti sur `runCli`, `atelierWithEnv` ou `inClient` ; complète la correction de RD8 validée par Didier |
+
+## Revue 1 : tranche 3 : 2026-12-10
+- Commit revu : b8feb60
+- Base : c51f5b4 (slice_base) ; travail de la tranche sur le premier parent (49b6b60, d6425ad, b8feb60), fusion de main c94b3d8 sans conflit
+- Relecteur : opus / high (recommandé) ; mesure recoupée : 421 `node`, dont 328 pour les fichiers de la base fa25470 (AC-3 amendé tenu) ; RD5 repris et jugé réglé ; changement de lancement de `list-versions` sans perte de force
+
+### Bloquant
+| Point | Fichier | Traitement |
+|---|---|---|
+| Aucun | | |
+
+### À discuter
+| Point | Fichier | Traitement |
+|---|---|---|
+| RD12. `hook-session-start` rangé à tort parmi les commandes qui lisent l'entrée standard | CLAUDE.md:35 | corrigé (b620fb9) : CLAUDE.md nomme `hook-guard` et `hook-gate` ; ligne de l'inventaire AC-4 de `decisions.md` rectifiée, commitée avec cette revue (accord Didier) |
+| RD13. L'AC-9 d'EPIC-55 (400 `node` sur toute la suite) ne tiendra pas, sans trace côté EPIC | docs/work-items/EPIC-55-garder-tests-du-plugin/spec.md:58 | reporté (suite F1 du bilan de TEC-83) : 421 `node` dont 81 venus de main (67 sondes de `checks-reduced`, FEAT-98) ; à arbitrer avant la clôture d'EPIC-55 (accord Didier) |
+| RD14. Décompte de l'amendement AC-3 faux d'une unité (80 + 12 au lieu de 81 + 12) | docs/work-items/TEC-83-cli-processus-tests/spec.md:71 | exception acceptée (Didier, 2026-12-10) : sans effet sur le plafond (328 ≤ 400), un amendement pour une unité ne vaut pas un nouvel accord ; le détail exact (81 + 12 = 93) sera écrit au bilan |
+| RD15. AC-5 (CI verte sous Linux et Windows) non prouvé | docs/work-items/TEC-83-cli-processus-tests/spec.md | corrigé (PR #82 ouverte en brouillon, CI verte sur b8feb60, run 48532039834 : Node 22 et 24, Linux et les 4 lots Windows) |
+
+- Idées (sans traitement) : l'en-tête de `checks-reduced.test.mjs` parle encore de bout en bout pour `atelier checks`, qui tourne dans le processus ; `environmentChanges` n'a pas de test direct ; ordre des noms importés dans `list-open` et `checks-reduced`.

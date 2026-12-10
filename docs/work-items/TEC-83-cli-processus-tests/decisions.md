@@ -64,7 +64,7 @@
 - Contexte : l'AC-4 se vérifie en revue ; recensement au commit de la tranche 3, appels directs et commandes refusées passées aux utilitaires partagés (entrée RD8 ci-dessus).
 - `hook-guard` (entrée standard) : `conventions`, `identifiers-work-items`, `pointer`, `write-guard-adr` en direct ; `write-guard-companion`, `adr-companion`, `companion-roots`, `review-companion` par `hookIn`.
 - `hook-gate` (entrée standard) : `checks`, `close-spike`, `stop-hook-adr`, `checks-reduced` en direct ; `write-guard-companion`, `adr-companion`, `companion-copy`, `companion-roots` par `hookIn`.
-- `hook-session-start` (entrée standard) : `companion-roots`, `next-step-companion` par `hookIn`.
+- `hook-session-start` ne lit pas l'entrée standard et tourne dans le processus (`next-step`, `next-step-supervision` par `atelierOk`) ; ses appels de `companion-roots` et `next-step-companion` par `hookIn` passent par le binaire par choix de bout en bout du hook (correction RD12 de la revue 1 de la tranche 3).
 - `close-follow-up` (texte sur l'entrée standard) : `follow-ups-close-command`, `follow-ups-companion`.
 - `open` (`main` asynchrone) : `list-open`, `list-open-exit`.
 - `overview` (`main` asynchrone) : `overview-html` en direct ; `overview-command`, `overview-contract`, `overview-follow-ups-command` par `overviewOf` ; `overview-companion`, `overview-contract`, `overview-follow-ups-command` par `inClient`.
