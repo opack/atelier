@@ -215,7 +215,7 @@ Idée (sans traitement) : `new` §3 cite pour `error` des `epics` « divergée o
 | Point | Fichier | Traitement |
 |---|---|---|
 | RD27. Le message `merge-base-missing` de `new-tests` cite la ref complète (`refs/remotes/origin/HEAD`) depuis la mise en commun d'OD22 | lib/cli/integration.mjs:24, lib/cli/new-tests.mjs:54 | corrigé (47a3209) : `mergeBaseOf` passe le nom court au message ; assertion à ajouter à la réouverture des tests de la tranche 5 (accord Didier) |
-| RD28. La garde d'OD17 (version retenue sans `integration_branch` : EPIC non listé) n'a pas de test | lib/integration.mjs:162, test/integration-base.test.mjs | reporté (tranche 5) : test ajouté à la liste de la réouverture des tests de la tranche 5 dans decisions.md (accord Didier) |
+| RD28. La garde d'OD17 (version retenue sans `integration_branch` : EPIC non listé) n'a pas de test | lib/integration.mjs:162, test/integration-base.test.mjs | corrigé (e01bc3d), reporté de la tranche 4 : test `integration-base.test.mjs` (version retenue sans `integration_branch`), vérifié par la revue 1 de la tranche 5 |
 | RD29. « pousse comme au §3 » renvoie au §3 de `/atelier:use` alors que `close` et `plan` ont chacune un §3 | skills/close/SKILL.md:20, skills/plan/SKILL.md:50 | corrigé (47a3209) : « comme au §3 de `/atelier:use` » (accord Didier) |
 | RD30. `plan` §6 pousse deux fois, la seconde avec un `<remote>` déduit par la skill (ADR 0026) | skills/plan/SKILL.md:50 | corrigé (47a3209) : un seul push, celui du §3 de `/atelier:use` (`project.push.args`), même sans spec à commiter ; la suite « `plan` §6 déduit `<remote>` » de decisions.md est retirée (accord Didier) |
 
@@ -251,6 +251,25 @@ Idée (sans traitement) : `new` §3 cite pour `error` des `epics` « divergée o
 ### À discuter
 | Point | Fichier | Traitement |
 |---|---|---|
-| RD32. Aucun test ne vérifie `project.push` d'`atelier remote --json` en compagnon, dont dépend `plan` §6 depuis RD31 | test/remote-command.test.mjs:165, skills/plan/SKILL.md:50 | reporté (tranche 5) : test ajouté à la liste de la réouverture des tests de la tranche 5 dans decisions.md (branche `epic/…` : `push -u origin epic/…` ; branche par défaut : `default-branch`) (accord Didier) |
+| RD32. Aucun test ne vérifie `project.push` d'`atelier remote --json` en compagnon, dont dépend `plan` §6 depuis RD31 | test/remote-command.test.mjs:165, skills/plan/SKILL.md:50 | corrigé (e01bc3d), reporté de la tranche 4 : test `remote-command.test.mjs` (compagnon, `epic/…` et branche par défaut), vérifié par la revue 1 de la tranche 5 |
 
 - Bilan de la revue : RD31 vérifié corrigé, sans régression.
+
+## Revue 1 : tranche 5 : 2026-12-10
+- Commit revu : 43c3bb9
+- Base : ca095e2 (slice_base)
+
+### Bloquant
+| Point | Fichier | Traitement |
+|---|---|---|
+| Aucun | | |
+
+### À discuter
+| Point | Fichier | Traitement |
+|---|---|---|
+| RD33. `project.uncommittedCode` d'`atelier repo-state` ne suit pas la règle de `set-reviewed` : `.claude/**` non commité passe `review` §1 puis `set-reviewed` refuse | lib/repo-state.mjs:13, lib/cli/repo-state.mjs:33, skills/review/SKILL.md:27 | corrigé (824480c) : `reviewCodeFiles` pour `uncommittedCode`, sans `settings.local.json` en compagnon ; tests 179519c (accord Didier) |
+| RD34. Le prompt du reviewer ne limite plus la mesure de taille aux fichiers de code ou de tests | agents/reviewer.md:28 | corrigé (824480c) (accord Didier) |
+| RD35. Le commentaire de `parseMergeLog` décrit un autre format et une autre forme de retour | lib/review-measures.mjs:68 | corrigé (824480c) (accord Didier) |
+
+- Points repris : RD28 et RD32 réglés par e01bc3d (traitement écrit dans la revue 3 de la tranche 4).
+- AC-5 (prose retirée et son remplaçant) : `reviewer.md` l. 28 (tailles : `linesAt`/`countLines`, `parseNameStatus`, `isMeasured`, `sizeVerdict`, binaires OD30, base sans ancêtre OD28 ; « code ou tests » rétabli par RD34), l. 50 (fusions : `parseMergeLog`, `mergeOrigin` sur la branche par défaut de la règle du remote), `review` §1 (`project.uncommittedCode`, règle de `set-reviewed` depuis RD33).
