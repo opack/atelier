@@ -83,3 +83,10 @@
 - `next-step` (une ligne de commentaire dans `lib/next-step.mjs` et `test/next-step.test.mjs`) : `hook-gate` 10,4 ; 10,8 ; 10,4 s, médiane 10,4 s. Fichiers lancés : les 4 `next-step*.test.mjs` et les 6 `architecture*.test.mjs` (113 tests).
 - `stop-hook` (même geste) : 1,39 ; 1,34 ; 1,34 s, médiane 1,34 s. Fichiers lancés : les 3 `stop-hook*.test.mjs` et les 6 `architecture*.test.mjs`.
 - Chaque passage rend la main sans blocage et n'écrit que `lastAnyGreen` (`lastGreen` inchangé) : le niveau réduit a bien tourné, avec la liste attendue dans `.atelier/changed-files` (le module et son test). Les deux médianes sont sous 15 s : AC-16 tenu, gain de 69 s à 10 s au pire domaine mesuré.
+
+## 2026-12-10 : relecture de l'ADR 0027 avant acceptation (choix de Didier)
+- AD1 : ajout de la conséquence « l'environnement du shell de l'agent n'est pas vu » et de l'alternative « ne reconnaître aucune commande de l'agent » ; le Contexte situe la règle face à l'ADR 0004 (elle crédite un résultat, elle ne bloque rien).
+- AD2 : le titre nomme les deux sources d'un vert complet (atelier, agent à l'identique). Écarté : scinder en deux ADR, contraire au choix d'EPIC-97 d'un seul ADR.
+- AD3 : la puce 2 pose la propriété d'un vert complet au lieu de la liste des commandes, passée dans le Contexte ; la puce 1 dit « doit lancer ». La conséquence « le site explique… » est retirée (livrable, pas conséquence).
+
+## 2026-12-10 : ADR 0027 acceptée par Claude
