@@ -29,3 +29,22 @@ Informations : remarques du relecteur sans rien à trancher, sans identifiant ; 
   - Aucun test ne couvre l'exclusion par `core.excludesFile` ; aucun AC ne l'exige.
   - ADR 0039 à accepter par `/atelier:adr` avant la clôture.
 - Bilan de la revue : aucun bloquant ; RD1 corrigé, RD2 en exception acceptée ; relance sur le diff de la correction.
+
+## Revue 2 : tranche 1 : 2026-12-10
+- Commit revu : 2f2896e
+- Base : b057d8d (merge-base avec main), diff relu : eb985d6..2f2896e
+- Corrections depuis la revue 1 : 6cc6272
+
+### Bloquant
+| Point | Fichier | Traitement |
+|---|---|---|
+| Aucun | | |
+
+### À discuter
+| Point | Fichier | Traitement |
+|---|---|---|
+| Aucun | | |
+
+- Informations :
+  - RD1 corrigé aux trois endroits ; seule la collecte change de comportement (racine écrite dans une autre casse, sur un système de fichiers qui l'ignore, n'est plus comptée « dans l'arbre »), comme attendu.
+- Bilan de la revue : aucun point ; tranche prête à valider.
