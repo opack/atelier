@@ -28,3 +28,12 @@ Une décision qui s'impose aux chantiers suivants (portée projet) devient un AD
 
 ## 2026-12-10 : l'ADR proposé passe de 0032 à 0034
 - Contexte : 0032 est pris par FEAT-107, 0033 par TEC-83 (ADR 0023 : plus grand numéro vu, plus un).
+
+## 2026-12-10 : tranche 1, doublons dans un module `lib/problems.mjs`
+- Contexte : implémentation de la tranche 1 (AC-3 à AC-6).
+- `duplicateProblems` vit dans un module neuf du domaine des incohérences. Écarté : l'ajouter à `relations.mjs`, parce qu'il dépasserait 400 lignes.
+- Doublon de branche : la version montrée vient de `shownVersions` ; `declaredName` est exportée de `list-versions.mjs`. Écarté : exporter `chooseVersion`, pour ne pas élargir l'API de `list-versions`.
+- OD2 (forme d'identifiant recopiée dans `problems.mjs`) : corrigé, `workItemNumber` exportée d'`identifiers.mjs`.
+- OD3 (doc de l'index) : corrigé, `duplicateProblems` exige l'index brut, jamais un index projeté.
+- OD1 (test trop faible : la règle « pas clos selon la version montrée » n'est pas départagée de « ignorer les versions closes » ni de « se taire dès qu'une version est close ») : reporté aux tests de la tranche 2, avec le cas d'une ancienne branche `done` et d'une branche montrée `signed`.
+- OD4 (chantier re-rattaché par `/atelier:use` alors que l'ancienne branche existe : signalé en doublon de branche) : gardé, conforme à la spec, le signalement désigne une branche à supprimer ; à expliquer dans la skill ou le site en tranche 8.
