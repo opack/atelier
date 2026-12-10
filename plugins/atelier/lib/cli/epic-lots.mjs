@@ -109,7 +109,11 @@ export function commandEpicLot(cliArguments) {
       refuse(`${childId} est déjà cité par le lot ${citing.order} de ${parentId} : un chantier n’est dans qu’un lot.`)
     }
     text = withWorkItemInLot(planText, lot.order, childId, knownLinks(index, childId, 'replaces'))
-    message = `${childId} ${citing ? 'est déjà inscrit dans' : 'inscrit dans'} le lot ${lot.order} de ${parentId}.`
+    // The identifier the child took the place of (rel_replaces), read back from the written cell.
+    const written = lotAt(readLotsTable(text), lot.order).identifiers
+    const replaced = lot.identifiers.find((identifier) => !written.includes(identifier))
+    const place = replaced ? `, à la place de ${replaced}` : ''
+    message = `${childId} ${citing ? 'est déjà inscrit dans' : 'inscrit dans'} le lot ${lot.order} de ${parentId}${place}.`
   }
   if (text !== planText) {
     writeFileSync(planPath, text)
