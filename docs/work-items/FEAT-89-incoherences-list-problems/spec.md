@@ -12,7 +12,7 @@ signed_at: 2026-12-09
 rel_parent: EPIC-73
 rel_depends_on: FEAT-87, FEAT-108
 slice_tdd: yes
-tests_commit: 
+tests_commit: 2d9e7f6
 slice: 5
 slice_base: a9cbe815436c42128a176b1d330366028beafb08
 ---
@@ -149,3 +149,4 @@ Dépôts jetables des tests de `list` et de la vue d'ensemble : branche de réf�
 - 2026-12-10 : tests rouverts (gel quitté : ecae12a) : revue 1 de la tranche 4 : RD15 ordre des chantiers d'un débrayage par numéro puis identifiant, RD16 texte en compagnon (chemin absolu du worktree du projet), accord Didier
 - 2026-12-10 : tests regelés : bdc8805
 - 2026-12-10 : tests rouverts (gel quitté : a9cbe815436c42128a176b1d330366028beafb08) : le premier script de la page (FEAT-89 AC-13) et la section Incohérences entre Suites et Relations (AC-21) rendent fausses 4 assertions figées : aucun script exécutable (FEAT-87 AC-5), un seul </script> et & nu (FEAT-87 AC-7), Prêts, Suites et Relations contigus (FEAT-88 AC-8)
+- 2026-12-10 : tests regelés : 2d9e7f6
