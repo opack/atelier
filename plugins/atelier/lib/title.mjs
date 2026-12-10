@@ -1,0 +1,158 @@
+// Session title of the active work item: a format with placeholders and optional groups, rendered
+// from a summary of the work item state. Pure functions: no access to the disk, git or the environment.
+//
+// Grammar: `{name}` is a placeholder (see PLACEHOLDERS), `{?...}` an optional group that may nest.
+// Any other use of a brace is invalid.
+
+import { STEP_COMMANDS } from './next-step.mjs'
+
+// ---------- Step word ----------
+
+// The short word of {step} for each step command; the words follow the next command computed by the CLI.
+const STEP_WORDS = {
+  [STEP_COMMANDS.new]: 'spec',
+  [STEP_COMMANDS.sign]: 'spec',
+  [STEP_COMMANDS.plan]: 'plan',
+  [STEP_COMMANDS.writeTests]: 'tests',
+  [STEP_COMMANDS.build]: 'build',
+  [STEP_COMMANDS.review]: 'review',
+  [STEP_COMMANDS.close]: 'bilan',
+}
+
+// The word of {step} for a closed work item, by status: the only place that carries these words, shared by
+// stepWord (which produces them) and {progress} (which recognizes a closed work item by them).
+const CLOSED_STEP_WORDS = { done: 'done', abandoned: 'abandoned' }
+
+// state: { status, type, hasPlan, nextCommand } → the word of {step} ('' when there is none).
+export function stepWord({ status, type, hasPlan, nextCommand }) {
+  if (Object.hasOwn(CLOSED_STEP_WORDS, status)) return CLOSED_STEP_WORDS[status]
+  const isPlannedEpic = String(type ?? '').toUpperCase() === 'EPIC' && status === 'signed' && Boolean(hasPlan)
+  if (isPlannedEpic && nextCommand !== STEP_COMMANDS.review && nextCommand !== STEP_COMMANDS.close) return 'lots'
+  const word = Object.hasOwn(STEP_WORDS, nextCommand) ? STEP_WORDS[nextCommand] : undefined
+  if (word) return word
+  return status === 'draft' ? 'spec' : ''
+}
+
+// ---------- Placeholders ----------
+
+const present = (value) => (value === null || value === undefined ? '' : String(value))
+
+// A numbered slice only: the work item review ('chantier'), a single slice (the caller gives it a null slice
+// and slice count) or no plan have none. A numbered slice needs a positive integer slice count too.
+const sliceNumber = (summary) => (Number.isInteger(summary.slice) && Number.isInteger(summary.sliceCount) && summary.sliceCount > 0 ? summary.slice : null)
+
+const slicesOf = (summary) => (sliceNumber(summary) !== null ? present(summary.sliceCount) : '')
+
+// The value of each placeholder, from the summary; an absent datum gives ''.
+const PLACEHOLDERS = {
+  id: (summary) => present(summary.id),
+  title: (summary) => present(summary.title),
+  type: (summary) => present(summary.type),
+  epic: (summary) => present(summary.epicId).match(/(\d+)$/)?.[1] ?? '',
+  epic_id: (summary) => present(summary.epicId),
+  lot: (summary) => present(summary.lot),
+  slice: (summary) => present(sliceNumber(summary)),
+  slices: slicesOf,
+  progress: (summary) => {
+    // A closed work item shows its end state, whatever slice it was in.
+    const closed = Object.values(CLOSED_STEP_WORDS).includes(summary.step)
+    const slice = closed ? '' : present(sliceNumber(summary))
+    const slices = slicesOf(summary)
+    return slice && slices ? `${slice}/${slices}` : present(summary.step)
+  },
+  step: (summary) => present(summary.step),
+  branch: (summary) => present(summary.branch),
+}
+
+// ---------- Parsing ----------
+
+class FormatError extends Error {}
+
+// format → nodes, each { kind: 'text', text } | { kind: 'placeholder', name } | { kind: 'group', children }.
+// Positions in messages are counted from 1, in characters (code points), on the faulty brace.
+function parseFormat(source) {
+  const format = Array.from(source)
+  let index = 0
+
+  const parseSequence = (insideGroup) => {
+    const nodes = []
+    let text = ''
+    const flush = () => {
+      if (text) nodes.push({ kind: 'text', text })
+      text = ''
+    }
+    while (index < format.length) {
+      const char = format[index]
+      if (char === '}') {
+        if (!insideGroup) throw new FormatError(`Accolade fermante « } » isolée à la position ${index + 1}.`)
+        flush()
+        index += 1
+        return nodes
+      }
+      if (char !== '{') {
+        text += char
+        index += 1
+        continue
+      }
+      flush()
+      nodes.push(format[index + 1] === '?' ? parseGroup() : parsePlaceholder())
+    }
+    if (insideGroup) return null
+    flush()
+    return nodes
+  }
+
+  const parseGroup = () => {
+    const start = index + 1
+    index += 2
+    const children = parseSequence(true)
+    if (children === null) throw new FormatError(`Groupe « {? » non refermé à la position ${start}.`)
+    if (children.length === 0) throw new FormatError(`Groupe vide « {?} » à la position ${start}.`)
+    return { kind: 'group', children }
+  }
+
+  const parsePlaceholder = () => {
+    const start = index + 1
+    index += 1
+    let name = ''
+    while (index < format.length && format[index] !== '}') {
+      if (format[index] === '{') throw new FormatError(`Accolade ouvrante « { » dans un nom de placeholder à la position ${index + 1}.`)
+      name += format[index]
+      index += 1
+    }
+    if (index >= format.length) throw new FormatError(`Placeholder « {${name} » non refermé à la position ${start}.`)
+    index += 1
+    if (name === '') throw new FormatError(`Placeholder vide « {} » à la position ${start}.`)
+    if (!Object.hasOwn(PLACEHOLDERS, name)) {
+      throw new FormatError(`Placeholder inconnu « {${name}} » à la position ${start} (connus : ${Object.keys(PLACEHOLDERS).join(', ')}).`)
+    }
+    return { kind: 'placeholder', name }
+  }
+
+  return parseSequence(false)
+}
+
+// ---------- Rendering ----------
+
+const isBlank = (value) => value.trim() === ''
+
+// A group disappears when one of its own placeholders (not those of its nested groups) is empty.
+function renderNodes(nodes, summary) {
+  return nodes.map((node) => {
+    if (node.kind === 'text') return node.text
+    if (node.kind === 'placeholder') return PLACEHOLDERS[node.name](summary)
+    const ownEmpty = node.children.some((child) => child.kind === 'placeholder' && isBlank(PLACEHOLDERS[child.name](summary)))
+    return ownEmpty ? '' : renderNodes(node.children, summary)
+  }).join('')
+}
+
+// format, summary → { title, error }: title null and a French message when the format is invalid.
+export function renderTitle(format, summary) {
+  try {
+    const nodes = parseFormat(String(format ?? ''))
+    return { title: renderNodes(nodes, summary).replace(/\s+/g, ' ').trim(), error: null }
+  } catch (error) {
+    if (!(error instanceof FormatError)) throw error
+    return { title: null, error: error.message }
+  }
+}
