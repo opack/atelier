@@ -3,12 +3,12 @@
 import { shownVersions } from '../list-versions.mjs'
 import { mkdirSync, statSync, writeFileSync } from 'node:fs'
 import { dirname, join, resolve } from 'node:path'
-import { OVERVIEW_USAGE, overviewModel, parseOverviewArguments } from '../overview.mjs'
+import { OVERVIEW_USAGE, followUpReports, overviewModel, parseOverviewArguments } from '../overview.mjs'
 import { renderOverviewPage } from '../overview-page.mjs'
 import { explorerFor } from '../list-open.mjs'
 import { launch } from './list-open.mjs'
-import { atelierRootOf } from '../common.mjs'
-import { findProjectRoot, requireConfig } from './common.mjs'
+import { atelierRootOf, FIXED_NAMES } from '../common.mjs'
+import { catFileBatch, findProjectRoot, requireConfig } from './common.mjs'
 import { currentBranch } from './identifiers.mjs'
 import { readWorkItemIndex, warnDuplicates } from './relations.mjs'
 import { readyOfIndex } from './ready.mjs'
@@ -16,6 +16,19 @@ import { ensureAtelierDirectory } from './companion.mjs'
 
 // Default page, at the root of the working copy of the project (never in the companion).
 const DEFAULT_PAGE = join('.atelier', 'overview.html')
+
+// Reports of the work items done in the reference branch: Map id → text, read in one batch in the
+// repository holding the documents. The tree read is the committed one: the full ref of the reference
+// branch, or HEAD when it is the current branch. An object missing from the tree has no entry.
+function readReports(projectRoot, config, index, { referenceBranch, branch, fullRefs }) {
+  const wanted = followUpReports(index, { referenceBranch, currentBranch: branch })
+  const ref = referenceBranch === branch ? 'HEAD' : fullRefs.get(referenceBranch)
+  if (!wanted.length || !ref) {
+    return new Map()
+  }
+  const objects = catFileBatch(atelierRootOf(projectRoot, config), wanted.map(({ directory }) => `${ref}:${config.workItemsDir}/${directory}/${FIXED_NAMES.report}`))
+  return new Map(wanted.flatMap(({ id }, position) => objects[position]?.type === 'blob' ? [[id, objects[position].content.toString('utf8')]] : []))
+}
 
 function fail(message) {
   console.error(message)
@@ -44,7 +57,7 @@ export async function commandOverview(argumentList) {
   const config = requireConfig(projectRoot)
   const branch = currentBranch(atelierRootOf(projectRoot, config))
   // One construction of the index, shared by all the sections.
-  const { index, refs } = readWorkItemIndex(projectRoot, config, branch)
+  const { index, refs, fullRefs } = readWorkItemIndex(projectRoot, config, branch)
   warnDuplicates(index)
   const { report, referenceBranch } = readyOfIndex(projectRoot, config, branch, index, refs)
   const model = overviewModel({
@@ -52,6 +65,7 @@ export async function commandOverview(argumentList) {
     versions: shownVersions(index, branch),
     ready: report,
     referenceBranch,
+    reports: readReports(projectRoot, config, index, { referenceBranch, branch, fullRefs }),
     currentBranch: branch,
     mode: config.mode === 'companion' ? 'companion' : 'project',
     generatedAt: new Date().toISOString(),

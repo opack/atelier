@@ -9,6 +9,7 @@ export type OverviewModel = {
   workItems: OverviewWorkItem[]
   relations: OverviewRelation[]
   ready: ReadySection
+  followUps: OverviewFollowUp[]
   unavailable: Unavailable[]
 }
 
@@ -84,6 +85,21 @@ export type ReadyWarning =
   | { code: 'invalid-wip-limit'; value: unknown }
   | { code: 'invalid-epic-priority'; value: unknown }
   | { code: 'unknown-epic'; id: string }
+
+// An open or in-progress follow-up of a done work item's report, as `atelier follow-ups --json`.
+export type OverviewFollowUp = {
+  id: string
+  origin: string
+  text: string
+  state: 'open' | 'in-progress'
+  closedAt: string
+  by: OverviewFollowUpCiter[]
+}
+
+export type OverviewFollowUpCiter = {
+  id: string
+  branches: string[]
+}
 
 export type Unavailable = {
   section: string
