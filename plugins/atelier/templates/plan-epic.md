@@ -1,6 +1,7 @@
 # Plan : {{ID}} {{TITLE}}
 
-<!-- Découpage prévu de l'EPIC, écrit une fois puis laissé tel quel : les écarts vont dans decisions.md,
+<!-- Découpage prévu de l'EPIC, écrit une fois puis laissé tel quel, sauf la colonne « Chantier » et les lots ajoutés
+en fin de tableau, que seule la CLI écrit (`atelier epic-lot`) : les écarts vont dans decisions.md,
 la confrontation prévu / réalisé dans report.md. -->
 
 ## Approche
