@@ -168,3 +168,30 @@ Traitement d'un point, la cellule commence par l'un de ces mots-clés : corrigé
   - Le commentaire de `bypassProblems` (`lib/problems.mjs`) dépasse la largeur des lignes voisines depuis RD15.
   - Le comparateur « numéro puis identifiant » existe deux fois dans `lib/problems.mjs` (doublons et débrayages) : à mettre en commun si une troisième famille en a besoin.
   - Le commentaire sur le contenu d'un `bypass.json` est placé au-dessus de `FORGOTTEN_TEXTS` et non de `parseBypass`.
+
+## Revue 1 : tranche 5 : 2026-12-10
+- Commit revu : bd0ff1b
+- Base : a9cbe81
+
+### Bloquant
+| Point | Fichier | Traitement |
+|---|---|---|
+| Aucun | | |
+
+### À discuter
+| Point | Fichier | Traitement |
+|---|---|---|
+| RD17. Le code d'amorçage du script de la page n'est exécuté par aucun test | plugins/atelier/lib/overview-page.mjs | test ajouté (réouverture 845a880, tests cd5135f, gel a125cef) : la page rendue est exécutée sur un faux document qui sert son modèle embarqué (choix Didier) |
+| RD18. `ageInDays` embarquée sans appel, troisième copie de la formule d'âge | plugins/atelier/lib/overview-script.mjs | corrigé (1f715a0) : fonction retirée, assertion figée AC-13 remplacée par l'âge de `haltedWorkItems` (cd5135f, choix Didier) |
+
+- Bilan de la revue : aucun bloquant ; RD9 (repris de la tranche 3) vérifié corrigé (790f20d) ; RD17 test ajouté, RD18 corrigé ; revue 2 à lancer.
+- Informations :
+  - `markHalted` : un identifiant `__proto__` ne serait pas marqué (impossible avec le format des identifiants ; `Object.create(null)` le fermerait).
+  - `data-problems-none` : une horloge du lecteur en retard sur la génération donne une page sans la ligne et sans marque (marginal).
+  - Tranche 7 : `anything` (`overview-page-problems.mjs`) et `formatProblems` ignorent `epicPlans` : à compléter avec la famille 4.
+  - Aucun test ne garde le code embarqué contre `<!--` ou `</script ` (espace, majuscules) ; seul le décompte exact de `</script>` le ferait.
+  - Un débrayage illisible est désigné dans la page par le chemin de son worktree, dans la CLI par celui de `bypass.json` ; le worktree principal y apparaît comme « . ».
+  - Les fonctions embarquées deviennent des globales de la page, sans conséquence pour une page autonome.
+  - L'étiquette `[FEAT-89 AC-12]` du test RD9 (overview-page.test.mjs) est approximative : il porte sur `wipLimit` et `epicPriority`.
+  - Avec `staleDays: 1`, la marque peut afficher « 1 jours ».
+  - Un `kind` de doublon inconnu sans `id` s'écrit « kind : kind » (cosmétique, atteint seulement par le test des codes piégés).
