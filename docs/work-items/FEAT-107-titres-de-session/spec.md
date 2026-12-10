@@ -11,7 +11,7 @@ created_at: 2026-12-09
 signed_by: Opack
 signed_at: 2026-12-09
 slice_tdd: yes
-tests_commit: 086292e
+tests_commit: 
 slice: 1
 ---
 
@@ -154,3 +154,4 @@ Questions si manquant : qui peut lire / écrire quoi, et où l'autorisation est-
 ## Amendements
 <!-- Après signature : une entrée datée par modification de la spec (date, quoi, pourquoi). -->
 - 2026-12-09 : précisions issues de la conception (manques relevés par le planner, réponses validées par Didier) : un EPIC planifié donne toujours `lots` sauf en revue et en clôture ; `{branch}` vide en HEAD détaché ; `atelier title` avec un format `off` ou vide en argument n'affiche rien ; entrée de hook sans `session_id` : rien ; seuls les espaces diffèrent et titre attendu inchangé : rien. AC-3, AC-4, AC-7, AC-9 et AC-13 précisés.
+- 2026-12-10 : tests rouverts (gel quitté : 086292e) : revue 1 de la tranche 1 : RD1 ({slice} et {slices} vides pour un chantier clos) et RD2 (AC-3 pour {id} et {progress})
