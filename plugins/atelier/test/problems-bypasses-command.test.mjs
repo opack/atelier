@@ -178,6 +178,24 @@ describe('atelier list --problems: unreadable bypass', () => {
   })
 })
 
+describe('atelier list --problems: bypass file that cannot be read', () => {
+  it('bypass.json qui est un dossier : illisible avec son worktree, les autres débrayages signalés, code 0, overview aussi [FEAT-89 AC-16]', () => {
+    const { directory, other } = bypassWorld()
+    writeBypass(directory, { branch: 'main', reason: 'raison-lisible', at: AT })
+    mkdirSync(join(other, '.atelier', 'bypass.json'), { recursive: true })
+    const bypasses = byWorktree(problemsOf(directory).bypasses)
+    assert.deepEqual(bypasses[relativePath(directory, other)], { code: 'unreadable' }, JSON.stringify(bypasses))
+    assert.equal(bypasses['.']?.reason, 'raison-lisible')
+    const result = run(directory, 'list', '--problems')
+    assert.equal(result.status, 0, result.output)
+    const line = result.stdout.split(/\r?\n/).find((text) => mentions(text, join(other, '.atelier', 'bypass.json')))
+    assert.match(line ?? '', /illisible/i, result.stdout)
+    const overview = run(directory, 'overview', '--json')
+    assert.equal(overview.status, 0, overview.output)
+    assert.deepEqual(byWorktree(JSON.parse(overview.stdout).problems.bypasses)[relativePath(directory, other)], { code: 'unreadable' })
+  })
+})
+
 describe('the bypasses in types/overview.d.ts', () => {
   it('les entrées de bypasses sont déclarées dans BypassProblem [FEAT-89 AC-1]', () => {
     const text = readFileSync(typesPath, 'utf8')

@@ -2,6 +2,7 @@ import assert from 'node:assert/strict'
 import { describe, it } from 'node:test'
 import { buildWorkItemIndex } from '../lib/relations.mjs'
 import { bypassProblems } from '../lib/problems.mjs'
+import { parseWorktrees } from '../lib/problems.mjs'
 
 // Bypasses of the worktrees, in codes (`atelier list --problems`, section `bypasses`). The CLI gives,
 // for each worktree that is not prunable, its path relative to the root of the documents repository,
@@ -158,5 +159,25 @@ describe('bypasses: unreadable file', () => {
       assert.deepEqual(found['.'], { code: 'unreadable' }, text)
       assert.equal(found['../b']?.reason, 'r', text)
     }
+  })
+})
+
+describe('worktrees: git worktree list --porcelain -z', () => {
+  it('chemin avec espaces, branche courte, HEAD détaché, prunable avec sa raison, locked ; dépôt nu écarté ; sortie vide [FEAT-89 AC-14]', () => {
+    const output = [
+      'worktree /dépôt principal', 'HEAD 1111111111111111111111111111111111111111', 'branch refs/heads/feat/FEAT-1-a', '',
+      'worktree /autre arbre', 'HEAD 2222222222222222222222222222222222222222', 'detached', 'locked raison du verrou', '',
+      'worktree /disparu', 'HEAD 3333333333333333333333333333333333333333', 'branch refs/heads/essai', 'prunable gitdir file points to non-existent location', '',
+      '',
+    ].join('\0')
+    assert.deepEqual(parseWorktrees(output), [
+      { path: '/dépôt principal', branch: 'feat/FEAT-1-a', prunable: false },
+      { path: '/autre arbre', branch: null, prunable: false },
+      { path: '/disparu', branch: 'essai', prunable: true },
+    ])
+    assert.deepEqual(parseWorktrees(['worktree /nu', 'bare', '', 'worktree /arbre', 'HEAD 4444444444444444444444444444444444444444', 'branch refs/heads/main', '', ''].join('\0')), [
+      { path: '/arbre', branch: 'main', prunable: false },
+    ])
+    assert.deepEqual(parseWorktrees(''), [])
   })
 })
