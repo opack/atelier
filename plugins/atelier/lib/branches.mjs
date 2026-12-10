@@ -1,7 +1,7 @@
 // Verdict on the local branches (`atelier branches`): pure functions over facts given as data, no
 // access to the disk or git. The facts are read by lib/cli/branches.mjs.
 
-import { WORK_ITEM_TYPES } from './common.mjs'
+import { WORK_ITEM_TYPES, shortRefName, specStatus } from './common.mjs'
 import { branchNameIdentifiers } from './identifiers.mjs'
 
 export const BRANCH_VERDICTS = ['deletable', 'manual', 'kept']
@@ -124,4 +124,114 @@ export function deletionTargets(judgments, names) {
     else targets.push(judgment)
   }
   return { targets, refused }
+}
+
+// ---------- Facts read from git, assembled into the result of `atelier branches` ----------
+
+export const BRANCHES_SCHEMA_VERSION = 1
+
+// Local branches printed by `git for-each-ref --format=%(refname)%00%(upstream:short)%00%(upstream:track)
+// refs/heads` → [{ name, upstream: null | { name, gone, ahead } }]. `ahead` is the number of commits not
+// pushed (0 when none), null when the remote branch is gone.
+export function parseLocalBranches(output) {
+  return output.split('\n').filter(Boolean).map((line) => {
+    const [ref, upstream, track = ''] = line.split('\0')
+    const gone = track.includes('gone')
+    const ahead = Number(track.match(/ahead (\d+)/)?.[1] ?? 0)
+    return { name: shortRefName(ref), upstream: upstream ? { name: upstream, gone, ahead: gone ? null : ahead } : null }
+  })
+}
+
+// Worktrees printed by `git worktree list --porcelain` → [{ path, branch (short name or null),
+// prunable }].
+export function parseWorktrees(output) {
+  return output.split(/\r?\n\r?\n/).map((block) => block.split(/\r?\n/)).flatMap((fields) => {
+    const path = fields.find((field) => field.startsWith('worktree '))?.slice('worktree '.length)
+    if (!path) return []
+    const ref = fields.find((field) => field.startsWith('branch '))?.slice('branch '.length)
+    return [{ path, branch: ref ? shortRefName(ref) : null, prunable: fields.some((field) => field === 'prunable' || field.startsWith('prunable ')) }]
+  })
+}
+
+// Remote whose branch the reference branch is: the longest of `remotes` that opens `reference`
+// (`origin/main` → `origin`); null when the reference is local (`isRemoteRef` false) or no remote fits.
+export function remoteOfReference(reference, remotes, isRemoteRef) {
+  if (!isRemoteRef) return null
+  return remotes.filter((remote) => reference.startsWith(`${remote}/`)).toSorted((a, b) => b.length - a.length)[0] ?? null
+}
+
+// Inputs of the verdict for each local branch: { name, worktree, candidates, status, contained, upstream }.
+// `referenceItems`: [{ id, branch, status }] of the work items of the reference branch (status already
+// normalized, `draft` when the spec states none); `contained`: names of the branches whose last commit is
+// in the reference branch.
+export function branchInputs({ locals, worktrees, referenceItems, contained }) {
+  const checkedOut = new Map(worktrees.filter(({ branch }) => branch).map(({ branch, path, prunable }) => [branch, { path, prunable }]))
+  const statuses = new Map(referenceItems.map(({ id, status }) => [id, status]))
+  const containedNames = new Set(contained)
+  return locals.map(({ name, upstream }) => {
+    const { candidates } = workItemOfBranch(name, referenceItems)
+    const status = candidates.length === 1 ? statuses.get(candidates[0]) ?? null : null
+    return { name, upstream, worktree: checkedOut.get(name) ?? null, candidates, status, contained: containedNames.has(name) }
+  })
+}
+
+// Status of a work item of the reference branch from its projected entry: normalized (`draft` by
+// default), never the raw header status.
+export const referenceStatus = (header) => specStatus({ data: header })
+
+// Branches whose verdict needs the merge commit and the content comparison: a single `done` work item
+// and none of the protections of rules 1 and 2 (those are judged without it).
+export function needsDelivery(input, context) {
+  return input.candidates.length === 1 && input.status === 'done' && !input.worktree
+    && ![context.reference, context.defaultBranch, context.currentBranch].includes(input.name)
+}
+
+// Entries of the result, judged and sorted. `deliveries`: Map name → delivery of the branch.
+export function branchEntries(inputs, deliveries, context) {
+  const entries = inputs.map((input) => {
+    const judgment = judgeBranch({ ...input, delivery: deliveries.get(input.name) ?? null }, context)
+    return {
+      name: input.name,
+      workItem: input.candidates.length === 1 ? { id: input.candidates[0], status: input.status } : null,
+      verdict: judgment.verdict,
+      reason: judgment.reason,
+      text: judgment.text,
+      upstream: input.upstream,
+    }
+  })
+  return sortJudgments(entries)
+}
+
+// Result of `atelier branches --json` (contract in types/branches.d.ts).
+export function branchesResult({ referenceBranch = null, remote = null, prunableWorktrees = [], branches = [], unavailable = null }) {
+  return { schemaVersion: BRANCHES_SCHEMA_VERSION, referenceBranch, remote, prunableWorktrees, branches, unavailable }
+}
+
+export const UNAVAILABLE_TEXTS = {
+  'no-reference': 'La branche de référence est introuvable (ni origin/HEAD, ni origin/main, ni origin/master, ni main, ni master) : les branches ne peuvent pas être jugées.',
+  companion: 'Le projet est suivi par un dépôt compagnon : le commit qui clôt un chantier y vit, sans base commune avec les branches du projet, donc les branches ne peuvent pas être jugées.',
+}
+
+const VERDICT_LABELS = { deletable: 'supprimable', manual: 'à supprimer à la main', kept: 'gardée' }
+
+function upstreamNote(upstream) {
+  if (!upstream) return ''
+  if (upstream.gone) return ` [distante ${upstream.name} supprimée]`
+  return upstream.ahead > 0 ? ` [${upstream.ahead} commit${upstream.ahead > 1 ? 's' : ''} non poussé${upstream.ahead > 1 ? 's' : ''} sur ${upstream.name}]` : ''
+}
+
+// Text output: one line per branch, in the order of the result.
+export function formatBranches(result) {
+  const lines = [`Branche de référence : ${result.referenceBranch}`]
+  for (const { name, workItem, verdict, text, upstream } of result.branches) {
+    const item = workItem ? ` ${workItem.id}${workItem.status ? ` (${workItem.status})` : ''}` : ''
+    lines.push(`${VERDICT_LABELS[verdict]} : ${name}${item} : ${text}${upstreamNote(upstream)}`)
+  }
+  if (!result.branches.some(({ verdict }) => verdict === 'deletable')) {
+    lines.push('Aucune branche supprimable.')
+  }
+  if (result.prunableWorktrees.length) {
+    lines.push(`Worktrees prunables (dossier disparu) : ${result.prunableWorktrees.join(', ')}`)
+  }
+  return lines.join('\n')
 }

@@ -1,5 +1,4 @@
-// Verdict on a local branch (`atelier branches`). The `--json` contract (schemaVersion: 1) is not
-// declared here yet.
+// Verdict on a local branch and result of `atelier branches --json` (schemaVersion: 1).
 
 export type BranchVerdict = 'deletable' | 'manual' | 'kept';
 
@@ -32,4 +31,51 @@ export interface BranchRefusal {
   /** Reason code of the judgment, or `unknown` for a branch that does not exist. */
   reason: BranchReasonCode | 'unknown';
   text: string;
+}
+
+export interface BranchUpstream {
+  /** Remote-tracking branch, e.g. `origin/feat/FEAT-1-x`. */
+  name: string;
+  /** The remote branch no longer exists. */
+  gone: boolean;
+  /** Commits not pushed; null when the remote branch is gone. */
+  ahead: number | null;
+}
+
+export interface BranchWorkItem {
+  id: string;
+  /** Status on the reference branch (`draft` when the spec states none); null when absent there. */
+  status: string | null;
+}
+
+export interface BranchEntry {
+  name: string;
+  /** Work item of the branch; null when there is none or when it is ambiguous. */
+  workItem: BranchWorkItem | null;
+  verdict: BranchVerdict;
+  reason: BranchReasonCode;
+  /** Reason in French. */
+  text: string;
+  /** Null when the branch has no upstream configured. */
+  upstream: BranchUpstream | null;
+}
+
+export interface BranchesUnavailable {
+  reason: 'no-reference' | 'companion';
+  /** Explanation in French. */
+  text: string;
+}
+
+/** Output of `atelier branches --json`; exit code 1 when `unavailable` is set. */
+export interface BranchesResult {
+  schemaVersion: 1;
+  /** Null only when unavailable. */
+  referenceBranch: string | null;
+  /** Remote of the reference branch; null when it is local. */
+  remote: string | null;
+  /** Paths of the worktrees whose folder is gone (`git worktree prune`). */
+  prunableWorktrees: string[];
+  /** Sorted by verdict (deletable, manual, kept), then by name; empty when unavailable. */
+  branches: BranchEntry[];
+  unavailable: BranchesUnavailable | null;
 }
