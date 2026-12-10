@@ -1,6 +1,6 @@
 # 0030. Le plan d'un EPIC est écrit une fois ; seuls sa colonne « Chantier » et les lots ajoutés en fin de tableau changent ensuite
 
-- Date :
+- Date : 2026-12-10
 - Chantiers d'origine : FEAT-108
 <!-- Champs facultatifs, une ligne chacun, sous Chantiers d'origine :
 - Décision prise le : AAAA-MM-JJ (ADR de rattrapage seulement : date de la décision d'origine)

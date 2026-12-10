@@ -125,3 +125,5 @@ Une décision qui s'impose aux chantiers suivants (portée projet) devient un AD
 - Contexte : relecture critique de l'ADR 0030 (`/atelier:adr`), points validés par Didier.
 - Conséquence : AB1, la Décision admet désormais les écritures à la main que la CLI n'offre pas (retrait ou déplacement hors reprise, ajout de la colonne), tracées dans le `decisions.md` de l'EPIC ; mention de la migration de ce chantier retirée des Conséquences. AD1, le titre cite les lots ajoutés. AD2, alternative « colonne écrite à la main, contrôlée par `check-plan` » et limite au sens de l'ADR 0004 ajoutées. AD3, « abandonné compris » dit dans la Décision, avec sa raison.
 - Écarté : AD4, scinder l'ADR en deux (les exceptions du gel sont définies par la colonne). AD5 (version du plan qui fait foi pour le contrôle de divergence de FEAT-89, ADR 0025) : pas dans l'ADR, suite au bilan.
+
+## 2026-12-10 : ADR 0030 acceptée par Claude
