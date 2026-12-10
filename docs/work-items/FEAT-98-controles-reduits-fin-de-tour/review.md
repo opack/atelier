@@ -178,3 +178,21 @@ Traitement d'un point, la cellule commence par l'un de ces mots-clés : corrigé
 
 - Bilan de la revue : mesure AC-16 (ca6a785) conforme à l'AC (deux domaines, médiane de 3, sous 15 s, suite complète mesurée sur la même machine) ; fusion de main fd5d5cc sans conflit ni effet sur le code du chantier (seul `site/reference/commandes.md` touché des deux côtés, ligne `atelier checks` intacte ; fichiers apportés par main bien rangés par `selectTests`) ; version 0.27.0 (minor depuis 0.26.0) correcte.
 - Note pour le bilan : la mesure a été faite sur 7937154, avant la fusion de main, qui ne fait que retirer des tests des domaines mesurés ; reporter mesure et conditions au bilan, comme l'exige l'AC-16.
+
+## Revue 1 : chantier : 2026-12-09
+- Commit revu : 94ca258
+- Base : 802bfb0
+
+### Bloquant
+| Point | Fichier | Traitement |
+|---|---|---|
+| Aucun | | |
+
+### À discuter
+| Point | Fichier | Traitement |
+|---|---|---|
+| RD13. Commande réduite du dépôt jamais déclarée | `.claude/atelier.json:13` | corrigé (54b6744) : `reducedCommand` « node scripts/affected-tests.mjs » sur le contrôle `tests`, choix de Didier |
+| RD14. Référence de `check-spec` sans la note `reducedCommand` | `site/reference/commandes.md:49` | corrigé (54b6744) |
+| RD15. Deux descriptions de `state` dans le commentaire de `decideStop`, une périmée | `plugins/atelier/lib/stop-hook.mjs:14` | corrigé (54b6744) |
+
+- Bilan de la revue : AC-1 à AC-12 couverts par des tests étiquetés qui passent (1478/1478) ; AC-13 et AC-14 vérifiés en revue ; AC-15 par l'ADR 0027 proposé, à accepter par `/atelier:adr` avant la clôture ; AC-16 par la mesure consignée (ca6a785). Cohérence entre tranches, restes, taille des fichiers et ADR en vigueur : OK. RD5, RD7 et OD2 restent reportés aux Suites du bilan.
