@@ -59,7 +59,7 @@ Questions si manquant : qu'est-ce qui est hors périmètre ? Quelle est la plus 
 
 ## 4. Questions ouvertes
 <!-- Questions à trancher avant ou pendant la conception. Les réponses vont dans decisions.md. Optionnel. -->
-- Reprise après une réponse de l'utilisateur et débrayage à la demande (choix de l'utilisateur, 2026-12-10) : écart au cadre d'EPIC-68 (« se débraye à chaque arrêt », AC-5 « s'arrête à la première décision »), à amender dans l'EPIC avant la signature de ce chantier.
+- Reprise après une réponse de l'utilisateur et débrayage à la demande (choix de l'utilisateur, 2026-12-10) : écart au cadre d'EPIC-68 (« se débraye à chaque arrêt », AC-5 « s'arrête à la première décision »), amendé dans l'EPIC le 2026-12-10 (b809085).
 
 ## 5. Critères d'acceptation
 <!-- Format : - [ ] AC-1 : Étant donné …, quand …, alors …
