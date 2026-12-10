@@ -76,7 +76,7 @@
 | [3. Conception](../cycle/conception) | Challengez, validez | Propose approche et tranches | Votre validation |
 | [4. Tests d’abord](../cycle/tests) | Relisez les tests (`full`) ou tranchez les décisions du relecteur de tests | Écrit les tests, les fait échouer | Hook : seuls les tests sont modifiables |
 | [5. Implémentation](../cycle/implementation) | Validez chaque tranche (`full`) ; en `light`, seulement quand une décision vous attend | Code jusqu’au vert | Hooks : tests figés, contrôles verts |
-| [6. Revue](../cycle/revue) | Tranchez les décisions et les bloquants (tous les points en `full`), validez la revue du chantier et celles des tranches où un point vous attend | Fait relire chaque tranche, puis le chantier ; corrige | Sous-agent indépendant, passage de tranche à votre validation, ou à celle de la CLI en `light`, commit revu enregistré |
+| [6. Revue](../cycle/revue) | Tranchez les décisions et les bloquants (tous les points en `full`), validez la revue du chantier et celle de chaque tranche (en `light`, seulement quand un point vous attend) | Fait relire chaque tranche, puis le chantier ; corrige | Sous-agent indépendant, passage de tranche à votre validation, ou à celle de la CLI en `light`, commit revu enregistré |
 | [7. Clôture](../cycle/cloture) | Rendez le verdict | Vérifie, écrit le bilan | Aucun code depuis la revue, votre verdict |
 | [Amendement](../cycle/amendement) | Validez à nouveau | Modifie la spec, montre l’impact | Hook : aucune modification sans entrée datée |
 
