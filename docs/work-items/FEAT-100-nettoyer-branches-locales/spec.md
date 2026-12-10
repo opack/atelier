@@ -11,7 +11,7 @@ signed_at: 2026-12-08
 rel_parent: EPIC-73
 rel_depends_on: FEAT-86
 slice_tdd: 
-tests_commit: 71e3bbf
+tests_commit: 
 slice: chantier
 slice_base: ea39abe79b49715931ef2b4162eed0a2dc6eeb27
 last_slice: 5
@@ -172,3 +172,4 @@ Dépôts de fixture pour : fusion par squash, par commit de fusion, par rebase ;
 - 2026-12-10 : règle 9 et AC-20 ajouté : une branche en retard sur sa distante, quand cette distante existe encore et passe la comparaison de contenu, est supprimable (« livrée par sa distante ») ; le skill propose `git fetch <remote>` sans `--prune` (§2, AC-15), qui effaçait cette preuve ; limite ajoutée au hors périmètre pour une distante déjà élaguée. Pourquoi : la confrontation au §7 (RD20 de la revue du chantier, 62 branches du poste de Didier) garde 17 branches de chantiers `done` : la branche locale est en retard sur sa distante (travail poussé depuis une autre copie, PR fusionnée par squash), et 16 d'entre elles ont leur pointe dans la tête de leur PR. Les branches de ce dépôt dont la distante est déjà élaguée restent gardées.
 - 2026-12-10 : tests rouverts (gel quitté : ea39abe79b49715931ef2b4162eed0a2dc6eeb27) : revue du chantier, RD20 : AC-20 (branche en retard sur sa distante, livrée par sa distante)
 - 2026-12-10 : tests regelés : 71e3bbf
+- 2026-12-10 : tests rouverts (gel quitté : 71e3bbf) : build AC-20 : OB3 (branche qui suit une branche locale, plantage) et OD19 (branche égale à sa distante, contenu différent)
