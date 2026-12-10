@@ -2,7 +2,7 @@ import assert from 'node:assert/strict'
 import { readFileSync } from 'node:fs'
 import { describe, it } from 'node:test'
 import * as script from '../lib/overview-script.mjs'
-import { ageInDays, haltedWorkItems, isStale } from '../lib/overview-script.mjs'
+import { haltedWorkItems, isStale } from '../lib/overview-script.mjs'
 
 // The script of the overview page (FEAT-89 slice 5): the rule of age judged at display, tested under
 // node with a given display date. The page embeds these functions as text, so each one must stand alone.
@@ -16,7 +16,6 @@ describe('rule of age at display', () => {
   it('dernier commit 10 jours avant la génération, page ouverte 5 jours après, seuil 14 : à l’arrêt avec un âge de 15 jours [FEAT-89 AC-13]', () => {
     const lastCommitAt = at(-10)
     const displayedAt = at(5)
-    assert.equal(ageInDays(lastCommitAt, displayedAt), 15)
     assert.equal(isStale(lastCommitAt, displayedAt, 14), true)
     assert.equal(isStale(lastCommitAt, GENERATED_AT, 14), false, 'à la génération, 10 jours : pas encore à l’arrêt')
     const stale = [{ id: 'FEAT-20', lastCommitAt, stale: false }]

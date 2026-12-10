@@ -3,6 +3,8 @@ import { describe, it } from 'node:test'
 import { haltedWorkItems, isStale, markHalted } from '../lib/overview-script.mjs'
 import { renderOverviewPage } from '../lib/overview-page.mjs'
 import { modelOf, pageScripts } from './helpers-overview-page.mjs'
+import { TEXTS as PAGE_TEXTS } from '../lib/overview-page.mjs'
+import { embeddedModel } from './helpers-overview-page.mjs'
 
 // The part of the script of the overview page that changes the page (FEAT-89 slice 5, OD19, OD22), run
 // under node on a minimal document, and the agreement of the rule of age between the CLI and the page (OD20).
@@ -115,5 +117,42 @@ describe('one rule of age for the CLI and the page', () => {
         assert.equal(page, isStale(lastCommitAt, DISPLAYED_AT, staleDays), `${days} jours, seuil ${staleDays}`)
       }
     }
+  })
+})
+
+// RD17 (review 1 of slice 5): the start of the page script, run as the browser runs it, on the model
+// embedded in a rendered page. The display date is the clock of the run: ages are given in days from now.
+describe('start of the page script', () => {
+  it('le script de la page lit le modèle embarqué et marque les chantiers à l’arrêt à la date d’affichage [FEAT-89 AC-13, AC-2]', () => {
+    const ago = (days) => new Date(Date.now() - days * DAY).toISOString()
+    const stale = [
+      { id: 'FEAT-20', lastCommitAt: ago(20.5), stale: true },
+      { id: 'FEAT-21', lastCommitAt: ago(3.5), stale: false },
+      { id: 'FEAT-22', lastCommitAt: ago(30.5), stale: true },
+      { id: 'FEAT-23', code: 'branch-not-found' },
+    ]
+    const model = modelOf({ problems: { duplicates: [], stale, bypasses: [], epicPlans: [], staleDays: 14, warnings: [] } })
+    const html = renderOverviewPage(model)
+    const embedded = embeddedModel(html)
+    const page = documentOf(['FEAT-20', 'FEAT-21', 'FEAT-22'])
+    page.document.getElementById = (id) => (id === 'atelier-overview' ? { textContent: embedded } : null)
+    const [code] = pageScripts(html)
+    new Function('document', code)(page.document)
+    assert.equal(mark(page.item('FEAT-22')), `${PAGE_TEXTS.problems.haltedBefore}30${PAGE_TEXTS.problems.haltedAfter}`)
+    assert.equal(mark(page.item('FEAT-20')), `${PAGE_TEXTS.problems.haltedBefore}20${PAGE_TEXTS.problems.haltedAfter}`)
+    assert.equal(mark(page.item('FEAT-21')), '')
+    assert.deepEqual(order(page.list), ['FEAT-22', 'FEAT-20', 'FEAT-21'])
+    assert.equal(page.none.hidden, true)
+  })
+
+  it('sans chantier à l’arrêt à la date d’affichage, le script de la page ne marque rien et laisse la ligne « aucune incohérence » [FEAT-89 AC-13, AC-2]', () => {
+    const stale = [{ id: 'FEAT-21', lastCommitAt: new Date(Date.now() - 3.5 * DAY).toISOString(), stale: false }]
+    const html = renderOverviewPage(modelOf({ problems: { duplicates: [], stale, bypasses: [], epicPlans: [], staleDays: 14, warnings: [] } }))
+    const page = documentOf(['FEAT-21'])
+    const embedded = embeddedModel(html)
+    page.document.getElementById = (id) => (id === 'atelier-overview' ? { textContent: embedded } : null)
+    new Function('document', pageScripts(html)[0])(page.document)
+    assert.equal(mark(page.item('FEAT-21')), '')
+    assert.equal(page.none.hidden, false)
   })
 })
