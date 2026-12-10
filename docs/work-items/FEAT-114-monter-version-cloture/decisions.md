@@ -34,4 +34,4 @@ Une entrée écrite par l'IA sans accord de l'utilisateur, à tout niveau de sup
 ## 2026-12-10 : une montée de version déclarée ne périme pas la revue
 - Contexte : la montée après la revue périme la revue (ADR 0007), et les chantiers parallèles obligent à remonter le numéro.
 - Écarté : exempter les fichiers de version en entier, ou les commits marqués par atelier sans regarder leur contenu.
-- Portée : projet, ADR 0044
+- Portée : projet, ADR 0045
