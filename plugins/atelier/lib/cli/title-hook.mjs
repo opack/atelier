@@ -57,7 +57,6 @@ function hookOutput(input) {
   const facts = activeTitleFacts(projectRoot, resolved)
   if (!facts) return null
   const expected = problem ? null : renderTitle(format, titleSummary(facts)).title
-  if (!problem && !expected) return null
   const known = readSessions(projectRoot)
   if (!known) {
     // Unreadable state: reset it so that the next prompt works, and stay silent for this one.
