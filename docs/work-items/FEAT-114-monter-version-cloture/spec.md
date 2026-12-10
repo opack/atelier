@@ -3,7 +3,7 @@ id: FEAT-114
 type: FEAT
 title: Monter la version à la clôture
 status: draft
-tdd:                 # yes | no : décision humaine, obligatoire avant signature
+tdd: yes
 supervision: full    # full | light | minimal : vide = défaut du projet (full), fixé à la signature
 branch: feat/FEAT-114-monter-version-cloture
 created_at: 2026-12-10
@@ -46,11 +46,11 @@ Questions si manquant : qu'est-ce qui est hors périmètre ? Quelle est la plus 
 
 **Choisir à la clôture.** `/atelier:close [patch|minor|major|none]` : l'argument remplace la politique pour ce chantier, dans les deux sens (monter alors que le projet dit `none`, ne rien monter ou monter d'un cran différent alors qu'il dit `patch`). Sans argument, la politique s'applique telle quelle, sans question.
 
-**Monter après le verdict.** Une fois le verdict « accepté » donné, avant `close-check`, une commande de la CLI (`atelier bump-version <level>`) lance la commande du projet, vérifie le résultat et le commite seul ; elle rend la nouvelle version, que le bilan cite.
+**Monter après le verdict.** La montée se fait quand plus rien du chantier ne s'écrira ensuite, hors les commits de clôture : juste après le verdict « accepté », avant `close-check`. Une commande de la CLI (`atelier bump-version <level>`) lance la commande du projet, vérifie le résultat, le commite seul et rend la nouvelle version. Le bilan, écrit et relu avant le verdict, ne la cite pas : elle se lit dans le commit de montée.
 
 **Une montée de version ne périme pas la revue.** Un commit postérieur au commit revu ne compte pas comme du code s'il ne touche que les fichiers déclarés dans `files` et si chaque ligne qu'il change contient l'ancienne ou la nouvelle version. Une modification de ces fichiers qui va au-delà (autre champ de `plugin.json`) reste du code et périme la revue. La même règle couvre la remontée faite après une fusion de la branche par défaut qui a pris le numéro.
 
-**Empêcher la fusion avant la clôture.** Une commande de la CLI, à lancer par la CI du projet sur chaque PR (`atelier check-merge`, nom à confirmer), échoue quand la branche porte du code d'un chantier qui n'est ni `done` ni `abandoned`. Une PR sans code (spec, plan d'un EPIC, ADR) passe : l'usage de fusionner tôt la spec et le plan d'un EPIC reste possible. Sur ce dépôt, elle s'ajoute au workflow `tests`, dont le job est obligatoire pour fusionner sur `main`. Pour un autre projet, le site explique comment l'ajouter à sa CI.
+**Empêcher la fusion avant la clôture.** Une commande de la CLI, à lancer par la CI du projet sur chaque PR (`atelier check-merge`), échoue quand la branche porte du code d'un chantier qui n'est ni `done` ni `abandoned`. Une PR sans code (spec, plan d'un EPIC, ADR) passe : l'usage de fusionner tôt la spec et le plan d'un EPIC reste possible. Sur ce dépôt, elle s'ajoute au workflow `tests`, dont le job est obligatoire pour fusionner sur `main`. Pour un autre projet, le site explique comment l'ajouter à sa CI.
 
 **Bonne pratique « un chantier = une PR ».** Le site la présente comme une bonne pratique de la méthode, proposée et non imposée : atelier ne refuse pas une seconde PR (cas imaginable, par exemple une correction tardive). Il explique la cause connue des secondes PR, une fusion avant `/atelier:close`, et pourquoi la clôture précède la fusion : le bilan, le statut `done` et la montée de version font partie de la PR du chantier.
 
@@ -60,27 +60,24 @@ Questions si manquant : qu'est-ce qui est hors périmètre ? Quelle est la plus 
 - Calculer la version à la place du projet, ou lire un format de version.
 - Tags git, changelog, publication d'une release.
 - Le mode compagnon pour `check-merge` : la CI du client ne voit pas les chantiers et rien d'atelier ne s'écrit chez le client (ADR 0016, 0021). La montée de version, elle, vaut aussi en compagnon (la commande tourne dans le dépôt de code).
-- La montée de version d'un EPIC à la clôture (voir question 3).
+- La montée de version d'un EPIC à branche d'intégration à sa clôture : ses enfants suivent la règle commune.
 
 ## 3. Points techniques identifiés
 <!-- Fichiers / couches concernés, contraintes, dépendances. Optionnel. -->
 
 - Configuration : lecture et validation de la clé `version` (module de configuration existant) ; valeurs refusées signalées comme les autres erreurs de configuration.
 - Revue périmée : `lib/review.mjs` (`reviewProblems`) et `lib/cli/review.mjs` / `lib/cli/slices.mjs` (`codeFilesSince`) : écarter les commits de montée de version neutres. La règle de neutralité est une fonction pure sur le diff (`lib/<domaine>.mjs`), les lectures git dans `lib/cli/`. Même règle pour `close-check` et pour la garde des tests figés si elle compte ces fichiers.
-- Nouvelle commande `bump-version` : lance `command`, contrôle que seuls les fichiers de `files` ont changé et que le changement est neutre, sinon restaure et échoue ; commite avec `atelier conventions commit` (prefix et scope à fixer : `chore(release)` ?).
-- Nouvelle commande `check-merge` (nom à confirmer) : réutilise le jugement « code depuis la base » de `close-check` ; ADR 0026 : c'est la CLI qui calcule la base et les fichiers, pas la CI.
+- Nouvelle commande `bump-version` : lance `command`, contrôle que seuls les fichiers de `files` ont changé et que le changement est neutre, sinon restaure et échoue ; commite avec `atelier conventions commit chore release <ID> '<version>'` (sujet `chore(release): [<ID>] <version>` ici).
+- Nouvelle commande `check-merge` : réutilise le jugement « code depuis la base » de `close-check` ; ADR 0026 : c'est la CLI qui calcule la base et les fichiers, pas la CI.
 - Skill `close` : argument, étape de montée après le verdict, phrase « le ménage ponctuel (… montée de version) se fait avant la clôture » à revoir.
 - `.github/workflows/tests.yml`, `.claude/atelier.json`, `CLAUDE.md`, `scripts/bump-version.mjs` (inchangé a priori).
 - Site : `reference/configuration.md` (clé `version`), page de la clôture, ajout de `check-merge` à la CI d'un projet.
-- ADR 0007 (une revue se prouve par l'historique) : la neutralité d'une montée de version en est une exception à écrire ; probablement un ADR proposé (« une montée de version déclarée ne périme pas la revue »).
+- ADR 0007 (une revue se prouve par l'historique) : la neutralité d'une montée de version en est une exception à écrire ; ADR proposé au cadrage (voir `decisions.md`).
 
 ## 4. Questions ouvertes
 <!-- Questions à trancher avant ou pendant la conception. Les réponses vont dans decisions.md. Optionnel. -->
 
-1. Ordre dans `/atelier:close` : monter **après** le verdict (proposé : la version n'est montée que pour un chantier accepté, le bilan la cite) ou **avant** le bilan ?
-2. Garde contre la fusion avant clôture : une commande pour la CI (proposé, seule vraie barrière, GitHub bloque la fusion) ou seulement un avertissement dans `/atelier:status` et le bandeau quand la branche est déjà fusionnée ?
-3. EPIC : un EPIC à branche d'intégration fusionne du code ; monte-t-il la version à sa clôture (et ses enfants jamais) ? Proposé : hors périmètre ici, ses enfants suivent la règle commune.
-4. Sujet du commit de montée : `chore(release): [<ID>] <version>` ?
+Toutes tranchées au cadrage le 2026-12-10 : voir `decisions.md`.
 
 ## 5. Critères d'acceptation
 <!-- Format : - [ ] AC-1 : Étant donné …, quand …, alors …
@@ -94,7 +91,7 @@ Questions si manquant : chaque critère peut-il devenir un test, ou se vérifier
 - [ ] AC-5 : Étant donné aucune clé `version`, quand on lance `atelier bump-version <level>`, alors la commande refuse et dit quelle clé déclarer ; avec `none`, elle ne fait rien et le dit.
 - [ ] AC-6 : Étant donné une revue à jour, quand un commit fait par `atelier bump-version` (ou un commit équivalent : seuls les fichiers déclarés, chaque ligne changée contient l'ancienne ou la nouvelle version) suit le commit revu, alors `reviewState` reste `current` et `close-check` ne refuse pas pour ce commit.
 - [ ] AC-7 : Étant donné une revue à jour, quand un commit postérieur change un fichier déclaré au-delà de la version (autre ligne de `plugin.json`), alors la revue est périmée, comme pour tout code.
-- [ ] AC-8 : Étant donné une politique `onClose` et `/atelier:close` lancé sans argument, quand le verdict est « accepté », alors la skill monte la version du niveau de la politique (rien pour `none`) avant `close-check`, et le bilan cite la nouvelle version. Vérifié par revue de la skill.
+- [ ] AC-8 : Étant donné une politique `onClose` et `/atelier:close` lancé sans argument, quand le verdict est « accepté », alors la skill monte la version du niveau de la politique (rien pour `none`) avant `close-check`. Vérifié par revue de la skill.
 - [ ] AC-9 : Étant donné `/atelier:close <level>` (`patch`, `minor`, `major` ou `none`), quand le verdict est « accepté », alors le niveau donné remplace la politique dans les deux sens, y compris `none` contre une politique de montée et un niveau contre `onClose: none`. Vérifié par revue de la skill ; le calcul du niveau retenu (argument, sinon politique) est une fonction de la CLI testée.
 - [ ] AC-10 : Étant donné une PR dont la branche porte du code d'un chantier ni `done` ni `abandoned`, quand la CI lance `atelier check-merge`, alors elle sort en erreur en nommant le chantier ; une PR dont le chantier est `done`, ou qui ne porte que des documents de chantier et des ADR, passe.
 - [ ] AC-11 : Étant donné ce dépôt, quand on ouvre une PR vers `main`, alors le workflow de CI lance `atelier check-merge`, dans le job obligatoire. Vérifié par la CI de la PR de ce chantier (qui passe une fois le chantier clos).
