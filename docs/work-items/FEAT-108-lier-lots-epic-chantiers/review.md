@@ -300,3 +300,25 @@ Traitement d'un point, la cellule commence par l'un de ces mots-clés : corrigé
 - Informations :
   - `commandes.md:51` cite la colonne « Chantier » exigée par `check-plan` mais pas la colonne « Ordre », exigée aussi.
   - La liste abrégée de `conception.md:47` ne cite pas la présence de la colonne « Chantier » ; la référence est complète.
+
+## Revue 1 : tranche 7 : 2026-12-10
+- Commit revu : 8246556
+- Base : 20f0801 (slice_base) ; diff propre de la tranche b67a7f9..HEAD, résolutions de conflits de la fusion de main b67a7f9 relues
+
+### Bloquant
+| Point | Fichier | Traitement |
+|---|---|---|
+| Aucun | | |
+
+### À discuter
+| Point | Fichier | Traitement |
+|---|---|---|
+| RD26. Neuf commits de migration sous l'ID de chaque EPIC au lieu de [FEAT-108] (`check-commits` code 2) | commits 4e7c29d, eeffc95, 0e97ea3, 35d1b54, 968e923, 1e87b6e, 0588409, 0aa6a4c, 71e161d | exception acceptée : par Didier le 2026-12-10, `commit-docs FEAT-108` refuse un plan d'EPIC qui n'est pas celui du parent et ces commits poussés ne se réécrivent pas ; le suffixe « (FEAT-108) » garde la trace ; suite au bilan : permettre à `commit-docs` de commiter, sous l'ID du chantier qui migre, un document d'un autre chantier |
+| RD27. Le lot 7 d'EPIC-14 renvoie à une entrée de decisions.md qui n'existe que sur la branche de FEAT-111 | `docs/work-items/EPIC-14-atelier-sur-tout-depot/plan.md:22` | exception acceptée : par Didier le 2026-12-10, renvoi vide seulement entre la fusion de FEAT-108 et celle de FEAT-111, aucun outil ne lit ce texte ; recopier l'entrée ajouterait un commit hors convention |
+
+- Bilan de la revue : aucun bloquant ; RD26 et RD27 acceptés en exception par Didier, sans correction.
+- Informations :
+  - AC-11 vérifié par `epicPlanProblems` sur les neuf plans ; le défaut de `check-plan <chemin>` (juge d'après le type du chantier actif) est déjà une suite prévue au bilan.
+  - main est en 0.30.0 ; 0.31.0 n'existe que sur la branche de TEC-96, qui devra monter au-delà de 0.32.0 si FEAT-108 fusionne en premier (conflit sur plugin.json).
+  - La ligne de risque « Lot 7 » d'EPIC-14 dépasse la lettre de SD7 mais suit la décision de Didier (copie identique de la branche de FEAT-111).
+  - EPIC-85 et EPIC-94 (brouillons) n'ont de plan sur aucune branche : rien à migrer.
