@@ -12,7 +12,7 @@ signed_at: 2026-12-09
 rel_parent: EPIC-73
 rel_depends_on: FEAT-87, FEAT-108
 slice_tdd: yes
-tests_commit: 
+tests_commit: 62f9f13
 slice: 3
 slice_base: 20c61a33a320105b770474413c5a02b6bb6e1e60
 ---
@@ -141,3 +141,4 @@ Dépôts jetables des tests de `list` et de la vue d'ensemble : branche de réf�
 - 2026-12-10 : tests rouverts (gel quitté : 20c61a33a320105b770474413c5a02b6bb6e1e60) : AC-1 : ajouter la clé problems au test figé FEAT-88 AC-1 d'overview-follow-ups, qui attend la liste exacte des clés du modèle (fusion de main)
 - 2026-12-10 : tests regelés : 039fabd
 - 2026-12-10 : tests rouverts (gel quitté : 039fabd) : OD7 (remote autre qu'origin), OD9 (staleDays null), OD10 (avertissement sur stderr, « aucune incohérence » jugé sur les familles), OD12 (regex FEAT-87 AC-5 limitée aux avertissements) : choix de Didier
+- 2026-12-10 : tests regelés : 62f9f13
