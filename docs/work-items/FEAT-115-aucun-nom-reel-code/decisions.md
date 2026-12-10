@@ -15,4 +15,4 @@ Une entrée écrite par l'IA sans accord de l'utilisateur, à tout niveau de sup
 - Contexte : un nom réel s'est retrouvé dans une skill et dans un test de ce dépôt ; la règle ne vivait que dans une mémoire de session. Décision de l'utilisateur (« pourquoi on autoriserait atelier à mettre le nom de l'utilisateur dans le code ? »).
 - Écarté : laisser la règle à chaque projet, parce que le risque est le même partout où l'agent connaît un nom.
 - Conséquence : exceptions limitées aux traces de validation des documents de chantier et aux logins de dépôt employés comme identifiants techniques.
-- Portée : projet, ADR 0040
+- Portée : projet, ADR 0042
