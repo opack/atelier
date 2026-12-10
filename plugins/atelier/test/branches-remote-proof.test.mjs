@@ -1,7 +1,10 @@
 import assert from 'node:assert/strict'
+import { readFileSync, readdirSync } from 'node:fs'
+import { join } from 'node:path'
 import { describe, it } from 'node:test'
 import { git, makeRepository, temporaryDirectory, writeWorkItem } from './helpers.mjs'
 import { branchesOf, commitAll, run } from './helpers-branches.mjs'
+import { atelierWithEnv } from './helpers-companion.mjs'
 
 // Proof by the remote branch (`atelier branches`, rule 9 amended after RD20 of the review of the whole
 // work item): a local branch whose work item is `done` on the reference branch and whose content differs
@@ -181,5 +184,30 @@ describe('atelier branches : distante locale, branche égale à sa distante', ()
     assert.equal(branch.verdict, 'kept')
     assert.equal(branch.reason, 'content-differs')
     assert.match(branch.text, /src\/d7\.txt/)
+  })
+})
+
+// The ranges of the `git log` run by `atelier branches --json` in `directory` (RB2 of the review of the
+// whole work item: at most one git call per ref attached to a `done` work item, ADR 0025): one trace
+// file per git process (GIT_TRACE2_EVENT), the range read in the argv of each `log` that has one (the
+// content comparison; the search of the merge commits has none).
+function logRangesOf(directory) {
+  const traces = temporaryDirectory('atelier-feat100-trace-')
+  const result = atelierWithEnv(directory, { GIT_TRACE2_EVENT: traces }, 'branches', '--json')
+  assert.equal(result.status, 0, result.output)
+  const files = (folder) => readdirSync(folder, { withFileTypes: true })
+    .flatMap((entry) => entry.isDirectory() ? files(join(folder, entry.name)) : [join(folder, entry.name)])
+  return files(traces).flatMap((file) => readFileSync(file, 'utf8').split('\n').filter(Boolean).map((line) => JSON.parse(line)))
+    .filter((event) => event.event === 'start' && event.argv?.[1] === 'log')
+    .map((event) => event.argv.find((argument) => argument.includes('..')))
+    .filter(Boolean)
+}
+
+describe('atelier branches : coût de la preuve par la distante', () => {
+  it('un seul git log par ref, même pour deux branches qui suivent la même distante ou une branche qui suit une branche locale déjà comparée [FEAT-100 AC-20]', () => {
+    const ranges = logRangesOf(otherUpstreamsWorld())
+    assert.ok(ranges.some((range) => range.endsWith('refs/remotes/origin/feat/FEAT-7-x')), ranges.join(', '))
+    assert.ok(ranges.some((range) => range.endsWith('refs/heads/feat/FEAT-4-complete')), ranges.join(', '))
+    assert.deepEqual(ranges.filter((range, index) => ranges.indexOf(range) !== index), [], ranges.join(', '))
   })
 })
