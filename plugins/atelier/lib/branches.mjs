@@ -232,10 +232,11 @@ export function deletionFlag(judgment) {
 // First line of the error printed by git, without its `error: ` prefix.
 export const gitErrorLine = (stderr) => (stderr ?? '').split(/\r?\n/)[0].replace(/^error: /, '').trim()
 
-// Result of `--delete`: the entries of `result` with `deleted` and `error`, and `refused`.
-// outcomes: Map name → { deleted, error }.
+// Result of `--delete`: the entries of `result` with `deleted`, `error` and `commit` (short hash of the
+// deleted branch, null otherwise), and `refused`.
+// outcomes: Map name → { deleted, error, commit }.
 export function deletionResult(result, outcomes, refused) {
-  const branches = result.branches.map((branch) => ({ ...branch, ...(outcomes.get(branch.name) ?? { deleted: false, error: null }) }))
+  const branches = result.branches.map((branch) => ({ ...branch, ...(outcomes.get(branch.name) ?? { deleted: false, error: null, commit: null }) }))
   return { ...result, branches, refused }
 }
 

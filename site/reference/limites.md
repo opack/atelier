@@ -35,6 +35,15 @@ La fin de tour **signale** une modification non commitée, mais ne la défait ja
 
 La numérotation ne voit que l’arbre courant et les branches déjà récupérées dans le dépôt local : une branche jamais poussée depuis un autre poste peut porter le même numéro. La collision apparaît à l’acceptation si l’autre branche a été récupérée entre-temps ; sinon, à la clôture d’un chantier dont l’arbre contient les deux ADR, au plus tard après leur fusion dans la branche par défaut. Elle bloque alors toute clôture jusqu’à ce que l’ADR encore proposé soit recréé sous un numéro libre (`atelier adr new`). Si les deux sont déjà en vigueur, aucune commande ne règle aujourd’hui la collision : un ADR en vigueur ne se modifie pas, et la garde refuse à l’agent de le renommer.
 
+### Le nettoyage des branches locales
+
+`/atelier:branches` juge chaque branche par son contenu et par le chantier lu sur la branche de référence. Ses limites connues :
+
+- un enfant d’un EPIC à branche d’intégration est comparé à la branche de référence, pas à celle de l’EPIC : il reste en général gardé, avec la raison « fichiers différents » ;
+- une fusion par rebase dont la clôture n’est pas le dernier commit de la branche (montée de version ou correction posée après) laisse la branche gardée, avec la même raison ;
+- le verdict vaut au moment où vous lancez la commande, pas à l’instant de chaque suppression : une branche qui avance entre le jugement et la suppression par `git branch -D` est supprimée sans que son nouveau commit soit jugé ;
+- une branche supprimée se restaure par `git branch <nom> <commit>` avec le hash que la commande rapporte.
+
 ### La commande réduite
 
 Une [commande réduite](./configuration#commande-reduite-d-un-controle) ne vérifie que ce qu’elle choisit dans la liste des fichiers changés. atelier ne connaît aucun lanceur de tests et ne juge pas cette sélection : sa justesse relève du projet.

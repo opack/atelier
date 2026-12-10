@@ -120,8 +120,8 @@ function deleteBranches(projectRoot, result, options) {
       const commit = spawnSync('git', ['rev-parse', '--verify', '--quiet', '--short', `refs/heads/${judgment.name}`], { cwd: projectRoot, encoding: 'utf8' }).stdout?.trim()
       const run = spawnSync('git', ['branch', flags.get(judgment.name), '--', judgment.name], { cwd: projectRoot, encoding: 'utf8' })
       outcomes.set(judgment.name, run.status === 0
-        ? { deleted: true, error: null }
-        : { deleted: false, error: gitErrorLine(run.stderr) || `git a échoué (code ${run.status})` })
+        ? { deleted: true, error: null, commit: commit || null }
+        : { deleted: false, error: gitErrorLine(run.stderr) || `git a échoué (code ${run.status})`, commit: null })
       if (run.status === 0 && commit) commits.set(judgment.name, commit)
     }
   }

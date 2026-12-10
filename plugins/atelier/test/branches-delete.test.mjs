@@ -228,3 +228,25 @@ describe('atelier branches --delete refusé par git', () => {
     assert.equal(deleted.error, null)
   })
 })
+
+describe('atelier branches --json --delete : commit restaurable', () => {
+  it('commit : hash court de la branche avant suppression pour une supprimée, null pour une non supprimée et pour une non visée [FEAT-100 AC-12]', () => {
+    const directory = deleteWorld()
+    const before = git(directory, 'rev-parse', '--short', 'refs/heads/feat/FEAT-4-x').trim()
+    const { status, output, result } = deleteJson(directory, 'feat/FEAT-4-x')
+    assert.equal(status, 0, output)
+    const entry = (name) => result.branches.find((branch) => branch.name === name)
+    assert.equal(entry('feat/FEAT-4-x').deleted, true)
+    assert.equal(entry('feat/FEAT-4-x').commit, before)
+    assert.equal(entry('opack/contenue').deleted, false)
+    assert.equal(entry('opack/contenue').commit, null)
+    for (const branch of result.branches) if (!branch.deleted) assert.equal(branch.commit, null, branch.name)
+  })
+
+  it('commit : null pour une branche que git refuse de supprimer [FEAT-100 AC-12, AC-19]', () => {
+    const directory = deleteWorld()
+    writeFileSync(join(directory, '.git', 'refs', 'heads', 'feat', 'FEAT-4-x.lock'), '')
+    const { result } = deleteJson(directory)
+    assert.equal(result.branches.find(({ name }) => name === 'feat/FEAT-4-x').commit, null)
+  })
+})

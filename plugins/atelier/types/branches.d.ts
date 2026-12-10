@@ -62,6 +62,8 @@ export interface BranchEntry {
   deleted?: boolean;
   /** With `--delete` only: git's error when it refused the deletion, null otherwise. */
   error?: string | null;
+  /** With `--delete` only: short hash the branch pointed to when it was deleted (to restore it by `git branch <name> <commit>`), null otherwise. */
+  commit?: string | null;
 }
 
 export interface BranchesUnavailable {
