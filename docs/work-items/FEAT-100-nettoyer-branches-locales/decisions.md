@@ -121,3 +121,15 @@ Une décision qui dépasse le chantier (choix de lib, convention, architecture) 
 - Une branche nommée deux fois n'est retenue qu'une fois (OD2). OD10 et OD11 couverts (tests qui passent déjà : comportement en place). Écrit en sortie texte : « supprimable à la main » (RD6).
 - Branche en cours de rebase (vue détachée, donc ni courante ni dans un worktree) : aucune règle ajoutée, git refuse lui-même `branch -D` (« used by worktree »), ce qui passe par l'AC-19.
 - `commitAll` en double de `commitFiles` (`test/helpers-branches.mjs`) : laissé, utilitaire de test figé.
+
+## 2026-12-10 : tranche 4, implémentation de `--delete`
+- `-d` seulement pour une branche sans chantier contenue dans la référence (`no-work-item-contained`), `-D` pour une branche livrée ou abandonnée. Écarté : toujours `-D`, qui retirerait le garde-fou de git qu'exige l'AC-19.
+- Verdict recalculé à l'invocation (`readResult` dans la même commande), juste avant les suppressions. Écarté : réutiliser une liste précédente, périmée (AC-11).
+- Un nom refusé bloque tout : aucune suppression, code 1, `refused` rempli ; le texte liste « refusée : <nom> : <raison> » puis « Rien n'a été supprimé. » (OD13). Une suppression que git refuse n'arrête pas les autres : `deleted: false`, `error` = première ligne de stderr sans `error: `, code 1 à la fin. Sans branche supprimable : « Aucune branche supprimable. », code 0.
+- `git branch <flag> -- <nom>` : `--` pour qu'un nom commençant par `-` ne soit pas pris pour une option.
+- `defaultBaseRef` résolu une fois : paramètre optionnel `base` de `referenceBranchRef`, branche par défaut passée à `readResult` (`defaultBranchName`). Écarté : un cache global.
+- Texte `no-reference` construit depuis `BASE_REF_CANDIDATE_NAMES` ; libellé `manual` « supprimable à la main » (RD6, reporté de la tranche 3).
+- Contrat JSON précisé dans `types/branches.d.ts` (OD14) : `refused` toujours présent avec `--delete`, code 1 d'un refus ou d'un échec.
+- OD12 (limite assumée) : le verdict vaut à l'invocation, pas à l'instant de chaque suppression ; une branche non extraite qui avance pendant le jugement serait supprimée par `-D` sans que son nouveau commit soit jugé. Écarté : `update-ref -d <sha>`, qui perd le nettoyage de configuration de `git branch` ; aucun cas réel (usage manuel).
+- OD15 écarté : la ligne d'erreur rapportée est la première de stderr, même si c'est un `warning:` ; aucun cas réel (ADR 0011).
+- OD16 reporté : `/supprimée/` dans `branches-delete.test.mjs` reconnaît aussi « non supprimée » ; à ancrer si les tests sont rouverts pour une autre raison (la suppression reste prouvée par la liste des branches et par `deleted`).
