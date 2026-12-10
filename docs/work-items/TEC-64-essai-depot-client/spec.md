@@ -14,8 +14,8 @@ rel_depends_on: FEAT-52
 rel_origin: TEC-1/F1, FIX-18/F1, FEAT-21/F2, FEAT-52/F1, FEAT-52/F5, FEAT-53/F4
 slice_tdd: no
 tests_commit: 
-slice: 3
-slice_base: 17d252b98770378649daa11271b3af72cbadfe4f
+slice: 4
+slice_base: b9838ac52953578858b0224076d0a9ba24d72909
 ---
 
 # TEC-64 Essai d'atelier sur un dépôt client
