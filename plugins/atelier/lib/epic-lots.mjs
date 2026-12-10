@@ -260,9 +260,10 @@ export function shownLotText(text) {
 
 // What `atelier epic-lot` lists for the child `workItem` of the EPIC `epic`. `table` is a
 // readLotsTable result of kind 'ok'; `replaces` the ids the child replaces (all its versions);
-// `children` the children of the EPIC known anywhere, [{ id, inTree, branches }]. A child is
-// « elsewhere » when it is absent from the current tree and from the plan, whatever its status on
-// its branches: only the current tree judges a status (ADR 0025).
+// `children` the children of the EPIC known anywhere, [{ id, branches }] (describeRelation: `branches`
+// is empty when the child is in the current tree). A child is « elsewhere » when it is absent from the
+// current tree and from the plan, whatever its status on its branches: only the current tree judges a
+// status (ADR 0025).
 export function epicLotListing({ epic, workItem, table, replaces, children }) {
   const lots = table.rows.map((row) => lotOf(table, row))
   const cited = new Set(lots.flatMap((lot) => lot.identifiers))
@@ -277,7 +278,7 @@ export function epicLotListing({ epic, workItem, table, replaces, children }) {
     inLot: orderOf(workItem),
     replacedLots: replaces.filter((id) => orderOf(id) !== null).map((id) => ({ id, order: orderOf(id) })),
     elsewhere: children
-      .filter((child) => child.id !== workItem && !child.inTree && !cited.has(child.id))
+      .filter((child) => child.id !== workItem && child.branches.length > 0 && !cited.has(child.id))
       .map(({ id, branches }) => ({ id, branches })),
   }
 }
