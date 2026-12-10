@@ -226,9 +226,12 @@ describe('default branch read on the remote of the rule (atelier base)', () => {
     git(directory, 'branch', '-q', '-D', 'develop')
     git(directory, 'remote', 'set-head', 'upstream', 'develop')
 
-    const result = atelierRun(directory, 'base', '--parent', 'EPIC-1')
+    const result = atelierWithEnv(directory, {}, 'base', '--json', '--parent', 'EPIC-1')
     assert.equal(result.status, 0, result.output)
-    assert.equal(result.output.trim(), 'develop')
+    const { base } = JSON.parse(result.stdout)
+    assert.equal(base.branch, 'develop')
+    assert.equal(base.remote, 'upstream')
+    assert.equal(base.ref, 'upstream/develop')
   })
 
   it('un remote sans HEAD, main ni master : branche par défaut inconnue malgré le main local, le message nomme les candidats sur ce remote [TEC-96 AC-2]', () => {
@@ -238,10 +241,13 @@ describe('default branch read on the remote of the rule (atelier base)', () => {
     addRemote(directory, 'upstream')
     push(directory, 'upstream', 'main:trunk')
 
-    const result = atelierRun(directory, 'base', '--parent', 'EPIC-1')
-    assert.equal(result.status, 2, result.output)
-    assert.match(result.output, /upstream\/main/)
-    assert.doesNotMatch(result.output, /origin/)
+    const result = atelierWithEnv(directory, {}, 'base', '--json', '--parent', 'EPIC-1')
+    assert.equal(result.status, 0, result.output)
+    const { base } = JSON.parse(result.stdout)
+    assert.equal(base.ref, null)
+    assert.equal(base.error.reason, 'default-branch-unknown')
+    assert.match(base.error.message, /upstream\/main/)
+    assert.doesNotMatch(base.error.message, /origin/)
   })
 
   it('new-tests : branche par défaut inconnue sur l’unique remote, le message nomme ce remote [TEC-96 AC-2]', () => {
@@ -337,12 +343,14 @@ describe('review 3 of slice 1: refusal advice, new-tests reason, default branch 
     git(directory, 'push', '-q', '-u', 'alpha', 'main')
     push(directory, 'beta', 'main')
 
-    const result = atelierRun(directory, 'base', '--parent', 'EPIC-1')
-    assert.equal(result.status, 2, result.output)
-    assert.match(result.output, /alpha/)
-    assert.match(result.output, /beta/)
-    assert.match(result.output, /git remote rename/)
-    assert.doesNotMatch(result.output, /set-upstream/)
+    const result = atelierWithEnv(directory, {}, 'base', '--json', '--parent', 'EPIC-1')
+    assert.equal(result.status, 0, result.output)
+    const { base } = JSON.parse(result.stdout)
+    assert.equal(base.ref, null)
+    assert.match(base.error.message, /alpha/)
+    assert.match(base.error.message, /beta/)
+    assert.match(base.error.message, /git remote rename/)
+    assert.doesNotMatch(base.error.message, /set-upstream/)
   })
 
   it('new-tests : branche d’intégration sans remote choisi (plusieurs remotes sans origin ni suivi), motif remote-unchosen [TEC-96 AC-2]', () => {
@@ -371,8 +379,10 @@ describe('review 3 of slice 1: refusal advice, new-tests reason, default branch 
     git(directory, 'switch', '-q', '-c', 'work')
     git(directory, 'branch', '-q', '-D', 'main')
 
-    const result = atelierRun(directory, 'base', '--parent', 'EPIC-1')
+    const result = atelierWithEnv(directory, {}, 'base', '--json', '--parent', 'EPIC-1')
     assert.equal(result.status, 0, result.output)
-    assert.equal(result.output.trim(), 'main')
+    const { base } = JSON.parse(result.stdout)
+    assert.equal(base.branch, 'main')
+    assert.equal(base.ref, 'upstream/main')
   })
 })
