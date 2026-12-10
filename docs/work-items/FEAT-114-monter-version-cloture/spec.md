@@ -52,6 +52,8 @@ Questions si manquant : qu'est-ce qui est hors périmètre ? Quelle est la plus 
 
 **Empêcher la fusion avant la clôture.** Une commande de la CLI, à lancer par la CI du projet sur chaque PR (`atelier check-merge`, nom à confirmer), échoue quand la branche porte du code d'un chantier qui n'est ni `done` ni `abandoned`. Une PR sans code (spec, plan d'un EPIC, ADR) passe : l'usage de fusionner tôt la spec et le plan d'un EPIC reste possible. Sur ce dépôt, elle s'ajoute au workflow `tests`, dont le job est obligatoire pour fusionner sur `main`. Pour un autre projet, le site explique comment l'ajouter à sa CI.
 
+**Bonne pratique « un chantier = une PR ».** Le site la présente comme une bonne pratique de la méthode, proposée et non imposée : atelier ne refuse pas une seconde PR (cas imaginable, par exemple une correction tardive). Il explique la cause connue des secondes PR, une fusion avant `/atelier:close`, et pourquoi la clôture précède la fusion : le bilan, le statut `done` et la montée de version font partie de la PR du chantier.
+
 **Ce dépôt** déclare `version` avec `onClose: patch` et la commande `node scripts/bump-version.mjs {level}` (qui gère déjà `major`) ; CLAUDE.md remplace sa ligne « Version » par un renvoi à `/atelier:close`.
 
 **Hors périmètre** :
@@ -97,7 +99,7 @@ Questions si manquant : chaque critère peut-il devenir un test, ou se vérifier
 - [ ] AC-10 : Étant donné une PR dont la branche porte du code d'un chantier ni `done` ni `abandoned`, quand la CI lance `atelier check-merge`, alors elle sort en erreur en nommant le chantier ; une PR dont le chantier est `done`, ou qui ne porte que des documents de chantier et des ADR, passe.
 - [ ] AC-11 : Étant donné ce dépôt, quand on ouvre une PR vers `main`, alors le workflow de CI lance `atelier check-merge`, dans le job obligatoire. Vérifié par la CI de la PR de ce chantier (qui passe une fois le chantier clos).
 - [ ] AC-12 : Étant donné ce dépôt, quand on lit `.claude/atelier.json` et CLAUDE.md, alors la clé `version` est déclarée (`onClose: patch`, la commande de `scripts/bump-version.mjs`, le fichier `plugin.json`) et CLAUDE.md ne demande plus `npm run version:*` à la main. Vérifié par revue.
-- [ ] AC-13 : Étant donné le site, quand on lit la référence de la configuration, la page de la clôture et celle de la mise en place d'un projet, alors la clé `version`, l'argument de `/atelier:close` et l'ajout de `check-merge` à la CI y sont décrits, au vouvoiement. Vérifié par revue.
+- [ ] AC-13 : Étant donné le site, quand on lit la référence de la configuration, la page de la clôture et celle de la mise en place d'un projet, alors la clé `version`, l'argument de `/atelier:close`, l'ajout de `check-merge` à la CI et la bonne pratique « un chantier = une PR » (proposée, non imposée, avec la raison de clôturer avant de fusionner) y sont décrits, au vouvoiement. Vérifié par revue.
 
 ## 6. Non-fonctionnel
 <!-- Une ligne chacun, ou « N/A » + raison.
