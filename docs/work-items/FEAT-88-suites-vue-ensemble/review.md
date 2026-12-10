@@ -129,3 +129,20 @@ Idées (sans traitement exigé) : `followUpReports` et `followUpsOf` appliquent 
 | RD4. Rejustification incomplète du commentaire de buildWorkItemIndex (causée par b8be929) | `plugins/atelier/lib/relations.mjs:61` | corrigé (bf642e3) |
 
 - Bilan de la revue : RD3 réglé (en-tête exact : suites jugées sur l'index projeté sur la branche de référence) ; rejustifications sans changement de mots ni d'ordre ; diff depuis 67c8e50 limité aux commentaires.
+
+## Revue 3 : chantier : 2026-12-10
+- Commit revu : 2d3eba9
+- Base : 8a037c5 (merge-base avec main)
+- Corrections depuis la revue 2 : bf642e3
+
+### Bloquant
+| Point | Fichier | Traitement |
+|---|---|---|
+| Aucun | | |
+
+### À discuter
+| Point | Fichier | Traitement |
+|---|---|---|
+| Aucun | | |
+
+- Bilan de la revue : RD4 réglé (mots et ordre inchangés, lignes de commentaire sous 100 colonnes), aucune régression.
