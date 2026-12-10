@@ -25,6 +25,7 @@ import { commandCheckPlan } from './cli/slices.mjs'
 import { commandCheckSpec, commandSign } from './cli/spec.mjs'
 import { hookGate } from './cli/stop-hook.mjs'
 import { commandTitle } from './cli/title.mjs'
+import { hookTitle } from './cli/title-hook.mjs'
 import { commandFreezeTests, commandReopenTests, commandSetTdd, commandTestsChanged } from './cli/tdd.mjs'
 import { commandBypass, hookGuard } from './cli/write-guard.mjs'
 
@@ -65,6 +66,7 @@ export const commands = {
   'hook-guard': hookGuard,
   'hook-gate': hookGate,
   'hook-session-start': hookSessionStart,
+  'hook-title': hookTitle,
 }
 
 export function main(argumentList) {

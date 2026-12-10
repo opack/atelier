@@ -193,3 +193,31 @@ export function titleSummary({ id, title, type, status, hasPlan, nextCommand, pa
     branch,
   }
 }
+
+// ---------- Session state ----------
+
+// The most recent sessions whose last written title is remembered.
+export const REMEMBERED_SESSIONS = 50
+
+// A title compared without the differences of spacing (as renderTitle collapses them).
+export const normalizeTitle = (title) => String(title ?? '').replace(/\s+/g, ' ').trim()
+
+// Whether atelier writes the expected title into a session. `current` is the title the session shows
+// (absent or empty when nobody named it), `last` the last title atelier wrote there (undefined when it
+// never did). Atelier writes when it never wrote, when the session shows no title again, and when the
+// title is still its own and the expected one changed; it leaves a title given by hand alone.
+export function shouldWriteTitle({ current, last, expected }) {
+  if (last === undefined) return true
+  const shown = normalizeTitle(current)
+  if (shown === '') return true
+  if (shown !== normalizeTitle(last)) return false
+  return normalizeTitle(expected) !== shown
+}
+
+// sessions: { [sessionId]: last written title }, in order of writing → the same with `title` written for
+// `sessionId` (now the most recent), only the most recent REMEMBERED_SESSIONS kept.
+export function rememberTitle(sessions, sessionId, title) {
+  const { [sessionId]: _replaced, ...others } = sessions
+  const kept = Object.entries({ ...others, [sessionId]: title }).slice(-REMEMBERED_SESSIONS)
+  return Object.fromEntries(kept)
+}

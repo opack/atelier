@@ -10,7 +10,7 @@ import { findProjectRoot, resolveConfig } from './common.mjs'
 import { activeState } from './next-step.mjs'
 import { isEpic } from './relations.mjs'
 
-const OPTION_VARIABLE = 'CLAUDE_PLUGIN_OPTION_SESSION_TITLE_FORMAT'
+export const OPTION_VARIABLE = 'CLAUDE_PLUGIN_OPTION_SESSION_TITLE_FORMAT'
 const OFF = 'off'
 
 // The default format is the default of the option: plugin.json is its only home.
@@ -26,12 +26,13 @@ export function resolveFormat(argumentList, environment = process.env) {
 }
 
 // Whether the format turns the title off (`off` or empty).
-const isOff = (format) => format.trim() === '' || format.trim().toLowerCase() === OFF
+export const isOff = (format) => format.trim() === '' || format.trim().toLowerCase() === OFF
 
 // The summary facts of the active work item, from the light state (the index of all branches only for an
 // EPIC); null when there is no usable work item (none, several candidates, no spec, unusable companion).
-function activeTitleFacts(projectRoot) {
-  const { config, roots } = resolveConfig(projectRoot)
+// `resolved` is the result of `resolveConfig`, passed by a caller that already has it.
+export function activeTitleFacts(projectRoot, resolved = resolveConfig(projectRoot)) {
+  const { config, roots } = resolved
   if (roots.problem || !config) return null
   const { branch, workItem, next } = activeState(projectRoot, config, isEpic)
   if (!workItem?.spec) return null
@@ -67,10 +68,6 @@ export function commandTitle(argumentList) {
   const facts = activeTitleFacts(findProjectRoot())
   if (!facts) return
   const summary = titleSummary(facts)
-  const { title, error } = renderTitle(format, summary)
-  if (error) {
-    console.error(error)
-    process.exit(1)
-  }
-  console.log(title)
+  // The format was validated above: rendering cannot fail.
+  console.log(renderTitle(format, summary).title)
 }
