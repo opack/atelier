@@ -13,7 +13,7 @@ rel_origin: TEC-95/F1, TEC-95/F2, TEC-95/F4
 rel_depends_on: TEC-95
 supervision: full
 slice_tdd: yes
-tests_commit: 
+tests_commit: 830bca8
 slice: 4
 slice_base: 6895f449228a83ad6a70d4f472d77bea33454bc7
 ---
@@ -102,3 +102,4 @@ Format : - AC-1 : Étant donné …, quand …, alors … -->
 - 2026-12-09 : tests rouverts (gel quitté : 0c746b5acb8c2baf9561e911c96b72ac2a5c7a59) : tranche 2 : OD5 (retrait de pushRemote, test figé de commit-docs), RD17 (conseil git branch --track sans branche locale) et RD18 (conseil avec une branche nommée), reportés de la tranche 1
 - 2026-12-09 : tests regelés : 6b2845c
 - 2026-12-10 : tests rouverts (gel quitté : 6895f449228a83ad6a70d4f472d77bea33454bc7) : RD24 de la revue de la tranche 3 : docs.test.mjs (FEAT-21 AC-12) exige atelier base --json au lieu de la forme sans --json, retirée de la CLI
+- 2026-12-10 : tests regelés : 830bca8
