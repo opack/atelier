@@ -205,3 +205,19 @@ describe('atelier overview --json, git processes', () => {
     assert.equal(three.processes, one.processes, `un bilan : ${one.processes} appels, trois : ${three.processes}`)
   })
 })
+
+describe('atelier overview --json, reference branch with a homonymous tag', () => {
+  it('référence main locale lancée depuis une autre branche, tag main homonyme sur un autre commit : bilans lus dans la branche, jamais sous le tag [FEAT-88 AC-3]', () => {
+    const directory = makeWorkItemsRepository({ main: [done('FIX-10', '2026-11-20', '- F1 : lue dans la branche main')] })
+    const fix10Report = join(workItemDirectoryOf(directory, 'FIX-10'), 'report.md')
+    git(directory, 'switch', '-q', '-c', 'feat/FEAT-15-x', 'main')
+    writeFileSync(fix10Report, report('- F1 : lue sous le tag main'))
+    commitAll(directory, 'docs(work-items): [FEAT-15] tag')
+    git(directory, 'tag', 'main')
+    writeFileSync(fix10Report, report('- F1 : lue sur la branche courante'))
+    commitAll(directory, 'docs(work-items): [FEAT-15] branche')
+    const { model } = overviewOf(directory)
+    assert.equal(model.referenceBranch, 'main')
+    assert.deepEqual(model.followUps.map(({ id, text }) => ({ id, text })), [{ id: 'FIX-10/F1', text: 'lue dans la branche main' }])
+  })
+})
