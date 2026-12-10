@@ -41,3 +41,8 @@ Une entrée écrite par l'IA sans accord de l'utilisateur, à tout niveau de sup
 
 ## 2026-12-10 : relecture de la spec, tous les points corrigés (accord de Didier)
 - SB3 : `check-merge --base <ref>`, base fournie par la CI ; chantiers jugés par leur dossier modifié dans la PR. SD2 : arbre déjà modifié. SD3 : ni SPIKE ni EPIC. SD4 : remontée après `done`. SD5 : `bump-version` porte la règle (politique, absence de clé). SD6 : validation de la clé, jamais dans les hooks. SD7 : étape CI sur les PR, indicative vers `epic/**`. SD8 : FEAT-114 monte sa version (`minor`) par la CLI de sa branche. SD11 : exclusion limitée au jugement de la revue. SD12 : pages du site nommées dans AC-16.
+
+## 2026-12-10 : seconde relecture de la spec, tous les points corrigés (accord de Didier)
+- SB4 : `check-merge` exige au moins un chantier `done` ; un non-EPIC `signed` fait échouer ; `draft` et `abandoned` qui accompagnent un `done` ignorés ; EPIC jugé seulement s'il a une branche d'intégration autre que la base (cas réel : TEC-75 écrit dans le `decisions.md` d'EPIC-55).
+- SB5 : l'ADR 0045 reprend les cas de repli de l'ADR 0007, ses chantiers d'origine et l'alternative de TEC-3.
+- SD13 : `bump-version` répond « déjà montée » avant `done`. SD14 : validation partout où la revue est jugée, erreur signalée hors hooks. SD15 : `--base origin/${{ github.base_ref }}`. SD16 : seconde PR qui touche le dossier du chantier `done`.
