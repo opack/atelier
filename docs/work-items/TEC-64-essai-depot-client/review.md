@@ -181,3 +181,23 @@ Idées du reviewer, intégrées en eb2bcba : « aucune correction propre à une 
 - Bilan de la revue : RD13 à RD17 réglés ; aucun point nouveau.
 
 Idées du reviewer (non retenues comme points) : dire si une ligne non reconnue dans une section lue (une ligne `CA-3` parmi des `AC-n`) est refusée, à tester dans la suite Fn de la tranche 6 ; confirmer à l'acceptation que le numéro 0037 vient d'`atelier adr new`.
+
+## Revue 4 : tranche 3 : 2026-12-10
+- Commit revu : e27add6
+- Base : 17d252b
+- Corrections depuis la revue 3 : 1a1f04c (consignation), acceptation de l'ADR 0037 en tranche 3 (choix de Didier, la tranche était jugée vide), relecture d'acceptation AD1 à AD3, e27add6 (CLAUDE.md)
+
+### Bloquant
+| Point | Fichier | Traitement |
+|---|---|---|
+| Aucun | | |
+
+### À discuter
+| Point | Fichier | Traitement |
+|---|---|---|
+| RD18. La ligne de CLAUDE.md omet « changement de sens = changement de forme » et le nom et l'emplacement des fichiers | CLAUDE.md:31 | corrigé (c4502f7) |
+| RD19. La trace d'acceptation attribue l'ADR 0037 à « Claude » (user.name du cloud) | decisions.md:71 | corrigé (3b57a57) |
+
+- Bilan de la revue : deux points à discuter, corrigés selon l'arbitrage de Didier.
+
+Idées du reviewer, rangées dans les suites prévues : `.claude/atelier.json` ne refuse pas les clés inconnues (écart de plus pour la suite des écarts de l'ADR 0037) ; `atelier set-reviewed --help` exécute la commande au lieu d'afficher l'aide (incident sans suite : spec remise en état, rien commité) ; le nom de signataire « Claude » en cloud relève de FIX-104.
