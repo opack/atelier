@@ -204,7 +204,8 @@ Traitement d'un point, la cellule commence par l'un de ces mots-clés : corrigé
 ### À discuter
 | Point | Fichier | Traitement |
 |---|---|---|
-| RD19. `formatDeletion` reçoit encore le hash par un second paramètre, copie de `result.branches[].commit` : la redondance visée par RD17 est déplacée dans le contrat de la fonction pure | plugins/atelier/lib/branches.mjs:246 | |
+| RD19. `formatDeletion` reçoit encore le hash par un second paramètre, copie de `result.branches[].commit` : la redondance visée par RD17 est déplacée dans le contrat de la fonction pure | plugins/atelier/lib/branches.mjs:246 | corrigé (d4bdb7b) |
 
 - RD17 et RD18 vérifiés corrigés : 72/72 tests `branches*`, sortie texte inchangée, check-commits vert.
 - Idée non retenue : aucun test ne vérifie la sortie texte `(était <hash>)` de `--delete`.
+- Choix de Didier (2026-12-10) : corriger RD19.
