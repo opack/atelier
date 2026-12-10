@@ -188,3 +188,41 @@ describe('the commit hint of set-reviewed in a companion (RD29)', () => {
     assert.doesNotMatch(run.output, /FEAT-3: review/)
   })
 })
+
+// ---------- FEAT-109: a stale review of the work item needs a new section ----------
+
+describe('review in a companion: a stale review of the work item needs a later section', () => {
+  it('refuse sans section postérieure, compte une section au commit du projet donné par status --json [FEAT-109 AC-22]', () => {
+    const { configDir, companion, project } = reviewedClient()
+    const reviewed = headerOf(companion).reviewed_commit
+    commitFiles(project, { 'src/logout.js': 'export const logout = 1\n' }, 'feat: logout')
+    const stale = inClient(project, configDir, 'set-reviewed')
+    assert.equal(stale.status, 2, stale.output)
+    assert.match(stale.output, /(?<![-\w])reviewer\b/, stale.output)
+    assert.match(stale.output, /\/atelier:review\b/, stale.output)
+    assert.ok(stale.output.includes(reviewed.slice(0, 7)), stale.output)
+    assert.match(stale.output, /atelier status --json/, stale.output)
+    assert.equal(headerOf(companion).reviewed_commit, reviewed, 'reviewed_commit inchangé')
+
+    const head = statusOf(project, configDir).head
+    assert.equal(head, headOf(project), 'head est le HEAD du projet, pas celui du compagnon')
+    writeReview(companion, 'FEAT-3', ['chantier', 'chantier'], [reviewed, head])
+    const run = inClient(project, configDir, 'set-reviewed')
+    assert.equal(run.status, 0, run.output)
+    assert.equal(headerOf(companion).reviewed_commit, headOf(project))
+  })
+
+  it('après un amendement seul, HEAD du projet encore au reviewed_commit : la revue se réenregistre au head donné par status --json [FEAT-109 AC-22]', () => {
+    const { configDir, companion, project } = reviewedClient()
+    const reviewed = headerOf(companion).reviewed_commit
+    appendFileSync(specPathOf(companion), '- 2026-12-11 : critère précisé après la revue\n')
+    commitCompanion(companion, 'docs(work-items): [FEAT-3] amend spec')
+    assert.equal(reviewStateOf(project, configDir), 'stale', 'précondition : revue périmée')
+    const head = statusOf(project, configDir).head
+    assert.equal(head, reviewed, 'précondition : HEAD du projet inchangé')
+    writeReview(companion, 'FEAT-3', ['chantier', 'chantier'], [reviewed, head])
+    const run = inClient(project, configDir, 'set-reviewed')
+    assert.equal(run.status, 0, run.output)
+    assert.equal(headerOf(companion).reviewed_commit, head)
+  })
+})

@@ -263,3 +263,95 @@ describe('atelier set-reviewed : débrayage sans effet sur la section de revue',
     assert.equal(specData(directory, 'FEAT-20').slice, '3')
   })
 })
+
+// ---------- Slice 7: review.md text hidden by an unclosed block (OD4), choices of the build (OD5) ----------
+
+// Writes (uncommitted) the review.md of FEAT-20: a valid section « tranche 2 » reviewing HEAD, with
+// `before` inserted before its title and `after` appended at the end.
+function writeAroundSection(directory, before = '', after = '') {
+  const text = reviewTextOf([{ title: 'Revue 1 : tranche 2 : 2026-12-10', commit: headOf(directory) }])
+  writeFileSync(join(workItemDirectoryOf(directory, 'FEAT-20'), 'review.md'), text.replace('## Revue 1', `${before}## Revue 1`) + after)
+}
+
+describe('atelier set-reviewed : review.md masqué par un commentaire ou un bloc de code non refermé', () => {
+  const unclosed = [
+    ['commentaire HTML ouvert avant la section', '<!-- brouillon\n\n', '', /commentaire HTML non refermé/],
+    ['bloc de code ouvert avant la section', '```\n\n', '', /bloc de code non refermé/],
+    ['commentaire HTML ouvert après la section', '', '\n<!-- suite\n| RB9 | a.mjs | |\n', /commentaire HTML non refermé/],
+    ['bloc de code ouvert après la section', '', '\n~~~\n| RB9 | a.mjs | |\n', /bloc de code non refermé/],
+  ]
+
+  for (const [label, before, after, expected] of unclosed) {
+    it(`refuse un ${label} en le nommant, sans renvoyer vers reviewer [FEAT-109 AC-11]`, () => {
+      const directory = tracedSlice({ slice: 2 }).directory
+      writeAroundSection(directory, before, after)
+      const output = assertRefused(directory, label)
+      assert.match(output, expected, output)
+      assert.match(output, /review\.md/, output)
+      assert.doesNotMatch(output, /\/atelier:review\b/, output)
+      assert.equal(specData(directory, 'FEAT-20').slice, '2', 'toujours en tranche 2')
+    })
+  }
+
+  it('enregistre la revue quand le commentaire et le bloc de code sont refermés [FEAT-109 AC-11]', () => {
+    const directory = tracedSlice({ slice: 2 }).directory
+    writeAroundSection(directory, '<!-- note\nfermée -->\n\n```\ncode\n```\n\n')
+    assertRecorded(directory, 'blocs refermés')
+  })
+})
+
+describe('atelier set-reviewed : titres dans un commentaire ou un bloc de code, et formes lues', () => {
+  it('ne compte pas une section dont le titre est dans un commentaire HTML ou un bloc de code [FEAT-109 AC-11]', () => {
+    for (const [open, close] of [['<!--', '-->'], ['```', '```'], ['~~~', '~~~']]) {
+      const directory = tracedSlice({ slice: 2 }).directory
+      writeFileSync(join(workItemDirectoryOf(directory, 'FEAT-20'), 'review.md'), `# Revue : FEAT-20 Essai\n\n${open}\n## Revue 1 : tranche 2 : 2026-12-10\n- Commit revu : ${headOf(directory)}\n${close}\n`)
+      assertSectionMissing(directory, `titre dans ${open}`)
+    }
+  })
+
+  it('ignore un titre mal formé dans un commentaire HTML ou un bloc de code [FEAT-109 AC-14]', () => {
+    const directory = tracedSlice({ slice: 2 }).directory
+    writeAroundSection(directory, '<!--\n## Revue 1 : 2026-12-09\n-->\n\n```\n## Revue de code\n```\n\n')
+    assertRecorded(directory, 'titres mal formés masqués')
+  })
+
+  it('ignore « ## Revues … » et « ## revue … », qui ne comptent pas comme section [FEAT-109 AC-14]', () => {
+    const alone = tracedSlice({ slice: 2 }).directory
+    writeTitles(alone, 'FEAT-20', ['Revues 1 : tranche 2 : 2026-12-10', 'revue 1 : tranche 2 : 2026-12-10'])
+    assertSectionMissing(alone, 'titres ignorés seuls')
+
+    const beside = tracedSlice({ slice: 2 }).directory
+    writeTitles(beside, 'FEAT-20', ['Revues de la tranche', 'revue 1 : 2026-12-10', 'Revue 1 : tranche 2 : 2026-12-10'])
+    assertRecorded(beside, 'titres ignorés à côté d’une section valide')
+  })
+
+  const malformed = [
+    'Revue de code',
+    'Revue 1 : tranche 2 : 2026-13-01',
+    'Revue 1 : tranche 2 : 2026-02-30',
+    'Revue 1 : tranche 2 : 10/12/2026',
+    'Revue 1 : tranche 2 : 2026-12-10 bis',
+    'Revue 0 : tranche 2 : 2026-12-10',
+    'Revue 1 : tranche 0 : 2026-12-10',
+    'Revue 1 : Tranche 2 : 2026-12-10',
+  ]
+
+  for (const title of malformed) {
+    it(`refuse le titre « ## ${title} » en le citant avec la forme attendue [FEAT-109 AC-14]`, () => {
+      const directory = tracedSlice({ slice: 2 }).directory
+      writeTitles(directory, 'FEAT-20', ['Revue 1 : tranche 2 : 2026-12-10', title])
+      const output = assertRefused(directory, title)
+      assertCites(output, title)
+      assert.match(output, EXPECTED_FORM, output)
+    })
+  }
+
+  for (const title of ['Revue 2: tranche 2 :2026-12-10', 'Revue : tranche 2 : 2026-12-10', 'Revue 3 :  tranche  2', 'Revue 1 : tranche 2 : 2024-02-29']) {
+    it(`compte le titre « ## ${title} » pour la tranche 2 [FEAT-109 AC-14]`, () => {
+      const directory = tracedSlice({ slice: 2 }).directory
+      writeTitles(directory, 'FEAT-20', [title])
+      assertRecorded(directory, title)
+      assert.equal(specData(directory, 'FEAT-20').slice, '3')
+    })
+  }
+})
