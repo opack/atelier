@@ -39,3 +39,12 @@ Une décision qui s'impose aux chantiers suivants (portée projet) devient un AD
 - Contexte : le format du titre est une préférence de l'utilisateur ; aucune règle n'écrivait la pratique déjà suivie pour les modèles des sous-agents et `status_footer`.
 - Écarté : tout dans `.claude/atelier.json` ; les deux lieux avec priorité à l'utilisateur.
 - Portée : projet, ADR 0032
+
+## 2026-12-09 : choix du moteur de titre (tranche 1)
+- Contexte : build de la tranche 1, choix rendus par l'implementer et relus par l'overfit-checker.
+- `{slice}` et `{slices}` ne sont remplis que pour une tranche numérotée (entier) : la revue du chantier (`chantier`) et la tranche unique (`null`) donnent vide, sans écrire le mot `chantier` dans le module.
+- `{progress}` d'un chantier clos (`done`, `abandoned`) vaut l'étape, quelle que soit la tranche où il s'est arrêté (cohérent avec AC-4).
+- `{epic}` est le nombre final de l'identifiant de l'EPIC parent.
+- Les mots de `{step}` (dont `bilan`) restent en dur dans `lib/title.mjs` ; leur traduction relève de FEAT-63.
+- Écarté : une constante de vocabulaire pour `chantier` (aucune n'existe, les autres modules comparent ce mot en dur).
+- Surapprentissage (Didier, 2026-12-10) : OD1 corrigé (mots d'un chantier clos dans une constante partagée par `stepWord` et `{progress}`), OD2 corrigé (tranche numérotée seulement avec un nombre de tranches positif), OD3 corrigé (positions d'erreur comptées en caractères) ; OD4 écarté (tous les blancs réduits à une espace : souhaitable pour un titre) ; OD5 : cette entrée.
