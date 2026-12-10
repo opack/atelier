@@ -17,27 +17,33 @@ const TDD_SEGMENT = new RegExp(
   'i',
 )
 
-// Slices of a plan: the first-level numbered entries of its « Tranches » section (HTML comments
-// and indented sub-lists ignored), in order. Each slice gives its number, the AC listed in its
-// « AC couverts » segment (any suffix after an identifier ignored) and its declared TDD:
-// 'yes' | 'no', or null when the entry does not declare one.
-export function planSlices(planText) {
+// Entries of a plan: the first-level numbered lines of its « Tranches » section (HTML comments
+// and indented sub-lists ignored), in order, as { number, text }.
+function sliceEntries(planText) {
   const lines = (planText ?? '').replace(/\r\n/g, '\n').replace(/<!--[\s\S]*?-->/g, '').split('\n')
   const start = lines.findIndex((line) => SLICES_HEADING.test(line))
   if (start < 0) {
     return []
   }
-  const slices = []
+  const entries = []
   for (const line of lines.slice(start + 1)) {
     if (/^#{1,2}\s/.test(line)) {
       break
     }
     const match = /^(\d+)\.\s(.*)$/.exec(line)
     if (match) {
-      slices.push({ number: Number(match[1]), ...sliceAttributes(match[2]) })
+      entries.push({ number: Number(match[1]), text: match[2] })
     }
   }
-  return slices
+  return entries
+}
+
+// Slices of a plan: the first-level numbered entries of its « Tranches » section (HTML comments
+// and indented sub-lists ignored), in order. Each slice gives its number, the AC listed in its
+// « AC couverts » segment (any suffix after an identifier ignored) and its declared TDD:
+// 'yes' | 'no', or null when the entry does not declare one.
+export function planSlices(planText) {
+  return sliceEntries(planText).map(({ number, text }) => ({ number, ...sliceAttributes(text) }))
 }
 
 // Whether the entry of slice `number` ends with the segment « — sans livrable de code » (« – »
@@ -46,26 +52,12 @@ export function planSlices(planText) {
 const NO_CODE_SEGMENT = new RegExp(`\\s[—–]\\s+${escapeRegExp(VOCABULARY.plan.noCode).replace(/ +/g, '\\s+')}\\s*$`, 'i')
 
 export function sliceDeclaredNoCode(planText, number) {
-  const lines = (planText ?? '').replace(/\r\n/g, '\n').replace(/<!--[\s\S]*?-->/g, '').split('\n')
-  const start = lines.findIndex((line) => SLICES_HEADING.test(line))
-  if (start < 0) {
-    return false
-  }
-  for (const line of lines.slice(start + 1)) {
-    if (/^#{1,2}\s/.test(line)) {
-      break
-    }
-    const match = /^(\d+)\.\s(.*)$/.exec(line)
-    if (match && Number(match[1]) === number && NO_CODE_SEGMENT.test(` ${match[2]}`)) {
-      return true
-    }
-  }
-  return false
+  return sliceEntries(planText).some((entry) => entry.number === number && NO_CODE_SEGMENT.test(` ${entry.text}`))
 }
 
 // Slice numbers declared without code deliverable, in plan order.
 export function noCodeSlices(planText) {
-  return planSlices(planText).filter((slice) => sliceDeclaredNoCode(planText, slice.number)).map((slice) => slice.number)
+  return sliceEntries(planText).filter((entry) => NO_CODE_SEGMENT.test(` ${entry.text}`)).map((entry) => entry.number)
 }
 
 // Criteria and TDD of one slice entry, read from its « — » (or « – ») separated segments:
@@ -212,8 +204,8 @@ export function deliveredFiles(files, { workItemFolder, testDriven, config }) {
 }
 
 // Files of the work item's own folder (`workItemFolder`) that a slice declared without code
-// deliverable delivers, from `commits` (one list of files per commit): all of them except spec.md,
-// review.md and `.atelier/**`, taken only from commits that touch neither spec.md nor review.md (the
+// deliverable delivers, from `commits` (one list of files per commit): all of them except spec.md
+// and review.md, taken only from commits that touch neither spec.md nor review.md (the
 // review commit of the previous slice, made after the start of the slice, does not count).
 export function sliceDocumentFiles(commits, { workItemFolder, config }) {
   if (workItemFolder === null) {
@@ -221,9 +213,32 @@ export function sliceDocumentFiles(commits, { workItemFolder, config }) {
   }
   const own = [`${workItemFolder}/**`]
   const reviewDocuments = [`${workItemFolder}/${FIXED_NAMES.spec}`, `${workItemFolder}/${FIXED_NAMES.review}`]
-  const excluded = [...reviewDocuments, '.atelier/**']
   const files = commits
     .filter((files) => !files.some((file) => matchesAny(file, reviewDocuments, config.ignoreCase)))
     .flat()
-  return [...new Set(files.filter((file) => matchesAny(file, own, config.ignoreCase) && !matchesAny(file, excluded, config.ignoreCase)))]
+  return [...new Set(files.filter((file) => matchesAny(file, own, config.ignoreCase) && !matchesAny(file, reviewDocuments, config.ignoreCase)))]
+}
+
+// Whether the current slice is declared without code deliverable in the plan of the working copy.
+// Ignored in a companion, where the work item's folder is not in the code repository.
+export function sliceIsDeclaredNoCode(config, workItem) {
+  const { model, slice } = sliceState(workItem)
+  return config.mode !== 'companion' && model === 'sliced' && slice !== 'chantier' && sliceDeclaredNoCode(workItem.plan, slice)
+}
+
+// Byte 0x01 (`%x01`) starting each commit in the log of codeCommitsSince, never part of a path.
+const COMMIT_MARK = '\x01'
+
+// Files of each commit from the output of a `git log -z --name-only --format=%x01`: one list per commit.
+export function commitsOfLog(output) {
+  const commits = []
+  for (const token of output.split('\0')) {
+    const path = token.replace(/^\n+/, '')
+    if (path === COMMIT_MARK) {
+      commits.push([])
+    } else if (path && commits.length) {
+      commits.at(-1).push(path)
+    }
+  }
+  return commits
 }

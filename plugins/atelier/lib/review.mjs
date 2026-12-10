@@ -61,7 +61,9 @@ export function reviewState(facts) {
 // `sliceBaseIsAncestor` is false when `slice_base` is no longer an ancestor of HEAD;
 // `sliceDeliveredFiles` are the files delivered since the start of the current slice (see
 // deliveredFiles), or null when the review is not that of a slice of a work item with several
-// slices; `testDriven` tells whether the slice is in TDD (its tests do not count as delivered).
+// slices; `testDriven` tells whether the slice is in TDD (its tests do not count as delivered);
+// `declaredNoCode` tells that the plan declares the slice without code deliverable (the refusal as
+// empty then names that declaration).
 export function setReviewedRefusal({ workItem, uncommittedCode, specUncommitted, changedTests, sliceBaseIsAncestor = null, sliceDeliveredFiles = null, testDriven = false, declaredNoCode = false }) {
   if (specStatus(workItem?.spec) !== 'signed') {
     return `la spec de ${workItem?.id ?? 'ce chantier'} n’est pas signée.`

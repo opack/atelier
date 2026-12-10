@@ -70,7 +70,7 @@ Seulement après son accord :
 
 ## Tranche déclarée « — sans livrable de code »
 
-Une tranche dont l'entrée du plan se termine par « — sans livrable de code » ne livre que des documents du dossier du chantier (journal, ADR proposé…), hors compagnon : ni `implementer` ni `overfit-checker`. Rédige ces documents avec l'utilisateur, selon le plan, puis, après son accord, commite-les par `atelier commit-docs <ID> '<description>' "<fichier du chantier>"…`, sans `spec.md` ni `review.md` dans ce commit : un commit qui touche l'un ou l'autre ne compte pas comme livraison. `atelier status` propose alors la revue : `/atelier:review`. Un code ou un test qui s'avère nécessaire n'a pas sa place dans cette tranche : propose de reconcevoir le plan (`/atelier:plan`).
+Une tranche dont l'entrée du plan se termine par « — sans livrable de code » ne livre que des documents du dossier du chantier (journal, ADR proposé…) : ni `implementer` ni `overfit-checker`. Cette section s'applique hors compagnon ; en compagnon la déclaration est ignorée (limite connue, voir la page du mode compagnon du site) et la tranche suit le cycle ordinaire. Rédige ces documents avec l'utilisateur, selon le plan, puis, après son accord, commite-les par `atelier commit-docs <ID> '<description>' "<fichier du chantier>"…`, sans `spec.md` ni `review.md` dans ce commit : un commit qui touche l'un ou l'autre ne compte pas comme livraison. `atelier status` propose alors la revue : `/atelier:review`. Un code ou un test qui s'avère nécessaire n'a pas sa place dans cette tranche : propose de reconcevoir le plan (`/atelier:plan`).
 
 ## Sans TDD (`tdd: no`, ou tranche « TDD : non »)
 

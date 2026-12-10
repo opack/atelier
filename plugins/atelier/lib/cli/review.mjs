@@ -6,7 +6,7 @@ import { join } from 'node:path'
 import { atelierRootOf, toProjectRelativePath, FIXED_NAMES } from '../common.mjs'
 import { resolveTemplate } from '../conventions.mjs'
 import { reviewCodeFiles, reviewProblems, reviewState, setReviewedRefusal, setReviewedUpdate } from '../review.mjs'
-import { sliceState } from '../slices.mjs'
+import { sliceIsDeclaredNoCode, sliceState } from '../slices.mjs'
 import { amendmentsDiffer } from '../spec.mjs'
 import { effectiveTdd, testDrivenPhase } from '../tdd.mjs'
 import {
@@ -23,7 +23,7 @@ import {
 import { requireActiveWorkItem } from './identifiers.mjs'
 import { workItemIndex, needsIndex } from './relations.mjs'
 import { integrationBranchOf, integrationRefsOf, withoutSpikeRevertedFiles } from './integration.mjs'
-import { codeFilesSince, sliceDeliveredFiles, sliceIsDeclaredNoCode } from './slices.mjs'
+import { codeFilesSince, sliceDeliveredFiles } from './slices.mjs'
 import { updateSpec } from './spec.mjs'
 import { testFilesChangedSince } from './tdd.mjs'
 

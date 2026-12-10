@@ -36,7 +36,8 @@ export function needsPlan(type, files) {
 // `children` are the direct children of an EPIC, as { id, closed } (see describeRelation).
 // `codeCommitted` is true when files outside the work item folder were committed in the
 // current slice (in TDD: since the freeze of its tests, tests excluded), false when not, null when
-// unknown (see codeCommittedMatters).
+// unknown (see codeCommittedMatters). It is also true for a slice declared without code deliverable
+// that delivered a document of its work item folder.
 // `candidates` are the work items declaring the branch when none is active (see resolveActiveWorkItem).
 // Returns { step, command }: the label of the next step and the step command it proposes, or null
 // when the next step is not a step command.
