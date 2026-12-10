@@ -340,3 +340,12 @@ describe('title hook: after an unreadable state', () => {
     assert.equal(writtenTitle(hookTitle(directory, promptInput(directory, 's1', 'Mon titre')), 'prompt suivant'), EXPECTED)
   })
 })
+
+describe('title hook: warning after a format that renders an empty title', () => {
+  it('un format corrigé qui rend un titre vide efface l’avertissement : une nouvelle erreur prévient de nouveau [FEAT-107 AC-14]', () => {
+    const { directory } = atSliceTwo()
+    warning(hookTitle(directory, promptInput(directory, 's1'), { option: '{id} {etape}' }), 'format invalide')
+    assertSilent(hookTitle(directory, promptInput(directory, 's1'), { option: '{?{epic}}' }), 'format corrigé, titre vide')
+    assert.match(warning(hookTitle(directory, promptInput(directory, 's1'), { option: '{id}}' }), 'nouvelle erreur'), /\S/)
+  })
+})
