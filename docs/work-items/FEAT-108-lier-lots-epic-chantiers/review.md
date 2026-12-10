@@ -207,3 +207,31 @@ Traitement d'un point, la cellule commence par l'un de ces mots-clés : corrigé
   - RB2 n'est couvert par aucun test (parent déclaré seulement par une autre version, spec sans `rel_*`) : tests figés, choix de Didier.
   - Une spec qui retire `rel_parent` reste avertie tant qu'une autre version garde le lien (ADR 0025).
   - `check-spec` d'une spec avec `id` lance 1 `for-each-ref` et jusqu'à 2 `cat-file --batch`, indépendamment du nombre de branches.
+
+## Revue 1 : tranche 5 : 2026-12-10
+- Commit revu : ba55697
+- Base : 227a139 (slice_base)
+
+### Bloquant
+| Point | Fichier | Traitement |
+|---|---|---|
+| RB3. `/atelier:plan` repère les enfants d'un EPIC par le seul `parent` de la version montrée par `atelier list --json`, contre l'ADR 0025 | `plugins/atelier/skills/plan/SKILL.md:31` | corrigé (a47cd50) |
+
+### À discuter
+| Point | Fichier | Traitement |
+|---|---|---|
+| RD15. « Second bloc ci-dessous » de `new` §7 désigne le bloc du plan, plus celui de l'ADR | `plugins/atelier/skills/new/SKILL.md:121` | corrigé (a47cd50) |
+| RD16. `sign` non signé : le plan de l'EPIC écrit par la procédure de lot n'est jamais commité | `plugins/atelier/skills/sign/SKILL.md:41` | corrigé (a47cd50) |
+| RD17. `amend` refusé : le plan de l'EPIC garde un enfant dont le `rel_parent` est annulé | `plugins/atelier/skills/amend/SKILL.md:31` | corrigé (a47cd50), option (a) de Didier : écriture du lot après le « oui » |
+| RD18. `/atelier:plan` §5.2 repropose les lots déjà validés au §4 | `plugins/atelier/skills/plan/SKILL.md:46` | corrigé (a47cd50) |
+| RD19. La relance du planner n'emporte pas les enfants de l'EPIC | `plugins/atelier/skills/plan/SKILL.md:33` | corrigé (a47cd50) |
+| RD20. La spec nomme encore « en cours ailleurs » les enfants que la CLI dit « absent du plan, connu sur » | `docs/work-items/FEAT-108-lier-lots-epic-chantiers/spec.md:39` | spec amendée (4f941d2) |
+
+- Bilan de la revue : tous les points corrigés avec l'accord de Didier, sans test (tranche TDD non) ; RD20 par amendement accepté par Didier.
+- Informations :
+  - `new` §6 part aussi « du `rel_parent` de la spec » : repli inutile sans avertissement de `check-spec`, mais sans danger.
+  - `atelier path <ID>` donnerait le dossier de l'EPIC plus simplement que `atelier list --json` (choix consigné).
+  - `new` §6 dit « jamais composé à la main » tout en faisant ajouter `/plan.md` : formulation à ajuster si on y repasse.
+  - Le commentaire d'en-tête de `templates/plan-epic.md` n'a pas l'exception de la colonne « Chantier ».
+  - `sign` et `amend` renvoient à `new` §6 sans la syntaxe d'écriture (choix consigné).
+  - Nom de test et commentaire « en cours ailleurs » dans `test/epic-lots-command.test.mjs:252,287` : à renommer à la prochaine réouverture des tests.
