@@ -121,3 +121,20 @@ Idées du relecteur (sans traitement) : dans `review.test.mjs`, les cas « pas f
 - Bilan de la revue : aucun bloquant ; AC-2, AC-3, AC-16, AC-17 couverts ; RD10 et RD11 corrigés, RD12 reporté à la tranche 4, avec l'accord de Didier.
 
 Informations du relecteur (sans traitement) : ordre des refus (lacunes puis trace) non testé ; trace faite d'espaces lue différemment par `signTraceRefusal` et `reviewTraces` (un prédicat partagé en tranche 9) ; renvoi vers /atelier:sign exigé par AC-2, la skill se règle en tranche 10.
+
+## Revue 2 : tranche 3 : 2026-12-10
+- Commit revu : 5a61c5a
+- Base : 6f8ef79 (slice_base)
+- Corrections depuis la revue 1 : 06c7d68
+
+### Bloquant
+| Point | Fichier | Traitement |
+|---|---|---|
+| Aucun | | |
+
+### À discuter
+| Point | Fichier | Traitement |
+|---|---|---|
+| Aucun | | |
+
+- Bilan de la revue : RD10 et RD11 vérifiés corrigés, sans régression (même en-tête lu, aucun code mort, message conforme à AC-2) ; aucun test touché depuis 59df2eb ; RD12 reporté à la tranche 4.
