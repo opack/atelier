@@ -5,6 +5,7 @@ import { describe, it } from 'node:test'
 import { main } from '../lib/cli.mjs'
 import { atelierBinaryRun, runInProcess } from './helpers-cli.mjs'
 import { commit, git, makeRepository, writeWorkItem } from './helpers.mjs'
+import { temporaryDirectory } from './helpers.mjs'
 
 // A run whose directory is replaced by <dossier>, so that two runs in two directories compare equal.
 function withoutDirectory(result, directory) {
@@ -104,5 +105,41 @@ describe('harness: in the process like the binary', () => {
     assert.equal(runs.binary.status, 1)
     assert.match(runs.binary.stderr, /ne se relirait pas/)
     assert.doesNotMatch(runs.binary.stderr, /écriture impossible/)
+  })
+})
+
+describe('harness: the binary applies env like the process', () => {
+  it('une variable ajoutée et une variable retirée par undefined changent la sortie de la même façon [TEC-83 AC-1]', () => {
+    // Added: CLAUDE_CONFIG_DIR names a broken registry, read for a repository with a remote and without atelier.
+    const configDirectory = temporaryDirectory('atelier-tec83-config-')
+    mkdirSync(join(configDirectory, 'atelier'))
+    writeFileSync(join(configDirectory, 'atelier', 'companions.json'), '{illisible')
+    const withRemote = () => {
+      const directory = temporaryDirectory('atelier-tec83-remote-')
+      git(directory, 'init', '-q', '-b', 'main')
+      git(directory, 'remote', 'add', 'origin', 'https://example.com/equipe/projet.git')
+      return directory
+    }
+    const added = bothWays(withRemote, ['list'], { env: { CLAUDE_CONFIG_DIR: configDirectory } })
+    assertSameRun(added)
+    assert.equal(added.binary.status, 1)
+    assert.ok(added.binary.stderr.includes(join(configDirectory, 'atelier', 'companions.json')), added.binary.stderr)
+
+    // Removed: run from a subfolder, the project is the repository git finds, not CLAUDE_PROJECT_DIR (the subfolder).
+    const subfolder = () => {
+      const directory = makeRepository('main')
+      writeWorkItem(directory, { id: 'FEAT-1' })
+      git(directory, 'add', '-A')
+      commit(directory, 'docs(work-items): FEAT-1')
+      mkdirSync(join(directory, 'src'))
+      return join(directory, 'src')
+    }
+    const removed = bothWays(subfolder, ['list'], { env: { CLAUDE_PROJECT_DIR: undefined } })
+    assertSameRun(removed)
+    assert.equal(removed.binary.status, 0, removed.binary.output)
+    assert.match(removed.binary.stdout, /FEAT-1/)
+    const kept = bothWays(subfolder, ['list'])
+    assertSameRun(kept)
+    assert.notEqual(kept.binary.status, 0, 'avec CLAUDE_PROJECT_DIR, le sous-dossier n’est pas un projet')
   })
 })

@@ -1,18 +1,13 @@
 import { describe, it } from 'node:test'
 import assert from 'node:assert/strict'
-import { spawnSync } from 'node:child_process'
 import { refreezeTestsEntry, reopenTestsEntry } from '../lib/tdd.mjs'
-import { atelierBin, commit, commitFiles, epicPlan, git, headOf, makeRepository, planOf, pointTo, writeWorkItem } from './helpers.mjs'
+import { commit, commitFiles, epicPlan, git, headOf, makeRepository, planOf, pointTo, runCli, writeWorkItem } from './helpers.mjs'
 
 // `atelier new-tests --json`: { testsStart: { commit, origin }, tests, wholeFiles } on stdout, code 0;
 // when the starting point cannot be established: { error: { reason, message } } on stdout, code not 0.
 
 function newTestsCommand(directory) {
-  const result = spawnSync(process.execPath, [atelierBin, 'new-tests', '--json'], {
-    cwd: directory,
-    encoding: 'utf8',
-    env: { ...process.env, CLAUDE_PROJECT_DIR: directory },
-  })
+  const result = runCli(directory, ['new-tests', '--json'])
   let json = null
   try {
     json = JSON.parse(result.stdout)

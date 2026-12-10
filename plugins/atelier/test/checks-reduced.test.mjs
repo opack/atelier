@@ -3,7 +3,7 @@ import { spawnSync } from 'node:child_process'
 import { existsSync, mkdirSync, readFileSync, renameSync, writeFileSync } from 'node:fs'
 import path, { join } from 'node:path'
 import { describe, it } from 'node:test'
-import { atelierBin, atelierRun, commitFiles, git, makeSlicedRepository, temporaryDirectory } from './helpers.mjs'
+import { atelierBin, atelierRun, commitFiles, git, makeSlicedRepository, environmentChanges, runCli, temporaryDirectory } from './helpers.mjs'
 
 // End-to-end runs of reduced commands (FEAT-98, slice 2): the hook and `atelier checks` in a real
 // repository, with probe checks that record the level they were run at and the list they received.
@@ -267,7 +267,12 @@ describe('the list goes to reduced commands only', () => {
     return { ...process.env, ATELIER_CHANGED_FILES: listFile }
   }
 
+  // `hook-gate` reads the standard input: the binary, with its input. Any other command runs in the process.
   function runWith(directory, env, ...cliArguments) {
+    if (cliArguments[0] !== 'hook-gate') {
+      const result = runCli(directory, cliArguments, environmentChanges({ ...env, CLAUDE_PROJECT_DIR: directory }))
+      return { status: result.status, output: result.output }
+    }
     const result = spawnSync(process.execPath, [atelierBin, ...cliArguments], {
       cwd: directory,
       encoding: 'utf8',

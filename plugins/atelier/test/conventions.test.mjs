@@ -1,9 +1,9 @@
 import assert from 'node:assert/strict'
-import { execFileSync, spawnSync } from 'node:child_process'
+import { execFileSync } from 'node:child_process'
 import { writeFileSync } from 'node:fs'
 import { join } from 'node:path'
 import { describe, it } from 'node:test'
-import { atelierBin, commit, git, makeRepository } from './helpers.mjs'
+import { atelierBin, commit, git, makeRepository, runCli } from './helpers.mjs'
 
 // Branch and commit conventions declared in .claude/atelier.json (FEAT-47): `branchFormat` and
 // `commitFormat`, their defaults, `null`, the refused templates, and the names and subjects built
@@ -23,12 +23,8 @@ function configure(directory, conventions = {}) {
 
 // Runs atelier and keeps stdout and stderr apart: a built name or subject is read on stdout alone.
 function run(directory, ...cliArguments) {
-  const result = spawnSync(process.execPath, [atelierBin, ...cliArguments], {
-    cwd: directory,
-    encoding: 'utf8',
-    env: { ...process.env, CLAUDE_PROJECT_DIR: directory },
-  })
-  return { status: result.status, stdout: result.stdout ?? '', output: `${result.stdout ?? ''}${result.stderr ?? ''}` }
+  const result = runCli(directory, cliArguments)
+  return { status: result.status, stdout: result.stdout, output: result.output }
 }
 
 // The single line printed by a successful `atelier conventions …`.

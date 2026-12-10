@@ -73,6 +73,15 @@ function runCli(directory, cliArguments, env = {}) {
     : runInProcess(cliMain, directory, cliArguments, { env })
 }
 
+// A complete environment `env` as the changes runCli applies to the one of this process: `undefined` for a
+// variable `env` lacks (CLAUDE_PROJECT_DIR included, which runCli would otherwise set), the value of any other.
+function environmentChanges(env) {
+  const changes = Object.fromEntries(Object.keys(process.env).filter((name) => !(name in env)).map((name) => [name, undefined]))
+  for (const [name, value] of Object.entries(env)) if (process.env[name] !== value) changes[name] = value
+  if (!('CLAUDE_PROJECT_DIR' in env)) changes.CLAUDE_PROJECT_DIR = undefined
+  return changes
+}
+
 // The standard output of the command; a non-zero exit throws an error carrying status, stdout and stderr.
 function atelier(directory, ...cliArguments) {
   const result = runCli(directory, cliArguments)
@@ -265,7 +274,7 @@ function reviewTextOf(sections) {
 export {
   template,
   signedWorkItem, draftWorkItem, implementingWorkItem, signedTec, decide,
-  atelierBin, runCli, temporaryDirectory, git, commit, makeRepository, atelier,
+  atelierBin, runCli, environmentChanges, temporaryDirectory, git, commit, makeRepository, atelier,
   completeBodies, specText, workItemDirectoryOf, writeWorkItem, makeWorkItemsRepository, atelierRun, specData, assertLine, epicPlan,
   planOf, threeSlices, slicedWorkItem, makeSlicedRepository, commitFiles, headOf, commitSpec, setHeader, specFileText, atelierOk, atSliceTwo, implementedSlice,
   reviewTextOf,

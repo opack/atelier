@@ -32,6 +32,7 @@ Plugin Claude Code (et sa marketplace) qui outille un process de développement 
 - Les skills ne posent de questions que sur ce qui manque dans les documents.
 - Un document de chantier ou un ADR ne se commite que par `atelier commit-docs`, qui sait où il vit (projet ou compagnon) : `test/architecture-commits.test.mjs` le vérifie.
 - Toute évolution du comportement d'un hook : test dans `plugins/atelier/test/`.
+- Les tests appellent la CLI dans leur propre processus, par `runCli` (`test/helpers.mjs`) ou les utilitaires bâtis dessus ; ils ne lancent `bin/atelier` que pour un test de bout en bout : le lanceur, une commande qui lit l'entrée standard (`hook-*`, `close-follow-up`) ou dont `main` rend une promesse (`open`, `overview`), ou un besoin d'un processus séparé. Voir ADR 0033.
 
 ## Process (atelier)
 - Toute modification passe par un chantier : `docs/work-items/<ID>-<slug>/`, branche `<type>/<ID>-<slug>` (convention recommandée : atelier ne lit plus le nom de la branche, le chantier actif se désigne par `/atelier:use <ID>`).
