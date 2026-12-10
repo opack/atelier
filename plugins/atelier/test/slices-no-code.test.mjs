@@ -212,3 +212,62 @@ describe('slice declared without code deliverable: companion', () => {
     assert.match(result.output, emptySlice)
   })
 })
+
+describe('slice declared without code deliverable: review commit of the previous slice', () => {
+  // set-reviewed sets slice_base before the review commit of the previous slice, which often carries
+  // decisions.md: that commit touches spec.md or review.md, so its documents do not count.
+  const reviewCommits = {
+    'revue et décisions': () => ({ [`${ownFolder}/review.md`]: '# Revue\n', [`${ownFolder}/decisions.md`]: '# Décisions\n\n## 2026-12-10 : revue\n' }),
+    'spec, revue et décisions': (directory) => ({
+      [`${ownFolder}/spec.md`]: `${specFileText(directory, 'FEAT-20')}\nrevue de la tranche 1\n`,
+      [`${ownFolder}/review.md`]: '# Revue\n',
+      [`${ownFolder}/decisions.md`]: '# Décisions\n\n## 2026-12-10 : revue\n',
+    }),
+  }
+
+  it('le commit de revue qui porte decisions.md juste après slice_base ne rend pas la tranche déclarée livrée [TEC-64 AC-11]', () => {
+    for (const [label, filesOf] of Object.entries(reviewCommits)) {
+      const directory = atSliceTwo()
+      commitFiles(directory, filesOf(directory), 'docs(work-items): [FEAT-20] review 1')
+      assertRefusedAsEmpty(directory, label)
+
+      commitFiles(directory, { [`${ownFolder}/decisions.md`]: '# Décisions\n\n## 2026-12-10 : revue\n\n## 2026-12-10 : essai\n' }, 'docs(work-items): [FEAT-20] decisions')
+      assertAccepted(directory, `${label}, puis journal commité seul`)
+    }
+  })
+
+  it('après le commit de revue qui porte decisions.md, status propose le build, pas la revue [TEC-64 AC-11]', () => {
+    const directory = atSliceTwo()
+    commitFiles(directory, reviewCommits['revue et décisions'](directory), 'docs(work-items): [FEAT-20] review 1')
+    const summary = status(directory)
+    assert.equal(summary.workItem.codeCommitted, false)
+    assert.doesNotMatch(summary.nextStep, reviewPattern)
+    assert.match(summary.nextStep, /\/atelier:build/)
+  })
+})
+
+describe('slice declared without code deliverable: companion refusal', () => {
+  it('en compagnon, le refus d’une tranche déclarée ne cite pas la déclaration « sans livrable de code » [TEC-64 AC-11]', () => {
+    const configDir = configDirectory()
+    const project = clientWithDecoys()
+    git(project, 'switch', '-q', '-c', 'feature/login')
+    commitFiles(project, { 'src/login.js': 'export const login = 1\n' }, 'feat: login')
+    const companion = companionRepository([])
+    writeWorkItem(companion, {
+      id: 'FEAT-20',
+      tdd: 'no',
+      relations: { slice: 2, slice_base: headOf(project), slice_tdd: 'no' },
+      files: { 'plan.md': planWith() },
+    })
+    git(companion, 'add', '.')
+    commit(companion, 'docs(work-items): [FEAT-20] spec')
+    writeRegistry(configDir, { 'github.com/client/app': companion })
+    pointTo(project, 'FEAT-20')
+    commitFiles(companion, { [`${ownFolder}/decisions.md`]: '# Décisions\n' }, 'docs(work-items): [FEAT-20] decisions')
+
+    const result = inClient(project, configDir, 'set-reviewed')
+    assert.equal(result.status, 2, result.output)
+    assert.match(result.output, emptySlice)
+    assert.doesNotMatch(result.output, /sans livrable de code/i)
+  })
+})
