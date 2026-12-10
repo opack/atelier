@@ -102,6 +102,6 @@ Revues : tranche 1 (1), tranche 2 (3), tranche 3 (1), tranche 4 (3), tranche 5 (
 | RD27 | exception acceptée (Didier, 2026-12-10) : sujet `[EPIC-73]` du commit 8ad7d9d |
 | RD28 | corrigé (2e99dab) |
 
-- Verdict :
-- Validé par :
-- Date :
+- Verdict : accepté
+- Validé par : Didier
+- Date : 2026-12-10

@@ -2,7 +2,7 @@
 id: FEAT-100
 type: FEAT
 title: Nettoyer les branches locales des chantiers terminés
-status: signed
+status: done
 tdd: yes
 branch: feat/FEAT-100-nettoyer-branches-locales
 created_at: 2026-12-08
@@ -16,6 +16,7 @@ slice: chantier
 slice_base: ea39abe79b49715931ef2b4162eed0a2dc6eeb27
 last_slice: 5
 reviewed_commit: dbf5131f8d892ceab2ffcf649683e0e485e416f3
+done_at: 2026-12-10
 ---
 
 # FEAT-100 Nettoyer les branches locales des chantiers terminés
