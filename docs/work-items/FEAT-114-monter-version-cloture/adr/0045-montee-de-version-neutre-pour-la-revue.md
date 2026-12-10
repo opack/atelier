@@ -2,6 +2,7 @@
 
 - Date :
 - Chantiers d'origine : FEAT-114
+- Remplace : 0007
 <!-- Champs facultatifs, une ligne chacun, sous Chantiers d'origine :
 - Décision prise le : AAAA-MM-JJ (ADR de rattrapage seulement : date de la décision d'origine)
 - Remplace : NNNN (numéro d'un ADR, jamais une règle sans ADR : celle-ci se cite dans le Contexte) -->
@@ -11,28 +12,27 @@ posée par l'acceptation. Moins de 1 500 mots, dans la langue du projet. -->
 
 ## Contexte
 <!-- Ce qui impose une décision : la contrainte, la règle antérieure remplacée si elle n'a pas d'ADR. -->
-Claude Code ne récupère une nouvelle version d'un plugin que si son numéro change : sur ce dépôt, chaque chantier monte la version avant sa fusion. Le fichier de version est du code : d'après l'ADR 0007, le monter après la revue périme la revue, et la clôture refuse. Les chantiers ont donc monté la version dans leur dernière tranche, avant la revue, ou relancé une revue pour une seule ligne. Les chantiers parallèles prennent souvent le même numéro (0.27.0, 0.28.0 en double le 2026-12-10) : la remontée, après la fusion d'un autre chantier, périme de nouveau la revue.
+L'ADR 0007 fait prouver une revue par l'historique git : un commit revu qui n'est plus ancêtre de `HEAD`, ou un fichier de code commité depuis, périme la revue. Cet ADR le remplace pour y ajouter une exception, et en reprend les règles.
 
+Claude Code ne récupère une nouvelle version d'un plugin que si son numéro change : sur ce dépôt, chaque chantier monte la version avant sa fusion. Le fichier de version est du code : le monter après la revue la périmait, et la clôture refusait. Les chantiers ont donc monté la version dans leur dernière tranche, avant la revue, ou relancé une revue pour une seule ligne. Les chantiers parallèles prennent souvent le même numéro (0.27.0, 0.28.0 en double le 2026-12-10) : la remontée périmait de nouveau la revue.
 
 ## Décision
-<!-- Une décision, un compromis : un « et » qui joint deux décisions qu'on pourrait défaire séparément en fait deux ADR.
-Formule la règle voulue en « doit / ne doit jamais ». Ce que le code n'applique pas encore n'en est pas retiré et n'est
-pas écrit ici. -->
-Un commit qui ne modifie que les fichiers de version déclarés par le projet, et dont chaque ligne modifiée contient l'ancienne ou la nouvelle version, ne doit jamais compter comme code du chantier : il ne périme pas la revue. Toute autre modification de ces fichiers doit compter comme code, comme le prévoit l'ADR 0007.
-
+- Une revue doit être jugée obsolète dès que son commit revu est introuvable ou n'est plus un ancêtre de `HEAD` (rebase, squash, réécriture), dès qu'un fichier de code a été commité depuis, ou dès que la spec a été amendée depuis.
+- Pour une fusion de la branche par défaut (ou de la branche d'intégration de l'EPIC parent) dans la branche du chantier, seule la résolution de la fusion, ce qui diffère de la fusion automatique, conflits compris, doit compter comme code du chantier, quand la branche par défaut est connue ; sinon la fusion compte entière.
+- Un commit de montée de version ne doit jamais compter comme code pour juger la revue. Il en est un quand il ne modifie que les fichiers de version déclarés par le projet et que, dans chaque bloc de son diff, chaque ligne ajoutée est la ligne retirée qui lui répond, où seul un numéro de version (l'ancien) est remplacé par un autre (le nouveau), les mêmes pour tout le commit. Toute autre modification de ces fichiers doit compter comme code.
+- La clôture doit refuser un chantier dont la revue n'est pas à jour (un EPIC sans branche d'intégration, qui n'a pas de code, et un SPIKE sans TDD en sont exemptés) ; elle doit donc précéder une fusion par squash de la PR, qui effacerait le commit revu.
+- Un enfant d'un EPIC à branche d'intégration doit y être fusionné par un commit de fusion, jamais par squash ni rebase.
 
 ## Alternatives rejetées
-<!-- Au moins deux options écartées, dont le statu quo, chacune avec sa raison.
-Option : raison. -->
-- Statu quo (monter la version dans la dernière tranche, ou relancer une revue) : une revue pour une ligne, et une seconde quand un chantier parallèle a pris le numéro.
+- Le statu quo de l'ADR 0007 (une montée de version après la revue la périme) : une revue pour une ligne, et une seconde quand un chantier parallèle a pris le numéro.
 - Exempter les fichiers de version en entier : une autre modification du même fichier (un champ de `plugin.json`, une dépendance de `package.json`) échapperait à la revue.
-- Exempter les commits marqués par atelier (trailer) sans regarder leur contenu : une déclaration prouverait la neutralité, ce que l'ADR 0007 refuse pour la revue elle-même.
-
+- Exempter les commits marqués par atelier (trailer) sans regarder leur contenu : une déclaration prouverait la neutralité, ce que la règle refuse pour la revue elle-même.
+- Faire confiance à une déclaration (« revue faite ») sans référence à un commit, ou comparer des empreintes de contenu plutôt que l'ascendance (alternatives déjà écartées par l'ADR 0007) : rien ne relierait le code livré au code relu, ou il faudrait décider quels changements de contexte comptent.
 
 ## Conséquences
-<!-- Ce que la règle implique, avec au moins une conséquence négative acceptée.
-Aucun contenu de chantier : ni écart du code, ni plan d'action, ni correction ; ces suites vont dans le bilan du chantier. -->
-- La version peut se monter à la clôture, après le verdict, et se remonter après la fusion d'un autre chantier, sans nouvelle revue.
-- Coût : un fichier de version qui ne porte pas le numéro en clair sur la ligne modifiée (version calculée, encodée) ne bénéficie pas de l'exception ; sa montée périme la revue.
-- Coût : une ligne qui contient le numéro par hasard (une dépendance à la même version) passe pour neutre ; le risque est accepté, cette ligne restant dans un fichier déclaré par le projet.
-
+- « Clôturer avant de fusionner » s'impose : un squash-merge de la PR rend la revue obsolète après coup, sans conséquence parce que le chantier est déjà `done`.
+- La version peut se monter à la clôture, et se remonter après la fusion d'un autre chantier, sans nouvelle revue.
+- Coût : pas de rebase ni de squash sur une branche revue ; un historique à nettoyer se nettoie avant la revue, ou impose une nouvelle revue.
+- Coût : le calcul des fichiers de code exige `git log --diff-merges=remerge`, donc git 2.36 ou plus.
+- Coût : une fusion avec conflit résolu sur du code périme la revue, même quand la résolution est triviale, y compris un conflit sur la seule ligne de version.
+- Coût : un fichier de version qui ne porte pas le numéro en clair sur la ligne modifiée (version calculée, encodée) ne bénéficie pas de l'exception ; une ligne qui change par hasard le même numéro (une dépendance à la même version) passe pour neutre, risque accepté dans un fichier déclaré par le projet.

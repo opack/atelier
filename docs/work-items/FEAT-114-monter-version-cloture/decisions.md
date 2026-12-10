@@ -11,15 +11,17 @@ Une entrée écrite par l'IA sans accord de l'utilisateur, à tout niveau de sup
 - Portée : projet, ADR NNNN (seulement si la décision s'impose aux chantiers suivants)
 -->
 
-## 2026-12-10 : la version se monte juste après le verdict « accepté », avant `close-check`
+## 2026-12-10 : la version se monte après le verdict « accepté » et un `close-check` vert, juste avant `set-status done`
 - Contexte : il faut monter quand plus rien du chantier ne s'écrira ensuite ; le bilan est généré et relu avant le verdict, sans discussion après (Didier).
 - Écarté : monter avant le bilan, parce qu'un verdict « refusé » rouvrirait le chantier avec une version déjà montée.
+- Écarté (SD1 de la relecture) : monter avant `close-check`, parce qu'une relance après un refus de `close-check` monterait deux fois.
 - Conséquence : le bilan ne cite pas la nouvelle version ; elle se lit dans le commit de montée.
 
 ## 2026-12-10 : la fusion avant la clôture est bloquée par une commande de CI, `atelier check-merge`
 - Contexte : une fusion avant `/atelier:close` a déjà produit des secondes PR ; mieux vaut prévenir le probable (Didier).
 - Écarté : un simple avertissement de `/atelier:status` ou du bandeau, parce qu'il ne retient pas une fusion faite depuis GitHub.
-- Conséquence : une PR de documents seuls (spec, plan d'un EPIC) passe ; « un chantier = une PR » reste une bonne pratique proposée sur le site, non imposée.
+- Conséquence : une PR de documents seuls (spec, plan d'un EPIC) passe ; une PR de code sans chantier, ou d'un chantier `abandoned`, échoue (SB3, SD9) ; « un chantier = une PR » reste une bonne pratique proposée sur le site, non imposée.
+- Pas d'ADR propre (SD10) : la règle « clôturer avant de fusionner » est déjà une conséquence de l'ADR 0007, reprise par l'ADR 0045 ; `check-merge` l'applique.
 
 ## 2026-12-10 : la montée de version d'un EPIC à branche d'intégration est hors périmètre
 - Contexte : ses enfants fusionnent du code dans la branche d'intégration et suivent la règle commune.
@@ -34,4 +36,8 @@ Une entrée écrite par l'IA sans accord de l'utilisateur, à tout niveau de sup
 ## 2026-12-10 : une montée de version déclarée ne périme pas la revue
 - Contexte : la montée après la revue périme la revue (ADR 0007), et les chantiers parallèles obligent à remonter le numéro.
 - Écarté : exempter les fichiers de version en entier, ou les commits marqués par atelier sans regarder leur contenu.
+- Relecture : SB1 (l'ADR 0045 remplace l'ADR 0007 et en reprend les règles), SB2 (neutralité définie par lignes appariées et numéro de version).
 - Portée : projet, ADR 0045
+
+## 2026-12-10 : relecture de la spec, tous les points corrigés (accord de Didier)
+- SB3 : `check-merge --base <ref>`, base fournie par la CI ; chantiers jugés par leur dossier modifié dans la PR. SD2 : arbre déjà modifié. SD3 : ni SPIKE ni EPIC. SD4 : remontée après `done`. SD5 : `bump-version` porte la règle (politique, absence de clé). SD6 : validation de la clé, jamais dans les hooks. SD7 : étape CI sur les PR, indicative vers `epic/**`. SD8 : FEAT-114 monte sa version (`minor`) par la CLI de sa branche. SD11 : exclusion limitée au jugement de la revue. SD12 : pages du site nommées dans AC-16.
