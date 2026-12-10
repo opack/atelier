@@ -92,6 +92,12 @@ Le bilan a deux sections, « Dette assumée » (rien à faire) et « Suites » (
 
 Pour suivre les suites d’un bilan déjà clos, répartissez son ancienne section entre les deux nouvelles, avec des identifiants `Fn`. C’est une exception datée au principe du bilan clos : consignez-la dans le journal de décisions du chantier qui fait la migration.
 
+## Mise à jour vers 0.27
+
+La supervision `light` est complète (voir [La supervision](../fondations/supervision)) : les corrections directes des revues et de l’overfit-checker se font sans question, et l’IA valide seule une revue de tranche ou le commit d’une tranche quand aucun point ne vous attend. Un chantier en cours en `light` (ou `minimal`, qui se conduit comme `light`) passe au nouveau comportement dès la mise à jour, sans transition : si vous voulez garder la main sur ses tranches restantes, passez-le en `full` par un [amendement](../cycle/amendement). À tous les niveaux, `full` compris : `/atelier:review` ne lance plus d’elle-même une troisième revue d’une même portée, `plan.md` est mis à jour à chaque écart, une entrée de `decisions.md` écrite sans votre accord porte le marqueur `(Claude)`, et chaque question présente des options, une recommandation et leur conséquence ([Ce qui vaut à tous les niveaux](../fondations/supervision#ce-qui-vaut-a-tous-les-niveaux)).
+
+`review.md` gagne une ligne `- Informations :` sous les tableaux de chaque revue ; les revues déjà consignées restent valides sans elle.
+
 ## Tester une version en cours
 
 ```bash
