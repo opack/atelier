@@ -130,3 +130,4 @@ Questions si manquant : qui peut lire / écrire quoi, et où l'autorisation est-
 ## Amendements
 <!-- Après signature : une entrée datée par modification de la spec (date, quoi, pourquoi). -->
 - 2026-12-10 : ajout d'AC-23 (la garde refuse l'édition des champs de trace) et, dans le §2 et AC-22, le commit revu d'une section de `review.md` vient de la CLI ; manques relevés par le planner : l'ADR 0003 veut ces champs écrits par la CLI seule, et l'ADR 0026 interdit qu'une décision de la CLI repose sur une valeur que la skill tire de git.
+- 2026-12-10 : tests rouverts (gel quitté : 5a61c5a640f94953fb4101343a38cde40b6d3a5e) : RD8 : le parcours compagnon commite la trace du surapprentissage à l'étape review 2, effacée désormais par set-reviewed
