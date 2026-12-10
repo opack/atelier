@@ -2,6 +2,7 @@
 // header by `atelier record-review`. Pure functions: the disk is read and written by cli/review-traces.mjs.
 
 import { testDrivenPhase } from './tdd.mjs'
+import { VOCABULARY } from './vocabulary.mjs'
 
 // Header fields of the traces, written only by the atelier command.
 export const REVIEW_TRACE_FIELDS = ['spec_reviewed_at', 'tests_reviewed_at', 'overfit_checked_at', 'adrs_reviewed']
@@ -40,14 +41,14 @@ export function recordReviewRefusal(workItem, reviewer, { adr = null, adrExists 
     if (reviewer !== 'spec-critic') {
       return '« --adr » ne s’emploie qu’avec spec-critic.'
     }
-    return adrExists ? null : `l’ADR ${adr} n’est pas proposé dans le dossier du chantier ${workItem.id}.`
+    return adrExists ? null : `l’${VOCABULARY.adr.term} ${adr} n’est pas proposé (un seul fichier ${adr}-*.md) dans le dossier du chantier ${workItem.id}.`
   }
   if (reviewer !== 'spec-critic' && workItem.spec.data.status !== 'signed') {
     return `${reviewer} relit les tests ou l’implémentation d’une spec signée : la spec de ${workItem.id} n’est pas signée (brouillon, close ou abandonnée).`
   }
   const phase = testDrivenPhase(workItem)
   if (reviewer === 'spec-critic') {
-    return (workItem.spec.data.status || 'draft') === 'draft' ? null : `la spec de ${workItem.id} est déjà signée : spec-critic relit une spec en brouillon (seul un ADR proposé se relit après la signature : --adr NNNN).`
+    return (workItem.spec.data.status || 'draft') === 'draft' ? null : `la spec de ${workItem.id} est déjà signée : spec-critic relit une spec en brouillon (seul un ${VOCABULARY.adr.term} proposé se relit après la signature : --adr NNNN).`
   }
   if (reviewer === 'test-reviewer') {
     return phase === 'writing-tests' ? null : 'test-reviewer relit les tests pendant leur écriture : ce chantier n’est pas en phase « tests d’abord ».'
