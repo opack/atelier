@@ -35,6 +35,7 @@ function modelOf(fields = {}) {
     workItems: [],
     relations: [],
     ready: { ready: [], blocked: [], wip: { limit: null, count: 0, reached: false }, warnings: [] },
+    followUps: [],
     unavailable: [],
     ...fields,
   }

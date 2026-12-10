@@ -69,7 +69,9 @@ export const TEXTS = {
   graphTitle: 'Graphe des relations entre chantiers',
   graphNotFound: 'introuvable',
   graphListWins: 'La liste ci-dessus fait foi : des traits peuvent passer sous un nœud.',
-  sections: { workItems: 'Chantiers', ready: 'Prêts et bloqués', relations: 'Relations' },
+  sections: { workItems: 'Chantiers', ready: 'Prêts et bloqués', followUps: 'Suites ouvertes', relations: 'Relations' },
+  // Reasons of unavailability by code; an unknown code is shown as written.
+  unavailableReasons: { 'no-reference-branch': 'branche de référence introuvable' },
   unavailable: (section, reason) => `Section non disponible : ${section} (${reason})`,
   sectionUnavailable: (reason) => `Section non disponible : ${reason}`,
   openTitle: 'Ouverts',
@@ -86,6 +88,15 @@ export const TEXTS = {
   noBlocked: 'Aucun chantier bloqué',
   noneToJudge: 'Aucun chantier non commencé',
   noneJudged: 'Aucun chantier jugé : branche de référence introuvable.',
+  noFollowUps: 'Aucune suite ouverte.',
+  followUpStates: { open: 'ouverte', 'in-progress': 'en cours' },
+  followUpClosedAt: (date) => `origine close le ${date}`,
+  followUpDateUnknown: 'date inconnue',
+  followUpItem: (id, text, state, date) => `${id} : ${text} (${state} ; ${date})`,
+  followUpsTitle: (count) => `${TEXTS.sections.followUps} (${count})`,
+  followUpCitedBy: (citers) => `citée par ${citers}`,
+  followUpCiter: (id, branches) => `${id} (${branches})`,
+  referenceBranchOnly: 'branche de référence',
   wip: (count, limit, reached) => `Travaux en cours : ${count}${limit === null ? '' : `, limite ${limit}${reached ? ' (limite atteinte)' : ''}`}`,
 }
 
@@ -206,6 +217,26 @@ function readySection(model) {
   return `<section>${parts.join('')}</section>`
 }
 
+function followUpItem(followUp) {
+  const state = textOf(TEXTS.followUpStates, followUp.state) ?? followUp.state
+  const date = followUp.closedAt ? TEXTS.followUpClosedAt(followUp.closedAt) : TEXTS.followUpDateUnknown
+  const head = TEXTS.followUpItem(followUp.id, followUp.text, state, date)
+  if (followUp.state !== 'in-progress' || !followUp.by.length) {
+    return `<li>${e(head)}</li>`
+  }
+  const citers = followUp.by.map((citer) => TEXTS.followUpCiter(citer.id, citer.branches.length ? citer.branches.join(', ') : TEXTS.referenceBranchOnly))
+  return `<li>${e(head)}<ul>${citers.map((citer) => `<li>${e(TEXTS.followUpCitedBy(citer))}</li>`).join('')}</ul></li>`
+}
+
+function followUpsSection(model) {
+  const count = model.followUps.length
+  const heading = `<h2>${e(TEXTS.followUpsTitle(count))}</h2>`
+  if (!count) {
+    return `<section>${heading}<p>${e(TEXTS.noFollowUps)}</p></section>`
+  }
+  return `<section>${heading}<ul>${model.followUps.map(followUpItem).join('')}</ul></section>`
+}
+
 const relationWords = (code) => textOf(TEXTS.relations, code) ?? code
 
 function relationLine(relation, missing) {
@@ -278,10 +309,12 @@ function relationsSection(model) {
 }
 
 // Sections drawn by the page, in order; an unavailable one is drawn in its own place.
-const SECTIONS = ['workItems', 'ready', 'relations']
+const SECTIONS = ['workItems', 'ready', 'followUps', 'relations']
+
+const unavailableReason = (reason) => textOf(TEXTS.unavailableReasons, reason) ?? reason
 
 function unavailableSection(entry) {
-  return `<section><h2>${e(TEXTS.sections[entry.section])}</h2><p>${e(TEXTS.sectionUnavailable(entry.reason))}</p></section>`
+  return `<section><h2>${e(TEXTS.sections[entry.section])}</h2><p>${e(TEXTS.sectionUnavailable(unavailableReason(entry.reason)))}</p></section>`
 }
 
 // Entries whose section the page does not draw: listed after the sections.
@@ -290,7 +323,7 @@ function unknownUnavailable(entries) {
   if (!unknown.length) {
     return ''
   }
-  return `<section><ul>${unknown.map((entry) => `<li>${e(TEXTS.unavailable(entry.section, entry.reason))}</li>`).join('')}</ul></section>`
+  return `<section><ul>${unknown.map((entry) => `<li>${e(TEXTS.unavailable(entry.section, unavailableReason(entry.reason)))}</li>`).join('')}</ul></section>`
 }
 
 function header(model) {
@@ -306,6 +339,7 @@ export function renderOverviewPage(model) {
     workItems: workItemsSection,
     relations: relationsSection,
     ready: readySection,
+    followUps: followUpsSection,
   }
   const sections = SECTIONS.map((section) => {
     const entry = model.unavailable.find((candidate) => candidate.section === section)

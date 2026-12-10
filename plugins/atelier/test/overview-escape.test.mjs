@@ -229,3 +229,38 @@ describe('page of the overview with every string of the model trapped', () => {
     }
   })
 })
+
+// Follow-ups of the model (FEAT-88 slice 3) whose texts, references, dates, citers and branches are
+// trapped; `state` stays a code of the contract.
+const TRAPPED_FOLLOW_UPS = [
+  { id: trapped('FIX-10/F1'), origin: trapped('FIX-10'), text: trapped('suite'), state: 'open', closedAt: trapped('date'), by: [] },
+  { id: trapped('FIX-10/F2'), origin: trapped('FIX-10'), text: trapped('en cours'), state: 'in-progress', closedAt: '', by: [{ id: trapped('citeur'), branches: [trapped('branche-citeur')] }, { id: trapped('référence'), branches: [] }] },
+]
+
+describe('page of the overview with trapped follow-ups', () => {
+  it('textes piégés des suites échappés dans la section et dans le modèle embarqué, relu à l’identique, et montrés tels qu’écrits [FEAT-88 AC-8]', () => {
+    const model = { ...FULL, followUps: TRAPPED_FOLLOW_UPS }
+    const html = renderOverviewPage(model)
+    assertEscaped(html, model)
+    const text = visibleText(html)
+    for (const label of ['FIX-10/F1', 'suite', 'date', 'FIX-10/F2', 'en cours', 'citeur', 'branche-citeur', 'référence']) {
+      assert.ok(text.includes(trapped(label)), `texte « ${label} » absent ou altéré`)
+    }
+  })
+
+  it('toutes les chaînes des suites piégées, état compris, avec la section disponible ou non : rien de non échappé, modèle embarqué relu à l’identique [FEAT-88 AC-8]', () => {
+    for (const base of [FULL, ALL_UNAVAILABLE]) {
+      for (const unavailable of [base.unavailable, [...base.unavailable, { section: 'followUps', reason: 'no-reference-branch' }]]) {
+        const model = { ...base, followUps: deepTrapped(TRAPPED_FOLLOW_UPS, false), unavailable }
+        assertEscaped(renderOverviewPage(model), model)
+      }
+    }
+  })
+
+  it('une raison piégée de la section des suites non disponible est échappée et montrée telle qu’écrite [FEAT-88 AC-8]', () => {
+    const model = modelOf({ unavailable: [{ section: 'followUps', reason: trapped('raison') }] })
+    const html = renderOverviewPage(model)
+    assertEscaped(html, model)
+    assert.ok(visibleText(html).includes(trapped('raison')))
+  })
+})

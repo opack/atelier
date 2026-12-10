@@ -54,11 +54,12 @@ export function workItemTreesOf(content, idLength = 20) {
 // (facts and absolute path of its directory in the current tree), hereDirectories (names of its
 // directories in the current tree: several when the identifier is duplicated, the last one is
 // kept), branches ([{ branch, data, ... }] in the other branches, with whatever else the reader
-// recorded: facts, date, local) }. `here` is [{ id, directory, data, facts, path }],
-// `branchHeaders` [{ branch, id, directory, data, ... }] and `heads` [{ id, directory, data,
-// facts }] (committed versions of the current branch); `directory` may be missing. The heads
-// create no entry: they are kept apart, in the non-enumerable `heads` property of the index (a Map
-// id → { directory, data, facts }), for `projectIndex` and `knownLinks`.
+// recorded: facts, date, local, and `directory`, the name of its directory in that branch) }.
+// `here` is [{ id, directory, data, facts, path }], `branchHeaders` [{ branch, id, directory, data,
+// ... }] and `heads` [{ id, directory, data, facts }] (committed versions of the current branch);
+// `directory` may be missing. The heads create no entry: they are kept apart, in the non-enumerable
+// `heads` property of the index (a Map id → { directory, data, facts }), for `projectIndex` and
+// `knownLinks`.
 export function buildWorkItemIndex(here, branchHeaders, heads = []) {
   const index = new Map()
   const entry = (id) => {
@@ -76,7 +77,7 @@ export function buildWorkItemIndex(here, branchHeaders, heads = []) {
   })
   branchHeaders.forEach(({ id, directory, ...version }) => {
     const known = entry(id)
-    known.branches.push(version)
+    known.branches.push({ ...version, directory: directory ?? null })
     known.directory ??= directory ?? null
   })
   const committed = new Map(heads.map(({ id, directory, data, facts }) => [id, { directory: directory ?? null, data, facts: facts ?? null }]))
@@ -96,9 +97,10 @@ function headsOf(index, caller) {
 // ref (null when absent, and no path). Its other versions stay known among its branches: other
 // branches, committed version of the current branch, and version on disk when it differs from the
 // committed one or when there is none (under the current branch's name, `uncommitted: true`). The
-// raw index is left untouched. The versions added to `branches` (committed and on disk) have
-// neither `date` nor `directory`: the projected index is not meant for `shownVersions` or
-// `mostRecent`. Same version = same header, slice count and refreezing; the list of files
+// raw index is left untouched. The versions added to `branches` (committed and on disk) have no
+// `date`: the projected index is not meant for `shownVersions` or `mostRecent`. The projected
+// entry's `directory` is the one of the version of the ref (the committed one on the current
+// branch), the raw one when the ref has no version. Same version = same header, slice count and refreezing; the list of files
 // is not compared (read from the disk on one side, from the tree on the other). In the projected
 // index `herePath` is null and `hereDirectories` is emptied.
 export function projectIndex(index, { ref, currentBranch }) {
@@ -118,7 +120,7 @@ export function projectIndex(index, { ref, currentBranch }) {
   }
   for (const [id, entry] of raw) {
     const disk = entry.here ? { data: entry.here, facts: entry.hereFacts } : null
-    const head = heads.has(id) ? { data: heads.get(id).data, facts: heads.get(id).facts } : null
+    const head = heads.has(id) ? { directory: heads.get(id).directory, data: heads.get(id).data, facts: heads.get(id).facts } : null
     const inRef = onCurrent ? head : entry.branches.find((branch) => branch.branch === ref) ?? null
     const branches = entry.branches.filter((branch) => branch.branch !== ref)
     if (head && !onCurrent) {
@@ -129,6 +131,7 @@ export function projectIndex(index, { ref, currentBranch }) {
     }
     projected.set(id, {
       ...entry,
+      directory: inRef ? inRef.directory ?? null : entry.directory,
       here: inRef?.data ?? null,
       hereFacts: inRef?.facts ?? null,
       herePath: null,
