@@ -6,6 +6,9 @@ import { criterionIds, listedCriteria } from './criteria.mjs'
 import { ENTRY_START, parseAmendments } from './spec.mjs'
 import { VOCABULARY } from './vocabulary.mjs'
 
+// The `slice` value of the review of the whole work item.
+export const WORK_ITEM_SLICE = VOCABULARY.review.workItemScope
+
 // ---------- Slices ----------
 
 const SLICES_HEADING = new RegExp(`^##\\s+${escapeRegExp(VOCABULARY.slices)}\\s*$`)
@@ -176,7 +179,7 @@ export function sliceState(workItem) {
     return flat('none')
   }
   const written = String(data.slice ?? '').trim()
-  const slice = written === 'chantier' ? 'chantier' : Number(written || 1)
+  const slice = written === WORK_ITEM_SLICE ? WORK_ITEM_SLICE : Number(written || 1)
   const sliceCount = workItem?.facts?.sliceCount ?? planSliceCount(workItem?.plan)
   if (sliceCount <= 1 && slice === 1) {
     return flat('single')
@@ -223,7 +226,7 @@ export function sliceDocumentFiles(commits, { workItemFolder, config }) {
 // Ignored in a companion, where the work item's folder is not in the code repository.
 export function sliceIsDeclaredNoCode(config, workItem) {
   const { model, slice } = sliceState(workItem)
-  return config.mode !== 'companion' && model === 'sliced' && slice !== 'chantier' && sliceDeclaredNoCode(workItem.plan, slice)
+  return config.mode !== 'companion' && model === 'sliced' && slice !== WORK_ITEM_SLICE && sliceDeclaredNoCode(workItem.plan, slice)
 }
 
 // Byte 0x01 (`%x01`) starting each commit in the log of codeCommitsSince, never part of a path.
@@ -241,4 +244,25 @@ export function commitsOfLog(output) {
     }
   }
   return commits
+}
+
+// ---------- Resumed slice ----------
+
+const AMENDMENT_ENTRIES = VOCABULARY.amendmentEntries
+// Entries that do not make a slice resumed: a refreeze, and a reopening marked as decided by the AI.
+const UNATTENDED_ENTRY = new RegExp(
+  `^(${escapeRegExp(AMENDMENT_ENTRIES.refrozen)} : |${escapeRegExp(AMENDMENT_ENTRIES.reopened)} \\(${escapeRegExp(AMENDMENT_ENTRIES.leftFreeze)} : [^)]*\\) \\(${escapeRegExp(AMENDMENT_ENTRIES.aiMarker)}\\) : )`,
+)
+
+// Whether the slice in progress is resumed (FEAT-77): the spec received, since the start of the
+// slice, an amendment entry decided by the user (amendment, TDD, unmarked reopening). `startSpecText`
+// is the spec at the start of the slice ('' when it did not exist there), null when the start cannot
+// be read: resumed, so that the user validates. Entries only append (write guard): earlier entries
+// that changed, or an unreadable amendments section, also count as resumed.
+export function sliceResumed(startSpecText, specText) {
+  if (startSpecText === null) return true
+  const [before, now] = [parseAmendments(startSpecText), parseAmendments(specText)]
+  if (now.sectionCount > 1 || before.sectionCount > 1) return true
+  if (before.entries.some((entry, index) => entry !== now.entries[index])) return true
+  return now.entries.slice(before.entries.length).some((entry) => !UNATTENDED_ENTRY.test(entry.replace(ENTRY_START, '')))
 }

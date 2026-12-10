@@ -71,6 +71,8 @@ export const VOCABULARY = deepFreeze({
     reopened: 'tests rouverts',
     refrozen: 'tests regelés',
     leftFreeze: 'gel quitté',
+    // Marker of a reopening decided by the AI without the user (reopen-tests --ai, FEAT-77).
+    aiMarker: 'Claude',
     sliceTdd: 'TDD de la tranche',
     tdd: 'TDD',
     enabled: 'activé',
@@ -85,6 +87,8 @@ export const VOCABULARY = deepFreeze({
     noCode: 'sans livrable de code',
   },
   review: {
+    title: 'Revue',
+    workItemScope: 'chantier',
     tables: {
       blocking: 'Bloquant',
       discuss: 'À discuter',

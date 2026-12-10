@@ -1,0 +1,110 @@
+import assert from 'node:assert/strict'
+import { writeFileSync } from 'node:fs'
+import { join } from 'node:path'
+import { describe, it } from 'node:test'
+import { atelierOk, commitFiles, makeSlicedRepository, reviewTextOf } from './helpers.mjs'
+import { headOf, setHeader } from './helpers.mjs'
+
+// `atelier review-ids --json` (FEAT-77): next to `next` and `open`, unchanged, the validation of the
+// review under way: scope, reviewCount, waiting, validation ('ai', 'user' or null), validationReason.
+// The supervision is the one `atelier status` resolves (spec, then configuration, then full).
+
+const DATE = '2026-12-09'
+const REVIEW_PATH = 'docs/work-items/FEAT-20-x/review.md'
+const reviewIds = (directory) => JSON.parse(atelierOk(directory, 'review-ids', '--json'))
+
+// A work item with three slices on its branch, header `header`, review.md `reviewText` committed.
+function repositoryWith(header, reviewText) {
+  const directory = makeSlicedRepository({ header })
+  commitFiles(directory, { [REVIEW_PATH]: reviewText }, 'docs(work-items): [FEAT-20] review')
+  return directory
+}
+
+const sliceTwoReview = (treatment) => reviewTextOf([
+  { title: `Revue 1 : tranche 1 : ${DATE}`, blocking: [['RB1. Ancien', '`a.mjs`', 'corrigé (aaa1111)']] },
+  { title: `Revue 1 : tranche 2 : ${DATE}`, discuss: [['RD1. Point', '`b.mjs`', treatment]] },
+])
+
+describe('atelier review-ids --json and the validation', () => {
+  it('en light, une revue de tranche sans point en attente : l’IA valide, la portée et le nombre de revues sont donnés [FEAT-77 AC-1, AC-3]', () => {
+    const ids = reviewIds(repositoryWith({ supervision: 'light', slice: '2' }, sliceTwoReview('corrigé (bbb2222)')))
+    assert.equal(ids.validation, 'ai')
+    assert.deepEqual(ids.waiting, [])
+    assert.equal(ids.scope, 'tranche 2')
+    assert.equal(ids.reviewCount, 1)
+    assert.deepEqual(ids.next, { RB: 2, RD: 2, SB: 1, SD: 1, OB: 1, OD: 1, AB: 1, AD: 1 })
+    assert.deepEqual(ids.open, [])
+  })
+
+  it('en light, un point écarté de la tranche : l’utilisateur valide et le point est listé [FEAT-77 AC-1]', () => {
+    const ids = reviewIds(repositoryWith({ supervision: 'light', slice: '2' }, sliceTwoReview('écarté : hors sujet')))
+    assert.equal(ids.validation, 'user')
+    assert.deepEqual(ids.waiting.map((entry) => entry.id), ['RD1'])
+  })
+
+  it('sans revue de la tranche en cours consignée : validation vide, avec la raison [FEAT-77 AC-1, AC-3]', () => {
+    const reviewText = reviewTextOf([{ title: `Revue 1 : tranche 1 : ${DATE}`, discuss: [['RD1. Point', '`b.mjs`', 'corrigé (bbb2222)']] }])
+    const ids = reviewIds(repositoryWith({ supervision: 'light', slice: '2' }, reviewText))
+    assert.equal(ids.validation, null)
+    assert.equal(ids.reviewCount, 0)
+    assert.ok(ids.validationReason?.trim())
+  })
+
+  it('sans niveau déclaré (full par défaut), l’utilisateur valide ; en minimal, comme en light [FEAT-77 AC-2]', () => {
+    assert.equal(reviewIds(repositoryWith({ slice: '2' }, sliceTwoReview('corrigé (bbb2222)'))).validation, 'user')
+    assert.equal(reviewIds(repositoryWith({ supervision: 'minimal', slice: '2' }, sliceTwoReview('corrigé (bbb2222)'))).validation, 'ai')
+  })
+
+  it('le niveau vient de la configuration quand la spec n’en déclare pas ; une configuration invalide donne une validation vide et son problème [FEAT-77 AC-2]', () => {
+    for (const [value, expected] of [['light', 'ai'], ['max', null]]) {
+      const directory = repositoryWith({ slice: '2' }, sliceTwoReview('corrigé (bbb2222)'))
+      writeFileSync(join(directory, '.claude', 'atelier.json'), JSON.stringify({ workItemsDir: 'docs/work-items', supervision: value }))
+      const ids = reviewIds(directory)
+      assert.equal(ids.validation, expected, value)
+      if (expected === null) {
+        assert.ok(ids.validationReason?.includes('.claude/atelier.json'), ids.validationReason)
+      }
+    }
+  })
+
+  it('une supervision invalide dans la spec : validation vide, le problème est donné [FEAT-77 AC-2]', () => {
+    const ids = reviewIds(repositoryWith({ supervision: 'max', slice: '2' }, sliceTwoReview('corrigé (bbb2222)')))
+    assert.equal(ids.validation, null)
+    assert.ok(ids.validationReason?.includes('max'), ids.validationReason)
+  })
+
+  it('hors d’une revue (spec non signée, revue enregistrée) : validation vide, next inchangé [FEAT-77 AC-2]', () => {
+    const workItemReview = reviewTextOf([{ title: `Revue 1 : chantier : ${DATE}`, discuss: [['RD1. Point', '`b.mjs`', 'corrigé (bbb2222)']] }])
+    assert.equal(reviewIds(repositoryWith({ supervision: 'light', slice: 'chantier' }, workItemReview)).validation, 'user', 'revue du chantier non enregistrée')
+    const recorded = repositoryWith({ supervision: 'light', slice: 'chantier' }, workItemReview)
+    setHeader(recorded, 'FEAT-20', { reviewed_commit: headOf(recorded) })
+    for (const [label, directory, nextRB] of [['spec non signée', repositoryWith({ status: 'draft', supervision: 'light', slice: '2' }, sliceTwoReview('corrigé (bbb2222)')), 2], ['revue enregistrée à jour', recorded, 1]]) {
+      const ids = reviewIds(directory)
+      assert.equal(ids.validation, null, label)
+      assert.deepEqual(ids.next, { RB: nextRB, RD: 2, SB: 1, SD: 1, OB: 1, OD: 1, AB: 1, AD: 1 }, label)
+    }
+  })
+
+  it('revue enregistrée devenue obsolète (code commité depuis, commit revu introuvable) : l’utilisateur valide la revue refaite [FEAT-77 AC-2]', () => {
+    const workItemReview = reviewTextOf([{ title: `Revue 1 : chantier : ${DATE}`, discuss: [['RD1. Point', '`b.mjs`', 'corrigé (bbb2222)']] }])
+    const codeAfter = repositoryWith({ supervision: 'light', slice: 'chantier' }, workItemReview)
+    setHeader(codeAfter, 'FEAT-20', { reviewed_commit: headOf(codeAfter) })
+    commitFiles(codeAfter, { 'src/after.mjs': 'export const after = 1\n' }, 'feat: after')
+    const unknown = repositoryWith({ supervision: 'light', slice: 'chantier', reviewed_commit: 'f'.repeat(40) }, workItemReview)
+    for (const [label, directory] of [['code commité depuis', codeAfter], ['commit revu introuvable', unknown]]) {
+      const ids = reviewIds(directory)
+      assert.equal(ids.validation, 'user', label)
+      assert.equal(ids.scope, 'chantier', label)
+    }
+  })
+})
+
+describe('atelier review-ids --json with a valid spec and an invalid configuration', () => {
+  it('la spec garde son niveau : l’IA valide en light, et le problème de configuration est cité [FEAT-77 AC-2]', () => {
+    const directory = repositoryWith({ supervision: 'light', slice: '2' }, sliceTwoReview('corrigé (bbb2222)'))
+    writeFileSync(join(directory, '.claude', 'atelier.json'), JSON.stringify({ workItemsDir: 'docs/work-items', supervision: 'max' }))
+    const ids = reviewIds(directory)
+    assert.equal(ids.validation, 'ai')
+    assert.ok(ids.validationReason?.includes('.claude/atelier.json'), ids.validationReason)
+  })
+})

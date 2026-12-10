@@ -2,11 +2,12 @@
 
 import { readFileSync, statSync } from 'node:fs'
 import { join, resolve } from 'node:path'
-import { codeLogArguments, toProjectRelativePath, FIXED_NAMES } from '../common.mjs'
-import { checkPlanValues, commitsOfLog, deliveredFiles, planProblems, sliceDocumentFiles, sliceIsDeclaredNoCode, sliceState } from '../slices.mjs'
+import { atelierRootOf, codeLogArguments, specStatus, toProjectRelativePath, FIXED_NAMES } from '../common.mjs'
+import { isEpicHeader } from '../integration.mjs'
+import { checkPlanValues, commitsOfLog, deliveredFiles, planProblems, sliceDocumentFiles, sliceIsDeclaredNoCode, sliceResumed, sliceState } from '../slices.mjs'
 import { declaredSliceTdd } from '../tdd.mjs'
 import { VOCABULARY } from '../vocabulary.mjs'
-import { findProjectRoot, git, gitObjectExists, gitPaths, gitRaw, isAncestor, requireConfig } from './common.mjs'
+import { committedFileText, findProjectRoot, git, gitObjectExists, gitPaths, gitRaw, isAncestor, isAncestorOfHead, requireConfig } from './common.mjs'
 import { defaultBaseRef, defaultBranchName, requireActiveWorkItem } from './identifiers.mjs'
 import { baseRefOf, integrationBranchOf, integrationRefsOf } from './integration.mjs'
 import { updateSpec } from './spec.mjs'
@@ -75,6 +76,39 @@ function codeCommitsSince(projectRoot, from, baseRefs) {
   const logArguments = codeLogArguments({ from, excludedRefs: refsToExclude(projectRoot, from, baseRefs) })
     .map((argument) => (argument === '--format=' ? '--format=%x01' : argument))
   return commitsOfLog(gitRaw(projectRoot, logArguments))
+}
+
+// Whether the slice in progress is resumed (FEAT-77, see sliceResumed), for `status --json`: null
+// outside a signed work item or for an EPIC. The spec is read in the repository of the documents at
+// the start of the slice: the commit `slice_base` (in a companion, where `slice_base` is a commit of
+// the code repository, the companion commit that wrote it into the spec), else the commit that added
+// plan.md, else the creation of the spec (every entry counts). A start that cannot be read there
+// (unknown commit, not an ancestor of HEAD, git error) makes the slice resumed.
+export function resumedSliceFact(projectRoot, config, workItem) {
+  const data = workItem?.spec?.data
+  if (!data || specStatus(workItem.spec) !== 'signed' || isEpicHeader(data)) return null
+  const atelierRoot = atelierRootOf(projectRoot, config)
+  const specPath = join(workItem.directory, FIXED_NAMES.spec)
+  const relativePath = (name) => toProjectRelativePath(atelierRoot, join(workItem.directory, name))
+  try {
+    const start = sliceStartCommit(atelierRoot, config, data, relativePath)
+    if (start === '') return sliceResumed('', readFileSync(specPath, 'utf8'))
+    if (!start || !isAncestorOfHead(atelierRoot, start)) return true
+    return sliceResumed(committedFileText(atelierRoot, relativePath(FIXED_NAMES.spec), start) ?? '', readFileSync(specPath, 'utf8'))
+  } catch {
+    return true
+  }
+}
+
+// The commit of the repository of the documents where the slice starts, '' for the creation of the
+// spec, null when it cannot be found.
+function sliceStartCommit(atelierRoot, config, data, relativePath) {
+  const oldest = (gitArguments) => git(atelierRoot, gitArguments).split('\n').filter(Boolean).at(-1) ?? null
+  if (data.slice_base) {
+    if (config.mode !== 'companion') return data.slice_base
+    return oldest(['log', '--format=%H', '-S', `slice_base: ${data.slice_base}`, '--', relativePath(FIXED_NAMES.spec)])
+  }
+  return oldest(['log', '--diff-filter=A', '--format=%H', '--', relativePath(FIXED_NAMES.plan)]) ?? ''
 }
 
 // ---------- check-plan ----------
