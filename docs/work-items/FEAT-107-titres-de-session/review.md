@@ -17,7 +17,7 @@ Traitement d'un point, la cellule commence par l'un de ces mots-clés : corrigé
 ### À discuter
 | Point | Fichier | Traitement |
 |---|---|---|
-| RD1. `{slice}` et `{slices}` restent remplis pour un chantier clos, alors que la spec les veut vides à la clôture | `plugins/atelier/lib/title.mjs:42-61` | |
-| RD2. Cas « donnée absente » de l'AC-3 non testé pour `{id}` et `{progress}` | `plugins/atelier/test/title.test.mjs:48-62` | |
+| RD1. `{slice}` et `{slices}` restent remplis pour un chantier clos, alors que la spec les veut vides à la clôture | `plugins/atelier/lib/title.mjs:42-61` | corrigé (6129a47 ; test ajouté 0f6cedb, commentaires 3422aae) : règle de clôture dans `sliceNumber`, choix de Didier |
+| RD2. Cas « donnée absente » de l'AC-3 non testé pour `{id}` et `{progress}` | `plugins/atelier/test/title.test.mjs:48-62` | test ajouté (0f6cedb) : `{id}` et `{progress}` dans la table « donnée absente », choix de Didier |
 
 - Bilan de la revue : aucun bloquant ; RD1 et RD2 à corriger (choix de Didier), par réouverture des tests puis correction du code.
