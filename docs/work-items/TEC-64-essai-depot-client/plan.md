@@ -2,7 +2,9 @@
 
 ## Approche
 <!-- 2 à 5 lignes : la solution retenue et pourquoi elle plutôt qu'une autre. -->
-Deux corrections du plugin d'abord, testées ici : la garde refuse le registre des compagnons partout où elle tourne (`decideWrite` appelle le refus du registre dans tous les modes, avant `relativePath === null`, les `freePaths` et le débrayage, avec un motif propre qui ne cite pas `/atelier:off` ; côté CLI, le fichier est comparé au registre sans appel git), et les consignes ne demandent plus d'étiquette `[<ID> AC-x]` en compagnon (lien test ↔ critère dans le plan du compagnon). Puis l'ADR qui remplace 0011 est rédigé, pour que les corrections de frictions sachent quelle règle suivre. Puis l'essai sur Envo, sous Windows, avec `claude --plugin-dir` sur une copie locale de cette branche (tranches 1 à 3 revues) ; chaque friction bloquante devient une tranche de correction insérée par reconception. La clôture fait accepter l'ADR et monte la version.
+Deux corrections du plugin d'abord, testées ici : la garde refuse le registre des compagnons partout où elle tourne (`decideWrite` appelle le refus du registre dans tous les modes, avant `relativePath === null`, les `freePaths` et le débrayage, avec un motif propre qui ne cite pas `/atelier:off` ; côté CLI, le fichier est comparé au registre sans appel git), et les consignes ne demandent plus d'étiquette `[<ID> AC-x]` en compagnon (lien test ↔ critère dans le plan du compagnon). Puis l'ADR qui remplace 0011 est rédigé, pour que les corrections de frictions sachent quelle règle suivre. Puis l'essai sur Envo, sous Windows, avec `claude --plugin-dir` sur une copie locale de cette branche (tranches 1 à 3 revues) ; chaque friction bloquante devient une tranche de correction insérée par reconception. La clôture ferme les suites et monte la version (l'ADR est accepté en tranche 3).
+
+Reconception du 2026-12-10 (tranche 4) : friction bloquante de l'essai, `set-reviewed` jugeait vide une tranche qui ne livre que des documents (tranches 3, 4 et 5 de TEC-64, TEC-96). Corrigée en tranche 4 (AC-11) : la ligne de tranche se termine au besoin par le segment `— sans livrable de code` (terme dans `VOCABULARY.plan`, casse ignorée) ; dans une tranche déclarée, hors compagnon, un fichier du dossier du chantier autre que `spec.md` et `review.md` commité depuis `slice_base` suffit, tiré de la liste que `codeFilesSince` calcule déjà (mêmes exclusions des fusions, aucun appel git de plus) ; `status` propose alors la revue ; une tranche non déclarée garde le refus de FIX-48 ; en compagnon la déclaration est ignorée. Écartés : une valeur dans le segment TDD (deux décisions mêlées, domaine de valeurs changé), un champ d'en-tête figé au début de la tranche (un état de plus pour une règle lue au seul `set-reviewed`).
 
 ## Fichiers et couches touchés
 <!-- - chemin : rôle du changement -->
@@ -15,6 +17,7 @@ Deux corrections du plugin d'abord, testées ici : la garde refuse le registre d
 - `docs/work-items/TEC-64-essai-depot-client/adr/` : ADR proposé `Remplace : 0011` ; `CLAUDE.md` : ligne 0011 des Conventions (clôture).
 - `docs/work-items/TEC-64-essai-depot-client/decisions.md` : journal de l'essai.
 - `plugins/atelier/.claude-plugin/plugin.json` : version (clôture).
+- Tranche 4 (AC-11) : `lib/vocabulary.mjs` (`plan.noCode`) ; `lib/slices.mjs` (lecture du segment dans `planSlices`, fonction pure des documents livrés par la tranche, problème de `check-plan` pour « sans livrable de code » avec « TDD : oui ») ; `lib/review.mjs` (`setReviewedRefusal`, message de refus qui nomme la déclaration) ; prochaine étape de `status` (là où FIX-48 la calcule) ; `lib/cli/slices.mjs`, `lib/cli/review.mjs` ; `templates/plan.md`, `skills/plan/SKILL.md`, `skills/review/SKILL.md`, `agents/planner.md` ; `test/slices-no-code.test.mjs` (nouveau) ; site : `site/cycle/conception.md`, `site/cycle/revue.md`, `site/reference/commandes.md` (`set-reviewed`, `check-plan`), limite en compagnon (`site/projet/compagnon.md` ou `site/reference/limites.md`).
 - Hors de ce dépôt : le compagnon `envo-atelier` et le chantier du bug n° 444, menés par leur propre cycle.
 
 ## Tranches
@@ -26,12 +29,15 @@ Chaque tranche déclare son TDD : une tranche qui n'a rien à tester (doc, site,
 1. Garde du registre partout où elle tourne, et pages du site sur le registre — AC couverts : AC-1, AC-2, AC-3 — TDD : oui
 2. Pas d'étiquette d'atelier dans les tests du projet en compagnon, et pages du site sur l'étiquette — AC couverts : AC-9, AC-3 — TDD : oui
 3. ADR proposé qui remplace l'ADR 0011 — AC couverts : AC-8 — TDD : non
-4. Essai, mise en place du compagnon sur Envo (init, status, next-id, tête du journal) — AC couverts : AC-4, AC-6, AC-7 — TDD : non
-5. Essai, bug n° 444 d'Envo mené de bout en bout dans le compagnon — AC couverts : AC-5, AC-7 — TDD : non
-6. Clôture : acceptation de l'ADR, `CLAUDE.md`, fermeture des suites, version minor — AC couverts : AC-8, AC-10 — TDD : non
+4. Tranche sans livrable de code acceptée par `set-reviewed` hors compagnon, et journal de la mise en place de l'essai sur Envo (init, status, next-id, registre, tête du journal) — AC couverts : AC-11, AC-4, AC-6, AC-7 — TDD : oui
+5. Essai, bug n° 444 d'Envo mené de bout en bout dans le compagnon — AC couverts : AC-5, AC-7 — TDD : non — sans livrable de code
+6. Clôture : fermeture des suites, `CLAUDE.md` si besoin, version minor — AC couverts : AC-8, AC-10 — TDD : non
 
 ## Risques et points d'attention
 <!-- - risque : parade -->
+- Tranche 4, zone critique : `setReviewedRefusal`, l'ordre des refus ne bouge pas (`slice_base` ancêtre avant « tranche vide ») et la règle de FIX-48 reste intacte pour une tranche non déclarée ; relire ligne à ligne. Tester l'exclusion des fusions (fusion de main dans la tranche, comme 4ebfb64).
+- Une tranche de code déclarée à tort « sans livrable de code » passe avec un seul document : accepté comme garde-fou (ADR 0004), la revue le voit. La déclaration est lue dans le `plan.md` de la copie de travail au moment de `set-reviewed`, comme le TDD de la tranche suivante.
+- Le journal de la mise en place (597ced0) est commité dans la tranche 4 avant ses tests : sans effet sur le gel, les tests ne touchent pas le dossier du chantier.
 - Garde (tranche 1), zone critique : le refus du registre passe avant le débrayage et avant `relativePath === null` ; une exception de `canonicalPath` en mode muet laisse passer l'écriture (garde-fou, ADR 0004) : à écrire dans `decisions.md`. Relire ligne à ligne.
 - Casse sous Windows : la CI Linux ne l'éprouve pas par le hook ; test sur la fonction pure avec `ignoreCase: true`, et écriture du registre tentée volontairement pendant la tranche 4.
 - Deux plugins actifs (scope utilisateur de `main` et `--plugin-dir`) : vérifier avant la tranche 4 qu'un seul jeu de hooks tourne, et le noter dans le journal.
