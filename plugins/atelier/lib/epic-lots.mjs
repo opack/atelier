@@ -143,8 +143,10 @@ export function epicPlanProblems(planText) {
     } else {
       orders.set(order, index + 1)
     }
-    if (row.cells.length !== table.header.length) {
+    if (row.cells.length > table.header.length) {
       problems.push(`Lot ${label} : ${row.cells.length} cellule(s) au lieu de ${table.header.length} (celles de l’en-tête) ; un « | » dans le texte d’un lot compte comme séparateur : retire-le.`)
+    } else if (row.cells.length < table.header.length) {
+      problems.push(`Lot ${label} : ${row.cells.length} cellule(s) au lieu de ${table.header.length} (celles de l’en-tête) : il manque une cellule.`)
     }
     const identifiers = workItemsOfCell(row.cells[table.columns.workItem]?.text ?? '')
     if (identifiers === null) {
