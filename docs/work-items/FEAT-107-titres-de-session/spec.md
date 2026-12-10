@@ -11,7 +11,7 @@ created_at: 2026-12-09
 signed_by: Opack
 signed_at: 2026-12-09
 slice_tdd: yes
-tests_commit: 
+tests_commit: 84ee7bd
 slice: 2
 slice_base: 02de454be71d8ddbeba7711838fb46448450af68
 ---
@@ -158,3 +158,4 @@ Questions si manquant : qui peut lire / écrire quoi, et où l'autorisation est-
 - 2026-12-10 : tests rouverts (gel quitté : 086292e) : revue 1 de la tranche 1 : RD1 ({slice} et {slices} vides pour un chantier clos) et RD2 (AC-3 pour {id} et {progress})
 - 2026-12-10 : tests regelés : 0f6cedb
 - 2026-12-10 : tests rouverts (gel quitté : 493aa41) : nom d'une personne dans les tests (DIDIER_FORMAT, commentaires, noms de tests) : remplacé par le format par défaut
+- 2026-12-10 : tests regelés : 84ee7bd
