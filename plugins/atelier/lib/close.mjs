@@ -1,20 +1,20 @@
 // Closing a work item: why it cannot be closed yet, and why its status cannot change.
 // Pure functions: no access to the disk, git or the environment.
 
+import { adrCloseProblems } from './adr.mjs'
 import { matchesAny, nonCodePaths, specStatus, FIXED_NAMES } from './common.mjs'
 import { workItemBase, hasIntegrationBranch, integrationDeliveries } from './integration.mjs'
 import { parseRelations, relationCloseProblems } from './relations.mjs'
 import { parseReviewPoints, reviewPointProblems } from './review-points.mjs'
 import { reviewProblems } from './review.mjs'
-import { sliceLabel, sliceState } from './slices.mjs'
+import { sliceLabel, sliceState, WORK_ITEM_SLICE } from './slices.mjs'
 import { testDrivenPhase } from './tdd.mjs'
 
 // ---------- Close ----------
 
 // An EPIC (no code) and a SPIKE without TDD (its code is never merged, the work item and its
 // documents are) are closed without a review. A SPIKE in TDD follows the whole process, review
-// included, unless it was led under the model before slices (legacy), which closed a SPIKE without
-// review. An EPIC with an integration branch has a review of the whole assembly, like a work item
+// included. An EPIC with an integration branch has a review of the whole assembly, like a work item
 // with a single slice.
 export function isReviewExempt(workItem) {
   const data = workItem?.spec?.data
@@ -23,7 +23,7 @@ export function isReviewExempt(workItem) {
     return !hasIntegrationBranch(data)
   }
   const { model } = sliceState(workItem)
-  return model === 'none' || (isSpike(workItem) && model === 'legacy')
+  return model === 'none'
 }
 
 // Problems of the reviews of the children closed in the integration branch of an EPIC: each one
@@ -54,7 +54,7 @@ export function isSpikeWorkItemReviewed(workItem) {
     return false
   }
   const { model, slice } = sliceState(workItem)
-  return model === 'single' || (model === 'sliced' && slice === 'chantier')
+  return model === 'single' || (model === 'sliced' && slice === WORK_ITEM_SLICE)
 }
 
 // Files left out when a SPIKE is given back to its base after the review of the work item (see
@@ -73,9 +73,11 @@ export function withoutRevertedToBase(workItem, files, netFiles) {
 // the ADR folder). `delivery` = { currentBranch, declaredBranch, otherDeclaring (ids of the other
 // work items declaring the current branch), files (net diff from the base), base (full hash),
 // atHead (the base is HEAD: no commit of its own), error (why the base or the diff is unknown, or
-// null) }; `paths` = { workItemDirectory, decisionsDir, config }.
+// null) }; `paths` = { workItemDirectory, adrDir, config }; in a companion (`config.mode`), the documents
+// are not in the project: neither its folders nor the lack of commit of its own exempt or refuse anything.
 // Code and tests are to be removed by a commit; the other files become a follow-up of the report.
-export function spikeDeliveryProblems(delivery, { workItemDirectory, decisionsDir, config }) {
+export function spikeDeliveryProblems(delivery, { workItemDirectory, adrDir, config }) {
+  const companion = config.mode === 'companion'
   const { currentBranch, declaredBranch, otherDeclaring = [], files = [], base = null, atHead = false, error = null } = delivery
   const short = base ? base.slice(0, 7) : base
   const own = 'un SPIKE se clôt sur sa propre branche'
@@ -88,10 +90,12 @@ export function spikeDeliveryProblems(delivery, { workItemDirectory, decisionsDi
   if (error) {
     return [`Base du SPIKE inutilisable : ${error}`]
   }
-  if (atHead) {
+  // In a companion the documents live elsewhere: the project holds only code, the diff of the project may well be empty.
+  if (atHead && !companion) {
     return [`Le SPIKE n’a aucun commit propre depuis la base ${short} (HEAD y est) : ${own}, sinon son diff net est vide et ne prouve rien.`]
   }
-  const inside = (file) => [workItemDirectory, decisionsDir].some((folder) => file.startsWith(`${folder}/`))
+  // In a companion, no document of the work item is in the project: every file of its diff is judged.
+  const inside = (file) => !companion && [workItemDirectory, adrDir].some((folder) => file.startsWith(`${folder}/`))
   const outside = files.filter((file) => !inside(file))
   const nonCode = nonCodePaths(config)
   const ignoreCase = Boolean(config.ignoreCase)
@@ -114,7 +118,7 @@ function sliceCloseProblems(workItem) {
   if (model !== 'sliced') {
     return []
   }
-  if (slice !== 'chantier') {
+  if (slice !== WORK_ITEM_SLICE) {
     return [`${sliceLabel(slice, sliceCount)} en cours : la mener à terme et la faire valider (/atelier:review), jusqu’à la revue du chantier.`]
   }
   const problems = []
@@ -133,17 +137,19 @@ function sliceCloseProblems(workItem) {
 // checksFailure (first failing check as { check }, or null), index (see buildWorkItemIndex, or
 // null when the work item has no relation and is not an EPIC) }. A SPIKE without TDD (its code is never
 // merged, the work item and its documents are) and an EPIC without integration branch (no code) skip
-// everything related to the review; a SPIKE in TDD follows the whole process, review included (unless legacy, see isReviewExempt).
+// everything related to the review; a SPIKE in TDD follows the whole process, review included.
 // `uncommittedError` is the git error met while listing uncommitted files, if any.
 // `reviewUncommitted` is true when review.md has uncommitted changes; the points of `workItem.reviewText`
 // (working copy) must all be treated, a point postponed to a slice included.
 // `spikeDelivery` = { delivery, paths } (see spikeDeliveryProblems), only for a SPIKE.
 // `childReviews` (see childReviewProblems) only for an EPIC with an integration branch;
 // `defaultBranch` is the name of the default branch, or null when unknown.
-export function closeProblems({ workItem, reviewFacts, uncommittedCode, uncommittedError, reviewUncommitted = false, checksFailure, index = null, childReviews = [], defaultBranch = null, spikeDelivery = null }) {
+// `adrFacts` (see adrCloseProblems) adds the problems of the ADRs, for any type of work item; null skips them.
+export function closeProblems({ workItem, reviewFacts, uncommittedCode, uncommittedError, reviewUncommitted = false, checksFailure, index = null, childReviews = [], defaultBranch = null, spikeDelivery = null, adrFacts = null }) {
   if (specStatus(workItem?.spec) !== 'signed') {
     return [`La spec de ${workItem?.id ?? 'ce chantier'} n’est pas signée (statut : ${specStatus(workItem?.spec)}).`]
   }
+  const adrProblems = adrFacts ? adrCloseProblems(adrFacts) : []
   const sliceProblems = sliceCloseProblems(workItem)
   const exempt = isReviewExempt(workItem)
   const problems = exempt || sliceProblems.length ? sliceProblems : reviewProblems(reviewFacts)
@@ -178,6 +184,7 @@ export function closeProblems({ workItem, reviewFacts, uncommittedCode, uncommit
   if (checksFailure) {
     problems.push(`Le contrôle « ${checksFailure.check.name} » échoue (${checksFailure.check.command}).`)
   }
+  problems.push(...adrProblems)
   return problems
 }
 

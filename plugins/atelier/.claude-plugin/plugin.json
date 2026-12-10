@@ -1,6 +1,6 @@
 {
   "name": "atelier",
-  "version": "0.19.1",
+  "version": "0.29.0",
   "description": "Process IA artisanal : chantiers identifiés, spec signée avant le code, tests d'abord, revue indépendante et bilan versionné.",
   "author": {
     "name": "opack"
@@ -133,7 +133,7 @@
     "spec_critic_model": {
       "type": "string",
       "title": "Modèle de spec-critic",
-      "description": "Modèle du sous-agent spec-critic, relecture de spec (/atelier:sign). Un argument de la commande (ex. « opus ») l'emporte pour un appel. « recommandé (…) » suit la valeur recommandée par la version installée.",
+      "description": "Modèle du sous-agent spec-critic, relecture de spec (/atelier:sign) et d’un ADR proposé (/atelier:adr). Un argument de la commande (ex. « opus ») l'emporte pour un appel. « recommandé (…) » suit la valeur recommandée par la version installée.",
       "default": "recommandé (opus)",
       "options": [
         "recommandé (opus)",
@@ -146,7 +146,34 @@
     "spec_critic_effort": {
       "type": "string",
       "title": "Effort de spec-critic",
-      "description": "Effort du sous-agent spec-critic, relecture de spec (/atelier:sign). Un argument de la commande (ex. « high ») l'emporte pour un appel. « recommandé (…) » suit la valeur recommandée par la version installée.",
+      "description": "Effort du sous-agent spec-critic, relecture de spec (/atelier:sign) et d’un ADR proposé (/atelier:adr). Un argument de la commande (ex. « high ») l'emporte pour un appel. « recommandé (…) » suit la valeur recommandée par la version installée.",
+      "default": "recommandé (high)",
+      "options": [
+        "recommandé (high)",
+        "low",
+        "medium",
+        "high",
+        "xhigh",
+        "max"
+      ]
+    },
+    "test_reviewer_model": {
+      "type": "string",
+      "title": "Modèle de test-reviewer",
+      "description": "Modèle du sous-agent test-reviewer, relecture des tests avant leur gel (/atelier:write-tests). Réglable seulement par cette option : les arguments de /atelier:write-tests sont la raison d'une réouverture. « recommandé (…) » suit la valeur recommandée par la version installée.",
+      "default": "recommandé (opus)",
+      "options": [
+        "recommandé (opus)",
+        "sonnet",
+        "opus",
+        "haiku",
+        "fable"
+      ]
+    },
+    "test_reviewer_effort": {
+      "type": "string",
+      "title": "Effort de test-reviewer",
+      "description": "Effort du sous-agent test-reviewer, relecture des tests avant leur gel (/atelier:write-tests). Réglable seulement par cette option : les arguments de /atelier:write-tests sont la raison d'une réouverture. « recommandé (…) » suit la valeur recommandée par la version installée.",
       "default": "recommandé (high)",
       "options": [
         "recommandé (high)",

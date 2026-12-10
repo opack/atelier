@@ -169,7 +169,7 @@ describe('values written by check-plan', () => {
   })
 })
 
-describe('check-plan, complements', () => {
+describe('check-plan: what it does not write, what it reports, how it reads criteria, command line', () => {
   const values = (header, body = specBody) => checkPlanValues(workItemOf({ body, plan: goodPlan, ...header }))
   const amended = (entry) => `${specBody}\n## Amendements\n- ${entry}\n`
 

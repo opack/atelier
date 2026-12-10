@@ -18,6 +18,10 @@ claude plugin install atelier@atelier
 
 Puis, dans chaque projet, dans une session Claude Code : `/atelier:init`.
 
+## Dépôt compagnon
+
+Sur un dépôt où l'on ne peut pas ajouter de fichiers (mission chez un client), `/atelier:init` propose un **dépôt compagnon** : les chantiers, les décisions et la configuration d'atelier vivent dans un dépôt git à part, enregistré pour le dépôt du client, qui ne reçoit rien. Voir <https://opack.github.io/atelier/projet/compagnon>.
+
 ## Documentation
 
 La méthode, le cycle, les commandes, les hooks et la mise à jour sont sur le site : <https://opack.github.io/atelier/> (sources dans `site/`).
@@ -30,6 +34,7 @@ claude --plugin-dir <chemin>/atelier/plugins/atelier
 
 - `/reload-plugins` après chaque modification : cette version remplace, pour la session, le plugin installé du même nom.
 - Tests : `npm test`.
+- CI : `.github/workflows/tests.yml` lance `npm test` (Node 22 et 24, Linux et Windows) à chaque PR vers `main` ou `epic/**` et à chaque push sur `main` ; le job `tests` est obligatoire pour fusionner sur `main` (pas sur `epic/**`).
 - Validation : `claude plugin validate .` et `claude plugin validate ./plugins/atelier`.
 - Prévisualiser le site : `npm run dev` dans `site/`.
 - Avant chaque fusion sur `main` : `npm run version:patch` (ou `version:minor`). Claude Code ne récupère une nouvelle version que si son numéro change.

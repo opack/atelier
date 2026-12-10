@@ -3,6 +3,7 @@
 import { spawn } from 'node:child_process'
 import { shownVersions } from '../list-versions.mjs'
 import { explorerFor, locateError, openUsage, parseOpenArgument } from '../list-open.mjs'
+import { atelierRootOf } from '../common.mjs'
 import { findProjectRoot, requireConfig } from './common.mjs'
 import { currentBranch } from './identifiers.mjs'
 import { workItemIndex } from './relations.mjs'
@@ -20,7 +21,7 @@ function resolveDirectory(command, argumentList) {
   }
   const projectRoot = findProjectRoot()
   const config = requireConfig(projectRoot)
-  const branch = currentBranch(projectRoot)
+  const branch = currentBranch(atelierRootOf(projectRoot, config))
   const index = workItemIndex(projectRoot, config, branch)
   const entry = index.get(id)
   const directories = entry?.hereDirectories ?? []
@@ -41,7 +42,7 @@ const EXPLORER_WAIT_MS = 1500
 
 // Launches the explorer detached and resolves { error } when it cannot be launched,
 // { code } when it ended within the wait, or {} when still running (then released).
-function launch(command, path) {
+export function launch(command, path) {
   return new Promise((resolvePromise) => {
     const child = spawn(command, [path], { detached: true, stdio: 'ignore', shell: false })
     let timer = null

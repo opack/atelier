@@ -1,9 +1,9 @@
 // Relations read across branches (git cat-file) and shown by status and the session start hook.
 
-import { spawnSync } from 'node:child_process'
 import { existsSync, readFileSync, readdirSync } from 'node:fs'
 import { join, resolve } from 'node:path'
-import { parseCatFileBatch, parseFrontMatter, parseTreeEntries, shortRefName, FIXED_NAMES } from '../common.mjs'
+import { atelierRootOf, parseFrontMatter, parseTreeEntries, shortRefName, FIXED_NAMES } from '../common.mjs'
+import { VOCABULARY } from '../vocabulary.mjs'
 import { parseFollowUps } from '../follow-ups.mjs'
 import { versionFacts } from '../work-item-facts.mjs'
 import { workItemIdFromDirectoryName } from '../identifiers.mjs'
@@ -16,7 +16,7 @@ import {
   followUpReferencesOf,
   parseRelations,
 } from '../relations.mjs'
-import { gitOutput, gitRaw } from './common.mjs'
+import { catFileBatch, gitOutput, gitRaw } from './common.mjs'
 import { currentBranch } from './identifiers.mjs'
 
 // ---------- Work item index and relation summary ----------
@@ -25,7 +25,7 @@ import { currentBranch } from './identifiers.mjs'
 // data (spec header), facts (see versionFacts), path (absolute) }], sorted by directory name.
 // Directories without spec.md are ignored.
 function workItemsHere(projectRoot, config) {
-  const workItemsRoot = resolve(projectRoot, config.workItemsDir)
+  const workItemsRoot = resolve(atelierRootOf(projectRoot, config), config.workItemsDir)
   if (!existsSync(workItemsRoot)) {
     return []
   }
@@ -43,18 +43,6 @@ function workItemsHere(projectRoot, config) {
   })
 }
 
-// Objects requested through `git cat-file --batch` (requests on stdin, so no command line limit).
-function catFileBatch(projectRoot, requests) {
-  if (!requests.length) {
-    return []
-  }
-  const result = spawnSync('git', ['cat-file', '--batch'], { cwd: projectRoot, input: `${requests.join('\n')}\n`, maxBuffer: 256 * 1024 * 1024 })
-  if (result.status !== 0) {
-    throw new Error(result.error?.message || result.stderr?.toString().trim() || 'git cat-file')
-  }
-  return parseCatFileBatch(result.stdout)
-}
-
 // Every work item known in the current tree and in the other branches (local and remote), read
 // with a constant number of git calls whatever the number of branches: a repository check, the
 // refs (with the date of their last commit), the work items tree of each ref, then, for each
@@ -62,27 +50,40 @@ function catFileBatch(projectRoot, requests) {
 // and its plan. Only the facts of each
 // version are kept (header, slice count, files...), not the texts. A branch entry carries
 // `date` (unix time of the last commit) and `local` (a local branch, not a remote-tracking one).
-// `current` (the current branch) can be passed by a caller that already has it. Outside a git
-// repository there is no ref: only the current tree is indexed. Inside a repository the refs are
-// read even without a current branch (orphan branch before its first commit).
-export function workItemIndex(projectRoot, config, current = null) {
-  current ??= currentBranch(projectRoot)
-  const refsOutput = gitOutput(projectRoot, ['rev-parse', '--git-dir']) === null
+// `readWorkItemIndex` also gives the refs read; the committed tree of HEAD (version of the current
+// branch) comes in the same batches. `current` (the current branch) can be passed by a caller that
+// already has it. Outside a git repository there is no ref: only the current tree is indexed.
+// Inside a repository the refs are read even without a current branch (orphan branch before its
+// first commit).
+export function workItemIndex(codeRoot, config, current = null) {
+  return readWorkItemIndex(codeRoot, config, current).index
+}
+
+// { index, refs, fullRefs }: the index, the names of the refs it read (the current branch
+// excluded) and `fullRefs`, a Map name → full ref (refs/heads/… or refs/remotes/…, the local branch
+// first on a clash). `for-each-ref` sorts by ref name (refs/heads before refs/remotes), the order
+// `projectIndex` relies on to take the first version of a name.
+export function readWorkItemIndex(codeRoot, config, current = null) {
+  // The refs and trees are those of the repository holding the documents.
+  const atelierRoot = atelierRootOf(codeRoot, config)
+  current ??= currentBranch(atelierRoot)
+  const refsOutput = gitOutput(atelierRoot, ['rev-parse', '--git-dir']) === null
     ? ''
-    : gitRaw(projectRoot, ['for-each-ref', '--format=%(refname)%00%(symref)%00%(committerdate:unix)', 'refs/heads', 'refs/remotes'])
+    : gitRaw(atelierRoot, ['for-each-ref', '--format=%(refname)%00%(symref)%00%(committerdate:unix)', 'refs/heads', 'refs/remotes'])
   const refs = refsOutput
     .split('\n')
     .map((line) => line.split('\0'))
     .filter(([ref, symref]) => ref && !symref && (current === null || ref !== `refs/heads/${current}`))
     .map(([ref, , date]) => ({ ref, date: Number(date) || 0 }))
-  const workItemsTrees = catFileBatch(projectRoot, refs.map(({ ref }) => `${ref}:${config.workItemsDir}`))
+  const readHead = refsOutput !== '' && current !== null
+  const workItemsTrees = catFileBatch(atelierRoot, [...refs.map(({ ref }) => `${ref}:${config.workItemsDir}`), ...(readHead ? [`HEAD:${config.workItemsDir}`] : [])])
+  const treesOf = (tree, version) => (tree?.type === 'tree' ? workItemTreesOf(tree.content, tree.id.length / 2).map((entry) => ({ ...entry, ...version })) : [])
   const directories = refs.flatMap(({ ref, date }, index) => {
-    const tree = workItemsTrees[index]
-    const version = { branch: shortRefName(ref), date, local: ref.startsWith('refs/heads/') }
-    return tree?.type === 'tree' ? workItemTreesOf(tree.content, tree.id.length / 2).map((entry) => ({ ...entry, ...version })) : []
+    return treesOf(workItemsTrees[index], { branch: shortRefName(ref), date, local: ref.startsWith('refs/heads/') })
   })
-  const distinctTrees = [...new Set(directories.map((directory) => directory.tree))]
-  const objects = catFileBatch(projectRoot, distinctTrees.flatMap((tree) => [tree, `${tree}:${FIXED_NAMES.spec}`, `${tree}:${FIXED_NAMES.plan}`]))
+  const headDirectories = readHead ? treesOf(workItemsTrees[refs.length], {}) : []
+  const distinctTrees = [...new Set([...directories, ...headDirectories].map((directory) => directory.tree))]
+  const objects = catFileBatch(atelierRoot, distinctTrees.flatMap((tree) => [tree, `${tree}:${FIXED_NAMES.spec}`, `${tree}:${FIXED_NAMES.plan}`]))
   const facts = new Map(distinctTrees.map((tree, index) => {
     const [listing, spec, plan] = objects.slice(index * 3, index * 3 + 3)
     if (!spec) {
@@ -95,7 +96,16 @@ export function workItemIndex(projectRoot, config, current = null) {
   const branchHeaders = directories
     .filter((directory) => facts.get(directory.tree))
     .map(({ id, branch, date, local, directory, tree }) => ({ id, branch, date, local, directory, data: facts.get(tree).data, facts: facts.get(tree) }))
-  return buildWorkItemIndex(workItemsHere(projectRoot, config), branchHeaders)
+  const heads = headDirectories
+    .filter((directory) => facts.get(directory.tree))
+    .map(({ id, directory, tree }) => ({ id, directory, data: facts.get(tree).data, facts: facts.get(tree) }))
+  const fullRefs = new Map()
+  for (const { ref } of refs) {
+    if (!fullRefs.has(shortRefName(ref))) {
+      fullRefs.set(shortRefName(ref), ref)
+    }
+  }
+  return { index: buildWorkItemIndex(workItemsHere(codeRoot, config), branchHeaders, heads), refs: [...fullRefs.keys()], fullRefs }
 }
 
 // Follow-ups (F<n> ids) of the reports of the work items cited as <ID>/F<n> in rel_origin, read from
@@ -148,8 +158,18 @@ export function formatRelations(relations) {
     ['Parent', relations.parent.map(formatRelation)],
     ['Dépendances', relations.dependsOn.map(formatRelation)],
     ['Origine', relations.origin],
-    ['Remplace', relations.replaces],
+    // Same word as the ADR header field, shared on purpose until the relation labels move to VOCABULARY.
+    [VOCABULARY.adr.fields.supersedes, relations.replaces],
     ['Enfants', relations.children.map(formatRelation)],
   ]
   return lines.filter(([, values]) => values.length).map(([label, values]) => `${label} : ${values.join(', ')}`)
+}
+
+// One work item with several directories in the current tree is listed once; the warning names them.
+export function warnDuplicates(index) {
+  for (const { id, hereDirectories } of index.values()) {
+    if (hereDirectories.length > 1) {
+      console.error(`Attention : ${id} a plusieurs dossiers dans l’arbre courant (${hereDirectories.join(', ')}) ; un seul est listé.`)
+    }
+  }
 }

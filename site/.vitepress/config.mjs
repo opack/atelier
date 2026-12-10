@@ -42,6 +42,7 @@ export default defineConfig({
           { text: 'Pourquoi atelier ?', link: '/guide/pourquoi' },
           { text: 'Démarrage rapide', link: '/guide/demarrage-rapide' },
           { text: 'Vue d’ensemble du cycle', link: '/guide/vue-ensemble' },
+          { text: 'La commande réduite', link: '/guide/commande-reduite' },
         ],
       },
       {
@@ -51,6 +52,7 @@ export default defineConfig({
           { text: 'Le chantier', link: '/fondations/chantier' },
           { text: 'Types de chantier', link: '/fondations/types' },
           { text: 'La trace : dossier de chantier', link: '/fondations/trace' },
+          { text: 'La supervision', link: '/fondations/supervision' },
         ],
       },
       {
@@ -73,6 +75,7 @@ export default defineConfig({
         items: [
           { text: 'Projet prêt pour l’IA', link: '/projet/pret-pour-ia' },
           { text: 'Installer atelier', link: '/projet/installation' },
+          { text: 'Le dépôt compagnon', link: '/projet/compagnon' },
         ],
       },
       {

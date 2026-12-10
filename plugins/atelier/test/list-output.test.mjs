@@ -2,6 +2,7 @@ import assert from 'node:assert/strict'
 import { realpathSync } from 'node:fs'
 import { isAbsolute } from 'node:path'
 import { describe, it } from 'node:test'
+import { parseListArguments } from '../lib/list.mjs'
 import { atelierOk, atelierRun, workItemDirectoryOf, commitFiles, epicPlan, listed, listedIds, makeWorkItemsRepository } from './helpers.mjs'
 
 // `atelier list`: refused arguments, JSON output, empty list, directories without spec, and the
@@ -37,6 +38,33 @@ describe('atelier list: refused arguments', () => {
     assertRefused(['--status', 'signed,finished'], [/finished/, /draft/, /signed/, /done/, /abandoned/])
     assertRefused(['--type', 'BUG'], [/BUG/, /FEAT/, /FIX/, /REF/, /TEC/, /SPIKE/, /EPIC/])
     assertRefused(['--sort', 'date'], [/date/, /\bid\b/, /status/, /type/])
+  })
+})
+
+describe('parseListArguments: --ready', () => {
+  it('--ready seul ou avec --json est accepté ; sans --ready, ready est faux [FEAT-86 AC-13]', () => {
+    assert.equal(parseListArguments(['--ready']).ready, true)
+    const options = parseListArguments(['--ready', '--json'])
+    assert.equal(options.error, undefined)
+    assert.equal(options.ready, true)
+    assert.equal(options.json, true)
+    assert.equal(parseListArguments(['--json']).ready, false)
+  })
+
+  it('--ready avec un mot, --status, --type, --parent, --all ou --sort : refusé, le mot ou l’option nommé [FEAT-86 AC-13]', () => {
+    for (const [cliArguments, named] of [
+      [['--ready', 'page'], 'page'],
+      [['--ready', '--status', 'draft'], '--status'],
+      [['--type', 'FEAT', '--ready'], '--type'],
+      [['--ready', '--parent', 'EPIC-73'], '--parent'],
+      [['--ready', '--all'], '--all'],
+      [['--ready', '--sort', 'type'], '--sort'],
+    ]) {
+      const { error } = parseListArguments(cliArguments)
+      assert.ok(error, `${cliArguments.join(' ')} devrait être refusé`)
+      const message = error.split('\n')[0]
+      assert.ok(message.includes(named) && message.includes('--ready'), `${cliArguments.join(' ')} : ${message}`)
+    }
   })
 })
 

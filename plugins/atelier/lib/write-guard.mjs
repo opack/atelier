@@ -1,7 +1,10 @@
 // Write guard: which writes to the spec and the code the process allows at each phase.
 // Pure functions: no access to the disk, git or the environment.
 
-import { matchesAny, specStatus, FIXED_NAMES } from './common.mjs'
+import { isProtectedAdrPath } from './adr.mjs'
+import { isAbsolute, normalize } from 'node:path'
+import { matchesAny, nonCodePaths, specStatus, FIXED_NAMES } from './common.mjs'
+import { configFile } from './companion.mjs'
 import { INTEGRATION_FIELD } from './integration.mjs'
 import { noActiveWorkItemMessage } from './pointer.mjs'
 import { parseAmendments } from './spec.mjs'
@@ -12,7 +15,7 @@ import { VOCABULARY } from './vocabulary.mjs'
 
 // Spec header fields written only by the atelier command (sign, set-status, freeze-tests,
 // reopen-tests, set-reviewed, check-plan, set-tdd, use).
-export const COMMAND_SPEC_FIELDS = ['status', 'signed_by', 'signed_at', 'done_at', 'tests_commit', 'reviewed_commit', 'slice', 'slice_base', 'last_slice', 'slice_tdd', 'branch']
+export const COMMAND_SPEC_FIELDS = ['status', 'signed_by', 'signed_at', 'done_at', 'tests_commit', 'reviewed_commit', 'reviewed_companion_commit', 'slice', 'slice_base', 'last_slice', 'slice_tdd', 'branch']
 
 // Fields that cannot change through the edit tool once the spec is no longer a draft, besides
 // the command fields: `tdd` changes through `atelier set-tdd`; `id` and `type` are bound to the
@@ -82,32 +85,68 @@ function amendmentRefusal(referenceSpec, proposedSpec) {
   return null
 }
 
+// The refusal reason for a file that belongs to the atelier state; `path` is how the message names it.
+function stateFileReason(path) {
+  return `atelier : « ${path} » fait partie de l’état d’atelier ; seuls l’utilisateur et la commande atelier le modifient (débrayage : /atelier:off). Si un changement est nécessaire, demande-le à l’utilisateur.`
+}
+
+// Whether the file is one of the absolute `stateFiles` (the registry of the companions, as written and
+// canonical). `writtenPaths` are the file as written and canonical. Returns the refusal reason or null.
+export function stateFileRefusal({ writtenPaths = [], stateFiles = [], ignoreCase = false }) {
+  const normal = (path) => (ignoreCase ? normalize(path).toLowerCase() : normalize(path))
+  const states = new Set(stateFiles.filter((path) => isAbsolute(path)).map(normal))
+  const hit = writtenPaths.some((path) => isAbsolute(path) && states.has(normal(path)))
+  return hit ? stateFileReason(writtenPaths[0]) : null
+}
+
 // Decides whether the agent may write a file. Returns { allowed, reason }. The rules apply in order.
-// `context` = { relativePath (null outside the project), toolName, config, workItem, candidates, branch, bypass,
-// fileExists, existingSpec, proposedSpec, committedSpec, committedSpecError } where the specs are
-// the parsed spec file before and after the write, and in HEAD (see specWriteRefusal).
+// `context` = { relativePath (null outside the roots), root ('code' or 'atelier', the root of the file; 'code'
+// by default), toolName, config, workItem, candidates, branch, bypass, fileExists, existingSpec, proposedSpec,
+// committedSpec, committedSpecError, writtenPaths, stateFiles } where the specs are the parsed spec file before and after the write, and
+// in HEAD (see specWriteRefusal). With a companion (`config.mode` 'companion'), a file of the companion follows
+// the spec, state and sensitive rules and is otherwise free; a file of the project follows the sensitive
+// and test paths of the companion's configuration, with only the declared free paths (and the Claude local
+// settings) free, and the work item rules for the rest. With a companion, `stateFiles` (absolute paths of the
+// atelier state outside the roots, such as the registry of the companions, as written and canonical) and
+// `writtenPaths` (the written file, as written and canonical) refuse any write to such a state file.
 export function decideWrite(context) {
-  const { relativePath, toolName, config, workItem, candidates = [], branch, bypass, fileExists, existingSpec, proposedSpec, committedSpec, committedSpecError } = context
+  const { relativePath, root = 'code', toolName, config, workItem, candidates = [], branch, bypass, fileExists, existingSpec, proposedSpec, committedSpec, committedSpecError } = context
+  const stateRefusal = config.mode === 'companion' ? stateFileRefusal({ ...context, ignoreCase: config.ignoreCase }) : null
+  if (stateRefusal) {
+    return { allowed: false, reason: stateRefusal }
+  }
   if (relativePath === null) {
     return { allowed: true }
   }
+  const companionMode = config.mode === 'companion'
+  // How the messages cite the configuration: the companion's, absolute, with a companion.
+  const configName = companionMode && config.atelierRoot ? configFile(config.atelierRoot) : '.claude/atelier.json'
+  const inCompanion = companionMode && root === 'atelier'
   const matches = (patterns) => matchesAny(relativePath, patterns, config.ignoreCase)
   if (matches(config.sensitivePaths)) {
     return { allowed: false, reason: `atelier : « ${relativePath} » est un fichier sensible, jamais modifié par l’agent.` }
   }
-  if (matches(['.atelier/**']) || (fileExists && matches(['.claude/atelier.json']))) {
+  // The configuration of a companion exists by construction; in the project of a companion, it is never written.
+  const stateGuarded = inCompanion ? fileExists && matches(['.claude/atelier.json']) : matches(['.atelier/**']) || ((fileExists || companionMode) && matches(['.claude/atelier.json']))
+  if (stateGuarded) {
+    return { allowed: false, reason: stateFileReason(relativePath) }
+  }
+  if ((!companionMode || inCompanion) && isProtectedAdrPath(relativePath, config)) {
     return {
       allowed: false,
-      reason: `atelier : « ${relativePath} » fait partie de l’état d’atelier ; seuls l’utilisateur et la commande atelier le modifient (débrayage : /atelier:off). Si un changement est nécessaire, demande-le à l’utilisateur.`,
+      reason: `atelier : « ${relativePath} » est un ${VOCABULARY.adr.term} figé (accepté, remplacé ou rejeté) ; il ne s’écrit que par /atelier:${FIXED_NAMES.adr} (accepter, remplacer, rejeter). Pour le faire évoluer, crée un nouvel ${VOCABULARY.adr.term} (atelier ${FIXED_NAMES.adr} new <slug> <titre>) ; l’utilisateur l’accepte par /atelier:${FIXED_NAMES.adr}. Si l’${VOCABULARY.adr.term} visé est accepté (à la racine de ${config.adrDir}/), le nouveau le remplace avec « ${VOCABULARY.adr.fields.supersedes} : NNNN » ; s’il est rejeté ou déjà remplacé, le nouveau n’a pas de « ${VOCABULARY.adr.fields.supersedes} ».`,
     }
   }
-  if (matches([`${config.workItemsDir}/**`]) && matches([FIXED_NAMES.spec])) {
+  if ((!companionMode || inCompanion) && matches([`${config.workItemsDir}/**`]) && matches([FIXED_NAMES.spec])) {
     const refusal = specWriteRefusal(toolName, existingSpec, proposedSpec, committedSpec ?? null, committedSpecError ?? null)
     if (refusal) {
       return { allowed: false, reason: refusal }
     }
   }
-  if (matches(config.freePaths)) {
+  if (inCompanion) {
+    return { allowed: true }
+  }
+  if (matches(companionMode ? nonCodePaths(config) : config.freePaths)) {
     return { allowed: true }
   }
   if (bypass) {
@@ -135,7 +174,7 @@ export function decideWrite(context) {
   if ((workItem.spec.data.type ?? '').toUpperCase() === 'EPIC') {
     return {
       allowed: false,
-      reason: `atelier : ${workItem.id} est un EPIC : il n’implémente rien, il définit un cadre que d’autres chantiers concrétisent. Seuls les chemins libres (freePaths de .claude/atelier.json) s’écrivent ici ; pour coder, ouvre un chantier rattaché (rel_parent: ${workItem.id}) avec /atelier:new.`,
+      reason: `atelier : ${workItem.id} est un EPIC : il n’implémente rien, il définit un cadre que d’autres chantiers concrétisent. Seuls les chemins libres (freePaths de ${configName}) s’écrivent ici ; pour coder, ouvre un chantier rattaché (rel_parent: ${workItem.id}) avec /atelier:new.`,
     }
   }
   const isTestFile = matches(config.testPaths)
@@ -143,7 +182,7 @@ export function decideWrite(context) {
   if (phase === 'writing-tests' && !isTestFile) {
     return {
       allowed: false,
-      reason: `atelier : ${workItem.id} est en phase « tests d’abord » (TDD). N’écris aucune implémentation, même factice : seulement des fichiers de test. Lance les tests, vérifie qu’ils échouent, fais-les relire et commiter (/atelier:write-tests). Si ce fichier est un test, demande à l’utilisateur d’ajouter son motif à « testPaths » dans .claude/atelier.json.`,
+      reason: `atelier : ${workItem.id} est en phase « tests d’abord » (TDD). N’écris aucune implémentation, même factice : seulement des fichiers de test. Lance les tests, vérifie qu’ils échouent, fais-les relire et commiter (/atelier:write-tests). Si ce fichier est un test, demande à l’utilisateur d’ajouter son motif à « testPaths » dans ${configName}.`,
     }
   }
   if (phase === 'implementing' && isTestFile) {

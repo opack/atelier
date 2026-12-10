@@ -1,6 +1,7 @@
 import assert from 'node:assert/strict'
 import { describe, it } from 'node:test'
 import { bandFooter, bandLines } from '../lib/band.mjs'
+import { VOCABULARY } from '../lib/vocabulary.mjs'
 import { atelier, atSliceTwo, git, temporaryDirectory, commit, makeRepository } from './helpers.mjs'
 
 // A `atelier status --json` summary, as `commandStatus` builds it, with only what the band reads.
@@ -52,7 +53,7 @@ describe('band lines of atelier status', () => {
     const { directory } = atSliceTwo()
     const { lines } = JSON.parse(atelier(directory, 'status', '--band'))
     const status = JSON.parse(atelier(directory, 'status', '--json'))
-    assert.deepEqual(texts(lines[0]), ['atelier', 'FEAT-20 Essai FEAT-20', 'tranche 2/3', 'tests d’abord', 'feat/FEAT-20-x'])
+    assert.deepEqual(texts(lines[0]), ['atelier', 'FEAT-20 Essai FEAT-20', 'tranche 2/3', 'tests d’abord', 'supervision complète', 'feat/FEAT-20-x'])
     assert.equal(lines[1][0].text, status.nextStep.replace(/^Tranche 2\/3 : /, ''))
     assert.equal(lines[1][0].tone, 'dim')
   })
@@ -184,6 +185,34 @@ describe('band lines of atelier status', () => {
   })
 })
 
+describe('supervision segment of the band', () => {
+  const supervisionSegments = (workItem) => firstLine(summaryOf({ workItem })).filter((segment) => segment.text.startsWith('supervision'))
+
+  it('donne le niveau après la phase, avant les avertissements et la branche, en ton normal [FEAT-74 AC-5]', () => {
+    for (const level of ['full', 'light', 'minimal']) {
+      const line = firstLine(summaryOf({ bypass: { at: 'x', reason: 'y' }, workItem: { supervision: level, supervisionProblem: null } }))
+      assert.deepEqual(texts(line), ['atelier', 'FEAT-35 Lister les chantiers', 'tranche 2/5', 'tests d’abord', VOCABULARY.supervision?.[level], 'débrayage', 'feat/FEAT-35-lister'], level)
+      assert.equal(line[4].tone, 'normal', level)
+    }
+  })
+
+  it('dit « supervision invalide » en avertissement quand le niveau manque à cause d’un problème [FEAT-74 AC-2, AC-3]', () => {
+    assert.deepEqual(supervisionSegments({ supervision: null, supervisionProblem: 'problème' }), [{ text: VOCABULARY.supervision?.invalid, tone: 'warning' }])
+  })
+
+  it('garde le nom du niveau, en avertissement, quand seule la configuration a un problème [FEAT-74 AC-3]', () => {
+    assert.deepEqual(supervisionSegments({ supervision: 'minimal', supervisionProblem: 'problème' }), [{ text: VOCABULARY.supervision?.minimal, tone: 'warning' }])
+  })
+
+  it('n’affiche rien pour un EPIC, même avec un problème de configuration, ni pour un chantier sans spec [FEAT-74 AC-4, AC-5]', () => {
+    const epic = { type: 'EPIC', status: 'signed', testDrivenPhase: 'none', slice: null, sliceCount: null, supervision: null }
+    assert.deepEqual(supervisionSegments({ ...epic, supervisionProblem: null }), [])
+    assert.deepEqual(supervisionSegments({ ...epic, supervisionProblem: 'problème' }), [])
+    const withoutSpec = { title: null, type: null, status: null, testDrivenPhase: null, slice: null, sliceCount: null, sliceTdd: null, supervision: null, supervisionProblem: null }
+    assert.deepEqual(supervisionSegments(withoutSpec), [])
+  })
+})
+
 describe('footer of atelier status', () => {
   it('rend un séparateur, la ligne d’état puis la prochaine étape en bloc, chaque ton en Markdown [FEAT-65 AC-1]', () => {
     assert.equal(bandFooter(bandLines(summaryOf())), [
@@ -203,7 +232,7 @@ describe('footer of atelier status', () => {
     const { directory } = atSliceTwo()
     const { lines, footer } = JSON.parse(atelier(directory, 'status', '--band'))
     assert.equal(lines.length, 2)
-    assert.equal(footer, `\n\n---\n\n**atelier** · **FEAT-20 Essai FEAT-20** · tranche 2/3 · tests d’abord · feat/FEAT-20-x  \n*${lines[1][0].text}*`)
+    assert.equal(footer, `\n\n---\n\n**atelier** · **FEAT-20 Essai FEAT-20** · tranche 2/3 · tests d’abord · supervision complète · feat/FEAT-20-x  \n*${lines[1][0].text}*`)
   })
 
   it('sans chantier actif, reprend « aucun chantier actif » et la prochaine étape [FEAT-65 AC-2]', () => {

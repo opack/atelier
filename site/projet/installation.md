@@ -8,7 +8,7 @@ const { theme } = useData()
 
 ## Sur votre machine
 
-Prérequis : [Node.js](https://nodejs.org) 20 ou plus récent et [git](https://git-scm.com) 2.36 ou plus récent (voir [La version de git](../reference/limites#la-version-de-git)).
+Prérequis : [Node.js](https://nodejs.org) 22 ou plus récent et [git](https://git-scm.com) 2.36 ou plus récent (voir [La version de git](../reference/limites#la-version-de-git)).
 
 ```bash
 claude plugin marketplace add opack/atelier
@@ -20,7 +20,7 @@ claude plugin install atelier@atelier
 
 ## Sous Windows
 
-atelier fonctionne dans PowerShell, cmd et Git Bash. Il faut **Node.js 20 ou plus récent** dans le `PATH` (`node --version` pour vérifier).
+atelier fonctionne dans PowerShell, cmd et Git Bash. Il faut **Node.js 22 ou plus récent** dans le `PATH` (`node --version` pour vérifier).
 
 Le plugin fournit deux lanceurs pour sa commande `atelier` : `bin/atelier` (script Node, utilisé par Git Bash, Linux et macOS) et `bin/atelier.cmd` (utilisé par PowerShell et cmd). Avec une version d’atelier qui ne fournit pas encore `atelier.cmd`, PowerShell ouvre la fenêtre « Ouvrir avec… » au lieu d’exécuter la commande : mettez à jour le plugin (voir [Mettre à jour](#mettre-a-jour)).
 
@@ -48,12 +48,14 @@ Dans une session Claude Code ouverte sur le répertoire du projet (les commandes
 `init` fait l’état des lieux, puis, après votre accord :
 
 1. **Configure les contrôles** dans `.claude/atelier.json` à partir de vos scripts (types, lint, tests). Il vérifie que la commande de tests teste vraiment quelque chose. Ensuite, ce fichier est le vôtre : l’agent peut le créer, pas le modifier.
-2. **Crée** `docs/work-items/` et `docs/decisions/`.
+2. **Crée** `docs/work-items/` et `docs/adr/`.
 3. **Ajoute** `.atelier/` au `.gitignore` (fichier local du débrayage).
 4. **Ajoute** une section « Process » au `CLAUDE.md`.
 5. **Déclare le plugin** dans `.claude/settings.json` : toute personne qui ouvre le projet se voit proposer atelier (sauf en session cloud, voir plus haut).
 
 Si le projet a déjà des identifiants de chantier dans son historique, le compteur les continue.
+
+Sur un dépôt qui n’est pas le vôtre et où vous ne pouvez pas ajouter ces fichiers, `init` propose à la place un **dépôt compagnon** : voir [Le dépôt compagnon](./compagnon).
 
 ## Mettre à jour
 
@@ -90,6 +92,12 @@ Le bilan a deux sections, « Dette assumée » (rien à faire) et « Suites » (
 
 Pour suivre les suites d’un bilan déjà clos, répartissez son ancienne section entre les deux nouvelles, avec des identifiants `Fn`. C’est une exception datée au principe du bilan clos : consignez-la dans le journal de décisions du chantier qui fait la migration.
 
+## Mise à jour vers 0.29
+
+La supervision `light` est complète (voir [La supervision](../fondations/supervision)) : les corrections directes des revues et de l’overfit-checker se font sans question, et l’IA valide seule une revue de tranche ou le commit d’une tranche quand aucun point ne vous attend. Un chantier en cours en `light` (ou `minimal`, qui se conduit comme `light`) passe au nouveau comportement dès la mise à jour, sans transition : si vous voulez garder la main sur ses tranches restantes, passez-le en `full` par un [amendement](../cycle/amendement). À tous les niveaux, `full` compris : `/atelier:review` ne lance plus d’elle-même une troisième revue d’une même portée, `plan.md` est mis à jour à chaque écart, une entrée de `decisions.md` écrite sans votre accord porte le marqueur `(Claude)`, et chaque question présente des options, une recommandation et leur conséquence ([Ce qui vaut à tous les niveaux](../fondations/supervision#ce-qui-vaut-a-tous-les-niveaux)).
+
+`review.md` gagne une ligne `- Informations :` sous les tableaux de chaque revue ; les revues déjà consignées restent valides sans elle.
+
 ## Tester une version en cours
 
 ```bash
@@ -116,4 +124,4 @@ Cette version remplace, pour la session, le plugin installé du même nom.
 4. retirez la ligne `.atelier/` du `.gitignore`, et supprimez le dossier `.atelier/` ;
 5. désinstallez le plugin : `claude plugin uninstall atelier@atelier`.
 
-`docs/work-items/` et `docs/decisions/` restent : c’est l’historique du projet, de simples fichiers Markdown.
+`docs/work-items/` et `docs/adr/` restent : c’est l’historique du projet, de simples fichiers Markdown.

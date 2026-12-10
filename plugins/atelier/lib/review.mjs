@@ -4,7 +4,7 @@
 import { matchesAny, nonCodePaths, specStatus, DEFAULT_CONFIG, FIXED_NAMES } from './common.mjs'
 import { buildCommitSubject } from './conventions.mjs'
 import { parseReviewPoints, reviewPointProblems } from './review-points.mjs'
-import { planSlices, sliceState } from './slices.mjs'
+import { planSlices, sliceState, WORK_ITEM_SLICE } from './slices.mjs'
 import { declaredSliceTdd, testDrivenPhase } from './tdd.mjs'
 
 // ---------- Review ----------
@@ -19,9 +19,10 @@ export function reviewCodeFiles(files, config) {
 
 // Why the review recorded in the spec no longer covers the work item, as a list (empty when it is
 // current). `facts` = { reviewedCommit, gitError, found, isAncestor, codeFilesSince,
-// amendmentsChanged }, read from git by the command.
+// amendmentsChanged, specCommit (commit the spec is compared with; companion commit in companion mode) },
+// read from git by the command.
 export function reviewProblems(facts) {
-  const { reviewedCommit, gitError, found, isAncestor, codeFilesSince = [], amendmentsChanged } = facts
+  const { reviewedCommit, gitError, found, isAncestor, codeFilesSince = [], amendmentsChanged, specCommit } = facts
   if (!reviewedCommit) {
     return ['Aucune revue enregistrée (reviewed_commit absent).']
   }
@@ -40,7 +41,7 @@ export function reviewProblems(facts) {
     problems.push(`Revue obsolète : du code a été commité depuis le commit revu ${commit} (${codeFilesSince.join(', ')}).`)
   }
   if (amendmentsChanged) {
-    problems.push(`Revue obsolète : la spec a été amendée depuis le commit revu ${commit}.`)
+    problems.push(`Revue obsolète : la spec a été amendée depuis le commit revu ${(specCommit || reviewedCommit).slice(0, 7)}.`)
   }
   return problems
 }
@@ -94,15 +95,19 @@ export function setReviewedRefusal({ workItem, uncommittedCode, specUncommitted,
 // What `atelier set-reviewed` writes at `head` (full hash), and what it says. A validated slice
 // review moves to the next slice, or to the review of the whole work item after the last one;
 // the review of the whole work item, or of a work item with a single slice, records
-// `reviewed_commit`. The commit subject it suggests follows `commitFormat` (valid template, or null).
-export function setReviewedUpdate(workItem, head, commitFormat = DEFAULT_CONFIG.commitFormat) {
+// `reviewed_commit`. The commit subject it suggests follows `commitFormat` (valid template, or null); in a companion, `atelier commit-docs` is suggested instead.
+export function setReviewedUpdate(workItem, head, commitFormat = DEFAULT_CONFIG.commitFormat, companion = false) {
   const { model, slice, sliceCount } = sliceState(workItem)
   const commitHint = (label) => {
     const description = `review ${label}`.trimEnd()
+    // In a companion, the CLI builds the subject itself, whatever the commitFormat of the client.
+    if (companion) {
+      return `Commite la spec et ${FIXED_NAMES.review} : atelier commit-docs ${workItem.id} '${description}' <chemin de la spec> <chemin de ${FIXED_NAMES.review}>`
+    }
     const built = buildCommitSubject(commitFormat, { prefix: FIXED_NAMES.commitPrefix, scope: FIXED_NAMES.commitScope, id: workItem.id, description })
     return `Commite la spec et ${FIXED_NAMES.review} : ${built.value ?? description}`
   }
-  if (model === 'sliced' && slice !== 'chantier') {
+  if (model === 'sliced' && slice !== WORK_ITEM_SLICE) {
     if (slice < sliceCount) {
       // The TDD declared by the plan for the next slice applies; undeclared, the work item's.
       const sliceTdd = planSlices(workItem.plan).find((entry) => entry.number === slice + 1)?.tdd ?? ''
@@ -115,13 +120,13 @@ export function setReviewedUpdate(workItem, head, commitFormat = DEFAULT_CONFIG.
       }
     }
     return {
-      values: { slice: 'chantier', last_slice: String(slice), slice_base: head, slice_tdd: '' },
+      values: { slice: WORK_ITEM_SLICE, last_slice: String(slice), slice_base: head, slice_tdd: '' },
       message: `Tranche ${slice} validée, c’était la dernière. Revue du chantier : faire relire l’ensemble : /atelier:review. ${commitHint(slice)}`,
     }
   }
   const firstOfCycle = model === 'single' && !String(workItem.spec.data.slice ?? '').trim()
   return {
     values: { reviewed_commit: head, ...(firstOfCycle ? { slice: '1' } : {}) },
-    message: `Revue enregistrée au commit ${head}. ${commitHint(slice === 'chantier' ? 'chantier' : '').trimEnd()}`,
+    message: `Revue enregistrée au commit ${head}. ${commitHint(slice === WORK_ITEM_SLICE ? WORK_ITEM_SLICE : '').trimEnd()}`,
   }
 }

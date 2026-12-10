@@ -4,7 +4,7 @@
 import { existsSync, readFileSync, writeFileSync } from 'node:fs'
 import { join } from 'node:path'
 import { isatty } from 'node:tty'
-import { FIXED_NAMES, toProjectRelativePath } from '../common.mjs'
+import { atelierRootOf, FIXED_NAMES, toProjectRelativePath } from '../common.mjs'
 import { citersOf, closeFollowUp, closeRefusal, followUpJson, followUpLines, openFollowUps, parseFollowUps } from '../follow-ups.mjs'
 import { followUpCiters, followUpReference, statusHere } from '../relations.mjs'
 import { VOCABULARY } from '../vocabulary.mjs'
@@ -81,11 +81,14 @@ export function commandCloseFollowUp(argumentList) {
   }
   const projectRoot = findProjectRoot()
   const config = requireConfig(projectRoot)
-  const branch = currentBranch(projectRoot)
+  // The branch, the default branch and the working tree are those of the repository holding the documents.
+  const atelierRoot = atelierRootOf(projectRoot, config)
+  const branch = currentBranch(atelierRoot)
   if (!branch || branch === 'HEAD') {
     refuse(`${name} : aucune branche courante (HEAD détachée) : crée d’abord une branche, puis ferme la suite.`)
   }
-  if (branch === defaultBranchOf(projectRoot)) {
+  // A companion has a single branch, the default one, which is where its commits go: only a project refuses it.
+  if (config.mode !== 'companion' && branch === defaultBranchOf(atelierRoot)) {
     refuse(`${name} : la branche courante est la branche par défaut (${branch}) : crée d’abord une branche, puis ferme la suite.`)
   }
   const index = workItemIndex(projectRoot, config)
@@ -97,11 +100,12 @@ export function commandCloseFollowUp(argumentList) {
     refuse(`${name} : le chantier ${originId} n’est pas done dans l’arbre courant (statut ${statusHere(origin) ?? 'absent'}) : sa suite ne peut pas être fermée ici.`)
   }
   const reportPath = join(origin.herePath, FIXED_NAMES.report)
-  const relativePath = toProjectRelativePath(projectRoot, reportPath)
+  // Shown relative to the project when inside it, else (companion) as the full path, which `atelier commit-docs` takes.
+  const relativePath = toProjectRelativePath(projectRoot, reportPath) ?? reportPath.replaceAll('\\', '/')
   if (!existsSync(reportPath)) {
     refuse(`${name} : bilan ${relativePath} absent.`)
   }
-  if (uncommittedFiles(projectRoot).some((file) => samePath(config, file, relativePath))) {
+  if (uncommittedFiles(atelierRoot).some((file) => samePath(config, file, toProjectRelativePath(atelierRoot, reportPath)))) {
     refuse(`${name} : le bilan ${relativePath} a des modifications non commitées : commite-les ou annule-les d’abord.`)
   }
   const reportText = readFileSync(reportPath, 'utf8')

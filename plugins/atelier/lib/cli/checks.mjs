@@ -1,18 +1,42 @@
 // Checks run by the checks command, the closing check and the stop hook, cached per working tree.
 
 import { execFileSync, spawnSync } from 'node:child_process'
-import { existsSync, mkdirSync, readFileSync, writeFileSync } from 'node:fs'
+import { existsSync, readFileSync, writeFileSync } from 'node:fs'
 import { join } from 'node:path'
-import { checksGreenOn, withGreen } from '../checks.mjs'
-import { findProjectRoot, requireConfig } from './common.mjs'
+import { checksGreenOn, checksPlan, withGreen } from '../checks.mjs'
+import { ensureAtelierDirectory } from './companion.mjs'
+import { findProjectRoot, gitPaths, requireConfig } from './common.mjs'
 
 // ---------- Running the checks ----------
 
-// Runs the configured checks. Returns the first failure, or null when everything passes.
-export function runChecks(projectRoot, config) {
-  for (const check of config.checks) {
-    const result = spawnSync(check.command, {
+// Code and other paths that differ between a recorded tree and the current one (renames reported
+// as a deletion and an addition), or null when git cannot say (unknown or pruned tree, no repository).
+export function changedPathsBetween(projectRoot, base, tree) {
+  try {
+    return gitPaths(projectRoot, ['diff', '--name-only', '--no-renames', '-z', base, tree])
+  } catch {
+    return null
+  }
+}
+
+// Runs the checks of `plan` (see checksPlan) in order and stops at the first failure, which is
+// returned (`command` is the command actually run); null when everything passes. A reduced entry
+// reads the changed files from `.atelier/changed-files`, named by ATELIER_CHANGED_FILES: the names
+// never go through the shell.
+export function runChecks(projectRoot, config, plan, changed) {
+  // The list is only for reduced entries: every other entry runs without ATELIER_CHANGED_FILES,
+  // even when the parent process had it.
+  const { ATELIER_CHANGED_FILES: _inherited, ...baseEnv } = process.env
+  let listPath = null
+  if (changed && plan.some((entry) => entry.level === 'reduced')) {
+    listPath = join(projectRoot, '.atelier', 'changed-files')
+    writeFileSync(listPath, changed.map((file) => `${file}\n`).join(''), 'utf8')
+  }
+  for (const entry of plan) {
+    const env = entry.level === 'reduced' && listPath ? { ...baseEnv, ATELIER_CHANGED_FILES: listPath } : baseEnv
+    const result = spawnSync(entry.command, {
       cwd: projectRoot,
+      env,
       shell: true,
       encoding: 'utf8',
       timeout: config.checkTimeoutSeconds * 1000,
@@ -20,7 +44,7 @@ export function runChecks(projectRoot, config) {
     })
     if (result.status !== 0) {
       const output = `${result.stdout ?? ''}\n${result.stderr ?? ''}`.trim().split('\n').slice(-60).join('\n')
-      return { check, output: result.error ? `${result.error.message}\n${output}` : output }
+      return { check: entry.check, command: entry.command, output: result.error ? `${result.error.message}\n${output}` : output }
     }
   }
   return null
@@ -32,15 +56,15 @@ export function runChecksOnce(projectRoot, config, { force = false } = {}) {
   if (config.checks.length === 0) {
     return { failure: null, reused: false }
   }
-  const tree = currentTreeId(projectRoot)
+  const tree = currentTreeId(projectRoot, config)
   const state = tree === null ? {} : cachedGateState(projectRoot)
   if (!force && checksGreenOn(state, tree)) {
     return { failure: null, reused: true }
   }
-  const failure = runChecks(projectRoot, config)
+  const failure = runChecks(projectRoot, config, checksPlan(config, null), null)
   if (!failure && tree !== null) {
     try {
-      writeFileSync(gateStatePath(projectRoot), JSON.stringify(withGreen(cachedGateState(projectRoot), tree), null, 2))
+      writeFileSync(gateStatePath(projectRoot), JSON.stringify(withGreen(cachedGateState(projectRoot), tree, 'full'), null, 2))
     } catch {
       // The pass is only a cache: failing to record it means running the checks again next time.
     }
@@ -86,9 +110,9 @@ function cachedGateState(projectRoot) {
 }
 
 // Id of the working tree, or null when git cannot compute it (no repository, `.atelier` unusable).
-function currentTreeId(projectRoot) {
+function currentTreeId(projectRoot, config) {
   try {
-    mkdirSync(join(projectRoot, '.atelier'), { recursive: true })
+    ensureAtelierDirectory(projectRoot, config)
     return workingTreeId(projectRoot)
   } catch {
     return null
@@ -97,8 +121,9 @@ function currentTreeId(projectRoot) {
 
 // Identifies the content of the working tree (tracked and untracked files, `.atelier/` excluded),
 // through a separate index kept in `.atelier/` so that the real index is never touched.
-export function workingTreeId(projectRoot) {
-  const env = { ...process.env, GIT_INDEX_FILE: join(projectRoot, '.atelier', 'gate-index') }
+// `indexFile` is the separate index (default: in `.atelier/` of `projectRoot`).
+export function workingTreeId(projectRoot, indexFile = join(projectRoot, '.atelier', 'gate-index')) {
+  const env = { ...process.env, GIT_INDEX_FILE: indexFile }
   // No exclude pathspec: git rejects it when `.atelier/` is ignored, as /atelier:init does.
   // When it is not ignored, `add` stages the gate's own index, which changes under git's feet:
   // `--force` lets `rm` drop it anyway (without it, rm fails and no tree id can be computed).

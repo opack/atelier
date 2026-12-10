@@ -6,6 +6,9 @@ import { criterionIds, listedCriteria } from './criteria.mjs'
 import { ENTRY_START, parseAmendments } from './spec.mjs'
 import { VOCABULARY } from './vocabulary.mjs'
 
+// The `slice` value of the review of the whole work item.
+export const WORK_ITEM_SLICE = VOCABULARY.review.workItemScope
+
 // ---------- Slices ----------
 
 const SLICES_HEADING = new RegExp(`^##\\s+${escapeRegExp(VOCABULARY.slices)}\\s*$`)
@@ -136,13 +139,12 @@ export function planSliceCount(planText) {
   return planSlices(planText).reduce((count, slice) => Math.max(count, slice.number), 0)
 }
 
-// A work item may carry `facts` ({ sliceCount, reopened, refreezing }, see versionFacts in
-// work-item-facts.mjs) in place of the texts of its plan and spec. Only sliceState (sliceCount, reopened)
+// A work item may carry `facts` ({ sliceCount, refreezing }, see versionFacts in
+// work-item-facts.mjs) in place of the texts of its plan and spec. Only sliceState (sliceCount)
 // and testDrivenPhase (refreezing) read them; the other rules still need the texts.
 // Where the work item stands in its slices. `model`:
 // 'none'   : SPIKE without TDD, outside the slice cycle;
-// 'legacy' : signed before slices existed (no `slice`, but a freeze, a review or a reopening);
-// 'single' : a single slice (no plan, or a plan with at most one slice): today's cycle;
+// 'single' : a single slice (no plan, or a plan with at most one slice; a work item without `slice` is in slice 1);
 // 'sliced' : several slices; `slice` is the current one (a number, or `'chantier'` for the
 //            review of the whole work item) and `sliceCount` the number of slices of the plan.
 // `slice` and `sliceCount` are null unless the model is 'sliced'.
@@ -153,12 +155,7 @@ export function sliceState(workItem) {
     return flat('none')
   }
   const written = String(data.slice ?? '').trim()
-  if (!written) {
-    if (data.tests_commit || data.reviewed_commit || (workItem?.facts?.reopened ?? hasReopeningEntry(workItem))) {
-      return flat('legacy')
-    }
-  }
-  const slice = written === 'chantier' ? 'chantier' : Number(written || 1)
+  const slice = written === WORK_ITEM_SLICE ? WORK_ITEM_SLICE : Number(written || 1)
   const sliceCount = workItem?.facts?.sliceCount ?? planSliceCount(workItem?.plan)
   if (sliceCount <= 1 && slice === 1) {
     return flat('single')
@@ -177,9 +174,31 @@ export function sliceLabel(slice, sliceCount) {
 // count either, they are committed and frozen before the implementation. A sibling folder sharing
 // the prefix of the work item's folder is not part of it.
 export function deliveredFiles(files, { workItemFolder, testDriven, config }) {
-  const excluded = [`${workItemFolder}/**`, '.atelier/**']
+  // No folder of the work item in the code repository (companion mode): only `.atelier/` is excluded.
+  const excluded = workItemFolder === null ? ['.atelier/**'] : [`${workItemFolder}/**`, '.atelier/**']
   return [...new Set(files.filter((file) => (
     !matchesAny(file, excluded, config.ignoreCase)
     && !(testDriven && matchesAny(file, config.testPaths, config.ignoreCase))
   )))]
+}
+
+// ---------- Resumed slice ----------
+
+const AMENDMENT_ENTRIES = VOCABULARY.amendmentEntries
+// Entries that do not make a slice resumed: a refreeze, and a reopening marked as decided by the AI.
+const UNATTENDED_ENTRY = new RegExp(
+  `^(${escapeRegExp(AMENDMENT_ENTRIES.refrozen)} : |${escapeRegExp(AMENDMENT_ENTRIES.reopened)} \\(${escapeRegExp(AMENDMENT_ENTRIES.leftFreeze)} : [^)]*\\) \\(${escapeRegExp(AMENDMENT_ENTRIES.aiMarker)}\\) : )`,
+)
+
+// Whether the slice in progress is resumed (FEAT-77): the spec received, since the start of the
+// slice, an amendment entry decided by the user (amendment, TDD, unmarked reopening). `startSpecText`
+// is the spec at the start of the slice ('' when it did not exist there), null when the start cannot
+// be read: resumed, so that the user validates. Entries only append (write guard): earlier entries
+// that changed, or an unreadable amendments section, also count as resumed.
+export function sliceResumed(startSpecText, specText) {
+  if (startSpecText === null) return true
+  const [before, now] = [parseAmendments(startSpecText), parseAmendments(specText)]
+  if (now.sectionCount > 1 || before.sectionCount > 1) return true
+  if (before.entries.some((entry, index) => entry !== now.entries[index])) return true
+  return now.entries.slice(before.entries.length).some((entry) => !UNATTENDED_ENTRY.test(entry.replace(ENTRY_START, '')))
 }

@@ -1,0 +1,132 @@
+import { spawnSync } from 'node:child_process'
+import { existsSync, mkdirSync, readFileSync, writeFileSync } from 'node:fs'
+import { join } from 'node:path'
+import { atelierBin, commit, runCli, git, temporaryDirectory, writeWorkItem } from './helpers.mjs'
+import { resolve } from 'node:path'
+import { copyOfTemplate } from './helpers-templates.mjs'
+
+// Utilities of the companion tests (FEAT-52): a registry kept under a temporary
+// `CLAUDE_CONFIG_DIR`, never the real one of the machine, and client repositories without atelier.
+
+// Git identity and configuration for the commands that commit, without the machine's own.
+export const GIT_ENV = {
+  GIT_AUTHOR_NAME: 'Test', GIT_AUTHOR_EMAIL: 'test@example.com',
+  GIT_COMMITTER_NAME: 'Test', GIT_COMMITTER_EMAIL: 'test@example.com',
+  GIT_CONFIG_COUNT: '3',
+  GIT_CONFIG_KEY_0: 'commit.gpgsign', GIT_CONFIG_VALUE_0: 'false',
+  GIT_CONFIG_KEY_1: 'user.name', GIT_CONFIG_VALUE_1: 'Test',
+  GIT_CONFIG_KEY_2: 'user.email', GIT_CONFIG_VALUE_2: 'test@example.com',
+}
+
+// A temporary Claude configuration directory, to pass as `CLAUDE_CONFIG_DIR`.
+function configDirectory() {
+  return temporaryDirectory('atelier-config-')
+}
+
+function registryPathOf(configDir) {
+  return join(configDir, 'atelier', 'companions.json')
+}
+
+// The registry written under `configDir`, parsed; `null` when there is none.
+function readRegistry(configDir) {
+  const file = registryPathOf(configDir)
+  return existsSync(file) ? JSON.parse(readFileSync(file, 'utf8')) : null
+}
+
+function registryText(configDir) {
+  const file = registryPathOf(configDir)
+  return existsSync(file) ? readFileSync(file, 'utf8') : null
+}
+
+// Writes `content` (an object, or raw text) as the registry under `configDir`.
+function writeRegistry(configDir, content) {
+  mkdirSync(join(configDir, 'atelier'), { recursive: true })
+  writeFileSync(registryPathOf(configDir), typeof content === 'string' ? content : JSON.stringify(content, null, 2))
+}
+
+// A client repository: no `.claude/atelier.json`, one commit, and the given remotes ({ name: url }).
+function clientRepository(remotes = {}) {
+  const directory = temporaryDirectory('atelier-client-')
+  copyOfTemplate('client', (templateDirectory) => {
+    git(templateDirectory, 'init', '-q', '-b', 'main')
+    writeFileSync(join(templateDirectory, 'README.md'), '# Client\n')
+    git(templateDirectory, 'add', '.')
+    commit(templateDirectory, 'chore: init')
+  }, directory)
+  for (const [name, url] of Object.entries(remotes)) git(directory, 'remote', 'add', name, url)
+  return directory
+}
+
+// An empty directory meant to become a companion.
+function companionDirectory() {
+  return temporaryDirectory('atelier-companion-')
+}
+
+// Runs the CLI in `directory` with `env` added to the environment (`CLAUDE_CONFIG_DIR` most often);
+// a key set to `undefined` is removed from the environment.
+function atelierWithEnv(directory, env, ...cliArguments) {
+  return runCli(directory, cliArguments, env)
+}
+
+// `atelier companion register <companion>` in `directory`, with the registry under `configDir`.
+function register(directory, configDir, companion) {
+  return atelierWithEnv(directory, { CLAUDE_CONFIG_DIR: configDir }, 'companion', 'register', companion)
+}
+
+export {
+  configDirectory, registryPathOf, readRegistry, registryText, writeRegistry,
+  clientRepository, companionDirectory, atelierWithEnv, register,
+}
+
+// ---------- Slice 2: two roots ----------
+
+// A usable companion: a git repository with `.claude/atelier.json` (`config` added to
+// { workItemsDir: 'docs/work-items' }) and the signed work items `ids`, committed on main.
+export function companionRepository(ids = ['FEAT-1', 'FEAT-2'], config = {}) {
+  const directory = companionDirectory()
+  git(directory, 'init', '-q', '-b', 'main')
+  mkdirSync(join(directory, '.claude'))
+  writeFileSync(join(directory, '.claude', 'atelier.json'), JSON.stringify({ workItemsDir: 'docs/work-items', ...config }))
+  for (const id of ids) writeWorkItem(directory, { id, tdd: 'yes' })
+  git(directory, 'add', '.')
+  commit(directory, `docs(work-items): [${ids[0] ?? 'FEAT-1'}] spec`)
+  return directory
+}
+
+// A client repository holding decoys that must never count as work items: a `docs/work-items/FEAT-9-x`
+// folder, a `[FEAT-9]` commit and a `feat/FEAT-12-x` branch.
+export function clientWithDecoys(remotes = { origin: 'https://github.com/client/app.git' }) {
+  const directory = clientRepository(remotes)
+  writeWorkItem(directory, { id: 'FEAT-9' })
+  git(directory, 'add', '.')
+  commit(directory, 'fix: [FEAT-9] leurre du client')
+  git(directory, 'branch', 'feat/FEAT-12-x')
+  return directory
+}
+
+// `atelier <cliArguments>` in `directory` with the registry under `configDir`.
+export function inClient(directory, configDir, ...cliArguments) {
+  return atelierWithEnv(directory, { CLAUDE_CONFIG_DIR: configDir }, ...cliArguments)
+}
+
+// `atelier status --json` in `directory` with the registry under `configDir`, parsed (exit code checked).
+export function statusOf(directory, configDir) {
+  const run = inClient(directory, configDir, 'status', '--json')
+  if (run.status !== 0) throw new Error(`status --json : code ${run.status}\n${run.output}`)
+  return JSON.parse(run.stdout)
+}
+
+// A hook of the CLI (`hook-guard`, `hook-gate`, `hook-session-start`) run in `directory` with the
+// registry under `configDir` and `input` as its standard input.
+export function hookIn(directory, configDir, hook, input = { cwd: directory }) {
+  const env = { ...process.env, CLAUDE_PROJECT_DIR: directory, CLAUDE_CONFIG_DIR: configDir }
+  const result = spawnSync(process.execPath, [atelierBin, hook], { cwd: directory, encoding: 'utf8', env, input: JSON.stringify(input) })
+  return { status: result.status, stdout: result.stdout ?? '', stderr: result.stderr ?? '' }
+}
+
+// ---------- Slice 4: the working copy ----------
+
+// The exclude file of git shared by the working copies of `directory` (`git rev-parse --git-path info/exclude`).
+export function excludeFileOf(directory) {
+  return resolve(directory, git(directory, 'rev-parse', '--git-path', 'info/exclude').trim())
+}

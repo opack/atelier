@@ -5,7 +5,7 @@ import { git, commit, makeRepository, completeBodies, writeWorkItem, atelierOk, 
 
 describe('numbering the review points', () => {
   const noFiles = { reviewText: null, spec: null, decisions: null }
-  const allOnes = { RB: 1, RD: 1, SB: 1, SD: 1, OB: 1, OD: 1 }
+  const allOnes = { RB: 1, RD: 1, SB: 1, SD: 1, OB: 1, OD: 1, AB: 1, AD: 1 }
 
   it('le prochain numéro suit le plus grand de chaque série, toutes sections confondues [TEC-15 AC-1]', () => {
     const reviewText = reviewTextOf([
@@ -49,7 +49,7 @@ describe('numbering the review points', () => {
     const spec = '---\nid: TEC-30\n---\n\n# TEC-30\n\nAmendement : SD2 retenu, OD3 écarté. Mot collé : XSB9.\n'
     const decisions = '# Décisions\n\n- OB1 accepté.\n- OD5 reporté.\n- SD1 écarté.\n'
     const { next } = nextReviewIds({ reviewText: null, spec, decisions })
-    assert.deepEqual(next, { RB: 1, RD: 1, SB: 1, SD: 3, OB: 2, OD: 6 })
+    assert.deepEqual(next, { RB: 1, RD: 1, SB: 1, SD: 3, OB: 2, OD: 6, AB: 1, AD: 1 })
   })
 
   it('les points ouverts sont ceux dont la dernière occurrence n’a pas de traitement, avec leur intitulé et leur section [TEC-15 AC-10]', () => {
@@ -77,9 +77,31 @@ describe('numbering the review points', () => {
     })
     git(directory, 'add', '-A')
     commit(directory, 'docs(work-items): [TEC-30] spec')
-    assert.deepEqual(JSON.parse(atelierOk(directory, 'review-ids', '--json')), {
-      next: { RB: 3, RD: 2, SB: 1, SD: 3, OB: 2, OD: 1 },
-      open: [{ id: 'RB2', title: 'Deux', section: 'Revue : tranche 2 : 2026-11-22' }],
+    const { next, open } = JSON.parse(atelierOk(directory, 'review-ids', '--json'))
+    assert.deepEqual(next, { RB: 3, RD: 2, SB: 1, SD: 3, OB: 2, OD: 1, AB: 1, AD: 1 })
+    assert.deepEqual(open, [{ id: 'RB2', title: 'Deux', section: 'Revue : tranche 2 : 2026-11-22' }])
+  })
+
+  it('AB et AD suivent le plus grand numéro cité dans spec.md et decisions.md, comme SB et SD [FEAT-53 AC-14]', () => {
+    const spec = '---\nid: FEAT-60\n---\n\n# FEAT-60\n\nAmendement : AD4 de la relecture de l’ADR 0014 retenu. Mot collé : XAB9.\n'
+    const decisions = '# Décisions\n\n## 2026-12-03 : ADR 0014 acceptée par Opack\n- AB2 corrigé, AD1 écarté.\n- SD2 écarté.\n'
+    const { next, open } = nextReviewIds({ reviewText: null, spec, decisions })
+    assert.deepEqual(next, { RB: 1, RD: 1, SB: 1, SD: 3, OB: 1, OD: 1, AB: 3, AD: 5 })
+    assert.deepEqual(open, [])
+  })
+
+  it('atelier review-ids --json donne AB et AD à la suite des numéros du chantier [FEAT-53 AC-14]', () => {
+    const directory = makeRepository('main')
+    git(directory, 'switch', '-q', '-c', 'tec/TEC-30-x')
+    writeWorkItem(directory, {
+      id: 'TEC-30',
+      body: `${completeBodies.TEC}\n## Amendements\n- 2026-12-03 : précisé (AD3 de la relecture de l’ADR 0014)\n`,
+      files: { 'decisions.md': '# Décisions\n\n## 2026-12-03 : ADR 0014 acceptée par Opack\n- AB1 corrigé : deux options écartées ajoutées.\n' },
     })
+    git(directory, 'add', '-A')
+    commit(directory, 'docs(work-items): [TEC-30] spec')
+    const { next } = JSON.parse(atelierOk(directory, 'review-ids', '--json'))
+    assert.equal(next.AB, 2)
+    assert.equal(next.AD, 4)
   })
 })
