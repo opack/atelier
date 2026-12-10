@@ -10,7 +10,7 @@ created_at: 2026-12-08
 signed_by:
 signed_at:
 rel_parent: EPIC-61
-rel_origin: TEC-51/F3
+rel_origin: TEC-51/F3, TEC-96/F2
 ---
 
 # TEC-102 Préalables refusés par les commandes
