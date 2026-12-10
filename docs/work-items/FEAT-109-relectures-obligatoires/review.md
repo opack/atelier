@@ -60,3 +60,25 @@ Idées du relecteur (sans traitement) : updateSpec relance un git ; message « d
 - Bilan de la revue : RD4 vérifié corrigé, aucun point.
 
 Idée du relecteur (sans traitement) : le commentaire de recordReviewRefusal pourrait préciser « un seul fichier » pour adrExists.
+
+## Revue 1 : tranche 2 : 2026-12-10
+- Commit revu : 3b989b9
+- Base : 07d5743 (slice_base ; diff propre à la tranche en premier parent : 564217c, 3b989b9, la fusion c131dd0 sans conflit)
+
+### Bloquant
+| Point | Fichier | Traitement |
+|---|---|---|
+| Aucun | | |
+
+### À discuter
+| Point | Fichier | Traitement |
+|---|---|---|
+| RD5. Fixtures de prochaine étape non migrées pour la tranche 9 (AC-18) : une tranche TDD implémentée sans trace de surapprentissage y va en revue | plugins/atelier/test/next-step-command.test.mjs:50 | corrigé (27dd4dd) : `overfit_checked_at` ajouté aux fixtures, assertions inchangées |
+| RD6. Test pur de `setReviewedRefusal` non migré pour les tranches 5 et 6 (cas « propre » sans section de revue ni trace) | plugins/atelier/test/review.test.mjs:54 | corrigé (27dd4dd) : section « chantier » et trace de surapprentissage ajoutées au cas propre |
+| RD7. Fixture d'une tranche sans TDD portant `tests_reviewed_at` (état impossible) qui masquerait un mauvais ordre des refus du gel en tranche 4 | plugins/atelier/test/tdd-slice.test.mjs:171 | corrigé (27dd4dd, 650bffb) : trace retirée ; decisions.md impose le refus « sans TDD » avant la garde de trace en tranche 4 |
+| RD8. Parcours compagnon `review 2` tributaire de la tranche 1 et de la date du jour | plugins/atelier/test/companion-flow.test.mjs:144 | corrigé (650bffb) : limite documentée, la tranche 4 rouvrira ce test |
+| RD9. `writeReviewIn` refait `writeReview` | plugins/atelier/test/review-companion.test.mjs:19 | corrigé (27dd4dd) : `writeReviewIn` supprimé, `writeReview` avec le commit du projet |
+
+- Bilan de la revue : aucun bloquant ; noms, nombre de tests et assertions inchangés (comparaison mécanique des 21 fichiers) ; cinq points à discuter traités avec l'accord de Didier.
+
+Idées du relecteur (sans traitement) : l'alias `reviewedAdrRepository as adrRepository` masque une fixture relue ; `tracedSlice` pose aussi les traces en portée « chantier ».
