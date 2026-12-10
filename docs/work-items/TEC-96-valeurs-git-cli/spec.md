@@ -13,7 +13,7 @@ rel_origin: TEC-95/F1, TEC-95/F2, TEC-95/F4
 rel_depends_on: TEC-95
 supervision: full
 slice_tdd: yes
-tests_commit: 995cc33
+tests_commit: 
 slice: 5
 slice_base: ca095e29821047d6b3e64a75f3c9b4082846b992
 ---
@@ -107,3 +107,4 @@ Format : - AC-1 : Étant donné …, quand …, alors … -->
 - 2026-12-10 : tests regelés : 1e3c512
 - 2026-12-10 : tests rouverts (gel quitté : e01bc3d) : fixture ajout/suppression lue comme renommage par git (accord Didier), tests d'OD28, OD29 et OD30
 - 2026-12-10 : tests regelés : 995cc33
+- 2026-12-10 : tests rouverts (gel quitté : 995cc33) : RD33 (revue 1 de la tranche 5) : uncommittedCode de repo-state doit suivre la règle de set-reviewed (.claude/** compte comme code), sauf settings.local.json en compagnon
