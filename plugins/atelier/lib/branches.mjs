@@ -117,7 +117,7 @@ export function deletionTargets(judgments, names) {
   if (names.length === 0) return { targets: judgments.filter(({ verdict }) => verdict === 'deletable'), refused: [] }
   const targets = []
   const refused = []
-  for (const name of names) {
+  for (const name of new Set(names)) {
     const judgment = judgments.find((candidate) => candidate.name === name)
     if (!judgment) refused.push({ name, reason: 'unknown', text: 'branche inexistante' })
     else if (judgment.verdict === 'kept') refused.push({ name, reason: judgment.reason, text: judgment.text })
@@ -207,12 +207,44 @@ export function branchesResult({ referenceBranch = null, remote = null, prunable
   return { schemaVersion: BRANCHES_SCHEMA_VERSION, referenceBranch, remote, prunableWorktrees, branches, unavailable }
 }
 
-export const UNAVAILABLE_TEXTS = {
-  'no-reference': 'La branche de référence est introuvable (ni origin/HEAD, ni origin/main, ni origin/master, ni main, ni master) : les branches ne peuvent pas être jugées.',
-  companion: 'Le projet est suivi par un dépôt compagnon : le commit qui clôt un chantier y vit, sans base commune avec les branches du projet, donc les branches ne peuvent pas être jugées.',
+// Explanation of an unavailable command; `candidateNames`: the names tried for the reference branch.
+export function unavailableText(reason, candidateNames) {
+  if (reason === 'no-reference') {
+    return `La branche de référence est introuvable (ni ${candidateNames.join(', ni ')}) : les branches ne peuvent pas être jugées.`
+  }
+  return 'Le projet est suivi par un dépôt compagnon : le commit qui clôt un chantier y vit, sans base commune avec les branches du projet, donc les branches ne peuvent pas être jugées.'
 }
 
-const VERDICT_LABELS = { deletable: 'supprimable', manual: 'à supprimer à la main', kept: 'gardée' }
+const VERDICT_LABELS = { deletable: 'supprimable', manual: 'supprimable à la main', kept: 'gardée' }
+
+// ---------- Deletion (`atelier branches --delete`) ----------
+
+// `git branch` flag of a deletion: `-d` (git checks the merge itself) for a branch without work item
+// whose last commit is in the reference branch, `-D` for the others (delivered, or deletable by hand).
+export const deletionFlag = (judgment) => (judgment.reason === 'no-work-item-contained' ? '-d' : '-D')
+
+// First line of the error printed by git, without its `error: ` prefix.
+export const gitErrorLine = (stderr) => (stderr ?? '').split(/\r?\n/)[0].replace(/^error: /, '').trim()
+
+// Result of `--delete`: the entries of `result` with `deleted` and `error`, and `refused`.
+// outcomes: Map name → { deleted, error }.
+export function deletionResult(result, outcomes, refused) {
+  const branches = result.branches.map((branch) => ({ ...branch, ...(outcomes.get(branch.name) ?? { deleted: false, error: null }) }))
+  return { ...result, branches, refused }
+}
+
+// Text output of `--delete`: one line per deleted branch, per branch git refused, per refused name.
+export function formatDeletion(result) {
+  const lines = []
+  for (const { name, deleted, error } of result.branches) {
+    if (deleted) lines.push(`supprimée : ${name}`)
+    else if (error) lines.push(`non supprimée : ${name} : ${error}`)
+  }
+  for (const { name, text } of result.refused) lines.push(`refusée : ${name} : ${text}`)
+  if (result.refused.length > 0) lines.push("Rien n'a été supprimé.")
+  if (result.refused.length === 0 && lines.length === 0) lines.push('Aucune branche supprimable.')
+  return lines.join('\n')
+}
 
 function upstreamNote(upstream) {
   if (!upstream) return ''

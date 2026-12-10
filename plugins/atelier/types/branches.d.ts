@@ -58,6 +58,10 @@ export interface BranchEntry {
   text: string;
   /** Null when the branch has no upstream configured. */
   upstream: BranchUpstream | null;
+  /** With `--delete` only: the local branch was deleted. */
+  deleted?: boolean;
+  /** With `--delete` only: git's error when it refused the deletion, null otherwise. */
+  error?: string | null;
 }
 
 export interface BranchesUnavailable {
@@ -66,7 +70,10 @@ export interface BranchesUnavailable {
   text: string;
 }
 
-/** Output of `atelier branches --json`; exit code 1 when `unavailable` is set. */
+/**
+ * Output of `atelier branches --json`; exit code 1 when `unavailable` is set, or with `--delete`
+ * when a name is refused or a deletion fails.
+ */
 export interface BranchesResult {
   schemaVersion: 1;
   /** Null only when unavailable. */
@@ -78,4 +85,6 @@ export interface BranchesResult {
   /** Sorted by verdict (deletable, manual, kept), then by name; empty when unavailable. */
   branches: BranchEntry[];
   unavailable: BranchesUnavailable | null;
+  /** Always present with `--delete` (empty when nothing is refused), absent without it. When non-empty, nothing is deleted and the exit code is 1. */
+  refused?: BranchRefusal[];
 }

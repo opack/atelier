@@ -2,23 +2,28 @@
 // items of its tree, worktrees, containment, remote branches, merge commit and content); the rules are
 // in ../branches.mjs.
 
+import { spawnSync } from 'node:child_process'
 import { atelierRootOf, shortRefName } from '../common.mjs'
 import {
-  UNAVAILABLE_TEXTS,
   branchEntries,
   branchInputs,
   branchesResult,
+  deletionFlag,
+  deletionResult,
+  deletionTargets,
   formatBranches,
+  formatDeletion,
+  gitErrorLine,
   needsDelivery,
   parseLocalBranches,
   parseWorktrees,
   referenceStatus,
   remoteOfReference,
+  unavailableText,
 } from '../branches.mjs'
 import { projectIndex } from '../relations.mjs'
 import { findProjectRoot, gitObjectExists, gitRaw, requireConfig } from './common.mjs'
-import { defaultBranchOf } from './integration.mjs'
-import { currentBranch, referenceBranchRef } from './identifiers.mjs'
+import { BASE_REF_CANDIDATE_NAMES, currentBranch, defaultBaseRef, defaultBranchName, referenceBranchRef } from './identifiers.mjs'
 import { contentDeliveries, mergeCommits } from './merge-commit.mjs'
 import { readWorkItemIndex } from './relations.mjs'
 
@@ -36,7 +41,7 @@ function parseArguments(argumentList) {
 }
 
 function unavailable(options, reason) {
-  const text = UNAVAILABLE_TEXTS[reason]
+  const text = unavailableText(reason, BASE_REF_CANDIDATE_NAMES)
   if (options.json) {
     console.log(JSON.stringify(branchesResult({ unavailable: { reason, text } }), null, 2))
   } else {
@@ -49,7 +54,7 @@ function unavailable(options, reason) {
 // of branches: the work item index (constant), the local branches, the worktrees, the branches contained
 // in the reference, the remotes and the existence of the reference as a remote ref, then the merge
 // commits and the content comparisons (see merge-commit.mjs), only for the branches that need them.
-function readResult(projectRoot, config, reference, current) {
+function readResult(projectRoot, config, reference, defaultBranch, current) {
   const { index } = readWorkItemIndex(projectRoot, config, current)
   const referenceItems = [...projectIndex(index, { ref: reference, currentBranch: current }).values()]
     .filter((entry) => entry.here)
@@ -59,7 +64,7 @@ function readResult(projectRoot, config, reference, current) {
   const contained = gitRaw(projectRoot, ['for-each-ref', `--merged=${reference}`, '--format=%(refname)', 'refs/heads']).split('\n').filter(Boolean).map(shortRefName)
   const remotes = gitRaw(projectRoot, ['remote']).split('\n').filter(Boolean)
   const remote = remoteOfReference(reference, remotes, gitObjectExists(projectRoot, `refs/remotes/${reference}^{commit}`))
-  const context = { reference, defaultBranch: defaultBranchOf(projectRoot), currentBranch: current }
+  const context = { reference, defaultBranch, currentBranch: current }
   const inputs = branchInputs({ locals, worktrees, referenceItems, contained })
   const judged = inputs.filter((input) => needsDelivery(input, context))
   const commits = mergeCommits(projectRoot, config, reference, [...new Set(judged.map(({ candidates }) => candidates[0]))])
@@ -83,7 +88,8 @@ export function commandBranches(argumentList) {
   if (config.mode === 'companion') {
     unavailable(options, 'companion')
   }
-  const reference = referenceBranchRef(projectRoot)
+  const base = defaultBaseRef(projectRoot)
+  const reference = base ? referenceBranchRef(projectRoot, base) : null
   if (!reference) {
     unavailable(options, 'no-reference')
   }
@@ -92,10 +98,29 @@ export function commandBranches(argumentList) {
     console.error('Branche courante sans commit : fais un premier commit avant de lancer cette commande.')
     process.exit(1)
   }
+  const result = readResult(projectRoot, config, reference, defaultBranchName(projectRoot, base), current)
   if (options.delete) {
-    console.error('--delete n’est pas encore disponible.')
-    process.exit(1)
+    deleteBranches(projectRoot, result, options)
+    return
   }
-  const result = readResult(projectRoot, config, reference, current)
   console.log(options.json ? JSON.stringify(result, null, 2) : formatBranches(result))
+}
+
+// Deletes the branches judged deletable (or the named ones: deletable, or deletable by hand), judged
+// just now. A refused name stops everything (exit 1); a deletion that git refuses is reported for
+// its branch and does not stop the others (exit 1 at the end).
+function deleteBranches(projectRoot, result, options) {
+  const { targets, refused } = deletionTargets(result.branches, options.names)
+  const outcomes = new Map()
+  if (refused.length === 0) {
+    for (const judgment of targets) {
+      const run = spawnSync('git', ['branch', deletionFlag(judgment), '--', judgment.name], { cwd: projectRoot, encoding: 'utf8' })
+      outcomes.set(judgment.name, run.status === 0
+        ? { deleted: true, error: null }
+        : { deleted: false, error: gitErrorLine(run.stderr) || `git a échoué (code ${run.status})` })
+    }
+  }
+  const final = deletionResult(result, outcomes, refused)
+  console.log(options.json ? JSON.stringify(final, null, 2) : formatDeletion(final))
+  if (refused.length > 0 || [...outcomes.values()].some(({ deleted }) => !deleted)) process.exit(1)
 }
