@@ -1,5 +1,6 @@
-// `atelier epic-lot`: writes the « Chantier » column of the « Lots » table of an EPIC plan, in the
-// current tree: puts a child in a lot, or adds a lot for it. Nothing is written when it refuses.
+// `atelier epic-lot`: lists the lots of the parent EPIC of a child (text or `--json`), or writes the
+// « Chantier » column of the « Lots » table of its plan, in the current tree: puts the child in a lot,
+// or adds a lot for it. Nothing is written when it refuses.
 
 import { readFileSync, writeFileSync } from 'node:fs'
 import { join } from 'node:path'
@@ -33,8 +34,8 @@ function objectiveProblem(objective) {
   return null
 }
 
-// The child, its parent EPIC and the plan of the EPIC, or a refusal (exit 1). `writing` only
-// words the refusal about an EPIC absent from the tree.
+// The child, its parent EPIC and the plan of the EPIC, or a refusal (exit 1). `writing` words the
+// refusals about a closed EPIC and an EPIC absent from the tree.
 // `planAction(childId)` ends the message about a plan with problems.
 function resolveEpicPlan(cliId, writing, planAction) {
   const projectRoot = findProjectRoot()
