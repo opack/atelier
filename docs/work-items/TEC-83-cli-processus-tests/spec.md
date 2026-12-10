@@ -2,7 +2,7 @@
 id: TEC-83
 type: TEC
 title: CLI dans le processus des tests
-status: signed
+status: done
 tdd: yes                # yes | no : décision humaine, obligatoire avant signature
 branch: tec/TEC-83-cli-processus-tests
 created_at: 2026-12-06
@@ -17,6 +17,7 @@ slice: chantier
 slice_base: 0d5f0df290162817e06e59aa77b6249841326f80
 last_slice: 3
 reviewed_commit: d87d106615afcb9f2c75a8c12803f59073c996a2
+done_at: 2026-12-10
 ---
 
 # TEC-83 CLI dans le processus des tests

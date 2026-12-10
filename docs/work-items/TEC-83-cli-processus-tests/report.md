@@ -74,6 +74,6 @@ Revues : tranche 1 en 3 revues (`f9fccd5`, `02362ce`, `3296b13`), tranche 2 en 2
 | RD15. AC-5 non prouvé | corrigé (PR #82, CI verte) |
 | RD16. En-tête de `checks-reduced.test.mjs` | corrigé (56f346a) |
 
-- Verdict :
-- Validé par :
-- Date :
+- Verdict : accepté
+- Validé par : Didier
+- Date : 2026-12-10
