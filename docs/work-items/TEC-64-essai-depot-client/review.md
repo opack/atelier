@@ -118,3 +118,24 @@ Idées du reviewer, retenues par Didier et faites en 17d252b : « un chantier sa
 - Bilan de la revue : RD8 réglé ; aucun point nouveau.
 
 Idée du reviewer (non retenue comme point) : site/cycle/tests.md:48 dit « sans le modèle », alors que la page Référence > Templates et les skills disent « template ».
+
+## Revue 1 : tranche 3 : 2026-12-10
+- Commit revu : 88ded27
+- Base : 17d252b
+
+### Bloquant
+| Point | Fichier | Traitement |
+|---|---|---|
+| Aucun | | |
+
+### À discuter
+| Point | Fichier | Traitement |
+|---|---|---|
+| RD9. L'ADR 0037 ne réénonce pas toute la règle de l'ADR 0011 (compatibilité sans cas réel, critère du cas réel) | adr/0037-rupture-de-format-detectee-et-annoncee.md:7 | corrigé (9e60d24) |
+| RD10. « Signaler un ancien format » sans mécanisme : validation stricte ou détection de l'ancienne forme | adr/0037-rupture-de-format-detectee-et-annoncee.md:16 | corrigé (9e60d24) |
+| RD11. Liste fermée des formats persistants, sans noms ni emplacements de fichiers | adr/0037-rupture-de-format-detectee-et-annoncee.md:15 | corrigé (9e60d24) |
+| RD12. Écarts du code actuel avec l'ADR 0037 tracés nulle part | decisions.md:61 | corrigé (9e60d24) |
+
+- Bilan de la revue : quatre points à discuter, tous corrigés selon l'arbitrage de Didier (validation stricte retenue pour RD10, règles d'usage hypothétique gardées pour RD9, suite Fn annoncée pour RD12).
+
+Idées du reviewer, intégrées en 9e60d24 : « doit être documentée » pour la version des outils ; section « Mise à jour vers X.Y » du site comme lieu de l'annonce ; réécrire un fichier en relançant la commande qui l'écrit n'est pas une migration.
