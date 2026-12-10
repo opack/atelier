@@ -2,7 +2,7 @@
 id: FEAT-77
 type: FEAT
 title: Supervision light
-status: signed
+status: done
 tdd: yes
 supervision: light   # full | light | minimal : vide = défaut du projet (full), fixé à la signature
 branch: feat/FEAT-77-supervision-light
@@ -18,6 +18,7 @@ slice: chantier
 slice_base: 85bb4222426c8b628303b120879daa9b025256c0
 last_slice: 5
 reviewed_commit: aff8958fad8b83883e21fa679fcf0943035fbab8
+done_at: 2026-12-10
 ---
 
 # FEAT-77 Supervision light

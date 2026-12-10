@@ -86,6 +86,6 @@ Revues : tranche 1 (2 revues), tranche 2 (2), tranche 3 (2), tranche 4 (2), tran
 
 Points de surapprentissage du chantier : OB1, OD1 (tranche 1, tests 8dbd1c8), OD3 exception acceptée, OD4 corrigé ; OD6 à OD9 (revue du chantier) corrigés (14428bd, tests 56d4c39 et 7999259).
 
-- Verdict :
-- Validé par :
-- Date :
+- Verdict : accepté
+- Validé par : Didier
+- Date : 2026-12-10
