@@ -10,3 +10,12 @@ Une entrée écrite par l'IA sans accord de l'utilisateur, à tout niveau de sup
 - Écarté : la Remote Control (l'utilisateur ne veut pas faire tourner son poste) ; le retrait de la clé à l'installation comme seule solution (bricolage hors dépôt).
 - Conséquence : deux plugins, `atelier` et `atelier-band`.
 - Portée : projet, ADR 0038
+
+## 2026-12-10 : la garde et le contrôle de fin de tour dans les fils de Projet font l'objet d'un chantier à part
+- Contexte : sans la clé `modules`, les skills se chargent dans les fils de Projet, mais aucun hook ne s'y exécute (garde d'écriture, contrôle de fin de tour, démarrage) ; la supervision light et l'autopilote en dépendent.
+- Écarté : le traiter dans FEAT-110, qui deviendrait bien plus gros (contrôles à porter par la CLI et les skills).
+- Conséquence : FEAT-110 documente seulement la limite (AC-10) ; un chantier à ouvrir la traite.
+
+## 2026-12-10 : relecture de la spec intégrée telle que proposée
+- Contexte : relecture avant signature (2 bloquants, 10 points à discuter, 4 sur l'ADR 0038), validée par Didier, qui suit les recommandations.
+- Conséquence : `.claude/settings.json` de ce dépôt active `atelier-band` ; `/atelier:init` ne le déclare pas.
