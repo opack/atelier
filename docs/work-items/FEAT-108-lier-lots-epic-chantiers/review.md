@@ -94,3 +94,20 @@ Traitement d'un point, la cellule commence par l'un de ces mots-clés : corrigé
 
 - Bilan de la revue : aucun bloquant ; RD8 corrigé (accord de Didier).
 - Idées (sans traitement) : un enfant déjà inscrit qui déclare ensuite `rel_replaces: X` (X dans la même cellule) ne retire pas X à la relance ; commentaire de `lotOf` sans `row` ; `shownVersions` calculé deux fois ; ligne de `--add` non indentée sous un tableau indenté ; tests purs de `withWorkItemInLot` et `withAddedLot` absents (esprit d'OD11).
+
+## Revue 2 : tranche 2 : 2026-12-10
+- Commit revu : 7a1bf68
+- Base : cd5423a (slice_base)
+- Corrections depuis la revue 1 : 28a1412
+
+### Bloquant
+| Point | Fichier | Traitement |
+|---|---|---|
+| Aucun | | |
+
+### À discuter
+| Point | Fichier | Traitement |
+|---|---|---|
+| RD9. L'identifiant remplacé est recalculé dans `lib/cli` en relisant le plan écrit | `plugins/atelier/lib/cli/epic-lots.mjs:112` | corrigé (814146f) : fonction pure `replacedIn` partagée par `withWorkItemInLot` et la CLI, sans test (tests figés) |
+
+- Bilan de la revue : RD8 vérifié corrigé ; aucun bloquant ; RD9 corrigé (accord de Didier).
