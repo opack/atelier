@@ -165,7 +165,10 @@ export function reviewValidation({ workItem, supervision, supervisionProblem, re
   if (supervisionProblem && !supervision) {
     return none(`niveau de supervision invalide : ${supervisionProblem}`)
   }
-  const problemSuffix = supervisionProblem ? ` (configuration invalide, niveau de la spec conservé : ${supervisionProblem})` : ''
+  // A stale recorded review: the code since the reviewed commit was read by nobody, whatever the
+  // number of reviews already recorded for the scope (RD36).
+  const staleSuffix = data.reviewed_commit ? ` ; revue enregistrée devenue obsolète : le code depuis ${String(data.reviewed_commit).slice(0, 7)} n’est pas relu, relancer une revue` : ''
+  const problemSuffix = `${staleSuffix}${supervisionProblem ? ` (configuration invalide, niveau de la spec conservé : ${supervisionProblem})` : ''}`
   const scope = currentScope(workItem)
   const parsed = parseReviewPoints(workItem.reviewText ?? '')
   const reviewCount = parsed.sections.filter((section) => {
