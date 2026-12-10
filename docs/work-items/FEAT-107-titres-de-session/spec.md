@@ -11,7 +11,7 @@ created_at: 2026-12-09
 signed_by: Opack
 signed_at: 2026-12-09
 slice_tdd: yes
-tests_commit: 
+tests_commit: a1c47ab
 slice: 3
 slice_base: c2daab1dc9a9a6d94a057605950a254c7bd2e61d
 ---
@@ -162,3 +162,4 @@ Questions si manquant : qui peut lire / écrire quoi, et où l'autorisation est-
 - 2026-12-10 : le nom d'une personne réelle retiré du contexte, de la description, des questions ouvertes et d'AC-17, qui nomme désormais le format par défaut en clair ; demande du mainteneur, aucune donnée personnelle dans le dépôt. Critères inchangés sur le fond.
 - 2026-12-10 : traces des décisions de Didier rétablies (contexte, hors périmètre, questions ouvertes), retirées à tort par l'amendement précédent : ce sont des signatures, à conserver ; seul le format par défaut (§2, AC-17) reste décrit sans nom. Demande de Didier.
 - 2026-12-10 : tests rouverts (gel quitté : c2daab1dc9a9a6d94a057605950a254c7bd2e61d) : FEAT-44 AC-8 fige le contenu de hooks.json : la tranche 3 y ajoute l'entrée UserPromptSubmit du titre
+- 2026-12-10 : tests regelés : a1c47ab
