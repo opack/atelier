@@ -231,7 +231,7 @@ Une valeur inconnue est ignorée avec un avertissement : atelier retombe sur la 
 
 Quand vous menez plusieurs chantiers en parallèle, les titres que Claude Code donne seul aux conversations (« Fix tests », « Review slice ») ne disent ni le chantier ni où il en est. L’option `session_title_format` fait calculer par atelier le titre de la conversation à partir de l’état du chantier actif, avant chaque prompt. Sans chantier actif, le titre n’est pas touché.
 
-C’est une **option du plugin**, de type chaîne, réglée par `/plugin configure atelier` (ou `/config`) : elle vaut pour tous vos projets, et ne passe pas par `.claude/atelier.json`, car c’est une préférence personnelle. Sa valeur par défaut est :
+C’est une **option du plugin**, de type chaîne, réglée par `/plugin configure atelier` (ou `/config`) : elle vaut pour tous vos projets, et ne passe pas par `.claude/atelier.json`, car c’est une préférence personnelle. Sans `/plugin` (script d’installation d’une session cloud, Orca), réglez-la par l’extrait `pluginConfigs` de [Statut en fin de réponse](#statut-en-fin-de-reponse), avec la clé `session_title_format`, par exemple `"session_title_format": "off"`. Sa valeur par défaut est :
 
 ```
 {?[E{epic}{? L{lot}}] }{id} {progress} · {title}
@@ -296,7 +296,7 @@ Dans le deuxième exemple, le groupe `{? L{lot}}` a disparu parce que `{lot}` es
 
 ### Essayer un format
 
-`atelier title` affiche le titre calculé pour le chantier actif avec le format de l’option, ou avec celui que vous lui passez en argument, qui l’emporte pour un appel (mettez-le entre guillemets) : `atelier title '{id} · {step}'`. Il n’affiche rien (code de sortie 0) sans chantier actif, avec plusieurs chantiers candidats, ou quand le format est `off` ou vide. Un format invalide fait sortir la commande en erreur, en nommant le placeholder ou la position fautive, même sans chantier actif.
+`atelier title` affiche le titre calculé pour le chantier actif avec le format de l’option, ou avec celui que vous lui passez en argument, qui l’emporte pour un appel (mettez-le entre guillemets) : `atelier title '{id} · {step}'`. Il n’affiche rien (code de sortie 0) sans chantier actif, avec plusieurs chantiers candidats, ou quand le format est `off` ou un argument vide (une option vide vaut la valeur par défaut). Un format invalide fait sortir la commande en erreur, en nommant le placeholder ou la position fautive, même sans chantier actif.
 
 L’option n’est visible que des hooks : Claude Code ne la transmet pas aux commandes qu’il lance par l’outil Bash. Une skill qui appelle `atelier title` doit donc passer le format en argument (`'${user_config.session_title_format}'`, remplacé par Claude Code dans le contenu de la skill) ; lancé à la main dans un terminal, `atelier title` sans argument prend la valeur par défaut.
 
@@ -306,7 +306,7 @@ Un hook s’exécute avant chaque prompt (`UserPromptSubmit`) et demande à Clau
 
 - Au premier prompt où un chantier est actif, atelier écrit son titre, même si Claude Code avait déjà nommé la conversation tout seul.
 - Ensuite, il ne réécrit que si le titre courant est vide ou est encore le dernier titre qu’il a écrit : un titre que vous donnez à la main par `/rename` après cette première prise en main n’est plus remplacé.
-- Un format invalide laisse le titre inchangé et affiche un message, une seule fois tant que le format reste invalide ; le message revient si le format, redevenu valide, est de nouveau invalide.
+- Un format invalide laisse le titre inchangé et affiche un message, une fois par conversation où un chantier est actif, tant que le format reste invalide ; le message revient si le format, redevenu valide, est de nouveau invalide.
 - Une erreur inattendue ne bloque jamais le prompt.
 
 atelier garde, dans `.atelier/session-titles.json`, le dernier titre écrit pour chacune des 50 sessions les plus récentes.
@@ -328,7 +328,7 @@ Local, non versionné (ajouté au `.gitignore` par `/atelier:init` ; avec un com
 | `bypass.json` | Le débrayage en cours, avec sa branche et sa raison. |
 | `gate.json` | L’état du contrôle de fin de tour : dernier état vert, dernier blocage. Le dernier état vert est partagé avec `atelier checks`, `close-check` et `set-status done`, qui ne relancent pas les contrôles sur un code déjà vert. Le supprimer force simplement le prochain lancement. |
 | `pointer.json` | Le pointeur : branche → chantier. Propre à la copie de travail, écrit par `atelier use`. Le supprimer repart de zéro (le repli par `branch:` reconstruit l’essentiel). |
-| `session-titles.json` | Le dernier titre de session écrit par atelier pour chacune des 50 sessions les plus récentes (voir [Titre de session](#titre-de-session)). Le supprimer est sans danger : le prochain titre est réécrit. |
+| `session-titles.json` | Le dernier titre de session écrit par atelier pour chacune des 50 sessions les plus récentes (voir [Titre de session](#titre-de-session)). Le supprimer fait reprendre le titre de chaque conversation au prochain prompt, y compris un titre donné par `/rename`. |
 | `gate-index` | L’index git temporaire qui sert à calculer l’état de l’arbre de travail. |
 
 ## En-tête de `spec.md`
