@@ -5,7 +5,7 @@
 import { readFileSync, writeFileSync } from 'node:fs'
 import { join } from 'node:path'
 import { atelierRootOf, FIXED_NAMES } from '../common.mjs'
-import { epicLotListing, epicPlanProblems, isWorkItemId, lotAt, lotCiting, readLotsTable, replacedIn, withAddedLot, withWorkItemInLot } from '../epic-lots.mjs'
+import { epicLotListing, epicPlanProblems, isWorkItemId, lotAt, lotCiting, missingLotWarning, readLotsTable, replacedIn, withAddedLot, withWorkItemInLot } from '../epic-lots.mjs'
 import { shownVersions } from '../list-versions.mjs'
 import { childrenOf, describeRelation, isClosedHere, knownLinks, parentsOf, parseRelations } from '../relations.mjs'
 import { VOCABULARY } from '../vocabulary.mjs'
@@ -173,4 +173,31 @@ export function commandEpicLot(cliArguments) {
     writeFileSync(planPath, text)
   }
   console.log(message)
+}
+
+// The `check-spec` warning about a child of an EPIC missing from the « Chantier » column of the
+// plan of its parent, or null. Only the plan of the current tree counts; no parent, a parent that is
+// not an EPIC or absent from the tree, or no plan: nothing to say.
+export function lotWarningFor(config, data, { branch, index }) {
+  const id = String(data.id ?? '').toUpperCase()
+  // Only the parent declared by this spec counts, not the one of another version.
+  const [parentId] = parseRelations(data).parent
+  if (!parentId) {
+    return null
+  }
+  const parent = shownVersions(index, branch).find((version) => version.id === parentId)
+  const herePath = index.get(parentId)?.herePath
+  if (parent?.data.type !== 'EPIC' || !herePath) {
+    return null
+  }
+  let planText
+  try {
+    planText = readFileSync(join(herePath, FIXED_NAMES.plan), 'utf8')
+  } catch (error) {
+    if (error.code === 'ENOENT') {
+      return null
+    }
+    throw error
+  }
+  return missingLotWarning({ epic: parentId, id, planText })
 }

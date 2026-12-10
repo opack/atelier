@@ -3,15 +3,17 @@
 // waiting for credentials. Reads the disk and git.
 
 import { spawnSync } from 'node:child_process'
-import { existsSync } from 'node:fs'
-import { resolve } from 'node:path'
-import { atelierRootOf, DEFAULT_CONFIG, FIXED_NAMES } from '../common.mjs'
+import { existsSync, readFileSync } from 'node:fs'
+import { join, resolve } from 'node:path'
+import { atelierRootOf, DEFAULT_CONFIG, FIXED_NAMES, parseFrontMatter } from '../common.mjs'
 import { isWithin } from '../companion.mjs'
 import { buildCommitSubject, resolveTemplate } from '../conventions.mjs'
 import { pushRemote } from '../commit-docs.mjs'
+import { parentsOf, parseRelations } from '../relations.mjs'
 import { canonicalPath, ignoresCase } from './companion-roots.mjs'
 import { findProjectRoot, gitOutput, requireConfig } from './common.mjs'
 import { currentBranch, findWorkItemDirectory } from './identifiers.mjs'
+import { workItemIndex } from './relations.mjs'
 
 const USAGE = 'Usage : atelier commit-docs <ID> <description> <fichier-du-chantier-ou-adr>…'
 const PUSH_LIMIT_MS = 8000
@@ -63,6 +65,17 @@ function pushCompanion(atelierRoot) {
   console.warn(`Avertissement : le push de ${branch} vers ${remote} a échoué, le commit reste local (${reason}).`)
 }
 
+// The `plan.md` of the parent EPIC of the work item `id` (FEAT-108), the only file of another work item
+// that is accepted: the lot written by `atelier epic-lot` goes in the commit of the child. Null when the
+// child has no parent or the parent has no folder here.
+function parentPlanPath(projectRoot, config, id, directory) {
+  const specPath = join(directory, FIXED_NAMES.spec)
+  const own = existsSync(specPath) ? parseRelations(parseFrontMatter(readFileSync(specPath, 'utf8')).data).parent : []
+  const [parentId] = parentsOf(workItemIndex(projectRoot, config), id, own)
+  const parentDirectory = parentId ? findWorkItemDirectory(projectRoot, config, parentId) : null
+  return parentDirectory ? join(parentDirectory, FIXED_NAMES.plan) : null
+}
+
 export function commandCommitDocs([id, description, ...files]) {
   if (!id || !description || files.length === 0) fail(USAGE)
   const projectRoot = findProjectRoot()
@@ -74,10 +87,12 @@ export function commandCommitDocs([id, description, ...files]) {
   const adrDirectory = resolve(atelierRoot, config.adrDir)
   const bases = [canonicalPath(directory), canonicalPath(adrDirectory)]
   const paths = files.map((file) => resolve(process.cwd(), file))
+  let parentPlan
   for (const path of paths) {
-    if (!bases.some((base) => isWithin(base, canonicalPath(path), ignoresCase()))) {
-      fail(`${path} est hors du dossier du chantier ${id} (${directory}) et du dossier des ADR (${adrDirectory}) : seuls les documents du chantier et les ADR se commitent par cette commande.`)
-    }
+    if (bases.some((base) => isWithin(base, canonicalPath(path), ignoresCase()))) continue
+    if (parentPlan === undefined) parentPlan = parentPlanPath(projectRoot, config, id, directory)
+    if (parentPlan && canonicalPath(path) === canonicalPath(parentPlan)) continue
+    fail(`${path} est hors du dossier du chantier ${id} (${directory}) et du dossier des ADR (${adrDirectory}) : seuls les documents du chantier, les ADR et le plan de son EPIC parent se commitent par cette commande.`)
   }
   const companion = config.mode === 'companion'
   // A companion has no convention of its own to follow: its subjects are always the same.

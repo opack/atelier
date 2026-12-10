@@ -282,3 +282,18 @@ export function epicLotListing({ epic, workItem, table, replaces, children }) {
       .map(({ id, branches }) => ({ id, branches })),
   }
 }
+
+// ---------- check-spec warning ----------
+
+// The warning `atelier check-spec` gives about the child `id` of the EPIC `epic` whose plan text is
+// `planText`, or null: a plan with problems is to be corrected; a child absent from the « Chantier »
+// column is to be placed by `atelier epic-lot`.
+export function missingLotWarning({ epic, id, planText }) {
+  if (epicPlanProblems(planText).length) {
+    return `Le plan de ${epic} est à corriger (voir atelier check-plan) : ${id} ne peut pas y être inscrit.`
+  }
+  if (lotCiting(readLotsTable(planText), id)) {
+    return null
+  }
+  return `${id} n’est cité par aucun lot du plan de ${epic} (colonne « ${LOTS.columns.workItem} ») : lance atelier epic-lot pour l’inscrire.`
+}

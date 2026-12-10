@@ -7,8 +7,9 @@ import { hasRelations, relationProblems } from '../relations.mjs'
 import { configFile } from '../companion.mjs'
 import { appendAmendmentEntry, checkSpecParts, resolveSupervision } from '../spec.mjs'
 import { findProjectRoot, gitUserName, loadConfigOrFail, requireConfig, today } from './common.mjs'
-import { requireActiveWorkItem } from './identifiers.mjs'
-import { citedFollowUps, workItemIndex } from './relations.mjs'
+import { currentBranch, requireActiveWorkItem } from './identifiers.mjs'
+import { lotWarningFor } from './epic-lots.mjs'
+import { citedFollowUps, readWorkItemIndex } from './relations.mjs'
 
 // ---------- Spec commands ----------
 
@@ -31,7 +32,7 @@ export function appendAmendment(specPath, entry) {
 
 // Spec problems, relations included when atelier is installed, and the configuration problem apart:
 // { problems, configProblem, notes }.
-function specProblems(projectRoot, config, text) {
+function specProblems(projectRoot, config, text, tree = null) {
   const { problems, configProblem } = checkSpecParts(text, config ?? undefined, config ? configFileLabel(projectRoot, config) : undefined)
   const { data } = parseFrontMatter(text)
   if (!hasRelations(data)) {
@@ -40,14 +41,28 @@ function specProblems(projectRoot, config, text) {
   if (!config) {
     return { problems, configProblem, notes: ['Relations (rel_*) non vérifiées : atelier n’est pas installé dans ce projet (pas de .claude/atelier.json).'] }
   }
-  const index = workItemIndex(projectRoot, config)
+  const { index } = tree ?? readTree(projectRoot, config)
   return { problems: [...problems, ...relationProblems(data, index, citedFollowUps(index, data))], configProblem, notes: [] }
+}
+
+// The current branch and the index of the work items, read once.
+function readTree(projectRoot, config) {
+  const branch = currentBranch(atelierRootOf(projectRoot, config))
+  return { branch, index: readWorkItemIndex(projectRoot, config, branch).index }
 }
 
 export function commandCheckSpec([path]) {
   const projectRoot = findProjectRoot()
-  const { problems: gaps, configProblem, notes } = specProblems(projectRoot, loadConfigOrFail(projectRoot), readFileSync(path, 'utf8'))
+  const config = loadConfigOrFail(projectRoot)
+  const text = readFileSync(path, 'utf8')
+  const data = parseFrontMatter(text).data
+  // Read once for the relations check and the warning below.
+  const tree = config && hasRelations(data) ? readTree(projectRoot, config) : null
+  const { problems: gaps, configProblem, notes } = specProblems(projectRoot, config, text, tree)
   notes.forEach((note) => console.log(note))
+  // A warning only: the exit code does not change.
+  const warning = tree ? lotWarningFor(config, data, tree) : null
+  if (warning) console.log(`Avertissement : ${warning}`)
   const problems = configProblem ? [...gaps, configProblem] : gaps
   if (problems.length === 0) {
     console.log('Spec complète.')
