@@ -13,8 +13,8 @@ rel_depends_on: TEC-75, TEC-76, TEC-80
 supervision: full
 slice_tdd: no
 tests_commit: 
-slice: 2
-slice_base: 60a53e509359a9d12fcdeb5d49e643bb16ca5444
+slice: 3
+slice_base: c51f5b44cbd5b1c216b17e99d620b21a792c23bd
 ---
 
 # TEC-83 CLI dans le processus des tests
