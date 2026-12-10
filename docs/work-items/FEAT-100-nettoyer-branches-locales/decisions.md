@@ -105,3 +105,12 @@ Une décision qui dépasse le chantier (choix de lib, convention, architecture) 
 - Chantier ambigu : `workItem: null`, les candidats nommés dans `text` (AC-17 hors de la tranche, pas testé de bout en bout ici).
 - Sortie texte non figée mot à mot : une ligne par branche avec son nom, son chantier, son statut, sa raison et « supprimable » ou « gardée ».
 - OD3 (reporté de la tranche 1) : `[gone]` et l'avance testés de bout en bout (FEAT-5, FEAT-6 de la fixture).
+
+## 2026-12-10 : tranche 3, implémentation de `atelier branches` en lecture
+- Statut du chantier : celui de la spec projetée sur la branche de référence (`projectIndex` puis `specStatus`, `draft` par défaut), `null` si le chantier est absent de la référence ; seuls les chantiers présents dans la référence sont candidats. Écarté : `data.status` brut.
+- Remote de la référence, calculé localement en attendant TEC-96 : le plus long remote (`git remote`) qui préfixe la référence, à condition que `refs/remotes/<référence>` existe ; `null` si la référence est locale. Écarté : le seul préfixe `origin/`, qui prendrait une branche locale `origin/x` pour une distante.
+- Coût git constant (ADR 0025) : un `for-each-ref` des branches locales (`%(refname)`, jamais `refname:short`, ambigu avec une étiquette ; `%(upstream:short)`, `%(upstream:track)`), un `worktree list --porcelain`, un `for-each-ref --merged=<référence>`, un `git remote`, un `rev-parse` d'existence ; `mergeCommits` et `contentDeliveries` seulement pour les branches à chantier unique `done`, hors worktree, branche de référence, par défaut ou courante.
+- Distante : `upstream: null` sans distante configurée ; `ahead` vaut `null` quand la distante est supprimée.
+- Worktrees lus sans `-z` : un chemin qui contient un saut de ligne est tronqué dans le texte et dans `prunableWorktrees`, sans que la protection de la règle 2 tombe (ADR 0011, aucun cas réel).
+- Indisponible : `companion` contrôlé avant `no-reference` ; en `--json`, `referenceBranch` et `remote` valent `null`. `--delete` sur une commande disponible est refusé (code 1, « pas encore disponible ») jusqu'à la tranche 4.
+- Reportés en tranche 4, quand ses tests seront rouverts : OD10 (fixture à deux remotes, dont un avant `origin`, et cas d'un remote seul avec référence locale), OD11 (vérifier le message du refus de l'AC-13 avec `--delete`). Idées à examiner en tranche 4 : branche en cours de rebase vue détachée, donc ni courante ni dans un worktree ; texte `no-reference` qui recopie les candidats au lieu de `BASE_REF_CANDIDATE_NAMES`.
