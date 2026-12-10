@@ -136,11 +136,11 @@ export function epicPlanProblems(planText) {
   table.rows.forEach((row) => {
     const order = row.cells[table.columns.order]?.text ?? ''
     const line = row.line + 1
-    const label = order || `de la ligne ${line} du plan`
+    const label = order ? `${order} (ligne ${line} du plan)` : `de la ligne ${line} du plan`
     if (!/^[1-9]\d*$/.test(order)) {
       problems.push(`Lot ${label} : l’ordre doit être un entier positif.`)
     } else if (orders.has(order)) {
-      problems.push(`Lot ${label} : ordre en double dans le plan (lignes ${orders.get(order)} et ${line} du plan).`)
+      problems.push(`Lot ${label} : ordre en double (déjà à la ligne ${orders.get(order)}).`)
     } else {
       orders.set(order, line)
     }
