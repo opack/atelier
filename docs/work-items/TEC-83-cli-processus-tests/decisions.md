@@ -20,3 +20,18 @@
 - Contexte : plan d'EPIC-55, lot 7 (« TDD : oui pour le harnais, non pour la bascule »).
 - Écarté : une tranche unique, trop grosse pour une revue utile ; le TDD pour la bascule, dont la preuve est la suite existante qui reste verte.
 - Conséquence : tranches 2 et 3 en « TDD : non ».
+
+## 2026-12-10 : choix d'implémentation du harnais (tranche 1)
+- Contexte : décisions rendues par implementer pour `test/helpers-cli.mjs`.
+- Une commande refusée l'est avant le verrou de réentrance, donc avant toute modification d'état.
+- `process.exit()` sans argument retient `process.exitCode ?? 0`, comme Node ; `process.exitCode` est remis à `undefined` au début de l'appel (un code laissé par un appel précédent ne devient pas le status) et dans le `finally`.
+- Une exception autre que la sortie simulée, levée après une sortie simulée, fait échouer le harnais au lieu de rendre en silence le code retenu : le binaire se serait arrêté avant.
+- Une promesse rendue par `main` reçoit un gestionnaire de rejet vide avant l'échec du harnais, pour éviter un rejet non géré.
+- Écarté : réparer l'état d'une `main` asynchrone ; ces commandes passent par `atelierBinaryRun`.
+
+## 2026-12-10 : inventaire des 41 `catch` de `lib/cli` (risque du plan)
+- Contexte : un `catch` qui rattrape la sortie simulée (`process.exit` remplacé) peut agir là où le binaire se serait arrêté. Règle de recensement : un `catch` dont le `try` atteint un `fail` ou `process.exit`.
+- 36 `catch` n'ont aucune sortie dans leur `try` (git, JSON, lecture, écriture) : `common` 23, 45, 73, 109, 121 ; `checks` 45, 84, 94 ; `companion-roots` 18, 54, 74, 94, 118, 131, 150, 156 ; `follow-ups` 53 ; `close` 68 ; `pointer` 32, 58 ; `review` 73 ; `tdd` 102, 174 ; `integration` 106 ; `identifiers` 104 ; `new-tests` 55, 114 ; `next-step` 35, 51, 243 ; `write-guard` 73, 145. Parmi eux, ceux qui changent l'erreur en donnée et laissent la commande continuer (`review` 73, `close` 68, `integration` 106, `new-tests` 114) seraient à revoir si un `fail` entrait un jour dans leur `try` (relecture overfit-checker, OD3).
+- 6 `catch` sortent eux-mêmes après une exception ordinaire (`review` 113, `conventions` 103, `companion` 44, 54, 120, 142) : leur `try` ne sort pas, même comportement qu'au binaire.
+- 3 `catch` peuvent rattraper la sortie simulée : `pointer-use` 63 (ressort par `fail` : premier message et premier code gardés, comme au binaire, couvert par un test de l'AC-1) ; `overview` 33 et `stop-hook` 24 (le second écrit puis rend la main), dont les commandes sont refusées dans le processus.
+- Conséquence : aucune commande exécutable dans le processus n'écrit sur le disque après une sortie simulée ; un retour ou une exception après une sortie simulée fait échouer le harnais.
