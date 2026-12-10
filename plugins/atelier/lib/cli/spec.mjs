@@ -5,6 +5,7 @@ import { join } from 'node:path'
 import { atelierRootOf, parseFrontMatter, setFrontMatterValues, toProjectRelativePath, FIXED_NAMES } from '../common.mjs'
 import { hasRelations, relationProblems } from '../relations.mjs'
 import { configFile } from '../companion.mjs'
+import { reducedCommandProblems } from '../checks.mjs'
 import { appendAmendmentEntry, checkSpecParts, resolveSupervision } from '../spec.mjs'
 import { findProjectRoot, gitUserName, loadConfigOrFail, requireConfig, today } from './common.mjs'
 import { requireActiveWorkItem } from './identifiers.mjs'
@@ -46,8 +47,12 @@ function specProblems(projectRoot, config, text) {
 
 export function commandCheckSpec([path]) {
   const projectRoot = findProjectRoot()
-  const { problems: gaps, configProblem, notes } = specProblems(projectRoot, loadConfigOrFail(projectRoot), readFileSync(path, 'utf8'))
+  const config = loadConfigOrFail(projectRoot)
+  const { problems: gaps, configProblem, notes } = specProblems(projectRoot, config, readFileSync(path, 'utf8'))
   notes.forEach((note) => console.log(note))
+  if (config) {
+    reducedCommandProblems(config).forEach((note) => console.log(note))
+  }
   const problems = configProblem ? [...gaps, configProblem] : gaps
   if (problems.length === 0) {
     console.log('Spec complète.')
