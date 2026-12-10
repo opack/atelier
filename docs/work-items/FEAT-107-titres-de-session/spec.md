@@ -11,9 +11,9 @@ created_at: 2026-12-09
 signed_by: Opack
 signed_at: 2026-12-09
 slice_tdd: yes
-tests_commit: a1c47ab
-slice: 3
-slice_base: c2daab1dc9a9a6d94a057605950a254c7bd2e61d
+tests_commit: 
+slice: 4
+slice_base: 4ae359b4439543b7a922ccdd3ab37cf8ecb2e06b
 ---
 
 # FEAT-107 Titres de session configurables
