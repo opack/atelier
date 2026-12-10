@@ -37,3 +37,12 @@ Une décision qui s'impose aux chantiers suivants (portée projet) devient un AD
 - OD3 (doc de l'index) : corrigé, `duplicateProblems` exige l'index brut, jamais un index projeté.
 - OD1 (test trop faible : la règle « pas clos selon la version montrée » n'est pas départagée de « ignorer les versions closes » ni de « se taire dès qu'une version est close ») : reporté aux tests de la tranche 2, avec le cas d'une ancienne branche `done` et d'une branche montrée `signed`.
 - OD4 (chantier re-rattaché par `/atelier:use` alors que l'ancienne branche existe : signalé en doublon de branche) : gardé, conforme à la spec, le signalement désigne une branche à supprimer ; à expliquer dans la skill ou le site en tranche 8.
+
+## 2026-12-10 : tranche 2, une seule section `problems` pour `list --problems` et la vue d'ensemble
+- Contexte : implémentation de la tranche 2 (AC-1, AC-2, AC-7).
+- `problemsSection` et `formatProblems` vivent dans `lib/problems.mjs`, appelés par `list --problems` et par `overview`, sans calcul en double. Écarté : un module propre à la commande, parce que la section et son texte relèvent du domaine des incohérences.
+- Les types de `stale`, `bypasses`, `epicPlans` et `warnings` restent `unknown[]`, à préciser dans les tranches 3, 4 et 6. Écarté : deviner leur forme dès maintenant.
+- `--problems` est contrôlé avant `--ready` dans `parseListArguments`, pour que le refus nomme toujours `--problems`. La ligne de renvoi ne dépend que de la présence d'au moins un doublon, quelle que soit sa sorte.
+- Un troisième test figé d'avant le chantier attendait l'ancien avertissement (`list-versions`, FEAT-35 AC-15). Choix de Didier : rouvrir les tests et l'adapter (176a27f, f8ac3fc, regel 41ed641). Le test vérifie maintenant la ligne de renvoi, puis les deux dossiers dans `list --problems`.
+- OD5 (le texte d'un doublon de numéro répétait le dossier à chaque branche qui le porte) : corrigé, les versions sont regroupées par dossier dans le texte. Choix de Didier : « arbre courant » reste sans article. Le JSON est inchangé.
+- OD6 (la skill `/atelier:list` cite encore l'ancien avertissement en exemple) : reporté à la tranche 8, qui réécrit la skill.
