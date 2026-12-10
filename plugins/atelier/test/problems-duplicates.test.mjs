@@ -226,3 +226,27 @@ describe('what is not a duplicate', () => {
     assert.deepEqual(duplicatesOf(index), [])
   })
 })
+
+describe('duplicates of branch: the shown version decides', () => {
+  it('ancienne branche done et branche plus récente, montrée, signed : doublon de branche signalé avec les deux [FEAT-89 AC-5]', () => {
+    const index = indexOf({
+      branches: {
+        'feat/FEAT-1-a': [[header('FEAT-1', 'done', 'feat/FEAT-1-a'), 'FEAT-1-x']],
+        'feat/FEAT-1-b': [[header('FEAT-1', 'signed', 'feat/FEAT-1-b'), 'FEAT-1-x']],
+      },
+      dates: { 'feat/FEAT-1-a': 1, 'feat/FEAT-1-b': 2 },
+    })
+    assert.deepEqual(ofKind(duplicatesOf(index), 'branch'), [{ kind: 'branch', id: 'FEAT-1', branches: ['feat/FEAT-1-a', 'feat/FEAT-1-b'] }])
+  })
+
+  it('branche signed plus ancienne et branche montrée, plus récente, done : pas signalé [FEAT-89 AC-5]', () => {
+    const index = indexOf({
+      branches: {
+        'feat/FEAT-1-a': [[header('FEAT-1', 'done', 'feat/FEAT-1-a'), 'FEAT-1-x']],
+        'feat/FEAT-1-b': [[header('FEAT-1', 'signed', 'feat/FEAT-1-b'), 'FEAT-1-x']],
+      },
+      dates: { 'feat/FEAT-1-a': 2, 'feat/FEAT-1-b': 1 },
+    })
+    assert.deepEqual(ofKind(duplicatesOf(index), 'branch'), [])
+  })
+})
