@@ -162,7 +162,7 @@ describe('close check and process section on ADRs in a companion', () => {
   })
 })
 
-describe('ADRs in a companion: cas complémentaires (OB1, OD36, OD38, OD40)', () => {
+describe('ADRs in a companion: end-of-turn notices, listed paths, acceptance author, replacement', () => {
   const gateOutput = (setup) => {
     const result = hookIn(setup.project, setup.configDir, 'hook-gate', { cwd: setup.project })
     return { status: result.status, output: `${result.stdout}${result.stderr}` }
