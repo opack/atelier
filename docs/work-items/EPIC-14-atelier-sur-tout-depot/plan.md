@@ -19,6 +19,7 @@ D'abord le pointeur de chantier actif : il a de la valeur seul, dans tout projet
 | 4 | Langue du projet : réglage dans la configuration (`fr` par défaut), dictionnaire injectable, templates anglais, preuve par pseudo-langue | FEAT | REF-34 (EPIC-17) | AC-7 (documents), AC-9, AC-10 |
 | 5 | Langue de l'utilisateur : réglage personnel non commité, catalogue des messages des hooks et de la CLI citant le dictionnaire du projet | FEAT | lot 4 | AC-7 (messages), AC-8, AC-10 |
 | 6 | Skills et agents réécrits en anglais pivot : documents dans la langue du projet, échanges dans celle de l'utilisateur | FEAT | lot 5 | AC-7 (échanges), AC-10 |
+| 7 | Compagnon à n'importe quel emplacement, y compris dans un dossier du projet ignoré par git (`.atelier/companion/` par défaut) : racine d'atelier testée avant celle du code dans la garde et les lectures, refus des racines imbriquées levé, exclusion posée par `/atelier:init`, clonage d'un compagnon existant par `/atelier:init`, ADR qui remplace l'ADR 0016 (ajouté le 2026-12-10, voir decisions.md) | FEAT | lot 3 | AC-4, AC-5, AC-6, AC-10 |
 
 ## Risques et points d'attention
 <!-- - risque : parade -->
@@ -29,4 +30,5 @@ D'abord le pointeur de chantier actif : il a de la valeur seul, dans tout projet
 - Le lot 3 est le plus gros (cœur, CLI, garde, `init`, plusieurs skills) : le découper en tranches (racines séparées, registre, garde, init et exclusions, skills).
 - Le compagnon en session cloud est hors périmètre (le scope utilisateur ne survit pas à un conteneur neuf) : à documenter dans le lot 3.
 - Le lot 6 réécrit beaucoup de texte avec peu de tests : tranches skill par skill, et revue attentive des consignes déplacées ou perdues.
+- Lot 7 : ajouté après la livraison du lot 3 ; il touche la garde et les racines du lot 3, pas les modules des langues, et peut se mener en parallèle des lots 4 à 6.
 - Ordre des pistes : si une mission en anglais arrive avant le besoin du compagnon, les lots 4 et 5 passent avant les lots 2 et 3.
