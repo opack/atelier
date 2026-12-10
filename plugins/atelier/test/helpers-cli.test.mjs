@@ -301,3 +301,97 @@ describe('harness: commands refused in the process', () => {
     assert.deepEqual([...refusedCommands].sort(), expected.sort())
   })
 })
+
+import { rmSync } from 'node:fs'
+
+describe('harness: restores everything, whatever happens', () => {
+  it('relâche le verrou quand le dossier courant a disparu avant l’appel [TEC-83 AC-2]', { skip: process.platform === 'win32' && 'Windows refuse de supprimer le dossier courant' }, () => {
+    const start = process.cwd()
+    const gone = temporaryDirectory('atelier-tec83-')
+    const directory = temporaryDirectory('atelier-tec83-')
+    process.chdir(gone)
+    rmSync(gone, { recursive: true, force: true })
+    try {
+      runInProcess(fakeMain().fake, directory, [])
+    } catch {
+      // the missing working directory may or may not make this call fail: only the next call matters
+    } finally {
+      process.chdir(start)
+    }
+    const { value } = assertNoLeak(() => runInProcess(fakeMain(() => console.log('ok')).fake, directory, [], leakOptions))
+    assert.equal(value.status, 0)
+  })
+
+  it('un dossier absent fait échouer l’appel sans rien laisser derrière lui, et l’appel suivant réussit [TEC-83 AC-2]', () => {
+    const directory = temporaryDirectory('atelier-tec83-')
+    const { fake, calls } = fakeMain()
+    const { error } = assertNoLeak(() => runInProcess(fake, join(directory, 'absent'), [], leakOptions))
+    assert.ok(error instanceof Error, 'un dossier absent doit faire échouer l’appel')
+    assert.equal(calls.length, 0)
+    const { value } = assertNoLeak(() => runInProcess(fakeMain(() => console.log('ok')).fake, directory, [], leakOptions))
+    assert.equal(value.status, 0)
+  })
+
+  it('une variable impossible à poser après une autre fait échouer l’appel sans rien laisser derrière lui [TEC-83 AC-2]', () => {
+    const directory = temporaryDirectory('atelier-tec83-')
+    const { fake, calls } = fakeMain()
+    const options = { env: { ...leakOptions.env, ATELIER_TEC83_BAD: Symbol('pas une chaîne') } }
+    const { error } = assertNoLeak(() => runInProcess(fake, directory, [], options))
+    assert.ok(error instanceof Error, 'une variable impossible à poser doit faire échouer l’appel')
+    assert.equal(calls.length, 0)
+    assert.ok(!('ATELIER_TEC83_BAD' in process.env))
+  })
+})
+
+describe('harness: exit codes and writes as in the binary', () => {
+  it('process.exit sans code rend process.exitCode, process.exit(0) rend 0 [TEC-83 AC-2]', () => {
+    const directory = temporaryDirectory('atelier-tec83-')
+    const withoutCode = assertNoLeak(() => runInProcess(fakeMain(() => { process.exitCode = 2; process.exit() }).fake, directory, [], leakOptions))
+    assert.equal(withoutCode.value.status, 2)
+    const zero = assertNoLeak(() => runInProcess(fakeMain(() => { process.exitCode = 2; process.exit(0) }).fake, directory, [], leakOptions))
+    assert.equal(zero.value.status, 0)
+  })
+
+  it('un code de sortie qui n’est pas un entier de 0 à 255 fait échouer le harnais par une erreur qui le nomme [TEC-83 AC-2]', () => {
+    const directory = temporaryDirectory('atelier-tec83-')
+    const bodies = [() => process.exit('2'), () => process.exit(256), () => process.exit(-1), () => { process.exitCode = 256 }]
+    for (const body of bodies) {
+      const { error } = assertNoLeak(() => runInProcess(fakeMain(body).fake, directory, [], leakOptions))
+      assert.ok(error instanceof Error, `${body} : le harnais doit échouer`)
+      assert.match(error.message, /runInProcess/)
+    }
+  })
+
+  it('capture les Buffer, les Uint8Array et l’écriture avec un rappel [TEC-83 AC-2]', () => {
+    const directory = temporaryDirectory('atelier-tec83-')
+    let calledBack = false
+    const { fake } = fakeMain(() => {
+      process.stdout.write(Buffer.from('été\n'))
+      process.stdout.write(new Uint8Array([0x6f, 0x6b, 0x0a]))
+      process.stderr.write('rappel\n', () => {
+        calledBack = true
+      })
+    })
+    const { value } = assertNoLeak(() => runInProcess(fake, directory, [], leakOptions))
+    assert.deepEqual(value, { status: 0, output: 'été\nok\nrappel\n', stdout: 'été\nok\n', stderr: 'rappel\n' })
+    assert.ok(calledBack, 'le rappel de l’écriture doit être appelé')
+  })
+
+  it('les échecs du harnais (promesse, retour après une sortie simulée) se nomment [TEC-83 AC-2]', () => {
+    const directory = temporaryDirectory('atelier-tec83-')
+    const bodies = [
+      async () => {},
+      () => {
+        try {
+          process.exit(2)
+        } catch {
+          // swallowed
+        }
+      },
+    ]
+    for (const body of bodies) {
+      const { error } = assertNoLeak(() => runInProcess(fakeMain(body).fake, directory, [], leakOptions))
+      assert.match(error?.message ?? '', /runInProcess/)
+    }
+  })
+})
