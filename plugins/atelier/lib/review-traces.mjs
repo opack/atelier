@@ -1,6 +1,7 @@
 // Traces of the reviewers' passes (spec-critic, test-reviewer, overfit-checker) written in the spec
 // header by `atelier record-review`. Pure functions: the disk is read and written by cli/review-traces.mjs.
 
+import { sliceState } from './slices.mjs'
 import { testDrivenPhase } from './tdd.mjs'
 import { VOCABULARY } from './vocabulary.mjs'
 
@@ -80,4 +81,17 @@ export const ERASED_TEST_TRACES = { tests_reviewed_at: '', overfit_checked_at: '
 export function freezeTraceRefusal(workItem) {
   if (String(workItem.spec.data.tests_reviewed_at ?? '').trim()) return null
   return `les tests de ${workItem.id} n’ont pas été relus par test-reviewer (aucune trace ${REVIEWER_FIELDS['test-reviewer']} dans l’en-tête). Fais relire les tests par test-reviewer avec /atelier:write-tests, qui fige après la relecture.`
+}
+
+// Why the review of a slice in TDD cannot be recorded for want of the `overfit-checker` trace
+// (`overfit_checked_at`), or null. `testDriven`: the effective TDD of the slice. Not required outside
+// TDD, nor in the review of the whole work item. Whatever the supervision level or a bypass: only the
+// presence of the trace counts. The caller adds the « review not recorded » prefix.
+export function reviewTraceRefusal(workItem, testDriven) {
+  if (!testDriven) return null
+  const { slice } = sliceState(workItem)
+  if (slice === 'chantier') return null
+  if (String(workItem.spec.data.overfit_checked_at ?? '').trim()) return null
+  const target = slice === null ? workItem.id : `la tranche ${slice} de ${workItem.id}`
+  return `l’implémentation de ${target} n’a pas été vérifiée par overfit-checker (aucune trace ${REVIEWER_FIELDS['overfit-checker']} dans l’en-tête). Fais-la vérifier par overfit-checker avec /atelier:build, qui enregistre la vérification.`
 }

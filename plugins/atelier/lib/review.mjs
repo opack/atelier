@@ -4,7 +4,7 @@
 import { matchesAny, nonCodePaths, specStatus, DEFAULT_CONFIG, FIXED_NAMES } from './common.mjs'
 import { buildCommitSubject } from './conventions.mjs'
 import { parseReviewPoints, reviewPointProblems } from './review-points.mjs'
-import { ERASED_TEST_TRACES } from './review-traces.mjs'
+import { ERASED_TEST_TRACES, reviewTraceRefusal } from './review-traces.mjs'
 import { planSlices, sliceState } from './slices.mjs'
 import { declaredSliceTdd, testDrivenPhase } from './tdd.mjs'
 
@@ -78,6 +78,10 @@ export function setReviewedRefusal({ workItem, uncommittedCode, specUncommitted,
   }
   if (phase === 'implementing' && changedTests.length) {
     return `des tests ont changé depuis leur gel (${changedTests.join(', ')}).`
+  }
+  const traceRefusal = reviewTraceRefusal(workItem, testDriven)
+  if (traceRefusal) {
+    return traceRefusal
   }
   if (sliceBaseIsAncestor === false) {
     return `le début de la tranche (slice_base : ${workItem.spec.data.slice_base}) n’est plus un ancêtre de HEAD (rebase, historique réécrit). Seul l’utilisateur peut corriger slice_base dans l’en-tête de la spec.`
