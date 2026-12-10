@@ -24,3 +24,17 @@ Une entrée écrite par l'IA sans accord de l'utilisateur, à tout niveau de sup
 - Contexte : le pied (`status_footer`) était fait pour le cloud ; il fonctionne mal et sera retiré, Didier le tient pour déjà mort.
 - Écarté : décider l'installation d'`atelier-band` dans le cloud selon l'essai, pour y garder le pied.
 - Conséquence : l'environnement cloud n'installe qu'`atelier` ; le site ne change que la clé de l'option.
+
+## 2026-12-10 : trois tranches au lieu des cinq proposées
+- Contexte : le planner proposait déplacement, versions, recherche de la CLI, documentation, publication.
+- Écarté : cinq tranches, parce que chaque tranche s'ouvre dans un nouveau fil ; versions fondues dans le déplacement, documentation fondue dans la publication.
+- Conséquence : tranche 3 en TDD non (texte, version, essais).
+
+## 2026-12-10 : essai AC-9 après la revue de la tranche 2
+- Contexte : `$.fs.read` hors du projet n'est éprouvable qu'à l'essai réel.
+- Écarté : essayer seulement en fin de chantier, parce qu'un échec rouvrirait la tranche 2 après la documentation.
+- Conséquence : un éventuel amendement ne touche que la tranche 2.
+
+## 2026-12-10 : `$.env.get` n'est qu'un espion dans le faux moteur
+- Contexte : le mod ne lit aucune variable d'environnement (AC-4).
+- Conséquence : les tests vérifient qu'il n'est jamais appelé.
