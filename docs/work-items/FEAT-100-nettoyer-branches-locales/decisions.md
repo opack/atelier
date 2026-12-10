@@ -133,3 +133,11 @@ Une décision qui dépasse le chantier (choix de lib, convention, architecture) 
 - OD12 (limite assumée) : le verdict vaut à l'invocation, pas à l'instant de chaque suppression ; une branche non extraite qui avance pendant le jugement serait supprimée par `-D` sans que son nouveau commit soit jugé. Écarté : `update-ref -d <sha>`, qui perd le nettoyage de configuration de `git branch` ; aucun cas réel (usage manuel).
 - OD15 écarté : la ligne d'erreur rapportée est la première de stderr, même si c'est un `warning:` ; aucun cas réel (ADR 0011).
 - OD16 reporté : `/supprimée/` dans `branches-delete.test.mjs` reconnaît aussi « non supprimée » ; à ancrer si les tests sont rouverts pour une autre raison (la suppression reste prouvée par la liste des branches et par `deleted`).
+
+## 2026-12-10 : tranche 5, skill `/atelier:branches` et site
+- La skill supprime par `atelier branches --json --delete <noms>` (noms exacts confirmés, jamais `--delete` seul) pour lire `deleted`, `error` et `refused` sans analyser du texte ; `--json` avant `--delete`, qui ramasse tous les arguments qui le suivent. Écarté : la sortie texte.
+- Une branche nommée dans la demande est retrouvée dans la liste : gardée ou inconnue, la skill le dit et ne la supprime pas ; supprimable à la main, elle compte comme nommée par l'utilisateur (AC-15).
+- La skill ne propose jamais `git branch -D` pour contourner un refus de git (AC-19) ; elle ne l'évoque que si l'utilisateur le demande.
+- Un échec de `git fetch --prune` ou de `git worktree prune` se signale en une ligne sans bloquer ; sans branche supprimable ni supprimable à la main, la skill le dit et s'arrête sans question.
+- Site : `reference/commandes.md` (skill et CLI) et une mention dans `guide/demarrage-rapide.md`, qui énumère les commandes de consultation ; aucune autre page ne liste toutes les skills.
+- Version 0.30.0 (mineure) : main est en 0.27.0 et FEAT-77 comme FEAT-88 ont pris 0.28.0 sur leurs branches ; le second des deux à fusionner prendra 0.29.0. Choix de Didier : éviter toute collision, quitte à ajuster si l'ordre de fusion change.
