@@ -154,3 +154,8 @@ Une décision qui dépasse le chantier (choix de lib, convention, architecture) 
 - OD17, OD18 : textes de `commandes.md` corrigés (c'est la distante qui passe la comparaison ; phrase du fetch réparée).
 - OD20 : `/atelier:list` et `/atelier:follow-ups` élaguent d'office les distantes et effacent la preuve ; documenté dans `limites.md` et au hors périmètre, ces skills inchangés ; suite au bilan.
 - OD22 accepté : une branche égale à sa distante (en retard de 0) refait une comparaison inutile (un `git log`) ; sans effet sur le verdict. Écarté : lire `behind` dans upstream:track pour l'éviter.
+
+## 2026-12-10 : revue 2 du chantier
+- RB2 : `contentDeliveries` reçoit un cache facultatif `Map ref → { base, paths }`, créé par `readResult` et partagé entre ses deux passages (pas de cache de module) ; refs et commits de fusion dédoublonnés dans un appel ; une ref sans base est mise en cache (`paths: null`). Hashs complets lus en fin de sortie du `rev-parse` (`parseMergeBases` inchangé, son `count` étant celui des refs). Écarté : dédoublonner les requêtes du `cat-file` groupé (un seul appel de toute façon ; la borne de l'ADR 0025 porte sur les appels). Le cache ne vaut que pour une même `reference` (dit dans le commentaire). Ligne « Coût » de l'ADR 0029 : une comparaison par ref, chaque ref lue une fois.
+- RD26 : la skill propose `git fetch --no-prune`, pour qu'un réglage `fetch.prune` ou `remote.<nom>.prune` n'efface pas la preuve. Écarté : documenter seulement la limite.
+- RD27 : exception acceptée pour le sujet `[EPIC-73]` de 8ad7d9d. Écarté : réécrire l'historique d'une branche poussée.

@@ -41,7 +41,7 @@ Questions si manquant : qu'est-ce qui est hors périmètre ? Quelle est la plus 
 
 - `--delete` supprime toutes les branches supprimables, jamais une branche supprimable à la main.
 - `--delete <branche>…` ne supprime que celles nommées, supprimables ou supprimables à la main ; si l'une est gardée ou n'existe pas, il ne supprime rien (refus en bloc).
-- Une branche sans chantier (règle 4) se supprime par `git branch -d`, seconde garde de git sur sa contenance ; une branche livrée (règle 10) ou supprimable à la main (règle 6), par `git branch -D`, sa sécurité venant de la règle. Le verdict est recalculé au moment de la suppression.
+- Une branche sans chantier (règle 4) se supprime par `git branch -d`, seconde garde de git sur sa contenance ; une branche livrée (règle 10), livrée par sa distante (règle 9) ou supprimable à la main (règle 6), par `git branch -D`, sa sécurité venant de la règle. Le verdict est recalculé au moment de la suppression.
 - Si git refuse une suppression (par exemple `-d`, qui vérifie la distante de la branche, ou `HEAD` si elle n'en a plus, et non la branche de référence), la commande poursuit avec les autres branches, rapporte l'erreur de git pour celle-là et sort en code 1 (SD2).
 - `--json` rend le même résultat sous une forme stable (`schemaVersion: 1`, AC-12).
 
@@ -69,10 +69,10 @@ Questions si manquant : qu'est-ce qui est hors périmètre ? Quelle est la plus 
    - gardée sinon, fichiers nommés ;
 10. sinon → supprimable, raison « livrée dans <commit> ».
 
-C'est la règle de l'AC-12 de l'EPIC-73, appliquée aux branches locales, enrichie des points 1 à 8.
+C'est la règle de l'AC-12 de l'EPIC-73, appliquée aux branches locales, enrichie des points 1 à 8 et de la preuve par la distante (règle 9).
 
 **Skill `/atelier:branches`** :
-- lit d'abord `atelier branches --json`, puis propose `git fetch <remote>` avec le remote qu'elle rend (pour que la branche de référence et les distantes soient à jour ; aucun fetch si elle n'en rend pas), jamais avec `--prune`, qui effacerait la distante dont dépend la preuve de la règle 9, et `git worktree prune` si elle signale des worktrees `prunable` ; il ne choisit lui-même ni le remote ni la présence de worktrees `prunable` (ADR 0026) ;
+- lit d'abord `atelier branches --json`, puis propose `git fetch --no-prune <remote>` avec le remote qu'elle rend (pour que la branche de référence et les distantes soient à jour ; aucun fetch si elle n'en rend pas), jamais en élaguant (ni `--prune`, ni un réglage `fetch.prune`, que `--no-prune` neutralise), ce qui effacerait la distante dont dépend la preuve de la règle 9, et `git worktree prune` si elle signale des worktrees `prunable` ; il ne choisit lui-même ni le remote ni la présence de worktrees `prunable` (ADR 0026) ;
 - relance la liste après ces commandes et montre les supprimables, les supprimables à la main avec, pour chacune, la commande qui la supprime (`atelier branches --delete <branche>`), et les gardées ;
 - après confirmation explicite, lance `atelier branches --delete` avec exactement les noms confirmés, jamais `--delete` seul : une branche apparue entre la liste et la suppression n'est pas supprimée sans avoir été montrée (SD8) ;
 - la confirmation qu'il propose ne couvre que les supprimables ; une branche supprimable à la main n'est supprimée que si l'utilisateur la nomme lui-même, une à une (SD14).
@@ -177,3 +177,4 @@ Dépôts de fixture pour : fusion par squash, par commit de fusion, par rebase ;
 - 2026-12-10 : hors périmètre : la limite de la distante élaguée nomme `/atelier:list` et `/atelier:follow-ups`, qui élaguent d'office (`git fetch --all --prune`). Pourquoi : OD20 du contrôle de surapprentissage de l'AC-20 ; documenter plutôt que retirer `--prune` de ces skills, qui toucherait d'autres usages (choix de Didier, suite au bilan).
 - 2026-12-10 : tests rouverts (gel quitté : 77d4ce2) : revue 2 du chantier, RB2 : un seul git log par ref sur les deux passages de la comparaison (ADR 0025)
 - 2026-12-10 : tests regelés : 5d8f229
+- 2026-12-10 : §2 : la règle 9 (livrée par sa distante) se supprime par `git branch -D` et enrichit l'AC-12 d'EPIC-73 ; la skill propose `git fetch --no-prune <remote>`, pour qu'un réglage `fetch.prune` n'élague pas non plus. Pourquoi : RD25 et RD26 de la revue 2 du chantier (choix de Didier) ; l'AC-15 (« sans `--prune` ») est inchangé.

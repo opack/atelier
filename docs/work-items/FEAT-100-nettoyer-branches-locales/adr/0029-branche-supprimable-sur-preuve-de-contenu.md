@@ -20,7 +20,7 @@ Les PR de ce dépôt sont fusionnées par squash : le commit livré sur la branc
 
 ## Conséquences
 - Une seule définition de « supprimable » pour toutes les vues et commandes d'atelier, refs locales et distantes.
-- Coût : une comparaison de contenu par branche rattachée à un chantier `done` (exception de coût prévue par l'ADR 0025).
+- Coût : une comparaison de contenu par ref rattachée à un chantier `done`, la distante d'une branche locale en retard comprise, chaque ref n'étant lue qu'une fois (exception de coût prévue par l'ADR 0025).
 - Coût accepté : une fusion par rebase suivie d'un commit (montée de version, correction) laisse la branche gardée ; l'utilisateur la supprime à la main.
 - Élaguer les distantes (`git fetch --prune`) avant de juger efface la preuve par la distante : une branche locale en retard sur une distante élaguée reste gardée.
 - Un historique superficiel rend le commit de fusion introuvable : la branche est gardée tant que l'historique n'est pas complet.

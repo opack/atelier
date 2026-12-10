@@ -239,7 +239,7 @@ Traitement d'un point, la cellule commence par l'un de ces mots-clés : corrigé
 ### À discuter
 | Point | Fichier | Traitement |
 |---|---|---|
-| RD20. §7 confronté au dépôt réel (poste de Didier, 62 branches, 2,7 s : §6 tenu) : 17 branches de chantiers `done` gardées « fichiers différents » parce que la branche locale est en retard sur sa distante (travail poussé depuis une autre copie, PR fusionnée par squash) ; 16 pointes sur 17 sont ancêtres de la tête de leur PR | docs/work-items/FEAT-100-nettoyer-branches-locales/spec.md §7 | spec amendée : preuve par la distante (règle 9, AC-20) et fetch sans `--prune` (AC-15), traités dans cette revue par réouverture des tests puis build (choix de Didier, 2026-12-10) |
+| RD20. §7 confronté au dépôt réel (poste de Didier, 62 branches, 2,7 s : §6 tenu) : 17 branches de chantiers `done` gardées « fichiers différents » parce que la branche locale est en retard sur sa distante (travail poussé depuis une autre copie, PR fusionnée par squash) ; 16 pointes sur 17 sont ancêtres de la tête de leur PR | docs/work-items/FEAT-100-nettoyer-branches-locales/spec.md §7 | corrigé (d89f7c1), après spec amendée (a35e739 : preuve par la distante, règle 9, AC-20 ; fetch sans `--prune`, AC-15) et tests 71e3bbf, 77d4ce2 (choix de Didier, 2026-12-10 ; vérifié par la revue 2 du chantier) |
 | RD21. L'AC-12 d'EPIC-73 décrit encore, pour les refs distantes, le diff net depuis la base commune, que l'ADR 0029 écarte ; FEAT-91 écrira ses tests à partir de cet AC | docs/work-items/EPIC-73-tableau-de-bord-chantiers/spec.md:61 | corrigé (8ad7d9d, amendement de l'AC-12 d'EPIC-73, accord de Didier) |
 | RD22. Le login du propriétaire du dépôt sert de préfixe de branche dans les fixtures des tests | plugins/atelier/test/branches-delete.test.mjs:32 | exception acceptée : Didier, 2026-12-10 : un login de dépôt, déjà `author` de plugin.json, n'est pas un nom de personne au sens de la règle |
 | RD23. L'aide d'argument de la skill dit « branche à supprimer à la main » au lieu de « supprimable à la main » (libellé corrigé par RD6 ailleurs) | plugins/atelier/skills/branches/SKILL.md:3 | corrigé (3cc97ee) |
@@ -252,3 +252,29 @@ Traitement d'un point, la cellule commence par l'un de ces mots-clés : corrigé
   - L'ADR 0029 proposé est conforme au code.
   - AC-18 tenu sur `origin/main`.
 - Choix de Didier (2026-12-10) : recommandations suivies (RD20 a, RD21 a, RD22 b, RD23 corrigé), puis, au vu de la confrontation, la preuve par la distante.
+
+## Revue 2 : chantier : 2026-12-10
+- Commit revu : 9c89d0d
+- Base : db214d1 (`git merge-base HEAD origin/main`) ; diff des corrections : 14cf332..9c89d0d
+- Corrections depuis la revue 1 : 3cc97ee, 8ad7d9d, a35e739, 71e3bbf, 77d4ce2, d89f7c1, 9c89d0d
+
+### Bloquant
+| Point | Fichier | Traitement |
+|---|---|---|
+| RB2. La preuve par la distante relance un `git log` par branche locale : deux branches qui suivent la même distante, ou une branche qui suit une branche locale déjà comparée, relisent la même ref, au-delà de la borne de l'ADR 0025 (un appel par ref) ; la ligne « Coût » de l'ADR 0029 devient fausse | plugins/atelier/lib/cli/merge-commit.mjs:54 | corrigé (3ed1e8d : cache par ref partagé entre les deux passages ; test 5d8f229 ; ligne « Coût » de l'ADR 0029 corrigée) |
+
+### À discuter
+| Point | Fichier | Traitement |
+|---|---|---|
+| RD24. Le commentaire de `contentDeliveries` dit la `ref` distante, alors qu'elle peut être une branche locale depuis OB3 | plugins/atelier/lib/cli/merge-commit.mjs:31 | corrigé (3ed1e8d) |
+| RD25. Le §2 de la spec ne dit pas que la règle 9 supprime par `-D` et parle de « points 1 à 8 » | docs/work-items/FEAT-100-nettoyer-branches-locales/spec.md:44 | spec amendée : §2 (règle 9 → `-D`, enrichissement de l'AC-12 d'EPIC-73), accord de Didier |
+| RD26. `git fetch` sans `--prune` élague quand même si `fetch.prune` ou `remote.<nom>.prune` est réglé | plugins/atelier/skills/branches/SKILL.md:24 | corrigé (3ed1e8d : `git fetch --no-prune`, skill et site) |
+| RD27. Le sujet du commit 8ad7d9d porte `[EPIC-73]` (amendement de l'EPIC parent fait sur cette branche) : `check-commits` le refuse | commit 8ad7d9d | exception acceptée : Didier, 2026-12-10 : le sujet nomme à juste titre le chantier dont le document change ; réécrire l'historique périmerait les revues, et le squash l'efface de main |
+
+- Informations :
+  - RD20 réglé par a35e739, 71e3bbf, 77d4ce2, d89f7c1, 9c89d0d ; AC-15 tenu à la relecture du skill ; ADR 0029 conforme au code, hors sa ligne « Coût » (RB2).
+  - Le choix de `-D` pour `delivered-upstream` n'est observable par aucun test (`-d` réussirait aussi) : seule la table fermée `DELETION_FLAGS` le garantit (OD21).
+  - L'AC-12 d'EPIC-73 amendé ne reprend pas la troisième preuve de l'ADR 0029 pour les refs distantes : plus étroit, donc conforme.
+  - Un nouveau code de raison ne change pas `schemaVersion` (ADR 0024 par analogie, RD12).
+  - La confrontation §7 de l'AC-20 reste à rejouer sur le poste de Didier pour voir les 16 branches attendues « livrée par sa distante ».
+- Choix de Didier (2026-12-10) : recommandations suivies (RB2, RD24, RD26 corrigés ; RD25 amendement ; RD27 exception acceptée), puis une revue 3 courte.
