@@ -1,26 +1,32 @@
 # 0047. Le numéro d'un ADR est le plus grand vu après récupération du remote, plus un, et se réserve par un push dès la création
 
 - Date :
-- Chantiers d'origine : FIX-113
-<!-- Champs facultatifs, une ligne chacun, sous Chantiers d'origine :
-- Décision prise le : AAAA-MM-JJ (ADR de rattrapage seulement : date de la décision d'origine)
-- Remplace : NNNN (numéro d'un ADR, jamais une règle sans ADR : celle-ci se cite dans le Contexte) -->
-<!-- Pas de statut écrit : l'emplacement du fichier le dit (proposé dans adr/ du chantier, rejeté dans adr/rejected/,
-accepté dans le dossier des ADR, remplacé dans son sous-dossier superseded/). La Date est celle de l'acceptation,
-posée par l'acceptation. Moins de 1 500 mots, dans la langue du projet. -->
+- Chantiers d'origine : EPIC-50, FEAT-53, FIX-113
+- Remplace : 0023
 
 ## Contexte
-<!-- Ce qui impose une décision : la contrainte, la règle antérieure remplacée si elle n'a pas d'ADR. -->
+Le numéro d'un ADR se calcule sur le dossier des ADR et sur les dossiers `adr/` des chantiers, dans l'arbre courant et dans toutes les branches connues (ADR 0023). Un ADR ne se modifie plus une fois en vigueur, remplacé ou rejeté (ADR 0014) : un numéro en double ne se corrige pas après coup, et seul le numéro d'un ADR reste stable quand son chemin change avec son état.
+
+L'ADR 0023 acceptait que la numérotation ne voie que les branches déjà récupérées. Le 2026-12-09, FEAT-107 et FEAT-89 ont pris tous deux le numéro 0032 : chacun avait créé son ADR au début de la discussion de son plan et ne l'a poussé qu'avec le plan, à quatorze minutes d'intervalle ; FEAT-89 a dû le renuméroter. Les identifiants de chantier, calculés de la même façon, ne se heurtent plus depuis que `/atelier:new` récupère le remote avant de numéroter et pousse aussitôt le brouillon qui porte l'identifiant. Cet ADR réénonce toute la règle de l'ADR 0023 et y ajoute la récupération et la réservation.
 
 ## Décision
-<!-- Une décision, un compromis : un « et » qui joint deux décisions qu'on pourrait défaire séparément en fait deux ADR.
-Formule la règle voulue en « doit / ne doit jamais ». Ce que le code n'applique pas encore n'en est pas retiré et n'est
-pas écrit ici. -->
+- Le numéro d'un nouvel ADR doit être le plus grand numéro trouvé dans le dossier des ADR et dans les dossiers `adr/` des chantiers, sous-dossiers compris, dans l'arbre courant et toutes les branches connues, plus un.
+- Le remote du dépôt qui porte les ADR doit être récupéré juste avant de prendre un numéro, et juste avant de contrôler le numéro d'un ADR à son acceptation.
+- Un ADR proposé doit être commité seul et poussé dès sa création, avant toute rédaction de son contenu : c'est ce push qui réserve son numéro.
+- Un numéro ne doit jamais être réutilisé, ni un trou comblé : un ADR réservé dont on ne veut plus se rejette, il ne se supprime jamais.
+- Un ADR doit se citer par son numéro, jamais par son chemin.
 
 ## Alternatives rejetées
-<!-- Au moins deux options écartées, dont le statu quo, chacune avec sa raison.
-Option : raison. -->
+- Le statu quo de l'ADR 0023 (branches connues seulement, ADR poussé avec le commit de l'étape) : la fenêtre entre la création et le push dure toute une discussion, et la collision du 2026-12-09 s'y est produite.
+- Récupérer le remote sans réserver : un ADR encore local reste invisible aux autres chantiers ; le cas observé n'aurait sans doute pas été évité.
+- Attribuer le numéro à l'acceptation, avec un numéro provisoire avant : les citations faites pendant le chantier (journal, plan, spec) changeraient de numéro.
+- Un fichier registre des numéros : chaque chantier le modifierait, source de conflits de fusion entre branches.
+- Faire récupérer et pousser par `atelier adr new` lui-même : contraire à l'ADR 0026, qui laisse aux skills les commandes git qui agissent.
 
 ## Conséquences
-<!-- Ce que la règle implique, avec au moins une conséquence négative acceptée.
-Aucun contenu de chantier : ni écart du code, ni plan d'action, ni correction ; ces suites vont dans le bilan du chantier. -->
+- Un numéro se lit sans ambiguïté dans un journal, un plan ou une spec, d'une branche à l'autre, et une collision ne peut plus naître que dans les quelques secondes entre la récupération et le push d'un autre chantier.
+- Coût : un commit et un push de plus par ADR, et un ADR vide visible sur la branche jusqu'à ce que son contenu soit rédigé.
+- Coût : un ADR pris trop vite ne s'efface plus ; il se rejette et laisse un trou dans la numérotation.
+- Coût : sans remote, sans remote choisi, sur une branche qui ne se pousse pas (branche par défaut, HEAD détaché) ou quand la récupération ou le push échoue, rien n'est réservé : la collision redevient possible, et elle apparaît à l'acceptation ou au plus tard quand les deux ADR se retrouvent dans un même arbre ; l'ADR encore proposé se recrée alors sous un numéro libre.
+- Coût : si deux ADR en double sont déjà en vigueur, la règle ne prévoit aucune sortie, puisqu'un ADR en vigueur ne se modifie pas et qu'un numéro ne se réutilise pas.
+- Une branche supprimée sans avoir été fusionnée libère ses numéros, qui peuvent être redonnés : « jamais réutilisé » ne vaut que pour les numéros encore visibles.
