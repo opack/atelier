@@ -5,7 +5,8 @@ import { shownVersions } from '../list-versions.mjs'
 import { atelierRootOf } from '../common.mjs'
 import { findProjectRoot, requireConfig } from './common.mjs'
 import { currentBranch } from './identifiers.mjs'
-import { readWorkItemIndex, warnDuplicates } from './relations.mjs'
+import { readWorkItemIndex } from './relations.mjs'
+import { duplicatesPointer, formatProblems, problemsSection } from '../problems.mjs'
 import { commandReady } from './ready.mjs'
 
 export function commandList(argumentList) {
@@ -18,7 +19,12 @@ export function commandList(argumentList) {
   const config = requireConfig(projectRoot)
   const branch = currentBranch(atelierRootOf(projectRoot, config))
   const { index, refs } = readWorkItemIndex(projectRoot, config, branch)
-  warnDuplicates(index)
+  const companion = config.mode === 'companion'
+  if (options.problems) {
+    const section = problemsSection(index, { currentBranch: branch, companion })
+    console.log(options.json ? JSON.stringify(section, null, 2) : formatProblems(section))
+    return
+  }
   if (options.ready) {
     commandReady(projectRoot, config, options, branch, index, refs)
     return
@@ -33,4 +39,8 @@ export function commandList(argumentList) {
     return listItem(entry, steps.get(entry.id), { location, path })
   })
   console.log(options.json ? JSON.stringify(items, null, 2) : formatList(items, { hiddenClosed }))
+  const pointer = options.json ? null : duplicatesPointer(problemsSection(index, { currentBranch: branch, companion }))
+  if (pointer) {
+    console.error(pointer)
+  }
 }

@@ -4,6 +4,7 @@
 
 import { byNumber, listEntry, workItemSteps } from './list.mjs'
 import { CLOSED_STATUSES, followUpReference, knownLinks, parentsOf, projectIndex, statusHere } from './relations.mjs'
+import { problemsSection } from './problems.mjs'
 import { sliceState } from './slices.mjs'
 
 export const SCHEMA_VERSION = 1
@@ -83,6 +84,7 @@ export function overviewModel({ index, versions, ready, referenceBranch, current
     workItems,
     relations: relationsOf(workItems, index),
     ready,
+    problems: problemsSection(index, { currentBranch, companion: mode === 'companion' }),
     unavailable: [],
   }
 }

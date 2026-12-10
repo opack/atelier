@@ -86,8 +86,8 @@ function epicStep(version, versions) {
 const LIST_STATUSES = ['draft', 'signed', 'done', 'abandoned']
 const LIST_SORTS = ['id', 'status', 'type']
 const VALUE_OPTIONS = ['--status', '--type', '--parent', '--sort']
-const FLAG_OPTIONS = ['--all', '--json', '--ready']
-const USAGE = 'Usage : atelier list [texte…] [--status <s,…>] [--type <T,…>] [--parent <ID>] [--all] [--sort id|status|type] [--json]\n        atelier list --ready [--json]'
+const FLAG_OPTIONS = ['--all', '--json', '--ready', '--problems']
+const USAGE = 'Usage : atelier list [texte…] [--status <s,…>] [--type <T,…>] [--parent <ID>] [--all] [--sort id|status|type] [--json]\n        atelier list --ready [--json]\n        atelier list --problems [--json]'
 
 function refused(message) {
   return { error: `${message}\n${USAGE}` }
@@ -104,7 +104,7 @@ function unknownValues(option, values, admitted) {
     : null
 }
 
-// Parses the arguments of `atelier list` into { words, statuses, types, parent, all, sort, json, ready },
+// Parses the arguments of `atelier list` into { words, statuses, types, parent, all, sort, json, ready, problems },
 // or { error } (French message naming the faulty argument and, for a value, the admitted ones).
 export function parseListArguments(argumentList) {
   const seen = new Set()
@@ -132,6 +132,12 @@ export function parseListArguments(argumentList) {
       index++
     }
   }
+  if (seen.has('--problems')) {
+    const conflict = words.length ? `« ${words[0]} »` : [...seen].find((option) => option !== '--problems' && option !== '--json')
+    if (conflict) {
+      return refused(`--problems ne se combine qu’avec --json : ${conflict} est refusé.`)
+    }
+  }
   if (seen.has('--ready')) {
     const conflict = words.length ? `« ${words[0]} »` : [...seen].find((option) => option !== '--ready' && option !== '--json')
     if (conflict) {
@@ -148,7 +154,7 @@ export function parseListArguments(argumentList) {
   if (problem) {
     return problem
   }
-  return { words, statuses, types, parent, all: seen.has('--all'), sort, json: seen.has('--json'), ready: seen.has('--ready') }
+  return { words, statuses, types, parent, all: seen.has('--all'), sort, json: seen.has('--json'), ready: seen.has('--ready'), problems: seen.has('--problems') }
 }
 
 // ---------- Selection and sort ----------

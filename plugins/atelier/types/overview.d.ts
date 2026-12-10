@@ -9,6 +9,7 @@ export type OverviewModel = {
   workItems: OverviewWorkItem[]
   relations: OverviewRelation[]
   ready: ReadySection
+  problems: ProblemsSection
   unavailable: Unavailable[]
 }
 
@@ -84,6 +85,33 @@ export type ReadyWarning =
   | { code: 'invalid-wip-limit'; value: unknown }
   | { code: 'invalid-epic-priority'; value: unknown }
   | { code: 'unknown-epic'; id: string }
+
+// Inconsistencies among the work items (FEAT-89). `stale`, `bypasses` and `epicPlans` are typed by
+// the slices that compute them.
+export type ProblemsSection = {
+  duplicates: DuplicateProblem[]
+  stale: unknown[]
+  bypasses: unknown[]
+  epicPlans: unknown[]
+  staleDays: number
+  warnings: unknown[]
+}
+
+// `locations`: the trees where the duplicate occurs (null: the current tree, else a branch).
+export type DuplicateProblem =
+  | { kind: 'same-tree'; id: string; directories: string[]; locations: (string | null)[] }
+  | { kind: 'number'; number: number; workItems: DuplicateWorkItem[] }
+  | { kind: 'branch'; id: string; branches: string[] }
+
+export type DuplicateWorkItem = {
+  id: string
+  versions: DuplicateVersion[]
+}
+
+export type DuplicateVersion = {
+  location: string | null
+  directory: string
+}
 
 export type Unavailable = {
   section: string

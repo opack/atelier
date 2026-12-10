@@ -155,12 +155,3 @@ export function formatRelations(relations) {
   ]
   return lines.filter(([, values]) => values.length).map(([label, values]) => `${label} : ${values.join(', ')}`)
 }
-
-// One work item with several directories in the current tree is listed once; the warning names them.
-export function warnDuplicates(index) {
-  for (const { id, hereDirectories } of index.values()) {
-    if (hereDirectories.length > 1) {
-      console.error(`Attention : ${id} a plusieurs dossiers dans l’arbre courant (${hereDirectories.join(', ')}) ; un seul est listé.`)
-    }
-  }
-}
