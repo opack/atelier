@@ -41,3 +41,22 @@ Idées du relecteur (sans traitement) : updateSpec relance un git ; message « d
 | RD4. Refus `--adr` sur un numéro en double : message trompeur (« n'est pas proposé ») et cas non testé, causé par RD3 | plugins/atelier/lib/review-traces.mjs:44 | corrigé (7917c9a) : message « n'est pas proposé, ou l'est plusieurs fois », sans test (option la moins chère, choix de Didier : rouvrir le gel coûte plus que ce cas rare qui échoue bruyamment) |
 
 - Bilan de la revue : RD1 à RD3 vérifiés corrigés ; RD4 corrigé par le message seul.
+
+## Revue 3 : tranche 1 : 2026-12-10
+- Commit revu : be21a90
+- Base : 802bfb0 (merge-base avec main)
+- Corrections depuis la revue 2 : 7917c9a
+
+### Bloquant
+| Point | Fichier | Traitement |
+|---|---|---|
+| Aucun | | |
+
+### À discuter
+| Point | Fichier | Traitement |
+|---|---|---|
+| Aucun | | |
+
+- Bilan de la revue : RD4 vérifié corrigé, aucun point.
+
+Idée du relecteur (sans traitement) : le commentaire de recordReviewRefusal pourrait préciser « un seul fichier » pour adrExists.
