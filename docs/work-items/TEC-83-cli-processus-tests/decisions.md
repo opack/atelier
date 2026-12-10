@@ -35,3 +35,14 @@
 - 6 `catch` sortent eux-mêmes après une exception ordinaire (`review` 113, `conventions` 103, `companion` 44, 54, 120, 142) : leur `try` ne sort pas, même comportement qu'au binaire.
 - 3 `catch` peuvent rattraper la sortie simulée : `pointer-use` 63 (ressort par `fail` : premier message et premier code gardés, comme au binaire, couvert par un test de l'AC-1) ; `overview` 33 et `stop-hook` 24 (le second écrit puis rend la main), dont les commandes sont refusées dans le processus.
 - Conséquence : aucune commande exécutable dans le processus n'écrit sur le disque après une sortie simulée ; un retour ou une exception après une sortie simulée fait échouer le harnais.
+
+## 2026-12-10 : le harnais rejoint les tests figés
+- Contexte : `test/helpers-cli.mjs` tombe sous le motif `plugins/atelier/test/**` de `testPaths` : la garde refuse son écriture pendant l'implémentation et `atelier tests-changed` le signale, ce que la revue refuse.
+- Écarté : le débrayage pour ce seul commit (`tests-changed` et la revue le signaleraient encore) ; un FIX d'atelier pour exclure un fichier de `testPaths` avant de continuer (TEC-83 attendrait).
+- Conséquence : tests rouverts, le harnais est commité et figé avec ses tests (choix de Didier) ; la tranche 1 n'a plus de code au build, la revue porte sur le harnais.
+
+## 2026-12-10 : points de surapprentissage de la tranche 1
+- OD1 (verrou de réentrance jamais relâché si le dossier courant a disparu) : corrigé, l'état d'origine se lit avant de prendre le verrou et le `finally` le relâche en premier ; test ajouté (sauté sous Windows, qui refuse de supprimer le dossier courant).
+- OD2 (code de sortie non normalisé) : le harnais échoue sur un code qui n'est pas un entier de 0 à 255, au lieu d'imiter la normalisation du binaire. `process.exitCode = '2'` n'est pas visé : Node 22 le convertit déjà en nombre.
+- OD3 (inventaire des `catch`) : consigné ci-dessus.
+- OD4 (tests trop faibles) : tests ajoutés pour l'échec de la pose (dossier absent, variable impossible), `process.exit` sans code ou à 0 après `exitCode`, les écritures de `Buffer`, d'`Uint8Array` et avec rappel, et le message des échecs du harnais.
