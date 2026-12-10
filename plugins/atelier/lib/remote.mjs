@@ -42,6 +42,13 @@ export function remoteRefusalMessage(remotes, context, branch) {
   throw new Error(`remoteRefusalMessage: unknown context ${context}`)
 }
 
+// The commands that make the default branch known again on `remote`, the remote of the rule for it: null
+// when none is chosen (only renaming a remote helps then, see remoteRefusalMessage). Shared by the push
+// plan and `atelier base --json`, so both advise the same thing (RD44).
+export function defaultBranchUnknownAdvice(remote) {
+  return remote ? `\`git fetch ${remote}\` puis \`git remote set-head ${remote} --auto\`` : null
+}
+
 // The push of the current branch, as the arguments of git or the reason there is none. `branch` is null
 // when HEAD is detached; `remote` comes from remoteChoice; `defaultBranch` is the short name of the default
 // branch (null when unknown, then `defaultBranchDetail` ends the message); `trackedMerge` is the branch
@@ -63,7 +70,7 @@ export function pushPlan({ branch, remotes, remote, companion, defaultBranch, de
     // `defaultRemote` null: no remote is chosen for the default branch, only renaming a remote helps (the detail says it).
     if (typeof defaultRemote !== 'string' && defaultRemote !== null) throw new Error('pushPlan: defaultRemote is required outside a companion')
     if (defaultRemote === null) return none('default-branch-unknown', unknown)
-    return none('default-branch-unknown', `${unknown}. Pousse d’abord la branche par défaut sur ${defaultRemote}, ou lance \`git fetch ${defaultRemote}\` puis \`git remote set-head ${defaultRemote} --auto\``)
+    return none('default-branch-unknown', `${unknown}. Pousse d’abord la branche par défaut sur ${defaultRemote}, ou lance ${defaultBranchUnknownAdvice(defaultRemote)}`)
   }
   if (branch === defaultBranch) return none('default-branch')
   // A branch tracking a remote branch other than the default one keeps the explicit form: a bare push is

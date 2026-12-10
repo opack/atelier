@@ -7,7 +7,7 @@ import { parseRelations } from '../relations.mjs'
 import { findProjectRoot, git, gitObjectExists, gitOutput, gitPaths, isAncestor, requireConfig } from './common.mjs'
 import { activeWorkItem, currentBranch, defaultBaseRef, defaultBranchName, referenceBranchRef } from './identifiers.mjs'
 import { defaultBranchRemote, defaultBranchUnknownDetail, remoteOfBranch } from './remote.mjs'
-import { remoteRefusalMessage } from '../remote.mjs'
+import { defaultBranchUnknownAdvice, remoteRefusalMessage } from '../remote.mjs'
 import { shortRefName } from '../common.mjs'
 import { workItemIndex } from './relations.mjs'
 
@@ -167,7 +167,7 @@ function defaultBranchReport(projectRoot) {
   const remote = defaultBranchRemote(projectRoot).remote
   return ref
     ? { branch, remote, ref, error: null }
-    : { branch, remote, ref: null, error: { reason: 'default-branch-unknown', message: `branche par défaut inconnue (${defaultBranchUnknownDetail(projectRoot)})${remote ? `. Lance \`git fetch ${remote}\` puis \`git remote set-head ${remote} --auto\`` : ''}` } }
+    : { branch, remote, ref: null, error: { reason: 'default-branch-unknown', message: `branche par défaut inconnue (${defaultBranchUnknownDetail(projectRoot)})${remote ? `. Lance ${defaultBranchUnknownAdvice(remote)}` : ''}` } }
 }
 
 const BASE_USAGE = 'Usage : atelier base --json [--parent <ID> | --no-parent] (sans option : base du chantier actif ; --parent <ID> : base d’un chantier à ouvrir sous l’EPIC <ID> ; --no-parent : sans parent)'
