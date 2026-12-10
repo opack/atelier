@@ -12,7 +12,7 @@ rel_parent: EPIC-55
 rel_depends_on: TEC-75, TEC-76, TEC-80
 supervision: full
 slice_tdd: yes
-tests_commit: 
+tests_commit: 4a906f1
 slice: 1
 ---
 
@@ -64,3 +64,4 @@ Format : - AC-1 : Étant donné …, quand …, alors … -->
 - 2026-12-10 : tests rouverts (gel quitté : eab5e84) : le harnais test/helpers-cli.mjs tombe sous testPaths (plugins/atelier/test/**) : il rejoint les tests figés (choix de Didier) ; OD1, OD2 corrigés et tests ajoutés pour OD4
 - 2026-12-10 : tests regelés : caedd04
 - 2026-12-10 : tests rouverts (gel quitté : caedd04) : revue 1 de la tranche 1 : RD2 (exception après une sortie simulée), RD3 (message de refus), RD4 (message d’une valeur non Error), RD6 (scission et import)
+- 2026-12-10 : tests regelés : 4a906f1
