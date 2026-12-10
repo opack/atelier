@@ -106,6 +106,6 @@ Revues de tranche : tranche 1, 4 revues (RD1 à RD7) ; tranche 2, 3 revues (RD8,
 | RD30. L'ADR 0030 et le site interdisaient la correction à la main prévue par la spec | corrigé (aa42ae9, 18a7687), option (a) de Didier |
 | RD31. Ancien libellé « en cours ailleurs » dans un nom de test et un commentaire | corrigé (9641fd4), option (a) de Didier |
 
-- Verdict :
-- Validé par :
-- Date :
+- Verdict : accepté
+- Validé par : Didier
+- Date : 2026-12-10

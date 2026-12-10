@@ -2,7 +2,7 @@
 id: FEAT-108
 type: FEAT
 title: Lier les lots d'un EPIC à leurs chantiers
-status: signed
+status: done
 tdd: yes
 supervision: full
 branch: feat/FEAT-108-lier-lots-epic-chantiers
@@ -15,6 +15,7 @@ slice: chantier
 slice_base: 8246556018cf298b9f339345323caef8fbb9f285
 last_slice: 7
 reviewed_commit: c1f9f60e3fcb4fdad988e669ed82925f5589af3c
+done_at: 2026-12-10
 ---
 
 # FEAT-108 Lier les lots d'un EPIC à leurs chantiers
