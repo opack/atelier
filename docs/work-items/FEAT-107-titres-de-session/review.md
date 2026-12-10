@@ -132,3 +132,31 @@ Traitement d'un point, la cellule commence par l'un de ces mots-clés : corrigé
   - Retirer la ligne de RD7 a un seul effet de bord : format valide, titre vide et état illisible remettent l'état à `{}` (silence, code 0, AC-15), cohérent avec le cas d'un titre non vide.
   - Noms de tests gelés `title-hook.test.mjs:301` et `title.test.mjs:337` (« une seule fois par session ») et commentaire d'en-tête de `lib/cli/title-hook.mjs:2` à reprendre à une prochaine réouverture : vrais dans leur scénario.
   - `npm test` : 1 498 tests verts ; `check-commits` à 0.
+
+## Revue 1 : tranche 5 : 2026-12-10
+- Commit revu : eb5684f
+- Base : 51fa408
+
+### Bloquant
+| Point | Fichier | Traitement |
+|---|---|---|
+| Aucun | | |
+
+### À discuter
+| Point | Fichier | Traitement |
+|---|---|---|
+| RD10. Avertissement de format invalide décrit « une seule fois », alors qu'il revient à chaque conversation où un chantier est actif | `site/reference/configuration.md:309` | corrigé (f9635e6) (accord de Didier) |
+| RD11. Perte de l'état local (suppression, sortie des 50 sessions) non documentée, « sans danger » inexact : un `/rename` est repris | `site/reference/configuration.md:331`, `site/reference/limites.md:62` | corrigé (f9635e6) (accord de Didier) |
+| RD12. « Format vide » ambigu : seul un argument vide coupe le titre, une option vide vaut la valeur par défaut | `site/reference/commandes.md:73`, `site/reference/configuration.md:299` | corrigé (f9635e6) (accord de Didier) |
+| RD13. Le plan garde des exemples `[E55 L6]` pour la tranche 6, contre la décision d'écarter les identifiants internes du site | `docs/work-items/FEAT-107-titres-de-session/plan.md:18` | corrigé (9eb82c8) : exemple avec lot sur un chantier fictif (accord de Didier) |
+| RD14. Phrase de version de Claude Code mal construite | `site/reference/limites.md:66` | corrigé (f9635e6) (accord de Didier) |
+| RD15. Aucun réglage décrit sans `/plugin` (Orca, sessions cloud) | `site/reference/configuration.md:234` | corrigé (f9635e6) : renvoi à l'extrait `pluginConfigs` de « Statut en fin de réponse » (accord de Didier) |
+| RD16. Aucun essai réel dans Claude Code : la protection d'un `/rename` par `session_title` n'a jamais été observée, aucune version éprouvée sur le site | `site/reference/limites.md:66` | reporté (tranche 6) : essai réel sur le poste de l'utilisateur avec `{lot}`, version éprouvée écrite dans les limites (choix de Didier) |
+
+- Informations :
+  - `{lot}` est décrit sur le site sans être encore implémenté : cohérent, le site ne se publie que depuis `main`, après la tranche 6.
+  - L'exemple `atelier title '{id} · {step}'` ne groupe pas les mots sous cmd (message d'erreur clair) ; des guillemets doubles marcheraient partout.
+  - La `description` de `hooks/hooks.json` ne cite pas le titre de session (code de la tranche 3).
+  - AC-19 : le reviewer mesure environ 140 ms pour `atelier title` seul, budget de 300 ms tenu ; mesure Windows à faire pour le bilan.
+  - `{step}` vide n'a pas de ligne dans le tableau du site : sans cas réel (EPIC → `lots`, compagnon inutilisable → pas de titre).
+  - Version 2.1.94 de `sessionTitle` non vérifiable par le reviewer (pas de CHANGELOG local).
