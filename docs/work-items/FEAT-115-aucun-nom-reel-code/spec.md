@@ -2,13 +2,13 @@
 id: FEAT-115
 type: FEAT
 title: Aucun nom de personne réelle dans le code
-status: draft
+status: signed
 tdd: yes
 supervision: full    # full | light | minimal : vide = défaut du projet (full), fixé à la signature
 branch: feat/FEAT-115-aucun-nom-reel-code
 created_at: 2026-12-10
-signed_by:
-signed_at:
+signed_by: Opack
+signed_at: 2026-12-10
 ---
 
 # FEAT-115 Aucun nom de personne réelle dans le code
