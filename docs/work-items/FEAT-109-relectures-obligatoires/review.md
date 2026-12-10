@@ -191,3 +191,21 @@ Idée du relecteur (sans traitement) : sans trace, le refus tombe avant celui de
 | Aucun | | |
 
 - Bilan de la revue : RD14 vérifié (commentaire conforme à `commandSetReviewed` et `reviewTraceRefusal`), aucune régression ; RD13 (tranche 10) et OD3 (tranche 9) restent reportés.
+
+## Revue 1 : tranche 6 : 2026-12-10
+- Commit revu : 48482fc
+- Base : 39febb7 (slice_base)
+
+### Bloquant
+| Point | Fichier | Traitement |
+|---|---|---|
+| Aucun | | |
+
+### À discuter
+| Point | Fichier | Traitement |
+|---|---|---|
+| RD15. Le refus d'un titre de revue mal formé annonce une portée mal formée quand c'est la date ou un texte après la date qui fautent | plugins/atelier/lib/review-sections.mjs:66 | corrigé (01774a4) : libellé « titres de revue mal formés (portée absente ou mal formée, date qui n’est pas AAAA-MM-JJ, ou texte après la date) », sans test touché ; commentaires de `isRealDate` (YYYY-MM-DD) et de `sliceState` (WORK_ITEM_REVIEW) corrigés dans le même commit (accord Didier) |
+
+- Bilan de la revue : aucun bloquant ; AC-11, AC-12, AC-13, AC-14, AC-16 couverts ; OD4 et OD5 restent reportés aux tests de la tranche 7, OD6 consigné ; RD13 reste reporté à la tranche 10.
+
+Idées du relecteur (sans traitement) : `setReviewedRefusal` analyse `review.md` deux fois (négligeable) ; mentionner OD4 et OD5 dans la tranche 7 de `plan.md` (l'engagement est déjà dans `decisions.md`) ; nommer la cause titre par titre (`{ malformed: 'scope' | 'date' }`) si la tranche 7 le juge utile.
