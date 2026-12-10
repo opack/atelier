@@ -207,12 +207,13 @@ describe('remote de la branche de référence', () => {
     assert.equal(result.remote, 'origin')
   })
 
-  it('un seul remote, autre qu’origin : branche de référence locale, remote null [FEAT-100 AC-12]', () => {
+  // Rule of the remote (ADR 0028, TEC-96): without `origin`, the only remote designates the default branch.
+  it('un seul remote, autre qu’origin : branche de référence sur ce remote, remote upstream [FEAT-100 AC-12]', () => {
     const directory = makeRepository('main')
     pushedTo(directory, 'upstream')
     const result = branchesOf(directory)
-    assert.equal(result.referenceBranch, 'main')
-    assert.equal(result.remote, null)
+    assert.equal(result.referenceBranch, 'upstream/main')
+    assert.equal(result.remote, 'upstream')
   })
 })
 

@@ -133,9 +133,10 @@ describe('atelier repo-state: configuration of the companion', () => {
 })
 
 // Slice 5 (reopening listed in decisions.md: OD23, configState `A `, OD21, several companions).
-// `project.uncommittedCode` (OD23): the paths of `uncommitted` that are code, that is outside the
-// documents of the project (`freePaths`), the folder of the work items and `.atelier/`, as `atelier use`
-// sorts them before letting a work item go; null without the configuration of atelier.
+// `project.uncommittedCode` (OD23): the paths of `uncommitted` that are code, by the rule of
+// `set-reviewed` (`reviewCodeFiles`): outside the free paths (`freePaths`), the folder of the work
+// items and `.atelier/`, `.claude/` counting as code except the local settings of Claude Code in
+// companion mode (RD33); null without the configuration of atelier.
 describe('atelier repo-state: uncommitted code', () => {
   it('le code non commité, sans les documents du chantier, les freePaths ni .atelier [TEC-96 AC-3]', () => {
     const directory = makeRepository('main')

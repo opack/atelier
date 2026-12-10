@@ -65,7 +65,7 @@ L’agent peut relever une correction directe en décision (elle touche en fait 
 
 ### Taille et rangement
 
-Pour chaque fichier de code ou de tests touché par le diff d’une tranche (ni Markdown, ni JSON, ni fichier généré), le relecteur compare son nombre de lignes à la base de la tranche et à `HEAD`. Un fichier renommé ou déplacé se compare à son ancien chemin, qu’il lit dans `git diff --find-renames --name-status` ; un fichier créé compte 0 ligne à la base. Il signale un point **à discuter** pour un fichier qui :
+Pour chaque fichier de code ou de tests touché par le diff d’une tranche (ni Markdown, ni JSON, ni fichier binaire ou généré), le relecteur compare son nombre de lignes à la base de la tranche et à `HEAD`. Il ne les compte pas lui-même : `atelier review-measures --json --base <base>` les lui donne, avec le statut de chaque fichier. Un fichier renommé ou déplacé se compare à son ancien chemin ; un fichier créé compte 0 ligne à la base, un fichier supprimé 0 à `HEAD`. Il signale un point **à discuter** pour un fichier qui :
 
 - passe de 400 lignes ou moins à plus de 400 ;
 - grossit alors qu’il dépassait déjà 400 lignes, au lieu d’être scindé ;
