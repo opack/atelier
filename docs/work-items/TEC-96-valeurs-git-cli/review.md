@@ -347,3 +347,62 @@ Relevé AC-5 de la tranche 5 (prose retirée, remplaçant, test ; tests dans `te
 - Informations :
   - Forme : puces des informations de la revue 1 indentées, ligne du test de RD40 corrigée (219) ; commentaire de `pushPlan` (lib/remote.mjs:52) aligné sur `detached` avec message.
   - ADR 0028 encore proposé : à accepter par `/atelier:adr` avant clôture (AC-7).
+
+## Revue 1 : chantier : 2026-12-10
+- Commit revu : be9665a
+- Base : origin/main, base de fusion b057d8d (`atelier base --json`) ; code venu de `main` (8b1c47c) non relu
+
+### Bloquant
+| Point | Fichier | Traitement |
+|---|---|---|
+| RB2. AC-5 : pas de comparaison prose / code avec ses tests pour les tranches 3 et 4 | review.md (revues des tranches 3 et 4) | corrigé (relevé ci-dessous, commit de cette revue) (accord Didier) |
+
+### À discuter
+| Point | Fichier | Traitement |
+|---|---|---|
+| RD43. Un EPIC `abandoned` n'est jamais testé dans `epics` (seul `done` l'est) | lib/integration.mjs:164, test/integration-base.test.mjs:225 | test ajouté (39844e0) : `integration-base-closed-epics.test.mjs`, rouge si seul `done` est écarté (accord Didier) |
+| RD44. Le conseil « `git fetch R` puis `set-head` » est écrit deux fois | lib/remote.mjs:64, lib/cli/integration.mjs:173 | corrigé (68e631f) : `defaultBranchUnknownAdvice` (accord Didier) |
+| RD45. `close` §1 laisse la skill juger seule si la branche de l'EPIC existe | plugins/atelier/skills/close/SKILL.md:23 | corrigé (d35430e, d01d79a) : `git switch`, puis création si git répond qu'elle n'existe pas ; entrée de `decisions.md` (option a, accord Didier) |
+| RD46. `decisions.md` et l'ADR 0028 annoncent des refus de `set-reviewed` et `close-check` que le code ne fait pas | decisions.md:20, :110 ; adr/0028-regle-du-remote.md:22 | corrigé (d01d79a) : entrée datée sur la portée réelle des refus, ADR précisé avant son acceptation (option a, accord Didier) |
+| RD47. Le choix de la ref d'intégration est codé deux fois (`list --ready` et `base`) | lib/cli/ready.mjs:15-34, lib/cli/integration.mjs:55-113 | reporté (suite du bilan, pour TEC-102) : raison des deux copies dans `decisions.md` (d01d79a) (option b, accord Didier) |
+| RD48. `new` §3 et `close` §1 ne disent pas où lire si la branche courante est la branche par défaut | plugins/atelier/skills/new/SKILL.md:45, plugins/atelier/skills/close/SKILL.md:23 | corrigé (d35430e) : `project.branch` d'`atelier remote --json` comparé à `defaultBranch.branch` d'`atelier base --json` (option a, accord Didier) |
+
+- Relevé AC-5 des tranches 3 et 4 (RB2), règle par règle, avec les tests qui la couvrent :
+  - `new` §3, EPIC ouverts : `git branch -a '*epic/*'` + `git show` → `openIntegrationEpics`, sur toutes les branches (relevé 5). Tests `integration-base.test.mjs` « lus sur toutes les branches… done là, écartés », « …l'option déclarée sur main mais retirée… » (RD28), « la version de l'arbre décide… » ; compagnon : `integration-base-companion.test.mjs` ; EPIC en erreur listé : « un EPIC ouvert dont la branche d'intégration a divergé… » ; `abandoned` : `integration-base-closed-epics.test.mjs` (RD43).
+  - `new` §3, point de départ avec parent (la plus avancée, ou la seule) : `baseRefChoiceOf`. Tests « …lue sur SON remote… et la plus avancée », « branche d'intégration locale en avance… », « divergée… », « …n'existe ni en local ni sur son remote… » ; parent introuvable : « --parent d'un EPIC introuvable… ».
+  - `new`, sans parent, branche par défaut « à jour » → `<R>/<défaut>` après fetch (relevé 6). Test « --no-parent : la branche par défaut distante… ».
+  - `review` §2 : merge-base → `mergeBase`, test « sans parent, sans origin… base de fusion » ; « locale d'abord » → distante (relevé 4) ; indice `symbolic-ref` → message `default-branch-unknown`, test « branche par défaut sans remote choisi… code 0 » ; base sans ancêtre commun : `integration-base-merge-base.test.mjs` (3 tests).
+  - `close` l. 23, 25, 28 : branche d'EPIC créée depuis `base.ref`, tests `--parent` et `--no-parent` ; branche existante : `git switch` puis création (RD45, git juge, sans test : aucune valeur rendue par la CLI) ; fusion de la branche par défaut par sa distante (relevé 7), assertion `defaultBranch` de « …lue sur SON remote… » ; base du SPIKE : `remote-git.test.mjs` « close-check : SPIKE sans parent… ».
+  - `use` §2 : `status --porcelain` + `diff HEAD` → `specCommitDecision`. Tests `pointer-use.test.mjs` « seul branch: diffère… », « autres lignes… », « spec non suivie… », « en compagnon… », « branch: déjà dans HEAD avec une autre valeur… », les deux tests CRLF (OD20).
+  - `use` §3, branche par défaut (`symbolic-ref`, puis main, master sur le remote) → `defaultBranchCandidates`. Tests `remote.test.mjs` « sur le remote retenu : <R>/HEAD, puis <R>/main… », `remote-command.test.mjs` « branche courante = branche par défaut désignée par <R>/HEAD (trunk)… » ; décision « branche courante = branche par défaut » de `new` et `close` : RD48.
+  - `review` §1, dernier commit poussé → `pushed`. Tests `repo-state.test.mjs` « branche qui suit une branche distante… », « branche sans suivi… », « aucun remote, ou HEAD détaché… », « …poussée sans -u sous son nom… » (OD21).
+  - `init` C1, configuration du compagnon → `configState`. Tests « commitée puis inchangée, modifiée, ou retirée… », « jamais commitée… », « seulement ajoutée à l'index… », « deux remotes… companion vaut null ».
+- Informations :
+  - `review-measures --json --base b057d8d` : aucun fichier `crosses-limit` ni `grows-over-limit` ; `check-commits` code 0 ; `grep origin` dans `lib/` : seul `DEFAULT_REMOTE`.
+  - `integrationRefChoice` garde `DEFAULT_REMOTE` par défaut pour le test figé FEAT-47 AC-14 (consigné au build de la tranche 1).
+  - `integrationAction('missing')` conseille `git fetch` sans nommer le remote.
+  - `remoteReport` relit `branch.<b>.remote`, déjà lu par `remoteOfBranch` (lib/cli/remote-command.mjs:16).
+  - `headIn` (lib/cli/repo-state.mjs:14-20) a un `catch` muet, acceptable : l'absence de `@{u}` est le seul cas attendu.
+  - AC-6 : CI de la PR à vérifier ; AC-7 : ADR 0028 à accepter par `/atelier:adr` avant la clôture.
+
+## Revue 2 : chantier : 2026-12-10
+- Commit revu : d01d79a
+- Base : origin/main, base de fusion b057d8d
+- Corrections depuis la revue 1 : 39844e0, 68e631f, d35430e, d01d79a ; relevé RB2 dans review.md (commit de cette revue)
+
+### Bloquant
+| Point | Fichier | Traitement |
+|---|---|---|
+| Aucun | | |
+
+### À discuter
+| Point | Fichier | Traitement |
+|---|---|---|
+| Aucun | | |
+
+- RB2, RD43, RD44, RD45, RD46, RD48 vérifiés réglés, sans régression ; RD47 reporté avec sa raison et sa cible (TEC-102).
+- Informations :
+  - `close` §1 : une branche d'EPIC présente seulement sur le remote est reprise par `git switch` avec suivi du même nom (voulu) ; présente sur plusieurs remotes, git répond « matched multiple » et l'erreur reste bruyante.
+  - RD48 : en HEAD détaché avec une branche par défaut inconnue, la comparaison fait créer une branche, le choix prudent.
+  - `commitAll` recopié dans le nouveau test, motif antérieur au chantier (9 autres fichiers).
+  - Avant la clôture : ADR 0028 à accepter (AC-7), CI de la PR à vérifier (AC-6).

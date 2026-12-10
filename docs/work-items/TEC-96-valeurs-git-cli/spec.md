@@ -17,6 +17,7 @@ tests_commit:
 slice: chantier
 slice_base: 32d98ae81448464705357110b57e7decb9b038e3
 last_slice: 6
+reviewed_commit: d01d79ae8379cdcb3cd831d7b009242c3b8af5ee
 ---
 
 # TEC-96 Valeurs git des skills et du reviewer rendues par la CLI
