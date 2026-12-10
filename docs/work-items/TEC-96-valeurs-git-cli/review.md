@@ -124,3 +124,22 @@ AC-5, prose supprimée de la tranche et ce qui la remplace (relevé du reviewer)
 - `fetch --all` de `list` et `follow-ups` laissé en prose (relevé, règle 9).
 
 Idées (sans traitement) : `remoteReport` relit `branch.<b>.remote` déjà lu par `remoteOfBranch` ; `usable` calculé pour le compagnon sans lecteur ; étiquette AC-5 des tests de `remote-command` trompeuse (AC-5 vérifié par la revue) ; `atelier remote` sur un `atelier.json` illisible donne une trace brute ; `remoteName` obligatoire dans `integrationRefChoice` (avec OD13).
+
+## Revue 2 : tranche 2 : 2026-12-09
+- Commit revu : 436833b
+- Base : 0c746b5 (slice_base)
+- Corrections depuis la revue 1 : c3f5708, 436833b
+
+### Bloquant
+| Point | Fichier | Traitement |
+|---|---|---|
+| Aucun | | |
+
+### À discuter
+| Point | Fichier | Traitement |
+|---|---|---|
+| RD22. En HEAD détaché avec plusieurs remotes sans choix, `new` §3.1 ne dit pas quoi régler, alors que l'ADR 0028 et decisions.md disent que la skill relaie un message qui le dit | skills/new/SKILL.md:40, adr/0028:22, decisions.md:20 et :140, lib/remote.mjs:52 | reporté (tranche 3) : `pushPlan` rend en HEAD détaché sans remote choisi un message qui nomme les remotes, avec un test, lors de la réouverture des tests de la tranche 3 (avec RD19 et OD13) ; prose « si `remote` est `null` et `push.reason` vaut `detached` » (accord Didier) |
+
+- Bilan de la revue : RD20 et RD21 vérifiés corrigés ; RD22, né de la correction de RD20, reporté à la tranche 3 avec RD19. Tranche validée par Didier.
+
+Idées (sans traitement) : `review/SKILL.md:34` cite encore `refs/remotes/origin/HEAD` en dur (prose de la tranche 3) ; l'entrée RD15 de decisions.md pourrait renvoyer à la précision de RD21.
