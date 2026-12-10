@@ -17,6 +17,7 @@ tests_commit: e9657a8
 slice: chantier
 slice_base: 85bb4222426c8b628303b120879daa9b025256c0
 last_slice: 5
+reviewed_commit: aff8958fad8b83883e21fa679fcf0943035fbab8
 ---
 
 # FEAT-77 Supervision light
