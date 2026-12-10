@@ -46,3 +46,8 @@
 - OD2 (code de sortie non normalisé) : le harnais échoue sur un code qui n'est pas un entier de 0 à 255, au lieu d'imiter la normalisation du binaire. `process.exitCode = '2'` n'est pas visé : Node 22 le convertit déjà en nombre.
 - OD3 (inventaire des `catch`) : consigné ci-dessus.
 - OD4 (tests trop faibles) : tests ajoutés pour l'échec de la pose (dossier absent, variable impossible), `process.exit` sans code ou à 0 après `exitCode`, les écritures de `Buffer`, d'`Uint8Array` et avec rappel, et le message des échecs du harnais.
+
+## 2026-12-10 : les utilitaires partagés envoient les commandes refusées au binaire (revue 1 de la tranche 2, RD8)
+- Contexte : `runCli` (`test/helpers.mjs`), seul aiguillage des utilitaires partagés, lance dans le processus toute commande sauf celles de `refusedCommands` (`hook-guard`, `hook-gate`, `close-follow-up`, `open`, `overview`), qu'il passe à `atelierBinaryRun` sans le signaler.
+- Tests concernés au commit 41b860f : `overview` par `inClient` dans `overview-companion.test.mjs` (lignes 31, 38 et 60) et `overview-contract.test.mjs` (ligne 93).
+- Conséquence : l'inventaire de l'AC-4 (tranche 3) compte ces lancements du binaire avec les appels directs, en cherchant aussi les commandes refusées passées aux utilitaires partagés.

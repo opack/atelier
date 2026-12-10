@@ -62,3 +62,22 @@ Traitement d'un point, la cellule commence par l'un de ces mots-clés : corrigé
 | Aucun | | |
 
 - Idée (sans traitement) : `close-follow-up` est nommé en dur dans le message alors qu'il figure dans `stdinCommands` ; scinder la liste (hooks, texte brut) si elle grandit.
+
+## Revue 1 : tranche 2 : 2026-12-10
+- Commit revu : 41b860f
+- Base : 60a53e5 (slice_base)
+- Relecteur : opus / high (recommandé) ; suite 1 436/1 436 relancée ; aucun import mort, erreur d'`atelier()` compatible avec son seul test qui l'attrape
+
+### Bloquant
+| Point | Fichier | Traitement |
+|---|---|---|
+| Aucun | | |
+
+### À discuter
+| Point | Fichier | Traitement |
+|---|---|---|
+| RD8. Les commandes refusées partent au binaire sans trace, routage non consigné | plugins/atelier/test/helpers.mjs:68 | corrigé (entrée datée de `decisions.md`, commitée avec cette revue) : règle de `runCli` et liste des tests `overview` concernés, à reprendre dans l'inventaire de l'AC-4 (accord Didier) |
+| RD9. Le paramètre `main` de `makeWorkItemsRepository` masque le `main` importé de la CLI | plugins/atelier/test/helpers.mjs:12 | corrigé (30f148c) : import renommé `cliMain`, rangé avec les imports de `lib/` (accord Didier) |
+| RD10. `atelierBin` défini deux fois (`helpers.mjs` et `helpers-cli.mjs`) | plugins/atelier/test/helpers.mjs:34 | exception acceptée (Didier, 2026-12-10) : la correction rouvrirait les tests figés de la tranche 1 pour deux lignes, et un chemin changé casserait les tests tout de suite ; à reprendre si `helpers-cli.mjs` est rouvert |
+
+- Idée (sans traitement) : en mode mesure, `runCli` pourrait signaler les commandes qu'il envoie au binaire.
