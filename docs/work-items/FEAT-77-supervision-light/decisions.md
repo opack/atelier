@@ -111,3 +111,17 @@ Une décision qui s'impose aux chantiers suivants (portée projet) devient un AD
 - Contexte : revue 1 de la tranche 5 ; FEAT-98 a été fusionné dans main en 0.27.0 (PR 79) pendant la revue.
 - Décision : fusionner main (8608218 ; conflit de `site/reference/commandes.md` résolu par la ligne `checks` de main et la ligne `review-ids` de la branche), passer en 0.28.0 et renommer la note « Mise à jour vers 0.28 » (f8e4eb7). La note décrit FEAT-77 seul : FEAT-98 n'en a pas écrit.
 - Écarté : garder 0.27.0, que Claude Code ne verrait pas comme une nouvelle version.
+
+## 2026-12-10 : revue 1 du chantier
+- RB2, option (a) : la tranche reprise (RD22) est calculée par la CLI, `workItem.resumedSlice` de `atelier status --json`, et non lue dans la spec ou dans git par l'agent (ADR 0026) ; choix de Didier (« light sert dès la fusion de ce chantier : le système doit être blindé »). Écarté : (b) revenir aux seuls faits de la session, moins cher mais qui allège le contrôle humain. Amendement 4ca33af.
+- RD34, option (a) : seule une entrée décidée par l'utilisateur rend la tranche reprise ; une réouverture faite par l'IA seule (en `light`, pour un test ajouté) passe par `atelier reopen-tests --ai`, qui la marque `(Claude)` après le hash du gel quitté (le marqueur ne peut précéder « tests rouverts », que les lecteurs des réouvertures cherchent en tête d'entrée) ; le marqueur entre dans `VOCABULARY` (`amendmentEntries.aiMarker`). Choix de Didier.
+- Début de la tranche 1 : le commit qui a ajouté `plan.md`, pour que les amendements de conception ne comptent pas ; choix de Didier (option a).
+- RD33, option (b) : `review-ids --json` rend `user` pour une revue enregistrée devenue obsolète (`reviewValidation` reçoit `reviewState`) ; choix de Didier. Écartés : (a) cas particulier dans la skill, (c) ne rien faire. Le test AC-2 de la tranche 1 qui utilisait un `reviewed_commit` inventé (désormais obsolète) prend un vrai commit.
+- RD31, RD32 : corrections directes faites sans question (`light`), 96f3d0a et 9992046.
+
+## 2026-12-10 : surapprentissage des corrections de la revue 1 du chantier
+- OD6 (Claude) : skills `build` et `write-tests` et site mis à jour avec `resumedSlice` et `reopen-tests --ai` ; correction directe.
+- OD7 (Claude) : test ajouté sans plan ni `slice_base`, et `null` pour un EPIC (56d4c39), par une réouverture `--ai`.
+- OD8, option (a) : en compagnon, le début d'une tranche est le commit du compagnon qui a écrit son `slice_base` dans la spec (`git log -S`), puisque `slice_base` est un commit du dépôt de code ; choix de Didier. Écarté : documenter la limite (`light` sans effet en compagnon).
+- OD9, option (a) : sans `slice_base` ni `plan.md`, le début est la création de la spec (toute entrée compte), et non la base de la branche, qui vaut HEAD sur la branche de base ; amendement de la spec ; choix de Didier. Écarté : (b) tranche reprise quand la base vaut HEAD.
+- Commit 14428bd validé par Didier (des décisions lui étaient allées, et `resumedSlice` valait vrai).
