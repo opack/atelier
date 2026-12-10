@@ -215,6 +215,24 @@ describe('remote de la branche de référence', () => {
     assert.equal(result.referenceBranch, 'upstream/main')
     assert.equal(result.remote, 'upstream')
   })
+
+  // Rule of the remote (ADR 0028, TEC-96 RD40): several remotes without `origin`, none chosen.
+  it('deux remotes sans origin : indisponible no-reference, message qui nomme les remotes et le renommage, rien supprimé avec --delete [TEC-96 AC-2]', () => {
+    const directory = makeRepository('main')
+    pushedTo(directory, 'aaa')
+    pushedTo(directory, 'bbb')
+    git(directory, 'branch', 'opack/x')
+    const before = refsAndWorktrees(directory)
+    const json = run(directory, 'branches', '--json')
+    assert.equal(json.status, 1, json.output)
+    const parsed = JSON.parse(json.stdout)
+    assert.equal(parsed.unavailable.reason, 'no-reference')
+    assert.equal(parsed.referenceBranch, null)
+    assert.deepEqual(parsed.branches, [])
+    for (const fragment of ['aaa', 'bbb', 'git remote rename']) assert.ok(parsed.unavailable.text.includes(fragment), parsed.unavailable.text)
+    assert.equal(run(directory, 'branches', '--delete').status, 1)
+    assert.deepEqual(refsAndWorktrees(directory), before)
+  })
 })
 
 describe('atelier branches non disponible', () => {

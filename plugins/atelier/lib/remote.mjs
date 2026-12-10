@@ -49,7 +49,8 @@ export function remoteRefusalMessage(remotes, context, branch) {
 // In a companion the branch is always pushed under its own name, even the default one (commit-docs).
 // → { args, reason, message }: `args` null with a `reason` among no-remote, detached, remote-unchosen,
 // default-branch-unknown, default-branch; `defaultRemote` is the remote of the rule for the default branch
-// (null when none is chosen; required outside a companion); `message` only explains remote-unchosen and default-branch-unknown.
+// (null when none is chosen; required outside a companion); `message` explains remote-unchosen,
+// default-branch-unknown, and detached when no remote is chosen.
 export function pushPlan({ branch, remotes, remote, companion, defaultBranch, defaultBranchDetail, trackedMerge, defaultRemote }) {
   const none = (reason, message = null) => ({ args: null, reason, message })
   if (remotes.length === 0) return none('no-remote')
