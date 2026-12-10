@@ -10,10 +10,10 @@ created_at: 2026-12-09
 signed_by: Opack
 signed_at: 2026-12-10
 slice_tdd: yes
-tests_commit: ada1d62
+tests_commit: 
 slice: 7
 slice_base: 9b29c082935b09867edc7bc22e983a97e3668120
-tests_reviewed_at: 2026-12-10
+tests_reviewed_at: 
 overfit_checked_at: 
 ---
 
@@ -135,3 +135,4 @@ Questions si manquant : qui peut lire / écrire quoi, et où l'autorisation est-
 - 2026-12-10 : tests rouverts (gel quitté : 5a61c5a640f94953fb4101343a38cde40b6d3a5e) : RD8 : le parcours compagnon commite la trace du surapprentissage à l'étape review 2, effacée désormais par set-reviewed
 - 2026-12-10 : tests regelés : 73d0e0c
 - 2026-12-10 : AC-22 précisé : le contrôle ne vaut que si HEAD diffère du `reviewed_commit`, « postérieur » se définit par l'historique de HEAD, seul un hash compte, le message cite le `reviewed_commit`, et la règle vaut aussi pour la revue d'ensemble d'un EPIC ; sans cela, un amendement seul en compagnon ou un rebase bloquait `set-reviewed` pour toujours (relecture des tests de la tranche 7, D1, D2, D4, D5)
+- 2026-12-10 : tests rouverts (gel quitté : ada1d62) : test AC-22 « précède ou n'en descend pas » cassé dans sa mise en place : git switch refusé par review.md non commité ; création de la branche side déplacée avant l'écriture de review.md
