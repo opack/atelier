@@ -224,9 +224,10 @@ describe('filter words and duplicate folders', () => {
     const result = spawnSync(process.execPath, [atelierBin, 'list', '--json'], { cwd: directory, encoding: 'utf8', env: { ...process.env, CLAUDE_PROJECT_DIR: directory } })
     assert.equal(result.status, 0, result.stderr)
     assert.deepEqual(JSON.parse(result.stdout).map((workItem) => workItem.id), ['FEAT-1'])
-    const output = atelierOk(directory, 'list')
-    assert.match(output, /FEAT-1-x/)
-    assert.match(output, /FEAT-1-autre/)
+    assert.match(atelierOk(directory, 'list'), /atelier list --problems/)
+    const problems = atelierOk(directory, 'list', '--problems')
+    assert.match(problems, /FEAT-1-x/)
+    assert.match(problems, /FEAT-1-autre/)
   })
 })
 
