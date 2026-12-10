@@ -269,4 +269,26 @@ describe('branches à supprimer', () => {
     assert.deepEqual(targets.map(({ name }) => name), ['feat/FEAT-9-x'])
     assert.deepEqual(refused, [])
   })
+
+  it('refuse une branche nommée gardée avec son code et sa raison, et une branche inexistante avec le code unknown [FEAT-100 AC-11]', () => {
+    const { refused } = deletionTargets(judgments, ['feat/FEAT-4-x', 'feat/FEAT-10-x', 'feat/FEAT-404-x'])
+    assert.deepEqual(refused.map(({ name, reason }) => ({ name, reason })), [
+      { name: 'feat/FEAT-10-x', reason: 'work-item-open' },
+      { name: 'feat/FEAT-404-x', reason: 'unknown' },
+    ])
+    assert.match(refused[0].text, /signed/)
+    assert.equal(typeof refused[1].text, 'string')
+  })
+
+  it('une branche nommée deux fois n’est retenue qu’une fois [FEAT-100 AC-11]', () => {
+    const { targets, refused } = deletionTargets(judgments, ['feat/FEAT-4-x', 'feat/FEAT-4-x'])
+    assert.deepEqual(targets.map(({ name }) => name), ['feat/FEAT-4-x'])
+    assert.deepEqual(refused, [])
+  })
+
+  it('le code unknown d’un refus est déclaré dans types/branches.d.ts [FEAT-100 AC-12]', () => {
+    const text = readFileSync(new URL('../types/branches.d.ts', import.meta.url), 'utf8')
+    const refusal = text.slice(text.search(/interface\s+BranchRefusal\b/))
+    assert.match(refusal.slice(0, refusal.indexOf('}')), /'unknown'/)
+  })
 })

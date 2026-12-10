@@ -3,6 +3,7 @@ import { readFileSync } from 'node:fs'
 import { basename, resolve } from 'node:path'
 import { describe, it } from 'node:test'
 import { git, makeRepository, writeWorkItem } from './helpers.mjs'
+import { temporaryDirectory } from './helpers.mjs'
 import { clientWithDecoys, configDirectory, inClient, writeRegistry } from './helpers-companion.mjs'
 import { branchesOf, branchesWorld, commitAll, refsAndWorktrees, run } from './helpers-branches.mjs'
 
@@ -187,6 +188,34 @@ describe('atelier branches sans remote', () => {
   })
 })
 
+describe('remote de la branche de référence', () => {
+  // A bare repository named `remote`, to which `directory` pushes main, then fetches.
+  function pushedTo(directory, remote) {
+    const bare = temporaryDirectory(`atelier-feat100-${remote}-`)
+    git(bare, 'init', '-q', '--bare', '-b', 'main')
+    git(directory, 'remote', 'add', remote, bare)
+    git(directory, 'push', '-q', remote, 'main')
+    git(directory, 'fetch', '-q', remote)
+  }
+
+  it('deux remotes, dont un qui précède origin : branche de référence origin/main, remote origin [FEAT-100 AC-12]', () => {
+    const directory = makeRepository('main')
+    pushedTo(directory, 'aaa')
+    pushedTo(directory, 'origin')
+    const result = branchesOf(directory)
+    assert.equal(result.referenceBranch, 'origin/main')
+    assert.equal(result.remote, 'origin')
+  })
+
+  it('un seul remote, autre qu’origin : branche de référence locale, remote null [FEAT-100 AC-12]', () => {
+    const directory = makeRepository('main')
+    pushedTo(directory, 'upstream')
+    const result = branchesOf(directory)
+    assert.equal(result.referenceBranch, 'main')
+    assert.equal(result.remote, null)
+  })
+})
+
 describe('atelier branches non disponible', () => {
   // Expected JSON when unavailable: schemaVersion 1, the reason in `unavailable`, no branch.
   function assertUnavailable(result, reason) {
@@ -227,6 +256,37 @@ describe('atelier branches non disponible', () => {
     assert.notEqual(inClient(project, configDir, 'branches', '--delete', 'opack/x').status, 0)
     assert.deepEqual(refsAndWorktrees(project), before)
   })
+
+  it('avec --delete, en texte : message clair qui dit pourquoi, code 1 ; en JSON : branche de référence et remote null [FEAT-100 AC-13]', () => {
+    const directory = makeRepository('trunk')
+    git(directory, 'branch', 'opack/x')
+    for (const names of [[], ['opack/x']]) {
+      const text = run(directory, 'branches', '--delete', ...names)
+      assert.equal(text.status, 1, text.output)
+      assert.match(text.output, /branche de référence/)
+      const json = run(directory, 'branches', '--json', '--delete', ...names)
+      assertUnavailable(json, 'no-reference')
+      const parsed = JSON.parse(json.stdout)
+      assert.equal(parsed.referenceBranch, null)
+      assert.equal(parsed.remote, null)
+    }
+    assert.deepEqual(localBranches(directory), ['opack/x', 'trunk'])
+  })
+
+  it('projet compagnon avec --delete, en texte : message clair qui dit pourquoi, code 1 ; en JSON : branche de référence et remote null [FEAT-100 AC-13]', () => {
+    const configDir = configDirectory()
+    const companion = makeRepository('main')
+    const project = clientWithDecoys()
+    writeRegistry(configDir, { 'github.com/client/app': companion })
+    const text = inClient(project, configDir, 'branches', '--delete')
+    assert.equal(text.status, 1, text.output)
+    assert.match(text.output, /compagnon/)
+    const json = inClient(project, configDir, 'branches', '--json', '--delete')
+    assertUnavailable(json, 'companion')
+    const parsed = JSON.parse(json.stdout)
+    assert.equal(parsed.referenceBranch, null)
+    assert.equal(parsed.remote, null)
+  })
 })
 
 describe('contract of atelier branches --json', () => {
@@ -262,5 +322,16 @@ describe('contract of atelier branches --json', () => {
     for (const reason of ['no-reference', 'companion']) {
       assert.match(declarationOf(text, 'BranchesUnavailable'), new RegExp(`'${reason}'`), reason)
     }
+  })
+
+  it('avec --delete, deleted, error et refused sont déclarés, et les clés d’un refus dans BranchRefusal [FEAT-100 AC-12]', () => {
+    const text = readFileSync(typesPath, 'utf8')
+    const directory = branchesWorld().directory
+    const deleted = JSON.parse(run(directory, 'branches', '--json', '--delete', 'opack/feat-new-work-item').stdout)
+    assertDeclared(text, 'BranchesResult', deleted)
+    for (const branch of deleted.branches) assertDeclared(text, 'BranchEntry', branch)
+    const refused = JSON.parse(run(directory, 'branches', '--json', '--delete', 'main').stdout)
+    assert.equal(refused.refused.length, 1, JSON.stringify(refused.refused))
+    assertDeclared(text, 'BranchRefusal', refused.refused[0])
   })
 })
