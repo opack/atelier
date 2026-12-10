@@ -132,3 +132,19 @@ Traitement d'un point, la cellule commence par l'un de ces mots-clés : corrigé
 | Point | Fichier | Traitement |
 |---|---|---|
 | RD16. L'en-tête de `checks-reduced.test.mjs` parle encore de bout en bout pour `atelier checks`, qui tourne dans le processus | plugins/atelier/test/checks-reduced.test.mjs:8 | corrigé (56f346a) : en-tête réécrit, dans la même réouverture (accord Didier) |
+
+## Revue 2 : chantier : 2026-12-10
+- Commit revu : 66ab79b
+- Base : db214d1 (origin/main, merge-base)
+- Corrections depuis la revue 1 : bdd16e0, 56f346a, 4032ce5, 66ab79b
+- Relecteur : opus / high (recommandé) ; RB1 et RD16 réglés ; aucun autre test ne crée un commit relié pouvant reprendre le hash du commit racine du dépôt modèle ; test RB1 lancé 15 fois dans un processus neuf : 15 réussis
+
+### Bloquant
+| Point | Fichier | Traitement |
+|---|---|---|
+| Aucun | | |
+
+### À discuter
+| Point | Fichier | Traitement |
+|---|---|---|
+| Aucun | | |
