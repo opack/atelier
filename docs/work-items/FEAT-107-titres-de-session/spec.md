@@ -105,7 +105,7 @@ Hors périmètre :
 <!-- Questions à trancher avant ou pendant la conception. Les réponses vont dans decisions.md. Optionnel. -->
 
 - Dépendance : la colonne « Chantier » (ajout, remplissage par `/atelier:new`, mise à jour, EPIC ouverts) est l'objet d'un chantier préalable, décision de Didier du 2026-12-09 ; FEAT-108 « Lier les lots d'un EPIC à leurs chantiers », déclaré en `rel_depends_on`. FEAT-89 en dépend aussi pour la vérification croisée.
-- Format invalide (placeholder inconnu, `{?` non refermé) : tranché par Didier le 2026-12-09, `atelier title` sort en erreur en nommant le problème ; le hook laisse le titre inchangé et prévient une fois par session (`systemMessage`) : AC-6 et AC-14.
+- Format invalide (placeholder inconnu, `{?` non refermé) : tranché par Didier le 2026-12-09, `atelier title` sort en erreur en nommant le problème ; le hook laisse le titre inchangé et prévient une fois par épisode d'erreur, jusqu'à ce que le format redevienne valide (`systemMessage`) : AC-6 et AC-14.
 
 ## 5. Critères d'acceptation
 <!-- Format : - [ ] AC-1 : Étant donné …, quand …, alors …
@@ -128,7 +128,7 @@ Hook
 - [ ] AC-11 : Étant donné une session avec `CLAUDE_CODE_ENTRYPOINT=remote_projects`, quand le hook s'exécute deux fois de suite avec le même titre attendu, alors la première exécution rend un `additionalContext` égal à la phrase fixe du §2 avec le titre attendu, et aucun `sessionTitle`, et la seconde ne rend rien ; quand le titre attendu change, alors il rend de nouveau un `additionalContext`.
 - [ ] AC-12 : Étant donné une session sans `CLAUDE_CODE_ENTRYPOINT` ou avec une autre valeur, quand le hook s'exécute, alors il suit le comportement hors Projet (AC-8, AC-9, AC-10) et ne rend jamais d'`additionalContext` de titre.
 - [ ] AC-13 : Étant donné l'option à `off`, aucun chantier actif, plusieurs chantiers candidats, un pointeur vers un chantier sans spec, un compagnon inutilisable, un dépôt sans atelier ou une entrée de hook sans `session_id`, quand le hook s'exécute, alors il ne rend rien (sortie vide, code 0).
-- [ ] AC-14 : Étant donné un format invalide, quand le hook s'exécute, alors il ne touche pas au titre et rend un `systemMessage` qui nomme le problème, une seule fois par session.
+- [ ] AC-14 : Étant donné un format invalide, quand le hook s'exécute, alors il ne touche pas au titre et rend un `systemMessage` qui nomme le problème, une seule fois par épisode d'erreur : l'avertissement revient dans la même session si le format, redevenu valide, est de nouveau invalide.
 - [ ] AC-15 : Étant donné une erreur inattendue dans le calcul (état illisible, exception), quand le hook s'exécute, alors il sort avec le code 0 sans sortie : le prompt n'est jamais bloqué.
 - [ ] AC-16 : Étant donné l'état local des derniers titres, quand plus de 50 sessions y sont enregistrées, alors seules les 50 plus récentes sont gardées ; l'état est rangé dans `.atelier/` de la racine du code, en compagnon aussi.
 
@@ -165,3 +165,4 @@ Questions si manquant : qui peut lire / écrire quoi, et où l'autorisation est-
 - 2026-12-10 : tests regelés : a1c47ab
 - 2026-12-10 : tests rouverts (gel quitté : fd44c09) : OD21 : un avertissement par épisode d'erreur (warned effacé dès que le format redevient valide), choix de Didier
 - 2026-12-10 : tests regelés : e658cc4
+- 2026-12-10 : AC-14 et la question ouverte du format invalide disent « une seule fois par épisode d'erreur » au lieu d'« une seule fois par session », pour suivre le choix OD21 de Didier déjà appliqué par le code et les tests ; RD8 de la revue 1 de la tranche 4 (accord de Didier).
