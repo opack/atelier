@@ -12,7 +12,7 @@ signed_at: 2026-12-09
 rel_parent: EPIC-73
 rel_depends_on: FEAT-87, FEAT-108
 slice_tdd: yes
-tests_commit: 
+tests_commit: ecae12a
 slice: 4
 slice_base: 49de940da3151fdf5169883be767999a210649e0
 ---
@@ -145,3 +145,4 @@ Dépôts jetables des tests de `list` et de la vue d'ensemble : branche de réf�
 - 2026-12-10 : tests rouverts (gel quitté : 4f6d184) : AC-22 : adapter le test figé FEAT-88 AC-10 d'overview-follow-ups-command, qui exige autant d'appels git qu'avec list --ready ; la lecture des worktrees en ajoute un (choix de Didier)
 - 2026-12-10 : tests regelés : 3730706
 - 2026-12-10 : tests rouverts (gel quitté : 3730706) : OD13 (test pur du lecteur de git worktree list) et OD14 (bypass.json illisible par le système, AC-16) : ajouts seulement, choix de Didier
+- 2026-12-10 : tests regelés : ecae12a
