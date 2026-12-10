@@ -11,7 +11,7 @@ signed_at: 2026-12-08
 rel_parent: EPIC-73
 rel_depends_on: FEAT-86
 slice_tdd: 
-tests_commit: 
+tests_commit: 77d4ce2
 slice: chantier
 slice_base: ea39abe79b49715931ef2b4162eed0a2dc6eeb27
 last_slice: 5
@@ -173,3 +173,4 @@ Dépôts de fixture pour : fusion par squash, par commit de fusion, par rebase ;
 - 2026-12-10 : tests rouverts (gel quitté : ea39abe79b49715931ef2b4162eed0a2dc6eeb27) : revue du chantier, RD20 : AC-20 (branche en retard sur sa distante, livrée par sa distante)
 - 2026-12-10 : tests regelés : 71e3bbf
 - 2026-12-10 : tests rouverts (gel quitté : 71e3bbf) : build AC-20 : OB3 (branche qui suit une branche locale, plantage) et OD19 (branche égale à sa distante, contenu différent)
+- 2026-12-10 : tests regelés : 77d4ce2
