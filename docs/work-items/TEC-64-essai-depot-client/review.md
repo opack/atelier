@@ -134,8 +134,31 @@ Idée du reviewer (non retenue comme point) : site/cycle/tests.md:48 dit « sans
 | RD9. L'ADR 0037 ne réénonce pas toute la règle de l'ADR 0011 (compatibilité sans cas réel, critère du cas réel) | adr/0037-rupture-de-format-detectee-et-annoncee.md:7 | corrigé (9e60d24) |
 | RD10. « Signaler un ancien format » sans mécanisme : validation stricte ou détection de l'ancienne forme | adr/0037-rupture-de-format-detectee-et-annoncee.md:16 | corrigé (9e60d24) |
 | RD11. Liste fermée des formats persistants, sans noms ni emplacements de fichiers | adr/0037-rupture-de-format-detectee-et-annoncee.md:15 | corrigé (9e60d24) |
-| RD12. Écarts du code actuel avec l'ADR 0037 tracés nulle part | decisions.md:61 | corrigé (9e60d24) |
+| RD12. Écarts du code actuel avec l'ADR 0037 tracés nulle part | decisions.md:62 | corrigé (9e60d24) |
 
 - Bilan de la revue : quatre points à discuter, tous corrigés selon l'arbitrage de Didier (validation stricte retenue pour RD10, règles d'usage hypothétique gardées pour RD9, suite Fn annoncée pour RD12).
 
 Idées du reviewer, intégrées en 9e60d24 : « doit être documentée » pour la version des outils ; section « Mise à jour vers X.Y » du site comme lieu de l'annonce ; réécrire un fichier en relançant la commande qui l'écrit n'est pas une migration.
+
+## Revue 2 : tranche 3 : 2026-12-10
+- Commit revu : 5794245
+- Base : 17d252b
+- Corrections depuis la revue 1 : 9e60d24
+
+### Bloquant
+| Point | Fichier | Traitement |
+|---|---|---|
+| Aucun | | |
+
+### À discuter
+| Point | Fichier | Traitement |
+|---|---|---|
+| RD13. Le critère du cas réel permet une double lecture, et le Contexte tait ce que 0037 change | adr/0037-rupture-de-format-detectee-et-annoncee.md:14 | corrigé (eb2bcba) |
+| RD14. Le titre ne parle que des formats, plus du repli d'outil ni des usages hypothétiques | adr/0037-rupture-de-format-detectee-et-annoncee.md:1 | corrigé (eb2bcba) |
+| RD15. La validation stricte vise des fichiers partagés ou en prose | adr/0037-rupture-de-format-detectee-et-annoncee.md:17 | corrigé (eb2bcba) |
+| RD16. Relancer /atelier:init ne réécrit pas un registre refusé par la lecture stricte | adr/0037-rupture-de-format-detectee-et-annoncee.md:17 | corrigé (eb2bcba) |
+| RD17. Une Conséquence décrit l'état actuel du code | adr/0037-rupture-de-format-detectee-et-annoncee.md:30 | corrigé (eb2bcba) |
+
+- Bilan de la revue : RD9 à RD12 réglés ; cinq points nouveaux nés de la correction 9e60d24, tous corrigés selon l'arbitrage de Didier (validation graduée selon que le fichier appartient à atelier seul, à un autre outil ou est de la prose).
+
+Idées du reviewer, intégrées en eb2bcba : « aucune correction propre à une ancienne forme » au lieu de « jamais dans le code » ; ligne de RD12 corrigée en decisions.md:62 dans la revue 1.
