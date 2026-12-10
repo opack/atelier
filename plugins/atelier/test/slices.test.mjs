@@ -222,6 +222,17 @@ describe('resumed slice in atelier status --json', () => {
     assert.equal(resumedSlice(directory), true, 'amendement pendant la tranche')
   })
 
+  it('sans plan ni slice_base (chantier à tranche unique sur sa branche) : faux sans entrée, vrai après un amendement ; null pour un EPIC [FEAT-77 AC-12]', () => {
+    const directory = makeSlicedRepository({ id: 'FIX-20', tdd: 'no', plan: null })
+    const resumed = (path) => JSON.parse(atelierOk(path, 'status', '--json')).workItem.resumedSlice
+    assert.equal(resumed(directory), false, 'aucune entrée')
+    const text = specFileText(directory, 'FIX-20')
+    commitFiles(directory, { 'docs/work-items/FIX-20-x/spec.md': `${text.replace(/\s*$/, '')}\n\n## Amendements\n- 2026-12-10 : AC-1 précisé\n` }, 'docs(work-items): [FIX-20] amend spec')
+    assert.equal(resumed(directory), true, 'amendement')
+    const epic = makeSlicedRepository({ id: 'EPIC-20', tdd: 'no', plan: null })
+    assert.equal(resumed(epic), null, 'EPIC')
+  })
+
   it('slice_base qui n’est pas un ancêtre de HEAD : la tranche est reprise [FEAT-77 AC-12]', () => {
     const directory = makeSlicedRepository({ tdd: 'no' })
     setHeader(directory, 'FEAT-20', { slice: '2', slice_base: 'f'.repeat(40) })
