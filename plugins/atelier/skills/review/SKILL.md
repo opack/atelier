@@ -85,7 +85,7 @@ Avant de relancer, consigne cette revue dans `review.md` (étape 4) : `atelier r
 
 ## 4. Consigner
 
-Dans le dossier du chantier, `review.md` (créé depuis `atelier template review` s'il n'existe pas ; remplace `{{ID}}`, `{{TITLE}}`, `{{DATE}}`) : une section `## ` par revue, avec sa portée (« tranche N » ou « chantier »), la date, le commit revu (`git rev-parse --short HEAD`), la base, les points et leur traitement. Le titre de section porte le numéro de la revue dans sa portée : `## Revue 1 : tranche 1 : <date>`, puis `## Revue 2 : tranche 1 : <date>` pour la relance, qui ajoute sous la base une ligne `- Corrections depuis la revue 1 : <commits>`.
+Dans le dossier du chantier, `review.md` (créé depuis `atelier template review` s'il n'existe pas ; remplace `{{ID}}`, `{{TITLE}}`, `{{DATE}}`) : une section `## ` par revue, avec sa portée (« tranche N » ou « chantier » ; aucune pour un chantier à tranche unique ou une revue d'ensemble d'EPIC : `## Revue 1 : <date>`), la date, le commit revu (`git rev-parse --short HEAD`), la base, les points et leur traitement. Le titre de section porte le numéro de la revue dans sa portée : `## Revue 1 : tranche 1 : <date>`, puis `## Revue 2 : tranche 1 : <date>` pour la relance, qui ajoute sous la base une ligne `- Corrections depuis la revue 1 : <commits>`.
 
 Les points vont dans les tableaux `### Bloquant` (`RB`) et `### À discuter` (`RD`), titres exacts. La cellule « Point » a la forme `<ID>[ (repris)| (ex-<ID>)]. <intitulé>` :
 - point nouveau : `RB2. Push non vérifié` ;
