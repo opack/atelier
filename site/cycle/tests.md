@@ -117,7 +117,7 @@ Ce qui est permis à la réouverture :
 Qui décide de rouvrir dépend du [niveau de supervision](../fondations/supervision) :
 
 - **`full`** : rouvrir les tests est toujours votre décision ;
-- **`light`** : pour **ajouter** un test, ou en reformuler un sans changer ses assertions, sur un point de revue ou de surapprentissage traité `test ajouté`, l’agent rouvre sans vous demander, et vous le dit. La raison tracée est l’identifiant du point et ce qu’il vise.
+- **`light`** : pour **ajouter** un test, ou en reformuler un sans changer ses assertions, sur un point de revue ou de surapprentissage traité `test ajouté`, l’agent rouvre sans vous demander, et vous le dit. La raison tracée est l’identifiant du point et ce qu’il vise. Cette réouverture est marquée `(Claude)` dans les amendements de la spec (« tests rouverts (gel quitté : …) (Claude) : … », écrite par `atelier reopen-tests --ai`) : elle ne rend pas la tranche reprise, et le commit de la tranche peut encore se faire sans question (voir [Implémentation](./implementation#valider-puis-commiter)).
 
 À tous les niveaux, **modifier ou retirer une assertion figée** arrête l’agent pour vous, avec les options (modifier le test parce qu’il est faux, amender d’abord la spec, ou laisser le test tel quel), sa recommandation et leur conséquence, sauf si vous l’avez déjà décidé pour cette assertion. Une correction qui demande d’amender la spec l’arrête aussi.
 

@@ -59,7 +59,7 @@ Le commit d’une tranche se fait sans question quand, pendant `/atelier:build`,
 - **Arrêts.** Une correction qui demande d’amender la spec, ou de modifier ou retirer une assertion figée, arrête le travail pour vous. Ajouter un test, ou le reformuler sans changer ses assertions, ne vous est pas demandé en `light`.
 - **Relances bornées.** Une relance porte sur le diff des corrections et ne remonte que des bloquants et des décisions. Après deux revues d’une même portée, l’agent n’en lance pas une troisième de lui-même : il vous présente ce qui reste, avec l’option de relancer.
 - **`plan.md` tenu à jour.** Il décrit ce qui a été fait : un écart au plan le met à jour, avec la raison dans `decisions.md`, commités aussitôt après le commit de code qui s’écarte.
-- **Marqueur `(Claude)`.** Une entrée de `decisions.md` écrite par l’IA sans votre accord porte `(Claude)` dans son titre : `## AAAA-MM-JJ (Claude) : …`. Une entrée sans ce marqueur porte votre accord ; quand vous validez le commit de la tranche, ses décisions perdent le marqueur.
+- **Marqueur `(Claude)`.** Une entrée de `decisions.md` écrite par l’IA sans votre accord porte `(Claude)` dans son titre : `## AAAA-MM-JJ (Claude) : …`. Une entrée sans ce marqueur porte votre accord ; quand vous validez le commit de la tranche, ses décisions perdent le marqueur. Le même marqueur signale, dans les amendements de la spec, une réouverture des tests faite par l’IA sans vous (`atelier reopen-tests --ai`).
 - **Sollicitations.** Toute question de `/atelier:review`, `/atelier:build` et `/atelier:write-tests`, validation comprise, présente les options, une recommandation et la conséquence de chacune.
 
 ## Comment le niveau se résout
