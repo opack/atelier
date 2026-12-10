@@ -12,9 +12,9 @@ signed_at: 2026-12-09
 rel_parent: EPIC-73
 rel_depends_on: FEAT-87
 slice_tdd: yes
-tests_commit: 938877e
-slice: 2
-slice_base: 6a7398d96fd7d4e81cb9af5a6240a7004566bc25
+tests_commit: 
+slice: 3
+slice_base: 4c335bb1a789771c883b5519c040959bfc65993b
 ---
 
 # FEAT-88 Suites des bilans dans la vue d'ensemble
