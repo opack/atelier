@@ -220,3 +220,20 @@ Idée (sans traitement) : `new` §3 cite pour `error` des `epics` « divergée o
 | RD30. `plan` §6 pousse deux fois, la seconde avec un `<remote>` déduit par la skill (ADR 0026) | skills/plan/SKILL.md:50 | corrigé (47a3209) : un seul push, celui du §3 de `/atelier:use` (`project.push.args`), même sans spec à commiter ; la suite « `plan` §6 déduit `<remote>` » de decisions.md est retirée (accord Didier) |
 
 - RD23 et RD24 (reportés de la tranche 3) : réglés par b0ffdcd, tests 830bca8 et 1e3c512 ; leurs cellules de la tranche 3 sont réécrites. OD14, OD16, OD18, OD19 couverts ; OD17 en partie (RD28).
+
+## Revue 2 : tranche 4 : 2026-12-10
+- Commit revu : b3dd289
+- Base : 6895f44 (slice_base)
+- Corrections depuis la revue 1 : 47a3209, b3dd289
+
+### Bloquant
+| Point | Fichier | Traitement |
+|---|---|---|
+| Aucun | | |
+
+### À discuter
+| Point | Fichier | Traitement |
+|---|---|---|
+| RD31. En compagnon, `plan` §6 ne pousse plus la branche d'intégration de l'EPIC : le §3 de `/atelier:use` s'arrête en compagnon (régression de la correction de RD30) | skills/plan/SKILL.md:50, skills/use/SKILL.md:40 | corrigé (cd3930a) : `plan` §6 pousse la branche par `project.push.args` selon les cas du §3 de `/atelier:use`, y compris en compagnon, et dit si le push échoue (accord Didier) |
+
+- Bilan de la revue : RD27, RD29 et RD30 vérifiés corrigés ; traitements consignés cohérents.
