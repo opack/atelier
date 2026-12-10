@@ -147,3 +147,24 @@ Traitement d'un point, la cellule commence par l'un de ces mots-clés : corrigé
   - Une raison de débrayage contenant un saut de ligne casse la ligne du texte (fichier local écrit par l'utilisateur).
   - `problems-bypasses.test.mjs` importe deux fois le même module sur deux lignes (test figé, forme).
   - `shownVersions` est calculé trois fois par section (idée déjà notée en tranche 2).
+
+## Revue 2 : tranche 4 : 2026-12-10
+- Commit revu : 442f5ec
+- Base : 49de940
+- Corrections depuis la revue 1 : 739ea79, bdc8805, 1afaeda, 4c329aa
+
+### Bloquant
+| Point | Fichier | Traitement |
+|---|---|---|
+| Aucun | | |
+
+### À discuter
+| Point | Fichier | Traitement |
+|---|---|---|
+| Aucun | | |
+
+- Bilan de la revue : RD13 à RD16 vérifiés réglés, aucune ligne figée touchée, 1678 tests verts.
+- Informations :
+  - Le commentaire de `bypassProblems` (`lib/problems.mjs`) dépasse la largeur des lignes voisines depuis RD15.
+  - Le comparateur « numéro puis identifiant » existe deux fois dans `lib/problems.mjs` (doublons et débrayages) : à mettre en commun si une troisième famille en a besoin.
+  - Le commentaire sur le contenu d'un `bypass.json` est placé au-dessus de `FORGOTTEN_TEXTS` et non de `parseBypass`.
