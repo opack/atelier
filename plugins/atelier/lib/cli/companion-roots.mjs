@@ -5,7 +5,7 @@ import { execFileSync } from 'node:child_process'
 import { existsSync, readFileSync, realpathSync } from 'node:fs'
 import { homedir } from 'node:os'
 import { basename, dirname, isAbsolute, join, relative, resolve, sep } from 'node:path'
-import { configFile, decideRoots, isWithin, parseRegistry, remoteKey } from '../companion.mjs'
+import { configFile, decideRoots, insideTree, isWithin, parseRegistry, remoteKey } from '../companion.mjs'
 
 // Where the file system usually ignores the case of paths.
 export function ignoresCase() {
@@ -136,7 +136,7 @@ export function resolveRoots(codeRoot, { withIgnored = false } = {}) {
           if (candidates.length > 0) {
             input.repository = repositoryRoots(codeRoot)
             for (const state of Object.values(input.states)) {
-              if (input.repository && state.canonical && isWithin(input.repository.rootCanonical, state.canonical, ignoresCase()) && state.canonical !== input.repository.rootCanonical) {
+              if (input.repository && state.canonical && insideTree(input.repository.rootCanonical, state.canonical, ignoresCase())) {
                 state.ignored = ignoredByGit(input.repository.rootCanonical, state.canonical)
               }
             }

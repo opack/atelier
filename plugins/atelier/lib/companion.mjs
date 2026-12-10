@@ -89,6 +89,12 @@ export function isWithin(outer, inner, ignoreCase = false) {
   return within && (ignoreCase || inner.slice(0, outer.length) === outer)
 }
 
+// True when `path` lies strictly inside the project's tree `root` (both canonical): inside it, and not the root
+// itself. The single rule shared by registration, root collection and resolution (FEAT-111).
+export function insideTree(root, path, ignoreCase = false) {
+  return isWithin(root, path, ignoreCase) && !isWithin(path, root, ignoreCase)
+}
+
 // Which root holds a file: { root: 'code' | 'atelier', relativePath } (forward slashes), or null outside
 // both. `roots` = { codeRoot, atelierRoot }; the paths are absolute and canonical (links resolved).
 export function locateFile({ codeRoot, atelierRoot }, filePath, ignoreCase = false) {
@@ -156,7 +162,7 @@ export function decideRoots({ codeRoot, hasProjectConfig, keys = [], registry = 
     return outcome(`Claude est lancé dans un sous-dossier (${codeRoot}) : lance-le à la racine du dépôt (${repository.rootLogical}) pour utiliser le compagnon.`)
   }
   // A companion inside the project's tree is usable only while git ignores it (`state.ignored`, FEAT-111).
-  const inTree = repository && state.canonical && isWithin(repository.rootCanonical, state.canonical, ignoreCase) && !isWithin(state.canonical, repository.rootCanonical, ignoreCase)
+  const inTree = repository && state.canonical && insideTree(repository.rootCanonical, state.canonical, ignoreCase)
   if (inTree && state.ignored !== true) {
     return outcome(notIgnoredReason(path, repository.rootLogical, anchoredExcludeLine(repository.rootCanonical, state.canonical)))
   }
