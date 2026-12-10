@@ -322,3 +322,29 @@ Traitement d'un point, la cellule commence par l'un de ces mots-clés : corrigé
   - main est en 0.30.0 ; 0.31.0 n'existe que sur la branche de TEC-96, qui devra monter au-delà de 0.32.0 si FEAT-108 fusionne en premier (conflit sur plugin.json).
   - La ligne de risque « Lot 7 » d'EPIC-14 dépasse la lettre de SD7 mais suit la décision de Didier (copie identique de la branche de FEAT-111).
   - EPIC-85 et EPIC-94 (brouillons) n'ont de plan sur aucune branche : rien à migrer.
+
+## Revue 1 : chantier : 2026-12-10
+- Commit revu : 60f5c7b
+- Base : b057d8d (merge-base avec main)
+
+### Bloquant
+| Point | Fichier | Traitement |
+|---|---|---|
+| Aucun | | |
+
+### À discuter
+| Point | Fichier | Traitement |
+|---|---|---|
+| RD28. Le commentaire du template de plan d'EPIC dit « écrit une fois puis laissé tel quel » sans l'exception de la colonne « Chantier » et des lots ajoutés | `plugins/atelier/templates/plan-epic.md:3` | corrigé (1045851) |
+| RD29. `objectiveProblem`, fonction pure, rangée dans `lib/cli/epic-lots.mjs` | `plugins/atelier/lib/cli/epic-lots.mjs:23` | corrigé (c14991e) |
+| RD30. L'ADR 0030 et le site interdisent la correction à la main que la spec prévoit pour libérer un lot ou changer un enfant de lot | `docs/work-items/FEAT-108-lier-lots-epic-chantiers/adr/0030-plan-epic-colonne-chantier.md:22`, `site/fondations/types.md:70` | corrigé (aa42ae9, 18a7687) : option (a) choisie par Didier, retrait ou déplacement d'un identifiant hors reprise à la main, en exception tracée dans le `decisions.md` de l'EPIC |
+| RD31. L'ancien libellé « en cours ailleurs » reste dans le nom d'un test d'AC-3 et un commentaire | `plugins/atelier/test/epic-lots-command.test.mjs:251`, `:287` | corrigé (9641fd4) : option (a) choisie par Didier, nom et commentaire renommés, aucune assertion touchée |
+
+- Bilan de la revue : aucun bloquant ; RD28 à RD31 corrigés avec l'accord de Didier.
+- Informations :
+  - AC-1 à AC-8, AC-13 et AC-15 couverts par des tests étiquetés ; AC-9, AC-10, AC-12 et AC-14 vérifiés à la relecture (contrat JSON d'`epic-lot`, chemins et enfants lus par la CLI, ADR 0025 et 0026).
+  - AC-11 : `epicPlanProblems` ne signale rien sur les neuf plans ; les chantiers ouverts depuis le relevé n'ont pas de `rel_parent`.
+  - Les branches qui n'ont pas fusionné main afficheront « Le plan de EPIC-x est à corriger » jusqu'à leur prochaine fusion de main : bruit sans blocage.
+  - Build du site vert après la fusion b67a7f9.
+  - EPIC-94 (brouillon) devra inscrire chaque lot ouvert par `atelier epic-lot` (ADR 0030).
+  - Les 9 commits `[EPIC-xx]` restent signalés par `check-commits` : couverts par l'exception RD26.
