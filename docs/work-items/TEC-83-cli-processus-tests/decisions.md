@@ -51,3 +51,23 @@
 - Contexte : `runCli` (`test/helpers.mjs`), seul aiguillage des utilitaires partagés, lance dans le processus toute commande sauf celles de `refusedCommands` (`hook-guard`, `hook-gate`, `close-follow-up`, `open`, `overview`), qu'il passe à `atelierBinaryRun` sans le signaler.
 - Tests concernés au commit 41b860f : `overview` par `inClient` dans `overview-companion.test.mjs` (lignes 31, 38 et 60) et `overview-contract.test.mjs` (ligne 93) ; `overview --json` par `overviewOf` (`helpers-overview.mjs`, bâti sur `atelierWithEnv`) dans `overview-command.test.mjs` (lignes 25, 130 et 145) et `overview-contract.test.mjs` (lignes 35 et 83). Les autres commandes refusées passent déjà par le binaire en direct (`hookIn`, `spawnSync`, `execFileSync`). La règle vaut pour tout utilitaire bâti sur `runCli`, `atelierWithEnv` ou `inClient` (revue 2, RD11).
 - Conséquence : l'inventaire de l'AC-4 (tranche 3) compte ces lancements du binaire avec les appels directs, en cherchant aussi les commandes refusées passées aux utilitaires partagés.
+
+## 2026-12-10 : choix de la bascule des fichiers de test (tranche 3)
+- Contexte : décisions rendues par implementer pour la bascule des lancements directs du binaire.
+- `environmentChanges(env)` (`test/helpers.mjs`) traduit un environnement complet en modifications pour `runCli` (`undefined` pour une variable absente, `CLAUDE_PROJECT_DIR` compris) : `list-open` et `checks-reduced` passent un environnement complet, et `open` reçoit ainsi du binaire exactement cet environnement, `PATH` compris. Écarté : garder un `spawnSync` direct pour `open`, inutile ; réécrire `withoutProjectDirectory`, appelé dans le corps des tests.
+- `list-versions` : seule la ligne de lancement de `list --json` change dans le corps du test, ses assertions restent telles quelles. Écarté : un utilitaire local, qui changeait la même ligne.
+- `adr-form` : `GIT_TRACE` passe par l'environnement de `runCli` ; les `git` lancés dans le processus en héritent, le compte est le même que par le binaire (6 et 6).
+- `checks-reduced` : `checks` passe dans le processus ; `hook-gate` reste un `spawnSync` avec son entrée standard.
+- RD5 (reporté de la tranche 1) : test ajouté dans `helpers-cli.test.mjs`, `atelierBinaryRun` et `runInProcess` comparés avec une variable ajoutée (`CLAUDE_CONFIG_DIR` vers un registre illisible) et une retirée (`CLAUDE_PROJECT_DIR`, lancé d'un sous-dossier). Écarté : `CLAUDE_PROJECT_DIR` vers un chemin inexistant, variable que `runCli` pose déjà.
+
+## 2026-12-10 : inventaire des tests de bout en bout gardés sur le binaire (AC-4)
+- Contexte : l'AC-4 se vérifie en revue ; recensement au commit de la tranche 3, appels directs et commandes refusées passées aux utilitaires partagés (entrée RD8 ci-dessus).
+- `hook-guard` (entrée standard) : `conventions`, `identifiers-work-items`, `pointer`, `write-guard-adr` en direct ; `write-guard-companion`, `adr-companion`, `companion-roots`, `review-companion` par `hookIn`.
+- `hook-gate` (entrée standard) : `checks`, `close-spike`, `stop-hook-adr`, `checks-reduced` en direct ; `write-guard-companion`, `adr-companion`, `companion-copy`, `companion-roots` par `hookIn`.
+- `hook-session-start` (entrée standard) : `companion-roots`, `next-step-companion` par `hookIn`.
+- `close-follow-up` (texte sur l'entrée standard) : `follow-ups-close-command`, `follow-ups-companion`.
+- `open` (`main` asynchrone) : `list-open`, `list-open-exit`.
+- `overview` (`main` asynchrone) : `overview-html` en direct ; `overview-command`, `overview-contract`, `overview-follow-ups-command` par `overviewOf` ; `overview-companion`, `overview-contract`, `overview-follow-ups-command` par `inClient`.
+- `commit-docs` par `commitDocsAsync` (`commit-docs`), serveur HTTP local dans le processus du test.
+- Le lanceur : `helpers-cli.test.mjs` compare chaque cas de l'AC-1 au binaire réel (sortie, code de sortie) ; `windows-launcher` vérifie `bin/atelier.cmd`.
+- Conséquence : plus aucun lancement direct du binaire pour une commande que le processus peut porter.
