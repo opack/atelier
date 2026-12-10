@@ -52,3 +52,8 @@ Une décision qui s'impose aux chantiers suivants (portée projet) devient un AD
 ## 2026-12-10 : revue 1 de la tranche 1
 - RD1 (Didier) : `{slice}` et `{slices}` vides pour un chantier clos, comme `{progress}` ; la règle de clôture vit dans `sliceNumber` (`6129a47`). Le champ `status` dans le résumé est écarté pour l'instant : le résumé se construit en tranche 2.
 - Surapprentissage de la correction (Didier, 2026-12-10) : OD6 corrigé (commentaires décalés) ; OD7 traité par un commentaire de contrat : un chantier clos se reconnaît à son mot d'étape, donc `step` du résumé doit venir de `stepWord`. À vérifier à la revue de la tranche 2, qui construit le résumé ; option écartée : `status` dans le résumé (réouverture des tests pour un appelant qui n'existe pas encore).
+
+## 2026-12-10 : aucun nom de personne réelle dans le code, les tests ni la spec
+- Contexte : les tests des tranches 1 et 2 nommaient le format par défaut d'après le mainteneur ; deux occurrences existaient déjà sur `main` (`test/adr-companion.test.mjs`, `skills/list/SKILL.md`).
+- Écarté : un chantier à part pour les deux occurrences de `main` (trop petit, choix du mainteneur).
+- Conséquence : tests corrigés après réouverture (84ee7bd, regel fa8710e), spec amendée ; l'exemple de `skills/list/SKILL.md` se corrige au build de la tranche 2 (code, interdit en phase de tests). Les journaux des chantiers clos ne sont pas réécrits.
