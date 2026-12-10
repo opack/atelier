@@ -59,5 +59,13 @@ Une décision qui s'impose aux chantiers suivants (portée projet) devient un AD
 - Contexte : tranche 3, l'ADR 0011 cesse de valoir avec Envo ; des fichiers relus par atelier (registre, configuration et documents du compagnon, chantiers clos) vivent désormais hors de ce dépôt.
 - Écarté : la migration outillée (recommandée par le planner), parce qu'une migration testée par changement de format coûte à chaque chantier pour un seul utilisateur qui peut corriger à la main ; la double lecture avec dépréciation, parce qu'elle double lectures et tests pour des utilisateurs qui n'existent pas encore.
 - Conséquence : jamais de lecture silencieuse d'un ancien format, rupture annoncée au bilan et sur le site avec la correction à la main, version mineure au moins ; réexamen dès qu'atelier sert un autre utilisateur que son auteur.
-- Écarts du code actuel avec l'ADR 0037 (revue 1 de la tranche 3, RD12) : des lectures tolèrent ce que l'ADR veut refuser, dont les en-têtes de spec qui acceptent toute clé (`parseFrontMatter`) et les chantiers clos aux critères `CA-n` relus sans signal par `list` et `overview` ; ils deviennent une suite Fn du bilan, reprise en tranche 6, pas du texte de l'ADR.
+- Écarts du code actuel avec l'ADR 0037 (revue 1 de la tranche 3, RD12) : des lectures tolèrent ce que l'ADR veut refuser, dont les en-têtes de spec qui acceptent toute clé (`parseFrontMatter`) et les chantiers clos aux critères `CA-n` relus sans signal par `list` et `overview` ; ils deviennent une suite Fn du bilan, reprise en tranche 6, pas du texte de l'ADR. La suite chiffre les chantiers clos aux critères `CA-n` qui seront signalés illisibles.
+- Relecture d'acceptation de l'ADR 0037 (accord de Didier) : AD1 un changement de sens doit changer la forme, AD2 chantier illisible signalé quel que soit son statut ou sa branche, AD3 refus d'un format plus récent assumé (ADR 0008, `--plugin-dir`).
 - Portée : projet, ADR 0037
+
+## 2026-12-10 : l'ADR 0037 est accepté en tranche 3, pas en tranche 6
+- Contexte : `set-reviewed` refuse une tranche qui ne livre qu'un ADR proposé, rangé dans le dossier du chantier (« tranche vide », règle de FIX-48).
+- Écarté : corriger atelier dans TEC-64 (tests rouverts, build et revue en plus pour un trou sans rapport avec l'essai) ; un FIX à part (TEC-64 bloqué jusqu'à sa fusion).
+- Conséquence : choix de Didier, l'ADR est accepté dès la tranche 3 et la ligne de `CLAUDE.md` qui cite l'ADR 0011 est réécrite dans la même tranche ; l'essai sur Envo se fait sous l'ADR 0037. La tranche 6 garde la fermeture des suites et la version. Le trou (une tranche qui ne livre qu'un ADR proposé est jugée vide, déjà rencontré par TEC-96) devient une suite du bilan.
+
+## 2026-12-10 : ADR 0037 acceptée par Claude
