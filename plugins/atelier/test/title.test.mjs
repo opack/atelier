@@ -359,7 +359,26 @@ describe('session title: hook answer', () => {
     const warned = decide({ current: 'FEAT-1 tests', entry: written.entry, expected: null, problem: 'Placeholder vide « {} » à la position 1.' })
     assert.equal(typeof warned.output?.systemMessage, 'string')
     // The title atelier wrote is still its own: a renamed session stays alone, an unchanged one is not rewritten.
-    assert.deepEqual(decide({ current: 'FEAT-1 tests', entry: kept(warned, written.entry) }), { output: null, entry: null })
-    assert.deepEqual(decide({ current: 'Mon titre', entry: kept(warned, written.entry), expected: 'FEAT-1 build' }), { output: null, entry: null })
+    assert.equal(decide({ current: 'FEAT-1 tests', entry: kept(warned, written.entry) }).output, null)
+    assert.equal(decide({ current: 'Mon titre', entry: kept(warned, written.entry), expected: 'FEAT-1 build' }).output, null)
+  })
+
+  it('un format redevenu valide clôt l\'avertissement : une nouvelle erreur avertit de nouveau, une fois [FEAT-107 AC-14]', () => {
+    const problem = 'Placeholder vide « {} » à la position 1.'
+    for (const entrypoint of [undefined, PROJECT]) {
+      const written = decide({ entrypoint })
+      const warned = decide({ entrypoint, entry: written.entry, expected: null, problem })
+      // Valid again, nothing to show: the title is unchanged, or was renamed by hand.
+      for (const current of ['FEAT-1 tests', 'Mon titre']) {
+        const fixed = decide({ entrypoint, current, entry: kept(warned, written.entry) })
+        assert.equal(fixed.output, null, `${entrypoint}, ${current} : réponse au format corrigé`)
+        const again = decide({ entrypoint, current, entry: kept(fixed, kept(warned, written.entry)), expected: null, problem })
+        assert.ok(again.output?.systemMessage?.includes(problem), `${entrypoint}, ${current} : nouvelle erreur non signalée`)
+        const after = kept(again, kept(fixed, kept(warned, written.entry)))
+        assert.deepEqual(decide({ entrypoint, current, entry: after, expected: null, problem }), { output: null, entry: null }, `${entrypoint}, ${current} : second avertissement`)
+        // The title atelier wrote is still its own.
+        assert.equal(decide({ entrypoint, current, entry: after }).output?.hookSpecificOutput, undefined, `${entrypoint}, ${current} : titre réécrit`)
+      }
+    }
   })
 })
