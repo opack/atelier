@@ -235,3 +235,25 @@ Traitement d'un point, la cellule commence par l'un de ces mots-clés : corrigé
   - Le commentaire d'en-tête de `templates/plan-epic.md` n'a pas l'exception de la colonne « Chantier ».
   - `sign` et `amend` renvoient à `new` §6 sans la syntaxe d'écriture (choix consigné).
   - Nom de test et commentaire « en cours ailleurs » dans `test/epic-lots-command.test.mjs:252,287` : à renommer à la prochaine réouverture des tests.
+
+## Revue 2 : tranche 5 : 2026-12-10
+- Commit revu : d985d6d
+- Base : 227a139 (slice_base)
+- Corrections depuis la revue 1 : a47cd50, 4f941d2, d985d6d
+
+### Bloquant
+| Point | Fichier | Traitement |
+|---|---|---|
+| Aucun | | |
+
+### À discuter
+| Point | Fichier | Traitement |
+|---|---|---|
+| RD21. `/atelier:plan` écarte les enfants abandonnés, alors que la spec §2 et l'ADR 0030 veulent tout enfant au plan | `plugins/atelier/skills/plan/SKILL.md:31` | corrigé (ec704f2), option (b) de Didier : filtre retiré |
+
+- Bilan de la revue : RB3, RD15 à RD19 vérifiés corrigés, RD20 vérifié (spec amendée) ; RD21, introduit par la correction de RB3, corrigé avec l'accord de Didier (une ligne de forme, sans troisième revue).
+- Informations :
+  - `plan.md` : l'intitulé de la tranche 3 dit encore « enfants en cours ailleurs » (tranche passée).
+  - `test/epic-lots-command.test.mjs:252,287` garde l'ancien libellé (déjà noté).
+  - Un enfant connu seulement sur une autre branche a `path: null` dans `atelier list --all --json` : le planner n'a que son titre, suffisant pour proposer un lot.
+  - `/atelier:plan` §5 : le 2. et le 3. se renvoient l'un à l'autre, à aplanir si on y repasse.
