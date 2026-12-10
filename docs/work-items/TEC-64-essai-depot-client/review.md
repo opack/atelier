@@ -61,3 +61,60 @@ Idée du reviewer (non retenue comme point) : site/projet/compagnon.md:112 ne ci
 | Aucun | | |
 
 - Bilan de la revue : RD5 réglé ; aucun point nouveau.
+
+## Revue 1 : tranche 2 : 2026-12-09
+- Commit revu : 224a10e
+- Base : 9f1f6b2
+
+### Bloquant
+| Point | Fichier | Traitement |
+|---|---|---|
+| RB1. Sans plan.md (FIX, TEC), les consignes n'ont pas d'endroit où écrire le lien test ↔ critère | plugins/atelier/skills/write-tests/SKILL.md:55 | corrigé (3b3ff9e) |
+
+### À discuter
+| Point | Fichier | Traitement |
+|---|---|---|
+| RD6. Le commit « test links » échoue quand implementer ne rend aucune ligne | plugins/atelier/skills/build/SKILL.md:77 | corrigé (3b3ff9e) |
+| RD7. plan.md annonce docs-companion.test.mjs, le test livré est docs-test-labels.test.mjs | docs/work-items/TEC-64-essai-depot-client/plan.md:13 | corrigé (bb59043) |
+
+- Bilan de la revue : un bloquant, deux points à discuter, tous corrigés selon l'arbitrage de Didier.
+
+Idées du reviewer : retouches de style retenues par Didier et faites en 3b3ff9e (règle « AC vérifié hors test » en tête dans reviewer.md, redondance de write-tests, double deux-points de build) ; non traitées : écart « une ligne par critère » de la spec contre « une ligne par couple » (OB1, à reprendre au bilan), signaler dans conception.md ou le template plan.md que les lignes du lien vivent sous les tranches, mettre à jour la ligne du plan si un test est renommé avant le gel.
+
+## Revue 2 : tranche 2 : 2026-12-09
+- Commit revu : bb59043
+- Base : 9f1f6b2
+- Corrections depuis la revue 1 : 3b3ff9e, bb59043
+
+### Bloquant
+| Point | Fichier | Traitement |
+|---|---|---|
+| Aucun | | |
+
+### À discuter
+| Point | Fichier | Traitement |
+|---|---|---|
+| RD8. « Chantier sans tranche » ne correspond pas au vocabulaire « chantier à tranche unique » | plugins/atelier/agents/reviewer.md:19 | corrigé (17d252b) |
+
+- Bilan de la revue : RB1, RD6 et RD7 réglés ; un point à discuter, corrigé selon l'arbitrage de Didier.
+
+Idées du reviewer, retenues par Didier et faites en 17d252b : « un chantier sans plan.md » sans exemples limitatifs (un SPIKE en TDD peut n'en avoir aucun) ; plan.md créé en fichier nu, sans le template.
+
+## Revue 3 : tranche 2 : 2026-12-10
+- Commit revu : 17d252b
+- Base : 9f1f6b2
+- Corrections depuis la revue 2 : 17d252b
+
+### Bloquant
+| Point | Fichier | Traitement |
+|---|---|---|
+| Aucun | | |
+
+### À discuter
+| Point | Fichier | Traitement |
+|---|---|---|
+| Aucun | | |
+
+- Bilan de la revue : RD8 réglé ; aucun point nouveau.
+
+Idée du reviewer (non retenue comme point) : site/cycle/tests.md:48 dit « sans le modèle », alors que la page Référence > Templates et les skills disent « template ».
