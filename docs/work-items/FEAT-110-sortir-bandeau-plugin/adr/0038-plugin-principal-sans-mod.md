@@ -18,8 +18,9 @@ Le plugin atelier se charge dans des clients de Claude Code qui ne savent pas to
 Formule la règle voulue en « doit / ne doit jamais ». Ce que le code n'applique pas encore n'en est pas retiré et n'est
 pas écrit ici. -->
 - Le plugin principal `atelier` ne doit porter aucun mod (aucune clé `modules`, aucun module de hooks).
-- Tout mod d'atelier doit vivre dans un plugin à part de la même marketplace, qui déclare `atelier` en dépendance, porte la même version et n'affiche que ce que rend la CLI du plugin principal (ADR 0026).
-- Ce plugin peut contenir la seule logique qui lui permet de trouver la CLI du plugin principal installé ; il ne doit jamais lire l'état d'atelier lui-même.
+- Tout mod d'atelier doit vivre dans un plugin à part de la même marketplace, qui déclare `atelier` en dépendance et n'affiche que ce que rend la CLI du plugin principal. La règle de l'ADR 0026 sur le mod (ni import, ni logique d'état, aucun texte affiché hors le séparateur) vaut pour tout mod d'atelier, où qu'il vive.
+- Un plugin de mod doit porter la même version que le plugin principal : il lit une sortie de la CLI dont le format peut changer d'une version à l'autre, et il retrouve le plugin principal par cette version.
+- Un plugin de mod ne doit contenir d'autre logique que celle qui trouve la CLI du plugin principal installé, couverte par `npm test` avec un faux moteur ; il ne doit jamais lire l'état d'atelier.
 
 ## Alternatives rejetées
 <!-- Au moins deux options écartées, dont le statu quo, chacune avec sa raison.
@@ -32,7 +33,7 @@ Option : raison. -->
 ## Conséquences
 <!-- Ce que la règle implique, avec au moins une conséquence négative acceptée.
 Aucun contenu de chantier : ni écart du code, ni plan d'action, ni correction ; ces suites vont dans le bilan du chantier. -->
-- Le plugin principal se charge partout où Claude Code charge un plugin, avec ou sans mods.
+- Les skills et la CLI du plugin principal se chargent partout où Claude Code charge un plugin, avec ou sans mods ; ses hooks ne tournent que là où Claude Code les exécute.
 - Négatif : l'utilisateur qui veut le bandeau installe et met à jour deux plugins, et une option d'affichage (`status_footer`) se règle sur le second.
 - Négatif : le plugin du mod dépend de l'emplacement d'installation du plugin principal, qu'il doit retrouver lui-même faute d'API pour cela ; un changement de cet emplacement par Claude Code peut le priver de bandeau sans toucher au plugin principal.
 - Les deux plugins montent de version ensemble.
