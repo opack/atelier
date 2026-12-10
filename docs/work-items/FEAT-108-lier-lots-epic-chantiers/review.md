@@ -164,3 +164,25 @@ Traitement d'un point, la cellule commence par l'un de ces mots-clés : corrigé
 | Aucun | | |
 
 - Bilan de la revue : RB1, RD10 à RD12 vérifiés corrigés, comportement de RD11 et RD12 identique, aucune régression ; aucun point ; tranche 3 prête à valider.
+
+## Revue 1 : tranche 4 : 2026-12-10
+- Commit revu : 02d29ec
+- Base : 885d68c (slice_base)
+
+### Bloquant
+| Point | Fichier | Traitement |
+|---|---|---|
+| RB2. `check-spec` ne compte que le `rel_parent` de la spec lue, contre l'ADR 0025 | `plugins/atelier/lib/cli/epic-lots.mjs:183` | corrigé (9b848d3) : parent par `parentsOf`, index lu dès que la spec a un `id`, OD19 revu dans `decisions.md` ; sans test (tests figés) |
+
+### À discuter
+| Point | Fichier | Traitement |
+|---|---|---|
+| RD13. Paramètre `config` inutilisé dans `lotWarningFor` | `plugins/atelier/lib/cli/epic-lots.mjs:181` | corrigé (9b848d3) |
+
+- Bilan de la revue : RB2 et RD13 corrigés (accord de Didier), sans test (tests figés).
+- Informations :
+  - Trois chemins vers le plan de l'EPIC parent (`resolveEpicPlan`, `lotWarningFor`, `findWorkItemDirectory` dans `commit-docs`) : à factoriser s'il en vient un quatrième.
+  - `commit-docs` compare le chemin du plan accepté en tenant compte de la casse, contrairement aux dossiers permis (`isWithin`, `ignoresCase`) ; sans effet pour un plan présent sur le disque.
+  - Une spec sans `id` mais avec `rel_parent` affiche un identifiant vide dans l'avertissement, à côté du problème « id manquant ».
+  - Un EPIC parent clos reçoit la proposition `atelier epic-lot`, que `epic-lot` refuse (déjà noté).
+  - `missingLotWarning` n'est testée qu'à travers la CLI.
