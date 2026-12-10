@@ -5,8 +5,9 @@ import path, { join } from 'node:path'
 import { describe, it } from 'node:test'
 import { atelierBin, atelierRun, commitFiles, git, makeSlicedRepository, environmentChanges, runCli, temporaryDirectory } from './helpers.mjs'
 
-// End-to-end runs of reduced commands (FEAT-98, slice 2): the hook and `atelier checks` in a real
-// repository, with probe checks that record the level they were run at and the list they received.
+// Runs of reduced commands in a real repository (FEAT-98, slice 2): the hook by the binary, with its
+// input, and `atelier checks` in the test process, with probe checks that record the level they were
+// run at and the list they received.
 
 // A probe script outside the repository. `node probe.cjs <check> <level> [fail]` appends
 // `<check>:<level>` to runs.log, copies the file named by ATELIER_CHANGED_FILES (when set) to

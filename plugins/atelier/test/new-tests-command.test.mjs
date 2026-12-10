@@ -153,7 +153,7 @@ describe('point de départ impossible à établir', () => {
   it('HEAD sans ancêtre commun avec la branche par défaut : erreur merge-base-missing qui nomme la base [TEC-95 AC-1]', () => {
     const directory = makeRepository('main')
     git(directory, 'switch', '-q', '--orphan', 'feat/FEAT-20-x')
-    commitFiles(directory, { '.claude/atelier.json': JSON.stringify({ workItemsDir: 'docs/work-items' }) }, 'chore: init')
+    commitFiles(directory, { '.claude/atelier.json': JSON.stringify({ workItemsDir: 'docs/work-items' }) }, 'chore: orphan init')
     writeWorkItem(directory, { id: 'FEAT-20', tdd: 'yes', files: { 'plan.md': planOf([1, 2]) } })
     git(directory, 'add', '-A')
     commit(directory, 'docs(work-items): [FEAT-20] spec')
