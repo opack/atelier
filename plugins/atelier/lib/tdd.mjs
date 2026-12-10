@@ -2,7 +2,7 @@
 // Pure functions: no access to the disk, git or the environment.
 
 import { specStatus } from './common.mjs'
-import { sliceState } from './slices.mjs'
+import { sliceState, WORK_ITEM_REVIEW } from './slices.mjs'
 import { ENTRY_START_OPTIONAL_DASH, parseAmendments } from './spec.mjs'
 import { VOCABULARY } from './vocabulary.mjs'
 
@@ -70,10 +70,10 @@ export function testDrivenPhase(workItem) {
     return 'none'
   }
   const data = workItem?.spec?.data ?? {}
-  if (data.tests_commit && (data.tdd === 'yes' || effectiveTdd(workItem) === 'yes' || slice === 'chantier')) {
+  if (data.tests_commit && (data.tdd === 'yes' || effectiveTdd(workItem) === 'yes' || slice === WORK_ITEM_REVIEW)) {
     return 'implementing'
   }
-  if (slice === 'chantier') {
+  if (slice === WORK_ITEM_REVIEW) {
     return (workItem.facts?.refreezing ?? reopeningPending(workItem)) ? 'writing-tests' : 'none'
   }
   return effectiveTdd(workItem) === 'yes' ? 'writing-tests' : 'none'
@@ -127,7 +127,7 @@ export function reopenTestsRefusal(workItem, { frozenBefore = false } = {}) {
     return `${withoutTdd.charAt(0).toUpperCase()}${withoutTdd.slice(1)}`
   }
   const { slice } = sliceState(workItem)
-  const tddFrozen = slice === 'chantier' ? data.tdd === 'yes' || frozenBefore : testDrivenPhase(workItem) !== 'none'
+  const tddFrozen = slice === WORK_ITEM_REVIEW ? data.tdd === 'yes' || frozenBefore : testDrivenPhase(workItem) !== 'none'
   if (!tddFrozen) {
     return `${workItem?.id ?? 'Ce chantier'} ne suit pas le TDD (tdd: ${data.tdd || '?'}) : il n’a pas de tests figés à rouvrir. Ajoute ou modifie les tests avec le code (/atelier:build).`
   }
@@ -137,7 +137,7 @@ export function reopenTestsRefusal(workItem, { frozenBefore = false } = {}) {
     if (data.slice_base && reopeningPending(workItem)) {
       return `tests déjà rouverts pour ${workItem.id} : modifie-les, commite-les puis fige-les (atelier freeze-tests).`
     }
-    if (!(slice === 'chantier' || (typeof slice === 'number' && slice >= 2)) || !data.slice_base) {
+    if (!(slice === WORK_ITEM_REVIEW || (typeof slice === 'number' && slice >= 2)) || !data.slice_base) {
       return `Les tests de ${workItem.id} ne sont pas figés : ils s’écrivent encore, rien à rouvrir (/atelier:write-tests).`
     }
   }

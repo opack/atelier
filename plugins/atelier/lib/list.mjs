@@ -5,7 +5,7 @@
 import { WORK_ITEM_TYPES, normalize, specStatus } from './common.mjs'
 import { needsPlan } from './next-step.mjs'
 import { CLOSED_STATUSES, parseRelations } from './relations.mjs'
-import { sliceLabel, sliceState } from './slices.mjs'
+import { sliceLabel, sliceState, WORK_ITEM_REVIEW } from './slices.mjs'
 import { testDrivenPhase } from './tdd.mjs'
 
 // Re-exported because the frozen tests of slice 1 import it from here; defined in
@@ -50,11 +50,11 @@ function stepOf(version, versions) {
   const facts = { sliceCount: version.sliceCount, refreezing: version.refreezing }
   const workItem = { id: version.id, spec: { data }, facts }
   const { model, slice, sliceCount } = sliceState(workItem)
-  const prefix = model === 'sliced' && slice !== 'chantier' ? `${sliceLabel(slice, sliceCount)} : ` : ''
+  const prefix = model === 'sliced' && slice !== WORK_ITEM_REVIEW ? `${sliceLabel(slice, sliceCount)} : ` : ''
   if (testDrivenPhase(workItem) === 'writing-tests') {
     return { step: 'tests', stepLabel: `${prefix}tests d’abord` }
   }
-  if (slice === 'chantier' && !data.reviewed_commit) {
+  if (slice === WORK_ITEM_REVIEW && !data.reviewed_commit) {
     return { step: 'chantier-review', stepLabel: 'revue du chantier' }
   }
   if (data.reviewed_commit) {

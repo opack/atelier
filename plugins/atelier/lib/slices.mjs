@@ -6,6 +6,10 @@ import { criterionIds, listedCriteria } from './criteria.mjs'
 import { ENTRY_START, parseAmendments } from './spec.mjs'
 import { VOCABULARY } from './vocabulary.mjs'
 
+// The `slice` header value of the review of the whole work item, after its last slice; also the
+// scope of that review in the titles of review.md.
+export const WORK_ITEM_REVIEW = VOCABULARY.review.scopes.workItem
+
 // ---------- Slices ----------
 
 const SLICES_HEADING = new RegExp(`^##\\s+${escapeRegExp(VOCABULARY.slices)}\\s*$`)
@@ -152,7 +156,7 @@ export function sliceState(workItem) {
     return flat('none')
   }
   const written = String(data.slice ?? '').trim()
-  const slice = written === 'chantier' ? 'chantier' : Number(written || 1)
+  const slice = written === WORK_ITEM_REVIEW ? WORK_ITEM_REVIEW : Number(written || 1)
   const sliceCount = workItem?.facts?.sliceCount ?? planSliceCount(workItem?.plan)
   if (sliceCount <= 1 && slice === 1) {
     return flat('single')

@@ -6,7 +6,7 @@ import { join } from 'node:path'
 import { atelierRootOf, toProjectRelativePath, FIXED_NAMES } from '../common.mjs'
 import { resolveTemplate } from '../conventions.mjs'
 import { reviewCodeFiles, reviewProblems, reviewState, setReviewedRefusal, setReviewedUpdate } from '../review.mjs'
-import { sliceState } from '../slices.mjs'
+import { sliceState, WORK_ITEM_REVIEW } from '../slices.mjs'
 import { amendmentsDiffer } from '../spec.mjs'
 import { effectiveTdd, testDrivenPhase } from '../tdd.mjs'
 import {
@@ -106,7 +106,7 @@ export function commandSetReviewed() {
   const testDriven = effectiveTdd(workItem) === 'yes'
   let deliveredFiles = null
   try {
-    deliveredFiles = model === 'sliced' && slice !== 'chantier' && sliceBaseIsAncestor !== false
+    deliveredFiles = model === 'sliced' && slice !== WORK_ITEM_REVIEW && sliceBaseIsAncestor !== false
       // Counted since the start of the slice (tests excluded in TDD), not since the freeze of the tests.
       ? sliceDeliveredFiles(projectRoot, config, workItem, sliceBase, testDriven, index)
       : null

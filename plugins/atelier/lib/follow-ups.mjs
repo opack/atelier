@@ -1,7 +1,7 @@
 // Follow-ups of a report (« Suites » section): reading the F<n> items and their closing lines, inserting
 // a closing line, and the state of a follow-up given the work items that cite it. Pure functions: no access to the disk.
 
-import { escapeRegExp, hasUnclosedCodeBlock, hasUnclosedComment, visibleLines, FIXED_NAMES } from './common.mjs'
+import { escapeRegExp, hasUnclosedCodeBlock, hasUnclosedComment, isRealDate, visibleLines, FIXED_NAMES } from './common.mjs'
 import { RELATION_FIELDS } from './relations.mjs'
 import { VOCABULARY } from './vocabulary.mjs'
 
@@ -27,11 +27,6 @@ const MISPLACED_ITEM = /^F\d+\s*:/
 
 const DATE_MARKER = escapeRegExp(FOLLOW_UPS.dateMarker)
 const CLOSURE = new RegExp(`^(${KEYWORDS})\\s+${DATE_MARKER}\\s+(\\d{4}-\\d{2}-\\d{2})\\s*:\\s*(\\S.*)$`, 'iu')
-
-function isRealDate(date) {
-  const parsed = new Date(`${date}T00:00:00Z`)
-  return !Number.isNaN(parsed.getTime()) && parsed.toISOString().slice(0, 10) === date
-}
 
 // Reads the « Suites » section of a report: { found (level-2 section present), debtAndFollowUps (the
 // old « Dette et suites » section is present), followUps (the F<n> items of the section, numbered or

@@ -1,7 +1,7 @@
 // Traces of the reviewers' passes (spec-critic, test-reviewer, overfit-checker) written in the spec
 // header by `atelier record-review`. Pure functions: the disk is read and written by cli/review-traces.mjs.
 
-import { sliceState } from './slices.mjs'
+import { sliceState, WORK_ITEM_REVIEW } from './slices.mjs'
 import { testDrivenPhase } from './tdd.mjs'
 import { VOCABULARY } from './vocabulary.mjs'
 
@@ -90,7 +90,7 @@ export function freezeTraceRefusal(workItem) {
 export function reviewTraceRefusal(workItem, testDriven) {
   if (!testDriven) return null
   const { slice } = sliceState(workItem)
-  if (slice === 'chantier') return null
+  if (slice === WORK_ITEM_REVIEW) return null
   if (String(workItem.spec.data.overfit_checked_at ?? '').trim()) return null
   const target = slice === null ? workItem.id : `la tranche ${slice} de ${workItem.id}`
   return `l’implémentation de ${target} n’a pas été vérifiée par overfit-checker (aucune trace ${REVIEWER_FIELDS['overfit-checker']} dans l’en-tête). Fais-la vérifier par overfit-checker avec /atelier:build, qui enregistre la vérification.`

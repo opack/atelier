@@ -4,8 +4,9 @@
 import { matchesAny, nonCodePaths, specStatus, DEFAULT_CONFIG, FIXED_NAMES } from './common.mjs'
 import { buildCommitSubject } from './conventions.mjs'
 import { parseReviewPoints, reviewPointProblems } from './review-points.mjs'
+import { reviewSectionRefusal } from './review-sections.mjs'
 import { ERASED_TEST_TRACES, reviewTraceRefusal } from './review-traces.mjs'
-import { planSlices, sliceState } from './slices.mjs'
+import { planSlices, sliceState, WORK_ITEM_REVIEW } from './slices.mjs'
 import { declaredSliceTdd, testDrivenPhase } from './tdd.mjs'
 
 // ---------- Review ----------
@@ -62,7 +63,8 @@ export function reviewState(facts) {
 // `sliceDeliveredFiles` are the files delivered since the start of the current slice (see
 // deliveredFiles), or null when the review is not that of a slice of a work item with several
 // slices; `testDriven` is the effective TDD of the slice (see effectiveTdd): its tests do not count
-// as delivered, and the overfit-checker trace is required (reviewTraceRefusal).
+// as delivered, and the overfit-checker trace is required (reviewTraceRefusal). review.md must hold a
+// section of the scope under review, with no malformed review title (reviewSectionRefusal).
 export function setReviewedRefusal({ workItem, uncommittedCode, specUncommitted, changedTests, sliceBaseIsAncestor = null, sliceDeliveredFiles = null, testDriven = false }) {
   if (specStatus(workItem?.spec) !== 'signed') {
     return `la spec de ${workItem?.id ?? 'ce chantier'} n’est pas signée.`
@@ -91,6 +93,10 @@ export function setReviewedRefusal({ workItem, uncommittedCode, specUncommitted,
     const tests = testDriven ? ' Les tests ne comptent pas.' : ''
     return `tranche vide : rien n’a été commité hors du dossier du chantier depuis le début de la tranche.${tests} Implémente-la (/atelier:build) avant de la faire valider.`
   }
+  const sectionRefusal = reviewSectionRefusal(workItem)
+  if (sectionRefusal) {
+    return sectionRefusal
+  }
   const pointProblems = reviewPointProblems(parseReviewPoints(workItem.reviewText))
   if (pointProblems.length) {
     return `${FIXED_NAMES.review} a des points sans traitement ou mal formés :\n${pointProblems.map((problem) => `- ${problem}`).join('\n')}`
@@ -113,7 +119,7 @@ export function setReviewedUpdate(workItem, head, commitFormat = DEFAULT_CONFIG.
     const built = buildCommitSubject(commitFormat, { prefix: FIXED_NAMES.commitPrefix, scope: FIXED_NAMES.commitScope, id: workItem.id, description })
     return `Commite la spec et ${FIXED_NAMES.review} : ${built.value ?? description}`
   }
-  if (model === 'sliced' && slice !== 'chantier') {
+  if (model === 'sliced' && slice !== WORK_ITEM_REVIEW) {
     if (slice < sliceCount) {
       // The TDD declared by the plan for the next slice applies; undeclared, the work item's.
       const sliceTdd = planSlices(workItem.plan).find((entry) => entry.number === slice + 1)?.tdd ?? ''
@@ -126,13 +132,13 @@ export function setReviewedUpdate(workItem, head, commitFormat = DEFAULT_CONFIG.
       }
     }
     return {
-      values: { slice: 'chantier', last_slice: String(slice), slice_base: head, slice_tdd: '', ...ERASED_TEST_TRACES },
+      values: { slice: WORK_ITEM_REVIEW, last_slice: String(slice), slice_base: head, slice_tdd: '', ...ERASED_TEST_TRACES },
       message: `Tranche ${slice} validée, c’était la dernière. Revue du chantier : faire relire l’ensemble : /atelier:review. ${commitHint(slice)}`,
     }
   }
   const firstOfCycle = model === 'single' && !String(workItem.spec.data.slice ?? '').trim()
   return {
     values: { reviewed_commit: head, ...(firstOfCycle ? { slice: '1' } : {}) },
-    message: `Revue enregistrée au commit ${head}. ${commitHint(slice === 'chantier' ? 'chantier' : '').trimEnd()}`,
+    message: `Revue enregistrée au commit ${head}. ${commitHint(slice === WORK_ITEM_REVIEW ? WORK_ITEM_REVIEW : '').trimEnd()}`,
   }
 }
