@@ -4,6 +4,7 @@ import { join } from 'node:path'
 import { describe, it } from 'node:test'
 import { epicPlanProblems } from '../lib/epic-lots.mjs'
 import { atelierRun, git, makeWorkItemsRepository, workItemDirectoryOf } from './helpers.mjs'
+import { assertLine } from './helpers.mjs'
 
 // An EPIC plan whose « Lots » table has `rows` (built by `row`); `before` goes between the section
 // title and the table, `after` right after the table. Lines end with `eol`.
@@ -207,5 +208,128 @@ describe('atelier epic-lot refusals', () => {
     refuses('objectif avec saut de ligne', ['--add', 'A\nB', 'FEAT-20'], [/objectif/i, /ligne/i])
     refuses('déjà inscrit dans un lot', ['--add', 'Autre chose', 'FEAT-12'], [/FEAT-12/, /lot\W+1(?![\w-])/i])
     refuses('déjà inscrit dans un lot ajouté', ['--add', 'Autre essai', 'TEC-64'], [/TEC-64/, /lot\W+3(?![\w-])/i])
+  })
+})
+
+describe('atelier epic-lot and the other branches', () => {
+  // The plan of EPIC-41 lives on main; the links of the children may be declared on other branches.
+  const plan = epicPlan([row(1, 'TEC-80'), row(2, 'TEC-81, FEAT-12'), row(3, '')])
+
+  it('inscrit un enfant dont la spec n’existe que sur une autre branche, qui y déclare l’EPIC pour parent [FEAT-108 AC-7]', () => {
+    const directory = makeWorkItemsRepository({
+      main: [epic('EPIC-41', plan), child('TEC-80', ofEpic()), child('TEC-81', ofEpic()), child('FEAT-12', ofEpic())],
+      branches: { 'feat/FEAT-30-x': [child('FEAT-30', ofEpic())] },
+    })
+    assert.equal(epicLotOk(directory, '3', 'FEAT-30'), replacedOnce(plan, row(3, ''), row(3, 'FEAT-30')))
+  })
+
+  it('inscrit un enfant dont la version montrée ne déclare pas de parent quand une autre version déclare l’EPIC [FEAT-108 AC-7]', () => {
+    const directory = makeWorkItemsRepository({
+      main: [epic('EPIC-41', plan), child('TEC-80', ofEpic()), child('TEC-81', ofEpic()), child('FEAT-12', ofEpic()), child('FEAT-33')],
+      branches: { 'feat/FEAT-33-x': [child('FEAT-33', ofEpic())] },
+    })
+    assert.equal(epicLotOk(directory, '3', 'FEAT-33'), replacedOnce(plan, row(3, ''), row(3, 'FEAT-33')))
+  })
+
+  it('reprend le lot de X quand rel_replaces: X n’est déclaré que dans une autre version de l’enfant [FEAT-108 AC-7]', () => {
+    const directory = makeWorkItemsRepository({
+      main: [
+        epic('EPIC-41', plan),
+        child('TEC-80', ofEpic()),
+        child('TEC-81', ofEpic()),
+        { ...child('FEAT-12', ofEpic()), status: 'abandoned' },
+        child('FEAT-15', ofEpic()),
+      ],
+      branches: { 'feat/FEAT-15-x': [child('FEAT-15', ofEpic('EPIC-41', { rel_replaces: 'FEAT-12' }))] },
+    })
+    assert.equal(epicLotOk(directory, '2', 'FEAT-15'), replacedOnce(plan, row(2, 'TEC-81, FEAT-12'), row(2, 'TEC-81, FEAT-15')))
+  })
+})
+
+describe('atelier epic-lot listing', () => {
+  // EPIC-41 planned on main: lot 2 holds the abandoned FEAT-12, that FEAT-15 replaces (declared on
+  // its branch only); lot 4 has a long text. On other branches: FEAT-30, a child absent from the
+  // plan (« en cours ailleurs »), TEC-31, a child already cited by lot 3, FEAT-32, child of another
+  // EPIC. FEAT-20 is a child of the current tree absent from the plan: it is not « ailleurs ».
+  const longText = 'Retirer les tests de chantier restants et vérifier que la suite reste verte partout'
+  const plan = epicPlan([row(1, 'TEC-80'), row(2, 'TEC-81, FEAT-12'), row(3, 'TEC-31'), row(4, '', longText)])
+  const directory = makeWorkItemsRepository({
+    main: [
+      epic('EPIC-41', plan),
+      epic('EPIC-42', epicPlan([row(1, '')])),
+      child('TEC-80', ofEpic()),
+      child('TEC-81', ofEpic()),
+      { ...child('FEAT-12', ofEpic()), status: 'abandoned' },
+      child('FEAT-15', ofEpic()),
+      child('FEAT-20', ofEpic()),
+    ],
+    branches: {
+      'feat/FEAT-15-x': [child('FEAT-15', ofEpic('EPIC-41', { rel_replaces: 'FEAT-12' }))],
+      'feat/FEAT-30-x': [child('FEAT-30', ofEpic())],
+      'tec/TEC-31-x': [child('TEC-31', ofEpic())],
+      'feat/FEAT-32-x': [child('FEAT-32', ofEpic('EPIC-42'))],
+    },
+  })
+  const lots = [
+    { order: 1, text: 'lot 1', workItems: ['TEC-80'] },
+    { order: 2, text: 'lot 2', workItems: ['TEC-81', 'FEAT-12'] },
+    { order: 3, text: 'lot 3', workItems: ['TEC-31'] },
+    { order: 4, text: 'Retirer les tests de chantier restants et vérifier que la su…', workItems: [] },
+  ]
+  const elsewhere = [{ id: 'FEAT-30', branches: ['feat/FEAT-30-x'] }]
+
+  const listedJson = (...cliArguments) => {
+    const result = atelierRun(directory, 'epic-lot', '--json', ...cliArguments)
+    assert.equal(result.status, 0, result.output)
+    return JSON.parse(result.output)
+  }
+
+  it('--json rend les lots (ordre, 60 premiers caractères du texte suivis de « … » s’il est plus long, chantiers), le lot d’un chantier remplacé et les enfants en cours ailleurs [FEAT-108 AC-3]', () => {
+    assert.deepEqual(listedJson('FEAT-15'), {
+      epic: 'EPIC-41',
+      workItem: 'FEAT-15',
+      lots,
+      inLot: null,
+      replacedLots: [{ id: 'FEAT-12', order: 2 }],
+      elsewhere,
+    })
+  })
+
+  it('--json rend le lot où l’enfant est déjà inscrit [FEAT-108 AC-3]', () => {
+    assert.deepEqual(listedJson('TEC-81'), { epic: 'EPIC-41', workItem: 'TEC-81', lots, inLot: 2, replacedLots: [], elsewhere })
+  })
+
+  it('--json sans identifiant liste pour le chantier actif [FEAT-108 AC-3]', () => {
+    const own = makeWorkItemsRepository({
+      main: [epic('EPIC-41', epicPlan([row(1, ''), row(2, 'FEAT-12')])), child('FEAT-12', ofEpic())],
+      branches: { 'fix/FIX-13-x': [child('FIX-13', ofEpic())] },
+      checkout: 'fix/FIX-13-x',
+    })
+    const result = atelierRun(own, 'epic-lot', '--json')
+    assert.equal(result.status, 0, result.output)
+    assert.deepEqual(JSON.parse(result.output), {
+      epic: 'EPIC-41',
+      workItem: 'FIX-13',
+      lots: [{ order: 1, text: 'lot 1', workItems: [] }, { order: 2, text: 'lot 2', workItems: ['FEAT-12'] }],
+      inLot: null,
+      replacedLots: [],
+      elsewhere: [],
+    })
+  })
+
+  it('sans --json, donne la même liste en texte, sans rien écrire [FEAT-108 AC-3]', () => {
+    for (const cliArguments of [['FEAT-15'], ['TEC-81']]) {
+      const result = atelierRun(directory, 'epic-lot', ...cliArguments)
+      assert.equal(result.status, 0, result.output)
+      assert.match(result.output, /EPIC-41/)
+      assertLine(result.output, [/(?<![\w-])1(?![\w-])/, /lot 1/, /TEC-80/])
+      assertLine(result.output, [/(?<![\w-])2(?![\w-])/, /lot 2/, /TEC-81, FEAT-12/])
+      assertLine(result.output, [/(?<![\w-])4(?![\w-])/, /vérifier que la su…/])
+      assertLine(result.output, [/FEAT-30/, /feat\/FEAT-30-x/])
+    }
+    assertLine(atelierRun(directory, 'epic-lot', 'FEAT-15').output, [/FEAT-12/, /remplac/i, /lot\W+2(?![\w-])/i])
+    assertLine(atelierRun(directory, 'epic-lot', 'TEC-81').output, [/TEC-81/, /inscrit/i, /lot\W+2(?![\w-])/i])
+    assert.equal(planOf(directory, 'EPIC-41'), plan)
+    assert.equal(git(directory, 'status', '--porcelain', '--untracked-files=no'), '')
   })
 })
