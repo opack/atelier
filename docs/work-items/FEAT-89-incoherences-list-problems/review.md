@@ -17,7 +17,7 @@ Traitement d'un point, la cellule commence par l'un de ces mots-clés : corrigé
 ### À discuter
 | Point | Fichier | Traitement |
 |---|---|---|
-| RD1. Le test du compagnon laisse passer « aucun doublon du tout » et cite AC-5 au lieu d'AC-20 | `plugins/atelier/test/problems-duplicates.test.mjs` | reporté (tranche 3) : test d'un index de compagnon à doublon de numéro (signalé) et doublon de branche (non signalé), étiqueté AC-20, accord Didier |
+| RD1. Le test du compagnon laisse passer « aucun doublon du tout » et cite AC-5 au lieu d'AC-20 | `plugins/atelier/test/problems-duplicates.test.mjs` | corrigé (039fabd), reporté de la tranche 1 : test d'un index de compagnon à doublon de numéro (signalé) et doublon de branche (non signalé), étiqueté AC-20, accord Didier |
 | RD2. Règle « version qui porte le chantier » écrite deux fois | `plugins/atelier/lib/problems.mjs`, `plugins/atelier/lib/list-versions.mjs` | corrigé (bdf77b3) : `carriesCurrentBranch` et `carryingBranches` partagés |
 | RD3. Commentaire de `buildWorkItemIndex` différent de celui de FEAT-88 : conflit assuré | `plugins/atelier/lib/relations.mjs` | corrigé (bdf77b3) : formulation de FEAT-88 reprise mot pour mot |
 | RD4. Titre de `decisions.md` resté en marqueurs du template | `docs/work-items/FEAT-89-incoherences-list-problems/decisions.md` | corrigé (5a55001) |
@@ -56,7 +56,7 @@ Traitement d'un point, la cellule commence par l'un de ces mots-clés : corrigé
 | Point | Fichier | Traitement |
 |---|---|---|
 | RD6. La ligne de renvoi de `list` calcule toute la section `problems` au lieu des seuls doublons | `plugins/atelier/lib/cli/list.mjs` | corrigé (7122c96) : `duplicatesPointer` reçoit `duplicateProblems(…)`, accord Didier |
-| RD7. Ordre des doublons non défini par le contrat (ordre de l'index, pas `byNumber`) | `plugins/atelier/lib/problems.mjs` | reporté (tranche 3) : tri par numéro puis identifiant dans `duplicateProblems` et test d'ordre, accord Didier |
+| RD7. Ordre des doublons non défini par le contrat (ordre de l'index, pas `byNumber`) | `plugins/atelier/lib/problems.mjs` | corrigé (b8788a7), reporté de la tranche 2 : tri par numéro puis identifiant dans `duplicateProblems` et test d'ordre (039fabd), accord Didier |
 | RD8. Accord fautif « portée par plusieurs branches » | `plugins/atelier/lib/problems.mjs` | corrigé (7122c96) : « porté », accord Didier |
 
 - Bilan de la revue : aucun bloquant ; RD6 et RD8 corrigés, RD7 reporté à la tranche 3 ; revue 2 à lancer.
