@@ -1,4 +1,4 @@
-# Décisions : {{ID}} {{TITLE}}
+# Décisions : FEAT-89 Incohérences des chantiers dans atelier list
 
 <!-- Une entrée par décision, au moment où elle est prise. Court et brut : c'est un journal.
 Une décision qui s'impose aux chantiers suivants (portée projet) devient un ADR proposé, créé au moment de la décision (pas à la clôture) par `atelier adr new <slug> '<titre>'` ; l'entrée porte la ligne `- Portée : projet, ADR NNNN`, et l'utilisateur l'accepte ou le rejette par `/atelier:adr NNNN` avant la clôture.
