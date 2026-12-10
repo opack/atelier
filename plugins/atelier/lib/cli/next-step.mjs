@@ -11,6 +11,7 @@ import { conventionsOf } from '../conventions.mjs'
 import { codeCommittedMatters, companionProblemStep, nextAction, nextStep } from '../next-step.mjs'
 import { isOnBranch, unattachedWorkItems } from '../pointer.mjs'
 import { sliceLabel, sliceState } from '../slices.mjs'
+import { reducedCommandProblems } from '../checks.mjs'
 import { checkSpecParts, resolveSupervision, supervisionLabel } from '../spec.mjs'
 import { effectiveTdd, testDrivenPhase } from '../tdd.mjs'
 import { VOCABULARY } from '../vocabulary.mjs'
@@ -156,6 +157,7 @@ export function commandStatus(options) {
           specProblems: workItem.spec ? specGaps(projectRoot, config, workItem) : [],
         }
       : null,
+    checksProblems: reducedCommandProblems(config),
     bypass,
     nextStep: next.step,
     nextCommand: next.command,
@@ -220,6 +222,7 @@ function formatStatus(summary, sliceModel) {
       lines.push(`À compléter dans la spec : ${specProblems.length} point(s)`)
     }
   }
+  lines.push(...(summary.checksProblems ?? []))
   if (summary.bypass) {
     lines.push(`⚠️ Débrayage actif depuis ${summary.bypass.at} : ${summary.bypass.reason}. Spec et bilan à écrire après coup.`)
   }
