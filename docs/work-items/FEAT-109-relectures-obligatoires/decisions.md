@@ -53,3 +53,16 @@ Une décision qui s'impose aux chantiers suivants (portée projet) devient un AD
 - Titres de `review.md` lus avec tolérance : `Revue[ N] : <portée>[ : <date>]`. Écarté : une forme stricte, qui casserait des tests existants sans gain.
 - `adr accept --check` n'exige pas la trace (la skill le lance avant la relecture) ; seule l'acceptation réelle l'exige.
 - Tranche 2 (migration des tests existants) et tranche 10 (skills, site, version) en « TDD : non ».
+
+## 2026-12-10 : tranche 1, choix d'implémentation (implementer)
+- Contexte : build de la tranche 1 (`record-review`, garde des champs de trace, `reviewTraces`).
+- Domaine à part `lib/review-traces.mjs` et `lib/cli/review-traces.mjs`. Écarté : l'ajout à `review.mjs`, qui porte la revue de `review.md`, pas les traces.
+- `record-review` lit le chantier par `activeWorkItem` et sort en code 2 sans chantier actif. Écarté : `requireActiveWorkItem`, qui sort en code 1 alors qu'AC-4 exige 2.
+- `adrs_reviewed` : numéros séparés par « , », sans doublon. `--adr` n'est accepté qu'avec `spec-critic`, brouillon ou spec signée, pour un fichier `NNNN-*.md` à la racine du dossier `adr` du chantier.
+- Noms des quatre champs en dur dans `lib/review-traces.mjs`, comme les autres champs de `COMMAND_SPEC_FIELDS` : ni termes de `VOCABULARY` ni noms de `FIXED_NAMES`.
+
+## 2026-12-10 : tranche 1, points de surapprentissage OB1, OD1, OD2 corrigés (accord Didier)
+- OB1 : `test-reviewer` était accepté sur une spec en brouillon `tdd: yes` (`testDrivenPhase` ignore le statut), ce qui aurait laissé passer le gel de la tranche 4 sans vraie relecture. `test-reviewer` et `overfit-checker` exigent désormais une spec signée.
+- OD1 : `overfit-checker` accepté sur une spec close, réglé par la même condition.
+- OD2 : le refus de la garde sur un champ de trace renvoie aussi vers `atelier record-review <relecteur>`.
+- Test trop faible : aucun test d'AC-4 ne couvre un brouillon. Écarté : rouvrir les tests de la tranche 1. Conséquence : le cas « record-review test-reviewer sur un brouillon refusé » s'ajoute aux tests de la tranche 4.
