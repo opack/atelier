@@ -11,6 +11,8 @@ signed_by: Opack
 signed_at: 2026-12-10
 rel_parent: EPIC-14
 slice_tdd: yes
+tests_commit: 813dd71
+slice: 1
 ---
 
 # FEAT-111 Compagnon à n'importe quel emplacement, y compris dans le projet
