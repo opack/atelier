@@ -250,3 +250,47 @@ describe('duplicates of branch: the shown version decides', () => {
     assert.deepEqual(ofKind(duplicatesOf(index), 'branch'), [])
   })
 })
+
+describe('duplicates in a companion', () => {
+  it('compagnon : doublon de numéro signalé, doublon de branche non cherché [FEAT-89 AC-20]', () => {
+    const index = indexOf({
+      disk: [[header('FEAT-3', 'signed'), 'FEAT-3-x'], [header('TEC-3', 'signed'), 'TEC-3-x']],
+      branches: {
+        'feat/FEAT-1-a': [[header('FEAT-1', 'signed', 'feat/FEAT-1-a'), 'FEAT-1-x']],
+        'feat/FEAT-1-b': [[header('FEAT-1', 'signed', 'feat/FEAT-1-b'), 'FEAT-1-x']],
+      },
+    })
+    const problems = duplicatesOf(index, { currentBranch: 'main', companion: true })
+    assert.deepEqual(ofKind(problems, 'branch'), [])
+    assert.deepEqual(ofKind(problems, 'number'), [{
+      kind: 'number',
+      number: 3,
+      workItems: [
+        { id: 'FEAT-3', versions: [{ location: null, directory: 'FEAT-3-x' }] },
+        { id: 'TEC-3', versions: [{ location: null, directory: 'TEC-3-x' }] },
+      ],
+    }])
+  })
+})
+
+describe('order of the duplicates', () => {
+  it('doublons triés par numéro (pas dans l’ordre de l’index), chantiers d’un doublon de numéro par identifiant [FEAT-89 AC-3, AC-4, AC-5]', () => {
+    const index = indexOf({
+      disk: [
+        [header('FEAT-12', 'signed'), 'FEAT-12-a'],
+        [header('FEAT-12', 'signed'), 'FEAT-12-b'],
+        [header('FEAT-9', 'signed'), 'FEAT-9-a'],
+        [header('FEAT-9', 'signed'), 'FEAT-9-b'],
+        [header('TEC-7', 'signed'), 'TEC-7-x'],
+        [header('FEAT-7', 'signed'), 'FEAT-7-x'],
+      ],
+      branches: {
+        'feat/FEAT-2-a': [[header('FEAT-2', 'signed', 'feat/FEAT-2-a'), 'FEAT-2-x']],
+        'feat/FEAT-2-b': [[header('FEAT-2', 'signed', 'feat/FEAT-2-b'), 'FEAT-2-x']],
+      },
+    })
+    const problems = duplicateProblems(index, { currentBranch: CURRENT, companion: false })
+    assert.deepEqual(problems.map((problem) => [problem.kind, problem.id ?? problem.number]), [['branch', 'FEAT-2'], ['number', 7], ['same-tree', 'FEAT-9'], ['same-tree', 'FEAT-12']])
+    assert.deepEqual(ofKind(problems, 'number')[0].workItems.map((workItem) => workItem.id), ['FEAT-7', 'TEC-7'])
+  })
+})
