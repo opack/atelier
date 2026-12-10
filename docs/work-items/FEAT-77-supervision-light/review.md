@@ -152,3 +152,26 @@ Idée pour la tranche 3 : la skill `review` doit lire `reviewCount: 0` avec `val
   - L'entrée de la tranche 4 de `decisions.md` contient une puce choisie par Claude sans marqueur, sans conséquence (plugin de main, ADR 0008).
   - `set-tdd` qui commite un `plan.md` absent : sans risque, `commit-docs` ignore un fichier absent.
 - Bilan de la revue : huit points à discuter, tous corrigés avec l'accord de Didier.
+
+## Revue 2 : tranche 4 : 2026-12-10
+- Commit revu : ae5643d
+- Base : 68619e8
+- Corrections depuis la revue 1 : f7f74d3 (skills et template), ae5643d (revue et décisions)
+
+### Bloquant
+| Point | Fichier | Traitement |
+|---|---|---|
+| Aucun | | |
+
+### À discuter
+| Point | Fichier | Traitement |
+|---|---|---|
+| RD22. Commit sans question « pendant ce lancement » : une tranche reprise oublie l'arrêt du premier lancement | `plugins/atelier/skills/build/SKILL.md` | corrigé (05ba9ad, option a choisie par Didier, sans revue 3) |
+| RD23. « Sans TDD » : la liste réduite des conditions oublie la règle des points de revue | `plugins/atelier/skills/build/SKILL.md` | corrigé (05ba9ad) |
+| RD24. Exception de RD18 non reportée et parenthèse ambiguë | `plugins/atelier/skills/write-tests/SKILL.md` | corrigé (05ba9ad) |
+| RD25. Marqueur `(Claude)` retiré après validation en `full` seulement | `plugins/atelier/skills/build/SKILL.md` | corrigé (05ba9ad, option a choisie par Didier, sans revue 3) |
+
+- Informations :
+  - `review` garde sa propre phrase sur le marqueur `(Claude)` dans « Écart au plan », sans contradiction.
+  - Le §0 de `write-tests` renvoie au §3 pour corriger un niveau `null`, et le §3 dit comment : cohérent.
+- Bilan de la revue : RD14 à RD21 réglés ; RD22 à RD25, causés par les corrections, corrigés avec l'accord de Didier, sans troisième revue (son choix).
