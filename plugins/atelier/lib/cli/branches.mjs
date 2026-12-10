@@ -70,11 +70,12 @@ function readResult(projectRoot, config, reference, defaultBranch, current) {
   const judged = inputs.filter((input) => needsDelivery(input, context))
   const commits = mergeCommits(projectRoot, config, reference, [...new Set(judged.map(({ candidates }) => candidates[0]))])
   const mergeCommitOf = ({ candidates }) => commits.get(candidates[0]) ?? null
-  const deliveries = contentDeliveries(projectRoot, reference, judged.map((input) => ({ name: input.name, commit: mergeCommitOf(input) })))
+  const historyCache = new Map()
+  const deliveries = contentDeliveries(projectRoot, reference, judged.map((input) => ({ name: input.name, commit: mergeCommitOf(input) })), historyCache)
   // Second grouped pass: the same comparison applied to the remote branch of the branches that may be
   // proven by it (ADR 0029).
   const behind = judged.filter((input) => needsUpstreamDelivery(input, deliveries))
-  const upstreamDeliveries = contentDeliveries(projectRoot, reference, behind.map((input) => ({ name: input.name, commit: mergeCommitOf(input), ref: input.upstreamRef })))
+  const upstreamDeliveries = contentDeliveries(projectRoot, reference, behind.map((input) => ({ name: input.name, commit: mergeCommitOf(input), ref: input.upstreamRef })), historyCache)
   return branchesResult({
     referenceBranch: reference,
     remote,
