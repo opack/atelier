@@ -184,8 +184,9 @@ Traitement d'un point, la cellule commence par l'un de ces mots-clés : corrigé
 ### À discuter
 | Point | Fichier | Traitement |
 |---|---|---|
-| RD17. Le hash de la branche supprimée est rangé deux fois dans `deleteBranches` (`commit` de l'outcome et `Map` pour `formatDeletion`) | plugins/atelier/lib/cli/branches.mjs:115 | |
-| RD18. `limites.md` présente la restauration par `git branch <nom> <commit>` comme toujours possible, alors que `git gc` peut élaguer le commit | site/reference/limites.md:45 | |
+| RD17. Le hash de la branche supprimée est rangé deux fois dans `deleteBranches` (`commit` de l'outcome et `Map` pour `formatDeletion`) | plugins/atelier/lib/cli/branches.mjs:115 | corrigé (aa77b73) |
+| RD18. `limites.md` présente la restauration par `git branch <nom> <commit>` comme toujours possible, alors que `git gc` peut élaguer le commit | site/reference/limites.md:45 | corrigé (aa77b73) |
 
 - RD12 à RD16 vérifiés corrigés : 72/72 tests `branches*`, gel intact (lignes ajoutées seulement), check-commits vert.
 - Idées non retenues : commentaire d'en-tête de `branches-delete.test.mjs` sans `commit` (gel) ; amendement d'AC-12 pour citer `commit` ; apostrophes dans les commandes seulement affichées.
+- Choix de Didier (2026-12-10) : corriger RD17 et RD18.
