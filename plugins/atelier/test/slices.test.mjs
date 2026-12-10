@@ -4,6 +4,11 @@ import { planSliceCount, sliceState } from '../lib/slices.mjs'
 import { planOf, threeSlices, slicedWorkItem, makeSlicedRepository, atelierOk } from './helpers.mjs'
 import { atelierRun, commitFiles, git, headOf, setHeader, specFileText } from './helpers.mjs'
 import { sliceResumed } from '../lib/slices.mjs'
+import { readFileSync, writeFileSync } from 'node:fs'
+import { join } from 'node:path'
+import { setFrontMatterValues } from '../lib/common.mjs'
+import { commit, makeRepository, pointTo, workItemDirectoryOf, writeWorkItem } from './helpers.mjs'
+import { atelierWithEnv, clientWithDecoys, companionRepository, configDirectory, GIT_ENV, writeRegistry } from './helpers-companion.mjs'
 
 describe('plan and current slice', () => {
   it('compte les entrées numérotées de premier niveau de « Tranches » (sous-listes, commentaires et autres sections ignorés) [FEAT-7 AC-1]', () => {
@@ -237,5 +242,44 @@ describe('resumed slice in atelier status --json', () => {
     const directory = makeSlicedRepository({ tdd: 'no' })
     setHeader(directory, 'FEAT-20', { slice: '2', slice_base: 'f'.repeat(40) })
     assert.equal(resumedSlice(directory), true)
+  })
+})
+
+describe('start of the slice for the resumed slice (OD8, OD9)', () => {
+  const resumedIn = (directory, env = {}) => JSON.parse(atelierWithEnv(directory, env, 'status', '--json').stdout).workItem.resumedSlice
+
+  it('sans plan ni slice_base, sur la branche de base elle-même : un amendement commité rend la tranche reprise [FEAT-77 AC-12]', () => {
+    const directory = makeRepository('main')
+    writeWorkItem(directory, { id: 'FIX-21', tdd: 'no' })
+    git(directory, 'add', '-A')
+    commit(directory, 'docs(work-items): [FIX-21] spec')
+    pointTo(directory, 'FIX-21')
+    assert.equal(resumedIn(directory), false, 'aucune entrée')
+    const text = specFileText(directory, 'FIX-21')
+    commitFiles(directory, { 'docs/work-items/FIX-21-x/spec.md': `${text.replace(/\s*$/, '')}\n\n## Amendements\n- 2026-12-10 : AC-1 précisé\n` }, 'docs(work-items): [FIX-21] amend spec')
+    assert.equal(resumedIn(directory), true, 'amendement commité sur main')
+  })
+
+  it('en compagnon, le début de la tranche est le commit du compagnon qui a écrit slice_base : faux sans entrée, vrai après un amendement [FEAT-77 AC-12]', () => {
+    const configDir = configDirectory()
+    const companion = companionRepository([], { branchFormat: null })
+    writeWorkItem(companion, { id: 'FEAT-21', tdd: 'no', files: { 'plan.md': threeSlices } })
+    git(companion, 'add', '-A')
+    commit(companion, 'docs(work-items): [FEAT-21] spec')
+    const client = clientWithDecoys()
+    writeRegistry(configDir, { 'github.com/client/app': companion })
+    git(client, 'switch', '-q', '-c', 'feature/logout')
+    const env = { CLAUDE_CONFIG_DIR: configDir, ...GIT_ENV }
+    assert.equal(atelierWithEnv(client, env, 'use', 'FEAT-21').status, 0)
+    commitFiles(client, { 'src/one.mjs': 'export const one = 1\n' }, 'feat: one')
+    const specPath = join(workItemDirectoryOf(companion, 'FEAT-21'), 'spec.md')
+    writeFileSync(specPath, setFrontMatterValues(readFileSync(specPath, 'utf8'), { slice: '2', slice_base: headOf(client) }))
+    git(companion, 'add', '-A')
+    commit(companion, 'docs(work-items): [FEAT-21] review 1')
+    assert.equal(resumedIn(client, env), false, 'aucune entrée depuis le début de la tranche')
+    writeFileSync(specPath, `${readFileSync(specPath, 'utf8').replace(/\s*$/, '')}\n\n## Amendements\n- 2026-12-10 : AC-2 précisé\n`)
+    git(companion, 'add', '-A')
+    commit(companion, 'docs(work-items): [FEAT-21] amend spec')
+    assert.equal(resumedIn(client, env), true, 'amendement dans le compagnon')
   })
 })
