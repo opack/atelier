@@ -13,7 +13,7 @@ rel_parent: EPIC-68
 rel_depends_on: FEAT-74, TEC-95
 rel_origin: FEAT-74/F3
 slice_tdd: 
-tests_commit: 
+tests_commit: 7999259
 slice: chantier
 slice_base: 85bb4222426c8b628303b120879daa9b025256c0
 last_slice: 5
@@ -116,3 +116,4 @@ Questions si manquant : qui peut lire / écrire quoi, et où l'autorisation est-
 - 2026-12-10 : tests regelés : 56d4c39
 - 2026-12-10 : début d'une tranche sans `slice_base` ni `plan.md` : la création de la spec (toute entrée compte), et non plus la base de la branche, qui vaut HEAD sur la branche de base et y ferait ignorer un amendement commité ; en compagnon, le début d'une tranche est le commit du compagnon qui a écrit son `slice_base` dans la spec, puisque `slice_base` est un commit du dépôt de code (Description) : OD8 et OD9 du vérificateur de surapprentissage, revue du chantier, choix de Didier.
 - 2026-12-10 : tests rouverts (gel quitté : 56d4c39) : OD8 et OD9 du vérificateur de surapprentissage (choix de Didier) : début de tranche en compagnon et sans plan ni slice_base
+- 2026-12-10 : tests regelés : 7999259
