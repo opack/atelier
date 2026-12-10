@@ -4,7 +4,7 @@
 import { execFileSync } from 'node:child_process'
 import { existsSync, readFileSync, realpathSync } from 'node:fs'
 import { homedir } from 'node:os'
-import { basename, dirname, isAbsolute, join, relative, resolve } from 'node:path'
+import { basename, dirname, isAbsolute, join, relative, resolve, sep } from 'node:path'
 import { configFile, decideRoots, isWithin, parseRegistry, remoteKey } from '../companion.mjs'
 
 // Where the file system usually ignores the case of paths.
@@ -87,6 +87,18 @@ export function repositoryRoots(codeRoot) {
   return { codeCanonical, rootCanonical, rootLogical }
 }
 
+// Whether git ignores the folder `canonical` inside the project root `rootCanonical` (both canonical). Any git
+// error (a path through a link, a broken repository) counts as not ignored. Works on a path that does not exist.
+export function ignoredByGit(rootCanonical, canonical) {
+  const rest = relative(rootCanonical, canonical).split(sep).join('/')
+  try {
+    execFileSync('git', ['check-ignore', '-q', '--', `${rest}/`], { cwd: rootCanonical, stdio: 'ignore' })
+    return true
+  } catch {
+    return false
+  }
+}
+
 function companionState(path) {
   let canonical = null
   try {
@@ -123,6 +135,11 @@ export function resolveRoots(codeRoot, { withIgnored = false } = {}) {
           input.states = Object.fromEntries(candidates.map((path) => [path, companionState(path)]))
           if (candidates.length > 0) {
             input.repository = repositoryRoots(codeRoot)
+            for (const state of Object.values(input.states)) {
+              if (input.repository && state.canonical && isWithin(input.repository.rootCanonical, state.canonical, ignoresCase()) && state.canonical !== input.repository.rootCanonical) {
+                state.ignored = ignoredByGit(input.repository.rootCanonical, state.canonical)
+              }
+            }
           }
         }
       }
