@@ -24,3 +24,20 @@ Traitement d'un point, la cellule commence par l'un de ces mots-clés : corrigé
 - Bilan de la revue : aucun bloquant ; trois points à discuter corrigés avec l'accord de Didier.
 
 Idées du relecteur (sans traitement) : updateSpec relance un git ; message « déjà signée » pour une spec close ou abandonnée ; spec-critic --adr accepté sur un chantier clos ; reviewTraces à décrire sur le site (tranche 10).
+
+## Revue 2 : tranche 1 : 2026-12-10
+- Commit revu : 19a2ad6
+- Base : 802bfb0 (merge-base avec main)
+- Corrections depuis la revue 1 : c9cdbe2
+
+### Bloquant
+| Point | Fichier | Traitement |
+|---|---|---|
+| Aucun | | |
+
+### À discuter
+| Point | Fichier | Traitement |
+|---|---|---|
+| RD4. Refus `--adr` sur un numéro en double : message trompeur (« n'est pas proposé ») et cas non testé, causé par RD3 | plugins/atelier/lib/review-traces.mjs:44 | corrigé (7917c9a) : message « n'est pas proposé, ou l'est plusieurs fois », sans test (option la moins chère, choix de Didier : rouvrir le gel coûte plus que ce cas rare qui échoue bruyamment) |
+
+- Bilan de la revue : RD1 à RD3 vérifiés corrigés ; RD4 corrigé par le message seul.
