@@ -11,7 +11,7 @@ created_at: 2026-12-09
 signed_by: Opack
 signed_at: 2026-12-09
 slice_tdd: yes
-tests_commit: 
+tests_commit: 493aa41
 slice: 2
 slice_base: 02de454be71d8ddbeba7711838fb46448450af68
 ---
