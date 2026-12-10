@@ -10,7 +10,7 @@ import { findProjectRoot, resolveConfig } from './common.mjs'
 import { activeState } from './next-step.mjs'
 import { isEpic } from './relations.mjs'
 
-export const OPTION_VARIABLE = 'CLAUDE_PLUGIN_OPTION_SESSION_TITLE_FORMAT'
+const OPTION_VARIABLE = 'CLAUDE_PLUGIN_OPTION_SESSION_TITLE_FORMAT'
 const OFF = 'off'
 
 // The default format is the default of the option: plugin.json is its only home.
