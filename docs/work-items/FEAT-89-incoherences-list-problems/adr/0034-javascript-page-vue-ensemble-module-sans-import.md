@@ -1,4 +1,4 @@
-# 0032. Le JavaScript d'une page de la vue d'ensemble est un module de lib/ sans import, partagé avec la CLI et embarqué, et la page reste lisible sans lui
+# 0034. Le JavaScript d'une page de la vue d'ensemble est un module de lib/ sans import, partagé avec la CLI et embarqué, et la page reste lisible sans lui
 
 - Date :
 - Chantiers d'origine : FEAT-89

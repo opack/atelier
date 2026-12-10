@@ -24,4 +24,7 @@ Une décision qui s'impose aux chantiers suivants (portée projet) devient un AD
 ## 2026-12-09 : le JavaScript de la page est un module de lib/ sans import, partagé avec la CLI
 - Contexte : premier JavaScript de la page (âge et arrêt jugés à l'affichage) ; le lot 7 (recherche) en ajoutera.
 - Écarté : un script de page écrit à part, parce que la règle d'âge existerait en deux copies.
-- Portée : projet, ADR 0032
+- Portée : projet, ADR 0034
+
+## 2026-12-10 : l'ADR proposé passe de 0032 à 0034
+- Contexte : 0032 est pris par FEAT-107, 0033 par TEC-83 (ADR 0023 : plus grand numéro vu, plus un).
