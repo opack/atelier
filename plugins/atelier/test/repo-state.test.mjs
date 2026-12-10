@@ -225,3 +225,22 @@ describe('atelier repo-state: uncommitted code in companion mode', () => {
     assert.deepEqual([...stateOf(project, configDir).project.uncommittedCode].sort(), ['docs/work-items/notes.txt', 'src/app.js'])
   })
 })
+
+// Slice 5, review 1, RD33: `project.uncommittedCode` follows the rule of `set-reviewed` and `close-check`
+// (`reviewCodeFiles`): `.claude/**` counts as code, even under free paths that cover it, so that
+// review §1 stops where `set-reviewed` would refuse.
+describe('atelier repo-state: uncommitted code as set-reviewed counts it (RD33)', () => {
+  it('.claude/** non commité compte comme code, même sous des freePaths qui le couvrent (.claude/**, **/*.json) [TEC-96 AC-3]', () => {
+    const directory = makeRepository('main')
+    writeFileSync(join(directory, '.claude', 'atelier.json'), JSON.stringify({ workItemsDir: 'docs/work-items', freePaths: ['docs/**', '.claude/**', 'README.md', '**/*.json'] }))
+    git(directory, 'add', '-A')
+    commit(directory, 'chore: config')
+    assert.deepEqual(stateOf(directory).project.uncommittedCode, [])
+    mkdirSync(join(directory, 'docs'), { recursive: true })
+    writeFileSync(join(directory, '.claude', 'atelier.json'), JSON.stringify({ workItemsDir: 'docs/work-items', freePaths: ['**/*.json', 'README.md', '.claude/**', 'docs/**'] }))
+    writeFileSync(join(directory, '.claude', 'settings.json'), '{}\n')
+    writeFileSync(join(directory, 'docs', 'notes.md'), '- rien\n')
+    writeFileSync(join(directory, 'package.json'), '{}\n')
+    assert.deepEqual([...stateOf(directory).project.uncommittedCode].sort(), ['.claude/atelier.json', '.claude/settings.json'])
+  })
+})
