@@ -86,7 +86,7 @@ Chaque étape reste faisable à la main.
 - la suppression des worktrees ;
 - le nettoyage des entrées du pointeur de chantier actif (ADR 0005) qui nomment une branche supprimée : déjà écarté par EPIC-14, inchangé ici ;
 - limite connue, sans cas réel (ADR 0011) : un enfant d'un EPIC à branche d'intégration est comparé à la branche de référence, pas à la branche de l'EPIC ; il reste en général gardé, raison « fichiers différents » (SD3) ;
-- limite connue : une branche en retard sur une distante déjà élaguée (`[gone]`) reste gardée, raison « fichiers différents » : plus rien dans le dépôt ne prouve que son contenu est livré ; l'utilisateur la supprime avec git s'il le sait (RD20) ;
+- limite connue : une branche en retard sur une distante déjà élaguée (`[gone]`) reste gardée, raison « fichiers différents » : plus rien dans le dépôt ne prouve que son contenu est livré ; l'utilisateur la supprime avec git s'il le sait (RD20) ; `/atelier:list` et `/atelier:follow-ups` lancent `git fetch --all --prune` et élaguent ces distantes : la limite le dit, ces skills restent inchangés (OD20) ;
 - limite connue : une fusion par rebase dont la clôture n'est pas le dernier commit de la branche (montée de version ou correction posée après) laisse la branche gardée, raison « fichiers différents » (SD5).
 
 ## 3. Points techniques identifiés
@@ -174,3 +174,4 @@ Dépôts de fixture pour : fusion par squash, par commit de fusion, par rebase ;
 - 2026-12-10 : tests regelés : 71e3bbf
 - 2026-12-10 : tests rouverts (gel quitté : 71e3bbf) : build AC-20 : OB3 (branche qui suit une branche locale, plantage) et OD19 (branche égale à sa distante, contenu différent)
 - 2026-12-10 : tests regelés : 77d4ce2
+- 2026-12-10 : hors périmètre : la limite de la distante élaguée nomme `/atelier:list` et `/atelier:follow-ups`, qui élaguent d'office (`git fetch --all --prune`). Pourquoi : OD20 du contrôle de surapprentissage de l'AC-20 ; documenter plutôt que retirer `--prune` de ces skills, qui toucherait d'autres usages (choix de Didier, suite au bilan).
