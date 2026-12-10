@@ -12,7 +12,7 @@ rel_parent: EPIC-55
 rel_depends_on: TEC-75, TEC-76, TEC-80
 supervision: full
 slice_tdd: yes
-tests_commit: eab5e84
+tests_commit: 
 slice: 1
 ---
 
@@ -61,3 +61,4 @@ Format : - AC-1 : Étant donné …, quand …, alors … -->
 ## Amendements
 <!-- Après signature : une entrée datée par modification de la spec. -->
 - 2026-12-09 : `CLAUDE.md` entre dans le périmètre (§3), pour citer l'ADR qui porte la règle des appels de la CLI dans les tests. Pourquoi : manque relevé par le planner, les prochains tests doivent connaître la règle ; accord de l'utilisateur à la validation du plan.
+- 2026-12-10 : tests rouverts (gel quitté : eab5e84) : le harnais test/helpers-cli.mjs tombe sous testPaths (plugins/atelier/test/**) : il rejoint les tests figés (choix de Didier) ; OD1, OD2 corrigés et tests ajoutés pour OD4
