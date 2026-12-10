@@ -1,18 +1,13 @@
 import { describe, it } from 'node:test'
 import assert from 'node:assert/strict'
-import { spawnSync } from 'node:child_process'
 import { refreezeTestsEntry, reopenTestsEntry } from '../lib/tdd.mjs'
-import { atelierBin, commit, commitFiles, epicPlan, git, headOf, makeRepository, planOf, pointTo, writeWorkItem } from './helpers.mjs'
+import { commit, commitFiles, epicPlan, git, headOf, makeRepository, planOf, pointTo, runCli, writeWorkItem } from './helpers.mjs'
 
 // `atelier new-tests --json`: { testsStart: { commit, origin }, tests, wholeFiles } on stdout, code 0;
 // when the starting point cannot be established: { error: { reason, message } } on stdout, code not 0.
 
 function newTestsCommand(directory) {
-  const result = spawnSync(process.execPath, [atelierBin, 'new-tests', '--json'], {
-    cwd: directory,
-    encoding: 'utf8',
-    env: { ...process.env, CLAUDE_PROJECT_DIR: directory },
-  })
+  const result = runCli(directory, ['new-tests', '--json'])
   let json = null
   try {
     json = JSON.parse(result.stdout)
@@ -158,7 +153,7 @@ describe('point de départ impossible à établir', () => {
   it('HEAD sans ancêtre commun avec la branche par défaut : erreur merge-base-missing qui nomme la base [TEC-95 AC-1]', () => {
     const directory = makeRepository('main')
     git(directory, 'switch', '-q', '--orphan', 'feat/FEAT-20-x')
-    commitFiles(directory, { '.claude/atelier.json': JSON.stringify({ workItemsDir: 'docs/work-items' }) }, 'chore: init')
+    commitFiles(directory, { '.claude/atelier.json': JSON.stringify({ workItemsDir: 'docs/work-items' }) }, 'chore: orphan init')
     writeWorkItem(directory, { id: 'FEAT-20', tdd: 'yes', files: { 'plan.md': planOf([1, 2]) } })
     git(directory, 'add', '-A')
     commit(directory, 'docs(work-items): [FEAT-20] spec')
