@@ -11,7 +11,7 @@ created_at: 2026-12-09
 signed_by: Opack
 signed_at: 2026-12-09
 slice_tdd: yes
-tests_commit: 
+tests_commit: e658cc4
 slice: 4
 slice_base: 4ae359b4439543b7a922ccdd3ab37cf8ecb2e06b
 ---
@@ -164,3 +164,4 @@ Questions si manquant : qui peut lire / écrire quoi, et où l'autorisation est-
 - 2026-12-10 : tests rouverts (gel quitté : c2daab1dc9a9a6d94a057605950a254c7bd2e61d) : FEAT-44 AC-8 fige le contenu de hooks.json : la tranche 3 y ajoute l'entrée UserPromptSubmit du titre
 - 2026-12-10 : tests regelés : a1c47ab
 - 2026-12-10 : tests rouverts (gel quitté : fd44c09) : OD21 : un avertissement par épisode d'erreur (warned effacé dès que le format redevient valide), choix de Didier
+- 2026-12-10 : tests regelés : e658cc4
