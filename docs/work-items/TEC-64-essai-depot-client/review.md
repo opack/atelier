@@ -201,3 +201,20 @@ Idées du reviewer (non retenues comme points) : dire si une ligne non reconnue 
 - Bilan de la revue : deux points à discuter, corrigés selon l'arbitrage de Didier.
 
 Idées du reviewer, rangées dans les suites prévues : `.claude/atelier.json` ne refuse pas les clés inconnues (écart de plus pour la suite des écarts de l'ADR 0037) ; `atelier set-reviewed --help` exécute la commande au lieu d'afficher l'aide (incident sans suite : spec remise en état, rien commité) ; le nom de signataire « Claude » en cloud relève de FIX-104.
+
+## Revue 5 : tranche 3 : 2026-12-10
+- Commit revu : f21da5c
+- Base : 17d252b
+- Corrections depuis la revue 4 : c4502f7, 3b57a57
+
+### Bloquant
+| Point | Fichier | Traitement |
+|---|---|---|
+| Aucun | | |
+
+### À discuter
+| Point | Fichier | Traitement |
+|---|---|---|
+| Aucun | | |
+
+- Bilan de la revue : RD18 et RD19 réglés ; aucun point nouveau.
