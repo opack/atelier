@@ -1,14 +1,18 @@
 // Page of the overview (FEAT-87): renders an overview model as one self-contained HTML document.
 // Pure: no reading of git, of the disk or of the environment. Every displayed text comes from
 // `TEXTS`; every datum of the model goes through `escapeHtml`; the model itself is embedded by
-// `embedJson`. No script other than the embedded model, no external resource, no JavaScript.
+// `embedJson`. One executable script (the module of `overview-script.mjs`, ADR 0034), no external resource.
 
 import { graphLayout } from './overview-graph.mjs'
+import * as script from './overview-script.mjs'
+import { PROBLEMS_PAGE_TEXTS, problemsBody } from './overview-page-problems.mjs'
 import { PROBLEMS_WARNING_TEXTS } from './problems.mjs'
 
-const json = (value) => (typeof value === 'string' ? value : JSON.stringify(value))
+// A setting value as the CLI writes it (a string between quotes, anything else as JSON); a string stays as written.
+const json = (value) => (typeof value === 'string' ? `"${value}"` : JSON.stringify(value))
 
-// Every text shown by the page (to translate as one block). A function takes the datum it speaks of.
+// Every text shown by the page (to translate as one block; the section « Incohérences » is `problems`, kept
+// in overview-page-problems.mjs). A function takes the datum it speaks of.
 export const TEXTS = {
   title: 'Vue d’ensemble',
   lang: 'fr',
@@ -71,7 +75,8 @@ export const TEXTS = {
   graphTitle: 'Graphe des relations entre chantiers',
   graphNotFound: 'introuvable',
   graphListWins: 'La liste ci-dessus fait foi : des traits peuvent passer sous un nœud.',
-  sections: { workItems: 'Chantiers', ready: 'Prêts et bloqués', followUps: 'Suites ouvertes', relations: 'Relations' },
+  problems: PROBLEMS_PAGE_TEXTS,
+  sections: { workItems: 'Chantiers', ready: 'Prêts et bloqués', followUps: 'Suites ouvertes', problems: 'Incohérences', relations: 'Relations' },
   // Reasons of unavailability by code; an unknown code is shown as written.
   unavailableReasons: { 'no-reference-branch': 'branche de référence introuvable' },
   unavailable: (section, reason) => `Section non disponible : ${section} (${reason})`,
@@ -239,6 +244,10 @@ function followUpsSection(model) {
   return `<section>${heading}<ul>${model.followUps.map(followUpItem).join('')}</ul></section>`
 }
 
+function problemsSection(model) {
+  return `<section><h2>${e(TEXTS.sections.problems)}</h2>${problemsBody(model.problems, e)}</section>`
+}
+
 const relationWords = (code) => textOf(TEXTS.relations, code) ?? code
 
 function relationLine(relation, missing) {
@@ -311,7 +320,7 @@ function relationsSection(model) {
 }
 
 // Sections drawn by the page, in order; an unavailable one is drawn in its own place.
-const SECTIONS = ['workItems', 'ready', 'followUps', 'relations']
+const SECTIONS = ['workItems', 'ready', 'followUps', 'problems', 'relations']
 
 const unavailableReason = (reason) => textOf(TEXTS.unavailableReasons, reason) ?? reason
 
@@ -335,6 +344,21 @@ function header(model) {
 
 const STYLE = 'body{font-family:system-ui,sans-serif;margin:1.5rem;line-height:1.4}table{border-collapse:collapse;margin:.5rem 0}th,td{border:1px solid #888;padding:.25rem .5rem;text-align:left;vertical-align:top}summary{cursor:pointer;margin:.5rem 0}'
 
+// The one executable script: the functions of `overview-script.mjs` as written there, then the code that
+// judges the age at the display date and marks the halted items by `textContent` (no datum of the model in it).
+function pageScript() {
+  const functions = Object.values(script).map((fn) => String(fn)).join('\n')
+  const run = `
+(function () {
+  var node = document.getElementById('atelier-overview')
+  if (!node) { return }
+  var problems = JSON.parse(node.textContent).problems
+  var halted = haltedWorkItems(problems.stale, problems.staleDays, new Date().toISOString())
+  markHalted(document, halted, { before: ${JSON.stringify(TEXTS.problems.haltedBefore)}, after: ${JSON.stringify(TEXTS.problems.haltedAfter)} })
+})()`
+  return `${functions}\n${run}`
+}
+
 // The page of `model` (contract of types/overview.d.ts), as one HTML document.
 export function renderOverviewPage(model) {
   const drawn = {
@@ -342,6 +366,7 @@ export function renderOverviewPage(model) {
     relations: relationsSection,
     ready: readySection,
     followUps: followUpsSection,
+    problems: problemsSection,
   }
   const sections = SECTIONS.map((section) => {
     const entry = model.unavailable.find((candidate) => candidate.section === section)
@@ -353,6 +378,7 @@ export function renderOverviewPage(model) {
 <body>
 <main>${header(model)}${sections.join('')}</main>
 <script type="application/json" id="atelier-overview">${embedJson(model)}</script>
+<script>${pageScript()}</script>
 </body></html>
 `
 }

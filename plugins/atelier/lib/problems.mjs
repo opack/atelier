@@ -251,19 +251,31 @@ function formatVersions(versions) {
   return [...byDirectory].map(([directory, places]) => `${directory} : ${places.join(', ')}`).join(' ; ')
 }
 
-function formatDuplicate(problem) {
+// The text of a duplicate (a line of `list --problems` and an item of the overview page).
+export function formatDuplicate(problem) {
   if (problem.kind === 'same-tree') {
-    return `- ${problem.id} : plusieurs dossiers (${problem.directories.join(', ')}) dans ${problem.locations.map(place).join(', ')}`
+    return `${problem.id} : plusieurs dossiers (${problem.directories.join(', ')}) dans ${problem.locations.map(place).join(', ')}`
   }
   if (problem.kind === 'number') {
     const workItems = problem.workItems.map(({ id, versions }) => `${id} (${formatVersions(versions)})`)
-    return `- numéro ${problem.number} partagé par ${workItems.join(', ')}`
+    return `numéro ${problem.number} partagé par ${workItems.join(', ')}`
   }
-  return `- ${problem.id} : porté par plusieurs branches (${problem.branches.join(', ')})`
+  if (problem.kind !== 'branch') {
+    return `${problem.id ?? problem.kind} : ${problem.kind}`
+  }
+  return `${problem.id} : porté par plusieurs branches (${problem.branches.join(', ')})`
+}
+
+// The phrases shared by `atelier list --problems` and the overview page: the single place where they are written.
+export const PROBLEMS_SHARED_TEXTS = {
+  none: 'Aucune incohérence trouvée.',
+  notFound: 'branche introuvable',
+  lastCommit: (date) => `dernier commit le ${date}`,
 }
 
 function formatStale(problem) {
-  return problem.code ? `- ${problem.id} : branche introuvable` : `- ${problem.id} : dernier commit le ${problem.lastCommitAt.slice(0, 10)}`
+  const texts = PROBLEMS_SHARED_TEXTS
+  return problem.code ? `- ${problem.id} : ${texts.notFound}` : `- ${problem.id} : ${texts.lastCommit(problem.lastCommitAt.slice(0, 10))}`
 }
 
 // The texts of the warnings of the `problems` section, by code: the only place where they are
@@ -284,9 +296,9 @@ const FORGOTTEN_TEXTS = {
 
 // A bypass, its worktree given by `absolute` (the absolute path of a path of the model); `bypassFile` gives
 // the path of the bypass file of a worktree.
-function formatBypass(problem, absolute, bypassFile) {
+export function formatBypass(problem, absolute, bypassFile) {
   if (problem.code) {
-    return `- ${bypassFile(problem.worktree)} : débrayage illisible`
+    return `${bypassFile(problem.worktree)} : débrayage illisible`
   }
   const parts = [
     `branche ${problem.branch}`,
@@ -300,7 +312,7 @@ function formatBypass(problem, absolute, bypassFile) {
   if (problem.forgotten) {
     parts.push(FORGOTTEN_TEXTS[problem.forgotten] ?? `oublié : ${problem.forgotten}`)
   }
-  return `- ${absolute(problem.worktree)} : ${parts.join(', ')}`
+  return `${absolute(problem.worktree)} : ${parts.join(', ')}`
 }
 
 // The text of `atelier list --problems`: one block per non-empty family, or a single line saying
@@ -311,7 +323,7 @@ function formatBypass(problem, absolute, bypassFile) {
 export function formatProblems(section, { absolute, bypassFile }) {
   const blocks = []
   if (section.duplicates.length) {
-    blocks.push(['Doublons :', ...section.duplicates.map(formatDuplicate)].join('\n'))
+    blocks.push(['Doublons :', ...section.duplicates.map((problem) => `- ${formatDuplicate(problem)}`)].join('\n'))
   }
   const halted = section.stale.filter((problem) => !problem.code && problem.stale)
   if (halted.length) {
@@ -322,9 +334,9 @@ export function formatProblems(section, { absolute, bypassFile }) {
     blocks.push(['Branche introuvable :', ...notFound.map(formatStale)].join('\n'))
   }
   if (section.bypasses.length) {
-    blocks.push(['Débrayages :', ...section.bypasses.map((problem) => formatBypass(problem, absolute, bypassFile))].join('\n'))
+    blocks.push(['Débrayages :', ...section.bypasses.map((problem) => `- ${formatBypass(problem, absolute, bypassFile)}`)].join('\n'))
   }
-  return blocks.length ? blocks.join('\n\n') : 'Aucune incohérence trouvée.'
+  return blocks.length ? blocks.join('\n\n') : PROBLEMS_SHARED_TEXTS.none
 }
 
 // The line of `atelier list` that points to `--problems`, or null without duplicates.
