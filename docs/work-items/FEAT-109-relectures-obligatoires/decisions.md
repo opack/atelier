@@ -73,3 +73,8 @@ Une décision qui s'impose aux chantiers suivants (portée projet) devient un AD
 - Helpers `tracedSlice`, `writeReview` (sections numérotées par portée, HEAD réel comme commit revu) et `reviewedAdrRepository`. Écarté : ajouter les traces par défaut à `implementedSlice` et `adrRepository`, parce que les tests de la tranche 1 vérifient l'absence de trace.
 - Écarté : renommer en « tranche 2 » la section du test du point reporté (scénario changé) ; une section vide de la tranche 2 s'ajoute à la section d'origine. Écarté : un `commit-docs` à échec toléré dans le parcours compagnon (masquerait une panne).
 - Conséquence : en tranche 4, l'étape `review 2` du parcours compagnon doit commiter la trace du surapprentissage (`commit-docs`) une fois que `set-reviewed` l'efface, sinon `set-reviewed` refuse une spec non commitée.
+
+## 2026-12-10 : revue 1 de la tranche 2 (accord Didier)
+- RD5, RD6 : fixtures de prochaine étape (tranche 9) et cas « propre » du test pur de `setReviewedRefusal` (tranches 5 et 6) migrés à leur tour : trace de surapprentissage et section de revue « chantier » ajoutées, assertions inchangées.
+- RD7 : la trace `tests_reviewed_at` retirée de la fixture de tranche sans TDD (état impossible). Conséquence pour la tranche 4 : dans `freeze-tests`, le refus « tranche sans TDD » passe avant la garde de la trace de relecture des tests.
+- RD8 : le parcours compagnon (`companion-flow`, étape `review 2`) reste tel quel ; la tranche 4 rouvrira ce test pour y ajouter le `commit-docs` de la trace, une fois que `set-reviewed` l'efface.
