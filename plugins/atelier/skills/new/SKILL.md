@@ -109,12 +109,25 @@ Enregistre la réponse : `atelier set-tdd yes` ou `atelier set-tdd no [raison]`.
 
 Lance `atelier check-spec "<workItemsDirectory>/<ID>-<slug>/spec.md"`. Il vérifie aussi les relations (identifiants connus dans les branches, parent unique et EPIC non clos, ni auto-référence ni cycle). Tant qu'il reste des points, traite-les avec l'utilisateur ou note ceux qu'il choisit de laisser pour plus tard.
 
+**Choisir le lot** (enfant d'EPIC seulement : la spec porte `rel_parent`). Pars de la ligne « Avertissement : … » de `atelier check-spec`, qui nomme l'EPIC et propose `atelier epic-lot` quand l'enfant n'est dans aucun lot, ou du `rel_parent` de la spec. `/atelier:sign` et `/atelier:amend` reprennent cette procédure quand `atelier check-spec` avertit. Si l'avertissement dit que le plan de l'EPIC est à corriger, dis-le seulement, sans rien écrire.
+   - Lance `atelier epic-lot --json <ID>` : il rend `{ epic, workItem, lots[{order,text,workItems}], inLot, replacedLots[{id,order}], elsewhere[{id,branches}] }`. S'il refuse (pas de plan d'EPIC dans l'arbre courant, EPIC clos, plan à problèmes, parent qui n'est pas un EPIC…), rapporte son message et continue sans rien écrire au plan. Si `inLot` n'est pas nul, l'enfant est déjà inscrit : rien à faire.
+   - **Concordance d'objectif** (ADR 0030) : ne propose que les lots dont l'objectif concorde avec celui du chantier (même intention, même si la formulation diffère), chacun avec la raison en une phrase ; jamais « le moins mauvais ». Signale les chantiers déjà inscrits dans un lot : un lot occupé reste choisissable, plusieurs chantiers peuvent réaliser un lot. Si aucun lot ne concorde, propose d'en ajouter un : `atelier epic-lot --add '<objectif du chantier en quelques mots>' <ID>` (objectif sans `|` ni saut de ligne ; une apostrophe s'y écrit `'\''`). Tu proposes, l'utilisateur décide : l'enfant ne reste jamais hors du plan, mais rien n'est écrit sans son choix.
+   - **Reprise** : quand `replacedLots` n'est pas vide, dis que ce lot contient un chantier que celui-ci remplace (`rel_replaces`) et que le choisir met le chantier à la place de l'ancien. La reprise n'agit que dans ce lot : choisi pour un autre lot, le chantier y est ajouté et l'ancien reste dans le sien.
+   - **Autres branches** : cite les enfants de `elsewhere` (connus sur d'autres branches, absents du plan courant) : ils ont peut-être déjà pris un lot là-bas, et deux branches peuvent prendre le même lot sans que le conflit n'apparaisse avant la fusion.
+   - **Écriture** : `atelier epic-lot <ordre> <ID>` ou `--add` comme ci-dessus. Le plan de l'EPIC se commite alors avec la spec, dans le même commit (§7, variante avec le plan). Son chemin : le `path` de l'entrée de l'EPIC dans `atelier list --json`, suivi de `/plan.md` (jamais déduit de git ni composé à la main). Sans lot retenu, rien n'est écrit et le plan ne va pas au commit.
+
 ## 7. Fin
 
 Commite la spec seule (avec l'ADR du cadrage s'il y en a un : second bloc ci-dessous, à la place du premier), même en brouillon (si tout est déjà commité et poussé, il n'y a rien à faire), avec la description `spec draft` :
 
 ```
 atelier commit-docs <ID> 'spec draft' "<dossier du chantier>/spec.md"
+```
+
+Si le §6 a écrit au plan de l'EPIC, ce plan est commité dans le même commit `spec draft` (ajoute-le aux commandes de ce paragraphe) :
+
+```
+atelier commit-docs <ID> 'spec draft' "<dossier du chantier>/spec.md" "<chemin du plan de l'EPIC>"
 ```
 
 Si le cadrage a créé un ADR proposé (dossier `adr/` du chantier) et son entrée de `decisions.md`, ils sont commités (et poussés) avec la spec, dans le même commit `spec draft` :

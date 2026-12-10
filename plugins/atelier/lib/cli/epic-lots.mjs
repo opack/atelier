@@ -99,7 +99,7 @@ function listingText({ epic, workItem, lots, inLot, replacedLots, elsewhere }) {
     lines.push(`${workItem} remplace ${id}, cité par le lot ${order}.`)
   }
   for (const { id, branches } of elsewhere) {
-    lines.push(`${id} en cours ailleurs, absent du plan : ${branches.join(' ')}`)
+    lines.push(`${id} absent du plan, connu sur : ${branches.join(' ')}`)
   }
   return lines.join('\n')
 }
