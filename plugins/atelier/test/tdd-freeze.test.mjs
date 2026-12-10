@@ -15,7 +15,7 @@ function sliceTwoWith(before) {
   const directory = makeSlicedRepository()
   commitFiles(directory, before, 'test: slice 1')
   commitFiles(directory, { 'src/one.mjs': 'export const one = 1\n' }, 'feat: slice 1')
-  setHeader(directory, 'FEAT-20', { slice: '2', slice_base: headOf(directory) })
+  setHeader(directory, 'FEAT-20', { slice: '2', slice_base: headOf(directory), tests_reviewed_at: '2026-12-10' })
   return directory
 }
 

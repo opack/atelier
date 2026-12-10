@@ -2,7 +2,7 @@ import assert from 'node:assert/strict'
 import { describe, it } from 'node:test'
 import { planSliceCount, sliceState } from '../lib/slices.mjs'
 import { planOf, threeSlices, slicedWorkItem, makeSlicedRepository, atelierOk } from './helpers.mjs'
-import { atelierRun, commitFiles, git, headOf, setHeader, specFileText } from './helpers.mjs'
+import { atelierRun, commitFiles, git, headOf, setHeader, specFileText, writeReview } from './helpers.mjs'
 
 describe('plan and current slice', () => {
   it('compte les entrées numérotées de premier niveau de « Tranches » (sous-listes, commentaires et autres sections ignorés) [FEAT-7 AC-1]', () => {
@@ -66,12 +66,13 @@ describe('files delivered by a slice', () => {
   function tddSliceTwo({ after = null }) {
     const directory = atSliceTwo('yes')
     commitFiles(directory, { 'test/two.test.mjs': 'test\n' }, 'test: two')
-    setHeader(directory, 'FEAT-20', { tests_commit: shortHead(directory) })
+    setHeader(directory, 'FEAT-20', { tests_commit: shortHead(directory), tests_reviewed_at: '2026-12-10', overfit_checked_at: '2026-12-10' })
     if (after) commitFiles(directory, after, 'docs: after')
     return directory
   }
 
   function assertEmptySliceRefusal(directory, label) {
+    writeReview(directory, 'FEAT-20', ['tranche 2'])
     const before = specFileText(directory, 'FEAT-20')
     const { status: exitCode, output } = atelierRun(directory, 'set-reviewed')
     assert.equal(exitCode, 2, `${label} : ${output}`)
@@ -92,6 +93,7 @@ describe('files delivered by a slice', () => {
     for (const [file, content] of Object.entries(deliveredOutsideCode)) {
       const directory = atSliceTwo('no')
       commitFiles(directory, { [file]: content }, 'docs: delivered')
+      writeReview(directory, 'FEAT-20', ['tranche 2'])
       const result = atelierRun(directory, 'set-reviewed')
       assert.doesNotMatch(result.output, /tranche vide/i, file)
       assert.equal(result.status, 0, `${file} : ${result.output}`)
@@ -119,11 +121,14 @@ describe('files delivered by a slice', () => {
     const refrozen = tddSliceTwo({ after: { 'src/two.mjs': 'export const two = 2\n' } })
     atelierOk(refrozen, 'reopen-tests', 'test faux')
     commitFiles(refrozen, {}, 'docs: reopen tests')
+    atelierOk(refrozen, 'record-review', 'test-reviewer')
     commitFiles(refrozen, { 'test/two.test.mjs': 'test corrigé\n' }, 'test: fix two')
     atelierOk(refrozen, 'freeze-tests')
+    atelierOk(refrozen, 'record-review', 'overfit-checker')
     commitFiles(refrozen, {}, 'docs: freeze tests')
 
     for (const [label, directory] of [['README après le gel', tddSliceTwo({ after: { 'README.md': '# Projet\n' } })], ['regel après implémentation', refrozen]]) {
+      writeReview(directory, 'FEAT-20', ['tranche 2'])
       const result = atelierRun(directory, 'set-reviewed')
       assert.doesNotMatch(result.output, /tranche vide/i, label)
       assert.equal(result.status, 0, `${label} : ${result.output}`)

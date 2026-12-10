@@ -5,7 +5,7 @@ import { describe, it } from 'node:test'
 import { isRefreeze, refreezeTestsEntry, reopenTestsEntry, reopenTestsRefusal, testDrivenPhase } from '../lib/tdd.mjs'
 import { parseFrontMatter } from '../lib/common.mjs'
 import { parseAmendments } from '../lib/spec.mjs'
-import { signedWorkItem, implementingWorkItem, signedTec, decide, git, commit, atelier, atelierRun, specData, slicedWorkItem, makeSlicedRepository, commitFiles, headOf, commitSpec, setHeader, specFileText, atelierOk, atSliceTwo, implementedSlice } from './helpers.mjs'
+import { signedWorkItem, implementingWorkItem, signedTec, decide, git, commit, atelier, atelierRun, specData, slicedWorkItem, makeSlicedRepository, commitFiles, headOf, commitSpec, setHeader, specFileText, atelierOk, atSliceTwo, implementedSlice, writeReview } from './helpers.mjs'
 
 describe('test-driven phases', () => {
   it('follows the human decision in the spec, whatever the type', () => {
@@ -84,6 +84,7 @@ describe('freezing the tests of a slice', () => {
     for (const options of [{}, { plan: null }, { id: 'SPIKE-20' }]) {
       const id = options.id ?? 'FEAT-20'
       const directory = makeSlicedRepository(options)
+      atelierOk(directory, 'record-review', 'test-reviewer')
       commitFiles(directory, { 'test/one.test.mjs': 'test\n' }, 'test: one')
       atelierOk(directory, 'freeze-tests')
       const data = specData(directory, id)
@@ -98,6 +99,7 @@ describe('freezing the tests of a slice', () => {
   ]) {
     it(`en tranche 2, refuse le gel quand une ligne de test antérieure a changé (${label}) [FEAT-7 AC-7]`, () => {
       const { directory } = atSliceTwo()
+      atelierOk(directory, 'record-review', 'test-reviewer')
       commitFiles(directory, { ...change, 'test/two.test.mjs': 'test 2\n' }, 'test: two')
       const before = specFileText(directory, 'FEAT-20')
       const { status, output } = atelierRun(directory, 'freeze-tests')
@@ -114,6 +116,7 @@ describe('freezing the tests of a slice', () => {
     atelierOk(directory, 'reopen-tests', 'test', 'faux')
     assert.match(amendmentEntries(directory, 'FEAT-20').at(-1), new RegExp(`tests rouverts \\(gel quitté : ${base.slice(0, 7)}[0-9a-f]*\\) : test faux`))
     commitSpec(directory)
+    atelierOk(directory, 'record-review', 'test-reviewer')
     commitFiles(directory, { 'test/one.test.mjs': 'ligne a\nligne B\nligne c\n' }, 'test: fix one')
     atelierOk(directory, 'freeze-tests')
     assert.match(amendmentEntries(directory, 'FEAT-20').at(-1), /tests regelés/)
@@ -137,6 +140,7 @@ describe('freezing the tests of a slice', () => {
 
   it('en tranche 2, des tests seulement ajoutés (lignes, fichiers ; espaces et fins de ligne changés) se figent sans raison [FEAT-7 AC-9]', () => {
     const { directory } = atSliceTwo()
+    atelierOk(directory, 'record-review', 'test-reviewer')
     commitFiles(directory, {
       'test/one.test.mjs': 'ligne a\r\nligne b  \r\n  ligne    c\r\nligne d\r\n',
       'test/two.test.mjs': 'test 2\n',
@@ -157,6 +161,7 @@ describe('freezing the tests of a slice', () => {
     assert.match(amendmentEntries(directory, 'FEAT-20').at(-1), /tests rouverts/)
     commitSpec(directory)
     assert.equal(JSON.parse(atelierOk(directory, 'status', '--json')).workItem.testDrivenPhase, 'writing-tests')
+    atelierOk(directory, 'record-review', 'test-reviewer')
     commitFiles(directory, { 'test/now.test.mjs': 'test modifié\n' }, 'test: cover AC')
     atelierOk(directory, 'freeze-tests')
     data = specData(directory, 'FEAT-20')
@@ -171,8 +176,9 @@ describe('freezing the tests of a slice', () => {
       commit(directory, 'chore: side')
       const side = headOf(directory)
       git(directory, 'switch', '-q', '-')
-      setHeader(directory, 'FEAT-20', { slice: '2', slice_base: side })
+      setHeader(directory, 'FEAT-20', { slice: '2', slice_base: side, ...(command === 'freeze-tests' ? { tests_reviewed_at: '2026-12-10' } : {}) })
       commitFiles(directory, command === 'freeze-tests' ? { 'test/two.test.mjs': 'test\n' } : { 'src/two.mjs': 'code\n' }, 'work')
+      if (command === 'set-reviewed') writeReview(directory, 'FEAT-20', ['tranche 2'])
       const before = specFileText(directory, 'FEAT-20')
       const { status, output } = atelierRun(directory, command)
       assert.notEqual(status, 0, command)
@@ -193,7 +199,7 @@ describe('gel après un gros diff ou une fusion de la branche par défaut', () =
     git(directory, 'merge', '-q', '--no-edit', 'main')
     commitFiles(directory, { 'test/one.test.mjs': 'ligne a\nligne b\n' }, 'test: one')
     commitFiles(directory, { 'src/one.mjs': 'export const one = 1\n' }, 'feat: one')
-    setHeader(directory, 'FEAT-20', { slice: '2', slice_base: headOf(directory) })
+    setHeader(directory, 'FEAT-20', { slice: '2', slice_base: headOf(directory), tests_reviewed_at: '2026-12-10' })
     return directory
   }
 
@@ -207,6 +213,7 @@ describe('gel après un gros diff ou une fusion de la branche par défaut', () =
 
   it('fige les tests quand le diff depuis slice_base dépasse 1 Mo hors fichiers de test [FIX-31 AC-1]', () => {
     const { directory } = atSliceTwo()
+    atelierOk(directory, 'record-review', 'test-reviewer')
     commitFiles(directory, { 'src/big.mjs': `// ${'x'.repeat(100)}\n`.repeat(20000) }, 'feat: big')
     commitFiles(directory, { 'test/two.test.mjs': 'test\n' }, 'test: two')
     const { status, output } = atelierRun(directory, 'freeze-tests')
@@ -245,7 +252,7 @@ describe('tests modifiés depuis le gel, après une fusion de la branche par dé
     git(directory, 'switch', '-q', 'fix/FIX-20-x')
     git(directory, 'merge', '-q', '--no-edit', 'main')
     commitFiles(directory, { 'test/fix.test.mjs': 'ligne a\nligne b\n' }, 'test: fix')
-    setHeader(directory, 'FIX-20', { tests_commit: git(directory, 'rev-parse', '--short', 'HEAD').trim(), slice: '1' })
+    setHeader(directory, 'FIX-20', { tests_commit: git(directory, 'rev-parse', '--short', 'HEAD').trim(), slice: '1', tests_reviewed_at: '2026-12-10', overfit_checked_at: '2026-12-10' })
     return directory
   }
 
@@ -288,6 +295,7 @@ describe('tests modifiés depuis le gel, après une fusion de la branche par dé
     const directory = frozenFix()
     commitFiles(directory, { 'src/fix.mjs': 'export const fix = 1\n' }, 'fix: fix')
     mergeMainChangingItsTest(directory)
+    writeReview(directory, 'FIX-20', ['chantier'])
     const { status, output } = atelierRun(directory, 'set-reviewed')
     assert.equal(status, 0, output)
     assert.ok(specData(directory, 'FIX-20').reviewed_commit)

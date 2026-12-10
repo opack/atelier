@@ -3,7 +3,7 @@ import { spawnSync } from 'node:child_process'
 import { writeFileSync } from 'node:fs'
 import { join } from 'node:path'
 import { describe, it } from 'node:test'
-import { atelierOk, atelierRun, commit, commitFiles, epicPlan, git, headOf, makeRepository, planOf, setHeader, writeWorkItem } from './helpers.mjs'
+import { atelierOk, atelierRun, commit, commitFiles, epicPlan, git, headOf, makeRepository, planOf, setHeader, writeReview, writeWorkItem } from './helpers.mjs'
 
 const EPIC_BRANCH = 'epic/EPIC-1-x'
 const REMOTE_EPIC = `refs/remotes/origin/${EPIC_BRANCH}`
@@ -47,6 +47,7 @@ function onlyRemote(directory) {
 }
 
 function emptySliceRefusal(directory) {
+  writeReview(directory, 'FEAT-2', ['tranche 1'])
   const result = atelierRun(directory, 'set-reviewed')
   assert.notEqual(result.status, 0, result.output)
   assert.match(result.output, /tranche vide/i)
@@ -65,6 +66,7 @@ describe('code of a child counted from the integration branch', () => {
 
     commitFiles(directory, { 'src/own.mjs': 'export const own = 1\n' }, 'feat(own): [FEAT-2] own code')
     assert.equal(status(directory).workItem.codeCommitted, true)
+    writeReview(directory, 'FEAT-2', ['tranche 1'])
     const result = atelierRun(directory, 'set-reviewed')
     assert.equal(result.status, 0, result.output)
   })
@@ -116,6 +118,7 @@ describe('git reference of the integration branch', () => {
     git(directory, 'reset', '-q', '--hard', 'HEAD~1')
     commit(directory, 'docs(work-items): [EPIC-1] local side')
     git(directory, 'switch', '-q', branch)
+    writeReview(directory, 'FEAT-2', ['tranche 1'])
     const result = atelierRun(directory, 'set-reviewed')
     assert.notEqual(result.status, 0, result.output)
     assert.match(result.output, /epic\/EPIC-1-x/)
@@ -127,6 +130,7 @@ describe('git reference of the integration branch', () => {
     childBranch(directory)
     commitFiles(directory, { 'src/own.mjs': 'export const own = 1\n' }, 'feat(own): [FEAT-2] own code')
     git(directory, 'branch', '-q', '-D', EPIC_BRANCH)
+    writeReview(directory, 'FEAT-2', ['tranche 1'])
     const result = atelierRun(directory, 'set-reviewed')
     assert.notEqual(result.status, 0, result.output)
     assert.match(result.output, /epic\/EPIC-1-x/)
@@ -177,7 +181,7 @@ describe('tests brought by a merge of the integration branch', () => {
     git(directory, 'switch', '-q', '-c', branch, EPIC_BRANCH)
     writeWorkItem(directory, { id: 'FEAT-2', tdd: 'yes', relations: { rel_parent: 'EPIC-1' }, files: { 'plan.md': twoSlices } })
     commitFiles(directory, { 'test/one.test.mjs': 'un\n', 'src/one.mjs': 'export const one = 1\n' }, 'feat(one): [FEAT-2] slice 1')
-    setHeader(directory, 'FEAT-2', { slice: '2', slice_base: headOf(directory) })
+    setHeader(directory, 'FEAT-2', { slice: '2', slice_base: headOf(directory), tests_reviewed_at: '2026-12-10' })
     deliverSibling(directory, 'FIX-5', { 'test/shared.test.mjs': 'ligne a\nligne b modifiée par le frère\n' }, branch)
     git(directory, 'merge', '-q', '--no-edit', EPIC_BRANCH)
     commitFiles(directory, { 'test/two.test.mjs': 'deux\n' }, 'test(two): [FEAT-2] add failing tests for AC-2')
@@ -194,7 +198,7 @@ describe('tests changed since the freeze, with the integration branch merged', (
     commitFiles(directory, { 'test/shared.test.mjs': 'ligne a\nligne b\n' }, 'docs(work-items): [EPIC-1] spec')
     const branch = 'feat/FEAT-2-x'
     git(directory, 'switch', '-q', '-c', branch, EPIC_BRANCH)
-    writeWorkItem(directory, { id: 'FEAT-2', tdd: 'yes', relations: { rel_parent: 'EPIC-1' }, files: { 'plan.md': twoSlices } })
+    writeWorkItem(directory, { id: 'FEAT-2', tdd: 'yes', relations: { rel_parent: 'EPIC-1', tests_reviewed_at: '2026-12-10' }, files: { 'plan.md': twoSlices } })
     commitFiles(directory, { 'test/one.test.mjs': 'un\n' }, 'test(one): [FEAT-2] add failing tests for AC-1')
     atelierOk(directory, 'freeze-tests')
     git(directory, 'add', '-A')

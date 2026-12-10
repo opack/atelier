@@ -247,15 +247,31 @@ function implementedSlice({ slice, plan = threeSlices, tdd = 'yes', extra = {} }
   return { directory, base, testsCommit }
 }
 
-// A review.md with the given sections: { title, blocking: [[point, file, treatment]], discuss: [...] }.
+// A review.md with the given sections: { title, commit, blocking: [[point, file, treatment]], discuss: [...] }.
 function reviewTextOf(sections) {
   const table = (rows) => ['| Point | Fichier | Traitement |', '|---|---|---|', ...rows.map((cells) => `| ${cells.join(' | ')} |`)].join('\n')
-  const body = sections.map(({ title, blocking = [], discuss = [] }) =>
-    `## ${title}\n- Commit revu : abc1234\n\n### Bloquant\n${table(blocking)}\n\n### À discuter\n${table(discuss)}\n\n- Bilan de la revue : ok\n`)
+  const body = sections.map(({ title, commit = 'abc1234', blocking = [], discuss = [] }) =>
+    `## ${title}\n- Commit revu : ${commit}\n\n### Bloquant\n${table(blocking)}\n\n### À discuter\n${table(discuss)}\n\n- Bilan de la revue : ok\n`)
   return `# Revue : TEC-30 Essai\n\n<!-- consigne -->\n\n${body.join('\n')}`
 }
 
+// `implementedSlice` as after /atelier:build in a TDD slice: the traces of the test review and of the
+// overfit check are recorded.
+function tracedSlice(options) {
+  const traces = options.tdd === 'no' ? {} : { tests_reviewed_at: '2026-12-10', overfit_checked_at: '2026-12-10' }
+  return implementedSlice({ ...options, extra: { ...traces, ...options.extra } })
+}
+
+// Writes (uncommitted) a review.md with one section per scope of `scopes` (`tranche 1`, `chantier`...),
+// as /atelier:review does; each section reviews the current HEAD unless `commits` gives its commit.
+function writeReview(directory, id, scopes, commits = []) {
+  const head = headOf(directory)
+  const sections = scopes.map((scope, index) => ({ title: `Revue ${scopes.slice(0, index).filter((earlier) => earlier === scope).length + 1} : ${scope} : 2026-12-10`, commit: commits[index] ?? head }))
+  writeFileSync(join(workItemDirectoryOf(directory, id), 'review.md'), reviewTextOf(sections))
+}
+
 export {
+  writeReview, tracedSlice,
   template,
   signedWorkItem, draftWorkItem, implementingWorkItem, signedTec, decide,
   atelierBin, temporaryDirectory, git, commit, makeRepository, atelier,

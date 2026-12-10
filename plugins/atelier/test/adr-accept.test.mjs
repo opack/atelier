@@ -4,7 +4,7 @@ import { join } from 'node:path'
 import { describe, it } from 'node:test'
 import { fileURLToPath } from 'node:url'
 import { atelierOk, atelierRun, commitFiles, git, setHeader } from './helpers.mjs'
-import { adrRepository, adrRoot, adrText, changedPaths, proposedFolder, today } from './helpers-adr.mjs'
+import { reviewedAdrRepository as adrRepository, adrRoot, adrText, changedPaths, proposedFolder, today } from './helpers-adr.mjs'
 import { commitPaths, firstAdrsOf } from './helpers-adr.mjs'
 
 // `atelier adr accept NNNN` and `atelier adr reject NNNN`: moves, replacement, trace entry in
@@ -67,6 +67,7 @@ describe('atelier adr accept', () => {
       .replace('## Alternatives rejetées\n', '## Alternatives rejetées\n- Statu quo : coûte.\n- Autre : coûte aussi.\n')
       .replace('## Conséquences\n', '## Conséquences\n- Un coût accepté.\n')
     writeFileSync(join(directory, path), filled)
+    atelierOk(directory, 'record-review', 'spec-critic', '--adr', '0002')
     const paths = JSON.parse(atelierOk(directory, 'adr', 'accept', '0002'))
     assert.ok(existsSync(join(directory, adrRoot, '0002-avec-commentaires.md')))
     assert.ok(existsSync(join(directory, adrRoot, '0001-un.md')), "l'ADR 0001 reste en vigueur")

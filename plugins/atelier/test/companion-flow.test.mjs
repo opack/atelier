@@ -134,16 +134,16 @@ function journey(w, afterStep = () => {}) {
     facts.push([label, stepFacts(w)])
   }
   step('use', () => { w.ok('use', ID); w.commitDocs('use branch', FIXED_NAMES.spec) })
-  step('sign', () => { w.ok('sign'); w.commitDocs('sign spec', FIXED_NAMES.spec) })
+  step('sign', () => { w.ok('record-review', 'spec-critic'); w.ok('sign'); w.commitDocs('sign spec', FIXED_NAMES.spec) })
   step('plan', () => { w.write(FIXED_NAMES.plan, PLAN); w.ok('check-plan'); w.commitDocs('plan', FIXED_NAMES.plan, FIXED_NAMES.spec) })
-  step('tests 1', () => { commitCode(w, { 'test/login.test.mjs': 'connexion a\nconnexion b\n' }, 'test: login'); w.ok('freeze-tests'); w.commitDocs('freeze tests', FIXED_NAMES.spec) })
+  step('tests 1', () => { w.ok('record-review', 'test-reviewer'); commitCode(w, { 'test/login.test.mjs': 'connexion a\nconnexion b\n' }, 'test: login'); w.ok('freeze-tests'); w.commitDocs('freeze tests', FIXED_NAMES.spec) })
   step('reopen 1', () => { w.ok('reopen-tests', 'cas oublié'); w.commitDocs('reopen tests', FIXED_NAMES.spec) })
-  step('refreeze 1', () => { commitCode(w, { 'test/login.test.mjs': 'connexion a\nconnexion b\nconnexion c\n' }, 'test: login, cas oublié'); w.ok('freeze-tests'); w.commitDocs('freeze tests', FIXED_NAMES.spec) })
+  step('refreeze 1', () => { w.ok('record-review', 'test-reviewer'); commitCode(w, { 'test/login.test.mjs': 'connexion a\nconnexion b\nconnexion c\n' }, 'test: login, cas oublié'); w.ok('freeze-tests'); w.commitDocs('freeze tests', FIXED_NAMES.spec) })
   step('code 1', () => { commitCode(w, { 'src/login.mjs': 'export const login = 1\n' }, 'feat: login') })
-  step('review 1', () => { w.write(FIXED_NAMES.review, reviewTextOf([{ title: 'Revue 1 : tranche 1 : 2026-12-04' }])); w.ok('set-reviewed'); w.commitDocs('review 1', FIXED_NAMES.spec, FIXED_NAMES.review) })
-  step('tests 2', () => { commitCode(w, { 'test/logout.test.mjs': 'déconnexion\n' }, 'test: logout'); w.ok('freeze-tests'); w.commitDocs('freeze tests', FIXED_NAMES.spec) })
+  step('review 1', () => { w.ok('record-review', 'overfit-checker'); w.commitDocs('overfit check', FIXED_NAMES.spec); w.write(FIXED_NAMES.review, reviewTextOf([{ title: 'Revue 1 : tranche 1 : 2026-12-04' }])); w.ok('set-reviewed'); w.commitDocs('review 1', FIXED_NAMES.spec, FIXED_NAMES.review) })
+  step('tests 2', () => { w.ok('record-review', 'test-reviewer'); commitCode(w, { 'test/logout.test.mjs': 'déconnexion\n' }, 'test: logout'); w.ok('freeze-tests'); w.commitDocs('freeze tests', FIXED_NAMES.spec) })
   step('code 2', () => { commitCode(w, { 'src/logout.mjs': 'export const logout = 1\n' }, 'feat: logout') })
-  step('review 2', () => { w.write(FIXED_NAMES.review, reviewTextOf([{ title: 'Revue 1 : tranche 1' }, { title: 'Revue 1 : tranche 2' }])); w.ok('set-reviewed'); w.commitDocs('review 2', FIXED_NAMES.spec, FIXED_NAMES.review) })
+  step('review 2', () => { w.ok('record-review', 'overfit-checker'); w.write(FIXED_NAMES.review, reviewTextOf([{ title: 'Revue 1 : tranche 1' }, { title: 'Revue 1 : tranche 2' }])); w.ok('set-reviewed'); w.commitDocs('review 2', FIXED_NAMES.spec, FIXED_NAMES.review) })
   step('review chantier', () => {
     w.write(FIXED_NAMES.review, reviewTextOf([{ title: 'Revue 1 : tranche 1' }, { title: 'Revue 1 : tranche 2' }, { title: 'Revue 1 : chantier' }]))
     w.ok('set-reviewed')
@@ -234,6 +234,7 @@ function activeDraft() {
   const w = companionWorld()
   w.ok('use', ID)
   w.commitDocs('use branch', FIXED_NAMES.spec)
+  w.ok('record-review', 'spec-critic')
   return w
 }
 

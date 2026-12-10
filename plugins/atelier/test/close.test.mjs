@@ -5,7 +5,7 @@ import { DEFAULT_CONFIG } from '../lib/common.mjs'
 import { nextStep } from '../lib/next-step.mjs'
 import { reviewCodeFiles } from '../lib/review.mjs'
 import { sliceState } from '../lib/slices.mjs'
-import { signedWorkItem, draftWorkItem, signedTec, git, commit, atelier, makeWorkItemsRepository, atelierRun, specData, assertLine, epicPlan, planOf, threeSlices, slicedWorkItem, makeSlicedRepository, commitFiles, headOf, setHeader, atelierOk, implementedSlice } from './helpers.mjs'
+import { signedWorkItem, draftWorkItem, signedTec, git, commit, atelier, makeWorkItemsRepository, atelierRun, specData, assertLine, epicPlan, planOf, threeSlices, slicedWorkItem, makeSlicedRepository, commitFiles, headOf, setHeader, atelierOk, implementedSlice, writeReview } from './helpers.mjs'
 
 describe('close decision', () => {
   const reviewed = { reviewedCommit: 'a'.repeat(40), found: true, isAncestor: true, codeFilesSince: [], amendmentsChanged: false }
@@ -207,6 +207,7 @@ describe('close of a sliced chantier', () => {
     assert.equal(summary.workItem.sliceCount, null)
     const closeResult = atelierRun(directory, 'close-check')
     assert.equal(closeResult.status, 0, closeResult.output)
+    writeReview(directory, 'SPIKE-20', ['chantier'])
     atelierOk(directory, 'set-reviewed')
     assert.equal(specData(directory, 'SPIKE-20').slice, undefined)
   })

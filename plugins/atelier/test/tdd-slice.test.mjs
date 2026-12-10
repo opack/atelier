@@ -127,6 +127,7 @@ describe('slice TDD across transitions and commands', () => {
 
   it('set-tdd est refusé si les tests de la tranche sont figés, ou si une réouverture est en attente [FIX-20 AC-9]', () => {
     const frozen = atSliceTwo().directory
+    atelierOk(frozen, 'record-review', 'test-reviewer')
     commitFiles(frozen, { 'test/two.test.mjs': 'test 2\n' }, 'test: two')
     atelierOk(frozen, 'freeze-tests')
     commitSpec(frozen)
@@ -167,7 +168,7 @@ describe('slice TDD across transitions and commands', () => {
     assert.match(pure ?? '', /tranche 2 est sans TDD/)
     assert.match(pure ?? '', /\/atelier:build/)
     const { directory } = atSliceTwo()
-    setHeader(directory, 'FEAT-20', { slice_tdd: 'no' })
+    setHeader(directory, 'FEAT-20', { slice_tdd: 'no', tests_reviewed_at: '2026-12-10' })
     commitFiles(directory, { 'test/two.test.mjs': 'test 2\n' }, 'test: two')
     for (const command of ['freeze-tests', 'reopen-tests']) {
       const { status, output } = atelierRun(directory, command, ...(command === 'reopen-tests' ? ['raison'] : []))
@@ -180,6 +181,7 @@ describe('slice TDD across transitions and commands', () => {
 
   it('en tranche TDD, un gel sans test dans le dernier commit indique comment déclarer la tranche sans TDD [FIX-20 AC-10]', () => {
     const { directory } = atSliceTwo()
+    atelierOk(directory, 'record-review', 'test-reviewer')
     commitFiles(directory, { 'site/page.md': 'texte\n' }, 'docs: page')
     const { status, output } = atelierRun(directory, 'freeze-tests')
     assert.notEqual(status, 0)
@@ -200,6 +202,7 @@ describe('slice TDD across transitions and commands', () => {
     atelierOk(directory, 'reopen-tests', 'cas', 'oublié')
     commitSpec(directory)
     assert.equal(phaseOf(directory), 'writing-tests')
+    atelierOk(directory, 'record-review', 'test-reviewer')
     commitFiles(directory, { 'test/forgotten.test.mjs': 'cas oublié\n' }, 'test: forgotten case')
     atelierOk(directory, 'freeze-tests')
     commitSpec(directory)
