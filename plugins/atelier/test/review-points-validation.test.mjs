@@ -209,6 +209,14 @@ describe('who validates, by supervision and scope', () => {
       assert.equal(reviewValidation({ workItem, supervision: 'light', supervisionProblem: null, reviewState: 'current' }).validation, null, `${label} à jour`)
     }
   })
+
+  it('revue enregistrée devenue obsolète : la raison le dit et cite le commit revu, même quand la portée a déjà deux revues [FEAT-77 AC-2]', () => {
+    const workItem = { ...slicedWorkItem({ slice: 'chantier', reviewed_commit: 'abc1234def' }), reviewText: reviewTextOf([{ title: `Revue 1 : chantier : ${DATE}` }, { title: `Revue 2 : chantier : ${DATE}` }]) }
+    const result = reviewValidation({ workItem, supervision: 'light', supervisionProblem: null, reviewState: 'stale' })
+    assert.equal(result.validation, 'user')
+    assert.match(result.validationReason, /obsolète/)
+    assert.match(result.validationReason, /abc1234/)
+  })
 })
 
 describe('number of reviews of the scope under review', () => {
