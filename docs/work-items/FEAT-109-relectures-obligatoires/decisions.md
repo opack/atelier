@@ -91,3 +91,9 @@ Une décision qui s'impose aux chantiers suivants (portée projet) devient un AD
 - `review-traces-freeze.test.mjs` couvre aussi l'effacement par `set-reviewed` et `reopen-tests` (AC-7, AC-8) : ce qu'il vérifie, c'est le gel qui suit.
 - Engagement RD8 tenu : tests rouverts (ead1c45) pour ajouter dans `companion-flow` (étape `review 2`) le `commit-docs` de la trace du surapprentissage, que `set-reviewed` efface désormais ; vérifié avec une implémentation simulée puis retirée.
 - Cas promis en tranche 1 ajouté : `record-review test-reviewer` refusé sur un brouillon en TDD (AC-4), qui passe déjà depuis OB1.
+
+## 2026-12-10 : tranche 4, choix d'implémentation (implementer, accord Didier)
+- Fonction pure `freezeTraceRefusal` dans `lib/review-traces.mjs`, appelée par `commandFreezeTests` après le refus de phase (dont « sans TDD », engagement RD7) et avant les contrôles git : aucun `git` de plus pour un refus.
+- Seule la présence d'une trace non vide compte : ni supervision ni débrayage, comme pour `signTraceRefusal`.
+- Effacement par valeurs vides (`ERASED_TEST_TRACES`), comme `tests_commit: ''`, dans les deux branches de `setReviewedUpdate` et dans `reopen-tests`. Écarté : supprimer les clés de l'en-tête, mécanisme absent du code.
+- Vérification du surapprentissage : aucun point. Information reportée à la tranche 9 : tirer les noms de `ERASED_TEST_TRACES` de `REVIEWER_FIELDS` avec l'unification du prédicat de trace. Rappel pour la tranche 10 : `write-tests` commite la trace avant le commit des tests.
