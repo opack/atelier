@@ -11,6 +11,7 @@ Les PR de ce dépôt sont fusionnées par squash : le commit livré sur la branc
 - Un fichier dont le contenu ne peut pas être lu ou comparé (sous-module, nom que git ne sait pas désigner) ne prouve rien : il compte comme différent.
 - Le statut `done` du chantier sur la branche de référence ne doit jamais suffire seul : il désigne le commit de fusion à comparer, il ne prouve pas le contenu.
 - Faute de preuve (commit de fusion ou base commune introuvable, fichier différent), la branche doit être gardée.
+- Seule exception : la branche d'un chantier abandonné (`abandoned`) peut être signalée « supprimable à la main » et supprimée sans preuve de contenu, mais seulement quand l'utilisateur la nomme, jamais par un nettoyage en masse. Le mot « supprimable » seul reste réservé à la preuve de contenu.
 
 ## Alternatives rejetées
 - Le statut `done` seul, la règle la plus simple : un commit posé sur la branche après la fusion serait perdu sans avertissement par un `git branch -D`.
