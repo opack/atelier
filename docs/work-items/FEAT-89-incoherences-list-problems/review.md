@@ -121,3 +121,29 @@ Traitement d'un point, la cellule commence par l'un de ces mots-clés : corrigé
 - Bilan de la revue : RD10 à RD12 vérifiés corrigés, sans régression (1626 tests verts, tests figés intacts) ; RD9 reste reporté à la tranche 5.
 - Informations :
   - `REF_LIST_ARGUMENTS` est déclarée après sa première utilisation dans `lib/cli/relations.mjs` (sans effet à l'exécution).
+
+## Revue 1 : tranche 4 : 2026-12-10
+- Commit revu : ebbd3e6
+- Base : 49de940
+
+### Bloquant
+| Point | Fichier | Traitement |
+|---|---|---|
+| Aucun | | |
+
+### À discuter
+| Point | Fichier | Traitement |
+|---|---|---|
+| RD13. Chemins des worktrees résolus par `realpathSync` au lieu de `canonicalPath` (noms courts Windows, worktree principal disparu) | `plugins/atelier/lib/cli/problems.mjs` | corrigé (4c329aa) : `canonicalPath`, accord Didier |
+| RD14. Chemin de `bypass.json` écrit en dur dans `formatBypass`, et `absolute` a une valeur par défaut qui rend des chemins relatifs | `plugins/atelier/lib/problems.mjs` | corrigé (4c329aa) : la CLI passe `bypassFile` (par `bypassPath`), `absolute` et `bypassFile` obligatoires, accord Didier |
+| RD15. `workItems` d'un débrayage triés en ordre lexical, pas par numéro puis identifiant comme les autres familles | `plugins/atelier/lib/problems.mjs` | corrigé (4c329aa) : tri par numéro puis identifiant ; test ajouté (bdc8805), accord Didier |
+| RD16. Texte de `list --problems` en compagnon non testé (chemin absolu du worktree du projet) | `plugins/atelier/test/problems-bypasses-command.test.mjs` | test ajouté (bdc8805), accord Didier |
+
+- Bilan de la revue : aucun bloquant ; RD13 à RD15 corrigés, RD16 test ajouté (réouverture 739ea79, gel 1afaeda) ; revue 2 à lancer.
+- Informations :
+  - Le test figé FEAT-88 AC-10 (3730706) passe de l'égalité à « au plus un git de plus que `list --ready` » : approuvé par l'amendement du 2026-12-10.
+  - Dépôt nu avec des worktrees liés : `parseWorktrees` écarte l'entrée `bare` et `.` désigne le premier worktree lié ; cas non prévu par la spec.
+  - Le hook (`readBypass`, `lib/cli/write-guard.mjs`) tient pour actif un `bypass.json` sans `reason` ni `at`, que `list --problems` dit illisible ; hors périmètre.
+  - Une raison de débrayage contenant un saut de ligne casse la ligne du texte (fichier local écrit par l'utilisateur).
+  - `problems-bypasses.test.mjs` importe deux fois le même module sur deux lignes (test figé, forme).
+  - `shownVersions` est calculé trois fois par section (idée déjà notée en tranche 2).
