@@ -38,3 +38,8 @@ Une décision qui dépasse le chantier (choix de lib, convention, architecture) 
 - Contexte : EPIC-55 a réduit son périmètre (amendement du 2026-12-06) : plus de dossier `tests/` du chantier reconnu par atelier, une règle le remplace (invariant positif durable, ou preuve ponctuelle écrite dans la suite du projet puis retirée avant la revue de la dernière tranche).
 - Écarté : garder l'entrée du 2026-12-03, parce que la contrainte qu'elle transmettait au lot compagnon n'existe plus ; FEAT-52 a d'ailleurs été livré sans la traiter.
 - Conséquence : le mode compagnon n'a rien à faire pour les tests de chantier ; la règle d'EPIC-55 s'y applique telle quelle.
+
+## 2026-12-10 : FEAT-111 rejoint l'EPIC hors plan, comme suite du lot 3
+- Contexte : Didier remet en question le refus d'un compagnon dans l'arbre du projet (FEAT-52, ADR 0016), posé sans raison écrite ; l'ADR 0016 n'avait écarté que des documents ignorés sans git à eux. « Compagnon » doit vouloir dire « documents hors du git du projet », à un emplacement libre.
+- Écarté : supprimer le mode compagnon au profit d'un `.atelier/` ignoré, parce que tout ce que le lot 3 a construit (deux racines, registre, commits par chemins, push) sert tel quel ; modifier le tableau du plan, écrit une fois et laissé tel quel.
+- Conséquence : FEAT-111 (`rel_parent: EPIC-14`) se place après le lot 3, indépendant de la piste des langues (lots 4 à 6) ; TEC-64 garde son compagnon à côté du projet, qui reste permis. Un compagnon par worktree sur branche jumelle reste un chantier à part.
