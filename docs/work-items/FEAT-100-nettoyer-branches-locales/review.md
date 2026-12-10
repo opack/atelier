@@ -147,3 +147,26 @@ Traitement d'un point, la cellule commence par l'un de ces mots-clés : corrigé
 
 - RD11 vérifié corrigé : une raison inconnue lève avant le premier `git branch`. Tests inchangés depuis le gel, 70 tests `branches*` verts.
 
+
+## Revue 1 : tranche 5 : 2026-12-10
+- Commit revu : abdc7d0
+- Base : 42de4cb (slice_base) ; diff propre à la tranche : 4483707..abdc7d0 (main fusionné en 4483707)
+
+### Bloquant
+| Point | Fichier | Traitement |
+|---|---|---|
+| Aucun | | |
+
+### À discuter
+| Point | Fichier | Traitement |
+|---|---|---|
+| RD12. La skill supprime avec `--json`, qui ne rend pas le commit de la branche supprimée : le `(était <hash>)` de RD10 n'apparaît jamais par `/atelier:branches` | plugins/atelier/skills/branches/SKILL.md:45 | |
+| RD13. Lecture incomplète du résultat de `--delete` : branches non visées (`deleted: false`, `error: null`), `unavailable` ou erreur sur la sortie d'erreur non traités | plugins/atelier/skills/branches/SKILL.md:47 | |
+| RD14. Noms de branche et remote passés au shell sans règle de citation | plugins/atelier/skills/branches/SKILL.md:24 | |
+| RD15. Limites de `atelier branches` absentes de la page Garanties et limites du site | site/reference/limites.md | |
+| RD16. La skill montre `atelier branches --delete <branche>` sans dire comment la faire lancer, alors que l'utilisateur ne tape pas la CLI | plugins/atelier/skills/branches/SKILL.md:34 | |
+
+- Vérifié par le reviewer : 1580/1580 tests, plugin validé, check-commits vert, AC-15 couvert par la skill, AC-18 satisfait sur main, fusion 4483707 sans fichier de FEAT-100.
+- Choix de Didier (2026-12-10) : corriger RD12 par l'ajout de `commit` aux entrées de `--delete --json` (option a), et RD13 à RD16.
+- Idées retenues avec ces corrections : justification fausse de l'ordre `--json --delete` dans decisions.md ; dire pourquoi une branche nommée est gardée avant de s'arrêter quand tout est gardé.
+- Idées non retenues : préciser « demande-lui lesquelles » ; relayer `upstream.ahead` ; citer `/atelier:branches` dans sessions.md et limites.md (ancienne branche) ; `disable-model-invocation` ; FEAT-77 et FEAT-88 devront passer au-dessus de 0.30.0 si FEAT-100 fusionne d'abord ; libellé « à supprimer à la main » de l'AC-12 d'EPIC-73 à reprendre par FEAT-91.
