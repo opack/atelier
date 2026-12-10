@@ -75,3 +75,11 @@ Une décision qui s'impose aux chantiers suivants (portée projet) devient un AD
 
 ## 2026-12-10 : OD6 (tranche 3) corrigé, ponctuation dans `TEXTS`
 - La ligne d'une suite et le titre avec le nombre viennent de `TEXTS.followUpItem` et `TEXTS.followUpsTitle`, comme le promet l'en-tête du module.
+
+## 2026-12-10 : tranche 4, version 0.28.0 malgré FEAT-77
+- Contexte : main (0.27.0, FEAT-98) fusionné dans la branche (9153deb) ; FEAT-77, pas encore fusionné, a déjà pris 0.28.0 sur sa branche.
+- Écarté : 0.29.0 d'emblée, parce que le second des deux chantiers à fusionner devra remonter quoi qu'il arrive.
+- Conséquence : `npm run version:minor` donne 0.28.0 ; si FEAT-77 fusionne avant, FEAT-88 remonte en 0.29.0 avant sa propre fusion (choix Didier).
+
+## 2026-12-10 : tranche 4, durée de `atelier overview --json` (AC-10, pour le bilan)
+- Mesure sur ce dépôt, session cloud (clone superficiel, 4 cœurs, Node 22.23, git 2.43), médiane de 21 lancements : avant le chantier (main 8a037c5) 161 à 165 ms sur deux séries ; après (d49bca1) 218 à 221 ms ; après fusion de main (9153deb) 206 ms. Environ +40 à +55 ms pour 88 suites ouvertes lues dans les bilans. À titre d'information, sans seuil.
