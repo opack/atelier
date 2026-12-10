@@ -11,7 +11,7 @@ signed_at: 2026-12-08
 rel_parent: EPIC-73
 rel_depends_on: FEAT-86
 slice_tdd: 
-tests_commit: 
+tests_commit: 5d8f229
 slice: chantier
 slice_base: ea39abe79b49715931ef2b4162eed0a2dc6eeb27
 last_slice: 5
@@ -176,3 +176,4 @@ Dépôts de fixture pour : fusion par squash, par commit de fusion, par rebase ;
 - 2026-12-10 : tests regelés : 77d4ce2
 - 2026-12-10 : hors périmètre : la limite de la distante élaguée nomme `/atelier:list` et `/atelier:follow-ups`, qui élaguent d'office (`git fetch --all --prune`). Pourquoi : OD20 du contrôle de surapprentissage de l'AC-20 ; documenter plutôt que retirer `--prune` de ces skills, qui toucherait d'autres usages (choix de Didier, suite au bilan).
 - 2026-12-10 : tests rouverts (gel quitté : 77d4ce2) : revue 2 du chantier, RB2 : un seul git log par ref sur les deux passages de la comparaison (ADR 0025)
+- 2026-12-10 : tests regelés : 5d8f229
