@@ -10,6 +10,7 @@ import { readWorkItemIndex } from './relations.mjs'
 import { duplicateProblems, duplicatesPointer, formatProblems, problemsSection, problemsWarningMessage } from '../problems.mjs'
 import { commandReady } from './ready.mjs'
 import { problemsInputs } from './problems.mjs'
+import { bypassPath } from './write-guard.mjs'
 
 export function commandList(argumentList) {
   const options = parseListArguments(argumentList)
@@ -31,7 +32,10 @@ export function commandList(argumentList) {
       for (const warning of section.warnings) {
         console.error(problemsWarningMessage(warning))
       }
-      console.log(formatProblems(section, { absolute: (path) => resolve(inputs.worktreeRoot, path) }))
+      console.log(formatProblems(section, {
+        absolute: (path) => resolve(inputs.worktreeRoot, path),
+        bypassFile: (worktree) => bypassPath(resolve(inputs.worktreeRoot, worktree)),
+      }))
     }
     return
   }

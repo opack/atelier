@@ -1,13 +1,14 @@
 // Inputs of the `problems` section read from the disk and git: the refs carrying the branches, the
 // bypasses of the worktrees and the threshold of the configuration.
 
-import { existsSync, readFileSync, realpathSync } from 'node:fs'
+import { existsSync, readFileSync } from 'node:fs'
 import { relative, sep } from 'node:path'
 import { atelierRootOf } from '../common.mjs'
 import { parseWorktrees, staleDaysOf } from '../problems.mjs'
 import { gitOutput } from './common.mjs'
 import { readBranchRefs } from './relations.mjs'
 import { bypassPath } from './write-guard.mjs'
+import { canonicalPath } from './companion-roots.mjs'
 
 // { refs, worktrees, worktreeRoot, staleDays, warnings } for problemsSection. `branchRefs` are the
 // refs already read with the index (those of the atelier root); in a companion the branches and the
@@ -40,13 +41,13 @@ function readBypassText(file) {
 // `.atelier/bypass.json` (null without a file). One git call.
 function readWorktrees(projectRoot, root) {
   const listed = parseWorktrees(gitOutput(projectRoot, ['worktree', 'list', '--porcelain', '-z']) ?? '')
-  const worktreeRoot = realpathSync(root ?? listed[0]?.path ?? projectRoot)
+  const worktreeRoot = canonicalPath(root ?? listed[0]?.path ?? projectRoot)
   const worktrees = listed
     .filter((worktree) => !worktree.prunable && existsSync(worktree.path))
     .map(({ path, branch }) => {
       const file = bypassPath(path)
       return {
-        path: relative(worktreeRoot, realpathSync(path)).split(sep).join('/') || '.',
+        path: relative(worktreeRoot, canonicalPath(path)).split(sep).join('/') || '.',
         branch,
         bypassText: existsSync(file) ? readBypassText(file) : null,
       }

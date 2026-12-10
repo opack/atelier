@@ -167,7 +167,7 @@ function branchDuplicates(index, currentBranch) {
 // its `.atelier/bypass.json`; null: no file) }], prunable worktrees left out by the caller. Each
 // bypass is
 // - { worktree, branch, reason, at, checkedOut, workItems, forgotten }: `workItems` are the work
-//   items whose `branch:` (version shown by `atelier list`) names the branch of the bypass, sorted;
+//   items whose `branch:` (version shown by `atelier list`) names the branch of the bypass, sorted by number then identifier;
 //   `forgotten` is null (active), 'branch-not-found' (no ref, local or remote, for its branch) or
 //   'work-item-closed' (it has work items and all are done or abandoned);
 // - { worktree, code: 'unreadable' }: the file is not a JSON object with `branch`, `reason` and `at`
@@ -188,7 +188,7 @@ export function bypassProblems(index, { currentBranch, refs, worktrees }) {
     }
     const { branch, reason, at } = bypass
     const named = shown.filter((version) => version.data.branch === branch)
-    const workItems = named.map((version) => version.id).sort()
+    const workItems = named.map((version) => version.id).sort((a, b) => workItemNumber(a) - workItemNumber(b) || a.localeCompare(b))
     const closed = named.length > 0 && named.every((version) => CLOSED_STATUSES.includes(specStatus({ data: version.data })))
     const forgotten = !branches.has(branch) ? 'branch-not-found' : closed ? 'work-item-closed' : null
     problems.push({ worktree: path, branch, reason, at, checkedOut, workItems, forgotten })
@@ -282,10 +282,11 @@ const FORGOTTEN_TEXTS = {
   'work-item-closed': 'oublié : chantier clos',
 }
 
-// A bypass, its worktree given by `absolute` (the absolute path of a path of the model).
-function formatBypass(problem, absolute) {
+// A bypass, its worktree given by `absolute` (the absolute path of a path of the model); `bypassFile` gives
+// the path of the bypass file of a worktree.
+function formatBypass(problem, absolute, bypassFile) {
   if (problem.code) {
-    return `- ${absolute(`${problem.worktree}/.atelier/bypass.json`)} : débrayage illisible`
+    return `- ${bypassFile(problem.worktree)} : débrayage illisible`
   }
   const parts = [
     `branche ${problem.branch}`,
@@ -305,8 +306,9 @@ function formatBypass(problem, absolute) {
 // The text of `atelier list --problems`: one block per non-empty family, or a single line saying
 // there is no inconsistency. The warnings are not part of it (the command writes them on the error output).
 // `absolute` turns a path of the model (relative to the root of the documents repository) into the
-// absolute path shown.
-export function formatProblems(section, { absolute = (path) => path } = {}) {
+// absolute path shown; `bypassFile` turns the path of a worktree into the path of its bypass file (the single
+// definition is `bypassPath` of the CLI, which this pure module cannot import). Both are required.
+export function formatProblems(section, { absolute, bypassFile }) {
   const blocks = []
   if (section.duplicates.length) {
     blocks.push(['Doublons :', ...section.duplicates.map(formatDuplicate)].join('\n'))
@@ -320,7 +322,7 @@ export function formatProblems(section, { absolute = (path) => path } = {}) {
     blocks.push(['Branche introuvable :', ...notFound.map(formatStale)].join('\n'))
   }
   if (section.bypasses.length) {
-    blocks.push(['Débrayages :', ...section.bypasses.map((problem) => formatBypass(problem, absolute))].join('\n'))
+    blocks.push(['Débrayages :', ...section.bypasses.map((problem) => formatBypass(problem, absolute, bypassFile))].join('\n'))
   }
   return blocks.length ? blocks.join('\n\n') : 'Aucune incohérence trouvée.'
 }
