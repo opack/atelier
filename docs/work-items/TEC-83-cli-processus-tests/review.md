@@ -81,3 +81,19 @@ Traitement d'un point, la cellule commence par l'un de ces mots-clés : corrigé
 | RD10. `atelierBin` défini deux fois (`helpers.mjs` et `helpers-cli.mjs`) | plugins/atelier/test/helpers.mjs:34 | exception acceptée (Didier, 2026-12-10) : la correction rouvrirait les tests figés de la tranche 1 pour deux lignes, et un chemin changé casserait les tests tout de suite ; à reprendre si `helpers-cli.mjs` est rouvert |
 
 - Idée (sans traitement) : en mode mesure, `runCli` pourrait signaler les commandes qu'il envoie au binaire.
+
+## Revue 2 : tranche 2 : 2026-12-10
+- Commit revu : cd84050
+- Base : 60a53e5 (slice_base)
+- Corrections depuis la revue 1 : 30f148c, cd84050
+- Relecteur : opus / high (recommandé) ; RD9 vérifié corrigé, RD8 incomplet (RD11), RD10 consigné
+
+### Bloquant
+| Point | Fichier | Traitement |
+|---|---|---|
+| Aucun | | |
+
+### À discuter
+| Point | Fichier | Traitement |
+|---|---|---|
+| RD11. La liste des tests de l'entrée RD8 oublie `overviewOf` (helpers-overview.mjs) et ses 5 appels | docs/work-items/TEC-83-cli-processus-tests/decisions.md:51 | corrigé (entrée RD8 complétée, commitée avec cette revue) : appels d'`overviewOf` ajoutés, règle étendue à tout utilitaire bâti sur `runCli`, `atelierWithEnv` ou `inClient` ; complète la correction de RD8 validée par Didier |
