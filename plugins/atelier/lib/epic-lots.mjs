@@ -142,7 +142,7 @@ export function epicPlanProblems(planText) {
     }
     orders.add(order)
     if (row.cells.length !== table.header.length) {
-      problems.push(`Lot ${label} : ${row.cells.length} cellule(s) au lieu de ${table.header.length} (celles de l’en-tête).`)
+      problems.push(`Lot ${label} : ${row.cells.length} cellule(s) au lieu de ${table.header.length} (celles de l’en-tête) ; un « | » dans le texte d’un lot compte comme séparateur : retire-le.`)
     }
     const identifiers = workItemsOfCell(row.cells[table.columns.workItem]?.text ?? '')
     if (identifiers === null) {
