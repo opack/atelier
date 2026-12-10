@@ -80,3 +80,12 @@ Une décision qui s'impose aux chantiers suivants (portée projet) devient un AD
 - OD7 (`--add` sans colonne « Lot » ou « Type envisagé » perdait l'objectif), OD9 (EPIC hors de l'arbre courant refusé explicitement, seule l'absence du fichier lue comme « plan absent »), OD10 (commentaire remis devant les regex qu'il décrit) : corrigés, choix de Didier, sans test (tests figés).
 - OD8 (la reprise par `rel_replaces` n'agit que dans le lot de X ; l'enfant lancé sur un autre lot y est ajouté et X reste en place) : écarté, le remplaçant peut réaliser un autre lot ; à dire dans les skills (tranche 5) et sur le site (tranche 6).
 - OD11 (tests faibles : motifs larges des refus « identifiant inconnu » et « parent non EPIC », pas de test de `--add` en CRLF en fin de fichier, ni d'OD7 ou d'OD8) : Didier ne rouvre pas les tests pour cette tranche.
+
+## 2026-12-10 : tranche 3, liste de `epic-lot`
+- Contexte : choix de l'implémentation de `atelier epic-lot [--json] [<ID>]` (AC-3, AC-7).
+- Conséquence : liste et écriture partagent la résolution enfant → EPIC parent → plan et ses refus (`resolveEpicPlan`), EPIC clos compris (OD12, spec §2). Mode liste : aucun argument, `--json`, ou un seul identifiant de chantier ; `--json` avec un ordre ou `--add` sort l'usage. « … » et la limite de 60 caractères sont de l'affichage : constantes de `lib/epic-lots.mjs`, pas de `VOCABULARY`. `elsewhere` = enfants de l'EPIC (`childrenOf`) absents de l'arbre courant et du plan, l'enfant listé exclu, branches sans doublon.
+
+## 2026-12-10 : tranche 3, points de surapprentissage
+- OD12 (liste d'un EPIC clos refusée), OD13 puis OD16 (seul un enfant abandonné dans toutes ses versions sort d'`elsewhere` ; un enfant `done` sur une branche non fusionnée y reste, car il a pu prendre un lot), OD14 (garde morte retirée ; en écriture, un premier argument en forme d'identifiant ou d'option sort l'usage), OD17 (message du refus « EPIC clos » adapté au mode) : corrigés, choix de Didier, sans test (tests figés).
+- Écarté pour OD14 : refuser par l'usage tout ordre non entier ; le test figé d'AC-6 exige que `epic-lot x <ID>` nomme le lot `x` introuvable.
+- OD15 (tests faibles : EPIC clos en liste, branche en double, enfant abandonné ailleurs, borne exacte des 60 caractères, absence des lignes « remplace » et « inscrit » en texte) : Didier ne rouvre pas les tests pour cette tranche.
