@@ -109,3 +109,8 @@ Une décision qui s'impose aux chantiers suivants (portée projet) devient un AD
 - Contexte : « en cours ailleurs » est faux pour un enfant `done` ou abandonné non fusionné (idée notée en revue 1 de la tranche 3).
 - Conséquence : la liste texte d'`atelier epic-lot` écrit « <ID> absent du plan, connu sur : <branches> » (`lib/cli/epic-lots.mjs`), hors du périmètre prévu de la tranche (skills seules), choix de Didier. Le nom d'un test et un commentaire de `test/epic-lots-command.test.mjs` disent encore « en cours ailleurs » : à renommer à la prochaine réouverture des tests.
 - Écarté : garder le libellé ; le changer en tranche 6 avec le site.
+
+## 2026-12-10 : tranche 6, site
+- Contexte : description de la colonne « Chantier », d'`atelier epic-lot` et du choix du lot sur le site (AC-12).
+- Conséquence : pas de page nouvelle ; la colonne et la concordance d'objectif dans `fondations/types.md` (section EPIC), une ligne par forme d'appel d'`epic-lot` plus une ligne de refus dans `reference/commandes.md`, la limite des branches parallèles dans `reference/limites.md`, et des mentions brèves dans `cycle/` (conception, intention, signature, amendement) et `fondations/chantier.md`. OD8 dit dans la ligne `epic-lot <ordre>`. `<branches>` n'est écrit qu'en code : hors code, VitePress le lit comme une balise et le build échoue.
+- Écarté : une page dédiée aux lots, redondante avec la section EPIC.
