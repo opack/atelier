@@ -221,3 +221,28 @@ Idée pour la tranche 3 : la skill `review` doit lire `reviewCount: 0` avec `val
   - `vue-ensemble.md` résume en `light` « quand une décision vous attend » en dessous de la réalité (bloquant, arrêt, tranche reprise) et ne nomme pas `minimal` ; le lien vers l'étape couvre le détail.
   - La puce « vous » de `revue.md`, ambiguë sur « en `full` », a été réécrite avec RD26.
 - Bilan de la revue : deux corrections de forme, faites sans question (`light`) et sans troisième revue.
+
+## Revue 1 : chantier : 2026-12-10
+- Commit revu : 63eb6a5
+- Base : 8a037c5 (merge-base avec main)
+
+### Bloquant
+| Point | Fichier | Traitement |
+|---|---|---|
+| RB2. Commit de `build` en `light` : la règle « tranche reprise » (RD22) faisait tirer de git par l'agent une valeur qui décide d'une étape (ADR 0026) | `plugins/atelier/skills/build/SKILL.md` | corrigé (14428bd, `resumedSlice` calculé par la CLI, option a choisie par Didier ; spec amendée 4ca33af, tests 0996a27) |
+
+### À discuter
+| Point | Fichier | Traitement |
+|---|---|---|
+| RD31. `review` §4 ne disait pas comment titrer une revue sans portée (tranche unique, revue d'ensemble) | `plugins/atelier/skills/review/SKILL.md`, `plugins/atelier/templates/review.md` | corrigé (96f3d0a) |
+| RD32. `plan.md` ne listait pas tous les fichiers touchés et citait `isTreatment` | `docs/work-items/FEAT-77-supervision-light/plan.md` | corrigé (9992046) |
+| RD33. Une revue enregistrée devenue obsolète ne pouvait plus s'enregistrer (validation vide) | `plugins/atelier/lib/review-points-validation.mjs` | corrigé (14428bd, `user` rendu par la CLI, option b choisie par Didier ; spec amendée 4ca33af) |
+| RD34. En `light`, ajouter un test sans question rendait la tranche reprise | `plugins/atelier/skills/build/SKILL.md` | corrigé (14428bd, `reopen-tests --ai` et marqueur `(Claude)`, option a choisie par Didier) |
+
+- Informations :
+  - AC-1 à AC-3 couverts par 37 tests étiquetés, tous verts ; le test TEC-15 AC-10 reformulé sans perte d'assertion.
+  - La CLI rend `ai` pour une revue 1 dont les corrections directes de fond sont `corrigé` : seule la consigne de relance garantit leur relecture, conforme à la spec (qui ne vise que les bloquants).
+  - Tailles sous 400 lignes ; les autres modules n'ont fait que remplacer `'chantier'` par `WORK_ITEM_SLICE`.
+  - Les skills `adr` et `spec-critic` gardent leur liste « Idées » (hors périmètre, décision du 2026-12-09).
+  - Aucun TODO, code mort ni contournement provisoire.
+- Bilan de la revue : un bloquant et trois décisions tranchées par Didier, corrigés après un amendement de la spec et une réouverture des tests ; deux corrections directes faites sans question. Le vérificateur de surapprentissage des corrections a remonté OD6 à OD9 (voir `decisions.md`), corrigés (OD8, OD9 par choix de Didier, amendement et tests 7999259).
