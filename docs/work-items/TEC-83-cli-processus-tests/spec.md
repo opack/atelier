@@ -12,7 +12,7 @@ rel_parent: EPIC-55
 rel_depends_on: TEC-75, TEC-76, TEC-80
 supervision: full
 slice_tdd: yes
-tests_commit: 
+tests_commit: 919971e
 slice: 1
 ---
 
@@ -66,3 +66,4 @@ Format : - AC-1 : Étant donné …, quand …, alors … -->
 - 2026-12-10 : tests rouverts (gel quitté : caedd04) : revue 1 de la tranche 1 : RD2 (exception après une sortie simulée), RD3 (message de refus), RD4 (message d’une valeur non Error), RD6 (scission et import)
 - 2026-12-10 : tests regelés : 4a906f1
 - 2026-12-10 : tests rouverts (gel quitté : 4a906f1) : revue 2 de la tranche 1 : RD7 (le refus de close-follow-up renvoie vers hookIn, qui ne peut pas la lancer)
+- 2026-12-10 : tests regelés : 919971e
