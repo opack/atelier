@@ -84,7 +84,7 @@ Un chantier en suppose un autre, naît d’un SPIKE ou d’une régression, ou c
 | `rel_parent` | Le chantier appartient à cet EPIC (un seul) | Affiché ; compte pour la clôture de l’EPIC |
 | `rel_depends_on` | Le chantier ne peut être livré qu’après ceux-ci | Affiché avec leur statut ; vérifié à la clôture |
 | `rel_origin` | Le chantier découle de celui-ci (SPIKE, régression, suite d’un bilan) | Trace ; une référence `<ID>/Fn` met la suite en cours, puis la ferme quand ce chantier est `done` |
-| `rel_replaces` | Le chantier reprend un chantier abandonné | Trace ; dans le plan d’un EPIC, le remplaçant prend la place du remplacé dans le lot qu’il réalise (voir [`atelier epic-lot`](../reference/commandes)) |
+| `rel_replaces` | Le chantier reprend un chantier abandonné | Trace ; dans le plan d’un EPIC, inscrit dans le lot du chantier remplacé, le remplaçant y prend sa place (voir [`atelier epic-lot`](../reference/commandes)) |
 
 ```yaml
 rel_parent: EPIC-40
