@@ -1,0 +1,99 @@
+// overview command: the overview of the work items, its model (`--json`) and its page (`--html`, `--open`).
+
+import { shownVersions } from '../list-versions.mjs'
+import { mkdirSync, statSync, writeFileSync } from 'node:fs'
+import { dirname, join, resolve } from 'node:path'
+import { OVERVIEW_USAGE, followUpReports, overviewModel, parseOverviewArguments } from '../overview.mjs'
+import { renderOverviewPage } from '../overview-page.mjs'
+import { explorerFor } from '../list-open.mjs'
+import { launch } from './list-open.mjs'
+import { atelierRootOf, FIXED_NAMES } from '../common.mjs'
+import { catFileBatch, findProjectRoot, requireConfig } from './common.mjs'
+import { currentBranch } from './identifiers.mjs'
+import { readWorkItemIndex, warnDuplicates } from './relations.mjs'
+import { readyOfIndex } from './ready.mjs'
+import { ensureAtelierDirectory } from './companion.mjs'
+
+// Default page, at the root of the working copy of the project (never in the companion).
+const DEFAULT_PAGE = join('.atelier', 'overview.html')
+
+// Reports of the work items done in the reference branch: Map id → text, read in one batch in the
+// repository holding the documents. The tree read is the committed one: the full ref of the reference
+// branch, or HEAD when it is the current branch. An object missing from the tree has no entry.
+function readReports(projectRoot, config, index, { referenceBranch, branch, fullRefs }) {
+  const wanted = followUpReports(index, { referenceBranch, currentBranch: branch })
+  const ref = referenceBranch === branch ? 'HEAD' : fullRefs.get(referenceBranch)
+  if (!wanted.length || !ref) {
+    return new Map()
+  }
+  const objects = catFileBatch(atelierRootOf(projectRoot, config), wanted.map(({ directory }) => `${ref}:${config.workItemsDir}/${directory}/${FIXED_NAMES.report}`))
+  return new Map(wanted.flatMap(({ id }, position) => objects[position]?.type === 'blob' ? [[id, objects[position].content.toString('utf8')]] : []))
+}
+
+function fail(message) {
+  console.error(message)
+  process.exit(1)
+}
+
+// Writes the page at `target` (directories created, existing page replaced); exits on failure.
+function writePage(target, html) {
+  try {
+    if (statSync(target, { throwIfNoEntry: false })?.isDirectory()) {
+      fail(`Le chemin ${target} est un dossier : indiquer un fichier.`)
+    }
+    mkdirSync(dirname(target), { recursive: true })
+    writeFileSync(target, html)
+  } catch (error) {
+    fail(`La page n’a pas pu être écrite dans ${target} : ${error.message}`)
+  }
+}
+
+export async function commandOverview(argumentList) {
+  const parsed = parseOverviewArguments(argumentList)
+  if (parsed.error) {
+    fail(`${parsed.error}\n${OVERVIEW_USAGE}`)
+  }
+  const projectRoot = findProjectRoot()
+  const config = requireConfig(projectRoot)
+  const branch = currentBranch(atelierRootOf(projectRoot, config))
+  // One construction of the index, shared by all the sections.
+  const { index, refs, fullRefs } = readWorkItemIndex(projectRoot, config, branch)
+  warnDuplicates(index)
+  const { report, referenceBranch } = readyOfIndex(projectRoot, config, branch, index, refs)
+  const model = overviewModel({
+    index,
+    versions: shownVersions(index, branch),
+    ready: report,
+    referenceBranch,
+    reports: readReports(projectRoot, config, index, { referenceBranch, branch, fullRefs }),
+    currentBranch: branch,
+    mode: config.mode === 'companion' ? 'companion' : 'project',
+    generatedAt: new Date().toISOString(),
+  })
+  if (parsed.mode === 'json') {
+    console.log(JSON.stringify(model, null, 2))
+    return
+  }
+  const target = parsed.path === null ? join(projectRoot, DEFAULT_PAGE) : resolve(process.cwd(), parsed.path)
+  if (parsed.path === null) {
+    ensureAtelierDirectory(projectRoot, config)
+  }
+  writePage(target, renderOverviewPage(model))
+  if (parsed.mode === 'html') {
+    console.log(target)
+    return
+  }
+  const explorer = explorerFor(process.platform, process.env)
+  if (!explorer.command) {
+    console.log(`${target}\nLa page n’a pas été ouverte : ${explorer.reason}.`)
+    return
+  }
+  const { error, code } = await launch(explorer.command, target)
+  if (error) {
+    console.log(`${target}\n${explorer.command} n’a pas pu être lancé : ${error.message}. La page n’a pas été ouverte.`)
+  } else if (code && !explorer.ignoreExitCode) {
+    console.log(`${target}\n${explorer.command} a échoué (code ${code}) : la page n’a pas été ouverte.`)
+  } else {
+    console.log(`Page ouverte : ${target}`)
+  }
+}

@@ -29,16 +29,18 @@ export function checkProcessProblems(templateText, claudeText) {
 
 // ---------- Rendering of the section ----------
 
-// The process section template rendered for a project: `workItemsDir` (trailing `/` ignored) and the
+// The process section template rendered for a project: `workItemsDir` and `adrDir` (trailing `/` ignored) and the
 // declared conventions `branchFormat` and `commitFormat` (valid templates, or null for none). The
 // template keeps the default values in clear; only the branch line and the commits line change, and
 // only for a convention that differs from the default one. A declared commit template also sets the
-// pull request title: the subject it builds with the title as description. Without a declared
-// convention the result is the template itself.
-export function renderProcessSection(templateText, { workItemsDir = DEFAULT_CONFIG.workItemsDir, branchFormat = DEFAULT_CONFIG.branchFormat, commitFormat = DEFAULT_CONFIG.commitFormat } = {}) {
+// pull request title: the subject it builds with the title as description. With the default
+// directories and conventions, the result is the template itself.
+export function renderProcessSection(templateText, { workItemsDir = DEFAULT_CONFIG.workItemsDir, adrDir = DEFAULT_CONFIG.adrDir, branchFormat = DEFAULT_CONFIG.branchFormat, commitFormat = DEFAULT_CONFIG.commitFormat } = {}) {
   const quoted = (text) => `\`${text}\``
   const replaceOnce = (text, from, to) => text.replace(from, () => to)
-  let text = templateText.replaceAll(`${DEFAULT_CONFIG.workItemsDir}/`, `${workItemsDir.replace(/[\\/]+$/, '')}/`)
+  const trimmed = (dir) => `${dir.replace(/[\\/]+$/, '')}/`
+  let text = templateText.replaceAll(`${DEFAULT_CONFIG.workItemsDir}/`, trimmed(workItemsDir))
+  text = text.replaceAll(`${DEFAULT_CONFIG.adrDir}/`, trimmed(adrDir))
   if (branchFormat !== DEFAULT_CONFIG.branchFormat) {
     // Without a convention, the line no longer recommends one: "branche `<format>` (convention recommandée : X)" becomes "<anyBranch> (X)".
     const recommended = new RegExp(`branche ${escapeRegExp(quoted(DEFAULT_CONFIG.branchFormat))} \\(convention recommandée : `)
@@ -59,7 +61,7 @@ export function renderProcessSection(templateText, { workItemsDir = DEFAULT_CONF
 }
 
 // The section as the session start injects it in a companion, in place of the project's CLAUDE.md
-// section: `workItemsDir` is the absolute folder of the work items in the companion, and a last line
+// section: `workItemsDir` and `adrDir` are the absolute folders of the work items and of the ADRs in the companion, and a last line
 // says that the documents are committed in the companion by the CLI.
 export function renderCompanionProcessSection(templateText, options) {
   const { configFile, ...rest } = options

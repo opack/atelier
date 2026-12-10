@@ -143,3 +143,11 @@ describe('vocabulaire des documents dans lib/', () => {
     assert.deepEqual(vocabularyImportProblems(readFileSync(join(libDirectory, 'vocabulary.mjs'), 'utf8')), [])
   })
 })
+
+describe('lecteur de sources des tests d’architecture', () => {
+  it('lit une division après ++ ou -- comme une division, pas comme une expression régulière', () => {
+    const tokens = readSource("const a = i++ / 2; const b = 'x'; const c = j-- / 3; const d = 'y'")
+    assert.deepEqual(tokens.filter((token) => token.type === 'regex'), [])
+    assert.deepEqual(tokens.filter((token) => token.type === 'string').map(({ text }) => text), ['x', 'y'])
+  })
+})

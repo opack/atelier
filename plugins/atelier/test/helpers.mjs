@@ -1,6 +1,6 @@
 import assert from 'node:assert/strict'
 import { execFileSync, spawnSync } from 'node:child_process'
-import { existsSync, mkdirSync, mkdtempSync, readFileSync, readdirSync, rmSync, writeFileSync } from 'node:fs'
+import { existsSync, mkdirSync, mkdtempSync, readFileSync, readdirSync, realpathSync, rmSync, writeFileSync } from 'node:fs'
 import { tmpdir } from 'node:os'
 import path, { join } from 'node:path'
 import { after } from 'node:test'
@@ -8,7 +8,10 @@ import { fileURLToPath } from 'node:url'
 import { DEFAULT_CONFIG, parseFrontMatter, setFrontMatterValues } from '../lib/common.mjs'
 import { workItemIdFromText } from '../lib/identifiers.mjs'
 import { decideWrite } from '../lib/write-guard.mjs'
+import { main as cliMain } from '../lib/cli.mjs'
+import { atelierBinaryRun, refusedCommands, runInProcess } from './helpers-cli.mjs'
 import { readSource, WORD } from './helpers-source.mjs'
+import { copyOfTemplate } from './helpers-templates.mjs'
 
 const templatesDirectory = fileURLToPath(new URL('../templates/', import.meta.url))
 
@@ -35,7 +38,8 @@ const temporaryDirectories = []
 after(() => temporaryDirectories.forEach((directory) => rmSync(directory, { recursive: true, force: true })))
 
 function temporaryDirectory(prefix) {
-  const directory = mkdtempSync(join(tmpdir(), prefix))
+  // Resolved (long names, symlinks) so that it compares equal to what git reports.
+  const directory = realpathSync.native(mkdtempSync(join(tmpdir(), prefix)))
   temporaryDirectories.push(directory)
   return directory
 }
@@ -51,21 +55,42 @@ function commit(directory, subject) {
 // A repository with atelier installed and a first commit on `defaultBranch`.
 function makeRepository(defaultBranch = 'main') {
   const directory = temporaryDirectory('atelier-tec6-')
-  git(directory, 'init', '-q', '-b', defaultBranch)
-  mkdirSync(join(directory, '.claude'))
-  writeFileSync(join(directory, '.claude', 'atelier.json'), JSON.stringify({ workItemsDir: 'docs/work-items' }))
-  git(directory, 'add', '.')
-  commit(directory, 'chore: init')
+  copyOfTemplate(`repository:${defaultBranch}`, (templateDirectory) => {
+    git(templateDirectory, 'init', '-q', '-b', defaultBranch)
+    mkdirSync(join(templateDirectory, '.claude'))
+    writeFileSync(join(templateDirectory, '.claude', 'atelier.json'), JSON.stringify({ workItemsDir: 'docs/work-items' }))
+    git(templateDirectory, 'add', '.')
+    commit(templateDirectory, 'chore: init')
+  }, directory)
   return directory
 }
 
+// The one place that chooses how a command runs: in the test process, or by the binary for the commands
+// the process cannot carry (refusedCommands). `env` adds variables, `undefined` removes one.
+function runCli(directory, cliArguments, env = {}) {
+  return refusedCommands.includes(cliArguments[0])
+    ? atelierBinaryRun(directory, cliArguments, { env })
+    : runInProcess(cliMain, directory, cliArguments, { env })
+}
+
+// A complete environment `env` as the changes runCli applies to the one of this process: `undefined` for a
+// variable `env` lacks (CLAUDE_PROJECT_DIR included, which runCli would otherwise set), the value of any other.
+function environmentChanges(env) {
+  const changes = Object.fromEntries(Object.keys(process.env).filter((name) => !(name in env)).map((name) => [name, undefined]))
+  for (const [name, value] of Object.entries(env)) if (process.env[name] !== value) changes[name] = value
+  if (!('CLAUDE_PROJECT_DIR' in env)) changes.CLAUDE_PROJECT_DIR = undefined
+  return changes
+}
+
+// The standard output of the command; a non-zero exit throws an error carrying status, stdout and stderr.
 function atelier(directory, ...cliArguments) {
-  return execFileSync(process.execPath, [atelierBin, ...cliArguments], {
-    cwd: directory,
-    encoding: 'utf8',
-    env: { ...process.env, CLAUDE_PROJECT_DIR: directory },
-    stdio: ['ignore', 'pipe', 'pipe'],
-  })
+  const result = runCli(directory, cliArguments)
+  if (result.status !== 0) {
+    const error = new Error(`Command failed: atelier ${cliArguments.join(' ')}\n${result.stderr}`)
+    Object.assign(error, { status: result.status, stdout: result.stdout, stderr: result.stderr })
+    throw error
+  }
+  return result.stdout
 }
 
 // Bodies that satisfy the required sections, so that only relation problems remain.
@@ -126,12 +151,7 @@ function makeWorkItemsRepository({ main = [], branches = {}, checkout = 'main' }
 }
 
 function atelierRun(directory, ...cliArguments) {
-  const result = spawnSync(process.execPath, [atelierBin, ...cliArguments], {
-    cwd: directory,
-    encoding: 'utf8',
-    env: { ...process.env, CLAUDE_PROJECT_DIR: directory },
-  })
-  return { status: result.status, output: `${result.stdout ?? ''}${result.stderr ?? ''}` }
+  return runCli(directory, cliArguments)
 }
 
 function specData(directory, id) {
@@ -254,7 +274,7 @@ function reviewTextOf(sections) {
 export {
   template,
   signedWorkItem, draftWorkItem, implementingWorkItem, signedTec, decide,
-  atelierBin, temporaryDirectory, git, commit, makeRepository, atelier,
+  atelierBin, runCli, environmentChanges, temporaryDirectory, git, commit, makeRepository, atelier,
   completeBodies, specText, workItemDirectoryOf, writeWorkItem, makeWorkItemsRepository, atelierRun, specData, assertLine, epicPlan,
   planOf, threeSlices, slicedWorkItem, makeSlicedRepository, commitFiles, headOf, commitSpec, setHeader, specFileText, atelierOk, atSliceTwo, implementedSlice,
   reviewTextOf,

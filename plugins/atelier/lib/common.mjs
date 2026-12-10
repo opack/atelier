@@ -16,14 +16,17 @@ export const FIXED_NAMES = Object.freeze({
   report: 'report.md',
   decisions: 'decisions.md',
   workItemsDir: 'docs/work-items',
-  decisionsDir: 'docs/decisions',
+  adrDir: 'docs/adr',
+  adr: 'adr',
+  rejected: 'rejected',
+  superseded: 'superseded',
   commitPrefix: 'docs',
   commitScope: 'work-items',
 })
 
 export const DEFAULT_CONFIG = {
   workItemsDir: FIXED_NAMES.workItemsDir,
-  decisionsDir: FIXED_NAMES.decisionsDir,
+  adrDir: FIXED_NAMES.adrDir,
   checks: [],
   checkTimeoutSeconds: 300,
   // Conventions of branch and commit subject (FEAT-47): templates with variables, null for none.
@@ -198,9 +201,9 @@ export function toProjectRelativePath(projectRoot, filePath, pathApi = nodePath)
   return relativePath.split(pathApi.sep).join('/')
 }
 
-// Paths listed by `git status --porcelain -z`: NUL-separated and never quoted, so non-ASCII
-// names come out as they are. A rename or copy is followed by its original path, skipped.
-export function parsePorcelainPaths(output) {
+// A rename or copy is followed by its original path, kept after its destination when
+// `keepSources` is true, skipped otherwise.
+function porcelainPaths(output, keepSources) {
   const entries = output.split('\0')
   const paths = []
   for (let index = 0; index < entries.length; index += 1) {
@@ -211,9 +214,23 @@ export function parsePorcelainPaths(output) {
     paths.push(entry.slice(3))
     if (/[RC]/.test(entry.slice(0, 2))) {
       index += 1
+      if (keepSources && entries[index]) {
+        paths.push(entries[index])
+      }
     }
   }
   return paths
+}
+
+// Paths listed by `git status --porcelain -z`: NUL-separated and never quoted, so non-ASCII
+// names come out as they are. The original path of a rename or copy is skipped.
+export function parsePorcelainPaths(output) {
+  return porcelainPaths(output, false)
+}
+
+// Same listing, keeping the original path of a rename or copy after its destination.
+export function parsePorcelainPathsWithSources(output) {
+  return porcelainPaths(output, true)
 }
 
 // Text of a file after an Edit, MultiEdit or Write, with normalized line endings, or null when
@@ -273,6 +290,25 @@ export function parseCatFileBatch(output) {
     offset = end + 1 + Number(size) + 1
   }
   return objects
+}
+
+// Ids printed by `git cat-file --batch-check`, in the order of the requests: the id of each object
+// found, null for a missing one (`<request> missing`). Any other line (`ambiguous`, `dangling`…) is an
+// error: it is never an absence.
+export function parseBatchCheck(output) {
+  return output
+    .split('\n')
+    .filter(Boolean)
+    .map((line) => {
+      const found = line.match(/^([0-9a-f]{40,64}) \w+ \d+$/)
+      if (found) {
+        return found[1]
+      }
+      if (/ missing$/.test(line)) {
+        return null
+      }
+      throw new Error(`git cat-file --batch-check: unexpected line "${line}"`)
+    })
 }
 
 // Entries of a raw tree object (`<mode> <name>\0<binary id>`), as { mode, name, id } with a hex id.

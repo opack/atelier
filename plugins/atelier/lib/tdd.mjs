@@ -2,8 +2,8 @@
 // Pure functions: no access to the disk, git or the environment.
 
 import { specStatus } from './common.mjs'
-import { sliceState } from './slices.mjs'
-import { ENTRY_START, parseAmendments } from './spec.mjs'
+import { sliceState, WORK_ITEM_SLICE } from './slices.mjs'
+import { ENTRY_START_OPTIONAL_DASH, parseAmendments } from './spec.mjs'
 import { VOCABULARY } from './vocabulary.mjs'
 
 // ---------- Test-driven phases ----------
@@ -70,18 +70,20 @@ export function testDrivenPhase(workItem) {
     return 'none'
   }
   const data = workItem?.spec?.data ?? {}
-  if (data.tests_commit && (data.tdd === 'yes' || effectiveTdd(workItem) === 'yes' || slice === 'chantier')) {
+  if (data.tests_commit && (data.tdd === 'yes' || effectiveTdd(workItem) === 'yes' || slice === WORK_ITEM_SLICE)) {
     return 'implementing'
   }
-  if (slice === 'chantier') {
+  if (slice === WORK_ITEM_SLICE) {
     return (workItem.facts?.refreezing ?? reopeningPending(workItem)) ? 'writing-tests' : 'none'
   }
   return effectiveTdd(workItem) === 'yes' ? 'writing-tests' : 'none'
 }
 
-// Fixed labels of the entries written by the atelier command.
-export function reopenTestsEntry(date, commit, reason) {
-  return `${date} : ${VOCABULARY.amendmentEntries.reopened} (${VOCABULARY.amendmentEntries.leftFreeze} : ${commit}) : ${reason}`
+// Fixed labels of the entries written by the atelier command. `ai`: a reopening decided by the AI
+// without the user, marked so that it does not make the slice resumed (see sliceResumed).
+export function reopenTestsEntry(date, commit, reason, { ai = false } = {}) {
+  const marker = ai ? ` (${VOCABULARY.amendmentEntries.aiMarker})` : ''
+  return `${date} : ${VOCABULARY.amendmentEntries.reopened} (${VOCABULARY.amendmentEntries.leftFreeze} : ${commit})${marker} : ${reason}`
 }
 
 export function refreezeTestsEntry(date, commit) {
@@ -89,12 +91,29 @@ export function refreezeTestsEntry(date, commit) {
 }
 
 // Whether freezing the tests now is a refreeze: the last "tests rouverts" entry comes after the
-// last "tests regelés" entry (or there is none). Position decides, not dates. The pre-0.2.0
-// format (`tests rouverts : <raison>`) starts the same way.
+// last "tests regelés" entry (or there is none). Position decides, not dates.
 export function isRefreeze(entries) {
-  const lastIndexOf = (label) => entries.findLastIndex((entry) => entry.replace(ENTRY_START, '').startsWith(label))
+  return lastPendingReopening(entries) !== null
+}
+
+// The last reopening entry when it is not followed by a refreeze entry, else null.
+export function lastPendingReopening(entries) {
+  const lastIndexOf = (label) => entries.findLastIndex((entry) => entry.replace(ENTRY_START_OPTIONAL_DASH, '').startsWith(label))
   const lastReopen = lastIndexOf(VOCABULARY.amendmentEntries.reopened)
-  return lastReopen >= 0 && lastReopen > lastIndexOf(VOCABULARY.amendmentEntries.refrozen)
+  return lastReopen >= 0 && lastReopen > lastIndexOf(VOCABULARY.amendmentEntries.refrozen) ? entries[lastReopen] : null
+}
+
+// The hash after « gel quitté : » of the reopening not followed by a refreeze, as written (short or
+// full), or null without a pending reopening or hash.
+export function reopeningStartOf(entries) {
+  const entry = lastPendingReopening(entries)
+  const prefix = `(${VOCABULARY.amendmentEntries.leftFreeze} : `
+  const start = entry?.indexOf(prefix) ?? -1
+  if (start < 0) {
+    return null
+  }
+  const hash = entry.slice(start + prefix.length).split(')')[0].trim()
+  return hash || null
 }
 
 // Why `atelier reopen-tests` is refused for this work item, or null. `frozenBefore` is true when
@@ -110,7 +129,7 @@ export function reopenTestsRefusal(workItem, { frozenBefore = false } = {}) {
     return `${withoutTdd.charAt(0).toUpperCase()}${withoutTdd.slice(1)}`
   }
   const { slice } = sliceState(workItem)
-  const tddFrozen = slice === 'chantier' ? data.tdd === 'yes' || frozenBefore : testDrivenPhase(workItem) !== 'none'
+  const tddFrozen = slice === WORK_ITEM_SLICE ? data.tdd === 'yes' || frozenBefore : testDrivenPhase(workItem) !== 'none'
   if (!tddFrozen) {
     return `${workItem?.id ?? 'Ce chantier'} ne suit pas le TDD (tdd: ${data.tdd || '?'}) : il n’a pas de tests figés à rouvrir. Ajoute ou modifie les tests avec le code (/atelier:build).`
   }
@@ -120,7 +139,7 @@ export function reopenTestsRefusal(workItem, { frozenBefore = false } = {}) {
     if (data.slice_base && reopeningPending(workItem)) {
       return `tests déjà rouverts pour ${workItem.id} : modifie-les, commite-les puis fige-les (atelier freeze-tests).`
     }
-    if (!(slice === 'chantier' || (typeof slice === 'number' && slice >= 2)) || !data.slice_base) {
+    if (!(slice === WORK_ITEM_SLICE || (typeof slice === 'number' && slice >= 2)) || !data.slice_base) {
       return `Les tests de ${workItem.id} ne sont pas figés : ils s’écrivent encore, rien à rouvrir (/atelier:write-tests).`
     }
   }
@@ -246,7 +265,7 @@ export function freezeTestsRefusal({ workItem, sliceBaseIsAncestor, removedTestF
 // work item of the slice cycle also writes `slice: 1`.
 export function freezeTestsValues(workItem, commit) {
   const { model } = sliceState(workItem)
-  const firstOfCycle = ['single', 'sliced'].includes(model) && !String(workItem.spec.data.slice ?? '').trim()
+  const firstOfCycle = model !== 'none' && !String(workItem.spec.data.slice ?? '').trim()
   return { tests_commit: commit, ...(firstOfCycle ? { slice: '1' } : {}) }
 }
 
@@ -276,12 +295,13 @@ export function setTddRefusal(workItem, value) {
 export function setTddUpdate(workItem, value, date, reason = '') {
   const signed = workItem.spec.data.status === 'signed'
   const slice = signed ? numberedSlice(workItem) : null
-  const change = value === 'yes' ? 'activé' : 'désactivé'
+  const entries = VOCABULARY.amendmentEntries
+  const change = value === 'yes' ? entries.enabled : entries.disabled
   const suffix = reason ? ` : ${reason}` : ''
   if (slice !== null) {
-    return { values: { slice_tdd: value }, entry: `${date} : TDD de la tranche ${slice} : ${change}${suffix}` }
+    return { values: { slice_tdd: value }, entry: `${date} : ${entries.sliceTdd} ${slice} : ${change}${suffix}` }
   }
   // A slice TDD written outside a numbered slice (a plan with a single slice) follows the work item.
   const sliceTdd = String(workItem.spec.data.slice_tdd ?? '').trim() ? { slice_tdd: value } : {}
-  return { values: { tdd: value, ...sliceTdd }, entry: signed ? `${date} : TDD ${change}${suffix}` : null }
+  return { values: { tdd: value, ...sliceTdd }, entry: signed ? `${date} : ${entries.tdd} ${change}${suffix}` : null }
 }

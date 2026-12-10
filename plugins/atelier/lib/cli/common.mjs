@@ -4,7 +4,7 @@ import { execFileSync, spawnSync } from 'node:child_process'
 import { readFileSync } from 'node:fs'
 import { dirname, join } from 'node:path'
 import { fileURLToPath } from 'node:url'
-import { DEFAULT_CONFIG, parsePorcelainPaths, toProjectRelativePath } from '../common.mjs'
+import { DEFAULT_CONFIG, parseBatchCheck, parseCatFileBatch, parsePorcelainPaths, parsePorcelainPathsWithSources, toProjectRelativePath } from '../common.mjs'
 import { configFile } from '../companion.mjs'
 import { ignoresCase, resolveRoots } from './companion-roots.mjs'
 
@@ -166,9 +166,39 @@ export function committedFileText(projectRoot, relativePath, commit = 'HEAD') {
   return gitRaw(projectRoot, ['show', `${commit}:${path}`])
 }
 
+// Objects requested through `git cat-file --batch` (requests on stdin, so no command line limit).
+export function catFileBatch(projectRoot, requests) {
+  if (!requests.length) {
+    return []
+  }
+  const result = spawnSync('git', ['cat-file', '--batch'], { cwd: projectRoot, input: `${requests.join('\n')}\n`, maxBuffer: 256 * 1024 * 1024 })
+  if (result.status !== 0) {
+    throw new Error(result.error?.message || result.stderr?.toString().trim() || 'git cat-file')
+  }
+  return parseCatFileBatch(result.stdout)
+}
+
+// Objects named by `git cat-file --batch-check` (requests on stdin): the ids found, null for a
+// missing one, in the order of the requests.
+export function catFileBatchCheck(projectRoot, requests) {
+  if (!requests.length) {
+    return []
+  }
+  const result = spawnSync('git', ['cat-file', '--batch-check'], { cwd: projectRoot, encoding: 'utf8', input: `${requests.join('\n')}\n`, maxBuffer: 256 * 1024 * 1024 })
+  if (result.status !== 0) {
+    throw new Error(result.error?.message || result.stderr?.trim() || 'git cat-file')
+  }
+  return parseBatchCheck(result.stdout)
+}
+
 // Files changed in the working tree (uncommitted, including untracked).
 export function uncommittedFiles(projectRoot) {
   return parsePorcelainPaths(gitRaw(projectRoot, ['status', '--porcelain', '-z', '--untracked-files=all']))
+}
+
+// Same, a rename or copy giving its source and its destination.
+export function uncommittedPathsWithSources(projectRoot) {
+  return parsePorcelainPathsWithSources(gitRaw(projectRoot, ['status', '--porcelain', '-z', '--untracked-files=all']))
 }
 
 export function isAncestor(projectRoot, commit, of) {

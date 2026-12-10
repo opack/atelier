@@ -8,10 +8,11 @@ import { companionFolderNotice, copyNotice, copyState, excludesAtelier, ignoredC
 import { excludeFilePath, localSettingsVersioned } from './companion.mjs'
 import { comparablePath, registeredAsCompanion } from './companion-roots.mjs'
 import { conventionsOf } from '../conventions.mjs'
-import { codeCommittedMatters, companionProblemStep, nextStep } from '../next-step.mjs'
+import { codeCommittedMatters, companionProblemStep, nextAction, nextStep } from '../next-step.mjs'
 import { isOnBranch, unattachedWorkItems } from '../pointer.mjs'
 import { sliceLabel, sliceState } from '../slices.mjs'
-import { checkSpec } from '../spec.mjs'
+import { reducedCommandProblems } from '../checks.mjs'
+import { checkSpecParts, resolveSupervision, supervisionLabel } from '../spec.mjs'
 import { effectiveTdd, testDrivenPhase } from '../tdd.mjs'
 import { VOCABULARY } from '../vocabulary.mjs'
 import { findProjectRoot, gitOutput, isAncestorOfHead, resolveConfig } from './common.mjs'
@@ -21,7 +22,8 @@ import { workItemBaseOf } from './integration.mjs'
 import { readPointer, readSpecHeaders } from './pointer.mjs'
 import { workItemIndex, formatRelations, needsIndex, relationsSummary } from './relations.mjs'
 import { reviewSummary } from './review.mjs'
-import { sliceDeliveredFiles, slicePosition } from './slices.mjs'
+import { resumedSliceFact, sliceDeliveredFiles, slicePosition } from './slices.mjs'
+import { configFileLabel } from './spec.mjs'
 import { readBypass } from './write-guard.mjs'
 
 // ---------- Status and session start ----------
@@ -57,6 +59,7 @@ function copyConfigured(projectRoot, roots, known = {}) {
 
 // Status of a project whose companion cannot be used: the reason, no work item.
 function printCompanionProblem(projectRoot, roots, options) {
+  const next = companionProblemStep()
   const summary = {
     installed: true,
     mode: roots.mode,
@@ -67,7 +70,8 @@ function printCompanionProblem(projectRoot, roots, options) {
     ignoredCompanion: null,
     branch: gitOutput(projectRoot, ['rev-parse', '--abbrev-ref', 'HEAD']),
     workItem: null,
-    nextStep: companionProblemStep(),
+    nextStep: next.step,
+    nextCommand: next.command,
   }
   if (options.includes('--json')) {
     console.log(JSON.stringify(summary, null, 2))
@@ -83,6 +87,18 @@ function printCompanionProblem(projectRoot, roots, options) {
 // are written with `/` on every system; the roots keep the form of their source (AC-2).
 function slashed(path) {
   return path.replaceAll('\\', '/')
+}
+
+// Supervision of the work item for the summaries: { supervision, supervisionProblem }, both null without a spec.
+function supervisionFacts(projectRoot, config, workItem) {
+  if (!workItem?.spec) return { supervision: null, supervisionProblem: null }
+  const { supervision, problem } = resolveSupervision(workItem.spec.data, config, configFileLabel(projectRoot, config))
+  return { supervision, supervisionProblem: problem }
+}
+
+// The spec problems that count as gaps of the spec: the configuration problem is reported on its own line.
+function specGaps(projectRoot, config, workItem) {
+  return checkSpecParts(readFileSync(join(workItem.directory, FIXED_NAMES.spec), 'utf8'), config, configFileLabel(projectRoot, config)).problems
 }
 
 export function commandStatus(options) {
@@ -106,6 +122,7 @@ export function commandStatus(options) {
     console.error(base.warning)
   }
   const codeCommitted = codeCommittedFact(projectRoot, config, workItem, review.reviewState, index)
+  const next = nextAction(workItem, review.reviewState, relations?.children, codeCommitted, candidates, branch)
   const summary = {
     installed: true,
     mode: roots.mode,
@@ -130,17 +147,21 @@ export function commandStatus(options) {
           testDrivenPhase: workItem.spec ? testDrivenPhase(workItem) : null,
           testsCommit: workItem.spec?.data.tests_commit || null,
           ...slicePosition(workItem),
+          resumedSlice: options.includes('--json') ? resumedSliceFact(projectRoot, config, workItem) : null,
           ...review,
           codeCommitted,
           relations,
           baseBranch: base?.branch ?? null,
           baseEpic: base?.epic ?? null,
           files: workItem.files,
-          specProblems: workItem.spec ? checkSpec(readFileSync(join(workItem.directory, FIXED_NAMES.spec), 'utf8')) : [],
+          ...supervisionFacts(projectRoot, config, workItem),
+          specProblems: workItem.spec ? specGaps(projectRoot, config, workItem) : [],
         }
       : null,
+    checksProblems: reducedCommandProblems(config),
     bypass,
-    nextStep: nextStep(workItem, review.reviewState, relations?.children, codeCommitted, candidates, branch),
+    nextStep: next.step,
+    nextCommand: next.command,
   }
   if (options.includes('--json')) {
     console.log(JSON.stringify(summary, null, 2))
@@ -158,10 +179,17 @@ export function commandStatus(options) {
 function formatStatus(summary, sliceModel) {
   const lines = [`Branche : ${summary.branch ?? '(aucune)'}`]
   if (summary.workItem) {
-    const { id, title, type, status, files, specProblems } = summary.workItem
+    const { id, title, type, status, files, specProblems, supervisionProblem } = summary.workItem
     const bySource = summary.workItemSource === 'header' ? ' (par `branch:`)' : ''
     lines.push(`Chantier : ${id}${title ? ` — ${title}` : ''} (${type ?? '?'}, ${status ?? 'pas de spec'})${bySource}`)
     lines.push(`Documents : ${files.length ? files.join(', ') : 'aucun'}`)
+    const level = supervisionLabel(summary.workItem)
+    if (level) {
+      lines.push(level)
+    }
+    if (supervisionProblem) {
+      lines.push(supervisionProblem)
+    }
     if (summary.workItem.relations) {
       lines.push(...formatRelations(summary.workItem.relations))
     }
@@ -195,6 +223,7 @@ function formatStatus(summary, sliceModel) {
       lines.push(`À compléter dans la spec : ${specProblems.length} point(s)`)
     }
   }
+  lines.push(...(summary.checksProblems ?? []))
   if (summary.bypass) {
     lines.push(`⚠️ Débrayage actif depuis ${summary.bypass.at} : ${summary.bypass.reason}. Spec et bilan à écrire après coup.`)
   }
@@ -226,7 +255,7 @@ export function hookSessionStart() {
   const folderKeys = registeredAsCompanion(projectRoot)
   const notices = folderKeys.length > 0 ? [companionFolderNotice(folderKeys)] : []
   if (roots.problem) {
-    notices.push(`${roots.problem}\nProchaine étape : ${companionProblemStep()}`)
+    notices.push(`${roots.problem}\nProchaine étape : ${companionProblemStep().step}`)
   }
   if (!config) {
     if (notices.length > 0) console.log(notices.join('\n'))
@@ -239,7 +268,7 @@ export function hookSessionStart() {
   const summary = {
     branch,
     workItemSource: source,
-    workItem: workItem ? { id: workItem.id, title: workItem.spec?.data.title, type: workItem.spec?.data.type, status: workItem.spec?.data.status, files: workItem.files, ...(workItem.spec ? slicePosition(workItem) : {}), ...review, relations } : null,
+    workItem: workItem ? { id: workItem.id, title: workItem.spec?.data.title, type: workItem.spec?.data.type, status: workItem.spec?.data.status, files: workItem.files, ...supervisionFacts(projectRoot, config, workItem), ...(workItem.spec ? slicePosition(workItem) : {}), ...review, relations } : null,
     bypass: readBypass(projectRoot, branch),
     nextStep: nextStep(workItem, review.reviewState, relations?.children, codeCommittedFact(projectRoot, config, workItem, review.reviewState, index), candidates, branch),
   }

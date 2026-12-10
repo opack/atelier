@@ -1,8 +1,9 @@
 import { spawnSync } from 'node:child_process'
 import { existsSync, mkdirSync, readFileSync, writeFileSync } from 'node:fs'
 import { join } from 'node:path'
-import { atelierBin, commit, git, temporaryDirectory, writeWorkItem } from './helpers.mjs'
+import { atelierBin, commit, runCli, git, temporaryDirectory, writeWorkItem } from './helpers.mjs'
 import { resolve } from 'node:path'
+import { copyOfTemplate } from './helpers-templates.mjs'
 
 // Utilities of the companion tests (FEAT-52): a registry kept under a temporary
 // `CLAUDE_CONFIG_DIR`, never the real one of the machine, and client repositories without atelier.
@@ -46,10 +47,12 @@ function writeRegistry(configDir, content) {
 // A client repository: no `.claude/atelier.json`, one commit, and the given remotes ({ name: url }).
 function clientRepository(remotes = {}) {
   const directory = temporaryDirectory('atelier-client-')
-  git(directory, 'init', '-q', '-b', 'main')
-  writeFileSync(join(directory, 'README.md'), '# Client\n')
-  git(directory, 'add', '.')
-  commit(directory, 'chore: init')
+  copyOfTemplate('client', (templateDirectory) => {
+    git(templateDirectory, 'init', '-q', '-b', 'main')
+    writeFileSync(join(templateDirectory, 'README.md'), '# Client\n')
+    git(templateDirectory, 'add', '.')
+    commit(templateDirectory, 'chore: init')
+  }, directory)
   for (const [name, url] of Object.entries(remotes)) git(directory, 'remote', 'add', name, url)
   return directory
 }
@@ -62,10 +65,7 @@ function companionDirectory() {
 // Runs the CLI in `directory` with `env` added to the environment (`CLAUDE_CONFIG_DIR` most often);
 // a key set to `undefined` is removed from the environment.
 function atelierWithEnv(directory, env, ...cliArguments) {
-  const fullEnv = { ...process.env, CLAUDE_PROJECT_DIR: directory, ...env }
-  for (const [key, value] of Object.entries(fullEnv)) if (value === undefined) delete fullEnv[key]
-  const result = spawnSync(process.execPath, [atelierBin, ...cliArguments], { cwd: directory, encoding: 'utf8', env: fullEnv })
-  return { status: result.status, stdout: result.stdout ?? '', stderr: result.stderr ?? '', output: `${result.stdout ?? ''}${result.stderr ?? ''}` }
+  return runCli(directory, cliArguments, env)
 }
 
 // `atelier companion register <companion>` in `directory`, with the registry under `configDir`.

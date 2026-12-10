@@ -5,7 +5,7 @@ En dix minutes : installer le plugin, préparer un projet, mener un premier chan
 ## Prérequis
 
 - [Claude Code](https://code.claude.com) installé.
-- [Node.js](https://nodejs.org) 20 ou plus récent : la commande `atelier` du plugin en a besoin.
+- [Node.js](https://nodejs.org) 22 ou plus récent : la commande `atelier` du plugin en a besoin.
 - [git](https://git-scm.com) 2.36 ou plus récent (voir [La version de git](../reference/limites#la-version-de-git)).
 - Un projet sous git, avec idéalement des commandes de **types**, **lint** et **tests** qui fonctionnent.
 
@@ -33,7 +33,7 @@ atelier est un plugin Claude Code : ses commandes `/atelier:*` se lancent **dans
 /atelier:init
 ```
 
-atelier détecte vos commandes de contrôle, crée `docs/work-items/` et `docs/decisions/`, ajoute une section « Process » au `CLAUDE.md` et déclare le plugin dans `.claude/settings.json` : vos coéquipiers se le verront proposer automatiquement (sauf en session cloud, voir [Installation](../projet/installation#dans-une-session-cloud)).
+atelier détecte vos commandes de contrôle, crée `docs/work-items/` et `docs/adr/`, ajoute une section « Process » au `CLAUDE.md` et déclare le plugin dans `.claude/settings.json` : vos coéquipiers se le verront proposer automatiquement (sauf en session cloud, voir [Installation](../projet/installation#dans-une-session-cloud)).
 
 ## 3. Ouvrir un chantier
 
@@ -43,7 +43,7 @@ atelier détecte vos commandes de contrôle, crée `docs/work-items/` et `docs/d
 
 atelier choisit le prochain identifiant (`FEAT-27`), crée la branche `feat/FEAT-27-total-enveloppes` et le dossier du chantier, puis construit la spec avec vous. Il **ne pose des questions que sur ce qui manque**, et vous demande toujours : **ce chantier se fait-il en TDD ?**
 
-Pour retrouver un chantier existant (le vôtre, celui d’un coéquipier sur une autre branche), `/atelier:list` les liste avec leur statut et leur étape ; `/atelier:follow-ups` liste les suites laissées par les chantiers clos ; `/atelier:open <ID>` ouvre le dossier d’un chantier de l’arbre courant.
+Pour retrouver un chantier existant (le vôtre, celui d’un coéquipier sur une autre branche), `/atelier:list` les liste avec leur statut et leur étape ; `/atelier:follow-ups` liste les suites laissées par les chantiers clos ; `/atelier:open <ID>` ouvre le dossier d’un chantier de l’arbre courant ; `/atelier:overview` ouvre une page qui montre tous les chantiers d’un coup d’œil, avec ce qui est prêt, ce qui est bloqué, les suites ouvertes des bilans et leurs relations ; `/atelier:branches` nettoie les branches locales des chantiers terminés, sur votre confirmation.
 
 ## 4. Signer
 

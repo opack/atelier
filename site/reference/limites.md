@@ -4,10 +4,10 @@ atelier est un **garde-fou contre l’oubli, pas une barrière**. Il empêche de
 
 ## Ce qu’atelier garantit
 
-- Les **outils d’édition** de l’agent ne peuvent pas écrire de code sans chantier signé, modifier des tests figés, écrire dans l’état d’atelier, modifier les champs réservés de la spec, ni modifier une spec signée sans trace datée dans « Amendements ». Voir [Garde d’écriture](./configuration#garde-d-ecriture).
-- Le **contrôle de fin de tour** repère, après coup, ce qui a échappé à la garde : du code modifié sans chantier signé, un test figé modifié, des contrôles rouges.
+- Les **outils d’édition** de l’agent ne peuvent pas écrire de code sans chantier signé, modifier des tests figés, écrire dans l’état d’atelier, modifier les champs réservés de la spec, ni modifier une spec signée sans trace datée dans « Amendements », ni écrire un ADR accepté, remplacé ou rejeté (seul `/atelier:adr` le fait). Voir [Garde d’écriture](./configuration#garde-d-ecriture).
+- Le **contrôle de fin de tour** repère, après coup, ce qui a échappé à la garde : du code modifié sans chantier signé, un test figé modifié, des contrôles rouges, un ADR accepté, remplacé ou rejeté modifié.
 - La **clôture** refuse un chantier dont du code a changé depuis la revue (commit, fusion, rebase), ou dont la spec a été amendée depuis.
-- Les **contrôles** ne sont pas relancés sur un état du code déjà vert : `atelier checks`, `close-check`, `set-status done` et le contrôle de fin de tour partagent ce résultat. L’état est une empreinte git de l’arbre de travail : un changement limité à un fichier ignoré, à la version de Node ou à l’environnement n’est pas vu, y compris à la clôture. `atelier checks --force` relance.
+- Les **contrôles** ne sont pas relancés sur un état du code déjà vert au niveau complet : `atelier checks`, `close-check`, `set-status done` et le contrôle de fin de tour partagent ce résultat ; un vert obtenu par une [commande réduite](#la-commande-reduite) ne vaut que pour la fin de tour. L’état est une empreinte git de l’arbre de travail : un changement limité à un fichier ignoré, à la version de Node ou à l’environnement n’est pas vu, y compris à la clôture. `atelier checks --force` relance.
 - La **trace** (spec, décisions, revue, bilan, commits identifiés) reste dans git, quoi qu’il arrive au plugin.
 
 ## Ce qu’atelier ne garantit pas
@@ -20,7 +20,40 @@ Par le shell, un agent peut aussi :
 
 - supprimer `.claude/atelier.json`, ce qui désactive les hooks ;
 - écrire le débrayage dans `.atelier/bypass.json` ;
-- lancer `atelier sign` sans votre accord.
+- lancer `atelier sign` sans votre accord ;
+- lancer `atelier adr accept` ou `atelier adr reject` sans votre accord.
+
+### Les ADR
+
+La garde refuse les outils d’édition sur un ADR accepté, remplacé ou rejeté ; elle ne voit pas le shell. Le contrôle de fin de tour signale, sans jamais la défaire, une modification **non commitée** de ces ADR (ajout, changement, suppression, déplacement). Ce qu’ils ne voient pas :
+
+- une modification d’ADR faite par le shell **et commitée** dans le même tour : la fin de tour ne la voit plus, seule la revue de l’historique la voit ;
+- `atelier adr accept` ou `atelier adr reject` lancé par l’agent sans votre accord, comme `atelier sign`. Ce qui l’en dissuade : la consigne de `/atelier:adr`, qui exige votre « oui » explicite, et le commit des chemins touchés, visible dans l’historique et dans la PR ;
+- l’identité de celui qui accepte : le nom de l’entrée de trace dans `decisions.md` vient de `git config user.name`, et la date est celle du jour. **La trace atteste un engagement, pas une identité.**
+
+La fin de tour **signale** une modification non commitée, mais ne la défait jamais : l’agent vous la signale, la commite si elle vient de `/atelier:adr`, ou ignore le message. Tant que la modification n’est pas commitée, le message revient à chaque nouvel état de l’arbre de travail (en compagnon, celui du compagnon : un changement du seul code du client ne le fait pas revenir ; il n’est pas dit une seule fois pour toutes), comme le message « code sans chantier signé ».
+
+La numérotation ne voit que l’arbre courant et les branches déjà récupérées dans le dépôt local : une branche jamais poussée depuis un autre poste peut porter le même numéro. La collision apparaît à l’acceptation si l’autre branche a été récupérée entre-temps ; sinon, à la clôture d’un chantier dont l’arbre contient les deux ADR, au plus tard après leur fusion dans la branche par défaut. Elle bloque alors toute clôture jusqu’à ce que l’ADR encore proposé soit recréé sous un numéro libre (`atelier adr new`). Si les deux sont déjà en vigueur, aucune commande ne règle aujourd’hui la collision : un ADR en vigueur ne se modifie pas, et la garde refuse à l’agent de le renommer.
+
+### Le nettoyage des branches locales
+
+`/atelier:branches` juge chaque branche par son contenu et par le chantier lu sur la branche de référence. Ses limites connues :
+
+- un enfant d’un EPIC à branche d’intégration est comparé à la branche de référence, pas à celle de l’EPIC : il reste en général gardé, avec la raison « fichiers différents » ;
+- une fusion par rebase dont la clôture n’est pas le dernier commit de la branche (montée de version ou correction posée après) laisse la branche gardée, avec la même raison ;
+- une branche en retard sur une distante déjà élaguée (`[gone]`) reste gardée, avec la raison « fichiers différents » : sans la distante, rien ne prouve que son contenu est livré. Supprimez-la avec git si vous savez son contenu livré. `/atelier:list` et `/atelier:follow-ups` lancent `git fetch --all --prune` et élaguent donc ces distantes : lancez `/atelier:branches` avant eux pour garder la preuve ;
+- le verdict vaut au moment où vous lancez la commande, pas à l’instant de chaque suppression : une branche qui avance entre le jugement et la suppression par `git branch -D` est supprimée sans que son nouveau commit soit jugé ;
+- une branche supprimée se restaure par `git branch <nom> <commit>` avec le hash que la commande rapporte, tant que git n’a pas élagué ce commit (`git gc`, en général après quelques semaines).
+
+### La commande réduite
+
+Une [commande réduite](./configuration#commande-reduite-d-un-controle) ne vérifie que ce qu’elle choisit dans la liste des fichiers changés. atelier ne connaît aucun lanceur de tests et ne juge pas cette sélection : sa justesse relève du projet.
+
+- **Un vert réduit ne vaut pas pour `atelier checks`, `close-check` ni `set-status done`** : sur un état vert au niveau réduit, ils lancent les commandes complètes. Il évite seulement de relancer les contrôles en fin de tour sur le même état.
+- **Un test que la commande réduite n’a pas sélectionné n’est rattrapé qu’au niveau complet**, à la revue (`atelier checks`) ou à la clôture. D’ici là, l’agent peut finir plusieurs tours sur un état rouge sans le savoir.
+- **Le dernier vert, base de la liste, peut être réduit** : une sélection trop étroite à un tour ne se rattrape pas au tour suivant, qui part de cet état.
+
+Pour limiter ce risque, faites lancer à la commande réduite toute la suite dès qu’un fichier partagé change : voir [La commande réduite](../guide/commande-reduite#le-risque-d-une-commande-trop-etroite).
 
 ### Le gel des tests précédents
 
