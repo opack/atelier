@@ -130,17 +130,19 @@ export function epicPlanProblems(planText) {
     }
   }
   const problems = []
-  const orders = new Set()
-  const cited = new Set()
+  // Where each order (row number in the table) and each cited identifier (lot) first appears.
+  const orders = new Map()
+  const cited = new Map()
   table.rows.forEach((row, index) => {
     const order = row.cells[table.columns.order]?.text ?? ''
     const label = order || `ligne ${index + 1}`
     if (!/^[1-9]\d*$/.test(order)) {
       problems.push(`Lot ${label} : l’ordre doit être un entier positif.`)
     } else if (orders.has(order)) {
-      problems.push(`Lot ${label} : ordre en double dans le plan.`)
+      problems.push(`Lot ${label} : ordre en double dans le plan (lignes ${orders.get(order)} et ${index + 1} du tableau).`)
+    } else {
+      orders.set(order, index + 1)
     }
-    orders.add(order)
     if (row.cells.length !== table.header.length) {
       problems.push(`Lot ${label} : ${row.cells.length} cellule(s) au lieu de ${table.header.length} (celles de l’en-tête) ; un « | » dans le texte d’un lot compte comme séparateur : retire-le.`)
     }
@@ -149,10 +151,16 @@ export function epicPlanProblems(planText) {
       problems.push(`Lot ${label} : la colonne ${name} doit être vide ou une liste d’identifiants (TEC-80) séparés par « , » (virgule, espace).`)
       return
     }
-    for (const identifier of [...new Set(identifiers.filter((id, position) => identifiers.indexOf(id) !== position || cited.has(id)))]) {
-      problems.push(`Lot ${label} : ${identifier} est cité plusieurs fois dans le plan.`)
+    for (const identifier of [...new Set(identifiers.filter((id, position) => identifiers.indexOf(id) !== position))]) {
+      problems.push(`Lot ${label} : ${identifier} est cité plusieurs fois dans ce lot.`)
     }
-    identifiers.forEach((id) => cited.add(id))
+    for (const identifier of new Set(identifiers)) {
+      if (cited.has(identifier)) {
+        problems.push(`Lot ${label} : ${identifier} est déjà cité par le lot ${cited.get(identifier)}.`)
+      } else {
+        cited.set(identifier, label)
+      }
+    }
   })
   return problems
 }
