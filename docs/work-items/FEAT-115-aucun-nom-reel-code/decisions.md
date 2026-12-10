@@ -1,0 +1,18 @@
+# Décisions : FEAT-115 Aucun nom de personne réelle dans le code
+
+<!-- Une entrée par décision, au moment où elle est prise. Court et brut : c'est un journal.
+Une décision qui s'impose aux chantiers suivants (portée projet) devient un ADR proposé, créé au moment de la décision (pas à la clôture) par `atelier adr new <slug> '<titre>'` ; l'entrée porte la ligne `- Portée : projet, ADR NNNN`, et l'utilisateur l'accepte ou le rejette par `/atelier:adr NNNN` avant la clôture.
+Une entrée écrite par l'IA sans accord de l'utilisateur, à tout niveau de supervision, porte `(Claude)` après la date : `## AAAA-MM-JJ (Claude) : …` ; une entrée sans ce marqueur porte un accord humain.
+
+## AAAA-MM-JJ : décision en une phrase
+- Contexte : ce qui a posé la question
+- Écarté : option, parce que raison
+- Conséquence : ce que ça implique pour la suite
+- Portée : projet, ADR NNNN (seulement si la décision s'impose aux chantiers suivants)
+-->
+
+## 2026-12-10 : aucun nom de personne réelle dans le code, règle de méthode portée par l'implementer et contrôlée par la revue
+- Contexte : un nom réel s'est retrouvé dans une skill et dans un test de ce dépôt ; la règle ne vivait que dans une mémoire de session. Décision de l'utilisateur (« pourquoi on autoriserait atelier à mettre le nom de l'utilisateur dans le code ? »).
+- Écarté : laisser la règle à chaque projet, parce que le risque est le même partout où l'agent connaît un nom.
+- Conséquence : exceptions limitées aux traces de validation des documents de chantier et aux logins de dépôt employés comme identifiants techniques.
+- Portée : projet, ADR 0040
