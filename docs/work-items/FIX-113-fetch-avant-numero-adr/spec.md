@@ -3,7 +3,7 @@ id: FIX-113
 type: FIX
 title: Récupérer le remote avant de numéroter un ADR
 status: draft
-tdd:                 # yes | no : décision humaine, obligatoire avant signature
+tdd: no
 supervision: full    # full | light | minimal : vide = défaut du projet (full), fixé à la signature
 branch: fix/FIX-113-fetch-avant-numero-adr
 created_at: 2026-12-10
