@@ -1,7 +1,7 @@
 ---
 id: FIX-113
 type: FIX
-title: Récupérer le remote avant de numéroter un ADR
+title: Réserver le numéro d'un ADR dès sa création
 status: draft
 tdd: no
 supervision: full    # full | light | minimal : vide = défaut du projet (full), fixé à la signature
@@ -13,58 +13,63 @@ signed_at:
 rel_depends_on: TEC-96
 ---
 
-# FIX-113 Récupérer le remote avant de numéroter un ADR
+# FIX-113 Réserver le numéro d'un ADR dès sa création
 
 ## 1. Problème
 <!-- Observé, attendu, impact (qui, combien, gravité), source (lien Sentry / issue, release, plateforme). -->
-- Observé : le 2026-12-10, FEAT-89 a pris le numéro d'ADR 0032 alors que FEAT-107 et TEC-83 avaient déjà poussé leurs ADR 0032 et 0033 sur leurs branches. FEAT-89 a dû renuméroter son ADR en 0034 (commit a3ccb4d : fichier, `decisions.md` et `plan.md` retouchés).
-- Attendu : un ADR créé par une skill prend un numéro qu'aucune branche déjà poussée ne porte ; l'acceptation d'un ADR contrôle les conflits de numéro contre les branches poussées à jour.
+- Observé : FEAT-107 et FEAT-89 ont tous deux pris le numéro d'ADR 0032. FEAT-107 l'a commité avec son plan le 2026-12-09 à 22:22 (89e2340), FEAT-89 avec le sien quatorze minutes plus tard (3b5ce9a, 22:36). Le 2026-12-10, FEAT-89 a dû renuméroter son ADR en 0034, 0033 étant pris entre-temps par TEC-83 (a3ccb4d : fichier, `decisions.md` et `plan.md` retouchés).
+- Attendu : un ADR créé par une skill prend un numéro qu'aucun autre chantier n'a déjà pris, et ce numéro est visible des autres chantiers dès sa création, pas seulement à la fin de l'étape qui l'a créé.
 - Impact : tout projet où plusieurs chantiers avancent en parallèle (ce dépôt en a couramment cinq à dix ouverts). Gravité moyenne : rien n'est perdu, mais la collision se découvre tard (à l'acceptation ou à la clôture) et coûte une renumérotation à la main, sans commande pour la faire (FEAT-53/F7).
-- Source : commit a3ccb4d (FEAT-89) ; limite documentée dans `site/reference/limites.md` (« La numérotation ne voit que l'arbre courant et les branches déjà récupérées dans le dépôt local »).
+- Source : commits 89e2340, 3b5ce9a et a3ccb4d ; limite documentée dans `site/reference/limites.md` (« La numérotation ne voit que l'arbre courant et les branches déjà récupérées dans le dépôt local »).
 
 ## 2. Reproduction
 <!-- Étapes, environnement, données, compte. Reproduit en local : oui / non (si non : comment prouvera-t-on la correction ?).
 Question si manquant : arrive-t-on à reproduire ? Sinon, quel signal prouvera que c'est corrigé ? -->
-
-Un chantier A pousse un ADR proposé NNNN sur sa branche. Dans un autre clone (autre fil, autre session), sans `git fetch` depuis ce push, un chantier B lance `atelier adr new` (par `/atelier:plan`, `/atelier:review`, `/atelier:new` ou `/atelier:close` pour un SPIKE) : il obtient le même NNNN. Reproduit en local : oui, avec deux clones d'un même dépôt nu. La collision n'apparaît qu'à `atelier adr accept --check` ou à `atelier close-check`, et seulement si la branche de A a été récupérée entre-temps.
+Deux clones d'un même dépôt nu, un chantier ouvert dans chacun. Dans le clone A, `/atelier:plan` lance `atelier adr new` (numéro NNNN) au début de la discussion du plan ; l'ADR n'est commité et poussé qu'avec le plan, à la fin. Pendant ce temps, dans le clone B, `atelier adr new` donne le même NNNN : soit B a récupéré le remote avant le push de A (l'ADR de A n'existe encore que dans le clone A), soit B n'a pas récupéré le remote depuis ce push. Reproduit en local : oui. La collision n'apparaît qu'à `atelier adr accept --check` ou à `atelier close-check`, et seulement si la branche de l'autre a été récupérée entre-temps.
 
 ## 3. Cause probable
 <!-- Hypothèse AVEC sa preuve (ligne de code, trace, breadcrumb). Confiance : forte / moyenne / faible.
 Question si manquant : qu'est-ce qui prouve la cause, au-delà de l'intuition ? -->
-Confiance : forte.
-- `atelier adr new` calcule le numéro sur l'arbre courant et sur toutes les branches locales et distantes connues (`nextAdrNumber` et `otherBranchesPaths`, `lib/cli/adr.mjs`) : une branche poussée mais pas encore récupérée lui est invisible.
-- Aucune skill ne récupère le remote avant `atelier adr new` ni avant `atelier adr accept --check` (`skills/plan/SKILL.md` §3, `skills/review/SKILL.md`, `skills/new/SKILL.md` §4, `skills/close/SKILL.md`, `skills/adr/SKILL.md`). Seul `/atelier:new` fait un `git fetch`, et seulement avant `atelier next-id`, quand l'identifiant n'est pas fourni.
-- L'identifiant d'un chantier, qui suit la même logique (branches connues), n'a plus connu de collision depuis que `/atelier:new` récupère le remote avant `next-id`.
+Confiance : forte sur les deux trous ; moyenne sur la part de chacun dans le cas observé (l'heure du push de 89e2340 n'est pas connue).
+- `atelier adr new` calcule le numéro sur l'arbre courant et sur toutes les branches locales et distantes connues (`nextAdrNumber` et `otherBranchesPaths`, `lib/cli/adr.mjs`) : un ADR pas encore poussé, ou poussé mais pas encore récupéré, lui est invisible.
+- Premier trou, le numéro n'est pas réservé : un ADR créé pendant une étape n'est commité et poussé qu'à la fin de l'étape (`/atelier:plan` §5 : « commités avec le plan, dans le même commit » ; `/atelier:new` : avec la spec au §7 ; `/atelier:sign` : avec la spec). La fenêtre dure toute la discussion. Les deux ADR 0032, commités à quatorze minutes d'écart à la fin de deux plans, ont très probablement été numérotés pendant que l'un et l'autre n'existaient qu'en local : un fetch n'aurait rien vu.
+- Second trou, le remote n'est pas récupéré : aucune skill ne lance `git fetch` avant `atelier adr new` ni avant `atelier adr accept` (`skills/plan`, `review`, `new` §4, `close`, `sign`, `adr`, `templates/decisions.md`). Seul `/atelier:new` récupère le remote, avant `atelier next-id`.
+- L'identifiant d'un chantier, numéroté de la même façon, n'a plus connu de collision depuis que `/atelier:new` récupère le remote avant `next-id` et pousse la spec aussitôt (réservation).
 
 ## 4. Solution proposée
 <!-- Correction de la cause, pas du symptôme (sinon le dire et pourquoi). Fichiers touchés.
 Questions si manquant : corrige-t-on la cause ou le symptôme ? Des données déjà corrompues sont-elles à réparer ? -->
-Corriger la cause : récupérer le remote juste avant de numéroter un ADR et juste avant d'en contrôler le numéro, comme `/atelier:new` le fait avant `next-id`.
+Corriger les deux causes, comme pour l'identifiant d'un chantier : récupérer le remote juste avant de numéroter, puis réserver le numéro en poussant l'ADR aussitôt créé.
 
-- Juste avant chaque `atelier adr new` et chaque `atelier adr accept NNNN --check` que fait lancer une skill, la skill récupère le remote du dépôt qui porte les ADR : `git fetch --quiet <remote>` avec `project.remote` d'`atelier remote --json` ; en compagnon, `git -C "<atelierRoot>" fetch --quiet <remote>` avec `companion.remote`, jamais le remote du projet. Le remote vient de la CLI, jamais d'une sortie de git (ADR 0026) ; le fetch, commande qui agit, reste dans la skill (ADR 0026, alternative rejetée « confier aussi à la CLI les commandes git qui agissent »).
-- Remote `null` (aucun remote, ou plusieurs sans choix possible) : pas de fetch, comme dans `/atelier:new`. Fetch en échec : la skill le signale (le numéro peut entrer en collision avec un ADR non récupéré) et poursuit, sans bloquer.
-- La recette s'écrit une fois, dans `/atelier:plan` §3, qui est déjà la référence de création d'un ADR (`/atelier:review` y renvoie) ; `/atelier:new` §4 et `/atelier:close` (SPIKE) y renvoient aussi ; `/atelier:adr` la porte avant `accept --check`.
-- Site : `site/reference/limites.md` (section de la numérotation des ADR) dit que les skills récupèrent le remote avant de numéroter et avant d'accepter, et que la limite restante est la branche jamais poussée ; `site/projet/pret-pour-ia.md` (paragraphe du numéro) le mentionne.
+- **Recette unique**, écrite une fois dans `/atelier:plan` §5 étape 3 (déjà la référence de création d'un ADR, à laquelle `/atelier:review` renvoie), et à laquelle renvoient `/atelier:new` §4, `/atelier:sign` (ADR créé à la relecture), `/atelier:close` (SPIKE) et `templates/decisions.md` (ADR décidé en cours de chantier, par exemple au build) :
+  1. Récupérer le remote du dépôt qui porte les ADR : `GIT_TERMINAL_PROMPT=0 git fetch --quiet '<remote>'` avec `project.remote` d'`atelier remote --json` ; en compagnon (`companion` non nul dans `atelier remote --json`), `GIT_TERMINAL_PROMPT=0 git -C "<atelierRoot>" fetch --quiet '<remote>'` avec `companion.remote`, jamais le remote du projet. Le remote vient de la CLI, jamais d'une sortie de git (ADR 0026) ; le fetch, commande qui agit, reste dans la skill (ADR 0026). Remote `null` : pas de fetch, selon la règle de `/atelier:new` §3 (sans rien dire s'il n'y a aucun remote ; sinon, relayer `push.message` et dire que le numéro peut entrer en collision). Fetch en échec : le signaler (même risque) et poursuivre, sans bloquer.
+  2. `atelier adr new <slug> '<titre>'`.
+  3. Réserver le numéro : commiter aussitôt l'ADR proposé tel que créé, seul, par `atelier commit-docs <ID> 'propose ADR NNNN' "<dossier du chantier>/adr"`, puis, en projet, le pousser avec `project.push.args` d'`atelier remote --json`, selon les règles de `/atelier:new` §7 (en compagnon, `commit-docs` pousse déjà). Si le push n'a pas lieu ou échoue, le dire : le numéro n'est pas réservé. Le contenu de l'ADR et la ligne `- Portée : projet, ADR NNNN` de `decisions.md` se rédigent ensuite et partent avec le commit habituel de l'étape.
+- **`/atelier:adr`** : avant le contrôle de forme (`atelier adr accept NNNN --check`), un seul fetch, selon l'étape 1, valable pour toute la commande (relances de `--check` et acceptation finale comprises).
+- **Site** : `site/reference/limites.md` (section de la numérotation des ADR) dit que les skills récupèrent le remote avant de numéroter et d'accepter un ADR et poussent l'ADR dès sa création, et ce qui reste invisible : un ADR pas encore poussé au moment du fetch, ou tout le remote quand le fetch n'a pas lieu (échec, pas de remote choisi) ou que son refspec ne couvre pas les branches (clone `--single-branch`). `site/projet/pret-pour-ia.md` (paragraphe du numéro) mentionne la réservation.
 - Version du plugin : `npm run version:patch`.
 - Pas de données à réparer : les ADR déjà numérotés ne bougent pas.
 
-Fichiers touchés : `plugins/atelier/skills/{plan,review,new,close,adr}/SKILL.md`, `site/reference/limites.md`, `site/projet/pret-pour-ia.md`, `plugins/atelier/.claude-plugin/plugin.json` (version).
+Fichiers touchés : `plugins/atelier/skills/{plan,review,new,sign,close,adr}/SKILL.md`, `plugins/atelier/templates/decisions.md`, `site/reference/limites.md`, `site/projet/pret-pour-ia.md`, `plugins/atelier/.claude-plugin/plugin.json` (version).
 
 ## 5. Critère de non-régression
 <!-- Format : - [ ] AC-1 : Étant donné …, quand …, alors … (le test échoue avant la correction). -->
-Ces critères portent sur des consignes en prose et sur le site : ils se vérifient en revue, par une recherche dans les fichiers, pas par un test automatique.
+Ces critères portent sur des consignes en prose et sur le site : ils se vérifient en revue, par une recherche dans les fichiers, pas par un test automatique (`tdd: no`).
 
-- [ ] AC-1 : Étant donné les skills et agents du plugin, quand on cherche chaque consigne qui fait lancer `atelier adr new` (directement ou par renvoi à la recette de `/atelier:plan`), alors chacune fait d'abord récupérer le remote du dépôt qui porte les ADR, choisi par `atelier remote --json` (`project.remote`, `companion.remote` en compagnon avec `git -C "<atelierRoot>"`). Vérifié en revue par `grep -rn "adr new" plugins/atelier/skills plugins/atelier/agents`.
-- [ ] AC-2 : Étant donné `/atelier:adr`, quand il lance `atelier adr accept NNNN --check`, alors la skill a récupéré juste avant le même remote, de la même façon. Vérifié en revue.
-- [ ] AC-3 : Étant donné un remote `null` dans `atelier remote --json`, ou un fetch en échec, quand une skill s'apprête à numéroter ou à accepter un ADR, alors ses consignes disent de ne pas faire de fetch (remote `null`) ou de signaler l'échec et de poursuivre (fetch en échec), sans bloquer ni choisir un remote à la place de l'utilisateur. Vérifié en revue.
-- [ ] AC-4 : Étant donné les consignes modifiées, quand on les relit, alors aucune ne nomme `origin` ni ne déduit le remote d'une sortie de git (ADR 0026). Vérifié en revue.
-- [ ] AC-5 : Étant donné le site, quand on lit `site/reference/limites.md` et `site/projet/pret-pour-ia.md`, alors ils disent que les skills récupèrent le remote avant de numéroter et avant d'accepter un ADR, et que seule une branche jamais poussée reste invisible ; `npm run build` dans `site/` passe. Vérifié en revue et par le build.
+- [ ] AC-1 : Étant donné les skills, agents et templates du plugin, quand on cherche chaque consigne qui fait créer un ADR (`grep -rn "adr new" plugins/atelier/skills plugins/atelier/agents plugins/atelier/templates`, plus les mentions « crée l'ADR » et « créé un ADR »), alors chacune applique la recette du §4 ou y renvoie. Vérifié en revue.
+- [ ] AC-2 : Étant donné la recette, quand on la lit, alors elle fait récupérer le remote avant `atelier adr new`, avec la forme `GIT_TERMINAL_PROMPT=0 git fetch --quiet '<remote>'` (et `git -C "<atelierRoot>"` en compagnon), le remote étant `project.remote` ou `companion.remote` d'`atelier remote --json`. Vérifié en revue.
+- [ ] AC-3 : Étant donné la recette, quand l'ADR vient d'être créé, alors elle le fait commiter seul par `atelier commit-docs <ID> 'propose ADR NNNN'` et, en projet, pousser par `project.push.args`, avant toute rédaction de son contenu ; elle dit de signaler un push absent ou en échec (numéro non réservé). Vérifié en revue.
+- [ ] AC-4 : Étant donné un remote `null` ou un fetch en échec, quand la recette s'applique, alors ses consignes suivent `/atelier:new` §3 (aucun remote : rien à dire ; sinon relais de `push.message`) et signalent le risque de collision, sans bloquer ni choisir un remote à la place de l'utilisateur. Vérifié en revue.
+- [ ] AC-5 : Étant donné `/atelier:adr`, quand il contrôle puis accepte un ADR, alors il a récupéré le remote une fois, avant le premier `atelier adr accept NNNN --check`. Vérifié en revue.
+- [ ] AC-6 : Étant donné les consignes modifiées, quand on les relit, alors aucune ne nomme `origin` ni ne déduit un remote ou une forme de push d'une sortie de git (ADR 0026). Vérifié en revue.
+- [ ] AC-7 : Étant donné le site, quand on lit `site/reference/limites.md` et `site/projet/pret-pour-ia.md`, alors ils décrivent le fetch, la réservation par push et les cas qui restent invisibles listés au §4 ; `npm run build` dans `site/` passe. Vérifié en revue et par le build.
 
 ## 6. Notes complémentaires
 <!-- Hors périmètre, contournement temporaire, communication utilisateur, autres endroits où ce schéma existe. Optionnel. -->
-- Dépend de TEC-96, qui apporte `atelier remote --json` : construire après sa fusion.
-- Hors périmètre : faire faire le fetch par `atelier adr new` lui-même (contraire à l'ADR 0026, qui laisse aux skills les commandes git qui agissent) ; la fenêtre entre la création d'un ADR et le push du commit qui le porte (deux chantiers qui numérotent au même moment sans avoir poussé) : non observée, le fetch couvre le cas réel ; la commande de renumérotation (FEAT-53/F7).
-- Contournement d'ici là : lancer `git fetch` à la main avant `/atelier:plan`, `/atelier:review` ou `/atelier:adr`.
+- Dépend de TEC-96, qui apporte `atelier remote --json` et la prose de `/atelier:new` §3 et §7 à laquelle la recette renvoie : construire après sa fusion.
+- Hors périmètre : faire faire le fetch ou le push par `atelier adr new` lui-même (contraire à l'ADR 0026, qui laisse aux skills les commandes git qui agissent) ; deux chantiers qui numérotent dans la même minute, entre le fetch et le push de l'autre : fenêtre réduite à quelques secondes, non traitée ; la commande de renumérotation (FEAT-53/F7).
+- Contournement d'ici là : lancer `git fetch` avant de créer un ADR, et pousser l'ADR dès sa création.
+- Choix de Didier (2026-12-10) : réserver le numéro par un push immédiat, en plus du fetch (relecture SD1 : le fetch seul ne couvrait probablement pas le cas observé).
 
 ## Amendements
 <!-- Après signature : une entrée datée par modification de la spec. -->
