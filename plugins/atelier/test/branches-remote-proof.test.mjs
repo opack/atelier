@@ -140,3 +140,46 @@ describe('atelier branches --delete : preuve par la distante', () => {
     assert.equal(git(directory, 'for-each-ref', '--format=%(refname) %(objectname)', 'refs/remotes'), remotes)
   })
 })
+
+// Upstreams added to the world of remoteProofWorld (OB3 and OD19 of the overfit check):
+// - feat/FEAT-4-complete: the remote branch of FEAT-4 as a local branch (delivered);
+// - feat/FEAT-4-locale: the local branch of FEAT-4 behind by the closing commit, whose upstream is the
+//   local branch feat/FEAT-4-complete (`branch.<name>.remote = .`): its upstream is not under
+//   refs/remotes;
+// - feat/FEAT-7-egale: equal to its remote branch origin/feat/FEAT-7-x, which carries a commit after
+//   the merge (ahead 0, behind 0): its content differs, and so does its remote branch's.
+function otherUpstreamsWorld() {
+  const directory = remoteProofWorld()
+  git(directory, 'branch', '--no-track', 'feat/FEAT-4-complete', 'origin/feat/FEAT-4-x')
+  git(directory, 'branch', '--no-track', 'feat/FEAT-4-locale', 'feat/FEAT-4-x')
+  git(directory, 'branch', '--set-upstream-to=feat/FEAT-4-complete', 'feat/FEAT-4-locale')
+  git(directory, 'branch', '--track', 'feat/FEAT-7-egale', 'origin/feat/FEAT-7-x')
+  return directory
+}
+
+describe('atelier branches : distante locale, branche égale à sa distante', () => {
+  const directory = otherUpstreamsWorld()
+  let computed = null
+  const resultOf = () => (computed ??= branchesOf(directory))
+  const entry = (name) => {
+    const found = resultOf().branches.find((branch) => branch.name === name)
+    assert.ok(found, `${name} absente du résultat : ${resultOf().branches.map((branch) => branch.name).join(', ')}`)
+    return found
+  }
+
+  it('branche qui suit une branche locale livrée : la commande la juge sans échouer, supprimable, livrée par sa distante [FEAT-100 AC-20]', () => {
+    const branch = entry('feat/FEAT-4-locale')
+    assert.deepEqual(branch.upstream, { name: 'feat/FEAT-4-complete', gone: false, ahead: 0 })
+    assert.equal(branch.verdict, 'deletable')
+    assert.equal(branch.reason, 'delivered-upstream')
+    assert.match(branch.text, new RegExp(`livrée par sa distante feat/FEAT-4-complete dans ${mergeCommitOf(directory, 4)}`))
+  })
+
+  it('branche égale à sa distante, contenu différent du commit de fusion : gardée, fichiers différents [FEAT-100 AC-20]', () => {
+    const branch = entry('feat/FEAT-7-egale')
+    assert.deepEqual(branch.upstream, { name: 'origin/feat/FEAT-7-x', gone: false, ahead: 0 })
+    assert.equal(branch.verdict, 'kept')
+    assert.equal(branch.reason, 'content-differs')
+    assert.match(branch.text, /src\/d7\.txt/)
+  })
+})
