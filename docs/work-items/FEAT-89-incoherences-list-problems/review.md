@@ -42,3 +42,39 @@ Traitement d'un point, la cellule commence par l'un de ces mots-clés : corrigé
 | Aucun | | |
 
 - Bilan de la revue : RD2 à RD4 vérifiés corrigés, sans régression (1426 tests verts, tests figés intacts) ; RD1 reste reporté à la tranche 3.
+
+## Revue 1 : tranche 2 : 2026-12-10
+- Commit revu : b50e6e8
+- Base : f98579c
+
+### Bloquant
+| Point | Fichier | Traitement |
+|---|---|---|
+| Aucun | | |
+
+### À discuter
+| Point | Fichier | Traitement |
+|---|---|---|
+| RD6. La ligne de renvoi de `list` calcule toute la section `problems` au lieu des seuls doublons | `plugins/atelier/lib/cli/list.mjs` | corrigé (7122c96) : `duplicatesPointer` reçoit `duplicateProblems(…)`, accord Didier |
+| RD7. Ordre des doublons non défini par le contrat (ordre de l'index, pas `byNumber`) | `plugins/atelier/lib/problems.mjs` | reporté (tranche 3) : tri par numéro puis identifiant dans `duplicateProblems` et test d'ordre, accord Didier |
+| RD8. Accord fautif « portée par plusieurs branches » | `plugins/atelier/lib/problems.mjs` | corrigé (7122c96) : « porté », accord Didier |
+
+- Bilan de la revue : aucun bloquant ; RD6 et RD8 corrigés, RD7 reporté à la tranche 3 ; revue 2 à lancer.
+- Idée (sans suite) : `branchDuplicates` recalcule les versions déjà connues de `overviewModel`.
+
+## Revue 2 : tranche 2 : 2026-12-10
+- Commit revu : 7122c96
+- Base : f98579c
+- Corrections depuis la revue 1 : 7122c96
+
+### Bloquant
+| Point | Fichier | Traitement |
+|---|---|---|
+| Aucun | | |
+
+### À discuter
+| Point | Fichier | Traitement |
+|---|---|---|
+| Aucun | | |
+
+- Bilan de la revue : RD6 et RD8 vérifiés corrigés, sans régression (1441 tests verts, tests figés intacts) ; RD7 reste reporté à la tranche 3.
