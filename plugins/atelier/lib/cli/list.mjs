@@ -6,7 +6,7 @@ import { atelierRootOf } from '../common.mjs'
 import { findProjectRoot, requireConfig } from './common.mjs'
 import { currentBranch } from './identifiers.mjs'
 import { readWorkItemIndex } from './relations.mjs'
-import { duplicatesPointer, formatProblems, problemsSection } from '../problems.mjs'
+import { duplicateProblems, duplicatesPointer, formatProblems, problemsSection } from '../problems.mjs'
 import { commandReady } from './ready.mjs'
 
 export function commandList(argumentList) {
@@ -39,7 +39,7 @@ export function commandList(argumentList) {
     return listItem(entry, steps.get(entry.id), { location, path })
   })
   console.log(options.json ? JSON.stringify(items, null, 2) : formatList(items, { hiddenClosed }))
-  const pointer = options.json ? null : duplicatesPointer(problemsSection(index, { currentBranch: branch, companion }))
+  const pointer = options.json ? null : duplicatesPointer(duplicateProblems(index, { currentBranch: branch, companion }))
   if (pointer) {
     console.error(pointer)
   }

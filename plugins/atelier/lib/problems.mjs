@@ -125,7 +125,7 @@ function formatDuplicate(problem) {
     const workItems = problem.workItems.map(({ id, versions }) => `${id} (${formatVersions(versions)})`)
     return `- numéro ${problem.number} partagé par ${workItems.join(', ')}`
   }
-  return `- ${problem.id} : portée par plusieurs branches (${problem.branches.join(', ')})`
+  return `- ${problem.id} : porté par plusieurs branches (${problem.branches.join(', ')})`
 }
 
 // The text of `atelier list --problems`: one block per non-empty family, or a single line saying
@@ -139,8 +139,8 @@ export function formatProblems(section) {
 }
 
 // The line of `atelier list` that points to `--problems`, or null without duplicates.
-export function duplicatesPointer(section) {
-  return section.duplicates.length
+export function duplicatesPointer(duplicates) {
+  return duplicates.length
     ? 'Attention : des doublons existent entre les chantiers ; détail : atelier list --problems'
     : null
 }
