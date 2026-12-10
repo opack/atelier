@@ -129,3 +129,21 @@ Traitement d'un point, la cellule commence par l'un de ces mots-clés : corrigé
 
 - RD7 à RD10 vérifiés corrigés, dont `--delete` lancé sur un dépôt jetable (`branchesWorld`) : `supprimée : … (était <hash>)`, code 1 et « Rien n'a été supprimé. » sur un refus.
 - Idée non retenue : lire le hash par `%(objectname:short)` dans le `for-each-ref` déjà lancé au lieu d'un `rev-parse` par branche supprimée (il serait lu plus tôt).
+
+## Revue 3 : tranche 4 : 2026-12-10
+- Commit revu : 9d2e833
+- Base : 78e18a3 (slice_base)
+- Corrections depuis la revue 2 : b71f60a
+
+### Bloquant
+| Point | Fichier | Traitement |
+|---|---|---|
+| Aucun | | |
+
+### À discuter
+| Point | Fichier | Traitement |
+|---|---|---|
+| Aucun | | |
+
+- RD11 vérifié corrigé : une raison inconnue lève avant le premier `git branch`. Tests inchangés depuis le gel, 70 tests `branches*` verts.
+
