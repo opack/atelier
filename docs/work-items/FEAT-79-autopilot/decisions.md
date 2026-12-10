@@ -20,7 +20,18 @@ Une entrée écrite par l'IA sans accord de l'utilisateur, à tout niveau de sup
 - Contexte : la métaphore du product owner décrit `minimal`, pas l'autopilot.
 - Écarté : réserver l'autopilot à un niveau de supervision.
 - Conséquence : l'autopilot lance les commandes, jamais ne répond à la place de l'utilisateur ; il se cumule avec chaque niveau.
+- Portée : projet, ADR 0046
+
+## 2026-12-10 : une commande d'étape n'enchaîne jamais la suivante
+- Contexte : avec l'autopilot, chaque skill d'étape pourrait lancer la suivante elle-même.
+- Écarté : l'enchaînement par chaque skill, parce que l'utilisateur ne pourrait plus mener une étape seule et que la règle d'arrêt se disperserait.
+- Conséquence : contrat de fin d'étape commun ; relecture de la spec : l'ADR d'origine mêlait deux décisions, scindé en 0043 et 0046.
 - Portée : projet, ADR 0043
+
+## 2026-12-10 : l'autopilot garde un peu d'état en mémoire, contrairement au cadre d'EPIC-68
+- Contexte : EPIC-68 (§4) dit que l'autopilot « ne garde aucun état en mémoire » ; repérer une étape sans effet exige l'état d'avant, et reprendre un sous-agent exige son identifiant.
+- Écarté : aucun état, parce qu'une étape sans effet relancerait la même étape sans fin.
+- Conséquence : l'autopilot garde l'empreinte, l'identifiant du sous-agent en attente et les comptes rendus, jamais sur le disque ; une compaction qui les perd coûte au pire une étape relancée.
 
 ## 2026-12-10 : « mettre en pause » l'autopilot, pas le « débrayer »
 - Contexte : « débrayage » désigne déjà `/atelier:off` (contournement d'urgence de la garde) ; l'amendement d'EPIC-68 du 2026-12-10 emploie « débrayer » pour l'autopilot.
