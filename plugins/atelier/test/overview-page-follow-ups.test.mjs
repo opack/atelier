@@ -88,7 +88,8 @@ describe('page of the overview: section « Suites ouvertes »', () => {
       const order = headings(html).map((heading) => (heading.startsWith(TITLE) ? TITLE : heading))
       const ready = order.indexOf('Prêts et bloqués')
       assert.ok(ready >= 0, `section des prêts absente : ${order.join(' | ')}`)
-      assert.deepEqual(order.slice(ready, ready + 3), ['Prêts et bloqués', TITLE, 'Relations'], order.join(' | '))
+      assert.deepEqual(order.filter((heading) => ['Prêts et bloqués', TITLE, 'Relations'].includes(heading)), ['Prêts et bloqués', TITLE, 'Relations'], order.join(' | '))
+      assert.equal(order[ready + 1], TITLE, order.join(' | '))
     }
   })
 

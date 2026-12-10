@@ -1,0 +1,180 @@
+import assert from 'node:assert/strict'
+import { describe, it } from 'node:test'
+import * as script from '../lib/overview-script.mjs'
+import { renderOverviewPage } from '../lib/overview-page.mjs'
+import { problemsWarningMessage } from '../lib/problems.mjs'
+import { modelOf, pageScripts, readyItemOf, sectionTitled, visibleText, workItemOf } from './helpers-overview-page.mjs'
+
+// The section « Incohérences » of the page of the overview (FEAT-89 slice 5), families 1 to 3
+// (duplicates, stale work items, bypasses): rendered from a given model (`problems` of the contract),
+// without a repository.
+
+const TITLE = 'Incohérences'
+
+// A section `problems` of the contract; `fields` replaces the empty defaults.
+const problemsOf = (fields = {}) => ({ duplicates: [], stale: [], bypasses: [], epicPlans: [], staleDays: 14, warnings: [], ...fields })
+
+// One inconsistency of each kind of families 1 to 3.
+const DUPLICATES = [
+  { kind: 'same-tree', id: 'FEAT-30', directories: ['docs/work-items/FEAT-30-a', 'docs/work-items/FEAT-30-b'], locations: [null, 'feat/FEAT-30-a'] },
+  {
+    kind: 'number',
+    number: 80,
+    workItems: [
+      { id: 'FEAT-80', versions: [{ location: null, directory: 'docs/work-items/FEAT-80-x' }] },
+      { id: 'TEC-80', versions: [{ location: 'tec/TEC-80-y', directory: 'docs/work-items/TEC-80-y' }] },
+    ],
+  },
+  { kind: 'branch', id: 'FIX-42', branches: ['fix/FIX-42-old', 'fix/FIX-42-new'] },
+]
+const STALE = [
+  { id: 'FEAT-40', lastCommitAt: '2026-11-20T10:00:00.000Z', stale: true },
+  { id: 'FEAT-41', lastCommitAt: '2026-12-05T10:00:00.000Z', stale: false },
+  { id: 'FEAT-42', code: 'branch-not-found' },
+]
+const BYPASSES = [
+  { worktree: '.', branch: 'feat/FEAT-50-x', reason: 'réparation urgente', at: '2026-12-01T09:00:00Z', checkedOut: 'feat/FEAT-50-x', workItems: ['FEAT-50'], forgotten: null },
+  { worktree: '../wt-orphan', branch: 'feat/gone', reason: 'essai', at: '2026-11-02T09:00:00Z', checkedOut: null, workItems: [], forgotten: 'branch-not-found' },
+  { worktree: '../wt-closed', branch: 'fix/FIX-51-z', reason: 'hotfix', at: '2026-11-03T09:00:00Z', checkedOut: 'main', workItems: ['FIX-51', 'FEAT-52'], forgotten: 'work-item-closed' },
+  { worktree: '../wt-broken', code: 'unreadable' },
+]
+const EVERY_FAMILY = problemsOf({ duplicates: DUPLICATES, stale: STALE, bypasses: BYPASSES })
+
+// A ready section with a ready work item: the page has every section filled.
+const FILLED_READY = { ready: [readyItemOf('FEAT-60')], blocked: [], wip: { limit: null, count: 0, reached: false }, warnings: [] }
+
+const pageOf = (problems, fields = {}) => renderOverviewPage(modelOf({ ready: FILLED_READY, workItems: [workItemOf('FEAT-20')], problems, ...fields }))
+const sectionOf = (problems, fields) => sectionTitled(pageOf(problems, fields), TITLE)
+const sectionText = (problems, fields) => visibleText(sectionOf(problems, fields))
+
+// The `<h2>` texts of `html`, in order.
+const headings = (html) => [...html.matchAll(/<h2\b[^>]*>([\s\S]*?)<\/h2>/gi)].map((match) => visibleText(match[1]))
+// The `<h3>` texts of `html`, in order.
+const subheadings = (html) => [...html.matchAll(/<h3\b[^>]*>([\s\S]*?)<\/h3>/gi)].map((match) => visibleText(match[1]))
+
+// Fails unless every text of `expected` is in `text`.
+function assertShows(text, expected, what) {
+  for (const part of expected) {
+    assert.ok(text.includes(part), `« ${part} » absent (${what}) : ${text}`)
+  }
+}
+
+describe('section « Incohérences » of the page: place and families', () => {
+  it('la section vient après « Prêts et bloqués » et « Suites ouvertes », avant « Relations », que les suites soient disponibles ou non [FEAT-89 AC-21]', () => {
+    const relations = {
+      workItems: [workItemOf('FEAT-20', { dependsOn: ['FEAT-21'] }), workItemOf('FEAT-21')],
+      relations: [{ source: 'FEAT-20', relation: 'depends-on', target: 'FEAT-21', targetKnown: true }],
+    }
+    for (const fields of [relations, { ...relations, unavailable: [{ section: 'followUps', reason: 'no-reference-branch' }] }]) {
+      for (const problems of [EVERY_FAMILY, problemsOf()]) {
+        const order = headings(pageOf(problems, fields)).map((heading) => (heading.startsWith('Suites ouvertes') ? 'Suites ouvertes' : heading))
+        const ready = order.indexOf('Prêts et bloqués')
+        assert.ok(ready >= 0, order.join(' | '))
+        assert.deepEqual(order.slice(ready), ['Prêts et bloqués', 'Suites ouvertes', TITLE, 'Relations'], order.join(' | '))
+      }
+    }
+  })
+
+  it('une sous-section par famille présente ; une famille vide est omise [FEAT-89 AC-21, AC-2]', () => {
+    const every = subheadings(sectionOf(EVERY_FAMILY))
+    for (const family of [/doublons/i, /arrêt/i, /débrayages/i]) {
+      assert.equal(every.filter((heading) => family.test(heading)).length, 1, `sous-section ${family} : ${every.join(' | ')}`)
+    }
+    const duplicatesOnly = subheadings(sectionOf(problemsOf({ duplicates: DUPLICATES })))
+    assert.equal(duplicatesOnly.length, 1, duplicatesOnly.join(' | '))
+    assert.match(duplicatesOnly[0], /doublons/i)
+    const bypassesOnly = subheadings(sectionOf(problemsOf({ bypasses: BYPASSES })))
+    assert.equal(bypassesOnly.length, 1, bypassesOnly.join(' | '))
+    assert.match(bypassesOnly[0], /débrayages/i)
+  })
+
+  it('les doublons avec leurs éléments : identifiants, dossiers, branches ou arbre courant, numéro partagé [FEAT-89 AC-21]', () => {
+    const text = sectionText(problemsOf({ duplicates: DUPLICATES }))
+    assertShows(text, ['FEAT-30', 'docs/work-items/FEAT-30-a', 'docs/work-items/FEAT-30-b', 'arbre courant', 'feat/FEAT-30-a'], 'même arbre')
+    assertShows(text, ['80', 'FEAT-80', 'docs/work-items/FEAT-80-x', 'TEC-80', 'docs/work-items/TEC-80-y', 'tec/TEC-80-y'], 'numéro')
+    assertShows(text, ['FIX-42', 'fix/FIX-42-old', 'fix/FIX-42-new'], 'branche')
+  })
+
+  it('les débrayages avec leur worktree (chemin du modèle), branche, raison, date, chantiers ou « sans chantier », branche extraite ou « détachée », « oublié » et « illisible » [FEAT-89 AC-21]', () => {
+    const items = sectionOf(problemsOf({ bypasses: BYPASSES })).match(/<li\b[\s\S]*?<\/li>/gi) ?? []
+    const itemOf = (worktree) => {
+      const found = items.map(visibleText).filter((item) => item.includes(worktree))
+      assert.equal(found.length, 1, `un élément attendu pour ${worktree} : ${found.join(' | ')}`)
+      return found[0]
+    }
+    const active = itemOf('feat/FEAT-50-x')
+    assertShows(active, ['réparation urgente', '2026-12-01', 'FEAT-50'], 'débrayage actif')
+    assert.doesNotMatch(active, /oublié|extraite|détachée/i)
+    const orphan = itemOf('../wt-orphan')
+    assertShows(orphan, ['feat/gone', 'essai', '2026-11-02', 'sans chantier', 'détachée', 'branche introuvable'], 'débrayage oublié, HEAD détaché')
+    assert.match(orphan, /oublié/i)
+    const closed = itemOf('../wt-closed')
+    assertShows(closed, ['fix/FIX-51-z', 'hotfix', 'FIX-51', 'FEAT-52', 'main', 'chantier clos'], 'débrayage oublié, autre branche extraite')
+    assert.match(closed, /oublié/i)
+    assert.match(itemOf('../wt-broken'), /illisible/i)
+  })
+
+  it('un worktree est désigné par son chemin du modèle, jamais rendu absolu par la page [FEAT-89 AC-21]', () => {
+    const text = sectionText(problemsOf({ bypasses: BYPASSES }))
+    assert.ok(text.includes('../wt-closed'), text)
+    assert.doesNotMatch(text, /(^|\s)\/[^\s]*wt-closed|[A-Za-z]:[\\/][^\s]*wt-closed/, 'chemin absolu dans la page')
+  })
+})
+
+describe('section « Incohérences » of the page: stale work items', () => {
+  it('sans JavaScript, chaque chantier commencé daté avec la date de son dernier commit et le seuil, et les branches introuvables [FEAT-89 AC-13]', () => {
+    const section = sectionOf(problemsOf({ stale: STALE }))
+    const text = visibleText(section)
+    assertShows(text, ['FEAT-40', '2026-11-20', 'FEAT-41', '2026-12-05'], 'chantiers datés, à l’arrêt ou non à la génération')
+    assert.match(text, /\b14 jours\b/, 'seuil absent')
+    assertShows(text, ['FEAT-42', 'branche introuvable'], 'branche introuvable')
+    assert.match(visibleText(sectionOf(problemsOf({ stale: STALE, staleDays: 21 }))), /\b21 jours\b/, 'seuil du modèle non repris')
+  })
+
+  it('la page embarque le module overview-script sans import, dans un seul script exécutable, présent même sans incohérence [FEAT-89 AC-13]', () => {
+    for (const problems of [problemsOf({ stale: STALE }), problemsOf()]) {
+      const scripts = pageScripts(pageOf(problems))
+      assert.equal(scripts.length, 1, `un seul script exécutable attendu, ${scripts.length} trouvé(s)`)
+      const [code] = scripts
+      for (const [name, fn] of Object.entries(script)) {
+        assert.ok(code.includes(String(fn)), `${name} n’est pas embarquée telle qu’écrite dans overview-script.mjs`)
+      }
+      assert.doesNotMatch(code, /^\s*(import|export)\b|\bimport\s*\(/m, 'import ou export dans le script de la page')
+      assert.doesNotThrow(() => new Function(code), 'script de la page invalide')
+    }
+  })
+
+  it('le script de la page ne porte aucune donnée du modèle et n’écrit jamais de HTML ni ne lit le réseau [FEAT-89 AC-13, AC-21]', () => {
+    const [code] = pageScripts(pageOf(EVERY_FAMILY))
+    assert.ok(code, 'aucun script exécutable dans la page')
+    for (const datum of ['FEAT-40', 'FEAT-30', 'réparation urgente', '2026-11-20']) {
+      assert.ok(!code.includes(datum), `donnée du modèle « ${datum} » dans le script`)
+    }
+    assert.doesNotMatch(code, /innerHTML|outerHTML|insertAdjacentHTML|document\.write|\beval\s*\(|\bfetch\s*\(|XMLHttpRequest|WebSocket/, 'écriture de HTML ou accès réseau dans le script')
+  })
+})
+
+describe('section « Incohérences » of the page: nothing to report, warnings', () => {
+  it('sans incohérence, la section le dit, sans sous-section [FEAT-89 AC-2]', () => {
+    const section = sectionOf(problemsOf())
+    assert.match(visibleText(section), /aucune incohérence/i)
+    assert.deepEqual(subheadings(section), [])
+    assert.doesNotMatch(visibleText(sectionOf(EVERY_FAMILY)), /aucune incohérence/i)
+  })
+
+  it('les avertissements de la section, en phrase de la CLI : staleDays "14" entre guillemets, à côté de « aucune incohérence » [FEAT-89 AC-2]', () => {
+    const warning = { code: 'invalid-stale-days', value: '14' }
+    const text = sectionText(problemsOf({ warnings: [warning] }))
+    assert.ok(text.includes(problemsWarningMessage(warning)), text)
+    assert.ok(text.includes('staleDays "14"'), text)
+    assert.doesNotMatch(text, /invalid-stale-days/)
+    assert.match(text, /aucune incohérence/i)
+    assert.ok(sectionText(problemsOf({ warnings: [{ code: 'invalid-stale-days', value: 0 }], duplicates: DUPLICATES })).includes('staleDays 0'))
+  })
+
+  it('un code d’avertissement inconnu, même nom de propriété d’objet, est montré tel qu’écrit [FEAT-89 AC-2]', () => {
+    const text = sectionText(problemsOf({ warnings: [{ code: 'toString' }, { code: 'future-code' }] }))
+    assert.doesNotMatch(text, /native code|\[object |function /)
+    assertShows(text, ['toString', 'future-code'], 'codes inconnus')
+  })
+})

@@ -262,12 +262,11 @@ describe('page of the overview: header, unavailable sections, embedded model', (
     assert.doesNotMatch(available, /non disponible/)
   })
 
-  it('ni script exécutable ni ressource externe, modèle embarqué relu à l’identique par JSON.parse [FEAT-87 AC-5]', () => {
+  it('au plus un script exécutable (celui de la page), sans ressource externe, modèle embarqué relu à l’identique par JSON.parse [FEAT-87 AC-5]', () => {
     const html = renderOverviewPage(MIXED)
     assert.match(html, /^<!DOCTYPE html>/i)
-    for (const tag of html.match(/<script\b[^>]*>/gi) ?? []) {
-      assert.match(tag, /\btype=["']?application\/json["']?/, `script exécutable : ${tag}`)
-    }
+    const executable = (html.match(/<script\b[^>]*>/gi) ?? []).filter((tag) => !/\btype=["']?application\/json["']?/.test(tag))
+    assert.ok(executable.length <= 1, `plus d’un script exécutable : ${executable.join(' ')}`)
     assert.doesNotMatch(html, /\bsrc\s*=/i, 'ressource chargée par src')
     for (const href of html.match(/\bhref\s*=\s*["']?[^"'\s>]*/gi) ?? []) {
       assert.match(href, /href\s*=\s*["']?#/i, `lien vers une ressource externe : ${href}`)
@@ -333,5 +332,20 @@ describe('ordre des sections de la page', () => {
     const headings = [...html.matchAll(/<h2\b[^>]*>([\s\S]*?)<\/h2>/gi)].map((match) => visibleText(match[1]))
     const expected = [TEXTS.sections.workItems, TEXTS.sections.ready, TEXTS.sections.relations]
     assert.deepEqual(headings.filter((heading) => expected.includes(heading)), expected)
+  })
+})
+
+describe('valeur d’un avertissement de la section des prêts', () => {
+  it('une valeur de réglage écrite comme la CLI : chaîne entre guillemets, nombre et liste en JSON (wipLimit "14") [FEAT-89 AC-12]', () => {
+    const warningsText = (warnings) => visibleText(sectionTitled(renderOverviewPage(modelOf({ ready: { ...FILLED_READY, warnings } })), TEXTS.sections.ready))
+    const text = warningsText([
+      { code: 'invalid-wip-limit', value: '14' },
+      { code: 'invalid-epic-priority', value: 'EPIC-1' },
+    ])
+    assert.ok(text.includes('wipLimit "14" ignoré'), text)
+    assert.ok(text.includes('epicPriority "EPIC-1" ignoré'), text)
+    const others = warningsText([{ code: 'invalid-wip-limit', value: 0 }, { code: 'invalid-epic-priority', value: ['EPIC-1', 2] }])
+    assert.ok(others.includes('wipLimit 0 ignoré'), others)
+    assert.ok(others.includes('epicPriority ["EPIC-1",2] ignoré'), others)
   })
 })
