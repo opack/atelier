@@ -50,8 +50,7 @@ export function contentDeliveries(projectRoot, reference, branches, cache = new 
   const newRefs = [...new Set(judged.map(refOf).filter((ref) => !cache.has(ref)))]
   const commitsAsked = [...new Set(judged.map(({ commit }) => commit))]
   const revisions = gitRaw(projectRoot, ['rev-parse', ...newRefs.map((ref) => `${reference}...${ref}`), ...commitsAsked.map((commit) => `${commit}^{commit}`)])
-  const { bases } = parseMergeBases(revisions, newRefs.length)
-  const fullHashes = revisions.split('\n').filter(Boolean).slice(-commitsAsked.length)
+  const { bases, commits: fullHashes } = parseMergeBases(revisions, newRefs.length)
   newRefs.forEach((ref, index) => {
     if (!bases[index]) {
       cache.set(ref, { base: null, paths: null })

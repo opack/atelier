@@ -81,12 +81,13 @@ export function findMergeCommits({ commits, ids, doneBlobs, shallow, workItemsDi
 
 // Merge bases printed by `git rev-parse <a>...<b> … <c>^{commit} …`: for each of the `count` pairs, its
 // two tips then one `^<base>` line per merge base (none when the histories share no commit), then the
-// `count` full hashes of the commits. `bases` is the first base of each pair, null when there is none;
-// `commits` the full hashes.
+// full hashes of the commits (their number is independent of `count`). `bases` is the first base of each
+// pair, null when there is none; `commits` the lines that follow the `count` pairs, the full hashes.
 export function parseMergeBases(output, count) {
   const bases = []
   const lines = output.split('\n').filter(Boolean)
-  for (let index = 0; bases.length < count && index < lines.length;) {
+  let index = 0
+  while (bases.length < count && index < lines.length) {
     index += 2
     const found = []
     for (; index < lines.length && lines[index].startsWith('^'); index += 1) {
@@ -94,7 +95,7 @@ export function parseMergeBases(output, count) {
     }
     bases.push(found[0] ?? null)
   }
-  return { bases, commits: lines.slice(-count) }
+  return { bases, commits: lines.slice(index) }
 }
 
 // Paths of the commits of a branch, computed once: `touched` (both paths of a renaming count; sorted,
