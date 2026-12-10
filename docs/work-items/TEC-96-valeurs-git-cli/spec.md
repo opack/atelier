@@ -2,7 +2,7 @@
 id: TEC-96
 type: TEC
 title: Valeurs git des skills et du reviewer rendues par la CLI
-status: signed
+status: done
 tdd: yes             # yes | no : décision humaine, obligatoire avant signature
 branch: tec/TEC-96-valeurs-git-cli
 created_at: 2026-12-07
@@ -18,6 +18,7 @@ slice: chantier
 slice_base: 32d98ae81448464705357110b57e7decb9b038e3
 last_slice: 6
 reviewed_commit: d01d79ae8379cdcb3cd831d7b009242c3b8af5ee
+done_at: 2026-12-10
 ---
 
 # TEC-96 Valeurs git des skills et du reviewer rendues par la CLI
