@@ -12,7 +12,7 @@ signed_at: 2026-12-09
 rel_parent: EPIC-73
 rel_depends_on: FEAT-87, FEAT-108
 slice_tdd: yes
-tests_commit: 
+tests_commit: efeb363
 slice: 2
 slice_base: f98579c626cca02465aba57c8bf79bf2da0a80dd
 ---
