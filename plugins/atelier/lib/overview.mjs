@@ -1,9 +1,11 @@
 // Model of the overview (`atelier overview --json`, contract in types/overview.d.ts, ADR 0024): the
-// work items, their relations and the ready section, as data in codes (no displayed text).
+// work items, their relations, the ready section and the open follow-ups (judged in the reference
+// branch), as data in codes (no displayed text).
 // Pure functions: no access to the disk, git or the environment.
 
+import { followUpJson, openFollowUps } from './follow-ups.mjs'
 import { byNumber, listEntry, workItemSteps } from './list.mjs'
-import { CLOSED_STATUSES, followUpReference, knownLinks, parentsOf, projectIndex, statusHere } from './relations.mjs'
+import { CLOSED_STATUSES, followUpCiters, followUpReference, knownLinks, parentsOf, projectIndex, statusHere } from './relations.mjs'
 import { sliceState } from './slices.mjs'
 
 export const SCHEMA_VERSION = 1
@@ -69,10 +71,31 @@ function relationsOf(workItems, index) {
     .map(({ source, relation, target, followUp, targetKnown }) => ({ source, relation, target, ...(followUp && { followUp }), targetKnown }))
 }
 
+// The done work items of the index projected on the reference branch, whose reports the caller reads
+// there: [{ id, directory }], `directory` being the one of their version in that branch. Empty
+// without a reference branch.
+export function followUpReports(index, { referenceBranch, currentBranch }) {
+  if (!referenceBranch) {
+    return []
+  }
+  return [...projectIndex(index, { ref: referenceBranch, currentBranch }).values()]
+    .filter((entry) => statusHere(entry) === 'done')
+    .map(({ id, directory }) => ({ id, directory }))
+}
+
+// Open and in-progress follow-ups, judged in the index projected on the reference branch as
+// `atelier follow-ups` judges them in the current tree. `reports`: id → text of the report.
+function followUpsOf(reference, reports) {
+  const origins = [...reference.values()]
+    .filter((entry) => statusHere(entry) === 'done' && reports.has(entry.id))
+    .map((entry) => ({ id: entry.id, doneAt: String(entry.here.done_at ?? ''), reportText: reports.get(entry.id) }))
+  return openFollowUps(origins, followUpCiters(reference)).map(followUpJson)
+}
+
 // The model: `index` (buildWorkItemIndex), `versions` (shownVersions of it), `ready` (the ready report),
-// `referenceBranch` (null when unknown), `currentBranch`, `mode` and `generatedAt` (ISO 8601) are given
-// by the caller. One line per section.
-export function overviewModel({ index, versions, ready, referenceBranch, currentBranch, mode, generatedAt }) {
+// `referenceBranch` (null when unknown), `currentBranch`, `mode`, `generatedAt` (ISO 8601) and
+// `reports` (id → report text, read in the reference branch) are given by the caller. One line per section.
+export function overviewModel({ index, versions, ready, referenceBranch, currentBranch, mode, generatedAt, reports = new Map() }) {
   const reference = referenceBranch ? projectIndex(index, { ref: referenceBranch, currentBranch }) : null
   const workItems = workItemsOf(versions, index, reference)
   return {
@@ -83,7 +106,8 @@ export function overviewModel({ index, versions, ready, referenceBranch, current
     workItems,
     relations: relationsOf(workItems, index),
     ready,
-    unavailable: [],
+    followUps: reference ? followUpsOf(reference, reports) : [],
+    unavailable: reference ? [] : [{ section: 'followUps', reason: 'no-reference-branch' }],
   }
 }
 

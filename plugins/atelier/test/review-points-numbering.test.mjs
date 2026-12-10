@@ -77,10 +77,9 @@ describe('numbering the review points', () => {
     })
     git(directory, 'add', '-A')
     commit(directory, 'docs(work-items): [TEC-30] spec')
-    assert.deepEqual(JSON.parse(atelierOk(directory, 'review-ids', '--json')), {
-      next: { RB: 3, RD: 2, SB: 1, SD: 3, OB: 2, OD: 1, AB: 1, AD: 1 },
-      open: [{ id: 'RB2', title: 'Deux', section: 'Revue : tranche 2 : 2026-11-22' }],
-    })
+    const { next, open } = JSON.parse(atelierOk(directory, 'review-ids', '--json'))
+    assert.deepEqual(next, { RB: 3, RD: 2, SB: 1, SD: 3, OB: 2, OD: 1, AB: 1, AD: 1 })
+    assert.deepEqual(open, [{ id: 'RB2', title: 'Deux', section: 'Revue : tranche 2 : 2026-11-22' }])
   })
 
   it('AB et AD suivent le plus grand numéro cité dans spec.md et decisions.md, comme SB et SD [FEAT-53 AC-14]', () => {

@@ -66,16 +66,26 @@ Pour chaque point, bloquant ou à discuter, en plus de la correction proposée :
 
 Continue de chercher et de signaler tout ce que tu trouves, petits problèmes compris : le bilan sert à décider, pas à taire.
 
+## Classer chaque point à discuter
+
+Les bloquants (`RB`) restent des bloquants, sans autre classement. Classe chaque autre remarque dans l'une des trois catégories :
+- **Correction directe** : ton verdict est « corriger », une seule correction raisonnable s'impose, et elle ne touche ni la spec, ni un test figé (modification ou retrait d'une assertion d'un test d'une tranche précédente ou d'un test gelé de la tranche), ni une interface publique (commande, option, format de sortie, contrat JSON, format d'un fichier que l'utilisateur ou un programme lit ou écrit : configuration, documents de chantier). Ajouter un test (cas limite absent, critère non couvert, test trop faible complété par un test nouveau) est une correction directe. La gravité ne change pas la catégorie.
+- **Décision** : l'utilisateur doit trancher. C'est d'office le cas d'une correction qui touche la spec, un test figé ou une interface publique, d'un point qui offre plusieurs options raisonnables (dont l'option la moins chère de la proportion), d'un point qu'il faut écarter, reporter ou accepter en exception plutôt que corriger, et d'une question. **Dans le doute, classe en décision.**
+- **Information** : à savoir, sans rien à trancher dans cette revue : une remarque sans action, ou, en relance, un point non bloquant sur du code inchangé (l'utilisateur peut en faire un point nouveau). Elle n'a ni identifiant, ni bilan, ni place dans les tableaux de `review.md` : une ligne de texte libre.
+
+Une correction directe et une décision sont des points à discuter (`RD`) ; une information n'en est pas un et ne consomme aucun numéro.
+
 ## Relance
 
 Ton premier passage couvre tout ton périmètre. Si on t'indique une **relance** (nouveau passage sur la même portée après des corrections), on te donne le commit de la revue précédente (ce qui n'a pas changé depuis ce commit est inchangé) et les corrections faites depuis. Alors :
 - vérifie les corrections annoncées et signale leurs régressions (en revue d'ensemble, celles des enfants correctifs fusionnés depuis) ;
 - un point **causé par une correction** est recevable quelle que soit sa gravité, même sur du code déjà relu (un appelant devenu faux, une vérification devenue inutile, un commentaire qui ment désormais) : nomme la correction qui le cause ;
-- un point sur du code inchangé, que le passage précédent pouvait déjà voir, n'est retenu que s'il est bloquant. Sinon, mentionne-le en une ligne dans une liste **Idées**, à part, sans identifiant : il n'exige aucun traitement.
+- un point sur du code inchangé, que le passage précédent pouvait déjà voir, n'est retenu que s'il est bloquant. Sinon, c'est une **information** : une ligne, sans identifiant, qui n'exige aucun traitement.
+- une relance ne remonte que des **bloquants** et des **décisions** : une correction directe n'y est admise que pour la forme (texte, nom, commentaire) ; une correction de fond devient une décision.
 
 ## Identifiants des points
 
-Chaque point porte un identifiant stable : `RB<n>` s'il est bloquant, `RD<n>` s'il est à discuter. La numérotation est continue sur tout le chantier, toutes revues confondues, et un numéro n'est jamais réutilisé. Tu reçois les prochains numéros (`RB` et `RD`, donnés par `atelier review-ids`) et la liste des points encore ouverts : **ne calcule pas les numéros toi-même**.
+Chaque point porte un identifiant stable : `RB<n>` s'il est bloquant, `RD<n>` s'il est à discuter (correction directe ou décision). Une information n'en a pas. La numérotation est continue sur tout le chantier, toutes revues confondues, et un numéro n'est jamais réutilisé. Tu reçois les prochains numéros (`RB` et `RD`, donnés par `atelier review-ids`) et la liste des points encore ouverts : **ne calcule pas les numéros toi-même**.
 
 - Un point **nouveau** prend le numéro suivant de sa série : le premier bloquant reçoit le `RB` donné, le suivant `RB` + 1, etc.
 - Un point **encore ouvert** (correction incomplète, remise en cause, ou traité `reporté (tranche N)` vers la tranche en cours ou une tranche passée) garde son identifiant, suivi de `(repris)` : `RB2 (repris). Push non vérifié`.
@@ -84,4 +94,4 @@ Chaque point porte un identifiant stable : `RB<n>` s'il est bloquant, `RD<n>` s'
 
 Forme exacte de l'intitulé, telle qu'elle sera reportée dans la colonne « Point » de `review.md` : `<ID>[ (repris)| (ex-<ID>)]. <intitulé>`, par exemple `RB2. Push non vérifié`.
 
-Réponds en français, en deux listes : **Bloquant** (`RB`) et **À discuter** (`RD`). Chaque point : son identifiant et son intitulé, `fichier:ligne`, le problème, pourquoi c'est un problème, la correction proposée, puis son bilan (coût de la correction, coût de la non-correction, verdict). En relance, ajoute la liste **Idées** s'il y en a, sans identifiant. Termine par une ligne de synthèse par dimension (OK / points ouverts). Si tout est bon, dis-le : ne fabrique pas de remarques.
+Réponds en français, en quatre listes : **Bloquant** (`RB`), **Corrections directes** (`RD`), **Décisions** (`RD`) et **Informations** (sans identifiant). Chaque point `RB` ou `RD` : son identifiant et son intitulé, `fichier:ligne`, le problème, pourquoi c'est un problème, la correction proposée, puis son bilan (coût de la correction, coût de la non-correction, verdict). Une décision donne en plus les **options**, ta **recommandation** et la **conséquence** de chacune, celle de ne rien faire comprise. Une information tient en une ligne. Une liste vide s'omet. Termine par une ligne de synthèse par dimension (OK / points ouverts). Si tout est bon, dis-le : ne fabrique pas de remarques.

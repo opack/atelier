@@ -6,7 +6,7 @@ import { commitAll, overviewOf, overviewWorld, run } from './helpers-overview.mj
 // `atelier overview --json`: the model of the overview (FEAT-87 slice 1), computed on a real
 // repository. The keys and the codes are the contract (ADR 0024).
 
-const TOP_LEVEL_KEYS = ['generatedAt', 'mode', 'ready', 'referenceBranch', 'relations', 'schemaVersion', 'unavailable', 'workItems']
+const TOP_LEVEL_KEYS = ['followUps', 'generatedAt', 'mode', 'ready', 'referenceBranch', 'relations', 'schemaVersion', 'unavailable', 'workItems']
 const WORK_ITEM_KEYS = ['awaitingDelivery', 'branch', 'closed', 'createdAt', 'dependsOn', 'id', 'location', 'origin', 'parent', 'replaces', 'slice', 'status', 'step', 'title', 'type']
 
 // `atelier list --all --json`, parsed (exit code 0 checked).
@@ -136,7 +136,7 @@ describe('atelier overview --json', () => {
     }
   })
 
-  it('sans branche de référence : section ready partielle identique à list --ready, referenceBranch null, unavailable vide, message sur la sortie d’erreur [FEAT-87 AC-4]', () => {
+  it('sans branche de référence : section ready partielle identique à list --ready, referenceBranch null, unavailable limité à la section followUps, message sur la sortie d’erreur [FEAT-87 AC-4]', () => {
     const lonely = makeRepository('trunk')
     writeWorkItem(lonely, { id: 'FEAT-3', status: 'draft' })
     commitAll(lonely)
@@ -144,7 +144,7 @@ describe('atelier overview --json', () => {
     assert.equal(listed.status, 0, listed.output)
     const { model: partial, result } = overviewOf(lonely)
     assert.equal(partial.referenceBranch, null)
-    assert.deepEqual(partial.unavailable, [])
+    assert.deepEqual(partial.unavailable, [{ section: 'followUps', reason: 'no-reference-branch' }])
     assert.deepEqual(partial.ready, JSON.parse(listed.stdout))
     assert.ok(partial.ready.warnings.some((warning) => warning.code === 'no-reference-branch'), JSON.stringify(partial.ready.warnings))
     assert.ok(lines(listed.stderr).length > 0, listed.output)
