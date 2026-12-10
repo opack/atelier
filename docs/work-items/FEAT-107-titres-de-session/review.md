@@ -91,3 +91,24 @@ Traitement d'un point, la cellule commence par l'un de ces mots-clés : corrigé
 | Aucun | | |
 
 - Bilan de la revue : RD6 réglé, tests title* verts, gel respecté ; RD5 reste reporté en tranche 4.
+
+## Revue 1 : tranche 4 : 2026-12-10
+- Commit revu : cb3080b
+- Base : 4ae359b
+
+### Bloquant
+| Point | Fichier | Traitement |
+|---|---|---|
+| Aucun | | |
+
+### À discuter
+| Point | Fichier | Traitement |
+|---|---|---|
+| RD7. Titre rendu vide testé en double dans la CLI, qui empêche d'effacer `warned` (OD21 non appliqué quand le format corrigé rend un titre vide) | `plugins/atelier/lib/cli/title-hook.mjs:60` | corrigé (c8f6e44) : ligne retirée, la décision revient à `titleHookAnswer` ; test ajouté (addc2a5) au niveau du hook (accord de Didier) |
+| RD8. AC-14 et le §4 disent « une seule fois par session », le code prévient une fois par épisode d'erreur (OD21) | `docs/work-items/FEAT-107-titres-de-session/spec.md:131` | spec amendée (4070634) : « une seule fois par épisode d'erreur » (accord de Didier) |
+
+- Informations :
+  - RD5 réglé : la décision du hook vit dans `titleHookAnswer` (ADR 0026) ; seule la remise à zéro d'un état illisible reste dans la CLI (entrée / sortie).
+  - Commentaire d'en-tête de `test/title-hook.test.mjs` (« outside a Project session ») périmé : à reprendre à une prochaine réouverture.
+  - Double `import` du même module dans `test/title.test.mjs:3-4`, sans effet.
+  - Le hook refait le calcul git à chaque prompt d'une session déjà avertie : rejoint l'idée gardée pour la mesure de la tranche 6.
