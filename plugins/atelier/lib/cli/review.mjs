@@ -23,7 +23,7 @@ import {
 import { requireActiveWorkItem } from './identifiers.mjs'
 import { workItemIndex, needsIndex } from './relations.mjs'
 import { integrationBranchOf, integrationRefsOf, withoutSpikeRevertedFiles } from './integration.mjs'
-import { codeFilesSince, sliceDeliveredFiles } from './slices.mjs'
+import { codeFilesSince, sliceDeliveredFiles, sliceIsDeclaredNoCode } from './slices.mjs'
 import { updateSpec } from './spec.mjs'
 import { testFilesChangedSince } from './tdd.mjs'
 
@@ -119,6 +119,7 @@ export function commandSetReviewed() {
     sliceBaseIsAncestor,
     sliceDeliveredFiles: deliveredFiles,
     testDriven,
+    declaredNoCode: sliceIsDeclaredNoCode(config, workItem),
     uncommittedCode: reviewCodeFiles(uncommitted, config),
     specUncommitted: uncommittedFiles(atelierRoot).some((file) => samePath(config, file, specPath)),
     changedTests: testDrivenPhase(workItem) === 'implementing'

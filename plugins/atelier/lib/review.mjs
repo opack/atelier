@@ -6,6 +6,7 @@ import { buildCommitSubject } from './conventions.mjs'
 import { parseReviewPoints, reviewPointProblems } from './review-points.mjs'
 import { planSlices, sliceState } from './slices.mjs'
 import { declaredSliceTdd, testDrivenPhase } from './tdd.mjs'
+import { VOCABULARY } from './vocabulary.mjs'
 
 // ---------- Review ----------
 
@@ -61,7 +62,7 @@ export function reviewState(facts) {
 // `sliceDeliveredFiles` are the files delivered since the start of the current slice (see
 // deliveredFiles), or null when the review is not that of a slice of a work item with several
 // slices; `testDriven` tells whether the slice is in TDD (its tests do not count as delivered).
-export function setReviewedRefusal({ workItem, uncommittedCode, specUncommitted, changedTests, sliceBaseIsAncestor = null, sliceDeliveredFiles = null, testDriven = false }) {
+export function setReviewedRefusal({ workItem, uncommittedCode, specUncommitted, changedTests, sliceBaseIsAncestor = null, sliceDeliveredFiles = null, testDriven = false, declaredNoCode = false }) {
   if (specStatus(workItem?.spec) !== 'signed') {
     return `la spec de ${workItem?.id ?? 'ce chantier'} n’est pas signée.`
   }
@@ -83,6 +84,9 @@ export function setReviewedRefusal({ workItem, uncommittedCode, specUncommitted,
   }
   if (sliceDeliveredFiles && !sliceDeliveredFiles.length) {
     const tests = testDriven ? ' Les tests ne comptent pas.' : ''
+    if (declaredNoCode) {
+      return `tranche vide : la tranche est déclarée « ${VOCABULARY.plan.noCode} », mais aucun document du dossier du chantier (hors ${FIXED_NAMES.spec} et ${FIXED_NAMES.review}) n’a été commité depuis le début de la tranche dans un commit qui ne touche ni l’un ni l’autre. Commite le livrable de la tranche avant de la faire valider.`
+    }
     return `tranche vide : rien n’a été commité hors du dossier du chantier depuis le début de la tranche.${tests} Implémente-la (/atelier:build) avant de la faire valider.`
   }
   const pointProblems = reviewPointProblems(parseReviewPoints(workItem.reviewText))

@@ -82,6 +82,7 @@ export const VOCABULARY = deepFreeze({
     tdd: 'TDD',
     yes: 'oui',
     no: 'non',
+    noCode: 'sans livrable de code',
   },
   review: {
     tables: {

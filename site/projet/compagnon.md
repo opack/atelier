@@ -120,5 +120,6 @@ Un EPIC sans branche d’intégration se clôt sans branche ni PR dans le projet
 - **Un EPIC à branche d’intégration.** Sa branche `epic/<ID>-<slug>` est nommée par atelier et laisserait l’identifiant chez le client ; rien ne la refuse. Traitez le suivi (nommer la branche selon `branchFormat`, la retrouver par le `branch:` de l’EPIC) avant d’ouvrir un tel EPIC chez un client. Un EPIC sans branche d’intégration fonctionne.
 - **Azure DevOps et Bitbucket Server.** Leurs adresses https et ssh ne se rapprochent pas (le chemin n’est pas le même) : enregistrez les deux, par alias.
 - **Plusieurs machines.** Le compagnon n’est jamais tiré : deux copies divergeraient.
+- **Tranche « sans livrable de code ».** Dans un compagnon, cette déclaration du plan est ignorée : les documents du chantier vivent dans le compagnon, `atelier set-reviewed` refuse comme « tranche vide » toute tranche sans commit de code dans le projet.
 - **Pas de passage d’un mode à l’autre**, ni de plusieurs projets dans un même compagnon.
 - **Une `core.sshCommand` qui n’est pas OpenSSH** (`plink`) fait échouer le push du compagnon : avertissement, le commit reste local.

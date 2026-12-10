@@ -3,10 +3,10 @@
 import { readFileSync, statSync } from 'node:fs'
 import { join, resolve } from 'node:path'
 import { codeLogArguments, toProjectRelativePath, FIXED_NAMES } from '../common.mjs'
-import { checkPlanValues, deliveredFiles, planProblems, sliceState } from '../slices.mjs'
+import { checkPlanValues, deliveredFiles, planProblems, sliceDeclaredNoCode, sliceDocumentFiles, sliceState } from '../slices.mjs'
 import { declaredSliceTdd } from '../tdd.mjs'
 import { VOCABULARY } from '../vocabulary.mjs'
-import { findProjectRoot, git, gitObjectExists, gitPaths, isAncestor, requireConfig } from './common.mjs'
+import { findProjectRoot, git, gitObjectExists, gitPaths, gitRaw, isAncestor, requireConfig } from './common.mjs'
 import { defaultBaseRef, defaultBranchName, requireActiveWorkItem } from './identifiers.mjs'
 import { baseRefOf, integrationBranchOf, integrationRefsOf } from './integration.mjs'
 import { updateSpec } from './spec.mjs'
@@ -59,8 +59,39 @@ export function sliceDeliveredFiles(projectRoot, config, workItem, sliceBase, te
   const base = sliceBase ?? (baseRef ? git(projectRoot, ['merge-base', baseRef, 'HEAD']) : null)
   if (!base) return null
   const workItemFolder = toProjectRelativePath(projectRoot, workItem.directory)
-  const files = codeFilesSince(projectRoot, base, null, integrationRefsOf(integration))
-  return deliveredFiles(files, { workItemFolder, testDriven, config })
+  const baseRefs = integrationRefsOf(integration)
+  if (!sliceIsDeclaredNoCode(config, workItem)) {
+    return deliveredFiles(codeFilesSince(projectRoot, base, null, baseRefs), { workItemFolder, testDriven, config })
+  }
+  const commits = codeCommitsSince(projectRoot, base, baseRefs)
+  const delivered = deliveredFiles(commits.flat(), { workItemFolder, testDriven, config })
+  return [...new Set([...delivered, ...sliceDocumentFiles(commits, { workItemFolder, config })])]
+}
+
+// Same log as codeFilesSince (without fallback), its files grouped by commit: one list per commit.
+// Each commit starts with the byte 0x01 (`%x01`), never part of a path.
+const COMMIT_MARK = '\x01'
+
+function codeCommitsSince(projectRoot, from, baseRefs) {
+  const logArguments = codeLogArguments({ from, excludedRefs: refsToExclude(projectRoot, from, baseRefs) })
+    .map((argument) => (argument === '--format=' ? '--format=%x01' : argument))
+  const commits = []
+  for (const token of gitRaw(projectRoot, logArguments).split('\0')) {
+    const path = token.replace(/^\n+/, '')
+    if (path === COMMIT_MARK) {
+      commits.push([])
+    } else if (path && commits.length) {
+      commits.at(-1).push(path)
+    }
+  }
+  return commits
+}
+
+// Whether the current slice is declared without code deliverable in the plan of the working copy.
+// Ignored in a companion, where the work item's folder is not in the code repository.
+export function sliceIsDeclaredNoCode(config, workItem) {
+  const { model, slice } = sliceState(workItem)
+  return config.mode !== 'companion' && model === 'sliced' && slice !== 'chantier' && sliceDeclaredNoCode(workItem.plan, slice)
 }
 
 // ---------- check-plan ----------

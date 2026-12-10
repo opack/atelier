@@ -1,7 +1,7 @@
 // Slices of a work item: their count in the plan and the slice in progress.
 // Pure functions: no access to the disk, git or the environment.
 
-import { escapeRegExp, matchesAny } from './common.mjs'
+import { escapeRegExp, FIXED_NAMES, matchesAny } from './common.mjs'
 import { criterionIds, listedCriteria } from './criteria.mjs'
 import { ENTRY_START, parseAmendments } from './spec.mjs'
 import { VOCABULARY } from './vocabulary.mjs'
@@ -38,6 +38,34 @@ export function planSlices(planText) {
     }
   }
   return slices
+}
+
+// Whether the entry of slice `number` ends with the segment « — sans livrable de code » (« – »
+// accepted, case ignored): the slice delivers documents of the work item's folder only. Words in
+// the title do not count, the segment must close the line.
+const NO_CODE_SEGMENT = new RegExp(`\\s[—–]\\s+${escapeRegExp(VOCABULARY.plan.noCode).replace(/ +/g, '\\s+')}\\s*$`, 'i')
+
+export function sliceDeclaredNoCode(planText, number) {
+  const lines = (planText ?? '').replace(/\r\n/g, '\n').replace(/<!--[\s\S]*?-->/g, '').split('\n')
+  const start = lines.findIndex((line) => SLICES_HEADING.test(line))
+  if (start < 0) {
+    return false
+  }
+  for (const line of lines.slice(start + 1)) {
+    if (/^#{1,2}\s/.test(line)) {
+      break
+    }
+    const match = /^(\d+)\.\s(.*)$/.exec(line)
+    if (match && Number(match[1]) === number && NO_CODE_SEGMENT.test(` ${match[2]}`)) {
+      return true
+    }
+  }
+  return false
+}
+
+// Slice numbers declared without code deliverable, in plan order.
+export function noCodeSlices(planText) {
+  return planSlices(planText).filter((slice) => sliceDeclaredNoCode(planText, slice.number)).map((slice) => slice.number)
 }
 
 // Criteria and TDD of one slice entry, read from its « — » (or « – ») separated segments:
@@ -80,12 +108,16 @@ export function planProblems(workItem) {
   if (missing.length) {
     problems.push(`Numérotation des tranches trouée : ${missing.map((number) => `tranche ${number}`).join(', ')} absente(s) du plan.`)
   }
+  const noCode = noCodeSlices(workItem?.plan)
   const seen = new Set()
   for (const { number, criteria, tdd } of slices) {
     if (seen.has(number)) {
       problems.push(`Tranche ${number} : numéro en double dans le plan.`)
     }
     seen.add(number)
+    if (tdd === 'yes' && noCode.includes(number)) {
+      problems.push(`Tranche ${number} : « ${VOCABULARY.plan.tdd} : ${VOCABULARY.plan.yes} » incompatible avec « ${VOCABULARY.plan.noCode} » ; une tranche sans code se déclare « ${VOCABULARY.plan.tdd} : ${VOCABULARY.plan.no} ».`)
+    }
     if (tdd === null) {
       problems.push(`Tranche ${number} : TDD non déclaré (« ${VOCABULARY.plan.tdd} : ${VOCABULARY.plan.yes} » ou « ${VOCABULARY.plan.tdd} : ${VOCABULARY.plan.no} »).`)
     } else if (tdd === 'yes' && !criteria.length) {
@@ -177,4 +209,21 @@ export function deliveredFiles(files, { workItemFolder, testDriven, config }) {
     !matchesAny(file, excluded, config.ignoreCase)
     && !(testDriven && matchesAny(file, config.testPaths, config.ignoreCase))
   )))]
+}
+
+// Files of the work item's own folder (`workItemFolder`) that a slice declared without code
+// deliverable delivers, from `commits` (one list of files per commit): all of them except spec.md,
+// review.md and `.atelier/**`, taken only from commits that touch neither spec.md nor review.md (the
+// review commit of the previous slice, made after the start of the slice, does not count).
+export function sliceDocumentFiles(commits, { workItemFolder, config }) {
+  if (workItemFolder === null) {
+    return []
+  }
+  const own = [`${workItemFolder}/**`]
+  const reviewDocuments = [`${workItemFolder}/${FIXED_NAMES.spec}`, `${workItemFolder}/${FIXED_NAMES.review}`]
+  const excluded = [...reviewDocuments, '.atelier/**']
+  const files = commits
+    .filter((files) => !files.some((file) => matchesAny(file, reviewDocuments, config.ignoreCase)))
+    .flat()
+  return [...new Set(files.filter((file) => matchesAny(file, own, config.ignoreCase) && !matchesAny(file, excluded, config.ignoreCase)))]
 }
