@@ -46,3 +46,10 @@ Une décision qui s'impose aux chantiers suivants (portée projet) devient un AD
 - Contexte : une section « chantier » existe dès la première revue du chantier ; du code commité ensuite se réenregistrerait sans nouveau passage du reviewer.
 - Écarté : documenter la limite, parce que la rigueur est le but du chantier et que la correction coûte une vingtaine de lignes.
 - Conséquence : `set-reviewed` exige une section dont le commit revu est postérieur au `reviewed_commit` déjà enregistré (AC-22) ; `reopen-tests` efface aussi la trace du surapprentissage (SD11) ; les titres sans portée des chantiers en cours se renomment à la main (SD10).
+
+## 2026-12-10 : choix du plan (proposition du planner, validée par Didier)
+- Contexte : questions laissées au plan et manques relevés par le planner.
+- Commande `atelier record-review <relecteur> [--adr NNNN]`, quatre champs d'en-tête (`spec_reviewed_at`, `tests_reviewed_at`, `overfit_checked_at`, `adrs_reviewed`). Écarté : un champ composé unique, plus lourd à protéger et à effacer.
+- Titres de `review.md` lus avec tolérance : `Revue[ N] : <portée>[ : <date>]`. Écarté : une forme stricte, qui casserait des tests existants sans gain.
+- `adr accept --check` n'exige pas la trace (la skill le lance avant la relecture) ; seule l'acceptation réelle l'exige.
+- Tranche 2 (migration des tests existants) et tranche 10 (skills, site, version) en « TDD : non ».
