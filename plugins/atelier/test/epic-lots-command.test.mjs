@@ -249,7 +249,7 @@ describe('atelier epic-lot and the other branches', () => {
 describe('atelier epic-lot listing', () => {
   // EPIC-41 planned on main: lot 2 holds the abandoned FEAT-12, that FEAT-15 replaces (declared on
   // its branch only); lot 4 has a long text. On other branches: FEAT-30, a child absent from the
-  // plan (« en cours ailleurs »), TEC-31, a child already cited by lot 3, FEAT-32, child of another
+  // plan (« absent du plan, connu sur »), TEC-31, a child already cited by lot 3, FEAT-32, child of another
   // EPIC. FEAT-20 is a child of the current tree absent from the plan: it is not « ailleurs ».
   const longText = 'Retirer les tests de chantier restants et vérifier que la suite reste verte partout'
   const plan = epicPlan([row(1, 'TEC-80'), row(2, 'TEC-81, FEAT-12'), row(3, 'TEC-31'), row(4, '', longText)])
@@ -284,7 +284,7 @@ describe('atelier epic-lot listing', () => {
     return JSON.parse(result.output)
   }
 
-  it('--json rend les lots (ordre, 60 premiers caractères du texte suivis de « … » s’il est plus long, chantiers), le lot d’un chantier remplacé et les enfants en cours ailleurs [FEAT-108 AC-3]', () => {
+  it('--json rend les lots (ordre, 60 premiers caractères du texte suivis de « … » s’il est plus long, chantiers), le lot d’un chantier remplacé et les enfants absents du plan, connus sur d’autres branches [FEAT-108 AC-3]', () => {
     assert.deepEqual(listedJson('FEAT-15'), {
       epic: 'EPIC-41',
       workItem: 'FEAT-15',
