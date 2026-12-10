@@ -78,3 +78,10 @@ Une décision qui s'impose aux chantiers suivants (portée projet) devient un AD
 - RD5, RD6 : fixtures de prochaine étape (tranche 9) et cas « propre » du test pur de `setReviewedRefusal` (tranches 5 et 6) migrés à leur tour : trace de surapprentissage et section de revue « chantier » ajoutées, assertions inchangées.
 - RD7 : la trace `tests_reviewed_at` retirée de la fixture de tranche sans TDD (état impossible). Conséquence pour la tranche 4 : dans `freeze-tests`, le refus « tranche sans TDD » passe avant la garde de la trace de relecture des tests.
 - RD8 : le parcours compagnon (`companion-flow`, étape `review 2`) reste tel quel ; la tranche 4 rouvrira ce test pour y ajouter le `commit-docs` de la trace, une fois que `set-reviewed` l'efface.
+
+## 2026-12-10 : tranche 3, choix d'implémentation (implementer)
+- Contexte : build de la tranche 3 (`sign` exige la trace `spec_reviewed_at`).
+- Fonction pure `signTraceRefusal` dans `lib/review-traces.mjs`, appelée par `commandSign`. Écarté : `lib/spec.mjs`, parce que la règle porte sur les traces de relecture.
+- La trace est vérifiée après le refus « déjà signée » et après les lacunes de contenu : spec-critic ne se demande qu'une fois la spec complète. Écarté : vérifier la trace en premier, qui ferait relire un brouillon encore à retoucher.
+- Seule la présence d'une trace non vide compte : ni date, ni type, ni débrayage.
+- Vérification du surapprentissage : aucun point.
