@@ -209,3 +209,20 @@ Traitement d'un point, la cellule commence par l'un de ces mots-clés : corrigé
 - RD17 et RD18 vérifiés corrigés : 72/72 tests `branches*`, sortie texte inchangée, check-commits vert.
 - Idée non retenue : aucun test ne vérifie la sortie texte `(était <hash>)` de `--delete`.
 - Choix de Didier (2026-12-10) : corriger RD19.
+
+## Revue 4 : tranche 5 : 2026-12-10
+- Commit revu : 086c6d2
+- Base : 42de4cb (slice_base) ; diff propre à la tranche : 4483707..086c6d2
+- Corrections depuis la revue 3 : d4bdb7b, 086c6d2
+
+### Bloquant
+| Point | Fichier | Traitement |
+|---|---|---|
+| Aucun | | |
+
+### À discuter
+| Point | Fichier | Traitement |
+|---|---|---|
+| Aucun | | |
+
+- RD19 vérifié corrigé : sortie texte inchangée, 1582/1582 tests, check-commits vert.
