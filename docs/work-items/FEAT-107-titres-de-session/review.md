@@ -21,3 +21,20 @@ Traitement d'un point, la cellule commence par l'un de ces mots-clés : corrigé
 | RD2. Cas « donnée absente » de l'AC-3 non testé pour `{id}` et `{progress}` | `plugins/atelier/test/title.test.mjs:48-62` | test ajouté (0f6cedb) : `{id}` et `{progress}` dans la table « donnée absente », choix de Didier |
 
 - Bilan de la revue : aucun bloquant ; RD1 et RD2 à corriger (choix de Didier), par réouverture des tests puis correction du code.
+
+## Revue 2 : tranche 1 : 2026-12-10
+- Commit revu : dd93635
+- Base : 802bfb0
+- Corrections depuis la revue 1 : 0f6cedb, 6129a47, 3422aae
+
+### Bloquant
+| Point | Fichier | Traitement |
+|---|---|---|
+| Aucun | | |
+
+### À discuter
+| Point | Fichier | Traitement |
+|---|---|---|
+| Aucun | | |
+
+- Bilan de la revue : RD1 et RD2 réglés, gel respecté, aucun nouveau point.
