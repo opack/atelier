@@ -16,8 +16,8 @@ const summary = (overrides = {}) => ({
   ...overrides,
 })
 
-// The format of Didier, the default value of the option.
-const DIDIER_FORMAT = '{?[E{epic}{? L{lot}}] }{id} {progress} · {title}'
+// The default value of the option.
+const DEFAULT_FORMAT = '{?[E{epic}{? L{lot}}] }{id} {progress} · {title}'
 
 const titleOf = (format, values) => {
   const rendered = renderTitle(format, summary(values))
@@ -163,10 +163,10 @@ describe('progress', () => {
 })
 
 describe('optional groups and spaces', () => {
-  it('le format de Didier rend un lot d’EPIC, un enfant sans lot et un chantier sans EPIC [FEAT-107 AC-5]', () => {
-    assert.equal(titleOf(DIDIER_FORMAT), '[E55 L6] TEC-80 2/4 · Retirer les tests de chantier restants')
-    assert.equal(titleOf(DIDIER_FORMAT, { id: 'FEAT-100', epicId: 'EPIC-73', lot: null, slice: null, sliceCount: null, step: 'spec', title: 'Nettoyer' }), '[E73] FEAT-100 spec · Nettoyer')
-    assert.equal(titleOf(DIDIER_FORMAT, { id: 'FEAT-107', epicId: null, lot: null, slice: null, sliceCount: null, step: 'spec', title: 'Titres' }), 'FEAT-107 spec · Titres')
+  it('le format par défaut rend un lot d’EPIC, un enfant sans lot et un chantier sans EPIC [FEAT-107 AC-5]', () => {
+    assert.equal(titleOf(DEFAULT_FORMAT), '[E55 L6] TEC-80 2/4 · Retirer les tests de chantier restants')
+    assert.equal(titleOf(DEFAULT_FORMAT, { id: 'FEAT-100', epicId: 'EPIC-73', lot: null, slice: null, sliceCount: null, step: 'spec', title: 'Nettoyer' }), '[E73] FEAT-100 spec · Nettoyer')
+    assert.equal(titleOf(DEFAULT_FORMAT, { id: 'FEAT-107', epicId: null, lot: null, slice: null, sliceCount: null, step: 'spec', title: 'Titres' }), 'FEAT-107 spec · Titres')
   })
 
   it('un placeholder vide d’un groupe intérieur ne retire que ce groupe [FEAT-107 AC-5]', () => {

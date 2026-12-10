@@ -13,8 +13,8 @@ import { atelierWithEnv, clientWithDecoys, configDirectory, writeRegistry } from
 
 const OPTION = 'CLAUDE_PLUGIN_OPTION_SESSION_TITLE_FORMAT'
 
-// The format of Didier, the default value of the option.
-const DIDIER_FORMAT = '{?[E{epic}{? L{lot}}] }{id} {progress} · {title}'
+// The default value of the option.
+const DEFAULT_FORMAT = '{?[E{epic}{? L{lot}}] }{id} {progress} · {title}'
 
 // Every placeholder of the table of the spec, each after its name, so that an empty one shows.
 const ALL_PLACEHOLDERS = 'id={id};title={title};type={type};epic={epic};epic_id={epic_id};lot={lot};slice={slice};slices={slices};progress={progress};step={step};branch={branch}'
@@ -111,7 +111,7 @@ describe('format of the title command', () => {
     assert.equal(titleOk(directory, { option: '{id} {step}' }), 'FEAT-20 tests', 'option')
     assert.equal(titleOk(directory, { option: undefined }), '[E5] FEAT-20 2/3 · Essai FEAT-20', 'option absente')
     assert.equal(titleOk(directory, { option: '' }), '[E5] FEAT-20 2/3 · Essai FEAT-20', 'option vide')
-    assert.equal(titleOk(directory, { option: undefined }), titleOk(directory, {}, DIDIER_FORMAT), 'format de Didier')
+    assert.equal(titleOk(directory, { option: undefined }), titleOk(directory, {}, DEFAULT_FORMAT), 'valeur par défaut de l’option')
   })
 
   it('un format en argument l’emporte sur l’option [FEAT-107 AC-7]', () => {
@@ -173,12 +173,12 @@ describe('title without a usable work item', () => {
 })
 
 describe('session_title_format option', () => {
-  it('plugin.json déclare l’option session_title_format, de type string, au format de Didier par défaut, sans liste de valeurs [FEAT-107 AC-17]', () => {
+  it('plugin.json déclare l’option session_title_format, de type string, avec le format par défaut, sans liste de valeurs [FEAT-107 AC-17]', () => {
     const manifest = JSON.parse(readFileSync(fileURLToPath(new URL('../.claude-plugin/plugin.json', import.meta.url)), 'utf8'))
     const option = manifest.userConfig?.session_title_format
     assert.ok(option, 'option absente de userConfig')
     assert.equal(option.type, 'string')
-    assert.equal(option.default, DIDIER_FORMAT)
+    assert.equal(option.default, DEFAULT_FORMAT)
     assert.equal('options' in option, false)
   })
 })
