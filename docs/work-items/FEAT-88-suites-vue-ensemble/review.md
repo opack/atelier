@@ -77,3 +77,20 @@ Idées (sans traitement exigé) : le test OD4 (tag `main` homonyme) est un test 
 - Bilan de la revue : fusion de main 9153deb sans conflit (remerge-diff vide) ; skill et site exacts par rapport au code (`lib/overview.mjs`, `lib/cli/overview.mjs`, `lib/overview-page.mjs`), vouvoiement respecté, version 0.28.0 (FEAT-77 aussi en 0.28.0 : le second fusionné remonte en 0.29.0), mesure de durée consignée dans decisions.md pour le bilan (AC-10).
 
 Idées (sans traitement exigé) : la ligne `atelier overview` de `commandes.md` pourrait nommer la section « Suites ouvertes » et la référence `<ID>/Fn`.
+
+## Revue 2 : tranche 4 : 2026-12-10
+- Commit revu : 31aa2c7
+- Base : eff46f2 (slice_base)
+- Corrections depuis la revue 1 : 331a6ef
+
+### Bloquant
+| Point | Fichier | Traitement |
+|---|---|---|
+| Aucun | | |
+
+### À discuter
+| Point | Fichier | Traitement |
+|---|---|---|
+| Aucun | | |
+
+- Bilan de la revue : correction de RD2 exacte (ordre des sections de la page, même formulation que `site/fondations/chantier.md`), sans effet de bord.
