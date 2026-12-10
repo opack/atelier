@@ -38,7 +38,7 @@ Sans `--status` ni `--all`, seuls les chantiers ouverts sont listés. Exemples :
 
 Une demande qui filtre les prêts ou les bloqués (« les FEAT prêts », « prêts dans EPIC-73 ») : lance `atelier list --ready` sans filtre et dis que prêts et bloqués ne se filtrent pas.
 
-Une demande qu'aucun de ces filtres ne sait traduire (par auteur, par date, par dépendance : « ce qui dépend de TEC-5 »…) : dis ce que `atelier list` ne peut pas filtrer, et ne l'approche pas par un autre filtre. Une demande dont une partie seulement se traduit (« les FIX de Didier ») : ne lance pas la partie traduisible : dis ce qui ne se filtre pas, et propose la commande de la partie filtrable sans la lancer.
+Une demande qu'aucun de ces filtres ne sait traduire (par auteur, par date, par dépendance : « ce qui dépend de TEC-5 »…) : dis ce que `atelier list` ne peut pas filtrer, et ne l'approche pas par un autre filtre. Une demande dont une partie seulement se traduit (« les FIX d'un auteur ») : ne lance pas la partie traduisible : dis ce qui ne se filtre pas, et propose la commande de la partie filtrable sans la lancer.
 
 ## 3. Lancer et présenter
 

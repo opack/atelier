@@ -24,6 +24,7 @@ import { commandSetReviewed } from './cli/review.mjs'
 import { commandCheckPlan } from './cli/slices.mjs'
 import { commandCheckSpec, commandSign } from './cli/spec.mjs'
 import { hookGate } from './cli/stop-hook.mjs'
+import { commandTitle } from './cli/title.mjs'
 import { commandFreezeTests, commandReopenTests, commandSetTdd, commandTestsChanged } from './cli/tdd.mjs'
 import { commandBypass, hookGuard } from './cli/write-guard.mjs'
 
@@ -34,6 +35,7 @@ export const commands = {
   conventions: commandConventions,
   'check-commits': commandCheckCommits,
   status: commandStatus,
+  title: commandTitle,
   use: commandUse,
   list: commandList,
   overview: commandOverview,

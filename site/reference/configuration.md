@@ -227,6 +227,12 @@ Les valeurs recommandées de la version installée sont dans [Les sous-agents](.
 
 Une valeur inconnue est ignorée avec un avertissement : atelier retombe sur la valeur recommandée.
 
+## Titre de session
+
+L’option `session_title_format` est une **option du plugin**, de type chaîne, réglée par `/plugin configure atelier` : elle vaut pour tous vos projets et ne passe pas par `.claude/atelier.json`. Elle contient le modèle du titre du chantier actif, avec des placeholders entre accolades (`{id}`, `{title}`, `{progress}`…) et des groupes optionnels `{?…}`. Sa valeur par défaut est `{?[E{epic}{? L{lot}}] }{id} {progress} · {title}` ; la valeur `off` désactive le titre.
+
+`atelier title` affiche le titre calculé avec ce format, ou avec celui que vous lui passez en argument, qui l’emporte pour un appel. Il n’affiche rien (code de sortie 0) sans chantier actif, et sort en erreur en nommant le problème si le format est invalide. La section complète (placeholders, groupes, exemples) viendra avec le reste de la fonction.
+
 ## Dépôt compagnon
 
 Dans un [dépôt compagnon](../projet/compagnon), `.claude/atelier.json` est celui du compagnon, `workItemsDir` et `adrDir` sont relatifs à sa racine (toujours des chemins relatifs), et `branchFormat` et `commitFormat` y sont écrits explicitement : ils décrivent les conventions du dépôt du client (`null` si le client n’en a pas), pas celles des commits de documents, qui suivent toujours `docs(work-items): [<ID>] <description>`. `sensitivePaths` et `testPaths` s’appliquent aussi aux fichiers du client ; `freePaths` n’y vaut que s’il est déclaré explicitement.

@@ -149,6 +149,17 @@ function renderNodes(nodes, summary) {
   }).join('')
 }
 
+// format → the French message of its first fault, null when the format is valid (same parsing as renderTitle).
+export function formatError(format) {
+  try {
+    parseFormat(String(format ?? ''))
+    return null
+  } catch (error) {
+    if (!(error instanceof FormatError)) throw error
+    return error.message
+  }
+}
+
 // format, summary → { title, error }: title null and a French message when the format is invalid.
 // Contract: summary.step is the word stepWord gives for the work item; a closed one is recognized by it.
 export function renderTitle(format, summary) {
@@ -158,5 +169,27 @@ export function renderTitle(format, summary) {
   } catch (error) {
     if (!(error instanceof FormatError)) throw error
     return { title: null, error: error.message }
+  }
+}
+
+// ---------- Summary ----------
+
+// The EPIC a work item hangs from: its `rel_parent` when that parent is an EPIC, otherwise ''.
+const epicIdOf = (parents) => parents.find((parent) => /^EPIC-/i.test(parent)) ?? ''
+
+// facts: { id, title, type, status, hasPlan, nextCommand, parents, slice, sliceCount, branch } → the summary
+// renderTitle reads. `step` comes from stepWord, as the contract of renderTitle requires. `lot` is empty
+// until the plan of the parent EPIC is read.
+export function titleSummary({ id, title, type, status, hasPlan, nextCommand, parents = [], slice, sliceCount, branch }) {
+  return {
+    id,
+    title,
+    type,
+    epicId: epicIdOf(parents),
+    lot: '',
+    slice,
+    sliceCount,
+    step: stepWord({ status, type, hasPlan, nextCommand }),
+    branch,
   }
 }
