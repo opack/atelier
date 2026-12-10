@@ -13,7 +13,7 @@ rel_parent: EPIC-68
 rel_depends_on: FEAT-74, TEC-95
 rel_origin: FEAT-74/F3
 slice_tdd: 
-tests_commit: 
+tests_commit: 0996a27
 slice: chantier
 slice_base: 85bb4222426c8b628303b120879daa9b025256c0
 last_slice: 5
@@ -111,3 +111,4 @@ Questions si manquant : qui peut lire / écrire quoi, et où l'autorisation est-
 - 2026-12-09 : une spec au niveau valide le garde avec une configuration invalide, et une section illisible comme revue renvoie à l'utilisateur même sans revue reconnue de la portée (Description, AC-1, AC-2), pour suivre l'ADR 0019 et ne pas taire une revue mal titrée : RB1 et RD1 de la revue 1 de la tranche 1 ; le marqueur `Claude` n'est plus pris dans `VOCABULARY` (Description, AC-9), puisque aucun code ne le lit : RD2 de la même revue.
 - 2026-12-10 : le commit sans question de `build` en `light` est refusé quand la tranche est reprise, fait calculé par la CLI (`atelier status --json`, `workItem.resumedSlice`) : une entrée d'amendement, hors regel et hors réouverture marquée `(Claude)`, ajoutée depuis le début de la tranche (`slice_base`, sinon le commit qui a ajouté `plan.md`, sinon la base de la branche), vrai si ce début est illisible ; `atelier reopen-tests --ai` marque une réouverture faite sans accord humain, et le marqueur `Claude` revient dans `VOCABULARY` puisque du code le lit ; `review-ids --json` rend `user` pour une revue enregistrée devenue obsolète (Description, AC-2, AC-6, AC-12) : RB2, RD33 et RD34 de la revue 1 du chantier, pour que la règle de RD22 soit tenue par la CLI (ADR 0026) et qu'une revue obsolète puisse s'enregistrer de nouveau.
 - 2026-12-10 : tests rouverts (gel quitté : 85bb4222426c8b628303b120879daa9b025256c0) : revue 1 du chantier : RB2 et RD34 (resumedSlice de status --json, reopen-tests --ai, AC-12) et RD33 (revue enregistrée obsolète validée par l utilisateur, AC-2 amendé)
+- 2026-12-10 : tests regelés : 0996a27
