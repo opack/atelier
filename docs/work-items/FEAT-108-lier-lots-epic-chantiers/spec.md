@@ -10,8 +10,9 @@ created_at: 2026-12-09
 signed_by: Opack
 signed_at: 2026-12-09
 slice_tdd: yes
-tests_commit: b28bc4b
-slice: 1
+tests_commit: 
+slice: 2
+slice_base: cd5423a11d51171c99486c3b2f729bc0a1488e83
 ---
 
 # FEAT-108 Lier les lots d'un EPIC à leurs chantiers
