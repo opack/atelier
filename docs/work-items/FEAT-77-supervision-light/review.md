@@ -246,3 +246,27 @@ Idée pour la tranche 3 : la skill `review` doit lire `reviewCount: 0` avec `val
   - Les skills `adr` et `spec-critic` gardent leur liste « Idées » (hors périmètre, décision du 2026-12-09).
   - Aucun TODO, code mort ni contournement provisoire.
 - Bilan de la revue : un bloquant et trois décisions tranchées par Didier, corrigés après un amendement de la spec et une réouverture des tests ; deux corrections directes faites sans question. Le vérificateur de surapprentissage des corrections a remonté OD6 à OD9 (voir `decisions.md`), corrigés (OD8, OD9 par choix de Didier, amendement et tests 7999259).
+
+## Revue 2 : chantier : 2026-12-10
+- Commit revu : e572fae
+- Base : 8a037c5
+- Corrections depuis la revue 1 : 96f3d0a (RD31), 9992046 (RD32), 4ca33af (amendement), 0996a27, 56d4c39, 7999259 (tests), 14428bd (RB2, RD33, RD34, OD6, OD8, OD9), d4041aa (site)
+
+### Bloquant
+| Point | Fichier | Traitement |
+|---|---|---|
+| Aucun | | |
+
+### À discuter
+| Point | Fichier | Traitement |
+|---|---|---|
+| RD35. Le site n'expliquait pas la réouverture marquée `(Claude)` (pages tests et supervision) | `site/cycle/tests.md`, `site/fondations/supervision.md` | corrigé (e572fae) |
+| RD36. Revue enregistrée devenue obsolète : `reviewCount` compte les revues d'avant, la raison ne dit pas que le code n'est pas relu | `plugins/atelier/lib/review-points-validation.mjs`, `plugins/atelier/skills/review/SKILL.md` | corrigé (f4af346, tests e9657a8, option a choisie par Didier) |
+
+- Informations :
+  - La lecture d'une réouverture marquée par « tests nouveaux » (`reopeningStartOf`) n'a pas de test dédié ; vérifiée à la main.
+  - AC-12 est placé avant AC-11 dans la spec (ordre de liste seulement).
+  - `commandReopenTests` retire tout mot `--ai` de la raison, où qu'il soit.
+  - `status --json` lance 2 à 3 `git` de plus (`resumedSliceFact`), limité à `--json`.
+  - Une seule entrée décidée par l'utilisateur pendant la portée « chantier » fait valider par lui tous les commits de `build` suivants de cette portée, comme le veut la spec.
+- Bilan de la revue : corrections de la revue 1 vérifiées ; RD35 corrigé sans question (forme), RD36 corrigé sur le choix de Didier. Pas de troisième revue (choix de Didier). Après la revue : fusion de main (FEAT-88, 9a4a574, sans conflit) et version 0.29.0 (632b936).

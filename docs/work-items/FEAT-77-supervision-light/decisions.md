@@ -125,3 +125,9 @@ Une décision qui s'impose aux chantiers suivants (portée projet) devient un AD
 - OD8, option (a) : en compagnon, le début d'une tranche est le commit du compagnon qui a écrit son `slice_base` dans la spec (`git log -S`), puisque `slice_base` est un commit du dépôt de code ; choix de Didier. Écarté : documenter la limite (`light` sans effet en compagnon).
 - OD9, option (a) : sans `slice_base` ni `plan.md`, le début est la création de la spec (toute entrée compte), et non la base de la branche, qui vaut HEAD sur la branche de base ; amendement de la spec ; choix de Didier. Écarté : (b) tranche reprise quand la base vaut HEAD.
 - Commit 14428bd validé par Didier (des décisions lui étaient allées, et `resumedSlice` valait vrai).
+
+## 2026-12-10 : revue 2 du chantier
+- RD35 (Claude) : correction de forme du site (réouverture marquée `(Claude)` sur les pages tests et supervision), e572fae.
+- RD36, option (a) : pour une revue enregistrée devenue obsolète, `validationReason` le dit et cite le commit revu, et la skill `review` relance une revue sur `<reviewed_commit>..HEAD` sans compter les revues d'avant l'enregistrement ; choix de Didier. Écartés : (b) ne compter que les revues postérieures à l'enregistrement (cas particulier de ~20 lignes) ; (c) ne rien faire. Commit validé par Didier (« reprend »).
+- Pas de troisième revue du chantier ; choix de Didier.
+- Version : FEAT-88 a pris 0.28.0 dans main (PR 80) ; main fusionné (9a4a574, sans conflit), passage en 0.29.0 et note « Mise à jour vers 0.29 » (632b936), accord de Didier. FEAT-100 a réservé 0.30.0.

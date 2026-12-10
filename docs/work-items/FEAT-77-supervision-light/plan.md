@@ -13,7 +13,7 @@ Toute la règle de validation tient dans une fonction pure, exposée par `atelie
 - `plugins/atelier/agents/reviewer.md`, `agents/overfit-checker.md` : classement des points à discuter ; en tranche 3, `reviewer.md` reçoit aussi la règle de relance (bloquants et décisions seulement, RD9).
 - `plugins/atelier/skills/review/SKILL.md`, `skills/build/SKILL.md`, `skills/write-tests/SKILL.md` : table appliquée, relances bornées, `plan.md` tenu à jour, sollicitations sous forme de décision.
 - `plugins/atelier/templates/review.md` (informations en texte libre), `templates/decisions.md` (marqueur `(Claude)`).
-- `site/fondations/supervision.md`, `site/cycle/` (revue, implémentation, tests), `site/reference/commandes.md` (`review-ids --json`), `site/reference/configuration.md`, `site/guide/vue-ensemble.md`, `site/agent/responsabilites.md`, `site/projet/installation.md` (note « Mise à jour vers 0.28 »).
+- `site/fondations/supervision.md`, `site/cycle/` (revue, implémentation, tests), `site/reference/commandes.md` (`review-ids --json`), `site/reference/configuration.md`, `site/guide/vue-ensemble.md`, `site/agent/responsabilites.md`, `site/projet/installation.md` (note « Mise à jour vers 0.29 »).
 - `plugins/atelier/.claude-plugin/plugin.json` : version mineure, par `npm run version:minor`, en dernière tranche.
 
 ## Tranches
