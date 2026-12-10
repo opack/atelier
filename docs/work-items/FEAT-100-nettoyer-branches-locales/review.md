@@ -190,3 +190,21 @@ Traitement d'un point, la cellule commence par l'un de ces mots-clés : corrigé
 - RD12 à RD16 vérifiés corrigés : 72/72 tests `branches*`, gel intact (lignes ajoutées seulement), check-commits vert.
 - Idées non retenues : commentaire d'en-tête de `branches-delete.test.mjs` sans `commit` (gel) ; amendement d'AC-12 pour citer `commit` ; apostrophes dans les commandes seulement affichées.
 - Choix de Didier (2026-12-10) : corriger RD17 et RD18.
+
+## Revue 3 : tranche 5 : 2026-12-10
+- Commit revu : e57d9ff
+- Base : 42de4cb (slice_base) ; diff propre à la tranche : 4483707..e57d9ff
+- Corrections depuis la revue 2 : aa77b73
+
+### Bloquant
+| Point | Fichier | Traitement |
+|---|---|---|
+| Aucun | | |
+
+### À discuter
+| Point | Fichier | Traitement |
+|---|---|---|
+| RD19. `formatDeletion` reçoit encore le hash par un second paramètre, copie de `result.branches[].commit` : la redondance visée par RD17 est déplacée dans le contrat de la fonction pure | plugins/atelier/lib/branches.mjs:246 | |
+
+- RD17 et RD18 vérifiés corrigés : 72/72 tests `branches*`, sortie texte inchangée, check-commits vert.
+- Idée non retenue : aucun test ne vérifie la sortie texte `(était <hash>)` de `--delete`.
