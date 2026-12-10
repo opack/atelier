@@ -160,3 +160,23 @@ Traitement d'un point, la cellule commence par l'un de ces mots-clés : corrigé
   - AC-19 : le reviewer mesure environ 140 ms pour `atelier title` seul, budget de 300 ms tenu ; mesure Windows à faire pour le bilan.
   - `{step}` vide n'a pas de ligne dans le tableau du site : sans cas réel (EPIC → `lots`, compagnon inutilisable → pas de titre).
   - Version 2.1.94 de `sessionTitle` non vérifiable par le reviewer (pas de CHANGELOG local).
+
+## Revue 2 : tranche 5 : 2026-12-10
+- Commit revu : e1bbf58
+- Base : 51fa408
+- Corrections depuis la revue 1 : f9635e6, 9eb82c8
+
+### Bloquant
+| Point | Fichier | Traitement |
+|---|---|---|
+| Aucun | | |
+
+### À discuter
+| Point | Fichier | Traitement |
+|---|---|---|
+| Aucun | | |
+
+- Informations :
+  - RD10 à RD15 vérifiés contre le code (`titleHookAnswer`, `rememberTitle`, `shouldWriteTitle`, `resolveFormat`, `isOff`) ; RD16 reporté en tranche 6, à vérifier à sa revue.
+  - « Après que 50 autres ont reçu un titre d'atelier » approxime l'éviction, qui suit l'ordre des dernières écritures de l'état (avertissements et contextes de Projet compris) : suffisant pour le lecteur.
+  - Le message du hook sur un format invalide renvoie à `/plugin configure atelier`, absent d'Orca (code de la tranche 4, inchangé).
