@@ -104,7 +104,7 @@ Idée (sans traitement) : dans l'avertissement du push du compagnon, placer « (
 ### À discuter
 | Point | Fichier | Traitement |
 |---|---|---|
-| RD19. Le message `default-branch-unknown` conseille `git fetch` et `set-head`, inopérants quand la branche par défaut est inconnue faute de remote choisi | lib/remote.mjs:56-58, lib/cli/remote-command.mjs:26 | reporté (tranche 3) : conseil limité au cas où un remote est choisi pour la branche par défaut, avec un test, lors de la réouverture des tests de la tranche 3 et d'OD13 (accord Didier) |
+| RD19. Le message `default-branch-unknown` conseille `git fetch` et `set-head`, inopérants quand la branche par défaut est inconnue faute de remote choisi | lib/remote.mjs:56-58, lib/cli/remote-command.mjs:26 | corrigé (927e3d4), reporté de la tranche 3 : conseil limité au cas où un remote est choisi pour la branche par défaut, testé dans remote-command.test.mjs |
 | RD20. `new` §3.1 ne pose plus de question avec plusieurs remotes sans choix, sans entrée de décision ; libellé faux en HEAD détaché | skills/new/SKILL.md:40, decisions.md (entrée 1), adr/0028:22 | corrigé (c3f5708) : entrée de decisions.md (revue 1 de la tranche 2), entrée 1 du relevé et ADR 0028 alignés, cas détaché reformulé (accord Didier) |
 | RD21. Tests de `atelier remote` dans `remote-command.test.mjs`, contre la consigne de RD15 | test/remote-command.test.mjs:1, decisions.md (revue 3, RD15) | corrigé (entrée de decisions.md, revue 1 de la tranche 2) : une commande nouvelle propre au remote a son `remote-<commande>.test.mjs`, `remote-git.test.mjs` garde la règle appliquée par les commandes existantes (accord Didier) |
 
@@ -138,8 +138,47 @@ Idées (sans traitement) : `remoteReport` relit `branch.<b>.remote` déjà lu pa
 ### À discuter
 | Point | Fichier | Traitement |
 |---|---|---|
-| RD22. En HEAD détaché avec plusieurs remotes sans choix, `new` §3.1 ne dit pas quoi régler, alors que l'ADR 0028 et decisions.md disent que la skill relaie un message qui le dit | skills/new/SKILL.md:40, adr/0028:22, decisions.md:20 et :140, lib/remote.mjs:52 | reporté (tranche 3) : `pushPlan` rend en HEAD détaché sans remote choisi un message qui nomme les remotes, avec un test, lors de la réouverture des tests de la tranche 3 (avec RD19 et OD13) ; prose « si `remote` est `null` et `push.reason` vaut `detached` » (accord Didier) |
+| RD22. En HEAD détaché avec plusieurs remotes sans choix, `new` §3.1 ne dit pas quoi régler, alors que l'ADR 0028 et decisions.md disent que la skill relaie un message qui le dit | skills/new/SKILL.md:40, adr/0028:22, decisions.md:20 et :140, lib/remote.mjs:52 | corrigé (927e3d4), reporté de la tranche 3 : `pushPlan` rend en HEAD détaché sans remote choisi un message qui nomme les remotes, testé dans remote-command.test.mjs ; prose de `new` §3.1 alignée |
 
 - Bilan de la revue : RD20 et RD21 vérifiés corrigés ; RD22, né de la correction de RD20, reporté à la tranche 3 avec RD19. Tranche validée par Didier.
 
 Idées (sans traitement) : `review/SKILL.md:34` cite encore `refs/remotes/origin/HEAD` en dur (prose de la tranche 3) ; l'entrée RD15 de decisions.md pourrait renvoyer à la précision de RD21.
+
+## Revue 1 : tranche 3 : 2026-12-10
+- Commit revu : faee083
+- Base : 436833b (slice_base)
+
+### Bloquant
+| Point | Fichier | Traitement |
+|---|---|---|
+| Aucun | | |
+
+### À discuter
+| Point | Fichier | Traitement |
+|---|---|---|
+| RD23. `atelier base --json` rend `mergeBase: null` sans erreur quand `git merge-base` échoue (clone superficiel, aucun ancêtre commun) : `review` §2 ne prévoit pas ce cas | lib/cli/integration.mjs:182-188, skills/review/SKILL.md:30 | reporté (tranche 4) : `base.error` `merge-base-missing` avec un message, un test et une phrase de `review` §2, à la réouverture des tests de la tranche 4 avec OD19 (accord Didier) |
+| RD24. La phrase de `new` §3 sur `atelier base --parent` sans `--json` n'existe que pour le motif de `docs.test.mjs` (FEAT-21), et cette forme n'a plus de lecteur | skills/new/SKILL.md:42, test/docs.test.mjs:54-55, lib/cli/integration.mjs:211-227 | reporté (tranche 4) : `docs.test.mjs` exige `atelier base --json`, phrase retirée, forme sans `--json` retirée de la CLI (ADR 0011), à la réouverture des tests de la tranche 4 (accord Didier) |
+| RD25. Trois trous dans la prose de `close` : fetch sans seconde lecture de la base (sous-EPIC), `git fetch` sur un remote qui peut valoir `null`, EPIC absent de `epics` | skills/close/SKILL.md:23, :25, :28 | corrigé (828a180) (accord Didier) |
+
+- Bilan de la revue : aucun bloquant ; RD19 et RD22, repris de la tranche 2, vérifiés corrigés (927e3d4) ; OD12 réglé ; RD25 corrigé, RD23 et RD24 reportés à la tranche 4.
+
+Idées (sans traitement) : le message `missing` de `integrationAction` (lib/integration.mjs:104) dit `git fetch` sans nommer le remote ; `new` §3 ne dit pas où lire que la branche courante est la branche par défaut (`defaultBranch.branch`) ; le filtre `endsWith('/' + branch)` d'`openIntegrationEpics` accepterait `x/epic/EPIC-1-…`.
+
+## Revue 2 : tranche 3 : 2026-12-10
+- Commit revu : 828a180
+- Base : 436833b (slice_base)
+- Corrections depuis la revue 1 : 828a180
+
+### Bloquant
+| Point | Fichier | Traitement |
+|---|---|---|
+| Aucun | | |
+
+### À discuter
+| Point | Fichier | Traitement |
+|---|---|---|
+| RD26. Correction de RD25 incomplète : le fetch de la branche d'intégration d'un EPIC (`remote` de son entrée dans `epics`) reste sans la réserve « quand il est renseigné », alors que ce `remote` vaut `null` sans remote | skills/close/SKILL.md:23 | |
+
+- Bilan de la revue : RD25 vérifié corrigé pour deux trous sur trois ; RD26 né de cette correction.
+
+Idée (sans traitement) : à la seconde lecture après le fetch, l'EPIC peut disparaître de `epics` (version distante passée à `done`) ; la phrase « si l'EPIC n'y figure pas » ne dit pas qu'elle vaut aussi pour cette relecture.
