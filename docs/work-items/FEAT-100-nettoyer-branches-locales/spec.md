@@ -10,10 +10,11 @@ signed_by: Opack
 signed_at: 2026-12-08
 rel_parent: EPIC-73
 rel_depends_on: FEAT-86
-slice_tdd: no
+slice_tdd: 
 tests_commit: 
-slice: 5
-slice_base: 42de4cb9a0fb5652b417d690221bde29c74f0c3b
+slice: chantier
+slice_base: ea39abe79b49715931ef2b4162eed0a2dc6eeb27
+last_slice: 5
 ---
 
 # FEAT-100 Nettoyer les branches locales des chantiers terminés
