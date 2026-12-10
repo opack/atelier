@@ -24,9 +24,9 @@ Questions si manquant : quel problème utilisateur, observé où ? Que se passe-
 
 Un développeur qui mène plusieurs chantiers en parallèle ouvre une conversation par tranche, par revue, parfois par étape. Les titres que Claude Code donne seul (« Fix tests », « Review slice ») ne disent ni le chantier, ni l'EPIC, ni où il en est : on ne s'y retrouve plus dans la liste des conversations.
 
-Sur ce dépôt, son mainteneur a imposé à la main une convention de titre (`[E55 L6] TEC-80 2/4 · Retirer les tests de chantier restants`), appliquée par l'agent sur consigne du projet. Le rendu est jugé très bon, mais il repose sur une consigne écrite, sur la discipline de l'agent, et sur un numéro de lot qu'aucun document ne porte : l'agent le retrouve en lisant le plan de l'EPIC à l'œil.
+Sur ce dépôt, Didier a imposé à la main une convention de titre (`[E55 L6] TEC-80 2/4 · Retirer les tests de chantier restants`), appliquée par l'agent sur consigne du projet. Le rendu est jugé très bon, mais il repose sur une consigne écrite, sur la discipline de l'agent, et sur un numéro de lot qu'aucun document ne porte : l'agent le retrouve en lisant le plan de l'EPIC à l'œil.
 
-Chaque développeur peut vouloir sa propre convention : c'est un réglage de l'utilisateur, pas du projet. Cadrage validé le 2026-12-09 (sondes faites dans Claude Code Desktop et dans un fil de Projet).
+Chaque développeur peut vouloir sa propre convention : c'est un réglage de l'utilisateur, pas du projet. Cadrage validé par Didier le 2026-12-09 (sondes faites dans Claude Code Desktop et dans un fil de Projet).
 
 ## 2. Description
 <!-- Comportement attendu, du point de vue de l'utilisateur. Hors périmètre explicite.
@@ -88,7 +88,7 @@ Hors périmètre :
 - la traduction des mots de `{step}` (FEAT-63) ;
 - le titre du terminal (séquences OSC) ;
 - tout renommage par un mod (aucune API de titre) ;
-- la réécriture des consignes du projet atelier qui imposent aujourd'hui le format à la main (allégées après la fusion).
+- la réécriture des consignes du projet atelier qui imposent aujourd'hui le format à la main (Didier les allège après la fusion).
 
 ## 3. Points techniques identifiés
 <!-- Fichiers / couches concernés, contraintes, dépendances. Optionnel. -->
@@ -104,8 +104,8 @@ Hors périmètre :
 ## 4. Questions ouvertes
 <!-- Questions à trancher avant ou pendant la conception. Les réponses vont dans decisions.md. Optionnel. -->
 
-- Dépendance : la colonne « Chantier » (ajout, remplissage par `/atelier:new`, mise à jour, EPIC ouverts) est l'objet d'un chantier préalable, décision du 2026-12-09 ; FEAT-108 « Lier les lots d'un EPIC à leurs chantiers », déclaré en `rel_depends_on`. FEAT-89 en dépend aussi pour la vérification croisée.
-- Format invalide (placeholder inconnu, `{?` non refermé) : tranché le 2026-12-09, `atelier title` sort en erreur en nommant le problème ; le hook laisse le titre inchangé et prévient une fois par session (`systemMessage`) : AC-6 et AC-14.
+- Dépendance : la colonne « Chantier » (ajout, remplissage par `/atelier:new`, mise à jour, EPIC ouverts) est l'objet d'un chantier préalable, décision de Didier du 2026-12-09 ; FEAT-108 « Lier les lots d'un EPIC à leurs chantiers », déclaré en `rel_depends_on`. FEAT-89 en dépend aussi pour la vérification croisée.
+- Format invalide (placeholder inconnu, `{?` non refermé) : tranché par Didier le 2026-12-09, `atelier title` sort en erreur en nommant le problème ; le hook laisse le titre inchangé et prévient une fois par session (`systemMessage`) : AC-6 et AC-14.
 
 ## 5. Critères d'acceptation
 <!-- Format : - [ ] AC-1 : Étant donné …, quand …, alors …
@@ -160,3 +160,4 @@ Questions si manquant : qui peut lire / écrire quoi, et où l'autorisation est-
 - 2026-12-10 : tests rouverts (gel quitté : 493aa41) : nom d'une personne dans les tests (DIDIER_FORMAT, commentaires, noms de tests) : remplacé par le format par défaut
 - 2026-12-10 : tests regelés : 84ee7bd
 - 2026-12-10 : le nom d'une personne réelle retiré du contexte, de la description, des questions ouvertes et d'AC-17, qui nomme désormais le format par défaut en clair ; demande du mainteneur, aucune donnée personnelle dans le dépôt. Critères inchangés sur le fond.
+- 2026-12-10 : traces des décisions de Didier rétablies (contexte, hors périmètre, questions ouvertes), retirées à tort par l'amendement précédent : ce sont des signatures, à conserver ; seul le format par défaut (§2, AC-17) reste décrit sans nom. Demande de Didier.
