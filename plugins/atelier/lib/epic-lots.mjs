@@ -130,23 +130,24 @@ export function epicPlanProblems(planText) {
     }
   }
   const problems = []
-  // Where each order (row number in the table) and each cited identifier (lot) first appears.
+  // Line of the plan (1-based) where each order and each cited identifier first appears.
   const orders = new Map()
   const cited = new Map()
-  table.rows.forEach((row, index) => {
+  table.rows.forEach((row) => {
     const order = row.cells[table.columns.order]?.text ?? ''
-    const label = order || `ligne ${index + 1}`
+    const line = row.line + 1
+    const label = order || `de la ligne ${line} du plan`
     if (!/^[1-9]\d*$/.test(order)) {
       problems.push(`Lot ${label} : l’ordre doit être un entier positif.`)
     } else if (orders.has(order)) {
-      problems.push(`Lot ${label} : ordre en double dans le plan (lignes ${orders.get(order)} et ${index + 1} du tableau).`)
+      problems.push(`Lot ${label} : ordre en double dans le plan (lignes ${orders.get(order)} et ${line} du plan).`)
     } else {
-      orders.set(order, index + 1)
+      orders.set(order, line)
     }
     if (row.cells.length > table.header.length) {
       problems.push(`Lot ${label} : ${row.cells.length} cellule(s) au lieu de ${table.header.length} (celles de l’en-tête) ; un « | » dans le texte d’un lot compte comme séparateur : retire-le.`)
     } else if (row.cells.length < table.header.length) {
-      problems.push(`Lot ${label} : ${row.cells.length} cellule(s) au lieu de ${table.header.length} (celles de l’en-tête) : il manque une cellule.`)
+      problems.push(`Lot ${label} : ${row.cells.length} cellule(s) au lieu de ${table.header.length} (celles de l’en-tête) : il manque des cellules.`)
     }
     const identifiers = workItemsOfCell(row.cells[table.columns.workItem]?.text ?? '')
     if (identifiers === null) {
@@ -158,9 +159,9 @@ export function epicPlanProblems(planText) {
     }
     for (const identifier of new Set(identifiers)) {
       if (cited.has(identifier)) {
-        problems.push(`Lot ${label} : ${identifier} est déjà cité par le lot ${cited.get(identifier)}.`)
+        problems.push(`Lot ${label} : ${identifier} est déjà cité par le lot de la ligne ${cited.get(identifier)} du plan.`)
       } else {
-        cited.set(identifier, label)
+        cited.set(identifier, line)
       }
     }
   })
