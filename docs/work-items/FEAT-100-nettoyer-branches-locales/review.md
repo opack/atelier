@@ -73,3 +73,20 @@ Traitement d'un point, la cellule commence par l'un de ces mots-clés : corrigé
 | Aucun | | |
 
 - RD4 et RD5 vérifiés corrigés ; le parseur positionnel essayé sans régression (commits vides, fusion sans changement, first-parent, commit racine, chemin commençant par `:`).
+
+## Revue 1 : tranche 3 : 2026-12-10
+- Commit revu : 78e18a3
+- Base : 10cc9aa (slice_base) ; diff relu depuis la fusion de main 442f807, et résolution de son conflit (imports de `test/common.test.mjs`), jugée correcte
+
+### Bloquant
+| Point | Fichier | Traitement |
+|---|---|---|
+| Aucun | | |
+
+### À discuter
+| Point | Fichier | Traitement |
+|---|---|---|
+| RD6. Le verdict `manual` s'affiche « à supprimer à la main » en sortie texte, au lieu de « supprimable à la main » (spec §2, AC-16) | plugins/atelier/lib/branches.mjs:211 | reporté (tranche 4) : choix de Didier, la tranche 4 réécrit la sortie texte avec `--delete` |
+
+- Vérifié par le reviewer : 1492/1492 tests, commande lancée sur ce dépôt (0,14 s, clone superficiel : §7 et mesure des 5 s restent à faire sur un clone complet), HEAD détachée et lancement depuis un worktree lié essayés sur des dépôts jetables.
+- Idées pour la tranche 4 : `defaultBaseRef` résolu deux fois (`lib/cli/branches.mjs:62`, 3 appels git en double) ; `--delete --json` rend un texte sur stderr au lieu d'un objet JSON (bouchon de la tranche 3, AC-12) ; `assertUnavailable` ne vérifie pas `referenceBranch` et `remote` à `null` (à ajouter à la réouverture des tests) ; `commitAll` double `commitFiles` dans `test/helpers-branches.mjs`.
