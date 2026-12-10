@@ -12,7 +12,7 @@ signed_at: 2026-12-09
 rel_parent: EPIC-73
 rel_depends_on: FEAT-87, FEAT-108
 slice_tdd: yes
-tests_commit: 4f6d184
+tests_commit: 
 slice: 4
 slice_base: 49de940da3151fdf5169883be767999a210649e0
 ---
@@ -142,3 +142,4 @@ Dépôts jetables des tests de `list` et de la vue d'ensemble : branche de réf�
 - 2026-12-10 : tests regelés : 039fabd
 - 2026-12-10 : tests rouverts (gel quitté : 039fabd) : OD7 (remote autre qu'origin), OD9 (staleDays null), OD10 (avertissement sur stderr, « aucune incohérence » jugé sur les familles), OD12 (regex FEAT-87 AC-5 limitée aux avertissements) : choix de Didier
 - 2026-12-10 : tests regelés : 62f9f13
+- 2026-12-10 : tests rouverts (gel quitté : 4f6d184) : AC-22 : adapter le test figé FEAT-88 AC-10 d'overview-follow-ups-command, qui exige autant d'appels git qu'avec list --ready ; la lecture des worktrees en ajoute un (choix de Didier)
