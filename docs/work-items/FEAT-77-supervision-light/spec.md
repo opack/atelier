@@ -13,7 +13,7 @@ rel_parent: EPIC-68
 rel_depends_on: FEAT-74, TEC-95
 rel_origin: FEAT-74/F3
 slice_tdd: 
-tests_commit: 
+tests_commit: 56d4c39
 slice: chantier
 slice_base: 85bb4222426c8b628303b120879daa9b025256c0
 last_slice: 5
@@ -113,3 +113,4 @@ Questions si manquant : qui peut lire / écrire quoi, et où l'autorisation est-
 - 2026-12-10 : tests rouverts (gel quitté : 85bb4222426c8b628303b120879daa9b025256c0) : revue 1 du chantier : RB2 et RD34 (resumedSlice de status --json, reopen-tests --ai, AC-12) et RD33 (revue enregistrée obsolète validée par l utilisateur, AC-2 amendé)
 - 2026-12-10 : tests regelés : 0996a27
 - 2026-12-10 : tests rouverts (gel quitté : 0996a27) (Claude) : OD7 du vérificateur de surapprentissage : resumedSlice sans plan ni slice_base, et null pour un EPIC
+- 2026-12-10 : tests regelés : 56d4c39
