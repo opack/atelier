@@ -209,3 +209,20 @@ Idée du relecteur (sans traitement) : sans trace, le refus tombe avant celui de
 - Bilan de la revue : aucun bloquant ; AC-11, AC-12, AC-13, AC-14, AC-16 couverts ; OD4 et OD5 restent reportés aux tests de la tranche 7, OD6 consigné ; RD13 reste reporté à la tranche 10.
 
 Idées du relecteur (sans traitement) : `setReviewedRefusal` analyse `review.md` deux fois (négligeable) ; mentionner OD4 et OD5 dans la tranche 7 de `plan.md` (l'engagement est déjà dans `decisions.md`) ; nommer la cause titre par titre (`{ malformed: 'scope' | 'date' }`) si la tranche 7 le juge utile.
+
+## Revue 2 : tranche 6 : 2026-12-10
+- Commit revu : 3d0f2af
+- Base : 39febb7 (slice_base)
+- Corrections depuis la revue 1 : 01774a4
+
+### Bloquant
+| Point | Fichier | Traitement |
+|---|---|---|
+| Aucun | | |
+
+### À discuter
+| Point | Fichier | Traitement |
+|---|---|---|
+| RD16. Les commentaires de `reviewTitleScope` et `reviewSectionRefusal` ne citent pas le texte après la date parmi les causes de titre mal formé | plugins/atelier/lib/review-sections.mjs:29 | corrigé (75f9aae) : « or text follows the date » ajouté, le second commentaire renvoie à `reviewTitleScope` (accord Didier) |
+
+- Bilan de la revue : RD15 vérifié (libellé conforme aux trois causes du code), aucune régression ; OD4 et OD5 (tranche 7) et RD13 (tranche 10) restent reportés.
