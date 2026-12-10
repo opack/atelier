@@ -70,3 +70,14 @@ export function signTraceRefusal(workItem) {
   if (String(workItem.spec.data.spec_reviewed_at ?? '').trim()) return null
   return `Signature refusée : la spec de ${workItem.id} n’a pas été relue par spec-critic (aucune trace ${REVIEWER_FIELDS['spec-critic']} dans l’en-tête). Fais relire la spec par spec-critic avec /atelier:sign, qui signe après la relecture.`
 }
+
+// Header values erasing the traces of the tests and of the overfitting check: they belong to one
+// slice, the trace of the spec stays.
+export const ERASED_TEST_TRACES = { tests_reviewed_at: '', overfit_checked_at: '' }
+
+// Why the tests cannot be frozen for want of the `test-reviewer` trace (`tests_reviewed_at`), or null.
+// Whatever the supervision level or a bypass: only the presence of the trace counts.
+export function freezeTraceRefusal(workItem) {
+  if (String(workItem.spec.data.tests_reviewed_at ?? '').trim()) return null
+  return `les tests de ${workItem.id} n’ont pas été relus par test-reviewer (aucune trace ${REVIEWER_FIELDS['test-reviewer']} dans l’en-tête). Fais relire les tests par test-reviewer avec /atelier:write-tests, qui fige après la relecture.`
+}

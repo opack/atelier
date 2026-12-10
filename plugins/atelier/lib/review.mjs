@@ -4,6 +4,7 @@
 import { matchesAny, nonCodePaths, specStatus, DEFAULT_CONFIG, FIXED_NAMES } from './common.mjs'
 import { buildCommitSubject } from './conventions.mjs'
 import { parseReviewPoints, reviewPointProblems } from './review-points.mjs'
+import { ERASED_TEST_TRACES } from './review-traces.mjs'
 import { planSlices, sliceState } from './slices.mjs'
 import { declaredSliceTdd, testDrivenPhase } from './tdd.mjs'
 
@@ -115,12 +116,12 @@ export function setReviewedUpdate(workItem, head, commitFormat = DEFAULT_CONFIG.
         ? 'écrire ses tests : /atelier:write-tests'
         : `l’implémenter${sliceTdd === 'no' ? ' (sans TDD pour cette tranche)' : ''} : /atelier:build`
       return {
-        values: { slice: String(slice + 1), slice_base: head, tests_commit: '', slice_tdd: sliceTdd },
+        values: { slice: String(slice + 1), slice_base: head, tests_commit: '', slice_tdd: sliceTdd, ...ERASED_TEST_TRACES },
         message: `Tranche ${slice} validée. Tranche ${slice + 1}/${sliceCount} : ${next}. ${commitHint(slice)}`,
       }
     }
     return {
-      values: { slice: 'chantier', last_slice: String(slice), slice_base: head, slice_tdd: '' },
+      values: { slice: 'chantier', last_slice: String(slice), slice_base: head, slice_tdd: '', ...ERASED_TEST_TRACES },
       message: `Tranche ${slice} validée, c’était la dernière. Revue du chantier : faire relire l’ensemble : /atelier:review. ${commitHint(slice)}`,
     }
   }

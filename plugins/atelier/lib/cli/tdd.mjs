@@ -1,6 +1,7 @@
 // Test commands: freeze-tests, reopen-tests, set-tdd, tests-changed, and the test files changed in git.
 
 import { atelierRootOf, matchesAny, FIXED_NAMES } from '../common.mjs'
+import { ERASED_TEST_TRACES, freezeTraceRefusal } from '../review-traces.mjs'
 import { parseAmendments } from '../spec.mjs'
 import {
   FREEZE_WITHOUT_TEST_MESSAGE,
@@ -138,6 +139,11 @@ export function commandFreezeTests() {
     console.error(`Gel refusé : ${phaseRefusal}`)
     process.exit(2)
   }
+  const traceRefusal = freezeTraceRefusal(workItem)
+  if (traceRefusal) {
+    console.error(`Gel refusé : ${traceRefusal}`)
+    process.exit(2)
+  }
   const pending = uncommittedTestFiles(projectRoot, config)
   if (pending.length) {
     console.error(`Tests non commités, impossible de les figer :\n${pending.map((file) => `- ${file}`).join('\n')}\nCommite-les d’abord.`)
@@ -190,7 +196,7 @@ export function commandReopenTests(reasonWords) {
     console.error(`Réouverture refusée : ${refusal}`)
     process.exit(2)
   }
-  const { specPath } = updateSpec(projectRoot, config, { tests_commit: '' })
+  const { specPath } = updateSpec(projectRoot, config, { tests_commit: '', ...ERASED_TEST_TRACES })
   appendAmendment(specPath, reopenTestsEntry(today(), workItem.spec.data.tests_commit || workItem.spec.data.slice_base, reason))
   console.log('Tests rouverts. Retour en phase « tests d’abord » : aucune implémentation jusqu’au prochain commit des tests.')
 }
