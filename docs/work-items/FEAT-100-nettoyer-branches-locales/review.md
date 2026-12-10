@@ -86,7 +86,27 @@ Traitement d'un point, la cellule commence par l'un de ces mots-clés : corrigé
 ### À discuter
 | Point | Fichier | Traitement |
 |---|---|---|
-| RD6. Le verdict `manual` s'affiche « à supprimer à la main » en sortie texte, au lieu de « supprimable à la main » (spec §2, AC-16) | plugins/atelier/lib/branches.mjs:211 | reporté (tranche 4) : choix de Didier, la tranche 4 réécrit la sortie texte avec `--delete` |
+| RD6. Le verdict `manual` s'affiche « à supprimer à la main » en sortie texte, au lieu de « supprimable à la main » (spec §2, AC-16) | plugins/atelier/lib/branches.mjs:211 | corrigé (81d156d), reporté de la tranche 3 |
 
 - Vérifié par le reviewer : 1492/1492 tests, commande lancée sur ce dépôt (0,14 s, clone superficiel : §7 et mesure des 5 s restent à faire sur un clone complet), HEAD détachée et lancement depuis un worktree lié essayés sur des dépôts jetables.
 - Idées pour la tranche 4 : `defaultBaseRef` résolu deux fois (`lib/cli/branches.mjs:62`, 3 appels git en double) ; `--delete --json` rend un texte sur stderr au lieu d'un objet JSON (bouchon de la tranche 3, AC-12) ; `assertUnavailable` ne vérifie pas `referenceBranch` et `remote` à `null` (à ajouter à la réouverture des tests) ; `commitAll` double `commitFiles` dans `test/helpers-branches.mjs`.
+
+## Revue 1 : tranche 4 : 2026-12-10
+- Commit revu : bb654f7
+- Base : 78e18a3 (slice_base)
+
+### Bloquant
+| Point | Fichier | Traitement |
+|---|---|---|
+| Aucun | | |
+
+### À discuter
+| Point | Fichier | Traitement |
+|---|---|---|
+| RD7. L'ADR 0029 proposé exige une preuve de contenu pour signaler ou supprimer une branche, sans l'exception de la règle 6 (chantier `abandoned`, « supprimable à la main », `-D` sur demande nommée) | docs/work-items/FEAT-100-nettoyer-branches-locales/adr/0029-branche-supprimable-sur-preuve-de-contenu.md:10 | corrigé (6fd7d78) : exception ajoutée à la Décision de l'ADR |
+| RD8. `process.exit(1)` juste après l'écriture du résultat peut tronquer la sortie `--json` (écriture asynchrone sur un pipe sous macOS) | plugins/atelier/lib/cli/branches.mjs:125 | corrigé (dac19da) : `process.exitCode = 1` |
+| RD9. `-D` est le cas par défaut de `deletionFlag` : toute raison autre que `no-work-item-contained` partirait en `-D` | plugins/atelier/lib/branches.mjs:224 | corrigé (dac19da) : table fermée qui lève une erreur sur une raison inconnue, sans test (les tests restent figés) |
+| RD10. La sortie de `--delete` ne donne pas le commit de la branche supprimée : un `-D` regretté est difficile à défaire | plugins/atelier/lib/cli/branches.mjs:117 | corrigé (dac19da) : `supprimée : <branche> (était <hash court>)` en sortie texte ; JSON inchangé |
+
+- RD6 (repris) vérifié réglé par 81d156d. Vérifié par le reviewer : 1511/1511 tests, gel intact depuis 9a64a20, check-commits vert, commande sur ce dépôt en 0,27 s.
+- Idées non retenues : import en double dans `test/branches-git.test.mjs:6` (à fondre si les tests sont rouverts) ; ternaire redondant `lib/cli/branches.mjs:92` ; lignes d'échec de `--delete` sur stderr ; code de sortie de `--delete` calculé par une fonction pure ; rappel des branches « supprimables à la main » laissées par `--delete` sans nom ; `parseArguments` dépend de l'ordre des arguments.
