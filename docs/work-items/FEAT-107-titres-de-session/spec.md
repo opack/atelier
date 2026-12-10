@@ -11,7 +11,7 @@ created_at: 2026-12-09
 signed_by: Opack
 signed_at: 2026-12-09
 slice_tdd: yes
-tests_commit: 
+tests_commit: addc2a5
 slice: 4
 slice_base: 4ae359b4439543b7a922ccdd3ab37cf8ecb2e06b
 ---
@@ -167,3 +167,4 @@ Questions si manquant : qui peut lire / écrire quoi, et où l'autorisation est-
 - 2026-12-10 : tests regelés : e658cc4
 - 2026-12-10 : AC-14 et la question ouverte du format invalide disent « une seule fois par épisode d'erreur » au lieu d'« une seule fois par session », pour suivre le choix OD21 de Didier déjà appliqué par le code et les tests ; RD8 de la revue 1 de la tranche 4 (accord de Didier).
 - 2026-12-10 : tests rouverts (gel quitté : e658cc4) : RD7 de la revue 1 de la tranche 4 : session avertie dont le format redevient valide mais rend un titre vide : warned effacé (choix de Didier)
+- 2026-12-10 : tests regelés : addc2a5
