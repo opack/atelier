@@ -68,4 +68,4 @@ Une décision qui s'impose aux chantiers suivants (portée projet) devient un AD
 - Écarté : corriger atelier dans TEC-64 (tests rouverts, build et revue en plus pour un trou sans rapport avec l'essai) ; un FIX à part (TEC-64 bloqué jusqu'à sa fusion).
 - Conséquence : choix de Didier, l'ADR est accepté dès la tranche 3 et la ligne de `CLAUDE.md` qui cite l'ADR 0011 est réécrite dans la même tranche ; l'essai sur Envo se fait sous l'ADR 0037. La tranche 6 garde la fermeture des suites et la version. Le trou (une tranche qui ne livre qu'un ADR proposé est jugée vide, déjà rencontré par TEC-96) devient une suite du bilan.
 
-## 2026-12-10 : ADR 0037 acceptée par Claude
+## 2026-12-10 : ADR 0037 acceptée par Opack
