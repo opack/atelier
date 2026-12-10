@@ -5,7 +5,7 @@ import { join } from 'node:path'
 import { describe, it } from 'node:test'
 import { parseFrontMatter } from '../lib/common.mjs'
 import { setFrontMatterValues } from '../lib/common.mjs'
-import { atelierRun, commit, commitFiles, git, headOf, makeRepository, pointTo, reviewTextOf, specData, workItemDirectoryOf, writeReview, writeWorkItem } from './helpers.mjs'
+import { atelierRun, commit, commitFiles, git, headOf, makeRepository, pointTo, specData, workItemDirectoryOf, writeReview, writeWorkItem } from './helpers.mjs'
 import { clientWithDecoys, companionRepository, configDirectory, hookIn, inClient, statusOf, writeRegistry } from './helpers-companion.mjs'
 
 // The review of a work item in a companion (FEAT-52, slice 6): `set-reviewed` records the commit of
@@ -14,11 +14,6 @@ import { clientWithDecoys, companionRepository, configDirectory, hookIn, inClien
 
 const KEY = 'github.com/client/app'
 const SPEC_BODY = '## 1. Contexte\nTexte d’origine.\n\n## Amendements\n- 2026-12-01 : première entrée\n'
-
-// Writes in the companion a review.md with one section of `scope`, reviewing `reviewed`.
-function writeReviewIn(companion, scope, reviewed) {
-  writeFileSync(join(workItemDirectoryOf(companion, 'FEAT-3'), 'review.md'), reviewTextOf([{ title: `Revue 1 : ${scope} : 2026-12-10`, commit: reviewed }]))
-}
 
 // A client repository with decoys and its companion holding FEAT-3 (signed, without TDD, single
 // slice), active on the branch `feature/login` of the project, which holds one commit of code. The
@@ -34,7 +29,7 @@ function reviewableClient() {
   git(project, 'switch', '-q', '-c', 'feature/login')
   pointTo(project, 'FEAT-3')
   commitFiles(project, { 'src/login.js': 'export const login = 1\n' }, 'feat: login')
-  writeReviewIn(companion, 'chantier', headOf(project))
+  writeReview(companion, 'FEAT-3', ['chantier'], [headOf(project)])
   git(companion, 'add', '.')
   commit(companion, 'docs(work-items): [FEAT-3] review.md')
   return { configDir, companion, project }
@@ -146,7 +141,7 @@ describe('review in a companion: reviewed commits and staleness', () => {
     const { configDir, companion, project } = reviewableClient()
     const plan = '# Plan : FEAT-3\n\n## Tranches\n1. Connexion — AC couverts : AC-1 — TDD : non\n2. Déconnexion — AC couverts : AC-2 — TDD : non\n'
     writeFileSync(join(workItemDirectoryOf(companion, 'FEAT-3'), 'plan.md'), plan)
-    writeReviewIn(companion, 'tranche 1', headOf(project))
+    writeReview(companion, 'FEAT-3', ['tranche 1'], [headOf(project)])
     setCompanionHeader(companion, { slice: '1', slice_base: git(project, 'rev-parse', 'HEAD~1').trim() })
     const run = inClient(project, configDir, 'set-reviewed')
     assert.equal(run.status, 0, run.output)

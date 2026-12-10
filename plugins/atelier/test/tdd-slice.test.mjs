@@ -168,7 +168,7 @@ describe('slice TDD across transitions and commands', () => {
     assert.match(pure ?? '', /tranche 2 est sans TDD/)
     assert.match(pure ?? '', /\/atelier:build/)
     const { directory } = atSliceTwo()
-    setHeader(directory, 'FEAT-20', { slice_tdd: 'no', tests_reviewed_at: '2026-12-10' })
+    setHeader(directory, 'FEAT-20', { slice_tdd: 'no' })
     commitFiles(directory, { 'test/two.test.mjs': 'test 2\n' }, 'test: two')
     for (const command of ['freeze-tests', 'reopen-tests']) {
       const { status, output } = atelierRun(directory, command, ...(command === 'reopen-tests' ? ['raison'] : []))

@@ -6,6 +6,7 @@ import { reviewCodeFiles, reviewProblems, reviewState, setReviewedRefusal } from
 import { DEFAULT_CONFIG } from '../lib/common.mjs'
 import { amendmentsDiffer } from '../lib/spec.mjs'
 import { signedWorkItem, draftWorkItem, implementingWorkItem, signedTec, git, atelier, atelierRun, specData, planOf, threeSlices, makeSlicedRepository, commitFiles, headOf, commitSpec, setHeader, specFileText, atelierOk, atSliceTwo, implementedSlice, tracedSlice, writeReview } from './helpers.mjs'
+import { reviewTextOf } from './helpers.mjs'
 
 describe('review state', () => {
   const current = { reviewedCommit: 'a'.repeat(40), found: true, isAncestor: true, codeFilesSince: [], amendmentsChanged: false }
@@ -51,9 +52,11 @@ describe('review state', () => {
   })
 
   it('records a review only on a signed, committed chantier with frozen, unchanged tests', () => {
-    const clean = { workItem: signedTec, uncommittedCode: [], specUncommitted: false, changedTests: [] }
+    const reviewText = reviewTextOf([{ title: 'Revue 1 : chantier : 2026-12-10' }])
+    const clean = { workItem: { ...signedTec, reviewText }, uncommittedCode: [], specUncommitted: false, changedTests: [] }
+    const checkedImplementing = { ...implementingWorkItem, spec: { data: { ...implementingWorkItem.spec.data, overfit_checked_at: '2026-12-10' } }, reviewText }
     assert.equal(setReviewedRefusal(clean), null)
-    assert.equal(setReviewedRefusal({ ...clean, workItem: implementingWorkItem }), null)
+    assert.equal(setReviewedRefusal({ ...clean, workItem: checkedImplementing }), null)
     assert.match(setReviewedRefusal({ ...clean, workItem: draftWorkItem }), /pas signée/)
     assert.match(setReviewedRefusal({ ...clean, uncommittedCode: ['src/a.ts'] }), /src\/a\.ts/)
     assert.match(setReviewedRefusal({ ...clean, specUncommitted: true }), /spec/)
