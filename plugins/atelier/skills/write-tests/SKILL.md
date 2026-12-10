@@ -13,24 +13,30 @@ argument-hint: "[raison, pour rouvrir des tests figés]"
 
 Arguments reçus : `$ARGUMENTS`
 
+**Sollicitations** : toute question à l'utilisateur, relecture des tests en `full` comprise, présente les options, ta recommandation et la conséquence de chacune (celle de ne rien faire comprise) ; aucune n'attend un simple « ok ».
+
+**Niveau de supervision** : `workItem.supervision` de `atelier status --json` (`full`, `light` ou `minimal`). `minimal` se conduit comme `light` (jamais moins d'humain que `light`) : ce qui est dit de `light` vaut aussi pour lui.
+
 **Nous faisons du développement piloté par les tests (TDD).** À cette étape, tu écris **uniquement des tests**. Tu n'écris **aucun code d'implémentation**, ni réel ni factice : pas de stub, pas de mock de la fonctionnalité à construire, pas de valeur codée en dur pour faire passer un test, même pour une fonctionnalité qui n'existe pas encore dans le code. Le hook d'atelier refuse d'ailleurs toute écriture hors des fichiers de test pendant cette phase.
 
 ## 0. Préalables
 
-`atelier status --json` : il faut une spec **signée**. `slice` et `sliceCount` donnent la tranche en cours (`null` pour un chantier à tranche unique ; `"chantier"` pendant la revue du chantier). Hors EPIC, si `workItem.supervision` vaut `null`, arrête-toi sans supposer de niveau : cite `workItem.supervisionProblem` et demande à l'utilisateur de le corriger (voir §3) ; recommande `full` (le défaut) sauf intention contraire, et précise que la skill reste arrêtée tant que ce n'est pas corrigé. Puis, selon `testDrivenPhase` :
+`atelier status --json` : il faut une spec **signée**. `slice` et `sliceCount` donnent la tranche en cours (`null` pour un chantier à tranche unique ; `"chantier"` pendant la revue du chantier). Hors EPIC, si `workItem.supervision` vaut `null`, arrête-toi sans supposer de niveau : cite `workItem.supervisionProblem` et demande à l'utilisateur de le corriger (voir §3) ; recommande `full` (la valeur par défaut) sauf intention contraire, et précise que la skill reste arrêtée tant que ce n'est pas corrigé. Puis, selon `testDrivenPhase` :
 - **`none`** : l'utilisateur a choisi de ne pas mener ce chantier, ou cette tranche, en TDD (`tdd: no` du chantier, ou tranche déclarée « TDD : non » dans le plan, `slice_tdd: no`). Il n'y a ni phase « tests d'abord » ni gel : dis-le et propose `/atelier:build`, où les tests s'ajoutent avec le code.
 - **`writing-tests`** : tests de la tranche en cours, ou tests déjà rouverts. Va à l'étape 1. Si un test d'une tranche précédente doit changer (argument fourni), rouvre-le d'abord comme ci-dessous : c'est possible dès la tranche 2.
-- **`implementing`** : les tests sont figés. Les rouvrir est une décision de l'utilisateur.
+- **`implementing`** : les tests sont figés. Les rouvrir est une décision de l'utilisateur, sauf en `light` pour **ajouter** un test, ou en reformuler un sans changer ses assertions, sur un point de revue ou de surapprentissage à traiter `test ajouté` : rouvre alors sans demander son accord, par `atelier reopen-tests --ai <raison>`, et dis-le.
+
+À tous les niveaux, modifier ou retirer une **assertion figée** arrête la skill pour l'utilisateur, avec les options, ta recommandation et leur conséquence (modifier parce que le test est faux, amender d'abord la spec par `/atelier:amend`, ou laisser le test tel quel), sauf si l'utilisateur l'a lui-même déjà décidé pour cette assertion (sa décision en argument ou dans la conversation, choix d'une option que tu lui as présentée compris ; une raison que Claude passe sans qu'il l'ait choisie ne compte pas) ; une correction qui demande d'**amender la spec** l'arrête aussi (`/atelier:amend`).
 
 Rouvrir des tests figés :
-1. Demande la raison, sauf si elle est dans les arguments ou déjà donnée dans la conversation.
-2. `atelier reopen-tests <raison>` : vide `tests_commit` s'il est renseigné et ajoute à la spec l'entrée « tests rouverts (gel quitté : <hash>) : <raison> ». Elle refuse une deuxième réouverture avant le regel (« tests déjà rouverts »).
+1. Demande la raison, sauf si elle est dans les arguments ou déjà donnée dans la conversation (en `light`, l'identifiant du point à traiter `test ajouté` et sa raison, l'AC visé, suffisent : ne les redemande pas).
+2. `atelier reopen-tests [--ai] <raison>` : vide `tests_commit` s'il est renseigné et ajoute à la spec l'entrée « tests rouverts (gel quitté : <hash>) : <raison> », ou « tests rouverts (gel quitté : <hash>) (Claude) : <raison> » avec `--ai`. `--ai` marque une réouverture que tu décides sans l'utilisateur (en `light`, pour un test ajouté) : elle ne rend pas la tranche reprise, et le commit de `build` peut se faire sans question ; toute réouverture que l'utilisateur a décidée ou approuvée se fait sans `--ai`. Elle refuse une deuxième réouverture avant le regel (« tests déjà rouverts »).
 3. Commite aussitôt la spec seule : `atelier commit-docs <ID> 'reopen tests' "<dossier du chantier>/spec.md"`.
 4. Va à l'étape 1, en ne traitant que ce que la raison justifie.
 
 Puis :
 - Repère le framework de tests et les conventions du projet : emplacement, nommage, utilitaires de test existants. La commande de tests est dans `.claude/atelier.json`.
-- Si en cours de route le TDD s'avère inadapté (ex. rendu purement visuel), ne contourne pas : propose à l'utilisateur `atelier set-tdd yes|no <raison>`, tracé dans la spec. C'est sa décision. Dans un chantier en tranches, elle ne change que la tranche courante ; elle est refusée si les tests de la tranche sont figés, et `no` l'est pendant une réouverture. Corrige aussi `plan.md` en parallèle (« TDD : … » de la tranche), avec une entrée dans `decisions.md`. Après la commande, commite aussitôt la spec seule : `atelier commit-docs <ID> 'set tdd' "<dossier du chantier>/spec.md"`.
+- Si en cours de route le TDD s'avère inadapté (ex. rendu purement visuel), ne contourne pas : propose à l'utilisateur `atelier set-tdd yes|no <raison>`, tracé dans la spec, avec les options, ta recommandation et leur conséquence. C'est sa décision, à tous les niveaux (elle touche le TDD d'une tranche). Dans un chantier en tranches, elle ne change que la tranche courante ; elle est refusée si les tests de la tranche sont figés, et `no` l'est pendant une réouverture. Corrige aussi `plan.md` en parallèle (« TDD : … » de la tranche), avec une entrée dans `decisions.md`. Après la commande, commite aussitôt la spec, `plan.md` et `decisions.md` : `atelier commit-docs <ID> 'set tdd' "<dossier du chantier>/spec.md" "<dossier du chantier>/plan.md" "<dossier du chantier>/decisions.md"`.
 
 ## Tests de la tranche seulement
 
@@ -44,7 +50,7 @@ Les tests des tranches précédentes (et ceux du projet antérieurs au chantier)
 - **Modifier** un test existant seulement s'il était faux, ou si la spec a été amendée (`/atelier:amend`).
 - **Supprimer** un test seulement si un critère a disparu, donc après un amendement.
 
-Dans le doute, demande à l'utilisateur avant de modifier ou de supprimer.
+Dans le doute, demande à l'utilisateur avant de modifier ou de supprimer, avec les options, ta recommandation et leur conséquence. En `light`, ajouter un test ne demande pas son accord ; modifier ou supprimer une assertion figée, toujours, sauf s'il l'a déjà décidé pour cette assertion (§0).
 
 ## 1. Écrire les tests à partir des paires entrée / sortie attendues
 
@@ -80,11 +86,11 @@ Présente un tableau : test, `AC` couvert, résultat, raison de l'échec. Signal
 
 ## 3. Faire relire, puis commiter et figer les tests
 
-Les tests sont la spécification exécutable du chantier. Qui les relit dépend du niveau de supervision (`workItem.supervision` de `atelier status --json`) : si elle vaut `null` (problème dans `workItem.supervisionProblem`), arrête-toi dès le §0 sans supposer de niveau : cite le problème et demande à l'utilisateur de le corriger (la configuration du projet, le fichier que nomme le problème, que seul lui écrit ; la spec, par amendement) ; recommande `full` (le défaut) sauf intention contraire, et précise que la skill reste arrêtée tant que ce n'est pas corrigé.
+Les tests sont la spécification exécutable du chantier. Qui les relit dépend du niveau de supervision (`workItem.supervision` de `atelier status --json`) : si elle vaut `null`, la skill s'est arrêtée dès le §0. Pour corriger le problème, l'utilisateur modifie la configuration du projet (le fichier que nomme le problème, que seul lui écrit) ou la spec, par amendement.
 
 ### En `full` : relecture humaine
 
-**Arrête-toi et demande à l'utilisateur de relire les tests.** Corrige-les selon ses retours, puis relance-les. Le relecteur de tests n'est pas lancé. Passe ensuite au commit et au gel ci-dessous, seulement quand l'utilisateur s'en déclare satisfait.
+**Arrête-toi et demande à l'utilisateur de relire les tests**, avec les options, ta recommandation et leur conséquence : les commiter et les figer tels quels (suite : `/atelier:build`), ou en corriger qu'il nomme. Corrige-les selon ses retours, puis relance-les. Le relecteur de tests n'est pas lancé. Passe ensuite au commit et au gel ci-dessous, seulement quand l'utilisateur s'en déclare satisfait.
 
 ### En `light` et `minimal` : relecteur de tests
 
@@ -122,7 +128,7 @@ Puis, sans demander à l'utilisateur de relire les tests, passe au commit et au 
 
 Seulement quand les tests sont relus (en `full`, quand l'utilisateur s'en déclare satisfait) :
 1. Commite **les tests seuls**, prefix `test`, scope du domaine testé, description `add failing tests for AC-1..AC-n` (les `AC` de la tranche ; `add characterization tests` pour un REF ; après une réouverture, une description de ce qui change, ex. `cover AC-4 empty budget`).
-2. Fige-les : `atelier freeze-tests`. La commande refuse s'il reste des tests non commités, si le dernier commit ne contient pas de test, si une ligne d'un test d'une tranche précédente a été modifiée ou supprimée sans réouverture, un simple déplacement à l'identique étant accepté (elle liste les fichiers et leurs premières lignes non retrouvées : présente-les à l'utilisateur, qui décide de `/atelier:amend` et / ou `/atelier:write-tests <raison>` ; pas d'option pour passer outre), ou si le début de la tranche (`slice_base`) n'est plus un ancêtre de `HEAD` (seul l'utilisateur corrige ce champ). Après une réouverture, elle ajoute à la spec l'entrée « tests regelés : <hash> ».
+2. Fige-les : `atelier freeze-tests`. La commande refuse s'il reste des tests non commités, si le dernier commit ne contient pas de test, si une ligne d'un test d'une tranche précédente a été modifiée ou supprimée sans réouverture, un simple déplacement à l'identique étant accepté (elle liste les fichiers et leurs premières lignes non retrouvées : présente-les à l'utilisateur, avec les options, ta recommandation et leur conséquence : `/atelier:amend` et / ou `/atelier:write-tests <raison>`, ou rétablir les lignes ; il décide ; pas d'option pour passer outre), ou si le début de la tranche (`slice_base`) n'est plus un ancêtre de `HEAD` (seul l'utilisateur corrige ce champ). Après une réouverture, elle ajoute à la spec l'entrée « tests regelés : <hash> ».
 3. La commande écrit `tests_commit` dans la spec (au premier gel, aussi `slice: 1`, et l'entrée de regel le cas échéant) : commite aussitôt la spec seule, à chaque gel : `atelier commit-docs <ID> 'freeze tests' "<dossier du chantier>/spec.md"`. Rien de ce qu'écrit la commande ne reste non commité.
 4. Indique la suite : `/atelier:build` (la tranche en cours). Conseille de repartir d'un contexte propre : les tests et le plan portent la mémoire.
 

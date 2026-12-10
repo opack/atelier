@@ -250,3 +250,20 @@ describe('first slice without TDD, before any review', () => {
     assert.equal(setReviewedUpdate(sliceOne, 'a'.repeat(40)).values.slice, '2')
   })
 })
+
+describe('reopening of the tests marked as decided by the AI (reopen-tests --ai)', () => {
+  it('reopen-tests --ai écrit une réouverture marquée (Claude), que le regel traite comme toute réouverture [FEAT-77 AC-12]', () => {
+    const { directory } = atSliceTwo()
+    commitFiles(directory, { 'test/two.test.mjs': 'test deux\n' }, 'test: two')
+    atelierOk(directory, 'freeze-tests')
+    commitSpec(directory)
+    atelierOk(directory, 'reopen-tests', '--ai', 'RD3', 'cas oublié')
+    commitSpec(directory)
+    const entries = parseAmendments(specFileText(directory, 'FEAT-20')).entries
+    assert.match(entries.at(-1), /^- \d{4}-\d{2}-\d{2} : tests rouverts \(gel quitté : [0-9a-f]+\) \(Claude\) : RD3 cas oublié$/)
+    assert.ok(!specData(directory, 'FEAT-20').tests_commit)
+    commitFiles(directory, { 'test/three.test.mjs': 'cas oublié\n' }, 'test: forgotten case')
+    atelierOk(directory, 'freeze-tests')
+    assert.match(parseAmendments(specFileText(directory, 'FEAT-20')).entries.at(-1), /tests regelés/)
+  })
+})
