@@ -13,7 +13,7 @@ rel_parent: EPIC-14
 rel_depends_on: FEAT-52
 rel_origin: TEC-1/F1, FIX-18/F1, FEAT-21/F2, FEAT-52/F1, FEAT-52/F5, FEAT-53/F4
 slice_tdd: yes
-tests_commit: 
+tests_commit: cdb41af
 slice: 4
 slice_base: b9838ac52953578858b0224076d0a9ba24d72909
 ---
@@ -86,3 +86,4 @@ Retirer l'entrée d'Envo de `companions.json` et les lignes ajoutées par `init`
 - 2026-12-10 : TDD de la tranche 4 : activé : tranche 4 refondue : correction de la tranche vide (AC-11), code testé
 - 2026-12-10 : AC-11 ne compte que les documents des commits qui ne touchent ni `spec.md` ni `review.md`, OD12 : `set-reviewed` pose `slice_base` avant le commit de revue, qui porte souvent `decisions.md` ; sans cela, une tranche déclarée passerait pour livrée dès son ouverture (choix de Didier).
 - 2026-12-10 : tests rouverts (gel quitté : 6f25058) : OD12 : le commit de revue qui porte decisions.md juste après slice_base ne doit pas rendre une tranche déclarée livrée ; OD14 : en compagnon, le refus ne cite pas « sans livrable de code »
+- 2026-12-10 : tests regelés : cdb41af
