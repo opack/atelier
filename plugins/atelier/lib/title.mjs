@@ -20,7 +20,7 @@ const STEP_WORDS = {
 }
 
 // The word of {step} for a closed work item, by status: the only place that carries these words, shared by
-// stepWord (which produces them) and {progress} (which recognizes a closed work item by them).
+// stepWord (which produces them) and sliceNumber (which recognizes a closed work item by them).
 const CLOSED_STEP_WORDS = { done: 'done', abandoned: 'abandoned' }
 
 // state: { status, type, hasPlan, nextCommand } → the word of {step} ('' when there is none).
@@ -38,8 +38,11 @@ export function stepWord({ status, type, hasPlan, nextCommand }) {
 const present = (value) => (value === null || value === undefined ? '' : String(value))
 
 // A numbered slice only: the work item review ('chantier'), a single slice (the caller gives it a null slice
-// and slice count) or no plan have none. A numbered slice needs a positive integer slice count too.
-const sliceNumber = (summary) => (Number.isInteger(summary.slice) && Number.isInteger(summary.sliceCount) && summary.sliceCount > 0 ? summary.slice : null)
+// and slice count) or no plan have none, and neither has a closed work item (it shows its end state, whatever
+// slice it was in). A numbered slice needs a positive integer slice count too.
+const isClosed = (summary) => Object.values(CLOSED_STEP_WORDS).includes(summary.step)
+
+const sliceNumber = (summary) => (!isClosed(summary) && Number.isInteger(summary.slice) && Number.isInteger(summary.sliceCount) && summary.sliceCount > 0 ? summary.slice : null)
 
 const slicesOf = (summary) => (sliceNumber(summary) !== null ? present(summary.sliceCount) : '')
 
@@ -54,9 +57,8 @@ const PLACEHOLDERS = {
   slice: (summary) => present(sliceNumber(summary)),
   slices: slicesOf,
   progress: (summary) => {
-    // A closed work item shows its end state, whatever slice it was in.
-    const closed = Object.values(CLOSED_STEP_WORDS).includes(summary.step)
-    const slice = closed ? '' : present(sliceNumber(summary))
+    // Without a numbered slice (including a closed work item), the step word.
+    const slice = present(sliceNumber(summary))
     const slices = slicesOf(summary)
     return slice && slices ? `${slice}/${slices}` : present(summary.step)
   },
