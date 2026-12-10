@@ -65,8 +65,8 @@ Ces critères portent sur des consignes en prose et sur le site : ils se vérifi
 - [ ] AC-4 : Étant donné un remote `null` ou un fetch en échec, quand la recette s'applique, ou un compagnon (`mode` à `companion`) inutilisable, alors ses consignes suivent `/atelier:new` §3 (compagnon inutilisable : arrêt) (aucun remote : rien à dire ; sinon relais de `push.message`) et signalent le risque de collision, sans bloquer ni choisir un remote à la place de l'utilisateur. Vérifié en revue.
 - [ ] AC-5 : Étant donné `/atelier:adr`, quand il contrôle puis accepte un ADR, alors il a récupéré le remote une fois, avant le premier `atelier adr accept NNNN --check`. Vérifié en revue.
 - [ ] AC-6 : Étant donné les consignes modifiées, quand on les relit, alors aucune ne nomme `origin` ni ne déduit un remote ou une forme de push d'une sortie de git (ADR 0026). Vérifié en revue.
-- [ ] AC-8 : Étant donné l'ADR 0047, quand le chantier se clôt, alors il est accepté par `/atelier:adr` et l'ADR 0023 est dans `docs/adr/superseded/`. Vérifié par `atelier close-check`.
 - [ ] AC-7 : Étant donné le site, quand on lit `site/reference/limites.md` et `site/projet/pret-pour-ia.md`, alors ils décrivent le fetch, la réservation par push et les cas qui restent invisibles listés au §4 ; `npm run build` dans `site/` passe. Vérifié en revue et par le build.
+- [ ] AC-8 : Étant donné l'ADR 0047, quand le chantier se clôt, alors il est accepté par `/atelier:adr` et l'ADR 0023 est dans `docs/adr/superseded/`. Vérifié par `atelier close-check`.
 
 ## 6. Notes complémentaires
 <!-- Hors périmètre, contournement temporaire, communication utilisateur, autres endroits où ce schéma existe. Optionnel. -->
