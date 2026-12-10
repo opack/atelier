@@ -71,3 +71,12 @@
 - `commit-docs` par `commitDocsAsync` (`commit-docs`), serveur HTTP local dans le processus du test.
 - Le lanceur : `helpers-cli.test.mjs` compare chaque cas de l'AC-1 au binaire réel (sortie, code de sortie) ; `windows-launcher` vérifie `bin/atelier.cmd`.
 - Conséquence : plus aucun lancement direct du binaire pour une commande que le processus peut porter.
+
+## 2026-12-10 : relecture de l'ADR 0033 avant acceptation (AD1 à AD4)
+- Contexte : relecture critique avant `/atelier:adr`, aucun bloquant, quatre points à discuter, tous corrigés (accord Didier).
+- AD1 : l'absence d'état de la CLI entre deux appels de `main` devient une règle de la Décision (module, `process.env`, dossier courant, écouteurs ; cache dans la portée d'un appel ou vidé au début de chaque appel ; gardée par la revue, pas par un test).
+- AD2 : la Décision désigne le harnais partagé (aujourd'hui `runCli`, `test/helpers.mjs`) au lieu de figer `helpers-cli.mjs`, et dit que le harnais doit rendre la même sortie et le même code que le binaire.
+- AD3 : conséquence négative ajoutée : la sortie réelle du binaire n'est plus vérifiée que par les tests du lanceur pour les commandes qui tournent dans le processus.
+- AD4 : le besoin d'un processus séparé est défini (boucle d'événements à garder libre, signal, environnement impossible à porter dans le processus, bout en bout d'un hook).
+
+## 2026-12-10 : ADR 0033 acceptée par Claude
