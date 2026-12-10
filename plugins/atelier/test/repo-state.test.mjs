@@ -131,3 +131,79 @@ describe('atelier repo-state: configuration of the companion', () => {
     assert.deepEqual(stateOf(project, configDir).companion, { root: companion, config: { state: 'new', tracked: false } })
   })
 })
+
+// Slice 5 (reopening listed in decisions.md: OD23, configState `A `, OD21, several companions).
+// `project.uncommittedCode` (OD23): the paths of `uncommitted` that are code, that is outside the
+// documents of the project (`freePaths`), the folder of the work items and `.atelier/`, as `atelier use`
+// sorts them before letting a work item go; null without the configuration of atelier.
+describe('atelier repo-state: uncommitted code', () => {
+  it('le code non commité, sans les documents du chantier, les freePaths ni .atelier [TEC-96 AC-3]', () => {
+    const directory = makeRepository('main')
+    writeFileSync(join(directory, '.claude', 'atelier.json'), JSON.stringify({ workItemsDir: 'work', freePaths: ['notes/**'] }))
+    git(directory, 'add', '-A')
+    commit(directory, 'chore: config')
+    assert.deepEqual(stateOf(directory).project.uncommittedCode, [])
+    for (const folder of ['work/FEAT-1-x', 'notes', '.atelier', 'src']) mkdirSync(join(directory, folder), { recursive: true })
+    writeFileSync(join(directory, 'work', 'FEAT-1-x', 'spec.md'), '---\nid: FEAT-1\n---\n')
+    writeFileSync(join(directory, 'notes', 'todo.md'), '- rien\n')
+    writeFileSync(join(directory, '.atelier', 'pointer.json'), '{}\n')
+    writeFileSync(join(directory, 'src', 'app.js'), 'export const a = 1\n')
+    writeFileSync(join(directory, 'README.md'), '# hors freePaths ici\n')
+    const { project } = stateOf(directory)
+    assert.deepEqual([...project.uncommittedCode].sort(), ['README.md', 'src/app.js'])
+    assert.ok(project.uncommitted.includes('work/FEAT-1-x/spec.md'), 'uncommitted garde tout')
+  })
+
+  it('sans configuration d’atelier (init) : uncommittedCode vaut null, uncommitted est rendu [TEC-96 AC-3]', () => {
+    const directory = temporaryDirectory('atelier-tec96-bare-project-')
+    git(directory, 'init', '-q', '-b', 'main')
+    commit(directory, 'chore: init')
+    writeFileSync(join(directory, 'app.js'), 'export const a = 1\n')
+    const { project } = stateOf(directory)
+    assert.equal(project.uncommittedCode, null)
+    assert.deepEqual(project.uncommitted, ['app.js'])
+  })
+})
+
+describe('atelier repo-state: pushed under its own name while tracking another branch (OD21)', () => {
+  it('branche qui suit origin/main, poussée sans -u sous son nom : poussée tant que HEAD est dans origin/<branche> [TEC-96 AC-3]', () => {
+    const directory = makeRepository('main')
+    addRemote(directory, 'origin')
+    git(directory, 'push', '-q', 'origin', 'main')
+    git(directory, 'fetch', '-q', 'origin')
+    git(directory, 'switch', '-q', '--track', '-c', 'feat/FEAT-1-x', 'origin/main')
+    commit(directory, 'feat: one')
+    assert.equal(stateOf(directory).project.pushed, false, 'ni dans @{u} ni sur le remote')
+    git(directory, 'push', '-q', 'origin', 'feat/FEAT-1-x')
+    git(directory, 'fetch', '-q', 'origin')
+    assert.equal(stateOf(directory).project.pushed, true)
+    commit(directory, 'feat: two')
+    assert.equal(stateOf(directory).project.pushed, false)
+  })
+})
+
+describe('atelier repo-state: companion, slice 5', () => {
+  it('configuration seulement ajoutée à l’index (git status « A ») : new, suivie [TEC-96 AC-3]', () => {
+    const companion = companionDirectory()
+    git(companion, 'init', '-q', '-b', 'main')
+    commit(companion, 'chore: init')
+    const configDir = configDirectory()
+    const project = clientRepository({ origin: `https://${KEY}.git` })
+    writeRegistry(configDir, { [KEY]: companion })
+    git(project, 'switch', '-q', '-c', 'feature/login')
+    mkdirSync(join(companion, '.claude'))
+    writeFileSync(join(companion, '.claude', 'atelier.json'), JSON.stringify({ workItemsDir: 'docs/work-items' }))
+    git(companion, 'add', '.claude/atelier.json')
+    assert.deepEqual(stateOf(project, configDir).companion, { root: companion, config: { state: 'new', tracked: true } })
+  })
+
+  it('deux remotes du projet inscrits pour deux compagnons distincts : companion vaut null [TEC-96 AC-3]', () => {
+    const configDir = configDirectory()
+    const first = companionRepository(['FEAT-1'])
+    const second = companionRepository(['FEAT-2'])
+    const project = clientRepository({ origin: `https://${KEY}.git`, upstream: 'https://github.com/other/app.git' })
+    writeRegistry(configDir, { [KEY]: first, 'github.com/other/app': second })
+    git(project, 'switch', '-q', '-c', 'feature/login')
+    assert.equal(stateOf(project, configDir).companion, null)
+  })
+})

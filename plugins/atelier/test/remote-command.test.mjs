@@ -270,3 +270,16 @@ describe('atelier remote: unknown default branch on the remote chosen for it', (
     assert.doesNotMatch(project.push.message, /git fetch fork|set-head fork/)
   })
 })
+
+describe('atelier remote: push of the project in companion mode (RD32)', () => {
+  it('le projet d’un compagnon : branche d’intégration poussée avec -u vers son remote ; branche par défaut jamais poussée [TEC-96 AC-2, AC-5]', () => {
+    const configDir = configDirectory()
+    const companion = companionRepository(['FEAT-1'])
+    const project = clientWithDecoys()
+    writeRegistry(configDir, { [KEY]: companion })
+    git(project, 'switch', '-q', '-c', 'epic/EPIC-1-x')
+    assert.deepEqual(remoteOf(project, configDir).project.push, { args: ['push', '-u', 'origin', 'epic/EPIC-1-x'], reason: null, message: null })
+    git(project, 'switch', '-q', 'main')
+    assert.deepEqual(remoteOf(project, configDir).project.push, { args: null, reason: 'default-branch', message: null })
+  })
+})

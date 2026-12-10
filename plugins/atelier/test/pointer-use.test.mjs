@@ -1,5 +1,6 @@
 import assert from 'node:assert/strict'
 import { existsSync, mkdirSync, readFileSync, writeFileSync } from 'node:fs'
+import { rmSync } from 'node:fs'
 import { join } from 'node:path'
 import { describe, it } from 'node:test'
 import {
@@ -263,5 +264,43 @@ describe('atelier use --json: the spec compared with HEAD', () => {
     git(companion, 'add', '-A')
     commit(companion, 'docs(work-items): [FEAT-1] use branch')
     assert.deepEqual(useJson(project, 'FEAT-1', env).spec, { path, commit: 'no', reason: 'unchanged' })
+  })
+})
+
+// Slice 5 (reopening listed in decisions.md): the value of `branch:` changed in HEAD, and line endings (OD20).
+describe('atelier use --json: branch value and line endings', () => {
+  const useJson = (directory, id) => {
+    const run = atelierWithEnv(directory, {}, 'use', id, '--json')
+    assert.equal(run.status, 0, run.output)
+    return JSON.parse(run.stdout)
+  }
+
+  it('branch: déjà dans HEAD avec une autre valeur : seule sa valeur change, à commiter sans demander [TEC-96 AC-3]', () => {
+    const directory = repositoryOn('dev', { main: [{ id: 'FEAT-1', relations: { branch: 'ancienne' } }] })
+    const path = join(workItemDirectoryOf(directory, 'FEAT-1'), 'spec.md')
+    assert.deepEqual(useJson(directory, 'FEAT-1').spec, { path, commit: 'yes', reason: 'branch-only' })
+    assert.match(specOf(directory, 'FEAT-1'), /^branch: dev$/m)
+  })
+
+  it('copie de travail en CRLF avec core.autocrlf (checkout Windows) : inchangée pour git, puis seul branch: diffère [TEC-96 AC-3]', () => {
+    const directory = repositoryOn('dev', { main: [{ id: 'FEAT-1', relations: { branch: 'dev' } }, { id: 'FEAT-2' }] })
+    git(directory, 'config', 'core.autocrlf', 'true')
+    // Checked out again by git, which writes them in CRLF.
+    for (const id of ['FEAT-1', 'FEAT-2']) rmSync(join(workItemDirectoryOf(directory, id), 'spec.md'))
+    git(directory, 'checkout', '--', '.')
+    assert.match(specOf(directory, 'FEAT-1'), /\r\n/)
+    assert.equal(git(directory, 'status', '--porcelain').trim(), '', 'git voit les specs inchangées')
+    const first = join(workItemDirectoryOf(directory, 'FEAT-1'), 'spec.md')
+    const second = join(workItemDirectoryOf(directory, 'FEAT-2'), 'spec.md')
+    assert.deepEqual(useJson(directory, 'FEAT-1').spec, { path: first, commit: 'no', reason: 'unchanged' })
+    assert.deepEqual(useJson(directory, 'FEAT-2').spec, { path: second, commit: 'yes', reason: 'branch-only' })
+  })
+
+  it('spec passée entièrement en CRLF sans core.autocrlf : git la voit modifiée partout, demander [TEC-96 AC-3]', () => {
+    const directory = repositoryOn('dev', { main: [{ id: 'FEAT-1' }] })
+    git(directory, 'config', 'core.autocrlf', 'false')
+    const path = join(workItemDirectoryOf(directory, 'FEAT-1'), 'spec.md')
+    writeFileSync(path, readFileSync(path, 'utf8').replace(/\n/g, '\r\n'))
+    assert.deepEqual(useJson(directory, 'FEAT-1').spec, { path, commit: 'ask', reason: 'other-lines' })
   })
 })

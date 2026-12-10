@@ -328,28 +328,6 @@ describe('atelier base --json: bases without a remote, missing or without a merg
     assert.equal(result.mergeBase, null)
   })
 
-  it('branche par défaut sans ancêtre commun avec HEAD : pas de ref, l’erreur merge-base-missing nomme la ref, pas de base de fusion [TEC-96 AC-2]', () => {
-    const directory = makeRepository('main')
-    addRemote(directory, 'origin')
-    git(directory, 'switch', '-q', '-c', 'feat/FEAT-3-x')
-    writeWorkItem(directory, { id: 'FEAT-3', tdd: 'yes' })
-    commitAll(directory, 'docs(work-items): [FEAT-3] spec')
-    pointTo(directory, 'FEAT-3')
-    // origin/main holds a history unrelated to HEAD (no common ancestor).
-    git(directory, 'switch', '-q', '--orphan', 'unrelated')
-    commit(directory, 'chore: unrelated history')
-    push(directory, 'origin', 'unrelated:main')
-    git(directory, 'switch', '-q', '-f', 'feat/FEAT-3-x')
-
-    const result = baseOf(directory)
-    assert.equal(result.base.branch, 'main')
-    assert.equal(result.base.remote, 'origin')
-    assert.equal(result.base.ref, null)
-    assert.equal(result.base.error.reason, 'merge-base-missing')
-    assert.match(result.base.error.message, /origin\/main/)
-    assert.equal(result.mergeBase, null)
-  })
-
   it('branche par défaut introuvable sur le remote choisi : le message conseille fetch et set-head sur ce remote ; sans remote choisi, ni l’un ni l’autre [TEC-96 AC-2]', () => {
     const chosen = makeRepository('main')
     addRemote(chosen, 'origin')
@@ -380,6 +358,24 @@ describe('atelier base --json: the version of an EPIC read on the current branch
     // The local integration branch, current, is ahead of origin: it is the ref of the rule, and EPIC-1 is done there.
     writeWorkItem(directory, { id: 'EPIC-1', status: 'done', relations: { integration_branch: 'yes' } })
     commitAll(directory, 'docs(work-items): [EPIC-1] done')
+
+    assert.deepEqual(baseOf(directory, '--no-parent').epics, [])
+  })
+})
+
+describe('atelier base --json: the version of an EPIC kept on its integration branch (RD28)', () => {
+  it('l’option déclarée sur main mais retirée dans la version retenue de sa branche d’intégration : l’EPIC n’est pas listé [TEC-96 AC-3]', () => {
+    const directory = makeRepository('main')
+    addRemote(directory, 'origin')
+    writeWorkItem(directory, { id: 'EPIC-1', relations: { integration_branch: 'yes' } })
+    commitAll(directory, 'docs(work-items): [EPIC-1] spec')
+    push(directory, 'origin', 'main')
+    git(directory, 'switch', '-q', '-c', EPIC_BRANCH)
+    writeWorkItem(directory, { id: 'EPIC-1' })
+    commitAll(directory, 'docs(work-items): [EPIC-1] integration branch dropped')
+    push(directory, 'origin', EPIC_BRANCH)
+    git(directory, 'switch', '-q', 'main')
+    git(directory, 'branch', '-q', '-D', EPIC_BRANCH)
 
     assert.deepEqual(baseOf(directory, '--no-parent').epics, [])
   })

@@ -220,3 +220,22 @@ describe('point de départ d’un enfant d’EPIC à branche d’intégration', 
     refused(directory, 'integration-diverged')
   })
 })
+
+describe('point de départ sans ancêtre commun avec la branche par défaut distante (RD27)', () => {
+  it('merge-base-missing nomme la base par son nom court (origin/HEAD), jamais par refs/ [TEC-96 AC-2]', () => {
+    const directory = makeRepository('main')
+    git(directory, 'remote', 'add', 'origin', directory)
+    git(directory, 'update-ref', 'refs/remotes/origin/main', 'main')
+    git(directory, 'symbolic-ref', 'refs/remotes/origin/HEAD', 'refs/remotes/origin/main')
+    git(directory, 'switch', '-q', '--orphan', 'feat/FEAT-20-x')
+    commitFiles(directory, { '.claude/atelier.json': JSON.stringify({ workItemsDir: 'docs/work-items' }) }, 'chore: init')
+    writeWorkItem(directory, { id: 'FEAT-20', tdd: 'yes', files: { 'plan.md': planOf([1, 2]) } })
+    git(directory, 'add', '-A')
+    commit(directory, 'docs(work-items): [FEAT-20] spec')
+    pointTo(directory, 'FEAT-20')
+    refused(directory, 'merge-base-missing')
+    const { message } = newTestsCommand(directory).json.error
+    assert.match(message, /origin\/(HEAD|main)/)
+    assert.doesNotMatch(message, /refs\//)
+  })
+})
