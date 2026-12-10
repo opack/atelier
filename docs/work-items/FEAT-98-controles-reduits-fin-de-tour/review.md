@@ -196,3 +196,20 @@ Traitement d'un point, la cellule commence par l'un de ces mots-clés : corrigé
 | RD15. Deux descriptions de `state` dans le commentaire de `decideStop`, une périmée | `plugins/atelier/lib/stop-hook.mjs:14` | corrigé (54b6744) |
 
 - Bilan de la revue : AC-1 à AC-12 couverts par des tests étiquetés qui passent (1478/1478) ; AC-13 et AC-14 vérifiés en revue ; AC-15 par l'ADR 0027 proposé, à accepter par `/atelier:adr` avant la clôture ; AC-16 par la mesure consignée (ca6a785). Cohérence entre tranches, restes, taille des fichiers et ADR en vigueur : OK. RD5, RD7 et OD2 restent reportés aux Suites du bilan.
+
+## Revue 2 : chantier : 2026-12-10
+- Commit revu : 4bff512
+- Base : 802bfb0
+- Corrections depuis la revue 1 : 54b6744
+
+### Bloquant
+| Point | Fichier | Traitement |
+|---|---|---|
+| Aucun | | |
+
+### À discuter
+| Point | Fichier | Traitement |
+|---|---|---|
+| Aucun | | |
+
+- Bilan de la revue : RD13 (configuration valide, `checksProblems` vide, script essayé sur une liste réelle : 74/74), RD14 (phrase conforme à `commandCheckSpec`) et RD15 (liste de `state` conforme aux champs lus et écrits) réglés, sans régression ; 1478/1478.
