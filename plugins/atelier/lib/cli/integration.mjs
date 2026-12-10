@@ -2,12 +2,13 @@
 // and the filter dropping files of a SPIKE reverted to the base after its review (`withoutSpikeRevertedFiles`).
 
 import { isSpikeWorkItemReviewed, withoutRevertedToBase } from '../close.mjs'
-import { workItemBase, integrationRefChoice } from '../integration.mjs'
+import { workItemBase, integrationRefChoice, openIntegrationEpics } from '../integration.mjs'
 import { parseRelations } from '../relations.mjs'
 import { findProjectRoot, git, gitObjectExists, gitPaths, isAncestor, requireConfig } from './common.mjs'
-import { defaultBaseRef, defaultBranchName } from './identifiers.mjs'
-import { defaultBranchUnknownDetail, remoteOfBranch } from './remote.mjs'
+import { activeWorkItem, currentBranch, defaultBaseRef, defaultBranchName, referenceBranchRef } from './identifiers.mjs'
+import { defaultBranchRemote, defaultBranchUnknownDetail, remoteOfBranch } from './remote.mjs'
 import { remoteRefusalMessage } from '../remote.mjs'
+import { shortRefName } from '../common.mjs'
 import { workItemIndex } from './relations.mjs'
 
 // ---------- Base of a work item ----------
@@ -133,7 +134,80 @@ export function withoutSpikeRevertedFiles(projectRoot, config, workItem, files, 
   return withoutRevertedToBase(workItem, files, net.error || net.atHead ? null : net.files)
 }
 
+// ---------- `atelier base` ----------
+
+// { branch, remote, ref, error } of the integration branch `integration` (see integrationBranchOf), ref
+// short (`fork/epic/EPIC-1-x`, `epic/EPIC-1-x`), null with `error` { reason, message } when unavailable.
+function integrationReport(projectRoot, integration) {
+  const choice = baseRefChoiceOf(projectRoot, integration)
+  const { branch, remoteName } = integration
+  return choice.error
+    ? { branch, remote: remoteName, ref: null, error: { reason: choice.reason, message: choice.error } }
+    : { branch, remote: remoteName, ref: shortRefName(choice.ref), error: null }
+}
+
+// Same for the default branch: ref read on its remote (see referenceBranchRef), or the reason it is unknown.
+function defaultBranchReport(projectRoot) {
+  const ref = referenceBranchRef(projectRoot)
+  const branch = defaultBranchOf(projectRoot)
+  const remote = defaultBranchRemote(projectRoot).remote
+  return ref
+    ? { branch, remote, ref, error: null }
+    : { branch, remote, ref: null, error: { reason: 'default-branch-unknown', message: `branche par défaut inconnue (${defaultBranchUnknownDetail(projectRoot)})${remote ? `. Lance \`git fetch ${remote}\` puis \`git remote set-head ${remote} --auto\`` : ''}` } }
+}
+
+const BASE_USAGE = 'Usage : atelier base --json [--parent <ID> | --no-parent] (sans option : base du chantier actif ; --parent <ID> : base d’un chantier à ouvrir sous l’EPIC <ID> ; --no-parent : sans parent)'
+
+// `atelier base --json`: the bases and starting points the skills read (see test/integration-base.test.mjs).
+function commandBaseJson(options) {
+  const position = options.indexOf('--parent')
+  const given = position >= 0 ? options[position + 1] : null
+  const noParent = options.includes('--no-parent')
+  if ((position >= 0 && (!given || given.startsWith('-'))) || (position >= 0 && noParent)) {
+    console.error(BASE_USAGE)
+    process.exit(1)
+  }
+  const projectRoot = findProjectRoot()
+  const config = requireConfig(projectRoot)
+  const active = position < 0 && !noParent ? activeWorkItem(projectRoot, config).workItem : null
+  if (position < 0 && !noParent && !active?.spec) {
+    console.error(`Aucun chantier actif. ${BASE_USAGE}`)
+    process.exit(1)
+  }
+  const index = workItemIndex(projectRoot, config)
+  const parent = active ? parseRelations(active.spec.data).parent[0] ?? null : given?.toUpperCase() ?? null
+  const { branch, epic, warning } = baseOfParent(projectRoot, config, parent, index)
+  const integration = epic ? integrationOfBase(projectRoot, { branch, epic }) : null
+  const base = integration ? integrationReport(projectRoot, integration) : defaultBranchReport(projectRoot)
+  let mergeBase = null
+  if (base.ref) {
+    try {
+      mergeBase = git(projectRoot, ['merge-base', base.ref, 'HEAD'])
+    } catch {
+      mergeBase = null
+    }
+  }
+  const reports = new Map()
+  const reportOf = (name) => {
+    if (!reports.has(name)) reports.set(name, integrationReport(projectRoot, { branch: name, ...integrationRefs(projectRoot, name) }))
+    return reports.get(name)
+  }
+  const epics = openIntegrationEpics(index, { currentBranch: currentBranch(projectRoot), chosenRefOf: (name) => reportOf(name).ref })
+    .map(({ id, branch: name }) => ({ id, ...reportOf(name) }))
+  console.log(JSON.stringify({ parent, epic, warning, base, mergeBase, defaultBranch: defaultBranchReport(projectRoot), epics }, null, 2))
+}
+
 export function commandBase(options) {
+  // Only --json, --parent <ID> and --no-parent exist: anything else is refused.
+  const known = options.filter((option, i) => ['--json', '--parent', '--no-parent'].includes(option) || options[i - 1] === '--parent')
+  if (known.length !== options.length) {
+    console.error(BASE_USAGE)
+    process.exit(1)
+  }
+  if (options.includes('--json')) {
+    commandBaseJson(options)
+    return
+  }
   const position = options.indexOf('--parent')
   const parentId = position >= 0 ? options[position + 1] : null
   if (!parentId || parentId.startsWith('-')) {

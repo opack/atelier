@@ -5,7 +5,7 @@ import { repositoryKeys } from './companion-roots.mjs'
 import { findProjectRoot, gitOutput, resolveConfig } from './common.mjs'
 import { currentBranch } from './identifiers.mjs'
 import { defaultBranchOf } from './integration.mjs'
-import { defaultBranchUnknownDetail, remoteOfBranch, remotesOf } from './remote.mjs'
+import { defaultBranchRemote, defaultBranchUnknownDetail, remoteOfBranch, remotesOf } from './remote.mjs'
 
 // What the skills read about a repository (`atelier remote --json`): its remotes, the remote of the rule
 // for its current branch, whether a remote can register a companion, the branch and the push to run.
@@ -24,6 +24,7 @@ function remoteReport(root, companion) {
     // The default branch only matters to a project push.
     defaultBranch: companion ? null : defaultBranchOf(root),
     defaultBranchDetail: companion ? null : defaultBranchUnknownDetail(root),
+    defaultRemote: companion ? null : defaultBranchRemote(root).remote,
     trackedMerge: merge ? merge.replace(/^refs\/heads\//, '') : null,
   })
   return { remotes, remote, usable: repositoryKeys(root).length > 0, branch, push }

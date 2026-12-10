@@ -3,7 +3,7 @@
 // Pure functions: no access to the disk, git or the environment.
 
 import { DEFAULT_REMOTE } from './remote.mjs'
-import { headerOf, parseRelations } from './relations.mjs'
+import { CLOSED_STATUSES, headerOf, parseRelations } from './relations.mjs'
 
 // ---------- Integration branch ----------
 
@@ -141,4 +141,29 @@ export function integrationDeliveries(index, ids, defaultBranch = null) {
     }
   }
   return deliveries
+}
+
+// Open EPICs with an integration branch, read from every branch of the index: [{ id, branch }] by id.
+// An EPIC is open when the version of its integration branch is neither done nor abandoned: the version
+// on `chosenRefOf(branch)` (short ref the rule chose, null when none; the tree's when it is `currentBranch`), else the most recent version found
+// on a branch of that name (local or remote-tracking), else the one of `currentBranch` or of the tree. The version kept must declare the integration branch.
+export function openIntegrationEpics(index, { currentBranch, chosenRefOf }) {
+  const epics = []
+  for (const entry of index.values()) {
+    const declared = [entry.here, ...entry.branches.map((version) => version.data)].filter((data) => hasIntegrationBranch(data))
+    if (declared.length === 0 || !entry.directory) continue
+    const branch = integrationBranchName(entry.directory)
+    const chosen = chosenRefOf(branch)
+    const named = entry.branches.filter((version) => version.branch === branch || version.branch.endsWith(`/${branch}`))
+    const found = named.find((version) => version.branch === chosen)
+      ?? [...named].sort((a, b) => (b.date ?? 0) - (a.date ?? 0))[0]
+    // The index leaves out the current branch: when the rule chose it, its version is the one of the tree.
+    const chosenHere = chosen && chosen === currentBranch ? entry.here : null
+    const data = chosenHere ?? found?.data ?? (branch === currentBranch ? entry.here : null) ?? headerOf(entry)
+    if (!hasIntegrationBranch(data)) continue
+    if (!CLOSED_STATUSES.includes(data?.status || 'draft')) {
+      epics.push({ id: entry.id, branch })
+    }
+  }
+  return epics.sort((a, b) => a.id.localeCompare(b.id))
 }

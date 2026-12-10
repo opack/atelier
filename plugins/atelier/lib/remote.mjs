@@ -48,15 +48,21 @@ export function remoteRefusalMessage(remotes, context, branch) {
 // `branch` merges from (`branch.<b>.merge`, without `refs/heads/`) when it tracks `remote`, else null.
 // In a companion the branch is always pushed under its own name, even the default one (commit-docs).
 // → { args, reason, message }: `args` null with a `reason` among no-remote, detached, remote-unchosen,
-// default-branch-unknown, default-branch; `message` only explains remote-unchosen and default-branch-unknown.
-export function pushPlan({ branch, remotes, remote, companion, defaultBranch, defaultBranchDetail, trackedMerge }) {
+// default-branch-unknown, default-branch; `defaultRemote` is the remote of the rule for the default branch
+// (null when none is chosen; required outside a companion); `message` only explains remote-unchosen and default-branch-unknown.
+export function pushPlan({ branch, remotes, remote, companion, defaultBranch, defaultBranchDetail, trackedMerge, defaultRemote }) {
   const none = (reason, message = null) => ({ args: null, reason, message })
   if (remotes.length === 0) return none('no-remote')
-  if (!branch) return none('detached')
+  // Detached HEAD: the remote of the rule is that of no branch; several remotes without a choice are named.
+  if (!branch) return none('detached', remote === null ? remoteRefusalMessage(remotes, 'default') : null)
   if (remote === null) return none('remote-unchosen', remoteRefusalMessage(remotes, 'branch', branch))
   if (companion) return { args: ['push', remote, branch], reason: null, message: null }
   if (defaultBranch === null) {
-    return none('default-branch-unknown', `branche par défaut inconnue (${defaultBranchDetail}) : atelier ne peut pas savoir si ${branch} en est une, rien n’est poussé. Pousse d’abord la branche par défaut sur ${remote}, ou lance \`git fetch ${remote}\` puis \`git remote set-head ${remote} --auto\``)
+    const unknown = `branche par défaut inconnue (${defaultBranchDetail}) : atelier ne peut pas savoir si ${branch} en est une, rien n’est poussé`
+    // `defaultRemote` null: no remote is chosen for the default branch, only renaming a remote helps (the detail says it).
+    if (typeof defaultRemote !== 'string' && defaultRemote !== null) throw new Error('pushPlan: defaultRemote is required outside a companion')
+    if (defaultRemote === null) return none('default-branch-unknown', unknown)
+    return none('default-branch-unknown', `${unknown}. Pousse d’abord la branche par défaut sur ${defaultRemote}, ou lance \`git fetch ${defaultRemote}\` puis \`git remote set-head ${defaultRemote} --auto\``)
   }
   if (branch === defaultBranch) return none('default-branch')
   // A branch tracking a remote branch other than the default one keeps the explicit form: a bare push is
