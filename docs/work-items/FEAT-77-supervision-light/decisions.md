@@ -90,3 +90,8 @@ Une décision qui s'impose aux chantiers suivants (portée projet) devient un AD
 - Écarté : la règle mot pour mot d'AC-6, parce qu'une décision tranchée par l'utilisateur pendant la tranche n'empêcherait plus le commit sans question.
 - `set-tdd` (`write-tests`) commite désormais `plan.md` et `decisions.md` avec la spec, qu'il modifiait sans les commiter (AC-9) ; choix de Didier.
 - La règle de l'écart au plan est écrite une fois dans `build` (section « Écart au plan »), comme dans `review` (information de la revue de la tranche 3).
+
+## 2026-12-10 : revue 1 de la tranche 4
+- RD14, option (a) : en `light`, le commit des corrections de revue se fait sans question seulement si tous les points corrigés sont des corrections directes et qu'aucune condition du §3 de `build` ne survient pendant ce lancement ; choix de Didier. Écartés : (b) le choix fait dans `review` suffit, plus léger mais contraire à la décision « plus stricte » de la tranche 4 ; (c) ne rien faire, deux lectures possibles.
+- RD18, option (a) : `write-tests` ne repose pas la question d'une assertion figée que l'utilisateur a déjà décidé de modifier (sa raison, jamais une raison écrite par Claude) ; choix de Didier. Écarté : (b) la double question, sûre mais contraire à « ne poser de questions que sur ce qui manque ».
+- RD19, option (b) : le marqueur `(Claude)` vaut à tout niveau, et en `full` les décisions consignées pendant la tranche figurent au résumé de validation du commit ; choix de Didier. Écartés : (a) seul, qui laisse en `full` des décisions non présentées ; (c) ne rien faire, des décisions de Claude passeraient pour des accords humains.

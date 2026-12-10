@@ -123,3 +123,32 @@ Idée pour la tranche 3 : la skill `review` doit lire `reviewCount: 0` avec `val
   - Au §5, seul le texte de `validationReason` distingue « reprendre » de « s'arrêter » pour une validation vide ; un code de cas dans le JSON le réglerait si besoin.
   - « Ne remonte que des bloquants et des décisions » figure deux fois au §2 depuis RD9, sans contradiction.
 - Bilan de la revue : RD8 à RD11 réglés sans régression ; RD12 et RD13, causés par les corrections, corrigés avec l'accord de Didier, sans troisième revue (son choix).
+
+## Revue 1 : tranche 4 : 2026-12-09
+- Commit revu : 0aa5a0a
+- Base : 68619e8
+
+### Bloquant
+| Point | Fichier | Traitement |
+|---|---|---|
+| Aucun | | |
+
+### À discuter
+| Point | Fichier | Traitement |
+|---|---|---|
+| RD14. Commit en `light` de la correction d'un point de revue : `build` et `review` ne disent pas la même chose | `plugins/atelier/skills/build/SKILL.md` | corrigé (f7f74d3, option a choisie par Didier) |
+| RD15. `write-tests` pose le niveau de supervision autrement que `build` et `review` | `plugins/atelier/skills/write-tests/SKILL.md` | corrigé (f7f74d3) |
+| RD16. `build` renvoie l'ajout d'un test à `write-tests` même sans TDD | `plugins/atelier/skills/build/SKILL.md` | corrigé (f7f74d3) |
+| RD17. Réouverture en `light` : l'identifiant seul ne dit pas l'AC visé | `plugins/atelier/skills/write-tests/SKILL.md` | corrigé (f7f74d3) |
+| RD18. Une assertion figée que l'utilisateur a déjà décidé de modifier entraîne une seconde question | `plugins/atelier/skills/write-tests/SKILL.md` | corrigé (f7f74d3, option a choisie par Didier) |
+| RD19. Marqueur `(Claude)` limité au `light` par le template, appliqué à tous les niveaux par `build` | `plugins/atelier/templates/decisions.md`, `plugins/atelier/skills/build/SKILL.md` | corrigé (f7f74d3, option b choisie par Didier) |
+| RD20. Règle du marqueur `(Claude)` rangée dans « Écart au plan » | `plugins/atelier/skills/build/SKILL.md` | corrigé (f7f74d3) |
+| RD21. « Sans TDD » : « ses conditions » ambigu | `plugins/atelier/skills/build/SKILL.md` | corrigé (f7f74d3) |
+
+- Informations :
+  - Quelques arrêts n'ont qu'une issue (apostrophe dans un argument, `slice_base`, tests non écrits) : pas un choix, acceptable pour AC-10.
+  - Les entrées de `decisions.md` d'`implementer` ou de l'overfit-checker sans écart au plan ne sont commitées qu'avec la revue (antérieur à la tranche).
+  - `write-tests` disait « traité `test ajouté` » pour un point encore à traiter : ajusté avec RD15.
+  - L'entrée de la tranche 4 de `decisions.md` contient une puce choisie par Claude sans marqueur, sans conséquence (plugin de main, ADR 0008).
+  - `set-tdd` qui commite un `plan.md` absent : sans risque, `commit-docs` ignore un fichier absent.
+- Bilan de la revue : huit points à discuter, tous corrigés avec l'accord de Didier.
