@@ -135,9 +135,14 @@ Une décision qui dépasse le chantier (choix de lib, convention, architecture) 
 - OD16 reporté : `/supprimée/` dans `branches-delete.test.mjs` reconnaît aussi « non supprimée » ; à ancrer si les tests sont rouverts pour une autre raison (la suppression reste prouvée par la liste des branches et par `deleted`).
 
 ## 2026-12-10 : tranche 5, skill `/atelier:branches` et site
-- La skill supprime par `atelier branches --json --delete <noms>` (noms exacts confirmés, jamais `--delete` seul) pour lire `deleted`, `error` et `refused` sans analyser du texte ; `--json` avant `--delete`, qui ramasse tous les arguments qui le suivent. Écarté : la sortie texte.
+- La skill supprime par `atelier branches --json --delete <noms>` (noms exacts confirmés, jamais `--delete` seul) pour lire `deleted`, `error` et `refused` sans analyser du texte ; `--json` placé avant `--delete` par lisibilité (`parseArguments` le reconnaît à toute place, seuls les arguments sans tiret qui suivent `--delete` sont des noms). Écarté : la sortie texte.
 - Une branche nommée dans la demande est retrouvée dans la liste : gardée ou inconnue, la skill le dit et ne la supprime pas ; supprimable à la main, elle compte comme nommée par l'utilisateur (AC-15).
 - La skill ne propose jamais `git branch -D` pour contourner un refus de git (AC-19) ; elle ne l'évoque que si l'utilisateur le demande.
 - Un échec de `git fetch --prune` ou de `git worktree prune` se signale en une ligne sans bloquer ; sans branche supprimable ni supprimable à la main, la skill le dit et s'arrête sans question.
 - Site : `reference/commandes.md` (skill et CLI) et une mention dans `guide/demarrage-rapide.md`, qui énumère les commandes de consultation ; aucune autre page ne liste toutes les skills.
 - Version 0.30.0 (mineure) : main est en 0.27.0 et FEAT-77 comme FEAT-88 ont pris 0.28.0 sur leurs branches ; le second des deux à fusionner prendra 0.29.0. Choix de Didier : éviter toute collision, quitte à ajuster si l'ordre de fusion change.
+
+## 2026-12-10 : revue 1 de la tranche 5
+- RD12 (option a, choix de Didier) : `--delete --json` rend `commit` (hash court lu avant suppression, `null` si la branche n'est pas supprimée ou pas visée) ; clé ajoutée, `schemaVersion` inchangé (ADR 0024 appliqué par analogie). Le hash vit dans le résultat de suppression ; `formatDeletion` garde sa `Map` de hash séparée (signature figée par les tests de la tranche 4). Écarté : faire supprimer la skill en sortie texte (option b), qui revenait sur le choix d'une sortie structurée.
+- RD14 : noms de branche et remote passés au shell entre apostrophes simples ; une valeur qui en contient une n'est pas lancée.
+- RD15 : section « Le nettoyage des branches locales » dans `limites.md`, avec une quatrième puce sur la restauration par `git branch <nom> <commit>`.
