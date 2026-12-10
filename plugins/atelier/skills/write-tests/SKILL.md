@@ -15,19 +15,21 @@ Arguments reçus : `$ARGUMENTS`
 
 **Sollicitations** : toute question à l'utilisateur, relecture des tests en `full` comprise, présente les options, ta recommandation et la conséquence de chacune (celle de ne rien faire comprise) ; aucune n'attend un simple « ok ».
 
+**Niveau de supervision** : `workItem.supervision` de `atelier status --json` (`full`, `light` ou `minimal`). `minimal` se conduit comme `light` (jamais moins d'humain que `light`) : ce qui est dit de `light` vaut aussi pour lui.
+
 **Nous faisons du développement piloté par les tests (TDD).** À cette étape, tu écris **uniquement des tests**. Tu n'écris **aucun code d'implémentation**, ni réel ni factice : pas de stub, pas de mock de la fonctionnalité à construire, pas de valeur codée en dur pour faire passer un test, même pour une fonctionnalité qui n'existe pas encore dans le code. Le hook d'atelier refuse d'ailleurs toute écriture hors des fichiers de test pendant cette phase.
 
 ## 0. Préalables
 
-`atelier status --json` : il faut une spec **signée**. `slice` et `sliceCount` donnent la tranche en cours (`null` pour un chantier à tranche unique ; `"chantier"` pendant la revue du chantier). Hors EPIC, si `workItem.supervision` vaut `null`, arrête-toi sans supposer de niveau : cite `workItem.supervisionProblem` et demande à l'utilisateur de le corriger (voir §3) ; recommande `full` (le défaut) sauf intention contraire, et précise que la skill reste arrêtée tant que ce n'est pas corrigé. Puis, selon `testDrivenPhase` :
+`atelier status --json` : il faut une spec **signée**. `slice` et `sliceCount` donnent la tranche en cours (`null` pour un chantier à tranche unique ; `"chantier"` pendant la revue du chantier). Hors EPIC, si `workItem.supervision` vaut `null`, arrête-toi sans supposer de niveau : cite `workItem.supervisionProblem` et demande à l'utilisateur de le corriger (voir §3) ; recommande `full` (la valeur par défaut) sauf intention contraire, et précise que la skill reste arrêtée tant que ce n'est pas corrigé. Puis, selon `testDrivenPhase` :
 - **`none`** : l'utilisateur a choisi de ne pas mener ce chantier, ou cette tranche, en TDD (`tdd: no` du chantier, ou tranche déclarée « TDD : non » dans le plan, `slice_tdd: no`). Il n'y a ni phase « tests d'abord » ni gel : dis-le et propose `/atelier:build`, où les tests s'ajoutent avec le code.
 - **`writing-tests`** : tests de la tranche en cours, ou tests déjà rouverts. Va à l'étape 1. Si un test d'une tranche précédente doit changer (argument fourni), rouvre-le d'abord comme ci-dessous : c'est possible dès la tranche 2.
-- **`implementing`** : les tests sont figés. Les rouvrir est une décision de l'utilisateur, sauf en `light` (et `minimal`) pour **ajouter** un test, ou en reformuler un sans changer ses assertions, sur un point de revue ou de surapprentissage traité `test ajouté` : rouvre alors sans demander son accord, et dis-le.
+- **`implementing`** : les tests sont figés. Les rouvrir est une décision de l'utilisateur, sauf en `light` pour **ajouter** un test, ou en reformuler un sans changer ses assertions, sur un point de revue ou de surapprentissage à traiter `test ajouté` : rouvre alors sans demander son accord, et dis-le.
 
-À tous les niveaux, modifier ou retirer une **assertion figée** arrête la skill pour l'utilisateur, avec les options, ta recommandation et leur conséquence (modifier parce que le test est faux, amender d'abord la spec par `/atelier:amend`, ou laisser le test tel quel) ; une correction qui demande d'**amender la spec** l'arrête aussi (`/atelier:amend`).
+À tous les niveaux, modifier ou retirer une **assertion figée** arrête la skill pour l'utilisateur, avec les options, ta recommandation et leur conséquence (modifier parce que le test est faux, amender d'abord la spec par `/atelier:amend`, ou laisser le test tel quel), sauf si l'utilisateur l'a lui-même déjà décidé pour cette assertion (sa raison en argument ou dans la conversation ; une raison écrite par Claude ne compte pas) ; une correction qui demande d'**amender la spec** l'arrête aussi (`/atelier:amend`).
 
 Rouvrir des tests figés :
-1. Demande la raison, sauf si elle est dans les arguments ou déjà donnée dans la conversation (en `light`, l'identifiant du point traité `test ajouté` suffit).
+1. Demande la raison, sauf si elle est dans les arguments ou déjà donnée dans la conversation (en `light`, l'identifiant du point à traiter `test ajouté` et sa raison, l'AC visé, suffisent : ne les redemande pas).
 2. `atelier reopen-tests <raison>` : vide `tests_commit` s'il est renseigné et ajoute à la spec l'entrée « tests rouverts (gel quitté : <hash>) : <raison> ». Elle refuse une deuxième réouverture avant le regel (« tests déjà rouverts »).
 3. Commite aussitôt la spec seule : `atelier commit-docs <ID> 'reopen tests' "<dossier du chantier>/spec.md"`.
 4. Va à l'étape 1, en ne traitant que ce que la raison justifie.
@@ -84,7 +86,7 @@ Présente un tableau : test, `AC` couvert, résultat, raison de l'échec. Signal
 
 ## 3. Faire relire, puis commiter et figer les tests
 
-Les tests sont la spécification exécutable du chantier. Qui les relit dépend du niveau de supervision (`workItem.supervision` de `atelier status --json`) : si elle vaut `null` (problème dans `workItem.supervisionProblem`), arrête-toi dès le §0 sans supposer de niveau : cite le problème et demande à l'utilisateur de le corriger (la configuration du projet, le fichier que nomme le problème, que seul lui écrit ; la spec, par amendement) ; recommande `full` (le défaut) sauf intention contraire, et précise que la skill reste arrêtée tant que ce n'est pas corrigé.
+Les tests sont la spécification exécutable du chantier. Qui les relit dépend du niveau de supervision (`workItem.supervision` de `atelier status --json`) : si elle vaut `null`, la skill s'est arrêtée dès le §0. Pour corriger le problème, l'utilisateur modifie la configuration du projet (le fichier que nomme le problème, que seul lui écrit) ou la spec, par amendement.
 
 ### En `full` : relecture humaine
 
