@@ -98,7 +98,19 @@ Sans référence connue de la branche par défaut, ou quand la branche par défa
 
 Ce calcul suppose que la PR du chantier n’est pas fusionnée avant la clôture (voir [Clôture](../cycle/cloture)). Si elle l’est, puis que la branche reçoit par un `git pull` du code commité après la revue depuis un autre poste, ce code peut échapper au contrôle de la revue obsolète.
 
-Seule la branche par défaut (`origin/main` et `main`, par exemple) est ignorée : le code apporté par une autre branche d’intégration (`develop`, `upstream/main` d’un fork) compte comme du code du chantier.
+Seule la branche par défaut (sa branche distante, `origin/main` par exemple, et la branche locale du même nom) est ignorée : le code apporté par une autre branche d’intégration (`develop`, `upstream/main` d’un fork) compte comme du code du chantier.
+
+### Le remote et la branche par défaut
+
+atelier désigne le remote par une seule règle, la même pour toutes ses commandes et ses skills :
+
+- **Remote d’une branche** (branche courante à pousser ou récupérer, branche d’intégration d’un EPIC à lire) : celui qu’elle suit en local, s’il existe encore ; sinon `origin` ; sinon l’unique remote du dépôt. Une branche d’intégration se lit toujours sur son propre remote, quelle que soit la branche courante.
+- **Branche par défaut** : lue sur `origin`, sinon sur l’unique remote : `<remote>/HEAD`, sinon `<remote>/main`, sinon `<remote>/master`. Les branches locales `main` et `master` ne la désignent que dans un dépôt sans aucun remote. La base de la revue, le point de départ d’un chantier et la fusion de la branche par défaut dans une branche d’intégration ou un `SPIKE` prennent donc la branche distante, jamais une branche locale en retard ou en avance.
+
+Ce choix a des limites :
+
+- **Plusieurs remotes sans `origin`** : si la branche concernée ne suit aucun d’eux, atelier ne choisit pas à votre place. `atelier check-commits` et `branches` refusent ; `close-check` refuse la clôture d’un `SPIKE` (base introuvable) et `set-reviewed` la première tranche d’un chantier dont la branche d’intégration ne peut pas être lue ; sinon, ces deux commandes ne vérifient pas ce qui dépend de la base ; `atelier base --json` rend l’erreur dans son JSON (`base.error`, code 0) ; `atelier list --ready` avertit et ne juge pas les chantiers concernés ; `atelier status --json` rend `baseBranch: null`. Ni fetch ni push ne sont faits. Le message nomme les remotes et la façon de trancher : renommer en `origin` celui à utiliser (`git remote rename <remote> origin`) ou, pour une branche lue ou poussée, régler son suivi (`git branch --set-upstream-to=<remote>/<branche> <branche>`). La branche par défaut ignore le suivi : seul le renommage la tranche.
+- **Branche par défaut introuvable sur le remote** (ni `<remote>/HEAD`, ni `main`, ni `master`, par exemple une branche par défaut nommée autrement et jamais récupérée) : elle est inconnue, même si une branche locale de ce nom existe. Lancez `git fetch <remote>` puis `git remote set-head <remote> --auto`.
 
 ### Le chantier actif par pointeur
 

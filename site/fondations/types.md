@@ -87,7 +87,7 @@ integration_branch: yes
 
 Sa branche `epic/<ID>-<slug>` devient alors la **branche d’intégration** de ses enfants, du début à la fin de l’EPIC :
 
-- **Ouverture d’un enfant** : `/atelier:new` demande le parent avant de créer la branche ; `atelier base --parent <ID>` donne le point de départ, la branche d’intégration à jour.
+- **Ouverture d’un enfant** : `/atelier:new` demande le parent avant de créer la branche ; `atelier base --json --parent <ID>` donne le point de départ, la branche d’intégration à jour.
 - **Revue d’un enfant** : sa base est la branche d’intégration, pas la branche par défaut. Fusionner la branche d’intégration dans un enfant déjà revu ne périme pas sa revue, sauf résolution de conflits sur du code.
 - **Clôture d’un enfant** : sa PR vise la branche d’intégration et se fusionne par un **commit de fusion**, ni squash ni rebase.
 - **La branche par défaut avance** : on la fusionne dans la branche d’intégration (`git merge`), **jamais de rebase**, qui réécrirait les commits revus des enfants.
