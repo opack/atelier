@@ -237,3 +237,20 @@ Idée (sans traitement) : `new` §3 cite pour `error` des `epics` « divergée o
 | RD31. En compagnon, `plan` §6 ne pousse plus la branche d'intégration de l'EPIC : le §3 de `/atelier:use` s'arrête en compagnon (régression de la correction de RD30) | skills/plan/SKILL.md:50, skills/use/SKILL.md:40 | corrigé (cd3930a) : `plan` §6 pousse la branche par `project.push.args` selon les cas du §3 de `/atelier:use`, y compris en compagnon, et dit si le push échoue (accord Didier) |
 
 - Bilan de la revue : RD27, RD29 et RD30 vérifiés corrigés ; traitements consignés cohérents.
+
+## Revue 3 : tranche 4 : 2026-12-10
+- Commit revu : ca095e2
+- Base : 6895f44 (slice_base)
+- Corrections depuis la revue 2 : cd3930a, ca095e2
+
+### Bloquant
+| Point | Fichier | Traitement |
+|---|---|---|
+| Aucun | | |
+
+### À discuter
+| Point | Fichier | Traitement |
+|---|---|---|
+| RD32. Aucun test ne vérifie `project.push` d'`atelier remote --json` en compagnon, dont dépend `plan` §6 depuis RD31 | test/remote-command.test.mjs:165, skills/plan/SKILL.md:50 | reporté (tranche 5) : test ajouté à la liste de la réouverture des tests de la tranche 5 dans decisions.md (branche `epic/…` : `push -u origin epic/…` ; branche par défaut : `default-branch`) (accord Didier) |
+
+- Bilan de la revue : RD31 vérifié corrigé, sans régression.
