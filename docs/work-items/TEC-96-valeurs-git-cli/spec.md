@@ -13,7 +13,7 @@ rel_origin: TEC-95/F1, TEC-95/F2, TEC-95/F4
 rel_depends_on: TEC-95
 supervision: full
 slice_tdd: yes
-tests_commit: 
+tests_commit: e01bc3d
 slice: 5
 slice_base: ca095e29821047d6b3e64a75f3c9b4082846b992
 ---
