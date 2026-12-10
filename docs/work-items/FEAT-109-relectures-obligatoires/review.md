@@ -226,3 +226,20 @@ Idées du relecteur (sans traitement) : `setReviewedRefusal` analyse `review.md`
 | RD16. Les commentaires de `reviewTitleScope` et `reviewSectionRefusal` ne citent pas le texte après la date parmi les causes de titre mal formé | plugins/atelier/lib/review-sections.mjs:29 | corrigé (75f9aae) : « or text follows the date » ajouté, le second commentaire renvoie à `reviewTitleScope` (accord Didier) |
 
 - Bilan de la revue : RD15 vérifié (libellé conforme aux trois causes du code), aucune régression ; OD4 et OD5 (tranche 7) et RD13 (tranche 10) restent reportés.
+
+## Revue 3 : tranche 6 : 2026-12-10
+- Commit revu : 06bd67a
+- Base : 39febb7 (slice_base)
+- Corrections depuis la revue 2 : 75f9aae
+
+### Bloquant
+| Point | Fichier | Traitement |
+|---|---|---|
+| Aucun | | |
+
+### À discuter
+| Point | Fichier | Traitement |
+|---|---|---|
+| Aucun | | |
+
+- Bilan de la revue : RD16 vérifié (commentaires conformes au code et au libellé du refus), aucune régression ; OD4 et OD5 (tranche 7) et RD13 (tranche 10) restent reportés.
