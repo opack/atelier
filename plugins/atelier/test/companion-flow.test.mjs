@@ -143,7 +143,7 @@ function journey(w, afterStep = () => {}) {
   step('review 1', () => { w.ok('record-review', 'overfit-checker'); w.commitDocs('overfit check', FIXED_NAMES.spec); w.write(FIXED_NAMES.review, reviewTextOf([{ title: 'Revue 1 : tranche 1 : 2026-12-04' }])); w.ok('set-reviewed'); w.commitDocs('review 1', FIXED_NAMES.spec, FIXED_NAMES.review) })
   step('tests 2', () => { w.ok('record-review', 'test-reviewer'); commitCode(w, { 'test/logout.test.mjs': 'déconnexion\n' }, 'test: logout'); w.ok('freeze-tests'); w.commitDocs('freeze tests', FIXED_NAMES.spec) })
   step('code 2', () => { commitCode(w, { 'src/logout.mjs': 'export const logout = 1\n' }, 'feat: logout') })
-  step('review 2', () => { w.ok('record-review', 'overfit-checker'); w.write(FIXED_NAMES.review, reviewTextOf([{ title: 'Revue 1 : tranche 1' }, { title: 'Revue 1 : tranche 2' }])); w.ok('set-reviewed'); w.commitDocs('review 2', FIXED_NAMES.spec, FIXED_NAMES.review) })
+  step('review 2', () => { w.ok('record-review', 'overfit-checker'); w.commitDocs('overfit check', FIXED_NAMES.spec); w.write(FIXED_NAMES.review, reviewTextOf([{ title: 'Revue 1 : tranche 1' }, { title: 'Revue 1 : tranche 2' }])); w.ok('set-reviewed'); w.commitDocs('review 2', FIXED_NAMES.spec, FIXED_NAMES.review) })
   step('review chantier', () => {
     w.write(FIXED_NAMES.review, reviewTextOf([{ title: 'Revue 1 : tranche 1' }, { title: 'Revue 1 : tranche 2' }, { title: 'Revue 1 : chantier' }]))
     w.ok('set-reviewed')

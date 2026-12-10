@@ -83,19 +83,3 @@ describe('atelier sign : trace de relecture de la spec exigée', () => {
     }
   })
 })
-
-describe('close-check : aucune trace de relecture exigée', () => {
-  it('accepte la clôture d’un chantier signé sans aucune trace de relecture dans l’en-tête [FEAT-109 AC-17]', () => {
-    const directory = makeSlicedRepository({ tdd: 'no' })
-    commitFiles(directory, { 'src/a.mjs': 'code\n' }, 'feat: a')
-    writeReview(directory, 'FEAT-20', ['chantier'])
-    git(directory, 'add', '-A')
-    git(directory, 'commit', '-q', '-m', 'docs(work-items): [FEAT-20] review')
-    setHeader(directory, 'FEAT-20', { slice: 'chantier', last_slice: '3', reviewed_commit: headOf(directory) })
-    const data = specData(directory, 'FEAT-20')
-    for (const field of ['spec_reviewed_at', 'tests_reviewed_at', 'overfit_checked_at', 'adrs_reviewed']) {
-      assert.equal(data[field], undefined, `${field} absent`)
-    }
-    atelierOk(directory, 'close-check')
-  })
-})

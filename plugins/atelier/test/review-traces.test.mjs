@@ -120,6 +120,10 @@ describe('atelier record-review : refus', () => {
     assertRefusedWithoutWriting(makeSlicedRepository({ tdd: 'no' }), ['test-reviewer'], 'chantier sans TDD')
   })
 
+  it('refuse test-reviewer sur une spec en brouillon, même en TDD, sans rien écrire [FEAT-109 AC-4]', () => {
+    assertRefusedWithoutWriting(draftRepository(), ['test-reviewer'], 'brouillon tdd: yes')
+  })
+
   it('refuse overfit-checker dans une tranche sans TDD ou avant le gel de ses tests [FEAT-109 AC-4]', () => {
     assertRefusedWithoutWriting(implementedSlice({ slice: 1, tdd: 'no' }).directory, ['overfit-checker'], 'chantier sans TDD')
     assertRefusedWithoutWriting(makeSlicedRepository({ header: { slice_tdd: 'no' } }), ['overfit-checker'], 'tranche « TDD : non »')
