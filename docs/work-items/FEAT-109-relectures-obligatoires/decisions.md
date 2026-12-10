@@ -85,3 +85,9 @@ Une décision qui s'impose aux chantiers suivants (portée projet) devient un AD
 - La trace est vérifiée après le refus « déjà signée » et après les lacunes de contenu : spec-critic ne se demande qu'une fois la spec complète. Écarté : vérifier la trace en premier, qui ferait relire un brouillon encore à retoucher.
 - Seule la présence d'une trace non vide compte : ni date, ni type, ni débrayage.
 - Vérification du surapprentissage : aucun point.
+
+## 2026-12-10 : tranche 4, écriture des tests (accord Didier)
+- Rangement des tests du domaine des traces : un fichier par commande gardée, `review-traces-<commande>.test.mjs` (`-sign`, `-freeze` ; à venir pour `set-reviewed` et `adr accept`), `review-traces.test.mjs` gardant `record-review` et `reviewTraces`. Un test d'une autre commande qui vérifie l'absence de garde va dans le fichier de cette commande : le bloc `close-check` d'AC-17 déplacé tel quel dans `close.test.mjs` (RD12). Écarté : un seul fichier `review-traces.test.mjs`, qui dépasserait 400 lignes.
+- `review-traces-freeze.test.mjs` couvre aussi l'effacement par `set-reviewed` et `reopen-tests` (AC-7, AC-8) : ce qu'il vérifie, c'est le gel qui suit.
+- Engagement RD8 tenu : tests rouverts (ead1c45) pour ajouter dans `companion-flow` (étape `review 2`) le `commit-docs` de la trace du surapprentissage, que `set-reviewed` efface désormais ; vérifié avec une implémentation simulée puis retirée.
+- Cas promis en tranche 1 ajouté : `record-review test-reviewer` refusé sur un brouillon en TDD (AC-4), qui passe déjà depuis OB1.

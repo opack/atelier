@@ -116,7 +116,7 @@ Idées du relecteur (sans traitement) : dans `review.test.mjs`, les cas « pas f
 |---|---|---|
 | RD10. Double lecture de l'en-tête de la spec dans `commandSign`, qui imite le chantier au lieu de le passer | plugins/atelier/lib/cli/spec.mjs:86 | corrigé (06c7d68) : `signTraceRefusal(workItem)`, en-tête lu dans `workItem.spec.data` |
 | RD11. Le refus de `sign` dicte `atelier record-review spec-critic`, raccourci vers une signature sans relecture (cas de FEAT-89) | plugins/atelier/lib/review-traces.mjs:71 | corrigé (06c7d68) : le message ne cite plus la commande d'enregistrement, seulement spec-critic et /atelier:sign |
-| RD12. Test de `close-check` rangé dans `review-traces-sign.test.mjs` ; découpage `review-traces-<commande>` non consigné | plugins/atelier/test/review-traces-sign.test.mjs:87 | reporté (tranche 4) : à l'écriture des tests de la tranche 4, déplacer le bloc tel quel dans `close.test.mjs` et consigner le découpage dans decisions.md (accord de Didier) |
+| RD12. Test de `close-check` rangé dans `review-traces-sign.test.mjs` ; découpage `review-traces-<commande>` non consigné | plugins/atelier/test/review-traces-sign.test.mjs:87 | corrigé (73d0e0c), reporté de la tranche 3 : bloc déplacé tel quel dans `close.test.mjs`, découpage `review-traces-<commande>` consigné dans decisions.md |
 
 - Bilan de la revue : aucun bloquant ; AC-2, AC-3, AC-16, AC-17 couverts ; RD10 et RD11 corrigés, RD12 reporté à la tranche 4, avec l'accord de Didier.
 
