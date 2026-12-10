@@ -37,3 +37,8 @@ Une décision qui dépasse le chantier (choix de lib, convention, architecture) 
   - le contrôle d'ancres de `docs-style.test.mjs` (dont `slugify`) est celui que l'enfant d'EPIC-55 chargé de l'AC-3 reprend, sans en écrire un second.
 - Écarté : adapter les tests de formulation au fil de la réécriture (AC-6 le permet), parce que ces tests sont voués au retrait par EPIC-55 et que leur modification bloquerait ses enfants.
 - Conséquence : à signaler au planner d'EPIC-55 ; si une phrase citée ne peut pas rester mot pour mot, la question revient à l'utilisateur avant toute modification de test.
+
+## 2026-12-10 : le contrôle des ancres est celui de TEC-76, pas un second dans le garde-fou
+- Contexte : la décision du 2026-12-06 prévoyait que l'enfant d'EPIC-55 chargé de son AC-3 reprendrait le contrôle d'ancres de TEC-71 ; TEC-76 l'a livré le premier (`[TEC-76 AC-2]`, `docs-contracts.test.mjs`, avec le `slugify` de VitePress).
+- Écarté : garder un contrôle d'ancres dans `docs-style.test.mjs`, parce qu'il doublerait celui de TEC-76.
+- Conséquence : spec amendée (AC-3 s'appuie sur ce test, AC-4 ne détecte plus que les marqueurs de ton) ; la tranche 2 s'allège ; le reste de la décision du 2026-12-06 tient (aucun test existant modifié).

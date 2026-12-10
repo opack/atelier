@@ -3,18 +3,18 @@
 ## Approche
 <!-- 2 à 5 lignes : la solution retenue et pourquoi elle plutôt qu'une autre. -->
 
-L'ADR du style est écrit d'abord (statut « proposée ») avec son renvoi dans `CLAUDE.md` : chaque réécriture suit une règle écrite, ajustable tant que l'ADR n'est pas accepté. Le garde-fou vient ensuite, avec une liste temporaire `PAGES_NOT_YET_REWRITTEN` (les 31 pages au départ) : les ancres sont contrôlées sur tout le site dès la tranche 2, les marqueurs de ton sur toutes les pages hors de la liste ; chaque tranche de réécriture retire ses pages de la liste, la dernière supprime la liste et fait accepter l'ADR. La réécriture suit l'ordre de la barre latérale, par groupes relisibles en une revue, pour que AC-2 (aucune règle perdue) se vérifie page par page.
+L'ADR du style est écrit d'abord (statut « proposée ») avec son renvoi dans `CLAUDE.md` : chaque réécriture suit une règle écrite, ajustable tant que l'ADR n'est pas accepté. Le garde-fou vient ensuite, avec une liste temporaire `PAGES_NOT_YET_REWRITTEN` (les 34 pages au départ) : les marqueurs de ton sont contrôlés sur toutes les pages hors de la liste ; chaque tranche de réécriture retire ses pages de la liste, la dernière supprime la liste et fait accepter l'ADR. La réécriture suit l'ordre de la barre latérale, par groupes relisibles en une revue, pour que AC-2 (aucune règle perdue) se vérifie page par page.
 
-Les détecteurs vivent dans le fichier de test (comme `oldNamesIn` dans `architecture-old-names.test.mjs`) : `slugify` copiée de VitePress (`site/node_modules/vitepress/dist/node/chunk-D3CUZ4fa.js`, NFKD, accents retirés, ponctuation dont `’` en `-`, `_` devant un chiffre), slug calculé sur le texte rendu du titre (backticks retirés), `-1`, `-2` pour les doublons ; blocs de code à 3 ou 4 backticks ignorés (templates inclus dans `reference/templates.md`), code en ligne masqué en gardant les numéros de ligne.
+Les détecteurs vivent dans le fichier de test (comme `oldNamesIn` dans `architecture-old-names.test.mjs`) : blocs de code à 3 ou 4 backticks ignorés (templates inclus dans `reference/templates.md`), code en ligne masqué en gardant les numéros de ligne. Les ancres sont déjà contrôlées par `[TEC-76 AC-2]` (`docs-contracts.test.mjs`) : le garde-fou ne les reprend pas.
 
 ## Fichiers et couches touchés
 <!-- - chemin : rôle du changement -->
 
-- `site/**/*.md` (31 pages, front matter de `index.md` compris) : réécriture de la forme.
+- `site/**/*.md` (34 pages, front matter de `index.md` compris) : réécriture de la forme.
 - `site/.vitepress/config.mjs` : entrée de barre latérale « Pourquoi atelier ? ».
-- `docs/decisions/0014-<slug>.md` : ADR du style (0014 est libre aujourd'hui, à revérifier avant la fusion).
+- `docs/adr/0040-<slug>.md` : ADR du style (0040 est libre au 2026-12-10, à revérifier avant la fusion).
 - `CLAUDE.md`, section « Conventions » : renvoi vers l'ADR.
-- `plugins/atelier/test/docs-style.test.mjs` (nouveau) : garde-fou `[TEC-71 AC-4]` ; `docs.test.mjs` (319 lignes) dépasserait 400.
+- `plugins/atelier/test/docs-style.test.mjs` (nouveau) : garde-fou `[TEC-71 AC-4]` ; `docs.test.mjs` (61 lignes) dépasserait 400.
 - `docs/work-items/TEC-71-ton-documentation-site/decisions.md` : choix de style tranchés en cours de route, tests adaptés (AC-6).
 
 Aucun fichier de `lib/`, des skills, des agents ni des templates.
@@ -28,14 +28,14 @@ Chaque tranche déclare son TDD : une tranche qui n'a rien à tester (doc, site,
 
 1. ADR du style (statut « proposée » : règles du §1, alternatives rejetées, garde-fou et ses limites, dont le lien de nav `/projet/installation#mettre-a-jour` de `config.mjs` non contrôlé) et renvoi dans `CLAUDE.md` — AC couverts : AC-5 — TDD : non
    - L'acceptation de l'ADR vient en tranche 9.
-2. Garde-fou `docs-style.test.mjs` avec la liste temporaire `PAGES_NOT_YET_REWRITTEN` ; correction d'une ancre déjà morte si le test en trouve une — AC couverts : AC-3, AC-4, AC-6 — TDD : non
+2. Garde-fou `docs-style.test.mjs` avec la liste temporaire `PAGES_NOT_YET_REWRITTEN` — AC couverts : AC-4, AC-6 — TDD : non
    - Pas de TDD : les détecteurs vivent dans le fichier de test (`plugins/atelier/test/**` est dans `testPaths`), la phase d'implémentation ne pourrait pas les écrire.
    - Faux positifs « ez » à vérifier sur le site actuel (« chez », « assez ») ; vérifier aussi le SVG et le `<style>` de `guide/vue-ensemble.md`.
-3. Étalonnage : `index.md` (front matter), `guide/pourquoi.md`, `guide/demarrage-rapide.md`, `guide/vue-ensemble.md`, `config.mjs` — AC couverts : AC-1, AC-2, AC-3, AC-6 — TDD : non
+3. Étalonnage : `index.md` (front matter), `guide/pourquoi.md`, `guide/demarrage-rapide.md`, `guide/vue-ensemble.md`, `guide/commande-reduite.md`, `config.mjs` — AC couverts : AC-1, AC-2, AC-3, AC-6 — TDD : non
    - Ce que l'utilisateur tranche ici va dans `decisions.md` et, si besoin, dans l'ADR.
    - « Pourquoi atelier ? » change à trois endroits : H1, barre latérale, bouton de `index.md`. Colonne « Vous » du tableau de `vue-ensemble.md`.
    - Tests : aucun ne cite ces pages ; règles générales seulement (pas de « tour » au sens de passage de revue, FEAT-7 AC-27 ; pas de `CA-n`, TEC-37 AC-6 ; pas de « Dette et suites », FEAT-45 AC-8). Dans `config.mjs`, garder `text: 'Référence'` suivi de `/reference/nomenclature` (TEC-37 AC-7).
-4. Fondations : `principes`, `chantier`, `types`, `trace` — AC couverts : AC-1, AC-2, AC-3, AC-6 — TDD : non
+4. Fondations : `principes`, `chantier`, `types`, `trace`, `supervision` — AC couverts : AC-1, AC-2, AC-3, AC-6 — TDD : non
    - Tests : `docs.test.mjs` FEAT-4 AC-13 (`/Six types/`, `/^## EPIC/m` dans `types.md`), FEAT-21 AC-12 (branche d'intégration dans `chantier.md` et `types.md`).
    - Ancres visées ailleurs : `types#epic-a-branche-d-integration`, `chantier#relations-entre-chantiers`, `chantier#le-chantier-actif`.
 5. Cycle 1 à 5 : `intention`, `signature`, `conception`, `tests`, `implementation` — AC couverts : AC-1, AC-2, AC-3, AC-6 — TDD : non
@@ -44,7 +44,7 @@ Chaque tranche déclare son TDD : une tranche qui n'a rien à tester (doc, site,
 6. Cycle 6, 7 et annexes : `revue`, `cloture`, `amendement`, `correction`, `debrayage` — AC couverts : AC-1, AC-2, AC-3, AC-6 — TDD : non
    - Tests : `docs.test.mjs` FEAT-30 AC-7 sur `revue.md` (`### Bilan de chaque point`, « coût de la non-correction », « silencieux », « option la moins chère », `### Relance`, « que s’il est bloquant », « idées »), FEAT-21 AC-12 (`revue.md`, `cloture.md`, « revue d’ensemble »), FEAT-7 AC-27 (jamais « à chaque tour », « tour de revue ») ; `docs-follow-ups.test.mjs` FEAT-45 AC-8 (`cloture.md` sans « Dette et suites »).
    - Ancres visées ailleurs : `revue#_3-traiter-chaque-point`, `revue#_4-consigner-valider-passer-a-la-suite`, `revue#bilan-de-chaque-point`, `revue#relance`, `cloture#cloture-d-un-spike`.
-7. Préparer le projet et Travailler avec l'agent : `installation`, `pret-pour-ia`, `modes`, `sessions`, `revue`, `responsabilites`, `collaborer` — AC couverts : AC-1, AC-2, AC-3, AC-6 — TDD : non
+7. Préparer le projet et Travailler avec l'agent : `pret-pour-ia`, `installation`, `compagnon`, `modes`, `sessions`, `revue`, `responsabilites`, `collaborer` — AC couverts : AC-1, AC-2, AC-3, AC-6 — TDD : non
    - Tests : `agent-settings-docs.test.mjs` FEAT-27 AC-14 (`/plugin configure atelier`, « argument de la commande », « Valeurs recommandées » dans `modes.md`), FEAT-49 AC-5 (ligne `` `planner` `` avec `` `opus` `` et `` `high` ``, pas d'`opusplan`) ; `agent-settings.test.mjs` FEAT-27 AC-10 (lignes du tableau des défauts de `modes.md`).
    - Ancres visées ailleurs : `installation#dans-une-session-cloud`, `installation#mettre-a-jour` (aussi visée par la nav de `config.mjs` : garder le titre « Mettre à jour »), `pret-pour-ia#les-regles-par-dossier-claude-rules`.
    - Les sections « Mise à jour vers 0.11 » et « vers 0.16 » d'`installation.md` sont identiques à celles de `reference/configuration.md` : la tranche 8 reprend à l'identique ce qu'écrit celle-ci.
@@ -59,10 +59,10 @@ Chaque tranche déclare son TDD : une tranche qui n'a rien à tester (doc, site,
 <!-- - risque : parade -->
 
 - Règle perdue (AC-2) : à chaque revue, `git diff --word-diff` page par page, et un script jetable (hors dépôt) qui compare avant / après le code en ligne et les cibles de lien de chaque page.
-- Garde-fou silencieux : `slugify` et le masquage du code relus ligne à ligne ; détecteurs testés sur des textes d'exemple ; assertion de pages parcourues et d'ancre contrôlée.
+- Garde-fou silencieux : masquage du code relu ligne à ligne ; détecteurs testés sur des textes d'exemple ; assertion de pages parcourues.
 - Phrases citées par les tests : listées par tranche ci-dessus ; toute adaptation consignée dans `decisions.md` (AC-6).
 - Liste temporaire oubliée : sa suppression fait partie de la tranche 9.
-- Conflits avec FEAT-62, FEAT-63, EPIC-61 (31 pages touchées) : enchaîner les tranches, fusionner `main` au début de chaque tranche.
+- Conflits avec FEAT-62, FEAT-63, EPIC-61 (34 pages touchées) : enchaîner les tranches, fusionner `main` au début de chaque tranche.
 - Lien de nav `/projet/installation#mettre-a-jour` hors du garde-fou : garder le titre « Mettre à jour ».
 - Gras en tête d'élément de liste ou de tableau : précisé par amendement de la spec avant la tranche 3.
 - Clôture : `npm run version:patch` avant la fusion, et numéro de l'ADR revérifié.
