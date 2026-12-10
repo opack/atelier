@@ -66,3 +66,17 @@ Une décision qui s'impose aux chantiers suivants (portée projet) devient un AD
 - Contexte : la tranche 1 masquait les commentaires HTML par sa propre regex, alors que `visibleLines` (`lib/common.mjs`) fixe déjà ce qui est visible dans un document de chantier (blocs de code, commentaire non refermé, `<!--` seulement en début de ligne).
 - Écarté : garder la regex, qui masque aussi un commentaire à l'intérieur d'une ligne, au prix de deux règles différentes du « visible ».
 - Conséquence : blocs de commentaire et blocs de code ignorés ; un commentaire dans une cellule est lu comme du texte (une cellule « Chantier » `<!-- à remplir -->` est refusée par `check-plan`) ; la tranche 2 écrit aux positions du texte d'origine.
+
+## 2026-12-10 : tranche 2, lecture des liens et règles d'écriture de `epic-lot`
+- Contexte : choix de l'implémentation de `atelier epic-lot <ordre>` et `--add`.
+- Conséquence : l'enfant et son parent sont lus dans la version que montre `atelier list` (`shownVersions` sur l'index de `readWorkItemIndex`, type en majuscules) ; parent par `parentsOf`, remplacés par `knownLinks(…, 'replaces')`, réutilisables par la tranche 3 (AC-3, AC-7). EPIC clos jugé par `isClosedHere` (arbre courant) ; plan lu dans `herePath` (compagnon compris). L'enfant qui déclare `rel_replaces` prend la place du premier remplacé présent dans la cellule visée, sinon s'ajoute à la suite. L'ordre désigne le lot tel qu'il est écrit dans le plan (`02` n'est pas le lot 2). Objectif contrôlé avant toute lecture du dépôt ; relance de `--add` sans effet seulement si le texte du lot est exactement l'objectif. Ligne ajoutée construite d'après les noms des colonnes de l'en-tête, « — » (`VOCABULARY.epicPlan.none`) ailleurs.
+
+## 2026-12-10 : tranche 2, « — » au vocabulaire et séparateur des segments d'une tranche
+- Contexte : `VOCABULARY.epicPlan.none` faisait signaler par le test d'architecture du vocabulaire la regex `/\s+[—–]\s+/` de `lib/slices.mjs`.
+- Écarté : laisser la regex en dur ou toucher le test d'architecture (test figé).
+- Conséquence : le séparateur des segments d'une ligne de tranche est un terme du plan, `VOCABULARY.plan.segmentSeparators` (« — », « – ») ; la regex se construit depuis lui, comportement inchangé.
+
+## 2026-12-10 : tranche 2, points de surapprentissage
+- OD7 (`--add` sans colonne « Lot » ou « Type envisagé » perdait l'objectif), OD9 (EPIC hors de l'arbre courant refusé explicitement, seule l'absence du fichier lue comme « plan absent »), OD10 (commentaire remis devant les regex qu'il décrit) : corrigés, choix de Didier, sans test (tests figés).
+- OD8 (la reprise par `rel_replaces` n'agit que dans le lot de X ; l'enfant lancé sur un autre lot y est ajouté et X reste en place) : écarté, le remplaçant peut réaliser un autre lot ; à dire dans les skills (tranche 5) et sur le site (tranche 6).
+- OD11 (tests faibles : motifs larges des refus « identifiant inconnu » et « parent non EPIC », pas de test de `--add` en CRLF en fin de fichier, ni d'OD7 ou d'OD8) : Didier ne rouvre pas les tests pour cette tranche.
