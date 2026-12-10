@@ -44,3 +44,21 @@ Une décision qui s'impose aux chantiers suivants (portée projet) devient un AD
 - Contexte : un appelant qui oublie `reports` obtient `followUps: []` sans signal.
 - Écarté : `reports` obligatoire avec une branche de référence, parce que les appels de FEAT-87 qui ne le passent pas devraient changer.
 - Conséquence : la revue de la tranche 2 vérifie que la CLI passe bien `reports` ; ses tests de bout en bout le détectent.
+
+## 2026-12-09 : tranche 2, ref complète de la branche de référence rendue par `readWorkItemIndex`
+- Contexte : `cat-file` doit lire les bilans dans une ref non ambiguë, et `referenceBranch` est un nom court (`origin/main`, `main`, `trunk`).
+- Écarté : `git rev-parse` ou `git show-ref`, parce qu'ils ajoutent un appel à git (AC-10) ; reconstruire `refs/remotes/<nom>` ou `refs/heads/<nom>` sans le savoir, parce que la ref peut ne pas exister ou être ambiguë.
+- Conséquence : `readWorkItemIndex` rend `fullRefs` (nom court → ref complète, branche locale d'abord, selon l'ordre de `for-each-ref`, celui de la projection) ; `HEAD` quand la référence est la branche courante (arbre commité, jamais le disque) ; aucune lecture sans bilan à lire.
+
+## 2026-12-09 : OD3 (tranche 2) écarté, référence qui n'est qu'un tag
+- Contexte : une branche de référence qui n'existe que comme tag est absente de `fullRefs` : la section des suites est vide sans être signalée « non disponible ».
+- Écarté : une raison `unavailable` propre aux suites, parce que toute la projection (dont `awaitingDelivery`) est déjà fausse de la même façon avant FEAT-88 : ce serait un traitement à part pour une seule section, sur un cas quasi inexistant.
+- Conséquence : limite connue, commune à la projection.
+
+## 2026-12-09 : OD4 (tranche 2) reporté à l'étape des tests de la tranche 3
+- Contexte : aucun test figé ne garde la ref complète (un retour au nom court lirait un tag homonyme) ni le cas `refs/heads/…`.
+- Écarté : rouvrir les tests figés de la tranche 2, parce que le code est juste et que la tranche 3 n'a pas encore ses tests.
+- Conséquence : la tranche 3 ajoute un test (tag `main` homonyme sur un autre commit, lancé depuis une autre branche, texte de la suite lu dans la branche).
+
+## 2026-12-09 : OD5 (tranche 2) corrigé, commentaire de `fullRefs`
+- Le commentaire de `readWorkItemIndex` dit que la branche locale passe d'abord par l'ordre de `for-each-ref`, celui de la projection.
