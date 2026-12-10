@@ -13,9 +13,9 @@ rel_origin: TEC-95/F1, TEC-95/F2, TEC-95/F4
 rel_depends_on: TEC-95
 supervision: full
 slice_tdd: yes
-tests_commit: cc9722e
-slice: 3
-slice_base: 436833b72547fc9453bf0b350293ed98c7414cf6
+tests_commit: 
+slice: 4
+slice_base: 6895f449228a83ad6a70d4f472d77bea33454bc7
 ---
 
 # TEC-96 Valeurs git des skills et du reviewer rendues par la CLI
