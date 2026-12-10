@@ -36,7 +36,7 @@ Questions si manquant : qu'est-ce qui est hors périmètre ? Quelle est la plus 
 **La colonne.** Le tableau « Lots » du plan d'EPIC gagne une colonne « Chantier », juste après « Ordre ». Elle porte les identifiants des chantiers qui réalisent le lot, séparés par une virgule et une espace dans l'ordre d'inscription (`FEAT-88, FEAT-100`), ou rien. Tout enfant d'un EPIC planifié doit y figurer, dans un seul lot : un enfant absent de la colonne est une incohérence, que FEAT-89 signale (Didier, 2026-12-09). Après le premier commit du plan, seule la CLI y écrit, et seulement deux choses : la colonne « Chantier », et une ligne de lot ajoutée en fin de tableau pour un enfant qu'aucun lot ne décrit. Les lignes existantes ne sont jamais réécrites hors colonne : le reste du plan reste « écrit une fois ». Le rattachement, lui, reste déclaré chez l'enfant (`rel_parent`) : la colonne ne fait que le situer dans un lot.
 
 **La commande.** `atelier epic-lot` travaille sur un chantier enfant (le chantier actif, ou celui passé en argument) et sur le plan de son EPIC parent, lu et écrit dans l'arbre courant :
-- `atelier epic-lot` (avec `--json` pour les skills) liste les lots du plan : ordre, début du texte du lot, chantiers déjà inscrits ; il liste à part les enfants de l'EPIC connus sur d'autres branches et absents du plan courant (« en cours ailleurs »), qui ont peut-être déjà pris un lot sur leur branche (SD1) ;
+- `atelier epic-lot` (avec `--json` pour les skills) liste les lots du plan : ordre, début du texte du lot, chantiers déjà inscrits ; il liste à part les enfants de l'EPIC connus sur d'autres branches et absents du plan courant (« absent du plan, connu sur : <branches> »), qui ont peut-être déjà pris un lot sur leur branche (SD1) ;
 - `atelier epic-lot --add '<objectif du lot>' [<ID>]` ajoute en fin de tableau une ligne de lot : ordre suivant le plus grand, « Chantier » = l'enfant, « Lot » = l'objectif donné, « Type envisagé » = le type de l'enfant, les autres colonnes à « — ». Elle refuse un objectif vide ou qui contient `|` ou un saut de ligne, et un enfant déjà inscrit (sauf relance à l'identique, sans effet).
 - `atelier epic-lot <ordre> [<ID>]` ajoute l'identifiant à la cellule « Chantier » du lot (à la suite des chantiers déjà inscrits), sans toucher à aucun autre octet du plan. Un lot déjà occupé reste donc choisissable : plusieurs chantiers peuvent réaliser un même lot.
 
@@ -68,7 +68,7 @@ Hors périmètre :
 <!-- Fichiers / couches concernés, contraintes, dépendances. Optionnel. -->
 
 - Logique pure dans un module du domaine des plans (lecture du tableau « Lots » par le nom des colonnes, écriture d'une cellule, contrôle d'un plan d'EPIC) ; entrées / sorties dans `lib/cli/` (ADR 0026). Termes (« Lots », « Ordre », « Chantier ») dans `VOCABULARY` (ADR 0009), `plan.md` par `FIXED_NAMES` (ADR 0015).
-- Le parent de l'enfant se lit par `parentsOf` et son `rel_replaces` par `knownLinks` (`lib/relations.mjs`, ADR 0025), pour que la commande serve aussi aux enfants dont la spec vit sur une autre branche (remplissage des EPIC ouverts) ; les enfants « en cours ailleurs » par `childrenOf` ; le plan de l'EPIC, lui, dans l'arbre courant. `commit-docs` détermine l'EPIC parent de la même façon.
+- Le parent de l'enfant se lit par `parentsOf` et son `rel_replaces` par `knownLinks` (`lib/relations.mjs`, ADR 0025), pour que la commande serve aussi aux enfants dont la spec vit sur une autre branche (remplissage des EPIC ouverts) ; les enfants absents du plan et connus sur d'autres branches par `childrenOf` ; le plan de l'EPIC, lui, dans l'arbre courant. `commit-docs` détermine l'EPIC parent de la même façon.
 - `templates/plan-epic.md`, `skills/new/SKILL.md`, `skills/plan/SKILL.md` (règle « écrit une fois » nuancée, enfants déjà ouverts), `agents/planner.md` si le planner écrit le tableau.
 - `atelier commit-docs` : élargir les fichiers acceptés au `plan.md` de l'EPIC parent, et à lui seul.
 - `lib/cli/slices.mjs` : `check-plan` d'un EPIC ne sort plus « le plan n'est pas contrôlé ».
@@ -106,7 +106,7 @@ Rattachement après coup
 
 Données et site
 - [ ] AC-11 : Étant donné les plans d'EPIC du dépôt à la fusion (14, 17, 40, 50, 55, 61, 68, 73, 97 au 2026-12-09), alors chacun a la colonne « Chantier » remplie et les lots ajoutés selon le §7 (validé avec Didier), complété des enfants ouverts d'ici là (`atelier list --all` relancé à la revue), les préfixes d'identifiant du texte des lots d'EPIC-17, d'EPIC-61 et d'EPIC-97 et le tableau commenté d'EPIC-61 sont retirés, et `atelier check-plan` passe sur chacun. Vérifié à la revue.
-- [ ] AC-12 : Étant donné le site, alors il décrit la colonne « Chantier », `atelier epic-lot` (liste, écriture, refus, reprise par `rel_replaces`, enfants en cours ailleurs, limite des branches parallèles) et le choix du lot dans `/atelier:new` et `/atelier:plan`, en vouvoyant le lecteur. Vérifié par relecture à la revue et `npm run build` dans `site/`.
+- [ ] AC-12 : Étant donné le site, alors il décrit la colonne « Chantier », `atelier epic-lot` (liste, écriture, refus, reprise par `rel_replaces`, enfants absents du plan et connus sur d'autres branches, limite des branches parallèles) et le choix du lot dans `/atelier:new` et `/atelier:plan`, en vouvoyant le lecteur. Vérifié par relecture à la revue et `npm run build` dans `site/`.
 
 ## 6. Non-fonctionnel
 <!-- Une ligne chacun, ou « N/A » + raison.
@@ -139,3 +139,4 @@ Tests : dépôts jetables avec un EPIC planifié (lots vides, à un et à plusie
 ## Amendements
 <!-- Après signature : une entrée datée par modification de la spec (date, quoi, pourquoi). -->
 - 2026-12-09 : `--add` relancé ou pour un enfant déjà inscrit (sans effet si une ligne porte déjà l'enfant avec exactement cet objectif, refus sinon), objectif avec `|` ou saut de ligne refusé, avertissement de `check-spec` seulement sur un plan d'EPIC valide (sinon plan à corriger signalé), type de l'enfant lu dans la version montrée par `atelier list` ; trous relevés par le planner, validés par Didier.
+- 2026-12-10 : « en cours ailleurs » remplacé par « absent du plan, connu sur : <branches> » (§2, §3, AC-12), terme faux pour un enfant done ou abandonné non fusionné ; aligne la spec sur le libellé de la CLI choisi par Didier en tranche 5 (RD20 de la revue 1 de la tranche 5).
