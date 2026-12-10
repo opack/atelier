@@ -9,10 +9,10 @@ branch: feat/FEAT-108-lier-lots-epic-chantiers
 created_at: 2026-12-09
 signed_by: Opack
 signed_at: 2026-12-09
-slice_tdd: yes
-tests_commit: c5c1849
-slice: 4
-slice_base: 885d68c32971d411a567f7672d384397802994ec
+slice_tdd: no
+tests_commit: 
+slice: 5
+slice_base: 227a13972a75761ec3e727e322038c6a6144c71f
 ---
 
 # FEAT-108 Lier les lots d'un EPIC à leurs chantiers
