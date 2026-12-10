@@ -16,6 +16,7 @@ tests_commit:
 slice: chantier
 slice_base: f130c06dde16c3fdbaa95d2e6653d24edd90a3e8
 last_slice: 4
+reviewed_commit: df9cfe190e1602d8e42ca65e8283a0a56b0a5594
 ---
 
 # FEAT-88 Suites des bilans dans la vue d'ensemble
