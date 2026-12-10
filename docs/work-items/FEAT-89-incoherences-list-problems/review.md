@@ -91,7 +91,7 @@ Traitement d'un point, la cellule commence par l'un de ces mots-clés : corrigé
 ### À discuter
 | Point | Fichier | Traitement |
 |---|---|---|
-| RD9. La page affiche la valeur de `wipLimit` et `epicPriority` par `json()` (chaîne sans guillemets : « wipLimit 14 ignoré »), la CLI et `staleDays` par `JSON.stringify` | `plugins/atelier/lib/overview-page.mjs` | reporté (tranche 5) : test que la page affiche `wipLimit "14"`, puis `json()` aligné sur la CLI ; le choix `JSON.stringify` de `staleDays` est gardé (AC-12), accord Didier |
+| RD9. La page affiche la valeur de `wipLimit` et `epicPriority` par `json()` (chaîne sans guillemets : « wipLimit 14 ignoré »), la CLI et `staleDays` par `JSON.stringify` | `plugins/atelier/lib/overview-page.mjs` | corrigé (790f20d), reporté de la tranche 3 : test que la page affiche `wipLimit "14"`, puis `json()` aligné sur la CLI ; le choix `JSON.stringify` de `staleDays` est gardé (AC-12), accord Didier |
 | RD10. Map `byId` indexée par numéro dans `numberDuplicates` | `plugins/atelier/lib/problems.mjs` | corrigé (ada2c40) : `workItemsByNumber`, accord Didier |
 | RD11. Apostrophe droite dans le titre « À l'arrêt » | `plugins/atelier/lib/problems.mjs` | corrigé (ada2c40) : apostrophe typographique, accord Didier |
 | RD12. Arguments de `for-each-ref` recopiés deux fois alors que `parseRefs` dépend de leur format | `plugins/atelier/lib/cli/relations.mjs` | corrigé (ada2c40) : constante `REF_LIST_ARGUMENTS`, accord Didier |
