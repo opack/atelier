@@ -226,3 +226,29 @@ Traitement d'un point, la cellule commence par l'un de ces mots-clés : corrigé
 | Aucun | | |
 
 - RD19 vérifié corrigé : sortie texte inchangée, 1582/1582 tests, check-commits vert.
+
+## Revue 1 : chantier : 2026-12-10
+- Commit revu : 14cf332
+- Base : db214d1 (`git merge-base HEAD origin/main`, après la fusion de main 14cf332)
+
+### Bloquant
+| Point | Fichier | Traitement |
+|---|---|---|
+| Aucun | | |
+
+### À discuter
+| Point | Fichier | Traitement |
+|---|---|---|
+| RD20. §7 confronté au dépôt réel (poste de Didier, 62 branches, 2,7 s : §6 tenu) : 17 branches de chantiers `done` gardées « fichiers différents » parce que la branche locale est en retard sur sa distante (travail poussé depuis une autre copie, PR fusionnée par squash) ; 16 pointes sur 17 sont ancêtres de la tête de leur PR | docs/work-items/FEAT-100-nettoyer-branches-locales/spec.md §7 | spec amendée : preuve par la distante (règle 9, AC-20) et fetch sans `--prune` (AC-15), traités dans cette revue par réouverture des tests puis build (choix de Didier, 2026-12-10) |
+| RD21. L'AC-12 d'EPIC-73 décrit encore, pour les refs distantes, le diff net depuis la base commune, que l'ADR 0029 écarte ; FEAT-91 écrira ses tests à partir de cet AC | docs/work-items/EPIC-73-tableau-de-bord-chantiers/spec.md:61 | corrigé (8ad7d9d, amendement de l'AC-12 d'EPIC-73, accord de Didier) |
+| RD22. Le login du propriétaire du dépôt sert de préfixe de branche dans les fixtures des tests | plugins/atelier/test/branches-delete.test.mjs:32 | exception acceptée : Didier, 2026-12-10 : un login de dépôt, déjà `author` de plugin.json, n'est pas un nom de personne au sens de la règle |
+| RD23. L'aide d'argument de la skill dit « branche à supprimer à la main » au lieu de « supprimable à la main » (libellé corrigé par RD6 ailleurs) | plugins/atelier/skills/branches/SKILL.md:3 | corrigé (3cc97ee) |
+
+- Informations :
+  - `plan.md` décrit encore le diff à trois points, la version 0.26.0 et les fixtures dans `helpers.mjs` : écarts journalisés dans `decisions.md`.
+  - La note de version de `decisions.md` (« main est en 0.27.0 ») est périmée ; 0.30.0 reste juste (main en 0.29.0).
+  - `specWorkItemId` (`lib/merge-commit.mjs:108`) est exporté sans usage hors de son module ni test direct (gardé pour FEAT-90).
+  - Avec `--json`, une erreur d'usage ou une branche courante sans commit n'écrit pas d'objet JSON (`lib/cli/branches.mjs:83`, `:98`) ; la skill traite ce cas.
+  - L'ADR 0029 proposé est conforme au code.
+  - AC-18 tenu sur `origin/main`.
+- Choix de Didier (2026-12-10) : recommandations suivies (RD20 a, RD21 a, RD22 b, RD23 corrigé), puis, au vu de la confrontation, la preuve par la distante.
