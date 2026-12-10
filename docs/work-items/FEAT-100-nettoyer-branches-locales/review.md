@@ -278,3 +278,24 @@ Traitement d'un point, la cellule commence par l'un de ces mots-clés : corrigé
   - Un nouveau code de raison ne change pas `schemaVersion` (ADR 0024 par analogie, RD12).
   - La confrontation §7 de l'AC-20 reste à rejouer sur le poste de Didier pour voir les 16 branches attendues « livrée par sa distante ».
 - Choix de Didier (2026-12-10) : recommandations suivies (RB2, RD24, RD26 corrigés ; RD25 amendement ; RD27 exception acceptée), puis une revue 3 courte.
+
+## Revue 3 : chantier : 2026-12-10
+- Commit revu : 2202fbe
+- Base : db214d1 (`git merge-base HEAD origin/main`) ; diff des corrections : 9c89d0d..2202fbe
+- Corrections depuis la revue 2 : 5d8f229, 241801f, 3ed1e8d, 2202fbe
+
+### Bloquant
+| Point | Fichier | Traitement |
+|---|---|---|
+| Aucun | | |
+
+### À discuter
+| Point | Fichier | Traitement |
+|---|---|---|
+| RD28. Le commentaire de `parseMergeBases` et son champ `commits` (`lines.slice(-count)`) sont faux depuis RB2 : `count` compte les paires, pas les commits | plugins/atelier/lib/merge-commit.mjs:82 | corrigé (2e99dab : `commits` = lignes qui suivent les paires, lu par `contentDeliveries`) |
+
+- Informations :
+  - RB2, RD24, RD25, RD26 réglés ; ligne « Coût » de l'ADR 0029 conforme au code ; 1680/1680 tests ; check-commits : seul 8ad7d9d (exception RD27).
+  - Cache vérifié à la lecture : ref sans base, même ref avec deux commits de fusion (sans test, cas rare), ordre des hashs, aucune ref nouvelle.
+  - Le second passage refait un `rev-parse` des commits déjà résolus : un appel de plus quel que soit le nombre de branches, dans la borne de l'ADR 0025.
+
