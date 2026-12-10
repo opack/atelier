@@ -176,10 +176,11 @@ function testsFrozenBefore(projectRoot, config, workItem) {
   }
 }
 
-export function commandReopenTests(reasonWords) {
-  const reason = reasonWords.join(' ').trim()
+export function commandReopenTests(words) {
+  const ai = words.includes('--ai')
+  const reason = words.filter((word) => word !== '--ai').join(' ').trim()
   if (!reason) {
-    console.error('Usage : atelier reopen-tests <raison>')
+    console.error('Usage : atelier reopen-tests [--ai] <raison>')
     process.exit(1)
   }
   const projectRoot = findProjectRoot()
@@ -191,7 +192,7 @@ export function commandReopenTests(reasonWords) {
     process.exit(2)
   }
   const { specPath } = updateSpec(projectRoot, config, { tests_commit: '' })
-  appendAmendment(specPath, reopenTestsEntry(today(), workItem.spec.data.tests_commit || workItem.spec.data.slice_base, reason))
+  appendAmendment(specPath, reopenTestsEntry(today(), workItem.spec.data.tests_commit || workItem.spec.data.slice_base, reason, { ai }))
   console.log('Tests rouverts. Retour en phase « tests d’abord » : aucune implémentation jusqu’au prochain commit des tests.')
 }
 
