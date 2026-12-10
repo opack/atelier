@@ -174,3 +174,20 @@ Informations du relecteur (sans traitement) : le code contredit l'ADR 0019 tant 
 - Bilan de la revue : aucun bloquant ; AC-9, AC-10, AC-16 couverts, pas de surapprentissage ; RD13 (tranche 10) et OD3 (tranche 9) restent reportés.
 
 Idée du relecteur (sans traitement) : sans trace, le refus tombe avant celui de « slice_base n'est plus un ancêtre de HEAD » ; à regarder en tranche 9, si les refus de trace sont unifiés.
+
+## Revue 2 : tranche 5 : 2026-12-10
+- Commit revu : 9596f69
+- Base : 34e317c (slice_base)
+- Corrections depuis la revue 1 : 6780d86
+
+### Bloquant
+| Point | Fichier | Traitement |
+|---|---|---|
+| Aucun | | |
+
+### À discuter
+| Point | Fichier | Traitement |
+|---|---|---|
+| Aucun | | |
+
+- Bilan de la revue : RD14 vérifié (commentaire conforme à `commandSetReviewed` et `reviewTraceRefusal`), aucune régression ; RD13 (tranche 10) et OD3 (tranche 9) restent reportés.
