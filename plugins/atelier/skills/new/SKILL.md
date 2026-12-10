@@ -118,13 +118,13 @@ Lance `atelier check-spec "<workItemsDirectory>/<ID>-<slug>/spec.md"`. Il vérif
 
 ## 7. Fin
 
-Commite la spec seule (avec l'ADR du cadrage s'il y en a un : second bloc ci-dessous, à la place du premier), même en brouillon (si tout est déjà commité et poussé, il n'y a rien à faire), avec la description `spec draft` :
+Commite la spec seule (avec l'ADR du cadrage s'il y en a un : bloc ADR ci-dessous, le dernier, à la place du premier), même en brouillon (si tout est déjà commité et poussé, il n'y a rien à faire), avec la description `spec draft` :
 
 ```
 atelier commit-docs <ID> 'spec draft' "<dossier du chantier>/spec.md"
 ```
 
-Si le §6 a écrit au plan de l'EPIC, ce plan est commité dans le même commit `spec draft` (ajoute-le aux commandes de ce paragraphe) :
+Si le §6 a écrit au plan de l'EPIC, ce plan est commité dans le même commit `spec draft` (ajoute son chemin à celle des commandes de ce paragraphe qui s'applique, bloc ADR compris) :
 
 ```
 atelier commit-docs <ID> 'spec draft' "<dossier du chantier>/spec.md" "<chemin du plan de l'EPIC>"
