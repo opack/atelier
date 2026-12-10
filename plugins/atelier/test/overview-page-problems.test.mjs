@@ -178,3 +178,28 @@ describe('section « Incohérences » of the page: nothing to report, warnings',
     assertShows(text, ['toString', 'future-code'], 'codes inconnus')
   })
 })
+
+describe('section « Incohérences » of the page: started work items that are not stale', () => {
+  // The `<p>` of the section that says there is no inconsistency, with its attributes.
+  const noneLine = (section) => [...section.matchAll(/<p\b([^>]*)>([\s\S]*?)<\/p>/gi)].find((match) => /aucune incohérence/i.test(visibleText(match[2])))
+
+  it('des chantiers commencés récents, rien d’autre : la section dit qu’aucune incohérence n’est trouvée, sur une ligne que le script peut masquer [FEAT-89 AC-2]', () => {
+    const fresh = [
+      { id: 'FEAT-41', lastCommitAt: '2026-12-05T10:00:00.000Z', stale: false },
+      { id: 'FEAT-43', lastCommitAt: '2026-12-07T10:00:00.000Z', stale: false },
+    ]
+    const section = sectionOf(problemsOf({ stale: fresh }))
+    assert.match(visibleText(section), /aucune incohérence/i)
+    assertShows(visibleText(section), ['FEAT-41', '2026-12-05', 'FEAT-43', '2026-12-07'], 'chantiers commencés datés, pour le jugement à l’affichage')
+    const line = noneLine(section)
+    assert.ok(line, section)
+    assert.match(line[1], /\bdata-problems-none\b/, 'ligne « aucune incohérence » sans data-problems-none')
+  })
+
+  it('un chantier à l’arrêt à la génération ou une branche introuvable : pas de ligne « aucune incohérence » [FEAT-89 AC-2]', () => {
+    const fresh = { id: 'FEAT-41', lastCommitAt: '2026-12-05T10:00:00.000Z', stale: false }
+    for (const other of [{ id: 'FEAT-40', lastCommitAt: '2026-11-20T10:00:00.000Z', stale: true }, { id: 'FEAT-42', code: 'branch-not-found' }]) {
+      assert.doesNotMatch(sectionText(problemsOf({ stale: [fresh, other] })), /aucune incohérence/i, other.id)
+    }
+  })
+})
