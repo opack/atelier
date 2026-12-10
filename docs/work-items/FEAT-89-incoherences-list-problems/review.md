@@ -78,3 +78,27 @@ Traitement d'un point, la cellule commence par l'un de ces mots-clés : corrigé
 | Aucun | | |
 
 - Bilan de la revue : RD6 et RD8 vérifiés corrigés, sans régression (1441 tests verts, tests figés intacts) ; RD7 reste reporté à la tranche 3.
+
+## Revue 1 : tranche 3 : 2026-12-10
+- Commit revu : 4746605
+- Base : 20c61a3 (diff de la tranche : ded1a23..4746605, la fusion de main exclue hors résolution de conflits)
+
+### Bloquant
+| Point | Fichier | Traitement |
+|---|---|---|
+| Aucun | | |
+
+### À discuter
+| Point | Fichier | Traitement |
+|---|---|---|
+| RD9. La page affiche la valeur de `wipLimit` et `epicPriority` par `json()` (chaîne sans guillemets : « wipLimit 14 ignoré »), la CLI et `staleDays` par `JSON.stringify` | `plugins/atelier/lib/overview-page.mjs` | reporté (tranche 5) : test que la page affiche `wipLimit "14"`, puis `json()` aligné sur la CLI ; le choix `JSON.stringify` de `staleDays` est gardé (AC-12), accord Didier |
+| RD10. Map `byId` indexée par numéro dans `numberDuplicates` | `plugins/atelier/lib/problems.mjs` | corrigé (ada2c40) : `workItemsByNumber`, accord Didier |
+| RD11. Apostrophe droite dans le titre « À l'arrêt » | `plugins/atelier/lib/problems.mjs` | corrigé (ada2c40) : apostrophe typographique, accord Didier |
+| RD12. Arguments de `for-each-ref` recopiés deux fois alors que `parseRefs` dépend de leur format | `plugins/atelier/lib/cli/relations.mjs` | corrigé (ada2c40) : constante `REF_LIST_ARGUMENTS`, accord Didier |
+
+- Bilan de la revue : aucun bloquant ; RD1 et RD7 (repris) vérifiés réglés ; RD10 à RD12 corrigés, RD9 reporté à la tranche 5 ; revue 2 à lancer.
+- Informations :
+  - `ageInDays` (`overview-script.mjs`) exportée sans usage, prévue pour la tranche 5.
+  - « branche introuvable » écrit sous le titre et sur la ligne du chantier (exigé par un test figé).
+  - Tranche 5 : rendre `problems.warnings` dans la page par `warningText` et `e()`.
+  - ADR 0034 proposé à faire accepter par `/atelier:adr` avant la clôture.
