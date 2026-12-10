@@ -13,7 +13,7 @@ rel_parent: EPIC-68
 rel_depends_on: FEAT-74, TEC-95
 rel_origin: FEAT-74/F3
 slice_tdd: 
-tests_commit: 0996a27
+tests_commit: 
 slice: chantier
 slice_base: 85bb4222426c8b628303b120879daa9b025256c0
 last_slice: 5
@@ -112,3 +112,4 @@ Questions si manquant : qui peut lire / écrire quoi, et où l'autorisation est-
 - 2026-12-10 : le commit sans question de `build` en `light` est refusé quand la tranche est reprise, fait calculé par la CLI (`atelier status --json`, `workItem.resumedSlice`) : une entrée d'amendement, hors regel et hors réouverture marquée `(Claude)`, ajoutée depuis le début de la tranche (`slice_base`, sinon le commit qui a ajouté `plan.md`, sinon la base de la branche), vrai si ce début est illisible ; `atelier reopen-tests --ai` marque une réouverture faite sans accord humain, et le marqueur `Claude` revient dans `VOCABULARY` puisque du code le lit ; `review-ids --json` rend `user` pour une revue enregistrée devenue obsolète (Description, AC-2, AC-6, AC-12) : RB2, RD33 et RD34 de la revue 1 du chantier, pour que la règle de RD22 soit tenue par la CLI (ADR 0026) et qu'une revue obsolète puisse s'enregistrer de nouveau.
 - 2026-12-10 : tests rouverts (gel quitté : 85bb4222426c8b628303b120879daa9b025256c0) : revue 1 du chantier : RB2 et RD34 (resumedSlice de status --json, reopen-tests --ai, AC-12) et RD33 (revue enregistrée obsolète validée par l utilisateur, AC-2 amendé)
 - 2026-12-10 : tests regelés : 0996a27
+- 2026-12-10 : tests rouverts (gel quitté : 0996a27) (Claude) : OD7 du vérificateur de surapprentissage : resumedSlice sans plan ni slice_base, et null pour un EPIC
