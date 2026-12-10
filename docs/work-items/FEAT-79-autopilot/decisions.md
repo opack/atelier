@@ -47,3 +47,8 @@ Une entrée écrite par l'IA sans accord de l'utilisateur, à tout niveau de sup
 - Contexte : l'EPIC (§4) fait lire `nextCommand` par la skill ; les arrêts propres à l'autopilot (ADR proposé, revue du chantier, SPIKE sans TDD, étape sans effet) sont des règles.
 - Écarté : les écrire dans la skill, contraire à l'ADR 0026.
 - Conséquence : la CLI décide `run` ou `stop` et rend l'empreinte ; elle réutilise `nextAction`.
+
+## 2026-12-10 : ADR 0043 précisé à la relecture
+- Contexte : relecture de l'ADR avant son acceptation : AD1 (règle limitée à la commande lancée à la main), AD2 (« continue » de l'utilisateur), AD3 (enchaîneur lancé par un agent), AD4 (commande nommée au lieu de la propriété), AD5 (commande d'étape non définie).
+- Écarté : garder la règle limitée à `/atelier:autopilot` lancé à la main, parce qu'un sous-agent d'étape ou un « continue » la contournerait en sautant les arrêts de la CLI.
+- Conséquence : la skill `autopilot` porte `disable-model-invocation: true` ; les skills d'étape traitent un « continue » en proposant l'autopilot quand il vise plusieurs étapes.
