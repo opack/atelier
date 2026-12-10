@@ -2,7 +2,8 @@
 // the base of a work item, i.e. the branch its work starts from and is reviewed against.
 // Pure functions: no access to the disk, git or the environment.
 
-import { headerOf, parseRelations } from './relations.mjs'
+import { DEFAULT_REMOTE } from './remote.mjs'
+import { CLOSED_STATUSES, headerOf, parseRelations } from './relations.mjs'
 
 // ---------- Integration branch ----------
 
@@ -39,28 +40,53 @@ export function integrationBranchName(directory) {
   return `epic/${directory}`
 }
 
+// Why the base of a work item falls back to the default branch, by reason; `detail` (the cycle path)
+// is optional.
+const FALLBACK_REASONS = {
+  'parent-not-found': (parent) => `le parent ${parent} est introuvable dans les branches du projet`,
+  'parent-cycle': (parent, detail) => `cycle rel_parent ${detail ? `(${detail})` : `sur ${parent}`}`,
+  'epic-directory-not-found': (parent) => `dossier de l’EPIC ${parent} introuvable`,
+}
+
+// Text of a `base-fallback` reason (`parent-not-found`, `parent-cycle`, `epic-directory-not-found`)
+// for the parent at fault; throws on an unknown reason.
+export function fallbackReasonText(reason, parent, detail = null) {
+  const text = FALLBACK_REASONS[reason]
+  if (!text) {
+    throw new Error(`Unknown base-fallback reason: ${reason}`)
+  }
+  return text(parent, detail)
+}
+
 // Base of a work item whose parent is `parentId` (null without parent): the integration branch of
 // the closest ancestor EPIC declaring the option, following `rel_parent` from the parent; otherwise
 // `defaultBranch` (null when unknown). An EPIC is not its own ancestor: its base is that of its
 // parent. A parent missing from the index or a `rel_parent` cycle gives the default branch and a
-// warning. `index` comes from buildWorkItemIndex. Returns { branch, epic, warning }.
+// warning. `index` comes from buildWorkItemIndex. Returns { branch, epic, warning, fallback }, where
+// `fallback` ({ reason, parent }, absent without fallback) says why the default branch was taken: the
+// reason (`parent-not-found`, `parent-cycle`, `epic-directory-not-found`) and the parent at fault.
 export function workItemBase(index, parentId, defaultBranch) {
-  const fallback = (warning = null) => ({ branch: defaultBranch ?? null, epic: null, warning })
+  const fallback = (reason = null, parent = null, detail = null) => ({
+    branch: defaultBranch ?? null,
+    epic: null,
+    warning: reason && `Base : ${fallbackReasonText(reason, parent, detail)} ; base prise sur la branche par défaut.`,
+    ...(reason && { fallback: { reason, parent } }),
+  })
   const visited = new Set()
   let current = parentId ? String(parentId).toUpperCase() : null
   while (current) {
     if (visited.has(current)) {
-      return fallback(`Base : cycle rel_parent (${[...visited, current].join(' → ')}) ; base prise sur la branche par défaut.`)
+      return fallback('parent-cycle', current, [...visited, current].join(' → '))
     }
     visited.add(current)
     const entry = index.get(current)
     const data = headerOf(entry)
     if (!data) {
-      return fallback(`Base : le parent ${current} est introuvable dans les branches du projet ; base prise sur la branche par défaut.`)
+      return fallback('parent-not-found', current)
     }
     if (hasIntegrationBranch(data)) {
       if (!entry.directory) {
-        return fallback(`Base : dossier de l’EPIC ${current} introuvable ; base prise sur la branche par défaut.`)
+        return fallback('epic-directory-not-found', current)
       }
       return { branch: integrationBranchName(entry.directory), epic: current, warning: null }
     }
@@ -69,13 +95,25 @@ export function workItemBase(index, parentId, defaultBranch) {
   return fallback()
 }
 
+// Action to take when the integration branch `branch` is unavailable (`reason`: 'missing' | 'diverged').
+export function integrationAction(branch, reason, remoteName) {
+  switch (reason) {
+    case 'diverged':
+      return `synchronise-la par une fusion, jamais un rebase (sur elle : git merge --no-edit ${remoteName}/${branch}, puis git push)`
+    case 'missing':
+      return 'récupère-la (git fetch) ou pousse-la'
+    default:
+      throw new Error(`Unknown integration branch reason: ${reason}`)
+  }
+}
+
 // Git reference to use for the integration branch `branch`, from what git says about its local
 // branch and its remote-tracking branch (`local`, `remote`: whether each exists; `localInRemote`,
 // `remoteInLocal`: whether one contains the other). The more advanced one when one contains the
-// other; never the default branch. Returns { ref: 'local' | 'remote' } or { error }.
-export function integrationRefChoice({ branch, local, remote, localInRemote = false, remoteInLocal = false }) {
+// other; never the default branch. Returns { ref: 'local' | 'remote' } or { error, reason: 'missing' | 'diverged' }.
+export function integrationRefChoice({ branch, local, remote, localInRemote = false, remoteInLocal = false, remoteName = DEFAULT_REMOTE }) {
   if (!local && !remote) {
-    return { error: `la branche d’intégration ${branch} est introuvable, ni locale ni distante : récupère-la (git fetch) ou pousse-la.` }
+    return { reason: 'missing', error: `la branche d’intégration ${branch} est introuvable, ni locale ni distante : ${integrationAction(branch, 'missing')}.` }
   }
   if (!local || (remote && localInRemote)) {
     return { ref: 'remote' }
@@ -83,7 +121,7 @@ export function integrationRefChoice({ branch, local, remote, localInRemote = fa
   if (!remote || remoteInLocal) {
     return { ref: 'local' }
   }
-  return { error: `la branche d’intégration ${branch} et sa branche distante ont divergé : synchronise-la par une fusion, jamais un rebase (sur elle : git merge --no-edit origin/${branch}, puis git push) avant de continuer.` }
+  return { reason: 'diverged', error: `la branche d’intégration ${branch} et sa branche distante ont divergé : ${integrationAction(branch, 'diverged', remoteName)} avant de continuer.` }
 }
 
 // Dependencies among `ids` that are not in the current tree and are `done` only in the integration
@@ -103,4 +141,36 @@ export function integrationDeliveries(index, ids, defaultBranch = null) {
     }
   }
   return deliveries
+}
+
+// Open EPICs with an integration branch, read from every branch of the index: [{ id, branch }] by id.
+// An EPIC is open when the version of its integration branch is neither done nor abandoned: the version
+// on `chosenRefOf(branch)` (short ref the rule chose, null when none; the tree's when it is `currentBranch`), else the most recent version found
+// on a branch of that name (local or remote-tracking), else the one of `currentBranch` or of the tree. The version kept must declare the integration branch.
+export function openIntegrationEpics(index, { currentBranch, chosenRefOf }) {
+  const epics = []
+  for (const entry of index.values()) {
+    const declared = [entry.here, ...entry.branches.map((version) => version.data)].filter((data) => hasIntegrationBranch(data))
+    if (declared.length === 0 || !entry.directory) continue
+    const branch = integrationBranchName(entry.directory)
+    const chosen = chosenRefOf(branch)
+    const named = entry.branches.filter((version) => version.branch === branch || version.branch.endsWith(`/${branch}`))
+    const found = named.find((version) => version.branch === chosen)
+      ?? [...named].sort((a, b) => (b.date ?? 0) - (a.date ?? 0))[0]
+    // The index leaves out the current branch: when the rule chose it, its version is the one of the tree.
+    const chosenHere = chosen && chosen === currentBranch ? entry.here : null
+    const data = chosenHere ?? found?.data ?? (branch === currentBranch ? entry.here : null) ?? headerOf(entry)
+    if (!hasIntegrationBranch(data)) continue
+    if (!CLOSED_STATUSES.includes(data?.status || 'draft')) {
+      epics.push({ id: entry.id, branch })
+    }
+  }
+  return epics.sort((a, b) => a.id.localeCompare(b.id))
+}
+
+// Message when HEAD has no common ancestor with the base `ref` (`shallow`: a shallow clone, whose history
+// may only be incomplete).
+export function mergeBaseMissingMessage(ref, shallow = false) {
+  const advice = shallow ? ' Le clone est superficiel : « git fetch --unshallow » récupère l’historique complet.' : ''
+  return `HEAD n’a aucun ancêtre commun avec la base ${ref} : elle ne peut pas servir de base.${advice}`
 }

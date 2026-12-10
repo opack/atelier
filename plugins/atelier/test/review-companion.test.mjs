@@ -131,7 +131,7 @@ function closeRefused(project, configDir) {
   assert.notEqual(run.status, 0, run.output)
 }
 
-describe('review in a companion: cases postponed from slice 6 (OD37)', () => {
+describe('review in a companion: reviewed commits and staleness', () => {
   it('la validation d’une tranche intermédiaire n’écrit ni reviewed_commit ni reviewed_companion_commit [FEAT-52 AC-15]', () => {
     const { configDir, companion, project } = reviewableClient()
     const plan = '# Plan : FEAT-3\n\n## Tranches\n1. Connexion — AC couverts : AC-1 — TDD : non\n2. Déconnexion — AC couverts : AC-2 — TDD : non\n'

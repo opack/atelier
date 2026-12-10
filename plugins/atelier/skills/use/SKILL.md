@@ -18,29 +18,30 @@ Le chantier actif d'une branche est celui que `atelier use` y a rattaché : le p
 ## 1. Rattacher
 
 - Sans identifiant dans les arguments, demande lequel (`atelier list` aide à le retrouver).
-- Lance `atelier use <ID>`.
+- Lance `atelier use <ID> --json` : il rend sur la sortie standard `{ id, branch, spec: { path, commit, reason } }`.
 - **Refus** (code de sortie non nul : chantier absent de l'arbre courant, clos, HEAD détachée, modifications de code non commitées en quittant un autre chantier, nom de branche inutilisable…) : rapporte le message tel quel, ne contourne rien et arrête-toi.
 - **Avertissements** (lignes `atelier : …` sur la sortie d'erreur, par exemple un chantier quitté qui a des tests figés sans revue, ou une ancienne branche de ce chantier qui existe encore) : rapporte-les à l'utilisateur.
 
 ## 2. Commiter la spec
 
-La commande dit « branch: … : commite la spec » quand la valeur change, mais ne te fie pas à cette seule ligne : elle compare au disque, pas à la version commitée, et une reprise après une interruption (spec déjà modifiée, pas commitée) ne l'affiche plus. Regarde donc `git -C "<atelierRoot>" status --porcelain -- "<dossier du chantier>/spec.md"` : si la spec diffère de `HEAD`, commite-la seule ; sinon, il n'y a rien à faire.
+La commande compare elle-même la spec à `HEAD` (celui du compagnon en compagnon), y compris à la reprise après une interruption : ne regarde pas git, lis `spec.commit` (et `spec.reason`) :
+- `yes` (`branch-only` : seul `branch:` diffère de `HEAD`) : commite la spec seule, sans demander ;
+- `ask` (`other-lines` : d'autres lignes que `branch:` diffèrent de `HEAD` ; `untracked` : la spec n'est pas suivie par git) : dis-le à l'utilisateur et demande-lui avant de commiter ;
+- `no` (`unchanged`) : rien à faire.
 
-Avant de commiter, regarde `git -C "<atelierRoot>" diff HEAD -- "<dossier du chantier>/spec.md"` : si le diff touche d'autres lignes que `branch:`, ou si la spec n'est pas suivie par git, dis-le à l'utilisateur et demande-lui avant de commiter.
-
-`<ID>` est l'identifiant tel que l'affiche `atelier use` (en majuscules), pas forcément tel qu'il a été tapé.
+`<ID>` est l'`id` rendu par `atelier use` (en majuscules), pas forcément tel qu'il a été tapé.
 
 ```
-atelier commit-docs <ID> 'use branch' "<dossier du chantier>/spec.md"
+atelier commit-docs <ID> 'use branch' "<spec.path>"
 ```
 
 ## 3. Pousser
 
 **En compagnon** (`mode` vaut `companion` dans `atelier status --json`) : aucun push du projet ; `atelier commit-docs` a déjà poussé le compagnon. Fin.
 
-Sinon, pousse selon les règles de `/atelier:new` §7 (remote : celui de la branche de suivi, sinon `origin`, sinon le seul remote ; sans remote, rien à pousser), sauf si l'utilisateur refuse. Teste les cas dans cet ordre :
-1. **Branche courante = branche par défaut** (sortie de `git symbolic-ref --short refs/remotes/<remote>/HEAD` sans le préfixe `<remote>/` : `origin/main` donne `main` ; cette référence manque souvent dans les clones des sessions cloud : à défaut, `main`, puis `master`, si elle existe sur le remote) : ne pousse jamais, le commit reste local. Dis-le à l'utilisateur : `branch:` y porte le nom de la branche par défaut, et ce commit n'est partagé que si la branche par défaut est poussée hors d'atelier ; d'ici là, les autres postes et les sessions cloud ne retrouvent pas le chantier par `branch:`. Rattacher un chantier à la branche par défaut est rarement voulu : propose plutôt une branche dédiée.
-2. La branche courante suit une branche distante autre que la branche par défaut : `git push <remote> HEAD:<nom distant>`, où `<nom distant>` est `git config branch.<branche>.merge` sans `refs/heads/`.
-3. Sinon : `git push -u <remote> <branche>`.
+Sinon, lance `atelier remote --json` (sans `2>&1`) et lis `project.push`, sauf si l'utilisateur refuse de pousser. Selon son contenu :
+1. `reason` vaut `default-branch` (la branche courante est la branche par défaut) : ne pousse jamais, le commit reste local. Dis-le à l'utilisateur : `branch:` y porte le nom de la branche par défaut, et ce commit n'est partagé que si la branche par défaut est poussée hors d'atelier ; d'ici là, les autres postes et les sessions cloud ne retrouvent pas le chantier par `branch:`. Rattacher un chantier à la branche par défaut est rarement voulu : propose plutôt une branche dédiée.
+2. `args` est une liste : lance `git` avec ces arguments, tels quels (la CLI a choisi le remote et la forme du push).
+3. `args` est `null` : ne pousse pas ; selon `reason` : `no-remote` (rien à pousser, ne dis rien), `detached` (dis-le : HEAD détaché, rien n'est poussé), `remote-unchosen` ou `default-branch-unknown` (relaie `message`).
 
 Si le push échoue, dis-le : le `branch:` commité n'est pas partagé tant qu'il n'est pas poussé.

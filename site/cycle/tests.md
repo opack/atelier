@@ -80,11 +80,13 @@ Les tests sont la spécification exécutable : ils sont **relus** avant le gel. 
 
 Cela dépend du niveau de supervision du chantier, figé à la [signature](./signature) (voir [La supervision](../fondations/supervision)).
 
-- **`full`** : **vous** relisez les tests, seul, avant le gel. Aucun relecteur de tests n’intervient.
+- **`full`** : **vous** relisez les tests, seul, avant le gel, et l’agent vous propose les options : les figer tels quels, ou corriger ceux que vous nommez. Aucun relecteur de tests n’intervient.
 - **`light` et `minimal`** : le sous-agent `test-reviewer` les relit **à votre place**, une seule fois, et vous n’avez pas à les relire. Au premier gel, il relit chaque critère de la tranche ; au regel après une réouverture, les critères que vise la raison de la réouverture. Il cherche l’assertion qui vérifie chaque critère et ses cas limites, pas la simple présence d’un test, et classe chaque point :
   - **correction directe** (ajouter ou renforcer un test) : l’agent la fait sans vous demander, puis refait la vérification « échoue pour la bonne raison », sans relancer le relecteur ;
   - **décision** : vous tranchez, avec options, recommandation et conséquence, et la décision qui change quelque chose va dans `decisions.md`. Une correction qui touche la spec, un test figé (modifier ou retirer une assertion) ou une interface publique est toujours une décision, et l’agent ne ramène jamais une décision à une correction directe ;
   - **information** : rapportée, sans arrêt.
+
+  Il reçoit deux listes que calcule `atelier new-tests --json` ([Ligne de commande](../reference/commandes#ligne-de-commande-atelier)), jamais l'agent à partir de git : les tests écrits depuis le dernier gel, et les fichiers « à relire en entier », dont les tests nouveaux ne se distinguent pas des anciens avec certitude. Pour un tel fichier, il relit chaque test et toute correction qui touche un test de ce fichier est une décision, y compris pour un test nouveau. Si la commande sort en erreur (branche par défaut introuvable, point de départ perdu après un rebase…), `/atelier:write-tests` s'arrête et cite le motif : le relecteur n'est pas lancé et les tests ne sont pas figés tant que ce n'est pas réglé.
 
   Le relecteur de tests n’a ni bloquant ni identifiant de point. Son modèle et son effort se règlent par les options `test_reviewer_model` et `test_reviewer_effort` ([Modèle et effort des sous-agents](../reference/configuration#modele-et-effort-des-sous-agents)). Au regel, il reçoit la raison de la réouverture (les arguments de `/atelier:write-tests` ou l’entrée « tests rouverts » de la spec) ; ces arguments ne règlent ni son modèle ni son effort.
 
@@ -112,10 +114,17 @@ Ce qui est permis à la réouverture :
 - **modifier** un test existant, seulement s’il était faux ou si la spec a été [amendée](./amendement) ;
 - **supprimer** un test, seulement si un critère a disparu, donc après un amendement.
 
+Qui décide de rouvrir dépend du [niveau de supervision](../fondations/supervision) :
+
+- **`full`** : rouvrir les tests est toujours votre décision ;
+- **`light`** : pour **ajouter** un test, ou en reformuler un sans changer ses assertions, sur un point de revue ou de surapprentissage traité `test ajouté`, l’agent rouvre sans vous demander, et vous le dit. La raison tracée est l’identifiant du point et ce qu’il vise. Cette réouverture est marquée `(Claude)` dans les amendements de la spec (« tests rouverts (gel quitté : …) (Claude) : … », écrite par `atelier reopen-tests --ai`) : elle ne rend pas la tranche reprise, et le commit de la tranche peut encore se faire sans question (voir [Implémentation](./implementation#valider-puis-commiter)).
+
+À tous les niveaux, **modifier ou retirer une assertion figée** arrête l’agent pour vous, avec les options (modifier le test parce qu’il est faux, amender d’abord la spec, ou laisser le test tel quel), sa recommandation et leur conséquence, sauf si vous l’avez déjà décidé pour cette assertion. Une correction qui demande d’amender la spec l’arrête aussi.
+
 Un test d’une **tranche précédente** se rouvre de la même façon, pendant la phase « tests d’abord » de la tranche en cours (à partir de la tranche 2) : le gel quitté est alors le début de la tranche. Si c’est la spec qui change, on l’[amende](./amendement) d’abord. Il n’y a pas d’option pour passer outre au moment du gel.
 
 La réouverture est refusée pour une spec non signée, pour un chantier sans TDD ou une tranche `TDD : non` (pas de tests figés), pour des tests pas encore figés (phase « tests d’abord » de la tranche 1), et deux fois de suite avant le regel (« tests déjà rouverts »).
 
 ## Et si le TDD s’avère inadapté ?
 
-L’agent vous propose alors de changer la décision : `atelier set-tdd yes|no <raison>`. Tracé aussi, et la spec est commitée aussitôt. Dans un chantier en tranches, elle ne change que la tranche courante (l’agent corrige aussi `plan.md`, avec une entrée dans `decisions.md`) ; elle est refusée si les tests de la tranche sont figés, et `no` l’est pendant une réouverture. C’est votre décision, pas celle de l’agent : tant que la spec est en brouillon, le champ `tdd` se modifie librement ; une fois signée, seule cette commande peut le changer, et elle l’inscrit dans les amendements.
+L’agent vous propose alors de changer la décision : `atelier set-tdd yes|no <raison>`. Tracé aussi, et la spec est commitée aussitôt. Dans un chantier en tranches, elle ne change que la tranche courante (l’agent corrige aussi `plan.md`, avec une entrée dans `decisions.md`, commités avec la spec) ; elle est refusée si les tests de la tranche sont figés, et `no` l’est pendant une réouverture. C’est votre décision, pas celle de l’agent : tant que la spec est en brouillon, le champ `tdd` se modifie librement ; une fois signée, seule cette commande peut le changer, et elle l’inscrit dans les amendements.

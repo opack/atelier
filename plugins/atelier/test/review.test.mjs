@@ -1,12 +1,11 @@
 import assert from 'node:assert/strict'
-import { writeFileSync } from 'node:fs'
+import { readFileSync, writeFileSync } from 'node:fs'
 import { join } from 'node:path'
 import { describe, it } from 'node:test'
 import { reviewCodeFiles, reviewProblems, reviewState, setReviewedRefusal } from '../lib/review.mjs'
 import { DEFAULT_CONFIG } from '../lib/common.mjs'
 import { amendmentsDiffer } from '../lib/spec.mjs'
 import { signedWorkItem, draftWorkItem, implementingWorkItem, signedTec, git, atelier, atelierRun, specData, planOf, threeSlices, makeSlicedRepository, commitFiles, headOf, commitSpec, setHeader, specFileText, atelierOk, atSliceTwo, implementedSlice } from './helpers.mjs'
-import { readFileSync } from 'node:fs'
 
 describe('review state', () => {
   const current = { reviewedCommit: 'a'.repeat(40), found: true, isAncestor: true, codeFilesSince: [], amendmentsChanged: false }
@@ -107,7 +106,7 @@ describe('review and next slice', () => {
     assert.equal(data.slice, 'chantier')
   })
 
-  it('un chantier à tranche unique enregistre reviewed_commit comme aujourd’hui [FEAT-7 AC-16]', () => {
+  it('un chantier à tranche unique enregistre le commit revu dans reviewed_commit [FEAT-7 AC-16]', () => {
     for (const plan of [null, planOf([1])]) {
       const directory = makeSlicedRepository({ tdd: 'no', plan })
       commitFiles(directory, { 'src/a.mjs': 'code\n' }, 'feat: a')
@@ -129,7 +128,7 @@ describe('review and next slice', () => {
     assert.match(JSON.parse(atelierOk(directory, 'status', '--json')).nextStep, /\/atelier:build/)
   })
 
-  it('les refus actuels de set-reviewed ne changent pas de tranche [FEAT-7 AC-19]', () => {
+  it('un set-reviewed refusé (code non commité, tests modifiés ou non figés) ne change pas de tranche [FEAT-7 AC-19]', () => {
     const uncommitted = implementedSlice({ slice: 2 }).directory
     writeFileSync(join(uncommitted, 'src', 'pending.mjs'), 'code\n')
     const testsChanged = implementedSlice({ slice: 2 }).directory
@@ -215,5 +214,17 @@ describe('commit hint of set-reviewed and the declared commit format', () => {
     assert.equal(result.status, 1, result.output)
     assert.match(result.output, /commitFormat/)
     assert.equal(specFileText(directory, 'FEAT-20'), before)
+  })
+})
+
+// TEC-96, slice 5, review 1, RD33: `atelier repo-state` reuses this rule for `project.uncommittedCode`;
+// in companion mode, the local settings of Claude Code written by `atelier companion` are not code,
+// the other files of `.claude/` still are.
+describe('review code files in companion mode', () => {
+  it('leaves .claude/settings.local.json out in companion mode, keeps the rest of .claude [TEC-96 AC-3]', () => {
+    const config = { ...DEFAULT_CONFIG, mode: 'companion', freePaths: [] }
+    const files = ['.claude/settings.local.json', '.claude/settings.json', '.claude/atelier.json', 'docs/work-items/x.txt', '.atelier/pointer.json', 'src/a.ts']
+    assert.deepEqual(reviewCodeFiles(files, config), ['.claude/settings.json', '.claude/atelier.json', 'docs/work-items/x.txt', 'src/a.ts'])
+    assert.deepEqual(reviewCodeFiles(['.claude/settings.local.json'], { ...DEFAULT_CONFIG, mode: 'project' }), ['.claude/settings.local.json'])
   })
 })

@@ -105,6 +105,17 @@ export function configFile(root) {
   return join(root, '.claude', 'atelier.json')
 }
 
+// Companion paths without aliases (several keys, or several spellings of one folder lead to the same
+// companion): the first path of each canonical path (`states[path].canonical`, the path itself when unknown).
+export function distinctCompanions(paths, states = {}) {
+  const distinct = []
+  for (const path of paths) {
+    const identity = states[path]?.canonical ?? path
+    if (!distinct.some((other) => (states[other]?.canonical ?? other) === identity)) distinct.push(path)
+  }
+  return distinct
+}
+
 // The roots of a command, from what the disk and git said (all gathered by cli/companion-roots.mjs):
 // - `hasProjectConfig`: the project holds `.claude/atelier.json` (mode `project`, roots merged; the
 //   registry only serves `ignoredCompanion`, and a registry that cannot be read blocks nothing);
@@ -138,12 +149,7 @@ export function decideRoots({ codeRoot, hasProjectConfig, keys = [], registry = 
   if (relative !== undefined) {
     return outcome(`Chemin non absolu dans le registre des compagnons : ${relative}. Écris un chemin absolu.`)
   }
-  // Aliases (several keys, or several spellings of one folder) lead to the same companion.
-  const distinct = []
-  for (const path of found) {
-    const identity = states[path]?.canonical ?? path
-    if (!distinct.some((other) => (states[other]?.canonical ?? other) === identity)) distinct.push(path)
-  }
+  const distinct = distinctCompanions(found, states)
   if (distinct.length > 1) {
     return outcome(`Les remotes du dépôt mènent à des compagnons différents : ${distinct.join(' et ')}. Garde une seule entrée dans le registre des compagnons.`)
   }

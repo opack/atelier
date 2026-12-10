@@ -8,7 +8,8 @@ import { resolve } from 'node:path'
 import { atelierRootOf, DEFAULT_CONFIG, FIXED_NAMES } from '../common.mjs'
 import { isWithin } from '../companion.mjs'
 import { buildCommitSubject, resolveTemplate } from '../conventions.mjs'
-import { pushRemote } from '../commit-docs.mjs'
+import { pushPlan } from '../remote.mjs'
+import { remoteOfBranch, remotesOf } from './remote.mjs'
 import { canonicalPath, ignoresCase } from './companion-roots.mjs'
 import { findProjectRoot, gitOutput, requireConfig } from './common.mjs'
 import { currentBranch, findWorkItemDirectory } from './identifiers.mjs'
@@ -38,17 +39,14 @@ function isKnownToGit(directory, path) {
 }
 
 function pushCompanion(atelierRoot) {
-  const branch = currentBranch(atelierRoot)
-  const remotes = (gitOutput(atelierRoot, ['remote']) ?? '').split('\n').filter(Boolean)
-  if (remotes.length === 0) return
-  if (!branch || branch === 'HEAD') {
-    console.warn('Avertissement : le compagnon est en HEAD détaché : rien n’a été poussé.')
-    return
-  }
-  const tracked = gitOutput(atelierRoot, ['config', '--get', `branch.${branch}.remote`])
-  const remote = pushRemote({ tracked, remotes })
-  if (remote === null) {
-    console.warn(`Avertissement : plusieurs remotes sans « origin » ni remote suivi par ${branch} : rien n’a été poussé.`)
+  const head = currentBranch(atelierRoot)
+  const branch = head && head !== 'HEAD' ? head : null
+  const remotes = remotesOf(atelierRoot)
+  const { remote } = remoteOfBranch(atelierRoot, branch, remotes)
+  const plan = pushPlan({ branch, remotes, remote, companion: true })
+  if (!plan.args) {
+    if (plan.reason === 'detached') console.warn('Avertissement : le compagnon est en HEAD détaché : rien n’a été poussé.')
+    else if (plan.reason === 'remote-unchosen') console.warn(`Avertissement : dans le dépôt compagnon, ${plan.message}. Rien n’a été poussé.`)
     return
   }
   const env = { ...NO_PROMPT_ENV }
@@ -57,7 +55,7 @@ function pushCompanion(atelierRoot) {
     const configured = gitOutput(atelierRoot, ['config', '--get', 'core.sshCommand'])
     env.GIT_SSH_COMMAND = `${configured || 'ssh'} -o BatchMode=yes`
   }
-  const result = runGit(atelierRoot, ['push', remote, branch], { env, timeout: PUSH_LIMIT_MS })
+  const result = runGit(atelierRoot, plan.args, { env, timeout: PUSH_LIMIT_MS })
   if (result.status === 0) return
   const reason = result.error ? `délai de ${PUSH_LIMIT_MS / 1000} s dépassé ou git indisponible` : (result.stderr || '').trim()
   console.warn(`Avertissement : le push de ${branch} vers ${remote} a échoué, le commit reste local (${reason}).`)

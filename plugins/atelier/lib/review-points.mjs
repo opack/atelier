@@ -138,7 +138,7 @@ export function isTreatment(cell) {
 // at close, a point taken for a postponement to another work item would slip through.
 const POSTPONED_TO_SLICE = new RegExp(`^${escapeRegExp(REVIEW.treatments.postponed)}\\p{L}*[^)]*?\\b${escapeRegExp(REVIEW.postponedSlice)}\\s+\\d+`, 'iu')
 
-const isPostponedToSlice = (treatment) => POSTPONED_TO_SLICE.test(treatment.normalize('NFC').trim())
+export const isPostponedToSlice = (treatment) => POSTPONED_TO_SLICE.test(treatment.normalize('NFC').trim())
 
 const REQUALIFIED = new RegExp(`^${escapeRegExp(REVIEW.treatments.requalified)}`, 'iu')
 

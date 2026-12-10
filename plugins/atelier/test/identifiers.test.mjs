@@ -12,7 +12,7 @@ describe('chantier identifiers', () => {
     assert.equal(workItemIdFromText('main'), null)
   })
 
-  it('continues the shared counter, legacy prefixes included', () => {
+  it('continues the shared counter, whatever the prefix', () => {
     const used = ['FEAT-3-x', 'FEAT(ENVELOPES): [FEA-26] ADD', 'FIX(CI): [TEC-437] BUMP', '[BUG-421] FIX']
     assert.equal(highestWorkItemNumber(used), 437)
     assert.equal(nextWorkItemId('fix', used), 'FIX-438')
@@ -42,19 +42,17 @@ function makeTwoBranchesRepository() {
 }
 
 describe('chantier source shown to the user', () => {
-  it('status --json porte workItem et workItemSource, pas chantier ni chantierSource [REF-41 AC-4]', () => {
+  it('status --json porte workItem et workItemSource [REF-41 AC-4]', () => {
     const directory = makeTwoBranchesRepository()
     git(directory, 'switch', '-q', 'tec/TEC-8-y')
     pointTo(directory, 'TEC-9')
     const active = JSON.parse(atelier(directory, 'status', '--json'))
     assert.ok(active.workItem)
     assert.ok('workItem' in active && 'workItemSource' in active)
-    assert.ok(!('chantier' in active) && !('chantierSource' in active))
     git(directory, 'switch', '-q', 'main')
     const none = JSON.parse(atelier(directory, 'status', '--json'))
     assert.equal(none.workItem, null)
     assert.equal(none.workItemSource, null)
-    assert.ok(!('chantier' in none) && !('chantierSource' in none))
   })
 })
 
@@ -113,7 +111,7 @@ describe('Next identifier: where the counter reads identifiers', () => {
     assert.deepEqual(commitSubjectIdentifiers(subjects[2]), [])
   })
 
-  it('bracketed identifiers keep the counter going, legacy prefixes included [FIX-18 AC-2]', () => {
+  it('bracketed identifiers keep the counter going, whatever their prefix [FIX-18 AC-2]', () => {
     const directory = makeCounterRepository({
       subjects: ['feat(envelopes): [FEA-26] add', '[BUG-421] fix', 'test(plugin): [TEC-437 AC-3] cover'],
     })

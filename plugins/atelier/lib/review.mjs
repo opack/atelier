@@ -1,20 +1,23 @@
 // Review of a work item: code that counts, whether the recorded review still covers it, set-reviewed.
 // Pure functions: no access to the disk, git or the environment.
 
-import { matchesAny, nonCodePaths, specStatus, DEFAULT_CONFIG, FIXED_NAMES } from './common.mjs'
+import { LOCAL_SETTINGS, matchesAny, nonCodePaths, specStatus, DEFAULT_CONFIG, FIXED_NAMES } from './common.mjs'
 import { buildCommitSubject } from './conventions.mjs'
 import { parseReviewPoints, reviewPointProblems } from './review-points.mjs'
-import { planSlices, sliceState } from './slices.mjs'
+import { planSlices, sliceState, WORK_ITEM_SLICE } from './slices.mjs'
 import { declaredSliceTdd, testDrivenPhase } from './tdd.mjs'
 
 // ---------- Review ----------
 
 // Files that count as code for the review: everything outside the free paths, the work item
 // documents and the atelier state. `.claude/**` is not free here, so that checks and hooks
-// cannot be weakened after the review, whatever the free path patterns. Tests count as code.
+// cannot be weakened after the review, whatever the free path patterns, except the local settings
+// of Claude Code in companion mode (written by `atelier companion`). Tests count as code.
+// `atelier repo-state` uses the same rule for `project.uncommittedCode` (review §1).
 export function reviewCodeFiles(files, config) {
   const ignoredPaths = nonCodePaths(config)
-  return files.filter((file) => matchesAny(file, ['.claude/**'], config.ignoreCase) || !matchesAny(file, ignoredPaths, config.ignoreCase))
+  const kept = config.mode === 'companion' ? (file) => !matchesAny(file, [LOCAL_SETTINGS], config.ignoreCase) : () => true
+  return files.filter((file) => (matchesAny(file, ['.claude/**'], config.ignoreCase) && kept(file)) || !matchesAny(file, ignoredPaths, config.ignoreCase))
 }
 
 // Why the review recorded in the spec no longer covers the work item, as a list (empty when it is
@@ -107,7 +110,7 @@ export function setReviewedUpdate(workItem, head, commitFormat = DEFAULT_CONFIG.
     const built = buildCommitSubject(commitFormat, { prefix: FIXED_NAMES.commitPrefix, scope: FIXED_NAMES.commitScope, id: workItem.id, description })
     return `Commite la spec et ${FIXED_NAMES.review} : ${built.value ?? description}`
   }
-  if (model === 'sliced' && slice !== 'chantier') {
+  if (model === 'sliced' && slice !== WORK_ITEM_SLICE) {
     if (slice < sliceCount) {
       // The TDD declared by the plan for the next slice applies; undeclared, the work item's.
       const sliceTdd = planSlices(workItem.plan).find((entry) => entry.number === slice + 1)?.tdd ?? ''
@@ -120,13 +123,13 @@ export function setReviewedUpdate(workItem, head, commitFormat = DEFAULT_CONFIG.
       }
     }
     return {
-      values: { slice: 'chantier', last_slice: String(slice), slice_base: head, slice_tdd: '' },
+      values: { slice: WORK_ITEM_SLICE, last_slice: String(slice), slice_base: head, slice_tdd: '' },
       message: `Tranche ${slice} validée, c’était la dernière. Revue du chantier : faire relire l’ensemble : /atelier:review. ${commitHint(slice)}`,
     }
   }
   const firstOfCycle = model === 'single' && !String(workItem.spec.data.slice ?? '').trim()
   return {
     values: { reviewed_commit: head, ...(firstOfCycle ? { slice: '1' } : {}) },
-    message: `Revue enregistrée au commit ${head}. ${commitHint(slice === 'chantier' ? 'chantier' : '').trimEnd()}`,
+    message: `Revue enregistrée au commit ${head}. ${commitHint(slice === WORK_ITEM_SLICE ? WORK_ITEM_SLICE : '').trimEnd()}`,
   }
 }

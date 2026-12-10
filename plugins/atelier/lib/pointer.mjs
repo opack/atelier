@@ -194,3 +194,15 @@ export function withBranchHeader(text, branch) {
   const joined = updated.reduce((result, line, position) => result + (position > 0 ? (separators[position - 1] ?? newline) : '') + line, '')
   return `---${match[1]}${joined}${newline}---${text.slice(whole.length)}`
 }
+
+// What to do with a spec after `atelier use`: { commit, reason }. `commit` is no (nothing to commit), yes
+// (only the `branch:` header differs: commit it without asking) or ask (ask the user first). `reason`:
+// untracked (HEAD does not hold the spec), unchanged, branch-only or other-lines. The caller has git judge,
+// with its filters (line endings, `core.autocrlf`): `inHead` (HEAD holds the spec), `unchanged` (the file on disk
+// is, once filtered, the blob of HEAD), `branchOnly` (it is, once filtered, the blob of HEAD with the `branch:`
+// line of the disk written in: see `withBranchHeader`).
+export function specCommitDecision({ inHead, unchanged, branchOnly }) {
+  if (!inHead) return { commit: 'ask', reason: 'untracked' }
+  if (unchanged) return { commit: 'no', reason: 'unchanged' }
+  return branchOnly ? { commit: 'yes', reason: 'branch-only' } : { commit: 'ask', reason: 'other-lines' }
+}

@@ -7,7 +7,7 @@ atelier est un **garde-fou contre l’oubli, pas une barrière**. Il empêche de
 - Les **outils d’édition** de l’agent ne peuvent pas écrire de code sans chantier signé, modifier des tests figés, écrire dans l’état d’atelier, modifier les champs réservés de la spec, ni modifier une spec signée sans trace datée dans « Amendements », ni écrire un ADR accepté, remplacé ou rejeté (seul `/atelier:adr` le fait). Voir [Garde d’écriture](./configuration#garde-d-ecriture).
 - Le **contrôle de fin de tour** repère, après coup, ce qui a échappé à la garde : du code modifié sans chantier signé, un test figé modifié, des contrôles rouges, un ADR accepté, remplacé ou rejeté modifié.
 - La **clôture** refuse un chantier dont du code a changé depuis la revue (commit, fusion, rebase), ou dont la spec a été amendée depuis.
-- Les **contrôles** ne sont pas relancés sur un état du code déjà vert : `atelier checks`, `close-check`, `set-status done` et le contrôle de fin de tour partagent ce résultat. L’état est une empreinte git de l’arbre de travail : un changement limité à un fichier ignoré, à la version de Node ou à l’environnement n’est pas vu, y compris à la clôture. `atelier checks --force` relance.
+- Les **contrôles** ne sont pas relancés sur un état du code déjà vert au niveau complet : `atelier checks`, `close-check`, `set-status done` et le contrôle de fin de tour partagent ce résultat ; un vert obtenu par une [commande réduite](#la-commande-reduite) ne vaut que pour la fin de tour. L’état est une empreinte git de l’arbre de travail : un changement limité à un fichier ignoré, à la version de Node ou à l’environnement n’est pas vu, y compris à la clôture. `atelier checks --force` relance.
 - La **trace** (spec, décisions, revue, bilan, commits identifiés) reste dans git, quoi qu’il arrive au plugin.
 
 ## Ce qu’atelier ne garantit pas
@@ -34,6 +34,26 @@ La garde refuse les outils d’édition sur un ADR accepté, remplacé ou rejet�
 La fin de tour **signale** une modification non commitée, mais ne la défait jamais : l’agent vous la signale, la commite si elle vient de `/atelier:adr`, ou ignore le message. Tant que la modification n’est pas commitée, le message revient à chaque nouvel état de l’arbre de travail (en compagnon, celui du compagnon : un changement du seul code du client ne le fait pas revenir ; il n’est pas dit une seule fois pour toutes), comme le message « code sans chantier signé ».
 
 La numérotation ne voit que l’arbre courant et les branches déjà récupérées dans le dépôt local : une branche jamais poussée depuis un autre poste peut porter le même numéro. La collision apparaît à l’acceptation si l’autre branche a été récupérée entre-temps ; sinon, à la clôture d’un chantier dont l’arbre contient les deux ADR, au plus tard après leur fusion dans la branche par défaut. Elle bloque alors toute clôture jusqu’à ce que l’ADR encore proposé soit recréé sous un numéro libre (`atelier adr new`). Si les deux sont déjà en vigueur, aucune commande ne règle aujourd’hui la collision : un ADR en vigueur ne se modifie pas, et la garde refuse à l’agent de le renommer.
+
+### Le nettoyage des branches locales
+
+`/atelier:branches` juge chaque branche par son contenu et par le chantier lu sur la branche de référence. Ses limites connues :
+
+- un enfant d’un EPIC à branche d’intégration est comparé à la branche de référence, pas à celle de l’EPIC : il reste en général gardé, avec la raison « fichiers différents » ;
+- une fusion par rebase dont la clôture n’est pas le dernier commit de la branche (montée de version ou correction posée après) laisse la branche gardée, avec la même raison ;
+- une branche en retard sur une distante déjà élaguée (`[gone]`) reste gardée, avec la raison « fichiers différents » : sans la distante, rien ne prouve que son contenu est livré. Supprimez-la avec git si vous savez son contenu livré. `/atelier:list` et `/atelier:follow-ups` lancent `git fetch --all --prune` et élaguent donc ces distantes : lancez `/atelier:branches` avant eux pour garder la preuve ;
+- le verdict vaut au moment où vous lancez la commande, pas à l’instant de chaque suppression : une branche qui avance entre le jugement et la suppression par `git branch -D` est supprimée sans que son nouveau commit soit jugé ;
+- une branche supprimée se restaure par `git branch <nom> <commit>` avec le hash que la commande rapporte, tant que git n’a pas élagué ce commit (`git gc`, en général après quelques semaines).
+
+### La commande réduite
+
+Une [commande réduite](./configuration#commande-reduite-d-un-controle) ne vérifie que ce qu’elle choisit dans la liste des fichiers changés. atelier ne connaît aucun lanceur de tests et ne juge pas cette sélection : sa justesse relève du projet.
+
+- **Un vert réduit ne vaut pas pour `atelier checks`, `close-check` ni `set-status done`** : sur un état vert au niveau réduit, ils lancent les commandes complètes. Il évite seulement de relancer les contrôles en fin de tour sur le même état.
+- **Un test que la commande réduite n’a pas sélectionné n’est rattrapé qu’au niveau complet**, à la revue (`atelier checks`) ou à la clôture. D’ici là, l’agent peut finir plusieurs tours sur un état rouge sans le savoir.
+- **Le dernier vert, base de la liste, peut être réduit** : une sélection trop étroite à un tour ne se rattrape pas au tour suivant, qui part de cet état.
+
+Pour limiter ce risque, faites lancer à la commande réduite toute la suite dès qu’un fichier partagé change : voir [La commande réduite](../guide/commande-reduite#le-risque-d-une-commande-trop-etroite).
 
 ### Le gel des tests précédents
 
@@ -78,7 +98,19 @@ Sans référence connue de la branche par défaut, ou quand la branche par défa
 
 Ce calcul suppose que la PR du chantier n’est pas fusionnée avant la clôture (voir [Clôture](../cycle/cloture)). Si elle l’est, puis que la branche reçoit par un `git pull` du code commité après la revue depuis un autre poste, ce code peut échapper au contrôle de la revue obsolète.
 
-Seule la branche par défaut (`origin/main` et `main`, par exemple) est ignorée : le code apporté par une autre branche d’intégration (`develop`, `upstream/main` d’un fork) compte comme du code du chantier.
+Seule la branche par défaut (sa branche distante, `origin/main` par exemple, et la branche locale du même nom) est ignorée : le code apporté par une autre branche d’intégration (`develop`, `upstream/main` d’un fork) compte comme du code du chantier.
+
+### Le remote et la branche par défaut
+
+atelier désigne le remote par une seule règle, la même pour toutes ses commandes et ses skills :
+
+- **Remote d’une branche** (branche courante à pousser ou récupérer, branche d’intégration d’un EPIC à lire) : celui qu’elle suit en local, s’il existe encore ; sinon `origin` ; sinon l’unique remote du dépôt. Une branche d’intégration se lit toujours sur son propre remote, quelle que soit la branche courante.
+- **Branche par défaut** : lue sur `origin`, sinon sur l’unique remote : `<remote>/HEAD`, sinon `<remote>/main`, sinon `<remote>/master`. Les branches locales `main` et `master` ne la désignent que dans un dépôt sans aucun remote. La base de la revue, le point de départ d’un chantier et la fusion de la branche par défaut dans une branche d’intégration ou un `SPIKE` prennent donc la branche distante, jamais une branche locale en retard ou en avance.
+
+Ce choix a des limites :
+
+- **Plusieurs remotes sans `origin`** : si la branche concernée ne suit aucun d’eux, atelier ne choisit pas à votre place. `atelier check-commits` et `branches` refusent ; `close-check` refuse la clôture d’un `SPIKE` (base introuvable) et `set-reviewed` la première tranche d’un chantier dont la branche d’intégration ne peut pas être lue ; sinon, ces deux commandes ne vérifient pas ce qui dépend de la base ; `atelier base --json` rend l’erreur dans son JSON (`base.error`, code 0) ; `atelier list --ready` avertit et ne juge pas les chantiers concernés ; `atelier status --json` rend `baseBranch: null`. Ni fetch ni push ne sont faits. Le message nomme les remotes et la façon de trancher : renommer en `origin` celui à utiliser (`git remote rename <remote> origin`) ou, pour une branche lue ou poussée, régler son suivi (`git branch --set-upstream-to=<remote>/<branche> <branche>`). La branche par défaut ignore le suivi : seul le renommage la tranche.
+- **Branche par défaut introuvable sur le remote** (ni `<remote>/HEAD`, ni `main`, ni `master`, par exemple une branche par défaut nommée autrement et jamais récupérée) : elle est inconnue, même si une branche locale de ce nom existe. Lancez `git fetch <remote>` puis `git remote set-head <remote> --auto`.
 
 ### Le chantier actif par pointeur
 

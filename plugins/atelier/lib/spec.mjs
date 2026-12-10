@@ -207,6 +207,9 @@ const SECTION_END = /^#{1,2}\s/
 
 export const ENTRY_START = /^- \d{4}-\d{2}-\d{2} : /
 
+// Same, the list dash being optional (an entry with or without the dash that parseAmendments keeps).
+export const ENTRY_START_OPTIONAL_DASH = /^(?:- )?\d{4}-\d{2}-\d{2} : /
+
 // Line ranges [start, end) of every `## Amendements` section, heading included, in LF lines.
 function amendmentSectionRanges(lines) {
   const ranges = []
