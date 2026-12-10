@@ -182,7 +182,7 @@ Traitement d'un point, la cellule commence par l'un de ces mots-clés : corrigé
 | Point | Fichier | Traitement |
 |---|---|---|
 | RD17. Le code d'amorçage du script de la page n'est exécuté par aucun test | plugins/atelier/lib/overview-page.mjs | test ajouté (réouverture 845a880, tests cd5135f, gel a125cef) : la page rendue est exécutée sur un faux document qui sert son modèle embarqué (choix Didier) |
-| RD18. `ageInDays` embarquée sans appel, troisième copie de la formule d'âge | plugins/atelier/lib/overview-script.mjs | corrigé (1f715a0) : fonction retirée, assertion figée AC-13 remplacée par l'âge de `haltedWorkItems` (cd5135f, choix Didier) |
+| RD18. `ageInDays` embarquée sans appel, troisième copie de la formule d'âge | plugins/atelier/lib/overview-script.mjs | corrigé (1f715a0) : fonction retirée, assertion figée AC-13 retirée, l'âge reste couvert par l'assertion existante sur `haltedWorkItems` (cd5135f, choix Didier) |
 
 - Bilan de la revue : aucun bloquant ; RD9 (repris de la tranche 3) vérifié corrigé (790f20d) ; RD17 test ajouté, RD18 corrigé ; revue 2 à lancer.
 - Informations :
@@ -195,3 +195,23 @@ Traitement d'un point, la cellule commence par l'un de ces mots-clés : corrigé
   - L'étiquette `[FEAT-89 AC-12]` du test RD9 (overview-page.test.mjs) est approximative : il porte sur `wipLimit` et `epicPriority`.
   - Avec `staleDays: 1`, la marque peut afficher « 1 jours ».
   - Un `kind` de doublon inconnu sans `id` s'écrit « kind : kind » (cosmétique, atteint seulement par le test des codes piégés).
+
+## Revue 2 : tranche 5 : 2026-12-10
+- Commit revu : 4eae0be
+- Base : a9cbe81
+- Corrections depuis la revue 1 : 845a880, cd5135f, a125cef, 1f715a0
+
+### Bloquant
+| Point | Fichier | Traitement |
+|---|---|---|
+| Aucun | | |
+
+### À discuter
+| Point | Fichier | Traitement |
+|---|---|---|
+| Aucun | | |
+
+- Bilan de la revue : RD17 et RD18 vérifiés réglés ; seules les deux lignes figées décidées sont retirées ; 1705 tests verts.
+- Informations :
+  - Les tests RD17 servent un faux document construit à la main : aucun test ne vérifie que la page rendue porte `data-stale-id` et `data-halted-mark` (`lib/overview-page-problems.mjs`), alors que `data-problems-none` l'est.
+  - `overview-script-mark.test.mjs` importe chacun des deux modules sur deux lignes séparées (forme, test gelé).
