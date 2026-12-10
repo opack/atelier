@@ -13,7 +13,7 @@ rel_parent: EPIC-68
 rel_depends_on: FEAT-74, TEC-95
 rel_origin: FEAT-74/F3
 slice_tdd: 
-tests_commit: 
+tests_commit: e9657a8
 slice: chantier
 slice_base: 85bb4222426c8b628303b120879daa9b025256c0
 last_slice: 5
@@ -118,3 +118,4 @@ Questions si manquant : qui peut lire / écrire quoi, et où l'autorisation est-
 - 2026-12-10 : tests rouverts (gel quitté : 56d4c39) : OD8 et OD9 du vérificateur de surapprentissage (choix de Didier) : début de tranche en compagnon et sans plan ni slice_base
 - 2026-12-10 : tests regelés : 7999259
 - 2026-12-10 : tests rouverts (gel quitté : 7999259) : RD36 de la revue 2 du chantier (choix de Didier) : la raison de la validation dit qu une revue enregistrée est devenue obsolète
+- 2026-12-10 : tests regelés : e9657a8
