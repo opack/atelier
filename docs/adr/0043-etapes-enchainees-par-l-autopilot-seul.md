@@ -1,6 +1,6 @@
 # 0043. Une commande d'étape n'enchaîne jamais la suivante : seul l'autopilot enchaîne
 
-- Date :
+- Date : 2026-12-10
 - Chantiers d'origine : FEAT-79
 <!-- Champs facultatifs, une ligne chacun, sous Chantiers d'origine :
 - Décision prise le : AAAA-MM-JJ (ADR de rattrapage seulement : date de la décision d'origine)
