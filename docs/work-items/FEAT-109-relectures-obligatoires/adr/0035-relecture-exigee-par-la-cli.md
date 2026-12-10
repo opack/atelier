@@ -1,4 +1,4 @@
-# 0031. Une relecture prescrite est exigée par la CLI
+# 0035. Une relecture prescrite est exigée par la CLI
 
 - Date :
 - Chantiers d'origine : FEAT-109
@@ -19,7 +19,7 @@ Le process d'atelier prescrit une relecture par un sous-agent à plusieurs étap
 Formule la règle voulue en « doit / ne doit jamais ». Ce que le code n'applique pas encore n'en est pas retiré et n'est
 pas écrit ici. -->
 
-Chaque relecture prescrite par le process doit être exigée par la commande de la CLI qui clôt l'étape : sans trace d'au moins un passage du relecteur pour l'étape en cours, la commande doit refuser et nommer le relecteur à lancer. La trace ne doit porter que le relecteur, l'objet relu et la date, jamais le contenu de la relecture. Aucune option ne doit permettre de passer outre. Une nouvelle relecture ajoutée au process doit l'être avec sa trace et la commande qui l'exige.
+Chaque relecture prescrite par le process doit être exigée par la commande de la CLI qui clôt l'étape : sans trace d'au moins un passage du relecteur pour l'étape en cours, la commande doit refuser et nommer le relecteur à lancer. La trace qu'enregistre la commande ne doit porter que le relecteur, l'objet relu et la date, jamais le contenu de la relecture ; une trace qui existe déjà et porte ce contenu par ailleurs, comme la section d'une revue de code dans `review.md`, peut servir de preuve. Aucune option ne doit permettre de passer outre. Une nouvelle relecture ajoutée au process doit l'être avec sa trace et la commande qui l'exige.
 
 ## Alternatives rejetées
 <!-- Au moins deux options écartées, dont le statu quo, chacune avec sa raison.
@@ -36,4 +36,3 @@ Aucun contenu de chantier : ni écart du code, ni plan d'action, ni correction ;
 - Un oubli de relecture est arrêté par la commande suivante, quel que soit l'environnement.
 - La preuve ne résiste pas à une trace forgée volontairement : la règle vise l'oubli, pas la fraude.
 - Chaque étape gardée coûte un appel de plus à la skill, et un chantier en cours à la livraison doit relancer le relecteur de son étape en cours.
-- Les tests sont relus par le relecteur de tests dans tous les niveaux de supervision, l'utilisateur s'y ajoutant en `full`.

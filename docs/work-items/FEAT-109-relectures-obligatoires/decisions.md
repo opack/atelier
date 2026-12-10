@@ -14,7 +14,7 @@ Une décision qui s'impose aux chantiers suivants (portée projet) devient un AD
 - Contexte : la spec de FEAT-89 a été signée sans relecture ; aucune relecture par un sous-agent n'est vérifiée par la CLI (Didier).
 - Écarté : un EPIC, parce qu'un seul mécanisme (trace, enregistrement, contrôle) sert toutes les étapes.
 - Conséquence : `sign`, `freeze-tests`, `set-reviewed` et `adr accept` refusent sans trace de l'étape en cours.
-- Portée : projet, ADR 0031
+- Portée : projet, ADR 0035
 
 ## 2026-12-09 : la trace prouve au moins un passage du relecteur, pas plus
 - Contexte : Didier vise l'oubli, pas la triche.
@@ -30,3 +30,19 @@ Une décision qui s'impose aux chantiers suivants (portée projet) devient un AD
 - Contexte : dans les fils de Projet, le plugin n'est pas chargé et ses hooks ne tournent pas.
 - Écarté : un hook `SubagentStop`, parce qu'il n'écrirait jamais de trace dans les fils, où toutes les commandes gardées seraient refusées ; hook plus commande en secours, parce que deux mécanismes à coder pour une garantie à peine meilleure contre l'oubli.
 - Conséquence : la skill lance la commande d'enregistrement juste après chaque passage du relecteur.
+
+## 2026-12-09 : l'ADR 0036 remplace l'ADR 0019 pour le relecteur de tests (relecture de spec, SB1)
+- Contexte : l'ADR 0019 réserve en `full` la relecture des tests à l'utilisateur seul, sans trace du relecteur ; la spec lance `test-reviewer` à tous les niveaux avec une trace.
+- Écarté : ne rien changer en `full`, parce que le niveau le plus exigeant serait le seul sans preuve de relecture des tests.
+- Conséquence : en `full`, les corrections directes de `test-reviewer` sont soumises à l'utilisateur, qui relit ensuite les tests.
+- Portée : projet, ADR 0036
+
+## 2026-12-09 : la trace vit dans l'en-tête de la spec, effacée par les commandes quand elle devient sans objet (relecture de spec, SD2, SD3, SD5)
+- Contexte : une date au jour près ne dit pas si une relecture suit une réouverture du même jour ; l'empreinte de la spec n'avait aucun rôle ; la trace d'un ADR n'avait pas de place.
+- Écarté : comparer des dates, parce que fragile ; ranger la trace d'un ADR dans l'ADR (figé une fois accepté) ou dans `decisions.md` (contraire à l'ADR 0003).
+- Conséquence : `reopen-tests` et le passage de tranche effacent les traces ; les commandes gardées vérifient seulement leur présence ; l'empreinte est retirée.
+
+## 2026-12-10 : une revue du chantier périmée exige une nouvelle section postérieure au commit revu (relecture de spec, SD12)
+- Contexte : une section « chantier » existe dès la première revue du chantier ; du code commité ensuite se réenregistrerait sans nouveau passage du reviewer.
+- Écarté : documenter la limite, parce que la rigueur est le but du chantier et que la correction coûte une vingtaine de lignes.
+- Conséquence : `set-reviewed` exige une section dont le commit revu est postérieur au `reviewed_commit` déjà enregistré (AC-22) ; `reopen-tests` efface aussi la trace du surapprentissage (SD11) ; les titres sans portée des chantiers en cours se renomment à la main (SD10).
