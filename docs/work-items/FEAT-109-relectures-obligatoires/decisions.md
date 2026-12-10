@@ -135,3 +135,14 @@ Une décision qui s'impose aux chantiers suivants (portée projet) devient un AD
 - OD4 (un commentaire ou un bloc de code non fermé masque la section, et le refus renvoie à tort vers `reviewer`) : reporté aux tests de la tranche 7 (même domaine), détection par `hasUnclosedComment` / `hasUnclosedCodeBlock`.
 - OD5 (les choix ci-dessus ne sont protégés par aucun test) : consignés ici ; la tranche 7 ajoute au moins le cas « titre dans un commentaire ou un bloc de code ».
 - OD6 (`WORK_ITEM_REVIEW` lie la valeur d'en-tête `slice: chantier` au terme du vocabulaire) : aucun changement ; le chantier qui rendra la langue des documents réglable devra séparer les deux valeurs.
+
+## 2026-12-10 : tranche 7, écriture des tests (accord Didier)
+- Tests d'AC-22 dans `review-sections-stale.test.mjs` (sous-domaine : revue périmée), cas compagnon dans `review-companion.test.mjs`, OD4 et OD5 à la suite de `review-sections.test.mjs` (étiquettes AC-11 et AC-14, critères de la tranche 6).
+- `head` au premier niveau de `status --json`, à côté de `branch` : hash complet du HEAD du dépôt du code (du projet en compagnon), donné dans tous les états.
+- Test-reviewer, D1 (amendement) : « postérieur » = HEAD ou un de ses ancêtres, sans être le `reviewed_commit` ni un de ses ancêtres ; contrôle seulement si HEAD diffère du `reviewed_commit`. Écarté : « descend du `reviewed_commit` », qui bloquait pour toujours `set-reviewed` après un amendement seul en compagnon (HEAD du projet inchangé) ou un rebase.
+- D2 (amendement) : la règle vaut aussi pour la revue d'ensemble d'un EPIC à branche d'intégration. Écarté : la limiter à « chantier », qui laissait une revue d'ensemble périmée se réenregistrer.
+- D3 : `head` vérifié aussi pendant une tranche et avant la première revue du chantier.
+- D4 (amendement) : seul un hash (complet ou abrégé) compte comme commit revu ; `HEAD` ou un nom de branche, qui se résolvent toujours au HEAD, ne comptent pas.
+- D5 (amendement) : le refus cite le `reviewed_commit` enregistré et `atelier status --json`, pour ne pas se confondre avec le refus d'AC-11 (« aucune section »).
+- Un commit postérieur qui n'est pas HEAD compte (les commits de correction suivent la revue) ; un hash abrégé compte (la skill `review` écrit aujourd'hui `git rev-parse --short HEAD`, la tranche 10 lui fera écrire `head`).
+- OD4 : un commentaire HTML ou un bloc de code non refermé dans `review.md` est refusé où qu'il soit, avec les libellés de `lib/follow-ups.mjs`, sans renvoyer vers `reviewer`.
