@@ -56,9 +56,17 @@ describe('title placeholders', () => {
       '{slices}': { slice: null, sliceCount: null },
       '{step}': { step: '' },
       '{branch}': { branch: null },
+      '{id}': { id: null },
+      '{progress}': { slice: null, sliceCount: null, step: '' },
     }
     for (const [format, values] of Object.entries(missing)) {
       assert.equal(titleOf(`a${format}b`, values), 'ab', format)
+    }
+  })
+
+  it('un chantier clos en cours de tranche a {slice} et {slices} vides [FEAT-107 AC-3]', () => {
+    for (const step of ['done', 'abandoned']) {
+      assert.equal(titleOf('a{slice}b{slices}c', { slice: 2, sliceCount: 4, step }), 'abc', step)
     }
   })
 
