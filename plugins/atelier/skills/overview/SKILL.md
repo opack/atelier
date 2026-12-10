@@ -1,5 +1,5 @@
 ---
-description: Écrit la page de la vue d'ensemble des chantiers (tableau, prêts et bloqués, relations) et l'ouvre dans le navigateur, ou donne son chemin.
+description: Écrit la page de la vue d'ensemble des chantiers (tableau, prêts et bloqués, suites ouvertes des bilans, relations) et l'ouvre dans le navigateur, ou donne son chemin.
 ---
 
 # Vue d'ensemble des chantiers
@@ -7,6 +7,8 @@ description: Écrit la page de la vue d'ensemble des chantiers (tableau, prêts 
 > La commande `atelier` est fournie par le plugin. Si elle est introuvable, utilise `node "${CLAUDE_PLUGIN_ROOT}/bin/atelier"`.
 
 Lance `atelier overview --open` et rends à l'utilisateur le chemin de la page qu'elle affiche.
+
+La page montre, entre « Prêts et bloqués » et « Relations », la section « Suites ouvertes » : les suites ouvertes et en cours des bilans des chantiers clos, jugées dans la branche de référence (pas dans l'arbre courant, contrairement à `/atelier:follow-ups`). Sans branche de référence, elle est marquée « non disponible ». Le modèle (`atelier overview --json`) les porte dans sa section `followUps`.
 
 - Si la commande dit qu'elle n'a pas ouvert la page (pas d'affichage, par exemple en session cloud ; commande d'ouverture absente ou en échec), relaie la raison et le chemin : le chemin est la réponse utile.
 - Relaie tels quels les avertissements de la sortie d'erreur (configuration invalide, branche de référence introuvable…).

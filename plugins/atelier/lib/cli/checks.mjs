@@ -3,17 +3,40 @@
 import { execFileSync, spawnSync } from 'node:child_process'
 import { existsSync, readFileSync, writeFileSync } from 'node:fs'
 import { join } from 'node:path'
-import { checksGreenOn, withGreen } from '../checks.mjs'
+import { checksGreenOn, checksPlan, withGreen } from '../checks.mjs'
 import { ensureAtelierDirectory } from './companion.mjs'
-import { findProjectRoot, requireConfig } from './common.mjs'
+import { findProjectRoot, gitPaths, requireConfig } from './common.mjs'
 
 // ---------- Running the checks ----------
 
-// Runs the configured checks. Returns the first failure, or null when everything passes.
-export function runChecks(projectRoot, config) {
-  for (const check of config.checks) {
-    const result = spawnSync(check.command, {
+// Code and other paths that differ between a recorded tree and the current one (renames reported
+// as a deletion and an addition), or null when git cannot say (unknown or pruned tree, no repository).
+export function changedPathsBetween(projectRoot, base, tree) {
+  try {
+    return gitPaths(projectRoot, ['diff', '--name-only', '--no-renames', '-z', base, tree])
+  } catch {
+    return null
+  }
+}
+
+// Runs the checks of `plan` (see checksPlan) in order and stops at the first failure, which is
+// returned (`command` is the command actually run); null when everything passes. A reduced entry
+// reads the changed files from `.atelier/changed-files`, named by ATELIER_CHANGED_FILES: the names
+// never go through the shell.
+export function runChecks(projectRoot, config, plan, changed) {
+  // The list is only for reduced entries: every other entry runs without ATELIER_CHANGED_FILES,
+  // even when the parent process had it.
+  const { ATELIER_CHANGED_FILES: _inherited, ...baseEnv } = process.env
+  let listPath = null
+  if (changed && plan.some((entry) => entry.level === 'reduced')) {
+    listPath = join(projectRoot, '.atelier', 'changed-files')
+    writeFileSync(listPath, changed.map((file) => `${file}\n`).join(''), 'utf8')
+  }
+  for (const entry of plan) {
+    const env = entry.level === 'reduced' && listPath ? { ...baseEnv, ATELIER_CHANGED_FILES: listPath } : baseEnv
+    const result = spawnSync(entry.command, {
       cwd: projectRoot,
+      env,
       shell: true,
       encoding: 'utf8',
       timeout: config.checkTimeoutSeconds * 1000,
@@ -21,7 +44,7 @@ export function runChecks(projectRoot, config) {
     })
     if (result.status !== 0) {
       const output = `${result.stdout ?? ''}\n${result.stderr ?? ''}`.trim().split('\n').slice(-60).join('\n')
-      return { check, output: result.error ? `${result.error.message}\n${output}` : output }
+      return { check: entry.check, command: entry.command, output: result.error ? `${result.error.message}\n${output}` : output }
     }
   }
   return null
@@ -38,10 +61,10 @@ export function runChecksOnce(projectRoot, config, { force = false } = {}) {
   if (!force && checksGreenOn(state, tree)) {
     return { failure: null, reused: true }
   }
-  const failure = runChecks(projectRoot, config)
+  const failure = runChecks(projectRoot, config, checksPlan(config, null), null)
   if (!failure && tree !== null) {
     try {
-      writeFileSync(gateStatePath(projectRoot), JSON.stringify(withGreen(cachedGateState(projectRoot), tree), null, 2))
+      writeFileSync(gateStatePath(projectRoot), JSON.stringify(withGreen(cachedGateState(projectRoot), tree, 'full'), null, 2))
     } catch {
       // The pass is only a cache: failing to record it means running the checks again next time.
     }

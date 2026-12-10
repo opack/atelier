@@ -19,3 +19,8 @@
 - Contexte : FEAT-103 réutilise `decideStop`, dont FEAT-98 change l'appel des contrôles et la forme de l'état.
 - Écarté : laisser les deux avancer sans ordre, parce que les deux réécriraient `decideStop` en même temps.
 - Conséquence : `rel_depends_on: FEAT-98` à poser dans FEAT-103 ; si FEAT-103 arrive au build le premier, l'ordre s'inverse et FEAT-98 fusionne `main` au début de son build.
+
+## 2026-12-09 : la liste du niveau réduit part du dernier vert, réduit ou complet
+- Contexte : relecture de la spec de FEAT-98 (SD3) ; avec la base « dernier vert complet », un fichier partagé touché reste dans la liste à chaque tour jusqu'à la revue, et la commande réduite relance alors toute la suite ; 24 des 32 chantiers fusionnés depuis le 2026-11-20 touchent un tel fichier.
+- Écarté : garder la base complète, parce qu'elle ne rattrape rien de plus (un fichier mal sélectionné l'est à chaque tour) ; faire signaler par la commande réduite qu'elle a tout lancé, parce que c'est un protocole de plus entre atelier et le projet.
+- Conséquence : amendement du §4 de la spec ; un test oublié par la commande réduite n'est rattrapé qu'au niveau complet (revue, clôture) ; sans vert lisible, toujours le niveau complet.
