@@ -12,7 +12,7 @@ signed_at: 2026-12-09
 rel_parent: EPIC-73
 rel_depends_on: FEAT-87, FEAT-108
 slice_tdd: yes
-tests_commit: 
+tests_commit: b4bcbea
 slice: 2
 slice_base: f98579c626cca02465aba57c8bf79bf2da0a80dd
 ---
@@ -135,3 +135,4 @@ Dépôts jetables des tests de `list` et de la vue d'ensemble : branche de réf�
 - 2026-12-09 : relecture de rattrapage (la spec avait été signée sans relecture) : plan d'EPIC lu dans la branche de base de l'EPIC et inscription pas encore fusionnée admise (SB1), parent jugé par `parentsOf` (SB2), worktree en chemin relatif dans le modèle (SB3), forme de `stale` (SD1), plan invalide (SD2), cas limites du débrayage (SD3) et de l'arrêt (SD4), date de la branche courante (SD5) ; précisions sur la ligne de renvoi, « pas clos », le compagnon et un débrayage à deux chantiers. AC-1, 7, 8, 10, 11, 14, 16, 17, 19 et 20 modifiés, §2 et §3 complétés.
 - 2026-12-09 : conception (planner) : problèmes d'un plan invalide en codes et plan sans tableau non vérifié (ADR 0024), coût de l'AC-22 hors des appels que l'ADR 0025 admet par branche d'intégration, chemin d'un worktree en compagnon relatif à la racine du compagnon, enfants d'un EPIC par `parentsOf` pour l'arrêt. AC-19, 20 et 22 modifiés, §2 complété.
 - 2026-12-10 : tests rouverts (gel quitté : efeb363) : AC-7 et AC-1 : adapter deux tests figés d'avant le chantier, l'ancien avertissement des doublons sous --ready (ready-git) et la clé problems du modèle (TOP_LEVEL_KEYS d'overview-command)
+- 2026-12-10 : tests regelés : b4bcbea
