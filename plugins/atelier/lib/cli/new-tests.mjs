@@ -2,13 +2,14 @@
 
 import { existsSync, readFileSync, statSync } from 'node:fs'
 import { join } from 'node:path'
-import { matchesAny, shortRefName } from '../common.mjs'
+import { matchesAny } from '../common.mjs'
 import { newTests, testsStartOf } from '../new-tests.mjs'
 import { parseAmendments } from '../spec.mjs'
 import { VOCABULARY } from '../vocabulary.mjs'
 import { catFileBatch, findProjectRoot, git, gitObjectExists, gitPaths, gitRaw, isAncestor, requireConfig } from './common.mjs'
-import { BASE_REF_CANDIDATE_NAMES, requireActiveWorkItem } from './identifiers.mjs'
-import { baseRefChoiceOf, integrationOfBase, workItemBaseOf } from './integration.mjs'
+import { requireActiveWorkItem } from './identifiers.mjs'
+import { defaultBranchUnknownDetail } from './remote.mjs'
+import { baseRefChoiceOf, integrationOfBase, mergeBaseOf, workItemBaseOf } from './integration.mjs'
 
 class StartError extends Error {
   constructor(reason, message) {
@@ -44,19 +45,15 @@ function testsStartOfWorkItem(projectRoot, config, workItem) {
   const base = workItemBaseOf(projectRoot, config, workItem)
   const choice = baseRefChoiceOf(projectRoot, integrationOfBase(projectRoot, base))
   if (choice.error) {
-    throw new StartError(choice.reason === 'diverged' ? 'integration-diverged' : 'integration-missing', choice.error)
+    const reasons = { diverged: 'integration-diverged', 'remote-unchosen': 'remote-unchosen' }
+    throw new StartError(reasons[choice.reason] ?? 'integration-missing', choice.error)
   }
   if (!choice.ref) {
-    throw new StartError('default-branch-unknown', `branche par défaut introuvable (ni ${BASE_REF_CANDIDATE_NAMES.join(', ni ')}).`)
+    throw new StartError('default-branch-unknown', `branche par défaut introuvable (${defaultBranchUnknownDetail(projectRoot)}).`)
   }
-  let mergeBase
-  try {
-    mergeBase = git(projectRoot, ['merge-base', choice.ref, 'HEAD'])
-  } catch (error) {
-    if (error.status === 1 && !error.stderr?.toString().trim()) {
-      throw new StartError('merge-base-missing', `HEAD n’a aucun ancêtre commun avec la base de revue ${shortRefName(choice.ref)} : le point de départ des tests est introuvable (historique incomplet ? clone superficiel : « git fetch --unshallow »).`)
-    }
-    throw error
+  const { mergeBase, error } = mergeBaseOf(projectRoot, choice.ref)
+  if (error) {
+    throw new StartError(error.reason, error.message)
   }
   const start = testsStartOf({
     amendments: parseAmendments(workItem.spec.body ?? '').entries,

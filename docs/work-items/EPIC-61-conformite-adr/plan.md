@@ -8,20 +8,16 @@ la confrontation prévu / réalisé dans report.md. -->
 Sept lots, un par enfant déjà ouvert. TEC-95 d'abord : il pose la définition de « déduire une valeur de git », l'ADR « Remplace : 0002 » et l'inventaire, sans lesquels TEC-96 n'a pas de liste de travail. Puis les lots de la CLI, dans l'ordre de ce qu'ils réutilisent : TEC-96 fixe le remote et la branche par défaut, TEC-101 crée le calcul des points reportés vers une tranche, TEC-102 réutilise les deux. FEAT-103, FIX-104 et TEC-105 avancent en parallèle dès leur signature. Chaque enfant part de `main`, y est fusionné et monte la version du plugin ; un lot qui modifie un hook est jugé par l'ancienne garde jusqu'à sa fusion (ADR 0008).
 
 ## Lots
-<!-- Un lot = un chantier enfant à ouvrir (/atelier:new, avec rel_parent: EPIC-61), livrable seul.
-| Ordre | Lot | Type envisagé | Dépendances pressenties | AC globaux couverts |
-|---|---|---|---|---|
-| 1 | <lot> | FEAT | — | AC-1 |
-| 2 | <lot> | TEC | lot 1 | AC-2 | -->
-| Ordre | Lot | Type envisagé | Dépendances pressenties | AC globaux couverts |
-|---|---|---|---|---|
-| 1 | TEC-95 : commande `new-tests` et recette de `write-tests`, inventaire des recettes git, nouvel ADR « Remplace : 0002 » | TEC | FEAT-74 (fusionné) | AC-1 |
-| 2 | TEC-96 : valeurs git rendues par la CLI (remote, branche par défaut, base de la revue, EPIC à branche d'intégration ouverts, nature d'un diff de spec, mesures du reviewer) ; recettes de `new`, `use`, `review`, `follow-ups`, `close`, `plan`, `list`, du reviewer et des entrées non attribuées | TEC | lot 1 (inventaire ; ADR accepté avant sa signature) | AC-1, AC-7 (part de F2) |
-| 3 | TEC-101 : calculs rendus (`sign` lit `nextStep`, `review-ids` et les points reportés vers la tranche en cours, `status --json` et les AC de la tranche, prochaine tranche d'un SPIKE sans TDD) | TEC | lot 1 (`skills/write-tests/SKILL.md`) | AC-1 (`sign`), AC-2, AC-7 (F4) |
-| 4 | TEC-102 : préalables refusés (`check-plan`, préalable de `/atelier:amend`, `set-reviewed` et les points reportés) et refus d'une branche d'intégration divergée quelle que soit la portée | TEC | lot 3 (points reportés vers une tranche) ; lot 2 pour la branche divergée (règle du remote) | AC-1 (`amend`), AC-3, AC-7 (F3, part de F2) |
-| 5 | FEAT-103 : spec signée modifiée hors amendement signalée au hook de fin de tour, limite dans `site/reference/limites.md` | FEAT | — | AC-4, AC-7 (F5) |
-| 6 | FIX-104 : signataire juste en session cloud (signature, acceptation d'un ADR), refus si le nom est introuvable | FIX | — (coordonner avec le lot 3 sur `skills/sign/SKILL.md`) | AC-5, AC-7 (F6) |
-| 7 | TEC-105 : version du plugin signalée au démarrage, script d'installation réel au site et dans `/atelier:init` | TEC | lot 2, souple (remote et branche par défaut lus) | AC-6, AC-7 (F7) |
+<!-- Un lot = un chantier enfant à ouvrir (/atelier:new, avec rel_parent: EPIC-61), livrable seul. -->
+| Ordre | Chantier | Lot | Type envisagé | Dépendances pressenties | AC globaux couverts |
+|---|---|---|---|---|---|
+| 1 | TEC-95 | Commande `new-tests` et recette de `write-tests`, inventaire des recettes git, nouvel ADR « Remplace : 0002 » | TEC | FEAT-74 (fusionné) | AC-1 |
+| 2 | TEC-96 | Valeurs git rendues par la CLI (remote, branche par défaut, base de la revue, EPIC à branche d'intégration ouverts, nature d'un diff de spec, mesures du reviewer) ; recettes de `new`, `use`, `review`, `follow-ups`, `close`, `plan`, `list`, du reviewer et des entrées non attribuées | TEC | lot 1 (inventaire ; ADR accepté avant sa signature) | AC-1, AC-7 (part de F2) |
+| 3 | TEC-101 | Calculs rendus (`sign` lit `nextStep`, `review-ids` et les points reportés vers la tranche en cours, `status --json` et les AC de la tranche, prochaine tranche d'un SPIKE sans TDD) | TEC | lot 1 (`skills/write-tests/SKILL.md`) | AC-1 (`sign`), AC-2, AC-7 (F4) |
+| 4 | TEC-102 | Préalables refusés (`check-plan`, préalable de `/atelier:amend`, `set-reviewed` et les points reportés) et refus d'une branche d'intégration divergée quelle que soit la portée | TEC | lot 3 (points reportés vers une tranche) ; lot 2 pour la branche divergée (règle du remote) | AC-1 (`amend`), AC-3, AC-7 (F3, part de F2) |
+| 5 | FEAT-103 | Spec signée modifiée hors amendement signalée au hook de fin de tour, limite dans `site/reference/limites.md` | FEAT | — | AC-4, AC-7 (F5) |
+| 6 | FIX-104 | Signataire juste en session cloud (signature, acceptation d'un ADR), refus si le nom est introuvable | FIX | — (coordonner avec le lot 3 sur `skills/sign/SKILL.md`) | AC-5, AC-7 (F6) |
+| 7 | TEC-105 | Version du plugin signalée au démarrage, script d'installation réel au site et dans `/atelier:init` | TEC | lot 2, souple (remote et branche par défaut lus) | AC-6, AC-7 (F7) |
 
 ## Risques et points d'attention
 <!-- - risque : parade -->
