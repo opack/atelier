@@ -88,3 +88,15 @@ Une décision qui s'impose aux chantiers suivants (portée projet) devient un AD
   - inscription pas encore fusionnée : le plan de l'EPIC se cherche dans ses versions des refs locale et distante de la branche du chantier, et dans sa version commitée quand c'est la branche courante, jamais sur le disque non commité (ADR 0041) ;
   - les enfants clos ou abandonnés doivent aussi figurer au plan (FEAT-108 inscrit tout enfant) ;
   - un EPIC absent de sa branche de base (pas encore fusionné) n'est pas vérifié (AC-19).
+
+## 2026-12-11 : tranche 6, plan d'EPIC et enfants
+- Contexte : implémentation de la tranche 6 (AC-17 à AC-19) ; rien n'est câblé dans `problemsSection` ni dans la page, ni le choix de la base (`planRefOf`) dans la CLI : tranche 7.
+- `lotsOfPlan` s'appuie sur `readLotsTable` et `workItemsOfCell` de FEAT-108, sans les modifier. Écarté : un lecteur de lignes commun aux phrases (`epicPlanProblems`) et aux codes, dont les règles diffèrent (la double citation n'invalide pas un plan ici) et qui ferait courir un risque à `check-plan`.
+- Un lot peut porter plusieurs codes, dans l'ordre `invalid-order` ou `duplicate-order`, puis `cell-count`, puis `malformed-cell`.
+- `epicChildProblems` n'appelle `planRefOf` qu'une fois par EPIC pas clos dans la version montrée. L'EPIC n'est pas vérifié, sans rien signaler, si `planRefOf` rend null, si l'EPIC n'a pas de version dans la base, ou si son plan n'a pas de section, de tableau ou de colonne « Chantier ». Une base égale à la branche courante se lit dans sa version commitée, jamais sur le disque.
+- Inscription pas encore fusionnée : la branche d'un enfant est le `branch:` de sa version montrée, comparée par `declaredName` aux refs locale et distante, plus la version commitée si c'est la branche courante. Un enfant sans `branch:` absent du plan de la base est signalé `not-in-plan`.
+- Un chantier cité inconnu de l'index et des versions commitées est `unknown-work-item` ; cité plusieurs fois, il reçoit aussi `cited-twice` (de même avec `other-parent`).
+- Overfit-checker, choix de Didier :
+  - OD24 (règle d'ordre d'un lot recopiée dans `lotsOfPlan` et `epicPlanProblems`) : corrigé, une constante `LOT_ORDER` partagée.
+  - OD25 (plan à colonne « Chantier » sans colonne « Ordre » jamais vérifié, alors que la spec veut un lot sans ordre signalé « plan invalide ») : corrigé avec test (tests rouverts b0e6d2d, ajout 8962342, regel 4e7b6ad) : chaque lot sort en `invalid-order`, ordre null ; sans aucune ligne, `empty-table`.
+- Informations de l'overfit-checker, sans traitement : la signature de `projectIndex` ignore `facts.lots` (à savoir si la tranche 7 projette l'index) ; la garantie « jamais le plan de la branche que nomme `branch:` » se teste en tranche 7, avec le choix de `planRefOf` par la CLI.
