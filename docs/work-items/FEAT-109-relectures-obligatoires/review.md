@@ -243,3 +243,23 @@ Idées du relecteur (sans traitement) : `setReviewedRefusal` analyse `review.md`
 | Aucun | | |
 
 - Bilan de la revue : RD16 vérifié (commentaires conformes au code et au libellé du refus), aucune régression ; OD4 et OD5 (tranche 7) et RD13 (tranche 10) restent reportés.
+
+## Revue 1 : tranche 7 : 2026-12-11
+- Commit revu : 3f287af
+- Base : 9b29c08 (slice_base)
+
+### Bloquant
+| Point | Fichier | Traitement |
+|---|---|---|
+| Aucun | | |
+
+### À discuter
+| Point | Fichier | Traitement |
+|---|---|---|
+| RD17. `head` est calculé aussi pour le bandeau et le texte dans l’état « problème de compagnon » | plugins/atelier/lib/cli/next-step.mjs:73 | corrigé (fd44297) : même condition `--json` que `commandStatus` (accord Didier) |
+| RD18. Quatre commentaires inexacts depuis les ajouts de la tranche (`commit` de `parseReviewPoints`, en-tête de `review-sections.mjs`, double « refused first », nombre de git de `laterSectionOf`) | plugins/atelier/lib/review-points.mjs:57 | corrigé (fd44297) : commentaires réécrits, code inchangé (accord Didier) |
+| RD19. HEAD revenu sur un ancêtre du `reviewed_commit` : refus sans issue, le message envoie vers une boucle reviewer / refus | plugins/atelier/lib/cli/review.mjs:101 | exception acceptée (Didier) : cas rare (compagnon, `git reset`), conforme à la lettre d’AC-22 ; limite consignée dans decisions.md (faire un commit avant de relancer la revue) |
+
+- Bilan de la revue : aucun bloquant ; AC-22 couvert, engagements OD4 et OD5 tenus ; RD13 (tranche 10) et OD3 (tranche 9) restent reportés.
+
+Idées du relecteur (sans traitement) : `git rev-list --ignore-missing HEAD ^<reviewed>` ferait le contrôle en un seul git ; le filtre `COMMIT_HASH` de `laterSectionCandidates` est redondant avec `REVIEWED_COMMIT_LINE` ; `review.md` est analysé trois fois par `set-reviewed`.

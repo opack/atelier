@@ -159,3 +159,7 @@ Une décision qui s'impose aux chantiers suivants (portée projet) devient un AD
   - OD9 : le hash est lu en tête de la valeur de `- Commit revu :`, accents graves tolérés (cas réel : `3dd4188, corrections f1edfac`) ; une valeur qui ne commence pas par un hash donne `commit: null`.
   - OD10 : commentaire de `commandSetReviewed` remis à sa place.
   - Limite acceptée : un hash abrégé de 4 caractères peut, par hasard, préfixer un commit postérieur ; un nom de branche tout hexadécimal se lit comme un hash mais ne compte que s’il préfixe un vrai commit postérieur.
+
+## 2026-12-11 : tranche 7, revue 1 (accord Didier)
+- RD17 et RD18 corrigés (fd44297) : `head` calculé seulement avec `--json` dans l’état « problème de compagnon » aussi ; quatre commentaires réécrits.
+- RD19, limite acceptée : si HEAD revient sur un ancêtre du `reviewed_commit` (`git reset` en compagnon), aucune section ne peut compter et le refus persiste ; faire un commit avant de relancer la revue du chantier (écartés : une phrase de refus dédiée, qui rouvrait les tests pour un cas rare ; un amendement qui ferait compter HEAD, ce qui réenregistrerait une revue sur un code jamais revu tel quel).
