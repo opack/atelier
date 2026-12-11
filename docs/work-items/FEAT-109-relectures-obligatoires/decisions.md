@@ -173,3 +173,10 @@ Une décision qui s'impose aux chantiers suivants (portée projet) devient un AD
 - `adrTraceRefusal(workItem, number)` dans `lib/review-traces.mjs`, appelé par `adrAccept` après les refus de forme et après le retour de `--check`, avant toute écriture ; refus en code 2 par `console.error` puis `process.exit(2)`, comme `sign` (écarté : changer `fail`, qui sort en code 1 pour les autres refus de l’ADR).
 - `/atelier:adr` construit avec `FIXED_NAMES.adr` (le mot écrit en dur est refusé par `architecture-names`) ; le champ `adrs_reviewed` nommé dans le message, `REVIEWER_FIELDS` ne couvrant que les champs de date.
 - Overfit-checker, aucun bloquant ; OD11 REPORTÉ (tranche 9) : test unitaire de `adrTraceRefusal` (valeur absente, numéro proche `014`/`00140`, séparateurs mêlés), à ajouter avec OD3.
+
+## 2026-12-11 : tranche 9, tests (accord Didier)
+- Tests AC-18 dans `test/next-step-review-traces.test.mjs` (domaine `next-step`), un cas CASES ajouté dans `next-step-command.test.mjs` pour la branche du surapprentissage ; OD3 et OD11 repris dans `review-traces.test.mjs` (fonctions pures des quatre refus de trace : passent déjà, comportement en place).
+- Corrections de test-reviewer acceptées : variantes à trace vide (`''`, état réel après `ERASED_TEST_TRACES`), revue à jour d’un chantier TDD sans trace → `/atelier:close` (aucune trace exigée rétroactivement), « faire relire » vérifié au moment de la revue.
+- D1 : le libellé de la revue de code ne nomme pas `reviewer` ; « faire relire : /atelier:review » nomme la relecture à faire (AC-18 dit « la relecture »). Écarté : exiger `reviewer`, qui rouvrait six assertions figées de FIX-26 pour un gain de forme.
+- D2 : chantier TDD à tranche unique, revue obsolète (tests rouverts après une revue), sans trace de surapprentissage → `/atelier:build` et `overfit-checker`, avec la trace → `/atelier:review`. Écarté : laisser « refaire relire », qui perd un passage du reviewer avant le refus de `set-reviewed`.
+- Implémentation simulée puis retirée : toute la suite passe (1644 tests), aucun test figé ne casse.
