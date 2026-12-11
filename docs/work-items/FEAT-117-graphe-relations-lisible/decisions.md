@@ -26,3 +26,8 @@ Une entrée écrite par l'IA sans accord de l'utilisateur, à tout niveau de sup
 - Choix : enfants clos d'un cadre non dessinés sauf autre relation montrée, nombre « + N clos » en tête du cadre (SD5) ; écarté : les dessiner en grisé, parce que les cadres d'EPIC-14, 55 et 73 seraient surtout gris.
 - Choix : au plus 1 200 px de large sur ce dépôt (SD11), au lieu de plus de 1 500.
 - Conséquence : 16 AC ; rangs communs, cadres contigus et disjoints, dépendances d'un cadre portées par ses descendants.
+
+## 2026-12-11 : relance de la relecture intégrée (SB5, SD16-SD19), supervision light
+- Contexte : relance du spec-critic après les corrections ; recommandations validées par Didier.
+- Choix : en-tête de cadre = sa seule zone de texte, traits par les bords et les couloirs (SB5) ; chantiers dessinés définis, EPIC ouvert aux enfants tous clos en boîte « + N clos », liste seule sans SVG (SD16, AC-17) ; aucune traversée pour toute relation, même rang compris (SD17) ; cycles cherchés après extension aux descendants (SD18) ; « relations du cycle » (SD19).
+- Choix : supervision light au lieu du défaut full ; écarté : full, parce que la disposition est une fonction pure aux AC précis que le relecteur de tests juge bien, et que le contrôle utile pour l'utilisateur est le rendu sur ce dépôt (AC-10).
