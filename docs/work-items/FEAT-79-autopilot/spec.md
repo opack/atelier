@@ -13,7 +13,7 @@ rel_parent: EPIC-68
 rel_depends_on: FEAT-77
 rel_origin: FEAT-74/F1
 slice_tdd: yes
-tests_commit: 
+tests_commit: 28da027
 slice: 1
 ---
 
@@ -112,3 +112,4 @@ Dépôts jetables des tests existants (`test/helpers.mjs`) : chantier signé san
 - 2026-12-11 : l'autopilot lance aussi la revue du chantier (§2 « Arrêts », §3, AC-1, AC-3), au lieu de s'arrêter avant elle ; sa validation reste humaine, posée comme toute sollicitation ; le code d'arrêt `work-item-review` disparaît. Décision de l'utilisateur pendant la relecture de l'ADR 0046 (point AD3) ; EPIC-68 amendé le même jour.
 - 2026-12-11 : AC-12, le site montre l'indépendance de la supervision et de l'autopilot par une matrice niveau × avec ou sans autopilot (ce que l'utilisateur tape, ce qu'il décide), demande de l'utilisateur : elle fixe les idées mieux qu'un texte.
 - 2026-12-11 : tests rouverts (gel quitté : 104ee00) : OD1 et OD2 (overfit-checker, tranche 1, décisions de l'utilisateur) : aide facts() qui garde workItem null ; fait tdd de la spec dans les faits de l'autopilot, cas SPIKE complétés et SPIKE en TDD sur tranche sans TDD ajouté
+- 2026-12-11 : tests regelés : 28da027
