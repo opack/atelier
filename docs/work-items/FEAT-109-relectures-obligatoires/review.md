@@ -263,3 +263,20 @@ Idées du relecteur (sans traitement) : `setReviewedRefusal` analyse `review.md`
 - Bilan de la revue : aucun bloquant ; AC-22 couvert, engagements OD4 et OD5 tenus ; RD13 (tranche 10) et OD3 (tranche 9) restent reportés.
 
 Idées du relecteur (sans traitement) : `git rev-list --ignore-missing HEAD ^<reviewed>` ferait le contrôle en un seul git ; le filtre `COMMIT_HASH` de `laterSectionCandidates` est redondant avec `REVIEWED_COMMIT_LINE` ; `review.md` est analysé trois fois par `set-reviewed`.
+
+## Revue 2 : tranche 7 : 2026-12-11
+- Commit revu : 2913dd3
+- Base : 9b29c08 (slice_base)
+- Corrections depuis la revue 1 : fd44297
+
+### Bloquant
+| Point | Fichier | Traitement |
+|---|---|---|
+| Aucun | | |
+
+### À discuter
+| Point | Fichier | Traitement |
+|---|---|---|
+| Aucun | | |
+
+- Bilan de la revue : RD17 et RD18 vérifiés (condition `--json` identique à `commandStatus`, commentaires conformes au code), aucune régression ; RD19 reste en exception acceptée ; RD13 (tranche 10) et OD3 (tranche 9) restent reportés.
