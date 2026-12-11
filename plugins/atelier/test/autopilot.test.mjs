@@ -1,0 +1,308 @@
+import assert from 'node:assert/strict'
+import { mkdirSync, writeFileSync } from 'node:fs'
+import { join } from 'node:path'
+import { describe, it } from 'node:test'
+import { autopilotDecision } from '../lib/autopilot.mjs'
+import { atelierRun, commit, commitFiles, git, headOf, makeSlicedRepository, makeWorkItemsRepository, pointTo, setHeader, temporaryDirectory, workItemDirectoryOf, writeWorkItem } from './helpers.mjs'
+import { adrRepository, adrText } from './helpers-adr.mjs'
+import { clientRepository, clientWithDecoys, companionRepository, configDirectory, inClient, writeRegistry } from './helpers-companion.mjs'
+
+// What `atelier autopilot --json` decides without `--after` (FEAT-79, slice 1): run the step command
+// the CLI designates, or stop with a stable reason and the command the user runs.
+// `autopilotDecision(facts)`: `facts` is the summary of `atelier status --json`, plus `proposedAdrs`,
+// the names of the ADR files proposed in the `adr/` folder of the active work item.
+
+const RUNNABLE = ['/atelier:plan', '/atelier:write-tests', '/atelier:build', '/atelier:review']
+
+// The summary of a signed FEAT, in slice 1 of 3 writing its tests, without proposed ADR; `workItem`
+// and the other keys override it.
+function facts({ workItem = {}, ...rest } = {}) {
+  return {
+    installed: true,
+    mode: 'project',
+    companionProblem: null,
+    branch: 'feat/FEAT-20-x',
+    workItem: {
+      id: 'FEAT-20',
+      directory: '/p/docs/work-items/FEAT-20-x',
+      title: 'Essai',
+      type: 'FEAT',
+      status: 'signed',
+      testDrivenPhase: 'writing-tests',
+      testsCommit: null,
+      slice: 1,
+      sliceCount: 3,
+      sliceTdd: 'yes',
+      reviewedCommit: null,
+      reviewState: 'none',
+      codeCommitted: null,
+      files: ['spec.md', 'plan.md'],
+      supervision: 'light',
+      supervisionProblem: null,
+      ...workItem,
+    },
+    nextCommand: '/atelier:write-tests',
+    proposedAdrs: [],
+    ...rest,
+  }
+}
+
+// Asserts the shape every decision shares: a non-empty French message.
+function assertDecision(decision, expected, label) {
+  assert.equal(decision.action, expected.action, `${label} : action`)
+  assert.equal(decision.command, expected.command, `${label} : command`)
+  assert.equal(decision.reason, expected.reason, `${label} : reason`)
+  assert.equal(typeof decision.message, 'string', `${label} : message`)
+  assert.ok(decision.message.length > 0, `${label} : message vide`)
+}
+
+const run = (command) => ({ action: 'run', command, reason: null })
+const stop = (reason, command = null) => ({ action: 'stop', command, reason })
+
+// `atelier autopilot --json` in `directory`, parsed; the exit code must be 0 for run and stop.
+function autopilotOf(directory) {
+  const result = atelierRun(directory, 'autopilot', '--json')
+  assert.equal(result.status, 0, result.output)
+  return JSON.parse(result.stdout)
+}
+
+function inClientAutopilot(project, configDir) {
+  const result = inClient(project, configDir, 'autopilot', '--json')
+  assert.equal(result.status, 0, result.output)
+  return JSON.parse(result.stdout)
+}
+
+describe('autopilot: step commands it runs', () => {
+  const cases = [
+    ['FEAT signé sans plan', facts({ workItem: { files: ['spec.md'], slice: null, sliceCount: null, testDrivenPhase: 'writing-tests' }, nextCommand: '/atelier:plan' }), '/atelier:plan'],
+    ['tranche en écriture des tests', facts(), '/atelier:write-tests'],
+    ['tranche en implémentation', facts({ workItem: { testDrivenPhase: 'implementing', testsCommit: 'abc1234', codeCommitted: false }, nextCommand: '/atelier:build' }), '/atelier:build'],
+    ['tranche implémentée', facts({ workItem: { testDrivenPhase: 'implementing', testsCommit: 'abc1234', codeCommitted: true }, nextCommand: '/atelier:review' }), '/atelier:review'],
+    ['FIX à tranche unique sans TDD, à implémenter', facts({ workItem: { id: 'FIX-9', type: 'FIX', testDrivenPhase: 'none', slice: null, sliceCount: null, sliceTdd: null, files: ['spec.md'], codeCommitted: false }, nextCommand: '/atelier:build' }), '/atelier:build'],
+    ['SPIKE en TDD, en écriture des tests', facts({ workItem: { id: 'SPIKE-4', type: 'SPIKE', slice: null, sliceCount: null, sliceTdd: null, files: ['spec.md'] } }), '/atelier:write-tests'],
+    ['supervision full', facts({ workItem: { supervision: 'full' } }), '/atelier:write-tests'],
+    ['supervision minimal', facts({ workItem: { supervision: 'minimal' } }), '/atelier:write-tests'],
+  ]
+
+  it('lance la commande d’étape désignée, sans raison, avec l’empreinte de l’état [FEAT-79 AC-1]', () => {
+    for (const [label, input, command] of cases) {
+      const decision = autopilotDecision(input)
+      assertDecision(decision, run(command), label)
+      assert.equal(typeof decision.fingerprint, 'string', `${label} : empreinte`)
+      assert.ok(decision.fingerprint.length > 0, `${label} : empreinte vide`)
+    }
+  })
+
+  it('rend la même empreinte pour le même état [FEAT-79 AC-1]', () => {
+    for (const [label, input] of cases) {
+      assert.equal(autopilotDecision(input).fingerprint, autopilotDecision(structuredClone(input)).fingerprint, label)
+    }
+  })
+
+  it('ne lance jamais une commande hors de plan, write-tests, build et review, quelle que soit la prochaine commande [FEAT-79 AC-1, AC-2]', () => {
+    const commands = ['/atelier:sign', '/atelier:plan', '/atelier:write-tests', '/atelier:build', '/atelier:review', '/atelier:close', '/atelier:new', '/atelier:init', '/atelier:adr', '/atelier:amend', '/atelier:autopilot', '/atelier:plan-x', 'atelier set-status abandoned', '', null]
+    for (const nextCommand of commands) {
+      const decision = autopilotDecision(facts({ nextCommand }))
+      if (RUNNABLE.includes(nextCommand)) {
+        assertDecision(decision, run(nextCommand), String(nextCommand))
+      } else {
+        assert.equal(decision.action, 'stop', `${nextCommand} : jamais lancée`)
+      }
+    }
+  })
+
+  it('autopilot --json rend run, la commande et une empreinte stable, code 0 [FEAT-79 AC-1]', () => {
+    const directory = makeSlicedRepository()
+    const first = autopilotOf(directory)
+    assert.deepEqual({ action: first.action, command: first.command, reason: first.reason }, run('/atelier:write-tests'))
+    assert.equal(typeof first.message, 'string')
+    assert.equal(typeof first.fingerprint, 'string')
+    assert.equal(autopilotOf(directory).fingerprint, first.fingerprint, 'même état, même empreinte')
+  })
+
+  it('autopilot sans --json est refusé (erreur d’usage), sans sortie JSON implicite', () => {
+    const result = atelierRun(makeSlicedRepository(), 'autopilot')
+    assert.notEqual(result.status, 0, result.output)
+    assert.throws(() => JSON.parse(result.stdout))
+    assert.match(result.output, /--json/, 'le refus est celui d’autopilot, pas celui d’une commande inconnue')
+  })
+})
+
+describe('autopilot: commands reserved to the user', () => {
+  it('s’arrête sur /atelier:sign et /atelier:close, en les donnant à lancer [FEAT-79 AC-2]', () => {
+    for (const [label, input, command] of [
+      ['spec en brouillon', facts({ workItem: { status: 'draft', testDrivenPhase: 'writing-tests', slice: null, sliceCount: null, files: ['spec.md'] }, nextCommand: '/atelier:sign' }), '/atelier:sign'],
+      ['revue à jour', facts({ workItem: { testDrivenPhase: 'implementing', testsCommit: 'abc1234', reviewedCommit: 'abc1234', reviewState: 'current', slice: 'chantier' }, nextCommand: '/atelier:close' }), '/atelier:close'],
+      ['FIX à tranche unique, revue à jour', facts({ workItem: { id: 'FIX-9', type: 'FIX', testDrivenPhase: 'none', slice: null, sliceCount: null, reviewState: 'current', reviewedCommit: 'abc1234' }, nextCommand: '/atelier:close' }), '/atelier:close'],
+    ]) {
+      assertDecision(autopilotDecision(input), stop('reserved-command', command), label)
+    }
+  })
+
+  it('autopilot --json s’arrête sur une spec en brouillon, code 0 [FEAT-79 AC-2]', () => {
+    const directory = makeWorkItemsRepository({ branches: { 'feat/FEAT-7-x': [{ id: 'FEAT-7', status: 'draft' }] }, checkout: 'feat/FEAT-7-x' })
+    const decision = autopilotOf(directory)
+    assertDecision(decision, stop('reserved-command', '/atelier:sign'), 'brouillon')
+  })
+})
+
+describe('autopilot: review of the work item', () => {
+  const allReviewed = { slice: 'chantier', testDrivenPhase: 'implementing', testsCommit: 'abc1234', reviewState: 'none' }
+
+  it('lance la revue du chantier comme une autre étape : toutes tranches revues, revue unique, revue obsolète [FEAT-79 AC-3]', () => {
+    for (const [label, input] of [
+      ['toutes les tranches revues', facts({ workItem: allReviewed, nextCommand: '/atelier:review' })],
+      ['tranche unique à sa revue', facts({ workItem: { id: 'FIX-9', type: 'FIX', testDrivenPhase: 'none', slice: null, sliceCount: null, sliceTdd: null, files: ['spec.md'], codeCommitted: true }, nextCommand: '/atelier:review' })],
+      ['revue du chantier obsolète', facts({ workItem: { ...allReviewed, reviewedCommit: 'abc1234', reviewState: 'stale' }, nextCommand: '/atelier:review' })],
+    ]) {
+      assertDecision(autopilotDecision(input), run('/atelier:review'), label)
+    }
+  })
+
+  it('une fois la revue du chantier à jour, s’arrête sur /atelier:close [FEAT-79 AC-3]', () => {
+    const input = facts({ workItem: { ...allReviewed, reviewedCommit: 'abc1234', reviewState: 'current' }, nextCommand: '/atelier:close' })
+    assertDecision(autopilotDecision(input), stop('reserved-command', '/atelier:close'), 'revue à jour')
+  })
+
+  it('autopilot --json relance une revue devenue obsolète, puis s’arrête sur /atelier:close une fois revue à jour [FEAT-79 AC-3]', () => {
+    const directory = makeSlicedRepository({ id: 'FIX-20', tdd: 'no', plan: null })
+    commitFiles(directory, { 'src/fix.mjs': 'export const fix = 1\n' }, 'fix: fix')
+    setHeader(directory, 'FIX-20', { reviewed_commit: headOf(directory), slice: '1' })
+    commitFiles(directory, { 'src/more.mjs': 'export const more = 1\n' }, 'fix: more')
+    assertDecision(autopilotOf(directory), run('/atelier:review'), 'revue obsolète')
+    setHeader(directory, 'FIX-20', { reviewed_commit: headOf(directory) })
+    assertDecision(autopilotOf(directory), stop('reserved-command', '/atelier:close'), 'revue à jour')
+  })
+})
+
+describe('autopilot: proposed ADR', () => {
+  it('s’arrête sur le plus petit ADR proposé, quelle que soit la prochaine commande [FEAT-79 AC-4]', () => {
+    const proposedAdrs = ['0047-regle.md', '0012-autre.md', '0031-trois.md']
+    for (const [label, input] of [
+      ['écriture des tests', facts({ proposedAdrs })],
+      ['implémentation', facts({ workItem: { testDrivenPhase: 'implementing', testsCommit: 'abc1234', codeCommitted: false }, nextCommand: '/atelier:build', proposedAdrs })],
+      ['revue', facts({ workItem: { testDrivenPhase: 'implementing', testsCommit: 'abc1234', codeCommitted: true }, nextCommand: '/atelier:review', proposedAdrs })],
+      ['plan', facts({ workItem: { files: ['spec.md'], slice: null, sliceCount: null }, nextCommand: '/atelier:plan', proposedAdrs })],
+      ['clôture', facts({ workItem: { reviewState: 'current', reviewedCommit: 'abc1234', slice: 'chantier' }, nextCommand: '/atelier:close', proposedAdrs })],
+      ['brouillon', facts({ workItem: { status: 'draft' }, nextCommand: '/atelier:sign', proposedAdrs })],
+    ]) {
+      assertDecision(autopilotDecision(input), stop('adr-to-accept', '/atelier:adr 0012'), label)
+    }
+  })
+
+  it('un seul ADR proposé : le désigne [FEAT-79 AC-4]', () => {
+    assertDecision(autopilotDecision(facts({ proposedAdrs: ['0003-seul.md'] })), stop('adr-to-accept', '/atelier:adr 0003'), 'seul')
+  })
+
+  it('autopilot --json lit le dossier adr/ du chantier : ADR proposés, sans compter les rejetés, les fichiers qui ne sont pas des ADR ni les ADR d’un autre chantier [FEAT-79 AC-4]', () => {
+    const directory = adrRepository({ proposed: { '0047-regle.md': adrText('0047'), '0012-autre.md': adrText('0012'), 'notes.md': 'pas un ADR\n' } })
+    const folder = join(workItemDirectoryOf(directory, 'FEAT-20'), 'adr')
+    mkdirSync(join(folder, 'rejected'), { recursive: true })
+    writeFileSync(join(folder, 'rejected', '0005-rejetee.md'), adrText('0005'))
+    const other = join(workItemDirectoryOf(directory, 'FEAT-9'), 'adr')
+    mkdirSync(other, { recursive: true })
+    writeFileSync(join(other, '0002-ailleurs.md'), adrText('0002'))
+    assertDecision(autopilotOf(directory), stop('adr-to-accept', '/atelier:adr 0012'), 'ADR proposés')
+  })
+
+  it('autopilot --json lance l’étape quand le dossier adr/ ne contient que des ADR rejetés ou des fichiers qui ne sont pas des ADR [FEAT-79 AC-4]', () => {
+    const directory = adrRepository({ proposed: { 'notes.md': 'pas un ADR\n' } })
+    const folder = join(workItemDirectoryOf(directory, 'FEAT-20'), 'adr')
+    mkdirSync(join(folder, 'rejected'), { recursive: true })
+    writeFileSync(join(folder, 'rejected', '0005-rejetee.md'), adrText('0005'))
+    assertDecision(autopilotOf(directory), run('/atelier:write-tests'), 'aucun ADR proposé')
+  })
+
+  it('autopilot --json lit le dossier adr/ du chantier dans le compagnon [FEAT-79 AC-4]', () => {
+    const configDir = configDirectory()
+    const companion = companionRepository([])
+    writeWorkItem(companion, { id: 'FEAT-1', tdd: 'yes' })
+    git(companion, 'add', '.')
+    commit(companion, 'docs(work-items): [FEAT-1] spec')
+    const folder = join(workItemDirectoryOf(companion, 'FEAT-1'), 'adr')
+    mkdirSync(folder, { recursive: true })
+    writeFileSync(join(folder, '0008-regle.md'), adrText('0008'))
+    const project = clientWithDecoys()
+    git(project, 'switch', '-q', '-c', 'feature/login')
+    writeRegistry(configDir, { 'github.com/client/app': companion })
+    pointTo(project, 'FEAT-1')
+    assertDecision(inClientAutopilot(project, configDir), stop('adr-to-accept', '/atelier:adr 0008'), 'compagnon')
+  })
+})
+
+describe('autopilot: other stops', () => {
+  const noWorkItem = { workItem: null, nextCommand: null }
+
+  it('s’arrête pour chaque état que l’autopilot ne mène pas, avec sa raison et la commande à lancer [FEAT-79 AC-5]', () => {
+    for (const [label, input, expected] of [
+      ['EPIC', facts({ workItem: { id: 'EPIC-5', type: 'EPIC', testDrivenPhase: 'none', slice: null, sliceCount: null, sliceTdd: null }, nextCommand: '/atelier:review' }), stop('epic')],
+      ['EPIC sans plan', facts({ workItem: { id: 'EPIC-5', type: 'EPIC', testDrivenPhase: 'none', slice: null, sliceCount: null, sliceTdd: null, files: ['spec.md'] }, nextCommand: '/atelier:plan' }), stop('epic')],
+      ['EPIC sans enfant', facts({ workItem: { id: 'EPIC-5', type: 'EPIC', testDrivenPhase: 'none', slice: null, sliceCount: null, sliceTdd: null }, nextCommand: '/atelier:new' }), stop('epic')],
+      ['EPIC aux enfants ouverts', facts({ workItem: { id: 'EPIC-5', type: 'EPIC', testDrivenPhase: 'none', slice: null, sliceCount: null, sliceTdd: null }, nextCommand: null }), stop('epic')],
+      ['SPIKE sans TDD', facts({ workItem: { id: 'SPIKE-4', type: 'SPIKE', testDrivenPhase: 'none', slice: null, sliceCount: null, sliceTdd: null, files: ['spec.md'], codeCommitted: false }, nextCommand: '/atelier:build' }), stop('spike-without-tdd')],
+      ['chantier sans spec', facts({ workItem: { id: 'FEAT-3', directory: null, title: null, type: null, status: null, testDrivenPhase: null, slice: null, sliceCount: null, sliceTdd: null, files: [], supervision: null }, nextCommand: '/atelier:new' }), stop('no-spec', '/atelier:new')],
+      ['dossier de chantier sans spec', facts({ workItem: { id: 'FEAT-3', directory: '/p/docs/work-items/FEAT-3-x', title: null, type: null, status: null, testDrivenPhase: null, slice: null, sliceCount: null, sliceTdd: null, files: ['decisions.md'], supervision: null }, nextCommand: '/atelier:new' }), stop('no-spec', '/atelier:new')],
+      ['projet non initialisé', { installed: false }, stop('not-installed', '/atelier:init')],
+      ['supervision illisible', facts({ workItem: { supervision: null, supervisionProblem: 'supervision: « total » inconnu dans spec.md' } }), stop('supervision-invalid')],
+      ['compagnon inutilisable', { installed: true, mode: 'companion', atelierRoot: null, companionProblem: 'Compagnon introuvable', workItem: null, nextCommand: '/atelier:init' }, stop('companion', '/atelier:init')],
+      ['chantier clos', facts({ workItem: { status: 'done' }, nextCommand: null }), stop('closed')],
+      ['chantier abandonné', facts({ workItem: { status: 'abandoned' }, nextCommand: null }), stop('closed')],
+      ['aucun chantier actif', facts(noWorkItem), stop('no-work-item')],
+    ]) {
+      assertDecision(autopilotDecision(input), expected, label)
+    }
+  })
+
+  it('sans chantier lisible, l’empreinte vaut null [FEAT-79 AC-5]', () => {
+    for (const [label, input] of [
+      ['aucun chantier actif', facts(noWorkItem)],
+      ['projet non initialisé', { installed: false }],
+      ['compagnon inutilisable', { installed: true, companionProblem: 'Compagnon introuvable', workItem: null, nextCommand: '/atelier:init' }],
+      ['chantier sans spec', facts({ workItem: { directory: null, type: null, status: null, testDrivenPhase: null, supervision: null }, nextCommand: '/atelier:new' })],
+      ['dossier de chantier sans spec', facts({ workItem: { directory: '/p/docs/work-items/FEAT-3-x', type: null, status: null, testDrivenPhase: null, files: ['decisions.md'], supervision: null }, nextCommand: '/atelier:new' })],
+    ]) {
+      assert.equal(autopilotDecision(input).fingerprint, null, label)
+    }
+  })
+
+  it('applique l’ordre des arrêts quand plusieurs s’appliquent [FEAT-79 AC-4, AC-5]', () => {
+    const adr = ['0012-regle.md']
+    for (const [label, input, expected] of [
+      ['EPIC avec un ADR proposé', facts({ workItem: { type: 'EPIC', testDrivenPhase: 'none' }, nextCommand: '/atelier:close', proposedAdrs: adr }), stop('epic')],
+      ['chantier clos avec un ADR proposé', facts({ workItem: { status: 'done' }, nextCommand: null, proposedAdrs: adr }), stop('closed')],
+      ['EPIC clos', facts({ workItem: { type: 'EPIC', status: 'done', testDrivenPhase: 'none' }, nextCommand: null }), stop('closed')],
+      ['SPIKE sans TDD avec un ADR proposé', facts({ workItem: { type: 'SPIKE', testDrivenPhase: 'none', slice: null, sliceCount: null }, nextCommand: '/atelier:build', proposedAdrs: adr }), stop('spike-without-tdd')],
+      ['supervision illisible avec un ADR proposé', facts({ workItem: { supervision: null, supervisionProblem: 'illisible' }, proposedAdrs: adr }), stop('supervision-invalid')],
+      ['supervision illisible sur un brouillon', facts({ workItem: { status: 'draft', supervision: null, supervisionProblem: 'illisible' }, nextCommand: '/atelier:sign' }), stop('supervision-invalid')],
+      ['SPIKE sans TDD arrivé à la clôture', facts({ workItem: { type: 'SPIKE', testDrivenPhase: 'none', slice: null, sliceCount: null, codeCommitted: true }, nextCommand: '/atelier:close' }), stop('spike-without-tdd')],
+      ['EPIC à la supervision illisible', facts({ workItem: { type: 'EPIC', testDrivenPhase: 'none', supervision: null, supervisionProblem: 'illisible' }, nextCommand: '/atelier:close' }), stop('epic')],
+      ['chantier clos à la supervision illisible', facts({ workItem: { status: 'done', supervision: null, supervisionProblem: 'illisible' }, nextCommand: null }), stop('closed')],
+      ['SPIKE sans TDD à la supervision illisible', facts({ workItem: { type: 'SPIKE', testDrivenPhase: 'none', slice: null, sliceCount: null, supervision: null, supervisionProblem: 'illisible' }, nextCommand: '/atelier:build' }), stop('spike-without-tdd')],
+      ['brouillon avec un ADR proposé', facts({ workItem: { status: 'draft' }, nextCommand: '/atelier:sign', proposedAdrs: adr }), stop('adr-to-accept', '/atelier:adr 0012')],
+    ]) {
+      assertDecision(autopilotDecision(input), expected, label)
+    }
+  })
+
+  it('autopilot --json, projet non initialisé : arrêt not-installed, /atelier:init, code 0 [FEAT-79 AC-5]', () => {
+    const decision = inClientAutopilot(clientRepository(), configDirectory())
+    assertDecision(decision, stop('not-installed', '/atelier:init'), 'non initialisé')
+    assert.equal(decision.fingerprint, null)
+  })
+
+  it('autopilot --json, compagnon inutilisable : arrêt companion, /atelier:init [FEAT-79 AC-5]', () => {
+    const configDir = configDirectory()
+    const project = clientWithDecoys()
+    writeRegistry(configDir, { 'github.com/client/app': join(temporaryDirectory('atelier-gone-'), 'absent') })
+    const decision = inClientAutopilot(project, configDir)
+    assertDecision(decision, stop('companion', '/atelier:init'), 'compagnon')
+    assert.equal(decision.fingerprint, null)
+  })
+
+  it('autopilot --json sans chantier actif : arrêt no-work-item [FEAT-79 AC-5]', () => {
+    const directory = makeWorkItemsRepository({ main: [{ id: 'FEAT-6', status: 'done' }] })
+    const decision = autopilotOf(directory)
+    assertDecision(decision, stop('no-work-item'), 'aucun chantier')
+    assert.equal(decision.fingerprint, null)
+  })
+})
