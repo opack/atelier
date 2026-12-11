@@ -19,3 +19,10 @@ Une entrée écrite par l'IA sans accord de l'utilisateur, à tout niveau de sup
 ## 2026-12-11 : TDD
 - Contexte : la disposition est une fonction pure du modèle.
 - Conséquence : `tdd: yes`.
+
+## 2026-12-11 : relecture de la spec intégrée (SB1-SB4, SD1-SD15)
+- Contexte : relecture spec-critic avant signature ; toutes les recommandations validées.
+- Choix : tous les traits routés, `origin` et `replaces` compris (SB3) ; écarté : limiter la garantie aux dépendances, parce que le graphe garderait le défaut corrigé.
+- Choix : enfants clos d'un cadre non dessinés sauf autre relation montrée, nombre « + N clos » en tête du cadre (SD5) ; écarté : les dessiner en grisé, parce que les cadres d'EPIC-14, 55 et 73 seraient surtout gris.
+- Choix : au plus 1 200 px de large sur ce dépôt (SD11), au lieu de plus de 1 500.
+- Conséquence : 16 AC ; rangs communs, cadres contigus et disjoints, dépendances d'un cadre portées par ses descendants.
