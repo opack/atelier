@@ -91,3 +91,8 @@ Une entrée écrite par l'IA sans accord de l'utilisateur, à tout niveau de sup
 - Contexte : AC-12 demande une matrice supervision × avec ou sans autopilot.
 - Écarté : lister les commandes par case, parce que la matrice doit rester synthétique ; une ligne `minimal` assortie d'une note « se comporte comme `light` », parce qu'elle serait réécrite au lot 4.
 - Conséquence : une phrase par case (ce qu'on tape, ce qu'on décide) ; lignes `full` et `light`, `minimal` ajoutée au lot 4 ; AC-12 à amender avant la tranche 6.
+
+## 2026-12-11 : matrice du site avec ses trois lignes, sans note
+- Contexte : retour sur l'entrée précédente ; FEAT-82 (supervision `minimal`) suit de près et l'utilisateur est seul à lire le site.
+- Écarté : retirer la ligne `minimal` (amendement d'AC-12 inutile) ; une note « se comporte comme `light` », réécrite au lot 4.
+- Conséquence : lignes `full`, `light`, `minimal` conformes à AC-12 ; la ligne `minimal` décrit le comportement visé, en avance de quelques jours sur FEAT-82.

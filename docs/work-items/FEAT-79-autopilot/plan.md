@@ -37,7 +37,7 @@ Ordre des arrêts quand plusieurs s'appliquent : `not-installed` > `companion` >
    - `agents/step-runner.md` (compte rendu qui commence par `Sollicitation :`, `Étape terminée :` ou `Arrêt :`), `skills/autopilot/SKILL.md`, `AGENT_DEFAULTS`, `plugin.json`, `modes.md`, `configuration.md`.
 6. Site — AC couverts : AC-12 — TDD : non
    - Page de l'autopilot et barre latérale, supervision, commandes (`/atelier:autopilot`, `atelier autopilot`), configuration, `cycle/tests.md` (`test-writer`), limites (parade `/clear`, version minimale de Claude Code).
-   - Matrice supervision × avec ou sans autopilot : une phrase par case, ce qu'on fait (ce qu'on tape, ce qu'on décide), jamais la liste des commandes. Lignes `full` et `light` seulement, la ligne `minimal` venant avec le lot 4 : suppose l'amendement d'AC-12, qui en demande trois, avant la tranche.
+   - Matrice supervision × avec ou sans autopilot : une phrase par case, ce qu'on fait (ce qu'on tape, ce qu'on décide), jamais la liste des commandes. Lignes `full`, `light` et `minimal`, sans note sur le lot 4.
 
 ## Risques et points d'attention
 - Capacités de Claude Code (skill depuis un sous-agent, deux niveaux d'imbrication, reprise par identifiant) : vérifiées avant la tranche 5 ; si l'une manque, `/atelier:amend`, jamais un contournement.
