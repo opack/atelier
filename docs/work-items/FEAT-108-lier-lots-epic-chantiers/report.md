@@ -64,6 +64,7 @@ Pour l'utilisateur d'atelier, et pour FEAT-89 (incohérences) et FEAT-107 (titre
 - F1 : `atelier check-plan <chemin>` juge un plan d'après le type du chantier actif, et pas d'après celui du plan : lancé depuis un enfant, il refuse tout plan d'EPIC.
 - F2 : permettre à `atelier commit-docs` de commiter, sous l'identifiant du chantier qui migre, un document d'un autre chantier (cause de l'exception RD26).
 - F3 : pour FEAT-89, décider quelle version du plan d'EPIC fait foi pour le contrôle de divergence entre plan et `rel_parent` (ADR 0025 : la vue d'ensemble juge dans la branche de base ; le plan se lit dans l'arbre courant), point AD5 de la relecture de l'ADR 0030.
+  - faite le 2026-12-11 : la spec de FEAT-89 (AC-17, AC-19, amendement du 2026-12-11) lit le plan d'EPIC dans la branche de base de l'EPIC, sa branche d'intégration sinon la branche de référence (ADR 0041), et admet l'inscription portée par la branche de l'enfant
 - F4 : un enfant déjà inscrit dans un lot qui déclare ensuite `rel_replaces: X` laisse X dans la cellule de son lot à lui : décider si `epic-lot` doit le signaler.
 
 ## 8. Verdict de revue
