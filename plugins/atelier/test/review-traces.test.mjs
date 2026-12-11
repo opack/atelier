@@ -4,6 +4,8 @@ import { describe, it } from 'node:test'
 import { parseFrontMatter } from '../lib/common.mjs'
 import { atelierOk, atelierRun, git, implementedSlice, makeRepository, makeSlicedRepository, makeWorkItemsRepository, setHeader, specFileText, workItemDirectoryOf } from './helpers.mjs'
 import { adrRepository, adrRoot, adrText, today } from './helpers-adr.mjs'
+import { adrTraceRefusal, freezeTraceRefusal, reviewTraceRefusal, signTraceRefusal } from '../lib/review-traces.mjs'
+import { planOf, slicedWorkItem, threeSlices } from './helpers.mjs'
 
 // `atelier record-review <spec-critic|test-reviewer|overfit-checker> [--adr NNNN]` (FEAT-109): writes
 // in the spec header the trace of a reviewer's pass for the current step, and `reviewTraces` in
@@ -137,5 +139,54 @@ describe('atelier record-review : refus', () => {
     assertRefusedWithoutWriting(directory, ['spec-critic', '--adr', '0001'], 'ADR déjà accepté')
     assertRefusedWithoutWriting(directory, ['spec-critic', '--adr', '0099'], 'ADR inexistant')
     assertRefusedWithoutWriting(directory, ['spec-critic', '--adr'], 'numéro absent')
+  })
+})
+
+// The refusals for want of a trace, as pure functions (FEAT-109 OD3, OD11).
+const workItemWith = (data, plan = threeSlices) => slicedWorkItem(data, { plan })
+
+describe('refus pour trace manquante (fonctions pures)', () => {
+  it('signTraceRefusal : rien avec la trace de spec-critic ; sans elle, un refus qui nomme spec-critic et /atelier:sign [FEAT-109 AC-2]', () => {
+    assert.equal(signTraceRefusal(workItemWith({ status: 'draft', spec_reviewed_at: '2026-12-10' })), null)
+    for (const data of [{ status: 'draft' }, { status: 'draft', spec_reviewed_at: '' }]) {
+      const refusal = signTraceRefusal(workItemWith(data))
+      assert.match(refusal ?? '', /spec-critic/, JSON.stringify(data))
+      assert.match(refusal ?? '', /\/atelier:sign/, JSON.stringify(data))
+    }
+  })
+
+  it('freezeTraceRefusal : rien avec la trace de test-reviewer ; sans elle, un refus qui nomme test-reviewer et /atelier:write-tests [FEAT-109 AC-6]', () => {
+    assert.equal(freezeTraceRefusal(workItemWith({ tests_reviewed_at: '2026-12-10' })), null)
+    for (const data of [{}, { tests_reviewed_at: '' }]) {
+      const refusal = freezeTraceRefusal(workItemWith(data))
+      assert.match(refusal ?? '', /test-reviewer/, JSON.stringify(data))
+      assert.match(refusal ?? '', /\/atelier:write-tests/, JSON.stringify(data))
+    }
+  })
+
+  it('reviewTraceRefusal : exigée seulement pour une tranche en TDD, hors revue du chantier ; le refus nomme la tranche, overfit-checker et /atelier:build [FEAT-109 AC-9, AC-10]', () => {
+    assert.equal(reviewTraceRefusal(workItemWith({ slice: '2', tests_commit: 'abc1234', overfit_checked_at: '2026-12-10' }), true), null, 'trace présente')
+    assert.equal(reviewTraceRefusal(workItemWith({ slice: '2' }), false), null, 'tranche sans TDD')
+    assert.equal(reviewTraceRefusal(workItemWith({ slice: 'chantier', last_slice: '3', tests_commit: 'abc1234' }), true), null, 'revue du chantier')
+    const sliced = reviewTraceRefusal(workItemWith({ slice: '2', tests_commit: 'abc1234' }), true)
+    assert.match(sliced ?? '', /tranche 2 de FEAT-20/)
+    assert.match(sliced ?? '', /overfit-checker/)
+    assert.match(sliced ?? '', /\/atelier:build/)
+    const single = reviewTraceRefusal(workItemWith({ tests_commit: 'abc1234', overfit_checked_at: '' }, planOf([1])), true)
+    assert.match(single ?? '', /FEAT-20/, 'tranche unique : le chantier')
+    assert.doesNotMatch(single ?? '', /tranche \d/, 'tranche unique : pas de numéro de tranche')
+    assert.match(single ?? '', /overfit-checker/)
+  })
+
+  it('adrTraceRefusal : le numéro exact dans adrs_reviewed, quels que soient les séparateurs ; absent ou seulement proche, un refus qui nomme spec-critic et /atelier:adr [FEAT-109 AC-15]', () => {
+    for (const adrs of ['0014', '0013,0014', '0013 ,  0014,0015', '0013, 0014 0015']) {
+      assert.equal(adrTraceRefusal(workItemWith({ adrs_reviewed: adrs }), '0014'), null, adrs)
+    }
+    for (const data of [{}, { adrs_reviewed: '' }, { adrs_reviewed: '014, 00140' }, { adrs_reviewed: '0015' }]) {
+      const refusal = adrTraceRefusal(workItemWith(data), '0014')
+      assert.match(refusal ?? '', /0014/, JSON.stringify(data))
+      assert.match(refusal ?? '', /spec-critic/, JSON.stringify(data))
+      assert.match(refusal ?? '', /\/atelier:adr/, JSON.stringify(data))
+    }
   })
 })
