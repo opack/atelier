@@ -146,3 +146,16 @@ Une décision qui s'impose aux chantiers suivants (portée projet) devient un AD
 - D5 (amendement) : le refus cite le `reviewed_commit` enregistré et `atelier status --json`, pour ne pas se confondre avec le refus d'AC-11 (« aucune section »).
 - Un commit postérieur qui n'est pas HEAD compte (les commits de correction suivent la revue) ; un hash abrégé compte (la skill `review` écrit aujourd'hui `git rev-parse --short HEAD`, la tranche 10 lui fera écrire `head`).
 - OD4 : un commentaire HTML ou un bloc de code non refermé dans `review.md` est refusé où qu'il soit, avec les libellés de `lib/follow-ups.mjs`, sans renvoyer vers `reviewer`.
+
+## 2026-12-11 : tranche 7, implémentation (accord Didier)
+- Réouverture des tests (e0e6d76, regel a41f4c7) : le test « précède le reviewed_commit ou n’en descend pas » lançait `git switch` avec un review.md non commité et plantait dans sa mise en place ; la création de la branche `side` passe avant l’écriture de review.md, assertions inchangées (test-reviewer : aucun point).
+- Refus d’AC-22 dans `setReviewedRefusal` (paramètre `laterSection`, après le refus de section manquante, avant les points), la logique pure dans `lib/review-sections.mjs` (`laterSectionCandidates`, `anyCandidateIn`, `noLaterSectionRefusal`), git dans `lib/cli/review.mjs` (écarté : le contrôle dans `reviewSectionRefusal`, qui deviendrait dépendant de git).
+- Contrôle seulement en portée `chantier` ou `ensemble`, avec un `reviewed_commit` différent de HEAD ; aucun git sinon.
+- Commit revu d’une section lu par `parseReviewPoints` (champ `commit`), terme `VOCABULARY.review.reviewedCommit` (écarté : un second parseur de review.md).
+- `head` calculé seulement pour `status --json` (ni bandeau ni texte, pour ne pas ajouter de git au bandeau) ; présent aussi dans l’état « problème de compagnon ».
+- OD4 : libellés « commentaire HTML / bloc de code non refermé » factorisés dans `unclosedBlockProblems` (`common.mjs`), partagés avec le bilan (écarté : les dupliquer).
+- Overfit-checker, aucun bloquant ; OD7 à OD10 corrigés (accord Didier) :
+  - OD7 (plus de git que le §6) et OD8 (une erreur git sur une section annulait les autres) : HEAD lu une fois dans `commandSetReviewed` ; un seul `git rev-list <reviewed_commit>..HEAD` (`git rev-list HEAD` si le `reviewed_commit` a disparu), un candidat compte s’il est égal ou préfixe d’une ligne ; une erreur git vaut « pas de section postérieure » (écarté : résoudre chaque section, qui laissait passer une branche au nom hexadécimal, contraire à D4).
+  - OD9 : le hash est lu en tête de la valeur de `- Commit revu :`, accents graves tolérés (cas réel : `3dd4188, corrections f1edfac`) ; une valeur qui ne commence pas par un hash donne `commit: null`.
+  - OD10 : commentaire de `commandSetReviewed` remis à sa place.
+  - Limite acceptée : un hash abrégé de 4 caractères peut, par hasard, préfixer un commit postérieur ; un nom de branche tout hexadécimal se lit comme un hash mais ne compte que s’il préfixe un vrai commit postérieur.
