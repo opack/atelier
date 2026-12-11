@@ -70,6 +70,7 @@ function printCompanionProblem(projectRoot, roots, options) {
     companionProblem: roots.problem,
     ignoredCompanion: null,
     branch: gitOutput(projectRoot, ['rev-parse', '--abbrev-ref', 'HEAD']),
+    head: gitOutput(projectRoot, ['rev-parse', 'HEAD']),
     workItem: null,
     nextStep: next.step,
     nextCommand: next.command,
@@ -135,6 +136,8 @@ export function commandStatus(options) {
     companionProblem: null,
     ignoredCompanion: roots.ignoredCompanion,
     branch,
+    // Only the JSON output carries it (full hash of HEAD, to write in a review section).
+    head: options.includes('--json') ? gitOutput(projectRoot, ['rev-parse', 'HEAD']) : null,
     workItemSource: source,
     candidates,
     conventions: conventionsOf(config),

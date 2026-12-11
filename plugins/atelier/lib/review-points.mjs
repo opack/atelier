@@ -40,6 +40,10 @@ function parsePointCell(cell) {
   return { id: `${match[1]}${match[2]}`, marker, title: match[5] }
 }
 
+// `- Commit revu : <hash>[ …]`: the commit a review section says it reviewed (hash first, backticks
+// tolerated, any text after it); a value that does not start with a hash (`HEAD`, a branch) is not read.
+const REVIEWED_COMMIT_LINE = new RegExp(`^\\s*[-*]\\s*${escapeRegExp(REVIEW.reviewedCommit)}\\s*:\\s*\`?([0-9a-f]{4,40})\\b`, 'iu')
+
 const isDelimiterRow = (line) => line.trim().startsWith('|') && tableCells(line).every((cell) => /^:?-+:?$/.test(cell))
 
 // Reads the points of a review.md: one section per `## ` heading, the point tables being those under
@@ -52,7 +56,8 @@ const isDelimiterRow = (line) => line.trim().startsWith('|') && tableCells(line)
 // checks, a row skipped would be lost. `Aucun` rows are skipped.
 // Each section also lists what would make points vanish unseen: `nearTables`, the `###` titles
 // close to a point table title (`### Bloquants`), and `strays`, the rows outside a point table
-// whose first cell starts with a point id.
+// whose first cell starts with a point id, and `commit`, the value of its first `- Commit revu :` line
+// (null when absent).
 export function parseReviewPoints(text) {
   const sections = []
   let section = null
@@ -67,7 +72,7 @@ export function parseReviewPoints(text) {
       table = null
       nearTable = false
       if (heading[1] === '##') {
-        section = { title: heading[2], rows: [], nearTables: [], strays: [] }
+        section = { title: heading[2], commit: null, rows: [], nearTables: [], strays: [] }
         sections.push(section)
       } else if (POINT_TABLES.includes(heading[2])) {
         table = heading[2]
@@ -76,6 +81,12 @@ export function parseReviewPoints(text) {
         section.nearTables.push({ title: heading[2], line: index + 1 })
       }
       return
+    }
+    if (section && section.commit === null) {
+      const commit = REVIEWED_COMMIT_LINE.exec(line)
+      if (commit) {
+        section.commit = commit[1]
+      }
     }
     if (!section || !line.trim().startsWith('|') || isDelimiterRow(line)) {
       return

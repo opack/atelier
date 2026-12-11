@@ -1,7 +1,7 @@
 // Follow-ups of a report (« Suites » section): reading the F<n> items and their closing lines, inserting
 // a closing line, and the state of a follow-up given the work items that cite it. Pure functions: no access to the disk.
 
-import { escapeRegExp, hasUnclosedCodeBlock, hasUnclosedComment, isRealDate, visibleLines, FIXED_NAMES } from './common.mjs'
+import { escapeRegExp, isRealDate, unclosedBlockProblems, visibleLines, FIXED_NAMES } from './common.mjs'
 import { RELATION_FIELDS } from './relations.mjs'
 import { VOCABULARY } from './vocabulary.mjs'
 
@@ -228,13 +228,7 @@ export function reportCloseProblems(reportText) {
   if (reportText === null || reportText === undefined) {
     return [`bilan absent : écris-le (${FIXED_NAMES.report}), avec une section « ${title} ».`]
   }
-  const problems = []
-  if (hasUnclosedComment(reportText)) {
-    problems.push('commentaire HTML non refermé (`<!--` sans `-->`) : il masque la fin du bilan.')
-  }
-  if (hasUnclosedCodeBlock(reportText)) {
-    problems.push('bloc de code non refermé (``` ou ~~~ sans fermeture) : il masque la fin du bilan.')
-  }
+  const problems = unclosedBlockProblems(reportText, 'la fin du bilan')
   const section = readFollowUpsSection(reportText)
   if (section.debtAndFollowUps) {
     problems.push(`section « ${FOLLOW_UPS.debtAndFollowUps} » à répartir entre « ${FOLLOW_UPS.assumedDebt} » et « ${title} ».`)

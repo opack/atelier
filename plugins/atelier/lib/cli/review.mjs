@@ -5,6 +5,7 @@ import { readFileSync } from 'node:fs'
 import { join } from 'node:path'
 import { atelierRootOf, toProjectRelativePath, FIXED_NAMES } from '../common.mjs'
 import { resolveTemplate } from '../conventions.mjs'
+import { anyCandidateIn, laterSectionCandidates } from '../review-sections.mjs'
 import { reviewCodeFiles, reviewProblems, reviewState, setReviewedRefusal, setReviewedUpdate } from '../review.mjs'
 import { sliceState, WORK_ITEM_REVIEW } from '../slices.mjs'
 import { amendmentsDiffer } from '../spec.mjs'
@@ -86,6 +87,27 @@ export function reviewSummary(projectRoot, config, workItem, index = null) {
   }
 }
 
+// Whether a section of the scope under review reviews a commit later than the recorded
+// `reviewed_commit`: one of the commits after it up to HEAD (all of HEAD's history when it is not
+// in the repository). Null when the check does not apply (see laterSectionCandidates), decided
+// before any git. One `git rev-list`; any git error counts as no later section.
+function laterSectionOf(projectRoot, workItem, head) {
+  const candidates = laterSectionCandidates(workItem, head)
+  if (candidates === null) {
+    return null
+  }
+  if (!candidates.length) {
+    return false
+  }
+  const reviewed = workItem.spec.data.reviewed_commit
+  try {
+    const range = gitObjectExists(projectRoot, `${reviewed}^{commit}`) ? `${reviewed}..HEAD` : 'HEAD'
+    return anyCandidateIn(candidates, git(projectRoot, ['rev-list', range]).split('\n'))
+  } catch {
+    return false
+  }
+}
+
 // Records the reviewed commit (full hash of HEAD) once every point of review.md is treated.
 export function commandSetReviewed() {
   const projectRoot = findProjectRoot()
@@ -96,6 +118,7 @@ export function commandSetReviewed() {
     console.error(commitFormat.error)
     process.exit(1)
   }
+  const head = git(projectRoot, ['rev-parse', 'HEAD'])
   const uncommitted = uncommittedFiles(projectRoot)
   const atelierRoot = atelierRootOf(projectRoot, config)
   const specPath = workItemFilePath(atelierRoot, workItem, FIXED_NAMES.spec)
@@ -116,6 +139,7 @@ export function commandSetReviewed() {
   }
   const refusal = setReviewedRefusal({
     workItem,
+    laterSection: laterSectionOf(projectRoot, workItem, head),
     sliceBaseIsAncestor,
     sliceDeliveredFiles: deliveredFiles,
     testDriven,
@@ -129,7 +153,7 @@ export function commandSetReviewed() {
     console.error(`Revue non enregistrée : ${refusal}`)
     process.exit(2)
   }
-  const { values, message } = setReviewedUpdate(workItem, git(projectRoot, ['rev-parse', 'HEAD']), commitFormat.template, config.mode === 'companion')
+  const { values, message } = setReviewedUpdate(workItem, head, commitFormat.template, config.mode === 'companion')
   // In a companion, the commit of the documents at the time of the review is recorded next to it.
   const companionValues = config.mode === 'companion' && values.reviewed_commit ? { reviewed_companion_commit: git(atelierRoot, ['rev-parse', 'HEAD']) } : {}
   updateSpec(projectRoot, config, { ...values, ...companionValues })

@@ -4,7 +4,7 @@
 import { matchesAny, nonCodePaths, specStatus, DEFAULT_CONFIG, FIXED_NAMES } from './common.mjs'
 import { buildCommitSubject } from './conventions.mjs'
 import { parseReviewPoints, reviewPointProblems } from './review-points.mjs'
-import { reviewSectionRefusal } from './review-sections.mjs'
+import { noLaterSectionRefusal, reviewSectionRefusal } from './review-sections.mjs'
 import { ERASED_TEST_TRACES, reviewTraceRefusal } from './review-traces.mjs'
 import { planSlices, sliceState, WORK_ITEM_REVIEW } from './slices.mjs'
 import { declaredSliceTdd, testDrivenPhase } from './tdd.mjs'
@@ -64,8 +64,10 @@ export function reviewState(facts) {
 // deliveredFiles), or null when the review is not that of a slice of a work item with several
 // slices; `testDriven` is the effective TDD of the slice (see effectiveTdd): its tests do not count
 // as delivered, and the overfit-checker trace is required (reviewTraceRefusal). review.md must hold a
-// section of the scope under review, with no malformed review title (reviewSectionRefusal).
-export function setReviewedRefusal({ workItem, uncommittedCode, specUncommitted, changedTests, sliceBaseIsAncestor = null, sliceDeliveredFiles = null, testDriven = false }) {
+// section of the scope under review, with no malformed review title (reviewSectionRefusal);
+// `laterSection` is false when a review of the work item is recorded and no section reviews a later
+// commit (see laterSectionCandidates), null when the check does not apply.
+export function setReviewedRefusal({ workItem, uncommittedCode, specUncommitted, changedTests, sliceBaseIsAncestor = null, sliceDeliveredFiles = null, testDriven = false, laterSection = null }) {
   if (specStatus(workItem?.spec) !== 'signed') {
     return `la spec de ${workItem?.id ?? 'ce chantier'} n’est pas signée.`
   }
@@ -96,6 +98,9 @@ export function setReviewedRefusal({ workItem, uncommittedCode, specUncommitted,
   const sectionRefusal = reviewSectionRefusal(workItem)
   if (sectionRefusal) {
     return sectionRefusal
+  }
+  if (laterSection === false) {
+    return noLaterSectionRefusal(workItem)
   }
   const pointProblems = reviewPointProblems(parseReviewPoints(workItem.reviewText))
   if (pointProblems.length) {

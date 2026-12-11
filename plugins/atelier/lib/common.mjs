@@ -63,6 +63,19 @@ export function hasUnclosedCodeBlock(text) {
   return scanVisibleLines(text).unclosedFence
 }
 
+// What an unclosed HTML comment or code block of the text hides, as problems (empty when the text is
+// well closed); `hidden` completes « il masque … » (`la fin du bilan`).
+export function unclosedBlockProblems(text, hidden) {
+  const problems = []
+  if (hasUnclosedComment(text)) {
+    problems.push(`commentaire HTML non refermé (\`<!--\` sans \`-->\`) : il masque ${hidden}.`)
+  }
+  if (hasUnclosedCodeBlock(text)) {
+    problems.push(`bloc de code non refermé (\`\`\` ou ~~~ sans fermeture) : il masque ${hidden}.`)
+  }
+  return problems
+}
+
 function scanVisibleLines(text) {
   let fence = null
   let comment = false
