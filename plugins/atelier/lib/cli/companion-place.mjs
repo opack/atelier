@@ -72,8 +72,8 @@ function linkedWorktreeRoots(worktreesDirectory) {
   return roots
 }
 
-// The git layout of the working copy `rootCanonical`, read once per resolution: { commonDirectory, bare, linked,
-// linkedWorktrees } (`linkedWorktrees`: every working copy but the main one, this one included when it is linked;
+// The git layout of the working copy `rootCanonical`, read once per resolution: { commonDirectory, bare (read lazily),
+// linked, linkedWorktrees } (`linkedWorktrees`: every working copy but the main one, this one included when it is linked;
 // `linked`: this working copy is one of them); null when git does not answer.
 export function repositoryLayout(rootCanonical) {
   const lines = (gitText(rootCanonical, ['rev-parse', '--absolute-git-dir', '--git-common-dir', '--is-bare-repository']) ?? '').split('\n')
@@ -90,9 +90,18 @@ export function repositoryLayout(rootCanonical) {
   const linked = physical(gitDirectory) !== commonDirectory
   if (linked) linkedWorktrees.push(rootCanonical)
   // `--is-bare-repository` answers false in a linked worktree of a bare repository: ask git from the common directory,
-  // which honours `config.worktree` and `include.path`, unlike a read of the shared `config` file.
-  const bare = linked ? gitText(commonDirectory, ['rev-parse', '--is-bare-repository']) === 'true' : bareHere === 'true'
-  return { commonDirectory, bare, linked, linkedWorktrees }
+  // which honours `config.worktree` and `include.path`, unlike a read of the shared `config` file. Asked only when read
+  // (by `mainCopyOf`, at registration or for a missing companion), so that a resolution costs a single git.
+  let bare = linked ? undefined : bareHere === 'true'
+  return {
+    commonDirectory,
+    get bare() {
+      bare ??= gitText(commonDirectory, ['rev-parse', '--is-bare-repository']) === 'true'
+      return bare
+    },
+    linked,
+    linkedWorktrees,
+  }
 }
 
 // The farthest ancestor of `written` (itself included) whose canonical path is the project root; null when none.
