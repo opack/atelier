@@ -43,7 +43,7 @@ atelier détecte vos commandes de contrôle, crée `docs/work-items/` et `docs/a
 
 atelier choisit le prochain identifiant (`FEAT-27`), crée la branche `feat/FEAT-27-total-enveloppes` et le dossier du chantier, puis construit la spec avec vous. Il **ne pose des questions que sur ce qui manque**, et vous demande toujours : **ce chantier se fait-il en TDD ?**
 
-Pour retrouver un chantier existant (le vôtre, celui d’un coéquipier sur une autre branche), `/atelier:list` les liste avec leur statut et leur étape ; `/atelier:follow-ups` liste les suites laissées par les chantiers clos ; `/atelier:open <ID>` ouvre le dossier d’un chantier de l’arbre courant ; `/atelier:overview` ouvre une page qui montre tous les chantiers d’un coup d’œil, avec ce qui est prêt, ce qui est bloqué, les suites ouvertes des bilans et leurs relations.
+Pour retrouver un chantier existant (le vôtre, celui d’un coéquipier sur une autre branche), `/atelier:list` les liste avec leur statut et leur étape ; `/atelier:follow-ups` liste les suites laissées par les chantiers clos ; `/atelier:open <ID>` ouvre le dossier d’un chantier de l’arbre courant ; `/atelier:overview` ouvre une page qui montre tous les chantiers d’un coup d’œil, avec ce qui est prêt, ce qui est bloqué, les suites ouvertes des bilans et leurs relations ; `/atelier:branches` nettoie les branches locales des chantiers terminés, sur votre confirmation.
 
 ## 4. Signer
 

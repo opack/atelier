@@ -27,7 +27,7 @@ function commandRegister(rest) {
   }
   const keys = repositoryKeys(toplevel)
   if (keys.length === 0) {
-    fail('Le dépôt n’a aucun remote exploitable (les remotes locaux ne comptent pas) : ajoute-en un avec `git remote add origin <url>`, puis relance.')
+    fail('Le dépôt n’a aucun remote exploitable (les remotes locaux ne comptent pas) : ajoute-en un avec `git remote add <nom> <url>`, puis relance.')
   }
   // The path is stored as given, made absolute; its canonical form is only for the comparison.
   let companion
