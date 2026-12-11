@@ -11,7 +11,7 @@ signed_by: Opack
 signed_at: 2026-12-10
 rel_parent: EPIC-14
 slice_tdd: yes
-tests_commit: 
+tests_commit: 45f6878
 slice: 2
 slice_base: 8e310a50a8d631f6b8e90ad589a4613aeb074cf7
 ---
@@ -130,3 +130,4 @@ Questions si manquant : qui peut lire / écrire quoi, et où l'autorisation est-
 - 2026-12-11 : tests rouverts (gel quitté : 3383130) : OB1, OD2 à OD6 du contrôle de surapprentissage de la tranche 2 : liens écrits hors de la racine, noms lus comme motifs par git, worktree lié en chemin relatif, register depuis un worktree lié, fait inconnu = refus
 - 2026-12-11 : tests regelés : 9382b87
 - 2026-12-11 : tests rouverts (gel quitté : 9382b87) : OD9 et OD10 de la relance du contrôle de surapprentissage de la tranche 2 : lien vers la racine dans l'arbre, dépôt nu rangé dans .git
+- 2026-12-11 : tests regelés : 45f6878
