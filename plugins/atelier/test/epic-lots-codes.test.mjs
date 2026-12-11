@@ -92,3 +92,17 @@ describe('lots in the facts of a version', () => {
     assert.equal(versionFacts({ data: { id: 'FEAT-1', type: 'FEAT' }, specBody: '', planText: plan }).lots, null)
   })
 })
+
+describe('lots of an EPIC plan without an order column', () => {
+  it('colonne « Chantier » sans colonne « Ordre » : plan invalide, chaque lot en ordre absent avec ses identifiants (OD25) [FEAT-89 AC-19]', () => {
+    const plan = epicPlan(['| FEAT-1 | lot a |', '| | lot b |', '| FEAT-2, TEC-3 | lot c |'], { table: '| Chantier | Lot |\n|---|---|' })
+    assert.deepEqual(lotsOfPlan(plan), {
+      kind: 'invalid',
+      problems: [
+        { code: 'invalid-order', order: null, workItems: ['FEAT-1'] },
+        { code: 'invalid-order', order: null, workItems: [] },
+        { code: 'invalid-order', order: null, workItems: ['FEAT-2', 'TEC-3'] },
+      ],
+    })
+  })
+})
