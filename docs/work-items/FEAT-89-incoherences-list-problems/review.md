@@ -215,3 +215,32 @@ Traitement d'un point, la cellule commence par l'un de ces mots-clés : corrigé
 - Informations :
   - Les tests RD17 servent un faux document construit à la main : aucun test ne vérifie que la page rendue porte `data-stale-id` et `data-halted-mark` (`lib/overview-page-problems.mjs`), alors que `data-problems-none` l'est.
   - `overview-script-mark.test.mjs` importe chacun des deux modules sur deux lignes séparées (forme, test gelé).
+
+## Revue 1 : tranche 6 : 2026-12-11
+- Commit revu : 269e075
+- Base : 1581f78 (diff propre à la tranche : ee6aacb..HEAD, après la fusion de main)
+
+### Bloquant
+| Point | Fichier | Traitement |
+|---|---|---|
+| Aucun | | |
+
+### À discuter
+| Point | Fichier | Traitement |
+|---|---|---|
+| RD19. Aucun test ne fixe le cumul de deux codes sur un même chantier (`cited-twice` avec `unknown-work-item` ou `other-parent`) ni leur ordre | plugins/atelier/lib/problems-epic-plans.mjs:71-83 | reporté (tranche 7) : test écrit avec les tests de la tranche 7, sans rouvrir le gel de la tranche 6 (Didier, 2026-12-11) |
+| RD20. `epicPlans` encore typé `unknown[]`, alors que decisions.md prévoyait de le typer en tranche 6 | plugins/atelier/types/overview.d.ts:105-110 | reporté (tranche 7) : typé quand `problemsSection` porte la famille 4 (Didier, 2026-12-11) |
+| RD21. AC-22 et le §3 de la spec renvoient encore à l'ADR 0025, remplacé par l'ADR 0041 | docs/work-items/FEAT-89-incoherences-list-problems/spec.md:66, 72, 116 | reporté (tranche 7) : amendement en tête de la tranche 7, qui implémente AC-22 (Didier, 2026-12-11) |
+
+- Bilan de la revue : aucun bloquant ; RD19 à RD21 reportés à la tranche 7 ; 1993 tests verts.
+- Informations :
+  - Sur un clone sans fetch complet, `epicChildProblems` rend des `unknown-work-item` pour les brouillons des branches distantes absentes : faire la mesure de la tranche 8 après un fetch complet.
+  - Un EPIC sans `type:` dans son en-tête est montré comme EPIC mais `versionFacts` lui donne `lots: null` : non vérifié, sans signalement (marginal, cohérent avec `isEpicHeader`).
+  - `several-tables` est signalé même si aucun tableau n'a la colonne « Chantier » (cohérent avec `check-plan`).
+  - `epicChildProblems` appelle `shown.find` et `parentsOf` en boucle (coût quadratique sur de petits volumes, une `Map` l'éviterait) ; `shownVersions` y est recalculé une fois de plus.
+  - `index.heads?.` (problems-epic-plans.mjs:14, 26, 73) : chaîne optionnelle qui ne protège rien, `parentsOf` lève de toute façon.
+  - `lib/epic-lots.mjs` fait 364 lignes : un ajout de la tranche 7 devra le scinder.
+  - `test/epic-lots-codes.test.mjs` est un sous-domaine créé alors que `epic-lots.test.mjs` n'a que 117 lignes (acceptable).
+  - Les règles par ligne (ordre en double, nombre de cellules) restent écrites dans `epicPlanProblems` et `lotsOfPlan` (choix consigné dans decisions.md).
+  - Amendement du 2026-12-11 (spec.md:157) : « choix Didier. renvois » prend une minuscule après le point.
+  - `!child.data?.branch ||` (problems-epic-plans.mjs:87) ne fait que court-circuiter un cas qui donnerait `not-in-plan`.
