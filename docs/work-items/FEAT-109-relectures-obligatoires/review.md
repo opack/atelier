@@ -280,3 +280,19 @@ Idées du relecteur (sans traitement) : `git rev-list --ignore-missing HEAD ^<re
 | Aucun | | |
 
 - Bilan de la revue : RD17 et RD18 vérifiés (condition `--json` identique à `commandStatus`, commentaires conformes au code), aucune régression ; RD19 reste en exception acceptée ; RD13 (tranche 10) et OD3 (tranche 9) restent reportés.
+
+## Revue 1 : tranche 8 : 2026-12-11
+- Commit revu : 39ab1be
+- Base : a3326ce (slice_base)
+
+### Bloquant
+| Point | Fichier | Traitement |
+|---|---|---|
+| Aucun | | |
+
+### À discuter
+| Point | Fichier | Traitement |
+|---|---|---|
+| Aucun | | |
+
+- Bilan de la revue : AC-15 et AC-16 couverts (refus en code 2 sans écriture, trace d'un autre ADR refusée, ADR au milieu de `adrs_reviewed` accepté, `--check` sans trace, refus identique sous débrayage) ; logique pure dans `lib/review-traces.mjs`, entrées / sorties dans `lib/cli/adr.mjs` (ADR 0026) ; `npm test` vert (1630 tests). OD3 et OD11 (tranche 9) et RD13 (tranche 10) restent reportés.
