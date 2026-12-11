@@ -163,3 +163,66 @@ describe('linked worktrees', () => {
     assert.deepEqual(readRegistry(configDir), { [KEY]: companion })
   })
 })
+
+// ---------- Relaunch of the overfit check: OD9, OD10 ----------
+
+describe('a link to the root inside the project tree', () => {
+  it('refuse un compagnon atteint par un lien de l’arbre qui mène à la racine, suivi ou ignoré [FEAT-111 AC-2]', () => {
+    const links = {
+      'lien suivi': (directory) => {
+        symlinkSync('.', join(directory, 'alias'))
+        git(directory, 'add', 'alias')
+        commit(directory, 'chore: alias')
+      },
+      'lien ignoré': (directory) => {
+        excludeInProject(directory, '/alias')
+        symlinkSync('.', join(directory, 'alias'))
+      },
+    }
+    for (const [label, link] of Object.entries(links)) {
+      const configDir = configDirectory()
+      const directory = project()
+      excludeInProject(directory, '/companion/')
+      companionInside(directory, 'companion')
+      link(directory)
+      const companion = join(directory, 'alias', 'companion')
+      const run = register(directory, configDir, companion)
+      assertRefused(run, configDir, null, companion, label)
+      assert.ok(!run.stderr.includes('info/exclude'), `${label} : ${run.stderr}`)
+    }
+  })
+})
+
+describe('a bare repository kept in .git, with worktrees', () => {
+  // `<parent>/.git` a bare clone of a client repository, and `<parent>/main` its worktree on main.
+  function bareInDotGit() {
+    const parent = temporaryDirectory('atelier-bare-')
+    git(parent, 'clone', '-q', '--bare', project(), join(parent, '.git'))
+    git(join(parent, '.git'), 'remote', 'set-url', 'origin', 'https://github.com/client/app.git')
+    git(join(parent, '.git'), 'worktree', 'add', '-q', join(parent, 'main'), 'main')
+    return { parent, worktree: join(parent, 'main') }
+  }
+
+  it('accepte depuis le worktree un compagnon à côté des worktrees, sans y voir une copie principale [FEAT-111 AC-2]', () => {
+    const configDir = configDirectory()
+    const { parent, worktree } = bareInDotGit()
+    const companion = companionInside(parent, 'notes/companion')
+    const run = register(worktree, configDir, companion)
+    assert.equal(run.status, 0, run.output)
+    assert.deepEqual(readRegistry(configDir), { [KEY]: companion })
+  })
+
+  it('ne propose pas de réenregistrer le .atelier/companion du dossier du dépôt nu [FEAT-111 AC-3]', () => {
+    const configDir = configDirectory()
+    const { parent, worktree } = bareInDotGit()
+    companionInside(parent, '.atelier/companion')
+    const missing = join(temporaryDirectory('atelier-gone-'), 'app-atelier')
+    writeRegistry(configDir, { [KEY]: missing })
+    const run = atelierWithEnv(worktree, { CLAUDE_CONFIG_DIR: configDir }, 'status', '--json')
+    assert.equal(run.status, 0, run.output)
+    const problem = JSON.parse(run.stdout).companionProblem
+    assert.equal(typeof problem, 'string')
+    assert.match(problem, /introuvable/)
+    assert.ok(!problem.includes('atelier companion register'), problem)
+  })
+})
