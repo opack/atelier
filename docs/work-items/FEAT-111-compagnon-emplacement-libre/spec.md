@@ -4,7 +4,7 @@ type: FEAT
 title: Compagnon à n'importe quel emplacement, y compris dans le projet
 status: signed
 tdd: yes
-supervision: full    # full | light | minimal : vide = défaut du projet (full), fixé à la signature
+supervision: light    # full | light | minimal : vide = défaut du projet (full), fixé à la signature
 branch: feat/FEAT-111-compagnon-emplacement-libre
 created_at: 2026-12-10
 signed_by: Opack
@@ -131,3 +131,4 @@ Questions si manquant : qui peut lire / écrire quoi, et où l'autorisation est-
 - 2026-12-11 : tests regelés : 9382b87
 - 2026-12-11 : tests rouverts (gel quitté : 9382b87) : OD9 et OD10 de la relance du contrôle de surapprentissage de la tranche 2 : lien vers la racine dans l'arbre, dépôt nu rangé dans .git
 - 2026-12-11 : tests regelés : 45f6878
+- 2026-12-11 : supervision passée de `full` à `light` à partir de la tranche 3, choix de Didier après la validation de la tranche 2 (ADR 0019 : le niveau figé ne change que par amendement) : relecture des tests par le relecteur de tests, corrections directes de revue et validation d'une tranche sans point en attente par l'IA ; amendements, plan, décisions et revue du chantier restent à Didier.
