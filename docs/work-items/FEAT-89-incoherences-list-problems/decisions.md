@@ -75,3 +75,7 @@ Une décision qui s'impose aux chantiers suivants (portée projet) devient un AD
   - OD21 (`json()` n'échappe pas le contenu d'une chaîne : la page écrit `"a"b"` là où la CLI écrit `"a\"b"`) : gardé, car le test figé FEAT-87 AC-7 veut les textes tels qu'écrits. L'écart ne vaut que pour une valeur de réglage invalide contenant `"` ou `\`, et l'avertissement s'affiche de toute façon.
   - OD22 (le tri des chantiers à l'arrêt n'était pas appliqué par la page) : corrigé avec test. `markHalted` les remonte en tête de liste, les plus anciens d'abord.
   - OD23 (textes de la section hors de `TEXTS`, trois phrases en double) : corrigé. `TEXTS.problems` expose les textes de la section, et « Aucune incohérence trouvée. », « branche introuvable » et « dernier commit le » viennent d'une seule source, `PROBLEMS_SHARED_TEXTS` de `problems.mjs`.
+
+## 2026-12-11 : revue de la tranche 5
+- RD17 et RD18 corrigés selon la recommandation (choix Didier, 2026-12-10). RD18 : l'assertion figée sur `ageInDays` est retirée avec la fonction ; l'âge reste vérifié par `haltedWorkItems`.
+- Information de la revue 2 (choix Didier, 2026-12-11) : les tests de la tranche 7, qui retouche la page, vérifient que la page rendue porte `data-stale-id` et `data-halted-mark`, que le script de page cherche ; aucun test ne l'attrape aujourd'hui.
