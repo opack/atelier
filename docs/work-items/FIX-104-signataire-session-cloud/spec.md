@@ -40,6 +40,12 @@ Question si manquant : qu'est-ce qui prouve la cause, au-delà de l'intuition ? 
 Questions si manquant : corrige-t-on la cause ou le symptôme ? Des données déjà corrompues sont-elles à réparer ? -->
 À cadrer. Brouillon ouvert pour réserver l'identifiant (lot 6 du plan d'EPIC-61).
 
+Pistes retenues avec l'utilisateur (2026-12-10), à intégrer en rédigeant la spec :
+- Périmètre élargi : toute trace de décision écrite par le plugin porte le nom de celui qui a décidé, pas seulement `signed_by` et la trace d'acceptation d'un ADR (AC-5 d'EPIC-61) ; par exemple le verdict de clôture ou la validation d'une revue.
+- Quand c'est Claude qui tranche (supervision `light` ou `minimal`), c'est bien lui qui apparaît : le marqueur `(Claude)` reste voulu.
+- Source du nom : un réglage utilisateur lu par atelier, hors git, qui l'emporte sur `git config user.name` ; la valeur proposée par défaut est `user.name`.
+- Piège à trancher : en session cloud, `user.name` vaut justement le nom de l'agent, et le dossier personnel du conteneur ne persiste pas d'une session à l'autre. Le réglage doit vivre dans un endroit durable (par exemple une variable de l'environnement cloud) ; sinon atelier refuse plutôt que d'écrire ou de proposer le nom de l'agent.
+
 ## 5. Critère de non-régression
 <!-- Format : - [ ] AC-1 : Étant donné …, quand …, alors … (le test échoue avant la correction). -->
 
