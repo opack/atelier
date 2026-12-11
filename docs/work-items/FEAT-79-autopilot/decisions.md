@@ -121,3 +121,8 @@ Une entrée écrite par l'IA sans accord de l'utilisateur, à tout niveau de sup
 - Contexte : correction d'OD2 ; l'autopilot a besoin du `tdd` brut de la spec, absent du résumé.
 - Écarté : une clé `tdd` dans le résumé de `lib/cli/next-step.mjs`, parce qu'elle changerait la sortie de `atelier status --json` sans besoin.
 - Conséquence : la commande lit `spec.data.tdd` sur le chantier brut que rend `readStatus` et l'ajoute aux faits sous `workItem.tdd`. Relance de l'overfit-checker : aucun point.
+
+## 2026-12-11 (Claude) : `isSpikeWithoutTdd` normalise lui-même la casse du type
+- Contexte : RD1 de la revue de la tranche 1 ; `sliceState` passe le type brut de la spec, `autopilotDecision` un type déjà en majuscules.
+- Écarté : normaliser chez chaque appelant, parce que la règle se dédoublerait encore.
+- Conséquence : le prédicat de `lib/slices.mjs` met `type` en majuscules avant de comparer.

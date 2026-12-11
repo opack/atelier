@@ -13,8 +13,9 @@ rel_parent: EPIC-68
 rel_depends_on: FEAT-77
 rel_origin: FEAT-74/F1
 slice_tdd: yes
-tests_commit: 28da027
-slice: 1
+tests_commit: 
+slice: 2
+slice_base: bbb3920ffbe80ac3e436df11887580fbae17fbb8
 ---
 
 # FEAT-79 Autopilot
