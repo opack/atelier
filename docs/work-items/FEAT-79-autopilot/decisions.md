@@ -96,3 +96,8 @@ Une entrée écrite par l'IA sans accord de l'utilisateur, à tout niveau de sup
 - Contexte : retour sur l'entrée précédente ; FEAT-82 (supervision `minimal`) suit de près et l'utilisateur est seul à lire le site.
 - Écarté : retirer la ligne `minimal` (amendement d'AC-12 inutile) ; une note « se comporte comme `light` », réécrite au lot 4.
 - Conséquence : lignes `full`, `light`, `minimal` conformes à AC-12 ; la ligne `minimal` décrit le comportement visé, en avance de quelques jours sur FEAT-82.
+
+## 2026-12-11 (Claude) : forme des faits de l'autopilot et test de propriété, aux tests de la tranche 1
+- Contexte : écriture des tests de la tranche 1 ; le plan prévoit un test de propriété sur les `CASES` de `test/next-step-command.test.mjs`, non exportés et figés ; la relecture des tests demande un test par la CLI d'un chantier actif sans spec.
+- Écarté : exporter `CASES` (réouverture d'un test figé pour un mot) ; le test par la CLI du chantier sans spec, parce que `resolveActiveWorkItem` ne désigne qu'un chantier qui a une spec : le cas ne se produit pas par la CLI.
+- Conséquence : `autopilotDecision(facts)` reçoit le résumé de `atelier status --json` plus `proposedAdrs` (noms des fichiers d'ADR proposés, filtrés par `isAdrFileName`) ; le test de propriété énumère toutes les valeurs de `nextCommand`, hors liste comprises ; `no-spec` n'est testé que sur la fonction pure.
