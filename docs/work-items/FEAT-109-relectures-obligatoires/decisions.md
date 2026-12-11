@@ -168,3 +168,8 @@ Une décision qui s'impose aux chantiers suivants (portée projet) devient un AD
 - Tests dans `test/review-traces-adr.test.mjs` (rangement `review-traces-<commande>`) : refus en code 2 sans rien écrire, trace d’un autre ADR refusée, ADR relu au milieu de `adrs_reviewed` accepté, `--check` sans trace, refus identique sous débrayage.
 - Correction de test-reviewer acceptée : l’ADR accepté est placé au milieu de trois numéros relus, pour qu’une garde qui ne lirait que le premier ou le dernier numéro échoue.
 - Ordre des refus non fixé par les tests : le build suit `sign` (forme de l’ADR d’abord, puis trace).
+
+## 2026-12-11 : tranche 8, implémentation (accord Didier)
+- `adrTraceRefusal(workItem, number)` dans `lib/review-traces.mjs`, appelé par `adrAccept` après les refus de forme et après le retour de `--check`, avant toute écriture ; refus en code 2 par `console.error` puis `process.exit(2)`, comme `sign` (écarté : changer `fail`, qui sort en code 1 pour les autres refus de l’ADR).
+- `/atelier:adr` construit avec `FIXED_NAMES.adr` (le mot écrit en dur est refusé par `architecture-names`) ; le champ `adrs_reviewed` nommé dans le message, `REVIEWER_FIELDS` ne couvrant que les champs de date.
+- Overfit-checker, aucun bloquant ; OD11 REPORTÉ (tranche 9) : test unitaire de `adrTraceRefusal` (valeur absente, numéro proche `014`/`00140`, séparateurs mêlés), à ajouter avec OD3.

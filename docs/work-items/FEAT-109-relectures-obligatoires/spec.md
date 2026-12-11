@@ -14,7 +14,7 @@ tests_commit: 5274d4e
 slice: 8
 slice_base: a3326ce2f1c588bb9e128beda41f3509638e0f3c
 tests_reviewed_at: 2026-12-11
-overfit_checked_at: 
+overfit_checked_at: 2026-12-11
 ---
 
 # FEAT-109 Rendre les relectures obligatoires
