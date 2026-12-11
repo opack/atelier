@@ -4,6 +4,7 @@
 import { FIXED_NAMES } from './common.mjs'
 import { commandAdr } from './cli/adr.mjs'
 import { commandAgentSettings } from './cli/agent-settings.mjs'
+import { commandAutopilot } from './cli/autopilot.mjs'
 import { commandBranches } from './cli/branches.mjs'
 import { commandChecks } from './cli/checks.mjs'
 import { commandCompanion } from './cli/companion.mjs'
@@ -35,6 +36,7 @@ export const commands = {
   conventions: commandConventions,
   'check-commits': commandCheckCommits,
   status: commandStatus,
+  autopilot: commandAutopilot,
   use: commandUse,
   branches: commandBranches,
   list: commandList,

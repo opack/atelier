@@ -1,0 +1,36 @@
+// autopilot command: `atelier autopilot --json` says whether the autopilot runs the next step command
+// or stops, from the same reading of the state as `atelier status --json`.
+
+import { existsSync, readdirSync } from 'node:fs'
+import { join } from 'node:path'
+import { isAdrFileName } from '../adr.mjs'
+import { autopilotDecision } from '../autopilot.mjs'
+import { FIXED_NAMES } from '../common.mjs'
+import { readStatus } from './next-step.mjs'
+
+// Names of the ADR files proposed in the `adr/` folder of the work item (not those of its sub-folders,
+// rejected ones included, nor files that are not ADRs).
+function proposedAdrNames(workItemDirectory) {
+  const folder = join(workItemDirectory, FIXED_NAMES.adr)
+  if (!existsSync(folder)) return []
+  return readdirSync(folder, { withFileTypes: true })
+    .filter((entry) => entry.isFile() && isAdrFileName(entry.name))
+    .map((entry) => entry.name)
+}
+
+export function commandAutopilot(options) {
+  if (!options.includes('--json')) {
+    console.error('Usage : atelier autopilot --json')
+    process.exit(2)
+  }
+  const { summary, workItem } = readStatus(['--json'])
+  const directory = summary.workItem?.directory
+  // `tdd` of the spec header, as written (not the effective TDD of the slice).
+  const tdd = workItem?.spec?.data.tdd ?? null
+  const facts = {
+    ...summary,
+    workItem: summary.workItem ? { ...summary.workItem, tdd } : null,
+    proposedAdrs: directory ? proposedAdrNames(directory) : [],
+  }
+  console.log(JSON.stringify(autopilotDecision(facts), null, 2))
+}

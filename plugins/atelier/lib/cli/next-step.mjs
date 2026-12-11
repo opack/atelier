@@ -57,10 +57,10 @@ function copyConfigured(projectRoot, roots, known = {}) {
   return copyState(exclude, normalized, comparablePath(roots.atelierRoot), settingsVersioned)
 }
 
-// Status of a project whose companion cannot be used: the reason, no work item.
-function printCompanionProblem(projectRoot, roots, options) {
+// Summary of a project whose companion cannot be used: the reason, no work item.
+function companionProblemSummary(projectRoot, roots) {
   const next = companionProblemStep()
-  const summary = {
+  return {
     installed: true,
     mode: roots.mode,
     codeRoot: projectRoot,
@@ -73,13 +73,17 @@ function printCompanionProblem(projectRoot, roots, options) {
     nextStep: next.step,
     nextCommand: next.command,
   }
+}
+
+// Prints the status of a project whose companion cannot be used.
+function printCompanionProblem(summary, options) {
   if (options.includes('--json')) {
     console.log(JSON.stringify(summary, null, 2))
   } else if (options.includes('--band')) {
     const lines = bandLines(summary)
     console.log(JSON.stringify({ lines, footer: bandFooter(lines) }))
   } else {
-    console.log(`${roots.problem}\nProchaine étape : ${summary.nextStep}`)
+    console.log(`${summary.companionProblem}\nProchaine étape : ${summary.nextStep}`)
   }
 }
 
@@ -101,16 +105,18 @@ function specGaps(projectRoot, config, workItem) {
   return checkSpecParts(readFileSync(join(workItem.directory, FIXED_NAMES.spec), 'utf8'), config, configFileLabel(projectRoot, config)).problems
 }
 
-export function commandStatus(options) {
+// Reads the state of the project and of its active work item: { summary, workItem }. `summary` is the
+// JSON status; it is `{ installed: false }` without atelier here, and carries `companionProblem` when the
+// companion cannot be used. `options`: the options of the status command (`--json` adds what only it shows).
+// Shared by status and autopilot: one reading of the state.
+export function readStatus(options) {
   const projectRoot = findProjectRoot()
   const { config, roots } = resolveConfig(projectRoot, { withIgnored: options.includes('--json') })
   if (roots.problem) {
-    printCompanionProblem(projectRoot, roots, options)
-    return
+    return { summary: companionProblemSummary(projectRoot, roots), workItem: null }
   }
   if (!config) {
-    console.log(options.includes('--band') ? JSON.stringify({ lines: [], footer: '' }) : JSON.stringify({ installed: false }))
-    return
+    return { summary: { installed: false }, workItem: null }
   }
   const { branch, workItem, source, candidates } = activeWorkItem(projectRoot, config)
   const bypass = readBypass(projectRoot, branch)
@@ -162,6 +168,19 @@ export function commandStatus(options) {
     bypass,
     nextStep: next.step,
     nextCommand: next.command,
+  }
+  return { summary, workItem }
+}
+
+export function commandStatus(options) {
+  const { summary, workItem } = readStatus(options)
+  if (!summary.installed) {
+    console.log(options.includes('--band') ? JSON.stringify({ lines: [], footer: '' }) : JSON.stringify(summary))
+    return
+  }
+  if (summary.companionProblem) {
+    printCompanionProblem(summary, options)
+    return
   }
   if (options.includes('--json')) {
     console.log(JSON.stringify(summary, null, 2))
