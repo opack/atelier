@@ -11,7 +11,7 @@ signed_by: Opack
 signed_at: 2026-12-10
 rel_parent: EPIC-14
 slice_tdd: yes
-tests_commit: 3383130
+tests_commit: 
 slice: 2
 slice_base: 8e310a50a8d631f6b8e90ad589a4613aeb074cf7
 ---
@@ -127,3 +127,4 @@ Questions si manquant : qui peut lire / écrire quoi, et où l'autorisation est-
 <!-- Après signature : une entrée datée par modification de la spec (date, quoi, pourquoi). -->
 - 2026-12-10 : manques relevés à la conception (planner), accord de Didier : la résolution rend inutilisable un compagnon enregistré sur `.atelier/` lui-même ou sous le dossier git (AC-3) ; la préparation accepte un dossier existant et n'exclut que dans l'arbre ; un échec de création ne laisse rien (AC-12) ; « `.atelier/` ignoré » pour `copyConfigured` se juge sur `info/exclude` (AC-7) ; depuis un worktree lié, la sortie de l'exclusion du compagnon de la copie principale n'est pas détectée (limite documentée, AC-11) ; les identifiants d'une adresse de clonage sont masqués dans les messages (AC-9).
 - 2026-12-11 : points du contrôle de surapprentissage de la tranche 2, accord de Didier : `register` lancé depuis un worktree lié juge aussi l'emplacement par rapport à la copie principale (OD5) ; un lien hors du projet qui mène dans son arbre est refusé (OD6) ; une erreur de git vaut refus (OD3) ; la ligne Performance compte le `git rev-parse` de la disposition et le `git ls-files` des fichiers suivis (OD7).
+- 2026-12-11 : tests rouverts (gel quitté : 3383130) : OB1, OD2 à OD6 du contrôle de surapprentissage de la tranche 2 : liens écrits hors de la racine, noms lus comme motifs par git, worktree lié en chemin relatif, register depuis un worktree lié, fait inconnu = refus
