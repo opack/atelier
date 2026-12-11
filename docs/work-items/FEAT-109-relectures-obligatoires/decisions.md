@@ -163,3 +163,8 @@ Une décision qui s'impose aux chantiers suivants (portée projet) devient un AD
 ## 2026-12-11 : tranche 7, revue 1 (accord Didier)
 - RD17 et RD18 corrigés (fd44297) : `head` calculé seulement avec `--json` dans l’état « problème de compagnon » aussi ; quatre commentaires réécrits.
 - RD19, limite acceptée : si HEAD revient sur un ancêtre du `reviewed_commit` (`git reset` en compagnon), aucune section ne peut compter et le refus persiste ; faire un commit avant de relancer la revue du chantier (écartés : une phrase de refus dédiée, qui rouvrait les tests pour un cas rare ; un amendement qui ferait compter HEAD, ce qui réenregistrerait une revue sur un code jamais revu tel quel).
+
+## 2026-12-11 : tranche 8, tests (accord Didier)
+- Tests dans `test/review-traces-adr.test.mjs` (rangement `review-traces-<commande>`) : refus en code 2 sans rien écrire, trace d’un autre ADR refusée, ADR relu au milieu de `adrs_reviewed` accepté, `--check` sans trace, refus identique sous débrayage.
+- Correction de test-reviewer acceptée : l’ADR accepté est placé au milieu de trois numéros relus, pour qu’une garde qui ne lirait que le premier ou le dernier numéro échoue.
+- Ordre des refus non fixé par les tests : le build suit `sign` (forme de l’ADR d’abord, puis trace).
