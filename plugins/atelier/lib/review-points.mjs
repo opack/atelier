@@ -56,8 +56,8 @@ const isDelimiterRow = (line) => line.trim().startsWith('|') && tableCells(line)
 // checks, a row skipped would be lost. `Aucun` rows are skipped.
 // Each section also lists what would make points vanish unseen: `nearTables`, the `###` titles
 // close to a point table title (`### Bloquants`), and `strays`, the rows outside a point table
-// whose first cell starts with a point id, and `commit`, the value of its first `- Commit revu :` line
-// (null when absent).
+// whose first cell starts with a point id. It also carries `commit`, the hash of its first
+// `- Commit revu :` line whose value starts with a hash (null when none).
 export function parseReviewPoints(text) {
   const sections = []
   let section = null

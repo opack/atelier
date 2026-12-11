@@ -1,5 +1,7 @@
-// Review sections of review.md: the scope each `## Revue …` title carries, and whether the scope
-// under review has its section. Pure functions: no access to the disk, git or the environment.
+// Review sections of review.md: the scope each `## Revue …` title carries, whether the scope
+// under review has its section, HTML comments and code blocks never closed, and, for a stale
+// review, the sections that may review a commit later than the recorded `reviewed_commit`.
+// Pure functions: no access to the disk, git or the environment.
 
 import { escapeRegExp, isRealDate, unclosedBlockProblems, FIXED_NAMES } from './common.mjs'
 import { hasIntegrationBranch } from './integration.mjs'
@@ -53,7 +55,7 @@ export function currentReviewScope(workItem) {
 // Why the review cannot be recorded for want of a section of the scope under review in
 // `workItem.reviewText` (working copy of review.md, null when absent), or null. An HTML comment or
 // a code block never closed is refused first (it hides the rest of the file). A malformed review
-// title (see reviewTitleScope) is refused first, whatever the scope under review; the other
+// title (see reviewTitleScope) is refused then, whatever the scope under review; the other
 // level-2 titles, and titles in a code block or an HTML comment, are ignored. The caller adds the
 // « review not recorded » prefix.
 export function reviewSectionRefusal(workItem) {

@@ -70,7 +70,7 @@ function printCompanionProblem(projectRoot, roots, options) {
     companionProblem: roots.problem,
     ignoredCompanion: null,
     branch: gitOutput(projectRoot, ['rev-parse', '--abbrev-ref', 'HEAD']),
-    head: gitOutput(projectRoot, ['rev-parse', 'HEAD']),
+    head: options.includes('--json') ? gitOutput(projectRoot, ['rev-parse', 'HEAD']) : null,
     workItem: null,
     nextStep: next.step,
     nextCommand: next.command,

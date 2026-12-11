@@ -90,7 +90,8 @@ export function reviewSummary(projectRoot, config, workItem, index = null) {
 // Whether a section of the scope under review reviews a commit later than the recorded
 // `reviewed_commit`: one of the commits after it up to HEAD (all of HEAD's history when it is not
 // in the repository). Null when the check does not apply (see laterSectionCandidates), decided
-// before any git. One `git rev-list`; any git error counts as no later section.
+// before any git. A `git rev-parse --verify`, then one `git rev-list`; any git error counts as no
+// later section.
 function laterSectionOf(projectRoot, workItem, head) {
   const candidates = laterSectionCandidates(workItem, head)
   if (candidates === null) {
