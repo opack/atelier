@@ -26,3 +26,28 @@ Une entrée écrite par l'IA sans accord de l'utilisateur, à tout niveau de sup
 - Écarté : une simple entrée de journal, parce qu'un chantier futur pourrait regrouper à nouveau les commits sans le savoir.
 - Conséquence : ADR 0047 proposé, à accepter par `/atelier:adr 0047` avant la clôture.
 - Portée : projet, ADR 0047
+
+## 2026-12-11 (Claude) : la recette vit dans `/atelier:plan` §5 étape 4, citée ainsi par les autres skills
+- Contexte : la spec situait la recette au §5 étape 3 ; la création d'un ADR est en fait l'étape 4 de ce paragraphe.
+- Écarté : une section ou un fichier dédié, parce qu'il décalerait les renvois « §5 » existants.
+- Conséquence : `review`, `new`, `sign`, `close`, `adr` et `templates/decisions.md` renvoient à « `/atelier:plan` §5 étape 4 ».
+
+## 2026-12-11 (Claude) : le rejet d'un ADR réservé devient l'étape 5 de la recette
+- Contexte : la spec liste quatre points, le quatrième (rejeter, jamais supprimer) est une règle plus qu'une étape.
+- Écarté : le fondre dans l'étape 4 (rédaction), parce qu'il s'applique à un autre moment.
+- Conséquence : la recette compte cinq étapes ; le contenu de la spec est inchangé.
+
+## 2026-12-11 (Claude) : à la renumérotation, le commit `renumber` de `close` tient lieu de commit `ADR NNNN draft`
+- Contexte : `close` applique les étapes 1 à 3 au nouveau fichier, puis garde son commit `renumber`.
+- Écarté : un commit `ADR NNNN draft` en plus, parce qu'il doublerait le `renumber` sans rien apporter.
+- Conséquence : la renumérotation fait un commit `propose ADR NNNN` (réservation) puis son `renumber`.
+
+## 2026-12-11 (Claude) : le fetch de `/atelier:adr` ouvre le §3 « Contrôle de forme »
+- Contexte : AC-5 demande un seul fetch avant le premier `--check`.
+- Écarté : un fetch avant chaque `--check`, parce que la spec en veut un seul pour toute la commande.
+- Conséquence : la consigne dit explicitement qu'aucune relance ni l'acceptation finale ne refait de fetch.
+
+## 2026-12-11 (Claude) : le site cite « plusieurs remotes sans choix » parmi les cas sans fetch
+- Contexte : la règle du remote rend `project.remote` à `null` dans ce cas, comme sans remote choisi.
+- Écarté : s'en tenir à la liste de la spec, parce que ce cas en découle et que le lecteur le rencontre.
+- Conséquence : `site/reference/limites.md` le nomme.
