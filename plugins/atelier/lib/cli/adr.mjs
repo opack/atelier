@@ -10,6 +10,7 @@ import {
   isValidAdrSlug, nextAdrNumber, parseAdrHeader, renderAdr, renderDecisionsLog, replacedNumber, sortAdrs, supersededAdrText,
 } from '../adr.mjs'
 import { CLOSED_STATUSES } from '../relations.mjs'
+import { adrTraceRefusal } from '../review-traces.mjs'
 import { catFileBatch, findProjectRoot, gitOutput, gitRaw, gitUserName, pluginRoot, requireConfig, today } from './common.mjs'
 import { currentBranch, requireActiveWorkItem } from './identifiers.mjs'
 
@@ -264,6 +265,12 @@ function adrAccept(projectRoot, config, [number, ...options]) {
   }
   if (options.includes('--check')) {
     return
+  }
+  // Checked once the form is valid: the review is of no use on an ADR that cannot be accepted anyway.
+  const traceRefusal = adrTraceRefusal(workItem, number)
+  if (traceRefusal) {
+    console.error(traceRefusal)
+    process.exit(2)
   }
   const date = today()
   const adrRoot = join(root, config.adrDir)

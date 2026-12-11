@@ -1,6 +1,7 @@
 // Traces of the reviewers' passes (spec-critic, test-reviewer, overfit-checker) written in the spec
 // header by `atelier record-review`. Pure functions: the disk is read and written by cli/review-traces.mjs.
 
+import { FIXED_NAMES } from './common.mjs'
 import { sliceState, WORK_ITEM_REVIEW } from './slices.mjs'
 import { testDrivenPhase } from './tdd.mjs'
 import { VOCABULARY } from './vocabulary.mjs'
@@ -70,6 +71,14 @@ export function recordReviewValues(data, reviewer, { adr = null, date }) {
 export function signTraceRefusal(workItem) {
   if (String(workItem.spec.data.spec_reviewed_at ?? '').trim()) return null
   return `Signature refusée : la spec de ${workItem.id} n’a pas été relue par spec-critic (aucune trace ${REVIEWER_FIELDS['spec-critic']} dans l’en-tête). Fais relire la spec par spec-critic avec /atelier:sign, qui signe après la relecture.`
+}
+
+// Why the proposed ADR `number` cannot be accepted for want of its `spec-critic` pass in ADR mode (its
+// number in `adrs_reviewed`), or null. Whatever the supervision level or a bypass: only the presence of
+// the number counts.
+export function adrTraceRefusal(workItem, number) {
+  if (parseReviewedAdrs(workItem.spec.data.adrs_reviewed).includes(number)) return null
+  return `${VOCABULARY.adr.term} ${number} non accepté : il n’a pas été relu par spec-critic en mode ADR (numéro absent de adrs_reviewed dans l’en-tête de la spec de ${workItem.id}). Fais-le relire avec /atelier:${FIXED_NAMES.adr}, qui accepte après la relecture.`
 }
 
 // Header values erasing the traces of the tests and of the overfitting check: they belong to one
