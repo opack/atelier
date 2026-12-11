@@ -48,3 +48,28 @@ Informations : remarques du relecteur sans rien à trancher, sans identifiant ; 
 - Informations :
   - RD1 corrigé aux trois endroits ; seule la collecte change de comportement (racine écrite dans une autre casse, sur un système de fichiers qui l'ignore, n'est plus comptée « dans l'arbre »), comme attendu.
 - Bilan de la revue : aucun point ; tranche prête à valider.
+
+## Revue 1 : tranche 2 : 2026-12-11
+- Commit revu : e32d7c4
+- Base : 8e310a5 (slice_base)
+
+### Bloquant
+| Point | Fichier | Traitement |
+|---|---|---|
+| Aucun | | |
+
+### À discuter
+| Point | Fichier | Traitement |
+|---|---|---|
+| RD3. Un git de plus à chaque commande et hook dans un worktree lié, contre la ligne Performance de la spec | `lib/cli/companion-place.mjs:94` | corrigé (17418e9) : `bare` lu par git seulement quand `mainCopyOf` le demande ; choix de Didier |
+| RD4. Le refus d'un compagnon atteint par un lien de l'arbre vers l'extérieur n'est tracé nulle part | `decisions.md`, `lib/companion-place.mjs:29-34` | corrigé (fc88f32) : conséquence assumée écrite dans decisions.md, limite du site notée au plan pour la tranche 7 ; §6 non amendé ; choix de Didier |
+| RD5. Tests des emplacements interdits rangés par étape du chantier, sur deux fichiers, avec des utilitaires en double | `test/companion-tree.test.mjs:9-40, 146-151`, `test/companion-tree-places.test.mjs:10-12, 169` | reporté (tranche 3) : rangement par comportement à l'écriture des tests de la tranche 3, qui rouvre ces fichiers (decisions.md) ; choix de Didier |
+
+- Informations :
+  - `throughLink === null` (`lib/companion-place.mjs:59`) n'est atteint que par le test pur : la CLI rend toujours un booléen.
+  - `ignoresCase` et `gitText` vivent dans `lib/cli/companion-place.mjs` pour éviter un cycle ; `companion-roots.mjs` les réexporte.
+  - `ignoredByGit` est exporté sans usage externe : attendu par `prepare` (tranche 5).
+  - `placementOf` tourne avant que `decideRoots` refuse un chemin relatif ou des alias divergents : quelques git inutiles dans ces seuls cas d'erreur.
+  - Depuis un worktree lié, « un dossier qui contient la copie principale » n'a pas de test propre ; même branche que « la copie principale », testée.
+  - Les tests à liens et la casse en CLI ne sont vérifiés que par la CI Windows ; macOS hors matrice, sa casse n'est couverte que par le test pur.
+- Bilan de la revue : aucun bloquant ; RD3 et RD4 corrigés, RD5 reporté à la tranche 3 ; relance sur le diff des corrections.
