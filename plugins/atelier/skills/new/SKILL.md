@@ -73,7 +73,7 @@ Puis, **section par section**, pose des questions **uniquement** quand une secti
 
 Au cadrage, lance `atelier follow-ups` : il liste les suites des bilans (« Suites », identifiants `F1`, `F2`…) des chantiers `done`. N'en retiens que les suites ouvertes : une suite en cours est déjà traitée par le chantier indiqué. Quand le nouveau chantier en traite une, propose `rel_origin: <ID>/Fn` (par exemple `rel_origin: FIX-22/F1`) : la suite se ferme alors automatiquement à la clôture du chantier. Si la commande échoue (ou est introuvable), poursuis sans proposition et signale-le à l'utilisateur.
 
-Au cadrage aussi, lance `atelier adr list` (les ADR en vigueur) et ouvre ceux qui touchent au sujet. Si la spec en contredit un, dis-le à l'utilisateur : soit la spec change, soit un nouvel ADR le remplace. Si une décision qui s'impose aux chantiers suivants se prend au cadrage, crée l'ADR : `atelier adr new <slug> '<titre>'`, ligne `- Portée : projet, ADR NNNN` dans l'entrée de `decisions.md` (créé depuis `atelier template decisions` s'il manque), et signale-le à l'utilisateur ; l'ADR reste proposé jusqu'à `/atelier:adr NNNN`, à faire avant la clôture. Si `atelier adr list` échoue, poursuis et signale-le.
+Au cadrage aussi, lance `atelier adr list` (les ADR en vigueur) et ouvre ceux qui touchent au sujet. Si la spec en contredit un, dis-le à l'utilisateur : soit la spec change, soit un nouvel ADR le remplace. Si une décision qui s'impose aux chantiers suivants se prend au cadrage, crée l'ADR par la recette de `/atelier:plan` §5 étape 4 (récupération du remote, `atelier adr new`, réservation par commit et push), ligne `- Portée : projet, ADR NNNN` dans l'entrée de `decisions.md` (créé depuis `atelier template decisions` s'il manque), et signale-le à l'utilisateur ; l'ADR reste proposé jusqu'à `/atelier:adr NNNN`, à faire avant la clôture. Si `atelier adr list` échoue, poursuis et signale-le.
 
 **EPIC à branche d'intégration** (`integration_branch: yes`, EPIC seulement, absent ou `no` par défaut) : propose-la quand les lots ne doivent rejoindre la branche par défaut qu'ensemble (fonctionnalité incomplète tant que tous les lots ne sont pas livrés). La branche de l'EPIC devient alors la base de ses enfants : ils en partent, y sont fusionnés par commit de fusion, et une revue d'ensemble précède la fusion de l'EPIC dans la branche par défaut. L'option se fige à la signature et impose des fusions par commit de fusion : un dépôt réglé pour n'accepter que le squash ne peut pas l'utiliser. Ne la propose pas si rien ne suggère ce besoin.
 
@@ -130,7 +130,7 @@ Si le §6 a écrit au plan de l'EPIC, ce plan est commité dans le même commit 
 atelier commit-docs <ID> 'spec draft' "<dossier du chantier>/spec.md" "<chemin du plan de l'EPIC>"
 ```
 
-Si le cadrage a créé un ADR proposé (dossier `adr/` du chantier) et son entrée de `decisions.md`, ils sont commités (et poussés) avec la spec, dans le même commit `spec draft` :
+Si le cadrage a créé un ADR proposé (dossier `adr/` du chantier) et son entrée de `decisions.md`, l'ADR a déjà été commité et poussé seul à sa création (réservation) ; son contenu rédigé et l'entrée sont commités (et poussés) avec la spec, dans le même commit `spec draft` :
 
 ```
 atelier commit-docs <ID> 'spec draft' "<dossier du chantier>/spec.md" "<dossier du chantier>/adr" "<dossier du chantier>/decisions.md"

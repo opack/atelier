@@ -10,7 +10,7 @@ disable-model-invocation: true
 >
 > Commits : les documents du chantier et les ADR se commitent par `atelier commit-docs <ID> '<description>' "<chemin>"…`, qui construit le sujet, commite les seuls fichiers nommés là où ils vivent (projet ou compagnon) et, en compagnon, les pousse ; la description entre apostrophes (une apostrophe s'y écrit `'\''`). Rapporte son message s'il sort en erreur.
 
-Accepter ou rejeter un ADR est une décision humaine. Tu prépares la décision, tu ne la prends jamais. Créer un ADR proposé (`atelier adr new`) n'est pas l'objet de cette commande.
+Accepter ou rejeter un ADR est une décision humaine. Tu prépares la décision, tu ne la prends jamais. Créer un ADR proposé (recette de `/atelier:plan` §5 étape 4) n'est pas l'objet de cette commande.
 
 ## 1. Préalables
 
@@ -34,6 +34,8 @@ Sur un « oui » :
 ## 3. Acceptation
 
 ### Contrôle de forme
+
+Avant le premier `--check`, récupère le remote une seule fois, selon l'étape 1 de la recette de `/atelier:plan` §5 étape 4 (un numéro en double ne se voit qu'après récupération) ; ce fetch vaut pour toute la commande : relances de `--check` et acceptation finale comprises, sans nouveau fetch.
 
 `atelier adr accept NNNN --check` contrôle l'ADR sans rien écrire (forme, remplacement, conflit de numéro). S'il refuse, présente ses causes telles quelles et arrête-toi : l'ADR proposé se corrige (ou l'utilisateur renonce), puis la commande se relance.
 
