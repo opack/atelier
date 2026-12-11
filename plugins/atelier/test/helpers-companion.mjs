@@ -130,3 +130,25 @@ export function hookIn(directory, configDir, hook, input = { cwd: directory }) {
 export function excludeFileOf(directory) {
   return resolve(directory, git(directory, 'rev-parse', '--git-path', 'info/exclude').trim())
 }
+
+// ---------- FEAT-111: a companion inside the project's tree ----------
+
+// A usable companion created at `<projectDirectory>/<relativePath>`: a git repository with `.claude/atelier.json`
+// and the signed work item FEAT-1, committed.
+export function companionInside(projectDirectory, relativePath) {
+  const directory = join(projectDirectory, ...relativePath.split('/'))
+  mkdirSync(join(directory, '.claude'), { recursive: true })
+  git(directory, 'init', '-q', '-b', 'main')
+  writeFileSync(join(directory, '.claude', 'atelier.json'), JSON.stringify({ workItemsDir: 'docs/work-items' }))
+  writeWorkItem(directory, { id: 'FEAT-1', tdd: 'yes' })
+  git(directory, 'add', '.')
+  commit(directory, 'docs(work-items): [FEAT-1] spec')
+  return directory
+}
+
+// Adds `line` to the shared exclude file of git (`info/exclude`) of the project `projectDirectory`.
+export function excludeInProject(projectDirectory, line) {
+  const file = excludeFileOf(projectDirectory)
+  mkdirSync(join(file, '..'), { recursive: true })
+  writeFileSync(file, `${existsSync(file) ? readFileSync(file, 'utf8') : ''}${line}\n`)
+}

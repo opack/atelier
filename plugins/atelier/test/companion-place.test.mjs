@@ -76,3 +76,23 @@ describe('mainCopyOf', () => {
     }
   })
 })
+
+describe('placementProblem, facts git could not establish', () => {
+  it('refuse un emplacement dont un fait est inconnu, jamais l’accepter [FEAT-111 AC-2]', () => {
+    const inside = inRoot('.atelier', 'companion')
+    const outside = resolve('/ailleurs/compagnon')
+    const cases = {
+      'ignoré inconnu': [inside, { ignored: null }],
+      'fichiers suivis inconnus': [inside, { tracked: null }],
+      'worktrees inconnus, dans l’arbre': [inside, { linkedWorktrees: null }],
+      'dossier git inconnu, dans l’arbre': [inside, { gitDirectory: null }],
+      'worktrees inconnus, hors du projet': [outside, { linkedWorktrees: null }],
+      'lien inconnu': [inside, { throughLink: null }],
+    }
+    for (const [label, [companion, facts]] of Object.entries(cases)) {
+      const problem = placement(companion, facts)
+      assert.equal(typeof problem, 'string', label)
+      assert.ok(problem.includes(companion), `${label} : ${problem}`)
+    }
+  })
+})
