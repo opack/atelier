@@ -2,7 +2,6 @@
 // Pure functions; reading the registry and resolving the roots live in cli/companion-roots.mjs, the commands in cli/companion.mjs.
 
 import { isAbsolute, join, relative, sep } from 'node:path'
-import { anchoredExcludeLine, notIgnoredReason } from './companion-place.mjs'
 
 const URL_SCHEME = /^([a-z][a-z0-9+.-]*):\/\//i
 const SCP_LIKE = /^(?:[^@/\s]+@)?([^/:\s]+):(.+)$/
@@ -118,8 +117,8 @@ export function configFile(root) {
 // - `keys`: the keys of every remote of the code repository; none, and atelier stays silent (mode null);
 // - `registry` (key → path) or `registryError` (message), read only when keys exist;
 // - `states`: path → { exists, isGit, hasConfig, canonical } of each candidate companion
-//   (`canonical`: the path with links resolved, or null when it cannot be; `ignored`: whether git ignores it,
-//   judged only for a companion inside the project's tree);
+//   (`canonical`: the path with links resolved, or null when it cannot be; `placementProblem`: why its place is
+//   forbidden, from companion-place.mjs; `registerProposal`: the folder to register when it is not found);
 // - `repository`: { codeCanonical, rootCanonical, rootLogical } the code root and the git root of the
 //   code repository (canonical), and the git root written as the code root is (null when unknown);
 // - `ignoreCase`: paths compare without case.
@@ -161,16 +160,13 @@ export function decideRoots({ codeRoot, hasProjectConfig, keys = [], registry = 
   if (repository && !(isWithin(repository.rootCanonical, repository.codeCanonical, ignoreCase) && isWithin(repository.codeCanonical, repository.rootCanonical, ignoreCase))) {
     return outcome(`Claude est lancé dans un sous-dossier (${codeRoot}) : lance-le à la racine du dépôt (${repository.rootLogical}) pour utiliser le compagnon.`)
   }
-  // A companion inside the project's tree is usable only while git ignores it (`state.ignored`, FEAT-111).
-  const inTree = repository && state.canonical && insideTree(repository.rootCanonical, state.canonical, ignoreCase)
-  if (inTree && state.ignored !== true) {
-    return outcome(notIgnoredReason(path, repository.rootLogical, anchoredExcludeLine(repository.rootCanonical, state.canonical)))
-  }
-  if (!inTree && repository && state.canonical && (isWithin(repository.rootCanonical, state.canonical, ignoreCase) || isWithin(state.canonical, repository.rootCanonical, ignoreCase))) {
-    return outcome(`Le compagnon ${path} doit être un dépôt distinct du projet (${repository.rootLogical}) : ni le même dossier, ni dans son arbre, ni un dossier qui le contient.`)
+  // Where the companion may live (FEAT-111): judged by cli/companion-place.mjs on the facts of git and the disk.
+  if (state.placementProblem) {
+    return outcome(state.placementProblem)
   }
   if (!state.exists) {
-    return outcome(`Le compagnon ${path} est introuvable : le dossier n’existe pas. Clone-le ou corrige le registre des compagnons.`)
+    const proposal = state.registerProposal ? ` Si c’est le compagnon de ce projet, enregistre-le : \`atelier companion register "${state.registerProposal}"\`.` : ''
+    return outcome(`Le compagnon ${path} est introuvable : le dossier n’existe pas. Clone-le ou corrige le registre des compagnons.${proposal}`)
   }
   if (!state.isGit) {
     return outcome(`Le compagnon ${path} n’est pas un dépôt git. Corrige le registre des compagnons.`)

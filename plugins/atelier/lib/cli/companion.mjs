@@ -3,9 +3,9 @@
 import { existsSync, mkdirSync, readFileSync, writeFileSync } from 'node:fs'
 import { dirname, join, relative, resolve } from 'node:path'
 import { LOCAL_SETTINGS } from '../common.mjs'
-import { insideTree, isWithin, mergeRegistry, settingsProblem, withAdditionalDirectory, withExcludeLine } from '../companion.mjs'
-import { anchoredExcludeLine, notIgnoredReason } from '../companion-place.mjs'
-import { canonicalPath, comparablePath, ignoredByGit, ignoresCase, readRegistry, registryPath, repositoryKeys } from './companion-roots.mjs'
+import { isWithin, mergeRegistry, settingsProblem, withAdditionalDirectory, withExcludeLine } from '../companion.mjs'
+import { registrationProblem, repositoryLayout } from './companion-place.mjs'
+import { canonicalPath, comparablePath, ignoresCase, readRegistry, registryPath, repositoryKeys } from './companion-roots.mjs'
 import { findProjectRoot, gitOutput, resolveConfig } from './common.mjs'
 
 const USAGE = 'Usage : atelier companion register <chemin-du-compagnon> | atelier companion setup'
@@ -45,12 +45,9 @@ function commandRegister(rest) {
   } catch (error) {
     fail(`Impossible de résoudre le chemin (${companionArgument}) : ${error.message} ; rien n’a été écrit.`)
   }
-  const inTree = insideTree(projectRoot, canonicalCompanion, ignoresCase())
-  if (inTree && !ignoredByGit(projectRoot, canonicalCompanion)) {
-    fail(`${notIgnoredReason(companion, toplevel, anchoredExcludeLine(projectRoot, canonicalCompanion))} Rien n’a été écrit.`)
-  }
-  if (!inTree && (isWithin(projectRoot, canonicalCompanion, ignoresCase()) || isWithin(canonicalCompanion, projectRoot, ignoresCase()))) {
-    fail(`Le compagnon (${companion}) doit être un dépôt distinct du projet (${toplevel}) : ni le même dossier, ni dans son arbre, ni un dossier qui le contient.`)
+  const placement = registrationProblem({ rootCanonical: projectRoot, rootLogical: toplevel }, companion, canonicalCompanion, repositoryLayout(projectRoot))
+  if (placement !== null) {
+    fail(`${placement} Rien n’a été écrit.`)
   }
   const path = registryPath()
   let entries
