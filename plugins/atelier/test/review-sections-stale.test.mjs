@@ -110,13 +110,13 @@ describe('atelier set-reviewed : revue du chantier périmée', () => {
 
   it('ne compte pas une section dont le commit revu précède le reviewed_commit ou n’en descend pas [FEAT-109 AC-22]', () => {
     const { directory, base, reviewed } = staleWholeReview('sliced')
-    writeSecondReview(directory, reviewed, base)
-    assertNewPassRequired(directory, 'commit antérieur', reviewed)
-
     git(directory, 'switch', '-q', '-c', 'side', base)
     commitFiles(directory, { 'src/side.mjs': 'export const side = 1\n' }, 'feat: side')
     const side = headOf(directory)
     git(directory, 'switch', '-q', '-')
+
+    writeSecondReview(directory, reviewed, base)
+    assertNewPassRequired(directory, 'commit antérieur', reviewed)
     writeSecondReview(directory, reviewed, side)
     assertNewPassRequired(directory, 'commit d’une autre branche', reviewed)
   })
