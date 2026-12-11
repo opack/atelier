@@ -73,3 +73,23 @@ Informations : remarques du relecteur sans rien à trancher, sans identifiant ; 
   - Depuis un worktree lié, « un dossier qui contient la copie principale » n'a pas de test propre ; même branche que « la copie principale », testée.
   - Les tests à liens et la casse en CLI ne sont vérifiés que par la CI Windows ; macOS hors matrice, sa casse n'est couverte que par le test pur.
 - Bilan de la revue : aucun bloquant ; RD3 et RD4 corrigés, RD5 reporté à la tranche 3 ; relance sur le diff des corrections.
+
+## Revue 2 : tranche 2 : 2026-12-11
+- Commit revu : 47c89a4
+- Base : 8e310a5 (slice_base), diff relu : e32d7c4..47c89a4
+- Corrections depuis la revue 1 : 17418e9, fc88f32
+
+### Bloquant
+| Point | Fichier | Traitement |
+|---|---|---|
+| Aucun | | |
+
+### À discuter
+| Point | Fichier | Traitement |
+|---|---|---|
+| Aucun | | |
+
+- Informations :
+  - RD3 corrigé sans changement de comportement : le layout n'est jamais copié ni sérialisé, seul `mainCopyOf` lit `bare` ; une erreur de git donne `false` comme avant, mémoïsé ; une résolution dans un worktree lié coûte un seul git.
+  - RD4 tracé (decisions.md, plan.md tranche 7) ; RD5 reporté à la tranche 3 (decisions.md, plan.md).
+- Bilan de la revue : aucun point ; tranche prête à valider.
