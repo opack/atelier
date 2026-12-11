@@ -54,3 +54,8 @@ Une entrée écrite par l'IA sans accord de l'utilisateur, à tout niveau de sup
 - Conséquence : la skill `autopilot` porte `disable-model-invocation: true` ; les skills d'étape traitent un « continue » en proposant l'autopilot quand il vise plusieurs étapes.
 
 ## 2026-12-10 : ADR 0043 acceptée par Claude
+
+## 2026-12-11 : ADR 0046 précisé à la relecture
+- Contexte : relecture de l'ADR avant son acceptation : AB1 (un sous-agent d'étape pouvait lancer un amendement accepté par relais), AD1 (vocabulaire de l'ADR 0043), AD2 (règle attribuée à tort aux ADR 0012 et 0013), AD3 (arrêt avant la revue du chantier sans raison), AD4 (alternatives manquantes), AD5 (indépendance d'avec la supervision rangée en conséquence), AD6 (réponse relayée à un sous-agent neuf).
+- Écarté : garder l'arrêt avant la revue du chantier en lui donnant une raison (AD3), parce que l'autopilot gère tout sauf la signature, l'acceptation d'un ADR et la clôture, et qu'un lancement qui n'engage aucune décision n'a rien à protéger.
+- Conséquence : l'autopilot lance la revue du chantier et en pose la validation ; EPIC-68 et la spec amendés le 2026-12-11 ; l'ADR énonce en propre la règle « un accord exigé ne transite jamais par un relais ».
