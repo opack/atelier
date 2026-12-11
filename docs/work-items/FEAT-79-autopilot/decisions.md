@@ -61,3 +61,33 @@ Une entrée écrite par l'IA sans accord de l'utilisateur, à tout niveau de sup
 - Conséquence : l'autopilot lance la revue du chantier et en pose la validation ; EPIC-68 et la spec amendés le 2026-12-11 ; l'ADR énonce en propre la règle « un accord exigé ne transite jamais par un relais ».
 
 ## 2026-12-11 : ADR 0046 acceptée par Claude
+
+## 2026-12-11 : ordre des arrêts de l'autopilot
+- Contexte : plusieurs arrêts peuvent s'appliquer ensemble (EPIC avec un ADR proposé, brouillon avec un ADR proposé, chantier clos avec un ADR proposé) ; seul AC-4 fixait une partie de l'ordre.
+- Écarté : laisser l'ordre aux tests de la tranche 1, parce qu'il les fige.
+- Conséquence : `not-installed` > `companion` > `no-work-item` > `no-spec` > `closed` > `epic` > `spike-without-tdd` > `supervision-invalid` > `adr-to-accept` > `reserved-command` > `run` ; `no-progress` ne remplace qu'un `run` à empreinte identique.
+
+## 2026-12-11 : sortie de `atelier autopilot`
+- Contexte : la spec ne fixe ni l'empreinte d'un arrêt sans chantier lisible, ni le code de sortie de `stop`, ni l'appel sans `--json`.
+- Écarté : une sortie JSON implicite sans `--json`, parce qu'une sortie implicite est un piège ; une empreinte calculée sans chantier.
+- Conséquence : `fingerprint` vaut `null` pour `no-work-item`, `not-installed`, `companion`, `no-spec` ; code 0 pour `run` et `stop`, 2 pour une empreinte illisible ; sans `--json`, erreur d'usage.
+
+## 2026-12-11 : l'empreinte est un JSON canonique encodé en base64url
+- Contexte : AC-6 exige qu'une empreinte illisible fasse sortir la commande en erreur.
+- Écarté : un sha256 tronqué, parce que « illisible » s'y réduirait à un contrôle de format.
+- Conséquence : module pur sans import ; décodage ou forme invalide donne le code 2.
+
+## 2026-12-11 : ni débrayage ni fichier ADR non reconnu ne sont traités par l'autopilot
+- Contexte : `/atelier:off` actif ; un fichier du dossier `adr/` dont le nom n'est pas celui d'un ADR.
+- Écarté : un arrêt dédié au débrayage, parce que l'utilisateur l'a déclenché et que `status` le signale ; un arrêt sur un nom inconnu, parce que `close-check` le refuse déjà.
+- Conséquence : seuls les fichiers qui passent `isAdrFileName` comptent comme ADR proposés.
+
+## 2026-12-11 : TDD par tranche
+- Contexte : la spec porte `tdd: yes` ; deux tranches n'ont rien à tester.
+- Écarté : forcer des tests sur du texte de skill ou du site.
+- Conséquence : TDD aux tranches 1, 2, 3 et 5 ; pas de TDD à la tranche 4 (contrat de fin d'étape) ni à la tranche 6 (site), vérifiées par revue.
+
+## 2026-12-11 : matrice du site en phrases, sans la ligne `minimal`
+- Contexte : AC-12 demande une matrice supervision × avec ou sans autopilot.
+- Écarté : lister les commandes par case, parce que la matrice doit rester synthétique ; une ligne `minimal` assortie d'une note « se comporte comme `light` », parce qu'elle serait réécrite au lot 4.
+- Conséquence : une phrase par case (ce qu'on tape, ce qu'on décide) ; lignes `full` et `light`, `minimal` ajoutée au lot 4 ; AC-12 à amender avant la tranche 6.

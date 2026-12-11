@@ -12,6 +12,7 @@ signed_at: 2026-12-10
 rel_parent: EPIC-68
 rel_depends_on: FEAT-77
 rel_origin: FEAT-74/F1
+slice_tdd: yes
 ---
 
 # FEAT-79 Autopilot
