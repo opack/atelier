@@ -68,3 +68,9 @@ Une décision qui dépasse le chantier (choix de lib, convention, architecture) 
 - Contexte : le nettoyage des branches locales (FEAT-100, `atelier branches`) a besoin de la règle de l'AC-12 et de la recherche du commit de fusion ; amendement du 2026-12-08. Le plan de l'EPIC reste tel quel, l'écart est noté ici.
 - Écarté : laisser FEAT-91 signaler sans supprimer, parce qu'après une fusion par squash l'utilisateur supprime à la main par `git branch -D`, sans aucune protection.
 - Conséquence : FEAT-100 dépend de FEAT-86 et avance en parallèle de FEAT-87 ; FEAT-90 (lot 5) réutilise sa recherche du commit de fusion au lieu de la créer ; FEAT-91 (lot 6) dépend de FEAT-89 et FEAT-100, applique la règle de FEAT-100 aux refs distantes (sans les exclusions propres au local) et affiche le verdict ; FEAT-93 dépend aussi de FEAT-100.
+
+## 2026-12-11 : lot 9, FEAT-117, graphe des relations lisible
+- Contexte : le graphe livré par FEAT-87 est illisible sur ce dépôt (suite FEAT-87/F1 : plus de 1 500 px de large, traits sous les nœuds) ; l'utilisateur attendait un diagramme de boîtes reliées.
+- Décision (Didier) : la version statique du graphe reste dans cet EPIC, en lot 9 (FEAT-117) : EPIC dessiné en cadre qui contient ses enfants, dépendances seules en flèches, chantiers clos grisés, croisements réduits.
+- Écarté : un diagramme de Gantt, parce qu'atelier ne porte ni durée ni échéance ; renvoyer le graphe à EPIC-85, parce que la page garderait un graphe cassé jusqu'à l'app.
+- Conséquence : l'interactivité (zoom, clic vers le détail, filtre) reste à EPIC-85.
