@@ -15,19 +15,21 @@ import { clientRepository, clientWithDecoys, companionRepository, configDirector
 const RUNNABLE = ['/atelier:plan', '/atelier:write-tests', '/atelier:build', '/atelier:review']
 
 // The summary of a signed FEAT, in slice 1 of 3 writing its tests, without proposed ADR; `workItem`
-// and the other keys override it.
+// and the other keys override it; `workItem: null` stands for no active work item. `workItem.tdd` is
+// the `tdd` of the spec, which the CLI adds to the summary.
 function facts({ workItem = {}, ...rest } = {}) {
   return {
     installed: true,
     mode: 'project',
     companionProblem: null,
     branch: 'feat/FEAT-20-x',
-    workItem: {
+    workItem: workItem === null ? null : {
       id: 'FEAT-20',
       directory: '/p/docs/work-items/FEAT-20-x',
       title: 'Essai',
       type: 'FEAT',
       status: 'signed',
+      tdd: 'yes',
       testDrivenPhase: 'writing-tests',
       testsCommit: null,
       slice: 1,
@@ -90,6 +92,24 @@ describe('autopilot: step commands it runs', () => {
       assertDecision(decision, run(command), label)
       assert.equal(typeof decision.fingerprint, 'string', `${label} : empreinte`)
       assert.ok(decision.fingerprint.length > 0, `${label} : empreinte vide`)
+    }
+  })
+
+  it('lance l’étape d’un SPIKE en TDD sur une tranche sans TDD et à sa revue du chantier sans tests figés [FEAT-79 AC-1, AC-5]', () => {
+    const spike = { id: 'SPIKE-4', type: 'SPIKE', tdd: 'yes', testDrivenPhase: 'none', testsCommit: null }
+    for (const [label, input, command] of [
+      ['tranche « TDD : non »', facts({ workItem: { ...spike, slice: 2, sliceCount: 2, sliceTdd: 'no', codeCommitted: false }, nextCommand: '/atelier:build' }), '/atelier:build'],
+      ['revue du chantier sans tests figés', facts({ workItem: { ...spike, slice: 'chantier', sliceCount: 2, sliceTdd: null, codeCommitted: true }, nextCommand: '/atelier:review' }), '/atelier:review'],
+    ]) {
+      assertDecision(autopilotDecision(input), run(command), label)
+    }
+  })
+
+  it('un chantier lisible sans commande désignée s’arrête en reserved-command, sans commande, avec l’empreinte [FEAT-79 AC-2]', () => {
+    for (const nextCommand of [null, '']) {
+      const decision = autopilotDecision(facts({ nextCommand }))
+      assertDecision(decision, stop('reserved-command'), String(nextCommand))
+      assert.equal(typeof decision.fingerprint, 'string', `${nextCommand} : empreinte`)
     }
   })
 
@@ -239,7 +259,8 @@ describe('autopilot: other stops', () => {
       ['EPIC sans plan', facts({ workItem: { id: 'EPIC-5', type: 'EPIC', testDrivenPhase: 'none', slice: null, sliceCount: null, sliceTdd: null, files: ['spec.md'] }, nextCommand: '/atelier:plan' }), stop('epic')],
       ['EPIC sans enfant', facts({ workItem: { id: 'EPIC-5', type: 'EPIC', testDrivenPhase: 'none', slice: null, sliceCount: null, sliceTdd: null }, nextCommand: '/atelier:new' }), stop('epic')],
       ['EPIC aux enfants ouverts', facts({ workItem: { id: 'EPIC-5', type: 'EPIC', testDrivenPhase: 'none', slice: null, sliceCount: null, sliceTdd: null }, nextCommand: null }), stop('epic')],
-      ['SPIKE sans TDD', facts({ workItem: { id: 'SPIKE-4', type: 'SPIKE', testDrivenPhase: 'none', slice: null, sliceCount: null, sliceTdd: null, files: ['spec.md'], codeCommitted: false }, nextCommand: '/atelier:build' }), stop('spike-without-tdd')],
+      ['SPIKE sans TDD dont la tranche se dit en TDD', facts({ workItem: { id: 'SPIKE-4', type: 'SPIKE', tdd: 'no', sliceTdd: 'yes', testDrivenPhase: 'writing-tests', slice: null, sliceCount: null, files: ['spec.md'] }, nextCommand: '/atelier:write-tests' }), stop('spike-without-tdd')],
+      ['SPIKE sans TDD', facts({ workItem: { id: 'SPIKE-4', type: 'SPIKE', tdd: 'no', testDrivenPhase: 'none', slice: null, sliceCount: null, sliceTdd: null, files: ['spec.md'], codeCommitted: false }, nextCommand: '/atelier:build' }), stop('spike-without-tdd')],
       ['chantier sans spec', facts({ workItem: { id: 'FEAT-3', directory: null, title: null, type: null, status: null, testDrivenPhase: null, slice: null, sliceCount: null, sliceTdd: null, files: [], supervision: null }, nextCommand: '/atelier:new' }), stop('no-spec', '/atelier:new')],
       ['dossier de chantier sans spec', facts({ workItem: { id: 'FEAT-3', directory: '/p/docs/work-items/FEAT-3-x', title: null, type: null, status: null, testDrivenPhase: null, slice: null, sliceCount: null, sliceTdd: null, files: ['decisions.md'], supervision: null }, nextCommand: '/atelier:new' }), stop('no-spec', '/atelier:new')],
       ['projet non initialisé', { installed: false }, stop('not-installed', '/atelier:init')],
@@ -271,13 +292,13 @@ describe('autopilot: other stops', () => {
       ['EPIC avec un ADR proposé', facts({ workItem: { type: 'EPIC', testDrivenPhase: 'none' }, nextCommand: '/atelier:close', proposedAdrs: adr }), stop('epic')],
       ['chantier clos avec un ADR proposé', facts({ workItem: { status: 'done' }, nextCommand: null, proposedAdrs: adr }), stop('closed')],
       ['EPIC clos', facts({ workItem: { type: 'EPIC', status: 'done', testDrivenPhase: 'none' }, nextCommand: null }), stop('closed')],
-      ['SPIKE sans TDD avec un ADR proposé', facts({ workItem: { type: 'SPIKE', testDrivenPhase: 'none', slice: null, sliceCount: null }, nextCommand: '/atelier:build', proposedAdrs: adr }), stop('spike-without-tdd')],
+      ['SPIKE sans TDD avec un ADR proposé', facts({ workItem: { type: 'SPIKE', tdd: 'no', testDrivenPhase: 'none', slice: null, sliceCount: null }, nextCommand: '/atelier:build', proposedAdrs: adr }), stop('spike-without-tdd')],
       ['supervision illisible avec un ADR proposé', facts({ workItem: { supervision: null, supervisionProblem: 'illisible' }, proposedAdrs: adr }), stop('supervision-invalid')],
       ['supervision illisible sur un brouillon', facts({ workItem: { status: 'draft', supervision: null, supervisionProblem: 'illisible' }, nextCommand: '/atelier:sign' }), stop('supervision-invalid')],
-      ['SPIKE sans TDD arrivé à la clôture', facts({ workItem: { type: 'SPIKE', testDrivenPhase: 'none', slice: null, sliceCount: null, codeCommitted: true }, nextCommand: '/atelier:close' }), stop('spike-without-tdd')],
+      ['SPIKE sans TDD arrivé à la clôture', facts({ workItem: { type: 'SPIKE', tdd: 'no', testDrivenPhase: 'none', slice: null, sliceCount: null, codeCommitted: true }, nextCommand: '/atelier:close' }), stop('spike-without-tdd')],
       ['EPIC à la supervision illisible', facts({ workItem: { type: 'EPIC', testDrivenPhase: 'none', supervision: null, supervisionProblem: 'illisible' }, nextCommand: '/atelier:close' }), stop('epic')],
       ['chantier clos à la supervision illisible', facts({ workItem: { status: 'done', supervision: null, supervisionProblem: 'illisible' }, nextCommand: null }), stop('closed')],
-      ['SPIKE sans TDD à la supervision illisible', facts({ workItem: { type: 'SPIKE', testDrivenPhase: 'none', slice: null, sliceCount: null, supervision: null, supervisionProblem: 'illisible' }, nextCommand: '/atelier:build' }), stop('spike-without-tdd')],
+      ['SPIKE sans TDD à la supervision illisible', facts({ workItem: { type: 'SPIKE', tdd: 'no', testDrivenPhase: 'none', slice: null, sliceCount: null, supervision: null, supervisionProblem: 'illisible' }, nextCommand: '/atelier:build' }), stop('spike-without-tdd')],
       ['brouillon avec un ADR proposé', facts({ workItem: { status: 'draft' }, nextCommand: '/atelier:sign', proposedAdrs: adr }), stop('adr-to-accept', '/atelier:adr 0012')],
     ]) {
       assertDecision(autopilotDecision(input), expected, label)
@@ -297,6 +318,14 @@ describe('autopilot: other stops', () => {
     const decision = inClientAutopilot(project, configDir)
     assertDecision(decision, stop('companion', '/atelier:init'), 'compagnon')
     assert.equal(decision.fingerprint, null)
+  })
+
+  it('autopilot --json lit le tdd de la spec d’un SPIKE : arrêt sans TDD, étape lancée en TDD [FEAT-79 AC-1, AC-5]', () => {
+    assertDecision(autopilotOf(makeSlicedRepository({ id: 'SPIKE-4', tdd: 'no', plan: null })), stop('spike-without-tdd'), 'SPIKE sans TDD')
+    assertDecision(autopilotOf(makeSlicedRepository({ id: 'SPIKE-4', tdd: 'yes', plan: null })), run('/atelier:write-tests'), 'SPIKE en TDD')
+    const slicedWithoutTdd = makeSlicedRepository({ id: 'SPIKE-4', tdd: 'yes', plan: null })
+    setHeader(slicedWithoutTdd, 'SPIKE-4', { slice_tdd: 'no' })
+    assertDecision(autopilotOf(slicedWithoutTdd), run('/atelier:build'), 'SPIKE en TDD, tranche « TDD : non »')
   })
 
   it('autopilot --json sans chantier actif : arrêt no-work-item [FEAT-79 AC-5]', () => {
