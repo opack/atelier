@@ -3,13 +3,14 @@
 
 import { FIXED_NAMES } from './common.mjs'
 import { STEP_COMMANDS } from './next-step.mjs'
+import { isSpikeWithoutTdd } from './slices.mjs'
 
 // The only step commands the autopilot runs. Everything else (sign, close, adr, amend, new, init...)
 // is the user's: a closed list, never derived.
 const RUNNABLE_COMMANDS = [STEP_COMMANDS.plan, STEP_COMMANDS.writeTests, STEP_COMMANDS.build, STEP_COMMANDS.review]
 
 // Opaque fingerprint of the facts that change when a step succeeds: canonical JSON (fixed key order),
-// base64url. null when no work item can be read.
+// base64url.
 export function fingerprintOf(workItem, nextCommand) {
   const canonical = JSON.stringify({
     id: workItem.id ?? null,
@@ -30,6 +31,7 @@ const decision = (action, command, reason, message, fingerprint = null) => ({ ac
 // What `atelier autopilot --json` returns, without `--after`. `facts`: the summary of `atelier status --json`
 // plus `proposedAdrs`, the names of the ADR files proposed in the `adr/` folder of the active work item.
 // Returns { action: 'run' | 'stop', command, reason, message, fingerprint }.
+// `fingerprint` is null for the stops not-installed, companion, no-work-item and no-spec (no readable work item).
 // Order of the stops: not-installed, companion, no-work-item, no-spec, closed, epic, spike-without-tdd,
 // supervision-invalid, adr-to-accept, reserved-command.
 export function autopilotDecision(facts) {
@@ -37,11 +39,11 @@ export function autopilotDecision(facts) {
     return decision('stop', STEP_COMMANDS.init, 'not-installed', `atelier n’est pas installé dans ce projet : lance ${STEP_COMMANDS.init}.`)
   }
   if (facts.companionProblem) {
-    return decision('stop', STEP_COMMANDS.init, 'companion', `${facts.companionProblem}. Corrige ou configure le compagnon : ${STEP_COMMANDS.init}.`)
+    return decision('stop', STEP_COMMANDS.init, 'companion', `${facts.companionProblem} Corrige ou configure le compagnon : ${STEP_COMMANDS.init}.`)
   }
   const workItem = facts.workItem
   if (!workItem) {
-    return decision('stop', null, 'no-work-item', 'Aucun chantier actif : désigne celui à mener (/atelier:use <ID>).')
+    return decision('stop', null, 'no-work-item', facts.nextStep || 'Aucun chantier actif : désigne celui à mener (/atelier:use <ID>).')
   }
   if (!workItem.directory || workItem.testDrivenPhase == null) {
     return decision('stop', STEP_COMMANDS.new, 'no-spec', `Pas de spec pour ${workItem.id} : ouvre le chantier avec ${STEP_COMMANDS.new}.`)
@@ -57,11 +59,11 @@ export function autopilotDecision(facts) {
     return stop(null, 'epic', `${workItem.id} est un EPIC : l’autopilot ne mène pas les EPIC, mène ses chantiers un par un.`)
   }
   // `workItem.tdd` is the `tdd` of the spec header, not the effective TDD of the current slice.
-  if (type === 'SPIKE' && workItem.tdd !== 'yes') {
+  if (isSpikeWithoutTdd({ type, tdd: workItem.tdd })) {
     return stop(null, 'spike-without-tdd', `${workItem.id} est un SPIKE sans TDD : l’autopilot ne le mène pas.`)
   }
   if (workItem.supervisionProblem) {
-    return stop(null, 'supervision-invalid', `Supervision illisible : ${workItem.supervisionProblem}. Corrige-la avant de relancer l’autopilot.`)
+    return stop(null, 'supervision-invalid', `Supervision illisible : ${workItem.supervisionProblem} Corrige-la avant de relancer l’autopilot.`)
   }
   const proposed = [...(facts.proposedAdrs ?? [])].sort()
   if (proposed.length > 0) {

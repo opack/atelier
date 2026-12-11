@@ -139,6 +139,11 @@ export function planSliceCount(planText) {
   return planSlices(planText).reduce((count, slice) => Math.max(count, slice.number), 0)
 }
 
+// A SPIKE whose spec header does not set `tdd: yes`: outside the slice cycle. `type` is case-insensitive.
+export function isSpikeWithoutTdd({ type, tdd } = {}) {
+  return String(type ?? '').toUpperCase() === 'SPIKE' && tdd !== 'yes'
+}
+
 // A work item may carry `facts` ({ sliceCount, refreezing }, see versionFacts in
 // work-item-facts.mjs) in place of the texts of its plan and spec. Only sliceState (sliceCount)
 // and testDrivenPhase (refreezing) read them; the other rules still need the texts.
@@ -151,7 +156,7 @@ export function planSliceCount(planText) {
 export function sliceState(workItem) {
   const data = workItem?.spec?.data ?? {}
   const flat = (model) => ({ model, slice: null, sliceCount: null })
-  if ((data.type ?? '').toUpperCase() === 'SPIKE' && data.tdd !== 'yes') {
+  if (isSpikeWithoutTdd(data)) {
     return flat('none')
   }
   const written = String(data.slice ?? '').trim()
