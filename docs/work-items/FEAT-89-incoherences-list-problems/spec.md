@@ -12,7 +12,7 @@ signed_at: 2026-12-09
 rel_parent: EPIC-73
 rel_depends_on: FEAT-87, FEAT-108
 slice_tdd: yes
-tests_commit: 
+tests_commit: 8962342
 slice: 6
 slice_base: 1581f78058b32f5d767c9d6b3df532a0ca5cdf23
 ---
@@ -156,3 +156,4 @@ Dépôts jetables des tests de `list` et de la vue d'ensemble : branche de réf�
 - 2026-12-10 : tests regelés : cd5135f
 - 2026-12-11 : plan invalide et double citation alignés sur le contrôle livré par FEAT-108 (qui refuse aussi un chantier cité deux fois, un nombre de cellules faux et un tableau sans ligne) : une double citation, dans un lot ou entre deux lots, reste un écart de la vérification croisée (AC-17) ; « plan invalide » est la liste fermée des autres refus ; suite FEAT-108/F3 tranchée par la lecture dans la branche de base (ADR 0041), choix Didier. renvois à l'ADR 0025 du §2 sur cette famille remplacés par l'ADR 0041 qui le remplace. AC-17 et AC-19 modifiés, §2 précisé.
 - 2026-12-11 : tests rouverts (gel quitté : 56587c5) : overfit-checker de la tranche 6 : OD25 plan à colonne « Chantier » sans colonne « Ordre » (accord Didier)
+- 2026-12-11 : tests regelés : 8962342
