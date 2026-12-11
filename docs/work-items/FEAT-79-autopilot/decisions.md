@@ -102,7 +102,7 @@ Une entrée écrite par l'IA sans accord de l'utilisateur, à tout niveau de sup
 - Écarté : exporter `CASES` (réouverture d'un test figé pour un mot) ; le test par la CLI du chantier sans spec, parce que `resolveActiveWorkItem` ne désigne qu'un chantier qui a une spec : le cas ne se produit pas par la CLI.
 - Conséquence : `autopilotDecision(facts)` reçoit le résumé de `atelier status --json` plus `proposedAdrs` (noms des fichiers d'ADR proposés, filtrés par `isAdrFileName`) ; le test de propriété énumère toutes les valeurs de `nextCommand`, hors liste comprises ; `no-spec` n'est testé que sur la fonction pure.
 
-## 2026-12-11 (Claude) : commande hors liste blanche et erreur d'usage de `atelier autopilot`
+## 2026-12-11 : commande hors liste blanche et erreur d'usage de `atelier autopilot`
 - Contexte : implémentation de la tranche 1 ; la spec ne nomme pas le code d'une commande ni réservée ni d'étape (`/atelier:new` d'un chantier signé, `/atelier:autopilot`…), ni le code de sortie sans `--json`.
 - Écarté : un code propre aux commandes inconnues, absent des codes de la spec ; le code 1 pour l'erreur d'usage (celui de `main` pour une commande inconnue).
 - Conséquence : toute commande hors liste blanche donne `stop` / `reserved-command` avec cette commande ; sans `--json`, usage et code 2, comme une empreinte illisible.
@@ -116,3 +116,8 @@ Une entrée écrite par l'IA sans accord de l'utilisateur, à tout niveau de sup
 - Contexte : overfit-checker, tranche 1 ; `testDrivenPhase` vaut aussi `none` pour un SPIKE `tdd: yes` sur une tranche « TDD : non » ou à sa revue du chantier sans tests figés, que l'autopilot arrêtait à tort.
 - Écarté : l'heuristique `slice == null` (signal indirect, un cas reste faux) ; ne rien faire.
 - Conséquence : la CLI ajoute aux faits le `tdd` de la spec ; arrêt `spike-without-tdd` si SPIKE et `tdd` différent de `yes` ; même réouverture des tests qu'OD1, cas SPIKE de la table complétés et test ajouté pour un SPIKE en TDD sur une tranche sans TDD.
+
+## 2026-12-11 : le `tdd` de la spec est lu par `lib/cli/autopilot.mjs`, pas ajouté au résumé de `status --json`
+- Contexte : correction d'OD2 ; l'autopilot a besoin du `tdd` brut de la spec, absent du résumé.
+- Écarté : une clé `tdd` dans le résumé de `lib/cli/next-step.mjs`, parce qu'elle changerait la sortie de `atelier status --json` sans besoin.
+- Conséquence : la commande lit `spec.data.tdd` sur le chantier brut que rend `readStatus` et l'ajoute aux faits sous `workItem.tdd`. Relance de l'overfit-checker : aucun point.
