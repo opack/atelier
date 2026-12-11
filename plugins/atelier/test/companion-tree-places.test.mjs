@@ -1,15 +1,16 @@
 import assert from 'node:assert/strict'
-import { mkdirSync, readdirSync, symlinkSync, writeFileSync } from 'node:fs'
-import { join, relative } from 'node:path'
+import { mkdirSync, readdirSync, renameSync, symlinkSync, writeFileSync } from 'node:fs'
+import { dirname, join, relative } from 'node:path'
 import { describe, it } from 'node:test'
 import { commit, git, temporaryDirectory } from './helpers.mjs'
 import {
-  atelierWithEnv, clientRepository, companionInside, configDirectory, excludeInProject, readRegistry, register, registryText, writeRegistry,
+  atelierWithEnv, clientRepository, companionInside, configDirectory, excludeInProject, inClient, readRegistry, register, registryText,
+  statusOf, worktreeOf, writeRegistry,
 } from './helpers-companion.mjs'
 
-// Places of a companion found by the overfit check of FEAT-111 slice 2 (OB1, OD2, OD4 to OD6): links written
-// outside the project root, a pathspec-like folder name, a linked worktree written relative, and `register` run
-// from a linked worktree, judged against the main working copy.
+// Places of a companion refused even when git ignores them (the project itself, .atelier, the git directory,
+// tracked files, links between the root and the companion, linked worktrees, names git reads as patterns),
+// and a companion registered on such a place or no longer found.
 
 const KEY = 'github.com/client/app'
 
@@ -18,19 +19,109 @@ function project() {
   return clientRepository({ origin: 'https://github.com/client/app.git' })
 }
 
-// A linked worktree of `directory`, on a new branch, outside its tree.
-function worktreeOf(directory, branch = 'second') {
-  const worktree = join(temporaryDirectory('atelier-wt-'), 'app-2')
-  git(directory, 'worktree', 'add', '-q', '-b', branch, worktree)
-  return worktree
-}
-
 // Runs `register` and checks it is refused, the registry unchanged, the companion named in the message.
 function assertRefused(run, configDir, before, companion, label) {
   assert.notEqual(run.status, 0, `${label} : ${run.output}`)
   assert.equal(registryText(configDir), before, label)
   assert.ok(run.stderr.includes(companion), `${label} : ${run.stderr}`)
 }
+
+describe('places refused even when git ignores them', () => {
+  // Each case prepares the project and returns the companion path to register, and where to run `register`.
+  const cases = {
+    '.atelier lui-même': (directory) => {
+      excludeInProject(directory, '.atelier/')
+      return { companion: companionInside(directory, '.atelier') }
+    },
+    'sous le dossier git du projet': (directory) => ({ companion: companionInside(directory, '.git/companion') }),
+    'dossier qui contient des fichiers suivis': (directory) => {
+      mkdirSync(join(directory, 'docs'))
+      writeFileSync(join(directory, 'docs', 'guide.md'), '# Guide\n')
+      git(directory, 'add', 'docs')
+      commit(directory, 'docs: guide')
+      excludeInProject(directory, '/docs/')
+      return { companion: companionInside(directory, 'docs') }
+    },
+    'lien du projet vers .atelier': (directory) => {
+      excludeInProject(directory, '.atelier/')
+      excludeInProject(directory, '/alias')
+      companionInside(directory, '.atelier/companion')
+      symlinkSync(join(directory, '.atelier'), join(directory, 'alias'))
+      return { companion: join(directory, 'alias', 'companion') }
+    },
+    'lien du projet vers un dossier extérieur': (directory) => {
+      const outside = temporaryDirectory('atelier-outside-')
+      companionInside(outside, 'companion')
+      excludeInProject(directory, '/notes')
+      symlinkSync(outside, join(directory, 'notes'))
+      return { companion: join(directory, 'notes', 'companion') }
+    },
+    'worktree lié, depuis la copie principale': (directory) => {
+      excludeInProject(directory, '.atelier/')
+      return { companion: companionInside(worktreeOf(directory), '.atelier/companion') }
+    },
+    'worktree lié, depuis ce worktree': (directory) => {
+      excludeInProject(directory, '.atelier/')
+      const worktree = worktreeOf(directory)
+      return { companion: companionInside(worktree, '.atelier/companion'), from: worktree }
+    },
+  }
+
+  it('refuse l’enregistrement, registre inchangé, en nommant le compagnon sans conseiller d’exclusion [FEAT-111 AC-2]', () => {
+    for (const [label, prepare] of Object.entries(cases)) {
+      const configDir = configDirectory()
+      writeRegistry(configDir, { 'gitlab.com/autre/projet': join(configDir, 'ailleurs') })
+      const before = registryText(configDir)
+      const directory = project()
+      const { companion, from = directory } = prepare(directory)
+      const run = register(from, configDir, companion)
+      assert.notEqual(run.status, 0, `${label} : ${run.output}`)
+      assert.equal(registryText(configDir), before, label)
+      assert.ok(run.stderr.includes(companion), `${label} : ${run.stderr}`)
+      assert.ok(!run.stderr.includes('info/exclude'), `${label} : ${run.stderr}`)
+    }
+  })
+
+  it('refuse le projet lui-même et un dossier qui le contient avec le message actuel [FEAT-111 AC-2]', () => {
+    const configDir = configDirectory()
+    const directory = project()
+    for (const companion of [directory, dirname(directory)]) {
+      const run = register(directory, configDir, companion)
+      assert.notEqual(run.status, 0, `${companion} : ${run.output}`)
+      assert.match(run.stderr, /dépôt distinct du projet/, companion)
+      assert.match(run.stderr, /un dossier qui le contient/, companion)
+      assert.equal(registryText(configDir), null, companion)
+    }
+  })
+
+  it('enregistre et résout le compagnon d’un projet situé sous un lien, au-dessus de sa racine [FEAT-111 AC-2]', () => {
+    const configDir = configDirectory()
+    const directory = project()
+    excludeInProject(directory, '.atelier/')
+    companionInside(directory, '.atelier/companion')
+    const logical = join(temporaryDirectory('atelier-links-'), 'app')
+    symlinkSync(directory, logical)
+    const env = { CLAUDE_CONFIG_DIR: configDir, CLAUDE_PROJECT_DIR: logical }
+    const run = atelierWithEnv(directory, env, 'companion', 'register', '.atelier/companion')
+    assert.equal(run.status, 0, run.output)
+    assert.deepEqual(readRegistry(configDir), { [KEY]: join(logical, '.atelier', 'companion') })
+    const status = atelierWithEnv(directory, env, 'status', '--json')
+    assert.equal(status.status, 0, status.output)
+    assert.equal(JSON.parse(status.stdout).companionProblem, null)
+  })
+
+  it('juge un chemin d’une autre casse comme le chemin réel [FEAT-111 AC-2]', { skip: !['win32', 'darwin'].includes(process.platform) }, () => {
+    const configDir = configDirectory()
+    const directory = project()
+    excludeInProject(directory, '.atelier/')
+    companionInside(directory, '.atelier/companion')
+    const refused = register(directory, configDir, join(directory, '.Atelier'))
+    assert.notEqual(refused.status, 0, refused.output)
+    assert.equal(registryText(configDir), null)
+    const accepted = register(directory, configDir, join(directory, '.Atelier', 'Companion'))
+    assert.equal(accepted.status, 0, accepted.output)
+  })
+})
 
 describe('a companion reached through a link written outside the project root', () => {
   it('refuse un lien sous la racine quand la racine du projet est écrite à travers un lien [FEAT-111 AC-2]', () => {
@@ -78,6 +169,33 @@ describe('a companion reached through a link written outside the project root', 
     const problem = JSON.parse(run.stdout).companionProblem
     assert.equal(typeof problem, 'string')
     assert.ok(problem.includes(join(shortcut, 'companion')), problem)
+  })
+})
+
+describe('a link to the root inside the project tree', () => {
+  it('refuse un compagnon atteint par un lien de l’arbre qui mène à la racine, suivi ou ignoré [FEAT-111 AC-2]', () => {
+    const links = {
+      'lien suivi': (directory) => {
+        symlinkSync('.', join(directory, 'alias'))
+        git(directory, 'add', 'alias')
+        commit(directory, 'chore: alias')
+      },
+      'lien ignoré': (directory) => {
+        excludeInProject(directory, '/alias')
+        symlinkSync('.', join(directory, 'alias'))
+      },
+    }
+    for (const [label, link] of Object.entries(links)) {
+      const configDir = configDirectory()
+      const directory = project()
+      excludeInProject(directory, '/companion/')
+      companionInside(directory, 'companion')
+      link(directory)
+      const companion = join(directory, 'alias', 'companion')
+      const run = register(directory, configDir, companion)
+      assertRefused(run, configDir, null, companion, label)
+      assert.ok(!run.stderr.includes('info/exclude'), `${label} : ${run.stderr}`)
+    }
   })
 })
 
@@ -164,35 +282,6 @@ describe('linked worktrees', () => {
   })
 })
 
-// ---------- Relaunch of the overfit check: OD9, OD10 ----------
-
-describe('a link to the root inside the project tree', () => {
-  it('refuse un compagnon atteint par un lien de l’arbre qui mène à la racine, suivi ou ignoré [FEAT-111 AC-2]', () => {
-    const links = {
-      'lien suivi': (directory) => {
-        symlinkSync('.', join(directory, 'alias'))
-        git(directory, 'add', 'alias')
-        commit(directory, 'chore: alias')
-      },
-      'lien ignoré': (directory) => {
-        excludeInProject(directory, '/alias')
-        symlinkSync('.', join(directory, 'alias'))
-      },
-    }
-    for (const [label, link] of Object.entries(links)) {
-      const configDir = configDirectory()
-      const directory = project()
-      excludeInProject(directory, '/companion/')
-      companionInside(directory, 'companion')
-      link(directory)
-      const companion = join(directory, 'alias', 'companion')
-      const run = register(directory, configDir, companion)
-      assertRefused(run, configDir, null, companion, label)
-      assert.ok(!run.stderr.includes('info/exclude'), `${label} : ${run.stderr}`)
-    }
-  })
-})
-
 describe('a bare repository kept in .git, with worktrees', () => {
   // `<parent>/.git` a bare clone of a client repository, and `<parent>/main` its worktree on main.
   function bareInDotGit() {
@@ -224,5 +313,78 @@ describe('a bare repository kept in .git, with worktrees', () => {
     assert.equal(typeof problem, 'string')
     assert.match(problem, /introuvable/)
     assert.ok(!problem.includes('atelier companion register'), problem)
+  })
+})
+
+describe('a companion registered on a forbidden place, or not found', () => {
+  it('rend inutilisable, même ignoré, un compagnon enregistré sur .atelier lui-même ou sous le dossier git [FEAT-111 AC-3]', () => {
+    for (const relativePath of ['.atelier', '.git/companion']) {
+      const configDir = configDirectory()
+      const directory = project()
+      excludeInProject(directory, '.atelier/')
+      const companion = companionInside(directory, relativePath)
+      writeRegistry(configDir, { [KEY]: companion })
+      const status = statusOf(directory, configDir)
+      assert.equal(status.mode, 'companion', relativePath)
+      assert.equal(typeof status.companionProblem, 'string', relativePath)
+      assert.ok(status.companionProblem.includes(companion), `${relativePath} : ${status.companionProblem}`)
+      assert.ok(!status.companionProblem.includes('info/exclude'), `${relativePath} : ${status.companionProblem}`)
+      const nextId = inClient(directory, configDir, 'next-id', 'FEAT')
+      assert.equal(nextId.status, 1, `${relativePath} : ${nextId.output}`)
+    }
+  })
+
+  it('propose de réenregistrer .atelier/companion après le déplacement du projet [FEAT-111 AC-3]', () => {
+    const configDir = configDirectory()
+    const directory = project()
+    excludeInProject(directory, '.atelier/')
+    const companion = companionInside(directory, '.atelier/companion')
+    assert.equal(register(directory, configDir, companion).status, 0)
+    const moved = join(temporaryDirectory('atelier-moved-'), 'app')
+    renameSync(directory, moved)
+    const problem = statusOf(moved, configDir).companionProblem
+    assert.equal(typeof problem, 'string')
+    assert.ok(problem.includes(companion), problem)
+    assert.match(problem, /introuvable/)
+    assert.ok(problem.includes('atelier companion register'), problem)
+    assert.ok(problem.includes(join(moved, '.atelier', 'companion')), problem)
+  })
+
+  it('propose, depuis un worktree lié, le .atelier/companion de la copie principale pour tout compagnon introuvable [FEAT-111 AC-3]', () => {
+    const configDir = configDirectory()
+    const directory = project()
+    excludeInProject(directory, '.atelier/')
+    companionInside(directory, '.atelier/companion')
+    const worktree = worktreeOf(directory)
+    const missing = join(temporaryDirectory('atelier-gone-'), 'app-atelier')
+    writeRegistry(configDir, { [KEY]: missing })
+    const problem = statusOf(worktree, configDir).companionProblem
+    assert.equal(typeof problem, 'string')
+    assert.ok(problem.includes(missing), problem)
+    assert.ok(problem.includes('atelier companion register'), problem)
+    assert.ok(problem.includes(join(directory, '.atelier', 'companion')), problem)
+    assert.ok(!problem.includes(join(worktree, '.atelier', 'companion')), problem)
+  })
+
+  it('ne propose rien quand .atelier/companion n’a pas la forme d’un compagnon [FEAT-111 AC-3]', () => {
+    const shapes = {
+      'absent': () => {},
+      'dépôt sans .claude/atelier.json': (directory) => {
+        mkdirSync(join(directory, '.atelier', 'companion'), { recursive: true })
+        git(join(directory, '.atelier', 'companion'), 'init', '-q', '-b', 'main')
+      },
+    }
+    for (const [label, shape] of Object.entries(shapes)) {
+      const configDir = configDirectory()
+      const directory = project()
+      excludeInProject(directory, '.atelier/')
+      shape(directory)
+      const missing = join(temporaryDirectory('atelier-gone-'), 'app-atelier')
+      writeRegistry(configDir, { [KEY]: missing })
+      const problem = statusOf(directory, configDir).companionProblem
+      assert.equal(typeof problem, 'string', label)
+      assert.match(problem, /introuvable/, label)
+      assert.ok(!problem.includes('atelier companion register'), `${label} : ${problem}`)
+    }
   })
 })

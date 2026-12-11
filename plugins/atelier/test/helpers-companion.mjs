@@ -1,8 +1,7 @@
 import { spawnSync } from 'node:child_process'
 import { existsSync, mkdirSync, readFileSync, writeFileSync } from 'node:fs'
-import { join } from 'node:path'
-import { atelierBin, commit, runCli, git, temporaryDirectory, writeWorkItem } from './helpers.mjs'
-import { resolve } from 'node:path'
+import { join, resolve } from 'node:path'
+import { atelierBin, commit, pointTo, runCli, git, temporaryDirectory, writeWorkItem } from './helpers.mjs'
 import { copyOfTemplate } from './helpers-templates.mjs'
 
 // Utilities of the companion tests (FEAT-52): a registry kept under a temporary
@@ -151,4 +150,29 @@ export function excludeInProject(projectDirectory, line) {
   const file = excludeFileOf(projectDirectory)
   mkdirSync(join(file, '..'), { recursive: true })
   writeFileSync(file, `${existsSync(file) ? readFileSync(file, 'utf8') : ''}${line}\n`)
+}
+
+// A linked worktree of `directory`, on the new branch `branch`, outside its tree.
+export function worktreeOf(directory, branch = 'second') {
+  const worktree = join(temporaryDirectory('atelier-wt-'), 'app-2')
+  git(directory, 'worktree', 'add', '-q', '-b', branch, worktree)
+  return worktree
+}
+
+// A client project with decoys and its usable companion registered at `<project>/<relativePath>`, ignored by
+// git through `info/exclude` (`.atelier/` for a companion under it, else an anchored line). The companion
+// holds FEAT-1 and the work items `items`, committed, with `config` added to its configuration; `point` is
+// the active work item of the project, if any.
+export function clientWithCompanionInside({ relativePath = '.atelier/companion', config = {}, items = [], point = null } = {}) {
+  const configDir = configDirectory()
+  const project = clientWithDecoys()
+  excludeInProject(project, relativePath.startsWith('.atelier/') ? '.atelier/' : `/${relativePath}/`)
+  const companion = companionInside(project, relativePath)
+  writeFileSync(join(companion, '.claude', 'atelier.json'), JSON.stringify({ workItemsDir: 'docs/work-items', ...config }))
+  for (const item of items) writeWorkItem(companion, item)
+  git(companion, 'add', '-A')
+  if (git(companion, 'status', '--porcelain').trim()) commit(companion, 'docs(work-items): [FEAT-1] work items')
+  writeRegistry(configDir, { 'github.com/client/app': companion })
+  if (point) pointTo(project, point)
+  return { configDir, companion, project }
 }
