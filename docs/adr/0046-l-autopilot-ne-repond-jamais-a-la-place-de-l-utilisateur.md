@@ -1,6 +1,6 @@
 # 0046. L'enchaîneur et ses sous-agents d'étape ne se substituent jamais à l'utilisateur
 
-- Date :
+- Date : 2026-12-11
 - Chantiers d'origine : FEAT-79
 <!-- Champs facultatifs, une ligne chacun, sous Chantiers d'origine :
 - Décision prise le : AAAA-MM-JJ (ADR de rattrapage seulement : date de la décision d'origine)
