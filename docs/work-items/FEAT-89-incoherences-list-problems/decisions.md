@@ -79,3 +79,12 @@ Une décision qui s'impose aux chantiers suivants (portée projet) devient un AD
 ## 2026-12-11 : revue de la tranche 5
 - RD17 et RD18 corrigés selon la recommandation (choix Didier, 2026-12-10). RD18 : l'assertion figée sur `ageInDays` est retirée avec la fonction ; l'âge reste vérifié par `haltedWorkItems`.
 - Information de la revue 2 (choix Didier, 2026-12-11) : les tests de la tranche 7, qui retouche la page, vérifient que la page rendue porte `data-stale-id` et `data-halted-mark`, que le script de page cherche ; aucun test ne l'attrape aujourd'hui.
+
+## 2026-12-11 : tests de la tranche 6, plan d'EPIC et enfants
+- Contexte : main fusionné (FEAT-108, ee6aacb) ; spec amendée (a91e0c6) : la double citation est un écart de la vérification croisée, « plan invalide » une liste fermée ; suite FEAT-108/F3 fermée (9ad205e).
+- Lecteur en codes `lotsOfPlan(planText)` dans `lib/epic-lots.mjs`, à côté de `epicPlanProblems` de FEAT-108, qui ne rend que des phrases ; `versionFacts` porte ses lots pour un EPIC, `null` pour les autres chantiers. Vérification croisée `epicChildProblems(index, { currentBranch, planRefOf })` dans `lib/problems-epic-plans.mjs` ; le choix de la base revient à la CLI (tranche 7).
+- Choix de Didier (2026-12-11), selon la recommandation :
+  - base introuvable (`planRefOf` rend null : pas de branche de référence, branche d'intégration indisponible) : l'EPIC n'est pas vérifié, sans rien signaler ; la liste prêts et bloqués signale déjà la base indisponible. Écarté : un code de plus dans le modèle ;
+  - inscription pas encore fusionnée : le plan de l'EPIC se cherche dans ses versions des refs locale et distante de la branche du chantier, et dans sa version commitée quand c'est la branche courante, jamais sur le disque non commité (ADR 0041) ;
+  - les enfants clos ou abandonnés doivent aussi figurer au plan (FEAT-108 inscrit tout enfant) ;
+  - un EPIC absent de sa branche de base (pas encore fusionné) n'est pas vérifié (AC-19).
