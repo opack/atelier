@@ -3,7 +3,7 @@ id: FEAT-117
 type: FEAT
 title: Graphe des relations lisible
 status: draft
-tdd:                 # yes | no : décision humaine, obligatoire avant signature
+tdd: yes
 supervision: full    # full | light | minimal : vide = défaut du projet (full), fixé à la signature
 branch: feat/FEAT-117-graphe-relations-lisible
 created_at: 2026-12-11
@@ -53,7 +53,7 @@ Hors périmètre :
 
 ## 4. Questions ouvertes
 <!-- Questions à trancher avant ou pendant la conception. Les réponses vont dans decisions.md. Optionnel. -->
-- Exposer la disposition dans le modèle JSON (section `graph` de `atelier overview --json`) pour que l'app d'EPIC-85, qui n'importe pas `lib/`, la reprenne au lieu de la recalculer ? Recommandation : non dans ce chantier. Ajouter une section ne rompt pas le contrat (ADR 0024 : `schemaVersion` inchangé), donc l'enfant d'EPIC-85 qui en aura besoin l'ajoutera sans coût de migration ; l'exposer maintenant figerait un contrat sans lecteur.
+Aucune.
 
 ## 5. Critères d'acceptation
 <!-- Format : - [ ] AC-1 : Étant donné …, quand …, alors …
