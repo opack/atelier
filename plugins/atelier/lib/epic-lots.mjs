@@ -7,6 +7,8 @@ import { VOCABULARY } from './vocabulary.mjs'
 const LOTS = VOCABULARY.epicPlan
 const LOTS_HEADING = new RegExp(`^##\\s+${escapeRegExp(LOTS.section)}\\s*$`)
 const WORK_ITEM_ID = new RegExp(`^(?:${WORK_ITEM_TYPES.join('|')})-[1-9]\\d*$`)
+// Order of a lot: a positive integer without leading zero.
+const LOT_ORDER = /^[1-9]\d*$/
 const SEPARATOR_ROW = /^\|?[\s:|-]+\|?$/
 // Separator of the work item identifiers of a « Chantier » cell: a comma and a space.
 const IDENTIFIER_SEPARATOR = ', '
@@ -137,7 +139,7 @@ export function epicPlanProblems(planText) {
     const order = row.cells[table.columns.order]?.text ?? ''
     const line = row.line + 1
     const label = order ? `${order} (ligne ${line} du plan)` : `de la ligne ${line} du plan`
-    if (!/^[1-9]\d*$/.test(order)) {
+    if (!LOT_ORDER.test(order)) {
       problems.push(`Lot ${label} : l’ordre doit être un entier positif.`)
     } else if (orders.has(order)) {
       problems.push(`Lot ${label} : ordre en double (déjà à la ligne ${orders.get(order)}).`)
@@ -166,6 +168,55 @@ export function epicPlanProblems(planText) {
     }
   })
   return problems
+}
+
+// Lots of the plan of an EPIC in codes, for `atelier list --problems` (no sentence in the model):
+// - { kind: 'ok', lots: [{ order, workItems }] }, in the order of the plan (an identifier cited
+//   twice is not a problem of the plan);
+// - { kind: 'invalid', problems: [{ code, order, workItems }] }: `order` is null when the lot has
+//   none or not a positive integer, `workItems` the identifiers of its cell, [] when malformed;
+//   codes 'several-tables', 'empty-table', 'invalid-order', 'duplicate-order', 'cell-count',
+//   'malformed-cell';
+// - { kind: 'no-section' | 'no-table' | 'no-column' }: a plan that is not checked ('no-column':
+//   no « Chantier » column; without the order column only, every lot is an 'invalid-order').
+export function lotsOfPlan(planText) {
+  const table = readLotsTable(planText)
+  // A table with the « Chantier » column but no order column is checked: each lot has no order.
+  const checkedWithoutOrder = table.kind === 'no-column' && table.columns.workItem >= 0
+  if (['no-section', 'no-table'].includes(table.kind) || (table.kind === 'no-column' && !checkedWithoutOrder)) {
+    return { kind: table.kind }
+  }
+  if (checkedWithoutOrder && !table.rows.length) {
+    return { kind: 'invalid', problems: [{ code: 'empty-table', order: null, workItems: [] }] }
+  }
+  if (table.kind === 'several-tables' || table.kind === 'empty-table') {
+    return { kind: 'invalid', problems: [{ code: table.kind, order: null, workItems: [] }] }
+  }
+  const problems = []
+  const lots = []
+  const seen = new Set()
+  for (const row of table.rows) {
+    const text = row.cells[table.columns.order]?.text ?? ''
+    const valid = LOT_ORDER.test(text)
+    const order = valid ? Number(text) : null
+    const cell = workItemsOfCell(row.cells[table.columns.workItem]?.text ?? '')
+    const workItems = cell ?? []
+    const problem = (code) => problems.push({ code, order, workItems })
+    if (!valid) {
+      problem('invalid-order')
+    } else if (seen.has(order)) {
+      problem('duplicate-order')
+    }
+    seen.add(order)
+    if (row.cells.length !== table.header.length) {
+      problem('cell-count')
+    }
+    if (cell === null) {
+      problem('malformed-cell')
+    }
+    lots.push({ order, workItems })
+  }
+  return problems.length ? { kind: 'invalid', problems } : { kind: 'ok', lots }
 }
 
 // ---------- Writing ----------
