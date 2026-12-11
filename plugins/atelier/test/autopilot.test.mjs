@@ -6,6 +6,7 @@ import { autopilotDecision } from '../lib/autopilot.mjs'
 import { atelierRun, commit, commitFiles, git, headOf, makeSlicedRepository, makeWorkItemsRepository, pointTo, setHeader, temporaryDirectory, workItemDirectoryOf, writeWorkItem } from './helpers.mjs'
 import { adrRepository, adrText } from './helpers-adr.mjs'
 import { clientRepository, clientWithDecoys, companionRepository, configDirectory, inClient, writeRegistry } from './helpers-companion.mjs'
+import { facts } from './helpers-autopilot.mjs'
 
 // What `atelier autopilot --json` decides without `--after` (FEAT-79, slice 1): run the step command
 // the CLI designates, or stop with a stable reason and the command the user runs.
@@ -13,41 +14,6 @@ import { clientRepository, clientWithDecoys, companionRepository, configDirector
 // the names of the ADR files proposed in the `adr/` folder of the active work item.
 
 const RUNNABLE = ['/atelier:plan', '/atelier:write-tests', '/atelier:build', '/atelier:review']
-
-// The summary of a signed FEAT, in slice 1 of 3 writing its tests, without proposed ADR; `workItem`
-// and the other keys override it; `workItem: null` stands for no active work item. `workItem.tdd` is
-// the `tdd` of the spec, which the CLI adds to the summary.
-function facts({ workItem = {}, ...rest } = {}) {
-  return {
-    installed: true,
-    mode: 'project',
-    companionProblem: null,
-    branch: 'feat/FEAT-20-x',
-    workItem: workItem === null ? null : {
-      id: 'FEAT-20',
-      directory: '/p/docs/work-items/FEAT-20-x',
-      title: 'Essai',
-      type: 'FEAT',
-      status: 'signed',
-      tdd: 'yes',
-      testDrivenPhase: 'writing-tests',
-      testsCommit: null,
-      slice: 1,
-      sliceCount: 3,
-      sliceTdd: 'yes',
-      reviewedCommit: null,
-      reviewState: 'none',
-      codeCommitted: null,
-      files: ['spec.md', 'plan.md'],
-      supervision: 'light',
-      supervisionProblem: null,
-      ...workItem,
-    },
-    nextCommand: '/atelier:write-tests',
-    proposedAdrs: [],
-    ...rest,
-  }
-}
 
 // Asserts the shape every decision shares: a non-empty French message.
 function assertDecision(decision, expected, label) {
