@@ -126,3 +126,18 @@ Une entrée écrite par l'IA sans accord de l'utilisateur, à tout niveau de sup
 - Contexte : RD1 de la revue de la tranche 1 ; `sliceState` passe le type brut de la spec, `autopilotDecision` un type déjà en majuscules.
 - Écarté : normaliser chez chaque appelant, parce que la règle se dédoublerait encore.
 - Conséquence : le prédicat de `lib/slices.mjs` met `type` en majuscules avant de comparer.
+
+## 2026-12-11 : l'arrêt `no-progress` donne la commande de l'étape restée sans effet
+- Contexte : relecture des tests de la tranche 2 (test-reviewer) ; la spec veut que chaque arrêt dise quelle commande l'utilisateur lance, sans fixer `command` pour `no-progress`.
+- Écarté : `command: null`, parce que la skill devrait alors formuler la reprise elle-même (règle hors de la CLI) ; ne rien fixer.
+- Conséquence : `command` d'un arrêt `no-progress` vaut la commande d'étape qui aurait été lancée ; les tests l'assertent.
+
+## 2026-12-11 : un test de progrès hors de la liste d'AC-6 (tests regelés pendant `build`)
+- Contexte : relecture des tests de la tranche 2 ; une empreinte réduite à l'identifiant, la tranche et la commande passerait tous les tests, alors que §3 y met `testsCommit` et les autres faits.
+- Écarté : s'en tenir aux progrès énumérés par AC-6, parce qu'un fait manquant arrêterait l'autopilot à tort.
+- Conséquence : test pur d'un regel pendant `build` (`testsCommit` change, commande inchangée).
+
+## 2026-12-11 (Claude) : tests de `--after` dans `test/autopilot-progress.test.mjs`, `facts()` dans `test/helpers-autopilot.mjs`
+- Contexte : le plan prévoyait la scission de `test/autopilot.test.mjs` en `autopilot-command.test.mjs` au-delà de 400 lignes ; les tests de `--after` forment leur propre sous-domaine.
+- Écarté : déplacer les tests par la CLI de la tranche 1 dans `autopilot-command.test.mjs`, parce qu'ils sont répartis dans tous les `describe` du fichier.
+- Conséquence : nouveau fichier du sous-domaine `--after` ; l'aide `facts()`, partagée par les deux fichiers, déplacée à l'identique dans `helpers-autopilot.mjs` ; `autopilot.test.mjs` reste sous 400 lignes.
