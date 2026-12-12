@@ -198,4 +198,19 @@ describe('autopilot --json --after', () => {
   it('--after sans empreinte est une erreur, code 2, sans décision [FEAT-79 AC-6]', () => {
     assertUnreadable(atelierRun(makeSlicedRepository(), 'autopilot', '--json', '--after'), '--after sans valeur')
   })
+
+  it('une option inconnue, --after=<empreinte> compris, est une erreur, code 2, sans décision, jamais ignorée [FEAT-79 AC-6]', () => {
+    const directory = makeSlicedRepository()
+    const { fingerprint } = autopilotOf(directory)
+    for (const [label, options] of [
+      ['--after=<empreinte>', ['--json', `--after=${fingerprint}`]],
+      ['option inconnue', ['--json', '--inconnue']],
+      ['mot isolé', ['--json', 'build']],
+      ['option inconnue après --after', ['--json', '--after', fingerprint, '--verbose']],
+    ]) {
+      const result = atelierRun(directory, 'autopilot', ...options)
+      assertUnreadable(result, label)
+      assert.match(result.output, /Usage.*atelier autopilot --json.*--after <empreinte>/, `${label} : usage de la commande`)
+    }
+  })
 })
