@@ -5,6 +5,7 @@ import { FIXED_NAMES } from './common.mjs'
 import { isReviewExempt } from './close.mjs'
 import { hasIntegrationBranch } from './integration.mjs'
 import { noActiveWorkItemMessage } from './pointer.mjs'
+import { hasTrace, reviewTraceRefusal } from './review-traces.mjs'
 import { sliceLabel, sliceState, WORK_ITEM_REVIEW } from './slices.mjs'
 import { declaredSliceTdd, numberedSlice, testDrivenPhase } from './tdd.mjs'
 
@@ -58,7 +59,9 @@ export function nextAction(workItem, review = 'none', children = [], codeCommitt
     return action('Chantier abandonné.')
   }
   if (status !== 'signed') {
-    return action(`Compléter la spec puis la signer : ${STEP_COMMANDS.sign}`, STEP_COMMANDS.sign)
+    return action(hasTrace(workItem.spec.data, 'spec-critic')
+      ? `Compléter la spec puis la signer : ${STEP_COMMANDS.sign}`
+      : `Compléter la spec, la faire relire par spec-critic puis la signer : ${STEP_COMMANDS.sign}`, STEP_COMMANDS.sign)
   }
   if (needsPlan(type, workItem.files)) {
     return action(`${type === 'EPIC' ? 'Concevoir le découpage en chantiers' : 'Concevoir'} : ${STEP_COMMANDS.plan}`, STEP_COMMANDS.plan)
@@ -120,12 +123,17 @@ function sliceWithoutTdd(workItem) {
 function phaseStep(workItem, review = 'none', implemented = false) {
   const phase = testDrivenPhase(workItem)
   if (phase === 'writing-tests') {
-    return action(`Tests d’abord : écrire les tests, vérifier qu’ils échouent, les commiter (aucune implémentation) : ${STEP_COMMANDS.writeTests}`, STEP_COMMANDS.writeTests)
+    const testReviewHint = hasTrace(workItem.spec.data, 'test-reviewer') ? '' : ', les faire relire par test-reviewer'
+    return action(`Tests d’abord : écrire les tests, vérifier qu’ils échouent${testReviewHint}, les commiter (aucune implémentation) : ${STEP_COMMANDS.writeTests}`, STEP_COMMANDS.writeTests)
   }
-  const build = phase === 'implementing'
-    ? `Implémenter jusqu’à ce que tous les tests passent, sans modifier les tests, puis commiter : ${STEP_COMMANDS.build}`
-    : `Implémenter (sans TDD pour ${sliceWithoutTdd(workItem) ? 'cette tranche' : 'ce chantier'}), puis commiter : ${STEP_COMMANDS.build}`
+  const buildBase = phase === 'implementing'
+    ? 'Implémenter jusqu’à ce que tous les tests passent, sans modifier les tests'
+    : `Implémenter (sans TDD pour ${sliceWithoutTdd(workItem) ? 'cette tranche' : 'ce chantier'})`
+  const buildLabel = (overfitHint) => `${buildBase}${overfitHint}, puis commiter : ${STEP_COMMANDS.build}`
+  const build = buildLabel('')
   const resume = `(ou reprendre ${STEP_COMMANDS.build} si elle n’est pas finie)`
+  // In TDD, the slice (not the review of the whole work item) needs the overfit-checker pass before its review.
+  const overfitMissing = reviewTraceRefusal(workItem, phase === 'implementing') !== null
   if (isReviewExempt(workItem)) {
     return implemented
       ? action(`Implémentation commitée : clôturer : ${STEP_COMMANDS.close} ${resume}`, STEP_COMMANDS.close)
@@ -135,12 +143,20 @@ function phaseStep(workItem, review = 'none', implemented = false) {
     return action(`Revue à jour : clôturer (bilan, verdict) : ${STEP_COMMANDS.close}`, STEP_COMMANDS.close)
   }
   if (review === 'stale') {
+    if (overfitMissing) {
+      return action(`Le code ou la spec a changé depuis la revue : faire vérifier l’implémentation par overfit-checker (${STEP_COMMANDS.build}), puis refaire relire : ${STEP_COMMANDS.review}`, STEP_COMMANDS.build)
+    }
     return action(`Le code ou la spec a changé depuis la revue : refaire relire : ${STEP_COMMANDS.review}`, STEP_COMMANDS.review)
+  }
+  if (implemented && overfitMissing) {
+    return action(`Implémentation commitée : faire vérifier par overfit-checker (${STEP_COMMANDS.build}), puis faire relire : ${STEP_COMMANDS.review}`, STEP_COMMANDS.build)
   }
   if (implemented) {
     return action(`Implémentation commitée : faire relire : ${STEP_COMMANDS.review} ${resume}`, STEP_COMMANDS.review)
   }
-  return action(`${build} ; ensuite faire relire : ${STEP_COMMANDS.review}`, STEP_COMMANDS.build)
+  // In the implementing phase, the overfit-checker pass is named before the commit.
+  const reviewBuild = phase === 'implementing' && overfitMissing ? buildLabel(', faire vérifier par overfit-checker') : build
+  return action(`${reviewBuild} ; ensuite faire relire : ${STEP_COMMANDS.review}`, STEP_COMMANDS.build)
 }
 
 // Next step when the companion repository of the project is unusable (see decideRoots).

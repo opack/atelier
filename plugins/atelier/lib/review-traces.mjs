@@ -26,11 +26,22 @@ export function parseReviewedAdrs(value) {
 // The traces of a spec header, as `atelier status --json` shows them.
 export function reviewTraces(data) {
   return {
-    spec: data.spec_reviewed_at || null,
-    tests: data.tests_reviewed_at || null,
-    overfit: data.overfit_checked_at || null,
+    spec: traceValue(data, 'spec-critic'),
+    tests: traceValue(data, 'test-reviewer'),
+    overfit: traceValue(data, 'overfit-checker'),
     adrs: parseReviewedAdrs(data.adrs_reviewed),
   }
+}
+
+// The recorded value of `reviewer`'s trace, or null when absent or blank.
+function traceValue(data, reviewer) {
+  return hasTrace(data, reviewer) ? data[REVIEWER_FIELDS[reviewer]] : null
+}
+
+// Whether the header holds the trace of `reviewer`'s pass: the single predicate of « trace present »
+// (a blank value counts as absent). Whatever the type and the date of the trace: only its presence counts.
+export function hasTrace(data, reviewer) {
+  return Boolean(String(data[REVIEWER_FIELDS[reviewer]] ?? '').trim())
 }
 
 // Why `atelier record-review <reviewer> [--adr NNNN]` cannot record now, or null. `adrExists`: the
@@ -69,7 +80,7 @@ export function recordReviewValues(data, reviewer, { adr = null, date }) {
 // Why a draft cannot be signed for want of the `spec-critic` trace (`spec_reviewed_at`), or null.
 // Whatever the type and the date of the trace: only its presence counts.
 export function signTraceRefusal(workItem) {
-  if (String(workItem.spec.data.spec_reviewed_at ?? '').trim()) return null
+  if (hasTrace(workItem.spec.data, 'spec-critic')) return null
   return `Signature refusée : la spec de ${workItem.id} n’a pas été relue par spec-critic (aucune trace ${REVIEWER_FIELDS['spec-critic']} dans l’en-tête). Fais relire la spec par spec-critic avec /atelier:sign, qui signe après la relecture.`
 }
 
@@ -83,12 +94,12 @@ export function adrTraceRefusal(workItem, number) {
 
 // Header values erasing the traces of the tests and of the overfitting check: they belong to one
 // slice, the trace of the spec stays.
-export const ERASED_TEST_TRACES = { tests_reviewed_at: '', overfit_checked_at: '' }
+export const ERASED_TEST_TRACES = { [REVIEWER_FIELDS['test-reviewer']]: '', [REVIEWER_FIELDS['overfit-checker']]: '' }
 
 // Why the tests cannot be frozen for want of the `test-reviewer` trace (`tests_reviewed_at`), or null.
 // Whatever the supervision level or a bypass: only the presence of the trace counts.
 export function freezeTraceRefusal(workItem) {
-  if (String(workItem.spec.data.tests_reviewed_at ?? '').trim()) return null
+  if (hasTrace(workItem.spec.data, 'test-reviewer')) return null
   return `les tests de ${workItem.id} n’ont pas été relus par test-reviewer (aucune trace ${REVIEWER_FIELDS['test-reviewer']} dans l’en-tête). Fais relire les tests par test-reviewer avec /atelier:write-tests, qui fige après la relecture.`
 }
 
@@ -100,7 +111,7 @@ export function reviewTraceRefusal(workItem, testDriven) {
   if (!testDriven) return null
   const { slice } = sliceState(workItem)
   if (slice === WORK_ITEM_REVIEW) return null
-  if (String(workItem.spec.data.overfit_checked_at ?? '').trim()) return null
+  if (hasTrace(workItem.spec.data, 'overfit-checker')) return null
   const target = slice === null ? workItem.id : `la tranche ${slice} de ${workItem.id}`
   return `l’implémentation de ${target} n’a pas été vérifiée par overfit-checker (aucune trace ${REVIEWER_FIELDS['overfit-checker']} dans l’en-tête). Fais-la vérifier par overfit-checker avec /atelier:build, qui enregistre la vérification.`
 }
