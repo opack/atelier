@@ -97,7 +97,10 @@ export function insideTree(root, path, ignoreCase = false) {
 // Which root holds a file: { root: 'code' | 'atelier', relativePath } (forward slashes), or null outside
 // both. `roots` = { codeRoot, atelierRoot }; the paths are absolute and canonical (links resolved).
 export function locateFile({ codeRoot, atelierRoot }, filePath, ignoreCase = false) {
-  for (const [root, base] of [['code', codeRoot], ['atelier', atelierRoot]]) {
+  // A companion inside the project's tree is tested first: its files are atelier documents, not code (FEAT-111).
+  const nested = typeof codeRoot === 'string' && typeof atelierRoot === 'string' && insideTree(codeRoot, atelierRoot, ignoreCase)
+  const order = nested ? [['atelier', atelierRoot], ['code', codeRoot]] : [['code', codeRoot], ['atelier', atelierRoot]]
+  for (const [root, base] of order) {
     if (typeof base === 'string' && isWithin(base, filePath, ignoreCase)) {
       const rest = filePath.slice(base.length).replace(/^[\\/]+/, '')
       return { root, relativePath: rest.split(sep).join('/') }

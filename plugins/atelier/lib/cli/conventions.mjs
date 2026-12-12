@@ -72,13 +72,13 @@ function acceptedIds(projectRoot, config, workItem) {
 // Commits of the work item, oldest first, as [{ hash, subject }]: first parent from the base, merges
 // left out, nothing reachable from the base or from the default branch, and starting from the commit
 // that added the spec when it is in that range.
-function workItemCommits(projectRoot, workItem, baseRef, integration) {
+function workItemCommits(projectRoot, config, workItem, baseRef, integration) {
   const from = git(projectRoot, ['merge-base', baseRef, 'HEAD'])
   const range = [`${from}..HEAD`, ...refsToExclude(projectRoot, from, integrationRefsOf(integration)).map((ref) => `^${ref}`)]
   const log = git(projectRoot, ['log', '--first-parent', '--no-merges', '--reverse', '--format=%H%x00%h%x00%s', ...range])
   const commits = log ? log.split('\n').map((line) => { const [hash, short, subject] = line.split('\0'); return { hash, short, subject } }) : []
-  const specPath = toProjectRelativePath(projectRoot, join(workItem.directory, FIXED_NAMES.spec))
-  // In companion mode the spec lies outside the project repository: the range stays that of the merge-base.
+  const specPath = config.mode === 'companion' ? null : toProjectRelativePath(projectRoot, join(workItem.directory, FIXED_NAMES.spec))
+  // In companion mode the spec lives in the companion repository (even one placed inside the project's tree): the range stays that of the merge-base.
   if (specPath === null) return commits
   const added = git(projectRoot, ['log', '--diff-filter=A', '--format=%H', `${from}..HEAD`, '--', specPath]).split('\n').filter(Boolean).pop()
   const start = commits.findIndex((commit) => commit.hash === added)
@@ -105,7 +105,7 @@ export function commandCheckCommits() {
   }
   if (!baseRef) fail(`Branche par défaut inconnue (ni ${BASE_REF_CANDIDATE_NAMES.join(', ni ')}) : les commits du chantier ne peuvent pas être lus.`)
   const ids = acceptedIds(projectRoot, config, workItem)
-  const wrong = workItemCommits(projectRoot, workItem, baseRef, integration).filter((commit) => !subjectConforms(template, commit.subject, ids) && !closesFollowUp(template, commit.subject))
+  const wrong = workItemCommits(projectRoot, config, workItem, baseRef, integration).filter((commit) => !subjectConforms(template, commit.subject, ids) && !closesFollowUp(template, commit.subject))
   if (!wrong.length) return
   console.error(`Commits qui ne suivent pas commitFormat :\n${wrong.map((commit) => `- ${commit.short} ${commit.subject}`).join('\n')}\nFormat attendu : ${template}`)
   process.exit(2)

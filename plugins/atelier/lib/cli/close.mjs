@@ -50,7 +50,7 @@ function spikeDeliveryOf(projectRoot, config, workItem, index) {
     .map((header) => header.id)
   return {
     delivery: { currentBranch: branch, declaredBranch, otherDeclaring, ...netDiffOf(projectRoot, config, workItem, index) },
-    paths: { workItemDirectory: toProjectRelativePath(projectRoot, workItem.directory), adrDir: config.adrDir, config },
+    paths: { workItemDirectory: config.mode === 'companion' ? null : toProjectRelativePath(projectRoot, workItem.directory), adrDir: config.adrDir, config },
   }
 }
 

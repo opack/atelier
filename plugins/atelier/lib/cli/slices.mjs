@@ -59,7 +59,7 @@ export function sliceDeliveredFiles(projectRoot, config, workItem, sliceBase, te
   const baseRef = sliceBase ? null : baseRefOf(projectRoot, integration)
   const base = sliceBase ?? (baseRef ? git(projectRoot, ['merge-base', baseRef, 'HEAD']) : null)
   if (!base) return null
-  const workItemFolder = toProjectRelativePath(projectRoot, workItem.directory)
+  const workItemFolder = config.mode === 'companion' ? null : toProjectRelativePath(projectRoot, workItem.directory)
   const files = codeFilesSince(projectRoot, base, null, integrationRefsOf(integration))
   return deliveredFiles(files, { workItemFolder, testDriven, config })
 }
