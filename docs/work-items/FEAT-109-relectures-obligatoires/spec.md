@@ -10,7 +10,7 @@ created_at: 2026-12-09
 signed_by: Opack
 signed_at: 2026-12-10
 slice_tdd: yes
-tests_commit: 
+tests_commit: 418fe89
 slice: 9
 slice_base: 91116ec5460f9ae8371b0c7e26b35558813df6cd
 tests_reviewed_at: 2026-12-12
@@ -138,3 +138,4 @@ Questions si manquant : qui peut lire / écrire quoi, et où l'autorisation est-
 - 2026-12-10 : tests rouverts (gel quitté : ada1d62) : test AC-22 « précède ou n'en descend pas » cassé dans sa mise en place : git switch refusé par review.md non commité ; création de la branche side déplacée avant l'écriture de review.md
 - 2026-12-11 : tests regelés : a41f4c7
 - 2026-12-12 : tests rouverts (gel quitté : 9bf0b12) : OD12, OD15, OD17 (overfit tranche 9) : cas CASES de la revue obsolète sans trace, trace faite d'espaces dans reviewTraces, libellé de build TDD qui nomme overfit-checker
+- 2026-12-12 : tests regelés : 418fe89
