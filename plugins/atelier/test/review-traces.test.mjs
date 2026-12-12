@@ -6,6 +6,7 @@ import { atelierOk, atelierRun, git, implementedSlice, makeRepository, makeSlice
 import { adrRepository, adrRoot, adrText, today } from './helpers-adr.mjs'
 import { adrTraceRefusal, freezeTraceRefusal, reviewTraceRefusal, signTraceRefusal } from '../lib/review-traces.mjs'
 import { planOf, slicedWorkItem, threeSlices } from './helpers.mjs'
+import { reviewTraces } from '../lib/review-traces.mjs'
 
 // `atelier record-review <spec-critic|test-reviewer|overfit-checker> [--adr NNNN]` (FEAT-109): writes
 // in the spec header the trace of a reviewer's pass for the current step, and `reviewTraces` in
@@ -188,5 +189,15 @@ describe('refus pour trace manquante (fonctions pures)', () => {
       assert.match(refusal ?? '', /spec-critic/, JSON.stringify(data))
       assert.match(refusal ?? '', /\/atelier:adr/, JSON.stringify(data))
     }
+  })
+})
+
+describe('traces lues dans l’en-tête (fonction pure)', () => {
+  it('reviewTraces : une trace vide ou faite d’espaces est absente (null), comme pour les refus [FEAT-109 AC-1]', () => {
+    const traces = reviewTraces({ spec_reviewed_at: '  ', tests_reviewed_at: '', overfit_checked_at: '2026-12-10' })
+    assert.equal(traces.spec, null, 'espaces')
+    assert.equal(traces.tests, null, 'vide')
+    assert.equal(traces.overfit, '2026-12-10')
+    assert.equal(signTraceRefusal({ id: 'FEAT-30', spec: { data: { spec_reviewed_at: '  ' } } }) === null, false, 'le refus de sign lit la même absence')
   })
 })

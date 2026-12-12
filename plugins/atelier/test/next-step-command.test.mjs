@@ -50,6 +50,7 @@ const CASES = [
   ['tranche implémentée', [slicedWorkItem({ slice: '2', slice_base: base, tests_commit: 'abc1234', overfit_checked_at: '2026-12-10' }, { plan: twoSlices }), 'none', [], true], '/atelier:review'],
   ['tranche implémentée sans trace de surapprentissage', [slicedWorkItem({ slice: '2', slice_base: base, tests_commit: 'abc1234' }, { plan: twoSlices }), 'none', [], true], '/atelier:build'],
   ['tranche sans TDD', [slicedWorkItem({ slice: '2', slice_base: base }, { plan: twoSlices, type: 'REF', tdd: 'no' }), 'none', [], false], '/atelier:build'],
+  ['tranche unique, revue obsolète sans trace de surapprentissage', [slicedWorkItem({ tests_commit: 'abc1234', tests_reviewed_at: '2026-12-10' }, { plan: planOf([1]) }), 'stale'], '/atelier:build'],
   ['revue du chantier', [slicedWorkItem({ slice: 'chantier', last_slice: '2', slice_base: base, tests_commit: 'abc1234' }, { plan: twoSlices }), 'none'], '/atelier:review'],
   ['revue du chantier à jour', [slicedWorkItem({ slice: 'chantier', last_slice: '2', slice_base: base, tests_commit: 'abc1234' }, { plan: twoSlices }), 'current'], '/atelier:close'],
   ['tests rouverts en revue du chantier', [{ ...slicedWorkItem({ slice: 'chantier', last_slice: '2', slice_base: base }, { plan: twoSlices }), facts: { refreezing: true } }, 'none'], '/atelier:write-tests'],

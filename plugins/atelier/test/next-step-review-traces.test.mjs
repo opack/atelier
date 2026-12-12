@@ -110,3 +110,27 @@ describe('prochaine étape selon la trace manquante, dans status --json', () => 
     assert.equal(statusOf(directory).nextCommand, '/atelier:build', 'trace effacée (vide)')
   })
 })
+
+describe('prochaine étape pendant l’implémentation, selon la trace de surapprentissage', () => {
+  it('tranche TDD à implémenter sans trace : le libellé nomme overfit-checker avant la revue, commande /atelier:build [FEAT-109 AC-18]', () => {
+    for (const [label, workItem] of [['tranche 2', implementing()], ['tranche unique', single()], ['tranche 2, trace vide', implementing({ overfit_checked_at: '' })]]) {
+      const action = nextAction(workItem, 'none', [], false)
+      assertNamesReviewer(action, 'overfit-checker', '/atelier:build', label)
+      assert.ok(action.step.indexOf('overfit-checker') < action.step.indexOf('/atelier:review'), `${label} : overfit-checker avant la revue\n${action.step}`)
+    }
+  })
+
+  it('avec la trace, ou hors TDD, le libellé à implémenter ne renvoie pas à overfit-checker [FEAT-109 AC-18]', () => {
+    const cases = [
+      ['tranche 2 avec trace', implementing({ overfit_checked_at: '2026-12-10' })],
+      ['tranche unique avec trace', single({ overfit_checked_at: '2026-12-10' })],
+      ['tranche « TDD : non »', slicedWorkItem({ slice: '2', slice_base: base, slice_tdd: 'no' }, { plan: twoSlices })],
+      ['chantier sans TDD', signedTec],
+    ]
+    for (const [label, workItem] of cases) {
+      const action = nextAction(workItem, 'none', [], false)
+      assert.equal(action.command, '/atelier:build', label)
+      assert.doesNotMatch(action.step, /overfit-checker/, label)
+    }
+  })
+})
