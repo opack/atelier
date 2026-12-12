@@ -76,3 +76,10 @@ Une décision qui dépasse le chantier (choix de lib, convention, architecture) 
 - Contexte : premier passage du contrôle de surapprentissage, aucun bloquant ; OD13 (correction directe) relève que `workItemCommits` (`lib/cli/conventions.mjs`), `workItemFolder` (`lib/cli/slices.mjs`) et `spikeDeliveryOf` (`lib/cli/close.mjs`) reconnaissaient encore le mode compagnon à un chemin de spec hors du projet, juste par chance pour un compagnon dans l'arbre (git ne voit pas le dossier ignoré).
 - Écarté : laisser ce résultat reposer sur un effet de bord de git, contraire au §2 de la spec et au plan.
 - Conséquence : ces trois endroits et `close-follow-up` (`lib/cli/follow-ups.mjs`, chemin complet du bilan) lisent `config.mode === 'companion'` ; `workItemCommits` reçoit `config` ; un `git log` de moins par `check-commits` en compagnon. Informations du contrôleur sans traitement : AC-5 ne teste pas un ADR accepté dans un compagnon rangé dans le projet (même branche que la spec signée).
+
+## 2026-12-12 : revue 1 de la tranche 3, traitements
+- Contexte : revue 1 de la tranche 3 (RD5 repris, RD6, RD7) ; supervision light, tranche reprise.
+- RD5 : réglé par le rangement fait à la réouverture des tests (d87a8f5), assertions identiques.
+- RD6 (correction directe, commit validé par Didier) : la règle « chemin d'un document du chantier relatif au projet, null en mode compagnon » devient la fonction pure `projectDocumentPath` (`lib/common.mjs`), testée, appelée par `conventions`, `slices`, `close` et `follow-ups` ; tests rouverts (Claude) pour l'ajouter.
+- RD7 (choix de Didier, option C) : les tests de `companion-tree-code.test.mjs` se rangent par domaine (garde, hook d'arrêt, revue et tranches, contrôles, conventions, suites) à l'écriture des tests de la tranche 4, déplacés à l'identique.
+- Écarté : garder un fichier de tests transversal (A), parce que le dépôt range ses tests par domaine ; rouvrir les tests maintenant (B), parce qu'un gel de plus pèse plus que ce rangement sans test faux.

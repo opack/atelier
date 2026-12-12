@@ -63,7 +63,7 @@ Informations : remarques du relecteur sans rien à trancher, sans identifiant ; 
 |---|---|---|
 | RD3. Un git de plus à chaque commande et hook dans un worktree lié, contre la ligne Performance de la spec | `lib/cli/companion-place.mjs:94` | corrigé (17418e9) : `bare` lu par git seulement quand `mainCopyOf` le demande ; choix de Didier |
 | RD4. Le refus d'un compagnon atteint par un lien de l'arbre vers l'extérieur n'est tracé nulle part | `decisions.md`, `lib/companion-place.mjs:29-34` | corrigé (fc88f32) : conséquence assumée écrite dans decisions.md, limite du site notée au plan pour la tranche 7 ; §6 non amendé ; choix de Didier |
-| RD5. Tests des emplacements interdits rangés par étape du chantier, sur deux fichiers, avec des utilitaires en double | `test/companion-tree.test.mjs:9-40, 146-151`, `test/companion-tree-places.test.mjs:10-12, 169` | reporté (tranche 3) : rangement par comportement à l'écriture des tests de la tranche 3, qui rouvre ces fichiers (decisions.md) ; choix de Didier |
+| RD5. Tests des emplacements interdits rangés par étape du chantier, sur deux fichiers, avec des utilitaires en double | `test/companion-tree.test.mjs:9-40, 146-151`, `test/companion-tree-places.test.mjs:10-12, 169` | corrigé (d87a8f5), reporté de la tranche 2 : rangement par comportement fait à la réouverture des tests de la tranche 3, assertions identiques ; choix de Didier |
 
 - Informations :
   - `throughLink === null` (`lib/companion-place.mjs:59`) n'est atteint que par le test pur : la CLI rend toujours un booléen.
@@ -93,3 +93,29 @@ Informations : remarques du relecteur sans rien à trancher, sans identifiant ; 
   - RD3 corrigé sans changement de comportement : le layout n'est jamais copié ni sérialisé, seul `mainCopyOf` lit `bare` ; une erreur de git donne `false` comme avant, mémoïsé ; une résolution dans un worktree lié coûte un seul git.
   - RD4 tracé (decisions.md, plan.md tranche 7) ; RD5 reporté à la tranche 3 (decisions.md, plan.md).
 - Bilan de la revue : aucun point ; tranche prête à valider.
+
+## Revue 1 : tranche 3 : 2026-12-12
+- Commit revu : 9a9dfd3
+- Base : 002e75f (slice_base)
+
+### Bloquant
+| Point | Fichier | Traitement |
+|---|---|---|
+| Aucun | | |
+
+### À discuter
+| Point | Fichier | Traitement |
+|---|---|---|
+| RD6. Règle « chemin d'un document du chantier relatif au projet, null en mode compagnon » recopiée quatre fois sans fonction pure ni test | `lib/cli/conventions.mjs:80`, `lib/cli/slices.mjs:62`, `lib/cli/close.mjs:53`, `lib/cli/follow-ups.mjs:105` | corrigé (937a8f3) : fonction pure `projectDocumentPath` (`lib/common.mjs`), test ajouté 8d5e22a (tests rouverts bfdc771, regelés 5693543) ; correction directe, commit validé par Didier |
+| RD7. `companion-tree-code.test.mjs` regroupe des tests de cinq domaines | `test/companion-tree-code.test.mjs:39-153` | reporté (tranche 4) : rangement par domaine, à l'identique, à l'écriture des tests de la tranche 4 (decisions.md, plan.md) ; choix de Didier |
+
+- Informations :
+  - RD5 (reporté de la tranche 2) réglé : cellule de la revue 1 de la tranche 2 réécrite.
+  - `close.mjs:53` : `spikeDeliveryProblems` ignorait déjà `workItemDirectory` en mode compagnon ; changement sans effet, cohérent avec les autres.
+  - Garde : l'ordre des racines ne libère pas `.atelier/**` hors du compagnon (tests positifs et négatifs) ; `notes/companion` testé partout.
+  - `companion-tree-places.test.mjs` fait 390 lignes : le prochain ajout demandera une scission.
+  - `project()` et `KEY` encore définis dans `companion-tree.test.mjs` et `companion-tree-places.test.mjs`.
+  - AC-5 sans test sur un ADR accepté dans un compagnon rangé dans le projet.
+  - `review-measures` absente du `bin/atelier` de la branche (mesure faite avec le plugin de main : `size` nul partout).
+  - ADR 0039 à accepter par `/atelier:adr` avant la clôture.
+- Bilan de la revue : aucun bloquant ; RD5 réglé, RD6 corrigé, RD7 reporté à la tranche 4 ; relance sur le diff des corrections.
