@@ -235,3 +235,18 @@ describe('EPIC plans and children: what is checked', () => {
     assert.deepEqual(lotsOfPlan(plan).problems.map((problem) => problem.code), ['duplicate-order', 'malformed-cell'])
   })
 })
+
+describe('EPIC plans and children: several codes for one work item', () => {
+  it('un chantier inconnu ou d’un autre parent, cité deux fois : les deux codes, triés par code [FEAT-89 AC-17]', () => {
+    const plan = epicPlan([row(1, 'FEAT-2, FEAT-3'), row(2, 'FEAT-3'), row(3, 'FEAT-2')])
+    const index = indexOf({
+      branches: { [BASE]: [version(epic(), plan), version(child('FEAT-2', 'EPIC-8')), version(spec('EPIC-8', 'signed'))] },
+    })
+    assert.deepEqual(problemsOf(index), [
+      { epic: 'EPIC-7', code: 'cited-twice', workItem: 'FEAT-2', orders: [1, 3] },
+      { epic: 'EPIC-7', code: 'other-parent', workItem: 'FEAT-2', orders: [1, 3], parents: ['EPIC-8'] },
+      { epic: 'EPIC-7', code: 'cited-twice', workItem: 'FEAT-3', orders: [1, 2] },
+      { epic: 'EPIC-7', code: 'unknown-work-item', workItem: 'FEAT-3', orders: [1, 2] },
+    ])
+  })
+})

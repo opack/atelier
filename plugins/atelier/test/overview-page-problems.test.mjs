@@ -203,3 +203,65 @@ describe('section « Incohérences » of the page: started work items that are n
     }
   })
 })
+
+// One inconsistency of each code of family 4 (EPIC plans and children), in the order of the contract.
+const EPIC_PLANS = [
+  { epic: 'EPIC-7', code: 'cited-twice', workItem: 'FEAT-1', orders: [1, 3] },
+  { epic: 'EPIC-7', code: 'other-parent', workItem: 'FEAT-2', orders: [1], parents: ['EPIC-8'] },
+  { epic: 'EPIC-7', code: 'unknown-work-item', workItem: 'FEAT-3', orders: [2] },
+  { epic: 'EPIC-7', code: 'not-in-plan', workItem: 'FEAT-4' },
+  { epic: 'EPIC-7', code: 'other-parent', workItem: 'FEAT-5', orders: [4], parents: [] },
+  { epic: 'EPIC-13', code: 'invalid-plan', problems: [{ code: 'duplicate-order', order: 2, workItems: ['FEAT-6'] }, { code: 'malformed-cell', order: 5, workItems: [] }] },
+]
+
+describe('section « Incohérences » of the page: EPIC plans and children', () => {
+  // The visible texts of the `<li>` of the section that show every fragment.
+  const itemsShowing = (section, ...fragments) =>
+    (section.match(/<li\b[\s\S]*?<\/li>/gi) ?? []).map(visibleText).filter((item) => fragments.every((fragment) => item.includes(fragment)))
+
+  it('une sous-section des plans d’EPIC, chaque écart avec l’EPIC, ses lots et le chantier, sans code brut [FEAT-89 AC-21, AC-17]', () => {
+    const section = sectionOf(problemsOf({ epicPlans: EPIC_PLANS }))
+    const headings3 = subheadings(section)
+    assert.equal(headings3.length, 1, headings3.join(' | '))
+    assert.match(headings3[0], /plans? d.EPIC/i)
+    const one = (...fragments) => {
+      const found = itemsShowing(section, ...fragments)
+      assert.equal(found.length, 1, `un élément attendu pour ${fragments.join(' + ')} : ${visibleText(section)}`)
+      return found[0]
+    }
+    assert.match(one('EPIC-7', 'FEAT-1'), /\b1\b.*\b3\b/)
+    assert.match(one('EPIC-7', 'FEAT-2'), /\bEPIC-8\b/)
+    assert.match(one('EPIC-7', 'FEAT-3'), /inconnu/i)
+    assert.match(one('EPIC-7', 'FEAT-4'), /absent/i)
+    assert.match(one('EPIC-7', 'FEAT-5'), /\b4\b/)
+    assert.doesNotMatch(visibleText(section), /cited-twice|other-parent|unknown-work-item|not-in-plan|invalid-plan/)
+  })
+
+  it('un plan invalide avec ses problèmes en phrases [FEAT-89 AC-21, AC-19]', () => {
+    const text = sectionText(problemsOf({ epicPlans: EPIC_PLANS }))
+    assert.match(text, /EPIC-13/)
+    assert.match(text, /plan invalide/i)
+    assertShows(text, ['FEAT-6'], 'chantier d’un lot du plan invalide')
+    assert.doesNotMatch(text, /duplicate-order|malformed-cell/)
+  })
+
+  it('des écarts de plan seuls : pas de ligne « aucune incohérence » [FEAT-89 AC-2]', () => {
+    assert.doesNotMatch(sectionText(problemsOf({ epicPlans: EPIC_PLANS })), /aucune incohérence/i)
+    assert.equal(subheadings(sectionOf(EVERY_FAMILY)).filter((heading) => /plans? d.EPIC/i.test(heading)).length, 0, 'famille vide affichée')
+  })
+})
+
+describe('section « Incohérences » of the page: marks for the script', () => {
+  it('chaque chantier commencé porte data-stale-id et sa marque data-halted-mark ; une branche introuvable n’en porte pas [FEAT-89 AC-13]', () => {
+    const section = sectionOf(problemsOf({ stale: STALE }))
+    const items = section.match(/<li\b[\s\S]*?<\/li>/gi) ?? []
+    for (const id of ['FEAT-40', 'FEAT-41']) {
+      const item = items.find((candidate) => candidate.includes(`data-stale-id="${id}"`))
+      assert.ok(item, `aucun élément data-stale-id="${id}" : ${section}`)
+      assert.match(item, /<[a-z]+\b[^>]*\bdata-halted-mark\b[^>]*>/i, `marque absente pour ${id}`)
+    }
+    const notFound = items.find((candidate) => visibleText(candidate).includes('FEAT-42'))
+    assert.ok(notFound, section)
+    assert.doesNotMatch(notFound, /data-stale-id|data-halted-mark/)
+  })
+})

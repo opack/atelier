@@ -309,3 +309,29 @@ describe('page of the overview with trapped inconsistencies', () => {
     }
   })
 })
+
+// Inconsistencies of family 4 (FEAT-89 slice 7) whose identifiers are trapped; `code` stays a code of the contract.
+const TRAPPED_EPIC_PLANS = [
+  { epic: trapped('EPIC-7'), code: 'other-parent', workItem: trapped('FEAT-2'), orders: [1], parents: [trapped('EPIC-8')] },
+  { epic: trapped('EPIC-7'), code: 'not-in-plan', workItem: trapped('FEAT-4') },
+  { epic: trapped('EPIC-13'), code: 'invalid-plan', problems: [{ code: 'duplicate-order', order: 2, workItems: [trapped('FEAT-6')] }] },
+]
+
+describe('page of the overview with trapped EPIC plans', () => {
+  it('EPIC, chantiers et parents piégés des plans d’EPIC échappés dans la section et dans le modèle embarqué, relu à l’identique, et montrés tels qu’écrits [FEAT-89 AC-21]', () => {
+    const model = { ...FULL, problems: { ...TRAPPED_PROBLEMS, epicPlans: TRAPPED_EPIC_PLANS } }
+    const html = renderOverviewPage(model)
+    assertEscaped(html, model)
+    const text = visibleText(sectionTitled(html, 'Incohérences'))
+    for (const label of ['EPIC-7', 'FEAT-2', 'EPIC-8', 'FEAT-4', 'EPIC-13', 'FEAT-6']) {
+      assert.ok(text.includes(trapped(label)), `texte « ${label} » absent ou altéré`)
+    }
+  })
+
+  it('toutes les chaînes des plans d’EPIC piégées, codes compris : rien de non échappé, modèle embarqué relu à l’identique [FEAT-89 AC-21]', () => {
+    for (const keepCodes of [true, false]) {
+      const model = { ...FULL, problems: { ...TRAPPED_PROBLEMS, epicPlans: deepTrapped(TRAPPED_EPIC_PLANS, keepCodes) } }
+      assertEscaped(renderOverviewPage(model), model)
+    }
+  })
+})
