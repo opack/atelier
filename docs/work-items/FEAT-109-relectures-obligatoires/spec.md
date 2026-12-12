@@ -10,10 +10,10 @@ created_at: 2026-12-09
 signed_by: Opack
 signed_at: 2026-12-10
 slice_tdd: yes
-tests_commit: 9bf0b12
+tests_commit: 
 slice: 9
 slice_base: 91116ec5460f9ae8371b0c7e26b35558813df6cd
-tests_reviewed_at: 2026-12-11
+tests_reviewed_at: 
 overfit_checked_at: 
 ---
 
@@ -137,3 +137,4 @@ Questions si manquant : qui peut lire / écrire quoi, et où l'autorisation est-
 - 2026-12-10 : AC-22 précisé : le contrôle ne vaut que si HEAD diffère du `reviewed_commit`, « postérieur » se définit par l'historique de HEAD, seul un hash compte, le message cite le `reviewed_commit`, et la règle vaut aussi pour la revue d'ensemble d'un EPIC ; sans cela, un amendement seul en compagnon ou un rebase bloquait `set-reviewed` pour toujours (relecture des tests de la tranche 7, D1, D2, D4, D5)
 - 2026-12-10 : tests rouverts (gel quitté : ada1d62) : test AC-22 « précède ou n'en descend pas » cassé dans sa mise en place : git switch refusé par review.md non commité ; création de la branche side déplacée avant l'écriture de review.md
 - 2026-12-11 : tests regelés : a41f4c7
+- 2026-12-12 : tests rouverts (gel quitté : 9bf0b12) : OD12, OD15, OD17 (overfit tranche 9) : cas CASES de la revue obsolète sans trace, trace faite d'espaces dans reviewTraces, libellé de build TDD qui nomme overfit-checker
