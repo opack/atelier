@@ -3,7 +3,7 @@
 // of the commits of the active work item against commitFormat). Reads the disk and git.
 
 import { join } from 'node:path'
-import { FIXED_NAMES, toProjectRelativePath } from '../common.mjs'
+import { FIXED_NAMES, projectDocumentPath } from '../common.mjs'
 import { buildBranchName, buildCommitSubject, closesFollowUp, reservesIdentifier, resolveTemplate, subjectConforms } from '../conventions.mjs'
 import { findProjectRoot, git, requireConfig } from './common.mjs'
 import { BASE_REF_CANDIDATE_NAMES, currentBranch, requireActiveWorkItem } from './identifiers.mjs'
@@ -77,7 +77,7 @@ function workItemCommits(projectRoot, config, workItem, baseRef, integration) {
   const range = [`${from}..HEAD`, ...refsToExclude(projectRoot, from, integrationRefsOf(integration)).map((ref) => `^${ref}`)]
   const log = git(projectRoot, ['log', '--first-parent', '--no-merges', '--reverse', '--format=%H%x00%h%x00%s', ...range])
   const commits = log ? log.split('\n').map((line) => { const [hash, short, subject] = line.split('\0'); return { hash, short, subject } }) : []
-  const specPath = config.mode === 'companion' ? null : toProjectRelativePath(projectRoot, join(workItem.directory, FIXED_NAMES.spec))
+  const specPath = projectDocumentPath(projectRoot, config, join(workItem.directory, FIXED_NAMES.spec))
   // In companion mode the spec lives in the companion repository (even one placed inside the project's tree): the range stays that of the merge-base.
   if (specPath === null) return commits
   const added = git(projectRoot, ['log', '--diff-filter=A', '--format=%H', `${from}..HEAD`, '--', specPath]).split('\n').filter(Boolean).pop()

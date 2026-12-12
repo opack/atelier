@@ -7,7 +7,7 @@ import { adrCloseProblems } from '../adr.mjs'
 import { closeProblems, isReviewExempt, isSpike, setStatusRefusal, spikeDeliveryProblems } from '../close.mjs'
 import { reportCloseProblems } from '../follow-ups.mjs'
 import { hasIntegrationBranch } from '../integration.mjs'
-import { atelierRootOf, toProjectRelativePath, FIXED_NAMES } from '../common.mjs'
+import { atelierRootOf, projectDocumentPath, toProjectRelativePath, FIXED_NAMES } from '../common.mjs'
 import { VOCABULARY } from '../vocabulary.mjs'
 import { childrenOf, openChildren } from '../relations.mjs'
 import { reviewCodeFiles } from '../review.mjs'
@@ -50,7 +50,7 @@ function spikeDeliveryOf(projectRoot, config, workItem, index) {
     .map((header) => header.id)
   return {
     delivery: { currentBranch: branch, declaredBranch, otherDeclaring, ...netDiffOf(projectRoot, config, workItem, index) },
-    paths: { workItemDirectory: config.mode === 'companion' ? null : toProjectRelativePath(projectRoot, workItem.directory), adrDir: config.adrDir, config },
+    paths: { workItemDirectory: projectDocumentPath(projectRoot, config, workItem.directory), adrDir: config.adrDir, config },
   }
 }
 

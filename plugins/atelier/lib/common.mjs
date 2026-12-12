@@ -201,6 +201,12 @@ export function toProjectRelativePath(projectRoot, filePath, pathApi = nodePath)
   return relativePath.split(pathApi.sep).join('/')
 }
 
+// Path of a work item document relative to the project, or null in companion mode: the documents
+// then live in the companion repository, even one placed inside the project's tree.
+export function projectDocumentPath(projectRoot, config, filePath, pathApi = nodePath) {
+  return config.mode === 'companion' ? null : toProjectRelativePath(projectRoot, filePath, pathApi)
+}
+
 // A rename or copy is followed by its original path, kept after its destination when
 // `keepSources` is true, skipped otherwise.
 function porcelainPaths(output, keepSources) {

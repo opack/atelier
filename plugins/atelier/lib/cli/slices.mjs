@@ -2,7 +2,7 @@
 
 import { readFileSync, statSync } from 'node:fs'
 import { join, resolve } from 'node:path'
-import { atelierRootOf, codeLogArguments, specStatus, toProjectRelativePath, FIXED_NAMES } from '../common.mjs'
+import { atelierRootOf, codeLogArguments, specStatus, projectDocumentPath, toProjectRelativePath, FIXED_NAMES } from '../common.mjs'
 import { isEpicHeader } from '../integration.mjs'
 import { checkPlanValues, deliveredFiles, planProblems, sliceResumed, sliceState } from '../slices.mjs'
 import { declaredSliceTdd } from '../tdd.mjs'
@@ -59,7 +59,7 @@ export function sliceDeliveredFiles(projectRoot, config, workItem, sliceBase, te
   const baseRef = sliceBase ? null : baseRefOf(projectRoot, integration)
   const base = sliceBase ?? (baseRef ? git(projectRoot, ['merge-base', baseRef, 'HEAD']) : null)
   if (!base) return null
-  const workItemFolder = config.mode === 'companion' ? null : toProjectRelativePath(projectRoot, workItem.directory)
+  const workItemFolder = projectDocumentPath(projectRoot, config, workItem.directory)
   const files = codeFilesSince(projectRoot, base, null, integrationRefsOf(integration))
   return deliveredFiles(files, { workItemFolder, testDriven, config })
 }
