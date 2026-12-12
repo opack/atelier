@@ -11,8 +11,10 @@ const RUNNABLE_COMMANDS = [STEP_COMMANDS.plan, STEP_COMMANDS.writeTests, STEP_CO
 
 // Opaque fingerprint of the facts that change when a step succeeds: canonical JSON (fixed key order),
 // base64url.
+const encodeFingerprint = (facts) => Buffer.from(JSON.stringify(facts), 'utf8').toString('base64url')
+
 export function fingerprintOf(workItem, nextCommand) {
-  const canonical = JSON.stringify({
+  return encodeFingerprint({
     id: workItem.id ?? null,
     status: workItem.status ?? null,
     plan: (workItem.files ?? []).includes(FIXED_NAMES.plan),
@@ -23,18 +25,39 @@ export function fingerprintOf(workItem, nextCommand) {
     codeCommitted: workItem.codeCommitted ?? null,
     nextCommand: nextCommand ?? null,
   })
-  return Buffer.from(canonical, 'utf8').toString('base64url')
+}
+
+const FINGERPRINT_KEYS = Object.keys(JSON.parse(Buffer.from(fingerprintOf({}, null), 'base64url').toString('utf8'))).sort()
+
+// Checks a fingerprint passed by the caller: throws on anything this module could not have produced
+// (truncated, forged, wrong shape), never a fallback.
+export function assertReadableFingerprint(after) {
+  const unreadable = () => new Error('Empreinte illisible : repasse telle quelle l’empreinte rendue par le dernier appel de atelier autopilot --json.')
+  if (typeof after !== 'string' || !/^[A-Za-z0-9_-]+$/.test(after)) throw unreadable()
+  let value
+  try {
+    value = JSON.parse(Buffer.from(after, 'base64url').toString('utf8'))
+  } catch {
+    throw unreadable()
+  }
+  if (value === null || typeof value !== 'object' || Array.isArray(value)) throw unreadable()
+  if (Object.keys(value).sort().join() !== FINGERPRINT_KEYS.join()) throw unreadable()
+  // Canonical form only: the decoder ignores trailing bits, so other strings would decode to the same JSON.
+  if (encodeFingerprint(value) !== after) throw unreadable()
 }
 
 const decision = (action, command, reason, message, fingerprint = null) => ({ action, command, reason, message, fingerprint })
 
-// What `atelier autopilot --json` returns, without `--after`. `facts`: the summary of `atelier status --json`
+// What `atelier autopilot --json [--after <fingerprint>]` returns. `facts`: the summary of `atelier status --json`
 // plus `proposedAdrs`, the names of the ADR files proposed in the `adr/` folder of the active work item.
+// `after`: the fingerprint of the previous call; a `run` whose fingerprint equals it did not move the state:
+// stop `no-progress`. An unreadable `after` throws, whatever the decision.
 // Returns { action: 'run' | 'stop', command, reason, message, fingerprint }.
 // `fingerprint` is null for the stops not-installed, companion, no-work-item and no-spec (no readable work item).
 // Order of the stops: not-installed, companion, no-work-item, no-spec, closed, epic, spike-without-tdd,
-// supervision-invalid, adr-to-accept, reserved-command.
-export function autopilotDecision(facts) {
+// supervision-invalid, adr-to-accept, no-progress (replaces a run only), reserved-command.
+export function autopilotDecision(facts, after) {
+  if (after !== undefined) assertReadableFingerprint(after)
   if (!facts.installed) {
     return decision('stop', STEP_COMMANDS.init, 'not-installed', `atelier n’est pas installé dans ce projet : lance ${STEP_COMMANDS.init}.`)
   }
@@ -71,6 +94,9 @@ export function autopilotDecision(facts) {
     return stop(command, 'adr-to-accept', `Un ADR est proposé et attend ton accord : lance ${command}.`)
   }
   if (RUNNABLE_COMMANDS.includes(nextCommand)) {
+    if (fingerprint === after) {
+      return stop(nextCommand, 'no-progress', `L’étape ${nextCommand} n’a rien changé à l’état du chantier : lance-la toi-même pour voir ce qui bloque.`)
+    }
     return decision('run', nextCommand, null, `Prochaine étape : ${nextCommand}.`, fingerprint)
   }
   if (typeof nextCommand !== 'string' || nextCommand === '') {

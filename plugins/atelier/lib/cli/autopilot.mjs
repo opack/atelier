@@ -4,7 +4,7 @@
 import { existsSync, readdirSync } from 'node:fs'
 import { join } from 'node:path'
 import { isAdrFileName } from '../adr.mjs'
-import { autopilotDecision } from '../autopilot.mjs'
+import { assertReadableFingerprint, autopilotDecision } from '../autopilot.mjs'
 import { FIXED_NAMES } from '../common.mjs'
 import { readStatus } from './next-step.mjs'
 
@@ -19,10 +19,19 @@ function proposedAdrNames(workItemDirectory) {
 }
 
 export function commandAutopilot(options) {
-  if (!options.includes('--json')) {
-    console.error('Usage : atelier autopilot --json')
+  const usage = () => {
+    console.error('Usage : atelier autopilot --json [--after <empreinte>]')
     process.exit(2)
   }
+  // Only `--json` and `--after <value>` are accepted: anything else is refused before reading the state.
+  let json = false
+  let after
+  for (let index = 0; index < options.length; index++) {
+    if (options[index] === '--json') json = true
+    else if (options[index] === '--after' && after === undefined && index + 1 < options.length) after = options[++index]
+    else usage()
+  }
+  if (!json) usage()
   const { summary, workItem } = readStatus(['--json'])
   const directory = summary.workItem?.directory
   // `tdd` of the spec header, as written (not the effective TDD of the slice).
@@ -32,5 +41,13 @@ export function commandAutopilot(options) {
     workItem: summary.workItem ? { ...summary.workItem, tdd } : null,
     proposedAdrs: directory ? proposedAdrNames(directory) : [],
   }
-  console.log(JSON.stringify(autopilotDecision(facts), null, 2))
+  if (after !== undefined) {
+    try {
+      assertReadableFingerprint(after)
+    } catch (error) {
+      console.error(error.message)
+      process.exit(2)
+    }
+  }
+  console.log(JSON.stringify(autopilotDecision(facts, after), null, 2))
 }
