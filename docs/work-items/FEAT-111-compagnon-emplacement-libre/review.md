@@ -119,3 +119,23 @@ Informations : remarques du relecteur sans rien à trancher, sans identifiant ; 
   - `review-measures` absente du `bin/atelier` de la branche (mesure faite avec le plugin de main : `size` nul partout).
   - ADR 0039 à accepter par `/atelier:adr` avant la clôture.
 - Bilan de la revue : aucun bloquant ; RD5 réglé, RD6 corrigé, RD7 reporté à la tranche 4 ; relance sur le diff des corrections.
+
+## Revue 2 : tranche 3 : 2026-12-12
+- Commit revu : e871abc
+- Base : 002e75f (slice_base), diff relu : 9a9dfd3..e871abc
+- Corrections depuis la revue 1 : bfdc771, 8d5e22a, 5693543, 937a8f3
+
+### Bloquant
+| Point | Fichier | Traitement |
+|---|---|---|
+| Aucun | | |
+
+### À discuter
+| Point | Fichier | Traitement |
+|---|---|---|
+| Aucun | | |
+
+- Informations :
+  - RD6 corrigé sans changement de comportement : même expression déplacée dans `projectDocumentPath`, plus aucun ternaire recopié dans `lib/` ; ordre réouverture, test, gel, code respecté.
+  - RD7 reporté à la tranche 4, tracé dans plan.md et decisions.md ; RD5 réglé.
+- Bilan de la revue : aucun point ; tranche prête à valider.
