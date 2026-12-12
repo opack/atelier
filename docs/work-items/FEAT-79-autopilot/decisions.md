@@ -142,17 +142,17 @@ Une entrée écrite par l'IA sans accord de l'utilisateur, à tout niveau de sup
 - Écarté : déplacer les tests par la CLI de la tranche 1 dans `autopilot-command.test.mjs`, parce qu'ils sont répartis dans tous les `describe` du fichier.
 - Conséquence : nouveau fichier du sous-domaine `--after` ; l'aide `facts()`, partagée par les deux fichiers, déplacée à l'identique dans `helpers-autopilot.mjs` ; `autopilot.test.mjs` reste sous 400 lignes.
 
-## 2026-12-11 (Claude) : l'empreinte passée à `--after` est vérifiée avant toute décision, sur son jeu exact de clés
+## 2026-12-11 : l’empreinte passée à `--after` est vérifiée avant toute décision, sur son jeu exact de clés
 - Contexte : implémentation de la tranche 2 ; les tests exigent le code 2 même quand la décision est un arrêt.
 - Écarté : ne vérifier l'empreinte que pour un `run`, parce qu'une empreinte forgée passerait sur un arrêt ; accepter tout objet JSON, parce qu'un objet étranger ou incomplet serait pris pour une empreinte.
 - Conséquence : `assertReadableFingerprint` (pur, lève une erreur) ; la CLI la convertit seule en code 2.
 
-## 2026-12-11 (Claude) : OD3, l'empreinte doit être exactement sa forme canonique
+## 2026-12-11 : OD3, l'empreinte doit être exactement sa forme canonique
 - Contexte : overfit-checker, tranche 2 ; le décodage base64url de Node ignore les bits de fin, donc une empreinte au dernier caractère altéré ou suivie d'un `A` passait le contrôle et manquait `no-progress`.
 - Écarté : comparer la chaîne sans ré-encodage, parce qu'elle ne couvre pas ces bits ignorés.
 - Conséquence : la valeur décodée est ré-encodée par la même fonction que `fingerprintOf` (`encodeFingerprint`) et doit redonner `after`. Corrigé sans test ajouté : la table des empreintes illisibles reste celle des tests figés.
 
-## 2026-12-11 (Claude) : OD4, seule la lecture de l'empreinte donne le code 2
+## 2026-12-11 : OD4, seule la lecture de l'empreinte donne le code 2
 - Contexte : overfit-checker, tranche 2 ; le `try` de la CLI englobait toute la décision, donc un bogue futur aurait été présenté comme une empreinte illisible.
 - Écarté : une classe d'erreur dédiée, plus lourde pour le même effet.
 - Conséquence : la CLI appelle `assertReadableFingerprint` seule dans le `try`, puis `autopilotDecision` hors du `try` (qui la revérifie, contrat de la fonction pure) ; commentaire de `autopilotDecision` corrigé.
