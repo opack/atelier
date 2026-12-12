@@ -12,7 +12,7 @@ signed_at: 2026-12-09
 rel_parent: EPIC-73
 rel_depends_on: FEAT-87, FEAT-108
 slice_tdd: yes
-tests_commit: 80c4bf6
+tests_commit: 
 slice: 7
 slice_base: 2c8de3af673ea998c78e50a7c6df1ee1125b8ec9
 ---
@@ -158,3 +158,4 @@ Dépôts jetables des tests de `list` et de la vue d'ensemble : branche de réf�
 - 2026-12-11 : tests rouverts (gel quitté : 56587c5) : overfit-checker de la tranche 6 : OD25 plan à colonne « Chantier » sans colonne « Ordre » (accord Didier)
 - 2026-12-11 : tests regelés : 8962342
 - 2026-12-11 : renvois à l'ADR 0025 (et à l'ADR 0001) d'AC-22 et du §3 remplacés par l'ADR 0041, qui remplace l'ADR 0025 et garde la même exception de coût par branche d'intégration (RD21 de la revue de la tranche 6). AC-22 modifié, §3 corrigé.
+- 2026-12-12 : tests rouverts (gel quitté : 80c4bf6) : OD26 base d'un EPIC à branche d'intégration selon ADR 0041 (integrationBase, integrationBranchName) ; OD27 tests de defaultBranchAmong et accord list --problems / overview ; OD28 texte de la double citation dans un même lot (choix Didier)
