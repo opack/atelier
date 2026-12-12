@@ -13,7 +13,7 @@ rel_parent: EPIC-68
 rel_depends_on: FEAT-77
 rel_origin: FEAT-74/F1
 slice_tdd: yes
-tests_commit: 
+tests_commit: 139000b
 slice: 2
 slice_base: bbb3920ffbe80ac3e436df11887580fbae17fbb8
 ---
@@ -115,3 +115,4 @@ Dépôts jetables des tests existants (`test/helpers.mjs`) : chantier signé san
 - 2026-12-11 : tests rouverts (gel quitté : 104ee00) : OD1 et OD2 (overfit-checker, tranche 1, décisions de l'utilisateur) : aide facts() qui garde workItem null ; fait tdd de la spec dans les faits de l'autopilot, cas SPIKE complétés et SPIKE en TDD sur tranche sans TDD ajouté
 - 2026-12-11 : tests regelés : 28da027
 - 2026-12-12 : tests rouverts (gel quitté : dc23197) : OD5 : atelier autopilot refuse toute option inconnue, dont --after=<empreinte>, avec l'usage et le code 2 (décision de l'utilisateur)
+- 2026-12-12 : tests regelés : 139000b
