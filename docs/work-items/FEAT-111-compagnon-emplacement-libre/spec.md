@@ -11,7 +11,7 @@ signed_by: Opack
 signed_at: 2026-12-10
 rel_parent: EPIC-14
 slice_tdd: yes
-tests_commit: d87a8f5
+tests_commit: 
 slice: 3
 slice_base: 002e75f7cb9b9371818756cdf536b08398b7d8b2
 ---
@@ -134,3 +134,4 @@ Questions si manquant : qui peut lire / écrire quoi, et où l'autorisation est-
 - 2026-12-11 : supervision passée de `full` à `light` à partir de la tranche 3, choix de Didier après la validation de la tranche 2 (ADR 0019 : le niveau figé ne change que par amendement) : relecture des tests par le relecteur de tests, corrections directes de revue et validation d'une tranche sans point en attente par l'IA ; amendements, plan, décisions et revue du chantier restent à Didier.
 - 2026-12-11 : tests rouverts (gel quitté : 002e75f7cb9b9371818756cdf536b08398b7d8b2) : RD5 de la revue de la tranche 2 (choix de Didier, decisions.md) : ranger par comportement les tests des emplacements interdits (companion-tree vers companion-tree-places, utilitaires partagés, imports fusionnés, en-têtes sans OB/OD), sans changer d'assertion
 - 2026-12-11 : tests regelés : d87a8f5
+- 2026-12-12 : tests rouverts (gel quitté : d87a8f5) (Claude) : RD6 de la revue 1 de la tranche 3 (correction directe, supervision light) : tester la règle « chemin d’un document du chantier relatif au projet, null en mode compagnon » dans une fonction pure de lib/common.mjs
