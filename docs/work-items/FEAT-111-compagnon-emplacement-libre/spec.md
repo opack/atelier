@@ -11,7 +11,7 @@ signed_by: Opack
 signed_at: 2026-12-10
 rel_parent: EPIC-14
 slice_tdd: yes
-tests_commit: c1307c2
+tests_commit: 
 slice: 5
 slice_base: 68a16efd82fa3413e89e8cfa75427be08aec6292
 ---
@@ -140,3 +140,4 @@ Questions si manquant : qui peut lire / écrire quoi, et où l'autorisation est-
 - 2026-12-13 : tests regelés : 5e5f100
 - 2026-12-13 : tests rouverts (gel quitté : 5e5f100) : RD8 de la revue 1 de la tranche 4 : setup ne doit plus exclure .claude/settings.local.json pour un compagnon dans l'arbre (choix B de Didier)
 - 2026-12-13 : tests regelés : 099a603
+- 2026-12-13 : tests rouverts (gel quitté : c1307c2) (Claude) : OD15, OD16, OD17 (contrôle de surapprentissage de la tranche 5) : exclusion globale nommée .gitignore, emplacement qui est un fichier, retour arrière de l'exclusion, refus de skeletonFolders
