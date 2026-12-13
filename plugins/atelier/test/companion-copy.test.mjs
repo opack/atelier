@@ -314,4 +314,15 @@ describe('atelier companion setup with a companion inside the project', () => {
       assert.doesNotMatch(run.output, /settings\.local\.json/, place)
     }
   })
+
+  it('sans réglages locaux, n’exclut ni n’annonce `.claude/settings.local.json` pour un compagnon de l’arbre [FEAT-111 AC-7]', () => {
+    for (const place of PLACES) {
+      const { configDir, project } = clientWithCompanionInside({ relativePath: place })
+      const run = setup(project, configDir)
+      assert.equal(run.status, 0, `${place} : ${run.output}`)
+      assert.doesNotMatch(readOrNull(excludeFileOf(project)) ?? '', /settings\.local\.json/, place)
+      assert.doesNotMatch(run.output, /settings\.local\.json/, place)
+      assert.equal(exclusionLines(project, '.atelier/').length, 1, place)
+    }
+  })
 })
