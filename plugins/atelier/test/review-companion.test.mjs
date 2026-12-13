@@ -7,6 +7,8 @@ import { parseFrontMatter } from '../lib/common.mjs'
 import { setFrontMatterValues } from '../lib/common.mjs'
 import { atelierRun, commit, commitFiles, git, headOf, makeRepository, pointTo, specData, workItemDirectoryOf, writeWorkItem } from './helpers.mjs'
 import { clientWithDecoys, companionRepository, configDirectory, hookIn, inClient, statusOf, writeRegistry } from './helpers-companion.mjs'
+import { planOf } from './helpers.mjs'
+import { commitInCompanion, onBranch, PLACES, seed } from './helpers-companion.mjs'
 
 // The review of a work item in a companion (FEAT-52, slice 6): `set-reviewed` records the commit of
 // the companion next to the reviewed commit of the project, and an amendment committed in the
@@ -181,4 +183,37 @@ describe('the commit hint of set-reviewed in a companion (RD29)', () => {
     assert.match(run.output, /atelier commit-docs/)
     assert.doesNotMatch(run.output, /FEAT-3: review/)
   })
+})
+
+describe('the files of a companion inside the project are not code', () => {
+  it('set-reviewed juge vide une tranche qui n’a livré que des fichiers du compagnon [FEAT-111 AC-6]', () => {
+    for (const place of PLACES) {
+      const { configDir, companion, project } = onBranch(place)
+      const relations = { slice: '2', slice_base: headOf(project), slice_tdd: 'no', branch: 'feature/login' }
+      seed(companion, { id: 'FEAT-1', tdd: 'no', relations, files: { 'plan.md': planOf([1, 2]) } })
+      commitInCompanion(companion)
+      const empty = inClient(project, configDir, 'set-reviewed')
+      assert.equal(empty.status, 2, `${place} : ${empty.output}`)
+      assert.match(empty.output, /tranche vide/i, place)
+      commitFiles(project, { 'src/two.js': 'export const two = 2\n' }, 'feat: two')
+      const delivered = inClient(project, configDir, 'set-reviewed')
+      assert.equal(delivered.status, 0, `${place} : ${delivered.output}`)
+    }
+  })
+
+  it('une revue reste à jour après un commit du compagnon, et close-check ne la dit pas obsolète [FEAT-111 AC-6]', () => {
+    for (const place of PLACES) {
+      const { configDir, companion, project } = onBranch(place)
+      seed(companion, { id: 'FEAT-1', tdd: 'no', relations: { branch: 'feature/login' } })
+      const reviewed = inClient(project, configDir, 'set-reviewed')
+      assert.equal(reviewed.status, 0, `${place} : ${reviewed.output}`)
+      git(companion, 'add', '-A')
+      commit(companion, 'docs(work-items): [FEAT-1] review')
+      commitInCompanion(companion)
+      assert.equal(statusOf(project, configDir).workItem.reviewState, 'current', place)
+      const close = inClient(project, configDir, 'close-check')
+      assert.doesNotMatch(close.output, /Revue obsolète|companion/, place)
+    }
+  })
+
 })

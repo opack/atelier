@@ -3,6 +3,8 @@ import { existsSync, mkdirSync, readFileSync, writeFileSync } from 'node:fs'
 import { join, resolve } from 'node:path'
 import { atelierBin, commit, pointTo, runCli, git, temporaryDirectory, writeWorkItem } from './helpers.mjs'
 import { copyOfTemplate } from './helpers-templates.mjs'
+import { appendFileSync } from 'node:fs'
+import { commitFiles, workItemDirectoryOf } from './helpers.mjs'
 
 // Utilities of the companion tests (FEAT-52): a registry kept under a temporary
 // `CLAUDE_CONFIG_DIR`, never the real one of the machine, and client repositories without atelier.
@@ -176,3 +178,34 @@ export function clientWithCompanionInside({ relativePath = '.atelier/companion',
   if (point) pointTo(project, point)
   return { configDir, companion, project }
 }
+
+// What counts as code with a companion inside the project's tree (FEAT-111): its files belong to the atelier
+// root, never to the code, and the commands that tell the companion mode treat it as a companion next to the
+// project. `notes/companion` is not hidden by the `.atelier/**` of the paths that are not code.
+
+const PLACES = ['.atelier/companion', 'notes/companion']
+
+// Writes the work item `item` in the companion and commits it there.
+function seed(companion, item) {
+  writeWorkItem(companion, item)
+  git(companion, 'add', '-A')
+  commit(companion, `docs(work-items): [${item.id}] seed`)
+}
+
+// The project on the branch `feature/login` with one commit of code, active on FEAT-1 of its companion.
+function onBranch(place, config = {}) {
+  const setup = clientWithCompanionInside({ relativePath: place, config })
+  git(setup.project, 'switch', '-q', '-c', 'feature/login')
+  commitFiles(setup.project, { 'src/one.js': 'export const one = 1\n' }, 'feat: one')
+  pointTo(setup.project, 'FEAT-1')
+  return setup
+}
+
+// Changes the decisions of FEAT-1 in the companion and commits them there.
+function commitInCompanion(companion, text = '- 2026-12-11 : décision\n') {
+  appendFileSync(join(workItemDirectoryOf(companion, 'FEAT-1'), 'decisions.md'), text)
+  git(companion, 'add', '-A')
+  commit(companion, 'docs(work-items): [FEAT-1] decisions')
+}
+
+export { PLACES, seed, onBranch, commitInCompanion }
