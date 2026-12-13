@@ -269,3 +269,18 @@ export function ignoredCompanionNotice(companionPath) {
 export function companionFolderNotice(keys) {
   return `Ce dossier est enregistré comme compagnon atelier (${keys.join(', ')}) : lance Claude dans le dossier du projet, pas ici.`
 }
+
+// The folders of the skeleton of a new companion for the parsed configuration `config` (work items and ADR folders,
+// the defaults of atelier when absent): { folders } or { problem } when a name is not a folder inside the companion.
+export function skeletonFolders(config, defaults) {
+  const folders = []
+  for (const key of ['workItemsDir', 'adrDir']) {
+    const value = config?.[key] ?? defaults[key]
+    const parts = typeof value === 'string' ? value.split(/[\\/]/) : []
+    if (parts.length === 0 || isAbsolute(value) || parts.some((part) => part === '' || part === '..' || part === '.') || parts[0].toLowerCase() === '.git') {
+      return { problem: `« ${key} » doit être un chemin relatif dans le compagnon, sans « .. » (reçu : ${JSON.stringify(value)}).` }
+    }
+    if (!folders.includes(parts.join('/'))) folders.push(parts.join('/'))
+  }
+  return { folders }
+}

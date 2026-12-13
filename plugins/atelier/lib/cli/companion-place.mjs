@@ -118,7 +118,8 @@ function ancestorAtRoot(rootCanonical, written, ignoreCase) {
 // What forbids the companion written `written` (canonical: `canonical`) for the project `repository`
 // ({ rootCanonical, rootLogical }), given its git `layout` (null: unknown); null when its place is allowed. Git
 // runs only when the folder lies in the tree and is not reached through a link; an error of git is a null fact.
-export function placementOf(repository, written, canonical, layout) {
+// `assumeIgnored`: the exclusion is about to be laid, so a folder git does not ignore yet is not refused for it.
+export function placementOf(repository, written, canonical, layout, { assumeIgnored = false } = {}) {
   const { rootCanonical, rootLogical } = repository
   const ignoreCase = ignoresCase()
   const throughLink = reachedThroughLink({ rootCanonical, base: ancestorAtRoot(rootCanonical, written, ignoreCase), written, canonical, ignoreCase })
@@ -128,7 +129,7 @@ export function placementOf(repository, written, canonical, layout) {
     companion: written,
     canonical,
     rootLogical,
-    ignored: judged ? ignoredByGit(rootCanonical, canonical) : false,
+    ignored: judged ? (assumeIgnored || ignoredByGit(rootCanonical, canonical)) : false,
     gitDirectory: layout?.commonDirectory ?? null,
     linkedWorktrees: layout?.linkedWorktrees ?? null,
     tracked: judged ? trackedByGit(rootCanonical, canonical) : false,

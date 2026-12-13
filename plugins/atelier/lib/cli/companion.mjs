@@ -4,11 +4,13 @@ import { existsSync, mkdirSync, readFileSync, writeFileSync } from 'node:fs'
 import { dirname, join, relative, resolve } from 'node:path'
 import { LOCAL_SETTINGS } from '../common.mjs'
 import { isWithin, mergeRegistry, settingsProblem, withAdditionalDirectory, withExcludeLine } from '../companion.mjs'
+import { commandCreate } from './companion-create.mjs'
+import { commandPrepare } from './companion-prepare.mjs'
 import { registrationProblem, repositoryLayout } from './companion-place.mjs'
 import { canonicalPath, comparablePath, companionInTree, ignoresCase, readRegistry, registryPath, repositoryKeys } from './companion-roots.mjs'
 import { findProjectRoot, gitOutput, resolveConfig } from './common.mjs'
 
-const USAGE = 'Usage : atelier companion register <chemin-du-compagnon> | atelier companion setup'
+const USAGE = 'Usage : atelier companion register <chemin-du-compagnon> | setup | prepare [<emplacement>] | create <emplacement>'
 
 function fail(message) {
   console.error(message)
@@ -151,7 +153,7 @@ function commandSetup() {
   console.log(written.length > 0 ? `Copie de travail configurée : ${written.join(', ')}.` : 'Copie de travail déjà configurée : rien à changer.')
 }
 
-const subcommands = { register: commandRegister, setup: commandSetup }
+const subcommands = { register: commandRegister, setup: commandSetup, prepare: commandPrepare, create: commandCreate }
 
 export function commandCompanion(rest) {
   const [name, ...subcommandArguments] = rest
