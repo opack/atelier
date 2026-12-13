@@ -152,7 +152,7 @@ Informations : remarques du relecteur sans rien à trancher, sans identifiant ; 
 ### À discuter
 | Point | Fichier | Traitement |
 |---|---|---|
-| RD8. `setup` exclut encore `.claude/settings.local.json` pour un compagnon de l'arbre, alors qu'atelier n'y écrit plus, et l'annonce même si le fichier n'existe pas | `lib/cli/companion.mjs:137` | en attente du choix de Didier (recommandé : ne plus exclure, test ajouté) |
+| RD8. `setup` exclut encore `.claude/settings.local.json` pour un compagnon de l'arbre, alors qu'atelier n'y écrit plus, et l'annonce même si le fichier n'existe pas | `lib/cli/companion.mjs:137` | corrigé (ffcf6f7) : sans fichier, ni exclusion ni annonce ; un fichier présent non suivi reste exclu (option « B réduite », choix de Didier, la B complète modifiait une assertion figée d’AC-7) ; test ajouté 099a603 (tests rouverts c50167f, regelés 1a9ba59) |
 
 - Informations :
   - RD7 (reporté de la tranche 3) réglé par abb8e03 : les 130 lignes retirées de `companion-tree-code.test.mjs` se retrouvent à l'identique dans `stop-hook`, `review-companion`, `checks`, `conventions-companion`, `follow-ups-companion` et `helpers-companion.mjs` ; cellule de la revue 1 de la tranche 3 réécrite.
@@ -163,3 +163,4 @@ Informations : remarques du relecteur sans rien à trancher, sans identifiant ; 
   - `skills/init/SKILL.md` et `site/reference/commandes.md` décrivent l'ancien `setup` : tranche 7 (AC-10, AC-11).
   - Fusion feb0663 : import de `slices.mjs` = union des deux côtés, plan d'EPIC-14 pris de main, rien de perdu.
   - Commits hors convention : 546be28, ea28d52, 76e429c, d8d6b71, couverts par l'exception RD2.
+- Bilan de la revue : aucun bloquant ; RD7 réglé, RD8 corrigé ; relance sur le diff de la correction.
