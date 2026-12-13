@@ -108,7 +108,7 @@ Ne deviennent jamais des ADR : un choix d’implémentation interne, le traiteme
 
 L’ADR s’écrit **quand la décision se prend**, en général pendant `/atelier:plan`, jamais à la clôture pour cocher une case. L’entrée de `decisions.md` qui prend la décision porte la ligne `- Portée : projet, ADR NNNN`. Le planner signale les décisions candidates ; sur votre accord, `/atelier:plan` crée l’ADR avec `atelier adr new <slug> '<titre>'`.
 
-Le numéro est le plus grand trouvé dans le dossier des ADR et dans les dossiers `adr/` des chantiers, dans l’arbre courant et dans les branches connues, plus un. Un numéro n’est jamais réutilisé et aucun trou n’est comblé. L’ADR se cite par son numéro (« ADR 0014 »), jamais par son chemin.
+Le numéro est le plus grand trouvé dans le dossier des ADR et dans les dossiers `adr/` des chantiers, dans l’arbre courant et dans les branches connues, plus un. Un numéro n’est jamais réutilisé et aucun trou n’est comblé. Les skills récupèrent le remote avant de prendre un numéro, puis commitent et poussent l’ADR seul dès sa création, avant de le rédiger : ce push réserve le numéro pour les autres chantiers. Un ADR réservé dont on ne veut plus se rejette, il ne se supprime pas. L’ADR se cite par son numéro (« ADR 0014 »), jamais par son chemin.
 
 ### Les états
 
