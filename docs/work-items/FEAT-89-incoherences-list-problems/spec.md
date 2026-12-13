@@ -12,7 +12,7 @@ signed_at: 2026-12-09
 rel_parent: EPIC-73
 rel_depends_on: FEAT-87, FEAT-108
 slice_tdd: yes
-tests_commit: 
+tests_commit: 6f83890
 slice: 7
 slice_base: 2c8de3af673ea998c78e50a7c6df1ee1125b8ec9
 ---
@@ -164,3 +164,4 @@ Dépôts jetables des tests de `list` et de la vue d'ensemble : branche de réf�
 - 2026-12-13 : tests regelés : b58af92
 - 2026-12-13 : tests rouverts (gel quitté : b58af92) : revue 1 de la tranche 7 : RD26 (test de refs divergées où la distante porte un écart) et RD28 (texte « lot sans ordre »)
 - 2026-12-13 : §3 corrigé : le second appel git hors compagnon est `git remote` (branche de référence désignée parmi les refs déjà lues), et le choix de la branche d'intégration d'un EPIC peut ajouter les appels qu'admet l'ADR 0041 (RD27 de la revue 1 de la tranche 7). Aucun critère modifié.
+- 2026-12-13 : tests regelés : 6f83890
