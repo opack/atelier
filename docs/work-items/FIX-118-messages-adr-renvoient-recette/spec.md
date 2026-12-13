@@ -2,7 +2,7 @@
 id: FIX-118
 type: FIX
 title: Faire renvoyer les messages ADR de la CLI à la recette de création
-status: signed
+status: done
 tdd: yes
 supervision: light   # full | light | minimal : vide = défaut du projet (full), fixé à la signature
 branch: fix/FIX-118-messages-adr-renvoient-recette
@@ -14,6 +14,7 @@ signed_at: 2026-12-13
 tests_commit: 320903a
 slice: 1
 reviewed_commit: a248d2602e51c7b91f4674e8c1695b09fead21ce
+done_at: 2026-12-13
 ---
 
 # FIX-118 Faire renvoyer les messages ADR de la CLI à la recette de création
