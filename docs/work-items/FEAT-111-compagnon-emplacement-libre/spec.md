@@ -11,7 +11,7 @@ signed_by: Opack
 signed_at: 2026-12-10
 rel_parent: EPIC-14
 slice_tdd: yes
-tests_commit: 5e5f100
+tests_commit: 
 slice: 4
 slice_base: ad859b4324a02ffdd8404899df5f703253503e03
 ---
@@ -138,3 +138,4 @@ Questions si manquant : qui peut lire / écrire quoi, et où l'autorisation est-
 - 2026-12-12 : tests regelés : 8d5e22a
 - 2026-12-13 : tests rouverts (gel quitté : 6de325a) (Claude) : OD14 : avec un compagnon de l'arbre et des réglages locaux versionnés, setup ne doit pas ajouter .claude/settings.local.json à info/exclude ni annoncer « exclu de git » pour ce fichier (test ajouté, contrôle de surapprentissage de la tranche 4)
 - 2026-12-13 : tests regelés : 5e5f100
+- 2026-12-13 : tests rouverts (gel quitté : 5e5f100) : RD8 de la revue 1 de la tranche 4 : setup ne doit plus exclure .claude/settings.local.json pour un compagnon dans l'arbre (choix B de Didier)
