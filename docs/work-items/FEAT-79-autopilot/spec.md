@@ -13,7 +13,7 @@ rel_parent: EPIC-68
 rel_depends_on: FEAT-77
 rel_origin: FEAT-74/F1
 slice_tdd: yes
-tests_commit: 
+tests_commit: bce6057
 slice: 5
 slice_base: ecc19d4eaa38573b382814a571d20c4cf1a859dc
 ---
