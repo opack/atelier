@@ -1,7 +1,7 @@
 // Write guard: which writes to the spec and the code the process allows at each phase.
 // Pure functions: no access to the disk, git or the environment.
 
-import { isProtectedAdrPath } from './adr.mjs'
+import { ADR_CREATION_RECIPE, isProtectedAdrPath } from './adr.mjs'
 import { isAbsolute, normalize } from 'node:path'
 import { matchesAny, nonCodePaths, specStatus, FIXED_NAMES } from './common.mjs'
 import { configFile } from './companion.mjs'
@@ -134,7 +134,7 @@ export function decideWrite(context) {
   if ((!companionMode || inCompanion) && isProtectedAdrPath(relativePath, config)) {
     return {
       allowed: false,
-      reason: `atelier : « ${relativePath} » est un ${VOCABULARY.adr.term} figé (accepté, remplacé ou rejeté) ; il ne s’écrit que par /atelier:${FIXED_NAMES.adr} (accepter, remplacer, rejeter). Pour le faire évoluer, crée un nouvel ${VOCABULARY.adr.term} (atelier ${FIXED_NAMES.adr} new <slug> <titre>) ; l’utilisateur l’accepte par /atelier:${FIXED_NAMES.adr}. Si l’${VOCABULARY.adr.term} visé est accepté (à la racine de ${config.adrDir}/), le nouveau le remplace avec « ${VOCABULARY.adr.fields.supersedes} : NNNN » ; s’il est rejeté ou déjà remplacé, le nouveau n’a pas de « ${VOCABULARY.adr.fields.supersedes} ».`,
+      reason: `atelier : « ${relativePath} » est un ${VOCABULARY.adr.term} figé (accepté, remplacé ou rejeté) ; il ne s’écrit que par /atelier:${FIXED_NAMES.adr} (accepter, remplacer, rejeter). Pour le faire évoluer, crée un nouvel ${VOCABULARY.adr.term} (selon la ${ADR_CREATION_RECIPE}) ; l’utilisateur l’accepte par /atelier:${FIXED_NAMES.adr}. Si l’${VOCABULARY.adr.term} visé est accepté (à la racine de ${config.adrDir}/), le nouveau le remplace avec « ${VOCABULARY.adr.fields.supersedes} : NNNN » ; s’il est rejeté ou déjà remplacé, le nouveau n’a pas de « ${VOCABULARY.adr.fields.supersedes} ».`,
     }
   }
   if ((!companionMode || inCompanion) && matches([`${config.workItemsDir}/**`]) && matches([FIXED_NAMES.spec])) {
