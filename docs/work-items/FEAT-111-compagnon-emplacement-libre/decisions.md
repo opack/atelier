@@ -91,3 +91,14 @@ Une décision qui dépasse le chantier (choix de lib, convention, architecture) 
 - Décision 2 : un test interdit le rappel de `/add-dir` au démarrage pour un compagnon de l'arbre avec des réglages versionnés, même avant l'exclusion de `.atelier/`.
 - Décision 3 : le texte de sortie de `setup` n'est contraint que par l'absence de « ajouté aux dossiers additionnels ». Écarté : interdire tout mention du compagnon ou des dossiers additionnels, que la spec ne demande pas.
 - Les tests d'AC-8 passent dès l'écriture : dans un worktree lié, le comportement est inchangé (spec §2).
+
+## 2026-12-13 : tranche 4, compagnon de l'arbre dans la configuration de la copie
+- Contexte : implémentation de la tranche 4 (implementer) ; `companionInTree(roots)` (`lib/cli/companion-roots.mjs`) compare les racines canoniques par `insideTree` avec la casse de la plateforme, et passe un booléen `nested` aux fonctions pures `copyState` et `copyNotice` ; `setup` (`lib/cli/companion.mjs`) ne lit, ne valide ni n'écrit `settings.local.json` pour un compagnon de l'arbre : il pose seulement l'exclusion de `.atelier/` et, si le fichier n'est pas versionné, celle des réglages locaux.
+- Écarté : recalculer `insideTree` dans le module pur, parce qu'il faut les chemins canoniques, lus sur le disque ; valider quand même `settings.local.json` pour un compagnon de l'arbre, parce qu'atelier n'y écrit plus et qu'un JSON invalide n'y bloque rien.
+- Conséquence : un compagnon de l'arbre non exclu fait toujours demander `/atelier:init` au démarrage, réglages versionnés compris, jamais `/add-dir` (décision 2 des tests). Un worktree lié (AC-8) a son compagnon hors de son arbre et garde le chemin d'avant. Le plan nomme le paramètre `inTree`, le code `nested` : sans conséquence.
+
+## 2026-12-13 : tranche 4, point du contrôle de surapprentissage
+- Contexte : premier passage, aucun bloquant, une correction directe (OD14) ; le relecteur de tests a soumis une décision sur le test ajouté, Didier a choisi l'option A.
+- OD14 : avec un compagnon de l'arbre et des réglages locaux versionnés, `setup` ajoutait `.claude/settings.local.json` à `info/exclude` (git `check-ignore` sort en 1 sur un fichier suivi) et annonçait « exclu de git ». Tests rouverts (Claude) bddfbad, test ajouté 5e5f100 (aucune mention de `settings.local.json` dans `info/exclude` ni dans la sortie, option A), gel 52606e5 ; l'exclusion n'est posée que pour un fichier non versionné. Commentaire de `copyNotice` corrigé (information du contrôleur).
+- Écarté : option B, figer le test sur la seule forme actuelle de la ligne et du message.
+- Informations sans traitement : `skills/init/SKILL.md` décrit encore `setup` comme refusant des réglages versionnés et ajoutant toujours le compagnon aux dossiers additionnels : à reprendre en tranche 7 (AC-10).
