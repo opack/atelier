@@ -100,3 +100,21 @@ Une décision qui s'impose aux chantiers suivants (portée projet) devient un AD
   - OD24 (règle d'ordre d'un lot recopiée dans `lotsOfPlan` et `epicPlanProblems`) : corrigé, une constante `LOT_ORDER` partagée.
   - OD25 (plan à colonne « Chantier » sans colonne « Ordre » jamais vérifié, alors que la spec veut un lot sans ordre signalé « plan invalide ») : corrigé avec test (tests rouverts b0e6d2d, ajout 8962342, regel 4e7b6ad) : chaque lot sort en `invalid-order`, ordre null ; sans aucune ligne, `empty-table`.
 - Informations de l'overfit-checker, sans traitement : la signature de `projectIndex` ignore `facts.lots` (à savoir si la tranche 7 projette l'index) ; la garantie « jamais le plan de la branche que nomme `branch:` » se teste en tranche 7, avec le choix de `planRefOf` par la CLI.
+
+## 2026-12-13 : tranche 7, plan d'EPIC dans la commande et la page
+- Contexte : câblage de la famille 4 dans `problemsSection`, `list --problems` (JSON, texte), `overview` et la page ; `epicPlans` typé (`EpicPlanProblem`, `EpicPlanLotProblem`, RD20).
+- Overfit-checker, choix de Didier (2026-12-12 et 2026-12-13), selon la recommandation :
+  - OD26 (le plan d'un EPIC à branche d'intégration prenait toujours la ref locale, un remote quelconque, le nom de `branch:`, et retombait sur la branche de référence) : corrigé avec tests (rouverts d539cc3, 9ac960c, regel 98d6c02). La base vient de `integrationBase` (ADR 0041), exportée de `lib/cli/ready.mjs` avec un résolveur à cache (`integrationResolver`) qu'`overview` partage avec « Prêts et bloqués ». Le nom est `integrationBranchName(dossier)`. Une base indisponible laisse l'EPIC non vérifié, jamais lu dans la branche de référence.
+  - OD27 (la règle du remote, ADR 0028, réécrite par `defaultBranchAmong` sur les refs déjà lues pour tenir l'AC-22, sans test) : tests ajoutés, purs et d'accord `list --problems` ↔ `overview` (sans remote, origin sans HEAD, upstream avec HEAD, deux remotes). Écarté : passer par `referenceBranchRef`, qui coûte 3 appels git, au-delà de +2.
+  - OD28, OD29, OD30 (textes de la double citation et des lots) : corrigés avec tests (rouverts b2e0028, b58af92, regel 966850f). Ordres dédoublonnés, « le lot 2 » / « les lots 1, 3 », « cité deux fois » ou « cité N fois dans le lot n ». Le JSON est inchangé.
+  - OD31 (commentaire faux d'`integrationResolver`) : corrigé.
+  - OD32 (l'option de branche d'intégration jugée sur la version montrée, alors que « Prêts et bloqués » la juge par `headerOf`) : corrigé avec test, une seule base par EPIC sur la page.
+  - OD33 (branche de référence inconnue : toute la famille 4 se taisait et `list --problems` affichait « aucune incohérence ») : corrigé avec tests. Avertissement `no-reference-branch` dans `warnings`, seulement si au moins un EPIC pas clos, sans branche d'intégration, dont la version montrée a un tableau de lots, est sauté. Cela revient en partie sur le choix du 2026-12-11 (base introuvable sans rien signaler) : un EPIC dont seule la branche d'intégration est indisponible reste silencieux.
+  - OD34 (un EPIC imbriqué sans branche d'intégration sous un EPIC qui en a une lit son plan dans la référence, alors que ses enfants fusionnent dans la branche de l'ancêtre) : reporté, suite au bilan. Ce cas n'existe pas dans ce dépôt, et le traiter demande d'amender la spec.
+
+## 2026-12-13 : tranche 7, choix d’implémentation (validés par Didier)
+- Plans lus dans l'index existant (`facts.lots` de chaque version d'EPIC, même `cat-file --batch`) : aucun appel git pour les plans.
+- Branche de référence de `list --problems` déduite des refs déjà lues (`symrefs` rendus par `readWorkItemIndex`) : le seul appel en plus est `git remote` (en cache). `overview` réutilise la référence et le résolveur d'intégration de `readyOfIndex`. L'AC-22 est au plafond (+2 : `worktree list`, `git remote`).
+- Remotes lus à la demande par le résolveur d'intégration : aucun appel sans EPIC à branche d'intégration.
+- `integrationBase` reste dans `lib/cli/ready.mjs`, exportée (aucun cycle). Écarté : un module commun, inutile.
+- Textes de la famille 4 dans `lib/problems-epic-plans.mjs` (`EPIC_PLAN_TEXTS`, `formatEpicPlanProblem`), partagés par la CLI et la page. Avertissement `no-reference-branch` après ceux de la configuration.
