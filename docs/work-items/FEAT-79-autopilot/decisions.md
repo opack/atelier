@@ -166,3 +166,34 @@ Une entrée écrite par l'IA sans accord de l'utilisateur, à tout niveau de sup
 - Contexte : revue 1 de la tranche 2 ; une altération au milieu de l'empreinte donne souvent un JSON valide aux bonnes clés, lu comme un autre état (`run` au lieu de `no-progress`).
 - Écarté : contrôler le type des valeurs (ne détecte qu'une partie des altérations) ; une somme de contrôle (change un surcoût d'une étape en arrêt de l'autopilot).
 - Conséquence : la limite est écrite dans le commentaire d'`assertReadableFingerprint` ; une recopie fautive coûte au pire une étape relancée, comme une empreinte perdue.
+
+## 2026-12-13 : la règle d'EPIC-55 sur les preuves ponctuelles rédigée dans `test-writer`
+- Contexte : implémentation de la tranche 3 ; la règle n'est énoncée dans aucune skill ni aucun agent, ni sur la branche ni sur `main` (seules deux phrases sur le retrait d'une preuve) ; l'overfit-checker la juge fidèle à EPIC-55 §4 et AC-4.
+- Écarté : renvoyer à une règle de skill qui n'existe pas ; laisser `test-writer` sans règle.
+- Conséquence : `agents/test-writer.md` porte la règle ; une preuve ponctuelle n'est écrite que si le plan la nomme, sinon elle est rendue comme décision. Le manque d'EPIC-55 AC-6 dans `write-tests`, `build` et `implementer` reste antérieur à ce chantier.
+
+## 2026-12-13 : OB1, `test-writer` exécute une modification de test figé décidée par l'utilisateur
+- Contexte : overfit-checker, tranche 3 ; `test-writer` s'interdisait toute modification d'un test figé et la skill ne les touche plus : une réouverture qui change une assertion (après amendement) ou le retrait d'une preuve ponctuelle tournait en boucle, ou la session principale réécrivait le test elle-même.
+- Écarté : amender AC-10 (lu comme « jamais de sa propre initiative ») ; une exception réduite aux seules décisions nommées, qui ferait passer chaque retrait de preuve par une décision ; ne rien faire.
+- Conséquence : exception bornée. L'agent modifie ou retire un test figé seulement quand un point à traiter du brief porte la décision de l'utilisateur sur ce test (avec son identifiant), ou pour retirer une preuve ponctuelle nommée au plan, lors d'une réouverture qui en donne la raison ; la skill transmet la décision comme point à traiter.
+
+## 2026-12-13 : OD6 et OD7, toute correction de tests passe par un `test-writer` neuf
+- Contexte : overfit-checker, tranche 3 ; en `full`, la skill corrigeait encore elle-même après la relecture, et deux consignes se contredisaient (« lancé une seule fois » contre « relancé neuf »).
+- Conséquence : corrections directes. Les retours de relecture en `full` et le choix de l'utilisateur sur une décision rendue passent par un `test-writer` neuf, en points à traiter ; le choix est consigné dans `decisions.md` s'il change quelque chose ; l'agent est lancé neuf à chaque passage.
+
+## 2026-12-13 : OD8, `test-writer` seule source des règles d'écriture des tests
+- Contexte : overfit-checker, tranche 3 ; les règles des étapes 1 et 2 étaient en double dans la skill et dans l'agent, et la copie de l'agent avait déjà perdu quatre détails.
+- Écarté : garder les deux copies et les réaligner (deux textes à tenir synchrones) ; ne rien faire (la dérive grandit).
+- Conséquence : les règles vivent dans `agents/test-writer.md` (avec la phrase d'EPIC-55 sur la moitié négative d'un test) ; la skill ne garde que ce qu'elle vérifie au retour de l'agent, et ce qu'un test y exige.
+
+## 2026-12-13 : OD9, question ouverte sur la raison d'une réouverture, reportée à la tranche 4
+- Contexte : overfit-checker, tranche 3 ; `write-tests` demande la raison d'une réouverture sans options ni recommandation (AC-13). Le défaut est antérieur au chantier.
+- Écarté : corriger dans la tranche 3 ; l'accepter comme exception.
+- Conséquence : traité à la tranche 4, qui retouche `write-tests` pour AC-13 : on y proposera une raison tirée du contexte en recommandation, avec l'option « ne pas rouvrir ».
+
+## 2026-12-13 : OD10 à OD12, suites de la correction d'OB1 et d'OD8
+- Contexte : overfit-checker, relance sur la tranche 3.
+- OD10 : une décision de l'utilisateur sans identifiant (argument, conversation, retour de relecture en `full`) n'autorisait pas `test-writer`, et rien ne la distinguait d'une correction directe du relecteur. Corrigé : elle passe en point à traiter marqué « décision de l'utilisateur », avec l'identifiant de la décision rendue ou un identifiant attribué par la skill (`U1`…), qui cite le test et l'option choisie ; seul un point ainsi marqué, ou le retrait d'une preuve ponctuelle, autorise l'agent.
+- OD11 : un renvoi vers « Scission » à l'étape 1, cassé par OD8, renvoie désormais à `agents/test-writer.md`.
+- OD12 : le contrôle au retour avait perdu ses exceptions (caractérisation d'un REF, comportement déjà en place) : elles sont rétablies. Les deux détails perdus par OD8 (étiquette d'un REF, critère TEC vérifié hors test) sont rendus à `test-writer`.
+- Un retour du relecteur (`OD…`) ne porte jamais le marqueur « décision de l'utilisateur », même s'il propose de modifier un test figé : c'est écrit dans la skill et dans l'agent. La règle générale de la preuve ponctuelle garde « le plan (ou la spec, sans plan) », plus précise que la forme alignée ailleurs.
