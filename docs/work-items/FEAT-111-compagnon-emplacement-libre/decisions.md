@@ -114,3 +114,25 @@ Une décision qui dépasse le chantier (choix de lib, convention, architecture) 
 - Décision (Didier, option A du relecteur de tests) : un test sans étiquette d'AC dans `companion-prepare.test.mjs` (`.atelier` lui-même, sous `.git`, le projet, un dossier qui le contient : sortie ≠ 0, aucune ligne posée, projet intact).
 - Écarté : amender AC-4 pour y nommer ces refus (trace plus propre, amendement de plus) ; ne rien tester (refus vus seulement en revue).
 - Contrat fixé par les tests : `prepare` imprime le chemin préparé sur la dernière ligne de sa sortie standard ; `create` reçoit la configuration sur l'entrée standard et crée les dossiers `workItemsDir` et `adrDir` qu'elle nomme.
+
+## 2026-12-13 : tranche 5, implémentation de `prepare` et `create`
+- Contexte : implémentation de la tranche 5 (implementer) ; `atelier companion prepare` dans le nouveau `lib/cli/companion-prepare.mjs`, `atelier companion create` dans le nouveau `lib/cli/companion-create.mjs`, fonction pure `skeletonFolders` (`lib/companion.mjs`), option `assumeIgnored` de `placementOf` (`lib/cli/companion-place.mjs`) pour juger un emplacement que `prepare` va exclure.
+- Écart au plan : `prepare` ne vit pas dans `lib/cli/companion-place.mjs` mais dans `lib/cli/companion-prepare.mjs`, parce que `canonicalPath` vient de `companion-roots.mjs`, qui importe `companion-place.mjs` (cycle d'import). `NO_PROMPT_ENV` et `runGit` ne sont pas déplacés vers `lib/cli/common.mjs` : `create` ne fait aucun accès réseau ; le déplacement revient à la tranche 6 (`clone`).
+- Exclusion : la source de la règle qui ignore le dossier est lue par `git check-ignore -v -z --stdin` (`-z` n'existe qu'avec `--stdin`, et les chemins ne sont pas cités) ; elle compte comme « du projet » (dépend de la branche) si elle est dans l'arbre de la racine et hors du dossier git commun, `.gitignore` imbriqués compris.
+- Écarté : échapper les caractères de motif dans la ligne posée (le test figé de `[x]` attend une erreur) ; `--literal-pathspecs` (déjà écarté en OD2).
+
+## 2026-12-13 : tranche 5, points du contrôle de surapprentissage
+- Contexte : premier passage, aucun bloquant ; OD15 à OD18 en corrections directes, OD19 à OD21 soumis à Didier, qui a suivi les trois recommandations (option A) ; relance : OD22 et OD23 en corrections directes. Tests rouverts (Claude) 01fe34f, tests ajoutés 0e91d69, gel 049759c.
+- OD15 : un `core.excludesFile` nommé `.gitignore` était pris pour le `.gitignore` du projet (ligne en trop) : la source se juge par sa position (voir ci-dessus).
+- OD16 : un emplacement qui existe sans être un dossier est refusé avant toute écriture ; un échec de création du dossier après la pose remet `info/exclude` en l'état.
+- OD17 : tests du retour arrière d'`info/exclude` et de `skeletonFolders` ajoutés (et, après relecture des tests, fichier non suivi ou ignoré, `.gitignore` imbriqué, saut de ligne dans le nom, `create` hors du compagnon, cas où `create` réussit).
+- OD18, OD22, OD23 : messages véridiques (git sans réponse distingué d'un refus, « laissé vide » seulement si le nettoyage a réussi, retrait de ligne annoncé seulement s'il y en avait une, cause d'une ligne inopérante : règle « !… » du projet ou caractère du nom).
+- OD19 (Didier, option A) : un emplacement de l'arbre dont le chemin relatif contient `*`, `?`, `[` ou `\` est refusé d'emblée, faute de quoi la ligne posée exclurait aussi d'autres dossiers du client. Écarté : échapper ces caractères (amendement d'AC-4) ; ne rien faire.
+- OD20 (Didier, option A) : `create` refuse un emplacement de l'arbre du dépôt de lancement que git n'ignore pas (un fait inconnu vaut refus, OD3), avec un renvoi à `prepare`. Écarté : laisser la règle à la skill (ADR 0026). Limite : lancé depuis un worktree lié, `create` juge l'emplacement par rapport à ce worktree, pas à la copie principale ; la skill prépare toujours avant de créer.
+- OD21 (Didier, option A) : le commit initial d'un compagnon a pour sujet `chore: initialise le compagnon atelier`, sans identifiant (aucun chantier n'existe encore). Écarté : faire passer l'identifiant d'un chantier par la skill.
+- Informations sans traitement : un `workItemsDir` avec `.git` ailleurs qu'en tête est rejeté par `git add`, dossier vidé ; `create` sur un lien cassé annonce un nettoyage incertain alors que rien n'a été écrit (rare).
+
+## 2026-12-13 : tranche 5, dossier ignoré à la fois par `info/exclude` et par un `.gitignore` versionné (relecture des tests)
+- Contexte : `git check-ignore -v` ne rend que la règle qui décide, et un `.gitignore` passe avant `info/exclude` : `prepare` pose alors une ligne, alors qu'AC-4 dit « aucune » quand le dossier est déjà ignoré par `info/exclude` ou l'exclusion globale.
+- Décision (Didier, option B du relecteur de tests) : tolérer cette ligne en double, sans danger, comme le prévoyait le plan.
+- Écarté : interroger chaque source pour ne rien poser (option A : un git de plus, plus de code, une réouverture des tests).

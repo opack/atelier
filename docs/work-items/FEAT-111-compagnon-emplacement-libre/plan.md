@@ -10,7 +10,8 @@ La racine d'atelier est testée avant celle du code (`locateFile`) : un fichier 
 
 - `plugins/atelier/lib/companion.mjs` : ordre de `locateFile`, `decideRoots` (compagnon dans l'arbre ignoré ou inutilisable), `copyState` et `copyNotice` avec `inTree`.
 - `plugins/atelier/lib/companion-place.mjs` (nouveau, pur) : `placementProblem`, `mainCopyOf`, ligne d'exclusion ancrée, masquage des identifiants d'une adresse.
-- `plugins/atelier/lib/cli/companion-place.mjs` (nouveau) : collecte des faits d'emplacement, `prepare`.
+- `plugins/atelier/lib/cli/companion-place.mjs` (nouveau) : collecte des faits d'emplacement.
+- `plugins/atelier/lib/cli/companion-prepare.mjs` (nouveau) : `prepare` (hors de `companion-place.mjs` : cycle d'import avec `companion-roots.mjs`, voir decisions.md).
 - `plugins/atelier/lib/cli/companion-create.mjs` (nouveau) : `create` et `clone`.
 - `plugins/atelier/lib/cli/companion.mjs`, `lib/cli/companion-roots.mjs`, `lib/cli/next-step.mjs` : `register`, `setup`, résolution, `copyConfigured`, démarrage.
 - `plugins/atelier/lib/cli/conventions.mjs`, `slices.mjs`, `close.mjs`, `follow-ups.mjs` : mode compagnon lu dans la configuration.
