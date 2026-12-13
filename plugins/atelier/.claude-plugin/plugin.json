@@ -183,6 +183,33 @@
         "xhigh",
         "max"
       ]
+    },
+    "test_writer_model": {
+      "type": "string",
+      "title": "Modèle de test-writer",
+      "description": "Modèle du sous-agent test-writer, écriture des tests d'une tranche (/atelier:write-tests). Réglable seulement par cette option : les arguments de /atelier:write-tests sont la raison d'une réouverture. « recommandé (…) » suit la valeur recommandée par la version installée.",
+      "default": "recommandé (opus)",
+      "options": [
+        "recommandé (opus)",
+        "sonnet",
+        "opus",
+        "haiku",
+        "fable"
+      ]
+    },
+    "test_writer_effort": {
+      "type": "string",
+      "title": "Effort de test-writer",
+      "description": "Effort du sous-agent test-writer, écriture des tests d'une tranche (/atelier:write-tests). Réglable seulement par cette option : les arguments de /atelier:write-tests sont la raison d'une réouverture. « recommandé (…) » suit la valeur recommandée par la version installée.",
+      "default": "recommandé (high)",
+      "options": [
+        "recommandé (high)",
+        "low",
+        "medium",
+        "high",
+        "xhigh",
+        "max"
+      ]
     }
   }
 }
