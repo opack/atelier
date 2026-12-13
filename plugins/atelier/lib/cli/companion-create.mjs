@@ -6,9 +6,9 @@ import { spawnSync } from 'node:child_process'
 import { existsSync, mkdirSync, readdirSync, readFileSync, rmSync, statSync, writeFileSync } from 'node:fs'
 import { dirname, join, relative, resolve } from 'node:path'
 import { DEFAULT_CONFIG } from '../common.mjs'
-import { configFile, insideTree, skeletonFolders } from '../companion.mjs'
-import { findProjectRoot } from './common.mjs'
-import { gitText, ignoredByGit, ignoresCase } from './companion-place.mjs'
+import { configFile, skeletonFolders } from '../companion.mjs'
+import { placementOf } from './companion-place.mjs'
+import { projectOfCommand } from './companion-prepare.mjs'
 import { canonicalPath } from './companion-roots.mjs'
 
 const USAGE = 'Usage : atelier companion create <emplacement>  (configuration JSON sur l’entrée standard)'
@@ -28,23 +28,27 @@ function emptyOut(place) {
   for (const entry of readdirSync(place)) rmSync(join(place, entry), { recursive: true, force: true, maxRetries: 3 })
 }
 
-// A place in the tree of the project (the git repository the command runs from) that git does not ignore is refused
-// (a fact git cannot establish counts as a refusal): `atelier companion prepare` makes it ignored first.
-function refuseUnignoredPlace(place) {
+// A place `atelier companion prepare` would refuse is refused, judged against the main working copy (from a linked
+// worktree too), the exclusion included: an unignored place is made ignored by `prepare` first. The hint to run
+// `prepare` is given only when the exclusion is the sole obstacle (the place passes once assumed ignored). Outside a
+// git repository the place lies outside any project: accepted.
+function refuseForbiddenPlace(place) {
   let canonical
   try {
     canonical = canonicalPath(place)
   } catch (error) {
     fail(`Impossible de résoudre le chemin (${place}) : ${error.message} ; rien n’a été écrit.`)
   }
-  const toplevel = gitText(findProjectRoot(), ['rev-parse', '--show-toplevel'])
+  const { toplevel, layout, main } = projectOfCommand()
   if (!toplevel) return
-  const root = canonicalPath(toplevel)
-  if (!insideTree(root, canonical, ignoresCase())) return
-  const ignored = ignoredByGit(root, canonical)
-  if (ignored === true) return
-  const reason = ignored === null ? 'Git n’a pas pu dire si cet emplacement est ignoré' : 'Git n’ignore pas cet emplacement, qui est dans l’arbre du projet'
-  fail(`${reason} (${place}) : lance d’abord \`atelier companion prepare <emplacement>\` ; rien n’a été écrit.`)
+  if (!layout) fail('Git n’a pas pu décrire le dépôt du projet ; corrige-le puis relance ; rien n’a été écrit.')
+  const root = canonicalPath(main ?? toplevel)
+  const project = { rootCanonical: root, rootLogical: main ?? toplevel }
+  const problem = placementOf(project, place, canonical, layout)
+  if (problem === null) return
+  const onlyExclusion = placementOf(project, place, canonical, layout, { assumeIgnored: true }) === null
+  const hint = onlyExclusion ? ' Si l’emplacement est dans l’arbre du projet, `atelier companion prepare <emplacement>` le rend ignoré.' : ''
+  fail(`${problem}${hint} Rien n’a été écrit.`)
 }
 
 export function commandCreate(rest) {
@@ -65,7 +69,7 @@ export function commandCreate(rest) {
   const existed = existsSync(place)
   if (existed && !statSync(place).isDirectory()) fail(`${place} n’est pas un dossier ; rien n’a été écrit.`)
   if (existed && readdirSync(place).length > 0) fail(`Le dossier ${place} n’est pas vide : la création d’un compagnon exige un dossier vide ; rien n’a été écrit.`)
-  refuseUnignoredPlace(place)
+  refuseForbiddenPlace(place)
   try {
     mkdirSync(place, { recursive: true })
     const files = [configFile(place), ...folders.map((folder) => join(place, ...folder.split('/'), '.gitkeep'))]

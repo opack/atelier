@@ -82,14 +82,21 @@ function layExclusion(rootCanonical, canonical, line) {
   return { problem: `La ligne d’exclusion de ${canonical} n’exclurait pas le dossier (une règle « !… » du projet le réinclut, ou son nom contient un caractère que la ligne ne peut pas exclure) : choisis un autre emplacement ; rien n’a été écrit.` }
 }
 
+// The project the command runs from: { toplevel, layout, main } (`main`: the main working copy, null for a bare
+// repository; the project is the main working copy, from a linked worktree too). `toplevel` is null outside a git
+// repository; `layout` is null when git cannot describe it.
+export function projectOfCommand() {
+  const toplevel = gitText(findProjectRoot(), ['rev-parse', '--show-toplevel'])
+  if (!toplevel) return { toplevel: null, layout: null, main: null }
+  const layout = repositoryLayout(canonicalPath(toplevel))
+  return { toplevel, layout, main: layout ? mainCopyOf(layout) : null }
+}
+
 export function commandPrepare(rest) {
   if (rest.length > 1) fail(USAGE)
-  const toplevel = gitText(findProjectRoot(), ['rev-parse', '--show-toplevel'])
+  const { toplevel, layout, main } = projectOfCommand()
   if (!toplevel) fail('Le dossier du projet n’est pas un dépôt git : lance la commande depuis le dépôt du projet.')
-  const layout = repositoryLayout(canonicalPath(toplevel))
   if (!layout) fail('Git n’a pas pu décrire le dépôt du projet ; corrige-le puis relance.')
-  // The project is the main working copy: from a linked worktree too.
-  const main = mainCopyOf(layout)
   if (rest.length === 0 && main === null) {
     fail('Aucun emplacement par défaut : le dépôt n’a pas de copie principale (dépôt nu). Donne un emplacement : `atelier companion prepare <emplacement>`.')
   }
