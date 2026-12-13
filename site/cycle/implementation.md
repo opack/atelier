@@ -16,14 +16,14 @@ Le code est écrit par le sous-agent `implementer`. Son modèle et son effort se
 
 1. **Ne pas modifier les tests.** Le hook refuse toute écriture dans un fichier de test. Le contrôle de fin détecte aussi un test modifié par une commande shell ou un commit.
 2. **Itérer jusqu’au vert.** `implementer` code, lance les tests, corrige, recommence, sans vous solliciter à chaque tour. Après chaque retour d’`implementer`, `/atelier:build` relance les contrôles et le relance avec les échecs ; le hook de fin de la session fait de même s’il voit encore du rouge.
-3. **Vérifier le surapprentissage.** Une fois tout au vert, le sous-agent `overfit-checker` vérifie que le code résout **le problème de la spec**, pas seulement **les cas des tests** : valeurs codées en dur, cas particuliers, entrées hors des tests. Ses points sont numérotés `OB1`… (bloquants), `OD1`… (à discuter), en continu sur tout le chantier (`atelier review-ids`) ; un point reporté, accepté ou écarté pour une raison qui compte est cité dans `decisions.md`. Chaque point arrive avec son bilan (coût de la correction, coût de la non-correction, verdict, et l’option la moins chère quand la correction est disproportionnée, voir [Bilan de chaque point](./revue#bilan-de-chaque-point)), et `implementer` ne corrige que ceux que vous retenez. Relancé dans la même session après des corrections, `overfit-checker` fait une **relance** (voir [Relance](./revue#relance)).
-4. **Valider, puis commiter** : `/atelier:build` résume la tranche, attend votre accord, puis commite (`implementer` ne commite pas).
+3. **Vérifier le surapprentissage.** Une fois tout au vert, le sous-agent `overfit-checker` vérifie que le code résout **le problème de la spec**, pas seulement **les cas des tests** : valeurs codées en dur, cas particuliers, entrées hors des tests. Ses points sont numérotés `OB1`… (bloquants), `OD1`… (à discuter), en continu sur tout le chantier (`atelier review-ids`), et classés comme ceux de la revue : bloquants, corrections directes, décisions, informations (voir [Classement des points](./revue#classement-des-points)). Chaque point retenu, reporté, accepté ou écarté est noté dans `decisions.md`. Chaque point arrive avec son bilan (coût de la correction, coût de la non-correction, verdict, et l’option la moins chère quand la correction est disproportionnée, voir [Bilan de chaque point](./revue#bilan-de-chaque-point)). En `full`, vous tranchez chaque point ; en `light`, l’agent fait les corrections directes sans vous demander et vous soumet les décisions et les bloquants. `implementer` ne corrige que les points retenus. Relancé dans la même session après des corrections, `overfit-checker` fait une **relance** (voir [Relance](./revue#relance)).
+4. **Valider, puis commiter** : `/atelier:build` résume la tranche, puis commite (`implementer` ne commite pas), avec votre accord ou, en `light`, sans question quand rien ne vous attend (voir [Valider, puis commiter](#valider-puis-commiter)).
 
 ::: warning La limite du TDD
 `sum = () => 5` fait passer `assert.equal(sum(2, 3), 5)`. Aucun hook ne peut le détecter : c’est le rôle d’`overfit-checker` et de la revue.
 :::
 
-Si un test semble faux, `implementer` **s’arrête** (« Arrêt : test à revoir ») ; `/atelier:build` ne le relance pas et vous présente sa raison. À vous de décider de le rouvrir (`/atelier:write-tests <raison>`), ou d’[amender la spec](./amendement) si c’est elle qui est fausse.
+Si un test semble faux, `implementer` **s’arrête** (« Arrêt : test à revoir ») ; `/atelier:build` ne le relance pas et vous présente sa raison, à tous les niveaux, avec les options, sa recommandation et leur conséquence : rouvrir les tests (`/atelier:write-tests <raison>`), [amender la spec](./amendement) si c’est elle qui est fausse, ou redonner une consigne à `implementer` si le test est juste. Ajouter un test, ou le reformuler sans changer ses assertions, ne vous est pas demandé en `light` ; modifier ou retirer une assertion figée l’est toujours.
 
 Quand on corrige un point de revue, le commit le cite après l’identifiant du chantier (`fix(plugin): [TEC-15] RB2 …`).
 
@@ -40,7 +40,18 @@ Ce cycle s’applique à un chantier `tdd: no` et à une tranche déclarée `TDD
 1. `implementer` implémente la tranche selon la spec et le plan.
 2. Il ajoute des tests **là où ils ont de la valeur** : logique non triviale, cas limite fragile. Tout test ajouté se range dans le fichier de son domaine ; s’il est issu d’un critère, il porte l’étiquette `[<ID> AC-x]`, comme en [tests d’abord](./tests#ou-ranger-les-tests). Pour scinder, `implementer` peut déplacer à l’identique des tests d’une tranche précédente, en laissant les lignes d’origine telles quelles : la revue vérifie ces déplacements.
 3. Il itère jusqu’à ce que les contrôles soient verts.
-4. `/atelier:build` résume, vous validez, puis il commite.
+4. `/atelier:build` résume, puis il commite, avec votre accord ou, en `light`, sans question quand rien ne vous attend (voir ci-dessous).
+
+## Valider, puis commiter
+
+`/atelier:build` résume la tranche : fichiers modifiés, tests passés, points de l’overfit-checker et leur traitement, décisions consignées dans `decisions.md` pendant la tranche. Qui valide le commit dépend du [niveau de supervision](../fondations/supervision) :
+
+- **`full`** : vous, avec les options (commiter, puis passer à la revue ; ou reprendre un point nommé avant le commit), la recommandation de l’agent et leur conséquence ;
+- **`light`** : l’agent commite **sans question**, puis vous annonce ce qu’il a commité, seulement si, pendant ce lancement de `/atelier:build`, aucun point de l’overfit-checker n’a été une décision, aucun bloquant n’a été levé, aucune autre décision ne vous a été soumise (décision d’`implementer`, écart au plan) et `implementer` ne s’est pas arrêté sur un test à revoir. Sinon, ou si la tranche est reprise, vous validez comme en `full`. La tranche est reprise quand la spec a reçu, depuis le début de la tranche, une entrée que vous avez décidée : un amendement, un changement de TDD ou une réouverture des tests (celle que l’IA fait seule pour ajouter un test, marquée `(Claude)`, ne compte pas). C’est la CLI qui le dit (`resumedSlice` de `atelier status --json`), pas l’agent : le début de la tranche est son `slice_base`, sinon le commit qui a ajouté `plan.md`, sinon la création de la spec (en compagnon, le commit du compagnon qui a écrit `slice_base`), et un début illisible rend la tranche reprise. Pour des points de revue, le commit se fait sans question seulement si tous les points corrigés sont des corrections directes.
+
+## L’écart au plan
+
+`plan.md` décrit ce qui a été fait. Si la tranche s’écarte du plan (fichier, approche, découpage), `plan.md` est mis à jour et la raison va dans `decisions.md`, tous deux commités par `atelier commit-docs` aussitôt après le commit de code qui s’écarte, jamais dans ce commit (dans un [compagnon](../projet/compagnon), ils vivent dans un autre dépôt). En `full`, l’écart vous revient ; en `light`, l’agent le décide et le consigne, sauf s’il touche le périmètre ou le TDD d’une tranche : il vous revient alors, et le commit de la tranche aussi.
 
 ## Les contrôles automatiques
 
@@ -55,7 +66,9 @@ C’est ce qui remplace « je relance les tests moi-même plutôt que de croire 
 
 ## Le journal en cours de route
 
-Une décision prise pendant l’implémentation (un choix de structure, une option écartée) va dans `decisions.md` : `implementer` la rend dans son compte rendu, `/atelier:build` la consigne. C’est ce qui alimentera le bilan.
+Une décision prise pendant l’implémentation (un choix de structure, une option écartée) va dans `decisions.md` : `implementer` la rend dans son compte rendu, `/atelier:build` la consigne. C’est ce qui alimentera le bilan. Une décision qui touche la spec, un test figé, une interface publique, ou le périmètre ou le TDD d’une tranche vous est soumise d’abord.
+
+Une entrée écrite par l’IA sans votre accord, à tout niveau, porte le marqueur `(Claude)` dans son titre : `## AAAA-MM-JJ (Claude) : …`. Une entrée sans marqueur porte votre accord. Quand vous validez le commit de la tranche, vous validez aussi les décisions qu’il résume, et leur entrée perd le marqueur.
 
 ## Les zones à relire ligne à ligne
 

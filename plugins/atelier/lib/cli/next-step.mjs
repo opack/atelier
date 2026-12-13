@@ -23,7 +23,7 @@ import { workItemBaseOf } from './integration.mjs'
 import { readPointer, readSpecHeaders } from './pointer.mjs'
 import { workItemIndex, formatRelations, needsIndex, relationsSummary } from './relations.mjs'
 import { reviewSummary } from './review.mjs'
-import { sliceDeliveredFiles, slicePosition } from './slices.mjs'
+import { resumedSliceFact, sliceDeliveredFiles, slicePosition } from './slices.mjs'
 import { configFileLabel } from './spec.mjs'
 import { readBypass } from './write-guard.mjs'
 
@@ -151,6 +151,7 @@ export function commandStatus(options) {
           testDrivenPhase: workItem.spec ? testDrivenPhase(workItem) : null,
           testsCommit: workItem.spec?.data.tests_commit || null,
           ...slicePosition(workItem),
+          resumedSlice: options.includes('--json') ? resumedSliceFact(projectRoot, config, workItem) : null,
           ...review,
           codeCommitted,
           reviewTraces: workItem.spec ? reviewTraces(workItem.spec.data) : null,

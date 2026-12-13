@@ -179,6 +179,8 @@ describe('atelier check-commits without a base', () => {
   // FEAT-2, child of EPIC-1 (integration branch), on its branch started from the integration branch.
   function childOfIntegration() {
     const directory = makeRepository('main')
+    git(directory, 'remote', 'add', 'origin', directory)
+    git(directory, 'update-ref', 'refs/remotes/origin/main', 'main')
     git(directory, 'switch', '-q', '-c', EPIC_BRANCH)
     commitSpec(directory, { id: 'EPIC-1', relations: { integration_branch: 'yes' }, files: epicPlan }, 'docs(work-items): [EPIC-1] spec')
     git(directory, 'switch', '-q', '-c', 'feat/FEAT-2-x')

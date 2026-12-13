@@ -14,6 +14,8 @@ export const WORK_ITEM_REVIEW = VOCABULARY.review.scopes.workItem
 
 const SLICES_HEADING = new RegExp(`^##\\s+${escapeRegExp(VOCABULARY.slices)}\\s*$`)
 
+// Separator of the segments of a slice entry, from the vocabulary.
+const SEGMENT_SEPARATOR = new RegExp(`\\s+(?:${VOCABULARY.plan.segmentSeparators.map(escapeRegExp).join('|')})\\s+`)
 // Segment prefixes of a slice entry; spaces inside the coverage label match any whitespace run.
 const COVERAGE_SEGMENT = new RegExp(`^${escapeRegExp(VOCABULARY.plan.coverage).replace(/ +/g, '\\s+')}\\s*:`, 'i')
 const TDD_SEGMENT = new RegExp(
@@ -47,7 +49,7 @@ export function planSlices(planText) {
 // Criteria and TDD of one slice entry, read from its « — » (or « – ») separated segments:
 // identifiers normalised to upper case, any text after « oui » / « non » ignored.
 function sliceAttributes(text) {
-  const segments = text.split(/\s+[—–]\s+/)
+  const segments = text.split(SEGMENT_SEPARATOR)
   const coverage = segments.find((segment) => COVERAGE_SEGMENT.test(segment.trim()))
   const criteria = [...new Set(criterionIds(coverage))]
   const tddSegment = segments
@@ -181,4 +183,25 @@ export function deliveredFiles(files, { workItemFolder, testDriven, config }) {
     !matchesAny(file, excluded, config.ignoreCase)
     && !(testDriven && matchesAny(file, config.testPaths, config.ignoreCase))
   )))]
+}
+
+// ---------- Resumed slice ----------
+
+const AMENDMENT_ENTRIES = VOCABULARY.amendmentEntries
+// Entries that do not make a slice resumed: a refreeze, and a reopening marked as decided by the AI.
+const UNATTENDED_ENTRY = new RegExp(
+  `^(${escapeRegExp(AMENDMENT_ENTRIES.refrozen)} : |${escapeRegExp(AMENDMENT_ENTRIES.reopened)} \\(${escapeRegExp(AMENDMENT_ENTRIES.leftFreeze)} : [^)]*\\) \\(${escapeRegExp(AMENDMENT_ENTRIES.aiMarker)}\\) : )`,
+)
+
+// Whether the slice in progress is resumed (FEAT-77): the spec received, since the start of the
+// slice, an amendment entry decided by the user (amendment, TDD, unmarked reopening). `startSpecText`
+// is the spec at the start of the slice ('' when it did not exist there), null when the start cannot
+// be read: resumed, so that the user validates. Entries only append (write guard): earlier entries
+// that changed, or an unreadable amendments section, also count as resumed.
+export function sliceResumed(startSpecText, specText) {
+  if (startSpecText === null) return true
+  const [before, now] = [parseAmendments(startSpecText), parseAmendments(specText)]
+  if (now.sectionCount > 1 || before.sectionCount > 1) return true
+  if (before.entries.some((entry, index) => entry !== now.entries[index])) return true
+  return now.entries.slice(before.entries.length).some((entry) => !UNATTENDED_ENTRY.test(entry.replace(ENTRY_START, '')))
 }

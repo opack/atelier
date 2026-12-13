@@ -11,7 +11,7 @@ Demande reçue : `$ARGUMENTS`
 
 ## 1. Récupérer le remote
 
-Si le dépôt a un remote (`git remote`), lance `GIT_TERMINAL_PROMPT=0 git fetch --all --prune --quiet`. Un échec (réseau, droits) se signale en une ligne et ne bloque pas : la liste se fait avec les branches distantes telles qu'elles sont. Sans remote, ne lance pas de fetch et ne dis rien.
+Lis `atelier remote --json` (sans `2>&1`) ; si `project.remotes` n'est pas vide (`project.push.reason` autre que `no-remote`), lance `GIT_TERMINAL_PROMPT=0 git fetch --all --prune --quiet`. Un échec (réseau, droits) se signale en une ligne et ne bloque pas : la liste se fait avec les branches distantes telles qu'elles sont. Sans remote, ne lance pas de fetch et ne dis rien.
 
 ## 2. Traduire la demande
 

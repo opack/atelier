@@ -182,10 +182,11 @@ function testsFrozenBefore(projectRoot, config, workItem) {
   }
 }
 
-export function commandReopenTests(reasonWords) {
-  const reason = reasonWords.join(' ').trim()
+export function commandReopenTests(words) {
+  const ai = words.includes('--ai')
+  const reason = words.filter((word) => word !== '--ai').join(' ').trim()
   if (!reason) {
-    console.error('Usage : atelier reopen-tests <raison>')
+    console.error('Usage : atelier reopen-tests [--ai] <raison>')
     process.exit(1)
   }
   const projectRoot = findProjectRoot()
@@ -197,7 +198,7 @@ export function commandReopenTests(reasonWords) {
     process.exit(2)
   }
   const { specPath } = updateSpec(projectRoot, config, { tests_commit: '', ...ERASED_TEST_TRACES })
-  appendAmendment(specPath, reopenTestsEntry(today(), workItem.spec.data.tests_commit || workItem.spec.data.slice_base, reason))
+  appendAmendment(specPath, reopenTestsEntry(today(), workItem.spec.data.tests_commit || workItem.spec.data.slice_base, reason, { ai }))
   console.log('Tests rouverts. Retour en phase « tests d’abord » : aucune implémentation jusqu’au prochain commit des tests.')
 }
 
@@ -220,10 +221,16 @@ export function commandSetTdd([value, ...reasonWords]) {
   if (entry) {
     appendAmendment(specPath, entry)
   }
-  const scope = 'slice_tdd' in values ? 'Tranche' : 'Chantier'
-  console.log(value === 'yes'
-    ? `${scope} en TDD : tests écrits, commités et figés avant l’implémentation.`
-    : `${scope} sans TDD : pas de phase tests d’abord imposée.`)
+  const forSlice = 'slice_tdd' in values
+  if (value === 'yes') {
+    console.log(forSlice
+      ? 'Tranche en TDD : tests écrits, commités et figés avant l’implémentation.'
+      : 'Chantier en TDD : tests écrits, commités et figés avant l’implémentation.')
+  } else {
+    console.log(forSlice
+      ? 'Tranche sans TDD : pas de phase tests d’abord imposée.'
+      : 'Chantier sans TDD : pas de phase tests d’abord imposée.')
+  }
 }
 
 export function commandTestsChanged() {

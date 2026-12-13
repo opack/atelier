@@ -53,9 +53,19 @@ Ses remarques sont classées **bloquant** / **à discuter**, avec `fichier:ligne
 - Un point **encore ouvert** à la revue suivante garde son identifiant, marqué `(repris)` : `RB2 (repris). Push non vérifié`.
 - Un point qui **change de gravité** prend un nouvel identifiant dans l’autre série et renvoie à l’ancien : `RB4 (ex-RD3)`. L’ancien est fermé par `requalifié (RB4)`.
 
+### Classement des points
+
+Le relecteur rend quatre listes : les **bloquants** (`RB`), puis les points à discuter, classés en **corrections directes** et **décisions** (`RD` toutes deux), et les **informations**, sans identifiant.
+
+- **Correction directe** : une seule correction s’impose, et elle ne touche ni la spec, ni un test figé, ni une interface publique (ajouter un test, corriger un message, retirer du code mort…).
+- **Décision** : un compromis, plusieurs options, une question de périmètre, un report, une exception. Dans le doute, c’est une décision ; une correction qui touche la spec, un test figé ou une interface publique en est toujours une.
+- **Information** : une remarque sans rien à trancher. Elle n’a ni identifiant ni traitement, et n’entre jamais dans les tableaux de `review.md` : elle s’écrit en texte libre sous la revue. Si vous voulez la traiter, elle devient un point nouveau, avec son numéro.
+
+L’agent peut relever une correction directe en décision (elle touche en fait la spec, ou admet plusieurs options), jamais abaisser une décision ni un bloquant. Ce classement dit qui tranche selon le [niveau de supervision](../fondations/supervision) : voir [Traiter chaque point](#_3-traiter-chaque-point). L’`overfit-checker` classe ses points de la même façon ([Implémentation](./implementation)).
+
 ### Taille et rangement
 
-Pour chaque fichier de code ou de tests touché par le diff d’une tranche (ni Markdown, ni JSON, ni fichier généré), le relecteur compare son nombre de lignes à la base de la tranche et à `HEAD`. Un fichier renommé ou déplacé se compare à son ancien chemin, qu’il lit dans `git diff --find-renames --name-status` ; un fichier créé compte 0 ligne à la base. Il signale un point **à discuter** pour un fichier qui :
+Pour chaque fichier de code ou de tests touché par le diff d’une tranche (ni Markdown, ni JSON, ni fichier binaire ou généré), le relecteur compare son nombre de lignes à la base de la tranche et à `HEAD`. Il ne les compte pas lui-même : `atelier review-measures --json --base <base>` les lui donne, avec le statut de chaque fichier. Un fichier renommé ou déplacé se compare à son ancien chemin ; un fichier créé compte 0 ligne à la base, un fichier supprimé 0 à `HEAD`. Il signale un point **à discuter** pour un fichier qui :
 
 - passe de 400 lignes ou moins à plus de 400 ;
 - grossit alors qu’il dépassait déjà 400 lignes, au lieu d’être scindé ;
@@ -77,13 +87,20 @@ Un bloquant est toujours à corriger : son bilan justifie sa gravité. Si le co�
 
 **Proportion** : quand la correction pèse nettement plus lourd que le problème, le relecteur propose aussi l’**option la moins chère** : documenter la limite, un message d’erreur clair, ou un chantier séparé. Pour un bloquant, cette option doit supprimer le problème (refuser un cas par une erreur claire plutôt que le prendre en charge, par exemple) : documenter ou reporter ne suffit pas.
 
-L’agent vous présente chaque point par son identifiant suivi d’un résumé du problème, puis la correction, les deux coûts, le verdict du relecteur et son propre avis : `RD1, la liste vide plante l’affichage : je propose…, ça coûte…, sinon…, avis : …`. Corriger n’est pas le choix par défaut : vous tranchez avec les deux coûts sous les yeux. Les mêmes règles valent pour `spec-critic` à la [signature](./signature) et pour `overfit-checker` à l’[implémentation](./implementation).
+L’agent vous présente chaque point par son identifiant suivi d’un résumé du problème, puis la correction, les deux coûts, le verdict du relecteur et son propre avis : `RD1, la liste vide plante l’affichage : je propose…, ça coûte…, sinon…, avis : …`. Une décision ou un bloquant vient en plus avec les options, une recommandation et la conséquence de chacune. Corriger n’est pas le choix par défaut : vous tranchez avec les deux coûts sous les yeux, sauf les corrections directes en supervision `light`, que l’agent fait sans vous demander et vous annonce en une ligne chacune. Les mêmes règles de présentation valent pour `spec-critic` à la [signature](./signature), où vous tranchez chaque point à tous les niveaux, et pour `overfit-checker` à l’[implémentation](./implementation), qui classe ses points comme le relecteur.
 
 La revue de l’agent **précède** la vôtre, elle ne la remplace pas. Voir [Relire du code généré](../agent/revue).
 
 ## 3. Traiter chaque point
 
-Vous décidez du traitement de chaque point :
+Qui décide du traitement dépend du [niveau de supervision](../fondations/supervision) :
+
+- **`full`** : vous décidez du traitement de chaque point ;
+- **`light`** : l’agent fait les **corrections directes** sans vous demander (`corrigé` ou `test ajouté`) et vous les annonce ; les **décisions** et les **bloquants** vous reviennent, comme en `full`, et requalifier un bloquant aussi. Une correction directe qui se révèle autre chose en cours de route (elle touche la spec, un test figé, une interface publique, ou une autre correction s’impose) redevient une décision et vous revient.
+
+À tous les niveaux, une correction qui demande d’**amender la spec**, ou de **modifier ou retirer une assertion figée**, arrête l’agent pour vous, avec options, recommandation et conséquence. **Ajouter un test**, ou le reformuler sans changer ses assertions, ne vous est pas demandé en `light`.
+
+Les traitements possibles :
 
 | Le point révèle… | Traitement (mot-clé dans `review.md`) |
 |---|---|
@@ -102,21 +119,32 @@ La cellule « Traitement » commence par l’un de ces mots-clés (casse ignoré
 
 Après des corrections, on relance une **revue**. On continue jusqu’à ce que **chaque point ait un traitement**, les points à discuter compris.
 
+**Écart au plan.** `plan.md` décrit ce qui a été fait. Si une correction s’écarte du plan (fichier, approche, découpage), `plan.md` est mis à jour et la raison va dans `decisions.md`, tous deux commités par `atelier commit-docs` aussitôt après le commit de code qui s’écarte, jamais dans ce commit. En `full`, l’écart vous revient ; en `light`, l’agent le décide et le consigne, sauf s’il touche le périmètre ou le TDD d’une tranche. Une entrée de `decisions.md` écrite sans votre accord porte le marqueur `(Claude)` : `## AAAA-MM-JJ (Claude) : …`.
+
 ### Relance
 
 Les revues d’une même portée (même tranche, ou le chantier) sont numérotées : revue 1, revue 2… Une **relance** est une revue 2 ou suivante, faite après correction de points de la revue précédente. La revue de la tranche suivante et la revue du chantier sont des premiers passages, qui couvrent tout leur périmètre.
 
-Sans règle, un relecteur relancé tire de nouvelles remarques à chaque passage, y compris sur du code qu’il avait déjà lu : les revues s’enchaînent sans converger. En relance, `/atelier:review` donne au reviewer le commit de la revue précédente et la liste des corrections faites depuis ; le reviewer :
+Sans règle, un relecteur relancé tire de nouvelles remarques à chaque passage, y compris sur du code qu’il avait déjà lu : les revues s’enchaînent sans converger. Une relance porte donc sur le **diff des corrections** : `/atelier:review` donne au reviewer le commit de la revue précédente, qui borne ce diff, et la liste des corrections faites depuis ; le reviewer :
 
 - vérifie les corrections et signale leurs régressions ;
 - retient, quelle que soit sa gravité, un point **causé par une correction**, même sur du code déjà relu (un appelant devenu faux, une vérification devenue inutile), en nommant la correction qui le cause ;
-- ne retient un point sur du code inchangé, que la revue précédente pouvait déjà voir, que s’il est bloquant. Sinon, il le cite en une ligne dans une liste d’**idées**, sans identifiant : une idée n’entre pas dans les tableaux de `review.md` et n’exige aucun traitement. Si vous voulez la traiter, elle devient un point nouveau, avec son numéro.
+- ne retient un point sur du code inchangé, que la revue précédente pouvait déjà voir, que s’il est bloquant. Sinon, il le cite en une ligne parmi les **informations**, sans identifiant : une information n’entre pas dans les tableaux de `review.md` et n’exige aucun traitement. Si vous voulez la traiter, elle devient un point nouveau, avec son numéro ;
+- ne remonte que des **bloquants** et des **décisions** : ses autres remarques sont des informations, ou des corrections de forme que l’agent fait sans nouvelle relance, contrôles au vert.
+
+**Deux revues au plus.** Après deux revues d’une même portée, `/atelier:review` ne lance pas de troisième revue d’elle-même, à tous les niveaux : elle vous présente ce qui reste (points sans traitement, corrections de bloquants ou de décisions non relues), avec les options : relancer une troisième revue, ou donner à ce qui reste son traitement sans nouvelle revue, puis passer à la validation. Le nombre de revues de la portée vient de la CLI (`reviewCount` d’`atelier review-ids --json`), jamais d’un décompte de l’agent.
 
 ## 4. Consigner, valider, passer à la suite
 
-Chaque revue est consignée dans `review.md`, dans le dossier du chantier : une section `## ` par revue, avec son numéro dans sa portée et cette portée (`## Revue 2 : tranche 1 : <date>`), la date, le commit revu (et, pour une [relance](#relance), la ligne `Corrections depuis la revue 1 :` qui cite les commits de correction), puis les tableaux `### Bloquant` et `### À discuter`, une ligne par point (`RB2. Intitulé`, ou `Aucun`) avec son traitement. Le relecteur lit les revues précédentes pour ne pas revenir sur ce qui est tranché.
+Chaque revue est consignée dans `review.md`, dans le dossier du chantier : une section `## ` par revue, avec son numéro dans sa portée et cette portée (`## Revue 2 : tranche 1 : <date>`), la date, le commit revu (et, pour une [relance](#relance), la ligne `Corrections depuis la revue 1 :` qui cite les commits de correction), puis les tableaux `### Bloquant` et `### À discuter`, une ligne par point (`RB2. Intitulé`, ou `Aucun`) avec son traitement, et enfin la ligne `- Informations :`, une information par ligne (`Aucune` s’il n’y en a pas). Le relecteur lit les revues précédentes pour ne pas revenir sur ce qui est tranché.
 
-Quand chaque point a un traitement, l’agent vous présente le résultat et vous demande **explicitement** de valider. Sans votre accord, rien n’est écrit : la tranche reste en cours. Après votre « oui », `atelier set-reviewed` :
+Quand chaque point a un traitement, `atelier review-ids --json` dit qui valide la revue de la portée en cours (voir [Comment l’IA valide en `light`](../fondations/supervision#comment-l-ia-valide-en-light)) :
+
+- **l’IA** (`ai`) : seulement en supervision `light` (ou `minimal`), pour une revue de tranche dont aucun point ne vous attend. L’agent enregistre la revue sans question, puis vous annonce ce qu’il a validé : la portée, le nombre de revues, les points corrigés et la raison ;
+- **vous** (`user`) : en `full` ; à tous les niveaux, pour la revue du chantier ou d’un chantier à tranche unique (y compris quand elle se refait parce que la revue enregistrée est devenue obsolète), ou quand un point vous attend alors qu’une revue de la portée est consignée ; ou encore, sans revue de la portée, quand une section de `review.md` est illisible comme revue (l’agent vous la montre pour en corriger le titre ou la place, avant toute validation). L’agent vous présente le résultat, avec chaque point qui vous attend et sa raison, et vous demande **explicitement** de valider, avec les options (valider, ou reprendre un point nommé), sa recommandation et leur conséquence ;
+- **personne** (vide) : aucune revue de la portée n’est consignée (et aucune section de `review.md` n’est illisible comme revue), la supervision est invalide, ou la portée n’attend pas de revue (spec non signée, revue enregistrée et à jour). L’agent reprend la revue, ou s’arrête et vous donne la raison.
+
+Sans validation de l’IA ni votre accord, rien n’est écrit : la tranche reste en cours. Après cette validation, `atelier set-reviewed` :
 
 - **tranche N avant la dernière** : passe à la tranche N+1. Le début de la nouvelle tranche (`slice_base`) est le commit revu ; elle prend le TDD déclaré pour elle au plan (`slice_tdd`, à défaut le `tdd` du chantier) : en TDD, elle repart en phase « tests d’abord », sinon directement en implémentation ;
 - **dernière tranche** : passe à la revue du chantier (`slice: chantier`) ;

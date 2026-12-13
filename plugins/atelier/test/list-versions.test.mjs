@@ -1,11 +1,11 @@
 import assert from 'node:assert/strict'
-import { execFileSync, spawnSync } from 'node:child_process'
+import { execFileSync } from 'node:child_process'
 import { cpSync, readFileSync, realpathSync, writeFileSync } from 'node:fs'
 import { join } from 'node:path'
 import { describe, it } from 'node:test'
 import { setFrontMatterValues } from '../lib/common.mjs'
 import {
-  atelierBin, atelierOk, workItemDirectoryOf, epicPlan, git, listed, listedIds, makeWorkItemsRepository, makeRepository,
+  atelierOk, runCli, workItemDirectoryOf, epicPlan, git, listed, listedIds, makeWorkItemsRepository, makeRepository,
   temporaryDirectory, threeSlices, writeWorkItem,
 } from './helpers.mjs'
 
@@ -221,7 +221,7 @@ describe('filter words and duplicate folders', () => {
     const duplicate = join(directory, 'docs', 'work-items', 'FEAT-1-autre')
     cpSync(workItemDirectoryOf(directory, 'FEAT-1'), duplicate, { recursive: true })
     commitAt(directory, 1)
-    const result = spawnSync(process.execPath, [atelierBin, 'list', '--json'], { cwd: directory, encoding: 'utf8', env: { ...process.env, CLAUDE_PROJECT_DIR: directory } })
+    const result = runCli(directory, ['list', '--json'])
     assert.equal(result.status, 0, result.stderr)
     assert.deepEqual(JSON.parse(result.stdout).map((workItem) => workItem.id), ['FEAT-1'])
     const output = atelierOk(directory, 'list')

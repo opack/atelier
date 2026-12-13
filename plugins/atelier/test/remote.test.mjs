@@ -1,0 +1,112 @@
+import assert from 'node:assert/strict'
+import { describe, it } from 'node:test'
+import { defaultBranchCandidates, remoteChoice } from '../lib/remote.mjs'
+import { remoteRefusalMessage } from '../lib/remote.mjs'
+import { pushPlan } from '../lib/remote.mjs'
+
+// The rule of the remote (ADR 0028): one pure function chooses the remote of a branch, another the
+// refs that may designate the default branch on it. The commands that apply it: remote-git.test.mjs.
+
+describe('remote chosen by the rule', () => {
+  it('le remote suivi s’il existe encore, sinon origin, sinon l’unique remote [TEC-96 AC-2]', () => {
+    assert.deepEqual(remoteChoice({ tracked: 'fork', remotes: ['origin', 'fork'] }), { remote: 'fork', remotes: ['origin', 'fork'] })
+    assert.equal(remoteChoice({ tracked: 'disparu', remotes: ['origin', 'fork'] }).remote, 'origin')
+    assert.equal(remoteChoice({ tracked: null, remotes: ['fork', 'origin'] }).remote, 'origin')
+    assert.equal(remoteChoice({ tracked: null, remotes: ['upstream'] }).remote, 'upstream')
+  })
+
+  it('plusieurs remotes sans suivi ni origin : aucun choix, la liste des remotes rendue, sans erreur levée [TEC-96 AC-2]', () => {
+    assert.deepEqual(remoteChoice({ tracked: null, remotes: ['alpha', 'beta'] }), { remote: null, remotes: ['alpha', 'beta'] })
+    assert.deepEqual(remoteChoice({ tracked: 'disparu', remotes: ['alpha', 'beta'] }), { remote: null, remotes: ['alpha', 'beta'] })
+  })
+
+  it('aucun remote : aucun choix [TEC-96 AC-2]', () => {
+    assert.deepEqual(remoteChoice({ tracked: null, remotes: [] }), { remote: null, remotes: [] })
+  })
+})
+
+describe('candidates of the default branch', () => {
+  it('sur le remote retenu : <R>/HEAD, puis <R>/main, puis <R>/master, jamais une branche locale [TEC-96 AC-2]', () => {
+    assert.deepEqual(
+      defaultBranchCandidates({ remote: 'upstream', remotes: ['upstream'] }),
+      ['refs/remotes/upstream/HEAD', 'refs/remotes/upstream/main', 'refs/remotes/upstream/master'],
+    )
+  })
+
+  it('sans aucun remote : les branches locales main, puis master [TEC-96 AC-2]', () => {
+    assert.deepEqual(defaultBranchCandidates({ remote: null, remotes: [] }), ['refs/heads/main', 'refs/heads/master'])
+  })
+
+  it('plusieurs remotes sans choix : aucun candidat, la branche par défaut est inconnue [TEC-96 AC-2]', () => {
+    assert.deepEqual(defaultBranchCandidates({ remote: null, remotes: ['alpha', 'beta'] }), [])
+  })
+})
+
+describe('refusal when several remotes remain without a choice', () => {
+  it('branche par défaut : seul le renommage d’un remote en origin est proposé, jamais le suivi, qu’elle ignore [TEC-96 AC-2]', () => {
+    const message = remoteRefusalMessage(['alpha', 'beta'], 'default')
+    assert.match(message, /alpha, beta/)
+    assert.match(message, /git remote rename <remote> origin/)
+    assert.doesNotMatch(message, /set-upstream|suivi/)
+  })
+
+  it('branche lue ou poussée : renommage d’un remote en origin, ou suivi de la branche [TEC-96 AC-2]', () => {
+    const message = remoteRefusalMessage(['alpha', 'beta'], 'branch')
+    assert.match(message, /alpha, beta/)
+    assert.match(message, /git remote rename <remote> origin/)
+    assert.match(message, /git branch --set-upstream-to=<remote>\/<branche>/)
+  })
+})
+
+describe('tracking advice of the refusal: existing or missing local branch', () => {
+  it('branche nommée : suivi de la branche locale existante, ou création de la branche locale qui suit la distante [TEC-96 AC-2]', () => {
+    const message = remoteRefusalMessage(['alpha', 'beta'], 'branch', 'epic/EPIC-1-x')
+    assert.match(message, /alpha, beta/)
+    assert.match(message, /la branche epic\/EPIC-1-x/)
+    assert.ok(message.includes('git branch --set-upstream-to=<remote>/epic/EPIC-1-x epic/EPIC-1-x'), message)
+    assert.ok(message.includes('git branch --track epic/EPIC-1-x <remote>/epic/EPIC-1-x'), message)
+  })
+
+  it('branche non nommée : les deux commandes de suivi, avec des emplacements à remplir [TEC-96 AC-2]', () => {
+    const message = remoteRefusalMessage(['alpha', 'beta'], 'branch')
+    assert.ok(message.includes('git branch --set-upstream-to=<remote>/<branche>'), message)
+    assert.ok(message.includes('git branch --track <branche> <remote>/<branche>'), message)
+  })
+})
+
+describe('form of the push (pushPlan)', () => {
+  const plan = (overrides) => pushPlan({ branch: 'feat/FEAT-1-x', remotes: ['origin'], remote: 'origin', companion: false, defaultBranch: 'main', defaultBranchDetail: null, trackedMerge: null, ...overrides })
+
+  it('suivi d’une branche distante autre que la branche par défaut : HEAD:<distante> ; suivi de la branche par défaut ou aucun suivi : -u sous son propre nom [TEC-96 AC-2]', () => {
+    assert.deepEqual(plan({ trackedMerge: 'session-distante' }).args, ['push', 'origin', 'HEAD:session-distante'])
+    assert.deepEqual(plan({ trackedMerge: 'main' }).args, ['push', '-u', 'origin', 'feat/FEAT-1-x'])
+    assert.deepEqual(plan({}).args, ['push', '-u', 'origin', 'feat/FEAT-1-x'])
+  })
+
+  it('compagnon : la branche sous son nom, même la branche par défaut, et même quand celle-ci est inconnue [TEC-96 AC-2]', () => {
+    assert.deepEqual(plan({ companion: true, branch: 'main' }), { args: ['push', 'origin', 'main'], reason: null, message: null })
+    assert.deepEqual(plan({ companion: true, branch: 'main', defaultBranch: null }).args, ['push', 'origin', 'main'])
+  })
+
+  it('branche courante = branche par défaut, hors compagnon : pas de push [TEC-96 AC-2]', () => {
+    assert.deepEqual(plan({ branch: 'main' }), { args: null, reason: 'default-branch', message: null })
+  })
+})
+
+describe('form of the push (pushPlan): unknown default branch', () => {
+  const unknown = (overrides) => pushPlan({ branch: 'feat/FEAT-1-x', remotes: ['origin', 'fork'], remote: 'fork', companion: false, defaultBranch: null, defaultBranchDetail: 'ni origin/HEAD, ni origin/main, ni origin/master', trackedMerge: null, ...overrides })
+
+  it('le conseil nomme le remote de la branche par défaut, pas celui de la branche courante [TEC-96 AC-2]', () => {
+    const { args, reason, message } = unknown({ defaultRemote: 'origin' })
+    assert.equal(args, null)
+    assert.equal(reason, 'default-branch-unknown')
+    assert.ok(message.includes('git fetch origin'), message)
+    assert.ok(message.includes('git remote set-head origin --auto'), message)
+    assert.doesNotMatch(message, /fork/)
+  })
+
+  it('hors compagnon, le remote de la branche par défaut est obligatoire : son absence lève une erreur, null voulant dire « aucun remote choisi » [TEC-96 AC-2]', () => {
+    assert.throws(() => unknown({}))
+    assert.doesNotMatch(unknown({ defaultRemote: null }).message, /git fetch|set-head/)
+  })
+})

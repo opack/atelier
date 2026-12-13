@@ -79,9 +79,11 @@ export function testDrivenPhase(workItem) {
   return effectiveTdd(workItem) === 'yes' ? 'writing-tests' : 'none'
 }
 
-// Fixed labels of the entries written by the atelier command.
-export function reopenTestsEntry(date, commit, reason) {
-  return `${date} : ${VOCABULARY.amendmentEntries.reopened} (${VOCABULARY.amendmentEntries.leftFreeze} : ${commit}) : ${reason}`
+// Fixed labels of the entries written by the atelier command. `ai`: a reopening decided by the AI
+// without the user, marked so that it does not make the slice resumed (see sliceResumed).
+export function reopenTestsEntry(date, commit, reason, { ai = false } = {}) {
+  const marker = ai ? ` (${VOCABULARY.amendmentEntries.aiMarker})` : ''
+  return `${date} : ${VOCABULARY.amendmentEntries.reopened} (${VOCABULARY.amendmentEntries.leftFreeze} : ${commit})${marker} : ${reason}`
 }
 
 export function refreezeTestsEntry(date, commit) {

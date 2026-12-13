@@ -51,8 +51,8 @@ describe('commands and fields used by the EPIC skills and template', () => {
     })
   }
 
-  it('new part de atelier base --parent [FEAT-21 AC-12]', () => {
-    assert.match(pluginText('skills/new/SKILL.md'), /atelier base --parent/)
+  it('new part de atelier base --json [FEAT-21 AC-12]', () => {
+    assert.match(pluginText('skills/new/SKILL.md'), /atelier base --json/)
   })
 
   it('le template spec-epic propose integration_branch [FEAT-21 AC-12]', () => {

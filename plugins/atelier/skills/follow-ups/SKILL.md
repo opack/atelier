@@ -15,7 +15,7 @@ Une suite est un travail ou une vérification laissé à faire par un chantier c
 
 Une demande de fermeture qui donne une référence `<ID>/Fn` va directement au §4, sans liste ; le fetch du §4 reste unique pour toute la demande.
 
-Si le dépôt a un remote (`git remote`), lance d'abord `GIT_TERMINAL_PROMPT=0 git fetch --all --prune --quiet` : l'état « en cours » et les chantiers qui traitent une suite viennent aussi des branches distantes. Un échec (réseau, droits) se signale en une ligne et ne bloque pas. Sans remote, ne lance pas de fetch et ne dis rien.
+Lis `atelier remote --json` (sans `2>&1`) ; si `project.remotes` n'est pas vide (`project.push.reason` autre que `no-remote`), lance d'abord `GIT_TERMINAL_PROMPT=0 git fetch --all --prune --quiet` : l'état « en cours » et les chantiers qui traitent une suite viennent aussi des branches distantes. Un échec (réseau, droits) se signale en une ligne et ne bloque pas. Sans remote, ne lance pas de fetch et ne dis rien.
 
 Puis lance `atelier follow-ups --json` **sans `2>&1`** : sortie d'erreur et sortie standard ne se mélangent pas. Tu obtiens un tableau d'objets `id`, `origin`, `text`, `state` (`open` ou `in-progress`), `closedAt` et `by` (les chantiers qui la traitent, avec « ici » ou leurs branches). En cas d'échec, relaie le message et arrête-toi.
 
@@ -59,4 +59,4 @@ atelier commit-docs <ID> 'close <ID>/Fn' "<bilan>"
 
 Si le commit échoue, rapporte le message et indique `git restore <bilan>` pour défaire l'écriture (en compagnon : `git -C "<atelierRoot>" restore "<bilan>"`).
 
-Après chaque commit, montre la ligne écrite et le hash du commit, indique `git revert <hash>` pour l'annuler (en compagnon : `git -C "<atelierRoot>" revert <hash>`, puis, si le compagnon a un remote, `git -C "<atelierRoot>" push <remote> <branche>` : le remote suivi par la branche, sinon `origin`, sinon l’unique remote, comme `commit-docs`), et, en mode projet, dis que la fermeture ne vaut, ailleurs que sur la branche courante, qu'une fois cette branche fusionnée (en compagnon, la fermeture vaut dès son commit : le compagnon n'a qu'une branche).
+Après chaque commit, montre la ligne écrite et le hash du commit, indique `git revert <hash>` pour l'annuler (en compagnon : `git -C "<atelierRoot>" revert <hash>`, puis, si `companion.push.args` de `atelier remote --json` est une liste, `git -C "<atelierRoot>"` suivi de ces arguments, comme `commit-docs` ; sinon selon `companion.push.reason` : `no-remote` (rien à pousser, ne dis rien), `detached` (dis-le : HEAD détaché, rien n'est poussé), `remote-unchosen` (relaie `companion.push.message`) ; `companion` vaut `null` quand le compagnon est inutilisable : relaie `companionProblem` de `atelier status --json`), et, en mode projet, dis que la fermeture ne vaut, ailleurs que sur la branche courante, qu'une fois cette branche fusionnée (en compagnon, la fermeture vaut dès son commit : le compagnon n'a qu'une branche).

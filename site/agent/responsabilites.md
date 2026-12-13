@@ -11,7 +11,7 @@ atelier automatise le mécanique et le déterministe. Le reste vous appartient.
 | La signature de la spec | Signature |
 | Le choix d’approche | Conception |
 | La relecture des tests (en supervision `full` ; sinon les décisions du relecteur de tests, voir [La supervision](../fondations/supervision)) | Tests d’abord |
-| La validation de chaque tranche | Implémentation |
+| La validation de chaque tranche (en supervision `full` ; en `light`, seulement quand un point ou une décision vous attend, voir [La supervision](../fondations/supervision)) | Implémentation, revue |
 | Le verdict | Clôture |
 | « L’IA me ralentit-elle ici ? » | Tout le temps |
 
