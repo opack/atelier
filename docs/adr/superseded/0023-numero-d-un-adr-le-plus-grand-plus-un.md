@@ -2,6 +2,7 @@
 
 - Date : 2026-12-08
 - Chantiers d'origine : EPIC-50, FEAT-53
+- Remplacée par : 0047
 
 ## Contexte
 Jusqu'à EPIC-50, le numéro d'un ADR se choisissait à la main, avec un risque de collision entre chantiers menés en parallèle sur des branches différentes, déjà vécu pour les identifiants de chantier (FIX-42, FEAT-43). Un ADR ne se modifie plus une fois en vigueur, remplacé ou rejeté (ADR 0014) : un numéro en double ne se corrige donc pas après coup. Le chemin d'un ADR change avec son état (ADR 0014) : seul son numéro reste stable.
