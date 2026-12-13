@@ -335,3 +335,28 @@ Informations du relecteur (sans traitement) : les libellés « faire vérifier p
 - Bilan de la revue : RD20 vérifié (une seule règle, celle de `commandSetReviewed`, aucune régression, 1647 tests verts, aucun test modifié depuis le gel) ; RD13, RD21 et RD22 restent reportés à la tranche 10.
 
 Informations du relecteur (sans traitement) : le cas « phase `implementing` avec TDD effectif `no` » corrigé par RD20 n'est couvert par aucun test, mais il est inatteignable par les commandes (`set-tdd` refusé après le gel).
+
+## Revue 1 : tranche 10 : 2026-12-13
+- Commit revu : 9b50b37
+- Base : c575051 (slice_base)
+
+### Bloquant
+| Point | Fichier | Traitement |
+|---|---|---|
+| Aucun | | |
+
+### À discuter
+| Point | Fichier | Traitement |
+|---|---|---|
+| RD23. Le raccourci de `/atelier:build` qui lance overfit-checker seul exige `codeCommitted: true`, qui vaut `false` après un regel sans nouveau code et `null` pour une revue obsolète : il ne s'atteint pas après une réouverture des tests | plugins/atelier/skills/build/SKILL.md:30 | corrigé (871ded6) : condition « tests figés, trace overfit absente, contrôles verts », sans `codeCommitted` ; phrase du site corrigée (option A, accord Didier) |
+| RD24. `/atelier:review` ne dit pas à quel moment lire le `head` consigné comme commit revu : lu après les corrections, la relance porte sur un diff vide | plugins/atelier/skills/review/SKILL.md:88 | corrigé (871ded6) : `head` lu au lancement du reviewer, avant toute correction |
+| RD25. `head` et `workItem.reviewTraces` de `status --json` absents du site | site/reference/commandes.md:36 | corrigé (871ded6) |
+| RD26. La page des ADR ne dit pas qu'`adr accept` exige la trace de spec-critic (AC-20) | site/projet/pret-pour-ia.md:131 | corrigé (871ded6) |
+| RD27. La réécriture de la lecture des titres de FEAT-77 après la fusion de main (ec1215d), qui adapte des tests de FEAT-77, n'est consignée ni dans `decisions.md` ni dans `plan.md` | plugins/atelier/lib/review-points-validation.mjs:16 | corrigé (decisions.md et plan.md, commités avec cette revue) : choix « chantier » partout validé par Didier |
+
+- Informations :
+- Fusions 49e77c6 et 9b50b37 bien résolues (`WORK_ITEM_REVIEW`, `VOCABULARY.review`, 0.33.0 gardé, `sign` cumule la recette ADR de FIX-113 et `record-review`).
+- RD13, RD21 et RD22 réellement corrigés (6b75a51).
+- L'ADR 0006 porte encore « Portée modifiée par : 0019 » ; 0036 le signale, un ADR accepté ne s'amende pas.
+- Le commentaire d'en-tête de ce `review.md` garde l'ancien texte du modèle ; sans effet.
+- Note de PR à écrire à la clôture : les chantiers en cours enregistrent leurs relectures et renomment leurs titres sans portée.

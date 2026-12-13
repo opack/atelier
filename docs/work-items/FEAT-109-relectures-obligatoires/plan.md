@@ -10,6 +10,7 @@ Un domaine pur `review-traces` porte les règles de trace (quel relecteur s'enre
 - `lib/write-guard.mjs` : les quatre champs dans `COMMAND_SPEC_FIELDS`.
 - `lib/vocabulary.mjs` : « Revue », portées « tranche », « chantier », « ensemble », « Commit revu ».
 - `lib/review-points.mjs` (ou un sous-domaine `review-sections` au-delà de 400 lignes), `lib/review.mjs`, `lib/cli/review.mjs` : sections par portée, AC-22.
+- `lib/review-points-validation.mjs` : titres de revue lus par `review-sections` (tranche 10, après la fusion de main 0.32.0 : voir `decisions.md`).
 - `lib/tdd.mjs`, `lib/cli/tdd.mjs` : garde du gel, effacements.
 - `lib/cli/spec.mjs` : garde de la signature.
 - `lib/cli/adr.mjs` : garde de l'acceptation, refus en code 2 ; `--check` n'exige pas la trace.

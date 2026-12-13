@@ -194,3 +194,9 @@ Une décision qui s'impose aux chantiers suivants (portée projet) devient un AD
 ## 2026-12-13 : ADR 0035 acceptée par Opack
 
 ## 2026-12-13 : ADR 0036 acceptée par Opack
+
+## 2026-12-13 : tranche 10, lecture des titres de revue après la fusion de main 0.32.0 (accord Didier, RD27)
+- Contexte : FEAT-77 (`lib/review-points-validation.mjs`) lisait ses propres titres de revue, avec `## Revue N : <date>` sans portée pour un chantier à tranche unique ; FEAT-109 (AC-12, AC-13) exige « chantier » comme portée, et `set-reviewed` refusait déjà le titre sans portée.
+- Choix : « chantier » partout pour une tranche unique ; `review-points-validation` lit les titres par `reviewTitleScope` et `currentReviewScope` (`review-sections.mjs`), un seul lecteur de titres (ec1215d). FEAT-77 AC-3 est remplacé sur ce point.
+- Tests de FEAT-77 adaptés dans `review-points-validation.test.mjs` (5 titres) : titres sans portée réécrits avec « chantier » ; le cas « titre sans numéro » (`Revue : tranche 2 : <date>`, devenu valide avec la grammaire tolérante) remplacé par une date invalide, l'assertion gardant son sens. `tdd-slice.test.mjs` : 2 lignes `record-review` ajoutées.
+- Écartés : lire aussi la forme sans portée (deux formes, contraire à l'ADR 0011), garder la forme de FEAT-77 (amender AC-12, rouvrir des tests figés des tranches 6 et 7).
