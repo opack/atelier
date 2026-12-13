@@ -37,19 +37,19 @@ L’autopilot lance aussi la **revue du chantier**, y compris la revue unique d�
 
 Chaque étape est menée par un sous-agent `step-runner` **neuf** (sauf en [mode direct](#le-mode-direct)). Il invoque la skill d’étape comme si vous l’aviez tapée et lance lui-même ses propres sous-agents (`implementer`, `reviewer`, `test-writer`…), donc deux niveaux sous votre session. Il reçoit une seule commande et les chemins du chantier, jamais la conversation.
 
-Le travail lourd vit dans les sous-agents : votre session ne garde que leurs **comptes rendus**, qui forment l’historique du chantier, relisible après coup. Le transcript complet de chaque sous-agent reste consultable (`/tasks`).
+Le travail lourd vit dans les sous-agents : en mode `step-runner`, votre session ne garde que leurs **comptes rendus** (en [mode direct](#le-mode-direct), l’historique est la conversation), qui forment l’historique du chantier, relisible après coup. Le transcript complet de chaque sous-agent reste consultable (`/tasks`).
 
-Rien n’est écrit sur le disque par l’autopilot. Il ne garde en mémoire que l’empreinte de l’état rendue après la dernière étape menée à son terme, l’identifiant du sous-agent qui attend une réponse, et les comptes rendus. Si une compaction les perd, il lance l’étape que désigne la CLI : au pire, une étape est relancée une fois de plus.
+Rien n’est écrit sur le disque par l’autopilot. En mode `step-runner` (voir le [mode direct](#le-mode-direct) sinon), il ne garde en mémoire que l’empreinte de l’état rendue après la dernière étape menée à son terme, l’identifiant du sous-agent qui attend une réponse, et les comptes rendus. Si une compaction les perd, il lance l’étape que désigne la CLI : au pire, une étape est relancée une fois de plus.
 
 ## Le mode direct
 
-Quand Claude Code n'autorise pas deux niveaux de sous-agents (`CLAUDE_CODE_MAX_SUBAGENT_SPAWN_DEPTH` inférieure à 2, comme dans certaines sessions cloud), un `step-runner` ne pourrait pas lancer les sous-agents de l'étape. `atelier autopilot --json` le dit par son champ `mode` (`direct`), et l'autopilot **invoque lui-même la skill d'étape dans votre session**, sans `step-runner`. Le choix est automatique, sans paramètre, et se relit à chaque appel.
+Quand Claude Code n’autorise pas deux niveaux de sous-agents (`CLAUDE_CODE_MAX_SUBAGENT_SPAWN_DEPTH` inférieure à 2, comme dans certaines sessions cloud), un `step-runner` ne pourrait pas lancer les sous-agents de l’étape. `atelier autopilot --json` le dit par son champ `mode` (`direct`), et l’autopilot **invoque lui-même la skill d’étape dans votre session**, sans `step-runner`. Le choix est automatique, sans paramètre, et se relit à chaque appel.
 
-- **Ce qui reste isolé** : le travail lourd et les relectures indépendantes. La skill d'étape lance ses sous-agents (`implementer`, `reviewer`, `test-writer`…), neufs, un seul niveau sous votre session.
-- **Ce qui ne l'est plus** : l'étape elle-même ne tourne pas dans un contexte neuf. Votre session garde la coordination de chaque étape (texte de la skill, rapports des sous-agents, tri des points, échanges) et le souvenir des étapes précédentes.
-- **Les questions** ne sont plus relayées : la skill d'étape vous les pose directement, avec options, recommandation et conséquences. Il n'y a pas de sous-agent à reprendre.
-- **Ce qui ne change pas** : l'autopilot relit la CLI avec `--after` une fois la « Fin d'étape » atteinte ; la pause, l'amendement, `sign`, `close` et `adr` demandés dans une réponse l'arrêtent ; une étape qui s'arrête d'elle-même (amendement, test à revoir, échec) l'arrête aussi.
-- **Contexte** : il se remplit plus vite qu'en mode `step-runner` ; la parade est la même (voir plus bas).
+- **Ce qui reste isolé** : le travail lourd et les relectures indépendantes. La skill d’étape lance ses sous-agents (`implementer`, `reviewer`, `test-writer`…), neufs, un seul niveau sous votre session.
+- **Ce qui ne l’est plus** : l’étape elle-même ne tourne pas dans un contexte neuf. Votre session garde la coordination de chaque étape (texte de la skill, rapports des sous-agents, tri des points, échanges) et le souvenir des étapes précédentes.
+- **Les questions** ne sont plus relayées : la skill d’étape vous les pose directement, avec options, recommandation et conséquences. Il n’y a pas de sous-agent à reprendre.
+- **Ce qui ne change pas** : l’autopilot relit la CLI avec `--after` une fois la « Fin d’étape » atteinte ; la pause, l’amendement, `sign`, `close` et `adr` demandés dans une réponse l’arrêtent ; une étape qui s’arrête d’elle-même (amendement, test à revoir, échec) l’arrête aussi.
+- **Contexte** : il se remplit plus vite qu’en mode `step-runner` ; la parade est la même (voir plus bas).
 
 Pour retrouver un contexte neuf par étape, réglez la profondeur dans le projet : voir [Garanties et limites](../reference/limites#l-autopilot-et-la-version-de-claude-code).
 

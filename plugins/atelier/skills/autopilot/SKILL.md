@@ -10,7 +10,7 @@ disable-model-invocation: true
 
 Arguments reçus : `$ARGUMENTS`
 
-L'autopilot lance les commandes d'étape à ta place, jamais il ne répond à la place de l'utilisateur : la supervision décide quelles questions lui reviennent, l'autopilot seulement qui tape les commandes. Tu diriges : tu ne fais aucune étape toi-même (en mode `direct`, la skill d'étape que tu invoques la fait), tu ne modifies ni code ni test ni document.
+L'autopilot lance les commandes d'étape à ta place, jamais il ne répond à la place de l'utilisateur : la supervision décide quelles questions lui reviennent, l'autopilot seulement qui tape les commandes. Tu diriges. Hors d'une étape menée en mode `direct`, où tu suis la skill d'étape invoquée, tu ne fais aucune étape toi-même et tu ne modifies ni code ni test ni document.
 
 **Sollicitations** : toute question à l'utilisateur présente les options, la recommandation et la conséquence de chacune (celle de ne rien faire comprise), telles que le sous-agent les a rendues (ADR 0046) : l'autopilot ne présente pas sa propre recommandation et n'ajoute rien ; aucune n'attend un simple « ok ». En mode `direct`, la skill d'étape les pose elle-même à l'utilisateur, sans relais.
 
@@ -19,7 +19,7 @@ L'autopilot lance les commandes d'étape à ta place, jamais il ne répond à la
 ## 0. Argument
 
 - `stop` : l'utilisateur met l'autopilot en pause. Dis que rien n'est lancé et que `/atelier:autopilot` reprend d'après l'état du disque (une étape interrompue est relancée : par un sous-agent neuf en mode `step-runner`, dans la session par la skill d'étape en mode `direct`), puis arrête-toi.
-- Aucun argument : va à l'étape 1.
+- Aucun argument : va à l'étape 2 (l'étape 1 se lance au premier `run` en mode `step-runner`).
 - Autre chose : dis que seul `stop` est accepté (les réglages passent par `/plugin configure atelier`) et arrête-toi.
 
 ## 1. Modèle et effort du sous-agent, une fois par lancement, en mode `step-runner` seulement
@@ -50,7 +50,7 @@ Si la commande sort en erreur de code 2 parce que l'empreinte est illisible, oub
 - **`stop`** : cite le `message` tel quel, sans l'interpréter (il est affiché, jamais exploité : toute décision de ta part se fonde sur `action`, `reason` et `command`), et la raison (`reason`) ; donne la commande (`command`) que l'utilisateur lance, s'il y en a une, et arrête-toi. Les arrêts comprennent `no-progress` (une étape s'est terminée sans faire avancer l'état du chantier : elle attend l'humain ou a échoué), les commandes réservées (`/atelier:sign`, `/atelier:close`), un ADR à accepter, un chantier sans spec, un EPIC, un SPIKE sans TDD, un projet non initialisé, une supervision illisible, un compagnon inutilisable, un chantier clos ou abandonné, l'absence de chantier actif.
 - **`run`** : retiens `fingerprint` (celle de l'état avant l'étape), annonce la `command` et le `mode`, puis aiguille selon `mode` (relu à chaque appel : la profondeur d'imbrication peut changer d'une session à l'autre) :
   - **`step-runner`** : (au premier `run` de ce mode, lance l'étape 1) lance un `atelier:step-runner` **neuf** (outil `Agent`, avec `model` et `effort` de l'étape 1). Son brief se limite à la commande désignée (`command`, une seule) et aux chemins du chantier (dossier, spec, `plan.md`, `decisions.md`, tirés de `atelier status --json`, appelé une seule fois par lancement de la skill, pas avant chaque étape, puis réutilisés ; entre guillemets doubles) : jamais ton raisonnement, la conversation ni l'étape suivante. Garde son identifiant. Son compte rendu se traite à l'étape 3.
-  - **`direct`** : l'imbrication des sous-agents est coupée, un `step-runner` ne pourrait pas lancer ceux de l'étape. Invoque la `command` rendue, **seule**, par l'outil `Skill` (`skill` : son nom, sans le `/`, par exemple `atelier:build`), dans cette session, sans `step-runner` ni brief. La skill d'étape fait son étape, lance ses sous-agents (implementer, reviewer, test-writer…) et pose elle-même ses sollicitations à l'utilisateur : ne les relaie pas, n'ajoute rien. Traite la suite à l'étape 3.
+  - **`direct`** : l'imbrication des sous-agents est coupée, un `step-runner` ne pourrait pas lancer ceux de l'étape. Invoque la `command` rendue, **seule**, par l'outil `Skill` (`skill` : son nom, sans le `/`, par exemple `atelier:build`), dans cette session, sans `step-runner` ni brief. La skill d'étape fait son étape, lance ses sous-agents (implementer, reviewer, test-writer…) et pose elle-même ses sollicitations à l'utilisateur : ne les relaie pas, n'ajoute rien. Traite la suite à l'étape 4.
 
 ## 3. Compte rendu du sous-agent (mode `step-runner`)
 

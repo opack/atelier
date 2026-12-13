@@ -85,7 +85,7 @@ Pour garder un contexte neuf par étape, réglez la profondeur dans `.claude/set
 }
 ```
 
-La valeur est une chaîne, et une session neuve est nécessaire pour qu’elle soit prise en compte. Éprouvé en cloud le 2026-12-13 avec Claude Code 2.1.346 : la variable vaut alors 3 et un sous-agent peut lancer un sous-agent ; l’autopilot revient au mode `step-runner`. Claude Code ne documente pas ce réglage. En mode compagnon, c’est un fichier du client que atelier n’écrit pas (ADR 0021) : il reste à votre charge.
+La valeur est une chaîne, et une session neuve est nécessaire pour qu’elle soit prise en compte. Éprouvé en cloud le 2026-12-13 avec Claude Code 2.1.346 : la variable vaut alors 3 et un sous-agent peut lancer un sous-agent ; l’autopilot revient au mode `step-runner`. Claude Code ne documente pas ce réglage. En mode compagnon, c’est un fichier du client qu’atelier n’écrit pas (ADR 0021) : il reste à votre charge.
 
 ### La limite de contexte de l’autopilot
 
