@@ -103,3 +103,27 @@ Informations : remarques du relecteur sans rien à trancher, sans identifiant ; 
   - Le hook ne couvre que les outils d'écriture ; une écriture par Bash lui échappe ; antérieur au chantier.
   - Pas de troisième revue : RD12 et RD13 (une ligne de texte) corrigés sans relance, sur choix de l'utilisateur.
 - Bilan de la revue : aucun bloquant ; une décision tranchée par l'utilisateur, une correction de forme.
+
+## Revue 1 : tranche 4 : 2026-12-13
+- Commit revu : ec52b8f
+- Base : bab8acb
+
+### Bloquant
+| Point | Fichier | Traitement |
+|---|---|---|
+| Aucun | | |
+
+### À discuter
+| Point | Fichier | Traitement |
+|---|---|---|
+| RD14. Une commande d'étape lancée par une autre pour traiter un point « s'arrête » au lieu de lui rendre la main | plugins/atelier/skills/build/SKILL.md:100 (et `plan`, `write-tests`, `review`) | corrigé (9d878a1) |
+| RD15. Règle de renommage des points sans identifiant rattachée à l'option « les laisser » | plugins/atelier/skills/review/SKILL.md:98 | corrigé (9d878a1) |
+| RD16. « S'il demande explicitement l'étape suivante, lance-la » non exclu sous `step-runner` | plugins/atelier/skills/build/SKILL.md:101 (et `plan`, `write-tests`, `review`) | corrigé (9d878a1) : « à la main seulement » ; la règle sera reprise dans `step-runner.md` en tranche 5 (accord de l'utilisateur, 2026-12-13) |
+| RD17. « Ce qui irait à l'utilisateur est rendu » ne distingue pas une question d'une annonce | plugins/atelier/skills/build/SKILL.md:102 (et `plan`, `write-tests`, `review`) | corrigé (9d878a1) : une question est rendue et l'étape s'arrête ; une annonce va au compte rendu final (accord de l'utilisateur, 2026-12-13) |
+
+- Informations :
+  - La « Suite » de `build` pour un SPIKE sans TDD diffère de `nextCommand` ; antérieur au chantier, cas refusé par l'autopilot.
+  - `/atelier:autopilot` et `step-runner` cités avant d'exister (tranche 5), choix consigné dans `decisions.md`.
+  - « Repartir d'un contexte propre » sans objet sous `step-runner`, sans effet.
+  - La section « Fin d'étape » est recopiée quatre fois sans test d'identité ; choix consigné.
+- Bilan de la revue : aucun bloquant ; deux corrections directes faites ; deux décisions tranchées par l'utilisateur.
