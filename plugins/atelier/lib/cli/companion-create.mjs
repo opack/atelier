@@ -12,7 +12,7 @@ import { gitText, ignoredByGit, ignoresCase } from './companion-place.mjs'
 import { canonicalPath } from './companion-roots.mjs'
 
 const USAGE = 'Usage : atelier companion create <emplacement>  (configuration JSON sur l’entrée standard)'
-const INITIAL_SUBJECT = 'chore: initialise le compagnon atelier'
+const INITIAL_SUBJECT = 'chore(atelier): install atelier'
 
 function fail(message) {
   console.error(message)
