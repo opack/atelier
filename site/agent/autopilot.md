@@ -15,7 +15,7 @@ Aucun niveau de supervision n’est réservé à l’autopilot, et l’autopilot
 |---|---|---|
 | `full` | Vous tapez chaque commande d’étape et vous décidez de tout, y compris de la relecture des tests et de chaque validation. | Vous lancez l’autopilot une fois, puis vous répondez à tout sans taper de commande d’étape : il pose chaque question à son tour. |
 | `light` | Vous tapez chaque commande d’étape, mais vous ne décidez que de la spec, du plan, des décisions à trancher et de la revue du chantier. | Vous lancez l’autopilot une fois : il avance seul sur ce que l’IA valide, et vous ne répondez qu’aux décisions. |
-| `minimal` | Vous tapez chaque commande d’étape, mais vous ne décidez que de la spec et de la revue du chantier, sur le dossier de décisions. | Vous lancez l’autopilot et vous vous comportez en product owner : vous signez la spec, puis vous validez la revue du chantier, et rien d’autre. |
+| `minimal` | Vous tapez chaque commande d’étape, mais vous ne décidez que de la spec et de la revue du chantier, sur le dossier de décisions. | Vous lancez l’autopilot et vous vous comportez en product owner : vous signez la spec, puis vous validez la revue du chantier. |
 
 À tous les niveaux, la signature, l’acceptation d’un ADR, l’amendement de la spec et la clôture restent des commandes que **vous** tapez : l’autopilot s’arrête devant chacune et vous la nomme.
 
@@ -70,8 +70,9 @@ L’autopilot s’arrête en disant pourquoi et quelle commande vous lancez ensu
 | `no-work-item` | aucun chantier actif | `/atelier:use <ID>` |
 | `no-progress` | une étape s’est terminée sans faire avancer l’état du chantier (même empreinte avant et après) : elle attend l’humain, ou a échoué | la commande de l’étape, à la main, pour voir ce qui bloque |
 
-Deux arrêts viennent de l’étape elle-même, pas de la CLI :
+Les autres arrêts viennent de l’étape ou de votre réponse, pas de la CLI :
 
+- **un arrêt de l’étape** : `step-runner` rend `Arrêt :` (échec, test à revoir, imbrication des sous-agents coupée). L’autopilot cite la cause et la commande que vous lancez, sans rien relancer ;
 - **un amendement de la spec** : il exige votre « oui » direct, qu’aucun relais ne remplace. L’autopilot vous donne `/atelier:amend <quoi, pourquoi>`, puis, en TDD si des critères ont bougé, `/atelier:write-tests <raison>`, puis `/atelier:autopilot` pour reprendre ;
 - **une réponse qui demande `sign`, `close` ou `adr`** : même chose, l’autopilot vous nomme la commande sans reprendre le sous-agent.
 
