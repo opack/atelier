@@ -70,3 +70,5 @@ Une entrée écrite par l'IA sans accord de l'utilisateur, à tout niveau de sup
 - AD4 : raison de l'option « par `atelier adr new` » réécrite (l'ADR 0026 a écarté cette option, il ne l'interdit pas).
 - AD5 : Contexte nuancé (« très probablement ») et Conséquence 1 bornée au cas où récupération et push ont lieu.
 - Conséquence : l'ADR 0047 est retouché avant acceptation.
+
+## 2026-12-13 : ADR 0047 acceptée par Claude

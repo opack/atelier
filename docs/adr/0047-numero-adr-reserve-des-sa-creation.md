@@ -1,6 +1,6 @@
 # 0047. Le numéro d'un ADR est le plus grand vu après récupération du remote, plus un, et se réserve par un push dès la création
 
-- Date :
+- Date : 2026-12-13
 - Chantiers d'origine : EPIC-50, FEAT-53, FIX-113
 - Remplace : 0023
 
