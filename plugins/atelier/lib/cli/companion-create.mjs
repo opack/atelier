@@ -47,7 +47,7 @@ function refuseForbiddenPlace(place) {
   const problem = placementOf(project, place, canonical, layout)
   if (problem === null) return
   const onlyExclusion = placementOf(project, place, canonical, layout, { assumeIgnored: true }) === null
-  const hint = onlyExclusion ? ' Si l’emplacement est dans l’arbre du projet, `atelier companion prepare <emplacement>` le rend ignoré.' : ''
+  const hint = onlyExclusion ? ' Lance d’abord `atelier companion prepare <emplacement>`, qui pose l’exclusion.' : ''
   fail(`${problem}${hint} Rien n’a été écrit.`)
 }
 
