@@ -11,6 +11,8 @@ source:
 signed_by: Opack
 signed_at: 2026-12-11
 rel_depends_on: TEC-96
+reviewed_commit: c1d1183ccb1a0f555c2cf21e17692342eb6d8127
+slice: 1
 ---
 
 # FIX-113 Réserver le numéro d'un ADR dès sa création
