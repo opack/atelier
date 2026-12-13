@@ -7,23 +7,37 @@ import { atelierRootOf } from '../common.mjs'
 import { parseWorktrees, staleDaysOf } from '../problems.mjs'
 import { gitOutput } from './common.mjs'
 import { readBranchRefs } from './relations.mjs'
+import { defaultBranchAmong, defaultBranchCandidates } from '../remote.mjs'
+import { defaultBranchRemote, remotesOf } from './remote.mjs'
+import { integrationResolver } from './ready.mjs'
 import { bypassPath } from './write-guard.mjs'
 import { canonicalPath } from './companion-roots.mjs'
 
-// { refs, worktrees, worktreeRoot, staleDays, warnings } for problemsSection. `branchRefs` are the
+// { refs, worktrees, worktreeRoot, referenceBranch, staleDays, warnings } for problemsSection. `branchRefs` are the
 // refs already read with the index (those of the atelier root); in a companion the branches and the
 // worktrees live in the project repository, which is read here. `worktreeRoot` is the absolute
 // directory the paths of the worktrees are relative to: the main worktree of the project, or the
 // root of the companion.
-export function problemsInputs(projectRoot, config, branchRefs) {
+// `integrationOf` (name of an integration branch → its base, as readyOfIndex chose it) is built here
+// when the caller has none; `refs` are the names of the refs of the index. `referenceBranch` (the reference branch as the index knows it) comes from the refs already read
+// (`branchRefs`, `symrefs`) unless the caller has it: the only git call is the list of the remotes.
+export function problemsInputs(projectRoot, config, branchRefs, symrefs, { branch, refs: refNames, referenceBranch = undefined, integrationOf = null }) {
   const companion = config.mode === 'companion'
   const { worktrees, worktreeRoot } = readWorktrees(projectRoot, companion ? atelierRootOf(projectRoot, config) : null)
   return {
     refs: companion ? readBranchRefs(projectRoot) : branchRefs,
     worktrees,
     worktreeRoot,
+    integrationRefOf: integrationOf ?? integrationResolver(projectRoot, new Set(refNames), branch, () => remotesOf(projectRoot)),
+    referenceBranch: companion ? null : referenceBranch === undefined ? referenceFromRefs(projectRoot, branchRefs, symrefs) : referenceBranch,
     ...staleDaysOf(config),
   }
+}
+
+// The reference branch (`origin/main`) among the refs read, by the rule of the remote; null when unknown.
+function referenceFromRefs(projectRoot, branchRefs, symrefs) {
+  const refs = new Set(branchRefs.map(({ branch, local }) => (local ? `refs/heads/${branch}` : `refs/remotes/${branch}`)))
+  return defaultBranchAmong(defaultBranchCandidates(defaultBranchRemote(projectRoot)), { refs, symrefs })
 }
 
 // The text of a bypass file; an unreadable one (directory, permissions) gives an empty text, which

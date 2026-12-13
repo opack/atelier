@@ -4,8 +4,8 @@
 import { specStatus } from './common.mjs'
 import { workItemNumber } from './identifiers.mjs'
 import { declaredName, shownVersions } from './list-versions.mjs'
-import { isEpicHeader } from './integration.mjs'
-import { CLOSED_STATUSES, parentsOf, parseRelations } from './relations.mjs'
+import { hasIntegrationBranch, integrationBranchName, isEpicHeader } from './integration.mjs'
+import { CLOSED_STATUSES, headerOf, parentsOf, parseRelations } from './relations.mjs'
 
 // Facts of the version of the work item `id` in the tree of `ref` (a branch of the index, or
 // `currentBranch` for its committed version), or null.
@@ -90,4 +90,94 @@ export function epicChildProblems(index, { currentBranch, planRefOf }) {
     }
   }
   return problems.sort(byEpicThenWorkItem)
+}
+
+// The function giving, for an EPIC id, the ref where its plan is read (see epicChildProblems): for an
+// EPIC with an integration branch, the ref `integrationRefOf(name)` chooses for `epic/<directory>`
+// (ADR 0041; { ref } or anything else when unavailable, then null: not checked, never the reference
+// branch); for the others the reference branch (`referenceBranch`, null when unknown); in a companion,
+// the current branch. Never the branch a plain EPIC names in `branch:`, nor the one an EPIC with an
+// integration branch declares. `integrationRefOf` is called only for an EPIC with an integration branch.
+export function epicPlanRefs(index, { currentBranch, companion, referenceBranch, integrationRefOf }) {
+  const integration = integrationEpics(index, currentBranch, companion)
+  return (epicId) => {
+    if (companion) {
+      return currentBranch
+    }
+    return integration.has(epicId) ? integrationRefOf(integration.get(epicId))?.ref ?? null : referenceBranch
+  }
+}
+
+// The EPICs with an integration branch, judged as workItemBase judges the parents of the children
+// (the header of the current tree, otherwise of the first branch, not the version shown): Map of the
+// id to the name of the integration branch. Empty in a companion.
+function integrationEpics(index, currentBranch, companion) {
+  return new Map(shownVersions(index, currentBranch)
+    .filter(({ id }) => !companion && hasIntegrationBranch(headerOf(index.get(id))))
+    .map(({ id }) => [id, integrationBranchName(index.get(id)?.directory)]))
+}
+
+// Whether the reference branch being unknown (`referenceBranch` null, outside a companion) leaves
+// unchecked the plan of at least one EPIC not closed, without integration branch, whose shown
+// version has a plan that would have been checked (a table of lots, valid or not).
+export function plansSkippedForWantOfReference(index, { currentBranch, companion, referenceBranch }) {
+  if (companion || referenceBranch) {
+    return false
+  }
+  const integration = integrationEpics(index, currentBranch, companion)
+  return shownVersions(index, currentBranch).some(({ id, data, lots }) =>
+    isEpicHeader(data) && !CLOSED_STATUSES.includes(specStatus({ data })) && !integration.has(id)
+    && Boolean(lots) && !['no-section', 'no-table', 'no-column'].includes(lots.kind))
+}
+
+// ---------- Text ----------
+
+export const EPIC_PLAN_TEXTS = {
+  title: 'Plans d’EPIC',
+  invalidPlan: 'plan invalide',
+}
+
+const lotLabel = (order) => (order === null ? 'plan' : `lot ${order}`)
+const distinct = (orders) => [...new Set(orders)]
+// The lots cited, with their article: « le lot 2 », « les lots 1, 3 ».
+const lotsLabel = (orders) => {
+  const shown = distinct(orders)
+  return shown.length > 1 ? `les lots ${shown.join(', ')}` : `le lot ${shown[0]}`
+}
+const timesLabel = (count) => (count === 2 ? 'deux fois' : `${count} fois`)
+
+const LOT_PROBLEM_TEXTS = {
+  'several-tables': () => 'plusieurs tableaux dans la section des lots',
+  'empty-table': () => 'tableau des lots sans ligne',
+  'invalid-order': () => 'ordre qui n’est pas un entier positif',
+  'duplicate-order': () => 'ordre en double',
+  'cell-count': () => 'nombre de cellules différent de celui de l’en-tête',
+  'malformed-cell': () => 'cellule des chantiers mal formée',
+}
+
+// The sentence of a problem of an invalid plan ({ code, order, workItems }).
+function lotProblemText({ code, order, workItems }) {
+  const text = Object.hasOwn(LOT_PROBLEM_TEXTS, code) ? LOT_PROBLEM_TEXTS[code]() : code
+  return `${lotLabel(order)} : ${text}${workItems.length ? ` (${workItems.join(', ')})` : ''}`
+}
+
+// The text of an inconsistency of family 4 (a line of `list --problems` and an item of the page).
+export function formatEpicPlanProblem(problem) {
+  const { epic, workItem, orders } = problem
+  switch (problem.code) {
+    case 'invalid-plan':
+      return `${epic} : ${EPIC_PLAN_TEXTS.invalidPlan} (${problem.problems.map(lotProblemText).join(' ; ')})`
+    case 'unknown-work-item':
+      return `${epic} : ${workItem} cité par ${lotsLabel(orders)}, chantier inconnu`
+    case 'other-parent':
+      return `${epic} : ${workItem} cité par ${lotsLabel(orders)}, mais ${problem.parents.length ? `son parent est ${problem.parents.join(', ')}` : 'il n’a pas de parent'}`
+    case 'cited-twice':
+      return distinct(orders).length > 1
+        ? `${epic} : ${workItem} cité par plusieurs lots (${distinct(orders).join(', ')})`
+        : `${epic} : ${workItem} cité ${timesLabel(orders.length)} dans ${lotsLabel(orders)}`
+    case 'not-in-plan':
+      return `${epic} : ${workItem} absent du plan`
+    default:
+      return `${epic} : ${problem.code}`
+  }
 }

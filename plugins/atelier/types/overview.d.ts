@@ -102,14 +102,30 @@ export type OverviewFollowUpCiter = {
   branches: string[]
 }
 
-// Inconsistencies among the work items (FEAT-89). `epicPlans` is typed by the slice that computes it.
+// Inconsistencies among the work items (FEAT-89).
 export type ProblemsSection = {
   duplicates: DuplicateProblem[]
   stale: StaleProblem[]
   bypasses: BypassProblem[]
-  epicPlans: unknown[]
+  epicPlans: EpicPlanProblem[]
   staleDays: number
   warnings: ProblemsWarning[]
+}
+
+// An inconsistency between the plan of an EPIC not closed and its children. `orders`: the orders of
+// the lots citing `workItem`; `parents`: the parents of `workItem` (none of them the EPIC);
+// `problems`: those of an invalid plan.
+export type EpicPlanProblem =
+  | { epic: string; code: 'invalid-plan'; problems: EpicPlanLotProblem[] }
+  | { epic: string; code: 'unknown-work-item' | 'cited-twice'; workItem: string; orders: number[] }
+  | { epic: string; code: 'other-parent'; workItem: string; orders: number[]; parents: string[] }
+  | { epic: string; code: 'not-in-plan'; workItem: string }
+
+// A problem of an invalid plan (`order`: null when it is not about a lot).
+export type EpicPlanLotProblem = {
+  code: 'several-tables' | 'empty-table' | 'invalid-order' | 'duplicate-order' | 'cell-count' | 'malformed-cell'
+  order: number | null
+  workItems: string[]
 }
 
 // A started work item judged on the last commit of its branch (`lastCommitAt`, ISO 8601; `stale`: more
@@ -135,7 +151,7 @@ export type BypassProblem =
     }
   | { worktree: string; code: 'unreadable' }
 
-export type ProblemsWarning = { code: 'invalid-stale-days'; value: unknown }
+export type ProblemsWarning = { code: 'invalid-stale-days'; value: unknown } | { code: 'no-reference-branch' }
 
 // `locations`: the trees where the duplicate occurs (null: the current tree, else a branch).
 export type DuplicateProblem =

@@ -21,10 +21,10 @@ export function commandList(argumentList) {
   const projectRoot = findProjectRoot()
   const config = requireConfig(projectRoot)
   const branch = currentBranch(atelierRootOf(projectRoot, config))
-  const { index, refs, branchRefs } = readWorkItemIndex(projectRoot, config, branch)
+  const { index, refs, branchRefs, symrefs } = readWorkItemIndex(projectRoot, config, branch)
   const companion = config.mode === 'companion'
   if (options.problems) {
-    const inputs = problemsInputs(projectRoot, config, branchRefs)
+    const inputs = problemsInputs(projectRoot, config, branchRefs, symrefs, { branch, refs })
     const section = problemsSection(index, { currentBranch: branch, companion, generatedAt: new Date().toISOString(), ...inputs })
     if (options.json) {
       console.log(JSON.stringify(section, null, 2))

@@ -7,23 +7,27 @@ import { carriesCurrentBranch, carryingBranches, declaredName, shownVersions } f
 import { byNumber } from './list.mjs'
 import { isStale } from './overview-script.mjs'
 import { hasIntegrationBranch, isEpicHeader } from './integration.mjs'
+import { EPIC_PLAN_TEXTS, epicChildProblems, epicPlanRefs, formatEpicPlanProblem, plansSkippedForWantOfReference } from './problems-epic-plans.mjs'
 import { CLOSED_STATUSES, parentsOf, parseRelations } from './relations.mjs'
 
 // Days without activity after which a work item is stale: the default threshold, replaced by `staleDays` of the configuration.
 export const STALE_DAYS = 14
 
 // The `problems` section of the overview model (and of `atelier list --problems --json`): the
-// families of inconsistencies, in codes. The family `epicPlans` is computed by a later slice and
-// stays empty until then. `refs` (see staleProblems), `worktrees` (see bypassProblems), `staleDays`
-// and `warnings` (see staleDaysOf) are given by the caller, with `generatedAt` (ISO 8601).
-export function problemsSection(index, { currentBranch, companion, refs, worktrees = [], staleDays, warnings, generatedAt }) {
+// families of inconsistencies, in codes. `refs` (see staleProblems), `worktrees` (see bypassProblems),
+// `staleDays` and `warnings` (see staleDaysOf) are given by the caller, with `generatedAt` (ISO 8601)
+// and `referenceBranch` (null when unknown) and `integrationRefOf` (name of an integration branch → { ref } or unavailable),
+// where the plans of the EPICs are read (see epicPlanRefs).
+export function problemsSection(index, { currentBranch, companion, refs, worktrees = [], staleDays, warnings, generatedAt, referenceBranch = null, integrationRefOf = () => null }) {
   return {
     duplicates: duplicateProblems(index, { currentBranch, companion }),
     stale: staleProblems(index, { currentBranch, refs, staleDays, generatedAt }),
     bypasses: bypassProblems(index, { currentBranch, refs, worktrees }),
-    epicPlans: [],
+    epicPlans: epicChildProblems(index, { currentBranch, planRefOf: epicPlanRefs(index, { currentBranch, companion, referenceBranch, integrationRefOf }) }),
     staleDays,
-    warnings,
+    warnings: plansSkippedForWantOfReference(index, { currentBranch, companion, referenceBranch })
+      ? [...warnings, { code: 'no-reference-branch' }]
+      : warnings,
   }
 }
 
@@ -282,6 +286,7 @@ function formatStale(problem) {
 // written (the overview page takes them from here).
 export const PROBLEMS_WARNING_TEXTS = {
   'invalid-stale-days': (warning) => `Attention : staleDays ${JSON.stringify(warning.value)} ignoré : un entier strictement positif est attendu.`,
+  'no-reference-branch': () => 'Attention : branche de référence introuvable : les plans d’EPIC qui s’y lisent ne sont pas vérifiés.',
 }
 
 // The message of a warning of the `problems` section; an unknown code is shown as written.
@@ -335,6 +340,9 @@ export function formatProblems(section, { absolute, bypassFile }) {
   }
   if (section.bypasses.length) {
     blocks.push(['Débrayages :', ...section.bypasses.map((problem) => `- ${formatBypass(problem, absolute, bypassFile)}`)].join('\n'))
+  }
+  if (section.epicPlans.length) {
+    blocks.push([`${EPIC_PLAN_TEXTS.title} :`, ...section.epicPlans.map((problem) => `- ${formatEpicPlanProblem(problem)}`)].join('\n'))
   }
   return blocks.length ? blocks.join('\n\n') : PROBLEMS_SHARED_TEXTS.none
 }
