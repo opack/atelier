@@ -61,3 +61,12 @@ Une entrée écrite par l'IA sans accord de l'utilisateur, à tout niveau de sup
 - Contexte : revue 1, le message de `close-check` conseille `atelier adr new` sans la recette.
 - Écarté : corriger ici, parce qu'il faudrait amender la spec pour une ligne de code, sur un cas rare (collision déjà survenue) et détecté.
 - Conséquence : une suite `Fn` au bilan.
+
+## 2026-12-13 : relecture de l'ADR 0047, AD1 à AD5 retenus
+- Contexte : relecture critique avant acceptation (`/atelier:adr 0047`).
+- AD1 : coût porté à « un ou deux commits et pushs de plus par ADR ».
+- AD2 : la récupération à l'acceptation se fait une fois, avant le premier contrôle du numéro (conforme à `/atelier:adr`) ; écarté : un second fetch avant l'acceptation finale, qui demanderait d'amender AC-5.
+- AD3 : nouvelle règle : ni la récupération ni le push ne bloquent ; leur absence ou leur échec se signale.
+- AD4 : raison de l'option « par `atelier adr new` » réécrite (l'ADR 0026 a écarté cette option, il ne l'interdit pas).
+- AD5 : Contexte nuancé (« très probablement ») et Conséquence 1 bornée au cas où récupération et push ont lieu.
+- Conséquence : l'ADR 0047 est retouché avant acceptation.
