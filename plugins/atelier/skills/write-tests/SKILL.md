@@ -68,7 +68,7 @@ Le brief ne porte que des chemins et des faits, jamais ton raisonnement ni la co
 À son retour, vérifie :
 - l'échec pour la bonne raison de chaque test nouveau ou modifié (§2), tableau d'échecs à l'appui, sauf la caractérisation d'un REF, qui doit passer, et un test qui décrit un comportement déjà en place, signalé par l'agent : sur ce qui n'échoue pas pour la bonne raison, relance-le neuf avec ce point ;
 - les étiquettes `[<ID> AC-x]`, le rangement par domaine et les scissions, les seuls `AC` de la tranche (ou la raison d'un test rouvert) ;
-- qu'aucun test figé n'a été touché hors de l'exception ci-dessus (déplacement à l'identique mis à part), et qu'aucune implémentation n'a été écrite.
+- dans son compte rendu, les fichiers écrits ou modifiés ; tu ne compares pas toi-même les tests figés : le hook refuse toute écriture hors des tests, et `atelier freeze-tests` refuse au gel un test figé modifié sans réouverture. Ces commandes font foi.
 
 Soumets chaque décision qu'il rend à l'utilisateur avec les options, ta recommandation et la conséquence de chacune. Applique son choix en relançant un `atelier:test-writer` neuf (même brief, le choix en point à traiter, avec l'identifiant de la décision), puis vérifie son retour comme ci-dessus ; consigne le choix dans `decisions.md` s'il change quelque chose (contexte, option écartée, conséquence).
 
