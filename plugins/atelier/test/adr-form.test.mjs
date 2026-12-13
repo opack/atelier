@@ -3,7 +3,7 @@ import { existsSync, readFileSync } from 'node:fs'
 import { join } from 'node:path'
 import { describe, it } from 'node:test'
 import { atelierOk, atelierRun, git, makeRepository, runCli, setHeader } from './helpers.mjs'
-import { adrRepository, adrRoot, adrText, changedPaths, proposedFolder } from './helpers-adr.mjs'
+import { reviewedAdrRepository as adrRepository, adrRoot, adrText, changedPaths, proposedFolder } from './helpers-adr.mjs'
 
 // Form checks of `atelier adr accept NNNN [--check]`: every check passes before anything is written
 // (FEAT-53).

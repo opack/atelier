@@ -21,6 +21,7 @@ import { commandOverview } from './cli/overview.mjs'
 import { commandBase } from './cli/integration.mjs'
 import { commandUse } from './cli/pointer-use.mjs'
 import { commandStatus, hookSessionStart } from './cli/next-step.mjs'
+import { commandRecordReview } from './cli/review-traces.mjs'
 import { commandRemote } from './cli/remote-command.mjs'
 import { clearRemoteCache } from './cli/remote.mjs'
 import { commandRepoState } from './cli/repo-state.mjs'
@@ -58,6 +59,7 @@ export const commands = {
   'reopen-tests': commandReopenTests,
   'set-tdd': commandSetTdd,
   'set-reviewed': commandSetReviewed,
+  'record-review': commandRecordReview,
   'close-check': commandCloseCheck,
   'tests-changed': commandTestsChanged,
   'review-ids': commandReviewIds,
