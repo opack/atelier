@@ -48,6 +48,8 @@ export function commandAutopilot(options) {
     ...summary,
     workItem: summary.workItem ? { ...summary.workItem, tdd } : null,
     proposedAdrs: directory ? proposedAdrNames(directory) : [],
+    // Raw value, undefined when absent: the decision reads it.
+    subagentSpawnDepth: process.env.CLAUDE_CODE_MAX_SUBAGENT_SPAWN_DEPTH,
   }
   console.log(JSON.stringify(autopilotDecision(facts, after), null, 2))
 }

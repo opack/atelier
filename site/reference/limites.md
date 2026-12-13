@@ -71,9 +71,21 @@ Les fils de Projet de claude.ai n’affichent pas les bandeaux des plugins, quel
 
 ### L’autopilot et la version de Claude Code
 
-L’[autopilot](../agent/autopilot) exige des sous-agents qui invoquent une skill, lancent leurs propres sous-agents (deux niveaux sous la session principale : `step-runner`, puis `implementer`, `reviewer`, `test-writer`…) et se reprennent avec leur historique. Ce qui est éprouvé, en 2.1.346 de Claude Code : l’appel d’une skill par un sous-agent, l’imbrication à deux niveaux et la reprise d’un sous-agent par son identifiant. L’outil de lancement d’un sous-agent s’appelle `Agent` depuis 2.1.63 (`Task` avant). Aucun comportement n’est garanti avec une version plus ancienne, et atelier ne prévoit pas de repli.
+En mode `step-runner`, l’[autopilot](../agent/autopilot) exige des sous-agents qui invoquent une skill, lancent leurs propres sous-agents (deux niveaux sous la session principale : `step-runner`, puis `implementer`, `reviewer`, `test-writer`…) et se reprennent avec leur historique. Ce qui est éprouvé, en 2.1.346 de Claude Code : l’appel d’une skill par un sous-agent, l’imbrication à deux niveaux et la reprise d’un sous-agent par son identifiant. L’outil de lancement d’un sous-agent s’appelle `Agent` depuis 2.1.63 (`Task` avant). Le mode direct n’exige qu’un niveau (une skill qui lance un sous-agent), éprouvé en 2.1.346 (session cloud du 2026-12-13). Aucun comportement n’est garanti avec une version plus ancienne, et atelier ne prévoit pas de repli.
 
-L’imbrication demande `CLAUDE_CODE_MAX_SUBAGENT_SPAWN_DEPTH` à 2 ou plus (3 par défaut). Certaines sessions cloud la fixent à `1` : un sous-agent n’y a pas l’outil `Agent`. `step-runner` refuse alors l’étape, dès le départ, par « Arrêt : » avec cette cause, plutôt que de faire lui-même le travail d’`implementer` ou du relecteur (une revue validée sans relecteur indépendant, en silence). L’étape se lance alors à la main dans la session principale.
+Le mode `step-runner` demande `CLAUDE_CODE_MAX_SUBAGENT_SPAWN_DEPTH` à 2 ou plus (3 par défaut ; une valeur absente ou qui n’est pas un entier compte pour 3). Certaines sessions cloud la fixent à `1` : un sous-agent n’y a pas l’outil `Agent`. L’autopilot passe alors en [mode direct](../agent/autopilot#le-mode-direct) : il invoque la skill d’étape dans la session principale, dont les sous-agents (`implementer`, `reviewer`, `test-writer`…) restent neufs, un seul niveau en dessous. L’étape elle-même n’a plus de contexte neuf. Un `step-runner` lancé à la main avec l’imbrication coupée refuse l’étape par « Arrêt : », plutôt que de faire lui-même le travail d’`implementer` ou du relecteur.
+
+Pour garder un contexte neuf par étape, réglez la profondeur dans `.claude/settings.json` du projet :
+
+```json
+{
+  "env": {
+    "CLAUDE_CODE_MAX_SUBAGENT_SPAWN_DEPTH": "3"
+  }
+}
+```
+
+La valeur est une chaîne, et une session neuve est nécessaire pour qu’elle soit prise en compte. Éprouvé en cloud le 2026-12-13 avec Claude Code 2.1.346 : la variable vaut alors 3 et un sous-agent peut lancer un sous-agent ; l’autopilot revient au mode `step-runner`. Claude Code ne documente pas ce réglage. En mode compagnon, c’est un fichier du client que atelier n’écrit pas (ADR 0021) : il reste à votre charge.
 
 ### La limite de contexte de l’autopilot
 

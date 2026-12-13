@@ -47,13 +47,25 @@ export function assertReadableFingerprint(after) {
   if (encodeFingerprint(value) !== after) throw unreadable()
 }
 
-const decision = (action, command, reason, message, fingerprint = null) => ({ action, command, reason, message, fingerprint })
+const decision = (action, command, reason, message, fingerprint = null, mode = null) => ({ action, command, reason, message, fingerprint, mode })
+
+// Nesting depth Claude Code allows for subagents when the variable is absent.
+const DEFAULT_SPAWN_DEPTH = 3
+
+// Mode of a step: `direct` (the autopilot invokes the step skill in its own session) when the nesting depth is
+// below 2, `step-runner` otherwise. `rawDepth`: the raw value of `CLAUDE_CODE_MAX_SUBAGENT_SPAWN_DEPTH`
+// (undefined when absent); anything but an integer without spaces counts as absent.
+export function stepMode(rawDepth) {
+  const depth = typeof rawDepth === 'string' && /^-?\d+$/.test(rawDepth) ? Number(rawDepth) : DEFAULT_SPAWN_DEPTH
+  return depth < 2 ? 'direct' : 'step-runner'
+}
 
 // What `atelier autopilot --json [--after <fingerprint>]` returns. `facts`: the summary of `atelier status --json`
 // plus `proposedAdrs`, the names of the ADR files proposed in the `adr/` folder of the active work item.
 // `after`: the fingerprint of the previous call; a `run` whose fingerprint equals it did not move the state:
 // stop `no-progress`. An unreadable `after` throws, whatever the decision.
-// Returns { action: 'run' | 'stop', command, reason, message, fingerprint }.
+// Returns { action: 'run' | 'stop', command, reason, message, fingerprint, mode }.
+// `mode`: `step-runner` or `direct` for a run (from `facts.subagentSpawnDepth`), null for every stop. It is not in the fingerprint.
 // `fingerprint` is null for the stops not-installed, companion, no-work-item and no-spec (no readable work item).
 // Order of the stops: not-installed, companion, no-work-item, no-spec, closed, epic, spike-without-tdd,
 // supervision-invalid, adr-to-accept, no-progress (replaces a run only), reserved-command.
@@ -98,7 +110,7 @@ export function autopilotDecision(facts, after) {
     if (fingerprint === after) {
       return stop(nextCommand, 'no-progress', `L’étape ${nextCommand} n’a rien changé à l’état du chantier : lance-la toi-même pour voir ce qui bloque.`)
     }
-    return decision('run', nextCommand, null, `Prochaine étape : ${nextCommand}.`, fingerprint)
+    return decision('run', nextCommand, null, `Prochaine étape : ${nextCommand}.`, fingerprint, stepMode(facts.subagentSpawnDepth))
   }
   if (typeof nextCommand !== 'string' || nextCommand === '') {
     // Readable work item without a designated command: the next step is the user's.
