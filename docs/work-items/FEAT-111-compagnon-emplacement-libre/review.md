@@ -164,3 +164,25 @@ Informations : remarques du relecteur sans rien à trancher, sans identifiant ; 
   - Fusion feb0663 : import de `slices.mjs` = union des deux côtés, plan d'EPIC-14 pris de main, rien de perdu.
   - Commits hors convention : 546be28, ea28d52, 76e429c, d8d6b71, couverts par l'exception RD2.
 - Bilan de la revue : aucun bloquant ; RD7 réglé, RD8 corrigé ; relance sur le diff de la correction.
+
+## Revue 2 : tranche 4 : 2026-12-13
+- Commit revu : 68a16ef
+- Base : ad859b4 (slice_base), diff relu : 26344fd..68a16ef
+- Corrections depuis la revue 1 : c50167f, 099a603, 1a9ba59, ffcf6f7, 0d315f3
+
+### Bloquant
+| Point | Fichier | Traitement |
+|---|---|---|
+| Aucun | | |
+
+### À discuter
+| Point | Fichier | Traitement |
+|---|---|---|
+| Aucun | | |
+
+- Informations :
+  - RD8 réglé selon « B réduite » ; `copyConfigured` ne dépend pas de l'exclusion des réglages locaux (aucune régression du démarrage).
+  - L'entrée de réouverture de la spec dit « choix B » ; decisions.md et review.md donnent le choix exact (« B réduite »).
+  - `!(nested && !existsSync(settingsPath))` se lirait mieux `(!nested || existsSync(settingsPath))` (lisibilité seule).
+  - `skills/init/SKILL.md:129`, `site/projet/compagnon.md:59`, `site/reference/commandes.md:80` décrivent l'exclusion des réglages locaux sans ce cas : à reprendre en tranche 7 (AC-10).
+- Bilan de la revue : aucun point ; tranche prête à valider.
