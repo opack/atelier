@@ -252,3 +252,8 @@ Une entrée écrite par l'IA sans accord de l'utilisateur, à tout niveau de sup
 - Contexte : revue 1 de la tranche 5 ; le préalable n'a constaté que l'appel d'une skill et la reprise par identifiant, la session cloud coupant l'imbrication.
 - Décidé : l'utilisateur fait un essai local (plugin de la branche) pendant la tranche 6 ; résultat consigné ici, RD22 traité à la revue de la tranche 6.
 - Conséquence : si l'essai échoue, `/atelier:amend`, jamais un contournement (plan, risques).
+
+## 2026-12-13 (Claude) : page de l'autopilot dans « Travailler avec l'agent », tranche 6
+- Contexte : implémentation de la tranche 6 (site, AC-12) ; le plan ne fixe pas la place de la page.
+- Écarté : une page dans `site/cycle/`, parce que l'autopilot est une manière de mener le cycle, pas une de ses étapes.
+- Conséquence : `site/agent/autopilot.md`, après « Les sous-agents ». Pour les arrêts sans commande, la page dit quoi faire : `spike-without-tdd`, l'étape à la main ; `epic`, un chantier enfant. Après `/clear`, la page dit qu'une étape en cours est relancée par un sous-agent neuf, déduit de la mémoire de l'autopilot (§2 de la spec) sans être écrit tel quel dans la skill. Les options `step_runner_*` et `test_writer_*` étaient déjà dans `configuration.md` : seul un paragraphe de résolution est ajouté.
