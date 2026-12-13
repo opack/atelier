@@ -381,3 +381,24 @@ Informations du relecteur (sans traitement) : le cas « phase `implementing` ave
 - RD23 à RD27 réglés ; le raccourci RD23 s'articule avec l'étape 3 (corrections ou code non commité : étape 3 ; sinon la trace seule).
 - Après le raccourci sans code depuis le gel, `nextCommand` reste `/atelier:build` (`codeCommitted: false`, `lib/next-step.mjs:88`) alors que la skill renvoie à `/atelier:review` ; libellé seulement, `set-reviewed` accepte : à proposer en suite du bilan.
 - `workItem.reviewTraces` vaut `null` sans spec, ce que le site ne précise pas.
+
+## Revue 1 : chantier : 2026-12-13
+- Commit revu : 696e1a9
+- Base : a5896de (main)
+
+### Bloquant
+| Point | Fichier | Traitement |
+|---|---|---|
+| Aucun | | |
+
+### À discuter
+| Point | Fichier | Traitement |
+|---|---|---|
+| RD30. Le raccourci de `/atelier:build` lance overfit-checker sans `implementer` alors qu'il reste du code à écrire : tranche TDD d'un REF juste après le gel, correction d'un point de la revue du chantier quand la dernière tranche est en TDD | plugins/atelier/skills/build/SKILL.md:30 | corrigé (c06e935) : raccourci réservé à `codeCommitted: true` ou à une revue obsolète, hors revue du chantier ; sans code commité depuis le gel, `implementer` est lancé ; phrase du site alignée (option A, accord Didier) |
+| RD31. Le refus de la garde d'écriture sur un champ de trace indique `atelier record-review`, raccourci vers une trace sans relecture que RD11 a retiré du refus de `sign` | plugins/atelier/lib/write-guard.mjs:49 | corrigé (c06e935, 209722e) : le message renvoie à la skill de l'étape, après le passage du relecteur, sans nommer de commande (option A, accord Didier) |
+
+- Informations :
+- Couverture : AC-1 à AC-18, AC-22, AC-23 par tests étiquetés ; AC-19, AC-20 par revue ; AC-21 vérifié (0035, 0036 acceptés, 0019 dans superseded).
+- Retouches de doc faites avec RD30 (c06e935, accord Didier) : effacement des traces tests et overfit par `set-reviewed` dans `/atelier:review` §5 et `site/reference/commandes.md` ; portée « ensemble » dans `site/reference/nomenclature.md`.
+- `review-points-validation.mjs` reconstruit « tranche N » une troisième fois (après `reviewTitleScope` et `currentReviewScope`) ; sans effet.
+- Le plan ne vérifie pas en tête l'état de FIX-58, FIX-104 et TEC-102 (cités dans « Risques ») ; rien à faire.
