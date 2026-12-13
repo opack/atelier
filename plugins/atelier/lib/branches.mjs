@@ -152,17 +152,6 @@ export function parseLocalBranches(output) {
   })
 }
 
-// Worktrees printed by `git worktree list --porcelain` → [{ path, branch (short name or null),
-// prunable }].
-export function parseWorktrees(output) {
-  return output.split(/\r?\n\r?\n/).map((block) => block.split(/\r?\n/)).flatMap((fields) => {
-    const path = fields.find((field) => field.startsWith('worktree '))?.slice('worktree '.length)
-    if (!path) return []
-    const ref = fields.find((field) => field.startsWith('branch '))?.slice('branch '.length)
-    return [{ path, branch: ref ? shortRefName(ref) : null, prunable: fields.some((field) => field === 'prunable' || field.startsWith('prunable ')) }]
-  })
-}
-
 // Inputs of the verdict for each local branch: { name, worktree, candidates, status, contained, upstream }.
 // `referenceItems`: [{ id, branch, status }] of the work items of the reference branch (status already
 // normalized, `draft` when the spec states none); `contained`: names of the branches whose last commit is

@@ -10,6 +10,8 @@ Lance `atelier overview --open` et rends à l'utilisateur le chemin de la page q
 
 La page montre, entre « Prêts et bloqués » et « Relations », la section « Suites ouvertes » : les suites ouvertes et en cours des bilans des chantiers clos, jugées dans la branche de référence (pas dans l'arbre courant, contrairement à `/atelier:follow-ups`). Sans branche de référence, elle est marquée « non disponible ». Le modèle (`atelier overview --json`) les porte dans sa section `followUps`.
 
+La page montre aussi, avant « Relations », la section « Incohérences » : doublons, chantiers à l’arrêt, débrayages des worktrees et écarts entre plan d’EPIC et enfants (les mêmes que `/atelier:list` avec `atelier list --problems`). Le modèle les porte dans sa section `problems`. L’âge des chantiers à l’arrêt se juge à l’affichage, par le JavaScript de la page, à l’heure où elle est ouverte ; sans JavaScript, elle montre la date du dernier commit des chantiers commencés et le seuil.
+
 - Si la commande dit qu'elle n'a pas ouvert la page (pas d'affichage, par exemple en session cloud ; commande d'ouverture absente ou en échec), relaie la raison et le chemin : le chemin est la réponse utile.
 - Relaie tels quels les avertissements de la sortie d'erreur (configuration invalide, branche de référence introuvable…).
 - En cas d'erreur (code 1), relaie le message tel quel.

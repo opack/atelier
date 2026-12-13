@@ -1,7 +1,7 @@
 // Inconsistencies among the work items, in codes (`atelier list --problems`). Pure functions: no
 // access to the disk, git or the environment.
 
-import { specStatus } from './common.mjs'
+import { parseWorktrees, specStatus } from './common.mjs'
 import { workItemNumber } from './identifiers.mjs'
 import { carriesCurrentBranch, carryingBranches, declaredName, shownVersions } from './list-versions.mjs'
 import { byNumber } from './list.mjs'
@@ -9,6 +9,8 @@ import { isStale } from './overview-script.mjs'
 import { hasIntegrationBranch, isEpicHeader } from './integration.mjs'
 import { EPIC_PLAN_TEXTS, epicChildProblems, epicPlanRefs, formatEpicPlanProblem, plansSkippedForWantOfReference } from './problems-epic-plans.mjs'
 import { CLOSED_STATUSES, parentsOf, parseRelations } from './relations.mjs'
+
+export { parseWorktrees }
 
 // Days without activity after which a work item is stale: the default threshold, replaced by `staleDays` of the configuration.
 export const STALE_DAYS = 14
@@ -214,32 +216,6 @@ function parseBypass(text) {
   }
   const { branch, reason, at } = value
   return [branch, reason, at].every((field) => typeof field === 'string') ? { branch, reason, at } : null
-}
-
-// The worktrees of `git worktree list --porcelain -z`: [{ path, branch (short name; null: detached
-// HEAD), prunable }], in the order of git (the main worktree first); a bare repository is left out.
-export function parseWorktrees(output) {
-  const worktrees = []
-  let current = null
-  for (const field of output.split('\0')) {
-    if (field === '') {
-      current = null
-      continue
-    }
-    const [key, ...rest] = field.split(' ')
-    const value = rest.join(' ')
-    if (key === 'worktree') {
-      current = { path: value, branch: null, prunable: false, bare: false }
-      worktrees.push(current)
-    } else if (current && key === 'branch') {
-      current.branch = value.replace(/^refs\/heads\//, '')
-    } else if (current && key === 'prunable') {
-      current.prunable = true
-    } else if (current && key === 'bare') {
-      current.bare = true
-    }
-  }
-  return worktrees.filter((worktree) => !worktree.bare).map(({ path, branch, prunable }) => ({ path, branch, prunable }))
 }
 
 // ---------- Text ----------

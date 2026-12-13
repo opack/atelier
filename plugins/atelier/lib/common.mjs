@@ -347,3 +347,29 @@ export function codeLogArguments({ from, excludedRefs = [], fallbackDiffMerges =
   }
   return [...common, ...(fallbackDiffMerges ? [`--diff-merges=${fallbackDiffMerges}`] : []), '--format=', `${from}..HEAD`]
 }
+
+// The worktrees of `git worktree list --porcelain -z`: [{ path, branch (short name; null: detached
+// HEAD), prunable }], in the order of git (the main worktree first); a bare repository is left out.
+export function parseWorktrees(output) {
+  const worktrees = []
+  let current = null
+  for (const field of output.split('\0')) {
+    if (field === '') {
+      current = null
+      continue
+    }
+    const [key, ...rest] = field.split(' ')
+    const value = rest.join(' ')
+    if (key === 'worktree') {
+      current = { path: value, branch: null, prunable: false, bare: false }
+      worktrees.push(current)
+    } else if (current && key === 'branch') {
+      current.branch = value.replace(/^refs\/heads\//, '')
+    } else if (current && key === 'prunable') {
+      current.prunable = true
+    } else if (current && key === 'bare') {
+      current.bare = true
+    }
+  }
+  return worktrees.filter((worktree) => !worktree.bare).map(({ path, branch, prunable }) => ({ path, branch, prunable }))
+}
