@@ -1,8 +1,8 @@
 # 0019. La supervision se règle par chantier, se fige à la signature, et confie la relecture des tests à un relecteur en `light` et `minimal`
 
 - Date : 2026-12-07
-- Statut : acceptée
 - Chantiers d'origine : EPIC-68, FEAT-74
+- Remplacée par : 0036
 
 ## Contexte
 Mesure sur les revues de ce dépôt (EPIC-68, 2026-12-03) : 427 points de revue, dont 79 % traités par « corrigé ». L'utilisateur ne fait, dans 4 cas sur 5, que relayer « corrige » : la vigilance s'use et les chantiers en parallèle deviennent impossibles. La méthode doit laisser régler la place de l'humain dans le cycle, sans toucher aux garanties que l'ADR 0013 lui réserve.

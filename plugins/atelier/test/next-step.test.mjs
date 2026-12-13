@@ -163,9 +163,9 @@ describe('next step once the implementation is committed', () => {
   const buildWithoutTdd = 'Implémenter (sans TDD pour ce chantier), puis commiter : /atelier:build ; ensuite faire relire : /atelier:review'
   const buildWithTdd = 'Implémenter jusqu\'à ce que tous les tests passent, sans modifier les tests, puis commiter : /atelier:build ; ensuite faire relire : /atelier:review'
   const slicedWithoutTdd = slicedWorkItem({ slice: '2', slice_base: base }, { plan: twoSlices, type: 'REF', tdd: 'no' })
-  const slicedImplementing = slicedWorkItem({ slice: '2', slice_base: base, tests_commit: 'abc1234' }, { plan: twoSlices })
+  const slicedImplementing = slicedWorkItem({ slice: '2', slice_base: base, tests_commit: 'abc1234', overfit_checked_at: '2026-12-10' }, { plan: twoSlices })
   const fix = (data) => ({ id: 'FIX-9', directory: '/p/docs/work-items/FIX-9-x', spec: { data: { status: 'signed', type: 'FIX', ...data }, body: '# x\n' }, files: ['spec.md'] })
-  const singleImplementing = fix({ tdd: 'yes', tests_commit: 'abc1234', slice: '1' })
+  const singleImplementing = fix({ tdd: 'yes', tests_commit: 'abc1234', slice: '1', overfit_checked_at: '2026-12-10' })
   const singleWithoutTdd = fix({ tdd: 'no' })
   const spike = { ...signedTec, id: 'SPIKE-4', spec: { data: { status: 'signed', type: 'SPIKE', tdd: 'no' } } }
 
@@ -245,7 +245,7 @@ describe('status and session start once the implementation is committed', () => 
   it('TDD : le commit des tests et le code commité avant le gel ne comptent pas [FIX-26 AC-9]', () => {
     const frozen = (directory) => {
       commitFiles(directory, { 'test/fix.test.mjs': 'test\n' }, 'test: fix')
-      setHeader(directory, 'FIX-20', { tests_commit: git(directory, 'rev-parse', '--short', 'HEAD').trim(), slice: '1' })
+      setHeader(directory, 'FIX-20', { tests_commit: git(directory, 'rev-parse', '--short', 'HEAD').trim(), slice: '1', overfit_checked_at: '2026-12-10' })
     }
     const onlyTests = makeSlicedRepository({ id: 'FIX-20', tdd: 'yes', plan: null })
     frozen(onlyTests)

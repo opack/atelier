@@ -2,7 +2,7 @@ import assert from 'node:assert/strict'
 import { mkdirSync, readFileSync, readdirSync, writeFileSync } from 'node:fs'
 import { join } from 'node:path'
 import { today } from '../lib/cli/common.mjs'
-import { commitFiles, git, makeSlicedRepository, workItemDirectoryOf } from './helpers.mjs'
+import { commitFiles, git, makeSlicedRepository, setHeader, workItemDirectoryOf } from './helpers.mjs'
 
 // Shared by the ADR acceptance and rejection tests (FEAT-53).
 
@@ -21,8 +21,9 @@ const proposedFolder = 'docs/work-items/FEAT-20-x/adr'
 
 // FEAT-20 active on feat/FEAT-20-x, the user named Opack, `main` files committed on main and merged,
 // each of `branches` ({ name: files }) a local branch created from main, then `proposed` ({ name:
-// text }) written, uncommitted, in the adr/ folder of FEAT-20.
-function adrRepository({ main = {}, branches = {}, proposed = {} } = {}) {
+// text }) written, uncommitted, in the adr/ folder of FEAT-20. With `reviewed`, the spec of FEAT-20 records
+// the review of every proposed ADR (`adrs_reviewed`, committed), as `atelier record-review spec-critic --adr` does.
+function adrRepository({ main = {}, branches = {}, proposed = {}, reviewed = false } = {}) {
   const directory = makeSlicedRepository()
   git(directory, 'config', 'user.name', 'Opack')
   if (Object.keys(main).length) {
@@ -35,6 +36,8 @@ function adrRepository({ main = {}, branches = {}, proposed = {} } = {}) {
   }
   git(directory, 'switch', '-q', 'feat/FEAT-20-x')
   git(directory, 'merge', '-q', '--no-edit', 'main')
+  const numbers = Object.keys(proposed).map((name) => name.slice(0, 4)).join(', ')
+  if (reviewed && numbers) setHeader(directory, 'FEAT-20', { adrs_reviewed: numbers })
   const folder = join(workItemDirectoryOf(directory, 'FEAT-20'), 'adr')
   mkdirSync(folder, { recursive: true })
   for (const [name, text] of Object.entries(proposed)) writeFileSync(join(folder, name), text)
@@ -87,4 +90,7 @@ function assertAdrRecipe(text, label) {
   assert.deepEqual(adrRecipeProblems(text), [], `${label} : recette incomplète dans :\n${text}`)
 }
 
-export { adrText, adrRoot, proposedFolder, adrRepository, changedPaths, today, firstAdrsOf, commitPaths, adrRecipeProblems, assertAdrRecipe }
+// `adrRepository` whose proposed ADRs are all reviewed (their acceptance is not refused).
+const reviewedAdrRepository = (options = {}) => adrRepository({ ...options, reviewed: true })
+
+export { adrText, adrRoot, proposedFolder, adrRepository, reviewedAdrRepository, changedPaths, today, firstAdrsOf, commitPaths, adrRecipeProblems, assertAdrRecipe }
