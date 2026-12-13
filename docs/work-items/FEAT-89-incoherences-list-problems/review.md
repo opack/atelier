@@ -313,7 +313,7 @@ Traitement d'un point, la cellule commence par l'un de ces mots-clés : corrigé
 | RD32. L'endroit où sortent les avertissements de `--problems` est mal décrit | site/reference/commandes.md:39, site/reference/configuration.md:151, plugins/atelier/skills/overview/SKILL.md:16 | corrigé (233f2bd) : sortie d'erreur en texte, `warnings` seuls avec `--json`, page pour `overview` (Didier, 2026-12-13) |
 | RD33. Les incohérences manquent dans la description d'overview et l'`argument-hint` de list | plugins/atelier/skills/overview/SKILL.md:2, plugins/atelier/skills/list/SKILL.md:3 | corrigé (233f2bd) (Didier, 2026-12-13) |
 | RD34. `lib/cli/problems.mjs` importe `parseWorktrees` par la réexportation de `problems.mjs`, non commentée | plugins/atelier/lib/cli/problems.mjs:7, plugins/atelier/lib/problems.mjs:13 | corrigé (233f2bd) : import depuis `common.mjs`, réexportation commentée (Didier, 2026-12-13) |
-| RD35. Aucune trace du `npm run build` du site exigé par l'AC-23 | docs/work-items/FEAT-89-incoherences-list-problems/decisions.md | corrigé (233f2bd) : build réussi sur 8cb34be et 233f2bd, consigné dans `decisions.md` (Didier, 2026-12-13) |
+| RD35. Aucune trace du `npm run build` du site exigé par l'AC-23 | docs/work-items/FEAT-89-incoherences-list-problems/decisions.md | corrigé (7075432) : build réussi sur 8cb34be et 233f2bd, consigné dans `decisions.md` (Didier, 2026-12-13) |
 | RD36. La skill `/atelier:list` cite un prénom réel dans un exemple (« les FIX de Didier ») | plugins/atelier/skills/list/SKILL.md:47 | corrigé (233f2bd) : « les FIX que j'ai écrits » (point ajouté depuis une information, Didier, 2026-12-13) |
 
 - Bilan de la revue : aucun bloquant ; RD31 à RD36 corrigés ; 2032 tests verts, site construit.
@@ -322,3 +322,24 @@ Traitement d'un point, la cellule commence par l'un de ces mots-clés : corrigé
   - `parseWorktrees` est conservée à l'identique dans `common.mjs` ; `-z` exige git 2.36, déjà requis.
   - La mesure de référence (8 appels git contre 6) reste à reporter dans le bilan (spec §7).
   - `site/cycle/debrayage.md` ne renvoie pas vers les débrayages oubliés de `/atelier:list` ; la ligne `overview` de `commandes.md` ne renvoie pas vers la limite des deux lecteurs Windows (`limites.md`).
+
+## Revue 2 : tranche 8 : 2026-12-13
+- Commit revu : 7075432
+- Base : a294c05 (diff des corrections : 8cb34be..HEAD)
+- Corrections depuis la revue 1 : 233f2bd, 7075432
+
+### Bloquant
+| Point | Fichier | Traitement |
+|---|---|---|
+| Aucun | | |
+
+### À discuter
+| Point | Fichier | Traitement |
+|---|---|---|
+| RD37. Le texte OD4 dit que `/atelier:branches` garde l'ancienne branche, même distante, alors qu'elle ne juge que les branches locales | plugins/atelier/skills/list/SKILL.md:43, site/reference/commandes.md:39 | corrigé (719b3b7) : correction de forme, « qui ne juge que les branches locales » |
+
+- Bilan de la revue : aucun bloquant ; RD31 à RD36 vérifiés réglés ; RD37 corrigé ; 2032 tests verts.
+- Informations :
+  - Le traitement de RD35 citait 233f2bd alors que la ligne AC-23 de `decisions.md` est dans 7075432 : cellule corrigée.
+  - « configuration invalide de `atelier list --ready` » (skill overview) est exact mais un peu obscur.
+  - Après livraison, une ancienne branche locale au contenu divergent reste en général gardée par `/atelier:branches` (`content-differs`) : la suppression à la main est presque toujours nécessaire, ce que le texte dit déjà.
