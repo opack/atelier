@@ -294,3 +294,24 @@ describe('text of a work item cited by several lots', () => {
     assert.doesNotMatch(text, /deux fois|2, 2/, text)
   })
 })
+
+// The text of a problem of an invalid plan whose lot has no order (review 1 of slice 7, RD28): it
+// names a lot without order, never « plan », which stays for the problems of the whole table.
+
+describe('text of an invalid plan: lot without order', () => {
+  it('problème d’un lot sans ordre : « lot sans ordre », jamais « plan » ; problème du tableau : « plan » [FEAT-89 AC-17]', () => {
+    const text = formatEpicPlanProblem({
+      epic: 'EPIC-7',
+      code: 'invalid-plan',
+      problems: [
+        { code: 'invalid-order', order: null, workItems: ['FEAT-1'] },
+        { code: 'malformed-cell', order: null, workItems: [] },
+        { code: 'several-tables', order: null, workItems: [] },
+      ],
+    })
+    assert.ok(text.includes('lot sans ordre : ordre qui n’est pas un entier positif (FEAT-1)'), text)
+    assert.ok(text.includes('lot sans ordre : cellule des chantiers mal formée'), text)
+    assert.ok(text.includes('plan : plusieurs tableaux dans la section des lots'), text)
+    assert.doesNotMatch(text, /plan : (ordre|cellule)/, text)
+  })
+})

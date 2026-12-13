@@ -240,3 +240,18 @@ describe('atelier list --problems: plans not checked for want of a reference bra
     assert.match(declaration, /'no-reference-branch'/)
   })
 })
+
+// Diverged refs, each with its own inconsistency (review 1 of slice 7, RD26): neither the local nor
+// the remote ref is read, so neither inconsistency is reported.
+
+describe('atelier list --problems: diverged refs of an integration branch', () => {
+  it('refs divergées, chacune avec son écart : aucun des deux signalé, la distante pas plus que la locale [FEAT-89 AC-19]', () => {
+    const directory = integrationWorld()
+    const before = git(directory, 'rev-parse', 'epic/EPIC-10-x').trim()
+    commitOn(directory, 'epic/EPIC-10-x', () => writeEpic(directory, 'EPIC-10', 'FEAT-11, FEAT-13, FEAT-22', { integration_branch: 'yes' }))
+    git(directory, 'push', '-q', '-u', 'origin', 'epic/EPIC-10-x')
+    git(directory, 'branch', '-f', 'epic/EPIC-10-x', before)
+    commitOn(directory, 'epic/EPIC-10-x', () => writeEpic(directory, 'EPIC-10', 'FEAT-11, FEAT-13, FEAT-21', { integration_branch: 'yes' }))
+    assert.deepEqual(ofEpic(epicPlansOf(directory), 'EPIC-10'), [])
+  })
+})
