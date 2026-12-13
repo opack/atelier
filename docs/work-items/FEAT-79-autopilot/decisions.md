@@ -247,3 +247,8 @@ Une entrée écrite par l'IA sans accord de l'utilisateur, à tout niveau de sup
 - Contexte : la skill lit les chemins du chantier par `status --json`, sans dire quand.
 - Écarté : ajouter `directory` à `atelier autopilot --json` (contrat changé, test et amendement).
 - Conséquence : appel unique par lancement, chemins réutilisés d'une étape à l'autre.
+
+## 2026-12-13 : RD22, l'imbrication des sous-agents s'éprouve en local avant la revue du chantier
+- Contexte : revue 1 de la tranche 5 ; le préalable n'a constaté que l'appel d'une skill et la reprise par identifiant, la session cloud coupant l'imbrication.
+- Décidé : l'utilisateur fait un essai local (plugin de la branche) pendant la tranche 6 ; résultat consigné ici, RD22 traité à la revue de la tranche 6.
+- Conséquence : si l'essai échoue, `/atelier:amend`, jamais un contournement (plan, risques).

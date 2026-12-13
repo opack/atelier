@@ -148,3 +148,33 @@ Informations : remarques du relecteur sans rien à trancher, sans identifiant ; 
   - Une commande qui rend la main ne dit pas si elle affiche sa propre « Suite » : au pire une suite intermédiaire affichée, sans effet.
   - La reprise de RD16 dans `step-runner.md` est consignée dans `decisions.md`, à vérifier en revue de la tranche 5.
 - Bilan de la revue : aucun point.
+
+## Revue 1 : tranche 5 : 2026-12-13
+- Commit revu : 6d81f15
+- Base : ecc19d4
+
+### Bloquant
+| Point | Fichier | Traitement |
+|---|---|---|
+| Aucun | | |
+
+### À discuter
+| Point | Fichier | Traitement |
+|---|---|---|
+| RD18. Compte rendu « court » de `step-runner` qui abrège une sollicitation | plugins/atelier/agents/step-runner.md:28 (et skills/autopilot/SKILL.md:55) | corrigé (6092ef0) : `Sollicitation :` rend la question entière ; la skill la pose en entier |
+| RD19. « n'oublie pas l'empreinte » lu à contresens | plugins/atelier/skills/autopilot/SKILL.md:64 | corrigé (6092ef0) |
+| RD20. Interdiction des skills d'étape qui semble couvrir la skill confiée | plugins/atelier/agents/step-runner.md:22 | corrigé (6092ef0) |
+| RD21. Entrées de `decisions.md` de la tranche 5 sans le marqueur `(Claude)` | docs/work-items/FEAT-79-autopilot/decisions.md:226 | corrigé (445e6b6) |
+| RD22. Imbrication des sous-agents non éprouvée, poursuite décidée par Claude | docs/work-items/FEAT-79-autopilot/decisions.md:220 | reporté (tranche 6) : essai local par l'utilisateur avant la revue du chantier, résultat consigné dans `decisions.md` ; `/atelier:amend` si l'essai échoue (accord de l'utilisateur, 2026-12-13) |
+| RD23. Repli « empreinte illisible » sans borne | plugins/atelier/skills/autopilot/SKILL.md:48 | corrigé (366a4b4) : un seul repli par lancement, arrêt à la seconde empreinte illisible (accord de l'utilisateur, 2026-12-13) |
+| RD24. Test de réserve de la skill autopilot rangé dans `agent-settings-docs` | plugins/atelier/test/agent-settings-docs.test.mjs:110 | exception acceptée (par l'utilisateur, 2026-12-13) : le déplacer rouvrirait les tests figés pour un gain de rangement seulement |
+
+- Informations :
+  - `SKILL.md:33` cite la source `argument`, impossible sans `--args` : reste de copie, sans effet.
+  - La `description` de la skill autopilot dit qu'elle « s'arrête » pour les décisions, alors qu'une sollicitation n'est pas un arrêt.
+  - Le test des outils de `step-runner` porte l'étiquette AC-8, vérifié par revue ; il découle du préalable (4c0e950), commité après les tests.
+  - `step-runner` ne dit pas quoi faire d'un brief hors liste blanche ; la CLI le garantit en amont.
+  - Chemins du brief lus une fois par lancement (OD17) : un changement de chantier actif par une autre session les rendrait périmés ; la skill d'étape relit `status`.
+  - Une réponse « continue » relayée fait proposer `/atelier:autopilot` par la « Fin d'étape », sans effet.
+  - AC-11 couvert par deux tests ; AC-7, AC-8 et AC-13 conformes à la relecture.
+- Bilan de la revue : aucun bloquant ; quatre corrections directes faites ; trois décisions tranchées par l'utilisateur (RD22 reportée à la tranche 6).
