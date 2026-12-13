@@ -11,6 +11,8 @@ source: FIX-113 bilan, suite F1 (RD5 de la revue 1)
 rel_origin: FIX-113/F1
 signed_by: Opack
 signed_at: 2026-12-13
+tests_commit: 320903a
+slice: 1
 ---
 
 # FIX-118 Faire renvoyer les messages ADR de la CLI à la recette de création
