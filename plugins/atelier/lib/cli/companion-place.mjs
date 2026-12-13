@@ -5,7 +5,7 @@ import { execFileSync } from 'node:child_process'
 import { existsSync, readdirSync, readFileSync, realpathSync } from 'node:fs'
 import { dirname, join, relative, resolve, sep } from 'node:path'
 import { configFile, insideTree } from '../companion.mjs'
-import { mainCopyOf, placementProblem, reachedThroughLink } from '../companion-place.mjs'
+import { defaultCompanionPlace, mainCopyOf, placementProblem, reachedThroughLink } from '../companion-place.mjs'
 
 // Where the file system usually ignores the case of paths.
 export function ignoresCase() {
@@ -153,6 +153,6 @@ export function registrationProblem(repository, written, canonical, layout) {
 export function registerProposal({ rootCanonical, rootLogical }, layout) {
   const main = layout ? mainCopyOf(layout) : null
   if (main === null) return null
-  const candidate = join(main === rootCanonical ? rootLogical : main, '.atelier', 'companion')
+  const candidate = defaultCompanionPlace(main === rootCanonical ? rootLogical : main)
   return existsSync(join(candidate, '.git')) && existsSync(configFile(candidate)) ? candidate : null
 }

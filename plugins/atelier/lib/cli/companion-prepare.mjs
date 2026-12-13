@@ -4,9 +4,9 @@
 
 import { execFileSync } from 'node:child_process'
 import { existsSync, mkdirSync, readFileSync, rmSync, statSync, writeFileSync } from 'node:fs'
-import { dirname, join, relative, resolve, sep } from 'node:path'
+import { dirname, relative, resolve, sep } from 'node:path'
 import { insideTree, withExcludeLine } from '../companion.mjs'
-import { anchoredExcludeLine, mainCopyOf } from '../companion-place.mjs'
+import { anchoredExcludeLine, defaultCompanionPlace, mainCopyOf } from '../companion-place.mjs'
 import { gitText, ignoredByGit, placementOf, repositoryLayout } from './companion-place.mjs'
 import { canonicalPath, ignoresCase } from './companion-roots.mjs'
 import { findProjectRoot } from './common.mjs'
@@ -50,7 +50,8 @@ function excludedOutsideProject(rootCanonical, canonical, layout) {
 }
 
 // Lays `line` in the shared exclude file of `rootCanonical`, then checks that the folder is ignored. Returns
-// { problem } (nothing is left laid) or { undo } (puts the file back as it was).
+// { problem } (nothing is left laid) or { undo, laid } (`undo` puts the file back as it was; `laid`: the line was
+// written, not already there).
 function layExclusion(rootCanonical, canonical, line) {
   const output = gitText(rootCanonical, ['rev-parse', '--git-path', 'info/exclude'])
   if (!output) return { problem: 'Git n’a pas pu dire où est son fichier d’exclusion ; rien n’a été écrit.' }
@@ -75,7 +76,7 @@ function layExclusion(rootCanonical, canonical, line) {
     }
   }
   const held = ignoredByGit(rootCanonical, canonical)
-  if (held === true) return { undo }
+  if (held === true) return { undo, laid: after !== before }
   undo()
   if (held === null) return { problem: 'Git n’a pas répondu quand il a fallu vérifier l’exclusion posée ; rien n’a été écrit.' }
   return { problem: `La ligne d’exclusion de ${canonical} n’exclurait pas le dossier (une règle « !… » du projet le réinclut, ou son nom contient un caractère que la ligne ne peut pas exclure) : choisis un autre emplacement ; rien n’a été écrit.` }
@@ -93,7 +94,7 @@ export function commandPrepare(rest) {
     fail('Aucun emplacement par défaut : le dépôt n’a pas de copie principale (dépôt nu). Donne un emplacement : `atelier companion prepare <emplacement>`.')
   }
   const rootCanonical = canonicalPath(main ?? toplevel)
-  const written = rest.length === 0 ? join(main, '.atelier', 'companion') : resolve(process.cwd(), rest[0])
+  const written = rest.length === 0 ? defaultCompanionPlace(main) : resolve(process.cwd(), rest[0])
   let canonical
   try {
     canonical = canonicalPath(written)
@@ -130,7 +131,7 @@ export function commandPrepare(rest) {
     } catch {
       // Best effort.
     }
-    fail(`Impossible de créer ${written} (${error.message}) ; ${laid ? 'la ligne d’exclusion posée a été retirée' : 'rien n’a été écrit'}.`)
+    fail(`Impossible de créer ${written} (${error.message}) ; ${laid?.laid ? 'la ligne d’exclusion posée a été retirée' : 'rien n’a été écrit'}.`)
   }
   console.log(written)
 }

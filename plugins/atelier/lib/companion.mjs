@@ -275,7 +275,7 @@ export function companionFolderNotice(keys) {
 export function skeletonFolders(config, defaults) {
   const folders = []
   for (const key of ['workItemsDir', 'adrDir']) {
-    const value = config?.[key] ?? defaults[key]
+    const value = config?.[key] === undefined ? defaults[key] : config[key]
     const parts = typeof value === 'string' ? value.split(/[\\/]/) : []
     if (parts.length === 0 || isAbsolute(value) || parts.some((part) => part === '' || part === '..' || part === '.') || parts[0].toLowerCase() === '.git') {
       return { problem: `« ${key} » doit être un chemin relatif dans le compagnon, sans « .. » (reçu : ${JSON.stringify(value)}).` }

@@ -25,7 +25,7 @@ function runGit(directory, gitArguments) {
 }
 
 function emptyOut(place) {
-  for (const entry of readdirSync(place)) rmSync(join(place, entry), { recursive: true, force: true })
+  for (const entry of readdirSync(place)) rmSync(join(place, entry), { recursive: true, force: true, maxRetries: 3 })
 }
 
 // A place in the tree of the project (the git repository the command runs from) that git does not ignore is refused

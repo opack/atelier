@@ -15,6 +15,11 @@ export function notIgnoredReason(companionPath, projectRoot, excludeLine) {
   return `Le compagnon ${companionPath} doit être un dépôt distinct du projet (${projectRoot}) : dans son arbre, git doit l’ignorer, sinon un \`git add -A\` l’ajouterait au dépôt du projet. Ajoute la ligne \`${excludeLine}\` au fichier d’exclusion commun de git (\`git rev-parse --git-path info/exclude\`), puis relance.`
 }
 
+// The default place of a companion: the `.atelier/companion` folder of the main working copy `main`.
+export function defaultCompanionPlace(main) {
+  return join(main, '.atelier', 'companion')
+}
+
 // The root of the main working copy, the one that holds the common git directory `commonDirectory`; null for a bare
 // repository or a git directory kept apart from any working root.
 export function mainCopyOf({ commonDirectory, bare }) {
