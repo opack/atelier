@@ -51,3 +51,13 @@ Une entrée écrite par l'IA sans accord de l'utilisateur, à tout niveau de sup
 - Contexte : la règle du remote rend `project.remote` à `null` dans ce cas, comme sans remote choisi.
 - Écarté : s'en tenir à la liste de la spec, parce que ce cas en découle et que le lecteur le rencontre.
 - Conséquence : `site/reference/limites.md` le nomme.
+
+## 2026-12-13 : RD6, compléter `conception.md` et `commandes.md`, hors liste de fichiers de la spec
+- Contexte : revue 1, ces deux pages décrivaient la création d'un ADR par `/atelier:plan` sans fetch ni réservation.
+- Écarté : une suite au bilan, parce que deux fragments de phrase suffisent à rendre le site cohérent avec l'ADR 0047.
+- Conséquence : deux fichiers du site touchés en plus de ceux du §4 de la spec.
+
+## 2026-12-13 : RD5 reporté en suite du bilan
+- Contexte : revue 1, le message de `close-check` conseille `atelier adr new` sans la recette.
+- Écarté : corriger ici, parce qu'il faudrait amender la spec pour une ligne de code, sur un cas rare (collision déjà survenue) et détecté.
+- Conséquence : une suite `Fn` au bilan.
