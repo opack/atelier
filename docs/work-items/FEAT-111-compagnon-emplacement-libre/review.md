@@ -199,12 +199,12 @@ Informations : remarques du relecteur sans rien à trancher, sans identifiant ; 
 ### À discuter
 | Point | Fichier | Traitement |
 |---|---|---|
-| RD9. L'ordre de `prepare` (juger, poser, rejuger, créer le dossier) contredit le §2 de la spec (« créer le dossier, juger, poser, rejuger ») | `spec.md:45`, `lib/cli/companion-prepare.mjs:110-135` | en attente du choix de Didier (reco A : amender le §2) |
-| RD10. `create` ne juge que l'exclusion, pas les autres emplacements interdits (ex. `<projet>/.atelier` lui-même) ni la copie principale | `lib/cli/companion-create.mjs:31-48` | en attente du choix de Didier (reco A : `placementOf` contre la copie principale, tests nouveaux) |
-| RD11. Sujet du commit initial de `create` (« chore: initialise le compagnon atelier ») différent de celui de la skill init (`chore(atelier): install atelier`) | `lib/cli/companion-create.mjs:15` | en attente du choix de Didier (reco A : reprendre le sujet de la skill) |
-| RD12. Tests de la tranche rangés par point de contrôle (describe OD15-OD19), imports en double, scénario `[x]` doublé | `test/companion-prepare.test.mjs`, `test/companion-create.test.mjs` | en attente du choix de Didier (reco A : ranger à la réouverture des tests de la tranche 6) |
+| RD9. L'ordre de `prepare` (juger, poser, rejuger, créer le dossier) contredit le §2 de la spec (« créer le dossier, juger, poser, rejuger ») | `spec.md:45`, `lib/cli/companion-prepare.mjs:110-135` | spec amendée (72942d2) : ordre du code décrit (option A, choix de Didier) |
+| RD10. `create` ne juge que l'exclusion, pas les autres emplacements interdits (ex. `<projet>/.atelier` lui-même) ni la copie principale | `lib/cli/companion-create.mjs:31-48` | corrigé (cfcfc04) : `create` applique `placementOf` contre la copie principale, spec amendée 72942d2, tests ajoutés d50cd88 et 4b24e4d (OD24, OD25) ; option A, choix de Didier |
+| RD11. Sujet du commit initial de `create` (« chore: initialise le compagnon atelier ») différent de celui de la skill init (`chore(atelier): install atelier`) | `lib/cli/companion-create.mjs:15` | corrigé (5a8bdf7) : sujet `chore(atelier): install atelier` (option A, choix de Didier) |
+| RD12. Tests de la tranche rangés par point de contrôle (describe OD15-OD19), imports en double, scénario `[x]` doublé | `test/companion-prepare.test.mjs`, `test/companion-create.test.mjs` | reporté (tranche 6) : rangement à l'identique à la réouverture des tests de la tranche 6, ligne du plan (option A, choix de Didier) |
 | RD13. Nettoyage de `create` sans `maxRetries` (verrous Windows), contre le risque noté au plan | `lib/cli/companion-create.mjs:28` | corrigé (01feba2) |
-| RD14. `skeletonFolders` prend une clé à `null` pour absente, alors que `resolveConfig` garde `null` | `lib/companion.mjs:278` | corrigé (01feba2) ; test à ajouter à la prochaine réouverture des tests |
+| RD14. `skeletonFolders` prend une clé à `null` pour absente, alors que `resolveConfig` garde `null` | `lib/companion.mjs:278` | corrigé (01feba2) ; test ajouté d50cd88 |
 | RD15. Emplacement par défaut `.atelier/companion` écrit en dur à deux endroits | `lib/cli/companion-prepare.mjs:96`, `lib/cli/companion-place.mjs:156` | corrigé (01feba2) : `defaultCompanionPlace` dans `lib/companion-place.mjs` |
 | RD16. Le message d'échec annonce le retrait d'une ligne d'exclusion qui n'avait pas été posée (ligne déjà présente) | `lib/cli/companion-prepare.mjs:78, 133` | corrigé (01feba2) : `layExclusion` rend `laid` |
 
@@ -220,3 +220,4 @@ Informations : remarques du relecteur sans rien à trancher, sans identifiant ; 
   - `site/reference/commandes.md` ne décrit pas encore `prepare` ni `create` : tranche 7 (AC-11).
   - L'ADR 0039 est à accepter par `/atelier:adr` avant la clôture.
   - Commits hors convention : 546be28, ea28d52, 76e429c, d8d6b71, couverts par l'exception RD2.
+- Bilan de la revue : aucun bloquant ; RD9 spec amendée, RD10, RD11, RD13 à RD16 corrigés, RD12 reporté à la tranche 6 ; relance sur le diff des corrections.
