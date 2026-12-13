@@ -8,6 +8,8 @@ import { GIT_ENV, clientRepository, companionRepository, configDirectory, exclud
 import { existsSync } from 'node:fs'
 import { skeletonFolders } from '../lib/companion.mjs'
 import { commit } from './helpers.mjs'
+import { worktreeOf } from './helpers-companion.mjs'
+import { symlinkSync } from 'node:fs'
 
 // Creating a new companion (FEAT-111): `atelier companion create <place>` reads the configuration on its standard
 // input and writes the whole skeleton (git repository, configuration, folders of the work items and the ADR, initial
@@ -177,5 +179,88 @@ describe('creating a companion, beyond the first pass (OD17 and OD20 of slice 5)
     assert.equal(inTree.status, 0, `ignoré par .gitignore : ${inTree.output}`)
     assertSkeleton(place, CONFIG, ['docs/work-items', 'docs/adr'], 'ignoré par .gitignore')
     assert.equal(git(project, 'status', '--porcelain', '--untracked-files=all').trim(), '')
+  })
+})
+
+describe('creating a companion at a place that preparing would refuse (RD10 of the review of slice 5)', () => {
+  it('refuse le dossier .atelier lui-même, même ignoré, sans rien y écrire [FEAT-111 AC-12]', () => {
+    const project = clientRepository({ origin: 'https://github.com/client/app.git' })
+    excludeInProject(project, '.atelier/')
+    const place = join(project, '.atelier')
+    mkdirSync(place, { recursive: true })
+    const run = create(project, place)
+    assert.notEqual(run.status, 0, run.output)
+    assert.notEqual(run.stderr.trim(), '')
+    assert.doesNotMatch(run.stderr, /^\s+at /m)
+    assert.deepEqual(readdirSync(place), [])
+  })
+
+  it('refuse un emplacement dans l’arbre d’un worktree lié, lancé depuis la copie principale ou depuis ce worktree [FEAT-111 AC-12]', () => {
+    for (const from of ['copie principale', 'worktree lié']) {
+      const project = clientRepository({ origin: 'https://github.com/client/app.git' })
+      excludeInProject(project, '.atelier/')
+      const worktree = worktreeOf(project)
+      const place = join(worktree, '.atelier', 'companion')
+      mkdirSync(place, { recursive: true })
+      const run = create(from === 'copie principale' ? project : worktree, place)
+      assert.notEqual(run.status, 0, `${from} : ${run.output}`)
+      assert.notEqual(run.stderr.trim(), '', from)
+      assert.doesNotMatch(run.stderr, /^\s+at /m, from)
+      assert.match(run.stderr, /worktree/i, from)
+      assert.deepEqual(readdirSync(place), [], from)
+    }
+  })
+
+  it('juge par rapport à la copie principale quand il est lancé depuis un worktree lié [FEAT-111 AC-12]', () => {
+    const project = clientRepository({ origin: 'https://github.com/client/app.git' })
+    const worktree = worktreeOf(project)
+    const refused = join(project, 'notes', 'companion')
+    mkdirSync(refused, { recursive: true })
+    const run = create(worktree, refused)
+    assert.notEqual(run.status, 0, `non ignoré dans la copie principale : ${run.output}`)
+    assert.notEqual(run.stderr.trim(), '')
+    assert.doesNotMatch(run.stderr, /^\s+at /m)
+    assert.deepEqual(readdirSync(refused), [])
+
+    excludeInProject(project, '.atelier/')
+    const stateFolder = join(project, '.atelier')
+    mkdirSync(stateFolder, { recursive: true })
+    const own = create(worktree, stateFolder)
+    assert.notEqual(own.status, 0, `.atelier de la copie principale : ${own.output}`)
+    assert.doesNotMatch(own.stderr, /^\s+at /m)
+    assert.deepEqual(readdirSync(stateFolder), [])
+
+    const place = join(project, '.atelier', 'companion')
+    mkdirSync(place, { recursive: true })
+    const accepted = create(worktree, place)
+    assert.equal(accepted.status, 0, `préparé dans la copie principale : ${accepted.output}`)
+    assertSkeleton(place, CONFIG, ['docs/work-items', 'docs/adr'])
+  })
+
+  it('refuse un emplacement atteint par un lien, dans le projet ou hors du projet, sans rien écrire [FEAT-111 AC-12]', () => {
+    for (const kind of ['lien dans le projet', 'lien hors du projet']) {
+      const project = clientRepository({ origin: 'https://github.com/client/app.git' })
+      excludeInProject(project, '.atelier/')
+      excludeInProject(project, '/alias')
+      const real = join(project, '.atelier', 'companion')
+      mkdirSync(real, { recursive: true })
+      const link = kind === 'lien dans le projet' ? join(project, 'alias') : join(temporaryDirectory('atelier-shortcut-'), 'raccourci')
+      symlinkSync(join(project, '.atelier'), link)
+      const run = create(project, join(link, 'companion'))
+      assert.notEqual(run.status, 0, `${kind} : ${run.output}`)
+      assert.notEqual(run.stderr.trim(), '', kind)
+      assert.doesNotMatch(run.stderr, /^\s+at /m, kind)
+      assert.deepEqual(readdirSync(real), [], kind)
+    }
+  })
+})
+
+describe('the folders of the skeleton when the configuration sets a folder to null (RD14 of the review of slice 5)', () => {
+  it('refuse un dossier à null, comme la lecture de la configuration le garde [FEAT-111 AC-12]', () => {
+    for (const key of ['workItemsDir', 'adrDir']) {
+      const result = skeletonFolders({ [key]: null }, DEFAULTS)
+      assert.equal(result.folders, undefined, key)
+      assert.match(result.problem, new RegExp(key), key)
+    }
   })
 })
