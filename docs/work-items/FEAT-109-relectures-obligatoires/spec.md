@@ -2,7 +2,7 @@
 id: FEAT-109
 type: FEAT
 title: Rendre les relectures obligatoires
-status: signed
+status: done
 tdd: yes
 supervision: full   # full | light | minimal : vide = défaut du projet (full), fixé à la signature
 branch: feat/FEAT-109-relectures-obligatoires
@@ -18,6 +18,7 @@ overfit_checked_at:
 adrs_reviewed: 0035, 0036
 last_slice: 10
 reviewed_commit: 07670754e7d163ed8e655e9124e20148ba5c293c
+done_at: 2026-12-13
 ---
 
 # FEAT-109 Rendre les relectures obligatoires
