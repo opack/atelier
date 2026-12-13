@@ -9,7 +9,7 @@ branch: claude/epic-ride-jav8sk
 created_at: 2026-12-13
 source: FIX-113 bilan, suite F1 (RD5 de la revue 1)
 rel_origin: FIX-113/F1
-signed_by: Claude
+signed_by: Opack
 signed_at: 2026-12-13
 ---
 
