@@ -20,3 +20,28 @@ Une entrée écrite par l'IA sans accord de l'utilisateur, à tout niveau de sup
 - Contexte : question ouverte de la spec (§4) ; l'entrée de `decisions.md` écrite par `move` porte une raison.
 - Écarté : raison obligatoire dans la CLI, parce qu'un appel hors skill (script) n'a personne à qui la demander.
 - Conséquence : AC-20.
+
+## 2026-12-13 : plan en 9 tranches, tranches 8 (skills) et 9 (site) sans TDD
+- Contexte : 32 critères autour d'une seule règle (ADR 0048) ; le planner signale la limite d'un EPIC.
+- Écarté : un EPIC en quatre lots (`use`, `--here`, `move`, compagnon), parce que tout repose sur une seule règle et un seul ADR ; TDD sur les tranches de texte, parce qu'elles se vérifient à la revue et par `npm run build`.
+- Conséquence : tranches 1 à 7 en TDD, 8 et 9 sans.
+
+## 2026-12-13 : retard d'une branche locale (AC-6) lu sur les pointes de branche
+- Contexte : manque 5 de la conception ; AC-6 ne disait pas s'il compare des pointes ou des versions.
+- Écarté : comparer les versions de X, parce qu'un retard qui ne touche pas X reste un retard à signaler avant de travailler.
+- Conséquence : `b` est en retard si sa pointe est ancêtre de celle de `r/b` et en diffère.
+
+## 2026-12-13 : en compagnon, `move X t` vers une `t` absente avec une branche officielle introuvable est refusé
+- Contexte : manque 7 de la conception, tranché par l'amendement du 2026-12-13.
+- Écarté : créer `t` depuis HEAD, parce que ce serait déplacer le chantier vers un code que rien ne vérifie, ce que l'ADR 0048 interdit ailleurs.
+- Conséquence : AC-28.
+
+## 2026-12-13 : pas d'ADR pour « actions git non destructives »
+- Contexte : candidate de la conception.
+- Écarté : un ADR, parce que seules `use` et `move` rendent des actions, et que la règle est dans la spec (§6) et dans l'ADR 0048 (`move` depuis un HEAD qui contient la version officielle).
+- Conséquence : à reconsidérer si une autre commande rend des actions git.
+
+## 2026-12-13 : l'orientation vers `/atelier:branches` après un `move` est gardée
+- Contexte : `judgeBranch` jugera l'ancienne branche « gardée » (chantier ouvert dans la branche de référence), donc l'orientation n'aboutira pas toujours à une suppression.
+- Écarté : retirer l'orientation, parce que la spec signée la prévoit et que `/atelier:branches` reste le lieu où l'on juge une branche.
+- Conséquence : une suite au bilan pour rendre `branches` conscient de `move`, avec `list` et `overview` (conséquence de l'ADR 0048).

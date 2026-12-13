@@ -9,6 +9,7 @@ branch: feat/FEAT-119-use-bascule-fork-move
 created_at: 2026-12-13
 signed_by: Opack
 signed_at: 2026-12-13
+slice_tdd: yes
 ---
 
 # FEAT-119 /atelier:use bascule sur la branche du chantier, use --here pour un fork, /atelier:move pour changer sa branche officielle
