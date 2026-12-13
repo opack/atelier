@@ -221,3 +221,29 @@ Informations : remarques du relecteur sans rien à trancher, sans identifiant ; 
   - L'ADR 0039 est à accepter par `/atelier:adr` avant la clôture.
   - Commits hors convention : 546be28, ea28d52, 76e429c, d8d6b71, couverts par l'exception RD2.
 - Bilan de la revue : aucun bloquant ; RD9 spec amendée, RD10, RD11, RD13 à RD16 corrigés, RD12 reporté à la tranche 6 ; relance sur le diff des corrections.
+
+## Revue 2 : tranche 5 : 2026-12-14
+- Commit revu : 9b2b571
+- Base : 68a16ef (slice_base), diff relu : 74a6fb9..9b2b571
+- Corrections depuis la revue 1 : 01feba2, 5a8bdf7, 72942d2, d50cd88, 4b24e4d, cfcfc04
+
+### Bloquant
+| Point | Fichier | Traitement |
+|---|---|---|
+| Aucun | | |
+
+### À discuter
+| Point | Fichier | Traitement |
+|---|---|---|
+| RD17. Le renvoi à `prepare` pose une condition toujours vraie et promet que `prepare` rend l'emplacement ignoré | `lib/cli/companion-create.mjs:50` | corrigé (17bca23) : « Lance d'abord `atelier companion prepare <emplacement>`, qui pose l'exclusion. » |
+| RD18. AC-12 ne dit pas le refus des emplacements que la préparation refuserait, vérifié par les tests étiquetés AC-12 ; la parenthèse du §2 donne une mauvaise cause à l'échec du second jugement | `spec.md:45`, `spec.md:110` | spec amendée (d7018dd) : option A, choix de Didier |
+
+- Informations :
+  - RD10 corrigé : refus avant toute écriture, depuis la copie principale comme depuis un worktree lié ; aucune régression sur le chemin de la skill.
+  - RD14 : le correctif (01feba2) précède son test (d50cd88) ; RD13 et RD16 sans test (échec de `mkdir` difficile à provoquer).
+  - `create` accepte encore une place quand `rev-parse --show-toplevel` échoue pour une autre raison que « hors dépôt » (decisions.md) ; `git init` échouerait ensuite.
+  - Imports en double ajoutés dans `companion-create.test.mjs` (`worktreeOf`, `symlinkSync`) : couverts par RD12, reporté à la tranche 6.
+  - Sur un refus, `create` lance un `ls-files` de plus pour le renvoi à `prepare` : négligeable.
+  - L'ADR 0039 est à accepter par `/atelier:adr` avant la clôture.
+  - Commits hors convention : 546be28, ea28d52, 76e429c, d8d6b71, couverts par l'exception RD2.
+- Bilan de la revue : aucun bloquant ; RD17 corrigé, RD18 spec amendée ; tranche prête à valider.
