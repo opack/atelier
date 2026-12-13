@@ -61,8 +61,8 @@ Hors périmètre :
 
 ## 4. Questions ouvertes
 <!-- Questions à trancher avant ou pendant la conception. Les réponses vont dans decisions.md. Optionnel. -->
-- Avertir quand la branche locale vers laquelle `use` bascule est en retard sur sa branche distante ? Proposé : oui, un avertissement, sans fast-forward automatique (AC-6).
-- `move` demande-t-il toujours une raison pour l'entrée de `decisions.md`, ou l'accepte-t-il vide ? Proposé : la skill la demande, la CLI accepte une raison vide.
+- Branche locale en retard sur sa branche distante, lors d'une bascule : un avertissement, sans fast-forward automatique (AC-6). Tranché, voir `decisions.md`.
+- Raison du `move` pour `decisions.md` : la skill la demande, la CLI accepte une raison vide (AC-16). Tranché, voir `decisions.md`.
 
 ## 5. Critères d'acceptation
 <!-- Format : - [ ] AC-1 : Étant donné …, quand …, alors …
@@ -88,7 +88,7 @@ Questions si manquant : chaque critère peut-il devenir un test, ou se vérifier
 - [ ] AC-15 : Étant donné X actif par le pointeur sur une branche qui n'est pas sa branche officielle, quand on lance `atelier status` (texte et `--json`), alors la sortie dit qu'on mène un fork de X et nomme sa branche officielle.
 
 `move`
-- [ ] AC-16 : Étant donné X non clos présent dans l'arbre courant, quand on lance `atelier move X` sur une branche autre que la branche par défaut, alors `branch:` vaut la branche courante, une entrée datée est ajoutée à `decisions.md` (créé depuis le modèle s'il manque) avec l'ancienne et la nouvelle branche et la raison donnée, le pointeur désigne X, et la sortie `--json` donne la spec et `decisions.md` à commiter ensemble.
+- [ ] AC-16 : Étant donné X non clos présent dans l'arbre courant, quand on lance `atelier move X` sur une branche autre que la branche par défaut, alors `branch:` vaut la branche courante, une entrée datée est ajoutée à `decisions.md` (créé depuis le modèle s'il manque) avec l'ancienne et la nouvelle branche et la raison donnée (une raison vide est acceptée), le pointeur désigne X, et la sortie `--json` donne la spec et `decisions.md` à commiter ensemble.
 - [ ] AC-17 : Étant donné une branche cible `t` qui n'existe ni en local ni sur un remote, quand on lance `atelier move X t --json`, alors l'action rendue est `git switch --no-track -c t <branche officielle de X>` ; une fois sur `t`, `atelier move X` s'applique comme en AC-16.
 - [ ] AC-18 : Étant donné une branche cible `t` existante qui ne contient pas X, quand on lance `atelier move X t --json`, alors l'action rendue est la bascule sur `t` suivie du fast-forward sur la branche officielle si `t` en est ancêtre ; sinon la commande refuse sans rien modifier.
 - [ ] AC-19 : Étant donné la branche cible (donnée ou courante) égale à la branche par défaut, ou X clos, quand on lance `atelier move X`, alors la commande refuse sans rien modifier.
