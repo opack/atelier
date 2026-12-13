@@ -12,7 +12,7 @@ import { referenceBranchRef } from './identifiers.mjs'
 // it read, the current branch excluded): { ref } (a name of the index, or `currentBranch` for its
 // committed version) or { unavailable: { branch, reason } }. The current branch counts as an existing
 // local branch. At most two ancestry questions, asked only when both refs exist.
-export function integrationBase(projectRoot, name, refs, currentBranch, remotes, remoteByBranch) {
+function integrationBase(projectRoot, name, refs, currentBranch, remotes, remoteByBranch) {
   const { remote: remoteOfName } = remoteOfBranch(projectRoot, name, remotes)
   if (remoteOfName === null && remotes.length > 0) {
     // No remote chosen: the branch is not read on an arbitrary one, the work items that depend on it are not judged.

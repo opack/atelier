@@ -27,6 +27,12 @@ function citedOnBranch(index, id, branchName, currentBranch) {
   return new Set(facts.flatMap((entry) => (entry?.lots?.kind === 'ok' ? entry.lots.lots.flatMap((lot) => lot.workItems) : [])))
 }
 
+// The kinds of `lots` where the plan has no table of lots to check.
+const UNCHECKED_PLAN_KINDS = ['no-section', 'no-table', 'no-column']
+
+// Whether the header `data` is the one of an EPIC not closed.
+const isOpenEpic = (data) => isEpicHeader(data) && !CLOSED_STATUSES.includes(specStatus({ data }))
+
 const byEpicThenWorkItem = (a, b) =>
   workItemNumber(a.epic) - workItemNumber(b.epic) || a.epic.localeCompare(b.epic)
   || workItemNumber(a.workItem ?? '') - workItemNumber(b.workItem ?? '') || (a.workItem ?? '').localeCompare(b.workItem ?? '')
@@ -46,12 +52,12 @@ export function epicChildProblems(index, { currentBranch, planRefOf }) {
   const shown = shownVersions(index, currentBranch)
   const problems = []
   for (const { id: epic, data } of shown) {
-    if (!isEpicHeader(data) || CLOSED_STATUSES.includes(specStatus({ data }))) {
+    if (!isOpenEpic(data)) {
       continue
     }
     const ref = planRefOf(epic)
     const lots = ref ? factsAt(index, epic, ref, currentBranch)?.lots : null
-    if (!lots || lots.kind === 'no-section' || lots.kind === 'no-table' || lots.kind === 'no-column') {
+    if (!lots || UNCHECKED_PLAN_KINDS.includes(lots.kind)) {
       continue
     }
     if (lots.kind === 'invalid') {
@@ -126,8 +132,8 @@ export function plansSkippedForWantOfReference(index, { currentBranch, companion
   }
   const integration = integrationEpics(index, currentBranch, companion)
   return shownVersions(index, currentBranch).some(({ id, data, lots }) =>
-    isEpicHeader(data) && !CLOSED_STATUSES.includes(specStatus({ data })) && !integration.has(id)
-    && Boolean(lots) && !['no-section', 'no-table', 'no-column'].includes(lots.kind))
+    isOpenEpic(data) && !integration.has(id)
+    && Boolean(lots) && !UNCHECKED_PLAN_KINDS.includes(lots.kind))
 }
 
 // ---------- Text ----------
@@ -137,7 +143,6 @@ export const EPIC_PLAN_TEXTS = {
   invalidPlan: 'plan invalide',
 }
 
-const lotLabel = (order) => (order === null ? 'plan' : `lot ${order}`)
 const distinct = (orders) => [...new Set(orders)]
 // The lots cited, with their article: « le lot 2 », « les lots 1, 3 ».
 const lotsLabel = (orders) => {
@@ -156,9 +161,19 @@ const LOT_PROBLEM_TEXTS = {
 }
 
 // The sentence of a problem of an invalid plan ({ code, order, workItems }).
+// A problem of the whole table (several or empty tables) reads « plan », one of a lot without order
+// (invalid order, malformed cell...) « lot sans ordre », the others « lot <order> ».
+const WHOLE_PLAN_CODES = ['several-tables', 'empty-table']
+function lotLabel({ code, order }) {
+  if (order !== null) {
+    return `lot ${order}`
+  }
+  return WHOLE_PLAN_CODES.includes(code) ? 'plan' : 'lot sans ordre'
+}
+
 function lotProblemText({ code, order, workItems }) {
   const text = Object.hasOwn(LOT_PROBLEM_TEXTS, code) ? LOT_PROBLEM_TEXTS[code]() : code
-  return `${lotLabel(order)} : ${text}${workItems.length ? ` (${workItems.join(', ')})` : ''}`
+  return `${lotLabel({ code, order })} : ${text}${workItems.length ? ` (${workItems.join(', ')})` : ''}`
 }
 
 // The text of an inconsistency of family 4 (a line of `list --problems` and an item of the page).

@@ -113,7 +113,7 @@ export type ProblemsSection = {
 }
 
 // An inconsistency between the plan of an EPIC not closed and its children. `orders`: the orders of
-// the lots citing `workItem`; `parents`: the parents of `workItem` (none of them the EPIC);
+// the lots citing `workItem` (an order is repeated when a lot cites it several times); `parents`: the parents of `workItem` (none of them the EPIC);
 // `problems`: those of an invalid plan.
 export type EpicPlanProblem =
   | { epic: string; code: 'invalid-plan'; problems: EpicPlanLotProblem[] }

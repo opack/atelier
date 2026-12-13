@@ -95,8 +95,9 @@ function followUpsOf(reference, reports) {
 
 // The model: `index` (buildWorkItemIndex), `versions` (shownVersions of it), `ready` (the ready report),
 // `referenceBranch` (null when unknown), `currentBranch`, `mode`, `generatedAt` (ISO 8601) and
-// `reports` (id → report text, read in the reference branch) and `problemsInput` ({ refs, worktrees, staleDays, warnings }, see
-// problemsSection) are given by the caller. One line per section.
+// `reports` (id → report text, read in the reference branch) and `problemsInput` ({ refs, worktrees, staleDays, warnings, referenceBranch,
+// integrationRefOf }, see problemsSection; `referenceBranch` must be repeated there, otherwise the plans of
+// the EPICs are not checked and a `no-reference-branch` warning is added) are given by the caller. One line per section.
 export function overviewModel({ index, versions, ready, referenceBranch, currentBranch, mode, generatedAt, reports = new Map(), problemsInput = { refs: [], ...staleDaysOf({}) } }) {
   const reference = referenceBranch ? projectIndex(index, { ref: referenceBranch, currentBranch }) : null
   const workItems = workItemsOf(versions, index, reference)
