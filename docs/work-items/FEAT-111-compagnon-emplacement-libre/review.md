@@ -107,7 +107,7 @@ Informations : remarques du relecteur sans rien à trancher, sans identifiant ; 
 | Point | Fichier | Traitement |
 |---|---|---|
 | RD6. Règle « chemin d'un document du chantier relatif au projet, null en mode compagnon » recopiée quatre fois sans fonction pure ni test | `lib/cli/conventions.mjs:80`, `lib/cli/slices.mjs:62`, `lib/cli/close.mjs:53`, `lib/cli/follow-ups.mjs:105` | corrigé (937a8f3) : fonction pure `projectDocumentPath` (`lib/common.mjs`), test ajouté 8d5e22a (tests rouverts bfdc771, regelés 5693543) ; correction directe, commit validé par Didier |
-| RD7. `companion-tree-code.test.mjs` regroupe des tests de cinq domaines | `test/companion-tree-code.test.mjs:39-153` | reporté (tranche 4) : rangement par domaine, à l'identique, à l'écriture des tests de la tranche 4 (decisions.md, plan.md) ; choix de Didier |
+| RD7. `companion-tree-code.test.mjs` regroupe des tests de cinq domaines | `test/companion-tree-code.test.mjs:39-153` | corrigé (abb8e03), reporté de la tranche 3 : rangement par domaine, à l'identique, à l'écriture des tests de la tranche 4 (decisions.md, plan.md) ; choix de Didier |
 
 - Informations :
   - RD5 (reporté de la tranche 2) réglé : cellule de la revue 1 de la tranche 2 réécrite.
@@ -139,3 +139,27 @@ Informations : remarques du relecteur sans rien à trancher, sans identifiant ; 
   - RD6 corrigé sans changement de comportement : même expression déplacée dans `projectDocumentPath`, plus aucun ternaire recopié dans `lib/` ; ordre réouverture, test, gel, code respecté.
   - RD7 reporté à la tranche 4, tracé dans plan.md et decisions.md ; RD5 réglé.
 - Bilan de la revue : aucun point ; tranche prête à valider.
+
+## Revue 1 : tranche 4 : 2026-12-13
+- Commit revu : 26344fd
+- Base : ad859b4 (slice_base) ; fusion de main feb0663 relue pour la seule résolution des conflits
+
+### Bloquant
+| Point | Fichier | Traitement |
+|---|---|---|
+| Aucun | | |
+
+### À discuter
+| Point | Fichier | Traitement |
+|---|---|---|
+| RD8. `setup` exclut encore `.claude/settings.local.json` pour un compagnon de l'arbre, alors qu'atelier n'y écrit plus, et l'annonce même si le fichier n'existe pas | `lib/cli/companion.mjs:137` | en attente du choix de Didier (recommandé : ne plus exclure, test ajouté) |
+
+- Informations :
+  - RD7 (reporté de la tranche 3) réglé par abb8e03 : les 130 lignes retirées de `companion-tree-code.test.mjs` se retrouvent à l'identique dans `stop-hook`, `review-companion`, `checks`, `conventions-companion`, `follow-ups-companion` et `helpers-companion.mjs` ; cellule de la revue 1 de la tranche 3 réécrite.
+  - Restes du rangement : imports inutilisés dans `companion-tree-code.test.mjs` (choix de decisions.md), `PLACES` défini dans `helpers-companion.mjs` et `write-guard-companion-tree.test.mjs`, ligne vide avant le `})` final dans trois fichiers.
+  - `inTree` (plan) et `nested` (code) : tracé dans decisions.md ; la ligne de risque du plan cite encore `inTree`.
+  - `hookSessionStart` calcule `companionInTree(roots)` deux fois (négligeable).
+  - Branches `nested` de `copyState` et `copyNotice` testées en CLI seulement, comme pour FEAT-52.
+  - `skills/init/SKILL.md` et `site/reference/commandes.md` décrivent l'ancien `setup` : tranche 7 (AC-10, AC-11).
+  - Fusion feb0663 : import de `slices.mjs` = union des deux côtés, plan d'EPIC-14 pris de main, rien de perdu.
+  - Commits hors convention : 546be28, ea28d52, 76e429c, d8d6b71, couverts par l'exception RD2.
