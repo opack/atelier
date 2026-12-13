@@ -80,3 +80,26 @@ Informations : remarques du relecteur sans rien à trancher, sans identifiant ; 
   - Appliquer une décision qui modifie un test d'une tranche précédente suppose une réouverture préalable ; `freeze-tests` le refuse bruyamment ; antérieur au chantier.
   - Le test de la table de FEAT-27 AC-11 n'est pas étendu à `test-writer` : un test séparé évite de modifier un test figé.
 - Bilan de la revue : un bloquant corrigé avec l'accord de l'utilisateur ; trois corrections directes faites ; une décision tranchée par l'utilisateur.
+
+## Revue 2 : tranche 3 : 2026-12-13
+- Commit revu : d46e510
+- Base : c6ed632
+- Corrections depuis la revue 1 : 9dc9284, af45e4e, 0dc6a8a, 59b47b9, d46e510
+
+### Bloquant
+| Point | Fichier | Traitement |
+|---|---|---|
+| Aucun | | |
+
+### À discuter
+| Point | Fichier | Traitement |
+|---|---|---|
+| RD12. Après RB1, `write-tests` affirme que `freeze-tests` protège les tests figés, faux en tranche 1 et pendant une réouverture | plugins/atelier/skills/write-tests/SKILL.md:71 | corrigé (cf16c0a) : limite exacte écrite dans la skill (accord de l'utilisateur, 2026-12-13) ; contrôle par la CLI à porter en suite du bilan (`decisions.md`) |
+| RD13. « le hook refuse toute écriture hors des tests » faux pour les chemins libres ; contrôle du compte rendu sans objet | plugins/atelier/skills/write-tests/SKILL.md:71 | corrigé (cf16c0a) |
+
+- Informations :
+  - RB1, RD8, RD9, RD10 et RD11 vérifiés.
+  - La description de `test-writer` ne nomme pas le retrait d'une preuve ponctuelle : acceptable pour une description d'agent.
+  - Le hook ne couvre que les outils d'écriture ; une écriture par Bash lui échappe ; antérieur au chantier.
+  - Pas de troisième revue : RD12 et RD13 (une ligne de texte) corrigés sans relance, sur choix de l'utilisateur.
+- Bilan de la revue : aucun bloquant ; une décision tranchée par l'utilisateur, une correction de forme.

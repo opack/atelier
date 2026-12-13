@@ -197,3 +197,8 @@ Une entrée écrite par l'IA sans accord de l'utilisateur, à tout niveau de sup
 - OD11 : un renvoi vers « Scission » à l'étape 1, cassé par OD8, renvoie désormais à `agents/test-writer.md`.
 - OD12 : le contrôle au retour avait perdu ses exceptions (caractérisation d'un REF, comportement déjà en place) : elles sont rétablies. Les deux détails perdus par OD8 (étiquette d'un REF, critère TEC vérifié hors test) sont rendus à `test-writer`.
 - Un retour du relecteur (`OD…`) ne porte jamais le marqueur « décision de l'utilisateur », même s'il propose de modifier un test figé : c'est écrit dans la skill et dans l'agent. La règle générale de la preuve ponctuelle garde « le plan (ou la spec, sans plan) », plus précise que la forme alignée ailleurs.
+
+## 2026-12-13 : RD12, limite du contrôle des tests figés écrite dans `write-tests`, contrôle par la CLI en suite
+- Contexte : revue 2 de la tranche 3 ; après RB1, `write-tests` disait que `freeze-tests` protège les tests figés, alors qu'il ne compare rien en tranche 1 (pas de `slice_base`) et accepte tout pendant une réouverture ; `new-tests` ne liste pas les tests existants modifiés.
+- Écarté : rétablir la comparaison en prose dans la skill (contraire à RB1 et à l'ADR 0026) ; ne rien faire (texte faux) ; corriger la CLI dans ce chantier (hors périmètre).
+- Conséquence : la skill écrit la limite exacte (cf16c0a). Suite à porter dans « Suites » du bilan : un chantier TEC où `new-tests --json` rend les tests existants modifiés depuis le point de départ et où `freeze-tests` compare aussi en tranche 1.
