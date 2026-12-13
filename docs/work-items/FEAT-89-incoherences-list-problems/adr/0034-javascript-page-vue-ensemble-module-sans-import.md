@@ -19,7 +19,7 @@ La page de la vue d'ensemble (`atelier overview`) est un fichier HTML autonome, 
 Formule la règle voulue en « doit / ne doit jamais ». Ce que le code n'applique pas encore n'en est pas retiré et n'est
 pas écrit ici. -->
 
-Tout JavaScript d'une page de la vue d'ensemble doit être un module de `lib/` sans aucun import, testé sous node, dont la CLI importe les fonctions quand elle applique la même règle, et que la page embarque tel quel, par la fonction pure qui la génère, sans lire le disque. Une règle jugée à la fois par la CLI et par la page ne doit exister qu'une fois, dans ce module. La page doit rester lisible sans JavaScript : le script trie, filtre ou calcule à l'affichage, il n'est jamais seul à porter une donnée du modèle.
+Tout JavaScript d'une page de la vue d'ensemble doit être un module de `lib/` sans aucun import, testé sous node, dont la CLI importe les fonctions quand elle applique la même règle, et que la page embarque tel quel, par la fonction pure qui la génère, sans lire le disque. Une règle jugée à la fois par la CLI et par la page ne doit être écrite que dans ce module ; si deux de ses fonctions l'appliquent, un test d'accord doit les garder identiques. La page doit rester lisible sans JavaScript : le script trie, filtre ou calcule à l'affichage, il n'est jamais seul à porter une donnée du modèle.
 
 ## Alternatives rejetées
 <!-- Au moins deux options écartées, dont le statu quo, chacune avec sa raison.
