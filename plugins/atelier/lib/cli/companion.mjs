@@ -134,7 +134,8 @@ function commandSetup() {
     if (excludeLine(projectRoot, '.atelier/')) written.push('.atelier/ exclu de git')
     // `check-ignore -q` prints nothing and exits 0 when the file is ignored.
     // Versioned local settings (companion in the tree) are never excluded: excluding a tracked file would be moot.
-    if (!versioned && gitOutput(projectRoot, ['check-ignore', '-q', LOCAL_SETTINGS]) === null && excludeLine(projectRoot, LOCAL_SETTINGS)) {
+    // A companion in the tree never writes them: absent, they are neither excluded nor announced (RD8).
+    if (!versioned && !(nested && !existsSync(settingsPath)) && gitOutput(projectRoot, ['check-ignore', '-q', LOCAL_SETTINGS]) === null && excludeLine(projectRoot, LOCAL_SETTINGS)) {
       written.push(`${LOCAL_SETTINGS} exclu de git`)
     }
     const wanted = comparablePath(roots.atelierRoot)
