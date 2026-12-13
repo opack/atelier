@@ -134,3 +134,12 @@ Une décision qui s'impose aux chantiers suivants (portée projet) devient un AD
 - RD38 : `compareWorkItemIds` dans `lib/identifiers.mjs`, seul comparateur « numéro puis identifiant » (`list`, doublons, débrayages, plans d'EPIC). Un identifiant sans numéro passe après les autres (avant : `NaN`, ordre indéfini).
 - RD41 (a) : l'ADR 0034 proposé est reformulé avant son acceptation : une règle jugée par la CLI et par la page s'écrit dans ce module seul ; si deux de ses fonctions l'appliquent, un test d'accord les garde identiques (OD20). Écarté : faire appeler `isStale` par `haltedWorkItems` (assertion figée « chaque fonction tient seule » à modifier).
 - RD42 (a1) : l'arrêt juge l'option de branche d'intégration d'un EPIC comme la famille 4 (`hasIntegrationBranchHere`, sur `headerOf`), la branche datée restant celle de `branch:` de la version montrée. Écarté : dater aussi `epic/<dossier>` (test figé AC-11 à réécrire).
+
+## 2026-12-13 : relecture de l'ADR 0034 avant acceptation (choix de Didier : tout corriger)
+- AB1 : la règle « la page reste lisible sans JavaScript » sort de l'ADR (titre, Décision, Conséquences) : seconde décision sans alternative pesée. Elle reste une règle de ce chantier (spec, §6 Accessibilité, AC-13).
+- AD1 : une règle dont la page a besoin vit dans le module embarqué et le reste du code l'importe de là ; seul un utilitaire sans règle peut se dupliquer ; une règle de `lib/common.mjs` dont la page a besoin doit en sortir.
+- AD2 : chaque fonction exportée tient seule (la page les embarque par `String(fn)`) ; une règle employée par deux fonctions s'y écrit deux fois, gardée par un test d'accord.
+- AD3 : l'amorce sans règle (lecture du modèle embarqué, appel du module) peut s'écrire hors du module.
+- AD4 : articulation avec l'ADR 0026 écrite dans le Contexte (la page est un second exécutant de la règle, pas une seconde implémentation).
+- AD5 : cible « navigateurs à jour », et conséquence négative : une API absente ne se voit qu'à l'ouverture de la page.
+- AD6 : un module sans import par domaine, tous embarqués et couverts par le test d'absence d'import ; comparaison avec `hooks/band.mjs` retirée (aucun test n'y vérifie l'absence d'import). Le test actuel ne lit que `overview-script.mjs`, et le test d'exécution ne reconstruit pas `isStale` : suite au bilan.
