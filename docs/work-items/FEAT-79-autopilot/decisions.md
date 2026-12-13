@@ -212,3 +212,7 @@ Une entrée écrite par l'IA sans accord de l'utilisateur, à tout niveau de sup
 - Contexte : report d'OD9 (tranche 3) ; AC-13 en tranche 4.
 - Écarté : une raison libre sans proposition (question ouverte).
 - Conséquence : `write-tests` propose de rouvrir pour une raison tirée du contexte, pour une autre que l'utilisateur donne, ou de ne pas rouvrir, avec recommandation et conséquences ; sans raison choisie, pas de réouverture. AC-13 appliqué aussi à `plan` (paragraphe « Sollicitations », validation du plan et relance du planner en options) et à `review` (renommage des points sans identifiant).
+
+## 2026-12-13 (Claude) : RD16, l'interdiction d'enchaîner sous `step-runner` se reprend dans l'agent
+- Contexte : revue 1 de la tranche 4 ; RD16 corrigé dans le contrat de fin d'étape (« à la main seulement »).
+- Conséquence : `agents/step-runner.md` (tranche 5) dit aussi qu'il n'exécute que la commande confiée, sans lancer l'étape suivante ; à vérifier en revue de la tranche 5.

@@ -127,3 +127,24 @@ Informations : remarques du relecteur sans rien à trancher, sans identifiant ; 
   - « Repartir d'un contexte propre » sans objet sous `step-runner`, sans effet.
   - La section « Fin d'étape » est recopiée quatre fois sans test d'identité ; choix consigné.
 - Bilan de la revue : aucun bloquant ; deux corrections directes faites ; deux décisions tranchées par l'utilisateur.
+
+## Revue 2 : tranche 4 : 2026-12-13
+- Commit revu : ecc19d4
+- Base : bab8acb
+- Corrections depuis la revue 1 : 9d878a1
+
+### Bloquant
+| Point | Fichier | Traitement |
+|---|---|---|
+| Aucun | | |
+
+### À discuter
+| Point | Fichier | Traitement |
+|---|---|---|
+| Aucun | | |
+
+- Informations :
+  - RD14, RD15, RD16 et RD17 vérifiés ; les quatre sections « Fin d'étape » identiques ; aucune contradiction entre les corrections.
+  - Une commande qui rend la main ne dit pas si elle affiche sa propre « Suite » : au pire une suite intermédiaire affichée, sans effet.
+  - La reprise de RD16 dans `step-runner.md` est consignée dans `decisions.md`, à vérifier en revue de la tranche 5.
+- Bilan de la revue : aucun point.
