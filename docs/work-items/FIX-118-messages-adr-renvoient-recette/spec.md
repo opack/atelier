@@ -13,6 +13,7 @@ signed_by: Opack
 signed_at: 2026-12-13
 tests_commit: 320903a
 slice: 1
+reviewed_commit: a248d2602e51c7b91f4674e8c1695b09fead21ce
 ---
 
 # FIX-118 Faire renvoyer les messages ADR de la CLI à la recette de création
