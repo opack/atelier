@@ -9,6 +9,7 @@ atelier est un **garde-fou contre l’oubli, pas une barrière**. Il empêche de
 - La **clôture** refuse un chantier dont du code a changé depuis la revue (commit, fusion, rebase), ou dont la spec a été amendée depuis.
 - Les **contrôles** ne sont pas relancés sur un état du code déjà vert au niveau complet : `atelier checks`, `close-check`, `set-status done` et le contrôle de fin de tour partagent ce résultat ; un vert obtenu par une [commande réduite](#la-commande-reduite) ne vaut que pour la fin de tour. L’état est une empreinte git de l’arbre de travail : un changement limité à un fichier ignoré, à la version de Node ou à l’environnement n’est pas vu, y compris à la clôture. `atelier checks --force` relance.
 - La **trace** (spec, décisions, revue, bilan, commits identifiés) reste dans git, quoi qu’il arrive au plugin.
+- Les **relectures prescrites** (spec, tests, surapprentissage d’une tranche en TDD, code, ADR) sont exigées par la commande qui clôt l’étape (`sign`, `freeze-tests`, `set-reviewed`, `adr accept`), à tous les niveaux de supervision et même débrayé, y compris quand l’agent lance la CLI directement, sans skill ni hook. Voir [Des relectures exigées par la CLI](../fondations/supervision#des-relectures-exigees-par-la-cli).
 
 ## Ce qu’atelier ne garantit pas
 
@@ -22,6 +23,15 @@ Par le shell, un agent peut aussi :
 - écrire le débrayage dans `.atelier/bypass.json` ;
 - lancer `atelier sign` sans votre accord ;
 - lancer `atelier adr accept` ou `atelier adr reject` sans votre accord.
+
+### Les traces de relecture
+
+La trace d’une relecture prouve qu’une commande d’enregistrement a été lancée pour l’étape en cours, pas que le relecteur a vraiment relu, ni que ses points ont été traités. Elle vise l’oubli, pas la fraude :
+
+- un agent peut lancer `atelier record-review` sans avoir lancé le relecteur : rien ne le détecte, sauf l’absence des points de relecture dans `decisions.md` ou dans la conversation ;
+- une retouche de la spec, des tests ou de l’ADR après la relecture n’exige pas de la relancer ;
+- en `full`, votre propre relecture des tests ne laisse pas de trace : seul le passage de `test-reviewer` est exigé ;
+- une section de `review.md` prouve un passage du `reviewer` par sa forme, pas par son contenu ; seuls ses points sont ensuite contrôlés (`set-reviewed`, `close-check`).
 
 ### Les ADR
 
