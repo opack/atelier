@@ -11,7 +11,7 @@ signed_by: Opack
 signed_at: 2026-12-10
 rel_parent: EPIC-14
 slice_tdd: yes
-tests_commit: 
+tests_commit: 4b24e4d
 slice: 5
 slice_base: 68a16efd82fa3413e89e8cfa75427be08aec6292
 ---
@@ -146,3 +146,4 @@ Questions si manquant : qui peut lire / écrire quoi, et où l'autorisation est-
 - 2026-12-13 : tests rouverts (gel quitté : 0e91d69) : RD10 et RD14 de la revue 1 de la tranche 5 (choix A de Didier, spec amendée 72942d2) : create refuse les emplacements que prepare refuserait, jugés contre la copie principale ; skeletonFolders refuse un dossier à null
 - 2026-12-13 : tests regelés : d50cd88
 - 2026-12-13 : tests rouverts (gel quitté : d50cd88) (Claude) : OD24 et OD25 (surapprentissage de la correction de RD10, tranche 5) : le renvoi à prepare n'accompagne que le refus d'un emplacement non ignoré ; les refus de create arrivent avant toute écriture
+- 2026-12-13 : tests regelés : 4b24e4d
