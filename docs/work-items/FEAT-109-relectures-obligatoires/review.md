@@ -402,3 +402,25 @@ Informations du relecteur (sans traitement) : le cas « phase `implementing` ave
 - Retouches de doc faites avec RD30 (c06e935, accord Didier) : effacement des traces tests et overfit par `set-reviewed` dans `/atelier:review` §5 et `site/reference/commandes.md` ; portée « ensemble » dans `site/reference/nomenclature.md`.
 - `review-points-validation.mjs` reconstruit « tranche N » une troisième fois (après `reviewTitleScope` et `currentReviewScope`) ; sans effet.
 - Le plan ne vérifie pas en tête l'état de FIX-58, FIX-104 et TEC-102 (cités dans « Risques ») ; rien à faire.
+
+## Revue 2 : chantier : 2026-12-13
+- Commit revu : 1b29390
+- Base : a5896de (main)
+- Corrections depuis la revue 1 : c06e935, 209722e
+
+### Bloquant
+| Point | Fichier | Traitement |
+|---|---|---|
+| Aucun | | |
+
+### À discuter
+| Point | Fichier | Traitement |
+|---|---|---|
+| RD32. Apostrophe droite dans la phrase ajoutée au site par c06e935 | site/cycle/implementation.md:19 | corrigé (3c24f70) (forme) |
+| RD33. En revue obsolète, `codeCommitted` vaut `null` : le raccourci overfit de `/atelier:build` peut encore sauter `implementer` alors qu'il reste du code à écrire (chantier à tranche unique, revue enregistrée, regel aux tests déjà verts) | plugins/atelier/skills/build/SKILL.md:30 | corrigé (63b50d3) : cas `stale` retiré du raccourci, `implementer` lancé dès que `codeCommitted` ne vaut pas `true` ; phrase du site alignée (option B, accord Didier) |
+
+- Informations :
+- RD30 et RD31 vérifiés réglés : la condition du raccourci correspond à `codeCommittedMatters`, `reviewTraceRefusal` et `phaseStep` ; `architecture-names` passe.
+- Quand `codeCommitted` vaut `null` hors revue obsolète (erreur git, `slice_base` qui n'est plus ancêtre de `HEAD`), `implementer` est lancé : prudent.
+- `site/cycle/implementation.md:19` dit la trace overfit effacée « au passage à la tranche suivante » ; elle l'est aussi au passage à la revue du chantier (texte antérieur, sans effet).
+- Après un passage d'overfit-checker sans code commité depuis le gel, `nextCommand` reste `/atelier:build` : suite du bilan déjà prévue.
