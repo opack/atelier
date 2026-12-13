@@ -2,13 +2,13 @@
 id: FEAT-119
 type: FEAT
 title: /atelier:use bascule sur la branche du chantier, use --here pour un fork, /atelier:move pour changer sa branche officielle
-status: draft
+status: signed
 tdd: yes
-supervision: full  # full | light | minimal : vide = défaut du projet (full), fixé à la signature
+supervision: light  # full | light | minimal : vide = défaut du projet (full), fixé à la signature
 branch: feat/FEAT-119-use-bascule-fork-move
 created_at: 2026-12-13
-signed_by:
-signed_at:
+signed_by: Claude
+signed_at: 2026-12-13
 ---
 
 # FEAT-119 /atelier:use bascule sur la branche du chantier, use --here pour un fork, /atelier:move pour changer sa branche officielle
@@ -62,7 +62,7 @@ Trois comportements, selon ce qu'ils changent :
 - La skill lance les actions dans l'ordre, puis relance la commande une seule fois ; si la relance rend encore des actions, elle le rapporte comme une erreur, sans boucler.
 
 ### En compagnon (ADR 0016)
-- La branche officielle est le `branch:` de l'unique version de X : celle de l'arbre courant du compagnon (une seule branche) ; aucun calcul d'auto-déclaration ni de contenance entre versions.
+- La branche officielle est le `branch:` de l'unique version de X : celle de l'arbre courant du compagnon (une seule branche) ; aucun calcul d'auto-déclaration ni de contenance entre versions. Elle est introuvable si ce `branch:` nomme une branche absente du projet (ni locale ni distante) ; `move` est alors permis comme en mode projet.
 - L'existence des branches, la bascule et la création de branche se font dans le dépôt du projet ; la branche à créer part de la branche officielle du projet.
 - `--here` ne fait aucun fast-forward : les documents ne sont pas dans le code.
 - `move` exige que HEAD du projet contienne la pointe de la branche officielle `b` quand elle existe, pour que la nouvelle branche porte le code de l'ancienne ; sinon il rend le fast-forward du projet sur `b` si HEAD en est ancêtre, et refuse autrement.
@@ -122,12 +122,12 @@ Questions si manquant : chaque critère peut-il devenir un test, ou se vérifier
 - [ ] AC-20 : Étant donné X non clos présent dans l'arbre courant, HEAD qui contient sa version officielle et une branche courante qui n'est ni la branche par défaut ni la branche officielle, quand on lance `atelier move X`, alors `branch:` vaut la branche courante, une entrée datée est ajoutée à `decisions.md` (créé depuis le modèle s'il manque ; termes de `VOCABULARY` ; ancienne et nouvelle branche ; raison donnée, vide acceptée ; sans marqueur `(Claude)`), le pointeur désigne X, la sortie `--json` donne la spec et `decisions.md` à commiter ensemble, et un avertissement dit que l'ancienne branche existe encore.
 - [ ] AC-21 : Étant donné une branche cible `t` qui n'existe ni en local ni sur un remote, quand on lance `atelier move X t --json` sur un arbre propre, alors l'action rendue est `["switch", "--no-track", "-c", "t", "<ref de la branche officielle>"]` (la ref distante si la locale est en retard) ; une fois sur `t`, `atelier move X t` comme `atelier move X` s'applique comme en AC-20.
 - [ ] AC-22 : Étant donné une branche cible `t` existante (ou la branche courante sans cible) qui ne contient pas la version officielle de X, quand on lance `atelier move X [t] --json`, alors les actions rendues sont la bascule sur `t` s'il y a lieu, puis `["merge", "--ff-only", "<ref de la branche officielle>"]` si `t` en est ancêtre ; sinon la commande refuse.
-- [ ] AC-23 : Étant donné une cible (donnée ou courante) égale à la branche par défaut ou à la branche officielle (« déjà la branche officielle »), ou X clos dans l'arbre courant, ou une branche officielle ambiguë, ou une cible donnée avec un arbre qui n'est pas propre, quand on lance `atelier move X [t]`, alors la commande refuse.
+- [ ] AC-23 : Étant donné une cible (donnée ou courante) égale à la branche par défaut ou à la branche officielle (« déjà la branche officielle »), ou X clos dans l'arbre courant, ou une branche officielle ambiguë, ou une divergence entre `b` et `r/b` (comme en AC-7), ou une cible donnée avec un arbre qui n'est pas propre, quand on lance `atelier move X [t]`, alors la commande refuse.
 - [ ] AC-24 : Étant donné X déplacé de `a` vers `b` par `move`, puis un commit sur `a` qui ne touche pas X, quand on cherche la branche officielle de X depuis une troisième branche, alors c'est `b`.
-- [ ] AC-25 : Étant donné X dont la branche officielle est introuvable et une branche courante (autre que la branche par défaut) où X existe, quand on lance `atelier move X`, alors le déplacement s'applique comme en AC-20 sans exigence de contenance, avec un avertissement qui liste les autres branches portant X ; `atelier use X` rend ensuite X actif sur cette branche.
+- [ ] AC-25 : Étant donné X dont la branche officielle est introuvable et une branche courante (autre que la branche par défaut) où X existe, quand on lance `atelier move X`, alors le déplacement s'applique comme en AC-20 sans exigence de contenance, avec un avertissement qui liste les autres branches portant X ; `atelier use X` rend ensuite X actif sur cette branche. Avec une cible `t`, `atelier move X t` rend seulement la bascule sur `t` si `t` porte X, et refuse si `t` est absente ou ne porte pas X.
 
 En compagnon
-- [ ] AC-26 : Étant donné un projet en compagnon et X dont le `branch:` (compagnon) vaut `b`, quand on lance `atelier use X --json` depuis une autre branche du projet, alors l'action rendue est la bascule sur `b` dans le dépôt du projet (règles d'AC-2, AC-3, AC-5, AC-8).
+- [ ] AC-26 : Étant donné un projet en compagnon et X dont le `branch:` (compagnon) vaut `b`, quand on lance `atelier use X --json` depuis une autre branche du projet, alors l'action rendue est la bascule sur `b` dans le dépôt du projet (règles d'AC-2, AC-3, AC-5, AC-8) ; si `b` n'existe ni en local ni sur le remote du projet, la commande refuse et propose `move X`.
 - [ ] AC-27 : Étant donné un projet en compagnon, quand on lance `atelier use X --here` sur une branche du projet autre que `b` et que la branche par défaut, alors le pointeur désigne X pour cette branche, la spec n'est pas modifiée et aucune action git n'est rendue.
 - [ ] AC-28 : Étant donné un projet en compagnon, quand on lance `atelier move X t` avec `t` absent du projet, alors l'action rendue crée `t` dans le projet depuis `b` ; une fois sur `t`, `atelier move X` écrit `branch: t` et l'entrée de `decisions.md` dans le compagnon. Depuis une branche existante du projet qui ne contient pas la pointe de `b`, `move` rend le fast-forward du projet sur `b` si elle en est ancêtre, et refuse sinon.
 
