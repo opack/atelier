@@ -192,3 +192,5 @@ Une décision qui s'impose aux chantiers suivants (portée projet) devient un AD
 - 0036 raccourci sous 1 500 mots (`adr accept --check`).
 
 ## 2026-12-13 : ADR 0035 acceptée par Opack
+
+## 2026-12-13 : ADR 0036 acceptée par Opack

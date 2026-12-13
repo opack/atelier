@@ -1,6 +1,6 @@
 # 0036. La supervision se règle par chantier, se fige à la signature, et le relecteur de tests relit les tests à tous les niveaux
 
-- Date :
+- Date : 2026-12-13
 - Chantiers d'origine : FEAT-109
 - Remplace : 0019
 <!-- Champs facultatifs, une ligne chacun, sous Chantiers d'origine :
