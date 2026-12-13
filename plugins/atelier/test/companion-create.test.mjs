@@ -1,15 +1,11 @@
 import assert from 'node:assert/strict'
 import { spawnSync } from 'node:child_process'
-import { mkdirSync, readFileSync, readdirSync, realpathSync, writeFileSync } from 'node:fs'
+import { existsSync, mkdirSync, readFileSync, readdirSync, realpathSync, symlinkSync, writeFileSync } from 'node:fs'
 import { join } from 'node:path'
 import { describe, it } from 'node:test'
-import { atelierBin, git, temporaryDirectory } from './helpers.mjs'
-import { GIT_ENV, clientRepository, companionRepository, configDirectory, excludeInProject, writeRegistry } from './helpers-companion.mjs'
-import { existsSync } from 'node:fs'
+import { atelierBin, commit, git, temporaryDirectory } from './helpers.mjs'
+import { GIT_ENV, clientRepository, companionRepository, configDirectory, excludeInProject, worktreeOf, writeRegistry } from './helpers-companion.mjs'
 import { skeletonFolders } from '../lib/companion.mjs'
-import { commit } from './helpers.mjs'
-import { worktreeOf } from './helpers-companion.mjs'
-import { symlinkSync } from 'node:fs'
 
 // Creating a new companion (FEAT-111): `atelier companion create <place>` reads the configuration on its standard
 // input and writes the whole skeleton (git repository, configuration, folders of the work items and the ADR, initial
@@ -23,6 +19,10 @@ const CONFIG = `${JSON.stringify({
   adrDir: 'docs/adr',
   checks: [{ name: 'lint', command: 'eslint "src/**/*.js" --ignore-pattern \'.atelier/\'' }],
 }, null, 2)}\n`
+
+const DEFAULTS = { workItemsDir: 'docs/work-items', adrDir: 'docs/adr' }
+
+const WRITTEN_THEN_FAILED = /Création du compagnon impossible/
 
 // A client project whose `.atelier/companion` is prepared: the folder exists, empty, and git ignores it.
 function preparedProject() {
@@ -85,83 +85,6 @@ describe('creating a new companion', () => {
     }
   })
 
-  it('refuse un dossier non vide sans rien y écrire [FEAT-111 AC-12]', () => {
-    const { project, place } = preparedProject()
-    writeFileSync(join(place, 'notes.txt'), 'à garder\n')
-    const run = create(project, place)
-    assert.notEqual(run.status, 0, run.output)
-    assert.notEqual(run.stderr.trim(), '')
-    assert.deepEqual(readdirSync(place), ['notes.txt'])
-    assert.equal(readFileSync(join(place, 'notes.txt'), 'utf8'), 'à garder\n')
-  })
-
-  it('sort en erreur avec un message et laisse le dossier vide quand le commit initial est impossible [FEAT-111 AC-12]', () => {
-    const { project, place } = preparedProject()
-    const noIdentity = {
-      GIT_AUTHOR_NAME: undefined, GIT_AUTHOR_EMAIL: undefined, GIT_COMMITTER_NAME: undefined, GIT_COMMITTER_EMAIL: undefined,
-      GIT_CONFIG_COUNT: '3',
-      GIT_CONFIG_KEY_0: 'user.name', GIT_CONFIG_VALUE_0: '',
-      GIT_CONFIG_KEY_1: 'user.email', GIT_CONFIG_VALUE_1: '',
-      GIT_CONFIG_KEY_2: 'user.useConfigOnly', GIT_CONFIG_VALUE_2: 'true',
-    }
-    const run = create(project, place, CONFIG, noIdentity)
-    assert.notEqual(run.status, 0, run.output)
-    assert.notEqual(run.stderr.trim(), '')
-    assert.deepEqual(readdirSync(place), [])
-  })
-})
-
-const DEFAULTS = { workItemsDir: 'docs/work-items', adrDir: 'docs/adr' }
-
-describe('the folders of the skeleton of a new companion (OD17 of slice 5)', () => {
-  it('prend les dossiers de la configuration, sinon les valeurs par défaut, sans doublon [FEAT-111 AC-12]', () => {
-    assert.deepEqual(skeletonFolders({}, DEFAULTS), { folders: ['docs/work-items', 'docs/adr'] })
-    assert.deepEqual(skeletonFolders({ workItemsDir: 'atelier/items' }, DEFAULTS), { folders: ['atelier/items', 'docs/adr'] })
-    assert.deepEqual(skeletonFolders({ workItemsDir: 'docs', adrDir: 'docs' }, DEFAULTS), { folders: ['docs'] })
-  })
-
-  it('refuse un dossier qui sortirait du compagnon ou viserait son dossier git', () => {
-    const outside = {
-      'remontée': '../ailleurs',
-      'remontée au milieu': 'docs/../../ailleurs',
-      'chemin absolu': join(temporaryDirectory('atelier-abs-'), 'items'),
-      'dossier git': '.git/items',
-      'chaîne vide': '',
-      'valeur non textuelle': 42,
-    }
-    for (const [label, value] of Object.entries(outside)) {
-      for (const key of ['workItemsDir', 'adrDir']) {
-        const result = skeletonFolders({ [key]: value }, DEFAULTS)
-        assert.equal(result.folders, undefined, `${label}, ${key}`)
-        assert.match(result.problem, new RegExp(key), `${label}, ${key}`)
-      }
-    }
-  })
-})
-
-describe('creating a companion at a place that was not prepared (OD20 of slice 5)', () => {
-  it('refuse un dossier vide de l’arbre du projet que git n’ignore pas, sans rien y écrire', () => {
-    const project = clientRepository({ origin: 'https://github.com/client/app.git' })
-    const place = join(project, 'notes', 'companion')
-    mkdirSync(place, { recursive: true })
-    const run = create(project, place)
-    assert.notEqual(run.status, 0, run.output)
-    assert.notEqual(run.stderr.trim(), '')
-    assert.deepEqual(readdirSync(place), [])
-    assert.equal(git(project, 'status', '--porcelain', '--untracked-files=all').trim(), '')
-  })
-})
-
-describe('creating a companion, beyond the first pass (OD17 and OD20 of slice 5)', () => {
-  it('refuse une configuration dont un dossier sortirait du compagnon, sans rien écrire [FEAT-111 AC-12]', () => {
-    const { project, place } = preparedProject()
-    const run = create(project, place, `${JSON.stringify({ workItemsDir: '../ailleurs' })}\n`)
-    assert.notEqual(run.status, 0, run.output)
-    assert.notEqual(run.stderr.trim(), '')
-    assert.deepEqual(readdirSync(place), [])
-    assert.ok(!existsSync(join(place, '..', 'ailleurs')))
-  })
-
   it('crée le compagnon hors du projet, et dans un dossier de l’arbre ignoré par le seul .gitignore versionné', () => {
     const outside = join(temporaryDirectory('atelier-outside-'), 'app-atelier')
     const first = clientRepository({ origin: 'https://github.com/client/app.git' })
@@ -182,7 +105,28 @@ describe('creating a companion, beyond the first pass (OD17 and OD20 of slice 5)
   })
 })
 
-describe('creating a companion at a place that preparing would refuse (RD10 of the review of slice 5)', () => {
+describe('refusing a place, without writing anything', () => {
+  it('refuse un dossier non vide sans rien y écrire [FEAT-111 AC-12]', () => {
+    const { project, place } = preparedProject()
+    writeFileSync(join(place, 'notes.txt'), 'à garder\n')
+    const run = create(project, place)
+    assert.notEqual(run.status, 0, run.output)
+    assert.notEqual(run.stderr.trim(), '')
+    assert.deepEqual(readdirSync(place), ['notes.txt'])
+    assert.equal(readFileSync(join(place, 'notes.txt'), 'utf8'), 'à garder\n')
+  })
+
+  it('refuse un dossier vide de l’arbre du projet que git n’ignore pas, sans rien y écrire', () => {
+    const project = clientRepository({ origin: 'https://github.com/client/app.git' })
+    const place = join(project, 'notes', 'companion')
+    mkdirSync(place, { recursive: true })
+    const run = create(project, place)
+    assert.notEqual(run.status, 0, run.output)
+    assert.notEqual(run.stderr.trim(), '')
+    assert.deepEqual(readdirSync(place), [])
+    assert.equal(git(project, 'status', '--porcelain', '--untracked-files=all').trim(), '')
+  })
+
   it('refuse le dossier .atelier lui-même, même ignoré, sans rien y écrire [FEAT-111 AC-12]', () => {
     const project = clientRepository({ origin: 'https://github.com/client/app.git' })
     excludeInProject(project, '.atelier/')
@@ -253,20 +197,6 @@ describe('creating a companion at a place that preparing would refuse (RD10 of t
       assert.deepEqual(readdirSync(real), [], kind)
     }
   })
-})
-
-describe('the folders of the skeleton when the configuration sets a folder to null (RD14 of the review of slice 5)', () => {
-  it('refuse un dossier à null, comme la lecture de la configuration le garde [FEAT-111 AC-12]', () => {
-    for (const key of ['workItemsDir', 'adrDir']) {
-      const result = skeletonFolders({ [key]: null }, DEFAULTS)
-      assert.equal(result.folders, undefined, key)
-      assert.match(result.problem, new RegExp(key), key)
-    }
-  })
-})
-
-describe('the message of a place that preparing would refuse (OD24 and OD25 of slice 5)', () => {
-  const WRITTEN_THEN_FAILED = /Création du compagnon impossible/
 
   it('refuse avant toute écriture, et ne renvoie à prepare que pour un emplacement non ignoré [FEAT-111 AC-12]', () => {
     const project = clientRepository({ origin: 'https://github.com/client/app.git' })
@@ -304,6 +234,34 @@ describe('the message of a place that preparing would refuse (OD24 and OD25 of s
     assert.deepEqual(readdirSync(inWorktree), [])
     assert.deepEqual(readdirSync(notIgnored), [])
   })
+})
+
+describe('refusing a configuration, without writing anything', () => {
+  it('refuse une configuration dont un dossier sortirait du compagnon, sans rien écrire [FEAT-111 AC-12]', () => {
+    const { project, place } = preparedProject()
+    const run = create(project, place, `${JSON.stringify({ workItemsDir: '../ailleurs' })}\n`)
+    assert.notEqual(run.status, 0, run.output)
+    assert.notEqual(run.stderr.trim(), '')
+    assert.deepEqual(readdirSync(place), [])
+    assert.ok(!existsSync(join(place, '..', 'ailleurs')))
+  })
+})
+
+describe('failing once the writing has started', () => {
+  it('sort en erreur avec un message et laisse le dossier vide quand le commit initial est impossible [FEAT-111 AC-12]', () => {
+    const { project, place } = preparedProject()
+    const noIdentity = {
+      GIT_AUTHOR_NAME: undefined, GIT_AUTHOR_EMAIL: undefined, GIT_COMMITTER_NAME: undefined, GIT_COMMITTER_EMAIL: undefined,
+      GIT_CONFIG_COUNT: '3',
+      GIT_CONFIG_KEY_0: 'user.name', GIT_CONFIG_VALUE_0: '',
+      GIT_CONFIG_KEY_1: 'user.email', GIT_CONFIG_VALUE_1: '',
+      GIT_CONFIG_KEY_2: 'user.useConfigOnly', GIT_CONFIG_VALUE_2: 'true',
+    }
+    const run = create(project, place, CONFIG, noIdentity)
+    assert.notEqual(run.status, 0, run.output)
+    assert.notEqual(run.stderr.trim(), '')
+    assert.deepEqual(readdirSync(place), [])
+  })
 
   it('dit que la création a échoué quand l’écriture a commencé puis échoue [FEAT-111 AC-12]', () => {
     const { project, place } = preparedProject()
@@ -318,5 +276,39 @@ describe('the message of a place that preparing would refuse (OD24 and OD25 of s
     assert.notEqual(run.status, 0, run.output)
     assert.match(run.stderr, WRITTEN_THEN_FAILED)
     assert.deepEqual(readdirSync(place), [])
+  })
+})
+
+describe('the folders of the skeleton of a new companion', () => {
+  it('prend les dossiers de la configuration, sinon les valeurs par défaut, sans doublon [FEAT-111 AC-12]', () => {
+    assert.deepEqual(skeletonFolders({}, DEFAULTS), { folders: ['docs/work-items', 'docs/adr'] })
+    assert.deepEqual(skeletonFolders({ workItemsDir: 'atelier/items' }, DEFAULTS), { folders: ['atelier/items', 'docs/adr'] })
+    assert.deepEqual(skeletonFolders({ workItemsDir: 'docs', adrDir: 'docs' }, DEFAULTS), { folders: ['docs'] })
+  })
+
+  it('refuse un dossier qui sortirait du compagnon ou viserait son dossier git', () => {
+    const outside = {
+      'remontée': '../ailleurs',
+      'remontée au milieu': 'docs/../../ailleurs',
+      'chemin absolu': join(temporaryDirectory('atelier-abs-'), 'items'),
+      'dossier git': '.git/items',
+      'chaîne vide': '',
+      'valeur non textuelle': 42,
+    }
+    for (const [label, value] of Object.entries(outside)) {
+      for (const key of ['workItemsDir', 'adrDir']) {
+        const result = skeletonFolders({ [key]: value }, DEFAULTS)
+        assert.equal(result.folders, undefined, `${label}, ${key}`)
+        assert.match(result.problem, new RegExp(key), `${label}, ${key}`)
+      }
+    }
+  })
+
+  it('refuse un dossier à null, comme la lecture de la configuration le garde [FEAT-111 AC-12]', () => {
+    for (const key of ['workItemsDir', 'adrDir']) {
+      const result = skeletonFolders({ [key]: null }, DEFAULTS)
+      assert.equal(result.folders, undefined, key)
+      assert.match(result.problem, new RegExp(key), key)
+    }
   })
 })
