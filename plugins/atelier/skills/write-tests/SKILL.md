@@ -35,7 +35,6 @@ Rouvrir des tests figés :
 4. Va à l'étape 1, en ne traitant que ce que la raison justifie.
 
 Puis :
-- Repère le framework de tests et les conventions du projet : emplacement, nommage, utilitaires de test existants. La commande de tests est dans `.claude/atelier.json`.
 - Si en cours de route le TDD s'avère inadapté (ex. rendu purement visuel), ne contourne pas : propose à l'utilisateur `atelier set-tdd yes|no <raison>`, tracé dans la spec, avec les options, ta recommandation et leur conséquence. C'est sa décision, à tous les niveaux (elle touche le TDD d'une tranche). Dans un chantier en tranches, elle ne change que la tranche courante ; elle est refusée si les tests de la tranche sont figés, et `no` l'est pendant une réouverture. Corrige aussi `plan.md` en parallèle (« TDD : … » de la tranche), avec une entrée dans `decisions.md`. Après la commande, commite aussitôt la spec, `plan.md` et `decisions.md` : `atelier commit-docs <ID> 'set tdd' "<dossier du chantier>/spec.md" "<dossier du chantier>/plan.md" "<dossier du chantier>/decisions.md"`.
 
 ## Tests de la tranche seulement

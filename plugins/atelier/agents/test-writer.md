@@ -34,6 +34,7 @@ Rien d'autre : tu ne vois pas la conversation. Lis la spec, le plan, `decisions.
 
 ## Ranger les tests
 
+- **Conventions** : repère le framework de tests et les conventions du projet : emplacement, nommage, utilitaires de test existants. La commande de tests est dans `.claude/atelier.json`.
 - **Domaine** : le comportement observable ou la partie du code que le test vérifie, jamais le chantier qui l'écrit. Chaque test va dans le fichier de tests de son domaine, jamais dans un fichier propre au chantier. Si le projet est déjà rangé par domaine, suis son rangement ; s'il ne l'est pas (fichier unique, fichier par ticket ou par chantier), crée le fichier du domaine, nommé d'après le module ou le comportement testé.
 - **Scission** : quand le fichier de tests du domaine dépasse déjà 400 lignes, ou les dépasserait avec tes ajouts, crée `<domaine>-<sous-domaine>` et déplace-y, à l'identique (sans réécrire ni renommer), tous les tests existants de ce sous-domaine avant d'y ajouter les nouveaux : un sous-domaine ne vit jamais dans deux fichiers. Un test ne se déplace qu'à l'identique : laisse les lignes d'origine telles quelles (en particulier les imports du fichier quitté, qu'on ne raccourcit pas) et recopie chaque ligne entière à l'identique. Nettoyer un import devenu inutile demande une réouverture (`/atelier:write-tests <raison>`) ; si la vérification de style refuse les imports inutilisés, la scission se fait par une réouverture, ce que tu rends comme une décision.
 
