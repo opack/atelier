@@ -2,11 +2,9 @@ import assert from 'node:assert/strict'
 import { resolve } from 'node:path'
 import { describe, it } from 'node:test'
 import { parseFrontMatter } from '../lib/common.mjs'
-import { atelierOk, atelierRun, git, implementedSlice, makeRepository, makeSlicedRepository, makeWorkItemsRepository, setHeader, specFileText, workItemDirectoryOf } from './helpers.mjs'
+import { adrTraceRefusal, freezeTraceRefusal, reviewTraceRefusal, reviewTraces, signTraceRefusal } from '../lib/review-traces.mjs'
 import { adrRepository, adrRoot, adrText, today } from './helpers-adr.mjs'
-import { adrTraceRefusal, freezeTraceRefusal, reviewTraceRefusal, signTraceRefusal } from '../lib/review-traces.mjs'
-import { planOf, slicedWorkItem, threeSlices } from './helpers.mjs'
-import { reviewTraces } from '../lib/review-traces.mjs'
+import { atelierOk, atelierRun, git, implementedSlice, makeRepository, makeSlicedRepository, makeWorkItemsRepository, planOf, setHeader, slicedWorkItem, specFileText, threeSlices, workItemDirectoryOf } from './helpers.mjs'
 
 // `atelier record-review <spec-critic|test-reviewer|overfit-checker> [--adr NNNN]` (FEAT-109): writes
 // in the spec header the trace of a reviewer's pass for the current step, and `reviewTraces` in

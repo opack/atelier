@@ -66,6 +66,18 @@ describe('prochaine étape selon la trace manquante', () => {
     }
   })
 
+  it('relecture déjà faite : le libellé ne nomme plus spec-critic ni test-reviewer, la commande de l’étape reste [FEAT-109 AC-18]', () => {
+    const reviewed = { ...draftWorkItem, spec: { data: { ...draftWorkItem.spec.data, spec_reviewed_at: '2026-12-10' } } }
+    const signing = nextAction(reviewed)
+    assert.equal(signing.command, '/atelier:sign')
+    assert.doesNotMatch(signing.step, /spec-critic/)
+    for (const [label, workItem] of [['tranche 2', slicedWorkItem({ slice: '2', slice_base: base, tests_reviewed_at: '2026-12-10' }, { plan: twoSlices })], ['tranche unique', slicedWorkItem({ tests_reviewed_at: '2026-12-10' }, { plan: planOf([1]) })]]) {
+      const writing = nextAction(workItem)
+      assert.equal(writing.command, '/atelier:write-tests', label)
+      assert.doesNotMatch(writing.step, /test-reviewer/, label)
+    }
+  })
+
   it('le surapprentissage n’est pas exigé hors TDD ni en revue du chantier : la revue suit, sans renvoyer à overfit-checker [FEAT-109 AC-18]', () => {
     const cases = [
       ['tranche « TDD : non »', nextAction(slicedWorkItem({ slice: '2', slice_base: base, slice_tdd: 'no' }, { plan: twoSlices }), 'none', [], true)],

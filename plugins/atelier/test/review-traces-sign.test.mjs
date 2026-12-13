@@ -2,7 +2,7 @@ import assert from 'node:assert/strict'
 import { writeFileSync } from 'node:fs'
 import { join } from 'node:path'
 import { describe, it } from 'node:test'
-import { atelierOk, atelierRun, commitFiles, commitSpec, completeBodies, git, headOf, makeSlicedRepository, makeWorkItemsRepository, setHeader, specData, specFileText, workItemDirectoryOf, writeReview } from './helpers.mjs'
+import { atelierOk, atelierRun, commitSpec, completeBodies, makeWorkItemsRepository, setHeader, specData, specFileText, workItemDirectoryOf } from './helpers.mjs'
 
 // `atelier sign` requires the trace of a `spec-critic` pass on the draft (`spec_reviewed_at`,
 // written by `atelier record-review spec-critic`), whatever the type, the version of the draft or a
