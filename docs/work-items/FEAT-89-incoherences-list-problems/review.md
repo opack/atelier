@@ -296,3 +296,29 @@ Traitement d'un point, la cellule commence par l'un de ces mots-clés : corrigé
   - Plusieurs lots sans ordre donnent plusieurs « lot sans ordre » sans dire la ligne (choix retenu pour RD28).
   - Les nouveaux commentaires de `overview.mjs:98` et `overview.d.ts:116` dépassent 130 caractères par ligne.
   - L'entrée OD26 de `decisions.md` a été ajustée sur place pour RD24 (noté dans le traitement de RD24).
+
+## Revue 1 : tranche 8 : 2026-12-13
+- Commit revu : 8cb34be
+- Base : a294c05 (fusion de main 8cb34be : seule sa résolution relue, `plugin.json` en 0.33.0)
+
+### Bloquant
+| Point | Fichier | Traitement |
+|---|---|---|
+| Aucun | | |
+
+### À discuter
+| Point | Fichier | Traitement |
+|---|---|---|
+| RD31. Le texte sur OD4 dit que le doublon de branche désigne la branche à supprimer et que `/atelier:branches` la nettoie | plugins/atelier/skills/list/SKILL.md:43, site/reference/commandes.md:39 | corrigé (233f2bd) : l'ancienne branche se supprime à la main, `/atelier:branches` la garde tant que le chantier n'est pas livré (Didier, 2026-12-13) |
+| RD32. L'endroit où sortent les avertissements de `--problems` est mal décrit | site/reference/commandes.md:39, site/reference/configuration.md:151, plugins/atelier/skills/overview/SKILL.md:16 | corrigé (233f2bd) : sortie d'erreur en texte, `warnings` seuls avec `--json`, page pour `overview` (Didier, 2026-12-13) |
+| RD33. Les incohérences manquent dans la description d'overview et l'`argument-hint` de list | plugins/atelier/skills/overview/SKILL.md:2, plugins/atelier/skills/list/SKILL.md:3 | corrigé (233f2bd) (Didier, 2026-12-13) |
+| RD34. `lib/cli/problems.mjs` importe `parseWorktrees` par la réexportation de `problems.mjs`, non commentée | plugins/atelier/lib/cli/problems.mjs:7, plugins/atelier/lib/problems.mjs:13 | corrigé (233f2bd) : import depuis `common.mjs`, réexportation commentée (Didier, 2026-12-13) |
+| RD35. Aucune trace du `npm run build` du site exigé par l'AC-23 | docs/work-items/FEAT-89-incoherences-list-problems/decisions.md | corrigé (233f2bd) : build réussi sur 8cb34be et 233f2bd, consigné dans `decisions.md` (Didier, 2026-12-13) |
+| RD36. La skill `/atelier:list` cite un prénom réel dans un exemple (« les FIX de Didier ») | plugins/atelier/skills/list/SKILL.md:47 | corrigé (233f2bd) : « les FIX que j'ai écrits » (point ajouté depuis une information, Didier, 2026-12-13) |
+
+- Bilan de la revue : aucun bloquant ; RD31 à RD36 corrigés ; 2032 tests verts, site construit.
+- Informations :
+  - La résolution de la fusion 8cb34be est correcte : seul conflit `plugin.json`, 0.33.0 gardée.
+  - `parseWorktrees` est conservée à l'identique dans `common.mjs` ; `-z` exige git 2.36, déjà requis.
+  - La mesure de référence (8 appels git contre 6) reste à reporter dans le bilan (spec §7).
+  - `site/cycle/debrayage.md` ne renvoie pas vers les débrayages oubliés de `/atelier:list` ; la ligne `overview` de `commandes.md` ne renvoie pas vers la limite des deux lecteurs Windows (`limites.md`).
