@@ -15,6 +15,7 @@ slice: 10
 slice_base: c575051f299c4f5cc3cb28a16e8474dd7212db6b
 tests_reviewed_at: 
 overfit_checked_at: 
+adrs_reviewed: 0035, 0036
 ---
 
 # FEAT-109 Rendre les relectures obligatoires
