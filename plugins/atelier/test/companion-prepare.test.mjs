@@ -5,6 +5,7 @@ import { join } from 'node:path'
 import { describe, it } from 'node:test'
 import { commit, git, temporaryDirectory } from './helpers.mjs'
 import { atelierWithEnv, clientRepository, configDirectory, excludeFileOf, excludeInProject, worktreeOf } from './helpers-companion.mjs'
+import { mkdirSync } from 'node:fs'
 
 // Preparing the place of a companion (FEAT-111): `atelier companion prepare [<place>]` creates the folder, makes git
 // ignore it through the shared exclude file of git when nothing else that does not depend on the branch does, and
@@ -201,6 +202,116 @@ describe('preparing a given place', () => {
     assert.ok(statSync(place).isDirectory())
     samePath(printedPath(run), place)
     assert.equal(exclusions(directory), before)
+    projectUntouched(directory)
+  })
+})
+
+describe('preparing a place, beyond the first pass (OD15 to OD17 of slice 5)', () => {
+  it('n’ajoute aucune ligne quand l’exclusion globale est un fichier nommé .gitignore [FEAT-111 AC-4]', () => {
+    const directory = project()
+    const file = join(temporaryDirectory('atelier-global-'), '.gitignore')
+    writeFileSync(file, '.atelier/\n')
+    git(directory, 'config', 'core.excludesFile', file)
+    const before = exclusions(directory)
+    const run = prepare(directory)
+    assert.equal(run.status, 0, run.output)
+    samePath(printedPath(run), join(directory, '.atelier', 'companion'))
+    assert.equal(exclusions(directory), before)
+    assert.ok(ignored(directory, '.atelier/companion'))
+    projectUntouched(directory)
+  })
+
+  it('laisse info/exclude intact et ne crée pas le dossier quand un caractère de motif échappe à la ligne [FEAT-111 AC-4]', () => {
+    const directory = project()
+    const before = exclusions(directory)
+    const run = prepare(directory, join(directory, 'notes', '[x]'))
+    assert.notEqual(run.status, 0, run.output)
+    assert.equal(exclusions(directory), before)
+    assert.ok(!existsSync(join(directory, 'notes', '[x]')))
+    projectUntouched(directory)
+  })
+
+  it('refuse un emplacement qui est un fichier, sans trace de pile ni ligne posée', () => {
+    const directory = project()
+    writeFileSync(join(directory, 'app.txt'), 'suivi\n')
+    git(directory, 'add', 'app.txt')
+    commit(directory, 'chore: app')
+    const outside = join(temporaryDirectory('atelier-outside-'), 'app-atelier')
+    writeFileSync(outside, 'un fichier\n')
+    const before = exclusions(directory)
+    for (const [label, place] of Object.entries({ 'fichier suivi du projet': join(directory, 'app.txt'), 'fichier hors du projet': outside })) {
+      const run = prepare(directory, place)
+      assert.notEqual(run.status, 0, `${label} : ${run.output}`)
+      assert.notEqual(run.stderr.trim(), '', label)
+      assert.doesNotMatch(run.stderr, /\n\s+at /, label)
+      assert.equal(exclusions(directory), before, label)
+      assert.ok(statSync(place).isFile(), label)
+    }
+    projectUntouched(directory)
+  })
+})
+
+describe('preparing a place whose path holds a character of pattern (OD19 of slice 5)', () => {
+  it('refuse un chemin avec * ou ? qui rendrait la ligne d’exclusion trop large, sans rien poser', () => {
+    for (const name of ['comp*', 'comp?nion']) {
+      const directory = project()
+      const before = exclusions(directory)
+      const place = join(directory, 'notes', name)
+      const run = prepare(directory, place)
+      assert.notEqual(run.status, 0, `${name} : ${run.output}`)
+      assert.notEqual(run.stderr.trim(), '', name)
+      assert.equal(exclusions(directory), before, name)
+      assert.ok(!existsSync(place), name)
+      projectUntouched(directory)
+    }
+  })
+})
+
+describe('preparing a place, after the review of the reopened tests (slice 5)', () => {
+  it('refuse un fichier non suivi ou ignoré du projet, sans trace de pile ni ligne posée', () => {
+    const directory = project()
+    writeFileSync(join(directory, '.gitignore'), 'build.log\n')
+    git(directory, 'add', '.gitignore')
+    commit(directory, 'chore: ignore')
+    writeFileSync(join(directory, 'notes.txt'), 'non suivi\n')
+    writeFileSync(join(directory, 'build.log'), 'ignoré\n')
+    const status = git(directory, 'status', '--porcelain', '--untracked-files=all')
+    const before = exclusions(directory)
+    for (const [label, name] of Object.entries({ 'fichier non suivi': 'notes.txt', 'fichier ignoré par le .gitignore': 'build.log' })) {
+      const run = prepare(directory, join(directory, name))
+      assert.notEqual(run.status, 0, `${label} : ${run.output}`)
+      assert.notEqual(run.stderr.trim(), '', label)
+      assert.doesNotMatch(run.stderr, /\n\s+at /, label)
+      assert.equal(exclusions(directory), before, label)
+      assert.ok(statSync(join(directory, name)).isFile(), label)
+      assert.equal(git(directory, 'status', '--porcelain', '--untracked-files=all'), status, label)
+    }
+  })
+
+  it('ajoute une ligne quand seul un .gitignore imbriqué du projet ignore le dossier, sans le toucher [FEAT-111 AC-4]', () => {
+    const directory = project()
+    git(directory, 'config', 'core.excludesFile', join(temporaryDirectory('atelier-global-'), 'none'))
+    const nested = join(directory, 'notes', '.gitignore')
+    mkdirSync(join(directory, 'notes'))
+    writeFileSync(nested, 'companion/\n')
+    git(directory, 'add', 'notes/.gitignore')
+    commit(directory, 'chore: nested ignore')
+    const before = exclusions(directory)
+    const run = prepare(directory, join(directory, 'notes', 'companion'))
+    assert.equal(run.status, 0, run.output)
+    assert.deepEqual(addedLines(directory, before), ['/notes/companion/'])
+    assert.equal(readFileSync(nested, 'utf8'), 'companion/\n')
+    projectUntouched(directory)
+  })
+
+  it('ne laisse aucune ligne quand le nom du dossier contient un saut de ligne', { skip: process.platform === 'win32' }, () => {
+    const directory = project()
+    const before = exclusions(directory)
+    const place = join(directory, 'notes', 'a\nb')
+    const run = prepare(directory, place)
+    assert.notEqual(run.status, 0, run.output)
+    assert.equal(exclusions(directory), before)
+    assert.ok(!existsSync(place))
     projectUntouched(directory)
   })
 })

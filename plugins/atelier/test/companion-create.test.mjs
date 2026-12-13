@@ -5,6 +5,9 @@ import { join } from 'node:path'
 import { describe, it } from 'node:test'
 import { atelierBin, git, temporaryDirectory } from './helpers.mjs'
 import { GIT_ENV, clientRepository, companionRepository, configDirectory, excludeInProject, writeRegistry } from './helpers-companion.mjs'
+import { existsSync } from 'node:fs'
+import { skeletonFolders } from '../lib/companion.mjs'
+import { commit } from './helpers.mjs'
 
 // Creating a new companion (FEAT-111): `atelier companion create <place>` reads the configuration on its standard
 // input and writes the whole skeleton (git repository, configuration, folders of the work items and the ADR, initial
@@ -103,5 +106,76 @@ describe('creating a new companion', () => {
     assert.notEqual(run.status, 0, run.output)
     assert.notEqual(run.stderr.trim(), '')
     assert.deepEqual(readdirSync(place), [])
+  })
+})
+
+const DEFAULTS = { workItemsDir: 'docs/work-items', adrDir: 'docs/adr' }
+
+describe('the folders of the skeleton of a new companion (OD17 of slice 5)', () => {
+  it('prend les dossiers de la configuration, sinon les valeurs par défaut, sans doublon [FEAT-111 AC-12]', () => {
+    assert.deepEqual(skeletonFolders({}, DEFAULTS), { folders: ['docs/work-items', 'docs/adr'] })
+    assert.deepEqual(skeletonFolders({ workItemsDir: 'atelier/items' }, DEFAULTS), { folders: ['atelier/items', 'docs/adr'] })
+    assert.deepEqual(skeletonFolders({ workItemsDir: 'docs', adrDir: 'docs' }, DEFAULTS), { folders: ['docs'] })
+  })
+
+  it('refuse un dossier qui sortirait du compagnon ou viserait son dossier git', () => {
+    const outside = {
+      'remontée': '../ailleurs',
+      'remontée au milieu': 'docs/../../ailleurs',
+      'chemin absolu': join(temporaryDirectory('atelier-abs-'), 'items'),
+      'dossier git': '.git/items',
+      'chaîne vide': '',
+      'valeur non textuelle': 42,
+    }
+    for (const [label, value] of Object.entries(outside)) {
+      for (const key of ['workItemsDir', 'adrDir']) {
+        const result = skeletonFolders({ [key]: value }, DEFAULTS)
+        assert.equal(result.folders, undefined, `${label}, ${key}`)
+        assert.match(result.problem, new RegExp(key), `${label}, ${key}`)
+      }
+    }
+  })
+})
+
+describe('creating a companion at a place that was not prepared (OD20 of slice 5)', () => {
+  it('refuse un dossier vide de l’arbre du projet que git n’ignore pas, sans rien y écrire', () => {
+    const project = clientRepository({ origin: 'https://github.com/client/app.git' })
+    const place = join(project, 'notes', 'companion')
+    mkdirSync(place, { recursive: true })
+    const run = create(project, place)
+    assert.notEqual(run.status, 0, run.output)
+    assert.notEqual(run.stderr.trim(), '')
+    assert.deepEqual(readdirSync(place), [])
+    assert.equal(git(project, 'status', '--porcelain', '--untracked-files=all').trim(), '')
+  })
+})
+
+describe('creating a companion, beyond the first pass (OD17 and OD20 of slice 5)', () => {
+  it('refuse une configuration dont un dossier sortirait du compagnon, sans rien écrire [FEAT-111 AC-12]', () => {
+    const { project, place } = preparedProject()
+    const run = create(project, place, `${JSON.stringify({ workItemsDir: '../ailleurs' })}\n`)
+    assert.notEqual(run.status, 0, run.output)
+    assert.notEqual(run.stderr.trim(), '')
+    assert.deepEqual(readdirSync(place), [])
+    assert.ok(!existsSync(join(place, '..', 'ailleurs')))
+  })
+
+  it('crée le compagnon hors du projet, et dans un dossier de l’arbre ignoré par le seul .gitignore versionné', () => {
+    const outside = join(temporaryDirectory('atelier-outside-'), 'app-atelier')
+    const first = clientRepository({ origin: 'https://github.com/client/app.git' })
+    const run = create(first, outside)
+    assert.equal(run.status, 0, `hors du projet : ${run.output}`)
+    assertSkeleton(outside, CONFIG, ['docs/work-items', 'docs/adr'], 'hors du projet')
+
+    const project = clientRepository({ origin: 'https://github.com/client/app.git' })
+    writeFileSync(join(project, '.gitignore'), 'notes/\n')
+    git(project, 'add', '.gitignore')
+    commit(project, 'chore: ignore')
+    const place = join(project, 'notes', 'companion')
+    mkdirSync(place, { recursive: true })
+    const inTree = create(project, place)
+    assert.equal(inTree.status, 0, `ignoré par .gitignore : ${inTree.output}`)
+    assertSkeleton(place, CONFIG, ['docs/work-items', 'docs/adr'], 'ignoré par .gitignore')
+    assert.equal(git(project, 'status', '--porcelain', '--untracked-files=all').trim(), '')
   })
 })
