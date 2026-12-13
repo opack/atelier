@@ -360,3 +360,24 @@ Informations du relecteur (sans traitement) : le cas « phase `implementing` ave
 - L'ADR 0006 porte encore « Portée modifiée par : 0019 » ; 0036 le signale, un ADR accepté ne s'amende pas.
 - Le commentaire d'en-tête de ce `review.md` garde l'ancien texte du modèle ; sans effet.
 - Note de PR à écrire à la clôture : les chantiers en cours enregistrent leurs relectures et renomment leurs titres sans portée.
+
+## Revue 2 : tranche 10 : 2026-12-13
+- Commit revu : ae61ece
+- Base : c575051 (slice_base)
+- Corrections depuis la revue 1 : 871ded6, ae61ece
+
+### Bloquant
+| Point | Fichier | Traitement |
+|---|---|---|
+| Aucun | | |
+
+### À discuter
+| Point | Fichier | Traitement |
+|---|---|---|
+| RD28. Le titre du raccourci de `/atelier:build` (« Code déjà commité ») contredit la condition corrigée par RD23 | plugins/atelier/skills/build/SKILL.md:30 | corrigé (1e45e4f) : titre « Tests figés et verts, surapprentissage non vérifié », phrase des cas placée après la condition (forme) |
+| RD29. Le §2 de `/atelier:review` ne dit pas de lire `head` ni de le donner au reviewer, alors que le §4 le situe au §2 | plugins/atelier/skills/review/SKILL.md:52 | corrigé (1e45e4f) : commit revu ajouté à la liste du §2 (forme) |
+
+- Informations :
+- RD23 à RD27 réglés ; le raccourci RD23 s'articule avec l'étape 3 (corrections ou code non commité : étape 3 ; sinon la trace seule).
+- Après le raccourci sans code depuis le gel, `nextCommand` reste `/atelier:build` (`codeCommitted: false`, `lib/next-step.mjs:88`) alors que la skill renvoie à `/atelier:review` ; libellé seulement, `set-reviewed` accepte : à proposer en suite du bilan.
+- `workItem.reviewTraces` vaut `null` sans spec, ce que le site ne précise pas.
