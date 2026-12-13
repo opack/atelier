@@ -278,3 +278,28 @@ Une entrée écrite par l'IA sans accord de l'utilisateur, à tout niveau de sup
 - `atelier agent-settings step-runner` : lancé au premier `run` en mode `step-runner` seulement, pour ne pas annoncer un modèle inutilisé.
 - Option A : `mode` calculé dans `autopilotDecision` (module pur). Écarté : B, qui mettrait « `null` sur un arrêt » dans `lib/cli/`.
 - Hors chantier : `env` dans `.claude/settings.json` de ce dépôt.
+
+## 2026-12-13 : tranche 7, choix d'implémentation du mode direct
+- `stepMode(rawDepth)` reste dans `lib/autopilot.mjs` (108 lignes), sans scission ; option A du plan (mode calculé dans le module pur).
+- « Fin d'étape » des quatre skills d'étape : une ligne minimale (sollicitations posées directement, ni suite ni commande à accord direct, rend la main). Écarté : y décrire le comportement de l'autopilot, déjà porté par sa skill.
+- Site : le refus `Arrêt :` d'un `step-runner` sans imbrication est conservé, présenté comme un cas hors autopilot, puisque l'autopilot passe alors en mode direct.
+- AC-15 vérifié par revue seulement : la première exécution réelle du mode direct est à consigner au bilan.
+
+## 2026-12-13 : OD18 et OD19, corrections directes du contrôle de surapprentissage (tranche 7)
+- OD18 : la condition de `--after` dans la boucle de l'autopilot ne citait que `Étape terminée :` ; elle couvre aussi la « Fin d'étape » atteinte en mode direct. Corrigé.
+- OD19 : skill autopilot (`stop`, « Mémoire ») et site (`agent/autopilot.md` : lancement, pause, limite de contexte, version ; `reference/limites.md` ; `reference/commandes.md`) décrivaient le seul mode `step-runner` ; mode précisé à chaque passage, version minimale du mode direct (un niveau, Claude Code 2.1.346) ajoutée. Corrigé.
+
+## 2026-12-13 : OD20, hook de fin de tour pendant une étape en mode direct
+- Contexte : en mode direct, la skill d'étape et l'autopilot partagent la session ; l'autopilot disait « rappelle l'étape et arrête-toi », `build` « relance `implementer` ».
+- Décidé : pendant une étape en mode direct, le hook se traite selon la skill d'étape, sans jamais corriger soi-même ; la règle de l'autopilot vaut en mode `step-runner` et entre deux étapes. Corrigé.
+- Écarté : garder l'arrêt (chaque contrôle rouge casserait l'enchaînement en cloud) ; ne rien faire (comportement laissé à l'interprétation).
+
+## 2026-12-13 : OD21, « Arrêt : test à revoir » en mode direct
+- Contexte : en mode direct, `build` pose lui-même sa question à trois options, alors que l'autopilot doit s'arrêter.
+- Décidé : arrêt de la boucle, comme en mode `step-runner` (spec) ; l'autopilot ne laisse pas `build` poser sa question, il donne la raison et la commande à lancer. Corrigé.
+- Écarté : traiter l'arrêt comme une sollicitation de l'étape (écart à la spec) ; ne rien faire (consignes contradictoires).
+
+## 2026-12-13 : seuil du mode direct gardé à 2
+- Contexte : question de l'utilisateur à la validation de la tranche 7. Observé : à 1 (cloud), un sous-agent n'en lance pas d'autre ; à 3 (local, défaut), `step-runner` lance les sous-agents de l'étape. `step-runner` est à la profondeur 1, ses sous-agents à la profondeur 2, aucun ne va plus loin : 2 suffit.
+- Écarté : monter le seuil à 3 (amendement d'AC-14 pour un réglage sans usage réel) ; éprouver 2 avant le commit (branche jetable pour ce même cas).
+- Conséquence : la valeur 2 n'est pas éprouvée ; à consigner au bilan. Une erreur sur ce point se verrait (`Arrêt :` de `step-runner`), elle ne serait pas silencieuse.
