@@ -108,7 +108,7 @@ Puis lance `atelier:test-reviewer` une seule fois, avec :
 - au regel après une réouverture, la raison de la réouverture (les arguments de la commande ou l'entrée « tests rouverts » de la spec).
 
 Traite son retour sans le relancer, et sans jamais abaisser un classement (tu peux relever un point vers « décision ») :
-1. **Corrections directes** : sans poser de question (ajout ou renforcement de tests, jamais la modification d'un test figé), confie-les à un `atelier:test-writer` neuf (mêmes modèle et effort que ci-dessus, brief limité aux chemins, à la tranche et ses `AC`, à la raison de la réouverture le cas échéant et aux points à traiter, chacun avec son identifiant), puis vérifie son compte rendu et que les tests touchés échouent « pour la bonne raison » (§2).
+1. **Corrections directes** : sans poser de question (ajout ou renforcement de tests, jamais la modification d'un test figé), confie-les à un `atelier:test-writer` neuf (modèle, effort et brief de `test-writer` résolus au §1, avec les points à traiter et leurs identifiants), puis vérifie son compte rendu et que les tests touchés échouent « pour la bonne raison » (§2).
 2. **Décisions** : soumets chacune à l'utilisateur avec ses options, ta recommandation et la conséquence de chacune (dont celle de ne rien faire), puis applique son choix, en le confiant à un `atelier:test-writer` neuf si des tests changent (même brief), et vérifie qu'ils échouent pour la bonne raison (§2). Consigne dans `decisions.md` celles qui changent quelque chose (contexte, option écartée, conséquence).
 3. **Informations** : rapporte-les à l'utilisateur sans t'arrêter.
 
