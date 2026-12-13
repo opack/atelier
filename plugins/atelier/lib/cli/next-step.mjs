@@ -6,7 +6,7 @@ import { bandFooter, bandLines } from '../band.mjs'
 import { FIXED_NAMES, LOCAL_SETTINGS } from '../common.mjs'
 import { companionFolderNotice, copyNotice, copyState, excludesAtelier, ignoredCompanionNotice } from '../companion.mjs'
 import { excludeFilePath, localSettingsVersioned } from './companion.mjs'
-import { comparablePath, registeredAsCompanion } from './companion-roots.mjs'
+import { comparablePath, companionInTree, registeredAsCompanion } from './companion-roots.mjs'
 import { conventionsOf } from '../conventions.mjs'
 import { codeCommittedMatters, companionProblemStep, nextAction, nextStep } from '../next-step.mjs'
 import { isOnBranch, unattachedWorkItems } from '../pointer.mjs'
@@ -54,7 +54,7 @@ function copyConfigured(projectRoot, roots, known = {}) {
   }
   const directories = settings?.permissions?.additionalDirectories
   const normalized = { permissions: { additionalDirectories: Array.isArray(directories) ? directories.filter((path) => typeof path === 'string').map(comparablePath) : [] } }
-  return copyState(exclude, normalized, comparablePath(roots.atelierRoot), settingsVersioned)
+  return copyState(exclude, normalized, comparablePath(roots.atelierRoot), settingsVersioned, companionInTree(roots))
 }
 
 // Status of a project whose companion cannot be used: the reason, no work item.
@@ -285,6 +285,7 @@ export function hookSessionStart() {
       configured: copyConfigured(projectRoot, roots, { exclude, settingsVersioned }),
       settingsVersioned,
       excluded: excludesAtelier(exclude),
+      nested: companionInTree(roots),
     })
     if (notice) lines.push(notice)
     const rendered = renderProcessResult(config)

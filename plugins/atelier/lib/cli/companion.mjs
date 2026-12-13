@@ -5,7 +5,7 @@ import { dirname, join, relative, resolve } from 'node:path'
 import { LOCAL_SETTINGS } from '../common.mjs'
 import { isWithin, mergeRegistry, settingsProblem, withAdditionalDirectory, withExcludeLine } from '../companion.mjs'
 import { registrationProblem, repositoryLayout } from './companion-place.mjs'
-import { canonicalPath, comparablePath, ignoresCase, readRegistry, registryPath, repositoryKeys } from './companion-roots.mjs'
+import { canonicalPath, comparablePath, companionInTree, ignoresCase, readRegistry, registryPath, repositoryKeys } from './companion-roots.mjs'
 import { findProjectRoot, gitOutput, resolveConfig } from './common.mjs'
 
 const USAGE = 'Usage : atelier companion register <chemin-du-compagnon> | atelier companion setup'
@@ -112,11 +112,13 @@ function commandSetup() {
     fail(roots.problem)
   }
   const settingsPath = join(projectRoot, LOCAL_SETTINGS)
-  if (localSettingsVersioned(projectRoot)) {
+  const nested = companionInTree(roots)
+  const versioned = localSettingsVersioned(projectRoot)
+  if (!nested && versioned) {
     fail(`${LOCAL_SETTINGS} est versionné par ce dépôt : atelier n’y écrit pas. Donne l’accès au compagnon à chaque session avec \`claude --add-dir "${roots.atelierRoot}"\` ou \`/add-dir "${roots.atelierRoot}"\`.`)
   }
   let settings = {}
-  if (existsSync(settingsPath)) {
+  if (!nested && existsSync(settingsPath)) {
     try {
       settings = JSON.parse(readFileSync(settingsPath, 'utf8'))
     } catch (error) {
@@ -131,12 +133,13 @@ function commandSetup() {
   try {
     if (excludeLine(projectRoot, '.atelier/')) written.push('.atelier/ exclu de git')
     // `check-ignore -q` prints nothing and exits 0 when the file is ignored.
-    if (gitOutput(projectRoot, ['check-ignore', '-q', LOCAL_SETTINGS]) === null && excludeLine(projectRoot, LOCAL_SETTINGS)) {
+    // Versioned local settings (companion in the tree) are never excluded: excluding a tracked file would be moot.
+    if (!versioned && gitOutput(projectRoot, ['check-ignore', '-q', LOCAL_SETTINGS]) === null && excludeLine(projectRoot, LOCAL_SETTINGS)) {
       written.push(`${LOCAL_SETTINGS} exclu de git`)
     }
     const wanted = comparablePath(roots.atelierRoot)
     const present = (settings.permissions?.additionalDirectories ?? []).some((path) => comparablePath(path) === wanted)
-    if (!present) {
+    if (!nested && !present) {
       mkdirSync(dirname(settingsPath), { recursive: true })
       writeFileSync(settingsPath, `${JSON.stringify(withAdditionalDirectory(settings, roots.atelierRoot), null, 2)}\n`)
       written.push(`compagnon ajouté aux dossiers additionnels de ${LOCAL_SETTINGS}`)

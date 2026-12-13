@@ -240,18 +240,20 @@ export function withAdditionalDirectory(settings, path) {
 // companion among the additional directories of `.claude/settings.local.json` (parsed, or null).
 // With settings versioned by the client's repository (`settingsVersioned`) atelier never writes them:
 // the exclusion alone makes the copy configured, the access being given by `/add-dir` (RD22).
-export function copyState(excludeText, settings, companionPath, settingsVersioned = false) {
+// A companion inside the project's tree (`nested`) needs no access: the exclusion alone configures the copy.
+export function copyState(excludeText, settings, companionPath, settingsVersioned = false, nested = false) {
   if (!excludesAtelier(excludeText)) return false
+  if (nested) return true
   if (settingsVersioned) return true
   const directories = settings?.permissions?.additionalDirectories
   return Array.isArray(directories) && directories.includes(companionPath)
 }
 
 // The lines the session start adds in a companion about the working copy (`configured`: see copyState).
-// With versioned settings the access is `/add-dir`, never `/atelier:init` (5D1); otherwise a copy
+// With versioned settings (outside a companion in the tree) the access is `/add-dir`, never `/atelier:init` (5D1); otherwise a copy
 // not configured asks for `/atelier:init`, and a configured one says nothing.
-export function copyNotice({ atelierRoot, configured, settingsVersioned, excluded }) {
-  if (settingsVersioned) {
+export function copyNotice({ atelierRoot, configured, settingsVersioned, excluded, nested = false }) {
+  if (settingsVersioned && !nested) {
     const exclusion = excluded ? '' : ' L’exclusion de `.atelier/` par git se pose au premier `/atelier:use`.'
     return `Réglages locaux versionnés par ce dépôt : atelier n’y écrit pas. Donne l’accès au compagnon à la session avec \`/add-dir "${atelierRoot}"\`.${exclusion}`
   }

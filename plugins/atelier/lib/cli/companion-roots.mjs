@@ -4,7 +4,7 @@
 import { existsSync, readFileSync, realpathSync } from 'node:fs'
 import { homedir } from 'node:os'
 import { basename, dirname, isAbsolute, join, relative, resolve } from 'node:path'
-import { configFile, decideRoots, isWithin, parseRegistry, remoteKey } from '../companion.mjs'
+import { configFile, decideRoots, insideTree, isWithin, parseRegistry, remoteKey } from '../companion.mjs'
 import { gitText, ignoresCase, placementOf, registerProposal, repositoryLayout } from './companion-place.mjs'
 
 export { ignoresCase }
@@ -155,4 +155,11 @@ export function registeredAsCompanion(directory) {
       return false
     }
   })
+}
+
+// Whether the companion of `roots` lies strictly inside the project's tree (FEAT-111): the session then
+// already reaches it, so the working copy needs no additional directory.
+export function companionInTree(roots) {
+  if (typeof roots.codeRoot !== 'string' || typeof roots.atelierRoot !== 'string') return false
+  return insideTree(canonicalPath(roots.codeRoot), canonicalPath(roots.atelierRoot), ignoresCase())
 }
