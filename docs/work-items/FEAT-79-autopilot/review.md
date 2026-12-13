@@ -178,3 +178,24 @@ Informations : remarques du relecteur sans rien à trancher, sans identifiant ; 
   - Une réponse « continue » relayée fait proposer `/atelier:autopilot` par la « Fin d'étape », sans effet.
   - AC-11 couvert par deux tests ; AC-7, AC-8 et AC-13 conformes à la relecture.
 - Bilan de la revue : aucun bloquant ; quatre corrections directes faites ; trois décisions tranchées par l'utilisateur (RD22 reportée à la tranche 6).
+
+## Revue 2 : tranche 5 : 2026-12-13
+- Commit revu : fa8336f
+- Base : ecc19d4
+- Corrections depuis la revue 1 : 6092ef0, 445e6b6, 366a4b4
+
+### Bloquant
+| Point | Fichier | Traitement |
+|---|---|---|
+| Aucun | | |
+
+### À discuter
+| Point | Fichier | Traitement |
+|---|---|---|
+| RD25. « celle-ci » ambigu dans la règle des skills d'étape (correction de RD20) | plugins/atelier/agents/step-runner.md:22 | corrigé (db79f9b) : « la skill confiée » |
+
+- Informations :
+  - RD18, RD19, RD21 et RD23 vérifiés, cohérents avec le reste de la skill et de l'agent.
+  - L'entrée RD22 de `decisions.md` emploie `- Décidé :`, hors gabarit ; aucun code ne le lit.
+  - Consignation de la revue 1 conforme ; commits conformes.
+- Bilan de la revue : aucun bloquant ; une correction de forme faite.
