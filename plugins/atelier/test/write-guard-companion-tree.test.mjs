@@ -3,6 +3,8 @@ import { join } from 'node:path'
 import { describe, it } from 'node:test'
 import { workItemDirectoryOf } from './helpers.mjs'
 import { clientWithCompanionInside, hookIn } from './helpers-companion.mjs'
+import { pointTo } from './helpers.mjs'
+import { inClient, worktreeOf } from './helpers-companion.mjs'
 
 // The write guard with a companion inside the project's tree (FEAT-111): the files of the companion follow
 // the rules of the atelier root, as for a companion next to the project, and the rest of `.atelier/` stays
@@ -87,5 +89,29 @@ describe('the write guard in a companion inside the project', () => {
       const allowed = guard(active, 'Write', join(active.project, 'src', 'app.js'))
       assert.equal(allowed.allowed, true, `${place} : ${allowed.reason}`)
     }
+  })
+})
+
+describe('the write guard in a linked worktree, with the companion inside the main copy', () => {
+  it('protège la spec signée du compagnon depuis le worktree comme depuis la copie principale [FEAT-111 AC-8]', () => {
+    const main = treeClient()
+    const worktree = worktreeOf(main.project)
+    pointTo(worktree, 'FEAT-1')
+    const setup = { ...main, project: worktree }
+    assert.equal(inClient(worktree, main.configDir, 'companion', 'setup').status, 0)
+    const spec = join(workItemDirectoryOf(main.companion, 'FEAT-1'), 'spec.md')
+    const write = guard(setup, 'Write', spec, { content: 'réécrite' })
+    assert.equal(write.allowed, false, 'réécriture')
+    assert.match(write.reason, /brouillon/)
+    const edit = guard(setup, 'Edit', spec, { old_string: 'Texte d’origine.', new_string: 'Texte changé.' })
+    assert.equal(edit.allowed, false, 'modification sans entrée')
+    assert.match(edit.reason, /Amendements/)
+    const amended = guard(setup, 'Edit', spec, {
+      old_string: 'Texte d’origine.\n\n## Amendements\n- 2026-12-01 : première entrée\n',
+      new_string: 'Texte changé.\n\n## Amendements\n- 2026-12-01 : première entrée\n- 2026-12-02 : contexte précisé\n',
+    })
+    assert.equal(amended.allowed, true, amended.reason)
+    const code = guard(setup, 'Write', join(worktree, 'src', 'app.js'))
+    assert.equal(code.allowed, false, 'code en phase tests d’abord')
   })
 })
