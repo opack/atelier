@@ -108,3 +108,9 @@ Une décision qui dépasse le chantier (choix de lib, convention, architecture) 
 - Décision (Didier, option « B réduite ») : sans fichier, `setup` ne l'exclut ni ne l'annonce ; un fichier présent et non suivi reste exclu, pour garder `git status` propre (premier test figé d'AC-7). Tests rouverts c50167f, test ajouté 099a603, gel 1a9ba59, code ffcf6f7.
 - Écarté : ne plus jamais l'exclure (B complète), qui modifiait une assertion figée et laissait le fichier visible dans `git status` ; garder l'exclusion inconditionnelle (A).
 - Conséquence : si Claude Code crée `.claude/settings.local.json` après `setup`, le fichier apparaît non suivi dans `git status` jusqu'à un nouveau `setup` ; un `git add -A` pourrait le commiter.
+
+## 2026-12-13 : tranche 5, refus de `prepare` hors AC-4 (relecture des tests)
+- Contexte : le §2 dit que la préparation refuse les mêmes emplacements que `register` (le projet, un dossier qui le contient, `.atelier` lui-même, un chemin sous le dossier git…), mais AC-4 ne nomme que le worktree lié ; sans test, un `prepare <projet>/.atelier` qui poserait `/.atelier/` passerait.
+- Décision (Didier, option A du relecteur de tests) : un test sans étiquette d'AC dans `companion-prepare.test.mjs` (`.atelier` lui-même, sous `.git`, le projet, un dossier qui le contient : sortie ≠ 0, aucune ligne posée, projet intact).
+- Écarté : amender AC-4 pour y nommer ces refus (trace plus propre, amendement de plus) ; ne rien tester (refus vus seulement en revue).
+- Contrat fixé par les tests : `prepare` imprime le chemin préparé sur la dernière ligne de sa sortie standard ; `create` reçoit la configuration sur l'entrée standard et crée les dossiers `workItemsDir` et `adrDir` qu'elle nomme.
