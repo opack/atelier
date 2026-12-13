@@ -143,3 +143,11 @@ Une décision qui dépasse le chantier (choix de lib, convention, architecture) 
 - RD10 (Didier, option A) : `create` applique les refus d'emplacement de `prepare`, jugés par rapport à la copie principale, même lancé depuis un worktree lié ; tests ajoutés. Remplace la limite consignée pour OD20. Écarté : documenter que `create` suppose un emplacement préparé ; ne rien faire (un dépôt git resterait dans `.atelier`).
 - RD11 (Didier, option A) : le commit initial prend le sujet de la skill init, `chore(atelier): install atelier`, au lieu de celui d'OD21 (en français, différent de la skill). Écarté : aligner la skill en tranche 7 ; ne rien faire.
 - RD12 (Didier, option A) : les tests de la tranche 5 se rangent par comportement à la réouverture des tests de la tranche 6, comme RD5 et RD7 (ligne du plan). Écarté : rouvrir maintenant (un gel de plus) ; ne rien faire.
+
+## 2026-12-13 : tranche 5, correction de RD10 et points du contrôle de surapprentissage
+- Contexte : RD10 corrigé (cfcfc04) ; la partie commune à `prepare` et `create` (racine, disposition du dépôt, copie principale) est extraite dans `projectOfCommand` de `lib/cli/companion-prepare.mjs` (`lib/cli/companion-place.mjs` ne peut pas importer `canonicalPath` sans cycle). Hors dépôt git, `create` accepte (aucun arbre à protéger) ; un dépôt que git ne sait pas décrire vaut refus (OD3). Tests rouverts (Claude) 5d1ae70, tests 4b24e4d, gel 0899c39 ; commit validé par Didier.
+- OD24 (correction directe) : le renvoi à `prepare` n'accompagne que le refus d'un emplacement dont l'exclusion est le seul obstacle (`placementOf` avec `assumeIgnored` rend null).
+- OD25 (correction directe) : test ajouté, les refus de `create` arrivent avant toute écriture (pas de « Création du compagnon impossible »).
+- OD26 (Didier, option A) : `create` accepte encore (a) un chemin de l'arbre à caractère de motif déjà ignoré par une règle plus large, que `prepare` refuserait, et (b) un dossier ignoré par le seul `.gitignore` du projet, dont l'exclusion dépend de la branche. Limites assumées : ces cas ne viennent que d'un appel direct de la CLI, la skill prépare toujours avant de créer. Écarté : reprendre le refus des caractères de motif (B) ; exiger en plus une exclusion indépendante de la branche (C).
+- La limite consignée pour OD20 (create depuis un worktree lié juge par rapport au worktree) disparaît.
+
