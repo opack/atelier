@@ -9,12 +9,12 @@ branch: feat/FEAT-109-relectures-obligatoires
 created_at: 2026-12-09
 signed_by: Opack
 signed_at: 2026-12-10
-slice_tdd: yes
-tests_commit: 418fe89
-slice: 9
-slice_base: 91116ec5460f9ae8371b0c7e26b35558813df6cd
-tests_reviewed_at: 2026-12-12
-overfit_checked_at: 2026-12-12
+slice_tdd: no
+tests_commit: 
+slice: 10
+slice_base: c575051f299c4f5cc3cb28a16e8474dd7212db6b
+tests_reviewed_at: 
+overfit_checked_at: 
 ---
 
 # FEAT-109 Rendre les relectures obligatoires
