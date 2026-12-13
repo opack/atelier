@@ -210,6 +210,33 @@
         "xhigh",
         "max"
       ]
+    },
+    "step_runner_model": {
+      "type": "string",
+      "title": "Modèle de step-runner",
+      "description": "Modèle du sous-agent step-runner, qui mène une étape pour /atelier:autopilot. Réglable seulement par cette option : /atelier:autopilot n'accepte que l'argument stop. « recommandé (…) » suit la valeur recommandée par la version installée.",
+      "default": "recommandé (opus)",
+      "options": [
+        "recommandé (opus)",
+        "sonnet",
+        "opus",
+        "haiku",
+        "fable"
+      ]
+    },
+    "step_runner_effort": {
+      "type": "string",
+      "title": "Effort de step-runner",
+      "description": "Effort du sous-agent step-runner, qui mène une étape pour /atelier:autopilot. Réglable seulement par cette option : /atelier:autopilot n'accepte que l'argument stop. « recommandé (…) » suit la valeur recommandée par la version installée.",
+      "default": "recommandé (high)",
+      "options": [
+        "recommandé (high)",
+        "low",
+        "medium",
+        "high",
+        "xhigh",
+        "max"
+      ]
     }
   }
 }

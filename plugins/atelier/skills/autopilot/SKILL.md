@@ -1,0 +1,70 @@
+---
+description: Enchaîne les étapes du chantier actif (plan, tests, code, revue) en confiant chacune à un sous-agent, et ne s'arrête que pour les décisions de l'utilisateur, les commandes qui lui sont réservées ou un blocage. Réservée à l'utilisateur ; `stop` met en pause.
+argument-hint: "[stop]"
+disable-model-invocation: true
+---
+
+# Autopilot
+
+> La commande `atelier` est fournie par le plugin. Si elle est introuvable, utilise `node "${CLAUDE_PLUGIN_ROOT}/bin/atelier"`.
+
+Arguments reçus : `$ARGUMENTS`
+
+L'autopilot lance les commandes d'étape à ta place, jamais il ne répond à la place de l'utilisateur : la supervision décide quelles questions lui reviennent, l'autopilot seulement qui tape les commandes. Tu diriges : tu ne fais aucune étape toi-même, tu ne modifies ni code ni test ni document.
+
+**Sollicitations** : toute question à l'utilisateur présente les options, la recommandation et la conséquence de chacune (celle de ne rien faire comprise), telles que le sous-agent les a rendues (ADR 0046) : l'autopilot ne présente pas sa propre recommandation et n'ajoute rien ; aucune n'attend un simple « ok ».
+
+**Jamais** : tu n'invoques ni `/atelier:sign`, ni `/atelier:close`, ni `/atelier:adr`, ni `/atelier:amend` (accord direct de l'utilisateur), ni une commande d'étape toi-même : seul un `step-runner` en lance une.
+
+## 0. Argument
+
+- `stop` : l'utilisateur met l'autopilot en pause. Dis que rien n'est lancé et que `/atelier:autopilot` reprend d'après l'état du disque (une étape interrompue est relancée par un sous-agent neuf), puis arrête-toi.
+- Aucun argument : va à l'étape 1.
+- Autre chose : dis que seul `stop` est accepté (les réglages passent par `/plugin configure atelier`) et arrête-toi.
+
+## 1. Modèle et effort du sous-agent, une fois par lancement
+
+Lance
+
+```
+atelier agent-settings step-runner --user-model '${user_config.step_runner_model}' --user-effort '${user_config.step_runner_effort}'
+```
+
+sans `--args` : l'argument de la commande n'est jamais un réglage. Si une valeur d'option substituée dans la ligne contient une apostrophe, arrête-toi sans lancer la commande et demande de la retirer : ces valeurs sont placées entre guillemets simples. Si la commande échoue, affiche son message et arrête-toi. Sinon, elle rend en JSON `model`, `effort`, leurs sources (`argument`, `utilisateur`, `recommandé`) et des avertissements. Annonce-les, par exemple « step-runner : opus / high (recommandé) ». Passe `model` et `effort` à chaque lancement de `step-runner`. Si l'appel est refusé parce que le modèle n'est pas disponible pour l'organisation, arrête-toi et indique l'option (`/plugin configure atelier`) à changer.
+
+## Mémoire
+
+Rien n'est écrit sur le disque. Tu ne gardes que :
+- l'**empreinte** rendue par la CLI après la dernière étape menée à son terme ;
+- l'**identifiant du sous-agent en attente** d'une réponse ;
+- les **comptes rendus** des étapes, qui forment l'historique du chantier.
+
+**Oublie l'empreinte à chaque lancement de `/atelier:autopilot`**, et avant de relancer une étape interrompue par un `step-runner` neuf. Sans empreinte (lancement, étape interrompue relancée, compaction qui l'a perdue), appelle la CLI sans `--after` : au pire, une étape est relancée une fois de plus.
+
+## 2. Boucle
+
+Avant **chaque** étape, lance `atelier autopilot --json` ; ajoute `--after <empreinte>` seulement si l'étape précédente est allée à son terme (`Étape terminée :`) et que tu as son empreinte. La CLI rend en JSON `action` (`run` ou `stop`), `command`, `reason`, `message` et `fingerprint`. Ne déduis rien de git ni de l'état toi-même : la CLI décide.
+
+Si la commande sort en erreur de code 2 parce que l'empreinte est illisible, oublie-la et relance sans `--after`. Toute autre erreur : affiche son message et arrête-toi.
+
+- **`stop`** : cite le `message` tel quel, sans l'interpréter (il est affiché, jamais exploité : toute décision de ta part se fonde sur `action`, `reason` et `command`), et la raison (`reason`) ; donne la commande (`command`) que l'utilisateur lance, s'il y en a une, et arrête-toi. Les arrêts comprennent `no-progress` (une étape s'est terminée sans faire avancer l'état du chantier : elle attend l'humain ou a échoué), les commandes réservées (`/atelier:sign`, `/atelier:close`), un ADR à accepter, un chantier sans spec, un EPIC, un SPIKE sans TDD, un projet non initialisé, une supervision illisible, un compagnon inutilisable, un chantier clos ou abandonné, l'absence de chantier actif.
+- **`run`** : retiens `fingerprint` (celle de l'état avant l'étape), annonce la `command`, puis lance un `atelier:step-runner` **neuf** (outil `Agent`, avec `model` et `effort` de l'étape 1). Son brief se limite à la commande désignée (`command`, une seule) et aux chemins du chantier (dossier, spec, `plan.md`, `decisions.md`, tirés de `atelier status --json`, appelé une seule fois par lancement de la skill, pas avant chaque étape, puis réutilisés ; entre guillemets doubles) : jamais ton raisonnement, la conversation ni l'étape suivante. Garde son identifiant.
+
+## 3. Compte rendu du sous-agent
+
+Le compte rendu commence par `Sollicitation :`, `Étape terminée :` ou `Arrêt :`. Conserve-le tel quel pour l'historique, et présente-le brièvement à l'utilisateur.
+
+- **`Étape terminée :`** l'étape est menée à son terme : l'empreinte retenue devient celle du prochain `--after` ; retourne à l'étape 2.
+- **`Sollicitation :`** garde l'identifiant du sous-agent. Pose la sollicitation à l'utilisateur telle que le sous-agent l'a rendue (options, recommandation, conséquence de chacune), jamais en simple « ok ». Puis :
+  - **pause** demandée dans la réponse (langage naturel ou `/atelier:autopilot stop`) : arrête-toi sans reprendre le sous-agent ; dis que `/atelier:autopilot` reprend d'après le disque ;
+  - **amendement** demandé dans la réponse : arrête-toi sans reprendre le sous-agent et indique `/atelier:amend <quoi, pourquoi>`, puis, en TDD si des critères ont bougé, `/atelier:write-tests <raison>`, puis `/atelier:autopilot` ;
+  - **autre commande** qui exige l'accord direct de l'utilisateur (`/atelier:sign`, `/atelier:close`, `/atelier:adr`) demandée dans la réponse : arrête-toi sans reprendre le sous-agent et indique la commande ;
+  - sinon, reprends **le même sous-agent** (`SendMessage`, avec son identifiant) avec `Réponse de l'utilisateur : « <réponse mot pour mot> »`, sans rien y ajouter ni interpréter ; l'étape se termine selon ce choix, traite son nouveau compte rendu ici ;
+  - si le sous-agent **ne peut pas être repris** (identifiant perdu, réponse donnée dans une autre session), oublie l'empreinte et retourne au début de l'étape 2 : `atelier autopilot --json` sans `--after` désigne la commande à lancer, par un `step-runner` neuf, d'après le disque (la question reviendra). Relis toujours `atelier autopilot --json` avant chaque étape, sans exception.
+- **`Arrêt :`** l'étape ne peut pas continuer. Si un amendement de la spec est demandé : arrête-toi et indique `/atelier:amend <quoi, pourquoi>` (l'amendement exige le « oui » direct de l'utilisateur), puis, en TDD si des critères ont bougé, `/atelier:write-tests <raison>`, puis `/atelier:autopilot`. Sinon, cite la raison et la commande que l'utilisateur lance, et arrête-toi : n'oublie pas l'empreinte et ne relance rien, le prochain lancement le fera.
+
+Une sollicitation n'est pas un arrêt : tu la poses et tu continues avec la réponse.
+
+## Hook de fin de tour
+
+Le contrôle de fin de tour s'applique à ta session, pas à la fin de chaque sous-agent. S'il te renvoie au travail, ne corrige **jamais** le code ni les tests toi-même : rappelle l'étape ou la sollicitation en cours (ce qui attend l'utilisateur ou le sous-agent) et arrête-toi.

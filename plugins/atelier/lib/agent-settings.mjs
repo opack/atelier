@@ -10,6 +10,7 @@ export const AGENT_DEFAULTS = {
   planner: { model: 'opus', effort: 'high' },
   reviewer: { model: 'opus', effort: 'high' },
   'spec-critic': { model: 'opus', effort: 'high' },
+  'step-runner': { model: 'opus', effort: 'high' },
   'test-reviewer': { model: 'opus', effort: 'high' },
   'test-writer': { model: 'opus', effort: 'high' },
 }

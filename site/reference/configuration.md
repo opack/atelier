@@ -244,6 +244,8 @@ Ce sont des **options du plugin**, réglées par `/plugin configure atelier` et 
 | `reviewer_effort` | `recommandé (…)`, `low`, `medium`, `high`, `xhigh`, `max` |
 | `spec_critic_model` | `recommandé (…)`, `sonnet`, `opus`, `haiku`, `fable` |
 | `spec_critic_effort` | `recommandé (…)`, `low`, `medium`, `high`, `xhigh`, `max` |
+| `step_runner_model` | `recommandé (…)`, `sonnet`, `opus`, `haiku`, `fable` |
+| `step_runner_effort` | `recommandé (…)`, `low`, `medium`, `high`, `xhigh`, `max` |
 | `test_reviewer_model` | `recommandé (…)`, `sonnet`, `opus`, `haiku`, `fable` |
 | `test_reviewer_effort` | `recommandé (…)`, `low`, `medium`, `high`, `xhigh`, `max` |
 | `test_writer_model` | `recommandé (…)`, `sonnet`, `opus`, `haiku`, `fable` |
