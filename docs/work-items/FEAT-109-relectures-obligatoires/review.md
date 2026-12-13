@@ -151,7 +151,7 @@ Informations du relecteur (sans traitement) : ordre des refus (lacunes puis trac
 ### À discuter
 | Point | Fichier | Traitement |
 |---|---|---|
-| RD13. Cinq imports devenus inutiles (`git`, `headOf`, `writeReview`, `commitFiles`, `makeSlicedRepository`) après le déplacement du bloc `close-check` (RD12) | plugins/atelier/test/review-traces-sign.test.mjs:5 | reporté (tranche 10) : nettoyage dans la tranche « TDD : non », sans rouvrir les tests figés pour une ligne cosmétique (accord Didier) |
+| RD13. Cinq imports devenus inutiles (`git`, `headOf`, `writeReview`, `commitFiles`, `makeSlicedRepository`) après le déplacement du bloc `close-check` (RD12) | plugins/atelier/test/review-traces-sign.test.mjs:5 | corrigé (6b75a51), reporté de la tranche 4 |
 
 - Bilan de la revue : aucun bloquant ; AC-6, AC-7, AC-8, AC-16 couverts ; refus « sans TDD » avant la garde de trace (RD7) ; RD8 et RD12 vérifiés ; RD13 reporté à la tranche 10, avec l'accord de Didier.
 
@@ -310,8 +310,8 @@ Idées du relecteur (sans traitement) : `git rev-list --ignore-missing HEAD ^<re
 | Point | Fichier | Traitement |
 |---|---|---|
 | RD20. La prochaine étape exige la trace d'overfit-checker selon `phase === 'implementing'`, `set-reviewed` selon `effectiveTdd` : deux définitions d'une même règle | plugins/atelier/lib/next-step.mjs:136 | corrigé (d9038ec) : `effectiveTdd(workItem) === 'yes'`, comme `commandSetReviewed` ; condition `phase === 'implementing'` de la ligne 159 gardée (elle limite l'indice overfit-checker avant commit à la phase d'implémentation) |
-| RD21. Le cas « relecture déjà faite » (`spec_reviewed_at`, `tests_reviewed_at` renseignés : libellé sans spec-critic ni test-reviewer) n'est couvert par aucun test | plugins/atelier/test/next-step-review-traces.test.mjs:25 | reporté (tranche 10) : test ajouté dans la tranche « TDD : non », sans rouvrir les tests figés pour 8 lignes (accord Didier) |
-| RD22. Imports en double (`../lib/review-traces.mjs`, `./helpers.mjs`) dans un test figé | plugins/atelier/test/review-traces.test.mjs:5 | reporté (tranche 10) : nettoyé avec RD13 (accord Didier) |
+| RD21. Le cas « relecture déjà faite » (`spec_reviewed_at`, `tests_reviewed_at` renseignés : libellé sans spec-critic ni test-reviewer) n'est couvert par aucun test | plugins/atelier/test/next-step-review-traces.test.mjs:25 | corrigé (6b75a51), reporté de la tranche 9 |
+| RD22. Imports en double (`../lib/review-traces.mjs`, `./helpers.mjs`) dans un test figé | plugins/atelier/test/review-traces.test.mjs:5 | corrigé (6b75a51), reporté de la tranche 9 |
 
 - Bilan de la revue : aucun bloquant ; AC-18 couvert dans ses quatre cas (sign, write-tests, build, review), OD3 et OD11 réglés, aucun test modifié depuis le gel 418fe89 ; RD13, RD21 et RD22 reportés à la tranche 10.
 
