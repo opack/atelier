@@ -7,7 +7,7 @@ import { hasIntegrationBranch } from './integration.mjs'
 import { noActiveWorkItemMessage } from './pointer.mjs'
 import { hasTrace, reviewTraceRefusal } from './review-traces.mjs'
 import { sliceLabel, sliceState, WORK_ITEM_REVIEW } from './slices.mjs'
-import { declaredSliceTdd, numberedSlice, testDrivenPhase } from './tdd.mjs'
+import { declaredSliceTdd, effectiveTdd, numberedSlice, testDrivenPhase } from './tdd.mjs'
 
 // ---------- Next step ----------
 
@@ -132,8 +132,9 @@ function phaseStep(workItem, review = 'none', implemented = false) {
   const buildLabel = (overfitHint) => `${buildBase}${overfitHint}, puis commiter : ${STEP_COMMANDS.build}`
   const build = buildLabel('')
   const resume = `(ou reprendre ${STEP_COMMANDS.build} si elle n’est pas finie)`
-  // In TDD, the slice (not the review of the whole work item) needs the overfit-checker pass before its review.
-  const overfitMissing = reviewTraceRefusal(workItem, phase === 'implementing') !== null
+  // In TDD, the slice (not the review of the whole work item) needs the overfit-checker pass before its review,
+  // under the same rule as set-reviewed (effective TDD of the slice).
+  const overfitMissing = reviewTraceRefusal(workItem, effectiveTdd(workItem) === 'yes') !== null
   if (isReviewExempt(workItem)) {
     return implemented
       ? action(`Implémentation commitée : clôturer : ${STEP_COMMANDS.close} ${resume}`, STEP_COMMANDS.close)
