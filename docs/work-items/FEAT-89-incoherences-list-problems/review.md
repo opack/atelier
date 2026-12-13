@@ -371,3 +371,28 @@ Traitement d'un point, la cellule commence par l'un de ces mots-clés : corrigé
   - `gitProcessesOf` en trois copies dans les tests (tests figés d'autres chantiers).
   - Deux lecteurs de `bypass.json` aux règles différentes (hook et `--problems`), hors périmètre.
   - `overviewModel` exige `referenceBranch` répété dans `problemsInput` (RD25).
+
+## Revue 2 : chantier : 2026-12-13
+- Commit revu : 1a339b8
+- Base : a5896de (origin/main ; diff des corrections : 48971b6..HEAD)
+- Corrections depuis la revue 1 : 0a27284, 236a700, 178f5ec, 7921331, 597223f
+
+### Bloquant
+| Point | Fichier | Traitement |
+|---|---|---|
+| Aucun | | |
+
+### À discuter
+| Point | Fichier | Traitement |
+|---|---|---|
+| RD43. Le commentaire de `problemsSection` attribue tous les `warnings` à `staleDaysOf` | plugins/atelier/lib/problems.mjs:21 | corrigé (b9cf055) : correction de forme, `warnings` de staleDaysOf et de modelWorktrees |
+| RD44. Il manque une virgule dans l'énumération des avertissements de `--problems` | site/reference/commandes.md:39 | corrigé (b9cf055) : correction de forme |
+
+- Bilan de la revue : aucun bloquant ; RB1 et RD38 à RD42 vérifiés réglés ; RD43 et RD44 corrigés ; 2037 tests verts ; site construit (`npm run build`) sur b9cf055 (AC-23).
+- Informations :
+  - `compareWorkItemIds` n'a pas de test pour un identifiant sans numéro (cible de relation mal formée seulement).
+  - En compagnon, `staleProblems` date encore la branche d'un EPIC à `integration_branch: yes`, que `integrationEpics` écarte ; cas théorique, antérieur au chantier.
+  - La skill `/atelier:list` parle des « débrayages de tous les worktrees » : un worktree sur un autre lecteur Windows en est exclu, signalé par l'avertissement.
+  - La spec (§3, AC-14) n'est pas amendée pour l'exclusion d'un worktree sur un autre volume : choix consigné dans `decisions.md`, comme `no-reference-branch`.
+  - Commentaire long dans `TEXTS.warnings` (`overview-page.mjs:69`).
+  - Rappels : ADR 0034 à accepter avant la clôture ; `ageInDays` encore cité au §3 de la spec et au plan ; mesure de référence à reporter dans le bilan.
