@@ -2,7 +2,7 @@
 id: FIX-113
 type: FIX
 title: Réserver le numéro d'un ADR dès sa création
-status: signed
+status: done
 tdd: no
 supervision: light   # full | light | minimal : vide = défaut du projet (full), fixé à la signature
 branch: fix/FIX-113-fetch-avant-numero-adr
@@ -13,6 +13,7 @@ signed_at: 2026-12-11
 rel_depends_on: TEC-96
 reviewed_commit: c1d1183ccb1a0f555c2cf21e17692342eb6d8127
 slice: 1
+done_at: 2026-12-13
 ---
 
 # FIX-113 Réserver le numéro d'un ADR dès sa création

@@ -66,6 +66,6 @@ Revue 1 (chantier à tranche unique, commit 7928f52, base 12a165f) : aucun bloqu
 
 Relecture de l'ADR 0047 : AD1 à AD5 retenus avant acceptation (voir `decisions.md`).
 
-- Verdict :
-- Validé par :
-- Date :
+- Verdict : accepté
+- Validé par : Opack
+- Date : 2026-12-13
