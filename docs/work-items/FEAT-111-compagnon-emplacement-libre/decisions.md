@@ -83,3 +83,11 @@ Une décision qui dépasse le chantier (choix de lib, convention, architecture) 
 - RD6 (correction directe, commit validé par Didier) : la règle « chemin d'un document du chantier relatif au projet, null en mode compagnon » devient la fonction pure `projectDocumentPath` (`lib/common.mjs`), testée, appelée par `conventions`, `slices`, `close` et `follow-ups` ; tests rouverts (Claude) pour l'ajouter.
 - RD7 (choix de Didier, option C) : les tests de `companion-tree-code.test.mjs` se rangent par domaine (garde, hook d'arrêt, revue et tranches, contrôles, conventions, suites) à l'écriture des tests de la tranche 4, déplacés à l'identique.
 - Écarté : garder un fichier de tests transversal (A), parce que le dépôt range ses tests par domaine ; rouvrir les tests maintenant (B), parce qu'un gel de plus pèse plus que ce rangement sans test faux.
+
+## 2026-12-13 : tests de la tranche 4
+- Contexte : écriture des tests d'AC-7 et AC-8 ; relecture par test-reviewer (supervision light), trois décisions soumises à Didier, qui a suivi les trois recommandations.
+- RD7 : tests de `companion-tree-code.test.mjs` déplacés à l'identique dans leurs domaines (abb8e03) ; utilitaires `seed`, `onBranch`, `commitInCompanion` et `PLACES` dans `helpers-companion.mjs` ; le test de `locateFile` reste dans `companion-tree-code.test.mjs`, avec ses imports d'origine (les retirer demanderait une réouverture).
+- Décision 1 : un test couvre un compagnon de l'arbre ignoré par le seul `.gitignore` du projet : la copie est configurée (l'exclusion par `info/exclude` ne vaut que pour `.atelier/`).
+- Décision 2 : un test interdit le rappel de `/add-dir` au démarrage pour un compagnon de l'arbre avec des réglages versionnés, même avant l'exclusion de `.atelier/`.
+- Décision 3 : le texte de sortie de `setup` n'est contraint que par l'absence de « ajouté aux dossiers additionnels ». Écarté : interdire tout mention du compagnon ou des dossiers additionnels, que la spec ne demande pas.
+- Les tests d'AC-8 passent dès l'écriture : dans un worktree lié, le comportement est inchangé (spec §2).
