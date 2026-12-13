@@ -199,3 +199,28 @@ Informations : remarques du relecteur sans rien à trancher, sans identifiant ; 
   - L'entrée RD22 de `decisions.md` emploie `- Décidé :`, hors gabarit ; aucun code ne le lit.
   - Consignation de la revue 1 conforme ; commits conformes.
 - Bilan de la revue : aucun bloquant ; une correction de forme faite.
+
+## Revue 1 : tranche 6 : 2026-12-13
+- Commit revu : 45806e9
+- Base : 76395b6
+
+### Bloquant
+| Point | Fichier | Traitement |
+|---|---|---|
+| Aucun | | |
+
+### À discuter
+| Point | Fichier | Traitement |
+|---|---|---|
+| RD22 (repris). Imbrication des sous-agents non éprouvée, poursuite décidée par Claude | docs/work-items/FEAT-79-autopilot/decisions.md:251, site/reference/limites.md:74 | |
+| RD26. Liste des arrêts hors CLI présentée comme complète, sans l'`Arrêt :` de `step-runner` | site/agent/autopilot.md:73 | corrigé (07e1777) |
+| RD27. Décisions « rendues à » `test-writer`, sens inversé | site/cycle/tests.md:35 | corrigé (07e1777) |
+| RD28. « et rien d'autre » de la ligne `minimal` contredit le paragraphe suivant | site/agent/autopilot.md:18 | corrigé (07e1777) |
+
+- Informations :
+  - AC-12 couvert point par point, hors RD22 (version minimale et imbrication) ; codes d'arrêt, options `step_runner_*` et `test_writer_*`, `--json`, refus de `--after=…`, code 2 conformes à `lib/autopilot.mjs` et `lib/cli/autopilot.mjs` ; ancres des liens valides.
+  - « Vous lancez l'autopilot une fois » (matrice `full` et `light`) est approximatif : il se relance après chaque arrêt ; le paragraphe suivant nuance.
+  - `commandes.md:38` ne cite ni `--after` répété ou sans valeur, ni le `tdd` de la spec parmi les faits lus.
+  - La description de `step-runner` dans `commandes.md:86` n'ajoute pas `autopilot` aux skills interdites, contrairement à l'agent.
+  - Limite de contexte écrite deux fois (`agent/autopilot.md`, `reference/limites.md`), réglage par les seules options deux fois (`modes.md`, `configuration.md`) : textes à garder synchrones.
+  - L'interruption pendant une étape n'est pas documentée ; la pause ne se décrit qu'en réponse à une sollicitation, comme le dit la spec.
