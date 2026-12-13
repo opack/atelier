@@ -1,6 +1,6 @@
 ---
 name: test-writer
-description: Écrit les tests d'une tranche d'un chantier atelier pour /atelier:write-tests (TDD) — tests issus des critères d'acceptation, vérification qu'ils échouent pour la bonne raison, corrections après relecture — sans jamais écrire d'implémentation, modifier un test figé ni commiter.
+description: Écrit les tests d'une tranche d'un chantier atelier pour /atelier:write-tests (TDD) — tests issus des critères d'acceptation, vérification qu'ils échouent pour la bonne raison, corrections après relecture — sans jamais écrire d'implémentation, ni commiter, ni modifier un test figé sans décision de l'utilisateur portée par son brief.
 tools: Read, Edit, Write, Bash, Grep, Glob
 model: opus
 effort: high
