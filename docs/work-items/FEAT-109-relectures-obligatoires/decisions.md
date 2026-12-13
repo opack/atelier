@@ -190,3 +190,5 @@ Une décision qui s'impose aux chantiers suivants (portée projet) devient un AD
 - spec-critic en mode ADR, deux passages. 0035 : AB1 (consigne de livraison remplacée par sa forme durable, ADR 0011), AD1 (seules les relectures de sous-agents sont exigées), AD2 (trace sans contenu, décision FEAT-35/F6 citée), AD3 (commande qui clôt l'étape ou, à défaut, la suivante), AD4 (alternatives dispense et relecture liée à la version) : corrigés.
 - 0036 : AB22, AB23, AD22 à AD26 et AD27 corrigés ; AD21 (plusieurs décisions dans un ADR) laissé tel quel, la table lie le niveau et le relecteur. AB21 (TDD confié à l'IA en `minimal`, contraire à l'ADR 0006) : choix de Didier, la règle de 0019 est gardée (l'IA décide du TDD en `minimal`, principe de délégation de la partie technique) ; 0036 dit que ce comportement arrive avec le lot 4 d'EPIC-68, qui devra remplacer l'ADR 0006. AB24 (relance) sans objet avec ce choix.
 - 0036 raccourci sous 1 500 mots (`adr accept --check`).
+
+## 2026-12-13 : ADR 0035 acceptée par Opack

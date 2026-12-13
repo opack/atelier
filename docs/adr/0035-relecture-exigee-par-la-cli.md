@@ -1,6 +1,6 @@
 # 0035. Une relecture prescrite est exigée par la CLI
 
-- Date :
+- Date : 2026-12-13
 - Chantiers d'origine : FEAT-109
 <!-- Champs facultatifs, une ligne chacun, sous Chantiers d'origine :
 - Décision prise le : AAAA-MM-JJ (ADR de rattrapage seulement : date de la décision d'origine)
