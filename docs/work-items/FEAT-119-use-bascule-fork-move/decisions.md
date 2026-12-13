@@ -19,4 +19,4 @@ Une entrée écrite par l'IA sans accord de l'utilisateur, à tout niveau de sup
 ## 2026-12-13 : raison d'un move : demandée par la skill, facultative pour la CLI
 - Contexte : question ouverte de la spec (§4) ; l'entrée de `decisions.md` écrite par `move` porte une raison.
 - Écarté : raison obligatoire dans la CLI, parce qu'un appel hors skill (script) n'a personne à qui la demander.
-- Conséquence : AC-16.
+- Conséquence : AC-20.

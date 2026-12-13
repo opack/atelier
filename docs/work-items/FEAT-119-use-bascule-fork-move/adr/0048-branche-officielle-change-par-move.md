@@ -18,8 +18,9 @@ L'ADR 0005 désigne le chantier actif par un pointeur local (`.atelier/pointer.j
 Formule la règle voulue en « doit / ne doit jamais ». Ce que le code n'applique pas encore n'en est pas retiré et n'est
 pas écrit ici. -->
 - `branch:` doit porter la branche officielle du chantier, celle où l'équipe le mène et le livre ; seul `atelier move` doit la changer, une fois qu'elle est remplie, et chaque changement doit laisser une entrée datée dans `decisions.md`.
-- `atelier use` ne doit jamais réécrire un `branch:` rempli : il doit amener sur la branche officielle (bascule calculée par la CLI, lancée par la skill), ou, avec `--here`, rendre le chantier actif sur la branche courante par le seul pointeur (un fork, local à la copie de travail).
-- La branche officielle doit se lire dans la version auto-déclarée de la spec (celle dont `branch:` nomme la branche qui la porte) ; s'il y en a plusieurs, celle dont la branche contient les autres ; sinon elle est ambiguë et atelier ne doit pas la deviner.
+- `atelier use` ne doit jamais réécrire un `branch:` rempli : il doit amener sur la branche officielle (bascule calculée par la CLI, lancée par la skill), ou, avec `--here`, rendre le chantier actif sur la branche courante par le seul pointeur (un fork, local à la copie de travail). Le pointeur est écrit par `use` et par `move`.
+- La branche officielle doit se lire dans la version auto-déclarée du chantier : la version d'une branche est le dernier commit de cette branche qui touche le dossier du chantier, et elle est auto-déclarée si son `branch:` nomme cette branche. S'il y en a plusieurs, fait foi celle qui contient les autres (ancêtres git) ; sinon la branche officielle est ambiguë et atelier ne doit pas la deviner. Dans un compagnon, la branche officielle est le `branch:` de l'unique version.
+- `move` ne doit changer la branche officielle que depuis un HEAD qui contient la version officielle, pour ne jamais créer lui-même une ambiguïté.
 - `use` et `move` ne doivent proposer à git que des opérations non destructives (bascule, fast-forward), et seulement sur un arbre propre.
 
 ## Alternatives rejetées
@@ -35,5 +36,5 @@ Option : raison. -->
 Aucun contenu de chantier : ni écart du code, ni plan d'action, ni correction ; ces suites vont dans le bilan du chantier. -->
 - Le geste courant (reprendre un chantier) se fait en une commande, y compris dans un conteneur neuf.
 - Un fork n'existe que dans la copie de travail qui l'a créé : un conteneur neuf ou un autre clone revient à la branche officielle tant que `use --here` n'est pas relancé.
-- Coût : après un `move`, l'ancienne branche garde un `branch:` périmé ; si elle reçoit de nouveaux commits, la branche officielle devient ambiguë jusqu'à un nouveau `move`.
+- Coût : après un `move`, l'ancienne branche garde un `branch:` périmé. Tant que sa version du chantier ne change pas, la nouvelle fait foi ; si quelqu'un y modifie le chantier, la branche officielle devient ambiguë, et seule une fusion git ou la suppression de l'ancienne branche la rétablit.
 - Coût : en session cloud, `use` quitte la branche imposée de la session pour la branche officielle ; l'utilisateur l'accepte en lançant la commande.
