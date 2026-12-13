@@ -229,7 +229,7 @@ Traitement d'un point, la cellule commence par l'un de ces mots-clés : corrigé
 | Point | Fichier | Traitement |
 |---|---|---|
 | RD19. Aucun test ne fixe le cumul de deux codes sur un même chantier (`cited-twice` avec `unknown-work-item` ou `other-parent`) ni leur ordre | plugins/atelier/lib/problems-epic-plans.mjs:71-83 | corrigé (80c4bf6), reporté de la tranche 6 : test du cumul de deux codes et de leur ordre écrit avec les tests de la tranche 7, sans rouvrir le gel de la tranche 6 (Didier, 2026-12-11) |
-| RD20. `epicPlans` encore typé `unknown[]`, alors que decisions.md prévoyait de le typer en tranche 6 | plugins/atelier/types/overview.d.ts:105-110 | reporté (tranche 7) : typé quand `problemsSection` porte la famille 4 (Didier, 2026-12-11) |
+| RD20. `epicPlans` encore typé `unknown[]`, alors que decisions.md prévoyait de le typer en tranche 6 | plugins/atelier/types/overview.d.ts:105-110 | corrigé (85fdea7), reporté de la tranche 6 : `epicPlans` typé (`EpicPlanProblem`, `EpicPlanLotProblem`) quand `problemsSection` porte la famille 4 (Didier, 2026-12-11) |
 | RD21. AC-22 et le §3 de la spec renvoient encore à l'ADR 0025, remplacé par l'ADR 0041 | docs/work-items/FEAT-89-incoherences-list-problems/spec.md:66, 72, 116 | spec amendée (f890211), reporté de la tranche 6 : ADR 0025 et 0001 remplacés par l'ADR 0041 dans AC-22 et le §3 (Didier, 2026-12-12) |
 
 - Bilan de la revue : aucun bloquant ; RD19 à RD21 reportés à la tranche 7 ; 1993 tests verts.
