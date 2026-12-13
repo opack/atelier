@@ -226,3 +226,30 @@ describe('stale work items: remote other than origin, null staleDays', () => {
     assert.deepEqual(staleDaysOf({ staleDays: null }), { staleDays: 14, warnings: [{ code: 'invalid-stale-days', value: null }] })
   })
 })
+
+// The integration branch option of an EPIC (review of the work item, RD42): judged as the plans of the
+// EPICs judge it (the header of the current tree, otherwise of the first branch: headerOf), never on
+// the version shown; the branch dated stays the one named by `branch:` of the version shown.
+
+describe('stale EPICs: integration branch option judged on the header of the current tree', () => {
+  const epic = (extra = {}) => header('EPIC-1', 'signed', { branch: 'epic/EPIC-1-a', ...extra })
+  const child = (id, branch) => header(id, 'signed', { branch, rel_parent: 'EPIC-1' })
+
+  it('arbre courant sans l’option, version montrée (branche qui la déclare) avec : sa propre branche n’est pas datée [FEAT-89 AC-11]', () => {
+    const index = indexOf({
+      disk: [epic(), child('FEAT-2', 'feat/FEAT-2-a')],
+      branches: { 'epic/EPIC-1-a': [epic({ integration_branch: 'yes' })] },
+    })
+    const problems = staleOf(index, [ref('epic/EPIC-1-a', 1), ref('feat/FEAT-2-a', 20)])
+    assert.deepEqual(judged(problems, 'EPIC-1'), { id: 'EPIC-1', lastCommitAt: isoDaysAgo(20), stale: true })
+  })
+
+  it('arbre courant avec l’option, version montrée (branche qui la déclare) sans : sa propre branche est datée [FEAT-89 AC-11]', () => {
+    const index = indexOf({
+      disk: [epic({ integration_branch: 'yes' }), child('FEAT-2', 'feat/FEAT-2-a')],
+      branches: { 'epic/EPIC-1-a': [epic()] },
+    })
+    const problems = staleOf(index, [ref('epic/EPIC-1-a', 1), ref('feat/FEAT-2-a', 20)])
+    assert.deepEqual(judged(problems, 'EPIC-1'), { id: 'EPIC-1', lastCommitAt: isoDaysAgo(1), stale: false })
+  })
+})

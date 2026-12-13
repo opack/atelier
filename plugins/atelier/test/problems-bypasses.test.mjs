@@ -192,3 +192,58 @@ describe('bypasses: order of the work items', () => {
     assert.deepEqual(bypass.workItems, ['FIX-1', 'FEAT-9', 'FIX-9', 'FEAT-10'])
   })
 })
+
+// The paths of the worktrees in the model (review of the work item, RB1): a path relative to the
+// root of the documents repository, `/` separated, `.` for the root itself. A worktree that no
+// relative path reaches (another volume under Windows: `relative` gives back an absolute path) is
+// left out of the model, which never carries an absolute path (ADR 0024), and a
+// `worktree-other-volume` warning, without any path, says that it was not examined. `pathApi` is the
+// `node:path` API of the platform (`path.win32` here to check Windows from any system).
+
+describe('paths of the worktrees in the model', () => {
+  it('chemins relatifs à la racine, séparés par /, « . » pour la racine elle-même, sans avertissement [FEAT-89 AC-14]', async () => {
+    const { win32, posix } = await import('node:path')
+    const { modelWorktrees } = await import('../lib/problems.mjs')
+    const listed = [
+      { path: 'C:\\proj', branch: 'main', bypassText: null },
+      { path: 'C:\\proj\\wt\\deux', branch: 'feat/FEAT-1-a', bypassText: '{}' },
+      { path: 'C:\\autre', branch: null, bypassText: null },
+    ]
+    assert.deepEqual(modelWorktrees(listed, 'C:\\proj', win32), {
+      worktrees: [
+        { path: '.', branch: 'main', bypassText: null },
+        { path: 'wt/deux', branch: 'feat/FEAT-1-a', bypassText: '{}' },
+        { path: '../autre', branch: null, bypassText: null },
+      ],
+      warnings: [],
+    })
+    assert.deepEqual(modelWorktrees([{ path: '/q/wt', branch: 'main', bypassText: null }], '/p', posix), {
+      worktrees: [{ path: '../q/wt', branch: 'main', bypassText: null }],
+      warnings: [],
+    })
+  })
+
+  it('worktree sur un autre lecteur que la racine : absent du modèle, un seul avertissement worktree-other-volume sans chemin [FEAT-89 AC-14]', async () => {
+    const { win32 } = await import('node:path')
+    const { modelWorktrees } = await import('../lib/problems.mjs')
+    const listed = [
+      { path: 'C:\\proj', branch: 'main', bypassText: null },
+      { path: 'D:\\Users\\nom\\wt', branch: 'feat/FEAT-1-a', bypassText: '{"branch":"feat/FEAT-1-a"}' },
+      { path: 'E:\\wt', branch: 'feat/FEAT-2-a', bypassText: null },
+    ]
+    const result = modelWorktrees(listed, 'C:\\proj', win32)
+    assert.deepEqual(result, { worktrees: [{ path: '.', branch: 'main', bypassText: null }], warnings: [{ code: 'worktree-other-volume' }] })
+    assert.doesNotMatch(JSON.stringify(result), /[A-Z]:[\\/]|Users/)
+  })
+
+  it('l’avertissement worktree-other-volume a un texte, sans chemin, et son code est déclaré dans ProblemsWarning [FEAT-89 AC-14]', async () => {
+    const { readFileSync } = await import('node:fs')
+    const { problemsWarningMessage } = await import('../lib/problems.mjs')
+    const message = problemsWarningMessage({ code: 'worktree-other-volume' })
+    assert.notEqual(message, 'worktree-other-volume')
+    assert.match(message, /worktree/i)
+    const text = readFileSync(new URL('../types/overview.d.ts', import.meta.url), 'utf8')
+    const declaration = text.slice(text.search(/^export type ProblemsWarning\b/m)).split(/\n(?=export )/)[0]
+    assert.match(declaration, /'worktree-other-volume'/)
+  })
+})
