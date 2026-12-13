@@ -222,3 +222,28 @@ Une entrée écrite par l'IA sans accord de l'utilisateur, à tout niveau de sup
 - Constaté : un sous-agent invoque une skill (`atelier:status` lancée par un sous-agent) et se reprend par son identifiant avec son historique (`SendMessage`). Un sous-agent n'a pas eu l'outil `Agent` : la session cloud fixe `CLAUDE_CODE_MAX_SUBAGENT_SPAWN_DEPTH=1`. La doc dit l'imbrication active par défaut jusqu'à trois niveaux, coupée par `1`, et qu'un agent dont `tools` omet `Agent` ne lance aucun sous-agent ; l'outil s'appelle `Agent` depuis 2.1.63 (`Task` avant).
 - Écarté : amender la spec (la capacité existe dans Claude Code, seul cet environnement la coupe) ; un repli sans imbrication (ADR 0011).
 - Conséquence : `step-runner` déclare `Skill` et `Agent` dans `tools` (test d'AC-8) ; le site (tranche 6, limites) documente l'exigence `CLAUDE_CODE_MAX_SUBAGENT_SPAWN_DEPTH` ≥ 2 (défaut 3) en plus de la version minimale, et le fait que les sessions cloud de ce type la coupent ; l'imbrication à deux niveaux reste à éprouver en local au lot 4.
+
+## 2026-12-13 : `step-runner` se règle seulement par ses options, `/atelier:autopilot` n'accepte que `stop`
+- Contexte : tranche 5, implementer ; le test d'AC-7 exige l'appel d'`agent-settings step-runner` sans `--args`.
+- Écarté : un argument `[modèle] [effort]` à `/atelier:autopilot`, sans objet sans `--args`.
+- Conséquence : tout autre argument est refusé, avec `stop` et `/plugin configure atelier` cités. L'interdiction de `sign`, `close`, `adr`, `amend` et `autopilot` est écrite dans l'agent et dans la skill, pour que chaque texte tienne seul.
+
+## 2026-12-13 : OD13, OD14, OD15 corrigés (corrections directes, overfit-checker, tranche 5)
+- OD13 : un sous-agent qui ne peut pas être repris ne relance pas le même brief ; l'autopilot oublie l'empreinte et relit `atelier autopilot --json` (AC-7, sans exception).
+- OD14 : l'autopilot relaie options, recommandation et conséquences telles que le sous-agent les a rendues, sans recommandation à lui (ADR 0046).
+- OD15 : une réponse qui demande `sign`, `close` ou `adr` arrête l'autopilot sans reprendre le sous-agent, comme l'amendement.
+
+## 2026-12-13 : OB2, `step-runner` refuse l'étape sans l'outil `Agent`
+- Contexte : overfit-checker, tranche 5 ; avec `CLAUDE_CODE_MAX_SUBAGENT_SPAWN_DEPTH=1` (sessions cloud), `step-runner` ferait lui-même le travail d'`implementer` ou du relecteur, et une revue `light` se validerait sans relecteur indépendant, en silence.
+- Écarté : documenter seulement la limite au site (tranche 6), qui laisse l'échec silencieux.
+- Conséquence : sans `Agent`, `step-runner` s'arrête dès le départ sur `Arrêt :` en citant la cause ; l'étape se lance à la main. Un refus, pas un repli (ADR 0011).
+
+## 2026-12-13 : OD16, le `message` d'un arrêt est affiché tel quel, jamais interprété
+- Contexte : la spec (§3) dit le `message` « jamais lu par la skill » ; l'intention est qu'aucune décision n'en dépende.
+- Écarté : ne citer que `reason` et `command` (code brut pour l'utilisateur, ou traduction qui doublerait la CLI).
+- Conséquence : la skill décide sur `action`, `reason`, `command` seulement, et affiche `message` tel quel.
+
+## 2026-12-13 : OD17, `atelier status --json` une fois par lancement de l'autopilot
+- Contexte : la skill lit les chemins du chantier par `status --json`, sans dire quand.
+- Écarté : ajouter `directory` à `atelier autopilot --json` (contrat changé, test et amendement).
+- Conséquence : appel unique par lancement, chemins réutilisés d'une étape à l'autre.
