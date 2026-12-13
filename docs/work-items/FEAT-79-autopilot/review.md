@@ -55,3 +55,28 @@ Informations : remarques du relecteur sans rien à trancher, sans identifiant ; 
   - `--json` répété est accepté, sans effet.
   - Les progrès « plan écrit » et « tranche suivante » ne sont testés que sur la fonction pure ; ils changent aussi `nextCommand` ou `slice`, vus par les tests par la CLI.
 - Bilan de la revue : aucun bloquant ; deux corrections directes faites, une exception acceptée par l'utilisateur.
+
+## Revue 1 : tranche 3 : 2026-12-13
+- Commit revu : aefb361
+- Base : c6ed632
+
+### Bloquant
+| Point | Fichier | Traitement |
+|---|---|---|
+| RB1. `write-tests` refait en prose les contrôles du hook et de `freeze-tests` (test figé touché, implémentation écrite) | plugins/atelier/skills/write-tests/SKILL.md:72 | corrigé (59b47b9) : la skill contrôle le compte rendu ; le hook et `atelier freeze-tests` font foi (accord de l'utilisateur, 2026-12-13) |
+
+### À discuter
+| Point | Fichier | Traitement |
+|---|---|---|
+| RD8. Commande de tests et conventions restées dans la skill, hors du brief de `test-writer` | plugins/atelier/agents/test-writer.md:42, skills/write-tests/SKILL.md:38 | corrigé (9dc9284) |
+| RD9. En `light`, « mêmes modèle et effort que ci-dessus » désigne ceux de `test-reviewer` | plugins/atelier/skills/write-tests/SKILL.md:112 | corrigé (af45e4e) |
+| RD10. Description de `test-writer` sans les exceptions sur les tests figés | plugins/atelier/agents/test-writer.md:3 | corrigé (0dc6a8a) |
+| RD11. Entrées de la tranche 3 dans `decisions.md` sans le marqueur `(Claude)` | docs/work-items/FEAT-79-autopilot/decisions.md:170, :180, :194 | corrigé (dans ce commit de documents) : `(Claude)` ajouté aux entrées EPIC-55, OD6 et OD7, OD10 à OD12 ; OB1, OD8, OD9 gardent l'accord de l'utilisateur (accord de l'utilisateur, 2026-12-13) |
+
+- Informations :
+  - Le test `write-tests résout test-writer…` porte l'étiquette `AC-10`, vérifié par revue ; il ne couvre que l'appel d'`agent-settings`.
+  - AC-10 et AC-13 conformes à la revue ; OD9 (raison d'une réouverture) reporté à la tranche 4.
+  - `cycle/tests.md` et `reference/commandes.md` ne citent pas encore `test-writer` : prévu en tranche 6.
+  - Appliquer une décision qui modifie un test d'une tranche précédente suppose une réouverture préalable ; `freeze-tests` le refuse bruyamment ; antérieur au chantier.
+  - Le test de la table de FEAT-27 AC-11 n'est pas étendu à `test-writer` : un test séparé évite de modifier un test figé.
+- Bilan de la revue : un bloquant corrigé avec l'accord de l'utilisateur ; trois corrections directes faites ; une décision tranchée par l'utilisateur.
