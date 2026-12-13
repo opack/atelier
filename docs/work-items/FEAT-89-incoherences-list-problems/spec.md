@@ -12,7 +12,7 @@ signed_at: 2026-12-09
 rel_parent: EPIC-73
 rel_depends_on: FEAT-87, FEAT-108
 slice_tdd: 
-tests_commit: 
+tests_commit: 236a700
 slice: chantier
 slice_base: 9b5cfdf4c95a3e1f341f0831fb1ca76830237e43
 last_slice: 8
@@ -167,3 +167,4 @@ Dépôts jetables des tests de `list` et de la vue d'ensemble : branche de réf�
 - 2026-12-13 : §3 corrigé : le second appel git hors compagnon est `git remote` (branche de référence désignée parmi les refs déjà lues), et le choix de la branche d'intégration d'un EPIC peut ajouter les appels qu'admet l'ADR 0041 (RD27 de la revue 1 de la tranche 7). Aucun critère modifié.
 - 2026-12-13 : tests regelés : 6f83890
 - 2026-12-13 : tests rouverts (gel quitté : 9b5cfdf4c95a3e1f341f0831fb1ca76830237e43) : revue 1 du chantier : RB1 worktree sur un autre volume hors du modèle (ADR 0024) avec avertissement worktree-other-volume, RD42 option d'intégration d'un EPIC jugée sur headerOf pour l'arrêt, accord Didier
+- 2026-12-13 : tests regelés : 236a700
