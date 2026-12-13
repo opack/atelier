@@ -108,8 +108,8 @@ Sans `ai` ni le « oui » de l'utilisateur, n'écris rien : la tranche reste en 
 
 Seulement après ce `ai` ou cet accord :
 1. `atelier set-reviewed`. Selon la portée :
-   - tranche N avant la dernière : passe à la tranche N+1 (`slice`, `slice_base` ; `tests_commit` vidé) ;
-   - dernière tranche (ou tranche retirée du plan entre-temps) : passe à la revue du chantier (`slice: chantier`, `last_slice`, `slice_base` ; tests toujours figés) ;
+   - tranche N avant la dernière : passe à la tranche N+1 (`slice`, `slice_base` ; `tests_commit` vidé, traces des tests et du surapprentissage effacées) ;
+   - dernière tranche (ou tranche retirée du plan entre-temps) : passe à la revue du chantier (`slice: chantier`, `last_slice`, `slice_base` ; tests toujours figés, traces des tests et du surapprentissage effacées) ;
    - revue du chantier, chantier à tranche unique ou revue d'ensemble : écrit `reviewed_commit` (hash complet de `HEAD`).
 
    La commande refuse sans spec signée, avec du code non commité, avec des changements non commités de `spec.md`, en TDD si les tests ne sont pas figés ou ont changé depuis leur gel, si `slice_base` n'est plus un ancêtre de `HEAD` (seul l'utilisateur corrige ce champ), pour une « tranche vide » (rien n'a été commité hors du dossier du chantier depuis le début de la tranche ; en TDD, les tests ne comptent pas), si `review.md` (copie de travail) a un point sans traitement reconnu ou mal formé, n'a aucune section de la portée en cours (ou, pour une revue obsolète, aucune dont le commit revu est postérieur au `reviewed_commit`) ou a un titre de revue mal formé : elle liste alors les problèmes, à traiter à l'étape 3 ou 4, puis reprends ce §5 depuis `atelier review-ids --json`. Pour une tranche en TDD, elle refuse aussi (code 2) sans trace de vérification du surapprentissage : reprends `/atelier:build`, qui lance `overfit-checker` sur le code déjà commité, puis reviens ici.
