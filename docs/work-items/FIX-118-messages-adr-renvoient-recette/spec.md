@@ -5,7 +5,7 @@ title: Faire renvoyer les messages ADR de la CLI à la recette de création
 status: signed
 tdd: yes
 supervision: light   # full | light | minimal : vide = défaut du projet (full), fixé à la signature
-branch: claude/epic-ride-jav8sk
+branch: fix/FIX-118-messages-adr-renvoient-recette
 created_at: 2026-12-13
 source: FIX-113 bilan, suite F1 (RD5 de la revue 1)
 rel_origin: FIX-113/F1
