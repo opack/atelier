@@ -1,12 +1,13 @@
 // Write guard: which writes to the spec and the code the process allows at each phase.
 // Pure functions: no access to the disk, git or the environment.
 
-import { isProtectedAdrPath } from './adr.mjs'
+import { ADR_CREATION_RECIPE, isProtectedAdrPath } from './adr.mjs'
 import { isAbsolute, normalize } from 'node:path'
 import { matchesAny, nonCodePaths, specStatus, FIXED_NAMES } from './common.mjs'
 import { configFile } from './companion.mjs'
 import { INTEGRATION_FIELD } from './integration.mjs'
 import { noActiveWorkItemMessage } from './pointer.mjs'
+import { REVIEW_TRACE_FIELDS } from './review-traces.mjs'
 import { parseAmendments } from './spec.mjs'
 import { testDrivenPhase } from './tdd.mjs'
 import { VOCABULARY } from './vocabulary.mjs'
@@ -14,8 +15,8 @@ import { VOCABULARY } from './vocabulary.mjs'
 // ---------- Write guard ----------
 
 // Spec header fields written only by the atelier command (sign, set-status, freeze-tests,
-// reopen-tests, set-reviewed, check-plan, set-tdd, use).
-export const COMMAND_SPEC_FIELDS = ['status', 'signed_by', 'signed_at', 'done_at', 'tests_commit', 'reviewed_commit', 'reviewed_companion_commit', 'slice', 'slice_base', 'last_slice', 'slice_tdd', 'branch']
+// reopen-tests, set-reviewed, check-plan, set-tdd, use, record-review).
+export const COMMAND_SPEC_FIELDS = ['status', 'signed_by', 'signed_at', 'done_at', 'tests_commit', 'reviewed_commit', 'reviewed_companion_commit', 'slice', 'slice_base', 'last_slice', 'slice_tdd', 'branch', ...REVIEW_TRACE_FIELDS]
 
 // Fields that cannot change through the edit tool once the spec is no longer a draft, besides
 // the command fields: `tdd` changes through `atelier set-tdd`; `id` and `type` are bound to the
@@ -45,7 +46,7 @@ function specWriteRefusal(toolName, existingSpec, proposedSpec, committedSpec, c
   const valueOf = (data, field) => (field === 'status' ? data.status || 'draft' : data[field] ?? '')
   const changedFields = COMMAND_SPEC_FIELDS.filter((field) => valueOf(before, field) !== valueOf(after, field))
   if (changedFields.length) {
-    return `atelier : ${changedFields.map((field) => `« ${field} »`).join(', ')} ne se modifie(nt) que par la commande atelier (la signature passe par /atelier:sign, sur accord explicite de l’utilisateur).`
+    return `atelier : ${changedFields.map((field) => `« ${field} »`).join(', ')} ne se modifie(nt) que par la commande atelier (la signature passe par /atelier:sign, sur accord explicite de l’utilisateur${changedFields.some((field) => REVIEW_TRACE_FIELDS.includes(field)) ? ' ; trace de relecture : écrite par la skill de l’étape, après le passage du relecteur' : ''}).`
   }
   if (!guarded) {
     return null
@@ -134,7 +135,7 @@ export function decideWrite(context) {
   if ((!companionMode || inCompanion) && isProtectedAdrPath(relativePath, config)) {
     return {
       allowed: false,
-      reason: `atelier : « ${relativePath} » est un ${VOCABULARY.adr.term} figé (accepté, remplacé ou rejeté) ; il ne s’écrit que par /atelier:${FIXED_NAMES.adr} (accepter, remplacer, rejeter). Pour le faire évoluer, crée un nouvel ${VOCABULARY.adr.term} (atelier ${FIXED_NAMES.adr} new <slug> <titre>) ; l’utilisateur l’accepte par /atelier:${FIXED_NAMES.adr}. Si l’${VOCABULARY.adr.term} visé est accepté (à la racine de ${config.adrDir}/), le nouveau le remplace avec « ${VOCABULARY.adr.fields.supersedes} : NNNN » ; s’il est rejeté ou déjà remplacé, le nouveau n’a pas de « ${VOCABULARY.adr.fields.supersedes} ».`,
+      reason: `atelier : « ${relativePath} » est un ${VOCABULARY.adr.term} figé (accepté, remplacé ou rejeté) ; il ne s’écrit que par /atelier:${FIXED_NAMES.adr} (accepter, remplacer, rejeter). Pour le faire évoluer, crée un nouvel ${VOCABULARY.adr.term} (selon la ${ADR_CREATION_RECIPE}) ; l’utilisateur l’accepte par /atelier:${FIXED_NAMES.adr}. Si l’${VOCABULARY.adr.term} visé est accepté (à la racine de ${config.adrDir}/), le nouveau le remplace avec « ${VOCABULARY.adr.fields.supersedes} : NNNN » ; s’il est rejeté ou déjà remplacé, le nouveau n’a pas de « ${VOCABULARY.adr.fields.supersedes} ».`,
     }
   }
   if ((!companionMode || inCompanion) && matches([`${config.workItemsDir}/**`]) && matches([FIXED_NAMES.spec])) {
