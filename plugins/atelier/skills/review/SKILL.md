@@ -95,7 +95,7 @@ Les points vont dans les tableaux `### Bloquant` (`RB`) et `### À discuter` (`R
 
 Une **information** n'entre jamais dans ces tableaux (elle n'a pas d'identifiant, et `set-reviewed` la prendrait pour un point sans traitement) : écris-la en texte libre sous la section de la revue, après les tableaux, sous la ligne `- Informations :` (une ligne par information ; `Aucune` s'il n'y en a pas). Si l'utilisateur veut la traiter, elle devient un point nouveau, avec le prochain numéro.
 
-Un `|` dans une cellule s'écrit `\|`. Un `review.md` aux points sans identifiant (`B1.`, `1.`) est refusé : propose à l'utilisateur de les renommer et de compléter leurs traitements : `B1` → `RB1`, `D1` → `RD1` si le fichier n'a encore aucun `RB`/`RD` ; sinon à partir de `next.RB` / `next.RD` de `atelier review-ids`, pour ne pas reprendre un numéro existant.
+Un `|` dans une cellule s'écrit `\|`. Un `review.md` aux points sans identifiant (`B1.`, `1.`) est refusé : propose à l'utilisateur, avec ta recommandation et la conséquence de chaque option, de les renommer et de compléter leurs traitements (recommandé : sans cela `set-reviewed` refuse la revue) ou de les laisser tels quels (la revue ne peut pas être enregistrée) : `B1` → `RB1`, `D1` → `RD1` si le fichier n'a encore aucun `RB`/`RD` ; sinon à partir de `next.RB` / `next.RD` de `atelier review-ids`, pour ne pas reprendre un numéro existant.
 
 ## 5. Faire valider, puis enregistrer
 
@@ -114,7 +114,13 @@ Seulement après ce `ai` ou cet accord :
 
    La commande refuse sans spec signée, avec du code non commité, avec des changements non commités de `spec.md`, en TDD si les tests ne sont pas figés ou ont changé depuis leur gel, si `slice_base` n'est plus un ancêtre de `HEAD` (seul l'utilisateur corrige ce champ), pour une « tranche vide » (rien n'a été commité hors du dossier du chantier depuis le début de la tranche ; en TDD, les tests ne comptent pas), ou si `review.md` (copie de travail) a un point sans traitement reconnu ou mal formé : elle liste alors les problèmes, à traiter à l'étape 3 ou 4, puis reprends ce §5 depuis `atelier review-ids --json`.
 2. Commite aussitôt la spec et `review.md` : `atelier commit-docs <ID> 'review <tranche>' "<dossier du chantier>/spec.md" "<dossier du chantier>/review.md"`, suivis de `"<dossier du chantier>/decisions.md"` s'il existe ou a changé (`<tranche>` : son numéro, ou `chantier` ; `review` seul pour un chantier à tranche unique).
-3. Suite, donnée par la commande :
+3. Suite, donnée par la commande et jamais lancée (voir « Fin d'étape ») :
    - tranche suivante : `/atelier:write-tests` si elle est en TDD (`slice_tdd`, sinon `tdd` du chantier), sinon `/atelier:build` ;
    - revue du chantier : `/atelier:review` ;
    - revue enregistrée : `/atelier:close`. Tout commit de code après ce point (tests compris), tout amendement de la spec ou tout rebase rendra la revue obsolète : il faudra repasser par `/atelier:review`.
+
+## Fin d'étape
+
+- Cette commande ne lance jamais l'étape suivante : elle indique la commande (la « Suite » ci-dessus) et s'arrête. Traiter un point de sa propre étape par une autre commande d'étape (rouvrir les tests depuis `build`, faire corriger un point de revue par `build` ou `write-tests` depuis `review`) n'est pas enchaîner.
+- Si l'utilisateur demande d'enchaîner plusieurs étapes (« continue », « fais tout »), propose `/atelier:autopilot` : n'enchaîne jamais toi-même. S'il demande explicitement l'étape suivante, lance-la comme une commande tapée à la main.
+- Menée par un sous-agent d'étape (`step-runner`), cette commande n'interroge pas l'utilisateur : ce qui irait à lui, au niveau de supervision effectif, est rendu tel quel (options, recommandation, conséquence de chacune), sans rien trancher ; le reste suit la commande et la supervision. Elle ne lance jamais une commande qui exige l'accord direct de l'utilisateur (`/atelier:amend`, `/atelier:sign`, `/atelier:close`, `/atelier:adr`) : elle rend la sollicitation qui y mène, avec la commande à taper.
