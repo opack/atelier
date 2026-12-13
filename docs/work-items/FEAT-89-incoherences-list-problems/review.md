@@ -244,3 +244,32 @@ Traitement d'un point, la cellule commence par l'un de ces mots-clés : corrigé
   - Les règles par ligne (ordre en double, nombre de cellules) restent écrites dans `epicPlanProblems` et `lotsOfPlan` (choix consigné dans decisions.md).
   - Amendement du 2026-12-11 (spec.md:157) : « choix Didier. renvois » prend une minuscule après le point.
   - `!child.data?.branch ||` (problems-epic-plans.mjs:87) ne fait que court-circuiter un cas qui donnerait `not-in-plan`.
+
+## Revue 1 : tranche 7 : 2026-12-13
+- Commit revu : 25c63c8
+- Base : 2c8de3a
+
+### Bloquant
+| Point | Fichier | Traitement |
+|---|---|---|
+| Aucun | | |
+
+### À discuter
+| Point | Fichier | Traitement |
+|---|---|---|
+| RD22. Les règles « plan non vérifié » et « EPIC pas clos » sont écrites deux fois | plugins/atelier/lib/problems-epic-plans.mjs:49, 54, 129-130 | corrigé (6279f6a) : `UNCHECKED_PLAN_KINDS` et `isOpenEpic` (Didier, 2026-12-13) |
+| RD23. `defaultBranchAmong` recopie la regex de `shortRefName` | plugins/atelier/lib/remote.mjs:92 | corrigé (6279f6a) : `shortRefName` importé (Didier, 2026-12-13) |
+| RD24. `integrationBase` exportée sans être importée ailleurs | plugins/atelier/lib/cli/ready.mjs:15 | corrigé (6279f6a) : export retiré, decisions.md ajusté (Didier, 2026-12-13) |
+| RD25. Commentaires de contrat inexacts : `problemsInput` d'`overviewModel` et `orders` d'`EpicPlanProblem` | plugins/atelier/lib/overview.mjs:98, plugins/atelier/types/overview.d.ts:115 | corrigé (6279f6a) : clés de `problemsInput` complétées, ordre répété décrit (Didier, 2026-12-13) |
+| RD26. Le test « refs divergées » ne distingue pas « non vérifié » de « lu dans la ref distante » | plugins/atelier/test/problems-epic-plans-base.test.mjs:106-111 | test ajouté (6f83890) : refs divergées portant chacune un écart, aucun signalé (rouverts d22a15c, regel 31a32c6 ; Didier, 2026-12-13) |
+| RD27. Le §3 de la spec ne nomme pas le second appel git réel (`git remote`) ni les appels d'une branche d'intégration | docs/work-items/FEAT-89-incoherences-list-problems/spec.md:64, 66 | spec amendée (6034f71) : §3 corrigé, aucun critère modifié (Didier, 2026-12-13) |
+| RD28. Un problème d'un lot sans ordre est étiqueté « plan » dans le texte d'un plan invalide | plugins/atelier/lib/problems-epic-plans.mjs:140, 161-164 | corrigé (6279f6a) : « lot sans ordre », « plan » réservé aux problèmes du tableau ; test 6f83890 (Didier, 2026-12-13) |
+
+- Bilan de la revue : aucun bloquant ; RD22 à RD28 traités ; RD19 à RD21 (reportés de la tranche 6) vérifiés réglés ; 2030 tests verts au commit revu, 2032 après corrections.
+- Informations :
+  - Dans `list --problems`, avec deux remotes sans `origin` et un EPIC à branche d'intégration, `integrationBase` écrit sur stderr un message de « Prêts et bloqués » : l'EPIC n'est pas tout à fait muet (sans conséquence).
+  - Le test des marques `data-stale-id` et `data-halted-mark` (AC-13) est ajouté en tranche 7, en réponse à une information de la revue de la tranche 5.
+  - `gitProcessesOf` existe en trois copies dans les tests (`branches-remote-proof`, `overview-follow-ups-command`, `problems-epic-plans-command`) : candidat pour `test/helpers.mjs`.
+  - `header`, `row`, `epicPlan`, `onBranch` et `writeEpic` sont recopiés entre les deux nouveaux fichiers de tests.
+  - `integrationEpics` appelle `integrationBranchName` sans le garde-fou `epic-directory-not-found` de `workItemBase` (cas qui ne se produit pas en pratique).
+  - Sans branche de référence, `overview --json` signale la cause deux fois (`unavailable` et `no-reference-branch`), voulu par OD33.
