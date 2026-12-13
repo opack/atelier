@@ -9,8 +9,7 @@ import { isSpikeWithoutTdd } from './slices.mjs'
 // is the user's: a closed list, never derived.
 const RUNNABLE_COMMANDS = [STEP_COMMANDS.plan, STEP_COMMANDS.writeTests, STEP_COMMANDS.build, STEP_COMMANDS.review]
 
-// Opaque fingerprint of the facts that change when a step succeeds: canonical JSON (fixed key order),
-// base64url.
+// Encodes the facts that change when a step succeeds: canonical JSON (fixed key order), base64url.
 const encodeFingerprint = (facts) => Buffer.from(JSON.stringify(facts), 'utf8').toString('base64url')
 
 export function fingerprintOf(workItem, nextCommand) {
@@ -29,8 +28,10 @@ export function fingerprintOf(workItem, nextCommand) {
 
 const FINGERPRINT_KEYS = Object.keys(JSON.parse(Buffer.from(fingerprintOf({}, null), 'base64url').toString('utf8'))).sort()
 
-// Checks a fingerprint passed by the caller: throws on anything this module could not have produced
-// (truncated, forged, wrong shape), never a fallback.
+// Opaque fingerprint check. Throws on a string that is not the canonical encoding of an object with
+// exactly the fingerprint keys (truncated, malformed, foreign or incomplete), never a fallback.
+// Values are not checked: a value altered in a copy reads as another state, which costs at most one
+// more run of the step.
 export function assertReadableFingerprint(after) {
   const unreadable = () => new Error('Empreinte illisible : repasse telle quelle l’empreinte rendue par le dernier appel de atelier autopilot --json.')
   if (typeof after !== 'string' || !/^[A-Za-z0-9_-]+$/.test(after)) throw unreadable()

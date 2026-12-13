@@ -32,6 +32,14 @@ export function commandAutopilot(options) {
     else usage()
   }
   if (!json) usage()
+  if (after !== undefined) {
+    try {
+      assertReadableFingerprint(after)
+    } catch (error) {
+      console.error(error.message)
+      process.exit(2)
+    }
+  }
   const { summary, workItem } = readStatus(['--json'])
   const directory = summary.workItem?.directory
   // `tdd` of the spec header, as written (not the effective TDD of the slice).
@@ -40,14 +48,6 @@ export function commandAutopilot(options) {
     ...summary,
     workItem: summary.workItem ? { ...summary.workItem, tdd } : null,
     proposedAdrs: directory ? proposedAdrNames(directory) : [],
-  }
-  if (after !== undefined) {
-    try {
-      assertReadableFingerprint(after)
-    } catch (error) {
-      console.error(error.message)
-      process.exit(2)
-    }
   }
   console.log(JSON.stringify(autopilotDecision(facts, after), null, 2))
 }
