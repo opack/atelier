@@ -1,5 +1,7 @@
 import assert from 'node:assert/strict'
 import { describe, it } from 'node:test'
+import { readFileSync } from 'node:fs'
+import { fileURLToPath } from 'node:url'
 import { git, makeRepository, temporaryDirectory, writeWorkItem } from './helpers.mjs'
 import { commitAll, run } from './helpers-overview.mjs'
 
@@ -171,5 +173,70 @@ describe('atelier list --problems: plan of an EPIC read in the reference branch'
       }
     })
     assert.deepEqual(epicPlansOf(directory), [])
+  })
+})
+
+describe('atelier list --problems: integration branch of an EPIC judged as for its children', () => {
+  it('option de branche d’intégration jugée comme la base de ses enfants (arbre courant), pas sur la version montrée [FEAT-89 AC-19]', () => {
+    // EPIC-10 on main: no integration branch, its plan cites FEAT-11 and FEAT-13 (no inconsistency);
+    // on epic/EPIC-10-x (the version shown, which declares its branch): the option, and a plan citing
+    // the unknown FEAT-14 too. Its children are judged on the reference branch: so is its plan.
+    const directory = makeRepository('main')
+    writeEpic(directory, 'EPIC-10', 'FEAT-11, FEAT-13')
+    commitAll(directory)
+    onBranch(directory, 'feat/FEAT-11-x', 'main', () => writeChild(directory, 'FEAT-11', 'EPIC-10'))
+    onBranch(directory, 'feat/FEAT-13-x', 'main', () => writeChild(directory, 'FEAT-13', 'EPIC-10'))
+    onBranch(directory, 'epic/EPIC-10-x', 'main', () => writeEpic(directory, 'EPIC-10', 'FEAT-11, FEAT-13, FEAT-14', { integration_branch: 'yes' }))
+    addRemote(directory, 'origin')
+    git(directory, 'push', '-q', 'origin', 'main')
+    git(directory, 'fetch', '-q', 'origin')
+    git(directory, 'remote', 'set-head', 'origin', '--auto')
+    assert.deepEqual(ofEpic(epicPlansOf(directory), 'EPIC-10'), [])
+  })
+})
+
+// `list --problems --json` and `overview --json` (problems) of `directory`, checked to agree on the warnings.
+function problemsWarningsOf(directory) {
+  const list = run(directory, 'list', '--problems', '--json')
+  assert.equal(list.status, 0, list.output)
+  const overview = run(directory, 'overview', '--json')
+  assert.equal(overview.status, 0, overview.output)
+  const { warnings } = JSON.parse(list.stdout)
+  assert.deepEqual(JSON.parse(overview.stdout).problems.warnings, warnings, 'overview --json et list --problems --json diffèrent')
+  return warnings
+}
+
+const twoRemotes = (directory) => {
+  for (const name of ['alpha', 'beta']) {
+    addRemote(directory, name)
+    git(directory, 'push', '-q', name, 'main')
+    git(directory, 'fetch', '-q', name)
+  }
+}
+
+describe('atelier list --problems: plans not checked for want of a reference branch', () => {
+  it('branche de référence inconnue avec un EPIC à vérifier : avertissement no-reference-branch, en JSON et en texte, code 0 [FEAT-89 AC-1, AC-19]', () => {
+    const directory = referenceWorld(twoRemotes)
+    assert.deepEqual(problemsWarningsOf(directory), [{ code: 'no-reference-branch' }])
+    const result = run(directory, 'list', '--problems')
+    assert.equal(result.status, 0, result.output)
+    const line = result.output.split(/\r?\n/).find((text) => /branche de référence/i.test(text))
+    assert.match(line ?? '', /plans? d.EPIC/i, result.output)
+    assert.doesNotMatch(result.output, /no-reference-branch/, result.output)
+  })
+
+  it('branche de référence inconnue sans EPIC à vérifier, ou branche de référence connue : aucun avertissement [FEAT-89 AC-1, AC-19]', () => {
+    const withoutEpic = makeRepository('main')
+    writeChild(withoutEpic, 'FEAT-1', null)
+    commitAll(withoutEpic)
+    twoRemotes(withoutEpic)
+    assert.deepEqual(problemsWarningsOf(withoutEpic), [])
+    assert.deepEqual(problemsWarningsOf(referenceWorld(() => {})), [])
+  })
+
+  it('le code no-reference-branch est déclaré dans ProblemsWarning [FEAT-89 AC-1]', () => {
+    const text = readFileSync(fileURLToPath(new URL('../types/overview.d.ts', import.meta.url)), 'utf8')
+    const declaration = text.slice(text.search(/^export type ProblemsWarning\b/m)).split(/\n(?=export )/)[0]
+    assert.match(declaration, /'no-reference-branch'/)
   })
 })

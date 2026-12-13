@@ -277,3 +277,20 @@ describe('text of a work item cited twice', () => {
     }
   })
 })
+
+describe('text of a work item cited by several lots', () => {
+  it('chantier inconnu ou d’un autre parent cité par deux lots : « les lots 1, 3 » [FEAT-89 AC-17]', () => {
+    const unknown = formatEpicPlanProblem({ epic: 'EPIC-7', code: 'unknown-work-item', workItem: 'FEAT-3', orders: [1, 3] })
+    const other = formatEpicPlanProblem({ epic: 'EPIC-7', code: 'other-parent', workItem: 'FEAT-2', orders: [1, 3, 3], parents: ['EPIC-8'] })
+    for (const text of [unknown, other]) {
+      assert.ok(text.includes('les lots 1, 3'), text)
+      assert.doesNotMatch(text, /\ble lots\b|3, 3/, text)
+    }
+  })
+
+  it('cité trois fois dans un même lot : le nombre réel de citations [FEAT-89 AC-17]', () => {
+    const text = formatEpicPlanProblem({ epic: 'EPIC-7', code: 'cited-twice', workItem: 'FEAT-1', orders: [2, 2, 2] })
+    assert.ok(text.includes('FEAT-1 cité 3 fois dans le lot 2'), text)
+    assert.doesNotMatch(text, /deux fois|2, 2/, text)
+  })
+})
