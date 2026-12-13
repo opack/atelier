@@ -2,10 +2,10 @@
 // --problems`, family `epicPlans`). Pure functions: no access to the disk, git or the environment.
 
 import { specStatus } from './common.mjs'
-import { workItemNumber } from './identifiers.mjs'
+import { compareWorkItemIds } from './identifiers.mjs'
 import { declaredName, shownVersions } from './list-versions.mjs'
-import { hasIntegrationBranch, integrationBranchName, isEpicHeader } from './integration.mjs'
-import { CLOSED_STATUSES, headerOf, parentsOf, parseRelations } from './relations.mjs'
+import { hasIntegrationBranchHere, integrationBranchName, isEpicHeader } from './integration.mjs'
+import { CLOSED_STATUSES, parentsOf, parseRelations } from './relations.mjs'
 
 // Facts of the version of the work item `id` in the tree of `ref` (a branch of the index, or
 // `currentBranch` for its committed version), or null.
@@ -34,9 +34,7 @@ const UNCHECKED_PLAN_KINDS = ['no-section', 'no-table', 'no-column']
 const isOpenEpic = (data) => isEpicHeader(data) && !CLOSED_STATUSES.includes(specStatus({ data }))
 
 const byEpicThenWorkItem = (a, b) =>
-  workItemNumber(a.epic) - workItemNumber(b.epic) || a.epic.localeCompare(b.epic)
-  || workItemNumber(a.workItem ?? '') - workItemNumber(b.workItem ?? '') || (a.workItem ?? '').localeCompare(b.workItem ?? '')
-  || a.code.localeCompare(b.code)
+  compareWorkItemIds(a.epic, b.epic) || compareWorkItemIds(a.workItem ?? '', b.workItem ?? '') || a.code.localeCompare(b.code)
 
 // Inconsistencies between the plan of each EPIC not closed (shown version) and its children, as
 // entries { epic, code, ... } sorted by EPIC, work item (number, then identifier), then code:
@@ -119,7 +117,7 @@ export function epicPlanRefs(index, { currentBranch, companion, referenceBranch,
 // id to the name of the integration branch. Empty in a companion.
 function integrationEpics(index, currentBranch, companion) {
   return new Map(shownVersions(index, currentBranch)
-    .filter(({ id }) => !companion && hasIntegrationBranch(headerOf(index.get(id))))
+    .filter(({ id }) => !companion && hasIntegrationBranchHere(index, id))
     .map(({ id }) => [id, integrationBranchName(index.get(id)?.directory)]))
 }
 

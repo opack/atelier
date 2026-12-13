@@ -151,7 +151,7 @@ export type BypassProblem =
     }
   | { worktree: string; code: 'unreadable' }
 
-export type ProblemsWarning = { code: 'invalid-stale-days'; value: unknown } | { code: 'no-reference-branch' }
+export type ProblemsWarning = { code: 'invalid-stale-days'; value: unknown } | { code: 'no-reference-branch' } | { code: 'worktree-other-volume' }
 
 // `locations`: the trees where the duplicate occurs (null: the current tree, else a branch).
 export type DuplicateProblem =

@@ -2,9 +2,9 @@
 // bypasses of the worktrees and the threshold of the configuration.
 
 import { existsSync, readFileSync } from 'node:fs'
-import { relative, sep } from 'node:path'
+import path from 'node:path'
 import { atelierRootOf, parseWorktrees } from '../common.mjs'
-import { staleDaysOf } from '../problems.mjs'
+import { modelWorktrees, staleDaysOf } from '../problems.mjs'
 import { gitOutput } from './common.mjs'
 import { readBranchRefs } from './relations.mjs'
 import { defaultBranchAmong, defaultBranchCandidates } from '../remote.mjs'
@@ -13,7 +13,8 @@ import { integrationResolver } from './ready.mjs'
 import { bypassPath } from './write-guard.mjs'
 import { canonicalPath } from './companion-roots.mjs'
 
-// { refs, worktrees, worktreeRoot, referenceBranch, staleDays, warnings } for problemsSection. `branchRefs` are the
+// { refs, worktrees, worktreeRoot, integrationRefOf, referenceBranch, staleDays, warnings } for problemsSection
+// (`warnings`: those of staleDaysOf and `worktree-other-volume`). `branchRefs` are the
 // refs already read with the index (those of the atelier root); in a companion the branches and the
 // worktrees live in the project repository, which is read here. `worktreeRoot` is the absolute
 // directory the paths of the worktrees are relative to: the main worktree of the project, or the
@@ -23,14 +24,16 @@ import { canonicalPath } from './companion-roots.mjs'
 // (`branchRefs`, `symrefs`) unless the caller has it: the only git call is the list of the remotes.
 export function problemsInputs(projectRoot, config, branchRefs, symrefs, { branch, refs: refNames, referenceBranch = undefined, integrationOf = null }) {
   const companion = config.mode === 'companion'
-  const { worktrees, worktreeRoot } = readWorktrees(projectRoot, companion ? atelierRootOf(projectRoot, config) : null)
+  const { worktrees, worktreeRoot, warnings: worktreeWarnings } = readWorktrees(projectRoot, companion ? atelierRootOf(projectRoot, config) : null)
+  const stale = staleDaysOf(config)
   return {
     refs: companion ? readBranchRefs(projectRoot) : branchRefs,
     worktrees,
     worktreeRoot,
     integrationRefOf: integrationOf ?? integrationResolver(projectRoot, new Set(refNames), branch, () => remotesOf(projectRoot)),
     referenceBranch: companion ? null : referenceBranch === undefined ? referenceFromRefs(projectRoot, branchRefs, symrefs) : referenceBranch,
-    ...staleDaysOf(config),
+    staleDays: stale.staleDays,
+    warnings: [...stale.warnings, ...worktreeWarnings],
   }
 }
 
@@ -56,15 +59,11 @@ function readBypassText(file) {
 function readWorktrees(projectRoot, root) {
   const listed = parseWorktrees(gitOutput(projectRoot, ['worktree', 'list', '--porcelain', '-z']) ?? '')
   const worktreeRoot = canonicalPath(root ?? listed[0]?.path ?? projectRoot)
-  const worktrees = listed
+  const present = listed
     .filter((worktree) => !worktree.prunable && existsSync(worktree.path))
-    .map(({ path, branch }) => {
-      const file = bypassPath(path)
-      return {
-        path: relative(worktreeRoot, canonicalPath(path)).split(sep).join('/') || '.',
-        branch,
-        bypassText: existsSync(file) ? readBypassText(file) : null,
-      }
+    .map(({ path: directory, branch }) => {
+      const file = bypassPath(directory)
+      return { path: canonicalPath(directory), branch, bypassText: existsSync(file) ? readBypassText(file) : null }
     })
-  return { worktrees, worktreeRoot }
+  return { ...modelWorktrees(present, worktreeRoot, path), worktreeRoot }
 }

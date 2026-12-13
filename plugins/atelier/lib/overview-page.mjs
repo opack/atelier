@@ -66,7 +66,9 @@ export const TEXTS = {
     'base-fallback': (warning) => `Attention : base de ${warning.id} prise sur la branche de référence : ${(textOf(TEXTS.fallbackReasons, warning.reason) ?? (() => warning.reason))(warning.parent)}.`,
     'invalid-wip-limit': (warning) => `Attention : wipLimit ${json(warning.value)} ignoré : un entier strictement positif est attendu.`,
     'invalid-epic-priority': (warning) => `Attention : epicPriority ${json(warning.value)} ignoré : une liste d’identifiants d’EPIC est attendue.`,
+    // These entries cover the contract (FEAT-87 AC-5: one text per code of the *Warning types); the page shows the warnings of `problems` by problemsWarningMessage.
     'invalid-stale-days': PROBLEMS_WARNING_TEXTS['invalid-stale-days'],
+    'worktree-other-volume': PROBLEMS_WARNING_TEXTS['worktree-other-volume'],
     'unknown-epic': (warning) => `Attention : epicPriority : ${warning.id} est inconnu ou n’est pas un EPIC, ignoré.`,
   },
   relations: { parent: 'a pour parent', 'depends-on': 'dépend de', origin: 'a pour origine', replaces: 'remplace' },

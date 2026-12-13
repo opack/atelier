@@ -3,6 +3,7 @@
 // Pure functions: no access to the disk, git or the environment.
 
 import { WORK_ITEM_TYPES, normalize, specStatus } from './common.mjs'
+import { compareWorkItemIds } from './identifiers.mjs'
 import { needsPlan } from './next-step.mjs'
 import { CLOSED_STATUSES, parseRelations } from './relations.mjs'
 import { sliceLabel, sliceState, WORK_ITEM_SLICE } from './slices.mjs'
@@ -196,10 +197,8 @@ function matches(entry, { words, statuses, types, parent }, openOnly) {
   return words.every((word) => haystack.includes(normalize(word)))
 }
 
-const number = (id) => Number(id.split('-')[1])
-
 // Comparator of entries { id }: by number, then by identifier.
-export const byNumber = (a, b) => number(a.id) - number(b.id) || a.id.localeCompare(b.id)
+export const byNumber = (a, b) => compareWorkItemIds(a.id, b.id)
 
 function compare(sort) {
   const rank = (entry) => (sort === 'status' ? LIST_STATUSES.indexOf(entry.status) : WORK_ITEM_TYPES.indexOf(entry.type))

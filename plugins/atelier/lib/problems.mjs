@@ -2,11 +2,11 @@
 // access to the disk, git or the environment.
 
 import { parseWorktrees, specStatus } from './common.mjs'
-import { workItemNumber } from './identifiers.mjs'
+import { compareWorkItemIds, workItemNumber } from './identifiers.mjs'
 import { carriesCurrentBranch, carryingBranches, declaredName, shownVersions } from './list-versions.mjs'
 import { byNumber } from './list.mjs'
 import { isStale } from './overview-script.mjs'
-import { hasIntegrationBranch, isEpicHeader } from './integration.mjs'
+import { hasIntegrationBranchHere, isEpicHeader } from './integration.mjs'
 import { EPIC_PLAN_TEXTS, epicChildProblems, epicPlanRefs, formatEpicPlanProblem, plansSkippedForWantOfReference } from './problems-epic-plans.mjs'
 import { CLOSED_STATUSES, parentsOf, parseRelations } from './relations.mjs'
 
@@ -53,7 +53,9 @@ export function staleDaysOf(config) {
 //   remote ref of its branch; stale when more than `staleDays` days older than `generatedAt`;
 // - { id, code: 'branch-not-found' }: no ref for its branch, or an empty `branch:`.
 // An EPIC is judged on its started direct children that are not EPICs (and on its own branch when
-// it has an integration branch); without any date, it is not reported.
+// it has an integration branch, judged on the header of the current tree, otherwise of the first
+// branch, as integrationEpics does; the date is that of the branch declared by the version shown);
+// without any date, it is not reported.
 // `refs`: the refs of the repository holding the branches, the current branch included:
 // [{ branch (short name), local, date (unix time of the last commit) }].
 export function staleProblems(index, { currentBranch, refs, staleDays, generatedAt }) {
@@ -77,7 +79,7 @@ export function staleProblems(index, { currentBranch, refs, staleDays, generated
     const childDates = started
       .filter((child) => !isEpicHeader(child.data) && parentsOf(index, child.id, parseRelations(child.data).parent).includes(id))
       .map((child) => dateOf(child.data.branch))
-    if (hasIntegrationBranch(data)) {
+    if (hasIntegrationBranchHere(index, id)) {
       childDates.push(dateOf(data.branch))
     }
     const known = childDates.filter((date) => date !== null)
@@ -103,7 +105,15 @@ export function duplicateProblems(index, { currentBranch, companion }) {
     ...sameTreeDuplicates(index),
     ...numberDuplicates(index),
     ...(companion ? [] : branchDuplicates(index, currentBranch)),
-  ].sort((a, b) => (a.number ?? workItemNumber(a.id)) - (b.number ?? workItemNumber(b.id)) || (a.id ?? '').localeCompare(b.id ?? ''))
+  ].sort(compareDuplicates)
+}
+
+// By number then identifier; a `number` duplicate has no identifier and sorts on its number.
+function compareDuplicates(a, b) {
+  if (a.id !== undefined && b.id !== undefined) {
+    return compareWorkItemIds(a.id, b.id)
+  }
+  return (a.number ?? workItemNumber(a.id)) - (b.number ?? workItemNumber(b.id)) || (a.id ?? '').localeCompare(b.id ?? '')
 }
 
 // The directories of an entry per tree: [location, directories] (null: current tree).
@@ -195,12 +205,31 @@ export function bypassProblems(index, { currentBranch, refs, worktrees }) {
     }
     const { branch, reason, at } = bypass
     const named = shown.filter((version) => version.data.branch === branch)
-    const workItems = named.map((version) => version.id).sort((a, b) => workItemNumber(a) - workItemNumber(b) || a.localeCompare(b))
+    const workItems = named.map((version) => version.id).sort(compareWorkItemIds)
     const closed = named.length > 0 && named.every((version) => CLOSED_STATUSES.includes(specStatus({ data: version.data })))
     const forgotten = !branches.has(branch) ? 'branch-not-found' : closed ? 'work-item-closed' : null
     problems.push({ worktree: path, branch, reason, at, checkedOut, workItems, forgotten })
   }
   return problems
+}
+
+// The worktrees of the model: each `{ path (absolute), branch, bypassText }` of `listed` with its
+// path relative to `root`, `/` separated (`.` for the root itself). A worktree no relative path
+// reaches (another volume under Windows: `relative` gives an absolute path) is left out, the model
+// never carrying an absolute path (ADR 0024), and a single `worktree-other-volume` warning (without
+// path) says so. `pathApi` is the `node:path` API of the platform.
+export function modelWorktrees(listed, root, pathApi) {
+  const worktrees = []
+  let skipped = false
+  for (const { path, branch, bypassText } of listed) {
+    const relative = pathApi.relative(root, path)
+    if (pathApi.isAbsolute(relative)) {
+      skipped = true
+      continue
+    }
+    worktrees.push({ path: relative.split(pathApi.sep).join('/') || '.', branch, bypassText })
+  }
+  return { worktrees, warnings: skipped ? [{ code: 'worktree-other-volume' }] : [] }
 }
 
 // The content of a `bypass.json`: { branch, reason, at }, or null when it is not a JSON object
@@ -263,6 +292,7 @@ function formatStale(problem) {
 // written (the overview page takes them from here).
 export const PROBLEMS_WARNING_TEXTS = {
   'invalid-stale-days': (warning) => `Attention : staleDays ${JSON.stringify(warning.value)} ignoré : un entier strictement positif est attendu.`,
+  'worktree-other-volume': () => 'Attention : un worktree sur un autre volume que la racine du dépôt des documents n’est pas examiné : son débrayage n’est pas signalé.',
   'no-reference-branch': () => 'Attention : branche de référence introuvable : les plans d’EPIC qui s’y lisent ne sont pas vérifiés.',
 }
 

@@ -24,6 +24,17 @@ export function workItemNumber(id) {
   return match ? Number(match[1]) : null
 }
 
+// Comparator of work item identifiers: by number, then by identifier; an identifier without a
+// number comes after the others (and those are ordered by identifier).
+export function compareWorkItemIds(a, b) {
+  const numberA = workItemNumber(a)
+  const numberB = workItemNumber(b)
+  if (numberA === null || numberB === null) {
+    return (numberA === null) - (numberB === null) || a.localeCompare(b)
+  }
+  return numberA - numberB || a.localeCompare(b)
+}
+
 // The counter is shared by all types: the next number follows the highest one ever used,
 // whatever its prefix (including legacy prefixes such as FEA or BUG found in commit messages).
 export function highestWorkItemNumber(names) {
