@@ -300,4 +300,18 @@ describe('atelier companion setup with a companion inside the project', () => {
     assert.equal(gitStatus(worktree), '')
     assert.equal(statusOf(worktree, configDir).copyConfigured, true)
   })
+
+  it('n’exclut pas des réglages locaux versionnés et ne les annonce pas exclus de git, pour un compagnon de l’arbre [FEAT-111 AC-7]', () => {
+    for (const place of PLACES) {
+      const { configDir, project } = clientWithCompanionInside({ relativePath: place })
+      writeLocalSettings(project, { permissions: { allow: ['Bash(npm test)'] } })
+      git(project, 'add', '.claude/settings.local.json')
+      commit(project, 'chore: réglages partagés')
+      const run = setup(project, configDir)
+      assert.equal(run.status, 0, `${place} : ${run.output}`)
+      assert.equal(exclusionLines(project, '.claude/settings.local.json').length, 0, place)
+      assert.doesNotMatch(readOrNull(excludeFileOf(project)) ?? '', /settings\.local\.json/, place)
+      assert.doesNotMatch(run.output, /settings\.local\.json/, place)
+    }
+  })
 })
