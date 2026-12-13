@@ -257,3 +257,9 @@ Une entrée écrite par l'IA sans accord de l'utilisateur, à tout niveau de sup
 - Contexte : implémentation de la tranche 6 (site, AC-12) ; le plan ne fixe pas la place de la page.
 - Écarté : une page dans `site/cycle/`, parce que l'autopilot est une manière de mener le cycle, pas une de ses étapes.
 - Conséquence : `site/agent/autopilot.md`, après « Les sous-agents ». Pour les arrêts sans commande, la page dit quoi faire : `spike-without-tdd`, l'étape à la main ; `epic`, un chantier enfant. Après `/clear`, la page dit qu'une étape en cours est relancée par un sous-agent neuf, déduit de la mémoire de l'autopilot (§2 de la spec) sans être écrit tel quel dans la skill. Les options `step_runner_*` et `test_writer_*` étaient déjà dans `configuration.md` : seul un paragraphe de résolution est ajouté.
+
+## 2026-12-13 : RD22, imbrication des sous-agents éprouvée en local par l'autopilot lui-même
+- Contexte : revue 1 de la tranche 6 ; l'essai local décidé pour RD22 n'était pas consigné, et `site/reference/limites.md` annonçait l'imbrication comme non éprouvée.
+- Constaté : session locale sous Windows, Claude Code 2.1.346, `CLAUDE_CODE_MAX_SUBAGENT_SPAWN_DEPTH` non défini (3 par défaut), plugin de la branche (skills chargées depuis `plugins/atelier` du dépôt ; `/atelier:autopilot` n'existe que sur la branche). `/atelier:autopilot` a lancé `step-runner`, qui a invoqué les skills `review` puis `build` et lancé lui-même `reviewer` et `implementer` par l'outil `Agent` (deuxième niveau) ; repris par son identifiant (`SendMessage`) avec la réponse de l'utilisateur, il a poursuivi l'étape avec son historique.
+- Écarté : un essai manuel séparé, qui n'éprouverait rien de plus ; `/atelier:amend`, l'essai ayant réussi.
+- Conséquence : la limite du site dit l'imbrication et la reprise éprouvées en 2.1.346 ; RD22 corrigé, AC-12 complet.

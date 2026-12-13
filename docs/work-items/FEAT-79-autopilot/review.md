@@ -212,7 +212,7 @@ Informations : remarques du relecteur sans rien à trancher, sans identifiant ; 
 ### À discuter
 | Point | Fichier | Traitement |
 |---|---|---|
-| RD22 (repris). Imbrication des sous-agents non éprouvée, poursuite décidée par Claude | docs/work-items/FEAT-79-autopilot/decisions.md:251, site/reference/limites.md:74 | |
+| RD22 (repris). Imbrication des sous-agents non éprouvée, poursuite décidée par Claude | docs/work-items/FEAT-79-autopilot/decisions.md:251, site/reference/limites.md:74 | corrigé (25bd5cb) : essai local consigné dans `decisions.md` (imbrication à deux niveaux et reprise par identifiant éprouvées par cette revue même), limite du site corrigée (option A de l'utilisateur, 2026-12-13) |
 | RD26. Liste des arrêts hors CLI présentée comme complète, sans l'`Arrêt :` de `step-runner` | site/agent/autopilot.md:73 | corrigé (07e1777) |
 | RD27. Décisions « rendues à » `test-writer`, sens inversé | site/cycle/tests.md:35 | corrigé (07e1777) |
 | RD28. « et rien d'autre » de la ligne `minimal` contredit le paragraphe suivant | site/agent/autopilot.md:18 | corrigé (07e1777) |
