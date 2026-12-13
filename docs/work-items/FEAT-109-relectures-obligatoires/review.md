@@ -309,10 +309,29 @@ Idées du relecteur (sans traitement) : `git rev-list --ignore-missing HEAD ^<re
 ### À discuter
 | Point | Fichier | Traitement |
 |---|---|---|
-| RD20. La prochaine étape exige la trace d'overfit-checker selon `phase === 'implementing'`, `set-reviewed` selon `effectiveTdd` : deux définitions d'une même règle | plugins/atelier/lib/next-step.mjs:136 | corrigé (d9038ec) : `effectiveTdd(workItem) === 'yes'`, comme `commandSetReviewed` ; condition `phase === 'implementing'` de la ligne 158 gardée (redondante, sans effet) |
+| RD20. La prochaine étape exige la trace d'overfit-checker selon `phase === 'implementing'`, `set-reviewed` selon `effectiveTdd` : deux définitions d'une même règle | plugins/atelier/lib/next-step.mjs:136 | corrigé (d9038ec) : `effectiveTdd(workItem) === 'yes'`, comme `commandSetReviewed` ; condition `phase === 'implementing'` de la ligne 159 gardée (elle limite l'indice overfit-checker avant commit à la phase d'implémentation) |
 | RD21. Le cas « relecture déjà faite » (`spec_reviewed_at`, `tests_reviewed_at` renseignés : libellé sans spec-critic ni test-reviewer) n'est couvert par aucun test | plugins/atelier/test/next-step-review-traces.test.mjs:25 | reporté (tranche 10) : test ajouté dans la tranche « TDD : non », sans rouvrir les tests figés pour 8 lignes (accord Didier) |
 | RD22. Imports en double (`../lib/review-traces.mjs`, `./helpers.mjs`) dans un test figé | plugins/atelier/test/review-traces.test.mjs:5 | reporté (tranche 10) : nettoyé avec RD13 (accord Didier) |
 
 - Bilan de la revue : aucun bloquant ; AC-18 couvert dans ses quatre cas (sign, write-tests, build, review), OD3 et OD11 réglés, aucun test modifié depuis le gel 418fe89 ; RD13, RD21 et RD22 reportés à la tranche 10.
 
 Informations du relecteur (sans traitement) : les libellés « faire vérifier par overfit-checker (/atelier:build) » supposent que la skill `build` sache lancer overfit-checker seul quand le code est commité (à vérifier en tranche 10) ; `hasTrace` rend `false` pour un relecteur inconnu ; `review-measures` absente de la CLI de la branche (agent reviewer de main).
+
+## Revue 2 : tranche 9 : 2026-12-13
+- Commit revu : b13f616
+- Base : 91116ec (slice_base)
+- Corrections depuis la revue 1 : d9038ec
+
+### Bloquant
+| Point | Fichier | Traitement |
+|---|---|---|
+| Aucun | | |
+
+### À discuter
+| Point | Fichier | Traitement |
+|---|---|---|
+| Aucun | | |
+
+- Bilan de la revue : RD20 vérifié (une seule règle, celle de `commandSetReviewed`, aucune régression, 1647 tests verts, aucun test modifié depuis le gel) ; RD13, RD21 et RD22 restent reportés à la tranche 10.
+
+Informations du relecteur (sans traitement) : le cas « phase `implementing` avec TDD effectif `no` » corrigé par RD20 n'est couvert par aucun test, mais il est inatteignable par les commandes (`set-tdd` refusé après le gel).
