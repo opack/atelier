@@ -186,3 +186,37 @@ Informations : remarques du relecteur sans rien à trancher, sans identifiant ; 
   - `!(nested && !existsSync(settingsPath))` se lirait mieux `(!nested || existsSync(settingsPath))` (lisibilité seule).
   - `skills/init/SKILL.md:129`, `site/projet/compagnon.md:59`, `site/reference/commandes.md:80` décrivent l'exclusion des réglages locaux sans ce cas : à reprendre en tranche 7 (AC-10).
 - Bilan de la revue : aucun point ; tranche prête à valider.
+
+## Revue 1 : tranche 5 : 2026-12-13
+- Commit revu : 74a6fb9
+- Base : 68a16ef (slice_base) ; fusion de main 3de7a6c sans résolution de conflit (remerge-diff vide)
+
+### Bloquant
+| Point | Fichier | Traitement |
+|---|---|---|
+| Aucun | | |
+
+### À discuter
+| Point | Fichier | Traitement |
+|---|---|---|
+| RD9. L'ordre de `prepare` (juger, poser, rejuger, créer le dossier) contredit le §2 de la spec (« créer le dossier, juger, poser, rejuger ») | `spec.md:45`, `lib/cli/companion-prepare.mjs:110-135` | en attente du choix de Didier (reco A : amender le §2) |
+| RD10. `create` ne juge que l'exclusion, pas les autres emplacements interdits (ex. `<projet>/.atelier` lui-même) ni la copie principale | `lib/cli/companion-create.mjs:31-48` | en attente du choix de Didier (reco A : `placementOf` contre la copie principale, tests nouveaux) |
+| RD11. Sujet du commit initial de `create` (« chore: initialise le compagnon atelier ») différent de celui de la skill init (`chore(atelier): install atelier`) | `lib/cli/companion-create.mjs:15` | en attente du choix de Didier (reco A : reprendre le sujet de la skill) |
+| RD12. Tests de la tranche rangés par point de contrôle (describe OD15-OD19), imports en double, scénario `[x]` doublé | `test/companion-prepare.test.mjs`, `test/companion-create.test.mjs` | en attente du choix de Didier (reco A : ranger à la réouverture des tests de la tranche 6) |
+| RD13. Nettoyage de `create` sans `maxRetries` (verrous Windows), contre le risque noté au plan | `lib/cli/companion-create.mjs:28` | corrigé (01feba2) |
+| RD14. `skeletonFolders` prend une clé à `null` pour absente, alors que `resolveConfig` garde `null` | `lib/companion.mjs:278` | corrigé (01feba2) ; test à ajouter à la prochaine réouverture des tests |
+| RD15. Emplacement par défaut `.atelier/companion` écrit en dur à deux endroits | `lib/cli/companion-prepare.mjs:96`, `lib/cli/companion-place.mjs:156` | corrigé (01feba2) : `defaultCompanionPlace` dans `lib/companion-place.mjs` |
+| RD16. Le message d'échec annonce le retrait d'une ligne d'exclusion qui n'avait pas été posée (ligne déjà présente) | `lib/cli/companion-prepare.mjs:78, 133` | corrigé (01feba2) : `layExclusion` rend `laid` |
+
+- Informations :
+  - Un emplacement de l'arbre avec `[`, `*`, `?` ou `\` est refusé même si `info/exclude` le couvre déjà : refus plus large que nécessaire, rare.
+  - `create` passe à `git add` des chemins sans le préfixe `./` d'OD2 : un `workItemsDir` commençant par `:` serait lu comme pathspec magique (échec bruyant, dossier vidé).
+  - `create` accepte l'emplacement quand `rev-parse --show-toplevel` échoue, au lieu du refus d'OD3 ; sans effet réel (`git init` échouerait ensuite).
+  - `prepare` ne dit pas s'il a posé une ligne dans `info/exclude` : la skill ne pourra pas le relayer en tranche 7.
+  - `ignoresCase` importé de `companion-place.mjs` dans `create` et de `companion-roots.mjs` dans `prepare`.
+  - `create` lance deux fois `rev-parse --show-toplevel` (négligeable).
+  - Deux `runGit` aux contrats différents (`companion-create.mjs`, `commit-docs.mjs`) : à unifier en tranche 6, comme prévu dans decisions.md.
+  - `CLAUDE.md` (ADR 0033) cite les commandes qui lisent l'entrée standard : `companion create` en fait désormais partie.
+  - `site/reference/commandes.md` ne décrit pas encore `prepare` ni `create` : tranche 7 (AC-11).
+  - L'ADR 0039 est à accepter par `/atelier:adr` avant la clôture.
+  - Commits hors convention : 546be28, ea28d52, 76e429c, d8d6b71, couverts par l'exception RD2.
