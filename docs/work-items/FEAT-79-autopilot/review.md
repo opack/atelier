@@ -212,7 +212,7 @@ Informations : remarques du relecteur sans rien à trancher, sans identifiant ; 
 ### À discuter
 | Point | Fichier | Traitement |
 |---|---|---|
-| RD22 (repris). Imbrication des sous-agents non éprouvée, poursuite décidée par Claude | docs/work-items/FEAT-79-autopilot/decisions.md:251, site/reference/limites.md:74 | corrigé (25bd5cb) : essai local consigné dans `decisions.md` (imbrication à deux niveaux et reprise par identifiant éprouvées par cette revue même), limite du site corrigée (option A de l'utilisateur, 2026-12-13) |
+| RD22 (repris). Imbrication des sous-agents non éprouvée, poursuite décidée par Claude | docs/work-items/FEAT-79-autopilot/decisions.md:251, site/reference/limites.md:74 | corrigé (25bd5cb, 07349c0) : essai local consigné dans `decisions.md` (imbrication à deux niveaux et reprise par identifiant éprouvées par cette revue même), limite du site corrigée (option A de l'utilisateur, 2026-12-13) |
 | RD26. Liste des arrêts hors CLI présentée comme complète, sans l'`Arrêt :` de `step-runner` | site/agent/autopilot.md:73 | corrigé (07e1777) |
 | RD27. Décisions « rendues à » `test-writer`, sens inversé | site/cycle/tests.md:35 | corrigé (07e1777) |
 | RD28. « et rien d'autre » de la ligne `minimal` contredit le paragraphe suivant | site/agent/autopilot.md:18 | corrigé (07e1777) |
@@ -224,3 +224,28 @@ Informations : remarques du relecteur sans rien à trancher, sans identifiant ; 
   - La description de `step-runner` dans `commandes.md:86` n'ajoute pas `autopilot` aux skills interdites, contrairement à l'agent.
   - Limite de contexte écrite deux fois (`agent/autopilot.md`, `reference/limites.md`), réglage par les seules options deux fois (`modes.md`, `configuration.md`) : textes à garder synchrones.
   - L'interruption pendant une étape n'est pas documentée ; la pause ne se décrit qu'en réponse à une sollicitation, comme le dit la spec.
+- Bilan de la revue : aucun bloquant ; trois corrections directes faites ; une décision tranchée par l'utilisateur (RD22, option A).
+
+## Revue 2 : tranche 6 : 2026-12-13
+- Commit revu : 07349c0
+- Base : 76395b6
+- Corrections depuis la revue 1 : 07e1777, 25bd5cb, 07349c0
+
+### Bloquant
+| Point | Fichier | Traitement |
+|---|---|---|
+| Aucun | | |
+
+### À discuter
+| Point | Fichier | Traitement |
+|---|---|---|
+| RD29. Arrêts hors CLI de nouveau présentés comme une liste complète (« Les autres arrêts ») | site/agent/autopilot.md:73 | corrigé (1f7f8a8) : « D'autres arrêts » |
+| RD30. Traitement de RD22 qui cite un seul commit pour la consignation | docs/work-items/FEAT-79-autopilot/review.md:215 | corrigé : cellule de RD22 portée à « corrigé (25bd5cb, 07349c0) », commitée avec cette revue |
+
+- Informations :
+  - RD22, RD26, RD27 et RD28 vérifiés, conformes à `skills/autopilot/SKILL.md`, `agents/step-runner.md` et `agents/test-writer.md` ; plus aucune mention « non éprouvée » sur le site.
+  - L'entrée RD22 de `decisions.md` emploie `- Constaté :`, hors gabarit, comme l'entrée du préalable ; aucun code ne le lit.
+  - L'entrée ne dit pas comment la session a chargé le plugin de la branche (ADR 0008) ; sans conséquence, la branche ne touche ni hooks ni garde.
+  - La spec (l.28) dit que le chantier ne peut pas s'éprouver lui-même (ADR 0008) : l'essai éprouve les capacités de Claude Code, pas AC-5 ou AC-6 d'EPIC-68 ; le bilan peut le préciser.
+  - Consignation de la revue 1 conforme ; commits conformes hors l'exception RD4.
+- Bilan de la revue : aucun bloquant ; deux corrections de forme faites.
