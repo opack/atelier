@@ -223,12 +223,12 @@ Une entrée écrite par l'IA sans accord de l'utilisateur, à tout niveau de sup
 - Écarté : amender la spec (la capacité existe dans Claude Code, seul cet environnement la coupe) ; un repli sans imbrication (ADR 0011).
 - Conséquence : `step-runner` déclare `Skill` et `Agent` dans `tools` (test d'AC-8) ; le site (tranche 6, limites) documente l'exigence `CLAUDE_CODE_MAX_SUBAGENT_SPAWN_DEPTH` ≥ 2 (défaut 3) en plus de la version minimale, et le fait que les sessions cloud de ce type la coupent ; l'imbrication à deux niveaux reste à éprouver en local au lot 4.
 
-## 2026-12-13 : `step-runner` se règle seulement par ses options, `/atelier:autopilot` n'accepte que `stop`
+## 2026-12-13 (Claude) : `step-runner` se règle seulement par ses options, `/atelier:autopilot` n'accepte que `stop`
 - Contexte : tranche 5, implementer ; le test d'AC-7 exige l'appel d'`agent-settings step-runner` sans `--args`.
 - Écarté : un argument `[modèle] [effort]` à `/atelier:autopilot`, sans objet sans `--args`.
 - Conséquence : tout autre argument est refusé, avec `stop` et `/plugin configure atelier` cités. L'interdiction de `sign`, `close`, `adr`, `amend` et `autopilot` est écrite dans l'agent et dans la skill, pour que chaque texte tienne seul.
 
-## 2026-12-13 : OD13, OD14, OD15 corrigés (corrections directes, overfit-checker, tranche 5)
+## 2026-12-13 (Claude) : OD13, OD14, OD15 corrigés (corrections directes, overfit-checker, tranche 5)
 - OD13 : un sous-agent qui ne peut pas être repris ne relance pas le même brief ; l'autopilot oublie l'empreinte et relit `atelier autopilot --json` (AC-7, sans exception).
 - OD14 : l'autopilot relaie options, recommandation et conséquences telles que le sous-agent les a rendues, sans recommandation à lui (ADR 0046).
 - OD15 : une réponse qui demande `sign`, `close` ou `adr` arrête l'autopilot sans reprendre le sous-agent, comme l'amendement.
