@@ -52,7 +52,7 @@ Si la commande sort en erreur de code 2 parce que l'empreinte est illisible, oub
 
 ## 3. Compte rendu du sous-agent
 
-Le compte rendu commence par `Sollicitation :`, `Étape terminée :` ou `Arrêt :`. Conserve-le tel quel pour l'historique, et présente-le brièvement à l'utilisateur.
+Le compte rendu commence par `Sollicitation :`, `Étape terminée :` ou `Arrêt :`. Conserve-le tel quel pour l'historique, et présente-le brièvement à l'utilisateur, sauf une sollicitation, posée en entier (ci-dessous).
 
 - **`Étape terminée :`** l'étape est menée à son terme : l'empreinte retenue devient celle du prochain `--after` ; retourne à l'étape 2.
 - **`Sollicitation :`** garde l'identifiant du sous-agent. Pose la sollicitation à l'utilisateur telle que le sous-agent l'a rendue (options, recommandation, conséquence de chacune), jamais en simple « ok ». Puis :
@@ -61,7 +61,7 @@ Le compte rendu commence par `Sollicitation :`, `Étape terminée :` ou `Arrêt 
   - **autre commande** qui exige l'accord direct de l'utilisateur (`/atelier:sign`, `/atelier:close`, `/atelier:adr`) demandée dans la réponse : arrête-toi sans reprendre le sous-agent et indique la commande ;
   - sinon, reprends **le même sous-agent** (`SendMessage`, avec son identifiant) avec `Réponse de l'utilisateur : « <réponse mot pour mot> »`, sans rien y ajouter ni interpréter ; l'étape se termine selon ce choix, traite son nouveau compte rendu ici ;
   - si le sous-agent **ne peut pas être repris** (identifiant perdu, réponse donnée dans une autre session), oublie l'empreinte et retourne au début de l'étape 2 : `atelier autopilot --json` sans `--after` désigne la commande à lancer, par un `step-runner` neuf, d'après le disque (la question reviendra). Relis toujours `atelier autopilot --json` avant chaque étape, sans exception.
-- **`Arrêt :`** l'étape ne peut pas continuer. Si un amendement de la spec est demandé : arrête-toi et indique `/atelier:amend <quoi, pourquoi>` (l'amendement exige le « oui » direct de l'utilisateur), puis, en TDD si des critères ont bougé, `/atelier:write-tests <raison>`, puis `/atelier:autopilot`. Sinon, cite la raison et la commande que l'utilisateur lance, et arrête-toi : n'oublie pas l'empreinte et ne relance rien, le prochain lancement le fera.
+- **`Arrêt :`** l'étape ne peut pas continuer. Si un amendement de la spec est demandé : arrête-toi et indique `/atelier:amend <quoi, pourquoi>` (l'amendement exige le « oui » direct de l'utilisateur), puis, en TDD si des critères ont bougé, `/atelier:write-tests <raison>`, puis `/atelier:autopilot`. Sinon, cite la raison et la commande que l'utilisateur lance, et arrête-toi sans rien relancer : le prochain lancement le fera, sans empreinte.
 
 Une sollicitation n'est pas un arrêt : tu la poses et tu continues avec la réponse.
 
