@@ -136,3 +136,10 @@ Une décision qui dépasse le chantier (choix de lib, convention, architecture) 
 - Contexte : `git check-ignore -v` ne rend que la règle qui décide, et un `.gitignore` passe avant `info/exclude` : `prepare` pose alors une ligne, alors qu'AC-4 dit « aucune » quand le dossier est déjà ignoré par `info/exclude` ou l'exclusion globale.
 - Décision (Didier, option B du relecteur de tests) : tolérer cette ligne en double, sans danger, comme le prévoyait le plan.
 - Écarté : interroger chaque source pour ne rien poser (option A : un git de plus, plus de code, une réouverture des tests).
+
+## 2026-12-13 : tranche 5, décisions de la revue 1
+- Contexte : aucun bloquant ; RD13 à RD16 corrigés directement (supervision light) ; RD9 à RD12 soumis à Didier, qui a suivi les quatre recommandations (option A).
+- RD9 (Didier, option A) : le §2 de la spec est amendé pour décrire l'ordre du code (juger, poser, rejuger, puis créer le dossier : un échec ne laisse rien). Écarté : une entrée ici seulement (spec signée fausse) ; ne rien faire.
+- RD10 (Didier, option A) : `create` applique les refus d'emplacement de `prepare`, jugés par rapport à la copie principale, même lancé depuis un worktree lié ; tests ajoutés. Remplace la limite consignée pour OD20. Écarté : documenter que `create` suppose un emplacement préparé ; ne rien faire (un dépôt git resterait dans `.atelier`).
+- RD11 (Didier, option A) : le commit initial prend le sujet de la skill init, `chore(atelier): install atelier`, au lieu de celui d'OD21 (en français, différent de la skill). Écarté : aligner la skill en tranche 7 ; ne rien faire.
+- RD12 (Didier, option A) : les tests de la tranche 5 se rangent par comportement à la réouverture des tests de la tranche 6, comme RD5 et RD7 (ligne du plan). Écarté : rouvrir maintenant (un gel de plus) ; ne rien faire.

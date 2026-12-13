@@ -48,6 +48,7 @@ Chaque tranche déclare son TDD : une tranche qui n'a rien à tester (doc, site,
 - `findProjectRoot` après un `cd` dans le compagnon le prend pour un projet atelier : la skill passe par `git -C` et des chemins absolus.
 - Tranche 3 : ranger d'abord les tests des emplacements interdits par comportement (RD5 de la revue de la tranche 2, voir decisions.md).
 - Tranche 4 : ranger d'abord par domaine, à l'identique, les tests de `companion-tree-code.test.mjs` (RD7 de la revue de la tranche 3, voir decisions.md).
+- Tranche 6 : ranger d'abord, à l'identique, les tests de `companion-prepare.test.mjs` et `companion-create.test.mjs` par comportement (describe sans OD, imports fusionnés) ; le test `[x]` en double ne se retire qu'avec l'accord de Didier (RD12 de la revue 1 de la tranche 5, voir decisions.md).
 - Tranche 7 : écrire dans les limites du site qu'un compagnon atteint par un lien de l'arbre du projet vers l'extérieur est refusé et se réenregistre par son chemin réel (RD4).
 - Adapter un contrôle du client (SD17) se fait dans les `checks` de la configuration du compagnon, jamais dans un fichier du client.
 - Coût des tests : CLI dans le processus (ADR 0033) sauf `create` (entrée standard) ; surveiller `npm run measure:tests`.
