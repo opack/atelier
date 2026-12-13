@@ -202,3 +202,13 @@ Une entrée écrite par l'IA sans accord de l'utilisateur, à tout niveau de sup
 - Contexte : revue 2 de la tranche 3 ; après RB1, `write-tests` disait que `freeze-tests` protège les tests figés, alors qu'il ne compare rien en tranche 1 (pas de `slice_base`) et accepte tout pendant une réouverture ; `new-tests` ne liste pas les tests existants modifiés.
 - Écarté : rétablir la comparaison en prose dans la skill (contraire à RB1 et à l'ADR 0026) ; ne rien faire (texte faux) ; corriger la CLI dans ce chantier (hors périmètre).
 - Conséquence : la skill écrit la limite exacte (cf16c0a). Suite à porter dans « Suites » du bilan : un chantier TEC où `new-tests --json` rend les tests existants modifiés depuis le point de départ et où `freeze-tests` compare aussi en tranche 1.
+
+## 2026-12-13 (Claude) : contrat de fin d'étape en une section identique dans les quatre skills
+- Contexte : implémentation de la tranche 4 (AC-9).
+- Écarté : une règle répartie dans chaque « Suite », ou un texte propre à chaque skill, parce qu'il divergerait et serait plus long à relire.
+- Conséquence : section `## Fin d'étape` identique en fin de `plan`, `write-tests`, `build` et `review` ; chaque « Suite » dit « sans la lancer » et y renvoie ; `/atelier:close` et `/atelier:adr` y sont interdits avec `amend` et `sign` (ADR 0046) ; `step-runner` y est nommé avant d'exister (tranche 5).
+
+## 2026-12-13 (Claude) : OD9 traité, la raison d'une réouverture se propose
+- Contexte : report d'OD9 (tranche 3) ; AC-13 en tranche 4.
+- Écarté : une raison libre sans proposition (question ouverte).
+- Conséquence : `write-tests` propose de rouvrir pour une raison tirée du contexte, pour une autre que l'utilisateur donne, ou de ne pas rouvrir, avec recommandation et conséquences ; sans raison choisie, pas de réouverture. AC-13 appliqué aussi à `plan` (paragraphe « Sollicitations », validation du plan et relance du planner en options) et à `review` (renommage des points sans identifiant).
