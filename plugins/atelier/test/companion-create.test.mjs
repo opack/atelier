@@ -264,3 +264,59 @@ describe('the folders of the skeleton when the configuration sets a folder to nu
     }
   })
 })
+
+describe('the message of a place that preparing would refuse (OD24 and OD25 of slice 5)', () => {
+  const WRITTEN_THEN_FAILED = /Création du compagnon impossible/
+
+  it('refuse avant toute écriture, et ne renvoie à prepare que pour un emplacement non ignoré [FEAT-111 AC-12]', () => {
+    const project = clientRepository({ origin: 'https://github.com/client/app.git' })
+    excludeInProject(project, '.atelier/')
+    excludeInProject(project, '/alias')
+    const worktree = worktreeOf(project)
+    const other = clientRepository({ origin: 'https://github.com/client/app.git' })
+    excludeInProject(other, '.atelier/')
+    const stateFolder = join(other, '.atelier')
+    mkdirSync(stateFolder, { recursive: true })
+    const inWorktree = join(worktree, '.atelier', 'companion')
+    const notIgnored = join(project, 'notes', 'companion')
+    const real = join(project, '.atelier', 'companion')
+    for (const folder of [inWorktree, notIgnored, real]) mkdirSync(folder, { recursive: true })
+    symlinkSync(join(project, '.atelier'), join(project, 'alias'))
+    const shortcut = join(temporaryDirectory('atelier-shortcut-'), 'raccourci')
+    symlinkSync(join(project, '.atelier'), shortcut)
+    const cases = {
+      'dossier .atelier lui-même': { place: stateFolder, from: other, prepareHelps: false },
+      'arbre d’un worktree lié': { place: inWorktree, from: project, prepareHelps: false },
+      'lien dans le projet': { place: join(project, 'alias', 'companion'), from: project, prepareHelps: false },
+      'lien hors du projet': { place: join(shortcut, 'companion'), from: project, prepareHelps: false },
+      'non ignoré, depuis un worktree lié': { place: notIgnored, from: worktree, prepareHelps: true },
+      'non ignoré, depuis la copie principale': { place: notIgnored, from: project, prepareHelps: true },
+    }
+    for (const [label, { place, from, prepareHelps }] of Object.entries(cases)) {
+      const run = create(from, place)
+      assert.notEqual(run.status, 0, `${label} : ${run.output}`)
+      assert.doesNotMatch(run.stderr, WRITTEN_THEN_FAILED, label)
+      if (prepareHelps) assert.match(run.stderr, /atelier companion prepare/, label)
+      else assert.doesNotMatch(run.stderr, /companion prepare/, label)
+    }
+    assert.deepEqual(readdirSync(stateFolder), [])
+    assert.deepEqual(readdirSync(real), [])
+    assert.deepEqual(readdirSync(inWorktree), [])
+    assert.deepEqual(readdirSync(notIgnored), [])
+  })
+
+  it('dit que la création a échoué quand l’écriture a commencé puis échoue [FEAT-111 AC-12]', () => {
+    const { project, place } = preparedProject()
+    const noIdentity = {
+      GIT_AUTHOR_NAME: undefined, GIT_AUTHOR_EMAIL: undefined, GIT_COMMITTER_NAME: undefined, GIT_COMMITTER_EMAIL: undefined,
+      GIT_CONFIG_COUNT: '3',
+      GIT_CONFIG_KEY_0: 'user.name', GIT_CONFIG_VALUE_0: '',
+      GIT_CONFIG_KEY_1: 'user.email', GIT_CONFIG_VALUE_1: '',
+      GIT_CONFIG_KEY_2: 'user.useConfigOnly', GIT_CONFIG_VALUE_2: 'true',
+    }
+    const run = create(project, place, CONFIG, noIdentity)
+    assert.notEqual(run.status, 0, run.output)
+    assert.match(run.stderr, WRITTEN_THEN_FAILED)
+    assert.deepEqual(readdirSync(place), [])
+  })
+})
