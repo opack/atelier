@@ -4,6 +4,7 @@ import { buildWorkItemIndex } from '../lib/relations.mjs'
 import { versionFacts } from '../lib/work-item-facts.mjs'
 import { lotsOfPlan } from '../lib/epic-lots.mjs'
 import { epicChildProblems } from '../lib/problems-epic-plans.mjs'
+import { formatEpicPlanProblem } from '../lib/problems-epic-plans.mjs'
 
 // Cross check of the plans of the EPICs and the parents of their children (`atelier list
 // --problems`, section `epicPlans`). `epicChildProblems(index, { currentBranch, planRefOf })`:
@@ -248,5 +249,31 @@ describe('EPIC plans and children: several codes for one work item', () => {
       { epic: 'EPIC-7', code: 'cited-twice', workItem: 'FEAT-3', orders: [1, 2] },
       { epic: 'EPIC-7', code: 'unknown-work-item', workItem: 'FEAT-3', orders: [1, 2] },
     ])
+  })
+})
+
+// The text of a double citation (`atelier list --problems` and the page): the orders of the lots are
+// shown once each; a work item cited twice in the same lot says so with that lot.
+
+describe('text of a work item cited twice', () => {
+  it('cité deux fois dans un même lot : ce lot, une seule fois [FEAT-89 AC-17]', () => {
+    const text = formatEpicPlanProblem({ epic: 'EPIC-7', code: 'cited-twice', workItem: 'FEAT-1', orders: [2, 2] })
+    assert.ok(text.includes('FEAT-1 cité deux fois dans le lot 2'), text)
+    assert.doesNotMatch(text, /2, 2|plusieurs lots/, text)
+  })
+
+  it('cité par deux lots : les deux lots, chacun une fois [FEAT-89 AC-17]', () => {
+    const text = formatEpicPlanProblem({ epic: 'EPIC-7', code: 'cited-twice', workItem: 'FEAT-1', orders: [1, 3, 3] })
+    assert.match(text, /\b1, 3\b/, text)
+    assert.doesNotMatch(text, /3, 3/, text)
+  })
+
+  it('chantier inconnu ou d’un autre parent cité deux fois dans un même lot : ce lot, une seule fois [FEAT-89 AC-17]', () => {
+    const unknown = formatEpicPlanProblem({ epic: 'EPIC-7', code: 'unknown-work-item', workItem: 'FEAT-3', orders: [2, 2] })
+    const other = formatEpicPlanProblem({ epic: 'EPIC-7', code: 'other-parent', workItem: 'FEAT-2', orders: [2, 2], parents: ['EPIC-8'] })
+    for (const text of [unknown, other]) {
+      assert.match(text, /\blot 2\b/, text)
+      assert.doesNotMatch(text, /2, 2|lots/, text)
+    }
   })
 })
