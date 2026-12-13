@@ -1,6 +1,6 @@
 # 0034. Le JavaScript d'une page de la vue d'ensemble est un module de lib/ sans import, partagé avec la CLI et embarqué
 
-- Date :
+- Date : 2026-12-13
 - Chantiers d'origine : FEAT-89
 <!-- Champs facultatifs, une ligne chacun, sous Chantiers d'origine :
 - Décision prise le : AAAA-MM-JJ (ADR de rattrapage seulement : date de la décision d'origine)

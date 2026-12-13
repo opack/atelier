@@ -143,3 +143,5 @@ Une décision qui s'impose aux chantiers suivants (portée projet) devient un AD
 - AD4 : articulation avec l'ADR 0026 écrite dans le Contexte (la page est un second exécutant de la règle, pas une seconde implémentation).
 - AD5 : cible « navigateurs à jour », et conséquence négative : une API absente ne se voit qu'à l'ouverture de la page.
 - AD6 : un module sans import par domaine, tous embarqués et couverts par le test d'absence d'import ; comparaison avec `hooks/band.mjs` retirée (aucun test n'y vérifie l'absence d'import). Le test actuel ne lit que `overview-script.mjs`, et le test d'exécution ne reconstruit pas `isStale` : suite au bilan.
+
+## 2026-12-13 : ADR 0034 acceptée par Claude
