@@ -160,9 +160,8 @@ const LOT_PROBLEM_TEXTS = {
   'malformed-cell': () => 'cellule des chantiers mal formée',
 }
 
-// The sentence of a problem of an invalid plan ({ code, order, workItems }).
-// A problem of the whole table (several or empty tables) reads « plan », one of a lot without order
-// (invalid order, malformed cell...) « lot sans ordre », the others « lot <order> ».
+// The label of a problem of an invalid plan: a problem of the whole table (several or empty tables) reads « plan », one of a lot without order
+// « lot sans ordre », the others « lot <order> ».
 const WHOLE_PLAN_CODES = ['several-tables', 'empty-table']
 function lotLabel({ code, order }) {
   if (order !== null) {
@@ -171,6 +170,7 @@ function lotLabel({ code, order }) {
   return WHOLE_PLAN_CODES.includes(code) ? 'plan' : 'lot sans ordre'
 }
 
+// The sentence of a problem of an invalid plan ({ code, order, workItems }).
 function lotProblemText({ code, order, workItems }) {
   const text = Object.hasOwn(LOT_PROBLEM_TEXTS, code) ? LOT_PROBLEM_TEXTS[code]() : code
   return `${lotLabel({ code, order })} : ${text}${workItems.length ? ` (${workItems.join(', ')})` : ''}`
