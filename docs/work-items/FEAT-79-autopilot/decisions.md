@@ -263,3 +263,18 @@ Une entrée écrite par l'IA sans accord de l'utilisateur, à tout niveau de sup
 - Constaté : session locale sous Windows, Claude Code 2.1.346, `CLAUDE_CODE_MAX_SUBAGENT_SPAWN_DEPTH` non défini (3 par défaut), plugin de la branche (skills chargées depuis `plugins/atelier` du dépôt ; `/atelier:autopilot` n'existe que sur la branche). `/atelier:autopilot` a lancé `step-runner`, qui a invoqué les skills `review` puis `build` et lancé lui-même `reviewer` et `implementer` par l'outil `Agent` (deuxième niveau) ; repris par son identifiant (`SendMessage`) avec la réponse de l'utilisateur, il a poursuivi l'étape avec son historique.
 - Écarté : un essai manuel séparé, qui n'éprouverait rien de plus ; `/atelier:amend`, l'essai ayant réussi.
 - Conséquence : la limite du site dit l'imbrication et la reprise éprouvées en 2.1.346 ; RD22 corrigé, AC-12 complet.
+
+## 2026-12-13 : mode direct de l'autopilot quand l'imbrication est coupée (amendement, tranche 7)
+- Contexte : en session cloud, `CLAUDE_CODE_MAX_SUBAGENT_SPAWN_DEPTH=1` : `step-runner` refuse chaque étape (OB2), l'autopilot y est inutilisable. Essai cloud du 2026-12-13 (Claude Code 2.1.346), sur une branche jetable dont `.claude/settings.json` porte `"env": {"CLAUDE_CODE_MAX_SUBAGENT_SPAWN_DEPTH": "3"}` : une session neuve voit la variable à 3 et un sous-agent y lance un sous-agent ; sans ce réglage, elle vaut 1. La CLI hérite des variables de Claude Code.
+- Décidé : la CLI rend `mode` (`direct` sous 2) ; en mode direct l'autopilot invoque la skill d'étape dans la session principale, ses sous-agents restant neufs. L'étape elle-même n'a pas de contexte neuf (précisé dans la spec).
+- Écarté : le refus en cloud (autopilot inutilisable dans l'usage principal de l'utilisateur) ; documenter seulement le réglage `env` (non documenté par Claude Code, impossible en compagnon, ADR 0021) ; un paramètre qui force le mode (aucun cas réel, ADR 0011).
+- Revient sur : « skills d'étape exécutées dans la session principale » (2026-12-10), écarté pour l'isolation, qui reste celle du mode par défaut ; « un repli sans imbrication » (préalable de la tranche 5, OB2) : OB2 refusait qu'un `step-runner` fasse le travail d'un relecteur ; en mode direct chaque relecture reste faite par un sous-agent neuf, et le cas cloud est réel.
+- Pas d'ADR : l'ADR 0043 exige déjà qu'une commande d'étape fonctionne lancée à la main ; le mode direct est ce cas, la commande étant tapée par l'enchaîneur.
+
+## 2026-12-13 : tranche 7, points laissés ouverts par l'amendement (plan)
+- Étape qui s'arrête d'elle-même en mode direct (amendement, test à revoir, échec) : l'autopilot s'arrête comme sur `Arrêt :` ; couvert par §2 (« arrêts … ceux du mode `step-runner` »). Écarté : un second amendement d'AC-15, simple paraphrase.
+- « Fin d'étape » de `plan`, `write-tests`, `build`, `review` : une ligne identique pour le mode direct, compatible avec AC-9.
+- Entier : `/^-?\d+$/`, sans espaces ; toute autre valeur (vide, ` 1`, `+1`, `1.0`) compte comme absente, donc 3 et `step-runner`.
+- `atelier agent-settings step-runner` : lancé au premier `run` en mode `step-runner` seulement, pour ne pas annoncer un modèle inutilisé.
+- Option A : `mode` calculé dans `autopilotDecision` (module pur). Écarté : B, qui mettrait « `null` sur un arrêt » dans `lib/cli/`.
+- Hors chantier : `env` dans `.claude/settings.json` de ce dépôt.
