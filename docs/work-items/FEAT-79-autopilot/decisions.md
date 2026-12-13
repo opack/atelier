@@ -216,3 +216,9 @@ Une entrée écrite par l'IA sans accord de l'utilisateur, à tout niveau de sup
 ## 2026-12-13 (Claude) : RD16, l'interdiction d'enchaîner sous `step-runner` se reprend dans l'agent
 - Contexte : revue 1 de la tranche 4 ; RD16 corrigé dans le contrat de fin d'étape (« à la main seulement »).
 - Conséquence : `agents/step-runner.md` (tranche 5) dit aussi qu'il n'exécute que la commande confiée, sans lancer l'étape suivante ; à vérifier en revue de la tranche 5.
+
+## 2026-12-13 (Claude) : préalable de la tranche 5, capacités de Claude Code vérifiées
+- Contexte : plan, tranche 5 ; essai dans une session cloud (Claude Code 2.1.346) et doc officielle (code.claude.com/docs/en/sub-agents).
+- Constaté : un sous-agent invoque une skill (`atelier:status` lancée par un sous-agent) et se reprend par son identifiant avec son historique (`SendMessage`). Un sous-agent n'a pas eu l'outil `Agent` : la session cloud fixe `CLAUDE_CODE_MAX_SUBAGENT_SPAWN_DEPTH=1`. La doc dit l'imbrication active par défaut jusqu'à trois niveaux, coupée par `1`, et qu'un agent dont `tools` omet `Agent` ne lance aucun sous-agent ; l'outil s'appelle `Agent` depuis 2.1.63 (`Task` avant).
+- Écarté : amender la spec (la capacité existe dans Claude Code, seul cet environnement la coupe) ; un repli sans imbrication (ADR 0011).
+- Conséquence : `step-runner` déclare `Skill` et `Agent` dans `tools` (test d'AC-8) ; le site (tranche 6, limites) documente l'exigence `CLAUDE_CODE_MAX_SUBAGENT_SPAWN_DEPTH` ≥ 2 (défaut 3) en plus de la version minimale, et le fait que les sessions cloud de ce type la coupent ; l'imbrication à deux niveaux reste à éprouver en local au lot 4.
