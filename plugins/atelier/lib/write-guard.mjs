@@ -46,7 +46,7 @@ function specWriteRefusal(toolName, existingSpec, proposedSpec, committedSpec, c
   const valueOf = (data, field) => (field === 'status' ? data.status || 'draft' : data[field] ?? '')
   const changedFields = COMMAND_SPEC_FIELDS.filter((field) => valueOf(before, field) !== valueOf(after, field))
   if (changedFields.length) {
-    return `atelier : ${changedFields.map((field) => `« ${field} »`).join(', ')} ne se modifie(nt) que par la commande atelier (la signature passe par /atelier:sign, sur accord explicite de l’utilisateur${changedFields.some((field) => REVIEW_TRACE_FIELDS.includes(field)) ? ' ; trace de relecture : écrite après le passage du relecteur, par la skill de l’étape (/atelier:sign, /atelier:write-tests, /atelier:build, /atelier:adr)' : ''}).`
+    return `atelier : ${changedFields.map((field) => `« ${field} »`).join(', ')} ne se modifie(nt) que par la commande atelier (la signature passe par /atelier:sign, sur accord explicite de l’utilisateur${changedFields.some((field) => REVIEW_TRACE_FIELDS.includes(field)) ? ' ; trace de relecture : écrite par la skill de l’étape, après le passage du relecteur' : ''}).`
   }
   if (!guarded) {
     return null
