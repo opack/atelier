@@ -102,3 +102,9 @@ Une décision qui dépasse le chantier (choix de lib, convention, architecture) 
 - OD14 : avec un compagnon de l'arbre et des réglages locaux versionnés, `setup` ajoutait `.claude/settings.local.json` à `info/exclude` (git `check-ignore` sort en 1 sur un fichier suivi) et annonçait « exclu de git ». Tests rouverts (Claude) bddfbad, test ajouté 5e5f100 (aucune mention de `settings.local.json` dans `info/exclude` ni dans la sortie, option A), gel 52606e5 ; l'exclusion n'est posée que pour un fichier non versionné. Commentaire de `copyNotice` corrigé (information du contrôleur).
 - Écarté : option B, figer le test sur la seule forme actuelle de la ligne et du message.
 - Informations sans traitement : `skills/init/SKILL.md` décrit encore `setup` comme refusant des réglages versionnés et ajoutant toujours le compagnon aux dossiers additionnels : à reprendre en tranche 7 (AC-10).
+
+## 2026-12-13 : RD8, exclusion des réglages locaux pour un compagnon de l'arbre (revue 1 de la tranche 4)
+- Contexte : `setup` excluait `.claude/settings.local.json` et l'annonçait « exclu de git » même absent, pour un compagnon de l'arbre où atelier n'écrit plus ce fichier.
+- Décision (Didier, option « B réduite ») : sans fichier, `setup` ne l'exclut ni ne l'annonce ; un fichier présent et non suivi reste exclu, pour garder `git status` propre (premier test figé d'AC-7). Tests rouverts c50167f, test ajouté 099a603, gel 1a9ba59, code ffcf6f7.
+- Écarté : ne plus jamais l'exclure (B complète), qui modifiait une assertion figée et laissait le fichier visible dans `git status` ; garder l'exclusion inconditionnelle (A).
+- Conséquence : si Claude Code crée `.claude/settings.local.json` après `setup`, le fichier apparaît non suivi dans `git status` jusqu'à un nouveau `setup` ; un `git add -A` pourrait le commiter.
