@@ -343,3 +343,31 @@ Traitement d'un point, la cellule commence par l'un de ces mots-clés : corrigé
   - Le traitement de RD35 citait 233f2bd alors que la ligne AC-23 de `decisions.md` est dans 7075432 : cellule corrigée.
   - « configuration invalide de `atelier list --ready` » (skill overview) est exact mais un peu obscur.
   - Après livraison, une ancienne branche locale au contenu divergent reste en général gardée par `/atelier:branches` (`content-differs`) : la suppression à la main est presque toujours nécessaire, ce que le texte dit déjà.
+
+## Revue 1 : chantier : 2026-12-13
+- Commit revu : 48971b6
+- Base : a5896de (origin/main, base de fusion)
+
+### Bloquant
+| Point | Fichier | Traitement |
+|---|---|---|
+| RB1. Chemin absolu d'un worktree dans le modèle quand aucun chemin relatif n'existe (autre lecteur Windows, ADR 0024) | plugins/atelier/lib/cli/problems.mjs:64, site/reference/limites.md:143 | corrigé (7921331) : tests 236a700 (rouverts 0a27284, gel 178f5ec) ; le worktree sort du modèle (`modelWorktrees`), avertissement `worktree-other-volume` sans chemin, `limites.md` corrigé ; revient sur OD18 (Didier, 2026-12-13) |
+
+### À discuter
+| Point | Fichier | Traitement |
+|---|---|---|
+| RD38. Le comparateur « numéro puis identifiant » est écrit quatre fois | plugins/atelier/lib/list.mjs:199, plugins/atelier/lib/problems.mjs:106, plugins/atelier/lib/problems-epic-plans.mjs:36 | corrigé (7921331) : `compareWorkItemIds` dans `lib/identifiers.mjs` (Didier, 2026-12-13) |
+| RD39. Le commentaire de `problemsInputs` n'énumère pas `integrationRefOf` | plugins/atelier/lib/cli/problems.mjs:16 | corrigé (7921331) (Didier, 2026-12-13) |
+| RD40. `TEXTS.warnings['invalid-stale-days']` n'est jamais affiché par la page | plugins/atelier/lib/overview-page.mjs:69 | corrigé (7921331) : commentaire, l'entrée couvre le contrat FEAT-87 AC-5 (Didier, 2026-12-13) |
+| RD41. L'ADR 0034 proposé dit qu'une règle n'existe qu'une fois, alors que la règle d'âge y est écrite deux fois | docs/work-items/FEAT-89-incoherences-list-problems/adr/0034-javascript-page-vue-ensemble-module-sans-import.md:22 | corrigé (597223f) : ADR reformulé, option (a) : un test d'accord garde identiques deux fonctions qui appliquent la règle (Didier, 2026-12-13) |
+| RD42. L'option « branche d'intégration » d'un EPIC est jugée de deux façons dans la même section | plugins/atelier/lib/problems.mjs:80, plugins/atelier/lib/problems-epic-plans.mjs:112 | corrigé (7921331) : option (a1), `hasIntegrationBranchHere` sur `headerOf` partagé par l'arrêt et les plans d'EPIC ; tests 236a700 (Didier, 2026-12-13) |
+
+- Bilan de la revue : RB1 et RD38 à RD42 corrigés ; 2037 tests verts.
+- Informations :
+  - ADR 0034 à accepter par `/atelier:adr` avant la clôture ; vérifier qu'il n'est pas lu comme un « trou comblé » (ADR 0047).
+  - Le §3 de la spec et le plan citent encore `ageInDays`, retirée par RD18.
+  - Mesure de référence (8 appels git contre 6) et build du site à reporter dans le bilan (spec §7) ; suite complète en environ 57 s.
+  - `shownVersions` recalculé environ six fois par section `problems`, sans coût git.
+  - `gitProcessesOf` en trois copies dans les tests (tests figés d'autres chantiers).
+  - Deux lecteurs de `bypass.json` aux règles différentes (hook et `--problems`), hors périmètre.
+  - `overviewModel` exige `referenceBranch` répété dans `problemsInput` (RD25).
