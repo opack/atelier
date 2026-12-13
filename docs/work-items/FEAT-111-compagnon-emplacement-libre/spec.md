@@ -11,7 +11,7 @@ signed_by: Opack
 signed_at: 2026-12-10
 rel_parent: EPIC-14
 slice_tdd: yes
-tests_commit: 0e91d69
+tests_commit: 
 slice: 5
 slice_base: 68a16efd82fa3413e89e8cfa75427be08aec6292
 ---
@@ -143,3 +143,4 @@ Questions si manquant : qui peut lire / écrire quoi, et où l'autorisation est-
 - 2026-12-13 : tests rouverts (gel quitté : c1307c2) (Claude) : OD15, OD16, OD17 (contrôle de surapprentissage de la tranche 5) : exclusion globale nommée .gitignore, emplacement qui est un fichier, retour arrière de l'exclusion, refus de skeletonFolders
 - 2026-12-13 : tests regelés : 0e91d69
 - 2026-12-13 : §2, préparation et création : l'ordre de la préparation devient « juger l'emplacement, poser la ligne si besoin, juger de nouveau, puis créer le dossier », pour qu'un échec ne laisse ni ligne ni dossier (RD9 de la revue 1 de la tranche 5, ordre déjà voulu par les tests figés d'OD16 et OD17) ; la création refuse un emplacement que la préparation refuserait, jugé par rapport à la copie principale, même lancée depuis un worktree lié (RD10 de la même revue). Choix A de Didier pour les deux.
+- 2026-12-13 : tests rouverts (gel quitté : 0e91d69) : RD10 et RD14 de la revue 1 de la tranche 5 (choix A de Didier, spec amendée 72942d2) : create refuse les emplacements que prepare refuserait, jugés contre la copie principale ; skeletonFolders refuse un dossier à null
