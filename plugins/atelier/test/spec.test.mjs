@@ -240,3 +240,62 @@ describe('template of a SPIKE', () => {
     assert.match(header, /^tdd:\s*no\b/m)
   })
 })
+
+// ---------- FEAT-108: a child of an EPIC missing from the « Chantier » column of its plan ----------
+
+// An EPIC plan whose « Lots » table has one row per entry of `cells` (its « Chantier » cell).
+function lotsPlan(cells) {
+  const rows = cells.map((cell, index) => `| ${index + 1} | ${cell} | lot ${index + 1} | TEC | — | AC-${index + 1} |`)
+  const table = ['| Ordre | Chantier | Lot | Type envisagé | Dépendances pressenties | AC globaux couverts |', '|---|---|---|---|---|---|', ...rows]
+  return ['# Plan : EPIC-41 Titre', '', '## Approche', 'Texte.', '', '## Lots', ...table, ''].join('\n')
+}
+
+// `atelier check-spec` on the spec of TEC-12, child of EPIC-41 (in `directory`), written with `spec`.
+function checkChild(directory, spec = {}) {
+  return atelierRun(directory, 'check-spec', writeWorkItem(directory, { id: 'TEC-12', status: 'draft', relations: { rel_parent: 'EPIC-41' }, ...spec }))
+}
+
+const assertNoLotWarning = ({ status, output }, label) => {
+  assert.equal(status, 0, `${label}\n${output}`)
+  assert.doesNotMatch(output, /EPIC-41|epic-lot/, label)
+}
+
+describe('check-spec and the plan of the parent EPIC', () => {
+  it('avertit d’un enfant absent de la colonne « Chantier », en nommant l’EPIC et en proposant atelier epic-lot, sans changer le code de sortie [FEAT-108 AC-13]', () => {
+    const directory = makeWorkItemsRepository({ main: [{ id: 'EPIC-41', files: { 'plan.md': lotsPlan(['TEC-80', '']) } }, { id: 'TEC-80', relations: { rel_parent: 'EPIC-41' } }] })
+    const complete = checkChild(directory)
+    assert.equal(complete.status, 0, complete.output)
+    assertLine(complete.output, [/EPIC-41/, /atelier epic-lot/])
+    assert.match(complete.output, /Spec complète\./)
+
+    // An incomplete spec keeps its code 2, the warning comes along.
+    const incomplete = checkChild(directory, { body: '' })
+    assert.equal(incomplete.status, 2, incomplete.output)
+    assertLine(incomplete.output, [/EPIC-41/, /atelier epic-lot/])
+  })
+
+  it('sur un plan d’EPIC qui a des problèmes pour check-plan, dit seulement que le plan est à corriger [FEAT-108 AC-13]', () => {
+    // No « Chantier » column: the plan is refused by check-plan.
+    const invalid = lotsPlan(['']).replace('| Ordre | Chantier |', '| Ordre | Qui |')
+    const directory = makeWorkItemsRepository({ main: [{ id: 'EPIC-41', files: { 'plan.md': invalid } }] })
+    const run = checkChild(directory)
+    assert.equal(run.status, 0, run.output)
+    assertLine(run.output, [/EPIC-41/, /corrig/])
+    assert.doesNotMatch(run.output, /epic-lot/)
+  })
+
+  it('n’avertit pas d’un enfant déjà cité, seul ou parmi d’autres [FEAT-108 AC-13]', () => {
+    for (const cells of [['TEC-12', ''], ['TEC-80', 'TEC-81, TEC-12, TEC-82']]) {
+      const directory = makeWorkItemsRepository({ main: [{ id: 'EPIC-41', files: { 'plan.md': lotsPlan(cells) } }] })
+      assertNoLotWarning(checkChild(directory), JSON.stringify(cells))
+    }
+  })
+
+  it('n’avertit pas sans plan d’EPIC dans l’arbre courant, même si une autre branche en a un [FEAT-108 AC-13]', () => {
+    const directory = makeWorkItemsRepository({
+      main: [{ id: 'EPIC-41' }],
+      branches: { 'epic/EPIC-41-x': [{ id: 'EPIC-41', files: { 'plan.md': lotsPlan(['']) } }] },
+    })
+    assertNoLotWarning(checkChild(directory), 'plan seulement sur epic/EPIC-41-x')
+  })
+})

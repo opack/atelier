@@ -11,6 +11,7 @@ import { VOCABULARY } from '../vocabulary.mjs'
 import { findProjectRoot, requireConfig, samePath, today, uncommittedFiles } from './common.mjs'
 import { currentBranch } from './identifiers.mjs'
 import { defaultBranchOf } from './integration.mjs'
+import { defaultBranchUnknownDetail } from './remote.mjs'
 import { workItemIndex } from './relations.mjs'
 
 export function commandFollowUps(argumentList) {
@@ -88,8 +89,15 @@ export function commandCloseFollowUp(argumentList) {
     refuse(`${name} : aucune branche courante (HEAD détachée) : crée d’abord une branche, puis ferme la suite.`)
   }
   // A companion has a single branch, the default one, which is where its commits go: only a project refuses it.
-  if (config.mode !== 'companion' && branch === defaultBranchOf(atelierRoot)) {
-    refuse(`${name} : la branche courante est la branche par défaut (${branch}) : crée d’abord une branche, puis ferme la suite.`)
+  if (config.mode !== 'companion') {
+    const defaultBranch = defaultBranchOf(atelierRoot)
+    // Unknown default branch: the guard cannot be applied, so nothing is closed (the message names the remotes).
+    if (!defaultBranch) {
+      refuse(`${name} : branche par défaut inconnue (${defaultBranchUnknownDetail(atelierRoot)}) : la fermeture ne peut pas être vérifiée.`)
+    }
+    if (branch === defaultBranch) {
+      refuse(`${name} : la branche courante est la branche par défaut (${branch}) : crée d’abord une branche, puis ferme la suite.`)
+    }
   }
   const index = workItemIndex(projectRoot, config)
   const origin = index.get(originId)

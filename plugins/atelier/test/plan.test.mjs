@@ -139,7 +139,7 @@ describe('values written by check-plan', () => {
     assert.deepEqual(values({ slice_tdd: 'no' }), {}, 'le plan dit désormais oui : slice_tdd ne change plus')
   })
 
-  it('atelier check-plan : 0 et slice_tdd écrit sur un plan correct, 2 sur un plan à problèmes, 1 sans plan ; EPIC ignoré [FIX-20 AC-12]', () => {
+  it('atelier check-plan : 0 et slice_tdd écrit sur un plan correct, 2 sur un plan à problèmes, 1 sans plan [FIX-20 AC-12]', () => {
     const directory = makeSlicedRepository({ id: 'FIX-40', plan: goodPlan })
     const specPath = `${workItemDirectoryOf(directory, 'FIX-40')}/spec.md`
     commitFiles(directory, { [specPath.slice(directory.length + 1)]: specText({ id: 'FIX-40', tdd: 'yes', body: specBody }) }, 'docs: spec')
@@ -160,12 +160,6 @@ describe('values written by check-plan', () => {
     assert.match(broken.output, /AC-3/)
 
     assert.equal(atelierRun(directory, 'check-plan', 'docs/absent/plan.md').status, 1)
-
-    const epic = makeSlicedRepository({ id: 'EPIC-41', tdd: 'no', plan: slices('1. Lot — AC couverts : AC-8') })
-    const epicRun = atelierRun(epic, 'check-plan')
-    assert.equal(epicRun.status, 0, epicRun.output)
-    assert.match(epicRun.output, /EPIC/)
-    assert.equal(specData(epic, 'EPIC-41').slice_tdd ?? '', '')
   })
 })
 

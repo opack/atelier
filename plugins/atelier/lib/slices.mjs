@@ -13,6 +13,8 @@ export const WORK_ITEM_SLICE = VOCABULARY.review.workItemScope
 
 const SLICES_HEADING = new RegExp(`^##\\s+${escapeRegExp(VOCABULARY.slices)}\\s*$`)
 
+// Separator of the segments of a slice entry, from the vocabulary.
+const SEGMENT_SEPARATOR = new RegExp(`\\s+(?:${VOCABULARY.plan.segmentSeparators.map(escapeRegExp).join('|')})\\s+`)
 // Segment prefixes of a slice entry; spaces inside the coverage label match any whitespace run.
 const COVERAGE_SEGMENT = new RegExp(`^${escapeRegExp(VOCABULARY.plan.coverage).replace(/ +/g, '\\s+')}\\s*:`, 'i')
 const TDD_SEGMENT = new RegExp(
@@ -46,7 +48,7 @@ export function planSlices(planText) {
 // Criteria and TDD of one slice entry, read from its « — » (or « – ») separated segments:
 // identifiers normalised to upper case, any text after « oui » / « non » ignored.
 function sliceAttributes(text) {
-  const segments = text.split(/\s+[—–]\s+/)
+  const segments = text.split(SEGMENT_SEPARATOR)
   const coverage = segments.find((segment) => COVERAGE_SEGMENT.test(segment.trim()))
   const criteria = [...new Set(criterionIds(coverage))]
   const tddSegment = segments

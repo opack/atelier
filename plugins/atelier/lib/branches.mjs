@@ -163,13 +163,6 @@ export function parseWorktrees(output) {
   })
 }
 
-// Remote whose branch the reference branch is: the longest of `remotes` that opens `reference`
-// (`origin/main` → `origin`); null when the reference is local (`isRemoteRef` false) or no remote fits.
-export function remoteOfReference(reference, remotes, isRemoteRef) {
-  if (!isRemoteRef) return null
-  return remotes.filter((remote) => reference.startsWith(`${remote}/`)).toSorted((a, b) => b.length - a.length)[0] ?? null
-}
-
 // Inputs of the verdict for each local branch: { name, worktree, candidates, status, contained, upstream }.
 // `referenceItems`: [{ id, branch, status }] of the work items of the reference branch (status already
 // normalized, `draft` when the spec states none); `contained`: names of the branches whose last commit is
@@ -226,10 +219,10 @@ export function branchesResult({ referenceBranch = null, remote = null, prunable
   return { schemaVersion: BRANCHES_SCHEMA_VERSION, referenceBranch, remote, prunableWorktrees, branches, unavailable }
 }
 
-// Explanation of an unavailable command; `candidateNames`: the names tried for the reference branch.
-export function unavailableText(reason, candidateNames) {
+// Explanation of an unavailable command; `detail`: why the reference branch is unknown (the candidates tried, or the remotes to choose from).
+export function unavailableText(reason, detail) {
   if (reason === 'no-reference') {
-    return `La branche de référence est introuvable (ni ${candidateNames.join(', ni ')}) : les branches ne peuvent pas être jugées.`
+    return `La branche de référence est introuvable (${detail}) : les branches ne peuvent pas être jugées.`
   }
   return 'Le projet est suivi par un dépôt compagnon : le commit qui clôt un chantier y vit, sans base commune avec les branches du projet, donc les branches ne peuvent pas être jugées.'
 }

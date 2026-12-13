@@ -216,3 +216,15 @@ describe('commit hint of set-reviewed and the declared commit format', () => {
     assert.equal(specFileText(directory, 'FEAT-20'), before)
   })
 })
+
+// TEC-96, slice 5, review 1, RD33: `atelier repo-state` reuses this rule for `project.uncommittedCode`;
+// in companion mode, the local settings of Claude Code written by `atelier companion` are not code,
+// the other files of `.claude/` still are.
+describe('review code files in companion mode', () => {
+  it('leaves .claude/settings.local.json out in companion mode, keeps the rest of .claude [TEC-96 AC-3]', () => {
+    const config = { ...DEFAULT_CONFIG, mode: 'companion', freePaths: [] }
+    const files = ['.claude/settings.local.json', '.claude/settings.json', '.claude/atelier.json', 'docs/work-items/x.txt', '.atelier/pointer.json', 'src/a.ts']
+    assert.deepEqual(reviewCodeFiles(files, config), ['.claude/settings.json', '.claude/atelier.json', 'docs/work-items/x.txt', 'src/a.ts'])
+    assert.deepEqual(reviewCodeFiles(['.claude/settings.local.json'], { ...DEFAULT_CONFIG, mode: 'project' }), ['.claude/settings.local.json'])
+  })
+})

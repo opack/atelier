@@ -79,7 +79,23 @@ export const VOCABULARY = deepFreeze({
     disabled: 'désactivé',
   },
   slices: 'Tranches',
+  // Plan of an EPIC: the « Lots » section holds one table, one row per lot.
+  epicPlan: {
+    section: 'Lots',
+    columns: {
+      order: 'Ordre',
+      workItem: 'Chantier',
+      lot: 'Lot',
+      envisagedType: 'Type envisagé',
+      dependencies: 'Dépendances pressenties',
+      coveredCriteria: 'AC globaux couverts',
+    },
+    // Content of a cell a lot added by `atelier epic-lot --add` has nothing to say in.
+    none: '—',
+  },
   plan: {
+    // Separators of the segments of a slice entry (criteria, TDD), surrounded by spaces.
+    segmentSeparators: ['—', '–'],
     coverage: 'AC couverts',
     tdd: 'TDD',
     yes: 'oui',

@@ -19,14 +19,14 @@ import {
   parseLocalBranches,
   parseWorktrees,
   referenceStatus,
-  remoteOfReference,
   unavailableText,
 } from '../branches.mjs'
 import { projectIndex } from '../relations.mjs'
 import { findProjectRoot, gitObjectExists, gitRaw, requireConfig } from './common.mjs'
-import { BASE_REF_CANDIDATE_NAMES, currentBranch, defaultBaseRef, defaultBranchName, referenceBranchRef } from './identifiers.mjs'
+import { currentBranch, defaultBaseRef, defaultBranchName, referenceBranchRef } from './identifiers.mjs'
 import { contentDeliveries, mergeCommits } from './merge-commit.mjs'
 import { readWorkItemIndex } from './relations.mjs'
+import { defaultBranchRemote, defaultBranchUnknownDetail } from './remote.mjs'
 
 const USAGE = 'Usage : atelier branches [--json] [--delete [<branche>…]]'
 
@@ -42,7 +42,7 @@ function parseArguments(argumentList) {
 }
 
 function unavailable(options, reason) {
-  const text = unavailableText(reason, BASE_REF_CANDIDATE_NAMES)
+  const text = unavailableText(reason, reason === 'no-reference' ? defaultBranchUnknownDetail(findProjectRoot()) : null)
   if (options.json) {
     console.log(JSON.stringify(branchesResult({ unavailable: { reason, text } }), null, 2))
   } else {
@@ -63,8 +63,8 @@ function readResult(projectRoot, config, reference, defaultBranch, current) {
   const locals = parseLocalBranches(gitRaw(projectRoot, ['for-each-ref', '--format=%(refname)%00%(upstream:short)%00%(upstream:track)%00%(upstream)', 'refs/heads']))
   const worktrees = parseWorktrees(gitRaw(projectRoot, ['worktree', 'list', '--porcelain']))
   const contained = gitRaw(projectRoot, ['for-each-ref', `--merged=${reference}`, '--format=%(refname)', 'refs/heads']).split('\n').filter(Boolean).map(shortRefName)
-  const remotes = gitRaw(projectRoot, ['remote']).split('\n').filter(Boolean)
-  const remote = remoteOfReference(reference, remotes, gitObjectExists(projectRoot, `refs/remotes/${reference}^{commit}`))
+  // The remote of the reference branch is that of the rule (ADR 0028), when the reference is a remote ref.
+  const remote = gitObjectExists(projectRoot, `refs/remotes/${reference}^{commit}`) ? defaultBranchRemote(projectRoot).remote : null
   const context = { reference, defaultBranch, currentBranch: current }
   const inputs = branchInputs({ locals, worktrees, referenceItems, contained })
   const judged = inputs.filter((input) => needsDelivery(input, context))
