@@ -55,6 +55,12 @@ describe('agent settings: tools declared by the agents', () => {
     }
   })
 
+  it('step-runner peut mener une étape : Skill, Agent et les outils d’édition [FEAT-79 AC-8]', () => {
+    for (const tool of ['Skill', 'Agent', 'Read', 'Edit', 'Write', 'Bash', 'Grep', 'Glob']) {
+      assert.ok(tools('step-runner').includes(tool), tool)
+    }
+  })
+
   it('implementer peut éditer [FEAT-27 AC-13]', () => {
     for (const tool of ['Read', 'Edit', 'Write', 'Bash']) {
       assert.ok(tools('implementer').includes(tool), tool)
@@ -92,6 +98,17 @@ describe('agent settings: skills that launch the subagents', () => {
     const line = skill('write-tests').split(/\r?\n/).find((candidate) => candidate.includes('atelier agent-settings test-writer'))
     assert.ok(line?.includes(expected), `write-tests : appel attendu « ${expected} »`)
     assert.doesNotMatch(line, /--args/)
+  })
+
+  it('autopilot résout step-runner par l’appel exact de la commande, sans --args [FEAT-79 AC-7, AC-11]', () => {
+    const expected = call('step-runner', false)
+    const line = skill('autopilot').split(/\r?\n/).find((candidate) => candidate.includes('atelier agent-settings step-runner --user-model'))
+    assert.ok(line?.includes(expected), `autopilot : appel attendu « ${expected} »`)
+    assert.doesNotMatch(line, /--args/)
+  })
+
+  it('autopilot est réservé à l’utilisateur : disable-model-invocation: true, aucun sous-agent ne la relance [FEAT-79 AC-7]', () => {
+    assert.equal(parseFrontMatter(skill('autopilot')).data['disable-model-invocation'], 'true')
   })
 
   it('build appelle atelier checks [FEAT-27 AC-12]', () => {
