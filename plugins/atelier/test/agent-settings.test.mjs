@@ -209,3 +209,28 @@ describe('agent settings: atelier agent-settings test-reviewer', () => {
     assert.deepEqual(fromOptions.sources, { model: 'utilisateur', effort: 'utilisateur' })
   })
 })
+
+describe('agent settings: test-writer', () => {
+  it('test-writer est recommandé opus / high [FEAT-79 AC-11]', () => {
+    assert.deepEqual(AGENT_DEFAULTS['test-writer'], { model: 'opus', effort: 'high' })
+    const result = resolve('test-writer')
+    assert.equal(result.refusal, null)
+    assert.equal(result.model, 'opus')
+    assert.equal(result.effort, 'high')
+    assert.deepEqual(result.sources, { model: 'recommandé', effort: 'recommandé' })
+  })
+
+  it('atelier agent-settings test-writer rend opus / high sans réglage, le réglage de l’utilisateur sinon [FEAT-79 AC-11]', () => {
+    const directory = makeRepository('main')
+    const recommended = JSON.parse(atelier(directory, 'agent-settings', 'test-writer', '--user-model', '${user_config.test_writer_model}', '--user-effort', 'recommandé (high)'))
+    assert.equal(recommended.model, 'opus')
+    assert.equal(recommended.effort, 'high')
+    assert.deepEqual(recommended.sources, { model: 'recommandé', effort: 'recommandé' })
+    assert.deepEqual(recommended.warnings, [])
+
+    const fromOptions = JSON.parse(atelier(directory, 'agent-settings', 'test-writer', '--user-model', 'sonnet', '--user-effort', 'low'))
+    assert.equal(fromOptions.model, 'sonnet')
+    assert.equal(fromOptions.effort, 'low')
+    assert.deepEqual(fromOptions.sources, { model: 'utilisateur', effort: 'utilisateur' })
+  })
+})

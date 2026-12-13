@@ -87,6 +87,13 @@ describe('agent settings: skills that launch the subagents', () => {
     }
   })
 
+  it('write-tests résout test-writer par l’appel exact de la commande, sans --args [FEAT-79 AC-10, AC-11]', () => {
+    const expected = call('test-writer', false)
+    const line = skill('write-tests').split(/\r?\n/).find((candidate) => candidate.includes('atelier agent-settings test-writer'))
+    assert.ok(line?.includes(expected), `write-tests : appel attendu « ${expected} »`)
+    assert.doesNotMatch(line, /--args/)
+  })
+
   it('build appelle atelier checks [FEAT-27 AC-12]', () => {
     assert.ok(skill('build').includes('`atelier checks`'))
   })
