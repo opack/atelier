@@ -12,7 +12,7 @@ signed_at: 2026-12-09
 rel_parent: EPIC-73
 rel_depends_on: FEAT-87, FEAT-108
 slice_tdd: yes
-tests_commit: b58af92
+tests_commit: 
 slice: 7
 slice_base: 2c8de3af673ea998c78e50a7c6df1ee1125b8ec9
 ---
@@ -162,3 +162,4 @@ Dépôts jetables des tests de `list` et de la vue d'ensemble : branche de réf�
 - 2026-12-13 : tests regelés : 9ac960c
 - 2026-12-13 : tests rouverts (gel quitté : 9ac960c) : OD29 accord « les lots » ; OD30 nombre réel de citations dans un même lot ; OD32 branche d'intégration de l'EPIC jugée comme workItemBase ; OD33 avertissement no-reference-branch dans --problems (choix Didier)
 - 2026-12-13 : tests regelés : b58af92
+- 2026-12-13 : tests rouverts (gel quitté : b58af92) : revue 1 de la tranche 7 : RD26 (test de refs divergées où la distante porte un écart) et RD28 (texte « lot sans ordre »)
