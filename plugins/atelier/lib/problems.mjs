@@ -10,6 +10,7 @@ import { hasIntegrationBranch, isEpicHeader } from './integration.mjs'
 import { EPIC_PLAN_TEXTS, epicChildProblems, epicPlanRefs, formatEpicPlanProblem, plansSkippedForWantOfReference } from './problems-epic-plans.mjs'
 import { CLOSED_STATUSES, parentsOf, parseRelations } from './relations.mjs'
 
+// Kept for the frozen tests of slice 4, which import parseWorktrees from this module.
 export { parseWorktrees }
 
 // Days without activity after which a work item is stale: the default threshold, replaced by `staleDays` of the configuration.
