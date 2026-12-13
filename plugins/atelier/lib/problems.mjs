@@ -18,7 +18,7 @@ export const STALE_DAYS = 14
 
 // The `problems` section of the overview model (and of `atelier list --problems --json`): the
 // families of inconsistencies, in codes. `refs` (see staleProblems), `worktrees` (see bypassProblems),
-// `staleDays` and `warnings` (see staleDaysOf) are given by the caller, with `generatedAt` (ISO 8601)
+// `staleDays` (see staleDaysOf) and `warnings` (those of staleDaysOf and modelWorktrees) are given by the caller, with `generatedAt` (ISO 8601)
 // and `referenceBranch` (null when unknown) and `integrationRefOf` (name of an integration branch → { ref } or unavailable),
 // where the plans of the EPICs are read (see epicPlanRefs).
 export function problemsSection(index, { currentBranch, companion, refs, worktrees = [], staleDays, warnings, generatedAt, referenceBranch = null, integrationRefOf = () => null }) {
