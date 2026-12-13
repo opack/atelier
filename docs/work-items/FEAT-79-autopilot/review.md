@@ -31,3 +31,27 @@ Informations : remarques du relecteur sans rien à trancher, sans identifiant ; 
   - Une supervision invalide dans la configuration arrête l'autopilot même si la spec en déclare une valide, comme `status`.
   - `readStatus` garde la sortie de `status` à l'identique.
 - Bilan de la revue : aucun bloquant ; trois corrections directes faites, une exception acceptée par l'utilisateur.
+
+## Revue 1 : tranche 2 : 2026-12-13
+- Commit revu : 961d8b4
+- Base : bbb3920
+
+### Bloquant
+| Point | Fichier | Traitement |
+|---|---|---|
+| Aucun | | |
+
+### À discuter
+| Point | Fichier | Traitement |
+|---|---|---|
+| RD5. Empreinte vérifiée après la lecture de l'état | plugins/atelier/lib/cli/autopilot.mjs:35 | corrigé (657a759) : vérifiée juste après les options, avant `readStatus` |
+| RD6. Commentaire d'`assertReadableFingerprint` qui promet plus que la fonction ne vérifie | plugins/atelier/lib/autopilot.mjs:32 | corrigé (657a759) : dit ce qui est vérifié, et que les valeurs ne le sont pas |
+| RD7. Empreinte mal recopiée mais bien formée acceptée sans bruit | plugins/atelier/lib/autopilot.mjs:34 | exception acceptée (par l'utilisateur, 2026-12-13) : une recopie fautive coûte au pire une étape de plus, la borne que la spec accepte déjà pour une empreinte perdue ; une somme de contrôle changerait ce surcoût en arrêt de l'autopilot ; limite écrite dans le commentaire (RD6) |
+
+- Informations :
+  - `FINGERPRINT_KEYS` s'obtient en encodant puis décodant `fingerprintOf({}, null)` ; une fonction qui rendrait l'objet des faits serait plus directe.
+  - `reviewedCommit` n'est pas dans l'empreinte : une revue du chantier réenregistrée qui resterait obsolète donnerait `no-progress`, arrêt bruyant et sans danger.
+  - La vérification canonique d'OD3 n'a pas de test (choix consigné dans `decisions.md`).
+  - `--json` répété est accepté, sans effet.
+  - Les progrès « plan écrit » et « tranche suivante » ne sont testés que sur la fonction pure ; ils changent aussi `nextCommand` ou `slice`, vus par les tests par la CLI.
+- Bilan de la revue : aucun bloquant ; deux corrections directes faites, une exception acceptée par l'utilisateur.

@@ -161,3 +161,8 @@ Une entrée écrite par l'IA sans accord de l'utilisateur, à tout niveau de sup
 - Contexte : overfit-checker, tranche 2 ; `--after=<empreinte>` et les options inconnues étaient ignorés en silence (décision rendue, code 0), soit le repli qu'AC-6 interdit : une coquille dans la skill de la tranche 5 ferait boucler l'autopilot sur une étape sans effet.
 - Écarté : accepter aussi `--after=…`, parce qu'une seconde syntaxe à maintenir laisserait toute autre option mal écrite ignorée ; ne rien faire.
 - Conséquence : seuls `--json` et `--after <valeur>` sont acceptés ; tout autre mot (y compris `--after` répété ou sans valeur) donne l'usage et le code 2, avant la lecture de l'état. Test ajouté par réouverture des tests.
+
+## 2026-12-13 : RD7, une empreinte mal recopiée mais bien formée reste acceptée
+- Contexte : revue 1 de la tranche 2 ; une altération au milieu de l'empreinte donne souvent un JSON valide aux bonnes clés, lu comme un autre état (`run` au lieu de `no-progress`).
+- Écarté : contrôler le type des valeurs (ne détecte qu'une partie des altérations) ; une somme de contrôle (change un surcoût d'une étape en arrêt de l'autopilot).
+- Conséquence : la limite est écrite dans le commentaire d'`assertReadableFingerprint` ; une recopie fautive coûte au pire une étape relancée, comme une empreinte perdue.
