@@ -255,6 +255,8 @@ Les valeurs recommandées de la version installée sont dans [Les sous-agents](.
 
 Une valeur inconnue est ignorée avec un avertissement : atelier retombe sur la valeur recommandée.
 
+`step_runner_*` règle le sous-agent d’étape de [l’autopilot](../agent/autopilot) (`opus` / `high` recommandés) : `/atelier:autopilot` le résout une fois par lancement et n’accepte aucun argument de réglage (seulement `stop`). `test_writer_*` règle l’auteur des tests de `/atelier:write-tests` (`opus` / `high` recommandés), lancé neuf à chaque passage ; l’argument de cette commande est la raison d’une réouverture, jamais un réglage. Pour ces deux sous-agents, seules les options et la valeur recommandée entrent donc dans la résolution.
+
 ## Dépôt compagnon
 
 Dans un [dépôt compagnon](../projet/compagnon), `.claude/atelier.json` est celui du compagnon, `workItemsDir` et `adrDir` sont relatifs à sa racine (toujours des chemins relatifs), et `branchFormat` et `commitFormat` y sont écrits explicitement : ils décrivent les conventions du dépôt du client (`null` si le client n’en a pas), pas celles des commits de documents, qui suivent toujours `docs(work-items): [<ID>] <description>`. `sensitivePaths` et `testPaths` s’appliquent aussi aux fichiers du client ; `freePaths` n’y vaut que s’il est déclaré explicitement.

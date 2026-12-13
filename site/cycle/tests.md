@@ -32,6 +32,8 @@ Les tests des tranches précédentes restent figés : on **ajoute** des tests, o
 /atelier:write-tests
 ```
 
+La commande confie l’écriture des tests et la vérification de leur échec (les étapes 1 et 2 ci-dessous) à un sous-agent **`test-writer`** neuf, à tous les niveaux de supervision. Il part d’un contexte vierge : son brief ne porte que les chemins du chantier, la tranche, ses critères, la raison d’une réouverture et les points à traiter. Il n’écrit aucune implémentation, ne commite pas et ne tranche rien : une assertion figée à modifier, un TDD inadapté ou un amendement lui sont rendus comme des décisions, que la commande vous pose. La commande garde la réouverture, la relecture (la vôtre ou celle du `test-reviewer`), les décisions, le commit et le gel. Toute correction des tests après la relecture, ou après votre choix sur une décision, passe par un `test-writer` neuf, avec la liste des points à traiter. Il ne modifie ou ne retire un test figé que sur une décision de votre part portée par ce brief, ou pour retirer une preuve ponctuelle que le plan nomme. Son modèle et son effort se règlent par ses options ([Modèle et effort des sous-agents](../reference/configuration#modele-et-effort-des-sous-agents)).
+
 ### Étape 1 : écrire les tests
 
 Chaque `AC-x` testable de la spec donne au moins un test, dont le nom se termine par l’étiquette du critère, identifiant du chantier compris :

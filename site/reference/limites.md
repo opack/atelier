@@ -69,6 +69,16 @@ Le [bandeau d’état](./configuration#bandeau-d-etat) est un *mod* : selon la d
 
 Les fils de Projet de claude.ai n’affichent pas les bandeaux des plugins, quelle que soit la version.
 
+### L’autopilot et la version de Claude Code
+
+L’[autopilot](../agent/autopilot) exige des sous-agents qui invoquent une skill, lancent leurs propres sous-agents (deux niveaux sous la session principale : `step-runner`, puis `implementer`, `reviewer`, `test-writer`…) et se reprennent avec leur historique. Ce qui est éprouvé, en 2.1.346 de Claude Code : l’appel d’une skill par un sous-agent et la reprise d’un sous-agent par son identifiant. L’outil de lancement d’un sous-agent s’appelle `Agent` depuis 2.1.63 (`Task` avant). L’imbrication à deux niveaux n’est pas encore éprouvée : elle reste à éprouver en local. Aucun comportement n’est garanti avec une version plus ancienne, et atelier ne prévoit pas de repli.
+
+L’imbrication demande `CLAUDE_CODE_MAX_SUBAGENT_SPAWN_DEPTH` à 2 ou plus (3 par défaut). Certaines sessions cloud la fixent à `1` : un sous-agent n’y a pas l’outil `Agent`. `step-runner` refuse alors l’étape, dès le départ, par « Arrêt : » avec cette cause, plutôt que de faire lui-même le travail d’`implementer` ou du relecteur (une revue validée sans relecteur indépendant, en silence). L’étape se lance alors à la main dans la session principale.
+
+### La limite de contexte de l’autopilot
+
+L’autopilot garde dans votre session les comptes rendus de chaque étape. Sur un très long chantier, elle peut se remplir malgré tout, et aucun seuil n’arrête l’autopilot. La parade : `/clear` (que seul vous pouvez lancer), puis `/atelier:autopilot`, l’état étant sur le disque. Une étape en cours au moment du `/clear` est relancée par un sous-agent neuf.
+
 ### Le pied de réponse
 
 L’option `status_footer` (voir [Statut en fin de réponse](./configuration#statut-en-fin-de-reponse)) a été éprouvée en 2.1.334 de Claude Code. Aucun comportement n’est garanti avec une version plus ancienne, et atelier ne prévoit pas de repli.

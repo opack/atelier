@@ -1,0 +1,92 @@
+# L’autopilot
+
+`/atelier:autopilot` **lance les commandes d’étape à votre place** : `plan`, `write-tests`, `build`, `review`, tranche après tranche, jusqu’au prochain moment qui vous revient. Il ne répond jamais à votre place : les décisions restent dans les skills d’étape, qui vous les posent comme d’habitude.
+
+## Indépendant de la supervision
+
+Deux réglages, qui se cumulent :
+
+- la [supervision](../fondations/supervision) (`full`, `light`, `minimal`) décide **quelles questions vous reviennent** ;
+- l’autopilot décide **qui tape les commandes**.
+
+Aucun niveau de supervision n’est réservé à l’autopilot, et l’autopilot n’allège aucune question.
+
+| Supervision | Sans autopilot | Avec autopilot |
+|---|---|---|
+| `full` | Vous tapez chaque commande d’étape et vous décidez de tout, y compris de la relecture des tests et de chaque validation. | Vous lancez l’autopilot une fois, puis vous répondez à tout sans taper de commande d’étape : il pose chaque question à son tour. |
+| `light` | Vous tapez chaque commande d’étape, mais vous ne décidez que de la spec, du plan, des décisions à trancher et de la revue du chantier. | Vous lancez l’autopilot une fois : il avance seul sur ce que l’IA valide, et vous ne répondez qu’aux décisions. |
+| `minimal` | Vous tapez chaque commande d’étape, mais vous ne décidez que de la spec et de la revue du chantier, sur le dossier de décisions. | Vous lancez l’autopilot et vous vous comportez en product owner : vous signez la spec, puis vous validez la revue du chantier, et rien d’autre. |
+
+À tous les niveaux, la signature, l’acceptation d’un ADR, l’amendement de la spec et la clôture restent des commandes que **vous** tapez : l’autopilot s’arrête devant chacune et vous la nomme.
+
+## Le lancement
+
+```text
+/atelier:autopilot
+```
+
+La commande agit sur le chantier actif ([`/atelier:use`](../reference/commandes) pour en désigner un autre). Elle annonce d’abord le modèle et l’effort de son sous-agent d’étape, comme les autres commandes à sous-agent (voir [Les sous-agents](./modes)), puis boucle :
+
+1. **Avant chaque étape**, elle demande à la CLI quoi faire : `atelier autopilot --json`. La CLI décide seule, l’autopilot ne déduit rien de git ni de l’état ; elle répond `run` avec la commande à lancer, ou `stop` avec la raison et la commande que vous lancez ([Commandes](../reference/commandes#ligne-de-commande-atelier)).
+2. Sur `run`, elle confie l’étape à un sous-agent d’étape.
+3. À son retour, elle recommence, jusqu’à un arrêt.
+
+L’autopilot lance aussi la **revue du chantier**, y compris la revue unique d’un chantier à tranche unique : c’est une étape comme les autres, dont la validation vous est posée.
+
+## Les sous-agents d’étape et l’historique
+
+Chaque étape est menée par un sous-agent `step-runner` **neuf**. Il invoque la skill d’étape comme si vous l’aviez tapée et lance lui-même ses propres sous-agents (`implementer`, `reviewer`, `test-writer`…), donc deux niveaux sous votre session. Il reçoit une seule commande et les chemins du chantier, jamais la conversation.
+
+Le travail lourd vit dans les sous-agents : votre session ne garde que leurs **comptes rendus**, qui forment l’historique du chantier, relisible après coup. Le transcript complet de chaque sous-agent reste consultable (`/tasks`).
+
+Rien n’est écrit sur le disque par l’autopilot. Il ne garde en mémoire que l’empreinte de l’état rendue après la dernière étape menée à son terme, l’identifiant du sous-agent qui attend une réponse, et les comptes rendus. Si une compaction les perd, il lance l’étape que désigne la CLI : au pire, une étape est relancée une fois de plus.
+
+## Les questions relayées
+
+Un sous-agent ne peut pas vous interroger. Quand la skill d’étape doit vous solliciter, `step-runner` s’arrête et **rend la sollicitation telle quelle** : options, recommandation, conséquence de chacune, sans rien trancher. L’autopilot vous la pose, tout entière, sans y ajouter sa propre recommandation. Puis il **reprend le même sous-agent**, avec tout son historique, en lui relayant votre réponse mot pour mot (`Réponse de l’utilisateur : « … »`), et l’étape se termine selon votre choix.
+
+Si le sous-agent ne peut plus être repris (réponse donnée dans une autre session, identifiant perdu), un sous-agent neuf relance l’étape d’après le disque, et la question revient.
+
+Une sollicitation n’est donc pas un arrêt : l’autopilot la pose et continue avec la réponse.
+
+## La pause et la reprise
+
+Dans votre réponse à une sollicitation, demandez une pause, en langage naturel ou par `/atelier:autopilot stop`. L’autopilot s’arrête sans reprendre le sous-agent : vous échangez aussi longtemps que vous voulez, puis vous relancez `/atelier:autopilot`, qui reprend **d’après l’état du disque**. L’étape interrompue est relancée par un sous-agent neuf.
+
+## Les arrêts
+
+L’autopilot s’arrête en disant pourquoi et quelle commande vous lancez ensuite. Les arrêts de la CLI portent un code stable (`reason`) :
+
+| Code | Cas | Vous lancez |
+|---|---|---|
+| `reserved-command` | la prochaine commande vous est réservée | `/atelier:sign`, `/atelier:close` |
+| `adr-to-accept` | un ADR proposé du chantier attend votre accord | `/atelier:adr NNNN` |
+| `no-spec` | le chantier désigné n’a pas de spec | `/atelier:new` |
+| `epic` | un EPIC : l’autopilot ne mène que les chantiers, un par un | un chantier enfant |
+| `spike-without-tdd` | un SPIKE sans TDD n’est pas mené | l’étape à la main |
+| `not-installed`, `companion` | projet non installé, compagnon inutilisable | `/atelier:init` |
+| `supervision-invalid` | supervision illisible | corriger la spec ou la configuration |
+| `closed` | chantier clos ou abandonné | rien à enchaîner |
+| `no-work-item` | aucun chantier actif | `/atelier:use <ID>` |
+| `no-progress` | une étape s’est terminée sans faire avancer l’état du chantier (même empreinte avant et après) : elle attend l’humain, ou a échoué | la commande de l’étape, à la main, pour voir ce qui bloque |
+
+Deux arrêts viennent de l’étape elle-même, pas de la CLI :
+
+- **un amendement de la spec** : il exige votre « oui » direct, qu’aucun relais ne remplace. L’autopilot vous donne `/atelier:amend <quoi, pourquoi>`, puis, en TDD si des critères ont bougé, `/atelier:write-tests <raison>`, puis `/atelier:autopilot` pour reprendre ;
+- **une réponse qui demande `sign`, `close` ou `adr`** : même chose, l’autopilot vous nomme la commande sans reprendre le sous-agent.
+
+Après un arrêt, le prochain lancement repart d’après le disque, sans empreinte.
+
+## Les commandes d’étape lancées à la main
+
+Une commande d’étape lancée seule, dans une session neuve ou après un arrêt de l’autopilot, **fait son étape et s’arrête** en indiquant la suivante, sans l’enchaîner. C’est le contrat de fin d’étape commun à `plan`, `write-tests`, `build` et `review` (ADR 0043) : vous pouvez toujours mener une étape seule. Lancer une autre skill d’étape pour traiter un point de sa propre étape (rouvrir les tests depuis `build`, faire corriger un point de revue) n’est pas enchaîner. Pour enchaîner plusieurs étapes, lancez l’autopilot.
+
+## La limite de contexte
+
+Votre session ne reçoit que des comptes rendus et des sollicitations, ce qui la remplit lentement. Sur un très long chantier, si elle finit par se remplir, la parade est de lancer `/clear` (vous seul pouvez le faire), puis `/atelier:autopilot` : l’état est sur le disque, rien ne se perd. L’autopilot n’a pas de seuil de contexte qui l’arrête de lui-même.
+
+## La version de Claude Code
+
+L’autopilot demande des sous-agents qui invoquent des skills, lancent leurs propres sous-agents et se reprennent avec leur historique. La version minimale, l’imbrication requise et ce qui est éprouvé sont dans [Garanties et limites](../reference/limites#l-autopilot-et-la-version-de-claude-code).
+
+La décision d’architecture est l’ADR 0046, dans `docs/adr/` du dépôt d’atelier.
