@@ -71,7 +71,7 @@ function adrRecipeProblems(source) {
   const text = source.replace(/\$\{[^}]*\}/g, '${}') // an interpolation (${VOCABULARY.adr.term}) holds dots
   const problems = []
   if (!/\/atelier:plan\b[^.;]*§\s?5[^.;]*étape 4/.test(text)) problems.push('renvoi à /atelier:plan §5 étape 4')
-  const fetch = text.search(/(?:récupèr|recupèr)\w*[^.;]*remote|\bfetch\b/i)
+  const fetch = text.search(/r[ée]cup[éè]r\w*[^.;]*remote|\bfetch\b/i)
   const create = text.search(/atelier (?:adr|\$\{\}) new\b/)
   const reserve = text.search(/commit\w*[^.;]*seul/i)
   if (fetch === -1) problems.push('récupération du remote')

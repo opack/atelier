@@ -45,5 +45,8 @@ describe('/atelier:plan : recette de création d’un ADR', () => {
     const create = step.indexOf('atelier adr new')
     const reserve = step.indexOf('Réserver le numéro')
     assert.ok(fetch < create && create < reserve, 'ordre : fetch, atelier adr new, réservation')
+    const reservation = step.slice(reserve)
+    assert.match(reservation, /\bseul\b/, reservation)
+    assert.match(reservation, /pousse/, reservation)
   })
 })

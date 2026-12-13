@@ -43,3 +43,27 @@ describe('architecture : messages qui conseillent atelier adr new', () => {
     assert.deepEqual(problems, [])
   })
 })
+
+describe('architecture : contrôle de la recette de création d’un ADR', () => {
+  const message = "crée l'ADR selon la recette de /atelier:plan §5 étape 4 : récupérer le remote, puis atelier adr new <slug> <titre>, puis commite l'ADR seul et pousse-le pour réserver son numéro"
+  const source = "crée l'${VOCABULARY.adr.term} selon la recette de /atelier:plan §5 étape 4 (récupération du remote, atelier ${FIXED_NAMES.adr} new <slug> <titre>, commit de l'${VOCABULARY.adr.term} seul puis push pour réserver son numéro)"
+
+  it('accepte la recette, dans un message comme dans le source, quelle que soit la tournure de la spec [FIX-118 AC-1, AC-2, AC-3, AC-4]', () => {
+    assert.deepEqual(adrRecipeProblems(message), [])
+    assert.deepEqual(adrRecipeProblems(source), [])
+  })
+
+  it('nomme chaque élément manquant de la recette et un ordre inversé [FIX-118 AC-1, AC-2, AC-3, AC-4]', () => {
+    for (const [label, text, missing] of [
+      ['renvoi', message.replace('/atelier:plan §5 étape 4', '/atelier:plan'), 'renvoi à /atelier:plan §5 étape 4'],
+      ['remote', message.replace('récupérer le remote, puis ', ''), 'récupération du remote'],
+      ['adr new', message.replace('atelier adr new <slug> <titre>', 'crée-le'), 'atelier adr new'],
+      ['commit seul', message.replace("commite l'ADR seul", "commite l'ADR"), "commit de l'ADR seul"],
+      ['push', message.replace(' et pousse-le', ''), 'push après le commit'],
+      ['réservation', message.replace('pour réserver son numéro', ''), 'réservation du numéro'],
+      ['ordre', "crée l'ADR selon la recette de /atelier:plan §5 étape 4 : atelier adr new <slug> <titre>, puis récupérer le remote, puis commite l'ADR seul et pousse-le pour réserver son numéro", 'ordre : remote, atelier adr new, commit'],
+    ]) {
+      assert.ok(adrRecipeProblems(text).includes(missing), `${label} : ${adrRecipeProblems(text).join(', ')}`)
+    }
+  })
+})
