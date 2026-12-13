@@ -273,3 +273,26 @@ Traitement d'un point, la cellule commence par l'un de ces mots-clés : corrigé
   - `header`, `row`, `epicPlan`, `onBranch` et `writeEpic` sont recopiés entre les deux nouveaux fichiers de tests.
   - `integrationEpics` appelle `integrationBranchName` sans le garde-fou `epic-directory-not-found` de `workItemBase` (cas qui ne se produit pas en pratique).
   - Sans branche de référence, `overview --json` signale la cause deux fois (`unavailable` et `no-reference-branch`), voulu par OD33.
+
+## Revue 2 : tranche 7 : 2026-12-13
+- Commit revu : e1ff096
+- Base : 2c8de3a (diff des corrections : 25c63c8..HEAD)
+- Corrections depuis la revue 1 : d22a15c, 6034f71, 6f83890, 31a32c6, 6279f6a, e1ff096
+
+### Bloquant
+| Point | Fichier | Traitement |
+|---|---|---|
+| Aucun | | |
+
+### À discuter
+| Point | Fichier | Traitement |
+|---|---|---|
+| RD29. Le commentaire de `lotProblemText` coiffe `lotLabel` depuis la correction RD28 | plugins/atelier/lib/problems-epic-plans.mjs:163-173 | corrigé (a294c05) : commentaire remis au-dessus de `lotProblemText` (Didier, 2026-12-13) |
+| RD30. Le test RD28 porte l'étiquette AC-17 alors que le plan invalide relève de l'AC-19 | plugins/atelier/test/problems-epic-plans.test.mjs:302 | exception acceptée : Didier, 2026-12-13, rouvrir et regeler les tests pour une étiquette coûte plus que le défaut, aucun critère ne reste sans test |
+
+- Bilan de la revue : aucun bloquant ; RD22 à RD28 vérifiés réglés ; RD29 corrigé, RD30 exception acceptée ; 2032 tests verts.
+- Informations :
+  - Le test RD26 reprend le code de `remoteAhead` avec un autre plan au lieu de le paramétrer ; l'ancien test « refs divergées » est en partie redondant avec lui.
+  - Plusieurs lots sans ordre donnent plusieurs « lot sans ordre » sans dire la ligne (choix retenu pour RD28).
+  - Les nouveaux commentaires de `overview.mjs:98` et `overview.d.ts:116` dépassent 130 caractères par ligne.
+  - L'entrée OD26 de `decisions.md` a été ajustée sur place pour RD24 (noté dans le traitement de RD24).
