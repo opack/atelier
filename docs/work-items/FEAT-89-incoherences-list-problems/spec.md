@@ -11,10 +11,11 @@ signed_by: Opack
 signed_at: 2026-12-09
 rel_parent: EPIC-73
 rel_depends_on: FEAT-87, FEAT-108
-slice_tdd: no
+slice_tdd: 
 tests_commit: 
-slice: 8
-slice_base: a294c05e444c9f4605808ef4190f5d7da92d08a7
+slice: chantier
+slice_base: 9b5cfdf4c95a3e1f341f0831fb1ca76830237e43
+last_slice: 8
 ---
 
 # FEAT-89 Incohérences des chantiers dans atelier list
