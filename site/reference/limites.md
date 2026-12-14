@@ -79,6 +79,28 @@ Le [bandeau d’état](./configuration#bandeau-d-etat) est un *mod* : selon la d
 
 Les fils de Projet de claude.ai n’affichent pas les bandeaux des plugins, quelle que soit la version.
 
+### L’autopilot et la version de Claude Code
+
+En mode `step-runner`, l’[autopilot](../agent/autopilot) exige des sous-agents qui invoquent une skill, lancent leurs propres sous-agents (deux niveaux sous la session principale : `step-runner`, puis `implementer`, `reviewer`, `test-writer`…) et se reprennent avec leur historique. Ce qui est éprouvé, en 2.1.346 de Claude Code : l’appel d’une skill par un sous-agent, l’imbrication à deux niveaux et la reprise d’un sous-agent par son identifiant. L’outil de lancement d’un sous-agent s’appelle `Agent` depuis 2.1.63 (`Task` avant). Le mode direct n’exige qu’un niveau (une skill qui lance un sous-agent) ; cette capacité est éprouvée en 2.1.346 (session cloud du 2026-12-13), mais le mode direct lui-même n’a pas encore été éprouvé de bout en bout. Aucun comportement n’est garanti avec une version plus ancienne, et atelier ne prévoit pas de repli.
+
+Le mode `step-runner` demande `CLAUDE_CODE_MAX_SUBAGENT_SPAWN_DEPTH` à 2 ou plus (3 par défaut ; une valeur absente ou qui n’est pas un entier compte pour 3). Certaines sessions cloud la fixent à `1` : un sous-agent n’y a pas l’outil `Agent`. L’autopilot passe alors en [mode direct](../agent/autopilot#le-mode-direct) : il invoque la skill d’étape dans la session principale, dont les sous-agents (`implementer`, `reviewer`, `test-writer`…) restent neufs, un seul niveau en dessous. L’étape elle-même n’a plus de contexte neuf. Un `step-runner` lancé à la main avec l’imbrication coupée refuse l’étape par « Arrêt : », plutôt que de faire lui-même le travail d’`implementer` ou du relecteur.
+
+Pour garder un contexte neuf par étape, réglez la profondeur dans `.claude/settings.json` du projet :
+
+```json
+{
+  "env": {
+    "CLAUDE_CODE_MAX_SUBAGENT_SPAWN_DEPTH": "3"
+  }
+}
+```
+
+La valeur est une chaîne, et une session neuve est nécessaire pour qu’elle soit prise en compte. Éprouvé en cloud le 2026-12-13 avec Claude Code 2.1.346 : la variable vaut alors 3 et un sous-agent peut lancer un sous-agent ; l’autopilot revient au mode `step-runner`. Claude Code ne documente pas ce réglage. En mode compagnon, c’est un fichier du client qu’atelier n’écrit pas (ADR 0021) : il reste à votre charge.
+
+### La limite de contexte de l’autopilot
+
+En mode `step-runner`, votre session ne reçoit que les comptes rendus et les sollicitations de chaque étape ; en [mode direct](../agent/autopilot#le-mode-direct), elle garde la coordination de chaque étape et se remplit plus vite. Sur un très long chantier, elle peut se remplir malgré tout, et aucun seuil n’arrête l’autopilot. La parade : `/clear` (que seul vous pouvez lancer), puis `/atelier:autopilot`, l’état étant sur le disque. Une étape en cours au moment du `/clear` est relancée : par un sous-agent neuf en mode `step-runner`, dans votre session par la skill d’étape en mode direct.
+
 ### Le pied de réponse
 
 L’option `status_footer` (voir [Statut en fin de réponse](./configuration#statut-en-fin-de-reponse)) a été éprouvée en 2.1.334 de Claude Code. Aucun comportement n’est garanti avec une version plus ancienne, et atelier ne prévoit pas de repli.

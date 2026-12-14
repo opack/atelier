@@ -11,7 +11,9 @@ Valeurs recommandées de la version installée :
 | `planner` | conçoit l’approche et le découpage en tranches | `/atelier:plan` | `opus` | `high` |
 | `reviewer` | relit le code | `/atelier:review` | `opus` | `high` |
 | `spec-critic` | relit la spec avant signature, ou un ADR proposé avant son acceptation | `/atelier:sign`, `/atelier:adr` | `opus` | `high` |
+| `step-runner` | mène une étape (`plan`, `write-tests`, `build` ou `review`) pour l’autopilot, et rend sa sollicitation ou son compte rendu | `/atelier:autopilot` | `opus` | `high` |
 | `test-reviewer` | relit les tests avant leur gel, à tous les niveaux de supervision : à la place de l’utilisateur en `light` et `minimal`, avant lui en `full` ([La supervision](../fondations/supervision)) | `/atelier:write-tests` | `opus` | `high` |
+| `test-writer` | écrit les tests d’une tranche, vérifie qu’ils échouent et applique les corrections après relecture | `/atelier:write-tests` | `opus` | `high` |
 
 Pour chaque sous-agent, le modèle et l’effort se résolvent séparément, du plus fort au plus faible :
 
@@ -19,6 +21,6 @@ Pour chaque sous-agent, le modèle et l’effort se résolvent séparément, du 
 2. **votre option**, réglée une fois pour tous vos projets avec `/plugin configure atelier` (`implementer_model`, `reviewer_effort`…). Une option laissée sur `recommandé (…)` (ou vide) suit la valeur recommandée de la version installée.
 3. **la valeur recommandée** du tableau.
 
-Dans `/atelier:build`, l’argument ne règle qu’`implementer` : `overfit-checker` suit votre option ou la valeur recommandée. De même `test-reviewer` ne se règle que par ses options (`test_reviewer_model`, `test_reviewer_effort`) : l’argument de `/atelier:write-tests` est la raison d’une réouverture, pas un réglage.
+Dans `/atelier:build`, l’argument ne règle qu’`implementer` : `overfit-checker` suit votre option ou la valeur recommandée. De même `test-reviewer` et `test-writer` ne se règlent que par leurs options (`test_reviewer_model`, `test_reviewer_effort`, `test_writer_model`, `test_writer_effort`) : l’argument de `/atelier:write-tests` est la raison d’une réouverture, pas un réglage. `step-runner` ne se règle aussi que par ses options (`step_runner_model`, `step_runner_effort`) : `/atelier:autopilot` n’accepte que `stop`. Quand l’imbrication des sous-agents est coupée, l’autopilot n’utilise pas `step-runner` : voir [le mode direct](./autopilot#le-mode-direct).
 
 Avant de lancer un sous-agent, la commande annonce ce qu’elle utilise et d’où vient chaque valeur, par exemple « implementer : sonnet / medium (recommandé) ».

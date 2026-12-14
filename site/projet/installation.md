@@ -37,6 +37,8 @@ claude plugin install atelier@atelier
 
 Chaque session part d’un conteneur neuf et installe ainsi la dernière version de la branche par défaut d’atelier.
 
+En cloud, l’imbrication des sous-agents est souvent coupée : l’autopilot mène alors les étapes en [mode direct](../agent/autopilot#le-mode-direct), et le réglage `env` qui rétablit un contexte neuf par étape est dans [Garanties et limites](../reference/limites#l-autopilot-et-la-version-de-claude-code).
+
 ## Dans un projet
 
 Dans une session Claude Code ouverte sur le répertoire du projet (les commandes `/atelier:*` ne se lancent pas dans un terminal) :
