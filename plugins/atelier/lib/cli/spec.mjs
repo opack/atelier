@@ -6,6 +6,7 @@ import { atelierRootOf, parseFrontMatter, setFrontMatterValues, toProjectRelativ
 import { hasRelations, relationProblems } from '../relations.mjs'
 import { configFile } from '../companion.mjs'
 import { reducedCommandProblems } from '../checks.mjs'
+import { signTraceRefusal } from '../review-traces.mjs'
 import { appendAmendmentEntry, checkSpecParts, resolveSupervision } from '../spec.mjs'
 import { findProjectRoot, gitUserName, loadConfigOrFail, requireConfig, today } from './common.mjs'
 import { currentBranch, requireActiveWorkItem } from './identifiers.mjs'
@@ -96,7 +97,13 @@ export function commandSign() {
     console.error(messages.join('\n'))
     process.exit(2)
   }
-  const { data } = parseFrontMatter(text)
+  // Checked once the content is complete: the review is of no use on a spec that cannot be signed anyway.
+  const traceRefusal = signTraceRefusal(workItem)
+  if (traceRefusal) {
+    console.error(traceRefusal)
+    process.exit(2)
+  }
+  const { data } = workItem.spec
   const { supervision } = resolveSupervision(data, config)
   const { specPath } = updateSpec(projectRoot, config, {
     // The level is fixed at signature: written in an empty or absent field, a declared one stays.

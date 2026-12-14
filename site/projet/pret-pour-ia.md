@@ -128,7 +128,7 @@ La racine de `docs/adr/` ne contient donc que des règles en vigueur.
 Accepter un ADR est votre décision, comme la signature d’une spec. `/atelier:adr` est réservée à l’utilisateur. Elle enchaîne :
 
 1. un contrôle de forme (`atelier adr accept NNNN --check`) ;
-2. la relecture du sous-agent `spec-critic` en mode ADR, avec la liste des ADR en vigueur ; ses points sont numérotés `AB1`… (bloquants) et `AD1`… (à discuter) ;
+2. la relecture du sous-agent `spec-critic` en mode ADR, avec la liste des ADR en vigueur ; ses points sont numérotés `AB1`… (bloquants) et `AD1`… (à discuter) ; chaque passage est enregistré par `atelier record-review spec-critic --adr NNNN`, sans quoi `atelier adr accept` refuse (`--check` ne l’exige pas : voir [Des relectures exigées par la CLI](../fondations/supervision#des-relectures-exigees-par-la-cli)) ;
 3. votre « oui » explicite à « J’accepte l’ADR NNNN ? » ;
 4. le déplacement dans `docs/adr/`, la date d’acceptation, une entrée de trace dans `decisions.md`, puis le commit des chemins touchés.
 

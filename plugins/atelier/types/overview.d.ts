@@ -10,6 +10,7 @@ export type OverviewModel = {
   relations: OverviewRelation[]
   ready: ReadySection
   followUps: OverviewFollowUp[]
+  problems: ProblemsSection
   unavailable: Unavailable[]
 }
 
@@ -99,6 +100,73 @@ export type OverviewFollowUp = {
 export type OverviewFollowUpCiter = {
   id: string
   branches: string[]
+}
+
+// Inconsistencies among the work items (FEAT-89).
+export type ProblemsSection = {
+  duplicates: DuplicateProblem[]
+  stale: StaleProblem[]
+  bypasses: BypassProblem[]
+  epicPlans: EpicPlanProblem[]
+  staleDays: number
+  warnings: ProblemsWarning[]
+}
+
+// An inconsistency between the plan of an EPIC not closed and its children. `orders`: the orders of
+// the lots citing `workItem` (an order is repeated when a lot cites it several times); `parents`: the parents of `workItem` (none of them the EPIC);
+// `problems`: those of an invalid plan.
+export type EpicPlanProblem =
+  | { epic: string; code: 'invalid-plan'; problems: EpicPlanLotProblem[] }
+  | { epic: string; code: 'unknown-work-item' | 'cited-twice'; workItem: string; orders: number[] }
+  | { epic: string; code: 'other-parent'; workItem: string; orders: number[]; parents: string[] }
+  | { epic: string; code: 'not-in-plan'; workItem: string }
+
+// A problem of an invalid plan (`order`: null when it is not about a lot).
+export type EpicPlanLotProblem = {
+  code: 'several-tables' | 'empty-table' | 'invalid-order' | 'duplicate-order' | 'cell-count' | 'malformed-cell'
+  order: number | null
+  workItems: string[]
+}
+
+// A started work item judged on the last commit of its branch (`lastCommitAt`, ISO 8601; `stale`: more
+// than `staleDays` days old), or whose branch exists neither locally nor remotely.
+export type StaleProblem =
+  | { id: string; lastCommitAt: string; stale: boolean }
+  | { id: string; code: 'branch-not-found' }
+
+// The bypass of a worktree (`worktree`: its path relative to the root of the documents repository,
+// `.` for the main worktree of a project, `../…` in a companion). `checkedOut`: the branch checked out
+// in the worktree (null: detached HEAD); `workItems`: the work items whose `branch:` names `branch`;
+// `forgotten`: null when active. A file that is not a JSON object with `branch`, `reason` and `at` is
+// `unreadable`.
+export type BypassProblem =
+  | {
+      worktree: string
+      branch: string
+      reason: string
+      at: string
+      checkedOut: string | null
+      workItems: string[]
+      forgotten: null | 'branch-not-found' | 'work-item-closed'
+    }
+  | { worktree: string; code: 'unreadable' }
+
+export type ProblemsWarning = { code: 'invalid-stale-days'; value: unknown } | { code: 'no-reference-branch' } | { code: 'worktree-other-volume' }
+
+// `locations`: the trees where the duplicate occurs (null: the current tree, else a branch).
+export type DuplicateProblem =
+  | { kind: 'same-tree'; id: string; directories: string[]; locations: (string | null)[] }
+  | { kind: 'number'; number: number; workItems: DuplicateWorkItem[] }
+  | { kind: 'branch'; id: string; branches: string[] }
+
+export type DuplicateWorkItem = {
+  id: string
+  versions: DuplicateVersion[]
+}
+
+export type DuplicateVersion = {
+  location: string | null
+  directory: string
 }
 
 export type Unavailable = {

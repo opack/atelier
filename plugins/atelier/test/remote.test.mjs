@@ -3,6 +3,7 @@ import { describe, it } from 'node:test'
 import { defaultBranchCandidates, remoteChoice } from '../lib/remote.mjs'
 import { remoteRefusalMessage } from '../lib/remote.mjs'
 import { pushPlan } from '../lib/remote.mjs'
+import { defaultBranchAmong } from '../lib/remote.mjs'
 
 // The rule of the remote (ADR 0028): one pure function chooses the remote of a branch, another the
 // refs that may designate the default branch on it. The commands that apply it: remote-git.test.mjs.
@@ -108,5 +109,37 @@ describe('form of the push (pushPlan): unknown default branch', () => {
   it('hors compagnon, le remote de la branche par défaut est obligatoire : son absence lève une erreur, null voulant dire « aucun remote choisi » [TEC-96 AC-2]', () => {
     assert.throws(() => unknown({}))
     assert.doesNotMatch(unknown({ defaultRemote: null }).message, /git fetch|set-head/)
+  })
+})
+
+// The default branch among the refs already read (`atelier list --problems`, FEAT-89 slice 7): the
+// same rule as resolving the candidates with git, without a call.
+
+describe('default branch among the refs already read', () => {
+  const upstream = ['refs/remotes/upstream/HEAD', 'refs/remotes/upstream/main', 'refs/remotes/upstream/master']
+  const refsOf = (...names) => new Set(names)
+
+  it('<R>/HEAD résolu par sa cible, avant <R>/main, nom court rendu [FEAT-89 AC-19]', () => {
+    const symrefs = new Map([['refs/remotes/upstream/HEAD', 'refs/remotes/upstream/trunk']])
+    assert.equal(defaultBranchAmong(upstream, { refs: refsOf('refs/remotes/upstream/trunk', 'refs/remotes/upstream/main'), symrefs }), 'upstream/trunk')
+  })
+
+  it('cible de <R>/HEAD absente des refs lues : le candidat suivant [FEAT-89 AC-19]', () => {
+    const symrefs = new Map([['refs/remotes/upstream/HEAD', 'refs/remotes/upstream/disparue']])
+    assert.equal(defaultBranchAmong(upstream, { refs: refsOf('refs/remotes/upstream/main'), symrefs }), 'upstream/main')
+  })
+
+  it('sans <R>/HEAD : <R>/main, sinon <R>/master, jamais une branche locale du même nom [FEAT-89 AC-19]', () => {
+    const symrefs = new Map()
+    assert.equal(defaultBranchAmong(upstream, { refs: refsOf('refs/heads/main', 'refs/remotes/upstream/main', 'refs/remotes/upstream/master'), symrefs }), 'upstream/main')
+    assert.equal(defaultBranchAmong(upstream, { refs: refsOf('refs/heads/main', 'refs/remotes/upstream/master'), symrefs }), 'upstream/master')
+    assert.equal(defaultBranchAmong(upstream, { refs: refsOf('refs/heads/main'), symrefs }), null)
+  })
+
+  it('sans remote : la branche locale main, sinon master ; aucun candidat : null [FEAT-89 AC-19]', () => {
+    const local = defaultBranchCandidates({ remote: null, remotes: [] })
+    assert.equal(defaultBranchAmong(local, { refs: refsOf('refs/heads/master', 'refs/heads/main'), symrefs: new Map() }), 'main')
+    assert.equal(defaultBranchAmong(local, { refs: refsOf('refs/heads/master'), symrefs: new Map() }), 'master')
+    assert.equal(defaultBranchAmong([], { refs: refsOf('refs/heads/main', 'refs/remotes/origin/main'), symrefs: new Map() }), null)
   })
 })

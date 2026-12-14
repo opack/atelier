@@ -63,6 +63,19 @@ export function hasUnclosedCodeBlock(text) {
   return scanVisibleLines(text).unclosedFence
 }
 
+// What an unclosed HTML comment or code block of the text hides, as problems (empty when the text is
+// well closed); `hidden` completes « il masque … » (`la fin du bilan`).
+export function unclosedBlockProblems(text, hidden) {
+  const problems = []
+  if (hasUnclosedComment(text)) {
+    problems.push(`commentaire HTML non refermé (\`<!--\` sans \`-->\`) : il masque ${hidden}.`)
+  }
+  if (hasUnclosedCodeBlock(text)) {
+    problems.push(`bloc de code non refermé (\`\`\` ou ~~~ sans fermeture) : il masque ${hidden}.`)
+  }
+  return problems
+}
+
 function scanVisibleLines(text) {
   let fence = null
   let comment = false
@@ -155,6 +168,12 @@ export function normalize(text) {
     .replace(/[̀-ͯ]/g, '')
     .toLowerCase()
     .trim()
+}
+
+// A date written YYYY-MM-DD that exists in the calendar.
+export function isRealDate(date) {
+  const parsed = new Date(`${date}T00:00:00Z`)
+  return !Number.isNaN(parsed.getTime()) && parsed.toISOString().slice(0, 10) === date
 }
 
 // ---------- Paths and tool edits ----------
@@ -352,4 +371,30 @@ export function codeLogArguments({ from, excludedRefs = [], fallbackDiffMerges =
     return [...common, '--diff-merges=remerge', '--format=', `${from}..HEAD`, ...excludedRefs.map((ref) => `^${ref}`)]
   }
   return [...common, ...(fallbackDiffMerges ? [`--diff-merges=${fallbackDiffMerges}`] : []), '--format=', `${from}..HEAD`]
+}
+
+// The worktrees of `git worktree list --porcelain -z`: [{ path, branch (short name; null: detached
+// HEAD), prunable }], in the order of git (the main worktree first); a bare repository is left out.
+export function parseWorktrees(output) {
+  const worktrees = []
+  let current = null
+  for (const field of output.split('\0')) {
+    if (field === '') {
+      current = null
+      continue
+    }
+    const [key, ...rest] = field.split(' ')
+    const value = rest.join(' ')
+    if (key === 'worktree') {
+      current = { path: value, branch: null, prunable: false, bare: false }
+      worktrees.push(current)
+    } else if (current && key === 'branch') {
+      current.branch = value.replace(/^refs\/heads\//, '')
+    } else if (current && key === 'prunable') {
+      current.prunable = true
+    } else if (current && key === 'bare') {
+      current.bare = true
+    }
+  }
+  return worktrees.filter((worktree) => !worktree.bare).map(({ path, branch, prunable }) => ({ path, branch, prunable }))
 }

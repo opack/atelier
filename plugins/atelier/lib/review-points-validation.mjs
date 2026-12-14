@@ -5,28 +5,34 @@
 import { escapeRegExp, FIXED_NAMES } from './common.mjs'
 import { hasIntegrationBranch, isEpicHeader } from './integration.mjs'
 import { isPostponedToSlice, parseReviewPoints } from './review-points.mjs'
-import { sliceState, WORK_ITEM_SLICE } from './slices.mjs'
+import { currentReviewScope, reviewTitleScope } from './review-sections.mjs'
+import { sliceState } from './slices.mjs'
 import { VOCABULARY } from './vocabulary.mjs'
 
 const REVIEW = VOCABULARY.review
+const SCOPES = REVIEW.scopes
 const SLICE_WORD = REVIEW.postponedSlice
-const WORK_ITEM_WORD = REVIEW.workItemScope
 
-const DATE = '\\d{4}-\\d{2}-\\d{2}'
-const TITLE = escapeRegExp(REVIEW.title)
-// `Revue 1 : tranche 2 : 2026-12-09`, `Revue 1 : chantier : 2026-12-09`, `Revue 1 : 2026-12-09`.
-const SLICE_TITLE = new RegExp(`^${TITLE} \\d+ : ${escapeRegExp(SLICE_WORD)} (\\d+) : ${DATE}$`)
-const WORK_ITEM_TITLE = new RegExp(`^${TITLE} \\d+ : ${escapeRegExp(WORK_ITEM_WORD)} : ${DATE}$`)
-const SINGLE_TITLE = new RegExp(`^${TITLE} \\d+ : ${DATE}$`)
+// A scope written canonically (`tranche 2`, `chantier`, `ensemble`, see reviewTitleScope) as
+// { kind: 'slice', number } | { kind: 'workItem' } | { kind: 'overall' }.
+function scopeOf(written) {
+  if (written === SCOPES.workItem) return { kind: 'workItem' }
+  if (written === SCOPES.overall) return { kind: 'overall' }
+  return { kind: 'slice', number: Number(written.slice(SCOPES.slice.length).trim()) }
+}
 
-// What a review section title says about its scope: { kind: 'slice', number } | { kind: 'workItem' }
-// | { kind: 'single' } | null for a title that is not a review title.
+// What a review section title says about its scope (see scopeOf), or null for a title that is not
+// a well-formed review title: the titles are read like set-reviewed reads them (reviewTitleScope).
 function sectionScope(title) {
-  const slice = SLICE_TITLE.exec(title)
-  if (slice) return { kind: 'slice', number: Number(slice[1]) }
-  if (WORK_ITEM_TITLE.test(title)) return { kind: 'workItem' }
-  if (SINGLE_TITLE.test(title)) return { kind: 'single' }
-  return null
+  const read = reviewTitleScope(title)
+  return read?.scope ? scopeOf(read.scope) : null
+}
+
+// The scope under review of a work item, like sectionScope (never null), read like set-reviewed
+// reads it (currentReviewScope); `single` marks a work item with a single slice, whose review has
+// the work item scope.
+function currentScope(workItem) {
+  return { ...scopeOf(currentReviewScope(workItem)), single: sliceState(workItem).model !== 'sliced' }
 }
 
 // Only these treatments release a point to discuss; case ignored, the keyword must end the word.
@@ -36,44 +42,42 @@ const isReleasing = (treatment) => RELEASING.test(String(treatment ?? '').normal
 
 const POSTPONED_NUMBER = new RegExp(`\\b${escapeRegExp(SLICE_WORD)}\\s+(\\d+)`, 'iu')
 
-// The scope under review of a work item: { kind, number } like sectionScope (never null).
-function currentScope(workItem) {
-  const state = sliceState(workItem)
-  if (state.model === 'sliced') {
-    return state.slice === WORK_ITEM_SLICE ? { kind: 'workItem' } : { kind: 'slice', number: state.slice }
-  }
-  return { kind: 'single' }
-}
-
 const sameScope = (left, right) => left.kind === right.kind && left.number === right.number
 
 // The title model of a review section of the scope under review.
 function titleModel(scope) {
-  if (scope.kind === 'slice') return `${REVIEW.title} N : ${SLICE_WORD} ${scope.number} : <date>`
-  return scope.kind === 'workItem' ? `${REVIEW.title} N : ${WORK_ITEM_WORD} : <date>` : `${REVIEW.title} N : <date>`
+  return `${REVIEW.heading} N : ${writtenScope(scope)} : <date>`
 }
 
+function writtenScope(scope) {
+  if (scope.kind === 'slice') return `${SCOPES.slice} ${scope.number}`
+  return scope.kind === 'workItem' ? SCOPES.workItem : SCOPES.overall
+}
+
+// The scope as review-ids gives it: `tranche N`, `chantier`, or null for a work item with a single
+// slice and for the overall review of an EPIC.
 function scopeLabel(scope) {
-  if (scope.kind === 'slice') return `${SLICE_WORD} ${scope.number}`
-  return scope.kind === 'workItem' ? WORK_ITEM_WORD : null
+  if (scope.single || scope.kind === 'overall') return null
+  return writtenScope(scope)
 }
 
-// The newest slice a postponement can already target: the current one, or the last of the plan
-// for the review of the whole work item.
+// The newest slice a postponement can already target: the current one, the last of the plan for
+// the review of the whole work item, 1 for a work item with a single slice or an EPIC.
 function currentSliceNumber(scope, data) {
   if (scope.kind === 'slice') return scope.number
-  if (scope.kind === 'workItem') return Number(data.last_slice) || Infinity
+  if (scope.kind === 'workItem' && !scope.single) return Number(data.last_slice) || Infinity
   return 1
 }
 
 // Whether a section of another scope than the one under review cannot belong to this review: a scope
 // that does not exist for it (future slice, work item review outside the review of the work item,
-// no scope in a sliced work item, slice title in a single-slice work item), or one placed after the
-// first section of the scope under review. Earlier slices before the work item review are normal.
+// any other scope for a work item with a single slice or the overall review of an EPIC), or one
+// placed after the first section of the scope under review. Earlier slices before the work item
+// review are normal.
 function isImpossibleSection(sectionOf, scope, sliceNumber, afterCurrent) {
   if (afterCurrent) return true
-  if (scope.kind === 'single') return sectionOf.kind !== 'single'
-  // Never called for the scope under review: a section without slice is impossible in any other scope.
+  if (scope.single || scope.kind === 'overall') return true
+  // Never called for the scope under review: only an earlier slice can belong to another scope.
   if (sectionOf.kind !== 'slice') return true
   return sectionOf.number > sliceNumber
 }
@@ -184,14 +188,14 @@ export function reviewValidation({ workItem, supervision, supervisionProblem, re
       const titles = [...new Set(unreadable.map((entry) => `« ${entry.section} »`))].join(', ')
       return { ...base, waiting, validation: 'user', validationReason: `aucune revue de la portée en cours, mais section(s) non lue(s) comme revue : ${titles}${problemSuffix}` }
     }
-    return none(`aucune revue de la portée en cours (${base.scope ?? 'chantier à tranche unique'}) consignée dans ${FIXED_NAMES.review}${problemSuffix}`, { ...base, waiting })
+    return none(`aucune revue de la portée en cours (${writtenScope(scope)}${scope.single ? ', chantier à tranche unique' : ''}) consignée dans ${FIXED_NAMES.review}${problemSuffix}`, { ...base, waiting })
   }
   const result = (validation, validationReason) => ({ ...base, waiting, validation, validationReason: `${validationReason}${problemSuffix}` })
   if (isEpicHeader(data)) {
     return result('user', 'revue d’ensemble d’un EPIC : validée par l’utilisateur')
   }
-  if (scope.kind === 'workItem' || scope.kind === 'single') {
-    return result('user', scope.kind === 'workItem' ? 'revue du chantier : validée par l’utilisateur' : 'chantier à tranche unique : validé par l’utilisateur')
+  if (scope.kind !== 'slice') {
+    return result('user', scope.single ? 'chantier à tranche unique : validé par l’utilisateur' : 'revue du chantier : validée par l’utilisateur')
   }
   if (supervision === 'light' || supervision === 'minimal') {
     return waiting.length === 0
