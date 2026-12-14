@@ -11,9 +11,11 @@ signed_by: Opack
 signed_at: 2026-12-10
 rel_parent: EPIC-14
 slice_tdd: yes
-tests_commit: 70f4311
+tests_commit: 
 slice: 6
 slice_base: 425ed1562d057939be726c5c3896ded7ab52305c
+tests_reviewed_at: 
+overfit_checked_at: 
 ---
 
 # FEAT-111 Compagnon à n'importe quel emplacement, y compris dans le projet
@@ -155,3 +157,4 @@ Questions si manquant : qui peut lire / écrire quoi, et où l'autorisation est-
 - 2026-12-14 : tests regelés : 95875c4
 - 2026-12-14 : tests rouverts (gel quitté : 95875c4) (Claude) : OD34 de la relance du contrôle de surapprentissage de la tranche 6 : avec GIT_SSH défini, une core.sshCommand configurée sert sans BatchMode (test ajouté)
 - 2026-12-14 : tests regelés : 70f4311
+- 2026-12-14 : tests rouverts (gel quitté : 70f4311) : FEAT-109 exige une section de revue avant set-reviewed : ajouter writeReview aux 2 tests AC-6 de review-companion
