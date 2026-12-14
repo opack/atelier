@@ -10,7 +10,7 @@ created_at: 2026-12-13
 signed_by: Opack
 signed_at: 2026-12-13
 slice_tdd: yes
-tests_commit: f196e4f
+tests_commit: 
 slice: 3
 slice_base: 544ed05cb9d223f2b61d7d8d41009ad1dc8b1798
 ---
@@ -170,3 +170,4 @@ Dépôts jetables (helpers de `test/`, `helpers-companion.mjs` pour le compagnon
 - 2026-12-14 : tests regelés : 4495078
 - 2026-12-14 : tests rouverts (gel quitté : 4495078) : OD6 et OD8 (correction de RD8, revue 1 tranche 2) : commande --set-upstream-to quand la branche locale existe déjà (décision de l’utilisateur) ; test unitaire de splitRemoteRef
 - 2026-12-14 : tests regelés : 864c35e
+- 2026-12-14 : tests rouverts (gel quitté : f196e4f) : OD9 OD10 OD11 (overfit-checker tranche 3) : version inchangée par un commit de code sur la branche officielle et --here sans --json (AC-16, AC-17) ; use EPIC --here équivaut à use EPIC (AC-15, AC-16) ; avertissement clos avec l'avance rapide de --here (AC-13, AC-17)
