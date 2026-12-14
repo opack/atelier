@@ -144,3 +144,15 @@ Une entrée écrite par l'IA sans accord de l'utilisateur, à tout niveau de sup
 ## 2026-12-14 (Claude) : `splitRemoteRef`, décomposition d'une ref distante au plus long remote connu
 - Retenu : `splitRemoteRef(ref, remotes)` (`lib/pointer-official.mjs`) coupe au plus long remote connu suivi de `/`, sinon au premier segment ; testée unitairement (OD8). `discarded` garde sa forme ; `discardedTracks` s'y ajoute.
 - Écarté : couper au premier `/` (faux pour un remote `team/fork`) ; changer la forme de `discarded`.
+
+## 2026-12-14 : `use X --here` sur la branche officielle en retard sur `r/b` (relecture des tests, tranche 3)
+- Contexte : sur `b` elle-même, avec la version officielle portée seulement par `r/b`, AC-16 (« sur la branche officielle, `use X --here` équivaut à `use X` ») et AC-17 (« merge --ff-only » si HEAD est ancêtre) se contredisaient.
+- Retenu : AC-16, refus identique à `use X` (AC-32, « fusionne r/b dans b »), sans avance rapide ; un test le fige.
+- Écarté : l'avance rapide sur `origin/b` avec un amendement d'AC-16 (`use` et `--here` divergeraient sur `b`) ; ne rien tester (choix laissé à l'implémentation).
+
+## 2026-12-14 : refus d'AC-17 quand HEAD n'est pas ancêtre de la version officielle (relecture des tests, tranche 3)
+- Retenu : le refus doit nommer aussi la branche officielle, pas seulement X.
+- Écarté : n'exiger que l'identifiant (tout refus le cite).
+
+## 2026-12-14 (Claude) : RD5, utilitaires de test partagés
+- Retenu : `pointerOf`, `specPathOf`, `specOf`, `repositoryWithOrigin`, `branchWith`, `touchWorkItem` et `assertRefused` vont dans `test/helpers.mjs` ; `pointer-use-here.test.mjs` et les fichiers des tranches suivantes les importent. Les copies des fichiers figés des tranches 1 et 2 restent : leur retrait ne serait pas un déplacement à l'identique (une seule copie ajoutée pour cinq retirées), donc une réouverture, que RD5 excluait (« sans toucher au gel »).
