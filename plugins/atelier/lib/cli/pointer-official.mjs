@@ -2,7 +2,7 @@
 
 import { gitOutput, isAncestor } from './common.mjs'
 import { remoteOfBranchFunction } from './remote.mjs'
-import { groupVersions, needsCommit, officialBranch } from '../pointer-official.mjs'
+import { discardedRefs, groupVersions, needsCommit, officialBranch } from '../pointer-official.mjs'
 import { headerOf } from '../relations.mjs'
 import { readWorkItemIndex } from './relations.mjs'
 
@@ -19,14 +19,15 @@ export function readOfficialBranch(projectRoot, config, id, current) {
   const { index } = readWorkItemIndex(projectRoot, config, current)
   const entry = index.get(id)
   if (!entry) {
-    return { kind: 'unfound', branch: null, ref: null, commit: null, candidates: [], localBehind: false, local: false, header: null }
+    return { kind: 'unfound', branch: null, ref: null, commit: null, candidates: [], data: null, holders: [], discarded: [], local: false, localBehind: false, remoteRef: null, header: null }
   }
   const folderOf = (directory) => `${config.workItemsDir.replaceAll('\\', '/').replace(/\/$/, '')}/${directory}`
-  const versions = entry.branches.map((version) => ({ name: version.branch, local: version.local, declared: version.data?.branch ?? '', directory: version.directory, commit: null, current: false }))
+  const versions = entry.branches.map((version) => ({ name: version.branch, local: version.local, declared: version.data?.branch ?? '', directory: version.directory, commit: null, current: false, data: version.data ?? null }))
   if (entry.here) {
-    versions.push({ name: current, local: true, declared: entry.here.branch ?? '', directory: entry.directory, commit: null, current: true })
+    versions.push({ name: current, local: true, declared: entry.here.branch ?? '', directory: entry.directory, commit: null, current: true, data: entry.here })
   }
-  const groups = groupVersions(versions, remoteOfBranchFunction(projectRoot))
+  const remoteOf = remoteOfBranchFunction(projectRoot)
+  const groups = groupVersions(versions, remoteOf)
   for (const group of groups.filter(needsCommit)) {
     for (const version of [group.local, group.remote].filter(Boolean)) {
       const ref = version.current ? 'HEAD' : version.local ? `refs/heads/${version.name}` : `refs/remotes/${version.name}`
@@ -35,8 +36,31 @@ export function readOfficialBranch(projectRoot, config, id, current) {
   }
   const result = officialBranch({
     groups,
+    discarded: discardedRefs(versions, groups),
     contains: (a, b) => isAncestor(projectRoot, b, a),
     independent: (commits) => gitOutput(projectRoot, ['merge-base', '--independent', ...commits])?.split('\n').filter(Boolean) ?? commits,
   })
-  return { ...result, header: headerOf(entry) }
+  return { ...result, ...branchFacts(projectRoot, result.branch, remoteOf), header: headerOf(entry) }
+}
+
+// Tip commit of a full ref, null when the ref does not exist.
+const tipOf = (projectRoot, ref) => gitOutput(projectRoot, ['rev-parse', '--verify', '-q', `${ref}^{commit}`])
+
+// Facts of git about branch `branch` (null: none): `local` (the local branch exists, with or without the work
+// item), `remoteRef` (its short remote ref `r/b`, `r` being the remote of the rule, null when absent) and
+// `localBehind` (the tip of `b` is an ancestor of the tip of `r/b` and differs from it: a lag on the branches,
+// not on the work item versions).
+function branchFacts(projectRoot, branch, remoteOf) {
+  const none = { local: false, localBehind: false, remoteRef: null }
+  if (!branch) {
+    return none
+  }
+  const localTip = tipOf(projectRoot, `refs/heads/${branch}`)
+  const remote = remoteOf(branch)
+  const remoteTip = remote ? tipOf(projectRoot, `refs/remotes/${remote}/${branch}`) : null
+  return {
+    local: localTip !== null,
+    remoteRef: remoteTip ? `${remote}/${branch}` : null,
+    localBehind: Boolean(localTip && remoteTip && localTip !== remoteTip && isAncestor(projectRoot, localTip, remoteTip)),
+  }
 }

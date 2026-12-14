@@ -6,9 +6,10 @@ import { readFileSync, writeFileSync } from 'node:fs'
 import { join } from 'node:path'
 import { atelierRootOf, FIXED_NAMES, toProjectRelativePath } from '../common.mjs'
 import { workItemIdFromDirectoryName } from '../identifiers.mjs'
+import { parseWorktrees } from '../branches.mjs'
 import { actionsText, branchHeaderProblem, decideUse, officialRuleApplies, specCommitDecision, withBranchHeader } from '../pointer.mjs'
 import { ensureAtelierDirectory } from './companion.mjs'
-import { committedFileText, findProjectRoot, requireConfig, uncommittedFiles } from './common.mjs'
+import { committedFileText, findProjectRoot, gitOutput, requireConfig, uncommittedFiles } from './common.mjs'
 import { currentBranch } from './identifiers.mjs'
 import { readOfficialBranch } from './pointer-official.mjs'
 import { pointerPath, readPointer, readSpecHeaders } from './pointer.mjs'
@@ -61,6 +62,7 @@ export function commandUse(args) {
   const headers = readSpecHeaders(projectRoot, config)
   const here = headers.find((header) => header.id === id)
   const applies = officialRuleApplies({ branch, companion: atelierRootOf(projectRoot, config) !== projectRoot, header: here?.data })
+  const official = applies ? readOfficialBranch(projectRoot, config, id, branch) : null
   const decision = decideUse({
     id,
     branch,
@@ -71,7 +73,8 @@ export function commandUse(args) {
     workItemsDir: config.workItemsDir,
     mode: config.mode,
     ignoreCase: config.ignoreCase,
-    official: applies ? readOfficialBranch(projectRoot, config, id, branch) : null,
+    official,
+    worktrees: official ? parseWorktrees(gitOutput(projectRoot, ['worktree', 'list', '--porcelain']) ?? '') : [],
   })
   if (decision.refusal) {
     fail(decision.refusal)

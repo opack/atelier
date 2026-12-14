@@ -3,7 +3,7 @@
 // questions `contains` and `independent`, answered by lib/cli/pointer-official.mjs.
 
 // A ref version is { name (short ref: `b` or `r/b`), local (a local branch, or HEAD for the current
-// one), declared (its `branch:`), commit (its version commit, null when none), current }.
+// one), declared (its `branch:`), commit (its version commit, null when none), current, data (its header) }.
 
 // Groups the ref versions by branch: a local ref `b` and the ref `<r>/b` form one branch when `r` is the
 // remote of `b` (`remoteOf(b)`, by the rule of the remote, ADR 0028: the one `b` tracks, else origin, else the
@@ -35,6 +35,13 @@ export function groupVersions(versions, remoteOf) {
   return [...groups.values()]
 }
 
+// The remote refs that carry a version but belong to no group (their remote is not the one of the rule of the
+// remote): → [name], in order of appearance.
+export function discardedRefs(versions, groups) {
+  const kept = new Set(groups.map((group) => group.remote?.name).filter(Boolean))
+  return versions.filter((version) => !version.local && !kept.has(version.name)).map((version) => version.name)
+}
+
 // Whether the commit of the versions of the group is needed: only a group that has a self-declared version
 // counts in the rule, so only those cost a `git log`.
 export function needsCommit(group) {
@@ -42,38 +49,40 @@ export function needsCommit(group) {
 }
 
 // The version of a group, whichever of its two refs contains the other (the local one when they are equal):
-// → { version, localBehind } or { diverged: true }. A version without commit contains nothing.
+// → { version } or { diverged: true }. A version without commit contains nothing.
 function groupVersion(group, contains) {
   const { local, remote } = group
   if (!local || !remote) {
-    return { version: local ?? remote, localBehind: false }
+    return { version: local ?? remote }
   }
   if (local.commit && local.commit === remote.commit) {
-    return { version: local, localBehind: false }
+    return { version: local }
   }
   if (local.commit && remote.commit && contains(local.commit, remote.commit)) {
-    return { version: local, localBehind: false }
+    return { version: local }
   }
   if (local.commit && remote.commit && contains(remote.commit, local.commit)) {
-    return { version: remote, localBehind: true }
+    return { version: remote }
   }
   // Without commit on one side (the current version, not committed yet): the local one decides.
-  return local.commit && remote.commit ? { diverged: true } : { version: local, localBehind: false }
+  return local.commit && remote.commit ? { diverged: true } : { version: local }
 }
 
 // The official branch from the `groups` (see groupVersions), the commit of the versions that need it set.
 // `contains(a, b)`: whether commit `a` has commit `b` as an ancestor. `independent(commits)`: those of the
 // commits that no other one contains (`git merge-base --independent`), called only when several distinct
-// commits compete. → { kind, branch, ref, commit, candidates, localBehind, local }:
+// commits compete. → { kind, branch, ref, commit, candidates, data, holders }:
 // - found: `branch` is the official branch, `ref` the ref (`b` or `r/b`) that holds its version, `commit` its
-//   version commit (null when not committed), `localBehind` when `r/b` holds a version newer than `b`,
-//   `local` whether the branch exists locally;
+//   version commit (null when not committed), `data` its header;
 // - ambiguous: `candidates` are the branches of the versions that no other contains;
 // - diverged: `branch` is the branch whose `b` and `r/b` versions do not contain each other;
-// - unfound: no version declares its own branch.
-export function officialBranch({ groups, contains, independent }) {
-  const none = { branch: null, ref: null, commit: null, candidates: [], localBehind: false, local: false }
-  const resolved = groups.map((group) => ({ group, ...(needsCommit(group) ? groupVersion(group, contains) : { version: group.local ?? group.remote, localBehind: false }) }))
+// - unfound: no version declares its own branch;
+// `holders` are the branches that carry a version of the work item, whatever the kind; `discarded` are the remote
+// refs that carry one too but belong to no group (see discardedRefs). Whether the branch
+// exists locally and is behind its remote one is a fact of git: the caller adds it.
+export function officialBranch({ groups, contains, independent, discarded = [] }) {
+  const none = { branch: null, ref: null, commit: null, candidates: [], data: null, holders: groups.map((group) => group.branch), discarded }
+  const resolved = groups.map((group) => ({ group, ...(needsCommit(group) ? groupVersion(group, contains) : { version: group.local ?? group.remote }) }))
   const diverged = resolved.find((entry) => entry.diverged)
   if (diverged) {
     return { ...none, kind: 'diverged', branch: diverged.group.branch }
@@ -82,7 +91,7 @@ export function officialBranch({ groups, contains, independent }) {
   if (own.length === 0) {
     return { ...none, kind: 'unfound' }
   }
-  const found = (entry) => ({ ...none, kind: 'found', branch: entry.group.branch, ref: entry.version.name, commit: entry.version.commit, localBehind: entry.localBehind, local: Boolean(entry.group.local) })
+  const found = (entry) => ({ ...none, kind: 'found', branch: entry.group.branch, ref: entry.version.name, commit: entry.version.commit, data: entry.version.data ?? null })
   if (own.length === 1) {
     return found(own[0])
   }

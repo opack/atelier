@@ -119,6 +119,11 @@ export function switchAction(branch) {
   return ['switch', branch]
 }
 
+// The action that creates local branch `branch` tracking the remote ref `remoteRef` (`r/b`) and switches to it.
+export function trackAction(branch, remoteRef) {
+  return ['switch', '-c', branch, '--track', remoteRef]
+}
+
 // The commands to run, as shown to the user: `git switch feat/x`.
 export function actionsText(actions) {
   return actions.map((action) => `git ${action.join(' ')}`).join('\n')
@@ -131,15 +136,34 @@ export function officialRuleApplies({ branch, companion = false, header = null }
   return isOnBranch(branch) && !companion && !(header && isEpicHeader(header) && !hasIntegrationBranch(header))
 }
 
+// Refusal that proposes to merge the remote branch of the official branch into it.
+function mergeRefusal(reason, official) {
+  const remote = official.remoteRef ?? official.ref
+  return `${reason} : fusionne ${remote} dans ${official.branch}, puis relance la commande.`
+}
+
+// Why the switch to the official branch of `id` cannot be proposed (null when it can): a tree that is not
+// clean (the files are cited), a branch already checked out in another worktree (its path is given).
+function switchRefusal({ id, official, changedFiles, worktrees }) {
+  if (changedFiles.length) {
+    const shown = changedFiles.slice(0, 5).join(', ')
+    const more = changedFiles.length > 5 ? ` et ${changedFiles.length - 5} autre(s)` : ''
+    return `Une bascule vers ${official.branch} (branche de ${id}) exige un arbre propre : fichiers modifiés ou non suivis (${shown}${more}). Commite-les ou mets-les de côté, puis relance la commande.`
+  }
+  const other = worktrees.find((worktree) => worktree.branch === official.branch)
+  return other ? `${official.branch} (branche de ${id}) est déjà extraite dans un autre worktree : ${other.path}. Lance la commande depuis ce worktree.` : null
+}
+
 // Decides `atelier use <id>` on `branch`. `headers` are the specs of the current tree ([{ id, data }]),
 // `entries` the pointer entries, `changedFiles` the modified or untracked files, `freePaths`,
-// `workItemsDir`, `mode` and `ignoreCase` come from the configuration. `official` is the official branch of
-// the work item (see readOfficialBranch: { kind, branch, local, candidates, header, ... }); null when the rule
+// `workItemsDir`, `mode` and `ignoreCase` come from the configuration, `worktrees` are the worktrees of the
+// repository ([{ path, branch }]). `official` is the official branch of the work item (see readOfficialBranch:
+// { kind, branch, ref, local, localBehind, remoteRef, candidates, holders, data, header, ... }); null when the rule
 // does not apply (an EPIC without integration branch, which is attached to the current branch).
 // Returns { refusal } (a message), { actions } (the git commands to run first, nothing is written) or
 // { attach } (the work item becomes active on the current branch; `write` says whether `branch:` is to be
 // written, when it is empty), with `warnings`.
-export function decideUse({ id, branch, headers = [], entries = {}, changedFiles = [], freePaths = [], workItemsDir, mode, ignoreCase = false, official = null }) {
+export function decideUse({ id, branch, headers = [], entries = {}, changedFiles = [], freePaths = [], workItemsDir, mode, ignoreCase = false, official = null, worktrees = [] }) {
   if (branch === null || branch === undefined) {
     return { refusal: UNKNOWN_BRANCH }
   }
@@ -163,33 +187,53 @@ export function decideUse({ id, branch, headers = [], entries = {}, changedFiles
     return { refusal: `${id} est clos (statut : ${specStatus({ data: target.data })}) : il ne peut plus être rattaché à une branche.` }
   }
   const write = !target?.data?.branch
+  const warnings = []
   if (official) {
     if (official.kind === 'ambiguous') {
       return { refusal: `La branche officielle de ${id} est ambiguë : ${official.candidates.join(', ')} portent chacune une version qui se déclare. Fusionne l’une dans l’autre (git), ou supprime la branche périmée (/atelier:branches).` }
     }
     if (official.kind === 'diverged') {
-      return { refusal: `Les versions de ${id} sur ${official.branch} et sur son suivi distant ont divergé : fusionne le suivi distant dans ${official.branch}, puis relance la commande.` }
+      return { refusal: mergeRefusal(`Les versions de ${id} sur ${official.branch} et sur ${official.remoteRef ?? 'son suivi distant'} ont divergé`, official) }
     }
     if (official.kind === 'unfound') {
       if (!target || !write) {
-        return { refusal: `La branche officielle de ${id} est introuvable (aucune version ne déclare sa propre branche).` }
+        const discarded = official.discarded ?? []
+        const cause = discarded.length
+          ? ` Refs écartées : ${discarded.join(', ')} (leur remote n’est pas celui que retient la règle du remote : le suivi de la branche, sinon origin, sinon l’unique remote). Fixe le suivi de la branche ou le remote origin, puis relance la commande.`
+          : ''
+        if (official.holders.length === 0) {
+          return { refusal: `${id} n’existe que sur des refs distantes écartées.${cause}` }
+        }
+        return { refusal: `La branche officielle de ${id} est introuvable (aucune version ne déclare sa propre branche). Branches où ${id} existe : ${official.holders.join(', ')}. Depuis l’une d’elles, lance « /atelier:move ${id} ».${cause}` }
       }
-    } else if (official.branch !== branch) {
-      if (!official.local) {
-        return { refusal: `La branche officielle de ${id} (${official.branch}) n’existe pas en local : crée-la avant de relancer la commande.` }
+    } else if (official.branch === branch) {
+      if (official.ref !== branch) {
+        return { refusal: mergeRefusal(`La version officielle de ${id} n’est portée que par ${official.ref}`, official) }
       }
-      return { actions: [switchAction(official.branch)], warnings: [] }
+    } else {
+      const refusal = switchRefusal({ id, official, changedFiles, worktrees })
+      if (refusal) {
+        return { refusal }
+      }
+      if (!target && isClosed({ data: official.data ?? {} })) {
+        warnings.push(`${id} est clos dans sa version officielle (${official.branch}) : il ne pourra pas y être rattaché.`)
+      }
+      if (official.local && official.localBehind) {
+        warnings.push(`${official.branch} est en retard sur ${official.remoteRef} : la bascule ne la met pas à jour (fusionne ${official.remoteRef} dans ${official.branch} une fois dessus).`)
+      }
+      return { actions: [official.local ? switchAction(official.branch) : trackAction(official.branch, official.ref)], warnings }
     }
   }
   // Never attach what the current tree does not hold (the official branch is the current one, but the
-  // version lives only on its remote ref). The detailed message comes with AC-32.
+  // version lives only on its remote ref: that is AC-32, handled by mergeRefusal). What reaches here is the
+  // official branch being the current one, with its version in HEAD, but the folder of the work item deleted
+  // on disk without a commit.
   if (!target) {
     return { refusal: absent }
   }
   const active = resolveActiveWorkItem({ branch, entries, headers }).id
   const leaving = active && active !== id ? headers.find((header) => header.id === active) : null
   const left = leaving && !isClosed(leaving) ? leaving : null
-  const warnings = []
   if (left) {
     const code = changedFiles.filter((file) => !matchesAny(file, nonCodePaths({ freePaths, workItemsDir, mode }), ignoreCase))
     if (code.length) {
