@@ -75,3 +75,19 @@ Une entrée écrite par l'IA sans accord de l'utilisateur, à tout niveau de sup
 - Contexte : overfit-checker de la tranche 1 ; le commentaire annonçait un champ `known` inexistant au lieu de `header`.
 - Écarté : laisser le commentaire, parce que les tranches 2 à 7 consomment ce résultat.
 - Conséquence : correction directe, faite.
+
+## 2026-12-14 : contrat des champs `local` et `localBehind`, corrigé en tranche 2 (revue 1, RD4)
+- Contexte : le champ `local` de la règle de la branche officielle vaut « la branche locale porte une version de X », et non « la branche existe en local » ; `localBehind` compare les versions de X, alors que l'entrée du 2026-12-13 demande les pointes de branche pour AC-6.
+- Retenu : reporté en tranche 2. Contrat : `local` dit que `refs/heads/b` existe (avec ou sans X) ; le retard d'AC-6 se lit sur les pointes de `b` et `r/b`. Les tests d'AC-3 et AC-6 couvrent une branche `b` locale sans X.
+- Écarté : corriger en tranche 1 (le test toucherait AC-6) ; ne rien faire (AC-3 et AC-6 bâtis sur un contrat faux).
+
+## 2026-12-14 : utilitaires de test partagés au commit des tests de la tranche 3 (revue 1, RD5)
+- Contexte : `pointerOf`, `specOf` et `useJson` sont copiés entre `pointer-use.test.mjs` et `pointer-use-switch.test.mjs`, et divergent déjà.
+- Retenu : les déplacer dans `test/helpers.mjs` au commit des tests de la tranche 3, sans toucher au gel de la tranche 1.
+- Écarté : les laisser locaux (une copie de plus par fichier des tranches 3 à 7).
+
+## 2026-12-14 : le remote de chaque branche, selon son suivi, pour regrouper `b` et `r/b` (revue 1, RB1)
+- Contexte : tranche 1, regroupement des versions locales et distantes d'une branche (ADR 0048). La revue 1 a relevé que le remote unique de la branche par défaut contredisait l'ADR 0028 (« une branche lue prend son propre remote »).
+- Retenu : `r/b` rejoint le groupe `b` seulement si `r` est le remote de `b` selon la règle du remote (suivi s'il est un remote du dépôt, sinon `origin`, sinon l'unique remote), quelles que soient les refs présentes. Le suivi de toutes les branches est lu en un seul `git config --get-regexp`. Une ref seulement distante prend le remote d'une branche sans suivi.
+- Remplace l'entrée « un seul remote pour regrouper `b` et `r/b` » du même jour. Écarté : le remote unique, contraire à l'ADR 0028, il ignorait silencieusement la version d'un fork.
+- Détail (Claude) : un nom de ref distante `r/b` est découpé à chaque `/` (un remote peut en contenir) ; le premier découpage où `r` est le remote de `b` l'emporte.
