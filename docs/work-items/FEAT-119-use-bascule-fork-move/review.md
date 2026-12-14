@@ -21,7 +21,7 @@ Informations : remarques du relecteur sans rien à trancher, sans identifiant ; 
 | RD1. Plantage `TypeError` quand X n'est que sur `r/<branche courante>` | plugins/atelier/lib/pointer.mjs:170 | corrigé (27d891e), test ajouté (5d1821b) |
 | RD2. Commentaires de `commandUse` devenus faux | plugins/atelier/lib/cli/pointer-use.mjs:1 | corrigé (27d891e) |
 | RD3. Règle « EPIC sans branche d'intégration » codée deux fois | plugins/atelier/lib/cli/pointer-use.mjs:64 | corrigé (27d891e), test ajouté (8b95826) |
-| RD4. Le champ `local` mélange deux notions ; `localBehind` sur les versions, pas les pointes | plugins/atelier/lib/pointer-official.mjs:77 | reporté (tranche 2) : contrat consigné dans decisions.md ; décision de l'utilisateur |
+| RD4. Le champ `local` mélange deux notions ; `localBehind` sur les versions, pas les pointes | plugins/atelier/lib/pointer-official.mjs:77 | corrigé (7237b44), reporté de la tranche 2 |
 | RD5. Utilitaires de test dupliqués entre `pointer-use` et `pointer-use-switch` | plugins/atelier/test/pointer-use-switch.test.mjs:13 | reporté (tranche 3) : déplacés dans test/helpers.mjs au commit des tests de la tranche 3 ; décision de l'utilisateur |
 
 - Informations :
@@ -58,3 +58,31 @@ Informations : remarques du relecteur sans rien à trancher, sans identifiant ; 
   - `remoteOfBranchFunction` n'a pas de test unitaire dans le domaine `remote`.
   - Le refus de RD1 dit « change de branche », trompeur pour AC-32 : attendu jusqu'à la tranche 2.
 - Bilan de la revue : les quatre corrections de la revue 1 sont faites, sans régression ; une décision (RD6), limite documentée.
+
+## Revue 1 : tranche 2 : 2026-12-14
+- Commit revu : fea623d
+- Base : 60fb8db (slice_base)
+
+### Bloquant
+| Point | Fichier | Traitement |
+|---|---|---|
+| Aucun | | |
+
+### À discuter
+| Point | Fichier | Traitement |
+|---|---|---|
+| RD7. Refus « fusionne r/b dans b » à tort quand le dossier de X est supprimé sur le disque sans commit ; commentaire d'OD5 faux | plugins/atelier/lib/pointer.mjs:209 | corrigé (bf526ab), test ajouté (4495078) : option A, décision de l'utilisateur |
+| RD8. Refus des refs écartées : règle du remote en prose, `origin` en dur, aucune commande concrète | plugins/atelier/lib/pointer.mjs:202 | corrigé (bf526ab), test ajouté (4495078, 864c35e) : option A, plus `--set-upstream-to` si la branche existe (OD6), décision de l'utilisateur |
+| RD9. Entrées de la tranche 2 dans decisions.md sans marqueur `(Claude)` | docs/work-items/FEAT-119-use-bascule-fork-move/decisions.md:100 | corrigé (8553cc6) : `(Claude)` sauf OD4 ; décision de l'utilisateur |
+
+- Informations :
+  - RD4 (repris de la tranche 1) réglé : `local` et `localBehind` calculés par `branchFacts` sur les pointes.
+  - RD5 (reporté en tranche 3) : les utilitaires de test sont maintenant recopiés dans `pointer-use-guards`, `pointer-use-behind` et `pointer-use-remote` ; à inclure dans le déplacement vers `helpers.mjs`.
+  - Appels git inutiles au rattachement sur la branche courante (`branchFacts`, `git worktree list`), à revoir après les tranches 3 et 5.
+  - Le refus d'AC-10 peut citer la branche par défaut parmi les branches où X existe, d'où `move` sera refusé (AC-23).
+  - Dossier de X supprimé sans remote : refus « introuvable … git fetch » trompeur (tranche 1).
+  - Une divergence `a` / `r/a` sur une ancienne branche auto-déclarée bloque `use X` même si la branche officielle est ailleurs (règle de la tranche 1).
+  - `discardedRefs`, `holders` et `branchFacts` sans test unitaire direct.
+  - `trackAction` exporté mais utilisé seulement dans `pointer.mjs`.
+  - Contrôle de surapprentissage des corrections : OD6 (décision de l'utilisateur, option a), OD7 et OD8 (corrections directes) traités dans bf526ab.
+- Bilan de la revue : trois décisions, toutes corrigées ; RD4 réglé.
