@@ -48,7 +48,7 @@ Quand Claude Code n’autorise pas deux niveaux de sous-agents (`CLAUDE_CODE_MAX
 - **Ce qui reste isolé** : le travail lourd et les relectures indépendantes. La skill d’étape lance ses sous-agents (`implementer`, `reviewer`, `test-writer`…), neufs, un seul niveau sous votre session.
 - **Ce qui ne l’est plus** : l’étape elle-même ne tourne pas dans un contexte neuf. Votre session garde la coordination de chaque étape (texte de la skill, rapports des sous-agents, tri des points, échanges) et le souvenir des étapes précédentes.
 - **Les questions** ne sont plus relayées : la skill d’étape vous les pose directement, avec options, recommandation et conséquences. Il n’y a pas de sous-agent à reprendre.
-- **Ce qui ne change pas** : l’autopilot relit la CLI avec `--after` une fois la « Fin d’étape » atteinte ; la pause, l’amendement, `sign`, `close` et `adr` demandés dans une réponse l’arrêtent ; une étape qui s’arrête d’elle-même (amendement, test à revoir, échec) l’arrête aussi.
+- **Ce qui ne change pas** : l’autopilot relit la CLI avec `--after` une fois la « Fin d’étape » atteinte ; la pause, l’amendement, `sign`, `close` et `adr` demandés dans une réponse l’arrêtent ; une étape qui s’arrête d’elle-même (amendement, échec) l’arrête aussi ; un test qu’`implementer` juge faux ne l’arrête pas : `/atelier:build` vous pose sa question (rouvrir les tests, amender la spec ou redonner une consigne), comme en mode `step-runner`.
 - **Contexte** : il se remplit plus vite qu’en mode `step-runner` ; la parade est la même (voir plus bas).
 
 Pour retrouver un contexte neuf par étape, réglez la profondeur dans le projet : voir [Garanties et limites](../reference/limites#l-autopilot-et-la-version-de-claude-code).
@@ -84,7 +84,7 @@ L’autopilot s’arrête en disant pourquoi et quelle commande vous lancez ensu
 
 D’autres arrêts viennent de l’étape ou de votre réponse, pas de la CLI :
 
-- **un arrêt de l’étape** : `step-runner` rend `Arrêt :` (échec, test à revoir, imbrication des sous-agents coupée). L’autopilot cite la cause et la commande que vous lancez, sans rien relancer ;
+- **un arrêt de l’étape** : `step-runner` rend `Arrêt :` (échec, imbrication des sous-agents coupée). L’autopilot cite la cause et la commande que vous lancez, sans rien relancer. Un test qu’`implementer` juge faux n’en est pas un : c’est une question de `/atelier:build`, relayée comme les autres ;
 - **un amendement de la spec** : il exige votre « oui » direct, qu’aucun relais ne remplace. L’autopilot vous donne `/atelier:amend <quoi, pourquoi>`, puis, en TDD si des critères ont bougé, `/atelier:write-tests <raison>`, puis `/atelier:autopilot` pour reprendre ;
 - **une réponse qui demande `sign`, `close` ou `adr`** : même chose, l’autopilot vous nomme la commande sans reprendre le sous-agent.
 
