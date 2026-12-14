@@ -97,25 +97,25 @@ Une entrée écrite par l'IA sans accord de l'utilisateur, à tout niveau de sup
 - Retenu : garder le test tel quel ; la tranche 2 écrit le test complet d'AC-32 (refus qui propose de fusionner `r/b` dans `b`, et la variante de X présent dans l'arbre mais en retard sur `r/b`). La revue du chantier ne tient pas AC-32 pour couvert par ce seul test.
 - Écarté : changer l'étiquette (troisième réouverture pour un nom de test) ; ne rien faire (AC-32 jugé couvert à tort).
 
-## 2026-12-14 : tranche 2, `local` et `localBehind` calculés par la CLI (RD4)
+## 2026-12-14 (Claude) : tranche 2, `local` et `localBehind` calculés par la CLI (RD4)
 - Contexte : tranche 2, AC-3 et AC-6 ; la fonction pure ne connaît pas les pointes de branche.
 - Retenu : `officialBranch` ne rend plus `local` ni `localBehind` ; `branchFacts` (`lib/cli/pointer-official.mjs`) rend `local` (`refs/heads/b` existe, avec ou sans X), `remoteRef` (`r/b`, `r` étant le remote de la règle) et `localBehind` (pointe de `b` ancêtre de celle de `r/b` et différente).
 - Écarté : un `localBehind` calculé sur les versions de X, contraire à RD4 et à l'entrée du 2026-12-13.
 
-## 2026-12-14 : tranche 2, création ou bascule de `b`
+## 2026-12-14 (Claude) : tranche 2, création ou bascule de `b`
 - Contexte : AC-3, AC-6.
 - Retenu : sans `refs/heads/b`, l'action est `switch -c b --track <ref de la version officielle>` ; avec, `switch b`, plus un avertissement si `b` est en retard sur `r/b`, sans fast-forward.
 - Écarté : rendre aussi un `merge --ff-only` dans ce cas (AC-6 demande un avertissement seul).
 
-## 2026-12-14 : tranche 2, ordre des refus de la bascule
+## 2026-12-14 (Claude) : tranche 2, ordre des refus de la bascule
 - Contexte : AC-5, AC-7, AC-8, AC-9, AC-10.
 - Retenu : branche officielle ambiguë, divergée ou introuvable d'abord, puis arbre propre, puis worktree (`switchRefusal`, pure, nourrie par `changedFiles` et `worktrees`). L'arbre propre compte tous les fichiers modifiés ou non suivis, documents de chantier compris ; le filtre des chemins libres reste réservé au garde-fou du rattachement.
 - Écarté : réutiliser les chemins libres pour la bascule (un document d'un autre chantier serait emporté sur la branche d'arrivée).
 
-## 2026-12-14 : tranche 2, branches où X existe (AC-10) et clos dans sa version officielle (AC-13)
+## 2026-12-14 (Claude) : tranche 2, branches où X existe (AC-10) et clos dans sa version officielle (AC-13)
 - Retenu : `holders` vient des groupes de branches (`b` et `r/b` comptent pour une seule, la courante comprise) ; seul le refus « introuvable » oriente vers `/atelier:move X`, pas celui d'AC-9. L'avertissement d'AC-13 est lu sur l'en-tête de la version officielle et n'est émis qu'avec les actions de bascule ; X présent dans l'arbre et clos garde le refus existant.
 
-## 2026-12-14 : tranche 2, tests rouverts pour AC-5
+## 2026-12-14 (Claude) : tranche 2, tests rouverts pour AC-5
 - Contexte : le test d'AC-5 plantait (ENOENT) en écrivant `docs/work-items/brouillon.md` sur une branche issue de `main`, puis `git clean -fq` laissait le dossier non suivi.
 - Retenu : `mkdirSync` du dossier et `git clean -fdq` ; aucune assertion touchée (relecteur de tests : rien à corriger).
 - Écarté : laisser le test, dont la fin (document bloquant, fichiers ignorés, bascule rendue) ne s'exécutait jamais.
@@ -125,8 +125,8 @@ Une entrée écrite par l'IA sans accord de l'utilisateur, à tout niveau de sup
 - Retenu : option 1, test ajouté (réouverture) ; la règle rend `discarded`, distinct de `holders` (que `move` utilisera) ; refus dédié qui cite ces refs, la cause et l'issue (fixer le suivi ou le remote origin) ; ajoutées aussi au refus d'AC-10 quand des branches retenues portent X.
 - Écarté : un message sans liste (l'utilisateur ne voit pas quelle ref) ; les ajouter à `holders` (fausserait « branches où X existe ») ; ne rien faire.
 
-## 2026-12-14 : OD5, commentaire du dernier refus « absent »
+## 2026-12-14 (Claude) : OD5, commentaire du dernier refus « absent »
 - Retenu : correction directe, le commentaire décrit le seul cas restant (branche officielle courante, version dans HEAD, dossier de X supprimé sur le disque sans commit) et renvoie AC-32 à `mergeRefusal`.
 
-## 2026-12-14 : informations de l'overfit-checker de la tranche 2, non traitées
+## 2026-12-14 (Claude) : informations de l'overfit-checker de la tranche 2, non traitées
 - Pas d'avertissement de divergence dès la bascule vers une `b` sans X (la relance sur `b` propose la fusion) ; pas de `git worktree prune` proposé pour un worktree disparu (AC-8) ; pas de test de la troncature d'AC-5 au-delà de 5 fichiers ; ordre d'un import de `lib/cli/pointer-use.mjs`.
