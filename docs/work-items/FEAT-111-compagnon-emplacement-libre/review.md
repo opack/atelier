@@ -202,7 +202,7 @@ Informations : remarques du relecteur sans rien à trancher, sans identifiant ; 
 | RD9. L'ordre de `prepare` (juger, poser, rejuger, créer le dossier) contredit le §2 de la spec (« créer le dossier, juger, poser, rejuger ») | `spec.md:45`, `lib/cli/companion-prepare.mjs:110-135` | spec amendée (72942d2) : ordre du code décrit (option A, choix de Didier) |
 | RD10. `create` ne juge que l'exclusion, pas les autres emplacements interdits (ex. `<projet>/.atelier` lui-même) ni la copie principale | `lib/cli/companion-create.mjs:31-48` | corrigé (cfcfc04) : `create` applique `placementOf` contre la copie principale, spec amendée 72942d2, tests ajoutés d50cd88 et 4b24e4d (OD24, OD25) ; option A, choix de Didier |
 | RD11. Sujet du commit initial de `create` (« chore: initialise le compagnon atelier ») différent de celui de la skill init (`chore(atelier): install atelier`) | `lib/cli/companion-create.mjs:15` | corrigé (5a8bdf7) : sujet `chore(atelier): install atelier` (option A, choix de Didier) |
-| RD12. Tests de la tranche rangés par point de contrôle (describe OD15-OD19), imports en double, scénario `[x]` doublé | `test/companion-prepare.test.mjs`, `test/companion-create.test.mjs` | reporté (tranche 6) : rangement à l'identique à la réouverture des tests de la tranche 6, ligne du plan (option A, choix de Didier) |
+| RD12. Tests de la tranche rangés par point de contrôle (describe OD15-OD19), imports en double, scénario `[x]` doublé | `test/companion-prepare.test.mjs`, `test/companion-create.test.mjs` | corrigé (8d32806), reporté de la tranche 5 : rangement à l'identique (describe par comportement, imports fusionnés) ; doublon `[x]` fusionné 1a6db3c (D3, choix de Didier) |
 | RD13. Nettoyage de `create` sans `maxRetries` (verrous Windows), contre le risque noté au plan | `lib/cli/companion-create.mjs:28` | corrigé (01feba2) |
 | RD14. `skeletonFolders` prend une clé à `null` pour absente, alors que `resolveConfig` garde `null` | `lib/companion.mjs:278` | corrigé (01feba2) ; test ajouté d50cd88 |
 | RD15. Emplacement par défaut `.atelier/companion` écrit en dur à deux endroits | `lib/cli/companion-prepare.mjs:96`, `lib/cli/companion-place.mjs:156` | corrigé (01feba2) : `defaultCompanionPlace` dans `lib/companion-place.mjs` |
@@ -247,3 +247,30 @@ Informations : remarques du relecteur sans rien à trancher, sans identifiant ; 
   - L'ADR 0039 est à accepter par `/atelier:adr` avant la clôture.
   - Commits hors convention : 546be28, ea28d52, 76e429c, d8d6b71, couverts par l'exception RD2.
 - Bilan de la revue : aucun bloquant ; RD17 corrigé, RD18 spec amendée ; tranche prête à valider.
+
+## Revue 1 : tranche 6 : 2026-12-14
+- Commit revu : 9b3db18
+- Base : 425ed15 (slice_base) ; code de main (fusion d2d5a9e) non relu ligne à ligne, résolution du conflit relue
+
+### Bloquant
+| Point | Fichier | Traitement |
+|---|---|---|
+| Aucun | | |
+
+### À discuter
+| Point | Fichier | Traitement |
+|---|---|---|
+| RD19. La règle de `remoteEnv` (ordre ssh, `BatchMode`, bornes d'OD30) n'est pas une fonction pure de `lib/remote.mjs`, et OD30 et OD33 n'ont aucun test | `lib/cli/common.mjs:70-88`, `lib/cli/commit-docs.mjs:46` | en attente du choix de Didier |
+| RD20. `maskedAddress` rangé dans le module des emplacements, alors qu'il relève des adresses distantes | `lib/companion-place.mjs:85-92` | en attente du choix de Didier |
+| RD21. Tests du clonage encore rangés en partie par point de contrôle (`companion-clone-arguments.test.mjs`), imports inutilisés, `preparedProject` en double | `test/companion-clone*.test.mjs`, `test/companion-create.test.mjs`, `test/helpers-clone.mjs` | reporté (tranche 7) : rangement à l'identique par comportement à la réouverture des tests de la tranche 7, ligne du plan (option B, choix de Didier) |
+
+- Informations :
+  - RD12 réglé (8d32806, D3 1a6db3c) ; D2 vérifiée : `commandClone` passe `CLONE_LIMIT_MS` (`lib/cli/companion-create.mjs:159`).
+  - Fusion d2d5a9e correcte : les deux blocs gardés, rien de perdu ni de doublé ; f37780b n'ajoute qu'une ligne `writeReview` à deux tests AC-6 (FEAT-109).
+  - En-tête de `lib/cli/companion-create.mjs:1-3` ne décrit que la création.
+  - L'avertissement d'un push échoué de `commit-docs` (`lib/cli/commit-docs.mjs:50`) affiche le stderr de git sans `maskedAddress` ; git anonymise d'ordinaire ses URL.
+  - `askpassRecorder` (`#!/bin/sh`) sous Windows : à regarder sur la CI Windows.
+  - Le plan annonçait les tests du clonage dans `companion-create.test.mjs` ; ils sont dans `companion-clone*.test.mjs`.
+  - L'ADR 0039 est à accepter par `/atelier:adr` avant la clôture.
+  - Commits hors convention : 546be28, ea28d52, 76e429c, d8d6b71, couverts par l'exception RD2.
+- Bilan de la revue : aucun bloquant ; RD12 réglé ; RD19 à RD21 soumis à Didier.
