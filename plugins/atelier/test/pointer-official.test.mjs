@@ -2,6 +2,7 @@ import assert from 'node:assert/strict'
 import { readFileSync, writeFileSync } from 'node:fs'
 import { join } from 'node:path'
 import { describe, it } from 'node:test'
+import { groupVersions } from '../lib/pointer-official.mjs'
 import { atelierRun, commit, git, makeRepository, workItemDirectoryOf, writeWorkItem } from './helpers.mjs'
 
 // The official branch of a work item (ADR 0048), observed through `atelier use <id> --json` run from a
@@ -72,5 +73,27 @@ describe('official branch: the remote of a branch is the one it tracks (ADR 0028
     const tracked = atelierRun(directory, 'use', 'FEAT-1', '--json')
     assert.notEqual(tracked.status, 0, tracked.output)
     assert.match(tracked.output, /introuvable/)
+  })
+})
+
+describe('groupVersions: a remote ref joins the branch whose remote it is', () => {
+  const local = (name) => ({ name, local: true, declared: name, commit: null, current: false })
+  const remote = (name) => ({ name, local: false, declared: '', commit: null, current: false })
+  const branchesOf = (groups) => groups.map((group) => [group.branch, group.local?.name ?? null, group.remote?.name ?? null])
+
+  it('upstream/feat/x rejoint feat/x quand upstream est son remote, et aucun groupe sinon [FEAT-119 AC-24]', () => {
+    const versions = [local('feat/x'), remote('upstream/feat/x'), remote('origin/feat/x')]
+    assert.deepEqual(branchesOf(groupVersions(versions, () => 'upstream')), [['feat/x', 'feat/x', 'upstream/feat/x']])
+    assert.deepEqual(branchesOf(groupVersions(versions, () => 'origin')), [['feat/x', 'feat/x', 'origin/feat/x']])
+    assert.deepEqual(branchesOf(groupVersions(versions, () => null)), [['feat/x', 'feat/x', null]])
+  })
+
+  it('un remote dont le nom contient « / » : a/b/c rejoint c quand a/b est son remote, pas b/c [FEAT-119 AC-24]', () => {
+    const remoteOf = (branch) => (branch === 'c' ? 'a/b' : 'origin')
+    assert.deepEqual(branchesOf(groupVersions([local('c'), remote('a/b/c')], remoteOf)), [['c', 'c', 'a/b/c']])
+    assert.deepEqual(branchesOf(groupVersions([remote('a/b/c')], () => 'a')), [['b/c', null, 'a/b/c']])
+    // Without a local ref, a remote ref of another remote than the one of its branch still joins no group.
+    assert.deepEqual(groupVersions([remote('upstream/feat/y')], () => 'origin'), [])
+    assert.deepEqual(groupVersions([remote('a/b/c')], () => 'origin'), [])
   })
 })
