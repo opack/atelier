@@ -50,3 +50,16 @@ Une décision qui dépasse le chantier (choix de lib, convention, architecture) 
 - Écarté : rejeter le vouvoiement sobre parce que « vous » serait indétectable, parce que l'argument vaut aussi contre le style retenu (citations en code en ligne).
 - Conséquence : le style du site devient une règle de portée projet ; l'ADR reste proposé et ajustable jusqu'à son acceptation en tranche 9.
 - Portée : projet, ADR 0049
+
+## 2026-12-14 : garde-fou `docs-style.test.mjs` (tranche 2)
+- Contexte : écriture du garde-fou d'AC-4 et reprise de RD5 (limites du garde-fou dans l'ADR 0049).
+- Décision :
+  - le HTML brut n'est pas masqué : le texte visible d'un SVG (`<title>`, `<desc>`, `<text>`) reste contrôlé ; le SVG et le `<style>` de `guide/vue-ensemble.md` ne déclenchent rien ;
+  - le test lit chaque fichier entier, front matter et lignes `:::` compris : seuls `site/.vitepress/config.mjs` échappe à tout contrôle, et le contrôle des titres ne porte que sur les titres Markdown (limites de l'ADR 0049 réécrites en conséquence, RD5) ;
+  - les clôtures en tildes comptent comme des blocs de code, selon les mêmes règles que `docs-contracts.test.mjs`, recopiées et non importées (ce fichier n'exporte rien, `helpers.mjs` ne reçoit que des utilitaires partagés) ;
+  - un titre peut finir par `{#ancre}` ou un `#` de clôture ; `#hashtag ?` sans espace ou une ligne indentée de 4 espaces n'est pas un titre ;
+  - les dossiers `node_modules`, `dist` et `cache` sont sautés par leur nom ;
+  - aucun contrôle d'ancres (celui de TEC-76, décision du 2026-12-10).
+- Écarté : masquer les balises HTML, parce qu'un `vous` dans un `<text>` ou un `<desc>` passerait.
+- Écarté : un test qui exige qu'une page sans marqueur sorte de `PAGES_NOT_YET_REWRITTEN`, parce que la liste disparaît en tranche 9 et que chaque tranche de réécriture la vide de toute façon.
+- Conséquence : une page ajoutée au site par un autre chantier est hors de la liste et fait échouer le garde-fou à la fusion de `main` ; elle est alors réécrite dans une tranche de TEC-71 (plan amendé).
