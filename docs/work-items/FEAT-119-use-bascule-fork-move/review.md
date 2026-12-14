@@ -1,0 +1,31 @@
+# Revue : FEAT-119 /atelier:use bascule sur la branche du chantier, use --here pour un fork, /atelier:move pour changer sa branche officielle
+
+<!-- Écrit par /atelier:review : une section par revue (passage du reviewer), la plus récente en dernier.
+Portée : « tranche N » (diff de la tranche), « chantier » (revue transversale après la dernière tranche), ou rien pour un chantier à tranche unique ou une revue d'ensemble d'EPIC (`## Revue 1 : tranche 1 : 2026-12-14
+- Commit revu : 89da7c4
+- Base : a5896de (merge-base avec origin/main ; le main local était en retard)
+
+### Bloquant
+| Point | Fichier | Traitement |
+|---|---|---|
+| RB1. Le remote d'une branche ignore son suivi (ADR 0028) | plugins/atelier/lib/cli/pointer-official.mjs:29 | corrigé (27d891e), tests ajoutés (5d1821b, 8b95826) ; décision de l'utilisateur |
+
+### À discuter
+| Point | Fichier | Traitement |
+|---|---|---|
+| RD1. Plantage `TypeError` quand X n'est que sur `r/<branche courante>` | plugins/atelier/lib/pointer.mjs:170 | corrigé (27d891e), test ajouté (5d1821b) |
+| RD2. Commentaires de `commandUse` devenus faux | plugins/atelier/lib/cli/pointer-use.mjs:1 | corrigé (27d891e) |
+| RD3. Règle « EPIC sans branche d'intégration » codée deux fois | plugins/atelier/lib/cli/pointer-use.mjs:64 | corrigé (27d891e), test ajouté (8b95826) |
+| RD4. Le champ `local` mélange deux notions ; `localBehind` sur les versions, pas les pointes | plugins/atelier/lib/pointer-official.mjs:77 | reporté (tranche 2) : contrat consigné dans decisions.md ; décision de l'utilisateur |
+| RD5. Utilitaires de test dupliqués entre `pointer-use` et `pointer-use-switch` | plugins/atelier/test/pointer-use-switch.test.mjs:13 | reporté (tranche 3) : déplacés dans test/helpers.mjs au commit des tests de la tranche 3 ; décision de l'utilisateur |
+
+- Informations :
+  - Le commit des tests f018f64 modifie aussi des tests FEAT-46, TEC-83 et TEC-96 (plus que les « FEAT-46 réécrits » du plan), tous justifiés par le retrait de la réécriture de `branch:` ; aucune assertion affaiblie.
+  - `pointer-use.test.mjs:48` : la donnée `FEAT-2 { branch: 'disparue' }` n'est plus utilisée.
+  - `lib/cli/pointer-official.mjs:40` : un échec de `merge-base --independent` retombe sur « ambiguë » au lieu d'une erreur.
+  - `switchAction` est exporté mais seulement utilisé dans `pointer.mjs`.
+  - `officialBranch` n'a pas de test unitaire direct (cas ambigu, divergé, retard) avant la tranche 2.
+  - Pour un EPIC absent de l'arbre, `official.header` vient de la première branche dans l'ordre des refs.
+  - `actionsText` n'échappe pas les arguments pour le shell : la skill (tranche 8) doit lancer les actions sans interprétation par le shell.
+  - `use` lit les chantiers du disque deux fois (coût négligeable).
+- Bilan de la revue : 1 bloquant et 3 corrections directes corrigés ; 2 décisions reportées (tranches 2 et 3).
