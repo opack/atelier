@@ -245,6 +245,24 @@ describe('the credentials of a clone address', () => {
     assert.equal(companionPlace.maskedAddress('git@github.com:client/app-atelier.git'), 'git@github.com:client/app-atelier.git')
     assert.equal(companionPlace.maskedAddress('/srv/git/app-atelier.git'), '/srv/git/app-atelier.git')
   })
+
+  it('masque tout le secret quand il contient un @ brut, jusqu’au dernier @ avant l’hôte, sans toucher un @ du chemin [FEAT-111 AC-9]', () => {
+    const rest = 'forge.example/equipe/app-atelier.git'
+    for (const address of [`https://${USER}:p@${SECRET}@${rest}`, `https://p@${SECRET}@${rest}`]) {
+      const masked = companionPlace.maskedAddress(address)
+      assert.doesNotMatch(masked, LEAK, masked)
+      assert.ok(masked.startsWith('https://') && masked.endsWith(`@${rest}`), masked)
+    }
+    const reason = `fatal: unable to access 'https://${USER}:p@${SECRET}@${rest}/': The requested URL returned error: 403`
+    const maskedReason = companionPlace.maskedAddress(reason)
+    assert.doesNotMatch(maskedReason, LEAK, maskedReason)
+    assert.ok(maskedReason.startsWith('fatal: unable to access \'https://') && maskedReason.endsWith(`@${rest}/': The requested URL returned error: 403`), maskedReason)
+    const inPath = 'forge.example/equipe/app@atelier.git'
+    assert.equal(companionPlace.maskedAddress(`https://${inPath}`), `https://${inPath}`)
+    const maskedInPath = companionPlace.maskedAddress(`https://${USER}:${SECRET}@${inPath}`)
+    assert.doesNotMatch(maskedInPath, LEAK, maskedInPath)
+    assert.ok(maskedInPath.startsWith('https://') && maskedInPath.endsWith(`@${inPath}`), maskedInPath)
+  })
 })
 
 describe('cloning at a place that preparing would refuse', () => {
