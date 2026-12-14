@@ -107,3 +107,15 @@ Une décision qui s'impose aux chantiers suivants (portée projet) devient un AD
 - RD10, RD11, RD12, RD14, RD15 : site corrigé (avertissement une fois par conversation où un chantier est actif ; perte de l'état local, suppression ou sortie des 50 sessions, qui fait reprendre un titre donné par `/rename` ; argument vide distingué de l'option vide ; phrase de version ; réglage sans `/plugin` par l'extrait `pluginConfigs`).
 - RD13 : l'exemple avec lot de la tranche 6 porte sur un chantier fictif (par exemple `[E7 L3]`), jamais `[E55 L6]` : les mentions `[E55 L6]` des entrées précédentes sont remplacées par celle-ci ; plan aligné.
 - RD16 : essai réel dans Claude Code (`claude --plugin-dir ./plugins/atelier` : premier prompt, `/rename`, prompt suivant, `{lot}`) reporté en tranche 6, avec la version éprouvée écrite dans les limites ; il se fait sur le poste de l'utilisateur. Écarté : l'essai maintenant (un second serait nécessaire après `{lot}`) ou aucun essai (le respect d'un `/rename` n'aurait jamais été observé).
+
+## 2026-12-14 : reprise de la tranche 6 après la fusion de main (Didier)
+- `main` fusionné dans la branche (FEAT-108, FEAT-109, FEAT-89, FEAT-79). Conflit de fond : `readStatus` (autopilot, FEAT-79) lit maintenant l'état par `activeState` (FEAT-107). `hook-title` lit l'entrée standard : ajouté aux commandes que le harnais de tests refuse dans le processus (TEC-83) et à `CLAUDE.md`.
+- FEAT-109 exige la trace `overfit_checked_at` avant la revue d'une tranche TDD : les deux tests de `{step}` sur une tranche implémentée passent de `implementedSlice` à `tracedSlice`, assertions inchangées (tests rouverts, décision de Didier). Écarté : changer l'assertion en `build` (le mot `review` d'une tranche n'aurait plus été couvert).
+- Travail sur la branche `claude/busy-maxwell-yloqep` (session cloud, seule branche où pousser), rattachée par `/atelier:use` ; `feat/FEAT-107-titres-de-session` reste à son état du 2026-12-10.
+
+## 2026-12-14 : build de la tranche 6 (`{lot}`), validé par Didier
+- `{lot}` : `lotOrderOf` (`lib/epic-lots.mjs`, pur) réutilise `readLotsTable` et `lotCiting` de FEAT-108 ; `lotOf` (`lib/cli/title.mjs`) trouve le dossier de l'EPIC parent par `findWorkItemDirectory` dans l'arbre courant et lit son `plan.md`, modifications non commitées comprises (ADR 0025), sans index des branches. Écarté : lire le plan dans git (contraire à l'ADR 0025, plus coûteux). Vide sans EPIC parent, sans dossier ou plan, tableau illisible ou chantier non cité.
+- Coût indicatif : médiane d'environ 160 ms pour `atelier title` sur un enfant d'EPIC (démarrage de Node compris), sous le budget de 300 ms d'AC-19.
+- Site : exemple `[E7 L3] FEAT-12 2/4 · Export CSV des factures` (RD13).
+- Surapprentissage : aucun bloquant. OD23 corrigé (contrat de `titleSummary` en commentaire). OD24 : test ajouté du lot dans le titre posé par le hook (tests rouverts, regel c903cc9).
+- RD16 (essai réel dans Claude Code, version éprouvée dans les limites) : non fait, la session est dans le cloud ; reste à faire sur le poste de l'utilisateur avant la clôture.
