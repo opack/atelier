@@ -9,6 +9,9 @@ created_at: 2026-12-05
 signed_by: Opack
 signed_at: 2026-12-05
 slice_tdd: no
+slice: 2
+slice_base: 1fb2b92aa37a0cfea110af172d0d743460516b2d
+tests_commit: 
 ---
 
 # TEC-71 Ton de documentation pour le site
