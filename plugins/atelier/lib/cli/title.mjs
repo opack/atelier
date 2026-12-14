@@ -7,7 +7,7 @@ import { isOnBranch } from '../pointer.mjs'
 import { lotOrderOf } from '../epic-lots.mjs'
 import { parseRelations } from '../relations.mjs'
 import { sliceState } from '../slices.mjs'
-import { formatError, renderTitle, titleSummary } from '../title.mjs'
+import { epicIdOf, formatError, renderTitle, titleSummary } from '../title.mjs'
 import { findProjectRoot, resolveConfig } from './common.mjs'
 import { findWorkItemDirectory } from './identifiers.mjs'
 import { activeState } from './next-step.mjs'
@@ -34,7 +34,7 @@ export const isOff = (format) => format.trim() === '' || format.trim().toLowerCa
 // The order of the lot citing the work item in the plan of its parent EPIC, read in the current tree
 // (working files included) from the folder of the EPIC: no index of branches. '' when there is none.
 function lotOf(projectRoot, config, id, parents) {
-  const epic = parents.find((parent) => /^EPIC-/i.test(parent))
+  const epic = epicIdOf(parents)
   const directory = epic && findWorkItemDirectory(projectRoot, config, epic)
   const planPath = directory && join(directory, FIXED_NAMES.plan)
   return planPath && existsSync(planPath) ? lotOrderOf(readFileSync(planPath, 'utf8'), id) : ''
