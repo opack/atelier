@@ -6,6 +6,7 @@ import { dirname, join } from 'node:path'
 import { fileURLToPath } from 'node:url'
 import { DEFAULT_CONFIG, parseBatchCheck, parseCatFileBatch, parsePorcelainPaths, parsePorcelainPathsWithSources, toProjectRelativePath } from '../common.mjs'
 import { configFile } from '../companion.mjs'
+import { remoteEnvironment } from '../remote.mjs'
 import { ignoresCase, resolveRoots } from './companion-roots.mjs'
 
 // ---------- Project and configuration ----------
@@ -63,29 +64,14 @@ export function loadConfig(projectRoot) {
 
 // ---------- Git output and plugin root ----------
 
-// Everything that could make git wait for an answer is switched off.
-export const NO_PROMPT_ENV = { GIT_TERMINAL_PROMPT: '0', GCM_INTERACTIVE: 'never', GIT_ASKPASS: '', SSH_ASKPASS: '' }
-
-// Environment of a git command that reaches a remote without ever prompting. Git picks its ssh command in the order
-// GIT_SSH_COMMAND, core.sshCommand, GIT_SSH: the first of the first two that is set gets BatchMode added; else a GIT_SSH
-// program is left intact; else plain ssh gets it. With `bounded`, git and ssh also give up on a stalled transfer by
-// themselves (unless the user set it).
-// core.sshCommand is read from the configuration of `directory` (local one included), which a manual `git clone` would
-// not do for the project's configuration: intended (same forge, same key).
+// Environment of a git command that reaches a remote without ever prompting: the rule is `remoteEnvironment`
+// (lib/remote.mjs). core.sshCommand is read only when GIT_SSH_COMMAND does not take precedence, from the configuration
+// of `directory` (local one included), which a manual `git clone` would not do for the project's configuration:
+// intended (same forge, same key).
 export function remoteEnv(directory, { bounded = false } = {}) {
-  const env = { ...NO_PROMPT_ENV }
-  const ssh = ['-o', 'BatchMode=yes', ...(bounded ? ['-o', 'ConnectTimeout=30', '-o', 'ServerAliveInterval=15'] : [])].join(' ')
-  if (process.env.GIT_SSH_COMMAND) env.GIT_SSH_COMMAND = `${process.env.GIT_SSH_COMMAND} ${ssh}`
-  else {
-    const configured = gitOutput(directory, ['config', '--get', 'core.sshCommand'])
-    if (configured) env.GIT_SSH_COMMAND = `${configured} ${ssh}`
-    else if (!process.env.GIT_SSH) env.GIT_SSH_COMMAND = `ssh ${ssh}`
-  }
-  if (bounded) {
-    if (!process.env.GIT_HTTP_LOW_SPEED_LIMIT) env.GIT_HTTP_LOW_SPEED_LIMIT = '1000'
-    if (!process.env.GIT_HTTP_LOW_SPEED_TIME) env.GIT_HTTP_LOW_SPEED_TIME = '60'
-  }
-  return env
+  const env = process.env
+  const configuredSshCommand = env.GIT_SSH_COMMAND ? null : gitOutput(directory, ['config', '--get', 'core.sshCommand'])
+  return remoteEnvironment({ env, configuredSshCommand, bounded })
 }
 
 // Runs git without a prompt; stdin ignored.

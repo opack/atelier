@@ -7,7 +7,7 @@ import { existsSync, mkdirSync, readdirSync, readFileSync, rmSync, statSync, wri
 import { dirname, join, relative, resolve } from 'node:path'
 import { DEFAULT_CONFIG } from '../common.mjs'
 import { configFile, skeletonFolders } from '../companion.mjs'
-import { maskedAddress } from '../companion-place.mjs'
+import { maskedAddress } from '../remote.mjs'
 import { remoteEnv, runGit } from './common.mjs'
 import { placementOf } from './companion-place.mjs'
 import { projectOfCommand } from './companion-prepare.mjs'

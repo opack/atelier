@@ -81,12 +81,3 @@ export function placementProblem({ root, companion, canonical = companion, rootL
   if (ignored === null) return unverified(companion, 'exclusion')
   return ignored ? null : notIgnoredReason(companion, rootLogical, anchoredExcludeLine(root, canonical))
 }
-
-// `text` with the credentials of the addresses it holds masked: `user:secret@` or a lone token before the host of an
-// http(s) or ftp address, up to the last `@` before the host (a raw `@` in a secret, as git reads it). The user of an
-// ssh address (`ssh://git@host/…`) is no secret and stays.
-export function maskedAddress(text) {
-  return text.replace(/\b([a-z][a-z0-9+.-]*:\/\/)([^/\s'"?#]*)@/gi, (whole, scheme, userinfo) => (
-    userinfo.includes(':') || /^(https?|ftps?):\/\//i.test(scheme) ? `${scheme}***@` : whole
-  ))
-}
