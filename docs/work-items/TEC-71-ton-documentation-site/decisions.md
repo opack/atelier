@@ -55,11 +55,17 @@ Une décision qui dépasse le chantier (choix de lib, convention, architecture) 
 - Contexte : écriture du garde-fou d'AC-4 et reprise de RD5 (limites du garde-fou dans l'ADR 0049).
 - Décision :
   - le HTML brut n'est pas masqué : le texte visible d'un SVG (`<title>`, `<desc>`, `<text>`) reste contrôlé ; le SVG et le `<style>` de `guide/vue-ensemble.md` ne déclenchent rien ;
-  - le test lit chaque fichier entier, front matter et lignes `:::` compris : seuls `site/.vitepress/config.mjs` échappe à tout contrôle, et le contrôle des titres ne porte que sur les titres Markdown (limites de l'ADR 0049 réécrites en conséquence, RD5) ;
-  - les clôtures en tildes comptent comme des blocs de code, selon les mêmes règles que `docs-contracts.test.mjs`, recopiées et non importées (ce fichier n'exporte rien, `helpers.mjs` ne reçoit que des utilitaires partagés) ;
+  - le test lit chaque fichier entier, front matter et lignes `:::` compris : seul `site/.vitepress/config.mjs` échappe à tout contrôle, et le contrôle des titres ne porte que sur les titres en `#` (limites de l'ADR 0049 réécrites en conséquence, RD5) ;
+  - le masquage des blocs de code (3 backticks ou plus, tildes) est celui de `visibleLines` (`lib/common.mjs`, comme `docs-contracts.test.mjs`) : une seule règle de clôture, normalisation NFC, commentaires HTML non affichés ignorés ; le test ne garde que le masquage du code en ligne, et refuse une page dont un bloc de code ou un commentaire n'est pas refermé (il masquerait la fin de la page) ;
+  - le titre est jugé sur son texte affiché : `{#ancre}`, `#` de clôture, lien, gras et italique de fin retirés avant de chercher le `?` (RD8) ;
   - un titre peut finir par `{#ancre}` ou un `#` de clôture ; `#hashtag ?` sans espace ou une ligne indentée de 4 espaces n'est pas un titre ;
   - les dossiers `node_modules`, `dist` et `cache` sont sautés par leur nom ;
   - aucun contrôle d'ancres (celui de TEC-76, décision du 2026-12-10).
 - Écarté : masquer les balises HTML, parce qu'un `vous` dans un `<text>` ou un `<desc>` passerait.
 - Écarté : un test qui exige qu'une page sans marqueur sorte de `PAGES_NOT_YET_REWRITTEN`, parce que la liste disparaît en tranche 9 et que chaque tranche de réécriture la vide de toute façon.
 - Conséquence : une page ajoutée au site par un autre chantier est hors de la liste et fait échouer le garde-fou à la fusion de `main` ; elle est alors réécrite dans une tranche de TEC-71 (plan amendé).
+
+## 2026-12-14 (Claude) : le garde-fou refuse aussi un commentaire HTML non refermé
+- Contexte : RD7, assertion « aucun bloc non refermé » ajoutée au garde-fou.
+- Décision : l'assertion passe par `unclosedBlockProblems` (`lib/common.mjs`), qui couvre les blocs de code et les commentaires HTML ; un commentaire ouvert masque lui aussi la fin de la page.
+- Écarté : `hasUnclosedCodeBlock` seul, parce qu'il laisserait passer ce cas sans raison.

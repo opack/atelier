@@ -47,8 +47,9 @@ Ces contrôles vérifient des formes interdites par cette règle, non une formul
 
 Limites du garde-fou, à connaître de quiconque écrit ou relit une page :
 
-- Le test lit chaque fichier entier, front matter et lignes `:::` compris : seuls la barre latérale et la navigation de `site/.vitepress/config.mjs` échappent à tout contrôle.
-- Le contrôle des titres ne porte que sur les titres Markdown : il ne voit ni les boutons du front matter de `site/index.md`, ni les titres des encadrés `:::`, qui restent contrôlés pour les mots interdits et les mots en `ez`.
+- Le test ne lit pas `site/.vitepress/config.mjs` : barre latérale, navigation et tous ses libellés (description, pied de page, recherche, page 404) échappent à tout contrôle.
+- Le contrôle des titres ne porte que sur les titres en `#` : il ne voit ni les titres soulignés ou HTML, ni les titres du front matter (hero, features, boutons de `index.md`), ni les titres des encadrés `:::`, qui restent contrôlés pour les mots interdits et les mots en `ez`.
+- Les commentaires HTML, non affichés, ne sont pas contrôlés.
 - Il ne détecte pas un titre interrogatif sans point d'interrogation, l'impératif hors des mots en `ez` (deuxième personne du singulier, verbes irréguliers), une question rhétorique hors d'un titre, une accroche, ni un usage du gras hors des emplacements admis.
 - Ces écarts sont vérifiés à la revue, page par page.
 
