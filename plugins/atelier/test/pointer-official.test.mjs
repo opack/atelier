@@ -2,7 +2,7 @@ import assert from 'node:assert/strict'
 import { readFileSync, writeFileSync } from 'node:fs'
 import { join } from 'node:path'
 import { describe, it } from 'node:test'
-import { groupVersions } from '../lib/pointer-official.mjs'
+import { groupVersions, splitRemoteRef } from '../lib/pointer-official.mjs'
 import { atelierRun, commit, git, makeRepository, workItemDirectoryOf, writeWorkItem } from './helpers.mjs'
 
 // The official branch of a work item (ADR 0048), observed through `atelier use <id> --json` run from a
@@ -95,5 +95,14 @@ describe('groupVersions: a remote ref joins the branch whose remote it is', () =
     // Without a local ref, a remote ref of another remote than the one of its branch still joins no group.
     assert.deepEqual(groupVersions([remote('upstream/feat/y')], () => 'origin'), [])
     assert.deepEqual(groupVersions([remote('a/b/c')], () => 'origin'), [])
+  })
+})
+
+describe('splitRemoteRef: a remote ref splits on the longest known remote', () => {
+  it('sépare le remote et la branche, au plus long remote connu, sinon au premier segment [FEAT-119 AC-3]', () => {
+    assert.equal(splitRemoteRef('upstream/feat/x', ['origin', 'upstream']).branch, 'feat/x')
+    assert.equal(splitRemoteRef('team/fork/feat/x', ['team', 'team/fork', 'origin']).branch, 'feat/x')
+    assert.equal(splitRemoteRef('gone/feat/x', ['origin']).branch, 'feat/x')
+    assert.equal(splitRemoteRef('upstream/feat/x', ['up', 'origin']).branch, 'feat/x')
   })
 })
