@@ -45,3 +45,33 @@ Une entrée écrite par l'IA sans accord de l'utilisateur, à tout niveau de sup
 - Contexte : `judgeBranch` jugera l'ancienne branche « gardée » (chantier ouvert dans la branche de référence), donc l'orientation n'aboutira pas toujours à une suppression.
 - Écarté : retirer l'orientation, parce que la spec signée la prévoit et que `/atelier:branches` reste le lieu où l'on juge une branche.
 - Conséquence : une suite au bilan pour rendre `branches` conscient de `move`, avec `list` et `overview` (conséquence de l'ADR 0048).
+
+## 2026-12-14 (Claude) : un seul remote pour regrouper `b` et `r/b`
+- Contexte : tranche 1, regroupement des versions locales et distantes d'une branche (ADR 0048).
+- Écarté : le remote propre à chaque branche (`remoteOfBranch`), parce qu'il coûte un `git config` par branche sans cas réel de remotes multiples.
+- Conséquence : le remote est celui de la branche par défaut (règle du remote, ADR 0028) ; les refs des autres remotes sont ignorées.
+
+## 2026-12-14 (Claude) : la règle de la branche officielle interroge la contenance par fonctions injectées
+- Contexte : tranche 1, `officialBranch` (`lib/pointer-official.mjs`) doit rester pure.
+- Écarté : précalculer toutes les contenances, parce que ça coûte un appel git par paire de versions.
+- Conséquence : la CLI fournit `contains` et `independent`, appelées seulement si nécessaire ; `merge-base --independent` n'est lancé que si plusieurs commits distincts sont en concurrence.
+
+## 2026-12-14 (Claude) : version locale et distante d'une même branche
+- Contexte : tranche 1, une branche `b` et `r/b` forment une seule branche.
+- Écarté : préférer toujours la locale, parce qu'elle peut être en retard (AC-6, AC-32).
+- Conséquence : la ref qui contient l'autre est gardée, la locale à égalité ; sinon, si l'une est auto-déclarée, `diverged`. Les commits des deux côtés sont calculés dès qu'un côté est auto-déclaré ; `localBehind` est calculé pour la tranche 2.
+
+## 2026-12-14 (Claude) : EPIC sans branche d'intégration hors de la règle
+- Contexte : tranche 1, AC-15.
+- Écarté : passer l'EPIC par la règle de la branche officielle, parce qu'il n'est jamais mené sur une branche à lui.
+- Conséquence : présent dans l'arbre, chemin actuel sans lecture des autres branches ; absent, l'en-tête lu ailleurs décide : sans intégration, refus « absent de l'arbre courant », à intégration, traité comme un chantier.
+
+## 2026-12-14 (Claude) : tranche 1, refus sobres et contrôles de bascule laissés aux tranches suivantes
+- Contexte : tranche 1 ; les refus détaillés et les garde-fous de la bascule relèvent de la tranche 2, le compagnon de la tranche 7.
+- Écarté : les implémenter dès la tranche 1, parce que leurs tests sont ceux de la tranche 2.
+- Conséquence : jusqu'à la tranche 2, une bascule peut être rendue sur un arbre sale, et ambiguë, divergée, introuvable, remote seul et identifiant inconnu donnent un refus sobre ; les garde-fous d'AC-1 ne jouent qu'au rattachement (donc à la relance sur la branche d'arrivée) ; en compagnon, `use` rattache à la branche courante en n'écrivant `branch:` que s'il est vide.
+
+## 2026-12-14 (Claude) : OD1, commentaire de `readOfficialBranch` corrigé
+- Contexte : overfit-checker de la tranche 1 ; le commentaire annonçait un champ `known` inexistant au lieu de `header`.
+- Écarté : laisser le commentaire, parce que les tranches 2 à 7 consomment ce résultat.
+- Conséquence : correction directe, faite.
