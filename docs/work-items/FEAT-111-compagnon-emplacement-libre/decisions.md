@@ -151,3 +151,10 @@ Une décision qui dépasse le chantier (choix de lib, convention, architecture) 
 - OD26 (Didier, option A) : `create` accepte encore (a) un chemin de l'arbre à caractère de motif déjà ignoré par une règle plus large, que `prepare` refuserait, et (b) un dossier ignoré par le seul `.gitignore` du projet, dont l'exclusion dépend de la branche. Limites assumées : ces cas ne viennent que d'un appel direct de la CLI, la skill prépare toujours avant de créer. Écarté : reprendre le refus des caractères de motif (B) ; exiger en plus une exclusion indépendante de la branche (C).
 - La limite consignée pour OD20 (create depuis un worktree lié juge par rapport au worktree) disparaît.
 
+
+## 2026-12-14 : tranche 6, décisions de la relecture des tests
+- Contexte : RD12 de la revue 1 de la tranche 5 traité en tête de tranche (tests de `prepare` et `create` rangés par comportement, 8d32806) ; le relecteur de tests a relevé 4 corrections directes (faites : askpass exécutable avec témoin et `GIT_TERMINAL_PROMPT=0` vérifié, identifiants distinctifs, masquage sur deux messages de plus, commande manuelle complète sur une ligne) et 3 décisions, où Didier a suivi les recommandations.
+- D1 (Didier, option A) : le clonage refuse, sans rien écrire, un emplacement que la préparation refuserait, comme la création (RD10) ; spec amendée (AC-9, §2), tests ajoutés. Écarté : consigner que `clone` suppose un emplacement préparé (un appel direct laisserait un dépôt git dans l'arbre du client) ; ne rien faire.
+- D2 (Didier, option A) : la borne de 60 s n'est testée que par la valeur de `CLONE_LIMIT_MS` (un délai court prouve la coupure) ; son emploi par la commande est vérifié en revue de code. Écarté : un test qui laisse un ssh lent tourner 9 s (coût de la suite, EPIC-55).
+- D3 (Didier, option A) : les deux tests sur `notes/[x]` de `prepare` sont fusionnés en un seul, sans perte d'assertion. Écarté : garder le doublon.
+- Information : la CLI de la branche n'a pas `record-review` (FEAT-109 non fusionné) : le passage du relecteur de tests n'est pas tracé dans la spec.
