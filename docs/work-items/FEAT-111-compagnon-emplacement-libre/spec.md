@@ -163,3 +163,4 @@ Questions si manquant : qui peut lire / écrire quoi, et où l'autorisation est-
 - 2026-12-14 : tests regelés : 37d03f9
 - 2026-12-14 : tests rouverts (gel quitté : 37d03f9) : RD19 et RD20 : règle de remoteEnv en fonction pure testée et maskedAddress dans lib/remote.mjs
 - 2026-12-14 : tests regelés : 0f5e15a
+- 2026-12-14 : tests rouverts (gel quitté : eb4e806051469a2a9049dc15896098ab04c6b05b) : RD21 de la revue 1 de la tranche 6 : ranger à l'identique les tests du clonage par comportement (fichier des commandes ssh, imports inutilisés, preparedProject partagé, refus de create réunis, tests de maskedAddress dans remote.test.mjs, ligne vide de remote.test.mjs), décidé par Didier
