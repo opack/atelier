@@ -249,3 +249,31 @@ Informations : remarques du relecteur sans rien à trancher, sans identifiant ; 
   - La spec (l.28) dit que le chantier ne peut pas s'éprouver lui-même (ADR 0008) : l'essai éprouve les capacités de Claude Code, pas AC-5 ou AC-6 d'EPIC-68 ; le bilan peut le préciser.
   - Consignation de la revue 1 conforme ; commits conformes hors l'exception RD4.
 - Bilan de la revue : aucun bloquant ; deux corrections de forme faites.
+
+## Revue 1 : tranche 7 : 2026-12-13
+- Commit revu : 994f751
+- Base : dcb430c
+
+### Bloquant
+| Point | Fichier | Traitement |
+|---|---|---|
+| Aucun | | |
+
+### À discuter
+| Point | Fichier | Traitement |
+|---|---|---|
+| RD31. Renvois d'étape faux dans la skill autopilot (étape 3 au lieu de 4 en mode direct, « va à l'étape 1 ») | plugins/atelier/skills/autopilot/SKILL.md:22, :53 | corrigé (d92d0f8) |
+| RD32. « Tu ne modifies ni code ni test ni document » contredit les étapes menées en mode direct | plugins/atelier/skills/autopilot/SKILL.md:13 | corrigé (d92d0f8) |
+| RD33. Mémoire et historique de l'autopilot décrits sur le site pour le seul mode `step-runner` | site/agent/autopilot.md:40, :42 | corrigé (d92d0f8) |
+| RD34. Forme du site : apostrophes droites, « que atelier », « et … et » | site/agent/autopilot.md, site/reference/limites.md:88, site/reference/commandes.md:38 | corrigé (d92d0f8) |
+| RD35. Site : mode direct dit « éprouvé » alors que seule la capacité requise l'est | site/agent/autopilot.md:103, site/reference/limites.md:74 | corrigé (03c200e) : option A, décidée par l'utilisateur ; la capacité est éprouvée, le mode direct de bout en bout ne l'est pas encore |
+| RD36. Entrées de la tranche 7 sans le marqueur `(Claude)` dans `decisions.md` | docs/work-items/FEAT-79-autopilot/decisions.md:282, :288 | écarté (par l'utilisateur) : entrées validées par l'utilisateur avec le commit de la tranche, qui leur retire le marqueur (skill `build`) |
+
+- Informations :
+  - AC-14 couvert par 7 tests `[FEAT-79 AC-14]` ; suite verte avec `CLAUDE_CODE_MAX_SUBAGENT_SPAWN_DEPTH=1`.
+  - La ligne « Fin d'étape » ajoute un contrat que toute future commande d'étape devra suivre : à rediscuter à la revue du chantier (conséquence de l'ADR 0043).
+  - `stepMode` exporté sans usage hors de `lib/autopilot.mjs` ; `decision(...)` à six arguments positionnels ; seuil 2 écrit en dur à côté de `DEFAULT_SPAWN_DEPTH` ; commentaire de `autopilotDecision` qui ne cite pas `subagentSpawnDepth` dans `facts`.
+  - `limites.md:76` présente « une valeur non entière compte pour 3 » comme un fait de Claude Code ; c'est l'hypothèse d'atelier (erreur bruyante si fausse).
+  - `autopilot.md` cite encore « imbrication coupée » parmi les `Arrêt :` sous l'autopilot ; reste possible si la variable lue diffère de la limite réelle.
+  - Profondeur 0 : mode `direct`, conforme à AC-14 ; les sous-agents des skills d'étape y seraient refusés, comme pour une commande lancée à la main.
+- Bilan de la revue : aucun bloquant ; quatre corrections directes faites ; deux décisions tranchées par l'utilisateur (RD35 option A, RD36 écarté).
