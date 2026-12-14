@@ -180,3 +180,31 @@ Traitement d'un point, la cellule commence par l'un de ces mots-clés : corrigé
   - RD10 à RD15 vérifiés contre le code (`titleHookAnswer`, `rememberTitle`, `shouldWriteTitle`, `resolveFormat`, `isOff`) ; RD16 reporté en tranche 6, à vérifier à sa revue.
   - « Après que 50 autres ont reçu un titre d'atelier » approxime l'éviction, qui suit l'ordre des dernières écritures de l'état (avertissements et contextes de Projet compris) : suffisant pour le lecteur.
   - Le message du hook sur un format invalide renvoie à `/plugin configure atelier`, absent d'Orca (code de la tranche 4, inchangé).
+
+## Revue 1 : tranche 6 : 2026-12-14
+- Commit revu : 674d3e8
+- Base : c722dfb (fusion de main 7578e0a relue par sa résolution, `git show --remerge-diff`, pas par le contenu de main)
+
+### Bloquant
+| Point | Fichier | Traitement |
+|---|---|---|
+| Aucun | | |
+
+### À discuter
+| Point | Fichier | Traitement |
+|---|---|---|
+| RD16 (repris). Aucun essai réel dans Claude Code : la protection d'un `/rename` par `session_title` et `{lot}` n'ont jamais été observés, aucune version éprouvée sur le site | `site/reference/limites.md:66` | |
+| RD17. Règle « quel parent est l'EPIC » écrite deux fois (`epicIdOf` du module pur, recodée dans `lotOf` de la CLI) | `plugins/atelier/lib/cli/title.mjs:37`, `plugins/atelier/lib/title.mjs:178` | corrigé (7b2b5ec) : `epicIdOf` exporté et appelé par `lotOf` (accord de Didier) |
+| RD18. Aucune trace de l'overfit-checker dans l'en-tête : le plugin installé (0.32.1) précède FEAT-109, `set-reviewed` d'une CLI à jour refuserait | `docs/work-items/FEAT-107-titres-de-session/spec.md:1` | corrigé (023173f) : passage enregistré par `record-review overfit-checker` de la CLI de la branche (accord de Didier) |
+
+- Informations :
+  - Fusion 7578e0a : résolutions correctes ; `readStatus` (FEAT-79) passe par `activeState` avec `needsIndex`, équivalent au code de main ; `title` et `autopilot` gardés ; `hook-title` ajouté à `stdinCommands` et à `CLAUDE.md` (ADR 0033).
+  - Intégration avec main : `hook-title`, `atelier title` et `readStatus` partagent `activeState` ; avec FEAT-109, une tranche implémentée sans trace donne `build`, d'où `tracedSlice` dans les deux tests rouverts (assertions inchangées).
+  - AC-1, AC-2, AC-3 couverts (`title-command.test.mjs`, `title-hook.test.mjs`) ; pas de test pur de `lotOrderOf`, qui assemble `readLotsTable` et `lotCiting`, déjà testés.
+  - Le test du hook recopie la construction du plan au lieu de la partager par `helpers.mjs` (tests figés).
+  - Le site ne dit pas que le plan de l'EPIC se lit dans la branche courante : un lot inscrit sur une autre branche non fusionnée ne s'affiche pas (rare, FEAT-108 écrit dans l'arbre courant).
+  - La spec et `decisions.md` citent l'ADR 0025, remplacé par l'ADR 0041 (même règle de l'arbre courant).
+  - Restes des revues de la tranche 4 : en-tête de `title-hook.test.mjs` (« outside a Project session »), noms de tests « une seule fois par session » (`title-hook.test.mjs:301`, `title.test.mjs:337`), commentaire « warns once » de `lib/cli/title-hook.mjs:2`.
+  - AC-19 : mesure de `hook-title` avec lot et mesure Windows à refaire pour le bilan.
+  - `tests_reviewed_at` absent aussi (même cause que RD18) : sans effet sur `set-reviewed`, à régulariser avant la clôture.
+  - Le plugin installé dans l'environnement cloud (0.32.1) est en retard sur main (0.35.0) : script d'installation à revoir hors de ce chantier.
