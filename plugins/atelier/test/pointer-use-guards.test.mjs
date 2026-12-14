@@ -127,11 +127,12 @@ describe('atelier use: a switch needs a clean tree', () => {
     git(directory, 'checkout', '--', 'app.js')
     git(directory, 'clean', '-fq')
     // A document of another work item is a file like any other: it alone blocks the switch.
+    mkdirSync(join(directory, 'docs', 'work-items'), { recursive: true })
     writeFileSync(join(directory, 'docs', 'work-items', 'brouillon.md'), 'idée\n')
     const documents = use(directory, 'FEAT-1', '--json')
     assertRefused(directory, 'FEAT-1', documents)
     assert.match(documents.output, /docs\/work-items\/brouillon\.md/)
-    git(directory, 'clean', '-fq')
+    git(directory, 'clean', '-fdq')
     writeFileSync(join(directory, '.git', 'info', 'exclude'), 'local.log\n', { flag: 'a' })
     writeFileSync(join(directory, 'local.log'), 'trace\n')
     mkdirSync(join(directory, 'build'))
