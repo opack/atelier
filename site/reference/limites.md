@@ -150,6 +150,10 @@ Le commit poussé du brouillon réserve l’identifiant parce que `atelier next-
 
 Le compagnon a ses propres limites, détaillées dans [Le dépôt compagnon](../projet/compagnon#limites) : pas de compagnon en session cloud (le scope utilisateur et le registre ne survivent pas à un conteneur neuf), `check-commits` qui vérifie aussi les commits d’autrui sur une branche partagée avec l’équipe du client, une branche d’intégration d’EPIC `epic/<ID>-<slug>` qui laisserait l’identifiant chez le client, des adresses https et ssh qui ne se rapprochent pas chez Azure DevOps et Bitbucket Server (enregistrez les deux), et `done` qui ne dit rien de la fusion chez le client.
 
+### Les incohérences et les worktrees sur un autre lecteur Windows
+
+Dans le JSON de `atelier list --problems` (et la clé `problems` de `atelier overview --json`), un worktree est désigné par un chemin relatif à la racine du dépôt des documents, jamais absolu. En projet comme en compagnon, sous Windows, un worktree qui se trouve sur un autre lecteur que cette racine (`C:` et `D:`, par exemple) n’a pas de chemin relatif : il n’est pas examiné, donc son débrayage n’est pas signalé, et `--problems` le dit par l’avertissement `worktree-other-volume` (sans chemin). Le texte, lui, donne toujours des chemins absolus pour les worktrees examinés.
+
 ### Les arguments sous PowerShell et cmd
 
 Sous Windows, PowerShell et cmd lancent `atelier` par son lanceur `bin/atelier.cmd`, qui transmet les arguments à Node par l’intermédiaire de cmd. Comme pour tout lanceur `.cmd` (ceux de npm compris), cmd réinterprète au passage :

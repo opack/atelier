@@ -1,6 +1,8 @@
 // The rule of the remote and of the default branch (ADR 0028). Pure functions: no access to the disk or git.
 // Every command, skill or agent that needs a remote goes through this rule; reads of git are in cli/remote.mjs.
 
+import { shortRefName } from './common.mjs'
+
 // The remote taken when a branch tracks none: the only name written here.
 export const DEFAULT_REMOTE = 'origin'
 
@@ -79,4 +81,18 @@ export function pushPlan({ branch, remotes, remote, companion, defaultBranch, de
     ? ['push', remote, `HEAD:${trackedMerge}`]
     : ['push', '-u', remote, branch]
   return { args, reason: null, message: null }
+}
+
+// The default branch among `candidates` (full refs, see defaultBranchCandidates) as the refs already
+// read know it, short name (`origin/main`), or null: the first candidate that exists, `<R>/HEAD`
+// being resolved through `symrefs` (Map full symbolic ref → full target ref). `refs`: Set of the full
+// names of the refs read. Same answer as resolving them with git, without a call.
+export function defaultBranchAmong(candidates, { refs, symrefs }) {
+  for (const candidate of candidates) {
+    const target = symrefs.get(candidate) ?? candidate
+    if (refs.has(target)) {
+      return shortRefName(target)
+    }
+  }
+  return null
 }
