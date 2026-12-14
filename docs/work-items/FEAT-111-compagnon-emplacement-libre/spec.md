@@ -11,11 +11,11 @@ signed_by: Opack
 signed_at: 2026-12-10
 rel_parent: EPIC-14
 slice_tdd: yes
-tests_commit: 37d03f9
+tests_commit: 
 slice: 6
 slice_base: 425ed1562d057939be726c5c3896ded7ab52305c
-tests_reviewed_at: 2026-12-14
-overfit_checked_at: 2026-12-14
+tests_reviewed_at: 
+overfit_checked_at: 
 ---
 
 # FEAT-111 Compagnon à n'importe quel emplacement, y compris dans le projet
@@ -161,3 +161,4 @@ Questions si manquant : qui peut lire / écrire quoi, et où l'autorisation est-
 - 2026-12-14 : tests regelés : f37780b
 - 2026-12-14 : tests rouverts (gel quitté : f37780b) : OD36 : masquer tout un secret qui contient un @ brut
 - 2026-12-14 : tests regelés : 37d03f9
+- 2026-12-14 : tests rouverts (gel quitté : 37d03f9) : RD19 et RD20 : règle de remoteEnv en fonction pure testée et maskedAddress dans lib/remote.mjs
