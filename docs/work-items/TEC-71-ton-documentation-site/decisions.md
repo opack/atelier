@@ -56,7 +56,7 @@ Une décision qui dépasse le chantier (choix de lib, convention, architecture) 
 - Décision :
   - le HTML brut n'est pas masqué : le texte visible d'un SVG (`<title>`, `<desc>`, `<text>`) reste contrôlé ; le SVG et le `<style>` de `guide/vue-ensemble.md` ne déclenchent rien ;
   - le test lit chaque fichier entier, front matter et lignes `:::` compris : seul `site/.vitepress/config.mjs` échappe à tout contrôle, et le contrôle des titres ne porte que sur les titres en `#` (limites de l'ADR 0049 réécrites en conséquence, RD5) ;
-  - le masquage des blocs de code (3 backticks ou plus, tildes) est celui de `visibleLines` (`lib/common.mjs`, comme `docs-contracts.test.mjs`) : une seule règle de clôture, normalisation NFC, commentaires HTML non affichés ignorés ; le test ne garde que le masquage du code en ligne, et refuse une page dont un bloc de code ou un commentaire n'est pas refermé (il masquerait la fin de la page) ;
+  - le masquage des blocs de code (3 backticks ou plus, tildes) est celui de `visibleLines` (`lib/common.mjs`, comme `docs-contracts.test.mjs`) : une seule règle de clôture, normalisation NFC, seul un commentaire HTML qui commence en début de ligne est ignoré, jusqu'à la ligne de `-->` comprise ; le test ne garde que le masquage du code en ligne, et refuse une page dont un bloc de code ou un commentaire n'est pas refermé (il masquerait la fin de la page) ;
   - le titre est jugé sur son texte affiché : `{#ancre}`, `#` de clôture, lien, gras et italique de fin retirés avant de chercher le `?` (RD8) ;
   - un titre peut finir par `{#ancre}` ou un `#` de clôture ; `#hashtag ?` sans espace ou une ligne indentée de 4 espaces n'est pas un titre ;
   - les dossiers `node_modules`, `dist` et `cache` sont sautés par leur nom ;

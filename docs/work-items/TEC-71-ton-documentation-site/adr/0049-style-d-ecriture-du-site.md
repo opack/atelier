@@ -43,13 +43,15 @@ Un test du plugin, `plugins/atelier/test/docs-style.test.mjs`, échoue si une pa
 - un mot terminé par `ez` (marque de l'impératif), hors les exceptions `chez`, `assez`, `nez` et `rez` ;
 - un titre Markdown terminé par un point d'interrogation.
 
+Le test échoue aussi sur une page dont un bloc de code ou un commentaire HTML n'est pas refermé, car il masquerait la fin de la page.
+
 Ces contrôles vérifient des formes interdites par cette règle, non une formulation : ils ne figent aucune phrase du site, et le garde-fou doit rester dans la suite de tests tant que cet ADR est en vigueur.
 
 Limites du garde-fou, à connaître de quiconque écrit ou relit une page :
 
 - Le test ne lit pas `site/.vitepress/config.mjs` : barre latérale, navigation et tous ses libellés (description, pied de page, recherche, page 404) échappent à tout contrôle.
 - Le contrôle des titres ne porte que sur les titres en `#` : il ne voit ni les titres soulignés ou HTML, ni les titres du front matter (hero, features, boutons de `index.md`), ni les titres des encadrés `:::`, qui restent contrôlés pour les mots interdits et les mots en `ez`.
-- Les commentaires HTML, non affichés, ne sont pas contrôlés.
+- Un commentaire HTML qui commence en début de ligne n'est pas contrôlé, jusqu'à la ligne qui porte `-->` comprise : un texte écrit après `-->` sur cette ligne y échappe aussi. Un commentaire ouvert en milieu de ligne reste contrôlé.
 - Il ne détecte pas un titre interrogatif sans point d'interrogation, l'impératif hors des mots en `ez` (deuxième personne du singulier, verbes irréguliers), une question rhétorique hors d'un titre, une accroche, ni un usage du gras hors des emplacements admis.
 - Ces écarts sont vérifiés à la revue, page par page.
 
