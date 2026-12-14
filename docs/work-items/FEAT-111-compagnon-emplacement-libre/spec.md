@@ -11,7 +11,7 @@ signed_by: Opack
 signed_at: 2026-12-10
 rel_parent: EPIC-14
 slice_tdd: yes
-tests_commit: 
+tests_commit: 1a6db3c
 slice: 6
 slice_base: 425ed1562d057939be726c5c3896ded7ab52305c
 ---
@@ -150,3 +150,4 @@ Questions si manquant : qui peut lire / écrire quoi, et où l'autorisation est-
 - 2026-12-14 : AC-12 et §2 : AC-12 dit le refus, sans rien écrire, d'un emplacement que la préparation refuserait (jugé par rapport à la copie principale), avec un renvoi à la préparation pour le seul emplacement non ignoré ; la parenthèse du §2 sur l'échec du second jugement nomme sa vraie cause, une règle « !… » du projet (les caractères de motif sont refusés avant), RD18 de la revue 2 de la tranche 5.
 - 2026-12-13 : tests rouverts (gel quitté : 425ed1562d057939be726c5c3896ded7ab52305c) : RD12 de la revue 1 de la tranche 5 (option A, choix de Didier) : ranger par comportement les tests de companion-prepare et companion-create (describe sans OD ni RD, imports fusionnés)
 - 2026-12-14 : AC-9 et §2 : le clonage refuse, sans rien écrire, un emplacement que la préparation refuserait (jugé par rapport à la copie principale), avec un renvoi à la préparation pour le seul emplacement non ignoré, comme la création (RD10) ; décision D1 de la relecture des tests de la tranche 6.
+- 2026-12-14 : tests regelés : 1a6db3c
