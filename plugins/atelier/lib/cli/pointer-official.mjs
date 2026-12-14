@@ -1,8 +1,8 @@
 // Reads of git for the official branch of a work item (rule in ../pointer-official.mjs, ADR 0048).
 
-import { gitOutput, isAncestor } from './common.mjs'
-import { remoteOfBranchFunction } from './remote.mjs'
-import { discardedRefs, groupVersions, needsCommit, officialBranch } from '../pointer-official.mjs'
+import { gitOutput, isAncestor, isAncestorOfHead } from './common.mjs'
+import { remoteOfBranchFunction, remotesOf } from './remote.mjs'
+import { discardedRefs, groupVersions, needsCommit, officialBranch, splitRemoteRef } from '../pointer-official.mjs'
 import { headerOf } from '../relations.mjs'
 import { readWorkItemIndex } from './relations.mjs'
 
@@ -19,7 +19,7 @@ export function readOfficialBranch(projectRoot, config, id, current) {
   const { index } = readWorkItemIndex(projectRoot, config, current)
   const entry = index.get(id)
   if (!entry) {
-    return { kind: 'unfound', branch: null, ref: null, commit: null, candidates: [], data: null, holders: [], discarded: [], local: false, localBehind: false, remoteRef: null, header: null }
+    return { kind: 'unfound', branch: null, ref: null, commit: null, candidates: [], data: null, holders: [], discarded: [], discardedTracks: [], headHasVersion: false, local: false, localBehind: false, remoteRef: null, header: null }
   }
   const folderOf = (directory) => `${config.workItemsDir.replaceAll('\\', '/').replace(/\/$/, '')}/${directory}`
   const versions = entry.branches.map((version) => ({ name: version.branch, local: version.local, declared: version.data?.branch ?? '', directory: version.directory, commit: null, current: false, data: version.data ?? null }))
@@ -40,7 +40,11 @@ export function readOfficialBranch(projectRoot, config, id, current) {
     contains: (a, b) => isAncestor(projectRoot, b, a),
     independent: (commits) => gitOutput(projectRoot, ['merge-base', '--independent', ...commits])?.split('\n').filter(Boolean) ?? commits,
   })
-  return { ...result, ...branchFacts(projectRoot, result.branch, remoteOf), header: headerOf(entry) }
+  // Only when the official branch is the current one with its version on the remote ref alone: whether HEAD
+  // already holds that version (then nothing is missing from the tree but the folder on disk).
+  const headHasVersion = result.kind === 'found' && result.branch === current && result.ref !== current && Boolean(result.commit) && isAncestorOfHead(projectRoot, result.commit)
+  const remotes = remotesOf(projectRoot)
+  return { ...result, ...branchFacts(projectRoot, result.branch, remoteOf), headHasVersion, discardedTracks: result.discarded.map((ref) => splitRemoteRef(ref, remotes)).map((track) => ({ ...track, local: tipOf(projectRoot, `refs/heads/${track.branch}`) !== null })), header: headerOf(entry) }
 }
 
 // Tip commit of a full ref, null when the ref does not exist.

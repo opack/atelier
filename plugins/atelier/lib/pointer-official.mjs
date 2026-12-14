@@ -42,6 +42,13 @@ export function discardedRefs(versions, groups) {
   return versions.filter((version) => !version.local && !kept.has(version.name)).map((version) => version.name)
 }
 
+// Splits a short remote ref `r/b` into { ref, branch }: `r` is the longest known remote that prefixes it
+// (a remote name may hold a `/`), else the first segment.
+export function splitRemoteRef(ref, remotes = []) {
+  const remote = remotes.filter((name) => ref.startsWith(`${name}/`)).sort((a, b) => b.length - a.length)[0] ?? ref.split('/')[0]
+  return { ref, branch: ref.slice(remote.length + 1) }
+}
+
 // Whether the commit of the versions of the group is needed: only a group that has a self-declared version
 // counts in the rule, so only those cost a `git log`.
 export function needsCommit(group) {

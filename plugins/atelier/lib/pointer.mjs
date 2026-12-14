@@ -158,7 +158,9 @@ function switchRefusal({ id, official, changedFiles, worktrees }) {
 // `entries` the pointer entries, `changedFiles` the modified or untracked files, `freePaths`,
 // `workItemsDir`, `mode` and `ignoreCase` come from the configuration, `worktrees` are the worktrees of the
 // repository ([{ path, branch }]). `official` is the official branch of the work item (see readOfficialBranch:
-// { kind, branch, ref, local, localBehind, remoteRef, candidates, holders, data, header, ... }); null when the rule
+// { kind, branch, ref, local, localBehind, remoteRef, candidates, holders, data, header, ... }, plus `headHasVersion`
+// (the official branch is the current one, its version is on the remote ref only and HEAD already contains it)
+// and `discardedTracks` ([{ ref, branch, local }]: the discarded remote refs `r/b`, `local` whether `b` exists); null when the rule
 // does not apply (an EPIC without integration branch, which is attached to the current branch).
 // Returns { refusal } (a message), { actions } (the git commands to run first, nothing is written) or
 // { attach } (the work item becomes active on the current branch; `write` says whether `branch:` is to be
@@ -197,9 +199,9 @@ export function decideUse({ id, branch, headers = [], entries = {}, changedFiles
     }
     if (official.kind === 'unfound') {
       if (!target || !write) {
-        const discarded = official.discarded ?? []
+        const discarded = official.discardedTracks ?? []
         const cause = discarded.length
-          ? ` Refs écartées : ${discarded.join(', ')} (leur remote n’est pas celui que retient la règle du remote : le suivi de la branche, sinon origin, sinon l’unique remote). Fixe le suivi de la branche ou le remote origin, puis relance la commande.`
+          ? ` Refs écartées : ${discarded.map((track) => track.ref).join(', ')} (leur remote n’est pas celui que retient la règle du remote). Pour faire suivre la branche à la ref voulue, puis relancer la commande : ${discarded.map((track) => (track.local ? `git branch --set-upstream-to=${track.ref} ${track.branch}` : `git branch --track ${track.branch} ${track.ref}`)).join(' ou ')}.`
           : ''
         if (official.holders.length === 0) {
           return { refusal: `${id} n’existe que sur des refs distantes écartées.${cause}` }
@@ -207,7 +209,8 @@ export function decideUse({ id, branch, headers = [], entries = {}, changedFiles
         return { refusal: `La branche officielle de ${id} est introuvable (aucune version ne déclare sa propre branche). Branches où ${id} existe : ${official.holders.join(', ')}. Depuis l’une d’elles, lance « /atelier:move ${id} ».${cause}` }
       }
     } else if (official.branch === branch) {
-      if (official.ref !== branch) {
+      // `headHasVersion`: HEAD already holds the version carried by the remote ref, so there is nothing to merge.
+      if (official.ref !== branch && !official.headHasVersion) {
         return { refusal: mergeRefusal(`La version officielle de ${id} n’est portée que par ${official.ref}`, official) }
       }
     } else {
@@ -225,9 +228,10 @@ export function decideUse({ id, branch, headers = [], entries = {}, changedFiles
     }
   }
   // Never attach what the current tree does not hold (the official branch is the current one, but the
-  // version lives only on its remote ref: that is AC-32, handled by mergeRefusal). What reaches here is the
-  // official branch being the current one, with its version in HEAD, but the folder of the work item deleted
-  // on disk without a commit.
+  // version lives only on its remote ref and HEAD lacks it: that is AC-32, handled by mergeRefusal). What reaches
+  // here without the work item in the tree is the official branch being the current one, with its version in
+  // HEAD (carried by the branch or, `headHasVersion`, already contained from its remote ref), but the folder of
+  // the work item deleted on disk without a commit.
   if (!target) {
     return { refusal: absent }
   }
