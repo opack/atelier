@@ -10,7 +10,7 @@ created_at: 2026-12-13
 signed_by: Opack
 signed_at: 2026-12-13
 slice_tdd: yes
-tests_commit: 
+tests_commit: 864c35e
 slice: 2
 slice_base: 60fb8dbf7315fc64939c169b33f0fba2f91446c1
 ---
@@ -169,3 +169,4 @@ Dépôts jetables (helpers de `test/`, `helpers-companion.mjs` pour le compagnon
 - 2026-12-14 : tests rouverts (gel quitté : ed692e3) (Claude) : RD7 et RD8 (revue 1 tranche 2) : tests ajoutés, refus « absent » quand le dossier de X est supprimé sans commit sur sa branche officielle à jour, et remède `git branch --track` dans le refus des refs écartées
 - 2026-12-14 : tests regelés : 4495078
 - 2026-12-14 : tests rouverts (gel quitté : 4495078) : OD6 et OD8 (correction de RD8, revue 1 tranche 2) : commande --set-upstream-to quand la branche locale existe déjà (décision de l’utilisateur) ; test unitaire de splitRemoteRef
+- 2026-12-14 : tests regelés : 864c35e
