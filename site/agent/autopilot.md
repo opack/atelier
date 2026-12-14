@@ -100,6 +100,6 @@ En mode `step-runner`, votre session ne reçoit que des comptes rendus et des so
 
 ## La version de Claude Code
 
-En mode `step-runner`, l’autopilot demande des sous-agents qui invoquent des skills, lancent leurs propres sous-agents et se reprennent avec leur historique ; le mode direct n’exige qu’un niveau (une skill qui lance un sous-agent), éprouvé en Claude Code 2.1.346 (session cloud du 2026-12-13). La version minimale, l’imbrication requise et ce qui est éprouvé sont dans [Garanties et limites](../reference/limites#l-autopilot-et-la-version-de-claude-code).
+En mode `step-runner`, l’autopilot demande des sous-agents qui invoquent des skills, lancent leurs propres sous-agents et se reprennent avec leur historique ; le mode direct n’exige qu’un niveau (une skill qui lance un sous-agent) ; cette capacité est éprouvée en Claude Code 2.1.346 (session cloud du 2026-12-13), mais le mode direct lui-même n’a pas encore été éprouvé de bout en bout. La version minimale, l’imbrication requise et ce qui est éprouvé sont dans [Garanties et limites](../reference/limites#l-autopilot-et-la-version-de-claude-code).
 
 La décision d’architecture est l’ADR 0046, dans `docs/adr/` du dépôt d’atelier.
