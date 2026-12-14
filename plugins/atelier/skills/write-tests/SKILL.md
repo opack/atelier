@@ -30,7 +30,7 @@ Arguments reçus : `$ARGUMENTS`
 
 Rouvrir des tests figés :
 1. La raison : prends-la si elle est dans les arguments ou déjà donnée dans la conversation (en `light`, l'identifiant du point à traiter `test ajouté` et sa raison, l'AC visé, suffisent : ne les redemande pas). Sinon, ne pose pas de question ouverte : propose à l'utilisateur, avec ta recommandation et la conséquence de chacune, de rouvrir pour la raison que tu tires du contexte (que tu formules : cas oublié, test faux, spec amendée, point de revue), de rouvrir pour une autre qu'il donne, ou de ne pas rouvrir (les tests restent figés, rien ne change). Sans raison choisie, ne rouvre pas.
-2. `atelier reopen-tests [--ai] <raison>` : vide `tests_commit` s'il est renseigné et ajoute à la spec l'entrée « tests rouverts (gel quitté : <hash>) : <raison> », ou « tests rouverts (gel quitté : <hash>) (Claude) : <raison> » avec `--ai`. `--ai` marque une réouverture que tu décides sans l'utilisateur (en `light`, pour un test ajouté) : elle ne rend pas la tranche reprise, et le commit de `build` peut se faire sans question ; toute réouverture que l'utilisateur a décidée ou approuvée se fait sans `--ai`. Elle refuse une deuxième réouverture avant le regel (« tests déjà rouverts »).
+2. `atelier reopen-tests [--ai] <raison>` : vide `tests_commit` s'il est renseigné et ajoute à la spec l'entrée « tests rouverts (gel quitté : <hash>) : <raison> », ou « tests rouverts (gel quitté : <hash>) (Claude) : <raison> » avec `--ai`. `--ai` marque une réouverture que tu décides sans l'utilisateur (en `light`, pour un test ajouté) : elle ne rend pas la tranche reprise, et le commit de `build` peut se faire sans question ; toute réouverture que l'utilisateur a décidée ou approuvée se fait sans `--ai`. Elle efface aussi les traces de relecture des tests et du surapprentissage : le regel demande un nouveau passage de `test-reviewer` (§3), et `/atelier:build` relancera `overfit-checker`. Elle refuse une deuxième réouverture avant le regel (« tests déjà rouverts »).
 3. Commite aussitôt la spec seule : `atelier commit-docs <ID> 'reopen tests' "<dossier du chantier>/spec.md"`.
 4. Va à l'étape 1, en ne traitant que ce que la raison justifie.
 
@@ -78,15 +78,9 @@ Soumets chaque décision qu'il rend à l'utilisateur avec les options, ta recomm
 
 ## 3. Faire relire, puis commiter et figer les tests
 
-Les tests sont la spécification exécutable du chantier. Qui les relit dépend du niveau de supervision (`workItem.supervision` de `atelier status --json`) : si elle vaut `null`, la skill s'est arrêtée dès le §0. Pour corriger le problème, l'utilisateur modifie la configuration du projet (le fichier que nomme le problème, que seul lui écrit) ou la spec, par amendement.
+Les tests sont la spécification exécutable du chantier. Le sous-agent `atelier:test-reviewer` les relit à **tous les niveaux** de supervision, au premier gel comme au regel après une réouverture ; en `full`, l'utilisateur les relit ensuite. Si `workItem.supervision` vaut `null`, la skill s'est arrêtée dès le §0. Pour corriger le problème, l'utilisateur modifie la configuration du projet (le fichier que nomme le problème, que seul lui écrit) ou la spec, par amendement.
 
-### En `full` : relecture humaine
-
-**Arrête-toi et demande à l'utilisateur de relire les tests**, avec les options, ta recommandation et leur conséquence : les commiter et les figer tels quels (suite : `/atelier:build`), ou en corriger qu'il nomme. Confie ses retours à un `atelier:test-writer` neuf (même brief, chaque retour comme point à traiter), puis vérifie l'échec pour la bonne raison (§2). Le relecteur de tests n'est pas lancé. Passe ensuite au commit et au gel ci-dessous, seulement quand l'utilisateur s'en déclare satisfait.
-
-### En `light` et `minimal` : relecteur de tests
-
-L'utilisateur n'est pas sollicité pour relire les tests : le sous-agent `atelier:test-reviewer` les relit à sa place, au premier gel comme au regel après une réouverture.
+### Relecture par `test-reviewer`
 
 Modèle et effort du sous-agent : lance
 
@@ -98,7 +92,7 @@ sans `--args` : les arguments de la commande sont la raison d'une réouverture, 
 
 Établis ensuite, avant de lancer le relecteur, les listes à lui transmettre : lance `atelier new-tests --json`. Elle calcule elle-même le point de départ, les tests nouveaux et les fichiers à relire en entier : tu ne les déduis jamais de git. Sa sortie est du JSON : `testsStart` (`commit`, `origin`), `tests`, `wholeFiles` et, le cas échéant, `warning`.
 - Si `warning` est présent, affiche-le à l'utilisateur.
-- Si la commande sort en erreur (code 2), son JSON porte `error.reason` et `error.message` : **arrête-toi**, cite le motif et le message, et ne lance ni le relecteur ni le gel tant que ce n'est pas réglé. Pour `default-branch-unknown`, recommande à l'utilisateur de définir la branche par défaut du dépôt (`git remote set-head origin --auto`) ; pour les autres motifs, c'est à lui de corriger l'état du dépôt ou de la spec que décrit le message.
+- Si la commande sort en erreur (code 2), son JSON porte `error.reason` et `error.message` : **arrête-toi**, cite le motif et le message, et ne lance ni le relecteur ni le gel tant que ce n'est pas réglé. Pour `default-branch-unknown`, recommande à l'utilisateur d'appliquer ce que dit le message, qui nomme le remote concerné (par exemple `git fetch` puis `git remote set-head <remote> --auto`, ou `git remote rename` quand plusieurs remotes sont en cause) ; pour `remote-unchosen`, recommande ce que dit le message, qui nomme les remotes en cause : renommer en `origin` celui à utiliser (`git remote rename`) ou régler le suivi de la branche d'intégration (`git branch --set-upstream-to`) ; pour les autres motifs, c'est à lui de corriger l'état du dépôt ou de la spec que décrit le message.
 - Un code de sortie non nul sans JSON lisible (par exemple faute de chantier actif ou de configuration) est aussi un arrêt : cite le message affiché.
 
 Puis lance `atelier:test-reviewer` une seule fois, avec :
@@ -107,20 +101,28 @@ Puis lance `atelier:test-reviewer` une seule fois, avec :
 - **les listes que rend `atelier new-tests --json`**, telles quelles : `tests` (les tests écrits depuis le dernier gel, chacun avec son `file` et son `name`) et `wholeFiles` (les fichiers « à relire en entier », chacun avec ses `reasons`). Transmets toujours les deux, « aucun » pour une liste vide ; dis-lui que, pour un fichier de `wholeFiles`, il relit chaque test et que toute correction touchant un test de ce fichier est une décision ;
 - au regel après une réouverture, la raison de la réouverture (les arguments de la commande ou l'entrée « tests rouverts » de la spec).
 
+Juste après son passage, enregistre-le : `atelier record-review test-reviewer`, puis lance la commande `atelier commit-docs` qu'elle affiche, qui commite la spec seule. Ce commit précède celui des tests : `atelier freeze-tests` exige des tests dans le dernier commit, et refuse le gel sans cette trace, à tous les niveaux (une réouverture l'efface : le regel demande un nouveau passage).
+
 Traite son retour sans le relancer, et sans jamais abaisser un classement (tu peux relever un point vers « décision ») :
-1. **Corrections directes** : sans poser de question (ajout ou renforcement de tests, jamais la modification d'un test figé), confie-les à un `atelier:test-writer` neuf (modèle, effort et brief de `test-writer` résolus au §1, avec les points à traiter et leurs identifiants), puis vérifie son compte rendu et que les tests touchés échouent « pour la bonne raison » (§2).
+1. **Corrections directes** : en `light` et `minimal`, fais-les sans poser de question (ajout ou renforcement de tests, jamais la modification d'un test figé) ; en `full`, soumets-les d'abord à l'utilisateur, chacune avec sa correction, ta recommandation et la conséquence de ne rien faire, et ne fais que celles qu'il retient ; consigne dans `decisions.md` celles qu'il refuse. Confie les corrections retenues à un `atelier:test-writer` neuf (modèle, effort et brief de `test-writer` résolus au §1, avec les points à traiter et leurs identifiants), puis vérifie son compte rendu et que les tests touchés échouent « pour la bonne raison » (§2).
 2. **Décisions** : soumets chacune à l'utilisateur avec ses options, ta recommandation et la conséquence de chacune (dont celle de ne rien faire), puis applique son choix, en le confiant à un `atelier:test-writer` neuf si des tests changent (même brief), et vérifie qu'ils échouent pour la bonne raison (§2). Consigne dans `decisions.md` celles qui changent quelque chose (contexte, option écartée, conséquence).
 3. **Informations** : rapporte-les à l'utilisateur sans t'arrêter.
 
 Ne signale pas, et ne soumets pas à décision, le retrait d'une preuve ponctuelle nommée au plan ou à la spec.
 
-Puis, sans demander à l'utilisateur de relire les tests, passe au commit et au gel ci-dessous (en `light` et `minimal`, il n'a d'autre sollicitation ici que les décisions du relecteur).
+### En `full` : relecture humaine, après `test-reviewer`
+
+**Arrête-toi et demande à l'utilisateur de relire les tests**, tels que la relecture de `test-reviewer` les a laissés, avec les options, ta recommandation et leur conséquence : les commiter et les figer tels quels (suite : `/atelier:build`), ou en corriger qu'il nomme. Confie ses retours à un `atelier:test-writer` neuf (même brief, chaque retour comme point à traiter), puis vérifie l'échec pour la bonne raison (§2). Passe ensuite au commit et au gel ci-dessous, seulement quand l'utilisateur s'en déclare satisfait.
+
+### En `light` et `minimal`
+
+L'utilisateur n'est pas sollicité pour relire les tests : sans lui demander de les relire, passe au commit et au gel ci-dessous (il n'a d'autre sollicitation ici que les décisions du relecteur).
 
 ### Commit et gel
 
-Seulement quand les tests sont relus (en `full`, quand l'utilisateur s'en déclare satisfait) :
+Seulement quand les tests sont relus, et le passage de `test-reviewer` enregistré et commité (en `full`, quand l'utilisateur s'en déclare satisfait) :
 1. Commite **les tests seuls**, prefix `test`, scope du domaine testé, description `add failing tests for AC-1..AC-n` (les `AC` de la tranche ; `add characterization tests` pour un REF ; après une réouverture, une description de ce qui change, ex. `cover AC-4 empty budget`).
-2. Fige-les : `atelier freeze-tests`. La commande refuse s'il reste des tests non commités, si le dernier commit ne contient pas de test, si une ligne d'un test d'une tranche précédente a été modifiée ou supprimée sans réouverture, un simple déplacement à l'identique étant accepté (elle liste les fichiers et leurs premières lignes non retrouvées : présente-les à l'utilisateur, avec les options, ta recommandation et leur conséquence : `/atelier:amend` et / ou `/atelier:write-tests <raison>`, ou rétablir les lignes ; il décide ; pas d'option pour passer outre), ou si le début de la tranche (`slice_base`) n'est plus un ancêtre de `HEAD` (seul l'utilisateur corrige ce champ). Après une réouverture, elle ajoute à la spec l'entrée « tests regelés : <hash> ».
+2. Fige-les : `atelier freeze-tests`. La commande refuse s'il reste des tests non commités, si le dernier commit ne contient pas de test, sans trace de relecture par `test-reviewer` (reprends alors la relecture ci-dessus), si une ligne d'un test d'une tranche précédente a été modifiée ou supprimée sans réouverture, un simple déplacement à l'identique étant accepté (elle liste les fichiers et leurs premières lignes non retrouvées : présente-les à l'utilisateur, avec les options, ta recommandation et leur conséquence : `/atelier:amend` et / ou `/atelier:write-tests <raison>`, ou rétablir les lignes ; il décide ; pas d'option pour passer outre), ou si le début de la tranche (`slice_base`) n'est plus un ancêtre de `HEAD` (seul l'utilisateur corrige ce champ). Après une réouverture, elle ajoute à la spec l'entrée « tests regelés : <hash> ».
 3. La commande écrit `tests_commit` dans la spec (au premier gel, aussi `slice: 1`, et l'entrée de regel le cas échéant) : commite aussitôt la spec seule, à chaque gel : `atelier commit-docs <ID> 'freeze tests' "<dossier du chantier>/spec.md"`. Rien de ce qu'écrit la commande ne reste non commité.
 4. Indique la suite, sans la lancer (voir « Fin d'étape ») : `/atelier:build` (la tranche en cours). Conseille de repartir d'un contexte propre : les tests et le plan portent la mémoire.
 

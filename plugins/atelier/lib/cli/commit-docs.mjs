@@ -3,15 +3,18 @@
 // waiting for credentials. Reads the disk and git.
 
 import { spawnSync } from 'node:child_process'
-import { existsSync } from 'node:fs'
-import { resolve } from 'node:path'
-import { atelierRootOf, DEFAULT_CONFIG, FIXED_NAMES } from '../common.mjs'
+import { existsSync, readFileSync } from 'node:fs'
+import { join, resolve } from 'node:path'
+import { atelierRootOf, DEFAULT_CONFIG, FIXED_NAMES, parseFrontMatter } from '../common.mjs'
 import { isWithin } from '../companion.mjs'
 import { buildCommitSubject, resolveTemplate } from '../conventions.mjs'
-import { pushRemote } from '../commit-docs.mjs'
+import { parentsOf, parseRelations } from '../relations.mjs'
+import { pushPlan } from '../remote.mjs'
+import { remoteOfBranch, remotesOf } from './remote.mjs'
 import { canonicalPath, ignoresCase } from './companion-roots.mjs'
 import { findProjectRoot, gitOutput, requireConfig } from './common.mjs'
 import { currentBranch, findWorkItemDirectory } from './identifiers.mjs'
+import { workItemIndex } from './relations.mjs'
 
 const USAGE = 'Usage : atelier commit-docs <ID> <description> <fichier-du-chantier-ou-adr>…'
 const PUSH_LIMIT_MS = 8000
@@ -38,17 +41,14 @@ function isKnownToGit(directory, path) {
 }
 
 function pushCompanion(atelierRoot) {
-  const branch = currentBranch(atelierRoot)
-  const remotes = (gitOutput(atelierRoot, ['remote']) ?? '').split('\n').filter(Boolean)
-  if (remotes.length === 0) return
-  if (!branch || branch === 'HEAD') {
-    console.warn('Avertissement : le compagnon est en HEAD détaché : rien n’a été poussé.')
-    return
-  }
-  const tracked = gitOutput(atelierRoot, ['config', '--get', `branch.${branch}.remote`])
-  const remote = pushRemote({ tracked, remotes })
-  if (remote === null) {
-    console.warn(`Avertissement : plusieurs remotes sans « origin » ni remote suivi par ${branch} : rien n’a été poussé.`)
+  const head = currentBranch(atelierRoot)
+  const branch = head && head !== 'HEAD' ? head : null
+  const remotes = remotesOf(atelierRoot)
+  const { remote } = remoteOfBranch(atelierRoot, branch, remotes)
+  const plan = pushPlan({ branch, remotes, remote, companion: true })
+  if (!plan.args) {
+    if (plan.reason === 'detached') console.warn('Avertissement : le compagnon est en HEAD détaché : rien n’a été poussé.')
+    else if (plan.reason === 'remote-unchosen') console.warn(`Avertissement : dans le dépôt compagnon, ${plan.message}. Rien n’a été poussé.`)
     return
   }
   const env = { ...NO_PROMPT_ENV }
@@ -57,10 +57,21 @@ function pushCompanion(atelierRoot) {
     const configured = gitOutput(atelierRoot, ['config', '--get', 'core.sshCommand'])
     env.GIT_SSH_COMMAND = `${configured || 'ssh'} -o BatchMode=yes`
   }
-  const result = runGit(atelierRoot, ['push', remote, branch], { env, timeout: PUSH_LIMIT_MS })
+  const result = runGit(atelierRoot, plan.args, { env, timeout: PUSH_LIMIT_MS })
   if (result.status === 0) return
   const reason = result.error ? `délai de ${PUSH_LIMIT_MS / 1000} s dépassé ou git indisponible` : (result.stderr || '').trim()
   console.warn(`Avertissement : le push de ${branch} vers ${remote} a échoué, le commit reste local (${reason}).`)
+}
+
+// The `plan.md` of the parent EPIC of the work item `id` (FEAT-108), the only file of another work item
+// that is accepted: the lot written by `atelier epic-lot` goes in the commit of the child. Null when the
+// child has no parent or the parent has no folder here.
+function parentPlanPath(projectRoot, config, id, directory) {
+  const specPath = join(directory, FIXED_NAMES.spec)
+  const own = existsSync(specPath) ? parseRelations(parseFrontMatter(readFileSync(specPath, 'utf8')).data).parent : []
+  const [parentId] = parentsOf(workItemIndex(projectRoot, config), id, own)
+  const parentDirectory = parentId ? findWorkItemDirectory(projectRoot, config, parentId) : null
+  return parentDirectory ? join(parentDirectory, FIXED_NAMES.plan) : null
 }
 
 export function commandCommitDocs([id, description, ...files]) {
@@ -74,10 +85,12 @@ export function commandCommitDocs([id, description, ...files]) {
   const adrDirectory = resolve(atelierRoot, config.adrDir)
   const bases = [canonicalPath(directory), canonicalPath(adrDirectory)]
   const paths = files.map((file) => resolve(process.cwd(), file))
+  let parentPlan
   for (const path of paths) {
-    if (!bases.some((base) => isWithin(base, canonicalPath(path), ignoresCase()))) {
-      fail(`${path} est hors du dossier du chantier ${id} (${directory}) et du dossier des ADR (${adrDirectory}) : seuls les documents du chantier et les ADR se commitent par cette commande.`)
-    }
+    if (bases.some((base) => isWithin(base, canonicalPath(path), ignoresCase()))) continue
+    if (parentPlan === undefined) parentPlan = parentPlanPath(projectRoot, config, id, directory)
+    if (parentPlan && canonicalPath(path) === canonicalPath(parentPlan)) continue
+    fail(`${path} est hors du dossier du chantier ${id} (${directory}) et du dossier des ADR (${adrDirectory}) : seuls les documents du chantier, les ADR et le plan de son EPIC parent se commitent par cette commande.`)
   }
   const companion = config.mode === 'companion'
   // A companion has no convention of its own to follow: its subjects are always the same.

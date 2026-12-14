@@ -6,13 +6,16 @@ import { criterionIds, listedCriteria } from './criteria.mjs'
 import { ENTRY_START, parseAmendments } from './spec.mjs'
 import { VOCABULARY } from './vocabulary.mjs'
 
-// The `slice` value of the review of the whole work item.
-export const WORK_ITEM_SLICE = VOCABULARY.review.workItemScope
+// The `slice` header value of the review of the whole work item, after its last slice; also the
+// scope of that review in the titles of review.md.
+export const WORK_ITEM_REVIEW = VOCABULARY.review.scopes.workItem
 
 // ---------- Slices ----------
 
 const SLICES_HEADING = new RegExp(`^##\\s+${escapeRegExp(VOCABULARY.slices)}\\s*$`)
 
+// Separator of the segments of a slice entry, from the vocabulary.
+const SEGMENT_SEPARATOR = new RegExp(`\\s+(?:${VOCABULARY.plan.segmentSeparators.map(escapeRegExp).join('|')})\\s+`)
 // Segment prefixes of a slice entry; spaces inside the coverage label match any whitespace run.
 const COVERAGE_SEGMENT = new RegExp(`^${escapeRegExp(VOCABULARY.plan.coverage).replace(/ +/g, '\\s+')}\\s*:`, 'i')
 const TDD_SEGMENT = new RegExp(
@@ -46,7 +49,7 @@ export function planSlices(planText) {
 // Criteria and TDD of one slice entry, read from its « — » (or « – ») separated segments:
 // identifiers normalised to upper case, any text after « oui » / « non » ignored.
 function sliceAttributes(text) {
-  const segments = text.split(/\s+[—–]\s+/)
+  const segments = text.split(SEGMENT_SEPARATOR)
   const coverage = segments.find((segment) => COVERAGE_SEGMENT.test(segment.trim()))
   const criteria = [...new Set(criterionIds(coverage))]
   const tddSegment = segments
@@ -150,7 +153,7 @@ export function isSpikeWithoutTdd({ type, tdd } = {}) {
 // Where the work item stands in its slices. `model`:
 // 'none'   : SPIKE without TDD, outside the slice cycle;
 // 'single' : a single slice (no plan, or a plan with at most one slice; a work item without `slice` is in slice 1);
-// 'sliced' : several slices; `slice` is the current one (a number, or `'chantier'` for the
+// 'sliced' : several slices; `slice` is the current one (a number, or WORK_ITEM_REVIEW for the
 //            review of the whole work item) and `sliceCount` the number of slices of the plan.
 // `slice` and `sliceCount` are null unless the model is 'sliced'.
 export function sliceState(workItem) {
@@ -160,7 +163,7 @@ export function sliceState(workItem) {
     return flat('none')
   }
   const written = String(data.slice ?? '').trim()
-  const slice = written === WORK_ITEM_SLICE ? WORK_ITEM_SLICE : Number(written || 1)
+  const slice = written === WORK_ITEM_REVIEW ? WORK_ITEM_REVIEW : Number(written || 1)
   const sliceCount = workItem?.facts?.sliceCount ?? planSliceCount(workItem?.plan)
   if (sliceCount <= 1 && slice === 1) {
     return flat('single')

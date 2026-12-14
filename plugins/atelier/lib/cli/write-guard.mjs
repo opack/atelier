@@ -20,7 +20,7 @@ import { activeWorkItem } from './identifiers.mjs'
 
 // ---------- Bypass and write guard hook ----------
 
-function bypassPath(projectRoot) {
+export function bypassPath(projectRoot) {
   return join(projectRoot, '.atelier', 'bypass.json')
 }
 

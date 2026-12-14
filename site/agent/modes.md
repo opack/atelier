@@ -12,7 +12,7 @@ Valeurs recommandées de la version installée :
 | `reviewer` | relit le code | `/atelier:review` | `opus` | `high` |
 | `spec-critic` | relit la spec avant signature, ou un ADR proposé avant son acceptation | `/atelier:sign`, `/atelier:adr` | `opus` | `high` |
 | `step-runner` | mène une étape (`plan`, `write-tests`, `build` ou `review`) pour l’autopilot, et rend sa sollicitation ou son compte rendu | `/atelier:autopilot` | `opus` | `high` |
-| `test-reviewer` | relit les tests avant leur gel, à la place de l’utilisateur, en supervision `light` et `minimal` ([La supervision](../fondations/supervision)) | `/atelier:write-tests` | `opus` | `high` |
+| `test-reviewer` | relit les tests avant leur gel, à tous les niveaux de supervision : à la place de l’utilisateur en `light` et `minimal`, avant lui en `full` ([La supervision](../fondations/supervision)) | `/atelier:write-tests` | `opus` | `high` |
 | `test-writer` | écrit les tests d’une tranche, vérifie qu’ils échouent et applique les corrections après relecture | `/atelier:write-tests` | `opus` | `high` |
 
 Pour chaque sous-agent, le modèle et l’effort se résolvent séparément, du plus fort au plus faible :

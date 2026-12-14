@@ -23,7 +23,7 @@ Ce qui affaiblit une garantie ou change le contrat revient à vous ; ce qui la r
 | Validation du plan, dont le TDD de chaque tranche | vous | vous | l’IA ; une tranche sans TDD qui modifie du code est inscrite au dossier de décisions |
 | Modifier ou retirer une assertion figée | vous | vous | l’IA, inscrite au dossier de décisions |
 | Ajouter un test, reformuler un test sans changer ses assertions | vous | l’IA | l’IA |
-| Relecture des tests avant leur gel | vous, seul | relecteur de tests | relecteur de tests |
+| Relecture des tests avant leur gel | relecteur de tests, puis vous ; ses corrections directes vous sont soumises | relecteur de tests | relecteur de tests |
 | Point de l’overfit-checker | vous | comme un point de revue | comme un point de revue |
 | Validation du commit d’une tranche | vous | l’IA si aucun point ne vous attend | l’IA |
 | Écart au plan en cours de tranche | vous | l’IA, consigné ; vous s’il touche le périmètre ou le TDD d’une tranche | l’IA, inscrit au dossier de décisions |
@@ -81,11 +81,25 @@ Le niveau est écrit dans la spec par `/atelier:new` (la valeur par défaut du p
 
 ## Le relecteur de tests
 
-En `light` et `minimal`, le sous-agent `test-reviewer` relit les tests avant leur gel **à votre place**. Il ne s’ajoute pas à votre relecture : les tests n’ont jamais qu’une relecture. En `full`, il n’est pas lancé.
+Le sous-agent `test-reviewer` relit les tests avant leur gel **à tous les niveaux**. En `light` et `minimal`, il relit **à votre place**. En `full`, il ne vous remplace pas : il passe d’abord, ses corrections directes vous sont soumises comme des décisions, puis vous relisez les tests. Son passage laisse une trace que le gel exige (voir ci-dessous) : en `full`, votre relecture, elle, ne se prouve pas.
 
 - Il cherche l’assertion qui vérifie chaque critère et ses cas limites, jamais la simple présence d’un test.
 - Il est lancé **une fois**, en lecture seule, avec les listes que calcule `atelier new-tests --json` : les tests nouveaux et les fichiers à relire en entier, où toute correction d’un test est une décision.
 - Il classe chaque point : **correction directe** (ajouter ou renforcer un test), **décision**, **information**. Dans le doute, c’est une décision, et une correction qui touche la spec, un test figé ou une interface publique en est toujours une.
 - Il n’a **ni bloquant ni identifiant de point** : un défaut grave qui se corrige en ajoutant un test est une correction directe.
 
-La décision d’architecture est l’ADR 0019, dans `docs/adr/` du dépôt d’atelier.
+## Des relectures exigées par la CLI
+
+Chaque relecture que prescrit le process est **exigée par la commande qui clôt l’étape**, à tous les niveaux et même débrayé : sans trace d’au moins un passage du relecteur pour l’étape en cours, la commande refuse et nomme le relecteur à lancer et la commande qui le lance. Aucune option ne permet de passer outre.
+
+| Étape | Relecteur | Trace | Commande qui l’exige |
+|---|---|---|---|
+| Spec | `spec-critic` | `spec_reviewed_at`, la date du passage sur le brouillon | `atelier sign` |
+| Tests | `test-reviewer` | `tests_reviewed_at`, pour la tranche en cours | `atelier freeze-tests` |
+| Surapprentissage (tranche en TDD) | `overfit-checker` | `overfit_checked_at`, pour la tranche en cours | `atelier set-reviewed` |
+| Code | `reviewer` | la section `## Revue N : <portée> : <date>` de `review.md` | `atelier set-reviewed` |
+| ADR | `spec-critic` en mode ADR | le numéro de l’ADR dans `adrs_reviewed` | `atelier adr accept` |
+
+La skill enregistre chaque passage juste après lui, par `atelier record-review <spec-critic|test-reviewer|overfit-checker> [--adr NNNN]`, puis commite la spec. La trace ne porte que la date (ou le numéro de l’ADR), jamais le contenu de la relecture ; seules les commandes l’écrivent, la garde d’écriture refuse toute édition de ces champs. Une réouverture des tests efface les traces des tests et du surapprentissage, comme le passage à la tranche suivante. Quand une trace manque, `atelier status` indique la relecture à faire et la skill qui la lance. La preuve vise l’oubli, pas la fraude : une commande d’enregistrement lancée sans que le relecteur soit passé n’est pas détectée.
+
+Les décisions d’architecture sont l’ADR 0036 (qui remplace l’ADR 0019) et l’ADR 0035, dans `docs/adr/` du dépôt d’atelier.

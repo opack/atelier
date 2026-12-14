@@ -6,6 +6,7 @@ import { execFileSync } from 'node:child_process'
 import { join } from 'node:path'
 import { atelierBin } from './helpers.mjs'
 import { adrRepository, adrRoot, adrText } from './helpers-adr.mjs'
+import { assertAdrRecipe } from './helpers-adr.mjs'
 
 // The write guard on ADR files (FEAT-53): the accepted, superseded and rejected ones are written by
 // /atelier:adr only; the proposed ones, in the adr/ folder of an open work item, stay free.
@@ -121,6 +122,17 @@ describe('write guard: ADR files, cas limites (OD21)', () => {
       })
       assert.ok(output.trim(), `${filePath} accepté`)
       assert.match(JSON.parse(output).hookSpecificOutput.permissionDecisionReason, /\/atelier:adr/, filePath)
+    }
+  })
+})
+
+describe('write guard: ADR files, renvoi à la recette de création', () => {
+  it("donne la recette pour créer le nouvel ADR, en gardant /atelier:adr et « Remplace : NNNN » [FIX-118 AC-3]", () => {
+    for (const relativePath of protectedPaths) {
+      const decision = decide({ relativePath, toolName: 'Write' })
+      refused(decision, relativePath)
+      assertAdrRecipe(decision.reason, relativePath)
+      assert.ok(decision.reason.includes('Remplace : NNNN'), `${relativePath} : ${decision.reason}`)
     }
   })
 })
