@@ -125,6 +125,6 @@ Revues de tranche : tranches 1 à 7, chacune validée (tranche 3, tranche 4, tra
 | RD42 | corrigé (1c41936) |
 | RD43 | corrigé (41dac8b) |
 
-- Verdict :
-- Validé par :
-- Date :
+- Verdict : accepté
+- Validé par : Opack
+- Date : 2026-12-14

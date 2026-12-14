@@ -2,7 +2,7 @@
 id: FEAT-79
 type: FEAT
 title: Autopilot
-status: signed
+status: done
 tdd: yes
 supervision: light   # full | light | minimal : vide = défaut du projet (full), fixé à la signature
 branch: feat/FEAT-79-autopilot
@@ -18,6 +18,7 @@ slice: chantier
 slice_base: 03c200e06083f8b18e66b48cddc4c2c0289ea61f
 last_slice: 7
 reviewed_commit: 0dfaf24148862fc439b2872a4b561b6a7b9e2529
+done_at: 2026-12-14
 ---
 
 # FEAT-79 Autopilot
