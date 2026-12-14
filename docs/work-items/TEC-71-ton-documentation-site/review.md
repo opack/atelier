@@ -59,3 +59,26 @@ Informations : remarques du relecteur sans rien à trancher, sans identifiant ; 
   - La spec §3 décrit les limites plus largement que la réalité ; l'ADR fait foi.
   - Le commit 4aacdc1 ne touche que l'en-tête de la spec.
 - Bilan de la revue : aucun bloquant ; RD5 repris et RD7, RD8 corrigés, relance sur les corrections.
+
+## Revue 2 : tranche 2 : 2026-12-14
+- Commit revu : 704741e
+- Base : 1fb2b92 (slice_base)
+- Corrections depuis la revue 1 : c95e2ee, a5d6817
+
+### Bloquant
+| Point | Fichier | Traitement |
+|---|---|---|
+| Aucun | | |
+
+### À discuter
+| Point | Fichier | Traitement |
+|---|---|---|
+| RD9. Limites de l'ADR 0049 inexactes sur les commentaires HTML ; refus d'un bloc non refermé non documenté | `adr/0049-style-d-ecriture-du-site.md:52` | corrigé (a3ab1c5) : correction de forme, sans nouvelle relance |
+
+- Informations :
+  - RD5, RD7 et RD8 jugés réglés ; marqueurs identiques avant et après la correction sur les 34 pages (mêmes lignes, mêmes 13 titres).
+  - La spec dit « hors blocs de code et code en ligne » alors que les commentaires HTML en début de ligne sont aussi ignorés : écart consigné dans `decisions.md`, amendement d'une ligne possible à la clôture.
+  - Les directives `<!--@include: …-->` sont lues comme des commentaires ; sur le site, elles sont dans des blocs à 4 backticks.
+  - Un titre dont le « ? » est dans du HTML en ligne n'est pas détecté ; couvert par la revue page par page.
+  - Les tests modifiés par c95e2ee appartiennent à cette tranche (aucun gel).
+- Bilan de la revue : aucun bloquant ni décision ; RD9 corrigé.
