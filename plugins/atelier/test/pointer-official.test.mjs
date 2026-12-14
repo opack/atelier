@@ -36,3 +36,41 @@ describe('official branch: the self-declared version that contains the others', 
     assert.deepEqual(switchTarget(directory, 'FEAT-1'), { id: 'FEAT-1', actions: [['switch', 'feat/b']] })
   })
 })
+
+describe('official branch: the remote of a branch is the one it tracks (ADR 0028)', () => {
+  it('b suit upstream et seule upstream/b porte une version qui se déclare : b est la branche officielle ; sans suivi, upstream/b est ignorée [FEAT-119 AC-24]', () => {
+    const directory = makeRepository('main')
+    git(directory, 'remote', 'add', 'origin', directory)
+    git(directory, 'remote', 'add', 'upstream', directory)
+    git(directory, 'update-ref', 'refs/remotes/origin/main', 'main')
+    git(directory, 'switch', '-q', '-c', 'feat/x')
+    writeWorkItem(directory, { id: 'FEAT-1', relations: { branch: '' } })
+    git(directory, 'add', '-A')
+    commit(directory, 'docs(work-items): [FEAT-1] spec')
+    // upstream/feat/x is ahead: its version of FEAT-1 declares feat/x; the local feat/x stays behind.
+    writeWorkItem(directory, { id: 'FEAT-1' })
+    git(directory, 'add', '-A')
+    commit(directory, 'docs(work-items): [FEAT-1] branch')
+    git(directory, 'update-ref', 'refs/remotes/upstream/feat/x', 'HEAD')
+    git(directory, 'reset', '-q', '--hard', 'HEAD~1')
+    git(directory, 'config', 'branch.feat/x.remote', 'upstream')
+    git(directory, 'config', 'branch.feat/x.merge', 'refs/heads/feat/x')
+    git(directory, 'switch', '-q', '-c', 'feat/c', 'main')
+
+    assert.deepEqual(switchTarget(directory, 'FEAT-1'), { id: 'FEAT-1', actions: [['switch', 'feat/x']] })
+
+    // Without tracking, the remote of feat/x is origin: upstream/feat/x is not one of its refs.
+    git(directory, 'config', '--unset', 'branch.feat/x.remote')
+    const run = atelierRun(directory, 'use', 'FEAT-1', '--json')
+    assert.notEqual(run.status, 0, run.output)
+    assert.match(run.output, /introuvable/)
+
+    // Tracking upstream, the remote of feat/x is upstream whatever refs exist: origin/feat/x is not one of its refs.
+    git(directory, 'config', 'branch.feat/x.remote', 'upstream')
+    git(directory, 'update-ref', 'refs/remotes/origin/feat/x', 'refs/remotes/upstream/feat/x')
+    git(directory, 'update-ref', '-d', 'refs/remotes/upstream/feat/x')
+    const tracked = atelierRun(directory, 'use', 'FEAT-1', '--json')
+    assert.notEqual(tracked.status, 0, tracked.output)
+    assert.match(tracked.output, /introuvable/)
+  })
+})

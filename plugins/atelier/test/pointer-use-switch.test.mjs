@@ -229,3 +229,21 @@ describe('atelier use: EPIC without integration branch', () => {
     assert.deepEqual(JSON.parse(fromDev.stdout), { id: 'EPIC-8', actions: [['switch', 'epic/x']] })
   })
 })
+
+describe('atelier use: the current branch behind its remote', () => {
+  it('X absent de l’arbre courant mais déclaré sur origin/<branche courante> : refus propre, rien n’est écrit [FEAT-119 AC-32]', () => {
+    const directory = makeRepository('main')
+    git(directory, 'remote', 'add', 'origin', directory)
+    git(directory, 'update-ref', 'refs/remotes/origin/main', 'main')
+    branchWith(directory, 'feat/x', [{ id: 'FEAT-1' }])
+    git(directory, 'update-ref', 'refs/remotes/origin/feat/x', 'HEAD')
+    git(directory, 'reset', '-q', '--hard', 'HEAD~1')
+
+    const run = use(directory, 'FEAT-1', '--json')
+    assert.notEqual(run.status, 0, run.output)
+    assert.match(run.output, /atelier : .*FEAT-1/)
+    assert.doesNotMatch(run.output, /TypeError|Cannot read|undefined/)
+    assert.doesNotMatch(run.stdout, /actions/)
+    assert.equal(pointerOf(directory), null, 'pointeur intact')
+  })
+})
