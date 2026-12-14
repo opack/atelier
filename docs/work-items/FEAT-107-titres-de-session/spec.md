@@ -14,6 +14,7 @@ slice_tdd: yes
 tests_commit: c903cc9
 slice: 6
 slice_base: c722dfb1854df5e915dc6836cca5bc902d6ce6ca
+overfit_checked_at: 2026-12-14
 ---
 
 # FEAT-107 Titres de session configurables
