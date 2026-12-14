@@ -5,6 +5,7 @@ import { remoteRefusalMessage } from '../lib/remote.mjs'
 import { pushPlan } from '../lib/remote.mjs'
 import { defaultBranchAmong } from '../lib/remote.mjs'
 import { remoteEnvironment } from '../lib/remote.mjs'
+import * as remote from '../lib/remote.mjs'
 
 // The rule of the remote (ADR 0028): one pure function chooses the remote of a branch, another the
 // refs that may designate the default branch on it. The commands that apply it: remote-git.test.mjs.
@@ -194,6 +195,7 @@ describe('environment of a git command that reaches a remote without prompting',
     assert.equal('GIT_HTTP_LOW_SPEED_LIMIT' in env, false)
     assert.equal('GIT_HTTP_LOW_SPEED_TIME' in env, false)
   })
+
   it('borné : un seul réglage de lenteur de l’utilisateur garde le sien, l’autre reçoit sa borne [FEAT-111 AC-9]', () => {
     const onlyTime = remoteEnvironment({ env: { GIT_HTTP_LOW_SPEED_TIME: '600' }, configuredSshCommand: null, bounded: true })
     assert.equal(onlyTime.GIT_HTTP_LOW_SPEED_LIMIT, '1000')
@@ -210,5 +212,42 @@ describe('environment of a git command that reaches a remote without prompting',
     assert.equal('GIT_SSH_COMMAND' in program, false)
     assert.equal(program.GIT_HTTP_LOW_SPEED_LIMIT, '1000')
     assert.equal(program.GIT_HTTP_LOW_SPEED_TIME, '60')
+  })
+})
+
+// Credentials no ordinary message would hold, so that finding them proves a leak.
+const USER = 'jdupont-x7'
+const SECRET = 's3cr3t-Q9'
+const LEAK = new RegExp(`${USER}|${SECRET}`)
+
+describe('an address with its credentials masked', () => {
+  it('masque l’utilisateur et le secret, ou le seul jeton, d’une adresse, et laisse les autres adresses telles quelles [FEAT-111 AC-9]', () => {
+    for (const address of [`https://${USER}:${SECRET}@forge.example/equipe/app-atelier.git`, `https://${SECRET}@github.com/client/app-atelier.git`]) {
+      const masked = remote.maskedAddress(address)
+      assert.doesNotMatch(masked, LEAK, address)
+      assert.ok(masked.startsWith('https://'), masked)
+      assert.ok(masked.endsWith(address.slice(address.indexOf('@') + 1)), masked)
+    }
+    assert.equal(remote.maskedAddress('https://github.com/client/app-atelier.git'), 'https://github.com/client/app-atelier.git')
+    assert.equal(remote.maskedAddress('git@github.com:client/app-atelier.git'), 'git@github.com:client/app-atelier.git')
+    assert.equal(remote.maskedAddress('/srv/git/app-atelier.git'), '/srv/git/app-atelier.git')
+  })
+
+  it('masque tout le secret quand il contient un @ brut, jusqu’au dernier @ avant l’hôte, sans toucher un @ du chemin [FEAT-111 AC-9]', () => {
+    const rest = 'forge.example/equipe/app-atelier.git'
+    for (const address of [`https://${USER}:p@${SECRET}@${rest}`, `https://p@${SECRET}@${rest}`]) {
+      const masked = remote.maskedAddress(address)
+      assert.doesNotMatch(masked, LEAK, masked)
+      assert.ok(masked.startsWith('https://') && masked.endsWith(`@${rest}`), masked)
+    }
+    const reason = `fatal: unable to access 'https://${USER}:p@${SECRET}@${rest}/': The requested URL returned error: 403`
+    const maskedReason = remote.maskedAddress(reason)
+    assert.doesNotMatch(maskedReason, LEAK, maskedReason)
+    assert.ok(maskedReason.startsWith('fatal: unable to access \'https://') && maskedReason.endsWith(`@${rest}/': The requested URL returned error: 403`), maskedReason)
+    const inPath = 'forge.example/equipe/app@atelier.git'
+    assert.equal(remote.maskedAddress(`https://${inPath}`), `https://${inPath}`)
+    const maskedInPath = remote.maskedAddress(`https://${USER}:${SECRET}@${inPath}`)
+    assert.doesNotMatch(maskedInPath, LEAK, maskedInPath)
+    assert.ok(maskedInPath.startsWith('https://') && maskedInPath.endsWith(`@${inPath}`), maskedInPath)
   })
 })

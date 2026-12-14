@@ -210,3 +210,12 @@ function commitInCompanion(companion, text = '- 2026-12-11 : décision\n') {
 }
 
 export { PLACES, seed, onBranch, commitInCompanion }
+
+// A client project whose `.atelier/companion` is prepared: the folder exists, empty, and git ignores it.
+export function preparedProject() {
+  const project = clientRepository({ origin: 'https://github.com/client/app.git' })
+  excludeInProject(project, '.atelier/')
+  const place = join(project, '.atelier', 'companion')
+  mkdirSync(place, { recursive: true })
+  return { project, place }
+}

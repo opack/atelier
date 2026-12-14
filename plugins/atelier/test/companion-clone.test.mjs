@@ -1,22 +1,21 @@
 import assert from 'node:assert/strict'
 import { spawn } from 'node:child_process'
-import { chmodSync, existsSync, mkdirSync, readFileSync, readdirSync, realpathSync, symlinkSync, writeFileSync } from 'node:fs'
+import { existsSync, mkdirSync, readFileSync, readdirSync, realpathSync, symlinkSync, writeFileSync } from 'node:fs'
 import { createServer } from 'node:net'
 import { createServer as createHttpServer } from 'node:http'
-import { join } from 'node:path'
+import { join, relative } from 'node:path'
 import { describe, it } from 'node:test'
-import { assertLine, atelierBin, git, temporaryDirectory } from './helpers.mjs'
+import { atelierBin, commitFiles, git, temporaryDirectory } from './helpers.mjs'
 import {
-  atelierWithEnv, clientRepository, companionRepository, configDirectory, excludeInProject, readRegistry, register, registryText, worktreeOf,
-  writeRegistry,
+  clientRepository, companionRepository, configDirectory, excludeInProject, preparedProject, readRegistry, register, registryText, worktreeOf,
 } from './helpers-companion.mjs'
-import { askpassRecorder, assertManualClone, assertRefused, callRecorder, clone, filledRegistry, preparedProject } from './helpers-clone.mjs'
+import { askpassRecorder, assertManualClone, assertRefused, callRecorder, clone, filledRegistry } from './helpers-clone.mjs'
 import * as companionCreate from '../lib/cli/companion-create.mjs'
-import * as remote from '../lib/remote.mjs'
 
 // Cloning an existing companion (FEAT-111): `atelier companion clone <address> <place>` clones it at a prepared place,
-// without ever asking for anything and within 60 s; a failure leaves the place empty, the registry untouched and a
-// message that gives the `git clone` to run by hand, the credentials of the address masked everywhere.
+// the address read as the user typed it, without ever asking for anything and within 60 s; a failure leaves the place
+// empty, the registry untouched and a message that gives the `git clone` to run by hand, the credentials of the address
+// masked everywhere. The ssh command of a clone: companion-clone-ssh.test.mjs.
 
 const KEY = 'github.com/client/app'
 
@@ -123,6 +122,37 @@ describe('cloning an existing companion', () => {
   })
 })
 
+describe('the address of a clone, as the user typed it', () => {
+  it('lit une adresse relative depuis le dossier où la commande est lancée, sous-dossier du projet ou worktree lié [FEAT-111 AC-9]', () => {
+    const companion = companionRepository(['FEAT-1'])
+    const inSubfolder = preparedProject()
+    const subfolder = join(inSubfolder.project, 'src')
+    mkdirSync(subfolder)
+    const inWorktree = preparedProject()
+    const worktree = worktreeOf(inWorktree.project)
+    const cases = {
+      'sous-dossier du projet': { from: subfolder, env: { CLAUDE_PROJECT_DIR: inSubfolder.project }, place: inSubfolder.place },
+      'worktree lié': { from: worktree, env: {}, place: inWorktree.place },
+    }
+    for (const [label, { from, env, place }] of Object.entries(cases)) {
+      const run = clone(from, configDirectory(), relative(from, companion), place, env)
+      assert.equal(run.status, 0, `${label} : ${run.output}`)
+      assert.equal(git(place, 'rev-parse', 'HEAD').trim(), git(companion, 'rev-parse', 'HEAD').trim(), label)
+    }
+  })
+
+  it('garde une adresse ssh courte hôte:chemin pour ssh, sans la lire comme un chemin [FEAT-111 AC-9]', () => {
+    const recorder = callRecorder()
+    const { project, place } = preparedProject()
+    const configDir = filledRegistry()
+    const before = registryText(configDir)
+    const address = 'git@forge-client.example:equipe/app-atelier.git'
+    const run = clone(project, configDir, address, place, { GIT_SSH_COMMAND: recorder.command, GIT_SSH: undefined })
+    assert.match(recorder.calls(), /forge-client\.example/, `ssh n’a pas servi\n${run.output}`)
+    assertRefused(run, address, place, configDir, before)
+  })
+})
+
 describe('a clone that fails', () => {
   it('sort en erreur sur une adresse invalide, sans clone ni changement du registre [FEAT-111 AC-9]', () => {
     const { project, place } = preparedProject()
@@ -179,19 +209,6 @@ describe('a clone that fails', () => {
     }
   })
 
-  it('passe ssh en mode sans question, la commande ssh de la configuration git gardée [FEAT-111 AC-9]', () => {
-    const recorder = callRecorder()
-    const { project, place } = preparedProject()
-    const configDir = filledRegistry()
-    const before = registryText(configDir)
-    const sshConfig = { GIT_CONFIG_COUNT: '1', GIT_CONFIG_KEY_0: 'core.sshCommand', GIT_CONFIG_VALUE_0: recorder.command, GIT_SSH_COMMAND: undefined, GIT_SSH: undefined }
-    const address = 'ssh://forge-client.example/equipe/app-atelier.git'
-    const run = clone(project, configDir, address, place, sshConfig)
-    assert.match(recorder.calls(), /forge-client\.example/, `la commande ssh configurée n’a pas servi\n${run.output}`)
-    assert.match(recorder.calls(), /BatchMode=yes/)
-    assertRefused(run, address, place, configDir, before)
-  })
-
   it('ne laisse aucun clone partiel quand le délai est dépassé, avec la commande manuelle sans les identifiants [FEAT-111 AC-9]', () => {
     const { place } = preparedProject()
     return silentServer().then(({ port, close }) => {
@@ -233,36 +250,6 @@ describe('the credentials of a clone address', () => {
     assert.doesNotMatch(run.output, LEAK)
     assertManualClone(run.stderr, 'forge.example/equipe/app-atelier.git', place)
   })
-
-  it('masque l’utilisateur et le secret, ou le seul jeton, d’une adresse, et laisse les autres adresses telles quelles [FEAT-111 AC-9]', () => {
-    for (const address of [`https://${USER}:${SECRET}@forge.example/equipe/app-atelier.git`, `https://${SECRET}@github.com/client/app-atelier.git`]) {
-      const masked = remote.maskedAddress(address)
-      assert.doesNotMatch(masked, LEAK, address)
-      assert.ok(masked.startsWith('https://'), masked)
-      assert.ok(masked.endsWith(address.slice(address.indexOf('@') + 1)), masked)
-    }
-    assert.equal(remote.maskedAddress('https://github.com/client/app-atelier.git'), 'https://github.com/client/app-atelier.git')
-    assert.equal(remote.maskedAddress('git@github.com:client/app-atelier.git'), 'git@github.com:client/app-atelier.git')
-    assert.equal(remote.maskedAddress('/srv/git/app-atelier.git'), '/srv/git/app-atelier.git')
-  })
-
-  it('masque tout le secret quand il contient un @ brut, jusqu’au dernier @ avant l’hôte, sans toucher un @ du chemin [FEAT-111 AC-9]', () => {
-    const rest = 'forge.example/equipe/app-atelier.git'
-    for (const address of [`https://${USER}:p@${SECRET}@${rest}`, `https://p@${SECRET}@${rest}`]) {
-      const masked = remote.maskedAddress(address)
-      assert.doesNotMatch(masked, LEAK, masked)
-      assert.ok(masked.startsWith('https://') && masked.endsWith(`@${rest}`), masked)
-    }
-    const reason = `fatal: unable to access 'https://${USER}:p@${SECRET}@${rest}/': The requested URL returned error: 403`
-    const maskedReason = remote.maskedAddress(reason)
-    assert.doesNotMatch(maskedReason, LEAK, maskedReason)
-    assert.ok(maskedReason.startsWith('fatal: unable to access \'https://') && maskedReason.endsWith(`@${rest}/': The requested URL returned error: 403`), maskedReason)
-    const inPath = 'forge.example/equipe/app@atelier.git'
-    assert.equal(remote.maskedAddress(`https://${inPath}`), `https://${inPath}`)
-    const maskedInPath = remote.maskedAddress(`https://${USER}:${SECRET}@${inPath}`)
-    assert.doesNotMatch(maskedInPath, LEAK, maskedInPath)
-    assert.ok(maskedInPath.startsWith('https://') && maskedInPath.endsWith(`@${inPath}`), maskedInPath)
-  })
 })
 
 describe('cloning at a place that preparing would refuse', () => {
@@ -303,6 +290,29 @@ describe('cloning at a place that preparing would refuse', () => {
       assert.equal(registryText(configDir), before, label)
     }
     for (const folder of [stateFolder, inWorktree, notIgnored, real]) assert.deepEqual(readdirSync(folder), [], folder)
+  })
+
+  it('refuse l’emplacement comme interdit, sans inviter à le vider ni à y cloner [FEAT-111 AC-9]', () => {
+    const companion = companionRepository(['FEAT-1'])
+    const { project } = preparedProject()
+    commitFiles(project, { 'docs/guide.md': 'guide\n' }, 'docs: guide')
+    const worktree = worktreeOf(project)
+    const inWorktree = join(worktree, '.atelier', 'companion')
+    mkdirSync(inWorktree, { recursive: true })
+    writeFileSync(join(inWorktree, 'notes.txt'), 'à garder\n')
+    const cases = { '.atelier lui-même': join(project, '.atelier'), 'dossier suivi': join(project, 'docs'), 'arbre d’un worktree lié': inWorktree }
+    const configDir = configDirectory()
+    for (const [label, place] of Object.entries(cases)) {
+      const content = readdirSync(place)
+      const run = clone(project, configDir, companion, place)
+      assert.notEqual(run.status, 0, `${label} : ${run.output}`)
+      assert.notEqual(run.stderr.trim(), '', label)
+      assert.doesNotMatch(run.stderr, /^\s+at /m, label)
+      assert.doesNotMatch(run.stderr, /vide/, label)
+      assert.doesNotMatch(run.stderr, /git clone/, label)
+      assert.deepEqual(readdirSync(place), content, label)
+      assert.equal(registryText(configDir), null, label)
+    }
   })
 
   it('clone depuis un worktree lié dans le .atelier/companion préparé de la copie principale [FEAT-111 AC-9]', () => {

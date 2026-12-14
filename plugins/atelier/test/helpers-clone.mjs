@@ -1,24 +1,15 @@
-// Shared by the tests of cloning a companion (FEAT-111): a prepared client project, the clone command run in the
-// test's process, recorders that stand for ssh, and the checks of a refused clone.
+// Shared by the tests of cloning a companion (FEAT-111): the clone command run in the test's process, recorders that
+// stand for ssh, and the checks of a refused clone.
 
 import assert from 'node:assert/strict'
-import { chmodSync, existsSync, mkdirSync, readFileSync, readdirSync, writeFileSync } from 'node:fs'
+import { chmodSync, existsSync, readFileSync, readdirSync, writeFileSync } from 'node:fs'
 import { join } from 'node:path'
 import { assertLine, temporaryDirectory } from './helpers.mjs'
-import { atelierWithEnv, clientRepository, configDirectory, excludeInProject, registryText, writeRegistry } from './helpers-companion.mjs'
+import { atelierWithEnv, configDirectory, registryText, writeRegistry } from './helpers-companion.mjs'
 
 // `text` as a regular expression that matches it literally.
 function literal(text) {
   return new RegExp(text.replace(/[.*+?^${}()|[\]\\]/g, '\\$&'))
-}
-
-// A client project whose `.atelier/companion` is prepared: the folder exists, empty, and git ignores it.
-function preparedProject() {
-  const project = clientRepository({ origin: 'https://github.com/client/app.git' })
-  excludeInProject(project, '.atelier/')
-  const place = join(project, '.atelier', 'companion')
-  mkdirSync(place, { recursive: true })
-  return { project, place }
 }
 
 // A registry that already names another project's companion, so that any change to it shows.
@@ -66,4 +57,4 @@ function askpassRecorder() {
   return { path: script, calls: () => (existsSync(log) ? readFileSync(log, 'utf8') : '') }
 }
 
-export { askpassRecorder, assertManualClone, assertRefused, callRecorder, clone, filledRegistry, literal, preparedProject }
+export { askpassRecorder, assertManualClone, assertRefused, callRecorder, clone, filledRegistry, literal }
