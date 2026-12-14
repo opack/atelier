@@ -328,3 +328,27 @@ Informations : remarques du relecteur sans rien à trancher, sans identifiant ; 
   - Description du commit 23ca065 en français, les autres en anglais : convention respectée.
   - Suite complète verte (2237 tests).
 - Bilan de la revue : aucun bloquant ; une correction directe faite (RD40) ; une décision tranchée par l'utilisateur (RD41 exception).
+
+## Revue 3 : chantier : 2026-12-14
+- Commit revu : 3930b45
+- Base : 26da716
+- Corrections depuis la revue 2 : 3930b45 (version 0.35.0, revue enregistrée 2158586 devenue obsolète), réécriture et acceptation de l'ADR 0048
+
+### Bloquant
+| Point | Fichier | Traitement |
+|---|---|---|
+| RB3. L'autopilot ne s'arrête pas quand la CLI désigne une autre étape que celle demandée (ADR 0048, AD10) | plugins/atelier/skills/autopilot/SKILL.md:70-78, site/agent/autopilot.md | corrigé (d644c08) : option A, décidée par l'utilisateur ; puce « Étape suivante demandée » au §4, phrase du site |
+
+### À discuter
+| Point | Fichier | Traitement |
+|---|---|---|
+| RD42. « À la main seulement » des « Fin d'étape » ne nomme pas le mode direct | plugins/atelier/skills/{plan,write-tests,build,review}/SKILL.md | corrigé (1c41936) |
+
+- Informations :
+  - Version 0.35.0 (minor) conforme au plan ; aucune autre copie de la version à mettre à jour.
+  - Reste de l'ADR 0048 conforme au code (arrêts, pause, accord direct, « traiter un point », `step-runner` inchangé).
+  - En mode `step-runner`, une étape suivante demandée dans une réponse n'est pas non plus comparée à celle que désigne la CLI : hors de l'ADR 0048, suite possible.
+  - `decisions.md` porte « ADR 0048 acceptée par Claude » (comme 0043 et 0046) : la CLI écrit `user.name` de git, « Claude » en session cloud ; hors chantier, à noter au bilan.
+  - Nom de fichier de l'ADR 0048 différent du titre réécrit : toléré (précédent de l'ADR 0046).
+  - Suite complète verte (2237 tests).
+- Bilan de la revue : un bloquant corrigé (RB3, décidé par l'utilisateur) ; une correction directe faite (RD42).
