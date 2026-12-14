@@ -1,7 +1,7 @@
 // Reads of git for the official branch of a work item (rule in ../pointer-official.mjs, ADR 0048).
 
 import { gitOutput, isAncestor } from './common.mjs'
-import { defaultBranchRemote } from './remote.mjs'
+import { remoteOfBranchFunction } from './remote.mjs'
 import { groupVersions, needsCommit, officialBranch } from '../pointer-official.mjs'
 import { headerOf } from '../relations.mjs'
 import { readWorkItemIndex } from './relations.mjs'
@@ -26,8 +26,7 @@ export function readOfficialBranch(projectRoot, config, id, current) {
   if (entry.here) {
     versions.push({ name: current, local: true, declared: entry.here.branch ?? '', directory: entry.directory, commit: null, current: true })
   }
-  const remote = defaultBranchRemote(projectRoot).remote
-  const groups = groupVersions(versions, remote)
+  const groups = groupVersions(versions, remoteOfBranchFunction(projectRoot))
   for (const group of groups.filter(needsCommit)) {
     for (const version of [group.local, group.remote].filter(Boolean)) {
       const ref = version.current ? 'HEAD' : version.local ? `refs/heads/${version.name}` : `refs/remotes/${version.name}`

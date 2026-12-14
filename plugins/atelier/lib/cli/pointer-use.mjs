@@ -1,12 +1,12 @@
-// `atelier use`: attaches a work item to the current branch (pointer entry and `branch:` header).
+// `atelier use`: attaches a work item to the current branch (pointer entry; `branch:` only written when empty),
+// or gives the git actions that switch to its official branch, writing nothing.
 
 import { execFileSync } from 'node:child_process'
 import { readFileSync, writeFileSync } from 'node:fs'
 import { join } from 'node:path'
 import { atelierRootOf, FIXED_NAMES, toProjectRelativePath } from '../common.mjs'
 import { workItemIdFromDirectoryName } from '../identifiers.mjs'
-import { hasIntegrationBranch, isEpicHeader } from '../integration.mjs'
-import { actionsText, branchHeaderProblem, decideUse, isOnBranch, specCommitDecision, withBranchHeader } from '../pointer.mjs'
+import { actionsText, branchHeaderProblem, decideUse, officialRuleApplies, specCommitDecision, withBranchHeader } from '../pointer.mjs'
 import { ensureAtelierDirectory } from './companion.mjs'
 import { committedFileText, findProjectRoot, requireConfig, uncommittedFiles } from './common.mjs'
 import { currentBranch } from './identifiers.mjs'
@@ -37,7 +37,8 @@ function specCommitOf(atelierRoot, specPath, branch) {
   })
 }
 
-// `atelier use <ID>`: attaches the work item to the current branch (pointer entry and `branch:` header).
+// `atelier use <ID>`: attaches the work item to the current branch (the `branch:` header is written only when
+// empty), or gives the git actions that switch to its official branch, without writing anything.
 export function commandUse(args) {
   const json = args.includes('--json')
   const [typedId] = args.filter((argument) => argument !== '--json')
@@ -59,9 +60,7 @@ export function commandUse(args) {
   }
   const headers = readSpecHeaders(projectRoot, config)
   const here = headers.find((header) => header.id === id)
-  // The rule of the official branch does not apply in a companion (not yet) nor to an EPIC without
-  // integration branch, which is attached to the current branch.
-  const applies = isOnBranch(branch) && atelierRootOf(projectRoot, config) === projectRoot && !(here && isEpicHeader(here.data) && !hasIntegrationBranch(here.data))
+  const applies = officialRuleApplies({ branch, companion: atelierRootOf(projectRoot, config) !== projectRoot, header: here?.data })
   const decision = decideUse({
     id,
     branch,

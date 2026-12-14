@@ -25,6 +25,18 @@ export function remoteOfBranch(projectRoot, branch, remotes = remotesOf(projectR
   return remoteChoice({ tracked, remotes })
 }
 
+// Remote chosen for any branch, from the tracking of every local branch read in one call of git:
+// → (branch) => remote name or null (see remoteChoice). A branch without tracking gets the remote of the default branch.
+export function remoteOfBranchFunction(projectRoot) {
+  const remotes = remotesOf(projectRoot)
+  const tracking = new Map()
+  for (const line of (gitOutput(projectRoot, ['config', '--get-regexp', '^branch\\..*\\.remote$']) ?? '').split('\n').filter(Boolean)) {
+    const match = line.match(/^branch\.(.*)\.remote (.*)$/)
+    if (match) tracking.set(match[1], match[2])
+  }
+  return (branch) => remoteChoice({ tracked: tracking.get(branch) ?? null, remotes }).remote
+}
+
 // Remote chosen for the default branch: tracking plays no part (see remoteChoice).
 export function defaultBranchRemote(projectRoot) {
   return remoteChoice({ tracked: null, remotes: remotesOf(projectRoot) })

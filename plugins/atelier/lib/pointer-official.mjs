@@ -5,11 +5,12 @@
 // A ref version is { name (short ref: `b` or `r/b`), local (a local branch, or HEAD for the current
 // one), declared (its `branch:`), commit (its version commit, null when none), current }.
 
-// Groups the ref versions by branch: a local ref `b` and the ref `<remote>/b` of the remote chosen by the
-// rule of the remote (ADR 0028) form one branch. A remote ref of another remote, or any remote ref when
-// no remote is chosen, belongs to no group.
+// Groups the ref versions by branch: a local ref `b` and the ref `<r>/b` form one branch when `r` is the
+// remote of `b` (`remoteOf(b)`, by the rule of the remote, ADR 0028: the one `b` tracks, else origin, else the
+// only remote; it never depends on which refs exist). A remote ref `r/b` whose `r` is not the remote of `b`
+// belongs to no group. For a branch with no local ref, `remoteOf` gives the remote of the default branch.
 // → [{ branch, local: version | null, remote: version | null }], in order of first appearance.
-export function groupVersions(versions, remote) {
+export function groupVersions(versions, remoteOf) {
   const groups = new Map()
   const group = (branch) => {
     if (!groups.has(branch)) {
@@ -20,8 +21,15 @@ export function groupVersions(versions, remote) {
   for (const version of versions) {
     if (version.local) {
       group(version.name).local = version
-    } else if (remote && version.name.startsWith(`${remote}/`)) {
-      group(version.name.slice(remote.length + 1)).remote = version
+      continue
+    }
+    // The remote name may itself hold a `/`: every split of the name is tried.
+    for (let at = version.name.indexOf('/'); at > 0; at = version.name.indexOf('/', at + 1)) {
+      const branch = version.name.slice(at + 1)
+      if (branch && remoteOf(branch) === version.name.slice(0, at)) {
+        group(branch).remote = version
+        break
+      }
     }
   }
   return [...groups.values()]

@@ -124,6 +124,13 @@ export function actionsText(actions) {
   return actions.map((action) => `git ${action.join(' ')}`).join('\n')
 }
 
+// Whether the rule of the official branch applies to `atelier use`: HEAD is on a branch, the work item is not
+// in a companion, and it is not an EPIC without integration branch (attached to the current branch).
+// `header` is the header data of the work item (null when unknown); `companion` whether the documents live in one.
+export function officialRuleApplies({ branch, companion = false, header = null }) {
+  return isOnBranch(branch) && !companion && !(header && isEpicHeader(header) && !hasIntegrationBranch(header))
+}
+
 // Decides `atelier use <id>` on `branch`. `headers` are the specs of the current tree ([{ id, data }]),
 // `entries` the pointer entries, `changedFiles` the modified or untracked files, `freePaths`,
 // `workItemsDir`, `mode` and `ignoreCase` come from the configuration. `official` is the official branch of
@@ -147,10 +154,10 @@ export function decideUse({ id, branch, headers = [], entries = {}, changedFiles
   if (official && !target && !official.header) {
     return { refusal: `${id} est introuvable dans l’arbre courant et dans les branches connues : vérifie l’identifiant, ou lance « git fetch » si le chantier vit sur un autre poste.` }
   }
-  // An EPIC without integration branch is not led on a branch of its own: no switch, whatever the rule says.
-  const header = target?.data ?? official?.header
-  if (official && isEpicHeader(header) && !hasIntegrationBranch(header)) {
-    return target ? decideUse({ id, branch, headers, entries, changedFiles, freePaths, workItemsDir, mode, ignoreCase }) : { refusal: absent }
+  // An EPIC without integration branch found only elsewhere (`official` is given, `target` is absent): it is
+  // not led on a branch of its own, so no switch. (Present in the tree, the rule does not apply: see officialRuleApplies.)
+  if (official && !target && !officialRuleApplies({ branch, header: official.header })) {
+    return { refusal: absent }
   }
   if (target && isClosed(target)) {
     return { refusal: `${id} est clos (statut : ${specStatus({ data: target.data })}) : il ne peut plus être rattaché à une branche.` }
@@ -173,6 +180,11 @@ export function decideUse({ id, branch, headers = [], entries = {}, changedFiles
       }
       return { actions: [switchAction(official.branch)], warnings: [] }
     }
+  }
+  // Never attach what the current tree does not hold (the official branch is the current one, but the
+  // version lives only on its remote ref). The detailed message comes with AC-32.
+  if (!target) {
+    return { refusal: absent }
   }
   const active = resolveActiveWorkItem({ branch, entries, headers }).id
   const leaving = active && active !== id ? headers.find((header) => header.id === active) : null
