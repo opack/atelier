@@ -318,7 +318,7 @@ Informations : remarques du relecteur sans rien à trancher, sans identifiant ; 
 | Point | Fichier | Traitement |
 |---|---|---|
 | RD40. Restes d'OD21 dans `plan.md` et `decisions.md` après la correction de RB2 | docs/work-items/FEAT-79-autopilot/plan.md:45, docs/work-items/FEAT-79-autopilot/decisions.md:275 | corrigé : plan et entrée RB2 alignés, commités avec cette revue |
-| RD41. ADR 0048 ni commité seul ni poussé à sa création (ADR 0047) | docs/work-items/FEAT-79-autopilot/adr/0048-completer-0043-mode-direct.md | |
+| RD41. ADR 0048 ni commité seul ni poussé à sa création (ADR 0047) | docs/work-items/FEAT-79-autopilot/adr/0048-completer-0043-mode-direct.md |exception acceptée (par l'utilisateur, 2026-12-14) : option A ; le numéro est réservé par le push de fb325c3, aucune collision ; commit non seul, à noter au bilan |
 
 - Informations :
   - Plus aucune mention contradictoire de « test à revoir » (skills, agents, site, spec) ; chemin « réponse = amender » cohérent dans les deux modes.
@@ -327,3 +327,4 @@ Informations : remarques du relecteur sans rien à trancher, sans identifiant ; 
   - `site/agent/autopilot.md` pourra citer l'ADR 0048 une fois accepté.
   - Description du commit 23ca065 en français, les autres en anglais : convention respectée.
   - Suite complète verte (2237 tests).
+- Bilan de la revue : aucun bloquant ; une correction directe faite (RD40) ; une décision tranchée par l'utilisateur (RD41 exception).
