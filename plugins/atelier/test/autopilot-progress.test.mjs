@@ -1,7 +1,7 @@
 import assert from 'node:assert/strict'
 import { describe, it } from 'node:test'
 import { autopilotDecision } from '../lib/autopilot.mjs'
-import { atelierRun, commit, commitFiles, git, makeSlicedRepository, implementedSlice, makeWorkItemsRepository, pointTo, setHeader, threeSlices, writeWorkItem } from './helpers.mjs'
+import { atelierRun, commit, commitFiles, git, makeSlicedRepository, makeWorkItemsRepository, tracedSlice, pointTo, setHeader, threeSlices, writeWorkItem } from './helpers.mjs'
 import { facts } from './helpers-autopilot.mjs'
 
 // `atelier autopilot --json --after <fingerprint>` (FEAT-79, slice 2): the fingerprint returned by the
@@ -112,6 +112,14 @@ describe('autopilot: step that moved the state', () => {
     assert.deepEqual(compared, plain)
   })
 
+  it('voit le code commité avant la vérification d’overfit-checker, la commande restant /atelier:build [FEAT-79 AC-6]', () => {
+    const builtUnchecked = facts({ workItem: { testDrivenPhase: 'implementing', testsCommit: 'abc1234', codeCommitted: true }, nextCommand: '/atelier:build' })
+    const { plain, compared } = decisionsAfter(toBuild, builtUnchecked)
+    assert.notEqual(compared.reason, 'no-progress', 'progrès non vu')
+    assert.deepEqual(compared, plain)
+    assert.equal(compared.command, '/atelier:build')
+  })
+
   it('après un changement de chantier actif, décide comme sans empreinte, même à la même étape [FEAT-79 AC-6]', () => {
     for (const [label, after] of [
       ['autre chantier, même étape', facts({ workItem: { id: 'FEAT-21', directory: '/p/docs/work-items/FEAT-21-y' } })],
@@ -135,16 +143,32 @@ describe('autopilot --json --after', () => {
     const directory = makeSlicedRepository()
     const writing = autopilotOf(directory)
     commitFiles(directory, { 'test/now.test.mjs': 'test\n' }, 'test: now')
-    setHeader(directory, 'FEAT-20', { slice: '1', tests_commit: git(directory, 'rev-parse', '--short', 'HEAD').trim() })
+    // Frozen after the test-reviewer pass, as /atelier:write-tests does (trace required since ADR 0035).
+    setHeader(directory, 'FEAT-20', { slice: '1', tests_commit: git(directory, 'rev-parse', '--short', 'HEAD').trim(), tests_reviewed_at: '2026-12-10' })
     const building = assertProgressed(directory, writing.fingerprint, 'tests figés')
     assert.equal(building.command, '/atelier:build')
     assertNoProgress(autopilotOf(directory, building.fingerprint), '/atelier:build', 'rien depuis le gel')
     commitFiles(directory, { 'src/now.mjs': 'export const now = 1\n' }, 'feat: now')
+    // The code checked by overfit-checker, as /atelier:build records it before the review (ADR 0035).
+    setHeader(directory, 'FEAT-20', { overfit_checked_at: '2026-12-10' })
     assert.equal(assertProgressed(directory, building.fingerprint, 'code commité').command, '/atelier:review')
   })
 
+  it('voit le code commité sur le disque avant la trace d’overfit-checker, puis la trace [FEAT-79 AC-6]', () => {
+    const directory = makeSlicedRepository()
+    commitFiles(directory, { 'test/now.test.mjs': 'test\n' }, 'test: now')
+    setHeader(directory, 'FEAT-20', { slice: '1', tests_commit: git(directory, 'rev-parse', '--short', 'HEAD').trim(), tests_reviewed_at: '2026-12-10' })
+    const building = autopilotOf(directory)
+    assert.equal(building.command, '/atelier:build')
+    commitFiles(directory, { 'src/now.mjs': 'export const now = 1\n' }, 'feat: now')
+    const unchecked = assertProgressed(directory, building.fingerprint, 'code commité sans trace')
+    assert.equal(unchecked.command, '/atelier:build')
+    setHeader(directory, 'FEAT-20', { overfit_checked_at: '2026-12-10' })
+    assert.equal(assertProgressed(directory, unchecked.fingerprint, 'trace d’overfit-checker').command, '/atelier:review')
+  })
+
   it('voit la revue de la dernière tranche enregistrée, la commande restant /atelier:review [FEAT-79 AC-6]', () => {
-    const { directory } = implementedSlice({ slice: 3 })
+    const { directory } = tracedSlice({ slice: 3 })
     const sliceReview = autopilotOf(directory)
     assert.equal(sliceReview.command, '/atelier:review')
     setHeader(directory, 'FEAT-20', { slice: 'chantier' })
