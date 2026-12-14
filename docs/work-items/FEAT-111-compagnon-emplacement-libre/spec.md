@@ -11,7 +11,7 @@ signed_by: Opack
 signed_at: 2026-12-10
 rel_parent: EPIC-14
 slice_tdd: yes
-tests_commit: 
+tests_commit: 95875c4
 slice: 6
 slice_base: 425ed1562d057939be726c5c3896ded7ab52305c
 ---
@@ -152,3 +152,4 @@ Questions si manquant : qui peut lire / écrire quoi, et où l'autorisation est-
 - 2026-12-14 : AC-9 et §2 : le clonage refuse, sans rien écrire, un emplacement que la préparation refuserait (jugé par rapport à la copie principale), avec un renvoi à la préparation pour le seul emplacement non ignoré, comme la création (RD10) ; décision D1 de la relecture des tests de la tranche 6.
 - 2026-12-14 : tests regelés : 1a6db3c
 - 2026-12-14 : tests rouverts (gel quitté : 1a6db3c) : OD27, OD28, OD31 du contrôle de surapprentissage de la tranche 6 (choix de Didier) : adresse relative lue depuis le dossier de lancement, refus d'un emplacement interdit avant « non vide » (clone et create), BatchMode ajouté à un GIT_SSH_COMMAND défini
+- 2026-12-14 : tests regelés : 95875c4
