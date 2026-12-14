@@ -10,9 +10,9 @@ created_at: 2026-12-13
 signed_by: Opack
 signed_at: 2026-12-13
 slice_tdd: yes
-tests_commit: 864c35e
-slice: 2
-slice_base: 60fb8dbf7315fc64939c169b33f0fba2f91446c1
+tests_commit: 
+slice: 3
+slice_base: 544ed05cb9d223f2b61d7d8d41009ad1dc8b1798
 ---
 
 # FEAT-119 /atelier:use bascule sur la branche du chantier, use --here pour un fork, /atelier:move pour changer sa branche officielle
