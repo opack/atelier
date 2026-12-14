@@ -18,7 +18,7 @@ Elle s’applique **avant chaque écriture par les outils d’édition** de Clau
 |   | `.claude/atelier.json` | Création autorisée (c’est ce que fait `/atelier:init`), modification et suppression refusées : la configuration est modifiée par l’humain |
 | 4 | **ADR figé** : fichier d’ADR (`NNNN-<slug>.md`) du dossier des ADR (`adrDir`, sous-dossiers compris, donc accepté ou remplacé) ou d’un `adr/rejected/` de chantier, existant ou non | Refusé, même en débrayage ; le message renvoie à `/atelier:adr` |
 |   | ADR proposé (dans `adr/` du chantier, hors `rejected/`) ; fichier qui n’est pas un ADR (`.gitkeep`) | Règles ordinaires : la suite du tableau s’applique |
-| 5 | **En-tête de spec** : `status`, `signed_by`, `signed_at`, `done_at`, `tests_commit`, `reviewed_commit`, `reviewed_companion_commit`, `branch`, `slice`, `slice_base`, `slice_tdd`, `last_slice` | Ne changent que par la commande `atelier` |
+| 5 | **En-tête de spec** : `status`, `signed_by`, `signed_at`, `done_at`, `tests_commit`, `reviewed_commit`, `reviewed_companion_commit`, `branch`, `slice`, `slice_base`, `slice_tdd`, `last_slice`, `spec_reviewed_at`, `tests_reviewed_at`, `overfit_checked_at`, `adrs_reviewed` | Ne changent que par la commande `atelier` |
 |   | `tdd` | Libre en brouillon ; ensuite, seulement par `atelier set-tdd`, tracé en amendement |
 |   | `id`, `type` | Figés dès que la spec n’est plus en brouillon |
 |   | Réécriture complète d’une spec non brouillon (`abandoned` compris) | Refusée |
@@ -45,7 +45,11 @@ Il s’exécute quand l’agent s’apprête à rendre la main.
 2. **Phase tests (TDD)** : aucun autre contrôle, des tests rouges sont attendus.
 3. **Phase implémentation (TDD)** : si un test figé a été modifié depuis `tests_commit`, y compris par le shell ou par un commit, le tour est bloqué.
 4. **Code modifié sans chantier signé** : du code changé hors des chemins libres, sans débrayage (typiquement par le shell), bloque le tour **une fois** et l’agent doit vous le signaler. Un même état de l’arbre de travail n’est signalé qu’une fois.
-5. **Contrôles du projet** (`checks`) : lancés seulement si du code a changé hors des chemins libres, de `workItemsDir` et de `.atelier/`, **et** si cet état n’est pas déjà passé au vert (par ce hook, ou par `atelier checks`, `close-check` ou `set-status done`). Rouge : l’agent continue.
+5. **Contrôles du projet** (`checks`) : lancés seulement si du code a changé hors des chemins libres, de `workItemsDir` et de `.atelier/`, **et** si cet état n’est pas déjà vert : vert au niveau complet (par ce hook, ou par `atelier checks`, `close-check` ou `set-status done`) ou, quand au moins un contrôle déclare une [commande réduite](#commande-reduite-d-un-controle) valide, vert à n’importe quel niveau. Rouge : l’agent continue. Les contrôles tournent à l’un de deux niveaux :
+   - **complet** : chaque contrôle lance sa commande complète (`command`). C’est le cas sans commande réduite valide déclarée, sans dernier vert connu et lisible (jamais vu, ou arbre élagué par git), ou si git ne peut pas calculer les fichiers changés ;
+   - **réduit** : sinon, chaque contrôle qui déclare une commande réduite valide la lance, avec la liste des fichiers de code changés depuis le dernier vert, réduit ou complet ; les autres lancent leur commande complète. Si aucun fichier de code n’a changé depuis ce dernier vert, rien n’est lancé et l’état est noté vert au niveau réduit.
+
+   Les contrôles tournent dans l’ordre de la configuration, le premier échec arrête la série, et le message cite la commande réellement lancée. Un passage n’est un vert complet que si toutes les commandes lancées étaient complètes ; sinon, c’est un vert réduit, qui ne vaut pas pour `atelier checks`, `close-check` ni `set-status done` : ils lancent alors les commandes complètes. Voir [La commande réduite](../guide/commande-reduite).
 6. **Anti-boucle** : si l’agent bute sans rien changer à l’arbre de travail depuis le blocage précédent, il est autorisé à s’arrêter, et l’échec vous est montré **une fois**. Les contrôles ne sont pas relancés sur un état connu comme rouge. Tant que l’agent fait progresser le code, il continue d’itérer.
 
 En cas d’erreur, ce hook **ne bloque pas**, mais le signale.
@@ -136,7 +140,7 @@ Créé par `/atelier:init`, puis modifié **par vous** : l’agent ne peut pas l
 |---|---|---|
 | `workItemsDir` | `docs/work-items` | Dossier des chantiers, sans `/` final. |
 | `adrDir` | `docs/adr` | Dossier des ADR, sans `/` final. |
-| `checks` | `[]` | Contrôles lancés en fin de tour, dans l’ordre. |
+| `checks` | `[]` | Contrôles lancés en fin de tour, dans l’ordre. Chacun a un nom (`name`) et une commande complète (`command`), et peut déclarer une commande réduite (`reducedCommand`, voir ci-dessous). |
 | `checkTimeoutSeconds` | `300` | Durée maximale d’un contrôle. |
 | `freePaths` | `docs/**`, `.claude/**` (sauf `atelier.json`), `CLAUDE.md`, `README.md`, `.gitignore` | Modifiables sans chantier signé. |
 | `sensitivePaths` | `.env`, `.env.*`, `*.pem`, `*.key`, `**/secrets/**` | Jamais modifiables par l’agent. |
@@ -144,8 +148,29 @@ Créé par `/atelier:init`, puis modifié **par vous** : l’agent ne peut pas l
 | `branchFormat` | `<type>/<ID>-<slug>` | Convention de nom de branche d’un chantier (voir ci-dessous). |
 | `commitFormat` | `<prefix>(<scope>): [<ID>] <description>` | Convention de sujet de commit (voir ci-dessous). |
 | `wipLimit` | aucune | Nombre maximal de chantiers commencés (signés, pas clos, EPIC exclus). Entier strictement positif ; `atelier list --ready` affiche les travaux en cours et « limite atteinte » quand le nombre atteint la limite. Une autre valeur est ignorée, avec un avertissement sur la sortie d’erreur. |
+| `staleDays` | 14 | Nombre de jours sans commit sur la branche d’un chantier commencé au-delà duquel `atelier list --problems` et la section « Incohérences » de la page de `atelier overview` le disent à l’arrêt. Entier strictement positif ; une autre valeur est ignorée au profit de 14 (valeur par défaut), avec l’avertissement `invalid-stale-days` (sur la sortie d’erreur pour `atelier list --problems` en texte, seulement dans `warnings` avec `--json`, dans la page pour `atelier overview`). |
 | `epicPriority` | aucune | Liste d’identifiants d’EPIC, du plus prioritaire au moins prioritaire (casse ignorée, un doublon garde son premier rang). `atelier list --ready` trie chaque chantier selon le premier EPIC listé parmi ses ancêtres, puis par numéro ; les autres passent après. Un identifiant inconnu ou qui n’est pas un EPIC est ignoré avec un avertissement ; une valeur qui n’est pas une liste de chaînes est ignorée en entier. |
 | `supervision` | (absent : `full`) | Niveau de supervision par défaut des chantiers : `full`, `light` ou `minimal` (voir [La supervision](../fondations/supervision)). Une valeur hors de ces trois, ou qui n’est pas du texte, est une erreur signalée par `atelier check-spec` et `atelier status`, jamais un repli ; `""` vaut « non déclaré ». Le champ `supervision` de la spec l’emporte. Sans effet sur un EPIC. |
+
+## Commande réduite d’un contrôle
+
+Un contrôle de `checks` peut déclarer, en plus de sa commande complète, une commande réduite, clé `reducedCommand`, qui ne sert qu’en fin de tour :
+
+```json
+{
+  "checks": [
+    { "name": "lint", "command": "npm run lint" },
+    { "name": "tests", "command": "npm test", "reducedCommand": "node scripts/tests-reduits.mjs" }
+  ]
+}
+```
+
+- **Valeur par défaut** : aucune. Sans `reducedCommand`, le contrôle lance sa commande complète, comme un contrôle sans commande réduite ; c’est le cas de `lint` ci-dessus, même quand `tests` a une commande réduite.
+- **Ce qu’elle reçoit** : la variable d’environnement `ATELIER_CHANGED_FILES`, chemin absolu de `.atelier/changed-files`, qui liste un chemin par ligne (UTF-8, relatif à la racine du projet) les fichiers de code qui diffèrent du dernier état vert, réduit ou complet. Un fichier supprimé y figure, un fichier renommé y figure sous ses deux chemins ; les chemins libres, `workItemsDir` et `.atelier/` en sont exclus. Les noms ne passent jamais par le shell. Une commande complète est lancée sans cette variable.
+- **Où elle sert** : seulement en fin de tour (voir [Contrôle de fin de tour](#controle-de-fin-de-tour), étape 5). `atelier checks`, `close-check` et `set-status done` lancent toujours les commandes complètes.
+- **Valeur invalide** (`""`, que des espaces, `null`, autre chose que du texte) : signalée par `atelier check-spec` (sans changer son code de sortie, donc sans empêcher la signature) et par `atelier status` (aussi dans `checksProblems` de `--json`), jamais bloquante ; la fin de tour lance alors la commande complète de ce contrôle.
+
+Pourquoi et comment l’écrire, exemples pour jest, vitest, nx, go test et pytest-testmon : voir [La commande réduite](../guide/commande-reduite).
 
 ## Conventions de branche et de commit
 
@@ -220,12 +245,18 @@ Ce sont des **options du plugin**, réglées par `/plugin configure atelier` et 
 | `reviewer_effort` | `recommandé (…)`, `low`, `medium`, `high`, `xhigh`, `max` |
 | `spec_critic_model` | `recommandé (…)`, `sonnet`, `opus`, `haiku`, `fable` |
 | `spec_critic_effort` | `recommandé (…)`, `low`, `medium`, `high`, `xhigh`, `max` |
+| `step_runner_model` | `recommandé (…)`, `sonnet`, `opus`, `haiku`, `fable` |
+| `step_runner_effort` | `recommandé (…)`, `low`, `medium`, `high`, `xhigh`, `max` |
 | `test_reviewer_model` | `recommandé (…)`, `sonnet`, `opus`, `haiku`, `fable` |
 | `test_reviewer_effort` | `recommandé (…)`, `low`, `medium`, `high`, `xhigh`, `max` |
+| `test_writer_model` | `recommandé (…)`, `sonnet`, `opus`, `haiku`, `fable` |
+| `test_writer_effort` | `recommandé (…)`, `low`, `medium`, `high`, `xhigh`, `max` |
 
 Les valeurs recommandées de la version installée sont dans [Les sous-agents](../agent/modes). `recommandé (…)` suit toujours celles de la version installée ; la parenthèse montre celle du jour où vous avez enregistré la configuration, et la valeur réellement utilisée est annoncée à chaque lancement. Choisir une autre valeur de la liste la fige.
 
 Une valeur inconnue est ignorée avec un avertissement : atelier retombe sur la valeur recommandée.
+
+`step_runner_*` règle le sous-agent d’étape de [l’autopilot](../agent/autopilot) (`opus` / `high` recommandés) : `/atelier:autopilot` le résout une fois par lancement et n’accepte aucun argument de réglage (seulement `stop`). `test_writer_*` règle l’auteur des tests de `/atelier:write-tests` (`opus` / `high` recommandés), lancé neuf à chaque passage ; l’argument de cette commande est la raison d’une réouverture, jamais un réglage. Pour ces deux sous-agents, seules les options et la valeur recommandée entrent donc dans la résolution.
 
 ## Titre de session
 
@@ -326,7 +357,8 @@ Local, non versionné (ajouté au `.gitignore` par `/atelier:init` ; avec un com
 | Fichier | Rôle |
 |---|---|
 | `bypass.json` | Le débrayage en cours, avec sa branche et sa raison. |
-| `gate.json` | L’état du contrôle de fin de tour : dernier état vert, dernier blocage. Le dernier état vert est partagé avec `atelier checks`, `close-check` et `set-status done`, qui ne relancent pas les contrôles sur un code déjà vert. Le supprimer force simplement le prochain lancement. |
+| `gate.json` | L’état du contrôle de fin de tour : deux niveaux de vert, dernier blocage. `lastGreen` est le dernier état passé au niveau complet : partagé avec `atelier checks`, `close-check` et `set-status done`, qui ne relancent pas les contrôles sur cet état et sont, avec la fin de tour quand elle a tout lancé au complet, les seuls à l’écrire. `lastAnyGreen` est le dernier état passé à n’importe quel niveau, réduit ou complet : la base de la liste des fichiers changés, et, avec une commande réduite valide déclarée, un état sur lequel la fin de tour ne relance rien. Un passage complet écrit les deux, un passage réduit seulement `lastAnyGreen`. Le supprimer force simplement le prochain lancement, au niveau complet. |
+| `changed-files` | La liste des fichiers de code changés depuis `lastAnyGreen`, un chemin par ligne, écrite en fin de tour seulement quand une commande réduite est lancée ; son chemin absolu est donné par `ATELIER_CHANGED_FILES`. Elle peut dater d’un tour précédent : une commande la lit par la variable, jamais par son chemin. |
 | `pointer.json` | Le pointeur : branche → chantier. Propre à la copie de travail, écrit par `atelier use`. Le supprimer repart de zéro (le repli par `branch:` reconstruit l’essentiel). |
 | `session-titles.json` | Le dernier titre de session écrit par atelier pour chacune des 50 sessions les plus récentes (voir [Titre de session](#titre-de-session)). Le supprimer fait reprendre le titre de chaque conversation au prochain prompt, y compris un titre donné par `/rename`. |
 | `gate-index` | L’index git temporaire qui sert à calculer l’état de l’arbre de travail. |
@@ -338,7 +370,7 @@ Local, non versionné (ajouté au `.gitignore` par `/atelier:init` ; avec un com
 | `id`, `type`, `title` | — | `/atelier:new` |
 | `status` | `draft`, `signed`, `done`, `abandoned` | `atelier sign`, `atelier set-status` |
 | `tdd` | `yes`, `no` | Vous, en brouillon ; ensuite `atelier set-tdd` |
-| `supervision` | `full`, `light`, `minimal` (absent pour un EPIC) | `/atelier:new` l’écrit (défaut du projet) ; vous, en brouillon ; `atelier sign` l’écrit s’il est vide ; ensuite, amendement seulement |
+| `supervision` | `full`, `light`, `minimal` (absent pour un EPIC) | `/atelier:new` l’écrit (valeur par défaut du projet) ; vous, en brouillon ; `atelier sign` l’écrit s’il est vide ; ensuite, amendement seulement |
 | `signed_by`, `signed_at` | — | `atelier sign` |
 | `done_at` | date | `atelier set-status done` |
 | `tests_commit` | hash git : gel des tests de la tranche en cours | `atelier freeze-tests`, `atelier reopen-tests`, `atelier set-reviewed` (vidé au passage de tranche) |

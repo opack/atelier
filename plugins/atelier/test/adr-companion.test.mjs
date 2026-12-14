@@ -3,7 +3,7 @@ import { existsSync, mkdirSync, realpathSync, writeFileSync } from 'node:fs'
 import { readFileSync } from 'node:fs'
 import { join, resolve, sep } from 'node:path'
 import { describe, it } from 'node:test'
-import { commit, commitFiles, git, pointTo, workItemDirectoryOf, writeWorkItem } from './helpers.mjs'
+import { commit, commitFiles, git, pointTo, setHeader, workItemDirectoryOf, writeWorkItem } from './helpers.mjs'
 import { adrText } from './helpers-adr.mjs'
 import { GIT_ENV, atelierWithEnv, clientWithDecoys, companionRepository, configDirectory, hookIn, inClient, writeRegistry } from './helpers-companion.mjs'
 
@@ -40,8 +40,10 @@ function companionWithAdrs({ tdd = 'yes' } = {}) {
 
 const proposedFolderOf = (companion) => join(workItemDirectoryOf(companion, 'FEAT-1'), 'adr')
 
-// Writes `text` as the proposed ADR `name` of FEAT-1 in the companion, uncommitted.
+// Writes `text` as the proposed ADR `name` of FEAT-1 in the companion, uncommitted (its review is recorded
+// in the spec header, committed).
 function propose(companion, name, text) {
+  setHeader(companion, 'FEAT-1', { adrs_reviewed: name.slice(0, 4) }) // reviewed, as record-review does
   mkdirSync(proposedFolderOf(companion), { recursive: true })
   writeFileSync(join(proposedFolderOf(companion), name), text)
 }

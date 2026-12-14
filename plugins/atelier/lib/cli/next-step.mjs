@@ -9,8 +9,10 @@ import { excludeFilePath, localSettingsVersioned } from './companion.mjs'
 import { comparablePath, registeredAsCompanion } from './companion-roots.mjs'
 import { conventionsOf } from '../conventions.mjs'
 import { codeCommittedMatters, companionProblemStep, nextAction, nextStep } from '../next-step.mjs'
+import { reviewTraces } from '../review-traces.mjs'
 import { isOnBranch, unattachedWorkItems } from '../pointer.mjs'
 import { sliceLabel, sliceState } from '../slices.mjs'
+import { reducedCommandProblems } from '../checks.mjs'
 import { checkSpecParts, resolveSupervision, supervisionLabel } from '../spec.mjs'
 import { effectiveTdd, testDrivenPhase } from '../tdd.mjs'
 import { VOCABULARY } from '../vocabulary.mjs'
@@ -21,7 +23,7 @@ import { workItemBaseOf } from './integration.mjs'
 import { readPointer, readSpecHeaders } from './pointer.mjs'
 import { workItemIndex, formatRelations, needsIndex, relationsSummary } from './relations.mjs'
 import { reviewSummary } from './review.mjs'
-import { sliceDeliveredFiles, slicePosition } from './slices.mjs'
+import { resumedSliceFact, sliceDeliveredFiles, slicePosition } from './slices.mjs'
 import { configFileLabel } from './spec.mjs'
 import { readBypass } from './write-guard.mjs'
 
@@ -56,10 +58,10 @@ function copyConfigured(projectRoot, roots, known = {}) {
   return copyState(exclude, normalized, comparablePath(roots.atelierRoot), settingsVersioned)
 }
 
-// Status of a project whose companion cannot be used: the reason, no work item.
-function printCompanionProblem(projectRoot, roots, options) {
+// Summary of a project whose companion cannot be used: the reason, no work item.
+function companionProblemSummary(projectRoot, roots, options) {
   const next = companionProblemStep()
-  const summary = {
+  return {
     installed: true,
     mode: roots.mode,
     codeRoot: projectRoot,
@@ -68,17 +70,22 @@ function printCompanionProblem(projectRoot, roots, options) {
     companionProblem: roots.problem,
     ignoredCompanion: null,
     branch: gitOutput(projectRoot, ['rev-parse', '--abbrev-ref', 'HEAD']),
+    head: options.includes('--json') ? gitOutput(projectRoot, ['rev-parse', 'HEAD']) : null,
     workItem: null,
     nextStep: next.step,
     nextCommand: next.command,
   }
+}
+
+// Prints the status of a project whose companion cannot be used.
+function printCompanionProblem(summary, options) {
   if (options.includes('--json')) {
     console.log(JSON.stringify(summary, null, 2))
   } else if (options.includes('--band')) {
     const lines = bandLines(summary)
     console.log(JSON.stringify({ lines, footer: bandFooter(lines) }))
   } else {
-    console.log(`${roots.problem}\nProchaine étape : ${summary.nextStep}`)
+    console.log(`${summary.companionProblem}\nProchaine étape : ${summary.nextStep}`)
   }
 }
 
@@ -115,16 +122,18 @@ export function activeState(projectRoot, config, indexNeeded) {
   return { branch, workItem, source, candidates, index, review, relations, codeCommitted, next }
 }
 
-export function commandStatus(options) {
+// Reads the state of the project and of its active work item: { summary, workItem }. `summary` is the
+// JSON status; it is `{ installed: false }` without atelier here, and carries `companionProblem` when the
+// companion cannot be used. `options`: the options of the status command (`--json` adds what only it shows).
+// Shared by status and autopilot: one reading of the state.
+export function readStatus(options) {
   const projectRoot = findProjectRoot()
   const { config, roots } = resolveConfig(projectRoot, { withIgnored: options.includes('--json') })
   if (roots.problem) {
-    printCompanionProblem(projectRoot, roots, options)
-    return
+    return { summary: companionProblemSummary(projectRoot, roots, options), workItem: null }
   }
   if (!config) {
-    console.log(options.includes('--band') ? JSON.stringify({ lines: [], footer: '' }) : JSON.stringify({ installed: false }))
-    return
+    return { summary: { installed: false }, workItem: null }
   }
   const { branch, workItem, source, candidates, index, review, relations, codeCommitted, next } = activeState(projectRoot, config, needsIndex)
   const bypass = readBypass(projectRoot, branch)
@@ -143,6 +152,8 @@ export function commandStatus(options) {
     companionProblem: null,
     ignoredCompanion: roots.ignoredCompanion,
     branch,
+    // Only the JSON output carries it (full hash of HEAD, to write in a review section).
+    head: options.includes('--json') ? gitOutput(projectRoot, ['rev-parse', 'HEAD']) : null,
     workItemSource: source,
     candidates,
     conventions: conventionsOf(config),
@@ -156,8 +167,10 @@ export function commandStatus(options) {
           testDrivenPhase: workItem.spec ? testDrivenPhase(workItem) : null,
           testsCommit: workItem.spec?.data.tests_commit || null,
           ...slicePosition(workItem),
+          resumedSlice: options.includes('--json') ? resumedSliceFact(projectRoot, config, workItem) : null,
           ...review,
           codeCommitted,
+          reviewTraces: workItem.spec ? reviewTraces(workItem.spec.data) : null,
           relations,
           baseBranch: base?.branch ?? null,
           baseEpic: base?.epic ?? null,
@@ -166,9 +179,23 @@ export function commandStatus(options) {
           specProblems: workItem.spec ? specGaps(projectRoot, config, workItem) : [],
         }
       : null,
+    checksProblems: reducedCommandProblems(config),
     bypass,
     nextStep: next.step,
     nextCommand: next.command,
+  }
+  return { summary, workItem }
+}
+
+export function commandStatus(options) {
+  const { summary, workItem } = readStatus(options)
+  if (!summary.installed) {
+    console.log(options.includes('--band') ? JSON.stringify({ lines: [], footer: '' }) : JSON.stringify(summary))
+    return
+  }
+  if (summary.companionProblem) {
+    printCompanionProblem(summary, options)
+    return
   }
   if (options.includes('--json')) {
     console.log(JSON.stringify(summary, null, 2))
@@ -230,6 +257,7 @@ function formatStatus(summary, sliceModel) {
       lines.push(`À compléter dans la spec : ${specProblems.length} point(s)`)
     }
   }
+  lines.push(...(summary.checksProblems ?? []))
   if (summary.bypass) {
     lines.push(`⚠️ Débrayage actif depuis ${summary.bypass.at} : ${summary.bypass.reason}. Spec et bilan à écrire après coup.`)
   }

@@ -218,3 +218,44 @@ describe('inputs of projectIndex and knownLinks', () => {
     assert.deepEqual(knownLinks(index, 'TEC-99', 'dependsOn'), [])
   })
 })
+
+// Index built from versions in named directories: `disk`, `head` and `branches` (branch name →
+// versions) take [header, directory] pairs.
+function indexWithDirectories({ disk = [], head = [], branches = {} }) {
+  const version = ([data, directory]) => ({ id: data.id, directory, data, facts: { data } })
+  return buildWorkItemIndex(
+    disk.map((pair) => ({ ...version(pair), path: `/p/docs/work-items/${pair[1]}` })),
+    Object.entries(branches).flatMap(([branch, pairs]) => pairs.map((pair) => ({ ...version(pair), branch, date: 0, local: true }))),
+    head.map(version),
+  )
+}
+
+describe('directory of the versions of a work item', () => {
+  it('chaque version de branche garde le nom de son dossier ; le dossier de premier niveau reste celui de l’arbre courant [FEAT-88 AC-3]', () => {
+    const index = indexWithDirectories({
+      disk: [[header('FEAT-1', 'signed'), 'FEAT-1-nouveau']],
+      branches: { main: [[header('FEAT-1', 'done'), 'FEAT-1-ancien']], 'feat/FEAT-1-y': [[header('FEAT-1', 'signed'), 'FEAT-1-autre']] },
+    })
+    const entry = index.get('FEAT-1')
+    assert.equal(entry.directory, 'FEAT-1-nouveau')
+    assert.deepEqual(entry.branches.map((version) => [version.branch, version.directory]).sort(), [['feat/FEAT-1-y', 'FEAT-1-autre'], ['main', 'FEAT-1-ancien']])
+  })
+
+  it('projection sur une ref : le dossier est celui de la version de la ref, pas celui de l’arbre courant [FEAT-88 AC-3]', () => {
+    const index = indexWithDirectories({
+      disk: [[header('FEAT-1', 'signed'), 'FEAT-1-nouveau']],
+      head: [[header('FEAT-1', 'signed'), 'FEAT-1-nouveau']],
+      branches: { main: [[header('FEAT-1', 'done'), 'FEAT-1-ancien']] },
+    })
+    assert.equal(projectIndex(index, { ref: 'main', currentBranch: CURRENT }).get('FEAT-1').directory, 'FEAT-1-ancien')
+    assert.equal(index.get('FEAT-1').directory, 'FEAT-1-nouveau', 'index brut modifié')
+  })
+
+  it('projection sur la branche courante : le dossier est celui de la version commitée, pas celui du disque [FEAT-88 AC-3]', () => {
+    const index = indexWithDirectories({
+      disk: [[header('FEAT-1', 'done'), 'FEAT-1-renomme-non-commite']],
+      head: [[header('FEAT-1', 'done'), 'FEAT-1-commite']],
+    })
+    assert.equal(projectIndex(index, { ref: CURRENT, currentBranch: CURRENT }).get('FEAT-1').directory, 'FEAT-1-commite')
+  })
+})

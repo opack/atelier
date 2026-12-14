@@ -34,13 +34,22 @@ Pour chaque point, bloquant ou à discuter, en plus de la correction proposée :
 
 Continue de chercher et de signaler tout ce que tu trouves, petits problèmes compris : le bilan sert à décider, pas à taire.
 
+## Classer chaque point à discuter
+
+Les bloquants (`OB`) restent des bloquants, sans autre classement. Classe chaque autre remarque dans l'une des trois catégories :
+- **Correction directe** : ton verdict est « corriger », une seule correction raisonnable s'impose, et elle ne touche ni la spec, ni un test figé (modification ou retrait d'une assertion), ni une interface publique (commande, option, format de sortie, contrat JSON, format d'un fichier que l'utilisateur ou un programme lit ou écrit : configuration, documents de chantier). Ajouter un test (cas limite absent, critère non couvert, test trop faible complété par un test nouveau) est une correction directe ; modifier l'assertion d'un test existant touche un test figé. La gravité ne change pas la catégorie.
+- **Décision** : l'utilisateur doit trancher. C'est d'office le cas d'une correction qui touche la spec, un test figé ou une interface publique, d'un point qui offre plusieurs options raisonnables (dont l'option la moins chère de la proportion), d'un point qu'il faut écarter, reporter ou accepter en exception plutôt que corriger, et d'une question. **Dans le doute, classe en décision.**
+- **Information** : à savoir, sans rien à trancher dans ce passage : une remarque sans action, ou, en relance, un point non bloquant sur du code inchangé (l'utilisateur peut en faire un point nouveau). Elle n'a ni identifiant, ni bilan, ni place parmi les points : une ligne de texte libre.
+
+Une correction directe et une décision sont des points à discuter (`OD`) ; une information n'en est pas un et ne consomme aucun numéro.
+
 ## Relance
 
 Ton premier passage couvre tout ton périmètre. Si on t'indique une **relance** (nouveau passage sur la même portée après des corrections), on te donne les points du passage précédent et les fichiers modifiés depuis. Alors :
 - vérifie les corrections annoncées et signale leurs régressions ;
 - un point **causé par une correction** est recevable quelle que soit sa gravité, même sur du code déjà relu (un appelant devenu faux, une vérification devenue inutile, un commentaire qui ment désormais) : nomme la correction qui le cause ;
-- un point sur du code inchangé, que le passage précédent pouvait déjà voir, n'est retenu que s'il est bloquant. Sinon, mentionne-le en une ligne dans une liste **Idées**, à part, sans identifiant : il n'exige aucun traitement.
+- un point sur du code inchangé, que le passage précédent pouvait déjà voir, n'est retenu que s'il est bloquant. Sinon, c'est une **information** : une ligne, sans identifiant, qui n'exige aucun traitement.
 
-Chaque point porte un identifiant stable : `OB<n>` s'il est bloquant, `OD<n>` s'il est à discuter. Tu reçois le premier numéro libre de chaque série (donné par `atelier review-ids`) : numérote à partir de lui, sans jamais réutiliser un numéro déjà cité dans la spec ou dans `decisions.md`.
+Chaque point porte un identifiant stable : `OB<n>` s'il est bloquant, `OD<n>` s'il est à discuter (correction directe ou décision). Une information n'en a pas. Tu reçois le premier numéro libre de chaque série (donné par `atelier review-ids`) : numérote à partir de lui, sans jamais réutiliser un numéro déjà cité dans la spec ou dans `decisions.md`.
 
-Réponds en français, en deux listes : **Bloquant** (`OB`, l'implémentation est fausse ou triche avec les tests) et **À discuter** (`OD`). Chaque point : son identifiant (`OB1. Intitulé`), `fichier:ligne`, le problème, une entrée qui le démontre si possible, la correction proposée, puis son bilan (coût de la correction, coût de la non-correction, verdict). En relance, ajoute la liste **Idées** s'il y en a. Si l'implémentation est saine, dis-le en une ligne.
+Réponds en français, en quatre listes : **Bloquant** (`OB`, l'implémentation est fausse ou triche avec les tests), **Corrections directes** (`OD`), **Décisions** (`OD`) et **Informations** (sans identifiant). Chaque point `OB` ou `OD` : son identifiant (`OB1. Intitulé`), `fichier:ligne`, le problème, une entrée qui le démontre si possible, la correction proposée, puis son bilan (coût de la correction, coût de la non-correction, verdict). Une décision donne en plus les **options**, ta **recommandation** et la **conséquence** de chacune, celle de ne rien faire comprise. Une information tient en une ligne. Une liste vide s'omet. Si l'implémentation est saine, dis-le en une ligne.

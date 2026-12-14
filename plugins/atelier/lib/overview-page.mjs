@@ -1,13 +1,18 @@
 // Page of the overview (FEAT-87): renders an overview model as one self-contained HTML document.
 // Pure: no reading of git, of the disk or of the environment. Every displayed text comes from
 // `TEXTS`; every datum of the model goes through `escapeHtml`; the model itself is embedded by
-// `embedJson`. No script other than the embedded model, no external resource, no JavaScript.
+// `embedJson`. One executable script (the module of `overview-script.mjs`, ADR 0034), no external resource.
 
 import { graphLayout } from './overview-graph.mjs'
+import * as script from './overview-script.mjs'
+import { PROBLEMS_PAGE_TEXTS, problemsBody } from './overview-page-problems.mjs'
+import { PROBLEMS_WARNING_TEXTS } from './problems.mjs'
 
-const json = (value) => (typeof value === 'string' ? value : JSON.stringify(value))
+// A setting value as the CLI writes it (a string between quotes, anything else as JSON); a string stays as written.
+const json = (value) => (typeof value === 'string' ? `"${value}"` : JSON.stringify(value))
 
-// Every text shown by the page (to translate as one block). A function takes the datum it speaks of.
+// Every text shown by the page (to translate as one block; the section « Incohérences » is `problems`, kept
+// in overview-page-problems.mjs). A function takes the datum it speaks of.
 export const TEXTS = {
   title: 'Vue d’ensemble',
   lang: 'fr',
@@ -34,7 +39,7 @@ export const TEXTS = {
     'epic-directory-not-found': (parent) => `dossier de l’EPIC ${parent} introuvable`,
   },
   baseUnavailable: {
-    diverged: (branch) => `base indisponible : la branche d’intégration ${branch} a divergé de sa branche distante ; synchronise-la par une fusion, jamais un rebase (sur elle : git merge --no-edit origin/${branch}, puis git push)`,
+    diverged: (branch) => `base indisponible : la branche d’intégration ${branch} a divergé de sa branche distante ; synchronise-la par une fusion de sa branche distante, jamais un rebase (sur elle : git merge --no-edit <remote>/${branch}, puis git push ; atelier list --ready nomme le remote)`,
     missing: (branch) => `base indisponible : la branche d’intégration ${branch} est introuvable ; récupère-la (git fetch) ou pousse-la`,
   },
   causes: {
@@ -61,6 +66,9 @@ export const TEXTS = {
     'base-fallback': (warning) => `Attention : base de ${warning.id} prise sur la branche de référence : ${(textOf(TEXTS.fallbackReasons, warning.reason) ?? (() => warning.reason))(warning.parent)}.`,
     'invalid-wip-limit': (warning) => `Attention : wipLimit ${json(warning.value)} ignoré : un entier strictement positif est attendu.`,
     'invalid-epic-priority': (warning) => `Attention : epicPriority ${json(warning.value)} ignoré : une liste d’identifiants d’EPIC est attendue.`,
+    // These entries cover the contract (FEAT-87 AC-5: one text per code of the *Warning types); the page shows the warnings of `problems` by problemsWarningMessage.
+    'invalid-stale-days': PROBLEMS_WARNING_TEXTS['invalid-stale-days'],
+    'worktree-other-volume': PROBLEMS_WARNING_TEXTS['worktree-other-volume'],
     'unknown-epic': (warning) => `Attention : epicPriority : ${warning.id} est inconnu ou n’est pas un EPIC, ignoré.`,
   },
   relations: { parent: 'a pour parent', 'depends-on': 'dépend de', origin: 'a pour origine', replaces: 'remplace' },
@@ -69,7 +77,10 @@ export const TEXTS = {
   graphTitle: 'Graphe des relations entre chantiers',
   graphNotFound: 'introuvable',
   graphListWins: 'La liste ci-dessus fait foi : des traits peuvent passer sous un nœud.',
-  sections: { workItems: 'Chantiers', ready: 'Prêts et bloqués', relations: 'Relations' },
+  problems: PROBLEMS_PAGE_TEXTS,
+  sections: { workItems: 'Chantiers', ready: 'Prêts et bloqués', followUps: 'Suites ouvertes', problems: 'Incohérences', relations: 'Relations' },
+  // Reasons of unavailability by code; an unknown code is shown as written.
+  unavailableReasons: { 'no-reference-branch': 'branche de référence introuvable' },
   unavailable: (section, reason) => `Section non disponible : ${section} (${reason})`,
   sectionUnavailable: (reason) => `Section non disponible : ${reason}`,
   openTitle: 'Ouverts',
@@ -86,6 +97,15 @@ export const TEXTS = {
   noBlocked: 'Aucun chantier bloqué',
   noneToJudge: 'Aucun chantier non commencé',
   noneJudged: 'Aucun chantier jugé : branche de référence introuvable.',
+  noFollowUps: 'Aucune suite ouverte.',
+  followUpStates: { open: 'ouverte', 'in-progress': 'en cours' },
+  followUpClosedAt: (date) => `origine close le ${date}`,
+  followUpDateUnknown: 'date inconnue',
+  followUpItem: (id, text, state, date) => `${id} : ${text} (${state} ; ${date})`,
+  followUpsTitle: (count) => `${TEXTS.sections.followUps} (${count})`,
+  followUpCitedBy: (citers) => `citée par ${citers}`,
+  followUpCiter: (id, branches) => `${id} (${branches})`,
+  referenceBranchOnly: 'branche de référence',
   wip: (count, limit, reached) => `Travaux en cours : ${count}${limit === null ? '' : `, limite ${limit}${reached ? ' (limite atteinte)' : ''}`}`,
 }
 
@@ -206,6 +226,30 @@ function readySection(model) {
   return `<section>${parts.join('')}</section>`
 }
 
+function followUpItem(followUp) {
+  const state = textOf(TEXTS.followUpStates, followUp.state) ?? followUp.state
+  const date = followUp.closedAt ? TEXTS.followUpClosedAt(followUp.closedAt) : TEXTS.followUpDateUnknown
+  const head = TEXTS.followUpItem(followUp.id, followUp.text, state, date)
+  if (followUp.state !== 'in-progress' || !followUp.by.length) {
+    return `<li>${e(head)}</li>`
+  }
+  const citers = followUp.by.map((citer) => TEXTS.followUpCiter(citer.id, citer.branches.length ? citer.branches.join(', ') : TEXTS.referenceBranchOnly))
+  return `<li>${e(head)}<ul>${citers.map((citer) => `<li>${e(TEXTS.followUpCitedBy(citer))}</li>`).join('')}</ul></li>`
+}
+
+function followUpsSection(model) {
+  const count = model.followUps.length
+  const heading = `<h2>${e(TEXTS.followUpsTitle(count))}</h2>`
+  if (!count) {
+    return `<section>${heading}<p>${e(TEXTS.noFollowUps)}</p></section>`
+  }
+  return `<section>${heading}<ul>${model.followUps.map(followUpItem).join('')}</ul></section>`
+}
+
+function problemsSection(model) {
+  return `<section><h2>${e(TEXTS.sections.problems)}</h2>${problemsBody(model.problems, e)}</section>`
+}
+
 const relationWords = (code) => textOf(TEXTS.relations, code) ?? code
 
 function relationLine(relation, missing) {
@@ -278,10 +322,12 @@ function relationsSection(model) {
 }
 
 // Sections drawn by the page, in order; an unavailable one is drawn in its own place.
-const SECTIONS = ['workItems', 'ready', 'relations']
+const SECTIONS = ['workItems', 'ready', 'followUps', 'problems', 'relations']
+
+const unavailableReason = (reason) => textOf(TEXTS.unavailableReasons, reason) ?? reason
 
 function unavailableSection(entry) {
-  return `<section><h2>${e(TEXTS.sections[entry.section])}</h2><p>${e(TEXTS.sectionUnavailable(entry.reason))}</p></section>`
+  return `<section><h2>${e(TEXTS.sections[entry.section])}</h2><p>${e(TEXTS.sectionUnavailable(unavailableReason(entry.reason)))}</p></section>`
 }
 
 // Entries whose section the page does not draw: listed after the sections.
@@ -290,7 +336,7 @@ function unknownUnavailable(entries) {
   if (!unknown.length) {
     return ''
   }
-  return `<section><ul>${unknown.map((entry) => `<li>${e(TEXTS.unavailable(entry.section, entry.reason))}</li>`).join('')}</ul></section>`
+  return `<section><ul>${unknown.map((entry) => `<li>${e(TEXTS.unavailable(entry.section, unavailableReason(entry.reason)))}</li>`).join('')}</ul></section>`
 }
 
 function header(model) {
@@ -300,12 +346,29 @@ function header(model) {
 
 const STYLE = 'body{font-family:system-ui,sans-serif;margin:1.5rem;line-height:1.4}table{border-collapse:collapse;margin:.5rem 0}th,td{border:1px solid #888;padding:.25rem .5rem;text-align:left;vertical-align:top}summary{cursor:pointer;margin:.5rem 0}'
 
+// The one executable script: the functions of `overview-script.mjs` as written there, then the code that
+// judges the age at the display date and marks the halted items by `textContent` (no datum of the model in it).
+function pageScript() {
+  const functions = Object.values(script).map((fn) => String(fn)).join('\n')
+  const run = `
+(function () {
+  var node = document.getElementById('atelier-overview')
+  if (!node) { return }
+  var problems = JSON.parse(node.textContent).problems
+  var halted = haltedWorkItems(problems.stale, problems.staleDays, new Date().toISOString())
+  markHalted(document, halted, { before: ${JSON.stringify(TEXTS.problems.haltedBefore)}, after: ${JSON.stringify(TEXTS.problems.haltedAfter)} })
+})()`
+  return `${functions}\n${run}`
+}
+
 // The page of `model` (contract of types/overview.d.ts), as one HTML document.
 export function renderOverviewPage(model) {
   const drawn = {
     workItems: workItemsSection,
     relations: relationsSection,
     ready: readySection,
+    followUps: followUpsSection,
+    problems: problemsSection,
   }
   const sections = SECTIONS.map((section) => {
     const entry = model.unavailable.find((candidate) => candidate.section === section)
@@ -317,6 +380,7 @@ export function renderOverviewPage(model) {
 <body>
 <main>${header(model)}${sections.join('')}</main>
 <script type="application/json" id="atelier-overview">${embedJson(model)}</script>
+<script>${pageScript()}</script>
 </body></html>
 `
 }

@@ -37,6 +37,8 @@ claude plugin install atelier@atelier
 
 Chaque session part d’un conteneur neuf et installe ainsi la dernière version de la branche par défaut d’atelier.
 
+En cloud, l’imbrication des sous-agents est souvent coupée : l’autopilot mène alors les étapes en [mode direct](../agent/autopilot#le-mode-direct), et le réglage `env` qui rétablit un contexte neuf par étape est dans [Garanties et limites](../reference/limites#l-autopilot-et-la-version-de-claude-code).
+
 ## Dans un projet
 
 Dans une session Claude Code ouverte sur le répertoire du projet (les commandes `/atelier:*` ne se lancent pas dans un terminal) :
@@ -91,6 +93,12 @@ Avant de commencer : migrez quand aucun chantier ouvert n’a de revue enregistr
 Le bilan a deux sections, « Dette assumée » (rien à faire) et « Suites » (travail ou vérification à faire plus tard, une puce `F1`, `F2`… par suite). `atelier close-check` refuse un bilan qui garde l’ancienne section unique, et `atelier follow-ups` ne lit pas les anciens bilans.
 
 Pour suivre les suites d’un bilan déjà clos, répartissez son ancienne section entre les deux nouvelles, avec des identifiants `Fn`. C’est une exception datée au principe du bilan clos : consignez-la dans le journal de décisions du chantier qui fait la migration.
+
+## Mise à jour vers 0.29
+
+La supervision `light` est complète (voir [La supervision](../fondations/supervision)) : les corrections directes des revues et de l’overfit-checker se font sans question, et l’IA valide seule une revue de tranche ou le commit d’une tranche quand aucun point ne vous attend. Un chantier en cours en `light` (ou `minimal`, qui se conduit comme `light`) passe au nouveau comportement dès la mise à jour, sans transition : si vous voulez garder la main sur ses tranches restantes, passez-le en `full` par un [amendement](../cycle/amendement). À tous les niveaux, `full` compris : `/atelier:review` ne lance plus d’elle-même une troisième revue d’une même portée, `plan.md` est mis à jour à chaque écart, une entrée de `decisions.md` écrite sans votre accord porte le marqueur `(Claude)`, et chaque question présente des options, une recommandation et leur conséquence ([Ce qui vaut à tous les niveaux](../fondations/supervision#ce-qui-vaut-a-tous-les-niveaux)).
+
+`review.md` gagne une ligne `- Informations :` sous les tableaux de chaque revue ; les revues déjà consignées restent valides sans elle.
 
 ## Tester une version en cours
 

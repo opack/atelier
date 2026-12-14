@@ -42,6 +42,7 @@ export default defineConfig({
           { text: 'Pourquoi atelier ?', link: '/guide/pourquoi' },
           { text: 'Démarrage rapide', link: '/guide/demarrage-rapide' },
           { text: 'Vue d’ensemble du cycle', link: '/guide/vue-ensemble' },
+          { text: 'La commande réduite', link: '/guide/commande-reduite' },
         ],
       },
       {
@@ -81,6 +82,7 @@ export default defineConfig({
         text: 'Travailler avec l’agent',
         items: [
           { text: 'Les sous-agents', link: '/agent/modes' },
+          { text: 'L’autopilot', link: '/agent/autopilot' },
           { text: 'Sessions et worktrees', link: '/agent/sessions' },
           { text: 'Relire du code généré', link: '/agent/revue' },
           { text: 'Ce qui reste humain', link: '/agent/responsabilites' },

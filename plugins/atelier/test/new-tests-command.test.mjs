@@ -1,18 +1,13 @@
 import { describe, it } from 'node:test'
 import assert from 'node:assert/strict'
-import { spawnSync } from 'node:child_process'
 import { refreezeTestsEntry, reopenTestsEntry } from '../lib/tdd.mjs'
-import { atelierBin, commit, commitFiles, epicPlan, git, headOf, makeRepository, planOf, pointTo, writeWorkItem } from './helpers.mjs'
+import { commit, commitFiles, epicPlan, git, headOf, makeRepository, planOf, pointTo, runCli, writeWorkItem } from './helpers.mjs'
 
 // `atelier new-tests --json`: { testsStart: { commit, origin }, tests, wholeFiles } on stdout, code 0;
 // when the starting point cannot be established: { error: { reason, message } } on stdout, code not 0.
 
 function newTestsCommand(directory) {
-  const result = spawnSync(process.execPath, [atelierBin, 'new-tests', '--json'], {
-    cwd: directory,
-    encoding: 'utf8',
-    env: { ...process.env, CLAUDE_PROJECT_DIR: directory },
-  })
+  const result = runCli(directory, ['new-tests', '--json'])
   let json = null
   try {
     json = JSON.parse(result.stdout)
@@ -158,7 +153,7 @@ describe('point de départ impossible à établir', () => {
   it('HEAD sans ancêtre commun avec la branche par défaut : erreur merge-base-missing qui nomme la base [TEC-95 AC-1]', () => {
     const directory = makeRepository('main')
     git(directory, 'switch', '-q', '--orphan', 'feat/FEAT-20-x')
-    commitFiles(directory, { '.claude/atelier.json': JSON.stringify({ workItemsDir: 'docs/work-items' }) }, 'chore: init')
+    commitFiles(directory, { '.claude/atelier.json': JSON.stringify({ workItemsDir: 'docs/work-items' }) }, 'chore: orphan init')
     writeWorkItem(directory, { id: 'FEAT-20', tdd: 'yes', files: { 'plan.md': planOf([1, 2]) } })
     git(directory, 'add', '-A')
     commit(directory, 'docs(work-items): [FEAT-20] spec')
@@ -183,6 +178,8 @@ describe('point de départ d’un enfant d’EPIC à branche d’intégration', 
   // main, then EPIC-1's integration branch, then FEAT-20 (child of EPIC-1) started from it.
   function childOfIntegration() {
     const directory = makeRepository('main')
+    git(directory, 'remote', 'add', 'origin', directory)
+    git(directory, 'update-ref', 'refs/remotes/origin/main', 'main')
     git(directory, 'switch', '-q', '-c', EPIC_BRANCH)
     writeWorkItem(directory, { id: 'EPIC-1', relations: { integration_branch: 'yes' }, files: epicPlan })
     git(directory, 'add', '-A')
@@ -216,5 +213,24 @@ describe('point de départ d’un enfant d’EPIC à branche d’intégration', 
     git(directory, 'update-ref', `refs/remotes/origin/${EPIC_BRANCH}`, 'remote-side')
     git(directory, 'switch', '-q', 'feat/FEAT-20-x')
     refused(directory, 'integration-diverged')
+  })
+})
+
+describe('point de départ sans ancêtre commun avec la branche par défaut distante (RD27)', () => {
+  it('merge-base-missing nomme la base par son nom court (origin/HEAD), jamais par refs/ [TEC-96 AC-2]', () => {
+    const directory = makeRepository('main')
+    git(directory, 'remote', 'add', 'origin', directory)
+    git(directory, 'update-ref', 'refs/remotes/origin/main', 'main')
+    git(directory, 'symbolic-ref', 'refs/remotes/origin/HEAD', 'refs/remotes/origin/main')
+    git(directory, 'switch', '-q', '--orphan', 'feat/FEAT-20-x')
+    commitFiles(directory, { '.claude/atelier.json': JSON.stringify({ workItemsDir: 'docs/work-items' }) }, 'chore: init')
+    writeWorkItem(directory, { id: 'FEAT-20', tdd: 'yes', files: { 'plan.md': planOf([1, 2]) } })
+    git(directory, 'add', '-A')
+    commit(directory, 'docs(work-items): [FEAT-20] spec')
+    pointTo(directory, 'FEAT-20')
+    refused(directory, 'merge-base-missing')
+    const { message } = newTestsCommand(directory).json.error
+    assert.match(message, /origin\/(HEAD|main)/)
+    assert.doesNotMatch(message, /refs\//)
   })
 })
