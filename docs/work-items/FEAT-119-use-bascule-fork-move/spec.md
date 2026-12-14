@@ -10,7 +10,7 @@ created_at: 2026-12-13
 signed_by: Opack
 signed_at: 2026-12-13
 slice_tdd: yes
-tests_commit: 
+tests_commit: 8b95826
 slice: 1
 ---
 
@@ -160,3 +160,4 @@ Dépôts jetables (helpers de `test/`, `helpers-companion.mjs` pour le compagnon
 - 2026-12-14 : tests rouverts (gel quitté : f018f64) (Claude) : revue 1 tranche 1 : RB1 (remote suivi par la branche, ADR 0028) et RD1 (chantier seulement sur origin/<branche courante>) : tests ajoutés
 - 2026-12-14 : tests regelés : 5d1821b
 - 2026-12-14 : tests rouverts (gel quitté : 5d1821b) (Claude) : OD3 (vérification de surapprentissage des corrections de la revue 1) : tests unitaires de groupVersions et officialRuleApplies
+- 2026-12-14 : tests regelés : 8b95826
