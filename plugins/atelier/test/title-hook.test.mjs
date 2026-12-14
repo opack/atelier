@@ -4,7 +4,7 @@ import { existsSync, mkdirSync, readFileSync, readdirSync, writeFileSync } from 
 import { join } from 'node:path'
 import { describe, it } from 'node:test'
 import { fileURLToPath } from 'node:url'
-import { atSliceTwo, atelierBin, git, makeRepository, pointTo, workItemDirectoryOf, writeWorkItem, commit } from './helpers.mjs'
+import { atSliceTwo, atelierBin, git, makeRepository, pointTo, workItemDirectoryOf, writeWorkItem, commit, commitSpec } from './helpers.mjs'
 import { clientWithDecoys, companionRepository, configDirectory, writeRegistry } from './helpers-companion.mjs'
 
 // The `UserPromptSubmit` hook of the title (`atelier hook-title`), outside a Project session: it writes
@@ -347,5 +347,19 @@ describe('title hook: warning after a format that renders an empty title', () =>
     warning(hookTitle(directory, promptInput(directory, 's1'), { option: '{id} {etape}' }), 'format invalide')
     assertSilent(hookTitle(directory, promptInput(directory, 's1'), { option: '{?{epic}}' }), 'format corrigé, titre vide')
     assert.match(warning(hookTitle(directory, promptInput(directory, 's1'), { option: '{id}}' }), 'nouvelle erreur'), /\S/)
+  })
+})
+
+describe('title hook: lot of a child in the plan of its EPIC', () => {
+  it('le titre posé par le hook porte l’EPIC et le lot d’un enfant cité dans le plan de son EPIC [FEAT-107 AC-1]', () => {
+    const { directory } = atSliceTwo({ header: { rel_parent: 'EPIC-55' } })
+    const plan = [
+      '# Plan : EPIC-55 Titre', '', '## Lots',
+      '| Ordre | Chantier | Lot | Type envisagé | Dépendances pressenties | AC globaux couverts |', '|---|---|---|---|---|---|',
+      '| 1 | FEAT-200 | lot 1 | FEAT | — | AC-1 |', '| 2 | FEAT-201, FEAT-20 | lot 2 | FEAT | — | AC-2 |', '',
+    ].join('\n')
+    writeWorkItem(directory, { id: 'EPIC-55', relations: { branch: '' }, files: { 'plan.md': plan } })
+    commitSpec(directory)
+    assert.equal(writtenTitle(hookTitle(directory, promptInput(directory, 's1'))), '[E55 L2] FEAT-20 2/3 · Essai FEAT-20')
   })
 })
