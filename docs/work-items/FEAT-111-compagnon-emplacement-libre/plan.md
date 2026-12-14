@@ -51,6 +51,7 @@ Chaque tranche déclare son TDD : une tranche qui n'a rien à tester (doc, site,
 - Tranche 6 : ranger d'abord, à l'identique, les tests de `companion-prepare.test.mjs` et `companion-create.test.mjs` par comportement (describe sans OD, imports fusionnés) ; le test `[x]` en double ne se retire qu'avec l'accord de Didier (RD12 de la revue 1 de la tranche 5, voir decisions.md).
 - Tranche 7 : écrire dans les limites du site qu'un compagnon atteint par un lien de l'arbre du projet vers l'extérieur est refusé et se réenregistre par son chemin réel (RD4).
 - Tranche 7 : élargir la limite du site (projet/compagnon.md) : une commande ssh qui n'est pas OpenSSH, en `core.sshCommand` comme en `GIT_SSH_COMMAND`, fait échouer le push et le clonage (OD33 de la tranche 6, voir decisions.md).
+- Tranche 7 : ranger d'abord, à l'identique, les tests du clonage par comportement (`companion-clone-arguments.test.mjs` réparti entre un fichier des commandes ssh et `companion-clone.test.mjs`, imports inutilisés retirés, `preparedProject` partagé, refus de `create` réunis) (RD21 de la revue 1 de la tranche 6, voir decisions.md).
 - Adapter un contrôle du client (SD17) se fait dans les `checks` de la configuration du compagnon, jamais dans un fichier du client.
 - Coût des tests : CLI dans le processus (ADR 0033) sauf `create` (entrée standard) ; surveiller `npm run measure:tests`.
 - ADR 0039 : accepté par `/atelier:adr` avant la clôture, hors tranche.
