@@ -105,6 +105,33 @@ describe('atelier use: official branch only on a remote', () => {
     assertRefused(other, 'FEAT-1', ignored)
     assert.match(ignored.output, /atelier : .*FEAT-1/)
   })
+
+  it('X seulement sur des refs que la règle du remote écarte : le refus les cite, sans liste vide [FEAT-119 AC-3, AC-10]', () => {
+    const unchosen = makeRepository('main')
+    git(unchosen, 'remote', 'add', 'a', unchosen)
+    git(unchosen, 'remote', 'add', 'b', unchosen)
+    branchWith(unchosen, 'feat/x', [{ id: 'FEAT-1' }])
+    git(unchosen, 'update-ref', 'refs/remotes/a/feat/x', 'HEAD')
+    git(unchosen, 'switch', '-q', '-c', 'autre', 'main')
+    git(unchosen, 'branch', '-D', 'feat/x')
+    const refused = use(unchosen, 'FEAT-1', '--json')
+    assertRefused(unchosen, 'FEAT-1', refused)
+    assert.match(refused.output, /a\/feat\/x/)
+    assert.match(refused.output, /\bremote\b/)
+    assert.doesNotMatch(refused.output, /: \./)
+
+    const other = repositoryWithOrigin()
+    git(other, 'remote', 'add', 'upstream', other)
+    branchWith(other, 'feat/x', [{ id: 'FEAT-1' }])
+    git(other, 'update-ref', 'refs/remotes/upstream/feat/x', 'HEAD')
+    git(other, 'switch', '-q', '-c', 'autre', 'main')
+    git(other, 'branch', '-D', 'feat/x')
+    const ignored = use(other, 'FEAT-1', '--json')
+    assertRefused(other, 'FEAT-1', ignored)
+    assert.match(ignored.output, /upstream\/feat\/x/)
+    assert.match(ignored.output, /\bremote\b/)
+    assert.doesNotMatch(ignored.output, /: \./)
+  })
 })
 
 describe('atelier use: a switch needs a clean tree', () => {
