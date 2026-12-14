@@ -99,7 +99,7 @@ La valeur est une chaîne, et une session neuve est nécessaire pour qu’elle s
 
 ### La limite de contexte de l’autopilot
 
-L’autopilot garde dans votre session les comptes rendus de chaque étape. Sur un très long chantier, elle peut se remplir malgré tout, et aucun seuil n’arrête l’autopilot. La parade : `/clear` (que seul vous pouvez lancer), puis `/atelier:autopilot`, l’état étant sur le disque. Une étape en cours au moment du `/clear` est relancée par un sous-agent neuf.
+En mode `step-runner`, votre session ne reçoit que les comptes rendus et les sollicitations de chaque étape ; en [mode direct](../agent/autopilot#le-mode-direct), elle garde la coordination de chaque étape et se remplit plus vite. Sur un très long chantier, elle peut se remplir malgré tout, et aucun seuil n’arrête l’autopilot. La parade : `/clear` (que seul vous pouvez lancer), puis `/atelier:autopilot`, l’état étant sur le disque. Une étape en cours au moment du `/clear` est relancée : par un sous-agent neuf en mode `step-runner`, dans votre session par la skill d’étape en mode direct.
 
 ### Le pied de réponse
 
