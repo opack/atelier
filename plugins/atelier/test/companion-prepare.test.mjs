@@ -268,20 +268,14 @@ describe('refusing a place, without laying anything', () => {
 })
 
 describe('refusing a path that its exclusion line would not match exactly', () => {
-  it('sort en erreur pour un chemin dont un caractère de motif échappe à la ligne posée [FEAT-111 AC-4]', () => {
+  it('laisse info/exclude intact et ne crée pas le dossier quand un caractère de motif échappe à la ligne [FEAT-111 AC-4]', () => {
     const directory = project()
+    const before = exclusions(directory)
     const place = join(directory, 'notes', '[x]')
     const run = prepare(directory, place)
     assert.notEqual(run.status, 0, run.output)
     assert.notEqual(run.stderr.trim(), '')
     assert.ok(!run.stdout.includes(place), run.stdout)
-  })
-
-  it('laisse info/exclude intact et ne crée pas le dossier quand un caractère de motif échappe à la ligne [FEAT-111 AC-4]', () => {
-    const directory = project()
-    const before = exclusions(directory)
-    const run = prepare(directory, join(directory, 'notes', '[x]'))
-    assert.notEqual(run.status, 0, run.output)
     assert.equal(exclusions(directory), before)
     assert.ok(!existsSync(join(directory, 'notes', '[x]')))
     projectUntouched(directory)
