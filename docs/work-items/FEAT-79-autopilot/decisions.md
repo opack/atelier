@@ -308,7 +308,7 @@ Une entrée écrite par l'IA sans accord de l'utilisateur, à tout niveau de sup
 - Contexte : en mode direct, l'autopilot empêchait `build` de poser sa question à trois options sur un « Arrêt : test à revoir » d'`implementer`, et `step-runner` le rangeait sous `Arrêt :`. OD21 l'avait décidé en croyant suivre la spec ; or la spec ne range pas ce cas parmi les arrêts et dit qu'une sollicitation n'en est pas un, et l'ADR 0046 exige que la question arrive telle quelle.
 - Décidé : option A. Dans les deux modes, c'est une sollicitation de `build` : posée par `build` en mode direct, rendue en `Sollicitation :` par `step-runner`. Une demande d'amendement dans la réponse arrête l'autopilot, comme avant. Corrigé (08c99cf).
 - Écarté : B, garder l'arrêt en rendant la question entière (l'utilisateur relance à la main sans raison) ; C, un ADR qui remplace l'ADR 0046 (affaiblit une garantie).
-- Revient sur : OD21 (2026-12-13).
+- Revient sur : OD21 (2026-12-13), et la première ligne des points laissés ouverts de la tranche 7 (2026-12-13).
 
 ## 2026-12-14 : revue du chantier, RD38 : regel du 2026-12-14 sans `test-reviewer`
 - Contexte : la réouverture du 2026-12-14 annonçait des traces ajoutées aux fixtures ; le commit 2230e71 ajoute aussi deux tests, et le regel (9b66e62) s'est fait sans `test-reviewer` (ADR 0035, 0036), le plugin installé dans l'environnement (0.30.0) étant antérieur à la garde de FEAT-109.
