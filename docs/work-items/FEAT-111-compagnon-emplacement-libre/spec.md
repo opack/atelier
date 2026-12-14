@@ -11,7 +11,7 @@ signed_by: Opack
 signed_at: 2026-12-10
 rel_parent: EPIC-14
 slice_tdd: yes
-tests_commit: 
+tests_commit: 37d03f9
 slice: 6
 slice_base: 425ed1562d057939be726c5c3896ded7ab52305c
 tests_reviewed_at: 2026-12-14
@@ -160,3 +160,4 @@ Questions si manquant : qui peut lire / écrire quoi, et où l'autorisation est-
 - 2026-12-14 : tests rouverts (gel quitté : 70f4311) : FEAT-109 exige une section de revue avant set-reviewed : ajouter writeReview aux 2 tests AC-6 de review-companion
 - 2026-12-14 : tests regelés : f37780b
 - 2026-12-14 : tests rouverts (gel quitté : f37780b) : OD36 : masquer tout un secret qui contient un @ brut
+- 2026-12-14 : tests regelés : 37d03f9
