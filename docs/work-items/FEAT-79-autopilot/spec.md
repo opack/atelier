@@ -17,7 +17,7 @@ tests_commit: 2230e71
 slice: chantier
 slice_base: 03c200e06083f8b18e66b48cddc4c2c0289ea61f
 last_slice: 7
-reviewed_commit: 21585868b66b9716c1766cd022a0fbbadf097fe3
+reviewed_commit: 0dfaf24148862fc439b2872a4b561b6a7b9e2529
 ---
 
 # FEAT-79 Autopilot
