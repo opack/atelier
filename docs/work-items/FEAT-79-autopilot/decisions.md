@@ -303,3 +303,21 @@ Une entrée écrite par l'IA sans accord de l'utilisateur, à tout niveau de sup
 - Contexte : question de l'utilisateur à la validation de la tranche 7. Observé : à 1 (cloud), un sous-agent n'en lance pas d'autre ; à 3 (local, défaut), `step-runner` lance les sous-agents de l'étape. `step-runner` est à la profondeur 1, ses sous-agents à la profondeur 2, aucun ne va plus loin : 2 suffit.
 - Écarté : monter le seuil à 3 (amendement d'AC-14 pour un réglage sans usage réel) ; éprouver 2 avant le commit (branche jetable pour ce même cas).
 - Conséquence : la valeur 2 n'est pas éprouvée ; à consigner au bilan. Une erreur sur ce point se verrait (`Arrêt :` de `step-runner`), elle ne serait pas silencieuse.
+
+## 2026-12-14 : revue du chantier, RB2 : « test à revoir » relayé comme une sollicitation (revient sur OD21)
+- Contexte : en mode direct, l'autopilot empêchait `build` de poser sa question à trois options sur un « Arrêt : test à revoir » d'`implementer`, et `step-runner` le rangeait sous `Arrêt :`. OD21 l'avait décidé en croyant suivre la spec ; or la spec ne range pas ce cas parmi les arrêts et dit qu'une sollicitation n'en est pas un, et l'ADR 0046 exige que la question arrive telle quelle.
+- Décidé : option A. Dans les deux modes, c'est une sollicitation de `build` : posée par `build` en mode direct, rendue en `Sollicitation :` par `step-runner`. Une demande d'amendement dans la réponse arrête l'autopilot, comme avant. Corrigé (08c99cf).
+- Écarté : B, garder l'arrêt en rendant la question entière (l'utilisateur relance à la main sans raison) ; C, un ADR qui remplace l'ADR 0046 (affaiblit une garantie).
+- Revient sur : OD21 (2026-12-13).
+
+## 2026-12-14 : revue du chantier, RD38 : regel du 2026-12-14 sans `test-reviewer`
+- Contexte : la réouverture du 2026-12-14 annonçait des traces ajoutées aux fixtures ; le commit 2230e71 ajoute aussi deux tests, et le regel (9b66e62) s'est fait sans `test-reviewer` (ADR 0035, 0036), le plugin installé dans l'environnement (0.30.0) étant antérieur à la garde de FEAT-109.
+- Décidé : option B, exception acceptée ; la revue du chantier tient lieu de relecture des deux tests, jugés justes ; l'écart est à noter au bilan avec sa cause.
+- Écarté : A, rouvrir et regeler (un test touché pour rien, revue du chantier rendue obsolète) ; C, amender la spec (même coût).
+
+## 2026-12-14 : revue du chantier, RD39 : contrat de fin d'étape du mode direct
+- Contexte : en mode direct, une commande d'étape invoquée par l'enchaîneur dans sa session pose ses sollicitations, ne lance ni la suite ni une commande à accord direct, et rend la main. Cette règle s'impose à toute future commande d'étape ; l'entrée du 2026-12-13 (mode direct) disait « Pas d'ADR » en assimilant ce cas au lancement à la main, ce qu'il n'est pas (la suite demandée par l'utilisateur n'y est pas lancée).
+- Décidé : option A, un ADR proposé, complément de l'ADR 0043, sans le remplacer.
+- Écarté : B, une portée « chantier » (l'ADR 0043 resterait incomplet pour l'auteur d'une prochaine commande d'étape) ; ne rien faire.
+- Revient sur : « Pas d'ADR » de l'entrée du 2026-12-13 (mode direct).
+- Portée : projet, ADR 0048

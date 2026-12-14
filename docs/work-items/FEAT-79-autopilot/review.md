@@ -277,3 +277,29 @@ Informations : remarques du relecteur sans rien à trancher, sans identifiant ; 
   - `autopilot.md` cite encore « imbrication coupée » parmi les `Arrêt :` sous l'autopilot ; reste possible si la variable lue diffère de la limite réelle.
   - Profondeur 0 : mode `direct`, conforme à AC-14 ; les sous-agents des skills d'étape y seraient refusés, comme pour une commande lancée à la main.
 - Bilan de la revue : aucun bloquant ; quatre corrections directes faites ; deux décisions tranchées par l'utilisateur (RD35 option A, RD36 écarté).
+
+## Revue 1 : chantier : 2026-12-14
+- Commit revu : 9b66e62
+- Base : 26da716
+
+### Bloquant
+| Point | Fichier | Traitement |
+|---|---|---|
+| RB2. « Test à revoir » d'`implementer` converti en arrêt : la question de `build` n'arrive pas telle quelle (ADR 0046) | plugins/atelier/skills/autopilot/SKILL.md:75, plugins/atelier/agents/step-runner.md:31, site/agent/autopilot.md:51, :87 | corrigé (08c99cf) : option A, décidée par l'utilisateur ; sollicitation de `build` dans les deux modes ; revient sur OD21 |
+
+### À discuter
+| Point | Fichier | Traitement |
+|---|---|---|
+| RD37. Limite de contexte de `reference/limites.md` décrite pour le seul mode `step-runner` | site/reference/limites.md:102 | corrigé (23ca065) |
+| RD38. Réouverture du 2026-12-14 : deux tests ajoutés hors de la raison annoncée, regel sans `test-reviewer` | plugins/atelier/test/autopilot-progress.test.mjs:115, :158 | exception acceptée (par l'utilisateur, 2026-12-14) : option B ; tests relus par cette revue et jugés justes ; cause : plugin installé (0.30.0) antérieur à la garde de FEAT-109 ; écart à noter au bilan |
+| RD39. Contrat « Fin d'étape » du mode direct de portée projet, sans ADR | plugins/atelier/skills/{plan,write-tests,build,review}/SKILL.md, docs/work-items/FEAT-79-autopilot/decisions.md:272 | corrigé : option A, décidée par l'utilisateur ; ADR 0048 proposé (complément de l'ADR 0043), à accepter par `/atelier:adr 0048` avant la clôture |
+
+- Informations :
+  - La fusion b2f4e87 corrige hors périmètre un commentaire de `plugins/atelier/lib/review-points-validation.mjs:168` (ADR 0019 remplacé par 0036) ; résolutions de conflit sans perte.
+  - `write-tests/SKILL.md:107`, issu de la fusion, juxtapose « sans poser de question » et « Confie les corrections retenues » : maladroit, sans effet.
+  - `agent-settings step-runner` lancé au premier `run` en mode `step-runner` seulement, consigné dans `decisions.md` sans amendement.
+  - Version à monter (`npm run version:minor`) avant la fusion.
+  - Plugin installé dans l'environnement (0.30.0) en retard sur `main` (0.34.0).
+  - `site/agent/autopilot.md:105` ne cite que l'ADR 0046 ; l'ADR 0043 y aurait sa place.
+  - Tous les AC couverts (tests `[FEAT-79 AC-x]` verts ou revue) ; suite complète verte (2237 tests).
+- Bilan de la revue : un bloquant corrigé (RB2) ; une correction directe faite (RD37) ; deux décisions tranchées par l'utilisateur (RD38 exception, RD39 ADR 0048).
