@@ -10,7 +10,7 @@ created_at: 2026-12-13
 signed_by: Opack
 signed_at: 2026-12-13
 slice_tdd: yes
-tests_commit: 
+tests_commit: ed692e3
 slice: 2
 slice_base: 60fb8dbf7315fc64939c169b33f0fba2f91446c1
 ---
@@ -165,3 +165,4 @@ Dépôts jetables (helpers de `test/`, `helpers-companion.mjs` pour le compagnon
 - 2026-12-14 : tests rouverts (gel quitté : efde62a) : AC-5 : le test plante (ENOENT) en écrivant docs/work-items/brouillon.md sur une branche issue de main, où ce dossier n'existe pas ; ajouter mkdirSync avant l'écriture, sans toucher aux assertions
 - 2026-12-14 : tests regelés : 8d2bb22
 - 2026-12-14 : tests rouverts (gel quitté : 8d2bb22) : OD4 : le refus « introuvable » doit citer les refs distantes écartées par la règle du remote (ADR 0028) quand X n'existe que sur elles ; test ajouté (AC-3, AC-10)
+- 2026-12-14 : tests regelés : ed692e3
