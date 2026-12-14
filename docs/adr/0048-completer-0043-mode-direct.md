@@ -1,6 +1,6 @@
-# 0048. Une commande d’étape menée dans la session de l’enchaîneur se conduit comme à la main, sans jamais enchaîner
+# 0048. Une commande d'étape menée dans la session de l'enchaîneur se conduit comme à la main, sans jamais enchaîner
 
-- Date :
+- Date : 2026-12-14
 - Chantiers d'origine : FEAT-79
 <!-- Champs facultatifs, une ligne chacun, sous Chantiers d'origine :
 - Décision prise le : AAAA-MM-JJ (ADR de rattrapage seulement : date de la décision d'origine)
@@ -18,7 +18,7 @@ L'ADR 0043 connaît deux façons de mener une commande d'étape : à la main, ou
 Formule la règle voulue en « doit / ne doit jamais ». Ce que le code n'applique pas encore n'en est pas retiré et n'est
 pas écrit ici. -->
 - Invoquée par l'enchaîneur dans sa propre session, une commande d'étape doit se conduire comme lancée à la main (elle pose elle-même ses sollicitations, au niveau de supervision effectif, en entier : ADR 0046), sauf qu'elle ne doit jamais lancer l'étape suivante, même demandée explicitement par l'utilisateur, ni une commande qui exige son accord direct (amendement, signature, clôture, acceptation d'un ADR) : elle indique la commande et rend la main à l'enchaîneur.
-- Ce cas précise la dernière règle de l'ADR 0043 : l'étape suivante demandée est servie par l'enchaîneur, qui la demande à la CLI. Traiter un point de sa propre étape par une autre commande d'étape reste permis (ADR 0043) ; celle-ci rend la main à la commande qui l'a lancée.
+- Ce cas précise la dernière règle de l'ADR 0043 : l'étape suivante demandée est servie par l'enchaîneur, qui demande la suite à la CLI et ne lance que l'étape qu'elle désigne ; si la CLI s'arrête ou en désigne une autre que celle demandée, il s'arrête et l'indique. Traiter un point de sa propre étape par une autre commande d'étape reste permis (ADR 0043) ; celle-ci suit la même règle et rend la main à la commande qui l'a lancée.
 - Son étape finie, la commande rend la main et l'enchaîneur demande la suite à la CLI. Arrêtée, ou sur une pause ou une commande à accord direct demandées dans une réponse, elle rend la main et l'enchaîneur doit s'arrêter en indiquant la commande, sans rien relancer (ADR 0046).
 
 ## Alternatives rejetées

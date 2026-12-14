@@ -321,3 +321,9 @@ Une entrée écrite par l'IA sans accord de l'utilisateur, à tout niveau de sup
 - Écarté : B, une portée « chantier » (l'ADR 0043 resterait incomplet pour l'auteur d'une prochaine commande d'étape) ; ne rien faire.
 - Revient sur : « Pas d'ADR » de l'entrée du 2026-12-13 (mode direct).
 - Portée : projet, ADR 0048
+
+## 2026-12-14 : relecture de l'ADR 0048 avant acceptation
+- Contexte : deux passages de `spec-critic` en mode ADR.
+- Décidé (par l'utilisateur) : AB2, arrêt, pause ou commande à accord direct arrêtent l'enchaîneur (ADR 0046) ; AD7, une seule règle « comme à la main, sans jamais enchaîner », titre aligné ; AD8, rapport avec la dernière règle de l'ADR 0043 et son exception « traiter un point » ; AD9, conséquences propres à la règle (détection par la conversation, suite demandée passant par la CLI), contexte présenté comme hérité du mode direct ; AD10, l'enchaîneur ne lance que l'étape que la CLI désigne et s'arrête si elle en désigne une autre ; AD11, la commande lancée pour traiter un point suit la même règle.
+
+## 2026-12-14 : ADR 0048 acceptée par Claude
