@@ -70,6 +70,22 @@ describe('the ssh command of a clone', () => {
   })
 })
 
+describe('the ssh command of the git configuration, with GIT_SSH defined', () => {
+  it('ajoute le mode sans question à core.sshCommand, que git prend avant GIT_SSH [FEAT-111 AC-9]', () => {
+    const program = askpassRecorder()
+    const recorder = callRecorder()
+    const { project, place } = preparedProject()
+    const configDir = filledRegistry()
+    const before = registryText(configDir)
+    const env = { GIT_SSH: program.path, GIT_SSH_COMMAND: undefined, GIT_CONFIG_COUNT: '1', GIT_CONFIG_KEY_0: 'core.sshCommand', GIT_CONFIG_VALUE_0: recorder.command }
+    const run = clone(project, configDir, SSH_ADDRESS, place, env)
+    assert.match(recorder.calls(), /forge-client\.example/, `core.sshCommand n’a pas servi\n${run.output}`)
+    assert.match(recorder.calls(), /BatchMode=yes/)
+    assert.equal(program.calls(), '', 'GIT_SSH a servi à la place de core.sshCommand')
+    assertRefused(run, SSH_ADDRESS, place, configDir, before)
+  })
+})
+
 describe('cloning at a forbidden place that is not empty', () => {
   it('refuse l’emplacement comme interdit, sans inviter à le vider ni à y cloner [FEAT-111 AC-9]', () => {
     const companion = companionRepository(['FEAT-1'])
