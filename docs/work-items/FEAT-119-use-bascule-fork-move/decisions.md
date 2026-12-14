@@ -130,3 +130,17 @@ Une entrée écrite par l'IA sans accord de l'utilisateur, à tout niveau de sup
 
 ## 2026-12-14 (Claude) : informations de l'overfit-checker de la tranche 2, non traitées
 - Pas d'avertissement de divergence dès la bascule vers une `b` sans X (la relance sur `b` propose la fusion) ; pas de `git worktree prune` proposé pour un worktree disparu (AC-8) ; pas de test de la troncature d'AC-5 au-delà de 5 fichiers ; ordre d'un import de `lib/cli/pointer-use.mjs`.
+
+## 2026-12-14 : RD7, refus « absent » quand HEAD contient déjà la version officielle (revue 1 tranche 2)
+- Contexte : branche officielle courante, version officielle lue sur `r/b`, dossier de X supprimé sur le disque sans commit : le refus proposait de fusionner `r/b` dans `b`, sans effet.
+- Retenu : option A ; la CLI calcule `headHasVersion` (HEAD contient le commit de la version officielle), seulement quand la branche officielle est la courante et que sa ref est distante ; la fonction pure rend alors le refus « absent ».
+- Écarté : corriger seulement le commentaire (refus trompeur gardé) ; prendre la version commitée de HEAD comme version courante (change sa définition).
+
+## 2026-12-14 : RD8 et OD6, une commande git par ref écartée (revue 1 tranche 2)
+- Contexte : le refus des refs écartées réécrivait la règle du remote en prose avec `origin` en dur, sans commande concrète.
+- Retenu : pour chaque ref écartée `r/b`, `git branch --track b r/b`, ou `git branch --set-upstream-to=r/b b` si `b` existe en local (OD6, option a) ; choix ref par ref ; commandes jointes par « ou » (OD7). La CLI lit `local` ; la fonction pure choisit la commande (ADR 0026).
+- Écarté (OD6) : garder `--track` avec une mention de `--set-upstream-to` (message plus long, choix laissé à l'utilisateur) ; ne rien faire (impasse sur un fork).
+
+## 2026-12-14 (Claude) : `splitRemoteRef`, décomposition d'une ref distante au plus long remote connu
+- Retenu : `splitRemoteRef(ref, remotes)` (`lib/pointer-official.mjs`) coupe au plus long remote connu suivi de `/`, sinon au premier segment ; testée unitairement (OD8). `discarded` garde sa forme ; `discardedTracks` s'y ajoute.
+- Écarté : couper au premier `/` (faux pour un remote `team/fork`) ; changer la forme de `discarded`.
