@@ -5,7 +5,7 @@ title: Titres de session configurables
 status: signed
 tdd: yes
 supervision: full
-branch: feat/FEAT-107-titres-de-session
+branch: claude/busy-maxwell-yloqep
 rel_depends_on: FEAT-108
 created_at: 2026-12-09
 signed_by: Opack
