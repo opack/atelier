@@ -10,7 +10,7 @@ created_at: 2026-12-13
 signed_by: Opack
 signed_at: 2026-12-13
 slice_tdd: yes
-tests_commit: 
+tests_commit: 4495078
 slice: 2
 slice_base: 60fb8dbf7315fc64939c169b33f0fba2f91446c1
 ---
@@ -167,3 +167,4 @@ Dépôts jetables (helpers de `test/`, `helpers-companion.mjs` pour le compagnon
 - 2026-12-14 : tests rouverts (gel quitté : 8d2bb22) : OD4 : le refus « introuvable » doit citer les refs distantes écartées par la règle du remote (ADR 0028) quand X n'existe que sur elles ; test ajouté (AC-3, AC-10)
 - 2026-12-14 : tests regelés : ed692e3
 - 2026-12-14 : tests rouverts (gel quitté : ed692e3) (Claude) : RD7 et RD8 (revue 1 tranche 2) : tests ajoutés, refus « absent » quand le dossier de X est supprimé sans commit sur sa branche officielle à jour, et remède `git branch --track` dans le refus des refs écartées
+- 2026-12-14 : tests regelés : 4495078
