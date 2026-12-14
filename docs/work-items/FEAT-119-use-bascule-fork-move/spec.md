@@ -10,7 +10,7 @@ created_at: 2026-12-13
 signed_by: Opack
 signed_at: 2026-12-13
 slice_tdd: yes
-tests_commit: f018f64
+tests_commit: 
 slice: 1
 ---
 
@@ -157,3 +157,4 @@ Dépôts jetables (helpers de `test/`, `helpers-companion.mjs` pour le compagnon
 ## Amendements
 <!-- Après signature : une entrée datée par modification de la spec (date, quoi, pourquoi). -->
 - 2026-12-13 : version non commitée de la branche courante (définition, AC-31), AC-11 limité à une branche officielle introuvable, `--here` sur la branche officielle et sur une divergence (AC-16, AC-18), branche officielle portée seulement par `r/b` (AC-32), `move` vers une cible extraite ailleurs (AC-23), pointe de `b` et `move X t` sur introuvable en compagnon (§2, AC-28) ; manques relevés par la conception (plan), qui laissaient ces cas indéfinis, dont un `/atelier:new` relancé que AC-10 aurait refusé.
+- 2026-12-14 : tests rouverts (gel quitté : f018f64) (Claude) : revue 1 tranche 1 : RB1 (remote suivi par la branche, ADR 0028) et RD1 (chantier seulement sur origin/<branche courante>) : tests ajoutés
