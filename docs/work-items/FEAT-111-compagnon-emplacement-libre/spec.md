@@ -11,7 +11,7 @@ signed_by: Opack
 signed_at: 2026-12-10
 rel_parent: EPIC-14
 slice_tdd: yes
-tests_commit: 
+tests_commit: 70f4311
 slice: 6
 slice_base: 425ed1562d057939be726c5c3896ded7ab52305c
 ---
@@ -154,3 +154,4 @@ Questions si manquant : qui peut lire / écrire quoi, et où l'autorisation est-
 - 2026-12-14 : tests rouverts (gel quitté : 1a6db3c) : OD27, OD28, OD31 du contrôle de surapprentissage de la tranche 6 (choix de Didier) : adresse relative lue depuis le dossier de lancement, refus d'un emplacement interdit avant « non vide » (clone et create), BatchMode ajouté à un GIT_SSH_COMMAND défini
 - 2026-12-14 : tests regelés : 95875c4
 - 2026-12-14 : tests rouverts (gel quitté : 95875c4) (Claude) : OD34 de la relance du contrôle de surapprentissage de la tranche 6 : avec GIT_SSH défini, une core.sshCommand configurée sert sans BatchMode (test ajouté)
+- 2026-12-14 : tests regelés : 70f4311
