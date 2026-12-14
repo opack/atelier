@@ -312,3 +312,28 @@ describe('the folders of the skeleton of a new companion', () => {
     }
   })
 })
+
+describe('refusing a forbidden place that is not empty', () => {
+  it('refuse un emplacement interdit qui n’est pas vide comme interdit, sans inviter à le vider [FEAT-111 AC-12]', () => {
+    const { project } = preparedProject()
+    mkdirSync(join(project, 'docs'))
+    writeFileSync(join(project, 'docs', 'guide.md'), 'guide\n')
+    git(project, 'add', '--', 'docs/guide.md')
+    git(project, 'commit', '-q', '-m', 'docs: guide')
+    const worktree = worktreeOf(project)
+    const inWorktree = join(worktree, '.atelier', 'companion')
+    mkdirSync(inWorktree, { recursive: true })
+    writeFileSync(join(inWorktree, 'notes.txt'), 'à garder\n')
+    const cases = { '.atelier lui-même': join(project, '.atelier'), 'dossier suivi': join(project, 'docs'), 'arbre d’un worktree lié': inWorktree }
+    for (const [label, place] of Object.entries(cases)) {
+      const content = readdirSync(place)
+      const run = create(project, place)
+      assert.notEqual(run.status, 0, `${label} : ${run.output}`)
+      assert.notEqual(run.stderr.trim(), '', label)
+      assert.doesNotMatch(run.stderr, /^\s+at /m, label)
+      assert.doesNotMatch(run.stderr, /vide/, label)
+      assert.doesNotMatch(run.stderr, WRITTEN_THEN_FAILED, label)
+      assert.deepEqual(readdirSync(place), content, label)
+    }
+  })
+})

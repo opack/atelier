@@ -10,6 +10,7 @@ import {
   atelierWithEnv, clientRepository, companionRepository, configDirectory, excludeInProject, readRegistry, register, registryText, worktreeOf,
   writeRegistry,
 } from './helpers-companion.mjs'
+import { askpassRecorder, assertManualClone, assertRefused, callRecorder, clone, filledRegistry, preparedProject } from './helpers-clone.mjs'
 import * as companionCreate from '../lib/cli/companion-create.mjs'
 import * as companionPlace from '../lib/companion-place.mjs'
 
@@ -23,32 +24,6 @@ const KEY = 'github.com/client/app'
 const USER = 'jdupont-x7'
 const SECRET = 's3cr3t-Q9'
 const LEAK = new RegExp(`${USER}|${SECRET}`)
-
-// `text` as a regular expression that matches it literally.
-function literal(text) {
-  return new RegExp(text.replace(/[.*+?^${}()|[\]\\]/g, '\\$&'))
-}
-
-// A client project whose `.atelier/companion` is prepared: the folder exists, empty, and git ignores it.
-function preparedProject() {
-  const project = clientRepository({ origin: 'https://github.com/client/app.git' })
-  excludeInProject(project, '.atelier/')
-  const place = join(project, '.atelier', 'companion')
-  mkdirSync(place, { recursive: true })
-  return { project, place }
-}
-
-// A registry that already names another project's companion, so that any change to it shows.
-function filledRegistry() {
-  const configDir = configDirectory()
-  writeRegistry(configDir, { 'github.com/client/other': join(temporaryDirectory('atelier-other-'), 'other-atelier') })
-  return configDir
-}
-
-// `atelier companion clone <address> <place>` run in `directory`, with the registry under `configDir`; `env` is added.
-function clone(directory, configDir, address, place, env = {}) {
-  return atelierWithEnv(directory, { CLAUDE_CONFIG_DIR: configDir, ...env }, 'companion', 'clone', address, place)
-}
 
 // The same command run by the binary, so that a server of this process can answer git; its standard input stays
 // open (a prompt would wait on it), and the run is stopped after `limit` milliseconds.
@@ -91,25 +66,6 @@ async function closedPort() {
   return port
 }
 
-// A program that records its arguments and fails, as a command line (git runs it through a shell): a stand-in for ssh.
-function callRecorder() {
-  const directory = temporaryDirectory('atelier-recorder-')
-  const script = join(directory, 'record.mjs').replaceAll('\\', '/')
-  const log = join(directory, 'calls.log').replaceAll('\\', '/')
-  writeFileSync(script, "import { appendFileSync } from 'node:fs'\nappendFileSync(process.argv[2], process.argv.slice(3).join(' ') + '\\n')\nprocess.exit(1)\n")
-  return { command: `"${process.execPath.replaceAll('\\', '/')}" "${script}" "${log}"`, calls: () => (existsSync(log) ? readFileSync(log, 'utf8') : '') }
-}
-
-// An askpass program, as git runs it (an executable path, no shell): it records that it was called and answers nothing.
-function askpassRecorder() {
-  const directory = temporaryDirectory('atelier-askpass-')
-  const script = join(directory, 'askpass.sh')
-  const log = join(directory, 'calls.log')
-  writeFileSync(script, `#!/bin/sh\necho "$*" >> "${log.replaceAll('\\', '/')}"\nexit 1\n`)
-  chmodSync(script, 0o755)
-  return { path: script, calls: () => (existsSync(log) ? readFileSync(log, 'utf8') : '') }
-}
-
 // A credential helper, as git runs it (through a shell): it records the GIT_TERMINAL_PROMPT it sees and gives nothing.
 function credentialHelperRecorder() {
   const directory = temporaryDirectory('atelier-credential-')
@@ -145,20 +101,6 @@ async function silentServer() {
     server.close()
   }
   return { port: server.address().port, close }
-}
-
-// Checks that `message` gives, on one line, the `git clone` to run by hand: `address` (credentials masked) and `place`.
-function assertManualClone(message, address, place, label = '') {
-  assertLine(message, [/git clone /, literal(address), literal(place)], `${label} commande manuelle`)
-}
-
-// Checks a refused clone: a non-zero exit, a message that gives the `git clone` of `address` to run by hand, the place
-// left empty and the registry as it was.
-function assertRefused(run, address, place, configDir, registryBefore, label = '') {
-  assert.notEqual(run.status, 0, `${label} ${run.output}`)
-  assertManualClone(run.stderr, address, place, label)
-  assert.deepEqual(readdirSync(place), [], label)
-  assert.equal(registryText(configDir), registryBefore, label)
 }
 
 describe('cloning an existing companion', () => {
