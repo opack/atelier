@@ -68,6 +68,17 @@ describe('the ssh command of a clone', () => {
     assert.doesNotMatch(program.calls(), /BatchMode=yes/)
     assertRefused(run, SSH_ADDRESS, place, configDir, before)
   })
+
+  it('borne la connexion ssh du clonage : ssh abandonne une connexion muette [FEAT-111 AC-9]', () => {
+    const recorder = callRecorder()
+    const { project, place } = preparedProject()
+    const configDir = filledRegistry()
+    const before = registryText(configDir)
+    const run = clone(project, configDir, SSH_ADDRESS, place, { GIT_SSH_COMMAND: recorder.command, GIT_SSH: undefined })
+    assert.match(recorder.calls(), /ConnectTimeout=30/, `borne absente\n${run.output}`)
+    assert.match(recorder.calls(), /ServerAliveInterval=15/)
+    assertRefused(run, SSH_ADDRESS, place, configDir, before)
+  })
 })
 
 describe('the ssh command of the git configuration, with GIT_SSH defined', () => {

@@ -12,7 +12,7 @@ import {
 } from './helpers-companion.mjs'
 import { askpassRecorder, assertManualClone, assertRefused, callRecorder, clone, filledRegistry, preparedProject } from './helpers-clone.mjs'
 import * as companionCreate from '../lib/cli/companion-create.mjs'
-import * as companionPlace from '../lib/companion-place.mjs'
+import * as remote from '../lib/remote.mjs'
 
 // Cloning an existing companion (FEAT-111): `atelier companion clone <address> <place>` clones it at a prepared place,
 // without ever asking for anything and within 60 s; a failure leaves the place empty, the registry untouched and a
@@ -236,30 +236,30 @@ describe('the credentials of a clone address', () => {
 
   it('masque l’utilisateur et le secret, ou le seul jeton, d’une adresse, et laisse les autres adresses telles quelles [FEAT-111 AC-9]', () => {
     for (const address of [`https://${USER}:${SECRET}@forge.example/equipe/app-atelier.git`, `https://${SECRET}@github.com/client/app-atelier.git`]) {
-      const masked = companionPlace.maskedAddress(address)
+      const masked = remote.maskedAddress(address)
       assert.doesNotMatch(masked, LEAK, address)
       assert.ok(masked.startsWith('https://'), masked)
       assert.ok(masked.endsWith(address.slice(address.indexOf('@') + 1)), masked)
     }
-    assert.equal(companionPlace.maskedAddress('https://github.com/client/app-atelier.git'), 'https://github.com/client/app-atelier.git')
-    assert.equal(companionPlace.maskedAddress('git@github.com:client/app-atelier.git'), 'git@github.com:client/app-atelier.git')
-    assert.equal(companionPlace.maskedAddress('/srv/git/app-atelier.git'), '/srv/git/app-atelier.git')
+    assert.equal(remote.maskedAddress('https://github.com/client/app-atelier.git'), 'https://github.com/client/app-atelier.git')
+    assert.equal(remote.maskedAddress('git@github.com:client/app-atelier.git'), 'git@github.com:client/app-atelier.git')
+    assert.equal(remote.maskedAddress('/srv/git/app-atelier.git'), '/srv/git/app-atelier.git')
   })
 
   it('masque tout le secret quand il contient un @ brut, jusqu’au dernier @ avant l’hôte, sans toucher un @ du chemin [FEAT-111 AC-9]', () => {
     const rest = 'forge.example/equipe/app-atelier.git'
     for (const address of [`https://${USER}:p@${SECRET}@${rest}`, `https://p@${SECRET}@${rest}`]) {
-      const masked = companionPlace.maskedAddress(address)
+      const masked = remote.maskedAddress(address)
       assert.doesNotMatch(masked, LEAK, masked)
       assert.ok(masked.startsWith('https://') && masked.endsWith(`@${rest}`), masked)
     }
     const reason = `fatal: unable to access 'https://${USER}:p@${SECRET}@${rest}/': The requested URL returned error: 403`
-    const maskedReason = companionPlace.maskedAddress(reason)
+    const maskedReason = remote.maskedAddress(reason)
     assert.doesNotMatch(maskedReason, LEAK, maskedReason)
     assert.ok(maskedReason.startsWith('fatal: unable to access \'https://') && maskedReason.endsWith(`@${rest}/': The requested URL returned error: 403`), maskedReason)
     const inPath = 'forge.example/equipe/app@atelier.git'
-    assert.equal(companionPlace.maskedAddress(`https://${inPath}`), `https://${inPath}`)
-    const maskedInPath = companionPlace.maskedAddress(`https://${USER}:${SECRET}@${inPath}`)
+    assert.equal(remote.maskedAddress(`https://${inPath}`), `https://${inPath}`)
+    const maskedInPath = remote.maskedAddress(`https://${USER}:${SECRET}@${inPath}`)
     assert.doesNotMatch(maskedInPath, LEAK, maskedInPath)
     assert.ok(maskedInPath.startsWith('https://') && maskedInPath.endsWith(`@${inPath}`), maskedInPath)
   })

@@ -4,6 +4,7 @@ import { defaultBranchCandidates, remoteChoice } from '../lib/remote.mjs'
 import { remoteRefusalMessage } from '../lib/remote.mjs'
 import { pushPlan } from '../lib/remote.mjs'
 import { defaultBranchAmong } from '../lib/remote.mjs'
+import { remoteEnvironment } from '../lib/remote.mjs'
 
 // The rule of the remote (ADR 0028): one pure function chooses the remote of a branch, another the
 // refs that may designate the default branch on it. The commands that apply it: remote-git.test.mjs.
@@ -141,5 +142,73 @@ describe('default branch among the refs already read', () => {
     assert.equal(defaultBranchAmong(local, { refs: refsOf('refs/heads/master', 'refs/heads/main'), symrefs: new Map() }), 'main')
     assert.equal(defaultBranchAmong(local, { refs: refsOf('refs/heads/master'), symrefs: new Map() }), 'master')
     assert.equal(defaultBranchAmong([], { refs: refsOf('refs/heads/main', 'refs/remotes/origin/main'), symrefs: new Map() }), null)
+  })
+})
+
+// The environment of a git command that reaches a remote without ever prompting (FEAT-111, OD30, OD31, OD33, OD34):
+// git picks its ssh command in the order GIT_SSH_COMMAND, core.sshCommand, GIT_SSH; the clone is also bounded.
+describe('environment of a git command that reaches a remote without prompting', () => {
+  const NO_PROMPT = { GIT_TERMINAL_PROMPT: '0', GCM_INTERACTIVE: 'never', GIT_ASKPASS: '', SSH_ASKPASS: '' }
+
+  it('coupe toute invite, et donne à ssh le mode sans question quand rien n’est réglé [FEAT-111 AC-9]', () => {
+    const env = remoteEnvironment({ env: {}, configuredSshCommand: null })
+    for (const [name, value] of Object.entries(NO_PROMPT)) assert.equal(env[name], value, name)
+    assert.equal(env.GIT_SSH_COMMAND, 'ssh -o BatchMode=yes')
+  })
+
+  it('ajoute le mode sans question à la GIT_SSH_COMMAND de l’utilisateur, qui passe avant core.sshCommand et GIT_SSH [FEAT-111 AC-9]', () => {
+    const env = remoteEnvironment({ env: { GIT_SSH_COMMAND: 'ssh -i ~/.ssh/cle', GIT_SSH: '/usr/bin/plink' }, configuredSshCommand: 'ssh -i ~/.ssh/autre' })
+    assert.equal(env.GIT_SSH_COMMAND, 'ssh -i ~/.ssh/cle -o BatchMode=yes')
+  })
+
+  it('ajoute le mode sans question à core.sshCommand, qui passe avant GIT_SSH [FEAT-111 AC-9]', () => {
+    const env = remoteEnvironment({ env: { GIT_SSH: '/usr/bin/plink' }, configuredSshCommand: 'ssh -i ~/.ssh/cle' })
+    assert.equal(env.GIT_SSH_COMMAND, 'ssh -i ~/.ssh/cle -o BatchMode=yes')
+  })
+
+  it('laisse intact un programme GIT_SSH seul [FEAT-111 AC-9]', () => {
+    const env = remoteEnvironment({ env: { GIT_SSH: '/usr/bin/plink' }, configuredSshCommand: null })
+    assert.equal('GIT_SSH_COMMAND' in env, false)
+    assert.equal('GIT_SSH' in env, false)
+  })
+
+  it('borné (clonage) : ssh abandonne une connexion muette et git un transfert bloqué [FEAT-111 AC-9]', () => {
+    const env = remoteEnvironment({ env: {}, configuredSshCommand: null, bounded: true })
+    assert.equal(env.GIT_SSH_COMMAND, 'ssh -o BatchMode=yes -o ConnectTimeout=30 -o ServerAliveInterval=15')
+    assert.equal(env.GIT_HTTP_LOW_SPEED_LIMIT, '1000')
+    assert.equal(env.GIT_HTTP_LOW_SPEED_TIME, '60')
+    const user = remoteEnvironment({ env: { GIT_SSH_COMMAND: 'ssh -i cle' }, configuredSshCommand: null, bounded: true })
+    assert.equal(user.GIT_SSH_COMMAND, 'ssh -i cle -o BatchMode=yes -o ConnectTimeout=30 -o ServerAliveInterval=15')
+  })
+
+  it('borné : les réglages de lenteur de l’utilisateur restent les siens [FEAT-111 AC-9]', () => {
+    const env = remoteEnvironment({ env: { GIT_HTTP_LOW_SPEED_LIMIT: '10', GIT_HTTP_LOW_SPEED_TIME: '600' }, configuredSshCommand: null, bounded: true })
+    assert.equal('GIT_HTTP_LOW_SPEED_LIMIT' in env, false)
+    assert.equal('GIT_HTTP_LOW_SPEED_TIME' in env, false)
+  })
+
+  it('non borné (push du compagnon) : mode sans question seul, sans borne de temps [FEAT-111 AC-9]', () => {
+    const env = remoteEnvironment({ env: { GIT_SSH_COMMAND: 'ssh -i cle' }, configuredSshCommand: null })
+    assert.equal(env.GIT_SSH_COMMAND, 'ssh -i cle -o BatchMode=yes')
+    assert.doesNotMatch(env.GIT_SSH_COMMAND, /ConnectTimeout|ServerAliveInterval/)
+    assert.equal('GIT_HTTP_LOW_SPEED_LIMIT' in env, false)
+    assert.equal('GIT_HTTP_LOW_SPEED_TIME' in env, false)
+  })
+  it('borné : un seul réglage de lenteur de l’utilisateur garde le sien, l’autre reçoit sa borne [FEAT-111 AC-9]', () => {
+    const onlyTime = remoteEnvironment({ env: { GIT_HTTP_LOW_SPEED_TIME: '600' }, configuredSshCommand: null, bounded: true })
+    assert.equal(onlyTime.GIT_HTTP_LOW_SPEED_LIMIT, '1000')
+    assert.equal('GIT_HTTP_LOW_SPEED_TIME' in onlyTime, false)
+    const onlyLimit = remoteEnvironment({ env: { GIT_HTTP_LOW_SPEED_LIMIT: '10' }, configuredSshCommand: null, bounded: true })
+    assert.equal('GIT_HTTP_LOW_SPEED_LIMIT' in onlyLimit, false)
+    assert.equal(onlyLimit.GIT_HTTP_LOW_SPEED_TIME, '60')
+  })
+
+  it('borné : core.sshCommand reçoit aussi les bornes de ssh, un programme GIT_SSH seul reste intact mais le transfert reste borné [FEAT-111 AC-9]', () => {
+    const configured = remoteEnvironment({ env: { GIT_SSH: '/usr/bin/plink' }, configuredSshCommand: 'ssh -i cle', bounded: true })
+    assert.equal(configured.GIT_SSH_COMMAND, 'ssh -i cle -o BatchMode=yes -o ConnectTimeout=30 -o ServerAliveInterval=15')
+    const program = remoteEnvironment({ env: { GIT_SSH: '/usr/bin/plink' }, configuredSshCommand: null, bounded: true })
+    assert.equal('GIT_SSH_COMMAND' in program, false)
+    assert.equal(program.GIT_HTTP_LOW_SPEED_LIMIT, '1000')
+    assert.equal(program.GIT_HTTP_LOW_SPEED_TIME, '60')
   })
 })
