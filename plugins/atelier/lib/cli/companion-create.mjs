@@ -1,4 +1,4 @@
-// `atelier companion create <place>` (FEAT-111): writes the whole skeleton of a new companion in `place`: git
+// `atelier companion create <place>` and `clone <address> <place>` (FEAT-111): writes the whole skeleton of a new companion in `place`: git
 // repository, configuration read on the standard input, folders of the work items and the ADRs with a `.gitkeep`,
 // initial commit by explicit paths. A failure leaves the folder empty. Never resolves the active companion.
 
@@ -7,11 +7,15 @@ import { existsSync, mkdirSync, readdirSync, readFileSync, rmSync, statSync, wri
 import { dirname, join, relative, resolve } from 'node:path'
 import { DEFAULT_CONFIG } from '../common.mjs'
 import { configFile, skeletonFolders } from '../companion.mjs'
+import { maskedAddress } from '../companion-place.mjs'
+import { remoteEnv, runGit } from './common.mjs'
 import { placementOf } from './companion-place.mjs'
 import { projectOfCommand } from './companion-prepare.mjs'
 import { canonicalPath } from './companion-roots.mjs'
 
 const USAGE = 'Usage : atelier companion create <emplacement>  (configuration JSON sur l’entrée standard)'
+export const CLONE_LIMIT_MS = 60000
+const CLONE_USAGE = 'Usage : atelier companion clone <adresse> <emplacement>'
 const INITIAL_SUBJECT = 'chore(atelier): install atelier'
 
 function fail(message) {
@@ -19,7 +23,7 @@ function fail(message) {
   process.exit(1)
 }
 
-function runGit(directory, gitArguments) {
+function gitOrThrow(directory, gitArguments) {
   const run = spawnSync('git', gitArguments, { cwd: directory, encoding: 'utf8', stdio: ['ignore', 'pipe', 'pipe'] })
   if (run.status !== 0) throw new Error(`git ${gitArguments[0]} : ${(run.stderr || run.stdout || run.error?.message || '').trim()}`)
 }
@@ -68,12 +72,12 @@ export function commandCreate(rest) {
   if (problem) fail(`${problem} Rien n’a été écrit.`)
   const existed = existsSync(place)
   if (existed && !statSync(place).isDirectory()) fail(`${place} n’est pas un dossier ; rien n’a été écrit.`)
-  if (existed && readdirSync(place).length > 0) fail(`Le dossier ${place} n’est pas vide : la création d’un compagnon exige un dossier vide ; rien n’a été écrit.`)
   refuseForbiddenPlace(place)
+  if (existed && readdirSync(place).length > 0) fail(`Le dossier ${place} n’est pas vide : la création d’un compagnon exige un dossier vide ; rien n’a été écrit.`)
   try {
     mkdirSync(place, { recursive: true })
     const files = [configFile(place), ...folders.map((folder) => join(place, ...folder.split('/'), '.gitkeep'))]
-    runGit(place, ['init', '-q'])
+    gitOrThrow(place, ['init', '-q'])
     mkdirSync(dirname(configFile(place)), { recursive: true })
     writeFileSync(configFile(place), text)
     for (const file of files.slice(1)) {
@@ -81,8 +85,8 @@ export function commandCreate(rest) {
       writeFileSync(file, '')
     }
     const paths = files.map((file) => relative(place, file).split(/[\\/]/).join('/'))
-    runGit(place, ['add', '--', ...paths])
-    runGit(place, ['commit', '-q', '-m', INITIAL_SUBJECT, '--only', '--', ...paths])
+    gitOrThrow(place, ['add', '--', ...paths])
+    gitOrThrow(place, ['commit', '-q', '-m', INITIAL_SUBJECT, '--only', '--', ...paths])
   } catch (error) {
     let left
     try {
@@ -94,4 +98,65 @@ export function commandCreate(rest) {
     fail(`Création du compagnon impossible dans ${place} : ${error.message}. ${left}`)
   }
   console.log(`Compagnon créé : ${place}`)
+}
+
+// ---------- Cloning an existing companion ----------
+
+function quoted(text) {
+  return /\s/.test(text) ? `"${text}"` : text
+}
+
+// Message of a failed clone: the reason, the state of the place and the `git clone` to run by hand, on one line; the
+// credentials of the address never appear.
+function cloneFailure(address, place, reason, left) {
+  const manual = `git clone ${quoted(maskedAddress(address))} ${quoted(place)}`
+  return `Clonage du compagnon impossible : ${maskedAddress(reason)}${left ? ` ${left}` : ''} À faire à la main (avec tes identifiants si l’adresse en demande) : ${manual}`
+}
+
+// Empties `place`, checked empty (or absent) before the clone; returns the sentence that tells what is left.
+function emptyClone(place) {
+  try {
+    if (existsSync(place)) emptyOut(place)
+    return 'Le dossier a été laissé vide.'
+  } catch (cleanup) {
+    return `Le nettoyage a échoué (${cleanup.message}) : des fichiers peuvent rester dans ${place}, à supprimer à la main.`
+  }
+}
+
+// Clones `address` into `place` (verified empty or absent by the caller) with no prompt and within `limitMs`; the
+// clone must hold `.claude/atelier.json`. Returns null on success, else the message of the failure, the place emptied.
+export function cloneCompanion(address, place, { limitMs = CLONE_LIMIT_MS } = {}) {
+  const env = remoteEnv(process.cwd(), { bounded: true })
+  try {
+    mkdirSync(place, { recursive: true })
+  } catch (error) {
+    return cloneFailure(address, place, `${place} ne peut pas être créé (${error.message}).`, '')
+  }
+  const result = runGit(process.cwd(), ['clone', '-q', '--', address, place], { env, timeout: limitMs })
+  if (result.status === 0) {
+    if (existsSync(configFile(place))) return null
+    const left = emptyClone(place)
+    return cloneFailure(address, place, `le dépôt cloné n’a pas de ${relative(place, configFile(place)).split(/[\\/]/).join('/')} : ce n’est pas un compagnon atelier.`, left)
+  }
+  let reason
+  if (result.error?.code === 'ETIMEDOUT') reason = `délai de ${limitMs / 1000} s dépassé.`
+  else if (result.error?.code === 'ENOENT') reason = 'git est introuvable.'
+  else if (result.error) reason = result.error.message
+  else reason = (result.stderr || result.stdout || 'git a échoué').trim()
+  return cloneFailure(address, place, reason.endsWith('.') ? reason : `${reason}.`, emptyClone(place))
+}
+
+export function commandClone(rest) {
+  if (rest.length !== 2) fail(CLONE_USAGE)
+  const [address] = rest
+  const place = resolve(process.cwd(), rest[1])
+  const existed = existsSync(place)
+  if (existed && !statSync(place).isDirectory()) fail(`${place} n’est pas un dossier ; rien n’a été écrit.`)
+  refuseForbiddenPlace(place)
+  if (existed && readdirSync(place).length > 0) {
+    fail(cloneFailure(address, place, `le dossier ${place} n’est pas vide : le clonage exige un dossier vide ; rien n’a été écrit.`, ''))
+  }
+  const message = cloneCompanion(address, place, { limitMs: CLONE_LIMIT_MS })
+  if (message !== null) fail(message)
+  console.log(`Compagnon cloné : ${place}. Enregistre-le avec \`atelier companion register ${quoted(place)}\`.`)
 }

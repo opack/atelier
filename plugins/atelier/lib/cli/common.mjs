@@ -63,6 +63,36 @@ export function loadConfig(projectRoot) {
 
 // ---------- Git output and plugin root ----------
 
+// Everything that could make git wait for an answer is switched off.
+export const NO_PROMPT_ENV = { GIT_TERMINAL_PROMPT: '0', GCM_INTERACTIVE: 'never', GIT_ASKPASS: '', SSH_ASKPASS: '' }
+
+// Environment of a git command that reaches a remote without ever prompting. Git picks its ssh command in the order
+// GIT_SSH_COMMAND, core.sshCommand, GIT_SSH: the first of the first two that is set gets BatchMode added; else a GIT_SSH
+// program is left intact; else plain ssh gets it. With `bounded`, git and ssh also give up on a stalled transfer by
+// themselves (unless the user set it).
+// core.sshCommand is read from the configuration of `directory` (local one included), which a manual `git clone` would
+// not do for the project's configuration: intended (same forge, same key).
+export function remoteEnv(directory, { bounded = false } = {}) {
+  const env = { ...NO_PROMPT_ENV }
+  const ssh = ['-o', 'BatchMode=yes', ...(bounded ? ['-o', 'ConnectTimeout=30', '-o', 'ServerAliveInterval=15'] : [])].join(' ')
+  if (process.env.GIT_SSH_COMMAND) env.GIT_SSH_COMMAND = `${process.env.GIT_SSH_COMMAND} ${ssh}`
+  else {
+    const configured = gitOutput(directory, ['config', '--get', 'core.sshCommand'])
+    if (configured) env.GIT_SSH_COMMAND = `${configured} ${ssh}`
+    else if (!process.env.GIT_SSH) env.GIT_SSH_COMMAND = `ssh ${ssh}`
+  }
+  if (bounded) {
+    if (!process.env.GIT_HTTP_LOW_SPEED_LIMIT) env.GIT_HTTP_LOW_SPEED_LIMIT = '1000'
+    if (!process.env.GIT_HTTP_LOW_SPEED_TIME) env.GIT_HTTP_LOW_SPEED_TIME = '60'
+  }
+  return env
+}
+
+// Runs git without a prompt; stdin ignored.
+export function runGit(directory, gitArguments, { env = {}, timeout } = {}) {
+  return spawnSync('git', gitArguments, { cwd: directory, encoding: 'utf8', stdio: ['ignore', 'pipe', 'pipe'], env: { ...process.env, ...env }, timeout, killSignal: 'SIGKILL' })
+}
+
 export function gitOutput(projectRoot, gitArguments) {
   try {
     return execFileSync('git', gitArguments, {
