@@ -86,3 +86,26 @@ Informations : remarques du relecteur sans rien à trancher, sans identifiant ; 
   - `trackAction` exporté mais utilisé seulement dans `pointer.mjs`.
   - Contrôle de surapprentissage des corrections : OD6 (décision de l'utilisateur, option a), OD7 et OD8 (corrections directes) traités dans bf526ab.
 - Bilan de la revue : trois décisions, toutes corrigées ; RD4 réglé.
+
+## Revue 2 : tranche 2 : 2026-12-14
+- Commit revu : 6f0c970
+- Base : 60fb8db (slice_base), diff des corrections fea623d..6f0c970
+- Corrections depuis la revue 1 : 8553cc6 (decisions.md), 4495078 et 864c35e (tests), bf526ab (code), d1a7e46 (decisions.md)
+
+### Bloquant
+| Point | Fichier | Traitement |
+|---|---|---|
+| Aucun | | |
+
+### À discuter
+| Point | Fichier | Traitement |
+|---|---|---|
+| Aucun | | |
+
+- Informations :
+  - Déplacements de tests vérifiés à l'identique (pointer-use-remote, pointer-use-behind).
+  - Utilitaires de test recopiés dans pointer-use-behind et pointer-use-remote : couvert par RD5 (tranche 3).
+  - `splitRemoteRef` (plus long remote) et `groupVersions` (remote de la branche) découpent une ref distante selon deux règles, qui ne divergent que pour des remotes imbriqués.
+  - Ref d'un remote supprimé : `git branch --track b gone/b` échoue chez git avec une erreur claire (cas marginal).
+  - Le refus « absent » atteint par un dossier supprimé sans commit ne cite pas `git restore`.
+- Bilan de la revue : les trois corrections de la revue 1 sont faites, sans régression.
