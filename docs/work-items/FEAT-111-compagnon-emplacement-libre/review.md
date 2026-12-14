@@ -274,3 +274,26 @@ Informations : remarques du relecteur sans rien à trancher, sans identifiant ; 
   - L'ADR 0039 est à accepter par `/atelier:adr` avant la clôture.
   - Commits hors convention : 546be28, ea28d52, 76e429c, d8d6b71, couverts par l'exception RD2.
 - Bilan de la revue : aucun bloquant ; RD12 réglé ; RD19 à RD21 soumis à Didier.
+
+## Revue 2 : tranche 6 : 2026-12-14
+- Commit revu : 098689a
+- Base : 425ed15 (slice_base), diff relu : 9b3db18..098689a
+- Corrections depuis la revue 1 : 0f5e15a, 2d47240, f3e17f8, 098689a
+
+### Bloquant
+| Point | Fichier | Traitement |
+|---|---|---|
+| Aucun | | |
+
+### À discuter
+| Point | Fichier | Traitement |
+|---|---|---|
+| Aucun | | |
+
+- Informations :
+  - RD19 et RD20 corrigés, comportement de `remoteEnv` inchangé cas par cas ; OD30 et OD33 couverts de bout en bout ; RD21 au plan de la tranche 7.
+  - `test/remote.test.mjs:196-197` : ligne vide manquante entre deux `it` ; les tests de `maskedAddress` restent dans `companion-clone.test.mjs` : à ranger avec RD21 en tranche 7.
+  - `NO_PROMPT_ENV` reste exporté alors qu'il ne sert que dans `lib/remote.mjs`.
+  - L'ADR 0039 est à accepter par `/atelier:adr` avant la clôture.
+  - Commits hors convention : 546be28, ea28d52, 76e429c, d8d6b71, couverts par l'exception RD2.
+- Bilan de la revue : aucun bloquant ; RD19 et RD20 corrigés ; tranche prête à valider.
