@@ -352,3 +352,26 @@ Informations : remarques du relecteur sans rien à trancher, sans identifiant ; 
   - Nom de fichier de l'ADR 0048 différent du titre réécrit : toléré (précédent de l'ADR 0046).
   - Suite complète verte (2237 tests).
 - Bilan de la revue : un bloquant corrigé (RB3, décidé par l'utilisateur) ; une correction directe faite (RD42).
+
+## Revue 4 : chantier : 2026-12-14
+- Commit revu : cbc4acb
+- Base : 26da716
+- Corrections depuis la revue 3 : 1c41936, d644c08, cbc4acb
+
+### Bloquant
+| Point | Fichier | Traitement |
+|---|---|---|
+| Aucun | | |
+
+### À discuter
+| Point | Fichier | Traitement |
+|---|---|---|
+| RD43. Phrase du site inexacte sur l'étape suivante demandée en mode direct | site/agent/autopilot.md:51 | corrigé (41dac8b) |
+
+- Informations :
+  - RB3 et RD42 réglés ; quatre « Fin d'étape » identiques ; §4 de la skill autopilot, ADR 0048 et skills d'étape concordent.
+  - « Mémoire » de la skill autopilot : la commande demandée n'y figure pas ; en mode direct, la conversation la garde.
+  - Comparaison « commande demandée / désignée » laissée au jugement du modèle ; le doute mène à l'arrêt.
+  - En mode `step-runner`, l'étape suivante demandée n'est pas comparée à celle de la CLI (rappel de la revue 3).
+  - Suite complète verte (2237 tests).
+- Bilan de la revue : aucun bloquant ; une correction de forme faite (RD43).
