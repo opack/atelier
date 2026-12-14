@@ -260,8 +260,8 @@ Informations : remarques du relecteur sans rien à trancher, sans identifiant ; 
 ### À discuter
 | Point | Fichier | Traitement |
 |---|---|---|
-| RD19. La règle de `remoteEnv` (ordre ssh, `BatchMode`, bornes d'OD30) n'est pas une fonction pure de `lib/remote.mjs`, et OD30 et OD33 n'ont aucun test | `lib/cli/common.mjs:70-88`, `lib/cli/commit-docs.mjs:46` | en attente du choix de Didier |
-| RD20. `maskedAddress` rangé dans le module des emplacements, alors qu'il relève des adresses distantes | `lib/companion-place.mjs:85-92` | en attente du choix de Didier |
+| RD19. La règle de `remoteEnv` (ordre ssh, `BatchMode`, bornes d'OD30) n'est pas une fonction pure de `lib/remote.mjs`, et OD30 et OD33 n'ont aucun test | `lib/cli/common.mjs:70-88`, `lib/cli/commit-docs.mjs:46` | corrigé (2d47240) : fonction pure `remoteEnvironment` de `lib/remote.mjs`, tests ajoutés 0f5e15a (dont OD30 et OD33) ; option A, choix de Didier |
+| RD20. `maskedAddress` rangé dans le module des emplacements, alors qu'il relève des adresses distantes | `lib/companion-place.mjs:85-92` | corrigé (2d47240) : déplacé dans `lib/remote.mjs`, tests 0f5e15a ; option C, choix de Didier |
 | RD21. Tests du clonage encore rangés en partie par point de contrôle (`companion-clone-arguments.test.mjs`), imports inutilisés, `preparedProject` en double | `test/companion-clone*.test.mjs`, `test/companion-create.test.mjs`, `test/helpers-clone.mjs` | reporté (tranche 7) : rangement à l'identique par comportement à la réouverture des tests de la tranche 7, ligne du plan (option B, choix de Didier) |
 
 - Informations :
