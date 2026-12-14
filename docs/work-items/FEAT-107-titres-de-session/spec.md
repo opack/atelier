@@ -11,7 +11,7 @@ created_at: 2026-12-09
 signed_by: Opack
 signed_at: 2026-12-09
 slice_tdd: yes
-tests_commit: 
+tests_commit: 7e4eeb0
 slice: 6
 slice_base: c722dfb1854df5e915dc6836cca5bc902d6ce6ca
 ---
@@ -170,3 +170,4 @@ Questions si manquant : qui peut lire / écrire quoi, et où l'autorisation est-
 - 2026-12-10 : tests regelés : addc2a5
 - 2026-12-10 : TDD de la tranche 5 : désactivé : tranches 5 et 6 inversées (FEAT-108 pas fusionné), la tranche 5 est le site, choix de Didier
 - 2026-12-14 : tests rouverts (gel quitté : c722dfb1854df5e915dc6836cca5bc902d6ce6ca) : FEAT-109 (fusion de main) exige la trace overfit-checker avant la revue d'une tranche TDD : les deux tests de {step} sur une tranche implémentée passent de implementedSlice à tracedSlice, assertions inchangées
+- 2026-12-14 : tests regelés : 7e4eeb0
