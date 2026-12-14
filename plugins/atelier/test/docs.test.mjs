@@ -123,4 +123,26 @@ describe('companion variant of the init skill', () => {
     })
     assert.deepEqual(unnamed, [])
   })
+
+  it('fait lancer atelier companion prepare dans la section C2, qui précède la section C4 [FEAT-111 AC-10]', () => {
+    const text = variant()
+    const start = text.indexOf('### C2.')
+    const creation = text.indexOf('### C4.')
+    assert.notEqual(start, -1, 'section « C2 » absente de la variante compagnon')
+    assert.notEqual(creation, -1, 'section « C4 » absente de la variante compagnon')
+    assert.ok(start < creation, 'la section C2 ne précède pas la section C4')
+    const next = text.indexOf('\n### ', start + 1)
+    const section = text.slice(start, next === -1 ? undefined : next)
+    assert.match(section, /`atelier companion prepare\s+[^`]+`/, 'la section C2 ne fait pas lancer atelier companion prepare')
+  })
+
+  it('signale les contrôles qui parcourent tout le dossier avant le premier atelier companion create [FEAT-111 AC-10]', () => {
+    const text = variant()
+    const create = text.indexOf('atelier companion create')
+    assert.notEqual(create, -1, 'atelier companion create absent')
+    const wholeFolder = /`[^`]*\s\.`/
+    const signal = lines().find((line) => wholeFolder.test(line) && line.includes('checks'))
+    assert.ok(signal !== undefined, 'aucune consigne ne nomme une commande qui parcourt tout le dossier (`… .`) et les `checks`')
+    assert.ok(text.indexOf(signal) < create, 'le signalement des contrôles qui parcourent tout le dossier suit le premier atelier companion create')
+  })
 })
