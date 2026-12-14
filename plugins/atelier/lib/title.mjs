@@ -177,16 +177,16 @@ export function renderTitle(format, summary) {
 // The EPIC a work item hangs from: its `rel_parent` when that parent is an EPIC, otherwise ''.
 const epicIdOf = (parents) => parents.find((parent) => /^EPIC-/i.test(parent)) ?? ''
 
-// facts: { id, title, type, status, hasPlan, nextCommand, parents, slice, sliceCount, branch } → the summary
-// renderTitle reads. `step` comes from stepWord, as the contract of renderTitle requires. `lot` is empty
-// until the plan of the parent EPIC is read.
-export function titleSummary({ id, title, type, status, hasPlan, nextCommand, parents = [], slice, sliceCount, branch }) {
+// facts: { id, title, type, status, hasPlan, nextCommand, parents, lot, slice, sliceCount, branch } → the summary
+// renderTitle reads. `step` comes from stepWord, as the contract of renderTitle requires. `lot` is the order
+// of the lot of the parent EPIC plan citing the work item, read by the caller (empty when there is none).
+export function titleSummary({ id, title, type, status, hasPlan, nextCommand, parents = [], lot = '', slice, sliceCount, branch }) {
   return {
     id,
     title,
     type,
     epicId: epicIdOf(parents),
-    lot: '',
+    lot,
     slice,
     sliceCount,
     step: stepWord({ status, type, hasPlan, nextCommand }),

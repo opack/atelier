@@ -320,10 +320,11 @@ Les rendus ci-dessous sont ceux de la commande `atelier title`, pour un chantier
 | Format | Titre obtenu |
 |---|---|
 | Valeur par défaut, chantier sans EPIC parent | `FEAT-12 2/4 · Export CSV des factures` |
+| Valeur par défaut, chantier enfant de l’EPIC 7, cité au lot 3 du plan de l’EPIC | `[E7 L3] FEAT-12 2/4 · Export CSV des factures` |
 | Valeur par défaut, chantier enfant de l’EPIC 7 que le plan de l’EPIC ne cite pas | `[E7] FEAT-12 2/4 · Export CSV des factures` |
 | `{id} {step} ({branch})` | `FEAT-12 build (feat/FEAT-12-export-csv)` |
 
-Dans le deuxième exemple, le groupe `{? L{lot}}` a disparu parce que `{lot}` est vide : le crochet ne garde que le numéro de l’EPIC.
+Dans le deuxième exemple, `{lot}` est le numéro du premier lot du plan de l’EPIC dont la colonne « Chantier » cite le chantier. Dans le troisième, le groupe `{? L{lot}}` a disparu parce que `{lot}` est vide : le crochet ne garde que le numéro de l’EPIC.
 
 ### Essayer un format
 

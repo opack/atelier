@@ -1,12 +1,15 @@
 // title command: the title of the active work item, rendered with the format of the argument or of the option.
 
-import { readFileSync } from 'node:fs'
+import { existsSync, readFileSync } from 'node:fs'
+import { join } from 'node:path'
 import { FIXED_NAMES } from '../common.mjs'
 import { isOnBranch } from '../pointer.mjs'
+import { lotOrderOf } from '../epic-lots.mjs'
 import { parseRelations } from '../relations.mjs'
 import { sliceState } from '../slices.mjs'
 import { formatError, renderTitle, titleSummary } from '../title.mjs'
 import { findProjectRoot, resolveConfig } from './common.mjs'
+import { findWorkItemDirectory } from './identifiers.mjs'
 import { activeState } from './next-step.mjs'
 import { isEpic } from './relations.mjs'
 
@@ -28,6 +31,15 @@ export function resolveFormat(argumentList, environment = process.env) {
 // Whether the format turns the title off (`off` or empty).
 export const isOff = (format) => format.trim() === '' || format.trim().toLowerCase() === OFF
 
+// The order of the lot citing the work item in the plan of its parent EPIC, read in the current tree
+// (working files included) from the folder of the EPIC: no index of branches. '' when there is none.
+function lotOf(projectRoot, config, id, parents) {
+  const epic = parents.find((parent) => /^EPIC-/i.test(parent))
+  const directory = epic && findWorkItemDirectory(projectRoot, config, epic)
+  const planPath = directory && join(directory, FIXED_NAMES.plan)
+  return planPath && existsSync(planPath) ? lotOrderOf(readFileSync(planPath, 'utf8'), id) : ''
+}
+
 // The summary facts of the active work item, from the light state (the index of all branches only for an
 // EPIC); null when there is no usable work item (none, several candidates, no spec, unusable companion).
 // `resolved` is the result of `resolveConfig`, passed by a caller that already has it.
@@ -38,6 +50,7 @@ export function activeTitleFacts(projectRoot, resolved = resolveConfig(projectRo
   if (!workItem?.spec) return null
   const { data } = workItem.spec
   const { slice, sliceCount } = sliceState(workItem)
+  const parents = parseRelations(data).parent
   return {
     id: workItem.id,
     title: data.title,
@@ -45,7 +58,8 @@ export function activeTitleFacts(projectRoot, resolved = resolveConfig(projectRo
     status: data.status ?? 'draft',
     hasPlan: workItem.files.includes(FIXED_NAMES.plan),
     nextCommand: next.command,
-    parents: parseRelations(data).parent,
+    parents,
+    lot: lotOf(projectRoot, config, workItem.id, parents),
     slice,
     sliceCount,
     branch: isOnBranch(branch) ? branch : '',
