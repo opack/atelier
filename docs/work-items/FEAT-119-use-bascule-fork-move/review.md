@@ -34,3 +34,27 @@ Informations : remarques du relecteur sans rien à trancher, sans identifiant ; 
   - `actionsText` n'échappe pas les arguments pour le shell : la skill (tranche 8) doit lancer les actions sans interprétation par le shell.
   - `use` lit les chantiers du disque deux fois (coût négligeable).
 - Bilan de la revue : 1 bloquant et 3 corrections directes corrigés ; 2 décisions reportées (tranches 2 et 3).
+
+## Revue 2 : tranche 1 : 2026-12-14
+- Commit revu : 5654eab
+- Base : a5896de (merge-base avec origin/main), diff des corrections 89da7c4..5654eab
+- Corrections depuis la revue 1 : 5d1821b, 8b95826 (tests), 27d891e (code), 8c2d2fa (decisions.md)
+
+### Bloquant
+| Point | Fichier | Traitement |
+|---|---|---|
+| Aucun | | |
+
+### À discuter
+| Point | Fichier | Traitement |
+|---|---|---|
+| RD6. Test étiqueté AC-32 (tranche 2) gelé en tranche 1 : couverture d'AC-32 en apparence acquise | plugins/atelier/test/pointer-use-switch.test.mjs:234 | corrigé (60fb8db) : limite consignée dans decisions.md, test complet d'AC-32 en tranche 2 ; décision de l'utilisateur |
+
+- Informations :
+  - Les tests du remote suivi (bout en bout et `groupVersions`) portent l'étiquette AC-24 mais vérifient l'ADR 0028 ; AC-24 a son vrai test.
+  - Dépôt à plusieurs remotes sans `origin` : une branche sans suivi a un remote nul, ses refs distantes sont ignorées et `use` dit « introuvable » sans dire quoi régler (préexistant, AC-3 en tranche 2).
+  - Le regroupement associe `r/b` à `b` par le nom ; `branch.<b>.merge` n'est pas lu (aucun cas réel).
+  - Commentaires incomplets : `groupVersions` (remote d'une branche sans suivi) et `decideUse` (`official` nul aussi pour HEAD détachée et compagnon).
+  - `remoteOfBranchFunction` n'a pas de test unitaire dans le domaine `remote`.
+  - Le refus de RD1 dit « change de branche », trompeur pour AC-32 : attendu jusqu'à la tranche 2.
+- Bilan de la revue : les quatre corrections de la revue 1 sont faites, sans régression ; une décision (RD6), limite documentée.
