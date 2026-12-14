@@ -11,7 +11,7 @@ signed_by: Opack
 signed_at: 2026-12-10
 rel_parent: EPIC-14
 slice_tdd: yes
-tests_commit: 
+tests_commit: 95d9c77
 slice: 7
 slice_base: eb4e806051469a2a9049dc15896098ab04c6b05b
 tests_reviewed_at: 2026-12-14
@@ -166,3 +166,4 @@ Questions si manquant : qui peut lire / écrire quoi, et où l'autorisation est-
 - 2026-12-14 : tests rouverts (gel quitté : eb4e806051469a2a9049dc15896098ab04c6b05b) : RD21 de la revue 1 de la tranche 6 : ranger à l'identique les tests du clonage par comportement (fichier des commandes ssh, imports inutilisés, preparedProject partagé, refus de create réunis, tests de maskedAddress dans remote.test.mjs, ligne vide de remote.test.mjs), décidé par Didier
 - 2026-12-14 : tests regelés : a705b65
 - 2026-12-14 : tests rouverts (gel quitté : a705b65) : OD45 (contrôle de surapprentissage, tranche 7) : ajouter deux tests d'AC-10, appel de atelier companion prepare dans la section C2 avant C4, et signalement des contrôles qui parcourent tout le dossier avant le premier atelier companion create (décision de Didier, option A)
+- 2026-12-14 : tests regelés : 95d9c77
