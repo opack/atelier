@@ -202,6 +202,7 @@ describe('the files of a companion inside the project are not code', () => {
       assert.equal(empty.status, 2, `${place} : ${empty.output}`)
       assert.match(empty.output, /tranche vide/i, place)
       commitFiles(project, { 'src/two.js': 'export const two = 2\n' }, 'feat: two')
+      writeReview(companion, 'FEAT-1', ['tranche 2'], [headOf(project)])
       const delivered = inClient(project, configDir, 'set-reviewed')
       assert.equal(delivered.status, 0, `${place} : ${delivered.output}`)
     }
@@ -211,6 +212,7 @@ describe('the files of a companion inside the project are not code', () => {
     for (const place of PLACES) {
       const { configDir, companion, project } = onBranch(place)
       seed(companion, { id: 'FEAT-1', tdd: 'no', relations: { branch: 'feature/login' } })
+      writeReview(companion, 'FEAT-1', ['chantier'], [headOf(project)])
       const reviewed = inClient(project, configDir, 'set-reviewed')
       assert.equal(reviewed.status, 0, `${place} : ${reviewed.output}`)
       git(companion, 'add', '-A')
