@@ -13,7 +13,7 @@ import { declaredSliceTdd, effectiveTdd, numberedSlice, testDrivenPhase } from '
 
 // The commands of the steps of the process; labels name the commands through these constants,
 // and each branch gives its command explicitly.
-const STEP_COMMANDS = {
+export const STEP_COMMANDS = {
   sign: '/atelier:sign',
   plan: '/atelier:plan',
   writeTests: '/atelier:write-tests',
