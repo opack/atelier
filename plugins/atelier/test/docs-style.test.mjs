@@ -3,6 +3,7 @@ import { readdirSync, readFileSync, statSync } from 'node:fs'
 import { join, relative, sep } from 'node:path'
 import { describe, test } from 'node:test'
 import { fileURLToPath } from 'node:url'
+import { unclosedBlockProblems, visibleLines } from '../lib/common.mjs'
 
 const siteRoot = join(fileURLToPath(new URL('..', import.meta.url)), '..', '..', 'site')
 const MINIMUM_PAGES = 34
@@ -51,22 +52,17 @@ const EZ_EXCEPTIONS = new Set(['chez', 'assez', 'nez', 'rez'])
 const FORBIDDEN_WORDS = ['vous', 'votre', 'vos', 'vôtre', 'vôtres']
 const WORD = '[\\p{L}\\p{N}_]'
 
-// The text with fenced code blocks (3 or more backticks or tildes) and inline code blanked, line numbers kept.
-// Raw HTML is not masked: the visible text of an SVG is checked like any other text.
+// The visible lines of a text (as `visibleLines` sees them: code blocks and HTML comment blocks blanked, NFC, line
+// numbers kept) with inline code blanked. Raw HTML is not masked: the visible text of an SVG is checked like any other text.
 function maskCode(text) {
-  let fence = null
-  return text.split(/\r?\n/).map((line) => {
-    const marker = /^ {0,3}(`{3,}|~{3,})/.exec(line)?.[1]
-    if (fence) {
-      if (marker && marker[0] === fence[0] && marker.length >= fence.length && !line.trim().slice(marker.length).trim()) fence = null
-      return ''
-    }
-    if (marker) {
-      fence = marker
-      return ''
-    }
-    return line.replace(/(`+)(?!`)[\s\S]*?(?<!`)\1(?!`)/g, (code) => ' '.repeat(code.length))
-  }).join('\n')
+  return visibleLines(text).map((line) => line.replace(/(`+)(?!`)[\s\S]*?(?<!`)\1(?!`)/g, (code) => ' '.repeat(code.length)))
+}
+
+// Whether the displayed text of a heading ends with a question mark, whatever closes its source
+// (emphasis, link, `{#anchor}`).
+function isQuestionTitle(title) {
+  const displayed = title.replace(/\s*\{#[^}\s]+\}\s*$/, '').replace(/\[([^\]]*)\]\([^)]*\)/g, '$1').replace(/[\s*_]+$/, '')
+  return displayed.endsWith('?')
 }
 
 // The markers of a text: { line, marker }, in the order of the lines.
@@ -74,13 +70,13 @@ function styleMarkers(text) {
   const markers = []
   const forbidden = new RegExp(`(?<!${WORD})(${FORBIDDEN_WORDS.join('|')})(?!${WORD})`, 'giu')
   const imperative = new RegExp(`(?<!${WORD})(\\p{L}+ez)(?!${WORD})`, 'giu')
-  maskCode(text).split('\n').forEach((line, index) => {
+  maskCode(text).forEach((line, index) => {
     for (const match of line.matchAll(forbidden)) markers.push({ line: index + 1, marker: match[1] })
     for (const match of line.matchAll(imperative)) {
       if (!EZ_EXCEPTIONS.has(match[1].toLowerCase())) markers.push({ line: index + 1, marker: match[1] })
     }
     const title = /^ {0,3}#{1,6}[ \t]+(.*?)(?:[ \t]+#+)?[ \t]*$/.exec(line)?.[1]
-    if (title !== undefined && /\?\s*(\{#[^}\s]+\})?\s*$/.test(title)) markers.push({ line: index + 1, marker: 'title ending with ?' })
+    if (title !== undefined && isQuestionTitle(title)) markers.push({ line: index + 1, marker: 'title ending with ?' })
   })
   return markers
 }
@@ -117,6 +113,11 @@ describe('docs style detectors', () => {
     assert.deepEqual(styleMarkers(text), [])
   })
 
+  test('flags a decomposed (NFD) word and ignores an HTML comment block [TEC-71 AC-4]', () => {
+    assert.deepEqual(styleMarkers('v\u006f\u0302tre\n<!-- vous -->\nvous'), [
+      { line: 1, marker: 'v\u00f4tre' }, { line: 3, marker: 'vous' }])
+  })
+
   test('keeps the line numbers after a masked block [TEC-71 AC-4]', () => {
     assert.deepEqual(styleMarkers('```\nvous\n```\nvous'), [{ line: 4, marker: 'vous' }])
   })
@@ -126,8 +127,13 @@ describe('docs style detectors', () => {
     assert.deepEqual(found.map((m) => m.line), [1, 2, 3, 4])
   })
 
+  test('flags a heading whose displayed text ends with a question mark despite markup [TEC-71 AC-4]', () => {
+    const found = styleMarkers('## **Pourquoi signer ?**\n## *Pourquoi ?*\n## [Pourquoi ?](./x)\n## __Quoi ?__ {#a}\n## Quoi ? ##')
+    assert.deepEqual(found.map((m) => m.line), [1, 2, 3, 4, 5])
+  })
+
   test('does not flag a heading or a sentence that is not a question title [TEC-71 AC-4]', () => {
-    assert.deepEqual(styleMarkers('## Étapes suivantes\nUne phrase ?\n#hashtag ?\n    # code ?'), [])
+    assert.deepEqual(styleMarkers('## Étapes suivantes\n## Titre\n## Titre {#a}\nUne phrase ?\n#hashtag ?\n    # code ?'), [])
   })
 })
 
@@ -137,6 +143,11 @@ describe('docs style of the site', () => {
     const found = pages
       .filter(({ page }) => !PAGES_NOT_YET_REWRITTEN.includes(page))
       .flatMap(({ page }) => markersOf(page).map(({ line, marker }) => `${page}:${line}:${marker}`))
+    assert.deepEqual(found, [])
+  })
+
+  test('no page has a code block or an HTML comment left unclosed, which would hide the end of the page [TEC-71 AC-4]', () => {
+    const found = pages.flatMap(({ page }) => unclosedBlockProblems(readFileSync(join(siteRoot, page), 'utf8'), 'la fin de la page').map((problem) => `${page}: ${problem}`))
     assert.deepEqual(found, [])
   })
 
