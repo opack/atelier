@@ -91,3 +91,8 @@ Une entrée écrite par l'IA sans accord de l'utilisateur, à tout niveau de sup
 - Retenu : `r/b` rejoint le groupe `b` seulement si `r` est le remote de `b` selon la règle du remote (suivi s'il est un remote du dépôt, sinon `origin`, sinon l'unique remote), quelles que soient les refs présentes. Le suivi de toutes les branches est lu en un seul `git config --get-regexp`. Une ref seulement distante prend le remote d'une branche sans suivi.
 - Remplace l'entrée « un seul remote pour regrouper `b` et `r/b` » du même jour. Écarté : le remote unique, contraire à l'ADR 0028, il ignorait silencieusement la version d'un fork.
 - Détail (Claude) : un nom de ref distante `r/b` est découpé à chaque `/` (un remote peut en contenir) ; le premier découpage où `r` est le remote de `b` l'emporte.
+
+## 2026-12-14 : le test de RD1 étiqueté AC-32 ne couvre que l'absence de plantage (revue 2, RD6)
+- Contexte : le test « X absent de l’arbre courant mais déclaré sur origin/<branche courante> » (`pointer-use-switch.test.mjs`), ajouté pour RD1 et figé en tranche 1, porte l'étiquette AC-32 (tranche 2) mais ne vérifie qu'un refus propre, sans écriture.
+- Retenu : garder le test tel quel ; la tranche 2 écrit le test complet d'AC-32 (refus qui propose de fusionner `r/b` dans `b`, et la variante de X présent dans l'arbre mais en retard sur `r/b`). La revue du chantier ne tient pas AC-32 pour couvert par ce seul test.
+- Écarté : changer l'étiquette (troisième réouverture pour un nom de test) ; ne rien faire (AC-32 jugé couvert à tort).
