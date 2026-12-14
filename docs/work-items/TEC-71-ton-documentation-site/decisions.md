@@ -42,3 +42,9 @@ Une décision qui dépasse le chantier (choix de lib, convention, architecture) 
 - Contexte : la décision du 2026-12-06 prévoyait que l'enfant d'EPIC-55 chargé de son AC-3 reprendrait le contrôle d'ancres de TEC-71 ; TEC-76 l'a livré le premier (`[TEC-76 AC-2]`, `docs-contracts.test.mjs`, avec le `slugify` de VitePress).
 - Écarté : garder un contrôle d'ancres dans `docs-style.test.mjs`, parce qu'il doublerait celui de TEC-76.
 - Conséquence : spec amendée (AC-3 s'appuie sur ce test, AC-4 ne détecte plus que les marqueurs de ton) ; la tranche 2 s'allège ; le reste de la décision du 2026-12-06 tient (aucun test existant modifié).
+
+## 2026-12-14 : ADR 0049, garde-fou décrit dans la Décision
+- Contexte : tranche 1, rédaction de l'ADR du style ; le numéro 0040 prévu au plan était pris entre-temps, `atelier adr new` a réservé 0049.
+- Décision : le garde-fou et ses limites forment une sous-section « Garde-fou » de la Décision, comme moyen de faire respecter la règle, et non une seconde décision.
+- Écarté : un ADR séparé pour le garde-fou, parce qu'il ne se déferait pas indépendamment du style.
+- Écarté : rejeter le vouvoiement sobre parce que « vous » serait indétectable, parce que l'argument vaut aussi contre le style retenu (citations en code en ligne).

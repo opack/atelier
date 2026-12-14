@@ -12,15 +12,60 @@ posée par l'acceptation. Moins de 1 500 mots, dans la langue du projet. -->
 ## Contexte
 <!-- Ce qui impose une décision : la contrainte, la règle antérieure remplacée si elle n'a pas d'ADR. -->
 
+Le site de la méthode (`site/`) se lisait comme une conversation avec un assistant : 125 occurrences de `vous`, `votre` et `vos`, 13 titres en question (« Pourquoi signer ? », « Et ensuite ? », « TDD ou pas ? »), des questions rhétoriques et des accroches en début de paragraphe. Ce ton nuit au sérieux de la méthode et ralentit la recherche d'une règle.
+
+Aucune règle écrite ne fixe le registre du site. Chaque chantier qui touche au site, c'est-à-dire la plupart des chantiers de fonctionnalité, reprend donc le ton des pages voisines, et le ton d'assistant se reproduit.
+
+Ce registre est distinct de celui des échanges, des skills, des agents, des templates et des messages de la CLI, qui tutoient l'utilisateur. Ces textes restent hors de cette règle, tout comme le `README.md`.
+
 ## Décision
 <!-- Une décision, un compromis : un « et » qui joint deux décisions qu'on pourrait défaire séparément en fait deux ADR.
 Formule la règle voulue en « doit / ne doit jamais ». Ce que le code n'applique pas encore n'en est pas retiré et n'est
 pas écrit ici. -->
 
+Le texte du site doit être écrit dans le registre d'une documentation technique : « neutre + infinitif ». Cette décision unique porte sur le style du site ; le garde-fou décrit plus bas n'est que le moyen de la faire respecter.
+
+Règles :
+
+- Le texte explicatif doit être au présent descriptif. Il ne doit jamais s'adresser au lecteur : ni `vous`, `votre`, `vos`, `vôtre(s)`, ni impératif, ni question rhétorique, ni accroche de conversation (« Concrètement : », « Perdu en route ? », « atelier part d'un principe simple »).
+- La personne qui signe, tranche ou rend le verdict doit être nommée « l'utilisateur », mot des ADR. « L'humain » ne s'emploie que lorsque la phrase l'oppose à l'agent.
+- Les consignes doivent être à l'infinitif (« Lancer `/atelier:init` à la racine du projet »).
+- Un titre ne doit jamais être interrogatif, même sans point d'interrogation. Il est à l'infinitif pour une action (« Écrire les tests avant le code ») et un groupe nominal pour un concept (« Étapes suivantes »).
+- Le gras est réservé à quatre emplacements : l'endroit où un terme est défini, une mise en garde, le libellé en tête d'une étape numérotée, le libellé en tête d'un élément de liste ou d'une ligne de tableau qui nomme cet élément. Hors de ces quatre emplacements, le gras ne doit jamais apparaître, en particulier dans le corps d'une phrase.
+- Une question réellement posée par l'outil ou par l'utilisateur (« ce chantier se fait-il en TDD ? ») est une citation : elle s'écrit entre guillemets « », sans gras. Une citation qui contient `vous` se met en code en ligne.
+- Le parcours d'apprentissage doit passer par la structure : ordre des pages, liens précédent / suivant de VitePress, liens vers l'étape suivante. Il ne passe jamais par l'adresse au lecteur. La règle vaut aussi pour les pages futures.
+
+### Garde-fou
+
+Un test du plugin, `plugins/atelier/test/docs-style.test.mjs`, échoue si une page `site/**/*.md` contient, hors blocs de code et code en ligne et sans tenir compte de la casse :
+
+- `vous`, `votre`, `vos`, `vôtre` ou `vôtres` ;
+- un mot terminé par `ez` (marque de l'impératif), hors les exceptions `chez`, `assez`, `nez` et `rez` ;
+- un titre Markdown terminé par un point d'interrogation.
+
+Ces trois contrôles vérifient des formes interdites par une règle durable, pas une formulation : le test n'est pas un test de formulation au sens de la catégorie C du cadre d'EPIC-55, et il ne fige aucune phrase du site.
+
+Limites du garde-fou, à connaître de quiconque écrit ou relit une page :
+
+- Le test ne contrôle pas la barre latérale ni la navigation de `site/.vitepress/config.mjs`, les boutons du front matter de `site/index.md`, ni les titres des encadrés `:::`.
+- Il ne détecte pas un titre interrogatif sans point d'interrogation, l'impératif hors des mots en `ez` (deuxième personne du singulier, verbes irréguliers), une question rhétorique hors d'un titre, une accroche, ni un usage du gras hors des emplacements admis.
+- Ces écarts sont vérifiés à la revue, page par page.
+
 ## Alternatives rejetées
 <!-- Au moins deux options écartées, dont le statu quo, chacune avec sa raison.
 Option : raison. -->
 
+- Statu quo (ton d'assistant, tutoiement ou vouvoiement selon la page, questions en titre) : le registre varie d'une page à l'autre, nuit au sérieux de la méthode et se propage à chaque chantier qui touche au site, faute de règle écrite à opposer.
+- Neutre + impératif (`Lancez…`, `Écrivez…`) : l'impératif réintroduit l'adresse au lecteur et le ton de conversation. Les consignes à l'infinitif disent la même chose sans s'adresser à quelqu'un.
+- Vouvoiement sobre : l'adresse au lecteur subsiste, avec un ton de mode d'emploi commercial. Le registre resterait celui d'une conversation avec le lecteur.
+
 ## Conséquences
 <!-- Ce que la règle implique, avec au moins une conséquence négative acceptée.
 Aucun contenu de chantier : ni écart du code, ni plan d'action, ni correction ; ces suites vont dans le bilan du chantier. -->
+
+- Chaque chantier qui touche au site écrit dans ce style, et le test `docs-style.test.mjs` refuse les marqueurs visibles : `vous`, `votre`, `vos`, `vôtre(s)`, les mots en `ez` et les titres terminés par un point d'interrogation.
+- `CLAUDE.md` renvoie à cet ADR pour tout texte du site.
+- Négatif accepté : un titre renommé change son ancre, et un lien externe qui vise l'ancienne ancre retombe en haut de la page. Le site n'a pas d'usage externe établi (ADR 0011).
+- Négatif accepté : une part des règles ne s'applique que par la revue (impératif irrégulier, question rhétorique, accroche, gras, titre interrogatif sans point d'interrogation) et les écarts restent possibles entre deux relectures.
+- Négatif accepté : un texte qui cite légitimement `vous` doit passer cette citation en code en ligne pour franchir le garde-fou.
+- Négatif accepté : les chantiers ouverts en parallèle sur le site subissent des conflits de fusion de texte, le premier fusionné imposant son style aux suivants.
