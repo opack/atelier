@@ -1,7 +1,7 @@
 // Active work item: the pointer of the working copy, then the `branch:` header of the specs.
 // Pure functions: no access to the disk, git or the environment.
 
-import { matchesAny, nonCodePaths, parseFrontMatter, specStatus, withoutRemote } from './common.mjs'
+import { matchesAny, nonCodePaths, parseFrontMatter, specStatus } from './common.mjs'
 import { hasIntegrationBranch, isEpicHeader } from './integration.mjs'
 import { CLOSED_STATUSES } from './relations.mjs'
 
@@ -112,27 +112,27 @@ export function resolveActiveWorkItem({ branch, entries = {}, headers = [] }) {
 
 // ---------- `atelier use` ----------
 
-// Branch names of the refs `refs/heads/*` and `refs/remotes/<remote>/*` (the remote HEAD left out).
-export function branchNamesFromRefs(refs) {
-  const names = new Set()
-  for (const ref of refs) {
-    if (ref.startsWith('refs/heads/')) {
-      names.add(ref.slice('refs/heads/'.length))
-    } else if (ref.startsWith('refs/remotes/')) {
-      const name = withoutRemote(ref.slice('refs/remotes/'.length))
-      if (name && name !== 'HEAD') {
-        names.add(name)
-      }
-    }
-  }
-  return [...names]
+// Constructor of the git action that brings the working copy onto local branch `branch` (ADR 0026: the CLI
+// computes the arguments, the skill runs them). The other actions of the rule (a branch created from a remote
+// one, a fast-forward) are built the same way, here, as they come.
+export function switchAction(branch) {
+  return ['switch', branch]
+}
+
+// The commands to run, as shown to the user: `git switch feat/x`.
+export function actionsText(actions) {
+  return actions.map((action) => `git ${action.join(' ')}`).join('\n')
 }
 
 // Decides `atelier use <id>` on `branch`. `headers` are the specs of the current tree ([{ id, data }]),
 // `entries` the pointer entries, `changedFiles` the modified or untracked files, `freePaths`,
-// `workItemsDir`, `mode` and `ignoreCase` come from the configuration, `branches` are the existing branch
-// names (local and remote). Returns { refusal } (a message) or { warnings }.
-export function decideUse({ id, branch, headers = [], entries = {}, changedFiles = [], freePaths = [], workItemsDir, mode, ignoreCase = false, branches = [] }) {
+// `workItemsDir`, `mode` and `ignoreCase` come from the configuration. `official` is the official branch of
+// the work item (see readOfficialBranch: { kind, branch, local, candidates, header, ... }); null when the rule
+// does not apply (an EPIC without integration branch, which is attached to the current branch).
+// Returns { refusal } (a message), { actions } (the git commands to run first, nothing is written) or
+// { attach } (the work item becomes active on the current branch; `write` says whether `branch:` is to be
+// written, when it is empty), with `warnings`.
+export function decideUse({ id, branch, headers = [], entries = {}, changedFiles = [], freePaths = [], workItemsDir, mode, ignoreCase = false, official = null }) {
   if (branch === null || branch === undefined) {
     return { refusal: UNKNOWN_BRANCH }
   }
@@ -140,11 +140,39 @@ export function decideUse({ id, branch, headers = [], entries = {}, changedFiles
     return { refusal: `${DETACHED_HEAD} : aucun chantier ne peut être rattaché. Reviens sur une branche, puis relance la commande.` }
   }
   const target = headers.find((header) => header.id === id)
-  if (!target) {
-    return { refusal: `${id} est absent de l’arbre courant (pas de dossier de chantier avec une spec). Vérifie l’identifiant, ou change de branche si le chantier vit ailleurs.` }
+  const absent = `${id} est absent de l’arbre courant (pas de dossier de chantier avec une spec). Vérifie l’identifiant, ou change de branche si le chantier vit ailleurs.`
+  if (!official && !target) {
+    return { refusal: absent }
   }
-  if (isClosed(target)) {
+  if (official && !target && !official.header) {
+    return { refusal: `${id} est introuvable dans l’arbre courant et dans les branches connues : vérifie l’identifiant, ou lance « git fetch » si le chantier vit sur un autre poste.` }
+  }
+  // An EPIC without integration branch is not led on a branch of its own: no switch, whatever the rule says.
+  const header = target?.data ?? official?.header
+  if (official && isEpicHeader(header) && !hasIntegrationBranch(header)) {
+    return target ? decideUse({ id, branch, headers, entries, changedFiles, freePaths, workItemsDir, mode, ignoreCase }) : { refusal: absent }
+  }
+  if (target && isClosed(target)) {
     return { refusal: `${id} est clos (statut : ${specStatus({ data: target.data })}) : il ne peut plus être rattaché à une branche.` }
+  }
+  const write = !target?.data?.branch
+  if (official) {
+    if (official.kind === 'ambiguous') {
+      return { refusal: `La branche officielle de ${id} est ambiguë : ${official.candidates.join(', ')} portent chacune une version qui se déclare. Fusionne l’une dans l’autre (git), ou supprime la branche périmée (/atelier:branches).` }
+    }
+    if (official.kind === 'diverged') {
+      return { refusal: `Les versions de ${id} sur ${official.branch} et sur son suivi distant ont divergé : fusionne le suivi distant dans ${official.branch}, puis relance la commande.` }
+    }
+    if (official.kind === 'unfound') {
+      if (!target || !write) {
+        return { refusal: `La branche officielle de ${id} est introuvable (aucune version ne déclare sa propre branche).` }
+      }
+    } else if (official.branch !== branch) {
+      if (!official.local) {
+        return { refusal: `La branche officielle de ${id} (${official.branch}) n’existe pas en local : crée-la avant de relancer la commande.` }
+      }
+      return { actions: [switchAction(official.branch)], warnings: [] }
+    }
   }
   const active = resolveActiveWorkItem({ branch, entries, headers }).id
   const leaving = active && active !== id ? headers.find((header) => header.id === active) : null
@@ -161,11 +189,7 @@ export function decideUse({ id, branch, headers = [], entries = {}, changedFiles
       warnings.push(`${left.id} a des tests figés mais aucune revue enregistrée : tu le quittes sur cette branche.`)
     }
   }
-  const previous = target.data?.branch
-  if (previous && previous !== branch && branches.includes(previous)) {
-    warnings.push(`${id} portait la branche « ${previous} », qui existe encore : il est désormais rattaché à « ${branch} ».`)
-  }
-  return { warnings }
+  return { attach: true, write, warnings }
 }
 
 // Why `branch: <branch>` would not be read back as `branch` from the spec text (null when it would):

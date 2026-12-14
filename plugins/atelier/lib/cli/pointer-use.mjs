@@ -5,10 +5,12 @@ import { readFileSync, writeFileSync } from 'node:fs'
 import { join } from 'node:path'
 import { atelierRootOf, FIXED_NAMES, toProjectRelativePath } from '../common.mjs'
 import { workItemIdFromDirectoryName } from '../identifiers.mjs'
-import { branchHeaderProblem, branchNamesFromRefs, decideUse, specCommitDecision, withBranchHeader } from '../pointer.mjs'
+import { hasIntegrationBranch, isEpicHeader } from '../integration.mjs'
+import { actionsText, branchHeaderProblem, decideUse, isOnBranch, specCommitDecision, withBranchHeader } from '../pointer.mjs'
 import { ensureAtelierDirectory } from './companion.mjs'
-import { committedFileText, findProjectRoot, git, requireConfig, uncommittedFiles } from './common.mjs'
+import { committedFileText, findProjectRoot, requireConfig, uncommittedFiles } from './common.mjs'
 import { currentBranch } from './identifiers.mjs'
+import { readOfficialBranch } from './pointer-official.mjs'
 import { pointerPath, readPointer, readSpecHeaders } from './pointer.mjs'
 
 // Hash of the blob git would store for the spec (its filters applied: `core.autocrlf`, attributes), of the
@@ -55,8 +57,11 @@ export function commandUse(args) {
   if (warning) {
     console.error(warning)
   }
-  const refs = git(projectRoot, ['for-each-ref', '--format=%(refname)', 'refs/heads', 'refs/remotes']).split('\n')
   const headers = readSpecHeaders(projectRoot, config)
+  const here = headers.find((header) => header.id === id)
+  // The rule of the official branch does not apply in a companion (not yet) nor to an EPIC without
+  // integration branch, which is attached to the current branch.
+  const applies = isOnBranch(branch) && atelierRootOf(projectRoot, config) === projectRoot && !(here && isEpicHeader(here.data) && !hasIntegrationBranch(here.data))
   const decision = decideUse({
     id,
     branch,
@@ -67,39 +72,43 @@ export function commandUse(args) {
     workItemsDir: config.workItemsDir,
     mode: config.mode,
     ignoreCase: config.ignoreCase,
-    branches: branchNamesFromRefs(refs),
+    official: applies ? readOfficialBranch(projectRoot, config, id, branch) : null,
   })
   if (decision.refusal) {
     fail(decision.refusal)
   }
-  const target = headers.find((header) => header.id === id)
-  const specPath = join(target.directory, FIXED_NAMES.spec)
+  decision.warnings.forEach((message) => console.error(`atelier : ${message}`))
+  if (decision.actions) {
+    // Nothing is written: the skill runs the actions, then runs the command again.
+    console.log(json ? JSON.stringify({ id, actions: decision.actions }, null, 2) : actionsText(decision.actions))
+    return
+  }
+  const specPath = join(here.directory, FIXED_NAMES.spec)
   try {
-    const specText = withBranchHeader(readFileSync(specPath, 'utf8'), branch)
-    if (specText === null) {
-      fail(`la spec de ${id} n’a pas d’en-tête : impossible d’y écrire « branch: ».`)
+    if (decision.write) {
+      const specText = withBranchHeader(readFileSync(specPath, 'utf8'), branch)
+      if (specText === null) {
+        fail(`la spec de ${id} n’a pas d’en-tête : impossible d’y écrire « branch: ».`)
+      }
+      const problem = branchHeaderProblem(specText, branch)
+      if (problem) {
+        fail(problem)
+      }
+      // The spec first: a failure leaves the pointer untouched.
+      writeFileSync(specPath, specText)
     }
-    const problem = branchHeaderProblem(specText, branch)
-    if (problem) {
-      fail(problem)
-    }
-    // The spec first: a failure leaves the pointer untouched.
-    writeFileSync(specPath, specText)
     ensureAtelierDirectory(projectRoot, config)
     writeFileSync(pointerPath(projectRoot), `${JSON.stringify({ ...entries, [branch]: id }, null, 2)}\n`)
   } catch (error) {
     fail(`écriture impossible (${error.message})`)
   }
-  decision.warnings.forEach((message) => console.error(`atelier : ${message}`))
   if (json) {
     const spec = { path: specPath, ...specCommitOf(atelierRootOf(projectRoot, config), specPath, branch) }
     console.log(JSON.stringify({ id, branch, spec }, null, 2))
     return
   }
-  const previous = target.data?.branch
-  if (previous !== branch) {
-    // The old value is not named: the warning of an existing old branch does it where it matters.
-    console.log(`branch: ${branch} (${previous ? 'valeur modifiée' : 'ajouté'}) : commite la spec.`)
+  if (decision.write) {
+    console.log(`branch: ${branch} (ajouté) : commite la spec.`)
   }
   console.log(`${id} est le chantier actif de la branche ${branch}.`)
 }
