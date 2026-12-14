@@ -32,3 +32,30 @@ Informations : remarques du relecteur sans rien à trancher, sans identifiant ; 
   - La spec et `decisions.md` (2026-12-05) parlent d'un statut « proposée » ; le modèle d'ADR n'écrit plus de statut, l'emplacement le donne.
   - Les exceptions en « ez » sont figées à quatre mots dans l'ADR : à ajuster si la tranche 2 en trouve d'autres.
 - Bilan de la revue : aucun bloquant ; quatre corrections directes et RD6 corrigés en un commit, RD5 reporté à la tranche 2.
+
+## Revue 1 : tranche 2 : 2026-12-14
+- Commit revu : a8ec4ff
+- Base : 1fb2b92 (slice_base)
+
+### Bloquant
+| Point | Fichier | Traitement |
+|---|---|---|
+| Aucun | | |
+
+### À discuter
+| Point | Fichier | Traitement |
+|---|---|---|
+| RD5 (repris). Limites du garde-fou encore inexactes pour `config.mjs` et les titres hors `#` | `adr/0049-style-d-ecriture-du-site.md:50` | corrigé (a5d6817), reporté de la tranche 1 |
+| RD7. Masquage des blocs de code recopié alors que `visibleLines` existe dans `lib/common.mjs` | `plugins/atelier/test/docs-style.test.mjs:56` | corrigé (c95e2ee) : import de `visibleLines`, bloc ou commentaire non refermé refusé ; option (a) choisie par Didier |
+| RD8. Titre dont le « ? » est suivi de balisage non détecté | `plugins/atelier/test/docs-style.test.mjs:83` | corrigé (c95e2ee) : titre jugé sur son texte affiché ; option (a) choisie par Didier |
+
+- Informations :
+  - Code en ligne mal masqué dans trois cas exotiques (backticks non refermés, échappés, backtick dans l'info d'un bloc) ; aucun sur le site.
+  - Un BOM en tête de fichier empêcherait de détecter un titre en « ? » en première ligne ; aucun fichier du site n'en a.
+  - Faux positifs possibles, tous bruyants : code en ligne sur deux lignes, commentaire YAML `# … ?` dans le front matter, nom propre en « ez », « rendez-vous ».
+  - `dist` et `cache` sont sautés où qu'ils soient ; le seuil de 34 pages rend toute perte bruyante.
+  - Tant que `PAGES_NOT_YET_REWRITTEN` liste les 34 pages, le test ne contrôle aucune page réelle : voulu jusqu'à la tranche 9.
+  - Le test de liste périmée est juste ; doublon ou page propre restée dans la liste non signalés (écarté par `decisions.md`).
+  - La spec §3 décrit les limites plus largement que la réalité ; l'ADR fait foi.
+  - Le commit 4aacdc1 ne touche que l'en-tête de la spec.
+- Bilan de la revue : aucun bloquant ; RD5 repris et RD7, RD8 corrigés, relance sur les corrections.
