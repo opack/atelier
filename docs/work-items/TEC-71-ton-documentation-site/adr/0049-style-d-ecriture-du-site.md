@@ -12,7 +12,7 @@ posée par l'acceptation. Moins de 1 500 mots, dans la langue du projet. -->
 ## Contexte
 <!-- Ce qui impose une décision : la contrainte, la règle antérieure remplacée si elle n'a pas d'ADR. -->
 
-Le site de la méthode (`site/`) se lisait comme une conversation avec un assistant : 125 occurrences de `vous`, `votre` et `vos`, 13 titres en question (« Pourquoi signer ? », « Et ensuite ? », « TDD ou pas ? »), des questions rhétoriques et des accroches en début de paragraphe. Ce ton nuit au sérieux de la méthode et ralentit la recherche d'une règle.
+Le site de la méthode (`site/`) se lisait comme une conversation avec un assistant : plus de 300 occurrences de `vous`, `votre` et `vos` au 2026-12-14, 13 titres en question (« Pourquoi signer ? », « Et ensuite ? », « TDD ou pas ? »), des questions rhétoriques et des accroches en début de paragraphe. Ce ton nuit au sérieux de la méthode et ralentit la recherche d'une règle.
 
 Aucune règle écrite ne fixe le registre du site. Chaque chantier qui touche au site, c'est-à-dire la plupart des chantiers de fonctionnalité, reprend donc le ton des pages voisines, et le ton d'assistant se reproduit.
 
@@ -43,7 +43,7 @@ Un test du plugin, `plugins/atelier/test/docs-style.test.mjs`, échoue si une pa
 - un mot terminé par `ez` (marque de l'impératif), hors les exceptions `chez`, `assez`, `nez` et `rez` ;
 - un titre Markdown terminé par un point d'interrogation.
 
-Ces trois contrôles vérifient des formes interdites par une règle durable, pas une formulation : le test n'est pas un test de formulation au sens de la catégorie C du cadre d'EPIC-55, et il ne fige aucune phrase du site.
+Ces contrôles vérifient des formes interdites par cette règle, non une formulation : ils ne figent aucune phrase du site, et le garde-fou doit rester dans la suite de tests tant que cet ADR est en vigueur.
 
 Limites du garde-fou, à connaître de quiconque écrit ou relit une page :
 
@@ -55,7 +55,7 @@ Limites du garde-fou, à connaître de quiconque écrit ou relit une page :
 <!-- Au moins deux options écartées, dont le statu quo, chacune avec sa raison.
 Option : raison. -->
 
-- Statu quo (ton d'assistant, tutoiement ou vouvoiement selon la page, questions en titre) : le registre varie d'une page à l'autre, nuit au sérieux de la méthode et se propage à chaque chantier qui touche au site, faute de règle écrite à opposer.
+- Statu quo (ton d'assistant, vouvoiement, questions en titre, accroches) : nuit au sérieux de la méthode et se propage à chaque chantier qui touche au site, faute de règle écrite à opposer.
 - Neutre + impératif (`Lancez…`, `Écrivez…`) : l'impératif réintroduit l'adresse au lecteur et le ton de conversation. Les consignes à l'infinitif disent la même chose sans s'adresser à quelqu'un.
 - Vouvoiement sobre : l'adresse au lecteur subsiste, avec un ton de mode d'emploi commercial. Le registre resterait celui d'une conversation avec le lecteur.
 
@@ -68,4 +68,3 @@ Aucun contenu de chantier : ni écart du code, ni plan d'action, ni correction ;
 - Négatif accepté : un titre renommé change son ancre, et un lien externe qui vise l'ancienne ancre retombe en haut de la page. Le site n'a pas d'usage externe établi (ADR 0011).
 - Négatif accepté : une part des règles ne s'applique que par la revue (impératif irrégulier, question rhétorique, accroche, gras, titre interrogatif sans point d'interrogation) et les écarts restent possibles entre deux relectures.
 - Négatif accepté : un texte qui cite légitimement `vous` doit passer cette citation en code en ligne pour franchir le garde-fou.
-- Négatif accepté : les chantiers ouverts en parallèle sur le site subissent des conflits de fusion de texte, le premier fusionné imposant son style aux suivants.

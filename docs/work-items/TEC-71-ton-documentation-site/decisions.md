@@ -48,3 +48,5 @@ Une décision qui dépasse le chantier (choix de lib, convention, architecture) 
 - Décision : le garde-fou et ses limites forment une sous-section « Garde-fou » de la Décision, comme moyen de faire respecter la règle, et non une seconde décision.
 - Écarté : un ADR séparé pour le garde-fou, parce qu'il ne se déferait pas indépendamment du style.
 - Écarté : rejeter le vouvoiement sobre parce que « vous » serait indétectable, parce que l'argument vaut aussi contre le style retenu (citations en code en ligne).
+- Conséquence : le style du site devient une règle de portée projet ; l'ADR reste proposé et ajustable jusqu'à son acceptation en tranche 9.
+- Portée : projet, ADR 0049
