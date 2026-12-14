@@ -15,7 +15,7 @@ tests_commit: 37d03f9
 slice: 6
 slice_base: 425ed1562d057939be726c5c3896ded7ab52305c
 tests_reviewed_at: 2026-12-14
-overfit_checked_at: 
+overfit_checked_at: 2026-12-14
 ---
 
 # FEAT-111 Compagnon à n'importe quel emplacement, y compris dans le projet
