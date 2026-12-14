@@ -156,3 +156,28 @@ Une entrée écrite par l'IA sans accord de l'utilisateur, à tout niveau de sup
 
 ## 2026-12-14 (Claude) : RD5, utilitaires de test partagés
 - Retenu : `pointerOf`, `specPathOf`, `specOf`, `repositoryWithOrigin`, `branchWith`, `touchWorkItem` et `assertRefused` vont dans `test/helpers.mjs` ; `pointer-use-here.test.mjs` et les fichiers des tranches suivantes les importent. Les copies des fichiers figés des tranches 1 et 2 restent : leur retrait ne serait pas un déplacement à l'identique (une seule copie ajoutée pour cinq retirées), donc une réouverture, que RD5 excluait (« sans toucher au gel »).
+
+## 2026-12-14 (Claude) : tranche 3, `--here` n'écrit jamais `branch:` pour un fork
+- Retenu : quand la branche officielle est une autre branche, `--here` rattache sans écrire `branch:`, même vide (tableau du §2 : « inchangé »).
+- Écarté : écrire `branch:` vide comme `use X` (le fork deviendrait la branche officielle pour l'équipe).
+
+## 2026-12-14 (Claude) : tranche 3, `--here` refusé sur une branche officielle introuvable, `branch:` vide compris
+- Retenu : refus (AC-18) ; seul `use X` rattache un chantier neuf à la branche courante (AC-11).
+- Écarté : rattacher et écrire `branch:` (`--here` changerait la branche officielle).
+
+## 2026-12-14 (Claude) : tranche 3, faits du fork calculés par la CLI seulement avec `--here`
+- Retenu : `lib/cli/pointer-use.mjs` calcule si HEAD contient le commit de la version officielle, ou s'il est ancêtre de sa ref, seulement pour `--here` ; `readOfficialBranch` reste inchangé.
+- Écarté : les calculer dans `readOfficialBranch` (des `git` de plus pour chaque `use X`).
+
+## 2026-12-14 (Claude) : OD9, version inchangée par un commit de code sur la branche officielle (overfit-checker, tranche 3)
+- Retenu : correction directe, test ajouté par réouverture (AC-16 : commit de code sur la branche officielle, fork qui contient la version, rattachement sans action), avec le pendant d'AC-14 pour `--here` sans `--json`.
+
+## 2026-12-14 : OD10, `use EPIC --here` pour un EPIC sans branche d'intégration (overfit-checker, tranche 3)
+- Contexte : `--here` refusait un tel EPIC sur la branche par défaut, alors que `use EPIC` l'accepte.
+- Retenu : option 2, `--here` équivaut à `use EPIC` (contrôle de la branche par défaut sauté, `branch:` écrit seulement s'il est vide, comme `use`) ; un test le fige.
+- Écarté : ne rien faire (incohérence entre `use` et `--here` sur la branche par défaut) ; refuser `--here` pour un tel EPIC.
+
+## 2026-12-14 : OD11, avertissement « clos » quand `--here` rend une avance rapide (overfit-checker, tranche 3)
+- Contexte : X absent de l'arbre et clos dans sa version officielle ; `--here` rendait `merge --ff-only` sans rien dire, puis la relance refusait (avance rapide inutile, non réversible sans `reset`).
+- Retenu : option 2, l'avertissement d'AC-13 accompagne l'avance rapide ; un test le fige.
+- Écarté : ne rien faire ; refuser d'emblée (s'écarte de l'ADR 0041, statut jugé dans l'arbre courant).
