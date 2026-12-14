@@ -4,7 +4,7 @@ import { join } from 'node:path'
 import { describe, it } from 'node:test'
 import { fileURLToPath } from 'node:url'
 import {
-  atSliceTwo, commit, commitSpec, epicPlan, git, implementedSlice, makeRepository, makeSlicedRepository, pointTo, setHeader,
+  atSliceTwo, commit, commitSpec, epicPlan, git, implementedSlice, makeRepository, makeSlicedRepository, pointTo, setHeader, tracedSlice,
   temporaryDirectory, workItemDirectoryOf, writeWorkItem,
 } from './helpers.mjs'
 import { atelierWithEnv, clientWithDecoys, configDirectory, writeRegistry } from './helpers-companion.mjs'
@@ -77,7 +77,7 @@ describe('title of the active work item', () => {
     setHeader(draft, 'FEAT-20', { status: 'draft' })
     assert.equal(titleOk(draft, {}, '{step}'), 'spec', 'brouillon')
     assert.equal(titleOk(atSliceTwo().directory, {}, '{step}'), 'tests', 'tests d’abord')
-    assert.equal(titleOk(implementedSlice({ slice: 2 }).directory, {}, '{step} {progress}'), 'review 2/3', 'tranche implémentée')
+    assert.equal(titleOk(tracedSlice({ slice: 2 }).directory, {}, '{step} {progress}'), 'review 2/3', 'tranche implémentée')
     const epic = makeRepository('main')
     git(epic, 'switch', '-q', '-c', 'epic/EPIC-5-x')
     writeWorkItem(epic, { id: 'EPIC-5', files: epicPlan })
@@ -185,7 +185,7 @@ describe('session_title_format option', () => {
 
 describe('title: cases added after the review of slice 2', () => {
   it('un enfant d’EPIC dont la tranche est implémentée rend l’EPIC, la tranche et review [FEAT-107 AC-3]', () => {
-    const { directory } = implementedSlice({ slice: 2, extra: { rel_parent: 'EPIC-5' } })
+    const { directory } = tracedSlice({ slice: 2, extra: { rel_parent: 'EPIC-5' } })
     writeWorkItem(directory, { id: 'EPIC-5', relations: { branch: '' }, files: epicPlan })
     commitSpec(directory)
     assert.equal(titleOk(directory, {}, '{epic_id} {step} {progress}'), 'EPIC-5 review 2/3')
@@ -197,5 +197,58 @@ describe('title: cases added after the review of slice 2', () => {
     assert.notEqual(run.status, 0, run.output)
     assert.equal(run.stdout, '', run.stdout)
     assert.match(run.stderr, /inconnu/)
+  })
+})
+
+// The plan of an EPIC whose « Lots » table cites, in its « Chantier » column, the identifiers of each
+// entry of `cells` (one lot per entry, in order 1, 2…), as FEAT-108 writes it.
+function lotsPlan(epicId, cells) {
+  const rows = cells.map((cell, index) => `| ${index + 1} | ${cell} | lot ${index + 1} | FEAT | — | AC-${index + 1} |`)
+  return {
+    'plan.md': [
+      `# Plan : ${epicId} Titre`, '', '## Lots',
+      '| Ordre | Chantier | Lot | Type envisagé | Dépendances pressenties | AC globaux couverts |', '|---|---|---|---|---|---|',
+      ...rows, '',
+    ].join('\n'),
+  }
+}
+
+// FEAT-20 in slice 2 of 3, child of EPIC-55 whose plan has the lots `cells`.
+function childOfLots(cells) {
+  const { directory } = atSliceTwo({ header: { rel_parent: 'EPIC-55' } })
+  writeWorkItem(directory, { id: 'EPIC-55', relations: { branch: '' }, files: lotsPlan('EPIC-55', cells) })
+  commitSpec(directory)
+  return directory
+}
+
+describe('title: lot of a child in the plan of its EPIC', () => {
+  it('le format par défaut rend l’EPIC et le lot d’un enfant cité dans une cellule à plusieurs identifiants, dont un qui commence par le sien [FEAT-107 AC-1]', () => {
+    const directory = childOfLots(['FEAT-6', 'FEAT-200', 'FEAT-7', '', 'FEAT-8', 'FEAT-201, FEAT-200, FEAT-20'])
+    assert.equal(titleOk(directory), '[E55 L6] FEAT-20 2/3 · Essai FEAT-20')
+    assert.equal(titleOk(directory, {}, '{lot}'), '6')
+  })
+
+  it('un enfant que la colonne « Chantier » ne cite qu’en préfixe d’un autre identifiant n’a pas de lot : le groupe du lot disparaît [FEAT-107 AC-2, AC-3]', () => {
+    const directory = childOfLots(['FEAT-200', 'FEAT-2, FEAT-201'])
+    assert.equal(titleOk(directory, {}, 'lot={lot}'), 'lot=')
+    assert.equal(titleOk(directory), '[E55] FEAT-20 2/3 · Essai FEAT-20')
+  })
+
+  it('un enfant cité par deux lots prend le premier du tableau [FEAT-107 AC-3]', () => {
+    assert.equal(titleOk(childOfLots(['FEAT-6', 'FEAT-7', 'FEAT-20', 'FEAT-8', 'FEAT-9, FEAT-20']), {}, '{lot}'), '3')
+  })
+
+  it('{lot} se lit dans le plan de l’arbre courant, modifications non commitées comprises [FEAT-107 AC-3]', () => {
+    const directory = childOfLots(['FEAT-20', ''])
+    const planPath = join(workItemDirectoryOf(directory, 'EPIC-55'), 'plan.md')
+    writeFileSync(planPath, lotsPlan('EPIC-55', ['', 'FEAT-20'])['plan.md'])
+    assert.equal(titleOk(directory, {}, '{lot}'), '2')
+  })
+
+  it('{lot} est vide quand l’EPIC parent n’a pas de plan [FEAT-107 AC-3]', () => {
+    const { directory } = atSliceTwo({ header: { rel_parent: 'EPIC-55' } })
+    writeWorkItem(directory, { id: 'EPIC-55', relations: { branch: '' } })
+    commitSpec(directory)
+    assert.equal(titleOk(directory, {}, 'epic={epic};lot={lot}'), 'epic=55;lot=')
   })
 })
