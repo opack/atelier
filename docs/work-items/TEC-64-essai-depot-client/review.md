@@ -302,3 +302,47 @@ Idée du reviewer : `commitsOfLog` et `sliceIsDeclaredNoCode` n'ont pas de test 
 - Informations :
   - « Cette convention n'est pas celle d'Envo avant l'essai » ne se vérifie que par Didier (constat de sa part).
   - La suite annoncée par RD26 prolonge la règle de `skills/init/SKILL.md` sur `<ID>` gardé : à écrire en suite Fn au bilan (tranche 6).
+
+## Revue 1 : tranche 6 : 2026-12-15
+- Commit revu : 6bbfa94
+- Base : 61a101a (fusion de main 6453cb4 relue sur ses résolutions de conflit, version 0.37.0, journal)
+
+### Bloquant
+| Point | Fichier | Traitement |
+|---|---|---|
+| Aucun | | |
+
+### À discuter
+| Point | Fichier | Traitement |
+|---|---|---|
+| RD28. Règles d'étiquette du compagnon portées en partie dans `test-writer.md` (REF, `mode` reçu, lignes du plan au compte rendu) | plugins/atelier/agents/test-writer.md:25 | corrigé (f6b0c13) |
+| RD29. Le test d'AC-9 ne lit pas `test-writer.md`, seule source des règles d'écriture des tests depuis FEAT-79 | plugins/atelier/test/docs-test-labels.test.mjs:13 | test ajouté (2ad840c : nouveau `describe` sur `agents/test-writer.md`, sans toucher aux lignes existantes, choix de Didier) |
+
+- Bilan de la revue : aucun bloquant ; RD28 et RD29 corrigés selon l'arbitrage de Didier.
+- Informations :
+  - Les 12 résolutions de conflit de 6453cb4 ne perdent ni ne dénaturent aucun apport de main ni de TEC-64 ; la ligne de `CLAUDE.md` sur l'ADR 0037 (AC-8) est intacte ; AC-10 se fait à la clôture.
+  - `test/slices-no-code.test.mjs` (figé, tranche 4) : deux lignes ajoutées (import de `writeReview`, appel en tête d'`assertAccepted`), aucune ligne modifiée, aucune assertion changée.
+  - `npm test` : 2 tests de comptage des appels à git rouges (FEAT-88 AC-10, FEAT-89 AC-22), à l'identique sur main seul dans le conteneur cloud : sans lien avec la fusion.
+  - 64b187d reste couvert par l'exception acceptée RD1.
+  - Si main publie une autre 0.37.0 avant la fusion, remonter la version.
+
+## Revue 2 : tranche 6 : 2026-12-15
+- Commit revu : 2ad840c
+- Base : 61a101a
+- Corrections depuis la revue 1 : f6b0c13, 2ad840c
+
+### Bloquant
+| Point | Fichier | Traitement |
+|---|---|---|
+| Aucun | | |
+
+### À discuter
+| Point | Fichier | Traitement |
+|---|---|---|
+| RD30. Le test ajouté pour RD29 passait déjà avant f6b0c13 : contrôlé ligne par ligne, il ne garde aucune des trois règles ajoutées par RD28 | plugins/atelier/test/docs-test-labels.test.mjs:59 | |
+
+- Bilan de la revue : RD28 et RD29 réglés ; RD30 à trancher.
+- Informations :
+  - RD28 sans contradiction avec `skills/write-tests/SKILL.md` (`mode` du brief, clause REF écrite comme la clause FIX, lignes du plan au compte rendu).
+  - AC-9 ne nomme pas `agents/test-writer.md` : le test le lit comme la consigne de `write-tests` déléguée à son agent depuis FEAT-79, sans amendement.
+  - `site/cycle/tests.md:48` dit pour REF « étiquette (hors compagnon) » sans la ligne du plan : cohérent, le site renvoie au compagnon ailleurs.
