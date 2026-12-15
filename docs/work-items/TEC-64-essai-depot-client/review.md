@@ -372,3 +372,25 @@ Idée du reviewer : `commitsOfLog` et `sliceIsDeclaredNoCode` n'ont pas de test 
   - `site/reference/limites.md:183` ne cite pas la limite compagnon de la tranche « sans livrable de code », détaillée dans `site/projet/compagnon.md`.
   - `codeCommitsSince` (`lib/cli/slices.mjs:76-79`) dépend du littéral `--format=` de `codeLogArguments`.
   - RD25 (reporté) est aussi un écart à l'ADR 0037 : à ranger avec RD12 dans la suite du bilan.
+
+## Revue 2 : chantier : 2026-12-15
+- Commit revu : a03534a
+- Base : ef105f7 (origin/main)
+- Corrections depuis la revue 1 : d4272d3, 2851a6d, 41ad37e
+
+### Bloquant
+| Point | Fichier | Traitement |
+|---|---|---|
+| Aucun | | |
+
+### À discuter
+| Point | Fichier | Traitement |
+|---|---|---|
+| Aucun | | |
+
+- Bilan de la revue : RB2, RD31 et RD32 réglés, aucun point nouveau.
+- Informations :
+  - RB2 : motif équivalent à l'ancien `[—–]` (vérifié sur `sliceDeclaredNoCode` : « — » et « – », espaces multiples, tabulations acceptés ; « - », « —sans » et mots dans le titre refusés).
+  - `lib/slices.mjs:58` : ligne longue ; l'alternance des séparateurs pourrait être une constante partagée avec `SEGMENT_SEPARATOR` (forme, rien à trancher).
+  - Plus aucune mention de l'ADR 0011 dans `agents/`, `skills/`, `hooks/`, `lib/` ni `CLAUDE.md`.
+  - `check-commits` ne signale que 64b187d, couvert par RD1.
