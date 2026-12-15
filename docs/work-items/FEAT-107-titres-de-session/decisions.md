@@ -122,3 +122,6 @@ Une décision qui s'impose aux chantiers suivants (portée projet) devient un AD
 
 ## 2026-12-15 : essai réel (RD16, Didier)
 - Essai de Didier sur son poste, Claude Code 2.1.347, plugin de la branche (`claude --plugin-dir ./plugins/atelier`), titre lu par `/resume` : titre posé au premier prompt, titre donné par `/rename` gardé au prompt suivant. `{lot}` non observé en réel, faute d'enfant d'EPIC actif sous la main : la page des limites le dit, au lieu de le donner pour éprouvé.
+
+## 2026-12-15 : retour sur la branche du chantier (Didier)
+- Le travail fait sur `claude/busy-maxwell-yloqep` est ramené sur `feat/FEAT-107-titres-de-session` (avance rapide, sans réécriture), FEAT-107 y est rattaché par `/atelier:use` et la branche est poussée (1ddadac). À partir de là, les commandes d'atelier passent par la CLI de la branche (`node plugins/atelier/bin/atelier`), qui applique FEAT-109, le plugin installé dans le conteneur cloud étant plus ancien.

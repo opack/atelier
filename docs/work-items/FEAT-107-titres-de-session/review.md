@@ -228,3 +228,33 @@ Traitement d'un point, la cellule commence par l'un de ces mots-clés : corrigé
   - RD16, RD17 et RD18 vérifiés : `epicIdOf` seule règle du parent EPIC (frontières de l'ADR 0026 respectées), trace `overfit_checked_at` lue par la CLI de la branche, version éprouvée et `{lot}` non observé écrits dans les limites.
   - Le site dit le titre de `/rename` « gardé aux prompts suivants », l'essai l'a observé au prompt suivant : c'est le fonctionnement prévu (`session_title` relu à chaque prompt).
   - `tests_reviewed_at` et `spec_reviewed_at` toujours absents de l'en-tête : à régulariser avant la clôture.
+
+## Revue 1 : chantier : 2026-12-15
+- Commit revu : 1ddadac
+- Base : ebdc3ce (origin/main)
+
+### Bloquant
+| Point | Fichier | Traitement |
+|---|---|---|
+| RB1. Le helper `commandTitle` lance le binaire pour `atelier title`, contre l'ADR 0033 | `plugins/atelier/test/title-hook.test.mjs:60` | test ajouté (470b0a9) : tests rouverts, helper passé à `atelierWithEnv`, assertions inchangées, relus par test-reviewer (accord de Didier) |
+
+### À discuter
+| Point | Fichier | Traitement |
+|---|---|---|
+| RD19. La description de `hooks.json` ne cite pas le titre de session | `plugins/atelier/hooks/hooks.json:2` | corrigé (7494bbf) (accord de Didier) |
+| RD20. Commentaire « warns once » faux : l'avertissement revient à chaque épisode d'erreur | `plugins/atelier/lib/cli/title-hook.mjs:2` | corrigé (7494bbf) (accord de Didier) |
+| RD21. Normalisation des espaces écrite deux fois : un écart ferait prendre le titre d'atelier pour un `/rename` | `plugins/atelier/lib/title.mjs:504` | corrigé (7494bbf) : `renderTitle` rend `normalizeTitle(…)` (accord de Didier) |
+| RD22. La règle pure `isOff` vit dans `lib/cli/` | `plugins/atelier/lib/cli/title.mjs:253` | corrigé (7494bbf) : déplacée dans `lib/title.mjs`, test pur ajouté (470b0a9) (accord de Didier) |
+| RD23. En-tête et noms de tests périmés (« outside a Project session », « une seule fois par session ») | `plugins/atelier/test/title-hook.test.mjs:10`, `plugins/atelier/test/title.test.mjs:337` | test ajouté (470b0a9) : en-tête et noms alignés sur AC-14 amendé, assertions inchangées (accord de Didier) |
+| RD24. L'ADR proposé 0031 tranche aussi la langue des valeurs, renvoyée à FEAT-63 par la spec | `docs/work-items/FEAT-107-titres-de-session/adr/0031-placeholders-du-titre-contrat-stable.md:16` | corrigé (e7ef215) : la langue des valeurs est laissée à FEAT-63 (accord de Didier) |
+| RD25. AC-19 : la mesure indicative sous Windows n'est pas faite | `docs/work-items/FEAT-107-titres-de-session/spec.md` | |
+
+- Informations :
+  - Couverture : AC-1 à AC-17 par des tests cités et verts ; AC-18 relu, site construit ; AC-19 tenu sous Linux.
+  - Mesure d'AC-19 par le reviewer (clone jetable, Linux 4 cœurs, Node 22.23.5, médiane de 10 après une chauffe) : 121 ms hors Projet, 145 ms en session de Projet, 141 ms avec un EPIC actif, 71 ms dans un dépôt sans atelier.
+  - Traces de relecture : la CLI n'exige `spec_reviewed_at` que pour signer et `tests_reviewed_at` que pour figer ; ni l'une ni l'autre n'est rattrapable pour une étape passée, ni requise (ADR 0035). La réouverture de RB1 a posé `tests_reviewed_at`.
+  - Clôture : ADR proposés 0031 et 0032 à accepter ou rejeter par `/atelier:adr` (spec-critic en mode ADR pose `adrs_reviewed`), bilan avec sa section « Suites ».
+  - Le retour sur `feat/FEAT-107-titres-de-session` (1ddadac) n'est pas journalisé dans `decisions.md`.
+  - Un pointeur avec avertissement rend le hook muet alors que `atelier title` affiche le titre (OD14, accepté).
+  - Le message de format invalide renvoie à `/plugin configure atelier`, absent d'Orca ; l'exemple de `{lot}` du tableau du site est `6`, celui des rendus `L3`.
+  - Redondances de tests sans action : double `import` de `title.test.mjs`, test « declaration » qui double FEAT-44 AC-8, `hookTitle` qui recopie `hookIn` ; `title.test.mjs` approche 400 lignes.
