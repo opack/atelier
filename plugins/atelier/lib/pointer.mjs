@@ -195,8 +195,9 @@ function forkDecision({ id, official, changedFiles, facts }) {
 // and `discardedTracks` ([{ ref, branch, local }]: the discarded remote refs `r/b`, `local` whether `b` exists); null when the rule
 // does not apply (an EPIC without integration branch, which is attached to the current branch).
 // With `here` (`--here`, a fork: the work item becomes active on the current branch, `branch:` unchanged): the
-// current branch must not be `defaultBranch`, and `forkFacts` ({ holds, behind }, see forkDecision) tell whether HEAD
-// holds the official version, else it is fast-forwarded to it (never a switch).
+// current branch must not be `defaultBranch` (unless it is the official branch of the work item, found or diverged
+// from its remote ref), and `forkFacts` ({ holds, behind }, see forkDecision) tell whether HEAD holds the
+// official version, else it is fast-forwarded to it (never a switch).
 // Returns { refusal } (a message), { actions } (the git commands to run first, nothing is written) or
 // { attach } (the work item becomes active on the current branch; `write` says whether `branch:` is to be
 // written, when it is empty), with `warnings`.
@@ -210,7 +211,9 @@ export function decideUse({ id, branch, headers = [], entries = {}, changedFiles
   // An EPIC without integration branch is attached to the current branch whatever the flag: `--here` is `use`.
   const known = headers.find((candidate) => candidate.id === id)?.data ?? official?.header ?? null
   const fork = here && !(known && isEpicHeader(known) && !hasIntegrationBranch(known))
-  if (fork && defaultBranch && branch === defaultBranch) {
+  // On its official branch (found, or diverged from its remote ref), even the default one, `--here` follows the
+  // path of `use`. An ambiguous or unfound rule has no branch (null): the refusal stands.
+  if (fork && defaultBranch && branch === defaultBranch && official?.branch !== branch) {
     return { refusal: `${branch} est la branche par défaut : un chantier ne s’y rattache pas avec --here. Passe sur une branche de travail, puis relance la commande.` }
   }
   const target = headers.find((header) => header.id === id)
