@@ -1,7 +1,7 @@
-# 0039. Le compagnon tient les documents d'atelier hors du git du projet, à n'importe quel emplacement
+# 0039. Le compagnon tient les documents d'atelier hors du git du projet, à côté du projet ou dans un dossier qu'il ignore
 
 - Date :
-- Chantiers d'origine : FEAT-111
+- Chantiers d'origine : FEAT-52, FEAT-111
 - Remplace : 0016
 <!-- Champs facultatifs, une ligne chacun, sous Chantiers d'origine :
 - Décision prise le : AAAA-MM-JJ (ADR de rattrapage seulement : date de la décision d'origine)
@@ -13,6 +13,8 @@ posée par l'acceptation. Moins de 1 500 mots, dans la langue du projet. -->
 ## Contexte
 <!-- Ce qui impose une décision : la contrainte, la règle antérieure remplacée si elle n'a pas d'ADR. -->
 L'ADR 0016 a créé le dépôt compagnon pour travailler avec atelier sur un dépôt où l'on ne peut pas ajouter de fichiers. Il exigeait un compagnon « ni le projet, ni dans son arbre, ni un dossier qui le contient », sans dire pourquoi l'arbre du projet était exclu : la seule option rejetée qui s'en approchait était des documents ignorés par git **sans** dépôt git à eux, qui perdaient l'historique. Un dépôt git à part, rangé dans un dossier du projet que git ignore, n'a jamais été examiné. Rangé dans la copie principale du projet, il reste avec elle sur le disque, Claude y a accès sans réglage depuis cette copie, et ni le dépôt du client ni ses commits ne le voient. `git clean -fdx` épargne un dépôt git imbriqué (seul `-ffdx` l'efface).
+
+Les interdits qui restent ont chacun leur raison. Un compagnon de l'arbre que git n'ignore pas serait ajouté au dépôt du client par un `git add -A`, comme dépôt imbriqué, avec un simple avertissement de git facile à manquer. Un dossier qui contient des fichiers suivis du projet ferait lire ces fichiers du client comme des documents d'atelier, hors de la garde du code, puisque la racine d'atelier est reconnue la première. Le dossier git du projet est le stockage interne de git, hors de l'arbre de travail : « ignoré par git » n'y a pas de sens.
 
 ## Décision
 <!-- Une décision, un compromis : un « et » qui joint deux décisions qu'on pourrait défaire séparément en fait deux ADR.
@@ -42,6 +44,7 @@ Aucun contenu de chantier : ni écart du code, ni plan d'action, ni correction ;
 - Le plugin s'active au scope utilisateur, puisque rien dans le dépôt du client ne peut le déclarer.
 - Depuis un worktree ou un autre clone, un compagnon rangé dans la copie principale est hors de l'arbre : l'accès de Claude s'y règle comme pour un compagnon à côté du projet.
 - Coût : un compagnon rangé dans une copie de travail disparaît avec elle ; ce qui n'est pas poussé est perdu.
+- Coût : le registre garde des chemins absolus (ADR 0020) : déplacer ou renommer le projet rend introuvable un compagnon rangé dedans, jusqu'à son réenregistrement.
 - Coût : une recherche lancée depuis la racine du projet ne voit pas un compagnon ignoré ; les documents d'atelier se lisent par leur chemin.
 - Coût : les outils du client qui ne lisent pas les exclusions de git (formateurs et linters, y compris ceux que lancent les contrôles d'atelier, empaquetage, `COPY . .` d'un build Docker, archives) voient un compagnon rangé dans le projet, et peuvent l'emporter dans un artefact du client.
 - Coût : une mission sur plusieurs dépôts demande un compagnon par dépôt ; un même compagnon utilisé depuis plusieurs machines diverge, puisque atelier n'y tire jamais rien (ADR 0018).
