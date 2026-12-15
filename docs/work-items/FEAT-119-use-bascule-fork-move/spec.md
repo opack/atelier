@@ -10,7 +10,7 @@ created_at: 2026-12-13
 signed_by: Opack
 signed_at: 2026-12-13
 slice_tdd: yes
-tests_commit: 
+tests_commit: fa3034f
 slice: 5
 slice_base: fe1bdf60aae9916936ba166148308f87b3bf33bc
 adrs_reviewed: 0050
@@ -192,3 +192,4 @@ Dépôts jetables (helpers de `test/`, `helpers-companion.mjs` pour le compagnon
 - 2026-12-15 : tests rouverts (gel quitté : a92e80a) : RB2 et RD15 (revue 1, tranche 5) : move refuse un EPIC sans branche d'intégration (AC-23 amendé) ; le refus « déjà la branche officielle » invite à commiter la spec et decisions.md ; décision de l'utilisateur
 - 2026-12-15 : tests regelés : 221d395
 - 2026-12-15 : tests rouverts (gel quitté : 221d395) (Claude) : OD21 (vérification de surapprentissage après RB2) : refus de move pour un EPIC sans branche d'intégration présent seulement sur une autre branche (AC-23), test ajouté
+- 2026-12-15 : tests regelés : fa3034f
