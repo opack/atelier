@@ -52,10 +52,10 @@ export function planSlices(planText) {
   return sliceEntries(planText).map(({ number, text }) => ({ number, ...sliceAttributes(text) }))
 }
 
-// Whether the entry of slice `number` ends with the segment « — sans livrable de code » (« – »
-// accepted, case ignored): the slice delivers documents of the work item's folder only. Words in
+// Whether the entry of slice `number` ends with the no-code segment (any segment separator of the
+// vocabulary, case ignored): the slice delivers documents of the work item's folder only. Words in
 // the title do not count, the segment must close the line.
-const NO_CODE_SEGMENT = new RegExp(`\\s[—–]\\s+${escapeRegExp(VOCABULARY.plan.noCode).replace(/ +/g, '\\s+')}\\s*$`, 'i')
+const NO_CODE_SEGMENT = new RegExp(`\\s(?:${VOCABULARY.plan.segmentSeparators.map(escapeRegExp).join('|')})\\s+${escapeRegExp(VOCABULARY.plan.noCode).replace(/ +/g, '\\s+')}\\s*$`, 'i')
 
 export function sliceDeclaredNoCode(planText, number) {
   return sliceEntries(planText).some((entry) => entry.number === number && NO_CODE_SEGMENT.test(` ${entry.text}`))
