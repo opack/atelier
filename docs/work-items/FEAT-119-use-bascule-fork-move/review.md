@@ -207,3 +207,26 @@ Informations : remarques du relecteur sans rien à trancher, sans identifiant ; 
   - Appels git évitables avant certains refus ; `behind` calculé même quand `holds` est vrai.
   - `test/helpers.mjs` : la nouvelle section cite le chantier au lieu du domaine.
 - Bilan de la revue : un bloquant (RB2) corrigé après amendement d'AC-23 et tests ajoutés ; une correction directe (RD14) ; une décision (RD15) corrigée sur décision de l'utilisateur. Tests ajoutés en route : TR4 à TR9, OD21.
+
+## Revue 2 : tranche 5 : 2026-12-15
+- Commit revu : 43b056f
+- Base : fe1bdf6 (slice_base)
+- Corrections depuis la revue 1 : 209cecc, 9f9421e, 221d395, fa3034f, 06f2455
+
+### Bloquant
+| Point | Fichier | Traitement |
+|---|---|---|
+| Aucun | | |
+
+### À discuter
+| Point | Fichier | Traitement |
+|---|---|---|
+| RD16. Imports morts et commentaire d'en-tête périmé après le partage RD14 (forme) | plugins/atelier/lib/cli/pointer-move.mjs | corrigé (d8d7f4c) |
+
+- Informations :
+  - `move` lit `decisions.md` après l'écriture de la spec depuis 209cecc (choix consigné) ; un échec de lecture du modèle reste bruyant.
+  - `move` dépend du domaine `adr` pour le journal de décisions (`appendEntry`, `decisionsLogText`), cohérent avec `renderDecisionsLog`.
+  - `lib/pointer.mjs` fait 395 lignes : le prochain ajout devra le scinder.
+  - Un EPIC sans branche d'intégration absent de l'arbre déclenche encore des appels git avant son refus.
+  - Commentaire d'`ancestryFacts` (« null when there is none ») un peu ambigu.
+- Bilan de la revue : RB2, RD14, RD15 confirmés réglés ; une correction de forme (RD16).
