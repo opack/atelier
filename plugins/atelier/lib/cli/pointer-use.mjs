@@ -3,18 +3,16 @@
 // without writing `branch:` nor switching, or gives `merge --ff-only` towards the official ref.
 
 import { execFileSync } from 'node:child_process'
-import { readFileSync, writeFileSync } from 'node:fs'
 import { join } from 'node:path'
 import { atelierRootOf, FIXED_NAMES, toProjectRelativePath } from '../common.mjs'
 import { workItemIdFromDirectoryName } from '../identifiers.mjs'
 import { parseWorktrees } from '../branches.mjs'
-import { actionsText, branchHeaderProblem, decideUse, officialRuleApplies, specCommitDecision, withBranchHeader } from '../pointer.mjs'
-import { ensureAtelierDirectory } from './companion.mjs'
-import { committedFileText, findProjectRoot, gitOutput, isAncestor, isAncestorOfHead, requireConfig, uncommittedFiles } from './common.mjs'
+import { actionsText, decideUse, officialRuleApplies, specCommitDecision, withBranchHeader } from '../pointer.mjs'
+import { committedFileText, findProjectRoot, gitOutput, requireConfig, uncommittedFiles } from './common.mjs'
 import { currentBranch } from './identifiers.mjs'
 import { defaultBranchOf } from './integration.mjs'
-import { readOfficialBranch } from './pointer-official.mjs'
-import { pointerPath, readPointer, readSpecHeaders } from './pointer.mjs'
+import { ancestryFacts, readOfficialBranch, tipOf } from './pointer-official.mjs'
+import { readPointer, readSpecHeaders, writeBranchAndPointer } from './pointer.mjs'
 
 // Hash of the blob git would store for the spec (its filters applied: `core.autocrlf`, attributes), of the
 // file on disk or, with `text`, of that text as if it were the file.
@@ -43,10 +41,9 @@ export function specCommitOf(atelierRoot, specPath, branch) {
 // Facts of git for `use --here`: HEAD contains the version commit of the official branch, HEAD is an ancestor
 // of the tip of the ref that holds it.
 function forkFactsOf(projectRoot, official) {
-  const holds = Boolean(official.commit) && isAncestorOfHead(projectRoot, official.commit)
   const prefix = official.ref === official.branch ? 'refs/heads/' : 'refs/remotes/'
-  const tip = gitOutput(projectRoot, ['rev-parse', '--verify', '-q', `${prefix}${official.ref}^{commit}`])
-  return { holds, behind: !holds && tip !== null && isAncestor(projectRoot, 'HEAD', tip) }
+  const { holds, behind } = ancestryFacts(projectRoot, official.commit, 'HEAD', tipOf(projectRoot, `${prefix}${official.ref}`))
+  return { holds, behind: !holds && behind }
 }
 
 // `atelier use <ID>`: attaches the work item to the current branch (the `branch:` header is written only when
@@ -104,24 +101,7 @@ export function commandUse(args) {
     return
   }
   const specPath = join(target.directory, FIXED_NAMES.spec)
-  try {
-    if (decision.write) {
-      const specText = withBranchHeader(readFileSync(specPath, 'utf8'), branch)
-      if (specText === null) {
-        fail(`la spec de ${id} n’a pas d’en-tête : impossible d’y écrire « branch: ».`)
-      }
-      const problem = branchHeaderProblem(specText, branch)
-      if (problem) {
-        fail(problem)
-      }
-      // The spec first: a failure leaves the pointer untouched.
-      writeFileSync(specPath, specText)
-    }
-    ensureAtelierDirectory(projectRoot, config)
-    writeFileSync(pointerPath(projectRoot), `${JSON.stringify({ ...entries, [branch]: id }, null, 2)}\n`)
-  } catch (error) {
-    fail(`écriture impossible (${error.message})`)
-  }
+  writeBranchAndPointer({ projectRoot, config, id, branch, entries, specPath, writeBranch: decision.write, fail })
   if (json) {
     const spec = { path: specPath, ...specCommitOf(atelierRootOf(projectRoot, config), specPath, branch) }
     console.log(JSON.stringify({ id, branch, spec }, null, 2))

@@ -6,20 +6,18 @@ import { existsSync, readFileSync, writeFileSync } from 'node:fs'
 import { join } from 'node:path'
 import { atelierRootOf, FIXED_NAMES } from '../common.mjs'
 import { workItemIdFromDirectoryName } from '../identifiers.mjs'
-import { renderDecisionsLog } from '../adr.mjs'
 import { parseWorktrees } from '../branches.mjs'
-import { actionsText, branchHeaderProblem, withBranchHeader } from '../pointer.mjs'
-import { decideMove, moveEntry, officialSource, withDecisionEntry } from '../pointer-move.mjs'
-import { ensureAtelierDirectory } from './companion.mjs'
-import { findProjectRoot, gitOutput, isAncestor, isAncestorOfHead, pluginRoot, requireConfig, today, uncommittedFiles } from './common.mjs'
+import { actionsText } from '../pointer.mjs'
+import { appendEntry } from '../adr.mjs'
+import { decideMove, moveEntry, officialSource } from '../pointer-move.mjs'
+import { decisionsLogText } from './adr.mjs'
+import { findProjectRoot, gitOutput, isAncestor, isAncestorOfHead, requireConfig, today, uncommittedFiles } from './common.mjs'
 import { currentBranch } from './identifiers.mjs'
 import { defaultBranchOf } from './integration.mjs'
-import { readOfficialBranch } from './pointer-official.mjs'
-import { pointerPath, readPointer, readSpecHeaders } from './pointer.mjs'
+import { ancestryFacts, readOfficialBranch, tipOf } from './pointer-official.mjs'
+import { readPointer, readSpecHeaders, writeBranchAndPointer } from './pointer.mjs'
 import { specCommitOf } from './pointer-use.mjs'
 import { remoteOfBranchFunction, remotesOf } from './remote.mjs'
-
-const tipOf = (projectRoot, ref) => gitOutput(projectRoot, ['rev-parse', '--verify', '-q', `${ref}^{commit}`])
 
 // Facts about the branch to reach (`to`, the current branch when `current`): whether it exists (locally, else
 // by its remote ref), contains the official version, and is an ancestor of the official source.
@@ -31,8 +29,8 @@ function destinationOf(projectRoot, official, to, current, remoteOf) {
   const tip = localTip ?? (remoteRef ? `refs/remotes/${remoteRef}` : null)
   // Remote refs of the branch on remotes the rule does not designate (only looked for when nothing else holds it).
   const discarded = localTip || remoteRef ? [] : remotesOf(projectRoot).filter((name) => name !== remote && tipOf(projectRoot, `refs/remotes/${name}/${to}`)).map((name) => `${name}/${to}`)
-  const holds = Boolean(tip && official.commit) && (current ? isAncestorOfHead(projectRoot, official.commit) : isAncestor(projectRoot, official.commit, tip))
-  return { local: Boolean(localTip), remoteRef, discarded, holds, behind: Boolean(tip && sourceTip) && isAncestor(projectRoot, tip, sourceTip) }
+  const { holds, behind } = ancestryFacts(projectRoot, official.commit, tip, sourceTip)
+  return { local: Boolean(localTip), remoteRef, discarded, holds, behind }
 }
 
 // `atelier move <ID> [branch] [--reason <text>] [--json]`.
@@ -94,27 +92,20 @@ export function commandMove(args) {
   }
   const specPath = join(header.directory, FIXED_NAMES.spec)
   const decisionsPath = join(header.directory, FIXED_NAMES.decisions)
-  try {
-    const specText = withBranchHeader(readFileSync(specPath, 'utf8'), branch)
-    if (specText === null) {
-      fail(`la spec de ${id} n’a pas d’en-tête : impossible d’y écrire « branch: ».`)
-    }
-    const problem = branchHeaderProblem(specText, branch)
-    if (problem) {
-      fail(problem)
-    }
-    const current = existsSync(decisionsPath)
-      ? readFileSync(decisionsPath, 'utf8')
-      : renderDecisionsLog(readFileSync(join(pluginRoot, 'templates', FIXED_NAMES.decisions), 'utf8'), { id, title: header.data?.title ?? '' })
-    const entry = moveEntry({ date: today(), id, from: decision.from, to: decision.to, reason })
-    // The spec first: a failure leaves the other files untouched.
-    writeFileSync(specPath, specText)
-    writeFileSync(decisionsPath, withDecisionEntry(current, entry))
-    ensureAtelierDirectory(projectRoot, config)
-    writeFileSync(pointerPath(projectRoot), `${JSON.stringify({ ...entries, [branch]: id }, null, 2)}\n`)
-  } catch (error) {
-    fail(`écriture impossible (${error.message})`)
-  }
+  writeBranchAndPointer({
+    projectRoot,
+    config,
+    id,
+    branch,
+    entries,
+    specPath,
+    writeBranch: true,
+    fail,
+    alsoWrite: () => {
+      const current = existsSync(decisionsPath) ? readFileSync(decisionsPath, 'utf8') : decisionsLogText(id, header.data?.title)
+      writeFileSync(decisionsPath, appendEntry(current, moveEntry({ date: today(), id, from: decision.from, to: decision.to, reason })))
+    },
+  })
   if (json) {
     const spec = { path: specPath, ...specCommitOf(atelierRootOf(projectRoot, config), specPath, branch) }
     console.log(JSON.stringify({ id, branch, spec, decisions: { path: decisionsPath } }, null, 2))

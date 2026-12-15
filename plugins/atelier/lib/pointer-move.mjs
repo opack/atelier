@@ -2,7 +2,7 @@
 // facts of git come in as data (see lib/cli/pointer-move.mjs).
 
 import { VOCABULARY } from './vocabulary.mjs'
-import { ambiguousRefusal, closedThereWarning, DETACHED_HEAD, fastForwardAction, filesShown, isClosed, isOnBranch, leavingGuard, mergeRefusal, switchAction, trackAction, UNKNOWN_BRANCH } from './pointer.mjs'
+import { absentRefusal, ambiguousRefusal, cleanTreeRefusal, closedThereWarning, divergedRefusal, DETACHED_HEAD, fastForwardAction, isClosed, isOnBranch, leavingGuard, switchAction, trackAction, UNKNOWN_BRANCH, unknownRefusal, worktreeRefusal } from './pointer.mjs'
 import { specStatus } from './common.mjs'
 
 const ENTRY_TERMS = VOCABULARY.decisionEntry
@@ -21,11 +21,6 @@ export function moveEntry({ date, id, from, to, reason = '' }) {
   }
   lines.push(`- ${ENTRY_TERMS.consequence} : ${from} existe encore avec son en-tête périmé ; ${to} fait foi.`)
   return lines.join('\n')
-}
-
-// decisions.md text followed by `entry`, one blank line between them.
-export function withDecisionEntry(text, entry) {
-  return `${text.replace(/\s+$/, '')}\n\n${entry}\n`
 }
 
 // Decides `atelier move <id> [target]` from the current `branch`. `header` is the spec of the work item in the
@@ -49,7 +44,7 @@ export function decideMove({ id, branch, target = null, header = null, official,
   }
   if (official.kind === 'unfound') {
     if (!official.header) {
-      return { refusal: `${id} est introuvable dans l’arbre courant et dans les branches connues : vérifie l’identifiant, ou lance « git fetch » si le chantier vit sur un autre poste.` }
+      return { refusal: unknownRefusal(id) }
     }
     return { refusal: `La branche officielle de ${id} est introuvable (aucune version ne déclare sa propre branche) : le déplacement n’est pas encore possible.` }
   }
@@ -57,7 +52,7 @@ export function decideMove({ id, branch, target = null, header = null, official,
     return { refusal: ambiguousRefusal(id, official) }
   }
   if (official.kind === 'diverged') {
-    return { refusal: mergeRefusal(`Les versions de ${id} sur ${official.branch} et sur ${official.remoteRef ?? 'son suivi distant'} ont divergé`, official) }
+    return { refusal: divergedRefusal(id, official) }
   }
   const to = target ?? branch
   if (to === defaultBranch) {
@@ -69,11 +64,11 @@ export function decideMove({ id, branch, target = null, header = null, official,
   const switching = to !== branch
   if (switching) {
     if (changedFiles.length) {
-      return { refusal: `Une bascule vers ${to} exige un arbre propre : fichiers modifiés ou non suivis (${filesShown(changedFiles)}). Commite-les ou mets-les de côté, puis relance la commande.` }
+      return { refusal: cleanTreeRefusal(`Une bascule vers ${to}`, changedFiles) }
     }
     const other = worktrees.find((worktree) => worktree.branch === to)
     if (other) {
-      return { refusal: `${to} est déjà extraite dans un autre worktree : ${other.path}. Lance la commande depuis ce worktree.` }
+      return { refusal: worktreeRefusal(to, other.path) }
     }
   }
   const source = officialSource(official)
@@ -92,7 +87,7 @@ export function decideMove({ id, branch, target = null, header = null, official,
       return { refusal: `${to} ne contient pas la version officielle de ${id} (${official.branch}) et n’en est pas un ancêtre : la branche a divergé. Fusionne ${source} dans ${to} (git), puis relance la commande.` }
     }
     if (!switching && changedFiles.length) {
-      return { refusal: `La mise à jour de ${to} sur la version officielle de ${id} (${source}) exige un arbre propre : fichiers modifiés ou non suivis (${filesShown(changedFiles)}). Commite-les ou mets-les de côté, puis relance la commande.` }
+      return { refusal: cleanTreeRefusal(`La mise à jour de ${to} sur la version officielle de ${id} (${source})`, changedFiles) }
     }
     actions.push(fastForwardAction(source))
   }
@@ -100,7 +95,7 @@ export function decideMove({ id, branch, target = null, header = null, official,
     return { actions, warnings }
   }
   if (!header) {
-    return { refusal: `${id} est absent de l’arbre courant (pas de dossier de chantier avec une spec). Vérifie l’identifiant, ou change de branche si le chantier vit ailleurs.` }
+    return { refusal: absentRefusal(id) }
   }
   const exists = official.local || Boolean(official.remoteRef)
   const guard = leavingGuard({ id, branch, headers, entries, changedFiles, freePaths, workItemsDir, mode, ignoreCase })

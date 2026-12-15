@@ -48,7 +48,7 @@ export function readOfficialBranch(projectRoot, config, id, current) {
 }
 
 // Tip commit of a full ref, null when the ref does not exist.
-const tipOf = (projectRoot, ref) => gitOutput(projectRoot, ['rev-parse', '--verify', '-q', `${ref}^{commit}`])
+export const tipOf = (projectRoot, ref) => gitOutput(projectRoot, ['rev-parse', '--verify', '-q', `${ref}^{commit}`])
 
 // Facts of git about branch `branch` (null: none): `local` (the local branch exists, with or without the work
 // item), `remoteRef` (its short remote ref `r/b`, `r` being the remote of the rule, null when absent) and
@@ -67,4 +67,11 @@ function branchFacts(projectRoot, branch, remoteOf) {
     remoteRef: remoteTip ? `${remote}/${branch}` : null,
     localBehind: Boolean(localTip && remoteTip && localTip !== remoteTip && isAncestor(projectRoot, localTip, remoteTip)),
   }
+}
+
+// Ancestry facts shared by `use --here` and `move`: `holds` (the `holder` ref, 'HEAD' or a commit, contains the
+// official version `commit`) and `behind` (the holder is an ancestor of `upstream`, null when there is none).
+export function ancestryFacts(projectRoot, commit, holder, upstream) {
+  const holds = Boolean(holder && commit) && (holder === 'HEAD' ? isAncestorOfHead(projectRoot, commit) : isAncestor(projectRoot, commit, holder))
+  return { holds, behind: Boolean(holder && upstream) && isAncestor(projectRoot, holder, upstream) }
 }

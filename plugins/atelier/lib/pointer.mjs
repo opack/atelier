@@ -168,6 +168,31 @@ export function filesShown(files) {
   return `${files.slice(0, 5).join(', ')}${more}`
 }
 
+// Refusal for a work item found nowhere (neither in the current tree nor in the known branches).
+export function unknownRefusal(id) {
+  return `${id} est introuvable dans l’arbre courant et dans les branches connues : vérifie l’identifiant, ou lance « git fetch » si le chantier vit sur un autre poste.`
+}
+
+// Refusal for a work item absent from the current tree.
+export function absentRefusal(id) {
+  return `${id} est absent de l’arbre courant (pas de dossier de chantier avec une spec). Vérifie l’identifiant, ou change de branche si le chantier vit ailleurs.`
+}
+
+// Refusal for versions of the work item that diverged between the official branch and its remote ref.
+export function divergedRefusal(id, official) {
+  return mergeRefusal(`Les versions de ${id} sur ${official.branch} et sur ${official.remoteRef ?? 'son suivi distant'} ont divergé`, official)
+}
+
+// Refusal for an operation (`what`) that needs a clean tree: the files are cited.
+export function cleanTreeRefusal(what, changedFiles) {
+  return `${what} exige un arbre propre : fichiers modifiés ou non suivis (${filesShown(changedFiles)}). Commite-les ou mets-les de côté, puis relance la commande.`
+}
+
+// Refusal for a branch (`label`) already checked out in another worktree.
+export function worktreeRefusal(label, path) {
+  return `${label} est déjà extraite dans un autre worktree : ${path}. Lance la commande depuis ce worktree.`
+}
+
 // Warning for a work item closed in its official version, so it cannot be attached.
 export function closedThereWarning(id, official) {
   return `${id} est clos dans sa version officielle (${official.branch}) : il ne pourra pas y être rattaché.`
@@ -177,11 +202,10 @@ export function closedThereWarning(id, official) {
 // clean (the files are cited), a branch already checked out in another worktree (its path is given).
 function switchRefusal({ id, official, changedFiles, worktrees }) {
   if (changedFiles.length) {
-    const shown = filesShown(changedFiles)
-    return `Une bascule vers ${official.branch} (branche de ${id}) exige un arbre propre : fichiers modifiés ou non suivis (${shown}). Commite-les ou mets-les de côté, puis relance la commande.`
+    return cleanTreeRefusal(`Une bascule vers ${official.branch} (branche de ${id})`, changedFiles)
   }
   const other = worktrees.find((worktree) => worktree.branch === official.branch)
-  return other ? `${official.branch} (branche de ${id}) est déjà extraite dans un autre worktree : ${other.path}. Lance la commande depuis ce worktree.` : null
+  return other ? worktreeRefusal(`${official.branch} (branche de ${id})`, other.path) : null
 }
 
 // Decision of `use --here` for a work item whose official branch is not the current one (a fork: no switch):
@@ -195,8 +219,7 @@ function forkDecision({ id, official, changedFiles, facts }) {
     return { refusal: `HEAD ne contient pas la version officielle de ${id} (${official.branch}) et n’en est pas un ancêtre : la branche courante a divergé. Fusionne ${official.ref} dans la branche courante (git), puis relance la commande.` }
   }
   if (changedFiles.length) {
-    const shown = filesShown(changedFiles)
-    return { refusal: `La mise à jour de la branche courante sur la version officielle de ${id} (${official.ref}) exige un arbre propre : fichiers modifiés ou non suivis (${shown}). Commite-les ou mets-les de côté, puis relance la commande.` }
+    return { refusal: cleanTreeRefusal(`La mise à jour de la branche courante sur la version officielle de ${id} (${official.ref})`, changedFiles) }
   }
   return { actions: [fastForwardAction(official.ref)], warnings: [] }
 }
@@ -253,12 +276,12 @@ export function decideUse({ id, branch, headers = [], entries = {}, changedFiles
     return { refusal: `${branch} est la branche par défaut : un chantier ne s’y rattache pas avec --here. Passe sur une branche de travail, puis relance la commande.` }
   }
   const target = headers.find((header) => header.id === id)
-  const absent = `${id} est absent de l’arbre courant (pas de dossier de chantier avec une spec). Vérifie l’identifiant, ou change de branche si le chantier vit ailleurs.`
+  const absent = absentRefusal(id)
   if (!official && !target) {
     return { refusal: absent }
   }
   if (official && !target && !official.header) {
-    return { refusal: `${id} est introuvable dans l’arbre courant et dans les branches connues : vérifie l’identifiant, ou lance « git fetch » si le chantier vit sur un autre poste.` }
+    return { refusal: unknownRefusal(id) }
   }
   // An EPIC without integration branch found only elsewhere (`official` is given, `target` is absent): it is
   // not led on a branch of its own, so no switch. (Present in the tree, the rule does not apply: see officialRuleApplies.)
@@ -275,7 +298,7 @@ export function decideUse({ id, branch, headers = [], entries = {}, changedFiles
       return { refusal: ambiguousRefusal(id, official) }
     }
     if (official.kind === 'diverged') {
-      return { refusal: mergeRefusal(`Les versions de ${id} sur ${official.branch} et sur ${official.remoteRef ?? 'son suivi distant'} ont divergé`, official) }
+      return { refusal: divergedRefusal(id, official) }
     }
     if (official.kind === 'unfound') {
       if (!target || !write || fork) {
