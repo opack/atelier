@@ -201,3 +201,8 @@ Une décision qui dépasse le chantier (choix de lib, convention, architecture) 
 - OD47 (Didier, option A, validée avec le commit) : `clone` a les deux souplesses de `create` (OD26) : la limite du site et la ligne de `clone` le disent. Écarté : aligner le code de `create` et `clone` sur `prepare` (hors tranche ; possible suite au bilan).
 - OD48 (correction directe) : la marche de déplacement fait lancer `prepare` sans condition (il accepte un dossier existant et pose l'exclusion s'il le faut), pour ne pas dépendre d'un `.gitignore` lié à la branche.
 - Informations traitées au passage : redondance de la page du compagnon, sous-modules en puce à part, « dossier laissé vide » limité à l'échec du clonage, worktrees liés dans la marche de déplacement.
+
+## 2026-12-15 (Claude) : revue du chantier, corrections directes
+- RD29 (354c7b6) : la skill init cite l'ADR 0039 (qui remplace 0016) pour le refus de plusieurs dépôts sur un compagnon ; la skill follow-ups dit que le chemin du bilan est complet pour un compagnon, même rangé dans l'arbre du projet.
+- RD30 (2f664d4) : `create` et `clone` partagent `emptiedPlace` (même phrase de nettoyage) ; `prepare` emploie le `pathspec` exporté de `lib/cli/companion-place.mjs`, au lieu d'en recopier la règle, y compris pour le refus des caractères de motif.
+- RD31, vérifications de la spec faites au commit 354c7b6 : `npm ci && npm run build` du site réussit (AC-11) ; mesure `npm run measure:tests` du reviewer au commit 607b1ad : suite complète en série 225 à 234 s, fichiers du chantier de 0,7 s (`companion-clone-ssh`) à 5,1 s (`next-step-companion`) (§6 Performance).

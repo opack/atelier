@@ -347,3 +347,33 @@ Informations : remarques du relecteur sans rien à trancher, sans identifiant ; 
   - L'ADR 0039 est à accepter par `/atelier:adr` avant la clôture.
   - Commits hors convention : 546be28, ea28d52, 76e429c, d8d6b71, couverts par l'exception RD2.
 - Bilan de la revue : aucun point ; tranche prête à valider.
+
+## Revue 1 : chantier : 2026-12-15
+- Commit revu : 607b1ad
+- Base : ebdc3ce (base de fusion avec origin/main), diff relu : ebdc3ce..607b1ad
+
+### Bloquant
+| Point | Fichier | Traitement |
+|---|---|---|
+| Aucun | | |
+
+### À discuter
+| Point | Fichier | Traitement |
+|---|---|---|
+| RD28. Le refus d'un compagnon égal au projet ou qui le contient dit encore « ni dans son arbre » (règle de l'ADR 0016) | `plugins/atelier/lib/companion-place.mjs:59` | en attente du choix de l'utilisateur |
+| RD29. Deux consignes de skills restées sur l'ancienne règle (ADR 0016 cité, chemin complet « hors du projet ») | `plugins/atelier/skills/init/SKILL.md:90`, `plugins/atelier/skills/follow-ups/SKILL.md:50` | corrigé (354c7b6) |
+| RD30. Duplications entre tranches : phrase de nettoyage de `create`/`clone`, règle du pathspec dans `prepare` | `plugins/atelier/lib/cli/companion-create.mjs:91`, `plugins/atelier/lib/cli/companion-prepare.mjs:22` | corrigé (2f664d4) |
+| RD31. Build du site (AC-11) et mesure de performance (§6) exigés par la spec, non tracés | `spec.md:115` | corrigé (354c7b6) : build du site réussi, mesure consignée dans `decisions.md` |
+| RD32. La skill juge elle-même si l'emplacement est dans l'arbre du projet ; `prepare` ne le dit pas (ADR 0026) | `plugins/atelier/skills/init/SKILL.md` (C3), `plugins/atelier/lib/cli/companion-prepare.mjs:143` | en attente du choix de l'utilisateur |
+
+- Informations :
+  - `skills/init/SKILL.md:122` ne liste pas le refus par `create` d'un `workItemsDir` ou `adrDir` hors du compagnon : C3 impose des chemins relatifs, refus bruyant et clair.
+  - L'ADR 0039 est cohérent avec le code livré ; à accepter par `/atelier:adr` avant la clôture, puis vérifier que 0016 passe dans `superseded/`.
+  - AC-1 à AC-10 et AC-12 couverts par des tests verts ; AC-11 vérifié en revue.
+  - `test/companion-tree-code.test.mjs` garde une douzaine d'imports inutilisés (reste de RD7), à nettoyer à une prochaine réouverture.
+  - Fichiers au seuil : `lib/common.mjs` 400 lignes, `test/commit-docs.test.mjs` 397, `test/companion-tree-places.test.mjs` 390.
+  - `ignoresCase` défini dans `lib/cli/companion-place.mjs` et ré-exporté par `companion-roots.mjs`.
+  - En compagnon, deux `rev-parse` par hook (`repositoryRoots`, `repositoryLayout`) qu'on pourrait fusionner.
+  - `layExclusion` (prepare) recopie la lecture/écriture d'`info/exclude` d'`excludeLine` ; réutilisation impossible sans déplacer `excludeFilePath`/`excludeLine` (cycle d'import).
+  - Liste des fichiers de `plan.md` datée ; chaque écart est consigné dans `decisions.md`.
+  - Commits hors convention : 546be28, ea28d52, 76e429c, d8d6b71, couverts par l'exception RD2.
