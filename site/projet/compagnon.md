@@ -18,7 +18,7 @@ atelier distingue deux racines :
 
 Dans un projet atelier, les deux racines sont le même dossier. `atelier status --json` donne les deux (`codeRoot`, `atelierRoot`), le mode (`project` ou `companion`) et l’état de la copie de travail.
 
-Le compagnon reste sur **une seule branche**. Il n’a aucun état local : le pointeur, le débrayage et l’état du hook de fin restent dans le dossier `.atelier/` de chaque copie de travail du projet. Il peut être dans l’arbre du projet (à condition que git l’ignore et qu’aucun fichier suivi n’y soit), ou hors du projet. Atelier refuse le dossier du projet lui-même, `.atelier/` lui-même, un dossier qui contient le projet, un worktree lié ou le dossier git du projet, un dossier de l’arbre qui contient des fichiers suivis, et un emplacement atteint par un lien (voir les limites).
+Le compagnon reste sur **une seule branche**. Il n’a aucun état local : le pointeur, le débrayage et l’état du hook de fin restent dans le dossier `.atelier/` de chaque copie de travail du projet. Il peut être dans l’arbre du projet (à condition que git l’ignore et qu’aucun fichier suivi n’y soit), ou hors du projet. atelier refuse le dossier du projet lui-même, `.atelier/` lui-même, un dossier qui contient le projet, un worktree lié ou le dossier git du projet, un dossier de l’arbre qui contient des fichiers suivis, et un emplacement atteint par un lien (voir les limites).
 
 ## Le registre
 
@@ -52,7 +52,7 @@ Dans une session Claude Code ouverte sur le dépôt du projet :
 
 Sur un dépôt sans configuration ni compagnon enregistré, `init` demande si le dépôt accueille les fichiers d’atelier ou s’il faut un compagnon. Pour un compagnon, il :
 
-1. demande l’emplacement, `.atelier/companion/` dans le projet par défaut, et si le compagnon est neuf, à cloner ou déjà présent. Il le prépare avec `atelier companion prepare [<emplacement>]` (le dossier est créé et, dans l’arbre du projet, une ligne d’exclusion ancrée est posée dans `info/exclude`) ;
+1. demande l’emplacement, `.atelier/companion/` dans le projet par défaut, et si le compagnon est neuf, à cloner ou déjà présent. Il le prépare avec `atelier companion prepare [<emplacement>]` (le dossier est créé et, dans l’arbre du projet, une ligne d’exclusion ancrée est posée dans `info/exclude` s’il le faut) ;
 2. détecte les contrôles du projet (ils s’exécutent dans le dépôt du projet) : à adapter si le compagnon est dans l’arbre (voir les limites) ;
 3. écrit `branchFormat` et `commitFormat` explicitement : les conventions du client qu’il détecte, que vous validez, sinon `null`. Un ticket du client (`JIRA-123`) n’est jamais traduit en identifiant d’atelier, qui n’a rien à faire dans ses branches ni dans ses commits. Puis, avec la configuration ainsi construite :
    - compagnon neuf : `atelier companion create <emplacement>` écrit tout le squelette (dépôt git, configuration lue sur l’entrée standard, dossiers des chantiers et des ADR, commit d’installation). Le compagnon neuf n’a aucun remote : donnez-lui-en un par `git -C "<compagnon>" remote add origin <url>`, puis poussez ;
@@ -112,12 +112,12 @@ Un EPIC sans branche d’intégration se clôt sans branche ni PR dans le projet
 
 ## Déplacer un compagnon vers `.atelier/companion/`
 
-Atelier ne déplace pas un compagnon existant à votre place. Pour le ranger sous `.atelier/companion/` de la copie principale du projet, à la main :
+atelier ne déplace pas un compagnon existant à votre place. Pour le ranger sous `.atelier/companion/` de la copie principale du projet, à la main :
 
 1. déplacez le dossier du compagnon (`mv`), compagnon à jour et commité : son historique git le suit ;
 2. lancez `atelier companion prepare` : il accepte le dossier existant et pose, s’il le faut, l’exclusion dans `info/exclude` ;
 3. enregistrez le nouvel emplacement : `atelier companion register "<projet>/.atelier/companion"` remplace l’entrée du registre ;
-4. retirez l’ancien chemin de `permissions.additionalDirectories` dans `.claude/settings.local.json` (celui de la copie principale, et celui de chaque worktree lié qui l’a gardé dans le sien) : le compagnon est maintenant dans le dossier du projet, `atelier companion setup` ne lui en ajoute plus ;
+4. retirez l’ancien chemin de `permissions.additionalDirectories` dans `.claude/settings.local.json` (celui de la copie principale, et celui de chaque worktree lié qui l’a gardé dans le sien) : dans la copie principale, le compagnon est maintenant dans le dossier du projet et `atelier companion setup` ne lui en ajoute plus ; dans chaque worktree lié, relancez `/atelier:init`, qui y ajoute le nouveau chemin ;
 5. relancez `/atelier:init` pour vérifier la copie.
 
 ## Limites
