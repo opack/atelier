@@ -346,3 +346,29 @@ Idée du reviewer : `commitsOfLog` et `sliceIsDeclaredNoCode` n'ont pas de test 
   - RD28 sans contradiction avec `skills/write-tests/SKILL.md` (`mode` du brief, clause REF écrite comme la clause FIX, lignes du plan au compte rendu).
   - AC-9 ne nomme pas `agents/test-writer.md` : le test le lit comme la consigne de `write-tests` déléguée à son agent depuis FEAT-79, sans amendement.
   - `site/cycle/tests.md:48` dit pour REF « étiquette (hors compagnon) » sans la ligne du plan : cohérent, le site renvoie au compagnon ailleurs.
+
+## Revue 1 : chantier : 2026-12-15
+- Commit revu : be06f59
+- Base : ef105f7 (origin/main)
+
+### Bloquant
+| Point | Fichier | Traitement |
+|---|---|---|
+| RB2. Le segment « sans livrable de code » est lu avec des séparateurs écrits en dur au lieu de `VOCABULARY.plan.segmentSeparators` (ADR 0009) | plugins/atelier/lib/slices.mjs:58 | corrigé (d4272d3) |
+
+### À discuter
+| Point | Fichier | Traitement |
+|---|---|---|
+| RD31. `agents/step-runner.md` renvoie encore à l'ADR 0011, remplacé par l'ADR 0037 dans ce chantier | plugins/atelier/agents/step-runner.md:20 | corrigé (2851a6d) |
+| RD32. `skills/write-tests/SKILL.md` recopie la règle du lien test ↔ critère en compagnon dont `agents/test-writer.md` est la seule source | plugins/atelier/skills/write-tests/SKILL.md:58 | corrigé (41ad37e : la skill ne garde que ce qu'elle fait, écrire les lignes rendues et créer `plan.md` nu) |
+
+- Bilan de la revue : RB2, RD31 et RD32 corrigés selon l'arbitrage de Didier.
+- Informations :
+  - AC-1, AC-2, AC-9 et AC-11 couverts par leurs tests ; AC-3 vérifié à la revue ; AC-4 à AC-7 constatés au journal ; AC-8 tenu (ADR 0037 accepté, 0011 dans `superseded/`, `CLAUDE.md` à jour) ; rien n'empêche AC-10 à la clôture.
+  - Les 2 tests de comptage des appels à git rouges en cloud (FEAT-88 AC-10, FEAT-89 AC-22) sont sans lien avec le diff.
+  - Fusions 2968aa8 et 4ebfb64 sans conflit ; 2d554d5 et 6453cb4 déjà relues en tranches 5 et 6.
+  - 64b187d reste couvert par l'exception acceptée RD1.
+  - `plan.md` annonce `CLAUDE.md` « (clôture) », fait en tranche 3 : écart expliqué dans `decisions.md`.
+  - `site/reference/limites.md:183` ne cite pas la limite compagnon de la tranche « sans livrable de code », détaillée dans `site/projet/compagnon.md`.
+  - `codeCommitsSince` (`lib/cli/slices.mjs:76-79`) dépend du littéral `--format=` de `codeLogArguments`.
+  - RD25 (reporté) est aussi un écart à l'ADR 0037 : à ranger avec RD12 dans la suite du bilan.
