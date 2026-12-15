@@ -11,7 +11,7 @@ created_at: 2026-12-09
 signed_by: Opack
 signed_at: 2026-12-09
 slice_tdd: 
-tests_commit: c903cc9
+tests_commit: 
 slice: chantier
 slice_base: 1ddadacefad0eb2ac33df2b2041b54acc847b6bb
 overfit_checked_at: 
@@ -176,3 +176,4 @@ Questions si manquant : qui peut lire / écrire quoi, et où l'autorisation est-
 - 2026-12-14 : tests regelés : 7e4eeb0
 - 2026-12-14 : tests rouverts (gel quitté : 7e4eeb0) : OD24 (overfit-checker, tranche 6) : ajouter un test de {lot} dans le titre posé par le hook hook-title
 - 2026-12-14 : tests regelés : c903cc9
+- 2026-12-15 : tests rouverts (gel quitté : c903cc9) : Revue du chantier : RB1 (le helper commandTitle de title-hook.test.mjs lance le binaire, contre l'ADR 0033), RD23 (en-tête et noms de tests périmés, assertions inchangées), RD22 (test pur de isOff déplacé dans lib/title.mjs)
