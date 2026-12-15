@@ -55,3 +55,22 @@ describe('test labels in the instructions, in an atelier project', () => {
     assert.ok(lines('agents/reviewer.md').some(coverageByCitation), 'agents/reviewer.md : plus de couverture par citation')
   })
 })
+
+describe('test labels in the test writer instructions, in a companion', () => {
+  const path = 'agents/test-writer.md'
+
+  it('test-writer : toute ligne qui demande l’étiquette des tests en réserve l’usage hors compagnon [TEC-64 AC-9]', () => {
+    const unscoped = lines(path).filter((line) => asksForLabel(line) && !mentionsCompanion(line))
+    assert.deepEqual(unscoped, [], `${path} : étiquette demandée sans exception pour le compagnon`)
+  })
+
+  it('test-writer : en compagnon, le lien test ↔ critère s’écrit dans le plan.md du chantier, fichier › nom du test [TEC-64 AC-9]', () => {
+    const text = lines(path)
+    assert.ok(text.some(planLink), `${path} : aucune ligne ne situe le lien test ↔ critère dans plan.md en compagnon (fichier › nom du test)`)
+    assert.ok(text.some((line) => companionMode.test(line)), `${path} : le compagnon n’est pas reconnu par \`mode\` qui vaut \`companion\``)
+  })
+
+  it('test-writer : l’étiquette [<ID> AC-x] reste demandée dans un projet atelier [TEC-64 AC-9]', () => {
+    assert.ok(lines(path).some((line) => line.includes('[<ID> AC-x]')), `${path} : l’étiquette n’est plus demandée`)
+  })
+})
