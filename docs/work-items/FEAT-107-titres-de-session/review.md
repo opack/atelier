@@ -258,3 +258,23 @@ Traitement d'un point, la cellule commence par l'un de ces mots-clés : corrigé
   - Un pointeur avec avertissement rend le hook muet alors que `atelier title` affiche le titre (OD14, accepté).
   - Le message de format invalide renvoie à `/plugin configure atelier`, absent d'Orca ; l'exemple de `{lot}` du tableau du site est `6`, celui des rendus `L3`.
   - Redondances de tests sans action : double `import` de `title.test.mjs`, test « declaration » qui double FEAT-44 AC-8, `hookTitle` qui recopie `hookIn` ; `title.test.mjs` approche 400 lignes.
+
+## Revue 2 : chantier : 2026-12-15
+- Commit revu : ee3e070
+- Base : ebdc3ce (origin/main)
+- Corrections depuis la revue 1 : 470b0a9, 7494bbf, e7ef215
+
+### Bloquant
+| Point | Fichier | Traitement |
+|---|---|---|
+| Aucun | | |
+
+### À discuter
+| Point | Fichier | Traitement |
+|---|---|---|
+| Aucun | | |
+
+- Informations :
+  - RB1, RD19 à RD24 vérifiés : `commandTitle` dans le processus (ADR 0033), réouverture, relecture par test-reviewer et regel tracés ; une seule règle des espaces ; `isOff` dans le module pur (ADR 0026) ; ADR 0031 resserré sur les noms. RD25 (mesure Windows) non jugé, en attente.
+  - Faute d'accord dans le nom du test pur de `isOff` (« quelle que soit la casse et les espaces ») : à corriger à une prochaine réouverture.
+  - `title.test.mjs` à 391 lignes : le prochain ajout le scindera.
