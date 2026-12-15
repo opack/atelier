@@ -125,3 +125,6 @@ Une décision qui s'impose aux chantiers suivants (portée projet) devient un AD
 
 ## 2026-12-15 : retour sur la branche du chantier (Didier)
 - Le travail fait sur `claude/busy-maxwell-yloqep` est ramené sur `feat/FEAT-107-titres-de-session` (avance rapide, sans réécriture), FEAT-107 y est rattaché par `/atelier:use` et la branche est poussée (1ddadac). À partir de là, les commandes d'atelier passent par la CLI de la branche (`node plugins/atelier/bin/atelier`), qui applique FEAT-109, le plugin installé dans le conteneur cloud étant plus ancien.
+
+## 2026-12-15 : mesure d'AC-19 sous Windows (RD25, Didier)
+- Mesure indicative de `atelier hook-title` sous Windows, poste de Didier, Node 22.23.1, FEAT-107 actif (revue du chantier) sur `feat/FEAT-107-titres-de-session`, 10 exécutions après une de chauffe, une session différente à chaque fois (PowerShell, `Measure-Command`) : médiane 219 ms, sous le budget de 300 ms. Linux (reviewer, revue 1 du chantier) : 121 ms hors Projet, 145 ms en session de Projet. Les deux mesures vont au bilan.
