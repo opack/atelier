@@ -262,7 +262,7 @@ Informations : remarques du relecteur sans rien à trancher, sans identifiant ; 
 |---|---|---|
 | RD19. La règle de `remoteEnv` (ordre ssh, `BatchMode`, bornes d'OD30) n'est pas une fonction pure de `lib/remote.mjs`, et OD30 et OD33 n'ont aucun test | `lib/cli/common.mjs:70-88`, `lib/cli/commit-docs.mjs:46` | corrigé (2d47240) : fonction pure `remoteEnvironment` de `lib/remote.mjs`, tests ajoutés 0f5e15a (dont OD30 et OD33) ; option A, choix de Didier |
 | RD20. `maskedAddress` rangé dans le module des emplacements, alors qu'il relève des adresses distantes | `lib/companion-place.mjs:85-92` | corrigé (2d47240) : déplacé dans `lib/remote.mjs`, tests 0f5e15a ; option C, choix de Didier |
-| RD21. Tests du clonage encore rangés en partie par point de contrôle (`companion-clone-arguments.test.mjs`), imports inutilisés, `preparedProject` en double | `test/companion-clone*.test.mjs`, `test/companion-create.test.mjs`, `test/helpers-clone.mjs` | reporté (tranche 7) : rangement à l'identique par comportement à la réouverture des tests de la tranche 7, ligne du plan (option B, choix de Didier) |
+| RD21. Tests du clonage encore rangés en partie par point de contrôle (`companion-clone-arguments.test.mjs`), imports inutilisés, `preparedProject` en double | `test/companion-clone*.test.mjs`, `test/companion-create.test.mjs`, `test/helpers-clone.mjs` | corrigé (c9d0ada), reporté de la tranche 6 : rangement à l'identique par comportement à la réouverture des tests de la tranche 7, ligne du plan (option B, choix de Didier) |
 
 - Informations :
   - RD12 réglé (8d32806, D3 1a6db3c) ; D2 vérifiée : `commandClone` passe `CLONE_LIMIT_MS` (`lib/cli/companion-create.mjs:159`).
@@ -297,3 +297,31 @@ Informations : remarques du relecteur sans rien à trancher, sans identifiant ; 
   - L'ADR 0039 est à accepter par `/atelier:adr` avant la clôture.
   - Commits hors convention : 546be28, ea28d52, 76e429c, d8d6b71, couverts par l'exception RD2.
 - Bilan de la revue : aucun bloquant ; RD19 et RD20 corrigés ; tranche prête à valider.
+
+## Revue 1 : tranche 7 : 2026-12-15
+- Commit revu : da6a8c0
+- Base : eb4e806 (slice_base), diff relu : 19e65d8..da6a8c0 (sans la fusion de main 19e65d8)
+
+### Bloquant
+| Point | Fichier | Traitement |
+|---|---|---|
+| RB1. La référence dit encore que `.atelier/` est protégé dans son ensemble, sans exception pour un compagnon rangé dessous (AC-11) | `site/reference/configuration.md:267-269` | en attente du choix de Didier |
+
+### À discuter
+| Point | Fichier | Traitement |
+|---|---|---|
+| RD22. La ligne `create` renvoie à une limite sous un titre qui n'existe plus et omet le refus de `workItemsDir`/`adrDir` hors du compagnon | `site/reference/commandes.md:86` | corrigé (2537ed9) |
+| RD23. « Adresse masquée » : seuls les identifiants sont masqués, l'adresse figure dans le `git clone` manuel | `skills/init/SKILL.md:132`, `site/reference/commandes.md:87` | corrigé (2537ed9) |
+| RD24. Quand `prepare` pose l'exclusion : formule imprécise dans la skill et sur le site | `skills/init/SKILL.md:92`, `site/projet/compagnon.md:55` | corrigé (2537ed9) |
+| RD25. La marche de déplacement oublie que `setup` ajoute encore le compagnon dans un worktree lié | `site/projet/compagnon.md:120-121` | corrigé (2537ed9) |
+| RD26. « Atelier » avec majuscule sur le site, nom interne `nested` dans la skill | `site/projet/compagnon.md:21,115`, `skills/init/SKILL.md:139` | corrigé (2537ed9) |
+| RD27. « Jusqu'à un nouveau `/atelier:init` » est faux pour un compagnon dans l'arbre : init ne relance pas `setup` quand la copie est configurée | `site/projet/compagnon.md:62` | en attente du choix de Didier |
+
+- Informations :
+  - RD21 réglé à l'identique (c9d0ada) : tests ssh dans `companion-clone-ssh.test.mjs`, adresse et emplacement interdit dans `companion-clone.test.mjs`, `maskedAddress` dans `remote.test.mjs`, `preparedProject` partagé, seuls les imports inutilisés et les en-têtes changent.
+  - Skill et site justes, comparés au code, sur les refus de `prepare`, les deux souplesses de `create` et `clone`, le dossier laissé vide, `setup` dans l'arbre, `register` et le sous-module.
+  - Pas de tutoiement sur le site ; aucun nom de personne réelle hors des documents du chantier.
+  - `test/helpers-companion.mjs:214` : `preparedProject` exporté à part de la liste `export { … }` (style).
+  - L'ADR 0039 (remplace 0016) est à accepter par `/atelier:adr` avant la clôture.
+  - Commits hors convention : 546be28, ea28d52, 76e429c, d8d6b71, couverts par l'exception RD2.
+- Bilan de la revue : RB1 et RD27 soumis à Didier ; RD22 à RD26 corrigés directement (supervision light).
