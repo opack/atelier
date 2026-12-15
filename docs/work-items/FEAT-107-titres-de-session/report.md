@@ -90,6 +90,7 @@ Avant chaque prompt, atelier donne à la conversation un titre calculé à parti
 - F2 : le message de format invalide du hook renvoie à `/plugin configure atelier`, absent d'Orca et des sessions cloud. Il faut renvoyer aussi au réglage par `pluginConfigs`.
 - F3 : à la prochaine réouverture de `plugins/atelier/test/title.test.mjs` (391 lignes, à scinder au prochain ajout), corriger la faute d'accord du nom du test de `isOff` (« quelle que soit la casse et les espaces »).
 - F4 : le plugin installé par le script d'installation de l'environnement cloud (0.32.1) est en retard sur `main`. Le script doit suivre la version de `main` (ADR 0008).
+  - écartée le 2026-12-15 : le script réinstalle bien le plugin de main ; le retard venait d'un conteneur créé avant les fusions suivantes, couvert par l'ADR 0008
 - F5 : `atelier adr accept` signe l'acceptation dans `decisions.md` avec le nom de l'utilisateur git. Dans un conteneur cloud, ce nom est celui de l'agent (« acceptée par Claude »), pas celui de la personne qui a accepté. Corrigé à la main pour les ADR 0031 et 0032 de ce chantier. La signature doit venir de la personne qui décide.
 
 ## 8. Verdict de revue
