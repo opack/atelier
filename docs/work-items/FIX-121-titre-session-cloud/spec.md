@@ -11,6 +11,7 @@ source: https://github.com/anthropics/claude-code/issues/104473
 rel_origin: FEAT-107
 signed_by:
 signed_at:
+spec_reviewed_at: 2026-12-15
 ---
 
 # FIX-121 Titre de session appliqué en session cloud
