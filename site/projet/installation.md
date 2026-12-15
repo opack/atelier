@@ -123,7 +123,7 @@ Cette version remplace, pour la session, le plugin installé du même nom.
 1. supprimez `.claude/atelier.json` ;
 2. retirez les entrées `extraKnownMarketplaces` et `enabledPlugins` d’atelier dans `.claude/settings.json` ;
 3. retirez la section « Process (atelier) » du `CLAUDE.md` ;
-4. retirez la ligne `.atelier/` du `.gitignore`, et supprimez le dossier `.atelier/` ;
+4. retirez la ligne `.atelier/` du `.gitignore`, et supprimez le dossier `.atelier/` (sauf si un [compagnon](./compagnon) y est rangé, `.atelier/companion/` : il est ignoré par git, et le supprimer perd ses documents s’ils ne sont pas poussés) ;
 5. désinstallez le plugin : `claude plugin uninstall atelier@atelier`.
 
 `docs/work-items/` et `docs/adr/` restent : c’est l’historique du projet, de simples fichiers Markdown.
