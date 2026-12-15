@@ -4,6 +4,8 @@ import { join } from 'node:path'
 import { describe, it } from 'node:test'
 import { fileURLToPath } from 'node:url'
 import { assertLine, atelierRun, branchWith, commit, decisionsOf, decisionsPathOf, git, makeRepository, pointerOf, repositoryWithOrigin, specData, specOf, specPathOf, touchWorkItem } from './helpers.mjs'
+import { pointTo, writeWorkItem } from './helpers.mjs'
+import { assertRefused } from './helpers.mjs'
 
 // `atelier move <ID> [branch]` (FEAT-119, slice 5): the official branch of a work item becomes the current branch
 // (`branch:` rewritten, a dated entry in decisions.md, the pointer written). A target branch is reached first by
@@ -136,6 +138,30 @@ describe('atelier move: the current branch becomes the official branch', () => {
 
     assertMoved(directory, move(directory, 'FEAT-1', '--json'), { from: 'feat/x', to: 'main' })
   })
+
+  it('ancienne branche officielle égale à la branche par défaut : l’avertissement dit qu’elle existe encore, sans inviter à /atelier:branches [FEAT-119 AC-20]', () => {
+    const directory = makeRepository('main')
+    writeWorkItem(directory, { id: 'FEAT-1', relations: { branch: 'main' } })
+    git(directory, 'add', '-A')
+    commit(directory, 'docs(work-items): [FEAT-1] spec')
+    git(directory, 'switch', '-q', '-c', 'feat/y')
+
+    const run = move(directory, 'FEAT-1', '--json')
+    assertMoved(directory, run, { from: 'main', to: 'feat/y' })
+    assertLine(run.stderr, [/^atelier : /, /\bmain\b/, /existe/], 'avertissement : l’ancienne branche existe encore')
+    assert.doesNotMatch(run.stderr, /\/atelier:branches/)
+  })
+
+  it('un autre chantier actif de la branche, aux tests figés sans revue : le déplacement s’applique avec l’avertissement de use [FEAT-119 AC-20]', () => {
+    const directory = makeRepository('main')
+    branchWith(directory, 'feat/x', [{ id: 'FEAT-1' }])
+    branchWith(directory, 'feat/y', [{ id: 'FEAT-3', tdd: 'yes', relations: { tests_commit: 'abc1234' } }], 'feat/x')
+    pointTo(directory, 'FEAT-3')
+
+    const run = move(directory, 'FEAT-1', '--json')
+    assertMoved(directory, run, { from: 'feat/x', to: 'feat/y' })
+    assert.match(run.stderr, /atelier : .*FEAT-3.*tests figés.*revue/)
+  })
 })
 
 describe('atelier move <ID> <t>: a target branch to create', () => {
@@ -187,6 +213,23 @@ describe('atelier move <ID> <t>: a target branch to create', () => {
     git(remoteOnly, 'switch', '-q', 'main')
     git(remoteOnly, 'branch', '-q', '-D', 'feat/x')
     assert.deepEqual(actionsOf(remoteOnly, 'FEAT-1', 'feat/clair').result, { id: 'FEAT-1', actions: [['switch', '--no-track', '-c', 'feat/clair', 'origin/feat/x']] })
+  })
+
+  it('X absent de l’arbre courant et clos dans sa version officielle : la création de t est rendue avec l’avertissement de use ; une fois sur t, move X t refuse [FEAT-119 AC-21]', () => {
+    const directory = makeRepository('main')
+    branchWith(directory, 'feat/x', [{ id: 'FEAT-1', status: 'done' }])
+    git(directory, 'switch', '-q', 'main')
+
+    const { result, stderr } = actionsOf(directory, 'FEAT-1', 'feat/clair')
+    assert.deepEqual(result, { id: 'FEAT-1', actions: [['switch', '--no-track', '-c', 'feat/clair', 'feat/x']] })
+    assert.match(stderr, /atelier : .*FEAT-1.*clos/)
+
+    runActions(directory, result.actions)
+    const spec = specOf(directory, 'FEAT-1')
+    const refused = move(directory, 'FEAT-1', 'feat/clair', '--json')
+    assertRefused(directory, 'FEAT-1', refused, { spec })
+    assert.equal(decisionsOf(directory, 'FEAT-1'), null, 'decisions.md non créé')
+    assert.match(refused.output, /clos/)
   })
 })
 
@@ -251,5 +294,15 @@ describe('atelier move [t]: a target that does not hold the official version', (
 
     assert.deepEqual(actionsOf(directory, 'FEAT-1').result, { id: 'FEAT-1', actions: [['merge', '--ff-only', 'origin/feat/x']] })
     assert.deepEqual(actionsOf(directory, 'FEAT-1', 'feat/y').result, { id: 'FEAT-1', actions: [['merge', '--ff-only', 'origin/feat/x']] }, 'la cible courante donnée ne rend pas de bascule')
+  })
+
+  it('sans cible, X absent de l’arbre courant et clos dans sa version officielle : l’avance rapide est rendue avec l’avertissement de use [FEAT-119 AC-22]', () => {
+    const directory = makeRepository('main')
+    branchWith(directory, 'feat/x', [{ id: 'FEAT-1', status: 'done' }])
+    git(directory, 'switch', '-q', '-c', 'feat/y', 'main')
+
+    const { result, stderr } = actionsOf(directory, 'FEAT-1')
+    assert.deepEqual(result, { id: 'FEAT-1', actions: [['merge', '--ff-only', 'feat/x']] })
+    assert.match(stderr, /atelier : .*FEAT-1.*clos/)
   })
 })
