@@ -377,3 +377,24 @@ Informations : remarques du relecteur sans rien à trancher, sans identifiant ; 
   - `layExclusion` (prepare) recopie la lecture/écriture d'`info/exclude` d'`excludeLine` ; réutilisation impossible sans déplacer `excludeFilePath`/`excludeLine` (cycle d'import).
   - Liste des fichiers de `plan.md` datée ; chaque écart est consigné dans `decisions.md`.
   - Commits hors convention : 546be28, ea28d52, 76e429c, d8d6b71, couverts par l'exception RD2.
+
+## Revue 2 : chantier : 2026-12-15
+- Commit revu : 0d7c38d
+- Base : ebdc3ce (base de fusion avec origin/main), diff relu : 607b1ad..0d7c38d
+- Corrections depuis la revue 1 : 2f664d4, 354c7b6, d608138, 3514fb4, b7655be, 0d7c38d
+
+### Bloquant
+| Point | Fichier | Traitement |
+|---|---|---|
+| Aucun | | |
+
+### À discuter
+| Point | Fichier | Traitement |
+|---|---|---|
+| RD33. La clause amendée d'AC-2 n'a pas de test, et le test d'AC-2 s'appelle encore « avec le message actuel » | `plugins/atelier/test/companion-tree-places.test.mjs:85` | en attente du choix de l'utilisateur |
+
+- Informations :
+  - RD30 sans changement de comportement : `pathspec` n'ajoute aucun caractère de motif, entrée de `check-ignore` identique, `emptiedPlace` même phrase.
+  - RD28 : le message tient AC-2 amendé ; RD29, RD31, RD32 consignés conformément aux choix.
+  - L'ADR 0039 reste à accepter par `/atelier:adr` avant la clôture.
+  - Commits hors convention : 546be28, ea28d52, 76e429c, d8d6b71, couverts par l'exception RD2.
