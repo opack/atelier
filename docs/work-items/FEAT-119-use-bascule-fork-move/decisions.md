@@ -238,3 +238,10 @@ Une entrée écrite par l'IA sans accord de l'utilisateur, à tout niveau de sup
 - Le fork n'est dit que par `status` (texte, `--json`, `--band`), pas dans le résumé du début de session ; texte et segment ne disent jamais « officiel ».
 - Libellés « Fork : … » et « fork de … » écrits avec les autres textes d'affichage de `lib/cli/next-step.mjs` et `lib/band.mjs`, hors `VOCABULARY` : ce ne sont pas des termes de documents de chantier.
 - OD14 : commentaire de `forkOf` complété du cas clos (correction directe).
+
+## 2026-12-15 : tranche 5, interface de `move` et tests
+- Raison : `--reason <texte>`, vide acceptée. Écarté : raison positionnelle, confondue avec la branche cible ; autre forme (`--reason=…`, entrée standard), sans gain.
+- Sortie `--json` : `decisions: { path }`, extensible comme `spec: { path, … }`. Écarté : une chaîne.
+- Cible seulement distante (AC-22) : bascule `switch -c t --track origin/t`, comme AC-3. Écarté : ne pas couvrir le cas.
+- `move` relancé avant son commit : la spec l'emporte, refus d'AC-23 « déjà la branche officielle » ; le risque de `plan.md` est corrigé. Écarté : succès idempotent, qui demandait d'amender AC-23.
+- Relecture des tests : les tests « X clos » et « branche officielle ambiguë » de `move` sont renommés pour ne plus passer pour des déplacements de ceux de `--here` ; le refus sur `develop` vérifie son motif « par défaut ».

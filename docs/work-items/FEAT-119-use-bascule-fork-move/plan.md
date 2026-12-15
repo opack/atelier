@@ -40,7 +40,7 @@ Chaque tranche déclare son TDD : une tranche qui n'a rien à tester (doc, site,
 - Coût en appels git : un `git log -1` par version auto-déclarée seulement, borne écrite dans l'ADR 0050 ; `status` et le bandeau ne lisent aucune autre branche.
 - Dépôt superficiel (clone cloud avec peu d'historique) : les tests d'ancêtre peuvent mentir ; à signaler dans `site/reference/limites.md`.
 - Tests FEAT-46 qui exigent l'ancienne réécriture de `branch:` : réécrits dans le commit des tests de la tranche 1, annoncés à la revue.
-- `move` relancé avant son commit : si `branch:` sur le disque vaut déjà la cible, rien n'est réécrit (pas de seconde entrée dans `decisions.md`) et la sortie rend les mêmes fichiers à commiter.
+- `move` relancé avant son commit : la branche courante est déjà officielle (AC-31), donc AC-23 refuse « déjà la branche officielle » ; le refus invite à commiter la spec et `decisions.md` en cours.
 - Orientation vers `/atelier:branches` après un `move` : `judgeBranch` jugera l'ancienne branche « gardée » ; limite connue, suite à noter au bilan.
 - Windows : chemins de worktree et pathspec de `git log` écrits avec `/` ; la CI couvre les deux systèmes.
 - Tranches 1 à 7 : la CLI rend `{ id, actions }` alors que la skill `use` du plugin actif (celui de `main`, ADR 0008) ne le sait pas encore ; sans effet tant que la branche n'est pas fusionnée.
