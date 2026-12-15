@@ -209,3 +209,9 @@ Une entrée écrite par l'IA sans accord de l'utilisateur, à tout niveau de sup
 - AD3 : branche officielle jugée seulement pour un chantier non livré ; une vue affiche « ambiguë » ou « introuvable » ; coût de l'ancienne branche qui redevient officielle.
 - AD4 : articulation avec le repli de l'ADR 0005, pointeur écrit par `move`, fork propre au poste.
 - AD5 : « au vu des refs connues localement », et coût d'un `move` sans fetch.
+
+## 2026-12-15 : relance de la relecture de l'ADR 0050 : AB2, AB3, AD6, AD7
+- AB2 : `branches` rejoint `list` et la vue d'ensemble hors de la règle (coût borné par l'ADR 0041) ; la règle s'impose à `use` et `move`.
+- AB3 : la divergence locale / distante est un troisième cas, « divergente », distinct de l'ambiguïté, comme dans la spec (§2, AC-7) et OD12.
+- AD6 : statut lu dans l'arbre courant (ADR 0041) ; coût du chantier livré vu d'une branche qui ne contient pas sa livraison. Écarté : dire « clos dans la branche de référence », une lecture git de plus pour un cas marginal.
+- AD7 : sur la branche courante, `branch:` lu sur le disque et commit dans HEAD ; à commit égal, elle l'emporte sur toute autre version (AC-31).
