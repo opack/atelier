@@ -1,6 +1,6 @@
 # 0039. Le compagnon tient les documents d'atelier hors du git du projet, à côté du projet ou dans un dossier qu'il ignore
 
-- Date :
+- Date : 2026-12-15
 - Chantiers d'origine : FEAT-52, FEAT-111
 - Remplace : 0016
 <!-- Champs facultatifs, une ligne chacun, sous Chantiers d'origine :
