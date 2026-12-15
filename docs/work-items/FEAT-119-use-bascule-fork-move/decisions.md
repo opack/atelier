@@ -276,5 +276,5 @@ Une entrée écrite par l'IA sans accord de l'utilisateur, à tout niveau de sup
 - RD15 : le refus « déjà la branche officielle » invite toujours à commiter la spec et `decisions.md` (option B). Écarté : invitation seulement si la spec diffère de HEAD (un fait git de plus) ; retirer la phrase du plan.
 - TR8 (relecture des tests) : un EPIC avec branche d'intégration reste déplaçable comme en AC-20 ; test ajouté (il passe déjà) pour borner le refus de RB2. Écarté : amender d'abord la spec, qui le suppose déjà (ADR 0050) ; ne rien faire (un refus de tous les EPIC passerait inaperçu).
 
-## 2026-12-15 (Claude) : OD21, refus de l'EPIC présent seulement ailleurs (tranche 5)
+## 2026-12-15 : OD21, refus de l'EPIC présent seulement ailleurs (tranche 5)
 - Correction directe de la vérification de surapprentissage après RB2 : test ajouté (réouverture `(Claude)`) pour un EPIC sans branche d'intégration absent de l'arbre courant, déclaré sur une autre branche, puis (TR9 de la relecture des tests) avec un `branch:` vide, branche officielle introuvable : refus qui renvoie à `/atelier:use`, sans « introuvable ». Le comportement était déjà en place ; le test garde la lecture de l'en-tête de la version officielle (`moveRuleApplies`).

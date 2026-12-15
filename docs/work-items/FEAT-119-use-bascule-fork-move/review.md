@@ -182,3 +182,28 @@ Informations : remarques du relecteur sans rien à trancher, sans identifiant ; 
   - `next-step-fork.test.mjs` : sous-domaine justifié par la limite de 400 lignes de `next-step.test.mjs`.
   - Fork absent du résumé du début de session, choix consigné dans `decisions.md`.
 - Bilan de la revue : aucun bloquant ; une décision, corrigée sur décision de l'utilisateur.
+
+## Revue 1 : tranche 5 : 2026-12-15
+- Commit revu : cc800a0
+- Base : fe1bdf6 (slice_base)
+
+### Bloquant
+| Point | Fichier | Traitement |
+|---|---|---|
+| RB2. `move` change la branche officielle d'un EPIC sans branche d'intégration, contre l'ADR 0050 | plugins/atelier/lib/pointer-move.mjs | spec amendée (9f9421e) : AC-23 ; test ajouté (221d395, fa3034f) ; corrigé (06f2455) ; décision de l'utilisateur |
+
+### À discuter
+| Point | Fichier | Traitement |
+|---|---|---|
+| RD14. Logique et messages de `use` recopiés dans `move` | plugins/atelier/lib/cli/pointer-move.mjs | corrigé (209cecc) |
+| RD15. Le refus d'un `move` relancé avant son commit n'invite pas à commiter, contre le plan | plugins/atelier/lib/pointer-move.mjs | test ajouté (221d395) ; corrigé (06f2455) : invitation toujours présente (option B) ; décision de l'utilisateur |
+
+- Informations :
+  - `move` sans `--json` n'est testé ni pour l'affichage des actions ni pour le message de succès.
+  - La cible n'est pas validée par la CLI : un nom invalide ou une option inconnue est rendu dans une action que git refuse ensuite.
+  - La phrase « Conséquence : … » de l'entrée de `decisions.md` est écrite en dur en français.
+  - Avance rapide : `use --here` vise `official.ref`, `move` vise `officialSource` (écart seulement si `b` et `r/b` portent la même version et `b` est en retard).
+  - Une cible locale en retard sur sa distante est basculée sans avertissement ; le push échoue ensuite.
+  - Appels git évitables avant certains refus ; `behind` calculé même quand `holds` est vrai.
+  - `test/helpers.mjs` : la nouvelle section cite le chantier au lieu du domaine.
+- Bilan de la revue : un bloquant (RB2) corrigé après amendement d'AC-23 et tests ajoutés ; une correction directe (RD14) ; une décision (RD15) corrigée sur décision de l'utilisateur. Tests ajoutés en route : TR4 à TR9, OD21.
