@@ -2,7 +2,7 @@
 id: FEAT-107
 type: FEAT
 title: Titres de session configurables
-status: signed
+status: done
 tdd: yes
 supervision: full
 branch: feat/FEAT-107-titres-de-session
@@ -19,6 +19,7 @@ last_slice: 6
 tests_reviewed_at: 2026-12-15
 reviewed_commit: 03005eee7da88b8479ff06edaec4f1914a1f770f
 adrs_reviewed: 0031, 0032
+done_at: 2026-12-15
 ---
 
 # FEAT-107 Titres de session configurables
