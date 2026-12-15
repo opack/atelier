@@ -4,7 +4,7 @@ type: FIX
 title: Titre de session appliqué en session cloud
 status: draft
 tdd: yes
-supervision: full
+supervision: light
 branch: claude/kind-clarke-mukbzb
 created_at: 2026-12-15
 source: https://github.com/anthropics/claude-code/issues/104473
