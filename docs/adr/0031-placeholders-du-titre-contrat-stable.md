@@ -1,6 +1,6 @@
 # 0031. Le format du titre de session est un contrat stable : des noms anglais jamais traduits, des ajouts seulement
 
-- Date :
+- Date : 2026-12-15
 - Chantiers d'origine : FEAT-107
 <!-- Champs facultatifs, une ligne chacun, sous Chantiers d'origine :
 - Décision prise le : AAAA-MM-JJ (ADR de rattrapage seulement : date de la décision d'origine)

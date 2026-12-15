@@ -133,3 +133,5 @@ Une décision qui s'impose aux chantiers suivants (portée projet) devient un AD
 - AD1 : le motif du rejet du statu quo est corrigé (un renommage est bruyant, une erreur de format ; seul un changement de sens est silencieux).
 - AD2 : la décision couvre tout le langage du format (noms et sens des placeholders, groupes `{?…}` et leur règle de disparition, `off`), qui ne peut que s'étendre ; sens de référence : la page de configuration du site. Écarté : les noms seuls, plus « ni retiré » (un changement de la règle des groupes passerait sans rien signaler).
 - AD3 : le Contexte dit pourquoi la règle tient au-delà de l'ADR 0011. AD4 : la Décision ne nomme plus FEAT-63, cité dans le Contexte.
+
+## 2026-12-15 : ADR 0031 acceptée par Claude
