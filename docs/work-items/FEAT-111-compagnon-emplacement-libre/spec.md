@@ -2,7 +2,7 @@
 id: FEAT-111
 type: FEAT
 title: Compagnon à n'importe quel emplacement, y compris dans le projet
-status: signed
+status: done
 tdd: yes
 supervision: light    # full | light | minimal : vide = défaut du projet (full), fixé à la signature
 branch: feat/FEAT-111-compagnon-emplacement-libre
@@ -19,6 +19,7 @@ overfit_checked_at:
 last_slice: 7
 reviewed_commit: 70a24800668b3e9b077b9f0a6892866ce883e87f
 adrs_reviewed: 0039
+done_at: 2026-12-15
 ---
 
 # FEAT-111 Compagnon à n'importe quel emplacement, y compris dans le projet
