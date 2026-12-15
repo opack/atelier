@@ -159,3 +159,26 @@ Informations : remarques du relecteur sans rien à trancher, sans identifiant ; 
   - Le commentaire de `pointer.mjs:214` ne cite pas le cas sans règle (`official` null) où le refus tient aussi.
   - Variante sans remote du premier test de RD10 : `defaultBranchOf` y vaut null, la variante avec origin couvre la condition.
 - Bilan de la revue : les corrections de la revue 1 sont faites, sans régression ; aucun point ouvert.
+
+## Revue 1 : tranche 4 : 2026-12-15
+- Commit revu : c25a236
+- Base : d590a0b (slice_base)
+
+### Bloquant
+| Point | Fichier | Traitement |
+|---|---|---|
+| Aucun | | |
+
+### À discuter
+| Point | Fichier | Traitement |
+|---|---|---|
+| RD13. La trace d'acceptation de l'ADR 0050 dit « acceptée par Claude » (ADR 0013) | docs/work-items/FEAT-119-use-bascule-fork-move/decisions.md | corrigé (fe1bdf6) : précision de l'accord explicite de l'utilisateur ; défaut de la CLI (nom git de la session pris pour l'utilisateur) suivi par FIX-104 ; décision de l'utilisateur |
+
+- Informations :
+  - Le commentaire du test figé `pointer-official.test.mjs:8` cite encore « ADR 0048 » : à corriger à la prochaine réouverture.
+  - `forkOf` sans test unitaire direct, couvert de bout en bout.
+  - `pointer.mjs:73` : ligne de commentaire d'environ 170 caractères.
+  - `typeof declared !== 'string'` dans `forkOf` paraît superflu (sans danger).
+  - `next-step-fork.test.mjs` : sous-domaine justifié par la limite de 400 lignes de `next-step.test.mjs`.
+  - Fork absent du résumé du début de session, choix consigné dans `decisions.md`.
+- Bilan de la revue : aucun bloquant ; une décision, corrigée sur décision de l'utilisateur.
