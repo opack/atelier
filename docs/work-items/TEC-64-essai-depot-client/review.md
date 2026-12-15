@@ -260,3 +260,45 @@ Idées du reviewer : `atelier set-tdd yes` n'est pas refusé dans une tranche d�
 - Bilan de la revue : RD20 à RD24 réglés sans régression, RD25 reporté en suite du bilan ; aucun point nouveau.
 
 Idée du reviewer : `commitsOfLog` et `sliceIsDeclaredNoCode` n'ont pas de test unitaire direct (couverts de bout en bout par les tests figés de la tranche).
+
+## Revue 1 : tranche 5 : 2026-12-15
+- Commit revu : bc15ded
+- Base : edf42b7 (fusion de main 2d554d5 relue sur ses seules résolutions de conflit)
+
+### Bloquant
+| Point | Fichier | Traitement |
+|---|---|---|
+| Aucun | | |
+
+### À discuter
+| Point | Fichier | Traitement |
+|---|---|---|
+| RD26. La preuve d'AC-5 ne dit pas d'où vient la convention qui porte l'identifiant dans Envo | docs/work-items/TEC-64-essai-depot-client/decisions.md:129 | corrigé (2c7ec21 : `<ID>` gardé par choix de Didier, suite du bilan sur l'identifiant d'atelier confondu avec un numéro de ticket) |
+| RD27. Le journal public recopie le scope de code et un détail du correctif d'Envo | docs/work-items/TEC-64-essai-depot-client/decisions.md:129 | exception acceptée (Didier, 2026-12-15 : l'essentiel est déjà dans la spec, les sujets réels sont la meilleure preuve d'AC-5) |
+
+- Bilan de la revue : aucun bloquant ; RD26 corrigé au journal avec une suite du bilan, RD27 accepté tel quel, selon l'arbitrage de Didier.
+- Informations :
+  - Les 9 résolutions de conflit de la fusion 2d554d5 (7 fichiers) combinent correctement les deux côtés ; plus aucun littéral `'chantier'` dans la logique ; 1760 tests verts.
+  - `atelier review-measures` absente de la CLI de la branche (vient de main, non fusionné) : taille des fichiers non mesurée.
+  - AC-7 tenu : entrée de version en tête des constats, friction `/atelier:branches` en compagnon datée et traitée (suite du bilan).
+  - Le journal ne dit pas si les liens test ↔ critère du `plan.md` du compagnon ont servi à la revue de FIX-444 (non exigé par AC-5 ni AC-7).
+
+## Revue 2 : tranche 5 : 2026-12-15
+- Commit revu : 2c7ec21
+- Base : edf42b7 (fusion de main 2d554d5 relue sur ses seules résolutions de conflit)
+- Corrections depuis la revue 1 : 2c7ec21
+
+### Bloquant
+| Point | Fichier | Traitement |
+|---|---|---|
+| Aucun | | |
+
+### À discuter
+| Point | Fichier | Traitement |
+|---|---|---|
+| Aucun | | |
+
+- Bilan de la revue : RD26 réglé (citation de l'ADR 0021 exacte, formes par défaut exactes, neutralité du journal non aggravée) ; aucun point nouveau.
+- Informations :
+  - « Cette convention n'est pas celle d'Envo avant l'essai » ne se vérifie que par Didier (constat de sa part).
+  - La suite annoncée par RD26 prolonge la règle de `skills/init/SKILL.md` sur `<ID>` gardé : à écrire en suite Fn au bilan (tranche 6).
