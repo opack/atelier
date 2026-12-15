@@ -10,7 +10,7 @@ created_at: 2026-12-13
 signed_by: Opack
 signed_at: 2026-12-13
 slice_tdd: yes
-tests_commit: 
+tests_commit: a92e80a
 slice: 5
 slice_base: fe1bdf60aae9916936ba166148308f87b3bf33bc
 adrs_reviewed: 0050
@@ -186,3 +186,4 @@ Dépôts jetables (helpers de `test/`, `helpers-companion.mjs` pour le compagnon
 - 2026-12-15 : tests regelés : 44762e0
 - 2026-12-15 : AC-19 et §2, un chantier clos (`done`, `abandoned`) désigné par le pointeur n'est jamais affiché comme un fork, comme un EPIC sans branche d'intégration ; OD13 (vérification de surapprentissage, tranche 4), décision de l'utilisateur, couverte par les tests regelés en 44762e0.
 - 2026-12-15 : tests rouverts (gel quitté : 7ad8b5a) : OD15 à OD20 (vérification de surapprentissage, tranche 5) : tests ajoutés pour move (clos avant introuvable, garde-fous du rattachement, avertissement clos absent de l'arbre, cible sur un remote non désigné, avertissement sans /atelier:branches pour la branche par défaut, raison contrôlée) ; décision de l'utilisateur
+- 2026-12-15 : tests regelés : a92e80a
