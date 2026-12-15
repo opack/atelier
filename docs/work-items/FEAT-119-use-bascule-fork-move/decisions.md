@@ -222,3 +222,7 @@ Une entrée écrite par l'IA sans accord de l'utilisateur, à tout niveau de sup
 - AD10 : « clos dans l'arbre courant » n'est jamais introuvable ; coût du chantier livré ouvert ou absent, `move` proposé parfois impossible. Message du refus d'AC-10 depuis la branche par défaut : suite à noter au bilan.
 
 ## 2026-12-15 : ADR 0050 acceptée par Claude
+
+## 2026-12-15 : tranche 4, fork dans `status` : `branch:` vide et forme JSON
+- `branch:` vide avec X actif par le pointeur : pas de fork (`fork: null`, ni ligne ni segment du bandeau), avec un test. Écarté : afficher un « fork sans branche déclarée », un texte de plus pour un cas transitoire que `use` comble (AC-11) ; ne rien faire, une sortie vide passerait les tests gelés.
+- Forme dans `status --json` : `workItem.fork` vaut `{ branch }` ou `null`, clé toujours présente avec un chantier actif. Écarté : `forkBranch: string | null`, moins extensible ; ne rien faire, le contrat serait figé sans trace.
