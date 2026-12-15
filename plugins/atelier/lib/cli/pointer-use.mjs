@@ -9,8 +9,9 @@ import { workItemIdFromDirectoryName } from '../identifiers.mjs'
 import { parseWorktrees } from '../branches.mjs'
 import { actionsText, branchHeaderProblem, decideUse, officialRuleApplies, specCommitDecision, withBranchHeader } from '../pointer.mjs'
 import { ensureAtelierDirectory } from './companion.mjs'
-import { committedFileText, findProjectRoot, gitOutput, requireConfig, uncommittedFiles } from './common.mjs'
+import { committedFileText, findProjectRoot, gitOutput, isAncestor, isAncestorOfHead, requireConfig, uncommittedFiles } from './common.mjs'
 import { currentBranch } from './identifiers.mjs'
+import { defaultBranchOf } from './integration.mjs'
 import { readOfficialBranch } from './pointer-official.mjs'
 import { pointerPath, readPointer, readSpecHeaders } from './pointer.mjs'
 
@@ -38,17 +39,27 @@ function specCommitOf(atelierRoot, specPath, branch) {
   })
 }
 
+// Facts of git for `use --here`: HEAD contains the version commit of the official branch, HEAD is an ancestor
+// of the tip of the ref that holds it.
+function forkFactsOf(projectRoot, official) {
+  const holds = Boolean(official.commit) && isAncestorOfHead(projectRoot, official.commit)
+  const prefix = official.ref === official.branch ? 'refs/heads/' : 'refs/remotes/'
+  const tip = gitOutput(projectRoot, ['rev-parse', '--verify', '-q', `${prefix}${official.ref}^{commit}`])
+  return { holds, behind: !holds && tip !== null && isAncestor(projectRoot, 'HEAD', tip) }
+}
+
 // `atelier use <ID>`: attaches the work item to the current branch (the `branch:` header is written only when
 // empty), or gives the git actions that switch to its official branch, without writing anything.
 export function commandUse(args) {
   const json = args.includes('--json')
-  const [typedId] = args.filter((argument) => argument !== '--json')
+  const hereFlag = args.includes('--here')
+  const [typedId] = args.filter((argument) => argument !== '--json' && argument !== '--here')
   const fail = (message) => {
     console.error(`atelier : ${message}`)
     process.exit(1)
   }
   if (!typedId) {
-    fail('Usage : atelier use <ID> [--json]')
+    fail('Usage : atelier use <ID> [--here] [--json]')
   }
   // Any case, as `atelier path` and `open`; a trailing slug (a folder name) is also accepted.
   const id = workItemIdFromDirectoryName(typedId) ?? typedId
@@ -60,9 +71,11 @@ export function commandUse(args) {
     console.error(warning)
   }
   const headers = readSpecHeaders(projectRoot, config)
-  const here = headers.find((header) => header.id === id)
-  const applies = officialRuleApplies({ branch, companion: atelierRootOf(projectRoot, config) !== projectRoot, header: here?.data })
+  const target = headers.find((header) => header.id === id)
+  const applies = officialRuleApplies({ branch, companion: atelierRootOf(projectRoot, config) !== projectRoot, header: target?.data })
   const official = applies ? readOfficialBranch(projectRoot, config, id, branch) : null
+  // A fork keeps the current branch: whether HEAD holds the official version, or is behind it (to fast-forward).
+  const forkFacts = hereFlag && official?.kind === 'found' && official.branch !== branch ? forkFactsOf(projectRoot, official) : null
   const decision = decideUse({
     id,
     branch,
@@ -74,6 +87,9 @@ export function commandUse(args) {
     mode: config.mode,
     ignoreCase: config.ignoreCase,
     official,
+    here: hereFlag,
+    defaultBranch: hereFlag ? defaultBranchOf(projectRoot) : null,
+    forkFacts,
     worktrees: official ? parseWorktrees(gitOutput(projectRoot, ['worktree', 'list', '--porcelain']) ?? '') : [],
   })
   if (decision.refusal) {
@@ -85,7 +101,7 @@ export function commandUse(args) {
     console.log(json ? JSON.stringify({ id, actions: decision.actions }, null, 2) : actionsText(decision.actions))
     return
   }
-  const specPath = join(here.directory, FIXED_NAMES.spec)
+  const specPath = join(target.directory, FIXED_NAMES.spec)
   try {
     if (decision.write) {
       const specText = withBranchHeader(readFileSync(specPath, 'utf8'), branch)

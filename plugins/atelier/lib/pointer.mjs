@@ -124,6 +124,11 @@ export function trackAction(branch, remoteRef) {
   return ['switch', '-c', branch, '--track', remoteRef]
 }
 
+// The action that fast-forwards the current branch to `ref` (`b` or `r/b`), the official version of `use --here`.
+export function fastForwardAction(ref) {
+  return ['merge', '--ff-only', ref]
+}
+
 // The commands to run, as shown to the user: `git switch feat/x`.
 export function actionsText(actions) {
   return actions.map((action) => `git ${action.join(' ')}`).join('\n')
@@ -154,6 +159,24 @@ function switchRefusal({ id, official, changedFiles, worktrees }) {
   return other ? `${official.branch} (branche de ${id}) est déjà extraite dans un autre worktree : ${other.path}. Lance la commande depuis ce worktree.` : null
 }
 
+// Decision of `use --here` for a work item whose official branch is not the current one (a fork: no switch):
+// HEAD holds the official version → null (attach), HEAD behind it → the fast-forward, else a refusal.
+// `facts` are { holds, behind }: HEAD contains the version commit, HEAD is an ancestor of the tip of `official.ref`.
+function forkDecision({ id, official, changedFiles, facts }) {
+  if (facts.holds) {
+    return null
+  }
+  if (!facts.behind) {
+    return { refusal: `HEAD ne contient pas la version officielle de ${id} (${official.branch}) et n’en est pas un ancêtre : la branche courante a divergé. Fusionne ${official.ref} dans la branche courante (git), puis relance la commande.` }
+  }
+  if (changedFiles.length) {
+    const shown = changedFiles.slice(0, 5).join(', ')
+    const more = changedFiles.length > 5 ? ` et ${changedFiles.length - 5} autre(s)` : ''
+    return { refusal: `La mise à jour de la branche courante sur la version officielle de ${id} (${official.ref}) exige un arbre propre : fichiers modifiés ou non suivis (${shown}${more}). Commite-les ou mets-les de côté, puis relance la commande.` }
+  }
+  return { actions: [fastForwardAction(official.ref)], warnings: [] }
+}
+
 // Decides `atelier use <id>` on `branch`. `headers` are the specs of the current tree ([{ id, data }]),
 // `entries` the pointer entries, `changedFiles` the modified or untracked files, `freePaths`,
 // `workItemsDir`, `mode` and `ignoreCase` come from the configuration, `worktrees` are the worktrees of the
@@ -162,15 +185,24 @@ function switchRefusal({ id, official, changedFiles, worktrees }) {
 // (the official branch is the current one, its version is on the remote ref only and HEAD already contains it)
 // and `discardedTracks` ([{ ref, branch, local }]: the discarded remote refs `r/b`, `local` whether `b` exists); null when the rule
 // does not apply (an EPIC without integration branch, which is attached to the current branch).
+// With `here` (`--here`, a fork: the work item becomes active on the current branch, `branch:` unchanged): the
+// current branch must not be `defaultBranch`, and `forkFacts` ({ holds, behind }, see forkDecision) tell whether HEAD
+// holds the official version, else it is fast-forwarded to it (never a switch).
 // Returns { refusal } (a message), { actions } (the git commands to run first, nothing is written) or
 // { attach } (the work item becomes active on the current branch; `write` says whether `branch:` is to be
 // written, when it is empty), with `warnings`.
-export function decideUse({ id, branch, headers = [], entries = {}, changedFiles = [], freePaths = [], workItemsDir, mode, ignoreCase = false, official = null, worktrees = [] }) {
+export function decideUse({ id, branch, headers = [], entries = {}, changedFiles = [], freePaths = [], workItemsDir, mode, ignoreCase = false, official = null, worktrees = [], here = false, defaultBranch = null, forkFacts = null }) {
   if (branch === null || branch === undefined) {
     return { refusal: UNKNOWN_BRANCH }
   }
   if (!isOnBranch(branch)) {
     return { refusal: `${DETACHED_HEAD} : aucun chantier ne peut être rattaché. Reviens sur une branche, puis relance la commande.` }
+  }
+  // An EPIC without integration branch is attached to the current branch whatever the flag: `--here` is `use`.
+  const known = headers.find((candidate) => candidate.id === id)?.data ?? official?.header ?? null
+  const fork = here && !(known && isEpicHeader(known) && !hasIntegrationBranch(known))
+  if (fork && defaultBranch && branch === defaultBranch) {
+    return { refusal: `${branch} est la branche par défaut : un chantier ne s’y rattache pas avec --here. Passe sur une branche de travail, puis relance la commande.` }
   }
   const target = headers.find((header) => header.id === id)
   const absent = `${id} est absent de l’arbre courant (pas de dossier de chantier avec une spec). Vérifie l’identifiant, ou change de branche si le chantier vit ailleurs.`
@@ -188,7 +220,7 @@ export function decideUse({ id, branch, headers = [], entries = {}, changedFiles
   if (target && isClosed(target)) {
     return { refusal: `${id} est clos (statut : ${specStatus({ data: target.data })}) : il ne peut plus être rattaché à une branche.` }
   }
-  const write = !target?.data?.branch
+  const write = !target?.data?.branch && !(fork && official && official.branch !== branch)
   const warnings = []
   if (official) {
     if (official.kind === 'ambiguous') {
@@ -198,7 +230,7 @@ export function decideUse({ id, branch, headers = [], entries = {}, changedFiles
       return { refusal: mergeRefusal(`Les versions de ${id} sur ${official.branch} et sur ${official.remoteRef ?? 'son suivi distant'} ont divergé`, official) }
     }
     if (official.kind === 'unfound') {
-      if (!target || !write) {
+      if (!target || !write || fork) {
         const discarded = official.discardedTracks ?? []
         const cause = discarded.length
           ? ` Refs écartées : ${discarded.map((track) => track.ref).join(', ')} (leur remote n’est pas celui que retient la règle du remote). Pour faire suivre la branche à la ref voulue, puis relancer la commande : ${discarded.map((track) => (track.local ? `git branch --set-upstream-to=${track.ref} ${track.branch}` : `git branch --track ${track.branch} ${track.ref}`)).join(' ou ')}.`
@@ -212,6 +244,15 @@ export function decideUse({ id, branch, headers = [], entries = {}, changedFiles
       // `headHasVersion`: HEAD already holds the version carried by the remote ref, so there is nothing to merge.
       if (official.ref !== branch && !official.headHasVersion) {
         return { refusal: mergeRefusal(`La version officielle de ${id} n’est portée que par ${official.ref}`, official) }
+      }
+    } else if (fork) {
+      const forked = forkDecision({ id, official, changedFiles, facts: forkFacts ?? { holds: false, behind: false } })
+      if (forked) {
+        // The fast-forward brings the official version: closed there and absent here, X could not be attached.
+        if (forked.actions && !target && isClosed({ data: official.data ?? {} })) {
+          forked.warnings.push(`${id} est clos dans sa version officielle (${official.branch}) : il ne pourra pas y être rattaché.`)
+        }
+        return forked
       }
     } else {
       const refusal = switchRefusal({ id, official, changedFiles, worktrees })
