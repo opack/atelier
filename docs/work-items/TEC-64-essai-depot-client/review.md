@@ -339,9 +339,9 @@ Idée du reviewer : `commitsOfLog` et `sliceIsDeclaredNoCode` n'ont pas de test 
 ### À discuter
 | Point | Fichier | Traitement |
 |---|---|---|
-| RD30. Le test ajouté pour RD29 passait déjà avant f6b0c13 : contrôlé ligne par ligne, il ne garde aucune des trois règles ajoutées par RD28 | plugins/atelier/test/docs-test-labels.test.mjs:59 | |
+| RD30. Le test ajouté pour RD29 passait déjà avant f6b0c13 : contrôlé ligne par ligne, il ne garde aucune des trois règles ajoutées par RD28 | plugins/atelier/test/docs-test-labels.test.mjs:59 | exception acceptée (Didier, 2026-12-15 : limite connue, le test contrôle ligne par ligne et ne garde pas la clause REF, le `mode` reçu ni les lignes du plan au compte rendu ; risque rattrapé par `test-reviewer` et le contrôle de neutralité avant push chez le client ; durcir un test sur un texte irait contre la règle d'EPIC-55) |
 
-- Bilan de la revue : RD28 et RD29 réglés ; RD30 à trancher.
+- Bilan de la revue : RD28 et RD29 réglés ; RD30 accepté tel quel, limite écrite, selon l'arbitrage de Didier.
 - Informations :
   - RD28 sans contradiction avec `skills/write-tests/SKILL.md` (`mode` du brief, clause REF écrite comme la clause FIX, lignes du plan au compte rendu).
   - AC-9 ne nomme pas `agents/test-writer.md` : le test le lit comme la consigne de `write-tests` déléguée à son agent depuis FEAT-79, sans amendement.
