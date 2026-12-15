@@ -245,3 +245,12 @@ Une entrée écrite par l'IA sans accord de l'utilisateur, à tout niveau de sup
 - Cible seulement distante (AC-22) : bascule `switch -c t --track origin/t`, comme AC-3. Écarté : ne pas couvrir le cas.
 - `move` relancé avant son commit : la spec l'emporte, refus d'AC-23 « déjà la branche officielle » ; le risque de `plan.md` est corrigé. Écarté : succès idempotent, qui demandait d'amender AC-23.
 - Relecture des tests : les tests « X clos » et « branche officielle ambiguë » de `move` sont renommés pour ne plus passer pour des déplacements de ceux de `--here` ; le refus sur `develop` vérifie son motif « par défaut ».
+
+## 2026-12-15 : tranche 5, points de la vérification de surapprentissage (OD15 à OD20)
+- OD15 (correction directe) : `decideMove` teste le statut clos avant « introuvable », comme `decideUse` ; un test ajouté. Écarté : ne rien faire, la tranche 6 aurait déplacé un chantier clos sans bruit.
+- OD16 : `move` écrit le pointeur, donc compte comme un rattachement : mêmes garde-fous que `use` (refus sur du code non commité d'un autre chantier actif, avertissement sur des tests figés sans revue). Écarté : ne pas écrire le pointeur (contredit AC-20) ; ne rien faire (code attribué au mauvais chantier sans signal).
+- OD17 : X absent de l'arbre courant et clos dans sa version officielle : `move` avertit avec le message de `use` (AC-13). Écarté : refus d'emblée, qui juge le statut hors de l'arbre courant (ADR 0041) ; ne rien faire (branche créée pour rien).
+- OD18 : cible présente seulement sur un remote que la règle ne désigne pas : refus comme AC-3. Écarté : documenter la limite ; ne rien faire (branche homonyme sans lien, divergence découverte plus tard).
+- OD19 : ancienne branche officielle = branche par défaut : l'avertissement « elle existe encore » reste, sans l'invitation à `/atelier:branches`. Écarté : taire l'avertissement (écart au §2) ; garder le texte (invite à juger la branche par défaut périmée).
+- OD20 (relevé d'une information du vérificateur) : `--reason` refusé s'il est vide, commence par `--` ou contient un saut de ligne. Écarté : ne rien faire (`--reason --json` prend `--json` pour raison ; une raison multiligne injecte une fausse entrée).
+- Une seule réouverture des tests pour les six points.
