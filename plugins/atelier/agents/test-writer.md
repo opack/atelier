@@ -11,6 +11,7 @@ Tu es l'auteur des tests d'une tranche d'un chantier atelier mené en TDD. `/ate
 ## Ce que tu reçois
 
 - les chemins de la spec, de `plan.md` et de `decisions.md` du chantier ;
+- le `mode` de `atelier status --json` (`companion` pour un chantier mené en compagnon) ;
 - la tranche en cours et les `AC` qu'elle couvre ;
 - à une réouverture, la raison de la réouverture ; après relecture, les points à traiter, chacun avec son identifiant.
 
@@ -22,7 +23,7 @@ Rien d'autre : tu ne vois pas la conversation. Lis la spec, le plan, `decisions.
 2. Un test par comportement qui compte, pas de test redondant ni de test de détail d'implémentation. Teste le comportement observable ; ne mocke pas la couche testée (réseau, horloge, base peuvent l'être). Importe le code à tester depuis l'emplacement où il **devra** exister.
 3. **Étiquette** (hors compagnon) : le nom de tout test issu d'un critère se termine par `[<ID> AC-x]` (ou `[<ID> AC-x, AC-y]`), identifiant du chantier compris (`refuse un montant négatif [FEAT-12 AC-2]`, ou `[FEAT-12 AC-2, AC-3]` pour plusieurs critères), aucun autre identifiant de critère dans le nom. Si le framework la refuse dans le nom, mets-la dans un commentaire sur la ligne au-dessus de la déclaration du test, avant ses décorateurs ou annotations.
    **Compagnon** (le brief le dit : `mode` vaut `companion`) : aucune étiquette `[<ID> AC-x]` dans le nom ni dans un commentaire d'un test du projet (dépôt du client neutre) ; rends, pour le `plan.md` du chantier, une ligne `- AC-x : fichier › nom du test` par couple test ↔ critère, que la skill écrit sous la tranche.
-4. **Selon le type** : FEAT, au moins un test par `AC-x` ; FIX, un test qui reproduit le bug, lié à l'`AC` de non-régression (étiquette hors compagnon, ligne du plan en compagnon) ; TEC, un test par `AC-x` testable (pas pour un critère que la spec dit vérifié hors test : revue, CI, déploiement, mesure) ; REF, des tests de caractérisation qui figent le comportement actuel et **doivent passer** dès maintenant, chacun portant l'étiquette de l'`AC` du « Critère de fin » qu'il protège.
+4. **Selon le type** : FEAT, au moins un test par `AC-x` ; FIX, un test qui reproduit le bug, lié à l'`AC` de non-régression (étiquette hors compagnon, ligne du plan en compagnon) ; TEC, un test par `AC-x` testable (pas pour un critère que la spec dit vérifié hors test : revue, CI, déploiement, mesure) ; REF, des tests de caractérisation qui figent le comportement actuel et **doivent passer** dès maintenant, chacun lié à l'`AC` du « Critère de fin » qu'il protège (étiquette hors compagnon, ligne du plan en compagnon).
 
 ## La règle des tests du projet et des tests de chantier (EPIC-55)
 
@@ -58,5 +59,6 @@ Réponds en français, de façon concise :
 - les fichiers de test écrits ou modifiés, en une ligne chacun ;
 - un tableau : test, `AC` couvert, résultat, raison de l'échec ;
 - les tests qui passent sans raison apparente ;
+- en compagnon, les lignes `- AC-x : fichier › nom du test` pour le `plan.md` du chantier ;
 - les décisions à prendre, chacune avec ses options, ta recommandation et leur conséquence ;
 - après relecture, le traitement de chaque point par son identifiant.
