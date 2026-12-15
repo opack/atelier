@@ -10,12 +10,13 @@ created_at: 2026-12-10
 signed_by: Opack
 signed_at: 2026-12-10
 rel_parent: EPIC-14
-slice_tdd: yes
+slice_tdd: 
 tests_commit: 95d9c77
-slice: 7
-slice_base: eb4e806051469a2a9049dc15896098ab04c6b05b
-tests_reviewed_at: 2026-12-14
-overfit_checked_at: 2026-12-14
+slice: chantier
+slice_base: 0808a367e791a063526fb56ee495ab7fa3a63270
+tests_reviewed_at: 
+overfit_checked_at: 
+last_slice: 7
 ---
 
 # FEAT-111 Compagnon à n'importe quel emplacement, y compris dans le projet
