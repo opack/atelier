@@ -14,7 +14,7 @@ Elle s’applique **avant chaque écriture par les outils d’édition** de Clau
 |---|---|---|
 | 1 | **Fichier hors du projet** (sous Windows, y compris sur un autre lecteur) | Autorisé : atelier ne régit que le projet |
 | 2 | **Fichier sensible** (`sensitivePaths`) | Toujours refusé, même en débrayage |
-| 3 | **État d’atelier** : `.atelier/**` | Refusé |
+| 3 | **État d’atelier** : `.atelier/**` | Refusé, sauf un [compagnon](../projet/compagnon) rangé sous `.atelier/` (`.atelier/companion/`) : la racine d’atelier se teste d’abord, ses documents suivent les règles ordinaires du compagnon (voir plus bas), et le reste de `.atelier/` (pointeur, débrayage) reste de l’état |
 |   | `.claude/atelier.json` | Création autorisée (c’est ce que fait `/atelier:init`), modification et suppression refusées : la configuration est modifiée par l’humain |
 | 4 | **ADR figé** : fichier d’ADR (`NNNN-<slug>.md`) du dossier des ADR (`adrDir`, sous-dossiers compris, donc accepté ou remplacé) ou d’un `adr/rejected/` de chantier, existant ou non | Refusé, même en débrayage ; le message renvoie à `/atelier:adr` |
 |   | ADR proposé (dans `adr/` du chantier, hors `rejected/`) ; fichier qui n’est pas un ADR (`.gitkeep`) | Règles ordinaires : la suite du tableau s’applique |
@@ -29,7 +29,7 @@ Elle s’applique **avant chaque écriture par les outils d’édition** de Clau
 | 8 | **Sans chantier signé** : branche sans chantier (`main`, HEAD détachée), spec en brouillon, chantier clos (`done` ou `abandoned`) | Refusé. Un chantier clos rebloque le code : il faut en ouvrir un nouveau |
 | 9 | **TDD** (si la tranche en cours est en TDD : `slice_tdd`, sinon `tdd` du chantier) | Phase tests : seuls les fichiers de `testPaths`. Phase implémentation : ces fichiers sont refusés |
 
-Avec un [compagnon](../projet/compagnon#au-quotidien), les fichiers du compagnon suivent les règles 2 à 5 (fichiers sensibles, `.claude/atelier.json` du compagnon, ADR figés, spec) et sont libres sinon. Le registre des compagnons est refusé (en session compagnon seulement, y compris quand le compagnon est inutilisable : voir les [limites](../projet/compagnon#limites)), et la création de `.claude/atelier.json` dans le projet l’est aussi.
+Avec un [compagnon](../projet/compagnon#au-quotidien) (y compris rangé sous `.atelier/companion/`, où la racine d’atelier prime sur la racine du code), les fichiers du compagnon suivent les règles 2 à 5 (fichiers sensibles, `.claude/atelier.json` du compagnon, ADR figés, spec) et sont libres sinon. Le registre des compagnons est refusé (en session compagnon seulement, y compris quand le compagnon est inutilisable : voir les [limites](../projet/compagnon#limites)), et la création de `.claude/atelier.json` dans le projet l’est aussi.
 
 Une spec est « non brouillon » dès qu’elle ne l’est plus dans le fichier **ou** dans sa version commitée (`HEAD`). Le corps est comparé à la version commitée : on peut écrire l’entrée d’amendement, puis modifier la spec en plusieurs éditions.
 
@@ -266,7 +266,7 @@ Le registre `~/.claude/atelier/companions.json` (sous `CLAUDE_CONFIG_DIR` si ell
 
 ## Le dossier `.atelier/`
 
-Local, non versionné (ajouté au `.gitignore` par `/atelier:init` ; avec un compagnon, exclu dans le fichier d’exclusion de git de la copie de travail), protégé contre les outils d’édition de l’agent. Il contient :
+Local, non versionné (ajouté au `.gitignore` par `/atelier:init` ; avec un compagnon, exclu dans le fichier d’exclusion de git de la copie de travail), protégé contre les outils d’édition de l’agent. Exception : un compagnon rangé sous `.atelier/` (`.atelier/companion/` par exemple) n’est pas de l’état local : c’est un dépôt git à part, versionné et poussé, dont les documents suivent les règles du compagnon (règle 3 de la garde) ; supprimer `.atelier/` le supprimerait. Il contient :
 
 | Fichier | Rôle |
 |---|---|
