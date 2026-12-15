@@ -10,11 +10,13 @@ rel_depends_on: FEAT-108
 created_at: 2026-12-09
 signed_by: Opack
 signed_at: 2026-12-09
-slice_tdd: yes
+slice_tdd: 
 tests_commit: c903cc9
-slice: 6
-slice_base: c722dfb1854df5e915dc6836cca5bc902d6ce6ca
-overfit_checked_at: 2026-12-14
+slice: chantier
+slice_base: 1ddadacefad0eb2ac33df2b2041b54acc847b6bb
+overfit_checked_at: 
+last_slice: 6
+tests_reviewed_at: 
 ---
 
 # FEAT-107 Titres de session configurables
