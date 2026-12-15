@@ -11,7 +11,7 @@ signed_by: Opack
 signed_at: 2026-12-10
 rel_parent: EPIC-14
 slice_tdd: 
-tests_commit: 95d9c77
+tests_commit: 
 slice: chantier
 slice_base: 0808a367e791a063526fb56ee495ab7fa3a63270
 tests_reviewed_at: 
@@ -169,3 +169,4 @@ Questions si manquant : qui peut lire / écrire quoi, et où l'autorisation est-
 - 2026-12-14 : tests rouverts (gel quitté : a705b65) : OD45 (contrôle de surapprentissage, tranche 7) : ajouter deux tests d'AC-10, appel de atelier companion prepare dans la section C2 avant C4, et signalement des contrôles qui parcourent tout le dossier avant le premier atelier companion create (décision de Didier, option A)
 - 2026-12-14 : tests regelés : 95d9c77
 - 2026-12-15 : AC-2, le refus d'un compagnon qui est le projet lui-même ou qui le contient ne garde plus « le message actuel » : le message ne dit plus « ni dans son arbre », que l'ADR 0039 autorise (RD28 de la revue 1 du chantier, choix A de Didier)
+- 2026-12-15 : tests rouverts (gel quitté : 95d9c77) : RD33 de la revue 2 du chantier (choix A de Didier) : le test d'AC-2 du refus du projet ou d'un dossier qui le contient est renommé et vérifie l'absence de « dans son arbre », selon AC-2 amendé (d608138)
