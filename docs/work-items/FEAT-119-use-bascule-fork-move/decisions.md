@@ -201,3 +201,11 @@ Une entrée écrite par l'IA sans accord de l'utilisateur, à tout niveau de sup
 - Contexte : `/atelier:adr 0048` refusé au contrôle de forme : 0048 est porté sur main par l'ADR « Compléter 0043 — mode direct », et 0049 est réservé par un ADR proposé de TEC-71.
 - Écarté : renuméroter l'ADR seul sans amender la spec, parce que la spec signée et les commentaires du code désigneraient un autre ADR.
 - Conséquence : spec amendée ; ADR, plan et journal renumérotés ; les commentaires du code qui citent l'ADR se corrigent au prochain build, celui du test figé à la prochaine réouverture.
+
+## 2026-12-15 : relecture de l'ADR 0050 : AB1, AD1 à AD5
+- AB1 : la règle passe dans Décision avec sa portée : `use`, `move` et `branches` l'appliquent ; `list` et la vue d'ensemble en sont exclues tant qu'un ADR ne règle pas son coût sans déroger à l'ADR 0041 ; `status` et le bandeau ne nomment que le `branch:` de l'arbre courant. Écarté : imposer un calcul groupé à `list` et `overview`, parce qu'il n'est pas conçu et qu'aucune de ces commandes n'est dans ce chantier.
+- AD1 : une phrase du Contexte dit pourquoi détermination et changement forment un seul dispositif. Écarté : scinder en deux ADR, parce que l'un n'a pas de sens sans l'autre.
+- AD2 : divergence locale / distante, branche courante lue sur le disque, EPIC sans branche d'intégration et pointe en compagnon écrits dans la règle.
+- AD3 : branche officielle jugée seulement pour un chantier non livré ; une vue affiche « ambiguë » ou « introuvable » ; coût de l'ancienne branche qui redevient officielle.
+- AD4 : articulation avec le repli de l'ADR 0005, pointeur écrit par `move`, fork propre au poste.
+- AD5 : « au vu des refs connues localement », et coût d'un `move` sans fetch.
