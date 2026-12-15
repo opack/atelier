@@ -193,7 +193,7 @@ Traitement d'un point, la cellule commence par l'un de ces mots-clés : corrigé
 ### À discuter
 | Point | Fichier | Traitement |
 |---|---|---|
-| RD16 (repris). Aucun essai réel dans Claude Code : la protection d'un `/rename` par `session_title` et `{lot}` n'ont jamais été observés, aucune version éprouvée sur le site | `site/reference/limites.md:66` | |
+| RD16 (repris). Aucun essai réel dans Claude Code : la protection d'un `/rename` par `session_title` et `{lot}` n'ont jamais été observés, aucune version éprouvée sur le site | `site/reference/limites.md:118` | corrigé (052b56a) : essai de Didier avec Claude Code 2.1.347, titre posé au premier prompt et `/rename` gardé aux prompts suivants ; `{lot}` non observé en réel (aucun enfant d'EPIC sous la main), ce que dit la page des limites, couvert par les tests de la commande et du hook (accord de Didier) |
 | RD17. Règle « quel parent est l'EPIC » écrite deux fois (`epicIdOf` du module pur, recodée dans `lotOf` de la CLI) | `plugins/atelier/lib/cli/title.mjs:37`, `plugins/atelier/lib/title.mjs:178` | corrigé (7b2b5ec) : `epicIdOf` exporté et appelé par `lotOf` (accord de Didier) |
 | RD18. Aucune trace de l'overfit-checker dans l'en-tête : le plugin installé (0.32.1) précède FEAT-109, `set-reviewed` d'une CLI à jour refuserait | `docs/work-items/FEAT-107-titres-de-session/spec.md:1` | corrigé (023173f) : passage enregistré par `record-review overfit-checker` de la CLI de la branche (accord de Didier) |
 
