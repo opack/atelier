@@ -157,19 +157,19 @@ Une entrée écrite par l'IA sans accord de l'utilisateur, à tout niveau de sup
 ## 2026-12-14 (Claude) : RD5, utilitaires de test partagés
 - Retenu : `pointerOf`, `specPathOf`, `specOf`, `repositoryWithOrigin`, `branchWith`, `touchWorkItem` et `assertRefused` vont dans `test/helpers.mjs` ; `pointer-use-here.test.mjs` et les fichiers des tranches suivantes les importent. Les copies des fichiers figés des tranches 1 et 2 restent : leur retrait ne serait pas un déplacement à l'identique (une seule copie ajoutée pour cinq retirées), donc une réouverture, que RD5 excluait (« sans toucher au gel »).
 
-## 2026-12-14 (Claude) : tranche 3, `--here` n'écrit jamais `branch:` pour un fork
+## 2026-12-14 : tranche 3, `--here` n'écrit jamais `branch:` pour un fork
 - Retenu : quand la branche officielle est une autre branche, `--here` rattache sans écrire `branch:`, même vide (tableau du §2 : « inchangé »).
 - Écarté : écrire `branch:` vide comme `use X` (le fork deviendrait la branche officielle pour l'équipe).
 
-## 2026-12-14 (Claude) : tranche 3, `--here` refusé sur une branche officielle introuvable, `branch:` vide compris
+## 2026-12-14 : tranche 3, `--here` refusé sur une branche officielle introuvable, `branch:` vide compris
 - Retenu : refus (AC-18) ; seul `use X` rattache un chantier neuf à la branche courante (AC-11).
 - Écarté : rattacher et écrire `branch:` (`--here` changerait la branche officielle).
 
-## 2026-12-14 (Claude) : tranche 3, faits du fork calculés par la CLI seulement avec `--here`
+## 2026-12-14 : tranche 3, faits du fork calculés par la CLI seulement avec `--here`
 - Retenu : `lib/cli/pointer-use.mjs` calcule si HEAD contient le commit de la version officielle, ou s'il est ancêtre de sa ref, seulement pour `--here` ; `readOfficialBranch` reste inchangé.
 - Écarté : les calculer dans `readOfficialBranch` (des `git` de plus pour chaque `use X`).
 
-## 2026-12-14 (Claude) : OD9, version inchangée par un commit de code sur la branche officielle (overfit-checker, tranche 3)
+## 2026-12-14 : OD9, version inchangée par un commit de code sur la branche officielle (overfit-checker, tranche 3)
 - Retenu : correction directe, test ajouté par réouverture (AC-16 : commit de code sur la branche officielle, fork qui contient la version, rattachement sans action), avec le pendant d'AC-14 pour `--here` sans `--json`.
 
 ## 2026-12-14 : OD10, `use EPIC --here` pour un EPIC sans branche d'intégration (overfit-checker, tranche 3)
@@ -181,3 +181,12 @@ Une entrée écrite par l'IA sans accord de l'utilisateur, à tout niveau de sup
 - Contexte : X absent de l'arbre et clos dans sa version officielle ; `--here` rendait `merge --ff-only` sans rien dire, puis la relance refusait (avance rapide inutile, non réversible sans `reset`).
 - Retenu : option 2, l'avertissement d'AC-13 accompagne l'avance rapide ; un test le fige.
 - Écarté : ne rien faire ; refuser d'emblée (s'écarte de l'ADR 0041, statut jugé dans l'arbre courant).
+
+## 2026-12-15 : correction d'OD10 et d'OD11 dans la logique pure
+- Retenu (OD10) : `decideUse` ignore `--here` pour un EPIC sans branche d'intégration (en-tête de l'arbre courant, sinon de la version officielle) : même chemin que `use EPIC`.
+- Écarté (OD10) : neutraliser la branche par défaut côté CLI (`officialRuleApplies` vaut aussi faux en compagnon et en tête détachée : leur comportement aurait changé).
+- Retenu (OD11) : l'avertissement « clos » est émis dans la branche fork de `decideUse`, qui sait si X est dans l'arbre courant ; écarté : le mettre dans `forkDecision`, qui ne le sait pas.
+- Renommage local dans `commandUse` : `target` (en-tête de X) et `hereFlag` (option `--here`).
+
+## 2026-12-15 : relance de l'overfit-checker, tranche 3 : aucun point
+- Informations non traitées : branche officielle égale à la branche par défaut, `--here` y refuse (AC-18) quand `use X` rattache (cas rare, recouvrement d'AC-16 et d'AC-18) ; branche par défaut indéterminable, refus d'AC-18 sauté ; X présent ouvert mais clos dans sa version officielle, avance rapide sans avertissement (hors AC-13) ; pas de test unitaire de `forkDecision`.
