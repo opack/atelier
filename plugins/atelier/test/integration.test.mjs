@@ -141,14 +141,15 @@ describe('base shown by the commands', () => {
     assert.equal(workItem.baseEpic, 'EPIC-1')
   })
 
-  it('base --parent, depuis la branche par défaut où la spec de l’EPIC n’existe pas [FEAT-21 AC-4]', () => {
+  it('base --json --parent, depuis la branche par défaut où la spec de l’EPIC n’existe pas [FEAT-21 AC-4]', () => {
+    const baseBranchOf = (directory, id) => JSON.parse(atelier(directory, 'base', '--json', '--parent', id)).base.branch
     const directory = epicRepository({ integration_branch: 'yes' })
     git(directory, 'switch', '-q', 'main')
-    assert.equal(atelier(directory, 'base', '--parent', 'EPIC-1').trim(), epicBranch)
-    assert.equal(atelier(directory, 'base', '--parent', 'epic-1').trim(), epicBranch, 'identifiant en minuscules')
+    assert.equal(baseBranchOf(directory, 'EPIC-1'), epicBranch)
+    assert.equal(baseBranchOf(directory, 'epic-1'), epicBranch, 'identifiant en minuscules')
     const withoutOption = epicRepository({ integration_branch: 'no' })
     git(withoutOption, 'switch', '-q', 'main')
-    assert.equal(atelier(withoutOption, 'base', '--parent', 'EPIC-1').trim(), 'main')
+    assert.equal(baseBranchOf(withoutOption, 'EPIC-1'), 'main')
   })
 
   it('base --parent sans identifiant : refusé avec l’usage', () => {

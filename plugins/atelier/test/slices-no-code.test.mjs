@@ -1,6 +1,7 @@
 import assert from 'node:assert/strict'
 import { describe, it } from 'node:test'
 import { atelierOk, atelierRun, commit, commitFiles, git, headOf, makeSlicedRepository, pointTo, setHeader, specFileText, writeWorkItem } from './helpers.mjs'
+import { writeReview } from './helpers.mjs'
 import { clientWithDecoys, companionRepository, configDirectory, inClient, writeRegistry } from './helpers-companion.mjs'
 
 // A slice that the plan declares without code deliverable (« — sans livrable de code » at the end of
@@ -39,6 +40,7 @@ function atSliceTwo(plan = planWith()) {
 }
 
 function assertAccepted(directory, label) {
+  writeReview(directory, 'FEAT-20', ['tranche 2'])
   const result = atelierRun(directory, 'set-reviewed')
   assert.doesNotMatch(result.output, emptySlice, label)
   assert.equal(result.status, 0, `${label} : ${result.output}`)

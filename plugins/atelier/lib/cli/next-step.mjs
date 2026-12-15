@@ -6,9 +6,10 @@ import { bandFooter, bandLines } from '../band.mjs'
 import { FIXED_NAMES, LOCAL_SETTINGS } from '../common.mjs'
 import { companionFolderNotice, copyNotice, copyState, excludesAtelier, ignoredCompanionNotice } from '../companion.mjs'
 import { excludeFilePath, localSettingsVersioned } from './companion.mjs'
-import { comparablePath, registeredAsCompanion } from './companion-roots.mjs'
+import { comparablePath, companionInTree, registeredAsCompanion } from './companion-roots.mjs'
 import { conventionsOf } from '../conventions.mjs'
 import { codeCommittedMatters, companionProblemStep, nextAction, nextStep } from '../next-step.mjs'
+import { reviewTraces } from '../review-traces.mjs'
 import { isOnBranch, unattachedWorkItems } from '../pointer.mjs'
 import { sliceLabel, sliceState } from '../slices.mjs'
 import { reducedCommandProblems } from '../checks.mjs'
@@ -54,13 +55,13 @@ function copyConfigured(projectRoot, roots, known = {}) {
   }
   const directories = settings?.permissions?.additionalDirectories
   const normalized = { permissions: { additionalDirectories: Array.isArray(directories) ? directories.filter((path) => typeof path === 'string').map(comparablePath) : [] } }
-  return copyState(exclude, normalized, comparablePath(roots.atelierRoot), settingsVersioned)
+  return copyState(exclude, normalized, comparablePath(roots.atelierRoot), settingsVersioned, companionInTree(roots))
 }
 
-// Status of a project whose companion cannot be used: the reason, no work item.
-function printCompanionProblem(projectRoot, roots, options) {
+// Summary of a project whose companion cannot be used: the reason, no work item.
+function companionProblemSummary(projectRoot, roots, options) {
   const next = companionProblemStep()
-  const summary = {
+  return {
     installed: true,
     mode: roots.mode,
     codeRoot: projectRoot,
@@ -69,17 +70,22 @@ function printCompanionProblem(projectRoot, roots, options) {
     companionProblem: roots.problem,
     ignoredCompanion: null,
     branch: gitOutput(projectRoot, ['rev-parse', '--abbrev-ref', 'HEAD']),
+    head: options.includes('--json') ? gitOutput(projectRoot, ['rev-parse', 'HEAD']) : null,
     workItem: null,
     nextStep: next.step,
     nextCommand: next.command,
   }
+}
+
+// Prints the status of a project whose companion cannot be used.
+function printCompanionProblem(summary, options) {
   if (options.includes('--json')) {
     console.log(JSON.stringify(summary, null, 2))
   } else if (options.includes('--band')) {
     const lines = bandLines(summary)
     console.log(JSON.stringify({ lines, footer: bandFooter(lines) }))
   } else {
-    console.log(`${roots.problem}\nProchaine étape : ${summary.nextStep}`)
+    console.log(`${summary.companionProblem}\nProchaine étape : ${summary.nextStep}`)
   }
 }
 
@@ -101,28 +107,40 @@ function specGaps(projectRoot, config, workItem) {
   return checkSpecParts(readFileSync(join(workItem.directory, FIXED_NAMES.spec), 'utf8'), config, configFileLabel(projectRoot, config)).problems
 }
 
-export function commandStatus(options) {
+// The active work item and the facts its next step comes from. `indexNeeded(workItem)` says whether the
+// index of all work items (every branch, the costly part) is built: the status needs it for any work item
+// with relations, the session title only for an EPIC (its children give the next step). The parameter only
+// sets the index built up front: the base of a child (`baseOfParent`, through the code-committed fact and the
+// review facts) may still build it for a work item that has a `rel_parent`, whatever the callback says.
+export function activeState(projectRoot, config, indexNeeded) {
+  const { branch, workItem, source, candidates } = activeWorkItem(projectRoot, config)
+  const index = workItem?.spec && indexNeeded(workItem) ? workItemIndex(projectRoot, config) : null
+  const review = reviewSummary(projectRoot, config, workItem, index)
+  const relations = index ? relationsSummary(projectRoot, config, workItem, index) : null
+  const codeCommitted = codeCommittedFact(projectRoot, config, workItem, review.reviewState, index)
+  const next = nextAction(workItem, review.reviewState, relations?.children, codeCommitted, candidates, branch)
+  return { branch, workItem, source, candidates, index, review, relations, codeCommitted, next }
+}
+
+// Reads the state of the project and of its active work item: { summary, workItem }. `summary` is the
+// JSON status; it is `{ installed: false }` without atelier here, and carries `companionProblem` when the
+// companion cannot be used. `options`: the options of the status command (`--json` adds what only it shows).
+// Shared by status and autopilot: one reading of the state.
+export function readStatus(options) {
   const projectRoot = findProjectRoot()
   const { config, roots } = resolveConfig(projectRoot, { withIgnored: options.includes('--json') })
   if (roots.problem) {
-    printCompanionProblem(projectRoot, roots, options)
-    return
+    return { summary: companionProblemSummary(projectRoot, roots, options), workItem: null }
   }
   if (!config) {
-    console.log(options.includes('--band') ? JSON.stringify({ lines: [], footer: '' }) : JSON.stringify({ installed: false }))
-    return
+    return { summary: { installed: false }, workItem: null }
   }
-  const { branch, workItem, source, candidates } = activeWorkItem(projectRoot, config)
+  const { branch, workItem, source, candidates, index, review, relations, codeCommitted, next } = activeState(projectRoot, config, needsIndex)
   const bypass = readBypass(projectRoot, branch)
-  const index = workItem?.spec && needsIndex(workItem) ? workItemIndex(projectRoot, config) : null
-  const review = reviewSummary(projectRoot, config, workItem, index)
-  const relations = relationsSummary(projectRoot, config, workItem, index)
   const base = workItem?.spec ? workItemBaseOf(projectRoot, config, workItem, index) : null
   if (base?.warning) {
     console.error(base.warning)
   }
-  const codeCommitted = codeCommittedFact(projectRoot, config, workItem, review.reviewState, index)
-  const next = nextAction(workItem, review.reviewState, relations?.children, codeCommitted, candidates, branch)
   const summary = {
     installed: true,
     mode: roots.mode,
@@ -134,6 +152,8 @@ export function commandStatus(options) {
     companionProblem: null,
     ignoredCompanion: roots.ignoredCompanion,
     branch,
+    // Only the JSON output carries it (full hash of HEAD, to write in a review section).
+    head: options.includes('--json') ? gitOutput(projectRoot, ['rev-parse', 'HEAD']) : null,
     workItemSource: source,
     candidates,
     conventions: conventionsOf(config),
@@ -150,6 +170,7 @@ export function commandStatus(options) {
           resumedSlice: options.includes('--json') ? resumedSliceFact(projectRoot, config, workItem) : null,
           ...review,
           codeCommitted,
+          reviewTraces: workItem.spec ? reviewTraces(workItem.spec.data) : null,
           relations,
           baseBranch: base?.branch ?? null,
           baseEpic: base?.epic ?? null,
@@ -162,6 +183,19 @@ export function commandStatus(options) {
     bypass,
     nextStep: next.step,
     nextCommand: next.command,
+  }
+  return { summary, workItem }
+}
+
+export function commandStatus(options) {
+  const { summary, workItem } = readStatus(options)
+  if (!summary.installed) {
+    console.log(options.includes('--band') ? JSON.stringify({ lines: [], footer: '' }) : JSON.stringify(summary))
+    return
+  }
+  if (summary.companionProblem) {
+    printCompanionProblem(summary, options)
+    return
   }
   if (options.includes('--json')) {
     console.log(JSON.stringify(summary, null, 2))
@@ -285,6 +319,7 @@ export function hookSessionStart() {
       configured: copyConfigured(projectRoot, roots, { exclude, settingsVersioned }),
       settingsVersioned,
       excluded: excludesAtelier(exclude),
+      nested: companionInTree(roots),
     })
     if (notice) lines.push(notice)
     const rendered = renderProcessResult(config)

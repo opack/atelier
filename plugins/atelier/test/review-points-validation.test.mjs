@@ -112,7 +112,7 @@ describe('validation of a slice review in light supervision', () => {
   })
 
   it('un titre ## qui n’est pas un titre de revue reconnu renvoie à l’utilisateur et est listé [FEAT-77 AC-1]', () => {
-    for (const title of ['Notes de relecture', `Revue : tranche 2 : ${DATE}`, `Revue 1 : tranche ? : ${DATE}`]) {
+    for (const title of ['Notes de relecture', 'Revue 1 : tranche 2 : 2026-13-45', `Revue 1 : tranche ? : ${DATE}`]) {
       const reviewText = `${reviewTextOf([{ title: `Revue 1 : tranche 2 : ${DATE}`, discuss: [['RD2. Corrigé', '`b.mjs`', 'corrigé (bbb2222)']] }])}\n## ${title}\n\n- texte\n`
       const result = light(sliceTwo(reviewText))
       assert.equal(result.validation, 'user', title)
@@ -163,7 +163,7 @@ describe('who validates, by supervision and scope', () => {
   })
 
   it('un chantier à tranche unique revient à l’utilisateur en light [FEAT-77 AC-2]', () => {
-    const reviewText = reviewTextOf([{ title: `Revue 1 : ${DATE}`, discuss: [['RD1. Corrigé', '`a.mjs`', 'corrigé (aaa1111)']] }])
+    const reviewText = reviewTextOf([{ title: `Revue 1 : chantier : ${DATE}`, discuss: [['RD1. Corrigé', '`a.mjs`', 'corrigé (aaa1111)']] }])
     const workItem = { ...slicedWorkItem({ slice: '1' }, { plan: null }), reviewText }
     const result = light(workItem)
     assert.equal(result.validation, 'user')
@@ -171,7 +171,7 @@ describe('who validates, by supervision and scope', () => {
   })
 
   it('la revue d’ensemble d’un EPIC à branche d’intégration revient à l’utilisateur [FEAT-77 AC-2]', () => {
-    const reviewText = reviewTextOf([{ title: `Revue 1 : ${DATE}`, discuss: [['RD1. Corrigé', '`a.mjs`', 'corrigé (aaa1111)']] }])
+    const reviewText = reviewTextOf([{ title: `Revue 1 : ensemble : ${DATE}`, discuss: [['RD1. Corrigé', '`a.mjs`', 'corrigé (aaa1111)']] }])
     const workItem = { ...slicedWorkItem({ integration_branch: 'yes' }, { plan: null, type: 'EPIC', tdd: 'no' }), reviewText }
     const result = reviewValidation({ workItem, supervision: null, supervisionProblem: null })
     assert.equal(result.validation, 'user')
@@ -200,7 +200,7 @@ describe('who validates, by supervision and scope', () => {
   it('revue enregistrée devenue obsolète (reviewState stale) : la revue se refait et l’utilisateur la valide, même en light [FEAT-77 AC-2]', () => {
     const cases = [
       ['revue du chantier', { ...slicedWorkItem({ slice: 'chantier', reviewed_commit: 'abc1234' }), reviewText: reviewTextOf([{ title: `Revue 1 : chantier : ${DATE}` }, { title: `Revue 2 : chantier : ${DATE}` }]) }, 'chantier'],
-      ['tranche unique', { ...slicedWorkItem({ reviewed_commit: 'abc1234' }, { plan: null }), reviewText: reviewTextOf([{ title: `Revue 1 : ${DATE}` }]) }, null],
+      ['tranche unique', { ...slicedWorkItem({ reviewed_commit: 'abc1234' }, { plan: null }), reviewText: reviewTextOf([{ title: `Revue 1 : chantier : ${DATE}` }]) }, null],
     ]
     for (const [label, workItem, scope] of cases) {
       const result = reviewValidation({ workItem, supervision: 'light', supervisionProblem: null, reviewState: 'stale' })
@@ -240,9 +240,9 @@ describe('number of reviews of the scope under review', () => {
     assert.equal(light(workItem).reviewCount, 1)
   })
 
-  it('un chantier à tranche unique compte les sections ## Revue N : <date>, sans portée [FEAT-77 AC-3]', () => {
+  it('un chantier à tranche unique compte les sections ## Revue N : chantier : <date> [FEAT-77 AC-3]', () => {
     for (const count of [0, 1, 2]) {
-      const sections = Array.from({ length: count }, (_, index) => ({ title: `Revue ${index + 1} : 2026-12-0${index + 1}` }))
+      const sections = Array.from({ length: count }, (_, index) => ({ title: `Revue ${index + 1} : chantier : 2026-12-0${index + 1}` }))
       const workItem = { ...slicedWorkItem({ slice: '1' }, { plan: null }), reviewText: reviewTextOf(sections) }
       assert.equal(light(workItem).reviewCount, count, `${count} revue(s)`)
     }

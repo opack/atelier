@@ -43,3 +43,8 @@ Une décision qui dépasse le chantier (choix de lib, convention, architecture) 
 - Contexte : le compagnon (lot 3, FEAT-52) n'a jamais servi sur un vrai dépôt ; TEC-64 l'éprouve sur Envo, un vrai bug mené de bout en bout, et corrige d'abord la garde du registre (FEAT-52/F1).
 - Écarté : en faire un lot du plan, parce qu'il ne livre pas une capacité de l'EPIC mais vérifie le lot 3 et ses suites ; envo-admin comme cible, parce qu'il est mené en mode intégré.
 - Conséquence : TEC-64 porte `rel_parent: EPIC-14` sans numéro de lot ; il passe avant les lots 4 et 5.
+
+## 2026-12-10 : un lot 7 est ajouté au plan : le compagnon à n'importe quel emplacement (FEAT-111)
+- Contexte : Didier remet en question le refus d'un compagnon dans l'arbre du projet (FEAT-52, ADR 0016), posé sans raison écrite ; l'ADR 0016 n'avait écarté que des documents ignorés sans git à eux. « Compagnon » doit vouloir dire « documents hors du git du projet », à un emplacement libre.
+- Écarté : supprimer le mode compagnon au profit d'un `.atelier/` ignoré, parce que tout ce que le lot 3 a construit (deux racines, registre, commits par chemins, push) sert tel quel ; rattacher FEAT-111 à l'EPIC hors plan, parce qu'un lot absent du plan rendrait le découpage de l'EPIC incohérent (choix de Didier).
+- Conséquence : le plan gagne un lot 7 (FEAT-111, après le lot 3, indépendant des lots 4 à 6) ; les lots existants gardent leur numéro. TEC-64 garde son compagnon à côté du projet, qui reste permis. Un compagnon par worktree sur branche jumelle reste un chantier à part.

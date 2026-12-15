@@ -9,6 +9,7 @@ atelier est un **garde-fou contre l’oubli, pas une barrière**. Il empêche de
 - La **clôture** refuse un chantier dont du code a changé depuis la revue (commit, fusion, rebase), ou dont la spec a été amendée depuis.
 - Les **contrôles** ne sont pas relancés sur un état du code déjà vert au niveau complet : `atelier checks`, `close-check`, `set-status done` et le contrôle de fin de tour partagent ce résultat ; un vert obtenu par une [commande réduite](#la-commande-reduite) ne vaut que pour la fin de tour. L’état est une empreinte git de l’arbre de travail : un changement limité à un fichier ignoré, à la version de Node ou à l’environnement n’est pas vu, y compris à la clôture. `atelier checks --force` relance.
 - La **trace** (spec, décisions, revue, bilan, commits identifiés) reste dans git, quoi qu’il arrive au plugin.
+- Les **relectures prescrites** (spec, tests, surapprentissage d’une tranche en TDD, code, ADR) sont exigées par la commande qui clôt l’étape (`sign`, `freeze-tests`, `set-reviewed`, `adr accept`), à tous les niveaux de supervision et même débrayé, y compris quand l’agent lance la CLI directement, sans skill ni hook. Voir [Des relectures exigées par la CLI](../fondations/supervision#des-relectures-exigees-par-la-cli).
 
 ## Ce qu’atelier ne garantit pas
 
@@ -23,6 +24,15 @@ Par le shell, un agent peut aussi :
 - lancer `atelier sign` sans votre accord ;
 - lancer `atelier adr accept` ou `atelier adr reject` sans votre accord.
 
+### Les traces de relecture
+
+La trace d’une relecture prouve qu’une commande d’enregistrement a été lancée pour l’étape en cours, pas que le relecteur a vraiment relu, ni que ses points ont été traités. Elle vise l’oubli, pas la fraude :
+
+- un agent peut lancer `atelier record-review` sans avoir lancé le relecteur : rien ne le détecte, sauf l’absence des points de relecture dans `decisions.md` ou dans la conversation ;
+- une retouche de la spec, des tests ou de l’ADR après la relecture n’exige pas de la relancer ;
+- en `full`, votre propre relecture des tests ne laisse pas de trace : seul le passage de `test-reviewer` est exigé ;
+- une section de `review.md` prouve un passage du `reviewer` par sa forme, pas par son contenu ; seuls ses points sont ensuite contrôlés (`set-reviewed`, `close-check`).
+
 ### Les ADR
 
 La garde refuse les outils d’édition sur un ADR accepté, remplacé ou rejeté ; elle ne voit pas le shell. Le contrôle de fin de tour signale, sans jamais la défaire, une modification **non commitée** de ces ADR (ajout, changement, suppression, déplacement). Ce qu’ils ne voient pas :
@@ -33,7 +43,7 @@ La garde refuse les outils d’édition sur un ADR accepté, remplacé ou rejet�
 
 La fin de tour **signale** une modification non commitée, mais ne la défait jamais : l’agent vous la signale, la commite si elle vient de `/atelier:adr`, ou ignore le message. Tant que la modification n’est pas commitée, le message revient à chaque nouvel état de l’arbre de travail (en compagnon, celui du compagnon : un changement du seul code du client ne le fait pas revenir ; il n’est pas dit une seule fois pour toutes), comme le message « code sans chantier signé ».
 
-La numérotation ne voit que l’arbre courant et les branches déjà récupérées dans le dépôt local : une branche jamais poussée depuis un autre poste peut porter le même numéro. La collision apparaît à l’acceptation si l’autre branche a été récupérée entre-temps ; sinon, à la clôture d’un chantier dont l’arbre contient les deux ADR, au plus tard après leur fusion dans la branche par défaut. Elle bloque alors toute clôture jusqu’à ce que l’ADR encore proposé soit recréé sous un numéro libre (`atelier adr new`). Si les deux sont déjà en vigueur, aucune commande ne règle aujourd’hui la collision : un ADR en vigueur ne se modifie pas, et la garde refuse à l’agent de le renommer.
+Les skills récupèrent le remote avant de numéroter un ADR et avant de l’accepter, puis poussent l’ADR dès sa création (commité seul, avant d’être rédigé) : ce push réserve le numéro. La numérotation ne voit pourtant que l’arbre courant et les branches présentes dans le dépôt local. Restent invisibles : un ADR pas encore poussé au moment de la récupération : deux chantiers qui numérotent à quelques secondes d’écart, ou un ADR dont le push n’a pas eu lieu (branche par défaut, HEAD détachée, pas de remote) ou a échoué, et tout le remote quand la récupération n’a pas lieu (échec, aucun remote choisi, plusieurs remotes sans choix) ou que son refspec ne couvre pas les branches (clone `--single-branch`). Le numéro peut alors être pris deux fois. La collision apparaît à l’acceptation si l’autre branche a été récupérée entre-temps ; sinon, à la clôture d’un chantier dont l’arbre contient les deux ADR, au plus tard après leur fusion dans la branche par défaut. Elle bloque alors toute clôture jusqu’à ce que l’ADR encore proposé soit recréé sous un numéro libre, par la recette de création (récupération du remote, `atelier adr new`, réservation). Si les deux sont déjà en vigueur, aucune commande ne règle aujourd’hui la collision : un ADR en vigueur ne se modifie pas, et la garde refuse à l’agent de le renommer.
 
 ### Le nettoyage des branches locales
 
@@ -69,11 +79,43 @@ Le [bandeau d’état](./configuration#bandeau-d-etat) est un *mod* : selon la d
 
 Les fils de Projet de claude.ai n’affichent pas les bandeaux des plugins, quelle que soit la version.
 
+### L’autopilot et la version de Claude Code
+
+En mode `step-runner`, l’[autopilot](../agent/autopilot) exige des sous-agents qui invoquent une skill, lancent leurs propres sous-agents (deux niveaux sous la session principale : `step-runner`, puis `implementer`, `reviewer`, `test-writer`…) et se reprennent avec leur historique. Ce qui est éprouvé, en 2.1.346 de Claude Code : l’appel d’une skill par un sous-agent, l’imbrication à deux niveaux et la reprise d’un sous-agent par son identifiant. L’outil de lancement d’un sous-agent s’appelle `Agent` depuis 2.1.63 (`Task` avant). Le mode direct n’exige qu’un niveau (une skill qui lance un sous-agent) ; cette capacité est éprouvée en 2.1.346 (session cloud du 2026-12-13), mais le mode direct lui-même n’a pas encore été éprouvé de bout en bout. Aucun comportement n’est garanti avec une version plus ancienne, et atelier ne prévoit pas de repli.
+
+Le mode `step-runner` demande `CLAUDE_CODE_MAX_SUBAGENT_SPAWN_DEPTH` à 2 ou plus (3 par défaut ; une valeur absente ou qui n’est pas un entier compte pour 3). Certaines sessions cloud la fixent à `1` : un sous-agent n’y a pas l’outil `Agent`. L’autopilot passe alors en [mode direct](../agent/autopilot#le-mode-direct) : il invoque la skill d’étape dans la session principale, dont les sous-agents (`implementer`, `reviewer`, `test-writer`…) restent neufs, un seul niveau en dessous. L’étape elle-même n’a plus de contexte neuf. Un `step-runner` lancé à la main avec l’imbrication coupée refuse l’étape par « Arrêt : », plutôt que de faire lui-même le travail d’`implementer` ou du relecteur.
+
+Pour garder un contexte neuf par étape, réglez la profondeur dans `.claude/settings.json` du projet :
+
+```json
+{
+  "env": {
+    "CLAUDE_CODE_MAX_SUBAGENT_SPAWN_DEPTH": "3"
+  }
+}
+```
+
+La valeur est une chaîne, et une session neuve est nécessaire pour qu’elle soit prise en compte. Éprouvé en cloud le 2026-12-13 avec Claude Code 2.1.346 : la variable vaut alors 3 et un sous-agent peut lancer un sous-agent ; l’autopilot revient au mode `step-runner`. Claude Code ne documente pas ce réglage. En mode compagnon, c’est un fichier du client qu’atelier n’écrit pas (ADR 0021) : il reste à votre charge.
+
+### La limite de contexte de l’autopilot
+
+En mode `step-runner`, votre session ne reçoit que les comptes rendus et les sollicitations de chaque étape ; en [mode direct](../agent/autopilot#le-mode-direct), elle garde la coordination de chaque étape et se remplit plus vite. Sur un très long chantier, elle peut se remplir malgré tout, et aucun seuil n’arrête l’autopilot. La parade : `/clear` (que seul vous pouvez lancer), puis `/atelier:autopilot`, l’état étant sur le disque. Une étape en cours au moment du `/clear` est relancée : par un sous-agent neuf en mode `step-runner`, dans votre session par la skill d’étape en mode direct.
+
 ### Le pied de réponse
 
 L’option `status_footer` (voir [Statut en fin de réponse](./configuration#statut-en-fin-de-reponse)) a été éprouvée en 2.1.334 de Claude Code. Aucun comportement n’est garanti avec une version plus ancienne, et atelier ne prévoit pas de repli.
 
 Son rendu est éprouvé dans le CLI et dans Orca : le gras et l’italique sont rendus dans les deux, le séparateur est une ligne horizontale dans Orca et reste `---` en texte brut dans le CLI. Le rendu sur claude.ai/code et dans l’app desktop n’est pas éprouvé.
+
+### Le titre de session
+
+L’option `session_title_format` (voir [Titre de session](./configuration#titre-de-session)) a ces limites :
+
+- **`/rename` fait avant la première prise en main** : atelier écrit son titre au premier prompt où un chantier est actif, même si la conversation a déjà un titre, donné par Claude Code ou par vous. Il remplace donc un `/rename` fait avant ce moment ; de même dans une conversation reprise après que 50 autres ont reçu un titre d’atelier, ou après la suppression de `.atelier/session-titles.json`, car atelier ne garde le dernier titre écrit que pour les 50 sessions les plus récentes. Après, un titre donné à la main n’est plus remplacé ; deux titres qui ne diffèrent que par les espaces sont tenus pour identiques.
+- **Fils de Projet de claude.ai** : un fil de Projet ignore le titre que rend un hook. atelier détecte ce cas et ajoute à la place, au contexte de l’agent, une ligne invisible pour vous : le titre attendu, à appliquer si un outil permet de renommer la conversation et si vous ne l’avez pas nommée vous-même. Le titre est donc appliqué par l’agent, à son jugement : un fil que vous avez renommé à la main n’est protégé que par ce jugement, et un titre que l’agent n’applique pas n’est pas redemandé avant le prochain changement de titre. Cette détection repose sur un signal que Claude Code ne documente pas ; s’il disparaît, atelier retombe sur le renommage par le hook, que les fils de Projet ignorent : ils perdent le renommage automatique, sans rien casser d’autre.
+- **Aucune accolade littérale** : dans le format, une accolade ouvre un placeholder ou un groupe ; il n’existe pas de moyen d’en écrire une dans le titre, et un format qui en contient une hors de cet usage est refusé.
+- **Une option invisible des commandes de l’agent** : Claude Code ne transmet l’option qu’aux hooks, pas aux commandes que l’agent lance par l’outil Bash ; une skill qui appelle `atelier title` doit passer le format en argument.
+- **Version de Claude Code** : selon la documentation de Claude Code, le titre de session rendu par un hook `UserPromptSubmit` (`sessionTitle`) demande la version 2.1.94 ou plus récente. Elle ne date pas le champ `session_title` que reçoit le hook : atelier n’a pas de version minimale établie pour lui, et ne prévoit pas de repli pour une version plus ancienne. Le titre a été éprouvé avec Claude Code 2.1.347 : il est posé au premier prompt, et un titre donné par `/rename` est gardé aux prompts suivants. Le numéro de lot (`{lot}`) n’a pas encore été observé dans une vraie session.
 
 ### L’identité du signataire
 
@@ -98,7 +140,19 @@ Sans référence connue de la branche par défaut, ou quand la branche par défa
 
 Ce calcul suppose que la PR du chantier n’est pas fusionnée avant la clôture (voir [Clôture](../cycle/cloture)). Si elle l’est, puis que la branche reçoit par un `git pull` du code commité après la revue depuis un autre poste, ce code peut échapper au contrôle de la revue obsolète.
 
-Seule la branche par défaut (`origin/main` et `main`, par exemple) est ignorée : le code apporté par une autre branche d’intégration (`develop`, `upstream/main` d’un fork) compte comme du code du chantier.
+Seule la branche par défaut (sa branche distante, `origin/main` par exemple, et la branche locale du même nom) est ignorée : le code apporté par une autre branche d’intégration (`develop`, `upstream/main` d’un fork) compte comme du code du chantier.
+
+### Le remote et la branche par défaut
+
+atelier désigne le remote par une seule règle, la même pour toutes ses commandes et ses skills :
+
+- **Remote d’une branche** (branche courante à pousser ou récupérer, branche d’intégration d’un EPIC à lire) : celui qu’elle suit en local, s’il existe encore ; sinon `origin` ; sinon l’unique remote du dépôt. Une branche d’intégration se lit toujours sur son propre remote, quelle que soit la branche courante.
+- **Branche par défaut** : lue sur `origin`, sinon sur l’unique remote : `<remote>/HEAD`, sinon `<remote>/main`, sinon `<remote>/master`. Les branches locales `main` et `master` ne la désignent que dans un dépôt sans aucun remote. La base de la revue, le point de départ d’un chantier et la fusion de la branche par défaut dans une branche d’intégration ou un `SPIKE` prennent donc la branche distante, jamais une branche locale en retard ou en avance.
+
+Ce choix a des limites :
+
+- **Plusieurs remotes sans `origin`** : si la branche concernée ne suit aucun d’eux, atelier ne choisit pas à votre place. `atelier check-commits` et `branches` refusent ; `close-check` refuse la clôture d’un `SPIKE` (base introuvable) et `set-reviewed` la première tranche d’un chantier dont la branche d’intégration ne peut pas être lue ; sinon, ces deux commandes ne vérifient pas ce qui dépend de la base ; `atelier base --json` rend l’erreur dans son JSON (`base.error`, code 0) ; `atelier list --ready` avertit et ne juge pas les chantiers concernés ; `atelier status --json` rend `baseBranch: null`. Ni fetch ni push ne sont faits. Le message nomme les remotes et la façon de trancher : renommer en `origin` celui à utiliser (`git remote rename <remote> origin`) ou, pour une branche lue ou poussée, régler son suivi (`git branch --set-upstream-to=<remote>/<branche> <branche>`). La branche par défaut ignore le suivi : seul le renommage la tranche.
+- **Branche par défaut introuvable sur le remote** (ni `<remote>/HEAD`, ni `main`, ni `master`, par exemple une branche par défaut nommée autrement et jamais récupérée) : elle est inconnue, même si une branche locale de ce nom existe. Lancez `git fetch <remote>` puis `git remote set-head <remote> --auto`.
 
 ### Le chantier actif par pointeur
 
@@ -112,6 +166,10 @@ Le chantier actif d’une branche vient du pointeur `.atelier/pointer.json` puis
 - **Chantier clos toujours désigné** : un chantier clos reste le chantier actif de sa branche (code bloqué, motif « clos ») jusqu’au prochain `/atelier:use` sur cette branche (ou `/atelier:new`, qui le lance), ou dès qu’un seul chantier ouvert déclare la branche (le repli passe avant).
 - **Renommage de branche** : l’entrée du pointeur et `branch:` gardent l’ancien nom ; relancez `/atelier:use <ID>` sur la branche renommée.
 
+### Les lots pris en parallèle
+
+Le plan d’un EPIC se lit et s’écrit dans l’arbre courant : `atelier epic-lot` ne voit pas ce que les autres branches y ont inscrit. Deux enfants ouverts en parallèle peuvent donc prendre le même lot, ou un même enfant prendre deux lots sur deux branches. Le conflit n’apparaît qu’à la fusion du plan, que vous résolvez alors à la main. La liste d’`atelier epic-lot` signale les enfants « absent du plan, connu sur : » suivi des branches : ils ont peut-être déjà pris un lot sur leur branche.
+
 ### L’identifiant non réservé
 
 Le commit poussé du brouillon réserve l’identifiant parce que `atelier next-id` le lit, après un `git fetch`, dans les noms de branche et les sujets de commit. Il ne le lit que dans une branche qui porte l’identifiant en tête d’un segment (`feature/FEAT-12-export`, pas `feature/export-FEAT-12`) et dans un sujet conforme au `commitFormat` déclaré, ou entre crochets (`[FEAT-12]`). Avec une branche sans identifiant (branche imposée, `branchFormat` sans `<ID>`) et un `commitFormat` sans `<ID>` ou à `null`, le push ne réserve rien : `/atelier:new` vous prévient (`atelier conventions reserves-id`). Seul le dossier du chantier, une fois fusionné dans une branche que les autres récupèrent, réserve alors le numéro ; un chantier ouvert ailleurs entre-temps peut prendre le même.
@@ -122,7 +180,11 @@ Le commit poussé du brouillon réserve l’identifiant parce que `atelier next-
 
 ### Le dépôt compagnon
 
-Le compagnon a ses propres limites, détaillées dans [Le dépôt compagnon](../projet/compagnon#limites) : pas de compagnon en session cloud (le scope utilisateur et le registre ne survivent pas à un conteneur neuf), `check-commits` qui vérifie aussi les commits d’autrui sur une branche partagée avec l’équipe du client, une branche d’intégration d’EPIC `epic/<ID>-<slug>` qui laisserait l’identifiant chez le client, des adresses https et ssh qui ne se rapprochent pas chez Azure DevOps et Bitbucket Server (enregistrez les deux), et `done` qui ne dit rien de la fusion chez le client.
+Le compagnon a ses propres limites, détaillées dans [Le dépôt compagnon](../projet/compagnon#limites) : pas de compagnon en session cloud (le scope utilisateur et le registre ne survivent pas à un conteneur neuf), `check-commits` qui vérifie aussi les commits d’autrui sur une branche partagée avec l’équipe du client, une branche d’intégration d’EPIC `epic/<ID>-<slug>` qui laisserait l’identifiant chez le client, des adresses https et ssh qui ne se rapprochent pas chez Azure DevOps et Bitbucket Server (enregistrez les deux), et `done` qui ne dit rien de la fusion chez le client. Un compagnon rangé dans l’arbre du projet ajoute les siennes : une recherche lancée depuis la racine ne voit pas un compagnon ignoré par git, un compagnon jamais poussé disparaît avec la copie qui le contient, des outils qui ne lisent pas l’exclusion de git (`npm pack`, `COPY . .` d’un build Docker, archives, formateurs et linters des contrôles) peuvent l’embarquer, et depuis un worktree lié la sortie d’exclusion du compagnon de la copie principale n’est pas détectée.
+
+### Les incohérences et les worktrees sur un autre lecteur Windows
+
+Dans le JSON de `atelier list --problems` (et la clé `problems` de `atelier overview --json`), un worktree est désigné par un chemin relatif à la racine du dépôt des documents, jamais absolu. En projet comme en compagnon, sous Windows, un worktree qui se trouve sur un autre lecteur que cette racine (`C:` et `D:`, par exemple) n’a pas de chemin relatif : il n’est pas examiné, donc son débrayage n’est pas signalé, et `--problems` le dit par l’avertissement `worktree-other-volume` (sans chemin). Le texte, lui, donne toujours des chemins absolus pour les worktrees examinés.
 
 ### Les arguments sous PowerShell et cmd
 

@@ -6,13 +6,16 @@ import { criterionIds, listedCriteria } from './criteria.mjs'
 import { ENTRY_START, parseAmendments } from './spec.mjs'
 import { VOCABULARY } from './vocabulary.mjs'
 
-// The `slice` value of the review of the whole work item.
-export const WORK_ITEM_SLICE = VOCABULARY.review.workItemScope
+// The `slice` header value of the review of the whole work item, after its last slice; also the
+// scope of that review in the titles of review.md.
+export const WORK_ITEM_REVIEW = VOCABULARY.review.scopes.workItem
 
 // ---------- Slices ----------
 
 const SLICES_HEADING = new RegExp(`^##\\s+${escapeRegExp(VOCABULARY.slices)}\\s*$`)
 
+// Separator of the segments of a slice entry, from the vocabulary.
+const SEGMENT_SEPARATOR = new RegExp(`\\s+(?:${VOCABULARY.plan.segmentSeparators.map(escapeRegExp).join('|')})\\s+`)
 // Segment prefixes of a slice entry; spaces inside the coverage label match any whitespace run.
 const COVERAGE_SEGMENT = new RegExp(`^${escapeRegExp(VOCABULARY.plan.coverage).replace(/ +/g, '\\s+')}\\s*:`, 'i')
 const TDD_SEGMENT = new RegExp(
@@ -66,7 +69,7 @@ export function noCodeSlices(planText) {
 // Criteria and TDD of one slice entry, read from its « — » (or « – ») separated segments:
 // identifiers normalised to upper case, any text after « oui » / « non » ignored.
 function sliceAttributes(text) {
-  const segments = text.split(/\s+[—–]\s+/)
+  const segments = text.split(SEGMENT_SEPARATOR)
   const coverage = segments.find((segment) => COVERAGE_SEGMENT.test(segment.trim()))
   const criteria = [...new Set(criterionIds(coverage))]
   const tddSegment = segments
@@ -163,23 +166,28 @@ export function planSliceCount(planText) {
   return planSlices(planText).reduce((count, slice) => Math.max(count, slice.number), 0)
 }
 
+// A SPIKE whose spec header does not set `tdd: yes`: outside the slice cycle. `type` is case-insensitive.
+export function isSpikeWithoutTdd({ type, tdd } = {}) {
+  return String(type ?? '').toUpperCase() === 'SPIKE' && tdd !== 'yes'
+}
+
 // A work item may carry `facts` ({ sliceCount, refreezing }, see versionFacts in
 // work-item-facts.mjs) in place of the texts of its plan and spec. Only sliceState (sliceCount)
 // and testDrivenPhase (refreezing) read them; the other rules still need the texts.
 // Where the work item stands in its slices. `model`:
 // 'none'   : SPIKE without TDD, outside the slice cycle;
 // 'single' : a single slice (no plan, or a plan with at most one slice; a work item without `slice` is in slice 1);
-// 'sliced' : several slices; `slice` is the current one (a number, or `'chantier'` for the
+// 'sliced' : several slices; `slice` is the current one (a number, or WORK_ITEM_REVIEW for the
 //            review of the whole work item) and `sliceCount` the number of slices of the plan.
 // `slice` and `sliceCount` are null unless the model is 'sliced'.
 export function sliceState(workItem) {
   const data = workItem?.spec?.data ?? {}
   const flat = (model) => ({ model, slice: null, sliceCount: null })
-  if ((data.type ?? '').toUpperCase() === 'SPIKE' && data.tdd !== 'yes') {
+  if (isSpikeWithoutTdd(data)) {
     return flat('none')
   }
   const written = String(data.slice ?? '').trim()
-  const slice = written === WORK_ITEM_SLICE ? WORK_ITEM_SLICE : Number(written || 1)
+  const slice = written === WORK_ITEM_REVIEW ? WORK_ITEM_REVIEW : Number(written || 1)
   const sliceCount = workItem?.facts?.sliceCount ?? planSliceCount(workItem?.plan)
   if (sliceCount <= 1 && slice === 1) {
     return flat('single')
@@ -226,7 +234,7 @@ export function sliceDocumentFiles(commits, { workItemFolder, config }) {
 // Ignored in a companion, where the work item's folder is not in the code repository.
 export function sliceIsDeclaredNoCode(config, workItem) {
   const { model, slice } = sliceState(workItem)
-  return config.mode !== 'companion' && model === 'sliced' && slice !== WORK_ITEM_SLICE && sliceDeclaredNoCode(workItem.plan, slice)
+  return config.mode !== 'companion' && model === 'sliced' && slice !== WORK_ITEM_REVIEW && sliceDeclaredNoCode(workItem.plan, slice)
 }
 
 // Byte 0x01 (`%x01`) starting each commit in the log of codeCommitsSince, never part of a path.

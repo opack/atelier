@@ -152,24 +152,6 @@ export function parseLocalBranches(output) {
   })
 }
 
-// Worktrees printed by `git worktree list --porcelain` → [{ path, branch (short name or null),
-// prunable }].
-export function parseWorktrees(output) {
-  return output.split(/\r?\n\r?\n/).map((block) => block.split(/\r?\n/)).flatMap((fields) => {
-    const path = fields.find((field) => field.startsWith('worktree '))?.slice('worktree '.length)
-    if (!path) return []
-    const ref = fields.find((field) => field.startsWith('branch '))?.slice('branch '.length)
-    return [{ path, branch: ref ? shortRefName(ref) : null, prunable: fields.some((field) => field === 'prunable' || field.startsWith('prunable ')) }]
-  })
-}
-
-// Remote whose branch the reference branch is: the longest of `remotes` that opens `reference`
-// (`origin/main` → `origin`); null when the reference is local (`isRemoteRef` false) or no remote fits.
-export function remoteOfReference(reference, remotes, isRemoteRef) {
-  if (!isRemoteRef) return null
-  return remotes.filter((remote) => reference.startsWith(`${remote}/`)).toSorted((a, b) => b.length - a.length)[0] ?? null
-}
-
 // Inputs of the verdict for each local branch: { name, worktree, candidates, status, contained, upstream }.
 // `referenceItems`: [{ id, branch, status }] of the work items of the reference branch (status already
 // normalized, `draft` when the spec states none); `contained`: names of the branches whose last commit is
@@ -226,10 +208,10 @@ export function branchesResult({ referenceBranch = null, remote = null, prunable
   return { schemaVersion: BRANCHES_SCHEMA_VERSION, referenceBranch, remote, prunableWorktrees, branches, unavailable }
 }
 
-// Explanation of an unavailable command; `candidateNames`: the names tried for the reference branch.
-export function unavailableText(reason, candidateNames) {
+// Explanation of an unavailable command; `detail`: why the reference branch is unknown (the candidates tried, or the remotes to choose from).
+export function unavailableText(reason, detail) {
   if (reason === 'no-reference') {
-    return `La branche de référence est introuvable (ni ${candidateNames.join(', ni ')}) : les branches ne peuvent pas être jugées.`
+    return `La branche de référence est introuvable (${detail}) : les branches ne peuvent pas être jugées.`
   }
   return 'Le projet est suivi par un dépôt compagnon : le commit qui clôt un chantier y vit, sans base commune avec les branches du projet, donc les branches ne peuvent pas être jugées.'
 }

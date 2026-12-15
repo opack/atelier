@@ -33,6 +33,8 @@ Le hook garantit qu’une modification laisse une **trace datée**. Il ne vérif
 
 Une spec TEC, REF ou EPIC signée avant que le critère numéroté soit exigé, et encore ouverte, est signalée par `atelier check-spec` (notamment lors d’un amendement de ses relations) : on lui ajoute un `AC-1` par amendement.
 
+Un amendement qui ajoute `rel_parent` vers un EPIC planifié dont la colonne « Chantier » ne cite pas le chantier déclenche l’avertissement de `atelier check-spec` (sans bloquer) : atelier propose alors le lot dont l’objectif concorde, ou l’ajout d’un lot, écrit votre choix par `atelier epic-lot` et commite le plan de l’EPIC avec la spec.
+
 ## Amendement ou nouveau chantier ?
 
 | Situation | Bonne voie |
