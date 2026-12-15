@@ -2,7 +2,7 @@
 
 ## Approche
 <!-- 2 à 5 lignes : la solution retenue et pourquoi elle plutôt qu'une autre. -->
-Lecture côté CLI, décision pure. Une seule implémentation de la règle de la branche officielle (ADR 0048), dans `lib/pointer-official.mjs`, nourrie par `lib/cli/pointer-official.mjs` (`readWorkItemIndex`, un `git log -1` par version auto-déclarée, un `merge-base --independent`, des `--is-ancestor`, `worktree list`, `uncommittedFiles`). Elle rend `{ kind: found | ambiguous | unfound | diverged, branch, ref, commit, candidates, localBehind }`. `decideUse` (réécrit) et `decideMove` (nouveau) la consomment et rendent un refus, des actions git (`switch`, `merge --ff-only`, par des constructeurs purs partagés) ou un rattachement. Le fork de `status` est un fait pur (`forkOf`) qui ne lit que le pointeur et l'arbre courant. Tout découle de l'ADR 0026 : la CLI calcule, la skill lance git puis relance une fois.
+Lecture côté CLI, décision pure. Une seule implémentation de la règle de la branche officielle (ADR 0050), dans `lib/pointer-official.mjs`, nourrie par `lib/cli/pointer-official.mjs` (`readWorkItemIndex`, un `git log -1` par version auto-déclarée, un `merge-base --independent`, des `--is-ancestor`, `worktree list`, `uncommittedFiles`). Elle rend `{ kind: found | ambiguous | unfound | diverged, branch, ref, commit, candidates, localBehind }`. `decideUse` (réécrit) et `decideMove` (nouveau) la consomment et rendent un refus, des actions git (`switch`, `merge --ff-only`, par des constructeurs purs partagés) ou un rattachement. Le fork de `status` est un fait pur (`forkOf`) qui ne lit que le pointeur et l'arbre courant. Tout découle de l'ADR 0026 : la CLI calcule, la skill lance git puis relance une fois.
 
 ## Fichiers et couches touchés
 <!-- - chemin : rôle du changement -->
@@ -37,7 +37,7 @@ Chaque tranche déclare son TDD : une tranche qui n'a rien à tester (doc, site,
 ## Risques et points d'attention
 <!-- - risque : parade -->
 - Règle de la branche officielle et constructeurs d'actions git : zones à relire ligne à ligne ; seules `switch` et `merge --ff-only` sont rendues, après les contrôles d'arbre propre et de worktree, et rien n'est écrit quand une action ou un refus est rendu.
-- Coût en appels git : un `git log -1` par version auto-déclarée seulement, borne écrite dans l'ADR 0048 ; `status` et le bandeau ne lisent aucune autre branche.
+- Coût en appels git : un `git log -1` par version auto-déclarée seulement, borne écrite dans l'ADR 0050 ; `status` et le bandeau ne lisent aucune autre branche.
 - Dépôt superficiel (clone cloud avec peu d'historique) : les tests d'ancêtre peuvent mentir ; à signaler dans `site/reference/limites.md`.
 - Tests FEAT-46 qui exigent l'ancienne réécriture de `branch:` : réécrits dans le commit des tests de la tranche 1, annoncés à la revue.
 - `move` relancé avant son commit : si `branch:` sur le disque vaut déjà la cible, rien n'est réécrit (pas de seconde entrée dans `decisions.md`) et la sortie rend les mêmes fichiers à commiter.

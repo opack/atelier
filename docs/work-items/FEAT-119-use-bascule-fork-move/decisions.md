@@ -9,7 +9,7 @@ Une entrée écrite par l'IA sans accord de l'utilisateur, à tout niveau de sup
 - Contexte : `use` refuse un chantier absent de l'arbre courant et réécrit `branch:` à chaque rattachement ; l'utilisateur veut surtout basculer sur la branche du chantier, pour collaborer sur une seule branche au nom clair.
 - Écarté : une commande `/atelier:switch` à côté de `use`, parce que c'est la même intention ; amener le chantier sur la branche courante par défaut, parce que ça multiplie les branches d'un chantier ; changer `branch:` par `use --here`, parce que le fork n'aurait plus de commande.
 - Conséquence : `move` agit depuis la branche courante ; une branche cible donnée y amène d'abord (créée depuis la branche officielle si elle manque).
-- Portée : projet, ADR 0048
+- Portée : projet, ADR 0050
 
 ## 2026-12-13 : branche locale en retard lors d'une bascule : avertir, sans fast-forward automatique
 - Contexte : question ouverte de la spec (§4) ; `use` bascule sur une branche locale qui peut être en retard sur sa branche distante.
@@ -22,7 +22,7 @@ Une entrée écrite par l'IA sans accord de l'utilisateur, à tout niveau de sup
 - Conséquence : AC-20.
 
 ## 2026-12-13 : plan en 9 tranches, tranches 8 (skills) et 9 (site) sans TDD
-- Contexte : 32 critères autour d'une seule règle (ADR 0048) ; le planner signale la limite d'un EPIC.
+- Contexte : 32 critères autour d'une seule règle (ADR 0050) ; le planner signale la limite d'un EPIC.
 - Écarté : un EPIC en quatre lots (`use`, `--here`, `move`, compagnon), parce que tout repose sur une seule règle et un seul ADR ; TDD sur les tranches de texte, parce qu'elles se vérifient à la revue et par `npm run build`.
 - Conséquence : tranches 1 à 7 en TDD, 8 et 9 sans.
 
@@ -33,21 +33,21 @@ Une entrée écrite par l'IA sans accord de l'utilisateur, à tout niveau de sup
 
 ## 2026-12-13 : en compagnon, `move X t` vers une `t` absente avec une branche officielle introuvable est refusé
 - Contexte : manque 7 de la conception, tranché par l'amendement du 2026-12-13.
-- Écarté : créer `t` depuis HEAD, parce que ce serait déplacer le chantier vers un code que rien ne vérifie, ce que l'ADR 0048 interdit ailleurs.
+- Écarté : créer `t` depuis HEAD, parce que ce serait déplacer le chantier vers un code que rien ne vérifie, ce que l'ADR 0050 interdit ailleurs.
 - Conséquence : AC-28.
 
 ## 2026-12-13 : pas d'ADR pour « actions git non destructives »
 - Contexte : candidate de la conception.
-- Écarté : un ADR, parce que seules `use` et `move` rendent des actions, et que la règle est dans la spec (§6) et dans l'ADR 0048 (`move` depuis un HEAD qui contient la version officielle).
+- Écarté : un ADR, parce que seules `use` et `move` rendent des actions, et que la règle est dans la spec (§6) et dans l'ADR 0050 (`move` depuis un HEAD qui contient la version officielle).
 - Conséquence : à reconsidérer si une autre commande rend des actions git.
 
 ## 2026-12-13 : l'orientation vers `/atelier:branches` après un `move` est gardée
 - Contexte : `judgeBranch` jugera l'ancienne branche « gardée » (chantier ouvert dans la branche de référence), donc l'orientation n'aboutira pas toujours à une suppression.
 - Écarté : retirer l'orientation, parce que la spec signée la prévoit et que `/atelier:branches` reste le lieu où l'on juge une branche.
-- Conséquence : une suite au bilan pour rendre `branches` conscient de `move`, avec `list` et `overview` (conséquence de l'ADR 0048).
+- Conséquence : une suite au bilan pour rendre `branches` conscient de `move`, avec `list` et `overview` (conséquence de l'ADR 0050).
 
 ## 2026-12-14 (Claude) : un seul remote pour regrouper `b` et `r/b`
-- Contexte : tranche 1, regroupement des versions locales et distantes d'une branche (ADR 0048).
+- Contexte : tranche 1, regroupement des versions locales et distantes d'une branche (ADR 0050).
 - Écarté : le remote propre à chaque branche (`remoteOfBranch`), parce qu'il coûte un `git config` par branche sans cas réel de remotes multiples.
 - Conséquence : le remote est celui de la branche par défaut (règle du remote, ADR 0028) ; les refs des autres remotes sont ignorées.
 
@@ -87,7 +87,7 @@ Une entrée écrite par l'IA sans accord de l'utilisateur, à tout niveau de sup
 - Écarté : les laisser locaux (une copie de plus par fichier des tranches 3 à 7).
 
 ## 2026-12-14 : le remote de chaque branche, selon son suivi, pour regrouper `b` et `r/b` (revue 1, RB1)
-- Contexte : tranche 1, regroupement des versions locales et distantes d'une branche (ADR 0048). La revue 1 a relevé que le remote unique de la branche par défaut contredisait l'ADR 0028 (« une branche lue prend son propre remote »).
+- Contexte : tranche 1, regroupement des versions locales et distantes d'une branche (ADR 0050). La revue 1 a relevé que le remote unique de la branche par défaut contredisait l'ADR 0028 (« une branche lue prend son propre remote »).
 - Retenu : `r/b` rejoint le groupe `b` seulement si `r` est le remote de `b` selon la règle du remote (suivi s'il est un remote du dépôt, sinon `origin`, sinon l'unique remote), quelles que soient les refs présentes. Le suivi de toutes les branches est lu en un seul `git config --get-regexp`. Une ref seulement distante prend le remote d'une branche sans suivi.
 - Remplace l'entrée « un seul remote pour regrouper `b` et `r/b` » du même jour. Écarté : le remote unique, contraire à l'ADR 0028, il ignorait silencieusement la version d'un fork.
 - Détail (Claude) : un nom de ref distante `r/b` est découpé à chaque `/` (un remote peut en contenir) ; le premier découpage où `r` est le remote de `b` l'emporte.
@@ -196,3 +196,8 @@ Une entrée écrite par l'IA sans accord de l'utilisateur, à tout niveau de sup
 - RD5 : copies locales des utilitaires de test des tranches 1 et 2 retirées au profit de `test/helpers.mjs` par une réouverture des tests (option A) ; l'`assertRefused` partagé, plus strict, s'applique désormais aux tests de ces tranches. Écarté : reporter à la revue du chantier ; exception acceptée. Remplace l'entrée « (Claude) : RD5 » du 2026-12-14, qui gardait les copies.
 - OD12 (vérification de surapprentissage de la correction de RD10) : la branche officielle divergée de sa ref distante compte aussi comme la branche officielle : la condition porte sur `official.branch`, non sur `kind === 'found'`, et `--here` y refuse comme `use X` en proposant la fusion. Écarté : documenter la limite ; ne rien faire (conseil faux « passe sur une branche de travail »).
 - Relecteur de tests : deux cas ajoutés pour RD10 (`branch: main` alors que la branche officielle est ailleurs : refus ; main officielle en retard sur origin/main : refus comme `use X`), et l'assertion `/diverg/` pour OD12.
+
+## 2026-12-15 : ADR proposé renuméroté de 0048 en 0050
+- Contexte : `/atelier:adr 0048` refusé au contrôle de forme : 0048 est porté sur main par l'ADR « Compléter 0043 — mode direct », et 0049 est réservé par un ADR proposé de TEC-71.
+- Écarté : renuméroter l'ADR seul sans amender la spec, parce que la spec signée et les commentaires du code désigneraient un autre ADR.
+- Conséquence : spec amendée ; ADR, plan et journal renumérotés ; les commentaires du code qui citent l'ADR se corrigent au prochain build, celui du test figé à la prochaine réouverture.
