@@ -109,3 +109,31 @@ Informations : remarques du relecteur sans rien à trancher, sans identifiant ; 
   - Ref d'un remote supprimé : `git branch --track b gone/b` échoue chez git avec une erreur claire (cas marginal).
   - Le refus « absent » atteint par un dossier supprimé sans commit ne cite pas `git restore`.
 - Bilan de la revue : les trois corrections de la revue 1 sont faites, sans régression.
+
+## Revue 1 : tranche 3 : 2026-12-15
+- Commit revu : 43bc5c4
+- Base : 544ed05 (slice_base)
+
+### Bloquant
+| Point | Fichier | Traitement |
+|---|---|---|
+| Aucun | | |
+
+### À discuter
+| Point | Fichier | Traitement |
+|---|---|---|
+| RD5 (repris). Utilitaires de test dupliqués entre `pointer-use` et `pointer-use-switch` | plugins/atelier/test/pointer-use-switch.test.mjs:13 | corrigé (d646c5c), reporté de la tranche 1 : copies des tranches 1 et 2 retirées au profit de test/helpers.mjs par une réouverture des tests (option A), décision de l'utilisateur |
+| RD10. AC-16 et AC-18 se contredisent quand la branche officielle est la branche par défaut ; le code refuse avec un conseil trompeur | plugins/atelier/lib/pointer.mjs:204 | spec amendée (74f2c32), test ajouté (d646c5c, 77970d5), corrigé (cf28970) : option A, AC-16 l'emporte ; étendu à la branche officielle divergée (OD12), décision de l'utilisateur |
+| RD11. Commentaires de `commandUse` muets sur `--here` | plugins/atelier/lib/cli/pointer-use.mjs:1 | corrigé (e9c5dc6) |
+| RD12. Mise en forme des fichiers et avertissement « clos » écrits en plusieurs exemplaires dans `decideUse` | plugins/atelier/lib/pointer.mjs:173 | corrigé (e9c5dc6) : `filesShown` et `closedThereWarning` |
+
+- Informations :
+  - Branche par défaut indéterminable : le refus d'AC-18 est sauté (déjà noté dans decisions.md).
+  - X présent ouvert mais clos dans sa version officielle : avance rapide rendue sans avertissement (même lacune dans le chemin bascule de la tranche 2).
+  - En compagnon, `use X --here` écrit un `branch:` vide, et refuse sur la branche par défaut égale à `branch:` : à régler avec AC-27 (tranche 7).
+  - `forkFacts ?? { holds: false, behind: false }` masquerait une erreur de contrat de la CLI (impossible aujourd'hui).
+  - Quelques appels git évitables (`forkFactsOf` avant un refus, `worktree list` pour un fork).
+  - `decideUse` sans test unitaire (antérieur à la tranche).
+  - `test/helpers.mjs` approche 400 lignes ; son titre de section cite le chantier au lieu du domaine.
+  - Contrôle de surapprentissage de RD10 : OD12 (décision de l'utilisateur), corrigé dans cf28970.
+- Bilan de la revue : deux corrections directes faites ; deux décisions corrigées, dont un amendement d'AC-18 ; RD5 réglé.
