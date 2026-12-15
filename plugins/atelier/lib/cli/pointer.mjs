@@ -1,4 +1,5 @@
-// Active work item: reads the pointer file and the spec headers of the current tree.
+// Active work item: reads the pointer file and the spec headers of the current tree; also writes `branch:` and
+// the pointer entry (writeBranchAndPointer).
 
 import { existsSync, readFileSync, readdirSync, writeFileSync } from 'node:fs'
 import { join } from 'node:path'
