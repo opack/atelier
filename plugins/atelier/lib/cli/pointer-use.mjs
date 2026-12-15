@@ -1,5 +1,6 @@
 // `atelier use`: attaches a work item to the current branch (pointer entry; `branch:` only written when empty),
-// or gives the git actions that switch to its official branch, writing nothing.
+// or gives the git actions that switch to its official branch, writing nothing. With --here (a fork), it attaches
+// without writing `branch:` nor switching, or gives `merge --ff-only` towards the official ref.
 
 import { execFileSync } from 'node:child_process'
 import { readFileSync, writeFileSync } from 'node:fs'
@@ -49,7 +50,8 @@ function forkFactsOf(projectRoot, official) {
 }
 
 // `atelier use <ID>`: attaches the work item to the current branch (the `branch:` header is written only when
-// empty), or gives the git actions that switch to its official branch, without writing anything.
+// empty), or gives the git actions that switch to its official branch, without writing anything. With --here (a
+// fork) it attaches without writing `branch:` nor switching, or gives `merge --ff-only` towards the official ref.
 export function commandUse(args) {
   const json = args.includes('--json')
   const hereFlag = args.includes('--here')

@@ -147,13 +147,23 @@ function mergeRefusal(reason, official) {
   return `${reason} : fusionne ${remote} dans ${official.branch}, puis relance la commande.`
 }
 
+// The files cited in a message: the first five, then the count of the others.
+function filesShown(files) {
+  const more = files.length > 5 ? ` et ${files.length - 5} autre(s)` : ''
+  return `${files.slice(0, 5).join(', ')}${more}`
+}
+
+// Warning for a work item closed in its official version, so it cannot be attached.
+function closedThereWarning(id, official) {
+  return `${id} est clos dans sa version officielle (${official.branch}) : il ne pourra pas y être rattaché.`
+}
+
 // Why the switch to the official branch of `id` cannot be proposed (null when it can): a tree that is not
 // clean (the files are cited), a branch already checked out in another worktree (its path is given).
 function switchRefusal({ id, official, changedFiles, worktrees }) {
   if (changedFiles.length) {
-    const shown = changedFiles.slice(0, 5).join(', ')
-    const more = changedFiles.length > 5 ? ` et ${changedFiles.length - 5} autre(s)` : ''
-    return `Une bascule vers ${official.branch} (branche de ${id}) exige un arbre propre : fichiers modifiés ou non suivis (${shown}${more}). Commite-les ou mets-les de côté, puis relance la commande.`
+    const shown = filesShown(changedFiles)
+    return `Une bascule vers ${official.branch} (branche de ${id}) exige un arbre propre : fichiers modifiés ou non suivis (${shown}). Commite-les ou mets-les de côté, puis relance la commande.`
   }
   const other = worktrees.find((worktree) => worktree.branch === official.branch)
   return other ? `${official.branch} (branche de ${id}) est déjà extraite dans un autre worktree : ${other.path}. Lance la commande depuis ce worktree.` : null
@@ -170,9 +180,8 @@ function forkDecision({ id, official, changedFiles, facts }) {
     return { refusal: `HEAD ne contient pas la version officielle de ${id} (${official.branch}) et n’en est pas un ancêtre : la branche courante a divergé. Fusionne ${official.ref} dans la branche courante (git), puis relance la commande.` }
   }
   if (changedFiles.length) {
-    const shown = changedFiles.slice(0, 5).join(', ')
-    const more = changedFiles.length > 5 ? ` et ${changedFiles.length - 5} autre(s)` : ''
-    return { refusal: `La mise à jour de la branche courante sur la version officielle de ${id} (${official.ref}) exige un arbre propre : fichiers modifiés ou non suivis (${shown}${more}). Commite-les ou mets-les de côté, puis relance la commande.` }
+    const shown = filesShown(changedFiles)
+    return { refusal: `La mise à jour de la branche courante sur la version officielle de ${id} (${official.ref}) exige un arbre propre : fichiers modifiés ou non suivis (${shown}). Commite-les ou mets-les de côté, puis relance la commande.` }
   }
   return { actions: [fastForwardAction(official.ref)], warnings: [] }
 }
@@ -250,7 +259,7 @@ export function decideUse({ id, branch, headers = [], entries = {}, changedFiles
       if (forked) {
         // The fast-forward brings the official version: closed there and absent here, X could not be attached.
         if (forked.actions && !target && isClosed({ data: official.data ?? {} })) {
-          forked.warnings.push(`${id} est clos dans sa version officielle (${official.branch}) : il ne pourra pas y être rattaché.`)
+          forked.warnings.push(closedThereWarning(id, official))
         }
         return forked
       }
@@ -260,7 +269,7 @@ export function decideUse({ id, branch, headers = [], entries = {}, changedFiles
         return { refusal }
       }
       if (!target && isClosed({ data: official.data ?? {} })) {
-        warnings.push(`${id} est clos dans sa version officielle (${official.branch}) : il ne pourra pas y être rattaché.`)
+        warnings.push(closedThereWarning(id, official))
       }
       if (official.local && official.localBehind) {
         warnings.push(`${official.branch} est en retard sur ${official.remoteRef} : la bascule ne la met pas à jour (fusionne ${official.remoteRef} dans ${official.branch} une fois dessus).`)
@@ -282,9 +291,8 @@ export function decideUse({ id, branch, headers = [], entries = {}, changedFiles
   if (left) {
     const code = changedFiles.filter((file) => !matchesAny(file, nonCodePaths({ freePaths, workItemsDir, mode }), ignoreCase))
     if (code.length) {
-      const shown = code.slice(0, 5).join(', ')
-      const more = code.length > 5 ? ` et ${code.length - 5} autre(s)` : ''
-      return { refusal: `Modifications de code non commitées (${shown}${more}) : commite-les ou mets-les de côté avant de passer de ${left.id} à ${id}.` }
+      const shown = filesShown(code)
+      return { refusal: `Modifications de code non commitées (${shown}) : commite-les ou mets-les de côté avant de passer de ${left.id} à ${id}.` }
     }
     if (left.data?.tests_commit && !left.data?.reviewed_commit) {
       warnings.push(`${left.id} a des tests figés mais aucune revue enregistrée : tu le quittes sur cette branche.`)
