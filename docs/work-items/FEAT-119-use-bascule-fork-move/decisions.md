@@ -220,3 +220,5 @@ Une entrée écrite par l'IA sans accord de l'utilisateur, à tout niveau de sup
 - AD8 : l'arrêt devant une branche divergente ne vaut que pour les commandes soumises à la règle (`use`, `move`).
 - AD9 : une branche divergente dont une ref porte une version auto-déclarée arrête la règle (« divergente » pour cette branche), comme `officialBranch`.
 - AD10 : « clos dans l'arbre courant » n'est jamais introuvable ; coût du chantier livré ouvert ou absent, `move` proposé parfois impossible. Message du refus d'AC-10 depuis la branche par défaut : suite à noter au bilan.
+
+## 2026-12-15 : ADR 0050 acceptée par Claude

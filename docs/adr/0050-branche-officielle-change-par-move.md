@@ -1,6 +1,6 @@
 # 0050. La branche officielle d'un chantier se lit dans sa version auto-déclarée et ne change que par `atelier move`
 
-- Date :
+- Date : 2026-12-15
 - Chantiers d'origine : FEAT-119
 <!-- Champs facultatifs, une ligne chacun, sous Chantiers d'origine :
 - Décision prise le : AAAA-MM-JJ (ADR de rattrapage seulement : date de la décision d'origine)
