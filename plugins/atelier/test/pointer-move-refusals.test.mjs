@@ -230,6 +230,38 @@ describe('atelier move: work item that cannot be moved', () => {
       }
     }
   })
+
+  it('X un EPIC sans branche d’intégration absent de l’arbre courant et présent seulement sur une autre branche, avec ou sans cible : refus qui renvoie à /atelier:use, rien n’est écrit [FEAT-119 AC-23]', () => {
+    const directory = makeRepository('main')
+    branchWith(directory, 'feat/x', [{ id: 'EPIC-1' }])
+    git(directory, 'switch', '-q', '-c', 'feat/y', 'main')
+    const head = headOf(directory)
+
+    for (const args of [[], ['feat/clair'], ['feat/x']]) {
+      const run = move(directory, 'EPIC-1', ...args, '--json')
+      assertRefused(directory, 'EPIC-1', run)
+      assert.equal(decisionsOf(directory, 'EPIC-1'), null, 'decisions.md non créé')
+      assert.equal(headOf(directory), head, 'HEAD intacte')
+      assert.equal(currentOf(directory), 'feat/y', 'aucune bascule')
+      assert.match(run.output, /\/atelier:use/)
+    }
+
+    // Its official branch cannot be found (`branch:` empty): still refused as an EPIC, not as a lost work item.
+    const unfound = makeRepository('main')
+    branchWith(unfound, 'feat/x', [{ id: 'EPIC-1', relations: { branch: '' } }])
+    git(unfound, 'switch', '-q', '-c', 'feat/y', 'main')
+    const unfoundHead = headOf(unfound)
+
+    for (const args of [[], ['feat/clair']]) {
+      const run = move(unfound, 'EPIC-1', ...args, '--json')
+      assertRefused(unfound, 'EPIC-1', run)
+      assert.equal(decisionsOf(unfound, 'EPIC-1'), null, 'decisions.md non créé')
+      assert.equal(headOf(unfound), unfoundHead, 'HEAD intacte')
+      assert.equal(currentOf(unfound), 'feat/y', 'aucune bascule')
+      assert.match(run.output, /\/atelier:use/)
+      assert.doesNotMatch(run.output, /introuvable/)
+    }
+  })
 })
 
 describe('atelier move: guards of the attachment, as for use', () => {
