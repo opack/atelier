@@ -4,6 +4,7 @@ import { basename, join } from 'node:path'
 import { describe, it } from 'node:test'
 import { assertRefused, atelierRun, branchWith, commit, decisionsOf, git, makeRepository, repositoryWithOrigin, specOf, specPathOf, temporaryDirectory, touchWorkItem } from './helpers.mjs'
 import { pointerOf, pointTo } from './helpers.mjs'
+import { assertLine } from './helpers.mjs'
 
 // Refusals of `atelier move <ID> [branch]` (FEAT-119, slice 5): a non-zero exit, nothing written (spec, decisions.md,
 // pointer), no git action given nor run.
@@ -11,6 +12,8 @@ import { pointerOf, pointTo } from './helpers.mjs'
 const move = (directory, ...args) => atelierRun(directory, 'move', ...args)
 const currentOf = (directory) => git(directory, 'rev-parse', '--abbrev-ref', 'HEAD').trim()
 const headOf = (directory) => git(directory, 'rev-parse', 'HEAD').trim()
+// The invitation to commit the spec and decisions.md, on one line of `output`.
+const assertCommitInvitation = (output) => assertLine(output, [/commit/i, /\bspec\b/, /decisions\.md/], 'invitation à commiter la spec et decisions.md')
 
 // Runs `atelier move FEAT-1 <args> --json` and asserts it is refused without writing anything; → the run.
 function refusedMove(directory, ...args) {
@@ -66,6 +69,47 @@ describe('atelier move: target that cannot become the official branch', () => {
     const given = refusedMove(directory, 'feat/x')
     assert.match(given.output, /déjà la branche officielle/)
     assert.match(given.output, /feat\/x/)
+  })
+
+  it('move relancé avant son commit (branch: vaut déjà la branche courante, non commité) : refus « déjà la branche officielle » qui invite à commiter la spec et decisions.md, rien n’est réécrit [FEAT-119 AC-23]', () => {
+    const directory = makeRepository('main')
+    branchWith(directory, 'feat/x', [{ id: 'FEAT-1' }])
+    git(directory, 'switch', '-q', '-c', 'feat/y')
+    const first = move(directory, 'FEAT-1', '--reason', 'un nom plus clair', '--json')
+    assert.equal(first.status, 0, first.output)
+    const pointer = pointerOf(directory)
+    const spec = specOf(directory, 'FEAT-1')
+    const decisions = decisionsOf(directory, 'FEAT-1')
+    const head = headOf(directory)
+    assert.match(spec, /^branch: feat\/y$/m, 'branch: vaut la branche courante')
+    const status = git(directory, 'status', '--porcelain', '--untracked-files=all')
+    assert.match(status, /docs\/work-items\/FEAT-1-x\/spec\.md/, 'spec non commitée')
+    assert.match(status, /docs\/work-items\/FEAT-1-x\/decisions\.md/, 'decisions.md non commité')
+
+    for (const args of [[], ['feat/y']]) {
+      const again = move(directory, 'FEAT-1', ...args, '--json')
+      assertRefused(directory, 'FEAT-1', again, { pointer, spec })
+      assert.equal(decisionsOf(directory, 'FEAT-1'), decisions, 'decisions.md intact')
+      assert.equal(headOf(directory), head, 'HEAD intacte')
+      assert.equal(currentOf(directory), 'feat/y', 'aucune bascule')
+      assert.match(again.output, /déjà la branche officielle/)
+      assert.match(again.output, /feat\/y/)
+      assertCommitInvitation(again.output)
+    }
+  })
+
+  it('cible égale à la branche officielle commitée, courante ou donnée : le refus « déjà la branche officielle » invite aussi à commiter la spec et decisions.md [FEAT-119 AC-23]', () => {
+    const directory = makeRepository('main')
+    branchWith(directory, 'feat/x', [{ id: 'FEAT-1' }])
+
+    const current = refusedMove(directory)
+    assert.match(current.output, /déjà la branche officielle/)
+    assertCommitInvitation(current.output)
+
+    git(directory, 'switch', '-q', '-c', 'feat/y')
+    const given = refusedMove(directory, 'feat/x')
+    assert.match(given.output, /déjà la branche officielle/)
+    assertCommitInvitation(given.output)
   })
 })
 
@@ -144,6 +188,45 @@ describe('atelier move: work item that cannot be moved', () => {
         const run = refusedMove(directory, ...args)
         assert.match(run.output, /clos/)
         assert.doesNotMatch(run.output, /introuvable/)
+      }
+    }
+  })
+
+  it('X un EPIC sans branche d’intégration, présent dans l’arbre courant et déclaré sur une autre branche, avec ou sans cible : refus qui renvoie à /atelier:use, rien n’est écrit [FEAT-119 AC-23]', () => {
+    const directory = makeRepository('main')
+    branchWith(directory, 'feat/x', [{ id: 'EPIC-1' }])
+    git(directory, 'switch', '-q', '-c', 'feat/y')
+    git(directory, 'branch', 'feat/z')
+    const spec = specOf(directory, 'EPIC-1')
+    const head = headOf(directory)
+
+    for (const args of [[], ['feat/clair'], ['feat/z']]) {
+      const run = move(directory, 'EPIC-1', ...args, '--json')
+      assertRefused(directory, 'EPIC-1', run, { spec })
+      assert.equal(decisionsOf(directory, 'EPIC-1'), null, 'decisions.md non créé')
+      assert.equal(headOf(directory), head, 'HEAD intacte')
+      assert.equal(currentOf(directory), 'feat/y', 'aucune bascule')
+      assert.match(run.output, /\/atelier:use/)
+    }
+  })
+
+  it('X un EPIC sans branche d’intégration dont branch: est vide ou vaut la branche courante, avec ou sans cible : refus qui renvoie à /atelier:use, rien n’est écrit [FEAT-119 AC-23]', () => {
+    const empty = makeRepository('main')
+    branchWith(empty, 'feat/y', [{ id: 'EPIC-1', relations: { branch: '' } }])
+
+    const current = makeRepository('main')
+    branchWith(current, 'feat/y', [{ id: 'EPIC-1' }])
+
+    for (const directory of [empty, current]) {
+      const spec = specOf(directory, 'EPIC-1')
+      const head = headOf(directory)
+      for (const args of [[], ['feat/clair']]) {
+        const run = move(directory, 'EPIC-1', ...args, '--json')
+        assertRefused(directory, 'EPIC-1', run, { spec })
+        assert.equal(decisionsOf(directory, 'EPIC-1'), null, 'decisions.md non créé')
+        assert.equal(headOf(directory), head, 'HEAD intacte')
+        assert.equal(currentOf(directory), 'feat/y', 'aucune bascule')
+        assert.match(run.output, /\/atelier:use/)
       }
     }
   })

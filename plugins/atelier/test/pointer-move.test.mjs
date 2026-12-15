@@ -162,6 +162,28 @@ describe('atelier move: the current branch becomes the official branch', () => {
     assertMoved(directory, run, { from: 'feat/x', to: 'feat/y' })
     assert.match(run.stderr, /atelier : .*FEAT-3.*tests figés.*revue/)
   })
+
+  it('un EPIC avec branche d’intégration, depuis une branche qui contient sa version officielle : le déplacement s’applique comme pour un autre chantier [FEAT-119 AC-20]', () => {
+    const directory = makeRepository('main')
+    branchWith(directory, 'epic/x', [{ id: 'EPIC-8', relations: { integration_branch: 'yes' } }])
+    git(directory, 'switch', '-q', '-c', 'epic/y')
+    const before = specOf(directory, 'EPIC-8')
+
+    const run = move(directory, 'EPIC-8', '--reason', 'un nom plus clair', '--json')
+    assert.equal(run.status, 0, run.output)
+    const result = JSON.parse(run.stdout)
+    assert.equal(result.actions, undefined, 'aucune action git')
+    assert.equal(result.id, 'EPIC-8')
+    assert.equal(result.branch, 'epic/y')
+    assert.equal(specOf(directory, 'EPIC-8'), before.replace('branch: epic/x', 'branch: epic/y'), 'seule la ligne branch: change')
+    assert.equal(specData(directory, 'EPIC-8').integration_branch, 'yes')
+    assert.deepEqual(JSON.parse(pointerOf(directory)), { 'epic/y': 'EPIC-8' })
+    const entries = entriesOfToday(decisionsOf(directory, 'EPIC-8') ?? '')
+    assert.equal(entries.length, 1, decisionsOf(directory, 'EPIC-8') ?? 'decisions.md absent')
+    assert.ok(entries[0].includes('epic/x') && entries[0].includes('epic/y'), `ancienne et nouvelle branche dans l’entrée :\n${entries[0]}`)
+    assert.match(entries[0], /un nom plus clair/)
+    assert.equal(currentOf(directory), 'epic/y', 'aucune bascule')
+  })
 })
 
 describe('atelier move <ID> <t>: a target branch to create', () => {
