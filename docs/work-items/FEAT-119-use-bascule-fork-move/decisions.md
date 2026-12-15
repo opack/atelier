@@ -215,3 +215,8 @@ Une entrée écrite par l'IA sans accord de l'utilisateur, à tout niveau de sup
 - AB3 : la divergence locale / distante est un troisième cas, « divergente », distinct de l'ambiguïté, comme dans la spec (§2, AC-7) et OD12.
 - AD6 : statut lu dans l'arbre courant (ADR 0041) ; coût du chantier livré vu d'une branche qui ne contient pas sa livraison. Écarté : dire « clos dans la branche de référence », une lecture git de plus pour un cas marginal.
 - AD7 : sur la branche courante, `branch:` lu sur le disque et commit dans HEAD ; à commit égal, elle l'emporte sur toute autre version (AC-31).
+
+## 2026-12-15 : troisième relecture de l'ADR 0050 : AD8, AD9, AD10
+- AD8 : l'arrêt devant une branche divergente ne vaut que pour les commandes soumises à la règle (`use`, `move`).
+- AD9 : une branche divergente dont une ref porte une version auto-déclarée arrête la règle (« divergente » pour cette branche), comme `officialBranch`.
+- AD10 : « clos dans l'arbre courant » n'est jamais introuvable ; coût du chantier livré ouvert ou absent, `move` proposé parfois impossible. Message du refus d'AC-10 depuis la branche par défaut : suite à noter au bilan.
