@@ -9,7 +9,7 @@ import { excludeFilePath, localSettingsVersioned } from './companion.mjs'
 import { comparablePath, registeredAsCompanion } from './companion-roots.mjs'
 import { conventionsOf } from '../conventions.mjs'
 import { codeCommittedMatters, companionProblemStep, nextAction, nextStep } from '../next-step.mjs'
-import { isOnBranch, unattachedWorkItems } from '../pointer.mjs'
+import { forkOf, isOnBranch, unattachedWorkItems } from '../pointer.mjs'
 import { sliceLabel, sliceState } from '../slices.mjs'
 import { reducedCommandProblems } from '../checks.mjs'
 import { checkSpecParts, resolveSupervision, supervisionLabel } from '../spec.mjs'
@@ -151,6 +151,7 @@ export function commandStatus(options) {
           ...review,
           codeCommitted,
           relations,
+          fork: forkOf({ branch, header: workItem.spec?.data }),
           baseBranch: base?.branch ?? null,
           baseEpic: base?.epic ?? null,
           files: workItem.files,
@@ -189,6 +190,9 @@ function formatStatus(summary, sliceModel) {
     }
     if (supervisionProblem) {
       lines.push(supervisionProblem)
+    }
+    if (summary.workItem.fork) {
+      lines.push(`Fork : le \`branch:\` de ce chantier est ${summary.workItem.fork.branch}, pas la branche courante.`)
     }
     if (summary.workItem.relations) {
       lines.push(...formatRelations(summary.workItem.relations))

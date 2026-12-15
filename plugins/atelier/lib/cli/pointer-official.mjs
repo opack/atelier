@@ -1,4 +1,4 @@
-// Reads of git for the official branch of a work item (rule in ../pointer-official.mjs, ADR 0048).
+// Reads of git for the official branch of a work item (rule in ../pointer-official.mjs, ADR 0050).
 
 import { gitOutput, isAncestor, isAncestorOfHead } from './common.mjs'
 import { remoteOfBranchFunction, remotesOf } from './remote.mjs'

@@ -1,4 +1,4 @@
-// The official branch of a work item (ADR 0048): the branch of its unique self-declared version, or of
+// The official branch of a work item (ADR 0050): the branch of its unique self-declared version, or of
 // the one that contains the others. Pure functions: the facts of git come in as data and as the two
 // questions `contains` and `independent`, answered by lib/cli/pointer-official.mjs.
 

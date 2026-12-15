@@ -59,6 +59,7 @@ export function bandLines(summary) {
   if (level) first.push(segment(level, workItem.supervisionProblem ? 'warning' : 'normal'))
   if (bypass) first.push(segment('débrayage', 'warning'))
   if (workItem?.reviewState === 'stale') first.push(segment('revue obsolète', 'warning'))
+  if (workItem?.fork) first.push(segment(`fork de ${workItem.fork.branch}`, 'warning'))
   first.push(segment(branch && branch !== 'HEAD' ? branch : 'aucune branche', 'normal'))
   return [first, [segment(stepWithoutSlicePrefix(summary), 'dim')]]
 }
