@@ -360,11 +360,11 @@ Informations : remarques du relecteur sans rien à trancher, sans identifiant ; 
 ### À discuter
 | Point | Fichier | Traitement |
 |---|---|---|
-| RD28. Le refus d'un compagnon égal au projet ou qui le contient dit encore « ni dans son arbre » (règle de l'ADR 0016) | `plugins/atelier/lib/companion-place.mjs:59` | en attente du choix de l'utilisateur |
+| RD28. Le refus d'un compagnon égal au projet ou qui le contient dit encore « ni dans son arbre » (règle de l'ADR 0016) | `plugins/atelier/lib/companion-place.mjs:59` | spec amendée (d608138, AC-2, choix A de Didier), corrigé (3514fb4) |
 | RD29. Deux consignes de skills restées sur l'ancienne règle (ADR 0016 cité, chemin complet « hors du projet ») | `plugins/atelier/skills/init/SKILL.md:90`, `plugins/atelier/skills/follow-ups/SKILL.md:50` | corrigé (354c7b6) |
 | RD30. Duplications entre tranches : phrase de nettoyage de `create`/`clone`, règle du pathspec dans `prepare` | `plugins/atelier/lib/cli/companion-create.mjs:91`, `plugins/atelier/lib/cli/companion-prepare.mjs:22` | corrigé (2f664d4) |
 | RD31. Build du site (AC-11) et mesure de performance (§6) exigés par la spec, non tracés | `spec.md:115` | corrigé (354c7b6) : build du site réussi, mesure consignée dans `decisions.md` |
-| RD32. La skill juge elle-même si l'emplacement est dans l'arbre du projet ; `prepare` ne le dit pas (ADR 0026) | `plugins/atelier/skills/init/SKILL.md` (C3), `plugins/atelier/lib/cli/companion-prepare.mjs:143` | en attente du choix de l'utilisateur |
+| RD32. La skill juge elle-même si l'emplacement est dans l'arbre du projet ; `prepare` ne le dit pas (ADR 0026) | `plugins/atelier/skills/init/SKILL.md` (C3), `plugins/atelier/lib/cli/companion-prepare.mjs:143` | reporté : suite au bilan (choix B de Didier) : `prepare` dit si l'emplacement est dans l'arbre et s'il a posé une exclusion, la skill s'y fie |
 
 - Informations :
   - `skills/init/SKILL.md:122` ne liste pas le refus par `create` d'un `workItemsDir` ou `adrDir` hors du compagnon : C3 impose des chemins relatifs, refus bruyant et clair.

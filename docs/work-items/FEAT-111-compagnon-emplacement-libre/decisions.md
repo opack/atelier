@@ -206,3 +206,7 @@ Une décision qui dépasse le chantier (choix de lib, convention, architecture) 
 - RD29 (354c7b6) : la skill init cite l'ADR 0039 (qui remplace 0016) pour le refus de plusieurs dépôts sur un compagnon ; la skill follow-ups dit que le chemin du bilan est complet pour un compagnon, même rangé dans l'arbre du projet.
 - RD30 (2f664d4) : `create` et `clone` partagent `emptiedPlace` (même phrase de nettoyage) ; `prepare` emploie le `pathspec` exporté de `lib/cli/companion-place.mjs`, au lieu d'en recopier la règle, y compris pour le refus des caractères de motif.
 - RD31, vérifications de la spec faites au commit 354c7b6 : `npm ci && npm run build` du site réussit (AC-11) ; mesure `npm run measure:tests` du reviewer au commit 607b1ad : suite complète en série 225 à 234 s, fichiers du chantier de 0,7 s (`companion-clone-ssh`) à 5,1 s (`next-step-companion`) (§6 Performance).
+
+## 2026-12-15 : revue du chantier, décisions
+- RD28 (Didier, option A) : AC-2 amendé (d608138) ; le refus d'un compagnon qui est le projet ou qui le contient dit « ni le même dossier, ni un dossier qui le contient » (3514fb4), sans plus énoncer la règle de l'ADR 0016. Écarté : suite au bilan (B), ne rien faire (C).
+- RD32 (Didier, option B) : suite au bilan : `prepare` dira si l'emplacement est dans l'arbre du projet et s'il a posé une exclusion, pour que la skill init ne juge plus elle-même (ADR 0026). Écarté : corriger maintenant (sortie publique, tests à rouvrir, pour un risque rare et bruyant) ; ne rien faire.
