@@ -10,7 +10,7 @@ created_at: 2026-12-13
 signed_by: Opack
 signed_at: 2026-12-13
 slice_tdd: yes
-tests_commit: 
+tests_commit: 77970d5
 slice: 3
 slice_base: 544ed05cb9d223f2b61d7d8d41009ad1dc8b1798
 ---
@@ -177,3 +177,4 @@ Dépôts jetables (helpers de `test/`, `helpers-companion.mjs` pour le compagnon
 - 2026-12-15 : tests rouverts (gel quitté : 79943df) : RD10 et RD5 (revue 1, tranche 3) : test d'AC-18 amendé (use X --here sur la branche par défaut qui est la branche officielle de X rattache) ; copies locales des utilitaires de test des tranches 1 et 2 remplacées par test/helpers.mjs, sans retirer d'assertion ; décision de l'utilisateur
 - 2026-12-15 : tests regelés : d646c5c
 - 2026-12-15 : tests rouverts (gel quitté : d646c5c) : OD12 (vérification de surapprentissage de RD10, tranche 3) : divergence de main et origin/main quand main est la branche officielle et par défaut : use X --here refuse comme use X (fusionner origin/main dans main) ; décision de l'utilisateur
+- 2026-12-15 : tests regelés : 77970d5
