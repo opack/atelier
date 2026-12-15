@@ -137,3 +137,25 @@ Informations : remarques du relecteur sans rien à trancher, sans identifiant ; 
   - `test/helpers.mjs` approche 400 lignes ; son titre de section cite le chantier au lieu du domaine.
   - Contrôle de surapprentissage de RD10 : OD12 (décision de l'utilisateur), corrigé dans cf28970.
 - Bilan de la revue : deux corrections directes faites ; deux décisions corrigées, dont un amendement d'AC-18 ; RD5 réglé.
+
+## Revue 2 : tranche 3 : 2026-12-15
+- Commit revu : 495e7be
+- Base : 544ed05 (slice_base), diff des corrections 43bc5c4..495e7be
+- Corrections depuis la revue 1 : e9c5dc6 (code), 74f2c32 (spec), d646c5c et 77970d5 (tests), cf28970 (code), a16f0d8 (decisions.md)
+
+### Bloquant
+| Point | Fichier | Traitement |
+|---|---|---|
+| Aucun | | |
+
+### À discuter
+| Point | Fichier | Traitement |
+|---|---|---|
+| Aucun | | |
+
+- Informations :
+  - `actionsOf` reste recopié dans pointer-use-guards et pointer-use-remote (tranche 2), reste de la duplication de RD5.
+  - Tranche 7 : en compagnon, `official` vaut null, donc `--here` refuse sur la branche par défaut même quand `branch:` la nomme ; AC-18 amendé demande l'équivalence avec `use X` : la tranche 7 devra fournir la branche officielle à `decideUse`.
+  - Le commentaire de `pointer.mjs:214` ne cite pas le cas sans règle (`official` null) où le refus tient aussi.
+  - Variante sans remote du premier test de RD10 : `defaultBranchOf` y vaut null, la variante avec origin couvre la condition.
+- Bilan de la revue : les corrections de la revue 1 sont faites, sans régression ; aucun point ouvert.
