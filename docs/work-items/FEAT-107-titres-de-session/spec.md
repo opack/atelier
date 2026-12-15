@@ -18,6 +18,7 @@ overfit_checked_at:
 last_slice: 6
 tests_reviewed_at: 2026-12-15
 reviewed_commit: 03005eee7da88b8479ff06edaec4f1914a1f770f
+adrs_reviewed: 0031
 ---
 
 # FEAT-107 Titres de session configurables

@@ -128,3 +128,8 @@ Une décision qui s'impose aux chantiers suivants (portée projet) devient un AD
 
 ## 2026-12-15 : mesure d'AC-19 sous Windows (RD25, Didier)
 - Mesure indicative de `atelier hook-title` sous Windows, poste de Didier, Node 22.23.1, FEAT-107 actif (revue du chantier) sur `feat/FEAT-107-titres-de-session`, 10 exécutions après une de chauffe, une session différente à chaque fois (PowerShell, `Measure-Command`) : médiane 219 ms, sous le budget de 300 ms. Linux (reviewer, revue 1 du chantier) : 121 ms hors Projet, 145 ms en session de Projet. Les deux mesures vont au bilan.
+
+## 2026-12-15 : relecture de l'ADR 0031 avant acceptation (Didier)
+- AD1 : le motif du rejet du statu quo est corrigé (un renommage est bruyant, une erreur de format ; seul un changement de sens est silencieux).
+- AD2 : la décision couvre tout le langage du format (noms et sens des placeholders, groupes `{?…}` et leur règle de disparition, `off`), qui ne peut que s'étendre ; sens de référence : la page de configuration du site. Écarté : les noms seuls, plus « ni retiré » (un changement de la règle des groupes passerait sans rien signaler).
+- AD3 : le Contexte dit pourquoi la règle tient au-delà de l'ADR 0011. AD4 : la Décision ne nomme plus FEAT-63, cité dans le Contexte.
