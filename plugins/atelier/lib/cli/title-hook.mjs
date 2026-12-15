@@ -12,6 +12,8 @@ import { activeTitleFacts, resolveFormat } from './title.mjs'
 
 const ENTRYPOINT_VARIABLE = 'CLAUDE_CODE_ENTRYPOINT'
 
+const REMOTE_VARIABLE = 'CLAUDE_CODE_REMOTE'
+
 const statePath = (projectRoot) => join(projectRoot, '.atelier', 'session-titles.json')
 
 // The entry { title, warned } kept for each session (empty without a file); null when the file is unreadable.
@@ -64,7 +66,7 @@ function hookOutput(input) {
     return null
   }
   const entry = Object.hasOwn(known, sessionId) ? known[sessionId] : undefined
-  const answer = titleHookAnswer({ entrypoint: process.env[ENTRYPOINT_VARIABLE], current: input.session_title, entry, expected, problem })
+  const answer = titleHookAnswer({ entrypoint: process.env[ENTRYPOINT_VARIABLE], remote: process.env[REMOTE_VARIABLE], current: input.session_title, entry, expected, problem })
   // Read again just before writing: another session may have written in between.
   if (answer.entry) writeSessions(projectRoot, config, rememberTitle(readSessions(projectRoot) ?? {}, sessionId, answer.entry))
   return answer.output
