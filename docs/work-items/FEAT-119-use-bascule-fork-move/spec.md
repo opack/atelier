@@ -10,7 +10,7 @@ created_at: 2026-12-13
 signed_by: Opack
 signed_at: 2026-12-13
 slice_tdd: yes
-tests_commit: 
+tests_commit: 44762e0
 slice: 4
 slice_base: d590a0b55e8148ac0430f0f85a5b63c55d807879
 adrs_reviewed: 0050
@@ -183,3 +183,4 @@ Dépôts jetables (helpers de `test/`, `helpers-companion.mjs` pour le compagnon
 - 2026-12-15 : tests regelés : 77970d5
 - 2026-12-15 : ADR proposé du chantier renuméroté de 0048 en 0050 (§ ADR), parce que 0048 est porté sur main par l'ADR « Compléter 0043 — mode direct » et que 0049 est réservé par TEC-71 ; aucun critère ne change.
 - 2026-12-15 : tests rouverts (gel quitté : 7183254) : OD13 (vérification de surapprentissage, tranche 4) : un chantier clos désigné par le pointeur n'est jamais affiché comme un fork (AC-19) ; décision de l'utilisateur
+- 2026-12-15 : tests regelés : 44762e0
