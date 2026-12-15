@@ -56,7 +56,7 @@ function unverified(companion, what) {
 export function placementProblem({ root, companion, canonical = companion, rootLogical = root, ignored, gitDirectory, linkedWorktrees, tracked, throughLink, ignoreCase }) {
   const inTree = insideTree(root, canonical, ignoreCase)
   if (!inTree && (isWithin(root, canonical, ignoreCase) || isWithin(canonical, root, ignoreCase))) {
-    return `Le compagnon ${companion} doit être un dépôt distinct du projet (${rootLogical}) : ni le même dossier, ni dans son arbre, ni un dossier qui le contient.`
+    return `Le compagnon ${companion} doit être un dépôt distinct du projet (${rootLogical}) : ni le même dossier, ni un dossier qui le contient.`
   }
   if (throughLink) {
     return `Le compagnon ${companion} est atteint par un lien depuis le projet (${rootLogical}) : écris son chemin réel, sans lien, pour qu’atelier juge sa place.`
