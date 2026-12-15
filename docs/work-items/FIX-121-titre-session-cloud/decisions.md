@@ -20,3 +20,13 @@ Une entrée écrite par l'IA sans accord de l'utilisateur, à tout niveau de sup
 - Contexte : l'utilitaire `hookTitle` de `title-hook.test.mjs` (figé, FEAT-107) héritait de tout l'environnement ; en session cloud (`CLAUDE_CODE_REMOTE=true`), ses tests hors Projet deviendraient rouges après le correctif (seconde moitié d'AC-4, SD3).
 - Écarté : retirer la variable dans `scripts/git-test-env.mjs` (script dédié à git, un fichier lancé sans `--import` resterait exposé) ; ne rien faire (suite rouge en cloud).
 - Conséquence : seule la ligne qui construit `env` dans `hookTitle` change (`CLAUDE_CODE_REMOTE: undefined`), aucune assertion touchée ; son commentaire n'est pas complété (hors de la décision).
+
+## 2026-12-15 (Claude) : constats de l'implémentation sur les points à vérifier de la spec
+- SD5 : non vérifié si Claude Code documente `CLAUDE_CODE_REMOTE` (pas de doc accessible depuis le conteneur) ; la page des limites ne nomme pas la variable, conformément à la règle de la spec. À nommer si la vérification montre qu'elle est documentée.
+- Jeton de session (§3) : le conteneur expose des variables d'accès aux sessions (fichier de jeton d'ingress, URL d'ingress, jeton de messagerie), sans qu'on ait vérifié qu'un hook les voie ni qu'elles ouvrent l'API des sessions. Écarté : appeler cette API depuis le hook, chemin non documenté ; le passage par l'agent reste le contournement.
+- SD4, état perdu en conteneur neuf : non sondé ; `.atelier/` est ignoré par git (`.gitignore`), donc absent d'un conteneur neuf qui reclone le dépôt ; la page le dit avec la réserve « pas encore confirmé par un essai ».
+- AC-7 et SD1 (essai réel, renommage dans l'app) : à faire après le commit ; la page dit « pas encore éprouvé » en cloud, à mettre à jour avec la version de Claude Code observée.
+
+## 2026-12-15 (Claude) : points de l'overfit-checker
+- OD1 (correction directe) : corrigé, apostrophes typographiques dans les lignes ajoutées à la page des limites.
+- OD2 (correction directe) : corrigé, la page ne dit plus que le signal n'est pas documenté, seulement que sa documentation n'est pas établie (SD5 non vérifié).
