@@ -2,7 +2,7 @@ import assert from 'node:assert/strict'
 import { mkdirSync, readFileSync, writeFileSync } from 'node:fs'
 import { join } from 'node:path'
 import { describe, it } from 'node:test'
-import { assertRefused, atelierRun, branchWith, commit, git, makeRepository, pointerOf, pointTo, repositoryWithOrigin, specOf, specPathOf, touchWorkItem, workItemDirectoryOf } from './helpers.mjs'
+import { assertRefused, atelierRun, branchWith, commit, git, makeRepository, pointerOf, pointTo, repositoryWithOrigin, specData, specOf, specPathOf, touchWorkItem, workItemDirectoryOf, writeWorkItem } from './helpers.mjs'
 
 // `atelier use <ID> --here` (FEAT-119, slice 3): a fork, the work item becomes active on the current branch for
 // this working copy only, `branch:` unchanged; a fast-forward of the current branch is given first when it does not
@@ -140,6 +140,75 @@ describe('atelier use --here: fork on the current branch', () => {
     assert.equal(withHere.status, without.status)
     assert.equal(withHere.stderr, without.stderr)
   })
+
+  it('commit de code seul sur la branche officielle après le départ du fork : sa version ne change pas, X devient actif sans action git [FEAT-119 AC-16]', () => {
+    const directory = makeRepository('main')
+    branchWith(directory, 'feat/x', [{ id: 'FEAT-1' }])
+    git(directory, 'branch', 'fork')
+    commitCode(directory)
+    git(directory, 'switch', '-q', 'fork')
+    const before = specOf(directory, 'FEAT-1')
+
+    const run = use(directory, 'FEAT-1', '--here', '--json')
+    assert.equal(run.status, 0, run.output)
+    assert.equal(JSON.parse(run.stdout).actions, undefined, 'aucune avance rapide pour un commit qui ne touche pas X')
+    assert.deepEqual(JSON.parse(pointerOf(directory)), { fork: 'FEAT-1' })
+    assert.equal(specOf(directory, 'FEAT-1'), before, 'spec intacte')
+  })
+
+  it('EPIC sans branche d’intégration : use EPIC --here équivaut à use EPIC, sur la branche par défaut aussi [FEAT-119 AC-15, AC-16]', () => {
+    const epics = () => {
+      const directory = makeRepository('main')
+      writeWorkItem(directory, { id: 'EPIC-5', relations: { branch: 'lots' } })
+      writeWorkItem(directory, { id: 'EPIC-6', relations: { branch: '' } })
+      git(directory, 'add', '-A')
+      commit(directory, 'docs(work-items): epics')
+      return directory
+    }
+    const here = epics()
+    const plain = epics()
+    const withoutPath = (run) => ({ ...JSON.parse(run.stdout), spec: { ...JSON.parse(run.stdout).spec, path: null } })
+    for (const id of ['EPIC-5', 'EPIC-6']) {
+      const withHere = use(here, id, '--here', '--json')
+      const without = use(plain, id, '--json')
+      assert.equal(withHere.status, 0, withHere.output)
+      assert.equal(JSON.parse(withHere.stdout).actions, undefined)
+      assert.deepEqual(withoutPath(withHere), withoutPath(without))
+      assert.equal(withHere.stderr, without.stderr)
+    }
+    assert.equal(specData(here, 'EPIC-5').branch, 'lots', 'branch: rempli, non modifié')
+    assert.equal(specData(here, 'EPIC-6').branch, 'main', 'branch: vide, rempli')
+    assert.deepEqual(JSON.parse(pointerOf(here)), { main: 'EPIC-6' })
+
+    // From another branch than `branch:` and the default branch, `lots` existing (a work item would fork or switch).
+    const fromDev = () => {
+      const directory = epics()
+      git(directory, 'branch', 'lots')
+      branchWith(directory, 'epic/ailleurs', [{ id: 'EPIC-7' }])
+      git(directory, 'switch', '-q', '-c', 'dev', 'main')
+      return directory
+    }
+    const hereDev = fromDev()
+    const plainDev = fromDev()
+    for (const id of ['EPIC-5', 'EPIC-6']) {
+      const withHere = use(hereDev, id, '--here', '--json')
+      const without = use(plainDev, id, '--json')
+      assert.equal(withHere.status, 0, withHere.output)
+      assert.equal(JSON.parse(withHere.stdout).actions, undefined)
+      assert.deepEqual(withoutPath(withHere), withoutPath(without))
+      assert.equal(withHere.stderr, without.stderr)
+    }
+    assert.equal(specData(hereDev, 'EPIC-5').branch, 'lots', 'branch: rempli, non modifié')
+    assert.equal(specData(hereDev, 'EPIC-6').branch, 'dev', 'branch: vide, rempli')
+    assert.deepEqual(JSON.parse(pointerOf(hereDev)), { dev: 'EPIC-6' })
+
+    // Absent from the current tree (HEAD ancestor of its branch): refused as by `use`, never a fast-forward.
+    const pointer = pointerOf(hereDev)
+    const absent = use(hereDev, 'EPIC-7', '--here', '--json')
+    assertRefused(hereDev, 'EPIC-7', absent, { pointer })
+    assert.match(absent.output, /absent de l’arbre courant/)
+    assert.equal(absent.stderr, use(hereDev, 'EPIC-7', '--json').stderr)
+  })
 })
 
 describe('atelier use --here: fast-forward to the official version', () => {
@@ -222,115 +291,37 @@ describe('atelier use --here: fast-forward to the official version', () => {
     // A fork never switches: the refusal is about the fast-forward, not a switch to feat/x.
     assert.doesNotMatch(run.output, /bascule/i)
   })
-})
 
-describe('atelier use --here: refusals', () => {
-  it('branche courante égale à la branche par défaut : refus [FEAT-119 AC-18]', () => {
+  it('sans --json : affiche la commande git merge --ff-only à lancer, n’écrit rien et sort avec le code 0 [FEAT-119 AC-17]', () => {
     const directory = makeRepository('main')
     branchWith(directory, 'feat/x', [{ id: 'FEAT-1' }])
-    git(directory, 'switch', '-q', 'main')
-    git(directory, 'merge', '-q', '--ff-only', 'feat/x')
-    const spec = specOf(directory, 'FEAT-1')
+    git(directory, 'switch', '-q', '-c', 'claude/session', 'main')
 
-    const run = use(directory, 'FEAT-1', '--here', '--json')
-    assertRefused(directory, 'FEAT-1', run, { spec })
-    assert.match(run.output, /\bmain\b/)
-
-    // With a remote: the default branch is the one of the rule of the remote (origin/HEAD → main).
-    const withOrigin = repositoryWithOrigin()
-    branchWith(withOrigin, 'feat/x', [{ id: 'FEAT-1' }])
-    git(withOrigin, 'switch', '-q', 'main')
-    git(withOrigin, 'merge', '-q', '--ff-only', 'feat/x')
-    git(withOrigin, 'update-ref', 'refs/remotes/origin/main', 'main')
-    git(withOrigin, 'symbolic-ref', 'refs/remotes/origin/HEAD', 'refs/remotes/origin/main')
-    assertRefused(withOrigin, 'FEAT-1', use(withOrigin, 'FEAT-1', '--here', '--json'), { spec: specOf(withOrigin, 'FEAT-1') })
+    const run = use(directory, 'FEAT-1', '--here')
+    assert.equal(run.status, 0, run.output)
+    assert.match(run.stdout, /^.*git merge --ff-only feat\/x\s*$/m)
+    assert.doesNotMatch(run.stdout, /chantier actif/)
+    assert.equal(pointerOf(directory), null, 'pointeur intact')
   })
 
-  it('branche courante égale à la branche par défaut et en retard sur la version officielle : refus, jamais d’avance rapide de la branche par défaut [FEAT-119 AC-18]', () => {
-    const directory = makeRepository('main')
-    branchWith(directory, 'feat/x', [{ id: 'FEAT-1' }])
-    git(directory, 'switch', '-q', 'main')
-    const head = git(directory, 'rev-parse', 'HEAD').trim()
-
-    const run = use(directory, 'FEAT-1', '--here', '--json')
-    assertRefused(directory, 'FEAT-1', run)
-    assert.doesNotMatch(run.stdout, /--ff-only/)
-    assert.equal(git(directory, 'rev-parse', 'HEAD').trim(), head)
-  })
-
-  it('la branche par défaut vient de la règle du remote, pas de son nom : refus sur develop (origin/HEAD), fork accepté sur une branche locale main [FEAT-119 AC-18]', () => {
-    const directory = repositoryWithOrigin()
-    git(directory, 'branch', 'develop')
-    branchWith(directory, 'feat/x', [{ id: 'FEAT-1' }], 'develop')
-    git(directory, 'switch', '-q', 'develop')
-    git(directory, 'merge', '-q', '--ff-only', 'feat/x')
-    git(directory, 'update-ref', 'refs/remotes/origin/develop', 'develop')
-    git(directory, 'symbolic-ref', 'refs/remotes/origin/HEAD', 'refs/remotes/origin/develop')
-    const spec = specOf(directory, 'FEAT-1')
-
-    assertRefused(directory, 'FEAT-1', use(directory, 'FEAT-1', '--here', '--json'), { spec })
-
-    git(directory, 'switch', '-q', 'main')
-    git(directory, 'merge', '-q', '--ff-only', 'feat/x')
-    const accepted = use(directory, 'FEAT-1', '--here', '--json')
-    assert.equal(accepted.status, 0, accepted.output)
-    assert.equal(JSON.parse(accepted.stdout).actions, undefined)
-    assert.deepEqual(JSON.parse(pointerOf(directory)), { main: 'FEAT-1' })
-  })
-
-  it('X clos dans l’arbre courant : refus [FEAT-119 AC-18]', () => {
+  it('X absent de l’arbre courant et clos dans sa version officielle : la fusion en avance rapide est rendue avec un avertissement qui dit que X y est clos [FEAT-119 AC-13, AC-17]', () => {
     const directory = makeRepository('main')
     branchWith(directory, 'feat/x', [{ id: 'FEAT-1', status: 'done' }])
-    git(directory, 'switch', '-q', '-c', 'fork')
-    const spec = specOf(directory, 'FEAT-1')
+    git(directory, 'switch', '-q', '-c', 'claude/session', 'main')
 
     const run = use(directory, 'FEAT-1', '--here', '--json')
-    assertRefused(directory, 'FEAT-1', run, { spec })
-    assert.match(run.output, /clos/)
-  })
+    assert.equal(run.status, 0, run.output)
+    assert.deepEqual(JSON.parse(run.stdout), { id: 'FEAT-1', actions: [['merge', '--ff-only', 'feat/x']] })
+    assert.match(run.stderr, /atelier : .*FEAT-1.*clos/)
+    assert.equal(pointerOf(directory), null, 'pointeur intact')
 
-  it('branche officielle ambiguë : refus qui liste les candidates [FEAT-119 AC-18]', () => {
-    const directory = makeRepository('main')
-    branchWith(directory, 'feat/a', [{ id: 'FEAT-1' }])
-    git(directory, 'switch', '-q', '-c', 'feat/b')
-    const path = specPathOf(directory, 'FEAT-1')
-    writeFileSync(path, readFileSync(path, 'utf8').replace('branch: feat/a', 'branch: feat/b'))
-    git(directory, 'add', '-A')
-    commit(directory, 'docs(work-items): [FEAT-1] branch feat/b')
-    git(directory, 'switch', '-q', 'feat/a')
-    touchWorkItem(directory, 'FEAT-1')
-    git(directory, 'switch', '-q', '-c', 'fork', 'feat/a~1')
-    const spec = specOf(directory, 'FEAT-1')
-
-    const run = use(directory, 'FEAT-1', '--here', '--json')
-    assertRefused(directory, 'FEAT-1', run, { spec })
-    assert.match(run.output, /feat\/a/)
-    assert.match(run.output, /feat\/b/)
-  })
-
-  it('branche officielle introuvable : refus [FEAT-119 AC-18]', () => {
-    const directory = makeRepository('main')
-    branchWith(directory, 'fork', [{ id: 'FEAT-1', relations: { branch: 'feat/disparue' } }])
-    const spec = specOf(directory, 'FEAT-1')
-
-    const run = use(directory, 'FEAT-1', '--here', '--json')
-    assertRefused(directory, 'FEAT-1', run, { spec })
-    assert.match(run.output, /introuvable/)
-  })
-
-  it('versions de X sur b et sur r/b divergentes : refus qui propose de fusionner r/b dans b [FEAT-119 AC-18]', () => {
-    const directory = repositoryWithOrigin()
-    branchWith(directory, 'feat/x', [{ id: 'FEAT-1' }])
-    git(directory, 'branch', 'fork')
-    touchWorkItem(directory, 'FEAT-1', 'distante\n')
-    git(directory, 'update-ref', 'refs/remotes/origin/feat/x', 'HEAD')
-    git(directory, 'reset', '-q', '--hard', 'HEAD~1')
-    touchWorkItem(directory, 'FEAT-1', 'locale\n')
-    git(directory, 'switch', '-q', 'fork')
-    const spec = specOf(directory, 'FEAT-1')
-
-    const run = use(directory, 'FEAT-1', '--here', '--json')
-    assertRefused(directory, 'FEAT-1', run, { spec })
-    assert.match(run.output, /fusionne origin\/feat\/x dans feat\/x/i)
+    // X open in its official version: the same fast-forward, without the warning.
+    const open = makeRepository('main')
+    branchWith(open, 'feat/x', [{ id: 'FEAT-1' }])
+    git(open, 'switch', '-q', '-c', 'claude/session', 'main')
+    const opened = use(open, 'FEAT-1', '--here', '--json')
+    assert.equal(opened.status, 0, opened.output)
+    assert.deepEqual(JSON.parse(opened.stdout), { id: 'FEAT-1', actions: [['merge', '--ff-only', 'feat/x']] })
+    assert.doesNotMatch(opened.stderr, /clos/)
   })
 })
