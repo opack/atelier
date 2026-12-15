@@ -13,7 +13,7 @@ posée par l'acceptation. Moins de 1 500 mots, dans la langue du projet. -->
 FEAT-107 laisse chaque utilisateur écrire le format du titre de ses sessions dans une option du plugin (`session_title_format`), avec des placeholders (`{id}`, `{title}`, `{type}`, `{epic}`, `{epic_id}`, `{lot}`, `{slice}`, `{slices}`, `{progress}`, `{step}`, `{branch}`). Ce format est enregistré dans les réglages de l'utilisateur, hors de tout dépôt : atelier ne peut ni le relire ni le migrer. FEAT-63 rendra la langue des textes d'atelier réglable (ADR 0009) et sera tenté de traduire tout ce qui se lit, noms de placeholders compris.
 
 ## Décision
-Les noms des placeholders du titre de session doivent être un contrat stable : en anglais, identiques dans toutes les langues, jamais traduits ni renommés. Un placeholder peut s'ajouter ; il ne doit jamais changer de nom ni de sens. Les valeurs qu'ils rendent (par exemple les mots de `{step}`), elles, suivent la langue de l'utilisateur.
+Les noms des placeholders du titre de session doivent être un contrat stable : en anglais, identiques dans toutes les langues, jamais traduits ni renommés. Un placeholder peut s'ajouter ; il ne doit jamais changer de nom ni de sens. La langue des valeurs qu'ils rendent (par exemple les mots de `{step}`) ne relève pas de cette décision : elle revient à FEAT-63.
 
 ## Alternatives rejetées
 - Statu quo, sans règle écrite : un chantier de traduction ou de nettoyage renommerait un placeholder sans voir qu'il casse silencieusement les formats déjà enregistrés.
