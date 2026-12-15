@@ -208,3 +208,23 @@ Traitement d'un point, la cellule commence par l'un de ces mots-clés : corrigé
   - AC-19 : mesure de `hook-title` avec lot et mesure Windows à refaire pour le bilan.
   - `tests_reviewed_at` absent aussi (même cause que RD18) : sans effet sur `set-reviewed`, à régulariser avant la clôture.
   - Le plugin installé dans l'environnement cloud (0.32.1) est en retard sur main (0.35.0) : script d'installation à revoir hors de ce chantier.
+
+## Revue 2 : tranche 6 : 2026-12-15
+- Commit revu : f005329
+- Base : c722dfb
+- Corrections depuis la revue 1 : 023173f, 7b2b5ec, 052b56a
+
+### Bloquant
+| Point | Fichier | Traitement |
+|---|---|---|
+| Aucun | | |
+
+### À discuter
+| Point | Fichier | Traitement |
+|---|---|---|
+| Aucun | | |
+
+- Informations :
+  - RD16, RD17 et RD18 vérifiés : `epicIdOf` seule règle du parent EPIC (frontières de l'ADR 0026 respectées), trace `overfit_checked_at` lue par la CLI de la branche, version éprouvée et `{lot}` non observé écrits dans les limites.
+  - Le site dit le titre de `/rename` « gardé aux prompts suivants », l'essai l'a observé au prompt suivant : c'est le fonctionnement prévu (`session_title` relu à chaque prompt).
+  - `tests_reviewed_at` et `spec_reviewed_at` toujours absents de l'en-tête : à régulariser avant la clôture.
