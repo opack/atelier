@@ -17,6 +17,7 @@ slice_base: 1ddadacefad0eb2ac33df2b2041b54acc847b6bb
 overfit_checked_at: 
 last_slice: 6
 tests_reviewed_at: 2026-12-15
+reviewed_commit: 03005eee7da88b8479ff06edaec4f1914a1f770f
 ---
 
 # FEAT-107 Titres de session configurables
