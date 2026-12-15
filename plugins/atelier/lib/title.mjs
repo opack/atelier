@@ -165,7 +165,7 @@ export function formatError(format) {
 export function renderTitle(format, summary) {
   try {
     const nodes = parseFormat(String(format ?? ''))
-    return { title: renderNodes(nodes, summary).replace(/\s+/g, ' ').trim(), error: null }
+    return { title: normalizeTitle(renderNodes(nodes, summary)), error: null }
   } catch (error) {
     if (!(error instanceof FormatError)) throw error
     return { title: null, error: error.message }
@@ -198,6 +198,11 @@ export function titleSummary({ id, title, type, status, hasPlan, nextCommand, pa
 
 // The most recent sessions whose last written title is remembered.
 export const REMEMBERED_SESSIONS = 50
+
+const OFF = 'off'
+
+// Whether the format turns the title off (`off` or empty).
+export const isOff = (format) => format.trim() === '' || format.trim().toLowerCase() === OFF
 
 // A title compared without the differences of spacing (as renderTitle collapses them).
 export const normalizeTitle = (title) => String(title ?? '').replace(/\s+/g, ' ').trim()

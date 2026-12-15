@@ -1,14 +1,14 @@
 // hook-title: the `UserPromptSubmit` hook that writes the title of the active work item as the session title
-// (in a Project, it injects the expected title as context instead) and warns once when the format is invalid.
+// (in a Project, it injects the expected title as context instead) and warns once per episode of an invalid format.
 // It never blocks a prompt: any failure ends silently with code 0.
 
 import { existsSync, readFileSync, renameSync, rmSync, writeFileSync } from 'node:fs'
 import { join } from 'node:path'
-import { formatError, renderTitle, rememberTitle, titleHookAnswer, titleSummary } from '../title.mjs'
+import { formatError, isOff, renderTitle, rememberTitle, titleHookAnswer, titleSummary } from '../title.mjs'
 import { findProjectRoot, readStandardInput, resolveConfig } from './common.mjs'
 import { ensureAtelierDirectory } from './companion.mjs'
 import { readPointer } from './pointer.mjs'
-import { activeTitleFacts, isOff, resolveFormat } from './title.mjs'
+import { activeTitleFacts, resolveFormat } from './title.mjs'
 
 const ENTRYPOINT_VARIABLE = 'CLAUDE_CODE_ENTRYPOINT'
 

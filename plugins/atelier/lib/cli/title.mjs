@@ -7,14 +7,13 @@ import { isOnBranch } from '../pointer.mjs'
 import { lotOrderOf } from '../epic-lots.mjs'
 import { parseRelations } from '../relations.mjs'
 import { sliceState } from '../slices.mjs'
-import { epicIdOf, formatError, renderTitle, titleSummary } from '../title.mjs'
+import { epicIdOf, formatError, isOff, renderTitle, titleSummary } from '../title.mjs'
 import { findProjectRoot, resolveConfig } from './common.mjs'
 import { findWorkItemDirectory } from './identifiers.mjs'
 import { activeState } from './next-step.mjs'
 import { isEpic } from './relations.mjs'
 
 const OPTION_VARIABLE = 'CLAUDE_PLUGIN_OPTION_SESSION_TITLE_FORMAT'
-const OFF = 'off'
 
 // The default format is the default of the option: plugin.json is its only home.
 function defaultFormat() {
@@ -27,9 +26,6 @@ export function resolveFormat(argumentList, environment = process.env) {
   if (argumentList.length > 0) return argumentList[0]
   return environment[OPTION_VARIABLE]?.trim() || defaultFormat()
 }
-
-// Whether the format turns the title off (`off` or empty).
-export const isOff = (format) => format.trim() === '' || format.trim().toLowerCase() === OFF
 
 // The order of the lot citing the work item in the plan of its parent EPIC, read in the current tree
 // (working files included) from the folder of the EPIC: no index of branches. '' when there is none.
