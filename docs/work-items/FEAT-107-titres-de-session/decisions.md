@@ -141,3 +141,5 @@ Une décision qui s'impose aux chantiers suivants (portée projet) devient un AD
 - AD6 : décision et conséquence reformulées sur ce qu'atelier contrôle (jamais lu dans `.claude/atelier.json`), sans affirmer ce que Claude Code permet au niveau d'un projet.
 - AD7 : test de classement (ce que le dépôt reçoit ou ce qu'un contrôle accepte : projet ; le reste : utilisateur).
 - AD8 : `.claude/atelier.json` de la racine d'atelier (ADR 0016) ; l'état d'atelier (ADR 0020, `.atelier/`) n'est pas un réglage.
+
+## 2026-12-15 : ADR 0032 acceptée par Claude
