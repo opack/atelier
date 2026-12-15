@@ -247,7 +247,7 @@ Traitement d'un point, la cellule commence par l'un de ces mots-clés : corrigé
 | RD22. La règle pure `isOff` vit dans `lib/cli/` | `plugins/atelier/lib/cli/title.mjs:253` | corrigé (7494bbf) : déplacée dans `lib/title.mjs`, test pur ajouté (470b0a9) (accord de Didier) |
 | RD23. En-tête et noms de tests périmés (« outside a Project session », « une seule fois par session ») | `plugins/atelier/test/title-hook.test.mjs:10`, `plugins/atelier/test/title.test.mjs:337` | test ajouté (470b0a9) : en-tête et noms alignés sur AC-14 amendé, assertions inchangées (accord de Didier) |
 | RD24. L'ADR proposé 0031 tranche aussi la langue des valeurs, renvoyée à FEAT-63 par la spec | `docs/work-items/FEAT-107-titres-de-session/adr/0031-placeholders-du-titre-contrat-stable.md:16` | corrigé (e7ef215) : la langue des valeurs est laissée à FEAT-63 (accord de Didier) |
-| RD25. AC-19 : la mesure indicative sous Windows n'est pas faite | `docs/work-items/FEAT-107-titres-de-session/spec.md` | |
+| RD25. AC-19 : la mesure indicative sous Windows n'est pas faite | `docs/work-items/FEAT-107-titres-de-session/spec.md` | corrigé (5edb8c8) : mesure de Didier sous Windows, Node 22.23.1, médiane de 10 : 219 ms (budget 300 ms), notée dans `decisions.md` pour le bilan (accord de Didier) |
 
 - Informations :
   - Couverture : AC-1 à AC-17 par des tests cités et verts ; AC-18 relu, site construit ; AC-19 tenu sous Linux.
