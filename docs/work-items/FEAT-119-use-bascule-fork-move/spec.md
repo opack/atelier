@@ -10,12 +10,12 @@ created_at: 2026-12-13
 signed_by: Opack
 signed_at: 2026-12-13
 slice_tdd: yes
-tests_commit: 221d395
+tests_commit: 
 slice: 5
 slice_base: fe1bdf60aae9916936ba166148308f87b3bf33bc
 adrs_reviewed: 0050
-tests_reviewed_at: 2026-12-15
-overfit_checked_at: 2026-12-15
+tests_reviewed_at: 
+overfit_checked_at: 
 ---
 
 # FEAT-119 /atelier:use bascule sur la branche du chantier, use --here pour un fork, /atelier:move pour changer sa branche officielle
@@ -191,3 +191,4 @@ Dépôts jetables (helpers de `test/`, `helpers-companion.mjs` pour le compagnon
 - 2026-12-15 : AC-23, `move` refuse un EPIC sans branche d'intégration (il n'a pas de branche officielle, ADR 0050) et renvoie à `/atelier:use` ; RB2 (revue 1, tranche 5), décision de l'utilisateur.
 - 2026-12-15 : tests rouverts (gel quitté : a92e80a) : RB2 et RD15 (revue 1, tranche 5) : move refuse un EPIC sans branche d'intégration (AC-23 amendé) ; le refus « déjà la branche officielle » invite à commiter la spec et decisions.md ; décision de l'utilisateur
 - 2026-12-15 : tests regelés : 221d395
+- 2026-12-15 : tests rouverts (gel quitté : 221d395) (Claude) : OD21 (vérification de surapprentissage après RB2) : refus de move pour un EPIC sans branche d'intégration présent seulement sur une autre branche (AC-23), test ajouté
