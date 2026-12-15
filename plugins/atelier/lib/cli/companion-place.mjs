@@ -31,7 +31,7 @@ function physical(path) {
 
 // The path of the folder `canonical` inside the project root `rootCanonical` as a git pathspec: `./` first, so that a
 // folder whose name starts with `:` (or any other magic) is a path, never a pathspec. Forward slashes, trailing `/`.
-function pathspec(rootCanonical, canonical) {
+export function pathspec(rootCanonical, canonical) {
   return `./${relative(rootCanonical, canonical).split(sep).join('/')}/`
 }
 

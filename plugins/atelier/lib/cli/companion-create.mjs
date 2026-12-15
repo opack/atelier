@@ -88,14 +88,7 @@ export function commandCreate(rest) {
     gitOrThrow(place, ['add', '--', ...paths])
     gitOrThrow(place, ['commit', '-q', '-m', INITIAL_SUBJECT, '--only', '--', ...paths])
   } catch (error) {
-    let left
-    try {
-      emptyOut(place)
-      left = 'Le dossier a été laissé vide.'
-    } catch (cleanup) {
-      left = `Le nettoyage a échoué (${cleanup.message}) : des fichiers peuvent rester dans ${place}, à supprimer à la main.`
-    }
-    fail(`Création du compagnon impossible dans ${place} : ${error.message}. ${left}`)
+    fail(`Création du compagnon impossible dans ${place} : ${error.message}. ${emptiedPlace(place)}`)
   }
   console.log(`Compagnon créé : ${place}`)
 }
@@ -113,8 +106,9 @@ function cloneFailure(address, place, reason, left) {
   return `Clonage du compagnon impossible : ${maskedAddress(reason)}${left ? ` ${left}` : ''} À faire à la main (avec tes identifiants si l’adresse en demande) : ${manual}`
 }
 
-// Empties `place`, checked empty (or absent) before the clone; returns the sentence that tells what is left.
-function emptyClone(place) {
+// Empties `place` after a failed create or clone (it was empty or absent before); returns the sentence that tells
+// what is left.
+function emptiedPlace(place) {
   try {
     if (existsSync(place)) emptyOut(place)
     return 'Le dossier a été laissé vide.'
@@ -135,7 +129,7 @@ export function cloneCompanion(address, place, { limitMs = CLONE_LIMIT_MS } = {}
   const result = runGit(process.cwd(), ['clone', '-q', '--', address, place], { env, timeout: limitMs })
   if (result.status === 0) {
     if (existsSync(configFile(place))) return null
-    const left = emptyClone(place)
+    const left = emptiedPlace(place)
     return cloneFailure(address, place, `le dépôt cloné n’a pas de ${relative(place, configFile(place)).split(/[\\/]/).join('/')} : ce n’est pas un compagnon atelier.`, left)
   }
   let reason
@@ -143,7 +137,7 @@ export function cloneCompanion(address, place, { limitMs = CLONE_LIMIT_MS } = {}
   else if (result.error?.code === 'ENOENT') reason = 'git est introuvable.'
   else if (result.error) reason = result.error.message
   else reason = (result.stderr || result.stdout || 'git a échoué').trim()
-  return cloneFailure(address, place, reason.endsWith('.') ? reason : `${reason}.`, emptyClone(place))
+  return cloneFailure(address, place, reason.endsWith('.') ? reason : `${reason}.`, emptiedPlace(place))
 }
 
 export function commandClone(rest) {

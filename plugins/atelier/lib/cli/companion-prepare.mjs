@@ -4,10 +4,10 @@
 
 import { execFileSync } from 'node:child_process'
 import { existsSync, mkdirSync, readFileSync, rmSync, statSync, writeFileSync } from 'node:fs'
-import { dirname, relative, resolve, sep } from 'node:path'
+import { dirname, resolve } from 'node:path'
 import { insideTree, withExcludeLine } from '../companion.mjs'
 import { anchoredExcludeLine, defaultCompanionPlace, mainCopyOf } from '../companion-place.mjs'
-import { gitText, ignoredByGit, placementOf, repositoryLayout } from './companion-place.mjs'
+import { gitText, ignoredByGit, pathspec, placementOf, repositoryLayout } from './companion-place.mjs'
 import { canonicalPath, ignoresCase } from './companion-roots.mjs'
 import { findProjectRoot } from './common.mjs'
 
@@ -18,11 +18,6 @@ function fail(message) {
   process.exit(1)
 }
 
-// The folder as a git pathspec relative to the root, forward slashes.
-function relativeFolder(rootCanonical, canonical) {
-  return relative(rootCanonical, canonical).split(sep).join('/')
-}
-
 // Whether the folder is ignored by a source that does not depend on the branch: the exclude file shared by the working
 // copies or the global exclusion. A `.gitignore` of the project (a file of its tree, outside the common git folder, the
 // nested ones included) does not count. null when git could not say.
@@ -30,7 +25,7 @@ function excludedOutsideProject(rootCanonical, canonical, layout) {
   let output
   try {
     // `--stdin -z`: `<source> NUL <line> NUL <pattern> NUL <path> NUL`, paths never quoted; nothing when no pattern matches.
-    output = execFileSync('git', ['check-ignore', '-v', '-z', '--stdin'], { cwd: rootCanonical, input: `./${relativeFolder(rootCanonical, canonical)}/\0`, encoding: 'utf8', stdio: ['pipe', 'pipe', 'ignore'] })
+    output = execFileSync('git', ['check-ignore', '-v', '-z', '--stdin'], { cwd: rootCanonical, input: `${pathspec(rootCanonical, canonical)}\0`, encoding: 'utf8', stdio: ['pipe', 'pipe', 'ignore'] })
   } catch (error) {
     return error.status === 1 ? false : null
   }
@@ -120,7 +115,7 @@ export function commandPrepare(rest) {
   if (problem !== null) fail(`${problem} Rien n’a été écrit.`)
   let laid = null
   if (insideTree(rootCanonical, canonical, ignoresCase())) {
-    if (/[*?[\\]/.test(relativeFolder(rootCanonical, canonical))) {
+    if (/[*?[\\]/.test(pathspec(rootCanonical, canonical))) {
       fail(`Le chemin ${canonical} contient un caractère de motif (* ? [ \\) que la ligne d’exclusion ne peut pas protéger : choisis un emplacement sans caractère spécial ; rien n’a été écrit.`)
     }
     const covered = excludedOutsideProject(rootCanonical, canonical, layout)
