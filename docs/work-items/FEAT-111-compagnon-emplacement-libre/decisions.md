@@ -215,4 +215,4 @@ Une décision qui dépasse le chantier (choix de lib, convention, architecture) 
 ## 2026-12-15 : relecture de l'ADR 0039 avant acceptation
 - AD5 à AD8 (Didier, tout corriger) : titre resserré (« à côté du projet ou dans un dossier qu'il ignore », au lieu de « à n'importe quel emplacement », six emplacements restant interdits) ; raisons des interdits « ignoré par git », « fichiers suivis » et « dossier git » ajoutées au Contexte ; conséquence du déplacement du projet (registre en chemins absolus) ; chantiers d'origine FEAT-52, FEAT-111. Aucun bloquant.
 
-## 2026-12-15 : ADR 0039 acceptée par Claude
+## 2026-12-15 : ADR 0039 acceptée par Opack
