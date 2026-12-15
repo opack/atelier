@@ -44,10 +44,10 @@ export function isOnBranch(branch) {
 // ---------- Messages ----------
 
 // The single text about a detached HEAD, shared by the messages and the decision of `use`.
-const DETACHED_HEAD = 'HEAD détachée (rebase ou checkout d’un commit)'
+export const DETACHED_HEAD = 'HEAD détachée (rebase ou checkout d’un commit)'
 
 // Message of `use` when the current branch cannot be read (null): a repository without commit.
-const UNKNOWN_BRANCH = 'branche courante introuvable (dépôt sans commit ?) : fais un premier commit.'
+export const UNKNOWN_BRANCH = 'branche courante introuvable (dépôt sans commit ?) : fais un premier commit.'
 
 // The single message "no active work item", shared by the write guard, the commands and the session
 // start. With several candidates (work items declaring the branch) it names them; else it proposes
@@ -84,7 +84,7 @@ export function forkOf({ branch, header }) {
 
 // ---------- Resolution ----------
 
-function isClosed(header) {
+export function isClosed(header) {
   return CLOSED_STATUSES.includes(specStatus({ data: header.data }))
 }
 
@@ -152,19 +152,24 @@ export function officialRuleApplies({ branch, companion = false, header = null }
 }
 
 // Refusal that proposes to merge the remote branch of the official branch into it.
-function mergeRefusal(reason, official) {
+export function mergeRefusal(reason, official) {
   const remote = official.remoteRef ?? official.ref
   return `${reason} : fusionne ${remote} dans ${official.branch}, puis relance la commande.`
 }
 
+// Refusal for an official branch that is ambiguous: the candidates are named.
+export function ambiguousRefusal(id, official) {
+  return `La branche officielle de ${id} est ambiguë : ${official.candidates.join(', ')} portent chacune une version qui se déclare. Fusionne l’une dans l’autre (git), ou supprime la branche périmée (/atelier:branches).`
+}
+
 // The files cited in a message: the first five, then the count of the others.
-function filesShown(files) {
+export function filesShown(files) {
   const more = files.length > 5 ? ` et ${files.length - 5} autre(s)` : ''
   return `${files.slice(0, 5).join(', ')}${more}`
 }
 
 // Warning for a work item closed in its official version, so it cannot be attached.
-function closedThereWarning(id, official) {
+export function closedThereWarning(id, official) {
   return `${id} est clos dans sa version officielle (${official.branch}) : il ne pourra pas y être rattaché.`
 }
 
@@ -194,6 +199,27 @@ function forkDecision({ id, official, changedFiles, facts }) {
     return { refusal: `La mise à jour de la branche courante sur la version officielle de ${id} (${official.ref}) exige un arbre propre : fichiers modifiés ou non suivis (${shown}). Commite-les ou mets-les de côté, puis relance la commande.` }
   }
   return { actions: [fastForwardAction(official.ref)], warnings: [] }
+}
+
+// The guards of an attachment on `branch` that leaves another active work item: a refusal for uncommitted code
+// (not the documents), a warning for frozen tests without a review. Shared by `use` and `move`.
+// → { refusal } or { warnings }.
+export function leavingGuard({ id, branch, headers = [], entries = {}, changedFiles = [], freePaths = [], workItemsDir, mode, ignoreCase = false }) {
+  const active = resolveActiveWorkItem({ branch, entries, headers }).id
+  const leaving = active && active !== id ? headers.find((header) => header.id === active) : null
+  const left = leaving && !isClosed(leaving) ? leaving : null
+  const warnings = []
+  if (left) {
+    const code = changedFiles.filter((file) => !matchesAny(file, nonCodePaths({ freePaths, workItemsDir, mode }), ignoreCase))
+    if (code.length) {
+      const shown = filesShown(code)
+      return { refusal: `Modifications de code non commitées (${shown}) : commite-les ou mets-les de côté avant de passer de ${left.id} à ${id}.` }
+    }
+    if (left.data?.tests_commit && !left.data?.reviewed_commit) {
+      warnings.push(`${left.id} a des tests figés mais aucune revue enregistrée : tu le quittes sur cette branche.`)
+    }
+  }
+  return { warnings }
 }
 
 // Decides `atelier use <id>` on `branch`. `headers` are the specs of the current tree ([{ id, data }]),
@@ -246,7 +272,7 @@ export function decideUse({ id, branch, headers = [], entries = {}, changedFiles
   const warnings = []
   if (official) {
     if (official.kind === 'ambiguous') {
-      return { refusal: `La branche officielle de ${id} est ambiguë : ${official.candidates.join(', ')} portent chacune une version qui se déclare. Fusionne l’une dans l’autre (git), ou supprime la branche périmée (/atelier:branches).` }
+      return { refusal: ambiguousRefusal(id, official) }
     }
     if (official.kind === 'diverged') {
       return { refusal: mergeRefusal(`Les versions de ${id} sur ${official.branch} et sur ${official.remoteRef ?? 'son suivi distant'} ont divergé`, official) }
@@ -298,19 +324,11 @@ export function decideUse({ id, branch, headers = [], entries = {}, changedFiles
   if (!target) {
     return { refusal: absent }
   }
-  const active = resolveActiveWorkItem({ branch, entries, headers }).id
-  const leaving = active && active !== id ? headers.find((header) => header.id === active) : null
-  const left = leaving && !isClosed(leaving) ? leaving : null
-  if (left) {
-    const code = changedFiles.filter((file) => !matchesAny(file, nonCodePaths({ freePaths, workItemsDir, mode }), ignoreCase))
-    if (code.length) {
-      const shown = filesShown(code)
-      return { refusal: `Modifications de code non commitées (${shown}) : commite-les ou mets-les de côté avant de passer de ${left.id} à ${id}.` }
-    }
-    if (left.data?.tests_commit && !left.data?.reviewed_commit) {
-      warnings.push(`${left.id} a des tests figés mais aucune revue enregistrée : tu le quittes sur cette branche.`)
-    }
+  const guard = leavingGuard({ id, branch, headers, entries, changedFiles, freePaths, workItemsDir, mode, ignoreCase })
+  if (guard.refusal) {
+    return guard
   }
+  warnings.push(...guard.warnings)
   return { attach: true, write, warnings }
 }
 

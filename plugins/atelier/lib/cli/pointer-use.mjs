@@ -25,7 +25,7 @@ function filteredHash(root, relativePath, specPath, text = null) {
 
 // The spec compared with HEAD of its own repository (the companion's in companion mode), judged by git
 // (see specCommitDecision).
-function specCommitOf(atelierRoot, specPath, branch) {
+export function specCommitOf(atelierRoot, specPath, branch) {
   const relativePath = toProjectRelativePath(atelierRoot, specPath)
   const headText = committedFileText(atelierRoot, relativePath)
   if (headText === null) {
