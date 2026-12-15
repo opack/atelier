@@ -88,7 +88,7 @@ Hors périmètre :
 - Branche par défaut et remote : règle du remote (ADR 0028, `lib/cli/remote.mjs`).
 - Skills : `skills/use/SKILL.md` (actions, `--here`), nouvelle `skills/move/SKILL.md` (raison demandée pour `decisions.md`, commit par `atelier commit-docs` de la spec et de `decisions.md`, push selon `atelier remote --json`). `skills/new/SKILL.md` continue d'appeler `atelier use` sur un chantier neuf (`branch:` vide, donc rempli).
 - Site : `site/reference/commandes.md`, `site/fondations/chantier.md` et les autres pages qui citent `use`.
-- ADR : la règle « `branch:` ne change que par `move` ; `use` bascule ou forke » complète l'ADR 0005, proposée dans ce chantier (ADR 0048).
+- ADR : la règle « `branch:` ne change que par `move` ; `use` bascule ou forke » complète l'ADR 0005, proposée dans ce chantier (ADR 0050).
 - Session cloud : basculer sur la branche du chantier quitte la branche imposée de la session. Le push vers une autre branche y fonctionne (vérifié le 2026-12-13 : la branche de ce chantier a été poussée depuis une session cloud) ; la restriction de l'environnement est une règle de consentement, et taper `/atelier:use X` vaut accord pour travailler et pousser sur la branche officielle de X. La skill le dit en basculant.
 
 ## 4. Questions ouvertes
@@ -178,3 +178,4 @@ Dépôts jetables (helpers de `test/`, `helpers-companion.mjs` pour le compagnon
 - 2026-12-15 : tests regelés : d646c5c
 - 2026-12-15 : tests rouverts (gel quitté : d646c5c) : OD12 (vérification de surapprentissage de RD10, tranche 3) : divergence de main et origin/main quand main est la branche officielle et par défaut : use X --here refuse comme use X (fusionner origin/main dans main) ; décision de l'utilisateur
 - 2026-12-15 : tests regelés : 77970d5
+- 2026-12-15 : ADR proposé du chantier renuméroté de 0048 en 0050 (§ ADR), parce que 0048 est porté sur main par l'ADR « Compléter 0043 — mode direct » et que 0049 est réservé par TEC-71 ; aucun critère ne change.
