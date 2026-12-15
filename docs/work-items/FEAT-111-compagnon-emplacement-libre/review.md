@@ -305,7 +305,7 @@ Informations : remarques du relecteur sans rien à trancher, sans identifiant ; 
 ### Bloquant
 | Point | Fichier | Traitement |
 |---|---|---|
-| RB1. La référence dit encore que `.atelier/` est protégé dans son ensemble, sans exception pour un compagnon rangé dessous (AC-11) | `site/reference/configuration.md:267-269` | en attente du choix de Didier |
+| RB1. La référence dit encore que `.atelier/` est protégé dans son ensemble, sans exception pour un compagnon rangé dessous (AC-11) | `site/reference/configuration.md:267-269` | corrigé (30c4650) : phrase d'exception pour un compagnon rangé sous `.atelier/` (choix de Didier) |
 
 ### À discuter
 | Point | Fichier | Traitement |
@@ -315,7 +315,7 @@ Informations : remarques du relecteur sans rien à trancher, sans identifiant ; 
 | RD24. Quand `prepare` pose l'exclusion : formule imprécise dans la skill et sur le site | `skills/init/SKILL.md:92`, `site/projet/compagnon.md:55` | corrigé (2537ed9) |
 | RD25. La marche de déplacement oublie que `setup` ajoute encore le compagnon dans un worktree lié | `site/projet/compagnon.md:120-121` | corrigé (2537ed9) |
 | RD26. « Atelier » avec majuscule sur le site, nom interne `nested` dans la skill | `site/projet/compagnon.md:21,115`, `skills/init/SKILL.md:139` | corrigé (2537ed9) |
-| RD27. « Jusqu'à un nouveau `/atelier:init` » est faux pour un compagnon dans l'arbre : init ne relance pas `setup` quand la copie est configurée | `site/projet/compagnon.md:62` | en attente du choix de Didier |
+| RD27. « Jusqu'à un nouveau `/atelier:init` » est faux pour un compagnon dans l'arbre : init ne relance pas `setup` quand la copie est configurée | `site/projet/compagnon.md:62` | corrigé (30c4650) : « jusqu'à un `atelier companion setup` » (option A, choix de Didier) |
 
 - Informations :
   - RD21 réglé à l'identique (c9d0ada) : tests ssh dans `companion-clone-ssh.test.mjs`, adresse et emplacement interdit dans `companion-clone.test.mjs`, `maskedAddress` dans `remote.test.mjs`, `preparedProject` partagé, seuls les imports inutilisés et les en-têtes changent.
@@ -324,4 +324,4 @@ Informations : remarques du relecteur sans rien à trancher, sans identifiant ; 
   - `test/helpers-companion.mjs:214` : `preparedProject` exporté à part de la liste `export { … }` (style).
   - L'ADR 0039 (remplace 0016) est à accepter par `/atelier:adr` avant la clôture.
   - Commits hors convention : 546be28, ea28d52, 76e429c, d8d6b71, couverts par l'exception RD2.
-- Bilan de la revue : RB1 et RD27 soumis à Didier ; RD22 à RD26 corrigés directement (supervision light).
+- Bilan de la revue : RB1 et RD27 corrigés en texte seul (choix de Didier) ; RD22 à RD26 corrigés directement (supervision light).
