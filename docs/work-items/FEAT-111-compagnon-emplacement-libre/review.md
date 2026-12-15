@@ -325,3 +325,25 @@ Informations : remarques du relecteur sans rien à trancher, sans identifiant ; 
   - L'ADR 0039 (remplace 0016) est à accepter par `/atelier:adr` avant la clôture.
   - Commits hors convention : 546be28, ea28d52, 76e429c, d8d6b71, couverts par l'exception RD2.
 - Bilan de la revue : RB1 et RD27 corrigés en texte seul (choix de Didier) ; RD22 à RD26 corrigés directement (supervision light).
+
+## Revue 2 : tranche 7 : 2026-12-15
+- Commit revu : fb034a4
+- Base : eb4e806 (slice_base), diff relu : da6a8c0..fb034a4
+- Corrections depuis la revue 1 : 2537ed9, 30c4650
+
+### Bloquant
+| Point | Fichier | Traitement |
+|---|---|---|
+| Aucun | | |
+
+### À discuter
+| Point | Fichier | Traitement |
+|---|---|---|
+| Aucun | | |
+
+- Informations :
+  - RB1 et RD22 à RD27 réglés, texte conforme au code (`decideWrite`, `skeletonFolders`, `maskedAddress`, `excludedOutsideProject`, `copyState`, `setup`).
+  - `skills/init/SKILL.md:122` ne liste pas le refus d'un `workItemsDir`/`adrDir` hors du compagnon par `create` ; impact faible, la skill écrit elle-même la configuration en C3.
+  - L'ADR 0039 est à accepter par `/atelier:adr` avant la clôture.
+  - Commits hors convention : 546be28, ea28d52, 76e429c, d8d6b71, couverts par l'exception RD2.
+- Bilan de la revue : aucun point ; tranche prête à valider.
