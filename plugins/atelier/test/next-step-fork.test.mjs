@@ -29,11 +29,11 @@ function showsFork(option, stdout, branch = 'feat/x') {
   return shown.some((text) => text.includes(branch))
 }
 
-// FEAT-1 committed on `feat/x` (declaring it), then the branch `claude/session` made from it, FEAT-1 active there
-// by the pointer; with `withOrigin`, the repository has a remote `origin` (itself, `origin/main` known).
-function forkRepository({ withOrigin = false } = {}) {
+// FEAT-1 (with `status`) committed on `feat/x` (declaring it), then the branch `claude/session` made from it, FEAT-1
+// active there by the pointer; with `withOrigin`, the repository has a remote `origin` (itself, `origin/main` known).
+function forkRepository({ withOrigin = false, status = 'signed' } = {}) {
   const directory = withOrigin ? repositoryWithOrigin() : makeRepository('main')
-  branchWith(directory, 'feat/x', [{ id: 'FEAT-1' }])
+  branchWith(directory, 'feat/x', [{ id: 'FEAT-1', status }])
   git(directory, 'switch', '-q', '-c', 'claude/session')
   pointTo(directory, 'FEAT-1')
   return directory
@@ -142,6 +142,13 @@ describe('fork shown by atelier status', () => {
     }
   })
 
+  it('dit le fork d’un chantier en brouillon (draft) actif par le pointeur sur une branche qui n’est pas son branch: [FEAT-119 AC-19]', () => {
+    const directory = forkRepository({ status: 'draft' })
+    assert.deepEqual(statusJson(directory).workItem.fork, { branch: 'feat/x' })
+    assert.ok(showsFork(null, statusRun(directory, null)), 'texte')
+    assert.ok(showsFork('--band', statusRun(directory, '--band')), 'bandeau')
+  })
+
   it('n’affiche aucun fork quand le branch: de l’arbre courant est la branche courante [FEAT-119 AC-19]', () => {
     const directory = forkRepository()
     git(directory, 'switch', '-q', 'feat/x')
@@ -155,6 +162,17 @@ describe('fork shown by atelier status', () => {
     pointTo(directory, 'FEAT-1')
     assert.equal(statusJson(directory).workItem.id, 'FEAT-1')
     assertNoFork(directory, 'branch: vide')
+  })
+
+  it('n’affiche jamais un chantier clos (done, abandoned) désigné par le pointeur comme un fork [FEAT-119 AC-19]', () => {
+    for (const status of ['done', 'abandoned']) {
+      const directory = makeRepository('main')
+      branchWith(directory, 'feat/x', [{ id: 'FEAT-1', status }])
+      git(directory, 'switch', '-q', '-c', 'claude/session')
+      pointTo(directory, 'FEAT-1')
+      assert.equal(statusJson(directory).workItem.id, 'FEAT-1', status)
+      assertNoFork(directory, `chantier ${status}`)
+    }
   })
 
   it('n’affiche jamais un EPIC sans branche d’intégration comme un fork, et affiche celui d’un EPIC à branche d’intégration [FEAT-119 AC-19]', () => {
