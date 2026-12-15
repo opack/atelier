@@ -270,3 +270,8 @@ Une entrée écrite par l'IA sans accord de l'utilisateur, à tout niveau de sup
 ## 2026-12-15 (Claude) : RD14, partage entre `use` et `move` (revue 1, tranche 5)
 - Correction directe : `tipOf` exporté ; `ancestryFacts` (`lib/cli/pointer-official.mjs`) pour `holds`/`behind`, `forkFactsOf` gardé en enveloppe pour ne pas changer `behind` côté `use --here` (un `merge-base` de plus possible quand `holds` est vrai) ; `writeBranchAndPointer` (`lib/cli/pointer.mjs`) ; `decisionsLogText(id, title)` (`lib/cli/adr.mjs`) ; `appendEntry` (`lib/adr.mjs`) ; messages de refus partagés dans `lib/pointer.mjs`, paramétrés pour garder chaque texte identique. Écarté : unifier les textes presque identiques (sorties changées).
 - `move` lit `decisions.md` après l'écriture de la spec (dans `alsoWrite`) ; une erreur reste rapportée « écriture impossible ».
+
+## 2026-12-15 : RB2 et RD15 (revue 1, tranche 5), tests et décisions
+- RB2 : `move` refuse un EPIC sans branche d'intégration et renvoie à `/atelier:use` (AC-23 amendé), quel que soit son `branch:` (autre branche, vide, branche courante), avec ou sans cible. Écarté : laisser le comportement, qui contredit l'ADR 0050.
+- RD15 : le refus « déjà la branche officielle » invite toujours à commiter la spec et `decisions.md` (option B). Écarté : invitation seulement si la spec diffère de HEAD (un fait git de plus) ; retirer la phrase du plan.
+- TR8 (relecture des tests) : un EPIC avec branche d'intégration reste déplaçable comme en AC-20 ; test ajouté (il passe déjà) pour borner le refus de RB2. Écarté : amender d'abord la spec, qui le suppose déjà (ADR 0050) ; ne rien faire (un refus de tous les EPIC passerait inaperçu).
