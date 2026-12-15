@@ -3,7 +3,7 @@ id: FIX-121
 type: FIX
 title: Titre de session appliqué en session cloud
 status: draft
-tdd:                 # yes | no : décision humaine, obligatoire avant signature
+tdd: yes
 supervision: full
 branch: claude/kind-clarke-mukbzb
 created_at: 2026-12-15
