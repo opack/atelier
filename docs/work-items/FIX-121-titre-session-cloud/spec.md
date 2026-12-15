@@ -2,15 +2,15 @@
 id: FIX-121
 type: FIX
 title: Titre de session appliqué en session cloud
-status: draft
+status: signed
 tdd: yes
 supervision: light
 branch: claude/kind-clarke-mukbzb
 created_at: 2026-12-15
 source: https://github.com/anthropics/claude-code/issues/104473
 rel_origin: FEAT-107
-signed_by:
-signed_at:
+signed_by: Claude
+signed_at: 2026-12-15
 spec_reviewed_at: 2026-12-15
 ---
 
