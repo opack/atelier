@@ -190,3 +190,9 @@ Une entrée écrite par l'IA sans accord de l'utilisateur, à tout niveau de sup
 
 ## 2026-12-15 : relance de l'overfit-checker, tranche 3 : aucun point
 - Informations non traitées : branche officielle égale à la branche par défaut, `--here` y refuse (AC-18) quand `use X` rattache (cas rare, recouvrement d'AC-16 et d'AC-18) ; branche par défaut indéterminable, refus d'AC-18 sauté ; X présent ouvert mais clos dans sa version officielle, avance rapide sans avertissement (hors AC-13) ; pas de test unitaire de `forkDecision`.
+
+## 2026-12-15 : revue 1 de la tranche 3 : RD10, RD5 et OD12
+- RD10 : AC-16 et AC-18 se contredisaient quand la branche officielle de X est la branche par défaut. Retenu : amender AC-18 (option A), AC-16 l'emporte : sur sa branche officielle, même la branche par défaut, `use X --here` équivaut à `use X`. Écarté : amender AC-16 (refus sans rien à protéger) ; ne rien faire (spec contradictoire, conseil trompeur).
+- RD5 : copies locales des utilitaires de test des tranches 1 et 2 retirées au profit de `test/helpers.mjs` par une réouverture des tests (option A) ; l'`assertRefused` partagé, plus strict, s'applique désormais aux tests de ces tranches. Écarté : reporter à la revue du chantier ; exception acceptée. Remplace l'entrée « (Claude) : RD5 » du 2026-12-14, qui gardait les copies.
+- OD12 (vérification de surapprentissage de la correction de RD10) : la branche officielle divergée de sa ref distante compte aussi comme la branche officielle : la condition porte sur `official.branch`, non sur `kind === 'found'`, et `--here` y refuse comme `use X` en proposant la fusion. Écarté : documenter la limite ; ne rien faire (conseil faux « passe sur une branche de travail »).
+- Relecteur de tests : deux cas ajoutés pour RD10 (`branch: main` alors que la branche officielle est ailleurs : refus ; main officielle en retard sur origin/main : refus comme `use X`), et l'assertion `/diverg/` pour OD12.
