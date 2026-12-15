@@ -2,8 +2,8 @@
 // facts of git come in as data (see lib/cli/pointer-move.mjs).
 
 import { VOCABULARY } from './vocabulary.mjs'
-import { absentRefusal, ambiguousRefusal, cleanTreeRefusal, closedThereWarning, divergedRefusal, DETACHED_HEAD, fastForwardAction, isClosed, isOnBranch, leavingGuard, switchAction, trackAction, UNKNOWN_BRANCH, unknownRefusal, worktreeRefusal } from './pointer.mjs'
-import { specStatus } from './common.mjs'
+import { absentRefusal, ambiguousRefusal, cleanTreeRefusal, closedThereWarning, divergedRefusal, DETACHED_HEAD, fastForwardAction, isClosed, isOnBranch, leavingGuard, officialRuleApplies, switchAction, trackAction, UNKNOWN_BRANCH, unknownRefusal, worktreeRefusal } from './pointer.mjs'
+import { FIXED_NAMES, specStatus } from './common.mjs'
 
 const ENTRY_TERMS = VOCABULARY.decisionEntry
 
@@ -23,6 +23,12 @@ export function moveEntry({ date, id, from, to, reason = '' }) {
   return lines.join('\n')
 }
 
+// Whether the rule of the official branch applies to `id`: not an EPIC without integration branch, judged on its
+// header in the current tree, else on the one of its official version (`official.header`, data only).
+export function moveRuleApplies({ branch, header = null, official = null }) {
+  return officialRuleApplies({ branch, header: header?.data ?? official?.header ?? null })
+}
+
 // Decides `atelier move <id> [target]` from the current `branch`. `header` is the spec of the work item in the
 // current tree ({ id, data }, null when absent); `official` is the official branch (see readOfficialBranch);
 // `defaultBranch`, `changedFiles` and `worktrees` ([{ path, branch }]) are facts of git; `destination` describes
@@ -38,6 +44,9 @@ export function decideMove({ id, branch, target = null, header = null, official,
   }
   if (!isOnBranch(branch)) {
     return { refusal: `${DETACHED_HEAD} : aucun chantier ne peut être déplacé. Reviens sur une branche, puis relance la commande.` }
+  }
+  if (!moveRuleApplies({ branch, header, official })) {
+    return { refusal: `${id} n’a pas de branche officielle (EPIC sans branche d’intégration) : il se rattache à la branche courante par /atelier:use.` }
   }
   if (header && isClosed(header)) {
     return { refusal: `${id} est clos (statut : ${specStatus({ data: header.data })}) : il ne peut plus changer de branche officielle.` }
@@ -59,7 +68,7 @@ export function decideMove({ id, branch, target = null, header = null, official,
     return { refusal: `${to} est la branche par défaut : elle ne peut pas devenir la branche officielle de ${id}. Passe sur une branche de travail, puis relance la commande.` }
   }
   if (to === official.branch) {
-    return { refusal: `${to} est déjà la branche officielle de ${id} : rien à déplacer.` }
+    return { refusal: `${to} est déjà la branche officielle de ${id} : rien à déplacer ; si le déplacement n’est pas encore commité, commite la spec et ${FIXED_NAMES.decisions}.` }
   }
   const switching = to !== branch
   if (switching) {

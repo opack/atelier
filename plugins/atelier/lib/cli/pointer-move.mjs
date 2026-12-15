@@ -9,7 +9,7 @@ import { workItemIdFromDirectoryName } from '../identifiers.mjs'
 import { parseWorktrees } from '../branches.mjs'
 import { actionsText } from '../pointer.mjs'
 import { appendEntry } from '../adr.mjs'
-import { decideMove, moveEntry, officialSource } from '../pointer-move.mjs'
+import { decideMove, moveEntry, moveRuleApplies, officialSource } from '../pointer-move.mjs'
 import { decisionsLogText } from './adr.mjs'
 import { findProjectRoot, gitOutput, isAncestor, isAncestorOfHead, requireConfig, today, uncommittedFiles } from './common.mjs'
 import { currentBranch } from './identifiers.mjs'
@@ -61,9 +61,10 @@ export function commandMove(args) {
   }
   const headers = readSpecHeaders(projectRoot, config)
   const header = headers.find((candidate) => candidate.id === id) ?? null
-  const official = readOfficialBranch(projectRoot, config, id, branch)
+  // An EPIC without integration branch in the current tree is refused as is: no official branch to read (as `use`).
+  const official = header && !moveRuleApplies({ branch, header }) ? null : readOfficialBranch(projectRoot, config, id, branch)
   const to = target ?? branch
-  const destination = official.kind === 'found' ? destinationOf(projectRoot, official, to, to === branch, remoteOfBranchFunction(projectRoot)) : null
+  const destination = official?.kind === 'found' ? destinationOf(projectRoot, official, to, to === branch, remoteOfBranchFunction(projectRoot)) : null
   const decision = decideMove({
     headers,
     entries,
