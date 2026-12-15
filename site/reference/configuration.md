@@ -266,7 +266,7 @@ Le registre `~/.claude/atelier/companions.json` (sous `CLAUDE_CONFIG_DIR` si ell
 
 ## Le dossier `.atelier/`
 
-Local, non versionné (ajouté au `.gitignore` par `/atelier:init` ; avec un compagnon, exclu dans le fichier d’exclusion de git de la copie de travail), protégé contre les outils d’édition de l’agent. Il contient :
+Local, non versionné (ajouté au `.gitignore` par `/atelier:init` ; avec un compagnon, exclu dans le fichier d’exclusion de git de la copie de travail), protégé contre les outils d’édition de l’agent. Exception : un compagnon rangé sous `.atelier/` (`.atelier/companion/` par exemple) n’est pas de l’état local : c’est un dépôt git à part, versionné et poussé, dont les documents suivent les règles du compagnon (règle 3 de la garde) ; supprimer `.atelier/` le supprimerait. Il contient :
 
 | Fichier | Rôle |
 |---|---|
