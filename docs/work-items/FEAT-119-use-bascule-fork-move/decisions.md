@@ -253,5 +253,16 @@ Une entrée écrite par l'IA sans accord de l'utilisateur, à tout niveau de sup
 - OD18 : cible présente seulement sur un remote que la règle ne désigne pas : refus comme AC-3. Écarté : documenter la limite ; ne rien faire (branche homonyme sans lien, divergence découverte plus tard).
 - OD19 : ancienne branche officielle = branche par défaut : l'avertissement « elle existe encore » reste, sans l'invitation à `/atelier:branches`. Écarté : taire l'avertissement (écart au §2) ; garder le texte (invite à juger la branche par défaut périmée).
 - OD20 (relevé d'une information du vérificateur) : `--reason` refusé s'il n'a pas de valeur, si sa valeur commence par `--` ou contient un saut de ligne. Écarté : ne rien faire (`--reason --json` prend `--json` pour raison ; une raison multiligne injecte une fausse entrée).
-  - Précision (Claude) : « sans valeur » veut dire `--reason` en fin de ligne de commande ; `--reason ''` reste accepté (raison vide, décision de la tranche et test figé). Écarté : refuser aussi la chaîne vide, qui demandait un amendement d'AC-20 et la modification d'un test figé.
+  - Précision : « sans valeur » veut dire `--reason` en fin de ligne de commande ; `--reason ''` reste accepté (raison vide, décision de la tranche et test figé). Écarté : refuser aussi la chaîne vide, qui demandait un amendement d'AC-20 et la modification d'un test figé.
 - Une seule réouverture des tests pour les six points.
+
+## 2026-12-15 : tranche 5, choix d'implémentation de `move`
+- `officialSource` : la branche officielle locale, ou sa ref distante si la locale est en retard ; faits de la cible : HEAD pour la branche courante, la pointe de `t` pour une cible donnée.
+- Ordre des refus : branche inconnue, X clos (OD15), introuvable, ambiguë, divergente, branche par défaut, déjà officielle ; puis, pour une cible donnée, arbre propre et worktree, remote non désigné (OD18), contenance, arbre propre pour l'avance rapide.
+- Entrée de `decisions.md` : `## <date> : branche officielle de <ID> : <ancienne> → <nouvelle>`, ligne `Raison` facultative, ligne `Conséquence` ; termes dans `VOCABULARY.decisionEntry`. Ordre d'écriture : spec, `decisions.md`, pointeur.
+- Avertissement « l'ancienne existe encore » seulement si elle existe, avec l'invitation à `/atelier:branches` sauf pour la branche par défaut (OD19).
+- OD16 : garde-fou de départ extrait de `decideUse` en `leavingGuard` (`lib/pointer.mjs`), partagé par `use` et `move`, appliqué à l'étape finale de `move` seulement (les actions git exigent déjà un arbre propre). Écarté : recopier la logique et ses messages.
+- OD17 : l'avertissement « clos dans sa version officielle » accompagne toute action rendue quand X est absent de l'arbre courant (création, bascule, avance rapide), comme `use`. Écarté : le limiter à la création et à l'avance rapide.
+- OD18 : refs des autres remotes cherchées seulement quand rien d'autre ne porte la cible ; refus avec le remède `git branch --track`, comme `use`.
+- Hors tranche, confirmés : branche officielle introuvable refusée sobrement (tranche 6, AC-25) ; compagnon (tranche 7).
+- Seconde vérification de surapprentissage (relance) : aucun point. Informations notées : `--reason` répété pris pour cible, `fail()` dans un `try`, cible ouverte ici mais close sur la branche officielle sans avertissement avant création (cas rare, refus bruyant ensuite), `move` d'un EPIC sans branche d'intégration non traité par la spec.
