@@ -222,6 +222,7 @@ Une entrée écrite par l'IA sans accord de l'utilisateur, à tout niveau de sup
 - AD10 : « clos dans l'arbre courant » n'est jamais introuvable ; coût du chantier livré ouvert ou absent, `move` proposé parfois impossible. Message du refus d'AC-10 depuis la branche par défaut : suite à noter au bilan.
 
 ## 2026-12-15 : ADR 0050 acceptée par Claude
+- Précision (RD13, revue 1 de la tranche 4) : acceptée sur l'accord explicite de l'utilisateur, donné dans la conversation du 2026-12-15 ; « Claude » est le nom git de la session cloud, que la CLI prend pour celui de l'utilisateur (défaut suivi par FIX-104).
 
 ## 2026-12-15 : tranche 4, fork dans `status` : `branch:` vide et forme JSON
 - `branch:` vide avec X actif par le pointeur : pas de fork (`fork: null`, ni ligne ni segment du bandeau), avec un test. Écarté : afficher un « fork sans branche déclarée », un texte de plus pour un cas transitoire que `use` comble (AC-11) ; ne rien faire, une sortie vide passerait les tests gelés.
