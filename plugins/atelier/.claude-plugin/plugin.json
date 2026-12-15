@@ -16,6 +16,12 @@
     "governance"
   ],
   "userConfig": {
+    "session_title_format": {
+      "type": "string",
+      "title": "Format du titre de session",
+      "description": "Modèle du titre des sessions du chantier actif : {id}, {title}, {type}, {epic}, {epic_id}, {lot}, {slice}, {slices}, {progress}, {step}, {branch} ; un groupe {?…} disparaît si l'un de ses placeholders est vide. « off » désactive le titre. Un argument de « atelier title » l'emporte pour un appel.",
+      "default": "{?[E{epic}{? L{lot}}] }{id} {progress} · {title}"
+    },
     "status_footer": {
       "type": "boolean",
       "title": "Statut en fin de réponse",

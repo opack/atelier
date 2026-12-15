@@ -107,6 +107,21 @@ function specGaps(projectRoot, config, workItem) {
   return checkSpecParts(readFileSync(join(workItem.directory, FIXED_NAMES.spec), 'utf8'), config, configFileLabel(projectRoot, config)).problems
 }
 
+// The active work item and the facts its next step comes from. `indexNeeded(workItem)` says whether the
+// index of all work items (every branch, the costly part) is built: the status needs it for any work item
+// with relations, the session title only for an EPIC (its children give the next step). The parameter only
+// sets the index built up front: the base of a child (`baseOfParent`, through the code-committed fact and the
+// review facts) may still build it for a work item that has a `rel_parent`, whatever the callback says.
+export function activeState(projectRoot, config, indexNeeded) {
+  const { branch, workItem, source, candidates } = activeWorkItem(projectRoot, config)
+  const index = workItem?.spec && indexNeeded(workItem) ? workItemIndex(projectRoot, config) : null
+  const review = reviewSummary(projectRoot, config, workItem, index)
+  const relations = index ? relationsSummary(projectRoot, config, workItem, index) : null
+  const codeCommitted = codeCommittedFact(projectRoot, config, workItem, review.reviewState, index)
+  const next = nextAction(workItem, review.reviewState, relations?.children, codeCommitted, candidates, branch)
+  return { branch, workItem, source, candidates, index, review, relations, codeCommitted, next }
+}
+
 // Reads the state of the project and of its active work item: { summary, workItem }. `summary` is the
 // JSON status; it is `{ installed: false }` without atelier here, and carries `companionProblem` when the
 // companion cannot be used. `options`: the options of the status command (`--json` adds what only it shows).
@@ -120,17 +135,12 @@ export function readStatus(options) {
   if (!config) {
     return { summary: { installed: false }, workItem: null }
   }
-  const { branch, workItem, source, candidates } = activeWorkItem(projectRoot, config)
+  const { branch, workItem, source, candidates, index, review, relations, codeCommitted, next } = activeState(projectRoot, config, needsIndex)
   const bypass = readBypass(projectRoot, branch)
-  const index = workItem?.spec && needsIndex(workItem) ? workItemIndex(projectRoot, config) : null
-  const review = reviewSummary(projectRoot, config, workItem, index)
-  const relations = relationsSummary(projectRoot, config, workItem, index)
   const base = workItem?.spec ? workItemBaseOf(projectRoot, config, workItem, index) : null
   if (base?.warning) {
     console.error(base.warning)
   }
-  const codeCommitted = codeCommittedFact(projectRoot, config, workItem, review.reviewState, index)
-  const next = nextAction(workItem, review.reviewState, relations?.children, codeCommitted, candidates, branch)
   const summary = {
     installed: true,
     mode: roots.mode,
