@@ -374,4 +374,10 @@ function assertRefused(directory, id, run, { pointer = null, spec = null } = {})
   assert.equal(specOf(directory, id), spec, 'spec intacte')
 }
 
-export { pointerOf, specPathOf, specOf, repositoryWithOrigin, branchWith, touchWorkItem, assertRefused }
+// ---------- `atelier move` (FEAT-119) ----------
+
+// The decisions.md of work item `id`, its path and its text (null when absent).
+const decisionsPathOf = (directory, id) => join(workItemDirectoryOf(directory, id), 'decisions.md')
+const decisionsOf = (directory, id) => (existsSync(decisionsPathOf(directory, id)) ? readFileSync(decisionsPathOf(directory, id), 'utf8') : null)
+
+export { pointerOf, specPathOf, specOf, repositoryWithOrigin, branchWith, touchWorkItem, assertRefused, decisionsPathOf, decisionsOf }
