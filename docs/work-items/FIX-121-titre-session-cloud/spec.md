@@ -13,6 +13,8 @@ signed_by: Opack
 signed_at: 2026-12-15
 spec_reviewed_at: 2026-12-15
 tests_reviewed_at: 2026-12-15
+tests_commit: 27c3a1f
+slice: 1
 ---
 
 # FIX-121 Titre de session appliqué en session cloud
