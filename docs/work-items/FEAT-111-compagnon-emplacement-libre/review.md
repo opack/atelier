@@ -391,7 +391,7 @@ Informations : remarques du relecteur sans rien à trancher, sans identifiant ; 
 ### À discuter
 | Point | Fichier | Traitement |
 |---|---|---|
-| RD33. La clause amendée d'AC-2 n'a pas de test, et le test d'AC-2 s'appelle encore « avec le message actuel » | `plugins/atelier/test/companion-tree-places.test.mjs:85` | en attente du choix de l'utilisateur |
+| RD33. La clause amendée d'AC-2 n'a pas de test, et le test d'AC-2 s'appelle encore « avec le message actuel » | `plugins/atelier/test/companion-tree-places.test.mjs:85` | test ajouté (c69c7a0, choix A de Didier) |
 
 - Informations :
   - RD30 sans changement de comportement : `pathspec` n'ajoute aucun caractère de motif, entrée de `check-ignore` identique, `emptiedPlace` même phrase.
