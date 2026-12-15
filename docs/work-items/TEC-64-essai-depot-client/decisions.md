@@ -119,3 +119,18 @@ Une décision qui s'impose aux chantiers suivants (portée projet) devient un AD
 - RD20 à RD23 corrigés (c72cd75) : limite du compagnon dite dans les skills plan et build, le planner et `site/cycle/conception.md` (lien vers la page du mode compagnon, qui décrit déjà la limite) ; lecture des entrées de tranche partagée (`sliceEntries`) ; règle `sliceIsDeclaredNoCode` et découpage du journal (`commitsOfLog`) déplacés dans `lib/slices.mjs`, sans test nouveau (les tests de la tranche sont figés et les couvrent de bout en bout) ; commentaires à jour, exclusion morte de `.atelier/**` retirée.
 - RD24 : écart d'AC-4 nommé dans l'entrée du journal, constat non refait. Choix de Didier.
 - RD25 : une déclaration « — sans livrable de code » mal placée est ignorée sans que `check-plan` le signale ; reportée en suite du bilan (cas rare et bruyant). Choix de Didier.
+
+## 2026-12-15 : journal de l'essai, version du plugin : commit 2d554d5 de la branche
+- Contexte : tranche 5, bug n° 444 d'Envo, session locale sous Windows à la racine d'Envo avec `claude --plugin-dir <copie locale de la branche>/plugins/atelier`, copie à 2d554d5 (tranches 1 à 4 revues, main fusionné avec FEAT-77, TEC-83 et FEAT-100, version déclarée 0.30.0).
+- Conséquence : les entrées suivantes de l'essai sont constatées avec cette version.
+
+## 2026-12-15 : essai, bug n° 444 mené jusqu'à `done` dans le compagnon, sans débrayage (AC-5)
+- Contexte : chantier `FIX-444` ouvert dans le compagnon, numéro imposé à celui du ticket (le compteur aurait donné `FIX-1`, voir l'entrée sur les types d'identifiants), supervision full, TDD ; spec signée, tests, build, revue, bilan, livré.
+- Constat : branche d'Envo `fix/FIX-444-echeances-mensuelles-mois-courts` ; commits d'Envo, dans l'ordre : `test(challenges): [FIX-444] add failing tests for monthly due dates clamped to short months`, `test(challenges): [FIX-444] check server due dates outside the utc time zone` (tests rouverts), `fix(challenges): [FIX-444] clamp monthly due dates to the end of shorter months`. Les seules mentions du chantier sont l'identifiant que porte la convention de branche et de commit déclarée pour Envo ; aucun commit, nom ou contenu de test, ni la PR ne cite atelier, le compagnon, un `AC-x` ou un point de relecture. Conformité confirmée par Didier.
+- Conséquence : AC-5 constaté ; aucune friction dans le cycle du chantier.
+
+## 2026-12-15 : essai, friction : `/atelier:branches` refuse de servir en compagnon
+- Contexte : après la livraison, nettoyage des branches locales d'Envo par `/atelier:branches`.
+- Constat : la commande se déclare indisponible en compagnon (choix de FEAT-100, ADR 0029 : aucune branche n'y est prouvée livrée) ; la branche du bug reste à supprimer à la main.
+- Écarté : la corriger dans TEC-64, parce qu'il faut définir la preuve de livraison d'une branche du client par les documents du compagnon (`reviewed_companion_commit`, bilan), donc revoir l'ADR 0029 : un chantier à part.
+- Conséquence : non bloquante ; devient une suite Fn du bilan.
