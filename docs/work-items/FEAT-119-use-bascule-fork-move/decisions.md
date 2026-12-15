@@ -266,3 +266,7 @@ Une entrée écrite par l'IA sans accord de l'utilisateur, à tout niveau de sup
 - OD18 : refs des autres remotes cherchées seulement quand rien d'autre ne porte la cible ; refus avec le remède `git branch --track`, comme `use`.
 - Hors tranche, confirmés : branche officielle introuvable refusée sobrement (tranche 6, AC-25) ; compagnon (tranche 7).
 - Seconde vérification de surapprentissage (relance) : aucun point. Informations notées : `--reason` répété pris pour cible, `fail()` dans un `try`, cible ouverte ici mais close sur la branche officielle sans avertissement avant création (cas rare, refus bruyant ensuite), `move` d'un EPIC sans branche d'intégration non traité par la spec.
+
+## 2026-12-15 (Claude) : RD14, partage entre `use` et `move` (revue 1, tranche 5)
+- Correction directe : `tipOf` exporté ; `ancestryFacts` (`lib/cli/pointer-official.mjs`) pour `holds`/`behind`, `forkFactsOf` gardé en enveloppe pour ne pas changer `behind` côté `use --here` (un `merge-base` de plus possible quand `holds` est vrai) ; `writeBranchAndPointer` (`lib/cli/pointer.mjs`) ; `decisionsLogText(id, title)` (`lib/cli/adr.mjs`) ; `appendEntry` (`lib/adr.mjs`) ; messages de refus partagés dans `lib/pointer.mjs`, paramétrés pour garder chaque texte identique. Écarté : unifier les textes presque identiques (sorties changées).
+- `move` lit `decisions.md` après l'écriture de la spec (dans `alsoWrite`) ; une erreur reste rapportée « écriture impossible ».
