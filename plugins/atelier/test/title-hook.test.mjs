@@ -5,10 +5,11 @@ import { join } from 'node:path'
 import { describe, it } from 'node:test'
 import { fileURLToPath } from 'node:url'
 import { atSliceTwo, atelierBin, git, makeRepository, pointTo, workItemDirectoryOf, writeWorkItem, commit, commitSpec } from './helpers.mjs'
-import { clientWithDecoys, companionRepository, configDirectory, writeRegistry } from './helpers-companion.mjs'
+import { atelierWithEnv, clientWithDecoys, companionRepository, configDirectory, writeRegistry } from './helpers-companion.mjs'
 
-// The `UserPromptSubmit` hook of the title (`atelier hook-title`), outside a Project session: it writes
-// the title of the active work item as long as nobody else named the session after atelier.
+// The `UserPromptSubmit` hook of the title (`atelier hook-title`): outside a Project session it writes the
+// title of the active work item as long as nobody else named the session after atelier; in a Project session
+// it gives the expected title as context; on an invalid format it warns once per episode of error.
 
 const OPTION = 'CLAUDE_PLUGIN_OPTION_SESSION_TITLE_FORMAT'
 const ENTRYPOINT = 'CLAUDE_CODE_ENTRYPOINT'
@@ -59,10 +60,8 @@ function assertSilent(run, label) {
 
 // The title `atelier title` prints in `directory` with the option `option`.
 function commandTitle(directory, option) {
-  const env = { ...process.env, CLAUDE_PROJECT_DIR: directory, CLAUDE_CONFIG_DIR: configDirectory(), [OPTION]: option }
-  if (option === undefined) delete env[OPTION]
-  const result = spawnSync(process.execPath, [atelierBin, 'title'], { cwd: directory, encoding: 'utf8', env })
-  assert.equal(result.status, 0, `${result.stdout}${result.stderr}`)
+  const result = atelierWithEnv(directory, { CLAUDE_CONFIG_DIR: configDirectory(), [OPTION]: option }, 'title')
+  assert.equal(result.status, 0, result.output)
   return result.stdout.trim()
 }
 
@@ -298,7 +297,7 @@ describe('title hook: Project session', () => {
 })
 
 describe('title hook: invalid format', () => {
-  it('prévient par un systemMessage qui nomme le problème, une seule fois par session [FEAT-107 AC-14]', () => {
+  it('prévient par un systemMessage qui nomme le problème, une fois par épisode d’erreur [FEAT-107 AC-14]', () => {
     const { directory } = atSliceTwo()
     const option = '{id} {etape}'
     assert.match(warning(hookTitle(directory, promptInput(directory, 's1'), { option }), 'premier prompt'), /etape/)
@@ -306,7 +305,7 @@ describe('title hook: invalid format', () => {
     assert.match(warning(hookTitle(directory, promptInput(directory, 's2'), { option }), 'autre session'), /etape/)
   })
 
-  it('prévient aussi une session de Projet, une seule fois [FEAT-107 AC-14]', () => {
+  it('prévient aussi une session de Projet, une fois par épisode d’erreur [FEAT-107 AC-14]', () => {
     const { directory } = atSliceTwo()
     const options = { option: '{?[E{epic}] {id}', entrypoint: 'remote_projects' }
     assert.match(warning(hookTitle(directory, promptInput(directory, 's1'), options), 'premier prompt'), /\b1\b/)

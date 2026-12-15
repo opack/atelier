@@ -1,6 +1,6 @@
 import assert from 'node:assert/strict'
 import { describe, it } from 'node:test'
-import { renderTitle, stepWord } from '../lib/title.mjs'
+import { isOff, renderTitle, stepWord } from '../lib/title.mjs'
 import { REMEMBERED_SESSIONS, rememberTitle, shouldWriteTitle, titleHookAnswer } from '../lib/title.mjs'
 
 // The summary the title is rendered from: a child of EPIC-55, lot 6, in slice 2 of 4.
@@ -334,7 +334,7 @@ describe('session title: hook answer', () => {
     assert.deepEqual(decide({ entrypoint: PROJECT, current: '', entry: first.entry }), { output: null, entry: null })
   })
 
-  it('format invalide : systemMessage qui nomme le problème, une seule fois par session, sans titre [FEAT-107 AC-14]', () => {
+  it('format invalide : systemMessage qui nomme le problème, une fois par épisode d’erreur, sans titre [FEAT-107 AC-14]', () => {
     const problem = 'Placeholder inconnu « {etape} » à la position 6.'
     for (const entrypoint of [undefined, PROJECT]) {
       const first = decide({ entrypoint, expected: null, problem })
@@ -380,5 +380,12 @@ describe('session title: hook answer', () => {
         assert.equal(decide({ entrypoint, current, entry: after }).output?.hookSpecificOutput, undefined, `${entrypoint}, ${current} : titre réécrit`)
       }
     }
+  })
+})
+
+describe('title format turned off', () => {
+  it('off, quelle que soit la casse et les espaces, ou un format vide ou blanc, coupe le titre ; un autre format non [FEAT-107 AC-7]', () => {
+    for (const format of ['off', 'OFF ', ' Off', '', '  ']) assert.equal(isOff(format), true, JSON.stringify(format))
+    for (const format of ['{id}', 'offline', 'of f']) assert.equal(isOff(format), false, JSON.stringify(format))
   })
 })
