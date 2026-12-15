@@ -1,53 +1,13 @@
 import assert from 'node:assert/strict'
-import { existsSync, readFileSync, rmSync, writeFileSync } from 'node:fs'
+import { readFileSync, rmSync, writeFileSync } from 'node:fs'
 import { join } from 'node:path'
 import { describe, it } from 'node:test'
-import { atelierRun, commit, git, makeRepository, workItemDirectoryOf, writeWorkItem } from './helpers.mjs'
+import { assertRefused, atelierRun, branchWith, commit, git, makeRepository, pointerOf, repositoryWithOrigin, specPathOf, touchWorkItem, workItemDirectoryOf } from './helpers.mjs'
 
 // `atelier use` when the current branch is the official one but behind its remote ref (FEAT-119, AC-32):
 // a refusal exits non-zero and writes nothing.
 
 const use = (directory, ...args) => atelierRun(directory, 'use', ...args)
-
-const pointerOf = (directory) => {
-  const path = join(directory, '.atelier', 'pointer.json')
-  return existsSync(path) ? readFileSync(path, 'utf8') : null
-}
-const specPathOf = (directory, id) => join(workItemDirectoryOf(directory, id), 'spec.md')
-
-// A repository on `main` whose remote `origin` is itself, `origin/main` known.
-function repositoryWithOrigin() {
-  const directory = makeRepository('main')
-  git(directory, 'remote', 'add', 'origin', directory)
-  git(directory, 'update-ref', 'refs/remotes/origin/main', 'main')
-  return directory
-}
-
-// Creates `branch` from `from` with the `specs` committed on it (declaring `branch` unless they set it),
-// and leaves it checked out.
-function branchWith(directory, branch, specs, from = 'main') {
-  git(directory, 'switch', '-q', '-c', branch, from)
-  specs.forEach((spec) => writeWorkItem(directory, spec))
-  git(directory, 'add', '-A')
-  commit(directory, `docs(work-items): specs on ${branch}`)
-}
-
-// Commits a change of the folder of work item `id` (a note file) on the current branch.
-function touchWorkItem(directory, id, text = 'note\n') {
-  writeFileSync(join(workItemDirectoryOf(directory, id), 'notes.md'), text)
-  git(directory, 'add', '-A')
-  commit(directory, `docs(work-items): [${id}] notes`)
-}
-
-// A `use` expected to be refused: non-zero exit, no actions given, pointer and spec unchanged.
-function assertRefused(directory, id, run, { pointer = null, spec = null } = {}) {
-  assert.notEqual(run.status, 0, run.output)
-  assert.doesNotMatch(run.stdout, /actions/)
-  assert.doesNotMatch(run.output, /TypeError|Cannot read|undefined/)
-  assert.equal(pointerOf(directory), pointer, 'pointeur intact')
-  const path = specPathOf(directory, id)
-  assert.equal(existsSync(path) ? readFileSync(path, 'utf8') : null, spec, 'spec intacte')
-}
 
 describe('atelier use: the current branch behind its remote', () => {
   it('X absent de l’arbre courant mais déclaré sur origin/<branche courante> : refus propre, rien n’est écrit [FEAT-119 AC-32]', () => {

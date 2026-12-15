@@ -3,19 +3,12 @@ import { existsSync, mkdirSync, readFileSync, writeFileSync } from 'node:fs'
 import { rmSync } from 'node:fs'
 import { join } from 'node:path'
 import { describe, it } from 'node:test'
-import {
-  atelier, atelierRun, git, commit, makeRepository, writeWorkItem, workItemDirectoryOf, pointTo, specData,
-} from './helpers.mjs'
+import { atelier, atelierRun, commit, git, makeRepository, pointerOf, pointTo, specData, specOf, workItemDirectoryOf, writeWorkItem } from './helpers.mjs'
 import { atelierWithEnv, clientRepository, companionRepository, configDirectory, writeRegistry } from './helpers-companion.mjs'
 
 // `atelier use <id>`: { status, output } (stdout and stderr).
 const use = (directory, id) => atelierRun(directory, 'use', id)
 
-const pointerOf = (directory) => {
-  const path = join(directory, '.atelier', 'pointer.json')
-  return existsSync(path) ? readFileSync(path, 'utf8') : null
-}
-const specOf = (directory, id) => readFileSync(join(workItemDirectoryOf(directory, id), 'spec.md'), 'utf8')
 const activeOf = (directory) => JSON.parse(atelier(directory, 'status', '--json')).workItem?.id ?? null
 
 // A repository on `branch`: the `main` specs committed on main (no `branch:`), then the `own`

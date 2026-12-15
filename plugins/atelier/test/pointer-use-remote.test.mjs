@@ -1,46 +1,11 @@
 import assert from 'node:assert/strict'
-import { existsSync, readFileSync, writeFileSync } from 'node:fs'
-import { join } from 'node:path'
 import { describe, it } from 'node:test'
-import { atelierRun, commit, git, makeRepository, workItemDirectoryOf, writeWorkItem } from './helpers.mjs'
+import { assertRefused, atelierRun, branchWith, git, makeRepository, pointerOf, repositoryWithOrigin } from './helpers.mjs'
 
 // `atelier use` when the official branch is only on a remote ref, or only on refs the remote rule sets aside
 // (FEAT-119): a refusal exits non-zero and writes nothing.
 
 const use = (directory, ...args) => atelierRun(directory, 'use', ...args)
-
-const pointerOf = (directory) => {
-  const path = join(directory, '.atelier', 'pointer.json')
-  return existsSync(path) ? readFileSync(path, 'utf8') : null
-}
-const specPathOf = (directory, id) => join(workItemDirectoryOf(directory, id), 'spec.md')
-
-// A repository on `main` whose remote `origin` is itself, `origin/main` known.
-function repositoryWithOrigin() {
-  const directory = makeRepository('main')
-  git(directory, 'remote', 'add', 'origin', directory)
-  git(directory, 'update-ref', 'refs/remotes/origin/main', 'main')
-  return directory
-}
-
-// Creates `branch` from `from` with the `specs` committed on it (declaring `branch` unless they set it),
-// and leaves it checked out.
-function branchWith(directory, branch, specs, from = 'main') {
-  git(directory, 'switch', '-q', '-c', branch, from)
-  specs.forEach((spec) => writeWorkItem(directory, spec))
-  git(directory, 'add', '-A')
-  commit(directory, `docs(work-items): specs on ${branch}`)
-}
-
-// A `use` expected to be refused: non-zero exit, no actions given, pointer and spec unchanged.
-function assertRefused(directory, id, run, { pointer = null, spec = null } = {}) {
-  assert.notEqual(run.status, 0, run.output)
-  assert.doesNotMatch(run.stdout, /actions/)
-  assert.doesNotMatch(run.output, /TypeError|Cannot read|undefined/)
-  assert.equal(pointerOf(directory), pointer, 'pointeur intact')
-  const path = specPathOf(directory, id)
-  assert.equal(existsSync(path) ? readFileSync(path, 'utf8') : null, spec, 'spec intacte')
-}
 
 // A `use --json` expected to give actions: exit 0, nothing written; → the parsed output.
 function actionsOf(directory, id) {

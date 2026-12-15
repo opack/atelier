@@ -1,8 +1,8 @@
 import assert from 'node:assert/strict'
-import { existsSync, mkdirSync, readFileSync, writeFileSync } from 'node:fs'
+import { mkdirSync, readFileSync, writeFileSync } from 'node:fs'
 import { join } from 'node:path'
 import { describe, it } from 'node:test'
-import { atelierRun, commit, git, makeRepository, pointTo, specData, workItemDirectoryOf, writeWorkItem } from './helpers.mjs'
+import { atelierRun, branchWith, commit, git, makeRepository, pointerOf, pointTo, specData, specOf, specPathOf, writeWorkItem } from './helpers.mjs'
 
 // `atelier use` switching to the official branch of a work item (FEAT-119, slice 1): the CLI computes
 // the git actions, writes nothing and exits 0; with `--json` it gives `{ id, actions }`, `actions` being
@@ -10,27 +10,11 @@ import { atelierRun, commit, git, makeRepository, pointTo, specData, workItemDir
 
 const use = (directory, ...args) => atelierRun(directory, 'use', ...args)
 
-const pointerOf = (directory) => {
-  const path = join(directory, '.atelier', 'pointer.json')
-  return existsSync(path) ? readFileSync(path, 'utf8') : null
-}
-const specPathOf = (directory, id) => join(workItemDirectoryOf(directory, id), 'spec.md')
-const specOf = (directory, id) => (existsSync(specPathOf(directory, id)) ? readFileSync(specPathOf(directory, id), 'utf8') : null)
-
 // `atelier use <id> --json` expected to succeed: its standard output, parsed.
 function useJson(directory, id, ...args) {
   const run = use(directory, id, '--json', ...args)
   assert.equal(run.status, 0, run.output)
   return JSON.parse(run.stdout)
-}
-
-// Creates `branch` from `from` with the `specs` committed on it (declaring `branch` unless they set it),
-// and leaves it checked out.
-function branchWith(directory, branch, specs, from = 'main') {
-  git(directory, 'switch', '-q', '-c', branch, from)
-  specs.forEach((spec) => writeWorkItem(directory, spec))
-  git(directory, 'add', '-A')
-  commit(directory, `docs(work-items): specs on ${branch}`)
 }
 
 // Checks the result `run` of a `use` that only gives actions: exit 0, nothing written.

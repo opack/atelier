@@ -1,7 +1,7 @@
 import assert from 'node:assert/strict'
 import { readFileSync, writeFileSync } from 'node:fs'
 import { describe, it } from 'node:test'
-import { assertRefused, atelierRun, branchWith, commit, git, makeRepository, pointerOf, repositoryWithOrigin, specOf, specPathOf, touchWorkItem } from './helpers.mjs'
+import { assertRefused, atelierRun, branchWith, commit, git, makeRepository, pointerOf, repositoryWithOrigin, specOf, specPathOf, touchWorkItem, writeWorkItem } from './helpers.mjs'
 
 // Refusals of `atelier use <ID> --here` (FEAT-119, slice 3): nothing is written.
 
@@ -59,6 +59,86 @@ describe('atelier use --here: refusals', () => {
     assert.equal(accepted.status, 0, accepted.output)
     assert.equal(JSON.parse(accepted.stdout).actions, undefined)
     assert.deepEqual(JSON.parse(pointerOf(directory)), { main: 'FEAT-1' })
+  })
+
+  it('branche par défaut qui est la branche officielle de X : pas de refus, use X --here équivaut à use X [FEAT-119 AC-16, AC-18]', () => {
+    // X declared on main, main being the default branch: by itself, then by the rule of the remote (origin/HEAD).
+    const onMain = (directory) => {
+      writeWorkItem(directory, { id: 'FEAT-1', relations: { branch: 'main' } })
+      git(directory, 'add', '-A')
+      commit(directory, 'docs(work-items): [FEAT-1] spec on main')
+      return directory
+    }
+    const withOrigin = () => {
+      const directory = onMain(repositoryWithOrigin())
+      git(directory, 'update-ref', 'refs/remotes/origin/main', 'main')
+      git(directory, 'symbolic-ref', 'refs/remotes/origin/HEAD', 'refs/remotes/origin/main')
+      return directory
+    }
+    for (const repository of [() => onMain(makeRepository('main')), withOrigin]) {
+      const here = repository()
+      const plain = repository()
+      const before = specOf(here, 'FEAT-1')
+
+      const withHere = use(here, 'FEAT-1', '--here', '--json')
+      const without = use(plain, 'FEAT-1', '--json')
+      assert.equal(withHere.status, 0, withHere.output)
+      assert.equal(without.status, 0, without.output)
+      const relative = (run, directory) => {
+        const result = JSON.parse(run.stdout)
+        assert.equal(result.spec.path, specPathOf(directory, 'FEAT-1'))
+        return { ...result, spec: { ...result.spec, path: null } }
+      }
+      assert.deepEqual(relative(withHere, here), relative(without, plain))
+      assert.equal(JSON.parse(withHere.stdout).actions, undefined, 'aucune action git')
+      assert.deepEqual(JSON.parse(pointerOf(here)), { main: 'FEAT-1' })
+      assert.equal(specOf(here, 'FEAT-1'), before, 'spec intacte')
+      assert.equal(withHere.stderr, without.stderr)
+    }
+  })
+
+  it('branche par défaut où branch: dit main mais branche officielle ailleurs : refus, jamais d’avance rapide de la branche par défaut [FEAT-119 AC-18]', () => {
+    const directory = makeRepository('main')
+    writeWorkItem(directory, { id: 'FEAT-1', relations: { branch: 'main' } })
+    git(directory, 'add', '-A')
+    commit(directory, 'docs(work-items): [FEAT-1] spec on main')
+    branchWith(directory, 'feat/y', [{ id: 'FEAT-1' }])
+    git(directory, 'switch', '-q', 'main')
+    const head = git(directory, 'rev-parse', 'HEAD').trim()
+    const spec = specOf(directory, 'FEAT-1')
+
+    // Witness: the official branch of X is feat/y.
+    const plain = use(directory, 'FEAT-1', '--json')
+    assert.equal(plain.status, 0, plain.output)
+    assert.deepEqual(JSON.parse(plain.stdout).actions, [['switch', 'feat/y']])
+
+    const run = use(directory, 'FEAT-1', '--here', '--json')
+    assertRefused(directory, 'FEAT-1', run, { spec })
+    assert.match(run.output, /\bmain\b/)
+    assert.doesNotMatch(run.stdout, /--ff-only/)
+    assert.equal(git(directory, 'rev-parse', 'HEAD').trim(), head)
+  })
+
+  it('branche par défaut qui est la branche officielle de X mais en retard sur origin/main : refus comme use X, sans avance rapide [FEAT-119 AC-16, AC-18]', () => {
+    const directory = repositoryWithOrigin()
+    writeWorkItem(directory, { id: 'FEAT-1', relations: { branch: 'main' } })
+    git(directory, 'add', '-A')
+    commit(directory, 'docs(work-items): [FEAT-1] spec on main')
+    touchWorkItem(directory, 'FEAT-1')
+    git(directory, 'update-ref', 'refs/remotes/origin/main', 'HEAD')
+    git(directory, 'symbolic-ref', 'refs/remotes/origin/HEAD', 'refs/remotes/origin/main')
+    git(directory, 'reset', '-q', '--hard', 'HEAD~1')
+    const head = git(directory, 'rev-parse', 'HEAD').trim()
+    const spec = specOf(directory, 'FEAT-1')
+
+    const withHere = use(directory, 'FEAT-1', '--here', '--json')
+    const without = use(directory, 'FEAT-1', '--json')
+    assertRefused(directory, 'FEAT-1', withHere, { spec })
+    assert.doesNotMatch(withHere.stdout, /--ff-only/)
+    assert.match(withHere.output, /fusionne origin\/main dans main/i)
+    assert.equal(withHere.status, without.status)
+    assert.equal(withHere.stderr, without.stderr)
+    assert.equal(git(directory, 'rev-parse', 'HEAD').trim(), head)
   })
 
   it('X clos dans l’arbre courant : refus [FEAT-119 AC-18]', () => {
