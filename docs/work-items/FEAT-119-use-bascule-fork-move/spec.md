@@ -10,12 +10,12 @@ created_at: 2026-12-13
 signed_by: Opack
 signed_at: 2026-12-13
 slice_tdd: yes
-tests_commit: a92e80a
+tests_commit: 
 slice: 5
 slice_base: fe1bdf60aae9916936ba166148308f87b3bf33bc
 adrs_reviewed: 0050
-tests_reviewed_at: 2026-12-15
-overfit_checked_at: 2026-12-15
+tests_reviewed_at: 
+overfit_checked_at: 
 ---
 
 # FEAT-119 /atelier:use bascule sur la branche du chantier, use --here pour un fork, /atelier:move pour changer sa branche officielle
@@ -189,3 +189,4 @@ Dépôts jetables (helpers de `test/`, `helpers-companion.mjs` pour le compagnon
 - 2026-12-15 : tests regelés : a92e80a
 - 2026-12-15 : §2, AC-20 et AC-22, règles de `move` : `move` est un rattachement et garde les garde-fous de `use` (OD16) ; pas d'orientation vers `/atelier:branches` quand l'ancienne branche officielle est la branche par défaut (OD19) ; `--reason` refusé sans valeur, si sa valeur commence par `--` ou contient un saut de ligne, `--reason ''` restant accepté (OD20) ; cible présente seulement sur un remote que la règle ne désigne pas refusée comme en AC-3 (OD18) ; vérification de surapprentissage, tranche 5, décision de l'utilisateur, couverte par les tests regelés en a92e80a.
 - 2026-12-15 : AC-23, `move` refuse un EPIC sans branche d'intégration (il n'a pas de branche officielle, ADR 0050) et renvoie à `/atelier:use` ; RB2 (revue 1, tranche 5), décision de l'utilisateur.
+- 2026-12-15 : tests rouverts (gel quitté : a92e80a) : RB2 et RD15 (revue 1, tranche 5) : move refuse un EPIC sans branche d'intégration (AC-23 amendé) ; le refus « déjà la branche officielle » invite à commiter la spec et decisions.md ; décision de l'utilisateur
