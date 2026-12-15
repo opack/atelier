@@ -135,3 +135,9 @@ Une décision qui s'impose aux chantiers suivants (portée projet) devient un AD
 - AD3 : le Contexte dit pourquoi la règle tient au-delà de l'ADR 0011. AD4 : la Décision ne nomme plus FEAT-63, cité dans le Contexte.
 
 ## 2026-12-15 : ADR 0031 acceptée par Claude
+
+## 2026-12-15 : relecture de l'ADR 0032 avant acceptation (Didier)
+- AD5 : exception pour un réglage de l'utilisateur que la CLI lit à chaque appel (variable d'environnement de ses réglages ; la langue de l'utilisateur, `ATELIER_LANG`, cadre d'EPIC-14) ; un réglage de l'utilisateur peut avoir pour défaut un réglage distinct du projet (ADR 0009) ; alternative « tout en variable d'environnement » écartée. Écarté : la langue en option du plugin (à passer en argument à chaque appel, contraire au cadre signé d'EPIC-14).
+- AD6 : décision et conséquence reformulées sur ce qu'atelier contrôle (jamais lu dans `.claude/atelier.json`), sans affirmer ce que Claude Code permet au niveau d'un projet.
+- AD7 : test de classement (ce que le dépôt reçoit ou ce qu'un contrôle accepte : projet ; le reste : utilisateur).
+- AD8 : `.claude/atelier.json` de la racine d'atelier (ADR 0016) ; l'état d'atelier (ADR 0020, `.atelier/`) n'est pas un réglage.
