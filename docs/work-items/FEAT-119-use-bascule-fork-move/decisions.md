@@ -226,3 +226,14 @@ Une entrée écrite par l'IA sans accord de l'utilisateur, à tout niveau de sup
 ## 2026-12-15 : tranche 4, fork dans `status` : `branch:` vide et forme JSON
 - `branch:` vide avec X actif par le pointeur : pas de fork (`fork: null`, ni ligne ni segment du bandeau), avec un test. Écarté : afficher un « fork sans branche déclarée », un texte de plus pour un cas transitoire que `use` comble (AC-11) ; ne rien faire, une sortie vide passerait les tests gelés.
 - Forme dans `status --json` : `workItem.fork` vaut `{ branch }` ou `null`, clé toujours présente avec un chantier actif. Écarté : `forkBranch: string | null`, moins extensible ; ne rien faire, le contrat serait figé sans trace.
+
+## 2026-12-15 : OD13, un chantier clos n'est jamais affiché comme un fork
+- Contexte : vérification de surapprentissage de la tranche 4 ; `resolveActiveWorkItem` rend encore un chantier clos désigné par le pointeur, et `forkOf` ne regardait pas le statut.
+- Retenu : `forkOf` rend `null` pour un chantier clos (`isClosed`, même règle que la résolution), deux tests ajoutés par réouverture (clos `done` / `abandoned` : pas de fork ; `draft` : fork dit, TR4 du relecteur de tests).
+- Écarté : ne rien faire, un avertissement « fork » trompeur sur un chantier livré.
+
+## 2026-12-15 (Claude) : tranche 4, choix d'implémentation et OD14
+- `forkOf` (pure, `lib/pointer.mjs`) ne lit que l'en-tête de la spec de l'arbre courant : aucune commande git de plus (ADR 0041, ADR 0050).
+- Le fork n'est dit que par `status` (texte, `--json`, `--band`), pas dans le résumé du début de session ; texte et segment ne disent jamais « officiel ».
+- Libellés « Fork : … » et « fork de … » écrits avec les autres textes d'affichage de `lib/cli/next-step.mjs` et `lib/band.mjs`, hors `VOCABULARY` : ce ne sont pas des termes de documents de chantier.
+- OD14 : commentaire de `forkOf` complété du cas clos (correction directe).
