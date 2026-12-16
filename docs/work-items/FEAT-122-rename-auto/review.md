@@ -46,3 +46,26 @@ Informations : remarques du relecteur sans rien à trancher, sans identifiant ; 
   - RD1 vérifié : l'import a disparu, aucune assertion touchée ; réouverture, relecture, regel (2594dc8) et vérification du surapprentissage refaite, conformes aux ADR 0006 et 0012.
   - Forme : l'amendement de réouverture de la spec écrit « retirer l import » sans apostrophe, sans effet.
 - Bilan de la revue : aucun point ; la tranche 1 peut être validée.
+
+## Revue 1 : tranche 2 : 2026-12-16
+- Commit revu : 1e53b715eb0b17d33dc06ad76303043dcc91765d
+- Base : slice_base 64b86886571c87ba2e6e3ec35e7f50dfb29a5165
+
+### Bloquant
+| Point | Fichier | Traitement |
+|---|---|---|
+| Aucun | | |
+
+### À discuter
+| Point | Fichier | Traitement |
+|---|---|---|
+| RD2. L'entrée de l'essai d'AC-8 ne nomme pas le geste ni l'accord | `docs/work-items/FEAT-122-rename-auto/decisions.md:32-37`, `site/reference/limites.md:124` | corrigé (581ed51) : renommage fait dans l'app, nommé dans l'entrée et sur le site ; texte validé par Opack |
+| RD3. La page de configuration ne donne pas la version éprouvée | `site/reference/configuration.md:340` | écarté (Opack) : AC-7 porte sur les deux pages ensemble, et le site range les versions dans les limites, jamais dans la configuration |
+| RD4. Phrase de version redondante dans les limites | `site/reference/limites.md:124` | corrigé (581ed51) |
+
+- Informations :
+  - La ligne 117 de `limites.md` (sous-point cloud) n'est pas touchée : l'exception `/rename auto` est donnée au point général (ligne 114).
+  - Le transcript confirme Claude Code 2.1.351 et un titre local exactement `auto`.
+  - La limite de l'essai (hook lancé à la main, titre local resté `auto`) relève d'une suite du bilan.
+  - `npm run build` du site n'a pas pu tourner dans le conteneur ; aucune ancre ni aucun lien modifié.
+- Bilan de la revue : aucun bloquant ; RD2 (décision) corrigé, RD3 écarté, RD4 corrigé.
