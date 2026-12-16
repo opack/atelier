@@ -343,7 +343,7 @@ Un hook s’exécute avant chaque prompt (`UserPromptSubmit`) et demande à Clau
 
 atelier garde, dans `.atelier/session-titles.json`, le dernier titre écrit pour chacune des 50 sessions les plus récentes.
 
-Dans un fil de Projet de claude.ai, le renommage passe autrement : voir les [limites](./limites#le-titre-de-session).
+Dans un fil de Projet de claude.ai ou une session cloud, le renommage passe autrement : voir les [limites](./limites#le-titre-de-session).
 
 ## Dépôt compagnon
 

@@ -20,7 +20,7 @@ const EXPECTED = 'FEAT-20 2/3 · Essai FEAT-20'
 // Runs `atelier hook-title` in `directory` with `input` on its standard input (an object, or raw text).
 // The option and the entry point are absent unless given (never those of the machine running the tests).
 function hookTitle(directory, input, { option, entrypoint, configDir = configDirectory() } = {}) {
-  const env = { ...process.env, CLAUDE_PROJECT_DIR: directory, CLAUDE_CONFIG_DIR: configDir, [OPTION]: option, [ENTRYPOINT]: entrypoint }
+  const env = { ...process.env, CLAUDE_PROJECT_DIR: directory, CLAUDE_CONFIG_DIR: configDir, [OPTION]: option, [ENTRYPOINT]: entrypoint, CLAUDE_CODE_REMOTE: undefined }
   for (const [key, value] of Object.entries(env)) if (value === undefined) delete env[key]
   const stdin = typeof input === 'string' ? input : JSON.stringify(input)
   const result = spawnSync(process.execPath, [atelierBin, 'hook-title'], { cwd: directory, encoding: 'utf8', env, input: stdin })
