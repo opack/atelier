@@ -100,6 +100,7 @@ export const VOCABULARY = deepFreeze({
     tdd: 'TDD',
     yes: 'oui',
     no: 'non',
+    noCode: 'sans livrable de code',
   },
   review: {
     // First word of the title of a review section in review.md (`## Revue N : <scope> : <date>`).
