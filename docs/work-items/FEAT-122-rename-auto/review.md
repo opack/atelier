@@ -69,3 +69,24 @@ Informations : remarques du relecteur sans rien à trancher, sans identifiant ; 
   - La limite de l'essai (hook lancé à la main, titre local resté `auto`) relève d'une suite du bilan.
   - `npm run build` du site n'a pas pu tourner dans le conteneur ; aucune ancre ni aucun lien modifié.
 - Bilan de la revue : aucun bloquant ; RD2 (décision) corrigé, RD3 écarté, RD4 corrigé.
+
+## Revue 2 : tranche 2 : 2026-12-16
+- Commit revu : 0b8d5ca67d9377bef3a5da5c201da5698f9849af
+- Base : slice_base 64b86886571c87ba2e6e3ec35e7f50dfb29a5165
+- Corrections depuis la revue 1 : 581ed51 (RD2, RD4), 2987909 (entrée de l'essai d'AC-8, RD2)
+
+### Bloquant
+| Point | Fichier | Traitement |
+|---|---|---|
+| Aucun | | |
+
+### À discuter
+| Point | Fichier | Traitement |
+|---|---|---|
+| Aucun | | |
+
+- Informations :
+  - RD2 et RD4 vérifiés : le site nomme le renommage fait dans l'app (Claude Code 2.1.351), `/rename auto` passe par le même titre local, les deux réserves sont fusionnées ; AC-7 reste tenu.
+  - Forme : le titre de l'entrée de l'essai et sa ligne « Limite » parlent encore de `/rename auto` ; la ligne « Geste » lève l'ambiguïté.
+  - L'écart au texte strict d'AC-8 (essai fait depuis l'app) a été tranché à RD2.
+- Bilan de la revue : aucun point ; la tranche 2 peut être validée.
