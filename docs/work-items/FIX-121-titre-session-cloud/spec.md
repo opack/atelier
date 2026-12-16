@@ -2,7 +2,7 @@
 id: FIX-121
 type: FIX
 title: Titre de session appliqué en session cloud
-status: signed
+status: done
 tdd: yes
 supervision: light
 branch: claude/kind-clarke-mukbzb
@@ -17,6 +17,7 @@ tests_commit: 27c3a1f
 slice: 1
 overfit_checked_at: 2026-12-15
 reviewed_commit: dcb7b03522daffa5c73f89236e90601fbacfa894
+done_at: 2026-12-16
 ---
 
 # FIX-121 Titre de session appliqué en session cloud
