@@ -275,3 +275,25 @@ Informations : remarques du relecteur sans rien à trancher, sans identifiant ; 
   - Une version close portée par la seule ref distante de la branche courante ne donne pas d'avertissement (AC-25 : « autre branche ») ; l'écart apparaît au push.
   - Le commentaire de retour d'`officialBranch` ne liste pas `closedHolders` (décrit juste en dessous).
 - Bilan de la revue : RD17, RD18, RD19 confirmés réglés ; aucun point nouveau.
+
+## Revue 1 : tranche 7 : 2026-12-16
+- Commit revu : e2a8a19
+- Base : 1a05aa7 (slice_base)
+
+### Bloquant
+| Point | Fichier | Traitement |
+|---|---|---|
+| RB3. En compagnon, `use` et `use --here` agissent alors que `b` et `r/b` ont divergé, contre l'ADR 0050 | plugins/atelier/lib/cli/pointer-use.mjs | test ajouté (58dd917) ; corrigé (7f17474) ; spec amendée (48264e8) : AC-26, §2 ; décision de l'utilisateur |
+
+### À discuter
+| Point | Fichier | Traitement |
+|---|---|---|
+| RD20. En compagnon, un identifiant inconnu est refusé avec le conseil « git fetch… dans les branches connues » | plugins/atelier/lib/pointer.mjs | test ajouté (58dd917) ; corrigé (7f17474) |
+| RD21. En compagnon, `move` parle d'« en-tête périmé » et oriente vers `/atelier:branches`, indisponible en compagnon | plugins/atelier/lib/pointer-move.mjs | test ajouté (58dd917) ; corrigé (7f17474) ; spec amendée (48264e8) : AC-28, §2 ; décision de l'utilisateur |
+
+- Informations :
+  - `lib/pointer.mjs` fait 398 lignes : le prochain ajout devra le scinder (par exemple `pointer-use.mjs` pour `decideUse`).
+  - Commentaires de `decideUse` et `companionOfficialBranch` incomplets sur la forme du compagnon (`companion`, `declared`, `localBehind`).
+  - En compagnon, `move` relance 2 à 3 appels git en double (`remoteOfBranchFunction`, `remotesOf`), coût négligeable.
+  - Imports inutiles de `test/pointer-companion.test.mjs` : retirés à la réouverture (D1).
+- Bilan de la revue : un bloquant (RB3) corrigé sur décision de l'utilisateur, avec amendement ; une correction directe (RD20) ; une décision (RD21) corrigée sur décision de l'utilisateur. Tests ajoutés en route : TR29 à TR33.
