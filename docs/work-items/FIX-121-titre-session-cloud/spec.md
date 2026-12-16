@@ -16,6 +16,7 @@ tests_reviewed_at: 2026-12-15
 tests_commit: 27c3a1f
 slice: 1
 overfit_checked_at: 2026-12-15
+reviewed_commit: dcb7b03522daffa5c73f89236e90601fbacfa894
 ---
 
 # FIX-121 Titre de session appliqué en session cloud
