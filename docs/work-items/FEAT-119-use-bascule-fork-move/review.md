@@ -297,3 +297,23 @@ Informations : remarques du relecteur sans rien à trancher, sans identifiant ; 
   - En compagnon, `move` relance 2 à 3 appels git en double (`remoteOfBranchFunction`, `remotesOf`), coût négligeable.
   - Imports inutiles de `test/pointer-companion.test.mjs` : retirés à la réouverture (D1).
 - Bilan de la revue : un bloquant (RB3) corrigé sur décision de l'utilisateur, avec amendement ; une correction directe (RD20) ; une décision (RD21) corrigée sur décision de l'utilisateur. Tests ajoutés en route : TR29 à TR33.
+
+## Revue 2 : tranche 7 : 2026-12-16
+- Commit revu : eb260f6
+- Base : 1a05aa7 (slice_base)
+- Corrections depuis la revue 1 : 58dd917, 7f17474, 48264e8
+
+### Bloquant
+| Point | Fichier | Traitement |
+|---|---|---|
+| Aucun | | |
+
+### À discuter
+| Point | Fichier | Traitement |
+|---|---|---|
+| Aucun | | |
+
+- Informations :
+  - Commentaire de `readCompanionOfficial` coupé au milieu d'une phrase (forme).
+  - Changement voulu : `use X` sur `b` elle-même refuse désormais quand `b` et `r/b` ont divergé (AC-7, OD12 hors compagnon).
+- Bilan de la revue : RB3, RD20, RD21 confirmés réglés ; aucun point nouveau.
