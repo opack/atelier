@@ -172,4 +172,43 @@ describe('atelier move in companion mode: the branch lives in the project, the d
       assert.doesNotMatch(run.output, /versions de/)
     }
   })
+
+  it('ancienne branche encore présente dans le projet après un move : l’avertissement et l’entrée de decisions.md du compagnon disent qu’elle existe encore dans le projet, sans « périmé » ni /atelier:branches [FEAT-119 AC-28]', () => {
+    const world = companionWorld()
+    projectBranch(world.project, 'feat/x')
+    git(world.project, 'switch', '-q', '-c', 'feat/y')
+    const before = specOf(world.companion, 'FEAT-1')
+
+    const run = world.run('move', 'FEAT-1', '--reason', 'un nom plus clair', '--json')
+    const entry = assertMoved(world, run, { from: 'feat/x', before })
+    for (const [text, what] of [[run.stderr, 'avertissement'], [entry, 'entrée de decisions.md']]) {
+      assert.doesNotMatch(text, /périmé|atelier:branches/, what)
+      const lines = text.split('\n').filter((line) => /feat\/x/.test(line) && /existe encore/.test(line) && /projet/.test(line))
+      assert.ok(lines.length > 0, `${what} : aucune ligne qui dit que feat/x existe encore dans le projet :\n${text}`)
+    }
+  })
+
+  it('branche déclarée absente du projet : après un move depuis une branche de travail, ni l’avertissement ni l’entrée de decisions.md ne disent que l’ancienne branche existe encore [FEAT-119 AC-25, AC-28]', () => {
+    const world = companionWorld({ declared: 'feat/disparue' })
+    projectBranch(world.project, 'feat/y')
+    const before = specOf(world.companion, 'FEAT-1')
+
+    const run = world.run('move', 'FEAT-1', '--reason', 'branche disparue', '--json')
+    const entry = assertMoved(world, run, { from: 'feat/disparue', before })
+    assert.doesNotMatch(run.stderr, /existe encore/)
+    assert.doesNotMatch(entry, /existe encore/)
+  })
+
+  it('identifiant absent du compagnon : refuse en nommant l’identifiant et le compagnon, sans conseiller git fetch ni parler des branches connues [FEAT-119 AC-28]', () => {
+    const world = companionWorld()
+    projectBranch(world.project, 'feat/x')
+    git(world.project, 'switch', '-q', '-c', 'feat/y')
+
+    for (const run of [refused(world, 'move', 'FEAT-9'), refused(world, 'move', 'FEAT-9', 'feat/t')]) {
+      assert.match(run.output, /FEAT-9/)
+      assert.match(run.output, /compagnon/)
+      assert.doesNotMatch(run.output, /fetch/)
+      assert.doesNotMatch(run.output, /branches connues/)
+    }
+  })
 })

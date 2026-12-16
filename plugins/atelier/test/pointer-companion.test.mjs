@@ -2,9 +2,8 @@ import assert from 'node:assert/strict'
 import { writeFileSync } from 'node:fs'
 import { basename, join } from 'node:path'
 import { describe, it } from 'node:test'
-import { commit, decisionsOf, decisionsPathOf, git, headOf, pointerOf, specOf, specPathOf, temporaryDirectory, writeWorkItem } from './helpers.mjs'
-import { clientRepository, companionRepository, configDirectory, inClient, writeRegistry } from './helpers-companion.mjs'
-import { currentOf, entriesOfToday } from './helpers-move.mjs'
+import { commit, git, headOf, pointerOf, specOf, specPathOf, temporaryDirectory } from './helpers.mjs'
+import { currentOf } from './helpers-move.mjs'
 import { actionsOf, companionWorld, KEY, ORIGIN, projectBranch, refused, runActions } from './helpers-pointer-companion.mjs'
 
 // `atelier use`, `use --here` and `move` in companion mode (ADR 0016, ADR 0050): the official branch of a work item
@@ -24,6 +23,26 @@ function assertAttached(world, run, spec) {
   assert.equal(result.spec?.path, specPathOf(world.companion, 'FEAT-1'), 'la spec du compagnon')
   assert.equal(specOf(world.companion, 'FEAT-1'), spec, 'spec non modifiée')
   assert.equal(JSON.parse(pointerOf(world.project))[branch], 'FEAT-1')
+}
+
+// Makes `feat/x` (local) and `origin/feat/x` of the project diverge, one code commit each from a common one, and leaves
+// `feat/x` checked out.
+function divergedDeclared(project) {
+  projectBranch(project, 'feat/x')
+  commit(project, 'feat: x, poussé')
+  git(project, 'update-ref', 'refs/remotes/origin/feat/x', 'HEAD')
+  git(project, 'reset', '-q', '--hard', 'HEAD~1')
+  commit(project, 'feat: x, local')
+}
+
+// A refusal on the divergence of `feat/x` and `origin/feat/x`: it names both branches of the project and their
+// divergence, not versions of the work item.
+function assertDivergedRefusal(run) {
+  assert.match(run.output, /(?<!\/)feat\/x\b/, 'la branche locale du projet')
+  assert.match(run.output, /origin\/feat\/x/, 'sa ref distante')
+  assert.match(run.output, /diverg/)
+  assert.match(run.output, /fusionn|merge/i, 'le remède')
+  assert.doesNotMatch(run.output, /versions de/)
 }
 
 describe('atelier use in companion mode: switch to the declared branch in the project', () => {
@@ -124,6 +143,29 @@ describe('atelier use in companion mode: switch to the declared branch in the pr
     const run = refused(world, 'use', 'FEAT-1')
     assert.match(run.output, /move FEAT-1/)
   })
+
+  it('b et origin/b divergés dans le projet : refuse, depuis une autre branche comme sur b elle-même, en nommant les deux branches et leur divergence, rien n’est écrit [FEAT-119 AC-26]', () => {
+    const world = companionWorld()
+    divergedDeclared(world.project)
+
+    assertDivergedRefusal(refused(world, 'use', 'FEAT-1'))
+
+    git(world.project, 'switch', '-q', '-c', 'claude/session', 'main')
+    assertDivergedRefusal(refused(world, 'use', 'FEAT-1'))
+  })
+
+  it('identifiant absent du compagnon : refuse en nommant l’identifiant et le compagnon, sans conseiller git fetch ni parler des branches connues [FEAT-119 AC-26]', () => {
+    const world = companionWorld()
+    projectBranch(world.project, 'feat/x')
+    git(world.project, 'switch', '-q', '-c', 'claude/session', 'main')
+
+    for (const run of [refused(world, 'use', 'FEAT-9'), refused(world, 'use', 'FEAT-9', '--here')]) {
+      assert.match(run.output, /FEAT-9/)
+      assert.match(run.output, /compagnon/)
+      assert.doesNotMatch(run.output, /fetch/)
+      assert.doesNotMatch(run.output, /branches connues/)
+    }
+  })
 })
 
 describe('atelier use --here in companion mode: a fork without git action', () => {
@@ -152,6 +194,15 @@ describe('atelier use --here in companion mode: a fork without git action', () =
     git(world.project, 'switch', '-q', 'main')
 
     assert.match(refused(world, 'use', 'FEAT-1', '--here').output, /\bmain\b/)
+  })
+
+  it('b et origin/b divergés dans le projet : use X --here refuse, sur b elle-même comme sur une branche de travail, en nommant les deux branches et leur divergence, rien n’est écrit [FEAT-119 AC-18, AC-27]', () => {
+    const world = companionWorld()
+    divergedDeclared(world.project)
+    assertDivergedRefusal(refused(world, 'use', 'FEAT-1', '--here'))
+
+    git(world.project, 'switch', '-q', '-c', 'claude/session', 'main')
+    assertDivergedRefusal(refused(world, 'use', 'FEAT-1', '--here'))
   })
 
   it('branche déclarée absente du projet (introuvable) : refus, rien n’est écrit [FEAT-119 AC-18, AC-27]', () => {
