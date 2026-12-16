@@ -30,3 +30,12 @@ Une entrée écrite par l'IA sans accord de l'utilisateur, à tout niveau de sup
 ## 2026-12-15 (Claude) : points de l'overfit-checker
 - OD1 (correction directe) : corrigé, apostrophes typographiques dans les lignes ajoutées à la page des limites.
 - OD2 (correction directe) : corrigé, la page ne dit plus que le signal n'est pas documenté, seulement que sa documentation n'est pas établie (SD5 non vérifié).
+
+## 2026-12-16 : essai en session cloud (AC-7, SD1, SD4, SD5), avant la fusion
+- Contexte : RB1 de la revue 1 ; le plugin actif sur ce dépôt est celui de `main` (ADR 0008), donc l'enchaînement complet ne peut s'éprouver qu'après la fusion. Essai fait dans la session de ce chantier, Claude Code 2.1.348, `CLAUDE_CODE_ENTRYPOINT=remote_desktop`.
+- Canal de l'agent : le hook de la branche, lancé à la main, rend `sessionTitle` et la phrase du cloud ; `set_session_title` applique le titre, que le serveur affiche aussitôt ; le titre local n'en est pas modifié (pas de blocage du hook au prompt suivant, risque de SD2).
+- SD1 : un renommage fait dans l'app (« sonde SD1 ») arrive dans le titre local (entrée `custom-title` du transcript) ; au prompt suivant, le hook s'est tu (état inchangé) : ce renommage est protégé comme `/rename`.
+- SD4 : la session a repris sur une autre machine (noyau et date de démarrage différents) et `.atelier/session-titles.json` a été conservé ; seul un conteneur neuf, dépôt recloné, le perdrait (non observé, `.atelier/` étant ignoré par git).
+- SD5 : `CLAUDE_CODE_REMOTE` est documentée (https://code.claude.com/docs/en/env-vars : posée à `true` en session cloud, à lire depuis un hook ; https://code.claude.com/docs/en/hooks : absente du CLI local, Remote Control a `CLAUDE_CODE_BRIDGE_SESSION_ID`). Remote Control n'est donc pas concerné par la détection.
+- Écarté : tout l'essai après la fusion (la page resterait floue sur SD1 alors qu'il se tranchait aujourd'hui).
+- Conséquence : AC-7 amendé (enchaînement complet en suite du bilan) ; RD4 : duplication des utilitaires de test acceptée (Opack).
