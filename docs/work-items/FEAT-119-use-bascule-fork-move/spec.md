@@ -10,7 +10,7 @@ created_at: 2026-12-13
 signed_by: Opack
 signed_at: 2026-12-13
 slice_tdd: yes
-tests_commit: 
+tests_commit: c1433e1
 slice: 6
 slice_base: 1773db89e49bf83e062ba9265fd0999ac49b03da
 adrs_reviewed: 0050
@@ -194,3 +194,4 @@ Dépôts jetables (helpers de `test/`, `helpers-companion.mjs` pour le compagnon
 - 2026-12-15 : tests rouverts (gel quitté : 221d395) (Claude) : OD21 (vérification de surapprentissage après RB2) : refus de move pour un EPIC sans branche d'intégration présent seulement sur une autre branche (AC-23), test ajouté
 - 2026-12-15 : tests regelés : fa3034f
 - 2026-12-16 : tests rouverts (gel quitté : e8cbd1a) : OD22, OD23, OD25 (vérification de surapprentissage, tranche 6) : ancienne branche existante sans X, branch: vide, cible en worktree, liste des branches dans les refus de cible, refs distantes écartées ; décision de l'utilisateur pour OD25
+- 2026-12-16 : tests regelés : c1433e1
