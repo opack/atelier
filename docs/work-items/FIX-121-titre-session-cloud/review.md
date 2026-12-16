@@ -19,7 +19,7 @@ Informations : remarques du relecteur sans rien à trancher, sans identifiant ; 
 |---|---|---|
 | RD1. Commentaires du hook à compléter pour la session cloud | `plugins/atelier/lib/cli/title-hook.mjs:1-2`, `plugins/atelier/lib/title.mjs:253` | corrigé (246f511) |
 | RD2. SD5 : vérifier si Claude Code documente `CLAUDE_CODE_REMOTE` | `site/reference/limites.md:122` | corrigé (246f511) : documentée (pages env-vars et hooks de Claude Code), nommée sur la page (choix d'Opack) |
-| RD3. La page de configuration ne renvoie aux limites que pour les fils de Projet | `site/reference/configuration.md:346` | |
+| RD3. La page de configuration ne renvoie aux limites que pour les fils de Projet | `site/reference/configuration.md:346` | corrigé (fdd3732) : spec amendée (5f93451) |
 | RD4. Utilitaires de test du hook dupliqués entre deux fichiers | `plugins/atelier/test/title-hook-cloud.test.mjs:24-35`, `plugins/atelier/test/title-hook.test.mjs:22-36` | exception acceptée (Opack, 2026-12-16) : copie d'une quinzaine de lignes, un oubli de mise à jour se voit aussitôt (tests rouges) ; factoriser toucherait encore un fichier figé de FEAT-107 |
 
 - Informations :
@@ -27,4 +27,4 @@ Informations : remarques du relecteur sans rien à trancher, sans identifiant ; 
   - `npm run build` n'a pas pu tourner dans le conteneur (vitepress absent) ; aucune PR ne construit le site.
   - La nouvelle branche de `titleHookAnswer` n'est couverte que de bout en bout (ADR 0033 l'admet pour `hook-title`) ; `title.test.mjs` n'est pas touché, contrairement au §4.
   - Suite à créer à la clôture : retirer l'`additionalContext` du cloud quand anthropics/claude-code#104473 sera corrigé.
-- Bilan de la revue : AC-1 à AC-5 tenus par les tests ; AC-6 tenu sur ce qui est observable ; RD3 attend l'amendement de la spec.
+- Bilan de la revue : AC-1 à AC-5 tenus par les tests ; AC-6 tenu sur ce qui est observable ; RD3 corrigé après l'amendement de la spec (5f93451).
