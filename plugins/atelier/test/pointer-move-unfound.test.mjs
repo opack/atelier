@@ -1,8 +1,8 @@
 import assert from 'node:assert/strict'
 import { rmSync, writeFileSync } from 'node:fs'
-import { join } from 'node:path'
+import { basename, join } from 'node:path'
 import { describe, it } from 'node:test'
-import { assertLine, assertRefused, atelierRun, branchWith, commit, decisionsOf, decisionsPathOf, git, makeRepository, pointerOf, pointTo, repositoryWithOrigin, specData, specOf, specPathOf, writeWorkItem } from './helpers.mjs'
+import { assertLine, assertRefused, atelierRun, branchWith, commit, decisionsOf, decisionsPathOf, git, makeRepository, pointerOf, pointTo, repositoryWithOrigin, specData, specOf, specPathOf, temporaryDirectory, writeWorkItem } from './helpers.mjs'
 import { currentOf, entriesOfToday, refusedMove } from './helpers-move.mjs'
 
 // `atelier move <ID> [branch]` when the official branch of the work item cannot be found (no version declares its
@@ -134,6 +134,51 @@ describe('atelier move: the current branch becomes the official branch of a work
     assert.match(run.output, /non commit/)
     assert.match(run.output, /app\.js/)
   })
+
+  it('branche déclarée existante qui ne porte pas X : le déplacement s’applique sans avertissement, ni l’avertissement ni l’entrée ne disent qu’elle existe encore [FEAT-119 AC-25]', () => {
+    const directory = makeRepository('main')
+    git(directory, 'branch', 'feat/x')
+    branchWith(directory, 'feat/y', [{ id: 'FEAT-1', relations: { branch: 'feat/x' } }])
+    const before = specOf(directory, 'FEAT-1')
+
+    // feat/x exists but holds no version of FEAT-1: as for a missing branch, nothing says it still exists.
+    const run = assertMoved(directory, move(directory, 'FEAT-1', '--json'), { from: 'feat/x', to: 'feat/y', before, others: [], fromGone: true })
+    assert.equal(run.stderr, '', 'aucun avertissement')
+  })
+
+  it('branche déclarée existante qui porte une version de X (qui ne déclare pas sa propre branche) : l’avertissement et l’entrée disent qu’elle existe encore [FEAT-119 AC-25]', () => {
+    const directory = makeRepository('main')
+    branchWith(directory, 'feat/x', [{ id: 'FEAT-1', relations: { branch: 'feat/disparue' } }])
+    branchWith(directory, 'feat/y', [{ id: 'FEAT-1', relations: { branch: 'feat/x' } }], 'main')
+    const before = specOf(directory, 'FEAT-1')
+
+    const run = assertMoved(directory, move(directory, 'FEAT-1', '--json'), { from: 'feat/x', to: 'feat/y', before, others: ['feat/x'] })
+    assertLine(run.stderr, [/^atelier : /, /feat\/x/, /existe encore/], 'avertissement : feat/x, qui porte FEAT-1, existe encore')
+    assert.match(entriesOfToday(decisionsOf(directory, 'FEAT-1'))[0], /feat\/x.*existe encore/)
+    assert.match(run.stderr, /\/atelier:branches/)
+  })
+
+  it('branch: vide dans l’arbre courant : branch: nomme la branche courante, l’entrée nomme l’absence d’ancienne branche, sans undefined ni flèche orpheline [FEAT-119 AC-25]', () => {
+    const directory = makeRepository('main')
+    branchWith(directory, 'feat/y', [{ id: 'FEAT-1', relations: { branch: '' } }])
+    const before = specOf(directory, 'FEAT-1')
+
+    const run = move(directory, 'FEAT-1', '--json')
+    assert.equal(run.status, 0, run.output)
+    const result = JSON.parse(run.stdout)
+    assert.equal(result.spec?.path, specPathOf(directory, 'FEAT-1'), 'spec à commiter')
+    assert.equal(result.decisions?.path, decisionsPathOf(directory, 'FEAT-1'), 'decisions.md à commiter')
+    assert.equal(specOf(directory, 'FEAT-1'), before.replace(/^branch:.*$/m, 'branch: feat/y'), 'seule la ligne branch: change')
+    assert.deepEqual(JSON.parse(pointerOf(directory)), { 'feat/y': 'FEAT-1' })
+    const entries = entriesOfToday(decisionsOf(directory, 'FEAT-1') ?? '')
+    assert.equal(entries.length, 1, decisionsOf(directory, 'FEAT-1') ?? 'decisions.md absent')
+    assert.match(entries[0], /aucune branche/, `l’entrée nomme l’absence d’ancienne branche :\n${entries[0]}`)
+    assert.match(entries[0], /→ feat\/y/)
+    assert.doesNotMatch(entries[0], /undefined|null|:\s*→|→\s*$/m, `ni undefined ni flèche orpheline :\n${entries[0]}`)
+    assert.doesNotMatch(entries[0], /existe encore/)
+    assert.equal(run.stderr, '', 'aucun avertissement')
+    assert.equal(currentOf(directory), 'feat/y', 'aucune bascule')
+  })
 })
 
 describe('atelier move <ID> <t>: a target, when the official branch cannot be found', () => {
@@ -183,6 +228,65 @@ describe('atelier move <ID> <t>: a target, when the official branch cannot be fo
     assert.match(refusedMove(directory, 'FEAT-1', 'feat/nouvelle').output, /feat\/nouvelle/)
     assert.match(refusedMove(directory, 'FEAT-1', 'feat/vide').output, /feat\/vide/)
   })
+
+  it('t qui porte X mais extraite dans un autre worktree : refus qui donne le chemin de ce worktree, rien n’est rendu [FEAT-119 AC-25]', () => {
+    const directory = undeclaredRepository()
+    git(directory, 'switch', '-q', 'feat/a')
+    const parent = temporaryDirectory('atelier-worktree-')
+    git(directory, 'worktree', 'add', '-q', join(parent, 'wt'), 'feat/b')
+
+    const run = refusedMove(directory, 'FEAT-1', 'feat/b')
+    assert.match(run.output.replaceAll('\\', '/'), new RegExp(`${basename(parent)}/wt`))
+  })
+
+  it('t absente, ou t existante qui ne porte pas X : le refus liste aussi les branches où X existe [FEAT-119 AC-25]', () => {
+    const directory = undeclaredRepository()
+    git(directory, 'branch', 'feat/vide', 'main')
+    git(directory, 'switch', '-q', '-c', 'autre', 'main')
+
+    for (const target of ['feat/nouvelle', 'feat/vide']) {
+      const run = refusedMove(directory, 'FEAT-1', target)
+      assert.match(run.output, new RegExp(target.replace('/', '\\/')), `le refus nomme ${target}`)
+      assert.match(run.output, /feat\/a/, `le refus sur ${target} liste feat/a, qui porte FEAT-1`)
+      assert.match(run.output, /feat\/b/, `le refus sur ${target} liste feat/b, qui porte FEAT-1`)
+    }
+  })
+
+  it('t seulement sur le remote désigné, sans X : le refus nomme t et liste les branches où X existe [FEAT-119 AC-25]', () => {
+    const directory = repositoryWithOrigin()
+    branchWith(directory, 'feat/a', [{ id: 'FEAT-1', relations: { branch: 'feat/disparue' } }])
+    branchWith(directory, 'feat/b', [{ id: 'FEAT-1', relations: { branch: 'feat/disparue' } }], 'main')
+    git(directory, 'update-ref', 'refs/remotes/origin/feat/vide', 'main')
+    git(directory, 'switch', '-q', 'feat/a')
+
+    const run = refusedMove(directory, 'FEAT-1', 'feat/vide')
+    assert.match(run.output, /feat\/vide/, 'le refus nomme feat/vide')
+    assert.match(run.output, /feat\/a/, 'le refus liste feat/a, qui porte FEAT-1')
+    assert.match(run.output, /feat\/b/, 'le refus liste feat/b, qui porte FEAT-1')
+  })
+
+  it('t qui porte X seulement sur la ref d’un remote que la règle ne désigne pas, ou sans remote désigné : refus qui nomme la ref écartée et propose git branch --track, sans dire que t ne porte pas X [FEAT-119 AC-25]', () => {
+    // origin is the remote of the rule: upstream/feat/t is not a ref of feat/t.
+    const other = repositoryWithOrigin()
+    git(other, 'remote', 'add', 'upstream', other)
+    // Two remotes without origin nor tracking: the rule designates none.
+    const unchosen = makeRepository('main')
+    git(unchosen, 'remote', 'add', 'a', unchosen)
+    git(unchosen, 'remote', 'add', 'b', unchosen)
+
+    for (const [directory, remote] of [[other, 'upstream'], [unchosen, 'a']]) {
+      branchWith(directory, 'feat/x', [{ id: 'FEAT-1', relations: { branch: 'feat/disparue' } }])
+      branchWith(directory, 'feat/t', [{ id: 'FEAT-1', relations: { branch: 'feat/disparue' } }], 'main')
+      git(directory, 'update-ref', `refs/remotes/${remote}/feat/t`, 'feat/t')
+      git(directory, 'switch', '-q', 'feat/x')
+      git(directory, 'branch', '-q', '-D', 'feat/t')
+
+      const run = refusedMove(directory, 'FEAT-1', 'feat/t')
+      assert.match(run.output, new RegExp(`\\b${remote}/feat/t`), 'le refus cite la ref écartée')
+      assert.match(run.output, new RegExp(`git branch --track feat/t ${remote}/feat/t`), 'le refus propose de faire suivre feat/t à la ref écartée')
+      assert.doesNotMatch(run.output, /ne porte pas/)
+    }
+  })
 })
 
 describe('atelier move: refusals that stay when the official branch cannot be found', () => {
@@ -209,6 +313,23 @@ describe('atelier move: refusals that stay when the official branch cannot be fo
     const run = refusedMove(directory, 'FEAT-1')
     assert.match(run.output, /feat\/a/)
     assert.match(run.output, /feat\/b/)
+    assert.equal(specOf(directory, 'FEAT-1'), null, 'aucune spec créée ici')
+  })
+
+  it('X absent de l’arbre courant et seulement sur des refs d’un remote que la règle ne désigne pas : refus qui nomme ces refs et propose git branch --track pour chacune, comme use [FEAT-119 AC-25]', () => {
+    const directory = repositoryWithOrigin()
+    git(directory, 'remote', 'add', 'upstream', directory)
+    branchWith(directory, 'feat/a', [{ id: 'FEAT-1', relations: { branch: 'feat/disparue' } }])
+    branchWith(directory, 'feat/b', [{ id: 'FEAT-1', relations: { branch: 'feat/disparue' } }], 'main')
+    git(directory, 'update-ref', 'refs/remotes/upstream/feat/a', 'feat/a')
+    git(directory, 'update-ref', 'refs/remotes/upstream/feat/b', 'feat/b')
+    git(directory, 'switch', '-q', '-c', 'autre', 'main')
+    git(directory, 'branch', '-q', '-D', 'feat/a', 'feat/b')
+
+    const run = refusedMove(directory, 'FEAT-1')
+    assert.match(run.output, /git branch --track feat\/a upstream\/feat\/a/)
+    assert.match(run.output, /git branch --track feat\/b upstream\/feat\/b/)
+    assert.doesNotMatch(run.output, /: \./, 'aucune liste vide')
     assert.equal(specOf(directory, 'FEAT-1'), null, 'aucune spec créée ici')
   })
 })
