@@ -18,7 +18,7 @@ Informations : remarques du relecteur sans rien à trancher, sans identifiant ; 
 ### À discuter
 | Point | Fichier | Traitement |
 |---|---|---|
-| RD1. Import devenu inutile dans title.test.mjs après la scission | `plugins/atelier/test/title.test.mjs:4` | |
+| RD1. Import devenu inutile dans title.test.mjs après la scission | `plugins/atelier/test/title.test.mjs:4` | corrigé (2594dc8) : tests rouverts sur décision d'Opack, puis regelés |
 
 - Informations :
   - Le commentaire de `shouldWriteTitle` enchaîne deux « and when » et ne cite pas les espaces ignorés : retouche de forme possible.
