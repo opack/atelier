@@ -312,3 +312,11 @@ Une entrée écrite par l'IA sans accord de l'utilisateur, à tout niveau de sup
 
 ## 2026-12-16 : OD27, version close sur une seule ref d'une branche (tranche 6)
 - Une branche compte dans `closedHolders` si l'une quelconque de ses refs gardées (locale ou distante du remote désigné) porte une version close, une seule fois ; cas réel : `main` local ouvert, non tiré, `origin/main` clos après fusion de la PR. Tests ajoutés (réouverture `(Claude)`, regel 26cbfc7), renforcés par TR18 (local clos et distante ouverte ; les deux closes, une seule fois). Écarté : la seule version résolue `local ?? remote` (échec silencieux du cas visé par RD19).
+
+## 2026-12-16 : tranche 7, tests du compagnon (AC-26 à AC-28)
+- Fichier `test/pointer-companion.test.mjs` (sous-domaine compagnon du domaine `pointer`) ; vérifications « rien n'est écrit » locales, la spec vivant dans le compagnon.
+- Corrections directes de la relecture des tests : TR19 (pointe de `b` : `b` locale en avance sur `origin/b`), TR20 (refus depuis une branche divergente qui nomme `b`), TR21 (refus de `move X t`, `t` absente, sur introuvable : depuis une branche autre que celle par défaut, nomme la branche déclarée), TR22 (bornes d'AC-27 en compagnon, renvoyées par la revue de la tranche 3 : `--here` sur la branche par défaut, sur `b`, `branch:` qui nomme la branche par défaut, introuvable).
+- TR23 : le refus des refs écartées en compagnon cite la ref et `git branch --track`, comme OD4 hors compagnon. Écarté : proposer `move X` (remède trompeur, la branche existe sur un autre remote) ; ne vérifier que l'identifiant.
+- TR24 : les documents non commités du compagnon ne bloquent pas la bascule du projet et ne sont pas cités (arbre propre d'AC-5 = celui du projet, où se fait la bascule). Écarté : laisser le comportement libre.
+- TR25 : le test introuvable de `move` porte `[FEAT-119 AC-25, AC-28]` (étapes issues du §2 et d'AC-25). Écarté : amender AC-28.
+- TR26 : en compagnon, `use X --here` avec `branch:` vide refuse (branche officielle introuvable, AC-18), spec intacte. Écarté : rattacher sans écrire `branch:`.
