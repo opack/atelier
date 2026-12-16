@@ -250,9 +250,10 @@ const SILENT = Object.freeze({ output: null, entry: null })
 
 // The decision of the title hook for one prompt: { output, entry }. `output` is the JSON the hook prints
 // (null for silence); `entry` is what the session keeps from now on ({ title, warned }): a non-null entry is
-// to be written, even with a null output (silence). `remote` is CLAUDE_CODE_REMOTE; `entry` in the input is the one kept before (undefined
-// for a session never answered); `expected` is the title to give (null when the format is invalid, with its
-// message in `problem`). A valid format clears the warning flag: one warning per episode of error.
+// to be written, even with a null output (silence). `remote` is CLAUDE_CODE_REMOTE; `entry` in the input is
+// the one kept before (undefined for a session never answered); `expected` is the title to give (null when
+// the format is invalid, with its message in `problem`). A valid format clears the warning flag: one warning
+// per episode of error.
 export function titleHookAnswer({ entrypoint, remote, current, entry, expected, problem }) {
   if (problem) {
     if (entry?.warned) return SILENT

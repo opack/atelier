@@ -1,5 +1,6 @@
 // hook-title: the `UserPromptSubmit` hook that writes the title of the active work item as the session title
 // (in a Project, it injects the expected title as context instead) and warns once per episode of an invalid format.
+// In a cloud session it also asks the agent, through the context, to carry the title over to the server side.
 // It never blocks a prompt: any failure ends silently with code 0.
 
 import { existsSync, readFileSync, renameSync, rmSync, writeFileSync } from 'node:fs'
