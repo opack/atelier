@@ -5,69 +5,12 @@ import { describe, it } from 'node:test'
 import { commit, decisionsOf, decisionsPathOf, git, headOf, pointerOf, specOf, specPathOf, temporaryDirectory, writeWorkItem } from './helpers.mjs'
 import { clientRepository, companionRepository, configDirectory, inClient, writeRegistry } from './helpers-companion.mjs'
 import { currentOf, entriesOfToday } from './helpers-move.mjs'
+import { actionsOf, companionWorld, KEY, ORIGIN, projectBranch, refused, runActions } from './helpers-pointer-companion.mjs'
 
 // `atelier use`, `use --here` and `move` in companion mode (ADR 0016, ADR 0050): the official branch of a work item
 // is the `branch:` of its only version, the one of the companion's current tree; the branches exist, are switched to
 // and are created in the project's repository; `--here` never fast-forwards (the documents are not in the code);
 // `move` writes `branch:` and decisions.md in the companion, the pointer in the project.
-
-const KEY = 'github.com/client/app'
-const ORIGIN = { origin: `https://${KEY}.git` }
-
-// A companion holding FEAT-1 that declares `declared` (committed on its main), registered for a project on main with
-// the given `remotes` (`origin/main` known when origin is one of them). → { configDir, companion, project, run }.
-function companionWorld({ declared = 'feat/x', remotes = ORIGIN } = {}) {
-  const configDir = configDirectory()
-  const companion = companionRepository([])
-  writeWorkItem(companion, { id: 'FEAT-1', tdd: 'yes', relations: { branch: declared } })
-  git(companion, 'add', '-A')
-  commit(companion, 'docs(work-items): [FEAT-1] spec')
-  const project = clientRepository(remotes)
-  if ('origin' in remotes) git(project, 'update-ref', 'refs/remotes/origin/main', 'main')
-  writeRegistry(configDir, { [KEY]: companion })
-  return { configDir, companion, project, run: (...args) => inClient(project, configDir, ...args) }
-}
-
-// Creates `branch` in the project from `from` with one code commit on it, and leaves it checked out.
-function projectBranch(project, branch, from = 'main') {
-  git(project, 'switch', '-q', '-c', branch, from)
-  writeFileSync(join(project, `${branch.replaceAll('/', '-')}.js`), `// ${branch}\n`)
-  git(project, 'add', '-A')
-  commit(project, `feat: ${branch}`)
-}
-
-// What a refused command or a command that only gives actions must leave untouched: the pointer and HEAD of the
-// project, its current branch, the spec and decisions.md of FEAT-1 in the companion.
-function stateOf({ companion, project }) {
-  return { pointer: pointerOf(project), head: headOf(project), branch: currentOf(project), spec: specOf(companion, 'FEAT-1'), decisions: decisionsOf(companion, 'FEAT-1') }
-}
-
-// `atelier <args> --json` expected to give git actions only: exit 0, nothing written nor switched; → parsed output.
-function actionsOf(world, ...args) {
-  const before = stateOf(world)
-  const run = world.run(...args, '--json')
-  assert.equal(run.status, 0, run.output)
-  assert.deepEqual(stateOf(world), before, 'rien n’est écrit, aucune action lancée par la CLI')
-  return { result: JSON.parse(run.stdout), stderr: run.stderr }
-}
-
-// `atelier <args> --json` expected to be refused: non-zero exit, a message of atelier, no git action given, nothing
-// written nor switched; → the run.
-function refused(world, ...args) {
-  const before = stateOf(world)
-  const run = world.run(...args, '--json')
-  assert.notEqual(run.status, 0, run.output)
-  assert.match(run.output, /atelier : /)
-  assert.doesNotMatch(run.stdout, /actions|switch|--ff-only/)
-  assert.doesNotMatch(run.output, /TypeError|Cannot read|undefined/)
-  assert.deepEqual(stateOf(world), before, 'rien n’est écrit ni basculé')
-  return run
-}
-
-// Runs the git actions given by the command in the project, in order.
-function runActions(project, actions) {
-  actions.forEach((action) => git(project, ...action))
-}
 
 // A `use --json` (or `use --here --json`) expected to attach FEAT-1 to the current branch of the project: no action,
 // the spec of the companion unchanged, the pointer of the project naming FEAT-1 for that branch.
@@ -81,28 +24,6 @@ function assertAttached(world, run, spec) {
   assert.equal(result.spec?.path, specPathOf(world.companion, 'FEAT-1'), 'la spec du compagnon')
   assert.equal(specOf(world.companion, 'FEAT-1'), spec, 'spec non modifiée')
   assert.equal(JSON.parse(pointerOf(world.project))[branch], 'FEAT-1')
-}
-
-// A `move --json` expected to move FEAT-1 from `from` to the current branch of the project: only `branch:` changes in
-// the spec of the companion, one entry of today in its decisions.md names both branches, the pointer of the project
-// names FEAT-1, and nothing is written in the project's tree.
-function assertMoved(world, run, { from, before }) {
-  const { companion, project } = world
-  const to = currentOf(project)
-  assert.equal(run.status, 0, run.output)
-  const result = JSON.parse(run.stdout)
-  assert.equal(result.actions, undefined, 'aucune action git')
-  assert.equal(result.branch, to)
-  assert.equal(result.spec?.path, specPathOf(companion, 'FEAT-1'), 'spec du compagnon à commiter')
-  assert.equal(result.decisions?.path, decisionsPathOf(companion, 'FEAT-1'), 'decisions.md du compagnon à commiter')
-  assert.equal(specOf(companion, 'FEAT-1'), before.replace(`branch: ${from}`, `branch: ${to}`), 'seule la ligne branch: change')
-  const entries = entriesOfToday(decisionsOf(companion, 'FEAT-1') ?? '')
-  assert.equal(entries.length, 1, decisionsOf(companion, 'FEAT-1') ?? 'decisions.md absent du compagnon')
-  assert.ok(entries[0].includes(from), `ancienne branche ${from} absente de l’entrée :\n${entries[0]}`)
-  assert.ok(entries[0].includes(to), `nouvelle branche ${to} absente de l’entrée :\n${entries[0]}`)
-  assert.deepEqual(JSON.parse(pointerOf(project)), { [to]: 'FEAT-1' })
-  assert.equal(git(project, 'status', '--porcelain', '--untracked-files=all').trim(), '', 'rien n’est écrit dans le projet')
-  return entries[0]
 }
 
 describe('atelier use in companion mode: switch to the declared branch in the project', () => {
@@ -279,96 +200,5 @@ describe('atelier use --here in companion mode: a fork without git action', () =
       assert.deepEqual(JSON.parse(pointerOf(here.project)), JSON.parse(pointerOf(plain.project)))
       assert.equal(withHere.stderr, without.stderr)
     }
-  })
-})
-
-describe('atelier move in companion mode: the branch lives in the project, the documents in the companion', () => {
-  it('cible absente du projet : rend la création de t dans le projet depuis la branche déclarée ; une fois sur t, move écrit branch: t et l’entrée de decisions.md dans le compagnon [FEAT-119 AC-28]', () => {
-    const world = companionWorld()
-    projectBranch(world.project, 'feat/x')
-    git(world.project, 'switch', '-q', 'main')
-
-    const { result } = actionsOf(world, 'move', 'FEAT-1', 'feat/t')
-    assert.deepEqual(result, { id: 'FEAT-1', actions: [['switch', '--no-track', '-c', 'feat/t', 'feat/x']] })
-
-    runActions(world.project, result.actions)
-    const before = specOf(world.companion, 'FEAT-1')
-    const run = world.run('move', 'FEAT-1', '--reason', 'un nom de branche plus clair', '--json')
-    const entry = assertMoved(world, run, { from: 'feat/x', before })
-    assert.match(entry, /un nom de branche plus clair/)
-  })
-
-  it('pointe de la branche déclarée : origin/b quand b locale est en retard, pour la création comme pour l’avance rapide ; refus quand b et origin/b ont divergé [FEAT-119 AC-28]', () => {
-    const world = companionWorld()
-    projectBranch(world.project, 'feat/x')
-    commit(world.project, 'feat: x, poussé')
-    git(world.project, 'update-ref', 'refs/remotes/origin/feat/x', 'HEAD')
-    git(world.project, 'reset', '-q', '--hard', 'HEAD~1')
-    git(world.project, 'switch', '-q', 'main')
-
-    const created = actionsOf(world, 'move', 'FEAT-1', 'feat/t')
-    assert.deepEqual(created.result, { id: 'FEAT-1', actions: [['switch', '--no-track', '-c', 'feat/t', 'origin/feat/x']] })
-
-    git(world.project, 'switch', '-q', '-c', 'feat/y', 'main')
-    const forwarded = actionsOf(world, 'move', 'FEAT-1')
-    assert.deepEqual(forwarded.result, { id: 'FEAT-1', actions: [['merge', '--ff-only', 'origin/feat/x']] })
-
-    git(world.project, 'switch', '-q', 'feat/x')
-    commit(world.project, 'feat: x, local')
-    git(world.project, 'switch', '-q', 'main')
-    assert.match(refused(world, 'move', 'FEAT-1', 'feat/t').output, /diverg/)
-    git(world.project, 'switch', '-q', 'feat/y')
-    assert.match(refused(world, 'move', 'FEAT-1').output, /diverg/)
-  })
-
-  it('pointe de la branche déclarée : b quand b locale est en avance sur origin/b, pour la création comme pour l’avance rapide [FEAT-119 AC-28]', () => {
-    const world = companionWorld()
-    projectBranch(world.project, 'feat/x')
-    git(world.project, 'update-ref', 'refs/remotes/origin/feat/x', 'HEAD')
-    commit(world.project, 'feat: x, pas encore poussé')
-    git(world.project, 'switch', '-q', 'main')
-
-    const created = actionsOf(world, 'move', 'FEAT-1', 'feat/t')
-    assert.deepEqual(created.result, { id: 'FEAT-1', actions: [['switch', '--no-track', '-c', 'feat/t', 'feat/x']] })
-
-    git(world.project, 'switch', '-q', '-c', 'feat/y', 'main')
-    const forwarded = actionsOf(world, 'move', 'FEAT-1')
-    assert.deepEqual(forwarded.result, { id: 'FEAT-1', actions: [['merge', '--ff-only', 'feat/x']] })
-  })
-
-  it('branche courante du projet qui ne contient pas la pointe de la branche déclarée : refus si elle a divergé ; avance rapide si elle en est ancêtre, puis déplacement [FEAT-119 AC-28]', () => {
-    const world = companionWorld()
-    projectBranch(world.project, 'feat/x')
-
-    projectBranch(world.project, 'feat/z', 'main')
-    assert.match(refused(world, 'move', 'FEAT-1').output, /feat\/x/)
-
-    git(world.project, 'switch', '-q', '-c', 'feat/y', 'main')
-    const { result } = actionsOf(world, 'move', 'FEAT-1')
-    assert.deepEqual(result, { id: 'FEAT-1', actions: [['merge', '--ff-only', 'feat/x']] })
-
-    runActions(world.project, result.actions)
-    const before = specOf(world.companion, 'FEAT-1')
-    assertMoved(world, world.run('move', 'FEAT-1', '--json'), { from: 'feat/x', before })
-  })
-
-  it('branche déclarée absente du projet (introuvable) : move X t refusé pour une cible absente du projet, bascule seule pour une cible existante, déplacement depuis la branche courante [FEAT-119 AC-25, AC-28]', () => {
-    const world = companionWorld({ declared: 'feat/disparue' })
-    projectBranch(world.project, 'feat/y')
-
-    // From a branch of the project, not the default one: refused because there is no official branch to create t
-    // from, not because t would not carry X (t is absent: the documents are not in the code).
-    const absent = refused(world, 'move', 'FEAT-1', 'feat/t')
-    assert.match(absent.output, /feat\/t/)
-    assert.match(absent.output, /feat\/disparue/)
-    assert.doesNotMatch(absent.output, /ne porte pas/)
-
-    git(world.project, 'switch', '-q', 'main')
-    const { result } = actionsOf(world, 'move', 'FEAT-1', 'feat/y')
-    assert.deepEqual(result, { id: 'FEAT-1', actions: [['switch', 'feat/y']] })
-
-    runActions(world.project, result.actions)
-    const before = specOf(world.companion, 'FEAT-1')
-    assertMoved(world, world.run('move', 'FEAT-1', '--json'), { from: 'feat/disparue', before })
   })
 })
