@@ -230,3 +230,27 @@ Informations : remarques du relecteur sans rien à trancher, sans identifiant ; 
   - Un EPIC sans branche d'intégration absent de l'arbre déclenche encore des appels git avant son refus.
   - Commentaire d'`ancestryFacts` (« null when there is none ») un peu ambigu.
 - Bilan de la revue : RB2, RD14, RD15 confirmés réglés ; une correction de forme (RD16).
+
+## Revue 1 : tranche 6 : 2026-12-16
+- Commit revu : a3d03a9
+- Base : 1773db8 (slice_base)
+
+### Bloquant
+| Point | Fichier | Traitement |
+|---|---|---|
+| Aucun | | |
+
+### À discuter
+| Point | Fichier | Traitement |
+|---|---|---|
+| RD17. Règle d'OD22 (`declaredExists`) calculée côté CLI, commentaires « existe encore » périmés | plugins/atelier/lib/cli/pointer-move.mjs | corrigé (b2b3254) |
+| RD18. Refus « n'existe que sur des refs distantes écartées » recopié dans `use` et `move` | plugins/atelier/lib/pointer-move.mjs | corrigé (b2b3254) |
+| RD19. `move` réactive sans le dire un chantier clos sur une autre branche (chemin introuvable) | plugins/atelier/lib/pointer-move.mjs | test ajouté (16357b6, 26cbfc7) ; corrigé (8e30090) : avertissement, OD27 compris ; spec amendée (04b1d6f) : AC-25 ; décision de l'utilisateur |
+
+- Informations :
+  - Copies de `entriesOfToday`, `refusedMove`, `currentOf` dans les tests figés de la tranche 5 (alignement à leur réouverture).
+  - `pointer-move.mjs` : condition `!destination.local && !destination.remoteRef` redondante, inoffensive.
+  - `branch:` vide : « aucune branche déclarée » tient lieu de nom de branche dans le titre de l'entrée et la sortie texte.
+  - Cible `t` qui porte X clos : bascule rendue puis refus « clos » à la relance (bruyant, sans dégât).
+  - `lib/pointer.mjs` fait 393 lignes.
+- Bilan de la revue : aucun bloquant ; deux corrections directes (RD17, RD18) ; une décision (RD19) corrigée sur décision de l'utilisateur, avec amendement d'AC-25. Tests ajoutés en route : TR16 à TR18, OD27.
