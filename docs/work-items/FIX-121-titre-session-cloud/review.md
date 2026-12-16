@@ -28,3 +28,26 @@ Informations : remarques du relecteur sans rien à trancher, sans identifiant ; 
   - La nouvelle branche de `titleHookAnswer` n'est couverte que de bout en bout (ADR 0033 l'admet pour `hook-title`) ; `title.test.mjs` n'est pas touché, contrairement au §4.
   - Suite à créer à la clôture : retirer l'`additionalContext` du cloud quand anthropics/claude-code#104473 sera corrigé.
 - Bilan de la revue : AC-1 à AC-5 tenus par les tests ; AC-6 tenu sur ce qui est observable ; RD3 corrigé après l'amendement de la spec (5f93451).
+
+## Revue 2 : chantier : 2026-12-16
+- Commit revu : 6320df341853033f1a0710dd7e35682877bf5f99
+- Base : origin/main (ef105f73c860d792d08eb7f37fce0c28572c4490)
+- Corrections depuis la revue 1 : e18d65d (RB1), 246f511 (RD1, RD2), 5f93451 (amendement de la spec), fdd3732 (RD3)
+
+### Bloquant
+| Point | Fichier | Traitement |
+|---|---|---|
+| Aucun | | |
+
+### À discuter
+| Point | Fichier | Traitement |
+|---|---|---|
+| Aucun | | |
+
+- Informations :
+  - Corrections RB1, RD1, RD2 et RD3 vérifiées ; amendement cohérent, l'essai d'AC-7 avant fusion dans `decisions.md` couvre chacune de ses clauses.
+  - `limites.md` : « seul un conteneur neuf […] le perd » est déduit du `.gitignore`, non observé ; au pire, la page est pessimiste.
+  - Lors de la sonde SD1, c'est le hook de `main` qui s'est tu ; le résultat vaut pour la branche, `shouldWriteTitle` n'ayant pas changé.
+  - `npm run build` toujours impossible dans le conteneur (vitepress absent).
+  - Remote Control : écarté de la détection d'après la documentation de Claude Code, non sondé sur un poste (§6 de la spec).
+  - Suites à créer à la clôture : enchaînement complet d'AC-7 avec le plugin publié après la fusion (ADR 0008) ; retrait de l'`additionalContext` quand anthropics/claude-code#104473 sera corrigé. Le bilan reprend l'essai d'AC-7 (Claude Code 2.1.348).
