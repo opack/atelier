@@ -10,7 +10,7 @@ created_at: 2026-12-13
 signed_by: Opack
 signed_at: 2026-12-13
 slice_tdd: yes
-tests_commit: 
+tests_commit: 26cbfc7
 slice: 6
 slice_base: 1773db89e49bf83e062ba9265fd0999ac49b03da
 adrs_reviewed: 0050
@@ -199,3 +199,4 @@ Dépôts jetables (helpers de `test/`, `helpers-companion.mjs` pour le compagnon
 - 2026-12-16 : tests rouverts (gel quitté : c1433e1) : RD19 : avertir que X est clos sur une autre branche (chemin introuvable de move)
 - 2026-12-16 : tests regelés : 16357b6
 - 2026-12-16 : tests rouverts (gel quitté : 16357b6) (Claude) : OD27 : version close portée par la seule ref distante d’une branche (closedHolders)
+- 2026-12-16 : tests regelés : 26cbfc7
