@@ -4,6 +4,7 @@ import { gitOutput, isAncestor, isAncestorOfHead } from './common.mjs'
 import { remoteOfBranchFunction, remotesOf } from './remote.mjs'
 import { discardedRefs, groupVersions, needsCommit, officialBranch, splitRemoteRef } from '../pointer-official.mjs'
 import { isClosed } from '../pointer.mjs'
+import { companionOfficialBranch } from '../pointer-companion.mjs'
 import { headerOf } from '../relations.mjs'
 import { readWorkItemIndex } from './relations.mjs'
 
@@ -76,4 +77,30 @@ function branchFacts(projectRoot, branch, remoteOf) {
 export function ancestryFacts(projectRoot, commit, holder, upstream) {
   const holds = Boolean(holder && commit) && (holder === 'HEAD' ? isAncestorOfHead(projectRoot, commit) : isAncestor(projectRoot, commit, holder))
   return { holds, behind: Boolean(holder && upstream) && isAncestor(projectRoot, holder, upstream) }
+}
+
+// The official branch of a work item in a companion: its `header` (header data) says `branch:`, the facts of git are
+// those of the project's repository. With `checkDivergence`, `b` and `r/b` that contain neither the other are
+// reported as diverged (`move` needs the tip of `b`); `use` only switches to `b`.
+export function readCompanionOfficial(projectRoot, header, { checkDivergence = false } = {}) {
+  const declared = typeof header?.branch === 'string' ? header.branch : ''
+  const remote = declared ? remoteOfBranchFunction(projectRoot)(declared) : null
+  const localTip = declared ? tipOf(projectRoot, `refs/heads/${declared}`) : null
+  const remoteTip = remote ? tipOf(projectRoot, `refs/remotes/${remote}/${declared}`) : null
+  const both = Boolean(localTip && remoteTip && localTip !== remoteTip)
+  const localBehind = both && isAncestor(projectRoot, localTip, remoteTip)
+  const found = Boolean(localTip || remoteTip)
+  const discardedTracks = declared && !found
+    ? remotesOf(projectRoot).filter((name) => name !== remote && tipOf(projectRoot, `refs/remotes/${name}/${declared}`)).map((name) => ({ ref: `${name}/${declared}`, branch: declared, local: false }))
+    : []
+  return companionOfficialBranch({
+    declared,
+    header: header ?? null,
+    localTip,
+    remoteTip,
+    remoteRef: remoteTip ? `${remote}/${declared}` : null,
+    localBehind,
+    diverged: checkDivergence && both && !localBehind && !isAncestor(projectRoot, remoteTip, localTip),
+    discardedTracks,
+  })
 }

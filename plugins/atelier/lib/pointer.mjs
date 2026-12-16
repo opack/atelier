@@ -5,6 +5,7 @@ import { matchesAny, nonCodePaths, parseFrontMatter, specStatus } from './common
 import { hasIntegrationBranch, isEpicHeader } from './integration.mjs'
 import { CLOSED_STATUSES } from './relations.mjs'
 import { discardedCause, discardedOnlyRefusal } from './pointer-official.mjs'
+import { companionUnfoundRefusal } from './pointer-companion.mjs'
 
 // ---------- Pointer content ----------
 
@@ -147,7 +148,8 @@ export function actionsText(actions) {
 
 // Whether the rule of the official branch applies to `atelier use`: HEAD is on a branch, the work item is not
 // in a companion, and it is not an EPIC without integration branch (attached to the current branch).
-// `header` is the header data of the work item (null when unknown); `companion` whether the documents live in one.
+// `header` is the header data of the work item (null when unknown); `companion` whether the documents live in one
+// (the CLIs of use and move no longer pass it: they read the companion's rule by readCompanionOfficial).
 export function officialRuleApplies({ branch, companion = false, header = null }) {
   return isOnBranch(branch) && !companion && !(header && isEpicHeader(header) && !hasIntegrationBranch(header))
 }
@@ -303,6 +305,9 @@ export function decideUse({ id, branch, headers = [], entries = {}, changedFiles
     }
     if (official.kind === 'unfound') {
       if (!target || !write || fork) {
+        if (official.companion) {
+          return { refusal: companionUnfoundRefusal(id, official) }
+        }
         const cause = discardedCause(official.discardedTracks ?? [])
         if (official.holders.length === 0) {
           return { refusal: discardedOnlyRefusal(id, cause) }

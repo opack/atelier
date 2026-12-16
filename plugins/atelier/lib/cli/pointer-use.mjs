@@ -11,7 +11,7 @@ import { actionsText, decideUse, officialRuleApplies, specCommitDecision, withBr
 import { committedFileText, findProjectRoot, gitOutput, requireConfig, uncommittedFiles } from './common.mjs'
 import { currentBranch } from './identifiers.mjs'
 import { defaultBranchOf } from './integration.mjs'
-import { ancestryFacts, readOfficialBranch, tipOf } from './pointer-official.mjs'
+import { ancestryFacts, readCompanionOfficial, readOfficialBranch, tipOf } from './pointer-official.mjs'
 import { readPointer, readSpecHeaders, writeBranchAndPointer } from './pointer.mjs'
 
 // Hash of the blob git would store for the spec (its filters applied: `core.autocrlf`, attributes), of the
@@ -71,10 +71,12 @@ export function commandUse(args) {
   }
   const headers = readSpecHeaders(projectRoot, config)
   const target = headers.find((header) => header.id === id)
-  const applies = officialRuleApplies({ branch, companion: atelierRootOf(projectRoot, config) !== projectRoot, header: target?.data })
-  const official = applies ? readOfficialBranch(projectRoot, config, id, branch) : null
+  const companion = atelierRootOf(projectRoot, config) !== projectRoot
+  const applies = officialRuleApplies({ branch, header: target?.data })
+  const official = applies ? (companion ? readCompanionOfficial(projectRoot, target?.data) : readOfficialBranch(projectRoot, config, id, branch)) : null
   // A fork keeps the current branch: whether HEAD holds the official version, or is behind it (to fast-forward).
-  const forkFacts = hereFlag && official?.kind === 'found' && official.branch !== branch ? forkFactsOf(projectRoot, official) : null
+  // In a companion the documents are not in the code: HEAD holds them, there is never a fast-forward.
+  const forkFacts = hereFlag && official?.kind === 'found' && official.branch !== branch ? (companion ? { holds: true, behind: false } : forkFactsOf(projectRoot, official)) : null
   const decision = decideUse({
     id,
     branch,

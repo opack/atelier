@@ -14,7 +14,7 @@ import { decisionsLogText } from './adr.mjs'
 import { findProjectRoot, gitOutput, requireConfig, today, uncommittedFiles } from './common.mjs'
 import { currentBranch } from './identifiers.mjs'
 import { defaultBranchOf } from './integration.mjs'
-import { ancestryFacts, readOfficialBranch, tipOf } from './pointer-official.mjs'
+import { ancestryFacts, readCompanionOfficial, readOfficialBranch, tipOf } from './pointer-official.mjs'
 import { readPointer, readSpecHeaders, writeBranchAndPointer } from './pointer.mjs'
 import { specCommitOf } from './pointer-use.mjs'
 import { remoteOfBranchFunction, remotesOf } from './remote.mjs'
@@ -62,7 +62,8 @@ export function commandMove(args) {
   const headers = readSpecHeaders(projectRoot, config)
   const header = headers.find((candidate) => candidate.id === id) ?? null
   // An EPIC without integration branch in the current tree is refused as is: no official branch to read (as `use`).
-  const official = header && !moveRuleApplies({ branch, header }) ? null : readOfficialBranch(projectRoot, config, id, branch)
+  const companion = atelierRootOf(projectRoot, config) !== projectRoot
+  const official = header && !moveRuleApplies({ branch, header }) ? null : (companion ? readCompanionOfficial(projectRoot, header?.data, { checkDivergence: true }) : readOfficialBranch(projectRoot, config, id, branch))
   const to = target ?? branch
   const remoteOf = remoteOfBranchFunction(projectRoot)
   const destination = official && (official.kind === 'found' || (official.kind === 'unfound' && official.header)) ? destinationOf(projectRoot, official, to, to === branch, remoteOf) : null

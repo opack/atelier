@@ -4,6 +4,7 @@
 import { VOCABULARY } from './vocabulary.mjs'
 import { absentRefusal, ambiguousRefusal, cleanTreeRefusal, closedThereWarning, divergedRefusal, DETACHED_HEAD, fastForwardAction, isClosed, isOnBranch, leavingGuard, officialRuleApplies, switchAction, trackAction, UNKNOWN_BRANCH, unknownRefusal, worktreeRefusal } from './pointer.mjs'
 import { discardedCause, discardedOnlyRefusal } from './pointer-official.mjs'
+import { companionDiscardedRefusal, companionDivergedRefusal, companionTargetRefusal } from './pointer-companion.mjs'
 import { FIXED_NAMES, specStatus } from './common.mjs'
 
 const ENTRY_TERMS = VOCABULARY.decisionEntry
@@ -77,7 +78,7 @@ export function decideMove({ id, branch, target = null, header = null, official,
     return { refusal: ambiguousRefusal(id, official) }
   }
   if (official.kind === 'diverged') {
-    return { refusal: divergedRefusal(id, official) }
+    return { refusal: official.companion ? companionDivergedRefusal(official) : divergedRefusal(id, official) }
   }
   const to = target ?? branch
   if (to === defaultBranch) {
@@ -138,6 +139,10 @@ function decideUnfoundMove({ id, branch, target, header, official, defaultBranch
   if (to === defaultBranch) {
     return { refusal: defaultBranchRefusal(id, to) }
   }
+  const discardedOnly = official.companion ? companionDiscardedRefusal(id, official) : null
+  if (discardedOnly) {
+    return { refusal: discardedOnly }
+  }
   const holders = official.holders ?? []
   if (to !== branch) {
     if (changedFiles.length) {
@@ -151,7 +156,12 @@ function decideUnfoundMove({ id, branch, target, header, official, defaultBranch
     if (discarded.length && !destination.local && !destination.remoteRef) {
       return { refusal: discardedTargetRefusal(to, discarded) }
     }
-    if (!holders.includes(to) || !(destination?.local || destination?.remoteRef)) {
+    const reachable = destination?.local || destination?.remoteRef
+    // In a companion the documents are not in the code: any branch of the project can be switched to.
+    if (official.companion && !reachable) {
+      return { refusal: companionTargetRefusal(id, to, official) }
+    }
+    if (!official.companion && (!holders.includes(to) || !reachable)) {
       return { refusal: `${to} ne porte pas ${id} (branches où il existe : ${holders.join(', ') || 'aucune'}) : le déplacement ne peut se faire que depuis une branche qui le porte.` }
     }
     return { actions: [destination.local ? switchAction(to) : trackAction(to, destination.remoteRef)], warnings: [] }
