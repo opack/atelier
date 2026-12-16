@@ -11,6 +11,7 @@ signed_by: Opack
 signed_at: 2026-12-16
 rel_origin: FEAT-107
 spec_reviewed_at: 2026-12-16
+adrs_reviewed: 0051
 ---
 
 # FEAT-122 Rendre le titre de session à atelier par /rename auto
