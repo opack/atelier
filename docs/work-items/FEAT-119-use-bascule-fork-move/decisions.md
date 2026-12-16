@@ -302,3 +302,13 @@ Une entrée écrite par l'IA sans accord de l'utilisateur, à tout niveau de sup
 ## 2026-12-16 : tranche 6, choix d'implémentation de `move` sur le chemin introuvable
 - `decideUnfoundMove` (`lib/pointer-move.mjs`) : ordre des refus : par défaut, puis pour une cible arbre propre, worktree, refs écartées (OD25), cible qui ne porte pas X (un seul refus pour « absente » et « sans X », qui nomme `t` et liste les branches) ; sans cible, X absent ici (liste des branches, cause des refs écartées), garde-fou de `use`, puis déplacement. Écarté : deux messages distincts pour la cible ; tester la cible porteuse avant l'arbre propre.
 - `branch:` vide : l'entrée nomme « aucune branche déclarée ». Cible seulement sur un remote non désigné : refus d'OD18 (refs et `git branch --track`).
+
+## 2026-12-16 : RD19, `move` vers un chantier clos sur une autre branche (revue 1, tranche 6)
+- Contexte : chemin introuvable, une autre branche (souvent `main` après fusion et suppression de la branche du chantier) porte une version close de X : `move` réactivait X sans rien dire.
+- Retenu (décision de l'utilisateur) : avertissement, un par branche concernée, qui dit que X y est clos et la nomme ; le déplacement s'applique toujours. Tests : RD19, TR16 (versions ouvertes : pas d'avertissement) et TR17 (`abandoned` sur une branche autre que celle par défaut), corrections directes de la relecture des tests.
+- Écarté : refus (dépasse AC-25, amendement plus lourd) ; suite au bilan avec OD26 ; ne rien faire.
+- Implémentation : `officialBranch` reçoit le prédicat `isClosedVersion` de la CLI et rend `closedHolders` (`pointer-official.mjs` reste sans import) ; texte propre au chemin introuvable (« X est clos sur B : ce déplacement le rouvre ici. »), `closedThereWarning` parlant d'une version officielle qui n'existe pas ici. Écarté : « il ne pourra pas y être rattaché » (vrai, mais tait le risque).
+- RD17, RD18 (corrections directes) : règle d'OD22 dans `decideUnfoundMove` ; refus « refs distantes écartées » partagé (`discardedOnlyRefusal`).
+
+## 2026-12-16 : OD27, version close sur une seule ref d'une branche (tranche 6)
+- Une branche compte dans `closedHolders` si l'une quelconque de ses refs gardées (locale ou distante du remote désigné) porte une version close, une seule fois ; cas réel : `main` local ouvert, non tiré, `origin/main` clos après fusion de la PR. Tests ajoutés (réouverture `(Claude)`, regel 26cbfc7), renforcés par TR18 (local clos et distante ouverte ; les deux closes, une seule fois). Écarté : la seule version résolue `local ?? remote` (échec silencieux du cas visé par RD19).
