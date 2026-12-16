@@ -2,7 +2,8 @@ import assert from 'node:assert/strict'
 import { readFileSync, writeFileSync } from 'node:fs'
 import { join } from 'node:path'
 import { describe, it } from 'node:test'
-import { groupVersions, splitRemoteRef } from '../lib/pointer-official.mjs'
+import { groupVersions, officialBranch, splitRemoteRef } from '../lib/pointer-official.mjs'
+import { isClosed } from '../lib/pointer.mjs'
 import { atelierRun, commit, git, makeRepository, workItemDirectoryOf, writeWorkItem } from './helpers.mjs'
 
 // The official branch of a work item (ADR 0048), observed through `atelier use <id> --json` run from a
@@ -95,6 +96,23 @@ describe('groupVersions: a remote ref joins the branch whose remote it is', () =
     // Without a local ref, a remote ref of another remote than the one of its branch still joins no group.
     assert.deepEqual(groupVersions([remote('upstream/feat/y')], () => 'origin'), [])
     assert.deepEqual(groupVersions([remote('a/b/c')], () => 'origin'), [])
+  })
+})
+
+describe('officialBranch: a branch is closed when any of its kept refs holds a closed version', () => {
+  // As the CLI does (lib/cli/pointer-official.mjs): the version is closed when its header is.
+  const isClosedVersion = (version) => isClosed({ data: version.data ?? {} })
+  const version = (name, local, status) => ({ name, local, declared: 'feat/x', commit: null, current: false, data: { status, branch: 'feat/x' } })
+  const closedHoldersOf = (groups) => officialBranch({ groups, isClosedVersion, contains: () => false, independent: (commits) => commits }).closedHolders
+
+  it('main local porte X ouvert (en retard), origin/main porte X clos : main est une branche où X est clos ; ouvert des deux côtés : elle ne l’est pas [FEAT-119 AC-25]', () => {
+    assert.deepEqual(closedHoldersOf([{ branch: 'main', local: version('main', true, 'in-progress'), remote: version('origin/main', false, 'done') }]), ['main'])
+    assert.deepEqual(closedHoldersOf([{ branch: 'main', local: version('main', true, 'in-progress'), remote: version('origin/main', false, 'in-progress') }]), [])
+  })
+
+  it('main local porte X clos et origin/main X ouvert, ou les deux X clos : main est une branche où X est clos, nommée une seule fois [FEAT-119 AC-25]', () => {
+    assert.deepEqual(closedHoldersOf([{ branch: 'main', local: version('main', true, 'done'), remote: version('origin/main', false, 'in-progress') }]), ['main'])
+    assert.deepEqual(closedHoldersOf([{ branch: 'main', local: version('main', true, 'done'), remote: version('origin/main', false, 'done') }]), ['main'])
   })
 })
 

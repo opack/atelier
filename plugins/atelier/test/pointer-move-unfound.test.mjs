@@ -134,6 +134,24 @@ describe('atelier move: the current branch becomes the official branch of a work
     assertLine(run.stderr, [/^atelier : /, /FEAT-1/, /clos/, /\bmain\b/], 'avertissement : FEAT-1 est clos sur main')
   })
 
+  it('la branche par défaut locale porte X ouvert, en retard sur sa ref distante qui porte X clos : l’avertissement dit que X y est clos et la nomme [FEAT-119 AC-25]', () => {
+    // main holds FEAT-1 open, origin/main (not pulled) holds it done; feat/y forks before the close.
+    const directory = repositoryWithOrigin()
+    branchWith(directory, 'feat/x', [{ id: 'FEAT-1' }])
+    git(directory, 'branch', 'feat/y')
+    git(directory, 'update-ref', 'refs/heads/main', 'feat/x')
+    writeWorkItem(directory, { id: 'FEAT-1', status: 'done' })
+    git(directory, 'add', '-A')
+    commit(directory, 'docs(work-items): [FEAT-1] close')
+    git(directory, 'update-ref', 'refs/remotes/origin/main', 'feat/x')
+    git(directory, 'switch', '-q', 'feat/y')
+    git(directory, 'branch', '-q', '-D', 'feat/x')
+    const before = specOf(directory, 'FEAT-1')
+
+    const run = assertMoved(directory, move(directory, 'FEAT-1', '--json'), { from: 'feat/x', to: 'feat/y', before, others: ['main'], fromGone: true })
+    assertLine(run.stderr, [/^atelier : /, /FEAT-1/, /clos/, /\bmain\b/], 'avertissement : FEAT-1 est clos sur main (sa ref distante)')
+  })
+
   it('les autres branches ne portent que des versions ouvertes de X : aucun avertissement ne dit que X est clos [FEAT-119 AC-25]', () => {
     const directory = undeclaredRepository()
     git(directory, 'switch', '-q', 'feat/a')
