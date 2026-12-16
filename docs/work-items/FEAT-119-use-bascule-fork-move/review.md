@@ -254,3 +254,24 @@ Informations : remarques du relecteur sans rien à trancher, sans identifiant ; 
   - Cible `t` qui porte X clos : bascule rendue puis refus « clos » à la relance (bruyant, sans dégât).
   - `lib/pointer.mjs` fait 393 lignes.
 - Bilan de la revue : aucun bloquant ; deux corrections directes (RD17, RD18) ; une décision (RD19) corrigée sur décision de l'utilisateur, avec amendement d'AC-25. Tests ajoutés en route : TR16 à TR18, OD27.
+
+## Revue 2 : tranche 6 : 2026-12-16
+- Commit revu : 860935b
+- Base : 1773db8 (slice_base)
+- Corrections depuis la revue 1 : b2b3254, 16357b6, 26cbfc7, 8e30090, 04b1d6f
+
+### Bloquant
+| Point | Fichier | Traitement |
+|---|---|---|
+| Aucun | | |
+
+### À discuter
+| Point | Fichier | Traitement |
+|---|---|---|
+| Aucun | | |
+
+- Informations :
+  - `isClosedVersion` est assemblé dans la CLI et recopié dans `test/pointer-official.test.mjs` : un changement du prédicat n'est vu que par les tests de bout en bout.
+  - Une version close portée par la seule ref distante de la branche courante ne donne pas d'avertissement (AC-25 : « autre branche ») ; l'écart apparaît au push.
+  - Le commentaire de retour d'`officialBranch` ne liste pas `closedHolders` (décrit juste en dessous).
+- Bilan de la revue : RD17, RD18, RD19 confirmés réglés ; aucun point nouveau.
