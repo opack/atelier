@@ -10,6 +10,7 @@ created_at: 2026-12-16
 signed_by:
 signed_at:
 rel_origin: FEAT-107
+spec_reviewed_at: 2026-12-16
 ---
 
 # FEAT-122 Rendre le titre de session à atelier par /rename auto
