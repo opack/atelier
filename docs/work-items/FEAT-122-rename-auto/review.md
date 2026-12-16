@@ -26,3 +26,23 @@ Informations : remarques du relecteur sans rien à trancher, sans identifiant ; 
   - La scission c0b5ce2 est un déplacement à l'identique, hors le nom corrigé du test d'`isOff` (FEAT-107/F3, décidé par l'utilisateur).
   - Aucun test modifié après `tests_commit` 8f5688d.
 - Bilan de la revue : aucun bloquant ; RD1 relevé de correction directe en décision (il touche un test figé), corrigé par réouverture des tests (choix d'Opack).
+
+## Revue 2 : tranche 1 : 2026-12-16
+- Commit revu : 9d78975cdd37c84af2fc2f3ed8072560fe174334
+- Base : origin/main (1af56f503ea484bb146cf8e8f87bd6d8b9a25bcf)
+- Corrections depuis la revue 1 : 2594dc8 (RD1)
+
+### Bloquant
+| Point | Fichier | Traitement |
+|---|---|---|
+| Aucun | | |
+
+### À discuter
+| Point | Fichier | Traitement |
+|---|---|---|
+| Aucun | | |
+
+- Informations :
+  - RD1 vérifié : l'import a disparu, aucune assertion touchée ; réouverture, relecture, regel (2594dc8) et vérification du surapprentissage refaite, conformes aux ADR 0006 et 0012.
+  - Forme : l'amendement de réouverture de la spec écrit « retirer l import » sans apostrophe, sans effet.
+- Bilan de la revue : aucun point ; la tranche 1 peut être validée.
