@@ -3,6 +3,7 @@
 import { gitOutput, isAncestor, isAncestorOfHead } from './common.mjs'
 import { remoteOfBranchFunction, remotesOf } from './remote.mjs'
 import { discardedRefs, groupVersions, needsCommit, officialBranch, splitRemoteRef } from '../pointer-official.mjs'
+import { isClosed } from '../pointer.mjs'
 import { headerOf } from '../relations.mjs'
 import { readWorkItemIndex } from './relations.mjs'
 
@@ -19,7 +20,7 @@ export function readOfficialBranch(projectRoot, config, id, current) {
   const { index } = readWorkItemIndex(projectRoot, config, current)
   const entry = index.get(id)
   if (!entry) {
-    return { kind: 'unfound', branch: null, ref: null, commit: null, candidates: [], data: null, holders: [], discarded: [], discardedTracks: [], headHasVersion: false, local: false, localBehind: false, remoteRef: null, header: null }
+    return { kind: 'unfound', branch: null, ref: null, commit: null, candidates: [], data: null, holders: [], closedHolders: [], discarded: [], discardedTracks: [], headHasVersion: false, local: false, localBehind: false, remoteRef: null, header: null }
   }
   const folderOf = (directory) => `${config.workItemsDir.replaceAll('\\', '/').replace(/\/$/, '')}/${directory}`
   const versions = entry.branches.map((version) => ({ name: version.branch, local: version.local, declared: version.data?.branch ?? '', directory: version.directory, commit: null, current: false, data: version.data ?? null }))
@@ -37,6 +38,7 @@ export function readOfficialBranch(projectRoot, config, id, current) {
   const result = officialBranch({
     groups,
     discarded: discardedRefs(versions, groups),
+    isClosedVersion: (version) => isClosed({ data: version.data ?? {} }),
     contains: (a, b) => isAncestor(projectRoot, b, a),
     independent: (commits) => gitOutput(projectRoot, ['merge-base', '--independent', ...commits])?.split('\n').filter(Boolean) ?? commits,
   })

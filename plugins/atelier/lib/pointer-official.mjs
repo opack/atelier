@@ -87,9 +87,12 @@ function groupVersion(group, contains) {
 // `holders` are the branches that carry a version of the work item, whatever the kind; `discarded` are the remote
 // refs that carry one too but belong to no group (see discardedRefs). Whether the branch
 // exists locally and is behind its remote one is a fact of git: the caller adds it.
-export function officialBranch({ groups, contains, independent, discarded = [] }) {
-  const none = { branch: null, ref: null, commit: null, candidates: [], data: null, holders: groups.map((group) => group.branch), discarded }
+// `closedHolders` are those of the holders where any kept ref (local or remote) carries a closed version
+// (`isClosedVersion(version)`, given by the caller), once per branch, not only the resolved version.
+export function officialBranch({ groups, contains, independent, discarded = [], isClosedVersion = () => false }) {
   const resolved = groups.map((group) => ({ group, ...(needsCommit(group) ? groupVersion(group, contains) : { version: group.local ?? group.remote }) }))
+  const closedHolders = groups.filter((group) => [group.local, group.remote].some((version) => version && isClosedVersion(version))).map((group) => group.branch)
+  const none = { branch: null, ref: null, commit: null, candidates: [], data: null, holders: groups.map((group) => group.branch), closedHolders, discarded }
   const diverged = resolved.find((entry) => entry.diverged)
   if (diverged) {
     return { ...none, kind: 'diverged', branch: diverged.group.branch }

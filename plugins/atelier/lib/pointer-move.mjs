@@ -177,5 +177,8 @@ function decideUnfoundMove({ id, branch, target, header, official, defaultBranch
   if (others.length) {
     warnings.push(`${id} existe aussi sur : ${others.join(', ')}.`)
   }
+  for (const closed of (official.closedHolders ?? []).filter((holder) => holder !== to)) {
+    warnings.push(`${id} est clos sur ${closed} : ce déplacement le rouvre ici.`)
+  }
   return { move: true, from: from || 'aucune branche déclarée', to, fromExists: declaredExists, warnings: [...warnings, ...guard.warnings] }
 }
