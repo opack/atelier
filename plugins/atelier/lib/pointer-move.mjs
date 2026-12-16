@@ -3,6 +3,7 @@
 
 import { VOCABULARY } from './vocabulary.mjs'
 import { absentRefusal, ambiguousRefusal, cleanTreeRefusal, closedThereWarning, divergedRefusal, DETACHED_HEAD, fastForwardAction, isClosed, isOnBranch, leavingGuard, officialRuleApplies, switchAction, trackAction, UNKNOWN_BRANCH, unknownRefusal, worktreeRefusal } from './pointer.mjs'
+import { discardedCause } from './pointer-official.mjs'
 import { FIXED_NAMES, specStatus } from './common.mjs'
 
 const ENTRY_TERMS = VOCABULARY.decisionEntry
@@ -14,13 +15,27 @@ export function officialSource(official) {
 }
 
 // The dated entry of decisions.md for a move of `id` from branch `from` to branch `to`, with its optional `reason`.
-export function moveEntry({ date, id, from, to, reason = '' }) {
+// `fromExists` says whether the old branch still exists: the consequence only says so when it does.
+export function moveEntry({ date, id, from, to, reason = '', fromExists = true }) {
   const lines = [`## ${date} : ${ENTRY_TERMS.title} ${id} : ${from} → ${to}`]
   if (reason.trim()) {
     lines.push(`- ${ENTRY_TERMS.reason} : ${reason.trim()}`)
   }
-  lines.push(`- ${ENTRY_TERMS.consequence} : ${from} existe encore avec son en-tête périmé ; ${to} fait foi.`)
+  lines.push(`- ${ENTRY_TERMS.consequence} : ${fromExists ? `${from} existe encore avec son en-tête périmé ; ` : ''}${to} fait foi.`)
   return lines.join('\n')
+}
+
+// Messages shared by the found and the unfound paths.
+function defaultBranchRefusal(id, to) {
+  return `${to} est la branche par défaut : elle ne peut pas devenir la branche officielle de ${id}. Passe sur une branche de travail, puis relance la commande.`
+}
+
+function staleBranchWarning(from, defaultBranch) {
+  return `la branche ${from} existe encore, avec un en-tête périmé${from === defaultBranch ? '' : ' : juge-la avec /atelier:branches'}.`
+}
+
+function discardedTargetRefusal(to, discarded) {
+  return `${to} n’existe que sur des refs distantes écartées : ${discarded.join(', ')} (leur remote n’est pas celui que retient la règle du remote). Pour faire suivre la branche à la ref voulue : git branch --track ${to} ${discarded[0]}, puis relance la commande.`
 }
 
 // Whether the rule of the official branch applies to `id`: not an EPIC without integration branch, judged on its
@@ -37,8 +52,9 @@ export function moveRuleApplies({ branch, header = null, official = null }) {
 // designate, when it has no local branch nor designated remote ref), holds (it contains the official version), behind (it is an
 // ancestor of the official source) }.
 // `headers`, `entries`, `freePaths`, `workItemsDir`, `mode` and `ignoreCase` feed the guards of an attachment (see leavingGuard).
-// → { refusal }, { actions, warnings } (git to run first, nothing is written) or { move, from, to, warnings }.
-export function decideMove({ id, branch, target = null, header = null, official, defaultBranch = null, changedFiles = [], worktrees = [], destination, headers = [], entries = {}, freePaths = [], workItemsDir, mode, ignoreCase = false }) {
+// `declaredExists`: the branch declared by `header` still exists (only read when the official branch is not found).
+// → { refusal }, { actions, warnings } (git to run first, nothing is written) or { move, from, to, fromExists, warnings }.
+export function decideMove({ id, branch, target = null, header = null, official, defaultBranch = null, changedFiles = [], worktrees = [], destination, headers = [], entries = {}, freePaths = [], workItemsDir, mode, ignoreCase = false, declaredExists = false }) {
   if (branch === null || branch === undefined) {
     return { refusal: UNKNOWN_BRANCH }
   }
@@ -55,7 +71,7 @@ export function decideMove({ id, branch, target = null, header = null, official,
     if (!official.header) {
       return { refusal: unknownRefusal(id) }
     }
-    return { refusal: `La branche officielle de ${id} est introuvable (aucune version ne déclare sa propre branche) : le déplacement n’est pas encore possible.` }
+    return decideUnfoundMove({ id, branch, target, header, official, defaultBranch, changedFiles, worktrees, destination, headers, entries, freePaths, workItemsDir, mode, ignoreCase, declaredExists })
   }
   if (official.kind === 'ambiguous') {
     return { refusal: ambiguousRefusal(id, official) }
@@ -65,7 +81,7 @@ export function decideMove({ id, branch, target = null, header = null, official,
   }
   const to = target ?? branch
   if (to === defaultBranch) {
-    return { refusal: `${to} est la branche par défaut : elle ne peut pas devenir la branche officielle de ${id}. Passe sur une branche de travail, puis relance la commande.` }
+    return { refusal: defaultBranchRefusal(id, to) }
   }
   if (to === official.branch) {
     return { refusal: `${to} est déjà la branche officielle de ${id} : rien à déplacer ; si le déplacement n’est pas encore commité, commite la spec et ${FIXED_NAMES.decisions}.` }
@@ -86,7 +102,7 @@ export function decideMove({ id, branch, target = null, header = null, official,
   if (switching && !destination.local && !destination.remoteRef) {
     const discarded = destination.discarded ?? []
     if (discarded.length) {
-      return { refusal: `${to} n’existe que sur des refs distantes écartées : ${discarded.join(', ')} (leur remote n’est pas celui que retient la règle du remote). Pour faire suivre la branche à la ref voulue : git branch --track ${to} ${discarded[0]}, puis relance la commande.` }
+      return { refusal: discardedTargetRefusal(to, discarded) }
     }
     return { actions: [['switch', '--no-track', '-c', to, source]], warnings }
   }
@@ -111,7 +127,54 @@ export function decideMove({ id, branch, target = null, header = null, official,
   if (guard.refusal) {
     return guard
   }
-  const invitation = official.branch === defaultBranch ? '' : ' : juge-la avec /atelier:branches'
-  const stale = exists ? [`la branche ${official.branch} existe encore, avec un en-tête périmé${invitation}.`] : []
-  return { move: true, from: official.branch, to, warnings: [...stale, ...guard.warnings] }
+  const stale = exists ? [staleBranchWarning(official.branch, defaultBranch)] : []
+  return { move: true, from: official.branch, to, fromExists: exists, warnings: [...stale, ...guard.warnings] }
+}
+
+// `move` when the official branch cannot be found (AC-25): the move is the remedy, allowed from any non-default
+// branch that holds the work item, without containment. A target is only switched to when it holds the work item.
+function decideUnfoundMove({ id, branch, target, header, official, defaultBranch, changedFiles, worktrees, destination, headers, entries, freePaths, workItemsDir, mode, ignoreCase, declaredExists }) {
+  const to = target ?? branch
+  if (to === defaultBranch) {
+    return { refusal: defaultBranchRefusal(id, to) }
+  }
+  const holders = official.holders ?? []
+  if (to !== branch) {
+    if (changedFiles.length) {
+      return { refusal: cleanTreeRefusal(`Une bascule vers ${to}`, changedFiles) }
+    }
+    const other = worktrees.find((worktree) => worktree.branch === to)
+    if (other) {
+      return { refusal: worktreeRefusal(to, other.path) }
+    }
+    const discarded = destination?.discarded ?? []
+    if (discarded.length && !destination.local && !destination.remoteRef) {
+      return { refusal: discardedTargetRefusal(to, discarded) }
+    }
+    if (!holders.includes(to) || !(destination?.local || destination?.remoteRef)) {
+      return { refusal: `${to} ne porte pas ${id} (branches où il existe : ${holders.join(', ') || 'aucune'}) : le déplacement ne peut se faire que depuis une branche qui le porte.` }
+    }
+    return { actions: [destination.local ? switchAction(to) : trackAction(to, destination.remoteRef)], warnings: [] }
+  }
+  if (!header) {
+    const cause = discardedCause(official.discardedTracks ?? [])
+    if (!holders.length && cause) {
+      return { refusal: `${id} n’existe que sur des refs distantes écartées.${cause}` }
+    }
+    return { refusal: holders.length ? `${id} est absent de l’arbre courant. Branches où ${id} existe : ${holders.join(', ')}. Passe sur l’une d’elles, puis relance la commande.${cause}` : absentRefusal(id) }
+  }
+  const guard = leavingGuard({ id, branch, headers, entries, changedFiles, freePaths, workItemsDir, mode, ignoreCase })
+  if (guard.refusal) {
+    return guard
+  }
+  const from = header.data?.branch ?? ''
+  const others = holders.filter((holder) => holder !== to)
+  const warnings = []
+  if (declaredExists) {
+    warnings.push(staleBranchWarning(from, defaultBranch))
+  }
+  if (others.length) {
+    warnings.push(`${id} existe aussi sur : ${others.join(', ')}.`)
+  }
+  return { move: true, from: from || 'aucune branche déclarée', to, fromExists: declaredExists, warnings: [...warnings, ...guard.warnings] }
 }

@@ -115,3 +115,12 @@ export function officialBranch({ groups, contains, independent, discarded = [] }
   const winners = committed.filter((entry) => entry.version.commit === tips[0])
   return found(winners.find((entry) => entry.version.current) ?? winners[0])
 }
+
+// The sentence that names the discarded remote refs (`discardedTracks`: [{ ref, branch, local }]) and the git command
+// that makes a branch follow each of them; '' when there is none. Shared by `use` and `move`.
+export function discardedCause(discarded) {
+  if (!discarded.length) {
+    return ''
+  }
+  return ` Refs écartées : ${discarded.map((track) => track.ref).join(', ')} (leur remote n’est pas celui que retient la règle du remote). Pour faire suivre la branche à la ref voulue, puis relancer la commande : ${discarded.map((track) => (track.local ? `git branch --set-upstream-to=${track.ref} ${track.branch}` : `git branch --track ${track.branch} ${track.ref}`)).join(' ou ')}.`
+}
