@@ -10,7 +10,7 @@ created_at: 2026-12-13
 signed_by: Opack
 signed_at: 2026-12-13
 slice_tdd: yes
-tests_commit: 
+tests_commit: 58dd917
 slice: 7
 slice_base: 1a05aa7e295a522ad19a63814e4d127d367fdde2
 adrs_reviewed: 0050
@@ -204,3 +204,4 @@ Dépôts jetables (helpers de `test/`, `helpers-companion.mjs` pour le compagnon
 - 2026-12-16 : tests rouverts (gel quitté : 07bbac7) : OD28 : en compagnon, move refusé quand la branche déclarée n’existe que sur un remote écarté ; OD29 : refus de divergence propre au compagnon
 - 2026-12-16 : tests regelés : a6f8479
 - 2026-12-16 : tests rouverts (gel quitté : a6f8479) : RB3 : use et --here refusés sur divergence de b et r/b en compagnon ; RD20 : refus d’identifiant inconnu propre au compagnon ; RD21 : textes de move en compagnon
+- 2026-12-16 : tests regelés : 58dd917
