@@ -284,7 +284,7 @@ Une entrée écrite par l'IA sans accord de l'utilisateur, à tout niveau de sup
 - Ancienne branche de l'entrée de `decisions.md` : le `branch:` déclaré dans l'arbre courant (le changement réel de la spec). Écarté : écrire « introuvable ».
 - Sortie `--json` vérifiée comme en AC-20 (`spec.path`, `decisions.path`). Écarté : ne rien vérifier (une sortie sans `decisions` passerait, la skill ne commiterait que la spec).
 - Ancienne branche disparue : aucun avertissement ni texte d'entrée ne dit qu'elle « existe encore ». Écarté : ne rien vérifier (message et entrée faux).
-- Utilitaires de test partagés (`entriesOfToday`, `refusedMove`, `currentOf`) dans `helpers-move.mjs` (Claude : `helpers.mjs` aurait dépassé 400 lignes et cassé REF-29 AC-4 ; convention `helpers-<domaine>.mjs` du dépôt) ; les copies des fichiers figés s'aligneront à leur réouverture. Écarté : copies locales (le point reviendrait à la revue, comme RD5).
+- Utilitaires de test partagés (`entriesOfToday`, `refusedMove`, `currentOf`) dans `helpers-move.mjs` (`helpers.mjs` aurait dépassé 400 lignes et cassé REF-29 AC-4 ; convention `helpers-<domaine>.mjs` du dépôt) ; les copies des fichiers figés s'aligneront à leur réouverture. Écarté : copies locales (le point reviendrait à la revue, comme RD5).
 - Cas ajoutés par la relecture des tests (corrections directes) : aucune autre branche ne porte X (branche renommée), plusieurs autres branches, cible seulement sur le remote désigné (`switch -c t --track origin/t`, comme AC-22).
 
 ## 2026-12-16 : tranche 6, vérification de surapprentissage (OD22 à OD25)
@@ -297,4 +297,8 @@ Une entrée écrite par l'IA sans accord de l'utilisateur, à tout niveau de sup
 - Contexte : `t` locale en retard sans X, `origin/t` porte X (chemin introuvable) : `move X t` rend la bascule, puis `move` et `use` renvoient vers `t` où l'on est déjà ; rien n'est écrit. Le message de `use` a le même défaut.
 - Retenu : ne rien changer dans ce chantier ; suite au bilan : traiter `use` et `move` ensemble (avance rapide de `t` sur `r/t` si possible, refus sinon).
 - Écarté : refus ciblé dans `move` seul (une réouverture de plus pour un échec bruyant sans dégât) ; correction complète ici (fait git de plus, hors du périmètre de la tranche).
-- Implémentation d'OD22 à OD25 (Claude) : texte de `use` (OD4) mutualisé dans `discardedCause` (`lib/pointer-official.mjs`, sans import) pour éviter un cycle avec `pointer-move.mjs` ; `declaredExists` calculé côté CLI depuis `official.holders`.
+- Implémentation d'OD22 à OD25 : texte de `use` (OD4) mutualisé dans `discardedCause` (`lib/pointer-official.mjs`, sans import) pour éviter un cycle avec `pointer-move.mjs` ; `declaredExists` calculé côté CLI depuis `official.holders`.
+
+## 2026-12-16 : tranche 6, choix d'implémentation de `move` sur le chemin introuvable
+- `decideUnfoundMove` (`lib/pointer-move.mjs`) : ordre des refus : par défaut, puis pour une cible arbre propre, worktree, refs écartées (OD25), cible qui ne porte pas X (un seul refus pour « absente » et « sans X », qui nomme `t` et liste les branches) ; sans cible, X absent ici (liste des branches, cause des refs écartées), garde-fou de `use`, puis déplacement. Écarté : deux messages distincts pour la cible ; tester la cible porteuse avant l'arbre propre.
+- `branch:` vide : l'entrée nomme « aucune branche déclarée ». Cible seulement sur un remote non désigné : refus d'OD18 (refs et `git branch --track`).
