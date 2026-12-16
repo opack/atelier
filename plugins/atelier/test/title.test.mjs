@@ -1,7 +1,6 @@
 import assert from 'node:assert/strict'
 import { describe, it } from 'node:test'
 import { isOff, renderTitle, stepWord } from '../lib/title.mjs'
-import { REMEMBERED_SESSIONS, rememberTitle, shouldWriteTitle, titleHookAnswer } from '../lib/title.mjs'
 
 // The summary the title is rendered from: a child of EPIC-55, lot 6, in slice 2 of 4.
 const summary = (overrides = {}) => ({
