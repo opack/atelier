@@ -337,3 +337,8 @@ Une entrée écrite par l'IA sans accord de l'utilisateur, à tout niveau de sup
 - RD20 (correction directe) : en compagnon, un identifiant absent du compagnon reçoit un refus propre (vérifier l'identifiant ou mettre à jour le compagnon), sans le conseil « git fetch » qui ne ramène rien du compagnon.
 - RD21 (décision de l'utilisateur) : en compagnon, l'avertissement et l'entrée de `decisions.md` de `move` disent que `b` existe encore dans le projet, sans « en-tête périmé » ni `/atelier:branches` (indisponible en compagnon). Écarté : corriger le seul avertissement (phrase fausse versionnée) ; ne rien faire.
 - Tests de la revue 1 (réouverture) : RB3, RD20, RD21, renforcés par les corrections directes de la relecture des tests TR29 (remède de fusion dans le refus de divergence), TR30 (`--here` sur `b` divergée), TR31 (identifiant inconnu avec `--here` et avec cible), TR32 (assertions de RD21 sur une même ligne, tout « périmé » exclu), TR33 (chemin introuvable : aucun « existe encore »). Imports inutiles de `pointer-companion.test.mjs` retirés (D1).
+
+## 2026-12-16 (Claude) : tranche 8, skills `use`, `move` et `new`
+- `move` demande la raison une seule fois, avant le premier lancement, et seulement si elle manque ; sans raison donnée, la commande se lance sans `--reason`. Sujet de commit `move branch`, sur le modèle de `use branch`.
+- `new` : des actions rendues par `atelier use` sur un chantier neuf sont une erreur, rapportée sans les lancer (un chantier neuf se rattache à la branche courante qu'on vient de choisir). Écarté : les lancer comme `use`.
+- `move` en compagnon : le compagnon est poussé par `atelier commit-docs`, la branche du projet toujours selon `atelier remote --json`, sans juger elle-même si elle est neuve ou avancée (ADR 0026).
