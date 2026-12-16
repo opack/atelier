@@ -10,7 +10,7 @@ created_at: 2026-12-13
 signed_by: Opack
 signed_at: 2026-12-13
 slice_tdd: yes
-tests_commit: 
+tests_commit: 16357b6
 slice: 6
 slice_base: 1773db89e49bf83e062ba9265fd0999ac49b03da
 adrs_reviewed: 0050
@@ -197,3 +197,4 @@ Dépôts jetables (helpers de `test/`, `helpers-companion.mjs` pour le compagnon
 - 2026-12-16 : tests regelés : c1433e1
 - 2026-12-16 : AC-25, chemin introuvable : « existe encore » seulement si la branche déclarée porte X (OD22) ; cible ou X présents seulement sur des refs écartées refusés comme en AC-3 avec les refs et `git branch --track` (OD25) ; vérification de surapprentissage, tranche 6, décision de l'utilisateur, couverte par les tests regelés en c1433e1.
 - 2026-12-16 : tests rouverts (gel quitté : c1433e1) : RD19 : avertir que X est clos sur une autre branche (chemin introuvable de move)
+- 2026-12-16 : tests regelés : 16357b6
