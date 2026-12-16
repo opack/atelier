@@ -66,10 +66,7 @@ export function commandMove(args) {
   const to = target ?? branch
   const remoteOf = remoteOfBranchFunction(projectRoot)
   const destination = official && (official.kind === 'found' || (official.kind === 'unfound' && official.header)) ? destinationOf(projectRoot, official, to, to === branch, remoteOf) : null
-  const declared = header?.data?.branch
-  const declaredExists = official?.kind === 'unfound' && Boolean(declared) && (official.holders ?? []).includes(declared)
   const decision = decideMove({
-    declaredExists,
     headers,
     entries,
     freePaths: config.freePaths,

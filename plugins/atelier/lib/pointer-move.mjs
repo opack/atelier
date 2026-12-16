@@ -3,7 +3,7 @@
 
 import { VOCABULARY } from './vocabulary.mjs'
 import { absentRefusal, ambiguousRefusal, cleanTreeRefusal, closedThereWarning, divergedRefusal, DETACHED_HEAD, fastForwardAction, isClosed, isOnBranch, leavingGuard, officialRuleApplies, switchAction, trackAction, UNKNOWN_BRANCH, unknownRefusal, worktreeRefusal } from './pointer.mjs'
-import { discardedCause } from './pointer-official.mjs'
+import { discardedCause, discardedOnlyRefusal } from './pointer-official.mjs'
 import { FIXED_NAMES, specStatus } from './common.mjs'
 
 const ENTRY_TERMS = VOCABULARY.decisionEntry
@@ -15,7 +15,8 @@ export function officialSource(official) {
 }
 
 // The dated entry of decisions.md for a move of `id` from branch `from` to branch `to`, with its optional `reason`.
-// `fromExists` says whether the old branch still exists: the consequence only says so when it does.
+// `fromExists` says whether the old branch still carries the work item (official branch not found) or still exists
+// (found): the consequence only says so when it does.
 export function moveEntry({ date, id, from, to, reason = '', fromExists = true }) {
   const lines = [`## ${date} : ${ENTRY_TERMS.title} ${id} : ${from} → ${to}`]
   if (reason.trim()) {
@@ -52,9 +53,8 @@ export function moveRuleApplies({ branch, header = null, official = null }) {
 // designate, when it has no local branch nor designated remote ref), holds (it contains the official version), behind (it is an
 // ancestor of the official source) }.
 // `headers`, `entries`, `freePaths`, `workItemsDir`, `mode` and `ignoreCase` feed the guards of an attachment (see leavingGuard).
-// `declaredExists`: the branch declared by `header` still exists (only read when the official branch is not found).
 // → { refusal }, { actions, warnings } (git to run first, nothing is written) or { move, from, to, fromExists, warnings }.
-export function decideMove({ id, branch, target = null, header = null, official, defaultBranch = null, changedFiles = [], worktrees = [], destination, headers = [], entries = {}, freePaths = [], workItemsDir, mode, ignoreCase = false, declaredExists = false }) {
+export function decideMove({ id, branch, target = null, header = null, official, defaultBranch = null, changedFiles = [], worktrees = [], destination, headers = [], entries = {}, freePaths = [], workItemsDir, mode, ignoreCase = false }) {
   if (branch === null || branch === undefined) {
     return { refusal: UNKNOWN_BRANCH }
   }
@@ -71,7 +71,7 @@ export function decideMove({ id, branch, target = null, header = null, official,
     if (!official.header) {
       return { refusal: unknownRefusal(id) }
     }
-    return decideUnfoundMove({ id, branch, target, header, official, defaultBranch, changedFiles, worktrees, destination, headers, entries, freePaths, workItemsDir, mode, ignoreCase, declaredExists })
+    return decideUnfoundMove({ id, branch, target, header, official, defaultBranch, changedFiles, worktrees, destination, headers, entries, freePaths, workItemsDir, mode, ignoreCase })
   }
   if (official.kind === 'ambiguous') {
     return { refusal: ambiguousRefusal(id, official) }
@@ -133,7 +133,7 @@ export function decideMove({ id, branch, target = null, header = null, official,
 
 // `move` when the official branch cannot be found (AC-25): the move is the remedy, allowed from any non-default
 // branch that holds the work item, without containment. A target is only switched to when it holds the work item.
-function decideUnfoundMove({ id, branch, target, header, official, defaultBranch, changedFiles, worktrees, destination, headers, entries, freePaths, workItemsDir, mode, ignoreCase, declaredExists }) {
+function decideUnfoundMove({ id, branch, target, header, official, defaultBranch, changedFiles, worktrees, destination, headers, entries, freePaths, workItemsDir, mode, ignoreCase }) {
   const to = target ?? branch
   if (to === defaultBranch) {
     return { refusal: defaultBranchRefusal(id, to) }
@@ -159,7 +159,7 @@ function decideUnfoundMove({ id, branch, target, header, official, defaultBranch
   if (!header) {
     const cause = discardedCause(official.discardedTracks ?? [])
     if (!holders.length && cause) {
-      return { refusal: `${id} n’existe que sur des refs distantes écartées.${cause}` }
+      return { refusal: discardedOnlyRefusal(id, cause) }
     }
     return { refusal: holders.length ? `${id} est absent de l’arbre courant. Branches où ${id} existe : ${holders.join(', ')}. Passe sur l’une d’elles, puis relance la commande.${cause}` : absentRefusal(id) }
   }
@@ -168,6 +168,7 @@ function decideUnfoundMove({ id, branch, target, header, official, defaultBranch
     return guard
   }
   const from = header.data?.branch ?? ''
+  const declaredExists = Boolean(from) && holders.includes(from)
   const others = holders.filter((holder) => holder !== to)
   const warnings = []
   if (declaredExists) {

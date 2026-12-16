@@ -4,7 +4,7 @@
 import { matchesAny, nonCodePaths, parseFrontMatter, specStatus } from './common.mjs'
 import { hasIntegrationBranch, isEpicHeader } from './integration.mjs'
 import { CLOSED_STATUSES } from './relations.mjs'
-import { discardedCause } from './pointer-official.mjs'
+import { discardedCause, discardedOnlyRefusal } from './pointer-official.mjs'
 
 // ---------- Pointer content ----------
 
@@ -305,7 +305,7 @@ export function decideUse({ id, branch, headers = [], entries = {}, changedFiles
       if (!target || !write || fork) {
         const cause = discardedCause(official.discardedTracks ?? [])
         if (official.holders.length === 0) {
-          return { refusal: `${id} n’existe que sur des refs distantes écartées.${cause}` }
+          return { refusal: discardedOnlyRefusal(id, cause) }
         }
         return { refusal: `La branche officielle de ${id} est introuvable (aucune version ne déclare sa propre branche). Branches où ${id} existe : ${official.holders.join(', ')}. Depuis l’une d’elles, lance « /atelier:move ${id} ».${cause}` }
       }

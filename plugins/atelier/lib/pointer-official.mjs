@@ -124,3 +124,8 @@ export function discardedCause(discarded) {
   }
   return ` Refs écartées : ${discarded.map((track) => track.ref).join(', ')} (leur remote n’est pas celui que retient la règle du remote). Pour faire suivre la branche à la ref voulue, puis relancer la commande : ${discarded.map((track) => (track.local ? `git branch --set-upstream-to=${track.ref} ${track.branch}` : `git branch --track ${track.branch} ${track.ref}`)).join(' ou ')}.`
 }
+
+// The refusal of an id that only exists on discarded remote refs; `cause` comes from `discardedCause`.
+export function discardedOnlyRefusal(id, cause) {
+  return `${id} n’existe que sur des refs distantes écartées.${cause}`
+}
