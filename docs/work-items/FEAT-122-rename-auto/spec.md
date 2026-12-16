@@ -14,7 +14,7 @@ spec_reviewed_at: 2026-12-16
 adrs_reviewed: 0051
 slice_tdd: yes
 tests_reviewed_at: 2026-12-16
-tests_commit: 
+tests_commit: 2594dc8
 slice: 1
 overfit_checked_at: 
 ---
@@ -89,3 +89,4 @@ Questions si manquant : qui peut lire / écrire quoi, et où l'autorisation est-
 ## Amendements
 <!-- Après signature : une entrée datée par modification de la spec (date, quoi, pourquoi). -->
 - 2026-12-16 : tests rouverts (gel quitté : 8f5688d) : RD1 de la revue 1 : retirer l import devenu inutile de title.test.mjs après la scission
+- 2026-12-16 : tests regelés : 2594dc8
