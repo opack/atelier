@@ -15,7 +15,7 @@ slice: 6
 slice_base: 1773db89e49bf83e062ba9265fd0999ac49b03da
 adrs_reviewed: 0050
 tests_reviewed_at: 2026-12-16
-overfit_checked_at: 
+overfit_checked_at: 2026-12-16
 ---
 
 # FEAT-119 /atelier:use bascule sur la branche du chantier, use --here pour un fork, /atelier:move pour changer sa branche officielle
