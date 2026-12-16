@@ -116,6 +116,44 @@ describe('atelier move: the current branch becomes the official branch of a work
     assertMoved(directory, move(directory, 'FEAT-1', '--json'), { from: 'feat/disparue', to: 'feat/a', before, others: ['feat/b', 'feat/c'], fromGone: true })
   })
 
+  it('une autre branche porte une version close de X : le déplacement s’applique, avec un avertissement qui dit que X y est clos et nomme cette branche [FEAT-119 AC-25]', () => {
+    // feat/y forks from feat/x before FEAT-1 is closed there; feat/x is merged into main, then deleted.
+    const directory = makeRepository('main')
+    branchWith(directory, 'feat/x', [{ id: 'FEAT-1' }])
+    git(directory, 'branch', 'feat/y')
+    writeWorkItem(directory, { id: 'FEAT-1', status: 'done' })
+    git(directory, 'add', '-A')
+    commit(directory, 'docs(work-items): [FEAT-1] close')
+    git(directory, 'switch', '-q', 'main')
+    git(directory, 'merge', '-q', '--ff-only', 'feat/x')
+    git(directory, 'branch', '-q', '-D', 'feat/x')
+    git(directory, 'switch', '-q', 'feat/y')
+    const before = specOf(directory, 'FEAT-1')
+
+    const run = assertMoved(directory, move(directory, 'FEAT-1', '--json'), { from: 'feat/x', to: 'feat/y', before, others: ['main'], fromGone: true })
+    assertLine(run.stderr, [/^atelier : /, /FEAT-1/, /clos/, /\bmain\b/], 'avertissement : FEAT-1 est clos sur main')
+  })
+
+  it('les autres branches ne portent que des versions ouvertes de X : aucun avertissement ne dit que X est clos [FEAT-119 AC-25]', () => {
+    const directory = undeclaredRepository()
+    git(directory, 'switch', '-q', 'feat/a')
+    const before = specOf(directory, 'FEAT-1')
+
+    const run = assertMoved(directory, move(directory, 'FEAT-1', '--json'), { from: 'feat/disparue', to: 'feat/a', before, others: ['feat/b'], fromGone: true })
+    assert.doesNotMatch(run.stderr, /clos/)
+  })
+
+  it('une autre branche que la branche par défaut porte une version abandonnée de X : l’avertissement dit que X y est clos et nomme cette branche [FEAT-119 AC-25]', () => {
+    const directory = makeRepository('main')
+    branchWith(directory, 'feat/a', [{ id: 'FEAT-1', relations: { branch: 'feat/disparue' } }])
+    branchWith(directory, 'feat/b', [{ id: 'FEAT-1', status: 'abandoned', relations: { branch: 'feat/disparue' } }], 'main')
+    git(directory, 'switch', '-q', 'feat/a')
+    const before = specOf(directory, 'FEAT-1')
+
+    const run = assertMoved(directory, move(directory, 'FEAT-1', '--json'), { from: 'feat/disparue', to: 'feat/a', before, others: ['feat/b'], fromGone: true })
+    assertLine(run.stderr, [/^atelier : /, /FEAT-1/, /clos/, /feat\/b/], 'avertissement : FEAT-1 est clos sur feat/b')
+  })
+
   it('un autre chantier actif de la branche avec du code non commité : refus qui cite le code, comme use, et rien n’est écrit [FEAT-119 AC-25]', () => {
     const directory = makeRepository('main')
     branchWith(directory, 'feat/x', [{ id: 'FEAT-1', relations: { branch: 'feat/disparue' } }])
