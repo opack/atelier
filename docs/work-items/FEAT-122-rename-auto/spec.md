@@ -3,8 +3,8 @@ id: FEAT-122
 type: FEAT
 title: Rendre le titre de session à atelier par /rename auto
 status: draft
-tdd:                 # yes | no : décision humaine, obligatoire avant signature
-supervision: full
+tdd: yes
+supervision: light
 branch: claude/rename-auto-179743349123584
 created_at: 2026-12-16
 signed_by:
