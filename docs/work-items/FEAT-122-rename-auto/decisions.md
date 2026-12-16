@@ -16,3 +16,10 @@ Une entrée écrite par l'IA sans accord de l'utilisateur, à tout niveau de sup
 - Écarté : mot traduit ou réglable, commande d'atelier, statu quo (voir l'ADR).
 - Conséquence : une session ne peut pas s'appeler `auto`.
 - Portée : projet, ADR 0051
+
+## 2026-12-16 : retouches de l'ADR 0051 après sa relecture (AD1, AD2)
+- AD1 : la conséquence négative dit que le titre `auto` n'est remplacé que hors des fils de Projet et quand atelier a un titre à poser, et que le mot est réservé même là où il est un mot courant.
+- AD2 : le renommage annoncé comme une rupture (ADR 0037) est ajouté aux alternatives rejetées.
+- Écarté : conditionner la règle à la transmission du titre courant par Claude Code (AD2) ; si Claude Code change, l'ADR sera remplacé.
+
+## 2026-12-16 : ADR 0051 acceptée par Opack

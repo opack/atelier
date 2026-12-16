@@ -1,6 +1,6 @@
 # 0051. Le titre de session réservé auto est un contrat stable, jamais traduit ni réglable
 
-- Date :
+- Date : 2026-12-16
 - Chantiers d'origine : FEAT-122
 <!-- Champs facultatifs, une ligne chacun, sous Chantiers d'origine :
 - Décision prise le : AAAA-MM-JJ (ADR de rattrapage seulement : date de la décision d'origine)
@@ -25,11 +25,11 @@ Option : raison. -->
 - Statu quo, sans règle écrite : un chantier de traduction remplacerait `auto` par un mot localisé ; `/rename auto` deviendrait un titre protégé comme un autre, la session resterait figée sans aucun message, et la documentation comme les habitudes seraient fausses.
 - Mot traduit selon la langue de l'utilisateur : le geste changerait avec un réglage, et une documentation ou un conseil partagé entre deux personnes de langues différentes ne vaudrait que pour l'une.
 - Mot réglable dans les options du plugin : un réglage de plus pour un gain nul, et un mot qui diffère d'une machine à l'autre pour la même personne.
+- Renommage ou retrait annoncé comme une rupture (ADR 0037) : aucun fichier ni aucune lecture stricte ne signale l'ancien mot ; après un renommage, `/rename auto` deviendrait un titre protégé comme un autre et la session resterait figée sans un message, la lecture silencieuse que l'ADR 0037 interdit.
 - Commande d'atelier pour rendre la main (`atelier title --resume`) : seul le hook reçoit l'identifiant de la session ; et en session cloud, `/rename` est le seul geste qui atteint le titre affiché par les apps (FIX-121).
 
 ## Conséquences
 <!-- Ce que la règle implique, avec au moins une conséquence négative acceptée.
 Aucun contenu de chantier : ni écart du code, ni plan d'action, ni correction ; ces suites vont dans le bilan du chantier. -->
 - `/rename auto` rend la main à atelier dans toutes les langues et toutes les versions suivantes.
-- Aucune session ne peut s'appeler `auto` (quelle que soit la casse) : ce titre n'est jamais gardé.
-- Un utilisateur francophone tape un mot anglais, qui se trouve être le même en français.
+- Hors des fils de Projet, une session ne peut pas garder le titre `auto`, quelle que soit la casse : atelier le remplace dès qu'il a un titre à poser. Le mot est réservé même là où il est un mot courant (« Auto » en allemand).
