@@ -286,3 +286,9 @@ Une entrée écrite par l'IA sans accord de l'utilisateur, à tout niveau de sup
 - Ancienne branche disparue : aucun avertissement ni texte d'entrée ne dit qu'elle « existe encore ». Écarté : ne rien vérifier (message et entrée faux).
 - Utilitaires de test partagés (`entriesOfToday`, `refusedMove`, `currentOf`) dans `helpers-move.mjs` (Claude : `helpers.mjs` aurait dépassé 400 lignes et cassé REF-29 AC-4 ; convention `helpers-<domaine>.mjs` du dépôt) ; les copies des fichiers figés s'aligneront à leur réouverture. Écarté : copies locales (le point reviendrait à la revue, comme RD5).
 - Cas ajoutés par la relecture des tests (corrections directes) : aucune autre branche ne porte X (branche renommée), plusieurs autres branches, cible seulement sur le remote désigné (`switch -c t --track origin/t`, comme AC-22).
+
+## 2026-12-16 : tranche 6, vérification de surapprentissage (OD22 à OD25)
+- OD22 (correction directe) : l'ancienne branche « existe encore » seulement si elle porte X (`official.holders`), pas dès que sa ref existe ; test ajouté. Écarté : ne rien faire (affirmation fausse versionnée dans `decisions.md`).
+- OD23 (correction directe) : tests ajoutés pour `branch:` vide sur le chemin introuvable, refus d'une cible extraite dans un autre worktree, et liste des branches où X existe dans les refus de cible.
+- OD24 (correction directe) : refus « branche par défaut » et avertissement d'OD19 partagés entre les chemins trouvé et introuvable (comme RD14).
+- OD25 : sur le chemin introuvable, une cible portant X seulement sur une ref distante écartée, ou X présent seulement sur des refs écartées, reçoit un refus qui nomme les refs écartées et le remède `git branch --track`, comme OD4 (`use`) et OD18 (chemin trouvé). Écarté : texte générique rendu exact avec exception consignée ; ne rien faire (refus faux).
