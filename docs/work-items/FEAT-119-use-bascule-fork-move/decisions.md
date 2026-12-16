@@ -292,3 +292,9 @@ Une entrée écrite par l'IA sans accord de l'utilisateur, à tout niveau de sup
 - OD23 (correction directe) : tests ajoutés pour `branch:` vide sur le chemin introuvable, refus d'une cible extraite dans un autre worktree, et liste des branches où X existe dans les refus de cible.
 - OD24 (correction directe) : refus « branche par défaut » et avertissement d'OD19 partagés entre les chemins trouvé et introuvable (comme RD14).
 - OD25 : sur le chemin introuvable, une cible portant X seulement sur une ref distante écartée, ou X présent seulement sur des refs écartées, reçoit un refus qui nomme les refs écartées et le remède `git branch --track`, comme OD4 (`use`) et OD18 (chemin trouvé). Écarté : texte générique rendu exact avec exception consignée ; ne rien faire (refus faux).
+
+## 2026-12-16 : OD26, cible dont la branche locale ne porte pas X (tranche 6)
+- Contexte : `t` locale en retard sans X, `origin/t` porte X (chemin introuvable) : `move X t` rend la bascule, puis `move` et `use` renvoient vers `t` où l'on est déjà ; rien n'est écrit. Le message de `use` a le même défaut.
+- Retenu : ne rien changer dans ce chantier ; suite au bilan : traiter `use` et `move` ensemble (avance rapide de `t` sur `r/t` si possible, refus sinon).
+- Écarté : refus ciblé dans `move` seul (une réouverture de plus pour un échec bruyant sans dégât) ; correction complète ici (fait git de plus, hors du périmètre de la tranche).
+- Implémentation d'OD22 à OD25 (Claude) : texte de `use` (OD4) mutualisé dans `discardedCause` (`lib/pointer-official.mjs`, sans import) pour éviter un cycle avec `pointer-move.mjs` ; `declaredExists` calculé côté CLI depuis `official.holders`.
