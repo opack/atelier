@@ -113,3 +113,24 @@ describe('title hook: cloud session', () => {
     }
   })
 })
+
+describe('title hook: reserved title auto in a cloud or Project session', () => {
+  it('en session cloud, le titre courant auto rend sessionTitle et la phrase du cloud avec le titre attendu [FEAT-122 AC-5]', () => {
+    const { directory } = atSliceTwo()
+    hookOutput(hookTitle(directory, promptInput(directory, 's1'), CLOUD), 'premier prompt')
+    assertSilent(hookTitle(directory, promptInput(directory, 's1', 'Mon titre'), CLOUD), 'renommé à la main')
+    assert.deepEqual(hookOutput(hookTitle(directory, promptInput(directory, 's1', 'auto'), CLOUD), 'auto'), cloudAnswer(EXPECTED))
+  })
+
+  it('en session de Projet, le titre courant auto ne change rien : la phrase de Projet une fois par titre attendu, jamais de sessionTitle [FEAT-122 AC-6]', () => {
+    for (const remote of [undefined, 'true']) {
+      const { directory } = atSliceTwo()
+      const label = `CLAUDE_CODE_REMOTE=${JSON.stringify(remote)}`
+      const project = { remote, entrypoint: 'remote_projects' }
+      assert.deepEqual(hookOutput(hookTitle(directory, promptInput(directory, 's1', 'auto'), project), label), { hookEventName: 'UserPromptSubmit', additionalContext: projectContext(EXPECTED) }, label)
+      assertSilent(hookTitle(directory, promptInput(directory, 's1', 'auto'), project), `${label}, titre attendu déjà injecté`)
+      const changed = hookTitle(directory, promptInput(directory, 's1', 'auto'), { ...project, option: '{id} {step}' })
+      assert.deepEqual(hookOutput(changed, `${label}, titre attendu changé`), { hookEventName: 'UserPromptSubmit', additionalContext: projectContext('FEAT-20 tests') }, `${label}, titre attendu changé`)
+    }
+  })
+})

@@ -149,3 +149,55 @@ describe('session title: hook answer', () => {
     }
   })
 })
+
+describe('session title: reserved title auto', () => {
+  // A run of the hook decision outside a Project, in a session where atelier wrote `FEAT-1 tests` before.
+  const decide = (input) => titleHookAnswer({ entrypoint: undefined, current: 'auto', entry: { title: 'FEAT-1 tests' }, expected: 'FEAT-1 tests', problem: null, ...input })
+  const kept = (run, previous) => (run.entry === null ? previous : run.entry)
+
+  it('le titre courant auto rend sessionTitle égal au titre attendu et retient ce titre comme le dernier écrit [FEAT-122 AC-1]', () => {
+    for (const expected of ['FEAT-1 tests', 'FEAT-1 build']) {
+      const run = decide({ expected })
+      assert.deepEqual(run.output, { hookSpecificOutput: { hookEventName: 'UserPromptSubmit', sessionTitle: expected } }, expected)
+      assert.deepEqual(decide({ current: expected, entry: kept(run, { title: 'FEAT-1 tests' }), expected }), { output: null, entry: null }, `${expected} : titre non retenu`)
+      const next = decide({ current: expected, entry: kept(run, { title: 'FEAT-1 tests' }), expected: 'FEAT-1 review' })
+      assert.equal(next.output?.hookSpecificOutput?.sessionTitle, 'FEAT-1 review', `${expected} : titre attendu changé non suivi`)
+    }
+  })
+
+  it('reconnaît auto sans tenir compte de la casse ni des espaces autour [FEAT-122 AC-2]', () => {
+    for (const current of ['auto', 'Auto', ' AUTO ', 'auto  ', 'aUtO']) {
+      assert.equal(shouldWriteTitle({ current, last: 'FEAT-1 tests', expected: 'FEAT-1 build' }), true, JSON.stringify(current))
+      assert.equal(shouldWriteTitle({ current, last: 'FEAT-1 tests', expected: 'FEAT-1 tests' }), true, `${JSON.stringify(current)}, titre attendu inchangé`)
+    }
+  })
+
+  it('protège un titre qui contient auto sans s’y réduire [FEAT-122 AC-2]', () => {
+    for (const current of ['auto-export', 'mode auto', 'automatique', 'au to']) {
+      assert.equal(shouldWriteTitle({ current, last: 'FEAT-1 tests', expected: 'FEAT-1 build' }), false, current)
+    }
+  })
+
+  it('un titre courant auto égal au dernier titre écrit n’est pas réécrit quand le titre attendu est inchangé [FEAT-122 AC-2]', () => {
+    assert.equal(shouldWriteTitle({ current: 'auto', last: 'auto', expected: 'auto' }), false)
+    assert.deepEqual(decide({ current: 'auto', entry: { title: 'auto' }, expected: 'auto' }), { output: null, entry: null })
+  })
+
+  it('après la reprise par auto, un nouveau titre donné à la main est protégé [FEAT-122 AC-3]', () => {
+    const resumed = decide({})
+    assert.equal(resumed.output?.hookSpecificOutput?.sessionTitle, 'FEAT-1 tests', 'reprise par auto')
+    const entry = kept(resumed, { title: 'FEAT-1 tests' })
+    for (const expected of ['FEAT-1 tests', 'FEAT-1 build']) {
+      assert.deepEqual(decide({ current: 'Mon titre', entry, expected }), { output: null, entry: null }, expected)
+    }
+  })
+
+  it('sans titre attendu, auto ne rend rien et garde le dernier titre retenu, puis le titre attendu s’écrit dès qu’il existe [FEAT-122 AC-4]', () => {
+    for (const missing of [null, '']) {
+      assert.deepEqual(decide({ expected: missing }), { output: null, entry: null }, JSON.stringify(missing))
+    }
+    for (const expected of ['FEAT-1 tests', 'FEAT-1 build']) {
+      assert.equal(decide({ expected }).output?.hookSpecificOutput?.sessionTitle, expected, `chantier actif : ${expected}`)
+    }
+  })
+})

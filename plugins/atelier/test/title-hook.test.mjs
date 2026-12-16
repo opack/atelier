@@ -362,3 +362,20 @@ describe('title hook: lot of a child in the plan of its EPIC', () => {
     assert.equal(writtenTitle(hookTitle(directory, promptInput(directory, 's1'))), '[E55 L2] FEAT-20 2/3 · Essai FEAT-20')
   })
 })
+
+describe('title hook: reserved title auto', () => {
+  it('le titre auto rend la main à atelier dès qu’un chantier est actif, puis un nouveau titre donné à la main est protégé [FEAT-122 AC-1, AC-3, AC-4]', () => {
+    const { directory } = atSliceTwo()
+    writtenTitle(hookTitle(directory, promptInput(directory, 's1')), 'premier titre')
+    assertSilent(hookTitle(directory, promptInput(directory, 's1', 'Mon titre')), 'renommé à la main')
+    git(directory, 'switch', '-q', '-c', 'sans-chantier')
+    assert.equal(commandTitle(directory), '', 'un chantier est actif')
+    assertSilent(hookTitle(directory, promptInput(directory, 's1', 'auto')), 'auto sans chantier actif')
+    git(directory, 'switch', '-q', 'feat/FEAT-20-x')
+    assertSilent(hookTitle(directory, promptInput(directory, 's1', 'Mon titre')), 'protection gardée après auto sans chantier')
+    assert.equal(writtenTitle(hookTitle(directory, promptInput(directory, 's1', 'auto')), 'auto, chantier actif'), EXPECTED)
+    assertSilent(hookTitle(directory, promptInput(directory, 's1', EXPECTED)), 'titre repris, inchangé')
+    assert.equal(writtenTitle(hookTitle(directory, promptInput(directory, 's1', EXPECTED), { option: '{id} {step}' }), 'titre attendu changé'), 'FEAT-20 tests')
+    assertSilent(hookTitle(directory, promptInput(directory, 's1', 'Autre titre'), { option: '{id} {step}' }), 'renommé de nouveau à la main')
+  })
+})
