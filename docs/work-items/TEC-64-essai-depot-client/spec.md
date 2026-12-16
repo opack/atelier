@@ -2,7 +2,7 @@
 id: TEC-64
 type: TEC
 title: Essai d'atelier sur un dépôt client
-status: signed
+status: done
 tdd: yes             # yes | no : décision humaine, obligatoire avant signature
 supervision: full     # full | light | minimal : vide = défaut du projet (full), fixé à la signature
 branch: tec/TEC-64-essai-depot-client
@@ -20,6 +20,7 @@ last_slice: 6
 tests_reviewed_at: 
 overfit_checked_at: 
 reviewed_commit: 7c3946ec55d01de35fe06222c75e89edf5191cf9
+done_at: 2026-12-16
 ---
 
 # TEC-64 Essai d'atelier sur un dépôt client
