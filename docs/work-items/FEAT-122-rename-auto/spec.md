@@ -13,10 +13,10 @@ rel_origin: FEAT-107
 spec_reviewed_at: 2026-12-16
 adrs_reviewed: 0051
 slice_tdd: yes
-tests_reviewed_at: 2026-12-16
-tests_commit: 8f5688d
+tests_reviewed_at: 
+tests_commit: 
 slice: 1
-overfit_checked_at: 2026-12-16
+overfit_checked_at: 
 ---
 
 # FEAT-122 Rendre le titre de session à atelier par /rename auto
@@ -88,3 +88,4 @@ Questions si manquant : qui peut lire / écrire quoi, et où l'autorisation est-
 
 ## Amendements
 <!-- Après signature : une entrée datée par modification de la spec (date, quoi, pourquoi). -->
+- 2026-12-16 : tests rouverts (gel quitté : 8f5688d) : RD1 de la revue 1 : retirer l import devenu inutile de title.test.mjs après la scission
