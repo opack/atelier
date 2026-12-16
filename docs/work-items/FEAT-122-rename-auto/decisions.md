@@ -23,3 +23,8 @@ Une entrée écrite par l'IA sans accord de l'utilisateur, à tout niveau de sup
 - Écarté : conditionner la règle à la transmission du titre courant par Claude Code (AD2) ; si Claude Code change, l'ADR sera remplacé.
 
 ## 2026-12-16 : ADR 0051 acceptée par Opack
+
+## 2026-12-16 : deux tranches, la scission des tests au début de la tranche en TDD
+- Contexte : le planner proposait trois tranches, dont une première pour la seule scission de `title.test.mjs` (déplacement sans changement).
+- Écarté : une tranche à part pour la scission, parce qu'elle ajoute une revue pour un déplacement ; elle se fait au début de la tranche 1, dans un commit à part, lisible seul à la revue.
+- Conséquence : la ligne du tableau `.atelier/` de `configuration.md` est aussi mise à jour à la tranche 2, par cohérence avec AC-7.
