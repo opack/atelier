@@ -25,7 +25,7 @@ export function companionOfficialBranch({ declared = '', header = null, localTip
   return { ...base, ...holds, kind: 'found', ref: localTip ? declared : remoteRef, commit: !localTip || localBehind ? remoteTip : localTip, localBehind }
 }
 
-// Refusal of `use` when the official branch of `id` is not in the project: the refs discarded by the rule of the
+// Refusal of `use` and `move` when the official branch of `id` is not in the project: the refs discarded by the rule of the
 // remote are named with the command that makes the branch follow one; else `move` is the remedy.
 export function companionUnfoundRefusal(id, official) {
   const remedy = `Depuis la branche du projet qui doit la porter, lance « /atelier:move ${id} ».`
@@ -50,7 +50,12 @@ export function companionDiscardedRefusal(id, official) {
   return official.discardedTracks.length ? companionUnfoundRefusal(id, official) : null
 }
 
-// Refusal of `move` when `b` and its remote ref `r/b` of the project have diverged.
+// Refusal of `use` and `move` for a work item absent from the companion.
+export function companionAbsentRefusal(id) {
+  return `${id} est absent du compagnon (pas de dossier de chantier avec une spec) : vérifie l’identifiant, ou mets à jour le compagnon.`
+}
+
+// Refusal of `use` and `move` when `b` and its remote ref `r/b` of the project have diverged.
 export function companionDivergedRefusal(official) {
   const remote = official.remoteRef
   return `${official.branch} et ${remote} ont divergé dans le projet : fusionne ${remote} dans ${official.branch}, puis relance la commande.`

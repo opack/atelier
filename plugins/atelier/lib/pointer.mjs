@@ -5,7 +5,7 @@ import { matchesAny, nonCodePaths, parseFrontMatter, specStatus } from './common
 import { hasIntegrationBranch, isEpicHeader } from './integration.mjs'
 import { CLOSED_STATUSES } from './relations.mjs'
 import { discardedCause, discardedOnlyRefusal } from './pointer-official.mjs'
-import { companionUnfoundRefusal } from './pointer-companion.mjs'
+import { companionAbsentRefusal, companionDivergedRefusal, companionUnfoundRefusal } from './pointer-companion.mjs'
 
 // ---------- Pointer content ----------
 
@@ -284,7 +284,7 @@ export function decideUse({ id, branch, headers = [], entries = {}, changedFiles
     return { refusal: absent }
   }
   if (official && !target && !official.header) {
-    return { refusal: unknownRefusal(id) }
+    return { refusal: official.companion ? companionAbsentRefusal(id) : unknownRefusal(id) }
   }
   // An EPIC without integration branch found only elsewhere (`official` is given, `target` is absent): it is
   // not led on a branch of its own, so no switch. (Present in the tree, the rule does not apply: see officialRuleApplies.)
@@ -301,7 +301,7 @@ export function decideUse({ id, branch, headers = [], entries = {}, changedFiles
       return { refusal: ambiguousRefusal(id, official) }
     }
     if (official.kind === 'diverged') {
-      return { refusal: divergedRefusal(id, official) }
+      return { refusal: official.companion ? companionDivergedRefusal(official) : divergedRefusal(id, official) }
     }
     if (official.kind === 'unfound') {
       if (!target || !write || fork) {

@@ -4,7 +4,7 @@
 import { VOCABULARY } from './vocabulary.mjs'
 import { absentRefusal, ambiguousRefusal, cleanTreeRefusal, closedThereWarning, divergedRefusal, DETACHED_HEAD, fastForwardAction, isClosed, isOnBranch, leavingGuard, officialRuleApplies, switchAction, trackAction, UNKNOWN_BRANCH, unknownRefusal, worktreeRefusal } from './pointer.mjs'
 import { discardedCause, discardedOnlyRefusal } from './pointer-official.mjs'
-import { companionDiscardedRefusal, companionDivergedRefusal, companionTargetRefusal } from './pointer-companion.mjs'
+import { companionAbsentRefusal, companionDiscardedRefusal, companionDivergedRefusal, companionTargetRefusal } from './pointer-companion.mjs'
 import { FIXED_NAMES, specStatus } from './common.mjs'
 
 const ENTRY_TERMS = VOCABULARY.decisionEntry
@@ -18,12 +18,12 @@ export function officialSource(official) {
 // The dated entry of decisions.md for a move of `id` from branch `from` to branch `to`, with its optional `reason`.
 // `fromExists` says whether the old branch still carries the work item (official branch not found) or still exists
 // (found): the consequence only says so when it does.
-export function moveEntry({ date, id, from, to, reason = '', fromExists = true }) {
+export function moveEntry({ date, id, from, to, reason = '', fromExists = true, companion = false }) {
   const lines = [`## ${date} : ${ENTRY_TERMS.title} ${id} : ${from} → ${to}`]
   if (reason.trim()) {
     lines.push(`- ${ENTRY_TERMS.reason} : ${reason.trim()}`)
   }
-  lines.push(`- ${ENTRY_TERMS.consequence} : ${fromExists ? `${from} existe encore avec son en-tête périmé ; ` : ''}${to} fait foi.`)
+  lines.push(`- ${ENTRY_TERMS.consequence} : ${fromExists ? `${from} existe encore ${companion ? 'dans le projet' : 'avec son en-tête périmé'} ; ` : ''}${to} fait foi.`)
   return lines.join('\n')
 }
 
@@ -32,7 +32,10 @@ function defaultBranchRefusal(id, to) {
   return `${to} est la branche par défaut : elle ne peut pas devenir la branche officielle de ${id}. Passe sur une branche de travail, puis relance la commande.`
 }
 
-function staleBranchWarning(from, defaultBranch) {
+function staleBranchWarning(from, defaultBranch, companion = false) {
+  if (companion) {
+    return `la branche ${from} existe encore dans le projet.`
+  }
   return `la branche ${from} existe encore, avec un en-tête périmé${from === defaultBranch ? '' : ' : juge-la avec /atelier:branches'}.`
 }
 
@@ -70,7 +73,7 @@ export function decideMove({ id, branch, target = null, header = null, official,
   }
   if (official.kind === 'unfound') {
     if (!official.header) {
-      return { refusal: unknownRefusal(id) }
+      return { refusal: official.companion ? companionAbsentRefusal(id) : unknownRefusal(id) }
     }
     return decideUnfoundMove({ id, branch, target, header, official, defaultBranch, changedFiles, worktrees, destination, headers, entries, freePaths, workItemsDir, mode, ignoreCase })
   }
@@ -128,7 +131,7 @@ export function decideMove({ id, branch, target = null, header = null, official,
   if (guard.refusal) {
     return guard
   }
-  const stale = exists ? [staleBranchWarning(official.branch, defaultBranch)] : []
+  const stale = exists ? [staleBranchWarning(official.branch, defaultBranch, official.companion)] : []
   return { move: true, from: official.branch, to, fromExists: exists, warnings: [...stale, ...guard.warnings] }
 }
 
@@ -182,7 +185,7 @@ function decideUnfoundMove({ id, branch, target, header, official, defaultBranch
   const others = holders.filter((holder) => holder !== to)
   const warnings = []
   if (declaredExists) {
-    warnings.push(staleBranchWarning(from, defaultBranch))
+    warnings.push(staleBranchWarning(from, defaultBranch, official.companion))
   }
   if (others.length) {
     warnings.push(`${id} existe aussi sur : ${others.join(', ')}.`)

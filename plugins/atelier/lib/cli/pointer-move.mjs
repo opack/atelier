@@ -63,7 +63,7 @@ export function commandMove(args) {
   const header = headers.find((candidate) => candidate.id === id) ?? null
   // An EPIC without integration branch in the current tree is refused as is: no official branch to read (as `use`).
   const companion = atelierRootOf(projectRoot, config) !== projectRoot
-  const official = header && !moveRuleApplies({ branch, header }) ? null : (companion ? readCompanionOfficial(projectRoot, header?.data, { checkDivergence: true }) : readOfficialBranch(projectRoot, config, id, branch))
+  const official = header && !moveRuleApplies({ branch, header }) ? null : (companion ? readCompanionOfficial(projectRoot, header?.data) : readOfficialBranch(projectRoot, config, id, branch))
   const to = target ?? branch
   const remoteOf = remoteOfBranchFunction(projectRoot)
   const destination = official && (official.kind === 'found' || (official.kind === 'unfound' && official.header)) ? destinationOf(projectRoot, official, to, to === branch, remoteOf) : null
@@ -106,7 +106,7 @@ export function commandMove(args) {
     fail,
     alsoWrite: () => {
       const current = existsSync(decisionsPath) ? readFileSync(decisionsPath, 'utf8') : decisionsLogText(id, header.data?.title)
-      writeFileSync(decisionsPath, appendEntry(current, moveEntry({ date: today(), id, from: decision.from, to: decision.to, reason, fromExists: decision.fromExists })))
+      writeFileSync(decisionsPath, appendEntry(current, moveEntry({ date: today(), id, from: decision.from, to: decision.to, reason, fromExists: decision.fromExists, companion })))
     },
   })
   if (json) {

@@ -80,9 +80,9 @@ export function ancestryFacts(projectRoot, commit, holder, upstream) {
 }
 
 // The official branch of a work item in a companion: its `header` (header data) says `branch:`, the facts of git are
-// those of the project's repository. With `checkDivergence`, `b` and `r/b` that contain neither the other are
-// reported as diverged (`move` needs the tip of `b`); `use` only switches to `b`.
-export function readCompanionOfficial(projectRoot, header, { checkDivergence = false } = {}) {
+// those of the project's repository. `b` and `r/b` that contain neither the other are
+// reported as diverged.
+export function readCompanionOfficial(projectRoot, header) {
   const declared = typeof header?.branch === 'string' ? header.branch : ''
   const remote = declared ? remoteOfBranchFunction(projectRoot)(declared) : null
   const localTip = declared ? tipOf(projectRoot, `refs/heads/${declared}`) : null
@@ -100,7 +100,7 @@ export function readCompanionOfficial(projectRoot, header, { checkDivergence = f
     remoteTip,
     remoteRef: remoteTip ? `${remote}/${declared}` : null,
     localBehind,
-    diverged: checkDivergence && both && !localBehind && !isAncestor(projectRoot, remoteTip, localTip),
+    diverged: both && !localBehind && !isAncestor(projectRoot, remoteTip, localTip),
     discardedTracks,
   })
 }
