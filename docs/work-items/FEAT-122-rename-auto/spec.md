@@ -2,13 +2,13 @@
 id: FEAT-122
 type: FEAT
 title: Rendre le titre de session à atelier par /rename auto
-status: draft
+status: signed
 tdd: yes
 supervision: light
 branch: claude/rename-auto-179743349123584
 created_at: 2026-12-16
-signed_by:
-signed_at:
+signed_by: Opack
+signed_at: 2026-12-16
 rel_origin: FEAT-107
 spec_reviewed_at: 2026-12-16
 ---
