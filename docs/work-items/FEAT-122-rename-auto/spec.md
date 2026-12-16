@@ -13,7 +13,7 @@ rel_origin: FEAT-107
 spec_reviewed_at: 2026-12-16
 adrs_reviewed: 0051
 slice_tdd: yes
-tests_reviewed_at: 
+tests_reviewed_at: 2026-12-16
 tests_commit: 
 slice: 1
 overfit_checked_at: 
