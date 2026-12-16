@@ -10,7 +10,7 @@ created_at: 2026-12-13
 signed_by: Opack
 signed_at: 2026-12-13
 slice_tdd: yes
-tests_commit: 
+tests_commit: a6f8479
 slice: 7
 slice_base: 1a05aa7e295a522ad19a63814e4d127d367fdde2
 adrs_reviewed: 0050
@@ -202,3 +202,4 @@ Dépôts jetables (helpers de `test/`, `helpers-companion.mjs` pour le compagnon
 - 2026-12-16 : tests regelés : 26cbfc7
 - 2026-12-16 : AC-25, chemin introuvable : avertissement pour chaque autre branche dont une ref gardée (locale ou distante du remote désigné) porte une version close de X, le déplacement s'appliquant toujours ; RD19 (revue 1, tranche 6, décision de l'utilisateur) et OD27, couverts par les tests regelés en 26cbfc7.
 - 2026-12-16 : tests rouverts (gel quitté : 07bbac7) : OD28 : en compagnon, move refusé quand la branche déclarée n’existe que sur un remote écarté ; OD29 : refus de divergence propre au compagnon
+- 2026-12-16 : tests regelés : a6f8479
