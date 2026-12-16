@@ -20,7 +20,7 @@ Format `<TYPE>-<numéro>` : `FEAT-412`, `FIX-431`, `TEC-437`.
 | Branche | `<type>/<ID>-<slug>` | `fix/FIX-431-reconnexion` |
 | Commits | `<prefix>(<scope>): [<ID>] <description>` | `fix(sync): [FIX-431] disable network in background` |
 | PR | `[<ID>] <titre>` | `[FIX-431] Reconnexion après mise en veille` |
-| Tests | Le nom finit par l’étiquette du critère | `reconnecte après 30 s en arrière-plan [FIX-431 AC-1]` |
+| Tests | Le nom finit par l’étiquette du critère (hors compagnon) | `reconnecte après 30 s en arrière-plan [FIX-431 AC-1]` |
 
 Les formats de branche et de commit sont ceux d’atelier quand le projet n’en déclare pas : un projet qui a ses propres règles (`feature/JIRA-123-…`, `JIRA-123: …`) les déclare dans `.claude/atelier.json`, ou n’en déclare aucune (voir [conventions déclarées](../reference/configuration#conventions-de-branche-et-de-commit)). atelier construit alors noms et sujets selon elles, et `atelier check-commits` vérifie les commits du chantier avant la revue et la clôture.
 

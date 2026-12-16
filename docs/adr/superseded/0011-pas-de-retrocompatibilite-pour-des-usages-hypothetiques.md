@@ -2,8 +2,8 @@
 
 - Date : 2026-12-02
 - Décision prise le : 2026-12-01
-- Statut : acceptée
 - Chantiers d'origine : TEC-33, TEC-37, TEC-39, FEAT-46
+- Remplacée par : 0037
 
 ## Contexte
 Chaque changement de format ou de prérequis pose la même question : garder une lecture de l'ancien format, un repli pour un vieil outil, une compatibilité pour un usage passé ? Les réponses ont été les mêmes, chantier après chantier :

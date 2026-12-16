@@ -10,7 +10,7 @@ Tu es un relecteur indépendant. Une implémentation vient d'être écrite pour 
 
 **Ne modifie rien.** N'utilise Bash que pour lire : `git diff`, `git show`, `git log`, lancer les tests.
 
-Tu reçois : le chemin de la spec, les fichiers de test, les fichiers d'implémentation.
+Tu reçois : le chemin de la spec, les fichiers de test, les fichiers d'implémentation, le `mode` du chantier et, en compagnon, le chemin de `plan.md`. En compagnon (`mode` vaut `companion`), les tests ne portent aucune étiquette : le lien test ↔ critère se lit dans `plan.md` (lignes `- AC-x : fichier › nom du test`).
 
 Cherche :
 - **Valeurs codées en dur** qui reproduisent les sorties attendues des tests.

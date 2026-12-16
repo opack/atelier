@@ -7,7 +7,7 @@ import { atelierRootOf, toProjectRelativePath, FIXED_NAMES } from '../common.mjs
 import { resolveTemplate } from '../conventions.mjs'
 import { anyCandidateIn, laterSectionCandidates } from '../review-sections.mjs'
 import { reviewCodeFiles, reviewProblems, reviewState, setReviewedRefusal, setReviewedUpdate } from '../review.mjs'
-import { sliceState, WORK_ITEM_REVIEW } from '../slices.mjs'
+import { sliceIsDeclaredNoCode, sliceState, WORK_ITEM_REVIEW } from '../slices.mjs'
 import { amendmentsDiffer } from '../spec.mjs'
 import { effectiveTdd, testDrivenPhase } from '../tdd.mjs'
 import {
@@ -144,6 +144,7 @@ export function commandSetReviewed() {
     sliceBaseIsAncestor,
     sliceDeliveredFiles: deliveredFiles,
     testDriven,
+    declaredNoCode: sliceIsDeclaredNoCode(config, workItem),
     uncommittedCode: reviewCodeFiles(uncommitted, config),
     specUncommitted: uncommittedFiles(atelierRoot).some((file) => samePath(config, file, specPath)),
     changedTests: testDrivenPhase(workItem) === 'implementing'
