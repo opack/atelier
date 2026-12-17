@@ -26,7 +26,7 @@ Le chantier actif d'une branche est celui que `atelier use` y a rattaché : le p
   - `{ id, branch, spec: { path, commit, reason } }` : le chantier est rattaché.
 - Avant de lancer des actions de bascule, si la session est une session cloud (branche imposée par l'environnement, par exemple `claude/...`), dis à l'utilisateur que `use` quitte cette branche imposée pour la branche officielle du chantier ; `use --here` reste sur la branche courante.
 - **Refus** (code de sortie non nul : chantier absent, clos, branche officielle introuvable ou ambiguë, branche divergée de son remote, HEAD détachée, arbre non propre pour une bascule, modifications de code non commitées en quittant un autre chantier, nom de branche inutilisable…) : rapporte le message tel quel, ne contourne rien et arrête-toi.
-- **Avertissements** (lignes `atelier : …` sur la sortie d'erreur, par exemple un chantier quitté qui a des tests figés sans revue, un chantier clos dans sa version officielle, ou une ancienne branche de ce chantier qui existe encore) : rapporte-les à l'utilisateur.
+- **Avertissements** (lignes `atelier : …` sur la sortie d'erreur, par exemple un chantier quitté qui a des tests figés sans revue, un chantier clos dans sa version officielle, ou une branche officielle en retard sur son remote) : rapporte-les à l'utilisateur.
 
 ## 2. Commiter la spec
 
