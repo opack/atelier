@@ -90,3 +90,24 @@ Informations : remarques du relecteur sans rien à trancher, sans identifiant ; 
   - Forme : le titre de l'entrée de l'essai et sa ligne « Limite » parlent encore de `/rename auto` ; la ligne « Geste » lève l'ambiguïté.
   - L'écart au texte strict d'AC-8 (essai fait depuis l'app) a été tranché à RD2.
 - Bilan de la revue : aucun point ; la tranche 2 peut être validée.
+
+## Revue 1 : chantier : 2026-12-17
+- Commit revu : 35be00931d40d65716d2d9ed6c416124c5811d7e
+- Base : origin/main (merge-base 1af56f503ea484bb146cf8e8f87bd6d8b9a25bcf)
+
+### Bloquant
+| Point | Fichier | Traitement |
+|---|---|---|
+| Aucun | | |
+
+### À discuter
+| Point | Fichier | Traitement |
+|---|---|---|
+| Aucun | | |
+
+- Informations :
+  - La version reste à monter (`npm run version:minor`) avant la fusion, comme le prévoit le plan.
+  - `title-hook.test.mjs` compte 381 lignes : le prochain ajout imposera la scission en `title-hook-auto.test.mjs`.
+  - Avec le format `off` ou sans chantier actif, le hook n'a aucun titre à poser et la session garde `auto` ; `configuration.md:340` (« dès qu'un chantier est actif ») et l'ADR 0051 le disent déjà.
+  - La reprise du titre local au prompt qui suit `auto`, par le hook publié, reste à éprouver après la fusion : suite du bilan.
+- Bilan de la revue : aucun point ; AC-1 à AC-8 couverts, tranches, spec, plan, décisions et ADR cohérents.
