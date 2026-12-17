@@ -54,3 +54,10 @@ Une entrée écrite par l'IA sans accord de l'utilisateur, à tout niveau de sup
 - Contexte : SB2 de la relecture ; la conséquence « `move` ne récupère pas le remote » de l'ADR 0050 et l'alternative rejetée de l'ADR 0026 sont touchées.
 - Décision : récupération une fois, seulement sur le chemin introuvable, remote de la règle du remote, sans compagnon, sans élagage, sans approfondissement d'office.
 - Portée : projet, ADR 0052
+
+## 2026-12-17 : relecture de l'ADR 0052, AB1 et AD1 à AD4 corrigés aux réponses par défaut
+- AB1 : le Contexte cite le précédent de `commit-docs` (commit et push du compagnon, ADR 0018) ; la conséquence ne prétend plus que toute autre commande git qui agit reste à la skill.
+- AD1 : le conseil `git fetch --unshallow` quitte la Décision pour les Conséquences ; la borne « jamais d'approfondissement d'office » reste.
+- AD2 : l'exception du premier rattachement d'un `branch:` vide est écrite dans la Décision, sa limite dans les Conséquences.
+- AD3 : le remote est celui de la branche cherchée quand elle est nommée, sinon celui de la branche par défaut.
+- AD4 : la Décision ne dépend plus d'une liste de cas « introuvable » ; elle couvre la cible présente seulement sur des refs écartées (amendement du 2026-12-17).
