@@ -7,8 +7,6 @@ import { CLOSED_STATUSES } from './relations.mjs'
 import { companionAbsentRefusal, companionDivergedRefusal } from './pointer-companion.mjs'
 import { shallowAdvice, unfoundRefusal, unknownRefusal } from './pointer-fetch.mjs'
 
-export { unknownRefusal }
-
 // ---------- Pointer content ----------
 
 // Problem of a readable pointer whose invalid entries only are dropped (the valid ones are kept).
