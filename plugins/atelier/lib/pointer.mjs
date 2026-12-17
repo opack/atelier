@@ -258,7 +258,7 @@ export function leavingGuard({ id, branch, headers = [], entries = {}, changedFi
 // `fetched` is the outcome of the fetch of the remote ({ outcome, message }), null when none was made yet: on a path
 // where the work item or its official branch is not found, the decision then asks for it ({ fetch: { branch } },
 // `branch` the declared branch of a companion whose remote is to fetch, else null) instead of refusing; with an
-// outcome it never asks again (undefined: no fetch is asked, the refusal advises one).
+// outcome it never asks again (undefined: no fetch is asked).
 // Returns { refusal } (a message), { fetch }, { actions } (the git commands to run first, nothing is written) or
 // { attach } (the work item becomes active on the current branch; `write` says whether `branch:` is to be
 // written, when it is empty), with `warnings`.

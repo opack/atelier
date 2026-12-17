@@ -4,7 +4,7 @@
 import { discardedCause, discardedOnlyRefusal } from './pointer-official.mjs'
 import { companionUnfoundRefusal } from './pointer-companion.mjs'
 
-// What `fetched` ({ outcome, message }, null or undefined while no fetch was made) adds to a refusal: the cause that
+// What `fetched` ({ outcome, message }; null or undefined when no fetch was asked or made) adds to a refusal: the cause that
 // kept the remote from being fetched, else nothing.
 export function fetchNote(fetched) {
   if (!fetched?.message) return ''
@@ -13,11 +13,10 @@ export function fetchNote(fetched) {
   return flat ? ` Récupération du remote impossible : ${flat}${flat.endsWith('.') ? '' : '.'}` : ''
 }
 
-// Refusal for a work item found nowhere (neither in the current tree nor in the known branches). Advises a fetch only
-// while none was made (`fetched` undefined).
+// Refusal for a work item found nowhere (neither in the current tree nor in the known branches), with the cause of the
+// fetch when it failed (`fetched` undefined: no fetch is asked, nothing is added).
 export function unknownRefusal(id, fetched = undefined) {
-  const base = `${id} est introuvable dans l’arbre courant et dans les branches connues : vérifie l’identifiant`
-  return fetched ? `${base}.${fetchNote(fetched)}` : `${base}, ou lance « git fetch » si le chantier vit sur un autre poste.`
+  return `${id} est introuvable dans l’arbre courant et dans les branches connues : vérifie l’identifiant.${fetchNote(fetched)}`
 }
 
 // Refusal for an official branch that is not found (kind `unfound`), after the fetch `fetched`.
