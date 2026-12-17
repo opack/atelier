@@ -16,7 +16,7 @@ Lecture côté CLI, décision pure. Une seule implémentation de la règle de la
 - `plugins/atelier/lib/cli/next-step.mjs`, `plugins/atelier/lib/band.mjs` : fork dans `status` (texte, `--json`, `--band`).
 - `plugins/atelier/test/` : `pointer-official.test.mjs`, `pointer-use.test.mjs` scindé (`pointer-use-switch`, `pointer-use-here`), `pointer-move.test.mjs`, tests compagnon, `band.test.mjs`, `next-step-command.test.mjs` ; les tests FEAT-46 qui exigent la réécriture de `branch:` sont réécrits sous les étiquettes FEAT-119.
 - `plugins/atelier/skills/use/SKILL.md`, `plugins/atelier/skills/move/SKILL.md` (nouvelle), `plugins/atelier/skills/new/SKILL.md` (des actions rendues y sont une erreur), `plugins/atelier/skills/close/SKILL.md` (à vérifier).
-- `site/reference/commandes.md`, `site/fondations/chantier.md`, `site/reference/configuration.md`, `site/reference/limites.md` (dépôt superficiel), `site/cycle/intention.md`, `site/cycle/cloture.md`.
+- `site/reference/commandes.md`, `site/fondations/chantier.md`, `site/reference/configuration.md`, `site/reference/limites.md` (dépôt superficiel), `site/cycle/intention.md`, `site/cycle/cloture.md`, `site/projet/compagnon.md` (ajoutée à la tranche 9).
 
 ## Tranches
 <!-- Une entrée numérotée de premier niveau par tranche, dans l'ordre : atelier y lit le nombre de tranches.

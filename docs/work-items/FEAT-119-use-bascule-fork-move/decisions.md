@@ -353,3 +353,9 @@ Une entrée écrite par l'IA sans accord de l'utilisateur, à tout niveau de sup
 ## 2026-12-17 : revue 2, tranche 8 (RD30, RD31)
 - RD30 (décision de l'utilisateur) : `/atelier:plan` écrit elle-même la recette de `move` pour la branche d'intégration d'un EPIC (actions et relance, `spec.commit`, `atelier commit-docs <ID> 'move branch'` avec la spec et `decisions.md`, push selon `/atelier:use` §3, push du projet d'abord en compagnon), au lieu de renvoyer aux sections de `/atelier:move`, que l'agent ne charge plus depuis RD23. Écarté : renvoyer au fichier `skills/move/SKILL.md` (lecture hors du mécanisme des skills) ; ne rien faire (commit improvisé dans le cas que RB4 répare).
 - RD31 (correction directe) : `move` §3 ne promet plus que le compagnon « ne doit jamais » nommer une branche non publiée, puisqu'il le commite quand le push du projet a échoué (en le disant).
+
+## 2026-12-17 (Claude) : tranche 9, site
+- `site/projet/compagnon.md` reçoit une section « Changer de branche en compagnon » (branche officielle lue dans la spec du compagnon, refus sur divergence, `move` qui pousse le projet avant le compagnon, chantier absent du compagnon), hors des pages du plan : la spec y impose un comportement propre (AC-26 à AC-28) que la page taisait. Plan mis à jour. Écarté : s'en tenir aux pages du plan.
+- Limite « Dépôt superficiel » de `site/reference/limites.md` rédigée d'après le risque du plan (la spec n'en parle pas), avec le remède `git fetch --unshallow`, celui que la CLI donne déjà (`mergeBaseMissingMessage`). Écarté : la limite sans remède.
+- Le site décrit les actions de `use` et `move` sans détailler les commandes git rendues : elles dépendent du cas et la CLI les donne.
+
