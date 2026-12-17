@@ -3,7 +3,7 @@
 ## 1. Résumé
 `/atelier:use X` amène maintenant sur la branche officielle de X au lieu de refuser un chantier absent de l'arbre courant ; `use X --here` mène X dans son coin (un fork), sans rien changer pour les autres.
 `/atelier:move X [branche]` est la seule commande qui change un `branch:` rempli, avec une entrée dans `decisions.md` ; une seule règle désigne la branche officielle (ADR 0050), en mode classique comme en compagnon.
-9 tranches et une fusion de `main` (RD48), version 0.38.0 ; en local, 2 688 tests : 2 685 verts, 3 ignorés, aucun échec (`npm test`, 2026-12-17) ; CI : lancée à l'ouverture de la PR.
+9 tranches et une fusion de `main` (RD48), version 0.39.0 (0.38.0, puis 0.39.0 après la fusion de FEAT-122 sur `main`) ; en local, 2 688 tests : 2 685 verts, 3 ignorés, aucun échec (`npm test`, 2026-12-17) ; CI : lancée à l'ouverture de la PR.
 
 ## 2. Livré vs spécifié
 | Critère | Statut | Test |
@@ -172,7 +172,7 @@ Revues de tranche : tranches 1, 2, 3, 5, 6, 7, 8 et 9 en 2 revues chacune, tranc
 | RD40, RD41 | corrigés (e7e63be) |
 | RD42, RD43 | corrigés (5ec312e) |
 | RD44, RD45, RD46 | corrigés (2dfa730) |
-| RD47 | corrigé (0af8df0) : version 0.38.0 |
+| RD47 | corrigé (0af8df0) : version 0.39.0 (0.38.0, puis 0.39.0 après la fusion de FEAT-122 sur `main`) |
 | RD48 | corrigé (5ec312e) : fusion de `origin/main` ; décision de l'utilisateur |
 | RD49 | corrigé (1a53316) ; décision de l'utilisateur |
 | AB1 | corrigé dans l'ADR 0050 : portée de la règle (`use` et `move` ; `list` et la vue d'ensemble exclues) |
