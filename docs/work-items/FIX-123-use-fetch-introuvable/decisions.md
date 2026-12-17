@@ -63,3 +63,8 @@ Une entrée écrite par l'IA sans accord de l'utilisateur, à tout niveau de sup
 - AD4 : la Décision ne dépend plus d'une liste de cas « introuvable » ; elle couvre la cible présente seulement sur des refs écartées (amendement du 2026-12-17).
 
 ## 2026-12-17 : ADR 0052 acceptée par Opack
+
+## 2026-12-17 : relecture des tests de la tranche 1
+- Décisions de l'utilisateur sur les tests : U1, l'assertion `/git fetch/` du test `[FEAT-119 AC-12]` retirée (AC-5, prévu au §4) ; U2, ce test renommé « … refuse en le disant » ; U3, `companionWorld()` redirige `https://github.com/client/app.git` vers un dépôt nu local (`url.<nu>.insteadOf`), pour qu'aucun test ne récupère sur le réseau. Écarté : rouvrir les tests compagnon un par un (plus lourd, même effet) ; ne rien faire (fetch réseau en CI).
+- Corrections directes de test-reviewer T1 à T5 faites (refus qui citent l'issue de la récupération, cas SD2, `branch:` vide sans récupération, `GIT_TERMINAL_PROMPT=1` forcé dans le test, fetch comptés par la trace de git).
+- Délai de 60 s transmis à `runGit` : aucun test ne le prouve (le traçage de git ne voit pas le délai de Node) ; point relu ligne à ligne à la revue de la tranche. Écarté : un lanceur de git injectable dans `fetchRemote` (interface et code pour un seul test) ; un remote qui ne répond pas (60 s par lancement de la suite). Même traitement que `CLONE_LIMIT_MS`.
