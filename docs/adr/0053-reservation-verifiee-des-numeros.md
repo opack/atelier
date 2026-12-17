@@ -1,6 +1,6 @@
 # 0053. Le numéro d'un ADR se réserve par un push dès sa création, se vérifie aussitôt après, et se lâche s'il est porté ailleurs
 
-- Date :
+- Date : 2026-12-17
 - Chantiers d'origine : FEAT-124
 - Remplace : 0047
 <!-- Champs facultatifs, une ligne chacun, sous Chantiers d'origine :

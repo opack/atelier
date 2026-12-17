@@ -67,3 +67,5 @@ Une entrée écrite par l'IA sans accord de l'utilisateur, à tout niveau de sup
 - AD9 : nombre de tentatives borné par la CLI, le chiffre (trois) reste dans la spec.
 - Rétabli : « sans remote choisi » dans les conséquences.
 - À traiter au plan : un push refusé parce qu'une branche du même nom existe ne doit pas faire exclure cette branche distante comme « la sienne » (idée de la relecture) ; la branche distante n'est exclue que si elle contient `HEAD` ou en est un ancêtre.
+
+## 2026-12-17 : ADR 0053 acceptée par Claude
