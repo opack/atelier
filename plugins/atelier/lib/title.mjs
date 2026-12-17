@@ -201,6 +201,9 @@ export const REMEMBERED_SESSIONS = 50
 
 const OFF = 'off'
 
+// The title Claude Code gives a session renamed with `/rename auto`: atelier takes the title back.
+const AUTO_TITLE = 'auto'
+
 // Whether the format turns the title off (`off` or empty).
 export const isOff = (format) => format.trim() === '' || format.trim().toLowerCase() === OFF
 
@@ -210,13 +213,14 @@ export const normalizeTitle = (title) => String(title ?? '').replace(/\s+/g, ' '
 // Whether atelier writes the expected title into a session. `current` is the title the session shows
 // (absent or empty when nobody named it), `last` the last title atelier wrote there (undefined when it
 // never did). Atelier writes when it never wrote, when the session shows no title again, and when the
-// title is still its own and the expected one changed; it leaves a title given by hand alone.
+// title is still its own and the expected one changed, and when the title is the reserved word `auto`
+// (`/rename auto`, whatever its case); it leaves a title given by hand alone.
 export function shouldWriteTitle({ current, last, expected }) {
   if (last === undefined) return true
   const shown = normalizeTitle(current)
   if (shown === '') return true
-  if (shown !== normalizeTitle(last)) return false
-  return normalizeTitle(expected) !== shown
+  if (shown === normalizeTitle(last)) return normalizeTitle(expected) !== shown
+  return shown.toLowerCase() === AUTO_TITLE
 }
 
 // sessions: { [sessionId]: entry kept for the session }, in order of writing → the same with `entry` kept for
