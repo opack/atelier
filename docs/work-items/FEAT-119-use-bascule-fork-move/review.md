@@ -346,3 +346,26 @@ Informations : remarques du relecteur sans rien à trancher, sans identifiant ; 
   - `new` §6 mentionne `{ id, actions }` « avec `--json` » alors que `new` lance `atelier use <ID>` sans `--json`.
   - Les templates de spec taisent `move` (« `branch:` rempli par `atelier use` ») : à voir avec le site (tranche 9) ou le bilan.
 - Bilan de la revue : un bloquant (RB4) et trois décisions (RD22, RD23, RD29) corrigés sur décision de l'utilisateur, avec amendement d'AC-29 et du §3 ; cinq corrections directes (RD24 à RD28).
+
+## Revue 2 : tranche 8 : 2026-12-17
+- Commit revu : 5947cca
+- Base : 2940a03 (slice_base)
+- Corrections depuis la revue 1 : 5947cca, dbf230e
+
+### Bloquant
+| Point | Fichier | Traitement |
+|---|---|---|
+| Aucun | | |
+
+### À discuter
+| Point | Fichier | Traitement |
+|---|---|---|
+| RD30. `plan` délègue à des sections de `/atelier:move`, que l'agent ne peut plus charger (RB4 et RD23 combinés) | plugins/atelier/skills/plan/SKILL.md | corrigé (cc2a353) ; décision de l'utilisateur |
+| RD31. `move` §3 dit que le compagnon « ne doit jamais » nommer une branche non publiée, puis le commite quand même | plugins/atelier/skills/move/SKILL.md | corrigé (cc2a353) |
+
+- Informations :
+  - `plan` lance `move` à l'initiative de l'agent, sans marqueur `(Claude)` sur l'entrée de `decisions.md` : justifié par `integration_branch: yes`, choix signé ; ajouté à l'entrée RD23.
+  - Sur le refus « déjà la branche officielle » de `move`, aucune sortie `--json` : le contrôle `ask` de `spec.commit` (RD24) n'y joue pas. Suite au bilan.
+  - Les arguments de `project.push.args` restent lancés « tels quels », sans consigne de citation (antérieur à la tranche).
+  - Le retrait du marqueur `(Claude)` de l'entrée de la tranche 8 suit la validation du commit par l'utilisateur.
+- Bilan de la revue : RB4 et RD22 à RD29 confirmés réglés ; deux points nouveaux nés des corrections : RD30 corrigé sur décision de l'utilisateur, RD31 en correction directe.
