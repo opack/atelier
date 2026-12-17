@@ -2,7 +2,7 @@
 id: FIX-123
 type: FIX
 title: atelier use récupère le remote quand le chantier est introuvable
-status: signed
+status: done
 tdd: yes
 supervision: light   # full | light | minimal : vide = défaut du projet (full), fixé à la signature
 branch: fix/FIX-123-use-fetch-introuvable
@@ -21,6 +21,7 @@ overfit_checked_at:
 slice_base: 38bd86a530cb110bdf9beeff60044f4825741f9e
 last_slice: 2
 reviewed_commit: 07c59bd7eb0fbf399d8268f818237e704523bef2
+done_at: 2026-12-17
 ---
 
 

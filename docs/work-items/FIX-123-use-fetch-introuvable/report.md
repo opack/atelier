@@ -80,6 +80,6 @@ Revue 1 de la tranche 1 (commit 44025096) : aucun point. Revue 1 de la tranche 2
 | RD3. Conseil `--unshallow` en deux textes, écart au plan non consigné | corrigé (écart consigné dans `plan.md` et `decisions.md`, décision de l'utilisateur) |
 | RD4. Mode `fetched` indéfini resté de la tranche 1 : conseil « git fetch » mort | corrigé (cf4da37) |
 
-- Verdict :
-- Validé par :
-- Date :
+- Verdict : accepté
+- Validé par : Opack
+- Date : 2026-12-17
