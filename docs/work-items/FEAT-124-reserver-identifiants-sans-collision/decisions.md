@@ -90,3 +90,7 @@ Une entrée écrite par l'IA sans accord de l'utilisateur, à tout niveau de sup
 ## 2026-12-17 : branche officielle de FEAT-124 : claude/wonderful-cerf-wgd18m → feat/FEAT-124-reserver-identifiants-sans-collision
 - Raison : branche nommée selon la convention d'atelier, à la demande de l'utilisateur
 - Conséquence : claude/wonderful-cerf-wgd18m existe encore avec son en-tête périmé ; feat/FEAT-124-reserver-identifiants-sans-collision fait foi.
+
+## 2026-12-17 : chantier abandonné au profit d'une branche de réservation unique
+- Raison : le protocole « réserver, vérifier, lâcher » (ADR 0053, 0054) dépend de la vie des branches de chantier et pollue l'historique ; l'utilisateur retient une seule branche longue `atelier` (protégée : ni force push ni suppression), avec les fichiers `last-work-item-id` et `last-adr-id`. Réserver = lire le fichier sur `origin/atelier`, écrire +1 dans un commit `reserve <ID> · <titre>` construit sans checkout, pousser sans force, recommencer si le push est refusé. Le registre est `git log atelier`. Démarrage ou recréation : le max des sources actuelles.
+- Conséquence : un nouveau chantier avec `rel_replaces: FEAT-124` reprend le sujet ; ses ADR remplacent 0053 et 0054. Aucun code écrit. Inexactitude à corriger là-bas : la spec et les ADR 0053 et 0054 disent qu'une session cloud ne pousse que sa propre branche ; en fait, elle pousse toute branche sous `refs/heads/` (seules les refs hors `refs/heads/` sont refusées).

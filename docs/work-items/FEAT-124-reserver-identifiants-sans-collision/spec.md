@@ -2,7 +2,7 @@
 id: FEAT-124
 type: FEAT
 title: Réserver identifiants et numéros d'ADR sans collision entre développeurs
-status: signed
+status: abandoned
 tdd: yes
 supervision: light       # full | light | minimal : vide = défaut du projet (full), fixé à la signature
 branch: feat/FEAT-124-reserver-identifiants-sans-collision
