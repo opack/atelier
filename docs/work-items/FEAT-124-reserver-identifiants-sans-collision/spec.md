@@ -10,7 +10,7 @@ created_at: 2026-12-17
 signed_by: Opack
 signed_at: 2026-12-17
 spec_reviewed_at: 2026-12-17
-adrs_reviewed: 0053
+adrs_reviewed: 0053, 0054
 ---
 
 # FEAT-124 Réserver identifiants et numéros d'ADR sans collision entre développeurs
