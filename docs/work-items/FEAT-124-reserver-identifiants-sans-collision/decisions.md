@@ -69,3 +69,12 @@ Une entrée écrite par l'IA sans accord de l'utilisateur, à tout niveau de sup
 - À traiter au plan : un push refusé parce qu'une branche du même nom existe ne doit pas faire exclure cette branche distante comme « la sienne » (idée de la relecture) ; la branche distante n'est exclue que si elle contient `HEAD` ou en est un ancêtre.
 
 ## 2026-12-17 : ADR 0053 acceptée par Claude
+
+## 2026-12-17 : relecture de l'ADR 0054, tous les points corrigés
+- AD10 : « le protocole ne renomme jamais » ; une collision découverte plus tard ne lâche rien ; absence de sortie écrite en coût.
+- AD11 : une branche n'est écartée comme celle du porteur que si elle contient sa réservation (ferme le cas du push refusé par une branche du même nom).
+- AD12 : suppression locale et distante de la seule branche de réservation créée pour l'occasion ; jamais une autre branche.
+- AD13 : double abandon pour toute branche gardée ; push en échec parmi les cas sans réservation ; commit vide étranger dans l'historique après fusion.
+- AD14 : alternative « nom de branche seul, sans commit vide » écartée.
+- AD15 : formulation en « doit » ; doublon retiré ; raison de « plus aucune interaction » écrite.
+- À amender dans la spec au plan : §3 et AC-4 (exclusion de la branche distante sous condition de réservation, AD11) ; AC-9 (« rien en cloud » devient « branche gardée »).
