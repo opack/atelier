@@ -80,3 +80,9 @@ Une entrée écrite par l'IA sans accord de l'utilisateur, à tout niveau de sup
 - À amender dans la spec au plan : §3 et AC-4 (exclusion de la branche distante sous condition de réservation, AD11) ; AC-9 (« rien en cloud » devient « branche gardée »).
 
 ## 2026-12-17 : ADR 0054 acceptée par Claude
+
+## 2026-12-17 : plan validé en six tranches, sans nouvel ADR
+- Contexte : proposition du planner ; tranches 2 (vérification) et 3 (lâcher, qui supprime des branches) gardées séparées pour une revue propre de la zone critique.
+- Écarté : fusionner les tranches 2 et 3, parce que la suppression de branche mérite sa revue ligne à ligne.
+- Conséquence : un `/atelier:amend` suit avant les tests : borne `--attempt` dans AC-8, AC-18 (tolérance de `check-commits`), refus quand `HEAD` n'est pas la réservation, AC-14 étendu à `ADR_CREATION_RECIPE` et `templates/decisions.md` ; AC-18 rejoint ensuite la tranche 1.
+- Choix internes : réservation R = `HEAD` à la vérification ; branche créée reconnue à son nom qui porte le numéro ; nom de branche sans convention construit par la CLI ; gardes de `reserve` (HEAD détaché, branche par défaut).
