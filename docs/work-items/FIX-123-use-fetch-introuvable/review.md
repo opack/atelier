@@ -29,3 +29,30 @@ Informations : remarques du relecteur sans rien à trancher, sans identifiant ; 
   - Le test pur « `branch:` vide (premier rattachement) » porte `[FIX-123 AC-7]` alors qu'il couvre l'exception du §4 ; écart d'étiquette sur un test figé.
   - `use X --here` sur la branche par défaut refuse avant toute récupération ; ce n'est pas un refus « introuvable », hors de la règle.
 - Bilan de la revue : aucun point ; AC-1 à AC-10 couverts par des tests qui passent ; zones critiques du plan (boucle, environnement et délai, règle du remote, compagnon, masquage) relues ligne à ligne ; conforme aux ADR 0018, 0026, 0028, 0029, 0033, 0050, 0052.
+
+## Revue 1 : tranche 2 : 2026-12-17
+- Commit revu : c07a89527d4fdf40fe422f4d7e22465224943aee
+- Base : slice_base 44025096e626c0e4d83acfc743784fe66dc01079
+
+### Bloquant
+| Point | Fichier | Traitement |
+|---|---|---|
+| Aucun | | |
+
+### À discuter
+| Point | Fichier | Traitement |
+|---|---|---|
+| RD1. Ré-export `unknownRefusal` devenu inutile | `plugins/atelier/lib/pointer.mjs:10` | corrigé (4b2b128) |
+| RD2. La skill `move` dit à tort que le déplacement a lieu quand la récupération échoue pour une cible | `plugins/atelier/skills/move/SKILL.md:17` | corrigé (4b2b128) |
+| RD3. Conseil `--unshallow` en deux textes, constante partagée du plan non faite et écart non consigné | `plugins/atelier/lib/pointer-fetch.mjs:45`, `plugins/atelier/lib/integration.mjs:180`, `plan.md` | corrigé (écart consigné dans `plan.md` et `decisions.md` par décision de l'utilisateur, option a : les deux messages servent des actions différentes) |
+
+- Informations :
+  - `isShallow` (`lib/cli/pointer-fetch.mjs`) refait l'appel écrit en ligne dans `lib/cli/integration.mjs` et `lib/cli/merge-commit.mjs` ; un utilitaire commun pourrait servir aux trois.
+  - `isShallow` coûte un processus git à chaque `use` et `move`, chemin courant compris (choix consigné).
+  - Sur le chemin de récupération, la seconde décision relit `uncommittedFiles` et `git worktree list`, que le fetch ne change pas.
+  - `decideUnfoundMove` récupère le remote de la branche par défaut (ou de la branche déclarée en compagnon) même avec une cible nommée ; diffère de l'ADR 0052 seulement pour une cible locale qui suit un autre remote, sans besoin de fetch.
+  - Refus divergé en compagnon + conseil écrit deux fois (`lib/pointer.mjs`, `lib/pointer-move.mjs`) : consigné (OD3, cycle d'import).
+  - Garde `fetched?.message ? [fetchWarning(fetched)] : []` redondant avec le `null` de `fetchWarning`.
+  - Tests figés de FEAT-119 retouchés (D1 à D3) conformes à `decisions.md`, assertions intactes.
+  - AC-14 conforme (skills, `commandes.md`, `limites.md`, `compagnon.md`), RD2 mis à part ; l'ADR 0050 n'est pas modifié.
+- Bilan de la revue : aucun bloquant ; AC-11 à AC-13 couverts par des tests étiquetés qui passent, AC-14 vérifié à la revue ; conforme aux ADR 0018, 0026, 0028, 0050, 0052.

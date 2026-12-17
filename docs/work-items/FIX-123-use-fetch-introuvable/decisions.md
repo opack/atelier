@@ -98,3 +98,8 @@ Une entrée écrite par l'IA sans accord de l'utilisateur, à tout niveau de sup
 - OD4 : `isShallow` lu deux fois par `use` sur le chemin de récupération ; lu une fois avant `decideWithFetch`, comme `move`.
 - Informations retenues sans traitement : le refus « version officielle portée seulement par r/b » repose aussi sur un test d'ancêtre mais n'est pas énuméré par AC-13 ; `site/reference/commandes.md` ne nomme pas à part le refus « cible absente dont le remote n'a pas pu être récupéré » ; le repli `absentRefusal(id)` de `decideUnfoundMove` perd la cause (cas qui semble inaccessible).
 - Relance après le commit de la tranche (4205f70) : corrections OD3 et OD4 tenues, ni bloquant ni nouveau point.
+
+## 2026-12-17 : écart au plan, conseil `--unshallow` (RD3, revue 1 de la tranche 2)
+- Décision de l'utilisateur : la constante partagée avec `mergeBaseMissingMessage` (`lib/integration.mjs`) est écartée ; `shallowAdvice` (`lib/pointer-fetch.mjs`) garde son propre texte. Les deux messages ne mènent pas à la même action (relancer `use` ou `move` ; retrouver la base de revue d'`atelier base`) et changer celui d'`atelier base` sort du périmètre de la tranche.
+- Le drapeau `ancestry` prévu au plan est devenu un paramètre `shallow` des décisions pures, lu par la CLI.
+- Écarté : partager le texte (message d'`atelier base` modifié hors tranche) ; ne rien faire (écart laissé à la revue du chantier).

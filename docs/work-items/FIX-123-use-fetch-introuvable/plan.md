@@ -7,9 +7,8 @@ La décision pure demande la récupération : appelées avec `fetched: null`, `d
 ## Fichiers et couches touchés
 <!-- - chemin : rôle du changement -->
 - `plugins/atelier/lib/remote.mjs` : `fetchPlan` (arguments `fetch --quiet --no-prune <remote>` et délai, ou refus de la règle du remote), `fetchFailure` (délai dépassé ou erreur de git, identifiants masqués), `FETCH_LIMIT_MS` (60 s).
-- `plugins/atelier/lib/pointer-fetch.mjs` (nouveau ; `pointer.mjs` est à 399 lignes) : refus introuvables après récupération, conseil `--unshallow`.
-- `plugins/atelier/lib/pointer.mjs`, `lib/pointer-move.mjs`, `lib/pointer-companion.mjs` : demande de récupération, drapeau `ancestry` des refus fondés sur un test d'ancêtre.
-- `plugins/atelier/lib/integration.mjs` : texte du conseil `--unshallow` sorti de `mergeBaseMissingMessage` en constante partagée.
+- `plugins/atelier/lib/pointer-fetch.mjs` (nouveau ; `pointer.mjs` est à 399 lignes) : refus introuvables après récupération, conseil `--unshallow` (`shallowAdvice`, texte propre aux refus de `use` et `move`, RD3).
+- `plugins/atelier/lib/pointer.mjs`, `lib/pointer-move.mjs`, `lib/pointer-companion.mjs` : demande de récupération, paramètre `shallow` (lu par la CLI) des refus fondés sur un test d'ancêtre, conseil ajouté par les appelants de `companionDivergedRefusal` (OD3).
 - `plugins/atelier/lib/cli/remote.mjs` : `fetchRemote(root, remote)` par `runGit` et `remoteEnv` (sans invite, délai).
 - `plugins/atelier/lib/cli/pointer-fetch.mjs` (nouveau) : boucle décider, récupérer, relire, redécider, commune à `use` et `move`.
 - `plugins/atelier/lib/cli/pointer-use.mjs`, `lib/cli/pointer-move.mjs` : relecture des faits après récupération.
