@@ -397,3 +397,26 @@ Informations : remarques du relecteur sans rien à trancher, sans identifiant ; 
   - `site/cycle/conception.md`, la ligne `atelier remote` et `site/cycle/intention.md` : corrigés (a30dc31).
   - La skill `use` n'annonce pas sur le site qu'elle quitte la branche imposée en session cloud, ni que des actions rendues à la relance sont une erreur.
 - Bilan de la revue : huit corrections directes (RD32 à RD39), sans bloquant ni décision.
+
+## Revue 2 : tranche 9 : 2026-12-17
+- Commit revu : a30dc31
+- Base : c03ef7c (slice_base)
+- Corrections depuis la revue 1 : a30dc31
+
+### Bloquant
+| Point | Fichier | Traitement |
+|---|---|---|
+| Aucun | | |
+
+### À discuter
+| Point | Fichier | Traitement |
+|---|---|---|
+| RD40. `move` ne refuse pas un `--reason` vide, contrairement à ce que dit la correction de RD34 | site/reference/commandes.md | corrigé (e7e63be) |
+| RD41. `chantier.md` : phrase sur `--here` mal placée et fautive (correction de RD32) | site/fondations/chantier.md | corrigé (e7e63be) |
+
+- Informations :
+  - `site/cycle/intention.md` disait la spec toujours poussée, y compris sur la branche par défaut : corrigé (e7e63be).
+  - `configuration.md` : le fork a sa propre puce, la ligne « Première ligne » ne le cite pas.
+  - La ligne `atelier move` ne cite pas le refus « la cible ne porte pas le chantier » (AC-25) ni ceux du compagnon (AC-28), couverts par `limites.md` et `compagnon.md`.
+  - Les lecteurs d'`atelier remote` ne citent pas `/atelier:close`.
+- Bilan de la revue : RD32 à RD39 confirmés réglés ; deux corrections directes nées des corrections (RD40, RD41).
