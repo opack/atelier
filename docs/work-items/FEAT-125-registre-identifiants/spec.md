@@ -4,7 +4,7 @@ type: FEAT
 title: Réserver identifiants et numéros d'ADR par une branche registre
 status: draft
 tdd: yes
-supervision: full    # full | light | minimal : vide = défaut du projet (full), fixé à la signature
+supervision: light   # full | light | minimal : vide = défaut du projet (full), fixé à la signature
 branch: feat/FEAT-125-registre-identifiants
 created_at: 2026-12-17
 signed_by:
