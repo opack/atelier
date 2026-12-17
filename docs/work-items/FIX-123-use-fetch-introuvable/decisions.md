@@ -31,3 +31,9 @@ Une entrée écrite par l'IA sans accord de l'utilisateur, à tout niveau de sup
 - SD5 : remote de la branche par défaut pour un X inconnu, remote de la règle pour une branche ou une cible connue.
 - SD6 : messages sans remote précisés (AC-5) ; le test `[FEAT-119 AC-12]` change par réouverture.
 - SD7 : ce journal.
+
+## 2026-12-17 : relance de la relecture, SD8 à SD10 corrigés aux réponses par défaut
+- SD8 : `move` récupère le remote dès que la règle rend « introuvable », avant tout refus et tout déplacement « remède » ; compagnon compris (AC-11). Pas `use` sur un `branch:` vide (premier rattachement, après le fetch de `/atelier:new`).
+- SD9 : délai propre au fetch, constante de 60 secondes ; délai dépassé : refus qui le dit ; options de git vérifiées par un test (AC-6). Écarté : le délai de 8 secondes du push de `commit-docs`, trop court pour un premier fetch en cloud.
+- SD10 : après le fetch, `move` avec cible se conduit comme si la cible avait été connue (bascule, avance rapide ou refus) ; plusieurs remotes sans choix : refus (AC-12).
+
