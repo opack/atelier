@@ -68,3 +68,15 @@ Une entrée écrite par l'IA sans accord de l'utilisateur, à tout niveau de sup
 - Décisions de l'utilisateur sur les tests : U1, l'assertion `/git fetch/` du test `[FEAT-119 AC-12]` retirée (AC-5, prévu au §4) ; U2, ce test renommé « … refuse en le disant » ; U3, `companionWorld()` redirige `https://github.com/client/app.git` vers un dépôt nu local (`url.<nu>.insteadOf`), pour qu'aucun test ne récupère sur le réseau. Écarté : rouvrir les tests compagnon un par un (plus lourd, même effet) ; ne rien faire (fetch réseau en CI).
 - Corrections directes de test-reviewer T1 à T5 faites (refus qui citent l'issue de la récupération, cas SD2, `branch:` vide sans récupération, `GIT_TERMINAL_PROMPT=1` forcé dans le test, fetch comptés par la trace de git).
 - Délai de 60 s transmis à `runGit` : aucun test ne le prouve (le traçage de git ne voit pas le délai de Node) ; point relu ligne à ligne à la revue de la tranche. Écarté : un lanceur de git injectable dans `fetchRemote` (interface et code pour un seul test) ; un remote qui ne répond pas (60 s par lancement de la suite). Même traitement que `CLONE_LIMIT_MS`.
+
+## 2026-12-17 (Claude) : choix d'implémentation de la tranche 1
+- `decideUse` prend `fetched` à `undefined` par défaut : seul `null` demande la récupération, les appels existants (dont `decideMove`, qui appelle `unknownRefusal(id)`) gardent leur conduite. Écarté : `null` par défaut (tous les appelants purs demanderaient un fetch).
+- `unknownRefusal` déplacée à l'identique dans `lib/pointer-fetch.mjs` avec le bloc de refus « branche officielle introuvable », et ré-exportée par `pointer.mjs` (importée par `pointer-move.mjs`) : `pointer.mjs` reste à 399 lignes. La tranche 2 n'a plus de marge dans `pointer.mjs`.
+- Le cache de la ref de base est vidé après toute tentative de récupération, réussie ou non ; le cache des remotes est gardé (un fetch ne change pas la liste des remotes).
+- « Pas de récupération quand `branch:` est vide » ne vaut que pour X présent dans l'arbre courant ; X absent de l'arbre et connu ailleurs avec un `branch:` vide déclenche la récupération (ce n'est pas un premier rattachement dans l'arbre).
+- Échec sans stderr : `error.message`, puis `code <status>` ; seul `ETIMEDOUT` donne `timeout`.
+
+## 2026-12-17 : vérification de surapprentissage de la tranche 1
+- OD1 (Claude) : commentaire du cache de la ref de base devenu faux (`lib/cli/identifiers.mjs`), corrigé.
+- OD2 : refus après un fetch raté, point final et erreur de git sur une ligne ; option a (point final, lignes aplaties) retenue par l'utilisateur. Écarté : ne citer que la première ligne `fatal:` (perte de la cause), ne rien faire. Tests rouverts, test ajouté puis renforcé (T6, test-reviewer), regelés au commit e31395e ; aplatissement dans `fetchNote` (`lib/pointer-fetch.mjs`), `fetchFailure` garde le message brut (Claude).
+- Relance : rien de bloquant ni de nouveau point. Informations : une erreur de git qui finit par « ? » ou « ! » donne « ?. » ; un refus après une récupération sans message (`no-remote`, fetch réussi) ne dit pas pourquoi aucune récupération n'a eu lieu.
