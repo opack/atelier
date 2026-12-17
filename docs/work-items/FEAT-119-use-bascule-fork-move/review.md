@@ -449,3 +449,25 @@ Informations : remarques du relecteur sans rien à trancher, sans identifiant ; 
   - `mergeRefusal` et `filesShown` exportés sans usage hors de `lib/pointer.mjs` ; `test/helpers-move.mjs` s'appellerait `helpers-pointer-move.mjs` ; `lib/pointer.mjs` à 398 lignes.
   - Écarts mineurs entre la liste de fichiers de `plan.md` et le code (pointer-companion.mjs, cli/remote.mjs, adr.mjs, skills/plan ; next-step-fork.test.mjs).
 - Bilan de la revue : aucun bloquant ; fusion de `main` (RD48) et déplacement des helpers (RD49) sur décision de l'utilisateur ; six corrections directes (RD42 à RD47).
+
+## Revue 2 : chantier : 2026-12-17
+- Commit revu : 1a53316
+- Base : a5896de (merge-base avec origin/main)
+- Corrections depuis la revue 1 : 5ec312e, 2dfa730, 0af8df0, 1a53316
+
+### Bloquant
+| Point | Fichier | Traitement |
+|---|---|---|
+| Aucun | | |
+
+### À discuter
+| Point | Fichier | Traitement |
+|---|---|---|
+| Aucun | | |
+
+- Informations :
+  - Les 5 conflits de la fusion sont résolus sans perte de `main` ; le §7 de `skills/plan/SKILL.md` garde la recette `move` (RB4 non réintroduit).
+  - RD49 : corps déplacés à l'identique, seules des lignes `import` changent dans les tests.
+  - `review-measures` prend pour base le `main` local, en retard sur `origin/main`.
+  - `list --problems` (FEAT-89) signalera en « doublon de branche » un chantier déplacé dont l'ancienne branche existe encore : suite au bilan.
+- Bilan de la revue : RD42 à RD49 confirmés réglés ; aucun point nouveau.
