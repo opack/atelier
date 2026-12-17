@@ -19,6 +19,7 @@ slice: chantier
 overfit_checked_at: 
 slice_base: dd65ceea0986011868e93fc8211dadff5f31e944
 last_slice: 2
+reviewed_commit: 9c98cb1dad695d63fb37ed841f1e227bd8737e27
 ---
 
 # FEAT-122 Rendre le titre de session à atelier par /rename auto
