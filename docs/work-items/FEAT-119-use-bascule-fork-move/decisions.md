@@ -367,3 +367,8 @@ Une entrée écrite par l'IA sans accord de l'utilisateur, à tout niveau de sup
 
 ## 2026-12-17 (Claude) : revue 2, tranche 9 (RD40, RD41)
 - RD40 et RD41 en corrections directes : `move` refuse un `--reason` sans valeur, pas une raison vide (AC-20) ; phrase de `--here` replacée dans `site/fondations/chantier.md`. Avec eux, `site/cycle/intention.md` précise que la spec n'est pas poussée sur la branche par défaut.
+
+## 2026-12-17 : revue 1 du chantier (RD42 à RD49)
+- RD48 (décision de l'utilisateur) : fusionner `origin/main` dans la branche avant de finaliser la revue du chantier (9 PR de retard, 5 conflits), puis relancer la revue sur la fusion. Le §7 de `skills/plan/SKILL.md` garde la recette `move` (RB4, RD30) et reprend la « Fin d'étape » de `main`. Écarté : fusionner à la clôture (revue du chantier périmée, à refaire) ; rebaser (les commits revus de `review.md` cessent d'être des ancêtres, ADR 0007).
+- RD49 (décision de l'utilisateur) : les sections `use` et `move` de `test/helpers.mjs` vont dans `test/helpers-pointer.mjs`, sous des titres de domaine, pour que `helpers.mjs` reste sous 400 lignes après la fusion ; seuls les imports des tests figés changent, aucune assertion, par réouverture des tests. Écarté : ne déplacer que `decisionsPathOf` et `decisionsOf` (395 lignes, au bord du seuil) ; accepter 401 lignes.
+- Corrections directes : RD42 (`parseWorktrees` importé de `lib/common.mjs`, `worktree list -z`, rendus nécessaires par la fusion), RD43 (`list` et le site : un chantier se déplace par `/atelier:move`), RD44 (commentaire de `withoutRemote`), RD45 (`use` et `move` détectent le compagnon par `config.mode`), RD46 (`move` donne le remède des refs écartées par `discardedCause`), RD47 (version mineure montée après la fusion).
