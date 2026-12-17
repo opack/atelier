@@ -15,7 +15,7 @@ spec_reviewed_at: 2026-12-17
 slice_tdd: yes
 adrs_reviewed: 0052
 tests_reviewed_at: 2026-12-17
-tests_commit: 
+tests_commit: ebeef2b
 slice: 2
 overfit_checked_at: 
 slice_base: 44025096e626c0e4d83acfc743784fe66dc01079
@@ -102,3 +102,4 @@ Questions si manquant : corrige-t-on la cause ou le symptôme ? Des données dé
 - 2026-12-17 : tests rouverts (gel quitté : a5956be) : OD2 : refus après un fetch raté, point final et erreur de git sur une ligne (option a, décision de l'utilisateur)
 - 2026-12-17 : tests regelés : e31395e
 - 2026-12-17 : tests rouverts (gel quitté : 44025096e626c0e4d83acfc743784fe66dc01079) : D1 à D3 (décision de l'utilisateur) : tests figés de FEAT-119 touchés par la récupération de move ; D1 retire le bloc « création avec plusieurs remotes sans choix » de [FEAT-119 AC-22] (contredit AC-12, SD10) ; D2 et D3 montent un origin nu distinct dans [FEAT-119 AC-21] et [FEAT-119 AC-25], assertions inchangées
+- 2026-12-17 : tests regelés : ebeef2b
