@@ -6,9 +6,11 @@ Une entrée écrite par l'IA sans accord de l'utilisateur, à tout niveau de sup
 -->
 
 ## 2026-12-17 : réservation par push dès le choix du numéro, vérification après push, et abandon systématique par celui qui voit un autre porteur
+- Scindé à la relecture de l'ADR (AD1) : numéros d'ADR dans l'ADR 0053, identifiants de chantier dans l'ADR 0054.
 - Contexte : collisions possibles entre développeurs ; la réservation des identifiants de chantier n'a lieu qu'à la fin du cadrage, et rien ne vérifie après le push.
 - Écarté : une ref git dédiée par numéro, parce qu'une session cloud ne peut pas la pousser (HTTP 403, essayé le 2026-12-17) et qu'elle ferait un second système de réservation ; les numéros d'un outil de tickets, parce que les petits chantiers de suite n'y sont pas ; départager par la date du commit, parce que deux porteurs pourraient garder le numéro.
 - Portée : projet, ADR 0053
+- Portée : projet, ADR 0054
 
 ## 2026-12-17 : un ADR réservé puis lâché aussitôt est supprimé
 - Contexte : son numéro appartient à l'autre porteur ; le rejeter laisserait deux ADR du même numéro.
@@ -52,3 +54,16 @@ Une entrée écrite par l'IA sans accord de l'utilisateur, à tout niveau de sup
 - SD17 : nuance « numéro encore visible » de l'ADR 0047 rétablie ; conséquence du double abandon face au cloud.
 - SD18 : AC-8 testé par tirage injecté, tirage réel vérifié par revue.
 - Idée retenue : `git fetch --prune` avant numérotation et vérification (porteurs fantômes).
+
+## 2026-12-17 : relecture de l'ADR 0053, tous les points corrigés
+- AD1 : ADR scindé ; 0053 pour les numéros d'ADR (remplace 0047), 0054 pour les identifiants de chantier.
+- AD2 : l'abandon ne vaut qu'à la vérification qui suit la réservation ; une collision découverte plus tard recrée l'ADR proposé sous un numéro libre.
+- AD3 : la raison de la suppression d'un ADR lâché (doublon permanent sinon) est dans l'ADR.
+- AD4 : raison corrigée pour « la CLI récupère et pousse ».
+- AD5 : alternatives ajoutées : signaler sans lâcher, numéro provisoire.
+- AD6 : seuls l'absence ou l'échec ne bloquent pas ; l'arrêt après la borne reste permis.
+- AD7 : garantie nuancée pour l'identifiant fourni (ADR 0054).
+- AD8 : sources du numéro de chantier précisées ; phrase de réservation réécrite.
+- AD9 : nombre de tentatives borné par la CLI, le chiffre (trois) reste dans la spec.
+- Rétabli : « sans remote choisi » dans les conséquences.
+- À traiter au plan : un push refusé parce qu'une branche du même nom existe ne doit pas faire exclure cette branche distante comme « la sienne » (idée de la relecture) ; la branche distante n'est exclue que si elle contient `HEAD` ou en est un ancêtre.
