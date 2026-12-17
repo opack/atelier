@@ -15,7 +15,7 @@ spec_reviewed_at: 2026-12-17
 slice_tdd: yes
 adrs_reviewed: 0052
 tests_reviewed_at: 2026-12-17
-tests_commit: 
+tests_commit: e31395e
 slice: 1
 overfit_checked_at: 
 ---
@@ -99,3 +99,4 @@ Questions si manquant : corrige-t-on la cause ou le symptôme ? Des données dé
 <!-- Après signature : une entrée datée par modification de la spec. -->
 - 2026-12-17 : `move` « remède » quand la récupération n'aboutit pas (échec, délai, aucun remote, plusieurs remotes sans choix) : le déplacement a lieu comme aujourd'hui, la cause en avertissement (§4, AC-11) ; une cible de `move` présente seulement sur des refs écartées est récupérée comme une cible absente (§4, AC-12), pourquoi : le §4 disait « refus » là où AC-11 disait « comme aujourd'hui », et la cible n'avait pas la règle que SD2 donne à `use` (manques relevés à la conception).
 - 2026-12-17 : tests rouverts (gel quitté : a5956be) : OD2 : refus après un fetch raté, point final et erreur de git sur une ligne (option a, décision de l'utilisateur)
+- 2026-12-17 : tests regelés : e31395e
