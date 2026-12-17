@@ -4,6 +4,7 @@ import { join, resolve } from 'node:path'
 import { describe, it } from 'node:test'
 import { atelierRun, commit, git, makeRepository } from './helpers.mjs'
 import { assertRefused, branchWith, clonedRepository, knowsRef, onRemoteOnly, repositoryWithOrigin, specOf, specPathOf, touchWorkItem } from './helpers-pointer.mjs'
+import { companionWorld, projectBranch, refused } from './helpers-pointer-companion.mjs'
 
 // In a shallow clone, an ancestry test may answer « no » for want of history: a refusal of `use` or `move` that rests
 // on one adds the advice « git fetch --unshallow », which only the user runs (FIX-123, ADR 0052). The CLI never deepens
@@ -130,5 +131,34 @@ describe('refusals that rest on an ancestry test, in a shallow clone, after the 
     assert.match(output, /ne contient pas la version officielle de FEAT-1/)
     assert.match(output, /git fetch --unshallow/)
     assert.ok(knowsRef(directory, 'origin/feat/x'), 'origin récupéré')
+  })
+})
+
+describe('refusals that rest on an ancestry test, in a shallow clone, in companion mode', () => {
+  it('compagnon, b et origin/b divergées dans le projet : le refus de use et de move conseille git fetch --unshallow quand le projet est superficiel, pas quand il est complet [FIX-123 AC-13]', () => {
+    const world = companionWorld()
+    projectBranch(world.project, 'feat/x')
+    commit(world.project, 'feat: x, poussé')
+    git(world.project, 'update-ref', 'refs/remotes/origin/feat/x', 'HEAD')
+    git(world.project, 'reset', '-q', '--hard', 'HEAD~1')
+    commit(world.project, 'feat: x, local')
+    git(world.project, 'switch', '-q', '-c', 'feat/y', 'main')
+
+    const commands = [['use', 'FEAT-1'], ['use', 'FEAT-1', '--here'], ['move', 'FEAT-1']]
+    for (const args of commands) {
+      const output = refused(world, ...args).output
+      assert.match(output, /diverg/, args.join(' '))
+      assert.match(output, /ont divergé dans le projet/, args.join(' '))
+      assert.doesNotMatch(output, /versions de/, args.join(' '))
+      assert.doesNotMatch(output, /unshallow/, `${args.join(' ')} : clone complet`)
+    }
+    markShallow(world.project)
+    for (const args of commands) {
+      const output = refused(world, ...args).output
+      assert.match(output, /diverg/, args.join(' '))
+      assert.match(output, /ont divergé dans le projet/, args.join(' '))
+      assert.doesNotMatch(output, /versions de/, args.join(' '))
+      assert.match(output, /git fetch --unshallow/, `${args.join(' ')} : clone superficiel`)
+    }
   })
 })
