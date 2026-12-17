@@ -5,6 +5,7 @@ import { describe, it } from 'node:test'
 import { atelierRun, commit, git, headOf, makeRepository, temporaryDirectory } from './helpers.mjs'
 import { assertRefused, bareRepository, branchWith, clonedRepository, fetchWitness, knowsRef, onRemoteOnly, pointerOf, tracedRun } from './helpers-pointer.mjs'
 import { decideUse } from '../lib/pointer.mjs'
+import { fetchFailure } from '../lib/remote.mjs'
 
 // `atelier use` fetches the remote once on the path where the work item or its official branch is not found, then
 // reads the refs again (FIX-123): never on the path where both are found, never without a remote chosen by the rule.
@@ -252,5 +253,28 @@ describe('decision of use: the fetch is asked for once', () => {
     const decision = decide(unfound, { outcome: 'timeout', message: 'délai de 60 s dépassé : relance « git fetch origin »' })
     assert.match(decision.refusal, /introuvable/)
     assert.ok(decision.refusal.includes('délai de 60 s dépassé'), decision.refusal)
+  })
+
+  it('fetch en échec (erreur de git sur plusieurs lignes) ou délai dépassé : le refus tient sur une ligne, cite chaque ligne de l’erreur et se termine par un point [FIX-123 AC-6]', () => {
+    const stderr = "fatal: unable to access 'https://forge.example/equipe/app.git/': Could not resolve host: forge.example\r\nerror: RPC failed\n\n  \nfatal: expected flush after ref listing\n"
+    const failures = {
+      failed: fetchFailure('origin', { status: 128, stderr, error: undefined }),
+      timeout: fetchFailure('origin', { status: null, stderr: '', error: Object.assign(new Error('spawnSync git ETIMEDOUT'), { code: 'ETIMEDOUT' }) }),
+    }
+    const gitLines = stderr.split(/\r?\n/).map((line) => line.trim()).filter(Boolean)
+    for (const [label, { official, ...others }] of Object.entries(situations)) {
+      for (const [outcome, fetched] of Object.entries(failures)) {
+        const { refusal } = decide(official, fetched, others)
+        assert.doesNotMatch(refusal, /[\r\n]/, `${label}, ${outcome} : ${JSON.stringify(refusal)}`)
+        assert.match(refusal, /\.$/, `${label}, ${outcome} : ${refusal}`)
+        if (outcome === 'failed') {
+          for (const line of gitLines) {
+            assert.ok(refusal.includes(line), `${label} : « ${line} » absent de ${refusal}`)
+          }
+        } else {
+          assert.ok(refusal.includes(fetched.message.replace(/\.$/, '')), `${label} : « ${fetched.message} » absent de ${refusal}`)
+        }
+      }
+    }
   })
 })
