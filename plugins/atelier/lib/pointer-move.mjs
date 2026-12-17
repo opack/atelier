@@ -40,7 +40,7 @@ function staleBranchWarning(from, defaultBranch, companion = false) {
 }
 
 function discardedTargetRefusal(to, discarded) {
-  return `${to} n’existe que sur des refs distantes écartées : ${discarded.join(', ')} (leur remote n’est pas celui que retient la règle du remote). Pour faire suivre la branche à la ref voulue : git branch --track ${to} ${discarded[0]}, puis relance la commande.`
+  return `${to} n’existe que sur des refs distantes écartées.${discardedCause(discarded.map((ref) => ({ ref, branch: to, local: false })))}`
 }
 
 // Whether the rule of the official branch applies to `id`: not an EPIC without integration branch, judged on its

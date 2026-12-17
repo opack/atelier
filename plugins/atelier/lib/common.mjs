@@ -289,7 +289,7 @@ export function shortRefName(ref) {
 }
 
 // Name of a remote branch without its remote (`origin/feat/x` → `feat/x`): the name a spec
-// declares in `branch:`. Shared by `atelier use` and `atelier list`.
+// declares in `branch:`. Used by `atelier list` (`list-versions.mjs`).
 export function withoutRemote(remoteBranch) {
   return remoteBranch.split('/').slice(1).join('/')
 }

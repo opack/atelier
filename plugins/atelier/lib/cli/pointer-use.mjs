@@ -71,7 +71,7 @@ export function commandUse(args) {
   }
   const headers = readSpecHeaders(projectRoot, config)
   const target = headers.find((header) => header.id === id)
-  const companion = atelierRootOf(projectRoot, config) !== projectRoot
+  const companion = config.mode === 'companion'
   const applies = officialRuleApplies({ branch, header: target?.data })
   const official = applies ? (companion ? readCompanionOfficial(projectRoot, target?.data) : readOfficialBranch(projectRoot, config, id, branch)) : null
   // A fork keeps the current branch: whether HEAD holds the official version, or is behind it (to fast-forward).

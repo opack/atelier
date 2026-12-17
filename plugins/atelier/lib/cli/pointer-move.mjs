@@ -62,7 +62,7 @@ export function commandMove(args) {
   const headers = readSpecHeaders(projectRoot, config)
   const header = headers.find((candidate) => candidate.id === id) ?? null
   // An EPIC without integration branch in the current tree is refused as is: no official branch to read (as `use`).
-  const companion = atelierRootOf(projectRoot, config) !== projectRoot
+  const companion = config.mode === 'companion'
   const official = header && !moveRuleApplies({ branch, header }) ? null : (companion ? readCompanionOfficial(projectRoot, header?.data) : readOfficialBranch(projectRoot, config, id, branch))
   const to = target ?? branch
   const remoteOf = remoteOfBranchFunction(projectRoot)
