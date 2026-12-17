@@ -78,3 +78,5 @@ Une entrée écrite par l'IA sans accord de l'utilisateur, à tout niveau de sup
 - AD14 : alternative « nom de branche seul, sans commit vide » écartée.
 - AD15 : formulation en « doit » ; doublon retiré ; raison de « plus aucune interaction » écrite.
 - À amender dans la spec au plan : §3 et AC-4 (exclusion de la branche distante sous condition de réservation, AD11) ; AC-9 (« rien en cloud » devient « branche gardée »).
+
+## 2026-12-17 : ADR 0054 acceptée par Claude

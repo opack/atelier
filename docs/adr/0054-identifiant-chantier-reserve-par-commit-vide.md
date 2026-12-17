@@ -1,6 +1,6 @@
 # 0054. L'identifiant d'un chantier se réserve par un commit vide poussé dès son choix, se vérifie aussitôt après, et se lâche s'il est porté ailleurs
 
-- Date :
+- Date : 2026-12-17
 - Chantiers d'origine : FEAT-124
 <!-- Champs facultatifs, une ligne chacun, sous Chantiers d'origine :
 - Décision prise le : AAAA-MM-JJ (ADR de rattrapage seulement : date de la décision d'origine)
