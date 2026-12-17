@@ -338,7 +338,14 @@ Une entrée écrite par l'IA sans accord de l'utilisateur, à tout niveau de sup
 - RD21 (décision de l'utilisateur) : en compagnon, l'avertissement et l'entrée de `decisions.md` de `move` disent que `b` existe encore dans le projet, sans « en-tête périmé » ni `/atelier:branches` (indisponible en compagnon). Écarté : corriger le seul avertissement (phrase fausse versionnée) ; ne rien faire.
 - Tests de la revue 1 (réouverture) : RB3, RD20, RD21, renforcés par les corrections directes de la relecture des tests TR29 (remède de fusion dans le refus de divergence), TR30 (`--here` sur `b` divergée), TR31 (identifiant inconnu avec `--here` et avec cible), TR32 (assertions de RD21 sur une même ligne, tout « périmé » exclu), TR33 (chemin introuvable : aucun « existe encore »). Imports inutiles de `pointer-companion.test.mjs` retirés (D1).
 
-## 2026-12-16 (Claude) : tranche 8, skills `use`, `move` et `new`
+## 2026-12-16 : tranche 8, skills `use`, `move` et `new`
 - `move` demande la raison une seule fois, avant le premier lancement, et seulement si elle manque ; sans raison donnée, la commande se lance sans `--reason`. Sujet de commit `move branch`, sur le modèle de `use branch`.
 - `new` : des actions rendues par `atelier use` sur un chantier neuf sont une erreur, rapportée sans les lancer (un chantier neuf se rattache à la branche courante qu'on vient de choisir). Écarté : les lancer comme `use`.
 - `move` en compagnon : le compagnon est poussé par `atelier commit-docs`, la branche du projet toujours selon `atelier remote --json`, sans juger elle-même si elle est neuve ou avancée (ADR 0026).
+
+## 2026-12-17 : revue 1, tranche 8 (RB4, RD22 à RD29)
+- RB4 (décision de l'utilisateur) : `/atelier:plan` écrit la branche d'intégration d'un EPIC par `atelier move` (la commande qui change `branch:`, ADR 0050), plus par `use`, qui ne réécrit plus un `branch:` rempli et renverrait vers l'ancienne branche. Amendement d'AC-29 et du §3 à suivre. Écarté : ne rien faire (`plan` cassé pour un EPIC écrit hors de `epic/…`).
+- RD22 (décision de l'utilisateur) : `/atelier:close` s'arrête si `use` rend une bascule (chantier mené en fork) et renvoie à la fusion du fork ou à `/atelier:move`. Écarté : lancer la bascule (clôture sur une branche sans le code du fork) ; ne rien faire.
+- RD23 (décision de l'utilisateur) : `/atelier:move` n'est invocable que par l'utilisateur (`disable-model-invocation: true`), comme `sign`, `close`, `adr` : c'est une décision d'équipe, et son entrée de `decisions.md` ne porte pas `(Claude)`. Écarté : invocable avec accord exigé en prose ; ne rien faire.
+- RD29 (décision de l'utilisateur) : en compagnon, `move` pousse la branche du projet avant de commiter et pousser le compagnon, qui ne nomme ainsi jamais une branche non publiée. Écarté : garder l'ordre en durcissant le message d'échec.
+- RD24 à RD28 (corrections directes) : `move` respecte `spec.commit` ; chemins après le refus « déjà la branche officielle » ; push de `use` conditionné à ce qui a été commité ; arguments git entre apostrophes (renvoi de la revue 1 de la tranche 1) ; cas `default-branch` de `move` dit impossible.
