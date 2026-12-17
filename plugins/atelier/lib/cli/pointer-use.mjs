@@ -12,7 +12,7 @@ import { committedFileText, findProjectRoot, gitOutput, requireConfig, uncommitt
 import { currentBranch } from './identifiers.mjs'
 import { defaultBranchOf } from './integration.mjs'
 import { ancestryFacts, readCompanionOfficial, readOfficialBranch, tipOf } from './pointer-official.mjs'
-import { decideWithFetch } from './pointer-fetch.mjs'
+import { decideWithFetch, isShallow } from './pointer-fetch.mjs'
 import { readPointer, readSpecHeaders, writeBranchAndPointer } from './pointer.mjs'
 
 // Hash of the blob git would store for the spec (its filters applied: `core.autocrlf`, attributes), of the
@@ -74,6 +74,7 @@ export function commandUse(args) {
   const target = headers.find((header) => header.id === id)
   const companion = config.mode === 'companion'
   const applies = officialRuleApplies({ branch, header: target?.data })
+  const shallow = isShallow(projectRoot)
   // The facts of git are read again after a fetch (see decideWithFetch).
   const decision = decideWithFetch(projectRoot, (fetched) => {
     const official = applies ? (companion ? readCompanionOfficial(projectRoot, target?.data) : readOfficialBranch(projectRoot, config, id, branch)) : null
@@ -96,6 +97,7 @@ export function commandUse(args) {
       forkFacts,
       worktrees: official ? parseWorktrees(gitOutput(projectRoot, ['worktree', 'list', '--porcelain', '-z']) ?? '') : [],
       fetched,
+      shallow,
     })
   })
   if (decision.refusal) {

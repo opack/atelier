@@ -5,7 +5,7 @@ import { matchesAny, nonCodePaths, parseFrontMatter, specStatus } from './common
 import { hasIntegrationBranch, isEpicHeader } from './integration.mjs'
 import { CLOSED_STATUSES } from './relations.mjs'
 import { companionAbsentRefusal, companionDivergedRefusal } from './pointer-companion.mjs'
-import { unfoundRefusal, unknownRefusal } from './pointer-fetch.mjs'
+import { shallowAdvice, unfoundRefusal, unknownRefusal } from './pointer-fetch.mjs'
 
 export { unknownRefusal }
 
@@ -163,8 +163,8 @@ export function mergeRefusal(reason, official) {
 }
 
 // Refusal for an official branch that is ambiguous: the candidates are named.
-export function ambiguousRefusal(id, official) {
-  return `La branche officielle de ${id} est ambiguë : ${official.candidates.join(', ')} portent chacune une version qui se déclare. Fusionne l’une dans l’autre (git), ou supprime la branche périmée (/atelier:branches).`
+export function ambiguousRefusal(id, official, shallow = false) {
+  return `La branche officielle de ${id} est ambiguë : ${official.candidates.join(', ')} portent chacune une version qui se déclare. Fusionne l’une dans l’autre (git), ou supprime la branche périmée (/atelier:branches).${shallowAdvice(shallow)}`
 }
 
 // The files cited in a message: the first five, then the count of the others.
@@ -179,8 +179,8 @@ export function absentRefusal(id) {
 }
 
 // Refusal for versions of the work item that diverged between the official branch and its remote ref.
-export function divergedRefusal(id, official) {
-  return mergeRefusal(`Les versions de ${id} sur ${official.branch} et sur ${official.remoteRef ?? 'son suivi distant'} ont divergé`, official)
+export function divergedRefusal(id, official, shallow = false) {
+  return mergeRefusal(`Les versions de ${id} sur ${official.branch} et sur ${official.remoteRef ?? 'son suivi distant'} ont divergé`, official) + shallowAdvice(shallow)
 }
 
 // Refusal for an operation (`what`) that needs a clean tree: the files are cited.
@@ -211,12 +211,12 @@ function switchRefusal({ id, official, changedFiles, worktrees }) {
 // Decision of `use --here` for a work item whose official branch is not the current one (a fork: no switch):
 // HEAD holds the official version → null (attach), HEAD behind it → the fast-forward, else a refusal.
 // `facts` are { holds, behind }: HEAD contains the version commit, HEAD is an ancestor of the tip of `official.ref`.
-function forkDecision({ id, official, changedFiles, facts }) {
+function forkDecision({ id, official, changedFiles, facts, shallow = false }) {
   if (facts.holds) {
     return null
   }
   if (!facts.behind) {
-    return { refusal: `HEAD ne contient pas la version officielle de ${id} (${official.branch}) et n’en est pas un ancêtre : la branche courante a divergé. Fusionne ${official.ref} dans la branche courante (git), puis relance la commande.` }
+    return { refusal: `HEAD ne contient pas la version officielle de ${id} (${official.branch}) et n’en est pas un ancêtre : la branche courante a divergé. Fusionne ${official.ref} dans la branche courante (git), puis relance la commande.${shallowAdvice(shallow)}` }
   }
   if (changedFiles.length) {
     return { refusal: cleanTreeRefusal(`La mise à jour de la branche courante sur la version officielle de ${id} (${official.ref})`, changedFiles) }
@@ -264,7 +264,7 @@ export function leavingGuard({ id, branch, headers = [], entries = {}, changedFi
 // Returns { refusal } (a message), { fetch }, { actions } (the git commands to run first, nothing is written) or
 // { attach } (the work item becomes active on the current branch; `write` says whether `branch:` is to be
 // written, when it is empty), with `warnings`.
-export function decideUse({ id, branch, headers = [], entries = {}, changedFiles = [], freePaths = [], workItemsDir, mode, ignoreCase = false, official = null, worktrees = [], here = false, defaultBranch = null, forkFacts = null, fetched = undefined }) {
+export function decideUse({ id, branch, headers = [], entries = {}, changedFiles = [], freePaths = [], workItemsDir, mode, ignoreCase = false, official = null, worktrees = [], here = false, defaultBranch = null, forkFacts = null, fetched = undefined, shallow = false }) {
   if (branch === null || branch === undefined) {
     return { refusal: UNKNOWN_BRANCH }
   }
@@ -302,10 +302,10 @@ export function decideUse({ id, branch, headers = [], entries = {}, changedFiles
   const warnings = []
   if (official) {
     if (official.kind === 'ambiguous') {
-      return { refusal: ambiguousRefusal(id, official) }
+      return { refusal: ambiguousRefusal(id, official, shallow) }
     }
     if (official.kind === 'diverged') {
-      return { refusal: official.companion ? companionDivergedRefusal(official) : divergedRefusal(id, official) }
+      return { refusal: official.companion ? companionDivergedRefusal(official) + shallowAdvice(shallow) : divergedRefusal(id, official, shallow) }
     }
     if (official.kind === 'unfound') {
       if (!target || !write || fork) {
@@ -321,7 +321,7 @@ export function decideUse({ id, branch, headers = [], entries = {}, changedFiles
         return { refusal: mergeRefusal(`La version officielle de ${id} n’est portée que par ${official.ref}`, official) }
       }
     } else if (fork) {
-      const forked = forkDecision({ id, official, changedFiles, facts: forkFacts ?? { holds: false, behind: false } })
+      const forked = forkDecision({ id, official, changedFiles, facts: forkFacts ?? { holds: false, behind: false }, shallow })
       if (forked) {
         // The fast-forward brings the official version: closed there and absent here, X could not be attached.
         if (forked.actions && !target && isClosed({ data: official.data ?? {} })) {

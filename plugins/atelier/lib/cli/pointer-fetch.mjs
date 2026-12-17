@@ -1,7 +1,8 @@
-// The fetch of the remote on the path where `use` does not find a work item or its official branch (ADR 0052):
+// The fetch of the remote on the path where `use` or `move` does not find a work item or its official branch (ADR 0052):
 // decide, fetch once, read the facts of git again, decide again.
 
 import { clearBaseRefCache } from './identifiers.mjs'
+import { gitOutput } from './common.mjs'
 import { fetchRemote } from './remote.mjs'
 
 // `decide(fetched)` reads the facts of git and rules (see decideUse); it is called with `null` first. When the decision
@@ -16,4 +17,9 @@ export function decideWithFetch(projectRoot, decide) {
   const fetched = fetchRemote(projectRoot, first.fetch.branch)
   clearBaseRefCache()
   return decide(fetched)
+}
+
+// Whether the repository is a shallow clone, whose history may be cut (see shallowAdvice).
+export function isShallow(projectRoot) {
+  return gitOutput(projectRoot, ['rev-parse', '--is-shallow-repository']) === 'true'
 }

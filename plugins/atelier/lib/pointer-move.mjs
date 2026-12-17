@@ -2,7 +2,8 @@
 // facts of git come in as data (see lib/cli/pointer-move.mjs).
 
 import { VOCABULARY } from './vocabulary.mjs'
-import { absentRefusal, ambiguousRefusal, cleanTreeRefusal, closedThereWarning, divergedRefusal, DETACHED_HEAD, fastForwardAction, isClosed, isOnBranch, leavingGuard, officialRuleApplies, switchAction, trackAction, UNKNOWN_BRANCH, unknownRefusal, worktreeRefusal } from './pointer.mjs'
+import { absentRefusal, ambiguousRefusal, cleanTreeRefusal, closedThereWarning, divergedRefusal, DETACHED_HEAD, fastForwardAction, isClosed, isOnBranch, leavingGuard, officialRuleApplies, switchAction, trackAction, UNKNOWN_BRANCH, worktreeRefusal } from './pointer.mjs'
+import { fetchNote, fetchWarning, shallowAdvice, unknownRefusal } from './pointer-fetch.mjs'
 import { discardedCause, discardedOnlyRefusal } from './pointer-official.mjs'
 import { companionAbsentRefusal, companionDiscardedRefusal, companionDivergedRefusal, companionTargetRefusal } from './pointer-companion.mjs'
 import { FIXED_NAMES, specStatus } from './common.mjs'
@@ -39,8 +40,8 @@ function staleBranchWarning(from, defaultBranch, companion = false) {
   return `la branche ${from} existe encore, avec un en-tête périmé${from === defaultBranch ? '' : ' : juge-la avec /atelier:branches'}.`
 }
 
-function discardedTargetRefusal(to, discarded) {
-  return `${to} n’existe que sur des refs distantes écartées.${discardedCause(discarded.map((ref) => ({ ref, branch: to, local: false })))}`
+function discardedTargetRefusal(to, discarded, fetched) {
+  return `${to} n’existe que sur des refs distantes écartées.${discardedCause(discarded.map((ref) => ({ ref, branch: to, local: false })))}${fetchNote(fetched)}`
 }
 
 // Whether the rule of the official branch applies to `id`: not an EPIC without integration branch, judged on its
@@ -56,9 +57,13 @@ export function moveRuleApplies({ branch, header = null, official = null }) {
 // `r/b` when it has no local branch, else null), discarded (the refs `r/b` of the remotes the rule does not
 // designate, when it has no local branch nor designated remote ref), holds (it contains the official version), behind (it is an
 // ancestor of the official source) }.
+// `fetched` is the outcome of the fetch of the remote ({ outcome, message }), null when none was made yet: on the path
+// where the official branch, or the target branch, is not found, the decision then asks for it ({ fetch: { branch } },
+// `branch` the branch whose remote is to fetch, null for the default branch) instead of refusing or creating; with an
+// outcome it never asks again (undefined: no fetch is asked). `shallow`: the repository is a shallow clone.
 // `headers`, `entries`, `freePaths`, `workItemsDir`, `mode` and `ignoreCase` feed the guards of an attachment (see leavingGuard).
 // → { refusal }, { actions, warnings } (git to run first, nothing is written) or { move, from, to, fromExists, warnings }.
-export function decideMove({ id, branch, target = null, header = null, official, defaultBranch = null, changedFiles = [], worktrees = [], destination, headers = [], entries = {}, freePaths = [], workItemsDir, mode, ignoreCase = false }) {
+export function decideMove({ id, branch, target = null, header = null, official, defaultBranch = null, changedFiles = [], worktrees = [], destination, headers = [], entries = {}, freePaths = [], workItemsDir, mode, ignoreCase = false, fetched = undefined, shallow = false }) {
   if (branch === null || branch === undefined) {
     return { refusal: UNKNOWN_BRANCH }
   }
@@ -73,15 +78,18 @@ export function decideMove({ id, branch, target = null, header = null, official,
   }
   if (official.kind === 'unfound') {
     if (!official.header) {
-      return { refusal: official.companion ? companionAbsentRefusal(id) : unknownRefusal(id) }
+      if (official.companion) {
+        return { refusal: companionAbsentRefusal(id) }
+      }
+      return fetched === null ? { fetch: { branch: null } } : { refusal: unknownRefusal(id, fetched) }
     }
-    return decideUnfoundMove({ id, branch, target, header, official, defaultBranch, changedFiles, worktrees, destination, headers, entries, freePaths, workItemsDir, mode, ignoreCase })
+    return decideUnfoundMove({ id, branch, target, header, official, defaultBranch, changedFiles, worktrees, destination, headers, entries, freePaths, workItemsDir, mode, ignoreCase, fetched })
   }
   if (official.kind === 'ambiguous') {
-    return { refusal: ambiguousRefusal(id, official) }
+    return { refusal: ambiguousRefusal(id, official, shallow) }
   }
   if (official.kind === 'diverged') {
-    return { refusal: official.companion ? companionDivergedRefusal(official) : divergedRefusal(id, official) }
+    return { refusal: official.companion ? companionDivergedRefusal(official) + shallowAdvice(shallow) : divergedRefusal(id, official, shallow) }
   }
   const to = target ?? branch
   if (to === defaultBranch) {
@@ -104,16 +112,23 @@ export function decideMove({ id, branch, target = null, header = null, official,
   // Closed in its official version and absent here: it could not be attached once on the branch (as `use`).
   const warnings = !header && isClosed({ data: official.data ?? {} }) ? [closedThereWarning(id, official)] : []
   if (switching && !destination.local && !destination.remoteRef) {
+    if (fetched === null) {
+      return { fetch: { branch: to } }
+    }
     const discarded = destination.discarded ?? []
     if (discarded.length) {
-      return { refusal: discardedTargetRefusal(to, discarded) }
+      return { refusal: discardedTargetRefusal(to, discarded, fetched) }
+    }
+    // Not fetched (the remote is unknown or the fetch failed): creating the branch would make it diverge from its remote.
+    if (fetched?.message) {
+      return { refusal: `${to} est absente des refs connues : la créer en local la ferait diverger si elle existe sur le remote.${fetchNote(fetched)}` }
     }
     return { actions: [['switch', '--no-track', '-c', to, source]], warnings }
   }
   const actions = switching ? [destination.local ? switchAction(to) : trackAction(to, destination.remoteRef)] : []
   if (!destination.holds) {
     if (!destination.behind) {
-      return { refusal: `${to} ne contient pas la version officielle de ${id} (${official.branch}) et n’en est pas un ancêtre : la branche a divergé. Fusionne ${source} dans ${to} (git), puis relance la commande.` }
+      return { refusal: `${to} ne contient pas la version officielle de ${id} (${official.branch}) et n’en est pas un ancêtre : la branche a divergé. Fusionne ${source} dans ${to} (git), puis relance la commande.${shallowAdvice(shallow)}` }
     }
     if (!switching && changedFiles.length) {
       return { refusal: cleanTreeRefusal(`La mise à jour de ${to} sur la version officielle de ${id} (${source})`, changedFiles) }
@@ -137,14 +152,22 @@ export function decideMove({ id, branch, target = null, header = null, official,
 
 // `move` when the official branch cannot be found (AC-25): the move is the remedy, allowed from any non-default
 // branch that holds the work item, without containment. A target is only switched to when it holds the work item.
-function decideUnfoundMove({ id, branch, target, header, official, defaultBranch, changedFiles, worktrees, destination, headers, entries, freePaths, workItemsDir, mode, ignoreCase }) {
+function decideUnfoundMove({ id, branch, target, header, official, defaultBranch, changedFiles, worktrees, destination, headers, entries, freePaths, workItemsDir, mode, ignoreCase, fetched }) {
   const to = target ?? branch
   if (to === defaultBranch) {
     return { refusal: defaultBranchRefusal(id, to) }
   }
+  // The fetch comes before any refusal and before the remedy; in a companion only when its declared branch is missing
+  // from the project (the companion itself is never fetched: ADR 0018).
+  if (fetched === null && (!official.companion || official.declared)) {
+    return { fetch: { branch: official.companion ? official.declared : null } }
+  }
+  const note = fetchNote(fetched)
+  // Why the fetch did not succeed, for the remedy that goes on without it.
+  const fetchWarnings = fetched?.message ? [fetchWarning(fetched)] : []
   const discardedOnly = official.companion ? companionDiscardedRefusal(id, official) : null
   if (discardedOnly) {
-    return { refusal: discardedOnly }
+    return { refusal: `${discardedOnly}${note}` }
   }
   const holders = official.holders ?? []
   if (to !== branch) {
@@ -157,24 +180,24 @@ function decideUnfoundMove({ id, branch, target, header, official, defaultBranch
     }
     const discarded = destination?.discarded ?? []
     if (discarded.length && !destination.local && !destination.remoteRef) {
-      return { refusal: discardedTargetRefusal(to, discarded) }
+      return { refusal: discardedTargetRefusal(to, discarded, fetched) }
     }
     const reachable = destination?.local || destination?.remoteRef
     // In a companion the documents are not in the code: any branch of the project can be switched to.
     if (official.companion && !reachable) {
-      return { refusal: companionTargetRefusal(id, to, official) }
+      return { refusal: `${companionTargetRefusal(id, to, official)}${note}` }
     }
     if (!official.companion && (!holders.includes(to) || !reachable)) {
-      return { refusal: `${to} ne porte pas ${id} (branches où il existe : ${holders.join(', ') || 'aucune'}) : le déplacement ne peut se faire que depuis une branche qui le porte.` }
+      return { refusal: `${to} ne porte pas ${id} (branches où il existe : ${holders.join(', ') || 'aucune'}) : le déplacement ne peut se faire que depuis une branche qui le porte.${note}` }
     }
-    return { actions: [destination.local ? switchAction(to) : trackAction(to, destination.remoteRef)], warnings: [] }
+    return { actions: [destination.local ? switchAction(to) : trackAction(to, destination.remoteRef)], warnings: fetchWarnings }
   }
   if (!header) {
     const cause = discardedCause(official.discardedTracks ?? [])
     if (!holders.length && cause) {
-      return { refusal: discardedOnlyRefusal(id, cause) }
+      return { refusal: `${discardedOnlyRefusal(id, cause)}${note}` }
     }
-    return { refusal: holders.length ? `${id} est absent de l’arbre courant. Branches où ${id} existe : ${holders.join(', ')}. Passe sur l’une d’elles, puis relance la commande.${cause}` : absentRefusal(id) }
+    return { refusal: holders.length ? `${id} est absent de l’arbre courant. Branches où ${id} existe : ${holders.join(', ')}. Passe sur l’une d’elles, puis relance la commande.${cause}${note}` : absentRefusal(id) }
   }
   const guard = leavingGuard({ id, branch, headers, entries, changedFiles, freePaths, workItemsDir, mode, ignoreCase })
   if (guard.refusal) {
@@ -183,7 +206,7 @@ function decideUnfoundMove({ id, branch, target, header, official, defaultBranch
   const from = header.data?.branch ?? ''
   const declaredExists = Boolean(from) && holders.includes(from)
   const others = holders.filter((holder) => holder !== to)
-  const warnings = []
+  const warnings = [...fetchWarnings]
   if (declaredExists) {
     warnings.push(staleBranchWarning(from, defaultBranch, official.companion))
   }
