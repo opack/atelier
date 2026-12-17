@@ -80,3 +80,24 @@ Informations : remarques du relecteur sans rien à trancher, sans identifiant ; 
   - Cohérence entre tranches vérifiée : même contrat `{ fetch: { branch } }`, même boucle `decideWithFetch`, `isShallow` lu une fois par commande, `fetchNote` et `fetchWarning` seules sources des causes, caches traités.
   - Règle « pas de récupération sur un `branch:` vide » écrite différemment dans `use` et dans `move` en compagnon, conforme à la spec.
 - Bilan de la revue : aucun bloquant ; AC-1 à AC-13 couverts par des tests étiquetés qui passent, AC-14 vérifié à la revue ; conforme aux ADR 0018, 0026, 0028, 0029, 0033, 0037, 0050, 0052.
+
+## Revue 2 : chantier : 2026-12-17
+- Commit revu : 3604872fa8d5d7fe29ec742be035596b55c67bf8
+- Base : origin/main (base de fusion 360617cefc5f0758ebbba693a00f4f8348051f13)
+- Corrections depuis la revue 1 : 3604872 (montée de version 0.39.1, demandée par l'utilisateur ; revue enregistrée au commit b778357 devenue obsolète)
+
+### Bloquant
+| Point | Fichier | Traitement |
+|---|---|---|
+| Aucun | | |
+
+### À discuter
+| Point | Fichier | Traitement |
+|---|---|---|
+| Aucun | | |
+
+- Informations :
+  - Seule ligne de code du diff : `"version"` de 0.39.0 à 0.39.1 dans `plugins/atelier/.claude-plugin/plugin.json` ; le reste est documentaire (`report.md`, `reviewed_commit` de la spec).
+  - Branche à jour par rapport à `main` (base de fusion 360617c, `origin/main` inchangée).
+  - Patch suffisant : aucun format lu par atelier ne change (`{ fetch }` reste interne à `decideWithFetch`, absent de la sortie `--json`).
+- Bilan de la revue : aucun point ; montée de version conforme à `CLAUDE.md`.

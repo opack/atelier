@@ -71,7 +71,7 @@ Tests figés de FEAT-119 retouchés par décision de l'utilisateur : `[FEAT-119 
 - F2 : `site/fondations/chantier.md` ne mentionne pas la récupération du remote par `use` (« Il refuse quand la branche officielle est introuvable ») ; une demi-phrase suffit.
 
 ## 8. Verdict de revue
-Revue 1 de la tranche 1 (commit 44025096) : aucun point. Revue 1 de la tranche 2 (commit c07a8952) : RD1 à RD3. Revue 1 du chantier (commit 142d075a) : RD4. Aucun bloquant sur tout le chantier. Revue enregistrée au commit b778357fe5d1b37d316662f74d24a97f61e0ef52.
+Revue 1 de la tranche 1 (commit 44025096) : aucun point. Revue 1 de la tranche 2 (commit c07a8952) : RD1 à RD3. Revue 1 du chantier (commit 142d075a) : RD4. Revue 2 du chantier (commit 3604872f, montée de version 0.39.1) : aucun point. Aucun bloquant sur tout le chantier. Version livrée : 0.39.1.
 
 | Point | Traitement |
 |---|---|
