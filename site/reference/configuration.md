@@ -338,7 +338,7 @@ L’option n’est visible que des hooks : Claude Code ne la transmet pas aux co
 Un hook s’exécute avant chaque prompt (`UserPromptSubmit`) et demande à Claude Code de renommer la conversation, comme le ferait `/rename`.
 
 - Au premier prompt où un chantier est actif, atelier écrit son titre, même si Claude Code avait déjà nommé la conversation tout seul.
-- Ensuite, il ne réécrit que si le titre courant est vide ou est encore le dernier titre qu’il a écrit : un titre que vous donnez à la main par `/rename` après cette première prise en main n’est plus remplacé.
+- Ensuite, il ne réécrit que si le titre courant est vide ou est encore le dernier titre qu’il a écrit : un titre que vous donnez à la main par `/rename` après cette première prise en main n’est plus remplacé. `/rename auto` (ou un renommage en `auto` dans l’app) rend le titre à atelier : la casse et les espaces autour sont ignorés, le titre est repris au prompt suivant (dès qu’un chantier est actif), puis de nouveau suivi jusqu’au prochain titre donné à la main. Une session ne peut donc pas garder le titre `auto` (hors fils de Projet).
 - Un format invalide laisse le titre inchangé et affiche un message, une fois par conversation où un chantier est actif, tant que le format reste invalide ; le message revient si le format, redevenu valide, est de nouveau invalide.
 - Une erreur inattendue ne bloque jamais le prompt.
 
@@ -362,7 +362,7 @@ Local, non versionné (ajouté au `.gitignore` par `/atelier:init` ; avec un com
 | `gate.json` | L’état du contrôle de fin de tour : deux niveaux de vert, dernier blocage. `lastGreen` est le dernier état passé au niveau complet : partagé avec `atelier checks`, `close-check` et `set-status done`, qui ne relancent pas les contrôles sur cet état et sont, avec la fin de tour quand elle a tout lancé au complet, les seuls à l’écrire. `lastAnyGreen` est le dernier état passé à n’importe quel niveau, réduit ou complet : la base de la liste des fichiers changés, et, avec une commande réduite valide déclarée, un état sur lequel la fin de tour ne relance rien. Un passage complet écrit les deux, un passage réduit seulement `lastAnyGreen`. Le supprimer force simplement le prochain lancement, au niveau complet. |
 | `changed-files` | La liste des fichiers de code changés depuis `lastAnyGreen`, un chemin par ligne, écrite en fin de tour seulement quand une commande réduite est lancée ; son chemin absolu est donné par `ATELIER_CHANGED_FILES`. Elle peut dater d’un tour précédent : une commande la lit par la variable, jamais par son chemin. |
 | `pointer.json` | Le pointeur : branche → chantier. Propre à la copie de travail, écrit par `atelier use` et `atelier move` ; c’est là que vit un fork (`use --here`). Le supprimer repart de zéro (le repli par `branch:` reconstruit l’essentiel). |
-| `session-titles.json` | Le dernier titre de session écrit par atelier pour chacune des 50 sessions les plus récentes (voir [Titre de session](#titre-de-session)). Le supprimer fait reprendre le titre de chaque conversation au prochain prompt, y compris un titre donné par `/rename`. |
+| `session-titles.json` | Le dernier titre de session écrit par atelier pour chacune des 50 sessions les plus récentes (voir [Titre de session](#titre-de-session)). Le supprimer fait reprendre le titre de chaque conversation au prochain prompt, y compris un titre donné par `/rename` ; pour une seule session, `/rename auto` suffit. |
 | `gate-index` | L’index git temporaire qui sert à calculer l’état de l’arbre de travail. |
 
 ## En-tête de `spec.md`
