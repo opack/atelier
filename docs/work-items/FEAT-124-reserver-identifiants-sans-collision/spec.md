@@ -2,13 +2,13 @@
 id: FEAT-124
 type: FEAT
 title: Réserver identifiants et numéros d'ADR sans collision entre développeurs
-status: draft
+status: signed
 tdd: yes
 supervision: light       # full | light | minimal : vide = défaut du projet (full), fixé à la signature
 branch: claude/wonderful-cerf-wgd18m
 created_at: 2026-12-17
-signed_by:
-signed_at:
+signed_by: Claude
+signed_at: 2026-12-17
 spec_reviewed_at: 2026-12-17
 ---
 
