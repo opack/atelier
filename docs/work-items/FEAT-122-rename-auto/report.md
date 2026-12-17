@@ -56,6 +56,6 @@ Revues de la tranche 1 : revue 1 au commit 68a53c2 (RD1), revue 2 au commit 9d78
 | RD3. La page de configuration ne donne pas la version éprouvée | écarté (Opack) : le site range les versions dans les limites |
 | RD4. Phrase de version redondante dans les limites | corrigé (581ed51) |
 
-- Verdict :
-- Validé par :
-- Date :
+- Verdict : accepté
+- Validé par : Opack
+- Date : 2026-12-17
