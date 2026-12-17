@@ -93,4 +93,12 @@ Une entrée écrite par l'IA sans accord de l'utilisateur, à tout niveau de sup
 
 ## 2026-12-17 : chantier abandonné au profit d'une branche de réservation unique
 - Raison : le protocole « réserver, vérifier, lâcher » (ADR 0053, 0054) dépend de la vie des branches de chantier et pollue l'historique ; l'utilisateur retient une seule branche longue `atelier` (protégée : ni force push ni suppression), avec les fichiers `last-work-item-id` et `last-adr-id`. Réserver = lire le fichier sur `origin/atelier`, écrire +1 dans un commit `reserve <ID> · <titre>` construit sans checkout, pousser sans force, recommencer si le push est refusé. Le registre est `git log atelier`. Démarrage ou recréation : le max des sources actuelles.
-- Conséquence : un nouveau chantier avec `rel_replaces: FEAT-124` reprend le sujet ; ses ADR remplacent 0053 et 0054. Aucun code écrit. Inexactitude à corriger là-bas : la spec et les ADR 0053 et 0054 disent qu'une session cloud ne pousse que sa propre branche ; en fait, elle pousse toute branche sous `refs/heads/` (seules les refs hors `refs/heads/` sont refusées).
+- Conséquence : un nouveau chantier avec `rel_replaces: FEAT-124` reprend le sujet ; ses ADR remplaceront 0047 (voir l'entrée sur l'annulation de l'acceptation de 0053 et 0054). Aucun code écrit. Inexactitude à corriger là-bas : la spec et les ADR 0053 et 0054 disent qu'une session cloud ne pousse que sa propre branche ; en fait, elle pousse toute branche sous `refs/heads/` (seules les refs hors `refs/heads/` sont refusées).
+
+## 2026-12-17 : ADR 0053 rejetée par Opack
+
+## 2026-12-17 : ADR 0054 rejetée par Opack
+
+## 2026-12-17 : acceptation des ADR 0053 et 0054 annulée avant la fusion
+- Raison : les ADR 0053 et 0054 avaient été acceptés sur la branche du chantier, jamais sur la branche par défaut ; fusionner le chantier abandonné les aurait mis en vigueur pour un protocole jamais implémenté, et aurait remplacé l'ADR 0047, qui décrit ce qui tourne encore.
+- Conséquence : l'ADR 0047 reste en vigueur (rendu à son état de la branche par défaut) ; 0053 et 0054 passent dans `adr/rejected/` du chantier, faute de chantier ouvert pour `atelier adr reject`. Leurs numéros restent pris. Le chantier qui remplace FEAT-124 proposera ses propres ADR, qui remplaceront 0047.
