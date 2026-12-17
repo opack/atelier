@@ -1,6 +1,7 @@
 ---
 description: Change la branche officielle d'un chantier (décision d'équipe) : bascule ou crée la branche cible, écrit branch: et une entrée de decisions.md avec la raison, puis commite et pousse.
 argument-hint: "<ID> [branche]"
+disable-model-invocation: true
 ---
 
 # Changer la branche officielle d'un chantier
@@ -24,14 +25,16 @@ Arguments reçus : `$ARGUMENTS`
 
 - Lance `atelier move <ID> [branche] --reason '<raison>' --json` (raison entre apostrophes, une apostrophe s'y écrit `'\''` ; une seule ligne, ne commençant pas par `--`).
 - Deux sorties possibles sur la sortie standard, code 0 :
-  - `{ id, actions }` : une action git est nécessaire (bascule sur la branche cible, création, fast-forward) et rien n'a été écrit. Lance chaque action dans l'ordre, telle quelle (`git <arguments>`), sans rien modifier ni calculer toi-même. Si une action échoue, rapporte l'erreur et arrête-toi. Puis **relance la même commande, une seule fois**. Si la relance rend encore `actions`, rapporte-le comme une erreur et arrête-toi, sans boucler.
+  - `{ id, actions }` : une action git est nécessaire (bascule sur la branche cible, création, fast-forward) et rien n'a été écrit. Lance chaque action dans l'ordre, telle quelle (`git <arguments>`, en citant chaque argument entre apostrophes (une apostrophe s'y écrit `'\''`), sans interprétation par le shell), sans rien modifier ni calculer toi-même. Si une action échoue, rapporte l'erreur et arrête-toi. Puis **relance la même commande, une seule fois**. Si la relance rend encore `actions`, rapporte-le comme une erreur et arrête-toi, sans boucler.
   - `{ id, branch, spec: { path, commit, reason }, decisions: { path } }` : la branche officielle a changé ; `branch:` est écrit dans la spec et l'entrée ajoutée à `decisions.md`.
-- **Refus** (code non nul : chantier absent, HEAD ne contenant pas la version officielle, branche divergée de son remote, branche officielle ambiguë, arbre non propre, déjà la branche officielle…) : rapporte le message tel quel, ne contourne rien et arrête-toi. Un refus « déjà la branche officielle » après une interruption invite à commiter la spec et `decisions.md` (§3).
+- **Refus** (code non nul : chantier absent, HEAD ne contenant pas la version officielle, branche divergée de son remote, branche officielle ambiguë, arbre non propre, déjà la branche officielle…) : rapporte le message tel quel, ne contourne rien et arrête-toi. Un refus « déjà la branche officielle » après une interruption invite à commiter la spec et `decisions.md` : au §3, sans sortie `--json`, prends `<dossier du chantier>` dans `atelier status --json` (`workItem.directory`), commite `"<dossier du chantier>/spec.md"` et `"<dossier du chantier>/decisions.md"`, puis fais le §4.
 - **Avertissements** (lignes `atelier : …` sur la sortie d'erreur : l'ancienne branche existe encore, autres branches qui portent le chantier…) : rapporte-les à l'utilisateur ; pour l'ancienne branche, oriente vers `/atelier:branches` quand l'avertissement le dit.
 
 ## 3. Commiter la spec et decisions.md
 
-Commite ensemble la spec et `decisions.md`, sans demander (le changement de `branch:` est l'objet de la commande), avec les chemins rendus par `--json` (`spec.path`, `decisions.path`) :
+**En compagnon** (`mode` vaut `companion` dans `atelier status --json`) : fais d'abord le §4 (push de la branche du projet), puis reviens ici : le compagnon ne doit jamais nommer une branche non publiée. Si le push du projet a échoué ou n'a pas eu lieu, dis-le avant de commiter le compagnon.
+
+Commite ensemble la spec et `decisions.md`, avec les chemins rendus par `--json` (`spec.path`, `decisions.path`). Lis `spec.commit` (et `spec.reason`) : `yes` ou `ask` selon la règle du §2 de `/atelier:use` (`ask` : dis-le à l'utilisateur et demande-lui avant de commiter ; `no` : rien à commiter, passe au §4). `decisions.md` accompagne la spec dans le même commit :
 
 ```
 atelier commit-docs <ID> 'move branch' "<spec.path>" "<decisions.path>"
@@ -41,11 +44,13 @@ atelier commit-docs <ID> 'move branch' "<spec.path>" "<decisions.path>"
 
 ## 4. Pousser
 
-**En compagnon** (`mode` vaut `companion` dans `atelier status --json`) : `atelier commit-docs` a déjà poussé le compagnon. Pousse ensuite la branche du projet, toujours selon ce qui suit.
+**En compagnon** : c'est la première étape après le §2, avant le §3 ; `atelier commit-docs` (§3) commite et pousse ensuite le compagnon. Hors compagnon, l'ordre est celui des §3 puis §4. La branche du projet se pousse toujours selon ce qui suit.
 
 Lance `atelier remote --json` (sans `2>&1`) et lis `project.push`, sauf si l'utilisateur refuse de pousser :
-1. `reason` vaut `default-branch` : ne pousse jamais, le commit reste local ; dis-le (la nouvelle branche officielle est la branche par défaut, rarement voulu).
+1. `reason` vaut `default-branch` : ne devrait pas arriver (`move` refuse la branche par défaut) ; ne pousse pas et dis-le.
 2. `args` est une liste : lance `git` avec ces arguments, tels quels (la CLI a choisi le remote et la forme du push).
 3. `args` est `null` : ne pousse pas ; selon `reason` : `no-remote` (rien à pousser, ne dis rien), `detached` (dis-le), `remote-unchosen` ou `default-branch-unknown` (relaie `message`).
 
 Si le push échoue, dis-le : la nouvelle branche officielle n'est pas partagée tant qu'elle n'est pas poussée.
+
+En compagnon, reviens ensuite au §3.
