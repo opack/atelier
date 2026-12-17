@@ -37,3 +37,20 @@ Une entrée écrite par l'IA sans accord de l'utilisateur, à tout niveau de sup
 - SD9 : délai propre au fetch, constante de 60 secondes ; délai dépassé : refus qui le dit ; options de git vérifiées par un test (AC-6). Écarté : le délai de 8 secondes du push de `commit-docs`, trop court pour un premier fetch en cloud.
 - SD10 : après le fetch, `move` avec cible se conduit comme si la cible avait été connue (bascule, avance rapide ou refus) ; plusieurs remotes sans choix : refus (AC-12).
 
+
+## 2026-12-17 : conception, la décision pure demande la récupération
+- Contexte : `/atelier:plan`, proposition du planner.
+- Retenu : `decideUse` et `decideMove` rendent une demande de récupération sur le chemin introuvable ; la CLI récupère, relit, vide le cache de la ref de base et redécide une fois.
+- Écarté : un prédicat `needsFetch` appelé avant la décision (recopie de ses conditions).
+- Modules `lib/pointer-fetch.mjs` et `lib/cli/pointer-fetch.mjs` ajoutés à la liste des fichiers de la spec : `pointer.mjs` est à 399 lignes (règle des 400 lignes).
+- Le message d'erreur de git cité passe par `maskedAddress` (jeton possible dans l'URL du remote).
+
+## 2026-12-17 : deux tranches
+- Contexte : le planner proposait 7 tranches ; jugé disproportionné pour un FIX.
+- Retenu : 1. socle et tout `use`, compagnon compris (AC-1 à AC-10) ; 2. `move`, clone superficiel, skills et site (AC-11 à AC-14). Le socle (boucle, cache, effet sur les tests de FEAT-119) est revu avant que `move` s'appuie dessus.
+- Écarté : une seule tranche (diff trop gros, dérive et relecture survolée) ; trois tranches ou plus (cycles complets pour des variations d'argument d'une même boucle).
+
+## 2026-12-17 : `use` et `move` récupèrent le remote sur le chemin introuvable
+- Contexte : SB2 de la relecture ; la conséquence « `move` ne récupère pas le remote » de l'ADR 0050 et l'alternative rejetée de l'ADR 0026 sont touchées.
+- Décision : récupération une fois, seulement sur le chemin introuvable, remote de la règle du remote, sans compagnon, sans élagage, sans approfondissement d'office.
+- Portée : projet, ADR 0052

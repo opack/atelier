@@ -12,6 +12,7 @@ rel_origin: FEAT-119
 signed_by: Opack
 signed_at: 2026-12-17
 spec_reviewed_at: 2026-12-17
+slice_tdd: yes
 ---
 
 
