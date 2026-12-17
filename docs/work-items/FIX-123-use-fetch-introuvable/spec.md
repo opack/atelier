@@ -11,6 +11,7 @@ source: test de l'utilisateur après la fusion de FEAT-119 (opack/atelier#97), s
 rel_origin: FEAT-119
 signed_by:
 signed_at:
+spec_reviewed_at: 2026-12-17
 ---
 
 # FIX-123 atelier use récupère le remote quand le chantier est introuvable
