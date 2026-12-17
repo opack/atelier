@@ -4,8 +4,9 @@ import { git } from './helpers.mjs'
 import { bareRepository, fetchWitness, knowsRef, onRemoteOnly, tracedRun } from './helpers-pointer.mjs'
 import { actionsOf, companionWorld, projectBranch, refused } from './helpers-pointer-companion.mjs'
 
-// `atelier use` in companion mode on the path where the declared branch is not found (FIX-123): the CLI fetches the
-// remote of the project, never the companion (ADR 0018, ADR 0050), and nothing when the work item is not in the companion.
+// `atelier use` and `atelier move` in companion mode on the path where the declared branch is not found (FIX-123): the
+// CLI fetches the remote of the project, never the companion (ADR 0018, ADR 0050), and nothing when the work item is not
+// in the companion.
 
 // The companion world of FEAT-1 declaring feat/x (its project's `origin` reached through a bare repository, see
 // companionWorld), whose companion has a bare `origin` of its own; each remote holds a witness branch not yet fetched
@@ -46,5 +47,19 @@ describe('atelier use in companion mode: fetch of the project', () => {
       assert.equal(knowsRef(world.project, 'origin/temoin'), false, `${args.join(' ')} : remote du projet récupéré`)
       assert.equal(knowsRef(world.companion, 'origin/temoin'), false, `${args.join(' ')} : compagnon récupéré`)
     }
+  })
+})
+
+describe('atelier move in companion mode: fetch of the project', () => {
+  it('move X depuis une branche de travail, b seulement sur le remote du projet pas encore récupérée : récupère le remote du projet, jamais le compagnon, et rend l’avance rapide sur origin/b au lieu du déplacement remède [FIX-123 AC-11]', () => {
+    const world = fetchableWorld()
+    projectBranch(world.project, 'feat/x')
+    git(world.project, 'switch', '-q', '-c', 'feat/y', 'main')
+    onRemoteOnly(world.project, 'feat/x')
+
+    const { result } = actionsOf(world, 'move', 'FEAT-1')
+    assert.deepEqual(result, { id: 'FEAT-1', actions: [['merge', '--ff-only', 'origin/feat/x']] })
+    assert.ok(knowsRef(world.project, 'origin/temoin'), 'remote du projet récupéré')
+    assert.equal(knowsRef(world.companion, 'origin/temoin'), false, 'compagnon récupéré')
   })
 })

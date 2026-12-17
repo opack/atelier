@@ -4,7 +4,7 @@ import { join } from 'node:path'
 import { describe, it } from 'node:test'
 import { fileURLToPath } from 'node:url'
 import { assertLine, atelierRun, commit, git, makeRepository, specData } from './helpers.mjs'
-import { branchWith, decisionsOf, decisionsPathOf, pointerOf, repositoryWithOrigin, specOf, specPathOf, touchWorkItem } from './helpers-pointer.mjs'
+import { branchWith, clonedRepository, decisionsOf, decisionsPathOf, pointerOf, repositoryWithOrigin, specOf, specPathOf, touchWorkItem } from './helpers-pointer.mjs'
 import { pointTo, writeWorkItem } from './helpers.mjs'
 import { assertRefused } from './helpers-pointer.mjs'
 
@@ -219,10 +219,10 @@ describe('atelier move <ID> <t>: a target branch to create', () => {
   })
 
   it('branche officielle locale en retard sur r/b, ou seulement distante : t est créée depuis la ref distante [FEAT-119 AC-21]', () => {
-    const behind = repositoryWithOrigin()
+    const behind = clonedRepository()
     branchWith(behind, 'feat/x', [{ id: 'FEAT-1' }])
     touchWorkItem(behind, 'FEAT-1')
-    git(behind, 'update-ref', 'refs/remotes/origin/feat/x', 'HEAD')
+    git(behind, 'push', '-q', 'origin', 'feat/x')
     git(behind, 'reset', '-q', '--hard', 'HEAD~1')
     git(behind, 'switch', '-q', 'main')
     const { result } = actionsOf(behind, 'FEAT-1', 'feat/clair')
