@@ -14,10 +14,11 @@ signed_at: 2026-12-17
 spec_reviewed_at: 2026-12-17
 slice_tdd: yes
 adrs_reviewed: 0052
-tests_reviewed_at: 2026-12-17
-tests_commit: e31395e
-slice: 1
-overfit_checked_at: 2026-12-17
+tests_reviewed_at: 
+tests_commit: 
+slice: 2
+overfit_checked_at: 
+slice_base: 44025096e626c0e4d83acfc743784fe66dc01079
 ---
 
 
