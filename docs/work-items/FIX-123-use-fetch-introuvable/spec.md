@@ -9,7 +9,7 @@ branch: fix/FIX-123-use-fetch-introuvable
 created_at: 2026-12-17
 source: test de l'utilisateur après la fusion de FEAT-119 (opack/atelier#97), session cloud
 rel_origin: FEAT-119
-signed_by: Claude
+signed_by: Opack
 signed_at: 2026-12-17
 spec_reviewed_at: 2026-12-17
 ---
