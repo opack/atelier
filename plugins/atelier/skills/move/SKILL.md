@@ -32,7 +32,7 @@ Arguments reçus : `$ARGUMENTS`
 
 ## 3. Commiter la spec et decisions.md
 
-**En compagnon** (`mode` vaut `companion` dans `atelier status --json`) : fais d'abord le §4 (push de la branche du projet), puis reviens ici : le compagnon ne doit jamais nommer une branche non publiée. Si le push du projet a échoué ou n'a pas eu lieu, dis-le avant de commiter le compagnon.
+**En compagnon** (`mode` vaut `companion` dans `atelier status --json`) : fais d'abord le §4 (push de la branche du projet), puis reviens ici, pour que le compagnon ne nomme pas une branche non publiée ; si le push du projet a échoué ou n'a pas eu lieu, dis-le avant de commiter le compagnon.
 
 Commite ensemble la spec et `decisions.md`, avec les chemins rendus par `--json` (`spec.path`, `decisions.path`). Lis `spec.commit` (et `spec.reason`) : `yes` ou `ask` selon la règle du §2 de `/atelier:use` (`ask` : dis-le à l'utilisateur et demande-lui avant de commiter ; `no` : rien à commiter, passe au §4). `decisions.md` accompagne la spec dans le même commit :
 
