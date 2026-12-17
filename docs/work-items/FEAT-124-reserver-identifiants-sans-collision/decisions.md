@@ -86,3 +86,7 @@ Une entrée écrite par l'IA sans accord de l'utilisateur, à tout niveau de sup
 - Écarté : fusionner les tranches 2 et 3, parce que la suppression de branche mérite sa revue ligne à ligne.
 - Conséquence : un `/atelier:amend` suit avant les tests : borne `--attempt` dans AC-8, AC-18 (tolérance de `check-commits`), refus quand `HEAD` n'est pas la réservation, AC-14 étendu à `ADR_CREATION_RECIPE` et `templates/decisions.md` ; AC-18 rejoint ensuite la tranche 1.
 - Choix internes : réservation R = `HEAD` à la vérification ; branche créée reconnue à son nom qui porte le numéro ; nom de branche sans convention construit par la CLI ; gardes de `reserve` (HEAD détaché, branche par défaut).
+
+## 2026-12-17 : branche officielle de FEAT-124 : claude/wonderful-cerf-wgd18m → feat/FEAT-124-reserver-identifiants-sans-collision
+- Raison : branche nommée selon la convention d'atelier, à la demande de l'utilisateur
+- Conséquence : claude/wonderful-cerf-wgd18m existe encore avec son en-tête périmé ; feat/FEAT-124-reserver-identifiants-sans-collision fait foi.
