@@ -85,6 +85,33 @@ export function pushPlan({ branch, remotes, remote, companion, defaultBranch, de
   return { args, reason: null, message: null }
 }
 
+// ---------- Fetch of the remote on the path where a work item or its branch is not found ----------
+
+// Limit of time of that fetch, longer than the push of `commit-docs`: a first fetch of a cloud clone brings every branch.
+export const FETCH_LIMIT_MS = 60000
+
+// The fetch of `remote` as the arguments of git and its limit, or why there is none. `branch` is the local branch whose
+// remote is asked (null: the default branch, which ignores tracking), only used to word the refusal of the rule.
+// `--no-prune`: a `fetch.prune` setting would erase remote refs that `/atelier:branches` takes as proof.
+// → { args, timeout, reason, message }: `args` null with a `reason` among no-remote, remote-unchosen (`message`: the
+// rule of the remote).
+export function fetchPlan({ remote, remotes, branch }) {
+  if (remotes.length === 0) return { args: null, reason: 'no-remote', message: null }
+  if (remote === null) return { args: null, reason: 'remote-unchosen', message: remoteRefusalMessage(remotes, branch ? 'branch' : 'default', branch ?? undefined) }
+  return { args: ['fetch', '--quiet', '--no-prune', remote], timeout: FETCH_LIMIT_MS, reason: null, message: null }
+}
+
+// Why a fetch of `remote` did not end: `result` is { status, stderr, error } of its process. A timeout gives no message
+// of git to cite and keeps the remedy of a manual fetch; the error of git is cited, credentials masked.
+// → { outcome: 'timeout' | 'failed', message }.
+export function fetchFailure(remote, { status, stderr, error }) {
+  if (error?.code === 'ETIMEDOUT') {
+    return { outcome: 'timeout', message: `délai de ${FETCH_LIMIT_MS / 1000} s dépassé : relance « git fetch ${remote} » à la main` }
+  }
+  const cause = (stderr || '').trim() || error?.message || `code ${status}`
+  return { outcome: 'failed', message: maskedAddress(cause) }
+}
+
 // The default branch among `candidates` (full refs, see defaultBranchCandidates) as the refs already
 // read know it, short name (`origin/main`), or null: the first candidate that exists, `<R>/HEAD`
 // being resolved through `symrefs` (Map full symbolic ref → full target ref). `refs`: Set of the full

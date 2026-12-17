@@ -4,8 +4,10 @@
 import { matchesAny, nonCodePaths, parseFrontMatter, specStatus } from './common.mjs'
 import { hasIntegrationBranch, isEpicHeader } from './integration.mjs'
 import { CLOSED_STATUSES } from './relations.mjs'
-import { discardedCause, discardedOnlyRefusal } from './pointer-official.mjs'
-import { companionAbsentRefusal, companionDivergedRefusal, companionUnfoundRefusal } from './pointer-companion.mjs'
+import { companionAbsentRefusal, companionDivergedRefusal } from './pointer-companion.mjs'
+import { unfoundRefusal, unknownRefusal } from './pointer-fetch.mjs'
+
+export { unknownRefusal }
 
 // ---------- Pointer content ----------
 
@@ -171,11 +173,6 @@ export function filesShown(files) {
   return `${files.slice(0, 5).join(', ')}${more}`
 }
 
-// Refusal for a work item found nowhere (neither in the current tree nor in the known branches).
-export function unknownRefusal(id) {
-  return `${id} est introuvable dans l’arbre courant et dans les branches connues : vérifie l’identifiant, ou lance « git fetch » si le chantier vit sur un autre poste.`
-}
-
 // Refusal for a work item absent from the current tree.
 export function absentRefusal(id) {
   return `${id} est absent de l’arbre courant (pas de dossier de chantier avec une spec). Vérifie l’identifiant, ou change de branche si le chantier vit ailleurs.`
@@ -260,10 +257,14 @@ export function leavingGuard({ id, branch, headers = [], entries = {}, changedFi
 // current branch must not be `defaultBranch` (unless it is the official branch of the work item, found or diverged
 // from its remote ref), and `forkFacts` ({ holds, behind }, see forkDecision) tell whether HEAD holds the
 // official version, else it is fast-forwarded to it (never a switch).
-// Returns { refusal } (a message), { actions } (the git commands to run first, nothing is written) or
+// `fetched` is the outcome of the fetch of the remote ({ outcome, message }), null when none was made yet: on a path
+// where the work item or its official branch is not found, the decision then asks for it ({ fetch: { branch } },
+// `branch` the declared branch of a companion whose remote is to fetch, else null) instead of refusing; with an
+// outcome it never asks again (undefined: no fetch is asked, the refusal advises one).
+// Returns { refusal } (a message), { fetch }, { actions } (the git commands to run first, nothing is written) or
 // { attach } (the work item becomes active on the current branch; `write` says whether `branch:` is to be
 // written, when it is empty), with `warnings`.
-export function decideUse({ id, branch, headers = [], entries = {}, changedFiles = [], freePaths = [], workItemsDir, mode, ignoreCase = false, official = null, worktrees = [], here = false, defaultBranch = null, forkFacts = null }) {
+export function decideUse({ id, branch, headers = [], entries = {}, changedFiles = [], freePaths = [], workItemsDir, mode, ignoreCase = false, official = null, worktrees = [], here = false, defaultBranch = null, forkFacts = null, fetched = undefined }) {
   if (branch === null || branch === undefined) {
     return { refusal: UNKNOWN_BRANCH }
   }
@@ -284,7 +285,10 @@ export function decideUse({ id, branch, headers = [], entries = {}, changedFiles
     return { refusal: absent }
   }
   if (official && !target && !official.header) {
-    return { refusal: official.companion ? companionAbsentRefusal(id) : unknownRefusal(id) }
+    if (official.companion) {
+      return { refusal: companionAbsentRefusal(id) }
+    }
+    return fetched === null ? { fetch: { branch: null } } : { refusal: unknownRefusal(id, fetched) }
   }
   // An EPIC without integration branch found only elsewhere (`official` is given, `target` is absent): it is
   // not led on a branch of its own, so no switch. (Present in the tree, the rule does not apply: see officialRuleApplies.)
@@ -305,14 +309,11 @@ export function decideUse({ id, branch, headers = [], entries = {}, changedFiles
     }
     if (official.kind === 'unfound') {
       if (!target || !write || fork) {
-        if (official.companion) {
-          return { refusal: companionUnfoundRefusal(id, official) }
+        // No fetch for the first attachment (`branch:` empty): it follows `/atelier:new`, which fetched.
+        if (fetched === null && (!target || target.data?.branch)) {
+          return { fetch: { branch: official.companion ? official.declared : null } }
         }
-        const cause = discardedCause(official.discardedTracks ?? [])
-        if (official.holders.length === 0) {
-          return { refusal: discardedOnlyRefusal(id, cause) }
-        }
-        return { refusal: `La branche officielle de ${id} est introuvable (aucune version ne déclare sa propre branche). Branches où ${id} existe : ${official.holders.join(', ')}. Depuis l’une d’elles, lance « /atelier:move ${id} ».${cause}` }
+        return { refusal: unfoundRefusal(id, official, fetched) }
       }
     } else if (official.branch === branch) {
       // `headHasVersion`: HEAD already holds the version carried by the remote ref, so there is nothing to merge.
