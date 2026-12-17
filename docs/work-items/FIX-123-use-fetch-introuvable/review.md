@@ -56,3 +56,27 @@ Informations : remarques du relecteur sans rien à trancher, sans identifiant ; 
   - Tests figés de FEAT-119 retouchés (D1 à D3) conformes à `decisions.md`, assertions intactes.
   - AC-14 conforme (skills, `commandes.md`, `limites.md`, `compagnon.md`), RD2 mis à part ; l'ADR 0050 n'est pas modifié.
 - Bilan de la revue : aucun bloquant ; AC-11 à AC-13 couverts par des tests étiquetés qui passent, AC-14 vérifié à la revue ; conforme aux ADR 0018, 0026, 0028, 0050, 0052.
+
+## Revue 1 : chantier : 2026-12-17
+- Commit revu : 142d075a591a07da34c7bc6529aaf2da0bf8d113
+- Base : origin/main (base de fusion 360617cefc5f0758ebbba693a00f4f8348051f13)
+
+### Bloquant
+| Point | Fichier | Traitement |
+|---|---|---|
+| Aucun | | |
+
+### À discuter
+| Point | Fichier | Traitement |
+|---|---|---|
+| RD4. Mode `fetched` indéfini resté de la tranche 1 : conseil « git fetch » mort dans `unknownRefusal` | `plugins/atelier/lib/pointer-fetch.mjs:17`, `plugins/atelier/lib/pointer.mjs:261` | corrigé (cf4da37) |
+
+- Informations :
+  - La spec (§4) cite `lib/cli/pointer-official.mjs` et le plan `lib/pointer-companion.mjs` parmi les fichiers touchés ; aucun des deux n'est modifié (OD3 a mis le conseil chez les appelants) : écart de liste sans effet.
+  - Durée en CI Windows (risque du plan) : les quatre nouveaux fichiers de test prennent environ 5,8 s ensemble, mesuré en local.
+  - Version : `plugin.json` à 0.39.0, `npm run version:patch` à faire avant la fusion sur `main` ; aucun format lu par atelier ne change.
+  - `site/fondations/chantier.md:40` ne mentionne pas la récupération préalable (hors liste d'AC-14, pas faux).
+  - `lib/pointer.mjs` à 397 lignes : le prochain ajout devra le scinder.
+  - Cohérence entre tranches vérifiée : même contrat `{ fetch: { branch } }`, même boucle `decideWithFetch`, `isShallow` lu une fois par commande, `fetchNote` et `fetchWarning` seules sources des causes, caches traités.
+  - Règle « pas de récupération sur un `branch:` vide » écrite différemment dans `use` et dans `move` en compagnon, conforme à la spec.
+- Bilan de la revue : aucun bloquant ; AC-1 à AC-13 couverts par des tests étiquetés qui passent, AC-14 vérifié à la revue ; conforme aux ADR 0018, 0026, 0028, 0029, 0033, 0037, 0050, 0052.

@@ -103,3 +103,6 @@ Une entrée écrite par l'IA sans accord de l'utilisateur, à tout niveau de sup
 - Décision de l'utilisateur : la constante partagée avec `mergeBaseMissingMessage` (`lib/integration.mjs`) est écartée ; `shallowAdvice` (`lib/pointer-fetch.mjs`) garde son propre texte. Les deux messages ne mènent pas à la même action (relancer `use` ou `move` ; retrouver la base de revue d'`atelier base`) et changer celui d'`atelier base` sort du périmètre de la tranche.
 - Le drapeau `ancestry` prévu au plan est devenu un paramètre `shallow` des décisions pures, lu par la CLI.
 - Écarté : partager le texte (message d'`atelier base` modifié hors tranche) ; ne rien faire (écart laissé à la revue du chantier).
+
+## 2026-12-17 (Claude) : mode sans récupération retiré (RD4, revue du chantier)
+- La raison de la tranche 1 (« les appels existants, dont `decideMove`, gardent leur conduite ») est tombée avec la tranche 2 : `decideMove` passe aussi `fetched`. `unknownRefusal` ne conseille plus jamais `git fetch` ; `fetched` indéfini veut seulement dire qu'aucune récupération n'est demandée.
