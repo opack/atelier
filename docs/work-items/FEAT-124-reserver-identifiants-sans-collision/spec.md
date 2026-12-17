@@ -3,7 +3,7 @@ id: FEAT-124
 type: FEAT
 title: Réserver identifiants et numéros d'ADR sans collision entre développeurs
 status: draft
-tdd:                 # yes | no : décision humaine, obligatoire avant signature
+tdd: yes
 supervision: full        # full | light | minimal : vide = défaut du projet (full), fixé à la signature
 branch: claude/wonderful-cerf-wgd18m
 created_at: 2026-12-17
@@ -36,9 +36,9 @@ Même source de vérité qu'aujourd'hui (dossiers, sujets de commit et branches 
 1. Récupérer le remote, puis `atelier next-id` (inchangé).
 2. Réserver aussitôt : la spec squelette (template rempli, `atelier use` fait) est commitée (`spec draft`) et poussée dès la fin du §3, avant le cadrage. Les commits suivants complètent la spec.
 3. Vérifier : récupérer de nouveau le remote, puis demander à la CLI si une autre référence porte le même identifiant.
-4. Si oui, lâcher : prendre un nouvel identifiant (retour en 1 après un délai aléatoire), renommer le dossier et la branche du chantier, retirer la réservation abandonnée qui peut l'être, puis réserver et vérifier de nouveau.
+4. Si oui, lâcher : prendre un nouvel identifiant (retour en 1 après un délai aléatoire de 1 à 5 secondes), renommer le dossier et la branche du chantier, supprimer du remote la branche lâchée quand elle porte l'identifiant (sur accord de l'utilisateur), puis réserver et vérifier de nouveau. Trois tentatives au plus, puis l'utilisateur tranche.
 
-**ADR** (recette de `/atelier:plan` §5 étape 4, utilisée aussi par `/atelier:new` et à tout moment du chantier) : même vérification après le push de réservation, même règle.
+**ADR** (recette de `/atelier:plan` §5 étape 4, utilisée aussi par `/atelier:new` et à tout moment du chantier) : même vérification après le push de réservation, même règle. Un ADR lâché aussitôt, encore vide, est supprimé : exception à « un ADR réservé ne se supprime jamais », écrite dans l'ADR 0053 qui remplace l'ADR 0047.
 
 **Règle** : un porteur qui voit un autre porteur du même numéro le lâche, toujours. Deux porteurs ne peuvent donc pas garder le même numéro : celui qui garde n'a vu personne, l'autre a poussé après et le verra. Si les deux lâchent (pushs quasi simultanés), chacun réessaie après un délai aléatoire.
 
@@ -57,16 +57,13 @@ Hors périmètre :
 - Un porteur n'est retenu que hors de la branche courante et de sa branche distante, et sur des commits qui ne sont pas ancêtres de `HEAD` : une branche partie de la branche courante après la réservation ne compte pas.
 - `lib/cli/identifiers.mjs`, `lib/cli/adr.mjs` : commandes de vérification (par exemple `atelier next-id --check <ID>`, `atelier adr check-number NNNN`) qui lisent git ; la récupération du remote et les pushs restent dans la skill (ADR 0026, ADR 0047 : la CLI ne lance pas les commandes git qui agissent).
 - `skills/new/SKILL.md` (§3 et §7), `skills/plan/SKILL.md` (§5 étape 4), et les skills qui renvoient à cette recette.
-- ADR 0047 à remplacer : il dit qu'un ADR réservé ne se supprime jamais et décrit la réservation des identifiants de chantier par `/atelier:new`.
+- ADR 0053 proposé, qui remplace l'ADR 0047.
 - Site : page de la méthode qui décrit la numérotation.
 
 
 ## 4. Questions ouvertes
 <!-- Questions à trancher avant ou pendant la conception. Les réponses vont dans decisions.md. Optionnel. -->
-- Un ADR réservé puis lâché dans la foulée (vide, sans citation) : supprimé, en exception à « un ADR réservé ne se supprime jamais » (ADR 0047), ou rejeté sous son numéro, ce qui laisse deux ADR du même numéro ?
-- En local, la branche lâchée (`feat/FEAT-124-x`, déjà poussée) : supprimée sur le remote par la skill, sur accord de l'utilisateur ?
-- Nombre maximal de tentatives avant d'abandonner et de laisser l'utilisateur trancher, et bornes du délai aléatoire.
-
+Tranchées le 2026-12-17, voir `decisions.md`.
 
 ## 5. Critères d'acceptation
 <!-- Format : - [ ] AC-1 : Étant donné …, quand …, alors …
@@ -77,7 +74,7 @@ Questions si manquant : chaque critère peut-il devenir un test, ou se vérifier
 - [ ] AC-3 : Étant donné la même situation sans autre porteur, quand A lance la vérification, alors elle répond que FEAT-7 n'est porté que par la branche de A (et sa distante).
 - [ ] AC-4 : Étant donné une branche C partie de la branche de A après sa réservation, quand A lance la vérification, alors C n'est pas un porteur (ses commits `[FEAT-7]` sont ancêtres de `HEAD`).
 - [ ] AC-5 : Étant donné un ADR NNNN réservé sur la branche de A et un ADR NNNN sur une branche poussée de B, quand A lance la vérification du numéro, alors elle signale NNNN comme porté ailleurs ; sans autre porteur, elle répond qu'il est libre.
-- [ ] AC-6 : Étant donné une vérification qui signale un autre porteur, quand la skill applique la règle, alors elle lâche le numéro, attend un délai aléatoire, renumérote (dossier, `id:`, titre de la spec, branche si elle porte le numéro), réserve et vérifie de nouveau, jusqu'au nombre maximal de tentatives, puis s'arrête et rend la main à l'utilisateur (vérifié par revue des skills).
+- [ ] AC-6 : Étant donné une vérification qui signale un autre porteur, quand la skill applique la règle, alors elle lâche le numéro, attend un délai aléatoire, renumérote (dossier, `id:`, titre de la spec, branche si elle porte le numéro, suppression sur le remote de la branche lâchée sur accord de l'utilisateur ; pour un ADR, suppression de l'ADR vide lâché), réserve et vérifie de nouveau, trois tentatives au plus, puis s'arrête et rend la main à l'utilisateur (vérifié par revue des skills).
 - [ ] AC-7 : Étant donné un projet sans remote, un HEAD détaché ou un push refusé, quand la réservation n'a pas lieu, alors la skill dit que le numéro n'est pas réservé et ne lance pas la vérification (vérifié par revue des skills).
 - [ ] AC-8 : Étant donné une session cloud (branche imposée `claude/...`), quand un chantier est ouvert, alors la réservation et la vérification portent sur la branche de session, sans push vers une autre branche ni vers `main` (vérifié par revue des skills).
 
