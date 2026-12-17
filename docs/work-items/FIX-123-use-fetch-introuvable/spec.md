@@ -3,8 +3,8 @@ id: FIX-123
 type: FIX
 title: atelier use récupère le remote quand le chantier est introuvable
 status: draft
-tdd:                 # yes | no : décision humaine, obligatoire avant signature
-supervision: full    # full | light | minimal : vide = défaut du projet (full), fixé à la signature
+tdd: yes
+supervision: light   # full | light | minimal : vide = défaut du projet (full), fixé à la signature
 branch: fix/FIX-123-use-fetch-introuvable
 created_at: 2026-12-17
 source: test de l'utilisateur après la fusion de FEAT-119 (opack/atelier#97), session cloud
@@ -43,9 +43,9 @@ Questions si manquant : corrige-t-on la cause ou le symptôme ? Des données dé
 - Sans remote désigné (aucun remote, ou plusieurs sans choix possible) : aucun fetch, refus actuel (le message de la règle du remote dit quoi régler quand il y a plusieurs remotes).
 - Le fetch n'a lieu que sur ce chemin : un `use` qui trouve X ne touche pas au réseau.
 - En compagnon : le fetch porte sur le dépôt où vivent les chantiers (le compagnon, son remote), puis sur le projet (branches de code) avant la seconde recherche.
-- `atelier move X` sur le chemin introuvable : même récupération avant le refus (voir question ouverte).
-- Clone superficiel (cas des sessions cloud) : après le fetch, si un test d'ancêtre de la règle de la branche officielle ne peut pas conclure faute d'historique, le refus le dit et donne le remède `git fetch --unshallow`, comme le fait déjà `mergeBaseMissingMessage` ; la CLI n'approfondit pas l'historique d'elle-même (voir question ouverte).
-- Fichiers touchés : `lib/cli/pointer-use.mjs` (fetch et seconde lecture), `lib/cli/pointer-move.mjs` le cas échéant, `lib/pointer.mjs` (texte du refus), `lib/cli/remote.mjs` ou son équivalent pour le remote désigné, skill `use` (le conseil de fetch disparaît), site (`reference/commandes.md`, `reference/limites.md`), ADR 0050 complété (`move` et `use` récupèrent le remote sur le chemin introuvable).
+- `atelier move X` sur le chemin introuvable (branche officielle introuvable, ou cible absente des branches connues) : même récupération, une fois, avant le refus (décision de l'utilisateur au cadrage).
+- Clone superficiel (cas des sessions cloud) : après le fetch, si un test d'ancêtre de la règle de la branche officielle ne peut pas conclure faute d'historique, le refus le dit et donne le remède `git fetch --unshallow`, comme le fait déjà `mergeBaseMissingMessage` ; la CLI n'approfondit pas l'historique d'elle-même (décision de l'utilisateur au cadrage : un téléchargement lourd ne se lance pas d'office).
+- Fichiers touchés : `lib/cli/pointer-use.mjs` (fetch et seconde lecture), `lib/cli/pointer-move.mjs` le cas échéant, `lib/pointer.mjs` (texte du refus), `lib/cli/remote.mjs` ou son équivalent pour le remote désigné, skill `use` (le conseil de fetch disparaît), site (`reference/commandes.md`, `reference/limites.md`). Décision de portée projet : un ADR qui complète l'ADR 0050 (`use` et `move` récupèrent le remote sur le chemin introuvable, une fois, jamais ailleurs ; pas d'approfondissement d'office d'un clone superficiel), proposé à la conception.
 - Données à réparer : aucune.
 
 ## 5. Critère de non-régression
@@ -58,15 +58,14 @@ Questions si manquant : corrige-t-on la cause ou le symptôme ? Des données dé
 - [ ] AC-6 : Étant donné X présent dans l'arbre courant ou dans les branches connues, quand on lance `atelier use X`, alors aucun fetch n'est lancé.
 - [ ] AC-7 : Étant donné le mode compagnon et X porté seulement par une branche du remote du compagnon pas encore récupérée, quand on lance `atelier use X`, alors la commande récupère le compagnon (et le projet) puis rend la bascule.
 - [ ] AC-8 : Étant donné un clone superficiel où, après le fetch, la règle de la branche officielle ne peut pas conclure faute d'historique, quand on lance `atelier use X`, alors la commande refuse en le disant et en donnant `git fetch --unshallow`.
-- [ ] AC-9 : Étant donné le site et la skill `use`, quand on les relit, alors ils décrivent la récupération du remote sur le chemin introuvable et ne demandent plus de `git fetch` préalable. Vérifié à la revue.
+- [ ] AC-9 : Étant donné X dont la branche officielle n'est connue qu'après récupération du remote désigné, quand on lance `atelier move X` (sans cible, ou avec une cible présente seulement sur le remote), alors la commande récupère le remote une fois puis se conduit comme si ses refs avaient été connues au départ ; sans remote désigné ou si le fetch échoue, elle refuse comme aujourd'hui (avec l'erreur de git en cas d'échec).
+- [ ] AC-10 : Étant donné le site et les skills `use` et `move`, quand on les relit, alors ils décrivent la récupération du remote sur le chemin introuvable, ne demandent plus de `git fetch` préalable, et l'ADR 0050 complété ne dit plus que `move` ne récupère pas le remote. Vérifié à la revue.
 
 ## 6. Notes complémentaires
 <!-- Hors périmètre, contournement temporaire, communication utilisateur, autres endroits où ce schéma existe. Optionnel. -->
 - Contournement temporaire : `git fetch` à la main, puis `/atelier:use X`.
 - Hors périmètre : approfondir l'historique d'un clone superficiel automatiquement ; un fetch systématique à chaque `use`.
 - Autres endroits du même schéma : `atelier move` sur le chemin introuvable (ADR 0050 : « `move` ne récupère pas le remote ») ; `/atelier:new` fait déjà son `git fetch` avant `next-id`.
-- Question ouverte : `move` reçoit-il la même récupération (recommandé : oui, même chemin introuvable) ?
-- Question ouverte : clone superficiel, refuser avec le remède `git fetch --unshallow` (recommandé) ou approfondir l'historique d'office ?
 
 ## Amendements
 <!-- Après signature : une entrée datée par modification de la spec. -->
