@@ -172,7 +172,7 @@ Revues de tranche : tranches 1, 2, 3, 5, 6, 7, 8 et 9 en 2 revues chacune, tranc
 | RD40, RD41 | corrigés (e7e63be) |
 | RD42, RD43 | corrigés (5ec312e) |
 | RD44, RD45, RD46 | corrigés (2dfa730) |
-| RD47 | corrigé (0af8df0) : version 0.39.0 (0.38.0, puis 0.39.0 après la fusion de FEAT-122 sur `main`) |
+| RD47 | corrigé : version 0.38.0 (0af8df0), puis 0.39.0 après la fusion de FEAT-122 sur `main` (be14837) |
 | RD48 | corrigé (5ec312e) : fusion de `origin/main` ; décision de l'utilisateur |
 | RD49 | corrigé (1a53316) ; décision de l'utilisateur |
 | AB1 | corrigé dans l'ADR 0050 : portée de la règle (`use` et `move` ; `list` et la vue d'ensemble exclues) |
