@@ -9,6 +9,7 @@ branch: claude/wonderful-cerf-wgd18m
 created_at: 2026-12-17
 signed_by:
 signed_at:
+spec_reviewed_at: 2026-12-17
 ---
 
 # FEAT-124 Réserver identifiants et numéros d'ADR sans collision entre développeurs
