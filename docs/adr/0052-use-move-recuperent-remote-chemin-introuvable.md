@@ -1,6 +1,6 @@
 # 0052. use et move récupèrent le remote une seule fois, et seulement quand le chantier ou sa branche est introuvable
 
-- Date :
+- Date : 2026-12-17
 - Chantiers d'origine : FIX-123
 <!-- Champs facultatifs, une ligne chacun, sous Chantiers d'origine :
 - Décision prise le : AAAA-MM-JJ (ADR de rattrapage seulement : date de la décision d'origine)
