@@ -10,6 +10,7 @@ import {
   isValidAdrSlug, nextAdrNumber, parseAdrHeader, renderAdr, renderDecisionsLog, replacedNumber, sortAdrs, supersededAdrText,
 } from '../adr.mjs'
 import { CLOSED_STATUSES } from '../relations.mjs'
+import { adrTraceRefusal } from '../review-traces.mjs'
 import { catFileBatch, findProjectRoot, gitOutput, gitRaw, gitUserName, pluginRoot, requireConfig, today } from './common.mjs'
 import { currentBranch, requireActiveWorkItem } from './identifiers.mjs'
 
@@ -170,6 +171,13 @@ function adrList(projectRoot, config, options) {
 
 // ---------- accept and reject ----------
 
+// Names of the files of the proposed ADR `number` at the root of the adr folder of `workItem` (exactly
+// one when it is proposed).
+export function proposedAdrNames(workItem, number) {
+  const folder = join(workItem.directory, NAME)
+  return existsSync(folder) ? readdirSync(folder, { withFileTypes: true }).filter((entry) => entry.isFile() && isAdrFileName(entry.name) && entry.name.startsWith(`${number}-`)).map((entry) => entry.name) : []
+}
+
 // The active work item, open, and the proposed ADR `number` at the root of its adr folder; exits on a
 // refusal that stops the other checks.
 function requireProposedAdr(projectRoot, config, number) {
@@ -179,7 +187,7 @@ function requireProposedAdr(projectRoot, config, number) {
     fail(`Le chantier actif ${workItem.id} est ${status} : un ${VOCABULARY.adr.term} se traite dans un chantier ouvert.`)
   }
   const folder = join(workItem.directory, NAME)
-  const names = existsSync(folder) ? readdirSync(folder, { withFileTypes: true }).filter((entry) => entry.isFile() && isAdrFileName(entry.name) && entry.name.startsWith(`${number}-`)).map((entry) => entry.name) : []
+  const names = proposedAdrNames(workItem, number)
   const relativeFolder = toProjectRelativePath(atelierRootOf(projectRoot, config), folder)
   const shownFolder = shownPath(atelierRootOf(projectRoot, config), config, relativeFolder)
   if (names.length !== 1) {
@@ -260,6 +268,12 @@ function adrAccept(projectRoot, config, [number, ...options]) {
   }
   if (options.includes('--check')) {
     return
+  }
+  // Checked once the form is valid: the review is of no use on an ADR that cannot be accepted anyway.
+  const traceRefusal = adrTraceRefusal(workItem, number)
+  if (traceRefusal) {
+    console.error(traceRefusal)
+    process.exit(2)
   }
   const date = today()
   const adrRoot = join(root, config.adrDir)

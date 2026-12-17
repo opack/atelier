@@ -4,6 +4,7 @@
 import { FIXED_NAMES } from './common.mjs'
 import { commandAdr } from './cli/adr.mjs'
 import { commandAgentSettings } from './cli/agent-settings.mjs'
+import { commandAutopilot } from './cli/autopilot.mjs'
 import { commandBranches } from './cli/branches.mjs'
 import { commandChecks } from './cli/checks.mjs'
 import { commandCompanion } from './cli/companion.mjs'
@@ -22,6 +23,7 @@ import { commandBase } from './cli/integration.mjs'
 import { commandMove } from './cli/pointer-move.mjs'
 import { commandUse } from './cli/pointer-use.mjs'
 import { commandStatus, hookSessionStart } from './cli/next-step.mjs'
+import { commandRecordReview } from './cli/review-traces.mjs'
 import { commandRemote } from './cli/remote-command.mjs'
 import { clearRemoteCache } from './cli/remote.mjs'
 import { commandRepoState } from './cli/repo-state.mjs'
@@ -31,6 +33,8 @@ import { commandSetReviewed } from './cli/review.mjs'
 import { commandCheckPlan } from './cli/slices.mjs'
 import { commandCheckSpec, commandSign } from './cli/spec.mjs'
 import { hookGate } from './cli/stop-hook.mjs'
+import { commandTitle } from './cli/title.mjs'
+import { hookTitle } from './cli/title-hook.mjs'
 import { commandFreezeTests, commandReopenTests, commandSetTdd, commandTestsChanged } from './cli/tdd.mjs'
 import { commandBypass, hookGuard } from './cli/write-guard.mjs'
 
@@ -41,6 +45,8 @@ export const commands = {
   conventions: commandConventions,
   'check-commits': commandCheckCommits,
   status: commandStatus,
+  title: commandTitle,
+  autopilot: commandAutopilot,
   use: commandUse,
   move: commandMove,
   branches: commandBranches,
@@ -60,6 +66,7 @@ export const commands = {
   'reopen-tests': commandReopenTests,
   'set-tdd': commandSetTdd,
   'set-reviewed': commandSetReviewed,
+  'record-review': commandRecordReview,
   'close-check': commandCloseCheck,
   'tests-changed': commandTestsChanged,
   'review-ids': commandReviewIds,
@@ -76,6 +83,7 @@ export const commands = {
   'hook-guard': hookGuard,
   'hook-gate': hookGate,
   'hook-session-start': hookSessionStart,
+  'hook-title': hookTitle,
 }
 
 export function main(argumentList) {

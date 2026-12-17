@@ -2,7 +2,7 @@
 
 | Terme | Définition |
 |---|---|
-| **AC (critère d’acceptation)** | *Acceptance Criterion* : condition vérifiable qui dit quand le chantier est réussi, au format « Étant donné…, quand…, alors… ». Numéroté (`AC-1`) et couvert par au moins un test dont le nom finit par l’étiquette `[<ID> AC-1]`. Voir [Nomenclature des identifiants](./nomenclature). |
+| **AC (critère d’acceptation)** | *Acceptance Criterion* : condition vérifiable qui dit quand le chantier est réussi, au format « Étant donné…, quand…, alors… ». Numéroté (`AC-1`) et couvert par au moins un test, dont le nom finit par l’étiquette `[<ID> AC-1]` (hors compagnon ; en compagnon, le lien est écrit dans le `plan.md` du chantier). Voir [Nomenclature des identifiants](./nomenclature). |
 | **ADR** (Architecture Decision Record) | Fiche qui consigne une décision qui s’impose aux chantiers suivants : contexte, décision, alternatives rejetées, conséquences. Son état est donné par son emplacement : proposé dans `adr/` du chantier, rejeté dans `adr/rejected/`, en vigueur à la racine de `docs/adr/`, remplacé dans `docs/adr/superseded/`. L’utilisateur l’accepte par `/atelier:adr` ; un ADR en vigueur ne s’amende pas, un nouvel ADR le remplace. Cité par son numéro. Voir [Les ADR](../projet/pret-pour-ia#les-adr). |
 | **Amendement** | Modification d’une spec après signature (`/atelier:amend`) : entrée datée dans la section « Amendements », éditions ciblées, nouvel accord humain. |
 | **Bilan** | `report.md` : synthèse écrite à la clôture (livré vs spécifié, choix, code principal, pistes écartées, dette assumée, suites, verdict). Sert d’historique. |
@@ -27,6 +27,7 @@
 | **Test de caractérisation** | Test qui fige le comportement actuel d’un code avant de le restructurer. |
 | **Test de non-régression** | Test qui reproduit un bug : rouge avant la correction, vert après. |
 | **Traitement** | Sort d’un point de revue, écrit dans la colonne « Traitement » de `review.md` ; la cellule commence par un mot-clé : corrigé (commit), test ajouté, spec amendée, exception acceptée (par qui, pourquoi), écarté (pourquoi), reporté (chantier, suite `Fn` de la section « Suites » du bilan, ou `reporté (tranche N)`), requalifié (`requalifié (RB4)`), sans objet. Sans mot-clé, le point est ouvert : `set-reviewed` et `close-check` refusent. |
+| **Trace de relecture** | Preuve qu’un relecteur est passé pour l’étape en cours, écrite par `atelier record-review` dans l’en-tête de la spec (une date, ou le numéro d’un ADR relu), jamais le contenu de la relecture ; pour la revue de code, la section `## Revue N : <portée> : <date>` de `review.md`. La commande qui clôt l’étape l’exige. Voir [Des relectures exigées par la CLI](../fondations/supervision#des-relectures-exigees-par-la-cli). |
 | **Tranche** | Morceau de chantier livrable seul, relisible en moins de 15 minutes, numéroté dans `plan.md`. Unité du cycle : ses tests, son implémentation et sa revue se font à part, dans l’ordre du plan. La tranche en cours est dans l’en-tête de la spec (`slice`) ; chaque tranche déclare son TDD (`TDD : oui` ou `TDD : non`) dans le plan. |
 | **Verdict** | Décision humaine finale à la clôture : accepté, accepté avec exceptions, refusé. |
 | **Voie rapide** | Enchaînement court pour les corrections de bugs. |

@@ -6,7 +6,7 @@ import { existsSync, readFileSync, writeFileSync } from 'node:fs'
 import { join } from 'node:path'
 import { atelierRootOf, FIXED_NAMES } from '../common.mjs'
 import { workItemIdFromDirectoryName } from '../identifiers.mjs'
-import { parseWorktrees } from '../branches.mjs'
+import { parseWorktrees } from '../common.mjs'
 import { actionsText } from '../pointer.mjs'
 import { appendEntry } from '../adr.mjs'
 import { decideMove, moveEntry, moveRuleApplies, officialSource } from '../pointer-move.mjs'
@@ -81,7 +81,7 @@ export function commandMove(args) {
     official,
     defaultBranch: defaultBranchOf(projectRoot),
     changedFiles: uncommittedFiles(projectRoot),
-    worktrees: parseWorktrees(gitOutput(projectRoot, ['worktree', 'list', '--porcelain']) ?? ''),
+    worktrees: parseWorktrees(gitOutput(projectRoot, ['worktree', 'list', '--porcelain', '-z']) ?? ''),
     destination,
   })
   if (decision.refusal) {

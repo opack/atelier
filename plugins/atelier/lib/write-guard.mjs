@@ -1,12 +1,13 @@
 // Write guard: which writes to the spec and the code the process allows at each phase.
 // Pure functions: no access to the disk, git or the environment.
 
-import { isProtectedAdrPath } from './adr.mjs'
+import { ADR_CREATION_RECIPE, isProtectedAdrPath } from './adr.mjs'
 import { isAbsolute, normalize } from 'node:path'
 import { matchesAny, nonCodePaths, specStatus, FIXED_NAMES } from './common.mjs'
 import { configFile } from './companion.mjs'
 import { INTEGRATION_FIELD } from './integration.mjs'
 import { noActiveWorkItemMessage } from './pointer.mjs'
+import { REVIEW_TRACE_FIELDS } from './review-traces.mjs'
 import { parseAmendments } from './spec.mjs'
 import { testDrivenPhase } from './tdd.mjs'
 import { VOCABULARY } from './vocabulary.mjs'
@@ -14,8 +15,8 @@ import { VOCABULARY } from './vocabulary.mjs'
 // ---------- Write guard ----------
 
 // Spec header fields written only by the atelier command (sign, set-status, freeze-tests,
-// reopen-tests, set-reviewed, check-plan, set-tdd, use).
-export const COMMAND_SPEC_FIELDS = ['status', 'signed_by', 'signed_at', 'done_at', 'tests_commit', 'reviewed_commit', 'reviewed_companion_commit', 'slice', 'slice_base', 'last_slice', 'slice_tdd', 'branch']
+// reopen-tests, set-reviewed, check-plan, set-tdd, use, record-review).
+export const COMMAND_SPEC_FIELDS = ['status', 'signed_by', 'signed_at', 'done_at', 'tests_commit', 'reviewed_commit', 'reviewed_companion_commit', 'slice', 'slice_base', 'last_slice', 'slice_tdd', 'branch', ...REVIEW_TRACE_FIELDS]
 
 // Fields that cannot change through the edit tool once the spec is no longer a draft, besides
 // the command fields: `tdd` changes through `atelier set-tdd`; `id` and `type` are bound to the
@@ -45,7 +46,7 @@ function specWriteRefusal(toolName, existingSpec, proposedSpec, committedSpec, c
   const valueOf = (data, field) => (field === 'status' ? data.status || 'draft' : data[field] ?? '')
   const changedFields = COMMAND_SPEC_FIELDS.filter((field) => valueOf(before, field) !== valueOf(after, field))
   if (changedFields.length) {
-    return `atelier : ${changedFields.map((field) => `« ${field} »`).join(', ')} ne se modifie(nt) que par la commande atelier (la signature passe par /atelier:sign, sur accord explicite de l’utilisateur).`
+    return `atelier : ${changedFields.map((field) => `« ${field} »`).join(', ')} ne se modifie(nt) que par la commande atelier (la signature passe par /atelier:sign, sur accord explicite de l’utilisateur${changedFields.some((field) => REVIEW_TRACE_FIELDS.includes(field)) ? ' ; trace de relecture : écrite par la skill de l’étape, après le passage du relecteur' : ''}).`
   }
   if (!guarded) {
     return null
@@ -90,13 +91,19 @@ function stateFileReason(path) {
   return `atelier : « ${path} » fait partie de l’état d’atelier ; seuls l’utilisateur et la commande atelier le modifient (débrayage : /atelier:off). Si un changement est nécessaire, demande-le à l’utilisateur.`
 }
 
-// Whether the file is one of the absolute `stateFiles` (the registry of the companions, as written and
-// canonical). `writtenPaths` are the file as written and canonical. Returns the refusal reason or null.
-export function stateFileRefusal({ writtenPaths = [], stateFiles = [], ignoreCase = false }) {
+// Whether the file is one of the absolute `stateFiles` (as written and canonical). `writtenPaths` are the
+// file as written and canonical.
+export function hitsStateFile({ writtenPaths = [], stateFiles = [], ignoreCase = false }) {
   const normal = (path) => (ignoreCase ? normalize(path).toLowerCase() : normalize(path))
   const states = new Set(stateFiles.filter((path) => isAbsolute(path)).map(normal))
-  const hit = writtenPaths.some((path) => isAbsolute(path) && states.has(normal(path)))
-  return hit ? stateFileReason(writtenPaths[0]) : null
+  return writtenPaths.some((path) => isAbsolute(path) && states.has(normal(path)))
+}
+
+// The refusal reason for the registry of the companions (`stateFiles`), or null. It is the same in every
+// mode and never offers the bypass: the registry is changed by the user, or by /atelier:init.
+export function registryRefusal(context) {
+  if (!hitsStateFile(context)) return null
+  return `atelier : le registre des compagnons (« ${context.stateFiles[0]} ») fait partie de l’état d’atelier ; l’agent ne le modifie jamais, quelle que soit la session. L’utilisateur le change à la main, ou par /atelier:init (ou « atelier companion register »). Si un changement est nécessaire, demande-le à l’utilisateur.`
 }
 
 // Decides whether the agent may write a file. Returns { allowed, reason }. The rules apply in order.
@@ -106,12 +113,14 @@ export function stateFileRefusal({ writtenPaths = [], stateFiles = [], ignoreCas
 // in HEAD (see specWriteRefusal). With a companion (`config.mode` 'companion'), a file of the companion follows
 // the spec, state and sensitive rules and is otherwise free; a file of the project follows the sensitive
 // and test paths of the companion's configuration, with only the declared free paths (and the Claude local
-// settings) free, and the work item rules for the rest. With a companion, `stateFiles` (absolute paths of the
-// atelier state outside the roots, such as the registry of the companions, as written and canonical) and
-// `writtenPaths` (the written file, as written and canonical) refuse any write to such a state file.
+// settings) free, and the work item rules for the rest. In every mode, `stateFiles` (the registry of the
+// companions, absolute, as written and canonical) and `writtenPaths` (the written file, as written and
+// canonical) refuse any write to the registry, before every other rule (ADR 0020).
+// The CLI (guardWrite) applies `registryRefusal` before resolving the configuration, so it does not pass
+// `stateFiles` to `decideWrite`.
 export function decideWrite(context) {
   const { relativePath, root = 'code', toolName, config, workItem, candidates = [], branch, bypass, fileExists, existingSpec, proposedSpec, committedSpec, committedSpecError } = context
-  const stateRefusal = config.mode === 'companion' ? stateFileRefusal({ ...context, ignoreCase: config.ignoreCase }) : null
+  const stateRefusal = registryRefusal({ ...context, ignoreCase: config.ignoreCase })
   if (stateRefusal) {
     return { allowed: false, reason: stateRefusal }
   }
@@ -134,7 +143,7 @@ export function decideWrite(context) {
   if ((!companionMode || inCompanion) && isProtectedAdrPath(relativePath, config)) {
     return {
       allowed: false,
-      reason: `atelier : « ${relativePath} » est un ${VOCABULARY.adr.term} figé (accepté, remplacé ou rejeté) ; il ne s’écrit que par /atelier:${FIXED_NAMES.adr} (accepter, remplacer, rejeter). Pour le faire évoluer, crée un nouvel ${VOCABULARY.adr.term} (atelier ${FIXED_NAMES.adr} new <slug> <titre>) ; l’utilisateur l’accepte par /atelier:${FIXED_NAMES.adr}. Si l’${VOCABULARY.adr.term} visé est accepté (à la racine de ${config.adrDir}/), le nouveau le remplace avec « ${VOCABULARY.adr.fields.supersedes} : NNNN » ; s’il est rejeté ou déjà remplacé, le nouveau n’a pas de « ${VOCABULARY.adr.fields.supersedes} ».`,
+      reason: `atelier : « ${relativePath} » est un ${VOCABULARY.adr.term} figé (accepté, remplacé ou rejeté) ; il ne s’écrit que par /atelier:${FIXED_NAMES.adr} (accepter, remplacer, rejeter). Pour le faire évoluer, crée un nouvel ${VOCABULARY.adr.term} (selon la ${ADR_CREATION_RECIPE}) ; l’utilisateur l’accepte par /atelier:${FIXED_NAMES.adr}. Si l’${VOCABULARY.adr.term} visé est accepté (à la racine de ${config.adrDir}/), le nouveau le remplace avec « ${VOCABULARY.adr.fields.supersedes} : NNNN » ; s’il est rejeté ou déjà remplacé, le nouveau n’a pas de « ${VOCABULARY.adr.fields.supersedes} ».`,
     }
   }
   if ((!companionMode || inCompanion) && matches([`${config.workItemsDir}/**`]) && matches([FIXED_NAMES.spec])) {

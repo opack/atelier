@@ -100,10 +100,20 @@ export const VOCABULARY = deepFreeze({
     tdd: 'TDD',
     yes: 'oui',
     no: 'non',
+    noCode: 'sans livrable de code',
   },
   review: {
-    title: 'Revue',
-    workItemScope: 'chantier',
+    // First word of the title of a review section in review.md (`## Revue N : <scope> : <date>`).
+    heading: 'Revue',
+    // Line of a review section giving the reviewed commit (`- Commit revu : <hash>`).
+    reviewedCommit: 'Commit revu',
+    // Scopes of a review section: slice N, the whole work item (also the `slice:` header value of
+    // its review), the overall review of an EPIC with an integration branch.
+    scopes: {
+      slice: 'tranche',
+      workItem: 'chantier',
+      overall: 'ensemble',
+    },
     tables: {
       blocking: 'Bloquant',
       discuss: 'À discuter',

@@ -6,7 +6,7 @@ import { execFileSync } from 'node:child_process'
 import { join } from 'node:path'
 import { atelierRootOf, FIXED_NAMES, toProjectRelativePath } from '../common.mjs'
 import { workItemIdFromDirectoryName } from '../identifiers.mjs'
-import { parseWorktrees } from '../branches.mjs'
+import { parseWorktrees } from '../common.mjs'
 import { actionsText, decideUse, officialRuleApplies, specCommitDecision, withBranchHeader } from '../pointer.mjs'
 import { committedFileText, findProjectRoot, gitOutput, requireConfig, uncommittedFiles } from './common.mjs'
 import { currentBranch } from './identifiers.mjs'
@@ -91,7 +91,7 @@ export function commandUse(args) {
     here: hereFlag,
     defaultBranch: hereFlag ? defaultBranchOf(projectRoot) : null,
     forkFacts,
-    worktrees: official ? parseWorktrees(gitOutput(projectRoot, ['worktree', 'list', '--porcelain']) ?? '') : [],
+    worktrees: official ? parseWorktrees(gitOutput(projectRoot, ['worktree', 'list', '--porcelain', '-z']) ?? '') : [],
   })
   if (decision.refusal) {
     fail(decision.refusal)
