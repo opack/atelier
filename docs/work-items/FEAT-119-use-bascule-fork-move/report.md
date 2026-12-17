@@ -207,6 +207,6 @@ Revues de tranche : tranches 1, 2, 3, 5, 6, 7, 8 et 9 en 2 revues chacune, tranc
 
 Les points du relecteur de tests (TR4 à TR33) et D1 sont consignés dans `decisions.md`, tous traités par des tests ajoutés ou des corrections directes ; leur formalisation fait l'objet de la suite F2.
 
-- Verdict :
-- Validé par :
-- Date :
+- Verdict : accepté
+- Validé par : Opack
+- Date : 2026-12-17
