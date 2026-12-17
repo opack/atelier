@@ -1,0 +1,33 @@
+# Décisions : FIX-123 atelier use récupère le remote quand le chantier est introuvable
+
+<!-- Une entrée par décision, au moment où elle est prise. Court et brut : c'est un journal.
+Une décision qui s'impose aux chantiers suivants (portée projet) devient un ADR proposé, créé au moment de la décision (pas à la clôture) par la recette de `/atelier:plan` §5 étape 4 (récupération du remote, `atelier adr new <slug> '<titre>'`, commit et push du seul ADR) ; l'entrée porte la ligne `- Portée : projet, ADR NNNN`, et l'utilisateur l'accepte ou le rejette par `/atelier:adr NNNN` avant la clôture.
+Une entrée écrite par l'IA sans accord de l'utilisateur, à tout niveau de supervision, porte `(Claude)` après la date : `## AAAA-MM-JJ (Claude) : …` ; une entrée sans ce marqueur porte un accord humain.
+-->
+
+## 2026-12-17 : la récupération du remote se fait dans la CLI, seulement sur le chemin introuvable
+- Contexte : en session cloud, `use X` refuse un chantier dont la branche n'est pas encore récupérée (cas réel : TEC-71).
+- Écarté : une action `fetch` rendue à la skill (seconde passe que la règle des skills traite comme une erreur) ; un fetch systématique à chaque `use` (réseau à chaque commande, échec hors ligne).
+- Conséquence : un écart à l'alternative rejetée de l'ADR 0026, justifié dans l'ADR proposé à la conception (SD1).
+
+## 2026-12-17 : `move` reçoit la même récupération que `use`
+- Contexte : question du cadrage ; `move` a le même chemin introuvable, et une cible absente des refs connues est créée en local.
+- Écarté : `use` seulement (le conseil `/atelier:move` de `use` mènerait à un `move` qui échoue en cloud).
+- Conséquence : AC-11 et AC-12 ; l'ADR 0050 n'est pas modifié, un ADR le complète (SB2).
+
+## 2026-12-17 : clone superficiel, refus avec remède, pas d'approfondissement d'office
+- Contexte : une session cloud démarre sur un clone superficiel ; un test d'ancêtre sur un historique tronqué répond « non » sans erreur.
+- Écarté : `git fetch --unshallow` lancé par la CLI (téléchargement lourd sur un gros dépôt, sans accord).
+- Conséquence : AC-13, le refus ajoute le conseil quand le dépôt est superficiel et que le refus repose sur un test d'ancêtre (SD4).
+
+## 2026-12-17 : relecture de la spec, SB1, SB2, SD1 à SD7 corrigés aux réponses par défaut
+- Contexte : relecture par spec-critic avant signature.
+- SB1 : en compagnon, aucun fetch du compagnon (ADR 0018) ; fetch du projet quand X est dans le compagnon et sa branche absente du projet (AC-9, AC-10).
+- SB2 : l'ADR 0050 n'est pas modifié ; un ADR le complète (AC-14).
+- SD1 : fetch encadré (`--quiet`, `--no-prune`, `GIT_TERMINAL_PROMPT=0`, délai borné, sortie standard intacte ; AC-6, AC-8).
+- SD2 : fetch aussi avant le refus « branche officielle introuvable » de `use` (AC-3).
+- SD3 : fetch avant la création d'une cible de `move` absente des refs connues ; échec du fetch : refus (AC-12).
+- SD4 : conseil `--unshallow` sur un clone superficiel (AC-13).
+- SD5 : remote de la branche par défaut pour un X inconnu, remote de la règle pour une branche ou une cible connue.
+- SD6 : messages sans remote précisés (AC-5) ; le test `[FEAT-119 AC-12]` change par réouverture.
+- SD7 : ce journal.
