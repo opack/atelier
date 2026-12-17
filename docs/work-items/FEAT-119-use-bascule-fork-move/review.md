@@ -369,3 +369,31 @@ Informations : remarques du relecteur sans rien à trancher, sans identifiant ; 
   - Les arguments de `project.push.args` restent lancés « tels quels », sans consigne de citation (antérieur à la tranche).
   - Le retrait du marqueur `(Claude)` de l'entrée de la tranche 8 suit la validation du commit par l'utilisateur.
 - Bilan de la revue : RB4 et RD22 à RD29 confirmés réglés ; deux points nouveaux nés des corrections : RD30 corrigé sur décision de l'utilisateur, RD31 en correction directe.
+
+## Revue 1 : tranche 9 : 2026-12-17
+- Commit revu : 085bbde
+- Base : c03ef7c (slice_base)
+
+### Bloquant
+| Point | Fichier | Traitement |
+|---|---|---|
+| Aucun | | |
+
+### À discuter
+| Point | Fichier | Traitement |
+|---|---|---|
+| RD32. Le site prête à `use` un fast-forward qu'il ne fait jamais | site/fondations/chantier.md, site/reference/commandes.md | corrigé (a30dc31) |
+| RD33. Ligne `atelier use` : un avertissement qui n'existe plus, des refus et le fast-forward de `--here` absents | site/reference/commandes.md | corrigé (a30dc31) |
+| RD34. Ligne `atelier move` : refus, fast-forward et avertissements incomplets | site/reference/commandes.md | corrigé (a30dc31) |
+| RD35. Le fork n'est documenté ni dans le bandeau, ni dans `status --json`, et son texte est mal cité | site/reference/configuration.md, site/reference/commandes.md, site/fondations/chantier.md | corrigé (a30dc31) |
+| RD36. « `/atelier:plan` l'utilise » (ligne `/atelier:move`) est inexact | site/reference/commandes.md | corrigé (a30dc31) |
+| RD37. Compagnon : l'ordre des pushes et le fast-forward de `move` manquent | site/projet/compagnon.md | corrigé (a30dc31) |
+| RD38. Des coûts acceptés par l'ADR 0050 manquent dans les limites | site/reference/limites.md | corrigé (a30dc31) |
+| RD39. « la jugera « gardée » : à supprimer à la main » est ambigu | site/reference/limites.md | corrigé (a30dc31) |
+
+- Informations :
+  - La skill `use` citait encore l'avertissement « ancienne branche qui existe encore » : retiré (a30dc31).
+  - Les templates de spec taisent `move` : reporté au bilan.
+  - `site/cycle/conception.md`, la ligne `atelier remote` et `site/cycle/intention.md` : corrigés (a30dc31).
+  - La skill `use` n'annonce pas sur le site qu'elle quitte la branche imposée en session cloud, ni que des actions rendues à la relance sont une erreur.
+- Bilan de la revue : huit corrections directes (RD32 à RD39), sans bloquant ni décision.

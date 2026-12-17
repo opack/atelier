@@ -359,3 +359,8 @@ Une entrée écrite par l'IA sans accord de l'utilisateur, à tout niveau de sup
 - Limite « Dépôt superficiel » de `site/reference/limites.md` rédigée d'après le risque du plan (la spec n'en parle pas), avec le remède `git fetch --unshallow`, celui que la CLI donne déjà (`mergeBaseMissingMessage`). Écarté : la limite sans remède.
 - Le site décrit les actions de `use` et `move` sans détailler les commandes git rendues : elles dépendent du cas et la CLI les donne.
 
+
+## 2026-12-17 (Claude) : revue 1, tranche 9 (RD32 à RD39)
+- RD32 à RD39 en corrections directes : `use` sans fast-forward (seuls `--here` et `move` en rendent), listes de refus et d'avertissements de `use` et `move` alignées sur la CLI, fork documenté (bandeau, `workItem.fork`), `/atelier:plan` lance la commande `atelier move` et non la skill, ordre des pushes de `move` en compagnon, trois coûts de l'ADR 0050 ajoutés aux limites, verdict « gardée » de `/atelier:branches` précisé.
+- Corrigés en même temps, d'après les informations de la revue : `site/cycle/conception.md` (branche d'un EPIC à branche d'intégration par `atelier move`), lecteurs d'`atelier remote` (`/atelier:move`), ambiguïté de `site/cycle/intention.md`, et l'avertissement obsolète « ancienne branche qui existe encore » de la skill `use`. Les refus de `move` sont regroupés par nature dans `commandes.md`, pas dans l'ordre d'évaluation du code.
+- Reporté au bilan : les templates de spec taisent `move` (« `branch:` rempli par `atelier use` »).
