@@ -2,7 +2,8 @@ import assert from 'node:assert/strict'
 import { readFileSync } from 'node:fs'
 import { join } from 'node:path'
 import { describe, it } from 'node:test'
-import { branchWith, epicPlan, git, makeRepository, pointTo, repositoryWithOrigin, runCli, writeWorkItem, commit } from './helpers.mjs'
+import { epicPlan, git, makeRepository, pointTo, runCli, writeWorkItem, commit } from './helpers.mjs'
+import { branchWith, repositoryWithOrigin } from './helpers-pointer.mjs'
 import { clientWithDecoys, companionRepository, configDirectory, writeRegistry } from './helpers-companion.mjs'
 
 // A fork shown by `atelier status` (text, `--json`, `--band`): the work item is active by the pointer and the

@@ -1,7 +1,8 @@
 import assert from 'node:assert/strict'
 import { writeFileSync } from 'node:fs'
 import { join } from 'node:path'
-import { commit, decisionsOf, git, headOf, pointerOf, specOf, writeWorkItem } from './helpers.mjs'
+import { commit, git, headOf, writeWorkItem } from './helpers.mjs'
+import { decisionsOf, pointerOf, specOf } from './helpers-pointer.mjs'
 import { clientRepository, companionRepository, configDirectory, inClient, writeRegistry } from './helpers-companion.mjs'
 import { currentOf } from './helpers-move.mjs'
 

@@ -2,7 +2,8 @@ import assert from 'node:assert/strict'
 import { mkdirSync, readFileSync, writeFileSync } from 'node:fs'
 import { join } from 'node:path'
 import { describe, it } from 'node:test'
-import { assertRefused, atelierRun, branchWith, commit, git, makeRepository, pointerOf, pointTo, repositoryWithOrigin, specData, specOf, specPathOf, touchWorkItem, workItemDirectoryOf, writeWorkItem } from './helpers.mjs'
+import { atelierRun, commit, git, makeRepository, pointTo, specData, workItemDirectoryOf, writeWorkItem } from './helpers.mjs'
+import { assertRefused, branchWith, pointerOf, repositoryWithOrigin, specOf, specPathOf, touchWorkItem } from './helpers-pointer.mjs'
 
 // `atelier use <ID> --here` (FEAT-119, slice 3): a fork, the work item becomes active on the current branch for
 // this working copy only, `branch:` unchanged; a fast-forward of the current branch is given first when it does not

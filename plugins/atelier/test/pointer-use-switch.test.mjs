@@ -2,7 +2,8 @@ import assert from 'node:assert/strict'
 import { mkdirSync, readFileSync, writeFileSync } from 'node:fs'
 import { join } from 'node:path'
 import { describe, it } from 'node:test'
-import { atelierRun, branchWith, commit, git, makeRepository, pointerOf, pointTo, specData, specOf, specPathOf, writeWorkItem } from './helpers.mjs'
+import { atelierRun, commit, git, makeRepository, pointTo, specData, writeWorkItem } from './helpers.mjs'
+import { branchWith, pointerOf, specOf, specPathOf } from './helpers-pointer.mjs'
 
 // `atelier use` switching to the official branch of a work item (FEAT-119, slice 1): the CLI computes
 // the git actions, writes nothing and exits 0; with `--json` it gives `{ id, actions }`, `actions` being

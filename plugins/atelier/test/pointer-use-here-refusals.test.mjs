@@ -1,7 +1,8 @@
 import assert from 'node:assert/strict'
 import { readFileSync, writeFileSync } from 'node:fs'
 import { describe, it } from 'node:test'
-import { assertRefused, atelierRun, branchWith, commit, git, makeRepository, pointerOf, repositoryWithOrigin, specOf, specPathOf, touchWorkItem, writeWorkItem } from './helpers.mjs'
+import { atelierRun, commit, git, makeRepository, writeWorkItem } from './helpers.mjs'
+import { assertRefused, branchWith, pointerOf, repositoryWithOrigin, specOf, specPathOf, touchWorkItem } from './helpers-pointer.mjs'
 
 // Refusals of `atelier use <ID> --here` (FEAT-119, slice 3): nothing is written.
 

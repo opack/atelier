@@ -1,6 +1,7 @@
 import assert from 'node:assert/strict'
 import { describe, it } from 'node:test'
-import { assertRefused, atelierRun, branchWith, git, makeRepository, pointerOf, repositoryWithOrigin } from './helpers.mjs'
+import { atelierRun, git, makeRepository } from './helpers.mjs'
+import { assertRefused, branchWith, pointerOf, repositoryWithOrigin } from './helpers-pointer.mjs'
 
 // `atelier use` when the official branch is only on a remote ref, or only on refs the remote rule sets aside
 // (FEAT-119): a refusal exits non-zero and writes nothing.

@@ -1,5 +1,6 @@
 import assert from 'node:assert/strict'
-import { assertRefused, atelierRun, decisionsOf, git, headOf, pointerOf, specOf } from './helpers.mjs'
+import { atelierRun, git, headOf } from './helpers.mjs'
+import { assertRefused, decisionsOf, pointerOf, specOf } from './helpers-pointer.mjs'
 
 // Shared by the tests of `atelier move` (FEAT-119): the current branch, the entries of decisions.md written today,
 // and a move expected to be refused without writing anything.

@@ -1,6 +1,7 @@
 import assert from 'node:assert/strict'
 import { describe, it } from 'node:test'
-import { commit, decisionsOf, decisionsPathOf, git, pointerOf, specOf, specPathOf, temporaryDirectory } from './helpers.mjs'
+import { commit, git, temporaryDirectory } from './helpers.mjs'
+import { decisionsOf, decisionsPathOf, pointerOf, specOf, specPathOf } from './helpers-pointer.mjs'
 import { currentOf, entriesOfToday } from './helpers-move.mjs'
 import { actionsOf, companionWorld, KEY, ORIGIN, projectBranch, refused, runActions } from './helpers-pointer-companion.mjs'
 

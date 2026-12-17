@@ -2,7 +2,8 @@ import assert from 'node:assert/strict'
 import { mkdirSync, readFileSync, writeFileSync } from 'node:fs'
 import { basename, join } from 'node:path'
 import { describe, it } from 'node:test'
-import { assertRefused, atelierRun, branchWith, commit, git, makeRepository, pointerOf, repositoryWithOrigin, specPathOf, temporaryDirectory, touchWorkItem } from './helpers.mjs'
+import { atelierRun, commit, git, makeRepository, temporaryDirectory } from './helpers.mjs'
+import { assertRefused, branchWith, pointerOf, repositoryWithOrigin, specPathOf, touchWorkItem } from './helpers-pointer.mjs'
 
 // Refusals and guards of `atelier use` when the official branch is elsewhere (FEAT-119, slice 2): a refusal
 // exits non-zero and writes nothing; a warning goes to the standard error and leaves the actions unchanged.

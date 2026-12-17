@@ -2,8 +2,10 @@ import assert from 'node:assert/strict'
 import { readFileSync, writeFileSync } from 'node:fs'
 import { basename, join } from 'node:path'
 import { describe, it } from 'node:test'
-import { assertRefused, atelierRun, branchWith, commit, decisionsOf, git, makeRepository, repositoryWithOrigin, specOf, specPathOf, temporaryDirectory, touchWorkItem } from './helpers.mjs'
-import { pointerOf, pointTo } from './helpers.mjs'
+import { atelierRun, commit, git, makeRepository, temporaryDirectory } from './helpers.mjs'
+import { assertRefused, branchWith, decisionsOf, repositoryWithOrigin, specOf, specPathOf, touchWorkItem } from './helpers-pointer.mjs'
+import { pointTo } from './helpers.mjs'
+import { pointerOf } from './helpers-pointer.mjs'
 import { assertLine } from './helpers.mjs'
 
 // Refusals of `atelier move <ID> [branch]` (FEAT-119, slice 5): a non-zero exit, nothing written (spec, decisions.md,

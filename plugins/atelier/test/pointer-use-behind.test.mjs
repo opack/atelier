@@ -2,7 +2,8 @@ import assert from 'node:assert/strict'
 import { readFileSync, rmSync, writeFileSync } from 'node:fs'
 import { join } from 'node:path'
 import { describe, it } from 'node:test'
-import { assertRefused, atelierRun, branchWith, commit, git, makeRepository, pointerOf, repositoryWithOrigin, specPathOf, touchWorkItem, workItemDirectoryOf } from './helpers.mjs'
+import { atelierRun, commit, git, makeRepository, workItemDirectoryOf } from './helpers.mjs'
+import { assertRefused, branchWith, pointerOf, repositoryWithOrigin, specPathOf, touchWorkItem } from './helpers-pointer.mjs'
 
 // `atelier use` when the current branch is the official one but behind its remote ref (FEAT-119, AC-32):
 // a refusal exits non-zero and writes nothing.

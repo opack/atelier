@@ -3,9 +3,10 @@ import { mkdirSync, readFileSync, writeFileSync } from 'node:fs'
 import { join } from 'node:path'
 import { describe, it } from 'node:test'
 import { fileURLToPath } from 'node:url'
-import { assertLine, atelierRun, branchWith, commit, decisionsOf, decisionsPathOf, git, makeRepository, pointerOf, repositoryWithOrigin, specData, specOf, specPathOf, touchWorkItem } from './helpers.mjs'
+import { assertLine, atelierRun, commit, git, makeRepository, specData } from './helpers.mjs'
+import { branchWith, decisionsOf, decisionsPathOf, pointerOf, repositoryWithOrigin, specOf, specPathOf, touchWorkItem } from './helpers-pointer.mjs'
 import { pointTo, writeWorkItem } from './helpers.mjs'
-import { assertRefused } from './helpers.mjs'
+import { assertRefused } from './helpers-pointer.mjs'
 
 // `atelier move <ID> [branch]` (FEAT-119, slice 5): the official branch of a work item becomes the current branch
 // (`branch:` rewritten, a dated entry in decisions.md, the pointer written). A target branch is reached first by

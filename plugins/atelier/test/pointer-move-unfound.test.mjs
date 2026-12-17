@@ -2,7 +2,8 @@ import assert from 'node:assert/strict'
 import { rmSync, writeFileSync } from 'node:fs'
 import { basename, join } from 'node:path'
 import { describe, it } from 'node:test'
-import { assertLine, assertRefused, atelierRun, branchWith, commit, decisionsOf, decisionsPathOf, git, makeRepository, pointerOf, pointTo, repositoryWithOrigin, specData, specOf, specPathOf, temporaryDirectory, writeWorkItem } from './helpers.mjs'
+import { assertLine, atelierRun, commit, git, makeRepository, pointTo, specData, temporaryDirectory, writeWorkItem } from './helpers.mjs'
+import { assertRefused, branchWith, decisionsOf, decisionsPathOf, pointerOf, repositoryWithOrigin, specOf, specPathOf } from './helpers-pointer.mjs'
 import { currentOf, entriesOfToday, refusedMove } from './helpers-move.mjs'
 
 // `atelier move <ID> [branch]` when the official branch of the work item cannot be found (no version declares its

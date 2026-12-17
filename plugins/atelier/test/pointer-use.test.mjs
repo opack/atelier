@@ -3,7 +3,8 @@ import { existsSync, mkdirSync, readFileSync, writeFileSync } from 'node:fs'
 import { rmSync } from 'node:fs'
 import { join } from 'node:path'
 import { describe, it } from 'node:test'
-import { atelier, atelierRun, commit, git, makeRepository, pointerOf, pointTo, specData, specOf, workItemDirectoryOf, writeWorkItem } from './helpers.mjs'
+import { atelier, atelierRun, commit, git, makeRepository, pointTo, specData, workItemDirectoryOf, writeWorkItem } from './helpers.mjs'
+import { pointerOf, specOf } from './helpers-pointer.mjs'
 import { atelierWithEnv, clientRepository, companionRepository, configDirectory, writeRegistry } from './helpers-companion.mjs'
 
 // `atelier use <id>`: { status, output } (stdout and stderr).
