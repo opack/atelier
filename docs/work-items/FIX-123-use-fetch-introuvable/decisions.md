@@ -62,4 +62,4 @@ Une entrée écrite par l'IA sans accord de l'utilisateur, à tout niveau de sup
 - AD3 : le remote est celui de la branche cherchée quand elle est nommée, sinon celui de la branche par défaut.
 - AD4 : la Décision ne dépend plus d'une liste de cas « introuvable » ; elle couvre la cible présente seulement sur des refs écartées (amendement du 2026-12-17).
 
-## 2026-12-17 : ADR 0052 acceptée par Claude
+## 2026-12-17 : ADR 0052 acceptée par Opack
