@@ -317,3 +317,32 @@ Informations : remarques du relecteur sans rien à trancher, sans identifiant ; 
   - Commentaire de `readCompanionOfficial` coupé au milieu d'une phrase (forme).
   - Changement voulu : `use X` sur `b` elle-même refuse désormais quand `b` et `r/b` ont divergé (AC-7, OD12 hors compagnon).
 - Bilan de la revue : RB3, RD20, RD21 confirmés réglés ; aucun point nouveau.
+
+## Revue 1 : tranche 8 : 2026-12-17
+- Commit revu : fe8bf1d
+- Base : 2940a03 (slice_base)
+
+### Bloquant
+| Point | Fichier | Traitement |
+|---|---|---|
+| RB4. `/atelier:plan` compte encore sur `atelier use` pour réécrire `branch:` vers la branche d'intégration d'un EPIC | plugins/atelier/skills/plan/SKILL.md | corrigé (5947cca) ; spec amendée (dbf230e) : AC-29, §3 ; décision de l'utilisateur |
+
+### À discuter
+| Point | Fichier | Traitement |
+|---|---|---|
+| RD22. `/atelier:close` ne traite pas la sortie `{ id, actions }` de `atelier use --json` | plugins/atelier/skills/close/SKILL.md | corrigé (5947cca) ; spec amendée (dbf230e) : AC-29, §3 ; décision de l'utilisateur |
+| RD23. `/atelier:move` peut être lancé par le modèle, alors que son entrée de `decisions.md` ne porte pas `(Claude)` | plugins/atelier/skills/move/SKILL.md | corrigé (5947cca) ; décision de l'utilisateur |
+| RD24. `move` commite la spec sans tenir compte de `spec.commit` | plugins/atelier/skills/move/SKILL.md | corrigé (5947cca) |
+| RD25. Après le refus « déjà la branche officielle », le §3 de `move` n'a pas de chemins à commiter | plugins/atelier/skills/move/SKILL.md | corrigé (5947cca) |
+| RD26. « Avec `--here`, `spec.commit` vaut `no` » est faux dans certains cas | plugins/atelier/skills/use/SKILL.md | corrigé (5947cca) |
+| RD27. Les actions git sont lancées « telles quelles », sans échappement shell | plugins/atelier/skills/use/SKILL.md, plugins/atelier/skills/move/SKILL.md | corrigé (5947cca) |
+| RD28. `move` §4, cas `default-branch` : la phrase décrit un cas que la CLI interdit | plugins/atelier/skills/move/SKILL.md | corrigé (5947cca) |
+| RD29. En compagnon, `move` pousse le compagnon (`branch: t`) avant la branche `t` du projet | plugins/atelier/skills/move/SKILL.md | corrigé (5947cca) ; décision de l'utilisateur |
+
+- Informations :
+  - La session cloud est reconnue au nom de branche `claude/...` (`use`) : heuristique de prose qui ne conditionne qu'un message, cohérente avec `new` §3.
+  - `move` §1 dit « lance sans `--reason` » alors que la commande porte toujours `--reason '<raison>'` : sans effet, la CLI accepte la valeur vide.
+  - `move` ne dit pas comment séparer une raison donnée dans l'argument de la branche cible.
+  - `new` §6 mentionne `{ id, actions }` « avec `--json` » alors que `new` lance `atelier use <ID>` sans `--json`.
+  - Les templates de spec taisent `move` (« `branch:` rempli par `atelier use` ») : à voir avec le site (tranche 9) ou le bilan.
+- Bilan de la revue : un bloquant (RB4) et trois décisions (RD22, RD23, RD29) corrigés sur décision de l'utilisateur, avec amendement d'AC-29 et du §3 ; cinq corrections directes (RD24 à RD28).
