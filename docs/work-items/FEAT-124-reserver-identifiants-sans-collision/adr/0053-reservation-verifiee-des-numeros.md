@@ -23,11 +23,11 @@ Formule la règle voulue en « doit / ne doit jamais ». Ce que le code n'appliq
 pas écrit ici. -->
 - Le numéro d'un nouvel ADR doit être le plus grand numéro trouvé dans le dossier des ADR et dans les dossiers `adr/` des chantiers, sous-dossiers compris, dans l'arbre courant et toutes les branches connues, plus un ; celui d'un nouveau chantier, le plus grand numéro trouvé dans les dossiers de chantier, les sujets de commit et les noms de branche, tous préfixes confondus, plus un.
 - Le remote du dépôt qui porte les documents doit être récupéré juste avant de prendre un numéro, et, pour un ADR, une fois au début de son acceptation, avant le premier contrôle de son numéro.
-- Le numéro doit être réservé par un commit poussé aussitôt choisi, sans interaction entre le choix et la vérification : pour un chantier, un commit vide dont le sujet porte l'identifiant, avant la création de son dossier ; pour un ADR, l'ADR tel que créé, seul.
-- Après ce push, le remote doit être récupéré de nouveau, et une commande de la CLI doit dire si une autre branche porte le même numéro, quel que soit le préfixe.
+- Le numéro doit être réservé par un commit poussé aussitôt choisi, sans interaction entre le choix et la vérification : pour un chantier, un commit vide, sur une branche dont le nom ou avec un sujet dont la forme porte l'identifiant de façon lisible par la numérotation, avant la création de son dossier ; pour un ADR, l'ADR tel que créé, seul.
+- Après ce push, le remote doit être récupéré de nouveau, et une commande de la CLI doit dire si une autre branche porte le même numéro, quel que soit le préfixe. Dans un compagnon, qui n'est pas partagé, il n'y a ni vérification ni abandon.
 - Un porteur qui voit un autre porteur de son numéro doit le lâcher, puis en reprendre un après un délai aléatoire tiré par la CLI, trois tentatives au plus avant de rendre la main à l'utilisateur. Un identifiant fourni par l'utilisateur n'est jamais lâché sans lui.
-- Un numéro lâché ne doit laisser aucun document : un chantier n'a encore ni dossier ni spec, et un ADR lâché, encore vide, est recréé sous un numéro libre. Hors ce cas, un ADR réservé dont on ne veut plus se rejette et ne se supprime jamais, et un numéro ne doit jamais être réutilisé ni un trou comblé.
-- Ni la récupération, ni le push, ni la vérification ne doivent bloquer la numérotation ; leur absence ou leur échec doit être signalé : le numéro n'est alors pas réservé.
+- Un numéro lâché ne doit laisser aucun document : un chantier n'a encore ni dossier ni spec, et un ADR lâché, encore vide, est recréé sous un numéro libre. Hors ce cas, un ADR réservé dont on ne veut plus se rejette et ne se supprime jamais, et un numéro encore visible ne doit jamais être réutilisé ni un trou comblé.
+- Ni la récupération, ni le push, ni la vérification ne doivent bloquer la numérotation ni l'acceptation d'un ADR ; leur absence ou leur échec doit être signalé : le numéro n'est alors pas réservé.
 - Un ADR doit se citer par son numéro, jamais par son chemin.
 
 ## Alternatives rejetées
@@ -48,7 +48,8 @@ Aucun contenu de chantier : ni écart du code, ni plan d'action, ni correction ;
 - Deux porteurs ne peuvent plus garder le même numéro tant que la récupération, le push et la vérification ont lieu : celui qui garde n'a vu personne, l'autre a poussé après lui et le voit.
 - La collision se règle à l'ouverture du chantier ou à la création de l'ADR, quand rien ne cite encore le numéro.
 - Coût : une récupération du remote de plus par numéro, et un push plus tôt.
-- Coût : un numéro lâché laisse un trou.
+- Coût : un numéro lâché laisse un trou quand son commit reste (branche gardée, en cloud ou en local) ; supprimé avec sa branche de réservation, il redevient libre.
+- Coût : face à une session cloud, dont le commit vide lâché reste visible, une collision se termine souvent par un double abandon et une tentative de plus.
 - Coût : si deux porteurs poussent avant que l'un vérifie, les deux lâchent et réessaient ; après trois échecs, l'utilisateur tranche.
 - Coût : un commit vide de plus par chantier ; en session cloud, celui d'un numéro lâché reste dans l'historique de la branche de session.
 - Coût : un clone qui ne récupère pas toutes les branches du remote ne voit pas les autres porteurs ; la garantie n'y vaut pas.

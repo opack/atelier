@@ -40,3 +40,15 @@ Une entrée écrite par l'IA sans accord de l'utilisateur, à tout niveau de sup
 - SD8 : la suppression d'un ADR lâché est la recréation sous un numéro libre de l'ADR 0014.
 - SD9 : limite des clones à refspec restreint documentée, pas codée (ce dépôt récupère `refs/heads/*`).
 - SD10 : AC-9 (après trois échecs) et AC-14 (site, skills).
+
+## 2026-12-17 : seconde relecture de la spec, tous les points corrigés
+- SB4 : l'ADR 0053 réénonce « ne bloque jamais l'acceptation » de l'ADR 0047.
+- SD11 : nouvelle commande `atelier reserve <ID>` pour le commit vide (AC-16). Écarté : `commit-docs`, qui exige le dossier du chantier.
+- SD12 : branche créée par la skill (supprimée si lâchée) contre branche gardée (le commit reste), en local comme en cloud ; la CLI rend la branche de retour ; titre et modèle de nom de branche demandés avant `next-id`.
+- SD13 : en compagnon, réservation sans vérification ni lâcher (compagnon non partagé, une seule branche).
+- SD14 : après un push refusé, on vérifie quand même ; seul un fetch en échec y renonce.
+- SD15 : un identifiant fourni est d'abord comparé aux sources de `next-id` (AC-15).
+- SD16 : dossier et spec créés aussi sans réservation (signalée) ou après le choix de l'utilisateur.
+- SD17 : nuance « numéro encore visible » de l'ADR 0047 rétablie ; conséquence du double abandon face au cloud.
+- SD18 : AC-8 testé par tirage injecté, tirage réel vérifié par revue.
+- Idée retenue : `git fetch --prune` avant numérotation et vérification (porteurs fantômes).
