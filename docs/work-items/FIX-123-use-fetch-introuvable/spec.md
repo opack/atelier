@@ -12,13 +12,14 @@ rel_origin: FEAT-119
 signed_by: Opack
 signed_at: 2026-12-17
 spec_reviewed_at: 2026-12-17
-slice_tdd: yes
+slice_tdd: 
 adrs_reviewed: 0052
-tests_reviewed_at: 2026-12-17
+tests_reviewed_at: 
 tests_commit: 9e63521
-slice: 2
-overfit_checked_at: 2026-12-17
-slice_base: 44025096e626c0e4d83acfc743784fe66dc01079
+slice: chantier
+overfit_checked_at: 
+slice_base: 38bd86a530cb110bdf9beeff60044f4825741f9e
+last_slice: 2
 ---
 
 
