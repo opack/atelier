@@ -420,3 +420,32 @@ Informations : remarques du relecteur sans rien à trancher, sans identifiant ; 
   - La ligne `atelier move` ne cite pas le refus « la cible ne porte pas le chantier » (AC-25) ni ceux du compagnon (AC-28), couverts par `limites.md` et `compagnon.md`.
   - Les lecteurs d'`atelier remote` ne citent pas `/atelier:close`.
 - Bilan de la revue : RD32 à RD39 confirmés réglés ; deux corrections directes nées des corrections (RD40, RD41).
+
+## Revue 1 : chantier : 2026-12-17
+- Commit revu : 114e0e8
+- Base : a5896de (merge-base avec origin/main)
+
+### Bloquant
+| Point | Fichier | Traitement |
+|---|---|---|
+| Aucun | | |
+
+### À discuter
+| Point | Fichier | Traitement |
+|---|---|---|
+| RD42. À la fusion de `main`, l'import de `parseWorktrees` casse toute la CLI | plugins/atelier/lib/cli/pointer-use.mjs, plugins/atelier/lib/cli/pointer-move.mjs | corrigé (5ec312e) |
+| RD43. Le texte de `list --problems` venu de `main` dit « re-rattaché par `/atelier:use` » | plugins/atelier/skills/list/SKILL.md, site/reference/commandes.md | corrigé (5ec312e) |
+| RD44. Commentaire de `withoutRemote` devenu faux | plugins/atelier/lib/common.mjs | corrigé (2dfa730) |
+| RD45. Deux façons de détecter le mode compagnon | plugins/atelier/lib/cli/pointer-use.mjs, plugins/atelier/lib/cli/pointer-move.mjs | corrigé (2dfa730) |
+| RD46. `move` recopie le remède des refs écartées et n'en propose qu'une | plugins/atelier/lib/pointer-move.mjs | corrigé (2dfa730) |
+| RD47. La version du plugin n'est pas montée | plugins/atelier/.claude-plugin/plugin.json | corrigé (0af8df0) |
+| RD48. Fusionner `origin/main` avant de finaliser la revue du chantier | (branche) | corrigé (5ec312e) ; décision de l'utilisateur |
+| RD49. `test/helpers.mjs` passe à 401 lignes à la fusion de `main` | plugins/atelier/test/helpers.mjs | corrigé (1a53316) ; décision de l'utilisateur |
+
+- Informations :
+  - Couverture : AC-1 à AC-28, AC-31 et AC-32 par des tests étiquetés ; AC-29 et AC-30 vérifiés à la revue (build du site vert).
+  - Aucune régression sur `status`, le bandeau, les hooks, `check-commits`, `branches`, `list`, `overview` ; `list --problems` (venu de `main`) garde sa propre règle d'auto-déclaration, à joindre à la suite « `branches`, `list`, `overview` conscients de `move` ».
+  - ADR 0026, 0050, 0009 et 0033 respectés.
+  - `mergeRefusal` et `filesShown` exportés sans usage hors de `lib/pointer.mjs` ; `test/helpers-move.mjs` s'appellerait `helpers-pointer-move.mjs` ; `lib/pointer.mjs` à 398 lignes.
+  - Écarts mineurs entre la liste de fichiers de `plan.md` et le code (pointer-companion.mjs, cli/remote.mjs, adr.mjs, skills/plan ; next-step-fork.test.mjs).
+- Bilan de la revue : aucun bloquant ; fusion de `main` (RD48) et déplacement des helpers (RD49) sur décision de l'utilisateur ; six corrections directes (RD42 à RD47).
