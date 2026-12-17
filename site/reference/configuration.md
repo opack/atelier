@@ -71,6 +71,7 @@ Tests d’abord : écrire les tests, vérifier qu’ils échouent, les commiter 
 
 - **Première ligne** : identifiant du chantier et son titre, la tranche en cours (ou « revue du chantier »), la phase (« à planifier », « tests d’abord », « implémentation », « implémentation sans TDD », « brouillon », « clos »…), les avertissements « débrayage » et « revue obsolète », puis la branche.
 - **Niveau de supervision** : pour un chantier hors EPIC, un segment « supervision complète », « supervision légère » ou « supervision minimale » suit la phase ; « supervision invalide » quand il ne peut pas être résolu ; le segment passe en avertissement quand la spec ou la configuration a un problème de supervision. Un EPIC ou un chantier sans spec n’en affiche pas.
+- **Fork** : un segment « fork de `<branche>` », en avertissement, quand le chantier est mené en fork (`use --here`) : `<branche>` est le `branch:` de l’arbre courant.
 - **Seconde ligne**, grisée : la prochaine étape, celle de `/atelier:status`.
 - **Sans chantier actif** : `atelier · aucun chantier actif · <branche>`, puis « Aucun chantier actif sur cette branche. Ouvre un chantier avec `/atelier:new`, ou rattache un chantier existant avec `/atelier:use <ID>`. ».
 - **Plusieurs chantiers déclarent la branche** (`branch:`) sans pointeur pour les départager : `atelier · plusieurs chantiers candidats · <branche>`, en avertissement, puis la prochaine étape qui les nomme et propose `/atelier:use <ID>`.
@@ -360,7 +361,7 @@ Local, non versionné (ajouté au `.gitignore` par `/atelier:init` ; avec un com
 | `bypass.json` | Le débrayage en cours, avec sa branche et sa raison. |
 | `gate.json` | L’état du contrôle de fin de tour : deux niveaux de vert, dernier blocage. `lastGreen` est le dernier état passé au niveau complet : partagé avec `atelier checks`, `close-check` et `set-status done`, qui ne relancent pas les contrôles sur cet état et sont, avec la fin de tour quand elle a tout lancé au complet, les seuls à l’écrire. `lastAnyGreen` est le dernier état passé à n’importe quel niveau, réduit ou complet : la base de la liste des fichiers changés, et, avec une commande réduite valide déclarée, un état sur lequel la fin de tour ne relance rien. Un passage complet écrit les deux, un passage réduit seulement `lastAnyGreen`. Le supprimer force simplement le prochain lancement, au niveau complet. |
 | `changed-files` | La liste des fichiers de code changés depuis `lastAnyGreen`, un chemin par ligne, écrite en fin de tour seulement quand une commande réduite est lancée ; son chemin absolu est donné par `ATELIER_CHANGED_FILES`. Elle peut dater d’un tour précédent : une commande la lit par la variable, jamais par son chemin. |
-| `pointer.json` | Le pointeur : branche → chantier. Propre à la copie de travail, écrit par `atelier use`. Le supprimer repart de zéro (le repli par `branch:` reconstruit l’essentiel). |
+| `pointer.json` | Le pointeur : branche → chantier. Propre à la copie de travail, écrit par `atelier use` et `atelier move` ; c’est là que vit un fork (`use --here`). Le supprimer repart de zéro (le repli par `branch:` reconstruit l’essentiel). |
 | `session-titles.json` | Le dernier titre de session écrit par atelier pour chacune des 50 sessions les plus récentes (voir [Titre de session](#titre-de-session)). Le supprimer fait reprendre le titre de chaque conversation au prochain prompt, y compris un titre donné par `/rename` ; pour une seule session, `/rename auto` suffit. |
 | `gate-index` | L’index git temporaire qui sert à calculer l’état de l’arbre de travail. |
 
@@ -381,6 +382,6 @@ Local, non versionné (ajouté au `.gitignore` par `/atelier:init` ; avec un com
 | `last_slice` | numéro de la dernière tranche revue | `atelier set-reviewed` |
 | `reviewed_commit` | hash git complet : revue du chantier, ou de l’unique tranche | `atelier set-reviewed` |
 | `reviewed_companion_commit` | hash git complet : commit du compagnon au moment de la revue (compagnon seulement, voir [Le dépôt compagnon](../projet/compagnon#les-commits-du-compagnon)) | `atelier set-reviewed` |
-| `branch` | nom de la branche où le chantier se mène | `atelier use` |
+| `branch` | nom de la branche officielle du chantier | `atelier use` (seulement s’il est vide), `atelier move` |
 
 Un chantier signé sans `slice` mais avec `tests_commit`, `reviewed_commit` ou des tests rouverts / regelés a été mené avant le cycle par tranche : il est traité comme une tranche unique et se termine comme avant.

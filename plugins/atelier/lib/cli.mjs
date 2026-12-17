@@ -20,6 +20,7 @@ import { commandList } from './cli/list.mjs'
 import { commandOpen, commandPath } from './cli/list-open.mjs'
 import { commandOverview } from './cli/overview.mjs'
 import { commandBase } from './cli/integration.mjs'
+import { commandMove } from './cli/pointer-move.mjs'
 import { commandUse } from './cli/pointer-use.mjs'
 import { commandStatus, hookSessionStart } from './cli/next-step.mjs'
 import { commandRecordReview } from './cli/review-traces.mjs'
@@ -47,6 +48,7 @@ export const commands = {
   title: commandTitle,
   autopilot: commandAutopilot,
   use: commandUse,
+  move: commandMove,
   branches: commandBranches,
   list: commandList,
   overview: commandOverview,

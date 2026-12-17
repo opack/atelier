@@ -1,0 +1,197 @@
+// `atelier move` (ADR 0050): the current branch becomes the official branch of a work item. Pure functions: the
+// facts of git come in as data (see lib/cli/pointer-move.mjs).
+
+import { VOCABULARY } from './vocabulary.mjs'
+import { absentRefusal, ambiguousRefusal, cleanTreeRefusal, closedThereWarning, divergedRefusal, DETACHED_HEAD, fastForwardAction, isClosed, isOnBranch, leavingGuard, officialRuleApplies, switchAction, trackAction, UNKNOWN_BRANCH, unknownRefusal, worktreeRefusal } from './pointer.mjs'
+import { discardedCause, discardedOnlyRefusal } from './pointer-official.mjs'
+import { companionAbsentRefusal, companionDiscardedRefusal, companionDivergedRefusal, companionTargetRefusal } from './pointer-companion.mjs'
+import { FIXED_NAMES, specStatus } from './common.mjs'
+
+const ENTRY_TERMS = VOCABULARY.decisionEntry
+
+// The ref that carries the official version and is the source of a creation or a fast-forward: the local branch
+// unless it is behind its remote ref, else the remote ref.
+export function officialSource(official) {
+  return official.ref === official.branch && !official.localBehind ? official.branch : (official.remoteRef ?? official.ref)
+}
+
+// The dated entry of decisions.md for a move of `id` from branch `from` to branch `to`, with its optional `reason`.
+// `fromExists` says whether the old branch still carries the work item (official branch not found) or still exists
+// (found): the consequence only says so when it does.
+export function moveEntry({ date, id, from, to, reason = '', fromExists = true, companion = false }) {
+  const lines = [`## ${date} : ${ENTRY_TERMS.title} ${id} : ${from} → ${to}`]
+  if (reason.trim()) {
+    lines.push(`- ${ENTRY_TERMS.reason} : ${reason.trim()}`)
+  }
+  lines.push(`- ${ENTRY_TERMS.consequence} : ${fromExists ? `${from} existe encore ${companion ? 'dans le projet' : 'avec son en-tête périmé'} ; ` : ''}${to} fait foi.`)
+  return lines.join('\n')
+}
+
+// Messages shared by the found and the unfound paths.
+function defaultBranchRefusal(id, to) {
+  return `${to} est la branche par défaut : elle ne peut pas devenir la branche officielle de ${id}. Passe sur une branche de travail, puis relance la commande.`
+}
+
+function staleBranchWarning(from, defaultBranch, companion = false) {
+  if (companion) {
+    return `la branche ${from} existe encore dans le projet.`
+  }
+  return `la branche ${from} existe encore, avec un en-tête périmé${from === defaultBranch ? '' : ' : juge-la avec /atelier:branches'}.`
+}
+
+function discardedTargetRefusal(to, discarded) {
+  return `${to} n’existe que sur des refs distantes écartées.${discardedCause(discarded.map((ref) => ({ ref, branch: to, local: false })))}`
+}
+
+// Whether the rule of the official branch applies to `id`: not an EPIC without integration branch, judged on its
+// header in the current tree, else on the one of its official version (`official.header`, data only).
+export function moveRuleApplies({ branch, header = null, official = null }) {
+  return officialRuleApplies({ branch, header: header?.data ?? official?.header ?? null })
+}
+
+// Decides `atelier move <id> [target]` from the current `branch`. `header` is the spec of the work item in the
+// current tree ({ id, data }, null when absent); `official` is the official branch (see readOfficialBranch);
+// `defaultBranch`, `changedFiles` and `worktrees` ([{ path, branch }]) are facts of git; `destination` describes
+// the branch to reach (the target, else the current one): { local (it exists locally), remoteRef (its remote ref
+// `r/b` when it has no local branch, else null), discarded (the refs `r/b` of the remotes the rule does not
+// designate, when it has no local branch nor designated remote ref), holds (it contains the official version), behind (it is an
+// ancestor of the official source) }.
+// `headers`, `entries`, `freePaths`, `workItemsDir`, `mode` and `ignoreCase` feed the guards of an attachment (see leavingGuard).
+// → { refusal }, { actions, warnings } (git to run first, nothing is written) or { move, from, to, fromExists, warnings }.
+export function decideMove({ id, branch, target = null, header = null, official, defaultBranch = null, changedFiles = [], worktrees = [], destination, headers = [], entries = {}, freePaths = [], workItemsDir, mode, ignoreCase = false }) {
+  if (branch === null || branch === undefined) {
+    return { refusal: UNKNOWN_BRANCH }
+  }
+  if (!isOnBranch(branch)) {
+    return { refusal: `${DETACHED_HEAD} : aucun chantier ne peut être déplacé. Reviens sur une branche, puis relance la commande.` }
+  }
+  if (!moveRuleApplies({ branch, header, official })) {
+    return { refusal: `${id} n’a pas de branche officielle (EPIC sans branche d’intégration) : il se rattache à la branche courante par /atelier:use.` }
+  }
+  if (header && isClosed(header)) {
+    return { refusal: `${id} est clos (statut : ${specStatus({ data: header.data })}) : il ne peut plus changer de branche officielle.` }
+  }
+  if (official.kind === 'unfound') {
+    if (!official.header) {
+      return { refusal: official.companion ? companionAbsentRefusal(id) : unknownRefusal(id) }
+    }
+    return decideUnfoundMove({ id, branch, target, header, official, defaultBranch, changedFiles, worktrees, destination, headers, entries, freePaths, workItemsDir, mode, ignoreCase })
+  }
+  if (official.kind === 'ambiguous') {
+    return { refusal: ambiguousRefusal(id, official) }
+  }
+  if (official.kind === 'diverged') {
+    return { refusal: official.companion ? companionDivergedRefusal(official) : divergedRefusal(id, official) }
+  }
+  const to = target ?? branch
+  if (to === defaultBranch) {
+    return { refusal: defaultBranchRefusal(id, to) }
+  }
+  if (to === official.branch) {
+    return { refusal: `${to} est déjà la branche officielle de ${id} : rien à déplacer ; si le déplacement n’est pas encore commité, commite la spec et ${FIXED_NAMES.decisions}.` }
+  }
+  const switching = to !== branch
+  if (switching) {
+    if (changedFiles.length) {
+      return { refusal: cleanTreeRefusal(`Une bascule vers ${to}`, changedFiles) }
+    }
+    const other = worktrees.find((worktree) => worktree.branch === to)
+    if (other) {
+      return { refusal: worktreeRefusal(to, other.path) }
+    }
+  }
+  const source = officialSource(official)
+  // Closed in its official version and absent here: it could not be attached once on the branch (as `use`).
+  const warnings = !header && isClosed({ data: official.data ?? {} }) ? [closedThereWarning(id, official)] : []
+  if (switching && !destination.local && !destination.remoteRef) {
+    const discarded = destination.discarded ?? []
+    if (discarded.length) {
+      return { refusal: discardedTargetRefusal(to, discarded) }
+    }
+    return { actions: [['switch', '--no-track', '-c', to, source]], warnings }
+  }
+  const actions = switching ? [destination.local ? switchAction(to) : trackAction(to, destination.remoteRef)] : []
+  if (!destination.holds) {
+    if (!destination.behind) {
+      return { refusal: `${to} ne contient pas la version officielle de ${id} (${official.branch}) et n’en est pas un ancêtre : la branche a divergé. Fusionne ${source} dans ${to} (git), puis relance la commande.` }
+    }
+    if (!switching && changedFiles.length) {
+      return { refusal: cleanTreeRefusal(`La mise à jour de ${to} sur la version officielle de ${id} (${source})`, changedFiles) }
+    }
+    actions.push(fastForwardAction(source))
+  }
+  if (actions.length) {
+    return { actions, warnings }
+  }
+  if (!header) {
+    return { refusal: absentRefusal(id) }
+  }
+  const exists = official.local || Boolean(official.remoteRef)
+  const guard = leavingGuard({ id, branch, headers, entries, changedFiles, freePaths, workItemsDir, mode, ignoreCase })
+  if (guard.refusal) {
+    return guard
+  }
+  const stale = exists ? [staleBranchWarning(official.branch, defaultBranch, official.companion)] : []
+  return { move: true, from: official.branch, to, fromExists: exists, warnings: [...stale, ...guard.warnings] }
+}
+
+// `move` when the official branch cannot be found (AC-25): the move is the remedy, allowed from any non-default
+// branch that holds the work item, without containment. A target is only switched to when it holds the work item.
+function decideUnfoundMove({ id, branch, target, header, official, defaultBranch, changedFiles, worktrees, destination, headers, entries, freePaths, workItemsDir, mode, ignoreCase }) {
+  const to = target ?? branch
+  if (to === defaultBranch) {
+    return { refusal: defaultBranchRefusal(id, to) }
+  }
+  const discardedOnly = official.companion ? companionDiscardedRefusal(id, official) : null
+  if (discardedOnly) {
+    return { refusal: discardedOnly }
+  }
+  const holders = official.holders ?? []
+  if (to !== branch) {
+    if (changedFiles.length) {
+      return { refusal: cleanTreeRefusal(`Une bascule vers ${to}`, changedFiles) }
+    }
+    const other = worktrees.find((worktree) => worktree.branch === to)
+    if (other) {
+      return { refusal: worktreeRefusal(to, other.path) }
+    }
+    const discarded = destination?.discarded ?? []
+    if (discarded.length && !destination.local && !destination.remoteRef) {
+      return { refusal: discardedTargetRefusal(to, discarded) }
+    }
+    const reachable = destination?.local || destination?.remoteRef
+    // In a companion the documents are not in the code: any branch of the project can be switched to.
+    if (official.companion && !reachable) {
+      return { refusal: companionTargetRefusal(id, to, official) }
+    }
+    if (!official.companion && (!holders.includes(to) || !reachable)) {
+      return { refusal: `${to} ne porte pas ${id} (branches où il existe : ${holders.join(', ') || 'aucune'}) : le déplacement ne peut se faire que depuis une branche qui le porte.` }
+    }
+    return { actions: [destination.local ? switchAction(to) : trackAction(to, destination.remoteRef)], warnings: [] }
+  }
+  if (!header) {
+    const cause = discardedCause(official.discardedTracks ?? [])
+    if (!holders.length && cause) {
+      return { refusal: discardedOnlyRefusal(id, cause) }
+    }
+    return { refusal: holders.length ? `${id} est absent de l’arbre courant. Branches où ${id} existe : ${holders.join(', ')}. Passe sur l’une d’elles, puis relance la commande.${cause}` : absentRefusal(id) }
+  }
+  const guard = leavingGuard({ id, branch, headers, entries, changedFiles, freePaths, workItemsDir, mode, ignoreCase })
+  if (guard.refusal) {
+    return guard
+  }
+  const from = header.data?.branch ?? ''
+  const declaredExists = Boolean(from) && holders.includes(from)
+  const others = holders.filter((holder) => holder !== to)
+  const warnings = []
+  if (declaredExists) {
+    warnings.push(staleBranchWarning(from, defaultBranch, official.companion))
+  }
+  if (others.length) {
+    warnings.push(`${id} existe aussi sur : ${others.join(', ')}.`)
+  }
+  for (const closed of (official.closedHolders ?? []).filter((holder) => holder !== to)) {
+    warnings.push(`${id} est clos sur ${closed} : ce déplacement le rouvre ici.`)
+  }
+  return { move: true, from: from || 'aucune branche déclarée', to, fromExists: declaredExists, warnings: [...warnings, ...guard.warnings] }
+}

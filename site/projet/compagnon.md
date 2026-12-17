@@ -102,6 +102,10 @@ Les skills ne composent pas eux-mêmes les commits de documents : `atelier commi
 
 À la revue, `atelier set-reviewed` enregistre aussi le commit du compagnon (`reviewed_companion_commit`). Un amendement commité dans le compagnon après la revue la rend périmée, comme dans un projet atelier.
 
+## Changer de branche en compagnon
+
+La branche officielle d’un chantier est le `branch:` de sa spec dans le compagnon ; les branches elles-mêmes (existence, bascule, création) sont celles du **projet**. `/atelier:use <ID>` bascule le projet sur cette branche ; `/atelier:use <ID> --here` mène le chantier sur la branche courante du projet, sans fast-forward. Les deux refusent quand la branche locale et sa distante ont divergé dans le projet : fusionnez la distante dans la locale. `/atelier:move <ID> [branche]` écrit `branch:` et `decisions.md` dans le compagnon ; il pousse d’abord la branche du projet, puis commite et pousse le compagnon (`atelier commit-docs`). Si `HEAD` du projet ne contient pas la pointe de l’ancienne branche officielle, `move` rend le fast-forward quand c’est possible, et refuse sinon. Un chantier absent du compagnon est refusé : vérifiez l’identifiant ou mettez le compagnon à jour.
+
 ## Ce que veut dire « done » dans un compagnon
 
 `done` veut dire **clos par atelier** : revue faite, bilan écrit, verdict donné. Il ne dit **rien de la fusion chez le client**, qu’atelier ne suit pas. À la clôture, `/atelier:close` demande le lien de la PR du client, s’il y en a une, et l’écrit dans le bilan. Rien de ce qu’atelier propose au dépôt du client (branche, commits et leur contenu, PR) ne cite atelier, les documents du compagnon ou l’identifiant du chantier, sauf ce que portent les conventions déclarées pour le client (`branchFormat`, `commitFormat`) ; voir l’ADR 0021.
