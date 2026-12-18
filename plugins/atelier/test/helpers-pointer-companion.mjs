@@ -2,7 +2,7 @@ import assert from 'node:assert/strict'
 import { writeFileSync } from 'node:fs'
 import { join } from 'node:path'
 import { commit, git, headOf, writeWorkItem } from './helpers.mjs'
-import { decisionsOf, pointerOf, specOf } from './helpers-pointer.mjs'
+import { bareRepository, decisionsOf, pointerOf, specOf } from './helpers-pointer.mjs'
 import { clientRepository, companionRepository, configDirectory, inClient, writeRegistry } from './helpers-companion.mjs'
 import { currentOf } from './helpers-move.mjs'
 
@@ -13,7 +13,9 @@ const KEY = 'github.com/client/app'
 const ORIGIN = { origin: `https://${KEY}.git` }
 
 // A companion holding FEAT-1 that declares `declared` (committed on its main), registered for a project on main with
-// the given `remotes` (`origin/main` known when origin is one of them). → { configDir, companion, project, run }.
+// the given `remotes` (`origin/main` known when origin is one of them). The https address of the registry key is reached,
+// whatever remote carries it, through a local bare repository holding only main (`url.<bare>.insteadOf`): a fetch never
+// goes to the network, and atelier still reads the address of the key. → { configDir, companion, project, run }.
 function companionWorld({ declared = 'feat/x', remotes = ORIGIN } = {}) {
   const configDir = configDirectory()
   const companion = companionRepository([])
@@ -21,6 +23,11 @@ function companionWorld({ declared = 'feat/x', remotes = ORIGIN } = {}) {
   git(companion, 'add', '-A')
   commit(companion, 'docs(work-items): [FEAT-1] spec')
   const project = clientRepository(remotes)
+  if (Object.values(remotes).includes(ORIGIN.origin)) {
+    const bare = bareRepository()
+    git(project, 'push', '-q', bare, 'main')
+    git(project, 'config', `url.${bare}.insteadOf`, ORIGIN.origin)
+  }
   if ('origin' in remotes) git(project, 'update-ref', 'refs/remotes/origin/main', 'main')
   writeRegistry(configDir, { [KEY]: companion })
   return { configDir, companion, project, run: (...args) => inClient(project, configDir, ...args) }
