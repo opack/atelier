@@ -31,7 +31,7 @@ Même schéma ailleurs : `move` avait le même défaut, corrigé en tranche 2. D
 
 Écarts à la spec : aucun sur les critères. La liste des fichiers du §4 cite `lib/cli/pointer-official.mjs`, que la livraison n'a pas eu à modifier (la seconde lecture passe par la boucle `decideWithFetch`).
 Amendement du 2026-12-17 : le « remède » de `move` quand la récupération n'aboutit pas, et la cible seulement sur des refs écartées (§4, AC-11, AC-12).
-Tests figés de FEAT-119 retouchés par décision de l'utilisateur : `[FEAT-119 AC-12]` (U1, U2), `[FEAT-119 AC-22]` (D1), `[FEAT-119 AC-21]` et `[FEAT-119 AC-25]` (D2, D3, assertions inchangées).
+Tests figés de FEAT-119 retouchés par décision de l'utilisateur : `[FEAT-119 AC-12]` (U1, U2), `[FEAT-119 AC-22]` (D1), `[FEAT-119 AC-21]` et `[FEAT-119 AC-25]` (D2, D3, assertions inchangées). Après la clôture, par débrayage : un second test `[FEAT-119 AC-25]` monté sur un `origin` nu distinct (D4), parce que git ≥ 2.48 crée `origin/HEAD` au fetch (CI de la PR en git 2.56).
 
 ## 3. Choix techniques
 - ADR 0052 : `use` et `move` récupèrent le remote une seule fois, et seulement quand le chantier ou sa branche est introuvable.

@@ -106,3 +106,8 @@ Une entrée écrite par l'IA sans accord de l'utilisateur, à tout niveau de sup
 
 ## 2026-12-17 (Claude) : mode sans récupération retiré (RD4, revue du chantier)
 - La raison de la tranche 1 (« les appels existants, dont `decideMove`, gardent leur conduite ») est tombée avec la tranche 2 : `decideMove` passe aussi `fetched`. `unknownRefusal` ne conseille plus jamais `git fetch` ; `fetched` indéfini veut seulement dire qu'aucune récupération n'est demandée.
+
+## 2026-12-18 : D4, montage de `[FEAT-119 AC-25]` sous git ≥ 2.48 (après la clôture, par débrayage)
+- Contexte : la CI de la PR (git 2.56.1, Linux et Windows) échoue sur le test figé `[FEAT-119 AC-25]` de `test/pointer-move-unfound.test.mjs` (« X absent de l'arbre courant et seulement sur des refs d'un remote que la règle ne désigne pas… ») ; il passe avec git 2.43. Depuis git 2.48, `git fetch` crée `origin/HEAD` quand il manque (`remote.<nom>.followRemoteHEAD=create`) ; le test monte `repositoryWithOrigin()`, dont l'`origin` est le dépôt lui-même, sans `origin/HEAD` : la récupération de FIX-123 le crée sur la branche courante (`autre`), qu'atelier lit alors comme branche par défaut.
+- Décision de l'utilisateur : monter le test sur `clonedRepository()` (`origin` nu distinct, `origin/HEAD` déjà posé par le clone), comme D2 et D3 ; assertions inchangées (commit d4df135, trailer `Atelier-Bypass`, le chantier étant clos).
+- Écarté : empêcher le fetch d'atelier de créer `origin/HEAD` (le code se plierait à un artefact de test : un vrai clone a son `origin/HEAD`) ; un nouveau chantier pour une ligne de montage.
