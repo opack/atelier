@@ -374,7 +374,7 @@ describe('atelier move: refusals that stay when the official branch cannot be fo
   })
 
   it('X absent de l’arbre courant et seulement sur des refs d’un remote que la règle ne désigne pas : refus qui nomme ces refs et propose git branch --track pour chacune, comme use [FEAT-119 AC-25]', () => {
-    const directory = repositoryWithOrigin()
+    const directory = clonedRepository()
     git(directory, 'remote', 'add', 'upstream', directory)
     branchWith(directory, 'feat/a', [{ id: 'FEAT-1', relations: { branch: 'feat/disparue' } }])
     branchWith(directory, 'feat/b', [{ id: 'FEAT-1', relations: { branch: 'feat/disparue' } }], 'main')
