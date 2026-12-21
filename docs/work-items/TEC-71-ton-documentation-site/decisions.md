@@ -69,3 +69,9 @@ Une décision qui dépasse le chantier (choix de lib, convention, architecture) 
 - Contexte : RD7, assertion « aucun bloc non refermé » ajoutée au garde-fou.
 - Décision : l'assertion passe par `unclosedBlockProblems` (`lib/common.mjs`), qui couvre les blocs de code et les commentaires HTML ; un commentaire ouvert masque lui aussi la fin de la page.
 - Écarté : `hasUnclosedCodeBlock` seul, parce qu'il laisserait passer ce cas sans raison.
+
+## 2026-12-21 : plan remis à jour après la fusion de `main` (FEAT-79, FEAT-89, FEAT-111, FEAT-119 livrés)
+- Contexte : la fusion de `main` apporte `agent/autopilot.md` (FEAT-79, 35 pages) et `docs-slices-no-code.test.mjs` (TEC-64 AC-11), qui cite « sans livrable de code » dans `conception.md`, `revue.md`, `compagnon.md` ou `limites.md`, et `commandes.md` ; spec amendée le même jour (35 pages, ADR 0049).
+- Décision : `autopilot.md` rejoint la tranche 7 (groupe « Travailler avec l'agent ») ; la tranche 3 l'ajoute à `PAGES_NOT_YET_REWRITTEN` et porte le seuil du garde-fou à 35 pages ; les phrases citées par TEC-64 AC-11 sont notées dans les tranches 5 à 9 ; le plan cite l'ADR 0049 et ne présente plus le lien de nav `#mettre-a-jour` comme non contrôlé (TEC-76).
+- Écarté : une tranche à part pour `autopilot.md`, parce qu'elle appartient au groupe de la barre latérale déjà prévu en tranche 7.
+- Conséquence : le garde-fou échoue entre la fusion et la tranche 3, qui le remet au vert.
