@@ -41,10 +41,10 @@ Le site se lit comme une conversation avec un chatbot : 125 occurrences de « vo
 ## 3. Périmètre
 <!-- Fichiers, services, environnements concernés. Hors périmètre. Optionnel pour une petite tâche. -->
 
-- `site/**/*.md` (34 pages, `node_modules/` exclu), y compris le front matter de `site/index.md` (accroche, boutons) : réécriture de la forme. Le fond (règles, commandes, exemples, liens) reste inchangé ; un passage qui n'apporte rien hors du ton (accroche, transition, reformulation) est supprimé.
+- `site/**/*.md` (35 pages, `node_modules/` exclu), y compris le front matter de `site/index.md` (accroche, boutons) : réécriture de la forme. Le fond (règles, commandes, exemples, liens) reste inchangé ; un passage qui n'apporte rien hors du ton (accroche, transition, reformulation) est supprimé.
 - `site/.vitepress/config.mjs` : textes de navigation ou de barre latérale qui reprennent un titre changé.
 - Ancres : tout lien interne vers un titre renommé est corrigé (les ancres d'un titre changé changent). Le contrôle existe déjà : le test `[TEC-76 AC-2]` de `docs-contracts.test.mjs` vérifie chaque lien interne vers une page et une ancre selon la règle de VitePress.
-- `docs/adr/<NNNN>-<slug>.md` : ADR « style d'écriture du site », au prochain numéro libre au moment de l'écriture (0040 au 2026-12-10) (vérifié de nouveau avant la fusion, d'autres chantiers écrivant des ADR en parallèle), statut « proposée » jusqu'à son acceptation par l'utilisateur (ADR 0013). Il documente les limites du garde-fou (AC-4) : barre latérale de `config.mjs`, boutons du front matter de `index.md` et titres des encadrés `:::` non contrôlés.
+- `docs/adr/0049-style-d-ecriture-du-site.md` : ADR « style d'écriture du site », numéro 0049 réservé dès sa création (ADR 0047) (vérifié de nouveau avant la fusion, d'autres chantiers écrivant des ADR en parallèle), statut « proposée » jusqu'à son acceptation par l'utilisateur (ADR 0013). Il documente les limites du garde-fou (AC-4) : barre latérale de `config.mjs`, boutons du front matter de `index.md` et titres des encadrés `:::` non contrôlés.
 - `CLAUDE.md`, section « Conventions » : une ligne qui renvoie à cet ADR pour tout texte du site.
 - `plugins/atelier/test/` : un test garde-fou (AC-4), dans le fichier de tests du domaine `docs` ou un fichier `docs-<sous-domaine>.test.mjs` si `docs.test.mjs` dépasserait 400 lignes.
 - Tests existants qui citent des phrases exactes du site (`docs.test.mjs`, `docs-follow-ups.test.mjs`, `agent-settings-docs.test.mjs`, `tdd-slice.test.mjs`, etc.) : la réécriture garde ces phrases à l'identique tant que le style le permet ; sinon le test est adapté et l'écart consigné dans `decisions.md`.
@@ -71,7 +71,7 @@ Format : - AC-1 : Étant donné …, quand …, alors … -->
   - un mot terminé par « ez » (impératif), hors une liste courte d'exceptions (« chez », « assez », « nez », « rez ») ;
   - un titre Markdown (`#` à `######`) qui se termine par « ? ».
 
-  Les détecteurs sont des fonctions testées sur des textes d'exemple (signalé dans le texte, ignoré en code en ligne et en bloc de code ; titre `## X ?` signalé), et le test vérifie qu'il a parcouru au moins les 34 pages actuelles.
+  Les détecteurs sont des fonctions testées sur des textes d'exemple (signalé dans le texte, ignoré en code en ligne et en bloc de code ; titre `## X ?` signalé), et le test vérifie qu'il a parcouru au moins les 35 pages actuelles.
 - AC-5 : Étant donné `docs/adr/`, quand on lit l'ADR du style, alors il porte le prochain numéro libre (sans doublon sur `main` à la fusion), décrit le style retenu (toutes les règles du §1), les alternatives rejetées (neutre + impératif, vouvoiement sobre), le garde-fou et ses limites ; il est accepté par l'utilisateur, acceptation tracée par une entrée datée dans `decisions.md` dans le même commit que le changement de statut (ADR 0013), et `CLAUDE.md` y renvoie pour tout texte du site. Vérifié à la revue.
 - AC-6 : Étant donné les tests du plugin, quand on lance `npm test`, alors tout passe ; tout test existant adapté parce qu'il citait une phrase réécrite l'est dans `decisions.md`, avec la phrase d'origine et la nouvelle.
 
@@ -84,3 +84,4 @@ Format : - AC-1 : Étant donné …, quand …, alors … -->
 <!-- Après signature : une entrée datée par modification de la spec. -->
 - 2026-12-06 : le gras admet aussi le libellé en tête d'un élément de liste ou de ligne de tableau qui le nomme, et reste retiré dans les phrases ; la règle stricte retirait le gras d'environ 130 libellés et gênait le balayage des listes de référence (manque relevé à la conception).
 - 2026-12-10 : spec remise à jour sur `main` après quatre jours d'arrêt : les ADR vivent dans `docs/adr/` (FEAT-53) et le prochain numéro libre est 0040 ; le site compte 34 pages (ajout de `fondations/supervision`, `guide/commande-reduite`, `projet/compagnon`) ; le contrôle des ancres sort d'AC-4, car TEC-76 l'a livré entre-temps dans `docs-contracts.test.mjs` (`[TEC-76 AC-2]`) et AC-3 s'appuie désormais sur ce test.
+- 2026-12-21 : le site compte 35 pages (ajout de `agent/autopilot.md` par FEAT-79, fusionné dans `main`) et l'ADR du style porte le numéro 0049, réservé par `atelier adr new` en tranche 1 (0040 était pris entre-temps) ; spec remise à jour après la fusion de `main` du 2026-12-21.
