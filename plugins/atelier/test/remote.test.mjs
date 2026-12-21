@@ -251,3 +251,37 @@ describe('an address with its credentials masked', () => {
     assert.ok(maskedInPath.startsWith('https://') && maskedInPath.endsWith(`@${inPath}`), maskedInPath)
   })
 })
+
+// The fetch of `use` and `move` on the path where a work item or its branch is not found (FIX-123): the arguments of git
+// and the limit of time, or why there is none; then the cause of a failure, as cited in the refusal.
+describe('fetch of the remote (fetchPlan, fetchFailure)', () => {
+  it('remote choisi : git fetch --quiet --no-prune <remote>, borné à 60 s [FIX-123 AC-6]', () => {
+    assert.equal(remote.FETCH_LIMIT_MS, 60000)
+    const plan = remote.fetchPlan({ remote: 'upstream', remotes: ['upstream'], branch: null })
+    assert.deepEqual(plan.args, ['fetch', '--quiet', '--no-prune', 'upstream'])
+    assert.equal(plan.timeout, remote.FETCH_LIMIT_MS)
+  })
+
+  it('aucun remote : pas de fetch ; plusieurs remotes sans choix : pas de fetch, le message de la règle du remote [FIX-123 AC-5]', () => {
+    const none = remote.fetchPlan({ remote: null, remotes: [], branch: null })
+    assert.deepEqual([none.args, none.reason, none.message], [null, 'no-remote', null])
+    const unchosen = remote.fetchPlan({ remote: null, remotes: ['alpha', 'beta'], branch: null })
+    assert.deepEqual([unchosen.args, unchosen.reason, unchosen.message], [null, 'remote-unchosen', remoteRefusalMessage(['alpha', 'beta'], 'default')])
+    const branch = remote.fetchPlan({ remote: null, remotes: ['alpha', 'beta'], branch: 'feat/x' })
+    assert.equal(branch.message, remoteRefusalMessage(['alpha', 'beta'], 'branch', 'feat/x'))
+  })
+
+  it('délai dépassé : le dit et garde le remède d’un git fetch à la main ; erreur de git : la cite, identifiants masqués [FIX-123 AC-6]', () => {
+    const timeout = remote.fetchFailure('origin', { status: null, stderr: '', error: Object.assign(new Error('spawnSync git ETIMEDOUT'), { code: 'ETIMEDOUT' }) })
+    assert.equal(timeout.outcome, 'timeout')
+    assert.match(timeout.message, /délai/)
+    assert.match(timeout.message, /60 s/)
+    assert.match(timeout.message, /git fetch origin/)
+
+    const stderr = `fatal: unable to access 'https://${USER}:${SECRET}@forge.example/equipe/app.git/': Could not resolve host: forge.example\n`
+    const failed = remote.fetchFailure('origin', { status: 128, stderr, error: undefined })
+    assert.equal(failed.outcome, 'failed')
+    assert.match(failed.message, /Could not resolve host: forge\.example/)
+    assert.doesNotMatch(failed.message, LEAK)
+  })
+})

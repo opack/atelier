@@ -3,7 +3,7 @@ import { rmSync, writeFileSync } from 'node:fs'
 import { basename, join } from 'node:path'
 import { describe, it } from 'node:test'
 import { assertLine, atelierRun, commit, git, makeRepository, pointTo, specData, temporaryDirectory, writeWorkItem } from './helpers.mjs'
-import { assertRefused, branchWith, decisionsOf, decisionsPathOf, pointerOf, repositoryWithOrigin, specOf, specPathOf } from './helpers-pointer.mjs'
+import { assertRefused, branchWith, clonedRepository, decisionsOf, decisionsPathOf, pointerOf, repositoryWithOrigin, specOf, specPathOf } from './helpers-pointer.mjs'
 import { currentOf, entriesOfToday, refusedMove } from './helpers-move.mjs'
 
 // `atelier move <ID> [branch]` when the official branch of the work item cannot be found (no version declares its
@@ -137,14 +137,14 @@ describe('atelier move: the current branch becomes the official branch of a work
 
   it('la branche par défaut locale porte X ouvert, en retard sur sa ref distante qui porte X clos : l’avertissement dit que X y est clos et la nomme [FEAT-119 AC-25]', () => {
     // main holds FEAT-1 open, origin/main (not pulled) holds it done; feat/y forks before the close.
-    const directory = repositoryWithOrigin()
+    const directory = clonedRepository()
     branchWith(directory, 'feat/x', [{ id: 'FEAT-1' }])
     git(directory, 'branch', 'feat/y')
     git(directory, 'update-ref', 'refs/heads/main', 'feat/x')
     writeWorkItem(directory, { id: 'FEAT-1', status: 'done' })
     git(directory, 'add', '-A')
     commit(directory, 'docs(work-items): [FEAT-1] close')
-    git(directory, 'update-ref', 'refs/remotes/origin/main', 'feat/x')
+    git(directory, 'push', '-q', 'origin', 'feat/x:main')
     git(directory, 'switch', '-q', 'feat/y')
     git(directory, 'branch', '-q', '-D', 'feat/x')
     const before = specOf(directory, 'FEAT-1')
@@ -374,7 +374,7 @@ describe('atelier move: refusals that stay when the official branch cannot be fo
   })
 
   it('X absent de l’arbre courant et seulement sur des refs d’un remote que la règle ne désigne pas : refus qui nomme ces refs et propose git branch --track pour chacune, comme use [FEAT-119 AC-25]', () => {
-    const directory = repositoryWithOrigin()
+    const directory = clonedRepository()
     git(directory, 'remote', 'add', 'upstream', directory)
     branchWith(directory, 'feat/a', [{ id: 'FEAT-1', relations: { branch: 'feat/disparue' } }])
     branchWith(directory, 'feat/b', [{ id: 'FEAT-1', relations: { branch: 'feat/disparue' } }], 'main')

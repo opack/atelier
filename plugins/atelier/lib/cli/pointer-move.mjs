@@ -11,6 +11,7 @@ import { actionsText } from '../pointer.mjs'
 import { appendEntry } from '../adr.mjs'
 import { decideMove, moveEntry, moveRuleApplies, officialSource } from '../pointer-move.mjs'
 import { decisionsLogText } from './adr.mjs'
+import { decideWithFetch, isShallow } from './pointer-fetch.mjs'
 import { findProjectRoot, gitOutput, requireConfig, today, uncommittedFiles } from './common.mjs'
 import { currentBranch } from './identifiers.mjs'
 import { defaultBranchOf } from './integration.mjs'
@@ -63,26 +64,32 @@ export function commandMove(args) {
   const header = headers.find((candidate) => candidate.id === id) ?? null
   // An EPIC without integration branch in the current tree is refused as is: no official branch to read (as `use`).
   const companion = config.mode === 'companion'
-  const official = header && !moveRuleApplies({ branch, header }) ? null : (companion ? readCompanionOfficial(projectRoot, header?.data) : readOfficialBranch(projectRoot, config, id, branch))
   const to = target ?? branch
   const remoteOf = remoteOfBranchFunction(projectRoot)
-  const destination = official && (official.kind === 'found' || (official.kind === 'unfound' && official.header)) ? destinationOf(projectRoot, official, to, to === branch, remoteOf) : null
-  const decision = decideMove({
-    headers,
-    entries,
-    freePaths: config.freePaths,
-    workItemsDir: config.workItemsDir,
-    mode: config.mode,
-    ignoreCase: config.ignoreCase,
-    id,
-    branch,
-    target,
-    header,
-    official,
-    defaultBranch: defaultBranchOf(projectRoot),
-    changedFiles: uncommittedFiles(projectRoot),
-    worktrees: parseWorktrees(gitOutput(projectRoot, ['worktree', 'list', '--porcelain', '-z']) ?? ''),
-    destination,
+  const shallow = isShallow(projectRoot)
+  // The facts of git are read again after a fetch (see decideWithFetch).
+  const decision = decideWithFetch(projectRoot, (fetched) => {
+    const official = header && !moveRuleApplies({ branch, header }) ? null : (companion ? readCompanionOfficial(projectRoot, header?.data) : readOfficialBranch(projectRoot, config, id, branch))
+    const destination = official && (official.kind === 'found' || (official.kind === 'unfound' && official.header)) ? destinationOf(projectRoot, official, to, to === branch, remoteOf) : null
+    return decideMove({
+      headers,
+      entries,
+      freePaths: config.freePaths,
+      workItemsDir: config.workItemsDir,
+      mode: config.mode,
+      ignoreCase: config.ignoreCase,
+      id,
+      branch,
+      target,
+      header,
+      official,
+      defaultBranch: defaultBranchOf(projectRoot),
+      changedFiles: uncommittedFiles(projectRoot),
+      worktrees: parseWorktrees(gitOutput(projectRoot, ['worktree', 'list', '--porcelain', '-z']) ?? ''),
+      destination,
+      fetched,
+      shallow,
+    })
   })
   if (decision.refusal) {
     fail(decision.refusal)
