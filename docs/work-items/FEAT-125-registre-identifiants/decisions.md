@@ -38,3 +38,13 @@ Une entrée écrite par l'IA sans accord de l'utilisateur, à tout niveau de sup
 - SD10 : pages du site complétées ; protection limitée au force push et à la suppression ; exclusion de la CI.
 - SD11 : concurrence provoquée par un hook `pre-push` dans le clone A.
 - Portée : projet, ADR 0055
+
+## 2026-12-21 : seconde relecture de la spec, tous les points corrigés
+- SB3 : filet propre à chaque compteur, en lectures locales (plus `ls-remote` pour les chantiers) : chantiers = noms de branche du remote et connus, dossiers de l'arbre courant ; ADR = fichiers d'ADR visibles, jamais un nom de branche (AC-19 à AC-21). Nuance l'entrée du 2026-12-17 « le registre est la seule source » : seul le journal des commits n'est plus lu après l'amorçage.
+- SD12 : délai et absence d'invite pour chaque appel réseau, 30 s au plus en tout ; `next-id` sans réseau.
+- SD13 : sortie de `reserve --check` (0, 2, 3, 1) ; coût de la récupération de toutes les branches au §6.
+- SD14 : « la branche a avancé » couvre `[rejected]` et `[remote rejected]` sur verrou ou mise à jour de la ref.
+- SD15 : dernière relecture du compteur avant de rendre un numéro non réservé.
+- SD16, SD17 : ADR 0055 aligné (règle de nouvelle tentative, identifiant fourni sans registre).
+- SD18 : `push --no-verify` ; concurrence testée par un point d'injection. Écarté : documenter seulement la limite, la réservation échouerait toujours dans un projet à hook de push.
+- Idées retenues : « registre » distinct du registre des compagnons (le site dit « branche `atelier` » et « compteurs ») ; refspec explicite à l'amorçage ; ref de suivi seulement ; lecture du sujet au premier « · » ; chantier d'avant le registre non recréable, limite écrite.
