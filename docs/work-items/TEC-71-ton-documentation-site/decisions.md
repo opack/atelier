@@ -75,3 +75,15 @@ Une décision qui dépasse le chantier (choix de lib, convention, architecture) 
 - Décision : `autopilot.md` rejoint la tranche 7 (groupe « Travailler avec l'agent ») ; la tranche 3 l'ajoute à `PAGES_NOT_YET_REWRITTEN` et porte le seuil du garde-fou à 35 pages ; les phrases citées par TEC-64 AC-11 sont notées dans les tranches 5 à 9 ; le plan cite l'ADR 0049 et ne présente plus le lien de nav `#mettre-a-jour` comme non contrôlé (TEC-76).
 - Écarté : une tranche à part pour `autopilot.md`, parce qu'elle appartient au groupe de la barre latérale déjà prévu en tranche 7.
 - Conséquence : le garde-fou échoue entre la fusion et la tranche 3, qui le remet au vert.
+
+## 2026-12-21 : étalonnage du style sur le guide (tranche 3)
+- Contexte : première réécriture (`index.md`, `guide/*`, `config.mjs`) ; les choix non réglés par l'ADR 0049 fixent les tranches suivantes.
+- Décision (arbitrages de l'utilisateur, reportés dans l'ADR 0049) :
+  - « Pourquoi atelier ? » devient « Raison d’être » (H1, barre latérale, bouton d'accueil) ;
+  - la première apparition d'un terme clé de la méthode dans une page compte comme l'endroit où il est défini : gras rendu à « chantier » et « spec » dans `pourquoi.md` ;
+  - une mise en garde est un avertissement présenté comme tel ; une insistance dans le corps d'une phrase n'en est pas une (gras retiré) ;
+  - la règle des titres vaut pour le libellé en tête d'un élément de liste ou de ligne de tableau : jamais interrogatif (« Quels fichiers » devient « Fichiers listés ») ;
+  - le « on » impersonnel reste : ce n'est pas une adresse au lecteur (non écrit dans l'ADR).
+- Décision (choix d'implémentation validés avec le commit) : colonne « Vous » de `vue-ensemble.md` devenue « L'utilisateur », cellules au présent (« Décide », « Signe »), comme la colonne « L'agent » ; titres adverbiaux et titres en « Ce que… » devenus des groupes nominaux ; gras de liste placé en tête de l'élément (« **Développeur seul** qui… ») ; étapes numérotées de `pourquoi.md` sans libellé créé ; « l'humain » seulement par opposition à l'agent ; un « vous » qui désigne le projet ou un outil remplacé par la chose elle-même ; puces conditionnelles au lieu de questions (« Si la spec signée s'avère… ») ; registre oral reformulé (« Quand c'est oui » devient « En TDD ») ; commentaires dans les blocs de code non touchés.
+- Écarté : « Raisons d’être d’atelier » (lourd) et « Ce qu'apporte atelier » (proche d'une question indirecte) ; garder le gras d'insistance comme mise en garde, parce qu'il redeviendrait du gras dans les phrases ; retirer le gras de première apparition, parce que le premier contact avec le vocabulaire se ferait sans repère.
+- Conséquence : les tranches 4 à 9 appliquent ces règles ; les libellés interrogatifs restants se traitent page par page.
