@@ -48,3 +48,8 @@ Une entrée écrite par l'IA sans accord de l'utilisateur, à tout niveau de sup
 - SD16, SD17 : ADR 0055 aligné (règle de nouvelle tentative, identifiant fourni sans registre).
 - SD18 : `push --no-verify` ; concurrence testée par un point d'injection. Écarté : documenter seulement la limite, la réservation échouerait toujours dans un projet à hook de push.
 - Idées retenues : « registre » distinct du registre des compagnons (le site dit « branche `atelier` » et « compteurs ») ; refspec explicite à l'amorçage ; ref de suivi seulement ; lecture du sujet au premier « · » ; chantier d'avant le registre non recréable, limite écrite.
+
+## 2026-12-21 : filet gardé, identifiant provisoire écarté
+- Contexte : un numéro donné sans réservation (hors ligne) doit être rattrapé.
+- Écarté : un identifiant provisoire local (`FEAT-x1`, renommé une fois en ligne), parce que l'identifiant est cité partout (dossier, spec, branche et `branch:`, pointeur, sujets de commit, `decisions.md`, ADR, relations) et que les renommages seraient trop contraignants ; le limiter au brouillon serait trop restrictif hors ligne.
+- Écarté : refuser de numéroter hors ligne, contraire à « ne bloque jamais ».
