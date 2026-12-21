@@ -29,34 +29,34 @@ FEAT-124 traitait ce problème par un protocole « réserver par commit vide, v�
 ## 2. Description
 <!-- Comportement attendu, du point de vue de l'utilisateur. Hors périmètre explicite.
 Questions si manquant : qu'est-ce qui est hors périmètre ? Quelle est la plus petite version utile ? -->
-**Le registre** (registre des numéros, distinct du registre des compagnons de l'ADR 0020 ; le site parle de « branche `atelier` » et de « compteurs »). Une branche longue `atelier` sur le remote de la branche par défaut du dépôt qui porte les chantiers (règle du remote, ADR 0028), quelle que soit la branche courante (SD3) : le compagnon s'il y en a un, jamais le dépôt du code (ADR 0021). Elle ne contient que deux fichiers :
+**Le registre** (registre des numéros, distinct du registre des compagnons de l'ADR 0020 ; le site parle de « branche `atelier` » et de « compteurs »). Une branche longue `atelier` sur le remote de la branche par défaut du dépôt qui porte les chantiers (règle du remote, ADR 0028), quelle que soit la branche courante : le compagnon s'il y en a un, jamais le dépôt du code (ADR 0021). Elle ne contient que deux fichiers :
 - `last-work-item-id` : le dernier numéro de chantier donné, compteur commun à tous les types ;
 - `last-adr-id` : le dernier numéro d'ADR donné.
 
-Chaque fichier contient un entier décimal sans zéro en tête, suivi d'un saut de ligne (`125\n`) (SD1). Elle se récupère en ref de suivi (`refs/remotes/<remote>/atelier`), jamais en branche locale. Chaque réservation ajoute un commit dont le sujet est `reserve <ID> · <titre>` (`reserve FEAT-130 · Titre du chantier`, `reserve ADR 0056 · Titre de l'ADR`, le numéro d'ADR sur quatre chiffres comme ailleurs). Le registre se lit dans l'historique de la branche : qui a pris quel numéro, quand, pour quel titre ; la lecture d'un sujet coupe au premier ` · `. Le titre gravé ne suit pas un changement ultérieur du titre de la spec.
+Chaque fichier contient un entier décimal sans zéro en tête, suivi d'un saut de ligne (`125\n`). Elle se récupère en ref de suivi (`refs/remotes/<remote>/atelier`), jamais en branche locale. Chaque réservation ajoute un commit dont le sujet est `reserve <ID> · <titre>` (`reserve FEAT-130 · Titre du chantier`, `reserve ADR 0056 · Titre de l'ADR`, le numéro d'ADR sur quatre chiffres comme ailleurs). Le registre se lit dans l'historique de la branche : qui a pris quel numéro, quand, pour quel titre ; la lecture d'un sujet coupe au premier ` · `. Le titre gravé ne suit pas un changement ultérieur du titre de la spec.
 
-**Lecture stricte** (ADR 0037, SD1) : une branche `atelier` dont la pointe ne contient pas exactement ces deux fichiers, ou dont un fichier n'a pas ce format, n'est pas un registre. La CLI le dit en nommant la branche et l'élément fautif, ne pousse rien et passe en « non réservé ».
+**Lecture stricte** (ADR 0037) : une branche `atelier` dont la pointe ne contient pas exactement ces deux fichiers, ou dont un fichier n'a pas ce format, n'est pas un registre. La CLI le dit en nommant la branche et l'élément fautif, ne pousse rien et passe en « non réservé ».
 
-**Protection.** La branche se protège chez l'hébergeur contre le force push et la suppression, et rien d'autre : une règle qui exige une PR ou des statuts de CI ferait refuser chaque réservation (SD10). Atelier ne la force ni ne la supprime jamais.
+**Protection.** La branche se protège chez l'hébergeur contre le force push et la suppression, et rien d'autre : une règle qui exige une PR ou des statuts de CI ferait refuser chaque réservation. Atelier ne la force ni ne la supprime jamais.
 
 **Réserver** (`atelier reserve <TYPE> '<titre>'`, nouvelle commande) :
-1. Valider les arguments avant tout accès réseau : type connu, titre non vide et sur une seule ligne. Une erreur d'usage ne consomme aucun numéro (SD4).
+1. Valider les arguments avant tout accès réseau : type connu, titre non vide et sur une seule ligne. Une erreur d'usage ne consomme aucun numéro.
 2. Récupérer la branche `atelier` du remote.
-3. Lire le compteur sur la branche distante. Le numéro candidat est le plus grand entre ce compteur et le **filet** de ce compteur, plus un. Le filet rattrape un numéro donné sans réservation (SB1, SB3) ; il est propre à chaque compteur et ne lit jamais les sujets de commit :
+3. Lire le compteur sur la branche distante. Le numéro candidat est le plus grand entre ce compteur et le **filet** de ce compteur, plus un. Le filet rattrape un numéro donné sans réservation ; il est propre à chaque compteur et ne lit jamais les sujets de commit :
    - chantiers : les numéros que portent les noms de branche du remote (un seul `git ls-remote --heads`), les noms des branches connues et les dossiers de chantier de l'arbre courant de la racine d'atelier (compagnon compris) ;
    - ADR : les fichiers d'ADR de l'arbre courant et des branches connues, jamais un nom de branche.
 4. Construire un commit dont le parent est la pointe distante, qui ne change que ce fichier (porté au numéro candidat) et porte le sujet `reserve <ID> · <titre>`. Le commit se construit sans checkout et sans toucher à l'index, à l'arbre de travail ni à `HEAD`.
-5. Le pousser sur `atelier`, sans force et sans lancer les hooks du dépôt (`--no-verify` : un commit de registre n'a rien à vérifier, et un hook de push qui lance tests ou lint ferait échouer chaque réservation, SD18).
-6. Classer l'issue du push par `--porcelain`, indépendamment de la langue de git (SD5) :
-   - la branche distante a avancé : `[rejected]` (fetch first, non-fast-forward), ou `[remote rejected]` dont la raison est un échec de verrou ou de mise à jour de la ref (SD14) : recommencer en 2, cinq tentatives au plus ;
+5. Le pousser sur `atelier`, sans force et sans lancer les hooks du dépôt (`--no-verify` : un commit de registre n'a rien à vérifier, et un hook de push qui lance tests ou lint ferait échouer chaque réservation).
+6. Classer l'issue du push par `--porcelain`, indépendamment de la langue de git :
+   - la branche distante a avancé : `[rejected]` (fetch first, non-fast-forward), ou `[remote rejected]` dont la raison est un échec de verrou ou de mise à jour de la ref : recommencer en 2, cinq tentatives au plus ;
    - tout autre échec (autre `[remote rejected]`, dont une règle de protection, délai dépassé, identité git absente…) : pas de nouvelle tentative.
-7. Après le dernier refus, ou si la durée totale est dépassée, relire une dernière fois le compteur (récupération bornée) pour que le numéro rendu sans réservation dépasse tout candidat refusé (SD15).
+7. Après le dernier refus, ou si la durée totale est dépassée, relire une dernière fois le compteur (récupération bornée) pour que le numéro rendu sans réservation dépasse tout candidat refusé.
 
-Chaque appel au réseau (`fetch`, `ls-remote`, `push`) se fait sans invite d'identifiants et avec un délai borné, comme le push de `commit-docs` (`remoteEnv`, `PUSH_LIMIT_MS`) ; la réservation entière dure 30 secondes au plus (SD5, SD12).
+Chaque appel au réseau (`fetch`, `ls-remote`, `push`) se fait sans invite d'identifiants et avec un délai borné, comme le push de `commit-docs` (`remoteEnv`, `PUSH_LIMIT_MS`) ; la réservation entière dure 30 secondes au plus.
 
-La réservation fait d'un bout à l'autre ses commandes git, push compris, sans demander. C'est une exception à la raison qu'avance l'ADR 0026 pour écarter les commandes git qui agissent (un accord que la skill recueille) : le push ne porte qu'un commit de registre, jamais du contenu de l'utilisateur, et une boucle de tentatives par allers-retours avec la skill serait plus longue et plus fragile (SD2).
+La réservation fait d'un bout à l'autre ses commandes git, push compris, sans demander. C'est une exception à la raison qu'avance l'ADR 0026 pour écarter les commandes git qui agissent (un accord que la skill recueille) : le push ne porte qu'un commit de registre, jamais du contenu de l'utilisateur, et une boucle de tentatives par allers-retours avec la skill serait plus longue et plus fragile.
 
-**Sortie** (SD4) :
+**Sortie** :
 
 | Cas | Code de sortie | Sortie standard | Sortie d'erreur |
 |---|---|---|---|
@@ -66,7 +66,7 @@ La réservation fait d'un bout à l'autre ses commandes git, push compris, sans 
 
 Avec `--json`, la sortie porte l'identifiant, `reserved` et la raison.
 
-`atelier reserve --check <ID>` (SD13) :
+`atelier reserve --check <ID>` :
 
 | Cas | Code de sortie | Sortie standard | Sortie d'erreur |
 |---|---|---|---|
@@ -77,40 +77,40 @@ Avec `--json`, la sortie porte l'identifiant, `reserved` et la raison.
 
 Avec `--json`, la sortie porte `accepted`, `verified` et `reason`.
 
-**Amorçage.** Quand la branche `atelier` n'existe pas sur le remote (premier usage, ou branche recréée), la première réservation commence par récupérer toutes les branches du remote, par un refspec explicite (`+refs/heads/*:refs/remotes/<remote>/*`), qu'un clone partiel ne suit pas sinon (SB2). Elle crée ensuite la branche par un commit sans parent qui pose chaque compteur au plus grand numéro trouvé par :
+**Amorçage.** Quand la branche `atelier` n'existe pas sur le remote (premier usage, ou branche recréée), la première réservation commence par récupérer toutes les branches du remote, par un refspec explicite (`+refs/heads/*:refs/remotes/<remote>/*`), qu'un clone partiel ne suit pas sinon. Elle crée ensuite la branche par un commit sans parent qui pose chaque compteur au plus grand numéro trouvé par :
 - pour les chantiers, les sources de `next-id`, les dossiers de chantier étant lus dans toutes les branches, et pas seulement dans l'arbre courant ;
 - pour les ADR, les sources de la numérotation des ADR.
 
-Puis elle réserve comme ci-dessus. Sa sortie annonce la création de la branche `atelier` sur le remote (SD2). Lors de deux amorçages simultanés, le second push est refusé et le second clone recommence sur la branche créée.
+Puis elle réserve comme ci-dessus. Sa sortie annonce la création de la branche `atelier` sur le remote. Lors de deux amorçages simultanés, le second push est refusé et le second clone recommence sur la branche créée.
 
 **Une fois amorcé, le registre est la source** des numéros, avec le seul filet de chaque compteur. Les sources complètes (dont le journal des commits) ne servent plus qu'à l'amorçage.
 
 **Chantier** (`/atelier:new`) :
 - avant la réservation : le type, le titre (lu dans la source, une page Notion par exemple, si elle le donne), le parent EPIC, et le choix entre rester sur la branche courante ou en créer une ;
 - puis `atelier reserve` donne l'identifiant ;
-- après : le nom de la branche (qui porte l'identifiant), le dossier, la spec, `atelier use` et le cadrage, comme aujourd'hui (SD9).
+- après : le nom de la branche (qui porte l'identifiant), le dossier, la spec, `atelier use` et le cadrage, comme aujourd'hui.
 
 Une réservation manquée (code 3) est signalée et ne bloque pas. Le push du brouillon à la fin du cadrage ne réserve plus rien. Il reste, pour sauvegarder le brouillon (un conteneur cloud perd ce qui n'est pas poussé) et pour en faire une PR avant la réalisation. Hors compagnon, c'est aussi lui qui rend visible au filet des autres clones un numéro donné sans réservation, quand le nom de sa branche porte l'identifiant. `atelier conventions reserves-id`, qui disait si ce push réservait l'identifiant, est retiré.
 
-**Identifiant fourni par l'utilisateur** : il sert à reprendre un identifiant déjà réservé dont le chantier n'a pas été créé, après une session interrompue entre la réservation et le dossier, ou pour recréer un chantier perdu. `atelier reserve --check <ID>` le contrôle (SD6) :
+**Identifiant fourni par l'utilisateur** : il sert à reprendre un identifiant déjà réservé dont le chantier n'a pas été créé, après une session interrompue entre la réservation et le dossier, ou pour recréer un chantier perdu. `atelier reserve --check <ID>` le contrôle :
 - **accepté** si un commit `reserve <ID> · …` existe sur la branche `atelier` distante et qu'aucun dossier de chantier ne porte cet identifiant, dans aucune branche ;
 - **refusé** sinon, avec la raison (jamais réservé, ou dossier existant sur telle branche) et la consigne de réserver ; un chantier d'avant le registre, perdu, ne peut donc plus être recréé sous son identifiant ;
 - **accepté avec l'avertissement « non vérifié »**, sans registre lisible (pas de remote, échec de la récupération, branche absente ou qui n'est pas un registre), pour ne pas bloquer, comme aujourd'hui.
 
 Le compteur ne bouge jamais par un identifiant fourni. Les numéros posés par l'amorçage n'ont pas de commit `reserve` : ils ont tous déjà un dossier ou une branche, rien n'est à reprendre.
 
-**ADR** : `atelier adr new <slug> '<titre>'` valide ses arguments et le chantier actif, puis réserve le numéro dans le registre (`reserve ADR NNNN · <titre>`), puis crée le fichier sous ce numéro. Sans réservation, le fichier est créé quand même sous le numéro suivant de ce que la commande voit, avec le code 3 et la raison. Le commit seul et le push de l'ADR vide, qui réservaient le numéro (ADR 0047), ne sont plus nécessaires : le contenu de l'ADR part avec le commit de l'étape. Restent les règles de l'ADR 0047 (SD8) :
+**ADR** : `atelier adr new <slug> '<titre>'` valide ses arguments et le chantier actif, puis réserve le numéro dans le registre (`reserve ADR NNNN · <titre>`), puis crée le fichier sous ce numéro. Sans réservation, le fichier est créé quand même sous le numéro suivant de ce que la commande voit, avec le code 3 et la raison. Le commit seul et le push de l'ADR vide, qui réservaient le numéro (ADR 0047), ne sont plus nécessaires : le contenu de l'ADR part avec le commit de l'étape. Restent les règles de l'ADR 0047 :
 - le remote est récupéré une fois au début de l'acceptation d'un ADR, avant le premier contrôle de son numéro ;
 - un numéro n'est jamais réutilisé ni un trou comblé ;
 - un ADR réservé dont on ne veut plus se rejette, il ne se supprime jamais (ADR 0014).
 
 **Sans réservation possible** (pas de remote, remote non choisi, registre illisible, récupération ou push en échec, cinq refus) : la commande ne bloque jamais l'ouverture d'un chantier ni la création d'un ADR. Elle rend le numéro suivant de ce qu'elle voit (le registre récupéré s'il est lisible, sinon les sources actuelles, et le filet de ce compteur, le `ls-remote` s'il est joignable), dit qu'il n'est pas réservé et pourquoi, et sort avec le code 3.
 
-**`atelier next-id <TYPE>`** reste une lecture sans effet et sans réseau (SD12) : le prochain identifiant selon la ref de suivi `atelier` et le filet local (sans `ls-remote`), ou selon les sources actuelles sans ref de suivi.
+**`atelier next-id <TYPE>`** reste une lecture sans effet et sans réseau : le prochain identifiant selon la ref de suivi `atelier` et le filet local (sans `ls-remote`), ou selon les sources actuelles sans ref de suivi.
 
 Limites acceptées :
 - deux sessions qui reprennent en même temps le même identifiant réservé passent toutes deux le contrôle de l'identifiant fourni ;
-- une CI déclenchée par tout push tourne aussi sur la branche `atelier` à chaque réservation : le site dit de l'en exclure (SD10) ;
+- une CI déclenchée par tout push tourne aussi sur la branche `atelier` à chaque réservation : le site dit de l'en exclure ;
 - un numéro d'ADR donné sans réservation sur un autre clone n'est vu qu'une fois sa branche récupérée ; un numéro de chantier donné sans réservation sur un autre clone, seulement quand sa branche, poussée, porte l'identifiant dans son nom ;
 - deux sessions dans deux worktrees du même dépôt peuvent se disputer le verrou de la ref de suivi au fetch : l'une sort en code 3.
 
@@ -142,13 +142,13 @@ Hors périmètre :
 - Skills :
   - `new` (§3 et §7) ;
   - `plan` (§5 étape 4, recette de création d'un ADR, dont l'étape de récupération du remote reste pour l'acceptation) ;
-  - `adr` (récupération au début de l'acceptation, SD8) ;
+  - `adr` (récupération au début de l'acceptation) ;
   - `init` (`next-id`) ;
   - celles qui renvoient à la recette, et `templates/decisions.md`.
 - Site :
   - `reference/commandes.md`, `reference/limites.md`, `reference/nomenclature.md`, `reference/configuration.md` (lien vers l'identifiant non réservé) ;
   - `projet/compagnon.md`, `projet/pret-pour-ia.md` ;
-  - `cycle/intention.md`, `cycle/conception.md`, `fondations/chantier.md` (SD10) ;
+  - `cycle/intention.md`, `cycle/conception.md`, `fondations/chantier.md` ;
   - la protection de la branche `atelier` et l'exclusion de la CI.
 - Le suivi TEC-37/F3 (`AC-27` pris pour un identifiant par `highestChantierNumber`) touche les sources de l'amorçage. Il reste hors périmètre.
 
@@ -190,7 +190,7 @@ Questions si manquant : chaque critère peut-il devenir un test, ou se vérifier
   - une réservation manquée (code 3) est signalée sans bloquer ;
   - le push du brouillon est gardé comme sauvegarde, sans parler de réservation.
 - [ ] AC-13 : Étant donné le chantier livré, quand on relit la recette de création d'un ADR (`skills/plan/SKILL.md` §5 étape 4, `ADR_CREATION_RECIPE`, `templates/decisions.md`), `skills/adr/SKILL.md` et les skills qui renvoient à la recette, alors le numéro vient de `atelier adr new`, sans commit seul ni push de l'ADR vide pour réserver, et l'acceptation récupère toujours le remote avant le premier contrôle du numéro (vérifié par revue).
-- [ ] AC-14 : Étant donné le chantier livré, quand on relit le site (pages de la section 3), alors il décrit le registre (branche `atelier`, deux fichiers et leur format, sujet des commits, amorçage, filet des noms de branche), sa place dans le compagnon, la protection à poser chez l'hébergeur (force push et suppression seulement) et l'exclusion de la CI, et ne parle plus de réservation par le push du brouillon (vérifié par revue).
+- [ ] AC-14 : Étant donné le chantier livré, quand on relit le site (pages de la section 3), alors il décrit le registre (branche `atelier`, deux fichiers et leur format, sujet des commits, amorçage, filet propre à chaque compteur), sa place dans le compagnon, la protection à poser chez l'hébergeur (force push et suppression seulement) et l'exclusion de la CI, et ne parle plus de réservation par le push du brouillon (vérifié par revue).
 - [ ] AC-15 : Étant donné une branche `atelier` distante qui n'est pas un registre (fichier manquant ou en trop, valeur non numérique ou avec un zéro en tête), quand `atelier reserve` s'exécute, alors elle ne pousse rien, nomme la branche et l'élément fautif, et rend un numéro non réservé avec le code 3.
 - [ ] AC-16 : Étant donné une branche `atelier` distante dont `last-work-item-id` vaut 130 et une branche poussée `feat/FEAT-133-x` (numéro donné sans réservation), quand `atelier reserve FEAT 'Titre'` s'exécute, alors elle réserve FEAT-134 et pose le compteur à 134.
 - [ ] AC-17 : Étant donné un type inconnu, un titre vide ou un titre sur plusieurs lignes, quand `atelier reserve` ou `atelier adr new` s'exécute, alors elle sort en erreur d'usage (code 1) sans aucun accès au remote ni commit.
@@ -210,7 +210,7 @@ Questions si manquant : qui peut lire / écrire quoi, et où l'autorisation est-
 
 ## 7. Données de test
 <!-- Jeux de données, comptes, cas à reproduire. Optionnel. -->
-Deux clones d'un même dépôt nu, comme dans les tests de FIX-113, et un compagnon de test pour l'AC-8. La concurrence (AC-3, AC-4) se provoque par un point d'injection de la CLI entre la lecture du compteur et le push, dans le test lancé dans le processus (ADR 0033), qui fait réserver B (AC-3) ou fait avancer le dépôt nu à chaque tentative (AC-4) ; un hook `pre-push` ne s'exécute plus (`--no-verify`, SD18), et un hook `pre-receive` du dépôt nu produirait un rejet par l'hébergeur, l'autre chemin (SD11). Le clone partiel de l'AC-1 se fait avec un refspec limité à la branche par défaut.
+Deux clones d'un même dépôt nu, comme dans les tests de FIX-113, et un compagnon de test pour l'AC-8. La concurrence (AC-3, AC-4) se provoque par un point d'injection de la CLI entre la lecture du compteur et le push, dans le test lancé dans le processus (ADR 0033), qui fait réserver B (AC-3) ou fait avancer le dépôt nu à chaque tentative (AC-4) ; un hook `pre-push` ne s'exécute plus (`--no-verify`), et un hook `pre-receive` du dépôt nu produirait un rejet par l'hébergeur, l'autre chemin. Le clone partiel de l'AC-1 se fait avec un refspec limité à la branche par défaut.
 
 ## Amendements
 <!-- Après signature : une entrée datée par modification de la spec (date, quoi, pourquoi). -->
