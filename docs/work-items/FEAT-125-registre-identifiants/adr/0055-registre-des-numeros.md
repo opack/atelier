@@ -20,14 +20,15 @@ Il faut une source où réserver un numéro soit atomique. Un push git sans forc
 <!-- Une décision, un compromis : un « et » qui joint deux décisions qu'on pourrait défaire séparément en fait deux ADR.
 Formule la règle voulue en « doit / ne doit jamais ». Ce que le code n'applique pas encore n'en est pas retiré et n'est
 pas écrit ici. -->
-- Les numéros de chantier (compteur commun à tous les types) et les numéros d'ADR doivent être réservés dans un registre : une branche longue `atelier`, sur le remote du dépôt qui porte les chantiers (le compagnon s'il y en a un, jamais le dépôt du code), qui ne contient qu'un fichier par compteur.
+- Les numéros de chantier (compteur commun à tous les types) et les numéros d'ADR doivent être réservés dans un registre : une branche longue `atelier`, sur le remote de la branche par défaut du dépôt qui porte les chantiers (le compagnon s'il y en a un, jamais le dépôt du code), quelle que soit la branche courante, qui ne contient qu'un fichier par compteur. Une branche `atelier` qui n'a pas exactement cette forme ne doit être ni lue comme un registre ni poussée.
 - Réserver doit se faire par un commit qui part de la pointe distante de la branche, ne change que le compteur concerné, porte dans son sujet le numéro réservé et le titre, et se pousse sans force ; un push refusé doit faire recommencer depuis une nouvelle lecture, dans un nombre de tentatives borné.
-- La réservation doit être faite d'un bout à l'autre par une commande de la CLI (récupération, commit construit sans checkout, push, nouvelles tentatives), qui rend le numéro réservé.
-- Une fois la branche créée, elle doit être la seule source des numéros ; sa création doit poser chaque compteur au plus grand numéro trouvé par les sources antérieures (dossiers, sujets de commit et noms de branche pour les chantiers ; fichiers d'ADR pour les ADR).
+- La réservation doit être faite d'un bout à l'autre par une commande de la CLI (récupération, commit construit sans checkout, push, nouvelles tentatives), sans demander, qui rend le numéro réservé ; seul un push refusé parce que la branche a avancé doit faire recommencer.
+- Une fois la branche créée, elle doit être la source des numéros, avec pour seul filet les numéros que portent les noms de branche du remote, qui rattrapent un numéro donné sans réservation ; sa création doit poser chaque compteur au plus grand numéro trouvé par les sources antérieures, lues dans toutes les branches du remote (dossiers, sujets de commit et noms de branche pour les chantiers ; fichiers d'ADR pour les ADR).
 - Atelier ne doit jamais forcer ni supprimer cette branche.
 - Un identifiant de chantier fourni par l'utilisateur ne doit être accepté que si le registre l'a déjà réservé et qu'aucun chantier ne le porte ; il ne doit jamais faire avancer le compteur.
 - L'absence de remote ou l'échec de la réservation ne doivent jamais bloquer l'ouverture d'un chantier ni la création d'un ADR ; ils doivent être signalés : le numéro n'est alors pas réservé.
-- Un numéro ne doit jamais être réutilisé : un ADR réservé dont on ne veut plus se rejette, il ne se supprime jamais. Un ADR doit se citer par son numéro, jamais par son chemin.
+- Le remote doit être récupéré une fois au début de l'acceptation d'un ADR, avant le premier contrôle de son numéro.
+- Un numéro ne doit jamais être réutilisé, ni un trou comblé : un ADR réservé dont on ne veut plus se rejette, il ne se supprime jamais. Un ADR doit se citer par son numéro, jamais par son chemin.
 
 ## Alternatives rejetées
 <!-- Au moins deux options écartées, dont le statu quo, chacune avec sa raison.
@@ -36,7 +37,7 @@ Option : raison. -->
 - Réserver par un commit vide sur la branche du chantier, vérifier, puis lâcher le numéro s'il est porté ailleurs (ADR 0053 et 0054, protocole de FEAT-124, abandonné) : il dépend de la vie des branches de chantier (suppression des branches de réservation, commits vides qui restent sur une branche gardée, doubles abandons) et laisse des commits vides dans l'historique.
 - Une ref git dédiée par numéro, hors `refs/heads/` : une session cloud ne peut pas la pousser.
 - Un fichier registre dans la branche par défaut : chaque chantier le modifierait, source de conflits de fusion, et une session cloud ne pousse pas sur la branche par défaut.
-- Laisser la skill enchaîner récupération, commit et push avec des valeurs de la CLI : chaque tentative ferait un aller-retour entre la skill et la CLI ; la boucle serait plus longue et plus fragile. L'ADR 0026 ne l'interdit pas à la CLI, qui commite et pousse déjà en compagnon (`commit-docs`).
+- Laisser la skill enchaîner récupération, commit et push avec des valeurs de la CLI, comme le veut la raison de l'ADR 0026 (les commandes git qui agissent suivent un accord que la skill recueille) : la réservation y fait exception, parce que son push ne porte qu'un commit de registre, jamais du contenu de l'utilisateur, et qu'une boucle de tentatives par allers-retours entre la skill et la CLI serait plus longue et plus fragile.
 - Les numéros d'un outil de tickets : un petit chantier de suite ou une tâche technique n'y est pas toujours.
 
 ## Conséquences
@@ -44,8 +45,8 @@ Option : raison. -->
 Aucun contenu de chantier : ni écart du code, ni plan d'action, ni correction ; ces suites vont dans le bilan du chantier. -->
 - Deux réservations réussies ne donnent jamais le même numéro, et la réservation précède tout document qui cite le numéro.
 - Le registre se lit dans l'historique de la branche : qui a pris quel numéro, quand, pour quel titre.
-- Coût : un commit et un push sur la branche `atelier` par numéro, une branche de plus sur le remote, et une commande de numérotation qui dépend du réseau.
-- Coût : la protection de la branche contre la réécriture et la suppression relève de l'hébergeur ; sans elle, quiconque peut pousser sur le remote peut la réécrire.
+- Coût : un commit, un push et une lecture des noms de branche du remote par numéro, une branche de plus sur le remote, et une commande de numérotation qui dépend du réseau ; une CI déclenchée par tout push doit exclure la branche.
+- Coût : la protection de la branche contre la réécriture et la suppression relève de l'hébergeur, et elle ne doit rien exiger d'autre (ni PR ni statut de CI) ; sans elle, quiconque peut pousser sur le remote peut la réécrire.
 - Coût : un numéro réservé puis abandonné reste un trou.
-- Coût : sans remote, sans remote choisi, ou quand la récupération ou le push échoue, rien n'est réservé : la collision redevient possible et se découvre à l'acceptation ou à la fusion.
+- Coût : sans remote, sans remote choisi, ou quand la récupération ou le push échoue, rien n'est réservé : la collision redevient possible tant que la branche qui porte le numéro n'est pas poussée, et se découvre sinon à l'acceptation ou à la fusion.
 - Coût : une branche `atelier` supprimée puis recréée repart du plus grand numéro visible ; les numéros réservés et jamais utilisés depuis peuvent être redonnés.

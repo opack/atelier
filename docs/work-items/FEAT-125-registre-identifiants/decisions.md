@@ -22,3 +22,19 @@ Une entrée écrite par l'IA sans accord de l'utilisateur, à tout niveau de sup
 
 ## 2026-12-17 : TDD oui
 - Contexte : lecture du registre, amorçage, nouvelle tentative après un push refusé : des paires entrée / sortie testables sur deux clones d'un dépôt nu.
+
+## 2026-12-21 : relecture de la spec, tous les points corrigés
+- Preuve (SD7) : le 2026-12-17, cette session cloud, imposée sur `claude/nice-lovelace-3nucqg`, a poussé `refs/heads/feat/FEAT-125-registre-identifiants` (`git push -u origin feat/FEAT-125-registre-identifiants`, branche vue par `git ls-remote --heads origin`).
+- SB1 : filet des noms de branche du remote (`ls-remote --heads`) au calcul du numéro candidat ; un numéro donné sans réservation est rattrapé dès que sa branche est poussée. Écarté : une réservation de rattrapage au push du brouillon, plus lourde, avec renumérotation si le numéro est déjà pris.
+- SB2 : l'amorçage récupère toutes les branches et lit les dossiers de chantier de toutes les branches.
+- SD1 : format `<entier>\n`, lecture stricte ; une branche `atelier` qui n'est pas un registre n'est jamais poussée (AC-15).
+- SD2 : `reserve` pousse sans demander ; exception à la raison de l'ADR 0026, écrite dans l'ADR 0055 ; le premier amorçage annonce la création de la branche.
+- SD3 : remote de la branche par défaut, indépendant de la branche courante.
+- SD4 : codes 0, 3 et 1 ; arguments validés avant tout accès réseau (AC-17) ; `adr new` crée l'ADR même sans réservation.
+- SD5 : push sans invite, délai borné, classement par `--porcelain` (AC-18), durée totale bornée.
+- SD6 : `atelier reserve --check <ID>`, dossiers de toutes les branches ; sans registre lisible, accepté avec l'avertissement « non vérifié ».
+- SD8 : récupération au début de l'acceptation d'un ADR et « ni un trou comblé » gardés dans l'ADR 0055.
+- SD9 : nom de la branche après la réservation.
+- SD10 : pages du site complétées ; protection limitée au force push et à la suppression ; exclusion de la CI.
+- SD11 : concurrence provoquée par un hook `pre-push` dans le clone A.
+- Portée : projet, ADR 0055
