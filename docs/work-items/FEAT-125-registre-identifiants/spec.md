@@ -10,7 +10,7 @@ created_at: 2026-12-17
 signed_by:
 signed_at:
 rel_replaces: FEAT-124
-spec_reviewed_at: 2026-12-18
+spec_reviewed_at: 2026-12-21
 ---
 
 # FEAT-125 Réserver identifiants et numéros d'ADR par une branche registre
