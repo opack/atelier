@@ -37,6 +37,10 @@ Ce qui affaiblit une garantie ou change le contrat revient à vous ; ce qui la r
 Les colonnes `full` et `light` s’appliquent aujourd’hui, à toutes les lignes. La colonne `minimal` décrit le cadre que le lot suivant met en œuvre : en attendant, `minimal` suit la colonne `light`. Le « dossier de décisions » qu’elle cite n’existe pas encore. La signature, l’amendement, l’acceptation d’un ADR et la clôture restent votre « oui » explicite à tous les niveaux.
 :::
 
+## La supervision et l’autopilot
+
+L’[autopilot](../agent/autopilot) est un axe **indépendant** de la supervision : il lance les commandes d’étape à votre place, jamais il ne répond à la vôtre. Avec lui, `full` vous laisse répondre à tout sans taper de commande d’étape ; `light`, seulement aux décisions ; `minimal`, une fois livrée sa délégation propre, vous place en product owner (la spec et la revue du chantier). Sans lui, vous tapez les mêmes commandes et vous répondez aux mêmes questions. La matrice des six cas est dans [L’autopilot](../agent/autopilot#independant-de-la-supervision).
+
 ## Comment l’IA valide en `light`
 
 En `light`, l’IA valide seule une **revue de tranche** et le **commit d’une tranche** quand aucun point ne vous attend. Ce n’est jamais elle qui en juge à la lecture de `review.md` : pour la revue, c’est la CLI, par `atelier review-ids --json` ([Commandes](../reference/commandes)), qui dit qui valide la revue de la portée en cours (`validation` : `ai`, `user` ou vide) et pourquoi (`validationReason`), et liste ce qui vous attend (`waiting`).

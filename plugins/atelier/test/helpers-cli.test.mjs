@@ -32,7 +32,7 @@ function assertSameRun({ inProcess, binary }) {
 function repositoryWithWorkItem(editSpec = (text) => text) {
   const directory = makeRepository('main')
   git(directory, 'switch', '-q', '-c', 'dev')
-  const specPath = writeWorkItem(directory, { id: 'FEAT-1', relations: { branch: 'autre' } })
+  const specPath = writeWorkItem(directory, { id: 'FEAT-1', relations: { branch: '' } })
   writeFileSync(specPath, editSpec(readFileSync(specPath, 'utf8')))
   git(directory, 'add', '-A')
   commit(directory, 'docs(work-items): FEAT-1')
@@ -99,7 +99,7 @@ describe('harness: in the process like the binary', () => {
 
   it('une sortie rattrapée par un catch qui sort à nouveau garde le premier message et le premier code [TEC-83 AC-1]', () => {
     // lib/cli/pointer-use.mjs: the `fail` of a header problem is inside a try whose catch fails again.
-    const makeDirectory = () => repositoryWithWorkItem((text) => text.replace('branch: autre\n', 'branch: autre\nbranch: encore\n'))
+    const makeDirectory = () => repositoryWithWorkItem((text) => text.replace('branch: \n', 'branch: \nbranch: \n'))
     const runs = bothWays(makeDirectory, ['use', 'FEAT-1'])
     assertSameRun(runs)
     assert.equal(runs.binary.status, 1)

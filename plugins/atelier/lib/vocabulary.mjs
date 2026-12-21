@@ -100,6 +100,7 @@ export const VOCABULARY = deepFreeze({
     tdd: 'TDD',
     yes: 'oui',
     no: 'non',
+    noCode: 'sans livrable de code',
   },
   review: {
     // First word of the title of a review section in review.md (`## Revue N : <scope> : <date>`).
@@ -166,6 +167,8 @@ export const VOCABULARY = deepFreeze({
     scope: { label: 'Portée', project: 'projet' },
     trace: { accepted: 'acceptée par', rejected: 'rejetée par' },
   },
+  // Entry of decisions.md written by `atelier move`: heading words and keywords of its lines.
+  decisionEntry: { title: 'branche officielle de', reason: 'Raison', consequence: 'Conséquence' },
   // Shown names of the supervision levels, and of a level that cannot be resolved.
   supervision: {
     full: 'supervision complète',

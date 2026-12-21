@@ -4,7 +4,7 @@
 import { existsSync, readFileSync, writeFileSync } from 'node:fs'
 import { join } from 'node:path'
 import { isatty } from 'node:tty'
-import { atelierRootOf, FIXED_NAMES, toProjectRelativePath } from '../common.mjs'
+import { atelierRootOf, FIXED_NAMES, projectDocumentPath, toProjectRelativePath } from '../common.mjs'
 import { citersOf, closeFollowUp, closeRefusal, followUpJson, followUpLines, openFollowUps, parseFollowUps } from '../follow-ups.mjs'
 import { followUpCiters, followUpReference, statusHere } from '../relations.mjs'
 import { VOCABULARY } from '../vocabulary.mjs'
@@ -108,8 +108,9 @@ export function commandCloseFollowUp(argumentList) {
     refuse(`${name} : le chantier ${originId} n’est pas done dans l’arbre courant (statut ${statusHere(origin) ?? 'absent'}) : sa suite ne peut pas être fermée ici.`)
   }
   const reportPath = join(origin.herePath, FIXED_NAMES.report)
-  // Shown relative to the project when inside it, else (companion) as the full path, which `atelier commit-docs` takes.
-  const relativePath = toProjectRelativePath(projectRoot, reportPath) ?? reportPath.replaceAll('\\', '/')
+  // Shown relative to the project when it holds the report, as the full path in companion mode (even for a
+  // companion inside the project's tree), which `atelier commit-docs` takes.
+  const relativePath = projectDocumentPath(projectRoot, config, reportPath) ?? reportPath.replaceAll('\\', '/')
   if (!existsSync(reportPath)) {
     refuse(`${name} : bilan ${relativePath} absent.`)
   }

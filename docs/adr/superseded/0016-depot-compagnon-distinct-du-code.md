@@ -2,6 +2,7 @@
 
 - Date : 2026-12-07
 - Chantiers d'origine : FEAT-52
+- Remplacée par : 0039
 
 ## Contexte
 Jusqu'à FEAT-52, atelier n'avait qu'une racine : le dépôt où Claude est lancé. Configuration, chantiers, ADR, état local et section Process y étaient lus et écrits, et sans `.claude/atelier.json` tous les hooks se taisaient. Sur un dépôt où l'on ne peut pas ajouter de fichiers (mission chez un client), on travaillait sans le cadre ou on polluait le dépôt du client. EPIC-14 a posé le cadre d'un dépôt compagnon ; FEAT-52 le réalise. La façon de retrouver le compagnon relève de l'ADR 0020.
