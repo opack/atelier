@@ -177,4 +177,5 @@ Une entrée écrite par l'IA sans accord de l'utilisateur, à tout niveau de sup
 ## 2026-12-22 : corrections RD6 et RD7
 - Les réservations du registre sont lues une fois par tentative dès qu'un numéro est en attente, jamais sinon. Écarté : ne les lire que si un numéro n'est pas libre au compteur lu (le classement d'un numéro dépassé en cours de passage dépendrait de cette condition).
 - Une réservation écrite dans le même passage n'a ni auteur ni date dans le plan pur ; quand une collision la désigne, le CLI les lit sur le commit construit (`git show -s`). Écarté : un second `git log`. OD7 (surapprentissage) : test de bout en bout ajouté, renforcé à la relecture (identité distincte de la pointe lue, date du commit poussé, ligne de collision du texte).
+- Écart au plan : `registry-catch-up-plan.test.mjs` (tests purs de RD6) et `registry-usage.test.mjs` (RD7) s'ajoutent aux tests nouveaux ; plan mis à jour (RD8, revue 2 de la tranche 3).
 - `numberRegistryReservation` supprimée ; `isNumberRegistryIdFree` et `numberRegistryCountersWith` ne sont plus exportées. `--check` s'ajoutera à `CATCH_UP_OPTIONS` (`registry-command.mjs`) avec la tranche 4.
