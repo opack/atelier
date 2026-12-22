@@ -381,3 +381,28 @@ Informations : remarques du relecteur sans rien à trancher, sans identifiant ; 
   - « ADR 0049 acceptée par Claude » est le nom git de la session cloud ; l'entrée précise que l'accord vient de l'utilisateur.
   - Numéro 0049 absent d'`origin/main` et des autres branches connues ; à revérifier avant la fusion.
 - Bilan de la revue : aucun bloquant ni décision ; deux points corrigés, sans seconde revue sur choix de l'utilisateur (la revue du chantier relit ces lignes).
+
+## Revue 1 : chantier : 2026-12-22
+- Commit revu : 36c2716
+- Base : de4706f (base de fusion avec `origin/main`)
+
+### Bloquant
+| Point | Fichier | Traitement |
+|---|---|---|
+| Aucun | | |
+
+### À discuter
+| Point | Fichier | Traitement |
+|---|---|---|
+| RD41. Une phrase en équation reste sur le site (« 1 worktree = 1 branche… ») | `site/agent/sessions.md:29` | corrigé (ddf58b0) |
+| RD42. Propriété `path` inutilisée dans le garde-fou | `plugins/atelier/test/docs-style.test.mjs:53` | corrigé (ddf58b0) : aucune assertion modifiée |
+
+- Informations :
+  - RD40 disait à tort « dernière phrase en équation du site » : il restait celle de RD41.
+  - `commandes.md:63` (`atelier epic-lot --add`) garde « « Chantier » = l'enfant… » : correspondance entre colonnes et valeurs, pas une phrase ; laissée.
+  - `limites.md:145` garde « (branche courante = branche par défaut, …) » : condition entre parenthèses, conforme.
+  - « L'humain » (`commande-reduite.md:26`) et « l'utilisateur » (`configuration.md:18`) pour la même règle : admis par l'ADR 0049, la phrase oppose la personne à l'agent.
+  - RD38, RD39 et RD40, non relus jusque-là, jugés justes.
+  - Le site n'a plus de section « Mise à jour vers X.Y » en exemple ; la prochaine rupture recrée la sienne (ADR 0037).
+  - Avant la fusion : `npm run version:patch`, et numéro 0049 à revérifier sur `origin/main`.
+- Bilan de la revue : aucun bloquant ni décision ; deux points corrigés, non relus par un indépendant.
