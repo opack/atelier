@@ -107,3 +107,7 @@ Une entrée écrite par l'IA sans accord de l'utilisateur, à tout niveau de sup
 ## 2026-12-22 : relecture des tests de la tranche 1
 - Choix de l'utilisateur, option A sur les trois décisions de test-reviewer : AC-3 prouve la nouvelle tentative (deux appels du point d'injection, deux `git push` tracés, chacun avec `--no-verify` et sans force) ; AC-15 exige une vraie désignation de la branche et un message différent par fichier fautif ; AC-16 couvre le titre absent et le titre fait seulement d'espaces.
 - Lecture de « titre non vide » retenue : un titre fait seulement d'espaces est vide (erreur d'usage), pour ne jamais graver un sujet `reserve <ID> ·` sans titre au registre. Écartés : options B (preuves partielles) et C (rien).
+
+## 2026-12-22 : numéro de repli des variantes de branche invalide, reporté en tranche 2
+- Relecture du regel de la tranche 1 : les variantes « fichier en trop », « valeur non numérique » et « zéro en tête » de l'AC-15 ne vérifient que la forme `FEAT-<n>` du numéro rendu ; une validation partielle du format qui lirait un `last-work-item-id` bien formé passerait.
+- Choix de l'utilisateur : couvrir le numéro de repli de chaque variante en tranche 2, qui refait ce numéro avec les numéros en attente. Écartés : assertion « jamais FEAT-131 » ou test FEAT-6 étendu dès la tranche 1 (test figé touché, valeur attendue appelée à changer en tranche 2).

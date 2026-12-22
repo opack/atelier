@@ -14,7 +14,7 @@ spec_reviewed_at: 2026-12-22
 adrs_reviewed: 0055
 slice_tdd: yes
 tests_reviewed_at: 2026-12-22
-tests_commit: 
+tests_commit: cbf4741
 slice: 1
 overfit_checked_at: 
 ---
@@ -234,3 +234,4 @@ Deux clones d'un même dépôt nu, comme dans les tests de FIX-113, et un compag
 <!-- Après signature : une entrée datée par modification de la spec (date, quoi, pourquoi). -->
 - 2026-12-22 : cinq précisions relevées par le planner à la conception (réponses par défaut retenues avec l'utilisateur) : sortie sans aucun remote (AC-10 complété) ; valeur de la racine d'amorçage hors numéros en attente, et limite associée (AC-23) ; portée de « porté par un dossier » et du prochain numéro visible pour `--check` ; `--sync` qui amorce une branche absente quand des numéros attendent (AC-1 complété) ; désignation d'un ADR pour `--drop` et sortie de `--drop` (AC-26 complété).
 - 2026-12-22 : tests rouverts (gel quitté : 603a01e) (Claude) : OD1 (overfit-checker, tranche 1) : test ajouté pour AC-15, numéro de repli tiré des sources et non du compteur d'une branche qui n'est pas un registre
+- 2026-12-22 : tests regelés : cbf4741
