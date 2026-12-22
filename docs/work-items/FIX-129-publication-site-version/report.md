@@ -47,6 +47,6 @@ Une revue (chantier à tranche unique), au commit 9d5e8e7 : aucun point. Revue e
 |---|---|
 | Aucun | |
 
-- Verdict :
-- Validé par :
-- Date :
+- Verdict : accepté
+- Validé par : Opack
+- Date : 2026-12-22

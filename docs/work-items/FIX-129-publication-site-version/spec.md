@@ -2,7 +2,7 @@
 id: FIX-129
 type: FIX
 title: Publication du site bloquée par le contrôle de version
-status: signed
+status: done
 tdd: no
 supervision: light
 branch: claude/laughing-fermat-tlys08
@@ -14,6 +14,7 @@ rel_origin: TEC-71
 spec_reviewed_at: 2026-12-22
 reviewed_commit: 8dfb4a36cde968e5b4af2ff0a041cbd81183ef08
 slice: 1
+done_at: 2026-12-22
 ---
 
 # FIX-129 Publication du site bloquée par le contrôle de version
