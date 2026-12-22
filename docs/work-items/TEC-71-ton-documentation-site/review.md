@@ -245,3 +245,22 @@ Informations : remarques du relecteur sans rien à trancher, sans identifiant ; 
   - Léger ton oral antérieur au chantier (« grossit vraiment », « se relit vraiment », « une base qui bougeait ») ; aucune règle de l'ADR 0049 enfreinte.
   - `revue.md:122` et `:135` : sans leurs étiquettes, ces règles se repèrent un peu moins vite ; choix consigné.
 - Bilan de la revue : aucun bloquant ni décision ; quatre points corrigés, relance sur les corrections.
+
+## Revue 2 : tranche 6 : 2026-12-22
+- Commit revu : 06f94b5
+- Base : b7e3d4e (slice_base)
+- Corrections depuis la revue 1 : f7a653a, c4f407b
+
+### Bloquant
+| Point | Fichier | Traitement |
+|---|---|---|
+| Aucun | | |
+
+### À discuter
+| Point | Fichier | Traitement |
+|---|---|---|
+| Aucun | | |
+
+- Informations :
+  - RD24, RD25, RD26 et RD27 jugés réglés, sans régression.
+- Bilan de la revue : aucun point.
