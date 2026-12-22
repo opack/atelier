@@ -17,3 +17,14 @@ Une entrée écrite par l'IA sans accord de l'utilisateur, à tout niveau de sup
 - Écarté : une simple ligne d'information pendant l'enchaînement, parce que l'utilisateur ne la verrait pas à temps.
 - Écarté : retirer tout contrôle de l'autopilot, parce que l'ADR ne serait découvert qu'au cours de `/atelier:close`, une fois le bilan rédigé.
 - Conséquence : la question revient à chaque lancement de `/atelier:autopilot` tant que l'ADR reste proposé ; à réexaminer si cela gêne à l'usage.
+
+## 2026-12-22 : points SD1 à SD7 de la relecture de la spec, tous retenus
+- Contexte : relecture par `spec-critic` avant la signature, aucun point bloquant.
+- Écarté (SD1) : exiger l'ADR avant la revue du chantier, parce que cela ajoute une distinction à maintenir pour un cas rare ; l'utilisateur est averti du risque au moment de choisir.
+- Conséquence : arrêt `no-progress` qui cite l'ADR (SD2), une réponse pour tous les ADR cités (SD3), arrêt sur toute réponse qui n'est pas un choix clair de continuer (SD4), question à tous les niveaux de supervision (SD5), listes de tests et de textes complétées (SD6, SD7).
+
+## 2026-12-22 : deux tranches, la seconde sans TDD
+- Contexte : conception ; la CLI se teste, la skill, le site et la version se vérifient par revue.
+- Écarté : une seule tranche, parce que le code testé et la prose ne se relisent pas de la même façon.
+- Écarté : convertir les noms de fichiers en numéros dans `lib/cli/autopilot.mjs`, parce que le tri et le dédoublonnage sortiraient de la fonction pure.
+- Conséquence : `site/fondations/supervision.md` est retouchée en tranche 2 bien qu'absente de la spec, sans amendement ; version mineure ; aucun ADR, la règle étant propre à l'autopilot.

@@ -11,6 +11,7 @@ signed_by: Opack
 signed_at: 2026-12-22
 rel_origin: FEAT-79
 spec_reviewed_at: 2026-12-22
+slice_tdd: yes
 ---
 
 # FEAT-126 L'autopilot ne réclame un ADR proposé qu'avant la clôture
