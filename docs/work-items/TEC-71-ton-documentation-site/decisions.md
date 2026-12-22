@@ -176,3 +176,13 @@ Une décision qui dépasse le chantier (choix de lib, convention, architecture) 
 - Décision : l'ADR 0049 l'admet quand la phrase nomme la règle ou le risque que l'élément développe ; validé par l'utilisateur avec le commit de la tranche.
 - Écarté : ne rien préciser, parce que chaque revue lirait la règle à sa façon.
 - Portée : projet, ADR 0049
+
+## 2026-12-22 : ADR 0049 précisé après sa relecture (AD1 à AD7)
+- Contexte : relecture de l'ADR par `spec-critic` avant son acceptation ; aucun bloquant, sept points, tous corrigés sur décision de l'utilisateur.
+- Décision : renvoi à l'ADR 0011, remplacé, repris vers l'ADR 0037 (AD1) ; gras admis sur le libellé d'un groupe dans une cellule (AD2) ; messages de l'outil et consignes à l'agent admis comme citations (AD3) ; tutoiement interdit et signalé comme non détecté par le test (AD4) ; exceptions et limites du test modifiables sans remplacer l'ADR (AD5) ; limites sur les titres complétées (AD6) ; « mot des ADR » retiré (AD7).
+- Écarté : faire détecter le tutoiement par le test, parce que cela élargit AC-4 en fin de chantier ; une suite possible.
+- Conséquence : le §1 de la spec, plus étroit, renvoie à l'ADR 0049 par amendement.
+- Portée : projet, ADR 0049
+
+## 2026-12-22 : ADR 0049 acceptée par Claude
+- Accord donné par l'utilisateur dans la conversation ; « Claude » est le nom git de la session cloud, que la CLI recopie.

@@ -1,6 +1,6 @@
 # 0049. Style d'écriture du site
 
-- Date :
+- Date : 2026-12-22
 - Chantiers d'origine : TEC-71
 <!-- Champs facultatifs, une ligne chacun, sous Chantiers d'origine :
 - Décision prise le : AAAA-MM-JJ (ADR de rattrapage seulement : date de la décision d'origine)
@@ -27,12 +27,12 @@ Le texte du site doit être écrit dans le registre d'une documentation techniqu
 
 Règles :
 
-- Le texte explicatif doit être au présent descriptif. Il ne doit jamais s'adresser au lecteur : ni `vous`, `votre`, `vos`, `vôtre(s)`, ni impératif, ni question rhétorique, ni accroche de conversation (« Concrètement : », « Perdu en route ? », « atelier part d'un principe simple »).
-- La personne qui signe, tranche ou rend le verdict doit être nommée « l'utilisateur », mot des ADR. « L'humain » ne s'emploie que lorsque la phrase l'oppose à l'agent.
+- Le texte explicatif doit être au présent descriptif. Il ne doit jamais s'adresser au lecteur : ni `vous`, `votre`, `vos`, `vôtre(s)`, ni tutoiement, ni impératif, ni question rhétorique, ni accroche de conversation (« Concrètement : », « Perdu en route ? », « atelier part d'un principe simple »).
+- La personne qui signe, tranche ou rend le verdict doit être nommée « l'utilisateur ». « L'humain » ne s'emploie que lorsque la phrase l'oppose à l'agent.
 - Les consignes doivent être à l'infinitif (« Lancer `/atelier:init` à la racine du projet »).
 - Un titre ne doit jamais être interrogatif, même sans point d'interrogation. Il est à l'infinitif pour une action (« Écrire les tests avant le code ») et un groupe nominal pour un concept (« Étapes suivantes »). La règle vaut aussi pour le libellé en tête d'un élément de liste ou de ligne de tableau : il n'est jamais interrogatif (« Quels fichiers » devient « Fichiers listés »). Seule exception à l'infinitif et au groupe nominal : un titre repère, répété à l'identique d'une page à l'autre, peut être un complément (« Avec atelier »).
-- Le gras est réservé à quatre emplacements : l'endroit où un terme est défini, une mise en garde, le libellé en tête d'une étape numérotée, le libellé en tête d'un élément de liste ou d'une ligne de tableau qui nomme cet élément ; ce dernier libellé peut être une phrase entière quand elle nomme la règle ou le risque que l'élément développe. Hors de ces quatre emplacements, le gras ne doit jamais apparaître, en particulier dans le corps d'une phrase. Une mise en garde est un avertissement présenté comme tel (encadré d'alerte, ou phrase qui avertit d'un risque) ; une insistance dans le corps d'une phrase n'en est pas une. L'endroit où un terme est défini comprend la première apparition, dans une page, d'un terme clé de la méthode, même sans définition formelle : ce gras est admis, jamais exigé, et les termes clés sont ceux du glossaire du site.
-- Une question réellement posée par l'outil ou par l'utilisateur (« ce chantier se fait-il en TDD ? ») est une citation : elle s'écrit entre guillemets « », sans gras. Une citation qui contient `vous` se met en code en ligne.
+- Le gras est réservé à quatre emplacements : l'endroit où un terme est défini, une mise en garde, le libellé en tête d'une étape numérotée, le libellé en tête d'un élément de liste, d'une ligne de tableau ou d'un groupe à l'intérieur d'une cellule, qui nomme cet élément ; ce dernier libellé peut être une phrase entière quand elle nomme la règle ou le risque que l'élément développe. Hors de ces quatre emplacements, le gras ne doit jamais apparaître, en particulier dans le corps d'une phrase. Une mise en garde est un avertissement présenté comme tel (encadré d'alerte, ou phrase qui avertit d'un risque) ; une insistance dans le corps d'une phrase n'en est pas une. L'endroit où un terme est défini comprend la première apparition, dans une page, d'un terme clé de la méthode, même sans définition formelle : ce gras est admis, jamais exigé, et les termes clés sont ceux du glossaire du site.
+- Une question réellement posée par l'outil ou par l'utilisateur (« ce chantier se fait-il en TDD ? ») est une citation, de même qu'un message de l'outil ou une consigne donnée à l'agent, reproduits tels quels. Une citation s'écrit entre guillemets « » ou en bloc de citation, sans gras ; les règles sur l'adresse au lecteur et sur les libellés ne s'y appliquent pas. Une citation qui contient `vous` se met en code en ligne.
 - Le parcours d'apprentissage doit passer par la structure : ordre des pages, liens précédent / suivant de VitePress, liens vers l'étape suivante. Il ne passe jamais par l'adresse au lecteur. La règle vaut aussi pour les pages futures.
 
 ### Garde-fou
@@ -47,12 +47,14 @@ Le test échoue aussi sur une page dont un bloc de code ou un commentaire HTML n
 
 Ces contrôles vérifient des formes interdites par cette règle, non une formulation : ils ne figent aucune phrase du site, et le garde-fou doit rester dans la suite de tests tant que cet ADR est en vigueur.
 
+La liste d'exceptions ci-dessus et les limites ci-dessous décrivent le test à l'acceptation de cet ADR. Le test peut recevoir une exception justifiée ou un contrôle de plus sans remplacer l'ADR ; il ne doit jamais cesser de refuser les formes ci-dessus.
+
 Limites du garde-fou, à connaître de quiconque écrit ou relit une page :
 
 - Le test ne lit pas `site/.vitepress/config.mjs` : barre latérale, navigation et tous ses libellés (description, pied de page, recherche, page 404) échappent à tout contrôle.
-- Le contrôle des titres ne porte que sur les titres en `#` : il ne voit ni les titres soulignés ou HTML, ni les titres du front matter (hero, features, boutons de `index.md`), ni les titres des encadrés `:::`, qui restent contrôlés pour les mots interdits et les mots en `ez`.
+- Le contrôle des titres ne porte que sur les titres en `#` : il ne voit ni les titres soulignés ou HTML, ni les titres du front matter (hero, features, boutons de `index.md`), ni les titres des encadrés `:::`, ni un titre dont le point d'interrogation est suivi d'un autre signe (guillemet, parenthèse), ni un titre placé dans une liste ou une citation. Tous ces textes restent contrôlés pour les mots interdits et les mots en `ez`.
 - Un commentaire HTML qui commence en début de ligne n'est pas contrôlé, jusqu'à la ligne qui porte `-->` comprise : un texte écrit après `-->` sur cette ligne y échappe aussi. Un commentaire ouvert en milieu de ligne reste contrôlé.
-- Il ne détecte pas un titre interrogatif sans point d'interrogation, l'impératif hors des mots en `ez` (deuxième personne du singulier, verbes irréguliers), une question rhétorique hors d'un titre, une accroche, ni un usage du gras hors des emplacements admis.
+- Il ne détecte pas le tutoiement (`tu`, `te`, `toi`, `tes`), un titre interrogatif sans point d'interrogation, l'impératif hors des mots en `ez` (deuxième personne du singulier, verbes irréguliers), une question rhétorique hors d'un titre, une accroche, ni un usage du gras hors des emplacements admis.
 - Ces écarts sont vérifiés à la revue, page par page.
 
 ## Alternatives rejetées
@@ -69,6 +71,6 @@ Aucun contenu de chantier : ni écart du code, ni plan d'action, ni correction ;
 
 - Chaque chantier qui touche au site écrit dans ce style, et le test `docs-style.test.mjs` refuse les marqueurs visibles : `vous`, `votre`, `vos`, `vôtre(s)`, les mots en `ez` et les titres terminés par un point d'interrogation.
 - `CLAUDE.md` renvoie à cet ADR pour tout texte du site.
-- Négatif accepté : un titre renommé change son ancre, et un lien externe qui vise l'ancienne ancre retombe en haut de la page. Le site n'a pas d'usage externe établi (ADR 0011).
+- Négatif accepté : un titre renommé change son ancre, et un lien externe qui vise l'ancienne ancre retombe en haut de la page. atelier n'a qu'un utilisateur, son auteur (ADR 0037).
 - Négatif accepté : une part des règles ne s'applique que par la revue (impératif irrégulier, question rhétorique, accroche, gras, titre interrogatif sans point d'interrogation) et les écarts restent possibles entre deux relectures.
 - Négatif accepté : un texte qui cite légitimement `vous` doit passer cette citation en code en ligne pour franchir le garde-fou.
