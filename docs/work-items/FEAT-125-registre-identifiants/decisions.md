@@ -111,3 +111,11 @@ Une entrée écrite par l'IA sans accord de l'utilisateur, à tout niveau de sup
 ## 2026-12-22 : numéro de repli des variantes de branche invalide, reporté en tranche 2
 - Relecture du regel de la tranche 1 : les variantes « fichier en trop », « valeur non numérique » et « zéro en tête » de l'AC-15 ne vérifient que la forme `FEAT-<n>` du numéro rendu ; une validation partielle du format qui lirait un `last-work-item-id` bien formé passerait.
 - Choix de l'utilisateur : couvrir le numéro de repli de chaque variante en tranche 2, qui refait ce numéro avec les numéros en attente. Écartés : assertion « jamais FEAT-131 » ou test FEAT-6 étendu dès la tranche 1 (test figé touché, valeur attendue appelée à changer en tranche 2).
+
+## 2026-12-22 : choix d'implémentation de la tranche 1
+- `lib/common.mjs` passait à 407 lignes avec les noms du registre : sa section « chemins qui ne sont pas du code » (`LOCAL_SETTINGS`, `nonCodePaths`) est déplacée à l'identique dans `lib/common-code-paths.mjs`, imports adaptés. Écartés : déplacer la sortie git ou le Markdown (importés par des tests depuis `common.mjs`), ré-exporter depuis `common.mjs` (il n'importe aucun module de `lib/`). Écart au plan (fichier ajouté).
+- `reserve ADR` accepté dès cette tranche, avec un numéro de repli tiré des sources d'ADR (essayé à la main, testé en tranche 5).
+- Classement `--porcelain` : `[remote ` distingue le refus du serveur ; seuls `fetch first`, `non-fast-forward`, et un échec de verrou ou de mise à jour de la ref côté serveur font recommencer.
+- Lecture d'un sujet `reserve` non écrite : rien ne l'utilise avant la tranche 3.
+- Un argument en trop (titre sans guillemets) est une erreur d'usage.
+- OD1 (overfit-checker) : test ajouté par réouverture `--ai`, implémentation inchangée.
