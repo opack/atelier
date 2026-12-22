@@ -26,3 +26,24 @@ Informations : remarques du relecteur sans rien à trancher, sans identifiant ; 
   - `autopilot.test.mjs` atteint 388 lignes : le prochain ajout notable demandera de le scinder.
   - Textes de la skill et du site périmés jusqu'à la tranche 2, comme prévu ; ne pas fusionner entre les deux tranches.
 - Bilan de la revue : aucun point ; cinq altérations du code dans une copie jetable font chacune échouer au moins un test de FEAT-126.
+
+## Revue 1 : tranche 2 : 2026-12-22
+- Commit revu : 12dbdc1de341750f96d386664fb9705f040029e5
+- Base : b3f46e524e994481603846256ef59425066eb6d7 (slice_base)
+
+### Bloquant
+| Point | Fichier | Traitement |
+|---|---|---|
+| Aucun | | |
+
+### À discuter
+| Point | Fichier | Traitement |
+|---|---|---|
+| RD1. La consigne sur les champs qui fondent les décisions oublie `proposedAdrs` | `plugins/atelier/skills/autopilot/SKILL.md:51` | corrigé (ea02ba9) |
+| RD2. Énumération à double « et » dans la ligne d'`atelier autopilot` | `site/reference/commandes.md:39` | corrigé (ea02ba9) |
+
+- Informations :
+  - `site/agent/autopilot.md` : l'arrêt causé par une réponse autre que « continuer » ne figure pas dans la liste des autres arrêts ; il est décrit dans la section dédiée de la page.
+  - `proposedAdrs` n'est nommé que dans `site/reference/commandes.md` ; AC-8 est couvert par les deux pages ensemble.
+  - Build du site non lancé par le relecteur ; lancé avant le commit de la tranche, il passe et l'ancre existe.
+- Bilan de la revue : deux corrections directes de forme, AC-7 à AC-9 couverts.
