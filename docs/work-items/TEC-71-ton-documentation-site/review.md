@@ -337,3 +337,24 @@ Informations : remarques du relecteur sans rien à trancher, sans identifiant ; 
   - `limites.md:46` et `:156` : phrases à deux deux-points, antérieures au chantier.
   - `commandes.md` et `nomenclature.md` gardent des « vous » et des en-têtes en question : tranche 9.
 - Bilan de la revue : aucun bloquant ni décision ; trois points corrigés, relance sur les corrections.
+
+## Revue 2 : tranche 8 : 2026-12-22
+- Commit revu : 2d5c648
+- Base : 259f7d5 (slice_base)
+- Corrections depuis la revue 1 : db8a8da, f3d407b
+
+### Bloquant
+| Point | Fichier | Traitement |
+|---|---|---|
+| Aucun | | |
+
+### À discuter
+| Point | Fichier | Traitement |
+|---|---|---|
+| RD38. L'exemple `workItemsDir` est faux, `/atelier:init` remplace cette ligne | `site/reference/configuration.md:201`, `decisions.md` | corrigé (357fbf4, d0d0807) : exemple retiré, option (a) choisie par l'utilisateur, sans troisième revue |
+
+- Informations :
+  - RD35 réglé sur le fond, RD36 et RD37 réglés, sans régression.
+  - La phrase ajoutée ne vaut que pour la section du `CLAUDE.md`, donc hors compagnon, comme la phrase voisine ; `compagnon.md` décrit son cas.
+  - `/atelier:init` n'écrit dans le `CLAUDE.md` qu'après accord, ce que la phrase ne précise pas, comme la phrase voisine.
+- Bilan de la revue : une décision, corrigée ; correction non relue par un indépendant, sur choix de l'utilisateur.
