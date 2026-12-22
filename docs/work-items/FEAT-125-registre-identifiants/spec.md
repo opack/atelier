@@ -2,13 +2,13 @@
 id: FEAT-125
 type: FEAT
 title: Réserver identifiants et numéros d'ADR par une branche registre
-status: draft
+status: signed
 tdd: yes
 supervision: light   # full | light | minimal : vide = défaut du projet (full), fixé à la signature
 branch: feat/FEAT-125-registre-identifiants
 created_at: 2026-12-17
-signed_by:
-signed_at:
+signed_by: Opack
+signed_at: 2026-12-22
 rel_replaces: FEAT-124
 spec_reviewed_at: 2026-12-22
 ---
