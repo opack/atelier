@@ -35,7 +35,7 @@ Le code va dans le module de son **domaine** : la partie du code qu’il porte, 
 
 ## Implémentation sans TDD
 
-Ce cycle s’applique à un chantier `tdd: no` et à une tranche déclarée `TDD : non` d’un chantier en TDD. Dans cette tranche, les tests qu’on y écrit comptent comme du code de la tranche : ils ne sont pas figés. Ceux des tranches précédentes ne se modifient pas pour autant : aucun gel ne les protège ici, seule la revue, donc `implementer` s’arrête et le signale plutôt que d’en retoucher un. Un test seulement déplacé à l’identique n’est pas une modification : il ne s’arrête pas pour ça.
+Ce cycle s’applique à un chantier `tdd: no` et à une tranche déclarée `TDD : non` d’un chantier en TDD. Dans cette tranche, les tests qu’on y écrit comptent comme du code de la tranche : ils ne sont pas figés. Ceux des tranches précédentes ne se modifient pas pour autant : aucun gel ne les protège ici, seule la revue, donc `implementer` s’arrête et le signale plutôt que d’en retoucher un. Un test seulement déplacé à l’identique n’est pas une modification : `implementer` ne s’arrête pas dans ce cas.
 
 1. `implementer` implémente la tranche selon la spec et le plan.
 2. Il ajoute des tests là où ils ont de la valeur : logique non triviale, cas limite fragile. Tout test ajouté se range dans le fichier de son domaine ; s’il est issu d’un critère, il porte l’étiquette `[<ID> AC-x]` hors compagnon (en compagnon, le lien test ↔ critère s’écrit dans le `plan.md` du chantier : `- AC-x : fichier › nom du test`, que `/atelier:build` écrit et commite d’après le compte rendu d’`implementer`), comme en [tests d’abord](./tests#ranger-les-tests). Pour scinder, `implementer` peut déplacer à l’identique des tests d’une tranche précédente, en laissant les lignes d’origine telles quelles : la revue vérifie ces déplacements.
@@ -55,7 +55,7 @@ Ce cycle s’applique à un chantier `tdd: no` et à une tranche déclarée `TDD
 
 ## Les contrôles automatiques
 
-Avant que l’agent ne rende la main, le hook de fin lance les contrôles de `.claude/atelier.json` (types, lint, tests) si du code a changé hors des chemins libres. Rouge : l’agent continue.
+Avant que l’agent ne rende la main, le hook de fin lance les contrôles de `.claude/atelier.json` (types, lint, tests) si du code a changé hors des chemins libres. Si un contrôle est rouge, l’agent continue.
 
 - Un état déjà passé au vert n’est pas recontrôlé.
 - Une [commande réduite](../guide/commande-reduite) peut ne lancer que les tests concernés par les fichiers changés ; la revue et la clôture exigent un vert complet.
@@ -68,7 +68,7 @@ C’est ce qui remplace « je relance les tests moi-même plutôt que de croire 
 
 Une décision prise pendant l’implémentation (un choix de structure, une option écartée) va dans `decisions.md` : `implementer` la rend dans son compte rendu, `/atelier:build` la consigne. C’est ce qui alimentera le bilan. Une décision qui touche la spec, un test figé, une interface publique, ou le périmètre ou le TDD d’une tranche est d’abord soumise à l’utilisateur.
 
-Une entrée écrite par l’IA sans l’accord de l’utilisateur, à tout niveau, porte le marqueur `(Claude)` dans son titre : `## AAAA-MM-JJ (Claude) : …`. Une entrée sans marqueur porte son accord. Quand l’utilisateur valide le commit de la tranche, il valide aussi les décisions citées dans le résumé, et leur entrée perd le marqueur.
+Une entrée écrite par l’IA sans l’accord de l’utilisateur, à tout niveau, porte le marqueur `(Claude)` dans son titre : `## AAAA-MM-JJ (Claude) : …`. Une entrée sans marqueur porte l’accord de l’utilisateur. Quand l’utilisateur valide le commit de la tranche, il valide aussi les décisions citées dans le résumé, et leur entrée perd le marqueur.
 
 ## Les zones à relire ligne à ligne
 

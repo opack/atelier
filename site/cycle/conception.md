@@ -38,7 +38,7 @@ Une tranche est un morceau de chantier :
 - **relisible en moins de 15 minutes** (environ 300 lignes hors code généré) ;
 - **testée, implémentée et revue à part** : le cycle tests → implémentation → revue se fait tranche par tranche.
 
-Plus gros : on redécoupe. Les petites tranches gardent les revues lisibles et les retours en arrière simples.
+Une tranche plus grosse se redécoupe. Les petites tranches gardent les revues lisibles et les retours en arrière simples.
 
 Dans `plan.md`, chaque tranche est une entrée numérotée de premier niveau de la section « Tranches », avec ses critères : `2. Export CSV — AC couverts : AC-3, AC-4 — TDD : oui`. atelier y lit le nombre de tranches. Une tranche garde son numéro : on peut ajouter ou redécouper des tranches à venir, pas retirer une tranche déjà revue.
 

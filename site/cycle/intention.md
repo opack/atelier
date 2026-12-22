@@ -30,7 +30,7 @@ atelier ne demande jamais à l’utilisateur de confirmer ce qui est déjà écr
 - **imprécise** : « rapide », « simple », sans valeur ni seuil ;
 - **invérifiable** : un critère qu’aucun moyen observable ne permet de vérifier ;
 - **contredite par le code** ;
-- marquée **« N/A » sans raison**.
+- **marquée « N/A » sans raison**.
 
 ## Écrire de bons critères d’acceptation
 

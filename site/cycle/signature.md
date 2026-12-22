@@ -37,5 +37,5 @@ Une spec signée ne repasse jamais en brouillon. Pour une spec signée par erreu
 
 ## Portée de la signature
 
-- Ce n’est pas une formalité administrative : une correction a une spec de dix lignes, signée en quelques secondes.
-- Ce n’est pas une garantie de qualité du code : c’est la garantie que l’intention a été validée. La qualité se vérifie aux étapes suivantes.
+- La signature n’est pas une formalité administrative : une correction a une spec de dix lignes, signée en quelques secondes.
+- La signature n’est pas une garantie de qualité du code : elle garantit que l’intention a été validée. La qualité se vérifie aux étapes suivantes.
