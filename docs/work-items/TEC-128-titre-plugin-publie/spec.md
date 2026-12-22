@@ -3,7 +3,7 @@ id: TEC-128
 type: TEC
 title: Version éprouvée du titre de session avec le plugin publié
 status: draft
-tdd:                 # yes | no : décision humaine, obligatoire avant signature
+tdd: no
 supervision: full
 branch: claude/titre-publie-179794333528043
 created_at: 2026-12-22
@@ -25,7 +25,7 @@ Mettre à jour le paragraphe « Version de Claude Code » de la section « Le ti
 ## 2. Pourquoi
 <!-- Le déclencheur : risque, dépréciation, échéance, douleur récurrente, faille. Ce qui arrive si on ne fait rien. -->
 
-Les suites FEAT-122/F1 et FIX-121/F1 demandaient d'éprouver le titre de session avec le plugin publié, après la fusion, puis de mettre à jour la page des limites. L'essai est fait (Opack, session cloud, Claude Code 2.1.355) : `/rename auto` tapé tel quel rend le titre à atelier au prompt suivant, et le titre suit les changements d'étape sans `/rename`. Sans ce chantier, le site annonce comme à faire une vérification faite, et les deux suites restent ouvertes.
+Les suites FEAT-122/F1 et FIX-121/F1 demandaient d'éprouver le titre de session avec le plugin publié, après la fusion, puis de mettre à jour la page des limites. L'essai est fait (Opack, session cloud, Claude Code 2.1.355) : `/rename auto` tapé tel quel rend le titre à atelier au prompt suivant, , le titre suit les changements d'étape sans `/rename`, et un titre donné à la main par `/rename` reste protégé. Sans ce chantier, le site annonce comme à faire une vérification faite, et les deux suites restent ouvertes.
 
 ## 3. Périmètre
 <!-- Fichiers, services, environnements concernés. Hors périmètre. Optionnel pour une petite tâche. -->
@@ -43,7 +43,7 @@ Aucun : texte du site seulement.
 <!-- Comment prouve-t-on que ça marche : CI verte, test de règles, déploiement sur un environnement, mesure avant / après.
 Format : - AC-1 : Étant donné …, quand …, alors … -->
 
-- AC-1 : Étant donné la page des limites, quand on lit le paragraphe « Version de Claude Code » du titre de session, alors il dit, en vouvoyant le lecteur, qu'avec le plugin publié et Claude Code 2.1.355, en session cloud, `/rename auto` rend le titre à atelier au prompt suivant et que le titre suit les changements d'étape sans `/rename` ; il ne présente plus ces deux points comme restant à éprouver. Vérifié par relecture à la revue.
+- AC-1 : Étant donné la page des limites, quand on lit le paragraphe « Version de Claude Code » du titre de session, alors il dit, en vouvoyant le lecteur, qu'avec le plugin publié et Claude Code 2.1.355, en session cloud, `/rename auto` rend le titre à atelier au prompt suivant , que le titre suit les changements d'étape sans `/rename` et qu'un titre donné à la main reste protégé ; il ne présente plus ces points comme restant à éprouver. Vérifié par relecture à la revue.
 - AC-2 : Étant donné l'essai du 2026-12-22, alors il est noté dans `decisions.md` avec la version de Claude Code, la version du plugin et ce qui a été observé. Vérifié par relecture à la revue.
 
 ## 6. Retour arrière
