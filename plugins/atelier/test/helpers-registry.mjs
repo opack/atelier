@@ -54,6 +54,16 @@ export function setRegistryAs(bare, files, { parent = null, subject = 'registre'
   return tip
 }
 
+// Points the branch `atelier` of `bare` at a fresh history, one commit per [work item counter, ADR counter, subject,
+// author], the first without parent.
+export function setHistory(bare, commits) {
+  let parent = null
+  for (const [workItem, adr, subject, author] of commits) {
+    parent = setRegistryAs(bare, { 'last-work-item-id': `${workItem}\n`, 'last-adr-id': `${adr}\n` }, { parent, subject, author })
+  }
+  return parent
+}
+
 function commitAs(directory, { name, email, date }, gitArguments) {
   const env = { ...process.env, GIT_AUTHOR_NAME: name, GIT_AUTHOR_EMAIL: email, GIT_AUTHOR_DATE: date, GIT_COMMITTER_DATE: date }
   return execFileSync('git', gitArguments, { cwd: directory, env, encoding: 'utf8', stdio: ['ignore', 'pipe', 'pipe'] })
