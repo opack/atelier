@@ -15,6 +15,7 @@ slice_tdd: yes
 tests_reviewed_at: 2026-12-22
 tests_commit: 356347d
 slice: 1
+overfit_checked_at: 2026-12-22
 ---
 
 # FEAT-126 L'autopilot ne réclame un ADR proposé qu'avant la clôture
