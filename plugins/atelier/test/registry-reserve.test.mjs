@@ -5,7 +5,7 @@ import { join } from 'node:path'
 import { before, describe, it } from 'node:test'
 import { setNumberRegistryBeforePush } from '../lib/cli/registry.mjs'
 import { atelierBinaryRun } from './helpers-cli.mjs'
-import { commitFiles, git, makeRepository, runCli, temporaryDirectory } from './helpers.mjs'
+import { commitFiles, git, makeRepository, runCli, specText, temporaryDirectory } from './helpers.mjs'
 
 // `atelier reserve <TYPE> '<titre>'` online (ADR 0055): a bare repository `origin` holds the branch `atelier` of
 // the number registry, and clones of it reserve. The pure rules of the registry: registry.test.mjs.
@@ -207,6 +207,19 @@ describe('reserve on a branch atelier that is not a registry', () => {
       reserveOnBrokenRegistry(files, element)
     })
   }
+
+  it('rend le numéro qui suit les sources, jamais celui du compteur d’une branche qui n’est pas un registre [FEAT-125 AC-15]', () => {
+    const world = registryWorld()
+    setRegistry(world.bare, { 'last-work-item-id': '130\n' })
+    commitFiles(world.clone, { 'docs/work-items/FEAT-5-x/spec.md': specText({ id: 'FEAT-5' }) }, 'docs(work-items): [FEAT-5] spec')
+    const refs = refsOf(world.bare)
+
+    const run = runCli(world.clone, ['reserve', 'FEAT', 'Titre'])
+
+    assert.equal(run.status, 3, run.output)
+    assert.equal(run.stdout.trim(), 'FEAT-6')
+    assert.equal(refsOf(world.bare), refs, 'rien n’est poussé')
+  })
 })
 
 describe('reserve with wrong arguments', () => {
