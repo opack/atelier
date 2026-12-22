@@ -8,13 +8,14 @@ branch: tec/TEC-71-ton-documentation-site
 created_at: 2026-12-05
 signed_by: Opack
 signed_at: 2026-12-05
-slice_tdd: no
-slice: 9
-slice_base: 6c4c1fad6338df1e15546f8ffd62d0febd49c2bb
+slice_tdd: 
+slice: chantier
+slice_base: 686a63f48e8fea6e846e6f979ddb6d93d86f2b2e
 tests_commit: 
 tests_reviewed_at: 
 overfit_checked_at: 
 adrs_reviewed: 0049
+last_slice: 9
 ---
 
 # TEC-71 Ton de documentation pour le site
