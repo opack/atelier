@@ -131,3 +131,14 @@ Une décision qui dépasse le chantier (choix de lib, convention, architecture) 
 - Écarté : nommer « Sans le plugin » dans l'ADR comme pendant d'« Avec atelier », parce que l'exception viserait un seul titre ; ne rien faire, parce que chaque tranche lirait la règle à sa façon.
 - Conséquence : un complément isolé en titre n'est pas admis (« En équipe », « Dans un projet », « En pratique », « Dans une session cloud » : tranches 7 et 8).
 - Portée : projet, ADR 0049
+
+## 2026-12-22 : choix de style des pages Cycle 6, 7 et annexes (tranche 6)
+- Contexte : réécriture de `revue`, `cloture`, `amendement`, `correction` et `debrayage` ; choix que l'ADR 0049 ne règle pas mot à mot.
+- Décision :
+  - « Avec atelier aujourd'hui » (`correction.md`) devient « Avec atelier », et « aujourd'hui » passe dans l'encadré ; l'encadré « Bientôt » devient « Évolution prévue » ;
+  - les questions de `correction.md` deviennent des groupes nominaux, sous le titre « Points à établir » ;
+  - les étiquettes en tête de paragraphe (« Proportion », « Écart au plan », « Deux revues au plus ») sont retirées : la phrase qui suit dit la règle ;
+  - un mot-clé de traitement cité dans une phrase s'écrit en code en ligne (`corrigé`, `écarté`), et reste en gras dans le tableau qui le définit ;
+  - le gras reste là où un terme est défini : « base », « revue d'ensemble », « enfant correctif », « silencieux » et « bruyant », « option la moins chère ».
+- Écarté : citer les questions de `correction.md` entre guillemets, parce que ni l'outil ni l'utilisateur ne les posent ; garder les étiquettes de paragraphe sans gras, parce qu'elles donneraient des phrases à deux deux-points.
+- Conséquence : aucune ancre visée ailleurs ne change.
