@@ -124,3 +124,8 @@ Une entrée écrite par l'IA sans accord de l'utilisateur, à tout niveau de sup
 - RD2 : la convention de `CLAUDE.md` sur `FIXED_NAMES` cite désormais les noms du registre ; `atelier` et `reserve` n'étant pas balayés par `architecture-names.test.mjs`, elle dit qu'ils viennent toujours de `FIXED_NAMES`.
 - RD3 : l'assertion `/titre/i` des tests de l'AC-16 reste en l'état. L'AC-16 ne porte pas sur le message d'erreur mais sur le code 1, l'absence d'accès au remote, de commit et d'écriture, tous vérifiés ; une régression du message ne serait pas détectée (aide moins précise, sans autre effet).
 - RD4 : un titre peut contenir une tabulation (la spec n'exige qu'un titre non vide sur une seule ligne) ; en tranche 2, chaque ligne du fichier des numéros en attente se coupe à la première tabulation, avec un test sur un titre tabulé. Écarté : refuser la tabulation, qui demandait un amendement.
+
+## 2026-12-22 : tests de la tranche 2, découpage
+- `--json` de l'AC-10 testé dès la tranche 2, réduit à `reserved`, la raison et l'identifiant (l'AC-10 n'est couvert qu'en tranche 2) ; la tranche 3 le complète (rattrapés, collisions). Écarté : déplacer l'AC-10 en tranche 3.
+- `--sync` sans numéro en attente (AC-26) reste en tranche 3 avec le reste de `--sync` ; la tranche 2 ne couvre de l'AC-26 que le fichier illisible.
+- Utilitaires de test en double : `registry-reserve.test.mjs` (figé) garde ses copies locales, `helpers-registry.mjs` sert les fichiers suivants. Écarté : une réouverture dédiée pour un gain cosmétique ; le ménage se fera à une réouverture motivée par autre chose.
