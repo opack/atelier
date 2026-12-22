@@ -13,7 +13,7 @@ rel_replaces: FEAT-124
 spec_reviewed_at: 2026-12-22
 adrs_reviewed: 0055
 slice_tdd: yes
-tests_reviewed_at: 
+tests_reviewed_at: 2026-12-22
 tests_commit: 
 slice: 1
 overfit_checked_at: 
