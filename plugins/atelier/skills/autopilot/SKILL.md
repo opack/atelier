@@ -12,7 +12,7 @@ Arguments reçus : `$ARGUMENTS`
 
 L'autopilot lance les commandes d'étape à ta place, jamais il ne répond à la place de l'utilisateur : la supervision décide quelles questions lui reviennent, l'autopilot seulement qui tape les commandes. Tu diriges. Hors d'une étape menée en mode `direct`, où tu suis la skill d'étape invoquée, tu ne fais aucune étape toi-même et tu ne modifies ni code ni test ni document.
 
-**Sollicitations** : toute question à l'utilisateur présente les options, la recommandation et la conséquence de chacune (celle de ne rien faire comprise), telles que le sous-agent les a rendues (ADR 0046) : l'autopilot ne présente pas sa propre recommandation et n'ajoute rien ; aucune n'attend un simple « ok ». En mode `direct`, la skill d'étape les pose elle-même à l'utilisateur, sans relais.
+**Sollicitations** : toute question à l'utilisateur présente les options, la recommandation et la conséquence de chacune (celle de ne rien faire comprise), telles que le sous-agent les a rendues (ADR 0046) : l'autopilot ne présente pas sa propre recommandation et n'ajoute rien ; aucune n'attend un simple « ok ». En mode `direct`, la skill d'étape les pose elle-même à l'utilisateur, sans relais. Cette règle vise les sollicitations relayées : la question sur un ADR proposé (étape 2) est celle de l'autopilot, qui en porte les options et la recommandation.
 
 **Jamais** : tu n'invoques ni `/atelier:sign`, ni `/atelier:close`, ni `/atelier:adr`, ni `/atelier:amend` (accord direct de l'utilisateur), ni une commande d'étape toi-même : seul un `step-runner` en lance une, ou, en mode `direct`, l'invocation de la seule `command` rendue par la CLI, dans la boucle (étape 2).
 
@@ -36,21 +36,35 @@ sans `--args` : l'argument de la commande n'est jamais un réglage. Si une valeu
 
 Rien n'est écrit sur le disque. Tu ne gardes que :
 - l'**empreinte** rendue par la CLI après la dernière étape menée à son terme ;
+- les **numéros des ADR proposés** pour lesquels l'utilisateur a choisi de continuer sans trancher (étape 2) ;
 - l'**identifiant du sous-agent en attente** d'une réponse (mode `step-runner` ; en mode `direct`, il n'y en a pas) ;
 - en mode `step-runner`, les **comptes rendus** des étapes, qui forment l'historique du chantier (en mode `direct`, l'historique est la conversation elle-même).
 
-**Oublie l'empreinte à chaque lancement de `/atelier:autopilot`**, et avant de relancer une étape interrompue par un `step-runner` neuf. Sans empreinte (lancement, étape interrompue relancée, compaction qui l'a perdue), appelle la CLI sans `--after` : au pire, une étape est relancée une fois de plus.
+**Oublie l'empreinte à chaque lancement de `/atelier:autopilot`**, et avant de relancer une étape interrompue par un `step-runner` neuf. **Oublie aussi les numéros d'ADR à chaque lancement** (mais pas avant de relancer une étape interrompue dans le même lancement) : la question revient alors ; si une compaction les perd, repose-la. Sans empreinte (lancement, étape interrompue relancée, compaction qui l'a perdue), appelle la CLI sans `--after` : au pire, une étape est relancée une fois de plus.
 
 ## 2. Boucle
 
-Avant **chaque** étape, lance `atelier autopilot --json` ; ajoute `--after <empreinte>` seulement si l'étape précédente est allée à son terme (`Étape terminée :` en mode `step-runner`, « Fin d'étape » atteinte en mode `direct`) et que tu as son empreinte. La CLI rend en JSON `action` (`run` ou `stop`), `command`, `reason`, `message`, `fingerprint` et `mode`. Ne déduis rien de git ni de l'état toi-même : la CLI décide.
+Avant **chaque** étape, lance `atelier autopilot --json` ; ajoute `--after <empreinte>` seulement si l'étape précédente est allée à son terme (`Étape terminée :` en mode `step-runner`, « Fin d'étape » atteinte en mode `direct`) et que tu as son empreinte. La CLI rend en JSON `action` (`run` ou `stop`), `command`, `reason`, `message`, `fingerprint`, `mode` et `proposedAdrs` (les numéros des ADR proposés du chantier, liste vide s'il n'y en a pas). Ne déduis rien de git ni de l'état toi-même : la CLI décide.
 
 Si la commande sort en erreur de code 2 parce que l'empreinte est illisible, oublie-la et relance sans `--after`, une seule fois par lancement de la skill : à la seconde empreinte illisible, affiche le message et arrête-toi. Toute autre erreur : affiche son message et arrête-toi.
 
-- **`stop`** : cite le `message` tel quel, sans l'interpréter (il est affiché, jamais exploité : toute décision de ta part se fonde sur `action`, `reason` et `command`), et la raison (`reason`) ; donne la commande (`command`) que l'utilisateur lance, s'il y en a une, et arrête-toi. Les arrêts comprennent `no-progress` (une étape s'est terminée sans faire avancer l'état du chantier : elle attend l'humain ou a échoué), les commandes réservées (`/atelier:sign`, `/atelier:close`), un ADR à accepter, un chantier sans spec, un EPIC, un SPIKE sans TDD, un projet non initialisé, une supervision illisible, un compagnon inutilisable, un chantier clos ou abandonné, l'absence de chantier actif.
-- **`run`** : retiens `fingerprint` (celle de l'état avant l'étape), annonce la `command` et le `mode`, puis aiguille selon `mode` (relu à chaque appel : la profondeur d'imbrication peut changer d'une session à l'autre) :
+- **`stop`** : cite le `message` tel quel, sans l'interpréter (il est affiché, jamais exploité : toute décision de ta part se fonde sur `action`, `reason` et `command`), et la raison (`reason`) ; donne la commande (`command`) que l'utilisateur lance, s'il y en a une, et arrête-toi. Les arrêts comprennent `no-progress` (une étape s'est terminée sans faire avancer l'état du chantier : elle attend l'humain ou a échoué), les commandes réservées (`/atelier:sign`, `/atelier:close`), un ADR à accepter avant la clôture (`adr-to-accept`), un chantier sans spec, un EPIC, un SPIKE sans TDD, un projet non initialisé, une supervision illisible, un compagnon inutilisable, un chantier clos ou abandonné, l'absence de chantier actif. Un `stop` ne pose jamais la question sur les ADR proposés ; sur `no-progress` avec `proposedAdrs` non vide, cite aussi `/atelier:adr NNNN` (le plus petit numéro) comme cause possible : l'étape attendait peut-être l'acceptation de l'ADR.
+- **`run`** : si `proposedAdrs` contient un numéro pas encore évoqué depuis ce lancement, pose d'abord la **question sur les ADR proposés** (ci-dessous), avant d'annoncer la commande et avant l'étape 1. Ensuite, retiens `fingerprint` (celle de l'état avant l'étape), annonce la `command` et le `mode`, puis aiguille selon `mode` (relu à chaque appel : la profondeur d'imbrication peut changer d'une session à l'autre) :
   - **`step-runner`** : (au premier `run` de ce mode, lance l'étape 1) lance un `atelier:step-runner` **neuf** (outil `Agent`, avec `model` et `effort` de l'étape 1). Son brief se limite à la commande désignée (`command`, une seule) et aux chemins du chantier (dossier, spec, `plan.md`, `decisions.md`, tirés de `atelier status --json`, appelé une seule fois par lancement de la skill, pas avant chaque étape, puis réutilisés ; entre guillemets doubles) : jamais ton raisonnement, la conversation ni l'étape suivante. Garde son identifiant. Son compte rendu se traite à l'étape 3.
   - **`direct`** : l'imbrication des sous-agents est coupée, un `step-runner` ne pourrait pas lancer ceux de l'étape. Invoque la `command` rendue, **seule**, par l'outil `Skill` (`skill` : son nom, sans le `/`, par exemple `atelier:build`), dans cette session, sans `step-runner` ni brief. La skill d'étape fait son étape, lance ses sous-agents (implementer, reviewer, test-writer…) et pose elle-même ses sollicitations à l'utilisateur : ne les relaie pas, n'ajoute rien. Traite la suite à l'étape 4.
+
+### Question sur les ADR proposés
+
+Un ADR proposé se tranche de préférence avant le code qui s'appuie dessus, mais ne bloque pas l'étape : c'est à l'utilisateur de choisir. Pose-lui la question toi-même, dans les deux modes (`step-runner` et `direct`) et à tous les niveaux de supervision, `minimal` compris (ADR 0013) : ne choisis jamais à sa place. Une seule question, qui cite tous les ADR de `proposedAdrs` pas encore évoqués et nomme l'étape (`command`) en attente :
+
+- **trancher maintenant** (recommandé) : l'étape n'est pas lancée ; l'utilisateur lance `/atelier:adr NNNN`, puis `/atelier:autopilot` pour reprendre ;
+- **continuer sans** : l'étape est lancée ; si l'ADR est rejeté plus tard, du code sera peut-être à reprendre ; s'il change ou est rejeté après la revue du chantier, elle n'est pas refaite d'elle-même ; il sera exigé avant la clôture.
+
+Sans réponse, rien n'est lancé. La réponse vaut pour tous les ADR cités :
+
+- **choix clair de continuer** : retiens leurs numéros et poursuis le `run` avec la réponse de la CLI déjà reçue, sans la rappeler ; la question ne revient pas pour eux pendant ce lancement ;
+- **trancher maintenant** : arrête-toi sans lancer l'étape ; indique `/atelier:adr NNNN` pour le plus petit numéro cité, rappelle les autres, puis `/atelier:autopilot` ;
+- **toute autre réponse** (pause, amendement, rejet de l'ADR, réponse floue) : arrête-toi sans lancer l'étape et indique la commande que l'utilisateur lance, s'il y en a une (`/atelier:adr NNNN` pour un rejet, `/atelier:amend <quoi, pourquoi>` pour un amendement, comme à l'étape 3), sans rien accepter ni rejeter toi-même.
 
 ## 3. Compte rendu du sous-agent (mode `step-runner`)
 
