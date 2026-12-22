@@ -66,7 +66,7 @@ Le **rattrapage** a lieu à chaque poussée réussie sur le registre depuis ce c
 - **numéro au plus égal au compteur, réservé pour un autre identifiant** : rien n'est écrit, et la **collision est signalée** aussitôt, en nommant le commit qui a pris le numéro (identifiant, titre, auteur, date) et le chantier ou l'ADR local à renuméroter ;
 - **numéro au plus égal au compteur, sans aucune réservation** (trou laissé par un saut du compteur, sujet poussé à la main) : rien n'est écrit, et un message distinct le signale (« sous le compteur sans réservation ») ; le numéro reste en attente jusqu'à ce que l'utilisateur le retire (`atelier reserve --drop <ID>`), une fois le chantier renuméroté ou abandonné.
 
-Un numéro rattrapé quitte le fichier. Un fichier illisible est signalé en nommant le fichier et l'élément fautif (ADR 0037), puis lu comme vide et **jamais réécrit** : la réservation a lieu quand même, mais un numéro qui devrait y être noté ne l'est pas, et le message le dit. Sans remote du tout, il n'y a ni registre ni rattrapage : la numérotation suit les sources actuelles, comme aujourd'hui, sans fichier en attente.
+Un numéro rattrapé quitte le fichier. Un fichier illisible est signalé en nommant le fichier et l'élément fautif (ADR 0037), puis lu comme vide et **jamais réécrit** : la réservation a lieu quand même, mais un numéro qui devrait y être noté ne l'est pas, et le message le dit. Sans remote du tout, il n'y a ni registre ni rattrapage : la numérotation suit les sources actuelles, comme aujourd'hui, sans fichier en attente ni message ; `reserve` et `adr new` sortent avec le code 0 (avec `--json` : `reserved` à `false`, raison `no-remote`), `--sync` avec 0, et `--check` avec 3, sans rien noter.
 
 **Sortie** de `atelier reserve` (réservation, `--sync`, `--drop`) :
 
@@ -77,13 +77,13 @@ Un numéro rattrapé quitte le fichier. Un fichier illisible est signalé en nom
 | Collision ou numéro sous le compteur sans réservation, au rattrapage (l'emporte sur 3) | 5 | l'identifiant réservé ou noté, s'il y en a un | chaque cas |
 | Erreur d'usage | 1 | — | le message |
 
-Avec `--json`, la sortie porte l'identifiant, `reserved`, les numéros rattrapés, les collisions et la raison. `--sync` sans rien en attente rend 0 sans accès au réseau ; `--drop` d'un identifiant absent du fichier est une erreur d'usage (1). Le type `ADR` est accepté (`atelier reserve ADR '<titre>'`), pour renuméroter un ADR après une collision.
+Avec `--json`, la sortie porte l'identifiant, `reserved`, les numéros rattrapés, les collisions et la raison. `--sync` sans rien en attente rend 0 sans accès au réseau ; `--drop` d'un identifiant absent du fichier est une erreur d'usage (1) ; un ADR s'y désigne par `ADR NNNN`, en un ou deux arguments ; `--drop` réussi n'écrit rien sur la sortie standard, nomme le numéro retiré sur la sortie d'erreur et sort avec 0. `--sync` avec des numéros en attente, sur un remote sans branche `atelier`, l'amorce comme une réservation (voir « Amorçage »), sans réservation demandée, et l'annonce. Le type `ADR` est accepté (`atelier reserve ADR '<titre>'`), pour renuméroter un ADR après une collision.
 
 **Amorçage.** Quand la branche `atelier` n'existe pas sur le remote (premier usage, ou branche recréée), la première réservation commence par récupérer toutes les branches du remote, par un refspec explicite (`+refs/heads/*:refs/remotes/<remote>/*`), qu'un clone partiel ne suit pas sinon. Elle crée ensuite la branche par un commit sans parent qui pose chaque compteur au plus grand numéro trouvé par :
 - pour les chantiers, les sources de `next-id`, les dossiers de chantier étant lus dans toutes les branches, et pas seulement dans l'arbre courant ;
 - pour les ADR, les sources de la numérotation des ADR.
 
-Les numéros en attente de ce clone que l'amorçage a comptés (son propre dossier ou ADR créé hors ligne) sont réservés par des commits `reserve` juste après le commit racine, et rattrapés : ils ne passent jamais pour des collisions. Puis elle réserve comme ci-dessus. Sa sortie annonce la création de la branche `atelier` sur le remote. Lors de deux amorçages simultanés, le second push est refusé et le second clone recommence sur la branche créée.
+Le commit racine pose chaque compteur au plus grand numéro des sources hors identifiants du fichier en attente (un identifiant en attente compte s'il figure tel quel dans les sources : son propre dossier ou ADR créé hors ligne). Les numéros en attente au-dessus de cette valeur sont réservés par des commits `reserve` juste après le commit racine, et rattrapés : ils ne passent jamais pour des collisions ; ceux d'en dessous suivent le classement du rattrapage. Un même identifiant pris aussi par un autre clone avant l'amorçage n'est pas signalé (limite). Puis elle réserve comme ci-dessus. Sa sortie annonce la création de la branche `atelier` sur le remote. Lors de deux amorçages simultanés, le second push est refusé et le second clone recommence sur la branche créée.
 
 **Une fois amorcé, le registre est la seule source** des numéros ; les sources actuelles ne servent plus qu'à l'amorçage et à une réservation impossible sans registre lisible.
 
@@ -99,9 +99,9 @@ Un numéro non réservé (code 3) est signalé sans bloquer ; une collision (cod
 | Cas | Code de sortie | Comportement de `/atelier:new` |
 |---|---|---|
 | Réservé sans dossier : un commit `reserve` du registre porte ce numéro (même type ou non), et aucun dossier de chantier ne le porte sur aucune branche ; la sortie donne l'identifiant, le titre, l'auteur et la date de la réservation | 0 | affiche la réservation et demande une confirmation explicite : rien ne dit quel clone ou quelle session l'a faite, peut-être encore en cours |
-| Refusé : numéro jamais réservé, ou déjà porté par un dossier (la raison nomme la branche) | 2 | arrêt, consigne de réserver |
+| Refusé : numéro jamais réservé, ou déjà porté par un dossier de chantier (même numéro, quel que soit le type), commité sur une branche locale ou distante après récupération, ou présent dans l'arbre courant (la raison nomme la branche) | 2 | arrêt, consigne de réserver |
 | Non vérifié : registre illisible (pas de remote choisi, échec de la récupération, branche absente ou qui n'est pas un registre) | 3 | avertissement, puis on continue ; `--check` a noté l'identifiant en attente, avec le titre, pour le rattrapage (sans doublon) |
-| Refusé hors ligne : registre illisible et identifiant au-delà du prochain numéro visible (ref de suivi et numéros en attente) : reprendre un numéro suppose qu'il existe déjà | 2 | arrêt |
+| Refusé hors ligne : registre illisible et identifiant au-delà du prochain numéro visible, soit le plus grand de la ref de suivi (à défaut, des sources actuelles) et des numéros en attente, plus un ; un identifiant égal à ce numéro est accepté comme non vérifié : reprendre un numéro suppose qu'il existe déjà | 2 | arrêt |
 | Erreur d'usage | 1 | arrêt |
 
 Avec `--json`, la sortie porte `status` (`reserved`, `refused`, `unverified`), la raison et le commit de réservation. Un identifiant fourni ne fait jamais avancer le compteur, sauf au rattrapage d'un identifiant non vérifié qui le dépasse, ce qui ne peut le porter qu'au prochain numéro visible au moment du contrôle. Les numéros posés par l'amorçage n'ont pas de commit `reserve` : ils ont tous déjà un dossier ou une branche, rien n'est à reprendre ; un chantier d'avant le registre, perdu, ne peut donc plus être recréé sous son identifiant.
@@ -171,7 +171,8 @@ Questions si manquant : chaque critère peut-il devenir un test, ou se vérifier
   - la branche `atelier` du remote est créée par un commit sans parent qui pose `last-work-item-id` à `130\n` et `last-adr-id` à `54\n` ;
   - ce commit est suivi d'un commit `reserve FEAT-131 · Titre` qui pose `last-work-item-id` à `131\n` ;
   - la sortie annonce la création de la branche ;
-  - la commande rend FEAT-131 avec le code 0.
+  - la commande rend FEAT-131 avec le code 0 ;
+  - dans le même état initial, avec FEAT-131 en attente, `atelier reserve --sync` crée la branche de la même façon, rattrape FEAT-131 et annonce la création.
 - [ ] AC-2 : Étant donné une branche `atelier` distante dont `last-work-item-id` vaut 130, quand `atelier reserve FIX 'Titre'` s'exécute, alors :
   - elle pousse sans force un commit dont le parent est l'ancienne pointe, qui ne change que `last-work-item-id` (`131\n`) et porte le sujet `reserve FIX-131 · Titre` ;
   - elle rend FIX-131 avec le code 0 ;
@@ -188,7 +189,7 @@ Questions si manquant : chaque critère peut-il devenir un test, ou se vérifier
   et ne change jamais le registre, ni le fichier des numéros en attente hors du cas 3.
 - [ ] AC-8 : Étant donné un projet en compagnon, quand un chantier ou un ADR est numéroté, alors la branche `atelier` est lue et poussée sur le remote du compagnon, un numéro en attente est noté dans le dossier git du compagnon, et le dépôt du code ne reçoit aucune branche, aucun commit ni aucun fichier.
 - [ ] AC-9 : Étant donné toute réservation, quand la CLI pousse, alors les arguments du push contiennent `--no-verify` et ne contiennent ni option de force ni suppression de branche (vérifié par test sur les arguments et par revue du code).
-- [ ] AC-10 : Étant donné une ref de suivi `atelier` dont `last-work-item-id` vaut 130, quand `atelier next-id FEAT` s'exécute, alors il rend FEAT-131 sans accès au réseau, sans rien commiter ni pousser ; avec un numéro 131 en attente, il rend FEAT-132 ; sans ref de suivi, il rend le numéro suivant des sources actuelles, comme aujourd'hui.
+- [ ] AC-10 : Étant donné une ref de suivi `atelier` dont `last-work-item-id` vaut 130, quand `atelier next-id FEAT` s'exécute, alors il rend FEAT-131 sans accès au réseau, sans rien commiter ni pousser ; avec un numéro 131 en attente, il rend FEAT-132 ; sans ref de suivi, il rend le numéro suivant des sources actuelles, comme aujourd'hui. Dans un dépôt sans aucun remote, `atelier reserve FEAT 'Titre'` rend le numéro suivant des sources avec le code 0, sans message, sans fichier en attente, et `--json` porte `reserved` à `false` et la raison `no-remote`.
 - [ ] AC-11 : Étant donné le chantier livré, quand on lance `atelier conventions reserves-id FEAT-1`, alors la commande répond par l'usage de `conventions`, qui ne cite plus `reserves-id`.
 - [ ] AC-12 : Étant donné le chantier livré, quand on relit `skills/new/SKILL.md`, alors (vérifié par revue) :
   - type, titre, parent et choix de branche sont demandés avant la numérotation, le nom de la branche après ;
@@ -210,7 +211,7 @@ Questions si manquant : chaque critère peut-il devenir un test, ou se vérifier
 - [ ] AC-23 : Étant donné un dépôt nu sans branche `atelier` et un clone qui a créé hors ligne FEAT-131 (dossier) et noté FEAT-131 en attente, quand `atelier reserve FIX 'Titre'` s'exécute en ligne, alors l'amorçage pose le compteur à 130 puis réserve `reserve FEAT-131 · <titre>`, puis `reserve FIX-132 · Titre`, sans signaler de collision.
 - [ ] AC-24 : Étant donné FEAT-129 en attente et un registre à 133 sans aucun commit `reserve` pour 129, quand `atelier reserve --sync` s'exécute, alors il ne pousse rien pour 129, le signale comme « sous le compteur sans réservation », distinct d'une collision, et sort avec le code 5.
 - [ ] AC-25 : Étant donné ADR 0056 en attente et un registre où `reserve ADR 0056 · Autre` existe, quand `atelier adr new <slug> 'Titre'` s'exécute en ligne, alors il crée l'ADR demandé sous le numéro suivant le compteur, signale la collision sur 0056, et sort avec le code 5.
-- [ ] AC-26 : Étant donné un fichier des numéros en attente illisible et un remote injoignable, quand `atelier reserve FEAT 'Titre'` s'exécute, alors elle rend un numéro non réservé (code 3), dit qu'il n'a pas pu être noté, et laisse le fichier inchangé ; `--sync` sans rien en attente rend 0 sans accès au réseau ; `--drop` d'un identifiant absent rend 1.
+- [ ] AC-26 : Étant donné un fichier des numéros en attente illisible et un remote injoignable, quand `atelier reserve FEAT 'Titre'` s'exécute, alors elle rend un numéro non réservé (code 3), dit qu'il n'a pas pu être noté, et laisse le fichier inchangé ; `--sync` sans rien en attente rend 0 sans accès au réseau ; `--drop` d'un identifiant absent rend 1 ; avec ADR 0056 en attente, `--drop ADR 0056` et `--drop 'ADR 0056'` le retirent, avec le code 0 et rien sur la sortie standard.
 
 ## 6. Non-fonctionnel
 <!-- Une ligne chacun, ou « N/A » + raison.
@@ -227,3 +228,4 @@ Deux clones d'un même dépôt nu, comme dans les tests de FIX-113, et un compag
 
 ## Amendements
 <!-- Après signature : une entrée datée par modification de la spec (date, quoi, pourquoi). -->
+- 2026-12-22 : cinq précisions relevées par le planner à la conception (réponses par défaut retenues avec l'utilisateur) : sortie sans aucun remote (AC-10 complété) ; valeur de la racine d'amorçage hors numéros en attente, et limite associée (AC-23) ; portée de « porté par un dossier » et du prochain numéro visible pour `--check` ; `--sync` qui amorce une branche absente quand des numéros attendent (AC-1 complété) ; désignation d'un ADR pour `--drop` et sortie de `--drop` (AC-26 complété).
