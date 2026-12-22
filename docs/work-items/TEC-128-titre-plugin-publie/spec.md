@@ -2,7 +2,7 @@
 id: TEC-128
 type: TEC
 title: Version éprouvée du titre de session avec le plugin publié
-status: signed
+status: done
 tdd: no
 supervision: light
 branch: claude/titre-publie-179794333528043
@@ -13,6 +13,7 @@ rel_origin: FEAT-122/F1, FIX-121/F1
 spec_reviewed_at: 2026-12-22
 reviewed_commit: 40b7fef43de10c9d47ec227bebb547a60c8e3258
 slice: 1
+done_at: 2026-12-22
 ---
 
 # TEC-128 Version éprouvée du titre de session avec le plugin publié

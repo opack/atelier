@@ -37,6 +37,6 @@ Une revue de portée chantier (tranche unique), au commit bc517c1 : aucun bloqua
 |---|---|
 | RD1. Titre « posé dès le premier prompt d'une session neuve » sans la condition du chantier actif | corrigé (1951e0c) |
 
-- Verdict :
-- Validé par :
-- Date :
+- Verdict : accepté
+- Validé par : Opack
+- Date : 2026-12-22
