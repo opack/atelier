@@ -11,6 +11,7 @@ source: https://github.com/opack/atelier/actions/runs/51183502949
 signed_by:
 signed_at:
 rel_origin: TEC-71
+spec_reviewed_at: 2026-12-22
 ---
 
 # FIX-129 Publication du site bloquée par le contrôle de version
