@@ -146,3 +146,9 @@ Une entrée écrite par l'IA sans accord de l'utilisateur, à tout niveau de sup
 ## 2026-12-22 : revue 1 de la tranche 2
 - RB1 : sans aucun remote, le numéro rendu dépasse aussi les numéros déjà en attente du clone (ADR 0055), le fichier étant lu sans jamais être écrit ; un fichier illisible est signalé, code 0. Remplace le choix « le fichier des numéros en attente n'est ni lu ni écrit » de l'entrée « choix d'implémentation de la tranche 2 », qui contredisait l'ADR 0055 ; la spec (AC-10, § Hors ligne) est amendée dans ce sens. Écarté : une exception à l'ADR.
 - RD5 : le nettoyage du fichier temporaire après un échec d'écriture ne lève jamais ; le message dit que le numéro n'a pas pu être noté.
+
+## 2026-12-22 : tests de la tranche 3
+- Contrat `--json` de `reserve` fixé par des tests : `id`, `reserved`, `reason` (codes `no-remote`, `no-remote-chosen`, `fetch-failed`, `not-a-registry`, `push-failed`, `refused`, `null` quand réservé), `message` (texte, `null` sans remote ou quand réservé), `caughtUp`, `collisions` (`[{ id, reservation: { id, title, author, date } }]`), `belowCounter` ; `id` à `null` pour `--sync`. Écarté : laisser des champs libres, que l'implémentation aurait fixés sans relecture.
+- Les tests des codes de `reason` portent l'AC de la situation qu'ils créent (AC-4, AC-5, AC-10, AC-15, AC-17), comme OD3 ; « le code 5 l'emporte sur 3 » porte AC-19 et « rattrapage impossible faute de réseau, code 3 » AC-26, ces comportements venant du tableau de sortie de la spec. Écarté : amender la spec pour un AC dédié.
+- Test pur de lecture d'un sujet `reserve <ID> · <titre>` écarté (son import manquant empêchait le chargement d'un fichier figé) ; couvert de bout en bout (titre contenant « · », sujet écrit à la main, sujet `reserve FEAT-129` sans titre).
+- `registry-reasons.test.mjs`, absent du plan, reçoit les tests des codes de `reason` : `registry-offline.test.mjs` aurait dépassé 400 lignes.
