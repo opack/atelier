@@ -93,6 +93,6 @@ Les 35 pages du site sont réécrites dans le registre d'une documentation techn
 | RD41. Une phrase en équation reste sur le site (« 1 worktree = 1 branche… ») | corrigé (ddf58b0) |
 | RD42. Propriété `path` inutilisée dans le garde-fou | corrigé (ddf58b0) : aucune assertion modifiée |
 
-- Verdict :
-- Validé par :
-- Date :
+- Verdict : accepté
+- Validé par : Opack
+- Date : 2026-12-22

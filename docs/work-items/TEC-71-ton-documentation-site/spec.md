@@ -2,7 +2,7 @@
 id: TEC-71
 type: TEC
 title: Ton de documentation pour le site
-status: signed
+status: done
 tdd: no
 branch: tec/TEC-71-ton-documentation-site
 created_at: 2026-12-05
@@ -17,6 +17,7 @@ overfit_checked_at:
 adrs_reviewed: 0049
 last_slice: 9
 reviewed_commit: e3dd9172e5e69aeb05455786f906cd034507b6ca
+done_at: 2026-12-22
 ---
 
 # TEC-71 Ton de documentation pour le site
