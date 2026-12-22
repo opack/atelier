@@ -10,8 +10,7 @@ import {
 } from '../registry.mjs'
 import { maskedAddress, remoteRefusalMessage } from '../remote.mjs'
 import { visibleAdrPaths } from './adr.mjs'
-import { catFileBatch, gitOutput, gitRaw, remoteEnv, runGit } from './common.mjs'
-import { PUSH_LIMIT_MS } from './commit-docs.mjs'
+import { catFileBatch, gitOutput, gitRaw, PUSH_LIMIT_MS, remoteEnv, runGit } from './common.mjs'
 import { usedIdentifiers } from './identifiers.mjs'
 import { defaultBranchRemote } from './remote.mjs'
 
