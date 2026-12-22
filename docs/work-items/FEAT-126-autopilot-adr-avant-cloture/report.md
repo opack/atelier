@@ -50,6 +50,7 @@ Tests dans `plugins/atelier/test/`.
 
 ## 7. Suites
 - F1 : éprouver la question en conditions réelles une fois la version 0.40.0 installée, par exemple sur TEC-71 (ADR 0049) : elle apparaît avant l'étape, « continuer sans » enchaîne sans la reposer, et son retour à chaque lancement ne gêne pas ; sinon, rouvrir le choix de ne pas enregistrer la réponse.
+  - faite le 2026-12-22 : éprouvée en conditions réelles sur TEC-71 (ADR 0049) : la question revient à chaque lancement de l'autopilot, « continuer sans trancher » enchaîne, et ce retour ne gêne pas l'utilisateur
 
 ## 8. Verdict de revue
 Tranche 1 : une revue, aucun point. Tranche 2 : deux revues, deux corrections de forme. Chantier : une revue, aucun point, validée par Opack le 2026-12-22 (commit revu `e5e1443`).
