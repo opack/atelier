@@ -4,7 +4,7 @@ type: FEAT
 title: L'autopilot ne réclame un ADR proposé qu'avant la clôture
 status: draft
 tdd: yes
-supervision: full    # full | light | minimal : vide = défaut du projet (full), fixé à la signature
+supervision: light   # full | light | minimal : vide = défaut du projet (full), fixé à la signature
 branch: claude/beautiful-wozniak-chr0ox
 created_at: 2026-12-22
 signed_by:
