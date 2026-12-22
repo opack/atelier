@@ -13,10 +13,10 @@ rel_replaces: FEAT-124
 spec_reviewed_at: 2026-12-22
 adrs_reviewed: 0055
 slice_tdd: yes
-tests_reviewed_at: 2026-12-22
-tests_commit: 3b77e09
+tests_reviewed_at: 
+tests_commit: 
 slice: 3
-overfit_checked_at: 2026-12-22
+overfit_checked_at: 
 slice_base: a8f1b739966b95873ea3bf6a963230343d6c548b
 ---
 
@@ -241,3 +241,4 @@ Deux clones d'un même dépôt nu, comme dans les tests de FIX-113, et un compag
 - 2026-12-22 : tests rouverts (gel quitté : 22e154d) (Claude) : RD5 (revue 1, tranche 2) : test ajouté pour un échec d'écriture du fichier des numéros en attente (code 3, identifiant rendu, pas pu être noté, fichier inchangé)
 - 2026-12-22 : sans aucun remote, le numéro rendu (`reserve`, `adr new`) dépasse aussi les numéros déjà en attente du clone, sans rien noter, et un fichier des numéros en attente illisible est signalé (AC-10 et § Hors ligne), pour suivre l'ADR 0055 (« au-dessus […] des numéros en attente du clone ») que la spec contredisait (RB1, revue 1, tranche 2)
 - 2026-12-22 : tests regelés : 89e596a
+- 2026-12-22 : tests rouverts (gel quitté : 3b77e09) (Claude) : OD5, OD6 (surapprentissage tranche 3) : tests ajoutés pour une nouvelle tentative pendant un rattrapage (AC-19) et le classement entre compteurs (AC-19, AC-24)
