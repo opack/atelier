@@ -199,3 +199,25 @@ Informations : remarques du relecteur sans rien à trancher, sans identifiant ; 
   - Les autres titres hors règle repérés sont sur des pages des tranches 6 à 8.
   - La résolution du conflit de `supervision.md` (fusion de FEAT-126) est jugée juste.
 - Bilan de la revue : aucun bloquant ; cinq points corrigés, relance sur les corrections.
+
+## Revue 2 : tranche 5 : 2026-12-22
+- Commit revu : dff81d3
+- Base : fcfcc56 (slice_base)
+- Corrections depuis la revue 1 : 94f07fd, 92d84c7
+
+### Bloquant
+| Point | Fichier | Traitement |
+|---|---|---|
+| Aucun | | |
+
+### À discuter
+| Point | Fichier | Traitement |
+|---|---|---|
+| RD23. L'exception des titres repères cite « Sans le plugin », présent sur une seule page | `adr/0049-style-d-ecriture-du-site.md:33`, `site/cycle/intention.md:75` | corrigé (0779909, 1a83ebb) : exemple retiré, titre renommé ; option (a) choisie par l'utilisateur, sans troisième revue |
+
+- Informations :
+  - RD18, RD19, RD20 et RD21 jugés réglés, sans régression ; RD22 réglé pour « Avec atelier », le reste repris par RD23.
+  - `tests.md:136` : le « elle » qui suit « la spec est commitée aussitôt » désigne la commande mais peut se lire « la spec » ; ambiguïté antérieure au chantier.
+  - `installation.md:29` « Dans une session cloud » (tranche 7) est un complément non répété ; le renommer obligera à corriger les liens qui visent son ancre.
+  - L'entrée de la tranche 9 dans `plan.md` ne cite ni l'amendement de RD13 ni celui des titres repères ; ils ne sont notés que dans `review.md` et `decisions.md`.
+- Bilan de la revue : aucun bloquant ; RD23 corrigé, sans nouvelle relance.
