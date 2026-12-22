@@ -6,8 +6,8 @@ import { FIXED_NAMES } from '../lib/common.mjs'
 import { git, makeRepository, runCli, temporaryDirectory } from './helpers.mjs'
 import {
   pendingLines, pendingNumbersPath, REGISTRY, REGISTRY_COUNTERS, refsOf, registrySubjects, registryWorld,
-  removePendingNumbers, setRegistry, traceFile, tracedCommands, trackRegistry, withRefusingRemote, withUnreachableOrigin,
-  writePendingNumbers,
+  removePendingNumbers, setRegistry, setRegistryAs, traceFile, tracedCommands, trackRegistry, withRefusingRemote,
+  withUnreachableOrigin, writePendingNumbers,
 } from './helpers-registry.mjs'
 
 // The catch-up of the pending numbers (ADR 0055), at each push on the registry from the clone and alone by
@@ -24,7 +24,7 @@ const OTHER = { name: 'Camille Martin', email: 'camille@example.com', date: '202
 function setHistory(bare, commits) {
   let parent = null
   for (const [workItem, adr, subject, author] of commits) {
-    parent = setRegistry(bare, { 'last-work-item-id': `${workItem}\n`, 'last-adr-id': `${adr}\n` }, { parent, subject, author })
+    parent = setRegistryAs(bare, { 'last-work-item-id': `${workItem}\n`, 'last-adr-id': `${adr}\n` }, { parent, subject, author })
   }
   return parent
 }

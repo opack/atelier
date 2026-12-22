@@ -1,7 +1,8 @@
 // Utilities shared by the tests of the number registry (ADR 0055): a bare repository `origin` holding the branch
 // `atelier`, clones of it, the traces of the git commands run, and the file of the pending numbers of a clone.
 import { execFileSync } from 'node:child_process'
-import { chmodSync, existsSync, readFileSync, rmSync, writeFileSync } from 'node:fs'
+import { chmodSync } from 'node:fs'
+import { existsSync, readFileSync, rmSync, writeFileSync } from 'node:fs'
 import { join, resolve } from 'node:path'
 import { FIXED_NAMES } from '../lib/common.mjs'
 import { git, makeRepository, temporaryDirectory } from './helpers.mjs'
@@ -33,12 +34,22 @@ function gitWithInput(directory, input, ...gitArguments) {
 }
 
 // Points the branch `atelier` of `bare` at a new commit whose tree holds `files` (name → content): without parent,
-// or on top of `parent`. `author` ({ name, email, date }) replaces the identity and the date of the tests.
-export function setRegistry(bare, files, { parent = null, subject = 'registre', author = null } = {}) {
+// or on top of `parent`.
+export function setRegistry(bare, files, { parent = null, subject = 'registre' } = {}) {
   const entries = Object.entries(files).map(([name, content]) => `100644 blob ${gitWithInput(bare, content, 'hash-object', '-w', '--stdin')}\t${name}\n`)
   const tree = gitWithInput(bare, entries.join(''), 'mktree')
-  const commitArguments = ['commit-tree', tree, ...(parent ? ['-p', parent] : []), '-m', subject]
-  const tip = (author ? commitAs(bare, author, commitArguments) : git(bare, ...commitArguments)).trim()
+  const tip = git(bare, 'commit-tree', tree, ...(parent ? ['-p', parent] : []), '-m', subject).trim()
+  git(bare, 'update-ref', REGISTRY, tip)
+  return tip
+}
+
+// Same as `setRegistry`, the commit made by `author` ({ name, email, date }) instead of the identity and the date of
+// the tests; without `author`, the identity of the tests.
+export function setRegistryAs(bare, files, { parent = null, subject = 'registre', author = null } = {}) {
+  if (!author) return setRegistry(bare, files, { parent, subject })
+  const entries = Object.entries(files).map(([name, content]) => `100644 blob ${gitWithInput(bare, content, 'hash-object', '-w', '--stdin')}\t${name}\n`)
+  const tree = gitWithInput(bare, entries.join(''), 'mktree')
+  const tip = commitAs(bare, author, ['commit-tree', tree, ...(parent ? ['-p', parent] : []), '-m', subject]).trim()
   git(bare, 'update-ref', REGISTRY, tip)
   return tip
 }
