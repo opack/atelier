@@ -264,3 +264,31 @@ Informations : remarques du relecteur sans rien à trancher, sans identifiant ; 
 - Informations :
   - RD24, RD25, RD26 et RD27 jugés réglés, sans régression.
 - Bilan de la revue : aucun point.
+
+## Revue 1 : tranche 7 : 2026-12-22
+- Commit revu : b58edbd
+- Base : 734f778 (slice_base)
+
+### Bloquant
+| Point | Fichier | Traitement |
+|---|---|---|
+| Aucun | | |
+
+### À discuter
+| Point | Fichier | Traitement |
+|---|---|---|
+| RD28. « Le seul ajout prévu à un bilan clos » est inexact en compagnon | `site/cycle/cloture.md:41`, `decisions.md` | corrigé (be668b0, e89a1a2) : portée limitée à la section « Suites » |
+| RD29. Le plan décrit encore les sections retirées | `plan.md`, tranches 7 et 8 | corrigé (e89a1a2) |
+| RD30. Pronom ambigu, « Si la réponse est non, la supprimer » | `site/projet/pret-pour-ia.md:11` | corrigé (be668b0) |
+| RD31. Les deux questions du critère d'ADR ne sont pas citées | `site/projet/pret-pour-ia.md:102` | corrigé (be668b0) |
+| RD32. « Une seule ligne » perdu avec le gras | `site/projet/pret-pour-ia.md:51` | corrigé (be668b0) |
+| RD33. « Interdiction de l'IA », la condition a disparu | `site/agent/collaborer.md:27` | corrigé (be668b0) |
+| RD34. Titre « Une session = un chantier », ni infinitif ni groupe nominal | `site/agent/sessions.md:3` | corrigé (be668b0) |
+
+- Informations :
+  - `compagnon.md:8` : « dès que c'est possible » remplace « toujours […] quand c'est possible » ; sens conservé.
+  - `modes.md:3` : « le modèle de sa session » peut désigner l'utilisateur ou l'agent ; c'est la même session.
+  - `collaborer.md:19` : « Les questions à poser avant » couvre aussi trois consignes ; antérieur au chantier.
+  - `compagnon.md:70` : participe mal rattaché (« Lancé dans un dossier enregistré…, le démarrage de session dit… ») ; antérieur au chantier.
+  - L'ADR 0037 ne dit pas combien de temps une section « Mise à jour vers X.Y » reste ; le retrait ne le contredit pas.
+- Bilan de la revue : aucun bloquant ni décision ; sept points corrigés, relance sur les corrections.
