@@ -14,7 +14,7 @@ La clôture ne relit pas et ne corrige pas le code : c’est le rôle de la [rev
 
 `/atelier:close` commence par `atelier use <ID>` pour rattacher le chantier à la branche courante (pour un EPIC, après être passé sur sa branche `epic/<ID>-<slug>`), et commite et pousse la spec si `branch:` a changé. Depuis un fork (`use --here`), la clôture s’arrête sans rien changer : elle se fait sur la branche officielle du chantier, après fusion du fork ou par `/atelier:move`.
 
-La revue doit être enregistrée et à jour (`/atelier:status` le dit). Pour un chantier à plusieurs tranches, c’est la revue du chantier, après la dernière tranche : une tranche encore en cours, ou ajoutée au plan après la dernière revue de tranche, bloque la clôture. Sinon, il faut revenir à `/atelier:review`. Exceptions : un `SPIKE` sans TDD (son code est retiré avant la clôture), et un EPIC sans l’option de branche d’intégration, qui n’a pas de code. Un [EPIC à branche d’intégration](../fondations/types#epic-a-branche-d-integration) exige sa revue d’ensemble à jour, et que les revues de ses enfants soient encore dans l’historique de la branche d’intégration (aucun squash, aucun rebase) ; la clôture nomme l’enfant fautif.
+La revue doit être enregistrée et à jour (`/atelier:status` le dit). Pour un chantier à plusieurs tranches, c’est la revue du chantier, après la dernière tranche : une tranche encore en cours, ou ajoutée au plan après la dernière revue de tranche, bloque la clôture. Si la revue manque ou n’est plus à jour, il faut revenir à `/atelier:review`. Exceptions : un `SPIKE` sans TDD (son code est retiré avant la clôture), et un EPIC sans l’option de branche d’intégration, qui n’a pas de code. Un [EPIC à branche d’intégration](../fondations/types#epic-a-branche-d-integration) exige sa revue d’ensemble à jour, et que les revues de ses enfants soient encore dans l’historique de la branche d’intégration (aucun squash, aucun rebase) ; la clôture nomme l’enfant fautif.
 
 ## Clôture d’un SPIKE
 
@@ -45,7 +45,7 @@ Pour un `FIX`, s’y ajoute la cause réelle (confirmée ou non) et les autres e
 
 ## 3. Verdict
 
-L’utilisateur rend le verdict : accepté, accepté avec exceptions (à préciser), ou refusé (avec ce qui est à reprendre). Il est inscrit dans le bilan avec le nom de l’utilisateur et la date.
+L’utilisateur rend le verdict : accepté, accepté avec exceptions (à préciser), ou refusé (avec ce qui est à reprendre). Le verdict est inscrit dans le bilan avec le nom de l’utilisateur et la date.
 
 ## 4. Vérifications déterministes
 

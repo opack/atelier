@@ -26,13 +26,13 @@ Objectif : moins de cinq minutes de surcoût par rapport à une correction sans 
 ```
 
 ::: info Évolution prévue
-Une commande `/atelier:fix <source>` enchaînera ces étapes, aujourd’hui lancées une à une. Elle sera ajoutée quand l’usage l’aura précisée.
+Une commande `/atelier:fix <source>` enchaînera ces étapes. Elle sera ajoutée quand l’usage l’aura précisée.
 :::
 
 ## Points à établir
 
 - Reproductibilité du bug ; à défaut, signal qui prouvera la correction (zéro événement Sentry sur la release suivante).
 - Preuve de la cause, au-delà de l’intuition.
-- Correction de la cause ou du symptôme.
+- Cible de la correction : la cause, ou seulement le symptôme.
 - Présence du même schéma ailleurs dans le code.
 - Réparation éventuelle des données déjà corrompues.
