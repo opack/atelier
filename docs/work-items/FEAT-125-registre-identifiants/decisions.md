@@ -167,3 +167,4 @@ Une entrée écrite par l'IA sans accord de l'utilisateur, à tout niveau de sup
 - Relecture du regel : test ajouté pour une nouvelle tentative d'un `--sync` qui n'a plus rien à pousser (code 5, collision signalée, numéro gardé en attente).
 - Utilitaires de test en double dans `registry-catch-up-push.test.mjs` et import devenu inutile dans `registry-catch-up.test.mjs` : gardés, nettoyés à une réouverture motivée par autre chose (comme la décision de la tranche 2).
 - Information relevée pour la revue : `atelier reserve FEAT --sync` réserve un numéro au titre « --sync ».
+- Écart au plan : `registry-catch-up-push.test.mjs` s'ajoute aux tests nouveaux (scission de `registry-catch-up.test.mjs` au-delà de 400 lignes) ; plan mis à jour.

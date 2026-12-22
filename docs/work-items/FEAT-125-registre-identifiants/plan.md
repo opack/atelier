@@ -14,7 +14,7 @@ Un domaine pur `lib/registry.mjs` (format strict, sujets `reserve`, classement `
 - `plugins/atelier/lib/common.mjs` : `FIXED_NAMES` (branche `atelier`, `last-work-item-id`, `last-adr-id`, fichier des numéros en attente, `reserve`).
 - `plugins/atelier/lib/cli/registry.mjs`, `lib/cli/registry-command.mjs`, `lib/cli/adr-inventory.mjs` (nouveaux).
 - `plugins/atelier/lib/cli/identifiers.mjs`, `lib/cli/adr.mjs`, `lib/cli.mjs` ; `lib/cli/conventions.mjs` et `lib/conventions.mjs` (retrait de `reserves-id`) ; `lib/adr.mjs` (`ADR_CREATION_RECIPE`).
-- Tests nouveaux : `registry`, `registry-reserve`, `registry-offline`, `registry-catch-up`, `registry-reasons`, `registry-bootstrap`, `registry-check`, `registry-companion` ; adaptés : tests de `next-id`, d'`adr new`, `conventions*.test.mjs`, `companion-roots.test.mjs`, `helpers-adr.mjs` (`adrRecipeProblems`), `architecture-adr.test.mjs`.
+- Tests nouveaux : `registry`, `registry-reserve`, `registry-offline`, `registry-catch-up`, `registry-catch-up-push`, `registry-reasons`, `registry-bootstrap`, `registry-check`, `registry-companion` ; adaptés : tests de `next-id`, d'`adr new`, `conventions*.test.mjs`, `companion-roots.test.mjs`, `helpers-adr.mjs` (`adrRecipeProblems`), `architecture-adr.test.mjs`.
 - Skills `new`, `plan`, `adr`, `review`, `init`, `close` et celles qui renvoient à la recette ; `templates/decisions.md`.
 - Site : pages du §3 de la spec (`site/projet/compagnon.md` et `site/reference/commandes.md` citent `reserves-id`).
 
