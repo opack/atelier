@@ -122,7 +122,7 @@ export function numberRegistryIdAfter(type, highest, pending = []) {
 const SUBJECT_SEPARATOR = ' · '
 
 // The counters once `id` is given: its counter moves up to its number.
-export function numberRegistryCountersWith(counters, id) {
+function numberRegistryCountersWith(counters, id) {
   return { ...counters, [counterOfIdentifier(id)]: numberRegistryNumberOf(id) }
 }
 
@@ -131,11 +131,6 @@ export function numberRegistryCommit({ counters, id, title }) {
   const next = numberRegistryCountersWith(counters, id)
   const files = Object.fromEntries(Object.entries(COUNTER_FILES).map(([counter, name]) => [name, `${next[counter]}\n`]))
   return { id, subject: `${FIXED_NAMES.reserveWord} ${id}${SUBJECT_SEPARATOR}${title.trim()}`, files }
-}
-
-// The commit reserving the next number of `type` on top of `counters`.
-export function numberRegistryReservation({ counters, type, title }) {
-  return numberRegistryCommit({ counters, id: nextNumberRegistryId(type, counters), title })
 }
 
 // ---------- Catch-up ----------
@@ -149,7 +144,7 @@ export function readNumberRegistrySubject(subject) {
 }
 
 // Whether the number of `id` is still to be given: the history of the registry then has nothing to say about it.
-export function isNumberRegistryIdFree(id, counters) {
+function isNumberRegistryIdFree(id, counters) {
   return numberRegistryNumberOf(id) > counters[counterOfIdentifier(id)]
 }
 
@@ -161,6 +156,47 @@ export function classifyPendingNumber(id, counters, reservations) {
   if (reservations.some((reservation) => reservation.id === id)) return { status: 'reserved' }
   const reservation = reservations.find((other) => counterOfIdentifier(other.id) === counterOfIdentifier(id) && numberRegistryNumberOf(other.id) === numberRegistryNumberOf(id))
   return reservation ? { status: 'collision', reservation } : { status: 'below-counter' }
+}
+
+// The commits of a push on top of `counters`: the catch-up of the pending `entries`, in their order, then the
+// reservation asked by `request` ({ type, title }), if any. `reservations`: those read at the tip, the most recent
+// first. → { commits: [{ id, title, counters }] (counters once the commit is made), written (identifiers of the
+// pending entries these commits reserve), caughtUp (also those the registry already had),
+// collisions: [{ id, title, reservation }], belowCounter: [{ id, title }], readCounters }.
+export function planNumberRegistryCatchUp({ counters, entries, request, reservations }) {
+  let current = counters
+  let known = reservations
+  const commits = []
+  const written = new Set()
+  const caughtUp = new Set()
+  const collisions = []
+  const belowCounter = []
+  const reserve = (id, title) => {
+    current = numberRegistryCountersWith(current, id)
+    commits.push({ id, title, counters: current })
+  }
+  for (const { id, title } of entries) {
+    const { status, reservation } = classifyPendingNumber(id, current, known)
+    if (status === 'collision') collisions.push({ id, title, reservation })
+    else if (status === 'below-counter') belowCounter.push({ id, title })
+    else caughtUp.add(id)
+    if (status !== 'free') continue
+    reserve(id, title)
+    written.add(id)
+    known = [{ id, title: title.trim() }, ...known]
+  }
+  if (request) reserve(nextNumberRegistryId(request.type, current), request.title)
+  return { commits, written, caughtUp: [...caughtUp], collisions, belowCounter, readCounters: counters }
+}
+
+// What holds of the catch-up of a `plan` that is not pushed: only what the registry already had, and the numbers
+// already passed by the counters read.
+export function numberRegistryCatchUpWithoutPush({ written, caughtUp, collisions, belowCounter, readCounters }) {
+  return {
+    caughtUp: caughtUp.filter((id) => !written.has(id)),
+    collisions: collisions.filter(({ reservation }) => !written.has(reservation.id)),
+    belowCounter: belowCounter.filter(({ id }) => !isNumberRegistryIdFree(id, readCounters)),
+  }
 }
 
 // ---------- Push ----------

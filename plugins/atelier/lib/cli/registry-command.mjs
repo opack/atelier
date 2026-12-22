@@ -15,6 +15,10 @@ const USAGE = 'Usage : atelier reserve [--json] <TYPE> \'<titre>\' | [--json] --
 const NOT_RESERVED = 3
 const TO_RENUMBER = 5
 
+const SYNC = '--sync'
+const DROP = '--drop'
+const CATCH_UP_OPTIONS = [SYNC, DROP]
+
 function usageError(message) {
   console.error(message)
   process.exit(1)
@@ -23,8 +27,10 @@ function usageError(message) {
 export function commandReserve(commandArguments) {
   const json = commandArguments.includes('--json')
   const [first, ...rest] = commandArguments.filter((argument) => argument !== '--json')
-  if (first === '--drop') return drop(rest)
-  if (first === '--sync') return sync(rest, json)
+  if (first === DROP) return drop(rest)
+  if (first === SYNC) return sync(rest, json)
+  // An option of the catch-up is never a title: a number would be consumed on a mistake of order.
+  if (rest.some((argument) => CATCH_UP_OPTIONS.includes(argument))) usageError(USAGE)
   const [title, ...extra] = rest
   const type = first?.toUpperCase()
   const problem = !first || extra.length ? USAGE : numberRegistryArgumentsProblem(type, title)

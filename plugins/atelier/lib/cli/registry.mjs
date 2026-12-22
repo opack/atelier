@@ -8,9 +8,9 @@ import { nextAdrNumber } from '../adr.mjs'
 import { atelierRootOf, FIXED_NAMES } from '../common.mjs'
 import { highestWorkItemNumber } from '../identifiers.mjs'
 import {
-  classifyNumberRegistryPush, classifyPendingNumber, isNumberRegistryIdFree, nextNumberRegistryId, NUMBER_REGISTRY_ADR_TYPE,
-  NUMBER_REGISTRY_ATTEMPTS, NUMBER_REGISTRY_REASONS, numberRegistryCallLimit, numberRegistryCommit, numberRegistryCountersWith,
-  numberRegistryIdAfter, numberRegistryNumberOf, numberRegistryPushArguments, numberRegistryReservation,
+  classifyNumberRegistryPush, nextNumberRegistryId, NUMBER_REGISTRY_ADR_TYPE, NUMBER_REGISTRY_ATTEMPTS,
+  NUMBER_REGISTRY_REASONS, numberRegistryCallLimit, numberRegistryCatchUpWithoutPush, numberRegistryCommit,
+  numberRegistryIdAfter, numberRegistryNumberOf, numberRegistryPushArguments, planNumberRegistryCatchUp,
   readNumberRegistryPending, readNumberRegistrySubject, readNumberRegistryTip, renderNumberRegistryPending,
 } from '../registry.mjs'
 import { maskedAddress, remoteRefusalMessage } from '../remote.mjs'
@@ -98,43 +98,25 @@ function readReservations(root, head) {
   })
 }
 
-// The commits to push on top of the tip of `registry`: the catch-up of the pending `entries`, in their order, then
-// the reservation asked by `request` ({ type, title }), if any. `written` holds the identifiers these commits
-// reserve, `caughtUp` also those the registry already had.
+// The plan of the push on top of the tip of `registry` (see planNumberRegistryCatchUp), and its commits built:
+// → { plan, head, id (the number reserved for `request`, else null), collisions }.
 function prepareCommits(root, { tip, counters }, { entries, request }) {
+  const reservations = entries.length ? readReservations(root, tip) : []
+  const plan = planNumberRegistryCatchUp({ counters, entries, request, reservations })
   let head = tip
-  let current = counters
-  const written = new Set()
-  const caughtUp = new Set()
-  const collisions = []
-  const belowCounter = []
-  for (const { id, title } of entries) {
-    const reservations = isNumberRegistryIdFree(id, current) ? [] : readReservations(root, head)
-    const { status, reservation } = classifyPendingNumber(id, current, reservations)
-    if (status === 'collision') collisions.push({ id, title, reservation })
-    else if (status === 'below-counter') belowCounter.push({ id, title })
-    else caughtUp.add(id)
-    if (status !== 'free') continue
-    head = registryCommit(root, head, numberRegistryCommit({ counters: current, id, title }))
-    current = numberRegistryCountersWith(current, id)
-    written.add(id)
+  const built = new Map()
+  for (const commit of plan.commits) {
+    head = registryCommit(root, head, numberRegistryCommit(commit))
+    built.set(commit.id, head)
   }
-  let id = null
-  if (request) {
-    const reservation = numberRegistryReservation({ counters: current, ...request })
-    head = registryCommit(root, head, reservation)
-    id = reservation.id
-  }
-  return { head, id, written, caughtUp: [...caughtUp], collisions, belowCounter }
-}
-
-// What holds of the catch-up of `commits` when they are not pushed: only what the registry already had.
-function withoutPush({ written, caughtUp, collisions, belowCounter }) {
-  return {
-    caughtUp: caughtUp.filter((id) => !written.has(id)),
-    collisions: collisions.filter(({ reservation }) => !written.has(reservation.id)),
-    belowCounter,
-  }
+  // A reservation of this very pass has its author and date once its commit is built.
+  const collisions = plan.collisions.map((collision) => {
+    const commit = built.get(collision.reservation.id)
+    if (!commit) return collision
+    const [author, date] = gitRaw(root, ['show', '-s', '--format=%an%x00%aI', commit]).trim().split('\0')
+    return { ...collision, reservation: { ...collision.reservation, author, date } }
+  })
+  return { plan, head, id: request ? plan.commits.at(-1).id : null, collisions }
 }
 
 // Pushes the catch-up of `entries` and the reservation of `request` (null for a catch-up alone) in one go.
@@ -148,9 +130,8 @@ function pushToRegistry(root, remote, { entries, request }) {
   for (let attempt = 1; attempt <= NUMBER_REGISTRY_ATTEMPTS; attempt += 1) {
     const registry = fetchRegistry(context, remote, trackingRef)
     if (registry.reason) return { ...registry, refused }
-    const commits = prepareCommits(root, registry, { entries, request })
-    const { head, id, caughtUp, collisions, belowCounter } = commits
-    const done = { id, caughtUp, collisions, belowCounter }
+    const { plan, head, id, collisions } = prepareCommits(root, registry, { entries, request })
+    const done = { id, caughtUp: plan.caughtUp, collisions, belowCounter: plan.belowCounter }
     // Nothing to write: the registry already holds what could be caught up.
     if (head === registry.tip) return done
     beforePush?.()
@@ -164,14 +145,14 @@ function pushToRegistry(root, remote, { entries, request }) {
     const failure = summary ?? failureOf(pushed)
     if (!retry) {
       const message = `le push sur ${remote}/${BRANCH} a échoué (${failure})`
-      return { reason: NUMBER_REGISTRY_REASONS.pushFailed, message, refused, ...withoutPush(commits) }
+      return { reason: NUMBER_REGISTRY_REASONS.pushFailed, message, refused, ...numberRegistryCatchUpWithoutPush(plan) }
     }
     if (id) refused = numberRegistryNumberOf(id)
     if (attempt === NUMBER_REGISTRY_ATTEMPTS) {
       // Reads the counter once more, so that the number given back passes what the others took meanwhile.
       fetchRegistry(context, remote, trackingRef)
       const message = `${attempt} push refusés sur ${remote}/${BRANCH} (${failure})`
-      return { reason: NUMBER_REGISTRY_REASONS.refused, message, refused, ...withoutPush(commits) }
+      return { reason: NUMBER_REGISTRY_REASONS.refused, message, refused, ...numberRegistryCatchUpWithoutPush(plan) }
     }
   }
 }
