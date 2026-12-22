@@ -292,3 +292,24 @@ Informations : remarques du relecteur sans rien à trancher, sans identifiant ; 
   - `compagnon.md:70` : participe mal rattaché (« Lancé dans un dossier enregistré…, le démarrage de session dit… ») ; antérieur au chantier.
   - L'ADR 0037 ne dit pas combien de temps une section « Mise à jour vers X.Y » reste ; le retrait ne le contredit pas.
 - Bilan de la revue : aucun bloquant ni décision ; sept points corrigés, relance sur les corrections.
+
+## Revue 2 : tranche 7 : 2026-12-22
+- Commit revu : aecb5ab
+- Base : 734f778 (slice_base)
+- Corrections depuis la revue 1 : be668b0, e89a1a2
+
+### Bloquant
+| Point | Fichier | Traitement |
+|---|---|---|
+| Aucun | | |
+
+### À discuter
+| Point | Fichier | Traitement |
+|---|---|---|
+| Aucun | | |
+
+- Informations :
+  - RD28 à RD34 jugés réglés, sans régression.
+  - `decisions.md` ne cite pas les deux questions du critère d'ADR parmi celles mises entre guillemets ; l'ADR 0049 règle déjà ce cas.
+  - `sessions.md` : le titre « Une session par chantier » est repris par sa première puce ; redite sans perte de sens.
+- Bilan de la revue : aucun point.
