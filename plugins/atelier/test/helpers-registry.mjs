@@ -1,7 +1,7 @@
 // Utilities shared by the tests of the number registry (ADR 0055): a bare repository `origin` holding the branch
 // `atelier`, clones of it, the traces of the git commands run, and the file of the pending numbers of a clone.
 import { execFileSync } from 'node:child_process'
-import { existsSync, readFileSync, rmSync, writeFileSync } from 'node:fs'
+import { chmodSync, existsSync, readFileSync, rmSync, writeFileSync } from 'node:fs'
 import { join, resolve } from 'node:path'
 import { FIXED_NAMES } from '../lib/common.mjs'
 import { git, makeRepository, temporaryDirectory } from './helpers.mjs'
@@ -33,18 +33,54 @@ function gitWithInput(directory, input, ...gitArguments) {
 }
 
 // Points the branch `atelier` of `bare` at a new commit whose tree holds `files` (name → content): without parent,
-// or on top of `parent`.
-export function setRegistry(bare, files, { parent = null, subject = 'registre' } = {}) {
+// or on top of `parent`. `author` ({ name, email, date }) replaces the identity and the date of the tests.
+export function setRegistry(bare, files, { parent = null, subject = 'registre', author = null } = {}) {
   const entries = Object.entries(files).map(([name, content]) => `100644 blob ${gitWithInput(bare, content, 'hash-object', '-w', '--stdin')}\t${name}\n`)
   const tree = gitWithInput(bare, entries.join(''), 'mktree')
-  const tip = git(bare, 'commit-tree', tree, ...(parent ? ['-p', parent] : []), '-m', subject).trim()
+  const commitArguments = ['commit-tree', tree, ...(parent ? ['-p', parent] : []), '-m', subject]
+  const tip = (author ? commitAs(bare, author, commitArguments) : git(bare, ...commitArguments)).trim()
   git(bare, 'update-ref', REGISTRY, tip)
   return tip
+}
+
+function commitAs(directory, { name, email, date }, gitArguments) {
+  const env = { ...process.env, GIT_AUTHOR_NAME: name, GIT_AUTHOR_EMAIL: email, GIT_AUTHOR_DATE: date, GIT_COMMITTER_DATE: date }
+  return execFileSync('git', gitArguments, { cwd: directory, env, encoding: 'utf8', stdio: ['ignore', 'pipe', 'pipe'] })
+}
+
+// Moves the branch `atelier` of `bare` one work item number further, as another clone reserving would.
+export function advanceRegistry(bare, title) {
+  const tip = git(bare, 'rev-parse', REGISTRY).trim()
+  const next = Number(git(bare, 'show', `${tip}:last-work-item-id`)) + 1
+  setRegistry(bare, { ...REGISTRY_COUNTERS, 'last-work-item-id': `${next}\n` }, { parent: tip, subject: `reserve FEAT-${next} · ${title}` })
 }
 
 // Fetches the branch `atelier` of origin into its tracking ref, as a reservation would.
 export function trackRegistry(clone) {
   git(clone, 'fetch', '-q', 'origin', `+${REGISTRY}:refs/remotes/origin/atelier`)
+}
+
+// Runs `action` while the remote `origin` of `clone` points at a repository that does not exist; gives back its result.
+export function withUnreachableOrigin(clone, action) {
+  const address = git(clone, 'remote', 'get-url', 'origin').trim()
+  git(clone, 'remote', 'set-url', 'origin', join(temporaryDirectory('atelier-registry-absent-'), 'absent.git'))
+  try {
+    return action()
+  } finally {
+    git(clone, 'remote', 'set-url', 'origin', address)
+  }
+}
+
+// Runs `action` while a `pre-receive` hook of `bare` refuses every push, for another reason than an advanced branch.
+export function withRefusingRemote(bare, action) {
+  const hook = join(bare, 'hooks', 'pre-receive')
+  writeFileSync(hook, '#!/bin/sh\necho "refusé par le serveur" >&2\nexit 1\n')
+  chmodSync(hook, 0o755)
+  try {
+    return action()
+  } finally {
+    rmSync(hook)
+  }
 }
 
 // Subjects of the commits of the registry, the most recent first.
