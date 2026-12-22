@@ -168,3 +168,8 @@ Une entrée écrite par l'IA sans accord de l'utilisateur, à tout niveau de sup
 - Utilitaires de test en double dans `registry-catch-up-push.test.mjs` et import devenu inutile dans `registry-catch-up.test.mjs` : gardés, nettoyés à une réouverture motivée par autre chose (comme la décision de la tranche 2).
 - Information relevée pour la revue : `atelier reserve FEAT --sync` réserve un numéro au titre « --sync ».
 - Écart au plan : `registry-catch-up-push.test.mjs` s'ajoute aux tests nouveaux (scission de `registry-catch-up.test.mjs` au-delà de 400 lignes) ; plan mis à jour.
+
+## 2026-12-22 : revue 1 de la tranche 3
+- RD6 : l'enchaînement du rattrapage passe dans des fonctions pures de `lib/registry.mjs` (`planNumberRegistryCatchUp`, `numberRegistryCatchUpWithoutPush`), testées en pur (`registry-catch-up-plan.test.mjs`) ; le CLI lit les réservations une fois par tentative.
+- D1 (sur RD6) : sans push, un numéro classé « sous le compteur » à cause d'un numéro écrit dans ce passage sort de `belowCounter` (le plan porte les compteurs lus), pour les deux compteurs. Écarté : consigner le code 5 erroné comme limite.
+- RD7 : une option connue (`--sync`, `--drop`, puis `--check`) placée après le type est une erreur d'usage, code 1, sans rien réserver ; un titre exactement égal à une option est donc impossible, comme pour `--json`. Écarté : refuser tout titre commençant par `--` (trop large) ; ne rien faire (un numéro perdu pour de bon sur une inversion d'arguments). Les tests portent l'étiquette AC-26.
