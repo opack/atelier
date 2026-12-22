@@ -47,3 +47,21 @@ Informations : remarques du relecteur sans rien à trancher, sans identifiant ; 
   - `proposedAdrs` n'est nommé que dans `site/reference/commandes.md` ; AC-8 est couvert par les deux pages ensemble.
   - Build du site non lancé par le relecteur ; lancé avant le commit de la tranche, il passe et l'ancre existe.
 - Bilan de la revue : deux corrections directes de forme, AC-7 à AC-9 couverts.
+
+## Revue 2 : tranche 2 : 2026-12-22
+- Commit revu : 43d359ee7160f00e99aa81851946a2060072d657
+- Base : b3f46e524e994481603846256ef59425066eb6d7 (slice_base)
+- Corrections depuis la revue 1 : ea02ba9
+
+### Bloquant
+| Point | Fichier | Traitement |
+|---|---|---|
+| Aucun | | |
+
+### À discuter
+| Point | Fichier | Traitement |
+|---|---|---|
+| Aucun | | |
+
+- Informations : Aucune
+- Bilan de la revue : RD1 et RD2 réglés, aucune régression.
