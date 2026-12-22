@@ -50,7 +50,7 @@ En HEAD détachée, il n’y a pas de branche à laquelle rattacher : aucun chan
 
 `atelier status` indique « (par `branch:`) » quand le chantier vient du repli plutôt que du pointeur, et signale un fork quand le `branch:` de l’arbre courant n’est pas la branche courante. Un EPIC sans branche d’intégration et un chantier clos ne sont jamais présentés comme un fork.
 
-Migration : un chantier ouvert avant cette version n’a pas de `branch:` : il n’est reconnu par aucune branche. Au démarrage d’une session, atelier liste les chantiers ouverts sans `branch:` (seulement quand aucun chantier n’est actif ; un EPIC sans branche d’intégration est ignoré) et propose `/atelier:use <ID>` ; une fois la spec commitée, tous les postes retrouvent le chantier par le repli.
+Un chantier ouvert avant cette version n’a pas de `branch:` : il n’est reconnu par aucune branche. Au démarrage d’une session, atelier liste les chantiers ouverts sans `branch:` (seulement quand aucun chantier n’est actif ; un EPIC sans branche d’intégration est ignoré) et propose `/atelier:use <ID>` ; une fois la spec commitée, tous les postes retrouvent le chantier par le repli.
 
 Le code est bloqué :
 

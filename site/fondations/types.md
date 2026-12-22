@@ -24,7 +24,7 @@ Une restructuration du code, sans changement de comportement.
 
 - **Étapes** : toutes. Conception obligatoire.
 - **Spec** : périmètre, pourquoi maintenant, état cible, preuve de non-régression, stratégie, critère de fin (au moins un critère numéroté `AC-x`).
-- **TDD** : quand c’est oui, ce sont des **tests de caractérisation**, qui figent le comportement actuel et doivent passer avant le refactor.
+- **TDD** : si le TDD est retenu, les tests sont des **tests de caractérisation**, qui figent le comportement actuel et doivent passer avant le refactor.
 
 ::: warning Règle d’or
 Si le comportement change, ce n’est pas un REF : c’est un FEAT ou un FIX.

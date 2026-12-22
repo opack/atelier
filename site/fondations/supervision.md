@@ -23,7 +23,7 @@ Ce qui affaiblit une garantie ou change le contrat revient à l’utilisateur ; 
 | Validation du plan, dont le TDD de chaque tranche | l’utilisateur | l’utilisateur | l’IA ; une tranche sans TDD qui modifie du code est inscrite au dossier de décisions |
 | Modifier ou retirer une assertion figée | l’utilisateur | l’utilisateur | l’IA, inscrite au dossier de décisions |
 | Ajouter un test, reformuler un test sans changer ses assertions | l’utilisateur | l’IA | l’IA |
-| Relecture des tests avant leur gel | relecteur de tests, puis l’utilisateur ; ses corrections directes lui sont soumises | relecteur de tests | relecteur de tests |
+| Relecture des tests avant leur gel | relecteur de tests, puis l’utilisateur, à qui les corrections directes du relecteur sont soumises | relecteur de tests | relecteur de tests |
 | Point de l’overfit-checker | l’utilisateur | comme un point de revue | comme un point de revue |
 | Validation du commit d’une tranche | l’utilisateur | l’IA si aucun point n’attend l’utilisateur | l’IA |
 | Écart au plan en cours de tranche | l’utilisateur | l’IA, consigné ; l’utilisateur s’il touche le périmètre ou le TDD d’une tranche | l’IA, inscrit au dossier de décisions |
@@ -63,7 +63,7 @@ Le commit d’une tranche se fait sans question quand, pendant `/atelier:build`,
 - **Arrêts.** Une correction qui demande d’amender la spec, ou de modifier ou retirer une assertion figée, arrête le travail et sollicite l’utilisateur. Ajouter un test, ou le reformuler sans changer ses assertions, n’est pas demandé à l’utilisateur en `light`.
 - **Relances bornées.** Une relance porte sur le diff des corrections et ne remonte que des bloquants et des décisions. Après deux revues d’une même portée, l’agent n’en lance pas une troisième de lui-même : il présente à l’utilisateur ce qui reste, avec l’option de relancer.
 - **`plan.md` tenu à jour.** Il décrit ce qui a été fait : un écart au plan le met à jour, avec la raison dans `decisions.md`, commités aussitôt après le commit de code qui s’écarte.
-- **Marqueur `(Claude)`.** Une entrée de `decisions.md` écrite par l’IA sans l’accord de l’utilisateur porte `(Claude)` dans son titre : `## AAAA-MM-JJ (Claude) : …`. Une entrée sans ce marqueur porte l’accord de l’utilisateur ; quand celui-ci valide le commit de la tranche, ses décisions perdent le marqueur. Le même marqueur signale, dans les amendements de la spec, une réouverture des tests faite par l’IA sans l’utilisateur (`atelier reopen-tests --ai`).
+- **Marqueur `(Claude)`.** Une entrée de `decisions.md` écrite par l’IA sans l’accord de l’utilisateur porte `(Claude)` dans son titre : `## AAAA-MM-JJ (Claude) : …`. Une entrée sans ce marqueur porte l’accord de l’utilisateur ; quand celui-ci valide le commit de la tranche, les décisions de cette tranche perdent le marqueur. Le même marqueur signale, dans les amendements de la spec, une réouverture des tests faite par l’IA sans l’utilisateur (`atelier reopen-tests --ai`).
 - **Sollicitations.** Toute question de `/atelier:review`, `/atelier:build` et `/atelier:write-tests`, validation comprise, présente les options, une recommandation et la conséquence de chacune.
 
 ## Résolution du niveau
