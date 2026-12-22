@@ -74,3 +74,25 @@
   - `reason` de `--json` encore textuel hors `no-remote` : codes stables en tranche 3 (OD4).
   - test-reviewer a relevé que la spec contredisait l'ADR 0055 sur le cas sans remote, d'où l'amendement de RB1.
 - Bilan de la revue : un bloquant, traité par amendement de la spec et correction ; une correction directe.
+
+## Revue 2 : tranche 2 : 2026-12-22
+- Commit revu : 561d887a6d60a836c98a012baa60b0c144f114fe
+- Base : 29df10d225fdb8c4c881b1f4500e414ba5ffef5d (slice_base) ; diff relu : f2edf1c..561d887
+- Corrections depuis la revue 1 : 89e596a (tests RB1, RD5), d700887 (RB1, RD5)
+
+### Bloquant
+| Point | Fichier | Traitement |
+|---|---|---|
+| Aucun | | |
+
+### À discuter
+| Point | Fichier | Traitement |
+|---|---|---|
+| Aucun | | |
+
+- Informations :
+  - RB1 réglé : spec amendée selon l'ADR 0055, chemin sans remote par `nextUnreservedId`, quatre tests AC-10. RD5 réglé : nettoyage muet, test d'échec d'écriture.
+  - Le test de RD5 porte l'étiquette AC-26, rattachement un peu large (échec d'écriture d'un fichier lisible).
+  - `defaultBranchRemote` appelé deux fois sans remote : un `git` de plus.
+  - `npm test` : 2734 réussis, 3 ignorés, 0 échec ; `check-commits` sans remarque ; aucune alerte de taille.
+- Bilan de la revue : corrections conformes, aucun point nouveau.
