@@ -96,7 +96,7 @@ Il reçoit deux listes que calcule `atelier new-tests --json` ([Ligne de command
 
 Le relecteur de tests n’a ni bloquant ni identifiant de point. Son modèle et son effort se règlent par les options `test_reviewer_model` et `test_reviewer_effort` ([Modèle et effort des sous-agents](../reference/configuration#modele-et-effort-des-sous-agents)). Au regel, il reçoit la raison de la réouverture (les arguments de `/atelier:write-tests` ou l’entrée « tests rouverts » de la spec) ; ces arguments ne règlent ni son modèle ni son effort.
 
-Quand la supervision d’un chantier hors EPIC est invalide, `/atelier:write-tests` s’arrête et cite le problème : corrigez-le (configuration ou spec, voir [La supervision](../fondations/supervision#comment-le-niveau-se-resout)).
+Quand la supervision d’un chantier hors EPIC est invalide, `/atelier:write-tests` s’arrête et cite le problème : corrigez-le (configuration ou spec, voir [La supervision](../fondations/supervision#resolution-du-niveau)).
 
 ## Pas de test pour le principe
 
