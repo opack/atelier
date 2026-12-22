@@ -33,7 +33,7 @@ atelier ne connaît aucun lanceur de tests : il donne à la commande la liste de
 
 - **Fichiers listés** : les fichiers de code qui diffèrent du dernier état vu vert, à n’importe quel niveau (réduit ou complet), y compris ceux commités depuis. Un fichier supprimé y figure ; un fichier renommé y figure sous ses deux chemins, l’ancien et le nouveau. Les chemins non-code en sont exclus : chemins libres (`freePaths`), documents de chantier (`workItemsDir`), `.atelier/`.
 - **Forme** : un fichier texte UTF-8, `.atelier/changed-files`, un chemin par ligne, relatif à la racine du projet, avec des `/`. La variable d’environnement `ATELIER_CHANGED_FILES` donne son chemin absolu.
-- **Destinataires** : seulement aux commandes réduites. Une commande complète est lancée sans cette variable.
+- **Destinataires** : les commandes réduites seulement. Une commande complète est lancée sans cette variable.
 - **Jamais par le shell** : les noms de fichiers ne sont pas substitués dans la commande. Un nom qui contient des espaces, des guillemets, des accents ou `$`, `;`, `&` arrive intact dans le fichier. Pour le garder intact, le passer au lanceur sans shell.
 
 La commande est lancée depuis la racine du projet, avec la même durée maximale qu’une commande complète (`checkTimeoutSeconds`).
