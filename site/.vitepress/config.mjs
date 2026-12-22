@@ -85,7 +85,7 @@ export default defineConfig({
           { text: 'L’autopilot', link: '/agent/autopilot' },
           { text: 'Sessions et worktrees', link: '/agent/sessions' },
           { text: 'Relire du code généré', link: '/agent/revue' },
-          { text: 'Ce qui reste humain', link: '/agent/responsabilites' },
+          { text: 'La part de l’humain', link: '/agent/responsabilites' },
           { text: 'Collaborer', link: '/agent/collaborer' },
         ],
       },

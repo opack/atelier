@@ -33,7 +33,7 @@ atelier est un plugin Claude Code : ses commandes `/atelier:*` se lancent dans u
 /atelier:init
 ```
 
-atelier détecte les commandes de contrôle du projet, crée `docs/work-items/` et `docs/adr/`, ajoute une section « Process » au `CLAUDE.md` et déclare le plugin dans `.claude/settings.json` : les coéquipiers se le voient proposer automatiquement (sauf en session cloud, voir [Installation](../projet/installation#dans-une-session-cloud)).
+atelier détecte les commandes de contrôle du projet, crée `docs/work-items/` et `docs/adr/`, ajoute une section « Process » au `CLAUDE.md` et déclare le plugin dans `.claude/settings.json` : les coéquipiers se le voient proposer automatiquement (sauf en session cloud, voir [Installation](../projet/installation#installation-dans-une-session-cloud)).
 
 ## 3. Ouvrir un chantier
 

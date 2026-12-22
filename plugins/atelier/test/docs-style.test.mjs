@@ -11,15 +11,6 @@ const MINIMUM_PAGES = 35
 // Pages (paths relative to `site/`) not yet rewritten in the style of ADR 0049. The list empties slice by slice
 // as pages are rewritten and disappears with the last slice of TEC-71.
 const PAGES_NOT_YET_REWRITTEN = [
-  'agent/autopilot.md',
-  'agent/collaborer.md',
-  'agent/modes.md',
-  'agent/responsabilites.md',
-  'agent/revue.md',
-  'agent/sessions.md',
-  'projet/compagnon.md',
-  'projet/installation.md',
-  'projet/pret-pour-ia.md',
   'reference/commandes.md',
   'reference/configuration.md',
   'reference/glossaire.md',

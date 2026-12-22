@@ -1,10 +1,10 @@
 # Relire du code généré
 
-Le code généré se relit **comme n’importe quel code**, avec quelques pièges en plus. « L’IA l’a écrit » n’est jamais une explication : l’auteur de la PR répond de chaque ligne.
+Le code généré se relit comme n’importe quel code, avec quelques pièges en plus. « L’IA l’a écrit » n’est jamais une explication : l’auteur de la PR répond de chaque ligne.
 
 ## La checklist
 
-À copier dans la PR. Cochez, ou écrivez « N/A ».
+À copier dans la PR. Cocher, ou écrire « N/A ».
 
 ### Conformité à la spec
 - [ ] Chaque AC est couvert par au moins un test qui le cite (en compagnon : le test que lui associe le `plan.md` du chantier), et ce test passe
@@ -51,7 +51,7 @@ Le code généré se relit **comme n’importe quel code**, avec quelques piège
 
 ## Nommer les points
 
-Chaque remarque d’un sous-agent porte un identifiant stable : `RB1` / `RD1` pour la revue de code, `SB1` / `SD1` pour la relecture de spec, `AB1` / `AD1` pour la relecture d’un ADR, `OB1` / `OD1` pour le surapprentissage. Citez-le plutôt que de paraphraser (« RB2 », pas « le truc du push ») : dans la conversation, les commits, la spec et le bilan, il désigne toujours le même point (pour `SB`/`SD`/`AB`/`AD`/`OB`/`OD`, tant qu’il est cité dans la spec ou `decisions.md` : sinon, son numéro peut être redonné à une session suivante). Voir [Revue](../cycle/revue#_3-traiter-chaque-point).
+Chaque remarque d’un sous-agent porte un identifiant stable : `RB1` / `RD1` pour la revue de code, `SB1` / `SD1` pour la relecture de spec, `AB1` / `AD1` pour la relecture d’un ADR, `OB1` / `OD1` pour le surapprentissage. Le citer plutôt que de paraphraser (« RB2 », pas « le truc du push ») : dans la conversation, les commits, la spec et le bilan, il désigne toujours le même point (pour `SB`/`SD`/`AB`/`AD`/`OB`/`OD`, tant qu’il est cité dans la spec ou `decisions.md` : sinon, son numéro peut être redonné à une session suivante). Voir [Revue](../cycle/revue#_3-traiter-chaque-point).
 
 ## Les pièges spécifiques au code généré
 
