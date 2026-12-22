@@ -80,3 +80,11 @@ Une entrée écrite par l'IA sans accord de l'utilisateur, à tout niveau de sup
 - SD33 : limite écrite (branche poussée par une autre étape sans rattrapage) ; le déclenchement par `commit-docs` peut attendre FEAT-127.
 - Idées retenues : `next-id` tient compte des numéros en attente dans tous les cas ; la portée de l'entrée du 2026-12-22 sur le stock passe à l'ADR que FEAT-127 proposera, l'ADR 0055 ne portant plus le stock.
 - Pas de cinquième relecture, à la demande de l'utilisateur : les points restants relèvent du plan et de la revue.
+
+## 2026-12-22 : relecture de l'ADR 0055, tous les points corrigés
+- AB1 : l'acceptation récupère le remote du dépôt qui porte les ADR, sans jamais bloquer sur son absence ou son échec (règle de l'ADR 0047 reprise).
+- AB2 : seule source tant que le registre est lisible ; sources antérieures de l'amorçage et du repli reprises de l'ADR 0047 (arbre courant, branches connues et du remote, sous-dossiers des ADR) ; repli sans registre lisible écrit.
+- AD1 : rattrapage seulement quand un remote existe, comme la spec.
+- AD2 : l'ADR ne garde que les règles durables du rattrapage et de l'identifiant fourni ; la table des cas reste dans la spec, pour que l'ADR de FEAT-127 complète l'ADR 0055 sans le remplacer.
+- AD3 : contexte rattaché au cas vécu (ADR 0032, FEAT-107 et FEAT-89).
+- AD4 : garantie bornée à une branche ni réécrite ni supprimée.
