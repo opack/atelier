@@ -8,7 +8,7 @@ Le `CLAUDE.md` est lu par Claude au début de chaque session. C’est le seul co
 
 ### La règle : le test de suppression
 
-Chaque ligne est soumise à la question « si je l’enlève, Claude se trompe-t-il ? ». Si la réponse est non, la supprimer.
+Chaque ligne est soumise à la question « si je l’enlève, Claude se trompe-t-il ? ». Si la réponse est non, supprimer la ligne.
 
 N’écrire que ce qui n’est ni devinable, ni lisible dans le code, ni connu de Claude.
 
@@ -48,7 +48,7 @@ N’écrire que ce qui n’est ni devinable, ni lisible dans le code, ni connu d
 
 - Moins de 100 lignes à la racine. Au-delà, déplacer le surplus vers des [règles par dossier](#les-regles-par-dossier-claude-rules), un `CLAUDE.md` de sous-dossier, ou la mémoire.
 - Aucun contenu qui change souvent (avancement, TODO).
-- En cas d’erreur répétée de Claude, ajouter une ligne. Retirer toute ligne inutile. Relire le fichier chaque mois.
+- En cas d’erreur répétée de Claude, ajouter une seule ligne. Retirer toute ligne inutile. Relire le fichier chaque mois.
 
 ## Rangement du contexte
 
@@ -99,8 +99,8 @@ Un ADR (Architecture Decision Record) consigne une règle qui s’impose aux cha
 
 Une décision devient un ADR quand deux questions reçoivent un oui :
 
-1. Un autre chantier devra-t-il la respecter ?
-2. La défaire coûterait-elle plus qu’un chantier, ou rouvrirait-elle un débat déjà tranché ?
+1. « Un autre chantier devra-t-il la respecter ? »
+2. « La défaire coûterait-elle plus qu’un chantier, ou rouvrirait-elle un débat déjà tranché ? »
 
 Ne deviennent jamais des ADR : un choix d’implémentation interne, le traitement d’un point de revue, l’ordonnancement d’un EPIC, une convention mécanique sans alternative débattue (elle va dans le `CLAUDE.md`), une règle qu’un test d’architecture garde déjà et dont le pourquoi est évident.
 

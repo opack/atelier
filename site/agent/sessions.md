@@ -1,6 +1,6 @@
 # Sessions et worktrees
 
-## Une session = un chantier
+## Une session par chantier
 
 Une conversation qui dure dérive : le contexte se remplit, les premières consignes s’estompent. Garder des sessions courtes :
 

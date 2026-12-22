@@ -26,4 +26,4 @@ Avant d’utiliser un agent sur un code qui n’appartient pas à l’utilisateu
 
 ### Interdiction de l’IA
 
-La méthode reste valable sans agent : chantiers identifiés, specs signées, tests d’abord, revue, bilan. Seul l’agent disparaît.
+Quand l’IA est interdite, la méthode reste valable sans agent : chantiers identifiés, specs signées, tests d’abord, revue, bilan. Seul l’agent disparaît.
