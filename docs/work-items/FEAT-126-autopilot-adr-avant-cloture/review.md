@@ -65,3 +65,23 @@ Informations : remarques du relecteur sans rien à trancher, sans identifiant ; 
 
 - Informations : Aucune
 - Bilan de la revue : RD1 et RD2 réglés, aucune régression.
+
+## Revue 1 : chantier : 2026-12-22
+- Commit revu : 0da56f804e756fd4143a51abd347a6d7540084db
+- Base : eec07d3856e5c695cfaefe7167212d4f58621c0b (origin/main)
+
+### Bloquant
+| Point | Fichier | Traitement |
+|---|---|---|
+| Aucun | | |
+
+### À discuter
+| Point | Fichier | Traitement |
+|---|---|---|
+| Aucun | | |
+
+- Informations :
+  - Revérifier l'écart de version avec `main` juste avant la fusion.
+  - À reporter au bilan : dans un projet dont le dossier des ADR est hors des `freePaths`, accepter un ADR après la revue du chantier la périme.
+  - `autopilot.test.mjs` : 388 lignes, sous le seuil de 400.
+- Bilan de la revue : aucun point ; AC-1 à AC-9 couverts, code, skill et site cohérents.
