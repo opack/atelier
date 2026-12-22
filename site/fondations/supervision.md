@@ -39,7 +39,7 @@ Les colonnes `full` et `light` s’appliquent aujourd’hui, à toutes les ligne
 
 ## La supervision et l’autopilot
 
-L’[autopilot](../agent/autopilot) est un axe **indépendant** de la supervision : il lance les commandes d’étape à votre place, jamais il ne répond à la vôtre. Avec lui, `full` vous laisse répondre à tout sans taper de commande d’étape ; `light`, seulement aux décisions ; `minimal`, une fois livrée sa délégation propre, vous place en product owner (la spec et la revue du chantier). Sans lui, vous tapez les mêmes commandes et vous répondez aux mêmes questions. La matrice des six cas est dans [L’autopilot](../agent/autopilot#independant-de-la-supervision).
+L’[autopilot](../agent/autopilot) est un axe **indépendant** de la supervision : il lance les commandes d’étape à votre place, jamais il ne répond à la vôtre. Avec lui, `full` vous laisse répondre à tout sans taper de commande d’étape ; `light`, seulement aux décisions ; `minimal`, une fois livrée sa délégation propre, vous place en product owner (la spec et la revue du chantier). Sans lui, vous tapez les mêmes commandes et vous répondez aux mêmes questions ; l’autopilot n’en ajoute qu’une, à tous les niveaux : [que faire d’un ADR proposé](../agent/autopilot#la-question-sur-un-adr-propose). La matrice des six cas est dans [L’autopilot](../agent/autopilot#independant-de-la-supervision).
 
 ## Comment l’IA valide en `light`
 

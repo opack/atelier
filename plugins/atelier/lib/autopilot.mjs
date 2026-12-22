@@ -47,7 +47,7 @@ export function assertReadableFingerprint(after) {
   if (encodeFingerprint(value) !== after) throw unreadable()
 }
 
-const decision = (action, command, reason, message, fingerprint = null, mode = null) => ({ action, command, reason, message, fingerprint, mode })
+const decision = (action, command, reason, message, { fingerprint = null, mode = null, proposedAdrs = [] } = {}) => ({ action, command, reason, message, fingerprint, mode, proposedAdrs })
 
 // Nesting depth Claude Code allows for subagents when the variable is absent.
 const DEFAULT_SPAWN_DEPTH = 3
@@ -64,11 +64,14 @@ export function stepMode(rawDepth) {
 // plus `proposedAdrs`, the names of the ADR files proposed in the `adr/` folder of the active work item.
 // `after`: the fingerprint of the previous call; a `run` whose fingerprint equals it did not move the state:
 // stop `no-progress`. An unreadable `after` throws, whatever the decision.
-// Returns { action: 'run' | 'stop', command, reason, message, fingerprint, mode }.
+// Returns { action: 'run' | 'stop', command, reason, message, fingerprint, mode, proposedAdrs }.
 // `mode`: `step-runner` or `direct` for a run (from `facts.subagentSpawnDepth`), null for every stop. It is not in the fingerprint.
 // `fingerprint` is null for the stops not-installed, companion, no-work-item and no-spec (no readable work item).
+// `proposedAdrs` (returned): the numbers of the proposed ADRs, sorted and unique, for a run as for a stop, unlike
+// `facts.proposedAdrs` which holds file names; empty without a readable work item. It is not in the fingerprint.
 // Order of the stops: not-installed, companion, no-work-item, no-spec, closed, epic, spike-without-tdd,
 // supervision-invalid, adr-to-accept, no-progress (replaces a run only), reserved-command.
+// A proposed ADR stops only when the next command is the closing one: a step still runs before that.
 export function autopilotDecision(facts, after) {
   if (after !== undefined) assertReadableFingerprint(after)
   if (!facts.installed) {
@@ -86,7 +89,8 @@ export function autopilotDecision(facts, after) {
   }
   const { nextCommand = null } = facts
   const fingerprint = fingerprintOf(workItem, nextCommand)
-  const stop = (command, reason, message) => decision('stop', command, reason, message, fingerprint)
+  const proposedAdrs = [...new Set((facts.proposedAdrs ?? []).map((name) => name.slice(0, 4)))].sort()
+  const stop = (command, reason, message) => decision('stop', command, reason, message, { fingerprint, proposedAdrs })
   if (workItem.status === 'done' || workItem.status === 'abandoned') {
     return stop(null, 'closed', `${workItem.id} est ${workItem.status === 'done' ? 'clôturé' : 'abandonné'} : rien à enchaîner.`)
   }
@@ -101,16 +105,16 @@ export function autopilotDecision(facts, after) {
   if (workItem.supervisionProblem) {
     return stop(null, 'supervision-invalid', `Supervision illisible : ${workItem.supervisionProblem} Corrige-la avant de relancer l’autopilot.`)
   }
-  const proposed = [...(facts.proposedAdrs ?? [])].sort()
-  if (proposed.length > 0) {
-    const command = `/atelier:${FIXED_NAMES.adr} ${proposed[0].slice(0, 4)}`
+  if (nextCommand === STEP_COMMANDS.close && proposedAdrs.length > 0) {
+    const command = `/atelier:${FIXED_NAMES.adr} ${proposedAdrs[0]}`
     return stop(command, 'adr-to-accept', `Un ADR est proposé et attend ton accord : lance ${command}.`)
   }
   if (RUNNABLE_COMMANDS.includes(nextCommand)) {
     if (fingerprint === after) {
       return stop(nextCommand, 'no-progress', `L’étape ${nextCommand} n’a rien changé à l’état du chantier : lance-la toi-même pour voir ce qui bloque.`)
     }
-    return decision('run', nextCommand, null, `Prochaine étape : ${nextCommand}.`, fingerprint, stepMode(facts.subagentSpawnDepth))
+    const mode = stepMode(facts.subagentSpawnDepth)
+    return decision('run', nextCommand, null, `Prochaine étape : ${nextCommand}.`, { fingerprint, mode, proposedAdrs })
   }
   if (typeof nextCommand !== 'string' || nextCommand === '') {
     // Readable work item without a designated command: the next step is the user's.
