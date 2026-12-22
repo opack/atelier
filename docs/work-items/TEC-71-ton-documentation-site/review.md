@@ -107,3 +107,24 @@ Informations : remarques du relecteur sans rien à trancher, sans identifiant ; 
   - Si le H1 « Ce qui reste humain » (`agent/responsabilites.md`) change en tranche 7, son entrée dans `config.mjs` doit suivre : non noté au plan, non contrôlé par un test.
   - Le lien de `reference/limites.md:66` vers « Le risque d'une commande trop étroite » reste valide.
 - Bilan de la revue : aucun bloquant ; RD10, RD11, RD12 et RD14 corrigés, RD13 reporté à la tranche 9, relance sur les corrections.
+
+## Revue 2 : tranche 3 : 2026-12-22
+- Commit revu : 262d9a1
+- Base : a3ab1c5 (slice_base)
+- Corrections depuis la revue 1 : c7e3f10, 43432ea
+
+### Bloquant
+| Point | Fichier | Traitement |
+|---|---|---|
+| Aucun | | |
+
+### À discuter
+| Point | Fichier | Traitement |
+|---|---|---|
+| Aucun | | |
+
+- Informations :
+  - RD10, RD11, RD12 et RD14 jugés réglés, sans régression.
+  - `cycle/conception.md:22` porte encore le titre « Votre rôle : challenger » : à accorder avec « Met à l'épreuve » en tranche 5, qui réécrit cette page.
+  - `npm run build` non relancé sur les corrections (ni lien, ni titre, ni ancre touchés) ; il passait sur 033c26e.
+- Bilan de la revue : aucun point.
