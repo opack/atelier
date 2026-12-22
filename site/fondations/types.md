@@ -1,10 +1,10 @@
 # Types de chantier
 
-Six types, pas plus. Le type choisit le template de spec, les questions posées et les étapes.
+Six types sont définis, pas plus. Le type choisit le template de spec, les questions posées et les étapes.
 
 ## FEAT : fonctionnalité
 
-Une fonctionnalité à créer ou à améliorer, avec un **impact utilisateur**.
+Une fonctionnalité à créer ou à améliorer, avec un impact utilisateur.
 
 - **Étapes** : toutes. Conception obligatoire.
 - **Spec** : contexte, description, critères d’acceptation, non-fonctionnel (sécurité, performance, accessibilité, données personnelles).
@@ -15,16 +15,16 @@ Une fonctionnalité à créer ou à améliorer, avec un **impact utilisateur**.
 Un bug à corriger, signalé par Sentry, un utilisateur ou une issue.
 
 - **Étapes** : en [voie rapide](../cycle/correction), sans conception.
-- **Spec** courte : problème, reproduction, cause probable **avec sa preuve**, solution, critère de non-régression.
+- **Spec** courte : problème, reproduction, cause probable avec sa preuve, solution, critère de non-régression.
 - **TDD** : souvent oui, avec un test qui reproduit le bug.
 
 ## REF : refactor
 
-Une restructuration du code, **sans changement de comportement**.
+Une restructuration du code, sans changement de comportement.
 
 - **Étapes** : toutes. Conception obligatoire.
 - **Spec** : périmètre, pourquoi maintenant, état cible, preuve de non-régression, stratégie, critère de fin (au moins un critère numéroté `AC-x`).
-- **TDD** : quand c’est oui, ce sont des **tests de caractérisation**, qui figent le comportement actuel et doivent passer avant le refactor.
+- **TDD** : si le TDD est retenu, les tests sont des **tests de caractérisation**, qui figent le comportement actuel et doivent passer avant le refactor.
 
 ::: warning Règle d’or
 Si le comportement change, ce n’est pas un REF : c’est un FEAT ou un FIX.
@@ -35,10 +35,10 @@ Si le comportement change, ce n’est pas un REF : c’est un FEAT ou un FIX.
 Sans impact utilisateur direct : CI, outillage, dépendances, configuration (ESLint…), sécurité, infra, migration de données.
 
 - **Étapes** : spec, signature, implémentation, revue, clôture. Conception si le chantier est gros.
-- **Spec** : quoi, pourquoi, vérification, avec au moins un critère numéroté `AC-x` ; il peut se vérifier hors test, par un moyen observable (revue, CI, déploiement, mesure). Pour une **petite maintenance**, ces trois lignes suffisent.
+- **Spec** : quoi, pourquoi, vérification, avec au moins un critère numéroté `AC-x` ; il peut se vérifier hors test, par un moyen observable (revue, CI, déploiement, mesure). Pour une petite maintenance, ces trois lignes suffisent.
 - **TDD** : souvent non.
 
-Une petite maintenance est un `TEC` avec une spec de trois lignes, jamais un chantier sans spec : on veut toujours savoir **pourquoi** la règle ESLint a changé.
+Une petite maintenance est un `TEC` avec une spec de trois lignes, jamais un chantier sans spec : on veut toujours savoir pourquoi la règle ESLint a changé.
 
 ```markdown
 ## 1. Quoi
@@ -53,16 +53,16 @@ Des traces de debug sont parties en production deux fois ce trimestre.
 
 ## SPIKE : exploration
 
-Une exploration **bornée dans le temps** pour répondre à une question.
+Une exploration bornée dans le temps pour répondre à une question.
 
 - **Spec** : la question, pourquoi, le budget de temps, ce qui compte comme réponse.
-- **Code jetable, retiré avant la clôture** : **le code n’est jamais fusionné, le chantier l’est**. Un `SPIKE` se fusionne toujours, mais n’apporte que ses documents (spec, bilan, `decisions.md`, ADR) : son code et ses tests sont retirés de la branche avant le bilan (voir [la clôture](../cycle/cloture#cloture-d-un-spike)). Le livrable est une réponse dans le bilan, puis selon le cas une décision, l’abandon, ou un chantier à ouvrir, écrit en suite `Fn` dans « Suites ».
+- **Code jetable, retiré avant la clôture** : le code n’est jamais fusionné, le chantier l’est. Un `SPIKE` se fusionne toujours, mais n’apporte que ses documents (spec, bilan, `decisions.md`, ADR) : son code et ses tests sont retirés de la branche avant le bilan (voir [la clôture](../cycle/cloture#cloture-d-un-spike)). Le livrable est une réponse dans le bilan, puis selon le cas une décision, l’abandon, ou un chantier à ouvrir, écrit en suite `Fn` dans « Suites ».
 - **TDD** : `tdd: no` est la valeur par défaut du template ; sans TDD, pas de revue obligatoire avant la clôture. `tdd: yes` reste possible (`atelier set-tdd yes`) : le chantier suit alors le process complet (tranches, gel des tests, revues).
 - **Branche** : un `SPIKE` se clôt sur sa propre branche, celle que déclare son `branch:`, qu’aucun autre chantier ne partage.
 
 ## EPIC : ensemble de chantiers
 
-Une vision plus large qu’un chantier, que **plusieurs chantiers rattachés** réalisent : « Module gestion client » se concrétise par « Création client », « Contact client »… L’EPIC n’implémente rien : il pose le cadre commun et suit l’avancement.
+Une vision plus large qu’un chantier, que plusieurs chantiers rattachés réalisent : « Module gestion client » se concrétise par « Création client », « Contact client »… L’EPIC n’implémente rien : il pose le cadre commun et suit l’avancement.
 
 - **Étapes** : spec, signature, plan (le découpage), chantiers enfants, clôture.
 - **Spec** : vision, pourquoi, critères d’acceptation globaux (au moins un `AC-x`), cadre fonctionnel et technique commun, hors périmètre.
@@ -71,7 +71,7 @@ Une vision plus large qu’un chantier, que **plusieurs chantiers rattachés** r
 - **TDD** : jamais (`tdd: no` d’office). Aucun code sur sa branche `epic/<ID>-<slug>`, ni revue (sauf la revue d’ensemble d’un [EPIC à branche d’intégration](#epic-a-branche-d-integration)).
 - **Clôture** : quand tous ses enfants sont clos et qu’au moins l’un d’eux est `done`. Sinon la vision n’a pas été réalisée : l’EPIC est abandonné.
 
-Un enfant ne s’inscrit dans un lot que si l’objectif du lot et le sien concordent (même intention, même formulée autrement), jamais dans « le moins mauvais » : sinon, un lot est ajouté au plan. La skill propose, vous décidez ; la CLI ne juge pas. La proposition a lieu à l’ouverture de l’enfant (`/atelier:new`), à la conception du plan de l’EPIC pour les enfants déjà ouverts (`/atelier:plan`), et à la signature ou à l’amendement d’un chantier qui se rattache après coup.
+Un enfant ne s’inscrit dans un lot que si l’objectif du lot et le sien concordent (même intention, même formulée autrement), jamais dans « le moins mauvais » : sinon, un lot est ajouté au plan. La skill propose, l’utilisateur décide ; la CLI ne juge pas. La proposition a lieu à l’ouverture de l’enfant (`/atelier:new`), à la conception du plan de l’EPIC pour les enfants déjà ouverts (`/atelier:plan`), et à la signature ou à l’amendement d’un chantier qui se rattache après coup.
 
 Un chantier s’y rattache par `rel_parent` (voir [les relations entre chantiers](./chantier#relations-entre-chantiers)). Un EPIC peut lui-même appartenir à un EPIC ; au-delà de deux niveaux, le découpage est sans doute trop fin.
 
@@ -79,7 +79,7 @@ Quand une demande couvre plusieurs livrables indépendants, `/atelier:new` propo
 
 ### EPIC à branche d’intégration
 
-Par défaut, chaque enfant d’un EPIC part de la branche par défaut et y est fusionné dès qu’il est livré. Quand les lots ne doivent rejoindre la branche par défaut qu’**ensemble** (une fonctionnalité incomplète tant que tous ne sont pas livrés), l’EPIC déclare dans l’en-tête de sa spec :
+Par défaut, chaque enfant d’un EPIC part de la branche par défaut et y est fusionné dès qu’il est livré. Quand les lots ne doivent rejoindre la branche par défaut qu’ensemble (une fonctionnalité incomplète tant que tous ne sont pas livrés), l’EPIC déclare dans l’en-tête de sa spec :
 
 ```yaml
 integration_branch: yes
@@ -89,12 +89,12 @@ Sa branche `epic/<ID>-<slug>` devient alors la **branche d’intégration** de s
 
 - **Ouverture d’un enfant** : `/atelier:new` demande le parent avant de créer la branche ; `atelier base --json --parent <ID>` donne le point de départ, la branche d’intégration à jour.
 - **Revue d’un enfant** : sa base est la branche d’intégration, pas la branche par défaut. Fusionner la branche d’intégration dans un enfant déjà revu ne périme pas sa revue, sauf résolution de conflits sur du code.
-- **Clôture d’un enfant** : sa PR vise la branche d’intégration et se fusionne par un **commit de fusion**, ni squash ni rebase.
-- **La branche par défaut avance** : on la fusionne dans la branche d’intégration (`git merge`), **jamais de rebase**, qui réécrirait les commits revus des enfants.
-- **Clôture de l’EPIC** : une **revue d’ensemble** est obligatoire (cohérence entre lots, critères globaux, résolutions de conflits), puis une seule PR fusionne la branche d’intégration dans la branche par défaut. Un point bloquant se corrige par un **enfant correctif** (`FIX` ou `REF` rattaché à l’EPIC), jamais par du code sur la branche de l’EPIC.
+- **Clôture d’un enfant** : sa PR vise la branche d’intégration et se fusionne par un commit de fusion, ni squash ni rebase.
+- **La branche par défaut avance** : on la fusionne dans la branche d’intégration (`git merge`), jamais de rebase, qui réécrirait les commits revus des enfants.
+- **Clôture de l’EPIC** : une revue d’ensemble est obligatoire (cohérence entre lots, critères globaux, résolutions de conflits), puis une seule PR fusionne la branche d’intégration dans la branche par défaut. Un point bloquant se corrige par un **enfant correctif** (`FIX` ou `REF` rattaché à l’EPIC), jamais par du code sur la branche de l’EPIC.
 
-Un enfant peut être lui-même un EPIC : la base d’un chantier est la branche d’intégration de l’EPIC ancêtre **le plus proche** qui déclare l’option, à défaut la branche par défaut. L’option se fige à la signature de l’EPIC, et un dépôt réglé pour n’accepter que le squash ne peut pas l’utiliser. Un chantier hors de l’EPIC qui dépend d’un enfant livré seulement dans la branche d’intégration attend la clôture de l’EPIC.
+Un enfant peut être lui-même un EPIC : la base d’un chantier est la branche d’intégration de l’EPIC ancêtre le plus proche qui déclare l’option, à défaut la branche par défaut. L’option se fige à la signature de l’EPIC, et un dépôt réglé pour n’accepter que le squash ne peut pas l’utiliser. Un chantier hors de l’EPIC qui dépend d’un enfant livré seulement dans la branche d’intégration attend la clôture de l’EPIC.
 
-## Pourquoi pas plus de types ?
+## Raisons de se limiter à six types
 
 Chaque type supplémentaire ajoute un template, des questions et des règles à retenir. Six types couvrent la quasi-totalité des cas. Le contenu (marketing, textes) qui n’est pas du code reste hors d’atelier.
