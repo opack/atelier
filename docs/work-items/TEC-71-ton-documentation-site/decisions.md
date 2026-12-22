@@ -124,3 +124,10 @@ Une décision qui dépasse le chantier (choix de lib, convention, architecture) 
 - Écarté : les renommer (« Commande atelier », « Équivalent sans le plugin »), parce qu'une dizaine de titres et leurs ancres changeraient pour des repères courts et stables ; ne rien écrire, parce que l'ADR accepté contredirait le site.
 - Conséquence : la tranche 6 garde ces titres (« Avec atelier aujourd'hui » de `correction.md` n'est pas répété à l'identique : à reprendre) ; la spec §1 suit en tranche 9, avec l'amendement de RD13.
 - Portée : projet, ADR 0049
+
+## 2026-12-22 : « Sans le plugin » sort de l'exception des titres repères (tranche 5)
+- Contexte : RD23, la décision précédente citait « Sans le plugin » comme titre répété, alors qu'il n'existe que dans `intention.md` ; l'exemple contredisait la condition de l'ADR 0049.
+- Décision : l'exception ne cite plus qu'« Avec atelier » et « Sans le plugin » devient « Équivalent sans le plugin » ; option (a) choisie par l'utilisateur, sans troisième revue.
+- Écarté : nommer « Sans le plugin » dans l'ADR comme pendant d'« Avec atelier », parce que l'exception viserait un seul titre ; ne rien faire, parce que chaque tranche lirait la règle à sa façon.
+- Conséquence : un complément isolé en titre n'est pas admis (« En équipe », « Dans un projet », « En pratique », « Dans une session cloud » : tranches 7 et 8).
+- Portée : projet, ADR 0049
