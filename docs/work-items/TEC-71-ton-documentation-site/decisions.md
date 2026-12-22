@@ -161,3 +161,18 @@ Une décision qui dépasse le chantier (choix de lib, convention, architecture) 
   - le gras en tête d'un élément de liste reste quand c'est une phrase entière (« La commande réduite » de `limites.md`), et disparaît des mises en garde placées dans un paragraphe.
 - Écarté : retirer le gras de ces phrases de tête, au motif qu'elles ne sont pas des libellés : elles nomment le risque que l'élément décrit.
 - Sections « Mise à jour vers 0.11 », « 0.16 » et « 0.18 » de `configuration.md` retirées (amendement du 2026-12-22) : chaque règle encore actuelle se lit ailleurs (`reference/configuration.md`, « Conventions de branche et de commit » ; `reference/commandes.md`, `atelier check-commits` ; `reference/limites.md`, « La vérification des commits » ; `cycle/cloture.md`), sauf une, déplacée dans « Conventions de branche et de commit » (RD35) : `/atelier:init` ajoute les lignes absentes de la section « Process » sans retirer les anciennes, hors lignes de branche et de commits, qu'elle remplace (RD38 : le dossier des chantiers est sur la ligne de branche ; correction choisie par l'utilisateur, sans troisième revue).
+
+## 2026-12-22 : choix de style des quatre dernières pages (tranche 9)
+- Décision :
+  - en-têtes de la nomenclature : « Ce qu'il désigne », « Où il vit » et « Comment le citer ailleurs » deviennent « Désignation », « Emplacement » et « Citation ailleurs » ; l'en-tête « Quand » des sous-agents (`commandes.md`) devient « Moment » ;
+  - le gras reste, dans une cellule de tableau, sur le libellé qui ouvre un groupe (« Doublons », « Contrat », « Erreur ») ;
+  - dans le glossaire, « humaine » reste dans « Porte », opposé à « automatique », et devient « de l'utilisateur » pour la signature, l'amendement et le verdict ;
+  - les phrases en équation (« Un chantier = un dossier, une branche, une PR ») deviennent des phrases.
+- Écarté : « Forme de citation » pour la dernière colonne de la nomenclature, parce que le titre perdait « ailleurs » (depuis un autre chantier).
+- Conséquence : `PAGES_NOT_YET_REWRITTEN` et le test qui en contrôlait les entrées disparaissent ; le garde-fou couvre les 35 pages sans exemption.
+
+## 2026-12-22 : phrase entière admise comme libellé en gras (tranche 9)
+- Contexte : des listes déjà validées (les trois risques de la commande réduite, dans `limites.md`) ont pour libellé en gras une phrase entière ; l'ADR 0049 ne disait pas si elle compte comme libellé.
+- Décision : l'ADR 0049 l'admet quand la phrase nomme la règle ou le risque que l'élément développe ; validé par l'utilisateur avec le commit de la tranche.
+- Écarté : ne rien préciser, parce que chaque revue lirait la règle à sa façon.
+- Portée : projet, ADR 0049
