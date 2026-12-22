@@ -142,3 +142,13 @@ Une décision qui dépasse le chantier (choix de lib, convention, architecture) 
   - le gras reste là où un terme est défini : « base », « revue d'ensemble », « enfant correctif », « silencieux » et « bruyant », « option la moins chère ».
 - Écarté : citer les questions de `correction.md` entre guillemets, parce que ni l'outil ni l'utilisateur ne les posent ; garder les étiquettes de paragraphe sans gras, parce qu'elles donneraient des phrases à deux deux-points.
 - Conséquence : aucune ancre visée ailleurs ne change.
+
+## 2026-12-22 : choix de style des pages Projet et Agent (tranche 7)
+- Décision :
+  - H1 « Ce qui reste humain » devient « La part de l'humain » (page et barre latérale), comme les autres titres en « Ce que… » depuis la tranche 3 ;
+  - les compléments isolés deviennent nominaux ou infinitifs : « Sur votre machine » devient « Installation sur la machine », « Dans un projet » devient « Initialiser un projet », « En équipe » devient « Travailler en équipe », « Au quotidien » (`compagnon.md`) devient « Cycle d'un chantier en compagnon », « Indépendant de la supervision » devient « Un axe indépendant de la supervision » ; les liens vers ces titres suivent ;
+  - les questions à poser au client (`collaborer.md`) et le test de suppression du `CLAUDE.md` (`pret-pour-ia.md`) sont cités entre guillemets : l'utilisateur les pose réellement ;
+  - le gras reste sur les termes définis et les libellés de tête, et disparaît des phrases.
+- Options écartées : garder « Ce qui reste humain », correct en soi mais seul de sa forme sur le site ; rendre les questions au client par des groupes nominaux, qui perdaient les alternatives.
+- Raison : l'ADR 0049 ne règle pas ces cas ; les sections « Mise à jour vers 0.xx » sont retirées selon l'amendement du 2026-12-22, pas par choix de style.
+- Règle déplacée : « Ce sous-élément est le seul ajout prévu à un bilan clos » est ajouté à `cycle/cloture.md`, seule règle encore actuelle des sections retirées d'`installation.md` qui ne se lisait pas ailleurs (convention de FEAT-45, sans contrôle).
