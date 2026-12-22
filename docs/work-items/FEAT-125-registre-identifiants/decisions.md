@@ -98,3 +98,8 @@ Une entrée écrite par l'IA sans accord de l'utilisateur, à tout niveau de sup
 - Tranche 6 en TDD non (textes et garde de la recette), écart au `tdd: yes` du chantier.
 - Cinq manques de la spec relevés par le planner, à traiter par `/atelier:amend` avant les tests de la tranche 1.
 - La trace d'acceptation de l'ADR 0055 portait le nom git de la session cloud (« Claude ») : corrigée en Opack, qui a accepté.
+
+## 2026-12-22 : noms du registre dans FIXED_NAMES (D1, tranche 1)
+- Le test figé `FIXED_NAMES porte exactement la liste fermée des noms fixes [TEC-39 AC-4]` exigeait la liste fermée d'avant ; la spec ajoute les noms du registre à `FIXED_NAMES`.
+- Retenu par l'utilisateur (option A) : le test attend la liste fermée plus les noms du registre ; le balayage des chaînes de `lib/` couvre en plus `last-work-item-id`, `last-adr-id` et `atelier-pending-ids` (nom choisi pour le fichier des numéros en attente) ; `atelier` et `reserve`, trop courants dans les messages, restent hors balayage.
+- Écartés : une constante séparée (amendement de la spec, écart à la règle de `CLAUDE.md`) ; ne rien faire (tranche bloquée au build).
