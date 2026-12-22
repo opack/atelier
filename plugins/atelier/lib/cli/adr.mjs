@@ -110,6 +110,11 @@ function otherBranchesPaths(atelierRoot, config, current) {
   })
 }
 
+// ADR files the current tree and the other branches show: the sources of the numbering.
+export function visibleAdrPaths(atelierRoot, config) {
+  return [...currentTreePaths(atelierRoot, config), ...otherBranchesPaths(atelierRoot, config, currentBranch(atelierRoot))]
+}
+
 // ---------- new ----------
 
 function adrNew(projectRoot, config, [slug, title]) {
@@ -125,8 +130,7 @@ function adrNew(projectRoot, config, [slug, title]) {
   if (CLOSED_STATUSES.includes(status)) {
     fail(`Le chantier actif ${workItem.id} est ${status} : un ${VOCABULARY.adr.term} se rédige dans un chantier ouvert.`)
   }
-  const current = currentBranch(root)
-  const number = nextAdrNumber([...currentTreePaths(root, config), ...otherBranchesPaths(root, config, current)], config)
+  const number = nextAdrNumber(visibleAdrPaths(root, config), config)
   const folder = join(workItem.directory, NAME)
   const target = join(folder, `${number}-${slug}.md`)
   if (existsSync(target)) {

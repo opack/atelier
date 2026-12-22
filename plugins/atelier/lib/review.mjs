@@ -1,7 +1,8 @@
 // Review of a work item: code that counts, whether the recorded review still covers it, set-reviewed.
 // Pure functions: no access to the disk, git or the environment.
 
-import { LOCAL_SETTINGS, matchesAny, nonCodePaths, specStatus, DEFAULT_CONFIG, FIXED_NAMES } from './common.mjs'
+import { matchesAny, specStatus, DEFAULT_CONFIG, FIXED_NAMES } from './common.mjs'
+import { LOCAL_SETTINGS, nonCodePaths } from './common-code-paths.mjs'
 import { buildCommitSubject } from './conventions.mjs'
 import { parseReviewPoints, reviewPointProblems } from './review-points.mjs'
 import { noLaterSectionRefusal, reviewSectionRefusal } from './review-sections.mjs'

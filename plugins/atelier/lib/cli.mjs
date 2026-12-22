@@ -23,6 +23,7 @@ import { commandBase } from './cli/integration.mjs'
 import { commandMove } from './cli/pointer-move.mjs'
 import { commandUse } from './cli/pointer-use.mjs'
 import { commandStatus, hookSessionStart } from './cli/next-step.mjs'
+import { commandReserve } from './cli/registry-command.mjs'
 import { commandRecordReview } from './cli/review-traces.mjs'
 import { commandRemote } from './cli/remote-command.mjs'
 import { clearRemoteCache } from './cli/remote.mjs'
@@ -41,6 +42,7 @@ import { commandBypass, hookGuard } from './cli/write-guard.mjs'
 export const commands = {
   [FIXED_NAMES.adr]: commandAdr,
   'next-id': commandNextId,
+  reserve: commandReserve,
   'new-tests': commandNewTests,
   conventions: commandConventions,
   'check-commits': commandCheckCommits,

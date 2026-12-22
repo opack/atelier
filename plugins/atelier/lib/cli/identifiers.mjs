@@ -149,14 +149,19 @@ export function collectUsedIdentifiers(projectRoot, config, commitTemplate = nul
   return names
 }
 
-export function commandNextId([type]) {
-  const projectRoot = findProjectRoot()
-  const config = requireConfig(projectRoot)
+// The identifiers the current sources show, or the end of the command on an invalid commit convention.
+export function usedIdentifiers(projectRoot, config) {
   // commitFormat only governs the project repository: the commits of a companion follow the default convention.
   const resolved = config.mode === 'companion' ? { template: DEFAULT_CONFIG.commitFormat } : resolveTemplate(config, 'commitFormat')
   if (resolved.error) {
     console.error(resolved.error)
     process.exit(1)
   }
-  console.log(nextWorkItemId(type ?? '', collectUsedIdentifiers(projectRoot, config, resolved.template)))
+  return collectUsedIdentifiers(projectRoot, config, resolved.template)
+}
+
+export function commandNextId([type]) {
+  const projectRoot = findProjectRoot()
+  const config = requireConfig(projectRoot)
+  console.log(nextWorkItemId(type ?? '', usedIdentifiers(projectRoot, config)))
 }

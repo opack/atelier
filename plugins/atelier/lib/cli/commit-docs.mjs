@@ -16,7 +16,7 @@ import { currentBranch, findWorkItemDirectory } from './identifiers.mjs'
 import { workItemIndex } from './relations.mjs'
 
 const USAGE = 'Usage : atelier commit-docs <ID> <description> <fichier-du-chantier-ou-adr>…'
-const PUSH_LIMIT_MS = 8000
+export const PUSH_LIMIT_MS = 8000
 
 function fail(message) {
   console.error(message)

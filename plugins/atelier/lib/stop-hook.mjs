@@ -3,7 +3,8 @@
 
 import { isProtectedAdrPath } from './adr.mjs'
 import { anyGreenOn, checksGreenOn, checksPlan, hasReducedCommands, withGreen } from './checks.mjs'
-import { matchesAny, nonCodePaths, FIXED_NAMES } from './common.mjs'
+import { matchesAny, FIXED_NAMES } from './common.mjs'
+import { nonCodePaths } from './common-code-paths.mjs'
 import { testDrivenPhase } from './tdd.mjs'
 import { VOCABULARY } from './vocabulary.mjs'
 

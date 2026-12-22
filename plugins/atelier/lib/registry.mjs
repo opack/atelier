@@ -1,0 +1,108 @@
+// The registry of the numbers (ADR 0055): the branch holding the last work item and ADR numbers given, one commit per
+// number. Not the registry of the companions (ADR 0020). Pure functions: no access to the disk, git or the
+// environment; the reads and pushes through git are in cli/registry.mjs.
+
+import { FIXED_NAMES, WORK_ITEM_TYPES } from './common.mjs'
+
+// The type that takes its number from the ADR counter, beside the work item types.
+export const NUMBER_REGISTRY_ADR_TYPE = FIXED_NAMES.adr.toUpperCase()
+
+export const NUMBER_REGISTRY_ATTEMPTS = 5
+
+// A whole reservation never lasts longer.
+export const NUMBER_REGISTRY_BUDGET_MS = 30000
+
+// Counter → its file at the tip of the branch.
+const COUNTER_FILES = { workItem: FIXED_NAMES.lastWorkItemId, adr: FIXED_NAMES.lastAdrId }
+
+// ---------- Arguments ----------
+
+// Why `type` and `title` cannot be reserved (usage error), or null. `type` is in upper case.
+export function numberRegistryArgumentsProblem(type, title) {
+  const types = [...WORK_ITEM_TYPES, NUMBER_REGISTRY_ADR_TYPE]
+  if (!types.includes(type)) return `Type inconnu : ${type}. Types possibles : ${types.join(', ')}.`
+  if (!title?.trim()) return 'Titre vide : donne le titre entre guillemets.'
+  if (/[\r\n]/.test(title)) return 'Le titre doit tenir sur une seule ligne.'
+  return null
+}
+
+// ---------- Strict reading of the tip ----------
+
+// `files`: name → content of every entry at the tip (null for an entry that is not a file).
+// → { counters: { workItem, adr }, problem: null }, or { counters: null, problem } naming the faulty element.
+export function readNumberRegistryTip(files) {
+  const refused = (problem) => ({ counters: null, problem })
+  const expected = Object.values(COUNTER_FILES)
+  const missing = expected.find((name) => !Object.hasOwn(files, name))
+  if (missing) return refused(`le fichier ${missing} manque`)
+  const extra = Object.keys(files).find((name) => !expected.includes(name))
+  if (extra) return refused(`le fichier ${extra} est en trop`)
+  const counters = {}
+  for (const [counter, name] of Object.entries(COUNTER_FILES)) {
+    const digits = files[name]?.match(/^(0|[1-9][0-9]*)\n$/)?.[1]
+    if (digits === undefined || !Number.isSafeInteger(Number(digits))) {
+      return refused(`le fichier ${name} ne contient pas un entier décimal sans zéro en tête suivi d'un saut de ligne (${JSON.stringify(files[name])})`)
+    }
+    counters[counter] = Number(digits)
+  }
+  return { counters, problem: null }
+}
+
+// ---------- Reservation ----------
+
+function identifierOf(type, number) {
+  return type === NUMBER_REGISTRY_ADR_TYPE ? `${type} ${String(number).padStart(4, '0')}` : `${type}-${number}`
+}
+
+function counterOf(type) {
+  return type === NUMBER_REGISTRY_ADR_TYPE ? FIXED_NAMES.adr : 'workItem'
+}
+
+// The identifier of `type` following the counters read.
+export function nextNumberRegistryId(type, counters) {
+  return identifierOf(type, counters[counterOf(type)] + 1)
+}
+
+// The identifier of `type` following `highest`, the highest number seen outside the registry.
+export function numberRegistryIdAfter(type, highest) {
+  return identifierOf(type, highest + 1)
+}
+
+// The commit reserving the next number of `type` on top of `counters`: its identifier, subject and whole tree.
+export function numberRegistryReservation({ counters, type, title }) {
+  const id = nextNumberRegistryId(type, counters)
+  const next = { ...counters, [counterOf(type)]: counters[counterOf(type)] + 1 }
+  const files = Object.fromEntries(Object.entries(COUNTER_FILES).map(([counter, name]) => [name, `${next[counter]}\n`]))
+  return { id, subject: `${FIXED_NAMES.reserveWord} ${id} · ${title.trim()}`, files }
+}
+
+// ---------- Push ----------
+
+const REGISTRY_REF = `refs/heads/${FIXED_NAMES.numberRegistryBranch}`
+
+// Never forced, never a deletion, and without the hooks of the repository: there is nothing to check in a registry commit.
+export function numberRegistryPushArguments(remote, commit) {
+  return ['push', '--porcelain', '--no-verify', remote, `${commit}:${REGISTRY_REF}`]
+}
+
+// Reasons of git when the remote branch advanced: seen by git itself, or by the remote while locking or moving the ref.
+const BEHIND_REASONS = ['fetch first', 'non-fast-forward']
+const LOCK_FAILURE = /cannot lock ref|failed to lock|failed to update ref/
+
+// Outcome of a failed push from its `--porcelain` output, whatever the language of git: `retry` only when the remote
+// branch advanced; `summary` is git's status of the ref, null when it stopped before giving one. A status starting
+// with `[remote ` is the answer of the remote, any other one is git's own.
+export function classifyNumberRegistryPush(output) {
+  const line = output.split(/\r?\n/).map((text) => text.split('\t')).find(([flag, refs]) => flag === '!' && refs?.endsWith(`:${REGISTRY_REF}`))
+  const summary = line?.[2] ?? null
+  const reason = summary?.match(/\((.*)\)/)?.[1] ?? ''
+  const retry = summary?.startsWith('[remote ') ? LOCK_FAILURE.test(reason) : BEHIND_REASONS.includes(reason)
+  return { retry, summary }
+}
+
+// ---------- Time budget ----------
+
+// Delay granted to the next call to the remote: `perCall` at most, within what remains of the budget. 0 when spent.
+export function numberRegistryCallLimit({ startedAt, now, perCall, budget = NUMBER_REGISTRY_BUDGET_MS }) {
+  return Math.max(0, Math.min(perCall, budget - (now - startedAt)))
+}
