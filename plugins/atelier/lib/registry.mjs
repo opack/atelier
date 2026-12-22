@@ -48,7 +48,35 @@ export function readNumberRegistryTip(files) {
   return { counters, problem: null }
 }
 
+// ---------- Pending numbers ----------
+
+// A work item identifier or `ADR NNNN`, then the title from the first tabulation on: it may hold others.
+const PENDING_LINE = new RegExp(`^((?:${WORK_ITEM_TYPES.join('|')})-[1-9][0-9]*|${NUMBER_REGISTRY_ADR_TYPE} (?:[0-9]{4}|[1-9][0-9]{4,}))\t([^\r]*)$`)
+
+// The file of the numbers given without a reservation, one `<ID>\t<title>` line each.
+// → { entries: [{ id, title }], problem: null }, or { entries: null, problem } naming the faulty line.
+export function readNumberRegistryPending(text) {
+  const lines = text.split('\n')
+  if (lines.at(-1) === '') lines.pop()
+  const entries = []
+  for (const [index, line] of lines.entries()) {
+    const [, id, title] = line.match(PENDING_LINE) ?? []
+    if (!title?.trim() || !Number.isSafeInteger(numberRegistryNumberOf(id))) {
+      return { entries: null, problem: `la ligne ${index + 1} (${JSON.stringify(line)}) n'a pas la forme <ID>, tabulation, titre` }
+    }
+    entries.push({ id, title })
+  }
+  return { entries, problem: null }
+}
+
+export function renderNumberRegistryPending(entries) {
+  return entries.map(({ id, title }) => `${id}\t${title}\n`).join('')
+}
+
 // ---------- Reservation ----------
+
+// Why nothing is reserved, and nothing noted, in a repository without any remote.
+export const NUMBER_REGISTRY_NO_REMOTE = 'no-remote'
 
 function identifierOf(type, number) {
   return type === NUMBER_REGISTRY_ADR_TYPE ? `${type} ${String(number).padStart(4, '0')}` : `${type}-${number}`
@@ -63,9 +91,16 @@ export function nextNumberRegistryId(type, counters) {
   return identifierOf(type, counters[counterOf(type)] + 1)
 }
 
-// The identifier of `type` following `highest`, the highest number seen outside the registry.
-export function numberRegistryIdAfter(type, highest) {
-  return identifierOf(type, highest + 1)
+// The number an identifier of the registry carries (`FEAT-12` → 12, `ADR 0056` → 56).
+export function numberRegistryNumberOf(id) {
+  return Number(id.match(/[0-9]+$/)[0])
+}
+
+// The identifier of `type` following `highest`, the highest number seen elsewhere, and the numbers of the same
+// counter among the `pending` entries.
+export function numberRegistryIdAfter(type, highest, pending = []) {
+  const sameCounter = pending.filter(({ id }) => counterOf(id.split(/[- ]/)[0]) === counterOf(type))
+  return identifierOf(type, Math.max(highest, ...sameCounter.map(({ id }) => numberRegistryNumberOf(id))) + 1)
 }
 
 // The commit reserving the next number of `type` on top of `counters`: its identifier, subject and whole tree.

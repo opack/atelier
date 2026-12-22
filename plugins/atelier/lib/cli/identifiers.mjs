@@ -7,13 +7,12 @@ import { atelierRootOf, DEFAULT_CONFIG, parseFrontMatter, FIXED_NAMES, shortRefN
 import {
   branchNameIdentifiers,
   commitSubjectIdentifiers,
-  nextWorkItemId,
 } from '../identifiers.mjs'
 import { resolveTemplate, subjectIdentifier } from '../conventions.mjs'
 import { noActiveWorkItemMessage, resolveActiveWorkItem } from '../pointer.mjs'
 import { defaultBranchCandidatesOf, defaultBranchRemote } from './remote.mjs'
 import { readPointerEntries, readSpecHeaders } from './pointer.mjs'
-import { findProjectRoot, gitOutput, requireConfig } from './common.mjs'
+import { gitOutput } from './common.mjs'
 
 // ---------- Active work item and identifiers in use ----------
 
@@ -158,10 +157,4 @@ export function usedIdentifiers(projectRoot, config) {
     process.exit(1)
   }
   return collectUsedIdentifiers(projectRoot, config, resolved.template)
-}
-
-export function commandNextId([type]) {
-  const projectRoot = findProjectRoot()
-  const config = requireConfig(projectRoot)
-  console.log(nextWorkItemId(type ?? '', usedIdentifiers(projectRoot, config)))
 }
