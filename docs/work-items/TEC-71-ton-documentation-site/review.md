@@ -152,3 +152,23 @@ Informations : remarques du relecteur sans rien à trancher, sans identifiant ; 
   - Les pages hors Fondations ne changent que par leurs liens ; leur ton relève des tranches 5, 6, 7 et 9.
   - L'en-tête de la spec gagne deux champs vides écrits par la CLI, sans lien avec la réécriture.
 - Bilan de la revue : aucun bloquant ni décision ; RD15, RD16 et RD17 corrigés, relance sur les corrections.
+
+## Revue 2 : tranche 4 : 2026-12-22
+- Commit revu : 8ebfe02
+- Base : 3fd8b9b (slice_base)
+- Corrections depuis la revue 1 : 9d9eae2
+
+### Bloquant
+| Point | Fichier | Traitement |
+|---|---|---|
+| Aucun | | |
+
+### À discuter
+| Point | Fichier | Traitement |
+|---|---|---|
+| Aucun | | |
+
+- Informations :
+  - RD15, RD16 et RD17 jugés réglés, sans régression.
+  - `npm run build` non relancé sur les corrections (ni lien, ni titre, ni ancre touchés) ; il passait sur cc7b0df.
+- Bilan de la revue : aucun point.
