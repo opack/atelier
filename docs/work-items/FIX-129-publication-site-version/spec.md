@@ -12,6 +12,8 @@ signed_by: Opack
 signed_at: 2026-12-22
 rel_origin: TEC-71
 spec_reviewed_at: 2026-12-22
+reviewed_commit: 8dfb4a36cde968e5b4af2ff0a041cbd81183ef08
+slice: 1
 ---
 
 # FIX-129 Publication du site bloquée par le contrôle de version
