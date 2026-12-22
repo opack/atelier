@@ -98,7 +98,7 @@ Informations : remarques du relecteur sans rien à trancher, sans identifiant ; 
 | RD10. Libellé « Destinataires » suivi d'une phrase qui ne s'accorde plus | `site/guide/commande-reduite.md:36` | corrigé (c7e3f10) |
 | RD11. Ligne de portée projet absente de l'entrée d'étalonnage | `decisions.md:79` | corrigé (43432ea) |
 | RD12. Gras de première apparition : termes clés et caractère obligatoire non fixés | `adr/0049-style-d-ecriture-du-site.md:34` | corrigé (43432ea) : admis, jamais exigé, termes du glossaire ; option (a) choisie par l'utilisateur |
-| RD13. Règles de l'ADR 0049 plus larges que le §1 de la spec (première apparition, libellés) | `spec.md` §1, AC-1 | reporté (tranche 9) : un seul amendement, avec l'écart sur les commentaires HTML (revue 2 de la tranche 2) ; option (b) choisie par l'utilisateur |
+| RD13. Règles de l'ADR 0049 plus larges que le §1 de la spec (première apparition, libellés) | `spec.md` §1, AC-1 | spec amendée (7323749), reporté de la tranche 3 à la tranche 9 : un seul amendement, avec l'écart sur les commentaires HTML (revue 2 de la tranche 2) ; option (b) choisie par l'utilisateur |
 | RD14. « Challenge, valide » ambigu à la troisième personne | `site/guide/vue-ensemble.md:76` | corrigé (c7e3f10) : information du reviewer, traitée avec l'accord de l'utilisateur |
 
 - Informations :
