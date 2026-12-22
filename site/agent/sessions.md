@@ -26,7 +26,7 @@ Inutiles pour :
 
 Pilotage :
 
-- 1 worktree = 1 branche = 1 chantier = 1 session ;
+- un worktree par chantier, avec une seule branche et une seule session ;
 - **deux en parallèle au maximum** : la capacité de relecture de l’utilisateur est le goulot, pas celle de l’agent ;
 - supprimer le worktree à la fusion.
 

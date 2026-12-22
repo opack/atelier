@@ -50,7 +50,7 @@ function pagesUnder(directory) {
   })
 }
 
-const pages = pagesUnder(siteRoot).map((path) => ({ page: relative(siteRoot, path).split(sep).join('/'), path })).sort((a, b) => a.page.localeCompare(b.page))
+const pages = pagesUnder(siteRoot).map((path) => relative(siteRoot, path).split(sep).join('/')).sort((a, b) => a.localeCompare(b))
 const markersOf = (page) => styleMarkers(readFileSync(join(siteRoot, page), 'utf8'))
 
 describe('docs style detectors', () => {
@@ -102,12 +102,12 @@ describe('docs style of the site', () => {
   test('lists no marker on any page of the site [TEC-71 AC-4]', () => {
     assert.ok(pages.length >= MINIMUM_PAGES, `${pages.length} pages found under site/, at least ${MINIMUM_PAGES} expected`)
     const found = pages
-      .flatMap(({ page }) => markersOf(page).map(({ line, marker }) => `${page}:${line}:${marker}`))
+      .flatMap((page) => markersOf(page).map(({ line, marker }) => `${page}:${line}:${marker}`))
     assert.deepEqual(found, [])
   })
 
   test('no page has a code block or an HTML comment left unclosed, which would hide the end of the page [TEC-71 AC-4]', () => {
-    const found = pages.flatMap(({ page }) => unclosedBlockProblems(readFileSync(join(siteRoot, page), 'utf8'), 'la fin de la page').map((problem) => `${page}: ${problem}`))
+    const found = pages.flatMap((page) => unclosedBlockProblems(readFileSync(join(siteRoot, page), 'utf8'), 'la fin de la page').map((problem) => `${page}: ${problem}`))
     assert.deepEqual(found, [])
   })
 })
