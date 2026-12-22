@@ -1,6 +1,6 @@
 import assert from 'node:assert/strict'
 import { describe, it } from 'node:test'
-import { classifyNumberRegistryPush, readNumberRegistryTip } from '../lib/registry.mjs'
+import { classifyNumberRegistryPush, classifyPendingNumber, readNumberRegistryTip } from '../lib/registry.mjs'
 
 // The registry of the numbers (ADR 0055), not the registry of the companions (ADR 0020): the pure rules of the
 // branch `atelier`. Its reads and pushes through git: registry-reserve.test.mjs.
@@ -66,5 +66,17 @@ describe('outcome of the push of a reservation', () => {
       '', // git stopped before any status (remote unreachable, delay, no identity…)
     ]
     for (const output of others) assert.equal(classifyNumberRegistryPush(output).retry, false, JSON.stringify(output))
+  })
+})
+
+describe('classification of a pending number', () => {
+  it('un numéro en attente ne se compare qu’aux réservations de son compteur : le même numéro pris dans l’autre compteur le laisse sous le compteur sans réservation, une réservation de son compteur est une collision [FEAT-125 AC-19, AC-24]', () => {
+    const counters = { workItem: 60, adr: 60 }
+    const adr = { id: 'ADR 0056', title: 'Autre' }
+    const feat = { id: 'FEAT-56', title: 'Autre' }
+
+    assert.deepEqual(classifyPendingNumber('FEAT-56', counters, [adr]), { status: 'below-counter' })
+    assert.deepEqual(classifyPendingNumber('ADR 0056', counters, [feat]), { status: 'below-counter' })
+    assert.deepEqual(classifyPendingNumber('FIX-56', counters, [adr, feat]), { status: 'collision', reservation: feat })
   })
 })

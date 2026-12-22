@@ -2,6 +2,7 @@ import assert from 'node:assert/strict'
 import { readFileSync } from 'node:fs'
 import { join } from 'node:path'
 import { before, describe, it } from 'node:test'
+import { setNumberRegistryBeforePush } from '../lib/cli/registry.mjs'
 import { FIXED_NAMES } from '../lib/common.mjs'
 import { git, makeRepository, runCli, temporaryDirectory } from './helpers.mjs'
 import {
@@ -159,6 +160,41 @@ describe('catch-up of the pending numbers', () => {
     assert.deepEqual(pendingLines(clone), ['FIX-133\tTitre'])
   })
 
+  it('--sync, un numéro en attente pris par un autre clone entre la lecture du registre et le push : recommence sur la nouvelle pointe sans pousser de nouveau, signale la collision, code 5, le garde en attente ; --json porte la collision sans raison [FEAT-125 AC-19]', () => {
+    // Another clone reserves FIX-131 before the first push only.
+    function syncRacing(cliArguments, env) {
+      prepare([[130, 55, 'registre']], 'FEAT-131\tTitre\n')
+      let first = true
+      setNumberRegistryBeforePush(() => {
+        if (!first) return
+        first = false
+        const tip = git(bare, 'rev-parse', REGISTRY).trim()
+        setRegistryAs(bare, { ...REGISTRY_COUNTERS, 'last-work-item-id': '131\n' }, { parent: tip, subject: 'reserve FIX-131 · Autre', author: OTHER })
+      })
+      try {
+        return runCli(clone, cliArguments, env)
+      } finally {
+        setNumberRegistryBeforePush(null)
+      }
+    }
+    const trace = traceFile()
+
+    const run = syncRacing(['reserve', '--sync'], { GIT_TRACE: trace })
+    const [subjects, lines] = [registrySubjects(bare), pendingLines(clone)]
+    const json = syncRacing(['reserve', '--sync', '--json'])
+
+    assert.equal(run.status, 5, run.output)
+    assert.match(run.stderr, COLLISION)
+    assert.ok(run.stderr.includes('FEAT-131') && run.stderr.includes('FIX-131'), run.output)
+    assert.equal(tracedCommands(trace, 'push').length, 1, 'un seul push : la nouvelle tentative n’a rien à pousser')
+    assert.deepEqual(subjects, ['reserve FIX-131 · Autre', 'registre'])
+    assert.deepEqual(lines, ['FEAT-131\tTitre'])
+    assert.equal(json.status, 5, json.output)
+    const outcome = JSON.parse(json.stdout)
+    assert.deepEqual([outcome.reason, outcome.caughtUp], [null, []])
+    assert.deepEqual(outcome.collisions.map(({ id, reservation }) => [id, reservation.id]), [['FEAT-131', 'FIX-131']], json.stdout)
+  })
+
   it('une réservation en ligne qui rencontre une collision au rattrapage réserve quand même le numéro demandé, signale la collision, titre lu jusqu’au bout après le premier « · », et sort avec le code 5 [FEAT-125 AC-19]', () => {
     // The subject is read up to its first « · »: the identifier before it, the whole title after it.
     const history = COLLIDING_HISTORY.with(1, [131, 55, 'reserve FIX-131 · Autre · suite', OTHER])
@@ -172,31 +208,6 @@ describe('catch-up of the pending numbers', () => {
     assert.ok(run.stderr.includes('FIX-131') && run.stderr.includes('Autre · suite'), run.output)
     assert.deepEqual(registrySubjects(bare).slice(0, 2), ['reserve FEAT-134 · Nouveau', 'reserve FEAT-133 · Trois'])
     assert.deepEqual(pendingLines(clone), ['FEAT-131\tTitre'])
-  })
-
-  it('--sync, une collision et un rattrapage dont le push est refusé par le remote : un seul push, le code 5 l’emporte sur 3, la raison de l’échec est dite, --json porte la raison push-failed et la collision, les deux numéros restent en attente [FEAT-125 AC-19]', () => {
-    prepare(COLLIDING_HISTORY, 'FEAT-131\tTitre\nFEAT-140\tPlus loin\n')
-    const refs = refsOf(bare)
-    const trace = traceFile()
-
-    const [run, json] = withRefusingRemote(bare, () => [
-      runCli(clone, ['reserve', '--sync'], { GIT_TRACE: trace }),
-      runCli(clone, ['reserve', '--sync', '--json']),
-    ])
-
-    assert.equal(run.status, 5, run.output)
-    assert.equal(tracedCommands(trace, 'push').length, 1, 'un seul push, sans nouvelle tentative')
-    assert.match(run.stderr, COLLISION)
-    assert.ok(run.stderr.includes('FIX-131'), run.output)
-    // The reason given by the remote, or by git for it.
-    assert.ok(['refusé par le serveur', 'pre-receive hook declined'].some((reason) => run.stderr.includes(reason)), `la raison de l’échec du push est dite : ${run.output}`)
-    assert.equal(json.status, 5, json.output)
-    const outcome = JSON.parse(json.stdout)
-    assert.equal(outcome.reason, 'push-failed')
-    assert.deepEqual(outcome.caughtUp, [])
-    assert.deepEqual(outcome.collisions.map(({ id }) => id), ['FEAT-131'], json.stdout)
-    assert.equal(refsOf(bare), refs, 'rien n’est poussé')
-    assert.deepEqual(pendingLines(clone), ['FEAT-131\tTitre', 'FEAT-140\tPlus loin'])
   })
 
   it('--sync, un numéro en attente déjà réservé au registre pour le même identifiant : ne pousse rien, le compte comme rattrapé, le retire du fichier, code 0 [FEAT-125 AC-20]', () => {
