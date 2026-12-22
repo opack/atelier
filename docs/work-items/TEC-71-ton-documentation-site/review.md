@@ -313,3 +313,27 @@ Informations : remarques du relecteur sans rien à trancher, sans identifiant ; 
   - `decisions.md` ne cite pas les deux questions du critère d'ADR parmi celles mises entre guillemets ; l'ADR 0049 règle déjà ce cas.
   - `sessions.md` : le titre « Une session par chantier » est repris par sa première puce ; redite sans perte de sens.
 - Bilan de la revue : aucun point.
+
+## Revue 1 : tranche 8 : 2026-12-22
+- Commit revu : ebc6e90
+- Base : 259f7d5 (slice_base)
+
+### Bloquant
+| Point | Fichier | Traitement |
+|---|---|---|
+| Aucun | | |
+
+### À discuter
+| Point | Fichier | Traitement |
+|---|---|---|
+| RD35. Règle perdue avec la section 0.11, `/atelier:init` ajoute sans retirer | `site/reference/configuration.md:201`, `decisions.md` | corrigé (db8a8da, f3d407b) : phrase ajoutée |
+| RD36. Quatre pronoms ou possessifs ambigus après le passage de « vous » à « l'utilisateur » | `site/reference/configuration.md:44`, `site/reference/limites.md:41`, `:54`, `:114` | corrigé (db8a8da) |
+| RD37. Double deux-points, « atelier ne fusionne rien : la fusion se fait avec git » | `site/reference/limites.md:169` | corrigé (db8a8da) |
+
+- Informations :
+  - `configuration.md:170` : « Ce qu'elle reçoit » reste à côté d'« Usage » ; conforme.
+  - `limites.md:62-64` : phrases entières en gras en tête de puce, choix consigné ; à préciser peut-être dans l'ADR 0049 en tranche 9.
+  - `configuration.md:100` : « tous les clients de l'utilisateur » (applications) peut se lire comme ses clients au sens de `compagnon.md` ; antérieur au chantier.
+  - `limites.md:46` et `:156` : phrases à deux deux-points, antérieures au chantier.
+  - `commandes.md` et `nomenclature.md` gardent des « vous » et des en-têtes en question : tranche 9.
+- Bilan de la revue : aucun bloquant ni décision ; trois points corrigés, relance sur les corrections.
