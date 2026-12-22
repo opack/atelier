@@ -72,7 +72,7 @@ La décision revient à l’utilisateur ; elle est obligatoire avant signature (
 
 « Non » ne veut pas dire « aucun test » : des tests là où ils ont de la valeur, sans phase imposée. Pas de test pour le principe. Voir [Tests d’abord](./tests).
 
-## Sans le plugin
+## Équivalent sans le plugin
 
 Copier le [template](../reference/templates) du type, le remplir, puis demander à Claude :
 
