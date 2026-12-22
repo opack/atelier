@@ -358,3 +358,26 @@ Informations : remarques du relecteur sans rien à trancher, sans identifiant ; 
   - La phrase ajoutée ne vaut que pour la section du `CLAUDE.md`, donc hors compagnon, comme la phrase voisine ; `compagnon.md` décrit son cas.
   - `/atelier:init` n'écrit dans le `CLAUDE.md` qu'après accord, ce que la phrase ne précise pas, comme la phrase voisine.
 - Bilan de la revue : une décision, corrigée ; correction non relue par un indépendant, sur choix de l'utilisateur.
+
+## Revue 1 : tranche 9 : 2026-12-22
+- Commit revu : 6252173
+- Base : 6c4c1fa (slice_base)
+
+### Bloquant
+| Point | Fichier | Traitement |
+|---|---|---|
+| Aucun | | |
+
+### À discuter
+| Point | Fichier | Traitement |
+|---|---|---|
+| RD39. « Fusionner le remote dans la branche », l'infinitif nomme le mauvais objet | `site/reference/commandes.md:45` | corrigé (d505f34) |
+| RD40. « Un chantier = un identifiant… », dernière phrase en équation du site | `site/fondations/chantier.md:5` | corrigé (d505f34) : information du reviewer, traitée avec l'accord de l'utilisateur |
+
+- Informations :
+  - RD13 jugé réglé : spec, ADR 0049 et test sont cohérents.
+  - `templates.md:3` : « `/atelier:new` les remplit » vaut pour la spec, pas pour les autres templates ; inexactitude antérieure au chantier.
+  - Le §1 de la spec garde « (mot des ADR) », retiré de l'ADR (AD7) ; sans effet, l'ADR fait foi.
+  - « ADR 0049 acceptée par Claude » est le nom git de la session cloud ; l'entrée précise que l'accord vient de l'utilisateur.
+  - Numéro 0049 absent d'`origin/main` et des autres branches connues ; à revérifier avant la fusion.
+- Bilan de la revue : aucun bloquant ni décision ; deux points corrigés, sans seconde revue sur choix de l'utilisateur (la revue du chantier relit ces lignes).
