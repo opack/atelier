@@ -87,3 +87,11 @@ Une décision qui dépasse le chantier (choix de lib, convention, architecture) 
 - Décision (choix d'implémentation validés avec le commit) : colonne « Vous » de `vue-ensemble.md` devenue « L'utilisateur », cellules au présent (« Décide », « Signe »), comme la colonne « L'agent » ; titres adverbiaux et titres en « Ce que… » devenus des groupes nominaux ; gras de liste placé en tête de l'élément (« **Développeur seul** qui… ») ; étapes numérotées de `pourquoi.md` sans libellé créé ; « l'humain » seulement par opposition à l'agent ; un « vous » qui désigne le projet ou un outil remplacé par la chose elle-même ; puces conditionnelles au lieu de questions (« Si la spec signée s'avère… ») ; registre oral reformulé (« Quand c'est oui » devient « En TDD ») ; commentaires dans les blocs de code non touchés.
 - Écarté : « Raisons d’être d’atelier » (lourd) et « Ce qu'apporte atelier » (proche d'une question indirecte) ; garder le gras d'insistance comme mise en garde, parce qu'il redeviendrait du gras dans les phrases ; retirer le gras de première apparition, parce que le premier contact avec le vocabulaire se ferait sans repère.
 - Conséquence : les tranches 4 à 9 appliquent ces règles ; les libellés interrogatifs restants se traitent page par page.
+- Portée : projet, ADR 0049
+
+## 2026-12-22 : gras de première apparition admis, jamais exigé (tranche 3)
+- Contexte : RD12, l'ADR 0049 laissait ouverte la liste des termes clés et ne disait pas si ce gras est obligatoire.
+- Décision : ce gras est admis, jamais exigé, et les termes clés sont ceux du glossaire du site ; option (a) choisie par l'utilisateur.
+- Écarté : gras obligatoire pour chaque terme du glossaire sur chaque page, parce qu'il ramènerait du gras dans les phrases et ferait reprendre les pages déjà réécrites ; ne rien préciser, parce que chaque tranche interpréterait à sa façon.
+- Conséquence : les pages de la tranche 3 restent conformes telles quelles ; les tranches 4 à 9 ne sont pas tenues de mettre ce gras.
+- Portée : projet, ADR 0049
