@@ -95,3 +95,13 @@ Une décision qui dépasse le chantier (choix de lib, convention, architecture) 
 - Écarté : gras obligatoire pour chaque terme du glossaire sur chaque page, parce qu'il ramènerait du gras dans les phrases et ferait reprendre les pages déjà réécrites ; ne rien préciser, parce que chaque tranche interpréterait à sa façon.
 - Conséquence : les pages de la tranche 3 restent conformes telles quelles ; les tranches 4 à 9 ne sont pas tenues de mettre ce gras.
 - Portée : projet, ADR 0049
+
+## 2026-12-22 : choix de style des pages Fondations (tranche 4)
+- Contexte : réécriture de `fondations/*` ; choix que l'ADR 0049 ne règle pas mot à mot.
+- Décision :
+  - les titres de `principes.md` écrits en phrases affirmatives deviennent des groupes nominaux (« Chaque transition a une porte » devient « Une porte à chaque transition »), selon la règle des titres ;
+  - « **Migration.** » en tête de paragraphe (`chantier.md`) perd son gras : ce n'est aucun des quatre emplacements admis ;
+  - une insistance qui ressemble à un avertissement (« jamais de rebase », « jamais versionné ») perd son gras ;
+  - « l'humain dans la boucle » (`supervision.md`) devient « l'utilisateur dans la boucle » : la phrase ne l'oppose pas à l'agent.
+- Écarté : garder les principes en phrases affirmatives, parce que la règle des titres (spec §1, ADR 0049) n'admet que l'infinitif et le groupe nominal.
+- Conséquence : ancres changées dans `supervision.md`, liens corrigés dans `cycle/revue.md`, `cycle/tests.md`, `projet/installation.md` et `reference/commandes.md`.
