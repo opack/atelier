@@ -128,3 +128,27 @@ Informations : remarques du relecteur sans rien à trancher, sans identifiant ; 
   - `cycle/conception.md:22` porte encore le titre « Votre rôle : challenger » : à accorder avec « Met à l'épreuve » en tranche 5, qui réécrit cette page.
   - `npm run build` non relancé sur les corrections (ni lien, ni titre, ni ancre touchés) ; il passait sur 033c26e.
 - Bilan de la revue : aucun point.
+
+## Revue 1 : tranche 4 : 2026-12-22
+- Commit revu : cc7b0df
+- Base : 3fd8b9b (slice_base)
+
+### Bloquant
+| Point | Fichier | Traitement |
+|---|---|---|
+| Aucun | | |
+
+### À discuter
+| Point | Fichier | Traitement |
+|---|---|---|
+| RD15. Tournure orale « quand c'est oui » laissée | `site/fondations/types.md:27` | corrigé (9d9eae2) |
+| RD16. Double deux-points après le retrait du gras de « Migration » | `site/fondations/chantier.md:53` | corrigé (9d9eae2) : étiquette retirée |
+| RD17. Possessifs ambigus après le passage de « vous » à « l'utilisateur » | `site/fondations/supervision.md:26`, `:66` | corrigé (9d9eae2) |
+
+- Informations :
+  - `chantier.md:59` et `types.md:41` gardent un léger ton oral ; conformes (« on » impersonnel admis).
+  - `principes.md:15` garde « une validation humaine », opposée à « contrôle automatique » ; conforme.
+  - `chantier.md:71` garde « décision humaine » dans un bloc de code, non touché (décision de la tranche 3).
+  - Les pages hors Fondations ne changent que par leurs liens ; leur ton relève des tranches 5, 6, 7 et 9.
+  - L'en-tête de la spec gagne deux champs vides écrits par la CLI, sans lien avec la réécriture.
+- Bilan de la revue : aucun bloquant ni décision ; RD15, RD16 et RD17 corrigés, relance sur les corrections.
