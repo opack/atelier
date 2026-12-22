@@ -88,3 +88,5 @@ Une entrée écrite par l'IA sans accord de l'utilisateur, à tout niveau de sup
 - AD2 : l'ADR ne garde que les règles durables du rattrapage et de l'identifiant fourni ; la table des cas reste dans la spec, pour que l'ADR de FEAT-127 complète l'ADR 0055 sans le remplacer.
 - AD3 : contexte rattaché au cas vécu (ADR 0032, FEAT-107 et FEAT-89).
 - AD4 : garantie bornée à une branche ni réécrite ni supprimée.
+
+## 2026-12-22 : ADR 0055 acceptée par Claude

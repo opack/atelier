@@ -1,6 +1,6 @@
 # 0055. Les numéros de chantier et d’ADR se réservent dans une branche registre, par la CLI
 
-- Date :
+- Date : 2026-12-22
 - Chantiers d'origine : FEAT-125
 - Remplace : 0047
 <!-- Champs facultatifs, une ligne chacun, sous Chantiers d'origine :
