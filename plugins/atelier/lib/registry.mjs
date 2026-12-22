@@ -50,8 +50,11 @@ export function readNumberRegistryTip(files) {
 
 // ---------- Pending numbers ----------
 
-// A work item identifier or `ADR NNNN`, then the title from the first tabulation on: it may hold others.
-const PENDING_LINE = new RegExp(`^((?:${WORK_ITEM_TYPES.join('|')})-[1-9][0-9]*|${NUMBER_REGISTRY_ADR_TYPE} (?:[0-9]{4}|[1-9][0-9]{4,}))\t([^\r]*)$`)
+// A work item identifier or `ADR NNNN`, as the registry writes them.
+const IDENTIFIER = `(?:${WORK_ITEM_TYPES.join('|')})-[1-9][0-9]*|${NUMBER_REGISTRY_ADR_TYPE} (?:[0-9]{4}|[1-9][0-9]{4,})`
+
+// The identifier, then the title from the first tabulation on: it may hold others.
+const PENDING_LINE = new RegExp(`^(${IDENTIFIER})\t([^\r]*)$`)
 
 // The file of the numbers given without a reservation, one `<ID>\t<title>` line each.
 // → { entries: [{ id, title }], problem: null }, or { entries: null, problem } naming the faulty line.
@@ -75,8 +78,16 @@ export function renderNumberRegistryPending(entries) {
 
 // ---------- Reservation ----------
 
-// Why nothing is reserved, and nothing noted, in a repository without any remote.
-export const NUMBER_REGISTRY_NO_REMOTE = 'no-remote'
+// Why a number is not reserved, as stable codes (`reason` of `reserve --json`): no text for the user in them.
+// Without any remote there is no registry: nothing is reserved, and nothing noted.
+export const NUMBER_REGISTRY_REASONS = {
+  noRemote: 'no-remote',
+  noRemoteChosen: 'no-remote-chosen',
+  fetchFailed: 'fetch-failed',
+  notARegistry: 'not-a-registry',
+  pushFailed: 'push-failed',
+  refused: 'refused',
+}
 
 function identifierOf(type, number) {
   return type === NUMBER_REGISTRY_ADR_TYPE ? `${type} ${String(number).padStart(4, '0')}` : `${type}-${number}`
@@ -84,6 +95,10 @@ function identifierOf(type, number) {
 
 function counterOf(type) {
   return type === NUMBER_REGISTRY_ADR_TYPE ? FIXED_NAMES.adr : 'workItem'
+}
+
+function counterOfIdentifier(id) {
+  return counterOf(id.split(/[- ]/)[0])
 }
 
 // The identifier of `type` following the counters read.
@@ -99,16 +114,53 @@ export function numberRegistryNumberOf(id) {
 // The identifier of `type` following `highest`, the highest number seen elsewhere, and the numbers of the same
 // counter among the `pending` entries.
 export function numberRegistryIdAfter(type, highest, pending = []) {
-  const sameCounter = pending.filter(({ id }) => counterOf(id.split(/[- ]/)[0]) === counterOf(type))
+  const sameCounter = pending.filter(({ id }) => counterOfIdentifier(id) === counterOf(type))
   return identifierOf(type, Math.max(highest, ...sameCounter.map(({ id }) => numberRegistryNumberOf(id))) + 1)
 }
 
-// The commit reserving the next number of `type` on top of `counters`: its identifier, subject and whole tree.
-export function numberRegistryReservation({ counters, type, title }) {
-  const id = nextNumberRegistryId(type, counters)
-  const next = { ...counters, [counterOf(type)]: counters[counterOf(type)] + 1 }
+// Between the identifier and the title of a reservation subject.
+const SUBJECT_SEPARATOR = ' · '
+
+// The counters once `id` is given: its counter moves up to its number.
+export function numberRegistryCountersWith(counters, id) {
+  return { ...counters, [counterOfIdentifier(id)]: numberRegistryNumberOf(id) }
+}
+
+// The commit reserving `id` on top of `counters`: its identifier, subject and whole tree.
+export function numberRegistryCommit({ counters, id, title }) {
+  const next = numberRegistryCountersWith(counters, id)
   const files = Object.fromEntries(Object.entries(COUNTER_FILES).map(([counter, name]) => [name, `${next[counter]}\n`]))
-  return { id, subject: `${FIXED_NAMES.reserveWord} ${id} · ${title.trim()}`, files }
+  return { id, subject: `${FIXED_NAMES.reserveWord} ${id}${SUBJECT_SEPARATOR}${title.trim()}`, files }
+}
+
+// The commit reserving the next number of `type` on top of `counters`.
+export function numberRegistryReservation({ counters, type, title }) {
+  return numberRegistryCommit({ counters, id: nextNumberRegistryId(type, counters), title })
+}
+
+// ---------- Catch-up ----------
+
+const RESERVATION_SUBJECT = new RegExp(`^${FIXED_NAMES.reserveWord} (${IDENTIFIER})${SUBJECT_SEPARATOR}(.*)$`)
+
+// → { id, title } of a reservation subject, cut at its first separator; null for any other subject.
+export function readNumberRegistrySubject(subject) {
+  const [, id, title] = subject.match(RESERVATION_SUBJECT) ?? []
+  return id ? { id, title } : null
+}
+
+// Whether the number of `id` is still to be given: the history of the registry then has nothing to say about it.
+export function isNumberRegistryIdFree(id, counters) {
+  return numberRegistryNumberOf(id) > counters[counterOfIdentifier(id)]
+}
+
+// What becomes of the pending number `id`, given the counters and the reservations of the registry:
+// `free` (to reserve), `reserved` (already, for this identifier), `collision` (with `reservation`, which took the
+// number) or `below-counter` (passed without any reservation).
+export function classifyPendingNumber(id, counters, reservations) {
+  if (isNumberRegistryIdFree(id, counters)) return { status: 'free' }
+  if (reservations.some((reservation) => reservation.id === id)) return { status: 'reserved' }
+  const reservation = reservations.find((other) => counterOfIdentifier(other.id) === counterOfIdentifier(id) && numberRegistryNumberOf(other.id) === numberRegistryNumberOf(id))
+  return reservation ? { status: 'collision', reservation } : { status: 'below-counter' }
 }
 
 // ---------- Push ----------
