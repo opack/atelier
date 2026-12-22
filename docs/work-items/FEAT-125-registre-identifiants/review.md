@@ -96,3 +96,30 @@
   - `defaultBranchRemote` appelé deux fois sans remote : un `git` de plus.
   - `npm test` : 2734 réussis, 3 ignorés, 0 échec ; `check-commits` sans remarque ; aucune alerte de taille.
 - Bilan de la revue : corrections conformes, aucun point nouveau.
+
+## Revue 1 : tranche 3 : 2026-12-22
+- Commit revu : f96c6c50781885a6d8b1f0ebc226477c4598aa6f
+- Base : a8f1b739966b95873ea3bf6a963230343d6c548b (slice_base)
+
+### Bloquant
+| Point | Fichier | Traitement |
+|---|---|---|
+| Aucun | | |
+
+### À discuter
+| Point | Fichier | Traitement |
+|---|---|---|
+| RD6. Enchaînement du rattrapage tenu dans le module CLI au lieu du module pur | `plugins/atelier/lib/cli/registry.mjs:104` | test ajouté (1f2a79a, e20d422), corrigé (aab5a69) |
+| RD7. `atelier reserve FEAT --sync` (ou `--drop`) réserve un numéro au titre « --sync » | `plugins/atelier/lib/cli/registry-command.mjs:27` | test ajouté (1f2a79a), corrigé (aab5a69) : option A, accord d'Opack |
+
+- Informations :
+  - `push-failed` habille aussi une erreur git locale de préparation (cohérent avec le §5 de la spec, consigné) ; une erreur de programmation dans `reachRegistry` aussi (hérité de la tranche 1).
+  - `--drop` ignore `--json` : conforme à la spec, consigné.
+  - Rattrapage dans l'ordre du fichier : un fichier non croissant dans un compteur (édition à la main, `--check` en tranche 4) peut classer « sous le compteur » un numéro libre ; traité pour le cas sans push par D1, à garder en tête pour `--check`.
+  - Fichier des numéros en attente devenu illisible entre les deux lectures : les rattrapés y restent sans message (cas extrême).
+  - `test/helpers-registry.mjs` : deux imports de `node:fs` (maintien du gel) ; `withRefusingRemote` importé sans usage dans `registry-catch-up.test.mjs` ; utilitaires copiés dans `registry-catch-up-push.test.mjs` : consigné, nettoyage à une réouverture motivée.
+  - `registry-catch-up.test.mjs` à 392 lignes : les ajouts de la tranche 4 iront dans d'autres fichiers.
+  - Messages de `--drop` : point final présent dans un cas, absent dans l'autre.
+  - `npm run measure:tests` : registry-offline 5,4 s (le plus lent), registry-catch-up 2,3 s ; suite en série 254 s.
+  - RD6 a fait relever D1 (sans push, faux « sous le compteur ») au rédacteur des tests, décidé par Opack (option A), et OD7 (collision avec une réservation du même passage) à l'overfit-checker, traité par un test.
+- Bilan de la revue : deux points, une correction directe (RD6) et une décision (RD7), corrigés avec leurs tests.
