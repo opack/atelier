@@ -8,15 +8,6 @@ import { unclosedBlockProblems, visibleLines } from '../lib/common.mjs'
 const siteRoot = join(fileURLToPath(new URL('..', import.meta.url)), '..', '..', 'site')
 const MINIMUM_PAGES = 35
 
-// Pages (paths relative to `site/`) not yet rewritten in the style of ADR 0049. The list empties slice by slice
-// as pages are rewritten and disappears with the last slice of TEC-71.
-const PAGES_NOT_YET_REWRITTEN = [
-  'reference/commandes.md',
-  'reference/glossaire.md',
-  'reference/nomenclature.md',
-  'reference/templates.md',
-]
-
 const skippedDirectories = new Set(['node_modules', 'dist', 'cache'])
 const EZ_EXCEPTIONS = new Set(['chez', 'assez', 'nez', 'rez'])
 const FORBIDDEN_WORDS = ['vous', 'votre', 'vos', 'vôtre', 'vôtres']
@@ -108,10 +99,9 @@ describe('docs style detectors', () => {
 })
 
 describe('docs style of the site', () => {
-  test('lists the pages of the site with no marker, except the pages not yet rewritten [TEC-71 AC-4]', () => {
+  test('lists no marker on any page of the site [TEC-71 AC-4]', () => {
     assert.ok(pages.length >= MINIMUM_PAGES, `${pages.length} pages found under site/, at least ${MINIMUM_PAGES} expected`)
     const found = pages
-      .filter(({ page }) => !PAGES_NOT_YET_REWRITTEN.includes(page))
       .flatMap(({ page }) => markersOf(page).map(({ line, marker }) => `${page}:${line}:${marker}`))
     assert.deepEqual(found, [])
   })
@@ -119,10 +109,5 @@ describe('docs style of the site', () => {
   test('no page has a code block or an HTML comment left unclosed, which would hide the end of the page [TEC-71 AC-4]', () => {
     const found = pages.flatMap(({ page }) => unclosedBlockProblems(readFileSync(join(siteRoot, page), 'utf8'), 'la fin de la page').map((problem) => `${page}: ${problem}`))
     assert.deepEqual(found, [])
-  })
-
-  test('the list of pages not yet rewritten cites no page that no longer exists [TEC-71 AC-4]', () => {
-    const existing = new Set(pages.map(({ page }) => page))
-    assert.deepEqual(PAGES_NOT_YET_REWRITTEN.filter((page) => !existing.has(page)), [])
   })
 })
