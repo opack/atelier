@@ -129,3 +129,8 @@ Une entrée écrite par l'IA sans accord de l'utilisateur, à tout niveau de sup
 - `--json` de l'AC-10 testé dès la tranche 2, réduit à `reserved`, la raison et l'identifiant (l'AC-10 n'est couvert qu'en tranche 2) ; la tranche 3 le complète (rattrapés, collisions). Écarté : déplacer l'AC-10 en tranche 3.
 - `--sync` sans numéro en attente (AC-26) reste en tranche 3 avec le reste de `--sync` ; la tranche 2 ne couvre de l'AC-26 que le fichier illisible.
 - Utilitaires de test en double : `registry-reserve.test.mjs` (figé) garde ses copies locales, `helpers-registry.mjs` sert les fichiers suivants. Écarté : une réouverture dédiée pour un gain cosmétique ; le ménage se fera à une réouverture motivée par autre chose.
+
+## 2026-12-22 : vérification du surapprentissage de la tranche 2
+- OD2 (correction directe) : test ajouté pour l'AC-4, registre qui avance de deux numéros par tentative ; sans la dernière récupération, le numéro rendu serait déjà pris.
+- OD3 (correction directe) : test ajouté pour plusieurs remotes sans choix (code 3, noté en attente, sans accès au réseau). Aucun AC ne nomme ce cas : le test porte l'étiquette AC-10, le critère qui le distingue d'« aucun remote ». Écartés : AC-5 (remote injoignable, autre situation), amender la spec.
+- OD4 : le champ `reason` de `reserve --json` prendra en tranche 3 des codes stables dans tous les cas (par exemple `no-remote`, `no-remote-chosen`, `fetch-failed`, `not-a-registry`, `push-failed`, `refused`), le texte allant dans un champ `message` ; les noms des codes se fixent avec les tests de la tranche 3. Écartés : trancher plus tard (le contrat se figerait de fait), texte seul (JSON peu exploitable). Jusque-là, `reason` mêle `no-remote` et du texte.
