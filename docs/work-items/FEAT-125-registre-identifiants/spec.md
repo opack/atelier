@@ -13,10 +13,10 @@ rel_replaces: FEAT-124
 spec_reviewed_at: 2026-12-22
 adrs_reviewed: 0055
 slice_tdd: yes
-tests_reviewed_at: 2026-12-22
-tests_commit: 22e154d
+tests_reviewed_at: 
+tests_commit: 
 slice: 2
-overfit_checked_at: 2026-12-22
+overfit_checked_at: 
 slice_base: 29df10d225fdb8c4c881b1f4500e414ba5ffef5d
 ---
 
@@ -238,3 +238,4 @@ Deux clones d'un même dépôt nu, comme dans les tests de FIX-113, et un compag
 - 2026-12-22 : tests regelés : cbf4741
 - 2026-12-22 : tests rouverts (gel quitté : 45aa1a4) (Claude) : OD2, OD3 (overfit-checker, tranche 2) : tests ajoutés pour la dernière récupération après refus quand le registre avance de plus d'un cran (AC-4) et pour plusieurs remotes sans choix (code 3, noté en attente)
 - 2026-12-22 : tests regelés : 22e154d
+- 2026-12-22 : tests rouverts (gel quitté : 22e154d) (Claude) : RD5 (revue 1, tranche 2) : test ajouté pour un échec d'écriture du fichier des numéros en attente (code 3, identifiant rendu, pas pu être noté, fichier inchangé)
