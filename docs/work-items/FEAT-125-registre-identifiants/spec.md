@@ -11,6 +11,7 @@ signed_by: Opack
 signed_at: 2026-12-22
 rel_replaces: FEAT-124
 spec_reviewed_at: 2026-12-22
+adrs_reviewed: 0055
 ---
 
 # FEAT-125 Réserver identifiants et numéros d'ADR par une branche registre
