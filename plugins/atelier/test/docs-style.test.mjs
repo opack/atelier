@@ -12,9 +12,7 @@ const MINIMUM_PAGES = 35
 // as pages are rewritten and disappears with the last slice of TEC-71.
 const PAGES_NOT_YET_REWRITTEN = [
   'reference/commandes.md',
-  'reference/configuration.md',
   'reference/glossaire.md',
-  'reference/limites.md',
   'reference/nomenclature.md',
   'reference/templates.md',
 ]
