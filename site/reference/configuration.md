@@ -41,7 +41,7 @@ En cas d’erreur (configuration illisible, par exemple), la garde refuse plutô
 
 Le contrôle s’exécute quand l’agent s’apprête à rendre la main.
 
-1. **ADR figé modifié** : une modification non commitée d’un ADR accepté, remplacé ou rejeté (ajout, changement, suppression, déplacement) bloque le tour une seule fois par état de l’arbre de travail, dans toutes les phases, avec ou sans chantier actif, débrayage compris. L’agent signale la modification à l’utilisateur s’il l’a faite par le shell, la commite si elle vient de `/atelier:adr`, et ne la défait jamais. Sur ce même état, la fin de tour suivante passe aux étapes ci-dessous.
+1. **ADR figé modifié** : une modification non commitée d’un ADR accepté, remplacé ou rejeté (ajout, changement, suppression, déplacement) bloque le tour une seule fois par état de l’arbre de travail, dans toutes les phases, avec ou sans chantier actif, débrayage compris. Si l’agent a fait la modification par le shell, il la signale à l’utilisateur ; il la commite si elle vient de `/atelier:adr`, et ne la défait jamais. Sur ce même état, la fin de tour suivante passe aux étapes ci-dessous.
 2. **Phase tests (TDD)** : aucun autre contrôle, des tests rouges sont attendus.
 3. **Phase implémentation (TDD)** : si un test figé a été modifié depuis `tests_commit`, y compris par le shell ou par un commit, le tour est bloqué.
 4. **Code modifié sans chantier signé** : du code changé hors des chemins libres, sans débrayage (typiquement par le shell), bloque le tour une seule fois et l’agent doit le signaler à l’utilisateur. Un même état de l’arbre de travail n’est signalé qu’une fois.
@@ -198,7 +198,7 @@ Un modèle est refusé, avec un message qui nomme la clé, la règle enfreinte e
 
 Le refus n’a lieu que dans les commandes qui utilisent les conventions (`atelier status`, `atelier conventions`, `atelier check-commits`, `atelier check-process`, `atelier template process`, `atelier set-reviewed`, `atelier next-id`), jamais dans les hooks : une faute dans la configuration ne bloque pas sa correction.
 
-Les skills ne composent aucun nom : `atelier conventions branch` et `atelier conventions commit` les construisent, et `atelier check-commits` vérifie les sujets des commits du chantier avant la revue et la clôture (voir [Commandes](./commandes)). La section « Process (atelier) » du `CLAUDE.md`, rendue par `atelier template process`, cite les conventions déclarées ; après un changement de convention, `/atelier:init` remplace ses lignes de branche et de commits.
+Les skills ne composent aucun nom : `atelier conventions branch` et `atelier conventions commit` les construisent, et `atelier check-commits` vérifie les sujets des commits du chantier avant la revue et la clôture (voir [Commandes](./commandes)). La section « Process (atelier) » du `CLAUDE.md`, rendue par `atelier template process`, cite les conventions déclarées ; après un changement de convention, `/atelier:init` remplace ses lignes de branche et de commits. Les autres lignes absentes de la section y sont ajoutées sans retirer les anciennes : après un changement de `workItemsDir` ou d’`adrDir`, l’ancienne ligne se retire à la main.
 
 La branche d’intégration d’un EPIC (`epic/<ID>-<slug>`) ne suit pas `branchFormat` : atelier calcule ce nom pour trouver la base des enfants.
 
