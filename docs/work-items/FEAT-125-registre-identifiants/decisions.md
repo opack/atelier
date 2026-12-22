@@ -152,3 +152,18 @@ Une entrée écrite par l'IA sans accord de l'utilisateur, à tout niveau de sup
 - Les tests des codes de `reason` portent l'AC de la situation qu'ils créent (AC-4, AC-5, AC-10, AC-15, AC-17), comme OD3 ; « le code 5 l'emporte sur 3 » porte AC-19 et « rattrapage impossible faute de réseau, code 3 » AC-26, ces comportements venant du tableau de sortie de la spec. Écarté : amender la spec pour un AC dédié.
 - Test pur de lecture d'un sujet `reserve <ID> · <titre>` écarté (son import manquant empêchait le chargement d'un fichier figé) ; couvert de bout en bout (titre contenant « · », sujet écrit à la main, sujet `reserve FEAT-129` sans titre).
 - `registry-reasons.test.mjs`, absent du plan, reçoit les tests des codes de `reason` : `registry-offline.test.mjs` aurait dépassé 400 lignes.
+
+## 2026-12-22 (Claude) : implémentation de la tranche 3
+- Branche `atelier` absente : `reason` vaut `fetch-failed` jusqu'à l'amorçage (tranche 4), qui supprime le cas. Écarté : un septième code hors du contrat fixé.
+- Échec d'une commande git locale pendant la préparation (identité absente…) : `push-failed`, l'erreur de git dans `message` (la spec range l'identité absente parmi les échecs sans nouvelle tentative). Écarté : un code de plus.
+- Push non abouti : `caughtUp` ne garde que les numéros déjà présents au registre, retirés du fichier ; une collision avec un commit préparé mais non poussé n'est pas annoncée. Écarté : annoncer une réservation qui n'existe pas.
+- Le fichier des numéros en attente est relu après le push puis écrit une seule fois (retraits et nouveau numéro), pour réduire la course entre worktrees. Écarté : réécrire à partir de la lecture initiale. Un retrait impossible après un rattrapage est signalé sans changer le code de sortie ; le `--sync` suivant le classe « déjà réservé ».
+- `--sync` sans aucun remote : code 0 ; `reason` vaut `no-remote` s'il y a des numéros en attente, `null` sinon.
+- `--drop` : désignation mise en majuscules, `--json` ignoré (rien sur la sortie standard) ; fichier illisible ou écriture en échec : code 1.
+
+## 2026-12-22 (Claude) : surapprentissage de la tranche 3
+- OD5 (aucun test d'une nouvelle tentative pendant un rattrapage) : test ajouté (`registry-catch-up-push.test.mjs`, scission de `registry-catch-up.test.mjs` qui aurait dépassé 400 lignes, un test figé déplacé à l'identique).
+- OD6 (classement entre les deux compteurs non testé) : test pur ajouté. Le cas « ADR 0056 en attente face à `reserve ADR 0056 · Autre` → collision » du brief, contraire à l'AC-20 (même identifiant : rattrapé), est remplacé par le cas symétrique et une collision dans le bon compteur.
+- Relecture du regel : test ajouté pour une nouvelle tentative d'un `--sync` qui n'a plus rien à pousser (code 5, collision signalée, numéro gardé en attente).
+- Utilitaires de test en double dans `registry-catch-up-push.test.mjs` et import devenu inutile dans `registry-catch-up.test.mjs` : gardés, nettoyés à une réouverture motivée par autre chose (comme la décision de la tranche 2).
+- Information relevée pour la revue : `atelier reserve FEAT --sync` réserve un numéro au titre « --sync ».
