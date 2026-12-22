@@ -172,3 +172,30 @@ Informations : remarques du relecteur sans rien à trancher, sans identifiant ; 
   - RD15, RD16 et RD17 jugés réglés, sans régression.
   - `npm run build` non relancé sur les corrections (ni lien, ni titre, ni ancre touchés) ; il passait sur cc7b0df.
 - Bilan de la revue : aucun point.
+
+## Revue 1 : tranche 5 : 2026-12-22
+- Commit revu : 445f36d
+- Base : fcfcc56 (slice_base)
+
+### Bloquant
+| Point | Fichier | Traitement |
+|---|---|---|
+| Aucun | | |
+
+### À discuter
+| Point | Fichier | Traitement |
+|---|---|---|
+| RD18. Possessif ambigu : « porte son accord » | `site/cycle/implementation.md:71` | corrigé (94f07fd) |
+| RD19. Puces « Ce n'est pas… » sans sujet sous « Portée de la signature » | `site/cycle/signature.md:38` | corrigé (94f07fd) |
+| RD20. Gras laissé hors de la tête d'un élément de liste | `site/cycle/intention.md:33` | corrigé (94f07fd) |
+| RD21. Quatre tournures orales laissées | `site/cycle/implementation.md:38`, `:58`, `conception.md:41`, `tests.md:136` | corrigé (94f07fd) |
+| RD22. « Avec atelier » et « Sans le plugin » hors de la règle des titres | `adr/0049-style-d-ecriture-du-site.md`, `site/cycle/*.md` | corrigé (92d84c7) : titres gardés, exception écrite dans l'ADR ; option (a) choisie par l'utilisateur |
+
+- Informations :
+  - `intention.md:59` : « qui peut lire ou écrire quoi » devenu « droits de lecture et d'écriture », un peu moins explicite ; l'idée reste.
+  - `signature.md:3` : slogan « Rien de plus, mais rien de moins » supprimé, conforme à AC-2.
+  - `implementation.md:71` : « citées dans le résumé » est fidèle à la skill `build`.
+  - `plan.md` cite encore les anciennes ancres `ou-ranger-les-tests` et `ou-ranger-le-code` ; aucun lien restant hors de `docs/work-items/`.
+  - Les autres titres hors règle repérés sont sur des pages des tranches 6 à 8.
+  - La résolution du conflit de `supervision.md` (fusion de FEAT-126) est jugée juste.
+- Bilan de la revue : aucun bloquant ; cinq points corrigés, relance sur les corrections.
