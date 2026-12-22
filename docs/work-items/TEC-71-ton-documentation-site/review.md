@@ -221,3 +221,27 @@ Informations : remarques du relecteur sans rien à trancher, sans identifiant ; 
   - `installation.md:29` « Dans une session cloud » (tranche 7) est un complément non répété ; le renommer obligera à corriger les liens qui visent son ancre.
   - L'entrée de la tranche 9 dans `plan.md` ne cite ni l'amendement de RD13 ni celui des titres repères ; ils ne sont notés que dans `review.md` et `decisions.md`.
 - Bilan de la revue : aucun bloquant ; RD23 corrigé, sans nouvelle relance.
+
+## Revue 1 : tranche 6 : 2026-12-22
+- Commit revu : 3263544
+- Base : b7e3d4e (slice_base)
+
+### Bloquant
+| Point | Fichier | Traitement |
+|---|---|---|
+| Aucun | | |
+
+### À discuter
+| Point | Fichier | Traitement |
+|---|---|---|
+| RD24. « Aujourd'hui lancées une à une », ajout inexact qui contredit l'autopilot | `site/cycle/correction.md:29`, `decisions.md` | corrigé (f7a653a, c4f407b) : ajout retiré |
+| RD25. « Correction de la cause ou du symptôme » ne pose plus l'alternative | `site/cycle/correction.md:36` | corrigé (f7a653a) |
+| RD26. Possessif et pronom ambigus après le passage de « vous » à « l'utilisateur » | `site/cycle/revue.md:144`, `site/cycle/cloture.md:48` | corrigé (f7a653a) |
+| RD27. « Sinon, il faut revenir à la revue » renvoie à la mauvaise condition | `site/cycle/cloture.md:17` | corrigé (f7a653a) |
+
+- Informations :
+  - `correction.md:8-9` : deux étapes entièrement en gras, libellés d'étape sans texte ; conforme.
+  - `cloture.md:56-57` : deux puces sur onze commencent par du gras ; conforme, comme « Public visé » en tranche 3.
+  - Léger ton oral antérieur au chantier (« grossit vraiment », « se relit vraiment », « une base qui bougeait ») ; aucune règle de l'ADR 0049 enfreinte.
+  - `revue.md:122` et `:135` : sans leurs étiquettes, ces règles se repèrent un peu moins vite ; choix consigné.
+- Bilan de la revue : aucun bloquant ni décision ; quatre points corrigés, relance sur les corrections.
