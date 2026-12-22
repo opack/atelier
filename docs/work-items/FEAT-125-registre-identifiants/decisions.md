@@ -142,3 +142,7 @@ Une entrée écrite par l'IA sans accord de l'utilisateur, à tout niveau de sup
 - `next-id` avertit sur la sortie d'erreur quand le fichier est illisible et le lit comme vide. Écarté : se taire, alors que la spec demande de signaler un fichier illisible.
 - `--json` rend `{id, reserved, reason}`, `reason: null` quand c'est réservé ; en code 3 le message reste sur la sortie d'erreur. `--json` est accepté à toute position : un titre valant exactement `--json` n'est pas possible.
 - Écriture atomique par `<fichier>.<pid>.tmp` puis renommage ; en cas d'échec, le temporaire est supprimé et le message dit que le numéro n'a pas pu être noté, sans nouvel essai.
+
+## 2026-12-22 : revue 1 de la tranche 2
+- RB1 : sans aucun remote, le numéro rendu dépasse aussi les numéros déjà en attente du clone (ADR 0055), le fichier étant lu sans jamais être écrit ; un fichier illisible est signalé, code 0. Remplace le choix « le fichier des numéros en attente n'est ni lu ni écrit » de l'entrée « choix d'implémentation de la tranche 2 », qui contredisait l'ADR 0055 ; la spec (AC-10, § Hors ligne) est amendée dans ce sens. Écarté : une exception à l'ADR.
+- RD5 : le nettoyage du fichier temporaire après un échec d'écriture ne lève jamais ; le message dit que le numéro n'a pas pu être noté.

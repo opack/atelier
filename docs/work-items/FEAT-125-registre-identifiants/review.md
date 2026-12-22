@@ -15,7 +15,7 @@
 | RD1. `PUSH_LIMIT_MS` importé depuis `commit-docs` : cycle annoncé le jour où `commit-docs` déclenchera le rattrapage | `plugins/atelier/lib/cli/registry.mjs:14` | corrigé (2364df1) |
 | RD2. `CLAUDE.md` ne cite pas les noms du registre dans `FIXED_NAMES`, ni que `atelier` et `reserve` échappent au balayage | `CLAUDE.md` | corrigé (2d84a8a), requalifié en décision (modification de `CLAUDE.md`), choix de l'utilisateur |
 | RD3. Assertion `/titre/i` des tests de l'AC-16 satisfaite par la ligne d'usage | `plugins/atelier/test/registry-reserve.test.mjs` | exception acceptée (Opack : l'AC-16 ne porte pas sur le message ; code 1, aucun accès au remote, aucun commit ni écriture sont vérifiés ; voir `decisions.md`) |
-| RD4. Titre avec tabulation accepté, alors que le fichier des numéros en attente est `<ID>\t<titre>` | `plugins/atelier/lib/registry.mjs:24` | reporté (tranche 2) : ligne coupée à la première tabulation, test sur un titre tabulé (choix d'Opack, `plan.md`) |
+| RD4. Titre avec tabulation accepté, alors que le fichier des numéros en attente est `<ID>\t<titre>` | `plugins/atelier/lib/registry.mjs:24` | corrigé (16640d4), reporté de la tranche 2 : ligne coupée à la première tabulation, test sur un titre tabulé (choix d'Opack, `plan.md`) |
 
 - Informations :
   - `update-ref` de la ref de suivi après un push réussi n'est pas contrôlé (`lib/cli/registry.mjs:93`).
@@ -48,3 +48,29 @@
   - RD1 et RD2 vérifiés : `PUSH_LIMIT_MS` défini une seule fois dans `lib/cli/common.mjs`, plus aucun import depuis `commit-docs` ; la phrase de `CLAUDE.md` correspond à `FIXED_NAMES`, `CLOSED_LIST` et `UNSCANNED_NAMES`.
   - `npm test` : 2712 réussis, 3 ignorés, 0 échec ; `check-commits` sans remarque ; aucune taille de fichier signalée.
 - Bilan de la revue : corrections conformes, aucun point nouveau.
+
+## Revue 1 : tranche 2 : 2026-12-22
+- Commit revu : f2edf1cd3385a85e310d41c1b7fe1642f427ca06
+- Base : 29df10d225fdb8c4c881b1f4500e414ba5ffef5d (slice_base)
+
+### Bloquant
+| Point | Fichier | Traitement |
+|---|---|---|
+| RB1. Sans aucun remote, `reserve` ignore les numéros en attente, contrairement à l'ADR 0055 | `plugins/atelier/lib/cli/registry.mjs:194` | spec amendée (AC-10 et § Hors ligne alignés sur l'ADR 0055, accord d'Opack), tests ajoutés (89e596a), corrigé (d700887) |
+
+### À discuter
+| Point | Fichier | Traitement |
+|---|---|---|
+| RD5. Échec d'écriture du fichier des numéros en attente : le `rmSync` du `catch` peut faire planter la commande | `plugins/atelier/lib/cli/registry.mjs:152` | corrigé (d700887), test ajouté (89e596a) |
+
+- Informations :
+  - RD4 (reporté de la tranche 1) réglé : `PENDING_LINE` coupe à la première tabulation, tests pur et de bout en bout.
+  - Budget de 30 s par défaut vérifié par la constante et le paramètre par défaut seulement.
+  - `commandNextId` appelle `nextWorkItemId` pour son seul message de type inconnu : indirect.
+  - `highestKnownNumber` fait un détour pour lire un compteur.
+  - Si `fetchRegistry` lève après des refus, le plancher du dernier candidat refusé est perdu (très improbable).
+  - `PENDING_LINE` accepte `ADR 0000`.
+  - Apostrophes droites et typographiques mêlées dans un même message.
+  - `reason` de `--json` encore textuel hors `no-remote` : codes stables en tranche 3 (OD4).
+  - test-reviewer a relevé que la spec contredisait l'ADR 0055 sur le cas sans remote, d'où l'amendement de RB1.
+- Bilan de la revue : un bloquant, traité par amendement de la spec et correction ; une correction directe.
