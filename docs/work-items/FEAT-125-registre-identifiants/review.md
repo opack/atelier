@@ -123,3 +123,26 @@
   - `npm run measure:tests` : registry-offline 5,4 s (le plus lent), registry-catch-up 2,3 s ; suite en série 254 s.
   - RD6 a fait relever D1 (sans push, faux « sous le compteur ») au rédacteur des tests, décidé par Opack (option A), et OD7 (collision avec une réservation du même passage) à l'overfit-checker, traité par un test.
 - Bilan de la revue : deux points, une correction directe (RD6) et une décision (RD7), corrigés avec leurs tests.
+
+## Revue 2 : tranche 3 : 2026-12-22
+- Commit revu : 9621ddd2b149395bd7cb3e1dba70dfcb23c8d089
+- Base : a8f1b739966b95873ea3bf6a963230343d6c548b (slice_base) ; diff relu : f96c6c5..9621ddd
+- Corrections depuis la revue 1 : 1f2a79a, e20d422 (tests RD6, RD7, D1, OD7), aab5a69 (RD6, RD7)
+
+### Bloquant
+| Point | Fichier | Traitement |
+|---|---|---|
+| Aucun | | |
+
+### À discuter
+| Point | Fichier | Traitement |
+|---|---|---|
+| RD8. Plan non mis à jour pour les deux fichiers de tests nouveaux | `docs/work-items/FEAT-125-registre-identifiants/plan.md:17` | corrigé (bebd6f2) |
+| RD9. `registry-usage.test.mjs` créé pour 36 lignes alors que les erreurs d'usage de `reserve` vivent dans `registry-reserve.test.mjs` | `plugins/atelier/test/registry-usage.test.mjs:1` | exception acceptée (Opack : rangement seul, regroupement à une réouverture motivée par autre chose ; consigné dans decisions.md) |
+
+- Informations :
+  - RD6, D1, OD7 et RD7 réglés : fonctions pures, filtre sans push sur les compteurs lus, auteur et date lus sur le commit construit, options après le type refusées en code 1.
+  - Sur un push en échec, les collisions enrichies par `git show` sont calculées puis ignorées : un `git` de trop dans un cas rare.
+  - Tests de RD7 étiquetés AC-26 : rattachement un peu large, consigné.
+  - Gel respecté ; `review-measures` sans alerte ; `npm test` : 2778 réussis, 3 ignorés, 0 échec.
+- Bilan de la revue : corrections conformes ; une correction de forme, une exception acceptée.
