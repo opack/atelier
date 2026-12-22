@@ -1,6 +1,6 @@
 # 5. Implémentation
 
-**Objectif** : écrire le code qui satisfait la spec, tranche par tranche, avec des contrôles que l’agent ne peut pas ignorer.
+Objectif : écrire le code qui satisfait la spec, tranche par tranche, avec des contrôles que l’agent ne peut pas ignorer.
 
 ## Avec atelier
 
@@ -8,50 +8,50 @@
 /atelier:build
 ```
 
-atelier travaille sur la **tranche en cours** (`/atelier:status` l’indique : « Tranche 2/3 »). Pour un `SPIKE` sans TDD, hors du découpage en tranches, on peut nommer la tranche : `/atelier:build <tranche>`.
+atelier travaille sur la tranche en cours (`/atelier:status` l’indique : « Tranche 2/3 »). Pour un `SPIKE` sans TDD, hors du découpage en tranches, on peut nommer la tranche : `/atelier:build <tranche>`.
 
 Le code est écrit par le sous-agent `implementer`. Son modèle et son effort se règlent en argument (`/atelier:build opus high`), par option ou par la valeur recommandée : voir [Les sous-agents](../agent/modes).
 
-## En TDD : les tests sont figés
+## Les tests figés en TDD
 
 1. **Ne pas modifier les tests.** Le hook refuse toute écriture dans un fichier de test. Le contrôle de fin détecte aussi un test modifié par une commande shell ou un commit.
-2. **Itérer jusqu’au vert.** `implementer` code, lance les tests, corrige, recommence, sans vous solliciter à chaque tour. Après chaque retour d’`implementer`, `/atelier:build` relance les contrôles et le relance avec les échecs ; le hook de fin de la session fait de même s’il voit encore du rouge.
-3. **Vérifier le surapprentissage.** Une fois tout au vert, le sous-agent `overfit-checker` vérifie que le code résout **le problème de la spec**, pas seulement **les cas des tests** : valeurs codées en dur, cas particuliers, entrées hors des tests. Ses points sont numérotés `OB1`… (bloquants), `OD1`… (à discuter), en continu sur tout le chantier (`atelier review-ids`), et classés comme ceux de la revue : bloquants, corrections directes, décisions, informations (voir [Classement des points](./revue#classement-des-points)). Chaque point retenu, reporté, accepté ou écarté est noté dans `decisions.md`. Chaque point arrive avec son bilan (coût de la correction, coût de la non-correction, verdict, et l’option la moins chère quand la correction est disproportionnée, voir [Bilan de chaque point](./revue#bilan-de-chaque-point)). En `full`, vous tranchez chaque point ; en `light`, l’agent fait les corrections directes sans vous demander et vous soumet les décisions et les bloquants. `implementer` ne corrige que les points retenus. Relancé dans la même session après des corrections, `overfit-checker` fait une **relance** (voir [Relance](./revue#relance)). Chaque passage est enregistré par `atelier record-review overfit-checker` (une date dans l’en-tête de la spec, effacée par une réouverture des tests et au passage à la tranche suivante), et la spec est commitée aussitôt : **sans cette trace, `atelier set-reviewed` refuse la revue d’une tranche en TDD**. Si les tests sont figés, les contrôles verts, ce passage absent et le code de la tranche commité depuis le gel, `/atelier:build` lance directement `overfit-checker`, sans relancer `implementer`, sauf pendant la revue du chantier, dont les corrections vont à `implementer`. Sinon, revue obsolète comprise, `implementer` est lancé comme d’habitude.
-4. **Valider, puis commiter** : `/atelier:build` résume la tranche, puis commite (`implementer` ne commite pas), avec votre accord ou, en `light`, sans question quand rien ne vous attend (voir [Valider, puis commiter](#valider-puis-commiter)).
+2. **Itérer jusqu’au vert.** `implementer` code, lance les tests, corrige, recommence, sans solliciter l’utilisateur à chaque tour. Après chaque retour d’`implementer`, `/atelier:build` relance les contrôles et le relance avec les échecs ; le hook de fin de la session fait de même s’il voit encore du rouge.
+3. **Vérifier le surapprentissage.** Une fois tout au vert, le sous-agent `overfit-checker` vérifie que le code résout le problème de la spec, pas seulement les cas des tests : valeurs codées en dur, cas particuliers, entrées hors des tests. Ses points sont numérotés `OB1`… (bloquants), `OD1`… (à discuter), en continu sur tout le chantier (`atelier review-ids`), et classés comme ceux de la revue : bloquants, corrections directes, décisions, informations (voir [Classement des points](./revue#classement-des-points)). Chaque point retenu, reporté, accepté ou écarté est noté dans `decisions.md`. Chaque point arrive avec son bilan (coût de la correction, coût de la non-correction, verdict, et l’option la moins chère quand la correction est disproportionnée, voir [Bilan de chaque point](./revue#bilan-de-chaque-point)). En `full`, l’utilisateur tranche chaque point ; en `light`, l’agent fait les corrections directes sans demander à l’utilisateur et lui soumet les décisions et les bloquants. `implementer` ne corrige que les points retenus. Relancé dans la même session après des corrections, `overfit-checker` fait une relance (voir [Relance](./revue#relance)). Chaque passage est enregistré par `atelier record-review overfit-checker` (une date dans l’en-tête de la spec, effacée par une réouverture des tests et au passage à la tranche suivante), et la spec est commitée aussitôt : sans cette trace, `atelier set-reviewed` refuse la revue d’une tranche en TDD. Si les tests sont figés, les contrôles verts, ce passage absent et le code de la tranche commité depuis le gel, `/atelier:build` lance directement `overfit-checker`, sans relancer `implementer`, sauf pendant la revue du chantier, dont les corrections vont à `implementer`. Sinon, revue obsolète comprise, `implementer` est lancé comme d’habitude.
+4. **Valider, puis commiter** : `/atelier:build` résume la tranche, puis commite (`implementer` ne commite pas), avec l’accord de l’utilisateur ou, en `light`, sans question quand rien n’attend sa réponse (voir [Valider, puis commiter](#valider-puis-commiter)).
 
 ::: warning La limite du TDD
 `sum = () => 5` fait passer `assert.equal(sum(2, 3), 5)`. Aucun hook ne peut le détecter : c’est le rôle d’`overfit-checker` et de la revue.
 :::
 
-Si un test semble faux, `implementer` **s’arrête** (« Arrêt : test à revoir ») ; `/atelier:build` ne le relance pas et vous présente sa raison, à tous les niveaux, avec les options, sa recommandation et leur conséquence : rouvrir les tests (`/atelier:write-tests <raison>`), [amender la spec](./amendement) si c’est elle qui est fausse, ou redonner une consigne à `implementer` si le test est juste. Ajouter un test, ou le reformuler sans changer ses assertions, ne vous est pas demandé en `light` ; modifier ou retirer une assertion figée l’est toujours.
+Si un test semble faux, `implementer` s’arrête (« Arrêt : test à revoir ») ; `/atelier:build` ne le relance pas et présente à l’utilisateur la raison de l’arrêt, à tous les niveaux, avec les options, la recommandation de l’agent et leur conséquence : rouvrir les tests (`/atelier:write-tests <raison>`), [amender la spec](./amendement) si c’est elle qui est fausse, ou redonner une consigne à `implementer` si le test est juste. En `light`, l’accord de l’utilisateur n’est pas demandé pour ajouter un test, ou le reformuler sans changer ses assertions ; il l’est toujours pour modifier ou retirer une assertion figée.
 
 Quand on corrige un point de revue, le commit le cite après l’identifiant du chantier (`fix(plugin): [TEC-15] RB2 …`).
 
-Quand la tranche est commitée, place à sa [revue](./revue). C’est la validation de cette revue qui fait passer à la tranche suivante.
+La tranche commitée passe ensuite à sa [revue](./revue). C’est la validation de cette revue qui fait passer à la tranche suivante.
 
-## Où ranger le code
+## Ranger le code
 
-Le code va dans le module de son **domaine** : la partie du code qu’il porte, jamais le chantier qui l’a écrit. Quand le projet est déjà rangé par domaine, on suit ce rangement ; sinon on crée le module du domaine. Quand le module dépasse déjà 400 lignes, ou les dépasserait avec l’ajout, on le scinde comme un fichier de tests ([Tests d’abord](./tests#ou-ranger-les-tests)) : un module `<domaine>-<sous-domaine>` reçoit, à l’identique, tout le code existant de ce sous-domaine, avant les nouveautés.
+Le code va dans le module de son **domaine** : la partie du code qu’il porte, jamais le chantier qui l’a écrit. Quand le projet est déjà rangé par domaine, on suit ce rangement ; sinon on crée le module du domaine. Quand le module dépasse déjà 400 lignes, ou les dépasserait avec l’ajout, on le scinde comme un fichier de tests ([Tests d’abord](./tests#ranger-les-tests)) : un module `<domaine>-<sous-domaine>` reçoit, à l’identique, tout le code existant de ce sous-domaine, avant les nouveautés.
 
-## Sans TDD
+## Implémentation sans TDD
 
 Ce cycle s’applique à un chantier `tdd: no` et à une tranche déclarée `TDD : non` d’un chantier en TDD. Dans cette tranche, les tests qu’on y écrit comptent comme du code de la tranche : ils ne sont pas figés. Ceux des tranches précédentes ne se modifient pas pour autant : aucun gel ne les protège ici, seule la revue, donc `implementer` s’arrête et le signale plutôt que d’en retoucher un. Un test seulement déplacé à l’identique n’est pas une modification : il ne s’arrête pas pour ça.
 
 1. `implementer` implémente la tranche selon la spec et le plan.
-2. Il ajoute des tests **là où ils ont de la valeur** : logique non triviale, cas limite fragile. Tout test ajouté se range dans le fichier de son domaine ; s’il est issu d’un critère, il porte l’étiquette `[<ID> AC-x]` hors compagnon (en compagnon, le lien test ↔ critère s’écrit dans le `plan.md` du chantier : `- AC-x : fichier › nom du test`, que `/atelier:build` écrit et commite d’après le compte rendu d’`implementer`), comme en [tests d’abord](./tests#ou-ranger-les-tests). Pour scinder, `implementer` peut déplacer à l’identique des tests d’une tranche précédente, en laissant les lignes d’origine telles quelles : la revue vérifie ces déplacements.
+2. Il ajoute des tests là où ils ont de la valeur : logique non triviale, cas limite fragile. Tout test ajouté se range dans le fichier de son domaine ; s’il est issu d’un critère, il porte l’étiquette `[<ID> AC-x]` hors compagnon (en compagnon, le lien test ↔ critère s’écrit dans le `plan.md` du chantier : `- AC-x : fichier › nom du test`, que `/atelier:build` écrit et commite d’après le compte rendu d’`implementer`), comme en [tests d’abord](./tests#ranger-les-tests). Pour scinder, `implementer` peut déplacer à l’identique des tests d’une tranche précédente, en laissant les lignes d’origine telles quelles : la revue vérifie ces déplacements.
 3. Il itère jusqu’à ce que les contrôles soient verts.
-4. `/atelier:build` résume, puis il commite, avec votre accord ou, en `light`, sans question quand rien ne vous attend (voir ci-dessous).
+4. `/atelier:build` résume, puis il commite, avec l’accord de l’utilisateur ou, en `light`, sans question quand rien n’attend sa réponse (voir ci-dessous).
 
 ## Valider, puis commiter
 
 `/atelier:build` résume la tranche : fichiers modifiés, tests passés, points de l’overfit-checker et leur traitement, décisions consignées dans `decisions.md` pendant la tranche. Qui valide le commit dépend du [niveau de supervision](../fondations/supervision) :
 
-- **`full`** : vous, avec les options (commiter, puis passer à la revue ; ou reprendre un point nommé avant le commit), la recommandation de l’agent et leur conséquence ;
-- **`light`** : l’agent commite **sans question**, puis vous annonce ce qu’il a commité, seulement si, pendant ce lancement de `/atelier:build`, aucun point de l’overfit-checker n’a été une décision, aucun bloquant n’a été levé, aucune autre décision ne vous a été soumise (décision d’`implementer`, écart au plan) et `implementer` ne s’est pas arrêté sur un test à revoir. Sinon, ou si la tranche est reprise, vous validez comme en `full`. La tranche est reprise quand la spec a reçu, depuis le début de la tranche, une entrée que vous avez décidée : un amendement, un changement de TDD ou une réouverture des tests (celle que l’IA fait seule pour ajouter un test, marquée `(Claude)`, ne compte pas). C’est la CLI qui le dit (`resumedSlice` de `atelier status --json`), pas l’agent : le début de la tranche est son `slice_base`, sinon le commit qui a ajouté `plan.md`, sinon la création de la spec (en compagnon, le commit du compagnon qui a écrit `slice_base`), et un début illisible rend la tranche reprise. Pour des points de revue, le commit se fait sans question seulement si tous les points corrigés sont des corrections directes.
+- **`full`** : l’utilisateur, avec les options (commiter, puis passer à la revue ; ou reprendre un point nommé avant le commit), la recommandation de l’agent et leur conséquence ;
+- **`light`** : l’agent commite sans question, puis annonce à l’utilisateur ce qu’il a commité, seulement si, pendant ce lancement de `/atelier:build`, aucun point de l’overfit-checker n’a été une décision, aucun bloquant n’a été levé, aucune autre décision n’a été soumise à l’utilisateur (décision d’`implementer`, écart au plan) et `implementer` ne s’est pas arrêté sur un test à revoir. Sinon, ou si la tranche est reprise, l’utilisateur valide comme en `full`. La tranche est reprise quand la spec a reçu, depuis le début de la tranche, une entrée décidée par l’utilisateur : un amendement, un changement de TDD ou une réouverture des tests (celle que l’IA fait seule pour ajouter un test, marquée `(Claude)`, ne compte pas). C’est la CLI qui le dit (`resumedSlice` de `atelier status --json`), pas l’agent : le début de la tranche est son `slice_base`, sinon le commit qui a ajouté `plan.md`, sinon la création de la spec (en compagnon, le commit du compagnon qui a écrit `slice_base`), et un début illisible rend la tranche reprise. Pour des points de revue, le commit se fait sans question seulement si tous les points corrigés sont des corrections directes.
 
 ## L’écart au plan
 
-`plan.md` décrit ce qui a été fait. Si la tranche s’écarte du plan (fichier, approche, découpage), `plan.md` est mis à jour et la raison va dans `decisions.md`, tous deux commités par `atelier commit-docs` aussitôt après le commit de code qui s’écarte, jamais dans ce commit (dans un [compagnon](../projet/compagnon), ils vivent dans un autre dépôt). En `full`, l’écart vous revient ; en `light`, l’agent le décide et le consigne, sauf s’il touche le périmètre ou le TDD d’une tranche : il vous revient alors, et le commit de la tranche aussi.
+`plan.md` décrit ce qui a été fait. Si la tranche s’écarte du plan (fichier, approche, découpage), `plan.md` est mis à jour et la raison va dans `decisions.md`, tous deux commités par `atelier commit-docs` aussitôt après le commit de code qui s’écarte, jamais dans ce commit (dans un [compagnon](../projet/compagnon), ils vivent dans un autre dépôt). En `full`, l’écart revient à l’utilisateur ; en `light`, l’agent le décide et le consigne, sauf s’il touche le périmètre ou le TDD d’une tranche : il revient alors à l’utilisateur, et le commit de la tranche aussi.
 
 ## Les contrôles automatiques
 
@@ -59,17 +59,17 @@ Avant que l’agent ne rende la main, le hook de fin lance les contrôles de `.c
 
 - Un état déjà passé au vert n’est pas recontrôlé.
 - Une [commande réduite](../guide/commande-reduite) peut ne lancer que les tests concernés par les fichiers changés ; la revue et la clôture exigent un vert complet.
-- **Anti-boucle** : si l’agent bute sans rien changer, il est autorisé à s’arrêter, et l’échec vous est montré une fois. Un état connu comme rouge n’est pas recontrôlé.
+- **Anti-boucle** : si l’agent bute sans rien changer, il est autorisé à s’arrêter, et l’échec est montré une fois à l’utilisateur. Un état connu comme rouge n’est pas recontrôlé.
 - Du code modifié par le shell sans chantier signé est signalé, une fois par état de l’arbre de travail.
 
-C’est ce qui remplace « je relance les tests moi-même plutôt que de croire le compte rendu de l’agent ». Gardez tout de même la CI comme dernière barrière : atelier est un garde-fou, pas une barrière ([Garanties et limites](../reference/limites)).
+C’est ce qui remplace « je relance les tests moi-même plutôt que de croire le compte rendu de l’agent ». La CI doit tout de même rester la dernière barrière : atelier est un garde-fou, pas une barrière ([Garanties et limites](../reference/limites)).
 
 ## Le journal en cours de route
 
-Une décision prise pendant l’implémentation (un choix de structure, une option écartée) va dans `decisions.md` : `implementer` la rend dans son compte rendu, `/atelier:build` la consigne. C’est ce qui alimentera le bilan. Une décision qui touche la spec, un test figé, une interface publique, ou le périmètre ou le TDD d’une tranche vous est soumise d’abord.
+Une décision prise pendant l’implémentation (un choix de structure, une option écartée) va dans `decisions.md` : `implementer` la rend dans son compte rendu, `/atelier:build` la consigne. C’est ce qui alimentera le bilan. Une décision qui touche la spec, un test figé, une interface publique, ou le périmètre ou le TDD d’une tranche est d’abord soumise à l’utilisateur.
 
-Une entrée écrite par l’IA sans votre accord, à tout niveau, porte le marqueur `(Claude)` dans son titre : `## AAAA-MM-JJ (Claude) : …`. Une entrée sans marqueur porte votre accord. Quand vous validez le commit de la tranche, vous validez aussi les décisions qu’il résume, et leur entrée perd le marqueur.
+Une entrée écrite par l’IA sans l’accord de l’utilisateur, à tout niveau, porte le marqueur `(Claude)` dans son titre : `## AAAA-MM-JJ (Claude) : …`. Une entrée sans marqueur porte son accord. Quand l’utilisateur valide le commit de la tranche, il valide aussi les décisions citées dans le résumé, et leur entrée perd le marqueur.
 
 ## Les zones à relire ligne à ligne
 
-Paiement et abonnements, concurrence et transactions, règles de sécurité, authentification **et autorisation**, migrations de données, secrets. Sur ces zones, gardez l’agent en validation manuelle et relisez tout.
+Paiement et abonnements, concurrence et transactions, règles de sécurité, authentification et autorisation, migrations de données, secrets. Sur ces zones, garder l’agent en validation manuelle et tout relire.
