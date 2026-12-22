@@ -70,3 +70,13 @@ Une entrée écrite par l'IA sans accord de l'utilisateur, à tout niveau de sup
 - Le stock de numéros réservés d'avance (option `reserve_stock`, renouvellement, `--ahead`, `--reclaim`, cas du cloud) devient un chantier suivant, en `rel_depends_on: FEAT-125`, avec son propre ADR (SD27) ; y vont aussi SB4, SB5 (stock), SD19, SD21 à SD25, SD28 de ce passage.
 - Retenus ici : identifiant fourni réservé sans dossier toujours montré et confirmé, faute de pouvoir reconnaître le clone qui l'a réservé (SB5) ; fichier des numéros en attente dans le dépôt qui porte le registre (SD19), lu strictement (SD21) ; course entre worktrees laissée en limite (SD25). Sans objet ici : SD20 et SD26 (sujets du stock).
 - Portée : projet, ADR 0055
+
+## 2026-12-22 : quatrième relecture de la spec, tous les points corrigés
+- SB7, SD34 : `--check <ID> '<titre>'` note en attente un identifiant non vérifié, et refuse celui qui dépasse le prochain numéro visible (faute de frappe qui ferait sauter le compteur).
+- SD29 : l'amorçage réserve les numéros en attente qu'il a comptés ; un numéro sous le compteur sans réservation a son propre message ; `reserve ADR` accepté pour renuméroter.
+- SD30 : ADR 0055 aligné sur le rattrapage (déjà réservé, amorçage, sans réservation).
+- SD31 : code 5 pour `adr new`, 5 l'emporte sur 3, `--sync` à vide rend 0 sans réseau, `--drop` inconnu rend 1, brouillon poussé même en collision.
+- SD32 : fichier `<ID>\t<titre>`, jamais réécrit s'il est illisible.
+- SD33 : limite écrite (branche poussée par une autre étape sans rattrapage) ; le déclenchement par `commit-docs` peut attendre FEAT-127.
+- Idées retenues : `next-id` tient compte des numéros en attente dans tous les cas ; la portée de l'entrée du 2026-12-22 sur le stock passe à l'ADR que FEAT-127 proposera, l'ADR 0055 ne portant plus le stock.
+- Pas de cinquième relecture, à la demande de l'utilisateur : les points restants relèvent du plan et de la revue.
