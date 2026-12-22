@@ -135,7 +135,7 @@ Une décision qui dépasse le chantier (choix de lib, convention, architecture) 
 ## 2026-12-22 : choix de style des pages Cycle 6, 7 et annexes (tranche 6)
 - Contexte : réécriture de `revue`, `cloture`, `amendement`, `correction` et `debrayage` ; choix que l'ADR 0049 ne règle pas mot à mot.
 - Décision :
-  - « Avec atelier aujourd'hui » (`correction.md`) devient « Avec atelier », et « aujourd'hui » passe dans l'encadré ; l'encadré « Bientôt » devient « Évolution prévue » ;
+  - « Avec atelier aujourd'hui » (`correction.md`) devient « Avec atelier », et « aujourd'hui » est retiré (RD24 : l'autopilot enchaîne déjà une partie des étapes) ; l'encadré « Bientôt » devient « Évolution prévue » ;
   - les questions de `correction.md` deviennent des groupes nominaux, sous le titre « Points à établir » ;
   - les étiquettes en tête de paragraphe (« Proportion », « Écart au plan », « Deux revues au plus ») sont retirées : la phrase qui suit dit la règle ;
   - un mot-clé de traitement cité dans une phrase s'écrit en code en ligne (`corrigé`, `écarté`), et reste en gras dans le tableau qui le définit ;
