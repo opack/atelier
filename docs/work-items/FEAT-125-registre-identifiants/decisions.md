@@ -180,3 +180,16 @@ Une entrée écrite par l'IA sans accord de l'utilisateur, à tout niveau de sup
 - Écart au plan : `registry-catch-up-plan.test.mjs` (tests purs de RD6) et `registry-usage.test.mjs` (RD7) s'ajoutent aux tests nouveaux ; plan mis à jour (RD8, revue 2 de la tranche 3).
 - `numberRegistryReservation` supprimée ; `isNumberRegistryIdFree` et `numberRegistryCountersWith` ne sont plus exportées. `--check` s'ajoutera à `CATCH_UP_OPTIONS` (`registry-command.mjs`) avec la tranche 4.
 - RD9 (revue 2 de la tranche 3) : `registry-usage.test.mjs` (tests de RD7, 36 lignes) reste un fichier à part, bien que les erreurs d'usage de `reserve` vivent dans `registry-reserve.test.mjs` (sous 400 lignes) ; regroupement à une réouverture motivée par autre chose. Écarté : rouvrir et regeler les tests pour ce seul rangement. Choix d'Opack.
+
+## 2026-12-22 : tests de la tranche 4
+- Contrat `--json` de `--check` : `id`, `status` (`reserved`, `refused`, `unverified`), `reason` (`null` si réservé ; refus : `not-reserved`, `work-item-exists`, `beyond-next-id` ; non vérifié : `fetch-failed`, `not-a-registry`, `no-registry` (branche absente, distinct d'un échec réseau), `no-remote`, `no-remote-chosen`), `message`, `reservation` (`{ id, title, author, date }` ou `null`). L'amorçage s'annonce sur la sortie d'erreur seulement, sans champ `--json` nouveau.
+- `--check` sans titre : erreur d'usage (code 1), le titre servant au cas non vérifié. `--check` après le type : erreur d'usage, comme `--sync` et `--drop` (RD7).
+- Hors ligne, `--check` accepte (code 3, noté) tout identifiant au plus égal au prochain numéro visible, compteur commun à tous les types ; un identifiant déjà noté n'est pas noté deux fois, son premier titre est gardé.
+- Un dossier de l'identifiant présent (arbre, branche locale ou distante) refuse `--check` (code 2) même quand le registre est illisible : ce contrôle est local. Écarté : non vérifié (risque d'un second dossier).
+- Sans aucun remote, `--check` au-delà du prochain numéro visible est refusé (code 2), égal donne 3, rien n'est noté.
+- La ligne notée par `--check` s'insère dans l'ordre des numéros de son compteur, pour que le rattrapage (dans l'ordre du fichier) ne classe pas à tort « sous le compteur » un numéro jamais réservé noté après un plus grand. Écarté : ajout en fin de fichier avec la fausse alerte consignée comme limite.
+- Un identifiant en attente dont le numéro est pris dans les sources par un autre type (FIX-131 face à FEAT-131 en attente) sort, à l'amorçage, « sous le compteur sans réservation » (code 5) et non en collision : la racine n'a aucun commit `reserve` à nommer (lecture littérale de la spec).
+
+## 2026-12-22 (Claude) : rangement des tests de la tranche 4
+- Écart au plan : `registry-check-offline.test.mjs` s'ajoute aux tests nouveaux (scission de `registry-check.test.mjs` au-delà de 400 lignes, `describe` du registre illisible déplacé à l'identique) ; `setHistory` passe dans `helpers-registry.mjs` (ajout seul) ; `OTHER` reste copiée dans les deux fichiers.
+- Le cas `reserve FEAT 'Titre' --check` porte l'étiquette AC-7, avec les autres erreurs d'usage de `--check`, et non AC-26 comme les tests de RD7 de la tranche 3. Écarté : sortir ce cas de la boucle pour une étiquette.
