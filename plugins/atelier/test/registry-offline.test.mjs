@@ -101,6 +101,31 @@ describe('a number given without a reservation', () => {
     assert.deepEqual(pendingLines(clone), ['FEAT-136\tTitre'])
   })
 
+  it('après cinq refus sur un registre qui avance de deux numéros à chaque tentative, rend avec le code 3 le numéro qui suit le compteur relu, au-delà du dernier candidat refusé, et le note en attente [FEAT-125 AC-4]', () => {
+    const { bare, clone } = registryWorld()
+    setRegistry(bare, REGISTRY_COUNTERS)
+    let calls = 0
+    setNumberRegistryBeforePush(() => {
+      calls += 1
+      advanceRegistry(bare, 'Autre')
+      advanceRegistry(bare, 'Autre')
+    })
+    let run
+    try {
+      run = runCli(clone, ['reserve', 'FEAT', 'Titre'])
+    } finally {
+      setNumberRegistryBeforePush(null)
+    }
+
+    assert.equal(calls, 5, 'cinq tentatives, pas une de plus')
+    assert.equal(run.status, 3, run.output)
+    // Candidates 131, 133, 135, 137 then 139 refused; the registry ends at 140, which only a last fetch can see.
+    assert.equal(run.stdout.trim(), 'FEAT-141')
+    assert.match(run.stderr, NOT_RESERVED)
+    assert.equal(registrySubjects(bare)[0], 'reserve FEAT-140 · Autre')
+    assert.deepEqual(pendingLines(clone), ['FEAT-141\tTitre'])
+  })
+
   it('un remote qui ne répond pas : chaque appel rend la main dans la durée de la réservation avec le code 3, au-dessus de la ref de suivi puis du numéro en attente, chacun noté avec son titre [FEAT-125 AC-5]', async () => {
     const { bare, clone } = registryWorld()
     setRegistry(bare, REGISTRY_COUNTERS)
@@ -176,6 +201,29 @@ describe('a number given without a reservation', () => {
     assert.ok(run.stderr.includes('n’importe quoi') || /ligne 2\b/.test(run.stderr), `l’élément fautif est nommé : ${run.output}`)
     assert.match(run.stderr, /(?<!\p{L})(?:pas|ni|non)\s+(?:pu\s+)?(?:(?:être|été|le)\s+)?not(?:é|er)/u, `il n’a pas pu être noté : ${run.output}`)
     assert.equal(readFileSync(pendingNumbersPath(clone), 'utf8'), text)
+  })
+
+  it('plusieurs remotes sans origin ni suivi : rend avec le code 3 le numéro qui suit les sources, nomme les remotes, le note en attente, sans accès au réseau [FEAT-125 AC-10]', () => {
+    // Two remotes that both hold a registry: choosing one of them would reserve there.
+    const { bare } = registryWorld()
+    setRegistry(bare, REGISTRY_COUNTERS)
+    const { bare: other } = registryWorld()
+    setRegistry(other, REGISTRY_COUNTERS)
+    const directory = makeRepository('main')
+    addWorkItem(directory, 'FEAT-5')
+    git(directory, 'remote', 'add', 'upstream', bare)
+    git(directory, 'remote', 'add', 'fork', other)
+    const trace = traceFile()
+
+    const run = runCli(directory, ['reserve', 'FEAT', 'Titre'], { GIT_TRACE: trace })
+
+    assert.equal(run.status, 3, run.output)
+    assert.equal(run.stdout.trim(), 'FEAT-6')
+    assert.match(run.stderr, NOT_RESERVED)
+    assert.ok(run.stderr.includes('upstream') && run.stderr.includes('fork'), `les remotes sont nommés : ${run.stderr}`)
+    assert.deepEqual(pendingLines(directory), ['FEAT-6\tTitre'])
+    assert.deepEqual(['fetch', 'push', 'ls-remote'].flatMap((command) => tracedCommands(trace, command)), [], 'aucun accès au remote')
+    assert.deepEqual([registrySubjects(bare), registrySubjects(other)], [['registre'], ['registre']])
   })
 })
 
