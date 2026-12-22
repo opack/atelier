@@ -3,7 +3,7 @@ id: FEAT-126
 type: FEAT
 title: L'autopilot ne réclame un ADR proposé qu'avant la clôture
 status: draft
-tdd:                 # yes | no : décision humaine, obligatoire avant signature
+tdd: yes
 supervision: full    # full | light | minimal : vide = défaut du projet (full), fixé à la signature
 branch: claude/beautiful-wozniak-chr0ox
 created_at: 2026-12-22
@@ -26,24 +26,27 @@ L'arrêt précoce ne protège rien que la clôture ne protège déjà : `atelier
 ## 2. Description
 <!-- Comportement attendu, du point de vue de l'utilisateur. Hors périmètre explicite.
 Questions si manquant : qu'est-ce qui est hors périmètre ? Quelle est la plus petite version utile ? -->
-**Règle.** Un ADR proposé n'arrête plus l'autopilot tant qu'il reste une étape à lancer (`plan`, `write-tests`, `build`, `review`). Il est réclamé une seule fois, quand la prochaine commande est `/atelier:close` : arrêt `adr-to-accept`, avec `/atelier:adr NNNN` pour le plus petit numéro proposé. Une fois tous les ADR acceptés ou rejetés, l'arrêt suivant est `reserved-command` avec `/atelier:close`, comme aujourd'hui.
+**Règle.** Un ADR proposé se tranche de préférence avant le code qui s'appuie dessus, mais il ne bloque plus l'autopilot tant qu'il reste une étape à lancer (`plan`, `write-tests`, `build`, `review`). L'arrêt `adr-to-accept` ne vaut plus que lorsque la prochaine commande est `/atelier:close`, avec `/atelier:adr NNNN` pour le plus petit numéro proposé. Une fois tous les ADR acceptés ou rejetés, l'arrêt suivant est `reserved-command` avec `/atelier:close`, comme aujourd'hui.
 
-**Signalement.** Tant qu'un ADR reste proposé, la CLI donne son numéro dans sa réponse, `run` compris. L'autopilot le dit à l'utilisateur sans s'arrêter ni rien lui demander, une fois par lancement et de nouveau si la liste change : l'ADR est encore proposé, il sera réclamé avant la clôture, et `/atelier:adr NNNN` permet de le trancher plus tôt.
+**Question de l'autopilot.** Avant de lancer une étape, l'autopilot demande à l'utilisateur ce qu'il fait de chaque ADR proposé dont il ne lui a pas encore parlé depuis ce lancement (une seule question s'il y en a plusieurs) :
+- **trancher maintenant** (recommandé) : l'autopilot s'arrête sans lancer l'étape et indique `/atelier:adr NNNN`, puis `/atelier:autopilot` pour reprendre ;
+- **continuer sans** : l'étape est lancée ; si l'ADR est rejeté plus tard, du code sera peut-être à reprendre ; il sera exigé avant la clôture.
 
-**ADR qui conditionne la conception ou le code.** Il n'arrête pas l'autopilot non plus, et aucun marqueur ne le distingue. L'utilisateur qui veut le trancher d'abord met l'autopilot en pause et lance `/atelier:adr NNNN` : le signalement, donné dès l'étape qui suit la création de l'ADR, lui en laisse l'occasion. Conséquence assumée : un ADR rejeté en fin de chantier peut obliger à reprendre du code déjà écrit.
+Un ADR déjà proposé au lancement est donc évoqué tout de suite, et un ADR créé en cours de route avant l'étape suivante. La réponse vaut jusqu'à la fin du lancement et n'est pas enregistrée : au lancement suivant, la question revient.
 
-**Brouillon à signer avec un ADR proposé** (créé au cadrage). La prochaine commande, `/atelier:sign`, est rendue telle quelle (`reserved-command`), avec le signalement : l'ADR ne passe plus avant la signature.
+**Brouillon à signer avec un ADR proposé.** La prochaine commande, `/atelier:sign`, est rendue telle quelle (`reserved-command`), sans question : l'ADR est évoqué après la signature, avant la première étape.
 
-**Dernière tranche qui contient l'acceptation.** Aucun traitement particulier dans la CLI : l'étape est lancée ; arrivée à l'acceptation, la skill d'étape s'arrête et indique `/atelier:adr NNNN`, qu'elle n'a pas le droit de lancer (contrat de FEAT-79, ADR 0046) ; l'utilisateur accepte, puis relance `/atelier:autopilot`. Si l'étape l'oublie, l'arrêt avant la clôture le rattrape.
+**Tranche qui contient l'acceptation.** Aucun traitement particulier : arrivée à l'acceptation, la skill d'étape s'arrête et indique `/atelier:adr NNNN`, qu'elle n'a pas le droit de lancer (ADR 0046). Si elle l'oublie, l'arrêt avant la clôture le rattrape.
 
 **Inchangé.** Un ADR ne s'accepte ou ne se rejette que par `/atelier:adr`, sur accord explicite (ADR 0013, 0014) ; l'autopilot ne lance jamais cette commande. Les arrêts `epic`, `spike-without-tdd`, `closed` et `supervision-invalid` restent prioritaires. `atelier close-check` continue de refuser un ADR proposé.
 
-**Hors périmètre** : un marqueur « ADR bloquant » (dans l'ADR ou le plan), le signalement des ADR proposés dans `atelier status` ou le bandeau, toute modification de `/atelier:adr`, de `close-check` ou des skills d'étape.
+**Hors périmètre** : enregistrer le choix de continuer sans trancher, un marqueur « ADR bloquant », toute question ou tout signalement hors de l'autopilot (commandes d'étape lancées à la main, `atelier status`, bandeau), toute modification de `/atelier:adr`, de `close-check` ou des skills d'étape.
 
 ## 3. Points techniques identifiés
 <!-- Fichiers / couches concernés, contraintes, dépendances. Optionnel. -->
 - `plugins/atelier/lib/autopilot.mjs`, `autopilotDecision` : l'arrêt `adr-to-accept`, testé aujourd'hui avant `RUNNABLE_COMMANDS`, ne vaut plus que si `nextCommand` est `STEP_COMMANDS.close` ; nouveau champ `proposedAdrs` dans la réponse ; commentaire sur l'ordre des arrêts à jour. `lib/cli/autopilot.mjs` lit déjà les ADR proposés.
-- Champ dédié plutôt que `message` : la skill n'exploite jamais `message` et ne l'affiche pas pour un `run`.
+- Champ dédié plutôt que `message` : la skill n'exploite jamais `message`, et elle a besoin des numéros pour savoir quels ADR elle a déjà évoqués.
+- La skill garde en mémoire les ADR évoqués depuis le lancement, en plus de l'empreinte ; une compaction qui les perd fait seulement reposer la question. Sa règle « l'autopilot ne présente pas sa propre recommandation » vise les sollicitations relayées : le texte doit dire que cette question est la sienne.
 - Empreinte inchangée : les ADR proposés n'y entrent pas. Une étape qui n'a fait que proposer un ADR donne donc `no-progress`, et non plus `adr-to-accept`.
 - Accepter un ADR après la revue du chantier ne périme pas la revue dans ce dépôt : `docs/adr/` n'est pas du code (`reviewCodeFiles`).
 - Tests : `plugins/atelier/test/autopilot.test.mjs` et `autopilot-progress.test.mjs`. Les cas étiquetés `[FEAT-79 AC-4]` portent l'ancienne règle : ils sont à réécrire, pas à compléter.
@@ -65,8 +68,8 @@ Questions si manquant : chaque critère peut-il devenir un test, ou se vérifier
 - [ ] AC-4 : Étant donné un chantier lisible, quand on lance `atelier autopilot --json`, alors `proposedAdrs` est la liste triée des numéros (4 chiffres) de ses ADR proposés, pour un `run` comme pour un `stop`, dans le projet comme dans un compagnon ; elle est vide sans ADR proposé et ignore les ADR rejetés, les fichiers qui ne sont pas des ADR et les ADR d'un autre chantier. Sans chantier lisible, elle est vide.
 - [ ] AC-5 : Étant donné l'empreinte rendue avant une étape qui n'a fait que proposer un ADR, quand on lance `atelier autopilot --json --after <empreinte>`, alors `action` vaut `stop`, `reason` vaut `no-progress`, `command` est l'étape restée sans effet et `proposedAdrs` cite l'ADR.
 - [ ] AC-6 : Étant donné un ADR proposé et un EPIC, un SPIKE sans TDD, un chantier clos ou abandonné, ou une supervision illisible, quand on lance `atelier autopilot --json`, alors `reason` reste respectivement `epic`, `spike-without-tdd`, `closed` ou `supervision-invalid`.
-- [ ] AC-7 : Étant donné la skill `/atelier:autopilot`, quand on la relit, alors elle signale les ADR de `proposedAdrs` sans s'arrêter ni poser de question, une fois par lancement et de nouveau si la liste change, en citant `/atelier:adr NNNN` ; elle n'invoque jamais `/atelier:adr`. Vérifié par revue.
-- [ ] AC-8 : Étant donné le site, quand on lit `agent/autopilot.md` et `reference/commandes.md`, alors ils disent qu'un ADR proposé est signalé en cours de route et réclamé seulement avant la clôture, comment le trancher plus tôt, et décrivent `proposedAdrs`. Vérifié par revue.
+- [ ] AC-7 : Étant donné la skill `/atelier:autopilot`, quand on la relit, alors, sur un `run` dont `proposedAdrs` contient un ADR pas encore évoqué depuis le lancement, elle pose la question avant de lancer l'étape, dans les deux modes, avec ses deux options, la recommandation et leurs conséquences ; « trancher maintenant » l'arrête sans lancer l'étape en citant `/atelier:adr NNNN` puis `/atelier:autopilot` ; « continuer sans » lance l'étape et la question ne revient pas pour cet ADR pendant ce lancement ; elle ne la pose pas sur un `stop` et n'invoque jamais `/atelier:adr`. Vérifié par revue.
+- [ ] AC-8 : Étant donné le site, quand on lit `agent/autopilot.md` et `reference/commandes.md`, alors ils décrivent la question de l'autopilot et ses deux réponses, l'arrêt `adr-to-accept` réservé au moment de la clôture, et `proposedAdrs`. Vérifié par revue.
 - [ ] AC-9 : Étant donné la branche prête à fusionner, quand on compare `plugins/atelier/.claude-plugin/plugin.json` à `main`, alors la version est incrémentée. Vérifié par revue.
 
 ## 6. Non-fonctionnel
