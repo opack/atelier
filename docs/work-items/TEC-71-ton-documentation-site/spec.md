@@ -27,7 +27,7 @@ Petite tâche (règle ESLint, montée de version) : seules les sections 1, 2 et 
 
 Réécrire les pages du site (`site/`) dans le registre d'une documentation technique, et non plus d'un assistant qui s'adresse au lecteur. Le style retenu devient une règle durable : un ADR le consigne, et un test empêche le retour des marqueurs les plus visibles.
 
-Style retenu (« neutre + infinitif ») :
+Style retenu (« neutre + infinitif »), résumé ici ; l'ADR 0049 fait foi pour le détail, dont le gras sur le libellé d'un groupe dans une cellule, les messages de l'outil et les consignes à l'agent admis comme citations, et le tutoiement interdit :
 - texte explicatif au présent descriptif, sans adresse au lecteur : ni « vous », « votre », « vos », « vôtre(s) », ni impératif, ni question rhétorique, ni accroche de conversation (« Concrètement : », « Perdu en route ? », « atelier part d'un principe simple ») ;
 - la personne qui signe, tranche ou rend le verdict est « l'utilisateur » (mot des ADR) ; « l'humain » seulement quand la phrase l'oppose à l'agent ;
 - consignes à l'infinitif (« Lancer `/atelier:init` à la racine du projet ») ;
@@ -59,7 +59,7 @@ Hors périmètre : `README.md`, skills, agents, templates et messages de la CLI 
 <!-- Comportement visible malgré tout ? Données, déploiement, coûts, autres développeurs. Optionnel pour une petite tâche.
 Question si manquant : qu'est-ce qui pourrait changer pour l'utilisateur malgré tout ? -->
 
-- Les liens externes vers une ancre d'un titre renommé (`…/signature#pourquoi-signer`) tombent en haut de page : accepté, le site n'a pas d'usage externe établi (ADR 0011).
+- Les liens externes vers une ancre d'un titre renommé (`…/signature#pourquoi-signer`) tombent en haut de page : accepté, atelier n'a qu'un utilisateur, son auteur (ADR 0037).
 - Les chantiers ouverts en parallèle qui modifient le site (FEAT-62, FEAT-63, EPIC-61…) auront des conflits de fusion de texte ; le premier fusionné impose au suivant de réécrire dans le style de l'ADR.
 - Les futurs chantiers qui touchent au site sont tenus par l'ADR du style et le garde-fou.
 
@@ -67,7 +67,7 @@ Question si manquant : qu'est-ce qui pourrait changer pour l'utilisateur malgré
 <!-- Comment prouve-t-on que ça marche : CI verte, test de règles, déploiement sur un environnement, mesure avant / après.
 Format : - AC-1 : Étant donné …, quand …, alors … -->
 
-- AC-1 : Étant donné les pages réécrites, `config.mjs` et le front matter de `index.md`, quand on les relit, alors chaque règle de style du §1 est respectée : présent descriptif sans adresse au lecteur, « l'utilisateur » pour la personne qui décide, consignes à l'infinitif, ni question rhétorique ni accroche, titres à l'infinitif (action) ou nominaux (concept), hors titre repère, et jamais interrogatifs même sans « ? », gras limité aux usages admis, questions citées entre guillemets, aucune section créée. Vérifié à la revue, page par page.
+- AC-1 : Étant donné les pages réécrites, `config.mjs` et le front matter de `index.md`, quand on les relit, alors chaque règle de style du §1, précisée par l'ADR 0049, est respectée : présent descriptif sans adresse au lecteur, « l'utilisateur » pour la personne qui décide, consignes à l'infinitif, ni question rhétorique ni accroche, titres à l'infinitif (action) ou nominaux (concept), hors titre repère, et jamais interrogatifs même sans « ? », gras limité aux usages admis, questions citées entre guillemets, aucune section créée. Vérifié à la revue, page par page.
 - AC-2 : Étant donné le diff du chantier sur `site/`, quand on compare chaque page avant / après, alors aucune règle, commande, valeur, exemple ni lien n'a disparu ou changé de sens ; seuls des passages sans contenu hors du ton ont été retirés. Exception : les six sections « Mise à jour vers 0.xx » du §3 ont disparu, et chaque règle encore actuelle qu'elles portaient se lit ailleurs sur le site. Vérifié à la revue.
 - AC-3 : Étant donné le site construit (`npm run build` dans `site/`), quand le build se termine, alors il n'a aucun lien mort (VitePress échoue sur un lien interne mort), et chaque lien interne vers une ancre pointe vers un titre existant. Build vérifié à la revue ; ancres vérifiées par le test existant `[TEC-76 AC-2]` de `docs-contracts.test.mjs`.
 - AC-4 : Étant donné les fichiers `site/**/*.md` hors `node_modules/`, quand on lance `npm test`, alors un test `[TEC-71 AC-4]` échoue si l'un d'eux contient, hors blocs de code, code en ligne et commentaires HTML ouverts en début de ligne, et sans tenir compte de la casse :
@@ -93,3 +93,4 @@ Format : - AC-1 : Étant donné …, quand …, alors … -->
 - 2026-12-21 : le site compte 35 pages (ajout de `agent/autopilot.md` par FEAT-79, fusionné dans `main`) et l'ADR du style porte le numéro 0049, réservé par `atelier adr new` en tranche 1 (0040 était pris entre-temps) ; spec remise à jour après la fusion de `main` du 2026-12-21.
 - 2026-12-22 : les sections « Mise à jour vers 0.xx » de `projet/installation.md` (0.11, 0.16, 0.29) et de `reference/configuration.md` (0.11, 0.16, 0.18) sont retirées du site, seule exception à « aucun retrait de contenu » ; toute règle encore actuelle qu'elles portent est gardée ailleurs sur le site. Personne n'a besoin de ces migrations et elles alourdissent la documentation. La règle de l'ADR 0037 reste : une future rupture de format est annoncée dans sa propre section.
 - 2026-12-22 : le §1, AC-1 et AC-4 suivent l'ADR 0049, précisé pendant les tranches 1 à 9 (RD13, RD22) : gras admis à la première apparition d'un terme clé du glossaire, libellés jamais interrogatifs et parfois en phrase entière, titre repère admis comme complément ; garde-fou qui ignore les commentaires HTML ouverts en début de ligne et refuse un bloc de code ou un commentaire non refermé. Sans cet alignement, la spec serait plus étroite que l'ADR accepté et que les pages livrées. Aucun changement de page ni de test.
+- 2026-12-22 : le §1 et AC-1 renvoient à l'ADR 0049, accepté, qui fait foi pour le détail du style ; sa relecture y a ajouté trois précisions (AD2, AD3, AD4) : gras admis sur le libellé d'un groupe dans une cellule, messages de l'outil et consignes à l'agent admis comme citations, tutoiement interdit. Le renvoi évite de recopier chaque précision ici. Le §4 cite l'ADR 0037 au lieu de l'ADR 0011, remplacé (AD1). Aucun changement de page ni de test.
