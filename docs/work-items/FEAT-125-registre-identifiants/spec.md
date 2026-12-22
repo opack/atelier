@@ -13,10 +13,10 @@ rel_replaces: FEAT-124
 spec_reviewed_at: 2026-12-22
 adrs_reviewed: 0055
 slice_tdd: yes
-tests_reviewed_at: 2026-12-22
-tests_commit: 45aa1a4
+tests_reviewed_at: 
+tests_commit: 
 slice: 2
-overfit_checked_at: 2026-12-22
+overfit_checked_at: 
 slice_base: 29df10d225fdb8c4c881b1f4500e414ba5ffef5d
 ---
 
@@ -236,3 +236,4 @@ Deux clones d'un même dépôt nu, comme dans les tests de FIX-113, et un compag
 - 2026-12-22 : cinq précisions relevées par le planner à la conception (réponses par défaut retenues avec l'utilisateur) : sortie sans aucun remote (AC-10 complété) ; valeur de la racine d'amorçage hors numéros en attente, et limite associée (AC-23) ; portée de « porté par un dossier » et du prochain numéro visible pour `--check` ; `--sync` qui amorce une branche absente quand des numéros attendent (AC-1 complété) ; désignation d'un ADR pour `--drop` et sortie de `--drop` (AC-26 complété).
 - 2026-12-22 : tests rouverts (gel quitté : 603a01e) (Claude) : OD1 (overfit-checker, tranche 1) : test ajouté pour AC-15, numéro de repli tiré des sources et non du compteur d'une branche qui n'est pas un registre
 - 2026-12-22 : tests regelés : cbf4741
+- 2026-12-22 : tests rouverts (gel quitté : 45aa1a4) (Claude) : OD2, OD3 (overfit-checker, tranche 2) : tests ajoutés pour la dernière récupération après refus quand le registre avance de plus d'un cran (AC-4) et pour plusieurs remotes sans choix (code 3, noté en attente)
