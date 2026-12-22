@@ -2,7 +2,7 @@
 
 Le **chantier** est l’unité de travail d’atelier : une modification du logiciel, de l’intention au bilan.
 
-> Un chantier = un identifiant, un dossier, une branche, une PR.
+> Chaque chantier a un identifiant, un dossier, une branche et une PR.
 
 ## L’identifiant
 
