@@ -150,7 +150,11 @@ function notePendingNumber({ path, entries, problem }, entry) {
     renameSync(temporary, path)
     return null
   } catch (error) {
-    rmSync(temporary, { force: true })
+    try {
+      rmSync(temporary, { force: true })
+    } catch {
+      // Nothing more to do: the message returned already says that the number could not be noted.
+    }
     return `l’écriture de ${path} a échoué (${error.message})`
   }
 }
@@ -186,15 +190,12 @@ export function nextUnreservedId(projectRoot, config, type) {
 
 // Reserves the next number of `type` on the remote of the default branch (ADR 0028), whatever the current branch.
 // → { id, reserved: true }, or { id, reserved: false, reason, noteProblem }: the number is then noted as pending,
-// unless `noteProblem` says why not. Without any remote there is no registry: `reason` is NUMBER_REGISTRY_NO_REMOTE
-// and nothing is noted. Arguments already validated.
+// unless `noteProblem` says why not. Without any remote there is no registry: `reason` is NUMBER_REGISTRY_NO_REMOTE,
+// nothing is noted and `problem` is the one of readPendingNumbers. Arguments already validated.
 export function reserveNumber(projectRoot, config, { type, title }) {
   const root = atelierRootOf(projectRoot, config)
   const { remote, remotes } = defaultBranchRemote(root)
-  if (!remote && !remotes.length) {
-    const id = numberRegistryIdAfter(type, highestKnownNumber(projectRoot, config, null, type))
-    return { id, reserved: false, reason: NUMBER_REGISTRY_NO_REMOTE }
-  }
+  if (!remote && !remotes.length) return { ...nextUnreservedId(projectRoot, config, type), reserved: false, reason: NUMBER_REGISTRY_NO_REMOTE }
   let outcome
   if (!remote) {
     outcome = { reason: remoteRefusalMessage(remotes, 'default') }

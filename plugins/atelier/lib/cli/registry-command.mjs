@@ -23,7 +23,8 @@ export function commandReserve(commandArguments) {
   }
   const projectRoot = findProjectRoot()
   const config = requireConfig(projectRoot)
-  const { id, reserved, reason = null, noteProblem } = reserveNumber(projectRoot, config, { type, title })
+  const { id, reserved, reason = null, problem: pendingProblem, noteProblem } = reserveNumber(projectRoot, config, { type, title })
+  if (pendingProblem) console.error(`Avertissement : ${pendingProblem}.`)
   console.log(json ? JSON.stringify({ id, reserved, reason }) : id)
   if (reserved || reason === NUMBER_REGISTRY_NO_REMOTE) return
   console.error(`${id} n’est pas réservé : ${reason}.`)
