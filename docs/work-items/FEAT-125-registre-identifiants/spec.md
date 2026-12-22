@@ -13,10 +13,10 @@ rel_replaces: FEAT-124
 spec_reviewed_at: 2026-12-22
 adrs_reviewed: 0055
 slice_tdd: yes
-tests_reviewed_at: 2026-12-22
-tests_commit: 3c3cb22
+tests_reviewed_at: 
+tests_commit: 
 slice: 3
-overfit_checked_at: 2026-12-22
+overfit_checked_at: 
 slice_base: a8f1b739966b95873ea3bf6a963230343d6c548b
 ---
 
@@ -243,3 +243,4 @@ Deux clones d'un même dépôt nu, comme dans les tests de FIX-113, et un compag
 - 2026-12-22 : tests regelés : 89e596a
 - 2026-12-22 : tests rouverts (gel quitté : 3b77e09) (Claude) : OD5, OD6 (surapprentissage tranche 3) : tests ajoutés pour une nouvelle tentative pendant un rattrapage (AC-19) et le classement entre compteurs (AC-19, AC-24)
 - 2026-12-22 : tests regelés : 3c3cb22
+- 2026-12-22 : tests rouverts (gel quitté : 3c3cb22) : RD6 et RD7 (revue 1 de la tranche 3) : test pur de la planification du rattrapage (RD6) et refus en erreur d’usage d’une option placée après le type (RD7, option A)
