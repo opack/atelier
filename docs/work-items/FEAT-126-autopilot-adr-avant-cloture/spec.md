@@ -2,7 +2,7 @@
 id: FEAT-126
 type: FEAT
 title: L'autopilot ne réclame un ADR proposé qu'avant la clôture
-status: signed
+status: done
 tdd: yes
 supervision: light   # full | light | minimal : vide = défaut du projet (full), fixé à la signature
 branch: claude/beautiful-wozniak-chr0ox
@@ -19,6 +19,7 @@ overfit_checked_at:
 slice_base: 43d359ee7160f00e99aa81851946a2060072d657
 last_slice: 2
 reviewed_commit: e5e144319402eeeb477dba7babe2d2eddfad70ad
+done_at: 2026-12-22
 ---
 
 # FEAT-126 L'autopilot ne réclame un ADR proposé qu'avant la clôture

@@ -59,6 +59,6 @@ Tranche 1 : une revue, aucun point. Tranche 2 : deux revues, deux corrections de
 | RD1. La consigne sur les champs qui fondent les décisions oublie `proposedAdrs` | corrigé (ea02ba9) |
 | RD2. Énumération à double « et » dans la ligne d'`atelier autopilot` | corrigé (ea02ba9) |
 
-- Verdict :
-- Validé par :
-- Date :
+- Verdict : accepté
+- Validé par : Opack
+- Date : 2026-12-22
