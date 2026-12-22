@@ -94,4 +94,41 @@ describe('push of the catch-up of the pending numbers', () => {
     assert.deepEqual(registrySubjects(bare), ['reserve FEAT-132 · Nouveau', 'reserve FIX-131 · Autre', 'registre'])
     assert.deepEqual(pendingLines(clone), ['FEAT-131\tTitre'])
   })
+
+  it('--sync, deux numéros en attente sur le même numéro : le premier est réservé, le second est en collision avec cette réservation du même passage, dont l’auteur et la date sont dits, et reste seul en attente, code 5 [FEAT-125 AC-19]', () => {
+    const pending = 'FEAT-135\tPremier\nFIX-135\tSecond\n'
+    // The tip read is another clone's, so that the author and date of the reservation made here differ from it.
+    const history = [[130, 55, 'registre', OTHER]]
+    // The author and date of the reservation of FEAT-135 pushed to the registry.
+    const pushedReservation = () => {
+      const [subject, author, date] = git(bare, 'log', '-1', '--format=%s%x00%an%x00%aI', REGISTRY).trim().split('\0')
+      assert.equal(subject, 'reserve FEAT-135 · Premier')
+      return { author, date }
+    }
+    prepare(history, pending)
+    const json = runCli(clone, ['reserve', '--sync', '--json'])
+
+    assert.equal(json.status, 5, json.output)
+    assert.deepEqual(registrySubjects(bare), ['reserve FEAT-135 · Premier', 'registre'])
+    const { collisions } = JSON.parse(json.stdout)
+    assert.deepEqual(collisions.map(({ id, reservation }) => [id, reservation.id]), [['FIX-135', 'FEAT-135']], json.stdout)
+    const [{ reservation }] = collisions
+    assert.equal(reservation.title, 'Premier', json.stdout)
+    // The reservation was written by this clone, under its local identity.
+    assert.equal(reservation.author, git(clone, 'var', 'GIT_AUTHOR_IDENT').replace(/ <.*$/s, ''))
+    assert.deepEqual({ author: reservation.author, date: reservation.date }, pushedReservation(), json.stdout)
+    assert.deepEqual(pendingLines(clone), ['FIX-135\tSecond'])
+
+    prepare(history, pending)
+    const run = runCli(clone, ['reserve', '--sync'])
+
+    assert.equal(run.status, 5, run.output)
+    assert.match(run.stderr, COLLISION)
+    const { author, date } = pushedReservation()
+    const line = run.stderr.split('\n').find((text) => text.includes('FIX-135'))
+    assert.ok(line, run.output)
+    for (const expected of ['FEAT-135', 'Premier', author, date]) assert.ok(line.includes(expected), `${expected} absent de : ${line}`)
+    assert.equal(author, 'Test')
+    assert.ok(!run.stderr.includes('undefined'), run.output)
+  })
 })
