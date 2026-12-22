@@ -3,8 +3,8 @@ id: FIX-129
 type: FIX
 title: Publication du site bloquée par le contrôle de version
 status: draft
-tdd:                 # yes | no : décision humaine, obligatoire avant signature
-supervision: full
+tdd: no
+supervision: light
 branch: claude/laughing-fermat-tlys08
 created_at: 2026-12-22
 source: https://github.com/opack/atelier/actions/runs/51183502949
