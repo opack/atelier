@@ -16,7 +16,7 @@ slice_tdd: yes
 tests_reviewed_at: 2026-12-22
 tests_commit: cbf4741
 slice: 1
-overfit_checked_at: 
+overfit_checked_at: 2026-12-22
 ---
 
 # FEAT-125 Réserver identifiants et numéros d'ADR par une branche registre
