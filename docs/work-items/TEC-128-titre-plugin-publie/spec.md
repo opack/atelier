@@ -4,7 +4,7 @@ type: TEC
 title: Version éprouvée du titre de session avec le plugin publié
 status: draft
 tdd: no
-supervision: full
+supervision: light
 branch: claude/titre-publie-179794333528043
 created_at: 2026-12-22
 signed_by:
