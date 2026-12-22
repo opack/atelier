@@ -117,3 +117,10 @@ Une décision qui dépasse le chantier (choix de lib, convention, architecture) 
   - le prompt donné en exemple à la fin d'`intention.md` garde son impératif : c'est un texte à envoyer à Claude, pas une adresse au lecteur.
 - Écarté : garder « Objectif » en gras comme libellé, parce qu'il introduit un paragraphe et non un élément de liste, une étape ou une ligne de tableau.
 - Conséquence : `revue`, `cloture` et `amendement` suivent la même règle pour « Objectif » en tranche 6 ; ancres `ranger-les-tests` et `ranger-le-code`, liens corrigés dans `cycle/revue.md`.
+
+## 2026-12-22 : titres repères admis comme compléments (tranche 5)
+- Contexte : RD22, « Avec atelier » et « Sans le plugin » ne sont ni à l'infinitif ni des groupes nominaux, seules formes admises par l'ADR 0049.
+- Décision : ces titres restent, et l'ADR 0049 admet un complément pour un titre repère, répété à l'identique d'une page à l'autre ; option (a) choisie par l'utilisateur.
+- Écarté : les renommer (« Commande atelier », « Équivalent sans le plugin »), parce qu'une dizaine de titres et leurs ancres changeraient pour des repères courts et stables ; ne rien écrire, parce que l'ADR accepté contredirait le site.
+- Conséquence : la tranche 6 garde ces titres (« Avec atelier aujourd'hui » de `correction.md` n'est pas répété à l'identique : à reprendre) ; la spec §1 suit en tranche 9, avec l'amendement de RD13.
+- Portée : projet, ADR 0049
