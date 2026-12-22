@@ -6,6 +6,7 @@ import { before, describe, it } from 'node:test'
 import { setNumberRegistryBeforePush } from '../lib/cli/registry.mjs'
 import { atelierBinaryRun } from './helpers-cli.mjs'
 import { commitFiles, git, makeRepository, runCli, specText, temporaryDirectory } from './helpers.mjs'
+import { pendingLines, removePendingNumbers } from './helpers-registry.mjs'
 
 // `atelier reserve <TYPE> '<titre>'` online (ADR 0055): a bare repository `origin` holds the branch `atelier` of
 // the number registry, and clones of it reserve. The pure rules of the registry: registry.test.mjs.
@@ -220,6 +221,36 @@ describe('reserve on a branch atelier that is not a registry', () => {
     assert.equal(run.stdout.trim(), 'FEAT-6')
     assert.equal(refsOf(world.bare), refs, 'rien n’est poussé')
   })
+})
+
+describe('the number given back on a branch atelier that is not a registry', () => {
+  let bare, clone
+  before(() => {
+    ({ bare, clone } = registryWorld())
+    commitFiles(clone, { 'docs/work-items/FEAT-5-x/spec.md': specText({ id: 'FEAT-5' }) }, 'docs(work-items): [FEAT-5] spec')
+  })
+
+  // last-work-item-id stays well formed (130) in each: a partial reading of the tip would give FEAT-131.
+  const brokenTips = [
+    ['un fichier en trop', { ...counters, 'notes.txt': 'x\n' }],
+    ['une valeur non numérique', { ...counters, 'last-adr-id': 'abc\n' }],
+    ['une valeur avec un zéro en tête', { ...counters, 'last-adr-id': '055\n' }],
+  ]
+  for (const [label, files] of brokenTips) {
+    it(`${label} : rend le numéro qui suit les sources, puis celui qui suit ce numéro noté en attente, sans rien pousser [FEAT-125 AC-15]`, () => {
+      setRegistry(bare, files)
+      git(clone, 'update-ref', '-d', 'refs/remotes/origin/atelier')
+      removePendingNumbers(clone)
+      const refs = refsOf(bare)
+
+      const first = runCli(clone, ['reserve', 'FEAT', 'Titre'])
+      const second = runCli(clone, ['reserve', 'FEAT', 'Suite'])
+
+      assert.deepEqual([first, second].map((run) => [run.status, run.stdout.trim()]), [[3, 'FEAT-6'], [3, 'FEAT-7']], `${first.output}\n${second.output}`)
+      assert.deepEqual(pendingLines(clone), ['FEAT-6\tTitre', 'FEAT-7\tSuite'])
+      assert.equal(refsOf(bare), refs, 'rien n’est poussé')
+    })
+  }
 })
 
 describe('reserve with wrong arguments', () => {
