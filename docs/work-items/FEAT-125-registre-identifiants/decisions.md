@@ -63,3 +63,10 @@ Une entrée écrite par l'IA sans accord de l'utilisateur, à tout niveau de sup
 - Pas de stock d'ADR : un ADR hors ligne reste non réservé, contrôlé à l'acceptation.
 - Écarté : un stock à 0 par défaut avec réservation d'avance manuelle, parce qu'un hors-ligne imprévu retomberait sur le cas non réservé ; le risque de deux trous par clone perdu est accepté.
 - Portée : projet, ADR 0055
+
+## 2026-12-22 : découpage, le stock va dans un chantier suivant
+- Contexte : la relecture du stock (troisième passage) portait la spec à une trentaine de critères, dont la moitié pour le stock ; le hors-ligne est rare, le registre urgent.
+- FEAT-125 garde le registre, la réservation en ligne, et le rattrapage d'un numéro donné hors ligne : noté en attente dans le clone, réservé à la poussée suivante s'il dépasse le compteur, sinon collision signalée (SB6 du troisième passage). `--sync` le demande seul, `--drop` retire un numéro renuméroté.
+- Le stock de numéros réservés d'avance (option `reserve_stock`, renouvellement, `--ahead`, `--reclaim`, cas du cloud) devient un chantier suivant, en `rel_depends_on: FEAT-125`, avec son propre ADR (SD27) ; y vont aussi SB4, SB5 (stock), SD19, SD21 à SD25, SD28 de ce passage.
+- Retenus ici : identifiant fourni réservé sans dossier toujours montré et confirmé, faute de pouvoir reconnaître le clone qui l'a réservé (SB5) ; fichier des numéros en attente dans le dépôt qui porte le registre (SD19), lu strictement (SD21) ; course entre worktrees laissée en limite (SD25). Sans objet ici : SD20 et SD26 (sujets du stock).
+- Portée : projet, ADR 0055

@@ -25,9 +25,9 @@ pas écrit ici. -->
 - La réservation doit être faite d'un bout à l'autre par une commande de la CLI (récupération, commit construit sans checkout, push, nouvelles tentatives), sans demander, qui rend le numéro réservé.
 - Une fois la branche créée, elle doit être la seule source des numéros ; sa création doit poser chaque compteur au plus grand numéro trouvé par les sources antérieures, lues dans toutes les branches du remote (dossiers, sujets de commit et noms de branche pour les chantiers ; fichiers d'ADR pour les ADR).
 - Atelier ne doit jamais forcer ni supprimer cette branche.
-- Chaque clone hors session cloud doit garder d'avance, au registre, un stock de numéros de chantier réservés pour lui, de taille réglable par l'utilisateur, renouvelé à chaque réservation réussie ; le stock ne doit servir que lorsque la réservation est impossible, et chaque numéro qui en est pris doit être confirmé au registre dès la réservation réussie suivante. Un numéro en stock d'un autre clone ne doit jamais être repris sans que l'utilisateur le nomme.
-- Un identifiant de chantier fourni par l'utilisateur ne doit être accepté que si le registre l'a déjà réservé et qu'aucun chantier ne le porte, après confirmation explicite de l'utilisateur s'il a été réservé par un autre clone, ou, sans registre lisible, avec un avertissement qui dit qu'il n'est pas vérifié ; il ne doit jamais faire avancer le compteur.
-- L'absence de remote ou l'échec de la réservation ne doivent jamais bloquer l'ouverture d'un chantier ni la création d'un ADR ; ils doivent être signalés, et, faute de stock, le numéro n'est alors pas réservé.
+- Un numéro donné sans réservation doit être noté dans le clone et rattrapé à la poussée réussie suivante sur le registre : réservé s'il dépasse encore le compteur, sinon signalé comme collision, avec le commit qui l'a pris ; le rattrapage ne doit jamais renuméroter ni écrire à la place de l'utilisateur.
+- Un identifiant de chantier fourni par l'utilisateur ne doit être accepté que si le registre l'a déjà réservé et qu'aucun chantier ne le porte, après confirmation explicite de l'utilisateur, à qui la réservation est montrée, ou, sans registre lisible, avec un avertissement qui dit qu'il n'est pas vérifié ; il ne doit faire avancer le compteur qu'au rattrapage d'un identifiant non vérifié qui le dépasse.
+- L'absence de remote ou l'échec de la réservation ne doivent jamais bloquer l'ouverture d'un chantier ni la création d'un ADR ; ils doivent être signalés : le numéro n'est alors pas réservé.
 - Le remote doit être récupéré une fois au début de l'acceptation d'un ADR, avant le premier contrôle de son numéro.
 - Un numéro ne doit jamais être réutilisé, ni un trou comblé : un ADR réservé dont on ne veut plus se rejette, il ne se supprime jamais. Un ADR doit se citer par son numéro, jamais par son chemin.
 
@@ -48,8 +48,8 @@ Option : raison. -->
 Aucun contenu de chantier : ni écart du code, ni plan d'action, ni correction ; ces suites vont dans le bilan du chantier. -->
 - Deux réservations réussies ne donnent jamais le même numéro, et la réservation précède tout document qui cite le numéro.
 - Le registre se lit dans l'historique de la branche : qui a pris quel numéro, quand, pour quel titre.
-- Coût : un push par chantier réservé (confirmations, réservation et renouvellement du stock), une branche de plus sur le remote, et une commande de numérotation qui dépend du réseau ; une CI déclenchée par tout push doit exclure la branche.
+- Coût : un push par numéro réservé (rattrapages compris), une branche de plus sur le remote, et une commande de numérotation qui dépend du réseau ; une CI déclenchée par tout push doit exclure la branche.
 - Coût : la protection de la branche contre la réécriture et la suppression relève de l'hébergeur, et elle ne doit rien exiger d'autre (ni PR ni statut de CI) ; sans elle, quiconque peut pousser sur le remote peut la réécrire.
-- Coût : un numéro réservé puis abandonné reste un trou ; un clone perdu laisse les numéros de son stock en trous, sauf reprise explicite par l'utilisateur.
-- Coût : sans remote, sans remote choisi, ou quand la récupération ou le push échoue, un chantier n'est réservé que si le stock n'est pas vide, et un ADR jamais : la collision redevient possible, se découvre à l'acceptation ou à la fusion, et se corrige à la main.
+- Coût : un numéro réservé puis abandonné reste un trou .
+- Coût : sans remote, sans remote choisi, ou quand la récupération ou le push échoue, rien n'est réservé : si un autre prend le même numéro avant le rattrapage, la collision est signalée au rattrapage, et se corrige à la main ; un clone qui ne se reconnecte jamais ne la signale pas, et elle se découvre à l'acceptation ou à la fusion.
 - Coût : une branche `atelier` supprimée puis recréée repart du plus grand numéro visible ; les numéros réservés et jamais utilisés depuis peuvent être redonnés.
