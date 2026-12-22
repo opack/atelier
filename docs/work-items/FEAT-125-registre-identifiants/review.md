@@ -28,3 +28,23 @@
   - `npm run measure:tests` non lancé avant la revue ; les tests du registre durent environ 2 s.
   - Écarts transitoires de la tranche 2 confirmés et consignés.
 - Bilan de la revue : aucun bloquant ; deux corrections, une exception acceptée, un report à la tranche 2.
+
+## Revue 2 : tranche 1 : 2026-12-22
+- Commit revu : a7b6edf7799ffb7dff81f6d4822ff37798dc1959
+- Base : origin/main (base de fusion 360617cefc5f0758ebbba693a00f4f8348051f13) ; diff relu : 020a63e..a7b6edf
+- Corrections depuis la revue 1 : 2364df1 (RD1), 2d84a8a (RD2)
+
+### Bloquant
+| Point | Fichier | Traitement |
+|---|---|---|
+| Aucun | | |
+
+### À discuter
+| Point | Fichier | Traitement |
+|---|---|---|
+| Aucun | | |
+
+- Informations :
+  - RD1 et RD2 vérifiés : `PUSH_LIMIT_MS` défini une seule fois dans `lib/cli/common.mjs`, plus aucun import depuis `commit-docs` ; la phrase de `CLAUDE.md` correspond à `FIXED_NAMES`, `CLOSED_LIST` et `UNSCANNED_NAMES`.
+  - `npm test` : 2712 réussis, 3 ignorés, 0 échec ; `check-commits` sans remarque ; aucune taille de fichier signalée.
+- Bilan de la revue : corrections conformes, aucun point nouveau.
