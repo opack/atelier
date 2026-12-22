@@ -9,8 +9,8 @@ created_at: 2026-12-05
 signed_by: Opack
 signed_at: 2026-12-05
 slice_tdd: no
-slice: 8
-slice_base: 259f7d573d261cb1768bf12506df3651b43f8a6c
+slice: 9
+slice_base: 6c4c1fad6338df1e15546f8ffd62d0febd49c2bb
 tests_commit: 
 tests_reviewed_at: 
 overfit_checked_at: 
