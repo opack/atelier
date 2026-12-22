@@ -152,3 +152,12 @@ Une décision qui dépasse le chantier (choix de lib, convention, architecture) 
 - Options écartées : garder « Ce qui reste humain », correct en soi mais seul de sa forme sur le site ; rendre les questions au client par des groupes nominaux, qui perdaient les alternatives.
 - Raison : l'ADR 0049 ne règle pas ces cas ; les sections « Mise à jour vers 0.xx » sont retirées selon l'amendement du 2026-12-22, pas par choix de style.
 - Règle déplacée : « Dans un bilan clos, ce sous-élément est le seul changement prévu à la section « Suites » » est ajouté à `cycle/cloture.md` (portée limitée par RD28 : en compagnon, `/atelier:close` peut ajouter le lien de la PR au bilan), seule règle encore actuelle des sections retirées d'`installation.md` qui ne se lisait pas ailleurs (convention de FEAT-45, sans contrôle).
+
+## 2026-12-22 : choix de style des pages Configuration et Limites (tranche 8)
+- Décision :
+  - « Ce qu'atelier garantit » et « Ce qu'atelier ne garantit pas » deviennent « Garanties d'atelier » et « Limites d'atelier », « En pratique » devient « Précautions », « Au démarrage d'une session » devient « Démarrage d'une session », « Comment le titre est appliqué » devient « Application du titre » ;
+  - l'encadré « Un garde-fou, pas une barrière » reste : c'est un groupe nominal ;
+  - l'en-tête de colonne « Qui le modifie » devient « Modifié par » et le libellé « Où elle sert » devient « Usage » ;
+  - le gras en tête d'un élément de liste reste quand c'est une phrase entière (« La commande réduite » de `limites.md`), et disparaît des mises en garde placées dans un paragraphe.
+- Écarté : retirer le gras de ces phrases de tête, au motif qu'elles ne sont pas des libellés : elles nomment le risque que l'élément décrit.
+- Sections « Mise à jour vers 0.11 », « 0.16 » et « 0.18 » de `configuration.md` retirées (amendement du 2026-12-22) : chaque règle encore actuelle se lit ailleurs (`reference/configuration.md`, « Conventions de branche et de commit » ; `reference/commandes.md`, `atelier check-commits` ; `reference/limites.md`, « La vérification des commits » ; `cycle/cloture.md`), aucune phrase n'est ajoutée.
