@@ -17,7 +17,7 @@ Aucun niveau de supervision n’est réservé à l’autopilot, et l’autopilot
 | `light` | Vous tapez chaque commande d’étape, mais vous ne décidez que de la spec, du plan, des décisions à trancher et de la revue du chantier. | Vous lancez l’autopilot une fois : il avance seul sur ce que l’IA valide, et vous ne répondez qu’aux décisions. |
 | `minimal` | Vous tapez chaque commande d’étape, mais vous ne décidez que de la spec et de la revue du chantier, sur le dossier de décisions. | Vous lancez l’autopilot et vous vous comportez en product owner : vous signez la spec, puis vous validez la revue du chantier. |
 
-À tous les niveaux, la signature, l’acceptation d’un ADR, l’amendement de la spec et la clôture restent des commandes que **vous** tapez : l’autopilot s’arrête devant chacune et vous la nomme.
+À tous les niveaux, la signature, l’acceptation d’un ADR, l’amendement de la spec et la clôture restent des commandes que **vous** tapez : l’autopilot s’arrête devant chacune et vous la nomme. Un ADR proposé, lui, ne l’arrête pas d’office avant la clôture : voir [La question sur un ADR proposé](#la-question-sur-un-adr-propose).
 
 ## Le lancement
 
@@ -28,7 +28,7 @@ Aucun niveau de supervision n’est réservé à l’autopilot, et l’autopilot
 La commande agit sur le chantier actif ([`/atelier:use`](../reference/commandes) pour en désigner un autre). Au premier `run` en mode `step-runner`, elle annonce le modèle et l’effort de son sous-agent d’étape, comme les autres commandes à sous-agent (voir [Les sous-agents](./modes)) ; en mode direct, aucun sous-agent d’étape n’est lancé et rien n’est annoncé. Elle boucle :
 
 1. **Avant chaque étape**, elle demande à la CLI quoi faire : `atelier autopilot --json`. La CLI décide seule, l’autopilot ne déduit rien de git ni de l’état ; elle répond `run` avec la commande à lancer, ou `stop` avec la raison et la commande que vous lancez ([Commandes](../reference/commandes#ligne-de-commande-atelier)).
-2. Sur `run`, elle confie l’étape à un sous-agent d’étape, ou la mène dans votre session si l’imbrication des sous-agents est coupée ([mode direct](#le-mode-direct)).
+2. Sur `run`, après vous avoir [interrogé sur un ADR proposé](#la-question-sur-un-adr-propose) s’il y en a un nouveau, elle confie l’étape à un sous-agent d’étape, ou la mène dans votre session si l’imbrication des sous-agents est coupée ([mode direct](#le-mode-direct)).
 3. À son retour, elle recommence, jusqu’à un arrêt.
 
 L’autopilot lance aussi la **revue du chantier**, y compris la revue unique d’un chantier à tranche unique : c’est une étape comme les autres, dont la validation vous est posée.
@@ -39,7 +39,7 @@ Chaque étape est menée par un sous-agent `step-runner` **neuf** (sauf en [mode
 
 Le travail lourd vit dans les sous-agents : en mode `step-runner`, votre session ne garde que leurs **comptes rendus** (en [mode direct](#le-mode-direct), l’historique est la conversation), qui forment l’historique du chantier, relisible après coup. Le transcript complet de chaque sous-agent reste consultable (`/tasks`).
 
-Rien n’est écrit sur le disque par l’autopilot. En mode `step-runner` (voir le [mode direct](#le-mode-direct) sinon), il ne garde en mémoire que l’empreinte de l’état rendue après la dernière étape menée à son terme, l’identifiant du sous-agent qui attend une réponse, et les comptes rendus. Si une compaction les perd, il lance l’étape que désigne la CLI : au pire, une étape est relancée une fois de plus.
+Rien n’est écrit sur le disque par l’autopilot. En mode `step-runner` (voir le [mode direct](#le-mode-direct) sinon), il ne garde en mémoire que l’empreinte de l’état rendue après la dernière étape menée à son terme, l’identifiant du sous-agent qui attend une réponse, et les comptes rendus. Dans les deux modes, il retient aussi les numéros des ADR pour lesquels vous avez choisi de continuer, jusqu’à la fin du lancement. Si une compaction perd tout cela, il lance l’étape que désigne la CLI : au pire, une étape est relancée une fois de plus, ou la question sur un ADR reposée.
 
 ## Le mode direct
 
@@ -61,6 +61,15 @@ Si le sous-agent ne peut plus être repris (réponse donnée dans une autre sess
 
 Une sollicitation n’est donc pas un arrêt : l’autopilot la pose et continue avec la réponse.
 
+## La question sur un ADR proposé
+
+Un ADR proposé se tranche de préférence avant le code qui s’appuie dessus, mais vous pouvez le garder ajustable jusqu’à la clôture. Avant de lancer une étape, l’autopilot vous demande ce que vous faites des ADR proposés dont il ne vous a pas encore parlé depuis son lancement, en une seule question, dans les deux modes et à tous les niveaux de supervision. C’est sa propre question, non une sollicitation relayée :
+
+- **trancher maintenant** (recommandé) : il s’arrête sans lancer l’étape ; vous lancez `/atelier:adr NNNN` (le plus petit numéro cité, les autres sont rappelés), puis `/atelier:autopilot` ;
+- **continuer sans** : l’étape est lancée et l’ADR sera exigé avant la clôture. S’il est rejeté plus tard, du code sera peut-être à reprendre ; s’il change ou est rejeté après la revue du chantier, elle n’est pas refaite d’elle-même.
+
+Seul un choix clair de continuer lance l’étape : toute autre réponse arrête l’autopilot, qui n’accepte ni ne rejette jamais un ADR lui-même. La réponse n’est pas enregistrée : au lancement suivant, la question revient.
+
 ## La pause et la reprise
 
 Dans votre réponse à une sollicitation, demandez une pause, en langage naturel ou par `/atelier:autopilot stop`. L’autopilot s’arrête sans reprendre le sous-agent : vous échangez aussi longtemps que vous voulez, puis vous relancez `/atelier:autopilot`, qui reprend **d’après l’état du disque**. L’étape interrompue est relancée : par un sous-agent neuf en mode `step-runner`, dans votre session par la skill d’étape en mode direct.
@@ -72,7 +81,7 @@ L’autopilot s’arrête en disant pourquoi et quelle commande vous lancez ensu
 | Code | Cas | Vous lancez |
 |---|---|---|
 | `reserved-command` | la prochaine commande vous est réservée | `/atelier:sign`, `/atelier:close` |
-| `adr-to-accept` | un ADR proposé du chantier attend votre accord | `/atelier:adr NNNN` |
+| `adr-to-accept` | la prochaine commande est `/atelier:close` et un ADR du chantier est encore proposé | `/atelier:adr NNNN` |
 | `no-spec` | le chantier désigné n’a pas de spec | `/atelier:new` |
 | `epic` | un EPIC : l’autopilot ne mène que les chantiers, un par un | un chantier enfant |
 | `spike-without-tdd` | un SPIKE sans TDD n’est pas mené | l’étape à la main |
@@ -80,7 +89,7 @@ L’autopilot s’arrête en disant pourquoi et quelle commande vous lancez ensu
 | `supervision-invalid` | supervision illisible | corriger la spec ou la configuration |
 | `closed` | chantier clos ou abandonné | rien à enchaîner |
 | `no-work-item` | aucun chantier actif | `/atelier:use <ID>` |
-| `no-progress` | une étape s’est terminée sans faire avancer l’état du chantier (même empreinte avant et après) : elle attend l’humain, ou a échoué | la commande de l’étape, à la main, pour voir ce qui bloque |
+| `no-progress` | une étape s’est terminée sans faire avancer l’état du chantier (même empreinte avant et après) : elle attend l’humain, ou a échoué | la commande de l’étape, à la main, pour voir ce qui bloque ; avec un ADR proposé, peut-être `/atelier:adr NNNN` |
 
 D’autres arrêts viennent de l’étape ou de votre réponse, pas de la CLI :
 
