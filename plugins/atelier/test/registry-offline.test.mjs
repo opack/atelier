@@ -1,5 +1,5 @@
 import assert from 'node:assert/strict'
-import { existsSync, readFileSync } from 'node:fs'
+import { existsSync, mkdirSync, readFileSync } from 'node:fs'
 import { createServer } from 'node:net'
 import { join } from 'node:path'
 import { describe, it } from 'node:test'
@@ -203,6 +203,22 @@ describe('a number given without a reservation', () => {
     assert.equal(readFileSync(pendingNumbersPath(clone), 'utf8'), text)
   })
 
+  it('un fichier des numéros en attente qui ne peut être réécrit, hors ligne : rend le numéro avec le code 3, dit qu’il n’a pas pu être noté, et laisse le fichier inchangé [FEAT-125 AC-26]', () => {
+    const clone = offlineClone()
+    const text = 'FEAT-140\tNoté\n'
+    writePendingNumbers(clone, text)
+    // A directory where the temporary file of this process would be written: neither writing nor removing it works.
+    mkdirSync(`${pendingNumbersPath(clone)}.${process.pid}.tmp`)
+
+    const run = runCli(clone, ['reserve', 'FEAT', 'Titre'])
+
+    assert.equal(run.status, 3, run.output)
+    assert.equal(run.stdout.trim(), 'FEAT-141')
+    assert.match(run.stderr, NOT_RESERVED)
+    assert.match(run.stderr, /(?<!\p{L})(?:pas|ni|non)\s+(?:pu\s+)?(?:(?:être|été|le)\s+)?not(?:é|er)/u, `il n’a pas pu être noté : ${run.output}`)
+    assert.equal(readFileSync(pendingNumbersPath(clone), 'utf8'), text)
+  })
+
   it('plusieurs remotes sans origin ni suivi : rend avec le code 3 le numéro qui suit les sources, nomme les remotes, le note en attente, sans accès au réseau [FEAT-125 AC-10]', () => {
     // Two remotes that both hold a registry: choosing one of them would reserve there.
     const { bare } = registryWorld()
@@ -245,6 +261,65 @@ describe('reserve without any remote', () => {
     assert.equal(outcome.reason, 'no-remote')
     assert.ok(Object.values(outcome).includes('FEAT-6'), json.stdout)
     assert.equal(existsSync(pendingNumbersPath(directory)), false)
+  })
+
+  it('rend avec le code 0 le numéro qui suit les numéros en attente quand ils dépassent les sources, sans message, sans rien noter [FEAT-125 AC-10]', () => {
+    const directory = makeRepository('main')
+    addWorkItem(directory, 'FEAT-5')
+    const text = 'FEAT-9\tHors ligne\n'
+    writePendingNumbers(directory, text)
+
+    const run = runCli(directory, ['reserve', 'FEAT', 'Titre'])
+
+    assert.equal(run.status, 0, run.output)
+    assert.equal(run.stdout.trim(), 'FEAT-10')
+    assert.equal(run.stderr, '')
+    assert.equal(readFileSync(pendingNumbersPath(directory), 'utf8'), text)
+  })
+
+  it('rend avec le code 0 le numéro qui suit les sources quand les numéros en attente sont plus bas, sans message, sans rien noter [FEAT-125 AC-10]', () => {
+    const directory = makeRepository('main')
+    addWorkItem(directory, 'FEAT-5')
+    const text = 'FEAT-3\tHors ligne\n'
+    writePendingNumbers(directory, text)
+
+    const run = runCli(directory, ['reserve', 'FEAT', 'Titre'])
+
+    assert.equal(run.status, 0, run.output)
+    assert.equal(run.stdout.trim(), 'FEAT-6')
+    assert.equal(run.stderr, '')
+    assert.equal(readFileSync(pendingNumbersPath(directory), 'utf8'), text)
+  })
+
+  it('compte les numéros de chantier en attente de tout type, sans compter les ADR en attente [FEAT-125 AC-10]', () => {
+    const runs = ['FIX-9\tAutre type\n', 'ADR 0300\tUn ADR\n'].map((text) => {
+      const directory = makeRepository('main')
+      addWorkItem(directory, 'FEAT-5')
+      writePendingNumbers(directory, text)
+      const run = runCli(directory, ['reserve', 'FEAT', 'Titre'])
+      assert.equal(readFileSync(pendingNumbersPath(directory), 'utf8'), text)
+      return run
+    })
+
+    assert.deepEqual(runs.map((run) => [run.status, run.stdout.trim(), run.stderr]), [[0, 'FEAT-10', ''], [0, 'FEAT-6', '']],
+      runs.map((run) => run.output).join('\n'))
+  })
+
+  it('un fichier des numéros en attente illisible : rend avec le code 0 le numéro qui suit les sources, avertit en nommant le fichier, et le laisse inchangé [FEAT-125 AC-10]', () => {
+    const directory = makeRepository('main')
+    addWorkItem(directory, 'FEAT-5')
+    const text = 'FEAT-9\tHors ligne\nn’importe quoi\n'
+    writePendingNumbers(directory, text)
+
+    const run = runCli(directory, ['reserve', 'FEAT', 'Titre'])
+
+    assert.equal(run.status, 0, run.output)
+    assert.equal(run.stdout.trim(), 'FEAT-6', 'le fichier illisible est lu comme vide')
+    assert.ok(run.stderr.includes(FIXED_NAMES.pendingNumbers), `le fichier est nommé : ${run.output}`)
+    assert.ok(run.stderr.includes('n’importe quoi') || /ligne 2\b/.test(run.stderr), `l’élément fautif est nommé : ${run.output}`)
+    assert.doesNotMatch(run.stderr, NOT_RESERVED)
+    assert.doesNotMatch(run.stderr, /(?<!\p{L})(?:pas|ni|non)\s+(?:pu\s+)?(?:(?:être|été|le)\s+)?not(?:é|er)/u, `rien n’est à noter sans remote : ${run.output}`)
+    assert.equal(readFileSync(pendingNumbersPath(directory), 'utf8'), text)
   })
 })
 
