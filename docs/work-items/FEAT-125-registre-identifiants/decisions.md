@@ -89,4 +89,12 @@ Une entrée écrite par l'IA sans accord de l'utilisateur, à tout niveau de sup
 - AD3 : contexte rattaché au cas vécu (ADR 0032, FEAT-107 et FEAT-89).
 - AD4 : garantie bornée à une branche ni réécrite ni supprimée.
 
-## 2026-12-22 : ADR 0055 acceptée par Claude
+## 2026-12-22 : ADR 0055 acceptée par Opack
+
+## 2026-12-22 : plan en 6 tranches
+- Première proposition du planner : 10 tranches ; jugé trop par l'utilisateur. Regroupées en 5, puis la tranche « hors ligne » recoupée en numéros en attente / rattrapage sur la recommandation du planner (revue d'environ 30 minutes, deux mécanismes) : 6 tranches.
+- Écarté : 5 tranches (revue trop lourde), 10 tranches (trop morcelé).
+- Domaine `registry` gardé, comme la spec, avec des identifiants qualifiés ; écarté : renommer en `numbering` (amendement de la spec pour un gain de recherche).
+- Tranche 6 en TDD non (textes et garde de la recette), écart au `tdd: yes` du chantier.
+- Cinq manques de la spec relevés par le planner, à traiter par `/atelier:amend` avant les tests de la tranche 1.
+- La trace d'acceptation de l'ADR 0055 portait le nom git de la session cloud (« Claude ») : corrigée en Opack, qui a accepté.
