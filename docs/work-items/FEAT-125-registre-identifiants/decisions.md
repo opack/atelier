@@ -53,3 +53,13 @@ Une entrée écrite par l'IA sans accord de l'utilisateur, à tout niveau de sup
 - Contexte : un numéro donné sans réservation (hors ligne) doit être rattrapé.
 - Écarté : un identifiant provisoire local (`FEAT-x1`, renommé une fois en ligne), parce que l'identifiant est cité partout (dossier, spec, branche et `branch:`, pointeur, sujets de commit, `decisions.md`, ADR, relations) et que les renommages seraient trop contraignants ; le limiter au brouillon serait trop restrictif hors ligne.
 - Écarté : refuser de numéroter hors ligne, contraire à « ne bloque jamais ».
+
+## 2026-12-22 : stock de numéros par clone, à la place du filet
+- Contexte : le filet ne rattrapait pas toutes les collisions, et une collision se corrigeait à la main ; l'identifiant provisoire imposait un renommage à chaque séance hors ligne.
+- Chaque clone garde d'avance des numéros de chantier réservés (`reserve <n> · en réserve`), renouvelés à chaque réservation réussie, pris seulement quand la réservation est impossible, et confirmés au registre à la réservation suivante. Taille : option du plugin `reserve_stock`, 2 par défaut (réglage de l'utilisateur, ADR 0032).
+- Stock par clone, noté dans un fichier du dossier git commun : un stock par utilisateur ferait prendre le même numéro à deux machines hors ligne.
+- Pas de renouvellement en session cloud : un conteneur éphémère perdrait son stock ; `--ahead` y réserve et affiche seulement, pour réserver depuis un téléphone.
+- `--reclaim` reprend, sur la seule désignation de l'utilisateur, le stock d'un clone perdu ; `--check` distingue un numéro réservé par un autre clone (« à confirmer », confirmation explicite) ; `--take` le prend.
+- Pas de stock d'ADR : un ADR hors ligne reste non réservé, contrôlé à l'acceptation.
+- Écarté : un stock à 0 par défaut avec réservation d'avance manuelle, parce qu'un hors-ligne imprévu retomberait sur le cas non réservé ; le risque de deux trous par clone perdu est accepté.
+- Portée : projet, ADR 0055
