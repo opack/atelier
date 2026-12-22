@@ -1,5 +1,5 @@
 import assert from 'node:assert/strict'
-import { mkdirSync, writeFileSync } from 'node:fs'
+import { mkdirSync, renameSync, writeFileSync } from 'node:fs'
 import { join } from 'node:path'
 import { describe, it } from 'node:test'
 import { autopilotDecision } from '../lib/autopilot.mjs'
@@ -161,58 +161,143 @@ describe('autopilot: review of the work item', () => {
   })
 })
 
+// A proposed ADR stops the autopilot only when the next command is `/atelier:close` (FEAT-126);
+// `proposedAdrs` of the decision gives the numbers of the proposed ADRs, for a run as for a stop.
 describe('autopilot: proposed ADR', () => {
-  it('s’arrête sur le plus petit ADR proposé, quelle que soit la prochaine commande [FEAT-79 AC-4]', () => {
-    const proposedAdrs = ['0047-regle.md', '0012-autre.md', '0031-trois.md']
-    for (const [label, input] of [
-      ['écriture des tests', facts({ proposedAdrs })],
-      ['implémentation', facts({ workItem: { testDrivenPhase: 'implementing', testsCommit: 'abc1234', codeCommitted: false }, nextCommand: '/atelier:build', proposedAdrs })],
-      ['revue', facts({ workItem: { testDrivenPhase: 'implementing', testsCommit: 'abc1234', codeCommitted: true }, nextCommand: '/atelier:review', proposedAdrs })],
-      ['plan', facts({ workItem: { files: ['spec.md'], slice: null, sliceCount: null }, nextCommand: '/atelier:plan', proposedAdrs })],
-      ['clôture', facts({ workItem: { reviewState: 'current', reviewedCommit: 'abc1234', slice: 'chantier' }, nextCommand: '/atelier:close', proposedAdrs })],
-      ['brouillon', facts({ workItem: { status: 'draft' }, nextCommand: '/atelier:sign', proposedAdrs })],
+  const several = ['0047-regle.md', '0012-autre.md', '0031-trois.md']
+  const reviewed = { slice: 'chantier', testDrivenPhase: 'implementing', testsCommit: 'abc1234', codeCommitted: true, reviewedCommit: 'abc1234', reviewState: 'current' }
+  const toClose = (values = {}) => facts({ workItem: reviewed, nextCommand: '/atelier:close', ...values })
+
+  // Writes `files` ({ name: text }) in the adr/ folder of the work item, uncommitted; returns the folder.
+  function writeProposed(directory, id, files) {
+    const folder = join(workItemDirectoryOf(directory, id), 'adr')
+    mkdirSync(folder, { recursive: true })
+    for (const [name, text] of Object.entries(files)) writeFileSync(join(folder, name), text)
+    return folder
+  }
+
+  function writeRejected(directory, id, name, text) {
+    const folder = join(workItemDirectoryOf(directory, id), 'adr', 'rejected')
+    mkdirSync(folder, { recursive: true })
+    writeFileSync(join(folder, name), text)
+  }
+
+  it('lance chaque commande d’étape malgré un ou plusieurs ADR proposés [FEAT-126 AC-1]', () => {
+    const implementing = { testDrivenPhase: 'implementing', testsCommit: 'abc1234' }
+    for (const [label, input, command] of [
+      ['plan', { workItem: { files: ['spec.md'], slice: null, sliceCount: null } }, '/atelier:plan'],
+      ['écriture des tests', {}, '/atelier:write-tests'],
+      ['implémentation', { workItem: { ...implementing, codeCommitted: false } }, '/atelier:build'],
+      ['revue de tranche', { workItem: { ...implementing, codeCommitted: true } }, '/atelier:review'],
+      ['revue du chantier', { workItem: { ...implementing, codeCommitted: true, slice: 'chantier' } }, '/atelier:review'],
     ]) {
-      assertDecision(autopilotDecision(input), stop('adr-to-accept', '/atelier:adr 0012'), label)
+      for (const proposedAdrs of [['0003-seul.md'], several]) {
+        assertDecision(autopilotDecision(facts({ ...input, nextCommand: command, proposedAdrs })), run(command), `${label}, ${proposedAdrs.length} ADR`)
+      }
     }
   })
 
-  it('un seul ADR proposé : le désigne [FEAT-79 AC-4]', () => {
-    assertDecision(autopilotDecision(facts({ proposedAdrs: ['0003-seul.md'] })), stop('adr-to-accept', '/atelier:adr 0003'), 'seul')
+  it('à la clôture, s’arrête sur le plus petit ADR proposé [FEAT-126 AC-2]', () => {
+    assertDecision(autopilotDecision(toClose({ proposedAdrs: ['0003-seul.md'] })), stop('adr-to-accept', '/atelier:adr 0003'), 'un ADR')
+    assertDecision(autopilotDecision(toClose({ proposedAdrs: several })), stop('adr-to-accept', '/atelier:adr 0012'), 'plusieurs ADR')
   })
 
-  it('autopilot --json lit le dossier adr/ du chantier : ADR proposés, sans compter les rejetés, les fichiers qui ne sont pas des ADR ni les ADR d’un autre chantier [FEAT-79 AC-4]', () => {
+  it('autopilot --json, revue à jour : réclame chaque ADR proposé, puis s’arrête sur /atelier:close une fois tous acceptés ou rejetés [FEAT-126 AC-2]', () => {
+    const directory = makeSlicedRepository({ id: 'FIX-20', tdd: 'no', plan: null })
+    commitFiles(directory, { 'src/fix.mjs': 'export const fix = 1\n' }, 'fix: fix')
+    setHeader(directory, 'FIX-20', { reviewed_commit: headOf(directory), slice: '1' })
+    const folder = writeProposed(directory, 'FIX-20', { '0012-autre.md': adrText('0012'), '0047-regle.md': adrText('0047') })
+    assertDecision(autopilotOf(directory), stop('adr-to-accept', '/atelier:adr 0012'), 'deux ADR proposés')
+    mkdirSync(join(directory, 'docs/adr'), { recursive: true })
+    renameSync(join(folder, '0012-autre.md'), join(directory, 'docs/adr/0012-autre.md'))
+    assertDecision(autopilotOf(directory), stop('adr-to-accept', '/atelier:adr 0047'), 'le premier accepté')
+    mkdirSync(join(folder, 'rejected'))
+    renameSync(join(folder, '0047-regle.md'), join(folder, 'rejected/0047-regle.md'))
+    assertDecision(autopilotOf(directory), stop('reserved-command', '/atelier:close'), 'le second rejeté')
+  })
+
+  it('autopilot --json sur un brouillon avec un ADR proposé : s’arrête sur /atelier:sign et cite l’ADR [FEAT-126 AC-3, AC-4]', () => {
+    const directory = makeWorkItemsRepository({ branches: { 'feat/FEAT-7-x': [{ id: 'FEAT-7', status: 'draft' }] }, checkout: 'feat/FEAT-7-x' })
+    writeProposed(directory, 'FEAT-7', { '0012-regle.md': adrText('0012') })
+    const decision = autopilotOf(directory)
+    assertDecision(decision, stop('reserved-command', '/atelier:sign'), 'brouillon')
+    assert.deepEqual(decision.proposedAdrs, ['0012'])
+  })
+
+  it('rend les numéros des ADR proposés, triés et sans doublon, pour un run comme pour un arrêt ; une liste vide sans ADR proposé [FEAT-126 AC-4]', () => {
+    for (const [label, input] of [
+      ['run', {}],
+      ['clôture', { workItem: reviewed, nextCommand: '/atelier:close' }],
+      ['brouillon', { workItem: { status: 'draft' }, nextCommand: '/atelier:sign' }],
+      ['sans commande désignée', { nextCommand: null }],
+      ['chantier clos', { workItem: { status: 'done' }, nextCommand: null }],
+      ['EPIC', { workItem: { type: 'EPIC', testDrivenPhase: 'none' } }],
+      ['SPIKE sans TDD', { workItem: { type: 'SPIKE', tdd: 'no', testDrivenPhase: 'none' }, nextCommand: '/atelier:build' }],
+      ['supervision illisible', { workItem: { supervision: null, supervisionProblem: 'illisible' } }],
+    ]) {
+      const proposedAdrs = ['0047-regle.md', '0012-autre.md', '0047-meme-numero.md']
+      assert.deepEqual(autopilotDecision(facts({ ...input, proposedAdrs })).proposedAdrs, ['0012', '0047'], label)
+      assert.deepEqual(autopilotDecision(facts(input)).proposedAdrs, [], `${label}, sans ADR proposé`)
+    }
+  })
+
+  it('sans chantier lisible, la liste des ADR proposés est vide, même avec un dossier adr/ rempli [FEAT-126 AC-4]', () => {
+    const withoutSpec = { type: null, status: null, testDrivenPhase: null, files: ['decisions.md'], supervision: null }
+    for (const [reason, input] of [
+      ['not-installed', { installed: false }],
+      ['companion', facts({ mode: 'companion', companionProblem: 'Compagnon introuvable', workItem: null, nextCommand: '/atelier:init' })],
+      ['no-work-item', facts({ workItem: null, nextCommand: null })],
+      ['no-spec', facts({ workItem: withoutSpec, nextCommand: '/atelier:new', proposedAdrs: several })],
+    ]) {
+      const decision = autopilotDecision(input)
+      assert.equal(decision.reason, reason)
+      assert.deepEqual(decision.proposedAdrs, [], reason)
+    }
+  })
+
+  it('autopilot --json lit le dossier adr/ du chantier : ADR proposés, sans compter les rejetés, les fichiers qui ne sont pas des ADR ni les ADR d’un autre chantier [FEAT-126 AC-1, AC-4]', () => {
     const directory = adrRepository({ proposed: { '0047-regle.md': adrText('0047'), '0012-autre.md': adrText('0012'), 'notes.md': 'pas un ADR\n' } })
-    const folder = join(workItemDirectoryOf(directory, 'FEAT-20'), 'adr')
-    mkdirSync(join(folder, 'rejected'), { recursive: true })
-    writeFileSync(join(folder, 'rejected', '0005-rejetee.md'), adrText('0005'))
-    const other = join(workItemDirectoryOf(directory, 'FEAT-9'), 'adr')
-    mkdirSync(other, { recursive: true })
-    writeFileSync(join(other, '0002-ailleurs.md'), adrText('0002'))
-    assertDecision(autopilotOf(directory), stop('adr-to-accept', '/atelier:adr 0012'), 'ADR proposés')
+    writeRejected(directory, 'FEAT-20', '0005-rejetee.md', adrText('0005'))
+    writeProposed(directory, 'FEAT-9', { '0002-ailleurs.md': adrText('0002') })
+    const decision = autopilotOf(directory)
+    assertDecision(decision, run('/atelier:write-tests'), 'ADR proposés')
+    assert.deepEqual(decision.proposedAdrs, ['0012', '0047'])
   })
 
-  it('autopilot --json lance l’étape quand le dossier adr/ ne contient que des ADR rejetés ou des fichiers qui ne sont pas des ADR [FEAT-79 AC-4]', () => {
+  it('autopilot --json rend une liste vide quand le dossier adr/ ne contient que des ADR rejetés ou des fichiers qui ne sont pas des ADR [FEAT-126 AC-4]', () => {
     const directory = adrRepository({ proposed: { 'notes.md': 'pas un ADR\n' } })
-    const folder = join(workItemDirectoryOf(directory, 'FEAT-20'), 'adr')
-    mkdirSync(join(folder, 'rejected'), { recursive: true })
-    writeFileSync(join(folder, 'rejected', '0005-rejetee.md'), adrText('0005'))
-    assertDecision(autopilotOf(directory), run('/atelier:write-tests'), 'aucun ADR proposé')
+    writeRejected(directory, 'FEAT-20', '0005-rejetee.md', adrText('0005'))
+    const decision = autopilotOf(directory)
+    assertDecision(decision, run('/atelier:write-tests'), 'aucun ADR proposé')
+    assert.deepEqual(decision.proposedAdrs, [])
   })
 
-  it('autopilot --json lit le dossier adr/ du chantier dans le compagnon [FEAT-79 AC-4]', () => {
+  it('autopilot --json lit le dossier adr/ du chantier dans le compagnon [FEAT-126 AC-1, AC-4]', () => {
     const configDir = configDirectory()
     const companion = companionRepository([])
     writeWorkItem(companion, { id: 'FEAT-1', tdd: 'yes' })
     git(companion, 'add', '.')
     commit(companion, 'docs(work-items): [FEAT-1] spec')
-    const folder = join(workItemDirectoryOf(companion, 'FEAT-1'), 'adr')
-    mkdirSync(folder, { recursive: true })
-    writeFileSync(join(folder, '0008-regle.md'), adrText('0008'))
+    writeProposed(companion, 'FEAT-1', { '0008-regle.md': adrText('0008') })
     const project = clientWithDecoys()
     git(project, 'switch', '-q', '-c', 'feature/login')
     writeRegistry(configDir, { 'github.com/client/app': companion })
     pointTo(project, 'FEAT-1')
-    assertDecision(inClientAutopilot(project, configDir), stop('adr-to-accept', '/atelier:adr 0008'), 'compagnon')
+    const decision = inClientAutopilot(project, configDir)
+    assertDecision(decision, run('/atelier:plan'), 'compagnon')
+    assert.deepEqual(decision.proposedAdrs, ['0008'])
+  })
+
+  it('garde la raison des arrêts prioritaires avec un ADR proposé [FEAT-126 AC-6]', () => {
+    for (const [label, input, reason] of [
+      ['EPIC', toClose({ workItem: { ...reviewed, type: 'EPIC' }, proposedAdrs: several }), 'epic'],
+      ['SPIKE sans TDD', toClose({ workItem: { ...reviewed, type: 'SPIKE', tdd: 'no' }, proposedAdrs: several }), 'spike-without-tdd'],
+      ['chantier clos', facts({ workItem: { ...reviewed, status: 'done' }, nextCommand: null, proposedAdrs: several }), 'closed'],
+      ['chantier abandonné', facts({ workItem: { ...reviewed, status: 'abandoned' }, nextCommand: null, proposedAdrs: several }), 'closed'],
+      ['supervision illisible', toClose({ workItem: { ...reviewed, supervision: null, supervisionProblem: 'illisible' }, proposedAdrs: several }), 'supervision-invalid'],
+    ]) {
+      assertDecision(autopilotDecision(input), stop(reason), label)
+    }
   })
 })
 
@@ -265,7 +350,7 @@ describe('autopilot: other stops', () => {
       ['EPIC à la supervision illisible', facts({ workItem: { type: 'EPIC', testDrivenPhase: 'none', supervision: null, supervisionProblem: 'illisible' }, nextCommand: '/atelier:close' }), stop('epic')],
       ['chantier clos à la supervision illisible', facts({ workItem: { status: 'done', supervision: null, supervisionProblem: 'illisible' }, nextCommand: null }), stop('closed')],
       ['SPIKE sans TDD à la supervision illisible', facts({ workItem: { type: 'SPIKE', tdd: 'no', testDrivenPhase: 'none', slice: null, sliceCount: null, supervision: null, supervisionProblem: 'illisible' }, nextCommand: '/atelier:build' }), stop('spike-without-tdd')],
-      ['brouillon avec un ADR proposé', facts({ workItem: { status: 'draft' }, nextCommand: '/atelier:sign', proposedAdrs: adr }), stop('adr-to-accept', '/atelier:adr 0012')],
+      ['brouillon avec un ADR proposé', facts({ workItem: { status: 'draft' }, nextCommand: '/atelier:sign', proposedAdrs: adr }), stop('reserved-command', '/atelier:sign')],
     ]) {
       assertDecision(autopilotDecision(input), expected, label)
     }
