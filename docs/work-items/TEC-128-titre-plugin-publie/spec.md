@@ -1,0 +1,55 @@
+---
+id: TEC-128
+type: TEC
+title: Version éprouvée du titre de session avec le plugin publié
+status: draft
+tdd:                 # yes | no : décision humaine, obligatoire avant signature
+supervision: full
+branch: claude/titre-publie-179794333528043
+created_at: 2026-12-22
+signed_by:
+signed_at:
+rel_origin: FEAT-122/F1, FIX-121/F1
+---
+
+# TEC-128 Version éprouvée du titre de session avec le plugin publié
+
+<!-- Chantier technique sans impact utilisateur direct : CI, outillage, dépendances, configuration, sécurité, infra, migration.
+Petite tâche (règle ESLint, montée de version) : seules les sections 1, 2 et 5 sont obligatoires. -->
+
+## 1. Quoi
+<!-- Le changement technique, en une ou deux phrases. -->
+
+Mettre à jour le paragraphe « Version de Claude Code » de la section « Le titre de session » de `site/reference/limites.md` : l'enchaînement complet en session cloud, avec le plugin publié (0.38.0), est éprouvé avec Claude Code 2.1.355. La phrase « Restent à éprouver avec le plugin publié… » est retirée, sauf pour ce qui n'a pas été observé.
+
+## 2. Pourquoi
+<!-- Le déclencheur : risque, dépréciation, échéance, douleur récurrente, faille. Ce qui arrive si on ne fait rien. -->
+
+Les suites FEAT-122/F1 et FIX-121/F1 demandaient d'éprouver le titre de session avec le plugin publié, après la fusion, puis de mettre à jour la page des limites. L'essai est fait (Opack, session cloud, Claude Code 2.1.355) : `/rename auto` tapé tel quel rend le titre à atelier au prompt suivant, et le titre suit les changements d'étape sans `/rename`. Sans ce chantier, le site annonce comme à faire une vérification faite, et les deux suites restent ouvertes.
+
+## 3. Périmètre
+<!-- Fichiers, services, environnements concernés. Hors périmètre. Optionnel pour une petite tâche. -->
+
+- `site/reference/limites.md`, paragraphe « Version de Claude Code » de « Le titre de session ».
+- Hors périmètre : le code et les tests (rien ne change), FIX-121/F2 (retrait du contournement cloud, attend la correction de anthropics/claude-code#104473), le numéro de lot (`{lot}`), toujours pas observé.
+
+## 4. Impacts indirects
+<!-- Comportement visible malgré tout ? Données, déploiement, coûts, autres développeurs. Optionnel pour une petite tâche.
+Question si manquant : qu'est-ce qui pourrait changer pour l'utilisateur malgré tout ? -->
+
+Aucun : texte du site seulement.
+
+## 5. Vérification
+<!-- Comment prouve-t-on que ça marche : CI verte, test de règles, déploiement sur un environnement, mesure avant / après.
+Format : - AC-1 : Étant donné …, quand …, alors … -->
+
+- AC-1 : Étant donné la page des limites, quand on lit le paragraphe « Version de Claude Code » du titre de session, alors il dit, en vouvoyant le lecteur, qu'avec le plugin publié et Claude Code 2.1.355, en session cloud, `/rename auto` rend le titre à atelier au prompt suivant et que le titre suit les changements d'étape sans `/rename` ; il ne présente plus ces deux points comme restant à éprouver. Vérifié par relecture à la revue.
+- AC-2 : Étant donné l'essai du 2026-12-22, alors il est noté dans `decisions.md` avec la version de Claude Code, la version du plugin et ce qui a été observé. Vérifié par relecture à la revue.
+
+## 6. Retour arrière
+<!-- Comment annuler si ça casse en production. Optionnel pour une petite tâche. -->
+
+Revert du commit du site.
+
+## Amendements
+<!-- Après signature : une entrée datée par modification de la spec. -->
