@@ -82,3 +82,28 @@ Informations : remarques du relecteur sans rien à trancher, sans identifiant ; 
   - Un titre dont le « ? » est dans du HTML en ligne n'est pas détecté ; couvert par la revue page par page.
   - Les tests modifiés par c95e2ee appartiennent à cette tranche (aucun gel).
 - Bilan de la revue : aucun bloquant ni décision ; RD9 corrigé.
+
+## Revue 1 : tranche 3 : 2026-12-22
+- Commit revu : 033c26e
+- Base : a3ab1c5 (slice_base)
+
+### Bloquant
+| Point | Fichier | Traitement |
+|---|---|---|
+| Aucun | | |
+
+### À discuter
+| Point | Fichier | Traitement |
+|---|---|---|
+| RD10. Libellé « Destinataires » suivi d'une phrase qui ne s'accorde plus | `site/guide/commande-reduite.md:36` | corrigé (c7e3f10) |
+| RD11. Ligne de portée projet absente de l'entrée d'étalonnage | `decisions.md:79` | corrigé (43432ea) |
+| RD12. Gras de première apparition : termes clés et caractère obligatoire non fixés | `adr/0049-style-d-ecriture-du-site.md:34` | corrigé (43432ea) : admis, jamais exigé, termes du glossaire ; option (a) choisie par l'utilisateur |
+| RD13. Règles de l'ADR 0049 plus larges que le §1 de la spec (première apparition, libellés) | `spec.md` §1, AC-1 | reporté (tranche 9) : un seul amendement, avec l'écart sur les commentaires HTML (revue 2 de la tranche 2) ; option (b) choisie par l'utilisateur |
+| RD14. « Challenge, valide » ambigu à la troisième personne | `site/guide/vue-ensemble.md:76` | corrigé (c7e3f10) : information du reviewer, traitée avec l'accord de l'utilisateur |
+
+- Informations :
+  - « Méthode d'abord, outil ensuite » (`pourquoi.md`) garde une tournure de slogan ; conforme.
+  - « Public visé » (`pourquoi.md`) : deux puces sur trois ont un libellé en gras ; conforme.
+  - Si le H1 « Ce qui reste humain » (`agent/responsabilites.md`) change en tranche 7, son entrée dans `config.mjs` doit suivre : non noté au plan, non contrôlé par un test.
+  - Le lien de `reference/limites.md:66` vers « Le risque d'une commande trop étroite » reste valide.
+- Bilan de la revue : aucun bloquant ; RD10, RD11, RD12 et RD14 corrigés, RD13 reporté à la tranche 9, relance sur les corrections.
