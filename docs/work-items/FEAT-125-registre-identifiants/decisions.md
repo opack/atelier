@@ -119,3 +119,8 @@ Une entrée écrite par l'IA sans accord de l'utilisateur, à tout niveau de sup
 - Lecture d'un sujet `reserve` non écrite : rien ne l'utilise avant la tranche 3.
 - Un argument en trop (titre sans guillemets) est une erreur d'usage.
 - OD1 (overfit-checker) : test ajouté par réouverture `--ai`, implémentation inchangée.
+
+## 2026-12-22 : revue 1 de la tranche 1, décisions
+- RD2 : la convention de `CLAUDE.md` sur `FIXED_NAMES` cite désormais les noms du registre ; `atelier` et `reserve` n'étant pas balayés par `architecture-names.test.mjs`, elle dit qu'ils viennent toujours de `FIXED_NAMES`.
+- RD3 : l'assertion `/titre/i` des tests de l'AC-16 reste en l'état. L'AC-16 ne porte pas sur le message d'erreur mais sur le code 1, l'absence d'accès au remote, de commit et d'écriture, tous vérifiés ; une régression du message ne serait pas détectée (aide moins précise, sans autre effet).
+- RD4 : un titre peut contenir une tabulation (la spec n'exige qu'un titre non vide sur une seule ligne) ; en tranche 2, chaque ligne du fichier des numéros en attente se coupe à la première tabulation, avec un test sur un titre tabulé. Écarté : refuser la tabulation, qui demandait un amendement.

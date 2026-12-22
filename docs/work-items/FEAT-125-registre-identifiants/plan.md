@@ -20,7 +20,7 @@ Un domaine pur `lib/registry.mjs` (format strict, sujets `reserve`, classement `
 
 ## Tranches
 1. Réserver en ligne, module pur compris (format, sujets, titre, classement `--porcelain`, budget, push, tentatives, point d'injection, dépôt du registre en compagnon) — AC couverts : AC-2, AC-3, AC-9, AC-15, AC-16, AC-17 — TDD : oui
-2. Numéros en attente (fichier `<ID>\t<titre>` atomique et strict, numéro de repli, dernière récupération après refus, `next-id`, extraction `adr-inventory`) — AC couverts : AC-4, AC-5, AC-10, AC-15, AC-26 — TDD : oui
+2. Numéros en attente (fichier `<ID>\t<titre>` atomique et strict, numéro de repli, dernière récupération après refus, `next-id`, extraction `adr-inventory` ; ligne coupée à la première tabulation, le titre pouvant en contenir (RD4, revue 1 de la tranche 1) ; numéro de repli de chaque variante de branche invalide de l'AC-15 vérifié) — AC couverts : AC-4, AC-5, AC-10, AC-15, AC-26 — TDD : oui
 3. Rattrapage, `--sync`, `--drop`, code 5, `--json` — AC couverts : AC-18, AC-19, AC-20, AC-21, AC-22, AC-24, AC-26 — TDD : oui
 4. Amorçage et `--check` — AC couverts : AC-1, AC-7, AC-23 — TDD : oui
 5. `adr new` par le registre, compagnon, retrait de `conventions reserves-id` — AC couverts : AC-6, AC-8, AC-11, AC-16, AC-25 — TDD : oui
