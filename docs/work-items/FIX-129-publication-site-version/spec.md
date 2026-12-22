@@ -2,14 +2,14 @@
 id: FIX-129
 type: FIX
 title: Publication du site bloquée par le contrôle de version
-status: draft
+status: signed
 tdd: no
 supervision: light
 branch: claude/laughing-fermat-tlys08
 created_at: 2026-12-22
 source: https://github.com/opack/atelier/actions/runs/51183502949
-signed_by:
-signed_at:
+signed_by: Opack
+signed_at: 2026-12-22
 rel_origin: TEC-71
 spec_reviewed_at: 2026-12-22
 ---
@@ -46,15 +46,17 @@ Correction de la cause : le contrôle porte sur le texte affiché, et il est ex�
   - les deux étapes de contrôle disparaissent, `npm run build` les porte ;
   - la construction tourne aussi sur les PR vers `main` et `epic/**` qui touchent les mêmes chemins, plus `scripts/check-site.mjs` ;
   - le déploiement reste réservé à `main` ;
-  - le groupe de concurrence `pages` passe sur le seul job de déploiement, pour qu'une PR ne retarde ni n'annule une publication.
+  - le groupe de concurrence devient propre à chaque ref (`pages-${{ github.ref }}`) et reste au niveau du workflow : une PR ne retarde ni n'annule une publication, et les publications de `main` gardent leur ordre (SD1).
+- `plugins/atelier/test/check-site.test.mjs` (nouveau) : tests du script ; `npm test` ne lance que ce dossier (SD4).
+- `CLAUDE.md`, section « Commandes » : une ligne sur ce contrôle et sur la construction du site en PR (SD4).
 
 Écarté : remettre le gras autour de la version, parce que cela contredit l'ADR 0049 et laisse le contrôle aussi fragile.
 
 ## 5. Critère de non-régression
 <!-- Format : - [ ] AC-1 : Étant donné …, quand …, alors … (le test échoue avant la correction). -->
 - [ ] AC-1 : Étant donné une page d'installation qui affiche la version sans gras, quand le contrôle est lancé, alors il passe ; il passe aussi avec la version en gras. (Test automatique.)
-- [ ] AC-2 : Étant donné une page d'installation où la version ne figure que dans la navigation et dans les données JSON, ou un accueil dont la navigation n'affiche pas `vX.Y.Z`, quand le contrôle est lancé, alors il échoue en nommant la page et la version attendue. (Test automatique.)
-- [ ] AC-3 : Étant donné une page Templates qui contient encore `@include`, quand le contrôle est lancé, alors il échoue en nommant la page. (Test automatique.)
+- [ ] AC-2 : Étant donné une page d'installation où la version ne figure que dans la navigation et dans les données JSON, ou un accueil dont le texte affiché ne contient pas `vX.Y.Z`, quand le contrôle est lancé, alors il échoue en nommant la page et la version attendue. (Test automatique.)
+- [ ] AC-3 : Étant donné une page Templates qui contient encore `@include`, quand le contrôle est lancé, alors il échoue en nommant la page ; une page contrôlée absente le fait échouer aussi, en la nommant (SD2). (Test automatique.)
 - [ ] AC-4 : Étant donné le site, quand `npm run build` est lancé dans `site/`, alors le contrôle s'exécute après la construction, et son échec fait échouer la commande. (Vérifié à la revue.)
 - [ ] AC-5 : Étant donné une PR vers `main` qui touche le site, quand la CI tourne, alors le job de construction du workflow « Site » s'exécute et réussit, et le déploiement est sauté. (Vérifié sur la PR de ce chantier.)
 
