@@ -105,3 +105,15 @@ Une décision qui dépasse le chantier (choix de lib, convention, architecture) 
   - « l'humain dans la boucle » (`supervision.md`) devient « l'utilisateur dans la boucle » : la phrase ne l'oppose pas à l'agent.
 - Écarté : garder les principes en phrases affirmatives, parce que la règle des titres (spec §1, ADR 0049) n'admet que l'infinitif et le groupe nominal.
 - Conséquence : ancres changées dans `supervision.md`, liens corrigés dans `cycle/revue.md`, `cycle/tests.md`, `projet/installation.md` et `reference/commandes.md`.
+
+## 2026-12-22 : choix de style des pages Cycle 1 à 5 (tranche 5)
+- Contexte : réécriture de `intention`, `signature`, `conception`, `tests` et `implementation` ; choix que l'ADR 0049 ne règle pas mot à mot.
+- Décision :
+  - « **Objectif** : » en tête de page perd son gras : ce n'est aucun des quatre emplacements admis, comme « Migration » en tranche 4 ;
+  - « Avec atelier » et « Sans le plugin » restent : ce sont des repères répétés d'une page à l'autre ;
+  - les titres adverbiaux ou en question deviennent nominaux ou à l'infinitif (« Pourquoi signer ? » devient « Intérêt de la signature », « Et si un test manque ou s'avère faux ? » devient « Rouvrir les tests ») ;
+  - « Votre rôle : challenger » devient « Mettre la proposition à l'épreuve », et le texte dit que cela revient à l'utilisateur ;
+  - les questions utiles de `conception.md` sont citées entre guillemets, comme questions de l'utilisateur ; celles du non-fonctionnel (`intention.md`) deviennent des groupes nominaux ;
+  - le prompt donné en exemple à la fin d'`intention.md` garde son impératif : c'est un texte à envoyer à Claude, pas une adresse au lecteur.
+- Écarté : garder « Objectif » en gras comme libellé, parce qu'il introduit un paragraphe et non un élément de liste, une étape ou une ligne de tableau.
+- Conséquence : `revue`, `cloture` et `amendement` suivent la même règle pour « Objectif » en tranche 6 ; ancres `ranger-les-tests` et `ranger-le-code`, liens corrigés dans `cycle/revue.md`.
