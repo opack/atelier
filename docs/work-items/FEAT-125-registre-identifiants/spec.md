@@ -14,6 +14,8 @@ spec_reviewed_at: 2026-12-22
 adrs_reviewed: 0055
 slice_tdd: yes
 tests_reviewed_at: 2026-12-22
+tests_commit: 603a01e
+slice: 1
 ---
 
 # FEAT-125 Réserver identifiants et numéros d'ADR par une branche registre

@@ -103,3 +103,7 @@ Une entrée écrite par l'IA sans accord de l'utilisateur, à tout niveau de sup
 - Le test figé `FIXED_NAMES porte exactement la liste fermée des noms fixes [TEC-39 AC-4]` exigeait la liste fermée d'avant ; la spec ajoute les noms du registre à `FIXED_NAMES`.
 - Retenu par l'utilisateur (option A) : le test attend la liste fermée plus les noms du registre ; le balayage des chaînes de `lib/` couvre en plus `last-work-item-id`, `last-adr-id` et `atelier-pending-ids` (nom choisi pour le fichier des numéros en attente) ; `atelier` et `reserve`, trop courants dans les messages, restent hors balayage.
 - Écartés : une constante séparée (amendement de la spec, écart à la règle de `CLAUDE.md`) ; ne rien faire (tranche bloquée au build).
+
+## 2026-12-22 : relecture des tests de la tranche 1
+- Choix de l'utilisateur, option A sur les trois décisions de test-reviewer : AC-3 prouve la nouvelle tentative (deux appels du point d'injection, deux `git push` tracés, chacun avec `--no-verify` et sans force) ; AC-15 exige une vraie désignation de la branche et un message différent par fichier fautif ; AC-16 couvre le titre absent et le titre fait seulement d'espaces.
+- Lecture de « titre non vide » retenue : un titre fait seulement d'espaces est vide (erreur d'usage), pour ne jamais graver un sujet `reserve <ID> ·` sans titre au registre. Écartés : options B (preuves partielles) et C (rien).
