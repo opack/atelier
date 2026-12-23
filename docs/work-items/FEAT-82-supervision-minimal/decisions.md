@@ -159,3 +159,12 @@ Une entrée écrite par l'IA sans accord de l'utilisateur, à tout niveau de sup
 - La ligne groupée suit le `tdd` actuel de l'en-tête ; écarté : relire celui du commit de signature, parce que seul un changement fait ensuite par l'utilisateur les distingue.
 - Un SPIKE sans TDD qui modifie du code figure sur la ligne groupée ; écarté : l'exclure, parce que la spec ne prévoit pas d'exception.
 - OD6 : exception acceptée (l'utilisateur : un dossier de chantier renommé perd ses tranches passées, cas vu une fois, sur TEC-39, lors d'une migration unique ; limite à documenter sur le site en tranche 10). Écarté : suivre les renommages dans l'historique, parce que ce serait du code pour un cas improbable.
+
+## 2026-12-23 : assertions perdues, trois choix des tests de la tranche 4
+- Contexte : l'AC-6 ne dit pas si un test antérieur au chantier est figé quand aucune tranche en TDD ne précède (D1 : 4 des 9 chantiers `tdd: no` relevés ont perdu des lignes de test), quel commit citer pour « revue du chantier » (D2), ni si une réouverture faite pendant cette revue sort deux fois (D3, après une dernière tranche sans TDD).
+- Retenu :
+  - D1 : dans une tranche sans TDD, tout test présent au début de la tranche compte, même sans gel antérieur et dans un chantier `tdd: no` ; l'entrée se nomme `tranche N`. Son commit est celui de la ligne du plan, ou celui de la signature dans un chantier `tdd: no`.
+  - D2 : l'entrée « revue du chantier » ne cite aucun commit, sans le défaut « pas encore commitée ».
+  - D3 : une ligne perdue par une réouverture faite pendant la revue du chantier sort une seule fois, sous la réouverture, qui porte la raison et le commit.
+- Écarté : ne compter les tests qu'après un premier gel, parce qu'un retrait massif n'aurait pour trace que « TDD écarté à la signature » ; le dernier commit qui a touché le fichier, ambigu avec plusieurs fichiers ; deux entrées, dont une sans raison ni commit.
+- Conséquence : un chantier sans TDD dont le but est de retirer des tests a une entrée de plus au dossier.
