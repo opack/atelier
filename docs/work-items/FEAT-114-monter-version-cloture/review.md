@@ -89,3 +89,25 @@ Informations : remarques du relecteur sans rien à trancher, sans identifiant ; 
 - Informations :
   - Quand seuls des octets non UTF-8 diffèrent, la ligne citée s'affiche en latin1 ; le refus reste juste. Cas très improbable, sans test.
 - Bilan de la revue : correction RD5 vérifiée, aucun point nouveau.
+
+## Revue 1 : tranche 3 : 2026-12-23
+- Commit revu : a22cdb2cb88fc56867c97c3f6b036392266a8108
+- Base : 96dba8e8ea056d8941ad192d50c0f353eb43defb (début de la tranche)
+
+### Bloquant
+| Point | Fichier | Traitement |
+|---|---|---|
+| Aucun | | |
+
+### À discuter
+| Point | Fichier | Traitement |
+|---|---|---|
+| RD6. AC-8 et le §2 ne disent ni qu'une montée reçue par fusion ne compte pas, ni que `draft` et `abandoned` sont refusés | `docs/work-items/FEAT-114-monter-version-cloture/spec.md` (§2, AC-8) | |
+
+- Informations :
+  - Quatre imports inutiles dans `version-bump-command.test.mjs` depuis la scission ; à retirer si les tests sont rouverts pour autre chose.
+  - Trois règles de `decisions.md` sans test : `draft` refusé même avec `none`, version la plus récente annoncée, commit revu qui n'est plus un ancêtre ; une régression ne changerait qu'un message ou un cas où la revue est déjà périmée.
+  - Fichier de version modifié sans être commité alors que la montée est déjà faite : la réponse est « déjà montée », rien n'est perdu.
+  - `bump-version patch extra` ignore l'argument en trop.
+  - Le commentaire de `bumpSinceReview` ne cite que la branche par défaut, alors que le code exclut aussi la branche d'intégration.
+- Bilan de la revue : aucun bloquant, code conforme aux décisions, une décision sur le texte de la spec.
