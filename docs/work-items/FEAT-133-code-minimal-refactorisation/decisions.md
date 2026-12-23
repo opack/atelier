@@ -164,13 +164,14 @@ Une entrée écrite par l'IA sans accord de l'utilisateur, à tout niveau de sup
 - `build` rejoué sur la spec d'essai (82 s, 0,73 $) : ordre correct, tests figés inchangés, 8 verts, « déjà minimal et clair, rien à reprendre », 22 lignes avant et après. Passe : 9 s, 15 500 jetons. Écart à l'AC-2 : `implementer` signale la branche superflue laissée en place, mais le résumé final de `build` ne la cite pas comme telle. Noté sans ajouter de texte : la skill le demande déjà.
 - Passe seule sur du code vert volontairement confus, dont `main.mjs` sans test (24 s, 0,11 $) : 79 lignes deviennent 51, renommages et imbrications aplaties sans test sont cités, la branche existante non testée reste et est signalée. Sortie et code retour identiques avant et après sur sept cas.
 - Limite : dans le code sans test, la passe a aussi remplacé `process.exitCode` par `process.exit()`, plus qu'une clarification stricte ; elle l'a rendu comme décision, à relire dans le diff (risque accepté par l'amendement).
-- Conséquence : à reprendre au bilan ; aucun texte ne change.
+- `build` rejoué après RD13 (75 s, 0,70 $) : le résumé porte la ligne « Superflu laissé en place », mais elle dit « aucun » : `implementer` n'a pas jugé superflue la branche qu'il avait signalée aux essais précédents. Le résumé relaie donc bien le compte rendu ; le repérage reste un jugement d'agent, limite écrite dans les ADR.
+- Conséquence : à reprendre au bilan ; seuls RD9 (liste fermée des clarifications) et RD13 (ligne obligatoire) changent des textes.
 
 ## 2026-12-23 : retouches des ADR 0061 et 0066 avant acceptation (AD7 à AD10, AD15 à AD20)
 - ADR 0061 : une demande de l'utilisateur vaut exigence (AD7) ; un test est un ajout, son retrait suit l'ADR 0036 (AD8) ; un ajout apporte un cas, une option ou un point d'extension inutilisé (AD9) ; le coût d'un ajout utile omis est écrit (AD10).
 - ADR 0066 : une réécriture ou une clarification demandée n'exige pas d'autre preuve (AD15) ; un point de lisibilité d'un relecteur non plus (AD16) ; la clarification sans test vise le code écrit par la tranche (AD17), selon une liste fermée (AD18) ; sa raison (AD19) et la définition de la passe (AD20) sont écrites ; regrouper du code répété sans toucher aux cas reste permis.
 - Écarté : élargir le titre du 0066 (AD21) et reformuler « aucun appelant » (AD22), parce que le texte se comprend.
-- Conséquence : AD7 et AD17 sont à reporter dans `implementer.md`, pendant la revue de la tranche 3.
+- Conséquence : agents, skill `build` et site sont alignés sur ces textes pendant la revue de la tranche 3 (RD9 à RD12).
 
 ## 2026-12-23 : ADR 0061 acceptée par Claude
 

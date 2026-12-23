@@ -66,7 +66,7 @@ Informations : remarques du relecteur sans rien à trancher, sans identifiant ; 
 ### À discuter
 | Point | Fichier | Traitement |
 |---|---|---|
-| RD5. La référence du site décrit encore l'ancien calcul de `codeCommitted` | site/reference/commandes.md:38 | reporté (tranche 3) : la page y est déjà modifiée, accord de l'utilisateur |
+| RD5. La référence du site décrit encore l'ancien calcul de `codeCommitted` | site/reference/commandes.md:38 | corrigé (4081269), reporté de la tranche 1 |
 
 - Informations :
   - En tranche 1 ou tranche unique en TDD, une fois la trace enregistrée, le calcul dépend de la base de fusion : si la branche par défaut est inconnue ou contient déjà les commits du chantier, `status` propose `build`. Situations déjà documentées dans les limites du site ; `/atelier:review` à la main suffit.
@@ -117,3 +117,29 @@ Informations : remarques du relecteur sans rien à trancher, sans identifiant ; 
   - `decisions.md` dit encore « sans rien bloquer » pour `planner` et `spec-critic`, sans la réserve de RD6, portée par la revue 1.
   - 79 mots ajoutés par les corrections, environ 646 pour la tranche : à reprendre au bilan (AC-6 de l'EPIC).
 - Bilan de la revue : RD6, RD7 et RD8 réglés, aucun point nouveau.
+
+## Revue 1 : tranche 3 : 2026-12-23
+- Commit revu : 973fb6313cc02682ad6828b0b5e84ddf75c9c3ef
+- Base : 9337599e56b91044e21381adb87f0db0c151bd54 (début de la tranche)
+
+### Bloquant
+| Point | Fichier | Traitement |
+|---|---|---|
+| Aucun | | |
+
+### À discuter
+| Point | Fichier | Traitement |
+|---|---|---|
+| RD9. `implementer` n'a pas reçu toutes les retouches des ADR 0061 et 0066 | plugins/atelier/agents/implementer.md:24, :30 | corrigé (77c46e8) |
+| RD10. `planner` propose des suppressions sans dire leur preuve | plugins/atelier/agents/planner.md:16 | corrigé (77c46e8) |
+| RD11. `reviewer` ne distingue pas un point de lisibilité d'une remarque de minimalisme | plugins/atelier/agents/reviewer.md:76, site/cycle/revue.md | corrigé (77c46e8) |
+| RD12. Page Implémentation : virgule manquante et exception trop large | site/cycle/implementation.md:20, :56 | corrigé (77c46e8) |
+| RD13. Le résumé de `build` ne cite pas toujours le superflu laissé en place (AC-2) | plugins/atelier/skills/build/SKILL.md:91 | corrigé (77c46e8) : ligne obligatoire, essai rejoué |
+| RD14. Le sujet de ed0a4d4 porte l'identifiant de l'EPIC | commit ed0a4d4 | exception acceptée : par l'utilisateur, le sujet désigne bien le document amendé et le commit est poussé |
+
+- Informations :
+  - « ADR acceptée par Claude » dans `decisions.md` vient de l'identité git de la session ; l'accord est celui de l'utilisateur.
+  - Une réduction réelle suivie d'un second commit et un rouge pendant la passe n'ont pas été observés de bout en bout dans `build` : à dire au bilan.
+  - L'AC-2 d'EPIC-131 dit encore « pour le réduire » ; son §4 amendé donne les deux buts.
+  - Les limites d'une session coupée après le premier commit ne figurent pas dans `site/reference/limites.md`.
+- Bilan de la revue : cinq corrections et une exception, avec l'accord de l'utilisateur ; RD5 réglé.
