@@ -221,6 +221,19 @@ describe('atelier set-user', () => {
     }
   })
 
+  it("refuse un nom qui commence par un tiret, rappelle l'usage et garde le nom déjà réglé [FIX-104 AC-6]", () => {
+    const directory = makeRepository()
+    const env = setUserEnv()
+    setUserOk(directory, env, 'Ana')
+    const before = readFileSync(settingsPath(env), 'utf8')
+    for (const option of ['--help', '-h', '-Bob']) {
+      const { status, output } = runCli(directory, ['set-user', option], env)
+      assert.notEqual(status, 0, `${option} : refus attendu\n${output}`)
+      assert.match(output, /atelier set-user <nom>/, option)
+      assert.equal(readFileSync(settingsPath(env), 'utf8'), before, `${option} : fichier inchangé`)
+    }
+  })
+
   it("refuse un fichier de réglages au JSON invalide, qu'elle nomme sans l'écraser ni en afficher le contenu [FIX-104 AC-6]", () => {
     // On this text, the message of JSON.parse quotes the secret.
     const settings = '{ "env": { "TOKEN": abc-secret } }'
