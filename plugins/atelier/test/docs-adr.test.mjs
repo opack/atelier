@@ -20,7 +20,7 @@ describe('/atelier:adr command', () => {
 })
 
 // Step 4 of section `## 5.` of /atelier:plan: the recipe for creating an ADR, to which the messages of
-// the CLI point (FIX-118, ADR 0047). From its line `4. ` up to the next top-level item or section.
+// the CLI point (FIX-118, ADR 0055). From its line `4. ` up to the next top-level item or section.
 function planStepFour() {
   const text = readFileSync(fileURLToPath(new URL('../skills/plan/SKILL.md', import.meta.url)), 'utf8')
   const section = text.split(/^## /m).find((part) => part.startsWith('5.'))
@@ -33,20 +33,13 @@ function planStepFour() {
 }
 
 describe('/atelier:plan : recette de création d’un ADR', () => {
-  it("l'étape 4 du §5 porte la recette de création d'un ADR : remote récupéré, atelier adr new, commit de l'ADR seul et push [FIX-118 AC-5]", () => {
+  it("l'étape 4 du §5 porte la recette de création d'un ADR : atelier adr new, qui réserve le numéro au registre, sans commit seul ni push de l'ADR vide [FIX-118 AC-5]", () => {
     const step = planStepFour()
     assert.match(step, /recette de création d'un ADR/, step)
-    assert.match(step, /git fetch/, step)
-    assert.match(step, /atelier adr new/, step)
-    assert.match(step, /Réserver le numéro/, step)
-    assert.match(step, /commit-docs <ID> 'propose ADR NNNN'/, step)
-    assert.match(step, /pousse/, step)
-    const fetch = step.indexOf('git fetch')
-    const create = step.indexOf('atelier adr new')
-    const reserve = step.indexOf('Réserver le numéro')
-    assert.ok(fetch < create && create < reserve, 'ordre : fetch, atelier adr new, réservation')
-    const reservation = step.slice(reserve)
-    assert.match(reservation, /\bseul\b/, reservation)
-    assert.match(reservation, /pousse/, reservation)
+    assert.match(step, /atelier adr new[^\n]*réserve le numéro au registre/, step)
+    assert.match(step, /Code 3/, step)
+    assert.match(step, /Code 5/, step)
+    assert.doesNotMatch(step, /propose ADR NNNN/, step)
+    assert.doesNotMatch(step, /Réserver le numéro/, step)
   })
 })

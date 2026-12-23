@@ -106,9 +106,9 @@ Ne deviennent jamais des ADR : un choix d’implémentation interne, le traiteme
 
 ### Le moment
 
-L’ADR s’écrit quand la décision se prend, en général pendant `/atelier:plan`, jamais à la clôture pour cocher une case. L’entrée de `decisions.md` qui prend la décision porte la ligne `- Portée : projet, ADR NNNN`. Le planner signale les décisions candidates ; sur accord de l’utilisateur, `/atelier:plan` crée l’ADR avec `atelier adr new <slug> '<titre>'`.
+L’ADR s’écrit quand la décision se prend, en général pendant `/atelier:plan`, jamais à la clôture pour cocher une case. L’entrée de `decisions.md` qui prend la décision porte la ligne `- Portée : projet, ADR NNNN`. Le planner signale les décisions candidates ; sur accord de l’utilisateur, `/atelier:plan` crée l’ADR avec `atelier adr new <slug> '<titre>'`, qui en réserve le numéro.
 
-Le numéro est le plus grand trouvé dans le dossier des ADR et dans les dossiers `adr/` des chantiers, dans l’arbre courant et dans les branches connues, plus un. Un numéro n’est jamais réutilisé et aucun trou n’est comblé. Les skills récupèrent le remote avant de prendre un numéro, puis commitent et poussent l’ADR seul dès sa création, avant de le rédiger : ce push réserve le numéro pour les autres chantiers. Un ADR réservé dont on ne veut plus se rejette, il ne se supprime pas. L’ADR se cite par son numéro (« ADR 0014 »), jamais par son chemin.
+Le numéro est réservé par `atelier adr new` dans les [compteurs de la branche `atelier`](../fondations/chantier#la-branche-atelier-et-ses-compteurs), avant la création du fichier : il n’y a ni commit ni push de l’ADR vide à faire, son contenu part avec le commit de l’étape. Hors ligne, l’ADR est créé sous un numéro en attente (code 3) ; une collision au rattrapage est signalée (code 5). Un numéro n’est jamais réutilisé et aucun trou n’est comblé. Un ADR réservé dont on ne veut plus se rejette, il ne se supprime pas. L’ADR se cite par son numéro (« ADR 0014 »), jamais par son chemin.
 
 ### Les états
 

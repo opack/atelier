@@ -5,7 +5,7 @@
 
 import { escapeRegExp, FIXED_NAMES } from './common.mjs'
 import { hasIntegrationBranch, isEpicHeader } from './integration.mjs'
-import { isPostponedToSlice, isTreatment, parseReviewPoints } from './review-points.mjs'
+import { isTreatment, parseReviewPoints, postponedPoints } from './review-points.mjs'
 import { currentReviewScope, reviewTitleScope } from './review-sections.mjs'
 import { sliceState } from './slices.mjs'
 import { VOCABULARY } from './vocabulary.mjs'
@@ -41,8 +41,6 @@ const RELEASING = new RegExp(`^(?:${[REVIEW.treatments.fixed, REVIEW.treatments.
 
 const isReleasing = (treatment) => RELEASING.test(String(treatment ?? '').normalize('NFC').trim())
 
-const POSTPONED_NUMBER = new RegExp(`\\b${escapeRegExp(SLICE_WORD)}\\s+(\\d+)`, 'iu')
-
 const sameScope = (left, right) => left.kind === right.kind && left.number === right.number
 
 // The title model of a review section of the scope under review.
@@ -62,7 +60,7 @@ function scopeLabel(scope) {
   return writtenScope(scope)
 }
 
-// The newest slice a postponement can already target: the current one, the last of the plan for
+// The newest slice a review section can belong to: the current one, the last of the plan for
 // the review of the whole work item, 1 for a work item with a single slice or an EPIC.
 function currentSliceNumber(scope, data) {
   if (scope.kind === 'slice') return scope.number
@@ -97,11 +95,10 @@ function minimalReason(treatment) {
   return treatment ? `traitement « ${treatment} » non reconnu` : 'sans traitement'
 }
 
-// Why a postponement to a slice already reached, never taken up, waits; null otherwise.
-function overdueReason(treatment, sliceNumber) {
-  if (!isPostponedToSlice(treatment)) return null
-  const target = Number(POSTPONED_NUMBER.exec(treatment)?.[1])
-  return target <= sliceNumber ? `reporté vers ${SLICE_WORD} ${target}, non repris` : null
+// Why a postponement to a slice already reached, never taken up, waits; null otherwise. `postponed`
+// maps the id of each point to take up again to the slice it targets (see postponedPoints).
+function overdueReason(id, postponed) {
+  return postponed.has(id) ? `reporté vers ${SLICE_WORD} ${postponed.get(id)}, non repris` : null
 }
 
 // Waiting points, in file order: { id, section, reason }, what keeps the AI from validating: they wait
@@ -111,6 +108,7 @@ function overdueReason(treatment, sliceNumber) {
 // a point row outside a table or a row that is not a point.
 function waitingPoints(parsed, scope, sliceNumber, supervision) {
   const entries = []
+  const postponed = new Map(postponedPoints(parsed, writtenScope(scope)).map((point) => [point.id, point.slice]))
   const lastOccurrence = new Map()
   const firstCurrent = parsed.sections.findIndex((section) => {
     const sectionOf = sectionScope(section.title)
@@ -147,9 +145,9 @@ function waitingPoints(parsed, scope, sliceNumber, supervision) {
     const treatment = row.treatment.trim()
     let reason
     if (!inScope) {
-      reason = overdueReason(treatment, sliceNumber)
+      reason = overdueReason(id, postponed)
     } else if (supervision === 'minimal') {
-      reason = minimalReason(treatment) ?? overdueReason(treatment, sliceNumber)
+      reason = minimalReason(treatment) ?? overdueReason(id, postponed)
     } else {
       reason = strictReason(id, treatment)
     }

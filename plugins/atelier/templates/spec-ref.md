@@ -27,6 +27,7 @@ Question si manquant : quel bénéfice concret, et pour quand ? -->
 
 ## 4. Preuve de non-régression
 <!-- Tests existants qui couvrent la zone ; tests de caractérisation à ajouter AVANT de toucher au code ; vérifications manuelles restantes.
+Un test de caractérisation d'un comportement gardé est durable et reste ; un test qui fige les valeurs exactes d'avant le REF est une preuve ponctuelle, retirée avant la revue de la dernière tranche qui livre du code : la nommer au plan, ou ici sans plan.
 Question si manquant : les tests actuels détecteraient-ils une régression ici ? -->
 
 ## 5. Stratégie

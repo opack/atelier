@@ -59,7 +59,7 @@ Conventions de branche et de commit (clés facultatives) : `branchFormat` (varia
 
 ## 4. Fin
 
-- Si le projet a déjà des identifiants de chantier dans son historique (ex. `[FEA-26]`, `[BUG-421]`), lance `atelier next-id FEAT` et indique le prochain numéro : le compteur continue l'historique.
+- Si le projet a déjà des identifiants de chantier dans son historique (ex. `[FEA-26]`, `[BUG-421]`), lance `atelier next-id FEAT` et indique le prochain numéro : le compteur continue l'historique. La première réservation (`atelier reserve`, ou `atelier adr new`) crée sur le remote la branche `atelier` des compteurs, à partir de cet historique ; dis de la protéger chez l'hébergeur contre le force push et la suppression seulement, et de l'exclure de la CI.
 - Index Notion : pas encore pris en charge par atelier. Dis-le si l'utilisateur le demande.
 - Signale que la déclaration de `.claude/settings.json` ne vaut pas pour les sessions Claude Code cloud : elles n'installent pas les plugins déclarés par le dépôt. Indique à l'utilisateur d'ajouter au script d'installation de son environnement cloud (ne le modifie pas toi-même) :
 

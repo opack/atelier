@@ -3,6 +3,7 @@
 - Date : 2026-12-13
 - Chantiers d'origine : EPIC-50, FEAT-53, FIX-113
 - Remplace : 0023
+- Remplacée par : 0055
 
 ## Contexte
 Le numéro d'un ADR se calcule sur le dossier des ADR et sur les dossiers `adr/` des chantiers, dans l'arbre courant et dans toutes les branches connues (ADR 0023). Un ADR ne se modifie plus une fois en vigueur, remplacé ou rejeté (ADR 0014) : un numéro en double ne se corrige pas après coup, et seul le numéro d'un ADR reste stable quand son chemin change avec son état.

@@ -58,3 +58,8 @@ Une décision qui dépasse le chantier (choix de lib, convention, architecture) 
 - Contexte : mesure sous WSL (Ubuntu 26.04, Node 22.23.5, 12 cœurs) : `npm test` de 44 à 54 s ; 214 s en série, fichier par fichier.
 - Constats : la suite lance 1188 fois `bin/atelier` (217 `status`, 116 `adr`, 89 `list`) ; un lancement coûte de 55 à 70 ms de plus qu'un appel de `main` dans le processus, soit environ 75 s de CPU sur 214 ; `status --band` lance 21 `git`, dont 7 relisent dans la même commande une valeur déjà lue (`origin/HEAD` 4 fois, `rev-parse --abbrev-ref HEAD` 2 fois) ; l'index des relations relit toutes les branches quand le chantier a des liens.
 - Conséquence : entrée pour la conception à relancer du lot 7 ; un cache limité à une commande, vidé après chaque écriture git de la commande, supprime les doublons sans risque de lecture périmée.
+
+## 2026-12-23 : lot 8 sans cache des lectures git, REF-120 abandonné et remplacé par TEC-136
+- Contexte : mesure sur `b864350` (Linux, 2 841 tests) : 51 095 `git` sur la suite, dont 27 308 lancés par la CLI. Le cache prévu au lot 8 en éviterait 2 820 (5,5 %), et un seul au plus par hook courant. Détail dans `REF-120/decisions.md`.
+- Écarté : le cache, parce que ses règles de vidage et le risque de valeur périmée coûtent plus que ce gain ; transmettre les valeurs déjà lues dans la CLI, parce que le gain (1 613 `git`) ne justifie pas de toucher à du code sensible.
+- Conséquence : TEC-136 prend le lot 8 et ne garde que la suite `TEC-75/F1` (5 006 `git` des utilitaires de test). L'objectif du lot 8 écrit au plan ne se réécrit pas (ADR 0030) : cette entrée porte l'écart. Le §4 et l'AC-9 de la spec sont à amender.

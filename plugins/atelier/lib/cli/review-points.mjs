@@ -3,8 +3,9 @@
 import { existsSync, readFileSync } from 'node:fs'
 import { join } from 'node:path'
 import { FIXED_NAMES } from '../common.mjs'
-import { nextReviewIds } from '../review-points.mjs'
+import { nextReviewIds, parseReviewIdsArguments, parseReviewPoints, postponedPoints } from '../review-points.mjs'
 import { reviewValidation } from '../review-points-validation.mjs'
+import { currentReviewScope } from '../review-sections.mjs'
 import { resolveSupervision } from '../spec.mjs'
 import { reviewSummary } from './review.mjs'
 import { configFileLabel } from './spec.mjs'
@@ -13,7 +14,12 @@ import { requireActiveWorkItem } from './identifiers.mjs'
 
 // ---------- Review point identifiers ----------
 
-export function commandReviewIds(options) {
+export function commandReviewIds(argumentList) {
+  const { json, after, error } = parseReviewIdsArguments(argumentList)
+  if (error) {
+    console.error(error)
+    process.exit(1)
+  }
   const projectRoot = findProjectRoot()
   const config = requireConfig(projectRoot)
   const workItem = requireActiveWorkItem(projectRoot, config)
@@ -21,16 +27,19 @@ export function commandReviewIds(options) {
     const filePath = join(workItem.directory, name)
     return existsSync(filePath) ? readFileSync(filePath, 'utf8') : null
   }
-  const ids = nextReviewIds({ reviewText: workItem.reviewText, spec: readText(FIXED_NAMES.spec), decisions: readText(FIXED_NAMES.decisions) })
-  if (options.includes('--json')) {
+  const ids = nextReviewIds({ reviewText: workItem.reviewText, spec: readText(FIXED_NAMES.spec), decisions: readText(FIXED_NAMES.decisions), after })
+  const postponed = postponedPoints(parseReviewPoints(workItem.reviewText ?? ''), currentReviewScope(workItem))
+  if (json) {
     const { supervision, problem } = resolveSupervision(workItem.spec.data, config, configFileLabel(projectRoot, config))
     const reviewState = workItem.spec?.data.reviewed_commit ? reviewSummary(projectRoot, config, workItem).reviewState : null
     const validation = reviewValidation({ workItem, supervision, supervisionProblem: problem, reviewState })
-    console.log(JSON.stringify({ ...ids, ...validation }, null, 2))
+    console.log(JSON.stringify({ ...ids, postponed, ...validation }, null, 2))
     return
   }
   const next = Object.entries(ids.next).map(([prefix, number]) => `${prefix}${number}`).join(', ')
   const open = ids.open.map(({ id, title, section }) => `- ${id}. ${title} (section « ${section} »)`)
   console.log(`Prochains identifiants : ${next}.`)
   console.log(open.length ? `Points de revue ouverts :\n${open.join('\n')}` : 'Aucun point de revue ouvert.')
+  const resumed = postponed.map(({ id, title, section, slice }) => `- ${id}. ${title} (section « ${section} », reporté vers la tranche ${slice})`)
+  console.log(resumed.length ? `Points reportés à reprendre :\n${resumed.join('\n')}` : 'Aucun point reporté à reprendre.')
 }

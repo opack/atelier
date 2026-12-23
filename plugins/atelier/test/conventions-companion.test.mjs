@@ -5,7 +5,7 @@ import { clientWithDecoys, companionRepository, configDirectory, inClient, write
 import { commitInCompanion, onBranch, PLACES } from './helpers-companion.mjs'
 
 // The conventions in a companion (FEAT-52): the commits of the work item checked by `check-commits`
-// in the repository of the project (slice 6), and `reserves-id` (slice 2, moved here by RD12).
+// in the repository of the project (slice 6).
 
 const KEY = 'github.com/client/app'
 
@@ -54,19 +54,6 @@ describe('check-commits in a companion', () => {
     commitFiles(project, { 'src/b.js': 'b\n' }, 'wip')
     const run = inClient(project, configDir, 'check-commits')
     assert.equal(run.status, 0, run.output)
-  })
-})
-
-describe('reserves-id in a companion', () => {
-  it('reserves-id répond oui quels que soient branchFormat et commitFormat [FEAT-52 AC-13]', () => {
-    const configDir = configDirectory()
-    const companion = companionRepository(['FEAT-1', 'FEAT-2'], { branchFormat: null, commitFormat: null })
-    const project = clientWithDecoys()
-    writeRegistry(configDir, { [KEY]: companion })
-    git(project, 'switch', '-q', '-c', 'feature/login')
-    const run = inClient(project, configDir, 'conventions', 'reserves-id', 'FEAT-3')
-    assert.equal(run.status, 0, run.output)
-    assert.match(run.stdout, /^oui/)
   })
 })
 

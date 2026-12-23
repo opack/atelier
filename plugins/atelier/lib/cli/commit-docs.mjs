@@ -11,12 +11,11 @@ import { parentsOf, parseRelations } from '../relations.mjs'
 import { pushPlan } from '../remote.mjs'
 import { remoteOfBranch, remotesOf } from './remote.mjs'
 import { canonicalPath, ignoresCase } from './companion-roots.mjs'
-import { findProjectRoot, remoteEnv, requireConfig, runGit } from './common.mjs'
+import { findProjectRoot, PUSH_LIMIT_MS, remoteEnv, requireConfig, runGit } from './common.mjs'
 import { currentBranch, findWorkItemDirectory } from './identifiers.mjs'
 import { workItemIndex } from './relations.mjs'
 
 const USAGE = 'Usage : atelier commit-docs <ID> <description> <fichier-du-chantier-ou-adr>…'
-const PUSH_LIMIT_MS = 8000
 
 function fail(message) {
   console.error(message)

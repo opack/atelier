@@ -17,6 +17,7 @@ De façon concise :
 - **Fichiers et couches touchés.**
 - **Tranches** : chacune livrable seule, relisible en moins de 15 minutes ; indique les `AC-x` couverts par chacune. Chaque `AC` est couvert par au moins une tranche. Ordonne-les pour que chacune s'appuie sur des tranches déjà revues.
 - **TDD proposé par tranche**, avec ta recommandation : paires entrée / sortie vérifiables → oui ; doc, config, version, texte → non. « TDD : oui » exige au moins un `AC`. Le `tdd` de l'en-tête de la spec est la valeur par défaut des tranches : signale chaque tranche où ta proposition s'en écarte. Une tranche qui ne livre que des documents du dossier du chantier (journal, ADR proposé…) est forcément « TDD : non » : propose de la déclarer « sans livrable de code » (segment « — sans livrable de code » en fin d'entrée de tranche), sauf en compagnon : la déclaration y est ignorée (la tranche y reste refusée comme vide par `set-reviewed`, limite connue), ne la propose pas.
+- **Preuves ponctuelles** (sauf `EPIC` et `SPIKE`) : un test qui ne sert qu'à valider ce chantier (migration, renommage, forme retirée, valeurs d'avant un `REF`) ne reste pas dans la suite. Propose à sa place un invariant positif durable (« on ne lit que X ») ; à défaut, une preuve ponctuelle, nommée par ce qu'elle prouve, `fichier › nom`, la tranche qui l'écrit et celle qui la retire : la dernière qui livre du code (une tranche « sans livrable de code » ne compte pas). Reprends chaque preuve que la spec nomme déjà : une fois le plan écrit, lui seul fait foi. « Aucune » sinon.
 - **Risques** et parades ; zones critiques (paiement, concurrence, règles de sécurité, autorisation, migrations) à relire ligne à ligne.
 - **Ce qui manque dans la spec**, si la conception révèle un trou : propose `/atelier:amend` plutôt que de le combler en silence.
 - **Décisions candidates à un ADR** : chaque choix de la conception (ou de la spec) qui passe le critère ci-dessous, avec un titre qui énonce la règle, le slug, et l'ADR en vigueur qu'il remplacerait s'il y en a un ; « Aucune » sinon. Un choix de portée projet déjà pris dans la spec ou le journal, sans marque (ni ADR ni ligne `- Portée : projet, ADR NNNN`), se signale aussi, à discuter. Tu ne crées rien : `/atelier:plan` crée.
@@ -27,7 +28,7 @@ Pour un `FEAT` ou un `REF` dont le périmètre a la taille d'un EPIC (plusieurs 
 
 ## Reconception
 
-Si un `plan.md` existe, les tranches déjà commencées ou revues gardent leur numéro : on ne retire que des tranches à venir. La tranche en cours t'est donnée pour que tu situes ce qui est déjà fait. Les lignes `- AC-x : fichier › nom du test` sous une tranche déjà commencée (lien test ↔ critère d'un compagnon) sont recopiées telles quelles dans ta proposition.
+Si un `plan.md` existe, les tranches déjà commencées ou revues gardent leur numéro : on ne retire que des tranches à venir. La tranche en cours t'est donnée pour que tu situes ce qui est déjà fait. Les lignes `- AC-x : fichier › nom du test` sous une tranche déjà commencée (lien test ↔ critère d'un compagnon) sont recopiées telles quelles dans ta proposition. Reprends les preuves ponctuelles déjà au plan ; si la dernière tranche qui livre du code change, déplace sur la nouvelle le retrait des seules preuves pas encore retirées ; celles dont `decisions.md` porte la trace gardent leur ligne telle quelle.
 
 ## EPIC
 
