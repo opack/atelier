@@ -1,6 +1,6 @@
 # Décisions : FEAT-99 Réutiliser le passage vert d'un contrôle lancé par l'agent
 
-## 2026-12-23 (Claude) : les cas de l'AC-4 capturés se distinguent dans l'entrée du hook
+## 2026-12-23 : les cas de l'AC-4 capturés se distinguent dans l'entrée du hook
 - Contexte : la spec (§3, SB2, SD10) demande de capturer de vraies entrées avant de valider le plan. Captures faites avec Claude Code 2.1.357 sous Linux, par `claude -p` et un hook `PostToolUse` / `PostToolUseFailure` (matcher `Bash`) qui recopie son entrée standard. Windows, interruption et passage en arrière-plan par un geste de l'utilisateur : non capturés, à essayer à la main avant la clôture.
 
 | Commande | Événement | `cwd` | `tool_response` (`stdout` et `stderr` omis) |
@@ -52,7 +52,7 @@
 - Écarté : un test séparé pour le seul sous-dossier, parce qu'il ne couvre pas le worktree ; l'étiquette `AC-1`, parce qu'elle serait inexacte.
 - Conséquence : la tranche 2 complète l'AC-2 sans toucher à ce test.
 
-## 2026-12-23 (Claude) : choix d'implémentation de la tranche 1
+## 2026-12-23 : choix d'implémentation de la tranche 1
 - Contexte : points que le plan ne fixait pas, rendus par `implementer`.
 - `cwd` doit être un chemin absolu, sinon rien n'est enregistré. Écarté : le passer tel quel à `comparablePath`, qui résout un texte vide ou relatif depuis le dossier du hook et pourrait le prendre pour la racine.
 - Plusieurs contrôles de même commande sont couverts par un seul lancement. Écarté : exiger un seul contrôle configuré, parce que chaque contrôle a bien réussi avec sa commande complète.
@@ -64,7 +64,7 @@
 - Écarté : refuser seulement `_host`, parce qu'un paramètre futur du même genre passerait ; documenter la limite, parce que le faux vert resterait possible.
 - Conséquence : seuls `command`, `description`, `timeout`, `run_in_background` et `dangerouslyDisableSandbox` sont admis ; un paramètre ajouté par Claude Code éteint la reconnaissance, sans message. Capturer un appel avec `_host` à l'essai réel de la tranche 3 si une machine est attachée.
 
-## 2026-12-23 (Claude) : OD2 et OD3 corrigés
+## 2026-12-23 : OD2 et OD3 corrigés
 - Contexte : corrections directes de l'overfit-checker. OD2 : aucun test du hook en mode compagnon. OD3 : une réponse sans `stdout` ni `stderr` en texte était jugée terminée, alors que toutes les réponses capturées (hors échec) portent les deux.
 - Écarté : ne rien faire, parce que le coût est très faible face à une régression ou un faux vert silencieux.
 - Conséquence : un test en compagnon ; `stdout` et `stderr` exigés en texte.
