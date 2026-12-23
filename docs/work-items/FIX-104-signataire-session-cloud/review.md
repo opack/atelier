@@ -112,3 +112,22 @@ Informations : remarques du relecteur sans rien à trancher, sans identifiant ; 
   - `cycle/cloture.md` : l'arrêt « avant de rien faire » précède « commence par `atelier use` » ; l'ordre est exact, seule la juxtaposition peut surprendre.
   - Les deux entrées de `decisions.md` ajoutées dans cette tranche ont été validées par l'utilisateur avec le commit.
 - Bilan de la revue : AC-10 conforme sur le fond, chaque affirmation vérifiée contre le code ; un écart de vocabulaire (RB1).
+
+## Revue 2 : tranche 4 : 2026-12-23
+- Commit revu : df75b83222e446444f0a961746ed0d77091b3e61
+- Base : 083577f8706ea5455d1cc24789157df838cb3266 (`slice_base`)
+- Corrections depuis la revue 1 : f82d2e4 (RB1)
+
+### Bloquant
+| Point | Fichier | Traitement |
+|---|---|---|
+| Aucun | | |
+
+### À discuter
+| Point | Fichier | Traitement |
+|---|---|---|
+| RD2. « ce qu'il signe » peut désigner atelier | `site/projet/installation.md:44` | |
+
+- Informations :
+  - La CLI et les skills disent encore « la personne qui décide » : l'ADR 0049 ne porte que sur le site, ce n'est pas un écart.
+- Bilan de la revue : RB1 réglé, titre, ancre et liens cohérents ; un point de forme né de cette correction (RD2).
