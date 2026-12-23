@@ -49,3 +49,27 @@ Informations : remarques du relecteur sans rien à trancher, sans identifiant ; 
   - Le commentaire d'en-tête d'`architecture-vocabulary.test.mjs` ne parle que des termes français : à ajuster si le fichier est rouvert.
   - `ENGLISH_CODES` est tenue à la main : un futur code égal à un autre terme anglais fera échouer le test, de façon bruyante ; à garder en tête pour la tranche 14.
 - Bilan de la revue : aucun point ; RD1 est réglé et l'exception RD2 est bien consignée.
+
+## Revue 1 : tranche 2 : 2026-12-23
+- Commit revu : 00ab506dbf6d450121336882ac6052efd4ff185f
+- Base : de4927535f7f80d4e60d0260ec645d3f6fd09e32
+
+### Bloquant
+| Point | Fichier | Traitement |
+|---|---|---|
+| Aucun | | |
+
+### À discuter
+| Point | Fichier | Traitement |
+|---|---|---|
+| RD3. L'exigence des accents dans les titres (OD8) n'est ni dans AC-1 ni dans l'annonce d'AC-17 | `docs/work-items/FEAT-62-langue-du-projet/spec.md` | |
+
+- Informations :
+  - Avec une langue inconnue, `reviewFacts` (`lib/cli/review.mjs`) intercepte l'erreur d'`amendmentsDiffer` et l'affiche comme une revue obsolète : pas de plantage, libellé à reprendre en tranche 9.
+  - Jusqu'à la tranche 4, `reopen-tests` écrit un texte français sous `## Amendments` et `freeze-tests` ne trace pas le regel d'une spec anglaise.
+  - Tranche 4 : `lib/cli/new-tests.mjs` et `lib/cli/slices.mjs` sont concernés, mais absents de la liste de fichiers du plan.
+  - Jusqu'à la tranche 8, la garde refuse toute édition du corps d'une spec anglaise signée, même avec une entrée datée.
+  - Tranche 8 : une section `## Amendements` dans une spec anglaise n'est pas signalée par `check-spec`, et la CLI créerait `## Amendments` à côté.
+  - Tranche 12 : supprimer l'alias `VOCABULARY` touche aussi les valeurs par défaut de `parseAmendments` et `appendAmendmentEntry`, et `REQUIRED_SECTIONS`, exporté pour les seuls tests.
+  - La règle d'appel (`architecture-vocabulary-calls.test.mjs`) ne voit pas un appel par `import * as x` et accepte `null` comme vocabulaire ; aucun cas dans `lib/`.
+- Bilan de la revue : aucun bloquant, code conforme ; un point sur les documents (RD3), à traiter par un amendement de la spec (décision de l'utilisateur du 2026-12-23).

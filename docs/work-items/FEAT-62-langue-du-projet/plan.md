@@ -48,8 +48,10 @@ Une tranche qui ne livre que des documents du dossier du chantier (journal, ADR 
 ## Risques et points d'attention
 <!-- - risque : parade -->
 - Paramètre `vocabulary` oublié, lecture en français sans message : règle d'architecture et pseudo-langue.
-- `VOCABULARY` passé explicitement en attendant la conversion d'un module (tranches 2 à 9) : un test ajouté à la tranche 12 l'interdit dans `lib/`.
+- `VOCABULARY` passé explicitement en attendant la conversion d'un module (tranches 2 à 9) : un test ajouté à la tranche 12 l'interdit dans `lib/`, valeurs par défaut de `parseAmendments` et `appendAmendmentEntry` et `REQUIRED_SECTIONS` comprises.
 - Espace facultatif avant les deux-points, reste à couvrir en tranche 4 : `reopeningStartOf` (`lib/tdd.mjs`, « (gel quitté : …) ») et `UNATTENDED_ENTRY` (`lib/slices.mjs`) l'exigent encore.
+- Tranche 4 : `lib/cli/new-tests.mjs` et `lib/cli/slices.mjs` lisent aussi les documents par langue.
+- Tranche 8 : une section d'amendements dans l'autre langue (`## Amendements` dans une spec anglaise) n'est pas signalée ; décider du refus.
 - Langue inconnue sur une spec signée : une fois la garde de la tranche 8 en place, seul l'utilisateur pourra corriger `language` ; le message de refus devra le dire.
 - À relire ligne à ligne : `lib/write-guard.mjs`, `lib/cli/write-guard.mjs`, `parseAmendments`, `versionFacts`.
 - Garde : la comparaison lit `data[field] ?? ''`, donc une ligne `language:` vide ajoutée à une spec signée passerait inaperçue : distinguer l'absence avec `Object.hasOwn`.
