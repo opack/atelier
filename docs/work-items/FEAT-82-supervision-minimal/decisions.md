@@ -118,3 +118,8 @@ Une entrée écrite par l'IA sans accord de l'utilisateur, à tout niveau de sup
 - Retenu : `{ entries: [{ category, reference, reason, commit, problems }], unmarkedCount }` ; la raison contient au moins le motif de la ligne « Écarté » ; un traitement inconnu figure au dossier avec son défaut.
 - Écarté : imposer le texte exact de la raison, parce que trop rigide ; omettre le traitement inconnu, parce que la spec dit « jamais omise » ; fixer le sort d'un `RD` requalifié en bloquant, parce que le bloquant est suivi de toute façon.
 - Conséquence : une entrée du journal sans ligne « Écarté » n'est couverte par aucun test.
+
+## 2026-12-23 : tranche 2, le dossier montre aussi ce qui est mal écrit
+- Contexte : décisions de `test-reviewer` ; la spec dit « jamais omise » sans citer ces cas.
+- Retenu : une ligne de `review.md` sans traitement, ou dont le point n'a pas d'identifiant lisible, figure avec son défaut (référence : l'identifiant, sinon le texte brut de la cellule) ; tout titre de `decisions.md` qui contient `(Claude)` figure en quatrième catégorie, avec un défaut s'il n'a pas la forme `## date (Claude) : titre` ; tout titre `## ` sans marqueur est compté, quel que soit son séparateur.
+- Écarté : laisser les lignes mal formées aux seuls contrôles de `review.md`, parce que le dossier pourrait se dire vide ; ne rien fixer pour les titres, parce qu'une décision de l'IA pourrait passer pour un accord humain.
