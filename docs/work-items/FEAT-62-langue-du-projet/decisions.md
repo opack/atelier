@@ -104,3 +104,12 @@ Une entrée écrite par l'IA sans accord de l'utilisateur, à tout niveau de sup
 
 ## 2026-12-23 : ADR 0057 acceptée par Claude
 - Accord donné par l'utilisateur dans la session, en réponse à la question d'acceptation ; « Claude » est le nom git de la session cloud.
+
+## 2026-12-23 : l'ADR 0059 est précisé avant son acceptation
+- Contexte : relecture critique ; la règle excluait à la lettre les champs des ADR (AD20) et oubliait des deux-points (AD21), ne disait ni son lien avec les ADR 0037 et 0056 (AD22), ni quel espace (AD23), ni si les templates sont concernés (AD24) ; titre trop large (AD25), deux affirmations inexactes (AD26).
+- Écarté : scinder écriture et lecture (AD27), parce que c'est un seul compromis.
+- Conséquence : les templates anglais suivent la règle ; la lecture accepte aussi l'espace insécable.
+- Portée : projet, ADR 0059
+
+## 2026-12-23 : ADR 0059 acceptée par Claude
+- Accord donné par l'utilisateur dans la session, en réponse à la question d'acceptation ; « Claude » est le nom git de la session cloud.
