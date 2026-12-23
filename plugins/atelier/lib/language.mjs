@@ -1,6 +1,8 @@
-// Language of the documents: of a work item (spec header) and of the project (configuration file).
+// Language of the documents: of a work item (spec header), of the project (configuration file) and of an
+// accepted ADR (its section titles).
 // Pure functions: no access to the disk, git or the environment.
 
+import { adrSectionTitles } from './adr.mjs'
 import { VOCABULARIES } from './vocabulary.mjs'
 
 const LANGUAGES = Object.keys(VOCABULARIES)
@@ -32,4 +34,12 @@ export function workItemVocabulary(data) {
 // The language of the project: of its new work items and of its process section.
 export function projectLanguage(config) {
   return declaredLanguage(config, 'Configuration')
+}
+
+// The vocabulary of an accepted ADR, read from its text: the language of which it carries at least one
+// section title, when it carries none of another language. Null otherwise: the ADR has no language.
+export function acceptedAdrVocabulary(text) {
+  const titles = adrSectionTitles(text)
+  const found = Object.values(VOCABULARIES).filter(({ adr }) => Object.values(adr.sections).some((title) => titles.includes(title)))
+  return found.length === 1 ? found[0] : null
 }

@@ -91,7 +91,6 @@ export function formatAdrList(entries) {
 
 const WORD_LIMIT = 1500
 const COLON = '[\\s\u00a0\u202f]*:'
-const ADR_TERMS = VOCABULARY.adr
 
 // Text without its HTML comments; the line breaks inside them are kept, so that line `n` of the result
 // is line `n` of the original.
@@ -134,8 +133,22 @@ function readSections(text) {
   return sections
 }
 
-// Problems of form of an ADR file named `<number>-….md` (empty when it can be accepted).
-export function checkAdrForm(text, number) {
+// Titles of the sections of an ADR, comments ignored.
+export function adrSectionTitles(text) {
+  return [...readSections(text).keys()]
+}
+
+// The French header fields that another language writes otherwise, each with the term of that language:
+// a proposed ADR that carries one would silently lose it (its replacement, for instance).
+const foreignFieldsOf = perVocabulary((vocabulary) =>
+  Object.entries(VOCABULARIES.fr.adr.fields)
+    .map(([key, french]) => ({ key, french, expected: vocabulary.adr.fields[key] }))
+    .filter(({ french, expected }) => french !== expected))
+
+// Problems of form of a proposed ADR file named `<number>-….md`, in the language of `vocabulary` (empty
+// when it can be accepted).
+export function checkAdrForm(text, number, vocabulary = VOCABULARY) {
+  const { fields, sections: titles } = vocabulary.adr
   const problems = []
   const header = parseAdrHeader(text)
   if (!header) {
@@ -143,14 +156,18 @@ export function checkAdrForm(text, number) {
   } else if (header.number !== number) {
     problems.push(`Le numéro du titre (${header.number}) diffère de celui du fichier (${number}).`)
   }
-  if (!findField(text, ADR_TERMS.fields.origins)?.value) {
-    problems.push(`Champ « ${ADR_TERMS.fields.origins} » absent ou vide.`)
+  if (!findField(text, fields.origins)?.value) {
+    problems.push(`Champ « ${fields.origins} » absent ou vide.`)
   }
-  if (findField(text, ADR_TERMS.fields.status)) {
-    problems.push(`Ligne « ${ADR_TERMS.fields.status} » à retirer : l'emplacement du fichier dit son état.`)
+  const present = foreignFieldsOf(vocabulary).filter(({ french }) => findField(text, french))
+  if (findField(text, fields.status) || present.some(({ key }) => key === 'status')) {
+    problems.push(`Ligne « ${fields.status} » à retirer : l'emplacement du fichier dit son état.`)
+  }
+  for (const { french, expected } of present.filter(({ key }) => key !== 'status')) {
+    problems.push(`Champ « ${french} » en français : écris « ${expected} ».`)
   }
   const sections = readSections(text)
-  for (const title of Object.values(ADR_TERMS.sections)) {
+  for (const title of Object.values(titles)) {
     if (!(sections.get(title) ?? []).join('\n').trim()) {
       problems.push(`Section « ${title} » absente ou vide (hors commentaires).`)
     }
@@ -164,8 +181,8 @@ export function checkAdrForm(text, number) {
 
 // Number named by the replacement field of the ADR: { number } (null when the field is absent) or
 // { number: null, invalid: true } when its value is not a four-digit number.
-export function replacedNumber(text) {
-  const field = findField(text, ADR_TERMS.fields.supersedes)
+export function replacedNumber(text, vocabulary = VOCABULARY) {
+  const field = findField(text, vocabulary.adr.fields.supersedes)
   if (!field) {
     return { number: null }
   }
@@ -174,13 +191,14 @@ export function replacedNumber(text) {
 
 // Problems of the replacement field: the target must be at the root of the ADR folder (`rootNames`: the
 // file names found there).
-export function checkReplacement(text, rootNames, config) {
-  const { number, invalid, value } = replacedNumber(text)
+export function checkReplacement(text, rootNames, config, vocabulary = VOCABULARY) {
+  const { term, fields } = vocabulary.adr
+  const { number, invalid, value } = replacedNumber(text, vocabulary)
   if (invalid) {
-    return [`« ${ADR_TERMS.fields.supersedes} : ${value} » illisible (attendu : un numéro à quatre chiffres).`]
+    return [`« ${fields.supersedes} : ${value} » illisible (attendu : un numéro à quatre chiffres).`]
   }
   if (number && !rootNames.some((name) => isAdrFileName(name) && name.startsWith(`${number}-`))) {
-    return [`« ${ADR_TERMS.fields.supersedes} : ${number} » vise un ${ADR_TERMS.term} absent de ${config.adrDir}/ (déjà remplacé, rejeté ou seulement proposé).`]
+    return [`« ${fields.supersedes} : ${number} » vise un ${term} absent de ${config.adrDir}/ (déjà remplacé, rejeté ou seulement proposé).`]
   }
   return []
 }
@@ -199,9 +217,10 @@ export function conflictingAdrPaths({ number, currentPaths, otherPaths, ownPath,
 }
 
 // Text of the ADR once accepted: the date of the acceptance written in its Date line.
-export function acceptedAdrText(text, date) {
-  const line = `- ${ADR_TERMS.fields.date} : ${date}`
-  const field = findField(text, ADR_TERMS.fields.date)
+export function acceptedAdrText(text, date, vocabulary = VOCABULARY) {
+  const { fields } = vocabulary.adr
+  const line = `- ${fields.date} : ${date}`
+  const field = findField(text, fields.date)
   const lines = text.split('\n')
   if (field) {
     lines[field.index] = lines[field.index].endsWith('\r') ? `${line}\r` : line
@@ -212,10 +231,11 @@ export function acceptedAdrText(text, date) {
 }
 
 // Text of the ADR once replaced: without its Status line, with the line naming its replacement after
-// its last header field.
-export function supersededAdrText(text, replacingNumber) {
+// its last header field. `vocabulary` is the one of the replaced ADR.
+export function supersededAdrText(text, replacingNumber, vocabulary = VOCABULARY) {
+  const { fields } = vocabulary.adr
   const lines = text.split('\n')
-  const status = findField(text, ADR_TERMS.fields.status)
+  const status = findField(text, fields.status)
   if (status) {
     lines.splice(status.index, 1)
   }
@@ -228,7 +248,7 @@ export function supersededAdrText(text, replacingNumber) {
     }
   }
   const eol = lines[last].endsWith('\r') ? '\r' : ''
-  lines.splice(last + 1, 0, `- ${ADR_TERMS.fields.supersededBy} : ${replacingNumber}${eol}`)
+  lines.splice(last + 1, 0, `- ${fields.supersededBy} : ${replacingNumber}${eol}`)
   if (last === 0) {
     lines.splice(1, 0, eol)
   }
@@ -241,9 +261,10 @@ export function appendEntry(text, entry) {
 }
 
 // decisions.md with the trace entry of an acceptance (`accepted`) or of a rejection.
-export function appendAdrTrace(decisionsText, { accepted, number, date, userName }) {
-  const verb = accepted ? ADR_TERMS.trace.accepted : ADR_TERMS.trace.rejected
-  return appendEntry(decisionsText, `## ${date} : ${ADR_TERMS.term} ${number} ${verb} ${userName}`)
+export function appendAdrTrace(decisionsText, { accepted, number, date, userName }, vocabulary = VOCABULARY) {
+  const { term, trace } = vocabulary.adr
+  const verb = accepted ? trace.accepted : trace.rejected
+  return appendEntry(decisionsText, `## ${date} : ${term} ${number} ${verb} ${userName}`)
 }
 
 // decisions.md of a work item that has none yet, from the template.
