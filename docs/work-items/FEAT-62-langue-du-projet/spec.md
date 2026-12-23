@@ -90,7 +90,7 @@ Questions si manquant : qu'est-ce qui est hors périmètre ? Quelle est la plus 
 Chacun vérifiable : par un test automatique, ou par le moyen observable que la spec nomme (revue, CI, déploiement, mesure). Penser aux cas limites : vide, doublon, hors-ligne, utilisateur non autorisé, grand volume.
 Questions si manquant : chaque critère peut-il devenir un test, ou se vérifier par un moyen observable que la spec nomme ? Que se passe-t-il si la liste est vide, très grande, si l'utilisateur n'a pas le droit, si le réseau tombe ? -->
 **Réglage**
-- [ ] AC-1 : Étant donné un projet sans clé `language` dans sa configuration et des specs sans clé `language`, quand on lance les commandes d'atelier, alors les documents sont lus et écrits en français comme avant : hors `slice` et codes (AC-13, AC-14), espace facultatif à la lecture (AC-5) et titres distingués d'une langue à l'autre (AC-6), aucun test existant ne change de résultat attendu.
+- [ ] AC-1 : Étant donné un projet sans clé `language` dans sa configuration et des specs sans clé `language`, quand on lance les commandes d'atelier, alors les documents sont lus et écrits en français comme avant : hors `slice` et codes (AC-13, AC-14), espace facultatif à la lecture (AC-5), titres distingués d'une langue à l'autre (AC-6) et titres de section de la spec écrits avec leurs accents et en mots entiers (« Criteres d'acceptation », ou « Questions » pour « Question », est refusé, le titre attendu étant cité), aucun test existant ne change de résultat attendu.
 - [ ] AC-2 : Étant donné `"language": "en"` dans la configuration (du projet, ou du compagnon en mode compagnon), quand on lance `atelier template spec-feat`, alors le template rendu est en anglais et son en-tête porte `language: en` ; avec `--language fr`, il est en français, sans la clé.
 - [ ] AC-3 : Étant donné une valeur de `language` inconnue (`de`, `EN`, vide, `null`) dans la configuration, quand une commande ou un hook la lit, alors toute commande qui se sert de la langue du projet la refuse avec le fichier, la valeur et les valeurs admises, et `list`, `overview` et `follow-ups` rendent le même résultat qu'avec une configuration valide ; `atelier status` et le démarrage de session, avec ou sans chantier actif, signalent le problème dans leur sortie sans échouer ; un hook ne laisse pas passer pour autant une écriture que la garde aurait refusée.
 - [ ] AC-4 : Étant donné une valeur de `language` inconnue ou vide dans l'en-tête d'une spec, quand `check-spec` ou `sign` la lit, alors il refuse avec le même message ; quand `list --json` et `overview --json` lisent le projet, alors ce chantier y porte l'étape `unreadable` et sa cause, les autres sont rendus normalement et la commande sort avec le code 0 ; `follow-ups` et `list --ready` le signalent sur la sortie d'erreur et traitent les autres.
@@ -116,7 +116,7 @@ Questions si manquant : chaque critère peut-il devenir un test, ou se vérifier
 **Preuve**
 - [ ] AC-15 : Étant donné une pseudo-langue de test au vocabulaire factice (« [Amendements~] », termes accentués en fin de mot comme « sí »), quand les tests de lecture et d'écriture de la spec, du plan, de la revue, des décisions, du bilan et des ADR tournent avec elle, alors ils passent ; un terme français laissé en dur ou une tolérance propre au français les fait échouer (montré sur un exemple fabriqué).
 - [ ] AC-16 : Étant donné le test d'architecture du vocabulaire, quand un terme figure dans un argument de `new RegExp`, dans une citation composée (« TDD : oui ») ou après un `/` qui suit `}` ou `)`, alors il est signalé dans les deux premiers cas et lu correctement dans le troisième.
-- [ ] AC-17 : Étant donné le site, quand on lance `npm run build` dans `site/`, alors il réussit et décrit la clé `language` (projet et spec), l'effet d'un changement, les templates anglais et, dans la section de mise à jour de la version livrée, la correction de `slice: chantier` à faire à la main (vérifié par la revue pour le contenu).
+- [ ] AC-17 : Étant donné le site, quand on lance `npm run build` dans `site/`, alors il réussit et décrit la clé `language` (projet et spec), l'effet d'un changement, les templates anglais et, dans la section de mise à jour de la version livrée, la correction de `slice: chantier` à faire à la main et les titres de section désormais exigés avec leurs accents et en mots entiers (vérifié par la revue pour le contenu).
 
 ## 6. Non-fonctionnel
 <!-- Une ligne chacun, ou « N/A » + raison.
@@ -125,7 +125,7 @@ Questions si manquant : qui peut lire / écrire quoi, et où l'autorisation est-
 - Performance : pas de `git` ni de `node` lancé en plus par les hooks et par `list` ; mesuré par `npm run measure:tests` avant et après.
 - Accessibilité : N/A, aucune interface nouvelle ; la page de vue d'ensemble garde sa présentation.
 - Données personnelles : N/A, aucune donnée nouvelle.
-- Compatibilité : rupture sur `slice: chantier`, `chantier-review` et les sources d'`agent-settings`, sans migration (ADR 0037) ; version mineure au moins, annonce au bilan et sur le site. Node ≥ 22, aucune dépendance.
+- Compatibilité : rupture sur `slice: chantier`, `chantier-review`, les sources d'`agent-settings` et les titres de section sans accents, sans migration (ADR 0037) ; version mineure au moins, annonce au bilan et sur le site. Node ≥ 22, aucune dépendance.
 
 ## 7. Données de test
 <!-- Jeux de données, comptes, cas à reproduire. Optionnel. -->
@@ -138,3 +138,4 @@ Questions si manquant : qui peut lire / écrire quoi, et où l'autorisation est-
 - 2026-12-23 : tests regelés : 32f7aab
 - 2026-12-23 : tests rouverts (gel quitté : 4552f5f) : OD9 à OD12 (AC-4, AC-5), tests ajoutés : langue inconnue refusée avant toute écriture, amendement écrit dans la langue de la spec, réouverture lue sans espace, status sur un brouillon de langue inconnue
 - 2026-12-23 : tests regelés : 78a0bfc
+- 2026-12-23 : un titre de section de la spec s'écrit avec ses accents et en mots entiers (AC-1, §6), et cette rupture est annoncée sur le site (AC-17), parce que « Verification » et « Vérification » ne se distinguent que par l'accent et que l'utilisateur a préféré une règle unique à une tolérance au cas par cas (OD8) ; répond à RD3.
