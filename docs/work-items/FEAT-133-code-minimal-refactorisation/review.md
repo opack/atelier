@@ -164,3 +164,24 @@ Informations : remarques du relecteur sans rien à trancher, sans identifiant ; 
   - `implementer.md:30` compte 244 mots en un paragraphe : candidat pour le lot 3 de l'EPIC.
   - 95 mots ajoutés aux agents et à la skill par les corrections : à reprendre au bilan (AC-6 de l'EPIC).
 - Bilan de la revue : RD9 à RD13 réglés, un point nouveau, traité.
+
+## Revue 1 : chantier : 2026-12-23
+- Commit revu : b89fb2396a25fa7e31771a321947017b9c690cad
+- Base : f5874a18d0f242270725e269520bff4a36bc5ce0 (origin/main)
+
+### Bloquant
+| Point | Fichier | Traitement |
+|---|---|---|
+| Aucun | | |
+
+### À discuter
+| Point | Fichier | Traitement |
+|---|---|---|
+| Aucun | | |
+
+- Informations :
+  - Fusion de `main` (8107741) relue ligne à ligne : rien de perdu, les trois formules ajustées sont justes. Le parcours TDD « passe, puis retrait d'une preuve » a été rejoué côté CLI dans un dépôt jetable, coupures comprises ; il n'a pas été mené par les agents.
+  - ADR 0058 : la preuve « est retirée avant le commit du code » ; avec la passe, elle l'est après le premier commit. Sa conclusion reste vraie.
+  - Skills et agents : 53 184 mots, contre 51 539 sur `main`, soit 1 645 ajoutés : à reprendre au bilan (AC-6 de l'EPIC).
+  - AC-7 atteint avec la limite de RD15, à écrire au bilan.
+- Bilan de la revue : AC-1 à AC-10 couverts, aucun point.
