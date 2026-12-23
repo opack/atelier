@@ -36,6 +36,14 @@ export function appendAmendment(specPath, entry) {
   writeFileSync(specPath, appendAmendmentEntry(text, entry, workItemVocabulary(parseFrontMatter(text).data)))
 }
 
+// The vocabulary of the documents of the work item, for a command about to read them: an unknown
+// language is refused first, with the spec named.
+export function requireWorkItemVocabulary(projectRoot, config, workItem) {
+  const data = workItem.spec?.data ?? {}
+  requireSpecLanguage(data, shownSpecPath(projectRoot, config, join(workItem.directory, FIXED_NAMES.spec)))
+  return workItemVocabulary(data)
+}
+
 // A spec in an unknown language cannot be read: refused, with the file named.
 function requireSpecLanguage(data, shownPath) {
   try {

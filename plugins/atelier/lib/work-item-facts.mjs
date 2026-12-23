@@ -16,8 +16,8 @@ export function versionFacts({ data, specBody, planText, files }) {
   const body = specBody ?? ''
   return {
     data: data ?? {},
-    sliceCount: planSliceCount(planText),
-    refreezing: isRefreeze(parseAmendments(body, VOCABULARY).entries),
+    sliceCount: planSliceCount(planText, VOCABULARY),
+    refreezing: isRefreeze(parseAmendments(body, VOCABULARY).entries, VOCABULARY),
     lots: isEpicHeader(data) ? lotsOfPlan(planText) : null,
     files: files ?? [],
   }

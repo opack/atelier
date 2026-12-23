@@ -136,7 +136,7 @@ export function setReviewedUpdate(workItem, head, commitFormat = DEFAULT_CONFIG.
   if (model === 'sliced' && slice !== WORK_ITEM_REVIEW) {
     if (slice < sliceCount) {
       // The TDD declared by the plan for the next slice applies; undeclared, the work item's.
-      const sliceTdd = planSlices(workItem.plan).find((entry) => entry.number === slice + 1)?.tdd ?? ''
+      const sliceTdd = planSlices(workItem.plan, VOCABULARY).find((entry) => entry.number === slice + 1)?.tdd ?? ''
       const next = (declaredSliceTdd(sliceTdd) ?? workItem.spec.data.tdd) === 'yes'
         ? 'écrire ses tests : /atelier:write-tests'
         : `l’implémenter${sliceTdd === 'no' ? ' (sans TDD pour cette tranche)' : ''} : /atelier:build`
