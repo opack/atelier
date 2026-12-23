@@ -50,6 +50,9 @@ Une tranche qui ne livre que des documents du dossier du chantier (journal, ADR 
 - Paramètre `vocabulary` oublié, lecture en français sans message : règle d'architecture et pseudo-langue.
 - Tranche 9 : `openFollowUps` et `lib/cli/relations.mjs` lisent les suites avec `VOCABULARY` depuis la tranche 6 : les passer à la langue de chaque bilan.
 - Tranche 7 : `writeTrace` (`lib/cli/adr.mjs`) crée `decisions.md` avec `'fr'` explicite et y écrit sa trace en français : les passer à la langue du chantier.
+- Tranche 10 : `decisionsLogText` (`lib/cli/adr.mjs`) compose le chemin du template par langue : partager cette règle avec `atelier template`.
+- Tranche 12 : des textes affichés en français se servent aussi de `VOCABULARY` (`NO_BRANCH`, `companionTargetRefusal`, `closeRefusal`, `formatCloseProblems`) : à prévoir dans le test qui l'interdit. `decisionEntry` contient des morceaux de phrase écrits par la seule CLI : les écarter de la consigne de langue.
+- Clôture : reprendre l'écart OD26 dans « Livré vs spécifié » du bilan, à la ligne d'AC-6.
 - `VOCABULARY` passé explicitement en attendant la conversion d'un module (tranches 2 à 9) : un test ajouté à la tranche 12 l'interdit dans `lib/`, valeurs par défaut de `parseAmendments` et `appendAmendmentEntry` et `REQUIRED_SECTIONS` comprises.
 - Tranche 9 : dès la tranche 4, `status`, `status --json` et `status --band` peuvent sortir en erreur sur un chantier signé de langue inconnue qui a un plan ; à couvrir avec l'étape `unreadable`, comme le démarrage de session (erreur) et le contrôle de fin de tour (contrôles non lancés). Ajouter un test au refus de `review-ids`, déjà en place.
 - Tranche 9 : `check-plan` d'un EPIC anglais lit encore la section « Lots » et ses colonnes en français, et le refuse.

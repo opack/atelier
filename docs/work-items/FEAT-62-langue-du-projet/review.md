@@ -196,3 +196,24 @@ Informations : remarques du relecteur sans rien à trancher, sans identifiant ; 
   - `postponed (FEAT-90, tranche 3)`, report vers la tranche d'un autre chantier, est refusé en conseillant `postponed (slice N)` : garder l'identifiant et ne traduire que le mot.
   - Tranche 6 : `close-check` lit encore `review.md` en français.
 - Bilan de la revue : aucun point.
+
+## Revue 1 : tranche 6 : 2026-12-23
+- Commit revu : 2aa77075da03ebc3e22576791126754b31f788af
+- Base : 454f1c2398762abee3b0c97f9a6783d412831f1f
+
+### Bloquant
+| Point | Fichier | Traitement |
+|---|---|---|
+| Aucun | | |
+
+### À discuter
+| Point | Fichier | Traitement |
+|---|---|---|
+| Aucun | | |
+
+- Informations :
+  - Ancien et nouveau code comparés sur les 82 `report.md` et les 85 `decisions.md` du dépôt : aucune différence en français.
+  - Pour `- Portée : projet, ADR 0001` dans un `decisions.md` anglais, le message conseille « Scope : project » sans rappeler de garder le numéro d'ADR ; un second refus le réclame.
+  - Dans un bilan anglais, une ligne de continuation qui commence par « done » est refusée comme une fermeture sans marqueur ; le message propose de reformuler.
+  - Tranches 10 et 12, clôture : trois rappels ajoutés à `plan.md`.
+- Bilan de la revue : aucun point.
