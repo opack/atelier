@@ -134,6 +134,8 @@ describe('close of a SPIKE: only its documents are delivered', () => {
     assert.match(refused(orphan, 'ni origin, ni main, ni master'), /base/i)
 
     const directory = makeRepository('main')
+    git(directory, 'remote', 'add', 'origin', directory)
+    git(directory, 'update-ref', 'refs/remotes/origin/main', 'main')
     git(directory, 'switch', '-q', '-c', EPIC_BRANCH)
     writeWorkItem(directory, { id: 'EPIC-1', relations: { integration_branch: 'yes' }, files: epicPlan })
     git(directory, 'add', '-A')

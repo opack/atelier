@@ -10,8 +10,9 @@ import { launch } from './list-open.mjs'
 import { atelierRootOf, FIXED_NAMES } from '../common.mjs'
 import { catFileBatch, findProjectRoot, requireConfig } from './common.mjs'
 import { currentBranch } from './identifiers.mjs'
-import { readWorkItemIndex, warnDuplicates } from './relations.mjs'
+import { readWorkItemIndex } from './relations.mjs'
 import { readyOfIndex } from './ready.mjs'
+import { problemsInputs } from './problems.mjs'
 import { ensureAtelierDirectory } from './companion.mjs'
 
 // Default page, at the root of the working copy of the project (never in the companion).
@@ -57,9 +58,8 @@ export async function commandOverview(argumentList) {
   const config = requireConfig(projectRoot)
   const branch = currentBranch(atelierRootOf(projectRoot, config))
   // One construction of the index, shared by all the sections.
-  const { index, refs, fullRefs } = readWorkItemIndex(projectRoot, config, branch)
-  warnDuplicates(index)
-  const { report, referenceBranch } = readyOfIndex(projectRoot, config, branch, index, refs)
+  const { index, refs, fullRefs, branchRefs, symrefs } = readWorkItemIndex(projectRoot, config, branch)
+  const { report, referenceBranch, integrationOf } = readyOfIndex(projectRoot, config, branch, index, refs)
   const model = overviewModel({
     index,
     versions: shownVersions(index, branch),
@@ -69,6 +69,7 @@ export async function commandOverview(argumentList) {
     currentBranch: branch,
     mode: config.mode === 'companion' ? 'companion' : 'project',
     generatedAt: new Date().toISOString(),
+    problemsInput: problemsInputs(projectRoot, config, branchRefs, symrefs, { branch, refs, referenceBranch, integrationOf }),
   })
   if (parsed.mode === 'json') {
     console.log(JSON.stringify(model, null, 2))

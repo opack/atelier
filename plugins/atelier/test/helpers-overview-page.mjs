@@ -36,6 +36,7 @@ function modelOf(fields = {}) {
     relations: [],
     ready: { ready: [], blocked: [], wip: { limit: null, count: 0, reached: false }, warnings: [] },
     followUps: [],
+    problems: { duplicates: [], stale: [], bypasses: [], epicPlans: [], staleDays: 14, warnings: [] },
     unavailable: [],
     ...fields,
   }
@@ -123,3 +124,12 @@ function svgsOf(html) {
 }
 
 export { sectionTitled, svgsOf }
+
+// The contents of the executable `<script>` elements of `html` (every script but the embedded JSON model).
+function pageScripts(html) {
+  return [...html.matchAll(/<script\b([^>]*)>([\s\S]*?)<\/script>/gi)]
+    .filter((match) => !/\btype=["']?application\/json["']?/i.test(match[1]))
+    .map((match) => match[2])
+}
+
+export { pageScripts }
