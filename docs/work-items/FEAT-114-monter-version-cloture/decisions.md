@@ -71,3 +71,19 @@ Une entrée écrite par l'IA sans accord de l'utilisateur, à tout niveau de sup
 - Contexte : `test-reviewer` a relevé un trou dans les tests d'AC-1 et un dans ceux d'AC-10.
 - AC-1 : `close-check` nomme la clé `version` fautive aussi quand il refuse une revue périmée, pas seulement quand il accepte. Écarté : ne le vérifier que sur une revue à jour, parce que la clé invalide est alors la cause du refus.
 - AC-10 : un fichier déclaré que git traite comme binaire n'est jamais neutre, modifié seul ou avec la version. Écarté : laisser ce cas à la seule revue du code.
+
+## 2026-12-23 (Claude) : lecture de la clé `version` et du diff, tranche 1
+- `version.files` refuse aussi un chemin avec `\`, ou un segment vide ou `.` (`./package.json`, `a//b`). Écarté : les accepter ou les normaliser, parce qu'ils ne correspondent à aucun chemin listé par git et que la montée serait jugée non neutre sans explication.
+- Seuls `*` et `?` comptent comme motif. Écarté : refuser aussi `[ ]` et `{ }`, valides dans un nom de fichier littéral. Conséquence : `bump-version` (tranche 2) doit passer ces chemins à git sans interprétation.
+- Le diff est lu octet par octet (latin1). Écarté : UTF-8, parce que deux octets invalides différents s'y lisent pareil. Conséquence : convertir le texte du refus avant de l'afficher (tranche 2).
+- Les numéros de version sont comparés entiers, préversion comprise. Écarté : remplacer du texte par du texte, plus permissif.
+- `.claude/` et le dossier des chantiers sont refusés dans `files` en compagnon aussi. Écarté : une règle propre au compagnon, faute de cas réel.
+
+## 2026-12-23 : OD2, un numéro suivi d'un suffixe est lu comme une préversion ; limite documentée, code inchangé
+- Contexte : `outil-1.2.3-linux.tgz` se lit `1.2.3-linux.tgz` : une vraie montée qui change aussi ce nom périme la revue, et changer le seul suffixe passe pour neutre.
+- Écarté : affiner la règle et amender la spec, parce que la correction pèse plus que le problème, sans cas réel connu ; ne rien faire, parce qu'un projet concerné devrait le comprendre seul.
+- Conséquence : une phrase dans `reference/limites.md` en tranche 5.
+
+## 2026-12-23 (Claude) : OD1, test ajouté
+- Contexte : aucun test ne vérifie que les commits de la branche par défaut sont exclus quand ils changent un fichier déclaré ; le code est juste.
+- Conséquence : tests rouverts pour ajouter ce seul cas, sans toucher aux assertions existantes.

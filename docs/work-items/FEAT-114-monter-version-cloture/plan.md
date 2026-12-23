@@ -39,6 +39,7 @@ Trois briques, chacune en module pur et module d'entrées / sorties (ADR 0026) :
 - Tranche 5, `.claude/atelier.json` : l'agent ne peut pas modifier ce fichier ; l'utilisateur ajoute la clé à la main, avant la revue du chantier (le fichier compte comme du code).
 - Tranche 5, CI : passer `github.base_ref` par une variable d'environnement, jamais dans le texte de `run:` (l'exemple du site aussi). Le job `tests` reste rouge sur la PR tant que le chantier n'est pas clos : c'est voulu.
 - Tranche 5, skill `close` : rappeler les valeurs admises de l'argument dès le départ (la CLI reste juge) ; si `bump-version` échoue, ne pas passer à `set-status done`. Remontée après `done` avec conflit : prendre la version de la branche par défaut par git, commiter la fusion, relancer `bump-version`.
+- Tranche 5, `reference/limites.md` : dire aussi qu'un numéro suivi d'un tiret et d'un texte (`outil-1.2.3-linux.tgz`) est lu comme une préversion (OD2).
 - AC-14 et la fin d'AC-15 ne se vérifient que sur la PR et à la clôture : la revue du chantier le note.
 - Clôture de FEAT-114 : après la montée, lancer aussi `set-status done` et tout `close-check` par la CLI de la branche (`node plugins/atelier/bin/atelier …`) ; celle de `main` (ADR 0008) verrait la montée comme du code et refuserait.
 - Coût : la montée change l'arbre, donc `set-status done` relance tous les contrôles (ADR 0027).
