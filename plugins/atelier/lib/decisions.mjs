@@ -11,6 +11,7 @@ const REVIEW = VOCABULARY.review
 
 const HEADINGS = {
   [CATEGORY.blocking]: 'Points bloquants réglés autrement que par une correction',
+  [CATEGORY.slices]: 'Tranches sans TDD qui modifient du code',
   [CATEGORY.other]: 'Autres décisions',
 }
 
@@ -67,13 +68,15 @@ function hiddenRecords(name, text) {
 
 // The decisions of a work item, in the order of the dossier, each with the `file` and the `lines`
 // that hold it, and the count of the unmarked entries of decisions.md since the signature.
-// Texts are null for an absent document; `signedDecisionsText` is decisions.md at the signature.
-export function decisionRecords({ reviewText, decisionsText, signedDecisionsText }) {
+// Texts are null for an absent document; `signedDecisionsText` is decisions.md at the signature;
+// `slices` are the records of the slices without TDD (see sliceRecords).
+export function decisionRecords({ reviewText, decisionsText, signedDecisionsText, slices }) {
   const journal = journalRecords(decisionsText, signedDecisionsText)
   const of = (file, text, records) => [...hiddenRecords(file, text), ...records].map((record) => ({ ...record, file }))
   const records = [
     ...of(FIXED_NAMES.review, reviewText, reviewRecords(reviewText)),
     ...of(FIXED_NAMES.decisions, decisionsText, journal.records),
+    ...slices,
   ]
   return { records: records.sort((a, b) => a.category - b.category), unmarkedCount: journal.unmarkedCount }
 }
@@ -94,8 +97,12 @@ export function parseBlame(output) {
 
 // The entry shown for a record. `commits`: the commit of each line of its file (empty when the file
 // is in no commit); `rank`: position of a commit in the history, the most recent first. The decision
-// is in its present form since the most recent commit among its lines.
+// is in its present form since the most recent commit among its lines. No line holds it any more for
+// a slice removed from the plan: no commit to give, and nothing left to commit.
 export function datedEntry({ category, reference, reason, problems, lines }, commits, rank) {
+  if (!lines.length) {
+    return { category, reference, reason, commit: null, problems }
+  }
   const found = lines.map((line) => commits[line - 1] ?? null)
   const commit = found.includes(null) ? null : found.reduce((latest, other) => (rank.get(other) < rank.get(latest) ? other : latest))
   return { category, reference, reason, commit, problems: commit ? problems : [...problems, 'décision pas encore commitée'] }

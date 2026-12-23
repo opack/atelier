@@ -7,8 +7,8 @@ import { isTreatment } from './review-points.mjs'
 import { hideCode } from './spec.mjs'
 import { VOCABULARY } from './vocabulary.mjs'
 
-// Categories of the dossier, in its order (2 and 3 are not built yet).
-export const CATEGORY = { blocking: 1, other: 4 }
+// Categories of the dossier, in its order (2 is not built yet).
+export const CATEGORY = { blocking: 1, slices: 3, other: 4 }
 
 const AI = VOCABULARY.amendmentEntries.aiMarker
 const TREATMENTS = VOCABULARY.review.treatments
