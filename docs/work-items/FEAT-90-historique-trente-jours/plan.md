@@ -27,7 +27,7 @@ Contrat : `history` = `{ since, until, incomplete, mergesUnavailable, unattached
 - `lib/overview-page-history.mjs` (nouveau) : rendu, échappement et `utcDate` reçus en paramètres (pas de cycle) ; `lib/overview-page.mjs` : une dizaine de lignes au plus, section entre « Incohérences » et « Relations ».
 - `types/overview.d.ts` : type de la section (aucun nom en `Warning`, sauf un avertissement).
 - `skills/overview/SKILL.md`, `site/reference/commandes.md`, `site/reference/limites.md`.
-- Tests existants de chantiers clos à adapter : `overview-command.test.mjs` (`TOP_LEVEL_KEYS` gagne `history`) ; `helpers-overview-page.mjs` (`modelOf` gagne `history`) ; `overview-follow-ups-command.test.mjs` (FEAT-88 AC-10) : la borne « au plus un appel git de plus que `list --ready` » ne peut plus tenir, elle seule est remplacée, les deux autres restent.
+- Tests existants de chantiers clos à adapter : `overview-command.test.mjs` (`TOP_LEVEL_KEYS` gagne `history`) ; `helpers-overview-page.mjs` (`modelOf` gagne `history`) ; `overview-follow-ups.test.mjs` (FEAT-88 AC-1 : la liste ordonnée des clés du modèle gagne `history`, entre `problems` et `unavailable`) ; `overview-follow-ups-command.test.mjs` (FEAT-88 AC-10) : la borne « au plus un appel git de plus que `list --ready` » ne peut plus tenir, elle seule est remplacée, les deux autres restent.
 
 
 ## Tranches
@@ -39,7 +39,7 @@ Chaque tranche déclare son TDD : une tranche qui n'a rien à tester (doc, site,
 Une tranche qui ne livre que des documents du dossier du chantier (journal, ADR proposé…) se termine par « — sans livrable de code » (forcément « TDD : non ») :
 2. <tranche> — AC couverts : AC-3 — TDD : non — sans livrable de code -->
 1. Contrat, fenêtre et commits rattachés : toutes les clés et leurs types sont posés, décisions et débrayages restent vides, la lecture est écrite pour une liste de dépôts ; `commitFormat` invalide signalé — AC couverts : AC-1, AC-2, AC-3, AC-10, AC-12 — TDD : oui
-2. Signatures et verdicts, clone superficiel, chantiers inconnus écartés (à relire ligne à ligne) — AC couverts : AC-4, AC-6, AC-8, AC-9, AC-13 — TDD : oui
+2. Signatures et verdicts, clone superficiel, chantiers inconnus écartés, décisions montrées même avec un `commitFormat` `null` ou sans `<ID>` (à relire ligne à ligne) — AC couverts : AC-4, AC-6, AC-8, AC-9, AC-10, AC-13 — TDD : oui
 3. Fusions et indisponibilité sans branche de référence (à relire ligne à ligne) — AC couverts : AC-5, AC-7, AC-14 — TDD : oui
 4. Débrayages : constante unique, lignes du message, rattachement en quatre étapes — AC couverts : AC-11 — TDD : oui
 5. Compagnon (clôture, deux dépôts, débrayages du dépôt du projet) et coût git constant — AC couverts : AC-15, AC-18 — TDD : oui

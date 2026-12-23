@@ -79,3 +79,13 @@ Une entrée écrite par l'IA sans accord de l'utilisateur, à tout niveau de sup
 - Contexte : son nom annonce « aucun de plus que list --ready sans bilan », faux dès que l'historique lit git ; retrait autorisé par l'utilisateur.
 - Écarté : garder le nom, parce qu'il annoncerait une borne que le test ne vérifie plus.
 - Conséquence : seul ce membre de phrase est retiré ; aucune assertion ne change.
+
+## 2026-12-23 : la liste figée des clés du modèle (FEAT-88 AC-1) gagne `history`
+- Contexte : `overview-follow-ups.test.mjs` exige la liste exacte des clés ; oublié au plan, relevé par `test-reviewer`, tranché par l'utilisateur.
+- Écarté : ne mettre `history` au modèle que si l'appelant le fournit, parce qu'une clé obligatoire du contrat pourrait manquer en silence.
+- Conséquence : `history` entre `problems` et `unavailable` ; `plan.md` complété.
+
+## 2026-12-23 : la fin de l'AC-10 (décisions montrées sans rattachement par le sujet) se teste en tranche 2
+- Contexte : les décisions sont vides en tranche 1 et aucune tranche ne couvrait ce point ; relevé par `test-reviewer`, tranché par l'utilisateur.
+- Écarté : une simple note au plan, parce que rien n'obligerait à écrire le test.
+- Conséquence : AC-10 ajouté aux AC de la tranche 2, avec un test sur une spec signée (`commitFormat` à `null` et sans `<ID>`).
