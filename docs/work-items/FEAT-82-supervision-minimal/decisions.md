@@ -228,3 +228,18 @@ Conséquence : comme sur `main`, la revue du chantier reprend tous les reports �
 - Une preuve d'une ligne collée à un test d'une ligne entre dans les refus d'exemption. Écarté : s'en remettre à la relecture du code.
 - « Non rattaché » et la preuve ne sont cités que pour les lignes perdues dans le fichier de la preuve ; une fixture retirée d'un autre fichier sort sous le nom de ce fichier. Écarté : citer la preuve partout, au risque de la citer pour une perte sans rapport.
 - Une puce sans `fichier › nom` n'est pas signalée comme telle : retirée d'un test figé, ses lignes figurent déjà en deuxième catégorie. Écarté : une entrée de plus pour un cas peu probable. Conséquence : limite à documenter (tranche 10).
+
+## 2026-12-23 : tranche 6, points de surapprentissage et limites des preuves ponctuelles
+- OD11 : corrigé. Un test voisin annoté sur sa propre ligne (C#, Java, Rust) disparaissait du dossier avec la preuve.
+- OD12 : test ajouté. Une preuve affaiblie en passant dans un autre fichier figure au dossier ; un cas C# courant est ajouté aussi.
+- OD13 : écarté du code, limite à documenter. Un commentaire collé au-dessus d'une preuve sort comme « non rattaché ». Écarté : l'exempter, ce qui complique la partie la plus sensible.
+- OD14 : écarté du code, limite à documenter et consigne pour la skill `plan` (tranche 7). Une preuve nomme un test, pas un groupe : un `describe` nommé est exempté en entier. Écarté : une liste de mots par outil de test.
+- OD15 : écarté du code, limite à documenter. En C#, un voisin annoté sur sa ligne, corps à la ligne suivante, collé à la preuve et retiré avec elle, est pris pour elle ; de même en Kotlin compact. Écarté : rouvrir les tests pour un cas rare.
+- Preuve renommée et affaiblie dans le même changement : prise pour retirée, limite à documenter. Écarté : deviner les renommages.
+
+## 2026-12-23 : tranche 6, choix de lecture des preuves
+- Le nom d'une preuve compte s'il est une chaîne entière derrière un appel, ou le nom d'une fonction déclarée. Écarté : toute occurrence, qui exempterait une assertion citant le nom.
+- « Disparu à la fin » se vérifie dans tous les fichiers de test changés entre les deux bornes. Écarté : le seul fichier d'origine.
+- Une preuve n'est citée que par une entrée dont le titre porte `(Claude)`, en code en ligne `fichier › nom`. Écarté : le texte libre, où un début de nom suffirait.
+- Un commentaire HTML ou un bloc de code non refermé dans le document qui porte les preuves sort en première catégorie, comme pour `review.md` et `decisions.md`.
+- Mesure : la commande répond en moins d'une seconde sur ce chantier (Linux) ; Windows reste à mesurer dans la CI de la PR.
