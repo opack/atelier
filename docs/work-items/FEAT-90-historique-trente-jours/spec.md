@@ -17,7 +17,7 @@ adrs_reviewed: 0060
 tests_reviewed_at: 2026-12-23
 tests_commit: 08bff5a
 slice: 1
-overfit_checked_at: 
+overfit_checked_at: 2026-12-23
 ---
 
 # FEAT-90 Historique des chantiers sur 30 jours
