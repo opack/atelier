@@ -4,7 +4,8 @@ import { setNumberRegistryBeforePush } from '../lib/cli/registry.mjs'
 import { atelierBinaryRun } from './helpers-cli.mjs'
 import { commitFiles, git, runCli, specText, temporaryDirectory } from './helpers.mjs'
 import {
-  cloneOf, pendingLines, REGISTRY, refsOf, registryWorld, setRegistry, traceFile, tracedCommands, writePendingNumbers,
+  cloneOf, pendingLines, REGISTRY, refsOf, registryWorld, setRegistry, traceFile, tracedCommands, withRefusingRemote,
+  writePendingNumbers,
 } from './helpers-registry.mjs'
 
 // The bootstrap of the number registry (ADR 0055): when the remote has no branch `atelier`, the first push on the
@@ -220,6 +221,40 @@ describe('bootstrap of the number registry', () => {
     for (const pushArguments of tracedCommands(trace, 'push')) {
       assert.deepEqual(forcingOrDeleting(pushArguments), [], pushArguments.join(' '))
     }
+  })
+
+  it('sans branche atelier sur le remote, FEAT-131 en attente, push de l’amorçage refusé : code 3, aucune création ni rattrapage annoncés, rien sous le compteur, la branche reste absente, FEAT-131 reste en attente avec en plus le numéro rendu [FEAT-125 AC-1]', () => {
+    withoutRegistry()
+    const clone = cloneOf(bare)
+    writePendingNumbers(clone, 'FEAT-131\tHors ligne\n')
+
+    const run = withRefusingRemote(bare, () => runCli(clone, ['reserve', 'FEAT', 'Titre']))
+
+    assert.equal(run.status, 3, run.output)
+    assert.equal(run.stdout.trim(), 'FEAT-132')
+    assert.ok(!announcesCreation(run.stderr), `aucune création annoncée : ${run.output}`)
+    assert.doesNotMatch(run.stderr, /rattrapé/i)
+    assert.doesNotMatch(run.stderr, /sous le compteur/)
+    assert.equal(git(bare, 'for-each-ref', REGISTRY), '', 'la branche atelier reste absente du remote')
+    assert.doesNotMatch(refsOf(clone), /refs\/remotes\/origin\/atelier$/m, 'aucune ref de suivi vers une racine jamais poussée')
+    assert.deepEqual(pendingLines(clone), ['FEAT-131\tHors ligne', 'FEAT-132\tTitre'])
+  })
+
+  it('--json d’un amorçage dont le push est refusé, FEAT-131 en attente : non réservé (push-failed), FEAT-132 rendu, ni rattrapage, ni collision, ni numéro sous le compteur [FEAT-125 AC-1]', () => {
+    withoutRegistry()
+    const clone = cloneOf(bare)
+    writePendingNumbers(clone, 'FEAT-131\tHors ligne\n')
+
+    const run = withRefusingRemote(bare, () => runCli(clone, ['reserve', '--json', 'FEAT', 'Titre']))
+
+    assert.equal(run.status, 3, run.output)
+    const outcome = JSON.parse(run.stdout)
+    assert.equal(outcome.id, 'FEAT-132')
+    assert.equal(outcome.reserved, false)
+    assert.equal(outcome.reason, 'push-failed')
+    assert.deepEqual(outcome.caughtUp, [])
+    assert.deepEqual(outcome.collisions, [])
+    assert.deepEqual(outcome.belowCounter, [])
   })
 
   it('un clone qui a créé FEAT-131 hors ligne (dossier, branche, commit) et l’a noté en attente réserve FIX en ligne : la racine pose 130, puis reserve FEAT-131, puis reserve FIX-132, sans collision [FEAT-125 AC-23]', () => {

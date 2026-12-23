@@ -1,8 +1,10 @@
 import assert from 'node:assert/strict'
+import { readFileSync } from 'node:fs'
 import { before, describe, it } from 'node:test'
+import { FIXED_NAMES } from '../lib/common.mjs'
 import { commitFiles, git, makeRepository, runCli, specText } from './helpers.mjs'
 import {
-  pendingLines, REGISTRY, REGISTRY_COUNTERS, refsOf, registrySubjects, registryWorld, removePendingNumbers, setHistory,
+  pendingLines, pendingNumbersPath, REGISTRY, REGISTRY_COUNTERS, refsOf, registrySubjects, registryWorld, removePendingNumbers, setHistory,
   setRegistry, traceFile, tracedCommands, trackRegistry, withUnreachableOrigin, writePendingNumbers,
 } from './helpers-registry.mjs'
 
@@ -181,6 +183,20 @@ describe('check of a given identifier without a readable registry', () => {
 
     assert.deepEqual(runs.map((run) => run.status), [3, 3], runs.map((run) => run.output).join('\n'))
     assert.deepEqual(pendingLines(clone), ['FEAT-131\tReprise'])
+  })
+
+  it('remote injoignable, fichier des numéros en attente illisible : non vérifié (code 3), dit que l’identifiant n’a pas pu être noté en nommant le fichier, et laisse le fichier inchangé [FEAT-125 AC-7]', () => {
+    prepareTracked('garbage\n')
+
+    const run = withUnreachableOrigin(clone, () => check(['FEAT-131', 'Reprise']))
+
+    assert.equal(run.status, 3, run.output)
+    assert.ok(run.stderr.includes(FIXED_NAMES.pendingNumbers), `le fichier est nommé : ${run.output}`)
+    assert.ok(run.stderr.includes('garbage') || /ligne 1\b/.test(run.stderr), `l’élément fautif est nommé : ${run.output}`)
+    assert.ok(
+      run.stderr.split('\n').some((line) => line.includes('FEAT-131') && /(?<!\p{L})(?:pas|ni|non)\s+(?:pu\s+)?(?:(?:être|été|le)\s+)?not(?:é|er)/u.test(line)),
+      `FEAT-131 n’a pas pu être noté : ${run.output}`)
+    assert.equal(readFileSync(pendingNumbersPath(clone), 'utf8'), 'garbage\n')
   })
 
   it('remote injoignable : un numéro dont le dossier est commité sur la branche courante est refusé (code 2, work-item-exists), rien noté [FEAT-125 AC-7]', () => {
