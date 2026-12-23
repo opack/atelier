@@ -66,3 +66,8 @@ Une entrée écrite par l'IA sans accord de l'utilisateur, à tout niveau de sup
 - M4 : `bump-version` refuse sur un chantier `draft` ou `abandoned`.
 - M5 : si une nouvelle revue suit la montée, une relance de la clôture peut monter deux fois. Accepté : un numéro est sauté ; limite documentée sur le site.
 - M6 : deux chantiers parallèles montés du même cran livrent le même numéro sans conflit de fusion. Hors de ce chantier ; à inscrire en suite au bilan (`check-merge` pourrait avertir quand aucun fichier de `files` ne figure dans le diff net).
+
+## 2026-12-23 : tests de la tranche 1 complétés après leur relecture (accord de l'utilisateur)
+- Contexte : `test-reviewer` a relevé un trou dans les tests d'AC-1 et un dans ceux d'AC-10.
+- AC-1 : `close-check` nomme la clé `version` fautive aussi quand il refuse une revue périmée, pas seulement quand il accepte. Écarté : ne le vérifier que sur une revue à jour, parce que la clé invalide est alors la cause du refus.
+- AC-10 : un fichier déclaré que git traite comme binaire n'est jamais neutre, modifié seul ou avec la version. Écarté : laisser ce cas à la seule revue du code.
