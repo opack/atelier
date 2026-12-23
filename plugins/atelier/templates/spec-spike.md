@@ -4,6 +4,7 @@ type: SPIKE
 title: {{TITLE}}
 status: draft
 tdd: no              # no par défaut pour un SPIKE ; yes reste possible (process complet : tranches, gel des tests, revues)
+supervision:         # full | light | minimal : vide = défaut du projet (full), fixé à la signature
 branch:              # rempli par `atelier use`, ne pas éditer à la main
 created_at: {{DATE}}
 signed_by:

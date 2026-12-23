@@ -5,6 +5,7 @@
   "scripts": {
     "dev": "vitepress dev",
     "build": "vitepress build",
+    "postbuild": "node ../scripts/check-site.mjs",
     "preview": "vitepress preview"
   },
   "devDependencies": {

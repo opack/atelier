@@ -1,10 +1,12 @@
-// Active work item: reads the pointer file and the spec headers of the current tree.
+// Active work item: reads the pointer file and the spec headers of the current tree; also writes `branch:` and
+// the pointer entry (writeBranchAndPointer).
 
-import { existsSync, readFileSync, readdirSync } from 'node:fs'
+import { existsSync, readFileSync, readdirSync, writeFileSync } from 'node:fs'
 import { join } from 'node:path'
 import { atelierRootOf, parseFrontMatter, FIXED_NAMES } from '../common.mjs'
 import { workItemIdFromDirectoryName } from '../identifiers.mjs'
-import { INVALID_ENTRIES, parsePointer } from '../pointer.mjs'
+import { branchHeaderProblem, INVALID_ENTRIES, parsePointer, withBranchHeader } from '../pointer.mjs'
+import { ensureAtelierDirectory } from './companion.mjs'
 
 export function pointerPath(projectRoot) {
   return join(projectRoot, '.atelier', 'pointer.json')
@@ -61,4 +63,27 @@ export function readSpecHeaders(projectRoot, config) {
     }
   }
   return headers
+}
+
+// Writes, in this order so a failure leaves the rest untouched: `branch:` of the spec (when `writeBranch`), then
+// `alsoWrite()` (other files of the work item), then the pointer entry of `branch`. `fail` reports a refusal.
+export function writeBranchAndPointer({ projectRoot, config, id, branch, entries, specPath, writeBranch, fail, alsoWrite = null }) {
+  try {
+    if (writeBranch) {
+      const specText = withBranchHeader(readFileSync(specPath, 'utf8'), branch)
+      if (specText === null) {
+        fail(`la spec de ${id} n’a pas d’en-tête : impossible d’y écrire « branch: ».`)
+      }
+      const problem = branchHeaderProblem(specText, branch)
+      if (problem) {
+        fail(problem)
+      }
+      writeFileSync(specPath, specText)
+    }
+    alsoWrite?.()
+    ensureAtelierDirectory(projectRoot, config)
+    writeFileSync(pointerPath(projectRoot), `${JSON.stringify({ ...entries, [branch]: id }, null, 2)}\n`)
+  } catch (error) {
+    fail(`écriture impossible (${error.message})`)
+  }
 }

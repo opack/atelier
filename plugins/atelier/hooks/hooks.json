@@ -1,5 +1,5 @@
 {
-  "description": "atelier : blocage du code avant signature, contrôles avant de terminer, rappel du chantier actif, bandeau d'état du chantier.",
+  "description": "atelier : blocage du code avant signature, contrôles avant de terminer, rappel du chantier actif, titre de session du chantier actif, bandeau d'état du chantier.",
   "modules": ["./band.mjs"],
   "hooks": {
     "PreToolUse": [
@@ -21,6 +21,13 @@
       {
         "hooks": [
           { "type": "command", "command": "node \"${CLAUDE_PLUGIN_ROOT}/bin/atelier\" hook-session-start", "timeout": 10 }
+        ]
+      }
+    ],
+    "UserPromptSubmit": [
+      {
+        "hooks": [
+          { "type": "command", "command": "node \"${CLAUDE_PLUGIN_ROOT}/bin/atelier\" hook-title", "timeout": 10 }
         ]
       }
     ]
