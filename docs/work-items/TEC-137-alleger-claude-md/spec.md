@@ -2,7 +2,7 @@
 id: TEC-137
 type: TEC
 title: Alléger le CLAUDE.md du dépôt
-status: signed
+status: done
 tdd: no
 supervision: full
 branch: claude/relaxed-ride-wpmb7b
@@ -12,6 +12,7 @@ signed_at: 2026-12-23
 spec_reviewed_at: 2026-12-23
 reviewed_commit: 9a84a04ff733c3b0db5152b7f48748c88a6170ec
 slice: 1
+done_at: 2026-12-23
 ---
 
 # TEC-137 Alléger le CLAUDE.md du dépôt

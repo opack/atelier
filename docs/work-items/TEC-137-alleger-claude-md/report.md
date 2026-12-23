@@ -49,6 +49,6 @@ Trois revues (tranche unique). La troisième ne relit que la fusion de `main` et
 | RD2 | écarté : l'utilisateur avait validé l'entrée de `decisions.md` avec le commit |
 | RD3 | spec amendée (96d8a94), puce corrigée (5a226c7) |
 
-- Verdict :
-- Validé par :
-- Date :
+- Verdict : accepté
+- Validé par : Opack
+- Date : 2026-12-23
