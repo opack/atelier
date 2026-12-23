@@ -68,7 +68,7 @@ Hors périmètre :
 ## 4. Questions ouvertes
 <!-- Questions à trancher avant ou pendant la conception. Les réponses vont dans decisions.md. Optionnel. -->
 
-Aucune. La définition de la signature (§2, point 3) complète l'AC-3 de l'EPIC-73, avec l'accord de l'utilisateur du 2026-12-23 (`decisions.md`) ; l'AC-3 de l'EPIC reste à amender.
+Aucune. La définition de la signature (§2, point 3) complète l'AC-3 de l'EPIC-73, avec l'accord de l'utilisateur du 2026-12-23 (`decisions.md`) ; l'AC-3 de l'EPIC est amendé le même jour.
 
 ## 5. Critères d'acceptation
 <!-- Format : - [ ] AC-1 : Étant donné …, quand …, alors …

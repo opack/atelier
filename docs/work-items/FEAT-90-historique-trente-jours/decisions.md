@@ -29,4 +29,4 @@ Une entrée écrite par l'IA sans accord de l'utilisateur, à tout niveau de sup
 ## 2026-12-23 : une spec directement `done` et signée compte comme une signature
 - Contexte : après un squash et la suppression de la branche, aucun commit ne fait passer la spec à `signed` (vérifié sur `26da716`).
 - Écarté : la lettre de l'AC-3 de l'EPIC, parce que presque aucune signature d'un chantier livré ne serait montrée.
-- Conséquence : règle acceptée par l'utilisateur ; l'AC-3 de l'EPIC-73 reste à amender.
+- Conséquence : règle acceptée par l'utilisateur ; l'AC-3 de l'EPIC-73 est amendé le même jour.
