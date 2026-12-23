@@ -9,7 +9,7 @@ branch: feat/FEAT-134-modele-effort-dans-plan
 created_at: 2026-12-23
 signed_by: Opack
 signed_at: 2026-12-23
-rel_depends_on: FEAT-81, FEAT-99, FEAT-125
+rel_depends_on: FEAT-81, FEAT-99, FEAT-125, FEAT-82
 spec_reviewed_at: 2026-12-23
 ---
 
@@ -82,11 +82,11 @@ Questions si manquant : qu'est-ce qui est hors périmètre ? Quelle est la plus 
 - **Tests existants** : 16 fichiers de `plugins/atelier/test/`, `helpers.mjs` compris, contiennent l'ancienne forme. Leur reprise va avec le changement de lecture, en tranche 1, avant que le gel ne protège leurs lignes ; si possible par un utilitaire commun de `helpers.mjs` (SD10).
 - **Vocabulaire** : colonnes, champs, valeurs et titre « Revue du chantier » dans `VOCABULARY` ; les séparateurs de segments en sortent s'ils ne servent plus.
 - **Skills** : le moins de prose possible (REF-131 et EPIC-131 vont les alléger). `plan` (§5, forme des tranches), `build`, `review` et `write-tests` (source `plan`, et le plan parmi ce qu'on change si un modèle est refusé), agent `planner`, template `plan.md`. À reprendre aussi pour « sans livrable de code » : les skills `build` et `review`, les agents `implementer`, `reviewer` et `test-writer`, le message de `lib/review.mjs` (SD4).
-- **Site** : `cycle/conception.md`, `cycle/revue.md`, `agent/modes.md`, `reference/commandes.md`, `reference/configuration.md`, `reference/nomenclature.md`, `reference/glossaire.md`, `projet/compagnon.md` ; `projet/installation.md` pour la section « Mise à jour » (SD4).
+- **Site** : `cycle/conception.md`, `cycle/revue.md`, `agent/modes.md`, `reference/commandes.md`, `reference/configuration.md`, `reference/nomenclature.md`, `reference/glossaire.md`, `projet/compagnon.md` ; `reference/mises-a-jour.md` pour la section « Mise à jour » (SD4).
 - **ADR** : l'ADR 0032 réserve le coût des sessions aux options du plugin. L'ADR 0062, proposé avec cette spec, le remplace.
 - **Plugin actif** : celui de `main` (ADR 0008) lit l'ancienne forme. Le plan de ce chantier s'écrit donc à l'ancienne forme, et le chantier se clôt avant sa fusion. L'essai de la nouvelle forme se fait avec `claude --plugin-dir ./plugins/atelier`.
-- **Ordre des chantiers** : FEAT-81 et FEAT-99 sont clos et fusionnés ; FEAT-125 se termine avant celui-ci. FEAT-82, puis FEAT-132, se planifient après sa fusion, directement à la nouvelle forme.
-- **Plans ouverts à reprendre**, relevés le 2026-12-23 : FEAT-62 (tranche 1 sur 16), FEAT-90, FEAT-110 et FEAT-114 (aucune tranche validée), sauf clôture d'ici la fusion. S'y ajoutent ceux du projet client en compagnon, à relever par `atelier list` (SD8). Liste à refaire au bilan.
+- **Ordre des chantiers** : FEAT-81, FEAT-99 et FEAT-125 sont clos et fusionnés. FEAT-82, en cours, se termine et fusionne avant celui-ci, qui peut se concevoir sans l'attendre. FEAT-132 se planifie après la fusion de celui-ci, directement à la nouvelle forme.
+- **Plans ouverts à reprendre**, relevés le 2026-12-23 : FEAT-62, FEAT-90, FEAT-110, FEAT-114, FEAT-133 et FIX-104, sauf clôture d'ici la fusion ; FEAT-82 est clos avant. S'y ajoutent ceux du projet client en compagnon, à relever par `atelier list` (SD8). Liste à refaire au bilan.
 - **FEAT-132** (signée) écrit « Supervision » en segment de la ligne de tranche : à amender dans son propre chantier une fois cette spec signée, avec une dépendance à celui-ci.
 
 ## 4. Questions ouvertes
@@ -144,3 +144,4 @@ Plans de fixture : trois tranches avec et sans choix, revue du chantier réglée
 
 ## Amendements
 <!-- Après signature : une entrée datée par modification de la spec (date, quoi, pourquoi). -->
+- 2026-12-23 : FEAT-82 passe avant ce chantier (§3, `rel_depends_on`), parce qu'il est déjà en cours de réalisation ; plans ouverts relevés de nouveau (§3), parce que FEAT-133 et FIX-104 s'y ajoutent ; l'annonce de la rupture va dans `reference/mises-a-jour.md` (§3), page créée par FEAT-125. Aucun critère ne change.

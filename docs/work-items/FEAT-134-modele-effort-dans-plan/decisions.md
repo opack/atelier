@@ -45,3 +45,9 @@ Une entrée écrite par l'IA sans accord de l'utilisateur, à tout niveau de sup
 - Écarté (SB1) : en `minimal`, n'inscrire au plan que les choix demandés par l'utilisateur, parce qu'il devrait de nouveau penser au bon modèle ; et exiger son accord à tous les niveaux, parce que cela contredit l'ADR 0036.
 - Écarté (SB2) : ne contrôler la forme que dans `check-plan`, parce qu'une tranche mal titrée disparaîtrait en silence.
 - Conséquence : chaque point est cité dans la spec là où il change quelque chose. Retirés comme inutiles : `follow-ups` d'AC-9 et la « Revue du chantier » répétée d'AC-5.
+
+## 2026-12-23 : FEAT-82 avant ce chantier, FEAT-132 après
+- Contexte : FEAT-82 a démarré avant ce chantier, à l'inverse de l'ordre décidé plus haut le même jour. Cette entrée remplace cet ordre ; amendement de la spec du même jour.
+- Décision : FEAT-82 se termine et fusionne avant ce chantier, qui peut se concevoir sans l'attendre. FEAT-132 reste après.
+- Écarté : interrompre FEAT-82 pour garder l'ordre signé, parce que son plan serait à reprendre à la main sans rien y gagner.
+- Conséquence : les plans encore ouverts à la fusion se reprennent à la main ; liste au §3 de la spec, à refaire au bilan.
