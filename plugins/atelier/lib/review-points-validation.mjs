@@ -104,7 +104,8 @@ function overdueReason(treatment, sliceNumber) {
   return target <= sliceNumber ? `reporté vers ${SLICE_WORD} ${target}, non repris` : null
 }
 
-// Points that wait for the user, in file order: { id, section, reason }. `id` is null for what is not
+// Waiting points, in file order: { id, section, reason }, what keeps the AI from validating: they wait
+// for the user, except under a minimal supervision where the AI settles them. `id` is null for what is not
 // a point read in a table of the scope: a `## ` title that is not a review title, a section of an
 // impossible scope or placed after the review under way, and, in the scope, a near-miss table title,
 // a point row outside a table or a row that is not a point.
@@ -217,7 +218,9 @@ export function reviewValidation({ workItem, supervision, supervisionProblem, re
   if (supervision === 'light' || supervision === 'minimal') {
     return waiting.length === 0
       ? result('ai', `supervision ${supervision} et aucun point n’attend l’utilisateur`)
-      : result('user', `supervision ${supervision}, mais ${waiting.length} point(s) attendent l’utilisateur`)
+      : result('user', supervision === 'minimal'
+        ? `supervision ${supervision}, mais ${waiting.length} élément(s) de ${FIXED_NAMES.review} restent à régler avant la validation`
+        : `supervision ${supervision}, mais ${waiting.length} point(s) attendent l’utilisateur`)
   }
   if (supervision === 'full') {
     return result('user', 'supervision full : validée par l’utilisateur')
