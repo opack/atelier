@@ -10,6 +10,7 @@ created_at: 2026-12-23
 signed_by:
 signed_at:
 rel_depends_on: FEAT-81, FEAT-99, FEAT-125
+spec_reviewed_at: 2026-12-23
 ---
 
 # FEAT-134 Modèle et effort par tranche dans le plan
