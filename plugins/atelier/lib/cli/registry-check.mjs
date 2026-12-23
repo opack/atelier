@@ -19,8 +19,9 @@ function readRegistry(root, { remote, remotes }) {
   return { reason: NUMBER_REGISTRY_REASONS.noRemote, message: 'le dépôt n’a aucun remote' }
 }
 
-// → { id, status, reason, message, reservation }, and for an unverified identifier { noted, pendingProblem,
-// noteProblem } (see readPendingNumbers and writePendingNumbers). Arguments already validated.
+// → { id, status, reason, message, reservation }, with { pendingProblem } when the pending numbers were read, and for
+// an unverified identifier { noted, noteProblem } (see readPendingNumbers and writePendingNumbers). Arguments already
+// validated.
 export function checkWorkItemId(projectRoot, config, { id, title }) {
   const root = atelierRootOf(projectRoot, config)
   const chosen = defaultBranchRemote(root)
@@ -44,7 +45,8 @@ export function checkWorkItemId(projectRoot, config, { id, title }) {
   const pending = readPendingNumbers(root)
   const highest = highestKnownNumber(projectRoot, config, chosen.remote, id.split('-')[0])
   if (isNumberRegistryIdBeyondNext(id, highest, pending.entries)) {
-    return refused(NUMBER_REGISTRY_REFUSALS.beyondNextId, `le numéro dépasse le prochain numéro visible, et le registre n’est pas lu : ${registry.message}`)
+    const refusal = refused(NUMBER_REGISTRY_REFUSALS.beyondNextId, `le numéro dépasse le prochain numéro visible, et le registre n’est pas lu : ${registry.message}`)
+    return { ...refusal, pendingProblem: pending.problem }
   }
   const unverified = { ...outcome, status: NUMBER_REGISTRY_CHECK_STATUSES.unverified, reason: registry.reason, message: registry.message, pendingProblem: pending.problem }
   // Without any remote there is no registry to catch up.

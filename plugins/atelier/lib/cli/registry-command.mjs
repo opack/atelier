@@ -68,7 +68,8 @@ function drop(designation) {
 function check(checkArguments, json) {
   const [rawId, title, ...extra] = checkArguments
   const id = rawId?.toUpperCase()
-  const problem = !rawId || title === undefined || extra.length ? USAGE : numberRegistryCheckProblem(id, title)
+  // As in commandReserve, an option of the catch-up is never a title.
+  const problem = !rawId || title === undefined || extra.length || CATCH_UP_OPTIONS.includes(title) ? USAGE : numberRegistryCheckProblem(id, title)
   if (problem) usageError(problem === USAGE ? problem : `${problem}\n${USAGE}`)
   const projectRoot = findProjectRoot()
   reportCheck(checkWorkItemId(projectRoot, requireConfig(projectRoot), { id, title }), json)
