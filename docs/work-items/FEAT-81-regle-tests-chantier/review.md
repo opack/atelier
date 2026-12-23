@@ -135,3 +135,26 @@ Informations : remarques du relecteur sans rien à trancher, sans identifiant ; 
   - Limite, à citer au bilan : une preuve et son utilitaire hors des chemins de test nés dans la dernière tranche en TDD ne se rejouent pas, l'utilitaire n'étant dans aucun commit.
   - La dernière phrase d'`agents/implementer.md:41` vaut aussi pour la revue du chantier quand des tests restent figés ; le brief le dit.
 - Bilan de la revue : aucun bloquant ; neuf corrections directes faites sans question (supervision légère), une décision soumise à l'utilisateur (RD26). Parcours joués par le relecteur en dépôt jetable : `full` avec `RB` tardif, dernière tranche sans TDD, rejeu avec fixture, compagnon sans TDD.
+
+## Revue 2 : tranche 3 : 2026-12-23
+- Commit revu : 7e76096d637eaba13691f0809027a0ef00809c14
+- Base : 4d2c399e1086e09ade0d942d81018375a1e6d68f (`slice_base`)
+- Corrections depuis la revue 1 : 35a72d4
+
+### Bloquant
+| Point | Fichier | Traitement |
+|---|---|---|
+| Aucun | | |
+
+### À discuter
+| Point | Fichier | Traitement |
+|---|---|---|
+| Aucun | | |
+
+- Informations :
+  - Pour la tranche 4 : `site/cycle/revue.md` dit aussi qu'une preuve encore présente n'admet ni exception, ni report, ni requalification, et comment garder le test.
+  - Pour la revue du chantier : « un test déjà écrit ne se nomme pas preuve après coup sans l'utilisateur » (`build`, `review`) admet ce cas avec son accord, alors que l'ADR 0058 veut la preuve nommée avant d'être écrite.
+  - Sans TDD, réécrire un test d'une tranche précédente en invariant peut arrêter `implementer` ; la voie permise est d'ajouter l'invariant, puis de retirer la preuve.
+  - La liste de ce qui peut manquer après une interruption ne cite pas le commit de retrait sans TDD ; `set-reviewed` refuse de toute façon du code non commité.
+  - Au bilan : préciser ce que les deux revues ont joué en plus de l'essai consigné au journal (`full`, sans TDD et compagnon côté CLI seulement).
+- Bilan de la revue : RD17 à RD26 réglés, aucune régression.
