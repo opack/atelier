@@ -196,3 +196,8 @@ Une entrée écrite par l'IA sans accord de l'utilisateur, à tout niveau de sup
 - Une phrase ou quelques mots ajoutés dans chacune. Écarté : s'en tenir aux deux pages du plan, qui laisserait le site se contredire.
 - Dans Commandes, « le modèle ne contient que des codes » est reformulé : il porte maintenant des noms d'auteur, des sujets et des verdicts tels qu'écrits.
 - Conséquence : plan complété.
+
+## 2026-12-23 : fusion de main avant la revue du chantier
+- Contexte : 13 commits de `main`, deux conflits. Résoudre du code après la revue du chantier l'aurait rendue obsolète. Décidé par l'utilisateur.
+- `gitRaw` reçoit un seul objet d'options `{ encoding, input }`, qui réunit l'ajout de `main` et celui du chantier ; l'appel de `version-bump.mjs` est adapté. Écarté : deux paramètres positionnels, peu lisibles.
+- Conséquence : la revue du chantier porte sur le code fusionné.
