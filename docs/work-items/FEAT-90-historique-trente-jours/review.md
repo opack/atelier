@@ -210,3 +210,25 @@ Informations : remarques du relecteur sans rien à trancher, sans identifiant ; 
 
 - Informations : Aucune
 - Bilan de la revue : RD8 et RD9 vérifiés sur 24 combinaisons de la section vide, aucun point nouveau.
+
+## Revue 1 : tranche 7 : 2026-12-23
+- Commit revu : 85409af
+- Base : 5463eb9 (slice_base)
+
+### Bloquant
+| Point | Fichier | Traitement |
+|---|---|---|
+| Aucun | | |
+
+### À discuter
+| Point | Fichier | Traitement |
+|---|---|---|
+| RD10. Rattachement sans `commitFormat`, faux en compagnon | `site/reference/commandes.md:43` | corrigé (3adaff2) |
+| RD11. Décisions manquantes affirmées dans un clone superficiel | `site/reference/limites.md:206` | corrigé (3adaff2) |
+| RD12. Première valeur dite jamais corrigée, même quand son commit a disparu | `site/reference/limites.md:210` | corrigé (3adaff2) |
+| RD13. Détail de l'historique noyé dans une cellule de tableau | `site/reference/commandes.md:43` | corrigé (3adaff2) : sous-section « Historique de la vue d'ensemble » |
+
+- Informations :
+  - Sans branche de référence, hors compagnon aussi, aucun débrayage n'est rattaché par la branche ; Limites ne le dit que pour le compagnon, comme le demande la spec.
+  - Commandes ne cite pas la mention « (date du commit) » de la page ; le modèle (`dateFromCommit`) est décrit.
+- Bilan de la revue : quatre points sur les textes, corrigés. Affirmations vérifiées dans le code et sur des dépôts jetables.
