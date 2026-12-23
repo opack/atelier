@@ -101,3 +101,13 @@ Une entrée écrite par l'IA sans accord de l'utilisateur, à tout niveau de sup
 - Contexte : `project.uncommittedCode` exclut les chemins libres (`docs/**`, `README.md`) ; une passe annulée y laissait ses changements.
 - Écarté : garder cette liste, parce que la documentation resterait fausse en silence.
 - Conséquence : `build` lit `project.uncommitted`, après avoir écrit dans `decisions.md` les décisions déjà rendues.
+
+## 2026-12-23 : aucune tranche en TDD ne se passe de validation (RB1, RD4)
+- Contexte : après un test ajouté puis une coupure, une exception du §0 de `build` enregistrait la trace sans l'utilisateur ; après un amendement, le raccourci sautait `implementer`.
+- Écarté : réserver l'exception aux points de revue, parce que c'est un cas particulier de plus.
+- Conséquence : l'étape 3 suit toujours l'étape 2, au prix parfois d'une question de plus en `full` ; le raccourci ne vaut pas pour une tranche reprise.
+
+## 2026-12-23 : une fois la tranche validée, le code commité se compte depuis son début (RB2)
+- Contexte : le premier commit peut précéder un regel ; `codeCommitted`, compté depuis le gel, restait `false` et l'autopilot s'arrêtait avant la revue.
+- Écarté : déduire « implémentation commitée » de la seule trace, parce que quatre tests existants le contredisent et qu'une tranche sans code partirait vers une revue que `set-reviewed` refuse ; reporter, parce que l'essai buterait dessus.
+- Conséquence : retouche de la CLI, écart au plan ; le test FIX-26 AC-9 pose sa trace plus tard, assertions inchangées.

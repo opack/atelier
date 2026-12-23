@@ -2,7 +2,7 @@
 
 ## Approche
 
-Que des textes : agents, skill `build`, site. Ni commande CLI, ni test, ni option. La passe est une sous-section « Passe de refactorisation » à la fin du §1 de `build`, à laquelle « Sans TDD » renvoie, sans renuméroter les étapes. Chaque agent reçoit 1 à 4 lignes propres à son rôle.
+Des textes : agents, skill `build`, site. Ni commande CLI ni option ; une seule retouche de la CLI, sur le calcul de `codeCommitted` (RB2), avec son test. La passe est une sous-section « Passe de refactorisation » à la fin du §1 de `build`, à laquelle « Sans TDD » renvoie, sans renuméroter les étapes. Chaque agent reçoit 1 à 4 lignes propres à son rôle.
 
 Déroulé de la passe :
 
@@ -22,6 +22,7 @@ Déroulé de la passe :
 - `plugins/atelier/skills/build/SKILL.md` : la passe, le renvoi depuis « Sans TDD », le résumé et les deux commits du §3 (« un commit par tranche » disparaît) ; au §2, une suppression qui met un test au rouge est rétablie et devient une décision, point de revue compris
 - `plugins/atelier/agents/implementer.md` : ordre de préférence, mission « passe », preuves, compte rendu (retraits avec leur preuve, superflu laissé, lignes)
 - `plugins/atelier/agents/` : consigne de rôle des sept autres agents ; classement du code supprimable dans `overfit-checker` et `reviewer`, d'un test redondant dans ces deux-là et `test-reviewer`
+- `plugins/atelier/lib/cli/next-step.mjs` : une fois la trace d'`overfit-checker` enregistrée, le code commité se compte depuis le début de la tranche ; test dans `test/next-step.test.mjs`
 - `site/fondations/principes.md` : huitième principe
 - `site/cycle/implementation.md`, `site/cycle/revue.md`, `site/agent/revue.md`, `site/reference/commandes.md` : la passe, les deux commits, le code supprimable
 - `site/cycle/tests.md`, `site/fondations/supervision.md` : classement d'un test redondant ; premier commit sans question ; moment où s'enregistre la trace d'`overfit-checker` (`implementation.md` aussi)
