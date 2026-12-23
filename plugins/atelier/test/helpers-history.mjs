@@ -3,6 +3,7 @@ import { execFileSync } from 'node:child_process'
 import { mkdirSync, writeFileSync } from 'node:fs'
 import { join } from 'node:path'
 import { readdirSync } from 'node:fs'
+import { readFileSync } from 'node:fs'
 import { headOf, temporaryDirectory, writeWorkItem } from './helpers.mjs'
 import { atelierWithEnv } from './helpers-companion.mjs'
 
@@ -99,4 +100,11 @@ export function historyCallsOf(directory, env = {}) {
   const calls = readdirSync(traces, { recursive: true, withFileTypes: true }).filter((entry) => entry.isFile()).length
   assert.ok(calls > 0, 'aucune trace de git : GIT_TRACE2_EVENT ignoré')
   return { history, calls }
+}
+
+// The page written by `atelier overview --html` run at NOW (exit code 0 checked), as HTML.
+export function historyPageOf(directory) {
+  const result = atelierWithEnv(directory, { NODE_OPTIONS }, 'overview', '--html')
+  assert.equal(result.status, 0, result.output)
+  return readFileSync(join(directory, '.atelier', 'overview.html'), 'utf8')
 }

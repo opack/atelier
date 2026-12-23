@@ -5,6 +5,8 @@ import { describe, it } from 'node:test'
 import { git, temporaryDirectory, writeWorkItem } from './helpers.mjs'
 import { NOW, attachedCommits, attachedSubjects, beforeNow, commitAt, gitAt, historyOf, historyRepository } from './helpers-history.mjs'
 import { historyCallsOf } from './helpers-history.mjs'
+import { historyPageOf } from './helpers-history.mjs'
+import { sectionTitled, visibleText } from './helpers-overview-page.mjs'
 
 // `atelier overview --json`, section `history`, on real repositories: the window, the commits read and
 // their attachment to a work item by the identifier of their subject.
@@ -250,5 +252,20 @@ describe('git calls of the history', () => {
       assert.deepEqual(history.workItems.map(({ decisions, bypasses }) => [decisions.length, bypasses.length]), Array(count).fill([2, 1]), 'chaque chantier de la fixture doit avoir une fusion, une signature et un débrayage')
     }
     assert.equal(double.calls, single.calls)
+  })
+})
+
+describe('atelier overview --html, history section', () => {
+  it('auteurs montrés sans adresse : ni celle de l’auteur ou du committer dans la page, ni celle qu’un nom d’auteur contient [FEAT-90 AC-12]', () => {
+    const directory = historyRepository()
+    const addresses = { authorEmail: 'auteur@prive.example', committer: 'committer@prive.example', committerEmail: 'committer@prive.example' }
+    commitAt(directory, 'docs(work-items): [FEAT-1] commit', { ...inWindow, ...addresses, author: 'Jean <jean@x.fr>' })
+    commitAt(directory, 'chore: réparation\n\nAtelier-Bypass: panne', { ...inWindow, ...addresses, author: 'paul.b@y.example' })
+    const html = historyPageOf(directory)
+    const section = visibleText(sectionTitled(html, 'Historique'))
+    for (const author of ['Jean jean', 'paul.b']) {
+      assert.ok(section.includes(author), `auteur « ${author} » absent : ${section}`)
+    }
+    assert.doesNotMatch(html, /@(x\.fr|y\.example|prive\.example)/)
   })
 })

@@ -70,7 +70,7 @@ describe('section « Incohérences » of the page: place and families', () => {
         const order = headings(pageOf(problems, fields)).map((heading) => (heading.startsWith('Suites ouvertes') ? 'Suites ouvertes' : heading))
         const ready = order.indexOf('Prêts et bloqués')
         assert.ok(ready >= 0, order.join(' | '))
-        assert.deepEqual(order.slice(ready), ['Prêts et bloqués', 'Suites ouvertes', TITLE, 'Relations'], order.join(' | '))
+        assert.deepEqual(order.slice(ready), ['Prêts et bloqués', 'Suites ouvertes', TITLE, 'Historique', 'Relations'], order.join(' | '))
       }
     }
   })
