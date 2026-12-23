@@ -149,4 +149,16 @@ describe('vocabulaire donné à chaque appel dans lib/', () => {
       assert.deepEqual(names.filter((name) => !concerned.has(name)), [], `lib/${path} : fonctions sans paramètre vocabulary`)
     }
   })
+
+  it('les fonctions qui reçoivent le texte d’un bilan ou de decisions.md, ou qui en écrivent une ligne, prennent un vocabulaire, que la règle exige à chaque appel [FEAT-62 AC-15]', () => {
+    const concernedNames = {
+      'follow-ups.mjs': ['readFollowUpsSection', 'parseFollowUps', 'closeFollowUp', 'reportCloseProblems'],
+      'adr.mjs': ['adrCloseProblems'],
+      'pointer-move.mjs': ['moveEntry'],
+    }
+    for (const [path, names] of Object.entries(concernedNames)) {
+      const concerned = vocabularyFunctions(significantTokens(readFileSync(join(libDirectory, path), 'utf8')))
+      assert.deepEqual(names.filter((name) => !concerned.has(name)), [], `lib/${path} : fonctions sans paramètre vocabulary`)
+    }
+  })
 })

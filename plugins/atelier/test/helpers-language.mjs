@@ -38,4 +38,17 @@ function englishReviewTextOf(sections) {
   return `# Review : FEAT-20 Example\n\n<!-- instruction -->\n\n${body.join('\n')}`
 }
 
-export { englishPlan, englishReviewTextOf }
+// A report.md in English whose « Follow-ups » section holds `followUps`.
+const englishReportOf = (followUps) => `# Report : FEAT-21 Example
+
+## 6. Accepted debt
+- F9 : a limit, not a follow-up.
+
+## 7. Follow-ups
+${followUps}
+
+## 8. Review verdict
+- F8 : not a follow-up either.
+`
+
+export { englishPlan, englishReviewTextOf, englishReportOf }
