@@ -2,13 +2,13 @@
 id: FEAT-99
 type: FEAT
 title: Réutiliser le passage vert d'un contrôle lancé par l'agent
-status: draft
+status: signed
 tdd: yes
 supervision: light
 branch: feat/FEAT-99-reutiliser-passage-vert
 created_at: 2026-12-08
-signed_by:
-signed_at:
+signed_by: Opack
+signed_at: 2026-12-23
 rel_parent: EPIC-97
 rel_depends_on: FEAT-98
 spec_reviewed_at: 2026-12-23
@@ -46,9 +46,9 @@ Hors périmètre : une commande proche mais pas identique (tube, redirection, ar
 ## 3. Points techniques identifiés
 <!-- Fichiers / couches concernés, contraintes, dépendances. Optionnel. -->
 - Hook nouveau après l'outil Bash (`PostToolUse`, matcher `Bash`) dans `plugins/atelier/hooks/hooks.json`, qui ne fait que lancer une commande `atelier hook-*` nouvelle (ADR 0026). Un filtre dans `hooks.json` serait statique, alors que la commande à reconnaître vient de la configuration de chaque projet ; un filtre dans `hooks/band.mjs` contredirait l'ADR 0026. Le hook lance donc un `node` par commande Bash, ce qu'EPIC-97 §4 accepte (SB3).
-- Entrée du hook : `tool_input.command`, `tool_input.run_in_background`, `cwd`, `tool_response`. La forme de `tool_response` pour une commande passée en arrière-plan n'est pas documentée par Claude Code : à la conception, capturer de vraies entrées (commande terminée, lancée en arrière-plan, passée en arrière-plan après le délai) et les consigner dans `decisions.md` (SB2).
+- Entrée du hook : `tool_input.command`, `tool_input.run_in_background`, `cwd`, `tool_response`. La forme de `tool_response` pour une commande passée en arrière-plan n'est pas documentée par Claude Code : à la conception, capturer de vraies entrées (commande terminée ; lancée en arrière-plan ; passée en arrière-plan après le délai ; lancée après un `cd` vers un sous-dossier fait dans un appel Bash précédent ; `diff` ou `grep` qui sort avec le code 1) et les consigner dans `decisions.md`. Si l'une montre qu'une condition de l'AC-4 n'est pas observable, revenir à l'utilisateur avant de valider le plan (SB2, SD10).
 - Racine : `findProjectRoot` rend `CLAUDE_PROJECT_DIR` sans regarder le `cwd` reçu ; comparer les deux par `comparablePath` (`lib/cli/companion-roots.mjs`), pour les liens et la casse (SB1).
-- État partagé : `.atelier/gate.json` (`checksGreenOn`, `withGreen` dans `lib/checks.mjs` ; `workingTreeId` dans `lib/cli/checks.mjs`). Une seule clé nouvelle porte les verts partiels : un état du code et la liste des **commandes** vertes sur cet état (pas les noms des contrôles, dont la commande peut changer sans que l'état change, en compagnon). Elle est remplacée dès que l'état change ; une forme inattendue vaut « aucun vert partiel » (SD3). Le vert complet s'écrit par `withGreen(…, 'full')`.
+- État partagé : `.atelier/gate.json` (`checksGreenOn`, `withGreen` dans `lib/checks.mjs` ; `workingTreeId` dans `lib/cli/checks.mjs`). Une seule clé nouvelle porte les verts partiels : un état du code et la liste des **commandes** vertes sur cet état (pas les noms des contrôles, dont la commande peut changer sans que l'état change, en compagnon). Elle est remplacée dès que l'état change ; une forme inattendue vaut « aucun vert partiel » et se signale par un message qui nomme le fichier et la clé, comme `readPointer` pour le pointeur (SD3, SB6). `gate.json` n'est lu que pour une commande reconnue comme contrôle (AC-7) : le message ne revient pas à chaque commande Bash. Le vert complet s'écrit par `withGreen(…, 'full')`.
 - `CLAUDE.md` de ce dépôt, section Commandes, et liste des commandes qui lisent l'entrée standard, section Conventions.
 - Pages du site qui énumèrent les sources d'un vert complet ou les hooks (SD5) : `reference/configuration.md` (étape 5 du contrôle de fin de tour, fichier `gate.json`), `reference/commandes.md` (`atelier checks`, liste des `hook-*`), `guide/commande-reduite.md` (Conséquences), `reference/limites.md`.
 - Tests existants à adapter dès l'écriture des tests (SD9) : `test/band-mod.test.mjs`, qui compare tout le bloc `hooks` de `hooks.json`, et `stdinCommands` dans `test/helpers-cli.mjs`.
@@ -71,11 +71,11 @@ Questions si manquant : chaque critère peut-il devenir un test, ou se vérifier
   - elle a échoué, a été interrompue, ou son code de sortie non nul a été interprété comme un non-échec ;
   - elle est lancée depuis un autre dossier que la racine (sous-dossier, worktree d'un sous-agent) ;
   - l'entrée ne permet pas de le savoir : `cwd` absent, `tool_response` absent ou de forme inattendue.
-- [ ] AC-5 : Étant donné un projet sans contrôle configuré ou sans configuration atelier, une configuration, une entrée de hook ou un `gate.json` illisible, ou un état du code impossible à calculer, quand une commande Bash se termine, alors le hook sort avec le code 0, sans rien afficher ni bloquer, et n'enregistre aucun vert (SD7).
+- [ ] AC-5 : Étant donné un projet sans contrôle configuré ou sans configuration atelier, une configuration ou une entrée de hook illisible, ou un état du code impossible à calculer, quand une commande Bash se termine, alors le hook sort avec le code 0, sans rien afficher ni bloquer, et n'enregistre aucun vert (SD7).
 - [ ] AC-6 : Étant donné un état vert complet enregistré par ce hook, quand `atelier checks`, `close-check` ou `set-status done` s'exécute sur cet état, alors les contrôles ne sont pas relancés, comme après `atelier checks` (`--force` relance toujours).
 - [ ] AC-7 : Étant donné une commande Bash qui n'est pas un contrôle, quand elle se termine, alors le hook ne lance qu'un `node`, ne calcule pas l'état du code (`gate-index` intact) et n'écrit rien (`gate.json` intact) ; le surcoût par commande est mesuré et consigné au bilan (SB3).
 - [ ] AC-8 : Étant donné `CLAUDE.md` de ce dépôt et le site, quand on les lit, alors la section Commandes invite à vérifier par `atelier checks` ; les pages Configuration, Commandes et Commande réduite comptent le contrôle lancé à l'identique par l'agent parmi les sources d'un vert complet ; et la page Limites dit qu'un fichier modifié par un autre processus pendant la commande n'est pas vu, que l'état du shell de l'agent (alias, fonctions, variables exportées comme `NODE_OPTIONS`) ne l'est pas non plus, et que l'agent et atelier n'utilisent pas forcément le même shell (SD4) ; vérifié en revue.
-- [ ] AC-9 : Étant donné un `gate.json` qui porte d'autres clés (`lastBlock`, `reportedAdr`, etc.), quand le hook enregistre un vert partiel ou complet, alors ces clés sont conservées ; et un `gate.json` sans la clé des verts partiels, ou où elle a une forme inattendue, est lu comme sans vert partiel, sans erreur (SD3).
+- [ ] AC-9 : Étant donné un `gate.json` qui porte d'autres clés (`lastBlock`, `reportedAdr`, etc.), quand le hook enregistre un vert partiel ou complet, alors ces clés sont conservées ; un `gate.json` sans la clé des verts partiels est lu comme sans vert partiel, sans message (SD3) ; et quand cette clé a une forme inattendue, ou que `gate.json` est illisible, alors son contenu fautif est ignoré (aucun vert n'en est tiré) et le hook affiche un message qui nomme le fichier et, le cas échéant, la clé, sans bloquer (code 0) (SB6, ADR 0037).
 
 ## 6. Non-fonctionnel
 <!-- Une ligne chacun, ou « N/A » + raison.
