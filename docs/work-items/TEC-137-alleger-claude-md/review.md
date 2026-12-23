@@ -48,3 +48,23 @@ Informations : remarques du relecteur sans rien à trancher, sans identifiant ; 
   - `--suite` affiche aussi le nombre de tests et les conditions de mesure ; le résumé court de `CLAUDE.md:41` reste juste.
   - Version du plugin à monter avant la fusion.
 - Bilan de la revue : RD1 et RD3 réglés, traitement de RD2 recevable, aucune régression ; AC-1 à AC-4 atteints, AC-5 par `atelier checks`.
+
+## Revue 3 : chantier : 2026-12-23
+- Commit revu : 464c73302ad9a980cf2603686aeeec2a54a87467
+- Base : c8c47bc43673b28284c9c6e676608b0ca7c39c1d
+- Corrections depuis la revue 2 : 464c733 (fusion de `main`, conflit résolu sur `CLAUDE.md`)
+
+### Bloquant
+| Point | Fichier | Traitement |
+|---|---|---|
+| Aucun | | |
+
+### À discuter
+| Point | Fichier | Traitement |
+|---|---|---|
+| Aucun | | |
+
+- Informations :
+  - Taille après la fusion : 8 725 octets, contre 9 971 pour le `CLAUDE.md` de `main`.
+  - La version du plugin est celle de `main`.
+- Bilan de la revue : les trois précisions ajoutées par `main` sont reprises, aucune puce raccourcie n'est revenue, les autres fichiers de `main` sont intacts ; AC-1 à AC-4 atteints, AC-5 par `atelier checks`.
