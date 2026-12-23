@@ -53,3 +53,16 @@ Une entrée écrite par l'IA sans accord de l'utilisateur, à tout niveau de sup
 - Conséquence : la spec est à amender (limite AB1 dans AC-16, commit de fusion AD2 dans la règle de neutralité et ses critères).
 
 ## 2026-12-23 : ADR 0045 acceptée par Claude
+
+## 2026-12-23 : plan en cinq tranches, instantané de l'arbre par index séparé
+- Contexte : le planner proposait huit tranches ; l'utilisateur les a trouvées trop nombreuses.
+- Écarté : huit tranches, parce que la clé `version` seule est trop mince et que la skill, ce dépôt et le site ne portent pas de logique ; quatre tranches (fusionner les deux de `bump-version`), parce que la restauration des fichiers mérite une revue courte.
+- Écarté : `git status` et empreintes (esquisse du §3 de la spec), parce qu'il faudrait en plus garder le contenu des fichiers déjà modifiés.
+- Conséquence : la tranche 5 (prose, configuration, site) est sans TDD, en écart au `tdd: yes` de la spec.
+
+## 2026-12-23 : manques de la spec relevés à la conception
+- M1 et M2 : amendement à faire avant la tranche 4. Un EPIC à branche d'intégration jugé par `check-merge` et encore `signed` fait échouer ; la spec cite les ADR en vigueur (0039, 0041, 0045) et dit pourquoi le statut se lit dans `HEAD` (une PR se juge sur ses commits).
+- M3 : une clé `version` invalide est un avertissement de `close-check`, pas un refus. Écarté : refuser, parce qu'un `SPIKE` ou un `EPIC` n'a rien à monter.
+- M4 : `bump-version` refuse sur un chantier `draft` ou `abandoned`.
+- M5 : si une nouvelle revue suit la montée, une relance de la clôture peut monter deux fois. Accepté : un numéro est sauté ; limite documentée sur le site.
+- M6 : deux chantiers parallèles montés du même cran livrent le même numéro sans conflit de fusion. Hors de ce chantier ; à inscrire en suite au bilan (`check-merge` pourrait avertir quand aucun fichier de `files` ne figure dans le diff net).
