@@ -18,6 +18,7 @@ pseudoVocabulary.plan.yes = 'sí'
 pseudoVocabulary.review.treatments.fixed = 'corrigió'
 pseudoVocabulary.followUps.closures.done = 'cerró'
 pseudoVocabulary.adr.scope.project = 'aquí'
+pseudoVocabulary.adr.fields.supersedes = 'Reemplazó'
 
 export { pseudoVocabulary }
 
