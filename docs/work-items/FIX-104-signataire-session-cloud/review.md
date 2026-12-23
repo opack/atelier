@@ -99,7 +99,7 @@ Informations : remarques du relecteur sans rien à trancher, sans identifiant ; 
 ### Bloquant
 | Point | Fichier | Traitement |
 |---|---|---|
-| RB1. Le site dit « la personne qui décide » là où l'ADR 0049 impose « l'utilisateur » | 7 pages de `site/`, dont `reference/configuration.md:139` (titre et ancre) | |
+| RB1. Le site dit « la personne qui décide » là où l'ADR 0049 impose « l'utilisateur » | 7 pages de `site/`, dont `reference/configuration.md:139` (titre et ancre) | corrigé (f82d2e4) |
 
 ### À discuter
 | Point | Fichier | Traitement |
