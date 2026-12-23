@@ -15,7 +15,7 @@ La revue se fait par tranche, juste après son implémentation : un diff de la t
 | Revue | Moment | Diff relu | Mandat |
 |---|---|---|---|
 | **De tranche** | Après chaque tranche | Depuis le début de la tranche (`slice_base`), depuis la branche par défaut pour la tranche 1 | Ligne à ligne, les huit dimensions ci-dessous |
-| **Du chantier** | Après la dernière tranche | Tout le chantier, depuis la branche par défaut | Transversal : chaque AC couvert par un test qui passe, ou par le moyen hors test que la spec nomme, cohérence entre tranches, restes de tranches précédentes, écarts entre spec, plan, décisions et code |
+| **Du chantier** | Après la dernière tranche | Tout le chantier, depuis la branche par défaut | Transversal : chaque AC couvert par un test qui passe, ou par le moyen hors test que la spec nomme (ou par une [preuve ponctuelle](#tests-de-chantier-et-preuves-ponctuelles) retirée et tracée), cohérence entre tranches, restes de tranches précédentes, écarts entre spec, plan, décisions et code |
 
 Un chantier sans plan, ou à une seule tranche, a une seule revue, sur tout le diff, ligne à ligne : il n’y a pas de revue du chantier.
 
@@ -39,7 +39,7 @@ Le sous-agent `reviewer` relit le diff sans avoir participé à l’écriture du
 
 | Dimension | Exemples |
 |---|---|
-| Conformité à la spec | Chaque AC couvert par un test qui passe, ou par le moyen hors test que la spec nomme ; pas de hors périmètre |
+| Conformité à la spec | Chaque AC couvert par un test qui passe, ou par le moyen hors test que la spec nomme (ou par une preuve ponctuelle retirée et tracée) ; pas de hors périmètre |
 | Sécurité | Autorisation vérifiée côté serveur, entrées validées, aucun secret |
 | Performance | Requêtes en boucle, lectures excessives, abonnements non nettoyés |
 | Accessibilité | Clavier, ARIA, contraste, textes localisés |
@@ -62,6 +62,17 @@ Le relecteur rend quatre listes : les bloquants (`RB`), puis les points à discu
 - **Information** : une remarque sans rien à trancher. Elle n’a ni identifiant ni traitement, et n’entre jamais dans les tableaux de `review.md` : elle s’écrit en texte libre sous la revue. Si l’utilisateur veut la traiter, elle devient un point nouveau, avec son numéro.
 
 L’agent peut relever une correction directe en décision (elle touche en fait la spec, ou admet plusieurs options), jamais abaisser une décision ni un bloquant. Ce classement dit qui tranche selon le [niveau de supervision](../fondations/supervision) : voir [Traiter chaque point](#_3-traiter-chaque-point). L’`overfit-checker` classe ses points de la même façon ([Implémentation](./implementation)).
+
+### Tests de chantier et preuves ponctuelles
+
+Le relecteur applique la règle des [tests du projet et des tests de chantier](./tests#tests-du-projet-et-tests-de-chantier) :
+
+- **`RD`** : un test de chantier qui n’est ni un invariant positif ni une preuve nommée ; un retrait sans trace dans `decisions.md`, ou une trace non complétée après une correction qui touche ce que la preuve vérifiait ;
+- **`RB`** : une preuve encore présente à la revue de la dernière tranche qui livre du code, ou à celle du chantier.
+
+Il ne signale ni une preuve nommée présente dans une tranche antérieure, ni son retrait tracé, ni un AC que seule la preuve retirée couvrait quand `decisions.md` en porte la trace.
+
+La correction d’une preuve encore présente est son [retrait](./implementation#retrait-d-une-preuve-ponctuelle). En `light` et `minimal`, il se fait sans question ; la validation de la revue reste à l’utilisateur, comme pour tout bloquant. En `full`, l’accord est donné à la réouverture des tests, sans TDD à la validation du commit. Tant que le test est nommé preuve, ce point n’admet ni exception, ni report, ni requalification qui laisserait le test en place ; `écarté` ne vaut que pour un point non fondé (preuve déjà retirée, ou test qui n’est pas la preuve), sur décision de l’utilisateur. Pour garder le test, l’utilisateur le fait réécrire en invariant positif durable, ou ne le nomme plus preuve au plan (ou à la spec, par [amendement](./amendement)) ; sinon la [clôture](./cloture#preuves-ponctuelles-au-bilan) refuse.
 
 ### Taille et rangement
 
@@ -87,7 +98,7 @@ Un bloquant est toujours à corriger : son bilan justifie sa gravité. Si le co�
 
 Quand la correction pèse nettement plus lourd que le problème, le relecteur propose aussi l’**option la moins chère** : documenter la limite, un message d’erreur clair, ou un chantier séparé. Pour un bloquant, cette option doit supprimer le problème (refuser un cas par une erreur claire plutôt que le prendre en charge, par exemple) : documenter ou reporter ne suffit pas.
 
-L’agent présente à l’utilisateur chaque point par son identifiant suivi d’un résumé du problème, puis la correction, les deux coûts, le verdict du relecteur et son propre avis : `RD1, la liste vide plante l’affichage : je propose…, ça coûte…, sinon…, avis : …`. Une décision ou un bloquant vient en plus avec les options, une recommandation et la conséquence de chacune. Corriger n’est pas le choix par défaut : l’utilisateur tranche avec les deux coûts sous les yeux, sauf les corrections directes en supervision `light`, que l’agent fait sans demander à l’utilisateur et lui annonce en une ligne chacune. Les mêmes règles de présentation valent pour `spec-critic` à la [signature](./signature), où l’utilisateur tranche chaque point à tous les niveaux, et pour `overfit-checker` à l’[implémentation](./implementation), qui classe ses points comme le relecteur.
+L’agent présente à l’utilisateur chaque point par son identifiant suivi d’un résumé du problème, puis la correction, les deux coûts, le verdict du relecteur et son propre avis : `RD1, la liste vide plante l’affichage : je propose…, ça coûte…, sinon…, avis : …`. Une décision ou un bloquant vient en plus avec les options, une recommandation et la conséquence de chacune. Corriger n’est pas le choix par défaut : l’utilisateur tranche avec les deux coûts sous les yeux, sauf les corrections directes en supervision `light`, que l’agent fait sans demander à l’utilisateur et lui annonce en une ligne chacune, et le [retrait d’une preuve ponctuelle](#tests-de-chantier-et-preuves-ponctuelles). Les mêmes règles de présentation valent pour `spec-critic` à la [signature](./signature), où l’utilisateur tranche chaque point à tous les niveaux, et pour `overfit-checker` à l’[implémentation](./implementation), qui classe ses points comme le relecteur.
 
 La revue de l’agent précède celle de l’utilisateur, elle ne la remplace pas. Voir [Relire du code généré](../agent/revue).
 
@@ -98,7 +109,7 @@ Qui décide du traitement dépend du [niveau de supervision](../fondations/super
 - **`full`** : l’utilisateur décide du traitement de chaque point ;
 - **`light`** : l’agent fait les corrections directes sans demander à l’utilisateur (`corrigé` ou `test ajouté`) et les lui annonce ; les décisions et les bloquants reviennent à l’utilisateur, comme en `full`, et requalifier un bloquant aussi. Une correction directe qui se révèle autre chose en cours de route (elle touche la spec, un test figé, une interface publique, ou une autre correction s’impose) redevient une décision et revient à l’utilisateur.
 
-À tous les niveaux, une correction qui demande d’amender la spec, ou de modifier ou retirer une assertion figée, arrête l’agent, qui sollicite l’utilisateur avec options, recommandation et conséquence. Ajouter un test, ou le reformuler sans changer ses assertions, n’est pas soumis à l’utilisateur en `light`.
+À tous les niveaux, une correction qui demande d’amender la spec, ou de modifier ou retirer une assertion figée, arrête l’agent, qui sollicite l’utilisateur avec options, recommandation et conséquence. Ajouter un test, ou le reformuler sans changer ses assertions, n’est pas soumis à l’utilisateur en `light`. Seule exception à l’arrêt sur une assertion figée : le retrait d’une preuve ponctuelle nommée au plan (ou à la spec, sans plan), dans la tranche qui la retire ou sur un point `RB`.
 
 Les traitements possibles :
 

@@ -31,6 +31,7 @@ Question si manquant : qu'est-ce qui pourrait changer pour l'utilisateur malgré
 
 ## 5. Vérification
 <!-- Comment prouve-t-on que ça marche : CI verte, test de règles, déploiement sur un environnement, mesure avant / après.
+Un test d'un comportement gardé est durable et reste ; un test qui ne prouve que ce chantier (migration, forme retirée) et ne se réécrit pas en invariant est une preuve ponctuelle, retirée avant la revue de la dernière tranche qui livre du code : la nommer au plan, ou ici sans plan.
 Format : - AC-1 : Étant donné …, quand …, alors … -->
 
 ## 6. Retour arrière

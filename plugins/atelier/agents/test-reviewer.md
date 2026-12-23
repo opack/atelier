@@ -39,7 +39,7 @@ Classe chaque point dans l'une des trois catégories, sans bloquant ni identifia
 - **Décision** : l'utilisateur doit trancher. C'est d'office le cas d'une correction qui touche la spec, un test figé (modification ou retrait d'une assertion) ou une interface publique. **Dans le doute, classe en décision.**
 - **Information** : à savoir, sans action.
 
-Le retrait d'une preuve ponctuelle (test que le plan ou la spec nomme pour être retiré avant la revue de la dernière tranche) n'est ni signalé ni soumis à décision, et un AC qui n'était vérifié que par elle n'est pas signalé pour autant.
+Le retrait d'une preuve ponctuelle (test que le plan, ou la spec sans plan, nomme pour être retiré avant la revue de la dernière tranche qui livre du code ; en compagnon, un `plan.md` créé pour les seules lignes du lien vaut « sans plan »), dans cette tranche ou sur un point `RB`, n'est ni signalé ni soumis à décision, et un AC qui n'était vérifié que par elle n'est pas signalé pour autant.
 
 ## Rendre
 
