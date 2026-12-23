@@ -200,3 +200,7 @@ Une entrée écrite par l'IA sans accord de l'utilisateur, à tout niveau de sup
 - U1, mots-clés cités par les messages : une consigne qui dit quoi écrire dans un document cite les mots-clés de la langue de ce document (« TDD : yes », « no code deliverable », « previous freeze ») ; un affichage d'état (« TDD de la tranche 1 : oui ») reste en français jusqu'à FEAT-63. Écarté : tout citer en français, qui ferait écrire des mots qu'atelier refuse ; tout citer dans la langue du document, qui mêlerait deux langues dans l'affichage.
 - Langue inconnue sur un chantier signé : `status` et le bandeau sont traités à la tranche 9, avec l'étape `unreadable`. Écarté : un test et du code provisoires à la tranche 4, parce que le cas demande une modification à la main après la signature et que rien n'est livré avant la fin du chantier.
 - U2, AC-6 est rattaché aussi à la tranche 4 : le refus d'un titre français dans un plan anglais y est testé.
+
+## 2026-12-23 (Claude) : OD17, tranche reprise d'un chantier anglais qui a déjà des amendements
+- Contexte : relevé par test-reviewer (tranche 4) ; `sliceResumed` compare la spec du début de la tranche et la spec actuelle, et aucun test anglais n'avait d'amendement au début : une conversion à moitié faite serait passée.
+- Conséquence : test ajouté avant le gel.
