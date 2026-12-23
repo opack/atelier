@@ -203,7 +203,7 @@ export type HistoryCommit = {
 }
 
 // A human decision. `date`: a day (YYYY-MM-DD) as written in the document, or the full `committedAt`
-// of `commit`, which it always is when `dateFromCommit`.
+// of `commit`, which it always is when `dateFromCommit`; a merge has the latter, `dateFromCommit` false.
 export type HistoryDecision = {
   kind: 'signature' | 'verdict' | 'merge' | 'closure'
   date: string

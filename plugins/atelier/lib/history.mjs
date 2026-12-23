@@ -1,6 +1,6 @@
 // Section `history` of the overview (contract in types/overview.d.ts): the window of the last 30 days,
-// the attachment of its commits to the work items and the assembly of the section (the decisions are
-// found by history-decisions.mjs).
+// the attachment of its commits to the work items and the assembly of the section (the signatures and
+// verdicts are found by history-decisions.mjs, the merges by merge-commit.mjs).
 // Pure functions: no access to the disk, git or the environment.
 
 import { subjectIdentifier } from './conventions.mjs'
@@ -49,7 +49,8 @@ export function withoutAddresses(name) {
 const DECISION_KINDS = ['merge', 'closure', 'verdict', 'signature']
 
 // The actions a commit is shown as, [{ id (null when unattached), decision or commit }]: its
-// decisions, otherwise the commit itself, attached by its subject.
+// decisions, otherwise the commit itself, attached by its subject. `date` of a decision: null when
+// that of its document is unreadable, absent for a merge, which its commit dates.
 function actionsOf(commit, decisions, id) {
   if (!decisions.length) {
     return [{ id, commit }]
@@ -62,9 +63,10 @@ function actionsOf(commit, decisions, id) {
 // The section, from `repositories`: [{ repository ('project' or 'companion'), template (commitFormat
 // that attaches its commits, null for none), shallow (history cut by a shallow clone), commits (those
 // of the window: { hash, committedAt, author, subject }, in the topological order of git), decisions
-// (firstDecisions of its documents) }]. `knownIds` (has()): the known work items. Work items, their
-// decisions and their commits come most recent first.
-export function historySection({ generatedAt, knownIds, repositories }) {
+// (firstDecisions of its documents, and the merges as { hash, id, kind }) }]. `knownIds` (has()): the
+// known work items. `mergesUnavailable`: why the merges cannot be read, null when they can. Work items,
+// their decisions and their commits come most recent first.
+export function historySection({ generatedAt, knownIds, repositories, mergesUnavailable = null }) {
   const entries = repositories.flatMap(({ repository, template, commits, decisions = [] }) => {
     const decided = Map.groupBy(decisions, ({ hash }) => hash)
     return commits.map(({ hash, committedAt, author, subject }) => {
@@ -81,7 +83,7 @@ export function historySection({ generatedAt, knownIds, repositories }) {
   return {
     ...historyWindow(generatedAt),
     incomplete: repositories.some(({ shallow }) => shallow),
-    mergesUnavailable: null,
+    mergesUnavailable,
     unattachedCount: actions.filter(({ id }) => !id).length,
     workItems: [...attached].map(([id, own]) => ({ id, decisions: own.flatMap(({ decision }) => decision ?? []), bypasses: [], commits: own.flatMap(({ commit }) => commit ?? []) })),
     unattachedBypasses: [],

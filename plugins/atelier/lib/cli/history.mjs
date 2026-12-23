@@ -7,6 +7,7 @@ import { commitsInWindow, parseCommitDetails, parseCommitGraph } from '../histor
 import { documentVersions, firstDecisions } from '../history-decisions.mjs'
 import { parseHistory } from '../merge-commit.mjs'
 import { catFileBatch, gitRaw } from './common.mjs'
+import { mergeCommitHashes } from './merge-commit.mjs'
 
 // Options that keep the output of `git log` free of what the git configuration of the user adds.
 const PLAIN_LOG = ['log', '--no-show-signature', '--encoding=UTF-8']
@@ -42,12 +43,23 @@ function readDecisions(root, { workItemsDir, knownIds, graph, windowCommits, sha
   return firstDecisions({ graph, versions, texts, shallow })
 }
 
+// The merges of the known work items on `reference`, when the window has a commit to show them at. All
+// of them are searched: a merge commit of the window may bring a much older closure.
+function readMerges(root, { workItemsDir, reference, knownIds, windowCommits }) {
+  if (!reference || !windowCommits.length) return []
+  const found = mergeCommitHashes(root, workItemsDir, reference, [...knownIds.keys()])
+  return [...found].flatMap(([id, hash]) => (hash ? [{ hash, id, kind: 'merge' }] : []))
+}
+
 // What historySection reads of a repository; `documents`: it holds the work item documents.
-function readRepository({ repository, root, template, documents }, config, knownIds, generatedAt) {
+function readRepository({ repository, root, template, documents }, config, { knownIds, generatedAt, reference }) {
   const shallow = gitRaw(root, ['rev-parse', '--is-shallow-repository']).trim() === 'true'
   const graph = readCommitGraph(root)
   const commits = readWindowCommits(root, graph, generatedAt)
-  const decisions = documents ? readDecisions(root, { workItemsDir: config.workItemsDir, knownIds, graph, windowCommits: commits, shallow }) : []
+  const { workItemsDir } = config
+  const decisions = documents
+    ? [...readDecisions(root, { workItemsDir, knownIds, graph, windowCommits: commits, shallow }), ...readMerges(root, { workItemsDir, reference, knownIds, windowCommits: commits })]
+    : []
   return { repository, template, shallow, commits, decisions }
 }
 
@@ -61,8 +73,12 @@ function subjectTemplate(config) {
 }
 
 // What historySection reads: the list of the repositories, their commits of the window and their
-// decisions. `knownIds` (has()): the known work items.
-export function historyInputs(projectRoot, config, generatedAt, knownIds) {
+// decisions, and why the merges cannot be read. `knownIds` (a Map by id): the known work items.
+// `reference`: revision of the reference branch, undefined when unknown.
+export function historyInputs(projectRoot, config, generatedAt, knownIds, reference) {
   const repositories = [{ repository: 'project', root: projectRoot, template: subjectTemplate(config), documents: atelierRootOf(projectRoot, config) === projectRoot }]
-  return { repositories: repositories.map((repository) => readRepository(repository, config, knownIds, generatedAt)) }
+  return {
+    repositories: repositories.map((repository) => readRepository(repository, config, { knownIds, generatedAt, reference })),
+    mergesUnavailable: reference ? null : 'no-reference-branch',
+  }
 }

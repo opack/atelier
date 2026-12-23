@@ -19,12 +19,15 @@ import { ensureAtelierDirectory } from './companion.mjs'
 // Default page, at the root of the working copy of the project (never in the companion).
 const DEFAULT_PAGE = join('.atelier', 'overview.html')
 
+// Revision of the committed tree of the reference branch: its full ref, or HEAD when it is the current
+// branch; undefined when the reference branch is unknown.
+const referenceRevision = ({ referenceBranch, branch, fullRefs }) => (referenceBranch === branch ? 'HEAD' : fullRefs.get(referenceBranch))
+
 // Reports of the work items done in the reference branch: Map id → text, read in one batch in the
-// repository holding the documents. The tree read is the committed one: the full ref of the reference
-// branch, or HEAD when it is the current branch. An object missing from the tree has no entry.
+// repository holding the documents. An object missing from the tree has no entry.
 function readReports(projectRoot, config, index, { referenceBranch, branch, fullRefs }) {
   const wanted = followUpReports(index, { referenceBranch, currentBranch: branch })
-  const ref = referenceBranch === branch ? 'HEAD' : fullRefs.get(referenceBranch)
+  const ref = referenceRevision({ referenceBranch, branch, fullRefs })
   if (!wanted.length || !ref) {
     return new Map()
   }
@@ -72,7 +75,7 @@ export async function commandOverview(argumentList) {
     currentBranch: branch,
     mode: config.mode === 'companion' ? 'companion' : 'project',
     generatedAt,
-    historyInput: historyInputs(projectRoot, config, generatedAt, index),
+    historyInput: historyInputs(projectRoot, config, generatedAt, index, referenceRevision({ referenceBranch, branch, fullRefs })),
     problemsInput: problemsInputs(projectRoot, config, branchRefs, symrefs, { branch, refs, referenceBranch, integrationOf }),
   })
   if (parsed.mode === 'json') {

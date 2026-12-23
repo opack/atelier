@@ -1,5 +1,5 @@
 // Merge commit of a work item and comparison of a branch's content with it (pure; the git reads are
-// in cli/merge-commit.mjs). FEAT-90 reuses the search of the merge commit.
+// in cli/merge-commit.mjs). The history of the overview reuses the search of the merge commit.
 
 import { FIXED_NAMES, parseFrontMatter } from './common.mjs'
 import { workItemIdFromDirectoryName } from './identifiers.mjs'
