@@ -46,3 +46,8 @@ Une entrée écrite par l'IA sans accord de l'utilisateur, à tout niveau de sup
 - SB4 : `check-merge` exige au moins un chantier `done` ; un non-EPIC `signed` fait échouer ; `draft` et `abandoned` qui accompagnent un `done` ignorés ; EPIC jugé seulement s'il a une branche d'intégration autre que la base (cas réel : TEC-75 écrit dans le `decisions.md` d'EPIC-55).
 - SB5 : l'ADR 0045 reprend les cas de repli de l'ADR 0007, ses chantiers d'origine et l'alternative de TEC-3.
 - SD13 : `bump-version` répond « déjà montée » avant `done`. SD14 : validation partout où la revue est jugée, erreur signalée hors hooks. SD15 : `--base origin/${{ github.base_ref }}`. SD16 : seconde PR qui touche le dossier du chantier `done`.
+
+## 2026-12-23 : relecture de l'ADR 0045, tous les points corrigés (accord de l'utilisateur)
+- AB1 : la montée d'une dépendance dans un fichier déclaré passe pour neutre ; risque accepté et écrit dans l'ADR, avec le conseil de déclarer un fichier sans dépendances. Écarté : ne rendre neutre que la version du projet en vérifiant aussi l'origine `bump-version` du commit, parce qu'aucun cas réel ne justifie ce concept de plus.
+- AD1 : le titre porte la règle principale et l'exception. AD2 : un commit de fusion n'est jamais une montée de version. AD3 : « sans nouvelle revue » sauf conflit avant la clôture. AD4 : définition du commit revu et contrôle des commits revus des enfants d'un EPIC repris de l'ADR 0007.
+- Conséquence : la spec est à amender (limite AB1 dans AC-16, commit de fusion AD2 dans la règle de neutralité et ses critères).
