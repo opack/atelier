@@ -27,3 +27,26 @@ Informations : remarques du relecteur sans rien à trancher, sans identifiant ; 
   - Le site dit encore que le nom vient de `git config user.name` (`cycle/signature.md:31`, `reference/limites.md:42` et `:145`, `reference/commandes.md:78`) : prévu en tranche 4 (AC-10).
   - Le message de refus cite `/atelier:set-user`, qui arrive aux tranches 2 et 3 : ne pas fusionner la branche avant.
 - Bilan de la revue : aucun point ; AC-1 à AC-4 couverts et vérifiés, refus placés avant toute écriture, tests figés inchangés.
+
+## Revue 1 : tranche 2 : 2026-12-23
+- Commit revu : b73d3668891362695e9967bf6df32305b199e902
+- Base : 86b7bb8ca92e00d5509852c274a1c7d006ce81ed (`slice_base`)
+
+### Bloquant
+| Point | Fichier | Traitement |
+|---|---|---|
+| Aucun | | |
+
+### À discuter
+| Point | Fichier | Traitement |
+|---|---|---|
+| RD1. `requireUserName` répète le corps de `refuse` | `lib/cli/user.mjs:28-33` et `:39-42` | |
+
+- Informations :
+  - Réglages au JSON valide mais de forme inattendue (`null`, tableau, `env` en texte) : cas écarté dans `plan.md` ; `null` échoue avec un message brut, les autres sont réécrits en objet.
+  - Un fichier de réglages avec marque BOM est refusé comme JSON invalide, sans être modifié.
+  - Sans test, vérifiés par un essai : création du dossier Claude absent, retrait des espaces à l'écriture.
+  - ADR 0065 : ses conséquences disent qu'atelier lit les réglages de Claude Code ; il les écrit aussi depuis cette tranche. À relire au moment de l'accepter.
+  - Les trois entrées de `decisions.md` ajoutées dans cette tranche ont été validées par l'utilisateur avec le commit.
+  - Ne pas fusionner avant les tranches 3 et 4 (skill `/atelier:set-user`, site).
+- Bilan de la revue : aucun bloquant ; AC-5 à AC-7 couverts et vérifiés ; un point de forme (RD1).
