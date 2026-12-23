@@ -90,3 +90,8 @@ Une entrée écrite par l'IA sans accord de l'utilisateur, à tout niveau de sup
 
 ## 2026-12-23 (Claude) : écart au plan, `lib/slices.mjs` touché en tranche 1
 - Contexte : le découpage du `git log` en commits (hash, parents, fichiers) est une fonction pure ; elle va donc dans `lib/slices.mjs` à côté de `commitsOfLog`, et non dans `lib/cli/slices.mjs` seul (ADR 0026).
+
+## 2026-12-23 : `bump-version` ne restaure rien quand la commande du projet a commité elle-même (accord de l'utilisateur)
+- Contexte : le plan demande de nommer ce commit sans réécrire l'historique (cas de `npm version`), sans dire ce que devient l'arbre.
+- Écarté : restaurer les fichiers, parce que l'ancienne version réapparaîtrait en modification non commitée par-dessus le commit ; ne rien décider, parce qu'aucun test ne signalerait un changement.
+- Conséquence : l'arbre reste tel que la commande l'a laissé ; un test de la tranche 2 le vérifie.
