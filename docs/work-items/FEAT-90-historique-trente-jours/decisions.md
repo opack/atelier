@@ -190,3 +190,9 @@ Une entrée écrite par l'IA sans accord de l'utilisateur, à tout niveau de sup
 - `overview-page-history.mjs` reçoit aussi `reasonText`, le texte des codes d'indisponibilité. Écarté : le recopier, ou importer la page (cycle).
 - L'auteur du commit d'une décision n'est pas affiché : il se lirait comme celui de la décision. Ni hash ni dépôt ne sont affichés : la spec ne les demande pas.
 - Conséquence : page de ce dépôt de 375 à 434 Ko ; plan précisé.
+
+## 2026-12-23 : trois pages du site complétées hors du plan
+- Contexte : `reference/configuration.md`, `guide/demarrage-rapide.md` et `fondations/chantier.md` décrivent la vue d'ensemble ou `commitFormat` et devenaient incomplètes. Tranche 7, validé par l'utilisateur.
+- Une phrase ou quelques mots ajoutés dans chacune. Écarté : s'en tenir aux deux pages du plan, qui laisserait le site se contredire.
+- Dans Commandes, « le modèle ne contient que des codes » est reformulé : il porte maintenant des noms d'auteur, des sujets et des verdicts tels qu'écrits.
+- Conséquence : plan complété.
