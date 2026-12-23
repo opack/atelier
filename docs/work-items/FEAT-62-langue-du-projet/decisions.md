@@ -151,7 +151,7 @@ Une entrée écrite par l'IA sans accord de l'utilisateur, à tout niveau de sup
 - Écarté : tolérer un titre sans accents sauf s'il est celui de l'autre langue, parce que chaque comparaison devrait connaître les deux vocabulaires.
 - Conséquence : écart assumé avec le « comme avant » d'AC-1 ; une spec au titre sans accents est refusée, avec le titre attendu dans le message (lecture stricte, ADR 0037). Aucune spec du dépôt n'est concernée. À annoncer sur le site et au bilan (tranche 13).
 
-## 2026-12-23 (Claude) : choix d'implémentation de la tranche 2
+## 2026-12-23 : choix d'implémentation de la tranche 2
 - Contexte : la spec et ses amendements se lisent dans la langue de l'en-tête ; `atelier status` contrôle aussi les brouillons.
 - `checkSpecParts` lit toujours la langue de l'en-tête et n'a pas de paramètre `vocabulary`. Écarté : l'ajouter, parce que `status` et `check-spec` devraient calculer eux-mêmes un vocabulaire et gérer l'erreur.
 - Dans `checkSpecParts`, une langue inconnue devient un problème de la spec et les sections ne sont pas contrôlées. Écarté : laisser remonter l'erreur (`status` planterait sur un brouillon), ou lire en français.
@@ -164,16 +164,16 @@ Une entrée écrite par l'IA sans accord de l'utilisateur, à tout niveau de sup
 - Écarté : lire dans une langue de remplacement (projet, puis utilisateur, puis anglais), parce que la spec (§3, AC-4) et l'ADR 0056 refusent tout repli et qu'une section pourrait s'écrire dans une autre langue que celle du document ; ne rien faire, parce que relancer la commande ne répare pas la trace perdue.
 - Conséquence : la langue se contrôle avant la première écriture ; la commande nomme le fichier, la valeur et les valeurs admises, et ne modifie rien.
 
-## 2026-12-23 (Claude) : OD10, OD11, OD12, tests ajoutés
+## 2026-12-23 : OD10, OD11, OD12, tests ajoutés
 - Contexte : relevés par overfit-checker (tranche 2) ; le code est juste, mais trois comportements ne sont protégés par aucun test.
 - OD10 : une commande écrit l'amendement dans la section de la langue de la spec. OD11 : une réouverture se reconnaît avec ou sans espace avant les deux-points. OD12 : `atelier status` ne plante pas sur un brouillon de langue inconnue et en donne la cause.
 - Conséquence : `test ajouté` pour les trois, avec la réouverture d'OD9.
 
-## 2026-12-23 (Claude) : OD13, le test d'OD12 refuse un repli sur le français
+## 2026-12-23 : OD13, le test d'OD12 refuse un repli sur le français
 - Contexte : relevé par test-reviewer au regel de la tranche 2 ; le brouillon du test avait un corps français complet, ce qui cachait une lecture en français après le signalement de la langue inconnue.
 - Conséquence : corrigé avant le gel ; le brouillon est vide et `specProblems` ne doit contenir que le problème de langue.
 
-## 2026-12-23 (Claude) : OD9, le contrôle de la langue est dans `updateSpec`
+## 2026-12-23 : OD9, le contrôle de la langue est dans `updateSpec`
 - Contexte : toutes les commandes qui peuvent tracer un amendement écrivent l'en-tête par `updateSpec` ; seul le champ `branch` s'écrit ailleurs (`writeBranchAndPointer`), sans amendement.
 - Écarté : répéter le contrôle dans `reopen-tests`, `set-tdd` et `freeze-tests`, parce qu'une prochaine commande pourrait l'oublier.
 - Conséquence : toute commande qui passe par `updateSpec` refuse une langue inconnue, `set-status abandoned` et `set-reviewed` compris ; il faut d'abord corriger `language`.
