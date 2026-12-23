@@ -153,3 +153,27 @@ Informations : remarques du relecteur sans rien à trancher, sans identifiant ; 
   - Les arguments en trop sont ignorés, comme pour `bump-version`.
   - Une `--base` qui désigne un tag vers un arbre donne l'erreur brute de git ; aucun usage réel.
 - Bilan de la revue : aucun point ; les 45 dernières fusions de `main` rejouées, 44 acceptées, une refusée à raison (#58, montée de version sans chantier).
+
+## Revue 1 : tranche 5 : 2026-12-23
+- Commit revu : d76592503a09360f09cbe3807c313ae5f7890d97
+- Base : 49bc9aeed638e34f0be63ac67eac04137107295e (début de la tranche)
+
+### Bloquant
+| Point | Fichier | Traitement |
+|---|---|---|
+| Aucun | | |
+
+### À discuter
+| Point | Fichier | Traitement |
+|---|---|---|
+| RD7. La remontée avec conflit peut effacer sans bruit une autre modification du chantier dans le même fichier | `plugins/atelier/skills/close/SKILL.md:70` | |
+| RD8. La remontée après `done` ne dit pas de pousser la branche | `plugins/atelier/skills/close/SKILL.md:70` | |
+| RD9. Le commentaire de `bump-version.mjs` donne encore l'ancienne consigne | `scripts/bump-version.mjs:1` | |
+| RD10. Le sujet du commit d765925 ne porte pas `[FEAT-114]` | commit d765925 | |
+
+- Informations :
+  - « Une relance après un refus ne monte pas deux fois » (`cycle/cloture.md`) est vrai sauf si une nouvelle revue a suivi la montée, ce que `limites.md` dit déjà (M5).
+  - Les scripts npm `version:patch` et `version:minor` ne sont plus cités par la documentation ; ils restent utilisables.
+  - Le job `tests` ne se relance pas quand la branche cible d'une PR change : `check-merge` garde le résultat de l'ancienne base jusqu'au prochain push.
+  - AC-14 reste à constater sur la PR, la montée `minor` d'AC-15 à la clôture.
+- Bilan de la revue : aucun bloquant ; clôture, montée, remontée et `check-merge` éprouvés de bout en bout en dépôt jetable.
