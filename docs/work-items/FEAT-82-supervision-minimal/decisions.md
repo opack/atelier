@@ -237,7 +237,7 @@ Conséquence : comme sur `main`, la revue du chantier reprend tous les reports �
 - OD15 : écarté du code, limite à documenter. En C#, un voisin annoté sur sa ligne, corps à la ligne suivante, collé à la preuve et retiré avec elle, est pris pour elle ; de même en Kotlin compact. Écarté : rouvrir les tests pour un cas rare.
 - Preuve renommée et affaiblie dans le même changement : prise pour retirée, limite à documenter. Écarté : deviner les renommages.
 
-## 2026-12-23 : tranche 6, choix de lecture des preuves
+## 2026-12-23 (Claude) : tranche 6, choix de lecture des preuves
 - Le nom d'une preuve compte s'il est une chaîne entière derrière un appel, ou le nom d'une fonction déclarée. Écarté : toute occurrence, qui exempterait une assertion citant le nom.
 - « Disparu à la fin » se vérifie dans tous les fichiers de test changés entre les deux bornes. Écarté : le seul fichier d'origine.
 - Une preuve n'est citée que par une entrée dont le titre porte `(Claude)`, en code en ligne `fichier › nom`. Écarté : le texte libre, où un début de nom suffirait.
