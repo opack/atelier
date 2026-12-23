@@ -172,3 +172,8 @@ Une entrée écrite par l'IA sans accord de l'utilisateur, à tout niveau de sup
 ## 2026-12-23 (Claude) : OD13, le test d'OD12 refuse un repli sur le français
 - Contexte : relevé par test-reviewer au regel de la tranche 2 ; le brouillon du test avait un corps français complet, ce qui cachait une lecture en français après le signalement de la langue inconnue.
 - Conséquence : corrigé avant le gel ; le brouillon est vide et `specProblems` ne doit contenir que le problème de langue.
+
+## 2026-12-23 (Claude) : OD9, le contrôle de la langue est dans `updateSpec`
+- Contexte : toutes les commandes qui peuvent tracer un amendement écrivent l'en-tête par `updateSpec` ; seul le champ `branch` s'écrit ailleurs (`writeBranchAndPointer`), sans amendement.
+- Écarté : répéter le contrôle dans `reopen-tests`, `set-tdd` et `freeze-tests`, parce qu'une prochaine commande pourrait l'oublier.
+- Conséquence : toute commande qui passe par `updateSpec` refuse une langue inconnue, `set-status abandoned` et `set-reviewed` compris ; il faut d'abord corriger `language`.
