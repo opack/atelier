@@ -60,7 +60,7 @@ Informations : remarques du relecteur sans rien à trancher, sans identifiant ; 
 ### À discuter
 | Point | Fichier | Traitement |
 |---|---|---|
-| RD5. Les accents du texte d'atelier sont corrompus dans le message de refus d'un changement non neutre | `plugins/atelier/lib/cli/version-bump.mjs:98-100` | |
+| RD5. Les accents du texte d'atelier sont corrompus dans le message de refus d'un changement non neutre | `plugins/atelier/lib/cli/version-bump.mjs:98-100` | corrigé (174e1e8) : le jugement reste fait octet par octet, le message vient du diff lu en UTF-8 ; test ajouté (97f9575) |
 
 - Informations :
   - Limites à documenter en tranche 5, ajoutées au plan : fichier déclaré mais ignoré et non suivi, fins de ligne normalisées avec `core.autocrlf`, `bump-index` dans `.atelier/`.
