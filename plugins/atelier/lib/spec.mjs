@@ -132,14 +132,23 @@ export function resolveSupervision(data, config, configLabel) {
   return { supervision: declared(config?.supervision) ? config.supervision : DEFAULT_SUPERVISION, problem: null }
 }
 
+// Shown names of the supervision levels, and of a level that cannot be resolved: displayed text, the
+// same whatever the language of the documents.
+export const SUPERVISION_LABELS = Object.freeze({
+  full: 'supervision complète',
+  light: 'supervision légère',
+  minimal: 'supervision minimale',
+  invalid: 'supervision invalide',
+})
+
 // The shown name of the supervision of a work item summary (`supervision`, `supervisionProblem`, `type`),
 // or null: an EPIC and a work item without spec have no level to show, and a level that is missing
 // because of a problem is shown as invalid.
 export function supervisionLabel({ supervision, supervisionProblem, type }) {
   if (supervision) {
-    return VOCABULARY.supervision[supervision] ?? null
+    return SUPERVISION_LABELS[supervision] ?? null
   }
-  return supervisionProblem && !isEpicHeader({ type }) ? VOCABULARY.supervision.invalid : null
+  return supervisionProblem && !isEpicHeader({ type }) ? SUPERVISION_LABELS.invalid : null
 }
 
 // The problems of a spec text: { problems, configProblem }. The configuration problem (`configLabel`

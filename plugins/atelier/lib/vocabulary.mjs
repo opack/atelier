@@ -1,5 +1,5 @@
-// Vocabulary of the documents of a work item: the French terms the code reads from or writes to
-// specs, plans and reviews, under canonical English keys. Pure module: it imports nothing.
+// Vocabulary of the documents of a work item: the terms the code reads from or writes to specs, plans
+// and reviews, in each language, under canonical English keys. Pure module: it imports nothing.
 
 function deepFreeze(value) {
   for (const child of Object.values(value)) {
@@ -10,7 +10,7 @@ function deepFreeze(value) {
   return Object.freeze(value)
 }
 
-export const VOCABULARY = deepFreeze({
+const FRENCH = {
   // Section titles required before signature, per work item type (in the order of the spec template).
   sections: {
     FEAT: {
@@ -169,11 +169,162 @@ export const VOCABULARY = deepFreeze({
   },
   // Entry of decisions.md written by `atelier move`: heading words and keywords of its lines.
   decisionEntry: { title: 'branche officielle de', reason: 'Raison', consequence: 'Conséquence' },
-  // Shown names of the supervision levels, and of a level that cannot be resolved.
-  supervision: {
-    full: 'supervision complète',
-    light: 'supervision légère',
-    minimal: 'supervision minimale',
-    invalid: 'supervision invalide',
+}
+
+const ENGLISH = {
+  sections: {
+    FEAT: {
+      context: 'Context',
+      description: 'Description',
+      acceptanceCriteria: 'Acceptance criteria',
+      nonFunctional: 'Non-functional',
+    },
+    FIX: {
+      problem: 'Problem',
+      reproduction: 'Reproduction',
+      probableCause: 'Probable cause',
+      proposedSolution: 'Proposed solution',
+      nonRegressionCriterion: 'Non-regression criterion',
+    },
+    REF: {
+      scope: 'Scope',
+      whyNow: 'Why now',
+      currentState: 'Current state',
+      nonRegressionProof: 'Non-regression proof',
+      strategy: 'Strategy',
+      endCriterion: 'Completion criterion',
+    },
+    TEC: {
+      what: 'What',
+      why: 'Why',
+      verification: 'Verification',
+    },
+    SPIKE: {
+      question: 'Question',
+      why: 'Why',
+      budget: 'Budget',
+      answerCriteria: 'What counts as an answer',
+    },
+    EPIC: {
+      vision: 'Vision',
+      why: 'Why',
+      globalCriteria: 'Global acceptance criteria',
+      frame: 'Ground rules',
+      outOfScope: 'Out of scope',
+    },
   },
-})
+  criteria: FRENCH.criteria,
+  process: {
+    anyBranch: 'any branch name',
+    freeCommits: 'free-form commit subjects',
+  },
+  amendments: 'Amendments',
+  amendmentEntries: {
+    reopened: 'tests reopened',
+    refrozen: 'tests refrozen',
+    leftFreeze: 'previous freeze',
+    aiMarker: 'Claude',
+    sliceTdd: 'TDD of slice',
+    tdd: 'TDD',
+    enabled: 'enabled',
+    disabled: 'disabled',
+  },
+  slices: 'Slices',
+  epicPlan: {
+    section: 'Batches',
+    columns: {
+      order: 'Order',
+      workItem: 'Work item',
+      lot: 'Batch',
+      envisagedType: 'Planned type',
+      dependencies: 'Expected dependencies',
+      coveredCriteria: 'Global ACs covered',
+    },
+    none: '—',
+  },
+  plan: {
+    segmentSeparators: ['—', '–'],
+    coverage: 'ACs covered',
+    tdd: 'TDD',
+    yes: 'yes',
+    no: 'no',
+    noCode: 'no code deliverable',
+  },
+  review: {
+    heading: 'Review',
+    reviewedCommit: 'Reviewed commit',
+    scopes: {
+      slice: 'slice',
+      workItem: 'work item',
+      overall: 'overall',
+    },
+    tables: {
+      blocking: 'Blocking',
+      discuss: 'To discuss',
+    },
+    columns: {
+      point: 'Point',
+      file: 'File',
+      treatment: 'Resolution',
+    },
+    treatments: {
+      fixed: 'fixed',
+      testAdded: 'test added',
+      specAmended: 'spec amended',
+      acceptedException: 'accepted exception',
+      dismissed: 'dismissed',
+      postponed: 'postponed',
+      requalified: 'reclassified',
+      notApplicable: 'not applicable',
+    },
+    postponedSlice: 'slice',
+    markers: {
+      resumed: 'carried over',
+      formerly: 'ex-',
+    },
+    empty: 'None',
+  },
+  followUps: {
+    section: 'Follow-ups',
+    assumedDebt: 'Accepted debt',
+    debtAndFollowUps: 'Debt and follow-ups',
+    closures: {
+      dismissed: 'dismissed',
+      done: 'done',
+    },
+    dateMarker: 'on',
+    none: 'None.',
+  },
+  adr: {
+    term: 'ADR',
+    fields: {
+      date: 'Date',
+      decidedOn: 'Decision made on',
+      origins: 'Originating work items',
+      supersedes: 'Supersedes',
+      supersededBy: 'Superseded by',
+      status: 'Status',
+    },
+    sections: { context: 'Context', decision: 'Decision', rejectedAlternatives: 'Rejected alternatives', consequences: 'Consequences' },
+    scope: { label: 'Scope', project: 'project' },
+    trace: { accepted: 'accepted by', rejected: 'declined by' },
+  },
+  decisionEntry: { title: 'official branch of', reason: 'Reason', consequence: 'Consequence' },
+}
+
+export const VOCABULARIES = deepFreeze({ fr: FRENCH, en: ENGLISH })
+
+// The vocabulary used when none is given: the French one.
+export const VOCABULARY = VOCABULARIES.fr
+
+// Wraps `build` (what a module makes from a vocabulary, such as its regular expressions) so that it
+// runs once for each vocabulary: returns `(vocabulary) => result`, memoized by vocabulary object.
+export function perVocabulary(build) {
+  const built = new WeakMap()
+  return (vocabulary) => {
+    if (!built.has(vocabulary)) {
+      built.set(vocabulary, build(vocabulary))
+    }
+    return built.get(vocabulary)
+  }
+}
