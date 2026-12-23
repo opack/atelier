@@ -51,3 +51,24 @@ Informations : remarques du relecteur sans rien à trancher, sans identifiant ; 
 | `reviewer` (revue de tranche) | `AC` « que `plan.md` lui attribue » | `AC` donnés par `/atelier:review` | Équivalent ; `plan.md` ne sert plus qu'à reconnaître un `AC` d'une tranche à venir |
 | `build` (argument) | `SPIKE` sans TDD, argument vide : prochaine tranche non faite | Aucun calcul : arrêt, liste et question si le plan a plusieurs tranches, sinon continue | Écart voulu (AC-11, SD5, EPIC-61 AC-2 amendé) |
 | `build` §3.4 | `SPIKE` sans TDD : tranche suivante du plan, puis `/atelier:close` | `/atelier:build <tranche>` au choix de l'utilisateur, ou `/atelier:close` | Écart voulu (AC-11) |
+
+## Revue 2 : chantier : 2026-12-23
+- Commit revu : 74b70a98236b5b28f35e73b3efd7a28f48b320f4
+- Base : a421f428b9d76a3f8780a0d3b75999585e8b9a10 (origin/main)
+- Corrections depuis la revue 1 : 0ebd2f4 (RD1)
+
+### Bloquant
+| Point | Fichier | Traitement |
+|---|---|---|
+| Aucun | | |
+
+### À discuter
+| Point | Fichier | Traitement |
+|---|---|---|
+| Aucun | | |
+
+- Informations :
+  - Un `plan.md` sans aucune tranche numérotée n'est cité ni par l'argument de `/atelier:build` ni par ce qu'`implementer` reçoit ; « sinon, continue » s'applique et le chemin du plan est transmis.
+  - `SPIKE` sans TDD à plusieurs tranches, revue facultative faite : `/atelier:build` sans argument pour corriger un point demande aussi une tranche. Effet littéral d'AC-11.
+  - Version du plugin à monter avant la fusion (déjà noté en revue 1).
+- Bilan de la revue : RD1 réglé, vérifié cas par cas (argument valide, invalide, vide ; plan à plusieurs tranches, à une seule, absent) ; aucune régression.
