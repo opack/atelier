@@ -4,7 +4,7 @@
 
 import { escapeRegExp, FIXED_NAMES } from './common.mjs'
 import { hasIntegrationBranch, isEpicHeader } from './integration.mjs'
-import { isPostponedToSlice, parseReviewPoints } from './review-points.mjs'
+import { parseReviewPoints, postponedPoints } from './review-points.mjs'
 import { currentReviewScope, reviewTitleScope } from './review-sections.mjs'
 import { sliceState } from './slices.mjs'
 import { VOCABULARY } from './vocabulary.mjs'
@@ -40,8 +40,6 @@ const RELEASING = new RegExp(`^(?:${[REVIEW.treatments.fixed, REVIEW.treatments.
 
 const isReleasing = (treatment) => RELEASING.test(String(treatment ?? '').normalize('NFC').trim())
 
-const POSTPONED_NUMBER = new RegExp(`\\b${escapeRegExp(SLICE_WORD)}\\s+(\\d+)`, 'iu')
-
 const sameScope = (left, right) => left.kind === right.kind && left.number === right.number
 
 // The title model of a review section of the scope under review.
@@ -61,7 +59,7 @@ function scopeLabel(scope) {
   return writtenScope(scope)
 }
 
-// The newest slice a postponement can already target: the current one, the last of the plan for
+// The newest slice a review section can belong to: the current one, the last of the plan for
 // the review of the whole work item, 1 for a work item with a single slice or an EPIC.
 function currentSliceNumber(scope, data) {
   if (scope.kind === 'slice') return scope.number
@@ -88,6 +86,7 @@ function isImpossibleSection(sectionOf, scope, sliceNumber, afterCurrent) {
 // a point row outside a table or a row that is not a point.
 function waitingPoints(parsed, scope, sliceNumber) {
   const entries = []
+  const postponed = new Map(postponedPoints(parsed, writtenScope(scope)).map((point) => [point.id, point.slice]))
   const lastOccurrence = new Map()
   const firstCurrent = parsed.sections.findIndex((section) => {
     const sectionOf = sectionScope(section.title)
@@ -129,11 +128,8 @@ function waitingPoints(parsed, scope, sliceNumber) {
       } else if (!isReleasing(treatment)) {
         reason = treatment ? `traitement « ${treatment} » : seuls « ${REVIEW.treatments.fixed} » et « ${REVIEW.treatments.testAdded} » libèrent un point` : 'sans traitement'
       }
-    } else if (isPostponedToSlice(treatment)) {
-      const target = Number(POSTPONED_NUMBER.exec(treatment)?.[1])
-      if (target <= sliceNumber) {
-        reason = `reporté vers ${SLICE_WORD} ${target}, non repris`
-      }
+    } else if (postponed.has(id)) {
+      reason = `reporté vers ${SLICE_WORD} ${postponed.get(id)}, non repris`
     }
     if (reason) {
       entries.push({ key: [sectionIndex, row.line], id, section, reason })
