@@ -110,7 +110,7 @@ Une entrée écrite par l'IA sans accord de l'utilisateur, à tout niveau de sup
 - Conséquence : un test couvre les formes courantes, `@jeandupont` laissé tel quel et `Jean Dupont (jean@x.fr)` réduit à `Jean Dupont (jean)` ; `withoutAddresses` ne change pas. OD4 (premier identifiant d'un sujet) est gardé.
 
 ## 2026-12-23 : choix d'implémentation de la tranche 1
-- Contexte : points que la spec et le plan laissaient ouverts, tranchés à l'implémentation.
+- Contexte : points que la spec et le plan laissaient ouverts, tranchés à l'implémentation, validés par l'utilisateur.
 - Graphe lu avec `--ignore-missing` : un `HEAD` sans commit ne fait pas échouer la commande. Écarté : vérifier `HEAD` d'abord, parce que c'est un appel git de plus.
 - `committedAt` écrit en UTC, comme les autres dates du modèle. Écarté : `%cI`, parce qu'il garde le fuseau de chaque auteur de commit.
 - Ordre fixé dans le modèle (du plus récent au plus ancien, ordre topologique à la même seconde). Écarté : le tri dans la page, parce qu'elle n'a pas les parents.
@@ -181,3 +181,12 @@ Une entrée écrite par l'IA sans accord de l'utilisateur, à tout niveau de sup
 - Contexte : ce test exige la liste exacte des titres à partir de « Prêts et bloqués ». La section « Historique », placée par le plan entre « Incohérences » et « Relations », le rendrait rouge. Décidé par l'utilisateur.
 - Un titre s'ajoute à la liste attendue, une seule ligne change. Écartés : ne comparer que l'ordre des quatre sections, qui affaiblit l'assertion ; placer la section avant « Prêts et bloqués », qui contredit le plan.
 - Conséquence : tests rouverts pour cette seule ligne ; la prochaine section ajoutée à la page demandera la même retouche.
+
+## 2026-12-23 : choix d'implémentation de la tranche 6
+- Contexte : points que la spec et le plan laissaient ouverts, tranchés à l'implémentation, validés par l'utilisateur.
+- En compagnon, la mention est « Clôtures non disponibles ». Écarté : « Fusions » partout, mot qui n'y désigne rien. Aucun test ne fixe ce texte.
+- En compagnon, le nombre de commits non rattachés précise « (dépôts du projet et du compagnon) ». Écarté : le texte unique, qui laisserait croire qu'il s'agit des seuls commits du projet. Aucun test ne fixe ce texte.
+- La page garde l'ordre du modèle et ne trie que pour mêler décisions et débrayages. Écarté : retrier ce que le contrat garantit déjà.
+- `overview-page-history.mjs` reçoit aussi `reasonText`, le texte des codes d'indisponibilité. Écarté : le recopier, ou importer la page (cycle).
+- L'auteur du commit d'une décision n'est pas affiché : il se lirait comme celui de la décision. Ni hash ni dépôt ne sont affichés : la spec ne les demande pas.
+- Conséquence : page de ce dépôt de 375 à 434 Ko ; plan précisé.

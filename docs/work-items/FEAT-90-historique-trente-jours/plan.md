@@ -27,7 +27,7 @@ Contrat : `history` = `{ since, until, incomplete, mergesUnavailable, unattached
 - `lib/cli/common.mjs` : `gitRaw` accepte une entrée standard (`input`).
 - `lib/cli/overview.mjs` : `generatedAt` calculé une fois, avant les lectures.
 - `lib/cli/merge-commit.mjs` : variante à hash complets extraite ; `mergeCommits` l'enveloppe, `atelier branches` ne change pas.
-- `lib/overview-page-history.mjs` (nouveau) : rendu, échappement et `utcDate` reçus en paramètres (pas de cycle) ; `lib/overview-page.mjs` : une dizaine de lignes au plus, section entre « Incohérences » et « Relations ».
+- `lib/overview-page-history.mjs` (nouveau) : rendu, échappement, `utcDate` et texte des codes d'indisponibilité reçus en paramètres (pas de cycle) ; `lib/overview-page.mjs` : une dizaine de lignes au plus, section entre « Incohérences » et « Relations ».
 - `types/overview.d.ts` : type de la section (aucun nom en `Warning`, sauf un avertissement).
 - `skills/overview/SKILL.md`, `site/reference/commandes.md`, `site/reference/limites.md`.
 - Tests existants de chantiers clos à adapter : `overview-command.test.mjs` (`TOP_LEVEL_KEYS` gagne `history`) ; `helpers-overview-page.mjs` (`modelOf` gagne `history`) ; `overview-page-problems.test.mjs` (FEAT-89 AC-21 : la liste ordonnée des sections gagne « Historique ») ; `overview-follow-ups.test.mjs` (FEAT-88 AC-1 : la liste ordonnée des clés du modèle gagne `history`, entre `problems` et `unavailable`) ; `overview-follow-ups-command.test.mjs` (FEAT-88 AC-10) : la borne « au plus un appel git de plus que `list --ready` » ne peut plus tenir, elle seule est remplacée, les deux autres restent.
