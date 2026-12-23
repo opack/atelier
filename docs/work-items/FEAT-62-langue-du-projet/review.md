@@ -281,3 +281,22 @@ Informations : remarques du relecteur sans rien à trancher, sans identifiant ; 
   - `write-guard.mjs` garde `VOCABULARY` pour le mot « ADR » : ajouté au rappel de la tranche 12.
   - Pages du site à compléter : ajoutées au rappel de la tranche 13.
 - Bilan de la revue : deux corrections directes.
+
+## Revue 2 : tranche 8 : 2026-12-23
+- Commit revu : a924986d59df4d4bdc008bd79635761c12274f21
+- Base : a1fe3e4a3979bd7503cecf7ff7f7b714eb642805
+- Corrections depuis la revue 1 : d6260f7
+
+### Bloquant
+| Point | Fichier | Traitement |
+|---|---|---|
+| Aucun | | |
+
+### À discuter
+| Point | Fichier | Traitement |
+|---|---|---|
+| Aucun | | |
+
+- Informations :
+  - Aucune
+- Bilan de la revue : RD9 et RD10 réglés, aucun point nouveau.
