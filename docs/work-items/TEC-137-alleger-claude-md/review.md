@@ -18,9 +18,9 @@ Informations : remarques du relecteur sans rien à trancher, sans identifiant ; 
 ### À discuter
 | Point | Fichier | Traitement |
 |---|---|---|
-| RD1. `docs-style.test.mjs` présenté comme vérifiant toute la règle de style du site, alors qu'il ne refuse que les marqueurs visibles | `CLAUDE.md:58` | |
+| RD1. `docs-style.test.mjs` présenté comme vérifiant toute la règle de style du site, alors qu'il ne refuse que les marqueurs visibles | `CLAUDE.md:58` | corrigé (5a226c7) |
 | RD2. Entrée de `decisions.md` sans le marqueur `(Claude)` | `decisions.md:3` | écarté (l'utilisateur a validé l'entrée avec le commit f573909, le marqueur a été retiré à ce moment) |
-| RD3. `measure:tests -- --suite` annoncé comme mesurant les processus lancés, alors qu'il ne donne que des durées | `CLAUDE.md:41` | |
+| RD3. `measure:tests -- --suite` annoncé comme mesurant les processus lancés, alors qu'il ne donne que des durées | `CLAUDE.md:41` | spec amendée (96d8a94), puce corrigée (5a226c7) |
 
 - Informations :
   - « tant qu'atelier ne sert que son auteur » est plus court que la clause de réexamen de l'ADR 0037, cité en fin de puce ; teneur signée (SB1, SD1).
