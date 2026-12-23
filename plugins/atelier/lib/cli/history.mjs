@@ -1,27 +1,54 @@
 // Git reads of the history of the overview: a constant number of calls, whatever the number of
 // branches, work items and commits.
 
+import { atelierRootOf } from '../common.mjs'
 import { resolveTemplate } from '../conventions.mjs'
-import { commitsInWindow, parseCommitDates, parseCommitDetails } from '../history.mjs'
-import { gitRaw } from './common.mjs'
+import { commitsInWindow, parseCommitDetails, parseCommitGraph } from '../history.mjs'
+import { documentVersions, firstDecisions } from '../history-decisions.mjs'
+import { parseHistory } from '../merge-commit.mjs'
+import { catFileBatch, gitRaw } from './common.mjs'
 
 // Options that keep the output of `git log` free of what the git configuration of the user adds.
 const PLAIN_LOG = ['log', '--no-show-signature', '--encoding=UTF-8']
 
-// Every commit of the local branches, the known remote branches and HEAD, each one once, children
-// before parents. `--ignore-missing`: HEAD may have no commit.
-function readCommitDates(root) {
-  return parseCommitDates(gitRaw(root, [...PLAIN_LOG, '--ignore-missing', '--topo-order', '--format=%H %ct', '--branches', '--remotes', 'HEAD', '--']))
+// Every commit of the local branches, the known remote branches and HEAD. `--ignore-missing`: HEAD
+// may have no commit.
+const KNOWN_COMMITS = ['--ignore-missing', '--branches', '--remotes', 'HEAD']
+
+// Those commits, each one once, children before parents.
+function readCommitGraph(root) {
+  return parseCommitGraph(gitRaw(root, [...PLAIN_LOG, '--topo-order', '--format=%H %ct %P', ...KNOWN_COMMITS, '--']))
 }
 
 // The commits of the window with their author and subject, read for them only (on stdin: no command
 // line limit).
-function readWindowCommits(root, generatedAt) {
-  const commits = commitsInWindow(readCommitDates(root), generatedAt)
+function readWindowCommits(root, graph, generatedAt) {
+  const commits = commitsInWindow(graph, generatedAt)
   if (!commits.length) return []
   const input = commits.map(({ hash }) => `${hash}\n`).join('')
   const details = parseCommitDetails(gitRaw(root, [...PLAIN_LOG, '--no-walk=unsorted', '--stdin', '-z', '--format=%H%x00%an%x00%s'], { input }))
   return commits.map((commit) => ({ ...commit, ...details.get(commit.hash) }))
+}
+
+// The signatures and verdicts of the known work items whose first commit may be in the window, from
+// the documents of `root`: two git calls, the second one only when a document changed in the window.
+function readDecisions(root, { workItemsDir, knownIds, graph, windowCommits, shallow }) {
+  if (!windowCommits.length) return []
+  const log = gitRaw(root, [...PLAIN_LOG, '--full-history', '--diff-merges=first-parent', '--root', '--raw', '--no-renames', '--no-abbrev', '-z', '--format=%x01%H %P', ...KNOWN_COMMITS, '--', workItemsDir])
+  const windowHashes = new Set(windowCommits.map(({ hash }) => hash))
+  const versions = documentVersions({ commits: parseHistory(log), workItemsDir, knownIds, windowHashes })
+  const blobs = [...new Set(versions.map(({ blob }) => blob))]
+  const texts = new Map(catFileBatch(root, blobs).flatMap((object, index) => (object ? [[blobs[index], object.content.toString('utf8')]] : [])))
+  return firstDecisions({ graph, versions, texts, shallow })
+}
+
+// What historySection reads of a repository; `documents`: it holds the work item documents.
+function readRepository({ repository, root, template, documents }, config, knownIds, generatedAt) {
+  const shallow = gitRaw(root, ['rev-parse', '--is-shallow-repository']).trim() === 'true'
+  const graph = readCommitGraph(root)
+  const commits = readWindowCommits(root, graph, generatedAt)
+  const decisions = documents ? readDecisions(root, { workItemsDir: config.workItemsDir, knownIds, graph, windowCommits: commits, shallow }) : []
+  return { repository, template, shallow, commits, decisions }
 }
 
 // commitFormat of the project, null without convention; a refused one attaches nothing and is warned.
@@ -33,8 +60,9 @@ function subjectTemplate(config) {
   return template
 }
 
-// What historySection reads: the list of the repositories and their commits of the window.
-export function historyInputs(projectRoot, config, generatedAt) {
-  const repositories = [{ repository: 'project', root: projectRoot, template: subjectTemplate(config) }]
-  return { repositories: repositories.map(({ repository, root, template }) => ({ repository, template, commits: readWindowCommits(root, generatedAt) })) }
+// What historySection reads: the list of the repositories, their commits of the window and their
+// decisions. `knownIds` (has()): the known work items.
+export function historyInputs(projectRoot, config, generatedAt, knownIds) {
+  const repositories = [{ repository: 'project', root: projectRoot, template: subjectTemplate(config), documents: atelierRootOf(projectRoot, config) === projectRoot }]
+  return { repositories: repositories.map((repository) => readRepository(repository, config, knownIds, generatedAt)) }
 }

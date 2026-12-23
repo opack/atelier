@@ -1,5 +1,6 @@
 // Section `history` of the overview (contract in types/overview.d.ts): the window of the last 30 days,
-// the attachment of its commits to the work items and the assembly of the section.
+// the attachment of its commits to the work items and the assembly of the section (the decisions are
+// found by history-decisions.mjs).
 // Pure functions: no access to the disk, git or the environment.
 
 import { subjectIdentifier } from './conventions.mjs'
@@ -12,11 +13,12 @@ function historyWindow(generatedAt) {
   return { since: new Date(until.getTime() - HISTORY_DAYS * 24 * 60 * 60 * 1000).toISOString(), until: until.toISOString() }
 }
 
-// The commits of `git log --format=%H %ct`, in the order of git: [{ hash, committedAt (ISO 8601) }].
-export function parseCommitDates(output) {
+// The commits of `git log --format=%H %ct %P`, in the order of git: [{ hash, committedAt (ISO 8601),
+// parents }].
+export function parseCommitGraph(output) {
   return output.split('\n').filter(Boolean).map((line) => {
-    const [hash, seconds] = line.split(' ')
-    return { hash, committedAt: new Date(Number(seconds) * 1000).toISOString() }
+    const [hash, seconds, ...parents] = line.split(' ').filter(Boolean)
+    return { hash, committedAt: new Date(Number(seconds) * 1000).toISOString(), parents }
   })
 }
 
@@ -43,24 +45,45 @@ export function withoutAddresses(name) {
   return name.replace(/([^\s@<>()[\]"',;]+)(?:@[^\s@<>()"',;]+)+/g, '$1')
 }
 
+// Order of the decisions of a same commit.
+const DECISION_KINDS = ['merge', 'closure', 'verdict', 'signature']
+
+// The actions a commit is shown as, [{ id (null when unattached), decision or commit }]: its
+// decisions, otherwise the commit itself, attached by its subject.
+function actionsOf(commit, decisions, id) {
+  if (!decisions.length) {
+    return [{ id, commit }]
+  }
+  return [...decisions]
+    .sort((a, b) => DECISION_KINDS.indexOf(a.kind) - DECISION_KINDS.indexOf(b.kind))
+    .map(({ id: owner, kind, date, hash, ...value }) => ({ id: owner, decision: { kind, date: date ?? commit.committedAt, dateFromCommit: date === null, ...value, commit } }))
+}
+
 // The section, from `repositories`: [{ repository ('project' or 'companion'), template (commitFormat
-// that attaches its commits, null for none), commits (those of the window: { hash, committedAt,
-// author, subject }, in the topological order of git) }]. `knownIds` (has()): the known work items.
-// Work items and their commits come most recent first.
+// that attaches its commits, null for none), shallow (history cut by a shallow clone), commits (those
+// of the window: { hash, committedAt, author, subject }, in the topological order of git), decisions
+// (firstDecisions of its documents) }]. `knownIds` (has()): the known work items. Work items, their
+// decisions and their commits come most recent first.
 export function historySection({ generatedAt, knownIds, repositories }) {
-  const entries = repositories.flatMap(({ repository, template, commits }) => commits.map(({ hash, committedAt, author, subject }) => {
-    const id = template === null ? null : subjectIdentifier(template, subject)
-    return { id: id && knownIds.has(id) ? id : null, commit: { repository, hash, committedAt, author: withoutAddresses(author), subject } }
-  }))
+  const entries = repositories.flatMap(({ repository, template, commits, decisions = [] }) => {
+    const decided = Map.groupBy(decisions, ({ hash }) => hash)
+    return commits.map(({ hash, committedAt, author, subject }) => {
+      const id = template === null ? null : subjectIdentifier(template, subject)
+      const commit = { repository, hash, committedAt, author: withoutAddresses(author), subject }
+      return { commit, decisions: decided.get(hash) ?? [], id: id && knownIds.has(id) ? id : null }
+    })
+  })
   // Stable sort: commits of the same second keep the topological order.
   entries.sort((a, b) => Date.parse(b.commit.committedAt) - Date.parse(a.commit.committedAt))
-  const attached = Map.groupBy(entries.filter(({ id }) => id), ({ id }) => id)
+  const actions = entries.flatMap(({ commit, decisions, id }) => actionsOf(commit, decisions, id))
+  // Grouped in order of first appearance: the most recently active work item first.
+  const attached = Map.groupBy(actions.filter(({ id }) => id), ({ id }) => id)
   return {
     ...historyWindow(generatedAt),
-    incomplete: false,
+    incomplete: repositories.some(({ shallow }) => shallow),
     mergesUnavailable: null,
-    unattachedCount: entries.filter(({ id }) => !id).length,
-    workItems: [...attached].map(([id, own]) => ({ id, decisions: [], bypasses: [], commits: own.map(({ commit }) => commit) })),
+    unattachedCount: actions.filter(({ id }) => !id).length,
+    workItems: [...attached].map(([id, own]) => ({ id, decisions: own.flatMap(({ decision }) => decision ?? []), bypasses: [], commits: own.flatMap(({ commit }) => commit ?? []) })),
     unattachedBypasses: [],
   }
 }

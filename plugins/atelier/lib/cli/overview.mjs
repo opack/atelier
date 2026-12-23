@@ -72,7 +72,7 @@ export async function commandOverview(argumentList) {
     currentBranch: branch,
     mode: config.mode === 'companion' ? 'companion' : 'project',
     generatedAt,
-    historyInput: historyInputs(projectRoot, config, generatedAt),
+    historyInput: historyInputs(projectRoot, config, generatedAt, index),
     problemsInput: problemsInputs(projectRoot, config, branchRefs, symrefs, { branch, refs, referenceBranch, integrationOf }),
   })
   if (parsed.mode === 'json') {
