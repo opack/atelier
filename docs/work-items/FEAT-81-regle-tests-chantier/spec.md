@@ -20,7 +20,7 @@ tests_commit:
 tests_reviewed_at: 
 overfit_checked_at: 
 last_slice: 4
-reviewed_commit: f9212b4417d67378cd0b63e937ca196883c47279
+reviewed_commit: ea81f216e4e436ac304745a0f3209673de1c3306
 ---
 
 # FEAT-81 Règle des tests de chantier
