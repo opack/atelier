@@ -98,3 +98,8 @@ Une entrée écrite par l'IA sans accord de l'utilisateur, à tout niveau de sup
 - OD4 (corriger ici) : un sujet qui contient deux fois le motif était rattaché au dernier identifiant ; le premier gagne, dans `subjectPattern` (`lib/conventions.mjs`), partagé avec `next-id` et la clôture des suites.
 - Écarté pour OD4 : un FIX séparé ou une limite documentée, parce que l'historique garderait une erreur silencieuse.
 - Conséquence : tests rouverts pour ajouter les quatre cas ; `lib/conventions.mjs` ajouté aux fichiers touchés du plan.
+
+## 2026-12-23 : OD1 abandonné, aucun code pour un cas tordu et improbable
+- Contexte : une date de commit que `Date` ne représente pas ne vient que d'un commit forgé ou d'un outil bogué ; la section « Incohérences » (`staleProblems`) a le même défaut. L'utilisateur refuse d'alourdir le code pour ce genre de cas, et revient sur son accord pour OD1.
+- Écarté : corriger l'historique, corriger `lib/problems.mjs`, ouvrir un FIX.
+- Conséquence : ni code ni test pour OD1, ni suite au bilan ; `atelier overview` échoue avec « Invalid time value » sur un tel commit. Pour OD2, pas de test de durée sur un nom d'auteur très long : seules les formes d'adresses sont traitées. OD3 et OD4 inchangés.
