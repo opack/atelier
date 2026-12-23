@@ -12,6 +12,8 @@ La clôture ne relit pas et ne corrige pas le code : c’est le rôle de la [rev
 
 ## 1. Préalable : une revue à jour
 
+Sans [nom réglé](../reference/configuration#nom-de-la-personne-qui-decide), `/atelier:close` renvoie à `/atelier:set-user` et s’arrête, avant de rien faire.
+
 `/atelier:close` commence par `atelier use <ID>` pour rattacher le chantier à la branche courante (pour un EPIC, après être passé sur sa branche `epic/<ID>-<slug>`), et commite et pousse la spec si `branch:` a changé. Depuis un fork (`use --here`), la clôture s’arrête sans rien changer : elle se fait sur la branche officielle du chantier, après fusion du fork ou par `/atelier:move`.
 
 La revue doit être enregistrée et à jour (`/atelier:status` le dit). Pour un chantier à plusieurs tranches, c’est la revue du chantier, après la dernière tranche : une tranche encore en cours, ou ajoutée au plan après la dernière revue de tranche, bloque la clôture. Si la revue manque ou n’est plus à jour, il faut revenir à `/atelier:review`. Exceptions : un `SPIKE` sans TDD (son code est retiré avant la clôture), et un EPIC sans l’option de branche d’intégration, qui n’a pas de code. Un [EPIC à branche d’intégration](../fondations/types#epic-a-branche-d-integration) exige sa revue d’ensemble à jour, et que les revues de ses enfants soient encore dans l’historique de la branche d’intégration (aucun squash, aucun rebase) ; la clôture nomme l’enfant fautif.
@@ -55,12 +57,13 @@ Ces arrêts sont ceux de la commande `/atelier:close`. `atelier close-check` ne 
 
 ## 3. Verdict
 
-L’utilisateur rend le verdict : accepté, accepté avec exceptions (à préciser), ou refusé (avec ce qui est à reprendre). Le verdict est inscrit dans le bilan avec le nom de l’utilisateur et la date.
+L’utilisateur rend le verdict : accepté, accepté avec exceptions (à préciser), ou refusé (avec ce qui est à reprendre). Le verdict est inscrit dans le bilan avec la date ; « Validé par » reçoit le [nom réglé](../reference/configuration#nom-de-la-personne-qui-decide), tel quel.
 
 ## 4. Vérifications déterministes
 
 Après le verdict de l’utilisateur, juste avant de passer le chantier en `done`, `atelier close-check` vérifie :
 
+- un [nom est réglé](../reference/configuration#nom-de-la-personne-qui-decide) ;
 - la spec est signée ;
 - `reviewed_commit` est renseigné et est un ancêtre de `HEAD` (sinon, après un rebase par exemple, une nouvelle revue est nécessaire) ;
 - **aucun commit de code** depuis le commit revu : tests, `.claude/` et fusions compris ; seuls les autres chemins libres, le dossier du chantier et `.atelier/` ne comptent pas, ni, pour un `SPIKE` en TDD dont la revue du chantier est enregistrée, les fichiers ramenés à leur état de la base ([retrait du code](#cloture-d-un-spike)) ;
