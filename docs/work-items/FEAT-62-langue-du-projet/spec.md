@@ -15,7 +15,7 @@ spec_reviewed_at: 2026-12-23
 slice_tdd: yes
 adrs_reviewed: 0056, 0057, 0059
 tests_reviewed_at: 2026-12-23
-tests_commit: 
+tests_commit: 74dd7b8
 slice: 7
 overfit_checked_at: 
 slice_base: cd97f70661fbe953c12025095357f947f208bb1b
@@ -146,3 +146,4 @@ Questions si manquant : qui peut lire / écrire quoi, et où l'autorisation est-
 - 2026-12-23 : tests rouverts (gel quitté : cf170bf) : OD24 et OD25 (AC-6, AC-5) : report à moitié traduit refusé, formes admises de la cellule Point citées dans la langue de la revue (tests ajoutés)
 - 2026-12-23 : tests regelés : 81ce404
 - 2026-12-23 : tests rouverts (gel quitté : de928a5) (Claude) : RD8, AC-11 : en compagnon, les avertissements d’adr list donnent le chemin affiché par la liste (test ajouté)
+- 2026-12-23 : tests regelés : 74dd7b8
