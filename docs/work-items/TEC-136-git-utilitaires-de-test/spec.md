@@ -25,7 +25,7 @@ Petite tâche (règle ESLint, montée de version) : seules les sections 1, 2 et 
 
 ## 2. Pourquoi
 <!-- Le déclencheur : risque, dépréciation, échéance, douleur récurrente, faille. Ce qui arrive si on ne fait rien. -->
-Ces deux fonctions lancent 5 006 `git` sur les 51 093 de `npm test`, soit 10 % (3 146 pour `writeWorkItem`, 1 860 pour `pointTo` ; mesure du 2026-12-23 sur `b864350`, Linux, 2 841 tests). Chaque lancement prend environ 5 ms sous Linux, et des dizaines de millisecondes sous Windows. C'est la suite `TEC-75/F1`, et la seule partie de REF-120, abandonné, qui rapporte plus qu'elle ne coûte. Gain de durée attendu sous Linux : quelques secondes au plus.
+Ces deux fonctions lancent 5 006 `git` (3 146 pour `writeWorkItem`, 1 860 pour `pointTo`) sur les 52 879 que compte `npm run measure:tests`, soit 9 % (mesure du 2026-12-23 sur `c8c47bc`, Linux, 2 841 tests). 4 744 relèvent du cas courant du §3 et disparaissent ; les 262 autres restent. Chaque lancement prend environ 5 ms sous Linux, et des dizaines de millisecondes sous Windows. C'est la suite `TEC-75/F1`, la seule partie de REF-120, abandonné, qui rapporte plus qu'elle ne coûte, et le lot 8 d'EPIC-55. Gain de durée attendu sous Linux : quelques secondes au plus.
 
 ## 3. Périmètre
 <!-- Fichiers, services, environnements concernés. Hors périmètre. Optionnel pour une petite tâche. -->
@@ -43,7 +43,7 @@ Aucun pour l'utilisateur du plugin : rien ne change hors des tests. Plusieurs br
 Format : - AC-1 : Étant donné …, quand …, alors … -->
 - AC-1 : Étant donné la suite, quand le chantier est livré, alors `npm test` passe sans qu'aucun fichier `*.test.mjs` existant ait été modifié ; vérifié en CI (Linux et Windows).
 - AC-2 : Étant donné un worktree, une HEAD détachée, une branche sans commit, une référence compactée ou un dossier hors dépôt, quand `writeWorkItem` ou `pointTo` cherche la branche ou le dossier git, alors `git` est appelé comme aujourd'hui ; vérifié en revue.
-- AC-3 : Étant donné les mêmes tests, mesurés par `npm run measure:tests` avant et après, quand le chantier est livré, alors le total des `git` (tests et CLI) baisse d'au moins 4 000, et les chiffres sont consignés au bilan ; vérifié par la mesure.
+- AC-3 : Étant donné les mêmes tests, mesurés par `npm run measure:tests` avant et après, quand le chantier est livré, alors le total des `git` (tests et CLI ; 52 879 sur `c8c47bc`) baisse d'au moins 4 000, et les chiffres sont consignés au bilan ; vérifié par la mesure.
 
 ## 6. Retour arrière
 <!-- Comment annuler si ça casse en production. Optionnel pour une petite tâche. -->
