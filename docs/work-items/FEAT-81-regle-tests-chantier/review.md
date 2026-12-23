@@ -232,3 +232,25 @@ Informations : remarques du relecteur sans rien à trancher, sans identifiant ; 
   - Pour le bilan, limites : étape affichée après un regel tardif (FIX-58) ; preuve non rejouable si son utilitaire hors tests naît dans la même tranche ; résultat périmé sans rejeu ; annotation du compagnon perdue si la session s'interrompt.
   - Pour le bilan : l'entrée du journal sur la preuve sans trace est dépassée par RD8 et RD16 ; l'ADR 0058 a été accepté par l'utilisateur, le journal porte « Claude » (défaut connu, FEAT-79/F3).
 - Bilan de la revue : un bloquant tranché par l'utilisateur, une correction directe.
+
+## Revue 2 : chantier : 2026-12-23
+- Commit revu : 947ddce3225db02bee2a1b01f3cca628104eeeb9
+- Base : 0027f5a3173956687203877df95862ce42c24ca8 (base de fusion avec `origin/main`)
+- Corrections depuis la revue 1 : a136126
+
+### Bloquant
+| Point | Fichier | Traitement |
+|---|---|---|
+| Aucun | | |
+
+### À discuter
+| Point | Fichier | Traitement |
+|---|---|---|
+| Aucun | | |
+
+- Informations :
+  - AC : dix tenus ; AC-11 tenu en local, la CI reste à constater sur la PR.
+  - Sans TDD, retirer un test non nommé d'une tranche précédente peut arrêter `implementer` sur « Arrêt : test à revoir », même après décision de l'utilisateur : une question de plus.
+  - Garder un test en ne le nommant plus preuve (RD26) ne convient qu'à un test jugé durable ; sinon la revue le relève en `RD`.
+  - Le site ne décrit pas le test de chantier découvert après coup ; il ne contredit rien.
+- Bilan de la revue : RB1 et RD36 réglés, aucune régression.
