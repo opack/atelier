@@ -76,6 +76,6 @@ Revues : tranche 1 (1 revue), tranche 2 (2), tranche 3 (2), chantier (2). Revue 
 | RD5 | corrigé (8de0dfe) |
 | RD6 | corrigé (61aebf0) |
 
-- Verdict :
-- Validé par :
-- Date :
+- Verdict : accepté
+- Validé par : Opack
+- Date : 2026-12-23
