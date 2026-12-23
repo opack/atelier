@@ -151,3 +151,21 @@ Informations : remarques du relecteur sans rien à trancher, sans identifiant ; 
   - `readBranchRefs` n'est plus qu'une enveloppe d'une ligne, avec un seul appelant.
   - Tranche 6 : en compagnon, « N commits non rattachés » compte aussi les commits de l'équipe du client (conforme à SD2) ; à garder en tête pour le texte de la page.
 - Bilan de la revue : un point, corrigé. 38 clôtures recalculées indépendamment sur des clones de ce dépôt, aucun écart.
+
+## Revue 2 : tranche 5 : 2026-12-23
+- Commit revu : 36f8b35
+- Base : a7006e3 (slice_base)
+- Corrections depuis la revue 1 : e2e3ce9 (RD7)
+
+### Bloquant
+| Point | Fichier | Traitement |
+|---|---|---|
+| Aucun | | |
+
+### À discuter
+| Point | Fichier | Traitement |
+|---|---|---|
+| Aucun | | |
+
+- Informations : Aucune
+- Bilan de la revue : RD7 vérifié, aucun point nouveau.
