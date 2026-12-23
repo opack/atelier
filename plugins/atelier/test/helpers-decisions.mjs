@@ -5,6 +5,7 @@
 //   { entries: [{ category, reference, reason, commit, problems }], unmarkedCount }
 // `category`: 1 blocking points settled otherwise than by a fix, 4 the other decisions of the AI (2 and
 //   3, frozen assertions and slices without TDD, are not read by these tests).
+//   The contract of categories 2 and 3 heads decisions-frozen-tests.test.mjs and decisions-slices.test.mjs.
 //   A point of review.md takes the category of its table: 1 under « Bloquant », 4 under « À discuter ».
 //   An RB out of these tables is of category 1; a table title close to one of these two is always shown in
 //   category 1, whichever it meant.
@@ -15,6 +16,7 @@
 //   file (`review.md`, `decisions.md`) whose HTML comment is not closed.
 // `reason`: text holding the reason given in the document.
 // `commit`: full hash of the commit that wrote the decision in its present form, null when not committed.
+//   Also null for a slice no longer in the plan (category 3).
 // `problems`: what the reader must know of an entry that cannot be read or attributed, [] when none.
 //   Wordings read by the tests: « non marqué Claude », « pas encore commitée », « traitement » (missing or
 //   unreadable treatment of a point: RB, RD or OB), « illisible » (point of review.md not of the form
