@@ -33,6 +33,12 @@ const FINISHED_RESPONSE_KEYS = new Set([
   'persistedOutputPath', 'persistedOutputSize', 'stdoutHoldsOutputEnd',
 ])
 
+// The parameters of the Bash tool that leave the run where and as the hook reads it. An allow list too:
+// `_host` runs the command on another machine, whose success says nothing about the local tree.
+const KNOWN_INPUT_KEYS = new Set([
+  'command', 'description', 'timeout', 'run_in_background', 'dangerouslyDisableSandbox',
+])
+
 const isPlainObject = (value) => typeof value === 'object' && value !== null && !Array.isArray(value)
 
 // The command of a `PostToolUse` input when it says that a Bash command ran in the foreground and ended
@@ -41,8 +47,10 @@ export function finishedCommandOf(input) {
   if (!isPlainObject(input) || input.tool_name !== 'Bash') return null
   const { tool_input: toolInput, tool_response: response } = input
   if (!isPlainObject(toolInput) || typeof toolInput.command !== 'string') return null
+  if (!Object.keys(toolInput).every((key) => KNOWN_INPUT_KEYS.has(key))) return null
   if (toolInput.run_in_background !== undefined && toolInput.run_in_background !== false) return null
   if (!isPlainObject(response) || response.interrupted !== false) return null
+  if (typeof response.stdout !== 'string' || typeof response.stderr !== 'string') return null
   if (!Object.keys(response).every((key) => FINISHED_RESPONSE_KEYS.has(key))) return null
   return toolInput.command
 }
