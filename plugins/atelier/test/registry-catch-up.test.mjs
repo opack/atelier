@@ -12,10 +12,10 @@ import {
 } from './helpers-registry.mjs'
 
 // The catch-up of the pending numbers (ADR 0055), at each push on the registry from the clone and alone by
-// `atelier reserve --sync`: a pending number above the counter is reserved, one already reserved for the same
-// identifier is caught up, one taken by another identifier is a collision, one below the counter without any
-// reservation is reported apart; both keep it pending until `atelier reserve --drop`. Numbers noted as pending:
-// registry-offline.test.mjs.
+// `atelier reserve --sync`: a pending number above the counter is reserved, one taken by another identifier is a
+// collision, one below the counter without any reservation is reported apart; both keep it pending until
+// `atelier reserve --drop`. A pending number already reserved for its own identifier:
+// registry-catch-up-same-id.test.mjs. Numbers noted as pending: registry-offline.test.mjs.
 
 // The identity of another clone, whose reservation a collision names.
 const OTHER = { name: 'Camille Martin', email: 'camille@example.com', date: '2026-12-01T12:00:00+00:00' }
@@ -208,40 +208,6 @@ describe('catch-up of the pending numbers', () => {
     assert.ok(run.stderr.includes('FIX-131') && run.stderr.includes('Autre · suite'), run.output)
     assert.deepEqual(registrySubjects(bare).slice(0, 2), ['reserve FEAT-134 · Nouveau', 'reserve FEAT-133 · Trois'])
     assert.deepEqual(pendingLines(clone), ['FEAT-131\tTitre'])
-  })
-
-  it('--sync, un numéro en attente déjà réservé au registre pour le même identifiant : ne pousse rien, le compte comme rattrapé, le retire du fichier, code 0 [FEAT-125 AC-20]', () => {
-    const history = [[130, 55, 'registre'], [131, 55, 'reserve FEAT-131 · Titre'], [132, 55, 'reserve FIX-132 · Autre']]
-    prepare(history, 'FEAT-131\tTitre\n')
-    const refs = refsOf(bare)
-    const trace = traceFile()
-
-    const run = runCli(clone, ['reserve', '--sync'], { GIT_TRACE: trace })
-    writePendingNumbers(clone, 'FEAT-131\tTitre\n')
-    const json = runCli(clone, ['reserve', '--sync', '--json'])
-
-    assert.equal(run.status, 0, run.output)
-    assert.equal(run.stdout, '')
-    assert.ok(run.stderr.includes('FEAT-131'), `le numéro rattrapé est cité : ${run.output}`)
-    assert.deepEqual(tracedCommands(trace, 'push'), [], 'aucun push')
-    assert.equal(json.status, 0, json.output)
-    const outcome = JSON.parse(json.stdout)
-    assert.deepEqual([outcome.caughtUp, outcome.collisions, outcome.belowCounter, outcome.reason], [['FEAT-131'], [], [], null])
-    assert.equal(refsOf(bare), refs, 'rien n’est poussé')
-    assert.deepEqual(pendingLines(clone), [])
-  })
-
-  it('--sync, un numéro en attente réservé au registre pour le même identifiant sous un autre titre : rattrapé, sans collision ni push, code 0 [FEAT-125 AC-20]', () => {
-    prepare([[130, 55, 'registre'], [131, 55, 'reserve FEAT-131 · Titre d’origine']], 'FEAT-131\tAutre titre\n')
-    const trace = traceFile()
-
-    const json = runCli(clone, ['reserve', '--sync', '--json'], { GIT_TRACE: trace })
-
-    assert.equal(json.status, 0, json.output)
-    const outcome = JSON.parse(json.stdout)
-    assert.deepEqual([outcome.caughtUp, outcome.collisions], [['FEAT-131'], []])
-    assert.deepEqual(tracedCommands(trace, 'push'), [], 'aucun push')
-    assert.deepEqual(pendingLines(clone), [])
   })
 
   it('un fichier des numéros en attente illisible, en ligne : le signale en nommant le fichier et l’élément fautif, le lit comme vide sans le réécrire, et réserve le chantier [FEAT-125 AC-21]', () => {

@@ -163,6 +163,23 @@ describe('adr new with a collision at the catch-up', () => {
   })
 })
 
+describe('adr new with a pending number already reserved at the registry', () => {
+  it('ADR 0056 en attente, déjà réservé au registre par reserve ADR 0056 sous le même titre : le rattrape sans le réécrire, crée l’ADR demandé sous 0057, vide le fichier, code 0 [FEAT-125 AC-20]', () => {
+    const { bare, clone } = adrWorld()
+    setHistory(bare, [[130, 55, 'registre'], [130, 56, 'reserve ADR 0056 · Local']])
+    writePendingNumbers(clone, 'ADR 0056\tLocal\n')
+
+    const run = runCli(clone, ['adr', 'new', 'demande', 'Titre'])
+
+    assert.equal(run.status, 0, run.output)
+    assert.equal(run.stdout.trim(), adrPath('0057-demande.md'))
+    assert.deepEqual(registrySubjects(bare), ['reserve ADR 0057 · Titre', 'reserve ADR 0056 · Local', 'registre'])
+    assert.doesNotMatch(run.stderr, /collision/i, run.output)
+    assert.ok(run.stderr.includes('ADR 0056'), `le numéro rattrapé est cité : ${run.output}`)
+    assert.deepEqual(pendingLines(clone), [])
+  })
+})
+
 describe('adr new with wrong arguments', () => {
   let world
   before(() => {

@@ -68,17 +68,21 @@ describe('plan of the catch-up of the pending numbers', () => {
     assert.deepEqual([plan.collisions, plan.belowCounter], [[], []])
   })
 
-  it('un numéro déjà réservé au registre pour le même identifiant, sous un autre titre : rien n’est écrit, il est rattrapé sans collision [FEAT-125 AC-20]', () => {
+  it('un chantier et un ADR réservés au registre pour le même identifiant sous un autre titre : rien n’est écrit, chacun est en collision avec cette réservation (identifiant, titre, auteur, date), sans rattrapage [FEAT-125 AC-27]', () => {
+    const workItem = { id: 'FEAT-131', title: 'Autre sujet', ...OTHER }
+    const adr = { id: 'ADR 0056', title: 'Autre', ...OTHER }
     const plan = planNumberRegistryCatchUp({
-      counters: { workItem: 131, adr: 55 },
-      entries: [{ id: 'FEAT-131', title: 'Autre titre' }],
+      counters: { workItem: 131, adr: 56 },
+      entries: [{ id: 'FEAT-131', title: 'Hors ligne' }, { id: 'ADR 0056', title: 'Local' }],
       request: null,
-      reservations: [{ id: 'FEAT-131', title: 'Titre d’origine', ...OURS }],
+      reservations: [adr, workItem],
     })
 
     assert.deepEqual(commitsOf(plan), [])
-    assert.deepEqual(plan.caughtUp, ['FEAT-131'])
-    assert.deepEqual([[...plan.written], plan.collisions, plan.belowCounter], [[], [], []])
+    assert.deepEqual(collisionsOf(plan), [['FEAT-131', 'FEAT-131', 'Autre sujet'], ['ADR 0056', 'ADR 0056', 'Autre']])
+    assert.deepEqual(plan.collisions[0].reservation, workItem)
+    assert.deepEqual(plan.collisions[1].reservation, adr)
+    assert.deepEqual([plan.caughtUp, [...plan.written], plan.belowCounter], [[], [], []])
   })
 
   it('un numéro pris au registre par un autre identifiant : rien n’est écrit, la collision nomme la réservation lue (identifiant, titre, auteur, date), sans rattrapage [FEAT-125 AC-19]', () => {
