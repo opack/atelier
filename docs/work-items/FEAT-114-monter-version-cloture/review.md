@@ -177,3 +177,22 @@ Informations : remarques du relecteur sans rien à trancher, sans identifiant ; 
   - Le job `tests` ne se relance pas quand la branche cible d'une PR change : `check-merge` garde le résultat de l'ancienne base jusqu'au prochain push.
   - AC-14 reste à constater sur la PR, la montée `minor` d'AC-15 à la clôture.
 - Bilan de la revue : aucun bloquant ; clôture, montée, remontée et `check-merge` éprouvés de bout en bout en dépôt jetable.
+
+## Revue 2 : tranche 5 : 2026-12-23
+- Commit revu : 373c07ae5cd3c078ad53216c34bdd8636f5fb2ec
+- Base : 49bc9aeed638e34f0be63ac67eac04137107295e (début de la tranche)
+- Corrections depuis la revue 1 : 751d4e9 (RD7, RD8, RD9)
+
+### Bloquant
+| Point | Fichier | Traitement |
+|---|---|---|
+| Aucun | | |
+
+### À discuter
+| Point | Fichier | Traitement |
+|---|---|---|
+| Aucun | | |
+
+- Informations :
+  - `site/cycle/cloture.md` résume la remontée sans citer `-X theirs` ni le push final : exact, moins précis que la skill.
+- Bilan de la revue : RD7, RD8 et RD9 réglés ; recette de la remontée éprouvée avec le vrai `plugin.json`.
