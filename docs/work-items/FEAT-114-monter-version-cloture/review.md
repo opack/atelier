@@ -28,3 +28,22 @@ Informations : remarques du relecteur sans rien à trancher, sans identifiant ; 
   - `versionProblems` s'arrête au premier chemin fautif de `version.files`.
   - Aucun test ne couvre un enfant d'EPIC qui fusionne la branche d'intégration quand elle change un fichier déclaré ; une régression périmerait la revue à tort, de façon visible.
 - Bilan de la revue : aucun bloquant, quatre corrections directes, toutes faites.
+
+## Revue 2 : tranche 1 : 2026-12-23
+- Commit revu : 7b84f4158b284358291818031330e41302e203ce
+- Base : a421f428b9d76a3f8780a0d3b75999585e8b9a10 (origin/main)
+- Corrections depuis la revue 1 : b023e37, 602e282
+
+### Bloquant
+| Point | Fichier | Traitement |
+|---|---|---|
+| Aucun | | |
+
+### À discuter
+| Point | Fichier | Traitement |
+|---|---|---|
+| Aucun | | |
+
+- Informations :
+  - L'entrée « écart au plan » de `decisions.md` cite `commitsOfLog`, supprimée depuis par 602e282 : journal daté, rien à corriger.
+- Bilan de la revue : corrections RD1 à RD4 vérifiées, aucun point nouveau.
