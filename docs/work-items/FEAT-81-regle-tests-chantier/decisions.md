@@ -103,3 +103,8 @@ Une entrée écrite par l'IA sans accord de l'utilisateur, à tout niveau de sup
 - Contexte : la clôture refuse une preuve encore dans la suite, même écartée ou acceptée à la revue ; la boucle n'avait pas d'issue.
 - Écarté : laisser la clôture accepter une `exception acceptée`, parce qu'un test de chantier resterait pour toujours, contre l'ADR 0058.
 - Conséquence : pour garder le test, l'utilisateur le fait réécrire en invariant positif durable ou ne le nomme plus preuve au plan (ou à la spec). La skill refuse aussi un report ou une requalification qui laisserait le test en place.
+
+## 2026-12-23 (Claude) : ce que le site dit des preuves ponctuelles (tranche 4)
+- Contexte : choix d'`implementer`, relus avant commit.
+- Écarté : modifier les cellules de la table de supervision, qui deviendraient illisibles (l'exception est écrite dessous) ; n'aligner que les passages sur l'assertion figée, alors qu'un `RB` « preuve encore présente » se retire aussi sans question en `light` ; répéter l'exception du relecteur de tests dans `fondations/supervision.md`.
+- Conséquence : la ligne « Point bloquant » de la table a la même exception ; la validation de la revue reste à l'utilisateur. Le site ne dit rien du dossier de décisions de `minimal` pour ces preuves (RD13, RD15) : c'est à FEAT-82.
