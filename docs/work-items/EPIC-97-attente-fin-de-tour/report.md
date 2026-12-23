@@ -60,6 +60,6 @@ Aucune.
 ## 8. Verdict de revue
 EPIC sans branche d'intégration : pas de revue propre, chaque enfant a eu la sienne.
 
-- Verdict :
-- Validé par :
-- Date :
+- Verdict : accepté
+- Validé par : Opack
+- Date : 2026-12-23

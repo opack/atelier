@@ -2,13 +2,14 @@
 id: EPIC-97
 type: EPIC
 title: Réduire l'attente du contrôle de fin de tour
-status: signed
+status: done
 tdd: no              # un EPIC n'implémente rien : toujours no
 branch: epic/EPIC-97-attente-fin-de-tour
 integration_branch: no
 created_at: 2026-12-08
 signed_by: Opack
 signed_at: 2026-12-09
+done_at: 2026-12-23
 ---
 
 # EPIC-97 Réduire l'attente du contrôle de fin de tour
