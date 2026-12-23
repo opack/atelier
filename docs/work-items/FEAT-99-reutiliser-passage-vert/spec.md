@@ -9,6 +9,7 @@ created_at: 2026-12-08
 signed_by:
 signed_at:
 rel_parent: EPIC-97
+spec_reviewed_at: 2026-12-23
 ---
 
 # FEAT-99 Réutiliser le passage vert d'un contrôle lancé par l'agent
