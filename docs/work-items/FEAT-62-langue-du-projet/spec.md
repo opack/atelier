@@ -3,13 +3,14 @@ id: FEAT-62
 type: FEAT
 title: Langue du projet
 status: draft
-tdd:                 # yes | no : décision humaine, obligatoire avant signature
+tdd: yes
+supervision: full    # full | light | minimal : vide = défaut du projet (full), fixé à la signature
 branch: feat/FEAT-62-langue-du-projet
 created_at: 2026-12-03
 signed_by:
 signed_at:
 rel_parent: EPIC-14
-rel_origin: REF-34/F1, REF-34/F2, REF-41/F1
+rel_origin: REF-34/F1, REF-34/F2, REF-41/F1, FEAT-119/F8
 ---
 
 # FEAT-62 Langue du projet
@@ -17,34 +18,93 @@ rel_origin: REF-34/F1, REF-34/F2, REF-41/F1
 ## 1. Contexte
 <!-- Pourquoi maintenant ? Qui est concerné ? Quel problème (pas la solution) ?
 Questions si manquant : quel problème utilisateur, observé où ? Que se passe-t-il si on ne fait rien ? -->
-Lot 4 du plan d'EPIC-14 : réglage de la langue du projet dans la configuration (`fr` par défaut), dictionnaire injectable, templates anglais, preuve par pseudo-langue. Suites reprises :
-- limites connues du test de CA-2 de REF-34, à reprendre avec la pseudo-langue (REF-34/F1) ;
+Lot 4 du plan d'EPIC-14. Atelier n'écrit et ne lit que des documents en français : templates, titres de section, colonnes, mots-clés. Sur un projet client en anglais, spec, revue et bilan sortent en français, et un document écrit en anglais est jugé incomplet. Sans ce chantier, atelier reste inutilisable sur un tel projet, et les lots 5 (FEAT-63) et 6 d'EPIC-14 n'ont pas de base.
+
+Suites reprises :
+- limites connues du test de vocabulaire de REF-34, à reprendre avec la pseudo-langue (REF-34/F1) ;
 - `\b` après un terme qui finit par une lettre accentuée (« sí ») ne trouve pas de frontière (REF-34/F2) ;
-- la valeur `"chantier"` de `slice` et l'étape `chantier-review` de `list --json` restent des valeurs françaises en dur dans `lib/` (REF-41/F1).
+- la valeur `chantier` de `slice` et l'étape `chantier-review` de `list --json` restent des valeurs françaises en dur dans `lib/` (REF-41/F1) ;
+- l'entrée que `atelier move` écrit dans `decisions.md` contient des textes français hors du vocabulaire (FEAT-119/F8).
 
 ## 2. Description
 <!-- Comportement attendu, du point de vue de l'utilisateur. Hors périmètre explicite.
 Questions si manquant : qu'est-ce qui est hors périmètre ? Quelle est la plus petite version utile ? -->
+**Une langue par chantier, un défaut par projet** (ADR 0056 proposé, qui remplace l'ADR 0009).
+- La clé `language` de l'en-tête d'une spec donne la langue de tous les documents du chantier : spec, plan, décisions, revue, bilan, ADR proposés. Valeurs : `fr`, `en`. **Sans cette clé, le chantier est en français**, quelle que soit la configuration : aucune spec existante n'est à modifier.
+- La clé `language` de `.claude/atelier.json` (celle du compagnon en mode compagnon) donne la langue des nouveaux chantiers et de la section Process ; `fr` par défaut. La changer ne modifie la lecture d'aucun document existant.
+- Le template de spec anglais porte `language: en` ; le template français ne porte pas la clé. `atelier template spec-<type> --language <langue>` choisit une autre langue que le défaut du projet pour un chantier.
+- Une valeur inconnue, dans l'un ou l'autre fichier, est refusée avec le nom du fichier, la valeur et les valeurs admises, sans repli sur le français.
+
+**Lecture et écriture.** Chaque document est lu et écrit avec le vocabulaire de son chantier. Une commande qui lit plusieurs chantiers (`list`, `overview`, `follow-ups`, relations, plan d'un EPIC) applique à chacun le sien. Fermer une suite écrit dans la langue du bilan d'origine. Un ADR accepté est lu dans la langue dont il porte les titres de section ; s'il ne correspond à aucune, il est signalé.
+
+**Templates.** Tous les templates existent en anglais, avec les mêmes sections et les mêmes consignes. `atelier template <nom>` rend celui de la langue du chantier actif, sauf une spec et `process`, rendus dans la langue du projet.
+
+**Consigne de langue.** Les skills restent en français jusqu'au lot 6 et citent des titres français. Quand le chantier actif n'est pas en français, atelier donne à l'agent une consigne : langue des documents, des commits et de la PR, et correspondance entre les titres et mots-clés français cités par les skills et ceux à écrire. Elle est donnée au démarrage de la session et par `atelier use`, et se lit dans `atelier status --json`, où les sous-agents la trouvent. Sans chantier actif, elle suit la langue du projet, pour la rédaction du prochain chantier.
+
+**Valeurs techniques en anglais** (ADR 0057 proposé). `slice: chantier` devient `slice: work-item`, et l'étape `chantier-review` devient `work-item-review`, dans toutes les langues. Les titres de `review.md` gardent le mot de la langue du chantier (`## Revue 1 : chantier : …`). C'est une rupture (ADR 0037) : l'ancienne valeur est refusée, sans migration ; les specs de ce dépôt sont corrigées dans ce chantier, celles des compagnons le sont à la main.
+
+**Hors périmètre**
+- Les messages de la CLI, des hooks, du bandeau et de la page de vue d'ensemble : ils restent en français et citent les titres dans la langue du document (FEAT-63).
+- La réécriture des skills et des agents (lot 6 d'EPIC-14).
+- Les libellés des relations affichés par la CLI (FEAT-53/F9).
+- Toute autre langue que `fr` et `en`, la traduction du site et celle de documents existants.
+- Le changement de langue d'un chantier déjà signé.
 
 ## 3. Points techniques identifiés
 <!-- Fichiers / couches concernés, contraintes, dépendances. Optionnel. -->
+- `VOCABULARY` (`lib/vocabulary.mjs`) est une constante. Plusieurs modules en tirent des expressions régulières dès l'import (`slices`, `spec`, `review-points`, `review-sections`, `follow-ups`, `adr`, `epic-lots`, etc.) : une seule langue par processus. C'est le gros du travail : le vocabulaire doit être passé aux fonctions qui lisent un document.
+- `lib/vocabulary.mjs` mêle des termes de documents et des textes affichés (`supervision`) : les seconds ne dépendent pas de la langue du chantier.
+- `VOCABULARY.review.scopes.workItem` sert à la fois de valeur d'en-tête et de mot dans les titres de `review.md` : à séparer.
+- Tolérances propres au français : accord des traitements (`requalifié\p{L}*`), espace avant les deux-points dans `meaningfulContent` (`lib/spec.mjs`), qui ferait passer « Security: » pour du contenu, et dans les lignes écrites par la CLI.
+- `schemaVersion` de `atelier overview --json` à incrémenter avec le type déclaré (ADR 0024).
+- Le site inclut les templates par leur chemin (`site/reference/templates.md`).
+- 50 specs de `main` portent `slice: chantier` (compté le 2026-12-23).
+- Documents à aligner : `CLAUDE.md` cite l'ADR 0009 ; le cadre d'EPIC-14 (§4 « Langues », SD7) dit que la langue du projet ne change pas tant qu'un chantier est ouvert.
 
 ## 4. Questions ouvertes
 <!-- Questions à trancher avant ou pendant la conception. Les réponses vont dans decisions.md. Optionnel. -->
+- Le cadre d'EPIC-14 est à amender (`/atelier:amend`) pour admettre une langue par chantier : à faire avec l'accord de l'utilisateur, avant la signature de cette spec.
+- Le vocabulaire est-il passé en paramètre à chaque fonction, ou chaque module fabrique-t-il ses lecteurs pour une langue ? À trancher au plan.
 
 ## 5. Critères d'acceptation
 <!-- Format : - [ ] AC-1 : Étant donné …, quand …, alors …
 Chacun vérifiable : par un test automatique, ou par le moyen observable que la spec nomme (revue, CI, déploiement, mesure). Penser aux cas limites : vide, doublon, hors-ligne, utilisateur non autorisé, grand volume.
 Questions si manquant : chaque critère peut-il devenir un test, ou se vérifier par un moyen observable que la spec nomme ? Que se passe-t-il si la liste est vide, très grande, si l'utilisateur n'a pas le droit, si le réseau tombe ? -->
+**Réglage**
+- [ ] AC-1 : Étant donné un projet sans clé `language` dans sa configuration et des specs sans clé `language`, quand on lance les commandes d'atelier, alors les documents sont lus et écrits en français comme avant : hors `slice` et codes d'étape (AC-13, AC-14), aucun test existant ne change de résultat attendu.
+- [ ] AC-2 : Étant donné `"language": "en"` dans la configuration (du projet, ou du compagnon en mode compagnon), quand on lance `atelier template spec-feat`, alors le template rendu est en anglais et son en-tête porte `language: en` ; avec `--language fr`, il est en français, sans la clé.
+- [ ] AC-3 : Étant donné une valeur de `language` inconnue (`de`, `EN`, vide, `null`) dans la configuration, quand une commande ou un hook la lit, alors elle est refusée avec le fichier, la valeur et les valeurs admises ; un hook ne laisse pas passer pour autant une écriture que la garde aurait refusée.
+- [ ] AC-4 : Étant donné une valeur de `language` inconnue ou vide dans l'en-tête d'une spec, quand `check-spec` ou `sign` la lit, alors il refuse avec le même message ; quand `list` lit le projet, alors ce chantier est signalé illisible et les autres sont listés normalement.
+
+**Documents en anglais**
+- [ ] AC-5 : Étant donné un chantier `language: en`, quand il est mené de la spec à la clôture par la CLI (`check-spec`, `sign`, lecture des tranches, gel et réouverture des tests, `set-reviewed`, `close-check`, clôture), alors chaque étape aboutit avec des documents écrits aux titres et mots-clés anglais, et toute ligne que la CLI y écrit est en anglais, ponctuation comprise.
+- [ ] AC-6 : Étant donné un chantier `language: en` dont un document porte un titre français (`## Critères d'acceptation`), quand la CLI le contrôle, alors il est refusé et le message, en français, cite le titre anglais attendu.
+- [ ] AC-7 : Étant donné chaque template français, quand on le compare à sa version anglaise, alors celle-ci existe, a les mêmes clés d'en-tête (hors `language`), le même nombre de sections dans le même ordre, et tous les titres et colonnes que lit la CLI ; une spec anglaise tout juste créée est jugée incomplète sur les mêmes sections que la française.
+- [ ] AC-8 : Étant donné un chantier actif `en` dans un projet `fr`, quand on lance `atelier template review` puis `atelier template spec-feat`, alors le premier est en anglais et le second en français.
+
+**Langues mêlées**
+- [ ] AC-9 : Étant donné un projet qui contient un EPIC, des chantiers clos et des chantiers ouverts dans les deux langues, quand on lance `list`, `overview --json`, `follow-ups` et `check-spec`, alors étapes, suites, lots et relations sont justes pour chacun ; changer la langue de la configuration ne change aucun de ces résultats.
+- [ ] AC-10 : Étant donné une suite d'un bilan anglais, quand on la ferme depuis un chantier français, alors la fermeture est écrite avec les mots-clés anglais.
+- [ ] AC-11 : Étant donné des ADR acceptés en français et en anglais, quand on lance `atelier adr list`, alors tous sont listés ; un ADR anglais peut remplacer un ADR français, et la ligne ajoutée à l'ADR remplacé est en français ; un ADR qui ne porte les titres d'aucune langue est signalé avec son fichier.
+
+**Consigne et valeurs techniques**
+- [ ] AC-12 : Étant donné un chantier actif `en`, quand une session démarre, quand `atelier use` le rend actif ou quand on lit `atelier status --json`, alors la consigne de langue est rendue, et chaque titre, colonne ou mot-clé français du vocabulaire y a son équivalent anglais ; pour un chantier français, aucune consigne n'est rendue. Sans chantier actif, la langue du projet s'applique.
+- [ ] AC-13 : Étant donné la dernière tranche revue, quand le chantier passe à sa revue d'ensemble, alors l'en-tête porte `slice: work-item`, en français comme en anglais ; une spec qui porte `slice: chantier` est refusée avec son fichier et la valeur, et signalée illisible par `list` ; aucune spec du dépôt ne porte plus cette valeur.
+- [ ] AC-14 : Étant donné un chantier à cette étape, quand on lance `list --json` et `overview --json`, alors le code est `work-item-review` et le `schemaVersion` de `overview` est incrémenté, type déclaré compris.
+
+**Preuve**
+- [ ] AC-15 : Étant donné une pseudo-langue de test au vocabulaire factice (« [Amendements~] », termes accentués en fin de mot comme « sí »), quand les tests de lecture et d'écriture de la spec, du plan, de la revue, des décisions, du bilan et des ADR tournent avec elle, alors ils passent ; un terme français laissé en dur ou une tolérance propre au français les fait échouer (montré sur un exemple fabriqué).
+- [ ] AC-16 : Étant donné le test d'architecture du vocabulaire, quand un terme figure dans un argument de `new RegExp`, dans une citation composée (« TDD : oui ») ou après un `/` qui suit `}` ou `)`, alors il est signalé dans les deux premiers cas et lu correctement dans le troisième.
+- [ ] AC-17 : Étant donné le site, quand on lance `npm run build` dans `site/`, alors il réussit et décrit la clé `language` (projet et spec), l'effet d'un changement, les templates anglais et, dans la section de mise à jour de la version livrée, la correction de `slice: chantier` à faire à la main (vérifié par la revue pour le contenu).
 
 ## 6. Non-fonctionnel
 <!-- Une ligne chacun, ou « N/A » + raison.
 Questions si manquant : qui peut lire / écrire quoi, et où l'autorisation est-elle vérifiée côté serveur ? Quel volume réaliste ? Comment l'utilise-t-on au clavier et au lecteur d'écran ? -->
-- Sécurité / autorisation :
-- Performance :
-- Accessibilité :
-- Données personnelles :
-- Compatibilité :
+- Sécurité / autorisation : la garde protège une spec signée, ses amendements et les ADR figés de la même façon dans les deux langues (AC-5) ; une langue illisible ne la désactive jamais (AC-3).
+- Performance : pas de `git` ni de `node` lancé en plus par les hooks et par `list` ; mesuré par `npm run measure:tests` avant et après.
+- Accessibilité : N/A, aucune interface nouvelle ; la page de vue d'ensemble garde sa présentation.
+- Données personnelles : N/A, aucune donnée nouvelle.
+- Compatibilité : rupture sur `slice: chantier` et `chantier-review`, sans migration (ADR 0037) ; version mineure au moins, annonce au bilan et sur le site. Node ≥ 22, aucune dépendance.
 
 ## 7. Données de test
 <!-- Jeux de données, comptes, cas à reproduire. Optionnel. -->
