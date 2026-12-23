@@ -28,3 +28,26 @@ Informations : remarques du relecteur sans rien à trancher, sans identifiant ; 
   - `implementer`, lancé plus tard pour corriger un point, ne sait pas que la passe est finie : à garder en tête pour la tranche 2.
   - Sans TDD, seule la consigne garantit que la passe ne touche aucun test ; la revue du diff en répond.
 - Bilan de la revue : un bloquant et trois corrections directes, tous corrigés avec l'accord de l'utilisateur. Limite acceptée : sans TDD, une coupure après le premier commit fait sauter la validation du commit.
+
+## Revue 2 : tranche 1 : 2026-12-23
+- Commit revu : 300f9a7db3d732490c28d2e7775fdb1a70d5efcc
+- Base : 0027f5a3173956687203877df95862ce42c24ca8 (base de fusion avec origin/main)
+- Corrections depuis la revue 1 : 8db9dd5
+
+### Bloquant
+| Point | Fichier | Traitement |
+|---|---|---|
+| RB1 (repris). Après un test ajouté sur un point de surapprentissage, une reprise enregistre la trace sans validation | skills/build/SKILL.md:30 | |
+| RB2. Après un test ajouté sans nouveau code, la CLI renvoie à `build` et l'autopilot n'atteint plus la revue | lib/next-step.mjs:90, skills/build/SKILL.md:67 | |
+
+### À discuter
+| Point | Fichier | Traitement |
+|---|---|---|
+| RD4. Le raccourci saute `implementer` alors qu'un amendement attend du code | skills/build/SKILL.md:30 | |
+
+- Informations :
+  - Trace déjà présente et nouveau code sans réouverture des tests : une coupure après le premier commit mène encore à la revue ; cas étroit.
+  - À la reprise, `overfit-checker` repart de zéro et peut représenter un point déjà écarté.
+  - `implementer.md` exige la preuve pour toute réécriture ; l'ADR 0066 proposé et la spec ne parlent que d'une forme plus courte : à aligner avant l'acceptation de l'ADR.
+  - Le rétablissement couvre `docs/**` : un document modifié par une autre session pendant une passe annulée serait perdu.
+  - En compagnon sans TDD, une coupure après le premier commit perd aussi les lignes test ↔ critère ; la revue le verra.
