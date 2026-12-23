@@ -184,3 +184,25 @@ Informations : remarques du relecteur sans rien à trancher, sans identifiant ; 
 - Informations : Aucune.
 - Bilan de la revue : aucun point. Autopilot mené en mode `direct` (AC-17).
 - Validée par : IA (supervision light et aucun point n’attend l’utilisateur)
+
+## Revue 1 : tranche 6 : 2026-12-23
+- Commit revu : 0b8f4473f63db4336a58cf23b441b435ede37bc1
+- Base : 323355d95c943e0854e09ae66d002a80cf4f9ad1 (slice_base)
+
+### Bloquant
+| Point | Fichier | Traitement |
+|---|---|---|
+| Aucun | | |
+
+### À discuter
+| Point | Fichier | Traitement |
+|---|---|---|
+| RD5. Trois règles de lecture des preuves ne sont tenues par aucun test | `plugins/atelier/test/decisions-proofs.test.mjs` | test ajouté (36e410f) |
+
+- Informations :
+  - Le titre d'une entrée du journal citait le marqueur `(Claude)` et sortait au dossier comme décision de l'IA (limite OD5) : reformulé.
+  - Dans une puce de `## Preuves ponctuelles`, tout code en ligne qui contient `›` est lu comme une preuve : une entrée en trop, visible, sans perte.
+  - Un nom de test placé à la ligne suivante (`it(` puis le nom) est bien reconnu, sans test : une régression ne signalerait que des lignes en trop.
+  - Relecture des tests : un commentaire non refermé placé avant `## Tranches` masque le plan ; le retrait d'une preuve figure quand même au dossier.
+  - Conflit de la fusion de `main` (`review-points-validation.mjs`) relu ligne à ligne : rien à signaler.
+- Bilan de la revue : un point, correction directe. Autopilot mené en mode `direct` (AC-17).
