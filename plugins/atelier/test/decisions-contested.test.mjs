@@ -105,4 +105,12 @@ describe('atelier decisions: a contested entry', () => {
     const shown = output.slice(output.indexOf('RB1 ('))
     for (const expected of [/contestée, voir/i, /\bRD1\b/, /\bRD2\b/]) assert.match(shown, expected, output)
   })
+
+  it('contester une entrée ne touche pas celle dont la référence en est le début [FEAT-82 AC-13]', () => {
+    const directory = decisionsRepository()
+    commitDocuments(directory, 3, { 'review.md': reviewOf({ blocking: BLOCKING, discuss: [['RD1. Contestation de RB10 : la panne existe', 'corrigé (aaa1111)']] }) })
+    const decisions = decisionsOf(directory)
+    assert.deepEqual(entryOf(decisions, 'RB1').contestedBy, [])
+    assert.deepEqual(entryOf(decisions, 'RB10').contestedBy, ['RD1'])
+  })
 })
