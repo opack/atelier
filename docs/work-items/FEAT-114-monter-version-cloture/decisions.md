@@ -151,3 +151,10 @@ Une entrée écrite par l'IA sans accord de l'utilisateur, à tout niveau de sup
 - Une montée de version compte comme du code de la PR. Écarté : l'exclure, parce que l'exception de l'ADR 0045 ne vaut que pour le jugement de la revue.
 - S'il y a un chantier `signed`, le refus ne nomme que les `signed` ; sinon, sans aucun `done`, il nomme tous les chantiers jugés avec leur statut.
 - Pas de message propre au mode compagnon, hors périmètre de la spec.
+
+## 2026-12-23 (Claude) : skill `close`, CI et site, tranche 5
+- `check-merge` tourne dans le job `tests`, après le contrôle du résultat de la suite. Écarté : un job séparé, qui ne serait pas obligatoire pour fusionner et que la spec ne demande pas.
+- La skill `close` rappelle les valeurs admises et passe l'argument à la CLI sans le juger. Écarté : refuser une valeur inconnue dès le départ, parce que la règle existerait en double.
+- `reference/limites.md` décrit aussi la double montée après une nouvelle revue (M5), le même numéro livré par deux chantiers parallèles (M6) et la restauration impossible (OD6), que le plan ne listait pas. La suite de M6 reste à inscrire au bilan.
+- L'exemple du site utilise `npm version`, plus parlant pour un autre projet que le script de ce dépôt.
+- Aucun test ajouté : la tranche ne contient pas de logique.
