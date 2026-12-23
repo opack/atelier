@@ -47,3 +47,25 @@ Informations : remarques du relecteur sans rien à trancher, sans identifiant ; 
 - Informations :
   - La fin de l'AC-12 (forme inhabituelle affichée telle quelle) n'est vérifiée par aucun test, en accord avec le choix de ne rien ajouter pour ces formes ; le relecteur l'a constatée en exécutant la fonction.
 - Bilan de la revue : aucun bloquant ; RD1 et RD2 vérifiés, RD4 accepté.
+
+## Revue 1 : tranche 2 : 2026-12-23
+- Commit revu : f0c7c25
+- Base : df66bac (slice_base)
+
+### Bloquant
+| Point | Fichier | Traitement |
+|---|---|---|
+| Aucun | | |
+
+### À discuter
+| Point | Fichier | Traitement |
+|---|---|---|
+| RD5. Le contrat ne dit pas que `date` a deux formes | types/overview.d.ts (`HistoryDecision`) | |
+| RD6. La lecture du chemin d'un document de chantier est écrite deux fois | lib/history-decisions.mjs (`documentOf`), lib/merge-commit.mjs (`specWorkItemId`) | |
+
+- Informations :
+  - L'ordre verdict puis signature d'un même commit (SD14) est codé sans test ; à figer en tranche 3, ce que `plan.md` ne dit pas.
+  - Clone superficiel : une copie datée avant la limite d'une autre branche est montrée si l'original manque ; conforme à la spec et à l'ADR 0060, `incomplete` vaut `true`.
+  - Les trois règles laissées sans test sont conformes à la relecture du code.
+  - Un recalcul indépendant sur ce dépôt donne les mêmes 105 décisions, aux mêmes commits. 5 appels git au plus ; environ 0,6 s pour `atelier overview --json`.
+- Bilan de la revue : aucun bloquant ; RD5 et RD6 à trancher par l'utilisateur.
