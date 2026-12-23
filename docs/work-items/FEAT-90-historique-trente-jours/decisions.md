@@ -30,3 +30,10 @@ Une entrée écrite par l'IA sans accord de l'utilisateur, à tout niveau de sup
 - Contexte : après un squash et la suppression de la branche, aucun commit ne fait passer la spec à `signed` (vérifié sur `26da716`).
 - Écarté : la lettre de l'AC-3 de l'EPIC, parce que presque aucune signature d'un chantier livré ne serait montrée.
 - Conséquence : règle acceptée par l'utilisateur ; l'AC-3 de l'EPIC-73 est amendé le même jour.
+
+## 2026-12-23 : traitement de la relecture de spec (SB1 à SB3, SD1 à SD11)
+- Contexte : premier passage de `spec-critic` ; l'utilisateur a accepté tous les traitements proposés.
+- Corrigés dans la spec : SB1 à SB3, SD1 à SD4, SD6 à SD8, SD10, SD11.
+- Documentés sans corriger : SD5 (la première valeur reste), parce que le cas est rare et demanderait de définir une « version actuelle » ; SD9 (anciens emplacements), parce que l'ADR 0037 exclut la double lecture.
+- SB1 : lire toute ligne du message ne suffit pas quand le squash ne reprend pas les messages (vérifié sur `eec07d3`, FIX-123, dont le débrayage n'est plus sur `main`).
+- Conséquence : AC-3 et AC-14 de l'EPIC-73 amendés ; suite à inscrire au bilan : à la clôture, reporter les débrayages dans le message de squash.
