@@ -20,7 +20,7 @@ Informations : remarques du relecteur sans rien à trancher, sans identifiant ; 
 |---|---|---|
 | RD1. L'ADR 0064 perd une règle de l'ADR 0036 que le code applique | `adr/0064-supervision-par-chantier-table-qui-decide.md` | corrigé (08b7ffd) |
 | RD2. En `minimal`, la CLI dit que des points attendent l'utilisateur alors que l'IA doit les régler | `lib/review-points-validation.mjs:220` | corrigé (c4bcf13) |
-| RD3. Un report `reporté (Claude, …)` peut être mal lu selon la place de la tranche dans la parenthèse | `lib/review-points.mjs` (`POSTPONED_TO_SLICE`) | |
+| RD3. Un report `reporté (Claude, …)` peut être mal lu selon la place de la tranche dans la parenthèse | `lib/review-points.mjs` (`POSTPONED_TO_SLICE`) | reporté (tranche 9) : la skill `review` impose l'ordre `reporté (Claude, tranche N, pourquoi)`, choix de l'utilisateur |
 
 - Informations :
   - `review-points-validation.test.mjs` compte 399 lignes : le prochain ajout le fera scinder.

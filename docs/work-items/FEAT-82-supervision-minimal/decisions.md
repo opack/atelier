@@ -107,3 +107,8 @@ Une entrée écrite par l'IA sans accord de l'utilisateur, à tout niveau de sup
 - Contexte : choix d'`implementer` ; l'AC-1 parle d'un « traitement reconnu » sans dire par quelle règle.
 - Écarté : une liste de mots propre à la validation, parce qu'elle doublerait celle des contrôles de `review.md` (`isTreatment`) ; faire attendre un `requalifié` dont la cible n'est reprise nulle part, parce que l'AC-2 ne le liste pas et que `reviewPointProblems` le signale déjà.
 - Conséquence : un point sans traitement d'une tranche antérieure, hors report, n'attend pas dans la revue en cours, comme en `light`.
+
+## 2026-12-23 : RD3, l'ordre des mots d'un report se fixe dans la skill `review`
+- Contexte : la CLI lit la première « tranche N » de la parenthèse ; un motif placé avant peut fausser ou cacher un report écrit par l'IA.
+- Écarté : durcir la lecture dans la CLI, parce que ce serait plus lourd qu'un cas aussi rare, dans une règle partagée avec la clôture ; ne rien faire, parce qu'un report pourrait passer inaperçu.
+- Conséquence : la tranche 9 écrit la forme `reporté (Claude, tranche N, pourquoi)` ; rien ne l'impose dans le code.
