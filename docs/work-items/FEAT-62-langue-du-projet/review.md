@@ -1,0 +1,31 @@
+# Revue : FEAT-62 Langue du projet
+
+<!-- Écrit par /atelier:review : une section par revue (passage du reviewer), la plus récente en dernier.
+Portée : « tranche N » (diff de la tranche), « chantier » (revue transversale après la dernière tranche, et revue d'un chantier à tranche unique : `## Revue 1 : chantier : …`) ou « ensemble » (revue d'ensemble d'un EPIC à branche d'intégration) ; `atelier set-reviewed` exige une section de la portée en cours et refuse un titre `## Revue …` sans portée lisible. Commit revu : le `head` d'`atelier status --json`. Les revues d'une même portée sont numérotées (`## Revue 1 : tranche 1 : …`, `## Revue 2 : tranche 1 : …`) ; une revue 2 ou suivante (relance) ajoute sous la base une ligne `- Corrections depuis la revue <n> : <commits>`.
+Points : RB1, RB2… (bloquants) et RD1, RD2… (à discuter), numérotés en continu sur tout le chantier ; prochains numéros par `atelier review-ids`. Cellule « Point » : `RB2. Intitulé` ; un point encore ouvert repris dans une revue suivante : `RB2 (repris). Intitulé` ; un point qui change de gravité : `RB4 (ex-RD3). Intitulé`. Aucun point : `Aucun`.
+Traitement d'un point, la cellule commence par l'un de ces mots-clés : corrigé (commit), test ajouté, spec amendée, exception acceptée (par qui, pourquoi), écarté (pourquoi), reporté (autre chantier, suite `Fn` de la section « Suites » du bilan, ou `reporté (tranche N)`), requalifié (`requalifié (RB4)`), sans objet. Une cellule vide ou sans mot-clé laisse le point ouvert : `atelier set-reviewed` et `atelier close-check` refusent alors.
+Informations : remarques du relecteur sans rien à trancher, sans identifiant ; elles s'écrivent en texte libre sous les tableaux, jamais dans un tableau. -->
+
+## Revue 1 : tranche 1 : 2026-12-23
+- Commit revu : b23665f9de06e86a1cf8925170e6636e382641d9
+- Base : a421f428b9d76a3f8780a0d3b75999585e8b9a10 (origin/main)
+
+### Bloquant
+| Point | Fichier | Traitement |
+|---|---|---|
+| Aucun | | |
+
+### À discuter
+| Point | Fichier | Traitement |
+|---|---|---|
+| RD1. La règle d'architecture du vocabulaire ne contrôle que les termes français | `plugins/atelier/test/architecture-vocabulary.test.mjs` | test ajouté (32f7aab) : deux tests appliquent la règle aux termes anglais dans `lib/` ; sept mots qui sont aussi des codes ne sont contrôlés que dans les expressions régulières |
+| RD2. Commit `ac80b13` signalé par `atelier check-commits` (identifiant d'EPIC-14) | commit `ac80b13` | |
+
+- Informations :
+  - Le refus d'une langue inconnue (`lib/language.mjs`) n'a pas encore de test et son message ne nomme pas le fichier : AC-3 et AC-4, tranches 2, 8, 9 et 10.
+  - `review.scopes.workItem` sert encore de valeur d'en-tête `slice:` jusqu'à la tranche 14 : ne jamais écrire `slice: work item` depuis le vocabulaire anglais (ADR 0057).
+  - `lib/language.mjs`, `perVocabulary` et `VOCABULARIES.en` ne sont appelés que par les tests jusqu'à la tranche 2.
+  - `CLAUDE.md` cite encore l'ADR 0009 : mise à jour prévue à la tranche 13.
+  - `helpers-source.mjs` lit comme une division une expression régulière placée après `for await (…)` ou après un bloc dans `case x:` ; aucun cas dans le dépôt.
+  - `band.test.mjs` et `next-step-supervision.test.mjs` gardent `import * as specModule` et `SUPERVISION_LABELS?.`, à simplifier si ces fichiers sont rouverts.
+- Bilan de la revue : aucun bloquant ; un test ajouté (RD1), un point de livraison sans effet sur le produit (RD2).
