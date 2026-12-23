@@ -1,0 +1,30 @@
+# Revue : FEAT-90 Historique des chantiers sur 30 jours
+
+<!-- Écrit par /atelier:review : une section par revue (passage du reviewer), la plus récente en dernier.
+Portée : « tranche N » (diff de la tranche), « chantier » (revue transversale après la dernière tranche, et revue d'un chantier à tranche unique : `## Revue 1 : chantier : …`) ou « ensemble » (revue d'ensemble d'un EPIC à branche d'intégration) ; `atelier set-reviewed` exige une section de la portée en cours et refuse un titre `## Revue …` sans portée lisible. Commit revu : le `head` d'`atelier status --json`. Les revues d'une même portée sont numérotées (`## Revue 1 : tranche 1 : …`, `## Revue 2 : tranche 1 : …`) ; une revue 2 ou suivante (relance) ajoute sous la base une ligne `- Corrections depuis la revue <n> : <commits>`.
+Points : RB1, RB2… (bloquants) et RD1, RD2… (à discuter), numérotés en continu sur tout le chantier ; prochains numéros par `atelier review-ids`. Cellule « Point » : `RB2. Intitulé` ; un point encore ouvert repris dans une revue suivante : `RB2 (repris). Intitulé` ; un point qui change de gravité : `RB4 (ex-RD3). Intitulé`. Aucun point : `Aucun`.
+Traitement d'un point, la cellule commence par l'un de ces mots-clés : corrigé (commit), test ajouté, spec amendée, exception acceptée (par qui, pourquoi), écarté (pourquoi), reporté (autre chantier, suite `Fn` de la section « Suites » du bilan, ou `reporté (tranche N)`), requalifié (`requalifié (RB4)`), sans objet. Une cellule vide ou sans mot-clé laisse le point ouvert : `atelier set-reviewed` et `atelier close-check` refusent alors.
+Informations : remarques du relecteur sans rien à trancher, sans identifiant ; elles s'écrivent en texte libre sous les tableaux, jamais dans un tableau. -->
+
+## Revue 1 : tranche 1 : 2026-12-23
+- Commit revu : cb910a8
+- Base : a421f42 (merge-base avec origin/main)
+
+### Bloquant
+| Point | Fichier | Traitement |
+|---|---|---|
+| Aucun | | |
+
+### À discuter
+| Point | Fichier | Traitement |
+|---|---|---|
+| RD1. Le commentaire du contrat promet un auteur sans aucune adresse | types/overview.d.ts (`HistoryCommit`), lib/history.mjs (`withoutAddresses`) | corrigé (2f73807) |
+| RD2. L'AC-12 dit « toute adresse », le code garde telles quelles celles de forme inhabituelle | spec.md (AC-12) | |
+| RD3. Trois commits portent l'identifiant du parent EPIC-73 (e670e4e, fa25d7b, a51bda0) | historique de la branche | exception acceptée (Opack, 2026-12-23) : ce sont les amendements de la spec de l'EPIC, l'identifiant décrit le document modifié |
+
+- Informations :
+  - `--ignore-missing` ne sert qu'avec un compagnon dont le dépôt du projet n'a aucun commit ; aucun test ne le couvre (tranche 5 si besoin).
+  - La borne de FEAT-88 AC-10 autorise 8 appels git, l'historique en fait 2 ; le coût constant se juge en tranche 5 (AC-18).
+  - Le nom du test de FEAT-88 AC-10 change sans changer d'assertion ; sa borne change par une autre décision (plan validé).
+  - `incomplete` et `mergesUnavailable` sont constants jusqu'aux tranches 2 et 3.
+- Bilan de la revue : aucun bloquant ; RD1 corrigé, RD3 accepté, RD2 attend l'amendement de l'AC-12 (accord de principe d'Opack).

@@ -115,3 +115,8 @@ Une entrée écrite par l'IA sans accord de l'utilisateur, à tout niveau de sup
 - `committedAt` écrit en UTC, comme les autres dates du modèle. Écarté : `%cI`, parce qu'il garde le fuseau de chaque auteur de commit.
 - Ordre fixé dans le modèle (du plus récent au plus ancien, ordre topologique à la même seconde). Écarté : le tri dans la page, parce qu'elle n'a pas les parents.
 - Conséquence : `gitRaw` accepte une entrée standard (`input`), pour lire les détails des seuls commits de la fenêtre.
+
+## 2026-12-23 : une adresse de forme inhabituelle est affichée telle quelle, et c'est dit
+- Contexte : RD2 de la revue 1 ; l'utilisateur précise son intention pour OD2 : ce qui ne se lit pas facilement comme une adresse n'est pas exclu, il s'utilise tel quel, et cela se dit.
+- Écarté : un avertissement à l'exécution, parce que c'est du code et un test pour une forme rare.
+- Conséquence : AC-12 à amender (`/atelier:amend`), limite à écrire sur le site en tranche 7 ; les commentaires du contrat le disent déjà (RD1). Aucun changement de code.

@@ -46,7 +46,7 @@ Une tranche qui ne livre que des documents du dossier du chantier (journal, ADR 
 4. Débrayages : constante unique, lignes du message, rattachement en quatre étapes — AC couverts : AC-11 — TDD : oui
 5. Compagnon (clôture, deux dépôts, débrayages du dépôt du projet) et coût git constant — AC couverts : AC-15, AC-18 — TDD : oui
 6. Page : section « Historique », échappement, mentions d'historique incomplet et de fusions non disponibles (à relire ligne à ligne) — AC couverts : AC-12, AC-13, AC-14, AC-16, AC-17 — TDD : oui
-7. Skill et site : Commandes et Limites, vérifiés par la revue et `npm run build` dans `site/` — AC couverts : AC-19 — TDD : non
+7. Skill et site : Commandes et Limites (adresse de forme inhabituelle affichée telle quelle comprise), vérifiés par la revue et `npm run build` dans `site/` — AC couverts : AC-19 — TDD : non
 
 
 ## Risques et points d'attention
