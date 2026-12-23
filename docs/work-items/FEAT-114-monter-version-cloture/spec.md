@@ -14,7 +14,7 @@ slice_tdd: yes
 tests_reviewed_at: 2026-12-23
 tests_commit: b023e37
 slice: 1
-overfit_checked_at: 
+overfit_checked_at: 2026-12-23
 ---
 
 # FEAT-114 Monter la version à la clôture
