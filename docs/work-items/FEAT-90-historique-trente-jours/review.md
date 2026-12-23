@@ -109,3 +109,24 @@ Informations : remarques du relecteur sans rien à trancher, sans identifiant ; 
   - La fusion d'un enfant d'un EPIC à branche d'intégration n'est montrée qu'au commit qui amène l'EPIC sur la branche de référence : conforme à l'AC-7 et à l'ADR 0060.
   - L'en-tête de `lib/merge-commit.mjs`, à vérifier à cette tranche (revue 2 de la tranche 2), est juste ; l'ordre fusion, verdict, signature d'un même commit est figé par le test de l'AC-5.
 - Bilan de la revue : aucun point. 43 fusions recalculées indépendamment sur ce dépôt, aucun écart.
+
+## Revue 1 : tranche 4 : 2026-12-23
+- Commit revu : d6218ec
+- Base : a4d1330 (slice_base)
+
+### Bloquant
+| Point | Fichier | Traitement |
+|---|---|---|
+| Aucun | | |
+
+### À discuter
+| Point | Fichier | Traitement |
+|---|---|---|
+| Aucun | | |
+
+- Informations :
+  - `lib/history.mjs:77` : `branchAttachments` propage aussi les chantiers aux commits déjà sur la branche par défaut, retirés à la fin. Sans effet visible ici ; 0,7 s sur 50 000 commits et 200 branches. À éviter (`&& !delivered.has(hash)`) si la tranche 5 retouche cette fonction.
+  - `plan.md` décrit deux fois le changement de `lib/cli/relations.mjs` : à réunir à la prochaine modification du plan.
+  - Tranche 5 : en compagnon, rien n'est encore rattaché par la branche (déjà noté dans `decisions.md`).
+  - Ce dépôt n'a aucun débrayage dans la fenêtre : l'affichage réel n'est éprouvé que par les tests et un dépôt jetable.
+- Bilan de la revue : aucun point. Rattachement par la branche recalculé indépendamment sur 669 commits de ce dépôt, aucun écart.
