@@ -18,11 +18,11 @@ Le code généré se relit comme n’importe quel code, avec quelques pièges en
 - [ ] Les contrôles ont été relancés par moi ou la CI
 
 ### Maintenabilité
-- [ ] Rien de sur-conçu (abstraction à un seul usage, option jamais utilisée)
+- [ ] Chaque ajout sert une exigence nommable ; rien de sur-conçu (abstraction à un seul usage, option jamais utilisée)
 - [ ] Pas de logique dupliquée alors qu’un utilitaire existe
 - [ ] Cas limites traités : vide, null, doublon, grand volume, erreur réseau, double clic, concurrence
 - [ ] Pas de `catch` muet ; messages d’erreur exploitables
-- [ ] Conventions du projet respectées ; pas de code mort
+- [ ] Conventions du projet respectées ; pas de code mort, de code réécrivable en plus court ni de test redondant ([code supprimable](../cycle/revue#code-supprimable))
 - [ ] Je peux expliquer chaque ligne à voix haute
 
 ### Évolutivité

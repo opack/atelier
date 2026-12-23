@@ -43,7 +43,7 @@ Le sous-agent `reviewer` relit le diff sans avoir participé à l’écriture du
 | Sécurité | Autorisation vérifiée côté serveur, entrées validées, aucun secret |
 | Performance | Requêtes en boucle, lectures excessives, abonnements non nettoyés |
 | Accessibilité | Clavier, ARIA, contraste, textes localisés |
-| Maintenabilité | Conventions, duplication, code mort, sur-ingénierie, taille et rangement des fichiers (voir ci-dessous) |
+| Maintenabilité | Conventions, duplication, code mort, sur-ingénierie, code réécrivable en plus court, test redondant, taille et rangement des fichiers (voir ci-dessous) |
 | Évolutivité | Frontières entre couches, couplages, choix difficiles à défaire, contradiction avec un ADR en vigueur (bloquante), décision de portée projet non marquée (à discuter) |
 | Pièges du code généré | API inventées, dépendances ajoutées, tests affaiblis |
 | Livraison | Commits portant l’identifiant du chantier, aucun fichier hors périmètre |
@@ -63,6 +63,12 @@ Le relecteur rend quatre listes : les bloquants (`RB`), puis les points à discu
 
 L’agent peut relever une correction directe en décision (elle touche en fait la spec, ou admet plusieurs options), jamais abaisser une décision ni un bloquant. Ce classement dit qui tranche selon le [niveau de supervision](../fondations/supervision) : voir [Traiter chaque point](#_3-traiter-chaque-point). L’`overfit-checker` classe ses points de la même façon ([Implémentation](./implementation)).
 
+#### Code supprimable
+
+Une suppression n’a pas à justifier son intérêt, seulement à prouver qu’elle ne casse rien : le code est inatteignable (aucun appelant, usages dynamiques et externes compris), ou un test exerce son comportement et reste vert sans lui. Une réécriture plus courte et au moins aussi lisible demande la seconde preuve.
+
+Pour le relecteur et l’`overfit-checker`, une remarque prouvée est une correction directe, sans échec à démontrer ; sans preuve, une information, même dans le doute. Les règles sur le hors périmètre, les interfaces publiques et la relance l’emportent, et l’interdiction précise d’un ADR reste bloquante. Un test redondant n’est jamais une correction directe : information, ou décision quand son retrait est recommandé. Si une suppression ou une réécriture demandée par un point met un test au rouge, le code est rétabli et le point devient une décision.
+
 ### Taille et rangement
 
 Pour chaque fichier de code ou de tests touché par le diff d’une tranche (ni Markdown, ni JSON, ni fichier binaire ou généré), le relecteur compare son nombre de lignes à la base de la tranche et à `HEAD`. Il ne les compte pas lui-même : `atelier review-measures --json --base <base>` les lui donne, avec le statut de chaque fichier. Un fichier renommé ou déplacé se compare à son ancien chemin ; un fichier créé compte 0 ligne à la base, un fichier supprimé 0 à `HEAD`. Il signale un point à discuter pour un fichier qui :
@@ -75,7 +81,7 @@ Un fichier scindé selon la règle de rangement ([tests](./tests#ranger-les-test
 
 ### Bilan de chaque point
 
-Le relecteur cherche et signale tout ce qu’il trouve, petits problèmes compris : le bilan ne réduit pas la recherche, il outille la décision de l’utilisateur. Pour chaque point, bloquant ou à discuter, il donne, en plus de la correction proposée :
+Le relecteur cherche et signale tout ce qu’il trouve, petits problèmes compris : le bilan ne réduit pas la recherche, il outille la décision de l’utilisateur. Pour chaque point, bloquant ou à discuter, il donne, en plus de la correction proposée (un ajout n’est recommandé qu’avec l’exigence qu’il sert) :
 
 - le **coût de la correction** : lignes de code et de tests, et tout nouveau concept à maintenir (option, champ, cas particulier, commande) ;
 - le **coût de la non-correction** : le scénario concret dans l’usage réel du projet, et si l’échec est **silencieux** (rien ne le signale : revue validée à tort, donnée perdue ou fausse) ou **bruyant** (erreur claire, visible tout de suite) ;
