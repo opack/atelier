@@ -28,3 +28,22 @@ Informations : remarques du relecteur sans rien à trancher, sans identifiant ; 
   - Le nom du test de FEAT-88 AC-10 change sans changer d'assertion ; sa borne change par une autre décision (plan validé).
   - `incomplete` et `mergesUnavailable` sont constants jusqu'aux tranches 2 et 3.
 - Bilan de la revue : aucun bloquant ; RD1 corrigé, RD3 accepté, RD2 réglé par l'amendement de l'AC-12.
+
+## Revue 2 : tranche 1 : 2026-12-23
+- Commit revu : 9a072d4
+- Base : a421f42 (merge-base avec origin/main)
+- Corrections depuis la revue 1 : 2f73807 (RD1), 33b22fe et 9a072d4 (RD2)
+
+### Bloquant
+| Point | Fichier | Traitement |
+|---|---|---|
+| Aucun | | |
+
+### À discuter
+| Point | Fichier | Traitement |
+|---|---|---|
+| RD4. L'AC-12 amendé admet une adresse que l'AC-6 de l'EPIC-73 exclut | spec.md de l'EPIC-73 (AC-6), plan.md de l'EPIC-73 (l. 10), spec.md (l. 29) | |
+
+- Informations :
+  - La fin de l'AC-12 (forme inhabituelle affichée telle quelle) n'est vérifiée par aucun test, en accord avec le choix de ne rien ajouter pour ces formes ; le relecteur l'a constatée en exécutant la fonction.
+- Bilan de la revue : aucun bloquant ; RD1 et RD2 vérifiés, RD4 à trancher par l'utilisateur.
