@@ -14,6 +14,11 @@ import { commitDocuments, decisionsOf, decisionsRepository, entryOf, journalEntr
 // `signatureInHistory`, next to `unmarkedCount`: true in general; false when the signature was written at or before the
 // limit, so that what decisions.md held then is unknown. `unmarkedCount` is then that of the whole file, and the last
 // line of the text says that all are counted, without « depuis la signature ».
+// `warning`: only in a shallow clone, whether or not the signature is in the history. Without the common ancestor of a
+// merge of the default branch, git gives to the work item what that branch changed: the text says that the history is cut
+// short and gives `git fetch --unshallow`. Without `--json`, the same text comes before the first entry. Also in companion
+// mode, when only one of the two repositories is shallow; it then names the one or ones concerned (« projet »,
+// « compagnon »), because the command fails in a complete repository (see decisions-companion.test.mjs).
 
 const ID = 'FEAT-20'
 
@@ -43,6 +48,40 @@ function sourceInThirdSlice() {
   setHeader(source, ID, { slice: '3', slice_base: headOf(source), slice_tdd: 'yes' })
   commitFiles(source, { 'src/three.mjs': 'export const three = 3\n' }, 'feat: three')
   return source
+}
+
+// Work item in its slice 2, without TDD, whose last commit merges a main that removed a line of a test in the first of
+// its four commits. From this merge, the signature is the third commit and the common ancestor the fifth.
+function sourceWithMergeOfMain() {
+  const source = decisionsRepository({
+    drafted: {
+      'plan.md': `# Plan : ${ID}\n\n## Tranches\n1. Étape 1 — AC couverts : AC-1 — TDD : oui\n2. Étape 2 — AC couverts : AC-1 — TDD : non (réglage)\n`,
+      'decisions.md': journalOf(journalEntry('cache en mémoire', ['Écarté : un fichier, parce que trop lent'], { marker: true })),
+    },
+  })
+  const branch = git(source, 'rev-parse', '--abbrev-ref', 'HEAD').trim()
+  git(source, 'switch', '-q', 'main')
+  commitFiles(source, { 'test/one.test.mjs': 'ligne a\nligne b\n' }, 'test: one')
+  git(source, 'switch', '-q', branch)
+  git(source, 'rebase', '-q', 'main')
+  setHeader(source, ID, { slice: '2', slice_base: headOf(source), slice_tdd: 'no' })
+  git(source, 'switch', '-q', 'main')
+  commitFiles(source, { 'test/one.test.mjs': 'ligne a\n' }, 'test: change')
+  for (const name of ['two', 'three', 'four']) commitFiles(source, { [`src/${name}.mjs`]: `export const ${name} = 1\n` }, `feat: ${name}`)
+  git(source, 'switch', '-q', branch)
+  git(source, 'merge', '-q', '--no-edit', 'main')
+  return source
+}
+
+// Clone of `source`, on its branch, holding the last `depth` commits of each line of history but not the common ancestor
+// of the parents of the merge, the default branch being main.
+function cloneWithoutMergeBase(source, depth) {
+  const directory = temporaryDirectory('atelier-decisions-shallow-')
+  git(directory, 'clone', '-q', '--depth', String(depth), '--no-single-branch', pathToFileURL(source).href, '.')
+  git(directory, 'remote', 'set-head', 'origin', 'main')
+  assert.throws(() => git(directory, 'merge-base', 'HEAD^1', 'HEAD^2'), 'témoin : base commune hors du clone')
+  pointTo(directory, ID)
+  return directory
 }
 
 // A slice that ended before the limit, whose line of the plan was written before it too.
@@ -126,5 +165,24 @@ describe('atelier decisions in a shallow clone', () => {
     assert.match(unknown.line, /accord humain présumé/)
     assert.doesNotMatch(unknown.line, /depuis la signature/)
     assert.deepEqual([known.signatureInHistory, unknown.signatureInHistory], [true, false])
+  })
+
+  it('un clone superficiel, signature dans l’historique ou non, donne avant la première entrée un avertissement et la commande qui récupère l’historique ; un dépôt complet n’en donne pas [FEAT-82 AC-5]', () => {
+    const source = sourceWithMergeOfMain()
+    assert.equal('warning' in decisionsOf(source), false)
+    assert.doesNotMatch(atelierOk(source, 'decisions'), /unshallow/)
+
+    for (const [depth, signatureInHistory] of [[4, true], [2, false]]) {
+      const directory = cloneWithoutMergeBase(source, depth)
+      const decisions = decisionsOf(directory)
+      assert.equal(decisions.signatureInHistory, signatureInHistory, `témoin : profondeur ${depth}`)
+      const text = atelierOk(directory, 'decisions')
+      const firstEntry = text.indexOf(`- ${decisions.entries[0].reference}`)
+      assert.notEqual(firstEntry, -1, text)
+      for (const [place, warning] of Object.entries({ json: decisions.warning ?? '', text: text.slice(0, firstEntry) })) {
+        assert.match(warning, /git fetch --unshallow/, `${place}, profondeur ${depth}`)
+        assert.match(warning, /superficiel|tronqué/i, `${place}, profondeur ${depth}`)
+      }
+    }
   })
 })
