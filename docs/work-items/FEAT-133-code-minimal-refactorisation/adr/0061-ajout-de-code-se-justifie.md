@@ -30,7 +30,7 @@ C'est l'ajout de code qui doit se justifier. L'intérêt d'une suppression ne do
   - le code est inatteignable : aucun appelant, usages dynamiques et externes compris ;
   - un test exerce le comportement que le code porte, et reste vert après la suppression.
 - **Réécriture** : remplacer du code par une forme plus courte doit s'appuyer sur la seconde preuve, y compris pour du code tout juste écrit.
-- **Ajout pas encore commité** : l'agent qui vient d'écrire un ajout sans exigence doit le retirer, sans autre preuve, et le dire.
+- **Ajout de la tranche en cours** : jusqu'à la fin de la passe de refactorisation, commité ou non, l'agent qui a écrit un ajout sans exigence doit le retirer, sans autre preuve, et le dire.
 - **Relecteur en lecture seule** : il doit nommer la preuve ; celui qui corrige doit la constater, et rétablir le code si un test passe au rouge.
 - **Sans preuve**, le code doit rester en place et l'agent le signale, sans le présenter comme une correction à faire. Des contrôles verts (types, lint, tests qui n'exercent pas ce code) ne doivent jamais tenir lieu de preuve.
 
@@ -42,7 +42,7 @@ Option : raison. -->
 - Justifier autant les suppressions que les ajouts : la règle paraît équilibrée, mais garder ne coûte rien à celui qui écrit, donc le code reste.
 - Un seuil ou un objectif de lignes : il se contourne en condensant le code, au prix de la lisibilité.
 - Supprimer sans preuve, ou sur la seule foi de contrôles verts : un comportement voulu mais non testé disparaîtrait en silence.
-- Exiger une preuve même pour un ajout pas encore commité : du code sans exigence serait gardé pour avoir été écrit quelques minutes trop tôt.
+- Exiger une preuve même pour un ajout de la tranche en cours : du code sans exigence serait gardé pour avoir été écrit quelques minutes trop tôt.
 - Exiger un test dans tous les cas : le code mort, le plus sûr à retirer, n'en a pas et resterait.
 
 ## Conséquences
@@ -53,6 +53,6 @@ Aucun contenu de chantier : ni écart du code, ni plan d'action, ni correction ;
 - Coût : une évolution prévisible n'est pas préparée d'avance ; le jour où elle arrive, il faut reprendre du code qu'une abstraction anticipée aurait évité de toucher.
 - Coût : la réduction demande du temps et des jetons à chaque écriture de code, même quand il n'y a rien à retirer.
 - Coût : du code superflu mais non testé reste en place tant que personne n'écrit le test ou ne décide de le retirer.
-- Coût : un ajout utile dont l'agent ne voit pas l'exigence peut être retiré avant le commit ; la relecture de conformité à la spec doit le rattraper.
+- Coût : un ajout utile dont l'agent ne voit pas l'exigence peut être retiré pendant la passe ; la relecture de conformité à la spec doit le rattraper.
 - Limite : c'est l'agent qui juge la preuve d'une suppression ; seule la relecture du diff rattrape une erreur.
 - Limite : « exigence nommable » et « lisibilité » restent des jugements d'agent ; aucun contrôle automatique ne les vérifie.

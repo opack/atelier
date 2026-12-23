@@ -38,3 +38,33 @@ Une entrée écrite par l'IA sans accord de l'utilisateur, à tout niveau de sup
 - Contexte : la page Principes en compte sept, aucun sur la quantité de code.
 - Écarté : le fondre dans le principe 7 (« La vitesse par des specs courtes »), parce qu'il parle des specs, pas du code.
 - Conséquence : « Le bon code est celui qu'on n'écrit pas » devient le principe 8.
+
+## 2026-12-23 : la passe se place entre deux commits
+- Contexte : comment garder puis rétablir la version verte (spec §4) ; amendement du même jour.
+- Écarté : une copie des fichiers dans `.atelier/`, parce qu'un oubli rend le rétablissement partiel et que git sert à cela ; un `amend` du premier commit, parce qu'il perd la trace de la refactorisation ; une commande CLI, parce que git suffit.
+- Conséquence : `HEAD` est la version verte. En `full`, le premier commit précède la validation, que l'ADR 0036 confie à l'humain : il reste local, et la validation porte sur la tranche entière, avant la revue. Les corrections de surapprentissage partagent le second commit avec la refactorisation.
+
+## 2026-12-23 : l'exception à la preuve vise la tranche en cours, pas le code non commité
+- Contexte : avec un commit avant la passe, « pas encore commité » ne couvrirait plus jamais rien. Remplace cette formule dans la décision « la preuve s'étend aux réécritures ».
+- Écarté : garder la formule, parce que la passe devrait alors prouver le retrait de ses propres ajouts superflus.
+- Conséquence : un ajout superflu de la tranche se retire sans preuve jusqu'à la fin de la passe.
+- Portée : projet, ADR 0061
+
+## 2026-12-23 : la passe a son propre lancement d'`implementer`
+- Contexte : même lancement ou second lancement (spec §4).
+- Écarté : le même lancement, moins cher, parce que le premier vert n'y serait que déclaré et que le commit d'avant la passe revient à `build`.
+- Conséquence : coût en temps et en jetons mesuré à l'essai ; `implementer` compte les lignes avant et après.
+
+## 2026-12-23 : la passe corrige avant de rétablir, et peut créer un fichier
+- Contexte : le premier déroulé rétablissait au premier rouge et interdisait tout nouveau fichier.
+- Écarté : rétablir aussitôt, parce qu'une correction simple sauve la réduction ; corriger sans limite, parce que le code était déjà vert ; interdire un nouveau fichier, parce qu'un découpage peut être plus lisible.
+- Conséquence : deux essais par réduction fautive, puis elle seule est annulée ; `build` ne rétablit tout que si l'état rendu est rouge ou s'il constate un rouge.
+
+## 2026-12-23 : précisions de la spec tranchées au plan
+- Contexte : quatre points que la spec laissait ouverts.
+- Écarté : un amendement, parce qu'aucun critère ne change.
+- Conséquence :
+  - « fichier de code » : ni test, ni Markdown, ni JSON, ni binaire, ni généré ; une tranche qui ne touche que des skills ou le site n'a pas de passe ;
+  - « contrôles relancés » (AC-4) : « déjà verts sur cet état du code » suffit, la CLI atteste que l'état est le même ;
+  - `build` rétablit la version verte, là où le cadre d'EPIC-131 nomme `implementer` ;
+  - essai (AC-7) : l'utilisateur signe la spec d'essai ou mène l'essai (ADR 0013).
