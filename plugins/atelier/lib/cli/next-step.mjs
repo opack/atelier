@@ -11,7 +11,7 @@ import { conventionsOf } from '../conventions.mjs'
 import { codeCommittedMatters, companionProblemStep, nextAction, nextStep } from '../next-step.mjs'
 import { forkOf, isOnBranch, unattachedWorkItems } from '../pointer.mjs'
 import { reviewTraces } from '../review-traces.mjs'
-import { sliceLabel, sliceState } from '../slices.mjs'
+import { sliceCriteria, sliceLabel, sliceState } from '../slices.mjs'
 import { reducedCommandProblems } from '../checks.mjs'
 import { checkSpecParts, resolveSupervision, supervisionLabel } from '../spec.mjs'
 import { effectiveTdd, testDrivenPhase } from '../tdd.mjs'
@@ -167,6 +167,7 @@ export function readStatus(options) {
           testDrivenPhase: workItem.spec ? testDrivenPhase(workItem) : null,
           testsCommit: workItem.spec?.data.tests_commit || null,
           ...slicePosition(workItem),
+          sliceCriteria: sliceCriteria(workItem),
           resumedSlice: options.includes('--json') ? resumedSliceFact(projectRoot, config, workItem) : null,
           ...review,
           codeCommitted,

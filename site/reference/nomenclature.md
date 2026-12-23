@@ -6,7 +6,7 @@ Tout ce qu’atelier numérote suit la même règle :
 - **un numéro identifie l’élément** : `RB2` est le deuxième point bloquant de revue du chantier ;
 - **les codes ne se traduisent pas** : un projet en anglais comme en français écrit `AC-1` et `RB2`. Seuls leurs libellés (« Critères d’acceptation », « Bloquant ») suivent la langue des documents.
 
-Les numéros des points de relecture sont continus sur tout le chantier : ceux de revue (`RB`/`RD`) ne sont jamais réutilisés ; ceux de spec, de relecture d’ADR et de surapprentissage ne le sont pas tant qu’ils sont cités dans la spec ou `decisions.md`. Le numéro d’un ADR est lui aussi continu sur tout le projet et n’est jamais réutilisé. `atelier review-ids` donne les prochains numéros. Les revues, elles, sont numérotées dans leur portée.
+Les numéros des points de relecture sont continus sur tout le chantier : ceux de revue (`RB`/`RD`) ne sont jamais réutilisés ; ceux de spec, de relecture d’ADR et de surapprentissage ne le sont pas tant qu’ils sont cités dans la spec ou `decisions.md`. Le numéro d’un ADR est lui aussi continu sur tout le projet et n’est jamais réutilisé. `atelier review-ids` donne les prochains numéros ; `--after` y ajoute les identifiants déjà attribués dans la session et pas encore écrits. Les revues, elles, sont numérotées dans leur portée.
 
 Dans son propre chantier, un identifiant se cite seul (`AC-2`, `RB3`). Depuis un autre chantier, il est précédé de l’identifiant du chantier et d’une barre oblique : `FEAT-12/AC-2`, `FEAT-12/RB3`.
 
