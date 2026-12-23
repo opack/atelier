@@ -1,5 +1,5 @@
 // adr command: `new` (a proposed ADR in the adr folder of the active work item), `list` (the ADRs in
-// force), `accept` and `reject`. Reads the disk and git.
+// force), `accept` and `reject`. Reads the disk and git; `new` takes its number from the number registry.
 
 import { existsSync, mkdirSync, readFileSync, readdirSync, renameSync, writeFileSync } from 'node:fs'
 import { dirname, join } from 'node:path'
@@ -7,13 +7,16 @@ import { atelierRootOf, FIXED_NAMES, toProjectRelativePath } from '../common.mjs
 import { VOCABULARY } from '../vocabulary.mjs'
 import {
   acceptedAdrText, appendAdrTrace, checkAdrForm, checkReplacement, conflictingAdrPaths, formatAdrList, isAdrFileName,
-  isValidAdrSlug, nextAdrNumber, parseAdrHeader, renderAdr, renderDecisionsLog, replacedNumber, sortAdrs, supersededAdrText,
+  isValidAdrSlug, parseAdrHeader, renderAdr, renderDecisionsLog, replacedNumber, sortAdrs, supersededAdrText,
 } from '../adr.mjs'
+import { NUMBER_REGISTRY_ADR_TYPE, numberRegistryArgumentsProblem } from '../registry.mjs'
 import { CLOSED_STATUSES } from '../relations.mjs'
 import { adrTraceRefusal } from '../review-traces.mjs'
-import { currentTreePaths, otherBranchesPaths, visibleAdrPaths } from './adr-inventory.mjs'
+import { currentTreePaths, otherBranchesPaths } from './adr-inventory.mjs'
 import { findProjectRoot, gitOutput, gitRaw, gitUserName, pluginRoot, requireConfig, today } from './common.mjs'
 import { currentBranch, requireActiveWorkItem } from './identifiers.mjs'
+import { reportOnErrorOutput } from './registry-command.mjs'
+import { reserveNumber } from './registry.mjs'
 
 const NAME = FIXED_NAMES.adr
 const USAGE = `Usage : atelier ${NAME} new <slug> <titre> | atelier ${NAME} list [--json] | atelier ${NAME} accept <NNNN> [--check] | atelier ${NAME} reject <NNNN>`
@@ -39,21 +42,30 @@ function adrNew(projectRoot, config, [slug, title]) {
   if (!title?.trim()) {
     fail(USAGE)
   }
+  // Every refusal comes before the reservation: it consumes a number.
+  const problem = numberRegistryArgumentsProblem(NUMBER_REGISTRY_ADR_TYPE, title)
+  if (problem) {
+    fail(`${problem}\n${USAGE}`)
+  }
   const workItem = requireActiveWorkItem(projectRoot, config)
   const status = workItem.spec.data?.status
   if (CLOSED_STATUSES.includes(status)) {
     fail(`Le chantier actif ${workItem.id} est ${status} : un ${VOCABULARY.adr.term} se rédige dans un chantier ouvert.`)
   }
-  const number = nextAdrNumber(visibleAdrPaths(root, config), config)
+  const template = readFileSync(join(pluginRoot, 'templates', `${NAME}.md`), 'utf8')
+  const outcome = reserveNumber(projectRoot, config, { type: NUMBER_REGISTRY_ADR_TYPE, title: title.trim() })
+  // Said before anything else can fail: the number is taken or noted from here on.
+  const exitCode = reportOnErrorOutput(outcome)
+  const number = outcome.id.slice(`${NUMBER_REGISTRY_ADR_TYPE} `.length)
   const folder = join(workItem.directory, NAME)
   const target = join(folder, `${number}-${slug}.md`)
   if (existsSync(target)) {
     fail(`${shownPath(root, config, toProjectRelativePath(root, target))} existe déjà.`)
   }
-  const template = readFileSync(join(pluginRoot, 'templates', `${NAME}.md`), 'utf8')
   mkdirSync(folder, { recursive: true })
   writeFileSync(target, renderAdr(template, { number, title: title.trim(), workItemId: workItem.id }))
   console.log(shownPath(root, config, toProjectRelativePath(root, target)))
+  if (exitCode) process.exit(exitCode)
 }
 
 // ---------- list ----------

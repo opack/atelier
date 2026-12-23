@@ -2,6 +2,7 @@
 // `atelier reserve --sync`: the catch-up of the pending numbers alone; `--drop <ID>`: forgets one of them;
 // `--check <ID> '<titre>'`: whether a given identifier can be taken back.
 // `atelier next-id <TYPE>`: the identifier that would come next, read without the network and without any write.
+// The messages and the exit code of a reservation also serve `atelier adr new`.
 
 import { FIXED_NAMES, WORK_ITEM_TYPES } from '../common.mjs'
 import { nextWorkItemId } from '../identifiers.mjs'
@@ -95,8 +96,7 @@ function reportCheck({ id, status, reason, message, reservation, noted, pendingP
 
 // Prints the outcome of a reservation or of a catch-up, and ends with its exit code.
 function report(outcome, json) {
-  const { id, reserved, reason, message, caughtUp, collisions, belowCounter, created, problem, noteProblem, removeProblem } = outcome
-  if (problem && problem !== noteProblem) console.error(`Avertissement : ${problem}.`)
+  const { id, reserved, reason, message, caughtUp, collisions, belowCounter } = outcome
   if (json) {
     console.log(JSON.stringify({
       id, reserved, reason, message, caughtUp,
@@ -106,6 +106,13 @@ function report(outcome, json) {
   } else if (id) {
     console.log(id)
   }
+  const code = reportOnErrorOutput(outcome)
+  if (code) process.exit(code)
+}
+
+// Prints on the error output what a reservation or a catch-up has to say. → its exit code.
+export function reportOnErrorOutput({ id, reason, message, caughtUp, collisions, belowCounter, created, problem, noteProblem, removeProblem }) {
+  if (problem && problem !== noteProblem) console.error(`Avertissement : ${problem}.`)
   if (created) console.error(`Branche ${FIXED_NAMES.numberRegistryBranch} créée sur le remote ${created}.`)
   if (caughtUp.length) console.error(`Numéros rattrapés : ${caughtUp.join(', ')}.`)
   if (removeProblem) console.error(`Les numéros rattrapés n’ont pas pu être retirés des numéros en attente : ${removeProblem}.`)
@@ -118,8 +125,8 @@ function report(outcome, json) {
   const failed = Boolean(reason) && reason !== NUMBER_REGISTRY_REASONS.noRemote
   if (failed) console.error(id ? `${id} n’est pas réservé : ${message}.` : `Rattrapage impossible : ${message}.`)
   if (noteProblem) console.error(`${id} n’a pas pu être noté en attente : ${noteProblem}.`)
-  if (collisions.length || belowCounter.length) process.exit(TO_RENUMBER)
-  if (failed) process.exit(NOT_RESERVED)
+  if (collisions.length || belowCounter.length) return TO_RENUMBER
+  return failed ? NOT_RESERVED : 0
 }
 
 export function commandNextId([rawType = '']) {

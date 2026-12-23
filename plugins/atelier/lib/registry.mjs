@@ -217,12 +217,13 @@ function isNumberRegistryIdFree(id, counters) {
   return numberRegistryNumberOf(id) > counters[counterOfIdentifier(id)]
 }
 
-// What becomes of the pending number `id`, given the counters and the reservations of the registry:
-// `free` (to reserve), `reserved` (already, for this identifier), `collision` (with `reservation`, which took the
-// number) or `below-counter` (passed without any reservation).
-export function classifyPendingNumber(id, counters, reservations) {
+// What becomes of the pending number `id` (noted under `title`), given the counters and the reservations of the
+// registry: `free` (to reserve), `reserved` (already, for this identifier under this title), `collision` (with
+// `reservation`, which took the number, maybe for the same identifier under another title) or
+// `below-counter` (passed without any reservation).
+export function classifyPendingNumber(id, counters, reservations, title) {
   if (isNumberRegistryIdFree(id, counters)) return { status: 'free' }
-  if (reservations.some((reservation) => reservation.id === id)) return { status: 'reserved' }
+  if (reservations.some((reservation) => reservation.id === id && reservation.title === title.trim())) return { status: 'reserved' }
   const reservation = numberRegistryReservationOf(id, reservations)
   return reservation ? { status: 'collision', reservation } : { status: 'below-counter' }
 }
@@ -245,7 +246,7 @@ export function planNumberRegistryCatchUp({ counters, entries, request, reservat
     commits.push({ id, title, counters: current })
   }
   for (const { id, title } of entries) {
-    const { status, reservation } = classifyPendingNumber(id, current, known)
+    const { status, reservation } = classifyPendingNumber(id, current, known, title)
     if (status === 'collision') collisions.push({ id, title, reservation })
     else if (status === 'below-counter') belowCounter.push({ id, title })
     else caughtUp.add(id)
