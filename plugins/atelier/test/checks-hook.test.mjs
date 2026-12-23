@@ -27,10 +27,11 @@ function bashInput(directory, command, { background, ...changes } = {}) {
   }
 }
 
-// Runs the hook in `directory` with `input` (an object, or raw text) and checks that it ends with code 0 and prints nothing.
-function runHook(directory, input, { label = '', env = {} } = {}) {
+// Runs the hook of the project `directory` with `input` (an object, or raw text), from the folder `cwd`, and checks that
+// it ends with code 0 and prints nothing.
+function runHook(directory, input, { label = '', env = {}, cwd = directory } = {}) {
   const result = spawnSync(process.execPath, [atelierBin, 'hook-checks'], {
-    cwd: directory,
+    cwd,
     encoding: 'utf8',
     input: typeof input === 'string' ? input : JSON.stringify(input),
     env: { ...process.env, CLAUDE_PROJECT_DIR: directory, CLAUDE_CONFIG_DIR: configDirectory(), ...env },
@@ -113,10 +114,10 @@ describe('check run by the agent: full green', () => {
 
 describe('check run by the agent: no green in doubt', () => {
   // Each input leaves the project without a green; the same project then accepts the valid input, so that
-  // only the difference between the two is judged.
+  // only the difference between the two is judged. `cwd` is the folder the hook runs from, the root by default.
   function assertNoneRecorded({ directory, command }, inputs) {
-    for (const [label, input] of inputs) {
-      runHook(directory, input, { label })
+    for (const [label, input, cwd] of inputs) {
+      runHook(directory, input, { label, cwd })
       assert.deepEqual(greensOf(directory), NO_GREEN, label)
     }
     runHook(directory, bashInput(directory, command))
@@ -157,10 +158,14 @@ describe('check run by the agent: no green in doubt', () => {
   it('une commande lancée hors de la racine, ou d’un dossier inconnu, n’enregistre aucun vert [FEAT-99 AC-4]', () => {
     const repository = checksRepository()
     const { directory, command } = repository
+    // The hook runs from the announced folder, as in a session: only the project root tells that it is elsewhere.
+    const elsewhere = {
+      'sous-dossier': join(directory, 'src'),
+      'dossier parent': join(directory, '..'),
+      'worktree d’un sous-agent': worktreeOf(directory),
+    }
     assertNoneRecorded(repository, [
-      ['sous-dossier', bashInput(join(directory, 'src'), command)],
-      ['dossier parent', bashInput(join(directory, '..'), command)],
-      ['worktree d’un sous-agent', bashInput(worktreeOf(directory), command)],
+      ...Object.entries(elsewhere).map(([label, folder]) => [label, bashInput(folder, command), folder]),
       ...[undefined, null, '', 42].map((cwd) => [`cwd ${JSON.stringify(cwd) ?? 'absent'}`, bashInput(directory, command, { cwd })]),
     ])
   })
