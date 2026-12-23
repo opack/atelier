@@ -245,7 +245,7 @@ describe('status and session start once the implementation is committed', () => 
   it('TDD : le commit des tests et le code commité avant le gel ne comptent pas [FIX-26 AC-9]', () => {
     const frozen = (directory) => {
       commitFiles(directory, { 'test/fix.test.mjs': 'test\n' }, 'test: fix')
-      setHeader(directory, 'FIX-20', { tests_commit: git(directory, 'rev-parse', '--short', 'HEAD').trim(), slice: '1', overfit_checked_at: '2026-12-10' })
+      setHeader(directory, 'FIX-20', { tests_commit: git(directory, 'rev-parse', '--short', 'HEAD').trim(), slice: '1' })
     }
     const onlyTests = makeSlicedRepository({ id: 'FIX-20', tdd: 'yes', plan: null })
     frozen(onlyTests)
@@ -257,9 +257,24 @@ describe('status and session start once the implementation is committed', () => 
     assert.equal(status(codeBeforeFreeze).workItem.codeCommitted, false, 'code commité avant le gel')
 
     commitFiles(codeBeforeFreeze, { 'src/fix.mjs': 'export const fix = 1\n' }, 'fix: fix')
+    setHeader(codeBeforeFreeze, 'FIX-20', { overfit_checked_at: '2026-12-10' })
     const after = status(codeBeforeFreeze)
     assert.equal(after.workItem.codeCommitted, true, 'code commité après le gel')
     assert.match(after.nextStep, reviewPattern)
+  })
+
+  it('TDD, tranche validée (trace de surapprentissage) : le code se compte depuis le début de la tranche, même avant un regel', () => {
+    const validated = (code) => {
+      const directory = makeSlicedRepository({ id: 'FIX-20', tdd: 'yes', plan: null })
+      if (code) commitFiles(directory, { 'src/fix.mjs': 'export const fix = 1\n' }, 'fix: fix')
+      commitFiles(directory, { 'test/fix.test.mjs': 'test\n' }, 'test: fix')
+      setHeader(directory, 'FIX-20', { tests_commit: headOf(directory), slice: '1', overfit_checked_at: '2026-12-10' })
+      return status(directory)
+    }
+    const beforeRefreeze = validated(true)
+    assert.equal(beforeRefreeze.workItem.codeCommitted, true, 'code commité avant le regel')
+    assert.match(beforeRefreeze.nextStep, reviewPattern)
+    assert.equal(validated(false).workItem.codeCommitted, false, 'aucun code depuis le début de la tranche')
   })
 
   it('début de tranche introuvable ou hors de l’historique : code commité inconnu (null), prochaine étape implémenter, sans échec [FIX-26 AC-10]', () => {
