@@ -81,3 +81,13 @@ Une entrée écrite par l'IA sans accord de l'utilisateur, à tout niveau de sup
 - Conséquence :
   - ADR 0061 : les exigences sont énumérées comme dans la spec, et un point de relecteur ne vaut exigence que pour celui qui corrige (AD4) ; un ajout sans exigence en place ne bloque pas une revue (AD1) ; l'ADR 0037 est cité (AD6) ;
   - ADR 0066 : un retrait demandé n'exige pas d'autre preuve (AB1) ; passé la passe, un ajout suit la règle du code existant (AD1) ; un test suit l'ADR 0036 (AD3).
+
+## 2026-12-23 : le rétablissement épargne les fichiers non commités avant la passe
+- Contexte : essai de la séquence du plan dans un dépôt jetable ; elle rend bien la version verte, mais supprimait aussi un fichier non suivi étranger à la passe.
+- Écarté : la séquence du plan telle quelle, parce qu'elle peut détruire du travail de l'utilisateur.
+- Conséquence : `build` note les fichiers non commités après le premier commit et ne rétablit que les autres (écart au plan, reporté dans `plan.md`). Limite : un de ces fichiers, s'il est modifié par la passe, n'est pas rétabli.
+
+## 2026-12-23 : la validation a lieu même sans second commit
+- Contexte : après le premier commit, une passe sans changement ne laisse rien à commiter ; le raccourci du §0 de `build` serait alors allé droit à la revue.
+- Écarté : laisser le raccourci tel quel, parce que la tranche ne serait jamais validée.
+- Conséquence : le raccourci ne vaut que si `implementer` n'a rien eu à écrire ; en compagnon, les liens test ↔ critère s'écrivent après la validation, et non plus après « le commit de la tranche », devenu ambigu.

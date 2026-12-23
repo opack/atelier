@@ -6,12 +6,12 @@ Que des textes : agents, skill `build`, site. Ni commande CLI, ni test, ni optio
 
 Déroulé de la passe :
 
-1. **Premier vert**, constaté par `build` (`atelier checks`) : il vérifie `atelier tests-changed` en TDD, puis commite le code de la tranche, sans question et sans le pousser. `HEAD` est la version verte.
+1. **Premier vert**, constaté par `build` (`atelier checks`) : il vérifie `atelier tests-changed` en TDD, puis commite le code de la tranche, sans question et sans le pousser. `HEAD` est la version verte. Il note alors `project.uncommittedCode` : ces fichiers précèdent la passe.
 2. **Passe** : `build` relance `implementer` avec cette seule mission. Il peut créer un fichier si la lisibilité ou une convention du projet le demande (découpage d'un gros fichier) ; un design pattern n'entre que s'il simplifie le code présent.
 3. **Rouge pendant la passe** : `implementer` tente de corriger, deux essais au plus par réduction fautive, puis annule cette réduction seulement et garde les autres.
 4. **État rendu rouge, ou rouge constaté ensuite par `build`** : `build` rétablit la version verte en entier, sans relancer la passe, puis relance `atelier checks` :
    - `git restore --staged -- .`, sans quoi un renommage cache son fichier d'origine ;
-   - `atelier repo-state --json` : `project.uncommittedCode` donne les fichiers à rétablir ;
+   - `atelier repo-state --json` : les fichiers à rétablir sont ceux de `project.uncommittedCode` absents de la liste notée ;
    - `git add -A`, `git restore --source=HEAD --staged --worktree -- <ces fichiers>`, puis `git restore --staged -- .` : les fichiers créés par la passe partent, les entrées en attente de `decisions.md` restent.
 5. **Vert** : `overfit-checker` en TDD, résumé, validation habituelle sur la tranche entière, puis second commit (`refactor`, corrections de surapprentissage comprises). Rien n'a changé : pas de second commit.
 
