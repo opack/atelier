@@ -19,6 +19,7 @@ Clé nouvelle de `gate.json` : `partialGreen: { tree, commands: [...] }`. L'éta
 - `plugins/atelier/lib/cli/checks-hook.mjs` (nouveau) et `lib/cli.mjs` : commande `hook-checks`.
 - `plugins/atelier/lib/cli/checks.mjs` : export de `currentTreeId` ; écriture atomique de `gate.json` (fichier temporaire puis renommage, comme `writeSessions`), pour le hook, `runChecksOnce` et la fin de tour.
 - `plugins/atelier/lib/cli/stop-hook.mjs` : écrit `gate.json` par la même fonction (ajouté en tranche 2).
+- `plugins/atelier/lib/cli/common.mjs` et `lib/cli/title-hook.mjs` : écriture atomique partagée, `writeJsonAtomically` (RD2, tranche 2).
 - `plugins/atelier/hooks/hooks.json` : entrée `PostToolUse` et `description`.
 - Tests nouveaux : `test/checks-agent-run.test.mjs` (pur), `test/checks-hook.test.mjs` (binaire, par `hookIn`), `test/checks-partial.test.mjs` ; adaptés : `test/band-mod.test.mjs` (bloc `hooks`), `test/helpers-cli.mjs` (`stdinCommands`) ; `makeProbe` passe de `checks-reduced.test.mjs` aux utilitaires partagés, à l'identique.
 - `CLAUDE.md` : section Commandes, liste des commandes à entrée standard.

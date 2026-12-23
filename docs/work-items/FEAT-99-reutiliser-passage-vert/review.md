@@ -40,7 +40,7 @@ Informations : remarques du relecteur sans rien à trancher, sans identifiant ; 
 ### À discuter
 | Point | Fichier | Traitement |
 |---|---|---|
-| RD2. L'écriture atomique existe en deux exemplaires, déjà divergents (`writeGateState`, `writeSessions`) | `plugins/atelier/lib/cli/checks.mjs:81` | |
+| RD2. L'écriture atomique existe en deux exemplaires, déjà divergents (`writeGateState`, `writeSessions`) | `plugins/atelier/lib/cli/checks.mjs:81` | corrigé (60118d3) |
 
 - Informations :
   - Sous Windows, une lecture de `gate.json` refusée pendant un renommage concurrent vaudrait « illisible » : message, puis perte des autres clés. Raisonné, non observé ; à garder en tête pour l'essai Windows de la tranche 3.
