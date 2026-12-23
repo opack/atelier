@@ -14,7 +14,7 @@ rel_depends_on: FEAT-98
 spec_reviewed_at: 2026-12-23
 slice_tdd: yes
 tests_reviewed_at: 2026-12-23
-tests_commit: 
+tests_commit: 53e75d5
 slice: 2
 overfit_checked_at: 
 slice_base: 20d91cc739b692dafcab0de6d5f6beaff84d46a0
