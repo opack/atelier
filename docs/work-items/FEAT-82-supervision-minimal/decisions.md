@@ -124,14 +124,16 @@ Une entrée écrite par l'IA sans accord de l'utilisateur, à tout niveau de sup
 - Retenu : une ligne de `review.md` sans traitement, ou dont le point n'a pas d'identifiant lisible, figure avec son défaut (référence : l'identifiant, sinon le texte brut de la cellule), même traitée `corrigé` quand elle n'a pas d'identifiant (sa dernière occurrence ne se suit pas ; non testé) ; tout titre de `decisions.md` qui contient `(Claude)` figure en quatrième catégorie, avec un défaut s'il n'a pas la forme `## date (Claude) : titre` ; tout titre `## ` sans marqueur est compté, quel que soit son séparateur.
 - Écarté : laisser les lignes mal formées aux seuls contrôles de `review.md`, parce que le dossier pourrait se dire vide ; ne rien fixer pour les titres, parce qu'une décision de l'IA pourrait passer pour un accord humain.
 
-## 2026-12-23 (Claude) : tranche 2, lecture des documents par `atelier decisions`
+## 2026-12-23 : tranche 2, lecture des documents par `atelier decisions`
 - Contexte : choix d'`implementer` que ni la spec ni les tests ne fixent en entier.
 - Retenu : le marqueur d'un traitement est `Claude` en tête de parenthèse, suivi de `,`, `;`, `:` ou `)` ; la raison d'une entrée du journal est tout son corps ; un `(Claude)` cité en code en ligne n'est pas un marqueur ; une spec sans `signed_at` est refusée comme non signée ; un titre de tableau proche, un point hors tableau et un commentaire ou bloc de code non refermé figurent avec leur défaut, parce qu'ils cacheraient des points (seul le bloc de code n'est pas testé).
 - Écarté : exempter `requalifié` du défaut « non marqué Claude », parce que l'AC-5 ne prévoit pas cette exception ; dater une entrée par la date du commit, parce qu'ambiguë après un rebase (ordre topologique retenu) ; `-c blame.ignoreRevsFile=`, parce que git 2.43 échoue si le fichier réglé est absent (`--no-ignore-revs-file` retenu).
 - Conséquence : une entrée dont le marqueur n'est que dans le corps figure au dossier et reste comptée parmi les entrées sans marqueur.
 
-## 2026-12-23 (Claude) : tranche 2, points du contrôle de surapprentissage
+## 2026-12-23 : tranche 2, points du contrôle de surapprentissage
 - OD1 : corrigé, une ligne d'`OB` de forme proche décide et sort avec son défaut, même après une ligne `corrigé`.
 - OD2 : corrigé, un titre `(Claude, …)` porte le marqueur et sort avec un défaut de forme.
 - OD3 : test ajouté pour le titre de tableau proche, le point hors tableau et le commentaire non refermé.
 - Écarté : n'accepter le mot de traitement que juste après les identifiants, parce qu'une forme mal écrite passerait sans signalement ; une puce de prose qui commence par `OBn` et contient un tel mot est donc signalée.
+- OD4 : exception acceptée (utilisateur, limite documentée au plan) : une ligne seulement supprimée d'une entrée ne change pas le commit cité.
+- OD5 : exception acceptée (utilisateur, aucun titre du dépôt concerné et erreur visible) : un titre qui cite le marqueur en code en ligne figure au dossier.
