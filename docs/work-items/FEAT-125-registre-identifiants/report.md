@@ -70,7 +70,7 @@ Pour tout projet atelier, mode compagnon compris. État final : 27 AC tenus, 6 t
 - Refuser de numéroter hors ligne : contraire à « ne bloque jamais ».
 - Rattrapage sur l'identifiant seul : rendait AC-25 impossible (choix B d'Opack).
 - Stock de numéros réservés d'avance : découpé vers FEAT-127.
-- Retirer l'annonce 0.41 ou remplacer l'ADR 0037 : la règle reste juste ; les notes vont sur une page dédiée.
+- Retirer l'annonce de rupture (« Mise à jour vers 0.43 ») ou remplacer l'ADR 0037 : la règle reste juste ; les notes vont sur une page dédiée.
 
 ## 6. Dette assumée
 - Un numéro donné hors ligne peut être pris ailleurs avant le rattrapage : collision signalée, renumérotation à la main ; le stock de numéros réservés d'avance, qui l'évite, est FEAT-127.
@@ -88,6 +88,7 @@ Pour tout projet atelier, mode compagnon compris. État final : 27 AC tenus, 6 t
 - F3 : REF de la lecture des branches : factoriser `otherBranchesPaths`, `workItemFolders` et `readWorkItemIndex`, avec `--no-prune` (ADR 0052).
 - F4 : faire suivre au sujet du commit racine du registre, écrit en français en dur, la langue du projet (ADR 0009).
 - F5 : poser sur GitHub la protection de la branche `atelier` du dépôt (force push et suppression interdits) après la fusion sur `main`.
+- F6 : factoriser l'écriture atomique d'un fichier : `writePendingNumbers` (`lib/cli/registry-pending.mjs`) recopie `writeJsonAtomically` (`lib/cli/common.mjs`, apporté par FEAT-99) ; un `writeFileAtomically(path, text)` partagé (RD23).
 
 ## 8. Verdict de revue
 Revues des tranches 1 à 6 et revues 1 à 3 du chantier (`review.md`) ; dernière revue au commit ef1e0ca, à jour.
@@ -120,6 +121,8 @@ Revues des tranches 1 à 6 et revues 1 à 3 du chantier (`review.md`) ; dernièr
 | RD19 | corrigé (3f3105f) : page en fin de « Référence » |
 | RD20 | corrigé (3f3105f) |
 | RD21 | corrigé (3f3105f) : règle de `CLAUDE.md` précisée |
+| RD22 | corrigé : mention 0.41 du bilan passée en 0.43 (relecture de la fusion de main avant la PR) |
+| RD23 | reporté : suite F6 (relecture de la fusion de main avant la PR) |
 
 - Verdict : accepté
 - Validé par : Opack
