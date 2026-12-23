@@ -11,10 +11,11 @@ signed_by: Opack
 signed_at: 2026-12-10
 adrs_reviewed: 0045
 slice_tdd: yes
-tests_reviewed_at: 2026-12-23
-tests_commit: b023e37
-slice: 1
-overfit_checked_at: 2026-12-23
+tests_reviewed_at: 
+tests_commit: 
+slice: 2
+overfit_checked_at: 
+slice_base: 79d049a981c9058eb9a0a14153e6411b7b1aef36
 ---
 
 # FEAT-114 Monter la version à la clôture
