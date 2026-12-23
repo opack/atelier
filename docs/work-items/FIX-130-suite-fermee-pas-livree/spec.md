@@ -4,7 +4,7 @@ type: FIX
 title: La fermeture d'une suite ne compte pas comme un livrable
 status: draft
 tdd: yes
-supervision: full
+supervision: light
 branch: claude/festive-pascal-168pam
 created_at: 2026-12-22
 source:
