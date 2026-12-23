@@ -48,3 +48,23 @@ Informations : remarques du relecteur sans rien à trancher, sans identifiant ; 
   - Un `partialGreen` valide survit à un vert complet écrit par `atelier checks` ou la fin de tour : sans effet.
   - Vérifié à la main par le relecteur : écriture atomique (deux écrivains de 3 000 écritures, 94 914 lectures, aucune partielle) ; `gate.json` remplacé par un dossier ou sans droits : code 0 et message (Linux).
 - Bilan de la revue : code conforme à la spec, aucun chemin vers un faux vert ; un écart à l'ADR 0037 et une duplication.
+
+## Revue 2 : tranche 2 : 2026-12-23
+- Commit revu : 8d294d90e37aaa6cea03461e384e589e6b04fe06
+- Base : 20d91cc739b692dafcab0de6d5f6beaff84d46a0
+- Corrections depuis la revue 1 : 60118d3
+
+### Bloquant
+| Point | Fichier | Traitement |
+|---|---|---|
+| Aucun | | |
+
+### À discuter
+| Point | Fichier | Traitement |
+|---|---|---|
+| Aucun | | |
+
+- Informations :
+  - L'en-tête de `plugins/atelier/lib/cli/common.mjs` ne cite pas l'écriture des fichiers d'état : cosmétique.
+  - `writeJsonAtomically` n'a pas de test propre : cohérent avec la décision de vérifier l'écriture atomique en revue.
+- Bilan de la revue : RD2 est réglé, sans régression.
