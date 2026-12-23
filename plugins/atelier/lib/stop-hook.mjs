@@ -12,7 +12,8 @@ import { VOCABULARY } from './vocabulary.mjs'
 
 // Decides what happens when the agent wants to stop. Returns { block, message, state }: when
 // `block` is true the agent keeps working on `message`; otherwise `message`, if any, is for the user.
-// `state` ({ lastGreen, lastAnyGreen, lastBlock, lastMessage, reportedStuck, reportedUnsigned, reportedAdr }) is persisted between calls.
+// `state` ({ lastGreen, lastAnyGreen, lastBlock, lastMessage, reportedStuck, reportedUnsigned, reportedAdr,
+// partialGreen }) is persisted between calls.
 // `context` = { config, workItem, bypass, changedFiles (uncommitted), changedPathsWithSources
 // (uncommitted, a rename or copy giving its source and its destination; default []),
 // adrRoot (root of the companion that holds the ADRs, null in a project), adrTree (identifies the tree of the ADRs, the companion's in a companion; default tree),

@@ -7,6 +7,7 @@ import { commandAgentSettings } from './cli/agent-settings.mjs'
 import { commandAutopilot } from './cli/autopilot.mjs'
 import { commandBranches } from './cli/branches.mjs'
 import { commandChecks } from './cli/checks.mjs'
+import { hookChecks } from './cli/checks-hook.mjs'
 import { commandCompanion } from './cli/companion.mjs'
 import { commandCommitDocs } from './cli/commit-docs.mjs'
 import { commandCheckCommits, commandConventions } from './cli/conventions.mjs'
@@ -84,6 +85,7 @@ export const commands = {
   'agent-settings': commandAgentSettings,
   'hook-guard': hookGuard,
   'hook-gate': hookGate,
+  'hook-checks': hookChecks,
   'hook-session-start': hookSessionStart,
   'hook-title': hookTitle,
 }

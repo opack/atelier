@@ -90,6 +90,24 @@ function specCriteria(body) {
   return [...new Set(listedCriteria(text))]
 }
 
+// Acceptance criteria of the slice in progress: those plan.md gives to the current slice (none when
+// the plan no longer has it), all those of the spec for a work item with a single slice and for the
+// review of the whole work item. Null without a spec, for an EPIC and for a SPIKE without TDD.
+export function sliceCriteria(workItem) {
+  const data = workItem?.spec?.data
+  if (!data || (data.type ?? '').toUpperCase() === 'EPIC') {
+    return null
+  }
+  const { model, slice } = sliceState(workItem)
+  if (model === 'none') {
+    return null
+  }
+  if (model === 'sliced' && slice !== WORK_ITEM_REVIEW) {
+    return planSlices(workItem.plan).find((entry) => entry.number === slice)?.criteria ?? []
+  }
+  return specCriteria(workItem.spec.body)
+}
+
 // Problems of the plan of a work item, checked by `atelier check-plan` before the plan is
 // committed: no slice, a gap in the numbering, a slice number used twice, a slice without
 // « TDD : oui|non », a TDD slice without
