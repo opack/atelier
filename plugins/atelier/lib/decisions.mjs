@@ -11,6 +11,7 @@ const REVIEW = VOCABULARY.review
 
 const HEADINGS = {
   [CATEGORY.blocking]: 'Points bloquants réglés autrement que par une correction',
+  [CATEGORY.frozenTests]: 'Assertions figées modifiées ou retirées',
   [CATEGORY.slices]: 'Tranches sans TDD qui modifient du code',
   [CATEGORY.other]: 'Autres décisions',
 }
@@ -69,13 +70,15 @@ function hiddenRecords(name, text) {
 // The decisions of a work item, in the order of the dossier, each with the `file` and the `lines`
 // that hold it, and the count of the unmarked entries of decisions.md since the signature.
 // Texts are null for an absent document; `signedDecisionsText` is decisions.md at the signature;
-// `slices` are the records of the slices without TDD (see sliceRecords).
-export function decisionRecords({ reviewText, decisionsText, signedDecisionsText, slices }) {
+// `frozenTests` and `slices` are the records of the lost test lines and of the slices without TDD
+// (see reopeningRecords and sliceRecords).
+export function decisionRecords({ reviewText, decisionsText, signedDecisionsText, frozenTests, slices }) {
   const journal = journalRecords(decisionsText, signedDecisionsText)
   const of = (file, text, records) => [...hiddenRecords(file, text), ...records].map((record) => ({ ...record, file }))
   const records = [
     ...of(FIXED_NAMES.review, reviewText, reviewRecords(reviewText)),
     ...of(FIXED_NAMES.decisions, decisionsText, journal.records),
+    ...frozenTests,
     ...slices,
   ]
   return { records: records.sort((a, b) => a.category - b.category), unmarkedCount: journal.unmarkedCount }

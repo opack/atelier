@@ -42,20 +42,19 @@ function uncommittedTestFiles(projectRoot, config) {
 
 // Test files changed by the work item itself since `base` (its commits and the resolution of its
 // merges): files brought by a merge of the default branch, or of the integration branch of the
-// work item's EPIC, do not count (see codeFilesSince).
-function workItemTestFiles(projectRoot, config, base, workItem, index = null) {
-  const baseRefs = workItem ? integrationRefsOf(integrationBranchOf(projectRoot, config, workItem, index)) : []
-  return [...new Set(codeFilesSince(projectRoot, base, 'first-parent', baseRefs))]
+// work item's EPIC (`baseRefs`), do not count (see codeFilesSince).
+function workItemTestFiles(projectRoot, config, base, baseRefs, to = 'HEAD') {
+  return [...new Set(codeFilesSince(projectRoot, base, 'first-parent', baseRefs, to))]
     .filter((file) => matchesAny(file, config.testPaths, config.ignoreCase))
 }
 
-// Changes of `candidates` between `base` and HEAD: the text diff (whitespace and line endings
+// Changes of `candidates` between `base` and `to`: the text diff (whitespace and line endings
 // ignored), and the deleted and binary files, taken from git's file lists, as the text diff has no
 // removed line for an empty or binary file and quotes unusual paths. Limited to the candidates, so
 // the output stays small. `deleted` only serves committedTestChanges: the freeze reads deleted files
 // through the removed-lines rule.
-function candidatesDiff(projectRoot, base, candidates) {
-  const range = [base, 'HEAD', '--', ...candidates.map((file) => `:(literal)${file}`)]
+function candidatesDiff(projectRoot, base, candidates, to = 'HEAD') {
+  const range = [base, to, '--', ...candidates.map((file) => `:(literal)${file}`)]
   const diff = gitRaw(projectRoot, ['-c', 'core.quotePath=false', 'diff', '--no-renames', '--no-color', '--no-ext-diff', '--src-prefix=a/', '--dst-prefix=b/', '--ignore-all-space', '--ignore-cr-at-eol', ...range])
   const deleted = gitPaths(projectRoot, ['diff', '--no-renames', '--name-only', '-z', '--diff-filter=D', ...range])
   // `--numstat -z` entries: "<added>\t<removed>\t<path>", "-" for both counts on a binary file.
@@ -76,7 +75,8 @@ function candidatesDiff(projectRoot, base, candidates) {
 export function testFilesChangedSince(projectRoot, config, commit, workItem, index = null) {
   let committed
   if (isAncestorOfHead(projectRoot, commit)) {
-    const candidates = workItemTestFiles(projectRoot, config, commit, workItem, index)
+    const baseRefs = workItem ? integrationRefsOf(integrationBranchOf(projectRoot, config, workItem, index)) : []
+    const candidates = workItemTestFiles(projectRoot, config, commit, baseRefs)
     committed = candidates.length ? committedTestChanges(projectRoot, commit, candidates) : []
   } else {
     committed = gitPaths(projectRoot, ['diff', '--name-only', '-z', commit, '--'])
@@ -113,14 +113,14 @@ function committedTestChanges(projectRoot, commit, candidates) {
   return [...new Set(changed)].filter((file) => candidates.includes(file))
 }
 
-// Test files present at `base` whose lines were changed or removed in HEAD without reappearing in the diff, among the test files
-// changed by the work item itself since `base` (see workItemTestFiles and candidatesDiff). Deleted files go
+// Test files present at `base` whose lines were changed or removed in `to` without reappearing in the diff, among the test files
+// changed by the work item itself in between (see workItemTestFiles and candidatesDiff). Deleted files go
 // through the removed-lines rule; binary files are always counted. The diff is limited to the candidates, so
 // every unmatched entry is kept (a path quoted by git is cited, hence refused, never dropped silently).
-function testFilesWithRemovedLines(projectRoot, config, base, workItem) {
-  const candidates = workItemTestFiles(projectRoot, config, base, workItem)
+export function testFilesWithRemovedLines(projectRoot, config, base, baseRefs, to = 'HEAD') {
+  const candidates = workItemTestFiles(projectRoot, config, base, baseRefs, to)
   if (!candidates.length) return []
-  const { diff, binary } = candidatesDiff(projectRoot, base, candidates)
+  const { diff, binary } = candidatesDiff(projectRoot, base, candidates, to)
   const unmatched = unmatchedRemovedLines(diff)
   const listed = new Set(unmatched.map(({ file }) => file))
   const binaryFiles = [...new Set(binary)]
@@ -157,7 +157,9 @@ export function commandFreezeTests() {
   }
   const sliceBase = workItem.spec.data.slice_base || null
   const sliceBaseIsAncestor = sliceBase ? isAncestorOfHead(projectRoot, sliceBase) : null
-  const removedTestFiles = sliceBase && sliceBaseIsAncestor ? testFilesWithRemovedLines(projectRoot, config, sliceBase, workItem) : []
+  const removedTestFiles = sliceBase && sliceBaseIsAncestor
+    ? testFilesWithRemovedLines(projectRoot, config, sliceBase, integrationRefsOf(integrationBranchOf(projectRoot, config, workItem)))
+    : []
   const refusal = freezeTestsRefusal({ workItem, sliceBaseIsAncestor, removedTestFiles })
   if (refusal) {
     console.error(`Gel refusé : ${refusal}`)
