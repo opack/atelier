@@ -28,3 +28,23 @@ Informations : remarques du relecteur sans rien à trancher, sans identifiant ; 
   - `21fcfd8` et `41c3ec3`, antérieurs au chantier, n'ont ni scope ni identifiant.
   - Version du plugin à monter avant la fusion.
 - Bilan de la revue : AC-1 à AC-4 atteints à la relecture, AC-5 par `atelier checks` ; aucun bloquant.
+
+## Revue 2 : chantier : 2026-12-23
+- Commit revu : bc887ac058741cdd9b4d78054f00e42d516db47c
+- Base : c8c47bc43673b28284c9c6e676608b0ca7c39c1d
+- Corrections depuis la revue 1 : 96d8a94, 5a226c7, bc887ac
+
+### Bloquant
+| Point | Fichier | Traitement |
+|---|---|---|
+| Aucun | | |
+
+### À discuter
+| Point | Fichier | Traitement |
+|---|---|---|
+| Aucun | | |
+
+- Informations :
+  - `--suite` affiche aussi le nombre de tests et les conditions de mesure ; le résumé court de `CLAUDE.md:41` reste juste.
+  - Version du plugin à monter avant la fusion.
+- Bilan de la revue : RD1 et RD3 réglés, traitement de RD2 recevable, aucune régression ; AC-1 à AC-4 atteints, AC-5 par `atelier checks`.
