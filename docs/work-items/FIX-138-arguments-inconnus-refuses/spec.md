@@ -3,7 +3,7 @@ id: FIX-138
 type: FIX
 title: Refuser les arguments inconnus des commandes de la CLI
 status: draft
-tdd:                 # yes | no : décision humaine, obligatoire avant signature
+tdd: yes
 supervision: full
 branch: claude/determined-wright-bsksrs
 created_at: 2026-12-23
@@ -11,6 +11,7 @@ source: TEC-64/F7, FEAT-119/F1
 signed_by:
 signed_at:
 rel_origin: TEC-64/F7, FEAT-119/F1
+rel_depends_on: FEAT-114
 ---
 
 # FIX-138 Refuser les arguments inconnus des commandes de la CLI
@@ -112,7 +113,7 @@ Aucune donnée à réparer.
 <!-- Hors périmètre, contournement temporaire, communication utilisateur, autres endroits où ce schéma existe. Optionnel. -->
 - Hors périmètre : une option `--help`, la suggestion de l'option la plus proche, le refus d'une option répétée là où elle ne l'est pas déjà.
 - Hors périmètre : FEAT-53/F10 (avertissement d'`agent-settings spec-critic` sur l'argument de `/atelier:adr`), qui porte sur le contenu de `--args` et non sur les arguments de la commande.
-- Conflit possible : FEAT-114 (signé, branche `feat/FEAT-114-monter-version-cloture`) modifie aussi des modules de `lib/cli/`. Une commande qu'il ajouterait devra entrer dans le test d'AC-1.
+- Ordre : ce chantier attend la livraison de FEAT-114 (`rel_depends_on`). FEAT-114 ajoute `atelier bump-version <niveau>`, qui ne lit que son premier argument alors qu'elle modifie des fichiers et commite : elle entre dans le groupe A. Livrer ce chantier d'abord obligerait FEAT-114 à s'aligner en cours de réalisation. À sa livraison, fusionner `main` ici, puis compléter le recensement avant le plan.
 - Piège du test : avant la correction, plusieurs commandes sortent déjà avec le code 1 pour une autre raison (aucun chantier actif, argument requis manquant). Le code seul ne prouve rien, d'où l'appel valide et l'argument nommé exigés par AC-1.
 - Aucun format lu par atelier ne change : pas d'entrée dans la page « Mises à jour ».
 
