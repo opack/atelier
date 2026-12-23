@@ -247,3 +247,29 @@
   - Plus aucune mention de `reserves-id`, `propose ADR NNNN` ni de réservation par le push du brouillon, hors l'annonce de rupture.
   - `npm test` : 2839 réussis, 3 ignorés, 0 échec ; `check-commits` code 0.
 - Bilan de la revue : aucun bloquant, deux corrections de texte.
+
+## Revue 1 : chantier : 2026-12-23
+- Commit revu : 888372399c6a7c9710a2178923ab4dff74b17b9d
+- Base : origin/main (base de fusion 360617cefc5f0758ebbba693a00f4f8348051f13)
+
+### Bloquant
+| Point | Fichier | Traitement |
+|---|---|---|
+| RB3. Version 0.40.0 déjà prise par main (FEAT-126) : la livraison ne changerait pas de numéro, les clones en 0.40.0 ne recevraient jamais le registre | `plugins/atelier/.claude-plugin/plugin.json:3` | corrigé (0382f45) |
+| RB4. Skill `adr` : « sans remote, ne dis rien » contredit l'ADR 0055 (absence de remote signalée à l'acceptation, sans bloquer) | `plugins/atelier/skills/adr/SKILL.md:38` | corrigé (0382f45) |
+
+### À discuter
+| Point | Fichier | Traitement |
+|---|---|---|
+| RD18. La page Configuration ne cite que `next-id` parmi les commandes de numérotation qui refusent un `commitFormat` invalide | `site/reference/configuration.md:199` | corrigé (f682a7b) |
+
+- Informations :
+  - AC-1 à AC-27 tenus ensemble : chaque AC a un test étiqueté, sauf AC-12 et AC-14 (revue) ; AC-9 et AC-15 relus.
+  - Cohérence entre tranches : un seul `reserveNumber`, un seul calcul du prochain numéro visible, codes de `reason` identiques entre code, journal et site ; `lib/registry-catch-up.mjs` prévu au-delà de 400 lignes sans objet (`lib/registry.mjs` à 301).
+  - Après fusion de main, l'ADR 0052 (`--no-prune`) s'applique : `fetchBranches` élague les refs distantes avec `fetch.prune` ; sans danger, alignement en suite.
+  - ADR 0047 dans `superseded/`, 0053 et 0054 (FEAT-124) dans `rejected/`.
+  - En-tête du `decisions.md` du chantier recopié de l'ancien template : sans effet.
+  - À dire au bilan : poser chez GitHub la protection de la branche `atelier` (force push et suppression), qu'atelier ne pose pas.
+  - Suites proposées pour le bilan : REF des utilitaires de test du registre (`setHistory`, `OTHER`, `advanceRegistry` et autres en double, imports inutiles, `registry-usage` à regrouper) ; REF de la CLI du registre (`reportOnErrorOutput`, ponctuation des messages de `--drop`, garde sur `title`, choix du remote de `readRegistry`, expression des identifiants recopiée) ; REF de la lecture des branches (factoriser, `--no-prune`) ; sujet du commit racine à faire suivre la langue du projet (ADR 0009).
+  - `npm test` : 2839 réussis, 0 échec ; `check-commits` code 0 ; `review-measures` sans alerte.
+- Bilan de la revue : deux bloquants et une correction de texte, corrigés ; la correction de RB3 fusionne main (8 chantiers, conflits résolus) et passe en 0.41.0.

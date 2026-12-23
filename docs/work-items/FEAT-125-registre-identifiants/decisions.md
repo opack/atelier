@@ -252,3 +252,8 @@ Une entrée écrite par l'IA sans accord de l'utilisateur, à tout niveau de sup
 - Le registre est décrit à un seul endroit du site (`fondations/chantier.md`), les autres pages y renvoient ; écarté : le répéter.
 - `/atelier:new` lance `atelier reserve --sync` avant `commit-docs`, qui pousse lui-même en compagnon.
 - Titre « Mise à jour vers 0.40 » écrit en dur comme les précédents, à corriger si `main` prend la 0.40 avant la fusion. Version : 0.40.0 par `npm run version:minor`.
+
+## 2026-12-23 : revue 1 du chantier
+- RB3 (Opack) : main avait pris la 0.40.0 (FEAT-126) ; fusion de `origin/main` (8 chantiers, dont TEC-71 et EPIC-131 ; conflits résolus en gardant le contenu de FEAT-125 dans le ton de main, `followUpClosingId` de FIX-130 gardé, `reservesIdentifier` retiré) puis `npm run version:minor` : 0.41.0 ; l'annonce devient « Mise à jour vers 0.41 ». La section d'annonce est gardée bien que TEC-71 ait retiré les anciennes : l'ADR 0037 impose d'annoncer une rupture.
+- RB4 (Opack) : la skill `adr` signale en une ligne, sans bloquer, l'absence de tout remote à l'acceptation (ADR 0055).
+- RD18 (Claude) : la page Configuration cite `next-id`, `reserve` (dont `--sync` et `--check`) et `adr new`, seulement à l'amorçage ou sans registre lisible.
