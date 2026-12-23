@@ -117,7 +117,7 @@ Seulement après ce `ai` ou cet accord :
 3. Suite, donnée par la commande et jamais lancée (voir « Fin d'étape ») :
    - tranche suivante : `/atelier:write-tests` si elle est en TDD (`slice_tdd`, sinon `tdd` du chantier), sinon `/atelier:build` ;
    - revue du chantier : `/atelier:review` ;
-   - revue enregistrée : `/atelier:close`. Tout commit de code après ce point (tests compris), tout amendement de la spec ou tout rebase rendra la revue obsolète : il faudra repasser par `/atelier:review`.
+   - revue enregistrée : `/atelier:close`. Tout commit de code après ce point (tests compris, mais hors un commit qui ne fait que monter la version dans les fichiers de `version.files`), tout amendement de la spec ou tout rebase rendra la revue obsolète : il faudra repasser par `/atelier:review`.
 
 ## Fin d'étape
 
