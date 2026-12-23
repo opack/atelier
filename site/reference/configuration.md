@@ -187,7 +187,7 @@ atelier n’impose pas ses noms de branche ni ses sujets de commit : il applique
 - `branchFormat` : variables `<type>` (type du chantier en minuscules), `<ID>` et `<slug>`.
 - `commitFormat` : variables `<prefix>` (`feat`, `fix`, `docs`…), `<scope>`, `<ID>` et `<description>`. Les commits de documents de chantier prennent le prefix `docs` et le scope `work-items` : `docs(work-items): [FEAT-12] spec draft` avec la valeur par défaut, `FEAT-12: spec draft` avec l’exemple ci-dessus.
 - Clé à `null` : aucune convention. atelier ne crée alors aucune branche de lui-même (`/atelier:new` propose de rester sur la branche courante ou demande un nom) et ne vérifie aucun sujet de commit (il écrit la description seule).
-- Un modèle sans `<ID>` est admis (`feature/<slug>`, `<prefix>: <description>`) ; voir [L’identifiant non réservé](./limites#l-identifiant-non-reserve).
+- Un modèle sans `<ID>` est admis (`feature/<slug>`, `<prefix>: <description>`) ; l’identifiant est réservé dans les [compteurs de la branche `atelier`](../fondations/chantier#la-branche-atelier-et-ses-compteurs), pas par le nom de la branche ni par le sujet des commits.
 
 Un modèle est refusé, avec un message qui nomme la clé, la règle enfreinte et les variables possibles, quand :
 

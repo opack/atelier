@@ -43,7 +43,7 @@ La garde refuse les outils d’édition sur un ADR accepté, remplacé ou rejet�
 
 La fin de tour **signale** une modification non commitée, mais ne la défait jamais : l’agent vous la signale, la commite si elle vient de `/atelier:adr`, ou ignore le message. Tant que la modification n’est pas commitée, le message revient à chaque nouvel état de l’arbre de travail (en compagnon, celui du compagnon : un changement du seul code du client ne le fait pas revenir ; il n’est pas dit une seule fois pour toutes), comme le message « code sans chantier signé ».
 
-Les skills récupèrent le remote avant de numéroter un ADR et avant de l’accepter, puis poussent l’ADR dès sa création (commité seul, avant d’être rédigé) : ce push réserve le numéro. La numérotation ne voit pourtant que l’arbre courant et les branches présentes dans le dépôt local. Restent invisibles : un ADR pas encore poussé au moment de la récupération : deux chantiers qui numérotent à quelques secondes d’écart, ou un ADR dont le push n’a pas eu lieu (branche par défaut, HEAD détachée, pas de remote) ou a échoué, et tout le remote quand la récupération n’a pas lieu (échec, aucun remote choisi, plusieurs remotes sans choix) ou que son refspec ne couvre pas les branches (clone `--single-branch`). Le numéro peut alors être pris deux fois. La collision apparaît à l’acceptation si l’autre branche a été récupérée entre-temps ; sinon, à la clôture d’un chantier dont l’arbre contient les deux ADR, au plus tard après leur fusion dans la branche par défaut. Elle bloque alors toute clôture jusqu’à ce que l’ADR encore proposé soit recréé sous un numéro libre, par la recette de création (récupération du remote, `atelier adr new`, réservation). Si les deux sont déjà en vigueur, aucune commande ne règle aujourd’hui la collision : un ADR en vigueur ne se modifie pas, et la garde refuse à l’agent de le renommer.
+Le numéro d’un ADR est réservé par `atelier adr new` dans les [compteurs de la branche `atelier`](../fondations/chantier#la-branche-atelier-et-ses-compteurs). Un numéro donné hors ligne peut encore être pris deux fois : la [collision](#l-identifiant-non-reserve) est signalée au rattrapage. Elle apparaît aussi à l’acceptation, qui récupère d’abord le remote, si l’autre ADR est visible ; sinon, à la clôture d’un chantier dont l’arbre contient les deux, au plus tard après leur fusion dans la branche par défaut. Elle bloque alors toute clôture jusqu’à ce que l’ADR encore proposé soit recréé sous un numéro libre par `atelier adr new`. Si les deux sont déjà en vigueur, aucune commande ne règle aujourd’hui la collision : un ADR en vigueur ne se modifie pas, et la garde refuse à l’agent de le renommer.
 
 ### Le nettoyage des branches locales
 
@@ -184,7 +184,14 @@ Le plan d’un EPIC se lit et s’écrit dans l’arbre courant : `atelier epic-
 
 ### L’identifiant non réservé
 
-Le commit poussé du brouillon réserve l’identifiant parce que `atelier next-id` le lit, après un `git fetch`, dans les noms de branche et les sujets de commit. Il ne le lit que dans une branche qui porte l’identifiant en tête d’un segment (`feature/FEAT-12-export`, pas `feature/export-FEAT-12`) et dans un sujet conforme au `commitFormat` déclaré, ou entre crochets (`[FEAT-12]`). Avec une branche sans identifiant (branche imposée, `branchFormat` sans `<ID>`) et un `commitFormat` sans `<ID>` ou à `null`, le push ne réserve rien : `/atelier:new` vous prévient (`atelier conventions reserves-id`). Seul le dossier du chantier, une fois fusionné dans une branche que les autres récupèrent, réserve alors le numéro ; un chantier ouvert ailleurs entre-temps peut prendre le même.
+Un numéro donné sans réservation (code 3) reste en attente dans le clone : voir [Travailler hors ligne](../fondations/chantier#travailler-hors-ligne). Limites connues :
+
+- un numéro donné hors ligne peut être pris ailleurs avant le rattrapage : la collision est signalée, la renumérotation reste à la main ;
+- un chantier ouvert hors ligne dont la branche est poussée par une autre étape reste non réservé jusqu’à la prochaine réservation ou au prochain `atelier reserve --sync` de ce clone ;
+- un identifiant repris hors ligne sous un titre modifié depuis sa réservation ressort en collision, à retirer par `atelier reserve --drop` ; deux clones qui prennent le même identifiant sous le même titre ne sont pas départagés, ni deux sessions qui reprennent en même temps le même identifiant réservé ;
+- deux worktrees du même clone qui réservent au même moment peuvent écraser le fichier des numéros en attente : un rattrapage peut se perdre ;
+- un chantier antérieur au registre n’a pas de commit de réservation : perdu, il ne peut pas être recréé sous son identifiant ;
+- un clone resté sur une version d’atelier antérieure à la branche `atelier` numérote d’après l’historique, à côté du registre.
 
 ### La vérification des commits
 
