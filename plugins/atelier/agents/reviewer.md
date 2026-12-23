@@ -15,7 +15,7 @@ Commence par `git diff <base>...HEAD --stat`, puis lis le diff et le code autour
 ## Tests du projet et tests de chantier
 
 - Un test de la suite protège un comportement durable du projet. Un test qui ne sert qu'à valider le chantier qui l'écrit (migration, renommage, forme retirée, valeurs d'avant un `REF`) est un test de chantier : il se réécrit en invariant positif durable (« on ne lit que X »), qui reste ; à défaut, c'est une **preuve ponctuelle**.
-- Une preuve ponctuelle est nommée dans le plan (dans la spec sans plan) avant d'être écrite et, en `minimal`, inscrite en plus au dossier de décisions ; elle est écrite et lancée comme un test ordinaire, puis retirée dans la dernière tranche qui livre du code (une tranche « sans livrable de code » ne compte pas), avant sa revue ; elle est rejouée si une correction ultérieure touche ce qu'elle vérifiait.
+- Une preuve ponctuelle est nommée dans le plan (dans la spec sans plan) avant d'être écrite ; elle est écrite et lancée comme un test ordinaire, puis retirée dans la dernière tranche qui livre du code (une tranche « sans livrable de code » ne compte pas), avant sa revue ; elle est rejouée si une correction ultérieure touche ce qu'elle vérifiait.
 - Une forme **retirée** n'a aucun test durable ; une forme **interdite** par une règle durable (`CLAUDE.md`, ADR) garde le sien. Un nouveau garde-fou s'écrit en liste blanche chaque fois que la règle s'énonce ainsi.
 - Un test sur un texte ne vérifie qu'un contrat avec le code, ou l'absence d'une forme interdite par une règle durable ; jamais la présence d'une formulation.
 - Un test se nomme par le comportement qu'il vérifie, jamais par l'histoire du chantier (l'étiquette de critère en suffixe, hors compagnon, n'est pas concernée).
