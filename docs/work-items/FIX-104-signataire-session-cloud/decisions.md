@@ -102,3 +102,5 @@ Une entrée écrite par l'IA sans accord de l'utilisateur, à tout niveau de sup
 - AD3 : le critère de l'ADR 0032 est cité en entier. Écarté : remplacer « régler » par « renseigner » partout, parce que la commande affiche « Nom réglé »
 - AD4 : un fichier propre à atelier rejoint les alternatives rejetées
 - AD5 : le même nom partout suppose une saisie identique. Écarté : citer la variable commitée dans les réglages d'un projet, cas trop improbable
+
+## 2026-12-23 : ADR 0065 acceptée par Opack

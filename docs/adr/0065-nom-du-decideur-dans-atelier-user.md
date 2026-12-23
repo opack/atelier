@@ -1,6 +1,6 @@
 # 0065. Le nom de l'humain qui décide vient d'ATELIER_USER, jamais de git
 
-- Date :
+- Date : 2026-12-23
 - Chantiers d'origine : FIX-104
 <!-- Champs facultatifs, une ligne chacun, sous Chantiers d'origine :
 - Décision prise le : AAAA-MM-JJ (ADR de rattrapage seulement : date de la décision d'origine)
