@@ -94,3 +94,11 @@ Une entrée écrite par l'IA sans accord de l'utilisateur, à tout niveau de sup
 - Contexte : `init` a deux variantes, `adr` a trois refus possibles faute de nom
 - Écarté : répéter la consigne à la fin de chaque variante ou à chaque refus, parce que ces copies divergeraient
 - Conséquence : une phrase en tête d'`init`, une règle au §1 d'`adr`
+
+## 2026-12-23 : relecture de l'ADR 0065, les 5 points corrigés
+- Contexte : premier passage de spec-critic (AD1 à AD5, aucun bloquant), retenus par l'utilisateur
+- AD1 : seul l'utilisateur donne le nom, l'agent ne le choisit ni ne le propose
+- AD2 : le refus vaut aussi pour une commande qui enregistre ou contrôle une décision dont la trace porte le nom (`close-check`, `set-status done`)
+- AD3 : le critère de l'ADR 0032 est cité en entier. Écarté : remplacer « régler » par « renseigner » partout, parce que la commande affiche « Nom réglé »
+- AD4 : un fichier propre à atelier rejoint les alternatives rejetées
+- AD5 : le même nom partout suppose une saisie identique. Écarté : citer la variable commitée dans les réglages d'un projet, cas trop improbable
