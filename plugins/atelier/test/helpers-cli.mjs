@@ -8,7 +8,7 @@ const atelierBin = fileURLToPath(new URL('../bin/atelier', import.meta.url))
 
 // Commands that cannot run in the process: they read the standard input, or their `main` returns a promise.
 // A test recoups this list with the `commands` table of lib/cli.mjs.
-const stdinCommands = ['hook-guard', 'hook-gate', 'hook-title', 'close-follow-up']
+const stdinCommands = ['hook-guard', 'hook-gate', 'hook-title', 'hook-checks', 'close-follow-up']
 export const refusedCommands = [...stdinCommands, 'open', 'overview']
 
 // Thrown by the fake process.exit to unwind the stack, as the real one would stop the process.
