@@ -2,7 +2,7 @@
 id: FEAT-81
 type: FEAT
 title: Règle des tests de chantier
-status: signed
+status: done
 tdd: no
 supervision: light   # full | light | minimal : vide = défaut du projet (full), fixé à la signature
 branch: feat/FEAT-81-regle-tests-chantier
@@ -21,6 +21,7 @@ tests_reviewed_at:
 overfit_checked_at: 
 last_slice: 4
 reviewed_commit: ea81f216e4e436ac304745a0f3209673de1c3306
+done_at: 2026-12-23
 ---
 
 # FEAT-81 Règle des tests de chantier
