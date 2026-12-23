@@ -190,7 +190,7 @@ Une entrée écrite par l'IA sans accord de l'utilisateur, à tout niveau de sup
 - La ligne notée par `--check` s'insère dans l'ordre des numéros de son compteur, pour que le rattrapage (dans l'ordre du fichier) ne classe pas à tort « sous le compteur » un numéro jamais réservé noté après un plus grand. Écarté : ajout en fin de fichier avec la fausse alerte consignée comme limite.
 - Un identifiant en attente dont le numéro est pris dans les sources par un autre type (FIX-131 face à FEAT-131 en attente) sort, à l'amorçage, « sous le compteur sans réservation » (code 5) et non en collision : la racine n'a aucun commit `reserve` à nommer (lecture littérale de la spec).
 
-## 2026-12-22 (Claude) : rangement des tests de la tranche 4
+## 2026-12-22 : rangement des tests de la tranche 4
 - Écart au plan : `registry-check-offline.test.mjs` s'ajoute aux tests nouveaux (scission de `registry-check.test.mjs` au-delà de 400 lignes, `describe` du registre illisible déplacé à l'identique) ; `setHistory` passe dans `helpers-registry.mjs` (ajout seul) ; `OTHER` reste copiée dans les deux fichiers.
 - Le cas `reserve FEAT 'Titre' --check` porte l'étiquette AC-7, avec les autres erreurs d'usage de `--check`, et non AC-26 comme les tests de RD7 de la tranche 3. Écarté : sortir ce cas de la boucle pour une étiquette.
 
@@ -198,3 +198,14 @@ Une entrée écrite par l'IA sans accord de l'utilisateur, à tout niveau de sup
 - OD8 (`--check` non vérifié avec un fichier des numéros en attente illisible ne dit pas que l'identifiant n'est pas noté, contrairement au § Hors ligne) : test ajouté, correction à suivre.
 - OD9 (amorçage dont le push est refusé sans branche avancée : aucune création, aucun rattrapage annoncés) : test ajouté (comportement déjà en place).
 - OD10, limite acceptée : après un amorçage dont le push échoue, le numéro de repli suit les sources actuelles (spec), qui ne lisent pas les dossiers des autres branches lus par l'amorçage ; un numéro rendu ainsi peut ressortir « sous le compteur sans réservation » (code 5) à l'amorçage suivant et demander une renumérotation. Cas rare (premier usage, push refusé hors course, branches sans identifiant), signalé bruyamment, comportement d'avant FEAT-125. Écarté : plancher du repli aux compteurs de l'amorçage (amendement de la spec). Choix d'Opack.
+
+## 2026-12-23 : implémentation de la tranche 4
+- Écart au plan : `lib/cli/registry-check.mjs` (E/S de `--check`) et `lib/cli/registry-pending.mjs` (fichier des numéros en attente et `--drop`, déplacés à l'identique de `lib/cli/registry.mjs`) s'ajoutent, pour garder `lib/cli/registry.mjs` sous 400 lignes ; `lib/cli/identifiers.mjs` gagne `workItemFolders` (dossiers de l'arbre et de toutes les branches locales et distantes). Écarté : tout garder dans `lib/cli/registry.mjs`.
+- `--check` récupère toutes les branches du remote même quand le registre est absent ou invalide (le contrôle des dossiers en a besoin) ; injoignable, il lit les refs déjà connues ; registre lisible mais récupération des branches en échec : non vérifié (`fetch-failed`). Écarté : conclure « réservé » sans avoir vu les branches.
+- Ordre des contrôles de `--check` : dossier existant (refus, même hors ligne), registre lisible, prochain numéro visible.
+- `--check` n'accepte qu'un identifiant de chantier ; `ADR NNNN` est une erreur d'usage (la spec ne prévoit la reprise que d'un chantier).
+- `--check` sans `--json` : la réservation trouvée sort sur la sortie standard, refus et non vérifié sur la sortie d'erreur.
+- Sujet du commit racine : `amorçage du registre des numéros` (jamais relu, sans forme `reserve`).
+- Push d'amorçage en échec : rien n'est annoncé comme rattrapé, en collision ou sous le compteur, la branche n'existant pas. Annonce `Branche atelier créée sur le remote <remote>.` après un push réussi seulement.
+- OD8 corrigé : la ligne « <ID> n'a pas pu être noté en attente » est gardée et l'avertissement identique sur le fichier illisible retiré (comme pour la réservation). Écarté : afficher les deux.
+- Limites relevées, non traitées : hors ligne ou branche absente, `--check` lit le prochain numéro visible d'une ref de suivi même périmée (lettre de la spec ; pire effet, un trou) ; l'amorçage lit les sujets avec la limite de `next-id` (5000, `log --all`), compensée par les dossiers et noms de branche ; les refs de suivi sont mises à jour sans `--prune` ; `reserve --check FEAT-131 --sync` prend `--sync` pour titre (noté seulement en non vérifié) ; un `--check` refusé `beyond-next-id` avec un fichier en attente illisible ne rappelle pas que ce fichier a été lu comme vide.
