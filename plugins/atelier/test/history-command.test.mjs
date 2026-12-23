@@ -48,6 +48,31 @@ describe('atelier overview --json, history section', () => {
     assert.deepEqual(model.workItems.map(({ id }) => id).sort(), ['FEAT-1', 'FEAT-2', 'FEAT-3'], 'la fixture doit porter trois chantiers connus')
     assert.deepEqual(history.workItems.map(({ id }) => id), ['FEAT-1'])
   })
+
+  it('chantiers du plus récemment actif au plus ancien, commits du plus récent au plus ancien, l’enfant avant son parent à la même seconde [FEAT-90 AC-1]', () => {
+    const directory = historyRepository()
+    writeWorkItem(directory, { id: 'FEAT-2', status: 'draft' })
+    writeWorkItem(directory, { id: 'FEAT-3', status: 'draft' })
+    commitAt(directory, 'chore: brouillons', { at: beforeNow(40) })
+    // Created in an order that is neither the one of the dates nor its reverse.
+    commitAt(directory, 'docs(work-items): [FEAT-3] il y a 4 jours', { at: beforeNow(4) })
+    commitAt(directory, 'docs(work-items): [FEAT-2] il y a 3 jours', { at: beforeNow(3) })
+    commitAt(directory, 'docs(work-items): [FEAT-2] il y a 9 jours', { at: beforeNow(9) })
+    commitAt(directory, 'docs(work-items): [FEAT-2] il y a 5 jours, parent', { at: beforeNow(5) })
+    commitAt(directory, 'docs(work-items): [FEAT-2] il y a 5 jours, enfant', { at: beforeNow(5) })
+    commitAt(directory, 'docs(work-items): [FEAT-1] il y a 8 jours', { at: beforeNow(8) })
+    const { history } = historyOf(directory)
+    assert.deepEqual(history.workItems.map(({ id, commits }) => [id, commits.map(({ subject }) => subject)]), [
+      ['FEAT-2', [
+        'docs(work-items): [FEAT-2] il y a 3 jours',
+        'docs(work-items): [FEAT-2] il y a 5 jours, enfant',
+        'docs(work-items): [FEAT-2] il y a 5 jours, parent',
+        'docs(work-items): [FEAT-2] il y a 9 jours',
+      ]],
+      ['FEAT-3', ['docs(work-items): [FEAT-3] il y a 4 jours']],
+      ['FEAT-1', ['docs(work-items): [FEAT-1] il y a 8 jours']],
+    ])
+  })
 })
 
 // The instant `iso` (UTC) written at the offset of `hours` whole hours (one digit), as git writes it.
