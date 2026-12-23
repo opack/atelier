@@ -21,7 +21,7 @@ Au cadrage de FEAT-62 (2026-12-23), l'utilisateur a proposé une langue par chan
 Formule la règle voulue en « doit / ne doit jamais ». Ce que le code n'applique pas encore n'en est pas retiré et n'est
 pas écrit ici. -->
 - Atelier doit distinguer deux langues, jamais confondues en un seul réglage : celle des documents (fichiers d'atelier, commits, PR) et celle de l'utilisateur (messages des hooks et de la CLI, échanges des skills), réglage personnel jamais commité.
-- La langue des documents doit être une propriété du chantier, portée par la clé `language` de l'en-tête de sa spec. Une spec sans cette clé est en français, quelle que soit la configuration du projet. Tous les documents d'un chantier sont dans sa langue.
+- La langue des documents doit être une propriété du chantier, portée par la clé `language` de l'en-tête de sa spec. Une spec sans cette clé est en français, quelle que soit la configuration du projet. Tous les documents d'un chantier sont dans sa langue. Elle ne doit plus changer une fois la spec signée, même par amendement.
 - La configuration du projet ne doit donner que la langue des nouveaux chantiers et de la section Process ; elle ne doit jamais servir à lire un document existant.
 - Un ADR accepté n'a plus de chantier où lire sa langue : il doit être lu dans la langue dont il porte les titres de section, et signalé s'il ne correspond à aucune.
 - La langue de l'utilisateur vaut par défaut celle du projet.

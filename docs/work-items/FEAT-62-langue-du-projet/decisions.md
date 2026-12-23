@@ -38,3 +38,24 @@ Une entrée écrite par l'IA sans accord de l'utilisateur, à tout niveau de sup
 - Contexte : `atelier move` écrit des textes français en dur dans `decisions.md`, ce qui contredit l'AC-5.
 - Écarté : la laisser ouverte, parce qu'un chantier anglais recevrait une entrée française.
 - Conséquence : `rel_origin` la cite, elle se ferme à la clôture.
+
+## 2026-12-23 : la langue d'un chantier se fige à la signature
+- Contexte : SB2 de la relecture de spec ; changer `language` sur une spec signée ferait lire son plan et ses amendements dans la mauvaise langue, sans message.
+- Écarté : le permettre par amendement, parce que la garde ne reconnaîtrait plus les amendements déjà écrits.
+- Conséquence : `language` rejoint `tdd`, `id` et `type` parmi les champs figés.
+- Portée : projet, ADR 0056
+
+## 2026-12-23 : le renommage de `slice: chantier` est la dernière tranche, menée avec la CLI de la branche
+- Contexte : SB1 ; le plugin de `main`, actif dans les sessions, ne sait pas lire `work-item` : la clôture serait bloquée.
+- Écarté : corriger les specs à la main sans méthode, parce que la garde refuse l'édition de `slice`.
+- Conséquence : script jetable, un commit de documents par chantier corrigé.
+
+## 2026-12-23 : la typographie des deux-points reste unique, l'espace devient facultatif à la lecture
+- Contexte : SD6 ; la première version de la spec demandait une ponctuation anglaise, contre la décision de REF-34 du 2026-11-25.
+- Écarté : écrire `:` sans espace en anglais, parce que cela rouvre cette décision pour un gain faible.
+- Conséquence : la CLI écrit « Libellé : » dans toutes les langues ; un document écrit sans l'espace est lu aussi.
+
+## 2026-12-23 : un chantier illisible prend l'étape `unreadable`
+- Contexte : SD4 ; la spec disait « signalé illisible » sans forme définie.
+- Écarté : un avertissement et le chantier omis du JSON, parce qu'un lecteur du JSON ne saurait pas qu'il manque.
+- Conséquence : un code de plus dans le contrat d'`overview` (ADR 0024).
