@@ -180,3 +180,11 @@ Une entrée écrite par l'IA sans accord de l'utilisateur, à tout niveau de sup
 - OD7 : corrigé (le début de la tranche 1 se calcule depuis la fin de la tranche ; depuis `HEAD`, il avançait quand la branche par défaut était fusionnée dans une tranche suivante).
 - OD8 : test ajouté (réouverture d'une tranche passée, puis ligne perdue pendant la revue du chantier).
 - OD9 : test ajouté pour le marqueur cité dans la raison ; pas de test pour un binaire ajouté, aucun cas dans le dépôt.
+
+## 2026-12-23 : tranche 5, cinq choix des tests
+Contexte : la spec ne dit rien de ces cinq cas, relevés en écrivant les tests ; l'utilisateur a retenu les cinq recommandations.
+- D1, « Contestation de tranche N » quand la tranche figure en catégories 2 et 3 : les deux entrées sont annotées, le texte du point dit laquelle est visée. Écarté : deux références distinctes, parce qu'il faudrait modifier des assertions figées de la tranche 4 ; ne rien fixer.
+- D2, contestation dont la référence ne correspond à aucune entrée : rien n'est signalé, le point reste dans `review.md`. Écarté : un défaut au dossier, parce que la référence est recopiée de la commande et que l'erreur est peu probable.
+- D3, signature antérieure à la limite d'un clone superficiel : toutes les entrées sans marqueur sont comptées, et la dernière ligne le dit. Le cas est réel (FEAT-82 a 69 commits depuis sa signature). Écarté : « nombre inconnu », moins utile ; ne rien faire, parce qu'un chiffre trop bas passerait pour vrai.
+- D4, tranche finie avant la limite que le plan dit « TDD : oui » : le plan est cru. Écarté : lire aussi les amendements, pour un cas vu une fois ; montrer toutes les tranches anciennes, trop de bruit. Conséquence : une tranche sortie du TDD sans correction du plan manque au dossier dans ce clone, limite à documenter (tranche 10).
+- D5, forme en JSON : `contestedBy`, liste des points, vide sinon, hors de `problems`. Écarté : un seul identifiant, qui cacherait une seconde contestation ; un texte dans `problems`, qui en ferait un défaut de lecture.
