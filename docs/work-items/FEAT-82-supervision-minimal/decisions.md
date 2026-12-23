@@ -142,4 +142,4 @@ Une entrée écrite par l'IA sans accord de l'utilisateur, à tout niveau de sup
 - Contexte : deux mots français en dur dans la lecture du dossier (« et » entre deux `OB`, initiale de « Bloquant »), contre l'ADR 0009. Dans le dépôt, aucun `OB` n'est écrit avec « et » et les 1 338 titres de tableau de `review.md` sont exacts.
 - Retenu : seule la virgule sépare deux `OB` en tête d'une puce ; un titre de tableau mal écrit est toujours signalé parmi les bloquants, sans deviner lequel il visait.
 - Écarté : ajouter « et » à `VOCABULARY` ou accepter tout mot court, parce que ce serait du code pour un cas jamais vu.
-- Conséquence : l'assertion figée sur « OB8 et OB9 » est retirée avec l'accord de l'utilisateur ; `OB8 et OB9 : écarté` ne donne une entrée qu'à `OB8`, avec le texte de la ligne, si `OB9` a déjà une ligne `corrigé`.
+- Conséquence : l'assertion figée sur deux `OB` joints par « et » est retirée avec l'accord de l'utilisateur ; une telle ligne ne donne une entrée qu'au premier, avec son texte entier, si le second a déjà une ligne `corrigé`.

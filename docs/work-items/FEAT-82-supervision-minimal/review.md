@@ -72,3 +72,24 @@ Informations : remarques du relecteur sans rien à trancher, sans identifiant ; 
   - `- OB1 : écarté (Claude)` sans motif fait aussi sortir l'entrée qui la contient : signalement en trop, sans perte.
   - Le site ne décrit pas encore `atelier decisions` : prévu en tranche 10.
 - Bilan de la revue : un bloquant, aucun point à discuter. Autopilot mené en mode `direct` (AC-17).
+
+## Revue 2 : tranche 2 : 2026-12-23
+- Commit revu : 95505ad07cd25612733a0f57f06e52a74ba2d120
+- Base : 100778748ea6fbcf165e35be43c5a9f99161d695 (slice_base)
+- Corrections depuis la revue 1 : c48dc28 (RB1), 62a4967 (test modifié avec l'accord de l'utilisateur)
+
+### Bloquant
+| Point | Fichier | Traitement |
+|---|---|---|
+| Aucun | | |
+
+### À discuter
+| Point | Fichier | Traitement |
+|---|---|---|
+| Aucun | | |
+
+- Informations :
+  - L'entrée RB1 du journal citait deux `OB` numérotés en exemple, sortis comme faux bloquants au dossier : reformulée.
+  - Un titre proche de « À discuter » passe en catégorie 1 sans test : vérifié à la main, absent du dépôt.
+  - Le contrat de `helpers-decisions.mjs` ne cite, pour `reference`, que le titre proche de « Bloquant » : incomplet, pas faux.
+- Bilan de la revue : correction vérifiée, aucun point nouveau. Autopilot mené en mode `direct` (AC-17).
