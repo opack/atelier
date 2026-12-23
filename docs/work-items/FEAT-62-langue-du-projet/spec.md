@@ -15,7 +15,7 @@ spec_reviewed_at: 2026-12-23
 slice_tdd: yes
 adrs_reviewed: 0056, 0057, 0059
 tests_reviewed_at: 2026-12-23
-tests_commit: 
+tests_commit: bde32d5
 slice: 3
 overfit_checked_at: 
 slice_base: 4f30698c88318a16cd7427c67943e4e79d64e68e
@@ -140,3 +140,4 @@ Questions si manquant : qui peut lire / écrire quoi, et où l'autorisation est-
 - 2026-12-23 : tests regelés : 78a0bfc
 - 2026-12-23 : un titre de section de la spec s'écrit avec ses accents et en mots entiers (AC-1, §6), et cette rupture est annoncée sur le site (AC-17), parce que « Verification » et « Vérification » ne se distinguent que par l'accent et que l'utilisateur a préféré une règle unique à une tolérance au cas par cas (OD8) ; répond à RD3.
 - 2026-12-23 : tests rouverts (gel quitté : 4f30698c88318a16cd7427c67943e4e79d64e68e) : U1 (AC-7) : docs.test.mjs limité aux fichiers .md de templates/, le dossier templates/en/ étant ajouté par la tranche 3 (accord de l’utilisateur, decisions.md)
+- 2026-12-23 : tests regelés : bde32d5
