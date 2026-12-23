@@ -3,7 +3,7 @@
 // Pure functions: no access to the disk, git or the environment.
 
 import { FIXED_NAMES, escapeRegExp, isRealDate, parseFrontMatter, specStatus, visibleLines } from './common.mjs'
-import { workItemIdFromDirectoryName } from './identifiers.mjs'
+import { workItemDocument } from './merge-commit.mjs'
 import { VOCABULARY } from './vocabulary.mjs'
 
 // A date as written in a document, null when it is not a readable YYYY-MM-DD.
@@ -37,12 +37,8 @@ const DOCUMENT_DECISIONS = {
 
 // The work item and the name of a document that can carry a decision, null for any other path.
 function documentOf(path, workItemsDir) {
-  if (!path.startsWith(`${workItemsDir}/`)) {
-    return null
-  }
-  const [directory, name, ...others] = path.slice(workItemsDir.length + 1).split('/')
-  const id = others.length === 0 && Object.hasOwn(DOCUMENT_DECISIONS, name) ? workItemIdFromDirectoryName(directory) : null
-  return id ? { id, name } : null
+  const document = workItemDocument(path, workItemsDir)
+  return document && Object.hasOwn(DOCUMENT_DECISIONS, document.name) ? document : null
 }
 
 // The versions of the documents to read, from `commits` (parseHistory): those of the known work items
