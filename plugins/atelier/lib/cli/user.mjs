@@ -1,14 +1,19 @@
-// The name of the person who decides, read from the user's Claude settings and the environment.
+// The name of the person who decides, read from the user's Claude settings and the environment, and written
+// in these settings by `set-user`.
 
-import { readFileSync } from 'node:fs'
+import { mkdirSync, readFileSync, writeFileSync } from 'node:fs'
 import { join } from 'node:path'
-import { chooseUserName, MISSING_USER_NAME, USER_NAME_VARIABLE } from '../user.mjs'
+import { chooseUserName, invalidSettingsMessage, MISSING_USER_NAME, nameToSet, settingsWithUserName, USER_NAME_VARIABLE, userNameSetMessage } from '../user.mjs'
 import { claudeDirectory } from './companion-roots.mjs'
+
+function settingsPath() {
+  return join(claudeDirectory(), 'settings.json')
+}
 
 // The settings are read at each call: a name set during a session applies at once.
 function settingsText() {
   try {
-    return readFileSync(join(claudeDirectory(), 'settings.json'), 'utf8')
+    return readFileSync(settingsPath(), 'utf8')
   } catch {
     return null
   }
@@ -27,4 +32,30 @@ export function requireUserName() {
     process.exit(2)
   }
   return name
+}
+
+// ---------- set-user ----------
+
+function refuse(message) {
+  console.error(message)
+  process.exit(2)
+}
+
+export function commandSetUser(argumentList) {
+  const { name, refusal } = nameToSet(argumentList)
+  if (refusal) refuse(refusal)
+  const path = settingsPath()
+  // Unlike userName, only a missing file is replaced: one that cannot be read fails the command.
+  let current = null
+  try {
+    current = readFileSync(path, 'utf8')
+  } catch (error) {
+    if (error.code !== 'ENOENT') throw error
+  }
+  const updated = settingsWithUserName(current, name)
+  if (updated === null) refuse(invalidSettingsMessage(path))
+  mkdirSync(claudeDirectory(), { recursive: true })
+  // Written in place: a rename would replace settings that are a symbolic link.
+  writeFileSync(path, updated)
+  console.log(userNameSetMessage(name, path, { cloud: process.env.CLAUDE_CODE_REMOTE === 'true' }))
 }
