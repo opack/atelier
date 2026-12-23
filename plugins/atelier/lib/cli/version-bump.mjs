@@ -4,11 +4,13 @@
 import { copyFileSync, readFileSync, renameSync, statSync, utimesSync, writeFileSync } from 'node:fs'
 import { join, resolve } from 'node:path'
 import { buildCommitSubject, resolveTemplate } from '../conventions.mjs'
-import { bumpCommandOf, filesNotOnlyBumped, versionBumpOf, versionFilesOf, versionProblems } from '../version-bump.mjs'
+import { specStatus } from '../common.mjs'
+import { bumpCommandOf, bumpDecision, filesNotOnlyBumped, versionBumpOf, versionFilesOf, versionProblems } from '../version-bump.mjs'
 import { changedPathsBetween, runProjectCommand, workingTreeId } from './checks.mjs'
-import { findProjectRoot, git, gitRaw, requireConfig, runGit, samePath, uncommittedPathsWithSources } from './common.mjs'
+import { findProjectRoot, git, gitRaw, isAncestorOfHead, requireConfig, runGit, samePath, uncommittedPathsWithSources } from './common.mjs'
 import { ensureAtelierDirectory } from './companion.mjs'
 import { requireActiveWorkItem } from './identifiers.mjs'
+import { integrationBranchOf, integrationRefsOf } from './integration.mjs'
 import { codeCommitsWithFilesSince } from './slices.mjs'
 import { configFileLabel } from './spec.mjs'
 
@@ -34,16 +36,33 @@ function isVersionFileOf(config) {
   return (file) => versionFiles.some((declared) => samePath(config, declared, file))
 }
 
-// `files` (code committed since `from`, read with `baseRefs` as codeFilesSince does) without those
-// changed only by neutral commits: not a merge, only version files, and a patch that only bumps the
-// version (see versionBumpOf). Reads no more git when no file is a version file.
+// The commits since `from`, read with `baseRefs` as codeFilesSince does, that change files: { hash,
+// files, neutral, to }. Neutral: not a merge, only version files, and a patch that only bumps the
+// version (see versionBumpOf), to the version `to`.
+function judgedCommits(projectRoot, isVersionFile, from, baseRefs) {
+  // A commit without files changes none: no patch to read.
+  const commits = codeCommitsWithFilesSince(projectRoot, from, 'first-parent', baseRefs).filter((commit) => commit.files.length)
+  return commits.map(({ hash, parents, files }) => {
+    const bump = parents.length === 1 && files.every(isVersionFile) ? versionBumpOf(patchOf(projectRoot, hash)) : null
+    return { hash, files, neutral: bump !== null && !bump.refusal, to: bump?.to }
+  })
+}
+
+// `files` (code committed since `from`) without those changed only by neutral commits (see
+// judgedCommits). Reads no more git when no file is a version file.
 export function withoutVersionBumps(projectRoot, config, from, baseRefs, files) {
   const isVersionFile = isVersionFileOf(config)
   if (!files.some(isVersionFile)) return files
-  const isNeutral = (commit) => commit.parents.length === 1 && commit.files.every(isVersionFile) && !versionBumpOf(patchOf(projectRoot, commit.hash)).refusal
-  const commits = codeCommitsWithFilesSince(projectRoot, from, 'first-parent', baseRefs)
-  // A commit without files changes none: no patch to read.
-  return filesNotOnlyBumped(files, commits.filter((commit) => commit.files.length).map((commit) => ({ files: commit.files, neutral: isNeutral(commit) })))
+  return filesNotOnlyBumped(files, judgedCommits(projectRoot, isVersionFile, from, baseRefs))
+}
+
+// The latest neutral commit after the reviewed commit of the work item, or null. A bump received by a
+// merge of the default branch is not one of its commits.
+function bumpSinceReview(projectRoot, config, workItem) {
+  const reviewed = workItem.spec.data.reviewed_commit
+  if (!reviewed || !isAncestorOfHead(projectRoot, reviewed)) return null
+  const baseRefs = integrationRefsOf(integrationBranchOf(projectRoot, config, workItem))
+  return judgedCommits(projectRoot, isVersionFileOf(config), reviewed, baseRefs).find((commit) => commit.neutral) ?? null
 }
 
 // ---------- Index and working tree around the command of the project ----------
@@ -102,13 +121,28 @@ function judgedBump(projectRoot, config, before, after, touched) {
   return { refusal: versionBumpOf(decoded).refusal ?? bump.refusal }
 }
 
-// `atelier bump-version <level>`: runs the command of the project, then commits the files it bumped, or
-// gives back the working tree and the index as they were. A commit made by the command itself is left
-// as it is, with everything else.
-export function commandBumpVersion([level]) {
+// `atelier bump-version [level]`: decides whether to bump and by which level (see bumpDecision), runs
+// the command of the project, then commits the files it bumped, or gives back the working tree and the
+// index as they were. A commit made by the command itself is left as it is, with everything else.
+export function commandBumpVersion([argument]) {
   const projectRoot = findProjectRoot()
   const config = requireConfig(projectRoot)
   const workItem = requireActiveWorkItem(projectRoot, config)
+  const status = specStatus(workItem.spec)
+  const { level, nothing, refusal } = bumpDecision({
+    argument,
+    version: config.version,
+    problems: versionKeyWarnings(projectRoot, config),
+    configLabel: configFileLabel(projectRoot, config),
+    id: workItem.id,
+    type: (workItem.spec.data.type ?? '').toUpperCase(),
+    status,
+  })
+  if (refusal) fail(refusal)
+  if (nothing) return console.log(nothing)
+  // Until the work item is done, a new run of its closing does not bump twice.
+  const bumped = status === 'done' ? null : bumpSinceReview(projectRoot, config, workItem)
+  if (bumped) return console.log(`Version déjà montée en ${bumped.to} depuis la revue (commit ${bumped.hash.slice(0, 7)}) : rien à monter.`)
   const template = resolveTemplate(config, 'commitFormat')
   if (template.error) fail(template.error)
   const modified = uncommittedPathsWithSources(projectRoot).filter(isVersionFileOf(config))

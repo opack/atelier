@@ -49,6 +49,41 @@ export function versionProblems(config) {
   return problems
 }
 
+// ---------- Whether to bump ----------
+
+// The arguments of `bump-version` are the policies of `onClose`: a level, or none.
+const NO_BUMP = 'none'
+// Types of work item that deliver no code: the policy does not apply to them.
+const TYPES_WITHOUT_CODE = ['SPIKE', 'EPIC']
+const UNBUMPABLE_STATUSES = ['draft', 'abandoned']
+
+// What `bump-version [argument]` does on a work item: { refusal }, { nothing } (why there is nothing to
+// bump) or { level }. `version` is the key of the configuration and `problems` what is wrong with it
+// (see versionProblems); `configLabel` names the file that holds it.
+export function bumpDecision({ argument, version, problems, configLabel, id, type, status }) {
+  // Checked first: the level is inserted into a shell command.
+  if (argument !== undefined && !ON_CLOSE_POLICIES.includes(argument)) {
+    return { refusal: `Niveau inconnu : ${JSON.stringify(argument)}. Valeurs admises : ${ON_CLOSE_POLICIES.join(', ')}.` }
+  }
+  if (problems.length) return { refusal: problems.join('\n') }
+  if (UNBUMPABLE_STATUSES.includes(status)) return { refusal: `Montée refusée : ${id} est ${status}.` }
+  const asked = argument !== undefined && argument !== NO_BUMP
+  if (TYPES_WITHOUT_CODE.includes(type)) {
+    const why = `un chantier ${type} ne livre pas de code`
+    return asked ? { refusal: `Montée refusée : ${why}.` } : { nothing: `Rien à monter : ${why}.` }
+  }
+  if (version === undefined) {
+    return asked
+      ? { refusal: `Montée refusée : déclare la clé \`version\` (onClose, command, files) dans ${configLabel}.` }
+      : { nothing: `Rien à monter : ${configLabel} ne déclare pas de clé \`version\`.` }
+  }
+  const level = argument ?? version.onClose
+  if (level !== NO_BUMP) return { level }
+  return { nothing: `Rien à monter : ${argument === NO_BUMP ? 'argument none' : 'la politique `version.onClose` vaut none'}.` }
+}
+
+// ---------- Command and files of the project ----------
+
 // The command of the project that bumps its version by `level` (`version` is valid).
 export function bumpCommandOf(version, level) {
   return version.command.replaceAll(LEVEL_PLACEHOLDER, level)
