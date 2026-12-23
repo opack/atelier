@@ -12,7 +12,10 @@ import { readSource, mjsFiles } from './helpers.mjs'
 // expression of lib/. Comments do not count.
 
 const libDirectory = join(dirname(fileURLToPath(import.meta.url)), '..', 'lib')
-const CLOSED_LIST = ['spec.md', 'plan.md', 'review.md', 'report.md', 'decisions.md', 'docs/work-items', 'docs/adr', 'adr', 'rejected', 'superseded', 'docs(work-items)']
+// The number registry adds its counter files and its local file of pending numbers, distinctive enough to be scanned.
+const CLOSED_LIST = ['spec.md', 'plan.md', 'review.md', 'report.md', 'decisions.md', 'docs/work-items', 'docs/adr', 'adr', 'rejected', 'superseded', 'docs(work-items)', 'last-work-item-id', 'last-adr-id', 'atelier-pending-ids']
+// Fixed names of the number registry too common in messages to be scanned: its branch and the first word of its commit subjects.
+const UNSCANNED_NAMES = ['atelier', 'reserve']
 const NAME_EDGE = '[\\p{L}\\p{N}_.-]'
 
 // A name is found when neither preceded nor followed by a letter, a digit, `_`, `-` or `.`.
@@ -50,7 +53,7 @@ function withoutFixedNames(source) {
 
 describe('noms fixes des chantiers dans lib/', () => {
   it('FIXED_NAMES porte exactement la liste fermée des noms fixes [TEC-39 AC-4]', () => {
-    assert.deepEqual(Object.values(FIXED_NAMES).sort(), [...CLOSED_LIST.filter((name) => name !== 'docs(work-items)'), 'docs', 'work-items'].sort())
+    assert.deepEqual(Object.values(FIXED_NAMES).sort(), [...CLOSED_LIST.filter((name) => name !== 'docs(work-items)'), 'docs', 'work-items', ...UNSCANNED_NAMES].sort())
   })
 
   it('la configuration par défaut lit docs/work-items [TEC-39 AC-1, AC-4]', () => {

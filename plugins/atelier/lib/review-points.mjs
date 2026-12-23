@@ -147,9 +147,36 @@ export function isTreatment(cell) {
 
 // « reporté (tranche 2) », and its loose spellings (« reporté en tranche 3 », « reporté (tranche 2, avec AC-6) »):
 // at close, a point taken for a postponement to another work item would slip through.
-const POSTPONED_TO_SLICE = new RegExp(`^${escapeRegExp(REVIEW.treatments.postponed)}\\p{L}*[^)]*?\\b${escapeRegExp(REVIEW.postponedSlice)}\\s+\\d+`, 'iu')
+const POSTPONED_TO_SLICE = new RegExp(`^${escapeRegExp(REVIEW.treatments.postponed)}\\p{L}*[^)]*?\\b${escapeRegExp(REVIEW.postponedSlice)}\\s+(\\d+)`, 'iu')
 
-export const isPostponedToSlice = (treatment) => POSTPONED_TO_SLICE.test(treatment.normalize('NFC').trim())
+// The slice a treatment postpones its point to, or null.
+function targetedSlice(treatment) {
+  const match = POSTPONED_TO_SLICE.exec(treatment.normalize('NFC').trim())
+  return match ? Number(match[1]) : null
+}
+
+export const isPostponedToSlice = (treatment) => targetedSlice(treatment) !== null
+
+// The postponed points the review under way has to take up again, from a parsed review.md (see
+// parseReviewPoints): those whose last occurrence is postponed to a slice, as
+// { id, title, section, slice }, in file order. `scope` is the scope under review as written in the
+// titles of review.md (see currentReviewScope): a slice review takes up the postponements to its
+// slice or an earlier one, any other review all of them, since no slice review will follow.
+export function postponedPoints(parsed, scope) {
+  const sliceScope = `${REVIEW.scopes.slice} `
+  const limit = scope.startsWith(sliceScope) ? Number(scope.slice(sliceScope.length)) : Infinity
+  const lastOccurrence = new Map()
+  for (const section of parsed.sections) {
+    for (const row of section.rows.filter((candidate) => candidate.id)) {
+      lastOccurrence.set(row.id, { ...row, section: section.title })
+    }
+  }
+  return [...lastOccurrence.values()]
+    .map((row) => ({ ...row, slice: targetedSlice(row.treatment) }))
+    .filter((row) => row.slice !== null && row.slice <= limit)
+    .sort((a, b) => a.line - b.line)
+    .map(({ id, title, section, slice }) => ({ id, title, section, slice }))
+}
 
 const REQUALIFIED = new RegExp(`^${escapeRegExp(REVIEW.treatments.requalified)}`, 'iu')
 
@@ -254,12 +281,46 @@ export function reviewPointProblems(parsed, { atClose = false } = {}) {
 
 const REVIEW_ID_PREFIXES = ['RB', 'RD', 'SB', 'SD', 'OB', 'OD', 'AB', 'AD']
 
+const REVIEW_ID = new RegExp(`^(?:${REVIEW_ID_PREFIXES.join('|')})\\d+$`)
+
+const REVIEW_IDS_USAGE = 'Usage : atelier review-ids [--json] [--after <ID>[,<ID>…]]'
+
+// The arguments of `atelier review-ids`: { json, after } (`after`: the identifiers given in the
+// session and not written yet), or { error } naming what is refused. Nothing is ignored.
+export function parseReviewIdsArguments(argumentList) {
+  const refuse = (reason) => ({ error: `${reason}\n${REVIEW_IDS_USAGE}` })
+  let json = false
+  let after = null
+  for (let index = 0; index < argumentList.length; index += 1) {
+    const argument = argumentList[index]
+    if (argument === '--json') {
+      if (json) return refuse('--json répété.')
+      json = true
+    } else if (argument === '--after') {
+      if (after) return refuse('--after répété : une seule liste, séparée par des virgules.')
+      const value = argumentList[index + 1]
+      if (value === undefined || value.startsWith('--')) return refuse('--after sans valeur.')
+      after = value.split(',')
+      if (after.includes('')) return refuse(`--after « ${value} » : élément vide.`)
+      const unknown = after.filter((id) => !REVIEW_ID.test(id))
+      if (unknown.length) {
+        return refuse(`--after : « ${unknown.join(' », « ')} » n’est pas un identifiant de point (séries ${REVIEW_ID_PREFIXES.join(', ')}, suivies d’un numéro).`)
+      }
+      index += 1
+    } else {
+      return refuse(`Argument refusé : « ${argument} ».`)
+    }
+  }
+  return { json, after: after ?? [] }
+}
+
 // The next number of each review point prefix and the open review points of a work item, from the
 // texts of its review.md, spec.md and decisions.md (null when absent). RB/RD come from the table
 // rows of review.md, `ex-` references included, so that a number is never reused; SB/SD/OB/OD/AB/AD,
-// which have no file of their own, from any mention in spec.md and decisions.md. A point is open
-// when its last occurrence has no recognised treatment; open points are in file order.
-export function nextReviewIds({ reviewText, spec, decisions }) {
+// which have no file of their own, from any mention in spec.md and decisions.md; `after` adds
+// identifiers given but written nowhere yet. A point is open when its last occurrence has no
+// recognised treatment; open points are in file order.
+export function nextReviewIds({ reviewText, spec, decisions, after = [] }) {
   const highest = Object.fromEntries(REVIEW_ID_PREFIXES.map((prefix) => [prefix, 0]))
   const record = (id) => {
     const [, prefix, number] = /^([A-Z]{2})(\d+)$/.exec(id)
@@ -281,6 +342,7 @@ export function nextReviewIds({ reviewText, spec, decisions }) {
   for (const [, id] of `${spec ?? ''}\n${decisions ?? ''}`.matchAll(/\b((?:SB|SD|OB|OD|AB|AD)\d+)\b/g)) {
     record(id)
   }
+  after.forEach(record)
   const open = [...lastOccurrence.values()]
     .filter((row) => !isTreatment(row.treatment))
     .sort((a, b) => a.line - b.line)

@@ -3,7 +3,8 @@
 import { existsSync, readFileSync } from 'node:fs'
 import { join, resolve } from 'node:path'
 import { bandFooter, bandLines } from '../band.mjs'
-import { FIXED_NAMES, LOCAL_SETTINGS } from '../common.mjs'
+import { FIXED_NAMES } from '../common.mjs'
+import { LOCAL_SETTINGS } from '../common-code-paths.mjs'
 import { companionFolderNotice, copyNotice, copyState, excludesAtelier, ignoredCompanionNotice } from '../companion.mjs'
 import { excludeFilePath, localSettingsVersioned } from './companion.mjs'
 import { comparablePath, companionInTree, registeredAsCompanion } from './companion-roots.mjs'
@@ -11,7 +12,7 @@ import { conventionsOf } from '../conventions.mjs'
 import { codeCommittedMatters, companionProblemStep, nextAction, nextStep } from '../next-step.mjs'
 import { forkOf, isOnBranch, unattachedWorkItems } from '../pointer.mjs'
 import { hasTrace, reviewTraces } from '../review-traces.mjs'
-import { sliceLabel, sliceState } from '../slices.mjs'
+import { sliceCriteria, sliceLabel, sliceState } from '../slices.mjs'
 import { reducedCommandProblems } from '../checks.mjs'
 import { checkSpecParts, resolveSupervision, supervisionLabel } from '../spec.mjs'
 import { effectiveTdd, testDrivenPhase } from '../tdd.mjs'
@@ -25,6 +26,7 @@ import { workItemIndex, formatRelations, needsIndex, relationsSummary } from './
 import { reviewSummary } from './review.mjs'
 import { resumedSliceFact, sliceDeliveredFiles, slicePosition } from './slices.mjs'
 import { configFileLabel } from './spec.mjs'
+import { versionKeyWarnings } from './version-bump.mjs'
 import { readBypass } from './write-guard.mjs'
 
 // ---------- Status and session start ----------
@@ -167,6 +169,7 @@ export function readStatus(options) {
           testDrivenPhase: workItem.spec ? testDrivenPhase(workItem) : null,
           testsCommit: workItem.spec?.data.tests_commit || null,
           ...slicePosition(workItem),
+          sliceCriteria: sliceCriteria(workItem),
           resumedSlice: options.includes('--json') ? resumedSliceFact(projectRoot, config, workItem) : null,
           ...review,
           codeCommitted,
@@ -181,6 +184,7 @@ export function readStatus(options) {
         }
       : null,
     checksProblems: reducedCommandProblems(config),
+    versionProblems: versionKeyWarnings(projectRoot, config),
     bypass,
     nextStep: next.step,
     nextCommand: next.command,
@@ -261,7 +265,7 @@ function formatStatus(summary, sliceModel) {
       lines.push(`À compléter dans la spec : ${specProblems.length} point(s)`)
     }
   }
-  lines.push(...(summary.checksProblems ?? []))
+  lines.push(...(summary.checksProblems ?? []), ...(summary.versionProblems ?? []))
   if (summary.bypass) {
     lines.push(`⚠️ Débrayage actif depuis ${summary.bypass.at} : ${summary.bypass.reason}. Spec et bilan à écrire après coup.`)
   }

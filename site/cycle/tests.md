@@ -22,9 +22,9 @@ Cette page couvre les étapes 1 à 3.
 
 Le TDD se décide tranche par tranche : atelier recopie la déclaration de la tranche en cours dans la spec (`slice_tdd`), à l’écriture du plan pour la tranche 1, puis à la validation de la revue de chaque tranche. Ce champ n’est écrit que par les commandes.
 
-Pour un chantier découpé en tranches, on n’écrit pas d’un coup les tests de tous les critères : seulement ceux des AC de la tranche en cours (le plan dit lesquels). Les tests des tranches suivantes s’écrivent après la revue de celle-ci, avec ce qu’elle a appris. Le cycle tests → implémentation → [revue](./revue) se répète pour chaque tranche.
+Pour un chantier découpé en tranches, on n’écrit pas d’un coup les tests de tous les critères : seulement ceux des AC de la tranche en cours, que le plan lui attribue et que donne `workItem.sliceCriteria` d’`atelier status --json`, et la preuve ponctuelle que le plan fait écrire dans la tranche. Les tests des tranches suivantes s’écrivent après la revue de celle-ci, avec ce qu’elle a appris. Le cycle tests → implémentation → [revue](./revue) se répète pour chaque tranche.
 
-Les tests des tranches précédentes restent figés : on ajoute des tests, on ne modifie ni ne supprime les leurs. Un test peut seulement se déplacer à l’identique (autre place, autre fichier de tests, fichier d’origine supprimé ; par exemple pour une scission, voir [Ranger les tests](#ranger-les-tests)) sans réouverture. Comme ils vivent souvent dans le même fichier, la règle est vérifiée au gel, ligne par ligne : `atelier freeze-tests` accepte une ligne de test présente au début de la tranche qui réapparaît ajoutée ailleurs dans les tests (espaces, indentation et fins de ligne ignorés ; lignes vides ignorées ; décompte à l’occurrence : une ligne retirée deux fois et ajoutée une fois n’est pas retrouvée). Il refuse si une ligne retirée n’est pas retrouvée, en listant les fichiers concernés, chacun avec ses trois premières lignes non retrouvées. Pour que le déplacement passe, les lignes d’origine doivent rester telles quelles, imports du fichier quitté compris : le nettoyage d’un import devenu inutile demande une réouverture (`/atelier:write-tests <raison>`). Si la vérification de style refuse les imports inutilisés, la scission se fait par une réouverture. Limite : le gel compare des lignes, il ne voit ni une assertion ajoutée au milieu d’un test existant ni une assertion supprimée recopiée dans un test neuf ; le relecteur vérifie le reste. Pendant une tranche `TDD : non`, et pendant la revue du chantier qui suit une telle tranche, il n’y a pas de gel : les tests des tranches précédentes ne sont alors protégés que par la revue.
+Les tests des tranches précédentes restent figés : on ajoute des tests, on ne modifie ni ne supprime les leurs (seule exception : le retrait d’une preuve ponctuelle nommée au plan (ou à la spec, sans plan), dans la tranche qui la retire ou sur un point `RB`, voir [Tests du projet et tests de chantier](#tests-du-projet-et-tests-de-chantier)). Un test peut seulement se déplacer à l’identique (autre place, autre fichier de tests, fichier d’origine supprimé ; par exemple pour une scission, voir [Ranger les tests](#ranger-les-tests)) sans réouverture. Comme ils vivent souvent dans le même fichier, la règle est vérifiée au gel, ligne par ligne : `atelier freeze-tests` accepte une ligne de test présente au début de la tranche qui réapparaît ajoutée ailleurs dans les tests (espaces, indentation et fins de ligne ignorés ; lignes vides ignorées ; décompte à l’occurrence : une ligne retirée deux fois et ajoutée une fois n’est pas retrouvée). Il refuse si une ligne retirée n’est pas retrouvée, en listant les fichiers concernés, chacun avec ses trois premières lignes non retrouvées. Pour que le déplacement passe, les lignes d’origine doivent rester telles quelles, imports du fichier quitté compris : le nettoyage d’un import devenu inutile demande une réouverture (`/atelier:write-tests <raison>`). Si la vérification de style refuse les imports inutilisés, la scission se fait par une réouverture. Limite : le gel compare des lignes, il ne voit ni une assertion ajoutée au milieu d’un test existant ni une assertion supprimée recopiée dans un test neuf ; le relecteur vérifie le reste. Pendant une tranche `TDD : non`, et pendant la revue du chantier qui suit une telle tranche, il n’y a pas de gel : les tests des tranches précédentes ne sont alors protégés que par la revue.
 
 ## Avec atelier
 
@@ -32,7 +32,7 @@ Les tests des tranches précédentes restent figés : on ajoute des tests, on ne
 /atelier:write-tests
 ```
 
-La commande confie l’écriture des tests et la vérification de leur échec (les étapes 1 et 2 ci-dessous) à un sous-agent `test-writer` neuf, à tous les niveaux de supervision. Il part d’un contexte vierge : son brief ne porte que les chemins du chantier, la tranche, ses critères, la raison d’une réouverture et les points à traiter. Il n’écrit aucune implémentation, ne commite pas et ne tranche rien : une assertion figée à modifier, un TDD inadapté ou un amendement, il les rend comme des décisions, que la commande soumet à l’utilisateur. La commande garde la réouverture, la relecture (celle de l’utilisateur ou celle du `test-reviewer`), les décisions, le commit et le gel. Toute correction des tests après la relecture, ou après le choix de l’utilisateur sur une décision, passe par un `test-writer` neuf, avec la liste des points à traiter. Il ne modifie ou ne retire un test figé que sur une décision de l’utilisateur portée par ce brief, ou pour retirer une preuve ponctuelle que le plan nomme. Son modèle et son effort se règlent par ses options ([Modèle et effort des sous-agents](../reference/configuration#modele-et-effort-des-sous-agents)).
+La commande confie l’écriture des tests et la vérification de leur échec (les étapes 1 et 2 ci-dessous) à un sous-agent `test-writer` neuf, à tous les niveaux de supervision. Il part d’un contexte vierge : son brief ne porte que les chemins du chantier, la tranche, ses critères, la raison d’une réouverture et les points à traiter. Il n’écrit aucune implémentation, ne commite pas et ne tranche rien : une assertion figée à modifier, un TDD inadapté, un amendement ou un test de chantier que ni le plan ni la spec ne nomme, il les rend comme des décisions, que la commande soumet à l’utilisateur. La commande garde la réouverture, la relecture (celle de l’utilisateur ou celle du `test-reviewer`), les décisions, le commit et le gel. Toute correction des tests après la relecture, ou après le choix de l’utilisateur sur une décision, passe par un `test-writer` neuf, avec la liste des points à traiter. Il ne modifie ou ne retire un test figé que sur une décision de l’utilisateur portée par ce brief, ou pour le retrait d’une preuve ponctuelle nommée au plan (ou à la spec, sans plan), dans la tranche qui la retire ou sur un point `RB`. Son modèle et son effort se règlent par ses options ([Modèle et effort des sous-agents](../reference/configuration#modele-et-effort-des-sous-agents)).
 
 ### Étape 1 : écrire les tests
 
@@ -45,7 +45,7 @@ test('refuse un montant négatif [FEAT-12 AC-2]', () => { … })
 - **FEAT** : un test par critère d’acceptation de la tranche.
 - **TEC** : un test par critère testable ; un critère que la spec dit vérifié hors test (revue, CI, déploiement, mesure) n’en demande pas.
 - **FIX** : un test qui reproduit le bug.
-- **REF** : des tests de caractérisation, qui figent le comportement actuel. Exception : eux doivent passer dès maintenant. Chacun porte l’étiquette du critère du « Critère de fin » qu’il protège (hors compagnon).
+- **REF** : des tests de caractérisation, qui figent le comportement actuel. Exception : eux doivent passer dès maintenant. Chacun porte l’étiquette du critère du « Critère de fin » qu’il protège (hors compagnon). Un test qui fige les valeurs exactes d’avant le `REF` est une [preuve ponctuelle](#preuve-ponctuelle), qui passe elle aussi dès son écriture.
 
 Hors compagnon, l’étiquette vaut pour tout test issu d’un critère, quel que soit le type du chantier. Si le nom du test ne peut pas la contenir telle quelle (framework qui refuse les crochets, par exemple), elle va dans un commentaire sur la ligne au-dessus de la déclaration du test, avant ses décorateurs ou annotations. En compagnon, aucune étiquette n’entre dans le nom ni dans un commentaire d’un test du projet : le lien test ↔ critère s’écrit dans le `plan.md` du chantier, sous la tranche, à raison d’une ligne `- AC-x : fichier › nom du test` par couple test ↔ critère (un test qui couvre deux critères donne deux lignes, un critère couvert par plusieurs tests en donne plusieurs). Un chantier sans `plan.md` en reçoit un pour ces seules lignes : un fichier nu, sans le modèle ni section « Tranches ». Ces lignes sont commitées dans le compagnon, et la revue les lit là.
 
@@ -66,7 +66,7 @@ Pas de stub, pas de mock de la fonctionnalité à construire, pas de valeur cod�
 - **Bonne raison** : l’assertion métier échoue, ou le module à construire n’existe pas encore.
 - **Mauvaise raison** : erreur de syntaxe, de configuration, test mal écrit. On corrige le test, jamais en ajoutant du code de production.
 
-L’agent présente un tableau : test, critère couvert, résultat, raison. Un test qui passe déjà signale un critère déjà satisfait, ou un test qui ne teste rien.
+L’agent présente un tableau : test, critère couvert, résultat, raison. Un test qui passe déjà signale un critère déjà satisfait, ou un test qui ne teste rien, hors caractérisation d’un `REF` et preuve qui fige les valeurs d’avant un `REF`.
 
 ### Étape 3 : relire, commiter, figer
 
@@ -89,7 +89,7 @@ Le sous-agent `test-reviewer` les relit à tous les niveaux, une seule fois ; ce
 
 Au premier gel, il relit chaque critère de la tranche ; au regel après une réouverture, les critères que vise la raison de la réouverture. Il cherche l’assertion qui vérifie chaque critère et ses cas limites, pas la simple présence d’un test, et classe chaque point :
 - **correction directe** (ajouter ou renforcer un test) : en `light` et `minimal`, l’agent la fait sans demander à l’utilisateur (en `full`, il la lui soumet), puis refait la vérification « échoue pour la bonne raison », sans relancer le relecteur ;
-- **décision** : l’utilisateur tranche, avec options, recommandation et conséquence, et la décision qui change quelque chose va dans `decisions.md`. Une correction qui touche la spec, un test figé (modifier ou retirer une assertion) ou une interface publique est toujours une décision, et l’agent ne ramène jamais une décision à une correction directe ;
+- **décision** : l’utilisateur tranche, avec options, recommandation et conséquence, et la décision qui change quelque chose va dans `decisions.md`. Une correction qui touche la spec, un test figé (modifier ou retirer une assertion) ou une interface publique est toujours une décision, et l’agent ne ramène jamais une décision à une correction directe. Le retrait d’une preuve ponctuelle nommée au plan (ou à la spec, sans plan), dans la tranche qui la retire ou sur un point `RB`, n’est ni signalé ni soumis à décision, pas plus qu’un critère qu’elle seule vérifiait ;
 - **information** : rapportée, sans arrêt.
 
 Un test redondant n’est jamais une correction directe : information, ou décision quand le relecteur recommande de le retirer.
@@ -103,6 +103,28 @@ Quand la supervision d’un chantier hors EPIC est invalide, `/atelier:write-tes
 ## Pas de test pour le principe
 
 Un test par comportement qui compte. Pas de test redondant, pas de test d’un détail d’implémentation. Mille tests inutiles ralentissent autant que zéro test.
+
+## Tests du projet et tests de chantier
+
+Un test de la suite protège un comportement durable du projet. Un test qui ne sert qu’à valider le chantier qui l’écrit (migration, renommage, forme retirée, valeurs d’avant un `REF`) est un **test de chantier** : il se réécrit en invariant positif durable (« on ne lit que X »), qui reste ; à défaut, c’est une preuve ponctuelle.
+
+- **Forme retirée ou interdite.** Une forme retirée n’a aucun test durable ; une forme interdite par une règle durable (`CLAUDE.md`, ADR) garde le sien.
+- **Liste blanche.** Un nouveau garde-fou s’écrit en liste blanche chaque fois que la règle s’énonce ainsi.
+- **Test sur un texte.** Il ne vérifie qu’un contrat avec le code, ou l’absence d’une forme interdite par une règle durable ; jamais la présence d’une formulation.
+- **Nom du test.** Il dit le comportement vérifié, jamais l’histoire du chantier (l’étiquette de critère en suffixe, hors compagnon, n’est pas concernée).
+
+Un test qui vérifie un comportement qu’un `REF` doit garder est durable ; un test qui fige les valeurs exactes d’avant le `REF` est une preuve ponctuelle. Les `SPIKE` (dont le code et les tests sont retirés avant la clôture) et les `EPIC` (dont chaque enfant applique la règle) n’ont pas de preuve à nommer.
+
+### Preuve ponctuelle
+
+Une **preuve ponctuelle** est un test de chantier qu’aucun invariant ne remplace. Elle vit dans la suite le temps du chantier :
+
+1. **Nommer**, avant de l’écrire, dans le plan ([Conception](./conception#preuves-ponctuelles)), ou dans la spec sans plan.
+2. **Écrire** comme un test ordinaire : même emplacement, mêmes contrôles, gel compris en TDD.
+3. **Retirer** dans la dernière tranche qui livre du code, avant sa revue, après un dernier lancement tracé ; la rejouer si une correction ultérieure touche ce qu’elle vérifiait ([Implémentation](./implementation#retrait-d-une-preuve-ponctuelle)).
+4. **Citer** au bilan ([Clôture](./cloture#preuves-ponctuelles-au-bilan)).
+
+Un test de chantier que ni le plan ni la spec ne nomme n’est pas écrit : l’agent le rend comme une décision. Si l’utilisateur l’accepte, la preuve est d’abord inscrite au plan (ou à la spec, par [amendement](./amendement), sans plan). En compagnon, un `plan.md` créé pour les seules lignes du lien test ↔ critère vaut « sans plan ». La [revue](./revue#tests-de-chantier-et-preuves-ponctuelles) vérifie la règle.
 
 ## Rouvrir les tests
 
@@ -120,14 +142,14 @@ Ce qui est permis à la réouverture :
 
 - **ajouter** un test (cas oublié, remarque de revue) est normal ;
 - **modifier** un test existant, seulement s’il était faux ou si la spec a été [amendée](./amendement) ;
-- **supprimer** un test, seulement si un critère a disparu, donc après un amendement.
+- **supprimer** un test, seulement si un critère a disparu, donc après un amendement. Seule exception : le retrait d’une preuve ponctuelle nommée au plan (ou à la spec, sans plan), dans la tranche qui la retire ou sur un point `RB`.
 
 Qui décide de rouvrir dépend du [niveau de supervision](../fondations/supervision) :
 
 - **`full`** : rouvrir les tests est toujours la décision de l’utilisateur ;
-- **`light`** : pour ajouter un test, ou en reformuler un sans changer ses assertions, sur un point de revue ou de surapprentissage traité `test ajouté`, l’agent rouvre sans demander à l’utilisateur, et l’en informe. La raison tracée est l’identifiant du point et ce qu’il vise. Cette réouverture est marquée `(Claude)` dans les amendements de la spec (« tests rouverts (gel quitté : …) (Claude) : … », écrite par `atelier reopen-tests --ai`) : elle ne rend pas la tranche reprise, et le commit de la tranche peut encore se faire sans question (voir [Implémentation](./implementation#valider-puis-commiter)).
+- **`light`** : pour ajouter un test, ou en reformuler un sans changer ses assertions, sur un point de revue ou de surapprentissage traité `test ajouté`, l’agent rouvre sans demander à l’utilisateur, et l’en informe. La raison tracée est l’identifiant du point et ce qu’il vise. Cette réouverture est marquée `(Claude)` dans les amendements de la spec (« tests rouverts (gel quitté : …) (Claude) : … », écrite par `atelier reopen-tests --ai`) : elle ne rend pas la tranche reprise, et le commit de la tranche peut encore se faire sans question (voir [Implémentation](./implementation#valider-puis-commiter)). Pour le retrait d’une preuve ponctuelle nommée au plan (ou à la spec, sans plan), dans la tranche qui la retire ou sur un point `RB`, l’agent rouvre de la même façon, sans question, et l’annonce ; `minimal` fait de même.
 
-À tous les niveaux, modifier ou retirer une assertion figée arrête l’agent et revient à l’utilisateur, avec les options (modifier le test parce qu’il est faux, amender d’abord la spec, ou laisser le test tel quel), la recommandation de l’agent et leur conséquence, sauf si l’utilisateur l’a déjà décidé pour cette assertion. Une correction qui demande d’amender la spec l’arrête aussi.
+À tous les niveaux, modifier ou retirer une assertion figée arrête l’agent et revient à l’utilisateur, avec les options (modifier le test parce qu’il est faux, amender d’abord la spec, ou laisser le test tel quel), la recommandation de l’agent et leur conséquence, sauf si l’utilisateur l’a déjà décidé pour cette assertion. Seule exception : le retrait d’une preuve ponctuelle nommée au plan (ou à la spec, sans plan), dans la tranche qui la retire ou sur un point `RB`. Nommer la preuve dans un plan ou une spec validés vaut décision de la retirer ; en `full`, l’utilisateur donne en plus son accord à la réouverture. Une correction qui demande d’amender la spec l’arrête aussi.
 
 Un test d’une tranche précédente se rouvre de la même façon, pendant la phase « tests d’abord » de la tranche en cours (à partir de la tranche 2) : le gel quitté est alors le début de la tranche. Si c’est la spec qui change, on l’[amende](./amendement) d’abord. Il n’y a pas d’option pour passer outre au moment du gel.
 

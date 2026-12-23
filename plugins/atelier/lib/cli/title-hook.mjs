@@ -3,10 +3,10 @@
 // In a cloud session it also asks the agent, through the context, to carry the title over to the server side.
 // It never blocks a prompt: any failure ends silently with code 0.
 
-import { existsSync, readFileSync, renameSync, rmSync, writeFileSync } from 'node:fs'
+import { existsSync, readFileSync } from 'node:fs'
 import { join } from 'node:path'
 import { formatError, isOff, renderTitle, rememberTitle, titleHookAnswer, titleSummary } from '../title.mjs'
-import { findProjectRoot, readStandardInput, resolveConfig } from './common.mjs'
+import { findProjectRoot, readStandardInput, resolveConfig, writeJsonAtomically } from './common.mjs'
 import { ensureAtelierDirectory } from './companion.mjs'
 import { readPointer } from './pointer.mjs'
 import { activeTitleFacts, resolveFormat } from './title.mjs'
@@ -30,18 +30,9 @@ function readSessions(projectRoot) {
   }
 }
 
-// Atomic write: a temporary file, then a rename over the state.
 function writeSessions(projectRoot, config, sessions) {
   ensureAtelierDirectory(projectRoot, config)
-  const path = statePath(projectRoot)
-  const temporary = `${path}.${process.pid}.tmp`
-  writeFileSync(temporary, JSON.stringify(sessions, null, 2))
-  try {
-    renameSync(temporary, path)
-  } catch (error) {
-    rmSync(temporary, { force: true })
-    throw error
-  }
+  writeJsonAtomically(statePath(projectRoot), sessions)
 }
 
 // The JSON to print for this input, or null when the hook stays silent. Writes the state when it answers.

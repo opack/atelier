@@ -90,6 +90,24 @@ function specCriteria(body) {
   return [...new Set(listedCriteria(text))]
 }
 
+// Acceptance criteria of the slice in progress: those plan.md gives to the current slice (none when
+// the plan no longer has it), all those of the spec for a work item with a single slice and for the
+// review of the whole work item. Null without a spec, for an EPIC and for a SPIKE without TDD.
+export function sliceCriteria(workItem) {
+  const data = workItem?.spec?.data
+  if (!data || (data.type ?? '').toUpperCase() === 'EPIC') {
+    return null
+  }
+  const { model, slice } = sliceState(workItem)
+  if (model === 'none') {
+    return null
+  }
+  if (model === 'sliced' && slice !== WORK_ITEM_REVIEW) {
+    return planSlices(workItem.plan).find((entry) => entry.number === slice)?.criteria ?? []
+  }
+  return specCriteria(workItem.spec.body)
+}
+
 // Problems of the plan of a work item, checked by `atelier check-plan` before the plan is
 // committed: no slice, a gap in the numbering, a slice number used twice, a slice without
 // « TDD : oui|non », a TDD slice without
@@ -265,18 +283,20 @@ export function sliceIsDeclaredNoCode(config, workItem) {
   return config.mode !== 'companion' && model === 'sliced' && slice !== WORK_ITEM_REVIEW && sliceDeclaredNoCode(workItem.plan, slice)
 }
 
-// Byte 0x01 (`%x01`) starting each commit in the log of codeCommitsSince, never part of a path.
+// Byte 0x01 (`%x01`) starting each commit in the log of codeCommitsWithFilesSince, never part of a path.
 const COMMIT_MARK = '\x01'
 
-// Commits from the output of a `git log -z --name-only --format=%x01%s`: { subject, files } each.
-export function commitsOfLog(output) {
+// Commits from the output of a `git log -z --name-only --format=%x01%H%x09%P%x09%s`: { hash, parents,
+// subject, files } each.
+export function commitsWithFilesOfLog(output) {
   const commits = []
   for (const token of output.split('\0')) {
-    const path = token.replace(/^\n+/, '')
-    if (path.startsWith(COMMIT_MARK)) {
-      commits.push({ subject: path.slice(COMMIT_MARK.length), files: [] })
-    } else if (path && commits.length) {
-      commits.at(-1).files.push(path)
+    const value = token.replace(/^\n+/, '')
+    if (value.startsWith(COMMIT_MARK)) {
+      const [hash, parents, ...subject] = value.slice(COMMIT_MARK.length).split('\t')
+      commits.push({ hash, parents: parents.split(' ').filter(Boolean), subject: subject.join('\t'), files: [] })
+    } else if (value && commits.length) {
+      commits.at(-1).files.push(value)
     }
   }
   return commits

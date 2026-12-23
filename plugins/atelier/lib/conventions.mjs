@@ -1,11 +1,10 @@
 // Conventions of branch name and commit subject declared in .claude/atelier.json (FEAT-47):
 // templates with variables and their validation, resolution from the configuration, construction of a
-// branch name or a commit subject, test of a subject against a template, extraction of the identifier
-// a subject carries, and whether an identifier is read by next-id (reserves-id).
+// branch name or a commit subject, test of a subject against a template, and extraction of the identifier
+// a subject carries.
 // Pure functions: no access to the disk or git.
 
 import { escapeRegExp, FIXED_NAMES, WORK_ITEM_TYPES } from './common.mjs'
-import { branchNameIdentifiers, commitSubjectIdentifiers } from './identifiers.mjs'
 
 const BRANCH_VARIABLES = ['type', 'ID', 'slug']
 const COMMIT_VARIABLES = ['prefix', 'scope', 'ID', 'description']
@@ -178,19 +177,4 @@ export function followUpClosingId(template, subject) {
   const built = buildCommitSubject(template, { prefix: FIXED_NAMES.commitPrefix, scope: FIXED_NAMES.commitScope, id, description })
   // Git drops the trailing spaces of a subject.
   return built.value?.trimEnd() === closing ? id : null
-}
-
-// Whether a work item identifier is read by `atelier next-id` for a branch and a commit template
-// (`template` is valid, or null): the branch carries it, or the subject built from the template does.
-// The same functions as next-id decide.
-// In a companion, next-id reads the companion only: its folders are the source, whatever the
-// conventions, so every identifier is reserved (`companion`).
-export function reservesIdentifier(id, branch, template, companion = false) {
-  if (companion) return true
-  const wanted = id.toUpperCase()
-  if (branchNameIdentifiers(branch ?? '').includes(wanted)) return true
-  if (template === null) return false
-  const built = buildCommitSubject(template, { prefix: FIXED_NAMES.commitPrefix, scope: FIXED_NAMES.commitScope, id: wanted, description: 'description' })
-  if (built.error) return false
-  return commitSubjectIdentifiers(built.value).includes(wanted) || subjectIdentifier(template, built.value) === wanted
 }
