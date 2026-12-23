@@ -11,6 +11,7 @@ signed_by:
 signed_at:
 rel_parent: EPIC-55
 rel_depends_on: TEC-76, FEAT-79
+spec_reviewed_at: 2026-12-23
 ---
 
 # FEAT-81 Règle des tests de chantier
