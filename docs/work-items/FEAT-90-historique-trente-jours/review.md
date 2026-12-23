@@ -169,3 +169,26 @@ Informations : remarques du relecteur sans rien à trancher, sans identifiant ; 
 
 - Informations : Aucune
 - Bilan de la revue : RD7 vérifié, aucun point nouveau.
+
+## Revue 1 : tranche 6 : 2026-12-23
+- Commit revu : d69b277
+- Base : 03da333 (slice_base)
+
+### Bloquant
+| Point | Fichier | Traitement |
+|---|---|---|
+| Aucun | | |
+
+### À discuter
+| Point | Fichier | Traitement |
+|---|---|---|
+| RD8. Historique incomplet : des manques affirmés alors que rien ne manque peut-être | `lib/overview-page-history.mjs:8` | corrigé (8d4f234) |
+| RD9. « Aucune action » contredit par le nombre de commits non rattachés | `lib/overview-page-history.mjs:14` | corrigé (8d4f234) |
+
+- Informations :
+  - Des décisions et des débrayages de commits différents, datés de la même seconde, s'affichent décisions d'abord ; la spec n'ordonne que par date de commit.
+  - `overview-page-history.mjs:16` : aucun modèle produit par la CLI n'atteint le repli d'un chantier sans titre.
+  - `test/helpers-history.mjs` : `node:fs` importé sur trois lignes, pour ne pas toucher aux lignes figées ; à réunir seulement si le fichier est rouvert.
+  - À 320 px, la page déborde en largeur à cause d'autres sections ; rien ne dépasse dans « Historique ».
+  - Tranche 7 : Limites peut citer `git fetch --unshallow` pour un historique incomplet.
+- Bilan de la revue : deux textes corrigés. Page réelle comparée au modèle (84 blocs, 148 décisions, 677 éléments de liste), aucun écart.
