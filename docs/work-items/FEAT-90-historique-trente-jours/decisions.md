@@ -103,3 +103,8 @@ Une entrée écrite par l'IA sans accord de l'utilisateur, à tout niveau de sup
 - Contexte : une date de commit que `Date` ne représente pas ne vient que d'un commit forgé ou d'un outil bogué ; la section « Incohérences » (`staleProblems`) a le même défaut. L'utilisateur refuse d'alourdir le code pour ce genre de cas, et revient sur son accord pour OD1.
 - Écarté : corriger l'historique, corriger `lib/problems.mjs`, ouvrir un FIX.
 - Conséquence : ni code ni test pour OD1, ni suite au bilan ; `atelier overview` échoue avec « Invalid time value » sur un tel commit. Pour OD2, pas de test de durée sur un nom d'auteur très long : seules les formes d'adresses sont traitées. OD3 et OD4 inchangés.
+
+## 2026-12-23 : noms d'auteur, seules les formes courantes sont traitées (OD2 réduit, OD4 gardé)
+- Contexte : l'utilisateur a précisé la limite entre rare et courant, après avoir refusé le code pour des cas improbables.
+- Écarté : traiter `x[bot]@…`, `jean(dev)@…` et `"Jean Dupont"@…`, parce que ces formes sont rares ; elles s'affichent entières.
+- Conséquence : un test couvre les formes courantes, `@jeandupont` laissé tel quel et `Jean Dupont (jean@x.fr)` réduit à `Jean Dupont (jean)` ; `withoutAddresses` ne change pas. OD4 (premier identifiant d'un sujet) est gardé.
