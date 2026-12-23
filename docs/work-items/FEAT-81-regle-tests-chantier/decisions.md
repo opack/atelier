@@ -35,3 +35,24 @@ Une entrée écrite par l'IA sans accord de l'utilisateur, à tout niveau de sup
 - Contexte : l'AC-6 d'EPIC-55 demande que `write-tests` et `build` énoncent la règle.
 - Écarté : la recopier dans les skills, parce que les copies dériveraient.
 - Conséquence : `write-tests` et `build` renvoient à `test-writer` et à `implementer` ; lecture de l'AC-6 à reprendre dans le bilan de l'EPIC.
+
+## 2026-12-23 : un test de chantier devient un invariant durable, ou une preuve ponctuelle nommée puis retirée
+- Contexte : la règle d'EPIC-55 (§4) s'impose à tous les chantiers suivants ; l'AC-10 demande un ADR.
+- Écarté : garder les preuves dans la suite ; un dossier de tests du chantier ; déplacer la preuve au lieu de la supprimer (raisons dans l'ADR).
+- Conséquence : l'ADR ne remplace pas l'ADR 0036, il dit comment les deux s'accordent.
+- Portée : projet, ADR 0058
+
+## 2026-12-23 : une section « Preuves ponctuelles » au plan
+- Contexte : question ouverte du §4 de la spec.
+- Écarté : une ligne sous la tranche, parce qu'elle se confond avec les lignes `- AC-x : fichier › nom du test` du compagnon et qu'il faudrait lire toutes les tranches.
+- Conséquence : `build`, `reviewer` et `close` lisent un seul endroit ; atelier ne lit pas cette section.
+
+## 2026-12-23 : conduite du retrait
+- Contexte : trois choix laissés ouverts par la spec.
+- Écarté : une question par commit sans TDD en `full`, parce que le retrait est déjà décidé au plan ; un worktree pour rejouer une preuve, parce qu'il ne voit pas le code non commité ; le marqueur `(Claude)` sur la trace, parce que l'accord est celui du plan validé.
+- Conséquence : une seule question pour les deux commits ; la preuve se rejoue en restaurant son fichier depuis le commit cité.
+
+## 2026-12-23 : précisions sur la spec, sans amendement
+- Contexte : le planner relève deux imprécisions au §3 et au §6. La mauvaise étape affichée après un regel ne touche pas la revue d'un chantier en plusieurs tranches, mais celle de la dernière tranche en TDD ou d'un chantier à tranche unique, et seulement si la session s'interrompt. `overfit-checker` ne passe une seule fois que dans le parcours normal : un `RB` à cette revue le fait repasser.
+- Écarté : un amendement, parce qu'aucun critère n'en dépend.
+- Conséquence : l'ADR 0058 et les textes livrés portent la version exacte ; elle corrige aussi la conséquence de l'entrée SB1 ci-dessus.
