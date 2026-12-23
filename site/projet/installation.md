@@ -41,7 +41,7 @@ En cloud, l’imbrication des sous-agents est souvent coupée : l’autopilot m�
 
 ## Régler son nom
 
-atelier inscrit le [nom de la personne qui décide](../reference/configuration#nom-de-la-personne-qui-decide) dans ce qu’elle signe, accepte ou valide, et refuse de le faire sans nom. Sur un poste, le nom se règle une fois, dans une session Claude Code :
+atelier inscrit le [nom de l’utilisateur](../reference/configuration#nom-de-l-utilisateur) dans ce qu’il signe, accepte ou valide, et refuse de le faire sans nom. Sur un poste, le nom se règle une fois, dans une session Claude Code :
 
 ```text
 /atelier:set-user Prénom Nom

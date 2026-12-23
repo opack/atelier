@@ -4,7 +4,7 @@ Cette page réunit les versions qui demandent une action à la mise à jour, la 
 
 ## Mise à jour vers 0.44
 
-Le [nom de la personne qui décide](./configuration#nom-de-la-personne-qui-decide) vient désormais d’`ATELIER_USER`, et non plus de `git config user.name`. Rupture :
+Le [nom de l’utilisateur](./configuration#nom-de-l-utilisateur) vient désormais d’`ATELIER_USER`, et non plus de `git config user.name`. Rupture :
 
 - sans nom réglé, la signature d’une spec, l’acceptation ou le rejet d’un ADR et la clôture sont refusés ;
 - [régler son nom](../projet/installation#regler-son-nom) sur chaque poste (`/atelier:set-user`) et dans chaque environnement cloud (variable `ATELIER_USER`) ;

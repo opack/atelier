@@ -12,7 +12,7 @@ La clôture ne relit pas et ne corrige pas le code : c’est le rôle de la [rev
 
 ## 1. Préalable : une revue à jour
 
-Sans [nom réglé](../reference/configuration#nom-de-la-personne-qui-decide), `/atelier:close` renvoie à `/atelier:set-user` et s’arrête, avant de rien faire.
+Sans [nom réglé](../reference/configuration#nom-de-l-utilisateur), `/atelier:close` renvoie à `/atelier:set-user` et s’arrête, avant de rien faire.
 
 `/atelier:close` commence par `atelier use <ID>` pour rattacher le chantier à la branche courante (pour un EPIC, après être passé sur sa branche `epic/<ID>-<slug>`), et commite et pousse la spec si `branch:` a changé. Depuis un fork (`use --here`), la clôture s’arrête sans rien changer : elle se fait sur la branche officielle du chantier, après fusion du fork ou par `/atelier:move`.
 
@@ -57,13 +57,13 @@ Ces arrêts sont ceux de la commande `/atelier:close`. `atelier close-check` ne 
 
 ## 3. Verdict
 
-L’utilisateur rend le verdict : accepté, accepté avec exceptions (à préciser), ou refusé (avec ce qui est à reprendre). Le verdict est inscrit dans le bilan avec la date ; « Validé par » reçoit le [nom réglé](../reference/configuration#nom-de-la-personne-qui-decide), tel quel.
+L’utilisateur rend le verdict : accepté, accepté avec exceptions (à préciser), ou refusé (avec ce qui est à reprendre). Le verdict est inscrit dans le bilan avec la date ; « Validé par » reçoit le [nom réglé](../reference/configuration#nom-de-l-utilisateur), tel quel.
 
 ## 4. Vérifications déterministes
 
 Après le verdict de l’utilisateur, juste avant de passer le chantier en `done`, `atelier close-check` vérifie :
 
-- un [nom est réglé](../reference/configuration#nom-de-la-personne-qui-decide) ;
+- un [nom est réglé](../reference/configuration#nom-de-l-utilisateur) ;
 - la spec est signée ;
 - `reviewed_commit` est renseigné et est un ancêtre de `HEAD` (sinon, après un rebase par exemple, une nouvelle revue est nécessaire) ;
 - **aucun commit de code** depuis le commit revu : tests, `.claude/` et fusions compris ; seuls les autres chemins libres, le dossier du chantier et `.atelier/` ne comptent pas, ni, pour un `SPIKE` en TDD dont la revue du chantier est enregistrée, les fichiers ramenés à leur état de la base ([retrait du code](#cloture-d-un-spike)) ;

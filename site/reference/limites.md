@@ -142,7 +142,7 @@ L’option `session_title_format` (voir [Titre de session](./configuration#titre
 
 ### L’identité du signataire
 
-Le [nom de la personne qui décide](./configuration#nom-de-la-personne-qui-decide) est déclaré, il ne prouve pas une identité : l’agent a la possibilité technique de lancer `atelier set-user` ou de poser la variable `ATELIER_USER` lui-même, et les commandes ne distinguent pas l’humain de l’agent qui les lance. Dans un environnement cloud partagé par plusieurs personnes, la variable donne le même nom à toutes. La signature atteste un engagement, pas une identité. Ce qui la garantit :
+Le [nom de l’utilisateur](./configuration#nom-de-l-utilisateur) est déclaré, il ne prouve pas une identité : l’agent a la possibilité technique de lancer `atelier set-user` ou de poser la variable `ATELIER_USER` lui-même, et les commandes ne distinguent pas l’humain de l’agent qui les lance. Dans un environnement cloud partagé par plusieurs personnes, la variable donne le même nom à toutes. La signature atteste un engagement, pas une identité. Ce qui la garantit :
 
 - la consigne de `/atelier:sign`, qui exige le « oui » explicite de l’utilisateur ;
 - le commit dédié `sign spec`, visible dans l’historique et dans la PR.

@@ -136,7 +136,7 @@ Si `pluginConfigs` existe déjà, y ajouter l’entrée du plugin ; si l’entr�
 
 Le contenu vient de `atelier status --band` (champ `footer`), comme celui du bandeau. Voir [Garanties et limites](./limites#le-pied-de-reponse) pour la version de Claude Code et le rendu.
 
-## Nom de la personne qui décide
+## Nom de l’utilisateur
 
 Le nom inscrit dans `signed_by`, dans la trace d’un ADR accepté ou rejeté (`decisions.md`) et dans « Validé par » du bilan est la valeur d’`ATELIER_USER`. Il n’est jamais déduit de git. La CLI le lit à chaque appel, dans cet ordre :
 
@@ -372,7 +372,7 @@ Local, non versionné (ajouté au `.gitignore` par `/atelier:init` ; avec un com
 | `status` | `draft`, `signed`, `done`, `abandoned` | `atelier sign`, `atelier set-status` |
 | `tdd` | `yes`, `no` | L’utilisateur, en brouillon ; ensuite `atelier set-tdd` |
 | `supervision` | `full`, `light`, `minimal` (absent pour un EPIC) | `/atelier:new` l’écrit (valeur par défaut du projet) ; l’utilisateur, en brouillon ; `atelier sign` l’écrit s’il est vide ; ensuite, amendement seulement |
-| `signed_by`, `signed_at` | [nom de la personne qui décide](#nom-de-la-personne-qui-decide), date | `atelier sign` |
+| `signed_by`, `signed_at` | [nom de l’utilisateur](#nom-de-l-utilisateur), date | `atelier sign` |
 | `done_at` | date | `atelier set-status done` |
 | `tests_commit` | hash git : gel des tests de la tranche en cours | `atelier freeze-tests`, `atelier reopen-tests`, `atelier set-reviewed` (vidé au passage de tranche) |
 | `slice` | numéro de la tranche en cours, ou `chantier` (revue du chantier) | `atelier freeze-tests`, `atelier set-reviewed` |
