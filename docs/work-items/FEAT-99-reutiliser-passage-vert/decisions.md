@@ -46,3 +46,8 @@
 - Contexte : découpage en trois tranches.
 - Écarté : une première tranche purement logique, parce que modifier ensuite `stdinCommands` ou le bloc de `band-mod.test.mjs` obligerait à rouvrir des tests figés.
 - Conséquence : après la tranche 1, le hook agit déjà pour un projet à contrôle unique.
+
+## 2026-12-23 : les tests lancent le hook depuis le dossier annoncé, et l'AC-2 a un premier test en tranche 1
+- Contexte : relecture des tests de la tranche 1. Le hook simulé partait toujours de la racine, donc un code qui comparerait `cwd` au dossier du processus, et non à la racine du projet, serait passé. Le test « un contrôle lancé sur deux » vérifie l'AC-2, couvert en tranche 2.
+- Écarté : un test séparé pour le seul sous-dossier, parce qu'il ne couvre pas le worktree ; l'étiquette `AC-1`, parce qu'elle serait inexacte.
+- Conséquence : la tranche 2 complète l'AC-2 sans toucher à ce test.
