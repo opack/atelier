@@ -15,7 +15,7 @@ rel_origin: FEAT-79/F2, FEAT-79/F4, FEAT-77/F4
 spec_reviewed_at: 2026-12-23
 slice_tdd: yes
 tests_reviewed_at: 2026-12-23
-tests_commit: 
+tests_commit: f68033b
 slice: 5
 overfit_checked_at: 
 slice_base: 25a99b45ad6ae7ef31cda2af9810cd57ecedccda
@@ -150,3 +150,4 @@ Dépôts git de fixture : chantier à plusieurs tranches avec réouverture par l
 - 2026-12-23 : tests rouverts (gel quitté : 844167b) : OB10 : ajouter le cas d’un clone superficiel dont une fusion de la branche par défaut n’a plus de base commune, le dossier avertit en tête (AC-5), sans modifier d’assertion
 - 2026-12-23 : tests regelés : 282b3f0
 - 2026-12-23 : tests rouverts (gel quitté : 282b3f0) (Claude) : RD4 : ajouter le cas d’une référence qui en préfixe une autre (RB1 et RB10, seul RB10 contesté ; AC-13), sans modifier d’assertion
+- 2026-12-23 : tests regelés : f68033b

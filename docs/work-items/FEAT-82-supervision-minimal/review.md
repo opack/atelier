@@ -143,3 +143,25 @@ Informations : remarques du relecteur sans rien à trancher, sans identifiant ; 
   - `origin/main` contient FEAT-81, `done` : rien n'attend plus avant la tranche 6 que la fusion de `main` et l'amendement de l'AC-5.
 - Bilan de la revue : aucun point. Autopilot mené en mode `direct` (AC-17).
 - Validée par : IA (supervision light et aucun point n’attend l’utilisateur)
+
+## Revue 1 : tranche 5 : 2026-12-23
+- Commit revu : bad4c84d389353f0208a6fbf61337283277b01a9
+- Base : 25a99b45ad6ae7ef31cda2af9810cd57ecedccda (slice_base)
+
+### Bloquant
+| Point | Fichier | Traitement |
+|---|---|---|
+| Aucun | | |
+
+### À discuter
+| Point | Fichier | Traitement |
+|---|---|---|
+| RD4. Aucun test ne distingue une référence qui en préfixe une autre (`RB1` et `RB10`) | `plugins/atelier/test/decisions-contested.test.mjs` | test ajouté (f68033b) |
+
+- Informations :
+  - La limite « rien ne le signale » du journal (clone arrêté pendant la revue du chantier) date d'avant OB10 : l'avertissement en tête dit que des pertes peuvent manquer. À formuler ainsi en tranche 10.
+  - Une décision écrite dans le commit limite lui-même est dite « écrit avant la limite » : git ne permet pas de faire la différence.
+  - L'avertissement sort dans tout clone superficiel, même quand l'historique du chantier est complet : choix retenu avec OB10.
+  - `decisions-companion.test.mjs` importe `./helpers.mjs` sur deux lignes : sans effet, à fusionner si le fichier est rouvert.
+  - Une tranche ancienne sans segment « TDD : » au plan n'est pas ajoutée au dossier : seuls d'anciens plans sont concernés.
+- Bilan de la revue : un point, correction directe. Autopilot mené en mode `direct` (AC-17).
