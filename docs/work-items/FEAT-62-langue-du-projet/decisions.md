@@ -54,8 +54,29 @@ Une entrée écrite par l'IA sans accord de l'utilisateur, à tout niveau de sup
 - Contexte : SD6 ; la première version de la spec demandait une ponctuation anglaise, contre la décision de REF-34 du 2026-11-25.
 - Écarté : écrire `:` sans espace en anglais, parce que cela rouvre cette décision pour un gain faible.
 - Conséquence : la CLI écrit « Libellé : » dans toutes les langues ; un document écrit sans l'espace est lu aussi.
+- Portée : projet, ADR 0059
 
 ## 2026-12-23 : un chantier illisible prend l'étape `unreadable`
 - Contexte : SD4 ; la spec disait « signalé illisible » sans forme définie.
 - Écarté : un avertissement et le chantier omis du JSON, parce qu'un lecteur du JSON ne saurait pas qu'il manque.
 - Conséquence : un code de plus dans le contrat d'`overview` (ADR 0024).
+
+## 2026-12-23 : le vocabulaire est passé en paramètre aux fonctions de lecture
+- Contexte : question ouverte de la spec ; une constante lue à l'import n'admet qu'une langue par processus.
+- Écarté : des lecteurs fabriqués par langue, parce que les modules s'appellent entre eux et que les tests existants seraient à rouvrir.
+- Conséquence : défaut français, avec une règle d'architecture qui impose de passer le paramètre dans `lib/`.
+
+## 2026-12-23 : FEAT-62 reste un seul chantier, en 14 tranches
+- Contexte : 19 critères, plus qu'un FEAT courant.
+- Écarté : couper après la tranche 9, parce que la lecture par langue seule n'est pas utilisable sans les réglages et la consigne.
+- Conséquence : la tranche 13 (site) est la seule sans TDD ; la 14 (renommage) reste la dernière, en TDD.
+
+## 2026-12-23 : `schemaVersion` augmente avec le renommage, pas avec l'ajout d'`unreadable`
+- Contexte : le planner le plaçait en tranche 9 ; l'ADR 0024 n'incrémente que pour un changement incompatible.
+- Écarté : l'incrémenter en tranche 9, parce qu'ajouter un code est compatible.
+- Conséquence : AC-14 entier en tranche 14.
+
+## 2026-12-23 : les commits de correction des specs reçoivent une exception unique à la revue
+- Contexte : `atelier commit-docs` impose un commit par chantier, et `atelier check-commits` signale ceux d'un autre identifiant.
+- Écarté : une dispense dans la commande, parce que ce serait du code pour un cas unique.
+- Conséquence : un seul point `exception acceptée` dans `review.md`.
