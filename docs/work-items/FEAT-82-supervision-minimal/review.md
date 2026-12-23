@@ -156,7 +156,7 @@ Informations : remarques du relecteur sans rien à trancher, sans identifiant ; 
 ### À discuter
 | Point | Fichier | Traitement |
 |---|---|---|
-| RD4. Aucun test ne distingue une référence qui en préfixe une autre (`RB1` et `RB10`) | `plugins/atelier/test/decisions-contested.test.mjs` | test ajouté (f68033b) |
+| RD4. Aucun test ne distingue une référence qui en préfixe une autre | `plugins/atelier/test/decisions-contested.test.mjs` | test ajouté (f68033b) |
 
 - Informations :
   - La limite « rien ne le signale » du journal (clone arrêté pendant la revue du chantier) date d'avant OB10 : l'avertissement en tête dit que des pertes peuvent manquer. À formuler ainsi en tranche 10.
