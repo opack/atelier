@@ -177,3 +177,8 @@ Une entrée écrite par l'IA sans accord de l'utilisateur, à tout niveau de sup
 - Contexte : toutes les commandes qui peuvent tracer un amendement écrivent l'en-tête par `updateSpec` ; seul le champ `branch` s'écrit ailleurs (`writeBranchAndPointer`), sans amendement.
 - Écarté : répéter le contrôle dans `reopen-tests`, `set-tdd` et `freeze-tests`, parce qu'une prochaine commande pourrait l'oublier.
 - Conséquence : toute commande qui passe par `updateSpec` refuse une langue inconnue, `set-status abandoned` et `set-reviewed` compris ; il faut d'abord corriger `language`.
+
+## 2026-12-23 : tranche 3, ce que le test de parité des templates contrôle
+- Contexte : AC-7 ne cite que les titres et les colonnes ; les templates portent aussi des libellés, des mots-clés d'exemple, des variables `{{…}}` et des valeurs d'en-tête que la CLI lit ou remplace, et des textes qu'elle ne lit pas.
+- U2, termes lus hors titres et colonnes : un test ajouté à la tranche 3, sous AC-7. Écarté : attendre les tranches 4 à 7, parce qu'un libellé mal écrit ne serait vu que si leurs tests partent des templates.
+- Textes que la CLI ne lit pas (ordre des sections sans numéro des plans, colonnes des tableaux du bilan) : laissés à la revue. Écarté : une table de traduction dans le test ou des termes de plus dans le vocabulaire, qui figeraient des mots que le code ne lit pas.
