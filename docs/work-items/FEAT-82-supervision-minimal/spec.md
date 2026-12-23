@@ -12,6 +12,7 @@ signed_at:
 rel_parent: EPIC-68
 rel_depends_on: FEAT-77, FEAT-79
 rel_origin: FEAT-79/F2, FEAT-79/F4, FEAT-77/F4
+spec_reviewed_at: 2026-12-23
 ---
 
 # FEAT-82 Supervision minimal
