@@ -20,6 +20,7 @@ import { readSpecHeaders } from './pointer.mjs'
 import { workItemIndex, isEpic, needsIndex } from './relations.mjs'
 import { reviewFacts } from './review.mjs'
 import { shownSpecPath, updateSpec } from './spec.mjs'
+import { requireUserName } from './user.mjs'
 
 // ---------- Close commands ----------
 
@@ -113,6 +114,7 @@ export function commandCloseCheck() {
   const projectRoot = findProjectRoot()
   const config = requireConfig(projectRoot)
   const workItem = requireActiveWorkItem(projectRoot, config)
+  requireUserName()
   const result = closeCheckProblems(projectRoot, config, workItem)
   if (result.problems.length) {
     console.error(formatCloseProblems(workItem, result))
@@ -138,6 +140,8 @@ export function commandSetStatus([status]) {
     process.exit(2)
   }
   if (status === 'done') {
+    // Before the checks, which write their green: a refusal leaves nothing behind.
+    requireUserName()
     const result = closeCheckProblems(projectRoot, config, workItem)
     if (result.problems.length) {
       console.error(formatCloseProblems(workItem, result))

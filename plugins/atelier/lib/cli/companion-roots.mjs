@@ -9,10 +9,14 @@ import { gitText, ignoresCase, placementOf, registerProposal, repositoryLayout }
 
 export { ignoresCase }
 
-// $CLAUDE_CONFIG_DIR, else ~/.claude, then atelier/companions.json.
+// The user's Claude folder: $CLAUDE_CONFIG_DIR, else ~/.claude.
+export function claudeDirectory() {
+  return process.env.CLAUDE_CONFIG_DIR || join(homedir(), '.claude')
+}
+
+// In the Claude folder, atelier/companions.json.
 export function registryPath() {
-  const configDirectory = process.env.CLAUDE_CONFIG_DIR || join(homedir(), '.claude')
-  return join(configDirectory, 'atelier', 'companions.json')
+  return join(claudeDirectory(), 'atelier', 'companions.json')
 }
 
 // The registry read from disk; absent means empty, a broken one throws.
