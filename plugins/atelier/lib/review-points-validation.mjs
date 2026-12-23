@@ -1,10 +1,11 @@
-// Who validates the review under way: the user or the AI. Closed by default: only a review whose
-// points are all released by a fix (or an added test) is validated by the AI, and only under a
-// light or minimal supervision. Pure functions: no access to the disk, git or the environment.
+// Who validates the review under way: the user or the AI. Closed by default: only a slice review
+// with no waiting point is validated by the AI, and only under a light supervision (every point
+// released by a fix or an added test, no blocking point) or a minimal one (every point treated).
+// Pure functions: no access to the disk, git or the environment.
 
 import { escapeRegExp, FIXED_NAMES } from './common.mjs'
 import { hasIntegrationBranch, isEpicHeader } from './integration.mjs'
-import { isPostponedToSlice, parseReviewPoints } from './review-points.mjs'
+import { isPostponedToSlice, isTreatment, parseReviewPoints } from './review-points.mjs'
 import { currentReviewScope, reviewTitleScope } from './review-sections.mjs'
 import { sliceState } from './slices.mjs'
 import { VOCABULARY } from './vocabulary.mjs'
@@ -82,11 +83,32 @@ function isImpossibleSection(sectionOf, scope, sliceNumber, afterCurrent) {
   return sectionOf.number > sliceNumber
 }
 
+// Why a point of the scope under review waits under a light supervision (and a full one), or null.
+function strictReason(id, treatment) {
+  if (id.startsWith('RB')) return 'bloquant de la portée : toujours validé par l’utilisateur'
+  if (isReleasing(treatment)) return null
+  return treatment ? `traitement « ${treatment} » : seuls « ${REVIEW.treatments.fixed} » et « ${REVIEW.treatments.testAdded} » libèrent un point` : 'sans traitement'
+}
+
+// Under a minimal supervision the AI settles every point, blocking ones included: only a point of
+// the scope without a recognised treatment waits.
+function minimalReason(treatment) {
+  if (isTreatment(treatment)) return null
+  return treatment ? `traitement « ${treatment} » non reconnu` : 'sans traitement'
+}
+
+// Why a postponement to a slice already reached, never taken up, waits; null otherwise.
+function overdueReason(treatment, sliceNumber) {
+  if (!isPostponedToSlice(treatment)) return null
+  const target = Number(POSTPONED_NUMBER.exec(treatment)?.[1])
+  return target <= sliceNumber ? `reporté vers ${SLICE_WORD} ${target}, non repris` : null
+}
+
 // Points that wait for the user, in file order: { id, section, reason }. `id` is null for what is not
 // a point read in a table of the scope: a `## ` title that is not a review title, a section of an
 // impossible scope or placed after the review under way, and, in the scope, a near-miss table title,
 // a point row outside a table or a row that is not a point.
-function waitingPoints(parsed, scope, sliceNumber) {
+function waitingPoints(parsed, scope, sliceNumber, supervision) {
   const entries = []
   const lastOccurrence = new Map()
   const firstCurrent = parsed.sections.findIndex((section) => {
@@ -122,18 +144,13 @@ function waitingPoints(parsed, scope, sliceNumber) {
   })
   for (const [id, { row, section, sectionIndex, inScope }] of lastOccurrence) {
     const treatment = row.treatment.trim()
-    let reason = null
-    if (inScope) {
-      if (id.startsWith('RB')) {
-        reason = 'bloquant de la portée : toujours validé par l’utilisateur'
-      } else if (!isReleasing(treatment)) {
-        reason = treatment ? `traitement « ${treatment} » : seuls « ${REVIEW.treatments.fixed} » et « ${REVIEW.treatments.testAdded} » libèrent un point` : 'sans traitement'
-      }
-    } else if (isPostponedToSlice(treatment)) {
-      const target = Number(POSTPONED_NUMBER.exec(treatment)?.[1])
-      if (target <= sliceNumber) {
-        reason = `reporté vers ${SLICE_WORD} ${target}, non repris`
-      }
+    let reason
+    if (!inScope) {
+      reason = overdueReason(treatment, sliceNumber)
+    } else if (supervision === 'minimal') {
+      reason = minimalReason(treatment) ?? overdueReason(treatment, sliceNumber)
+    } else {
+      reason = strictReason(id, treatment)
     }
     if (reason) {
       entries.push({ key: [sectionIndex, row.line], id, section, reason })
@@ -180,7 +197,7 @@ export function reviewValidation({ workItem, supervision, supervisionProblem, re
     return sectionOf && sameScope(sectionOf, scope)
   }).length
   const base = { scope: scopeLabel(scope), reviewCount }
-  const waiting = waitingPoints(parsed, scope, currentSliceNumber(scope, data))
+  const waiting = waitingPoints(parsed, scope, currentSliceNumber(scope, data), supervision)
   if (reviewCount === 0) {
     // No review of the scope: a section that cannot be read as any review still sends to the user.
     const unreadable = waiting.filter((entry) => entry.id === null)
