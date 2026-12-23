@@ -68,4 +68,4 @@ Une entrée écrite par l'IA sans accord de l'utilisateur, à tout niveau de sup
 - Contexte : passage de `spec-critic`, sans point bloquant ; l'utilisateur a retenu les six précisions.
 - Conséquence : l'ADR fixe la valeur et la date montrées (AD1), les ancêtres d'une fusion (AD2), la portée au-delà des trois décisions (AD3), la lecture à l'emplacement actuel (AD4), et dit ses limites (AD5, AD6).
 
-## 2026-12-23 : ADR 0060 acceptée par Claude
+## 2026-12-23 : ADR 0060 acceptée par Opack
