@@ -55,4 +55,9 @@ Une entrée écrite par l'IA sans accord de l'utilisateur, à tout niveau de sup
 ## 2026-12-23 : précisions sur la spec, sans amendement
 - Contexte : le planner relève deux imprécisions au §3 et au §6. La mauvaise étape affichée après un regel ne touche pas la revue d'un chantier en plusieurs tranches, mais celle de la dernière tranche en TDD ou d'un chantier à tranche unique, et seulement si la session s'interrompt. `overfit-checker` ne passe une seule fois que dans le parcours normal : un `RB` à cette revue le fait repasser.
 - Écarté : un amendement, parce qu'aucun critère n'en dépend.
-- Conséquence : l'ADR 0058 et les textes livrés portent la version exacte ; elle corrige aussi la conséquence de l'entrée SB1 ci-dessus.
+- Conséquence : cette entrée porte la version exacte et corrige la conséquence de l'entrée SB1 ci-dessus ; la limite va dans les suites du bilan, pas dans l'ADR 0058, qui ne décrit pas un défaut du code (AB1).
+
+## 2026-12-23 : relecture de l'ADR 0058
+- Contexte : AB1, AB2 et AD1 à AD7 de `spec-critic`, tous retenus.
+- Écarté : déplacer le nommage des tests et la liste blanche dans `CLAUDE.md` (AD1), parce que l'AC-10 veut la règle dans l'ADR ; ils y restent sous un principe unique.
+- Conséquence : les textes livrés reprennent les formulations de l'ADR, plus précises que le §2 de la spec : un test sur un texte peut aussi vérifier l'absence d'une forme interdite (ADR 0049, AB2) ; une forme retirée n'a aucun test durable (AD2) ; en `minimal`, une preuve nommée est inscrite au dossier de décisions (AD4).
