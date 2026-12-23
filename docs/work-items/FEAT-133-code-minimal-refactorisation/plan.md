@@ -6,14 +6,14 @@ Que des textes : agents, skill `build`, site. Ni commande CLI, ni test, ni optio
 
 Déroulé de la passe :
 
-1. **Premier vert**, constaté par `build` (`atelier checks`) : il vérifie `atelier tests-changed` en TDD, puis commite le code de la tranche, sans question et sans le pousser. `HEAD` est la version verte. Il note alors `project.uncommittedCode` : ces fichiers précèdent la passe.
+1. **Premier vert**, constaté par `build` (`atelier checks`) : il vérifie `atelier tests-changed` en TDD, puis commite le code de la tranche, sans question et sans le pousser. `HEAD` est la version verte. Il écrit les décisions déjà rendues dans `decisions.md`, puis note `project.uncommitted` : ces fichiers précèdent la passe.
 2. **Passe** : `build` relance `implementer` avec cette seule mission. Il peut créer un fichier si la lisibilité ou une convention du projet le demande (découpage d'un gros fichier) ; un design pattern n'entre que s'il simplifie le code présent.
 3. **Rouge pendant la passe** : `implementer` tente de corriger, deux essais au plus par réduction fautive, puis annule cette réduction seulement et garde les autres.
 4. **État rendu rouge, ou rouge constaté ensuite par `build`** : `build` rétablit la version verte en entier, sans relancer la passe, puis relance `atelier checks` :
    - `git restore --staged -- .`, sans quoi un renommage cache son fichier d'origine ;
-   - `atelier repo-state --json` : les fichiers à rétablir sont ceux de `project.uncommittedCode` absents de la liste notée ;
+   - `atelier repo-state --json` : les fichiers à rétablir sont ceux de `project.uncommitted` absents de la liste notée ;
    - `git add -A`, `git restore --source=HEAD --staged --worktree -- <ces fichiers>`, puis `git restore --staged -- .` : les fichiers créés par la passe partent, les entrées en attente de `decisions.md` restent.
-5. **Vert** : `overfit-checker` en TDD, résumé, validation habituelle sur la tranche entière, puis second commit (`refactor`, corrections de surapprentissage comprises). Rien n'a changé : pas de second commit.
+5. **Vert** : `overfit-checker` en TDD, résumé, validation habituelle sur la tranche entière, puis second commit (`refactor`, corrections de surapprentissage comprises). Rien n'a changé : pas de second commit. En TDD, la trace d'`overfit-checker` s'enregistre en dernier.
 
 `implementer` compte les lignes : `wc -l` sur les fichiers de code touchés ou créés, hors tests, « avant » lu dans `HEAD` (0 si créé), « après » sur le disque (0 si supprimé). Valeurs indicatives, aucune décision n'en dépend (ADR 0026).
 
@@ -24,7 +24,7 @@ Déroulé de la passe :
 - `plugins/atelier/agents/` : consigne de rôle des sept autres agents ; classement du code supprimable dans `overfit-checker` et `reviewer`, d'un test redondant dans ces deux-là et `test-reviewer`
 - `site/fondations/principes.md` : huitième principe
 - `site/cycle/implementation.md`, `site/cycle/revue.md`, `site/agent/revue.md`, `site/reference/commandes.md` : la passe, les deux commits, le code supprimable
-- `site/cycle/tests.md`, `site/fondations/supervision.md` : classement d'un test redondant ; premier commit sans question
+- `site/cycle/tests.md`, `site/fondations/supervision.md` : classement d'un test redondant ; premier commit sans question ; moment où s'enregistre la trace d'`overfit-checker` (`implementation.md` aussi)
 - `site/guide/vue-ensemble.md` : ligne de l'étape 5
 - `plugins/atelier/.claude-plugin/plugin.json` : version mineure, par `npm run version:minor`
 

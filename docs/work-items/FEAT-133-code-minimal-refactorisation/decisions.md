@@ -91,3 +91,13 @@ Une entrée écrite par l'IA sans accord de l'utilisateur, à tout niveau de sup
 - Contexte : après le premier commit, une passe sans changement ne laisse rien à commiter ; le raccourci du §0 de `build` serait alors allé droit à la revue.
 - Écarté : laisser le raccourci tel quel, parce que la tranche ne serait jamais validée.
 - Conséquence : le raccourci ne vaut que si `implementer` n'a rien eu à écrire ; en compagnon, les liens test ↔ critère s'écrivent après la validation, et non plus après « le commit de la tranche », devenu ambigu.
+
+## 2026-12-23 : la trace d'`overfit-checker` s'enregistre une fois la tranche validée (RB1)
+- Contexte : le premier commit fait dire à la CLI « implémentation commitée » avant la validation ; une session coupée ensuite passait à la revue en perdant les points à trancher, contre l'ADR 0036.
+- Écarté : un champ « tranche validée » écrit par la CLI, parce qu'il demande un amendement, du code et des tests ; ne rien faire, parce que la perte est silencieuse.
+- Conséquence : tant que la trace manque, la CLI ramène à `build` ; une reprise relance `overfit-checker`. Limite acceptée : sans TDD, une coupure après le premier commit fait sauter la validation du commit ; il reste la revue de la tranche.
+
+## 2026-12-23 : le rétablissement couvre aussi la documentation (RD2)
+- Contexte : `project.uncommittedCode` exclut les chemins libres (`docs/**`, `README.md`) ; une passe annulée y laissait ses changements.
+- Écarté : garder cette liste, parce que la documentation resterait fausse en silence.
+- Conséquence : `build` lit `project.uncommitted`, après avoir écrit dans `decisions.md` les décisions déjà rendues.
