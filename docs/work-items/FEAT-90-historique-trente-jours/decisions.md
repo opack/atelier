@@ -176,3 +176,8 @@ Une entrée écrite par l'IA sans accord de l'utilisateur, à tout niveau de sup
 - L'indicateur de clone superficiel est passé à la recherche des fusions. Écarté : un second `rev-parse` par dépôt.
 - `branchAttachments` n'est pas retouchée. Écarté : arrêter la propagation aux commits déjà livrés, sans effet visible à l'échelle de ce dépôt.
 - Conséquence : 18 appels git sur ce dépôt au lieu de 19 ; 23 au lieu de 16 dans un compagnon, nombre constant. Plan complété.
+
+## 2026-12-23 : la liste figée des sections de la page (FEAT-89 AC-21) gagne « Historique »
+- Contexte : ce test exige la liste exacte des titres à partir de « Prêts et bloqués ». La section « Historique », placée par le plan entre « Incohérences » et « Relations », le rendrait rouge. Décidé par l'utilisateur.
+- Un titre s'ajoute à la liste attendue, une seule ligne change. Écartés : ne comparer que l'ordre des quatre sections, qui affaiblit l'assertion ; placer la section avant « Prêts et bloqués », qui contredit le plan.
+- Conséquence : tests rouverts pour cette seule ligne ; la prochaine section ajoutée à la page demandera la même retouche.
