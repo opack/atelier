@@ -75,7 +75,6 @@ export default defineConfig({
         items: [
           { text: 'Projet prêt pour l’IA', link: '/projet/pret-pour-ia' },
           { text: 'Installer atelier', link: '/projet/installation' },
-          { text: 'Mises à jour', link: '/projet/mises-a-jour' },
           { text: 'Le dépôt compagnon', link: '/projet/compagnon' },
         ],
       },
@@ -99,6 +98,7 @@ export default defineConfig({
           { text: 'Garanties et limites', link: '/reference/limites' },
           { text: 'Nomenclature des identifiants', link: '/reference/nomenclature' },
           { text: 'Glossaire', link: '/reference/glossaire' },
+          { text: 'Mises à jour', link: '/reference/mises-a-jour' },
         ],
       },
     ],
