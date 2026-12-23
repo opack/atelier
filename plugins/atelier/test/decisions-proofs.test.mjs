@@ -112,10 +112,16 @@ describe('atelier decisions: a one-off proof removed as a whole', () => {
     const python = 'test/test_old.py'
     const lastingPython = 'def test_double():\n    assert double(1) == 2\n'
     const proofPython = "@pytest.mark.parametrize('name', ['old', 'older'])\ndef test_old_names_are_gone(name):\n    names = vars(api)\n\n    assert name not in names\n"
+    const csharp = 'test/OldTests.cs'
+    const fact = (name, ...statements) => `    [Fact]\n    public void ${name}()\n    {\n${statements.map((statement) => `        ${statement}\n`).join('')}    }\n`
+    const factsOf = (...methods) => `public class OldTests\n{\n${methods.join('\n')}}\n`
+    const lastingFact = fact('DoubleOfOneIsTwo', 'Assert.Equal(2, Double(1));')
+    const proofFact = fact('OldNameIsGone', 'var names = Api.Names();', 'Assert.DoesNotContain("old", names);')
     for (const [label, proof, before, after] of [
       ['fichier supprimé', PROOF, { [OLD]: proofTest() }, { [OLD]: null }],
       ['nom avec son étiquette', `${PROOF} ${LABEL}`, { [OLD]: `${proofTest()}\n${lasting}` }, { [OLD]: lasting }],
       ['Python', `${python} › test_old_names_are_gone`, { [python]: `${proofPython}\n\n${lastingPython}` }, { [python]: lastingPython }],
+      ['C#', `${csharp} › OldNameIsGone`, { [csharp]: factsOf(proofFact, lastingFact) }, { [csharp]: factsOf(lastingFact) }],
     ]) {
       const { directory } = frozenRepository(before, { plan: planOf(item(proof)), journal: journalOf(named(proof)) })
       reopen(directory, after)
@@ -153,13 +159,17 @@ describe('atelier decisions: the lines that a one-off proof does not cover', () 
     const oneLine = (name) => `it('${name}', () => assert.ok(!('old' in api)))\n`
     const suites = ({ proof = [], other = [] }) => `${suite('noms', lasting, ...proof)}\n${suite('ailleurs', neighbour(), ...other)}`
     const twins = { [OLD]: suites({ proof: [proofTest(NAME)], other: [twin] }) }
+    const csharp = 'test/OldTests.cs'
+    const facts = (...methods) => `public class OldTests\n{\n${methods.map((method) => `    [Fact] public void ${method}\n`).join('')}}\n`
     for (const [label, before, after, { proof = item(PROOF), lost = OLD } = {}] of [
       ['nom en double, les deux tests retirés', twins, { [OLD]: suites({}) }],
       ['nom en double, l’autre test retiré', twins, { [OLD]: suites({ proof: [proofTest(NAME)] }) }],
       ['preuve affaiblie', { [OLD]: `${proofTest()}\n${lasting}` }, { [OLD]: `${proofTest().replace(GONE, '')}\n${lasting}` }],
+      ['preuve affaiblie en passant dans un autre fichier', { [OLD]: `${proofTest()}\n${lasting}` }, { [OLD]: lasting, [ONE]: proofTest().replace(GONE, '') }],
       ['ligne partagée avec un test voisin, qui la perd aussi', { [OLD]: `${proofTest()}\n${neighbour(GONE)}` }, { [OLD]: neighbour() }],
       ['ligne partagée avec un test d’un autre fichier, qui la perd aussi', { [OLD]: proofTest(), [ONE]: neighbour(GONE) }, { [OLD]: null, [ONE]: neighbour() }, { lost: ONE }],
       ['preuve d’une ligne, collée à un test d’une ligne retiré aussi', { [OLD]: `${oneLine(`${NAME} ${LABEL}`)}${oneLine('nom hérité absent')}\n${lasting}` }, { [OLD]: lasting }],
+      ['preuve en C#, collée à un test annoté sur sa propre ligne, retiré aussi', { [csharp]: facts('Keep() => Assert.Equal(1, Total());', 'Old() => Assert.Null(x);') }, { [csharp]: facts() }, { proof: item(`${csharp} › Old`), lost: csharp }],
       ['fichier supprimé avec un autre test', { [OLD]: `${proofTest()}\n${lasting}` }, { [OLD]: null }],
       ['plan qui ne donne que le début du nom', { [OLD]: `${proofTest()}\n${lasting}` }, { [OLD]: lasting }, { proof: item(`${OLD} › ancien nom`) }],
       ['plan qui nomme un autre fichier', { [OLD]: `${proofTest()}\n${lasting}` }, { [OLD]: lasting }, { proof: item(`${ONE} › ${NAME}`) }],
@@ -171,6 +181,7 @@ describe('atelier decisions: the lines that a one-off proof does not cover', () 
       assert.deepEqual(referencesOf(decisions, 2), [reference], label)
       const { reason } = entryOf(decisions, reference)
       for (const file of [OLD, ONE, OTHER]) assert.equal(reason.includes(file), file === lost, `${label} : ${file} dans « ${reason} »`)
+      assert.ok(reason.includes(lost), `${label} : ${lost} absent de « ${reason} »`)
     }
   })
 })
