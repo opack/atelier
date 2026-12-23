@@ -32,3 +32,24 @@ Informations : remarques du relecteur sans rien à trancher, sans identifiant ; 
   - Le journal porte « ADR 0058 acceptée par Claude » : nom git de la session cloud, défaut connu (FEAT-79/F3).
   - La règle est recopiée dans trois agents : toute retouche des six puces se fait dans les trois.
 - Bilan de la revue : aucun bloquant, six corrections directes, toutes faites sans question (supervision légère) ; `npm test` et `claude plugin validate` verts.
+
+## Revue 2 : tranche 1 : 2026-12-23
+- Commit revu : 0b769e5057cb1dbe4caf7e2ac5e242855ee00e6a
+- Base : a421f428b9d76a3f8780a0d3b75999585e8b9a10 (base de fusion avec `origin/main`)
+- Corrections depuis la revue 1 : 5be0f58
+
+### Bloquant
+| Point | Fichier | Traitement |
+|---|---|---|
+| Aucun | | |
+
+### À discuter
+| Point | Fichier | Traitement |
+|---|---|---|
+| Aucun | | |
+
+- Informations :
+  - Pour la tranche 3 : `implementer` retire une preuve « dans une tranche sans TDD » ; `build` doit dire qu'un `RB` à la revue du chantier compte comme tel quand `testDrivenPhase` vaut `none`.
+  - Pour la tranche 3 : une preuve qui fige les valeurs d'avant un `REF` passe dès son écriture, alors que `test-writer` n'excepte que la caractérisation d'un `REF` de la vérification d'échec ; le brief de `write-tests` peut le préciser.
+  - Deux parenthèses de suite dans l'« Interdit » d'`implementer` : cosmétique.
+- Bilan de la revue : RD1 à RD6 réglés, aucune régression, règle identique dans les trois agents ; contrôles verts.
