@@ -224,3 +224,15 @@ Une entrée écrite par l'IA sans accord de l'utilisateur, à tout niveau de sup
 
 ## 2026-12-23 (Claude) : OD21, motifs d'attente de `review-ids` en anglais
 - Test ajouté : un tableau mal titré ou un point hors tableau, dans une revue anglaise, attend l'utilisateur et cite les titres anglais. Sans lui, `review-ids` pourrait valider une revue que `set-reviewed` refuse.
+
+## 2026-12-23 : OD24 et OD25, revue à moitié traduite
+- OD24 : dans une revue qui n'est pas en français, un report qui garde le mot français (`postponed (tranche 3)`) est refusé en citant `postponed (slice N)`. Sans ce refus, le point passe pour reporté à un autre chantier et se perd sans message. Écarté : le reconnaître comme un report à une tranche (double lecture, contraire à l'ADR 0037) ; compter sur la seule consigne de langue de la tranche 12.
+- OD25 : le refus d'une cellule Point mal formée cite les formes admises dans la langue de la revue (`None`, `(carried over)`, `(ex-…)`). Écarté : attendre la tranche 12.
+
+## 2026-12-23 (Claude) : tranche 5, choix d'implémentation et OD23
+- « L'autre langue » signalée est le français, et seulement dans une revue qui n'est pas en français. Écarté : la symétrie, qui changerait le comportement d'une revue française.
+- Un titre de tableau français passe par le contrôle existant des titres approchés, donc `### Bloquants` est refusé aussi. Écarté : un contrôle et un message à part.
+- Un titre `## Revue …` dans une revue anglaise est refusé avec les titres mal formés ; le message ajoute le titre attendu.
+- `review-ids` refuse aussi une langue inconnue, et rend `scope` dans la langue du chantier (`slice 2`, `work item`) jusqu'à la tranche 14.
+- Le motif « reporté vers tranche N, non repris » reste en français : c'est un affichage d'état.
+- OD23, commentaires faux ou trop longs dans `review-points.mjs` et `review-points-validation.mjs` : à corriger.

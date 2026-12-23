@@ -54,7 +54,7 @@ Une tranche qui ne livre que des documents du dossier du chantier (journal, ADR 
 - Tranche 9 : `check-plan` d'un EPIC anglais lit encore la section « Lots » et ses colonnes en français, et le refuse.
 - Tranche 8 : la garde refuse déjà les écritures de code d'un chantier signé de langue inconnue, mais son message renvoie vers `.claude/atelier.json` au lieu de la spec.
 - Tranche 13 : le site décrit le point de départ de `new-tests` avec le seul mot-clé « gel quitté ».
-- Tranche 13 : dire au site que `new-tests` refuse une langue inconnue en code 2 par un message, sans objet JSON `error` (OD19).
+- Tranche 13 : dire au site que `new-tests` et `review-ids --json` refusent une langue inconnue en code 2 par un message, sans objet JSON (OD19) ; y décrire aussi `scope` de `review-ids`, donné en français seulement.
 - Tranche 12 : `WORK_ITEM_REVIEW` (`lib/slices.mjs`) tire `chantier` du vocabulaire français jusqu'à la tranche 14 ; prévoir une exception au test qui interdit `VOCABULARY`.
 - Tranche 14 : le sujet de commit proposé après la revue du chantier (« review chantier ») reprend la valeur d'en-tête, même en anglais.
 - Tranche 8 : une section d'amendements dans l'autre langue (`## Amendements` dans une spec anglaise) n'est pas signalée ; décider du refus.
