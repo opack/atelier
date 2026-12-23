@@ -68,3 +68,8 @@ Une entrée écrite par l'IA sans accord de l'utilisateur, à tout niveau de sup
 - Contexte : choix d'`implementer` en écrivant la règle dans `test-writer`, `implementer` et `reviewer`.
 - Écarté : une version adaptée à chaque rôle, à cause du risque de dérive ; garder la phrase de `test-writer` sur « la moitié négative d'un test », qui redit « une forme retirée n'a aucun test durable » et peut se lire comme une permission de retirer une assertion figée ; laisser `implementer` retirer une preuve en TDD, parce que la garde lui refuse l'écriture dans les tests.
 - Conséquence : les six puces sont identiques mot pour mot dans les trois agents ; `implementer` ne retire une preuve que sans TDD. La tranche 3 fait passer `decisions.md` à `overfit-checker` par `build`, et y décrit le dernier lancement, la trace et le rejeu, que les agents supposent faits par la commande.
+
+## 2026-12-23 (Claude) : nommer et citer une preuve (tranche 2)
+- Contexte : choix d'`implementer` et de la relecture avant commit.
+- Écarté : recopier la règle entière dans `planner` et les templates, à cause du risque de dérive (une définition courte suffit) ; ajouter le lien de la PR au bilan de tous les chantiers en projet, hors de l'AC-8 ; une colonne ou une section nouvelle au bilan ; reconstituer une trace absente depuis git ou de mémoire.
+- Conséquence : en projet, le lien de la PR ne s'ajoute après la clôture que si le bilan cite une preuve ; une preuve nommée sans trace arrête `/atelier:close`, qui demande de la rejouer ou d'écrire qu'elle n'est pas tracée. Si le lien de la PR n'est jamais donné, le bilan garde « pas de PR ».
