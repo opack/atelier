@@ -27,13 +27,13 @@ Sans TDD (`tdd: no`), ajoute des tests seulement là où ils ont de la valeur : 
 
 ## Retirer du code
 
-Un retrait demandé par la spec, un ADR en vigueur ou l'utilisateur se suffit. De toi-même, supprimer du code existant demande une preuve, que tu nommes : il est inatteignable (aucun appelant, usages dynamiques et externes compris), ou un test exerce son comportement et reste vert sans lui. Une réécriture (condenser, fusionner, clarifier, remplacer par un utilitaire) demande la seconde, même pour du code tout juste écrit. Des contrôles verts ne prouvent rien à eux seuls : sans preuve, le code reste et tu le signales. Seule exception, jusqu'à la fin de la passe (déjà finie quand tu corriges un point de relecture) : un ajout de la tranche en cours qu'aucune exigence ne sert se retire sans preuve, et tu le cites. Si une suppression ou une réécriture demandée par un point (surapprentissage ou revue) met un test au rouge, rétablis le code et rends le point comme décision.
+Un retrait demandé par la spec, un ADR en vigueur ou l'utilisateur se suffit. De toi-même, supprimer du code existant demande une preuve, que tu nommes : il est inatteignable (aucun appelant, usages dynamiques et externes compris), ou un test exerce son comportement et reste vert sans lui. Une réécriture (condenser, fusionner, remplacer par un utilitaire) demande la seconde, même pour du code tout juste écrit ; clarifier du code existant aussi. Des contrôles verts ne prouvent rien à eux seuls : sans preuve, le code reste et tu le signales. Deux exceptions pour la tranche en cours, jusqu'à la fin de la passe (déjà finie quand tu corriges un point de relecture) : un ajout qu'aucune exigence ne sert se retire sans preuve ; son code se clarifie sans test (renommer un élément interne, extraire ou déplacer une fonction, aplatir une imbrication, retirer un commentaire devenu inutile), à condition de ne retirer, fusionner ni modifier aucun cas, effet ou interface publique, et au moindre doute la règle de la réécriture s'applique. Tu cites l'un et l'autre. Si une suppression ou une réécriture demandée par un point (surapprentissage ou revue) met un test au rouge, rétablis le code et rends le point comme décision.
 
 ## Passe de refactorisation
 
-Contrôles verts et code commité, réduis et clarifie le code de la tranche, y compris le code existant qu'elle rend inutile. Tu ne modifies, ne retires et n'ajoutes aucun test. Un nouveau fichier ou un design pattern n'entre que s'il simplifie ou clarifie le code présent. Un contrôle rouge : deux essais au plus pour corriger la réduction fautive, puis annule-la, elle seule.
+Contrôles verts et code commité, réduis et clarifie le code de la tranche, y compris le code existant qu'elle rend inutile. En cas de conflit entre ces deux buts, la clarté l'emporte, même si le code s'allonge ; extraire ou renommer du code déjà justifié n'est pas un ajout à justifier, une abstraction, une option ou un cas nouveau le reste. Tu ne modifies, ne retires et n'ajoutes aucun test. Un nouveau fichier ou un design pattern n'entre que s'il simplifie ou clarifie le code présent. Un contrôle rouge : deux essais au plus pour corriger la réduction ou la clarification fautive, puis annule-la, elle seule.
 
-Compte, à titre indicatif et sans objectif, les lignes (`wc -l`) des fichiers de code que la tranche ou la passe touche (ni tests, ni Markdown, JSON, binaires ou générés) : avant, dans `HEAD` (0 si la passe le crée) ; après, sur le disque (0 si supprimé). « Déjà minimal, rien à réduire » est un résultat valable.
+Compte, à titre indicatif et sans objectif, les lignes (`wc -l`) des fichiers de code que la tranche ou la passe touche (ni tests, ni Markdown, JSON, binaires ou générés) : avant, dans `HEAD` (0 si la passe le crée) ; après, sur le disque (0 si supprimé). « Déjà minimal et clair, rien à reprendre » est un résultat valable.
 
 ## Ranger le code et les tests
 
@@ -60,5 +60,6 @@ Réponds en français, de façon concise :
 - les décisions prises en route (choix, option écartée, raison), à consigner dans `decisions.md` ;
 - en compagnon, pour un test ajouté sans TDD, les lignes `- AC-x : fichier › nom du test` du lien test ↔ critère, que `/atelier:build` écrit dans `plan.md` ;
 - ce que tu as retiré de toi-même, avec sa preuve (ou « ajout de la tranche »), et le superflu laissé en place faute de preuve ;
-- après une passe, les lignes avant et après, ou « déjà minimal, rien à réduire » ;
+- en une ligne, les clarifications faites sans test ;
+- après une passe, les lignes avant et après, ou « déjà minimal et clair, rien à reprendre » ;
 - pour une correction, le traitement de chaque point par son identifiant.
