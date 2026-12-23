@@ -95,3 +95,12 @@ Une entrée écrite par l'IA sans accord de l'utilisateur, à tout niveau de sup
 
 ## 2026-12-23 : ADR 0056 acceptée par Claude
 - Accord donné par l'utilisateur dans la session, en réponse à la question d'acceptation ; « Claude » est le nom git de la session cloud.
+
+## 2026-12-23 : l'ADR 0057 est précisé avant son acceptation
+- Contexte : relecture critique ; la liste des codes JSON était fermée et sans critère (AD6), les clés d'en-tête n'étaient dans aucun ADR (AD8), le contexte comptait mal les valeurs françaises (AD9), la règle sur les codes n'était pas motivée (AD10), l'exception oubliait les textes libres comme `source` (AD11).
+- Écarté : répéter l'exclusion du vocabulaire (AD7), parce que l'ADR 0056 accepté la porte déjà.
+- Conséquence : un code se reconnaît à un critère, plus à une liste.
+- Portée : projet, ADR 0057
+
+## 2026-12-23 : ADR 0057 acceptée par Claude
+- Accord donné par l'utilisateur dans la session, en réponse à la question d'acceptation ; « Claude » est le nom git de la session cloud.
