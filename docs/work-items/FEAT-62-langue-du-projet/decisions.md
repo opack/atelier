@@ -294,3 +294,9 @@ Une entrée écrite par l'IA sans accord de l'utilisateur, à tout niveau de sup
 - Option écartée : refuser dans `check-spec`, en citant le titre anglais.
 - Raison : cas improbable, il faudrait renommer à la main la section du template.
 - Conséquence : si cela arrive, le premier amendement écrit par la CLI crée `## Amendments` à côté.
+
+## 2026-12-23 : langue inconnue corrigée à la main, la garde lit la langue du fichier sur le disque
+- Contexte : sur une spec signée de langue inconnue, seul l'utilisateur corrige `language`. La spec ne dit pas si l'agent peut amender avant le commit de cette correction.
+- Décision : oui. La garde lit les amendements dans la langue du fichier sur le disque, y compris ceux de la version commitée. Pas de test, le cas est rare.
+- Options écartées : le même comportement avec un test ; lire la langue de la version commitée, ce qui bloquerait jusqu'au commit en demandant une correction déjà faite.
+- Conséquence : l'agent peut amender dès que l'utilisateur a corrigé la valeur.
