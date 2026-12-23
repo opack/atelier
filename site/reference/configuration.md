@@ -45,7 +45,7 @@ Le contrôle s’exécute quand l’agent s’apprête à rendre la main.
 2. **Phase tests (TDD)** : aucun autre contrôle, des tests rouges sont attendus.
 3. **Phase implémentation (TDD)** : si un test figé a été modifié depuis `tests_commit`, y compris par le shell ou par un commit, le tour est bloqué.
 4. **Code modifié sans chantier signé** : du code changé hors des chemins libres, sans débrayage (typiquement par le shell), bloque le tour une seule fois et l’agent doit le signaler à l’utilisateur. Un même état de l’arbre de travail n’est signalé qu’une fois.
-5. **Contrôles du projet** (`checks`) : lancés seulement si du code a changé hors des chemins libres, de `workItemsDir` et de `.atelier/`, et si cet état n’est pas déjà vert : vert au niveau complet (par ce hook, ou par `atelier checks`, `close-check` ou `set-status done`) ou, quand au moins un contrôle déclare une [commande réduite](#commande-reduite-d-un-controle) valide, vert à n’importe quel niveau. Rouge : l’agent continue. Les contrôles tournent à l’un de deux niveaux :
+5. **Contrôles du projet** (`checks`) : lancés seulement si du code a changé hors des chemins libres, de `workItemsDir` et de `.atelier/`, et si cet état n’est pas déjà vert : vert au niveau complet (par ce hook, par `atelier checks`, `close-check` ou `set-status done`, ou par les [contrôles lancés par l’agent](#controle-lance-par-l-agent)) ou, quand au moins un contrôle déclare une [commande réduite](#commande-reduite-d-un-controle) valide, vert à n’importe quel niveau. Rouge : l’agent continue. Les contrôles tournent à l’un de deux niveaux :
    - **complet** : chaque contrôle lance sa commande complète (`command`). C’est le cas sans commande réduite valide déclarée, sans dernier vert connu et lisible (jamais vu, ou arbre élagué par git), ou si git ne peut pas calculer les fichiers changés ;
    - **réduit** : sinon, chaque contrôle qui déclare une commande réduite valide la lance, avec la liste des fichiers de code changés depuis le dernier vert, réduit ou complet ; les autres lancent leur commande complète. Si aucun fichier de code n’a changé depuis ce dernier vert, rien n’est lancé et l’état est noté vert au niveau réduit.
 
@@ -53,6 +53,22 @@ Le contrôle s’exécute quand l’agent s’apprête à rendre la main.
 6. **Anti-boucle** : si l’agent bute sans rien changer à l’arbre de travail depuis le blocage précédent, il est autorisé à s’arrêter, et l’échec est montré à l’utilisateur une seule fois. Les contrôles ne sont pas relancés sur un état connu comme rouge. Tant que l’agent fait progresser le code, il continue d’itérer.
 
 En cas d’erreur, ce hook ne bloque pas, mais signale l’erreur.
+
+## Contrôle lancé par l’agent
+
+Un hook s’exécute après chaque commande de l’outil Bash (`PostToolUse`). Il enregistre le passage d’un contrôle que l’agent a lancé lui-même, quand toutes ces conditions sont réunies :
+
+- la commande est identique, au caractère près, à la commande complète (`command`) d’un contrôle : ni tube, ni redirection, ni argument ou espace en plus, ni commande réduite ;
+- elle est lancée au premier plan et terminée : ni en arrière-plan, ni passée en arrière-plan en cours de route ;
+- le dossier courant, lu à la fin de la commande, est la racine du projet ;
+- elle a réussi : ni échec, ni interruption, ni code de sortie non nul interprété comme un non-échec ;
+- l’appel et sa réponse ne portent que des paramètres et des clés connus d’atelier.
+
+Le vert vaut pour l’état du code à la fin de la commande. Avec plusieurs contrôles, les verts partiels d’un même état se cumulent, dans n’importe quel ordre, jusqu’au vert complet ; d’ici là, la fin de tour et les commandes `atelier` se comportent comme sans eux. Tout changement de fichier vu par git, documents compris, périme les verts partiels ; un changement de la commande d’un contrôle ne périme que le sien. Le vert complet ainsi obtenu vaut celui d’`atelier checks`.
+
+Ce hook ne bloque jamais, et n’enregistre rien dans le doute ou en cas d’erreur. Son seul message porte sur un `gate.json` fautif (illisible, ou clé `partialGreen` de forme inattendue) : il nomme le fichier et, le cas échéant, la clé ; le contenu fautif est ignoré. Ce message n’apparaît qu’après un contrôle reconnu.
+
+Chaque commande Bash lance un processus `node` de plus, soit environ 50 à 65 ms sous Linux. Voir les [limites](./limites#l-enregistrement-des-verts).
 
 ## Démarrage d’une session
 
@@ -120,6 +136,17 @@ Si `pluginConfigs` existe déjà, y ajouter l’entrée du plugin ; si l’entr�
 
 Le contenu vient de `atelier status --band` (champ `footer`), comme celui du bandeau. Voir [Garanties et limites](./limites#le-pied-de-reponse) pour la version de Claude Code et le rendu.
 
+## Nom de l’utilisateur
+
+Le nom inscrit dans `signed_by`, dans la trace d’un ADR accepté ou rejeté (`decisions.md`) et dans « Validé par » du bilan est la valeur d’`ATELIER_USER`. Il n’est jamais déduit de git. La CLI le lit à chaque appel, dans cet ordre :
+
+1. `env.ATELIER_USER` des réglages de l’utilisateur : `~/.claude/settings.json`, ou `settings.json` sous `CLAUDE_CONFIG_DIR` si elle est définie ;
+2. la variable d’environnement `ATELIER_USER` du processus.
+
+Les espaces autour du nom sont retirés. Une valeur vide, faite d’espaces ou qui n’est pas un texte compte comme absente. Un fichier de réglages absent, illisible ou au JSON invalide ne donne aucun nom : la lecture passe à la variable. Un nom réglé pendant une session vaut aussitôt.
+
+Sans nom, `atelier sign`, `atelier adr accept` (`--check` compris), `atelier adr reject`, `atelier close-check` et `atelier set-status done` refusent (code 2), sans rien écrire, avec un message qui renvoie à `/atelier:set-user`. Pour le régler, voir [Régler son nom](../projet/installation#regler-son-nom).
+
 ## `.claude/atelier.json`
 
 Créé par `/atelier:init`, puis modifié par l’utilisateur : l’agent ne peut pas le changer avec ses outils d’édition.
@@ -142,7 +169,7 @@ Créé par `/atelier:init`, puis modifié par l’utilisateur : l’agent ne peu
 | `workItemsDir` | `docs/work-items` | Dossier des chantiers, sans `/` final. |
 | `adrDir` | `docs/adr` | Dossier des ADR, sans `/` final. |
 | `checks` | `[]` | Contrôles lancés en fin de tour, dans l’ordre. Chacun a un nom (`name`) et une commande complète (`command`), et peut déclarer une commande réduite (`reducedCommand`, voir ci-dessous). |
-| `checkTimeoutSeconds` | `300` | Durée maximale d’un contrôle. |
+| `checkTimeoutSeconds` | `300` | Durée maximale d’un contrôle, et de la commande de montée de version. |
 | `freePaths` | `docs/**`, `.claude/**` (sauf `atelier.json`), `CLAUDE.md`, `README.md`, `.gitignore` | Modifiables sans chantier signé. |
 | `sensitivePaths` | `.env`, `.env.*`, `*.pem`, `*.key`, `**/secrets/**` | Jamais modifiables par l’agent. |
 | `testPaths` | `*.test.*`, `*.spec.*`, `*.snap`, `**/__tests__/**`, `**/__snapshots__/**`, `test/**`, `tests/**`, `e2e/**` | Ce qui compte comme test pour le TDD. |
@@ -152,6 +179,29 @@ Créé par `/atelier:init`, puis modifié par l’utilisateur : l’agent ne peu
 | `staleDays` | 14 | Nombre de jours sans commit sur la branche d’un chantier commencé au-delà duquel `atelier list --problems` et la section « Incohérences » de la page de `atelier overview` le disent à l’arrêt. Entier strictement positif ; une autre valeur est ignorée au profit de 14 (valeur par défaut), avec l’avertissement `invalid-stale-days` (sur la sortie d’erreur pour `atelier list --problems` en texte, seulement dans `warnings` avec `--json`, dans la page pour `atelier overview`). |
 | `epicPriority` | aucune | Liste d’identifiants d’EPIC, du plus prioritaire au moins prioritaire (casse ignorée, un doublon garde son premier rang). `atelier list --ready` trie chaque chantier selon le premier EPIC listé parmi ses ancêtres, puis par numéro ; les autres passent après. Un identifiant inconnu ou qui n’est pas un EPIC est ignoré avec un avertissement ; une valeur qui n’est pas une liste de chaînes est ignorée en entier. |
 | `supervision` | (absent : `full`) | Niveau de supervision par défaut des chantiers : `full`, `light` ou `minimal` (voir [La supervision](../fondations/supervision)). Une valeur hors de ces trois, ou qui n’est pas du texte, est une erreur signalée par `atelier check-spec` et `atelier status`, jamais un repli ; `""` vaut « non déclaré ». Le champ `supervision` de la spec l’emporte. Sans effet sur un EPIC. |
+| `version` | aucune | Où vit la version du projet et sa politique de montée (voir [Montée de version](#montee-de-version)). |
+
+## Montée de version
+
+La clé `version` déclare comment monter la version du projet à la [clôture](../cycle/cloture#_5-montee-de-version) d’un chantier. atelier ne calcule pas la version : il délègue à une commande du projet.
+
+```json
+"version": {
+  "onClose": "patch",
+  "command": "npm version {level} --no-git-tag-version",
+  "files": ["package.json", "package-lock.json"]
+}
+```
+
+| Clé | Rôle |
+|---|---|
+| `onClose` | La politique appliquée sans argument : `patch`, `minor`, `major`, ou `none` (pas de montée à la clôture). |
+| `command` | La commande du projet qui monte la version. Elle contient `{level}`, remplacé par `patch`, `minor` ou `major`, et elle est lancée par le shell, comme un contrôle. |
+| `files` | Les fichiers que la commande a le droit de modifier : un tableau non vide de chemins littéraux, relatifs à la racine du dépôt de code, avec des `/`, sans `*`, `?`, `.` ni `..`, hors de `.claude/` et du dossier des chantiers. |
+
+La commande du projet ne doit pas commiter (avec `npm version` : `--no-git-tag-version`) : atelier commite lui-même les fichiers modifiés. Préférer déclarer un fichier sans dépendances (voir les [limites](./limites#la-montee-de-version)).
+
+Une clé invalide est signalée par `atelier bump-version` (qui refuse), `atelier status` (aussi dans `versionProblems` de `--json`, une ligne par problème, liste vide sinon) et `atelier close-check` (avertissement, sans refus), jamais par un hook. Tant qu’elle est invalide, aucune montée de version n’est reconnue par la revue.
 
 ## Commande réduite d’un contrôle
 
@@ -187,7 +237,7 @@ atelier n’impose pas ses noms de branche ni ses sujets de commit : il applique
 - `branchFormat` : variables `<type>` (type du chantier en minuscules), `<ID>` et `<slug>`.
 - `commitFormat` : variables `<prefix>` (`feat`, `fix`, `docs`…), `<scope>`, `<ID>` et `<description>`. Les commits de documents de chantier prennent le prefix `docs` et le scope `work-items` : `docs(work-items): [FEAT-12] spec draft` avec la valeur par défaut, `FEAT-12: spec draft` avec l’exemple ci-dessus.
 - Clé à `null` : aucune convention. atelier ne crée alors aucune branche de lui-même (`/atelier:new` propose de rester sur la branche courante ou demande un nom) et ne vérifie aucun sujet de commit (il écrit la description seule).
-- Un modèle sans `<ID>` est admis (`feature/<slug>`, `<prefix>: <description>`) ; voir [L’identifiant non réservé](./limites#l-identifiant-non-reserve).
+- Un modèle sans `<ID>` est admis (`feature/<slug>`, `<prefix>: <description>`) ; l’identifiant est réservé dans les [compteurs de la branche `atelier`](../fondations/chantier#la-branche-atelier-et-ses-compteurs), pas par le nom de la branche ni par le sujet des commits.
 
 Un modèle est refusé, avec un message qui nomme la clé, la règle enfreinte et les variables possibles, quand :
 
@@ -196,7 +246,7 @@ Un modèle est refusé, avec un message qui nomme la clé, la règle enfreinte e
 - `commitFormat` n’a pas `<description>`, ou contient `"`, `` ` ``, `$`, un retour à la ligne, ou un `<` ou un `>` hors d’une variable ;
 - `branchFormat` n’a ni `<ID>` ni `<slug>`, ou son texte hors variables sort de `A-Z a-z 0-9 . _ / -`, ou il contient `..` ou `//`, commence ou finit par `/` ou `.`, ou finit par `.lock`.
 
-Le refus n’a lieu que dans les commandes qui utilisent les conventions (`atelier status`, `atelier conventions`, `atelier check-commits`, `atelier check-process`, `atelier template process`, `atelier set-reviewed`, `atelier next-id`), jamais dans les hooks : une faute dans la configuration ne bloque pas sa correction. `atelier overview` ne refuse pas un `commitFormat` invalide : il avertit sur la sortie d’erreur, et l’historique ne rattache aucun commit du dépôt du projet par son sujet.
+Le refus n’a lieu que dans les commandes qui utilisent les conventions (`atelier status`, `atelier conventions`, `atelier check-commits`, `atelier check-process`, `atelier template process`, `atelier set-reviewed`) et, seulement à l’amorçage de la branche `atelier` ou sans registre lisible, dans celles qui numérotent (`atelier next-id`, `atelier reserve`, dont `--sync` et `--check`, `atelier adr new`), jamais dans les hooks : une faute dans la configuration ne bloque pas sa correction. `atelier overview` ne refuse pas un `commitFormat` invalide : il avertit sur la sortie d’erreur, et l’historique ne rattache aucun commit du dépôt du projet par son sujet.
 
 Les skills ne composent aucun nom : `atelier conventions branch` et `atelier conventions commit` les construisent, et `atelier check-commits` vérifie les sujets des commits du chantier avant la revue et la clôture (voir [Commandes](./commandes)). La section « Process (atelier) » du `CLAUDE.md`, rendue par `atelier template process`, cite les conventions déclarées ; après un changement de convention, `/atelier:init` remplace ses lignes de branche et de commits. Les autres lignes absentes de la section y sont ajoutées sans retirer les anciennes : après un changement d’`adrDir`, l’ancienne ligne se retire à la main.
 
@@ -331,11 +381,12 @@ Local, non versionné (ajouté au `.gitignore` par `/atelier:init` ; avec un com
 | Fichier | Rôle |
 |---|---|
 | `bypass.json` | Le débrayage en cours, avec sa branche et sa raison. |
-| `gate.json` | L’état du contrôle de fin de tour : deux niveaux de vert, dernier blocage. `lastGreen` est le dernier état passé au niveau complet : partagé avec `atelier checks`, `close-check` et `set-status done`, qui ne relancent pas les contrôles sur cet état et sont, avec la fin de tour quand elle a tout lancé au complet, les seuls à l’écrire. `lastAnyGreen` est le dernier état passé à n’importe quel niveau, réduit ou complet : la base de la liste des fichiers changés, et, avec une commande réduite valide déclarée, un état sur lequel la fin de tour ne relance rien. Un passage complet écrit les deux, un passage réduit seulement `lastAnyGreen`. Le supprimer force simplement le prochain lancement, au niveau complet. |
+| `gate.json` | L’état du contrôle de fin de tour : deux niveaux de vert, verts partiels, dernier blocage. `lastGreen` est le dernier état passé au niveau complet : partagé avec `atelier checks`, `close-check` et `set-status done`, qui ne relancent pas les contrôles sur cet état et l’écrivent, comme la fin de tour quand elle a tout lancé au complet et le [hook des contrôles lancés par l’agent](#controle-lance-par-l-agent). `lastAnyGreen` est le dernier état passé à n’importe quel niveau, réduit ou complet : la base de la liste des fichiers changés, et, avec une commande réduite valide déclarée, un état sur lequel la fin de tour ne relance rien. Un passage complet écrit les deux, un passage réduit seulement `lastAnyGreen`. `partialGreen` garde un état du code et les commandes complètes que l’agent y a lancées avec succès, tant qu’il en manque pour un vert complet. Supprimer `gate.json` force simplement le prochain lancement, au niveau complet. |
 | `changed-files` | La liste des fichiers de code changés depuis `lastAnyGreen`, un chemin par ligne, écrite en fin de tour seulement quand une commande réduite est lancée ; son chemin absolu est donné par `ATELIER_CHANGED_FILES`. Elle peut dater d’un tour précédent : une commande la lit par la variable, jamais par son chemin. |
 | `pointer.json` | Le pointeur : branche → chantier. Propre à la copie de travail, écrit par `atelier use` et `atelier move` ; c’est là que vit un fork (`use --here`). Le supprimer repart de zéro (le repli par `branch:` reconstruit l’essentiel). |
 | `session-titles.json` | Le dernier titre de session écrit par atelier pour chacune des 50 sessions les plus récentes (voir [Titre de session](#titre-de-session)). Le supprimer fait reprendre le titre de chaque conversation au prochain prompt, y compris un titre donné par `/rename` ; pour une seule session, `/rename auto` suffit. |
 | `gate-index` | L’index git temporaire qui sert à calculer l’état de l’arbre de travail. |
+| `bump-index` | L’index git temporaire qui sert à `atelier bump-version` à comparer l’arbre avant et après la commande de montée. |
 
 ## En-tête de `spec.md`
 
@@ -345,7 +396,7 @@ Local, non versionné (ajouté au `.gitignore` par `/atelier:init` ; avec un com
 | `status` | `draft`, `signed`, `done`, `abandoned` | `atelier sign`, `atelier set-status` |
 | `tdd` | `yes`, `no` | L’utilisateur, en brouillon ; ensuite `atelier set-tdd` |
 | `supervision` | `full`, `light`, `minimal` (absent pour un EPIC) | `/atelier:new` l’écrit (valeur par défaut du projet) ; l’utilisateur, en brouillon ; `atelier sign` l’écrit s’il est vide ; ensuite, amendement seulement |
-| `signed_by`, `signed_at` | — | `atelier sign` |
+| `signed_by`, `signed_at` | [nom de l’utilisateur](#nom-de-l-utilisateur), date | `atelier sign` |
 | `done_at` | date | `atelier set-status done` |
 | `tests_commit` | hash git : gel des tests de la tranche en cours | `atelier freeze-tests`, `atelier reopen-tests`, `atelier set-reviewed` (vidé au passage de tranche) |
 | `slice` | numéro de la tranche en cours, ou `chantier` (revue du chantier) | `atelier freeze-tests`, `atelier set-reviewed` |

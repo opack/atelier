@@ -9,8 +9,50 @@ Le **chantier** est l’unité de travail d’atelier : une modification du logi
 Format `<TYPE>-<numéro>` : `FEAT-412`, `FIX-431`, `TEC-437`.
 
 - Le compteur est unique par projet, tous types confondus. `FIX-431` peut suivre `FEAT-430`.
-- Sans identifiant fourni, `/atelier:new` récupère d’abord le remote (`git fetch`), puis prend le numéro suivant le plus grand déjà utilisé, y compris dans l’historique git de toutes les branches (les anciens préfixes comme `FEA-26` ou `BUG-421` comptent).
-- Le commit du brouillon (`docs(work-items): [<ID>] spec draft` avec la convention par défaut), poussé dès l’ouverture, réserve le numéro quand sa branche ou son sujet le porte : les autres le voient après leur propre `git fetch` (sinon, voir [L’identifiant non réservé](../reference/limites#l-identifiant-non-reserve)). Un numéro réservé reste pris, même si le chantier est abandonné ou renuméroté.
+- Sans identifiant fourni, `/atelier:new` le réserve avec `atelier reserve <TYPE> '<titre>'` dans les [compteurs de la branche `atelier`](#la-branche-atelier-et-ses-compteurs), avant de créer la branche et le dossier. Un identifiant fourni sert seulement à [reprendre un numéro réservé](#reprendre-un-identifiant-reserve).
+- Un numéro réservé reste pris, même si le chantier est abandonné ou renuméroté.
+
+## La branche `atelier` et ses compteurs
+
+Les numéros des chantiers et des [ADR](../projet/pret-pour-ia#les-adr) se réservent dans un registre : une branche longue `atelier`, sur le remote de la branche par défaut du dépôt qui porte les chantiers (le [compagnon](../projet/compagnon) s’il y en a un, jamais le dépôt du code), quelle que soit la branche courante. Elle ne se récupère qu’en ref de suivi, jamais en branche locale, et contient exactement deux fichiers :
+
+| Fichier | Contenu |
+|---|---|
+| `last-work-item-id` | dernier numéro de chantier donné, commun à tous les types |
+| `last-adr-id` | dernier numéro d’ADR donné |
+
+Chacun est un entier décimal sans zéro en tête, suivi d’un saut de ligne (`125\n`). Une branche `atelier` qui n’a pas exactement ces fichiers à ce format n’est pas un registre : la CLI nomme l’élément fautif et ne pousse rien.
+
+Chaque numéro donné y a son commit, au sujet `reserve <ID> · <titre>` (`reserve FEAT-130 · Export CSV`, `reserve ADR 0056 · Format des exports`) : l’historique de la branche dit qui a pris quel numéro, quand et pour quoi. Un commit d’une autre forme est ignoré, et le titre gravé ne suit pas un changement ultérieur.
+
+`atelier reserve <TYPE> '<titre>'` récupère la branche, pousse le commit sans force et sans les hooks du dépôt, et recommence (cinq fois au plus) si un autre a réservé entre-temps. La réservation dure 30 secondes au plus et ne demande rien : elle ne pousse que des commits de registre.
+
+### L’amorçage
+
+Quand la branche n’existe pas encore sur le remote, la première réservation récupère toutes ses branches, puis crée `atelier` par un commit sans parent qui pose chaque compteur au plus grand numéro déjà utilisé : dossiers de chantier de toutes les branches, noms de branche et sujets de commit pour les chantiers, fichiers d’ADR pour les ADR. La commande annonce la création. Une fois amorcé, le registre est la seule source des numéros.
+
+### Protéger la branche
+
+Chez l’hébergeur, protéger `atelier` contre le force push et la suppression, et rien d’autre : une règle qui exige une PR ou des statuts de CI ferait refuser chaque réservation. atelier ne la force ni ne la supprime jamais.
+
+Exclure aussi la branche de la CI : un workflow déclenché par tout push tournerait à chaque réservation. Avec GitHub Actions, ajouter `branches-ignore: [atelier]` sous `on.push` (inutile quand une liste `branches` qui ne la couvre pas filtre déjà le workflow).
+
+### Travailler hors ligne
+
+Quand la réservation est impossible (registre illisible, plusieurs remotes sans choix, récupération ou push en échec), rien ne bloque : la commande donne le numéro suivant de ce qu’elle voit, le dit **non réservé** et sort avec le code 3. Elle le note **en attente**, avec son titre, dans un fichier du dossier git commun du dépôt (`atelier-pending-ids`, une ligne `<ID>` tabulation `<titre>`), partagé par les worktrees et jamais commité.
+
+Le **rattrapage** a lieu à chaque réservation réussie depuis ce clone, ou seul par `atelier reserve --sync` :
+
+- un numéro au-dessus du compteur est réservé ;
+- un numéro déjà réservé pour le même identifiant et le même titre est tenu pour rattrapé ;
+- un numéro pris pour un autre identifiant, ou pour le même sous un autre titre, est une **collision** : la commande nomme la réservation (auteur, date) et le chantier ou l’ADR à renuméroter, et sort avec le code 5 ;
+- un numéro sous le compteur sans aucune réservation est signalé à part, avec le même code.
+
+La renumérotation reste à la main. Une fois le chantier renuméroté ou abandonné, `atelier reserve --drop <ID>` retire le numéro (`--drop ADR 0056` pour un ADR). Sans aucun remote, il n’y a ni registre ni rattrapage : la numérotation suit l’historique local, et rien n’est noté.
+
+### Reprendre un identifiant réservé
+
+Session interrompue avant la création du dossier, chantier perdu à recréer : `atelier reserve --check <ID> '<titre>'` dit si l’identifiant peut être repris, sans rien changer au registre. `/atelier:new` l’accepte s’il est réservé et qu’aucun dossier ne le porte, après avoir montré la réservation à l’utilisateur et demandé sa confirmation. Hors ligne, il continue avec un avertissement et note l’identifiant en attente.
 
 ## Emplacements de l’identifiant
 

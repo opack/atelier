@@ -197,15 +197,20 @@ describe('ADRs in a companion: end-of-turn notices, listed paths, acceptance aut
     assert.ok(text.stdout.includes(join(setup.companion, companionAdr('0001', 'un'))), text.stdout)
   })
 
-  it("trace l'acceptation au nom de l'utilisateur du dépôt du code, comme signed_by [FEAT-53 AC-19]", () => {
+  it("trace l'acceptation et le rejet au nom réglé, quel que soit le user.name des deux dépôts [FIX-104 AC-2]", () => {
     const setup = companionWithAdrs()
-    git(setup.project, 'config', 'user.name', 'Nom Client')
+    writeFileSync(join(setup.configDir, 'settings.json'), JSON.stringify({ env: { ATELIER_USER: 'Ana' } }))
+    git(setup.project, 'config', 'user.name', 'Claude')
     git(setup.companion, 'config', 'user.name', 'Autre Nom')
     propose(setup.companion, '0004-nouvelle.md', adrText('0004'))
     const accepted = inClient(setup.project, setup.configDir, 'adr', 'accept', '0004')
     assert.equal(accepted.status, 0, accepted.output)
+    propose(setup.companion, '0005-refusee.md', adrText('0005'))
+    const rejected = inClient(setup.project, setup.configDir, 'adr', 'reject', '0005')
+    assert.equal(rejected.status, 0, rejected.output)
     const decisions = readFileSync(join(workItemDirectoryOf(setup.companion, 'FEAT-1'), 'decisions.md'), 'utf8')
-    assert.match(decisions, /ADR 0004 acceptée par Nom Client$/m)
+    assert.match(decisions, /ADR 0004 acceptée par Ana$/m)
+    assert.match(decisions, /ADR 0005 rejetée par Ana$/m)
   })
 
   it("accepte en compagnon un ADR proposé déjà commité qui en remplace un, et commit-docs emporte suppression, déplacements et remplacement [FEAT-53 AC-19, AC-20]", () => {

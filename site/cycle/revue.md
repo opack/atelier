@@ -15,7 +15,7 @@ La revue se fait par tranche, juste après son implémentation : un diff de la t
 | Revue | Moment | Diff relu | Mandat |
 |---|---|---|---|
 | **De tranche** | Après chaque tranche | Depuis le début de la tranche (`slice_base`), depuis la branche par défaut pour la tranche 1 | Ligne à ligne, les huit dimensions ci-dessous |
-| **Du chantier** | Après la dernière tranche | Tout le chantier, depuis la branche par défaut | Transversal : chaque AC couvert par un test qui passe, ou par le moyen hors test que la spec nomme, cohérence entre tranches, restes de tranches précédentes, écarts entre spec, plan, décisions et code |
+| **Du chantier** | Après la dernière tranche | Tout le chantier, depuis la branche par défaut | Transversal : chaque AC couvert par un test qui passe, ou par le moyen hors test que la spec nomme (ou par une [preuve ponctuelle](#tests-de-chantier-et-preuves-ponctuelles) retirée et tracée), cohérence entre tranches, restes de tranches précédentes, écarts entre spec, plan, décisions et code |
 
 Un chantier sans plan, ou à une seule tranche, a une seule revue, sur tout le diff, ligne à ligne : il n’y a pas de revue du chantier.
 
@@ -39,7 +39,7 @@ Le sous-agent `reviewer` relit le diff sans avoir participé à l’écriture du
 
 | Dimension | Exemples |
 |---|---|
-| Conformité à la spec | Chaque AC couvert par un test qui passe, ou par le moyen hors test que la spec nomme ; pas de hors périmètre |
+| Conformité à la spec | Chaque AC couvert par un test qui passe, ou par le moyen hors test que la spec nomme (ou par une preuve ponctuelle retirée et tracée) ; pas de hors périmètre |
 | Sécurité | Autorisation vérifiée côté serveur, entrées validées, aucun secret |
 | Performance | Requêtes en boucle, lectures excessives, abonnements non nettoyés |
 | Accessibilité | Clavier, ARIA, contraste, textes localisés |
@@ -48,7 +48,7 @@ Le sous-agent `reviewer` relit le diff sans avoir participé à l’écriture du
 | Pièges du code généré | API inventées, dépendances ajoutées, tests affaiblis |
 | Livraison | Commits portant l’identifiant du chantier, aucun fichier hors périmètre |
 
-Ses remarques sont classées bloquant / à discuter, avec `fichier:ligne`, et portent un identifiant stable : `RB1`, `RB2`… pour les bloquants, `RD1`, `RD2`… pour les points à discuter. La numérotation est continue sur tout le chantier, revues de tranche et du chantier confondues : un numéro n’est jamais réutilisé. Le relecteur ne compte pas lui-même : `/atelier:review` lui passe les prochains numéros (`atelier review-ids`) et la liste des points encore ouverts. On écrit alors « je corrige RB2, on écarte RD3 », et le bilan, la spec et les commits peuvent y renvoyer.
+Ses remarques sont classées bloquant / à discuter, avec `fichier:ligne`, et portent un identifiant stable : `RB1`, `RB2`… pour les bloquants, `RD1`, `RD2`… pour les points à discuter. La numérotation est continue sur tout le chantier, revues de tranche et du chantier confondues : un numéro n’est jamais réutilisé. Le relecteur ne compte pas lui-même : `/atelier:review` lui passe les AC à couvrir (`workItem.sliceCriteria` d’`atelier status --json`), les prochains numéros et les points à reprendre, ouverts et reportés (`atelier review-ids`). Pour un numéro attribué en cours de session (requalification, information devenue un point, relance d’un sous-agent), la skill redemande les numéros à la CLI, avec `--after` si des identifiants attribués ne sont pas encore écrits. On écrit alors « je corrige RB2, on écarte RD3 », et le bilan, la spec et les commits peuvent y renvoyer.
 
 - Un point encore ouvert à la revue suivante garde son identifiant, marqué `(repris)` : `RB2 (repris). Push non vérifié`.
 - Un point qui change de gravité prend un nouvel identifiant dans l’autre série et renvoie à l’ancien : `RB4 (ex-RD3)`. L’ancien est fermé par `requalifié (RB4)`.
@@ -62,6 +62,17 @@ Le relecteur rend quatre listes : les bloquants (`RB`), puis les points à discu
 - **Information** : une remarque sans rien à trancher. Elle n’a ni identifiant ni traitement, et n’entre jamais dans les tableaux de `review.md` : elle s’écrit en texte libre sous la revue. Si l’utilisateur veut la traiter, elle devient un point nouveau, avec son numéro.
 
 L’agent peut relever une correction directe en décision (elle touche en fait la spec, ou admet plusieurs options), jamais abaisser une décision ni un bloquant. Ce classement dit qui tranche selon le [niveau de supervision](../fondations/supervision) : voir [Traiter chaque point](#_3-traiter-chaque-point). L’`overfit-checker` classe ses points de la même façon ([Implémentation](./implementation)).
+
+### Tests de chantier et preuves ponctuelles
+
+Le relecteur applique la règle des [tests du projet et des tests de chantier](./tests#tests-du-projet-et-tests-de-chantier) :
+
+- **`RD`** : un test de chantier qui n’est ni un invariant positif ni une preuve nommée ; un retrait sans trace dans `decisions.md`, ou une trace non complétée après une correction qui touche ce que la preuve vérifiait ;
+- **`RB`** : une preuve encore présente à la revue de la dernière tranche qui livre du code, ou à celle du chantier.
+
+Il ne signale ni une preuve nommée présente dans une tranche antérieure, ni son retrait tracé, ni un AC que seule la preuve retirée couvrait quand `decisions.md` en porte la trace.
+
+La correction d’une preuve encore présente est son [retrait](./implementation#retrait-d-une-preuve-ponctuelle). En `light` et `minimal`, il se fait sans question ; la validation de la revue reste à l’utilisateur, comme pour tout bloquant. En `full`, l’accord est donné à la réouverture des tests, sans TDD à la validation du commit. Tant que le test est nommé preuve, ce point n’admet ni exception, ni report, ni requalification qui laisserait le test en place ; `écarté` ne vaut que pour un point non fondé (preuve déjà retirée, ou test qui n’est pas la preuve), sur décision de l’utilisateur. Pour garder le test, l’utilisateur le fait réécrire en invariant positif durable, ou ne le nomme plus preuve au plan (ou à la spec, par [amendement](./amendement)) ; sinon la [clôture](./cloture#preuves-ponctuelles-au-bilan) refuse.
 
 ### Taille et rangement
 
@@ -87,7 +98,7 @@ Un bloquant est toujours à corriger : son bilan justifie sa gravité. Si le co�
 
 Quand la correction pèse nettement plus lourd que le problème, le relecteur propose aussi l’**option la moins chère** : documenter la limite, un message d’erreur clair, ou un chantier séparé. Pour un bloquant, cette option doit supprimer le problème (refuser un cas par une erreur claire plutôt que le prendre en charge, par exemple) : documenter ou reporter ne suffit pas.
 
-L’agent présente à l’utilisateur chaque point par son identifiant suivi d’un résumé du problème, puis la correction, les deux coûts, le verdict du relecteur et son propre avis : `RD1, la liste vide plante l’affichage : je propose…, ça coûte…, sinon…, avis : …`. Une décision ou un bloquant vient en plus avec les options, une recommandation et la conséquence de chacune. Corriger n’est pas le choix par défaut : l’utilisateur tranche avec les deux coûts sous les yeux, sauf les corrections directes en supervision `light`, que l’agent fait sans demander à l’utilisateur et lui annonce en une ligne chacune. Les mêmes règles de présentation valent pour `spec-critic` à la [signature](./signature), où l’utilisateur tranche chaque point à tous les niveaux, et pour `overfit-checker` à l’[implémentation](./implementation), qui classe ses points comme le relecteur.
+L’agent présente à l’utilisateur chaque point par son identifiant suivi d’un résumé du problème, puis la correction, les deux coûts, le verdict du relecteur et son propre avis : `RD1, la liste vide plante l’affichage : je propose…, ça coûte…, sinon…, avis : …`. Une décision ou un bloquant vient en plus avec les options, une recommandation et la conséquence de chacune. Corriger n’est pas le choix par défaut : l’utilisateur tranche avec les deux coûts sous les yeux, sauf les corrections directes en supervision `light`, que l’agent fait sans demander à l’utilisateur et lui annonce en une ligne chacune, et le [retrait d’une preuve ponctuelle](#tests-de-chantier-et-preuves-ponctuelles). Les mêmes règles de présentation valent pour `spec-critic` à la [signature](./signature), où l’utilisateur tranche chaque point à tous les niveaux, et pour `overfit-checker` à l’[implémentation](./implementation), qui classe ses points comme le relecteur.
 
 La revue de l’agent précède celle de l’utilisateur, elle ne la remplace pas. Voir [Relire du code généré](../agent/revue).
 
@@ -98,7 +109,7 @@ Qui décide du traitement dépend du [niveau de supervision](../fondations/super
 - **`full`** : l’utilisateur décide du traitement de chaque point ;
 - **`light`** : l’agent fait les corrections directes sans demander à l’utilisateur (`corrigé` ou `test ajouté`) et les lui annonce ; les décisions et les bloquants reviennent à l’utilisateur, comme en `full`, et requalifier un bloquant aussi. Une correction directe qui se révèle autre chose en cours de route (elle touche la spec, un test figé, une interface publique, ou une autre correction s’impose) redevient une décision et revient à l’utilisateur.
 
-À tous les niveaux, une correction qui demande d’amender la spec, ou de modifier ou retirer une assertion figée, arrête l’agent, qui sollicite l’utilisateur avec options, recommandation et conséquence. Ajouter un test, ou le reformuler sans changer ses assertions, n’est pas soumis à l’utilisateur en `light`.
+À tous les niveaux, une correction qui demande d’amender la spec, ou de modifier ou retirer une assertion figée, arrête l’agent, qui sollicite l’utilisateur avec options, recommandation et conséquence. Ajouter un test, ou le reformuler sans changer ses assertions, n’est pas soumis à l’utilisateur en `light`. Seule exception à l’arrêt sur une assertion figée : le retrait d’une preuve ponctuelle nommée au plan (ou à la spec, sans plan), dans la tranche qui la retire ou sur un point `RB`.
 
 Les traitements possibles :
 
@@ -112,6 +123,8 @@ Les traitements possibles :
 | Un sujet pour plus tard, ou un chantier séparé | **reporté** : vers un autre chantier, la section « Suites » du bilan (une suite `Fn`, citable `FIX-22/F1`), ou une tranche suivante (`reporté (tranche N)`), où il devra être repris et traité |
 | Une gravité mal évaluée | **requalifié** (`requalifié (RB4)`), repris sous son nouvel identifiant |
 | Un point devenu caduc | **sans objet** |
+
+Les points reportés à reprendre sont donnés par `atelier review-ids` (`postponed`) : pendant une revue de tranche, ceux qui visent la tranche en cours ou une tranche passée ; pendant la revue du chantier, celle d’un chantier à tranche unique ou la revue d’ensemble d’un EPIC, tous les reports à une tranche, puisqu’aucune revue de tranche ne suivra. Un traitement `reporté` qui nomme une tranche compte comme un report à cette tranche, même s’il cite aussi un autre chantier.
 
 Une limite documentée plutôt que corrigée se consigne `corrigé`, avec le commit de la documentation. `écarté` reste réservé au point non fondé.
 
@@ -152,7 +165,7 @@ Sans validation de l’IA ni accord de l’utilisateur, rien n’est écrit : la
 
 Puis la spec et `review.md` sont commitées, avec le sujet qu’indique `set-reviewed`, construit selon la convention de commit (`docs(work-items): [<ID>] review <tranche>` par défaut). Dans un [compagnon](../projet/compagnon), `atelier set-reviewed` indique à la place `atelier commit-docs <ID> 'review <tranche>' <spec> <review.md>`, qui commite dans le compagnon, avec le sujet `docs(work-items)` quel que soit `commitFormat`, et le pousse. Il n’y a pas de commande « tranche suivante » : c’est la validation de la revue qui fait avancer.
 
-La commande refuse sans spec signée, avec du code ou une spec non commités, en TDD si les tests ne sont pas figés ou ont changé depuis leur gel, pour une « tranche vide » (rien n’a été commité hors du dossier du chantier depuis le début de la tranche ; en TDD, les tests ne comptent pas ; exception, hors compagnon : une tranche que le plan déclare « — sans livrable de code » n’est pas vide dès qu’un document du dossier du chantier autre que `spec.md` et `review.md` a été commité depuis son début, dans un commit qui ne touche ni l’un ni l’autre), si le début de la tranche n’est plus un ancêtre de `HEAD` (après un rebase : c’est à l’utilisateur de corriger `slice_base`), pour une tranche en TDD sans trace du passage d’`overfit-checker` (voir [Implémentation](./implementation)), pour une revue devenue obsolète sans nouvelle section de la portée dont le commit revu est postérieur à l’ancien `reviewed_commit`, ou si `review.md` a un problème, notamment : aucune section de la portée en cours, un titre de revue mal formé, un point dont la dernière occurrence n’a pas de traitement, un identifiant présenté deux fois comme nouveau, un `RB` sous « À discuter » (ou l’inverse), une cellule « Point » mal formée (ancien format `B1.`), une ligne `RB…` / `RD…` hors d’un tableau de points, une ligne au nombre de cellules différent de l’en-tête (un `|` non échappé en `\|`), un titre proche de `### Bloquant` dont les points ne seraient pas lus, un `(repris)`, un `(ex-…)` ou un `requalifié` sans renvoi.
+La commande refuse sans spec signée, avec du code ou une spec non commités, en TDD si les tests ne sont pas figés ou ont changé depuis leur gel, pour une « tranche vide » (rien n’a été commité hors du dossier du chantier depuis le début de la tranche ; en TDD, les tests ne comptent pas ; hors compagnon, deux écritures d’atelier dans le dossier d’un autre chantier ne comptent pas non plus : la fermeture d’une suite, c’est-à-dire le `report.md` du chantier nommé par un commit `close <ID>/Fn` ou par son annulation par `git revert`, et le `plan.md` de l’EPIC parent (`rel_parent`), quel que soit le commit ; exception, hors compagnon : une tranche que le plan déclare « — sans livrable de code » n’est pas vide dès qu’un document du dossier du chantier autre que `spec.md` et `review.md` a été commité depuis son début, dans un commit qui ne touche ni l’un ni l’autre), si le début de la tranche n’est plus un ancêtre de `HEAD` (après un rebase : c’est à l’utilisateur de corriger `slice_base`), pour une tranche en TDD sans trace du passage d’`overfit-checker` (voir [Implémentation](./implementation)), pour une revue devenue obsolète sans nouvelle section de la portée dont le commit revu est postérieur à l’ancien `reviewed_commit`, ou si `review.md` a un problème, notamment : aucune section de la portée en cours, un titre de revue mal formé, un point dont la dernière occurrence n’a pas de traitement, un identifiant présenté deux fois comme nouveau, un `RB` sous « À discuter » (ou l’inverse), une cellule « Point » mal formée (ancien format `B1.`), une ligne `RB…` / `RD…` hors d’un tableau de points, une ligne au nombre de cellules différent de l’en-tête (un `|` non échappé en `\|`), un titre proche de `### Bloquant` dont les points ne seraient pas lus, un `(repris)`, un `(ex-…)` ou un `requalifié` sans renvoi.
 
 ## Obsolescence de la revue
 
@@ -164,6 +177,8 @@ La [clôture](./cloture) vérifie que le code clôturé est celui qui a été re
 - un rebase, qui fait disparaître le commit revu de l’historique. Pour un EPIC à branche d’intégration, un rebase de la branche d’intégration ou un enfant fusionné par squash efface les commits revus des enfants : la clôture de l’EPIC le refuse en nommant l’enfant.
 
 Exception pour un `SPIKE` en TDD dont la revue du chantier est enregistrée : un fichier ramené à son état de la base et commité ([retrait du code avant la clôture](./cloture#cloture-d-un-spike)) ne la rend pas obsolète, et un test figé ramené ainsi ne compte pas comme modifié ; toute autre modification compte.
+
+Exception pour la [montée de version](./cloture#_5-montee-de-version) : avec une clé [`version`](../reference/configuration#montee-de-version) valide, un commit qui n’est pas une fusion, qui ne touche que des fichiers de `version.files` et qui ne fait qu’y remplacer un numéro de version par un autre, ligne pour ligne, ne rend pas la revue obsolète. Toute autre modification de ces fichiers compte comme du code. Cette exception ne vaut que pour la revue : la tranche vide, la garde TDD et l’étape suivante voient ce commit comme du code.
 
 Les commits de documentation (chemins libres, dossier du chantier) ne la rendent pas obsolète : le bilan s’écrit après. `/atelier:status` indique si la revue est à jour, et sinon pourquoi.
 

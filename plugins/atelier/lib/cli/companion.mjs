@@ -2,7 +2,7 @@
 
 import { existsSync, mkdirSync, readFileSync, writeFileSync } from 'node:fs'
 import { dirname, join, relative, resolve } from 'node:path'
-import { LOCAL_SETTINGS } from '../common.mjs'
+import { LOCAL_SETTINGS } from '../common-code-paths.mjs'
 import { isWithin, mergeRegistry, settingsProblem, withAdditionalDirectory, withExcludeLine } from '../companion.mjs'
 import { commandClone, commandCreate } from './companion-create.mjs'
 import { commandPrepare } from './companion-prepare.mjs'
