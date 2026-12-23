@@ -1,6 +1,6 @@
 # 0058. Un test qui ne valide que son chantier ne reste pas dans la suite : il devient un invariant positif durable, ou une preuve ponctuelle nommée d’avance puis retirée
 
-- Date :
+- Date : 2026-12-23
 - Chantiers d'origine : FEAT-81
 <!-- Champs facultatifs, une ligne chacun, sous Chantiers d'origine :
 - Décision prise le : AAAA-MM-JJ (ADR de rattrapage seulement : date de la décision d'origine)

@@ -61,3 +61,5 @@ Une entrée écrite par l'IA sans accord de l'utilisateur, à tout niveau de sup
 - Contexte : AB1, AB2 et AD1 à AD7 de `spec-critic`, tous retenus.
 - Écarté : déplacer le nommage des tests et la liste blanche dans `CLAUDE.md` (AD1), parce que l'AC-10 veut la règle dans l'ADR ; ils y restent sous un principe unique.
 - Conséquence : les textes livrés reprennent les formulations de l'ADR, plus précises que le §2 de la spec : un test sur un texte peut aussi vérifier l'absence d'une forme interdite (ADR 0049, AB2) ; une forme retirée n'a aucun test durable (AD2) ; en `minimal`, une preuve nommée est inscrite au dossier de décisions (AD4).
+
+## 2026-12-23 : ADR 0058 acceptée par Claude
