@@ -39,6 +39,22 @@ Chaque session part d’un conteneur neuf et installe ainsi la dernière version
 
 En cloud, l’imbrication des sous-agents est souvent coupée : l’autopilot mène alors les étapes en [mode direct](../agent/autopilot#le-mode-direct), et le réglage `env` qui rétablit un contexte neuf par étape est dans [Garanties et limites](../reference/limites#l-autopilot-et-la-version-de-claude-code).
 
+## Régler son nom
+
+atelier inscrit le [nom de l’utilisateur](../reference/configuration#nom-de-l-utilisateur) dans ce que celui-ci signe, accepte ou valide, et refuse de le faire sans nom. Sur un poste, le nom se règle une fois, dans une session Claude Code :
+
+```text
+/atelier:set-user Prénom Nom
+```
+
+En session cloud, un nom réglé par cette commande disparaît avec le conteneur. Le réglage durable est la variable `ATELIER_USER`, à ajouter aux variables de l’environnement cloud :
+
+```text
+ATELIER_USER=Prénom Nom
+```
+
+Le nom se saisit à l’identique sur chaque poste et dans chaque environnement cloud.
+
 ## Initialiser un projet
 
 Dans une session Claude Code ouverte sur le répertoire du projet (les commandes `/atelier:*` ne se lancent pas dans un terminal) :

@@ -147,14 +147,6 @@ export function today() {
   return new Date().toISOString().slice(0, 10)
 }
 
-export function gitUserName(projectRoot) {
-  try {
-    return execFileSync('git', ['config', 'user.name'], { cwd: projectRoot, encoding: 'utf8' }).trim()
-  } catch {
-    return 'inconnu'
-  }
-}
-
 // ---------- Git and working tree ----------
 
 export function git(projectRoot, gitArguments) {

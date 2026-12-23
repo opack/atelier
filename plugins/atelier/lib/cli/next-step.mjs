@@ -26,6 +26,7 @@ import { workItemIndex, formatRelations, needsIndex, relationsSummary } from './
 import { reviewSummary } from './review.mjs'
 import { resumedSliceFact, sliceDeliveredFiles, slicePosition } from './slices.mjs'
 import { configFileLabel } from './spec.mjs'
+import { userName } from './user.mjs'
 import { versionKeyWarnings } from './version-bump.mjs'
 import { readBypass } from './write-guard.mjs'
 
@@ -203,7 +204,8 @@ export function commandStatus(options) {
     return
   }
   if (options.includes('--json')) {
-    console.log(JSON.stringify(summary, null, 2))
+    // Added here, not in readStatus: only the skills need the name.
+    console.log(JSON.stringify({ ...summary, userName: userName() }, null, 2))
     return
   }
   if (options.includes('--band')) {
