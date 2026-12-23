@@ -89,7 +89,7 @@ Un chantier clos rebloque le code sur sa branche : toute modification ultérieur
 
 ### Remonter après la fusion d’un autre chantier
 
-Si un autre chantier a pris le numéro entre-temps, la remontée se fait après `done` : fusionner la branche par défaut dans la branche du chantier, puis lancer `atelier bump-version <niveau>`. En cas de conflit sur la ligne de version, reprendre la version de la branche par défaut par git, commiter la fusion, puis relancer la montée.
+Si un autre chantier a pris le numéro entre-temps, la remontée se fait après `done` : fusionner la branche par défaut dans la branche du chantier, puis lancer `atelier bump-version <niveau>`. En cas de conflit sur la ligne de version, reprendre la version de la branche par défaut par git, commiter la fusion, puis relancer la montée. Dans un clone neuf, la montée se fait [hors de `atelier bump-version`](../reference/limites#la-montee-de-version).
 
 ## 6. PR
 

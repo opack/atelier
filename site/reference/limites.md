@@ -6,7 +6,7 @@ atelier est un garde-fou contre l’oubli, pas une barrière. Il empêche de sau
 
 - Les **outils d’édition** de l’agent ne peuvent pas écrire de code sans chantier signé, modifier des tests figés, écrire dans l’état d’atelier, modifier les champs réservés de la spec, ni modifier une spec signée sans trace datée dans « Amendements », ni écrire un ADR accepté, remplacé ou rejeté (seul `/atelier:adr` le fait). Voir [Garde d’écriture](./configuration#garde-d-ecriture).
 - Le **contrôle de fin de tour** repère, après coup, ce qui a échappé à la garde : du code modifié sans chantier signé, un test figé modifié, des contrôles rouges, un ADR accepté, remplacé ou rejeté modifié.
-- La **clôture** refuse un chantier dont du code a changé depuis la revue (commit, fusion, rebase), ou dont la spec a été amendée depuis.
+- La **clôture** refuse un chantier dont du code a changé depuis la revue (commit, fusion, rebase ; hors [montée de version](#la-montee-de-version)), ou dont la spec a été amendée depuis.
 - Les **contrôles** ne sont pas relancés sur un état du code déjà vert au niveau complet : `atelier checks`, `close-check`, `set-status done` et le contrôle de fin de tour partagent ce résultat, que donnent aussi les [contrôles lancés à l’identique par l’agent](./configuration#controle-lance-par-l-agent) ; un vert obtenu par une [commande réduite](#la-commande-reduite) ne vaut que pour la fin de tour. L’état est une empreinte git de l’arbre de travail : un changement limité à un fichier ignoré, à la version de Node ou à l’environnement n’est pas vu, y compris à la clôture. `atelier checks --force` relance. Voir aussi [L’enregistrement des verts](#l-enregistrement-des-verts).
 - La **trace** (spec, décisions, revue, bilan, commits identifiés) reste dans git, quoi qu’il arrive au plugin.
 - Les **relectures prescrites** (spec, tests, surapprentissage d’une tranche en TDD, code, ADR) sont exigées par la commande qui clôt l’étape (`sign`, `freeze-tests`, `set-reviewed`, `adr accept`), à tous les niveaux de supervision et même débrayé, y compris quand l’agent lance la CLI directement, sans skill ni hook. Voir [Des relectures exigées par la CLI](../fondations/supervision#des-relectures-exigees-par-la-cli).
@@ -65,6 +65,7 @@ Une [montée de version](./configuration#montee-de-version) ne périme pas la re
 - **Montée déjà faite** : après la revue, tout commit de cette forme fait répondre « déjà montée », y compris une dépendance montée. Une montée s’annule alors par `git reset`, pas par `git revert`.
 - **Nouvelle revue après la montée** : une relance de la clôture peut monter une seconde fois, ce qui saute un numéro.
 - **Chantiers parallèles** : deux chantiers montés du même cran livrent le même numéro sans conflit de fusion. La [remontée](../cycle/cloture#remonter-apres-la-fusion-d-un-autre-chantier) reste à la main.
+- **Remontée depuis un clone neuf** : un chantier clos n’est actif que par un pointeur local, non versionné. Ailleurs (session cloud, autre poste), `atelier bump-version` répond qu’aucun chantier n’est actif et `/atelier:use` refuse un chantier clos. La sortie consiste à lancer la commande de `version.command`, puis à commiter les seuls fichiers de `version.files` avec le sujet d’une montée (`atelier conventions commit chore release <ID> '<version>'`).
 
 La commande `atelier bump-version` a aussi les limites suivantes :
 
