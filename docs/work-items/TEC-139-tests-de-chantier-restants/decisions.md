@@ -30,14 +30,14 @@ Retraits et réductions (`plugins/atelier/test/`) :
 | `docs-slices-no-code` › 5 tests sur la skill `review`, la conception, la revue, la référence des commandes et le site | C | textes non gardés ; comportement dans `slices-no-code.test.mjs` |
 | `docs-adr` › « l'étape 4 du §5 porte la recette… » | C, A | réduit : « l'étape de la skill que nomme ADR_CREATION_RECIPE existe et appelle la commande qu'elle donne » ; codes 3 et 5 de la commande dans `registry-adr.test.mjs`, leur mention dans la skill n'est plus vérifiée |
 | `docs` › « fait créer le squelette d'un compagnon neuf… » (assertion `git init`) | A | appel d'`atelier companion create` sur l'entrée standard, même test |
-| `docs` › « signale les contrôles qui parcourent tout le dossier… » (2 tests) | C | aucune : perte assumée |
+| `docs` › « signale les contrôles qui parcourent tout le dossier… » (2 tests) | C | aucune : formulation, aucun contrat avec le code |
 | `companion-tree-places` (assertion `/arbre/`) | A | « dépôt distinct du projet » et « un dossier qui le contient », même test |
 | `problems-command` › « doublon dans l'arbre courant… » et le test des sorties `--json`, `--ready`, `--problems` | A | une seule ligne d'erreur, avec le renvoi ; sortie d'erreur vide pour les autres |
 | `ready-git` › « deux dossiers du même identifiant… » | A | sortie d'erreur vide |
 | `pointer` › « actif par le repli… » (« déduit des commits ») | A | présence de « (par `branch:`) », absence sous pointeur |
 | `conventions` › « une sous-commande hors branch et commit… » (cas `reserves-id`) | A | cas `inconnue` et `['branch', 'commit']` |
 
-Renommages : ceux du plan, tous faits (tests et `describe`).
+Renommages : ceux du plan, tous faits (tests et `describe`). S'y ajoute le `describe` de `docs-adr` : « /atelier:plan : recette de création d'un ADR » devient « ADR creation recipe cited by the CLI messages ».
 
 Essais de mise en échec, source cassée puis restaurée, tous concluants : `docs-slices-no-code` (template, skill, planner, `noCodeSlices`), `docs-adr` (étape retirée, commande changée, constante reformulée), `problems-command`, `ready-git`, `conventions`, `pointer`.
 
