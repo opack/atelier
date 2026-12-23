@@ -35,7 +35,7 @@ Une tranche qui ne livre que des documents du dossier du chantier (journal, ADR 
 3. Templates anglais et test de parité (à couper en deux si la relecture dépasse 15 minutes) — AC couverts : AC-7 — TDD : oui
 4. Plan, tranches, gel, réouverture et `set-tdd` par langue — AC couverts : AC-5, AC-6, AC-15 — TDD : oui
 5. Revue par langue : points, sections, validation, `set-reviewed` — AC couverts : AC-4, AC-5, AC-6, AC-15 — TDD : oui
-6. Bilan, suites, décisions (`atelier move`) et `close-check` par langue — AC couverts : AC-5, AC-6, AC-10, AC-15 — TDD : oui
+6. Bilan, suites, décisions (`atelier move`) et `close-check` par langue — AC couverts : AC-4, AC-5, AC-6, AC-10, AC-15 — TDD : oui
 7. ADR par langue : création, liste, acceptation, rejet — AC couverts : AC-11, AC-15 — TDD : oui
 8. Garde d'écriture : `language` figé, amendements et ADR anglais protégés — AC couverts : AC-3, AC-18 — TDD : oui
 9. Langues mêlées et étape `unreadable` : `list`, `overview`, `follow-ups`, `list --ready`, lots d'EPIC — AC couverts : AC-3, AC-4, AC-9 — TDD : oui
@@ -48,8 +48,9 @@ Une tranche qui ne livre que des documents du dossier du chantier (journal, ADR 
 ## Risques et points d'attention
 <!-- - risque : parade -->
 - Paramètre `vocabulary` oublié, lecture en français sans message : règle d'architecture et pseudo-langue.
+- Tranche 9 : `openFollowUps` et `lib/cli/relations.mjs` lisent les suites avec `VOCABULARY` depuis la tranche 6 : les passer à la langue de chaque bilan.
 - `VOCABULARY` passé explicitement en attendant la conversion d'un module (tranches 2 à 9) : un test ajouté à la tranche 12 l'interdit dans `lib/`, valeurs par défaut de `parseAmendments` et `appendAmendmentEntry` et `REQUIRED_SECTIONS` comprises.
-- Tranche 9 : dès la tranche 4, `status`, `status --json` et `status --band` peuvent sortir en erreur sur un chantier signé de langue inconnue qui a un plan ; à couvrir avec l'étape `unreadable`, comme le démarrage de session (erreur) et le contrôle de fin de tour (contrôles non lancés). `close-check` sort aussi en erreur sans nommer la spec : `requireWorkItemVocabulary` donne déjà le bon message. Ajouter un test au refus de `review-ids`, déjà en place.
+- Tranche 9 : dès la tranche 4, `status`, `status --json` et `status --band` peuvent sortir en erreur sur un chantier signé de langue inconnue qui a un plan ; à couvrir avec l'étape `unreadable`, comme le démarrage de session (erreur) et le contrôle de fin de tour (contrôles non lancés). Ajouter un test au refus de `review-ids`, déjà en place.
 - Tranche 9 : `check-plan` d'un EPIC anglais lit encore la section « Lots » et ses colonnes en français, et le refuse.
 - Tranche 8 : la garde refuse déjà les écritures de code d'un chantier signé de langue inconnue, mais son message renvoie vers `.claude/atelier.json` au lieu de la spec.
 - Tranche 13 : le site décrit le point de départ de `new-tests` avec le seul mot-clé « gel quitté ».

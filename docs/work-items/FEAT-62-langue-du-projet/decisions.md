@@ -239,3 +239,13 @@ Une entrée écrite par l'IA sans accord de l'utilisateur, à tout niveau de sup
 
 ## 2026-12-23 : OD25, un test figé précisé
 - Le message français cite lui aussi les formes admises, dont `Aucun`. Le test `[TEC-15 AC-6]` de `review-points-checks.test.mjs` cherchait la cellule fautive n'importe où dans le message ; il la cherche désormais en tête, où elle est citée. Le résultat attendu ne change pas (AC-1). Écarté : une exception pour le français dans le code ; un message français sans `Aucun`.
+
+## 2026-12-23 : tranche 6, langue inconnue, portée à moitié traduite et fermeture française
+- Contexte : trois décisions rendues avec les tests de la tranche 6.
+- Décisions :
+  - AC-4 s'ajoute à la tranche 6 : `close-follow-up`, `move`, `close-check` et `set-status done` refusent une langue inconnue avant toute écriture.
+  - Une ligne de portée à moitié traduite dans un `decisions.md` anglais (`- Scope : projet, ADR 0099`, `- Portée : project, …`) est refusée par `close-check`, en citant `Scope : project`, comme les reports à moitié traduits (OD24).
+  - Une fermeture de suite écrite en français dans un bilan anglais (`- faite le …`) n'est pas signalée : ni code ni test.
+- Options écartées : reporter AC-4 à la tranche 9 ; ne pas refuser la portée à moitié traduite ; refuser la fermeture française.
+- Raison de la dernière : `close-follow-up` écrit la fermeture dans la langue du bilan ; le cas demande une saisie à la main dans la mauvaise langue.
+- Conséquence : une telle fermeture est lue comme un détail de la suite, qui reste affichée comme ouverte.
