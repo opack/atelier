@@ -94,3 +94,27 @@ Informations : remarques du relecteur sans rien à trancher, sans identifiant ; 
   - Le contrat de `helpers-decisions.mjs` ne cite, pour `reference`, que le titre proche de « Bloquant » : incomplet, pas faux.
 - Bilan de la revue : correction vérifiée, aucun point nouveau. Autopilot mené en mode `direct` (AC-17).
 - Validée par : utilisateur (supervision light, mais 1 point(s) attendent l’utilisateur)
+
+## Revue 1 : tranche 3 : 2026-12-23
+- Commit revu : 7e7a04cef49bec689d4d31059efdf4d203617c9b
+- Base : 6bb21eaa51bd56047918f00877578897011fa2ba (slice_base)
+
+### Bloquant
+| Point | Fichier | Traitement |
+|---|---|---|
+| Aucun | | |
+
+### À discuter
+| Point | Fichier | Traitement |
+|---|---|---|
+| Aucun | | |
+
+- Informations :
+  - Chantier `tdd: no` : une tranche retirée du plan figure sur la ligne groupée sans le défaut « retirée du plan » ; rien n'est omis.
+  - L'en-tête de `helpers-decisions.mjs` est dépassé pour la catégorie 3 et le `commit` nul : à corriger quand la tranche 4 touchera ce fichier.
+  - `sliceTddReasons` relit la section « Tranches » avec ses propres motifs, en double de `sliceEntries` : un changement de forme devra toucher les deux.
+  - Branche d'intégration divergente ou absente : la tranche 1 sort bien, avec une cause imprécise (« introuvable »).
+  - Un `slice_base` corrigé à la main avec un hash court est dit introuvable ; échec visible, aucun cas dans l'historique.
+  - Les plans antérieurs donnent rarement une raison entre parenthèses : défaut fréquent sur eux, jusqu'au template de la tranche 7.
+- Bilan de la revue : aucun point. Autopilot mené en mode `direct` (AC-17).
+- Validée par : IA (supervision light et aucun point n’attend l’utilisateur)
