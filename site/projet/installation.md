@@ -57,6 +57,8 @@ Dans une session Claude Code ouverte sur le répertoire du projet (les commandes
 
 Si le projet a déjà des identifiants de chantier dans son historique, le compteur les continue.
 
+La première réservation d’un numéro crée la branche `atelier` sur le remote, et chaque réservation y pousse. La protéger chez l’hébergeur contre le force push et la suppression seulement, sans exiger de PR ni de revue : chaque réservation doit pouvoir y pousser. L’exclure aussi d’une CI déclenchée par tout push (voir [La branche `atelier` et ses compteurs](../fondations/chantier#la-branche-atelier-et-ses-compteurs)).
+
 Sur un dépôt qui n’appartient pas à l’utilisateur et où celui-ci ne peut pas ajouter ces fichiers, `init` propose à la place un **dépôt compagnon** : voir [Le dépôt compagnon](./compagnon).
 
 ## Mettre à jour
