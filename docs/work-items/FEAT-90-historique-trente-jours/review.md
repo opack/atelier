@@ -19,7 +19,7 @@ Informations : remarques du relecteur sans rien à trancher, sans identifiant ; 
 | Point | Fichier | Traitement |
 |---|---|---|
 | RD1. Le commentaire du contrat promet un auteur sans aucune adresse | types/overview.d.ts (`HistoryCommit`), lib/history.mjs (`withoutAddresses`) | corrigé (2f73807) |
-| RD2. L'AC-12 dit « toute adresse », le code garde telles quelles celles de forme inhabituelle | spec.md (AC-12) | |
+| RD2. L'AC-12 dit « toute adresse », le code garde telles quelles celles de forme inhabituelle | spec.md (AC-12) | spec amendée (33b22fe) : AC-12 limité aux formes courantes, AC-19 complété (accord Opack, 2026-12-23) |
 | RD3. Trois commits portent l'identifiant du parent EPIC-73 (e670e4e, fa25d7b, a51bda0) | historique de la branche | exception acceptée (Opack, 2026-12-23) : ce sont les amendements de la spec de l'EPIC, l'identifiant décrit le document modifié |
 
 - Informations :
@@ -27,4 +27,4 @@ Informations : remarques du relecteur sans rien à trancher, sans identifiant ; 
   - La borne de FEAT-88 AC-10 autorise 8 appels git, l'historique en fait 2 ; le coût constant se juge en tranche 5 (AC-18).
   - Le nom du test de FEAT-88 AC-10 change sans changer d'assertion ; sa borne change par une autre décision (plan validé).
   - `incomplete` et `mergesUnavailable` sont constants jusqu'aux tranches 2 et 3.
-- Bilan de la revue : aucun bloquant ; RD1 corrigé, RD3 accepté, RD2 attend l'amendement de l'AC-12 (accord de principe d'Opack).
+- Bilan de la revue : aucun bloquant ; RD1 corrigé, RD3 accepté, RD2 réglé par l'amendement de l'AC-12.
