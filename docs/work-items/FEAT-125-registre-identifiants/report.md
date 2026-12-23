@@ -88,6 +88,7 @@ Pour tout projet atelier, mode compagnon compris. État final : 27 AC tenus, 6 t
 - F3 : REF de la lecture des branches : factoriser `otherBranchesPaths`, `workItemFolders` et `readWorkItemIndex`, avec `--no-prune` (ADR 0052).
 - F4 : faire suivre au sujet du commit racine du registre, écrit en français en dur, la langue du projet (ADR 0009).
 - F5 : poser sur GitHub la protection de la branche `atelier` du dépôt (force push et suppression interdits) après la fusion sur `main`.
+  - faite le 2026-12-23 : ruleset « atelier » actif sur la branche `atelier`, sans contournement possible : règles `deletion` et `non_fast_forward` lues par l'API GitHub, après la création de la branche par la première réservation (FIX-138).
 - F6 : factoriser l'écriture atomique d'un fichier : `writePendingNumbers` (`lib/cli/registry-pending.mjs`) recopie `writeJsonAtomically` (`lib/cli/common.mjs`, apporté par FEAT-99) ; un `writeFileAtomically(path, text)` partagé (RD23).
 
 ## 8. Verdict de revue
