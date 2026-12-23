@@ -104,10 +104,9 @@ function specCriteria(body) {
 }
 
 // Problems of the plan of a work item, read in its language, checked by `atelier check-plan` before
-// the plan is committed: no slice, a gap in the numbering, a slice number used twice, a slice without
-// declared TDD, a TDD slice without
-// criteria, a criterion of the spec covered by no slice, a criterion cited but absent from the
-// spec. An EPIC is not checked: its lots have no TDD.
+// the plan is committed: no slice, a gap in the numbering, a slice number used twice, a slice
+// without declared TDD, a TDD slice without criteria, a criterion of the spec covered by no slice,
+// a criterion cited but absent from the spec. An EPIC is not checked: its lots have no TDD.
 export function planProblems(workItem) {
   if ((workItem?.spec?.data?.type ?? '').toUpperCase() === 'EPIC') {
     return []
@@ -147,7 +146,7 @@ export function planProblems(workItem) {
   }
   const covered = new Set(slices.flatMap((slice) => slice.criteria))
   for (const id of specIds.filter((criterion) => !covered.has(criterion))) {
-    problems.push(`${id} : couvert par aucune tranche.`)
+    problems.push(`${id} : couvert par aucune tranche (segment à écrire : « ${plan.coverage} : ${id} »).`)
   }
   return problems
 }
