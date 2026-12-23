@@ -165,3 +165,22 @@ Informations : remarques du relecteur sans rien à trancher, sans identifiant ; 
   - `decisions-companion.test.mjs` importe `./helpers.mjs` sur deux lignes : sans effet, à fusionner si le fichier est rouvert.
   - Une tranche ancienne sans segment « TDD : » au plan n'est pas ajoutée au dossier : seuls d'anciens plans sont concernés.
 - Bilan de la revue : un point, correction directe. Autopilot mené en mode `direct` (AC-17).
+
+## Revue 2 : tranche 5 : 2026-12-23
+- Commit revu : 323355d95c943e0854e09ae66d002a80cf4f9ad1
+- Base : 25a99b45ad6ae7ef31cda2af9810cd57ecedccda (slice_base)
+- Corrections depuis la revue 1 : f68033b
+
+### Bloquant
+| Point | Fichier | Traitement |
+|---|---|---|
+| Aucun | | |
+
+### À discuter
+| Point | Fichier | Traitement |
+|---|---|---|
+| Aucun | | |
+
+- Informations : Aucune.
+- Bilan de la revue : aucun point. Autopilot mené en mode `direct` (AC-17).
+- Validée par : IA (supervision light et aucun point n’attend l’utilisateur)
