@@ -2,13 +2,13 @@
 id: FEAT-82
 type: FEAT
 title: Supervision minimal
-status: draft
+status: signed
 tdd: yes
 supervision: light   # full | light | minimal : vide = défaut du projet (full), fixé à la signature
 branch: feat/FEAT-82-supervision-minimal
 created_at: 2026-12-06
-signed_by:
-signed_at:
+signed_by: Opack
+signed_at: 2026-12-23
 rel_parent: EPIC-68
 rel_depends_on: FEAT-77, FEAT-79
 rel_origin: FEAT-79/F2, FEAT-79/F4, FEAT-77/F4
