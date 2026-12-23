@@ -15,7 +15,7 @@ Le code généré se relit comme n’importe quel code, avec quelques pièges en
 - [ ] Toute API, méthode ou option appelée existe (vérifiée dans la doc ou le code, pas dans la mémoire de l’agent)
 - [ ] Aucune dépendance ajoutée sans raison ; sinon : maintenue, licence et taille acceptables
 - [ ] Les tests testent un comportement ; aucun test supprimé, assoupli ou désactivé (hors preuve ponctuelle nommée)
-- [ ] Aucun [test de chantier](../cycle/tests#tests-du-projet-et-tests-de-chantier) ne reste dans la suite après la dernière tranche de code
+- [ ] Aucun test de chantier ne reste dans la suite après la dernière tranche de code
 - [ ] Les contrôles ont été relancés par moi ou la CI
 
 ### Maintenabilité
