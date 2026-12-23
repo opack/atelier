@@ -38,7 +38,7 @@ Plugin Claude Code (et sa marketplace) qui outille un process de développement 
   - le job `tests` est obligatoire pour fusionner sur `main` (pas sur `epic/**`)
   - `npm run build` dans `site/` contrôle le site construit
 - Limite : un fichier de test lancé seul par `node --test <fichier>` n'est pas isolé de la configuration git de la machine ; ajouter `--import ./scripts/git-test-env.mjs`.
-- Mesure : `npm run measure:tests` mesure la suite (durée, processus lancés) par fichier, ou en entier avec `-- --suite`
+- Mesure : `npm run measure:tests` mesure la durée et les processus lancés par fichier de test ; `-- --suite`, la durée de la suite entière.
 - Validation du plugin : `claude plugin validate .` et `claude plugin validate ./plugins/atelier`.
 - Essai local : `claude --plugin-dir ./plugins/atelier` dans un autre projet ; `/reload-plugins` après modification.
 - Version : avant chaque fusion sur `main`, `npm run version:patch` (ou `version:minor`) ; Claude Code ne récupère une nouvelle version du plugin que si son numéro change.
@@ -55,7 +55,7 @@ Un test cité entre parenthèses (`plugins/atelier/test/`) vérifie la règle ; 
 - Termes des documents de chantier : tirés de `VOCABULARY` (`lib/vocabulary.mjs`), jamais en dur ; y ajouter tout terme nouveau, que le test ne peut pas détecter (`architecture-vocabulary.test.mjs`, ADR 0009).
 - Noms de fichiers et de dossiers des chantiers, prefix et scope des commits de documents : tirés de `FIXED_NAMES` (`lib/common.mjs`), jamais en dur dans `lib/` (`architecture-names.test.mjs`, ADR 0015).
 - Identifiants du code en anglais : `work item`, `review`, `report`, `slice`, jamais `chantier`, `revue`, `bilan`, `tranche` (`architecture-identifiers.test.mjs`).
-- Texte du site (`site/`) : documentation technique, sans adresse au lecteur, consignes à l'infinitif, titres jamais interrogatifs (`docs-style.test.mjs`, ADR 0049).
+- Texte du site (`site/`) : documentation technique, sans adresse au lecteur, consignes à l'infinitif, titres jamais interrogatifs (ADR 0049 ; `docs-style.test.mjs` ne refuse que les marqueurs visibles).
 - Textes destinés à l'utilisateur en français ; code et commentaires en anglais.
   - Un chantier qui rend la langue réglable distingue la langue du projet (documents, commits, PR) de celle de l'utilisateur (échanges), jamais un seul réglage : voir ADR 0009.
 - Ni repli pour une ancienne version d'un outil (documenter la version requise), ni compatibilité pour un usage sans cas réel, tant qu'atelier ne sert que son auteur.
@@ -67,7 +67,7 @@ Un test cité entre parenthèses (`plugins/atelier/test/`) vérifie la règle ; 
 - Les skills ne posent de questions que sur ce qui manque dans les documents.
 - Un document de chantier ou un ADR ne se commite que par `atelier commit-docs` (`architecture-commits.test.mjs`).
 - Toute évolution du comportement d'un hook : test dans `plugins/atelier/test/`.
-- Les tests appellent la CLI dans leur propre processus, par `runCli` (`test/helpers.mjs`) ou les utilitaires bâtis dessus ; ils ne lancent `bin/atelier` que pour un test de bout en bout (cas : ADR 0033)
+- Les tests appellent la CLI dans leur propre processus, par `runCli` (`test/helpers.mjs`) ou les utilitaires bâtis dessus ; ils ne lancent `bin/atelier` que pour un test de bout en bout (cas : ADR 0033).
 - Un test de la suite protège un comportement durable : un test qui ne sert qu'à valider son chantier devient un invariant positif durable, ou une preuve ponctuelle nommée d'avance puis retirée (ADR 0058).
 
 ## Process (atelier)
