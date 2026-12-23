@@ -15,7 +15,7 @@ rel_origin: FEAT-79/F2, FEAT-79/F4, FEAT-77/F4
 spec_reviewed_at: 2026-12-23
 slice_tdd: yes
 tests_reviewed_at: 2026-12-23
-tests_commit: 
+tests_commit: 83e0462
 slice: 2
 overfit_checked_at: 
 slice_base: 100778748ea6fbcf165e35be43c5a9f99161d695
@@ -142,3 +142,4 @@ Dépôts git de fixture : chantier à plusieurs tranches avec réouverture par l
   - Tests figés modifiés pendant la revue du chantier après une dernière tranche sans TDD (§2, §3, AC-6), parce qu'ils changent alors sans réouverture ni tranche en cours.
   - Dépendance à FEAT-81 (`rel_depends_on`, §3), parce qu'il définit la forme des preuves et modifie les mêmes skills, agents, templates et pages du site.
 - 2026-12-23 : tests rouverts (gel quitté : 0d97d9b) (Claude) : OD1, OD2 et OD3 : ajouter les cas qu’une omission muette laisserait passer (AC-5), sans modifier d’assertion
+- 2026-12-23 : tests regelés : 83e0462
