@@ -51,3 +51,5 @@ Une entrée écrite par l'IA sans accord de l'utilisateur, à tout niveau de sup
 - AB1 : la montée d'une dépendance dans un fichier déclaré passe pour neutre ; risque accepté et écrit dans l'ADR, avec le conseil de déclarer un fichier sans dépendances. Écarté : ne rendre neutre que la version du projet en vérifiant aussi l'origine `bump-version` du commit, parce qu'aucun cas réel ne justifie ce concept de plus.
 - AD1 : le titre porte la règle principale et l'exception. AD2 : un commit de fusion n'est jamais une montée de version. AD3 : « sans nouvelle revue » sauf conflit avant la clôture. AD4 : définition du commit revu et contrôle des commits revus des enfants d'un EPIC repris de l'ADR 0007.
 - Conséquence : la spec est à amender (limite AB1 dans AC-16, commit de fusion AD2 dans la règle de neutralité et ses critères).
+
+## 2026-12-23 : ADR 0045 acceptée par Claude

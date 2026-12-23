@@ -1,6 +1,6 @@
 # 0045. Une revue se prouve par l'historique git ; seule une montée de version déclarée ne la périme pas
 
-- Date :
+- Date : 2026-12-23
 - Chantiers d'origine : TEC-3, FIX-28, FEAT-21, FEAT-114
 - Remplace : 0007
 <!-- Champs facultatifs, une ligne chacun, sous Chantiers d'origine :
