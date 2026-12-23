@@ -63,3 +63,9 @@ Une entrée écrite par l'IA sans accord de l'utilisateur, à tout niveau de sup
 - Écarté : la laisser dans la seule spec, parce qu'elle ne s'imposerait pas aux chantiers suivants.
 - Conséquence : ADR proposé, à accepter ou rejeter avant la clôture.
 - Portée : projet, ADR 0060
+
+## 2026-12-23 : relecture de l'ADR 0060 (AD1 à AD6)
+- Contexte : passage de `spec-critic`, sans point bloquant ; l'utilisateur a retenu les six précisions.
+- Conséquence : l'ADR fixe la valeur et la date montrées (AD1), les ancêtres d'une fusion (AD2), la portée au-delà des trois décisions (AD3), la lecture à l'emplacement actuel (AD4), et dit ses limites (AD5, AD6).
+
+## 2026-12-23 : ADR 0060 acceptée par Claude

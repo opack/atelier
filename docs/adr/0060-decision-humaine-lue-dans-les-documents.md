@@ -1,6 +1,6 @@
 # 0060. Une décision humaine se reconnaît dans les documents, au premier commit qui la porte, jamais à l'auteur git
 
-- Date :
+- Date : 2026-12-23
 - Chantiers d'origine : FEAT-90
 <!-- Champs facultatifs, une ligne chacun, sous Chantiers d'origine :
 - Décision prise le : AAAA-MM-JJ (ADR de rattrapage seulement : date de la décision d'origine)
@@ -21,8 +21,10 @@ L'historique git n'est pas stable non plus. Un rebase ou un cherry-pick recopie 
 Formule la règle voulue en « doit / ne doit jamais ». Ce que le code n'applique pas encore n'en est pas retiré et n'est
 pas écrit ici. -->
 Une décision humaine doit se reconnaître au contenu des documents de chantier, au premier commit connu qui la porte, et ne doit jamais se déduire de l'auteur ou du committer git :
-- une signature est portée par une spec qui a `signed_by` et `signed_at` et un statut autre que `draft` ; un verdict, par la ligne « Verdict » remplie du bilan ; une fusion, par le statut `done` dans la branche de référence, en suivant le premier parent (une clôture dans un compagnon, ADR 0017) ;
-- le premier commit est celui dont aucun ancêtre ne porte déjà la décision ; entre commits sans lien, le plus ancien par date de commit ;
+- une signature est portée par une spec qui a `signed_by` et `signed_at` et un statut autre que `draft` ; un verdict, par la ligne « Verdict » remplie du bilan ; une fusion, par le statut `done` dans la branche de référence, en suivant le premier parent (une clôture dans un compagnon, ADR 0017) ; cette liste n'est pas limitative : toute autre décision humaine montrée (acceptation d'un ADR, amendement, abandon) doit suivre la même règle, sur le document qui la porte ;
+- le signataire, le verdict et leur date doivent être ceux que porte le document à ce premier commit ; une fusion ou une clôture est datée par son commit ;
+- les documents doivent se lire à leur emplacement actuel, sans suivi des renommages (ADR 0037) ;
+- le premier commit est celui dont aucun ancêtre ne porte déjà la décision (pour une fusion, les ancêtres se comptent en suivant le seul premier parent de la branche de référence, comme dans l'ADR 0029) ; entre commits sans lien, le plus ancien par date de commit ;
 - quand ce premier commit est à la limite d'un historique superficiel, la décision ne doit être attribuée à aucun commit ;
 - le nom de l'auteur git peut être affiché, jamais présenté comme celui de la personne qui a décidé.
 
@@ -43,6 +45,8 @@ Aucun contenu de chantier : ni écart du code, ni plan d'action, ni correction ;
 - Une même décision est montrée une fois, quelle que soit la façon de fusionner.
 - Le format de ces champs devient la source de l'historique : le changer est une rupture de format (ADR 0037).
 - Coût : il faut lire les versions des documents dans l'historique, plus cher que de lire l'auteur d'un commit.
-- Coût : la première valeur commitée fait foi ; un signataire corrigé dans un commit ultérieur garde l'ancien nom tant que le premier commit existe.
+- Coût : un signataire corrigé dans un commit ultérieur garde l'ancien nom tant que le premier commit existe ; de même, un verdict refusé, commité puis remplacé par un verdict accepté, reste montré comme refusé.
+- Limite : le nom montré est celui qu'a enregistré le document, pas une identité vérifiée (ADR 0013).
+- Limite : le commit montré peut changer quand une branche est supprimée, et différer entre deux clones qui ne connaissent pas les mêmes refs.
 - Coût : un déplacement du dossier des chantiers fait passer le commit du déplacement pour le premier.
 
