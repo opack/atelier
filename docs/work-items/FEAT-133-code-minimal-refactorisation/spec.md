@@ -11,13 +11,14 @@ signed_by: Opack
 signed_at: 2026-12-23
 rel_parent: EPIC-131
 spec_reviewed_at: 2026-12-23
-slice_tdd: no
+slice_tdd: 
 adrs_reviewed: 0061, 0066
-slice: 3
-slice_base: 9337599e56b91044e21381adb87f0db0c151bd54
+slice: chantier
+slice_base: 207182807d842b0cc05caaf2e0bacd7167d04206
 tests_commit: 
 tests_reviewed_at: 
 overfit_checked_at: 
+last_slice: 3
 ---
 
 # FEAT-133 Code minimal et refactorisation dans le cycle TDD
