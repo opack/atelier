@@ -220,3 +220,25 @@ Informations : remarques du relecteur sans rien à trancher, sans identifiant ; 
   - La suite prévue par M6 reste à inscrire au bilan.
   - AC-14 reste à constater sur la PR, la montée `minor` d'AC-15 à la clôture.
 - Bilan de la revue : aucun bloquant ; résolutions de conflits relues, rien de `main` perdu ; AC-1 à AC-12 couverts par des tests verts, AC-13 et AC-16 vérifiés par lecture.
+
+## Revue 2 : chantier : 2026-12-23
+- Commit revu : 88753c06dbcf4dfa7bb3407d24de7e6bba8f8470
+- Base : 8644590ad3f9249b50f097044c2098321aa4481e
+- Corrections depuis la revue 1 : 4b92922 (RD11, RD12)
+
+### Bloquant
+| Point | Fichier | Traitement |
+|---|---|---|
+| Aucun | | |
+
+### À discuter
+| Point | Fichier | Traitement |
+|---|---|---|
+| Aucun | | |
+
+- Informations :
+  - La recette du clone neuf ne passe pas par les contrôles de `bump-version` : conséquence du choix de documenter sans code.
+  - La skill nomme `.claude/atelier.json` sans préciser qu'en compagnon ce fichier vit dans le compagnon.
+  - `CLAUDE.md` dit « jamais à la main avant la fusion » sans citer cette exception, écrite dans la skill et sur le site.
+  - Le cas de l'enfant d'un EPIC à branche d'intégration (`--parent <ID>`) est vérifié par lecture seulement.
+- Bilan de la revue : RD11 et RD12 réglés ; recette du clone neuf déroulée de bout en bout en dépôt jetable.
