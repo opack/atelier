@@ -32,7 +32,8 @@ function reviewRecords(text) {
       }
     }
     for (const { title, line } of section.nearTables) {
-      unread.push({ category: tableCategory(/^\W*b/i.test(title)), reference: title, reason: section.title, problems: ['titre de tableau illisible : ses points ne sont pas lus'], lines: [line] })
+      // Which table an unreadable title meant is unknown: it is shown with the blocking points.
+      unread.push({ category: CATEGORY.blocking, reference: title, reason: section.title, problems: ['titre de tableau illisible : ses points ne sont pas lus'], lines: [line] })
     }
     for (const { point, line } of section.strays) {
       unread.push({ category: tableCategory(point.startsWith('RB')), reference: point, reason: section.title, problems: ['point illisible : hors des tableaux de la revue'], lines: [line] })

@@ -100,9 +100,9 @@ const OB_ID = /\bOB\d+\b/g
 // A list item giving the treatment of a point: `- OB3 : écarté (…)`.
 const OB_ITEM = /^\s*[-*+]\s+(OB\d+)\s*:\s*(.*)$/
 
-// The ids heading a list item close to that form: bold, lists (« OB5, OB6 », « OB8 et OB9 ») and a
+// The ids heading a list item close to that form: bold, lists (« OB5, OB6 ») and a
 // precision (« OB3 (repris) ») included.
-const OB_HEAD = /^\s*[-*+]\s+(?:\**OB\d+\**(?:\s*\([^)]*\))?\**(?:\s*,\s*|\s+et\s+)?)+/
+const OB_HEAD = /^\s*[-*+]\s+(?:\**OB\d+\**(?:\s*\([^)]*\))?\**(?:\s*,\s*)?)+/
 
 const TREATMENT_WORD = new RegExp(`(?<!\\p{L})(?:${Object.values(TREATMENTS).map(escapeRegExp).join('|')})`, 'iu')
 
