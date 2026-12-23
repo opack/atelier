@@ -2,13 +2,13 @@
 id: FEAT-81
 type: FEAT
 title: Règle des tests de chantier
-status: draft
+status: signed
 tdd: no
 supervision: light   # full | light | minimal : vide = défaut du projet (full), fixé à la signature
 branch: feat/FEAT-81-regle-tests-chantier
 created_at: 2026-12-06
-signed_by:
-signed_at:
+signed_by: Opack
+signed_at: 2026-12-23
 rel_parent: EPIC-55
 rel_depends_on: TEC-76, FEAT-79
 spec_reviewed_at: 2026-12-23
