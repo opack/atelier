@@ -136,3 +136,4 @@ Dépôts git construits par les tests : fusion par commit de fusion, squash et r
 - 2026-12-23 : tests rouverts (gel quitté : 0cf7952) : OD1 à OD4 de l'overfit-checker : date de commit hors limites, adresses non réduites, ordre du modèle, sujet qui contient deux fois le motif
 - 2026-12-23 : tests regelés : 08bff5a
 - 2026-12-23 : AC-12 limité aux adresses de forme courante, celles de forme inhabituelle étant affichées telles quelles, et AC-19 complété (le site le dit), pour ne pas alourdir le code pour des formes rares tout en le disant (RD2)
+- 2026-12-23 : tests rouverts (gel quitté : 03da333237cc84592627589651148893e3b25196) : la liste figée des sections de la page (FEAT-89 AC-21) gagne « Historique », place prévue au plan
