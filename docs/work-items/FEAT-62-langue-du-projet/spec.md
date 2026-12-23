@@ -15,7 +15,7 @@ spec_reviewed_at: 2026-12-23
 slice_tdd: yes
 adrs_reviewed: 0056, 0057, 0059
 tests_reviewed_at: 2026-12-23
-tests_commit: 
+tests_commit: 6c339d3
 slice: 4
 overfit_checked_at: 
 slice_base: 60dc492296c5426f868ca329c2212b0ab2bb1bc7
@@ -142,3 +142,4 @@ Questions si manquant : qui peut lire / écrire quoi, et où l'autorisation est-
 - 2026-12-23 : tests rouverts (gel quitté : 4f30698c88318a16cd7427c67943e4e79d64e68e) : U1 (AC-7) : docs.test.mjs limité aux fichiers .md de templates/, le dossier templates/en/ étant ajouté par la tranche 3 (accord de l’utilisateur, decisions.md)
 - 2026-12-23 : tests regelés : bde32d5
 - 2026-12-23 : tests rouverts (gel quitté : 889f762) : RD7, AC-5 : check-plan cite le segment de couverture attendu, dans la langue du plan, quand un critère est couvert par aucune tranche (test ajouté)
+- 2026-12-23 : tests regelés : 6c339d3
