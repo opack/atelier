@@ -236,3 +236,6 @@ Une entrée écrite par l'IA sans accord de l'utilisateur, à tout niveau de sup
 - `review-ids` refuse aussi une langue inconnue, et rend `scope` dans la langue du chantier (`slice 2`, `work item`) jusqu'à la tranche 14.
 - Le motif « reporté vers tranche N, non repris » reste en français : c'est un affichage d'état.
 - OD23, commentaires faux ou trop longs dans `review-points.mjs` et `review-points-validation.mjs` : à corriger.
+
+## 2026-12-23 : OD25, un test figé précisé
+- Le message français cite lui aussi les formes admises, dont `Aucun`. Le test `[TEC-15 AC-6]` de `review-points-checks.test.mjs` cherchait la cellule fautive n'importe où dans le message ; il la cherche désormais en tête, où elle est citée. Le résultat attendu ne change pas (AC-1). Écarté : une exception pour le français dans le code ; un message français sans `Aucun`.
