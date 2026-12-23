@@ -124,3 +124,8 @@ Une entrée écrite par l'IA sans accord de l'utilisateur, à tout niveau de sup
 - Contexte : sans nom réglé, la première signature est refusée
 - Écarté : un paragraphe dans « Signer », parce qu'il cacherait une action à faire une fois par poste
 - Conséquence : les étapes suivantes passent de 3-7 à 4-8 ; aucun lien du site ne visait leurs ancres
+
+## 2026-12-23 : après la clôture, `main` fusionnée et version montée en 0.45.0
+- Contexte : FEAT-114, fusionné entre-temps, a pris le numéro 0.44.0 et touchait les mêmes lignes (deux imports, deux lignes de `reference/commandes.md`)
+- Écarté : une nouvelle revue, parce que la résolution garde les ajouts des deux côtés sans autre changement et que l'obsolescence de la revue est sans effet après `done` (ADR 0045)
+- Conséquence : l'annonce de rupture passe à « Mise à jour vers 0.45 »

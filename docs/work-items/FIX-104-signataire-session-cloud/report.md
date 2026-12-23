@@ -6,7 +6,7 @@ Pour un FIX : sections 1, 2, 4, 7 et 8 suffisent, plus la cause réelle. -->
 ## 1. Résumé
 - `signed_by`, la trace d'un ADR accepté ou rejeté et le « Validé par » du bilan portent désormais le nom de la personne qui décide, en local comme en cloud, sans correction à la main.
 - Ce nom vient d'`ATELIER_USER`, plus jamais de `git config user.name`. Il se règle par `/atelier:set-user`.
-- **Rupture (0.44.0)** : sans nom réglé, `atelier sign`, `adr accept`, `adr reject`, `close-check` et `set-status done` refusent. L'annonce est sur le site, section « Mise à jour vers 0.44 ».
+- **Rupture (0.45.0)** : sans nom réglé, `atelier sign`, `adr accept`, `adr reject`, `close-check` et `set-status done` refusent. L'annonce est sur le site, section « Mise à jour vers 0.45 ».
 - À la livraison : lancer `/atelier:set-user` une fois sur chaque poste, ajouter `ATELIER_USER` aux variables de l'environnement cloud, et remettre son script d'installation sur `main`.
 
 ## 2. Livré vs spécifié
