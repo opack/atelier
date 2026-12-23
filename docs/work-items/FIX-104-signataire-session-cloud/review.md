@@ -50,3 +50,21 @@ Informations : remarques du relecteur sans rien à trancher, sans identifiant ; 
   - Les trois entrées de `decisions.md` ajoutées dans cette tranche ont été validées par l'utilisateur avec le commit.
   - Ne pas fusionner avant les tranches 3 et 4 (skill `/atelier:set-user`, site).
 - Bilan de la revue : aucun bloquant ; AC-5 à AC-7 couverts et vérifiés ; un point de forme (RD1).
+
+## Revue 2 : tranche 2 : 2026-12-23
+- Commit revu : bc2e8f6e07f36c9dbf83df66bdb0e7b2a86d03b1
+- Base : 86b7bb8ca92e00d5509852c274a1c7d006ce81ed (`slice_base`)
+- Corrections depuis la revue 1 : d176239 (RD1)
+
+### Bloquant
+| Point | Fichier | Traitement |
+|---|---|---|
+| Aucun | | |
+
+### À discuter
+| Point | Fichier | Traitement |
+|---|---|---|
+| Aucun | | |
+
+- Informations : Aucune
+- Bilan de la revue : RD1 réglé, sans régression ; message et code de sortie inchangés.
