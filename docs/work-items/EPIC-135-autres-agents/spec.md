@@ -9,6 +9,7 @@ integration_branch:  # yes | no (vide : no) : branche d'intégration ; les enfan
 created_at: 2026-12-23
 signed_by:
 signed_at:
+spec_reviewed_at: 2026-12-23
 ---
 
 # EPIC-135 Atelier avec d'autres agents que Claude Code
