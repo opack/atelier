@@ -130,3 +130,24 @@ Informations : remarques du relecteur sans rien à trancher, sans identifiant ; 
   - Tranche 5 : en compagnon, rien n'est encore rattaché par la branche (déjà noté dans `decisions.md`).
   - Ce dépôt n'a aucun débrayage dans la fenêtre : l'affichage réel n'est éprouvé que par les tests et un dépôt jetable.
 - Bilan de la revue : aucun point. Rattachement par la branche recalculé indépendamment sur 669 commits de ce dépôt, aucun écart.
+
+## Revue 1 : tranche 5 : 2026-12-23
+- Commit revu : ef0ab6e
+- Base : a7006e3 (slice_base)
+
+### Bloquant
+| Point | Fichier | Traitement |
+|---|---|---|
+| Aucun | | |
+
+### À discuter
+| Point | Fichier | Traitement |
+|---|---|---|
+| RD7. Avertissement d'un `commitFormat` refusé, faux en compagnon | `lib/cli/history.mjs:75` | corrigé (e2e3ce9) |
+
+- Informations :
+  - `atelier overview` lancé dans le dépôt compagnon lui-même montre des fusions, pas des clôtures : conforme à l'AC-15 et au sens de `mode`.
+  - `test/helpers-history.mjs` : `historyOf` et `historyWith` se recouvrent, pour ne pas toucher aux lignes figées ; à réunir seulement si ces fichiers sont rouverts.
+  - `readBranchRefs` n'est plus qu'une enveloppe d'une ligne, avec un seul appelant.
+  - Tranche 6 : en compagnon, « N commits non rattachés » compte aussi les commits de l'équipe du client (conforme à SD2) ; à garder en tête pour le texte de la page.
+- Bilan de la revue : un point, corrigé. 38 clôtures recalculées indépendamment sur des clones de ce dépôt, aucun écart.
