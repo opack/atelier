@@ -140,3 +140,8 @@ Une entrée écrite par l'IA sans accord de l'utilisateur, à tout niveau de sup
 - « Lot » s'écrit `Batch` et la section `Batches`. Écarté : `Lot`, qui n'est pas idiomatique en anglais. Le template anglais du plan d'EPIC (tranche 3) les reprend.
 - `lib/language.mjs` lève une erreur pour une langue inconnue. Écarté : rendre `{ value, problem }`, parce que les tests attendent directement `fr` ou `en`.
 - Conséquence : le message ne nomme pas encore le fichier (AC-3, AC-4) ; les tranches qui branchent ces fonctions l'ajoutent, et `status`, le démarrage de session, `list` et `overview` interceptent l'erreur.
+
+## 2026-12-23 : la règle d'appel accepte `VOCABULARY` explicite jusqu'à la tranche 12
+- Contexte : la règle d'architecture (tranche 2, AC-15) refuse un appel de `lib/` qui oublie son vocabulaire ; des modules des tranches 4 à 9 lisent déjà les amendements sans savoir lire la langue du chantier.
+- Écarté : interdire `VOCABULARY` dès maintenant, parce que la tranche 2 absorberait une partie des tranches 4, 8 et 9 ; ne jamais durcir, parce qu'un français provisoire oublié lirait un document anglais en français sans message.
+- Conséquence : ces modules passent le français explicitement, chaque tranche convertit les siens, et un test ajouté à la tranche 12 interdit tout `VOCABULARY` restant dans `lib/`, ce qui permet de supprimer l'alias.
