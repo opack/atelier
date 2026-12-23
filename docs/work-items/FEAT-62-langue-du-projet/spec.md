@@ -14,11 +14,11 @@ rel_origin: REF-34/F1, REF-34/F2, REF-41/F1, FEAT-119/F8
 spec_reviewed_at: 2026-12-23
 slice_tdd: yes
 adrs_reviewed: 0056, 0057, 0059
-tests_reviewed_at: 2026-12-23
-tests_commit: 198e8fd
-slice: 6
-overfit_checked_at: 2026-12-23
-slice_base: 454f1c2398762abee3b0c97f9a6783d412831f1f
+tests_reviewed_at: 
+tests_commit: 
+slice: 7
+overfit_checked_at: 
+slice_base: cd97f70661fbe953c12025095357f947f208bb1b
 ---
 
 # FEAT-62 Langue du projet
