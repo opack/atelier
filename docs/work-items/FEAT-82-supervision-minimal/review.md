@@ -51,3 +51,24 @@ Informations : remarques du relecteur sans rien à trancher, sans identifiant ; 
   - Aucun test ne vérifie le texte de RD2 ; aucun AC ne le demande.
 - Bilan de la revue : corrections vérifiées, aucun point nouveau. Autopilot mené en mode `direct` (AC-17).
 - Validée par : utilisateur (supervision light, mais 1 point(s) attendent l’utilisateur)
+
+## Revue 1 : tranche 2 : 2026-12-23
+- Commit revu : 84d014851f9fdc5b59da9c8a1aec7949ebe5ca20
+- Base : 100778748ea6fbcf165e35be43c5a9f99161d695 (slice_base)
+
+### Bloquant
+| Point | Fichier | Traitement |
+|---|---|---|
+| RB1. Deux termes français des documents sont écrits en dur, contre l'ADR 0009 | `lib/decisions.mjs:35`, `lib/decisions-entries.mjs:105` | |
+
+### À discuter
+| Point | Fichier | Traitement |
+|---|---|---|
+| Aucun | | |
+
+- Informations :
+  - Un `RB` rangé sous « À discuter » sort en quatrième catégorie, sans défaut ; `set-reviewed` refuse ce rangement.
+  - Une plage « OB1 à OB3 : écarté » ne sort pas `OB2` ; son texte reste visible dans la raison d'`OB1`.
+  - `- OB1 : écarté (Claude)` sans motif fait aussi sortir l'entrée qui la contient : signalement en trop, sans perte.
+  - Le site ne décrit pas encore `atelier decisions` : prévu en tranche 10.
+- Bilan de la revue : un bloquant, aucun point à discuter. Autopilot mené en mode `direct` (AC-17).
