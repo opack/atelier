@@ -273,3 +273,26 @@
   - Suites proposées pour le bilan : REF des utilitaires de test du registre (`setHistory`, `OTHER`, `advanceRegistry` et autres en double, imports inutiles, `registry-usage` à regrouper) ; REF de la CLI du registre (`reportOnErrorOutput`, ponctuation des messages de `--drop`, garde sur `title`, choix du remote de `readRegistry`, expression des identifiants recopiée) ; REF de la lecture des branches (factoriser, `--no-prune`) ; sujet du commit racine à faire suivre la langue du projet (ADR 0009).
   - `npm test` : 2839 réussis, 0 échec ; `check-commits` code 0 ; `review-measures` sans alerte.
 - Bilan de la revue : deux bloquants et une correction de texte, corrigés ; la correction de RB3 fusionne main (8 chantiers, conflits résolus) et passe en 0.41.0.
+
+## Revue 2 : chantier : 2026-12-23
+- Commit revu : 591b2130d108310b11185a3ebc816e0f74ed97e3
+- Base : origin/main ; diff relu : 8883723..591b213
+- Corrections depuis la revue 1 : f682a7b (RD18), 0382f45 (RB3 : fusion de origin/main, 0.41.0 ; RB4), 591b213 (journal)
+
+### Bloquant
+| Point | Fichier | Traitement |
+|---|---|---|
+| RB5. Gras hors des emplacements admis par l'ADR 0049 sur trois pages du site, dont un retrait de TEC-71 perdu à la fusion | `site/fondations/chantier.md:11` | corrigé (98e6358) |
+
+### À discuter
+| Point | Fichier | Traitement |
+|---|---|---|
+| Aucun | | |
+
+- Informations :
+  - Résolution de la fusion 0382f45 relue conflit par conflit (`--remerge-diff`) : 0.41.0 ; `followUpClosingId` (FIX-130) gardé, `reservesIdentifier` retiré sans appelant ; pages du site dans la formulation de main là où FEAT-125 n'avait rien changé ; seule perte : RB5.
+  - Fichiers modifiés des deux côtés et fusionnés sans conflit : apports de main et de FEAT-125 gardés.
+  - EPIC-131 n'a réécrit ni `skills/new` ni `skills/plan` ; l'autopilot de FEAT-126 n'est pas touché par la nouvelle recette.
+  - Plus aucune mention de `reserves-id`, `reservesIdentifier` ni de réservation par push, hors l'annonce de rupture et le test du retrait.
+  - RB3, RB4 et RD18 réglés ; `npm test` : 2926 réussis, 3 ignorés, 0 échec ; `check-commits` code 0.
+- Bilan de la revue : un bloquant de style, corrigé sans troisième revue (choix d'Opack).
