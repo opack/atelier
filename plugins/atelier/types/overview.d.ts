@@ -1,0 +1,175 @@
+// Contract of `atelier overview --json` (FEAT-87, ADR 0024): data in codes, no displayed text.
+// A change that is not compatible increments `schemaVersion`.
+
+export type OverviewModel = {
+  schemaVersion: 1
+  generatedAt: string
+  mode: 'project' | 'companion'
+  referenceBranch: string | null
+  workItems: OverviewWorkItem[]
+  relations: OverviewRelation[]
+  ready: ReadySection
+  followUps: OverviewFollowUp[]
+  problems: ProblemsSection
+  unavailable: Unavailable[]
+}
+
+export type OverviewWorkItem = {
+  id: string
+  type: string
+  title: string
+  status: string
+  step: 'draft' | 'plan' | 'tests' | 'build' | 'reviewed' | 'chantier-review' | 'done' | 'abandoned' | 'epic-children' | 'epic-close' | 'epic-abandon'
+  slice: OverviewSlice | null
+  branch: string | null
+  location: string | null
+  closed: boolean
+  // Done in the shown version but not in the reference branch (false without a reference branch).
+  awaitingDelivery: boolean
+  parent: string[]
+  dependsOn: string[]
+  origin: string[]
+  replaces: string[]
+  createdAt: string | null
+}
+
+export type OverviewSlice = {
+  current: number
+  count: number
+}
+
+export type OverviewRelation = {
+  source: string
+  relation: 'parent' | 'depends-on' | 'origin' | 'replaces'
+  target: string
+  followUp?: string
+  targetKnown: boolean
+}
+
+export type ReadySection = {
+  ready: ReadyItem[]
+  blocked: BlockedItem[]
+  wip: WipState
+  warnings: ReadyWarning[]
+}
+
+export type ReadyItem = {
+  id: string
+  type: string
+  title: string
+  status: string
+  step: string
+  location: string | null
+  parent: string[]
+}
+
+export type BlockedItem = ReadyItem & {
+  causes: BlockingCause[]
+}
+
+export type BlockingCause =
+  | { cause: 'not-found'; dependency: string }
+  | { cause: 'abandoned'; dependency: string; status: 'abandoned' }
+  | { cause: 'not-done'; dependency: string; status: string }
+  | { cause: 'not-in-base'; dependency: string; status: 'done'; branches: string[]; uncommitted: boolean }
+  | { cause: 'base-unavailable'; branch: string; reason: 'missing' | 'diverged' }
+
+export type WipState = {
+  limit: number | null
+  count: number
+  reached: boolean
+}
+
+export type ReadyWarning =
+  | { code: 'no-reference-branch' }
+  | { code: 'base-fallback'; id: string; reason: 'parent-not-found' | 'parent-cycle' | 'epic-directory-not-found'; parent: string }
+  | { code: 'invalid-wip-limit'; value: unknown }
+  | { code: 'invalid-epic-priority'; value: unknown }
+  | { code: 'unknown-epic'; id: string }
+
+// An open or in-progress follow-up of a done work item's report, as `atelier follow-ups --json`.
+export type OverviewFollowUp = {
+  id: string
+  origin: string
+  text: string
+  state: 'open' | 'in-progress'
+  closedAt: string
+  by: OverviewFollowUpCiter[]
+}
+
+export type OverviewFollowUpCiter = {
+  id: string
+  branches: string[]
+}
+
+// Inconsistencies among the work items (FEAT-89).
+export type ProblemsSection = {
+  duplicates: DuplicateProblem[]
+  stale: StaleProblem[]
+  bypasses: BypassProblem[]
+  epicPlans: EpicPlanProblem[]
+  staleDays: number
+  warnings: ProblemsWarning[]
+}
+
+// An inconsistency between the plan of an EPIC not closed and its children. `orders`: the orders of
+// the lots citing `workItem` (an order is repeated when a lot cites it several times); `parents`: the parents of `workItem` (none of them the EPIC);
+// `problems`: those of an invalid plan.
+export type EpicPlanProblem =
+  | { epic: string; code: 'invalid-plan'; problems: EpicPlanLotProblem[] }
+  | { epic: string; code: 'unknown-work-item' | 'cited-twice'; workItem: string; orders: number[] }
+  | { epic: string; code: 'other-parent'; workItem: string; orders: number[]; parents: string[] }
+  | { epic: string; code: 'not-in-plan'; workItem: string }
+
+// A problem of an invalid plan (`order`: null when it is not about a lot).
+export type EpicPlanLotProblem = {
+  code: 'several-tables' | 'empty-table' | 'invalid-order' | 'duplicate-order' | 'cell-count' | 'malformed-cell'
+  order: number | null
+  workItems: string[]
+}
+
+// A started work item judged on the last commit of its branch (`lastCommitAt`, ISO 8601; `stale`: more
+// than `staleDays` days old), or whose branch exists neither locally nor remotely.
+export type StaleProblem =
+  | { id: string; lastCommitAt: string; stale: boolean }
+  | { id: string; code: 'branch-not-found' }
+
+// The bypass of a worktree (`worktree`: its path relative to the root of the documents repository,
+// `.` for the main worktree of a project, `../…` in a companion). `checkedOut`: the branch checked out
+// in the worktree (null: detached HEAD); `workItems`: the work items whose `branch:` names `branch`;
+// `forgotten`: null when active. A file that is not a JSON object with `branch`, `reason` and `at` is
+// `unreadable`.
+export type BypassProblem =
+  | {
+      worktree: string
+      branch: string
+      reason: string
+      at: string
+      checkedOut: string | null
+      workItems: string[]
+      forgotten: null | 'branch-not-found' | 'work-item-closed'
+    }
+  | { worktree: string; code: 'unreadable' }
+
+export type ProblemsWarning = { code: 'invalid-stale-days'; value: unknown } | { code: 'no-reference-branch' } | { code: 'worktree-other-volume' }
+
+// `locations`: the trees where the duplicate occurs (null: the current tree, else a branch).
+export type DuplicateProblem =
+  | { kind: 'same-tree'; id: string; directories: string[]; locations: (string | null)[] }
+  | { kind: 'number'; number: number; workItems: DuplicateWorkItem[] }
+  | { kind: 'branch'; id: string; branches: string[] }
+
+export type DuplicateWorkItem = {
+  id: string
+  versions: DuplicateVersion[]
+}
+
+export type DuplicateVersion = {
+  location: string | null
+  directory: string
+}
+
+export type Unavailable = {
+  section: string
+  reason: string
+}

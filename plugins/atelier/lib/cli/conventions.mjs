@@ -3,10 +3,11 @@
 // of the commits of the active work item against commitFormat). Reads the disk and git.
 
 import { join } from 'node:path'
-import { FIXED_NAMES, toProjectRelativePath } from '../common.mjs'
+import { FIXED_NAMES, projectDocumentPath } from '../common.mjs'
 import { buildBranchName, buildCommitSubject, closesFollowUp, reservesIdentifier, resolveTemplate, subjectConforms } from '../conventions.mjs'
 import { findProjectRoot, git, requireConfig } from './common.mjs'
 import { currentBranch, requireActiveWorkItem } from './identifiers.mjs'
+import { defaultBranchUnknownDetail } from './remote.mjs'
 import { baseRefOf, integrationBranchOf, integrationRefsOf } from './integration.mjs'
 import { readSpecHeaders } from './pointer.mjs'
 import { refsToExclude } from './slices.mjs'
@@ -72,13 +73,13 @@ function acceptedIds(projectRoot, config, workItem) {
 // Commits of the work item, oldest first, as [{ hash, subject }]: first parent from the base, merges
 // left out, nothing reachable from the base or from the default branch, and starting from the commit
 // that added the spec when it is in that range.
-function workItemCommits(projectRoot, workItem, baseRef, integration) {
+function workItemCommits(projectRoot, config, workItem, baseRef, integration) {
   const from = git(projectRoot, ['merge-base', baseRef, 'HEAD'])
   const range = [`${from}..HEAD`, ...refsToExclude(projectRoot, from, integrationRefsOf(integration)).map((ref) => `^${ref}`)]
   const log = git(projectRoot, ['log', '--first-parent', '--no-merges', '--reverse', '--format=%H%x00%h%x00%s', ...range])
   const commits = log ? log.split('\n').map((line) => { const [hash, short, subject] = line.split('\0'); return { hash, short, subject } }) : []
-  const specPath = toProjectRelativePath(projectRoot, join(workItem.directory, FIXED_NAMES.spec))
-  // In companion mode the spec lies outside the project repository: the range stays that of the merge-base.
+  const specPath = projectDocumentPath(projectRoot, config, join(workItem.directory, FIXED_NAMES.spec))
+  // In companion mode the spec lives in the companion repository (even one placed inside the project's tree): the range stays that of the merge-base.
   if (specPath === null) return commits
   const added = git(projectRoot, ['log', '--diff-filter=A', '--format=%H', `${from}..HEAD`, '--', specPath]).split('\n').filter(Boolean).pop()
   const start = commits.findIndex((commit) => commit.hash === added)
@@ -103,9 +104,9 @@ export function commandCheckCommits() {
   } catch (error) {
     fail(error.message)
   }
-  if (!baseRef) fail('Branche par défaut inconnue (ni origin/HEAD, ni main, ni master) : les commits du chantier ne peuvent pas être lus.')
+  if (!baseRef) fail(`Branche par défaut inconnue (${defaultBranchUnknownDetail(projectRoot)}) : les commits du chantier ne peuvent pas être lus.`)
   const ids = acceptedIds(projectRoot, config, workItem)
-  const wrong = workItemCommits(projectRoot, workItem, baseRef, integration).filter((commit) => !subjectConforms(template, commit.subject, ids) && !closesFollowUp(template, commit.subject))
+  const wrong = workItemCommits(projectRoot, config, workItem, baseRef, integration).filter((commit) => !subjectConforms(template, commit.subject, ids) && !closesFollowUp(template, commit.subject))
   if (!wrong.length) return
   console.error(`Commits qui ne suivent pas commitFormat :\n${wrong.map((commit) => `- ${commit.short} ${commit.subject}`).join('\n')}\nFormat attendu : ${template}`)
   process.exit(2)

@@ -52,6 +52,7 @@ Tous les tests sont dans `plugins/atelier/test/agent-settings.test.mjs`.
 
 ## 7. Suites
 - F1 : Au premier changement d'une valeur recommandée : vérifier ce que `/plugin configure` affiche pour une valeur enregistrée périmée (`recommandé (sonnet)` après un passage à opus), et ajuster la phrase de `configuration.md` si besoin.
+  - écartée le 2026-12-02 : vérification conditionnelle sans déclencheur suivi : à refaire si le cas se présente.
 
 ## 8. Verdict de revue
 Revues des tranches 1 à 5 et deux revues du chantier : aucun point bloquant.

@@ -1,0 +1,16 @@
+[user]
+	name = Test
+	email = test@example.com
+[commit]
+	gpgsign = false
+[tag]
+	gpgsign = false
+[core]
+	autocrlf = false
+	excludesFile =
+	attributesFile =
+[init]
+	defaultBranch = main
+# Disables the "git maintenance run --auto" process spawned after commit/merge (gc.auto alone does not).
+[maintenance]
+	auto = false

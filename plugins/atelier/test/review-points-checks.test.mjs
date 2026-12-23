@@ -122,30 +122,6 @@ describe('checking the review points', () => {
     }
   })
 
-  it('un review.md aux sections « ## Tour » (antérieur à FEAT-7) n’est pas contrôlé [TEC-15 AC-7]', () => {
-    const text = reviewTextOf([
-      { title: 'Tour 1', blocking: [['B1. Ancien format', '`a.mjs`', '']], discuss: [['1. Numéro seul', '`b.mjs`', '']] },
-      { title: 'Tour 2', blocking: [['B1. Ancien format', '`a.mjs`', 'À corriger']] },
-    ])
-    assert.deepEqual(pointProblems(text), [])
-    assert.deepEqual(pointProblems(text, { atClose: true }), [])
-  })
-
-  it('un review.md qui garde une section « ## Tour » échappe au contrôle, même avec d’autres sections (RD5, spec §4) [TEC-15 AC-7]', () => {
-    const text = reviewTextOf([
-      { title: 'Tour 1', blocking: [['B1. Ancien format', '`a.mjs`', 'corrigé (abc1234)']] },
-      { title: 'Revue : 2026-11-22', blocking: [['B2. Nouveau', '`b.mjs`', '']] },
-    ])
-    assert.deepEqual(pointProblems(text), [])
-  })
-
-  it('un review.md aux autres sections, sans aucun RB/RD mais avec des points B1., est contrôlé [TEC-15 AC-7]', () => {
-    const text = reviewTextOf([{ title: 'Revue : tranche 1 : 2026-11-21', blocking: [['B1. Ancien format', '`a.mjs`', 'corrigé (abc1234)']], discuss: [['D1. Autre', '`b.mjs`', 'écarté : doublon']] }])
-    const problems = pointProblems(text)
-    assert.equal(citing(problems, /B1\. Ancien format/).length, 1)
-    assert.equal(citing(problems, /D1\. Autre/).length, 1)
-  })
-
   it('un RD requalifié en RB, puis traité sous son nouvel identifiant, ne laisse aucun problème [TEC-15 AC-13]', () => {
     const text = reviewTextOf([
       { title: 'Revue : tranche 1 : 2026-11-21', discuss: [['RD3. Commit non signé', '`a.mjs`', 'requalifié (RB4)']] },

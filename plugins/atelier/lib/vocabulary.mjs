@@ -71,20 +71,53 @@ export const VOCABULARY = deepFreeze({
     reopened: 'tests rouverts',
     refrozen: 'tests regelés',
     leftFreeze: 'gel quitté',
+    // Marker of a reopening decided by the AI without the user (reopen-tests --ai, FEAT-77).
+    aiMarker: 'Claude',
+    sliceTdd: 'TDD de la tranche',
+    tdd: 'TDD',
+    enabled: 'activé',
+    disabled: 'désactivé',
   },
   slices: 'Tranches',
+  // Plan of an EPIC: the « Lots » section holds one table, one row per lot.
+  epicPlan: {
+    section: 'Lots',
+    columns: {
+      order: 'Ordre',
+      workItem: 'Chantier',
+      lot: 'Lot',
+      envisagedType: 'Type envisagé',
+      dependencies: 'Dépendances pressenties',
+      coveredCriteria: 'AC globaux couverts',
+    },
+    // Content of a cell a lot added by `atelier epic-lot --add` has nothing to say in.
+    none: '—',
+  },
   plan: {
+    // Separators of the segments of a slice entry (criteria, TDD), surrounded by spaces.
+    segmentSeparators: ['—', '–'],
     coverage: 'AC couverts',
     tdd: 'TDD',
     yes: 'oui',
     no: 'non',
+    noCode: 'sans livrable de code',
   },
   review: {
+    // First word of the title of a review section in review.md (`## Revue N : <scope> : <date>`).
+    heading: 'Revue',
+    // Line of a review section giving the reviewed commit (`- Commit revu : <hash>`).
+    reviewedCommit: 'Commit revu',
+    // Scopes of a review section: slice N, the whole work item (also the `slice:` header value of
+    // its review), the overall review of an EPIC with an integration branch.
+    scopes: {
+      slice: 'tranche',
+      workItem: 'chantier',
+      overall: 'ensemble',
+    },
     tables: {
       blocking: 'Bloquant',
       discuss: 'À discuter',
     },
-    legacyRound: 'Tour',
     columns: {
       point: 'Point',
       file: 'Fichier',
@@ -118,5 +151,29 @@ export const VOCABULARY = deepFreeze({
     },
     dateMarker: 'le',
     none: 'Aucune.',
+  },
+  // ADR: term, header fields, section titles, scope line and trace entries.
+  adr: {
+    term: 'ADR',
+    fields: {
+      date: 'Date',
+      decidedOn: 'Décision prise le',
+      origins: "Chantiers d'origine",
+      supersedes: 'Remplace',
+      supersededBy: 'Remplacée par',
+      status: 'Statut',
+    },
+    sections: { context: 'Contexte', decision: 'Décision', rejectedAlternatives: 'Alternatives rejetées', consequences: 'Conséquences' },
+    scope: { label: 'Portée', project: 'projet' },
+    trace: { accepted: 'acceptée par', rejected: 'rejetée par' },
+  },
+  // Entry of decisions.md written by `atelier move`: heading words and keywords of its lines.
+  decisionEntry: { title: 'branche officielle de', reason: 'Raison', consequence: 'Conséquence' },
+  // Shown names of the supervision levels, and of a level that cannot be resolved.
+  supervision: {
+    full: 'supervision complète',
+    light: 'supervision légère',
+    minimal: 'supervision minimale',
+    invalid: 'supervision invalide',
   },
 })
