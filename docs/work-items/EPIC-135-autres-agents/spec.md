@@ -21,7 +21,7 @@ Clôture possible quand tous les enfants sont clos et qu'au moins l'un d'eux est
 <!-- Ce qui existera quand l'EPIC sera réalisé, du point de vue de l'utilisateur.
 Questions si manquant : qui l'utilise, pour faire quoi ? À quoi reconnaît-on que c'est fini ? -->
 
-Un développeur mène un chantier atelier du début à la fin (spec signée, plan, tests, code, revue, clôture) avec **GitHub Copilot CLI** ou **Codex CLI**, comme avec Claude Code : mêmes documents, même CLI, mêmes règles. Un chantier commencé avec un agent peut se continuer avec un autre, puisque son état vit dans git et dans ses documents.
+Un développeur mène un chantier atelier du début à la fin (spec signée, plan, tests, code, revue, clôture) avec **GitHub Copilot** ou **Codex**, comme avec Claude Code : mêmes documents, même CLI, mêmes règles, et une seule installation d'atelier par agent, qui sert toutes ses formes prises en charge (terminal, éditeur, application de bureau). Un chantier commencé avec un agent peut se continuer avec un autre, puisque son état vit dans git et dans ses documents.
 
 Cas d'usage visé : intervenir chez un client qui a retenu un autre agent que Claude Code.
 
@@ -50,17 +50,18 @@ Plusieurs chantiers plutôt qu'un seul : le cœur se rend neutre une fois, puis 
 <!-- Ce que l'ensemble doit permettre, vérifiable une fois les chantiers enfants livrés.
 Format : - AC-1 : Étant donné …, quand …, alors … -->
 
-- AC-1 : Étant donné un dépôt où atelier est installé, quand un chantier réel est mené de `new` à `close` avec Copilot CLI, alors ses documents passent les mêmes contrôles de la CLI qu'un chantier mené avec Claude Code (vérifié hors test : le chantier et sa PR sont cités au bilan de l'EPIC).
-- AC-2 : Étant donné le même dépôt, quand un chantier réel est mené de `new` à `close` avec Codex CLI, alors il en va de même (vérifié hors test, comme AC-1).
+- AC-1 : Étant donné un dépôt où atelier est installé, quand un chantier réel est mené de `new` à `close` avec Copilot, alors ses documents passent les mêmes contrôles de la CLI qu'un chantier mené avec Claude Code (vérifié hors test : le chantier et sa PR sont cités au bilan de l'EPIC).
+- AC-2 : Étant donné le même dépôt, quand un chantier réel est mené de `new` à `close` avec Codex, alors il en va de même (vérifié hors test, comme AC-1).
 - AC-3 : Étant donné un chantier commencé avec un des trois agents, quand il est repris avec un autre, alors `atelier status` y donne le même état et la même étape suivante, sans modification des documents.
-- AC-4 : Étant donné un projet sans chantier signé actif, quand Copilot CLI ou Codex CLI écrit un fichier de code par son outil d'édition, alors l'écriture est refusée avec le motif d'atelier ; il en va de même d'un test figé et des champs de la spec réservés à la CLI.
+- AC-4 : Étant donné un projet sans chantier signé actif, quand Copilot ou Codex écrit un fichier de code par son outil d'édition, alors l'écriture est refusée avec le motif d'atelier ; il en va de même d'un test figé et des champs de la spec réservés à la CLI.
 - AC-5 : Étant donné un appel de l'outil d'édition d'un agent pris en charge dont le hook ne sait pas lire les fichiers visés, quand la garde s'exécute dans un projet atelier, alors elle refuse l'écriture en disant pourquoi ; elle ne la laisse jamais passer en silence.
-- AC-6 : Étant donné des contrôles rouges, quand Copilot CLI ou Codex CLI termine son tour, alors l'agent est renvoyé au travail avec l'échec ; si l'agent ne le permet pas, le site le dit et la CLI refuse toujours d'enregistrer la revue et de clore.
-- AC-7 : Étant donné une étape qui prescrit un sous-agent (`implementer`, `reviewer`…), quand elle est menée avec Copilot CLI ou Codex CLI, alors ce sous-agent s'exécute dans un contexte séparé, avec le modèle et l'effort réglés pour cet agent.
+- AC-6 : Étant donné des contrôles rouges, quand Copilot ou Codex termine son tour, alors l'agent est renvoyé au travail avec l'échec ; si l'agent ne le permet pas, le site le dit et la CLI refuse toujours d'enregistrer la revue et de clore.
+- AC-7 : Étant donné une étape qui prescrit un sous-agent (`implementer`, `reviewer`…), quand elle est menée avec Copilot ou Codex, alors ce sous-agent s'exécute dans un contexte séparé, avec le modèle et l'effort réglés pour cet agent.
 - AC-8 : Étant donné une commande réservée à l'utilisateur (`sign`, `close`, `adr`), quand l'agent n'a pas reçu de demande de l'utilisateur, alors il ne peut pas la lancer de lui-même, ou, si l'agent ne permet pas de l'interdire, le site le signale comme une limite (ADR 0013).
-- AC-9 : Étant donné un message de la CLI qui cite une commande d'atelier, quand il s'affiche dans Copilot CLI ou Codex CLI, alors la commande est écrite dans la syntaxe de cet agent.
-- AC-10 : Étant donné le site, quand on lit la page d'installation, alors elle décrit l'installation et la mise à jour pour chaque agent pris en charge, avec un tableau des garanties et des limites de chacun.
+- AC-9 : Étant donné un message de la CLI qui cite une commande d'atelier, quand il s'affiche dans Copilot ou Codex, alors la commande est écrite dans la syntaxe de cet agent.
+- AC-10 : Étant donné le site, quand on lit la page d'installation, alors elle décrit l'installation et la mise à jour pour chaque agent pris en charge, avec un tableau des garanties et des limites de chacun, forme par forme (terminal, éditeur, application de bureau, cloud).
 - AC-11 : Étant donné Claude Code, quand l'EPIC est clos, alors son usage n'a rien perdu : `npm test` est vert et les commandes, les hooks et les options restent disponibles.
+- AC-12 : Étant donné une forme prise en charge d'un agent autre que son terminal (Copilot dans VS Code, application Copilot, extension d'éditeur Codex, application de bureau Codex en local), quand on y ouvre un projet où atelier est installé pour cet agent, alors une écriture de code sans chantier signé y est refusée et `status` s'y lance, sans adaptateur propre à cette forme (vérifié hors test, à la main, résultat cité au bilan de l'EPIC).
 
 
 ## 4. Cadre
@@ -73,13 +74,18 @@ Format : - AC-1 : Étant donné …, quand …, alors … -->
 
 **Éprouver avant de construire.** Pour chaque agent, un `SPIKE` précède tout développement : il vérifie sur l'outil réel les hooks (refus d'une écriture, renvoi en fin de tour), les sous-agents (contexte, modèle, effort, droits, imbrication), les skills réservées à l'utilisateur, l'installation, et mène `write-tests` puis `build` sur un petit sujet. Il conclut par « on y va » ou « on s'arrête ». Les informations réunies le 2026-12-23 viennent de résultats de recherche, pas des outils : elles orientent le SPIKE et ne prouvent rien. Celles à vérifier en premier :
 - Codex : un plugin ne livre pas de sous-agents, et un sous-agent hérite des permissions de la session, donc un relecteur ne serait en lecture seule que par consigne ;
-- Copilot CLI : renvoi de l'agent au travail en fin de tour, format des hooks compatible avec celui de Claude Code.
+- Copilot : renvoi de l'agent au travail en fin de tour ; format des hooks compatible avec celui de Claude Code, mais noms d'outils et champs qui peuvent différer entre le terminal et VS Code ; un hook qui dépasse son délai laisse passer l'écriture ;
+- Codex : configuration partagée entre le terminal et l'extension d'éditeur ; plugins dans l'extension et hooks dans le cloud non confirmés.
+
+Le compte Copilot et le compte Codex nécessaires sont créés par l'utilisateur avant le SPIKE de chaque agent.
+
+**Un adaptateur par agent, pas par forme.** Terminal, éditeur et application de bureau d'un même agent partagent son adaptateur ; aucun code propre à une forme n'est écrit. Le terminal est la référence, éprouvée en premier et en entier ; les autres formes locales sont vérifiées sur la garde, le renvoi en fin de tour et les sous-agents. Le SPIKE dit lesquelles tiennent ; une forme où les hooks ne tournent pas n'est pas prise en charge, et le site le dit. Le cloud des deux agents est éprouvé au SPIKE et documenté, sans être promis.
 
 **Hooks : une entrée commune.** Chaque adaptateur traduit l'appel de son agent vers une même forme (fichiers visés, contenu proposé, dossier courant), que lisent `decideWrite` et `decideStop`. Un appel d'édition peut viser plusieurs fichiers ; un seul fichier refusé refuse l'appel. La garde reste un garde-fou, pas une barrière (ADR 0004).
 
 **Une seule source pour les skills et les agents.** Leur texte n'est écrit qu'une fois ; les versions propres à chaque agent en sont générées, et un test vérifie qu'elles sont à jour. L'installation reste sans `npm install`.
 
-**Formats neutres.** Le marqueur `(Claude)` et les emplacements propres à Claude Code (`.claude/atelier.json`, registre des compagnons) prennent un nom indépendant de l'agent, en une seule rupture annoncée (ADR 0037). Elle demande un ADR, puisque l'ADR 0032 nomme `.claude/atelier.json`, et une correction à la main dans les projets et compagnons existants. *Proposition à confirmer avant la signature.*
+**Formats neutres.** Le marqueur `(Claude)` et les emplacements propres à Claude Code (`.claude/atelier.json`, registre des compagnons) prennent un nom indépendant de l'agent, en une seule rupture annoncée (ADR 0037). Elle demande un ADR, puisque l'ADR 0032 nomme `.claude/atelier.json`, et une correction à la main dans les projets et compagnons existants.
 
 **Chez un client.** Rien de ce que pose un adaptateur dans son dépôt ne cite atelier (ADR 0021) : en mode compagnon, skills, agents et hooks s'installent au niveau de l'utilisateur.
 
@@ -95,7 +101,8 @@ Format : - AC-1 : Étant donné …, quand …, alors … -->
 
 - **Mistral Vibe** : EPIC ou chantier suivant, quand un client réel le demandera. Rien dans le cadre ne doit l'empêcher.
 - **Cursor, Grok Build, Gemini CLI, Kiro, OpenCode** : non prévus.
-- **Les autres formes de Copilot et de Codex** (extensions d'éditeur, agents cloud, application de bureau) : seules les CLI sont visées.
+- **Copilot dans JetBrains, Visual Studio, Eclipse et Xcode** : d'après la documentation de GitHub, les hooks n'y tournent pas ou n'y sont pas annoncés ; sans eux, ni garde ni contrôle de fin de tour. À revoir si GitHub les y ajoute.
+- **Garantir le cloud de Copilot et de Codex** : éprouvé et documenté seulement.
 - **Faire travailler plusieurs agents sur un même chantier au même moment** (Claude Code écrit, Codex relit) : idée à reprendre une fois les deux adaptateurs livrés.
 - **Brancher Claude Code sur un modèle autre que Claude** par une passerelle.
 - **Obtenir la même qualité de travail d'un modèle à l'autre** : atelier garantit le process, pas le modèle.
