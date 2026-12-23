@@ -233,7 +233,7 @@ Une entrée écrite par l'IA sans accord de l'utilisateur, à tout niveau de sup
 - U13 (Opack) : les deux tests AC-20 « même identifiant, autre titre : rattrapé » deviennent des collisions (AC-27) ; ceux de `registry-catch-up.test.mjs` passent, avec le test AC-20 « même titre » déplacé à l'identique, dans `registry-catch-up-same-id.test.mjs` (le fichier d'origine aurait dépassé 400 lignes), avec la collision de deux clones sur un même FEAT-131.
 - U14 (Opack, option B de test-reviewer) : un test `reserve --sync` vérifie de bout en bout la collision d'un ADR (date, JSON, aucun push, gardé en attente) ; écarté : ajouter la date au test figé de l'AC-25.
 
-## 2026-12-23 (Claude) : implémentation de la tranche 5
+## 2026-12-23 : implémentation de la tranche 5
 - `adr new` réserve par le même `reserveNumber` que `atelier reserve` (rattrapage, amorçage, hors ligne, sans remote, compagnon partagés) ; il valide tout (titre, slug, chantier, template) avant la réservation, et affiche les messages de la réservation avant d'écrire l'ADR ; seul le refus « fichier déjà existant » vient après, le numéro étant alors consommé (cas sans réalité : le numéro réservé est neuf). `reportOnErrorOutput` est partagé entre `reserve` et `adr new`.
 - Identité d'un numéro au rattrapage : même identifiant et même titre, pour les chantiers comme pour les ADR (amendement du 2026-12-23) ; le titre en attente est comparé après `trim()` au titre lu dans le sujet (écrit rogné), sinon à l'identique ; écarté : normaliser casse ou espaces, que la spec ne demande pas et qui confondrait deux sujets distincts.
 - Surapprentissage : aucun point (ni OB ni OD).
