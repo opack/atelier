@@ -146,6 +146,11 @@ describe('bump-version with a level', () => {
     })
   }
 
+  it('garde les accents du message et ceux de la ligne citée quand il refuse un changement non neutre [FEAT-114 AC-3]', () => {
+    const initial = prepare(`${BUMP_PACKAGE}; edit('${PACKAGE}', '"a"', '"modèle"')`)
+    assertRefused(bumpVersion(directory, 'patch'), initial, [/numéro de version.*"name": "modèle"/])
+  })
+
   it('refuse, en le nommant et sans le défaire, un commit fait par la commande du projet [FEAT-114 AC-3]', () => {
     const { head, ...tree } = prepare(`${BUMP_PACKAGE}; git('commit', '-q', '-m', 'v' + next, '--', '${PACKAGE}')`)
     const { status, output } = bumpVersion(directory, 'patch')
