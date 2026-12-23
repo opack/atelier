@@ -42,8 +42,8 @@ Trois blocs : la règle de validation des revues, la commande `atelier decisions
 10. Site, note de version, version mineure — AC couverts : AC-14, AC-15, AC-17 — TDD : non (documentation et version)
 
 **Arrêt entre les tranches 5 et 6.** La tranche 6 ne commence pas tant que FEAT-81 n'est pas `done` et fusionné dans `main`. Rien dans la CLI ne l'impose : avant tout test de la tranche 6, le vérifier et, si ce n'est pas le cas, s'arrêter et le dire à l'utilisateur. Ensuite, dans l'ordre :
-- fusionner `main` dans la branche ;
-- vérifier que le format des preuves de FEAT-81 n'a pas changé, et que `spec-ref.md` et `spec-tec.md` ont leur section `## Preuves ponctuelles` (sinon, l'ajouter en tranche 7) ;
+- fusionner `main` dans la branche : fait le 2026-12-23 (`8644590`) ;
+- vérifier que le format des preuves de FEAT-81 n'a pas changé, et que `spec-ref.md` et `spec-tec.md` ont leur section `## Preuves ponctuelles` (sinon, l'ajouter en tranche 7) : vérifié le 2026-12-23, format inchangé ; les deux templates n'ont pas la section, seulement un rappel en commentaire : l'ajouter en tranche 7 ;
 - amender AC-5 : une preuve retirée que `decisions.md` ne cite nulle part sort en quatrième catégorie avec ce défaut.
 
 L'ADR 0064 cite l'ADR 0058 : l'accepter après cette fusion et avant la tranche 7.
