@@ -80,6 +80,18 @@ function mergeFromMain(directory, files) {
   git(directory, 'merge', '-q', '--no-edit', 'main')
 }
 
+// Work item whose slice 1, without TDD, starts from ONE (doubles of 1, 2 and 3) and leaves it as `fromSlice`; during
+// slice 2, main, which leaves it as `fromMain`, is merged into the branch.
+function mainMergedAfterFirstSlice({ fromSlice, fromMain }) {
+  const directory = decisionsRepository({ signed: false, drafted: { 'plan.md': planOf('non (réglage)', 'oui') } })
+  mergeFromMain(directory, { [ONE]: `${check(1)}\n${check(2)}\n${check(3)}` })
+  setHeader(directory, ID, { status: 'signed', signed_by: 'Test', signed_at: '2026-01-02', slice_tdd: 'no' })
+  commitFiles(directory, { [ONE]: fromSlice }, 'feat: one')
+  startSlice(directory, 2, 'yes')
+  mergeFromMain(directory, { [ONE]: fromMain })
+  return directory
+}
+
 // The only entry of category 2 with this reference: a slice may also be in category 3.
 function lossOf({ entries }, reference) {
   return entryOf({ entries: entries.filter((entry) => entry.category === 2) }, reference)
@@ -154,6 +166,17 @@ describe('atelier decisions: the frozen tests changed by a reopening', () => {
     assert.match(lossOf(decisions, unmarked.reference).problems.join('\n'), /sans marqueur/)
     assert.equal(lossOf(decisions, unmarked.reference).commit, unmarked.amended)
     assertLine(atelierOk(directory, 'decisions'), [/Défaut/, /sans marqueur/])
+  })
+
+  it('une réouverture dont seule la raison cite Claude entre parenthèses est signalée sans marqueur [FEAT-82 AC-6]', () => {
+    const { directory } = frozenRepository()
+    const reference = `gel quitté : ${specData(directory, ID).tests_commit}`
+    atelierOk(directory, 'reopen-tests', 'le titre attendu doit porter (Claude) après la date')
+    commitSpec(directory)
+    commitFiles(directory, { [ONE]: check(1) }, 'test: change')
+    const { problems } = lossOf(decisionsOf(directory), reference)
+    assert.equal(problems.length, 1, problems.join('\n'))
+    assert.match(problems[0], /sans marqueur/)
   })
 
   it('une réouverture pas encore regelée figure dès que les tests changés sont commités, signalée tant que son amendement ne l’est pas [FEAT-82 AC-5, AC-6]', () => {
@@ -245,6 +268,20 @@ describe('atelier decisions: the frozen tests changed without a reopening', () =
     assert.equal(reopening.commit, amended)
   })
 
+  it('une réouverture d’une tranche passée n’empêche pas de citer une ligne perdue pendant cette revue [FEAT-82 AC-6]', () => {
+    const { directory } = frozenRepository({ thirdSlice: 'non (script)' })
+    const { reference } = reopen(directory, { [ONE]: check(1) })
+    startSlice(directory, 2, 'yes')
+    startSlice(directory, 3, 'no')
+    commitFiles(directory, { 'src/three.mjs': 'export const three = 3\n' }, 'feat: three')
+    startWorkItemReview(directory)
+    commitFiles(directory, { [TWO]: check(3, 7) }, 'fix: review')
+    const decisions = decisionsOf(directory)
+    assert.deepEqual(referencesOf(decisions, 2), [reference, 'revue du chantier'])
+    assertFiles(lossOf(decisions, reference), [ONE], [TWO])
+    assertFiles(lossOf(decisions, 'revue du chantier'), [TWO], [ONE])
+  })
+
   it('un test du projet antérieur au chantier compte dès la première tranche sans TDD, même si aucun test n’a été figé [FEAT-82 AC-6]', () => {
     for (const [label, drafted, header] of [
       ['première tranche d’un chantier en TDD', { 'plan.md': planOf('non (réglage)', 'oui') }, { tdd: 'yes', slice_tdd: 'no' }],
@@ -275,6 +312,24 @@ describe('atelier decisions: the frozen tests changed without a reopening', () =
     mergeFromMain(directory, { [shared]: check(8, 17) })
     commitFiles(directory, { [ONE]: check(1) }, 'feat: two')
     assertFiles(lossOf(decisionsOf(directory), 'tranche 2'), [ONE], [shared])
+  })
+
+  it('une ligne changée par la branche par défaut, fusionnée après la première tranche, n’est pas citée sous cette tranche [FEAT-82 AC-6]', () => {
+    const directory = mainMergedAfterFirstSlice({
+      fromSlice: `${check(1)}\n${check(2)}\n${check(3)}\n${check(4)}`,
+      fromMain: `${check(1, 3)}\n${check(2)}\n${check(3)}`,
+    })
+    const decisions = decisionsOf(directory)
+    assert.deepEqual(referencesOf(decisions, 2), [])
+    assert.deepEqual(referencesOf(decisions, 3), ['tranche 1'])
+  })
+
+  it('un test retiré par la première tranche est cité sous elle, même si la branche par défaut, fusionnée ensuite, l’a retiré aussi [FEAT-82 AC-6]', () => {
+    const withoutSecond = `${check(1)}\n${check(3)}`
+    const directory = mainMergedAfterFirstSlice({ fromSlice: withoutSecond, fromMain: withoutSecond })
+    const decisions = decisionsOf(directory)
+    assert.deepEqual(referencesOf(decisions, 2), ['tranche 1'])
+    assertFiles(lossOf(decisions, 'tranche 1'), [ONE], [])
   })
 })
 
