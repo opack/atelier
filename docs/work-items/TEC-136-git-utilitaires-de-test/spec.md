@@ -2,7 +2,7 @@
 id: TEC-136
 type: TEC
 title: Moins de git dans les utilitaires de test
-status: signed
+status: done
 tdd: no
 supervision: light
 branch: tec/TEC-136-git-utilitaires-de-test
@@ -15,6 +15,7 @@ signed_at: 2026-12-23
 spec_reviewed_at: 2026-12-23
 reviewed_commit: a4c34368f48f3bf522752801448b23aa6a97f87c
 slice: 1
+done_at: 2026-12-23
 ---
 
 # TEC-136 Moins de git dans les utilitaires de test
