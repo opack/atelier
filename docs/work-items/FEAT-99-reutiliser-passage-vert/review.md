@@ -18,7 +18,7 @@ Informations : remarques du relecteur sans rien à trancher, sans identifiant ; 
 ### À discuter
 | Point | Fichier | Traitement |
 |---|---|---|
-| RD1. Clés de réponse Bash vues en session réelle (`bashEditDiff`, `gitOperation`, `hiddenRunFailure`), absentes des captures : un contrôle qui modifie un fichier du dépôt ne serait jamais reconnu, sans message | `plugins/atelier/lib/checks.mjs:28` | reporté (tranche 3) : capturer un contrôle qui modifie un fichier suivi, consigner, documenter la limite si elle est confirmée |
+| RD1. Clés de réponse Bash vues en session réelle (`bashEditDiff`, `gitOperation`, `hiddenRunFailure`), absentes des captures : un contrôle qui modifie un fichier du dépôt ne serait jamais reconnu, sans message | `plugins/atelier/lib/checks.mjs:28` | corrigé (e8e3b95), reporté de la tranche 3 : cas capturé et confirmé (`decisions.md`), limite écrite dans la page Limites |
 
 - Informations :
   - Un contrôle `cd .. && X` lancé depuis un sous-dossier direct de la racine y ramène `cwd` et serait accepté : à nuancer dans la page Limites (tranche 3), avec le conseil `(cd app && npm test)`.
@@ -68,3 +68,26 @@ Informations : remarques du relecteur sans rien à trancher, sans identifiant ; 
   - L'en-tête de `plugins/atelier/lib/cli/common.mjs` ne cite pas l'écriture des fichiers d'état : cosmétique.
   - `writeJsonAtomically` n'a pas de test propre : cohérent avec la décision de vérifier l'écriture atomique en revue.
 - Bilan de la revue : RD2 est réglé, sans régression.
+
+## Revue 1 : tranche 3 : 2026-12-23
+- Commit revu : 0d23b20a49791953e21ee235de8e178d6cd6f634
+- Base : cf09c65f667b26a205664b8a7de00dc4c5c74a1b
+
+### Bloquant
+| Point | Fichier | Traitement |
+|---|---|---|
+| Aucun | | |
+
+### À discuter
+| Point | Fichier | Traitement |
+|---|---|---|
+| RD3. `CLAUDE.md` promet sans condition que les contrôles ne sont pas relancés à la clôture, alors qu'un document modifié change l'état | `CLAUDE.md:14` | corrigé (8de0dfe) |
+| RD4. Deux phrases inexactes sur la péremption des verts partiels et la suppression de `gate.json` | `site/reference/configuration.md:350` | corrigé (8de0dfe) |
+| RD5. « Est refusée » laisse croire à un blocage, et l'introduction oublie le dossier courant | `site/reference/limites.md:69` | corrigé (8de0dfe) |
+
+- Informations :
+  - RD1 est réglé : cas capturé, limite documentée.
+  - Une commande en échec ou interrompue n'appelle pas le hook : aucun `node` dans ces cas.
+  - « Windows n'a pas été essayé » vaut pour une session réelle ; la CI lance les tests sous Windows.
+  - Restent à écrire au bilan : les mesures de l'AC-7, la suite de RB1, les cas non essayés (Windows, `_host`).
+- Bilan de la revue : AC-8 couvert élément par élément, AC-7 mesuré ; trois corrections de texte.
