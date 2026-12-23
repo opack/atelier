@@ -89,3 +89,12 @@ Une entrée écrite par l'IA sans accord de l'utilisateur, à tout niveau de sup
 - Contexte : les décisions sont vides en tranche 1 et aucune tranche ne couvrait ce point ; relevé par `test-reviewer`, tranché par l'utilisateur.
 - Écarté : une simple note au plan, parce que rien n'obligerait à écrire le test.
 - Conséquence : AC-10 ajouté aux AC de la tranche 2, avec un test sur une spec signée (`commitFormat` à `null` et sans `<ID>`).
+
+## 2026-12-23 : points OD1 à OD4 de l'overfit-checker (tranche 1), tous corrigés
+- Contexte : premier passage, sans point bloquant ; l'utilisateur a tranché chaque point.
+- OD1 (corriger) : une date de commit hors limites faisait échouer toute la commande ; les secondes restent des nombres, la date n'est écrite que pour les commits de la fenêtre.
+- OD2 (corriger) : une adresse précédée de `]`, `)` ou `"` n'était pas réduite, et un nom très long prenait plusieurs secondes.
+- OD3 (corriger) : l'ordre promis par le contrat (du plus récent au plus ancien) n'était vérifié par aucun test.
+- OD4 (corriger ici) : un sujet qui contient deux fois le motif était rattaché au dernier identifiant ; le premier gagne, dans `subjectPattern` (`lib/conventions.mjs`), partagé avec `next-id` et la clôture des suites.
+- Écarté pour OD4 : un FIX séparé ou une limite documentée, parce que l'historique garderait une erreur silencieuse.
+- Conséquence : tests rouverts pour ajouter les quatre cas ; `lib/conventions.mjs` ajouté aux fichiers touchés du plan.

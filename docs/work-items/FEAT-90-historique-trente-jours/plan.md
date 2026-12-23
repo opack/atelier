@@ -19,6 +19,7 @@ Contrat : `history` = `{ since, until, incomplete, mergesUnavailable, unattached
 <!-- - chemin : rôle du changement -->
 - `lib/history.mjs` (nouveau) : fenêtre, rattachement, assemblage ; `lib/history-decisions.mjs` (nouveau) : premier commit d'une décision ; `lib/history-bypasses.mjs` (nouveau, au besoin). 400 lignes au plus par module.
 - `lib/cli/history.mjs` (nouveau) : lectures git.
+- `lib/conventions.mjs` : `subjectPattern` retient le premier identifiant d'un sujet qui contient deux fois le motif (OD4).
 - `lib/overview.mjs` : une ligne d'assemblage, avec une valeur par défaut (des tests appellent `overviewModel` sans historique).
 - `lib/vocabulary.mjs` : `report.verdict`, `report.date`. `lib/common.mjs` : `BYPASS_TRAILER`, repris par `lib/cli/write-guard.mjs`.
 - `lib/cli/overview.mjs` : `generatedAt` calculé une fois, avant les lectures.
