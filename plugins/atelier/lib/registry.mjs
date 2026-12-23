@@ -2,7 +2,9 @@
 // number. Not the registry of the companions (ADR 0020). Pure functions: no access to the disk, git or the
 // environment; the reads and pushes through git are in cli/registry.mjs.
 
+import { nextAdrNumber } from './adr.mjs'
 import { FIXED_NAMES, WORK_ITEM_TYPES } from './common.mjs'
+import { highestWorkItemNumber, workItemIdFromDirectoryName } from './identifiers.mjs'
 
 // The type that takes its number from the ADR counter, beside the work item types.
 export const NUMBER_REGISTRY_ADR_TYPE = FIXED_NAMES.adr.toUpperCase()
@@ -24,6 +26,13 @@ export function numberRegistryArgumentsProblem(type, title) {
   if (!title?.trim()) return 'Titre vide : donne le titre entre guillemets.'
   if (/[\r\n]/.test(title)) return 'Le titre doit tenir sur une seule ligne.'
   return null
+}
+
+// Why `id` (in upper case) and `title` cannot be checked (usage error), or null: only work items are checked.
+export function numberRegistryCheckProblem(id, title) {
+  const type = WORK_ITEM_TYPES.find((other) => new RegExp(`^${other}-[1-9][0-9]*$`).test(id))
+  if (!type || !Number.isSafeInteger(numberRegistryNumberOf(id))) return `Identifiant de chantier invalide : ${id}.`
+  return numberRegistryArgumentsProblem(type, title)
 }
 
 // ---------- Strict reading of the tip ----------
@@ -76,6 +85,14 @@ export function renderNumberRegistryPending(entries) {
   return entries.map(({ id, title }) => `${id}\t${title}\n`).join('')
 }
 
+// `entries` with `entry` before the first greater number of its counter: the catch-up follows the order of the file,
+// and would otherwise find a number passed without any reservation. Unchanged when the identifier is already there.
+export function insertNumberRegistryPending(entries, entry) {
+  if (entries.some(({ id }) => id === entry.id)) return entries
+  const next = entries.findIndex(({ id }) => counterOfIdentifier(id) === counterOfIdentifier(entry.id) && numberRegistryNumberOf(id) > numberRegistryNumberOf(entry.id))
+  return entries.toSpliced(next === -1 ? entries.length : next, 0, entry)
+}
+
 // ---------- Reservation ----------
 
 // Why a number is not reserved, as stable codes (`reason` of `reserve --json`): no text for the user in them.
@@ -84,6 +101,8 @@ export const NUMBER_REGISTRY_REASONS = {
   noRemote: 'no-remote',
   noRemoteChosen: 'no-remote-chosen',
   fetchFailed: 'fetch-failed',
+  // The remote has no registry branch yet: a reservation creates it, a check cannot verify against it.
+  noRegistry: 'no-registry',
   notARegistry: 'not-a-registry',
   pushFailed: 'push-failed',
   refused: 'refused',
@@ -126,11 +145,61 @@ function numberRegistryCountersWith(counters, id) {
   return { ...counters, [counterOfIdentifier(id)]: numberRegistryNumberOf(id) }
 }
 
+// The whole tree of a commit of the registry.
+function numberRegistryFiles(counters) {
+  return Object.fromEntries(Object.entries(COUNTER_FILES).map(([counter, name]) => [name, `${counters[counter]}\n`]))
+}
+
 // The commit reserving `id` on top of `counters`: its identifier, subject and whole tree.
 export function numberRegistryCommit({ counters, id, title }) {
-  const next = numberRegistryCountersWith(counters, id)
-  const files = Object.fromEntries(Object.entries(COUNTER_FILES).map(([counter, name]) => [name, `${next[counter]}\n`]))
+  const files = numberRegistryFiles(numberRegistryCountersWith(counters, id))
   return { id, subject: `${FIXED_NAMES.reserveWord} ${id}${SUBJECT_SEPARATOR}${title.trim()}`, files }
+}
+
+// ---------- Bootstrap ----------
+
+// The counters of a new registry: the highest numbers of the sources, `names` for the work items (directory names and
+// identifiers) and `adrPaths` for the ADRs. The identifiers of the `pending` entries are left aside: a work item or an
+// ADR created offline is reserved by the catch-up which follows.
+export function numberRegistryRootCounters({ names, adrPaths, pending, config }) {
+  const pendingIds = new Set(pending.map(({ id }) => id))
+  const identifiers = names.flatMap((name) => name.match(/\b[A-Z]{2,6}-[0-9]+\b/g) ?? []).filter((id) => !pendingIds.has(id))
+  const pendingAdrNumbers = new Set(pending.filter(({ id }) => counterOfIdentifier(id) === FIXED_NAMES.adr).map(({ id }) => numberRegistryNumberOf(id)))
+  const highestAdrNumber = (paths) => Number(nextAdrNumber(paths, config)) - 1
+  return {
+    workItem: highestWorkItemNumber(identifiers),
+    adr: highestAdrNumber(adrPaths.filter((path) => !pendingAdrNumbers.has(highestAdrNumber([path])))),
+  }
+}
+
+// The commit without parent which creates the registry.
+export function numberRegistryRootCommit(counters) {
+  return { subject: 'amorçage du registre des numéros', files: numberRegistryFiles(counters) }
+}
+
+// ---------- Check of a given identifier ----------
+
+export const NUMBER_REGISTRY_CHECK_STATUSES = { reserved: 'reserved', refused: 'refused', unverified: 'unverified' }
+
+// Why a check refuses an identifier, as stable codes; an unverified one takes its reason in NUMBER_REGISTRY_REASONS.
+export const NUMBER_REGISTRY_REFUSALS = { notReserved: 'not-reserved', workItemExists: 'work-item-exists', beyondNextId: 'beyond-next-id' }
+
+// The first of the work item `folders` ({ name, branch }) carrying the number of `id`, whatever its type.
+export function numberRegistryFolderOf(id, folders) {
+  return folders.find(({ name }) => {
+    const other = workItemIdFromDirectoryName(name)
+    return other && numberRegistryNumberOf(other) === numberRegistryNumberOf(id)
+  }) ?? null
+}
+
+// The reservation of the number of `id` on its counter, for this identifier or another one; null without any.
+export function numberRegistryReservationOf(id, reservations) {
+  return reservations.find((other) => counterOfIdentifier(other.id) === counterOfIdentifier(id) && numberRegistryNumberOf(other.id) === numberRegistryNumberOf(id)) ?? null
+}
+
+// Whether `id` is above the next number seen without a readable registry: taking a number back supposes that it exists.
+export function isNumberRegistryIdBeyondNext(id, highest, pending) {
+  return numberRegistryNumberOf(id) > numberRegistryNumberOf(numberRegistryIdAfter(id.split('-')[0], highest, pending))
 }
 
 // ---------- Catch-up ----------
@@ -154,7 +223,7 @@ function isNumberRegistryIdFree(id, counters) {
 export function classifyPendingNumber(id, counters, reservations) {
   if (isNumberRegistryIdFree(id, counters)) return { status: 'free' }
   if (reservations.some((reservation) => reservation.id === id)) return { status: 'reserved' }
-  const reservation = reservations.find((other) => counterOfIdentifier(other.id) === counterOfIdentifier(id) && numberRegistryNumberOf(other.id) === numberRegistryNumberOf(id))
+  const reservation = numberRegistryReservationOf(id, reservations)
   return reservation ? { status: 'collision', reservation } : { status: 'below-counter' }
 }
 

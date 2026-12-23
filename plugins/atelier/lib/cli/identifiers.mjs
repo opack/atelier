@@ -3,7 +3,7 @@
 import { execFileSync } from 'node:child_process'
 import { existsSync, readFileSync, readdirSync } from 'node:fs'
 import { join } from 'node:path'
-import { atelierRootOf, DEFAULT_CONFIG, parseFrontMatter, FIXED_NAMES, shortRefName } from '../common.mjs'
+import { atelierRootOf, DEFAULT_CONFIG, parseFrontMatter, parseTreeEntries, FIXED_NAMES, shortRefName } from '../common.mjs'
 import {
   branchNameIdentifiers,
   commitSubjectIdentifiers,
@@ -12,7 +12,7 @@ import { resolveTemplate, subjectIdentifier } from '../conventions.mjs'
 import { noActiveWorkItemMessage, resolveActiveWorkItem } from '../pointer.mjs'
 import { defaultBranchCandidatesOf, defaultBranchRemote } from './remote.mjs'
 import { readPointerEntries, readSpecHeaders } from './pointer.mjs'
-import { gitOutput } from './common.mjs'
+import { catFileBatch, gitOutput, gitRaw } from './common.mjs'
 
 // ---------- Active work item and identifiers in use ----------
 
@@ -146,6 +146,25 @@ export function collectUsedIdentifiers(projectRoot, config, commitTemplate = nul
     names.push(...branchNameIdentifiers(branch))
   }
   return names
+}
+
+// The work item folders of the current tree (uncommitted ones included, `branch` null), then those of every local and
+// remote branch: [{ name, branch }].
+export function workItemFolders(atelierRoot, config) {
+  const workItemsRoot = join(atelierRoot, config.workItemsDir)
+  const current = existsSync(workItemsRoot) ? readdirSync(workItemsRoot).map((name) => ({ name, branch: null })) : []
+  if (gitOutput(atelierRoot, ['rev-parse', '--git-dir']) === null) return current
+  const branches = gitRaw(atelierRoot, ['for-each-ref', '--format=%(refname)%00%(symref)', 'refs/heads', 'refs/remotes'])
+    .split('\n')
+    .map((line) => line.split('\0'))
+    .filter(([ref, symref]) => ref && !symref)
+    .map(([ref]) => ref)
+  const trees = catFileBatch(atelierRoot, branches.map((ref) => `${ref}:${config.workItemsDir}`))
+  return [...current, ...branches.flatMap((ref, index) => {
+    const tree = trees[index]
+    if (tree?.type !== 'tree') return []
+    return parseTreeEntries(tree.content, tree.id.length / 2).filter(({ mode }) => mode === '40000').map(({ name }) => ({ name, branch: shortRefName(ref) }))
+  })]
 }
 
 // The identifiers the current sources show, or the end of the command on an invalid commit convention.

@@ -1,25 +1,26 @@
 // Reads and pushes of the number registry (rules in ../registry.mjs): the branch of the repository holding the work
-// items, read and written through git without ever touching HEAD, the index or the working tree; and the file of the
-// numbers given without a reservation, in the common git directory of that repository.
+// items, read and written through git without ever touching HEAD, the index or the working tree; created from the
+// sources when the remote has none. The file of the numbers given without a reservation is in registry-pending.mjs,
+// the check of a given identifier in registry-check.mjs.
 
-import { existsSync, readFileSync, renameSync, rmSync, writeFileSync } from 'node:fs'
-import { join, resolve } from 'node:path'
 import { nextAdrNumber } from '../adr.mjs'
 import { atelierRootOf, FIXED_NAMES } from '../common.mjs'
 import { highestWorkItemNumber } from '../identifiers.mjs'
 import {
   classifyNumberRegistryPush, nextNumberRegistryId, NUMBER_REGISTRY_ADR_TYPE, NUMBER_REGISTRY_ATTEMPTS,
   NUMBER_REGISTRY_REASONS, numberRegistryCallLimit, numberRegistryCatchUpWithoutPush, numberRegistryCommit,
-  numberRegistryIdAfter, numberRegistryNumberOf, numberRegistryPushArguments, planNumberRegistryCatchUp,
-  readNumberRegistryPending, readNumberRegistrySubject, readNumberRegistryTip, renderNumberRegistryPending,
+  numberRegistryIdAfter, numberRegistryNumberOf, numberRegistryPushArguments, numberRegistryRootCommit,
+  numberRegistryRootCounters, planNumberRegistryCatchUp, readNumberRegistrySubject, readNumberRegistryTip,
 } from '../registry.mjs'
 import { maskedAddress, remoteRefusalMessage } from '../remote.mjs'
 import { visibleAdrPaths } from './adr-inventory.mjs'
 import { catFileBatch, gitOutput, gitRaw, PUSH_LIMIT_MS, remoteEnv, runGit } from './common.mjs'
-import { usedIdentifiers } from './identifiers.mjs'
+import { usedIdentifiers, workItemFolders } from './identifiers.mjs'
+import { readPendingNumbers, writePendingNumbers } from './registry-pending.mjs'
 import { defaultBranchRemote } from './remote.mjs'
 
 const BRANCH = FIXED_NAMES.numberRegistryBranch
+const NO_CATCH_UP = { caughtUp: [], collisions: [], belowCounter: [] }
 
 let beforePush = null
 
@@ -73,7 +74,7 @@ function fetchRegistry(context, remote, trackingRef) {
   if (fetched.status !== 0) {
     // An absent branch is proven by the remote itself, never deduced from the failure or from a tracking ref.
     const listed = reach(context, ['ls-remote', '--exit-code', remote, `refs/heads/${BRANCH}`])
-    if (listed.status === 2) return { reason: NUMBER_REGISTRY_REASONS.fetchFailed, message: `la branche ${BRANCH} n'existe pas sur le remote ${remote}` }
+    if (listed.status === 2) return { reason: NUMBER_REGISTRY_REASONS.noRegistry, message: `la branche ${BRANCH} n'existe pas sur le remote ${remote}` }
     return { reason: NUMBER_REGISTRY_REASONS.fetchFailed, message: `la récupération de la branche ${remote}/${BRANCH} a échoué (${failureOf(fetched)})` }
   }
   const tip = local(context.root, ['rev-parse', '--verify', trackingRef])
@@ -82,11 +83,44 @@ function fetchRegistry(context, remote, trackingRef) {
   return { tip, counters }
 }
 
-// The commit holding `files`, on top of `parent`, built from the objects alone.
+// Every branch of the remote, by an explicit refspec: a partial clone does not follow them.
+// → null, or { reason, message } when they could not be fetched.
+function fetchBranches(context, remote) {
+  const fetched = reach(context, ['fetch', '--no-tags', '--no-recurse-submodules', remote, `+refs/heads/*:refs/remotes/${remote}/*`])
+  if (fetched.status === 0) return null
+  return { reason: NUMBER_REGISTRY_REASONS.fetchFailed, message: `la récupération des branches de ${remote} a échoué (${failureOf(fetched)})` }
+}
+
+// The registry to create: its root commit, built from the sources once every branch is fetched.
+// → { tip, counters, created: true }, or { reason, message }.
+function bootstrapRegistry(context, remote, rootCounters) {
+  const failure = fetchBranches(context, remote)
+  if (failure) return failure
+  const counters = rootCounters()
+  return { tip: registryCommit(context.root, null, numberRegistryRootCommit(counters)), counters, created: true }
+}
+
+// The registry of `remote` and the branches, as just fetched, without writing anything on the remote:
+// → { reservations } when it is readable, else { reason, message }.
+export function readRemoteRegistry(root, remote) {
+  const context = { root, env: remoteEnv(root), startedAt: Date.now() }
+  try {
+    const registry = fetchRegistry(context, remote, `refs/remotes/${remote}/${BRANCH}`)
+    // The folders of the branches are still worth reading when only the registry is at fault.
+    const failure = registry.reason === NUMBER_REGISTRY_REASONS.fetchFailed ? null : fetchBranches(context, remote)
+    if (registry.reason) return registry
+    return failure ?? { reservations: readReservations(root, registry.tip) }
+  } catch (error) {
+    // A git command of the local repository failed while reading what was fetched.
+    return { reason: NUMBER_REGISTRY_REASONS.fetchFailed, message: error.message }
+  }
+}
+
+// The commit holding `files`, on top of `parent` (null for a commit without parent), built from the objects alone.
 function registryCommit(root, parent, { files, subject }) {
   const entries = Object.entries(files).map(([name, content]) => `100644 blob ${local(root, ['hash-object', '-w', '--stdin'], content)}\t${name}\n`)
   const tree = local(root, ['mktree'], entries.join(''))
-  return local(root, ['commit-tree', tree, '-p', parent, '-m', subject])
+  return local(root, ['commit-tree', tree, ...(parent ? ['-p', parent] : []), '-m', subject])
 }
 
 // The reservations read in the history of `head`, the most recent first.
@@ -119,82 +153,57 @@ function prepareCommits(root, { tip, counters }, { entries, request }) {
   return { plan, head, id: request ? plan.commits.at(-1).id : null, collisions }
 }
 
-// Pushes the catch-up of `entries` and the reservation of `request` (null for a catch-up alone) in one go.
-// → { id, caughtUp, collisions, belowCounter } once done (`id`: the number reserved for `request`, else null), or
+// What holds of a catch-up that is not pushed: nothing on a registry that was never created.
+function withoutPush({ created }, plan) {
+  return created ? NO_CATCH_UP : numberRegistryCatchUpWithoutPush(plan)
+}
+
+// The counters of a registry to create: the sources of `next-id` and of the ADR numbering, the work item folders
+// being read on every branch.
+function sourceCounters(projectRoot, config, pending) {
+  const root = atelierRootOf(projectRoot, config)
+  const names = [...usedIdentifiers(projectRoot, config), ...workItemFolders(root, config).map(({ name }) => name)]
+  return numberRegistryRootCounters({ names, adrPaths: visibleAdrPaths(root, config), pending, config })
+}
+
+// Pushes the catch-up of `entries` and the reservation of `request` (null for a catch-up alone) in one go, on a
+// registry first created from `rootCounters` when the remote has none.
+// → { id, caughtUp, collisions, belowCounter, created } once done (`id`: the number reserved for `request`, else
+// null; `created`: the remote where the registry was just created, else null), or
 // { reason, message, refused, ...catch-up } why not; `refused` is the highest number whose push was refused because
 // the branch had advanced (0 without one): another clone may hold it.
-function pushToRegistry(root, remote, { entries, request }) {
+function pushToRegistry(root, remote, { entries, request, rootCounters }) {
   const context = { root, env: remoteEnv(root), startedAt: Date.now() }
   const trackingRef = `refs/remotes/${remote}/${BRANCH}`
   let refused = 0
   for (let attempt = 1; attempt <= NUMBER_REGISTRY_ATTEMPTS; attempt += 1) {
-    const registry = fetchRegistry(context, remote, trackingRef)
+    let registry = fetchRegistry(context, remote, trackingRef)
+    if (registry.reason === NUMBER_REGISTRY_REASONS.noRegistry) registry = bootstrapRegistry(context, remote, rootCounters)
     if (registry.reason) return { ...registry, refused }
     const { plan, head, id, collisions } = prepareCommits(root, registry, { entries, request })
     const done = { id, caughtUp: plan.caughtUp, collisions, belowCounter: plan.belowCounter }
     // Nothing to write: the registry already holds what could be caught up.
-    if (head === registry.tip) return done
+    if (head === registry.tip && !registry.created) return done
     beforePush?.()
     const pushed = reach(context, numberRegistryPushArguments(remote, head))
     if (pushed.status === 0) {
       // The push only follows with a fetch refspec covering the branch, which a partial clone lacks.
       runGit(root, ['update-ref', trackingRef, head])
-      return done
+      return { ...done, created: registry.created ? remote : null }
     }
     const { retry, summary } = classifyNumberRegistryPush(pushed.stdout || '')
     const failure = summary ?? failureOf(pushed)
     if (!retry) {
       const message = `le push sur ${remote}/${BRANCH} a échoué (${failure})`
-      return { reason: NUMBER_REGISTRY_REASONS.pushFailed, message, refused, ...numberRegistryCatchUpWithoutPush(plan) }
+      return { reason: NUMBER_REGISTRY_REASONS.pushFailed, message, refused, ...withoutPush(registry, plan) }
     }
     if (id) refused = numberRegistryNumberOf(id)
     if (attempt === NUMBER_REGISTRY_ATTEMPTS) {
       // Reads the counter once more, so that the number given back passes what the others took meanwhile.
       fetchRegistry(context, remote, trackingRef)
       const message = `${attempt} push refusés sur ${remote}/${BRANCH} (${failure})`
-      return { reason: NUMBER_REGISTRY_REASONS.refused, message, refused, ...numberRegistryCatchUpWithoutPush(plan) }
+      return { reason: NUMBER_REGISTRY_REASONS.refused, message, refused, ...withoutPush(registry, plan) }
     }
-  }
-}
-
-// ---------- Pending numbers ----------
-
-// null outside a git repository.
-function pendingNumbersPath(root) {
-  const commonDirectory = gitOutput(root, ['rev-parse', '--git-common-dir'])
-  return commonDirectory === null ? null : join(resolve(root, commonDirectory), FIXED_NAMES.pendingNumbers)
-}
-
-// → { path, entries, problem }: an unreadable file is read as empty, and `problem` says why; it is never rewritten.
-function readPendingNumbers(root) {
-  const path = pendingNumbersPath(root)
-  if (!path || !existsSync(path)) return { path, entries: [], problem: null }
-  let result
-  try {
-    result = readNumberRegistryPending(readFileSync(path, 'utf8'))
-  } catch (error) {
-    result = { entries: null, problem: error.message }
-  }
-  const problem = result.problem && `le fichier des numéros en attente ${path} est illisible, il est lu comme vide et n’est pas réécrit : ${result.problem}`
-  return { path, entries: result.entries ?? [], problem }
-}
-
-// Replaces the content of the file by `entries`, atomically. → null, or why it could not be done.
-function writePendingNumbers({ path, problem }, entries) {
-  if (problem) return problem
-  if (!path) return 'le dépôt git est introuvable'
-  const temporary = `${path}.${process.pid}.tmp`
-  try {
-    writeFileSync(temporary, renderNumberRegistryPending(entries))
-    renameSync(temporary, path)
-    return null
-  } catch (error) {
-    try {
-      rmSync(temporary, { force: true })
-    } catch {
-      // Nothing more to do: the message returned already says that the file could not be written.
-    }
-    return `l’écriture de ${path} a échoué (${error.message})`
   }
 }
 
@@ -208,7 +217,7 @@ function trackedCounters(root, remote) {
 
 // The highest number of `type` given, as far as the clone knows without the network: the tracking ref when it is a
 // readable registry, else what the current sources show.
-function highestKnownNumber(projectRoot, config, remote, type) {
+export function highestKnownNumber(projectRoot, config, remote, type) {
   const root = atelierRootOf(projectRoot, config)
   const counters = trackedCounters(root, remote)
   if (counters) return numberRegistryNumberOf(nextNumberRegistryId(type, counters)) - 1
@@ -227,8 +236,6 @@ export function nextUnreservedId(projectRoot, config, type) {
 
 // ---------- Reservation and catch-up ----------
 
-const NO_CATCH_UP = { caughtUp: [], collisions: [], belowCounter: [] }
-
 // pushToRegistry on the remote of the default branch, any failure given as a reason.
 function reachRegistry(root, { remote, remotes }, task) {
   if (!remote) return { reason: NUMBER_REGISTRY_REASONS.noRemoteChosen, message: remoteRefusalMessage(remotes, 'default'), ...NO_CATCH_UP }
@@ -242,7 +249,8 @@ function reachRegistry(root, { remote, remotes }, task) {
 
 // Reserves the next number of `type` on the remote of the default branch (ADR 0028), whatever the current branch,
 // after the catch-up of the pending numbers.
-// → { id, reserved, reason, message, caughtUp, collisions, belowCounter, problem, noteProblem, removeProblem }.
+// → { id, reserved, reason, message, caughtUp, collisions, belowCounter, created, problem, noteProblem,
+// removeProblem }.
 // Not reserved, the number is noted as pending, unless `noteProblem` says why not; `removeProblem` says why the
 // numbers caught up stay in the file; `problem` is the one of readPendingNumbers. Without any remote there is no
 // registry: `reason` is `no-remote` and nothing is noted. Arguments already validated.
@@ -253,11 +261,12 @@ export function reserveNumber(projectRoot, config, { type, title }) {
     return { ...nextUnreservedId(projectRoot, config, type), reserved: false, reason: NUMBER_REGISTRY_REASONS.noRemote, message: null, ...NO_CATCH_UP }
   }
   const { entries, problem } = readPendingNumbers(root)
-  const { reason = null, message = null, refused = 0, id: reservedId, caughtUp, collisions, belowCounter } = reachRegistry(root, chosen, { entries, request: { type, title } })
+  const rootCounters = () => sourceCounters(projectRoot, config, entries)
+  const { reason = null, message = null, refused = 0, id: reservedId, caughtUp, collisions, belowCounter, created = null } = reachRegistry(root, chosen, { entries, request: { type, title }, rootCounters })
   // Read again: another worktree may have written it meanwhile.
   const pending = readPendingNumbers(root)
   const kept = pending.entries.filter((entry) => !caughtUp.includes(entry.id))
-  const outcome = { reason, message, caughtUp, collisions, belowCounter, problem }
+  const outcome = { reason, message, caughtUp, collisions, belowCounter, created, problem }
   if (!reason) {
     const removeProblem = kept.length < pending.entries.length ? writePendingNumbers(pending, kept) : null
     return { ...outcome, id: reservedId, reserved: true, removeProblem }
@@ -277,19 +286,10 @@ export function syncPendingNumbers(projectRoot, config) {
   if (!entries.length) return nothing
   const chosen = defaultBranchRemote(root)
   if (!chosen.remote && !chosen.remotes.length) return { ...nothing, reason: NUMBER_REGISTRY_REASONS.noRemote }
-  const { reason = null, message = null, caughtUp, collisions, belowCounter } = reachRegistry(root, chosen, { entries, request: null })
+  const rootCounters = () => sourceCounters(projectRoot, config, entries)
+  const { reason = null, message = null, caughtUp, collisions, belowCounter, created = null } = reachRegistry(root, chosen, { entries, request: null, rootCounters })
   const pending = readPendingNumbers(root)
   const kept = pending.entries.filter((entry) => !caughtUp.includes(entry.id))
   const removeProblem = kept.length < pending.entries.length ? writePendingNumbers(pending, kept) : null
-  return { ...nothing, reason, message, caughtUp, collisions, belowCounter, removeProblem }
-}
-
-// Removes the pending number `id` from the file. → { problem }: why nothing was removed, or null.
-export function dropPendingNumber(projectRoot, config, id) {
-  const pending = readPendingNumbers(atelierRootOf(projectRoot, config))
-  if (pending.problem) return { problem: `${id} n’est pas retiré : ${pending.problem}` }
-  const kept = pending.entries.filter((entry) => entry.id !== id)
-  if (kept.length === pending.entries.length) return { problem: `${id} n’est pas dans les numéros en attente.` }
-  const failure = writePendingNumbers(pending, kept)
-  return { problem: failure && `${id} n’est pas retiré : ${failure}` }
+  return { ...nothing, reason, message, caughtUp, collisions, belowCounter, created, removeProblem }
 }
