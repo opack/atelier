@@ -15,7 +15,7 @@ spec_reviewed_at: 2026-12-23
 slice_tdd: yes
 adrs_reviewed: 0060
 tests_reviewed_at: 2026-12-23
-tests_commit: 
+tests_commit: cb71627
 slice: 6
 overfit_checked_at: 
 slice_base: 03da333237cc84592627589651148893e3b25196
@@ -137,3 +137,4 @@ Dépôts git construits par les tests : fusion par commit de fusion, squash et r
 - 2026-12-23 : tests regelés : 08bff5a
 - 2026-12-23 : AC-12 limité aux adresses de forme courante, celles de forme inhabituelle étant affichées telles quelles, et AC-19 complété (le site le dit), pour ne pas alourdir le code pour des formes rares tout en le disant (RD2)
 - 2026-12-23 : tests rouverts (gel quitté : 03da333237cc84592627589651148893e3b25196) : la liste figée des sections de la page (FEAT-89 AC-21) gagne « Historique », place prévue au plan
+- 2026-12-23 : tests regelés : cb71627
