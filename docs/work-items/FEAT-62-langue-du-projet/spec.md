@@ -2,13 +2,13 @@
 id: FEAT-62
 type: FEAT
 title: Langue du projet
-status: draft
+status: signed
 tdd: yes
 supervision: light   # full | light | minimal : vide = défaut du projet (full), fixé à la signature
 branch: feat/FEAT-62-langue-du-projet
 created_at: 2026-12-03
-signed_by:
-signed_at:
+signed_by: Opack
+signed_at: 2026-12-23
 rel_parent: EPIC-14
 rel_origin: REF-34/F1, REF-34/F2, REF-41/F1, FEAT-119/F8
 spec_reviewed_at: 2026-12-23
