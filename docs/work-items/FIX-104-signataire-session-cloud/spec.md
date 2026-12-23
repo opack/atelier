@@ -14,7 +14,7 @@ rel_parent: EPIC-61
 rel_origin: TEC-51/F6, TEC-95/F11, FEAT-79/F3, FEAT-107/F5, FIX-118/F1
 spec_reviewed_at: 2026-12-23
 slice_tdd: yes
-tests_reviewed_at: 
+tests_reviewed_at: 2026-12-23
 tests_commit: 
 slice: 2
 overfit_checked_at: 
