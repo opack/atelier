@@ -14,10 +14,10 @@ rel_origin: REF-34/F1, REF-34/F2, REF-41/F1, FEAT-119/F8
 spec_reviewed_at: 2026-12-23
 slice_tdd: yes
 adrs_reviewed: 0056, 0057, 0059
-tests_reviewed_at: 2026-12-23
-tests_commit: 889f762
+tests_reviewed_at: 
+tests_commit: 
 slice: 4
-overfit_checked_at: 2026-12-23
+overfit_checked_at: 
 slice_base: 60dc492296c5426f868ca329c2212b0ab2bb1bc7
 ---
 
@@ -141,3 +141,4 @@ Questions si manquant : qui peut lire / écrire quoi, et où l'autorisation est-
 - 2026-12-23 : un titre de section de la spec s'écrit avec ses accents et en mots entiers (AC-1, §6), et cette rupture est annoncée sur le site (AC-17), parce que « Verification » et « Vérification » ne se distinguent que par l'accent et que l'utilisateur a préféré une règle unique à une tolérance au cas par cas (OD8) ; répond à RD3.
 - 2026-12-23 : tests rouverts (gel quitté : 4f30698c88318a16cd7427c67943e4e79d64e68e) : U1 (AC-7) : docs.test.mjs limité aux fichiers .md de templates/, le dossier templates/en/ étant ajouté par la tranche 3 (accord de l’utilisateur, decisions.md)
 - 2026-12-23 : tests regelés : bde32d5
+- 2026-12-23 : tests rouverts (gel quitté : 889f762) : RD7, AC-5 : check-plan cite le segment de couverture attendu, dans la langue du plan, quand un critère est couvert par aucune tranche (test ajouté)
