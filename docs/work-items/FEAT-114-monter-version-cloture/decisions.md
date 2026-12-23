@@ -137,3 +137,7 @@ Une entrée écrite par l'IA sans accord de l'utilisateur, à tout niveau de sup
 - Contexte : après la revue, une montée annulée par `git revert`, ou une dépendance montée dans un fichier déclaré, font répondre « déjà montée » sans rien monter.
 - Écarté : gérer le revert, parce qu'il faudrait amender la spec pour un cas rare, contournable par `git reset`.
 - Conséquence : une phrase dans `reference/limites.md` en tranche 5.
+
+## 2026-12-23 : comportement de `check-merge` fixé à l'écriture des tests de la tranche 4 (accord de l'utilisateur)
+- D1 : sans `--base`, ou avec `--base` sans valeur, la commande refuse (code non nul) et donne l'usage. Écarté : prendre la branche par défaut, parce qu'une PR vers `epic/**` serait jugée sur la mauvaise base sans le dire.
+- D2 : un dossier de chantier modifié par la PR mais absent de `HEAD` (renommé ou supprimé) est ignoré, sans test. Écarté : le compter comme non clos, parce que renommer un dossier déjà fusionné bloquerait une PR en règle.
