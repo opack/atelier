@@ -21,3 +21,28 @@
 
 - Écarté : se fier à `tool_input.run_in_background` seul, parce qu'une commande passée en arrière-plan après son délai déclenche `PostToolUse` sans ce champ, avant d'être terminée.
 - Conséquence : `CLAUDE_PROJECT_DIR` reste la racine quand `cwd` suit le shell, donc la comparaison des deux distingue un lancement en sous-dossier. `backgroundTaskId`, `interrupted`, `returnCodeInterpretation` et `exitMeaning` suffisent à écarter les autres cas capturés. Une sortie longue ajoute des clés à une commande pourtant réussie. `cwd` est celui d'après la commande : un contrôle configuré sous la forme `cd app && npm test` n'est jamais reconnu, sans danger.
+
+## 2026-12-23 : `tool_response` se juge par liste blanche
+- Contexte : Claude Code ne documente pas ces clés ; une sortie longue en ajoute à une commande réussie.
+- Écarté : une liste noire des signaux connus, plus durable, parce qu'un signal nouveau donnerait un faux vert valable jusqu'à la clôture.
+- Conséquence : une clé ajoutée par Claude Code éteint la reconnaissance, sans message.
+
+## 2026-12-23 : un `gate.json` illisible est réécrit avec le nouveau vert
+- Contexte : l'AC-9 demande un message, sans dire si le vert de la commande en cours est enregistré.
+- Écarté : ne rien écrire, parce que le message reviendrait à chaque contrôle lancé et que la fin de tour échoue tant que le fichier est illisible.
+- Conséquence : le hook repart d'un état vide, comme `atelier checks` ; aucun vert n'est tiré du contenu fautif.
+
+## 2026-12-23 : le délai du hook est de 60 s
+- Contexte : les autres hooks courts ont 10 s ; celui-ci calcule l'état du code.
+- Écarté : 10 s, parce que le premier `git add --all` d'un gros dépôt peut les dépasser et qu'un arrêt brutal peut laisser un `gate-index.lock`.
+- Conséquence : valeur figée par `band-mod.test.mjs`.
+
+## 2026-12-23 : l'AC-7 compte les `node`, pas les `git` qui résolvent la configuration
+- Contexte : en compagnon ou dans un dépôt sans atelier, trouver la configuration lance un ou plusieurs `git`.
+- Écarté : un amendement de la spec, parce que l'AC-7 porte sur le nombre de `node`, le calcul de l'état du code et l'écriture, que ces `git` ne touchent pas.
+- Conséquence : la tranche 3 mesure le surcoût dans les deux modes.
+
+## 2026-12-23 : le branchement du hook est dans la tranche 1
+- Contexte : découpage en trois tranches.
+- Écarté : une première tranche purement logique, parce que modifier ensuite `stdinCommands` ou le bloc de `band-mod.test.mjs` obligerait à rouvrir des tests figés.
+- Conséquence : après la tranche 1, le hook agit déjà pour un projet à contrôle unique.
