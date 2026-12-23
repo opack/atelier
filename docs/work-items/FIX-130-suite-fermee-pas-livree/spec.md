@@ -3,7 +3,7 @@ id: FIX-130
 type: FIX
 title: La fermeture d'une suite ne compte pas comme un livrable
 status: draft
-tdd:                 # yes | no : décision humaine, obligatoire avant signature
+tdd: yes
 supervision: full
 branch: claude/festive-pascal-168pam
 created_at: 2026-12-22
