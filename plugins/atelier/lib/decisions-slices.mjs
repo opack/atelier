@@ -63,7 +63,7 @@ export function slicesBeforeHistory(headers, planText) {
     .map(({ number }) => ({ number, unknown: true, lost: [] }))
 }
 
-const PLAN_HEADING = new RegExp(`^##\\s+${escapeRegExp(VOCABULARY.slices)}\\s*$`)
+export const PLAN_HEADING = new RegExp(`^##\\s+${escapeRegExp(VOCABULARY.slices)}\\s*$`)
 // « — TDD : non (reason) » of a slice entry.
 const PLAN_REASON = new RegExp(
   `\\s(?:${VOCABULARY.plan.segmentSeparators.map(escapeRegExp).join('|')})\\s+${escapeRegExp(VOCABULARY.plan.tdd)}\\s*:\\s*${escapeRegExp(VOCABULARY.plan.no)}\\s*\\((.*)\\)`,
@@ -88,7 +88,8 @@ export function sliceTddReasons(planText) {
 const record = (reference, reason, problems, file, lines, category = CATEGORY.slices) => ({ category, reference, reason, problems, file, lines })
 
 // The records of `slices`: { number, unknown, lost } for each slice without TDD that changed code,
-// or whose code cannot be known; `lost` holds its test files that lost a line. A work item signed
+// or whose code cannot be known; `lost` holds its test files that lost a line (see
+// lostFilesReason). A work item signed
 // without TDD (`signedWithoutTdd`) has one record for all of them, held by the line of its signature
 // (`signatureLine`); else one per slice, held by its line of the plan. Each slice that lost test
 // lines has its own record of them too, held by the same line.

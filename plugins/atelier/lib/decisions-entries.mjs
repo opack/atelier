@@ -21,6 +21,11 @@ const MARKER_OPENING = `\\(\\s*${escapeRegExp(AI)}\\s*[,;:)]`
 const MARKED_TREATMENT = new RegExp(`^[^(]*${MARKER_OPENING}`, 'u')
 const TITLE_MARKER = new RegExp(MARKER_OPENING, 'u')
 
+export const UNMARKED_PROBLEM = `non marqué ${AI} : décision de l’utilisateur ou marqueur oublié`
+
+// Whether an entry of decisions.md is marked as a decision of the AI, in its title.
+export const isMarked = ({ title }) => TITLE_MARKER.test(title)
+
 // What a treatment puts in the dossier: null for a fix or an added test, else its problems.
 export function treatmentProblems(treatment) {
   const text = treatment.normalize('NFC').trim()
@@ -30,7 +35,7 @@ export function treatmentProblems(treatment) {
   if ([TREATMENTS.fixed, TREATMENTS.testAdded].some((keyword) => lower(text).startsWith(keyword))) {
     return null
   }
-  return MARKED_TREATMENT.test(text) ? [] : [`non marqué ${AI} : décision de l’utilisateur ou marqueur oublié`]
+  return MARKED_TREATMENT.test(text) ? [] : [UNMARKED_PROBLEM]
 }
 
 // ---------- Entries ----------

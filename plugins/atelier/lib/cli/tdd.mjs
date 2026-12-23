@@ -118,15 +118,20 @@ function committedTestChanges(projectRoot, commit, candidates) {
 // through the removed-lines rule; binary files are always counted. The diff is limited to the candidates, so
 // every unmatched entry is kept (a path quoted by git is cited, hence refused, never dropped silently).
 export function testFilesWithRemovedLines(projectRoot, config, base, baseRefs, to = 'HEAD') {
+  return testChangesBetween(projectRoot, config, base, baseRefs, to).files
+}
+
+// The same files (`files`), with every test file changed by the work item in between (`candidates`).
+export function testChangesBetween(projectRoot, config, base, baseRefs, to = 'HEAD') {
   const candidates = workItemTestFiles(projectRoot, config, base, baseRefs, to)
-  if (!candidates.length) return []
+  if (!candidates.length) return { candidates, files: [] }
   const { diff, binary } = candidatesDiff(projectRoot, base, candidates, to)
   const unmatched = unmatchedRemovedLines(diff)
   const listed = new Set(unmatched.map(({ file }) => file))
   const binaryFiles = [...new Set(binary)]
     .filter((file) => candidates.includes(file) && !listed.has(file))
     .map((file) => ({ file, lines: [] }))
-  return [...unmatched, ...binaryFiles]
+  return { candidates, files: [...unmatched, ...binaryFiles] }
 }
 
 // Step 3 of the TDD workflow: the tests must be committed before implementation starts.

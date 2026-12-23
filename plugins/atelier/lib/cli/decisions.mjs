@@ -7,6 +7,7 @@ import { join, resolve } from 'node:path'
 import { atelierRootOf, parseFrontMatter, specStatus, FIXED_NAMES } from '../common.mjs'
 import { datedEntry, decisionRecords, decisionsReport, parseBlame, shallowWarning } from '../decisions.mjs'
 import { rawLines } from '../decisions-entries.mjs'
+import { lostBesideProofs, oneOffProofs } from '../decisions-proofs.mjs'
 import { reopeningRecords, reopeningsOf, workItemReviewRecords } from '../decisions-frozen-tests.mjs'
 import { sliceRecords, slicesBeforeHistory, slicesWithoutTdd, workItemReviewStart } from '../decisions-slices.mjs'
 import { isEpicHeader } from '../integration.mjs'
@@ -15,7 +16,7 @@ import { catFileBatch, committedFileText, findProjectRoot, git, gitObjectExists,
 import { requireActiveWorkItem } from './identifiers.mjs'
 import { baseRefOf, integrationBranchOf, integrationRefsOf } from './integration.mjs'
 import { codeFilesSince } from './slices.mjs'
-import { testFilesWithRemovedLines } from './tdd.mjs'
+import { testChangesBetween } from './tdd.mjs'
 
 function refuse(message) {
   console.error(`Dossier de décisions refusé : ${message}`)
@@ -49,16 +50,34 @@ function specHeaders(root, path, text) {
     .map((version) => parseFrontMatter(version).data)
 }
 
-// The test files that lost a line between two commits of the code (see testFilesWithRemovedLines).
+// What the test files lost between two commits of the code (see testChangesBetween).
 // A binary file has no line and is always listed there: one added since `from` has lost nothing.
-const lostTestFiles = ({ projectRoot, config, baseRefs }, from, to) =>
-  testFilesWithRemovedLines(projectRoot, config, from, baseRefs, to)
-    .filter(({ file, lines }) => lines.length || gitObjectExists(projectRoot, `${from}:${file}`))
-    .map(({ file }) => file)
+function comparisonBetween({ projectRoot, config, baseRefs }, from, to) {
+  const { candidates, files } = testChangesBetween(projectRoot, config, from, baseRefs, to)
+  return { from, to, candidates, files: files.filter(({ file, lines }) => lines.length || gitObjectExists(projectRoot, `${from}:${file}`)) }
+}
 
-// The slices without TDD that changed code, as { number, unknown, lost }: unknown when a bound is not
-// an ancestor of HEAD (`history`), so that what the slice changed cannot be read; `lost`, the test
-// files that lost a line. See slicesWithoutTdd.
+// The test files that lost a line in each comparison, without the lines of the one-off proofs removed
+// as a whole (see lostBesideProofs). The files of every comparison are read in a single git call.
+function lostAfterProofs(projectRoot, proofs, comparisons) {
+  const atStart = ({ from }, file) => `${from}:${file}`
+  const atEnd = ({ to }, file) => `${to}:${file}`
+  const proofFiles = new Set(proofs.map((proof) => proof.file))
+  const concerned = ({ files }) => files.filter(({ file, lines }) => lines.length && proofFiles.has(file))
+  const requests = [...new Set(comparisons.filter((comparison) => concerned(comparison).length).flatMap((comparison) => [
+    ...concerned(comparison).map(({ file }) => atStart(comparison, file)),
+    ...comparison.candidates.map((file) => atEnd(comparison, file)),
+  ]))]
+  const contents = new Map(catFileBatch(projectRoot, requests).map((object, index) => [requests[index], object?.content.toString('utf8') ?? null]))
+  return (comparison) => {
+    const ends = comparison.candidates.map((file) => ({ file, text: contents.get(atEnd(comparison, file)) ?? null })).filter(({ text }) => text !== null)
+    return lostBesideProofs(comparison.files, proofs, (file) => contents.get(atStart(comparison, file)) ?? null, ends)
+  }
+}
+
+// The slices without TDD that changed code, as { number, unknown, comparison }: unknown when a bound
+// is not an ancestor of HEAD (`history`), so that what the slice changed cannot be read; else
+// `comparison`, what its test files lost (see comparisonBetween). See slicesWithoutTdd.
 function slicesChangingCode(code, integration, slices, history) {
   const { projectRoot, config, baseRefs } = code
   // From the end of the slice: from HEAD, a later merge of the base branch would move it forward.
@@ -72,32 +91,30 @@ function slicesChangingCode(code, integration, slices, history) {
   }
   return slices.flatMap(({ number, end, start = workItemBase(end) }) => {
     if (!history.has(start) || (end !== 'HEAD' && !history.has(end))) {
-      return [{ number, unknown: true, lost: [] }]
+      return [{ number, unknown: true }]
     }
     const files = codeFilesSince(projectRoot, start, null, baseRefs, end)
-    return reviewCodeFiles(files, config).length ? [{ number, unknown: false, lost: lostTestFiles(code, start, end) }] : []
+    return reviewCodeFiles(files, config).length ? [{ number, unknown: false, comparison: comparisonBetween(code, start, end) }] : []
   })
 }
 
 // The commit of `history` named by a hash, short or full; undefined when it is not an ancestor of HEAD.
 const commitOf = (hash, history) => (hash ? [...history.keys()].find((commit) => commit.startsWith(hash)) : undefined)
 
-// The records of the test lines lost by the reopenings, and during the review of the work item after
-// a last slice without TDD when no reopening was made during it: one left a freeze made before.
-function frozenTestRecords(code, specText, headers, history) {
+// The reopenings of the spec, each with what it lost (`comparison`), or `unknown`; and what the
+// review of the work item lost after a last slice without TDD (`review`) when no reopening was made
+// during it: one left a freeze made before.
+function frozenTestChanges(code, specText, headers, history) {
   const reopenings = reopeningsOf(specText).map((reopening) => {
     const from = commitOf(reopening.leftFreeze, history)
     const to = reopening.refrozen === null ? 'HEAD' : commitOf(reopening.refrozen, history)
     const unknown = !from || !to
-    return { ...reopening, from, unknown, lost: unknown ? [] : lostTestFiles(code, from, to) }
+    return { ...reopening, from, unknown, comparison: unknown ? null : comparisonBetween(code, from, to) }
   })
-  const records = reopeningRecords(reopenings)
   const start = workItemReviewStart(headers)
   // The most recent commit has the lowest position.
-  if (!history.has(start) || reopenings.some(({ from }) => from && history.get(from) <= history.get(start))) {
-    return records
-  }
-  return [...records, ...workItemReviewRecords(lostTestFiles(code, start, 'HEAD'))]
+  const reviewed = history.has(start) && !reopenings.some(({ from }) => from && history.get(from) <= history.get(start))
+  return { reopenings, review: reviewed ? comparisonBetween(code, start, 'HEAD') : null }
 }
 
 // Position of each commit of HEAD, the most recent first.
@@ -141,13 +158,22 @@ export function commandDecisions(options) {
   const codeHistory = companion ? historyOf(projectRoot) : rank
   const integration = integrationBranchOf(projectRoot, config, workItem)
   const code = { projectRoot, config, baseRefs: integrationRefsOf(integration) }
-  const frozenTests = frozenTestRecords(code, specText, headers, codeHistory)
+  const { reopenings, review } = frozenTestChanges(code, specText, headers, codeHistory)
+  const sliceChanges = slicesChangingCode(code, integration, slicesWithoutTdd(headers), codeHistory)
+  const proofs = oneOffProofs(workItem.plan, specText)
+  const comparisons = [...reopenings, ...sliceChanges].map(({ comparison }) => comparison).concat(review).filter(Boolean)
+  const lostIn = lostAfterProofs(projectRoot, proofs.proofs, comparisons)
+  const lostOf = (comparison) => (comparison ? lostIn(comparison) : [])
+  const frozenTests = [
+    ...reopeningRecords(reopenings.map((reopening) => ({ ...reopening, lost: lostOf(reopening.comparison) }))),
+    ...workItemReviewRecords(lostOf(review)),
+  ]
   const changing = [
     ...(signatureInHistory ? [] : slicesBeforeHistory(headers, workItem.plan)),
-    ...slicesChangingCode(code, integration, slicesWithoutTdd(headers), codeHistory),
+    ...sliceChanges.map((slice) => ({ ...slice, lost: lostOf(slice.comparison) })),
   ]
   const slices = sliceRecords({ slices: changing, planText: workItem.plan, signedWithoutTdd: data.tdd === 'no', signatureLine: signatureLine + 1 })
-  const { records, unmarkedCount } = decisionRecords({ reviewText: workItem.reviewText, decisionsText, signedDecisionsText, frozenTests, slices })
+  const { records, unmarkedCount } = decisionRecords({ reviewText: workItem.reviewText, decisionsText, signedDecisionsText, frozenTests, slices, proofs })
   const blames = new Map([...new Set(records.map((record) => record.file))]
     .map((file) => [file, file === FIXED_NAMES.spec ? specBlame : blame(root, pathOf(file))]))
   const dossier = { warning, entries: records.map((record) => datedEntry(record, blames.get(record.file), rank, shallow)), unmarkedCount, signatureInHistory }

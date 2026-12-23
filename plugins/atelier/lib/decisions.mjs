@@ -4,6 +4,7 @@
 
 import { FIXED_NAMES, unclosedBlockProblems } from './common.mjs'
 import { CATEGORY, journalRecords, rawLines, treatmentProblems } from './decisions-entries.mjs'
+import { uncitedProofRecords } from './decisions-proofs.mjs'
 import { parseReviewPoints } from './review-points.mjs'
 import { VOCABULARY } from './vocabulary.mjs'
 
@@ -83,8 +84,8 @@ function hiddenRecords(name, text) {
 // decisions.md since the signature.
 // Texts are null for an absent document; `signedDecisionsText` is decisions.md at the signature;
 // `frozenTests` and `slices` are the records of the lost test lines and of the slices without TDD
-// (see reopeningRecords and sliceRecords).
-export function decisionRecords({ reviewText, decisionsText, signedDecisionsText, frozenTests, slices }) {
+// (see reopeningRecords and sliceRecords); `proofs`, the one-off proofs (see oneOffProofs).
+export function decisionRecords({ reviewText, decisionsText, signedDecisionsText, frozenTests, slices, proofs }) {
   const journal = journalRecords(decisionsText, signedDecisionsText)
   const of = (file, text, records) => [...hiddenRecords(file, text), ...records].map((record) => ({ ...record, file }))
   const records = [
@@ -92,6 +93,7 @@ export function decisionRecords({ reviewText, decisionsText, signedDecisionsText
     ...of(FIXED_NAMES.decisions, decisionsText, journal.records),
     ...frozenTests,
     ...slices,
+    ...of(proofs.file, proofs.text, uncitedProofRecords(proofs, decisionsText)),
   ]
   const contestedBy = contestsOf(reviewText)
   return {

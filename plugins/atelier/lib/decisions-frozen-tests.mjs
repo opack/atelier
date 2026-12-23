@@ -10,8 +10,15 @@ import { VOCABULARY } from './vocabulary.mjs'
 const AMENDMENTS = VOCABULARY.amendmentEntries
 const LEFT_FREEZE = `(${AMENDMENTS.leftFreeze} : `
 
-// The part of a reason naming the test files that lost a line.
-export const lostFilesReason = (files) => `fichiers : ${files.join(', ')}`
+// The part of a reason naming the test files that lost a line, as { file, unattached? }, with the
+// lines lost beside a removed one-off proof without belonging to it (see lostBesideProofs).
+export const lostFilesReason = (lost) => [
+  `fichiers : ${lost.map(({ file }) => file).join(', ')}`,
+  ...lost.filter(({ unattached }) => unattached).flatMap(({ unattached: { proofs, lines } }) => [
+    `retiré avec la preuve ${proofs.join(', ')}, non rattaché :`,
+    ...lines.map((line) => line.trim()),
+  ]),
+].join('\n')
 
 // The reopenings of a spec, in order: the freeze it left (`leftFreeze`, hash as written), the one of
 // the next « tests regelés » (`refrozen`, null while pending), whether the AI marked it, its text
