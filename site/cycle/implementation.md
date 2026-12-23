@@ -8,7 +8,9 @@ Objectif : écrire le code qui satisfait la spec, tranche par tranche, avec des 
 /atelier:build
 ```
 
-atelier travaille sur la tranche en cours (`/atelier:status` l’indique : « Tranche 2/3 »). Pour un `SPIKE` sans TDD, hors du découpage en tranches, on peut nommer la tranche : `/atelier:build <tranche>`.
+atelier travaille sur la tranche en cours (`/atelier:status` l’indique : « Tranche 2/3 »). `implementer` reçoit les AC de la tranche (`workItem.sliceCriteria` d’`atelier status --json`).
+
+Un `SPIKE` sans TDD est hors du découpage en tranches : rien n’enregistre les tranches faites. La tranche se nomme en argument, `/atelier:build <tranche>`. Sans argument, si le plan a plusieurs tranches, la commande s’arrête, les liste et demande laquelle, sans en recommander une. En fin d’étape, elle propose `/atelier:build <tranche>` pour une autre tranche au choix de l’utilisateur, ou `/atelier:close`.
 
 Le code est écrit par le sous-agent `implementer`. Son modèle et son effort se règlent en argument (`/atelier:build opus high`), par option ou par la valeur recommandée : voir [Les sous-agents](../agent/modes).
 

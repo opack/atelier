@@ -51,7 +51,7 @@ Un point de la portée attend l’utilisateur quand :
 
 - c’est un bloquant (`RB`), quel que soit son traitement : sa correction n’a été relue par personne quand elle vient de la dernière revue ;
 - sa dernière occurrence n’est ni `corrigé` ni `test ajouté` (`écarté`, `exception acceptée`, `reporté`, `requalifié`, `spec amendée`, `sans objet`), ou n’a pas de traitement ;
-- il est `reporté (tranche N)` vers la tranche en cours ou une tranche passée, et aucune revue de la portée ne l’a repris.
+- il est `reporté (tranche N)` et aucune revue de la portée ne l’a repris : pour une revue de tranche, vers la tranche en cours ou une tranche passée ; pour toute autre revue, quelle que soit la tranche visée.
 
 Une section de `review.md` qui ne se lit pas comme une revue (titre `## ` non reconnu, portée impossible, tableau mal titré, ligne de point hors tableau) renvoie aussi la validation à l’utilisateur, avec la raison : ses points ne sont jamais ignorés en silence. Sans revue de la portée consignée, personne ne valide : l’IA ne valide jamais une revue absente.
 

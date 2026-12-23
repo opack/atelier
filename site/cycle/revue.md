@@ -48,7 +48,7 @@ Le sous-agent `reviewer` relit le diff sans avoir participé à l’écriture du
 | Pièges du code généré | API inventées, dépendances ajoutées, tests affaiblis |
 | Livraison | Commits portant l’identifiant du chantier, aucun fichier hors périmètre |
 
-Ses remarques sont classées bloquant / à discuter, avec `fichier:ligne`, et portent un identifiant stable : `RB1`, `RB2`… pour les bloquants, `RD1`, `RD2`… pour les points à discuter. La numérotation est continue sur tout le chantier, revues de tranche et du chantier confondues : un numéro n’est jamais réutilisé. Le relecteur ne compte pas lui-même : `/atelier:review` lui passe les prochains numéros (`atelier review-ids`) et la liste des points encore ouverts. On écrit alors « je corrige RB2, on écarte RD3 », et le bilan, la spec et les commits peuvent y renvoyer.
+Ses remarques sont classées bloquant / à discuter, avec `fichier:ligne`, et portent un identifiant stable : `RB1`, `RB2`… pour les bloquants, `RD1`, `RD2`… pour les points à discuter. La numérotation est continue sur tout le chantier, revues de tranche et du chantier confondues : un numéro n’est jamais réutilisé. Le relecteur ne compte pas lui-même : `/atelier:review` lui passe les AC à couvrir (`workItem.sliceCriteria` d’`atelier status --json`), les prochains numéros et les points à reprendre, ouverts et reportés (`atelier review-ids`). Pour un numéro attribué en cours de session (requalification, information devenue un point, relance d’un sous-agent), la skill redemande les numéros à la CLI, avec `--after` si des identifiants attribués ne sont pas encore écrits. On écrit alors « je corrige RB2, on écarte RD3 », et le bilan, la spec et les commits peuvent y renvoyer.
 
 - Un point encore ouvert à la revue suivante garde son identifiant, marqué `(repris)` : `RB2 (repris). Push non vérifié`.
 - Un point qui change de gravité prend un nouvel identifiant dans l’autre série et renvoie à l’ancien : `RB4 (ex-RD3)`. L’ancien est fermé par `requalifié (RB4)`.
@@ -123,6 +123,8 @@ Les traitements possibles :
 | Un sujet pour plus tard, ou un chantier séparé | **reporté** : vers un autre chantier, la section « Suites » du bilan (une suite `Fn`, citable `FIX-22/F1`), ou une tranche suivante (`reporté (tranche N)`), où il devra être repris et traité |
 | Une gravité mal évaluée | **requalifié** (`requalifié (RB4)`), repris sous son nouvel identifiant |
 | Un point devenu caduc | **sans objet** |
+
+Les points reportés à reprendre sont donnés par `atelier review-ids` (`postponed`) : pendant une revue de tranche, ceux qui visent la tranche en cours ou une tranche passée ; pendant la revue du chantier, celle d’un chantier à tranche unique ou la revue d’ensemble d’un EPIC, tous les reports à une tranche, puisqu’aucune revue de tranche ne suivra. Un traitement `reporté` qui nomme une tranche compte comme un report à cette tranche, même s’il cite aussi un autre chantier.
 
 Une limite documentée plutôt que corrigée se consigne `corrigé`, avec le commit de la documentation. `écarté` reste réservé au point non fondé.
 
