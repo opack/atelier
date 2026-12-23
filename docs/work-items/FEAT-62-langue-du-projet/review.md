@@ -270,8 +270,8 @@ Informations : remarques du relecteur sans rien à trancher, sans identifiant ; 
 ### À discuter
 | Point | Fichier | Traitement |
 |---|---|---|
-| RD9. Le refus de changer `language` ne dit pas quoi faire (ADR 0056 : ouvrir un nouveau chantier) | `plugins/atelier/lib/write-guard.mjs:103` | |
-| RD10. Repli inutile sur `workItem.id` pour nommer la spec | `plugins/atelier/lib/write-guard.mjs:239` | |
+| RD9. Le refus de changer `language` ne dit pas quoi faire (ADR 0056 : ouvrir un nouveau chantier) | `plugins/atelier/lib/write-guard.mjs:103` | corrigé (d6260f7) |
+| RD10. Repli inutile sur `workItem.id` pour nommer la spec | `plugins/atelier/lib/write-guard.mjs:239` | corrigé (d6260f7) |
 
 - Informations :
   - En compagnon, le chemin absolu cité dans le refus d'une langue inconnue n'est couvert par aucun test ; vérifié à la main.
