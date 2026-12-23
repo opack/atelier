@@ -192,7 +192,8 @@ export type HistoryWorkItem = {
   commits: HistoryCommit[]
 }
 
-// `hash`: full; `repository`: the repository that holds the commit; `author`: without any mail address.
+// `hash`: full; `repository`: the repository that holds the commit; `author`: a mail address of a
+// common form is reduced to what comes before its « @ », one of an unusual form is kept as it is.
 export type HistoryCommit = {
   repository: 'project' | 'companion'
   hash: string

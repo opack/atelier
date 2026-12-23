@@ -37,7 +37,8 @@ export function parseCommitDetails(output) {
   return details
 }
 
-// A name where each mail address is reduced to what comes before its « @ ».
+// A name where a mail address of a common form is reduced to what comes before its « @ »; one of
+// an unusual form is kept as it is.
 export function withoutAddresses(name) {
   return name.replace(/([^\s@<>()[\]"',;]+)(?:@[^\s@<>()"',;]+)+/g, '$1')
 }
