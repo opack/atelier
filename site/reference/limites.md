@@ -199,6 +199,19 @@ Le compagnon a ses propres limites, détaillées dans [Le dépôt compagnon](../
 
 Dans le JSON de `atelier list --problems` (et la clé `problems` de `atelier overview --json`), un worktree est désigné par un chemin relatif à la racine du dépôt des documents, jamais absolu. En projet comme en compagnon, sous Windows, un worktree qui se trouve sur un autre lecteur que cette racine (`C:` et `D:`, par exemple) n’a pas de chemin relatif : il n’est pas examiné, donc son débrayage n’est pas signalé, et `--problems` le dit par l’avertissement `worktree-other-volume` (sans chemin). Le texte, lui, donne toujours des chemins absolus pour les worktrees examinés.
 
+### L’historique de la vue d’ensemble
+
+La section « Historique » d’`atelier overview` est reconstruite depuis git et les documents, tels que la copie de travail les connaît :
+
+- **Clone superficiel** (cas par défaut des sessions cloud) : les commits antérieurs à la limite manquent, et des décisions avec eux. Une décision dont le premier commit connu est à la limite n’est montrée à aucun commit : rien ne prouve qu’elle y a été prise. La page porte la mention « Historique incomplet ». `git fetch --unshallow` récupère les commits manquants.
+- **Débrayage attribué à tort dans un clone superficiel** : un débrayage de la branche par défaut, sans identifiant dans son sujet ni décision, peut être rattaché à un chantier, quand cette branche a avancé de plus que la profondeur du clone.
+- **Débrayage effacé par un squash** : un débrayage que le message de squash n’a pas repris, et dont la branche est supprimée, n’est plus dans git ; l’historique ne peut pas le montrer.
+- **Squash local au message par défaut** : `git merge --squash` avec le message proposé par git indente les messages repris. La ligne ne commence plus par `Atelier-Bypass: `, et le commit de squash n’est pas montré comme débrayage.
+- **Première valeur jamais corrigée** : le signataire et le verdict affichés sont ceux du premier commit qui porte la décision. Une correction commitée ensuite n’est pas reprise, par exemple un signataire « Claude » écrit en session cloud puis corrigé.
+- **Dossier des chantiers déplacé** : les documents se lisent aux chemins actuels. Le commit du déplacement passe pour le premier de chaque décision antérieure.
+- **Adresses** : atelier ne lit aucune adresse de git, et réduit une adresse de forme courante trouvée dans un nom d’auteur à sa partie avant « @ ». Une adresse de forme inhabituelle (`x[bot]@…`, `jean(dev)@…`) y est affichée telle quelle. Le sujet d’un commit, la raison d’un débrayage, le signataire et le verdict sont montrés tels qu’écrits.
+- **Compagnon sans branche par défaut du projet** : quand la branche par défaut du dépôt du projet est inconnue, aucun débrayage n’est rattaché par la branche, et la page ne le signale pas.
+
 ### Les arguments sous PowerShell et cmd
 
 Sous Windows, PowerShell et cmd lancent `atelier` par son lanceur `bin/atelier.cmd`, qui transmet les arguments à Node par l’intermédiaire de cmd. Comme pour tout lanceur `.cmd` (ceux de npm compris), cmd réinterprète au passage :
