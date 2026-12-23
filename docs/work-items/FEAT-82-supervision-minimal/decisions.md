@@ -97,3 +97,8 @@ Une entrée écrite par l'IA sans accord de l'utilisateur, à tout niveau de sup
 - Contexte : `/atelier:autopilot` lancé dans une session cloud, en `light`.
 - Écarté : rien, c'est un constat.
 - Conséquence : mode `direct`, `CLAUDE_CODE_MAX_SUBAGENT_SPAWN_DEPTH` à 1 (seuil 2) ; le plan a été mené dans la session, avec un arrêt pour amender la spec puis une reprise.
+
+## 2026-12-23 : deux titres de tests `[FEAT-77 AC-2]` renommés, et `waiting` vide exigé à la revue du chantier
+- Contexte : les titres disaient « en minimal, comme en light » ; l'AC-3 ne parle que de `validation`.
+- Écarté : garder les titres, parce qu'ils seraient faux ; retirer l'exigence sur `waiting`, parce que des points déjà traités pourraient rester en attente sans qu'un test le voie.
+- Conséquence : aucune assertion de ces deux tests ne change par ce renommage ; la règle d'attente de `minimal` vaut pour toutes les portées.
