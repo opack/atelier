@@ -182,7 +182,7 @@ Une entrée écrite par l'IA sans accord de l'utilisateur, à tout niveau de sup
 - Écarté : rejouer un essai, qui ne tranche pas vraiment ; faire citer toute branche non testée du code touché, plus bruyant et sans garantie.
 - Conséquence : limite à écrire au bilan ; aucun texte d'agent ne change.
 
-## 2026-12-23 (Claude) : la version monte à la clôture, et la fusion de `main` ajuste trois formules
+## 2026-12-23 : la version monte à la clôture, et la fusion de `main` ajuste trois formules
 - Contexte : `main` (0.44.0) demande depuis FEAT-114 de monter la version à la clôture, jamais à la main ; la fusion (8107741) a neuf conflits, et `main` apporte le retrait des preuves ponctuelles, écrit pour « un commit par tranche ».
 - Remplace, pour la version seulement, « `main` se fusionne et la version monte après la revue de la tranche 3 ».
 - Résolutions : en TDD, le retrait d'une preuve vient après la passe, « sans autre commit de code » ; sans TDD, il a son commit à part, en plus de ceux de la tranche ; la question en `full` reste unique.

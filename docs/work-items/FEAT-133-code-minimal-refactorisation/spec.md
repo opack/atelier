@@ -19,6 +19,7 @@ tests_commit:
 tests_reviewed_at: 
 overfit_checked_at: 
 last_slice: 3
+reviewed_commit: 06aad8287c1952b795f438937e74673bd022ef8a
 ---
 
 # FEAT-133 Code minimal et refactorisation dans le cycle TDD
