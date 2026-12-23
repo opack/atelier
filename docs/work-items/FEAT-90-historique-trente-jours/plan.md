@@ -43,7 +43,7 @@ Une tranche qui ne livre que des documents du dossier du chantier (journal, ADR 
 1. Contrat, fenêtre et commits rattachés : toutes les clés et leurs types sont posés, décisions et débrayages restent vides, la lecture est écrite pour une liste de dépôts ; `commitFormat` invalide signalé — AC couverts : AC-1, AC-2, AC-3, AC-10, AC-12 — TDD : oui
 2. Signatures et verdicts, clone superficiel, chantiers inconnus écartés, décisions montrées même avec un `commitFormat` `null` ou sans `<ID>` (à relire ligne à ligne) — AC couverts : AC-4, AC-6, AC-8, AC-9, AC-10, AC-13 — TDD : oui
 3. Fusions et indisponibilité sans branche de référence (à relire ligne à ligne) — AC couverts : AC-5, AC-7, AC-13, AC-14 — TDD : oui
-4. Débrayages : constante unique, lignes du message, rattachement en quatre étapes — AC couverts : AC-11 — TDD : oui
+4. Débrayages : constante unique, lignes du message, rattachement en quatre étapes ; test d'un commit de fusion qui livre plusieurs chantiers (OD5) — AC couverts : AC-7, AC-11 — TDD : oui
 5. Compagnon (clôture, deux dépôts, débrayages du dépôt du projet) et coût git constant — AC couverts : AC-15, AC-18 — TDD : oui
 6. Page : section « Historique », échappement, mentions d'historique incomplet et de fusions non disponibles (à relire ligne à ligne) — AC couverts : AC-12, AC-13, AC-14, AC-16, AC-17 — TDD : oui
 7. Skill et site : Commandes et Limites (adresse de forme inhabituelle affichée telle quelle comprise), vérifiés par la revue et `npm run build` dans `site/` — AC couverts : AC-19 — TDD : non

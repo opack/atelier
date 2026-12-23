@@ -145,3 +145,11 @@ Une entrée écrite par l'IA sans accord de l'utilisateur, à tout niveau de sup
 - AC-13 ajouté aux AC de la tranche 3 : une fusion déjà portée par la limite d'un clone superficiel n'est pas montrée. Écarté : s'en remettre au test de FEAT-100, qui ne voit pas ce que l'historique en fait.
 - Le test des trois modes de fusion vérifie aussi le nombre de commits non rattachés.
 - Conséquence : `plan.md` complété ; un test et deux assertions de plus avant le gel.
+
+## 2026-12-23 : choix d'implémentation de la tranche 3, et OD5
+- Contexte : points que la spec et le plan laissaient ouverts, tranchés à l'implémentation, validés par l'utilisateur.
+- La branche de référence est lue par son ref complet, ou `HEAD` si c'est la branche courante. Écarté : son nom court, qu'un tag homonyme pourrait détourner.
+- Les fusions sont cherchées pour tous les chantiers connus. Écarté : les seuls chantiers dont un document change dans la fenêtre, parce qu'un commit de fusion récent peut apporter une clôture ancienne.
+- `--no-show-signature` est ajouté à la recherche partagée avec `atelier branches`. Écarté : la laisser telle quelle, parce que `log.showSignature` brouillerait la sortie relue.
+- OD5 (`overfit-checker`) : aucun test ne couvre un commit de fusion qui livre plusieurs chantiers, cas que le code traite bien. Test à écrire en tranche 4. Écarté : rouvrir les tests de la tranche 3, plus long pour le même résultat.
+- Conséquence : AC-7 ajouté à la tranche 4 du plan. L'historique fait 8 appels git, le maximum que permet le test de FEAT-88 AC-10 : les débrayages devront se lire dans un appel existant.
