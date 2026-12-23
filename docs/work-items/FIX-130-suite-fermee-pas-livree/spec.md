@@ -13,7 +13,7 @@ signed_at: 2026-12-23
 rel_origin: FIX-129/F1
 spec_reviewed_at: 2026-12-23
 tests_reviewed_at: 2026-12-23
-tests_commit: 
+tests_commit: 06a3f3c
 slice: 1
 overfit_checked_at: 
 ---
@@ -105,3 +105,4 @@ Aucune donnée à réparer.
 ## Amendements
 <!-- Après signature : une entrée datée par modification de la spec. -->
 - 2026-12-23 : tests rouverts (gel quitté : 18ea995) (Claude) : OD1, OD3 : tests ajoutés (AC-1, AC-5), casse du dossier des chantiers et modèles de commit où la description ne finit pas le sujet
+- 2026-12-23 : tests regelés : 06a3f3c
