@@ -34,3 +34,8 @@ Une entrée écrite par l'IA sans accord de l'utilisateur, à tout niveau de sup
 ## 2026-12-23 : branche officielle de FEAT-134 : claude/peaceful-ritchie-0fzytn → feat/FEAT-134-modele-effort-dans-plan
 - Raison : nommer la branche selon la convention du projet, à la place de la branche imposée par la session cloud
 - Conséquence : claude/peaceful-ritchie-0fzytn existe encore avec son en-tête périmé ; feat/FEAT-134-modele-effort-dans-plan fait foi.
+
+## 2026-12-23 : FEAT-81, FEAT-99 et FEAT-125 avant ce chantier, FEAT-82 puis FEAT-132 après
+- Contexte : la rupture de format oblige à reprendre les plans encore ouverts à la fusion.
+- Écarté : attendre les sept chantiers ouverts, parce que FEAT-62, FEAT-90, FEAT-110 et FEAT-114 ont plus de 30 tranches devant eux et que reprendre un plan ne change que sa mise en forme.
+- Conséquence : dépendance déclarée dans l'en-tête ; quatre plans à reprendre au lieu de sept ; FEAT-132 dépendra de ce chantier, par amendement dans le sien.

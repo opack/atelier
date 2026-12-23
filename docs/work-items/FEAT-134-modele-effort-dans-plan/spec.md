@@ -9,6 +9,7 @@ branch: feat/FEAT-134-modele-effort-dans-plan
 created_at: 2026-12-23
 signed_by:
 signed_at:
+rel_depends_on: FEAT-81, FEAT-99, FEAT-125
 ---
 
 # FEAT-134 Modèle et effort par tranche dans le plan
@@ -81,8 +82,9 @@ Questions si manquant : qu'est-ce qui est hors périmètre ? Quelle est la plus 
 - **Site** : `cycle/conception.md`, `cycle/revue.md`, `agent/modes.md`, `reference/commandes.md`, `reference/nomenclature.md`, `reference/glossaire.md`, `projet/compagnon.md`.
 - **ADR** : l'ADR 0032 réserve le coût des sessions aux options du plugin. L'ADR 0062, proposé avec cette spec, le remplace.
 - **Plugin actif** : celui de `main` (ADR 0008) lit l'ancienne forme. Le plan de ce chantier s'écrit donc à l'ancienne forme, et le chantier se clôt avant sa fusion. L'essai de la nouvelle forme se fait avec `claude --plugin-dir ./plugins/atelier`.
-- **Plans ouverts à reprendre**, relevés le 2026-12-23 : FEAT-62, FEAT-81, FEAT-90, FEAT-99, FEAT-110, FEAT-114, FEAT-125, sauf clôture d'ici la fusion. Liste à refaire au bilan.
-- **FEAT-132** (signée) écrit « Supervision » en segment de la ligne de tranche : à amender dans son propre chantier, après la fusion de celui-ci.
+- **Ordre des chantiers** : FEAT-81, FEAT-99 et FEAT-125, déjà à la revue du chantier, se terminent avant celui-ci. FEAT-82, puis FEAT-132, se planifient après sa fusion, directement à la nouvelle forme.
+- **Plans ouverts à reprendre**, relevés le 2026-12-23 : FEAT-62 (tranche 1 sur 16), FEAT-90, FEAT-110 et FEAT-114 (aucune tranche validée), sauf clôture d'ici la fusion. Liste à refaire au bilan.
+- **FEAT-132** (signée) écrit « Supervision » en segment de la ligne de tranche : à amender dans son propre chantier une fois cette spec signée, avec une dépendance à celui-ci.
 
 ## 4. Questions ouvertes
 <!-- Questions à trancher avant ou pendant la conception. Les réponses vont dans decisions.md. Optionnel. -->
