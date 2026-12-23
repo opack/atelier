@@ -68,3 +68,26 @@ Informations : remarques du relecteur sans rien à trancher, sans identifiant ; 
 
 - Informations : Aucune
 - Bilan de la revue : RD1 réglé, sans régression ; message et code de sortie inchangés.
+
+## Revue 1 : tranche 3 : 2026-12-23
+- Commit revu : 2c9cde3829df627e2366104cb80eb1b0b3d3b9a7
+- Base : 8793e96120583330a9b3ecf86ba350c717e3f0bb (`slice_base`)
+
+### Bloquant
+| Point | Fichier | Traitement |
+|---|---|---|
+| Aucun | | |
+
+### À discuter
+| Point | Fichier | Traitement |
+|---|---|---|
+| Aucun | | |
+
+- Informations :
+  - Tranche 4 : `main` est en 0.43.0, la version visée devient 0.44 ; l'annonce de rupture va dans `site/reference/mises-a-jour.md`, absente du plan et de la spec §4.
+  - Tranche 4 : `git config user.name` reste cité dans `site/cycle/signature.md:31`, `site/reference/limites.md:42` et `:145`, `site/reference/commandes.md:81` (prévu par AC-10).
+  - `lib/cli/registry.mjs` lit l'auteur git d'une réservation pour l'afficher en cas de collision : ce n'est pas la trace d'une décision humaine, donc pas contraire à l'ADR 0065.
+  - Rejet d'un ADR sans nom réglé : le refus arrive après l'accord de l'utilisateur, qui le redonne (SD6) ; rien n'est écrit.
+  - « exception acceptée (par qui, pourquoi) » dans `review.md` : ce nom reste rempli par l'agent, hors périmètre (§6 de la spec).
+  - AC-8 : « Validé par » ne sera prouvé qu'à la clôture de FIX-104, avec le plugin de la branche.
+- Bilan de la revue : aucun point ; AC-8 et AC-9 conformes, essai en cloud consigné, fusion de `main` correcte.
