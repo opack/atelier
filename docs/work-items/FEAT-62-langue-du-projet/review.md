@@ -115,3 +115,21 @@ Informations : remarques du relecteur sans rien à trancher, sans identifiant ; 
   - Tranche 12 : la skill `review` cite la ligne « Corrections depuis la revue 1 », absente du vocabulaire ; son équivalent anglais est `Fixes since review <n>`.
   - Points laissés à la revue par `decisions.md` : sens des consignes, ordre des sections des plans, colonnes du bilan et terminologie vérifiés.
 - Bilan de la revue : un bloquant (RB1), une correction directe (RD4) et une décision (RD5), tous corrigés.
+
+## Revue 2 : tranche 3 : 2026-12-23
+- Commit revu : 801292a4bd86135158487a899c201813a0a2fcda
+- Base : 4f30698c88318a16cd7427c67943e4e79d64e68e
+- Corrections depuis la revue 1 : e6b9ab2
+
+### Bloquant
+| Point | Fichier | Traitement |
+|---|---|---|
+| Aucun | | |
+
+### À discuter
+| Point | Fichier | Traitement |
+|---|---|---|
+| Aucun | | |
+
+- Informations : Aucune
+- Bilan de la revue : aucun point ; RB1, RD4 et RD5 sont réglés.
