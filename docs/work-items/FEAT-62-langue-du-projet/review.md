@@ -146,12 +146,12 @@ Informations : remarques du relecteur sans rien à trancher, sans identifiant ; 
 ### À discuter
 | Point | Fichier | Traitement |
 |---|---|---|
-| RD6. Commentaire de `planProblems` mal replié | `plugins/atelier/lib/slices.mjs` | |
-| RD7. `check-plan` ne cite pas le libellé de couverture attendu quand un critère n'est couvert par aucune tranche | `plugins/atelier/lib/slices.mjs` | |
+| RD6. Commentaire de `planProblems` mal replié | `plugins/atelier/lib/slices.mjs` | corrigé (70a4a68) |
+| RD7. `check-plan` ne cite pas le libellé de couverture attendu quand un critère n'est couvert par aucune tranche | `plugins/atelier/lib/slices.mjs` | corrigé (70a4a68), test ajouté (6c339d3) : décision de l'utilisateur, 2026-12-23 |
 
 - Informations :
   - Tranche 9 : sur une langue inconnue, `record-review`, `set-reviewed`, `review-ids --json` et `close-check` sortent aussi en erreur sans nommer la spec (noté au plan).
   - Tranche 9 : `list` affiche « Tranche 2 (absente du plan) » pour un chantier anglais, parce que `versionFacts` lit encore en français ; un cas à garder pour les tests d'AC-9.
   - Tranche 5 : « sans livrable de code » écrit en français dans un plan anglais passe `check-plan` sans remarque ; le refus « tranche vide » de `set-reviewed` devra citer le terme anglais (déjà prévu au plan).
   - AC-15 : `sliceResumed`, `hasReopeningEntry` et `setTddUpdate` lisent la langue dans l'en-tête et ne peuvent pas recevoir la pseudo-langue ; leurs tests anglais couvrent le risque.
-- Bilan de la revue : aucun bloquant, une correction directe (RD6) et une décision (RD7).
+- Bilan de la revue : aucun bloquant, une correction directe (RD6) et une décision (RD7), tous deux corrigés.
