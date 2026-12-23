@@ -11,10 +11,10 @@ signed_by: Opack
 signed_at: 2026-12-10
 adrs_reviewed: 0045
 slice_tdd: yes
-tests_reviewed_at: 2026-12-23
-tests_commit: 3e01959
+tests_reviewed_at: 
+tests_commit: 
 slice: 1
-overfit_checked_at: 2026-12-23
+overfit_checked_at: 
 ---
 
 # FEAT-114 Monter la version à la clôture
@@ -149,3 +149,4 @@ Dépôts jetables des tests avec un `package.json` ou un `plugin.json` et un scr
 - 2026-12-23 : supervision passée de `full` à `light`, à la demande de l'utilisateur avant la conception.
 - 2026-12-23 : un commit de fusion n'est jamais neutre (§2, AC-10) et le site documente qu'une dépendance qui change de version dans un fichier déclaré passe pour neutre (§2, AC-16), pour suivre l'ADR 0045 corrigé à sa relecture (AD2, AB1).
 - 2026-12-23 : `check-merge` échoue aussi sur un EPIC à branche d'intégration encore `signed` (§2, AC-12), parce que ses enfants `done` suffisaient à le laisser passer (M1 de la conception) ; les ADR cités sont ceux en vigueur et la lecture du statut dans `HEAD` est justifiée (§2), parce que les ADR 0007, 0016 et 0025 sont remplacés (M2).
+- 2026-12-23 : tests rouverts (gel quitté : 3e01959) (Claude) : OD1 : ajouter un test AC-9 où la branche par défaut, fusionnée après la montée, change un fichier déclaré
