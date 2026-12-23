@@ -2,7 +2,7 @@
 id: TEC-136
 type: TEC
 title: Moins de git dans les utilitaires de test
-status: draft
+status: signed
 tdd: no
 supervision: light
 branch: tec/TEC-136-git-utilitaires-de-test
@@ -10,8 +10,8 @@ created_at: 2026-12-23
 rel_parent: EPIC-55
 rel_origin: TEC-75/F1
 rel_replaces: REF-120
-signed_by:
-signed_at:
+signed_by: Opack
+signed_at: 2026-12-23
 spec_reviewed_at: 2026-12-23
 ---
 
@@ -32,7 +32,7 @@ Ces deux fonctions lancent 5 006 `git` (3 146 pour `writeWorkItem`, 1 860 pour `
 <!-- Fichiers, services, environnements concernés. Hors périmètre. Optionnel pour une petite tâche. -->
 - `plugins/atelier/test/helpers.mjs` seulement ; signatures exportées inchangées.
 - Lecture directe dans le seul cas courant : `.git` est un dossier, `HEAD` désigne une branche, et cette branche existe en fichier sous `.git/refs/heads/`. Dans tous les autres cas (worktree, HEAD détachée, branche sans commit, référence compactée, hors dépôt), l'appel à `git` d'aujourd'hui reste, avec le même résultat ou la même erreur.
-- Hors périmètre : la CLI (`lib/`), les autres `git` des tests (`add`, `commit`, `switch`) et la répartition de `npm run measure:tests` entre CLI et tests.
+- Hors périmètre : la CLI (`lib/`), les autres `git` des tests (`add`, `commit`, `switch`), la répartition de `npm run measure:tests` entre CLI et tests, et la médiane de `npm test` : elle se mesure à la clôture d'EPIC-55, sur la machine de référence (AC-9 de l'EPIC ; SD1).
 
 ## 4. Impacts indirects
 <!-- Comportement visible malgré tout ? Données, déploiement, coûts, autres développeurs. Optionnel pour une petite tâche.
