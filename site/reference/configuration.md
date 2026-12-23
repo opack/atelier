@@ -45,7 +45,7 @@ Le contrôle s’exécute quand l’agent s’apprête à rendre la main.
 2. **Phase tests (TDD)** : aucun autre contrôle, des tests rouges sont attendus.
 3. **Phase implémentation (TDD)** : si un test figé a été modifié depuis `tests_commit`, y compris par le shell ou par un commit, le tour est bloqué.
 4. **Code modifié sans chantier signé** : du code changé hors des chemins libres, sans débrayage (typiquement par le shell), bloque le tour une seule fois et l’agent doit le signaler à l’utilisateur. Un même état de l’arbre de travail n’est signalé qu’une fois.
-5. **Contrôles du projet** (`checks`) : lancés seulement si du code a changé hors des chemins libres, de `workItemsDir` et de `.atelier/`, et si cet état n’est pas déjà vert : vert au niveau complet (par ce hook, ou par `atelier checks`, `close-check` ou `set-status done`) ou, quand au moins un contrôle déclare une [commande réduite](#commande-reduite-d-un-controle) valide, vert à n’importe quel niveau. Rouge : l’agent continue. Les contrôles tournent à l’un de deux niveaux :
+5. **Contrôles du projet** (`checks`) : lancés seulement si du code a changé hors des chemins libres, de `workItemsDir` et de `.atelier/`, et si cet état n’est pas déjà vert : vert au niveau complet (par ce hook, par `atelier checks`, `close-check` ou `set-status done`, ou par les [contrôles lancés par l’agent](#controle-lance-par-l-agent)) ou, quand au moins un contrôle déclare une [commande réduite](#commande-reduite-d-un-controle) valide, vert à n’importe quel niveau. Rouge : l’agent continue. Les contrôles tournent à l’un de deux niveaux :
    - **complet** : chaque contrôle lance sa commande complète (`command`). C’est le cas sans commande réduite valide déclarée, sans dernier vert connu et lisible (jamais vu, ou arbre élagué par git), ou si git ne peut pas calculer les fichiers changés ;
    - **réduit** : sinon, chaque contrôle qui déclare une commande réduite valide la lance, avec la liste des fichiers de code changés depuis le dernier vert, réduit ou complet ; les autres lancent leur commande complète. Si aucun fichier de code n’a changé depuis ce dernier vert, rien n’est lancé et l’état est noté vert au niveau réduit.
 
@@ -53,6 +53,22 @@ Le contrôle s’exécute quand l’agent s’apprête à rendre la main.
 6. **Anti-boucle** : si l’agent bute sans rien changer à l’arbre de travail depuis le blocage précédent, il est autorisé à s’arrêter, et l’échec est montré à l’utilisateur une seule fois. Les contrôles ne sont pas relancés sur un état connu comme rouge. Tant que l’agent fait progresser le code, il continue d’itérer.
 
 En cas d’erreur, ce hook ne bloque pas, mais signale l’erreur.
+
+## Contrôle lancé par l’agent
+
+Un hook s’exécute après chaque commande de l’outil Bash (`PostToolUse`). Il enregistre le passage d’un contrôle que l’agent a lancé lui-même, quand toutes ces conditions sont réunies :
+
+- la commande est identique, au caractère près, à la commande complète (`command`) d’un contrôle : ni tube, ni redirection, ni argument ou espace en plus, ni commande réduite ;
+- elle est lancée au premier plan et terminée : ni en arrière-plan, ni passée en arrière-plan en cours de route ;
+- le dossier courant, lu à la fin de la commande, est la racine du projet ;
+- elle a réussi : ni échec, ni interruption, ni code de sortie non nul interprété comme un non-échec ;
+- l’appel et sa réponse ne portent que des paramètres et des clés connus d’atelier.
+
+Le vert vaut pour l’état du code à la fin de la commande. Avec plusieurs contrôles, les verts partiels d’un même état se cumulent, dans n’importe quel ordre, jusqu’au vert complet ; d’ici là, la fin de tour et les commandes `atelier` se comportent comme sans eux. Un changement du code ou de la commande d’un contrôle périme le vert partiel correspondant. Le vert complet ainsi obtenu vaut celui d’`atelier checks`.
+
+Ce hook ne bloque jamais, et n’enregistre rien dans le doute ou en cas d’erreur. Son seul message porte sur un `gate.json` fautif (illisible, ou clé `partialGreen` de forme inattendue) : il nomme le fichier et, le cas échéant, la clé ; le contenu fautif est ignoré. Ce message n’apparaît qu’après un contrôle reconnu.
+
+Chaque commande Bash lance un processus `node` de plus, soit environ 50 à 65 ms sous Linux. Voir les [limites](./limites#l-enregistrement-des-verts).
 
 ## Démarrage d’une session
 
@@ -331,7 +347,7 @@ Local, non versionné (ajouté au `.gitignore` par `/atelier:init` ; avec un com
 | Fichier | Rôle |
 |---|---|
 | `bypass.json` | Le débrayage en cours, avec sa branche et sa raison. |
-| `gate.json` | L’état du contrôle de fin de tour : deux niveaux de vert, dernier blocage. `lastGreen` est le dernier état passé au niveau complet : partagé avec `atelier checks`, `close-check` et `set-status done`, qui ne relancent pas les contrôles sur cet état et sont, avec la fin de tour quand elle a tout lancé au complet, les seuls à l’écrire. `lastAnyGreen` est le dernier état passé à n’importe quel niveau, réduit ou complet : la base de la liste des fichiers changés, et, avec une commande réduite valide déclarée, un état sur lequel la fin de tour ne relance rien. Un passage complet écrit les deux, un passage réduit seulement `lastAnyGreen`. Le supprimer force simplement le prochain lancement, au niveau complet. |
+| `gate.json` | L’état du contrôle de fin de tour : deux niveaux de vert, verts partiels, dernier blocage. `lastGreen` est le dernier état passé au niveau complet : partagé avec `atelier checks`, `close-check` et `set-status done`, qui ne relancent pas les contrôles sur cet état et l’écrivent, comme la fin de tour quand elle a tout lancé au complet et le [hook des contrôles lancés par l’agent](#controle-lance-par-l-agent). `lastAnyGreen` est le dernier état passé à n’importe quel niveau, réduit ou complet : la base de la liste des fichiers changés, et, avec une commande réduite valide déclarée, un état sur lequel la fin de tour ne relance rien. Un passage complet écrit les deux, un passage réduit seulement `lastAnyGreen`. `partialGreen` garde un état du code et les commandes complètes que l’agent y a lancées avec succès, tant qu’il en manque pour un vert complet. Le supprimer force simplement le prochain lancement, au niveau complet. |
 | `changed-files` | La liste des fichiers de code changés depuis `lastAnyGreen`, un chemin par ligne, écrite en fin de tour seulement quand une commande réduite est lancée ; son chemin absolu est donné par `ATELIER_CHANGED_FILES`. Elle peut dater d’un tour précédent : une commande la lit par la variable, jamais par son chemin. |
 | `pointer.json` | Le pointeur : branche → chantier. Propre à la copie de travail, écrit par `atelier use` et `atelier move` ; c’est là que vit un fork (`use --here`). Le supprimer repart de zéro (le repli par `branch:` reconstruit l’essentiel). |
 | `session-titles.json` | Le dernier titre de session écrit par atelier pour chacune des 50 sessions les plus récentes (voir [Titre de session](#titre-de-session)). Le supprimer fait reprendre le titre de chaque conversation au prochain prompt, y compris un titre donné par `/rename` ; pour une seule session, `/rename auto` suffit. |
