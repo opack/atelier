@@ -52,7 +52,7 @@ Une tranche qui ne livre que des documents du dossier du chantier (journal, ADR 
 - Tranche 13 et bilan : annoncer qu'un ADR accepté dont aucun titre de section n'est reconnu (« Context and Problem Statement », par exemple) est signalé par `adr list` et ne peut plus être remplacé ; donner le remède, corriger ses titres à la main.
 - Tranche 10 : `readTemplate` (`lib/cli/common.mjs`) compose le chemin du template par langue : l'utiliser dans `atelier template`.
 - Tranche 12 : des textes affichés en français se servent aussi de `VOCABULARY` (`NO_BRANCH`, `companionTargetRefusal`, `closeRefusal`, `formatCloseProblems`) : à prévoir dans le test qui l'interdit. `decisionEntry` contient des morceaux de phrase écrits par la seule CLI : les écarter de la consigne de langue.
-- Clôture : reprendre les écarts OD26 et OD30 dans « Livré vs spécifié » du bilan, à la ligne d'AC-6.
+- Clôture : reprendre les écarts OD26, OD30 et celui de `## Amendements` en brouillon (tranche 8) dans « Livré vs spécifié » du bilan, à la ligne d'AC-6.
 - `VOCABULARY` passé explicitement en attendant la conversion d'un module (tranches 2 à 9) : un test ajouté à la tranche 12 l'interdit dans `lib/`, valeurs par défaut de `parseAmendments` et `appendAmendmentEntry` et `REQUIRED_SECTIONS` comprises.
 - Tranche 9 : dès la tranche 4, `status`, `status --json` et `status --band` peuvent sortir en erreur sur un chantier signé de langue inconnue qui a un plan ; à couvrir avec l'étape `unreadable`, comme le démarrage de session (erreur) et le contrôle de fin de tour (contrôles non lancés). Ajouter un test au refus de `review-ids`, déjà en place.
 - Tranche 9 : `check-plan` d'un EPIC anglais lit encore la section « Lots » et ses colonnes en français, et le refuse.
@@ -61,7 +61,6 @@ Une tranche qui ne livre que des documents du dossier du chantier (journal, ADR 
 - Tranche 13 : dire au site que `new-tests` et `review-ids --json` refusent une langue inconnue en code 2 par un message, sans objet JSON (OD19) ; y décrire aussi `scope` de `review-ids`, donné en français seulement.
 - Tranche 12 : `WORK_ITEM_REVIEW` (`lib/slices.mjs`) tire `chantier` du vocabulaire français jusqu'à la tranche 14 ; prévoir une exception au test qui interdit `VOCABULARY`.
 - Tranche 14 : le sujet de commit proposé après la revue du chantier (« review chantier ») reprend la valeur d'en-tête, même en anglais.
-- Tranche 8 : une section d'amendements dans l'autre langue (`## Amendements` dans une spec anglaise) n'est pas signalée ; décider du refus.
 - Langue inconnue sur une spec signée : une fois la garde de la tranche 8 en place, seul l'utilisateur pourra corriger `language` ; le message de refus devra le dire.
 - À relire ligne à ligne : `lib/write-guard.mjs`, `lib/cli/write-guard.mjs`, `parseAmendments`, `versionFacts`.
 - Garde : la comparaison lit `data[field] ?? ''`, donc une ligne `language:` vide ajoutée à une spec signée passerait inaperçue : distinguer l'absence avec `Object.hasOwn`.

@@ -287,3 +287,10 @@ Une entrée écrite par l'IA sans accord de l'utilisateur, à tout niveau de sup
 - Une ligne « Statut » dans un ADR anglais est refusée avec « Ligne « Status » à retirer ». Écarté : « écris « Status » », qui ferait écrire une ligne elle aussi refusée.
 - `adr new` contrôle la langue après le slug, le titre et le statut du chantier, avant toute écriture.
 - Le chemin d'un template par langue est composé par `readTemplate` (`lib/cli/common.mjs`), pour l'ADR et `decisions.md`.
+
+## 2026-12-23 : section `## Amendements` dans une spec anglaise en brouillon, écart accepté
+- Contexte : `check-spec` et `sign` ne signalent pas ce titre français, alors qu'AC-6 demande de le refuser. Le template anglais fournit `## Amendments`.
+- Décision : accepter cet écart à AC-6, sans code ni test. Après signature, la garde refuse une entrée mise sous le titre français.
+- Option écartée : refuser dans `check-spec`, en citant le titre anglais.
+- Raison : cas improbable, il faudrait renommer à la main la section du template.
+- Conséquence : si cela arrive, le premier amendement écrit par la CLI crée `## Amendments` à côté.
