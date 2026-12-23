@@ -14,10 +14,11 @@ rel_depends_on: FEAT-77, FEAT-79, FEAT-81
 rel_origin: FEAT-79/F2, FEAT-79/F4, FEAT-77/F4
 spec_reviewed_at: 2026-12-23
 slice_tdd: yes
-tests_reviewed_at: 2026-12-23
-tests_commit: 2482ded
-slice: 1
-overfit_checked_at: 2026-12-23
+tests_reviewed_at: 
+tests_commit: 
+slice: 2
+overfit_checked_at: 
+slice_base: 100778748ea6fbcf165e35be43c5a9f99161d695
 ---
 
 # FEAT-82 Supervision minimal

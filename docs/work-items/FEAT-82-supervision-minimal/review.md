@@ -50,3 +50,4 @@ Informations : remarques du relecteur sans rien à trancher, sans identifiant ; 
   - Le motif d'un report vers un autre chantier ne doit pas citer « tranche N » : ajouté au plan pour la tranche 9 (c7af648).
   - Aucun test ne vérifie le texte de RD2 ; aucun AC ne le demande.
 - Bilan de la revue : corrections vérifiées, aucun point nouveau. Autopilot mené en mode `direct` (AC-17).
+- Validée par : utilisateur (supervision light, mais 1 point(s) attendent l’utilisateur)
