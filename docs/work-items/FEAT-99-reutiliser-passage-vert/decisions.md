@@ -143,3 +143,8 @@
 | Compagnon, contrôle reconnu | 72 ms (70 à 75) |
 
 - Conséquence : conforme à l'ordre de grandeur de la spec (60 ms) ; à reporter au bilan. Windows non mesuré.
+
+## 2026-12-23 (Claude) : rangement et portée de la documentation
+- Contexte : une dizaine de limites à écrire pour l'AC-8 et RD1.
+- Écarté : les ajouter à la puce « Les contrôles » de la page Limites, illisible à cette longueur ; corriger le cas `cd .. && X` (accepté depuis un sous-dossier direct alors qu'atelier lancerait la commande depuis la racine), parce qu'un contrôle écrit ainsi est déjà anormal.
+- Conséquence : sous-section « L'enregistrement des verts », avec ce cas documenté comme exception ; cinq phrases du site devenues fausses ou incomplètes corrigées.
