@@ -214,3 +214,7 @@ Une entrée écrite par l'IA sans accord de l'utilisateur, à tout niveau de sup
 ## 2026-12-23 : RD7, citer le libellé de couverture attendu
 - `check-plan` : « AC-1 : couvert par aucune tranche » cite aussi le segment à écrire, dans la langue du plan (« ACs covered : AC-1 »). Raison : un libellé français dans un plan anglais donne un refus qui n'en dit pas la cause.
 - Écarté : le citer aussi dans « sans AC couvert », parce qu'un test figé compare la liste exacte des citations ; reporter à la tranche 12 ; ne rien faire.
+
+## 2026-12-23 : tranche 5, langue inconnue et tableau français vide
+- AC-4 rattaché à la tranche 5 : `set-reviewed` et `record-review` refusent une langue inconnue avant d'écrire (même règle qu'OD9). Écarté : étiqueter ces tests AC-5, qui ne désignerait plus le bon critère.
+- AC-6 : dans un `review.md` anglais, un tableau au titre français (`### Bloquant`) est refusé même sans aucun point, en citant le titre anglais. Écarté : l'accepter parce qu'aucun point n'est perdu, un écart à AC-6 alors que les skills citent encore les titres français.
