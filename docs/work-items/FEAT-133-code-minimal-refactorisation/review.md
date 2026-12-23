@@ -95,3 +95,25 @@ Informations : remarques du relecteur sans rien à trancher, sans identifiant ; 
   - « Dépendances ajoutées sans raison » et « une même règle implémentée deux fois » peuvent devenir des informations sans preuve : effet de la spec signée.
   - 567 mots ajoutés aux neuf textes avant corrections, dont 170 à `reviewer` et 135 à `overfit-checker` : à reprendre au bilan (AC-6 de l'EPIC).
 - Bilan de la revue : trois corrections directes, faites avec l'accord de l'utilisateur.
+
+## Revue 2 : tranche 2 : 2026-12-23
+- Commit revu : 95ace94aea842b43ed9589cf97013dff3ba773a0
+- Base : 2b9cc97f34babb43af8a4b3867555baf33a6ed43 (début de la tranche)
+- Corrections depuis la revue 1 : a16d947
+
+### Bloquant
+| Point | Fichier | Traitement |
+|---|---|---|
+| Aucun | | |
+
+### À discuter
+| Point | Fichier | Traitement |
+|---|---|---|
+| Aucun | | |
+
+- Informations :
+  - ADR 0061 proposé : « sa seule présence ne doit jamais bloquer une revue » gagnerait une incise sur l'interdiction précise d'un autre ADR ; à écrire avant l'acceptation, qui fige le texte.
+  - ADR 0066 proposé : `implementer` exige la preuve pour toute réécriture, l'ADR seulement pour une forme plus courte ; à aligner avant l'acceptation (déjà relevé en tranche 1).
+  - `decisions.md` dit encore « sans rien bloquer » pour `planner` et `spec-critic`, sans la réserve de RD6, portée par la revue 1.
+  - 79 mots ajoutés par les corrections, environ 646 pour la tranche : à reprendre au bilan (AC-6 de l'EPIC).
+- Bilan de la revue : RD6, RD7 et RD8 réglés, aucun point nouveau.
