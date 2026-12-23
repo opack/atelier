@@ -2,7 +2,7 @@
 id: FEAT-125
 type: FEAT
 title: Réserver identifiants et numéros d'ADR par une branche registre
-status: signed
+status: done
 tdd: yes
 supervision: light   # full | light | minimal : vide = défaut du projet (full), fixé à la signature
 branch: feat/FEAT-125-registre-identifiants
@@ -20,6 +20,7 @@ overfit_checked_at:
 slice_base: 9cfab5049ad5695e5bcd2ffd54a55c330ec4831e
 last_slice: 6
 reviewed_commit: ef1e0caf1804823b334ff12f345a605c9434daf4
+done_at: 2026-12-23
 ---
 
 # FEAT-125 Réserver identifiants et numéros d'ADR par une branche registre

@@ -121,6 +121,6 @@ Revues des tranches 1 à 6 et revues 1 à 3 du chantier (`review.md`) ; dernièr
 | RD20 | corrigé (3f3105f) |
 | RD21 | corrigé (3f3105f) : règle de `CLAUDE.md` précisée |
 
-- Verdict :
-- Validé par :
-- Date :
+- Verdict : accepté
+- Validé par : Opack
+- Date : 2026-12-23
