@@ -6,7 +6,8 @@
 // `category`: 1 blocking points settled otherwise than by a fix, 4 the other decisions of the AI (2 and
 //   3, frozen assertions and slices without TDD, are not read by these tests).
 //   A point of review.md takes the category of its table: 1 under « Bloquant », 4 under « À discuter ».
-//   An RB out of these tables, or a table title close to « Bloquant », is of category 1.
+//   An RB out of these tables is of category 1; a table title close to one of these two is always shown in
+//   category 1, whichever it meant.
 // `reference`: the id of a point (`RB2`, `OB3`), or the raw text of its cell when it is not of the form
 //   `RB1. Titre`; `AAAA-MM-JJ : title` for an entry of decisions.md, or its raw title (without `## `)
 //   when it holds `(Claude)` out of the form `## AAAA-MM-JJ (Claude) : titre`.

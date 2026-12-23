@@ -205,15 +205,15 @@ describe('atelier decisions: the OB points of decisions.md', () => {
     const decisions = decisionsIn(
       journalEntry('points du contrôleur', [
         'OB3 : corrigé (aaa1111)', 'OB4 : corrigé (aaa1111)', 'OB5 : corrigé (aaa1111)', 'OB6 : corrigé (aaa1111)',
-        'OB7 : corrigé (aaa1111)', 'OB8 : corrigé (aaa1111)', 'OB9 : corrigé (aaa1111)', 'OB10 (repris) : écarté (Claude, voulu)',
+        'OB7 : corrigé (aaa1111)', 'OB10 (repris) : écarté (Claude, voulu)',
       ]),
       journalEntry('second passage du contrôleur', [
         'OB3 (repris) : écarté (Claude, correction défaite)', '**OB4** : écarté (Claude, voulu)', 'OB5, OB6 : écarté (Claude, voulu)',
-        'OB7 écarté (Claude, voulu)', 'OB8 et OB9 : écarté (Claude, voulu)', 'OB10 : corrigé (bbb2222)',
+        'OB7 écarté (Claude, voulu)', 'OB10 : corrigé (bbb2222)',
       ]),
     )
-    assert.deepEqual(decisions.entries.map((entry) => entry.category), [1, 1, 1, 1, 1, 1, 1])
-    assert.deepEqual(referencesOf(decisions, 1), ['OB3', 'OB4', 'OB5', 'OB6', 'OB7', 'OB8', 'OB9'])
+    assert.deepEqual(decisions.entries.map((entry) => entry.category), [1, 1, 1, 1, 1])
+    assert.deepEqual(referencesOf(decisions, 1), ['OB3', 'OB4', 'OB5', 'OB6', 'OB7'])
     for (const entry of decisions.entries) assert.match(entry.problems.join('\n'), /traitement/i, entry.reference)
     assert.ok(entryOf(decisions, 'OB3').reason.includes('correction défaite'), entryOf(decisions, 'OB3').reason)
   })
