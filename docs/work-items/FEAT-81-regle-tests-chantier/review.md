@@ -1,0 +1,34 @@
+# Revue : FEAT-81 Règle des tests de chantier
+
+<!-- Écrit par /atelier:review : une section par revue (passage du reviewer), la plus récente en dernier.
+Portée : « tranche N » (diff de la tranche), « chantier » (revue transversale après la dernière tranche, et revue d'un chantier à tranche unique : `## Revue 1 : chantier : …`) ou « ensemble » (revue d'ensemble d'un EPIC à branche d'intégration) ; `atelier set-reviewed` exige une section de la portée en cours et refuse un titre `## Revue …` sans portée lisible. Commit revu : le `head` d'`atelier status --json`. Les revues d'une même portée sont numérotées (`## Revue 1 : tranche 1 : …`, `## Revue 2 : tranche 1 : …`) ; une revue 2 ou suivante (relance) ajoute sous la base une ligne `- Corrections depuis la revue <n> : <commits>`.
+Points : RB1, RB2… (bloquants) et RD1, RD2… (à discuter), numérotés en continu sur tout le chantier ; prochains numéros par `atelier review-ids`. Cellule « Point » : `RB2. Intitulé` ; un point encore ouvert repris dans une revue suivante : `RB2 (repris). Intitulé` ; un point qui change de gravité : `RB4 (ex-RD3). Intitulé`. Aucun point : `Aucun`.
+Traitement d'un point, la cellule commence par l'un de ces mots-clés : corrigé (commit), test ajouté, spec amendée, exception acceptée (par qui, pourquoi), écarté (pourquoi), reporté (autre chantier, suite `Fn` de la section « Suites » du bilan, ou `reporté (tranche N)`), requalifié (`requalifié (RB4)`), sans objet. Une cellule vide ou sans mot-clé laisse le point ouvert : `atelier set-reviewed` et `atelier close-check` refusent alors.
+Informations : remarques du relecteur sans rien à trancher, sans identifiant ; elles s'écrivent en texte libre sous les tableaux, jamais dans un tableau. -->
+
+## Revue 1 : tranche 1 : 2026-12-23
+- Commit revu : 7491e45f46866b5259eb731a226adaaa214559f7
+- Base : a421f428b9d76a3f8780a0d3b75999585e8b9a10 (base de fusion avec `origin/main`)
+
+### Bloquant
+| Point | Fichier | Traitement |
+|---|---|---|
+| Aucun | | |
+
+### À discuter
+| Point | Fichier | Traitement |
+|---|---|---|
+| RD1. Le bilan du relecteur peut déclasser en `RD` une preuve encore présente | `plugins/atelier/agents/reviewer.md:26` | corrigé (5be0f58) |
+| RD2. Le plan nu d'un compagnon n'est « sans plan » que pour deux agents | `plugins/atelier/agents/reviewer.md:27`, `plugins/atelier/agents/test-reviewer.md:42` | corrigé (5be0f58) |
+| RD3. Un retrait sans trace, ou à la trace périmée, n'est pas signalé | `plugins/atelier/agents/reviewer.md:27` | corrigé (5be0f58) |
+| RD4. `test-writer` n'a aucune consigne d'écrire la preuve prévue par le plan | `plugins/atelier/agents/test-writer.md:22`, `plugins/atelier/agents/implementer.md:26` | corrigé (5be0f58) |
+| RD5. « Sans TDD » et « En TDD » ambigus dans un chantier mixte | `plugins/atelier/agents/implementer.md:41` | corrigé (5be0f58) |
+| RD6. Deux formulations difficiles à lire | `plugins/atelier/agents/implementer.md:67`, `plugins/atelier/agents/reviewer.md:39` | corrigé (5be0f58) |
+
+- Informations :
+  - `overfit-checker` ne reçoit `plan.md` qu'en compagnon ; la trace de `decisions.md` lui suffit, à passer par `build` en tranche 3.
+  - `write-tests` et `build` contredisent encore les agents jusqu'à la tranche 3, comme prévu au plan ; à vérifier à la revue du chantier.
+  - Aucun des trois agents ne dit que la règle ne vise pas les `SPIKE` ; sans effet, leurs tests sont retirés avant la clôture.
+  - Le journal porte « ADR 0058 acceptée par Claude » : nom git de la session cloud, défaut connu (FEAT-79/F3).
+  - La règle est recopiée dans trois agents : toute retouche des six puces se fait dans les trois.
+- Bilan de la revue : aucun bloquant, six corrections directes, toutes faites sans question (supervision légère) ; `npm test` et `claude plugin validate` verts.
