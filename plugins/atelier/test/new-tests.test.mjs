@@ -3,6 +3,8 @@ import assert from 'node:assert/strict'
 import { newTests } from '../lib/new-tests.mjs'
 import { testsStartOf } from '../lib/new-tests.mjs'
 import { refreezeTestsEntry, reopenTestsEntry } from '../lib/tdd.mjs'
+import { VOCABULARIES } from '../lib/vocabulary.mjs'
+import { pseudoVocabulary } from './helpers-language.mjs'
 
 // newTests({ start, base, current }) → { tests: [{ file, name }], wholeFiles: [{ file, reasons }] }.
 // start, base, current: the test files (already filtered by testPaths) at the starting point, at the
@@ -234,5 +236,21 @@ describe('point de départ des tests nouveaux', () => {
     assert.deepEqual(testsStartOf({ amendments: [], sliceBase: null, mergeBase }), { commit: mergeBase, origin: 'merge-base' })
     const refrozen = [reopenTestsEntry('2026-12-08', 'abc1234', 'x'), refreezeTestsEntry('2026-12-08', 'def5678')]
     assert.deepEqual(testsStartOf({ amendments: refrozen, sliceBase: null, mergeBase }), { commit: mergeBase, origin: 'merge-base' })
+  })
+})
+
+describe('point de départ lu dans la langue du chantier', () => {
+  it('le hash d’une réouverture en cours se lit avec ou sans espace avant les deux-points, en anglais comme en français [FEAT-62 AC-5]', () => {
+    for (const [vocabulary, reopened] of [[VOCABULARIES.en, 'tests reopened (previous freeze'], [VOCABULARIES.fr, 'tests rouverts (gel quitté']]) {
+      for (const colon of [' :', ':', '\u00a0:']) {
+        const amendments = [`- 2026-12-08${colon} ${reopened}${colon} abc1234)${colon} x`]
+        assert.deepEqual(testsStartOf({ amendments, sliceBase, mergeBase }, vocabulary), { commit: 'abc1234', origin: 'reopening' }, amendments[0])
+      }
+    }
+  })
+
+  it('le hash d’une réouverture en cours se lit avec un vocabulaire factice [FEAT-62 AC-15]', () => {
+    const amendments = ['- 2026-12-08 : [tests rouverts~] ([gel quitté~] : abc1234) : x']
+    assert.deepEqual(testsStartOf({ amendments, sliceBase, mergeBase }, pseudoVocabulary), { commit: 'abc1234', origin: 'reopening' })
   })
 })

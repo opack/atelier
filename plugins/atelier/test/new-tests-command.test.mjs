@@ -234,3 +234,31 @@ describe('point de départ sans ancêtre commun avec la branche par défaut dist
     assert.doesNotMatch(message, /refs\//)
   })
 })
+
+describe('point de départ d’un chantier anglais', () => {
+  it('avec une réouverture en cours écrite en anglais, avec ou sans espace avant les deux-points : son hash plutôt que slice_base [FEAT-62 AC-5]', () => {
+    const { directory, testsCommit, sliceEnd } = withSliceOne()
+    for (const colon of [' :', ':']) {
+      const body = `## Amendments\n- 2026-12-08${colon} tests reopened (previous freeze${colon} ${testsCommit})${colon} missing case\n`
+      rewriteSpec(directory, { header: { language: 'en', slice: 2, slice_base: sliceEnd }, body })
+      assert.deepEqual(started(directory).testsStart, { commit: testsCommit, origin: 'reopening' }, body)
+    }
+  })
+
+  it('un hash de réouverture illisible ou inconnu est signalé avec le mot-clé de la langue de la spec, en anglais comme en français [FEAT-62 AC-5]', () => {
+    const { directory, sliceEnd } = withSliceOne()
+    const languages = [
+      [{ language: 'en' }, '## Amendments\n- 2026-12-08 : tests reopened', 'previous freeze'],
+      [{}, '## Amendements\n- 2026-12-08 : tests rouverts', 'gel quitté'],
+    ]
+    for (const [header, reopened, keyword] of languages) {
+      for (const hash of ['', 'fffffff']) {
+        const body = `${reopened} (${keyword} : ${hash}) : x\n`
+        rewriteSpec(directory, { header: { ...header, slice: 2, slice_base: sliceEnd }, body })
+        const { json, stderr } = newTestsCommand(directory)
+        assert.equal(json?.error?.reason, 'start-missing', body + stderr)
+        assert.ok(json.error.message.includes(`« ${keyword} »`), json.error.message)
+      }
+    }
+  })
+})
