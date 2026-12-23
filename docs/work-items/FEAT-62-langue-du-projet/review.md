@@ -62,7 +62,7 @@ Informations : remarques du relecteur sans rien à trancher, sans identifiant ; 
 ### À discuter
 | Point | Fichier | Traitement |
 |---|---|---|
-| RD3. L'exigence des accents dans les titres (OD8) n'est ni dans AC-1 ni dans l'annonce d'AC-17 | `docs/work-items/FEAT-62-langue-du-projet/spec.md` | |
+| RD3. L'exigence des accents dans les titres (OD8) n'est ni dans AC-1 ni dans l'annonce d'AC-17 | `docs/work-items/FEAT-62-langue-du-projet/spec.md` | spec amendée (2fc128a) : accents et mots entiers ajoutés aux exceptions d'AC-1, à l'annonce d'AC-17 et aux ruptures du §6 (accord de l'utilisateur, 2026-12-23) |
 
 - Informations :
   - Avec une langue inconnue, `reviewFacts` (`lib/cli/review.mjs`) intercepte l'erreur d'`amendmentsDiffer` et l'affiche comme une revue obsolète : pas de plantage, libellé à reprendre en tranche 9.
