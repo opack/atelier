@@ -103,3 +103,35 @@ Informations : remarques du relecteur sans rien à trancher, sans identifiant ; 
   - Pour la tranche 3 : la description de commit `'trace de preuve'` de `close` est en français, les autres descriptions fixes des skills sont en anglais.
   - L'entrée du journal sur la tranche 2 dit qu'une preuve nommée sans trace arrête la clôture ; depuis RD8 et RD16, une preuve jamais écrite, avec un appui, ne l'arrête plus.
 - Bilan de la revue : RD7 à RD13 réglés ; trois points issus des corrections, corrigés. L'utilisateur a choisi de ne pas lancer de troisième revue : les corrections du commit fdf96b6 n'ont pas été relues par le reviewer, elles le seront à la revue du chantier.
+
+## Revue 1 : tranche 3 : 2026-12-23
+- Commit revu : 58b13ec14601d4f596bd4e4494e6908a619ccdf3
+- Base : 4d2c399e1086e09ade0d942d81018375a1e6d68f (`slice_base`)
+
+### Bloquant
+| Point | Fichier | Traitement |
+|---|---|---|
+| Aucun | | |
+
+### À discuter
+| Point | Fichier | Traitement |
+|---|---|---|
+| RD17. À la revue du chantier en TDD, le retrait finit sans commiter le code restant | `plugins/atelier/skills/build/SKILL.md:88` | corrigé (35a72d4) |
+| RD18. En compagnon, l'annotation du plan vient après « la suite normale » | `plugins/atelier/skills/build/SKILL.md:88` | corrigé (35a72d4) |
+| RD19. Sur un `RB` sans TDD, le commit à citer n'est pas défini | `plugins/atelier/skills/build/SKILL.md:74` | corrigé (35a72d4) |
+| RD20. `--ai` reste réservé à un test ajouté dans la marche à suivre de la réouverture | `plugins/atelier/skills/write-tests/SKILL.md:33` | corrigé (35a72d4) |
+| RD21. En `full` sans TDD, rien n'annonce le retrait quand la question est posée | `plugins/atelier/skills/build/SKILL.md:113` | corrigé (35a72d4) |
+| RD22. L'« Écart au plan » de `review` laisse inscrire une preuve sans l'utilisateur | `plugins/atelier/skills/review/SKILL.md:86`, `plugins/atelier/skills/build/SKILL.md:61` | corrigé (35a72d4) |
+| RD23. Le plan nu d'un compagnon n'est pas « sans plan » là où l'on inscrit une preuve | `plugins/atelier/skills/write-tests/SKILL.md:75`, `plugins/atelier/skills/build/SKILL.md:123` | corrigé (35a72d4) |
+| RD24. Le rejeu ne restaure que le fichier de la preuve | `plugins/atelier/skills/build/SKILL.md:93` | corrigé (35a72d4) |
+| RD25. Une trace déjà écrite pour une preuve toujours présente n'est pas prévue | `plugins/atelier/skills/build/SKILL.md:76` | corrigé (35a72d4) |
+| RD26. Une preuve encore présente, écartée ou acceptée en exception, bloque la clôture sans issue | `plugins/atelier/skills/review/SKILL.md:68`, `plugins/atelier/skills/close/SKILL.md:44` | corrigé (35a72d4) : aucune exception, sur décision de l'utilisateur |
+
+- Informations :
+  - Pour la tranche 4 : `site/cycle/tests.md:128`, `site/cycle/revue.md:101` et `site/fondations/supervision.md:24` et `:63` disent encore que tout retrait d'une assertion figée revient à l'utilisateur.
+  - Pour la tranche 4 : décrire la réouverture `--ai` avec ses deux cas (test ajouté, preuve retirée).
+  - Sans TDD, une session arrêtée entre le commit de la tranche et le retrait mène à `/atelier:review` ; la preuve y devient un `RB`, donc rattrapée.
+  - En `light`, une revue de tranche avec un `RB` corrigé reste validée par l'utilisateur, comme tout bloquant ; seul le retrait se fait sans question.
+  - Limite, à citer au bilan : une preuve et son utilitaire hors des chemins de test nés dans la dernière tranche en TDD ne se rejouent pas, l'utilitaire n'étant dans aucun commit.
+  - La dernière phrase d'`agents/implementer.md:41` vaut aussi pour la revue du chantier quand des tests restent figés ; le brief le dit.
+- Bilan de la revue : aucun bloquant ; neuf corrections directes faites sans question (supervision légère), une décision soumise à l'utilisateur (RD26). Parcours joués par le relecteur en dépôt jetable : `full` avec `RB` tardif, dernière tranche sans TDD, rejeu avec fixture, compagnon sans TDD.

@@ -98,3 +98,8 @@ Une entrée écrite par l'IA sans accord de l'utilisateur, à tout niveau de sup
 - Contexte : il ne venait que de la lecture du code (SB1).
 - Écarté : s'en tenir à la lecture, parce que c'est le point le plus fragile du chantier.
 - Conséquence : joué dans un dépôt jetable en `light`, deux tranches (dernier lancement, trace, réouverture `--ai`, retrait, regel, code commité, rejeu, `set-reviewed`) : chaque étape désigne la bonne commande. Non éprouvés : `full`, sans TDD, compagnon, `RB` tardif.
+
+## 2026-12-23 : une preuve ponctuelle encore présente n'admet pas d'exception (RD26)
+- Contexte : la clôture refuse une preuve encore dans la suite, même écartée ou acceptée à la revue ; la boucle n'avait pas d'issue.
+- Écarté : laisser la clôture accepter une `exception acceptée`, parce qu'un test de chantier resterait pour toujours, contre l'ADR 0058.
+- Conséquence : pour garder le test, l'utilisateur le fait réécrire en invariant positif durable ou ne le nomme plus preuve au plan (ou à la spec). La skill refuse aussi un report ou une requalification qui laisserait le test en place.
