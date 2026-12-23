@@ -86,3 +86,12 @@ Une entrée écrite par l'IA sans accord de l'utilisateur, à tout niveau de sup
 - Écarté : les laisser hors de la règle, parce que la CLI doit rendre des valeurs techniques, donc en anglais.
 - Conséquence : « source » ajouté à la liste de l'ADR ; ces deux valeurs du code sont en écart avec la règle et restent à renommer.
 - Portée : projet, ADR 0057
+
+## 2026-12-23 : l'ADR 0056 est précisé avant son acceptation
+- Contexte : relecture critique ; la règle du vocabulaire contredisait l'ADR 0015 (AB1), la configuration ne donnait « que » deux langues puis une troisième (AD1), le gel à la signature n'avait ni raison ni coût (AD2), la raison de lire un ADR à ses titres était fausse (AD3), deux coûts manquaient (AD4).
+- Écarté : scinder l'ADR en plusieurs (AD5), parce que la distinction des deux langues relie ses règles, comme dans l'ADR 0009.
+- Conséquence : texte de l'ADR seul, aucune règle voulue ne change.
+- Portée : projet, ADR 0056
+
+## 2026-12-23 : ADR 0056 acceptée par Claude
+- Accord donné par l'utilisateur dans la session, en réponse à la question d'acceptation ; « Claude » est le nom git de la session cloud.
