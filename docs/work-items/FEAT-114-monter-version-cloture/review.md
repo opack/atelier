@@ -166,10 +166,10 @@ Informations : remarques du relecteur sans rien à trancher, sans identifiant ; 
 ### À discuter
 | Point | Fichier | Traitement |
 |---|---|---|
-| RD7. La remontée avec conflit peut effacer sans bruit une autre modification du chantier dans le même fichier | `plugins/atelier/skills/close/SKILL.md:70` | |
-| RD8. La remontée après `done` ne dit pas de pousser la branche | `plugins/atelier/skills/close/SKILL.md:70` | |
-| RD9. Le commentaire de `bump-version.mjs` donne encore l'ancienne consigne | `scripts/bump-version.mjs:1` | |
-| RD10. Le sujet du commit d765925 ne porte pas `[FEAT-114]` | commit d765925 | |
+| RD7. La remontée avec conflit peut effacer sans bruit une autre modification du chantier dans le même fichier | `plugins/atelier/skills/close/SKILL.md:70` | corrigé (751d4e9) |
+| RD8. La remontée après `done` ne dit pas de pousser la branche | `plugins/atelier/skills/close/SKILL.md:70` | corrigé (751d4e9) |
+| RD9. Le commentaire de `bump-version.mjs` donne encore l'ancienne consigne | `scripts/bump-version.mjs:1` | corrigé (751d4e9) |
+| RD10. Le sujet du commit d765925 ne porte pas `[FEAT-114]` | commit d765925 | exception acceptée (d765925) par l'utilisateur : contenu juste, commit déjà poussé, réécrire l'historique est disproportionné |
 
 - Informations :
   - « Une relance après un refus ne monte pas deux fois » (`cycle/cloture.md`) est vrai sauf si une nouvelle revue a suivi la montée, ce que `limites.md` dit déjà (M5).

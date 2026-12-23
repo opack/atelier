@@ -158,3 +158,7 @@ Une entrée écrite par l'IA sans accord de l'utilisateur, à tout niveau de sup
 - `reference/limites.md` décrit aussi la double montée après une nouvelle revue (M5), le même numéro livré par deux chantiers parallèles (M6) et la restauration impossible (OD6), que le plan ne listait pas. La suite de M6 reste à inscrire au bilan.
 - L'exemple du site utilise `npm version`, plus parlant pour un autre projet que le script de ce dépôt.
 - Aucun test ajouté : la tranche ne contient pas de logique.
+
+## 2026-12-23 (Claude) : remontée avec conflit par `git merge -X theirs` (RD7)
+- Écart au plan : la recette abandonne la fusion et la relance avec `-X theirs`, seulement si le conflit ne porte que sur la ligne de version.
+- Écarté : `git checkout --theirs`, parce qu'il prend le fichier entier et efface sans bruit une autre modification du chantier.
