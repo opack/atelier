@@ -33,7 +33,7 @@ Une tranche qui ne livre que des documents du dossier du chantier (journal, ADR 
 1. Socle : vocabulaires `fr` et `en`, `lib/language.mjs`, `perVocabulary`, tests d'architecture durcis — AC couverts : AC-1, AC-16 — TDD : oui
 2. Spec et amendements par langue : `check-spec`, `sign`, titres distingués, espace facultatif, pseudo-langue — AC couverts : AC-1, AC-4, AC-5, AC-6, AC-15 — TDD : oui
 3. Templates anglais et test de parité (à couper en deux si la relecture dépasse 15 minutes) — AC couverts : AC-7 — TDD : oui
-4. Plan, tranches, gel, réouverture et `set-tdd` par langue — AC couverts : AC-5, AC-15 — TDD : oui
+4. Plan, tranches, gel, réouverture et `set-tdd` par langue — AC couverts : AC-5, AC-6, AC-15 — TDD : oui
 5. Revue par langue : points, sections, validation, `set-reviewed` — AC couverts : AC-5, AC-6, AC-15 — TDD : oui
 6. Bilan, suites, décisions (`atelier move`) et `close-check` par langue — AC couverts : AC-5, AC-6, AC-10, AC-15 — TDD : oui
 7. ADR par langue : création, liste, acceptation, rejet — AC couverts : AC-11, AC-15 — TDD : oui
@@ -51,6 +51,9 @@ Une tranche qui ne livre que des documents du dossier du chantier (journal, ADR 
 - `VOCABULARY` passé explicitement en attendant la conversion d'un module (tranches 2 à 9) : un test ajouté à la tranche 12 l'interdit dans `lib/`, valeurs par défaut de `parseAmendments` et `appendAmendmentEntry` et `REQUIRED_SECTIONS` comprises.
 - Espace facultatif avant les deux-points, reste à couvrir en tranche 4 : `reopeningStartOf` (`lib/tdd.mjs`, « (gel quitté : …) ») et `UNATTENDED_ENTRY` (`lib/slices.mjs`) l'exigent encore.
 - Tranche 4 : `lib/cli/new-tests.mjs` et `lib/cli/slices.mjs` lisent aussi les documents par langue.
+- Tranche 5 : `lib/review.mjs` lit le plan (`planSlices`) ; tant qu'il le lit en français, `set-reviewed` laisse `slice_tdd` vide sur un plan anglais. À tester.
+- Tranche 9 : dès la tranche 4, `status`, `status --json` et `status --band` peuvent sortir en erreur sur un chantier signé de langue inconnue qui a un plan ; à couvrir avec l'étape `unreadable`.
+- Tranche 12 : `WORK_ITEM_REVIEW` (`lib/slices.mjs`) tire `chantier` du vocabulaire français jusqu'à la tranche 14 ; prévoir une exception au test qui interdit `VOCABULARY`.
 - Tranche 8 : une section d'amendements dans l'autre langue (`## Amendements` dans une spec anglaise) n'est pas signalée ; décider du refus.
 - Langue inconnue sur une spec signée : une fois la garde de la tranche 8 en place, seul l'utilisateur pourra corriger `language` ; le message de refus devra le dire.
 - À relire ligne à ligne : `lib/write-guard.mjs`, `lib/cli/write-guard.mjs`, `parseAmendments`, `versionFacts`.

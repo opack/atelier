@@ -195,3 +195,8 @@ Une entrée écrite par l'IA sans accord de l'utilisateur, à tout niveau de sup
 ## 2026-12-23 : RB1 et RD5, langue des ADR et titres anglais
 - RB1 : les templates d'ADR demandent la langue du chantier, comme l'ADR 0056. Écarté : corriger l'anglais seul. Les ADR existants, qui recopient l'ancien commentaire, ne changent pas.
 - RD5 : `Risks and caveats` et `Technical notes`. Écarté : `Risks and watch points` et `Technical considerations`, moins courants ; garder les calques, qui figureraient dans les documents des clients.
+
+## 2026-12-23 : tranche 4, mots-clés cités, langue inconnue et AC-6
+- U1, mots-clés cités par les messages : une consigne qui dit quoi écrire dans un document cite les mots-clés de la langue de ce document (« TDD : yes », « no code deliverable », « previous freeze ») ; un affichage d'état (« TDD de la tranche 1 : oui ») reste en français jusqu'à FEAT-63. Écarté : tout citer en français, qui ferait écrire des mots qu'atelier refuse ; tout citer dans la langue du document, qui mêlerait deux langues dans l'affichage.
+- Langue inconnue sur un chantier signé : `status` et le bandeau sont traités à la tranche 9, avec l'étape `unreadable`. Écarté : un test et du code provisoires à la tranche 4, parce que le cas demande une modification à la main après la signature et que rien n'est livré avant la fin du chantier.
+- U2, AC-6 est rattaché aussi à la tranche 4 : le refus d'un titre français dans un plan anglais y est testé.
