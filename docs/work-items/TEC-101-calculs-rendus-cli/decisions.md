@@ -9,7 +9,7 @@
 ## 2026-12-23 : choix d'implémentation sans effet sur la spec
 - Les arguments de `review-ids` sont analysés par une fonction pure de `lib/review-points.mjs`, avant toute lecture du projet. Écarté : l'analyse dans `lib/cli/`, contraire au rangement du dépôt.
 - `sliceCriteria` est calculé à chaque lecture du statut, avec ou sans `--json` : le calcul est pur, sans git. Écarté : le conditionner comme `resumedSlice`.
-- `/atelier:build`, `SPIKE` sans TDD (`sliceCriteria` vaut `null`) : `implementer` reçoit l'entrée de la tranche demandée, telle que `plan.md` l'écrit. La spec ne dit rien de ce cas. Écarté : ne rien transmettre.
+- `/atelier:build`, `SPIKE` sans TDD (`sliceCriteria` vaut `null`) : `implementer` reçoit l'entrée de la tranche demandée, ou de la seule tranche du plan, telle que `plan.md` l'écrit ; sans plan, rien, la spec suffit (RD1). La spec ne dit rien de ce cas. Écarté : ne rien transmettre.
 - `agents/reviewer.md` : la consigne sur un point réglé vise « un point à reprendre ou ouvert », et non plus « un point ouvert », pour s'accorder avec la liste reçue.
 
 ## 2026-12-23 : passage de l'overfit-checker, aucun point
