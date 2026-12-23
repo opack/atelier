@@ -17,7 +17,7 @@ Les clés d'en-tête sont en anglais et ne se traduisent pas (cadre d'EPIC-14), 
 <!-- Une décision, un compromis : un « et » qui joint deux décisions qu'on pourrait défaire séparément en fait deux ADR.
 Formule la règle voulue en « doit / ne doit jamais ». Ce que le code n'applique pas encore n'en est pas retiré et n'est
 pas écrit ici. -->
-- Une valeur d'en-tête qu'atelier lit ou écrit et un code rendu en JSON (étape, cause, portée) sont techniques : ils doivent être en anglais, identiques dans toutes les langues, et ne doivent jamais venir du vocabulaire des documents.
+- Une valeur d'en-tête qu'atelier lit ou écrit et un code rendu en JSON (étape, cause, portée, source) sont techniques : ils doivent être en anglais, identiques dans toutes les langues, et ne doivent jamais venir du vocabulaire des documents.
 - Seules font exception les valeurs que l'utilisateur ou son dépôt fournit : `title`, `branch` et les noms de personnes.
 
 ## Alternatives rejetées

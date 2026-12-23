@@ -22,7 +22,7 @@ Formule la règle voulue en « doit / ne doit jamais ». Ce que le code n'appliq
 pas écrit ici. -->
 - Atelier doit distinguer deux langues, jamais confondues en un seul réglage : celle des documents (fichiers d'atelier, commits, PR) et celle de l'utilisateur (messages des hooks et de la CLI, échanges des skills), réglage personnel jamais commité.
 - La langue des documents doit être une propriété du chantier, portée par la clé `language` de l'en-tête de sa spec. Une spec sans cette clé est en français, quelle que soit la configuration du projet. Tous les documents d'un chantier sont dans sa langue. Elle ne doit plus changer une fois la spec signée, même par amendement.
-- La configuration du projet ne doit donner que la langue des nouveaux chantiers et de la section Process ; elle ne doit jamais servir à lire un document existant.
+- La configuration du projet ne doit donner que la langue des nouveaux chantiers et de la section Process ; elle ne doit jamais servir à lire un document de chantier ou un ADR existant.
 - Un ADR accepté n'a plus de chantier où lire sa langue : il doit être lu dans la langue dont il porte les titres de section, et signalé s'il ne correspond à aucune.
 - La langue de l'utilisateur vaut par défaut celle du projet.
 - Tout terme d'un document lu ou écrit par le code doit venir du vocabulaire de la langue de ce document, jamais être écrit en dur.
@@ -39,7 +39,8 @@ Option : raison. -->
 ## Conséquences
 <!-- Ce que la règle implique, avec au moins une conséquence négative acceptée.
 Aucun contenu de chantier : ni écart du code, ni plan d'action, ni correction ; ces suites vont dans le bilan du chantier. -->
-- Changer la langue d'un projet ne touche aucun document existant ; des chantiers de langues différentes cohabitent.
+- Changer la langue d'un projet ne touche aucun document de chantier ni ADR existant ; des chantiers de langues différentes cohabitent.
 - Coût : le français est un défaut inscrit dans le format. Dans un projet anglais, une spec écrite à la main sans `language` est lue en français et signalée incomplète.
+- Coût : après un changement de langue du projet, la section Process de son `CLAUDE.md` est à régénérer ; d'ici là, elle est jugée absente.
 - Coût : une commande qui lit plusieurs chantiers manie plusieurs vocabulaires à la fois ; aucun vocabulaire global n'est possible.
 - Coût : un vocabulaire et un jeu de templates à tenir par langue, et des titres d'ADR qui doivent différer d'une langue à l'autre.

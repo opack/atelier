@@ -80,3 +80,9 @@ Une entrée écrite par l'IA sans accord de l'utilisateur, à tout niveau de sup
 - Contexte : `atelier commit-docs` impose un commit par chantier, et `atelier check-commits` signale ceux d'un autre identifiant.
 - Écarté : une dispense dans la commande, parce que ce serait du code pour un cas unique.
 - Conséquence : un seul point `exception acceptée` dans `review.md`.
+
+## 2026-12-23 : les sources rendues par `atelier agent-settings` sont aussi des codes techniques en anglais
+- Contexte : relecture de l'ADR 0057 ; la commande rend `utilisateur` et `recommandé` dans son JSON, et la liste de l'ADR (étape, cause, portée) ne disait pas si la règle les couvre.
+- Écarté : les laisser hors de la règle, parce que la CLI doit rendre des valeurs techniques, donc en anglais.
+- Conséquence : « source » ajouté à la liste de l'ADR ; ces deux valeurs du code sont en écart avec la règle et restent à renommer.
+- Portée : projet, ADR 0057

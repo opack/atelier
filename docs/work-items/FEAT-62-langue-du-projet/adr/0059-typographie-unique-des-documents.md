@@ -17,8 +17,8 @@ La CLI lit et écrit des lignes de la forme « Libellé : valeur » et « - AAAA
 <!-- Une décision, un compromis : un « et » qui joint deux décisions qu'on pourrait défaire séparément en fait deux ADR.
 Formule la règle voulue en « doit / ne doit jamais ». Ce que le code n'applique pas encore n'en est pas retiré et n'est
 pas écrit ici. -->
-- La CLI doit écrire les deux-points de la même façon dans toutes les langues, précédés d'un espace ; cette ponctuation ne doit jamais devenir un terme du vocabulaire.
-- Toute lecture d'un document doit accepter ces deux-points avec ou sans espace avant, dans toutes les langues.
+- Dans le corps des documents (ni l'en-tête, ni les sujets de commit), la CLI doit écrire les deux-points qui suivent un libellé ou une date de la même façon dans toutes les langues, précédés d'un espace ; cette ponctuation ne doit jamais devenir un terme du vocabulaire.
+- Toute lecture du corps d'un document doit accepter ces deux-points avec ou sans espace avant, dans toutes les langues.
 
 ## Alternatives rejetées
 <!-- Au moins deux options écartées, dont le statu quo, chacune avec sa raison.
