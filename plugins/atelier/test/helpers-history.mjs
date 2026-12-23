@@ -2,6 +2,7 @@ import assert from 'node:assert/strict'
 import { execFileSync } from 'node:child_process'
 import { mkdirSync, writeFileSync } from 'node:fs'
 import { join } from 'node:path'
+import { readdirSync } from 'node:fs'
 import { headOf, temporaryDirectory, writeWorkItem } from './helpers.mjs'
 import { atelierWithEnv } from './helpers-companion.mjs'
 
@@ -79,3 +80,23 @@ const attachedCommits = (history, id) => history.workItems.find((workItem) => wo
 const attachedSubjects = (history) => history.workItems.flatMap(({ commits }) => commits.map(({ subject }) => subject)).sort()
 
 export { NOW, attachedCommits, attachedSubjects, beforeNow, commitAt, gitAt, historyOf, historyRepository }
+
+// The section `history` of `atelier overview --json` run at NOW with `env` added to the environment (exit
+// code 0 checked), with the whole model.
+export function historyWith(directory, env) {
+  const result = atelierWithEnv(directory, { NODE_OPTIONS, ...env }, 'overview', '--json')
+  assert.equal(result.status, 0, result.output)
+  const model = JSON.parse(result.stdout)
+  assert.equal(model.generatedAt, NOW, 'horloge non arrêtée')
+  return { history: model.history, model }
+}
+
+// The same with `calls`, the number of git processes of the run: one trace file each in a directory
+// (GIT_TRACE2_EVENT), counted recursively (a measurement of the suite may redirect them to a subfolder).
+export function historyCallsOf(directory, env = {}) {
+  const traces = temporaryDirectory('atelier-history-trace-')
+  const { history } = historyWith(directory, { ...env, GIT_TRACE2_EVENT: traces })
+  const calls = readdirSync(traces, { recursive: true, withFileTypes: true }).filter((entry) => entry.isFile()).length
+  assert.ok(calls > 0, 'aucune trace de git : GIT_TRACE2_EVENT ignoré')
+  return { history, calls }
+}

@@ -4,6 +4,7 @@ import { join } from 'node:path'
 import { describe, it } from 'node:test'
 import { git, temporaryDirectory, writeWorkItem } from './helpers.mjs'
 import { NOW, attachedCommits, attachedSubjects, beforeNow, commitAt, gitAt, historyOf, historyRepository } from './helpers-history.mjs'
+import { historyCallsOf } from './helpers-history.mjs'
 
 // `atelier overview --json`, section `history`, on real repositories: the window, the commits read and
 // their attachment to a work item by the identifier of their subject.
@@ -219,5 +220,35 @@ describe('author names of the history', () => {
     const authors = Object.fromEntries(attachedCommits(history, 'FEAT-1').map(({ subject, author }) => [subject, author]))
     assert.deepEqual(authors, Object.fromEntries(Object.values(names).map((shown, index) => [`docs(work-items): [FEAT-1] commit ${index}`, shown])))
     assert.doesNotMatch(result.stdout, /@(x\.fr|y\.example|prive\.example|société\.fr|localhost)/)
+  })
+})
+
+describe('git calls of the history', () => {
+  // `count` work items, each signed and closed on its branch with a bypass between the two, then squashed
+  // into main; the branches are kept.
+  function deliveries(count) {
+    const directory = historyRepository()
+    for (let number = 1; number <= count; number += 1) {
+      const id = `FEAT-${number}`
+      const spec = { id, relations: { signed_by: 'Ada Lovelace', signed_at: '2026-12-01' } }
+      git(directory, 'switch', '-q', '-c', `feat/${id}-x`, 'main')
+      writeWorkItem(directory, spec)
+      commitAt(directory, `docs(work-items): [${id}] sign spec`, { at: beforeNow(20) })
+      commitAt(directory, 'correctif\n\nAtelier-Bypass: urgence', { at: beforeNow(15) })
+      writeWorkItem(directory, { ...spec, status: 'done' })
+      commitAt(directory, `docs(work-items): [${id}] close`, { at: beforeNow(10) })
+      git(directory, 'switch', '-q', 'main')
+      gitAt(directory, { at: beforeNow(5) }, 'merge', '-q', '--squash', `feat/${id}-x`)
+      commitAt(directory, `Livraison ${number}`, { at: beforeNow(5) })
+    }
+    return directory
+  }
+
+  it('deux fois plus de branches, de chantiers et de commits : autant d’appels à git [FEAT-90 AC-18]', () => {
+    const [single, double] = [2, 4].map((count) => historyCallsOf(deliveries(count)))
+    for (const [{ history }, count] of [[single, 2], [double, 4]]) {
+      assert.deepEqual(history.workItems.map(({ decisions, bypasses }) => [decisions.length, bypasses.length]), Array(count).fill([2, 1]), 'chaque chantier de la fixture doit avoir une fusion, une signature et un débrayage')
+    }
+    assert.equal(double.calls, single.calls)
   })
 })
