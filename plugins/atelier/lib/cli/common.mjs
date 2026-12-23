@@ -1,11 +1,12 @@
 // Shared input / output of the atelier CLI: project root, configuration, git, standard input.
 
 import { execFileSync, spawnSync } from 'node:child_process'
-import { readFileSync } from 'node:fs'
+import { readFileSync, renameSync, rmSync, writeFileSync } from 'node:fs'
 import { dirname, join } from 'node:path'
 import { fileURLToPath } from 'node:url'
 import { DEFAULT_CONFIG, parseBatchCheck, parseCatFileBatch, parsePorcelainPaths, parsePorcelainPathsWithSources, toProjectRelativePath } from '../common.mjs'
 import { configFile } from '../companion.mjs'
+import { remoteEnvironment } from '../remote.mjs'
 import { ignoresCase, resolveRoots } from './companion-roots.mjs'
 
 // ---------- Project and configuration ----------
@@ -63,6 +64,21 @@ export function loadConfig(projectRoot) {
 
 // ---------- Git output and plugin root ----------
 
+// Environment of a git command that reaches a remote without ever prompting: the rule is `remoteEnvironment`
+// (lib/remote.mjs). core.sshCommand is read only when GIT_SSH_COMMAND does not take precedence, from the configuration
+// of `directory` (local one included), which a manual `git clone` would not do for the project's configuration:
+// intended (same forge, same key).
+export function remoteEnv(directory, { bounded = false } = {}) {
+  const env = process.env
+  const configuredSshCommand = env.GIT_SSH_COMMAND ? null : gitOutput(directory, ['config', '--get', 'core.sshCommand'])
+  return remoteEnvironment({ env, configuredSshCommand, bounded })
+}
+
+// Runs git without a prompt; stdin ignored.
+export function runGit(directory, gitArguments, { env = {}, timeout } = {}) {
+  return spawnSync('git', gitArguments, { cwd: directory, encoding: 'utf8', stdio: ['ignore', 'pipe', 'pipe'], env: { ...process.env, ...env }, timeout, killSignal: 'SIGKILL' })
+}
+
 export function gitOutput(projectRoot, gitArguments) {
   try {
     return execFileSync('git', gitArguments, {
@@ -108,6 +124,19 @@ export function readStandardInput() {
     return JSON.parse(readFileSync(0, 'utf8') || '{}')
   } catch {
     return {}
+  }
+}
+
+// Writes `value` as JSON through a temporary file renamed over `path`, so that a reader in parallel never
+// reads half a file. Removes the temporary file and throws when either step fails.
+export function writeJsonAtomically(path, value) {
+  const temporary = `${path}.${process.pid}.tmp`
+  try {
+    writeFileSync(temporary, JSON.stringify(value, null, 2))
+    renameSync(temporary, path)
+  } catch (error) {
+    rmSync(temporary, { force: true })
+    throw error
   }
 }
 

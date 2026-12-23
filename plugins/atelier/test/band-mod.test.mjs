@@ -34,8 +34,10 @@ describe('status band mod: declaration', () => {
     assert.deepEqual(hooksFile.modules, ['./band.mjs'])
     assert.deepEqual(hooksFile.hooks, {
       PreToolUse: [{ matcher: 'Edit|Write|MultiEdit|NotebookEdit', hooks: [{ type: 'command', command: 'node "${CLAUDE_PLUGIN_ROOT}/bin/atelier" hook-guard', timeout: 10 }] }],
+      PostToolUse: [{ matcher: 'Bash', hooks: [{ type: 'command', command: 'node "${CLAUDE_PLUGIN_ROOT}/bin/atelier" hook-checks', timeout: 60 }] }],
       Stop: [{ hooks: [{ type: 'command', command: 'node "${CLAUDE_PLUGIN_ROOT}/bin/atelier" hook-gate', timeout: 600 }] }],
       SessionStart: [{ hooks: [{ type: 'command', command: 'node "${CLAUDE_PLUGIN_ROOT}/bin/atelier" hook-session-start', timeout: 10 }] }],
+      UserPromptSubmit: [{ hooks: [{ type: 'command', command: 'node "${CLAUDE_PLUGIN_ROOT}/bin/atelier" hook-title', timeout: 10 }] }],
     })
     const manifest = JSON.parse(readPluginFile('.claude-plugin/plugin.json'))
     assert.equal(manifest.types, './types/index.d.ts')

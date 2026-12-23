@@ -1,8 +1,12 @@
 // Slices of a work item: their count in the plan and the slice in progress.
 // Pure functions: no access to the disk, git or the environment.
 
-import { escapeRegExp, matchesAny } from './common.mjs'
+import { posix } from 'node:path'
+
+import { escapeRegExp, FIXED_NAMES, matchesAny } from './common.mjs'
+import { followUpClosingId, resolveTemplate } from './conventions.mjs'
 import { criterionIds, listedCriteria } from './criteria.mjs'
+import { workItemIdFromDirectoryName } from './identifiers.mjs'
 import { ENTRY_START, parseAmendments } from './spec.mjs'
 import { VOCABULARY } from './vocabulary.mjs'
 
@@ -23,27 +27,47 @@ const TDD_SEGMENT = new RegExp(
   'i',
 )
 
-// Slices of a plan: the first-level numbered entries of its « Tranches » section (HTML comments
-// and indented sub-lists ignored), in order. Each slice gives its number, the AC listed in its
-// « AC couverts » segment (any suffix after an identifier ignored) and its declared TDD:
-// 'yes' | 'no', or null when the entry does not declare one.
-export function planSlices(planText) {
+// Entries of a plan: the first-level numbered lines of its « Tranches » section (HTML comments
+// and indented sub-lists ignored), in order, as { number, text }.
+function sliceEntries(planText) {
   const lines = (planText ?? '').replace(/\r\n/g, '\n').replace(/<!--[\s\S]*?-->/g, '').split('\n')
   const start = lines.findIndex((line) => SLICES_HEADING.test(line))
   if (start < 0) {
     return []
   }
-  const slices = []
+  const entries = []
   for (const line of lines.slice(start + 1)) {
     if (/^#{1,2}\s/.test(line)) {
       break
     }
     const match = /^(\d+)\.\s(.*)$/.exec(line)
     if (match) {
-      slices.push({ number: Number(match[1]), ...sliceAttributes(match[2]) })
+      entries.push({ number: Number(match[1]), text: match[2] })
     }
   }
-  return slices
+  return entries
+}
+
+// Slices of a plan: the first-level numbered entries of its « Tranches » section (HTML comments
+// and indented sub-lists ignored), in order. Each slice gives its number, the AC listed in its
+// « AC couverts » segment (any suffix after an identifier ignored) and its declared TDD:
+// 'yes' | 'no', or null when the entry does not declare one.
+export function planSlices(planText) {
+  return sliceEntries(planText).map(({ number, text }) => ({ number, ...sliceAttributes(text) }))
+}
+
+// Whether the entry of slice `number` ends with the no-code segment (any segment separator of the
+// vocabulary, case ignored): the slice delivers documents of the work item's folder only. Words in
+// the title do not count, the segment must close the line.
+const NO_CODE_SEGMENT = new RegExp(`\\s(?:${VOCABULARY.plan.segmentSeparators.map(escapeRegExp).join('|')})\\s+${escapeRegExp(VOCABULARY.plan.noCode).replace(/ +/g, '\\s+')}\\s*$`, 'i')
+
+export function sliceDeclaredNoCode(planText, number) {
+  return sliceEntries(planText).some((entry) => entry.number === number && NO_CODE_SEGMENT.test(` ${entry.text}`))
+}
+
+// Slice numbers declared without code deliverable, in plan order.
+export function noCodeSlices(planText) {
+  return sliceEntries(planText).filter((entry) => NO_CODE_SEGMENT.test(` ${entry.text}`)).map((entry) => entry.number)
 }
 
 // Criteria and TDD of one slice entry, read from its « — » (or « – ») separated segments:
@@ -66,6 +90,24 @@ function specCriteria(body) {
   return [...new Set(listedCriteria(text))]
 }
 
+// Acceptance criteria of the slice in progress: those plan.md gives to the current slice (none when
+// the plan no longer has it), all those of the spec for a work item with a single slice and for the
+// review of the whole work item. Null without a spec, for an EPIC and for a SPIKE without TDD.
+export function sliceCriteria(workItem) {
+  const data = workItem?.spec?.data
+  if (!data || (data.type ?? '').toUpperCase() === 'EPIC') {
+    return null
+  }
+  const { model, slice } = sliceState(workItem)
+  if (model === 'none') {
+    return null
+  }
+  if (model === 'sliced' && slice !== WORK_ITEM_REVIEW) {
+    return planSlices(workItem.plan).find((entry) => entry.number === slice)?.criteria ?? []
+  }
+  return specCriteria(workItem.spec.body)
+}
+
 // Problems of the plan of a work item, checked by `atelier check-plan` before the plan is
 // committed: no slice, a gap in the numbering, a slice number used twice, a slice without
 // « TDD : oui|non », a TDD slice without
@@ -86,12 +128,16 @@ export function planProblems(workItem) {
   if (missing.length) {
     problems.push(`Numérotation des tranches trouée : ${missing.map((number) => `tranche ${number}`).join(', ')} absente(s) du plan.`)
   }
+  const noCode = noCodeSlices(workItem?.plan)
   const seen = new Set()
   for (const { number, criteria, tdd } of slices) {
     if (seen.has(number)) {
       problems.push(`Tranche ${number} : numéro en double dans le plan.`)
     }
     seen.add(number)
+    if (tdd === 'yes' && noCode.includes(number)) {
+      problems.push(`Tranche ${number} : « ${VOCABULARY.plan.tdd} : ${VOCABULARY.plan.yes} » incompatible avec « ${VOCABULARY.plan.noCode} » ; une tranche sans code se déclare « ${VOCABULARY.plan.tdd} : ${VOCABULARY.plan.no} ».`)
+    }
     if (tdd === null) {
       problems.push(`Tranche ${number} : TDD non déclaré (« ${VOCABULARY.plan.tdd} : ${VOCABULARY.plan.yes} » ou « ${VOCABULARY.plan.tdd} : ${VOCABULARY.plan.no} »).`)
     } else if (tdd === 'yes' && !criteria.length) {
@@ -176,11 +222,35 @@ export function sliceLabel(slice, sliceCount) {
   return slice > sliceCount ? `Tranche ${slice} (absente du plan)` : `Tranche ${slice}/${sliceCount}`
 }
 
-// Files delivered by a slice among `files` (committed since its start): all of them except those of
-// the active work item's own folder (`workItemFolder`, relative to the project root, no trailing
-// slash) and `.atelier/**`; in a slice in TDD (`testDriven`), test files (`config.testPaths`) do not
-// count either, they are committed and frozen before the implementation. A sibling folder sharing
-// the prefix of the work item's folder is not part of it.
+// Files of each commit of `commits` ({ subject, files }) without what atelier itself writes in the
+// folder of another work item (FIX-130), which no slice delivers: the report of the work item whose
+// follow-up the commit closes (see followUpClosingId; a refused `commitFormat` recognises none), and
+// the plans of the parent EPIC (`parentPlans`, relative to the project root), whatever the commit.
+// Nothing is removed in companion mode (`workItemFolder` null): those documents are not in the code
+// repository.
+export function withoutAtelierWrites(commits, { workItemFolder, parentPlans, config }) {
+  if (workItemFolder === null) {
+    return commits.map(({ files }) => files)
+  }
+  const { template, error } = resolveTemplate(config, 'commitFormat')
+  const fold = (path) => (config.ignoreCase ? path.toLowerCase() : path)
+  const workItemsFolder = fold(posix.dirname(workItemFolder))
+  const isReportOf = (file, id) => fold(posix.basename(file)) === fold(FIXED_NAMES.report)
+    && fold(posix.dirname(posix.dirname(file))) === workItemsFolder
+    && workItemIdFromDirectoryName(posix.basename(posix.dirname(file))) === id.toUpperCase()
+  return commits.map(({ subject, files }) => {
+    const closed = error ? null : followUpClosingId(template, subject)
+    return files.filter((file) => (
+      !matchesAny(file, parentPlans, config.ignoreCase) && !(closed && isReportOf(file, closed))
+    ))
+  })
+}
+
+// Files delivered by a slice among `files` (committed since its start, see withoutAtelierWrites): all
+// of them except those of the active work item's own folder (`workItemFolder`, relative to the project
+// root, no trailing slash) and `.atelier/**`; in a slice in TDD (`testDriven`), test files
+// (`config.testPaths`) do not count either, they are committed and frozen before the implementation.
+// A sibling folder sharing the prefix of the work item's folder is not part of it.
 export function deliveredFiles(files, { workItemFolder, testDriven, config }) {
   // No folder of the work item in the code repository (companion mode): only `.atelier/` is excluded.
   const excluded = workItemFolder === null ? ['.atelier/**'] : [`${workItemFolder}/**`, '.atelier/**']
@@ -188,6 +258,46 @@ export function deliveredFiles(files, { workItemFolder, testDriven, config }) {
     !matchesAny(file, excluded, config.ignoreCase)
     && !(testDriven && matchesAny(file, config.testPaths, config.ignoreCase))
   )))]
+}
+
+// Files of the work item's own folder (`workItemFolder`) that a slice declared without code
+// deliverable delivers, from `commits` (one list of files per commit): all of them except spec.md
+// and review.md, taken only from commits that touch neither spec.md nor review.md (the
+// review commit of the previous slice, made after the start of the slice, does not count).
+export function sliceDocumentFiles(commits, { workItemFolder, config }) {
+  if (workItemFolder === null) {
+    return []
+  }
+  const own = [`${workItemFolder}/**`]
+  const reviewDocuments = [`${workItemFolder}/${FIXED_NAMES.spec}`, `${workItemFolder}/${FIXED_NAMES.review}`]
+  const files = commits
+    .filter((files) => !files.some((file) => matchesAny(file, reviewDocuments, config.ignoreCase)))
+    .flat()
+  return [...new Set(files.filter((file) => matchesAny(file, own, config.ignoreCase) && !matchesAny(file, reviewDocuments, config.ignoreCase)))]
+}
+
+// Whether the current slice is declared without code deliverable in the plan of the working copy.
+// Ignored in a companion, where the work item's folder is not in the code repository.
+export function sliceIsDeclaredNoCode(config, workItem) {
+  const { model, slice } = sliceState(workItem)
+  return config.mode !== 'companion' && model === 'sliced' && slice !== WORK_ITEM_REVIEW && sliceDeclaredNoCode(workItem.plan, slice)
+}
+
+// Byte 0x01 (`%x01`) starting each commit in the log of codeCommitsSince, never part of a path.
+const COMMIT_MARK = '\x01'
+
+// Commits from the output of a `git log -z --name-only --format=%x01%s`: { subject, files } each.
+export function commitsOfLog(output) {
+  const commits = []
+  for (const token of output.split('\0')) {
+    const path = token.replace(/^\n+/, '')
+    if (path.startsWith(COMMIT_MARK)) {
+      commits.push({ subject: path.slice(COMMIT_MARK.length), files: [] })
+    } else if (path && commits.length) {
+      commits.at(-1).files.push(path)
+    }
+  }
+  return commits
 }
 
 // ---------- Resumed slice ----------

@@ -7,6 +7,7 @@ import { commandAgentSettings } from './cli/agent-settings.mjs'
 import { commandAutopilot } from './cli/autopilot.mjs'
 import { commandBranches } from './cli/branches.mjs'
 import { commandChecks } from './cli/checks.mjs'
+import { hookChecks } from './cli/checks-hook.mjs'
 import { commandCompanion } from './cli/companion.mjs'
 import { commandCommitDocs } from './cli/commit-docs.mjs'
 import { commandCheckCommits, commandConventions } from './cli/conventions.mjs'
@@ -20,6 +21,7 @@ import { commandList } from './cli/list.mjs'
 import { commandOpen, commandPath } from './cli/list-open.mjs'
 import { commandOverview } from './cli/overview.mjs'
 import { commandBase } from './cli/integration.mjs'
+import { commandMove } from './cli/pointer-move.mjs'
 import { commandUse } from './cli/pointer-use.mjs'
 import { commandStatus, hookSessionStart } from './cli/next-step.mjs'
 import { commandRecordReview } from './cli/review-traces.mjs'
@@ -32,6 +34,8 @@ import { commandSetReviewed } from './cli/review.mjs'
 import { commandCheckPlan } from './cli/slices.mjs'
 import { commandCheckSpec, commandSign } from './cli/spec.mjs'
 import { hookGate } from './cli/stop-hook.mjs'
+import { commandTitle } from './cli/title.mjs'
+import { hookTitle } from './cli/title-hook.mjs'
 import { commandFreezeTests, commandReopenTests, commandSetTdd, commandTestsChanged } from './cli/tdd.mjs'
 import { commandBypass, hookGuard } from './cli/write-guard.mjs'
 
@@ -42,8 +46,10 @@ export const commands = {
   conventions: commandConventions,
   'check-commits': commandCheckCommits,
   status: commandStatus,
+  title: commandTitle,
   autopilot: commandAutopilot,
   use: commandUse,
+  move: commandMove,
   branches: commandBranches,
   list: commandList,
   overview: commandOverview,
@@ -77,7 +83,9 @@ export const commands = {
   'agent-settings': commandAgentSettings,
   'hook-guard': hookGuard,
   'hook-gate': hookGate,
+  'hook-checks': hookChecks,
   'hook-session-start': hookSessionStart,
+  'hook-title': hookTitle,
 }
 
 export function main(argumentList) {

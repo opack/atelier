@@ -2,6 +2,7 @@ import assert from 'node:assert/strict'
 import { describe, it } from 'node:test'
 import { nextReviewIds } from '../lib/review-points.mjs'
 import { git, commit, makeRepository, completeBodies, writeWorkItem, atelierOk, reviewTextOf } from './helpers.mjs'
+import { assertLine, atelierRun, commitFiles, makeSlicedRepository } from './helpers.mjs'
 
 describe('numbering the review points', () => {
   const noFiles = { reviewText: null, spec: null, decisions: null }
@@ -103,5 +104,68 @@ describe('numbering the review points', () => {
     const { next } = JSON.parse(atelierOk(directory, 'review-ids', '--json'))
     assert.equal(next.AB, 2)
     assert.equal(next.AD, 4)
+  })
+})
+
+describe('atelier review-ids --after: identifiers given but not written yet', () => {
+  const allSeries = ['RB', 'RD', 'SB', 'SD', 'OB', 'OD', 'AB', 'AD']
+
+  // FEAT-20 with RB3 and RD1 in review.md, SD2 and OB1 in decisions.md.
+  function numberedRepository() {
+    const directory = makeSlicedRepository({ header: { slice: '2' } })
+    commitFiles(directory, {
+      'docs/work-items/FEAT-20-x/review.md': reviewTextOf([{ title: 'Revue 1 : tranche 1 : 2026-12-09', blocking: [['RB3. Trois', '`a.mjs`', 'corrigé (abc1234)']], discuss: [['RD1. Un', '`b.mjs`', 'écarté : doublon']] }]),
+      'docs/work-items/FEAT-20-x/decisions.md': '# Décisions\n\n- SD2 retenu, OB1 corrigé.\n',
+    }, 'docs(work-items): [FEAT-20] review')
+    return directory
+  }
+
+  it('chaque série suit le plus grand numéro, écrit ou transmis ; une série non transmise garde le sien [TEC-101 AC-4]', () => {
+    const directory = numberedRepository()
+    const written = { RB: 4, RD: 2, SB: 1, SD: 3, OB: 2, OD: 1, AB: 1, AD: 1 }
+    const cases = [
+      ['RB5,RD2', { RB: 6, RD: 3 }],
+      ['RB2', {}],
+      ['RB9,RB10,RB5', { RB: 11 }],
+      [allSeries.map((prefix, index) => `${prefix}${index + 11}`).join(','), Object.fromEntries(allSeries.map((prefix, index) => [prefix, index + 12]))],
+    ]
+    for (const [after, changed] of cases) {
+      const { next } = JSON.parse(atelierOk(directory, 'review-ids', '--after', after, '--json'))
+      assert.deepEqual(next, { ...written, ...changed }, after)
+    }
+    const { next } = JSON.parse(atelierOk(directory, 'review-ids', '--json', '--after', 'RB5'))
+    assert.equal(next.RB, 6, '--json avant --after')
+  })
+
+  it('la sortie texte donne les mêmes numéros que --json [TEC-101 AC-4]', () => {
+    const text = atelierOk(numberedRepository(), 'review-ids', '--after', 'RB5,RD2')
+    assertLine(text, [/\bRB6\b/, /\bRD3\b/, /\bSD3\b/, /\bAD1\b/])
+  })
+
+  it('--after sans valeur, élément qui n’est pas un identifiant, argument inconnu, en trop ou répété : refusé en code 1, nommé, sans aucun numéro [TEC-101 AC-5]', () => {
+    const directory = numberedRepository()
+    const cases = [
+      [['--after'], /--after/],
+      [['--after', '--json'], /--after/],
+      [['--after', 'RB5,XX3', '--json'], /XX3/],
+      [['--after', 'RB', '--json'], /\bRB\b/],
+      [['--after', '5', '--json'], /(?<![\w-])5(?!\w)/],
+      [['--after', 'rb5', '--json'], /rb5/],
+      [['--after', 'RB5x', '--json'], /RB5x/],
+      [['--after', 'RB5,,RD2', '--json'], /RB5,,RD2|vide/i],
+      [['--after=RB5', '--json'], /--after=RB5/],
+      [['--afer', 'RB5', '--json'], /--afer/],
+      [['--after', 'RB5,', 'RD2', '--json'], /RB5,|RD2|vide/i],
+      [['--after', 'RB5', 'RD2'], /RD2/],
+      [['--after', 'RB5', '--after', 'RD2', '--json'], /--after/],
+      [['--json', '--json'], /--json/],
+    ]
+    for (const [options, named] of cases) {
+      const label = options.join(' ')
+      const { status, stdout, stderr } = atelierRun(directory, 'review-ids', ...options)
+      assert.equal(status, 1, `${label}\n${stdout}${stderr}`)
+      assert.match(stderr, named, label)
+      assert.equal(stdout, '', label)
+    }
   })
 })

@@ -244,12 +244,15 @@ function registerPaths(atelierRoot, paths) {
   }
 }
 
+// decisions.md of a work item that has none yet, from the template.
+export function decisionsLogText(id, title) {
+  return renderDecisionsLog(readFileSync(join(pluginRoot, 'templates', FIXED_NAMES.decisions), 'utf8'), { id, title: title ?? '' })
+}
+
 // Appends the trace entry to decisions.md of the work item (created from the template when missing).
 function writeTrace(atelierRoot, workItem, trace, codeRoot) {
   const path = join(workItem.directory, FIXED_NAMES.decisions)
-  const current = existsSync(path)
-    ? readFileSync(path, 'utf8')
-    : renderDecisionsLog(readFileSync(join(pluginRoot, 'templates', FIXED_NAMES.decisions), 'utf8'), { id: workItem.id, title: workItem.spec.data?.title ?? '' })
+  const current = existsSync(path) ? readFileSync(path, 'utf8') : decisionsLogText(workItem.id, workItem.spec.data?.title)
   writeFileSync(path, appendAdrTrace(current, { ...trace, userName: gitUserName(codeRoot) }))
   return toProjectRelativePath(atelierRoot, path)
 }

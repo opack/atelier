@@ -235,6 +235,16 @@ export function lotCiting(table, id) {
   return null
 }
 
+// The order of the first lot citing `id` in the plan text of an EPIC, as written in the plan, or ''
+// when there is none (no table, unreadable table, `id` not cited). Identifiers are compared as a whole.
+export function lotOrderOf(planText, id) {
+  const table = readLotsTable(planText)
+  if (table.kind !== 'ok') {
+    return ''
+  }
+  return lotCiting(table, id)?.order ?? ''
+}
+
 // The lot of the table at `order` (as written in the plan): { order, text, identifiers } or null.
 export function lotAt(table, order) {
   const row = table.rows.find((candidate) => candidate.cells[table.columns.order]?.text === order)

@@ -235,12 +235,15 @@ export function supersededAdrText(text, replacingNumber) {
   return lines.join('\n')
 }
 
+// decisions.md text followed by `entry`, one blank line between them, one final newline.
+export function appendEntry(text, entry) {
+  return `${text.replace(/\s+$/, '')}\n\n${entry.replace(/\n*$/, '')}\n`
+}
+
 // decisions.md with the trace entry of an acceptance (`accepted`) or of a rejection.
 export function appendAdrTrace(decisionsText, { accepted, number, date, userName }) {
   const verb = accepted ? ADR_TERMS.trace.accepted : ADR_TERMS.trace.rejected
-  const entry = `## ${date} : ${ADR_TERMS.term} ${number} ${verb} ${userName}\n`
-  const base = decisionsText.replace(/\s+$/, '')
-  return `${base}\n\n${entry}`
+  return appendEntry(decisionsText, `## ${date} : ${ADR_TERMS.term} ${number} ${verb} ${userName}`)
 }
 
 // decisions.md of a work item that has none yet, from the template.

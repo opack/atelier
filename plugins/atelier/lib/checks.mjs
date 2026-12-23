@@ -23,6 +23,81 @@ export function withGreen(state, tree, level = 'full') {
   return level === 'full' ? { ...state, lastGreen: tree, lastAnyGreen: tree } : { ...state, lastAnyGreen: tree }
 }
 
+// ---------- Command run by the agent ----------
+
+// The keys Claude Code gives to the response of a Bash command that ended with success in the foreground.
+// An allow list, as they are not documented: any other key (background task, interpreted exit code,
+// new signal) means "not known", since a false green would last until the closing.
+const FINISHED_RESPONSE_KEYS = new Set([
+  'stdout', 'stderr', 'interrupted', 'isImage', 'noOutputExpected',
+  'persistedOutputPath', 'persistedOutputSize', 'stdoutHoldsOutputEnd',
+])
+
+// The parameters of the Bash tool that leave the run where and as the hook reads it. An allow list too:
+// `_host` runs the command on another machine, whose success says nothing about the local tree.
+const KNOWN_INPUT_KEYS = new Set([
+  'command', 'description', 'timeout', 'run_in_background', 'dangerouslyDisableSandbox',
+])
+
+const isPlainObject = (value) => typeof value === 'object' && value !== null && !Array.isArray(value)
+
+// The command of a `PostToolUse` input when it says that a Bash command ran in the foreground and ended
+// with success, exactly as it was run; otherwise null.
+export function finishedCommandOf(input) {
+  if (!isPlainObject(input) || input.tool_name !== 'Bash') return null
+  const { tool_input: toolInput, tool_response: response } = input
+  if (!isPlainObject(toolInput) || typeof toolInput.command !== 'string') return null
+  if (!Object.keys(toolInput).every((key) => KNOWN_INPUT_KEYS.has(key))) return null
+  if (toolInput.run_in_background !== undefined && toolInput.run_in_background !== false) return null
+  if (!isPlainObject(response) || response.interrupted !== false) return null
+  if (typeof response.stdout !== 'string' || typeof response.stderr !== 'string') return null
+  if (!Object.keys(response).every((key) => FINISHED_RESPONSE_KEYS.has(key))) return null
+  return toolInput.command
+}
+
+// Whether `command` is strictly the full command of a configured check.
+export function isCheckCommand(config, command) {
+  return config.checks.some((check) => check.command === command)
+}
+
+// ---------- Partial greens ----------
+
+// The `partialGreen` key of the gate state: the full commands that succeeded on one state of the code,
+// while some check is still missing for a full green. Commands rather than check names, since the command
+// of a check may change without the state of the code changing.
+const isPartialGreen = (value) => isPlainObject(value)
+  && Object.keys(value).length === 2
+  && typeof value.tree === 'string'
+  && Array.isArray(value.commands)
+  && value.commands.every((command) => typeof command === 'string')
+
+// The gate state taken from the parsed content of `gate.json` (`undefined` when it could not be read or
+// parsed), and the message to show when something in it is faulty and ignored (null otherwise). Strict
+// reading: nothing is drawn from an unexpected shape.
+export function readableGateState(content) {
+  if (!isPlainObject(content)) {
+    return { state: {}, problem: 'atelier : .atelier/gate.json est illisible, son contenu est ignoré.' }
+  }
+  const { partialGreen, ...others } = content
+  if (partialGreen === undefined || isPartialGreen(partialGreen)) {
+    return { state: content, problem: null }
+  }
+  return { state: others, problem: 'atelier : la clé « partialGreen » de .atelier/gate.json a une forme inattendue, elle est ignorée.' }
+}
+
+// The gate state once `command` succeeded on `tree`: fully green when every configured command has now
+// succeeded on it (the partial greens are then dropped), otherwise the command joins the partial greens of
+// this tree. Those of another tree are replaced. `state` comes from readableGateState.
+export function withPassedCommand(state, tree, config, command) {
+  const { partialGreen, ...others } = state
+  const passed = new Set(partialGreen?.tree === tree ? partialGreen.commands : [])
+  passed.add(command)
+  if (config.checks.every((check) => passed.has(check.command))) {
+    return withGreen(others, tree, 'full')
+  }
+  return { ...others, partialGreen: { tree, commands: [...passed] } }
+}
+
 // ---------- Reduced commands ----------
 
 // The reduced command of a check: a non-empty text (trimmed), otherwise null (full command used).
