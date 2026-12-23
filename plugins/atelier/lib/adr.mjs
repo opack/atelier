@@ -9,9 +9,10 @@ const ADR_FILE_NAME = /^\d{4}-[a-z0-9]+(-[a-z0-9]+)*\.md$/
 const SLUG = /^[a-z0-9]+(-[a-z0-9]+)*$/
 const HEADER_LINE = /^# (\d{4})\. (.+?)\s*$/
 
-// Recipe for creating an ADR (FIX-118), given by every message that advises `atelier adr new`: the
-// command alone would number the ADR from a stale tree. One line, no full stop.
-export const ADR_CREATION_RECIPE = `recette de /atelier:plan §5 étape 4 : récupérer le remote, atelier ${FIXED_NAMES.adr} new <slug> <titre>, le commiter seul par atelier commit-docs <ID> 'propose ${VOCABULARY.adr.term} NNNN' <chemin>, puis le pousser pour réserver son numéro`
+// Recipe for creating an ADR (FIX-118, ADR 0055), given by every message that advises `atelier adr
+// new`: the command reserves the number itself, nothing has to be committed or pushed for that. One
+// line, no full stop.
+export const ADR_CREATION_RECIPE = `recette de /atelier:plan §5 étape 4 : atelier ${FIXED_NAMES.adr} new <slug> <titre>, qui réserve son numéro au registre, sans commit ni push de l'${VOCABULARY.adr.term} vide`
 
 export function isAdrFileName(name) {
   return ADR_FILE_NAME.test(name)

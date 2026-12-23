@@ -2,7 +2,8 @@
 // Pure functions: no access to the disk, git or the environment.
 
 import { adrCloseProblems } from './adr.mjs'
-import { matchesAny, nonCodePaths, specStatus, FIXED_NAMES } from './common.mjs'
+import { matchesAny, specStatus, FIXED_NAMES } from './common.mjs'
+import { nonCodePaths } from './common-code-paths.mjs'
 import { workItemBase, hasIntegrationBranch, integrationDeliveries } from './integration.mjs'
 import { parseRelations, relationCloseProblems } from './relations.mjs'
 import { parseReviewPoints, reviewPointProblems } from './review-points.mjs'

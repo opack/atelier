@@ -18,7 +18,7 @@ La commande confie la conception au sous-agent `planner` (lecture seule ; modèl
 - **les preuves ponctuelles** éventuelles ([voir plus bas](#preuves-ponctuelles)) ;
 - **les risques** et les zones critiques à relire ligne à ligne ;
 - **ce qui manque dans la spec**, si la conception révèle un trou (on l’amende plutôt que de le combler en silence) ;
-- **les décisions candidates à un ADR** : un choix de la conception qui s’imposera aux chantiers suivants. Sur accord de l’utilisateur, `/atelier:plan` récupère d’abord le remote, crée l’ADR proposé (`atelier adr new <slug> '<titre>'`), le commite et le pousse seul dès sa création pour réserver le numéro, et ajoute la ligne `- Portée : projet, ADR NNNN` à l’entrée de `decisions.md`. L’utilisateur l’accepte ensuite avec `/atelier:adr`, avant la clôture (voir [Les ADR](../projet/pret-pour-ia#les-adr)).
+- **les décisions candidates à un ADR** : un choix de la conception qui s’imposera aux chantiers suivants. Sur accord de l’utilisateur, `/atelier:plan` crée l’ADR proposé (`atelier adr new <slug> '<titre>'`, qui réserve son numéro) et ajoute la ligne `- Portée : projet, ADR NNNN` à l’entrée de `decisions.md`. L’utilisateur l’accepte ensuite avec `/atelier:adr`, avant la clôture (voir [Les ADR](../projet/pret-pour-ia#les-adr)).
 
 ## Mettre la proposition à l’épreuve
 
