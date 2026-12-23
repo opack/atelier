@@ -3,7 +3,7 @@ id: FEAT-132
 type: FEAT
 title: Supervision par tranche
 status: draft
-tdd:                 # yes | no : décision humaine, obligatoire avant signature
+tdd: yes
 supervision: full    # full | light | minimal : vide = défaut du projet (full), fixé à la signature
 branch: claude/stoic-wright-sk6pph
 created_at: 2026-12-23
@@ -31,7 +31,7 @@ Questions si manquant : qu'est-ce qui est hors périmètre ? Quelle est la plus 
 
 **Déclaration.** Dans `plan.md`, chaque tranche peut porter un segment facultatif « Supervision : full », « Supervision : light » ou « Supervision : minimal », à côté de « TDD : oui|non ». Sans lui, la tranche suit le niveau du chantier. `/atelier:plan` ne propose un niveau que pour les tranches où il doit différer, avec sa raison.
 
-**Portée.** Le niveau effectif de la tranche règle tout ce qui se décide pendant elle : écriture et relecture des tests, implémentation, revue de la tranche. Le plan, la revue du chantier et la clôture suivent toujours le niveau du chantier. Un chantier à tranche unique n'a que le niveau du chantier : sa revue unique est aussi celle du chantier.
+**Portée.** Le niveau effectif de la tranche règle tout ce qui se décide pendant elle : écriture et relecture des tests, implémentation, revue de la tranche. Le plan, la revue du chantier et la clôture suivent toujours le niveau du chantier. Tout niveau est permis dans tout chantier, y compris une tranche `minimal` dans un chantier `full` ou `light` : les décisions que l'IA y prend seule sont alors présentées à l'utilisateur à la revue du chantier (dossier de décisions de FEAT-82). Un chantier à tranche unique n'a que le niveau du chantier : sa revue unique est aussi celle du chantier.
 
 **Changement en cours de route.** Pour la tranche en cours, une commande `atelier set-supervision <niveau> [raison]`, sur le modèle de `set-tdd`, trace le changement dans les amendements. Pour une tranche à venir, on modifie sa ligne dans `plan.md`. Une tranche déjà validée ne change plus.
 
@@ -56,7 +56,7 @@ Questions si manquant : qu'est-ce qui est hors périmètre ? Quelle est la plus 
 ## 4. Questions ouvertes
 <!-- Questions à trancher avant ou pendant la conception. Les réponses vont dans decisions.md. Optionnel. -->
 
-- Une tranche `minimal` est-elle permise dans un chantier `full` ou `light` ? Rédigé pour l'instant : oui, avec le dossier de décisions présenté à la revue du chantier (AC-10).
+Aucune.
 
 ## 5. Critères d'acceptation
 <!-- Format : - [ ] AC-1 : Étant donné …, quand …, alors …
