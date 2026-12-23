@@ -11,6 +11,7 @@ signed_by: Opack
 signed_at: 2026-12-23
 rel_parent: EPIC-55
 spec_reviewed_at: 2026-12-23
+slice_tdd: no
 ---
 
 # TEC-139 Retirer les tests de chantier ajoutés après TEC-80
