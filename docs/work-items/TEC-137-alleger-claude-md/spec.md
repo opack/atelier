@@ -38,17 +38,18 @@ Deux étapes sont déjà faites, à sa demande, avant l'ouverture du chantier :
 - *Source vérifiée* : rien n'est retiré sans une source nommée, dans le dépôt, qui porte la même information. Sans source, la puce reste.
 - Aucune règle n'est ajoutée ni modifiée sur le fond.
 
-**Retraits proposés**
+**Retraits**
 
-| Élément | Devient | Où l'information reste |
+Le tableau est la liste complète des retraits : tout autre retrait passe par un amendement (SD5). La colonne « Reste dans `CLAUDE.md` » donne la teneur à garder, renvois compris ; la mise en puces est libre.
+
+| Élément | Reste dans `CLAUDE.md` | Retiré, et où l'information reste |
 |---|---|---|
-| Mod du bandeau (JavaScript pur, sans import ni logique d'état, `status --band`, pied) | une ligne avec le renvoi à l'ADR 0026 | ADR 0026 ; en-tête de `hooks/band.mjs` |
-| Contrat d'état `types/index.d.ts` | retiré | `.claude-plugin/plugin.json` (`types`) ; `test/band-mod.test.mjs` |
-| CI des tests : versions de Node, systèmes, répartition en quatre jobs | « `npm test` à chaque PR vers `main` ou `epic/**` et à chaque push sur `main` » et le job `tests` obligatoire | `.github/workflows/tests.yml` et ses commentaires |
-| CI du site : contrôle du site construit, workflow « Site » | `npm run build` dans `site/` contrôle le site construit | `.github/workflows/site.yml` ; `site/package.json` (`postbuild`) ; en-tête de `scripts/check-site.mjs` |
-| Mesure : contenu des sorties, usage par EPIC-55 | la commande et son objet, en une ligne | en-tête de `scripts/measure-tests.mjs` |
-| Ruptures de format : définition d'un format, changement de sens, réexamen | la règle (ni repli, ni migration, ni double lecture ; lecture stricte, annonce, version mineure) | ADR 0037 |
-| Appel de la CLI dans les tests : liste des cas de bout en bout | la règle et « sauf test de bout en bout » | ADR 0033 (cas) ; `stdinCommands` dans `test/helpers-cli.mjs` (commandes nommées) |
+| Mod du bandeau (SB1, SD4) | « `hooks/hooks.json` (hooks, et sous `modules` le mod `hooks/band.mjs` du bandeau d'état) : ni import, ni logique d'état, ni texte affiché hors le séparateur des segments (ADR 0026) ; contrat d'état : `types/index.d.ts` » | JavaScript pur, affichage de `atelier status --band`, pied de l'option `status_footer` : ADR 0026 et en-tête de `hooks/band.mjs` |
+| CI des tests (SD2) | « `npm test` sous Linux et Windows, à chaque PR vers `main` ou `epic/**` et à chaque push sur `main` ; le job `tests` est obligatoire pour fusionner sur `main` (pas sur `epic/**`) », avec le nom du workflow | versions de Node, répartition en quatre jobs par `--test-shard` et `NODE_OPTIONS` : `.github/workflows/tests.yml` et ses commentaires |
+| CI du site | « `npm run build` dans `site/` contrôle le site construit » | script de contrôle, workflow « Site » à chaque PR, sans déploiement : `site/package.json` (`postbuild`), en-tête de `scripts/check-site.mjs`, `.github/workflows/site.yml` |
+| Mesure (SD3) | « `npm run measure:tests` mesure la suite (durée, processus lancés) par fichier, ou en entier avec `-- --suite` » | détail des sorties, médiane de 3, usage par EPIC-55 : en-tête et code de `scripts/measure-tests.mjs` |
+| Ruptures de format (SB1, SD1) | « Ni repli pour une ancienne version d'un outil (documenter la version requise), ni compatibilité pour un usage sans cas réel, tant qu'atelier ne sert que son auteur. Un changement de format lu par atelier (nom et emplacement du fichier compris) est une rupture : ni migration ni double lecture, mais une lecture stricte qui signale l'ancien format, une annonce au bilan et sur le site, et une version mineure au moins. Un élément qui change de sens change aussi de forme (ADR 0037) » | ce que nomme le signalement (fichier, élément), exemples de formes : ADR 0037 |
+| Appel de la CLI dans les tests (SD3) | « Les tests appellent la CLI dans leur propre processus, par `runCli` (`test/helpers.mjs`) ou les utilitaires bâtis dessus ; ils ne lancent `bin/atelier` que pour un test de bout en bout (cas : ADR 0033) » | cas de bout en bout : ADR 0033 ; commandes concernées : `refusedCommands` dans `test/helpers-cli.mjs` |
 
 **Hors périmètre** : la section « Process (atelier) », issue du template et contrôlée par `atelier check-process` ; `README.md` ; les ADR ; les tests ; le code du plugin.
 
