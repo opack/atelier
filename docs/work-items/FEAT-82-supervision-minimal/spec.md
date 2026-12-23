@@ -15,7 +15,7 @@ rel_origin: FEAT-79/F2, FEAT-79/F4, FEAT-77/F4
 spec_reviewed_at: 2026-12-23
 slice_tdd: yes
 tests_reviewed_at: 2026-12-23
-tests_commit: 
+tests_commit: 6b8e2a3
 slice: 4
 overfit_checked_at: 
 slice_base: 7e7a04cef49bec689d4d31059efdf4d203617c9b
@@ -146,3 +146,4 @@ Dépôts git de fixture : chantier à plusieurs tranches avec réouverture par l
 - 2026-12-23 : tests rouverts (gel quitté : 83e0462) : RB1 : retirer du test des formes proches le cas « OB8 et OB9 », décidé par l’utilisateur
 - 2026-12-23 : tests regelés : 62a4967
 - 2026-12-23 : tests rouverts (gel quitté : e64ce87) (Claude) : OD7, OD8 et OD9 : ajouter trois cas (tranche 1 et fusion ultérieure de la branche par défaut, réouverture ancienne et revue du chantier, marqueur cité dans la raison ; AC-6), sans modifier d’assertion
+- 2026-12-23 : tests regelés : 6b8e2a3
