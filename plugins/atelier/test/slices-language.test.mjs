@@ -104,6 +104,24 @@ describe('check-plan in the language of the work item', () => {
     ])
   })
 
+  it('un critère couvert par aucune tranche cite le segment de couverture à écrire, dans la langue de la spec [FEAT-62 AC-5]', () => {
+    // The first slice carries the coverage label of the other language: its criteria are read as uncovered.
+    const englishPlan = ENGLISH_PLAN.replace('1. Reading — ACs covered', '1. Reading — AC couverts')
+    const frenchPlan = FRENCH_PLAN.replace('1. Lecture — AC couverts', '1. Lecture — ACs covered')
+    const cases = [
+      [englishWorkItem({}, { plan: englishPlan }), 'ACs covered'],
+      [workItemWithCriteria({}, { plan: frenchPlan, title: "Critères d'acceptation" }), 'AC couverts'],
+    ]
+    for (const [workItem, label] of cases) {
+      const problems = planProblems(workItem)
+      for (const id of ['AC-1', 'AC-2']) {
+        const problem = problems.find((text) => text.startsWith(`${id} : `))
+        assert.ok(problem, `${id} non couvert, attendu dans :\n${problems.join('\n')}`)
+        assert.deepEqual(quotedIn(problem), [`${label} : ${id}`], problem)
+      }
+    }
+  })
+
   it('check-plan écrit le TDD de la tranche 1 d’un plan anglais et l’affiche en français, et refuse un plan au titre français en citant le titre anglais attendu [FEAT-62 AC-5, AC-6]', () => {
     const directory = makeSlicedRepository({ plan: ENGLISH_PLAN, header: { language: 'en' } })
     const folder = 'docs/work-items/FEAT-20-x'
