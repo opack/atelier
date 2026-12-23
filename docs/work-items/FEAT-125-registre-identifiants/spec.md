@@ -13,8 +13,8 @@ rel_replaces: FEAT-124
 spec_reviewed_at: 2026-12-22
 adrs_reviewed: 0055
 slice_tdd: yes
-tests_reviewed_at: 2026-12-23
-tests_commit: b1d1de3
+tests_reviewed_at: 
+tests_commit: 
 slice: 5
 overfit_checked_at: 
 slice_base: 7e03235adb5639f876a8d3a0e8464942bdf5b6b0
@@ -256,3 +256,4 @@ Deux clones d'un même dépôt nu, comme dans les tests de FIX-113, et un compag
 - 2026-12-23 : tests rouverts (gel quitté : 7e03235adb5639f876a8d3a0e8464942bdf5b6b0) : U10 (décision d’Opack) : retrait des tests de reserves-id (conventions, conventions-companion) et réduction du test de companion-roots à sa moitié next-id, AC-11 retirant la commande
 - 2026-12-23 : tests regelés : b1d1de3
 - 2026-12-23 : rattrapage : un numéro en attente n'est rattrapé que s'il est réservé au registre pour le même identifiant et le même titre ; même identifiant sous un autre titre, chantier ou ADR : collision signalée (code 5) ; limite : un `--check` hors ligne sous un titre modifié depuis la réservation donne une collision, à retirer par `--drop`. Pourquoi : comparé au seul identifiant, deux clones qui prennent le même FEAT-131 (l'un hors ligne, l'autre en ligne) ne voyaient aucune collision, et l'AC-25 (collision d'ADR) était impossible ; constat à l'implémentation de la tranche 5, choix d'Opack (decisions.md) ; AC-20 précisé (même titre), AC-27 ajouté
+- 2026-12-23 : tests rouverts (gel quitté : b1d1de3) : Amendement du rattrapage (choix d’Opack) : les deux tests AC-20 « sous un autre titre : rattrapé » (registry-catch-up-plan.test.mjs:71, registry-catch-up.test.mjs:234) deviennent des collisions ; tests de l’AC-27 (même identifiant sous un autre titre : collision, chantier et ADR)
