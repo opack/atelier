@@ -12,13 +12,14 @@ signed_at: 2026-12-23
 rel_parent: EPIC-73
 rel_depends_on: FEAT-87, FEAT-100
 spec_reviewed_at: 2026-12-23
-slice_tdd: no
+slice_tdd: 
 adrs_reviewed: 0060
 tests_reviewed_at: 
 tests_commit: 
-slice: 7
+slice: chantier
 overfit_checked_at: 
-slice_base: 5463eb9893a5a6e8fb0ef292059b554eb63e7c15
+slice_base: 37287e3f7d6103e49146c750d4ec266863684392
+last_slice: 7
 ---
 
 # FEAT-90 Historique des chantiers sur 30 jours
