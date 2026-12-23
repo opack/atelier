@@ -29,14 +29,14 @@ Sans ce lot, chaque chantier continue d'ajouter du code que l'utilisateur doit r
 <!-- Comportement attendu, du point de vue de l'utilisateur. Hors périmètre explicite.
 Questions si manquant : qu'est-ce qui est hors périmètre ? Quelle est la plus petite version utile ? -->
 
-**Principe.** C'est l'ajout de code qui se justifie, jamais l'intérêt d'une suppression. Un ajout se justifie par une exigence (spec, critère, sécurité, accessibilité, erreur à traiter) ; sans elle, il ne s'écrit pas ou s'enlève. Une suppression prouve seulement qu'elle ne casse rien, par l'une de ces deux preuves, que l'agent nomme :
+**Principe.** C'est l'ajout de code qui se justifie, jamais l'intérêt d'une suppression. Un ajout se justifie par une exigence (spec, critère, sécurité, accessibilité, erreur à traiter) ; sans elle, il ne s'écrit pas. Une suppression prouve seulement qu'elle ne casse rien, par l'une de ces deux preuves, que l'agent nomme :
 
 - le code est inatteignable (aucun appelant, usages dynamiques et externes compris) ;
 - un test exerce le comportement que le code porte, et reste vert après la suppression.
 
 Des contrôles verts ne suffisent pas. Sans preuve, le code reste et l'agent le signale. La règle vaut avec ou sans TDD, pour `implementer` comme pour les relecteurs.
 
- L'ordre de préférence et la limite sont ceux du cadre d'EPIC-131 (§4) ; un ADR proposé par ce chantier les rend durables.
+L'ordre de préférence et la limite sont ceux du cadre d'EPIC-131 (§4) ; un ADR proposé par ce chantier les rend durables.
 
 **Consigne dans les huit sous-agents**, en quelques lignes propres à chaque rôle, sans bloc recopié :
 
