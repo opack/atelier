@@ -2,7 +2,7 @@
 id: REF-120
 type: REF
 title: Moins de git par commande de la CLI
-status: draft
+status: abandoned
 tdd: yes
 supervision: full
 branch: ref/REF-120-cache-git-par-commande
