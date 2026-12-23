@@ -108,3 +108,8 @@ Une entrée écrite par l'IA sans accord de l'utilisateur, à tout niveau de sup
 - Contexte : choix d'`implementer`, relus avant commit.
 - Écarté : modifier les cellules de la table de supervision, qui deviendraient illisibles (l'exception est écrite dessous) ; n'aligner que les passages sur l'assertion figée, alors qu'un `RB` « preuve encore présente » se retire aussi sans question en `light` ; répéter l'exception du relecteur de tests dans `fondations/supervision.md`.
 - Conséquence : la ligne « Point bloquant » de la table a la même exception ; la validation de la revue reste à l'utilisateur. Le site ne dit rien du dossier de décisions de `minimal` pour ces preuves (RD13, RD15) : c'est à FEAT-82.
+
+## 2026-12-23 : un test de chantier découvert après coup ne devient pas une preuve (RB1)
+- Contexte : `build` et `review` laissaient nommer preuve un test déjà écrit, avec l'accord de l'utilisateur ; l'ADR 0058 veut la preuve nommée avant d'être écrite.
+- Écarté : supprimer la phrase sans rien dire du cas ; garder la pratique par un nouvel ADR, disproportionné.
+- Conséquence : ce test se réécrit en invariant positif durable, ou l'utilisateur décide de son retrait, noté ici ; un `AC` que lui seul couvrait est à couvrir de nouveau.

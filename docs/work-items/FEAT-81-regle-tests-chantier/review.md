@@ -208,3 +208,27 @@ Informations : remarques du relecteur sans rien à trancher, sans identifiant ; 
 - Informations :
   - `site/reference/commandes.md:102` : énumération sans articles homogènes, cosmétique.
 - Bilan de la revue : RD27 à RD35 réglés, aucune régression.
+
+## Revue 1 : chantier : 2026-12-23
+- Commit revu : a5e45c55aac000020c85fbe145d9db50622c82e4
+- Base : 0027f5a3173956687203877df95862ce42c24ca8 (base de fusion avec `origin/main`, fusionnée dans la branche avant cette revue)
+
+### Bloquant
+| Point | Fichier | Traitement |
+|---|---|---|
+| RB1. Nommer une preuve après coup contredit l'ADR 0058 | `plugins/atelier/skills/build/SKILL.md:125`, `plugins/atelier/skills/review/SKILL.md:86` | corrigé (a136126) : réécrire en invariant ou retirer sur décision de l'utilisateur, à son choix |
+
+### À discuter
+| Point | Fichier | Traitement |
+|---|---|---|
+| RD36. L'écriture de la preuve manque dans les deux skills qui font écrire les tests | `plugins/atelier/skills/write-tests/SKILL.md:42`, `:72`, `plugins/atelier/skills/build/SKILL.md:135` | corrigé (a136126) |
+
+- Informations :
+  - RD14 à RD16, corrigés en tranche 2 sans relecture : relus ici, réglés.
+  - Fusion de `main` (EPIC-131, FIX-130) : rien de perdu ni de contredit.
+  - AC : 8 tenus à cette revue ; AC-1 et AC-3 attendaient RB1 et RD36 ; AC-11 est tenu en local, la CI reste à constater sur la PR.
+  - Joué dans un dépôt jetable avec la CLI fusionnée : le parcours en TDD et en `light`, jusqu'à la clôture. `full`, sans TDD, compagnon et `RB` tardif : lus, joués côté CLI aux revues de la tranche 3 seulement.
+  - Pour le bilan, suites : FEAT-82 (lire la section du plan, phrase de l'ADR 0058 sur `minimal`, choix `(Claude)`) ; EPIC-131 lot 1 (la refactorisation précède le dernier lancement de la preuve) ; EPIC-131 lot 3 (3 795 mots ajoutés ici, soit 8 %, à décompter ; le test d'un plafond de mots face à la règle des tests sur un texte) ; premier chantier réel avec une preuve.
+  - Pour le bilan, limites : étape affichée après un regel tardif (FIX-58) ; preuve non rejouable si son utilitaire hors tests naît dans la même tranche ; résultat périmé sans rejeu ; annotation du compagnon perdue si la session s'interrompt.
+  - Pour le bilan : l'entrée du journal sur la preuve sans trace est dépassée par RD8 et RD16 ; l'ADR 0058 a été accepté par l'utilisateur, le journal porte « Claude » (défaut connu, FEAT-79/F3).
+- Bilan de la revue : un bloquant tranché par l'utilisateur, une correction directe.
