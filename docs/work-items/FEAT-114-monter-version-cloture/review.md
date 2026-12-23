@@ -209,8 +209,8 @@ Informations : remarques du relecteur sans rien à trancher, sans identifiant ; 
 ### À discuter
 | Point | Fichier | Traitement |
 |---|---|---|
-| RD11. La fusion a perdu la mention de la montée de version dans la garantie de clôture | `site/reference/limites.md:9` | |
-| RD12. Dans un clone neuf, la remontée après `done` est impossible : aucun chantier actif, et `use` refuse un chantier clos | `plugins/atelier/skills/close/SKILL.md:76`, `site/reference/limites.md:69` | |
+| RD11. La fusion a perdu la mention de la montée de version dans la garantie de clôture | `site/reference/limites.md:9` | corrigé (4b92922) |
+| RD12. Dans un clone neuf, la remontée après `done` est impossible : aucun chantier actif, et `use` refuse un chantier clos | `plugins/atelier/skills/close/SKILL.md:76`, `site/reference/limites.md:69` | corrigé (4b92922) |
 
 - Informations :
   - `site/cycle/cloture.md` résume la remontée sans `-X theirs`.

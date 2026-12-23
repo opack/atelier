@@ -170,3 +170,7 @@ Une entrée écrite par l'IA sans accord de l'utilisateur, à tout niveau de sup
 ## 2026-12-23 (Claude) : un seul lecteur du log par commit
 - FEAT-114 lisait le hash et les parents de chaque commit, `main` (FIX-130) son sujet. La fusion garde une seule fonction, `codeCommitsWithFilesSince`, qui rend `{ hash, parents, subject, files }`.
 - Écarté : garder les deux fonctions, parce qu'elles lisent le même log avec le même analyseur.
+
+## 2026-12-23 : remontée depuis un clone neuf documentée, sans code (RD12)
+- Dans un clone neuf, un chantier `done` n'est pas actif et `/atelier:use` le refuse : `bump-version` ne peut pas remonter la version. L'utilisateur choisit de documenter la sortie dans la skill `close` et sur le site : lancer `version.command`, puis commiter les seuls `version.files`.
+- Écarté : faire retrouver le chantier clos par `bump-version`, trop lourd (code, tests rouverts, amendement) pour un échec visible et contournable.
