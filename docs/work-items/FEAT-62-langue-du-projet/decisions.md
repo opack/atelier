@@ -300,3 +300,8 @@ Une entrée écrite par l'IA sans accord de l'utilisateur, à tout niveau de sup
 - Décision : oui. La garde lit les amendements dans la langue du fichier sur le disque, y compris ceux de la version commitée. Pas de test, le cas est rare.
 - Options écartées : le même comportement avec un test ; lire la langue de la version commitée, ce qui bloquerait jusqu'au commit en demandant une correction déjà faite.
 - Conséquence : l'agent peut amender dès que l'utilisateur a corrigé la valeur.
+
+## 2026-12-23 (Claude) : tranche 8, choix d'implémentation
+- `language` rejoint les champs figés après la signature, avec son propre message. Elle sort donc de la comparaison d'en-tête avec la version commitée : une correction manuelle non commitée de la seule langue n'exige pas d'amendement. Écarté : une comparaison à part.
+- Pour le code, la langue du chantier n'est contrôlée que si la phase TDD en dépend (plan à lire, réouverture). Un chantier signé de langue inconnue, sans plan, suit les règles ordinaires, comme avant : rien de plus ne passe (AC-18). Écarté : refuser tout code dès que la langue est inconnue.
+- Le refus d'un ADR figé cite le champ dans la langue du chantier actif, en français sans chantier actif ou si sa langue est inconnue.
