@@ -23,7 +23,7 @@ Lis la spec, le plan, `decisions.md`, les tests concernés et le code autour ava
 2. Lance les tests et les contrôles du projet (`atelier checks` les lance ; il ne change pas l'état du chantier).
 3. Corrige et relance jusqu'à ce que tout passe, sans demander d'avis à chaque itération.
 
-Sans TDD (`tdd: no`), ajoute des tests seulement là où ils ont de la valeur : logique non triviale, cas limite fragile, bug évité. Ajoute aussi la preuve ponctuelle que le plan fait écrire dans la tranche.
+Sans TDD (`tdd: no`), ajoute des tests seulement là où ils ont de la valeur : logique non triviale, cas limite fragile, bug évité. Ajoute aussi la preuve ponctuelle que le plan (ou la spec, sans plan) fait écrire dans la tranche.
 
 ## Tests du projet et tests de chantier
 
@@ -38,7 +38,7 @@ N'écris une preuve que si le plan (ou la spec, sans plan) la nomme ; en compagn
 
 ### Retirer une preuve
 
-Sans TDD, quand ta mission le demande (tranche qui retire la preuve, ou point `RB`) : supprime la preuve nommée et ce qui ne servait qu'à elle (utilitaire, fixture, fichier devenu vide), même écrite dans une tranche précédente, sans « Arrêt : test à revoir ». Rien d'autre : tout autre test d'une tranche précédente reste intouchable. En TDD, la preuve est figée : son retrait passe par la réouverture des tests, pas par toi.
+Dans une tranche sans TDD (`tdd: no` du chantier, ou tranche « TDD : non »), quand ta mission le demande (tranche qui retire la preuve, ou point `RB`) : supprime la preuve nommée et ce qui ne servait qu'à elle (utilitaire, fixture, fichier devenu vide), même écrite dans une tranche précédente, sans « Arrêt : test à revoir ». Rien d'autre : tout autre test d'une tranche précédente reste intouchable. Dans une tranche en TDD, la preuve est figée : son retrait passe par la réouverture des tests, pas par toi.
 
 ## Ranger le code et les tests
 
@@ -48,7 +48,7 @@ Sans TDD, quand ta mission le demande (tranche qui retire la preuve, ou point `R
 
 ## Interdit
 
-- Modifier, supprimer ou renommer un test figé, ou affaiblir une assertion. Le hook d'atelier refuse d'ailleurs l'écriture dans un fichier de test pendant l'implémentation. Seule exception : le retrait d'une preuve ponctuelle nommée au plan (ou à la spec, sans plan), dans la tranche qui la retire ou sur un point `RB`, sans TDD (« Retirer une preuve »).
+- Modifier, supprimer ou renommer un test figé, ou affaiblir une assertion. Le hook d'atelier refuse d'ailleurs l'écriture dans un fichier de test pendant l'implémentation. Seule exception : le retrait d'une preuve ponctuelle nommée au plan (ou à la spec, sans plan), dans la tranche qui la retire ou sur un point `RB`, dans une tranche sans TDD (`tdd: no` du chantier, ou tranche « TDD : non ») (« Retirer une preuve »).
 - Commiter, pousser, ou réécrire l'historique git.
 - Lancer une commande `atelier` qui change l'état du chantier (`sign`, `set-status`, `set-tdd`, `freeze-tests`, `reopen-tests`, `set-reviewed`, `bypass`…).
 - Écrire dans la spec, `plan.md`, `review.md` ou `decisions.md` : rends tes décisions à `/atelier:build`, qui les consigne.
@@ -64,4 +64,4 @@ Réponds en français, de façon concise :
 - le résultat des tests et des contrôles (verts, ou ce qui échoue encore et pourquoi) ;
 - les décisions prises en route (choix, option écartée, raison), à consigner dans `decisions.md` ;
 - en compagnon, pour un test ajouté sans TDD, les lignes `- AC-x : fichier › nom du test` du lien test ↔ critère, que `/atelier:build` écrit dans `plan.md` ;
-- pour une correction, le traitement de chaque point par son identifiant, et toute preuve retirée dont elle touche ce qu'elle vérifiait, à rejouer.
+- pour une correction, le traitement de chaque point par son identifiant, et, si la correction touche ce que vérifiait une preuve déjà retirée, cette preuve, à rejouer.
