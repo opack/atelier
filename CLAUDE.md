@@ -54,6 +54,8 @@ Un test cité entre parenthèses (`plugins/atelier/test/`) vérifie la règle ; 
 - Imports : `lib/common.mjs` n'importe rien de `lib/`, un module pur jamais `lib/cli/`, aucun cycle (`architecture.test.mjs`).
 - Termes des documents de chantier : tirés de `VOCABULARY` (`lib/vocabulary.mjs`), jamais en dur ; y ajouter tout terme nouveau, que le test ne peut pas détecter (`architecture-vocabulary.test.mjs`, ADR 0009).
 - Noms de fichiers et de dossiers des chantiers, prefix et scope des commits de documents : tirés de `FIXED_NAMES` (`lib/common.mjs`), jamais en dur dans `lib/` (`architecture-names.test.mjs`, ADR 0015).
+  - `FIXED_NAMES` porte aussi les noms du registre des numéros (branche `atelier`, fichiers `last-work-item-id` et `last-adr-id`, fichier local `atelier-pending-ids`, mot `reserve` des sujets ; voir ADR 0055).
+  - `atelier` et `reserve`, trop courants dans les messages, ne sont pas vérifiés par le test et doivent toujours venir de `FIXED_NAMES`.
 - Identifiants du code en anglais : `work item`, `review`, `report`, `slice`, jamais `chantier`, `revue`, `bilan`, `tranche` (`architecture-identifiers.test.mjs`).
 - Texte du site (`site/`) : documentation technique, sans adresse au lecteur, consignes à l'infinitif, titres jamais interrogatifs (ADR 0049 ; `docs-style.test.mjs` ne refuse que les marqueurs visibles).
 - Textes destinés à l'utilisateur en français ; code et commentaires en anglais.
@@ -61,7 +63,7 @@ Un test cité entre parenthèses (`plugins/atelier/test/`) vérifie la règle ; 
 - Ni repli pour une ancienne version d'un outil (documenter la version requise), ni compatibilité pour un usage sans cas réel, tant qu'atelier ne sert que son auteur.
   - Un changement de format lu par atelier (nom et emplacement du fichier compris) est une rupture : ni migration ni double lecture, mais
     - une lecture stricte qui signale l'ancien format
-    - une annonce au bilan et sur le site
+    - une annonce au bilan et sur le site (section « Mise à jour vers X.Y » de `site/reference/mises-a-jour.md`, la plus récente en haut)
     - et une version mineure au moins
   - Un élément qui change de sens change aussi de forme (ADR 0037).
 - Les skills ne posent de questions que sur ce qui manque dans les documents.
