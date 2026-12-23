@@ -15,7 +15,7 @@ spec_reviewed_at: 2026-12-23
 slice_tdd: yes
 adrs_reviewed: 0060
 tests_reviewed_at: 2026-12-23
-tests_commit: 
+tests_commit: 08bff5a
 slice: 1
 overfit_checked_at: 
 ---
@@ -133,3 +133,4 @@ Dépôts git construits par les tests : fusion par commit de fusion, squash et r
 ## Amendements
 <!-- Après signature : une entrée datée par modification de la spec (date, quoi, pourquoi). -->
 - 2026-12-23 : tests rouverts (gel quitté : 0cf7952) : OD1 à OD4 de l'overfit-checker : date de commit hors limites, adresses non réduites, ordre du modèle, sujet qui contient deux fois le motif
+- 2026-12-23 : tests regelés : 08bff5a
