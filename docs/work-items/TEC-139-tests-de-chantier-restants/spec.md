@@ -41,7 +41,7 @@ Recensement sur `main` 8644590, à refaire au début du chantier. Catégories de
 | `pointer-companion-fetch.test.mjs`, `pointer-move-fetch.test.mjs` (FIX-123) | trois tests renommés, sans « d'aujourd'hui » ni « comme aujourd'hui » |
 
 - Un cas douteux reste dans la suite, avec sa raison au bilan (garde-fou d'EPIC-55) : par exemple, dans `docs.test.mjs`, le rappel du remote et l'indexation de chemins nommés.
-- `docs.test.mjs` est aussi modifié par `feat/FEAT-62-langue-du-projet`, chantier ouvert, mais dans un autre bloc (`templates on the site`). Le garde-fou d'EPIC-55 demanderait d'attendre sa fusion : exception proposée, parce que les blocs modifiés sont distincts et que FEAT-62 ne touche aucun des tests visés.
+- `docs.test.mjs` est aussi modifié par `feat/FEAT-62-langue-du-projet`, chantier ouvert, mais dans un autre bloc (`templates on the site`). Le garde-fou d'EPIC-55 demanderait d'attendre sa fusion : exception décidée par l'utilisateur le 2026-12-23, parce que les blocs modifiés sont distincts et que FEAT-62 ne touche aucun des tests visés.
 - `CLAUDE.md` : la ligne « Mesure » perd la mention « utilisé par EPIC-55 : lots 2 et 7, clôture », qui sera périmée à la clôture de l'EPIC (dette notée au bilan de TEC-75).
 - Hors périmètre : `lib/`, `bin/`, les skills, les agents et le site ; la mesure de la médiane (AC-9 d'EPIC-55), faite à la clôture de l'EPIC.
 
