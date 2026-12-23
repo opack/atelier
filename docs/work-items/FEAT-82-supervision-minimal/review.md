@@ -29,3 +29,24 @@ Informations : remarques du relecteur sans rien à trancher, sans identifiant ; 
   - Un `requalifié (RB7)` sans reprise donne `ai`, mais `set-reviewed` le refuse.
   - Les skills et le site disent encore que `minimal` suit `light` : prévu aux tranches 7 à 10.
 - Bilan de la revue : aucun bloquant, deux corrections directes faites, une décision. AC-1, AC-2 et AC-3 couverts.
+
+## Revue 2 : tranche 1 : 2026-12-23
+- Commit revu : ac9db14a3211831b5d51af11ead2bfba20605178
+- Base : a421f428b9d76a3f8780a0d3b75999585e8b9a10 (origin/main)
+- Corrections depuis la revue 1 : 08b7ffd (RD1), c4bcf13 (RD2), ac9db14 (RD3)
+
+### Bloquant
+| Point | Fichier | Traitement |
+|---|---|---|
+| Aucun | | |
+
+### À discuter
+| Point | Fichier | Traitement |
+|---|---|---|
+| Aucun | | |
+
+- Informations :
+  - L'ADR 0064 dépassait 1 500 mots (1 531) : deux phrases qui redisaient la table retirées (c7af648), sans changer la règle.
+  - Le motif d'un report vers un autre chantier ne doit pas citer « tranche N » : ajouté au plan pour la tranche 9 (c7af648).
+  - Aucun test ne vérifie le texte de RD2 ; aucun AC ne le demande.
+- Bilan de la revue : corrections vérifiées, aucun point nouveau. Autopilot mené en mode `direct` (AC-17).
