@@ -23,6 +23,17 @@ Une entrée écrite par l'IA sans accord de l'utilisateur, à tout niveau de sup
 - Conséquence : preuve par code inatteignable ou par un test qui exerce le comportement ; sinon le code reste et se signale, avec ou sans TDD. Précise l'AC-3 et le cadre d'EPIC-131, sans les contredire.
 - Portée : projet, ADR 0061
 
+## 2026-12-23 : la preuve s'étend aux réécritures, pas aux ajouts non commités (SB1, SD1)
+- Contexte : relecture de la spec ; condenser du code non testé perd un cas limite en silence, et garder un ajout inutile tout juste écrit vide la passe de son effet sans TDD.
+- Écarté : une exception pour les réécritures « évidentes », parce que l'évidence est un jugement ; la preuve partout, parce que la passe ne servirait presque à rien sans TDD.
+- Conséquence : `implementer` retire et cite ses ajouts sans exigence ; toute réécriture et toute suppression de code existant gardent leur preuve.
+- Portée : projet, ADR 0061
+
+## 2026-12-23 : précisions au cadre d'EPIC-131 (SB2, SD10)
+- Contexte : le cadre ne cite pas la performance dans la limite, et borne la passe au « code de la tranche seulement ».
+- Écarté : s'en tenir à la lettre, parce qu'un cache partirait avec tous les tests verts et que chaque tranche laisserait du code mort derrière elle.
+- Conséquence : la performance entre dans la limite ; la passe couvre aussi le code existant que la tranche rend inutile, toujours avec preuve.
+
 ## 2026-12-23 : huitième principe du site
 - Contexte : la page Principes en compte sept, aucun sur la quantité de code.
 - Écarté : le fondre dans le principe 7 (« La vitesse par des specs courtes »), parce qu'il parle des specs, pas du code.

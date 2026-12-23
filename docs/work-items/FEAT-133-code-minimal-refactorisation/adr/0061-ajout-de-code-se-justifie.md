@@ -23,12 +23,15 @@ pas écrit ici. -->
 
 C'est l'ajout de code qui doit se justifier. L'intérêt d'une suppression ne doit jamais avoir à se défendre : elle doit seulement prouver qu'elle ne casse rien. La règle vaut pour tout sous-agent ou skill d'atelier qui conçoit, écrit ou relit du code.
 
-- **Justifier un ajout** : un ajout, écrit ou recommandé, doit servir une exigence nommable (spec, critère d'acceptation, ou l'un des éléments de la limite ci-dessous). Un besoin supposé n'en est pas une. Dans le doute, le code ne s'écrit pas.
+- **Justifier un ajout** : un ajout, écrit ou recommandé, doit servir une exigence nommable (spec, critère d'acceptation, convention du projet, ADR en vigueur, ou l'un des éléments de la limite ci-dessous). Un besoin supposé n'en est pas une. Dans le doute, le code ne s'écrit pas.
 - **Ordre de préférence** : l'agent doit d'abord ne pas écrire, puis supprimer, puis réutiliser l'existant du projet, puis utiliser le langage, la plateforme ou une dépendance déjà présente, et seulement ensuite écrire le minimum.
-- **Limite** : réduire ne doit jamais sacrifier la lisibilité, la spec, la sécurité, l'accessibilité, le traitement des erreurs, un test figé, la couverture des critères et de leurs cas limites, ni un point signalé par un relecteur. Moins de code ne veut pas dire code condensé.
-- **Preuve d'une suppression** : elle doit s'appuyer sur l'une de ces deux preuves, que l'agent nomme :
+- **Limite** : réduire ne doit jamais sacrifier la lisibilité, la spec, la sécurité, la performance, l'accessibilité, le traitement des erreurs, un test figé, la couverture des critères et de leurs cas limites, ni un point signalé par un relecteur. Moins de code ne veut pas dire code condensé.
+- **Preuve d'une suppression** : retirer du code existant doit s'appuyer sur l'une de ces deux preuves, que l'agent nomme :
   - le code est inatteignable : aucun appelant, usages dynamiques et externes compris ;
   - un test exerce le comportement que le code porte, et reste vert après la suppression.
+- **Réécriture** : remplacer du code par une forme plus courte doit s'appuyer sur la seconde preuve, y compris pour du code tout juste écrit.
+- **Ajout pas encore commité** : l'agent qui vient d'écrire un ajout sans exigence doit le retirer, sans autre preuve, et le dire.
+- **Relecteur en lecture seule** : il doit nommer la preuve ; celui qui corrige doit la constater, et rétablir le code si un test passe au rouge.
 - **Sans preuve**, le code doit rester en place et l'agent le signale, sans le présenter comme une correction à faire. Des contrôles verts (types, lint, tests qui n'exercent pas ce code) ne doivent jamais tenir lieu de preuve.
 
 ## Alternatives rejetées
@@ -39,6 +42,7 @@ Option : raison. -->
 - Justifier autant les suppressions que les ajouts : la règle paraît équilibrée, mais garder ne coûte rien à celui qui écrit, donc le code reste.
 - Un seuil ou un objectif de lignes : il se contourne en condensant le code, au prix de la lisibilité.
 - Supprimer sans preuve, ou sur la seule foi de contrôles verts : un comportement voulu mais non testé disparaîtrait en silence.
+- Exiger une preuve même pour un ajout pas encore commité : du code sans exigence serait gardé pour avoir été écrit quelques minutes trop tôt.
 - Exiger un test dans tous les cas : le code mort, le plus sûr à retirer, n'en a pas et resterait.
 
 ## Conséquences
@@ -49,5 +53,6 @@ Aucun contenu de chantier : ni écart du code, ni plan d'action, ni correction ;
 - Coût : une évolution prévisible n'est pas préparée d'avance ; le jour où elle arrive, il faut reprendre du code qu'une abstraction anticipée aurait évité de toucher.
 - Coût : la réduction demande du temps et des jetons à chaque écriture de code, même quand il n'y a rien à retirer.
 - Coût : du code superflu mais non testé reste en place tant que personne n'écrit le test ou ne décide de le retirer.
+- Coût : un ajout utile dont l'agent ne voit pas l'exigence peut être retiré avant le commit ; la relecture de conformité à la spec doit le rattraper.
 - Limite : c'est l'agent qui juge la preuve d'une suppression ; seule la relecture du diff rattrape une erreur.
 - Limite : « exigence nommable » et « lisibilité » restent des jugements d'agent ; aucun contrôle automatique ne les vérifie.
