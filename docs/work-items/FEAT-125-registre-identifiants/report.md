@@ -2,7 +2,7 @@
 
 ## 1. Résumé
 Les numéros de chantier et d'ADR se réservent désormais par un commit sur une branche registre `atelier` du remote (compteurs `last-work-item-id` et `last-adr-id`), poussé sans force par `atelier reserve` et `atelier adr new` ; deux clones ne peuvent plus prendre le même numéro en ligne. Un numéro donné hors ligne est noté en attente dans le clone et rattrapé à la poussée suivante, ou signalé en collision.
-Pour tout projet atelier, mode compagnon compris. État final : 27 AC tenus, 6 tranches revues, revue du chantier à jour ; rupture livrée en 0.41.0. Remplace FEAT-124.
+Pour tout projet atelier, mode compagnon compris. État final : 27 AC tenus, 6 tranches revues, revue du chantier à jour ; rupture livrée en 0.43.0. Remplace FEAT-124.
 
 ## 2. Livré vs spécifié
 | Critère | Statut | Test |
@@ -50,7 +50,7 @@ Pour tout projet atelier, mode compagnon compris. État final : 27 AC tenus, 6 t
 - Sans aucun remote : code 0, rien n'est noté ; l'absence de remote est signalée à l'acceptation d'un ADR, sans bloquer.
 - Noms du registre dans `FIXED_NAMES` (ADR 0015) ; `atelier` et `reserve` hors du balayage du test.
 - Notes de rupture : section « Mise à jour vers X.Y » de `site/reference/mises-a-jour.md`, la plus récente en haut (règle de `CLAUDE.md`, ADR 0037 inchangé).
-- Rupture (ADR 0037) : 0.41.0. La branche `atelier` est créée à la première réservation et poussée à chaque réservation ; `atelier conventions reserves-id` est retiré ; annonce dans « Mise à jour vers 0.41 » (`site/reference/mises-a-jour.md`).
+- Rupture (ADR 0037) : 0.43.0. La branche `atelier` est créée à la première réservation et poussée à chaque réservation ; `atelier conventions reserves-id` est retiré ; annonce dans « Mise à jour vers 0.43 » (`site/reference/mises-a-jour.md`).
 
 ## 4. Éléments de code principaux
 - `lib/registry.mjs` : logique pure du registre (arguments, lecture du tip, sujets `reserve`, compteurs de l'amorçage, classement du push, plan du rattrapage `planNumberRegistryCatchUp`, `classifyPendingNumber`).
@@ -113,7 +113,7 @@ Revues des tranches 1 à 6 et revues 1 à 3 du chantier (`review.md`) ; dernièr
 | RD15 | corrigé (4f50d79) |
 | RD16 | corrigé (f7e7175) |
 | RD17 | corrigé (f7e7175) |
-| RB3 | corrigé (0382f45) : fusion de main, 0.41.0 |
+| RB3 | corrigé (0382f45) : fusion de main, 0.41.0 ; 0.43.0 après une seconde fusion de main avant la PR |
 | RB4 | corrigé (0382f45) |
 | RD18 | corrigé (f682a7b) |
 | RB5 | corrigé (98e6358) |
