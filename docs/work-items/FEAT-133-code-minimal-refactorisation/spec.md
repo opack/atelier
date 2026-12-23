@@ -10,6 +10,7 @@ created_at: 2026-12-23
 signed_by:
 signed_at:
 rel_parent: EPIC-131
+spec_reviewed_at: 2026-12-23
 ---
 
 # FEAT-133 Code minimal et refactorisation dans le cycle TDD
