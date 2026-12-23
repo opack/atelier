@@ -72,3 +72,22 @@ Informations : remarques du relecteur sans rien à trancher, sans identifiant ; 
   - `SPIKE` sans TDD à plusieurs tranches, revue facultative faite : `/atelier:build` sans argument pour corriger un point demande aussi une tranche. Effet littéral d'AC-11.
   - Version du plugin à monter avant la fusion (déjà noté en revue 1).
 - Bilan de la revue : RD1 réglé, vérifié cas par cas (argument valide, invalide, vide ; plan à plusieurs tranches, à une seule, absent) ; aucune régression.
+
+## Revue 3 : chantier : 2026-12-23
+- Commit revu : 7c0331be4b084a53e5247b678c6199512771f367
+- Base : 0027f5a3173956687203877df95862ce42c24ca8 (origin/main)
+- Corrections depuis la revue 2 : ac044d6 (fusion de `main`, conflit résolu dans `site/reference/commandes.md`), 7c0331b (version 0.41.0)
+
+### Bloquant
+| Point | Fichier | Traitement |
+|---|---|---|
+| Aucun | | |
+
+### À discuter
+| Point | Fichier | Traitement |
+|---|---|---|
+| Aucun | | |
+
+- Informations :
+  - EPIC-131/AC-6 compte les mots des skills et des agents depuis a421f42 (46 338) et décompte à part les ajouts des chantiers hors EPIC : 46 373 sur `main`, 46 688 ici, soit 315 mots ajoutés par TEC-101.
+- Bilan de la revue : la fusion cumule exactement les ajouts des deux branches ; FIX-130 et EPIC-131 ne réintroduisent aucun calcul en prose ; version mineure justifiée, sans rupture de format (ADR 0037).
