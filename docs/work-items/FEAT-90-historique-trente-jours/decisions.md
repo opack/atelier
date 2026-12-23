@@ -153,3 +153,9 @@ Une entrée écrite par l'IA sans accord de l'utilisateur, à tout niveau de sup
 - `--no-show-signature` est ajouté à la recherche partagée avec `atelier branches`. Écarté : la laisser telle quelle, parce que `log.showSignature` brouillerait la sortie relue.
 - OD5 (`overfit-checker`) : aucun test ne couvre un commit de fusion qui livre plusieurs chantiers, cas que le code traite bien. Test à écrire en tranche 4. Écarté : rouvrir les tests de la tranche 3, plus long pour le même résultat.
 - Conséquence : AC-7 ajouté à la tranche 4 du plan. L'historique fait 8 appels git, le maximum que permet le test de FEAT-88 AC-10 : les débrayages devront se lire dans un appel existant.
+
+## 2026-12-23 : écriture des tests de la tranche 4
+- Contexte : points relevés par `test-writer`, tranchés par l'utilisateur.
+- Raison répétée : une même raison sur plusieurs lignes d'un message n'est gardée qu'une fois, à sa première place. Un squash qui concatène les messages la répète autant de fois que de commits. Écarté : une raison par ligne, lettre de la spec, parce que la page répéterait le même texte.
+- Squash local : `git merge --squash` avec le message par défaut de git indente les messages repris, la ligne ne commence plus par `Atelier-Bypass: ` et ce débrayage n'est pas montré. La règle de la spec reste. Écarté : accepter une ligne indentée, parce qu'une citation indentée compterait comme un débrayage.
+- Conséquence : une assertion de plus avant le gel ; une phrase de plus dans Limites, ajoutée à la tranche 7 du plan.
