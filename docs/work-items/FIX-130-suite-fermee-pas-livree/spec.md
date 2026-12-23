@@ -2,7 +2,7 @@
 id: FIX-130
 type: FIX
 title: La fermeture d'une suite ne compte pas comme un livrable
-status: signed
+status: done
 tdd: yes
 supervision: light
 branch: claude/festive-pascal-168pam
@@ -17,6 +17,7 @@ tests_commit: 06a3f3c
 slice: 1
 overfit_checked_at: 2026-12-23
 reviewed_commit: fdee3dd324b007f9cd550794d4822a6047a064cb
+done_at: 2026-12-23
 ---
 
 # FIX-130 La fermeture d'une suite ne compte pas comme un livrable
