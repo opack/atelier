@@ -11,7 +11,7 @@ Trois briques, chacune en module pur et module d'entrées / sorties (ADR 0026) :
 - `plugins/atelier/lib/cli/version-bump.mjs` (nouveau) : commits neutres depuis un commit, commande `bump-version`
 - `plugins/atelier/lib/check-merge.mjs`, `lib/cli/check-merge.mjs` (nouveaux) : décision et commande `check-merge`
 - `plugins/atelier/lib/cli/review.mjs` : `reviewFacts` écarte les commits neutres
-- `plugins/atelier/lib/cli/slices.mjs` : lecture des commits avec hash et parents ; `codeFilesSince` inchangé
+- `plugins/atelier/lib/slices.mjs`, `lib/cli/slices.mjs` : lecture des commits avec hash et parents ; `codeFilesSince` inchangé
 - `plugins/atelier/lib/cli/next-step.mjs`, `lib/cli/close.mjs` : signalement de la clé invalide, sur le modèle de `checksProblems` (hors `--band` et hors hook)
 - `plugins/atelier/lib/cli/checks.mjs` : extraction du lancement d'une commande du projet (shell, délai, sortie tronquée), partagé avec `bump-version`
 - `plugins/atelier/lib/cli.mjs` : deux entrées dans la table

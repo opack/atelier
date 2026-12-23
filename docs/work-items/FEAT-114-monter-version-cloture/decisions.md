@@ -72,7 +72,7 @@ Une entrée écrite par l'IA sans accord de l'utilisateur, à tout niveau de sup
 - AC-1 : `close-check` nomme la clé `version` fautive aussi quand il refuse une revue périmée, pas seulement quand il accepte. Écarté : ne le vérifier que sur une revue à jour, parce que la clé invalide est alors la cause du refus.
 - AC-10 : un fichier déclaré que git traite comme binaire n'est jamais neutre, modifié seul ou avec la version. Écarté : laisser ce cas à la seule revue du code.
 
-## 2026-12-23 (Claude) : lecture de la clé `version` et du diff, tranche 1
+## 2026-12-23 : lecture de la clé `version` et du diff, tranche 1 (accord de l'utilisateur)
 - `version.files` refuse aussi un chemin avec `\`, ou un segment vide ou `.` (`./package.json`, `a//b`). Écarté : les accepter ou les normaliser, parce qu'ils ne correspondent à aucun chemin listé par git et que la montée serait jugée non neutre sans explication.
 - Seuls `*` et `?` comptent comme motif. Écarté : refuser aussi `[ ]` et `{ }`, valides dans un nom de fichier littéral. Conséquence : `bump-version` (tranche 2) doit passer ces chemins à git sans interprétation.
 - Le diff est lu octet par octet (latin1). Écarté : UTF-8, parce que deux octets invalides différents s'y lisent pareil. Conséquence : convertir le texte du refus avant de l'afficher (tranche 2).
@@ -84,6 +84,9 @@ Une entrée écrite par l'IA sans accord de l'utilisateur, à tout niveau de sup
 - Écarté : affiner la règle et amender la spec, parce que la correction pèse plus que le problème, sans cas réel connu ; ne rien faire, parce qu'un projet concerné devrait le comprendre seul.
 - Conséquence : une phrase dans `reference/limites.md` en tranche 5.
 
-## 2026-12-23 (Claude) : OD1, test ajouté
+## 2026-12-23 : OD1, test ajouté (accord de l'utilisateur)
 - Contexte : aucun test ne vérifie que les commits de la branche par défaut sont exclus quand ils changent un fichier déclaré ; le code est juste.
 - Conséquence : tests rouverts pour ajouter ce seul cas, sans toucher aux assertions existantes.
+
+## 2026-12-23 (Claude) : écart au plan, `lib/slices.mjs` touché en tranche 1
+- Contexte : le découpage du `git log` en commits (hash, parents, fichiers) est une fonction pure ; elle va donc dans `lib/slices.mjs` à côté de `commitsOfLog`, et non dans `lib/cli/slices.mjs` seul (ADR 0026).
