@@ -158,11 +158,11 @@ export function listAdrs(atelierRoot, config) {
       const text = readFileSync(join(root, entry.name), 'utf8')
       const header = parseAdrHeader(text)
       if (!header) {
-        console.error(`Avertissement : l'en-tête de ${path} ne se lit pas (attendu : « # NNNN. Titre »), le fichier n'est pas listé.`)
+        console.error(`Avertissement : l'en-tête de ${shownPath(atelierRoot, config, path)} ne se lit pas (attendu : « # NNNN. Titre »), le fichier n'est pas listé.`)
         return []
       }
       if (!acceptedAdrVocabulary(text)) {
-        console.error(`Avertissement : la langue de ${path} n'est pas reconnue (${NO_LANGUAGE_CAUSE}) : il est listé, mais ne peut pas être remplacé.`)
+        console.error(`Avertissement : la langue de ${shownPath(atelierRoot, config, path)} n'est pas reconnue (${NO_LANGUAGE_CAUSE}) : il est listé, mais ne peut pas être remplacé.`)
       }
       return [{ number: entry.name.slice(0, 4), title: header.title, path }]
     })
