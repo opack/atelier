@@ -35,7 +35,7 @@ Informations : remarques du relecteur sans rien à trancher, sans identifiant ; 
 ### Bloquant
 | Point | Fichier | Traitement |
 |---|---|---|
-| RB1. Une clé inconnue de `gate.json` est recopiée sans message, contre l'ADR 0037 (« toutes les clés sont validées », fichiers d'état compris) ; choix figé par un test, tolérance déjà présente dans la fin de tour et `atelier checks` | `plugins/atelier/lib/checks.mjs:77` | |
+| RB1. Une clé inconnue de `gate.json` est recopiée sans message, contre l'ADR 0037 (« toutes les clés sont validées », fichiers d'état compris) ; choix figé par un test, tolérance déjà présente dans la fin de tour et `atelier checks` | `plugins/atelier/lib/checks.mjs:77` | reporté (section « Suites » du bilan) : lecture stricte de `gate.json` par ses trois lecteurs (hook, fin de tour, `atelier checks`), décidé par l'utilisateur |
 
 ### À discuter
 | Point | Fichier | Traitement |

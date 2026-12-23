@@ -110,3 +110,8 @@
 - Contexte : `writeGateState` et `writeSessions` portaient la même séquence, déjà divergente.
 - Écarté : garder deux exemplaires, parce qu'une correction future (renommage sous Windows, OD4) ne serait faite qu'à un endroit ; créer `.atelier` dans la fonction partagée, parce que `gate.json` ne le demande pas.
 - Conséquence : `writeJsonAtomically` dans `lib/cli/common.mjs` ; `writeSessions` supprime aussi le fichier temporaire quand c'est l'écriture qui échoue. Plan mis à jour.
+
+## 2026-12-23 : RB1, la lecture stricte de toutes les clés de `gate.json` est reportée en suite
+- Contexte : l'ADR 0037 veut que toutes les clés d'un fichier d'état soient validées. Le hook ne valide que `partialGreen` et recopie une clé inconnue sans message ; la fin de tour et `atelier checks` avaient déjà cette tolérance. Aucun faux vert possible.
+- Écarté : corriger ici, parce que seul le hook deviendrait strict, au prix d'une assertion figée et d'un amendement ; accepter l'exception, parce que l'ADR resterait contredit sans suite prévue.
+- Conséquence : une suite au bilan, pour rendre stricts les trois lecteurs ensemble ; le test qui fige la clé `autre` sera à revoir dans ce chantier.
