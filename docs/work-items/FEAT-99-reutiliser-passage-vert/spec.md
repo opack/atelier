@@ -12,12 +12,12 @@ signed_at: 2026-12-23
 rel_parent: EPIC-97
 rel_depends_on: FEAT-98
 spec_reviewed_at: 2026-12-23
-slice_tdd: yes
-tests_reviewed_at: 2026-12-23
-tests_commit: 53e75d5
-slice: 2
-overfit_checked_at: 2026-12-23
-slice_base: 20d91cc739b692dafcab0de6d5f6beaff84d46a0
+slice_tdd: no
+tests_reviewed_at: 
+tests_commit: 
+slice: 3
+overfit_checked_at: 
+slice_base: cf09c65f667b26a205664b8a7de00dc4c5c74a1b
 ---
 
 # FEAT-99 Réutiliser le passage vert d'un contrôle lancé par l'agent

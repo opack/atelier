@@ -106,7 +106,7 @@
 - Écarté : afficher le motif, réessayer le renommage, parce que le cas n'a jamais été observé ; bloquer malgré l'échec, parce qu'un échec durable bloquerait l'agent sans fin.
 - Conséquence : aucun faux vert ; le contrôle repart au plus tard à la revue. À rouvrir si le cas est constaté.
 
-## 2026-12-23 (Claude) : RD2, une seule écriture atomique pour les fichiers d'état
+## 2026-12-23 : RD2, une seule écriture atomique pour les fichiers d'état
 - Contexte : `writeGateState` et `writeSessions` portaient la même séquence, déjà divergente.
 - Écarté : garder deux exemplaires, parce qu'une correction future (renommage sous Windows, OD4) ne serait faite qu'à un endroit ; créer `.atelier` dans la fonction partagée, parce que `gate.json` ne le demande pas.
 - Conséquence : `writeJsonAtomically` dans `lib/cli/common.mjs` ; `writeSessions` supprime aussi le fichier temporaire quand c'est l'écriture qui échoue. Plan mis à jour.
