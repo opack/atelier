@@ -115,3 +115,31 @@
 - Contexte : l'ADR 0037 veut que toutes les clés d'un fichier d'état soient validées. Le hook ne valide que `partialGreen` et recopie une clé inconnue sans message ; la fin de tour et `atelier checks` avaient déjà cette tolérance. Aucun faux vert possible.
 - Écarté : corriger ici, parce que seul le hook deviendrait strict, au prix d'une assertion figée et d'un amendement ; accepter l'exception, parce que l'ADR resterait contredit sans suite prévue.
 - Conséquence : une suite au bilan, pour rendre stricts les trois lecteurs ensemble ; le test qui fige la clé `autre` sera à revoir dans ce chantier.
+
+## 2026-12-23 (Claude) : essai réel de la tranche 3
+- Contexte : `claude --plugin-dir ./plugins/atelier` (Claude Code 2.1.357, Linux), dépôts jetables et clone de ce dépôt ; le script du contrôle note chacun de ses lancements.
+
+| Cas | Entrée du hook | Résultat |
+|---|---|---|
+| Un contrôle lancé par l'agent | clés habituelles | vert complet, un seul lancement, fin de tour comprise |
+| Deux contrôles lancés l'un après l'autre | clés habituelles | vert complet après le second, un seul lancement chacun |
+| `npm test` de ce dépôt (71 s, sortie de 995 Ko) | `persistedOutputPath`, `persistedOutputSize` en plus | vert complet avant la fin de tour, qui dure 1 s |
+| Contrôle qui réécrit un fichier suivi, avec `bashEditDiffEnabled` | `bashEditDiff` en plus | non reconnu, relancé en fin de tour : RD1 confirmé |
+| Interruption par Échap | aucun appel du hook | aucun vert |
+| Passage en arrière-plan par Ctrl+B | `backgroundTaskId`, `backgroundOutputPath`, `backgroundedByUser` en plus ; `interrupted` à `false` | aucun vert |
+
+- Écarté : admettre `bashEditDiff`, comme décidé pour RD1.
+- Conséquence : la page Limites dit qu'un contrôle qui modifie des fichiers du dépôt peut ne pas être reconnu. Non essayés : Windows, et un appel avec `_host` (aucune machine attachée).
+
+## 2026-12-23 (Claude) : surcoût du hook (AC-7)
+- Contexte : 31 mesures alternées par cas, Linux, 4 cœurs, Node 22.24, durée totale du processus ; médiane (10e et 90e centiles).
+
+| Cas | Durée |
+|---|---|
+| `node` vide, pour comparaison | 16 ms (15 à 19) |
+| Projet, commande qui n'est pas un contrôle | 53 ms (51 à 56) |
+| Compagnon, commande qui n'est pas un contrôle | 64 ms (62 à 68) |
+| Projet (clone de ce dépôt), contrôle reconnu | 61 ms (58 à 66) |
+| Compagnon, contrôle reconnu | 72 ms (70 à 75) |
+
+- Conséquence : conforme à l'ordre de grandeur de la spec (60 ms) ; à reporter au bilan. Windows non mesuré.
