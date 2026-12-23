@@ -49,6 +49,11 @@ export function versionProblems(config) {
   return problems
 }
 
+// The command of the project that bumps its version by `level` (`version` is valid).
+export function bumpCommandOf(version, level) {
+  return version.command.replaceAll(LEVEL_PLACEHOLDER, level)
+}
+
 // The files a version bump may change: none without a valid `version` key.
 export function versionFilesOf(config) {
   return config.version === undefined || versionProblems(config).length ? [] : config.version.files

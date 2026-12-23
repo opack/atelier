@@ -6,6 +6,7 @@ import { commandAdr } from './cli/adr.mjs'
 import { commandAgentSettings } from './cli/agent-settings.mjs'
 import { commandAutopilot } from './cli/autopilot.mjs'
 import { commandBranches } from './cli/branches.mjs'
+import { commandBumpVersion } from './cli/version-bump.mjs'
 import { commandChecks } from './cli/checks.mjs'
 import { commandCompanion } from './cli/companion.mjs'
 import { commandCommitDocs } from './cli/commit-docs.mjs'
@@ -73,6 +74,7 @@ export const commands = {
   'review-measures': commandReviewMeasures,
   bypass: commandBypass,
   checks: commandChecks,
+  'bump-version': commandBumpVersion,
   companion: commandCompanion,
   'commit-docs': commandCommitDocs,
   remote: commandRemote,
