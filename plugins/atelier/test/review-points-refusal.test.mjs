@@ -2,13 +2,13 @@ import assert from 'node:assert/strict'
 import { writeFileSync } from 'node:fs'
 import path, { join } from 'node:path'
 import { describe, it } from 'node:test'
-import { commit, workItemDirectoryOf, atelierRun, specData, makeSlicedRepository, commitFiles, headOf, setHeader, specFileText, atelierOk, implementedSlice, reviewTextOf } from './helpers.mjs'
+import { commit, workItemDirectoryOf, atelierRun, specData, makeSlicedRepository, commitFiles, headOf, setHeader, specFileText, atelierOk, tracedSlice, reviewTextOf } from './helpers.mjs'
 
 describe('refusing open review points in the CLI', () => {
   const reviewPath = (directory) => join(workItemDirectoryOf(directory, 'FEAT-20'), 'review.md')
   const openPoint = reviewTextOf([{ title: 'Revue : tranche 2 : 2026-11-22', blocking: [['RB1. Push non vérifié', '`src/now.mjs`', '']], discuss: [['RD1. Nom peu clair', '`src/now.mjs`', 'écarté : convention du projet']] }])
   const allTreated = reviewTextOf([{ title: 'Revue : tranche 2 : 2026-11-22', blocking: [['RB1. Push non vérifié', '`src/now.mjs`', 'corrigé (abc1234)']], discuss: [['RD1. Nom peu clair', '`src/now.mjs`', 'écarté : convention du projet']] }])
-  const postponed = reviewTextOf([{ title: 'Revue : tranche 1 : 2026-11-21', blocking: [['RB1. Push non vérifié', '`src/now.mjs`', 'corrigé (abc1234)']], discuss: [['RD1. Message d’erreur vague', '`src/now.mjs`', 'reporté (tranche 2)']] }])
+  const postponed = reviewTextOf([{ title: 'Revue : tranche 1 : 2026-11-21', blocking: [['RB1. Push non vérifié', '`src/now.mjs`', 'corrigé (abc1234)']], discuss: [['RD1. Message d’erreur vague', '`src/now.mjs`', 'reporté (tranche 2)']] }, { title: 'Revue : tranche 2 : 2026-11-22' }])
 
   // Code and review.md committed, then the review recorded at that commit (spec committed after it).
   function reviewedWithReviewText(reviewText) {
@@ -20,8 +20,8 @@ describe('refusing open review points in the CLI', () => {
 
   for (const [label, options] of [['revue de tranche', { slice: 2 }], ['revue du chantier', { slice: 'chantier', extra: { last_slice: '3' } }]]) {
     it(`set-reviewed refuse un point ouvert de la copie de travail de review.md (${label}), sans rien écrire dans la spec [TEC-15 AC-8]`, () => {
-      const { directory } = implementedSlice(options)
-      writeFileSync(reviewPath(directory), openPoint)
+      const { directory } = tracedSlice(options)
+      writeFileSync(reviewPath(directory), openPoint.replace('tranche 2', options.slice === 'chantier' ? 'chantier' : 'tranche 2'))
       const before = specFileText(directory, 'FEAT-20')
       const { status, output } = atelierRun(directory, 'set-reviewed')
       assert.notEqual(status, 0, output)
@@ -32,7 +32,7 @@ describe('refusing open review points in the CLI', () => {
   }
 
   it('set-reviewed enregistre la revue quand tous les points de la copie de travail sont traités [TEC-15 AC-8]', () => {
-    const { directory } = implementedSlice({ slice: 2 })
+    const { directory } = tracedSlice({ slice: 2 })
     writeFileSync(reviewPath(directory), allTreated)
     atelierOk(directory, 'set-reviewed')
     assert.equal(specData(directory, 'FEAT-20').slice, '3')
@@ -63,7 +63,7 @@ describe('refusing open review points in the CLI', () => {
   })
 
   it('un point reporté (tranche 2) ne bloque pas set-reviewed [TEC-15 AC-16]', () => {
-    const { directory } = implementedSlice({ slice: 2 })
+    const { directory } = tracedSlice({ slice: 2 })
     writeFileSync(reviewPath(directory), postponed)
     atelierOk(directory, 'set-reviewed')
     assert.equal(specData(directory, 'FEAT-20').slice, '3')

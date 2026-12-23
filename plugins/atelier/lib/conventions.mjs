@@ -170,7 +170,10 @@ export function closesFollowUp(template, subject) {
 // Whether a work item identifier is read by `atelier next-id` for a branch and a commit template
 // (`template` is valid, or null): the branch carries it, or the subject built from the template does.
 // The same functions as next-id decide.
-export function reservesIdentifier(id, branch, template) {
+// In a companion, next-id reads the companion only: its folders are the source, whatever the
+// conventions, so every identifier is reserved (`companion`).
+export function reservesIdentifier(id, branch, template, companion = false) {
+  if (companion) return true
   const wanted = id.toUpperCase()
   if (branchNameIdentifiers(branch ?? '').includes(wanted)) return true
   if (template === null) return false

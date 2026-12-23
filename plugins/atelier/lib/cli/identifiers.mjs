@@ -3,7 +3,7 @@
 import { execFileSync } from 'node:child_process'
 import { existsSync, readFileSync, readdirSync } from 'node:fs'
 import { join } from 'node:path'
-import { parseFrontMatter, FIXED_NAMES } from '../common.mjs'
+import { atelierRootOf, DEFAULT_CONFIG, parseFrontMatter, FIXED_NAMES, shortRefName } from '../common.mjs'
 import {
   branchNameIdentifiers,
   commitSubjectIdentifiers,
@@ -11,6 +11,7 @@ import {
 } from '../identifiers.mjs'
 import { resolveTemplate, subjectIdentifier } from '../conventions.mjs'
 import { noActiveWorkItemMessage, resolveActiveWorkItem } from '../pointer.mjs'
+import { defaultBranchCandidatesOf, defaultBranchRemote } from './remote.mjs'
 import { readPointerEntries, readSpecHeaders } from './pointer.mjs'
 import { findProjectRoot, gitOutput, requireConfig } from './common.mjs'
 
@@ -21,7 +22,7 @@ export function currentBranch(projectRoot) {
 }
 
 export function findWorkItemDirectory(projectRoot, config, workItemId) {
-  const workItemsRoot = join(projectRoot, config.workItemsDir)
+  const workItemsRoot = join(atelierRootOf(projectRoot, config), config.workItemsDir)
   if (!existsSync(workItemsRoot)) {
     return null
   }
@@ -45,22 +46,53 @@ export function readWorkItem(projectRoot, config, workItemId) {
   return { id: workItemId, directory, spec, files: readdirSync(directory), plan, reviewText }
 }
 
-// refs/remotes/origin/HEAD is missing from cloud clones, hence the fallbacks.
-const BASE_REF_CANDIDATES = ['refs/remotes/origin/HEAD', 'origin/main', 'origin/master', 'main', 'master']
+// The refs that may designate the default branch come from the rule of the remote (cli/remote.mjs):
+// <R>/HEAD is missing from cloud clones, hence <R>/main and <R>/master.
 
-export function defaultBaseRef(projectRoot) {
-  return BASE_REF_CANDIDATES.find(
-    (ref) => gitOutput(projectRoot, ['rev-parse', '--verify', '--quiet', `${ref}^{commit}`]) !== null,
-  ) ?? null
+// Resolved once per repository root and per call of `main` (ADR 0033: emptied by clearBaseRefCache at the
+// start of each call): only the fetch of the not-found path (`decideWithFetch`) moves these refs during a
+// call, and it then empties this cache.
+const baseRefByRoot = new Map()
+const abbreviatedByRef = new Map()
+
+export function clearBaseRefCache() {
+  baseRefByRoot.clear()
+  abbreviatedByRef.clear()
 }
 
-// Short name of the default branch behind a base ref: origin/HEAD → origin/main → main.
-// null when origin/HEAD cannot be resolved: the default branch is then unknown.
+export function defaultBaseRef(projectRoot) {
+  if (!baseRefByRoot.has(projectRoot)) {
+    baseRefByRoot.set(projectRoot, defaultBranchCandidatesOf(projectRoot).candidates.find(
+      (ref) => gitOutput(projectRoot, ['rev-parse', '--verify', '--quiet', `${ref}^{commit}`]) !== null,
+    ) ?? null)
+  }
+  return baseRefByRoot.get(projectRoot)
+}
+
+// `rev-parse --abbrev-ref <ref>`, read once per root and ref.
+function abbreviatedRef(projectRoot, ref) {
+  const key = `${projectRoot}\0${ref}`
+  if (!abbreviatedByRef.has(key)) abbreviatedByRef.set(key, gitOutput(projectRoot, ['rev-parse', '--abbrev-ref', ref]))
+  return abbreviatedByRef.get(key)
+}
+
+// Short name of the default branch behind a base ref: <R>/HEAD → <R>/main → main.
+// null when <R>/HEAD cannot be resolved: the default branch is then unknown.
 export function defaultBranchName(projectRoot, base) {
-  const resolved = base === 'refs/remotes/origin/HEAD'
-    ? gitOutput(projectRoot, ['rev-parse', '--abbrev-ref', base])
-    : base
-  return resolved ? resolved.replace(/^origin\//, '') : null
+  const resolved = base.endsWith('/HEAD')
+    ? abbreviatedRef(projectRoot, base)
+    : shortRefName(base)
+  if (!resolved) return null
+  const remote = defaultBranchRemote(projectRoot).remote
+  return remote && resolved.startsWith(`${remote}/`) ? resolved.slice(remote.length + 1) : resolved
+}
+
+// Reference branch as the ref the index knows it by (`origin/main`, `main`), or null when unknown:
+// the default base ref, with <R>/HEAD resolved to its target (the remote-tracking ref is read,
+// never the local branch of the same name).
+export function referenceBranchRef(projectRoot, base = defaultBaseRef(projectRoot)) {
+  if (!base) return null
+  return base.endsWith('/HEAD') ? abbreviatedRef(projectRoot, base) || null : shortRefName(base)
 }
 
 // The pointer entry of the branch, else the unique work item declaring it (see resolveActiveWorkItem).
@@ -96,21 +128,23 @@ function gitLines(projectRoot, gitArguments) {
   }
 }
 
+// In a companion, the three sources are the companion's: the code repository holds none of the identifiers.
 // Each source has its own extraction rule: work item folders as they are, bracketed identifiers of
 // commit subjects (and those following `commitTemplate`, when not null), identifiers opening a
 // segment of branch names.
 export function collectUsedIdentifiers(projectRoot, config, commitTemplate = null) {
   const names = []
-  const workItemsRoot = join(projectRoot, config.workItemsDir)
+  const atelierRoot = atelierRootOf(projectRoot, config)
+  const workItemsRoot = join(atelierRoot, config.workItemsDir)
   if (existsSync(workItemsRoot)) {
     names.push(...readdirSync(workItemsRoot))
   }
-  for (const subject of gitLines(projectRoot, ['log', '--all', '--format=%s', '-n', '5000'])) {
+  for (const subject of gitLines(atelierRoot, ['log', '--all', '--format=%s', '-n', '5000'])) {
     names.push(...commitSubjectIdentifiers(subject))
     const declared = commitTemplate === null ? null : subjectIdentifier(commitTemplate, subject)
     if (declared) names.push(declared)
   }
-  for (const branch of gitLines(projectRoot, ['branch', '--all', '--format=%(refname:short)'])) {
+  for (const branch of gitLines(atelierRoot, ['branch', '--all', '--format=%(refname:short)'])) {
     names.push(...branchNameIdentifiers(branch))
   }
   return names
@@ -119,7 +153,8 @@ export function collectUsedIdentifiers(projectRoot, config, commitTemplate = nul
 export function commandNextId([type]) {
   const projectRoot = findProjectRoot()
   const config = requireConfig(projectRoot)
-  const resolved = resolveTemplate(config, 'commitFormat')
+  // commitFormat only governs the project repository: the commits of a companion follow the default convention.
+  const resolved = config.mode === 'companion' ? { template: DEFAULT_CONFIG.commitFormat } : resolveTemplate(config, 'commitFormat')
   if (resolved.error) {
     console.error(resolved.error)
     process.exit(1)

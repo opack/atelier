@@ -12,7 +12,7 @@ import { readSource, mjsFiles } from './helpers.mjs'
 // expression of lib/. Comments do not count.
 
 const libDirectory = join(dirname(fileURLToPath(import.meta.url)), '..', 'lib')
-const CLOSED_LIST = ['spec.md', 'plan.md', 'review.md', 'report.md', 'decisions.md', 'docs/work-items', 'docs/decisions', 'docs(work-items)']
+const CLOSED_LIST = ['spec.md', 'plan.md', 'review.md', 'report.md', 'decisions.md', 'docs/work-items', 'docs/adr', 'adr', 'rejected', 'superseded', 'docs(work-items)']
 const NAME_EDGE = '[\\p{L}\\p{N}_.-]'
 
 // A name is found when neither preceded nor followed by a letter, a digit, `_`, `-` or `.`.
@@ -53,10 +53,8 @@ describe('noms fixes des chantiers dans lib/', () => {
     assert.deepEqual(Object.values(FIXED_NAMES).sort(), [...CLOSED_LIST.filter((name) => name !== 'docs(work-items)'), 'docs', 'work-items'].sort())
   })
 
-  it('la configuration par défaut lit docs/work-items et ne connaît plus chantiersDir [TEC-39 AC-1, AC-4]', () => {
+  it('la configuration par défaut lit docs/work-items [TEC-39 AC-1, AC-4]', () => {
     assert.equal(DEFAULT_CONFIG.workItemsDir, 'docs/work-items')
-    assert.equal(DEFAULT_CONFIG.decisionsDir, 'docs/decisions')
-    assert.equal('chantiersDir' in DEFAULT_CONFIG, false)
   })
 
   it('signale un nom fixe dans une chaîne, un gabarit ou un message [TEC-39 AC-4]', () => {
@@ -67,7 +65,7 @@ describe('noms fixes des chantiers dans lib/', () => {
     assert.equal(nameProblems('const a = `${x}/report.md`').length, 1)
     assert.equal(nameProblems('const a = `Commite : docs(work-items): [${id}] review`').length, 1)
     assert.equal(nameProblems("const a = 'docs/work-items/FEAT-1-x/spec.md'").length, 2)
-    assert.equal(nameProblems("const a = 'docs/decisions/0001-x.md'").length, 1)
+    assert.equal(nameProblems("const a = 'docs/adr/0001-x.md'").length, 2)
   })
 
   it('signale un nom fixe dans une expression régulière [TEC-39 AC-4]', () => {
@@ -110,5 +108,26 @@ describe('noms fixes des chantiers dans lib/', () => {
       return nameProblems(name === 'common.mjs' ? withoutFixedNames(source) : source).map((problem) => `${name} : ${problem}`)
     })
     assert.deepEqual(problems, [], 'tirer ces noms de FIXED_NAMES (lib/common.mjs) au lieu de les écrire en dur')
+  })
+
+  it('la configuration par défaut lit docs/adr, identique à FIXED_NAMES [FEAT-53 AC-13]', () => {
+    assert.equal(DEFAULT_CONFIG.adrDir, 'docs/adr')
+    assert.equal(DEFAULT_CONFIG.adrDir, FIXED_NAMES.adrDir)
+  })
+
+  it('FIXED_NAMES porte le dossier des ADR et les noms adr, rejected, superseded [FEAT-53 AC-13]', () => {
+    assert.equal(FIXED_NAMES.adrDir, 'docs/adr')
+    assert.equal(FIXED_NAMES.adr, 'adr')
+    assert.equal(FIXED_NAMES.rejected, 'rejected')
+    assert.equal(FIXED_NAMES.superseded, 'superseded')
+  })
+
+  it('signale adr, rejected et superseded écrits seuls, pas dans un mot plus long [FEAT-53 AC-13]', () => {
+    assert.equal(nameProblems("const a = 'lance /atelier:adr 0014'").length, 1)
+    assert.equal(nameProblems("const a = `${dir}/adr/rejected/${file}`").length, 2)
+    assert.equal(nameProblems("const a = 'docs/adr/superseded'").length, 3)
+    assert.equal(nameProblems('const a = /^adr\\/rejected\\//').length, 2)
+    assert.deepEqual(nameProblems("const a = 'adrDir'"), [])
+    assert.deepEqual(nameProblems("const a = 'loadr adr-new rejected.x superseded_by'"), [])
   })
 })

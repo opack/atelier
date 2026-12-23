@@ -1,3 +1,5 @@
+# Normalize all text files to LF in the working tree, whatever core.autocrlf says.
+* text=auto eol=lf
 # Windows launcher: cmd expects CRLF line endings.
 *.cmd text eol=crlf
 # Node CLI run through its shebang: a CR would break `#!/usr/bin/env node`.

@@ -39,9 +39,10 @@ export default defineConfig({
       {
         text: 'Commencer',
         items: [
-          { text: 'Pourquoi atelier ?', link: '/guide/pourquoi' },
+          { text: 'Raison d’être', link: '/guide/pourquoi' },
           { text: 'Démarrage rapide', link: '/guide/demarrage-rapide' },
           { text: 'Vue d’ensemble du cycle', link: '/guide/vue-ensemble' },
+          { text: 'La commande réduite', link: '/guide/commande-reduite' },
         ],
       },
       {
@@ -51,6 +52,7 @@ export default defineConfig({
           { text: 'Le chantier', link: '/fondations/chantier' },
           { text: 'Types de chantier', link: '/fondations/types' },
           { text: 'La trace : dossier de chantier', link: '/fondations/trace' },
+          { text: 'La supervision', link: '/fondations/supervision' },
         ],
       },
       {
@@ -73,15 +75,17 @@ export default defineConfig({
         items: [
           { text: 'Projet prêt pour l’IA', link: '/projet/pret-pour-ia' },
           { text: 'Installer atelier', link: '/projet/installation' },
+          { text: 'Le dépôt compagnon', link: '/projet/compagnon' },
         ],
       },
       {
         text: 'Travailler avec l’agent',
         items: [
           { text: 'Les sous-agents', link: '/agent/modes' },
+          { text: 'L’autopilot', link: '/agent/autopilot' },
           { text: 'Sessions et worktrees', link: '/agent/sessions' },
           { text: 'Relire du code généré', link: '/agent/revue' },
-          { text: 'Ce qui reste humain', link: '/agent/responsabilites' },
+          { text: 'La part de l’humain', link: '/agent/responsabilites' },
           { text: 'Collaborer', link: '/agent/collaborer' },
         ],
       },

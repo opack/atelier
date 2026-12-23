@@ -1,20 +1,16 @@
 import assert from 'node:assert/strict'
-import { writeFileSync } from 'node:fs'
+import { existsSync, writeFileSync } from 'node:fs'
 import { join } from 'node:path'
 import { describe, it } from 'node:test'
 import { template, makeRepository, atelierRun } from './helpers.mjs'
+import { clientWithDecoys, companionRepository, configDirectory, inClient, writeRegistry } from './helpers-companion.mjs'
 
 // The « Process (atelier) » section of CLAUDE.md: its template, `atelier check-process`, and the
-// section rendered from the configuration by `atelier template process` (FEAT-47: work items
-// directory and declared branch and commit conventions).
+// section rendered from the configuration by `atelier template process` (work items directory and
+// declared branch and commit conventions).
 
 describe('process section of CLAUDE.md', () => {
   const processLines = () => template('process').split(/\r?\n/).filter((line) => line.trim())
-
-  it('le template de la section Process existe et parle de l’EPIC et des relations [FEAT-4 AC-12]', () => {
-    assert.ok(processLines().includes('## Process (atelier)'))
-    assert.ok(processLines().some((line) => /EPIC/.test(line) && /rel_/.test(line)))
-  })
 
   it('liste toutes les lignes quand la section est absente [FEAT-4 AC-12]', () => {
     const directory = makeRepository('main')
@@ -86,7 +82,7 @@ describe('process section rendered from the declared conventions', () => {
     return nonEmpty(renderedText).filter((line) => !templateLines.has(line))
   }
 
-  it('sans clé déclarée, template process imprime la section d’aujourd’hui, identique au template du plugin [FEAT-47 AC-13]', () => {
+  it('sans clé déclarée, template process imprime la section par défaut, identique au template du plugin [FEAT-47 AC-13]', () => {
     const directory = makeRepository('main')
     const text = rendered(directory)
     assert.equal(text, template('process'))
@@ -166,5 +162,33 @@ describe('process section rendered from the declared conventions', () => {
     const result = atelierRun(directory, 'check-process')
     assert.equal(result.status, 1, result.output)
     assert.match(result.output, /commitFormat/)
+  })
+})
+
+describe('check-process in a companion', () => {
+  it('sort en erreur avec un message, sans CLAUDE.md à vérifier [FEAT-52 AC-20]', () => {
+    const configDir = configDirectory()
+    const project = clientWithDecoys()
+    writeRegistry(configDir, { 'github.com/client/app': companionRepository() })
+    const result = inClient(project, configDir, 'check-process')
+    assert.equal(result.status, 1, result.output)
+    assert.match(result.stderr, /compagnon/)
+    assert.equal(existsSync(join(project, 'CLAUDE.md')), false)
+  })
+})
+
+describe('process section rendered with the ADR directory', () => {
+  const configure = (directory) => writeFileSync(join(directory, '.claude', 'atelier.json'), JSON.stringify({ workItemsDir: 'docs/work-items', adrDir: 'notes/adr/' }))
+
+  it('template process nomme l’adrDir déclaré et check-process accepte la section rendue [FEAT-53 AC-16]', () => {
+    const directory = makeRepository('main')
+    configure(directory)
+    const result = atelierRun(directory, 'template', 'process')
+    assert.equal(result.status, 0, result.output)
+    assert.ok(result.output.includes('notes/adr/'), result.output)
+    assert.ok(!result.output.includes('docs/adr/'), result.output)
+    writeFileSync(join(directory, 'CLAUDE.md'), `# Projet\n\n${result.output}\n## Autre\nTexte.\n`)
+    const check = atelierRun(directory, 'check-process')
+    assert.equal(check.status, 0, check.output)
   })
 })

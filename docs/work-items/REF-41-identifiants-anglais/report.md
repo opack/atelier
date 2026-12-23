@@ -50,6 +50,7 @@ Les 54 identifiants français du code du plugin (`chantier`, `revue`, `bilan`, `
 ## 7. Suites
 - F1 : la valeur `"chantier"` de `slice` (front matter, `status --json`) et l'étape `chantier-review` de `list --json` restent des valeurs françaises en dur dans `lib/` (`close.mjs`, `list.mjs`, `slices.mjs`) ; elles relèvent du multilingue d'EPIC-14 (passage par `VOCABULARY` ou valeurs machine anglaises).
 - F2 : `lib/cli/next-step.mjs` garde `workItem: workItem`, reste mécanique de `chantier: chantier` ; à raccourcir au passage d'un prochain chantier (pas ici : la preuve exigeait l'égalité des jetons).
+  - écartée le 2026-12-02 : cosmétique, sans effet sur le comportement.
 
 ## 8. Verdict de revue
 Tranche 1 : revues 1 et 2 ; tranche 2 : revues 1 et 2 ; tranche 3 : revues 1 et 2 ; revue du chantier sans point (commit revu b2efacd, revue enregistrée au commit 8bf3fcc).

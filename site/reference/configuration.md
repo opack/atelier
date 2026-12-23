@@ -3,51 +3,60 @@
 Les hooks ne font rien dans un projet sans `.claude/atelier.json`.
 
 ::: warning Un garde-fou, pas une barrière
-Les hooks empêchent d’**oublier** la méthode, pas de la **contourner** délibérément. Les écritures par le shell ne sont détectées qu’en fin de tour, et rien n’est annulé. Voir [Garanties et limites](./limites).
+Les hooks empêchent d’oublier la méthode, pas de la contourner délibérément. Les écritures par le shell ne sont détectées qu’en fin de tour, et rien n’est annulé. Voir [Garanties et limites](./limites).
 :::
 
 ## Garde d’écriture
 
-Elle s’applique **avant chaque écriture par les outils d’édition** de Claude Code (`Edit`, `Write`, `MultiEdit`, `NotebookEdit`). Les règles sont évaluées **dans cet ordre**, et la première qui s’applique décide :
+Elle s’applique avant chaque écriture par les outils d’édition de Claude Code (`Edit`, `Write`, `MultiEdit`, `NotebookEdit`). Les règles sont évaluées dans cet ordre, et la première qui s’applique décide :
 
 | # | Règle | Décision |
 |---|---|---|
-| 1 | **Fichier hors du projet** (sous Windows, y compris sur un autre lecteur) | Autorisé : atelier ne régit que le projet |
+| 1 | **Fichier hors du projet** (sous Windows, y compris sur un autre lecteur) | Autorisé : atelier ne régit que le projet. Exception : le registre des compagnons, refusé partout avant toute autre règle, même en débrayage |
 | 2 | **Fichier sensible** (`sensitivePaths`) | Toujours refusé, même en débrayage |
-| 3 | **État d’atelier** : `.atelier/**` | Refusé |
-|   | `.claude/atelier.json` | Création autorisée (c’est ce que fait `/atelier:init`), modification et suppression refusées : la configuration est modifiée par l’humain |
-| 4 | **En-tête de spec** : `status`, `signed_by`, `signed_at`, `done_at`, `tests_commit`, `reviewed_commit`, `branch`, `slice`, `slice_base`, `slice_tdd`, `last_slice` | Ne changent que par la commande `atelier` |
+| 3 | **État d’atelier** : `.atelier/**` | Refusé, sauf un [compagnon](../projet/compagnon) rangé sous `.atelier/` (`.atelier/companion/`) : la racine d’atelier se teste d’abord, ses documents suivent les règles ordinaires du compagnon (voir plus bas), et le reste de `.atelier/` (pointeur, débrayage) reste de l’état |
+|   | `.claude/atelier.json` | Création autorisée (c’est ce que fait `/atelier:init`), modification et suppression refusées : la configuration est modifiée par l’utilisateur |
+| 4 | **ADR figé** : fichier d’ADR (`NNNN-<slug>.md`) du dossier des ADR (`adrDir`, sous-dossiers compris, donc accepté ou remplacé) ou d’un `adr/rejected/` de chantier, existant ou non | Refusé, même en débrayage ; le message renvoie à `/atelier:adr` |
+|   | ADR proposé (dans `adr/` du chantier, hors `rejected/`) ; fichier qui n’est pas un ADR (`.gitkeep`) | Règles ordinaires : la suite du tableau s’applique |
+| 5 | **En-tête de spec** : `status`, `signed_by`, `signed_at`, `done_at`, `tests_commit`, `reviewed_commit`, `reviewed_companion_commit`, `branch`, `slice`, `slice_base`, `slice_tdd`, `last_slice`, `spec_reviewed_at`, `tests_reviewed_at`, `overfit_checked_at`, `adrs_reviewed` | Ne changent que par la commande `atelier` |
 |   | `tdd` | Libre en brouillon ; ensuite, seulement par `atelier set-tdd`, tracé en amendement |
 |   | `id`, `type` | Figés dès que la spec n’est plus en brouillon |
 |   | Réécriture complète d’une spec non brouillon (`abandoned` compris) | Refusée |
 |   | Corps ou autre champ d’en-tête d’une spec non brouillon | Refusés sans nouvelle entrée datée à la fin de « Amendements » ; entrées existantes intouchables ; une seule section (voir [Amender la spec](../cycle/amendement)) |
 |   | Édition de spec impossible à vérifier, version commitée illisible | Refusée |
-| 5 | **Chemins libres** (`freePaths`) | Autorisés |
-| 6 | **Débrayage actif** sur la branche | Autorisé |
-| 7 | **Sans chantier signé** : branche sans chantier (`main`, HEAD détachée), spec en brouillon, chantier clos (`done` ou `abandoned`) | Refusé. Un chantier clos rebloque le code : il faut en ouvrir un nouveau |
-| 8 | **TDD** (si la tranche en cours est en TDD : `slice_tdd`, sinon `tdd` du chantier) | Phase tests : seuls les fichiers de `testPaths`. Phase implémentation : ces fichiers sont refusés |
+| 6 | **Chemins libres** (`freePaths`) | Autorisés |
+| 7 | **Débrayage actif** sur la branche | Autorisé |
+| 8 | **Sans chantier signé** : branche sans chantier (`main`, HEAD détachée), spec en brouillon, chantier clos (`done` ou `abandoned`) | Refusé. Un chantier clos rebloque le code : il faut en ouvrir un nouveau |
+| 9 | **TDD** (si la tranche en cours est en TDD : `slice_tdd`, sinon `tdd` du chantier) | Phase tests : seuls les fichiers de `testPaths`. Phase implémentation : ces fichiers sont refusés |
 
-Une spec est « non brouillon » dès qu’elle ne l’est plus dans le fichier **ou** dans sa version commitée (`HEAD`). Le corps est comparé à la version commitée : on peut écrire l’entrée d’amendement, puis modifier la spec en plusieurs éditions.
+Avec un [compagnon](../projet/compagnon#cycle-d-un-chantier-en-compagnon) (y compris rangé sous `.atelier/companion/`, où la racine d’atelier prime sur la racine du code), les fichiers du compagnon suivent les règles 2 à 5 (fichiers sensibles, `.claude/atelier.json` du compagnon, ADR figés, spec) et sont libres sinon. Le registre des compagnons est refusé dans tous les modes (voir ci-dessous), et la création de `.claude/atelier.json` dans le projet l’est aussi.
 
-Sous Windows et macOS, les chemins sont comparés **sans tenir compte de la casse**.
+Une spec est « non brouillon » dès qu’elle ne l’est plus dans l’un des deux : le fichier ou sa version commitée (`HEAD`). Le corps est comparé à la version commitée : l’entrée d’amendement peut donc être écrite d’abord, puis la spec modifiée en plusieurs éditions.
 
-En cas d’erreur (configuration illisible, par exemple), la garde **refuse** plutôt que de laisser passer.
+Sous Windows et macOS, les chemins sont comparés sans tenir compte de la casse.
+
+En cas d’erreur (configuration illisible, par exemple), la garde refuse plutôt que de laisser passer.
 
 ## Contrôle de fin de tour
 
-Il s’exécute quand l’agent s’apprête à rendre la main.
+Le contrôle s’exécute quand l’agent s’apprête à rendre la main.
 
-1. **Phase tests (TDD)** : aucun contrôle, des tests rouges sont attendus.
-2. **Phase implémentation (TDD)** : si un test figé a été modifié depuis `tests_commit`, y compris par le shell ou par un commit, le tour est bloqué.
-3. **Code modifié sans chantier signé** : du code changé hors des chemins libres, sans débrayage (typiquement par le shell), bloque le tour **une fois** et l’agent doit vous le signaler. Un même état de l’arbre de travail n’est signalé qu’une fois.
-4. **Contrôles du projet** (`checks`) : lancés seulement si du code a changé hors des chemins libres, de `workItemsDir` et de `.atelier/`, **et** si cet état n’est pas déjà passé au vert (par ce hook, ou par `atelier checks`, `close-check` ou `set-status done`). Rouge : l’agent continue.
-5. **Anti-boucle** : si l’agent bute sans rien changer à l’arbre de travail depuis le blocage précédent, il est autorisé à s’arrêter, et l’échec vous est montré **une fois**. Les contrôles ne sont pas relancés sur un état connu comme rouge. Tant que l’agent fait progresser le code, il continue d’itérer.
+1. **ADR figé modifié** : une modification non commitée d’un ADR accepté, remplacé ou rejeté (ajout, changement, suppression, déplacement) bloque le tour une seule fois par état de l’arbre de travail, dans toutes les phases, avec ou sans chantier actif, débrayage compris. Si l’agent a fait la modification par le shell, il la signale à l’utilisateur ; il la commite si elle vient de `/atelier:adr`, et ne la défait jamais. Sur ce même état, la fin de tour suivante passe aux étapes ci-dessous.
+2. **Phase tests (TDD)** : aucun autre contrôle, des tests rouges sont attendus.
+3. **Phase implémentation (TDD)** : si un test figé a été modifié depuis `tests_commit`, y compris par le shell ou par un commit, le tour est bloqué.
+4. **Code modifié sans chantier signé** : du code changé hors des chemins libres, sans débrayage (typiquement par le shell), bloque le tour une seule fois et l’agent doit le signaler à l’utilisateur. Un même état de l’arbre de travail n’est signalé qu’une fois.
+5. **Contrôles du projet** (`checks`) : lancés seulement si du code a changé hors des chemins libres, de `workItemsDir` et de `.atelier/`, et si cet état n’est pas déjà vert : vert au niveau complet (par ce hook, ou par `atelier checks`, `close-check` ou `set-status done`) ou, quand au moins un contrôle déclare une [commande réduite](#commande-reduite-d-un-controle) valide, vert à n’importe quel niveau. Rouge : l’agent continue. Les contrôles tournent à l’un de deux niveaux :
+   - **complet** : chaque contrôle lance sa commande complète (`command`). C’est le cas sans commande réduite valide déclarée, sans dernier vert connu et lisible (jamais vu, ou arbre élagué par git), ou si git ne peut pas calculer les fichiers changés ;
+   - **réduit** : sinon, chaque contrôle qui déclare une commande réduite valide la lance, avec la liste des fichiers de code changés depuis le dernier vert, réduit ou complet ; les autres lancent leur commande complète. Si aucun fichier de code n’a changé depuis ce dernier vert, rien n’est lancé et l’état est noté vert au niveau réduit.
 
-En cas d’erreur, ce hook **ne bloque pas**, mais le signale.
+   Les contrôles tournent dans l’ordre de la configuration, le premier échec arrête la série, et le message cite la commande réellement lancée. Un passage n’est un vert complet que si toutes les commandes lancées étaient complètes ; sinon, c’est un vert réduit, qui ne vaut pas pour `atelier checks`, `close-check` ni `set-status done` : ils lancent alors les commandes complètes. Voir [La commande réduite](../guide/commande-reduite).
+6. **Anti-boucle** : si l’agent bute sans rien changer à l’arbre de travail depuis le blocage précédent, il est autorisé à s’arrêter, et l’échec est montré à l’utilisateur une seule fois. Les contrôles ne sont pas relancés sur un état connu comme rouge. Tant que l’agent fait progresser le code, il continue d’itérer.
 
-## Au démarrage d’une session
+En cas d’erreur, ce hook ne bloque pas, mais signale l’erreur.
 
-Rappelle la branche, le chantier actif, son statut, ses documents, l’état de sa revue et la prochaine étape.
+## Démarrage d’une session
+
+Au démarrage d’une session, le hook rappelle la branche, le chantier actif, son statut, son niveau de supervision (hors EPIC), ses documents, l’état de sa revue et la prochaine étape. Avec un [compagnon](../projet/compagnon#cycle-d-un-chantier-en-compagnon), le démarrage change : il nomme le compagnon, injecte la section « Process » rendue pour sa configuration, et donne le motif quand le compagnon est inutilisable.
 
 Sans chantier actif (hors HEAD détachée), le hook liste aussi les chantiers ouverts sans `branch:` (un EPIC sans branche d’intégration est exclu) en proposant `/atelier:use <ID>`. Il signale un pointeur `.atelier/pointer.json` illisible (traité comme vide) ou ses entrées invalides (ignorées).
 
@@ -56,11 +65,13 @@ Sans chantier actif (hors HEAD détachée), le hook liste aussi les chantiers ou
 Au-dessus de la zone de saisie, un bandeau rappelle en permanence où en est le chantier actif :
 
 ```
-atelier · FEAT-35 Lister les chantiers · tranche 2/5 · tests d’abord · feat/FEAT-35-lister
+atelier · FEAT-35 Lister les chantiers · tranche 2/5 · tests d’abord · supervision légère · feat/FEAT-35-lister
 Tests d’abord : écrire les tests, vérifier qu’ils échouent, les commiter (aucune implémentation) : /atelier:write-tests
 ```
 
 - **Première ligne** : identifiant du chantier et son titre, la tranche en cours (ou « revue du chantier »), la phase (« à planifier », « tests d’abord », « implémentation », « implémentation sans TDD », « brouillon », « clos »…), les avertissements « débrayage » et « revue obsolète », puis la branche.
+- **Niveau de supervision** : pour un chantier hors EPIC, un segment « supervision complète », « supervision légère » ou « supervision minimale » suit la phase ; « supervision invalide » quand il ne peut pas être résolu ; le segment passe en avertissement quand la spec ou la configuration a un problème de supervision. Un EPIC ou un chantier sans spec n’en affiche pas.
+- **Fork** : un segment « fork de `<branche>` », en avertissement, quand le chantier est mené en fork (`use --here`) : `<branche>` est le `branch:` de l’arbre courant.
 - **Seconde ligne**, grisée : la prochaine étape, celle de `/atelier:status`.
 - **Sans chantier actif** : `atelier · aucun chantier actif · <branche>`, puis « Aucun chantier actif sur cette branche. Ouvre un chantier avec `/atelier:new`, ou rattache un chantier existant avec `/atelier:use <ID>`. ».
 - **Plusieurs chantiers déclarent la branche** (`branch:`) sans pointeur pour les départager : `atelier · plusieurs chantiers candidats · <branche>`, en avertissement, puis la prochaine étape qui les nomme et propose `/atelier:use <ID>`.
@@ -70,18 +81,53 @@ Une ligne plus large que la fenêtre continue sur la ligne suivante : rien n’e
 
 Il se rafraîchit au démarrage de la session et après `/clear`, à la fin de chaque tour, et après chaque appel des outils qui peuvent changer l’état (Bash, PowerShell, Edit, Write, MultiEdit, NotebookEdit), qu’il ait réussi ou échoué. `/atelier:status` le rafraîchit donc toujours. Il ne retarde aucun outil : il lance `atelier status --band` une fois l’outil terminé, en tâche de fond. Si la commande échoue ou dépasse 5 s, il garde son dernier état. Un changement de branche fait hors de Claude Code, dans un autre terminal, n’apparaît qu’au prochain appel d’un de ces outils, à la fin du tour ou sur `/atelier:status`.
 
-**Où il s’affiche** : dans le terminal et dans l’app desktop (onglet Code, session locale), à partir de la version de Claude Code indiquée dans [Garanties et limites](./limites#la-version-de-claude-code). Les fils de Projet de claude.ai n’affichent pas les bandeaux des plugins : utilisez-y `/atelier:status`.
+Le bandeau s’affiche dans le terminal et dans l’app desktop (onglet Code, session locale), à partir de la version de Claude Code indiquée dans [Garanties et limites](./limites#la-version-de-claude-code). Les fils de Projet de claude.ai n’affichent pas les bandeaux des plugins : y utiliser `/atelier:status`.
 
 C’est un *mod* Claude Code (`hooks/band.mjs`, déclaré sous `modules` dans `hooks/hooks.json`). Il ne calcule rien lui-même : tout le contenu vient de `atelier status --band`.
 
+## Statut en fin de réponse
+
+Là où le bandeau n’est pas dessiné (Orca, sessions cloud), l’option `status_footer` reprend le bandeau d’état à la fin de chaque réponse finale du fil principal : un séparateur, la ligne d’état (identifiant et avertissements en gras), puis la prochaine étape en italique.
+
+```
+---
+
+**atelier** · **FEAT-35 Lister les chantiers** · tranche 2/5 · tests d’abord · supervision légère · feat/FEAT-35-lister  
+*Tests d’abord : écrire les tests, vérifier qu’ils échouent, les commiter (aucune implémentation) : /atelier:write-tests*
+```
+
+- **Option du plugin**, de type booléen, désactivée par défaut. Elle s’active par `/plugin configure atelier` (clé `status_footer`) et ne passe pas par `.claude/atelier.json`.
+- **Globale** : comme toute option du plugin, elle vaut pour tous les projets et tous les clients de l’utilisateur. Dans le CLI et dans l’app desktop en session locale, où le bandeau est déjà affiché, le pied le double : c’est accepté.
+- **À désactiver pour un usage scripté** (`claude -p`, hôte du SDK) : le pied fait partie de la réponse finale, et un script qui la lit le recevrait.
+- Dans un dépôt sans atelier, il n’y a pas de pied.
+- Un changement de l’option vaut dès le message suivant, sans nouvelle session.
+- Quand le contrôle de fin de tour d’atelier bloque la fin du tour et la relance, la réponse bloquée garde son pied et la suivante reçoit le sien : deux pieds dans le même tour, c’est accepté.
+- Le pied fait partie de la réponse enregistrée : il reste dans l’historique et le modèle le relit (environ 300 caractères par réponse finale).
+
+`/plugin configure atelier` écrit l’option dans `~/.claude/settings.json`. Pour l’activer sans `/plugin` (script d’installation d’une session cloud, Orca où `/plugin` n’existe pas), écrire cet extrait à la main :
+
+```json
+"pluginConfigs": {
+  "atelier@atelier": {
+    "options": { "status_footer": true }
+  }
+}
+```
+
+La clé est celle du plugin : `atelier@atelier` pour le plugin installé depuis la marketplace, `atelier@inline` pour un plugin chargé par `claude --plugin-dir`.
+
+Si `pluginConfigs` existe déjà, y ajouter l’entrée du plugin ; si l’entrée du plugin existe déjà (par exemple après un réglage des modèles des sous-agents), ajouter seulement `"status_footer": true` à ses `options`. Ne rien remplacer : un remplacement ferait perdre les autres options.
+
+Le contenu vient de `atelier status --band` (champ `footer`), comme celui du bandeau. Voir [Garanties et limites](./limites#le-pied-de-reponse) pour la version de Claude Code et le rendu.
+
 ## `.claude/atelier.json`
 
-Créé par `/atelier:init`, puis modifié **par vous** : l’agent ne peut pas le changer avec ses outils d’édition.
+Créé par `/atelier:init`, puis modifié par l’utilisateur : l’agent ne peut pas le changer avec ses outils d’édition.
 
 ```json
 {
   "workItemsDir": "docs/work-items",
-  "decisionsDir": "docs/decisions",
+  "adrDir": "docs/adr",
   "checks": [
     { "name": "types", "command": "npm run typecheck" },
     { "name": "lint", "command": "npm run lint" },
@@ -91,21 +137,45 @@ Créé par `/atelier:init`, puis modifié **par vous** : l’agent ne peut pas l
 }
 ```
 
-| Clé | Défaut | Rôle |
+| Clé | Valeur par défaut | Rôle |
 |---|---|---|
-| `workItemsDir` | `docs/work-items` | Dossier des chantiers. |
-| `decisionsDir` | `docs/decisions` | Dossier des ADR. |
-| `checks` | `[]` | Contrôles lancés en fin de tour, dans l’ordre. |
+| `workItemsDir` | `docs/work-items` | Dossier des chantiers, sans `/` final. |
+| `adrDir` | `docs/adr` | Dossier des ADR, sans `/` final. |
+| `checks` | `[]` | Contrôles lancés en fin de tour, dans l’ordre. Chacun a un nom (`name`) et une commande complète (`command`), et peut déclarer une commande réduite (`reducedCommand`, voir ci-dessous). |
 | `checkTimeoutSeconds` | `300` | Durée maximale d’un contrôle. |
 | `freePaths` | `docs/**`, `.claude/**` (sauf `atelier.json`), `CLAUDE.md`, `README.md`, `.gitignore` | Modifiables sans chantier signé. |
 | `sensitivePaths` | `.env`, `.env.*`, `*.pem`, `*.key`, `**/secrets/**` | Jamais modifiables par l’agent. |
 | `testPaths` | `*.test.*`, `*.spec.*`, `*.snap`, `**/__tests__/**`, `**/__snapshots__/**`, `test/**`, `tests/**`, `e2e/**` | Ce qui compte comme test pour le TDD. |
 | `branchFormat` | `<type>/<ID>-<slug>` | Convention de nom de branche d’un chantier (voir ci-dessous). |
 | `commitFormat` | `<prefix>(<scope>): [<ID>] <description>` | Convention de sujet de commit (voir ci-dessous). |
+| `wipLimit` | aucune | Nombre maximal de chantiers commencés (signés, pas clos, EPIC exclus). Entier strictement positif ; `atelier list --ready` affiche les travaux en cours et « limite atteinte » quand le nombre atteint la limite. Une autre valeur est ignorée, avec un avertissement sur la sortie d’erreur. |
+| `staleDays` | 14 | Nombre de jours sans commit sur la branche d’un chantier commencé au-delà duquel `atelier list --problems` et la section « Incohérences » de la page de `atelier overview` le disent à l’arrêt. Entier strictement positif ; une autre valeur est ignorée au profit de 14 (valeur par défaut), avec l’avertissement `invalid-stale-days` (sur la sortie d’erreur pour `atelier list --problems` en texte, seulement dans `warnings` avec `--json`, dans la page pour `atelier overview`). |
+| `epicPriority` | aucune | Liste d’identifiants d’EPIC, du plus prioritaire au moins prioritaire (casse ignorée, un doublon garde son premier rang). `atelier list --ready` trie chaque chantier selon le premier EPIC listé parmi ses ancêtres, puis par numéro ; les autres passent après. Un identifiant inconnu ou qui n’est pas un EPIC est ignoré avec un avertissement ; une valeur qui n’est pas une liste de chaînes est ignorée en entier. |
+| `supervision` | (absent : `full`) | Niveau de supervision par défaut des chantiers : `full`, `light` ou `minimal` (voir [La supervision](../fondations/supervision)). Une valeur hors de ces trois, ou qui n’est pas du texte, est une erreur signalée par `atelier check-spec` et `atelier status`, jamais un repli ; `""` vaut « non déclaré ». Le champ `supervision` de la spec l’emporte. Sans effet sur un EPIC. |
+
+## Commande réduite d’un contrôle
+
+Un contrôle de `checks` peut déclarer, en plus de sa commande complète, une commande réduite, clé `reducedCommand`, qui ne sert qu’en fin de tour :
+
+```json
+{
+  "checks": [
+    { "name": "lint", "command": "npm run lint" },
+    { "name": "tests", "command": "npm test", "reducedCommand": "node scripts/tests-reduits.mjs" }
+  ]
+}
+```
+
+- **Valeur par défaut** : aucune. Sans `reducedCommand`, le contrôle lance sa commande complète, comme un contrôle sans commande réduite ; c’est le cas de `lint` ci-dessus, même quand `tests` a une commande réduite.
+- **Ce qu’elle reçoit** : la variable d’environnement `ATELIER_CHANGED_FILES`, chemin absolu de `.atelier/changed-files`, qui liste un chemin par ligne (UTF-8, relatif à la racine du projet) les fichiers de code qui diffèrent du dernier état vert, réduit ou complet. Un fichier supprimé y figure, un fichier renommé y figure sous ses deux chemins ; les chemins libres, `workItemsDir` et `.atelier/` en sont exclus. Les noms ne passent jamais par le shell. Une commande complète est lancée sans cette variable.
+- **Usage** : seulement en fin de tour (voir [Contrôle de fin de tour](#controle-de-fin-de-tour), étape 5). `atelier checks`, `close-check` et `set-status done` lancent toujours les commandes complètes.
+- **Valeur invalide** (`""`, que des espaces, `null`, autre chose que du texte) : signalée par `atelier check-spec` (sans changer son code de sortie, donc sans empêcher la signature) et par `atelier status` (aussi dans `checksProblems` de `--json`), jamais bloquante ; la fin de tour lance alors la commande complète de ce contrôle.
+
+Intérêt et écriture d’une commande réduite, exemples pour jest, vitest, nx, go test et pytest-testmon : voir [La commande réduite](../guide/commande-reduite).
 
 ## Conventions de branche et de commit
 
-atelier n’impose pas ses noms de branche ni ses sujets de commit : il applique ceux que le projet déclare. Sans clé, ce sont les siens, et rien ne change.
+atelier n’impose pas ses noms de branche ni ses sujets de commit : il applique ceux que le projet déclare. Sans clé, les conventions d’atelier s’appliquent.
 
 ```json
 {
@@ -128,41 +198,13 @@ Un modèle est refusé, avec un message qui nomme la clé, la règle enfreinte e
 
 Le refus n’a lieu que dans les commandes qui utilisent les conventions (`atelier status`, `atelier conventions`, `atelier check-commits`, `atelier check-process`, `atelier template process`, `atelier set-reviewed`, `atelier next-id`), jamais dans les hooks : une faute dans la configuration ne bloque pas sa correction.
 
-Les skills ne composent aucun nom : `atelier conventions branch` et `atelier conventions commit` les construisent, et `atelier check-commits` vérifie les sujets des commits du chantier avant la revue et la clôture (voir [Commandes](./commandes)). La section « Process (atelier) » du `CLAUDE.md`, rendue par `atelier template process`, cite les conventions déclarées ; après un changement de convention, `/atelier:init` remplace ses lignes de branche et de commits.
+Les skills ne composent aucun nom : `atelier conventions branch` et `atelier conventions commit` les construisent, et `atelier check-commits` vérifie les sujets des commits du chantier avant la revue et la clôture (voir [Commandes](./commandes)). La section « Process (atelier) » du `CLAUDE.md`, rendue par `atelier template process`, cite les conventions déclarées ; après un changement de convention, `/atelier:init` remplace ses lignes de branche et de commits. Les autres lignes absentes de la section y sont ajoutées sans retirer les anciennes : après un changement d’`adrDir`, l’ancienne ligne se retire à la main.
 
 La branche d’intégration d’un EPIC (`epic/<ID>-<slug>`) ne suit pas `branchFormat` : atelier calcule ce nom pour trouver la base des enfants.
 
-## Mise à jour vers 0.11
-
-Rupture pour tout projet en 0.10 ou avant : les fichiers de chantier changent de nom.
-
-Avant de commencer : migrez quand aucun chantier ouvert n’a de revue enregistrée (sinon, le déplacement de la spec la rend obsolète : refaites-la avec `/atelier:review`). Une branche ouverte avant la migration fusionne d’abord la branche par défaut, puis déplace son propre dossier et ses fichiers par `git mv`, comme à l’étape 1 : la fusion ne les déplace pas, et sans ce déplacement, la fusion de la branche recrée `docs/chantiers/`.
-
-À faire une fois, puis à commiter :
-
-1. renommez le dossier et les fichiers avec `git mv` : `docs/chantiers/` en `docs/work-items/`, puis, dans chaque chantier, `revue.md` en `review.md` et `bilan.md` en `report.md` ;
-2. dans `.claude/atelier.json`, renommez la clé `chantiersDir` en `workItemsDir` (une clé `chantiersDir` restante est ignorée sans message) ;
-3. dans la section « Process (atelier) » du `CLAUDE.md` du projet, remplacez à la main la ligne qui cite `docs/chantiers/` par celle du template (`atelier template process`) : `/atelier:init` ajoute la nouvelle sans retirer l’ancienne ;
-4. les commits de chantier utilisent désormais le scope `docs(work-items)` au lieu de `docs(chantiers)`.
-
-## Mise à jour vers 0.16
-
-Le bilan a deux sections, « Dette assumée » (rien à faire) et « Suites » (travail ou vérification à faire plus tard, une puce `F1`, `F2`… par suite). `atelier close-check` refuse un bilan qui garde l’ancienne section unique, et `atelier follow-ups` ne lit pas les anciens bilans.
-
-Pour suivre les suites d’un bilan déjà clos, répartissez son ancienne section entre les deux nouvelles, avec des identifiants `Fn`. C’est une exception datée au principe du bilan clos : consignez-la dans le journal de décisions du chantier qui fait la migration.
-
-## Mise à jour vers 0.18
-
-Sans `branchFormat` ni `commitFormat`, noms de branche, sujets de commit et titre de PR ne changent pas. Deux différences pourtant :
-
-- les fusions que demandent les skills (branche par défaut ou d’intégration dans une branche) gardent le message par défaut de git, au lieu de `[<ID>] merge <branche>` ;
-- `/atelier:review` et `/atelier:close` vérifient les sujets par `atelier check-commits`, plus strict que la seule présence de `[<ID>]` : un `feat: [FEAT-12] x` sans scope n’est plus conforme. Sur un chantier ouvert avant la mise à jour, un tel commit déjà poussé se consigne en exception de revue.
-
-Pour déclarer vos conventions, ajoutez les clés (voir [Conventions de branche et de commit](#conventions-de-branche-et-de-commit)), puis relancez `/atelier:init` : il remplace les lignes de branche et de commits de la section « Process (atelier) » du `CLAUDE.md`.
-
 ## Modèle et effort des sous-agents
 
-Ce sont des **options du plugin**, réglées par `/plugin configure atelier` et valables pour tous vos projets : elles ne passent pas par `.claude/atelier.json`. Pour chaque sous-agent, une option règle le modèle et une autre l’effort. L’ordre de résolution (argument de la commande, option, valeur recommandée) est décrit dans [Les sous-agents](../agent/modes).
+Ce sont des options du plugin, réglées par `/plugin configure atelier` et valables pour tous les projets de l’utilisateur : elles ne passent pas par `.claude/atelier.json`. Pour chaque sous-agent, une option règle le modèle et une autre l’effort. L’ordre de résolution (argument de la commande, option, valeur recommandée) est décrit dans [Les sous-agents](../agent/modes).
 
 | Option | Valeurs possibles |
 |---|---|
@@ -176,29 +218,133 @@ Ce sont des **options du plugin**, réglées par `/plugin configure atelier` et 
 | `reviewer_effort` | `recommandé (…)`, `low`, `medium`, `high`, `xhigh`, `max` |
 | `spec_critic_model` | `recommandé (…)`, `sonnet`, `opus`, `haiku`, `fable` |
 | `spec_critic_effort` | `recommandé (…)`, `low`, `medium`, `high`, `xhigh`, `max` |
+| `step_runner_model` | `recommandé (…)`, `sonnet`, `opus`, `haiku`, `fable` |
+| `step_runner_effort` | `recommandé (…)`, `low`, `medium`, `high`, `xhigh`, `max` |
+| `test_reviewer_model` | `recommandé (…)`, `sonnet`, `opus`, `haiku`, `fable` |
+| `test_reviewer_effort` | `recommandé (…)`, `low`, `medium`, `high`, `xhigh`, `max` |
+| `test_writer_model` | `recommandé (…)`, `sonnet`, `opus`, `haiku`, `fable` |
+| `test_writer_effort` | `recommandé (…)`, `low`, `medium`, `high`, `xhigh`, `max` |
 
-Les valeurs recommandées de la version installée sont dans [Les sous-agents](../agent/modes). `recommandé (…)` suit toujours celles de la version installée ; la parenthèse montre celle du jour où vous avez enregistré la configuration, et la valeur réellement utilisée est annoncée à chaque lancement. Choisir une autre valeur de la liste la fige.
+Les valeurs recommandées de la version installée sont dans [Les sous-agents](../agent/modes). `recommandé (…)` suit toujours celles de la version installée ; la parenthèse montre celle du jour de l’enregistrement de la configuration, et la valeur réellement utilisée est annoncée à chaque lancement. Choisir une autre valeur de la liste la fige.
 
 Une valeur inconnue est ignorée avec un avertissement : atelier retombe sur la valeur recommandée.
 
+`step_runner_*` règle le sous-agent d’étape de [l’autopilot](../agent/autopilot) (`opus` / `high` recommandés) : `/atelier:autopilot` le résout une fois par lancement et n’accepte aucun argument de réglage (seulement `stop`). `test_writer_*` règle l’auteur des tests de `/atelier:write-tests` (`opus` / `high` recommandés), lancé neuf à chaque passage ; l’argument de cette commande est la raison d’une réouverture, jamais un réglage. Pour ces deux sous-agents, seules les options et la valeur recommandée entrent donc dans la résolution.
+
+## Titre de session
+
+Quand plusieurs chantiers sont menés en parallèle, les titres que Claude Code donne seul aux conversations (« Fix tests », « Review slice ») ne disent ni le chantier ni son avancement. L’option `session_title_format` fait calculer par atelier le titre de la conversation à partir de l’état du chantier actif, avant chaque prompt. Sans chantier actif, le titre n’est pas touché.
+
+C’est une option du plugin, de type chaîne, réglée par `/plugin configure atelier` (ou `/config`) : elle vaut pour tous les projets de l’utilisateur, et ne passe pas par `.claude/atelier.json`, car c’est une préférence personnelle. Sans `/plugin` (script d’installation d’une session cloud, Orca), l’option se règle par l’extrait `pluginConfigs` de [Statut en fin de réponse](#statut-en-fin-de-reponse), avec la clé `session_title_format`, par exemple `"session_title_format": "off"`. Sa valeur par défaut est :
+
+```
+{?[E{epic}{? L{lot}}] }{id} {progress} · {title}
+```
+
+La valeur `off` désactive la fonction. Une option vide ou faite d’espaces vaut la valeur par défaut.
+
+### Les placeholders
+
+Les noms sont en anglais et ne changent pas, quelle que soit la langue des documents. Un placeholder dont la donnée manque vaut une chaîne vide.
+
+| Placeholder | Valeur | Exemple |
+|---|---|---|
+| `{id}` | Identifiant du chantier. | `FEAT-12` |
+| `{title}` | Titre de la spec. | `Export CSV des factures` |
+| `{type}` | Type du chantier. | `FEAT` |
+| `{epic}` | Numéro de l’EPIC parent (`rel_parent`) ; vide sans parent EPIC. | `7` |
+| `{epic_id}` | Identifiant de l’EPIC parent ; vide sans parent EPIC. | `EPIC-7` |
+| `{lot}` | Ordre du lot du chantier dans le plan de son EPIC parent, d’après la colonne « Chantier » du tableau des lots ; vide si l’EPIC ne cite pas le chantier. | `6` |
+| `{slice}` | Numéro de la tranche en cours, pour un chantier à plusieurs tranches ; vide pour une tranche unique, la revue du chantier, la clôture et un chantier sans plan. | `2` |
+| `{slices}` | Nombre de tranches du plan, dans les mêmes cas que `{slice}`. | `4` |
+| `{progress}` | `{slice}/{slices}` quand les deux sont présents, sinon `{step}`. Une tranche qui dépasse le nombre du plan donne par exemple `5/4`. | `2/4`, `review` |
+| `{step}` | Étape courante, en mot court (voir ci-dessous). | `tests` |
+| `{branch}` | Branche courante ; vide en HEAD détachée. | `feat/FEAT-12-export-csv` |
+
+Les mots de `{step}` suivent la prochaine étape que calcule `atelier status` :
+
+| Étape | `{step}` |
+|---|---|
+| Spec à écrire ou en brouillon | `spec` |
+| Plan à écrire | `plan` |
+| Tests à écrire | `tests` |
+| Implémentation | `build` |
+| Revue (d’une tranche, du chantier, d’ensemble d’un EPIC) | `review` |
+| Clôture | `bilan` |
+| EPIC signé et planifié, dont les lots sont à ouvrir ou en cours (hors revue d’ensemble et clôture) | `lots` |
+| Chantier clos | `done` ou `abandoned` |
+
+Ces mots sont écrits en une seule langue (`bilan` détonne parmi des mots anglais) ; ils ne se traduisent pas pour l’instant. Pour un chantier clos, `{progress}` vaut l’étape (`done` ou `abandoned`) et `{slice}` et `{slices}` sont vides, quelle que soit la tranche où il s’est arrêté.
+
+### Les groupes optionnels
+
+Un groupe `{?…}` disparaît entièrement quand l’un de ses propres placeholders est vide. Une valeur faite seulement d’espaces compte comme vide.
+
+- Les groupes s’imbriquent : un placeholder vide d’un groupe intérieur ne fait disparaître que ce groupe, un placeholder vide propre au groupe extérieur le fait disparaître en entier, groupes intérieurs compris. Dans le format par défaut, `{? L{lot}}` disparaît seul quand le chantier n’a pas de lot, et `{?[E{epic}…] }` disparaît entier sans EPIC parent.
+- Un groupe sans placeholder propre reste toujours.
+- Les espaces de début, de fin et doublés sont retirés du résultat.
+
+Tout autre usage d’une accolade est refusé : `}` isolé, `{}`, `{?}`, placeholder inconnu, groupe non refermé. Aucune accolade littérale n’est possible dans un format (voir les [limites](./limites#le-titre-de-session)).
+
+### Exemples
+
+Les rendus ci-dessous sont ceux de la commande `atelier title`, pour un chantier `FEAT-12` « Export CSV des factures », en tranche 2 sur 4, à l’étape d’implémentation.
+
+| Format | Titre obtenu |
+|---|---|
+| Valeur par défaut, chantier sans EPIC parent | `FEAT-12 2/4 · Export CSV des factures` |
+| Valeur par défaut, chantier enfant de l’EPIC 7, cité au lot 3 du plan de l’EPIC | `[E7 L3] FEAT-12 2/4 · Export CSV des factures` |
+| Valeur par défaut, chantier enfant de l’EPIC 7 que le plan de l’EPIC ne cite pas | `[E7] FEAT-12 2/4 · Export CSV des factures` |
+| `{id} {step} ({branch})` | `FEAT-12 build (feat/FEAT-12-export-csv)` |
+
+Dans le deuxième exemple, `{lot}` est le numéro du premier lot du plan de l’EPIC dont la colonne « Chantier » cite le chantier. Dans le troisième, le groupe `{? L{lot}}` a disparu parce que `{lot}` est vide : le crochet ne garde que le numéro de l’EPIC.
+
+### Essayer un format
+
+`atelier title` affiche le titre calculé pour le chantier actif avec le format de l’option, ou avec celui passé en argument, qui l’emporte pour un appel (à mettre entre guillemets) : `atelier title '{id} · {step}'`. Il n’affiche rien (code de sortie 0) sans chantier actif, avec plusieurs chantiers candidats, ou quand le format est `off` ou un argument vide (une option vide vaut la valeur par défaut). Un format invalide fait sortir la commande en erreur, en nommant le placeholder ou la position fautive, même sans chantier actif.
+
+L’option n’est visible que des hooks : Claude Code ne la transmet pas aux commandes qu’il lance par l’outil Bash. Une skill qui appelle `atelier title` doit donc passer le format en argument (`'${user_config.session_title_format}'`, remplacé par Claude Code dans le contenu de la skill) ; lancé à la main dans un terminal, `atelier title` sans argument prend la valeur par défaut.
+
+### Application du titre
+
+Un hook s’exécute avant chaque prompt (`UserPromptSubmit`) et demande à Claude Code de renommer la conversation, comme le ferait `/rename`.
+
+- Au premier prompt où un chantier est actif, atelier écrit son titre, même si Claude Code avait déjà nommé la conversation tout seul.
+- Ensuite, il ne réécrit que si le titre courant est vide ou est encore le dernier titre qu’il a écrit : un titre donné à la main par `/rename` après cette première prise en main n’est plus remplacé. `/rename auto` (ou un renommage en `auto` dans l’app) rend le titre à atelier : la casse et les espaces autour sont ignorés, le titre est repris au prompt suivant (dès qu’un chantier est actif), puis de nouveau suivi jusqu’au prochain titre donné à la main. Une session ne peut donc pas garder le titre `auto` (hors fils de Projet).
+- Un format invalide laisse le titre inchangé et affiche un message, une fois par conversation où un chantier est actif, tant que le format reste invalide ; le message revient si le format, redevenu valide, est de nouveau invalide.
+- Une erreur inattendue ne bloque jamais le prompt.
+
+atelier garde, dans `.atelier/session-titles.json`, le dernier titre écrit pour chacune des 50 sessions les plus récentes.
+
+Dans un fil de Projet de claude.ai ou une session cloud, le renommage passe autrement : voir les [limites](./limites#le-titre-de-session).
+
+## Dépôt compagnon
+
+Dans un [dépôt compagnon](../projet/compagnon), `.claude/atelier.json` est celui du compagnon, `workItemsDir` et `adrDir` sont relatifs à sa racine (toujours des chemins relatifs), et `branchFormat` et `commitFormat` y sont écrits explicitement : ils décrivent les conventions du dépôt du client (`null` si le client n’en a pas), pas celles des commits de documents, qui suivent toujours `docs(work-items): [<ID>] <description>`. `sensitivePaths` et `testPaths` s’appliquent aussi aux fichiers du client ; `freePaths` n’y vaut que s’il est déclaré explicitement.
+
+Le registre `~/.claude/atelier/companions.json` (sous `CLAUDE_CONFIG_DIR` si elle est définie) associe des clés de remote à des chemins de compagnons ; la garde refuse son écriture par les outils d’édition de Claude Code partout où elle tourne (projet atelier, dépôt où atelier est muet, hors dépôt git, compagnon utilisable ou non, même en débrayage) ; une écriture par une commande (Bash, PowerShell), un terminal ou un script n’est pas vue par la garde. Seul l’utilisateur le modifie, à la main, ou par `/atelier:init` et `atelier companion register` (voir les [limites](../projet/compagnon#limites)).
+
 ## Le dossier `.atelier/`
 
-Local, non versionné (ajouté au `.gitignore` par `/atelier:init`), protégé contre les outils d’édition de l’agent. Il contient :
+Local, non versionné (ajouté au `.gitignore` par `/atelier:init` ; avec un compagnon, exclu dans le fichier d’exclusion de git de la copie de travail), protégé contre les outils d’édition de l’agent. Exception : un compagnon rangé sous `.atelier/` (`.atelier/companion/` par exemple) n’est pas de l’état local : c’est un dépôt git à part, versionné et poussé, dont les documents suivent les règles du compagnon (règle 3 de la garde) ; supprimer `.atelier/` le supprimerait. Il contient :
 
 | Fichier | Rôle |
 |---|---|
 | `bypass.json` | Le débrayage en cours, avec sa branche et sa raison. |
-| `gate.json` | L’état du contrôle de fin de tour : dernier état vert, dernier blocage. Le dernier état vert est partagé avec `atelier checks`, `close-check` et `set-status done`, qui ne relancent pas les contrôles sur un code déjà vert. Le supprimer force simplement le prochain lancement. |
-| `pointer.json` | Le pointeur : branche → chantier. Propre à la copie de travail, écrit par `atelier use`. Le supprimer repart de zéro (le repli par `branch:` reconstruit l’essentiel). |
+| `gate.json` | L’état du contrôle de fin de tour : deux niveaux de vert, dernier blocage. `lastGreen` est le dernier état passé au niveau complet : partagé avec `atelier checks`, `close-check` et `set-status done`, qui ne relancent pas les contrôles sur cet état et sont, avec la fin de tour quand elle a tout lancé au complet, les seuls à l’écrire. `lastAnyGreen` est le dernier état passé à n’importe quel niveau, réduit ou complet : la base de la liste des fichiers changés, et, avec une commande réduite valide déclarée, un état sur lequel la fin de tour ne relance rien. Un passage complet écrit les deux, un passage réduit seulement `lastAnyGreen`. Le supprimer force simplement le prochain lancement, au niveau complet. |
+| `changed-files` | La liste des fichiers de code changés depuis `lastAnyGreen`, un chemin par ligne, écrite en fin de tour seulement quand une commande réduite est lancée ; son chemin absolu est donné par `ATELIER_CHANGED_FILES`. Elle peut dater d’un tour précédent : une commande la lit par la variable, jamais par son chemin. |
+| `pointer.json` | Le pointeur : branche → chantier. Propre à la copie de travail, écrit par `atelier use` et `atelier move` ; c’est là que vit un fork (`use --here`). Le supprimer repart de zéro (le repli par `branch:` reconstruit l’essentiel). |
+| `session-titles.json` | Le dernier titre de session écrit par atelier pour chacune des 50 sessions les plus récentes (voir [Titre de session](#titre-de-session)). Le supprimer fait reprendre le titre de chaque conversation au prochain prompt, y compris un titre donné par `/rename` ; pour une seule session, `/rename auto` suffit. |
 | `gate-index` | L’index git temporaire qui sert à calculer l’état de l’arbre de travail. |
 
 ## En-tête de `spec.md`
 
-| Champ | Valeurs | Qui le modifie |
+| Champ | Valeurs | Modifié par |
 |---|---|---|
 | `id`, `type`, `title` | — | `/atelier:new` |
 | `status` | `draft`, `signed`, `done`, `abandoned` | `atelier sign`, `atelier set-status` |
-| `tdd` | `yes`, `no` | Vous, en brouillon ; ensuite `atelier set-tdd` |
+| `tdd` | `yes`, `no` | L’utilisateur, en brouillon ; ensuite `atelier set-tdd` |
+| `supervision` | `full`, `light`, `minimal` (absent pour un EPIC) | `/atelier:new` l’écrit (valeur par défaut du projet) ; l’utilisateur, en brouillon ; `atelier sign` l’écrit s’il est vide ; ensuite, amendement seulement |
 | `signed_by`, `signed_at` | — | `atelier sign` |
 | `done_at` | date | `atelier set-status done` |
 | `tests_commit` | hash git : gel des tests de la tranche en cours | `atelier freeze-tests`, `atelier reopen-tests`, `atelier set-reviewed` (vidé au passage de tranche) |
@@ -207,6 +353,7 @@ Local, non versionné (ajouté au `.gitignore` par `/atelier:init`), protégé c
 | `slice_base` | hash git complet : commit revu qui a clos la tranche précédente | `atelier set-reviewed` |
 | `last_slice` | numéro de la dernière tranche revue | `atelier set-reviewed` |
 | `reviewed_commit` | hash git complet : revue du chantier, ou de l’unique tranche | `atelier set-reviewed` |
-| `branch` | nom de la branche où le chantier se mène | `atelier use` |
+| `reviewed_companion_commit` | hash git complet : commit du compagnon au moment de la revue (compagnon seulement, voir [Le dépôt compagnon](../projet/compagnon#les-commits-du-compagnon)) | `atelier set-reviewed` |
+| `branch` | nom de la branche officielle du chantier | `atelier use` (seulement s’il est vide), `atelier move` |
 
 Un chantier signé sans `slice` mais avec `tests_commit`, `reviewed_commit` ou des tests rouverts / regelés a été mené avant le cycle par tranche : il est traité comme une tranche unique et se termine comme avant.
