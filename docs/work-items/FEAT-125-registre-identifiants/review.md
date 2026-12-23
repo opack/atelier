@@ -317,4 +317,5 @@
 - Informations :
   - Paragraphe d'installation conforme à la spec (AC-14) et à `fondations/chantier.md` ; note 0.41 déplacée mot pour mot ; ADR 0037 et 0049 respectés.
   - Ancres vérifiées dans le site construit ; plus aucune référence à l'ancienne ancre ; `check-commits` code 0 ; `review-measures` sans alerte.
-- Bilan de la revue : aucun bloquant, trois points corrigés.
+- Relance sur 5e5ef00..ef1e0ca : corrections justes, aucun point ; liens, ancres et build vérifiés.
+- Bilan de la revue : aucun bloquant, trois points corrigés selon les choix d'Opack.
