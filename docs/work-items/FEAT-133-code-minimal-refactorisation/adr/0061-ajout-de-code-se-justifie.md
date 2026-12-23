@@ -23,7 +23,7 @@ pas écrit ici. -->
 
 Tout ajout de code, écrit ou recommandé, doit servir une exigence nommable. La règle vaut pour tout sous-agent ou skill d'atelier qui conçoit, écrit ou relit du code.
 
-- **Exigence nommable** : la spec, un critère d'acceptation, une convention du projet, un ADR en vigueur, la sécurité, la performance, l'accessibilité ou une erreur à traiter. Un besoin supposé n'en est pas une. Dans le doute, le code ne s'écrit pas.
+- **Exigence nommable** : la spec, un critère d'acceptation, une convention du projet, un ADR en vigueur, la sécurité, la performance, l'accessibilité ou une erreur à traiter. Un besoin supposé n'en est pas une. Dans le doute, le code ne s'écrit pas. Extraire ou renommer du code déjà justifié n'est pas un ajout ; une abstraction, une option ou un cas nouveau en est un.
 - **Point d'un relecteur** : il vaut exigence pour l'agent qui corrige, jamais pour le relecteur, qui doit nommer celle que sert l'ajout qu'il recommande.
 - **Ordre de préférence** : l'agent doit d'abord ne pas écrire, puis supprimer, puis réutiliser l'existant du projet, puis utiliser le langage, la plateforme ou une dépendance déjà présente, et seulement ensuite écrire le minimum.
 - **Limite** : réduire ne doit jamais sacrifier la lisibilité, la spec, la sécurité, la performance, l'accessibilité, le traitement des erreurs, un test figé, la couverture des critères et de leurs cas limites, ni un point signalé par un relecteur. Moins de code ne veut pas dire code condensé.
