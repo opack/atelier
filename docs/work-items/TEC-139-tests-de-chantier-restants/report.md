@@ -86,6 +86,6 @@ Une revue du chantier (tranche unique), commit 6bb1146 : aucun bloquant.
 | RD2. Sujet du commit 84df607 au nom d'EPIC-55 | exception acceptée : Opack, 2026-12-23 |
 | RD3. AC-4 sans preuve faute de PR | exception acceptée : Opack, 2026-12-23 ; la preuve est venue ensuite de la CI de la PR |
 
-- Verdict :
-- Validé par :
-- Date :
+- Verdict : accepté
+- Validé par : Opack
+- Date : 2026-12-23

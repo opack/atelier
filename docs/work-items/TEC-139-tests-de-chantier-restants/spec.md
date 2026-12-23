@@ -2,7 +2,7 @@
 id: TEC-139
 type: TEC
 title: Retirer les tests de chantier ajoutés après TEC-80
-status: signed
+status: done
 tdd: no
 supervision: light    # full | light | minimal : vide = défaut du projet (full), fixé à la signature
 branch: claude/clever-hawking-ovs3cl
@@ -14,6 +14,7 @@ spec_reviewed_at: 2026-12-23
 slice_tdd: no
 reviewed_commit: a946fd15820f0afcdc3f271e3b0820327d287221
 slice: 1
+done_at: 2026-12-23
 ---
 
 # TEC-139 Retirer les tests de chantier ajoutés après TEC-80
