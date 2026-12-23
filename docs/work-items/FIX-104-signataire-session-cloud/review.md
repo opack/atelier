@@ -131,3 +131,25 @@ Informations : remarques du relecteur sans rien à trancher, sans identifiant ; 
 - Informations :
   - La CLI et les skills disent encore « la personne qui décide » : l'ADR 0049 ne porte que sur le site, ce n'est pas un écart.
 - Bilan de la revue : RB1 réglé, titre, ancre et liens cohérents ; un point de forme né de cette correction (RD2).
+
+## Revue 1 : chantier : 2026-12-23
+- Commit revu : d5fd17801708915e14d513c9a88278df91fd83c9
+- Base : 47458eab145c27e6fa17a375bccb0c06dc299a34 (merge-base avec `origin/main`)
+
+### Bloquant
+| Point | Fichier | Traitement |
+|---|---|---|
+| Aucun | | |
+
+### À discuter
+| Point | Fichier | Traitement |
+|---|---|---|
+| Aucun | | |
+
+- Informations :
+  - Suite à inscrire au bilan : la FEAT annoncée (§6 de la spec) pour nommer les autres décideurs (amendements, validations de revue, « exception acceptée (par qui) ») n'est portée par aucun chantier.
+  - `README.md` ne cite pas `/atelier:set-user` ; `/atelier:init` et le démarrage rapide le font.
+  - `site/agent/collaborer.md` ne dit pas à un coéquipier de régler son nom ; il le découvre par le refus (choix consigné).
+  - AC-8 : « Validé par » se constate à la clôture, avec le plugin de la branche.
+  - Après la fusion : remettre le script d'installation cloud sur `main`, régler le nom sur chaque poste et dans l'environnement cloud.
+- Bilan de la revue : aucun point ; AC-1 à AC-10 couverts, parcours complet essayé en projet et en compagnon, aucune contradiction avec un ADR.
