@@ -2,13 +2,13 @@
 id: FEAT-134
 type: FEAT
 title: Modèle et effort par tranche dans le plan
-status: draft
+status: signed
 tdd: yes
 supervision: full    # full | light | minimal : vide = défaut du projet (full), fixé à la signature
 branch: feat/FEAT-134-modele-effort-dans-plan
 created_at: 2026-12-23
-signed_by:
-signed_at:
+signed_by: Opack
+signed_at: 2026-12-23
 rel_depends_on: FEAT-81, FEAT-99, FEAT-125
 spec_reviewed_at: 2026-12-23
 ---
