@@ -71,3 +71,27 @@ Informations : remarques du relecteur sans rien à trancher, sans identifiant ; 
 - Informations :
   - En tranche 1 ou tranche unique en TDD, une fois la trace enregistrée, le calcul dépend de la base de fusion : si la branche par défaut est inconnue ou contient déjà les commits du chantier, `status` propose `build`. Situations déjà documentées dans les limites du site ; `/atelier:review` à la main suffit.
 - Bilan de la revue : RB1, RB2 et RD4 réglés ; une correction de forme sur le site.
+
+## Revue 1 : tranche 2 : 2026-12-23
+- Commit revu : ff72cfa6bfa784dd3b0e2f6e66cc6b32f15c79b8
+- Base : 2b9cc97f34babb43af8a4b3867555baf33a6ed43 (début de la tranche)
+
+### Bloquant
+| Point | Fichier | Traitement |
+|---|---|---|
+| Aucun | | |
+
+### À discuter
+| Point | Fichier | Traitement |
+|---|---|---|
+| RD6. L'exception « non bloquante » s'étend à l'ADR 0037 | agents/reviewer.md:13, :76, agents/spec-critic.md:20, agents/planner.md:11 | corrigé (a16d947) : exception bornée à la règle générale de minimalisme, l'interdiction précise d'un ADR reste bloquante |
+| RD7. Ceux qui recommandent de réduire n'ont pas la limite (lisibilité, sécurité…) | agents/reviewer.md:76, agents/overfit-checker.md:45, agents/planner.md:16 | corrigé (a16d947) |
+| RD8. « Rien si un test existant couvre déjà » peut laisser un AC sans test qui le cite | agents/test-writer.md:23 | corrigé (a16d947) |
+
+- Informations :
+  - `overfit-checker` fait primer « les règles sur le hors périmètre » sans en avoir aucune : renvoi repris de la spec, vide.
+  - Sans TDD, `build` saute le §2 qui porte le retour en décision ; `implementer` porte la même règle.
+  - Trois relecteurs demandent de nommer « l'exigence » sans dire ce qui en est une : à observer pendant l'essai.
+  - « Dépendances ajoutées sans raison » et « une même règle implémentée deux fois » peuvent devenir des informations sans preuve : effet de la spec signée.
+  - 567 mots ajoutés aux neuf textes avant corrections, dont 170 à `reviewer` et 135 à `overfit-checker` : à reprendre au bilan (AC-6 de l'EPIC).
+- Bilan de la revue : trois corrections directes, faites avec l'accord de l'utilisateur.
