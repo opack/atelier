@@ -26,6 +26,7 @@ import { workItemIndex, formatRelations, needsIndex, relationsSummary } from './
 import { reviewSummary } from './review.mjs'
 import { resumedSliceFact, sliceDeliveredFiles, slicePosition } from './slices.mjs'
 import { configFileLabel } from './spec.mjs'
+import { versionKeyWarnings } from './version-bump.mjs'
 import { readBypass } from './write-guard.mjs'
 
 // ---------- Status and session start ----------
@@ -183,6 +184,7 @@ export function readStatus(options) {
         }
       : null,
     checksProblems: reducedCommandProblems(config),
+    versionProblems: versionKeyWarnings(projectRoot, config),
     bypass,
     nextStep: next.step,
     nextCommand: next.command,
@@ -263,7 +265,7 @@ function formatStatus(summary, sliceModel) {
       lines.push(`À compléter dans la spec : ${specProblems.length} point(s)`)
     }
   }
-  lines.push(...(summary.checksProblems ?? []))
+  lines.push(...(summary.checksProblems ?? []), ...(summary.versionProblems ?? []))
   if (summary.bypass) {
     lines.push(`⚠️ Débrayage actif depuis ${summary.bypass.at} : ${summary.bypass.reason}. Spec et bilan à écrire après coup.`)
   }

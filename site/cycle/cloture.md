@@ -7,8 +7,10 @@ La clôture ne relit pas et ne corrige pas le code : c’est le rôle de la [rev
 ## Avec atelier
 
 ```text
-/atelier:close
+/atelier:close [patch|minor|major|none]
 ```
+
+L’argument, facultatif, choisit la [montée de version](#_5-montee-de-version) du chantier : il remplace la politique du projet, dans les deux sens. Sans argument, la politique s’applique sans question.
 
 ## 1. Préalable : une revue à jour
 
@@ -37,7 +39,7 @@ Un extrait de code utile à la conclusion se recopie dans le bilan : il n’y a 
 3. **Choix techniques** structurants.
 4. **Éléments de code principaux** : ce qu’un nouveau venu doit lire en premier.
 5. **Pistes écartées**, et pourquoi. C’est ce qui évite de refaire le chemin.
-6. **Dette assumée** : limites et raccourcis acceptés, rien à faire. Le ménage ponctuel (branche à supprimer, montée de version) se fait avant la clôture : ni dette ni suite.
+6. **Dette assumée** : limites et raccourcis acceptés, rien à faire. Le ménage ponctuel (branche à supprimer) se fait avant la clôture et la montée de version est faite par la clôture elle-même : ni dette ni suite. Le bilan ne cite pas la nouvelle version, montée après le verdict.
 7. **Suites** : le travail ou la vérification à faire plus tard, une puce `- F1 : …` par suite (`F1`, `F2`… sans trou ; « Aucune. » s’il n’y en a pas). Une suite se cite depuis un autre chantier par `<ID>/Fn` (`FIX-22/F1`). Elle se ferme par un sous-élément `faite le AAAA-MM-JJ : …` ou `écartée le AAAA-MM-JJ : …`, ou automatiquement quand un chantier `done` la déclare dans `rel_origin: <ID>/Fn`. Dans un bilan clos, ce sous-élément est le seul changement prévu à la section « Suites ». Après la clôture, une suite n’est ni renumérotée ni supprimée : on la ferme depuis `/atelier:follow-ups` (« écarte FIX-22/F1 : raison »), qui écrit un sous-élément daté et le commite, un commit par suite, au nom du chantier d’origine, description `close <ID>/Fn` (`docs(work-items): [<ID>] close <ID>/Fn` avec la convention par défaut), sur la branche où l’on travaille (jamais la branche par défaut) ; la fermeture ne vaut ailleurs qu’une fois cette branche fusionnée. Sur la branche d’un `SPIKE`, une suite d’un autre chantier ne se ferme pas par un sous-élément (le bilan de l’autre chantier est hors du dossier du `SPIKE`, la clôture le refuse) : la citer dans le `rel_origin: <ID>/Fn` du `SPIKE`, qui la ferme quand il est `done`, ou la fermer sur une autre branche. `atelier follow-ups` (ou `/atelier:follow-ups`) liste les suites ouvertes et en cours. Ce commit porte l’identifiant du chantier d’origine : `atelier check-commits` ne le signale pas sur la branche d’un autre chantier.
 8. **Verdict de revue**, repris de `review.md` : un point par identifiant (`RB1`, `RD1`…) avec son traitement final.
 
@@ -59,11 +61,11 @@ L’utilisateur rend le verdict : accepté, accepté avec exceptions (à précis
 
 ## 4. Vérifications déterministes
 
-Après le verdict de l’utilisateur, juste avant de passer le chantier en `done`, `atelier close-check` vérifie :
+Après le verdict de l’utilisateur, avant la montée de version et le passage en `done`, `atelier close-check` vérifie :
 
 - la spec est signée ;
 - `reviewed_commit` est renseigné et est un ancêtre de `HEAD` (sinon, après un rebase par exemple, une nouvelle revue est nécessaire) ;
-- **aucun commit de code** depuis le commit revu : tests, `.claude/` et fusions compris ; seuls les autres chemins libres, le dossier du chantier et `.atelier/` ne comptent pas, ni, pour un `SPIKE` en TDD dont la revue du chantier est enregistrée, les fichiers ramenés à leur état de la base ([retrait du code](#cloture-d-un-spike)) ;
+- **aucun commit de code** depuis le commit revu : tests, `.claude/` et fusions compris ; seuls les autres chemins libres, le dossier du chantier et `.atelier/` ne comptent pas, ni un commit qui ne fait que [monter la version](./revue#obsolescence-de-la-revue), ni, pour un `SPIKE` en TDD dont la revue du chantier est enregistrée, les fichiers ramenés à leur état de la base ([retrait du code](#cloture-d-un-spike)) ;
 - **aucun amendement** de la spec depuis la revue ;
 - aucun changement de code non commité ;
 - en TDD, les tests sont figés ;
@@ -75,14 +77,30 @@ Après le verdict de l’utilisateur, juste avant de passer le chantier en `done
 
 Un `SPIKE` sans TDD ignore tout ce qui touche à la revue ; le reste s’applique, livraison comprise (voir [la clôture d’un SPIKE](#cloture-d-un-spike)). En cas d’échec, les problèmes sont listés, avec retour à `/atelier:review` (pour un `SPIKE` sans TDD, sans revue : corriger puis relancer `/atelier:close`) ; si seul le bilan est fautif, le corriger et relancer `atelier close-check` ; si seuls des ADR bloquent, les traiter par `/atelier:adr` (ou corriger `decisions.md`) et relancer `atelier close-check`, sans nouvelle revue. Pour un `SPIKE`, un refus qui ne vient que de la livraison (code ou fichiers à retirer, branche autre que celle du `branch:` ou partagée, aucun commit propre, base inutilisable) se traite en retirant ou en corrigeant, puis en relançant `/atelier:close`, sans nouvelle revue.
 
-`atelier set-status done` refait les mêmes vérifications et refuse si l’une échoue. La clôture peut donc prendre le temps de la suite de tests.
+## 5. Montée de version
+
+Un projet qui déclare la clé [`version`](../reference/configuration#montee-de-version) fait monter sa version à la clôture. La montée a lieu au dernier moment : après le verdict « accepté » et un `close-check` vert, juste avant le passage en `done`, quand plus rien du chantier ne s’écrit ensuite, hors les commits de clôture.
+
+`/atelier:close` lance `atelier bump-version` avec l’argument reçu, tel quel ([règles de la commande](../reference/commandes)). La commande lance la commande de montée du projet, vérifie que seul le numéro de version a changé, puis commite. Si elle échoue, le chantier ne passe pas en `done` : régler la cause, puis relancer `/atelier:close`. Une relance après un refus ne monte pas deux fois.
+
+Ce commit ne périme pas la revue. `atelier set-status done` refait ensuite les vérifications de `close-check` et refuse si l’une échoue ; la montée ayant changé l’arbre, les contrôles sont relancés et la clôture prend le temps de la suite de tests.
 
 Un chantier clos rebloque le code sur sa branche : toute modification ultérieure est un nouveau chantier.
 
-## 5. PR
+### Remonter après la fusion d’un autre chantier
+
+Si un autre chantier a pris le numéro entre-temps, la remontée se fait après `done` : fusionner la branche par défaut dans la branche du chantier, puis lancer `atelier bump-version <niveau>`. En cas de conflit sur la ligne de version, reprendre la version de la branche par défaut par git, commiter la fusion, puis relancer la montée. Dans un clone neuf, la montée se fait [hors de `atelier bump-version`](../reference/limites#la-montee-de-version).
+
+## 6. PR
 
 atelier propose la PR : titre `[<ID>] <titre>` avec la convention de commit par défaut ; avec un `commitFormat` déclaré, le sujet construit selon lui avec le titre pour description (une fusion par squash en fait le sujet du commit livré) ; avec `null`, le titre seul. Puis le résumé du bilan, liens vers la spec, la revue et le bilan. Il ne la crée qu’à la demande de l’utilisateur. La PR d’un `SPIKE` est fusionnée comme les autres, et n’apporte que ses documents.
 
 Sa cible est la base du chantier (`baseBranch`). L’enfant d’un EPIC à branche d’intégration vise la branche d’intégration, et sa PR se fusionne par un commit de fusion, ni squash ni rebase : ils effaceraient le commit revu. L’EPIC à branche d’intégration se termine par une seule PR qui fusionne la branche d’intégration dans sa base (en général la branche par défaut ; la branche d’intégration du parent pour un sous-EPIC).
 
 Pendant l’EPIC, la branche par défaut avance : on la fusionne dans la branche d’intégration, dans sa version distante après un `git fetch` (`git merge --no-edit <remote>/<branche par défaut>`, ref donnée par `atelier base --json`, message par défaut de git), jamais de rebase. Une fusion sans conflit sur du code laisse la revue d’ensemble à jour ; ses résolutions de conflits la périment, puisque c’est elle qui doit les relire. Elles se font sous [débrayage](./debrayage), levé aussitôt le commit de fusion fait : la branche de l’EPIC reste fermée au code.
+
+## 7. Un chantier, une PR
+
+Bonne pratique proposée par la méthode, sans être imposée : réunir tout un chantier dans une seule PR, et le clôturer avant de la fusionner. Le bilan, le statut `done` et la montée de version font partie de la PR du chantier. Une fusion avant `/atelier:close` est la cause connue des secondes PR : ces trois éléments arrivent alors après la fusion.
+
+Après la fusion, une seconde PR qui touche le dossier du chantier `done` (bilan, statut, version) passe le [contrôle avant la fusion](../projet/installation#bloquer-la-fusion-avant-la-cloture). Du code seul, lui, passe par un nouveau chantier, par exemple un `FIX` avec `rel_origin`.
