@@ -67,7 +67,7 @@ L’agent peut relever une correction directe en décision (elle touche en fait 
 
 Une suppression n’a pas à justifier son intérêt, seulement à prouver qu’elle ne casse rien : le code est inatteignable (aucun appelant, usages dynamiques et externes compris), ou un test exerce son comportement et reste vert sans lui. Une réécriture plus courte et au moins aussi lisible demande la seconde preuve.
 
-Pour le relecteur et l’`overfit-checker`, une remarque prouvée est une correction directe, sans échec à démontrer ; sans preuve, une information, même dans le doute. Les règles sur le hors périmètre, les interfaces publiques et la relance l’emportent, et l’interdiction précise d’un ADR reste bloquante. Un test redondant n’est jamais une correction directe : information, ou décision quand son retrait est recommandé. Si une suppression ou une réécriture demandée par un point met un test au rouge, le code est rétabli et le point devient une décision.
+Pour le relecteur et l’`overfit-checker`, une remarque prouvée est une correction directe, sans échec à démontrer ; sans preuve, une information, même dans le doute. Un point de lisibilité (nom, commentaire, forme) n’est pas concerné : il se classe comme tout autre point. Les règles sur le hors périmètre, les interfaces publiques et la relance l’emportent, et l’interdiction précise d’un ADR reste bloquante. Un test redondant n’est jamais une correction directe : information, ou décision quand son retrait est recommandé. Si une suppression ou une réécriture demandée par un point met un test au rouge, le code est rétabli et le point devient une décision.
 
 ### Taille et rangement
 
