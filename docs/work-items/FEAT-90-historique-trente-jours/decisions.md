@@ -26,7 +26,7 @@ Une entrée écrite par l'IA sans accord de l'utilisateur, à tout niveau de sup
 - Écarté : les ignorer en silence, parce que le lecteur croirait l'historique complet ; lire aussi `[<ID>] Titre`, parce que c'est une règle de plus que l'AC-3 de l'EPIC.
 - Conséquence : une ligne « N commits non rattachés » ; un squash qui livre un chantier reste montré par ses décisions.
 
-## 2026-12-23 (Claude) : une spec directement `done` et signée compte comme une signature
+## 2026-12-23 : une spec directement `done` et signée compte comme une signature
 - Contexte : après un squash et la suppression de la branche, aucun commit ne fait passer la spec à `signed` (vérifié sur `26da716`).
 - Écarté : la lettre de l'AC-3 de l'EPIC, parce que presque aucune signature d'un chantier livré ne serait montrée.
-- Conséquence : à confirmer par l'utilisateur à la signature ; amendement de l'AC-3 de l'EPIC à prévoir.
+- Conséquence : règle acceptée par l'utilisateur ; l'AC-3 de l'EPIC-73 reste à amender.

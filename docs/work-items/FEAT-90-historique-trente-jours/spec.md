@@ -68,7 +68,7 @@ Hors périmètre :
 ## 4. Questions ouvertes
 <!-- Questions à trancher avant ou pendant la conception. Les réponses vont dans decisions.md. Optionnel. -->
 
-- Signature et squash : l'AC-3 de l'EPIC la définit comme « le commit où l'en-tête passe à `signed` ». Après une fusion par squash et la suppression de la branche, ce commit n'existe plus : la spec apparaît directement à `done` (vérifié sur `26da716`, FEAT-89). À la lettre, presque aucune signature d'un chantier livré ne serait montrée sur ce dépôt. La spec retient donc `signed` ou `done` avec `signed_by` et `signed_at`. À confirmer à la signature, et à reporter par un amendement de l'AC-3 de l'EPIC.
+Aucune. La définition de la signature (§2, point 3) complète l'AC-3 de l'EPIC-73, avec l'accord de l'utilisateur du 2026-12-23 (`decisions.md`) ; l'AC-3 de l'EPIC reste à amender.
 
 ## 5. Critères d'acceptation
 <!-- Format : - [ ] AC-1 : Étant donné …, quand …, alors …
