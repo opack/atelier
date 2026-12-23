@@ -159,3 +159,9 @@ Une entrée écrite par l'IA sans accord de l'utilisateur, à tout niveau de sup
 - Écarté : exiger un test partout, parce que la passe ne clarifierait presque rien sans TDD.
 - Conséquence : clarté avant nombre de lignes ; les clarifications sans test sont citées. Risque accepté : une erreur sur du code non testé, que seule la revue du diff peut rattraper. EPIC-131 est amendé de même. La reprise se fait en tranche 3, les tranches 1 et 2 étant validées.
 - Portée : projet, ADR 0066
+
+## 2026-12-23 : essais de la passe après l'amendement
+- `build` rejoué sur la spec d'essai (82 s, 0,73 $) : ordre correct, tests figés inchangés, 8 verts, « déjà minimal et clair, rien à reprendre », 22 lignes avant et après. Passe : 9 s, 15 500 jetons. Écart à l'AC-2 : `implementer` signale la branche superflue laissée en place, mais le résumé final de `build` ne la cite pas comme telle. Noté sans ajouter de texte : la skill le demande déjà.
+- Passe seule sur du code vert volontairement confus, dont `main.mjs` sans test (24 s, 0,11 $) : 79 lignes deviennent 51, renommages et imbrications aplaties sans test sont cités, la branche existante non testée reste et est signalée. Sortie et code retour identiques avant et après sur sept cas.
+- Limite : dans le code sans test, la passe a aussi remplacé `process.exitCode` par `process.exit()`, plus qu'une clarification stricte ; elle l'a rendu comme décision, à relire dans le diff (risque accepté par l'amendement).
+- Conséquence : à reprendre au bilan ; aucun texte ne change.
