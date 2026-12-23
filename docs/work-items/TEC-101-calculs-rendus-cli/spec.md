@@ -16,7 +16,7 @@ tests_reviewed_at: 2026-12-23
 tests_commit: a58574e
 slice: 1
 overfit_checked_at: 2026-12-23
-reviewed_commit: bf1bb906a9c781907042148de290fdf726fbdbef
+reviewed_commit: fa51ad87136852fa9e87964e060235433d60fbf4
 ---
 
 # TEC-101 Calculs rendus par la CLI
