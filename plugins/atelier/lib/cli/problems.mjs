@@ -16,18 +16,19 @@ import { canonicalPath } from './companion-roots.mjs'
 // { refs, worktrees, worktreeRoot, integrationRefOf, referenceBranch, staleDays, warnings } for problemsSection
 // (`warnings`: those of staleDaysOf and `worktree-other-volume`). `branchRefs` are the
 // refs already read with the index (those of the atelier root); in a companion the branches and the
-// worktrees live in the project repository, which is read here. `worktreeRoot` is the absolute
+// worktrees live in the project repository, which is read here (`projectRefs`: its branches, when the
+// caller has read them). `worktreeRoot` is the absolute
 // directory the paths of the worktrees are relative to: the main worktree of the project, or the
 // root of the companion.
 // `integrationOf` (name of an integration branch → its base, as readyOfIndex chose it) is built here
 // when the caller has none; `refs` are the names of the refs of the index. `referenceBranch` (the reference branch as the index knows it) comes from the refs already read
 // (`branchRefs`, `symrefs`) unless the caller has it: the only git call is the list of the remotes.
-export function problemsInputs(projectRoot, config, branchRefs, symrefs, { branch, refs: refNames, referenceBranch = undefined, integrationOf = null }) {
+export function problemsInputs(projectRoot, config, branchRefs, symrefs, { branch, refs: refNames, referenceBranch = undefined, integrationOf = null, projectRefs = null }) {
   const companion = config.mode === 'companion'
   const { worktrees, worktreeRoot, warnings: worktreeWarnings } = readWorktrees(projectRoot, companion ? atelierRootOf(projectRoot, config) : null)
   const stale = staleDaysOf(config)
   return {
-    refs: companion ? readBranchRefs(projectRoot) : branchRefs,
+    refs: companion ? projectRefs ?? readBranchRefs(projectRoot) : branchRefs,
     worktrees,
     worktreeRoot,
     integrationRefOf: integrationOf ?? integrationResolver(projectRoot, new Set(refNames), branch, () => remotesOf(projectRoot)),
@@ -38,7 +39,7 @@ export function problemsInputs(projectRoot, config, branchRefs, symrefs, { branc
 }
 
 // The reference branch (`origin/main`) among the refs read, by the rule of the remote; null when unknown.
-function referenceFromRefs(projectRoot, branchRefs, symrefs) {
+export function referenceFromRefs(projectRoot, branchRefs, symrefs) {
   const refs = new Set(branchRefs.map(({ branch, local }) => (local ? `refs/heads/${branch}` : `refs/remotes/${branch}`)))
   return defaultBranchAmong(defaultBranchCandidates(defaultBranchRemote(projectRoot)), { refs, symrefs })
 }

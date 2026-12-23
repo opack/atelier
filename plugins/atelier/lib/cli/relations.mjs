@@ -130,11 +130,16 @@ function parseSymrefs(output) {
 
 const branchRefOf = ({ ref, date, commit }) => ({ branch: shortRefName(ref), local: ref.startsWith('refs/heads/'), date, commit })
 
-// The branches (local and remote, the current one included) of the repository of the code, with the
-// date and hash of their last commit: [{ branch, local, date, commit }].
+// The refs of the repository of the project: { branchRefs, symrefs }, `branchRefs` being its branches
+// (local and remote, the current one included) with the date and hash of their last commit:
+// [{ branch, local, date, commit }]. Empty outside a git repository.
+export function readProjectRefs(codeRoot) {
+  const output = gitOutput(codeRoot, REF_LIST_ARGUMENTS) ?? ''
+  return { branchRefs: parseRefs(output).map(branchRefOf), symrefs: parseSymrefs(output) }
+}
+
 export function readBranchRefs(codeRoot) {
-  const output = gitOutput(codeRoot, REF_LIST_ARGUMENTS)
-  return output === null ? [] : parseRefs(output).map(branchRefOf)
+  return readProjectRefs(codeRoot).branchRefs
 }
 
 // Follow-ups (F<n> ids) of the reports of the work items cited as <ID>/F<n> in rel_origin, read from

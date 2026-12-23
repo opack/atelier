@@ -203,7 +203,8 @@ export type HistoryCommit = {
 }
 
 // A human decision. `date`: a day (YYYY-MM-DD) as written in the document, or the full `committedAt`
-// of `commit`, which it always is when `dateFromCommit`; a merge has the latter, `dateFromCommit` false.
+// of `commit`, which it always is when `dateFromCommit`; a merge or a closure has the latter,
+// `dateFromCommit` false. `closure`: what a merge is in a companion, where it is read (ADR 0017).
 export type HistoryDecision = {
   kind: 'signature' | 'verdict' | 'merge' | 'closure'
   date: string
@@ -213,8 +214,8 @@ export type HistoryDecision = {
   commit: HistoryCommit
 }
 
-// A commit whose message has lines `Atelier-Bypass: <reason>`: `reasons`, each one once, in the order of
-// the message. It is shown under each work item it is attached to, and never among their `commits`.
+// A commit of the project whose message has lines `Atelier-Bypass: <reason>`: `reasons`, each one once, in
+// the order of the message. It is shown under each work item it is attached to, and never among their `commits`.
 export type HistoryBypass = {
   commit: HistoryCommit
   reasons: string[]

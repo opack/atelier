@@ -111,7 +111,9 @@ export function historySection({ generatedAt, knownIds, repositories, mergesUnav
     return commits.map(({ hash, committedAt, author, subject, message = '' }) => {
       const id = template === null ? null : subjectIdentifier(template, subject)
       const commit = { repository, hash, committedAt, author: withoutAddresses(author), subject }
-      return { commit, decisions: decided.get(hash) ?? [], id: id && knownIds.has(id) ? id : null, reasons: bypassReasons(message), byBranch: attachments.get(hash) }
+      // The bypasses are those of the project: a companion shows none.
+      const reasons = repository === 'companion' ? [] : bypassReasons(message)
+      return { commit, decisions: decided.get(hash) ?? [], id: id && knownIds.has(id) ? id : null, reasons, byBranch: attachments.get(hash) }
     })
   })
   // Stable sort: commits of the same second keep the topological order.

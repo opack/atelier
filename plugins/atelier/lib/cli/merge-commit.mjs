@@ -7,12 +7,12 @@ import { catFileBatch, catFileBatchCheck, gitRaw } from './common.mjs'
 // Merge commit of each work item on `reference`: Map id → full hash, null when the work item is not
 // `done` there, is absent, or becomes `done` at the limit of a shallow history. Git calls in the
 // repository `root`: 3 (shallow history, log, cat-file), 2 when no spec has a blob, none without
-// identifiers.
-export function mergeCommitHashes(root, workItemsDir, reference, ids) {
+// identifiers. `shallow`: given by a caller that already knows it, one call less.
+export function mergeCommitHashes(root, workItemsDir, reference, ids, shallow = undefined) {
   if (!ids.length) {
     return new Map()
   }
-  const shallow = gitRaw(root, ['rev-parse', '--is-shallow-repository']).trim() === 'true'
+  shallow ??= gitRaw(root, ['rev-parse', '--is-shallow-repository']).trim() === 'true'
   const log = gitRaw(root, ['log', '--no-show-signature', '--first-parent', '--diff-merges=first-parent', '--root', '--raw', '--no-renames', '--no-abbrev', '-z', '--format=%x01%H %P', reference, '--', workItemsDir])
   const commits = parseHistory(log)
   const blobs = specBlobs(commits, ids, workItemsDir)
