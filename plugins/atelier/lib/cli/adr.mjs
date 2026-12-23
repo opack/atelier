@@ -42,7 +42,7 @@ function adrNew(projectRoot, config, [slug, title]) {
   if (!title?.trim()) {
     fail(USAGE)
   }
-  // Every refusal comes before the reservation: it consumes a number.
+  // Every refusal but an existing file comes before the reservation, which consumes a number.
   const problem = numberRegistryArgumentsProblem(NUMBER_REGISTRY_ADR_TYPE, title)
   if (problem) {
     fail(`${problem}\n${USAGE}`)
