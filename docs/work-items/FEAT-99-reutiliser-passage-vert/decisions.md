@@ -58,3 +58,13 @@
 - Plusieurs contrôles de même commande sont couverts par un seul lancement. Écarté : exiger un seul contrôle configuré, parce que chaque contrôle a bien réussi avec sa commande complète.
 - Le hook et `runChecksOnce` écrivent le vert complet par la même fonction (`recordFullGreen`) ; jusqu'à la tranche 2, un `gate.json` illisible est réécrit sans message. Écarté : une écriture propre au hook, qui la dupliquerait.
 - `hook_event_name` n'est pas vérifié. Écarté : un contrôle de plus, parce qu'un échec n'a pas de `tool_response` et se trouve déjà refusé.
+
+## 2026-12-23 : OD1, `tool_input` se juge aussi par liste blanche
+- Contexte : en session cloud avec une machine attachée, l'outil Bash accepte `_host`, qui lance la commande sur cette machine ; le hook validerait l'arbre local, qui n'a pas été testé. Entrée de hook non capturée pour un tel appel.
+- Écarté : refuser seulement `_host`, parce qu'un paramètre futur du même genre passerait ; documenter la limite, parce que le faux vert resterait possible.
+- Conséquence : seuls `command`, `description`, `timeout`, `run_in_background` et `dangerouslyDisableSandbox` sont admis ; un paramètre ajouté par Claude Code éteint la reconnaissance, sans message. Capturer un appel avec `_host` à l'essai réel de la tranche 3 si une machine est attachée.
+
+## 2026-12-23 (Claude) : OD2 et OD3 corrigés
+- Contexte : corrections directes de l'overfit-checker. OD2 : aucun test du hook en mode compagnon. OD3 : une réponse sans `stdout` ni `stderr` en texte était jugée terminée, alors que toutes les réponses capturées (hors échec) portent les deux.
+- Écarté : ne rien faire, parce que le coût est très faible face à une régression ou un faux vert silencieux.
+- Conséquence : un test en compagnon ; `stdout` et `stderr` exigés en texte.

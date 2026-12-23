@@ -13,10 +13,10 @@ rel_parent: EPIC-97
 rel_depends_on: FEAT-98
 spec_reviewed_at: 2026-12-23
 slice_tdd: yes
-tests_reviewed_at: 2026-12-23
-tests_commit: 9b7b069
+tests_reviewed_at: 
+tests_commit: 
 slice: 1
-overfit_checked_at: 2026-12-23
+overfit_checked_at: 
 ---
 
 # FEAT-99 Réutiliser le passage vert d'un contrôle lancé par l'agent
@@ -97,3 +97,4 @@ Entrées de hook `PostToolUse` simulées (commande, `run_in_background`, `cwd`, 
 
 ## Amendements
 <!-- Après signature : une entrée datée par modification de la spec (date, quoi, pourquoi). -->
+- 2026-12-23 : tests rouverts (gel quitté : 9b7b069) : OD1 (paramètre Bash inconnu, AC-4), OD2 (mode compagnon, AC-1 et AC-4), OD3 (réponse sans stdout ni stderr, AC-4) : tests ajoutés
