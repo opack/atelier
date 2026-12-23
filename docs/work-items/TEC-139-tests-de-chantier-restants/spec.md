@@ -12,6 +12,8 @@ signed_at: 2026-12-23
 rel_parent: EPIC-55
 spec_reviewed_at: 2026-12-23
 slice_tdd: no
+reviewed_commit: a946fd15820f0afcdc3f271e3b0820327d287221
+slice: 1
 ---
 
 # TEC-139 Retirer les tests de chantier ajoutés après TEC-80
