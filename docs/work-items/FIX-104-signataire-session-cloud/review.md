@@ -40,7 +40,7 @@ Informations : remarques du relecteur sans rien à trancher, sans identifiant ; 
 ### À discuter
 | Point | Fichier | Traitement |
 |---|---|---|
-| RD1. `requireUserName` répète le corps de `refuse` | `lib/cli/user.mjs:28-33` et `:39-42` | |
+| RD1. `requireUserName` répète le corps de `refuse` | `lib/cli/user.mjs:28-33` et `:39-42` | corrigé (d176239) |
 
 - Informations :
   - Réglages au JSON valide mais de forme inattendue (`null`, tableau, `env` en texte) : cas écarté dans `plan.md` ; `null` échoue avec un message brut, les autres sont réécrits en objet.
