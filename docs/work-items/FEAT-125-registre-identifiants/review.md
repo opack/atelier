@@ -296,3 +296,25 @@
   - Plus aucune mention de `reserves-id`, `reservesIdentifier` ni de réservation par push, hors l'annonce de rupture et le test du retrait.
   - RB3, RB4 et RD18 réglés ; `npm test` : 2926 réussis, 3 ignorés, 0 échec ; `check-commits` code 0.
 - Bilan de la revue : un bloquant de style, corrigé sans troisième revue (choix d'Opack).
+
+## Revue 3 : chantier : 2026-12-23
+- Commit revu : 5e5ef008e7c97f2b21f4d8ab820bb9e34af7f456
+- Base : origin/main ; diff relu : b7497b0..5e5ef00 (revue enregistrée devenue obsolète)
+- Changements relus : 7745827 (branche `atelier` dans « Initialiser un projet »), 8337d0a (page « Mises à jour »), 5e5ef00 (journal)
+
+### Bloquant
+| Point | Fichier | Traitement |
+|---|---|---|
+| Aucun | | |
+
+### À discuter
+| Point | Fichier | Traitement |
+|---|---|---|
+| RD19. La page « Mises à jour » s'insère dans le parcours d'installation : le « suivant » de l'installation y mène | `site/.vitepress/config.mjs:78` | corrigé (3f3105f) : page en fin de « Référence », en annexe (choix d'Opack) |
+| RD20. Le lien de protection de « Initialiser un projet » vise la section parente | `site/projet/installation.md:60` | corrigé (3f3105f) |
+| RD21. L'emplacement des notes de rupture n'est connu d'aucun chantier suivant | `CLAUDE.md` | corrigé (3f3105f) : règle des ruptures de `CLAUDE.md` précisée, ADR 0037 inchangé (choix d'Opack) |
+
+- Informations :
+  - Paragraphe d'installation conforme à la spec (AC-14) et à `fondations/chantier.md` ; note 0.41 déplacée mot pour mot ; ADR 0037 et 0049 respectés.
+  - Ancres vérifiées dans le site construit ; plus aucune référence à l'ancienne ancre ; `check-commits` code 0 ; `review-measures` sans alerte.
+- Bilan de la revue : aucun bloquant, trois points corrigés.
