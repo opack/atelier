@@ -14,7 +14,13 @@ Une entrée écrite par l'IA sans accord de l'utilisateur, à tout niveau de sup
 ## 2026-12-23 : l'ajout de code se justifie, jamais sa suppression
 - Contexte : ADR sur le minimalisme prévu par le cadre d'EPIC-131 ; il fallait dire à qui revient la charge de la preuve.
 - Écarté : justifier autant les suppressions que les ajouts, parce que le doute profiterait encore à l'ajout.
-- Conséquence : un ajout nomme l'exigence qu'il sert ; une suppression doit seulement garder le comportement voulu, garanti par un test ou un contrôle.
+- Conséquence : un ajout nomme l'exigence qu'il sert ; une suppression prouve seulement qu'elle ne casse rien (preuves : décision suivante).
+- Portée : projet, ADR 0061
+
+## 2026-12-23 : une suppression se prouve, des contrôles verts ne suffisent pas
+- Contexte : la première rédaction (« garanti par un test ou un contrôle ») laissait supprimer du code non testé sans que rien ne passe au rouge.
+- Écarté : exiger un test dans tous les cas, parce que le code mort n'en a pas et qu'il est le plus sûr à retirer.
+- Conséquence : preuve par code inatteignable ou par un test qui exerce le comportement ; sinon le code reste et se signale, avec ou sans TDD. Précise l'AC-3 et le cadre d'EPIC-131, sans les contredire.
 - Portée : projet, ADR 0061
 
 ## 2026-12-23 : huitième principe du site

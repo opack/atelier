@@ -29,7 +29,14 @@ Sans ce lot, chaque chantier continue d'ajouter du code que l'utilisateur doit r
 <!-- Comportement attendu, du point de vue de l'utilisateur. Hors périmètre explicite.
 Questions si manquant : qu'est-ce qui est hors périmètre ? Quelle est la plus petite version utile ? -->
 
-**Principe.** C'est l'ajout de code qui se justifie, jamais la suppression. Un ajout se justifie par une exigence (spec, critère, sécurité, accessibilité, erreur à traiter) ; sans elle, il ne s'écrit pas ou s'enlève. Une suppression n'a pas à être défendue : il suffit que le comportement voulu reste garanti. L'ordre de préférence et la limite sont ceux du cadre d'EPIC-131 (§4) ; un ADR proposé par ce chantier les rend durables.
+**Principe.** C'est l'ajout de code qui se justifie, jamais l'intérêt d'une suppression. Un ajout se justifie par une exigence (spec, critère, sécurité, accessibilité, erreur à traiter) ; sans elle, il ne s'écrit pas ou s'enlève. Une suppression prouve seulement qu'elle ne casse rien, par l'une de ces deux preuves, que l'agent nomme :
+
+- le code est inatteignable (aucun appelant, usages dynamiques et externes compris) ;
+- un test exerce le comportement que le code porte, et reste vert après la suppression.
+
+Des contrôles verts ne suffisent pas. Sans preuve, le code reste et l'agent le signale. La règle vaut avec ou sans TDD, pour `implementer` comme pour les relecteurs.
+
+ L'ordre de préférence et la limite sont ceux du cadre d'EPIC-131 (§4) ; un ADR proposé par ce chantier les rend durables.
 
 **Consigne dans les huit sous-agents**, en quelques lignes propres à chaque rôle, sans bloc recopié :
 
@@ -46,13 +53,13 @@ Questions si manquant : qu'est-ce qui est hors périmètre ? Quelle est la plus 
 - Elle porte sur le code de la tranche, y compris le code existant que la tranche rend inutile. Elle ne touche à aucun test figé ni à aucun test d'une tranche précédente.
 - Les contrôles sont relancés après elle. Si l'un échoue, `implementer` rétablit la version verte et le dit ; la tranche continue avec cette version.
 - Le compte rendu donne les lignes de code avant et après, hors tests, à titre indicatif : aucun seuil, aucun objectif. « Déjà minimal, rien à réduire » est un résultat valable. `/atelier:build` reprend ce résultat dans le résumé de la tranche.
-- Sans TDD, le code dont aucun test ni contrôle ne garantit le comportement reste tel quel, et le compte rendu le signale.
+- Le code superflu dont la suppression n'est pas prouvée (« Principe ») reste tel quel, et le compte rendu le signale.
 - Pas de passe pour un `SPIKE`, une tranche « sans livrable de code », la correction d'un point de relecture, ni quand `implementer` n'a rien eu à écrire.
 
 **Code supprimable signalé par `overfit-checker` et `reviewer`**, sur le code de la tranche ou du diff relu :
 
-- suppression sans changement de comportement : correction directe, verdict « corriger » sans qu'un scénario d'échec soit exigé ;
-- toute autre remarque de minimalisme : information. Le travail hors périmètre et les interfaces publiques gardent leurs règles actuelles ;
+- suppression prouvée (« Principe ») : correction directe, avec sa preuve, verdict « corriger » sans qu'un scénario d'échec soit exigé ;
+- toute autre remarque de minimalisme, suppression non prouvée comprise : information. Le travail hors périmètre et les interfaces publiques gardent leurs règles actuelles ;
 - un test redondant n'est jamais une correction directe : information ou décision (`decisions.md` d'EPIC-131, ADR 0036).
 
 **Site.** « Le bon code est celui qu'on n'écrit pas » devient le huitième principe de la page Principes. Les pages que ce lot rend fausses ou incomplètes sont mises à jour.
@@ -89,13 +96,14 @@ Questions si manquant : chaque critère peut-il devenir un test, ou se vérifier
 
 - [ ] AC-1 : Étant donné les huit sous-agents, quand on lit leurs instructions, alors chacun porte la consigne de son rôle décrite au §2, et aucun bloc de consigne n'est recopié d'un agent à l'autre (vérifié par revue).
 - [ ] AC-2 : Étant donné une tranche en TDD dont les contrôles passent pour la première fois, quand `/atelier:build` se poursuit, alors sa skill fait mener par `implementer` une seule passe de refactorisation, relance les contrôles, puis seulement lance `overfit-checker` ; le résumé donne les lignes avant et après, ou dit que le code était déjà minimal (vérifié par revue et par l'essai de l'AC-7).
-- [ ] AC-3 : Étant donné une tranche sans TDD dont les contrôles passent, quand `/atelier:build` se poursuit, alors la même passe a lieu avant le résumé et le commit, et le code dont aucun test ni contrôle ne garantit le comportement est laissé tel quel et signalé (vérifié par revue).
+- [ ] AC-3 : Étant donné une tranche sans TDD dont les contrôles passent, quand `/atelier:build` se poursuit, alors la même passe a lieu avant le résumé et le commit (vérifié par revue).
 - [ ] AC-4 : Étant donné une passe après laquelle un contrôle échoue, quand `implementer` rend la main, alors la version verte d'avant la passe est rétablie, le compte rendu le dit, et la tranche continue sans nouvelle passe (vérifié par revue).
 - [ ] AC-5 : Étant donné un `SPIKE`, une tranche « sans livrable de code », la correction d'un point de relecture, ou un lancement où `implementer` n'a rien eu à écrire, quand `/atelier:build` se poursuit, alors aucune passe n'a lieu (vérifié par revue).
-- [ ] AC-6 : Étant donné du code supprimable dans ce qu'ils relisent, quand `overfit-checker` ou `reviewer` rend son rapport, alors une suppression sans changement de comportement est une correction directe, toute autre remarque de minimalisme une information, et un test redondant une information ou une décision (vérifié par revue).
+- [ ] AC-6 : Étant donné du code supprimable dans ce qu'ils relisent, quand `overfit-checker` ou `reviewer` rend son rapport, alors une suppression prouvée est une correction directe qui donne sa preuve, toute autre remarque de minimalisme (suppression non prouvée comprise) une information, et un test redondant une information ou une décision (vérifié par revue).
 - [ ] AC-7 : Étant donné un projet d'essai avec une tranche en TDD, quand `/atelier:build` y est mené avec `claude --plugin-dir ./plugins/atelier`, alors la passe a lieu entre le premier vert et `overfit-checker`, les tests figés sont inchangés et verts, et les lignes avant et après sont données (vérifié par cet essai, consigné au bilan).
-- [ ] AC-8 : Étant donné l'ADR sur le minimalisme, quand on le lit, alors il pose que l'ajout de code se justifie et jamais la suppression, donne l'ordre de préférence et la limite, et il est accepté avant la clôture (vérifié par revue et par `atelier adr list`).
+- [ ] AC-8 : Étant donné l'ADR sur le minimalisme, quand on le lit, alors il pose que l'ajout de code se justifie et qu'une suppression prouve seulement qu'elle ne casse rien, donne l'ordre de préférence, la limite et les preuves admises, et il est accepté avant la clôture (vérifié par revue et par `atelier adr list`).
 - [ ] AC-9 : Étant donné la page Principes du site, quand on la lit, alors elle annonce huit principes et le huitième s'intitule « Le bon code est celui qu'on n'écrit pas » ; les pages qui décrivent l'implémentation et la revue décrivent la passe et le code supprimable, et `npm run build` passe dans `site/` (vérifié par revue et par la CI du site).
+- [ ] AC-10 : Étant donné du code superflu qu'aucun test n'exerce et qui n'est pas inatteignable, quand `implementer` mène la passe, avec ou sans TDD, alors il le laisse en place et le signale, même si tous les contrôles restent verts sans ce code (vérifié par revue).
 
 ## 6. Non-fonctionnel
 <!-- Une ligne chacun, ou « N/A » + raison.
