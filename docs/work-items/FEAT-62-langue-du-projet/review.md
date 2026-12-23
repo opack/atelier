@@ -133,3 +133,25 @@ Informations : remarques du relecteur sans rien à trancher, sans identifiant ; 
 
 - Informations : Aucune
 - Bilan de la revue : aucun point ; RB1, RD4 et RD5 sont réglés.
+
+## Revue 1 : tranche 4 : 2026-12-23
+- Commit revu : c3c802aa8109a0e771e08242493967165f1572cf
+- Base : 60dc492296c5426f868ca329c2212b0ab2bb1bc7
+
+### Bloquant
+| Point | Fichier | Traitement |
+|---|---|---|
+| Aucun | | |
+
+### À discuter
+| Point | Fichier | Traitement |
+|---|---|---|
+| RD6. Commentaire de `planProblems` mal replié | `plugins/atelier/lib/slices.mjs` | |
+| RD7. `check-plan` ne cite pas le libellé de couverture attendu quand un critère n'est couvert par aucune tranche | `plugins/atelier/lib/slices.mjs` | |
+
+- Informations :
+  - Tranche 9 : sur une langue inconnue, `record-review`, `set-reviewed`, `review-ids --json` et `close-check` sortent aussi en erreur sans nommer la spec (noté au plan).
+  - Tranche 9 : `list` affiche « Tranche 2 (absente du plan) » pour un chantier anglais, parce que `versionFacts` lit encore en français ; un cas à garder pour les tests d'AC-9.
+  - Tranche 5 : « sans livrable de code » écrit en français dans un plan anglais passe `check-plan` sans remarque ; le refus « tranche vide » de `set-reviewed` devra citer le terme anglais (déjà prévu au plan).
+  - AC-15 : `sliceResumed`, `hasReopeningEntry` et `setTddUpdate` lisent la langue dans l'en-tête et ne peuvent pas recevoir la pseudo-langue ; leurs tests anglais couvrent le risque.
+- Bilan de la revue : aucun bloquant, une correction directe (RD6) et une décision (RD7).

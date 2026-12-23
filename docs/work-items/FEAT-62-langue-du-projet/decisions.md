@@ -210,3 +210,7 @@ Une entrée écrite par l'IA sans accord de l'utilisateur, à tout niveau de sup
 - `sliceState` ne lit la langue que s'il y a un plan : `status` répond encore sur un brouillon de langue inconnue sans plan.
 - OD18, commentaire de `sliceResumed` trop long : corrigé.
 - OD19, `new-tests` refuse une langue inconnue en code 2 par le message commun, sans l'objet JSON `error` : code gardé, à documenter sur le site à la tranche 13. Écarté : un motif `language-unknown` avec son test, pour un cas qui demande une modification à la main après la signature.
+
+## 2026-12-23 : RD7, citer le libellé de couverture attendu
+- `check-plan` : « AC-1 : couvert par aucune tranche » cite aussi le segment à écrire, dans la langue du plan (« ACs covered : AC-1 »). Raison : un libellé français dans un plan anglais donne un refus qui n'en dit pas la cause.
+- Écarté : le citer aussi dans « sans AC couvert », parce qu'un test figé compare la liste exacte des citations ; reporter à la tranche 12 ; ne rien faire.
