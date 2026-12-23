@@ -48,7 +48,7 @@ Des contrôles verts ne suffisent pas. Sans preuve, le code reste et l'agent le 
 | Relire | `spec-critic`, `test-reviewer`, `overfit-checker`, `reviewer` | Ne recommander un ajout qu'avec l'exigence qu'il sert ; signaler ce qui est superflu dans ce qui est relu |
 | Mener une étape | `step-runner` | Ne rien ajouter à ce que la skill confiée demande (ni étape, ni fichier, ni consigne à un sous-agent) |
 
-**Passe de refactorisation dans `/atelier:build`**, une par tranche, avec ou sans TDD :
+**Passe de refactorisation dans `/atelier:build`**, avec ou sans TDD :
 
 - Elle suit tout lancement où `implementer` a écrit du code de la tranche, au premier vert de ce lancement : avant `overfit-checker` en TDD, avant le résumé et le commit sans TDD. `implementer` la mène. Des tests rouverts puis du nouveau code donnent donc une nouvelle passe (SD6).
 - Elle porte sur le code de la tranche, y compris le code existant que la tranche rend inutile (SD10). Elle ne modifie, ne retire et n'ajoute aucun test (SD7).
