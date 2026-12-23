@@ -269,11 +269,11 @@ function formatStatus(summary, sliceModel) {
   return lines.join('\n')
 }
 
-// Whether files were delivered (see deliveredFiles) for the next step (see nextStep): in a slice
-// in TDD (effective TDD, see effectiveTdd), since the freeze of its tests, test files excluded;
-// otherwise since `slice_base` or the merge base with the work item's base, tests included. null
-// when it cannot change the next step, or cannot be computed (no base, git error, start of the
-// slice no longer an ancestor of HEAD).
+// Whether files were delivered (see withoutAtelierWrites and deliveredFiles) for the next step (see
+// nextStep): in a slice in TDD (effective TDD, see effectiveTdd), since the freeze of its tests, test
+// files excluded; otherwise since `slice_base` or the merge base with the work item's base, tests
+// included. null when it cannot change the next step, or cannot be computed (no base, git error,
+// start of the slice no longer an ancestor of HEAD).
 function codeCommittedFact(projectRoot, config, workItem, review, index = null) {
   if (!codeCommittedMatters(workItem, review)) return null
   try {
