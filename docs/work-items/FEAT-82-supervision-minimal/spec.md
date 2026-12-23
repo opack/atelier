@@ -11,6 +11,7 @@ signed_by:
 signed_at:
 rel_parent: EPIC-68
 rel_depends_on: FEAT-77, FEAT-79
+rel_origin: FEAT-79/F2, FEAT-79/F4, FEAT-77/F4
 ---
 
 # FEAT-82 Supervision minimal
@@ -23,6 +24,8 @@ Questions si manquant : quel problème utilisateur, observé où ? Que se passe-
 La délégation n'est acceptable que si rien de ce que l'IA tranche n'est silencieux : elle va donc avec un **dossier de décisions**, présenté avant la validation de la revue du chantier.
 
 AC d'EPIC-68 visés : AC-4 (`minimal`), AC-7, AC-8, AC-9, AC-10, AC-11. AC-10 se vérifie sur un chantier mené en `minimal` après la fusion de celui-ci (ADR 0008).
+
+Suites traitées : FEAT-79/F2 (mode direct de l'autopilot éprouvé en session cloud) et FEAT-79/F4 (qui a validé chaque revue de tranche), en menant ce chantier par `/atelier:autopilot` en `light` dans une session cloud ; FEAT-77/F4 (annonce de `light` dans `sign` et sur le site).
 
 ## 2. Description
 <!-- Comportement attendu, du point de vue de l'utilisateur. Hors périmètre explicite.
@@ -92,11 +95,15 @@ Questions si manquant : chaque critère peut-il devenir un test, ou se vérifier
 - [ ] AC-11 : Étant donné un chantier en `minimal`, quand on relit la skill `plan`, alors l'IA valide, écrit et commite le plan sans question, consigne ses choix avec le marqueur `(Claude)`, et s'arrête si la spec doit être amendée ; en `full` et `light`, rien ne change.
 - [ ] AC-12 : Étant donné un chantier en `minimal`, quand on relit `write-tests`, `build` et `review`, alors chaque ligne de la colonne `minimal` de l'ADR 0036 y est appliquée, l'amendement de la spec arrête toujours pour l'utilisateur, et plus aucune ne dit que `minimal` se conduit comme `light`.
 - [ ] AC-13 : Étant donné la revue du chantier en `minimal`, quand on relit la skill `review`, alors `review.md` et `decisions.md` sont commités avant la présentation, le dossier est présenté en entier avant la demande de validation, et une entrée contestée devient un point de la revue.
-- [ ] AC-14 : Étant donné les skills modifiées, quand on les relit, alors chaque sollicitation présente options, recommandation et conséquence, et `sign` annonce ce que `minimal` délègue.
+- [ ] AC-14 : Étant donné les skills modifiées, quand on les relit, alors chaque sollicitation présente options, recommandation et conséquence, et `sign` annonce ce que `light` et `minimal` délèguent chacun (pas seulement la relecture des tests), en écrivant « la valeur par défaut » ; `site/cycle/signature.md` dit la même chose (FEAT-77/F4).
 
 **Documentation** (vérifiée par la revue)
 - [ ] AC-15 : Étant donné le site, quand on le lit, alors `minimal`, le dossier de décisions et sa commande y sont décrits, plus rien ne dit que `minimal` suit `light`, et la note de version annonce le changement.
 - [ ] AC-16 : Étant donné l'ADR qui remplace l'ADR 0006, quand le chantier se clôt, alors il est accepté par l'utilisateur et dit qui décide du TDD à chaque niveau.
+
+**Conduite du chantier** (vérifiée au bilan)
+- [ ] AC-17 : Étant donné ce chantier mené par `/atelier:autopilot` en `light` dans une session cloud, quand il se clôt, alors son bilan dit comment le mode direct s'est conduit de bout en bout et la valeur observée de `CLAUDE_CODE_MAX_SUBAGENT_SPAWN_DEPTH` face au seuil 2 (FEAT-79/F2).
+- [ ] AC-18 : Étant donné les revues de tranche de ce chantier, quand il se clôt, alors `review.md` dit pour chacune qui l'a validée, l'IA ou l'utilisateur, avec la raison donnée par la CLI, et le bilan le reprend (FEAT-79/F4).
 
 ## 6. Non-fonctionnel
 <!-- Une ligne chacun, ou « N/A » + raison.
