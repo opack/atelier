@@ -111,3 +111,18 @@ Une entrée écrite par l'IA sans accord de l'utilisateur, à tout niveau de sup
 - Contexte : le premier commit peut précéder un regel ; `codeCommitted`, compté depuis le gel, restait `false` et l'autopilot s'arrêtait avant la revue.
 - Écarté : déduire « implémentation commitée » de la seule trace, parce que quatre tests existants le contredisent et qu'une tranche sans code partirait vers une revue que `set-reviewed` refuse ; reporter, parce que l'essai buterait dessus.
 - Conséquence : retouche de la CLI, écart au plan ; le test FIX-26 AC-9 pose sa trace plus tard, assertions inchangées.
+
+## 2026-12-23 : la règle des preuves est redite dans `overfit-checker` et `reviewer`
+- Contexte : l'AC-1 refuse un bloc recopié, l'AC-6 demande le même classement aux deux relecteurs.
+- Écarté : renvoyer à `implementer` ou à l'ADR 0066, parce qu'un sous-agent ne lit pas les instructions des autres et que l'ADR n'existe pas dans les projets qui utilisent atelier.
+- Conséquence : même règle, formulée pour chaque rôle ; une évolution des preuves se reporte dans `implementer`, `overfit-checker` et `reviewer`.
+
+## 2026-12-23 : une remarque de minimalisme garde les catégories de `planner` et `spec-critic`
+- Contexte : ces deux agents n'ont pas de catégorie « information ».
+- Écarté : en créer une, parce que la spec ne la demande pas.
+- Conséquence : `planner` la met dans l'« Approche », sans rien bloquer ; `spec-critic` la classe à discuter (`SD`), jamais bloquante.
+
+## 2026-12-23 : `test-writer` ne reçoit pas « supprimer » dans son ordre de préférence
+- Contexte : l'ordre du cadre d'EPIC-131 place la suppression avant la réutilisation.
+- Écarté : le reprendre en entier, parce que le retrait d'un test suit l'ADR 0036, pas cette règle.
+- Conséquence : ne pas écrire, puis réutiliser, puis écrire le minimum.
