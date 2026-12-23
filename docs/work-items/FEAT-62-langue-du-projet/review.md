@@ -62,7 +62,7 @@ Informations : remarques du relecteur sans rien à trancher, sans identifiant ; 
 ### À discuter
 | Point | Fichier | Traitement |
 |---|---|---|
-| RD3. L'exigence des accents dans les titres (OD8) n'est ni dans AC-1 ni dans l'annonce d'AC-17 | `docs/work-items/FEAT-62-langue-du-projet/spec.md` | spec amendée (2fc128a) : accents et mots entiers ajoutés aux exceptions d'AC-1, à l'annonce d'AC-17 et aux ruptures du §6 (accord de l'utilisateur, 2026-12-23) |
+| RD3. L'exigence des accents dans les titres (OD8) n'est ni dans AC-1 ni dans l'annonce d'AC-17 | `docs/work-items/FEAT-62-langue-du-projet/spec.md` | spec amendée (2fc128a) : accents et mots entiers ajoutés aux exceptions d'AC-1 et à l'annonce d'AC-17, accents ajoutés aux ruptures du §6 (accord de l'utilisateur, 2026-12-23) |
 
 - Informations :
   - Avec une langue inconnue, `reviewFacts` (`lib/cli/review.mjs`) intercepte l'erreur d'`amendmentsDiffer` et l'affiche comme une revue obsolète : pas de plantage, libellé à reprendre en tranche 9.
@@ -73,3 +73,23 @@ Informations : remarques du relecteur sans rien à trancher, sans identifiant ; 
   - Tranche 12 : supprimer l'alias `VOCABULARY` touche aussi les valeurs par défaut de `parseAmendments` et `appendAmendmentEntry`, et `REQUIRED_SECTIONS`, exporté pour les seuls tests.
   - La règle d'appel (`architecture-vocabulary-calls.test.mjs`) ne voit pas un appel par `import * as x` et accepte `null` comme vocabulaire ; aucun cas dans `lib/`.
 - Bilan de la revue : aucun bloquant, code conforme ; un point sur les documents (RD3), à traiter par un amendement de la spec (décision de l'utilisateur du 2026-12-23).
+
+## Revue 2 : tranche 2 : 2026-12-23
+- Commit revu : 364106710022e2e2743d8f8511d947ba30e9aea2
+- Base : de4927535f7f80d4e60d0260ec645d3f6fd09e32
+- Corrections depuis la revue 1 : 2fc128a
+
+### Bloquant
+| Point | Fichier | Traitement |
+|---|---|---|
+| Aucun | | |
+
+### À discuter
+| Point | Fichier | Traitement |
+|---|---|---|
+| Aucun | | |
+
+- Informations :
+  - Le §6 ne cite que les titres sans accents ; AC-1 et AC-17 portent la règle complète, mots entiers compris : à reprendre dans l'annonce de la tranche 13.
+  - Aucun test français ne fixe le refus de « Questions » pour « Question » ; la pseudo-langue couvre la règle des mots entiers. Signalé à l'utilisateur lors de l'amendement, sans test ajouté.
+- Bilan de la revue : aucun point ; RD3 est réglé.
