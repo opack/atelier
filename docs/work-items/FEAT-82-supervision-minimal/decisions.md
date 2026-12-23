@@ -197,3 +197,18 @@ Contexte : en clone superficiel, `unmarkedCount` compte toutes les entrées sans
 Contexte : une perte d'assertion calculée jusqu'à `HEAD` (« revue du chantier », tranche unique sans TDD, réouverture pas encore regelée) disparaît quand la correction rétablit l'assertion, alors que le §2 de la spec garde au dossier une entrée contestée.
 - D6 : écart accepté par l'utilisateur. L'entrée quitte le dossier, puisqu'il n'y a plus rien à valider ; le point `RD` et sa correction restent dans `review.md`. Écarté : recréer l'entrée depuis la contestation, parce qu'il faudrait du code pour un cas étroit et revenir sur D2.
 Conséquence : limite à documenter (tranche 10).
+
+## 2026-12-23 (Claude) : tranche 5, clone superficiel, contestation et durée
+Contexte : choix d'implémentation que la spec et le plan laissent ouverts.
+- La limite du clone se lit dans le fichier `shallow` de git, en un appel. Écarté : le marqueur `boundary` de `git blame`, parce qu'il marque aussi le premier commit d'un dépôt complet.
+- Les tranches antérieures à l'historique ne sont ajoutées que si la signature est hors de l'historique. Écarté : les ajouter dans tout clone superficiel, parce qu'avec la signature présente l'historique du chantier est complet ; OD6 reste inchangé.
+- Le titre d'une contestation se compare depuis la référence connue. Écarté : le découper au « : », parce qu'une référence peut en contenir.
+- Limite non traitée : quand le clone s'arrête pendant la revue du chantier, les lignes de test perdues pendant cette revue ne sont pas comparées et rien ne le signale. Écarté : du code pour ce cas, qui demande une revue plus longue que l'historique du clone. À documenter (tranche 10).
+- Mesure des 5 s : 0,56 s sur un chantier fabriqué de 11 tranches et 121 entrées, 0,59 s sur FEAT-82 ; Linux, 4 cœurs. Windows n'est pas mesuré.
+
+## 2026-12-23 : tranche 5, points du contrôle du surapprentissage
+Contexte : comparaison du dossier complet et de clones superficiels sur 36 chantiers du dépôt. L'utilisateur a retenu les trois recommandations.
+- OB10 : corrigé par un avertissement en tête du dossier dans tout clone superficiel, projet ou compagnon, avec `git fetch --unshallow`. Sans la base commune d'une fusion de la branche par défaut, git attribue au chantier des changements venus d'elle (18 chantiers sur 36 à 50 commits). Écarté : un défaut par entrée douteuse, parce qu'il double le code et que le dossier reste faux ; ne rien faire.
+- OD10 : reporté à la CI Windows de la PR, avant la fusion : y mesurer la durée de la commande, n'optimiser qu'au-delà de 5 s. Écarté : réduire tout de suite les appels git, sans preuve que ce soit utile.
+- Commit de la tranche validé d'avance, si la suite complète passe et que le contrôle ne lève aucun point pour l'utilisateur.
+Conséquence : la skill `review` (tranche 9) lance `git fetch --unshallow` avant de présenter le dossier quand le clone est superficiel, et prend la référence d'une contestation dans le JSON, sans le commit affiché entre parenthèses.
