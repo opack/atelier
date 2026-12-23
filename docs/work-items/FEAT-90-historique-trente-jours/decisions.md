@@ -43,3 +43,23 @@ Une entrée écrite par l'IA sans accord de l'utilisateur, à tout niveau de sup
 - Corrigés dans la spec : SD12 à SD16.
 - Documenté sans corriger : SD17, parce qu'une clé de contrat de plus pèse plus lourd qu'un cas rare.
 - Conséquence : AC-14 de l'EPIC-73 amendé (rattachement par la décision que porte le commit).
+
+## 2026-12-23 : plan validé, en sept tranches
+- Contexte : proposition du planner, validée par l'utilisateur ; tranche 7 (skill et site) sans TDD, parce que c'est du texte.
+- Écarté : hash courts de `mergeCommits` (un appel de plus, longueur de commande sous Windows) ; un `for-each-ref` propre à l'historique ; le trailer dans `VOCABULARY`, parce qu'il ne se traduit pas ; la section en dernier dans la page.
+- Conséquence : `plan.md` ; la borne d'appels git de FEAT-88 AC-10 est remplacée dans son test.
+
+## 2026-12-23 : cinq précisions de la spec, tranchées à la conception
+- Contexte : manques relevés par le planner ; ils complètent la spec sans la contredire.
+- `commitFormat` invalide : aucun rattachement par le sujet, et un avertissement sur la sortie d'erreur (règle d'EPIC-73 pour une configuration invalide). Test à la tranche 1.
+- Décision d'un chantier inconnu (renuméroté, supprimé de toutes les branches) : non montrée. Test à la tranche 2.
+- Signataire « Claude » écrit en session cloud puis corrigé dans un autre commit : la première valeur reste (SD5), cas cité dans les Limites du site ; la cause relève de FIX-104.
+- Commit daté après `generatedAt` : hors fenêtre.
+- « Jour » d'un commit : jour UTC, comme `signed_at`.
+- Écarté : un amendement pour les deux premiers, parce qu'aucun critère signé ne change.
+
+## 2026-12-23 : une décision humaine se reconnaît dans les documents, jamais à l'auteur git
+- Contexte : règle posée par la spec et l'EPIC-73, que la publication (FEAT-93) et la future app de gestion devront suivre.
+- Écarté : la laisser dans la seule spec, parce qu'elle ne s'imposerait pas aux chantiers suivants.
+- Conséquence : ADR proposé, à accepter ou rejeter avant la clôture.
+- Portée : projet, ADR 0060
