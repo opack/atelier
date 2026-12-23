@@ -4,7 +4,7 @@ type: TEC
 title: Retirer les tests de chantier ajoutés après TEC-80
 status: draft
 tdd: no
-supervision: full    # full | light | minimal : vide = défaut du projet (full), fixé à la signature
+supervision: light    # full | light | minimal : vide = défaut du projet (full), fixé à la signature
 branch: claude/clever-hawking-ovs3cl
 created_at: 2026-12-23
 signed_by:
