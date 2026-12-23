@@ -62,7 +62,7 @@ Aucune.
 - Question oubliée dans une skill : après la fusion, refaire l'inventaire des sollicitations contre « Ce qui arrête encore », car FEAT-81 réécrit `build`, `write-tests` et `review`. `step-runner` est à vérifier aussi.
 - `test-writer` : « décision de Claude (supervision minimale) » devient une troisième exception pour toucher un test figé, aussi fermée que les deux autres.
 - Trace de retrait d'une preuve en `minimal` : compléter l'entrée `(Claude)` qui la nomme, sinon elle compterait comme accord humain (tranche 8).
-- Forme d'un report écrit par l'IA (RD3) : la skill `review` impose `reporté (Claude, tranche N, pourquoi)`, la tranche visée juste après `Claude`, car la CLI lit la première « tranche N » de la parenthèse (tranche 9).
+- Forme d'un report écrit par l'IA (RD3) : la skill `review` impose `reporté (Claude, tranche N, pourquoi)`, la tranche visée juste après `Claude`, car la CLI lit la première « tranche N » de la parenthèse ; le motif d'un report vers un autre chantier ne cite aucune « tranche N » (tranche 9).
 - Limites à documenter : `OB` cité nulle part, assertion neutralisée par des ajouts, tests antérieurs modifiés avant le premier gel de la tranche 1, ligne identique recopiée ailleurs.
 - Version : recalculer après la fusion de FEAT-81, qui en monte une aussi.
 - Avant la fusion : vérifier qu'aucun chantier du projet en compagnon n'est signé `minimal` (SD14).
