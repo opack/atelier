@@ -12,7 +12,7 @@ signed_by: Opack
 signed_at: 2026-12-23
 rel_origin: FIX-129/F1
 spec_reviewed_at: 2026-12-23
-tests_reviewed_at: 
+tests_reviewed_at: 2026-12-23
 tests_commit: 
 slice: 1
 overfit_checked_at: 
