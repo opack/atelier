@@ -51,3 +51,10 @@
 - Contexte : relecture des tests de la tranche 1. Le hook simulé partait toujours de la racine, donc un code qui comparerait `cwd` au dossier du processus, et non à la racine du projet, serait passé. Le test « un contrôle lancé sur deux » vérifie l'AC-2, couvert en tranche 2.
 - Écarté : un test séparé pour le seul sous-dossier, parce qu'il ne couvre pas le worktree ; l'étiquette `AC-1`, parce qu'elle serait inexacte.
 - Conséquence : la tranche 2 complète l'AC-2 sans toucher à ce test.
+
+## 2026-12-23 (Claude) : choix d'implémentation de la tranche 1
+- Contexte : points que le plan ne fixait pas, rendus par `implementer`.
+- `cwd` doit être un chemin absolu, sinon rien n'est enregistré. Écarté : le passer tel quel à `comparablePath`, qui résout un texte vide ou relatif depuis le dossier du hook et pourrait le prendre pour la racine.
+- Plusieurs contrôles de même commande sont couverts par un seul lancement. Écarté : exiger un seul contrôle configuré, parce que chaque contrôle a bien réussi avec sa commande complète.
+- Le hook et `runChecksOnce` écrivent le vert complet par la même fonction (`recordFullGreen`) ; jusqu'à la tranche 2, un `gate.json` illisible est réécrit sans message. Écarté : une écriture propre au hook, qui la dupliquerait.
+- `hook_event_name` n'est pas vérifié. Écarté : un contrôle de plus, parce qu'un échec n'a pas de `tool_response` et se trouve déjà refusé.
