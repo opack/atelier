@@ -63,3 +63,8 @@ Une entrée écrite par l'IA sans accord de l'utilisateur, à tout niveau de sup
 - Conséquence : les textes livrés reprennent les formulations de l'ADR, plus précises que le §2 de la spec : un test sur un texte peut aussi vérifier l'absence d'une forme interdite (ADR 0049, AB2) ; une forme retirée n'a aucun test durable (AD2) ; en `minimal`, une preuve nommée est inscrite au dossier de décisions (AD4).
 
 ## 2026-12-23 : ADR 0058 acceptée par Claude
+
+## 2026-12-23 (Claude) : rédaction de la règle dans les agents (tranche 1)
+- Contexte : choix d'`implementer` en écrivant la règle dans `test-writer`, `implementer` et `reviewer`.
+- Écarté : une version adaptée à chaque rôle, à cause du risque de dérive ; garder la phrase de `test-writer` sur « la moitié négative d'un test », qui redit « une forme retirée n'a aucun test durable » et peut se lire comme une permission de retirer une assertion figée ; laisser `implementer` retirer une preuve en TDD, parce que la garde lui refuse l'écriture dans les tests.
+- Conséquence : les six puces sont identiques mot pour mot dans les trois agents ; `implementer` ne retire une preuve que sans TDD. La tranche 3 fait passer `decisions.md` à `overfit-checker` par `build`, et y décrit le dernier lancement, la trace et le rejeu, que les agents supposent faits par la commande.
