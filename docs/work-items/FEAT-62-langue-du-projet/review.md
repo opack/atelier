@@ -174,3 +174,25 @@ Informations : remarques du relecteur sans rien à trancher, sans identifiant ; 
 - Informations :
   - `check-plan` : seul le premier segment de couverture d'une ligne est lu. Pour un critère oublié dans une tranche déjà bien libellée, ajouter un second segment ne suffit pas : l'identifiant s'ajoute au segment existant. Le plan reste refusé, rien ne passe à tort.
 - Bilan de la revue : aucun point ; RD6 et RD7 sont réglés.
+
+## Revue 1 : tranche 5 : 2026-12-23
+- Commit revu : a6f1fbb682d9eb4c89686ce2111af4e6c9085802
+- Base : c3b97abe31736d5a6db686008aae884965d5134f
+
+### Bloquant
+| Point | Fichier | Traitement |
+|---|---|---|
+| Aucun | | |
+
+### À discuter
+| Point | Fichier | Traitement |
+|---|---|---|
+| Aucun | | |
+
+- Informations :
+  - Ancien et nouveau code comparés sur les 79 `review.md` du dépôt : points, numéros et portées identiques ; seul change le texte des messages de cellule Point mal formée (OD25).
+  - Tranche 9 : `record-review`, `set-reviewed` et `review-ids` nomment désormais la spec sur une langue inconnue ; reste `close-check` (plan mis à jour). Le refus de `review-ids` n'a pas de test : à couvrir avec les autres cas d'AC-4.
+  - `review-ids` ne signale pas un report à moitié traduit resté dans la section d'une tranche précédente ; `set-reviewed` le refuse.
+  - `postponed (FEAT-90, tranche 3)`, report vers la tranche d'un autre chantier, est refusé en conseillant `postponed (slice N)` : garder l'identifiant et ne traduire que le mot.
+  - Tranche 6 : `close-check` lit encore `review.md` en français.
+- Bilan de la revue : aucun point.
