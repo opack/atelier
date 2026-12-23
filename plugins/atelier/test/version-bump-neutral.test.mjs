@@ -117,6 +117,15 @@ describe('commits after the review', () => {
     assert.equal(workItemStatus(directory).reviewState, 'current')
   })
 
+  it('la revue reste à jour quand la branche par défaut, fusionnée sans conflit après la montée, change un fichier déclaré [FEAT-114 AC-9]', () => {
+    commitFiles(directory, { ...edited(PACKAGE, BUMP), ...edited(PLUGIN, ['"1.2.3"', '"1.2.4"']) }, 'chore: bump')
+    git(directory, 'switch', '-q', 'main')
+    commitFiles(directory, edited(PLUGIN, ['"port": 8080', '"port": 8081']), 'feat: port')
+    git(directory, 'switch', '-q', 'feat/FEAT-20-x')
+    git(directory, 'merge', '-q', '--no-edit', 'main')
+    assert.equal(workItemStatus(directory).reviewState, 'current')
+  })
+
   it('le code commité après une montée de version périme la revue, et lui seul est nommé [FEAT-114 AC-9]', () => {
     commitFiles(directory, edited(PACKAGE, BUMP), 'chore: bump')
     commitFiles(directory, { 'src/a.mjs': 'export const a = 2\n' }, 'feat: a')
