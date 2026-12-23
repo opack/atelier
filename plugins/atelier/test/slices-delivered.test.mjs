@@ -4,6 +4,7 @@ import { join } from 'node:path'
 import { describe, it } from 'node:test'
 import { atelierOk, atelierRun, commitFiles, git, headOf, makeSlicedRepository, makeWorkItemsRepository, planOf, pointTo, setHeader, specFileText, threeSlices, writeReview, writeWorkItem } from './helpers.mjs'
 import { atelierWithEnv, clientWithDecoys, companionRepository, configDirectory, GIT_ENV, statusOf, writeRegistry } from './helpers-companion.mjs'
+import { withoutAtelierWrites } from '../lib/slices.mjs'
 
 // Files delivered by a slice: everything committed since its start outside the active work item's
 // own folder (and .atelier/), tests excluded in a slice in TDD.
@@ -228,6 +229,16 @@ describe('closing of a follow-up of another work item in a slice', () => {
       'tranche en TDD, fermeture après le gel': closeFollowUp(frozenSecondSlice()),
     }
     assert.deepEqual(stepsOf(cases), sameStep(cases, toBuild))
+  })
+
+  it('le bilan de la suite fermée ne compte pas quand le dossier des chantiers ne diffère que par la casse, sauf si le projet la distingue [FIX-130 AC-1]', () => {
+    const report = pathIn('FEAT-9', 'report.md')
+    const keptWith = (ignoreCase) => withoutAtelierWrites([{ subject: FOLLOW_UP_CLOSING, files: [report] }], {
+      workItemFolder: 'Docs/work-items/FIX-20-x',
+      parentPlans: [],
+      config: { commitFormat: '<prefix>(<scope>): [<ID>] <description>', ignoreCase },
+    }).flat()
+    assert.deepEqual({ ignored: keptWith(true), distinguished: keptWith(false) }, { ignored: [], distinguished: [report] })
   })
 
   it('set-reviewed dit vide la tranche qui ne porte que la fermeture d’une suite [FIX-130 AC-2]', () => {
