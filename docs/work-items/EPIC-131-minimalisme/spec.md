@@ -32,39 +32,44 @@ Questions si manquant : qui l'utilise, pour faire quoi ? À quoi reconnaît-on q
 <!-- Le problème, le besoin, l'enjeu. Ce qui arrive si on ne fait rien. Pourquoi un ensemble de chantiers plutôt qu'un seul. -->
 
 - `/atelier:build` passe du vert au contrôle de surapprentissage : l'étape de refactorisation, essentielle au cycle TDD, n'existe pas. `implementer` a pour seule consigne d'écrire « le code le plus simple ».
-- Les documents sont trop longs pour être vraiment relus. Mots par document, sur ce dépôt au 2026-12-23 :
+- Les documents sont trop longs pour être vraiment relus. Mots par document, hors en-tête et commentaires, sur ce dépôt au 2026-12-23 :
 
 | Document | Médiane | Maximum |
 |---|---|---|
-| `spec.md` | 2 121 | 6 531 |
-| `review.md` | 1 327 | 6 005 |
-| `decisions.md` | 1 315 | 8 479 |
-| `report.md` | 1 081 | 4 264 |
-| `plan.md` | 710 | 1 795 |
+| `spec.md` | 1 948 | 6 297 |
+| `decisions.md` | 1 265 | 8 581 |
+| `review.md` | 1 113 | 5 941 |
+| `report.md` | 1 073 | 4 327 |
+| `plan.md` | 704 | 1 729 |
 
-- Les skills (35 810 mots) et les agents (9 425) sont chargés à chaque étape. Des paragraphes entiers y sont recopiés, jusqu'à dix fois.
+- Chaque étape charge sa skill et ses agents. Les plus longues (`review`, `write-tests`, `new`, `close`, `build`) dépassent 3 400 mots chacune, et des paragraphes entiers sont recopiés d'une skill à l'autre, jusqu'à dix fois.
 
-Trois livrables indépendants, donc trois chantiers.
+Trois lots livrables séparément, dans l'ordre du cadre, donc trois chantiers.
 
 ## 3. Critères d'acceptation globaux
 <!-- Ce que l'ensemble doit permettre, vérifiable une fois les chantiers enfants livrés.
 Format : - AC-1 : Étant donné …, quand …, alors … -->
 
 - AC-1 : Étant donné les huit sous-agents d'atelier, quand on lit leurs instructions, alors chacun porte la consigne de minimalisme, adaptée à son rôle (écrire, concevoir, relire, mener une étape) (vérifié par revue).
-- AC-2 : Étant donné une tranche en TDD dont les tests passent, quand `/atelier:build` se poursuit, alors `implementer` refactorise le code de la tranche pour le réduire, les tests restent verts, son compte rendu donne les lignes de code avant et après, et `overfit-checker` signale ensuite le code encore supprimable (vérifié par revue, et par un essai consigné au bilan du chantier enfant).
+- AC-2 : Étant donné une tranche en TDD dont les tests passent, quand `/atelier:build` se poursuit, alors `implementer` refactorise le code de la tranche pour le réduire, les tests restent verts, son compte rendu donne les lignes de code avant et après, et `overfit-checker` signale ensuite le code encore supprimable (vérifié par revue, et par un essai mené avec `claude --plugin-dir ./plugins/atelier`, consigné au bilan du chantier enfant).
 - AC-3 : Étant donné une tranche sans TDD dont les contrôles passent, quand `/atelier:build` se poursuit, alors `implementer` fait la même passe, en laissant tel quel le code dont aucun test ni contrôle ne garantit le comportement et en le signalant (vérifié par revue).
-- AC-4 : Étant donné un document de chantier (`spec.md`, `plan.md`, `decisions.md`, `review.md`, `report.md`) plus long que le seuil de mots de son type, quand la CLI le contrôle, alors elle avertit avec la longueur et le seuil, sans rien bloquer ; sous le seuil, elle ne dit rien (vérifié par test).
-- AC-5 : Étant donné les skills et les agents, quand l'EPIC se clôt, alors leur total est d'au plus 31 600 mots (45 235 au départ, soit 30 % de moins, ajouts de l'EPIC compris) (vérifié par `wc -w`), et aucune règle n'a disparu sans être citée dans `decisions.md` (vérifié par revue).
+- AC-4 : Étant donné un document de chantier (`spec.md`, `plan.md`, `decisions.md`, `review.md`, `report.md`) plus long que le seuil de mots de ce document, quand `atelier commit-docs` le commite, alors la commande avertit avec la longueur et le seuil, sans rien bloquer ; jusqu'au seuil, elle ne dit rien (vérifié par test).
+- AC-5 : Étant donné un chantier réel mené de bout en bout après la fusion du lot documents, quand il se clôt, alors chacun de ses documents est sous son seuil ou justifie son dépassement, et aucune information n'y est recopiée d'un document à l'autre (vérifié sur ce chantier, cité au bilan de l'EPIC).
+- AC-6 : Étant donné les skills et les agents, quand l'EPIC se clôt, alors leur total vise au plus 32 400 mots, soit 30 % de moins que les 46 338 du commit `a421f42` ; un écart se justifie au bilan (vérifié par `LC_ALL=C.UTF-8 wc -w plugins/atelier/skills/*/SKILL.md plugins/atelier/agents/*.md`, ajouts des chantiers hors EPIC décomptés à part, prose déplacée vers un autre fichier que les skills font lire comprise).
+- AC-7 : Étant donné la réduction des skills et des agents, quand elle est revue, alors une comparaison règle par règle, fichier par fichier, montre que chaque règle est conservée ou que l'utilisateur a accepté son retrait, noté dans `decisions.md` ; et un chantier réel est mené de bout en bout avec les textes réduits avant la clôture de l'EPIC (vérifié par revue, et sur ce chantier, cité au bilan de l'EPIC).
+- AC-8 : Étant donné le plafond de mots des skills et des agents fixé à la fin du lot 3, quand un changement le dépasse, alors la suite de tests échoue en donnant le total et le plafond (vérifié par test).
 
 ## 4. Cadre
 <!-- Le cadre commun aux chantiers enfants : choix fonctionnels (vocabulaire, parcours, règles métier) et techniques
 (architecture, conventions, contraintes) qu'ils partagent. Ce qui n'est pas cadré ici se décide dans chaque enfant. -->
 
 - **Ordre de préférence** : ne pas écrire, supprimer, réutiliser l'existant du projet, utiliser le langage, la plateforme ou une dépendance déjà présente, et seulement ensuite écrire le minimum.
-- **Limite** : moins de code ne veut pas dire code condensé. On ne sacrifie jamais la lisibilité, la spec, la sécurité, l'accessibilité, le traitement des erreurs ni un test figé.
-- **Refactorisation** : menée par `implementer`, sur le code de la tranche seulement, sans nouvel agent. Une tranche déjà minimale est un résultat valable, à dire tel quel.
-- **Documents** : une information n'est écrite qu'à un endroit, les autres documents y renvoient. Les commentaires des templates ne comptent pas dans la longueur.
+- **Limite** : moins de mots ou de code ne veut pas dire condensé ; le contenu prime sur le chiffre. On ne sacrifie jamais la lisibilité, la spec, la sécurité, l'accessibilité, le traitement des erreurs, un test figé, la couverture des critères et de leurs cas limites, ni les points signalés par un relecteur.
+- **Refactorisation** : une passe par tranche, menée par `implementer` au premier vert, avant `overfit-checker`, sur le code de la tranche seulement. Ni pour un SPIKE, ni après la correction d'un point. Si un contrôle échoue ensuite, `implementer` rétablit la version verte et le dit. Le nombre de lignes, hors tests, est indicatif. Une tranche déjà minimale est un résultat valable, à dire tel quel.
+- **Code supprimable** signalé par un relecteur : une suppression sans changement de comportement est une correction directe ; toute autre remarque de ce genre est une information.
+- **Documents** : une information n'est écrite qu'à un endroit, les autres documents y renvoient. Un seuil par document, sans réglage, hors en-tête et commentaires, fixé au lot 2 avec l'accord de l'utilisateur. Les éléments lus par la CLI ne changent pas ; sinon, c'est une rupture (ADR 0037).
 - **Skills** : une règle qui peut passer dans la CLI y passe plutôt que d'être mieux écrite (ADR 0026).
+- **Règle durable** : le lot 1 propose un ADR sur le minimalisme (ordre de préférence et limite) ; le lot 2 juge si la règle des documents en mérite un.
 - **Lots** : code minimal, puis documents, puis skills et agents, pour que chacun profite du précédent. Chaque lot met à jour les pages du site qu'il rend fausses.
 
 ## 5. Hors périmètre
@@ -73,6 +78,7 @@ Format : - AC-1 : Étant donné …, quand …, alors … -->
 - Réécrire les documents des chantiers existants, ou réduire le code existant d'atelier.
 - Bloquer une signature ou une clôture à cause de la longueur d'un document.
 - Alléger le texte du site, hors pages touchées par un lot.
+- Alléger les ADR, `CLAUDE.md` ou les messages de la CLI.
 
 ## Amendements
 <!-- Après signature : une entrée datée par modification de la spec. -->
