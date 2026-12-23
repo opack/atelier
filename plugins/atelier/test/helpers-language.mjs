@@ -51,4 +51,5 @@ ${followUps}
 - F8 : not a follow-up either.
 `
 
-export { englishPlan, englishReviewTextOf, englishReportOf }
+export { englishPlan, englishReviewTextOf }
+export { englishReportOf }
