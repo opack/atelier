@@ -2,10 +2,11 @@
 // Pure functions: no access to the disk, git or the environment.
 
 import { ADR_CREATION_RECIPE, isProtectedAdrPath } from './adr.mjs'
-import { isAbsolute, normalize } from 'node:path'
+import { basename, isAbsolute, join, normalize } from 'node:path'
 import { matchesAny, nonCodePaths, specStatus, FIXED_NAMES } from './common.mjs'
 import { configFile } from './companion.mjs'
 import { INTEGRATION_FIELD } from './integration.mjs'
+import { workItemLanguage, workItemVocabulary } from './language.mjs'
 import { noActiveWorkItemMessage } from './pointer.mjs'
 import { REVIEW_TRACE_FIELDS } from './review-traces.mjs'
 import { parseAmendments } from './spec.mjs'
@@ -20,20 +21,54 @@ export const COMMAND_SPEC_FIELDS = ['status', 'signed_by', 'signed_at', 'done_at
 
 // Fields that cannot change through the edit tool once the spec is no longer a draft, besides
 // the command fields: `tdd` changes through `atelier set-tdd`; `id` and `type` are bound to the
-// directory and the next step; `integration_branch` is the base of the EPIC's children.
-const FROZEN_AFTER_SIGNATURE_FIELDS = ['tdd', 'id', 'type', INTEGRATION_FIELD]
+// directory and the next step; `integration_branch` is the base of the EPIC's children; `language` is
+// the one the signed documents are written in.
+const FROZEN_AFTER_SIGNATURE_FIELDS = ['tdd', 'id', 'type', INTEGRATION_FIELD, 'language']
+
+// A document of the atelier root as the messages name it: absolute with a companion.
+function shownDocumentPath(config, path) {
+  return config.mode === 'companion' && config.atelierRoot ? join(config.atelierRoot, path) : path
+}
+
+// Refusal for a signed spec whose language is unknown: it cannot be read, and only the user corrects
+// it. Null when the language is known.
+function unknownLanguageRefusal(data, shownPath) {
+  try {
+    workItemLanguage(data, shownPath)
+    return null
+  } catch (error) {
+    return `atelier : ${error.message} La spec est signée : seul l’utilisateur peut corriger « language », à la main dans ce fichier. Signale-le-lui.`
+  }
+}
+
+// The vocabulary of the documents the active work item writes, a new ADR included: French without an
+// active work item or with an unknown language, so that a refusal never depends on it.
+function writingVocabulary(workItem) {
+  try {
+    return workItemVocabulary(workItem?.spec?.data ?? {})
+  } catch {
+    return workItemVocabulary({})
+  }
+}
 
 // Why a write to a spec file is refused, or null. `existingSpec` and `proposedSpec` are the
 // parsed spec before and after the write (null when absent or unknown); `committedSpec` is the
 // parsed spec in HEAD (null when absent from HEAD) and `committedSpecError` the git error met
-// while reading it, if any.
-function specWriteRefusal(toolName, existingSpec, proposedSpec, committedSpec, committedSpecError) {
+// while reading it, if any. A signed spec is read in the language of the file on disk (`existingSpec`),
+// its committed version included; `shownPath` names it.
+function specWriteRefusal(toolName, existingSpec, proposedSpec, committedSpec, committedSpecError, shownPath) {
   if (committedSpecError) {
     return `atelier : impossible de lire la version commitée de la spec (${committedSpecError}), donc de vérifier cette écriture, même pour une spec en brouillon. Signale-le à l’utilisateur.`
   }
   const guarded = specStatus(existingSpec) !== 'draft' || (committedSpec && specStatus(committedSpec) !== 'draft')
+  const onDisk = (existingSpec ?? committedSpec)?.data ?? {}
+  const languageRefusal = guarded ? unknownLanguageRefusal(onDisk, shownPath) : null
+  if (languageRefusal) {
+    return languageRefusal
+  }
+  const vocabulary = guarded ? workItemVocabulary(onDisk) : null
   if (toolName === 'Write' && guarded) {
-    return `atelier : cette spec n’est plus en brouillon, elle ne se réécrit pas. Modifie-la avec des éditions ciblées et ajoute une entrée datée dans la section « ${VOCABULARY.amendments} » (/atelier:amend).`
+    return `atelier : cette spec n’est plus en brouillon, elle ne se réécrit pas. Modifie-la avec des éditions ciblées et ajoute une entrée datée dans la section « ${vocabulary.amendments} » (/atelier:amend).`
   }
   if (!proposedSpec) {
     // An edit that cannot be replayed exactly cannot be checked: refuse rather than trust it.
@@ -43,7 +78,12 @@ function specWriteRefusal(toolName, existingSpec, proposedSpec, committedSpec, c
   }
   const before = existingSpec?.data ?? {}
   const after = proposedSpec.data
-  const valueOf = (data, field) => (field === 'status' ? data.status || 'draft' : data[field] ?? '')
+  const valueOf = (data, field) => {
+    if (field === 'status') return data.status || 'draft'
+    // An empty `language` line is not an absent one: it declares an unknown language.
+    if (field === 'language') return Object.hasOwn(data, field) ? data[field] : null
+    return data[field] ?? ''
+  }
   const changedFields = COMMAND_SPEC_FIELDS.filter((field) => valueOf(before, field) !== valueOf(after, field))
   if (changedFields.length) {
     return `atelier : ${changedFields.map((field) => `« ${field} »`).join(', ')} ne se modifie(nt) que par la commande atelier (la signature passe par /atelier:sign, sur accord explicite de l’utilisateur${changedFields.some((field) => REVIEW_TRACE_FIELDS.includes(field)) ? ' ; trace de relecture : écrite par la skill de l’étape, après le passage du relecteur' : ''}).`
@@ -59,29 +99,32 @@ function specWriteRefusal(toolName, existingSpec, proposedSpec, committedSpec, c
   if (frozenChanges.includes(INTEGRATION_FIELD)) {
     return `atelier : la spec n’est plus en brouillon (statut : ${status}) ; « ${INTEGRATION_FIELD} » ne change plus après la signature (les enfants de l’EPIC en dépendent). Si c’est vraiment nécessaire, abandonne cet EPIC et ouvre-en un nouveau.`
   }
+  if (frozenChanges.includes('language')) {
+    return `atelier : la spec n’est plus en brouillon (statut : ${status}) ; « language » ne s’ajoute, ne change ni ne se retire après la signature (les documents du chantier sont écrits dans cette langue).`
+  }
   if (frozenChanges.length) {
     return `atelier : la spec n’est plus en brouillon (statut : ${status}) ; ${frozenChanges.map((field) => `« ${field} »`).join(' et ')} ne change(nt) plus (liés au dossier du chantier). Si c’est vraiment nécessaire, abandonne ce chantier et ouvre-en un nouveau.`
   }
-  return amendmentRefusal(committedSpec && specStatus(committedSpec) !== 'draft' ? committedSpec : existingSpec, proposedSpec)
+  return amendmentRefusal(committedSpec && specStatus(committedSpec) !== 'draft' ? committedSpec : existingSpec, proposedSpec, vocabulary)
 }
 
-// A change to the body (outside "Amendements") or to a header field compared with the reference
+// A change to the body (outside the amendments section) or to a header field compared with the reference
 // needs a new dated entry; the reference entries stay an exact prefix of the proposed ones.
-function amendmentRefusal(referenceSpec, proposedSpec) {
-  const reference = parseAmendments(referenceSpec.body ?? '', VOCABULARY)
-  const proposed = parseAmendments(proposedSpec.body ?? '', VOCABULARY)
+function amendmentRefusal(referenceSpec, proposedSpec, vocabulary) {
+  const reference = parseAmendments(referenceSpec.body ?? '', vocabulary)
+  const proposed = parseAmendments(proposedSpec.body ?? '', vocabulary)
   if (proposed.sectionCount > 1) {
-    return `atelier : la spec aurait plusieurs sections « ## ${VOCABULARY.amendments} ». Garde une seule section et ajoute les entrées à sa fin.`
+    return `atelier : la spec aurait plusieurs sections « ## ${vocabulary.amendments} ». Garde une seule section et ajoute les entrées à sa fin.`
   }
   const isPrefix = reference.entries.every((entry, index) => proposed.entries[index] === entry)
   if (!isPrefix) {
-    return `atelier : les entrées existantes de la section « ${VOCABULARY.amendments} » ne se modifient ni ne se suppriment, et une nouvelle entrée s’ajoute à la fin de la section.`
+    return `atelier : les entrées existantes de la section « ${vocabulary.amendments} » ne se modifient ni ne se suppriment, et une nouvelle entrée s’ajoute à la fin de la section.`
   }
   const excluded = new Set([...COMMAND_SPEC_FIELDS, ...FROZEN_AFTER_SIGNATURE_FIELDS])
   const fields = new Set([...Object.keys(referenceSpec.data), ...Object.keys(proposedSpec.data)].filter((field) => !excluded.has(field)))
   const headerChanged = [...fields].some((field) => (referenceSpec.data[field] ?? '') !== (proposedSpec.data[field] ?? ''))
   if ((headerChanged || reference.rest !== proposed.rest) && proposed.entries.length <= reference.entries.length) {
-    return `atelier : cette spec est signée ; toute modification doit être tracée. Ajoute d’abord, à la fin de la section « ## ${VOCABULARY.amendments} », une entrée « - AAAA-MM-JJ : quoi, pourquoi », puis modifie la spec (/atelier:amend). La comparaison se fait avec la version commitée : une modification non commitée sans entrée, même faite par l’utilisateur, bloque les éditions jusqu’à son commit ou l’ajout d’une entrée.`
+    return `atelier : cette spec est signée ; toute modification doit être tracée. Ajoute d’abord, à la fin de la section « ## ${vocabulary.amendments} », une entrée « - AAAA-MM-JJ : quoi, pourquoi », puis modifie la spec (/atelier:amend). La comparaison se fait avec la version commitée : une modification non commitée sans entrée, même faite par l’utilisateur, bloque les éditions jusqu’à son commit ou l’ajout d’une entrée.`
   }
   return null
 }
@@ -141,13 +184,14 @@ export function decideWrite(context) {
     return { allowed: false, reason: stateFileReason(relativePath) }
   }
   if ((!companionMode || inCompanion) && isProtectedAdrPath(relativePath, config)) {
+    const { supersedes } = writingVocabulary(workItem).adr.fields
     return {
       allowed: false,
-      reason: `atelier : « ${relativePath} » est un ${VOCABULARY.adr.term} figé (accepté, remplacé ou rejeté) ; il ne s’écrit que par /atelier:${FIXED_NAMES.adr} (accepter, remplacer, rejeter). Pour le faire évoluer, crée un nouvel ${VOCABULARY.adr.term} (selon la ${ADR_CREATION_RECIPE}) ; l’utilisateur l’accepte par /atelier:${FIXED_NAMES.adr}. Si l’${VOCABULARY.adr.term} visé est accepté (à la racine de ${config.adrDir}/), le nouveau le remplace avec « ${VOCABULARY.adr.fields.supersedes} : NNNN » ; s’il est rejeté ou déjà remplacé, le nouveau n’a pas de « ${VOCABULARY.adr.fields.supersedes} ».`,
+      reason: `atelier : « ${relativePath} » est un ${VOCABULARY.adr.term} figé (accepté, remplacé ou rejeté) ; il ne s’écrit que par /atelier:${FIXED_NAMES.adr} (accepter, remplacer, rejeter). Pour le faire évoluer, crée un nouvel ${VOCABULARY.adr.term} (selon la ${ADR_CREATION_RECIPE}) ; l’utilisateur l’accepte par /atelier:${FIXED_NAMES.adr}. Si l’${VOCABULARY.adr.term} visé est accepté (à la racine de ${config.adrDir}/), le nouveau le remplace avec « ${supersedes} : NNNN » ; s’il est rejeté ou déjà remplacé, le nouveau n’a pas de « ${supersedes} ».`,
     }
   }
   if ((!companionMode || inCompanion) && matches([`${config.workItemsDir}/**`]) && matches([FIXED_NAMES.spec])) {
-    const refusal = specWriteRefusal(toolName, existingSpec, proposedSpec, committedSpec ?? null, committedSpecError ?? null)
+    const refusal = specWriteRefusal(toolName, existingSpec, proposedSpec, committedSpec ?? null, committedSpecError ?? null, shownDocumentPath(config, relativePath))
     if (refusal) {
       return { allowed: false, reason: refusal }
     }
@@ -187,7 +231,18 @@ export function decideWrite(context) {
     }
   }
   const isTestFile = matches(config.testPaths)
-  const phase = testDrivenPhase(workItem)
+  let phase
+  try {
+    // Reads the language only when the slices or a reopening have to be read.
+    phase = testDrivenPhase(workItem)
+  } catch (error) {
+    const specPath = shownDocumentPath(config, `${config.workItemsDir}/${basename(workItem.directory ?? workItem.id)}/${FIXED_NAMES.spec}`)
+    const refusal = unknownLanguageRefusal(workItem.spec.data, specPath)
+    if (!refusal) {
+      throw error
+    }
+    return { allowed: false, reason: refusal }
+  }
   if (phase === 'writing-tests' && !isTestFile) {
     return {
       allowed: false,
