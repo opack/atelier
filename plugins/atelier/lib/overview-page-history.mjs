@@ -5,13 +5,13 @@
 
 export const HISTORY_PAGE_TEXTS = {
   window: (since, until) => `Actions du ${since} au ${until}.`,
-  incomplete: 'Historique incomplet : dans un clone superficiel, des commits et des décisions manquent.',
+  incomplete: 'Historique incomplet : dans un clone superficiel, des commits et des décisions peuvent manquer.',
   unavailable: {
     project: (reason) => `Fusions non disponibles : ${reason}.`,
     companion: (reason) => `Clôtures non disponibles : ${reason}.`,
   },
   unattachedCount: (count, mode) => `${count} ${count > 1 ? 'commits non rattachés' : 'commit non rattaché'} à un chantier${mode === 'companion' ? ' (dépôts du projet et du compagnon)' : ''}.`,
-  none: 'Aucune action sur la période.',
+  none: 'Aucune action rattachée à un chantier sur la période.',
   unattached: 'Sans chantier',
   workItem: (id, title) => (title === undefined ? id : `${id} : ${title}`),
   decisions: {
