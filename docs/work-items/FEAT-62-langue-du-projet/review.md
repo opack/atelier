@@ -19,7 +19,7 @@ Informations : remarques du relecteur sans rien à trancher, sans identifiant ; 
 | Point | Fichier | Traitement |
 |---|---|---|
 | RD1. La règle d'architecture du vocabulaire ne contrôle que les termes français | `plugins/atelier/test/architecture-vocabulary.test.mjs` | test ajouté (32f7aab) : deux tests appliquent la règle aux termes anglais dans `lib/` ; sept mots qui sont aussi des codes ne sont contrôlés que dans les expressions régulières |
-| RD2. Commit `ac80b13` signalé par `atelier check-commits` (identifiant d'EPIC-14) | commit `ac80b13` | |
+| RD2. Commit `ac80b13` signalé par `atelier check-commits` (identifiant d'EPIC-14) | commit `ac80b13` | exception acceptée (par l'utilisateur, 2026-12-23) : faux positif du contrôle, le commit amende la spec d'EPIC-14 et porte à juste titre son identifiant ; correction du contrôle déjà suivie par TEC-72/F1 et FEAT-111/F1 |
 
 - Informations :
   - Le refus d'une langue inconnue (`lib/language.mjs`) n'a pas encore de test et son message ne nomme pas le fichier : AC-3 et AC-4, tranches 2, 8, 9 et 10.
