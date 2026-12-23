@@ -131,3 +131,10 @@ Une entrée écrite par l'IA sans accord de l'utilisateur, à tout niveau de sup
 - Contexte : la spec ne dit ni la forme de `date` dans le modèle, ni ce qu'est une date illisible ; figé par les tests de la tranche 2, accepté par l'utilisateur.
 - Écarté : lire `08/12/2026`, parce que JavaScript le comprend comme le 12 août.
 - Conséquence : `date` reprend `signed_at` ou la ligne « Date » du bilan ; sinon, le `committedAt` du commit, avec `dateFromCommit` à `true`.
+
+## 2026-12-23 : choix d'implémentation de la tranche 2
+- Contexte : points que la spec et le plan laissaient ouverts, tranchés à l'implémentation, validés par l'utilisateur ; `overfit-checker` n'a levé aucun point.
+- Une date impossible (`2026-02-30`) compte comme illisible, par `isRealDate`. Écarté : un motif seul, qui l'accepterait.
+- Le verdict et sa date sont les premières lignes `- Verdict :` et `- Date :` visibles du bilan. Écarté : les chercher dans leur seule section, parce que tous les bilans suivent le template et qu'il faudrait un titre de plus dans `VOCABULARY`.
+- En compagnon, aucun document n'est lu dans le dépôt du projet : pas de décision montrée avant la tranche 5. Écarté : y lire le dossier des chantiers, qui peut contenir des fichiers du client.
+- Conséquence : l'ordre verdict puis signature d'un même commit (SD14) est codé, sans test ; à figer en tranche 3, avec l'AC-5.
