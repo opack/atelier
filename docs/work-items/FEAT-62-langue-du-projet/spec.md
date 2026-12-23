@@ -14,10 +14,10 @@ rel_origin: REF-34/F1, REF-34/F2, REF-41/F1, FEAT-119/F8
 spec_reviewed_at: 2026-12-23
 slice_tdd: yes
 adrs_reviewed: 0056, 0057, 0059
-tests_reviewed_at: 2026-12-23
-tests_commit: ae97f76
+tests_reviewed_at: 
+tests_commit: 
 slice: 1
-overfit_checked_at: 2026-12-23
+overfit_checked_at: 
 ---
 
 # FEAT-62 Langue du projet
@@ -133,3 +133,4 @@ Questions si manquant : qui peut lire / écrire quoi, et où l'autorisation est-
 <!-- Après signature : une entrée datée par modification de la spec (date, quoi, pourquoi). -->
 - 2026-12-23 : quatre précisions relevées par le plan, sans changement de périmètre : la dernière tranche se mène en TDD (§3), parce que la garde de `main` refuserait sinon tout code pendant la revue d'ensemble ; `status` et le démarrage de session signalent une langue de configuration invalide sans échouer (AC-3), parce que le cas sans chantier actif n'était pas défini ; un signataire que git ne nomme pas s'écrit `unknown` (AC-5), parce que `inconnu` est un texte français écrit dans l'en-tête ; un ADR sans langue reconnue reste listé et ne peut pas être remplacé (AC-11), parce que « signalé » ne disait pas ce qu'il devient.
 - 2026-12-23 : les sources rendues par `atelier agent-settings` deviennent des codes anglais, `utilisateur` devenant `user` et `recommandé` devenant `recommended` (§2, AC-14, §6), dans la même tranche que les autres valeurs renommées, parce que la règle de l'ADR 0057 proposé couvre aussi les sources (décision de l'utilisateur du 2026-12-23) et que la CLI doit rendre des valeurs techniques.
+- 2026-12-23 : tests rouverts (gel quitté : ae97f76) (Claude) : RD1, la règle d’architecture du vocabulaire doit aussi contrôler les termes anglais (AC-16) : test ajouté
