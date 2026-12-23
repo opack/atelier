@@ -13,11 +13,11 @@ rel_replaces: FEAT-124
 spec_reviewed_at: 2026-12-22
 adrs_reviewed: 0055
 slice_tdd: yes
-tests_reviewed_at: 2026-12-23
-tests_commit: 6b2736a
-slice: 4
-overfit_checked_at: 2026-12-23
-slice_base: abbf1c51593a2557502b1bd00dd8672653a5b86a
+tests_reviewed_at: 
+tests_commit: 
+slice: 5
+overfit_checked_at: 
+slice_base: 7e03235adb5639f876a8d3a0e8464942bdf5b6b0
 ---
 
 # FEAT-125 Réserver identifiants et numéros d'ADR par une branche registre
