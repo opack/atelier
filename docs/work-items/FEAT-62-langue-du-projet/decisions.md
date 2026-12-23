@@ -274,3 +274,10 @@ Une entrée écrite par l'IA sans accord de l'utilisateur, à tout niveau de sup
 - Options écartées : retirer les tests de ces trois critères ; exiger les quatre titres ; ne pas fixer la règle.
 - Raison de la seconde : un projet client peut déjà avoir des ADR « Context, Decision, Consequences », que la garde interdit de corriger ; les quatre titres exigés, ils seraient signalés à chaque `adr list` et impossibles à remplacer.
 - Conséquence : un ADR proposé doit toujours porter les quatre titres pour être accepté.
+
+## 2026-12-23 : OD30, section française ajoutée à un ADR anglais complet, écart accepté
+- Contexte : un ADR proposé anglais qui porte ses quatre titres et, en plus, une section `## Contexte` est accepté, alors qu'AC-6 demande de refuser un titre français.
+- Décision : accepter cet écart à AC-6, sans code ni test. Un titre français à la place d'un titre anglais reste refusé.
+- Option écartée : le refuser à l'acceptation, pour les ADR non français.
+- Raison : cas improbable, comme OD26.
+- Conséquence : l'ADR accepté mêle deux langues ; `adr list` le signale, et le remplacer demande une correction à la main.
