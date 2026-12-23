@@ -126,7 +126,7 @@ Informations : remarques du relecteur sans rien à trancher, sans identifiant ; 
 ### À discuter
 | Point | Fichier | Traitement |
 |---|---|---|
-| RD2. « ce qu'il signe » peut désigner atelier | `site/projet/installation.md:44` | |
+| RD2. « ce qu'il signe » peut désigner atelier | `site/projet/installation.md:44` | corrigé (27cf686) |
 
 - Informations :
   - La CLI et les skills disent encore « la personne qui décide » : l'ADR 0049 ne porte que sur le site, ce n'est pas un écart.
