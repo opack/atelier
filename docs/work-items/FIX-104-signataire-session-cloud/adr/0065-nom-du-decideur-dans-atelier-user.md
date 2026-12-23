@@ -36,6 +36,6 @@ Option : raison. -->
 Aucun contenu de chantier : ni écart du code, ni plan d'action, ni correction ; ces suites vont dans le bilan du chantier. -->
 - La même personne porte le même nom dans tous ses projets, en local et en cloud, et un nom réglé vaut aussitôt, sans relancer la session.
 - Coût : chaque personne règle son nom une fois par poste et par environnement cloud ; d'ici là, elle ne peut ni signer ni accepter un ADR.
-- Coût : atelier lit lui-même un fichier de réglages de Claude Code, et dépend de son emplacement et de sa forme.
+- Coût : atelier lit et écrit lui-même un fichier de réglages de Claude Code, et dépend de son emplacement et de sa forme ; il n'y écrit qu'`ATELIER_USER`, à la demande de l'utilisateur.
 - Limite : dans un environnement cloud partagé par plusieurs personnes, la variable donne le même nom à toutes.
 - Limite : le réglage déclare un nom, il ne prouve pas une identité ; l'agent peut le poser lui-même (ADR 0004).
