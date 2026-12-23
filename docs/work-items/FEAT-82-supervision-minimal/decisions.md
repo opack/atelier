@@ -217,3 +217,8 @@ Conséquence : la skill `review` (tranche 9) lance `git fetch --unshallow` avant
 Contexte : `main` contient FEAT-81 (`done`) et TEC-101, qui change le calcul des reports échus dans `review-points-validation.mjs`, où FEAT-82 a ajouté la règle `minimal`. La garde d'écriture refuse la résolution du conflit, la tranche 6 étant en « tests d'abord ».
 - L'utilisateur a autorisé la résolution malgré la garde, dans ce seul fichier : la règle `minimal` est gardée et lit les reports par `postponedPoints` (TEC-101). Écarté : fusionner après le gel des tests de la tranche 6, qui seraient écrits sur des utilitaires dépassés ; ne pas fusionner.
 Conséquence : comme sur `main`, la revue du chantier reprend tous les reports à une tranche, sans limite de numéro.
+
+## 2026-12-23 : le défaut d'une preuve ponctuelle vise l'entrée `(Claude)` manquante, pas son retrait (AC-5)
+- Contexte : `/atelier:build` écrit une trace sans marqueur avant chaque retrait ; « aucune entrée ne cite la preuve » ne serait presque jamais vrai. Une preuve écrite puis retirée dans la même tranche sans TDD aurait demandé de chercher dans l'historique git.
+- Écarté : garder le premier texte, couvert par la seule consigne de la tranche 8 ; n'exiger `(Claude)` qu'en `minimal`, parce que la commande répond de la même façon à tous les niveaux.
+- Conséquence : en `full` et `light`, une preuve validée par l'utilisateur sort aussi avec « non marqué Claude : décision de l'utilisateur ou marqueur oublié ».
