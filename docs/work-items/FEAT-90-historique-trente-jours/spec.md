@@ -101,7 +101,7 @@ Décisions humaines
 Autres commits et débrayages
 - [ ] AC-10 : Étant donné un `commitFormat` personnalisé qui porte `<ID>`, quand le modèle est calculé, alors les commits dont le sujet le suit sont rattachés à leur chantier, avec hash, date, nom d'auteur et sujet ; les autres comptent dans les non rattachés, comme un commit dont l'identifiant n'est celui d'aucun chantier connu. Avec un `commitFormat` sans `<ID>` ou `null`, aucun commit n'est rattaché par son sujet, et les décisions restent montrées.
 - [ ] AC-11 : Étant donné un commit de la fenêtre dont le message a une ligne `Atelier-Bypass: <raison>`, quand le modèle est calculé, alors il est montré avec sa raison, sa date, son auteur et son chantier : identifiant du sujet, sinon chantiers dont ce commit porte une décision, sinon chantiers dont le `branch:` nomme une branche qui le contient sans que la branche par défaut du dépôt du projet le contienne, sinon « sans chantier ». Une ligne séparée du bloc de trailers par une ligne vide, ou au milieu du message concaténé d'un squash dont la branche est supprimée, compte ; le texte « Atelier-Bypass » au milieu d'une phrase, non. Un squash `[<ID>] Titre (#n)` qui porte cette ligne et livre un chantier est montré dans le bloc de ce chantier, pas dans « Sans chantier ». Branche par défaut inconnue : pas de rattachement par la branche.
-- [ ] AC-12 : Étant donné des auteurs git avec adresse, quand on génère le modèle et la page, alors aucune adresse d'auteur ou de committer n'y figure ; toute adresse trouvée dans un nom d'auteur est réduite à sa partie avant « @ » : `jean@x.fr` devient `jean`, `Jean jean@x.fr` devient `Jean jean` (git retire les chevrons d'un nom) (SD16).
+- [ ] AC-12 : Étant donné des auteurs git avec adresse, quand on génère le modèle et la page, alors le champ adresse de l'auteur ou du committer n'y figure jamais ; une adresse de forme courante trouvée dans un nom d'auteur est réduite à sa partie avant « @ » : `jean@x.fr` devient `jean`, `Jean jean@x.fr` devient `Jean jean` (git retire les chevrons d'un nom) (SD16) ; une adresse de forme inhabituelle (`x[bot]@…`, `jean(dev)@…`) y est affichée telle quelle (RD2).
 
 Cas limites
 - [ ] AC-13 : Étant donné un clone superficiel, quand le modèle est calculé, alors l'historique est indiqué incomplet, dans le modèle et dans la page, et une décision dont le premier commit connu est à la limite n'est montrée à aucun commit : une spec signée à la limite puis amendée dans la fenêtre ne montre aucune signature.
@@ -114,7 +114,7 @@ Page
 - [ ] AC-18 : Étant donné un dépôt où l'on double le nombre de branches, de chantiers et de commits, quand on lance `atelier overview --json`, alors le nombre d'appels git dus à l'historique ne change pas.
 
 Documentation
-- [ ] AC-19 : Étant donné la skill `/atelier:overview` et le site, quand ce chantier est livré, alors la skill et Référence > Commandes décrivent la section « Historique », et Limites décrit le clone superficiel, le débrayage effacé par un squash, la première valeur jamais corrigée, le déplacement du dossier des chantiers et, en compagnon, le rattachement par la branche impossible quand la branche par défaut du projet est inconnue (vérifié par revue et par `npm run build` dans `site/`).
+- [ ] AC-19 : Étant donné la skill `/atelier:overview` et le site, quand ce chantier est livré, alors la skill et Référence > Commandes décrivent la section « Historique », et Limites décrit le clone superficiel, le débrayage effacé par un squash, la première valeur jamais corrigée, le déplacement du dossier des chantiers, l'adresse de forme inhabituelle affichée telle quelle dans un nom d'auteur et, en compagnon, le rattachement par la branche impossible quand la branche par défaut du projet est inconnue (vérifié par revue et par `npm run build` dans `site/`).
 
 ## 6. Non-fonctionnel
 <!-- Une ligne chacun, ou « N/A » + raison.
@@ -122,7 +122,7 @@ Questions si manquant : qui peut lire / écrire quoi, et où l'autorisation est-
 - Sécurité / autorisation : lecture seule du dépôt local, sans réseau ; tout texte issu de git ou des documents est échappé (AC-17), car il vient de branches poussées par n'importe qui.
 - Performance : nombre d'appels git constant (AC-18, ADR 0041) ; volume réaliste : environ 250 commits et 100 chantiers dans la fenêtre (ce dépôt), mais la lecture porte sur tout l'historique connu et toutes les versions des specs et des bilans ; durée d'`atelier overview --json` avant et après, sur ce dépôt, notée au bilan, sans seuil (SD10).
 - Accessibilité : titres et listes HTML, replis par `<details>` natif, utilisables au clavier et au lecteur d'écran ; la nature d'une décision est écrite, jamais portée par la seule couleur.
-- Données personnelles : noms d'auteur et de signataire, sans adresse issue de git (AC-12). Les textes des documents et des commits figurent tels qu'écrits.
+- Données personnelles : noms d'auteur et de signataire, sans adresse issue de git, sauf une adresse de forme inhabituelle écrite dans un nom d'auteur (AC-12). Les textes des documents et des commits figurent tels qu'écrits.
 - Compatibilité : ajout d'une section au contrat, `schemaVersion` inchangé ; Node ≥ 22, sans dépendance ; Linux et Windows.
 
 ## 7. Données de test
@@ -134,3 +134,4 @@ Dépôts git construits par les tests : fusion par commit de fusion, squash et r
 <!-- Après signature : une entrée datée par modification de la spec (date, quoi, pourquoi). -->
 - 2026-12-23 : tests rouverts (gel quitté : 0cf7952) : OD1 à OD4 de l'overfit-checker : date de commit hors limites, adresses non réduites, ordre du modèle, sujet qui contient deux fois le motif
 - 2026-12-23 : tests regelés : 08bff5a
+- 2026-12-23 : AC-12 limité aux adresses de forme courante, celles de forme inhabituelle étant affichées telles quelles, et AC-19 complété (le site le dit), pour ne pas alourdir le code pour des formes rares tout en le disant (RD2)
