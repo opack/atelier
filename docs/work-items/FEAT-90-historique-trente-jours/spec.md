@@ -15,6 +15,8 @@ spec_reviewed_at: 2026-12-23
 slice_tdd: yes
 adrs_reviewed: 0060
 tests_reviewed_at: 2026-12-23
+tests_commit: 0cf7952
+slice: 1
 ---
 
 # FEAT-90 Historique des chantiers sur 30 jours
