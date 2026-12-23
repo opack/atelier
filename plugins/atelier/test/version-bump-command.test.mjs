@@ -151,7 +151,9 @@ describe('bump-version with a level', () => {
   })
 
   it('sort en erreur quand la commande du projet dépasse checkTimeoutSeconds, et restaure ce qu’elle a changé [FEAT-114 AC-4]', () => {
-    const initial = prepare(`${BUMP_PACKAGE}; setTimeout(() => {}, 4000)`, { config: { checkTimeoutSeconds: 1 } })
+    // 5 s: even a slow machine writes package.json before the limit. The script can outlive its shell by about 2 s:
+    // it writes nothing more, and leaves the repository, which Windows could not remove otherwise.
+    const initial = prepare(`${BUMP_PACKAGE}; process.chdir('..'); setTimeout(() => {}, 7000)`, { config: { checkTimeoutSeconds: 5 } })
     assertRefused(bumpVersion(directory, 'patch'), initial, [/délai|dépass/i])
   })
 
