@@ -123,3 +123,12 @@ export function versionBumpOf(patch) {
   if (file && !hunks) return refusal('changement sans ligne de texte')
   return bump.from === undefined ? refusal('aucun numéro de version ne change') : { from: bump.from, to: bump.to }
 }
+
+// `files` without those changed only by neutral commits: in at least one neutral commit and in no
+// other one. A file seen in no commit stays. `commits`: { files, neutral }, already judged.
+export function filesNotOnlyBumped(files, commits) {
+  const filesOf = (neutral) => new Set(commits.filter((commit) => commit.neutral === neutral).flatMap((commit) => commit.files))
+  const bumped = filesOf(true)
+  const changed = filesOf(false)
+  return files.filter((file) => !bumped.has(file) || changed.has(file))
+}

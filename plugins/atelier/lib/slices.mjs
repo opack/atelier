@@ -237,22 +237,8 @@ export function sliceIsDeclaredNoCode(config, workItem) {
   return config.mode !== 'companion' && model === 'sliced' && slice !== WORK_ITEM_REVIEW && sliceDeclaredNoCode(workItem.plan, slice)
 }
 
-// Byte 0x01 (`%x01`) starting each commit in the log of codeCommitsSince, never part of a path.
+// Byte 0x01 (`%x01`) starting each commit in the log of codeCommitsWithFilesSince, never part of a path.
 const COMMIT_MARK = '\x01'
-
-// Files of each commit from the output of a `git log -z --name-only --format=%x01`: one list per commit.
-export function commitsOfLog(output) {
-  const commits = []
-  for (const token of output.split('\0')) {
-    const path = token.replace(/^\n+/, '')
-    if (path === COMMIT_MARK) {
-      commits.push([])
-    } else if (path && commits.length) {
-      commits.at(-1).push(path)
-    }
-  }
-  return commits
-}
 
 // Commits from the output of a `git log -z --name-only --format=%x01%H %P`: { hash, parents, files }.
 export function commitsWithFilesOfLog(output) {

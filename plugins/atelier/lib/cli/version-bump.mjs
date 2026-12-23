@@ -1,8 +1,7 @@
 // Version bump read from the project: problems of the `version` key and commits that only bump the version.
 
-import { execFileSync } from 'node:child_process'
-import { versionBumpOf, versionFilesOf, versionProblems } from '../version-bump.mjs'
-import { samePath } from './common.mjs'
+import { filesNotOnlyBumped, versionBumpOf, versionFilesOf, versionProblems } from '../version-bump.mjs'
+import { gitRaw, samePath } from './common.mjs'
 import { codeCommitsWithFilesSince } from './slices.mjs'
 import { configFileLabel } from './spec.mjs'
 
@@ -19,7 +18,7 @@ export function versionKeyWarnings(projectRoot, config) {
 // never read as the same character.
 function patchOf(projectRoot, hash) {
   const gitArguments = ['diff-tree', '-p', '-U0', '--no-commit-id', '--no-renames', '--no-ext-diff', '--no-textconv', hash]
-  return execFileSync('git', gitArguments, { cwd: projectRoot, encoding: 'latin1', stdio: ['ignore', 'pipe', 'pipe'], maxBuffer: 256 * 1024 * 1024 })
+  return gitRaw(projectRoot, gitArguments, 'latin1')
 }
 
 // `files` (code committed since `from`, read with `baseRefs` as codeFilesSince does) without those
@@ -31,6 +30,6 @@ export function withoutVersionBumps(projectRoot, config, from, baseRefs, files) 
   if (!files.some(isVersionFile)) return files
   const isNeutral = (commit) => commit.parents.length === 1 && commit.files.every(isVersionFile) && !versionBumpOf(patchOf(projectRoot, commit.hash)).refusal
   const commits = codeCommitsWithFilesSince(projectRoot, from, 'first-parent', baseRefs)
-  const changed = new Set(commits.filter((commit) => commit.files.length && !isNeutral(commit)).flatMap((commit) => commit.files))
-  return files.filter((file) => changed.has(file))
+  // A commit without files changes none: no patch to read.
+  return filesNotOnlyBumped(files, commits.filter((commit) => commit.files.length).map((commit) => ({ files: commit.files, neutral: isNeutral(commit) })))
 }

@@ -5,7 +5,7 @@ import { join, resolve } from 'node:path'
 import { atelierRootOf, codeLogArguments, specStatus, projectDocumentPath, toProjectRelativePath, FIXED_NAMES } from '../common.mjs'
 import { epicPlanProblems } from '../epic-lots.mjs'
 import { isEpicHeader } from '../integration.mjs'
-import { checkPlanValues, commitsOfLog, commitsWithFilesOfLog, deliveredFiles, planProblems, sliceDocumentFiles, sliceIsDeclaredNoCode, sliceResumed, sliceState } from '../slices.mjs'
+import { checkPlanValues, commitsWithFilesOfLog, deliveredFiles, planProblems, sliceDocumentFiles, sliceIsDeclaredNoCode, sliceResumed, sliceState } from '../slices.mjs'
 import { declaredSliceTdd } from '../tdd.mjs'
 import { VOCABULARY } from '../vocabulary.mjs'
 import { committedFileText, findProjectRoot, git, gitObjectExists, gitPaths, gitRaw, isAncestor, isAncestorOfHead, requireConfig } from './common.mjs'
@@ -67,16 +67,9 @@ export function sliceDeliveredFiles(projectRoot, config, workItem, sliceBase, te
   if (!sliceIsDeclaredNoCode(config, workItem)) {
     return deliveredFiles(codeFilesSince(projectRoot, base, null, baseRefs), { workItemFolder, testDriven, config })
   }
-  const commits = codeCommitsSince(projectRoot, base, baseRefs)
+  const commits = codeCommitsWithFilesSince(projectRoot, base, null, baseRefs).map((commit) => commit.files)
   const delivered = deliveredFiles(commits.flat(), { workItemFolder, testDriven, config })
   return [...new Set([...delivered, ...sliceDocumentFiles(commits, { workItemFolder, config })])]
-}
-
-// Same log as codeFilesSince (without fallback), its files grouped by commit: one list per commit.
-function codeCommitsSince(projectRoot, from, baseRefs) {
-  const logArguments = codeLogArguments({ from, excludedRefs: refsToExclude(projectRoot, from, baseRefs) })
-    .map((argument) => (argument === '--format=' ? '--format=%x01' : argument))
-  return commitsOfLog(gitRaw(projectRoot, logArguments))
 }
 
 // Same log as codeFilesSince, fallback included, commit by commit: { hash, parents, files }.
