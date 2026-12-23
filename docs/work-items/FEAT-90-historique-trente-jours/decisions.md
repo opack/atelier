@@ -120,3 +120,9 @@ Une entrée écrite par l'IA sans accord de l'utilisateur, à tout niveau de sup
 - Contexte : RD2 de la revue 1 ; l'utilisateur précise son intention pour OD2 : ce qui ne se lit pas facilement comme une adresse n'est pas exclu, il s'utilise tel quel, et cela se dit.
 - Écarté : un avertissement à l'exécution, parce que c'est du code et un test pour une forme rare.
 - Conséquence : AC-12 à amender (`/atelier:amend`), limite à écrire sur le site en tranche 7 ; les commentaires du contrat le disent déjà (RD1). Aucun changement de code.
+
+## 2026-12-23 : trois tests ajoutés après relecture (tranche 2), trois écartés
+- Contexte : `test-reviewer` propose six ajouts, sans décision ; l'utilisateur en retient trois.
+- Retenus : l'ordre des chantiers qui ont à la fois une décision et des commits ; un descendant éloigné qui porte la même signature, à la même date ou daté avant ; un commit de décision dont le sujet nomme un autre chantier.
+- Écarté : la signature au tout premier commit d'un dépôt complet, deux commits sans lien à la même seconde (plus petit hash, SD1) et un `signed_at` vide, parce que ces cas sont improbables.
+- Conséquence : la spec garde ces trois règles, sans test ; seule la revue les vérifie.
