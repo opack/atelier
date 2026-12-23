@@ -14,10 +14,10 @@ rel_depends_on: FEAT-77, FEAT-79, FEAT-81
 rel_origin: FEAT-79/F2, FEAT-79/F4, FEAT-77/F4
 spec_reviewed_at: 2026-12-23
 slice_tdd: yes
-tests_reviewed_at: 2026-12-23
-tests_commit: c702fc9
+tests_reviewed_at: 
+tests_commit: 
 slice: 6
-overfit_checked_at: 2026-12-23
+overfit_checked_at: 
 slice_base: 323355d95c943e0854e09ae66d002a80cf4f9ad1
 ---
 
@@ -155,3 +155,4 @@ Dépôts git de fixture : chantier à plusieurs tranches avec réouverture par l
 - 2026-12-23 : le défaut vise toute preuve ponctuelle nommée, retirée ou non, qu'aucune entrée de `decisions.md` marquée `(Claude)` ne cite (AC-5 ; §2 et §3 alignés), parce que `/atelier:build` écrit une trace sans marqueur avant chaque retrait : le défaut de l'amendement précédent ne sortirait presque jamais.
 - 2026-12-23 : tests rouverts (gel quitté : 3fbcf80) (Claude) : OD11 et OD12 : ajouter deux refus d’exemption (test voisin annoté sur la même ligne ; preuve déplacée dans un autre fichier et affaiblie ; AC-6), sans modifier d’assertion
 - 2026-12-23 : tests regelés : c702fc9
+- 2026-12-23 : tests rouverts (gel quitté : c702fc9) (Claude) : RD5 : ajouter un test pour trois règles de lecture des preuves (nom cité hors d’une déclaration, nom en double sans « non rattaché », commentaire non refermé au plan ; AC-5, AC-6), sans modifier d’assertion
