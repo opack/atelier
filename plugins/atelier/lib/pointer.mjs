@@ -1,7 +1,8 @@
 // Active work item: the pointer of the working copy, then the `branch:` header of the specs.
 // Pure functions: no access to the disk, git or the environment.
 
-import { matchesAny, nonCodePaths, parseFrontMatter, specStatus } from './common.mjs'
+import { matchesAny, parseFrontMatter, specStatus } from './common.mjs'
+import { nonCodePaths } from './common-code-paths.mjs'
 import { hasIntegrationBranch, isEpicHeader } from './integration.mjs'
 import { CLOSED_STATUSES } from './relations.mjs'
 import { companionAbsentRefusal, companionDivergedRefusal } from './pointer-companion.mjs'

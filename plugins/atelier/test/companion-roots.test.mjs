@@ -275,7 +275,7 @@ describe('safeguards of the roots (overfit check of slice 2)', () => {
     }
   })
 
-  it('next-id et reserves-id ignorent un commitFormat invalide, qui ne régit pas le compagnon [FEAT-52 AC-13]', () => {
+  it('next-id ignore un commitFormat invalide, qui ne régit pas le compagnon [FEAT-52 AC-13]', () => {
     const configDir = configDirectory()
     const companion = companionRepository(['FEAT-1', 'FEAT-2'], { commitFormat: '<inconnu> x' })
     writeRegistry(configDir, { [KEY]: companion })
@@ -283,9 +283,6 @@ describe('safeguards of the roots (overfit check of slice 2)', () => {
     const nextId = inClient(project, configDir, 'next-id', 'FEAT')
     assert.equal(nextId.status, 0, nextId.output)
     assert.equal(nextId.stdout.trim(), 'FEAT-3')
-    const reserves = inClient(project, configDir, 'conventions', 'reserves-id', 'FEAT-3')
-    assert.equal(reserves.status, 0, reserves.output)
-    assert.match(reserves.stdout, /^oui/)
   })
 })
 

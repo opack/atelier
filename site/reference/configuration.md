@@ -203,7 +203,7 @@ atelier n’impose pas ses noms de branche ni ses sujets de commit : il applique
 - `branchFormat` : variables `<type>` (type du chantier en minuscules), `<ID>` et `<slug>`.
 - `commitFormat` : variables `<prefix>` (`feat`, `fix`, `docs`…), `<scope>`, `<ID>` et `<description>`. Les commits de documents de chantier prennent le prefix `docs` et le scope `work-items` : `docs(work-items): [FEAT-12] spec draft` avec la valeur par défaut, `FEAT-12: spec draft` avec l’exemple ci-dessus.
 - Clé à `null` : aucune convention. atelier ne crée alors aucune branche de lui-même (`/atelier:new` propose de rester sur la branche courante ou demande un nom) et ne vérifie aucun sujet de commit (il écrit la description seule).
-- Un modèle sans `<ID>` est admis (`feature/<slug>`, `<prefix>: <description>`) ; voir [L’identifiant non réservé](./limites#l-identifiant-non-reserve).
+- Un modèle sans `<ID>` est admis (`feature/<slug>`, `<prefix>: <description>`) ; l’identifiant est réservé dans les [compteurs de la branche `atelier`](../fondations/chantier#la-branche-atelier-et-ses-compteurs), pas par le nom de la branche ni par le sujet des commits.
 
 Un modèle est refusé, avec un message qui nomme la clé, la règle enfreinte et les variables possibles, quand :
 
@@ -212,7 +212,7 @@ Un modèle est refusé, avec un message qui nomme la clé, la règle enfreinte e
 - `commitFormat` n’a pas `<description>`, ou contient `"`, `` ` ``, `$`, un retour à la ligne, ou un `<` ou un `>` hors d’une variable ;
 - `branchFormat` n’a ni `<ID>` ni `<slug>`, ou son texte hors variables sort de `A-Z a-z 0-9 . _ / -`, ou il contient `..` ou `//`, commence ou finit par `/` ou `.`, ou finit par `.lock`.
 
-Le refus n’a lieu que dans les commandes qui utilisent les conventions (`atelier status`, `atelier conventions`, `atelier check-commits`, `atelier check-process`, `atelier template process`, `atelier set-reviewed`, `atelier next-id`), jamais dans les hooks : une faute dans la configuration ne bloque pas sa correction.
+Le refus n’a lieu que dans les commandes qui utilisent les conventions (`atelier status`, `atelier conventions`, `atelier check-commits`, `atelier check-process`, `atelier template process`, `atelier set-reviewed`) et, seulement à l’amorçage de la branche `atelier` ou sans registre lisible, dans celles qui numérotent (`atelier next-id`, `atelier reserve`, dont `--sync` et `--check`, `atelier adr new`), jamais dans les hooks : une faute dans la configuration ne bloque pas sa correction.
 
 Les skills ne composent aucun nom : `atelier conventions branch` et `atelier conventions commit` les construisent, et `atelier check-commits` vérifie les sujets des commits du chantier avant la revue et la clôture (voir [Commandes](./commandes)). La section « Process (atelier) » du `CLAUDE.md`, rendue par `atelier template process`, cite les conventions déclarées ; après un changement de convention, `/atelier:init` remplace ses lignes de branche et de commits. Les autres lignes absentes de la section y sont ajoutées sans retirer les anciennes : après un changement d’`adrDir`, l’ancienne ligne se retire à la main.
 
