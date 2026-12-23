@@ -130,3 +130,26 @@ Informations : remarques du relecteur sans rien à trancher, sans identifiant ; 
 - Informations :
   - AC-6 et AC-7 ne rappellent pas l'exception `draft` / `abandoned` ; AC-8 la pose explicitement, `none` compris.
 - Bilan de la revue : RD6 réglé, le texte de la spec correspond au code et aux tests.
+
+## Revue 1 : tranche 4 : 2026-12-23
+- Commit revu : 386bda524bd26b21eed71d9c191089fb9048e3e0
+- Base : d6a6dcbd480f530e6f0814903f759141c7b620a6 (début de la tranche)
+
+### Bloquant
+| Point | Fichier | Traitement |
+|---|---|---|
+| Aucun | | |
+
+### À discuter
+| Point | Fichier | Traitement |
+|---|---|---|
+| Aucun | | |
+
+- Informations :
+  - Avec plusieurs chantiers `signed`, le message reste au singulier (« n'est pas clos »).
+  - Le refus « code sans chantier » liste tous les fichiers de code, sans limite, comme `stop-hook.mjs`.
+  - Une base locale sans préfixe de remote n'a pas de test ; vérifiée à la main.
+  - Un EPIC à branche d'intégration encore `draft`, accompagné d'enfants `done`, passe : règle générale de la spec sur `draft`.
+  - Les arguments en trop sont ignorés, comme pour `bump-version`.
+  - Une `--base` qui désigne un tag vers un arbre donne l'erreur brute de git ; aucun usage réel.
+- Bilan de la revue : aucun point ; les 45 dernières fusions de `main` rejouées, 44 acceptées, une refusée à raison (#58, montée de version sans chantier).
