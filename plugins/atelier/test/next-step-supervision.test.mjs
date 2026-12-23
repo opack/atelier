@@ -2,11 +2,12 @@ import assert from 'node:assert/strict'
 import { writeFileSync } from 'node:fs'
 import { join } from 'node:path'
 import { describe, it } from 'node:test'
-import { VOCABULARY } from '../lib/vocabulary.mjs'
+import * as specModule from '../lib/spec.mjs'
 import { atelierOk, makeWorkItemsRepository } from './helpers.mjs'
 
 const ALLOWED = ['full', 'light', 'minimal']
-const LEVEL_NAMES = Object.values(VOCABULARY.supervision ?? {})
+const { SUPERVISION_LABELS } = specModule
+const LEVEL_NAMES = Object.values(SUPERVISION_LABELS ?? {})
 
 // A repository on the branch of work item `id` (header fields `header`, `main` merged before),
 // its configuration holding `config` (written as JSON, so `null` stays `null`).
@@ -110,15 +111,15 @@ describe('supervision level exposed by status', () => {
 })
 
 describe('supervision level shown by status, the session start and the band', () => {
-  it('affiche le nom du niveau effectif, défaut compris, venu de VOCABULARY [FEAT-74 AC-5]', () => {
+  it('affiche le nom du niveau effectif, défaut compris, venu de SUPERVISION_LABELS [FEAT-74 AC-5]', () => {
     for (const [level, header, config] of [
       ['full', {}, { supervision: 'full' }],
       ['full', {}, {}],
       ['light', { supervision: 'light' }, {}],
       ['minimal', { supervision: 'minimal' }, { supervision: 'full' }],
     ]) {
-      const name = VOCABULARY.supervision?.[level]
-      assert.ok(name, `VOCABULARY.supervision.${level}`)
+      const name = SUPERVISION_LABELS?.[level]
+      assert.ok(name, `SUPERVISION_LABELS.${level}`)
       const directory = repositoryOf('TEC-40', header, config)
       assert.ok(statusText(directory).includes(name), `${level} : status`)
       assert.ok(sessionStart(directory).includes(name), `${level} : démarrage de session`)
@@ -135,8 +136,8 @@ describe('supervision level shown by status, the session start and the band', ()
 
   it('une spec invalide : « supervision invalide » partout, la ligne dédiée du texte donne le problème [FEAT-74 AC-2]', () => {
     const directory = repositoryOf('TEC-40', { supervision: 'Light' })
-    const invalid = VOCABULARY.supervision?.invalid
-    assert.ok(invalid, 'VOCABULARY.supervision.invalid')
+    const invalid = SUPERVISION_LABELS?.invalid
+    assert.ok(invalid, 'SUPERVISION_LABELS.invalid')
     const text = statusText(directory)
     assert.ok(text.includes(invalid), text)
     assertProblemLine(text, statusJson(directory).workItem.supervisionProblem)
@@ -146,7 +147,7 @@ describe('supervision level shown by status, the session start and the band', ()
 
   it('une configuration invalide sans champ dans la spec : comme une spec invalide [FEAT-74 AC-3]', () => {
     const directory = repositoryOf('TEC-40', {}, { supervision: 'max' })
-    const invalid = VOCABULARY.supervision?.invalid
+    const invalid = SUPERVISION_LABELS?.invalid
     const text = statusText(directory)
     assert.ok(text.includes(invalid), text)
     assertProblemLine(text, statusJson(directory).workItem.supervisionProblem)
@@ -156,10 +157,10 @@ describe('supervision level shown by status, the session start and the band', ()
 
   it('une spec valide et une configuration invalide : le nom du niveau, en avertissement dans le bandeau, et le problème de la configuration [FEAT-74 AC-3]', () => {
     const directory = repositoryOf('TEC-40', { supervision: 'minimal' }, { supervision: 'max' })
-    const name = VOCABULARY.supervision?.minimal
+    const name = SUPERVISION_LABELS?.minimal
     const text = statusText(directory)
     assert.ok(text.includes(name), text)
-    assert.ok(!text.includes(VOCABULARY.supervision?.invalid), text)
+    assert.ok(!text.includes(SUPERVISION_LABELS?.invalid), text)
     assertProblemLine(text, statusJson(directory).workItem.supervisionProblem)
     assert.equal(bandSegment(firstBandLine(directory), name)?.tone, 'warning', 'bandeau')
   })
@@ -191,8 +192,8 @@ describe('supervision problem kept apart from the spec gaps', () => {
   it('une spec valide et une configuration invalide : le démarrage de session donne le niveau de la spec et le problème de la configuration [FEAT-74 AC-3]', () => {
     const directory = repositoryOf('TEC-40', { supervision: 'minimal' }, { supervision: 'max' })
     const text = sessionStart(directory)
-    assert.ok(text.includes(VOCABULARY.supervision?.minimal), text)
-    assert.ok(!text.includes(VOCABULARY.supervision?.invalid), text)
+    assert.ok(text.includes(SUPERVISION_LABELS?.minimal), text)
+    assert.ok(!text.includes(SUPERVISION_LABELS?.invalid), text)
     assertProblemLine(text, statusJson(directory).workItem.supervisionProblem)
   })
 
