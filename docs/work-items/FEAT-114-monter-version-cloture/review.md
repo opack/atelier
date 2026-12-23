@@ -102,7 +102,7 @@ Informations : remarques du relecteur sans rien à trancher, sans identifiant ; 
 ### À discuter
 | Point | Fichier | Traitement |
 |---|---|---|
-| RD6. AC-8 et le §2 ne disent ni qu'une montée reçue par fusion ne compte pas, ni que `draft` et `abandoned` sont refusés | `docs/work-items/FEAT-114-monter-version-cloture/spec.md` (§2, AC-8) | |
+| RD6. AC-8 et le §2 ne disent ni qu'une montée reçue par fusion ne compte pas, ni que `draft` et `abandoned` sont refusés | `docs/work-items/FEAT-114-monter-version-cloture/spec.md` (§2, AC-8) | spec amendée (dedae9e) : §2 et AC-8 complétés, accord de l'utilisateur ; pas de test pour le refus avec `none` |
 
 - Informations :
   - Quatre imports inutiles dans `version-bump-command.test.mjs` depuis la scission ; à retirer si les tests sont rouverts pour autre chose.
