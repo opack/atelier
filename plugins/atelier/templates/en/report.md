@@ -1,6 +1,6 @@
 # Report : {{ID}} {{TITLE}}
 
-<!-- Written at closing, from the spec, the decision log, the diff and review.md. Reads on its own.
+<!-- Written at closing, from the spec, the decision log, the diff and review.md. Must be readable on its own.
 For a FIX: sections 1, 2, 4, 7 and 8 are enough, plus the actual cause. -->
 
 ## 1. Summary

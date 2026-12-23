@@ -15,5 +15,5 @@ Each slice declares its TDD: a slice with nothing to test (doc, site, version) d
 A slice that only delivers documents of the work item folder (log, proposed ADR…) ends with “— no code deliverable” (necessarily “TDD : no”):
 2. <slice> — ACs covered : AC-3 — TDD : no — no code deliverable -->
 
-## Risks and points of attention
+## Risks and caveats
 <!-- - risk : mitigation -->

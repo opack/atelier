@@ -15,5 +15,5 @@ the comparison of planned and actual in report.md. -->
 | 2 | | <batch> | TEC | batch 1 | AC-2 |
 -->
 
-## Risks and points of attention
+## Risks and caveats
 <!-- - risk : mitigation -->

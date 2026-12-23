@@ -24,14 +24,14 @@ Small task (ESLint rule, version bump): only sections 1, 2 and 5 are required. -
 <!-- The trigger: risk, deprecation, deadline, recurring pain, vulnerability. What happens if nothing is done. -->
 
 ## 3. Scope
-<!-- Files, services, environments concerned. Out of scope. Optional for a small task. -->
+<!-- Files, services, environments involved. Out of scope. Optional for a small task. -->
 
 ## 4. Indirect impacts
 <!-- Any visible behavior nonetheless? Data, deployment, costs, other developers. Optional for a small task.
 Question if missing: what could still change for the user? -->
 
 ## 5. Verification
-<!-- How is it proven to work: green CI, rule test, deployment to an environment, before / after measurement.
+<!-- How is it proven to work: green CI, security rules test, deployment to an environment, before / after measurement.
 Format: - AC-1 : Given …, when …, then … -->
 
 ## 6. Rollback

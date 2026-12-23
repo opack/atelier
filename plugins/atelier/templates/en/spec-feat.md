@@ -22,8 +22,8 @@ Questions if missing: what user problem, observed where? What happens if nothing
 <!-- Expected behavior, from the user's point of view. State explicitly what is out of scope.
 Questions if missing: what is out of scope? What is the smallest useful version? -->
 
-## 3. Identified technical points
-<!-- Files / layers concerned, constraints, dependencies. Optional. -->
+## 3. Technical notes
+<!-- Files / layers involved, constraints, dependencies. Optional. -->
 
 ## 4. Open questions
 <!-- Questions to settle before or during design. Answers go in decisions.md. Optional. -->

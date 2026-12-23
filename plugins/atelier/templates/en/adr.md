@@ -7,7 +7,7 @@
 - Supersedes : NNNN (number of an ADR, never a rule without an ADR: cite that one in the Context) -->
 <!-- No written status: the location of the file tells it (proposed in adr/ of the work item, declined in adr/rejected/,
 accepted in the ADR folder, superseded in its superseded/ subfolder). The Date is that of acceptance,
-set by the acceptance. Under 1,500 words, in the project language. -->
+set by the acceptance. Under 1,500 words, in the language of the work item. -->
 
 ## Context
 <!-- What calls for a decision: the constraint, the previous rule being replaced if it has no ADR. -->

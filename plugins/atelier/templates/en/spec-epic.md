@@ -20,7 +20,7 @@ Closing is possible when all children are closed and at least one of them is don
 
 ## 1. Vision
 <!-- What will exist once the EPIC is delivered, from the user's point of view.
-Questions if missing: who uses it, to do what? How is it recognized as finished? -->
+Questions if missing: who uses it, to do what? What shows that it is finished? -->
 
 ## 2. Why
 <!-- The problem, the need, what is at stake. What happens if nothing is done. Why a set of work items rather than a single one. -->
@@ -31,7 +31,7 @@ Format: - AC-1 : Given …, when …, then … -->
 
 ## 4. Ground rules
 <!-- The rules shared by the child work items: functional choices (vocabulary, user journeys, business rules) and technical ones
-(architecture, conventions, constraints) that they share. What is not set here is decided in each child. -->
+(architecture, conventions, constraints). What is not set here is decided in each child. -->
 
 ## 5. Out of scope
 <!-- What the EPIC does not cover, even though it might be expected there. -->
