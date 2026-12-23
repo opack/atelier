@@ -13,7 +13,7 @@ rel_replaces: FEAT-124
 spec_reviewed_at: 2026-12-22
 adrs_reviewed: 0055
 slice_tdd: yes
-tests_reviewed_at: 2026-12-23
+tests_reviewed_at: 
 tests_commit: 
 slice: 5
 overfit_checked_at: 
@@ -251,3 +251,4 @@ Deux clones d'un même dépôt nu, comme dans les tests de FIX-113, et un compag
 - 2026-12-23 : tests regelés : 8737bc1
 - 2026-12-23 : tests rouverts (gel quitté : 8737bc1) : RB2 et RD10 (revue 1 tranche 4) : --check refusé beyond-next-id signale un fichier des numéros en attente illisible (RB2) ; --check <ID> suivi d’une option de rattrapage est une erreur d’usage (RD10)
 - 2026-12-23 : tests regelés : 6b2736a
+- 2026-12-23 : tests rouverts (gel quitté : 7e03235adb5639f876a8d3a0e8464942bdf5b6b0) : U10 (décision d’Opack) : retrait des tests de reserves-id (conventions, conventions-companion) et réduction du test de companion-roots à sa moitié next-id, AC-11 retirant la commande
