@@ -199,6 +199,20 @@ describe('check of a given identifier without a readable registry', () => {
     assert.equal(readFileSync(pendingNumbersPath(clone), 'utf8'), 'garbage\n')
   })
 
+  it('remote injoignable, fichier des numéros en attente illisible : un identifiant au-delà du prochain numéro visible est refusé (code 2, beyond-next-id), le fichier et l’élément fautif sont nommés, le fichier est inchangé [FEAT-125 AC-7]', () => {
+    // Tracking ref at 130, FEAT-125 the only folder, pending numbers unreadable: the next visible number is 131.
+    prepareTracked('garbage\n')
+
+    const run = withUnreachableOrigin(clone, () => check(['FEAT-133', 'Trop loin'], { json: true }))
+
+    assert.equal(run.status, 2, run.output)
+    const outcome = JSON.parse(run.stdout)
+    assert.deepEqual([outcome.id, outcome.status, outcome.reason], ['FEAT-133', 'refused', 'beyond-next-id'])
+    assert.ok(run.stderr.includes(FIXED_NAMES.pendingNumbers), `le fichier est nommé : ${run.output}`)
+    assert.ok(run.stderr.includes('garbage') || /ligne 1\b/.test(run.stderr), `l’élément fautif est nommé : ${run.output}`)
+    assert.equal(readFileSync(pendingNumbersPath(clone), 'utf8'), 'garbage\n', 'le fichier est inchangé, rien noté')
+  })
+
   it('remote injoignable : un numéro dont le dossier est commité sur la branche courante est refusé (code 2, work-item-exists), rien noté [FEAT-125 AC-7]', () => {
     prepareTracked()
 
@@ -235,6 +249,21 @@ describe('check of a given identifier without a readable registry', () => {
     const outcome = JSON.parse(run.stdout)
     assert.deepEqual([outcome.id, outcome.status, outcome.reason, outcome.reservation], ['FEAT-127', 'refused', 'beyond-next-id', null])
     assert.deepEqual(pendingLines(lonely), [])
+  })
+
+  it('sans aucun remote, fichier des numéros en attente illisible : un identifiant au-delà du prochain numéro visible est refusé (code 2, beyond-next-id), le fichier et l’élément fautif sont nommés, le fichier est inchangé [FEAT-125 AC-7]', () => {
+    const lonely = makeRepository('main')
+    addWorkItem(lonely, 'FEAT-125')
+    writePendingNumbers(lonely, 'garbage\n')
+
+    const run = runCli(lonely, ['reserve', '--json', '--check', 'FEAT-127', 'Titre'])
+
+    assert.equal(run.status, 2, run.output)
+    const outcome = JSON.parse(run.stdout)
+    assert.deepEqual([outcome.id, outcome.status, outcome.reason], ['FEAT-127', 'refused', 'beyond-next-id'])
+    assert.ok(run.stderr.includes(FIXED_NAMES.pendingNumbers), `le fichier est nommé : ${run.output}`)
+    assert.ok(run.stderr.includes('garbage') || /ligne 1\b/.test(run.stderr), `l’élément fautif est nommé : ${run.output}`)
+    assert.equal(readFileSync(pendingNumbersPath(lonely), 'utf8'), 'garbage\n', 'le fichier est inchangé, rien noté')
   })
 
   it('plusieurs remotes sans origin ni suivi : non vérifié (code 3, no-remote-chosen), noté en attente, sans accès au réseau, registres inchangés [FEAT-125 AC-7]', () => {

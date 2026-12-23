@@ -4,8 +4,8 @@ import { join } from 'node:path'
 import { before, describe, it } from 'node:test'
 import { commitFiles, git, runCli, specText } from './helpers.mjs'
 import {
-  cloneOf, pendingNumbersPath, REGISTRY_COUNTERS, refsOf, registryWorld, setHistory, setRegistry, traceFile,
-  tracedCommands, writePendingNumbers,
+  cloneOf, pendingLines, pendingNumbersPath, REGISTRY_COUNTERS, refsOf, registryWorld, setHistory, setRegistry, traceFile,
+  tracedCommands, trackRegistry, withUnreachableOrigin, writePendingNumbers,
 } from './helpers-registry.mjs'
 
 // `atelier reserve --check <ID> '<titre>'` (ADR 0055): a given identifier, to take back a reserved number whose
@@ -177,4 +177,22 @@ describe('usage of reserve --check', () => {
       assert.equal(readFileSync(pendingNumbersPath(clone), 'utf8'), text, 'aucune ligne notée ni retirée')
     })
   }
+
+  it('reserve --check <ID> suivi d’une option (--sync, --drop, --check) à la place du titre : erreur d’usage qui cite --check, code 1, rien noté en attente ni réservé, même quand le registre injoignable ferait noter l’identifiant [FEAT-125 AC-7]', () => {
+    // A registry at 131 behind an unreachable remote: FEAT-131, under the next visible number, would be noted.
+    const world = registryWorld()
+    setRegistry(world.bare, { ...REGISTRY_COUNTERS, 'last-work-item-id': '131\n' })
+    trackRegistry(world.clone)
+
+    for (const option of ['--sync', '--drop', '--check']) {
+      const trace = traceFile()
+      const run = withUnreachableOrigin(world.clone, () => runCli(world.clone, ['reserve', '--check', 'FEAT-131', option], { GIT_TRACE: trace }))
+
+      assert.equal(run.status, 1, `${option} : ${run.output}`)
+      assert.equal(run.stdout, '', `${option} : rien sur la sortie standard`)
+      assert.match(run.stderr, /--check/, `le message d’usage cite --check : ${run.output}`)
+      assert.deepEqual(['fetch', 'push', 'ls-remote'].flatMap((command) => tracedCommands(trace, command)), [], `${option} : aucun accès au remote`)
+      assert.deepEqual(pendingLines(world.clone), [], `${option} : rien noté en attente`)
+    }
+  })
 })
