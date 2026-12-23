@@ -11,6 +11,7 @@ source:
 signed_by:
 signed_at:
 rel_origin: FIX-129/F1
+spec_reviewed_at: 2026-12-23
 ---
 
 # FIX-130 La fermeture d'une suite ne compte pas comme un livrable
