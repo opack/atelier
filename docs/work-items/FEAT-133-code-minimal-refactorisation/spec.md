@@ -35,7 +35,7 @@ Questions si manquant : qu'est-ce qui est hors périmètre ? Quelle est la plus 
 - **Ajout** : il sert une exigence nommable (spec, critère, sécurité, performance, accessibilité, erreur à traiter, convention du projet, ADR en vigueur) ; sans elle, il ne s'écrit pas (SB2).
 - **Suppression de code existant** : elle prouve seulement qu'elle ne casse rien. L'agent nomme sa preuve : le code est inatteignable (aucun appelant, usages dynamiques et externes compris), ou un test exerce le comportement qu'il porte et reste vert après la suppression.
 - **Réécriture plus courte** (condenser, fusionner, remplacer par un utilitaire) : un test exerce le comportement conservé et reste vert, y compris pour le code que la tranche vient d'écrire (SB1).
-- **Ajout superflu de la tranche, pas encore commité** : l'absence d'exigence suffit pour le retirer, sans preuve ; `implementer` le cite dans son compte rendu (SD1).
+- **Ajout superflu de la tranche en cours**, jusqu'à la fin de la passe de refactorisation : l'absence d'exigence suffit pour le retirer, sans preuve ; `implementer` le cite dans son compte rendu (SD1).
 
 Des contrôles verts ne suffisent pas. Sans preuve, le code reste et l'agent le signale. La règle vaut avec ou sans TDD, pour `implementer` comme pour les relecteurs. L'ordre de préférence et la limite sont ceux du cadre d'EPIC-131 (§4), performance ajoutée à la limite ; un ADR proposé par ce chantier les rend durables.
 
@@ -50,7 +50,8 @@ Des contrôles verts ne suffisent pas. Sans preuve, le code reste et l'agent le 
 
 **Passe de refactorisation dans `/atelier:build`**, avec ou sans TDD :
 
-- Elle suit tout lancement où `implementer` a écrit du code de la tranche, au premier vert de ce lancement : avant `overfit-checker` en TDD, avant le résumé et le commit sans TDD. `implementer` la mène. Des tests rouverts puis du nouveau code donnent donc une nouvelle passe (SD6).
+- Elle suit tout lancement où `implementer` a écrit du code de la tranche, au premier vert de ce lancement : avant `overfit-checker` en TDD, avant le résumé sans TDD. `implementer` la mène. Des tests rouverts puis du nouveau code donnent donc une nouvelle passe (SD6).
+- Avant la passe, `/atelier:build` commite ce code vert, sans le pousser et sans question. Ce que changent la passe et les corrections de surapprentissage va dans un second commit, après la validation habituelle, qui porte sur la tranche entière ; si rien n'a changé, il n'y a pas de second commit.
 - Elle porte sur le code de la tranche, y compris le code existant que la tranche rend inutile (SD10). Elle ne modifie, ne retire et n'ajoute aucun test (SD7).
 - `implementer` peut corriger ou annuler une réduction fautive pendant la passe. S'il ne rend pas un état vert, ou si `/atelier:build` constate un rouge après elle, la version verte d'avant la passe est rétablie en entier, les contrôles sont relancés et le compte rendu le dit (SD5).
 - Le compte rendu donne les lignes avant (premier vert) et après (fin de passe) des fichiers de code touchés, hors tests, à titre indicatif : aucun seuil, aucun objectif. « Déjà minimal, rien à réduire » est un résultat valable. `/atelier:build` reprend dans le résumé de la tranche ce résultat et le superflu laissé en place faute de preuve, sans que cela arrête un commit en `light` (SD2, SD8).
@@ -87,7 +88,7 @@ Des contrôles verts ne suffisent pas. Sans preuve, le code reste et l'agent le 
 
 À trancher au plan :
 - Passe menée dans le même lancement d'`implementer` ou dans un second lancement par `/atelier:build` ?
-- Comment garder puis rétablir la version verte, alors que le code n'est pas commité ?
+- Comment rétablir la version verte depuis le commit d'avant la passe ?
 - Qui compte les lignes avant et après, et comment ?
 
 ## 5. Critères d'acceptation
@@ -96,15 +97,15 @@ Chacun vérifiable : par un test automatique, ou par le moyen observable que la 
 Questions si manquant : chaque critère peut-il devenir un test, ou se vérifier par un moyen observable que la spec nomme ? Que se passe-t-il si la liste est vide, très grande, si l'utilisateur n'a pas le droit, si le réseau tombe ? -->
 
 - [ ] AC-1 : Étant donné les huit sous-agents, quand on lit leurs instructions, alors chacun porte la consigne de son rôle décrite au §2, et aucun bloc de consigne n'est recopié d'un agent à l'autre (vérifié par revue).
-- [ ] AC-2 : Étant donné une tranche en TDD où `implementer` vient d'écrire du code et dont les contrôles passent, quand `/atelier:build` se poursuit, alors sa skill lui fait mener une passe de refactorisation, relance les contrôles, puis seulement lance `overfit-checker` ; le résumé donne les lignes avant et après, ou dit que le code était déjà minimal, et cite le superflu laissé en place (vérifié par revue et par l'essai de l'AC-7).
-- [ ] AC-3 : Étant donné une tranche sans TDD dont les contrôles passent, quand `/atelier:build` se poursuit, alors la même passe a lieu avant le résumé et le commit, sans modifier, retirer ni ajouter de test (vérifié par revue).
+- [ ] AC-2 : Étant donné une tranche en TDD où `implementer` vient d'écrire du code et dont les contrôles passent, quand `/atelier:build` se poursuit, alors sa skill commite ce code, lui fait mener une passe de refactorisation, relance les contrôles, puis seulement lance `overfit-checker` ; le résumé donne les lignes avant et après, ou dit que le code était déjà minimal, et cite le superflu laissé en place (vérifié par revue et par l'essai de l'AC-7).
+- [ ] AC-3 : Étant donné une tranche sans TDD dont les contrôles passent, quand `/atelier:build` se poursuit, alors le code est commité, puis la même passe a lieu avant le résumé et le second commit, sans modifier, retirer ni ajouter de test (vérifié par revue).
 - [ ] AC-4 : Étant donné une passe qui ne rend pas un état vert, que le rouge soit constaté par `implementer` ou par `/atelier:build`, quand la tranche se poursuit, alors la version verte d'avant la passe est rétablie en entier, les contrôles sont relancés, le compte rendu le dit, et aucune nouvelle passe n'a lieu (vérifié par revue).
 - [ ] AC-5 : Étant donné un `SPIKE`, une tranche qui ne touche aucun fichier de code, la correction d'un point de relecture, ou un lancement où `implementer` n'a rien eu à écrire, quand `/atelier:build` se poursuit, alors aucune passe n'a lieu (vérifié par revue).
 - [ ] AC-6 : Étant donné du code supprimable dans ce qu'ils relisent, quand `overfit-checker` ou `reviewer` rend son rapport au premier passage, alors une suppression ou une réécriture prouvée est une correction directe qui nomme sa preuve, et toute autre remarque de minimalisme une information, sauf règle actuelle qui prime (hors périmètre, interface publique) ; un test redondant est, pour eux comme pour `test-reviewer`, une information, ou une décision si son retrait est recommandé (vérifié par revue).
 - [ ] AC-7 : Étant donné un projet d'essai avec une tranche en TDD qui rend inutile du code existant, et une branche existante superflue, atteignable et non testée dans ce que la tranche touche, quand `/atelier:build` y est mené avec `claude --plugin-dir ./plugins/atelier`, alors la passe a lieu entre le premier vert et `overfit-checker`, le code devenu inutile est retiré avec sa preuve, la branche non testée reste et est signalée, les tests figés sont inchangés et verts, et les lignes avant et après sont données (vérifié par cet essai, consigné au bilan avec le coût de la passe en temps et en jetons) (SD9).
 - [ ] AC-8 : Étant donné l'ADR sur le minimalisme, quand on le lit, alors il pose que l'ajout de code se justifie et qu'une suppression prouve seulement qu'elle ne casse rien, donne l'ordre de préférence, la limite et les preuves admises, et il est accepté avant la clôture (vérifié par revue et par `atelier adr list`).
 - [ ] AC-9 : Étant donné la page Principes du site, quand on la lit, alors elle annonce huit principes et le huitième s'intitule « Le bon code est celui qu'on n'écrit pas » ; les pages qui décrivent l'implémentation et la revue décrivent la passe et le code supprimable, et `npm run build` passe dans `site/` (vérifié par revue et par la CI du site).
-- [ ] AC-10 : Étant donné du code existant superflu, ou du code de la tranche à réécrire, qu'aucun test n'exerce et qui est atteignable, quand `implementer` mène la passe, avec ou sans TDD, alors il le laisse en place et le signale, même si tous les contrôles restent verts ; un ajout superflu de la tranche, non commité, est retiré et cité (vérifié par revue).
+- [ ] AC-10 : Étant donné du code existant superflu, ou du code de la tranche à réécrire, qu'aucun test n'exerce et qui est atteignable, quand `implementer` mène la passe, avec ou sans TDD, alors il le laisse en place et le signale, même si tous les contrôles restent verts ; un ajout superflu de la tranche en cours est retiré et cité (vérifié par revue).
 
 ## 6. Non-fonctionnel
 <!-- Une ligne chacun, ou « N/A » + raison.
@@ -120,3 +121,4 @@ Questions si manquant : qui peut lire / écrire quoi, et où l'autorisation est-
 
 ## Amendements
 <!-- Après signature : une entrée datée par modification de la spec (date, quoi, pourquoi). -->
+- 2026-12-23 : `/atelier:build` commite le code de la tranche au premier vert, avant la passe, et ce que la passe et les corrections changent dans un second commit (§2, §4, AC-2, AC-3) ; l'exception à la preuve vise l'ajout superflu de la tranche en cours, et non plus « pas encore commité » (§2, AC-10). Pourquoi : `HEAD` devient la version verte à rétablir, sans copie de fichiers, et l'historique garde la trace de la refactorisation ; avec ce commit, l'ancienne formule n'aurait plus jamais rien couvert.
