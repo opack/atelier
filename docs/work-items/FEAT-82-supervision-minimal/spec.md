@@ -3,8 +3,8 @@ id: FEAT-82
 type: FEAT
 title: Supervision minimal
 status: draft
-tdd:                 # yes | no : décision humaine, obligatoire avant signature
-supervision: full    # full | light | minimal : vide = défaut du projet (full), fixé à la signature
+tdd: yes
+supervision: light   # full | light | minimal : vide = défaut du projet (full), fixé à la signature
 branch: feat/FEAT-82-supervision-minimal
 created_at: 2026-12-06
 signed_by:
@@ -67,9 +67,6 @@ Sur ce dossier, l'utilisateur valide, ou conteste une entrée : elle devient alo
 ## 4. Questions ouvertes
 <!-- Questions à trancher avant ou pendant la conception. Les réponses vont dans decisions.md. Optionnel. -->
 
-- Supervision de ce chantier : `light`, comme le prévoit le plan d'EPIC-68 (lot 4 mené par l'autopilot en `light`, pour vérifier ses AC-3, AC-5 et AC-6), ou `full`, le défaut du projet ?
-- Chantier signé `tdd: no` : ses tranches qui modifient du code sont-elles inscrites au dossier, alors que l'utilisateur a lui-même écarté le TDD ? Rédigé pour l'instant : non (AC-7).
-- Assertions figées modifiées ou retirées : détectées par la CLI dans git, ou déclarées par l'IA ? Rédigé pour l'instant : détectées (AC-6).
 - Dossier : calculé à la demande, ou écrit dans un fichier du chantier ? Rédigé pour l'instant : calculé, sans fichier (AC-4).
 
 ## 5. Critères d'acceptation
