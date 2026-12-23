@@ -1,0 +1,32 @@
+# Décisions : FEAT-134 Modèle et effort par tranche dans le plan
+
+<!-- Une entrée par décision, au moment où elle est prise. Court et brut : c'est un journal.
+Une décision qui s'impose aux chantiers suivants (portée projet) devient un ADR proposé, créé au moment de la décision (pas à la clôture) par la recette de `/atelier:plan` §5 étape 4 (récupération du remote, `atelier adr new <slug> '<titre>'`, commit et push du seul ADR) ; l'entrée porte la ligne `- Portée : projet, ADR NNNN`, et l'utilisateur l'accepte ou le rejette par `/atelier:adr NNNN` avant la clôture.
+Une entrée écrite par l'IA sans accord de l'utilisateur, à tout niveau de supervision, porte `(Claude)` après la date : `## AAAA-MM-JJ (Claude) : …` ; une entrée sans ce marqueur porte un accord humain.
+
+## AAAA-MM-JJ : décision en une phrase
+- Contexte : ce qui a posé la question
+- Écarté : option, parce que raison
+- Conséquence : ce que ça implique pour la suite
+- Portée : projet, ADR NNNN (seulement si la décision s'impose aux chantiers suivants)
+-->
+
+## 2026-12-23 : une section et un tableau « Champ, Valeur, Détail » par tranche
+- Contexte : où écrire modèle et effort dans `plan.md` ; la ligne de tranche est déjà trop longue. Forme validée sur le plan de FEAT-98 réécrit.
+- Écarté : un tableau unique de configuration, parce que les réglages se lisent loin de leur tranche.
+- Écarté : une sous-ligne « Modèles » sous la ligne de tranche, sans rupture, parce que la tranche reste un pavé.
+- Écarté : un en-tête en colonne de gauche, parce que Markdown ne le permet pas sans HTML.
+- Écarté : les champs `tdd` et `supervision` en code, parce que le plan est un document qui se lit ; n'est en code que ce qui se tape dans une commande.
+- Conséquence : rupture de format (ADR 0037) ; plans ouverts à reprendre à la main, FEAT-132 à amender dans son chantier.
+
+## 2026-12-23 : le plan peut remplacer les modèles et efforts de l'utilisateur
+- Contexte : l'autopilote n'accepte aucun modèle, et l'ADR 0032 réserve ce réglage aux options du plugin.
+- Écarté : ne régler qu'`implementer` et `reviewer`, parce que les cinq sous-agents des étapes ne coûtent pas plus de code.
+- Écarté : laisser l'IA changer un choix en `light`, ou passer par un amendement, parce que l'un engage un coût sans accord et l'autre alourdit un réglage absent de la spec.
+- Conséquence : ordre argument, plan, option, défaut ; tout changement demande l'accord de l'utilisateur et une entrée ici.
+- Portée : projet, ADR 0062
+
+## 2026-12-23 (Claude) : « sans livrable de code » devient le champ « Livrable : sans code »
+- Contexte : ce segment de l'ancienne ligne de tranche n'a pas été discuté avec la forme.
+- Écarté : le garder dans le titre ou le texte, parce que toute la configuration se lit dans le tableau.
+- Conséquence : à valider avec la signature de la spec.

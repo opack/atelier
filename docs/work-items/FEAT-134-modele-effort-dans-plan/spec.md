@@ -79,7 +79,7 @@ Questions si manquant : qu'est-ce qui est hors périmètre ? Quelle est la plus 
 - **Vocabulaire** : colonnes, champs, valeurs et titre « Revue du chantier » dans `VOCABULARY` ; les séparateurs de segments en sortent s'ils ne servent plus.
 - **Skills** : le moins de prose possible (REF-131 et EPIC-131 vont les alléger). `plan` (§5, forme des tranches), `build`, `review` et `write-tests` (source `plan`, et le plan parmi ce qu'on change si un modèle est refusé), agent `planner`, template `plan.md`.
 - **Site** : `cycle/conception.md`, `cycle/revue.md`, `agent/modes.md`, `reference/commandes.md`, `reference/nomenclature.md`, `reference/glossaire.md`, `projet/compagnon.md`.
-- **ADR** : l'ADR 0032 réserve le coût des sessions aux options du plugin. Un ADR qui le remplace est proposé avec cette spec.
+- **ADR** : l'ADR 0032 réserve le coût des sessions aux options du plugin. L'ADR 0062, proposé avec cette spec, le remplace.
 - **Plugin actif** : celui de `main` (ADR 0008) lit l'ancienne forme. Le plan de ce chantier s'écrit donc à l'ancienne forme, et le chantier se clôt avant sa fusion. L'essai de la nouvelle forme se fait avec `claude --plugin-dir ./plugins/atelier`.
 - **Plans ouverts à reprendre**, relevés le 2026-12-23 : FEAT-62, FEAT-81, FEAT-90, FEAT-99, FEAT-110, FEAT-114, FEAT-125, sauf clôture d'ici la fusion. Liste à refaire au bilan.
 - **FEAT-132** (signée) écrit « Supervision » en segment de la ligne de tranche : à amender dans son propre chantier, après la fusion de celui-ci.
@@ -120,7 +120,7 @@ Questions si manquant : chaque critère peut-il devenir un test, ou se vérifier
 - [ ] AC-17 : Étant donné la skill `plan`, l'agent `planner` et le template, quand on les relit, alors ils décrivent la nouvelle forme, le `planner` ne propose un choix que si le défaut ne convient pas, avec sa raison, et les valeurs par défaut qu'il compare lui viennent de la CLI, jamais d'une copie.
 - [ ] AC-18 : Étant donné les skills qui peuvent modifier le plan, quand on les relit, alors changer un modèle ou un effort demande l'accord de l'utilisateur à tous les niveaux de supervision et laisse une entrée dans `decisions.md`.
 - [ ] AC-19 : Étant donné le site, quand on le lit, alors il décrit la nouvelle forme et l'ordre de résolution, et une section « Mise à jour » annonce la rupture avec la reprise à faire à la main ; le bilan l'annonce aussi, avec la liste des plans ouverts, et la version mineure est montée.
-- [ ] AC-20 : Étant donné l'ADR proposé, quand le chantier se clôt, alors l'utilisateur l'a accepté et il remplace l'ADR 0032.
+- [ ] AC-20 : Étant donné l'ADR 0062, quand le chantier se clôt, alors l'utilisateur l'a accepté et il remplace l'ADR 0032.
 - [ ] AC-21 : Étant donné un chantier d'essai mené avec `claude --plugin-dir ./plugins/atelier`, dont le plan règle `implementer` et `reviewer`, quand `/atelier:autopilot` mène une tranche, alors les modèles annoncés et lancés sont ceux du plan (essai consigné au bilan).
 
 ## 6. Non-fonctionnel
