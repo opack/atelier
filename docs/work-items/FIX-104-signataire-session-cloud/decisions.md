@@ -64,3 +64,23 @@ Une entrée écrite par l'IA sans accord de l'utilisateur, à tout niveau de sup
 - Contexte : cette sortie est imprimée à part, avant le résumé ordinaire ; la spec ne parle pas de ce cas
 - Écarté : l'y ajouter, parce que les skills s'arrêtent déjà sur le problème du compagnon
 - Conséquence : en tranche 3, `sign` et `close` traitent `companionProblem` avant de lire `userName`
+
+## 2026-12-23 : `set-user` ne crée les réglages que si le fichier est absent
+- Contexte : la lecture du nom traite un fichier illisible comme absent ; l'écriture risquerait alors d'écraser les réglages
+- Écarté : traiter de même un fichier illisible (droits, dossier à sa place), pour cette raison ; un message dédié, parce que le cas est improbable
+- Conséquence : l'erreur du système s'affiche telle quelle, rien n'est écrit ; un fichier vide est refusé comme JSON invalide
+
+## 2026-12-23 : `set-user` réécrit les réglages indentés de deux espaces
+- Contexte : le fichier est lu, modifié, puis réécrit en entier
+- Écarté : une édition du texte qui garderait la mise en forme d'origine, trop complexe pour le gain
+- Conséquence : toutes les clés et leur ordre sont gardés, pas l'indentation d'origine
+
+## 2026-12-23 : les refus de `set-user` sortent en code 2, et le cloud se reconnaît dans `lib/cli/user.mjs`
+- Contexte : les autres refus liés au nom sortent en code 2 ; `lib/title.mjs` compare déjà `CLAUDE_CODE_REMOTE` à `true`
+- Écarté : le code 1 ; exporter la constante du titre, parce que le domaine `user` dépendrait du domaine du titre
+- Conséquence : la comparaison à `true` existe à deux endroits
+
+## 2026-12-23 : OD1, `set-user` refuse un nom qui commence par `-`
+- Contexte : `atelier set-user --help` réussissait et remplaçait le nom réglé par `--help`, que les signatures suivantes auraient porté
+- Écarté : accepter la limite, parce qu'un agent qui découvre une commande essaie souvent `--help` et que la valeur écrasée est celle qui signe
+- Conséquence : tests rouverts pour ce seul cas ; aucun nom ne peut commencer par un tiret
