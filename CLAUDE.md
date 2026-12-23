@@ -12,11 +12,8 @@ Plugin Claude Code (et sa marketplace) qui outille un process de développement 
   - `skills/` (commandes `/atelier:*`, dont le cycle TDD `tests` puis `build`)
   - `agents/`
   - `hooks/hooks.json` (hooks, et sous `modules` le mod `hooks/band.mjs` du bandeau d'état) :
-    - JavaScript pur, sans import, sans logique d'état ni texte affiché hors le séparateur des segments
-    - qui affiche `atelier status --band`
-    - et ajoute aussi, avec l'option `status_footer`, le pied rangé dans l'état aux réponses finales
-    - son contrat d'état est `types/index.d.ts`
-    - voir ADR 0026
+    - ni import, ni logique d'état, ni texte affiché hors le séparateur des segments (ADR 0026)
+    - contrat d'état : `types/index.d.ts`
   - `templates/`
   - `bin/atelier` (CLI utilisée par les skills et les hooks, qui porte toutes les règles d'atelier : voir ADR 0026)
   - `lib/<domaine>.mjs` (logique pure du domaine, testée)
@@ -37,13 +34,11 @@ Plugin Claude Code (et sa marketplace) qui outille un process de développement 
   - préférer `atelier checks`, qui lance les contrôles et enregistre le vert : tant qu'aucun fichier ne change (documents compris), ni la fin de tour ni la clôture ne les relancent
   - `npm test` lancé à l'identique par l'agent, au premier plan depuis la racine, compte aussi (ADR 0027)
 - CI :
-  - `.github/workflows/tests.yml` lance `npm test` (Node 22 et 24, Linux et Windows ; sous Windows, la suite est répartie en quatre jobs par `--test-shard`, passé par `NODE_OPTIONS`) à chaque PR vers `main` ou `epic/**` et à chaque push sur `main`
+  - `.github/workflows/tests.yml` lance `npm test` sous Linux et Windows, à chaque PR vers `main` ou `epic/**` et à chaque push sur `main`
   - le job `tests` est obligatoire pour fusionner sur `main` (pas sur `epic/**`)
-  - `npm run build` dans `site/` contrôle le site construit (`scripts/check-site.mjs`), et le workflow « Site » le construit aussi à chaque PR qui le touche, sans le déployer
+  - `npm run build` dans `site/` contrôle le site construit
 - Limite : un fichier de test lancé seul par `node --test <fichier>` n'est pas isolé de la configuration git de la machine ; ajouter `--import ./scripts/git-test-env.mjs`.
-- Mesure :
-  - `npm run measure:tests` donne, par fichier de test, la durée, les `git` lancés par les tests et par la CLI et les `node`
-  - `-- --suite` donne la médiane de 3 `npm test` et les conditions de mesure (utilisé par EPIC-55 : lots 2 et 7, clôture)
+- Mesure : `npm run measure:tests` mesure la suite (durée, processus lancés) par fichier, ou en entier avec `-- --suite`
 - Validation du plugin : `claude plugin validate .` et `claude plugin validate ./plugins/atelier`.
 - Essai local : `claude --plugin-dir ./plugins/atelier` dans un autre projet ; `/reload-plugins` après modification.
 - Version : avant chaque fusion sur `main`, `npm run version:patch` (ou `version:minor`) ; Claude Code ne récupère une nouvelle version du plugin que si son numéro change.
@@ -63,21 +58,16 @@ Un test cité entre parenthèses (`plugins/atelier/test/`) vérifie la règle ; 
 - Texte du site (`site/`) : documentation technique, sans adresse au lecteur, consignes à l'infinitif, titres jamais interrogatifs (`docs-style.test.mjs`, ADR 0049).
 - Textes destinés à l'utilisateur en français ; code et commentaires en anglais.
   - Un chantier qui rend la langue réglable distingue la langue du projet (documents, commits, PR) de celle de l'utilisateur (échanges), jamais un seul réglage : voir ADR 0009.
-- Ni repli pour une ancienne version d'un outil (documenter la version requise), ni compatibilité pour un usage sans cas réel.
-  - Un changement de format lu par atelier est une rupture : ni migration ni double lecture, mais
-    - une lecture stricte qui signale l'ancien format en nommant le fichier et l'élément
+- Ni repli pour une ancienne version d'un outil (documenter la version requise), ni compatibilité pour un usage sans cas réel, tant qu'atelier ne sert que son auteur.
+  - Un changement de format lu par atelier (nom et emplacement du fichier compris) est une rupture : ni migration ni double lecture, mais
+    - une lecture stricte qui signale l'ancien format
     - une annonce au bilan et sur le site
     - et une version mineure au moins
-  - Un format comprend le nom et l'emplacement du fichier ; un changement qui garde la forme d'un élément mais en change le sens doit aussi en changer la forme (clé, section, colonne, domaine de valeurs).
-  - À réexaminer dès qu'atelier sert un autre utilisateur que son auteur : voir ADR 0037.
+  - Un élément qui change de sens change aussi de forme (ADR 0037).
 - Les skills ne posent de questions que sur ce qui manque dans les documents.
 - Un document de chantier ou un ADR ne se commite que par `atelier commit-docs` (`architecture-commits.test.mjs`).
 - Toute évolution du comportement d'un hook : test dans `plugins/atelier/test/`.
-- Les tests appellent la CLI dans leur propre processus, par `runCli` (`test/helpers.mjs`) ou les utilitaires bâtis dessus ; ils ne lancent `bin/atelier` que pour un test de bout en bout :
-  - le lanceur
-  - une commande qui lit l'entrée standard (`hook-guard`, `hook-gate`, `hook-title`, `hook-checks`, `close-follow-up`) ou dont `main` rend une promesse (`open`, `overview`)
-  - ou un besoin d'un processus séparé
-  - Voir ADR 0033
+- Les tests appellent la CLI dans leur propre processus, par `runCli` (`test/helpers.mjs`) ou les utilitaires bâtis dessus ; ils ne lancent `bin/atelier` que pour un test de bout en bout (cas : ADR 0033)
 - Un test de la suite protège un comportement durable : un test qui ne sert qu'à valider son chantier devient un invariant positif durable, ou une preuve ponctuelle nommée d'avance puis retirée (ADR 0058).
 
 ## Process (atelier)
