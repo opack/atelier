@@ -49,7 +49,7 @@ Une tranche qui ne livre que des documents du dossier du chantier (journal, ADR 
 <!-- - risque : parade -->
 - Paramètre `vocabulary` oublié, lecture en français sans message : règle d'architecture et pseudo-langue.
 - Tranche 9 : `openFollowUps` et `lib/cli/relations.mjs` lisent les suites avec `VOCABULARY` depuis la tranche 6 : les passer à la langue de chaque bilan.
-- Tranche 13 et bilan : annoncer qu'un ADR accepté dont aucun titre de section n'est reconnu (« Context and Problem Statement », par exemple) est signalé par `adr list` et ne peut plus être remplacé.
+- Tranche 13 et bilan : annoncer qu'un ADR accepté dont aucun titre de section n'est reconnu (« Context and Problem Statement », par exemple) est signalé par `adr list` et ne peut plus être remplacé ; donner le remède, corriger ses titres à la main.
 - Tranche 10 : `readTemplate` (`lib/cli/common.mjs`) compose le chemin du template par langue : l'utiliser dans `atelier template`.
 - Tranche 12 : des textes affichés en français se servent aussi de `VOCABULARY` (`NO_BRANCH`, `companionTargetRefusal`, `closeRefusal`, `formatCloseProblems`) : à prévoir dans le test qui l'interdit. `decisionEntry` contient des morceaux de phrase écrits par la seule CLI : les écarter de la consigne de langue.
 - Clôture : reprendre les écarts OD26 et OD30 dans « Livré vs spécifié » du bilan, à la ligne d'AC-6.

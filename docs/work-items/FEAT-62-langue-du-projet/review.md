@@ -217,3 +217,24 @@ Informations : remarques du relecteur sans rien à trancher, sans identifiant ; 
   - Dans un bilan anglais, une ligne de continuation qui commence par « done » est refusée comme une fermeture sans marqueur ; le message propose de reformuler.
   - Tranches 10 et 12, clôture : trois rappels ajoutés à `plan.md`.
 - Bilan de la revue : aucun point.
+
+## Revue 1 : tranche 7 : 2026-12-23
+- Commit revu : 853a1c7c79a7157ba0fac12ebe2395dedafcfdf8
+- Base : cd97f70661fbe953c12025095357f947f208bb1b
+
+### Bloquant
+| Point | Fichier | Traitement |
+|---|---|---|
+| Aucun | | |
+
+### À discuter
+| Point | Fichier | Traitement |
+|---|---|---|
+| RD8. En compagnon, les avertissements d'`adr list` donnent un chemin relatif, qui désigne le dossier du client | `plugins/atelier/lib/cli/adr.mjs:161,165` | |
+
+- Informations :
+  - Un champ anglais dans un ADR français (`- Supersedes : 0003`) n'est pas signalé : comportement antérieur, hors d'AC-6.
+  - Un ADR français qui cite `## Context` dans un bloc de code est jugé de langues mêlées ; aucun cas dans le dépôt.
+  - Le refus de remplacer un ADR sans langue reconnue ne donne pas le remède (corriger ses titres à la main) : ajouté à l'annonce de la tranche 13.
+  - Une ligne « Statut » dans un ADR anglais est refusée en citant « Status » : choix consigné dans `decisions.md`.
+- Bilan de la revue : une correction directe.
