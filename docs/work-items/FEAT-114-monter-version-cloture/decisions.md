@@ -121,3 +121,19 @@ Une entrée écrite par l'IA sans accord de l'utilisateur, à tout niveau de sup
 - « Déjà montée » se juge au contenu du commit (neutre), pas à son sujet : une montée faite à la main après la revue compte ; test ajouté. Écarté : tester aussi la montée faite avant la revue, parce que M5 l'accepte comme une limite.
 - Une montée reçue de la branche par défaut par fusion ne compte pas comme celle du chantier : il monte son propre numéro. Écarté : répondre « déjà montée », parce que le chantier pourrait fusionner sans nouveau numéro.
 - Sans argument sur un chantier `done`, la politique s'applique (§2). Écarté : exiger un niveau, parce que c'est une règle de plus et que la montée en trop reste un commit visible.
+
+## 2026-12-23 (Claude) : décision de `bump-version`, tranche 3
+- Ordre des contrôles : argument inconnu, clé invalide, statut `draft` ou `abandoned`, type `SPIKE` ou `EPIC`, clé absente, `none`. Conséquence : un `draft` ou un `abandoned` est refusé même avec `none`.
+- `none` sur un `SPIKE` ou un `EPIC` répond « rien à monter ». Écarté : refuser, parce que `none` n'est pas un niveau.
+- « Déjà montée » relit les commits avec les briques de la revue, sans appeler `reviewFacts`. Écarté : l'appeler, parce que `review.mjs` importe déjà ce module (cycle d'import).
+- Un commit revu qui n'est plus un ancêtre de `HEAD` compte comme absent : la montée a lieu. La revue est alors périmée de toute façon.
+- Avec plusieurs commits neutres depuis la revue, la version annoncée est celle du plus récent.
+
+## 2026-12-23 (Claude) : surapprentissage de la tranche 3, corrections directes
+- OD8, test ajouté : une montée reçue de la branche d'intégration d'un EPIC ne compte pas comme celle de l'enfant.
+- OD9, test ajouté : une clé invalide fait refuser aussi avec `none` et sur un `SPIKE` sans argument ; sans argument sur un chantier `done`, la politique s'applique.
+
+## 2026-12-23 : OD10, « déjà montée » se déclenche sur tout commit neutre ; limite documentée (accord de l'utilisateur)
+- Contexte : après la revue, une montée annulée par `git revert`, ou une dépendance montée dans un fichier déclaré, font répondre « déjà montée » sans rien monter.
+- Écarté : gérer le revert, parce qu'il faudrait amender la spec pour un cas rare, contournable par `git reset`.
+- Conséquence : une phrase dans `reference/limites.md` en tranche 5.

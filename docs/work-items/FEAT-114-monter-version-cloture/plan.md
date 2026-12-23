@@ -43,6 +43,8 @@ Trois briques, chacune en module pur et module d'entrées / sorties (ADR 0026) :
 - Tranche 5, `reference/limites.md` : dire aussi qu'un hook git du projet qui indexe un fichier l'ajoute au commit de montée, sans que `bump-version` le signale (OD7).
 - Tranche 5, `reference/limites.md` : reprendre les limites de la tranche 2 ci-dessus (fichier ignoré et non suivi ni vu ni restauré, même déclaré ; fins de ligne normalisées avec `core.autocrlf` ; processus enfant qui survit au délai).
 - Tranche 5, `reference/configuration.md` : ajouter `bump-index` au tableau du contenu de `.atelier/`, à côté de `gate-index`.
+- Tranche 5, `reference/limites.md` : dire aussi qu'après la revue, une montée s'annule par `git reset` et non par `git revert`, et qu'une dépendance montée dans un fichier déclaré fait répondre « déjà montée » (OD10).
+- Tranche 5, skill `close` : sans argument reçu, lancer `bump-version` sans argument, jamais avec une chaîne vide, refusée comme niveau inconnu.
 - Tranche 5, `reference/configuration.md` : documenter la clé `versionProblems` de `status --json`, comme `checksProblems` (revue 1).
 - AC-14 et la fin d'AC-15 ne se vérifient que sur la PR et à la clôture : la revue du chantier le note.
 - Clôture de FEAT-114 : après la montée, lancer aussi `set-status done` et tout `close-check` par la CLI de la branche (`node plugins/atelier/bin/atelier …`) ; celle de `main` (ADR 0008) verrait la montée comme du code et refuserait.
