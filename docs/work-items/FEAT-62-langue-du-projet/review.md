@@ -29,3 +29,23 @@ Informations : remarques du relecteur sans rien à trancher, sans identifiant ; 
   - `helpers-source.mjs` lit comme une division une expression régulière placée après `for await (…)` ou après un bloc dans `case x:` ; aucun cas dans le dépôt.
   - `band.test.mjs` et `next-step-supervision.test.mjs` gardent `import * as specModule` et `SUPERVISION_LABELS?.`, à simplifier si ces fichiers sont rouverts.
 - Bilan de la revue : aucun bloquant ; un test ajouté (RD1), un point de livraison sans effet sur le produit (RD2).
+
+## Revue 2 : tranche 1 : 2026-12-23
+- Commit revu : 544ecab37b1b637c2fa51dd34ba25f07dd9ef048
+- Base : a421f428b9d76a3f8780a0d3b75999585e8b9a10 (origin/main)
+- Corrections depuis la revue 1 : 32f7aab
+
+### Bloquant
+| Point | Fichier | Traitement |
+|---|---|---|
+| Aucun | | |
+
+### À discuter
+| Point | Fichier | Traitement |
+|---|---|---|
+| Aucun | | |
+
+- Informations :
+  - Le commentaire d'en-tête d'`architecture-vocabulary.test.mjs` ne parle que des termes français : à ajuster si le fichier est rouvert.
+  - `ENGLISH_CODES` est tenue à la main : un futur code égal à un autre terme anglais fera échouer le test, de façon bruyante ; à garder en tête pour la tranche 14.
+- Bilan de la revue : aucun point ; RD1 est réglé et l'exception RD2 est bien consignée.
