@@ -146,3 +146,30 @@
   - Tests de RD7 étiquetés AC-26 : rattachement un peu large, consigné.
   - Gel respecté ; `review-measures` sans alerte ; `npm test` : 2778 réussis, 3 ignorés, 0 échec.
 - Bilan de la revue : corrections conformes ; une correction de forme, une exception acceptée.
+
+## Revue 1 : tranche 4 : 2026-12-23
+- Commit revu : 1b4e427351cfe61835b75926ec6bf1752c01f8fd
+- Base : abbf1c51593a2557502b1bd00dd8672653a5b86a (slice_base)
+
+### Bloquant
+| Point | Fichier | Traitement |
+|---|---|---|
+| RB2. `--check` refusé `beyond-next-id` lit en silence un fichier des numéros en attente illisible (ADR 0037) | `plugins/atelier/lib/cli/registry-check.mjs:47` | corrigé (cbb1bc1), test ajouté (6b2736a) |
+
+### À discuter
+| Point | Fichier | Traitement |
+|---|---|---|
+| RD10. `reserve --check <ID> --sync` (ou `--drop`, `--check`) prend l'option pour le titre | `plugins/atelier/lib/cli/registry-command.mjs:72` | corrigé (cbb1bc1), test ajouté (6b2736a) |
+| RD11. `workItemFolders` lit les dossiers de toutes les branches au lieu de l'index des chantiers que nomme la spec | `plugins/atelier/lib/cli/identifiers.mjs:151` | corrigé (a4c9f78) : écart consigné dans decisions.md (Opack) |
+| RD12. Repli sans registre lisible : l'ADR 0055 demande-t-il les dossiers des branches connues ? | `plugins/atelier/lib/cli/registry.mjs:218` | corrigé (a4c9f78) : lecture de l'ADR consignée dans decisions.md (Opack) |
+
+- Informations :
+  - Trois copies de `setHistory` dans les tests (deux gelées) ; consigné.
+  - Les nouvelles fonctions pures ne sont testées que de bout en bout.
+  - `numberRegistryRootCounters` recopie l'expression des identifiants de `highestWorkItemNumber`.
+  - Sujet du commit racine écrit en dur, en français : à suivre la langue du projet quand elle sera réglable (ADR 0009).
+  - `readRegistry` refait le choix du remote de `reachRegistry`.
+  - Limites consignées à effet faible : ref de suivi périmée lue hors ligne, 5000 sujets à l'amorçage, refs de suivi sans `--prune`.
+  - `lib/registry.mjs` à 300 lignes : à surveiller en tranche 5.
+  - Gel respecté, déplacement de `registry-pending.mjs` à l'identique ; `npm test` : 2821 réussis, 0 échec.
+- Bilan de la revue : un bloquant et une correction directe corrigés avec leurs tests, deux décisions consignées.
