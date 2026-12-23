@@ -24,22 +24,19 @@ export function userName() {
   return chooseUserName(settingsText(), process.env[USER_NAME_VARIABLE])
 }
 
-// The name of a command that records a decision, or the end of the command: to call before any write.
-export function requireUserName() {
-  const name = userName()
-  if (name === null) {
-    console.error(MISSING_USER_NAME)
-    process.exit(2)
-  }
-  return name
-}
-
-// ---------- set-user ----------
-
 function refuse(message) {
   console.error(message)
   process.exit(2)
 }
+
+// The name of a command that records a decision, or the end of the command: to call before any write.
+export function requireUserName() {
+  const name = userName()
+  if (name === null) refuse(MISSING_USER_NAME)
+  return name
+}
+
+// ---------- set-user ----------
 
 export function commandSetUser(argumentList) {
   const { name, refusal } = nameToSet(argumentList)
