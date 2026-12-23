@@ -33,6 +33,8 @@ Ce qui affaiblit une garantie ou change le contrat revient à l’utilisateur ; 
 | Validation d’une revue de tranche | l’utilisateur | l’IA si aucun point n’attend l’utilisateur | l’IA |
 | Validation de la revue du chantier | l’utilisateur | l’utilisateur | l’utilisateur, sur le dossier de décisions présenté avant la validation |
 
+Une exception à deux lignes de la table, « Modifier ou retirer une assertion figée » et « Point bloquant » : le retrait d’une preuve ponctuelle nommée au plan (ou à la spec, sans plan), dans la tranche qui la retire ou sur un point `RB` ([tests de chantier](../cycle/tests#tests-du-projet-et-tests-de-chantier)). Valider le plan ou la spec qui la nomme vaut décision de la retirer. En `full`, l’utilisateur donne en plus son accord à la réouverture des tests (sans TDD, à la validation du commit) ; en `light` et `minimal`, l’agent la retire sans question et l’annonce. À l’inverse, nommer une preuve en cours de route revient à l’utilisateur, à tous les niveaux.
+
 ::: warning Périmètre déjà livré
 Les colonnes `full` et `light` s’appliquent aujourd’hui, à toutes les lignes. La colonne `minimal` décrit le cadre que le lot suivant met en œuvre : en attendant, `minimal` suit la colonne `light`. Le « dossier de décisions » qu’elle cite n’existe pas encore. La signature, l’amendement, l’acceptation d’un ADR et la clôture exigent le « oui » explicite de l’utilisateur à tous les niveaux.
 :::
@@ -49,7 +51,7 @@ Un point de la portée attend l’utilisateur quand :
 
 - c’est un bloquant (`RB`), quel que soit son traitement : sa correction n’a été relue par personne quand elle vient de la dernière revue ;
 - sa dernière occurrence n’est ni `corrigé` ni `test ajouté` (`écarté`, `exception acceptée`, `reporté`, `requalifié`, `spec amendée`, `sans objet`), ou n’a pas de traitement ;
-- il est `reporté (tranche N)` vers la tranche en cours ou une tranche passée, et aucune revue de la portée ne l’a repris.
+- il est `reporté (tranche N)` et aucune revue de la portée ne l’a repris : pour une revue de tranche, vers la tranche en cours ou une tranche passée ; pour toute autre revue, quelle que soit la tranche visée.
 
 Une section de `review.md` qui ne se lit pas comme une revue (titre `## ` non reconnu, portée impossible, tableau mal titré, ligne de point hors tableau) renvoie aussi la validation à l’utilisateur, avec la raison : ses points ne sont jamais ignorés en silence. Sans revue de la portée consignée, personne ne valide : l’IA ne valide jamais une revue absente.
 
@@ -60,10 +62,10 @@ Le commit d’une tranche se fait sans question quand, pendant `/atelier:build`,
 ## Règles communes à tous les niveaux
 
 - **Classement des points.** Le reviewer et l’overfit-checker gardent leurs bloquants (`RB`, `OB`) et classent chaque point à discuter en correction directe, décision ou information, avec les règles du relecteur de tests ci-dessous. L’agent peut relever une correction directe en décision, jamais l’abaisser. Une information n’a ni identifiant ni traitement : elle s’écrit en texte libre sous la revue, jamais dans ses tableaux. Voir [La revue](../cycle/revue#classement-des-points).
-- **Arrêts.** Une correction qui demande d’amender la spec, ou de modifier ou retirer une assertion figée, arrête le travail et sollicite l’utilisateur. Ajouter un test, ou le reformuler sans changer ses assertions, n’est pas demandé à l’utilisateur en `light`.
+- **Arrêts.** Une correction qui demande d’amender la spec, ou de modifier ou retirer une assertion figée, arrête le travail et sollicite l’utilisateur. Ajouter un test, ou le reformuler sans changer ses assertions, n’est pas demandé à l’utilisateur en `light`. Seule exception à l’arrêt sur une assertion figée : le retrait d’une preuve ponctuelle nommée au plan (ou à la spec, sans plan), dans la tranche qui la retire ou sur un point `RB`.
 - **Relances bornées.** Une relance porte sur le diff des corrections et ne remonte que des bloquants et des décisions. Après deux revues d’une même portée, l’agent n’en lance pas une troisième de lui-même : il présente à l’utilisateur ce qui reste, avec l’option de relancer.
 - **`plan.md` tenu à jour.** Il décrit ce qui a été fait : un écart au plan le met à jour, avec la raison dans `decisions.md`, commités aussitôt après le commit de code qui s’écarte.
-- **Marqueur `(Claude)`.** Une entrée de `decisions.md` écrite par l’IA sans l’accord de l’utilisateur porte `(Claude)` dans son titre : `## AAAA-MM-JJ (Claude) : …`. Une entrée sans ce marqueur porte l’accord de l’utilisateur ; quand celui-ci valide le commit de la tranche, les décisions de cette tranche perdent le marqueur. Le même marqueur signale, dans les amendements de la spec, une réouverture des tests faite par l’IA sans l’utilisateur (`atelier reopen-tests --ai`).
+- **Marqueur `(Claude)`.** Une entrée de `decisions.md` écrite par l’IA sans l’accord de l’utilisateur porte `(Claude)` dans son titre : `## AAAA-MM-JJ (Claude) : …`. Une entrée sans ce marqueur porte l’accord de l’utilisateur ; quand celui-ci valide le commit de la tranche, les décisions de cette tranche perdent le marqueur. Le même marqueur signale, dans les amendements de la spec, une réouverture des tests faite par l’IA sans l’utilisateur (`atelier reopen-tests --ai` : test ajouté, ou preuve ponctuelle retirée).
 - **Sollicitations.** Toute question de `/atelier:review`, `/atelier:build` et `/atelier:write-tests`, validation comprise, présente les options, une recommandation et la conséquence de chacune.
 
 ## Résolution du niveau

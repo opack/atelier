@@ -1,7 +1,7 @@
 // Shared input / output of the atelier CLI: project root, configuration, git, standard input.
 
 import { execFileSync, spawnSync } from 'node:child_process'
-import { readFileSync } from 'node:fs'
+import { readFileSync, renameSync, rmSync, writeFileSync } from 'node:fs'
 import { dirname, join } from 'node:path'
 import { fileURLToPath } from 'node:url'
 import { DEFAULT_CONFIG, parseBatchCheck, parseCatFileBatch, parsePorcelainPaths, parsePorcelainPathsWithSources, toProjectRelativePath } from '../common.mjs'
@@ -124,6 +124,19 @@ export function readStandardInput() {
     return JSON.parse(readFileSync(0, 'utf8') || '{}')
   } catch {
     return {}
+  }
+}
+
+// Writes `value` as JSON through a temporary file renamed over `path`, so that a reader in parallel never
+// reads half a file. Removes the temporary file and throws when either step fails.
+export function writeJsonAtomically(path, value) {
+  const temporary = `${path}.${process.pid}.tmp`
+  try {
+    writeFileSync(temporary, JSON.stringify(value, null, 2))
+    renameSync(temporary, path)
+  } catch (error) {
+    rmSync(temporary, { force: true })
+    throw error
   }
 }
 

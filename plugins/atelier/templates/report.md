@@ -11,6 +11,7 @@ Pour un FIX : sections 1, 2, 4, 7 et 8 suffisent, plus la cause réelle. -->
 |---|---|---|
 
 <!-- Écarts par rapport à la spec, et pourquoi. -->
+<!-- Chantier qui a eu une preuve ponctuelle (rien à écrire sinon) : une ligne par preuve retirée, d'après la trace de decisions.md : `fichier › nom`, ce qu'elle prouvait, commit où elle figurait, résultat du dernier lancement. Puis la PR qui garde ce commit (`PR : <lien>` ; en compagnon, la ligne `PR du client` sous le titre) ; sans PR, écrire « pas de PR à la clôture » : rien ne garantit que le commit survive. -->
 
 ## 3. Choix techniques
 <!-- Les choix propres au chantier, une ligne chacun. Une décision de portée projet n'est pas écrite ici : renvoie à son ADR par son numéro (« ADR NNNN : titre »). -->
