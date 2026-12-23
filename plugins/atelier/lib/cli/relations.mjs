@@ -59,19 +59,19 @@ export function workItemIndex(codeRoot, config, current = null) {
   return readWorkItemIndex(codeRoot, config, current).index
 }
 
-// { index, refs }: the index and the names of the refs it read (the current branch excluded).
+// { index, refs, fullRefs, branchRefs, symrefs }: the index, the names of the refs it read (the current branch
+// excluded), `branchRefs` (every ref with its date, the current branch included, as readBranchRefs) and `fullRefs`, a Map name → full ref (refs/heads/… or refs/remotes/…, the local branch
+// first on a clash) and `symrefs` (the symbolic refs, Map full ref → full target). `for-each-ref` sorts by ref name (refs/heads before refs/remotes), the order
+// `projectIndex` relies on to take the first version of a name.
 export function readWorkItemIndex(codeRoot, config, current = null) {
   // The refs and trees are those of the repository holding the documents.
   const atelierRoot = atelierRootOf(codeRoot, config)
   current ??= currentBranch(atelierRoot)
   const refsOutput = gitOutput(atelierRoot, ['rev-parse', '--git-dir']) === null
     ? ''
-    : gitRaw(atelierRoot, ['for-each-ref', '--format=%(refname)%00%(symref)%00%(committerdate:unix)', 'refs/heads', 'refs/remotes'])
-  const refs = refsOutput
-    .split('\n')
-    .map((line) => line.split('\0'))
-    .filter(([ref, symref]) => ref && !symref && (current === null || ref !== `refs/heads/${current}`))
-    .map(([ref, , date]) => ({ ref, date: Number(date) || 0 }))
+    : gitRaw(atelierRoot, REF_LIST_ARGUMENTS)
+  const allRefs = parseRefs(refsOutput)
+  const refs = allRefs.filter(({ ref }) => current === null || ref !== `refs/heads/${current}`)
   const readHead = refsOutput !== '' && current !== null
   const workItemsTrees = catFileBatch(atelierRoot, [...refs.map(({ ref }) => `${ref}:${config.workItemsDir}`), ...(readHead ? [`HEAD:${config.workItemsDir}`] : [])])
   const treesOf = (tree, version) => (tree?.type === 'tree' ? workItemTreesOf(tree.content, tree.id.length / 2).map((entry) => ({ ...entry, ...version })) : [])
@@ -96,7 +96,45 @@ export function readWorkItemIndex(codeRoot, config, current = null) {
   const heads = headDirectories
     .filter((directory) => facts.get(directory.tree))
     .map(({ id, directory, tree }) => ({ id, directory, data: facts.get(tree).data, facts: facts.get(tree) }))
-  return { index: buildWorkItemIndex(workItemsHere(codeRoot, config), branchHeaders, heads), refs: refs.map(({ ref }) => shortRefName(ref)) }
+  const fullRefs = new Map()
+  for (const { ref } of refs) {
+    if (!fullRefs.has(shortRefName(ref))) {
+      fullRefs.set(shortRefName(ref), ref)
+    }
+  }
+  return {
+    index: buildWorkItemIndex(workItemsHere(codeRoot, config), branchHeaders, heads),
+    refs: [...fullRefs.keys()],
+    fullRefs,
+    branchRefs: allRefs.map(branchRefOf),
+    symrefs: parseSymrefs(refsOutput),
+  }
+}
+
+// The `for-each-ref` call whose output `parseRefs` reads: its fields and their order go together.
+const REF_LIST_ARGUMENTS = ['for-each-ref', '--format=%(refname)%00%(symref)%00%(committerdate:unix)', 'refs/heads', 'refs/remotes']
+
+// The refs of a `for-each-ref` output (name, symref, unix date), the symbolic ones left out.
+function parseRefs(output) {
+  return output
+    .split('\n')
+    .map((line) => line.split('\0'))
+    .filter(([ref, symref]) => ref && !symref)
+    .map(([ref, , date]) => ({ ref, date: Number(date) || 0 }))
+}
+
+// The symbolic refs of a `for-each-ref` output: Map full ref → full target (`refs/remotes/origin/HEAD`).
+function parseSymrefs(output) {
+  return new Map(output.split('\n').map((line) => line.split('\0')).filter(([ref, symref]) => ref && symref).map(([ref, symref]) => [ref, symref]))
+}
+
+const branchRefOf = ({ ref, date }) => ({ branch: shortRefName(ref), local: ref.startsWith('refs/heads/'), date })
+
+// The branches (local and remote, the current one included) of the repository of the code, with the
+// date of their last commit: [{ branch, local, date }].
+export function readBranchRefs(codeRoot) {
+  const output = gitOutput(codeRoot, REF_LIST_ARGUMENTS)
+  return output === null ? [] : parseRefs(output).map(branchRefOf)
 }
 
 // Follow-ups (F<n> ids) of the reports of the work items cited as <ID>/F<n> in rel_origin, read from

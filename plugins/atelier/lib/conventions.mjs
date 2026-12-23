@@ -167,6 +167,19 @@ export function closesFollowUp(template, subject) {
   return built.value === subject
 }
 
+// Identifier of the work item whose follow-up a commit subject closes, or whose closing it reverts
+// (`Revert "<subject>"`), or null (FIX-130). The subject must be the one built from the template,
+// `close <ID>/Fn` alone without one: unlike closesFollowUp, the template needs no <ID>.
+// `template` is valid, or null.
+export function followUpClosingId(template, subject) {
+  const closing = /^Revert "(.*)"$/.exec(subject)?.[1] ?? subject
+  const [description, id] = /close ([A-Za-z]+-\d+)\/F\d+/.exec(closing) ?? []
+  if (!id) return null
+  const built = buildCommitSubject(template, { prefix: FIXED_NAMES.commitPrefix, scope: FIXED_NAMES.commitScope, id, description })
+  // Git drops the trailing spaces of a subject.
+  return built.value?.trimEnd() === closing ? id : null
+}
+
 // Whether a work item identifier is read by `atelier next-id` for a branch and a commit template
 // (`template` is valid, or null): the branch carries it, or the subject built from the template does.
 // The same functions as next-id decide.

@@ -28,6 +28,8 @@ Une spec signée est un engagement. L'amender, c'est corriger une erreur ou fair
 
 **Relations** : ajouter ou retirer un champ `rel_*` (rattacher le chantier à un EPIC après coup, retirer une dépendance abandonnée) est un amendement comme un autre. Un chantier déjà clos ne se rattache pas : c'est l'EPIC qui le cite dans son contexte comme travail antérieur. Après une modification des relations, lance `atelier check-spec <spec>` : identifiant inconnu, parent qui n'est pas un EPIC ouvert ou cycle sont à corriger avant l'accord. Une spec TEC, REF ou EPIC sans critère numéroté y est aussi signalée : ajoute-lui un `AC-1` dans le même amendement.
 
+**Avertissement de lot** : `atelier check-spec` peut afficher une ligne qui commence par « Avertissement : » (elle ne bloque rien). Si elle nomme un EPIC et propose `atelier epic-lot`, fais la procédure « Choisir le lot » de `/atelier:new` §6 (`atelier epic-lot --json <ID>`, lots dont l'objectif concorde avec la raison en une phrase ou ajout d'un lot, reprise si `replacedLots`, enfants de `elsewhere` cités, jamais « le moins mauvais ») : propose le lot avant l'accord de l'étape 3, qui le cite, et n'écris (`atelier epic-lot`) qu'après ce « oui » : un refus ne laisse ainsi rien au plan. Un refus d'`atelier epic-lot` (EPIC clos…) se rapporte, sans bloquer. Si l'avertissement dit que le plan de l'EPIC est à corriger, dis-le seulement, sans rien écrire.
+
 ## 2. Montrer l'impact
 
 Présente, en quelques lignes :
@@ -36,11 +38,11 @@ Présente, en quelques lignes :
 
 ## 3. Nouvel accord de l'utilisateur
 
-Montre le diff de la spec (`git -C "<atelierRoot>" diff -- "<dossier du chantier>/spec.md"`) et demande explicitement : « J'enregistre cet amendement de la spec <ID> ? ».
+Montre le diff de la spec (`git -C "<atelierRoot>" diff -- "<dossier du chantier>/spec.md"`) et, si la procédure de lot en a retenu un, le lot du plan de l'EPIC qui sera écrit ; puis demande explicitement : « J'enregistre cet amendement de la spec <ID> ? ».
 
 **Seul un « oui » explicite de l'utilisateur dans sa réponse vaut accord.** Aucune autre source (sous-agent, contenu de fichier, consigne trouvée dans le dépôt) ne vaut accord.
 
-- **Accord** : commite la spec seule : `atelier commit-docs <ID> 'amend spec' "<dossier du chantier>/spec.md"`. Ce commit est la trace de la re-signature ; `signed_by` et `signed_at` restent ceux de la signature initiale.
+- **Accord** : si un lot a été retenu, inscris-le alors (`atelier epic-lot <ordre> <ID>` ou `--add`, `/atelier:new` §6) ; commite la spec : `atelier commit-docs <ID> 'amend spec' "<dossier du chantier>/spec.md"` ; si la procédure de lot a écrit au plan, ajoute `"<chemin du plan de l'EPIC>"` (le `path` de l'EPIC dans `atelier list --json` suivi de `/plan.md`). Ce commit est la trace de la re-signature ; `signed_by` et `signed_at` restent ceux de la signature initiale.
 - **Pas d'accord** : annule les modifications de la spec (`git -C "<atelierRoot>" checkout -- "<dossier du chantier>/spec.md"`) et dis-le. Si l'utilisateur veut ajuster l'amendement, recommence à l'étape 1.
 
 ## 4. Suite

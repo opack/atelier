@@ -1,8 +1,11 @@
 import assert from 'node:assert/strict'
 import path from 'node:path'
-import { describe, it } from 'node:test'
+import { describe, it, test } from 'node:test'
 import { applyToolEdit, matchesAny, parseFrontMatter, parsePorcelainPaths, setFrontMatterValues, toProjectRelativePath } from '../lib/common.mjs'
 import { parsePorcelainPathsWithSources } from '../lib/common.mjs'
+import { parseBatchCheck } from '../lib/common.mjs'
+import { escapeRegExp } from '../lib/common.mjs'
+import { projectDocumentPath } from '../lib/common.mjs'
 
 describe('front matter', () => {
   it('parses values and ignores trailing comments', () => {
@@ -29,6 +32,17 @@ describe('project relative paths', () => {
     assert.equal(toProjectRelativePath('C:\\proj', 'D:\\proj\\src\\a.ts', path.win32), null)
     assert.equal(toProjectRelativePath('C:\\proj', 'C:\\other\\a.ts', path.win32), null)
     assert.equal(toProjectRelativePath('/proj', '/proj/..cache/a.ts', path.posix), '..cache/a.ts')
+  })
+})
+
+describe('work item document paths', () => {
+  it('rend le chemin relatif au projet en mode projet, null en mode compagnon même dans l’arbre du projet [FEAT-111 AC-6]', () => {
+    assert.equal(projectDocumentPath('/proj', { mode: 'project' }, '/proj/docs/work-items/FEAT-1-a/spec.md', path.posix), 'docs/work-items/FEAT-1-a/spec.md')
+    assert.equal(projectDocumentPath('/proj', { mode: 'project' }, '/other/spec.md', path.posix), null)
+    assert.equal(projectDocumentPath('/proj', { mode: 'companion' }, '/proj/.atelier/companion/docs/work-items/FEAT-1-a/spec.md', path.posix), null)
+    assert.equal(projectDocumentPath('/proj', { mode: 'companion' }, '/proj/notes/companion/docs/work-items/FEAT-1-a', path.posix), null)
+    assert.equal(projectDocumentPath('/proj', { mode: 'companion' }, '/elsewhere/docs/work-items/FEAT-1-a/spec.md', path.posix), null)
+    assert.equal(projectDocumentPath('C:\\proj', { mode: 'project' }, 'C:\\proj\\docs\\work-items\\FEAT-1-a', path.win32), 'docs/work-items/FEAT-1-a')
   })
 })
 
@@ -88,4 +102,18 @@ describe('lecture de git status avec les chemins d’origine (OD21)', () => {
     const output = ' M a.md\0R  c.md\0b.md\0?? d e.md\0C  g.md\0f.md\0'
     assert.deepEqual(parsePorcelainPathsWithSources(output).filter((path) => !['b.md', 'f.md'].includes(path)), parsePorcelainPaths(output))
   })
+})
+
+describe('git cat-file --batch-check output', () => {
+  it('lit l’id d’un objet trouvé et null pour une absence, mais lève une erreur pour toute autre réponse, jamais lue comme une absence [FEAT-100 AC-3]', () => {
+    const id = 'a'.repeat(40)
+    assert.deepEqual(parseBatchCheck(`${id} blob 3\nHEAD:x missing\n`), [id, null])
+    assert.throws(() => parseBatchCheck('abc1234:x ambiguous\n'))
+  })
+})
+
+test('escapeRegExp makes a RegExp match its text literally', () => {
+  const special = 'a.b*c+d?e^f${g}(h)|i[j]k\\l'
+  assert.ok(new RegExp(`^${escapeRegExp(special)}$`).test(special))
+  assert.ok(!new RegExp(`^${escapeRegExp('a.b')}$`).test('axb'))
 })

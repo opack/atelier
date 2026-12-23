@@ -4,13 +4,14 @@
 import { existsSync, readFileSync, writeFileSync } from 'node:fs'
 import { join } from 'node:path'
 import { isatty } from 'node:tty'
-import { atelierRootOf, FIXED_NAMES, toProjectRelativePath } from '../common.mjs'
+import { atelierRootOf, FIXED_NAMES, projectDocumentPath, toProjectRelativePath } from '../common.mjs'
 import { citersOf, closeFollowUp, closeRefusal, followUpJson, followUpLines, openFollowUps, parseFollowUps } from '../follow-ups.mjs'
 import { followUpCiters, followUpReference, statusHere } from '../relations.mjs'
 import { VOCABULARY } from '../vocabulary.mjs'
 import { findProjectRoot, requireConfig, samePath, today, uncommittedFiles } from './common.mjs'
 import { currentBranch } from './identifiers.mjs'
 import { defaultBranchOf } from './integration.mjs'
+import { defaultBranchUnknownDetail } from './remote.mjs'
 import { workItemIndex } from './relations.mjs'
 
 export function commandFollowUps(argumentList) {
@@ -88,8 +89,15 @@ export function commandCloseFollowUp(argumentList) {
     refuse(`${name} : aucune branche courante (HEAD détachée) : crée d’abord une branche, puis ferme la suite.`)
   }
   // A companion has a single branch, the default one, which is where its commits go: only a project refuses it.
-  if (config.mode !== 'companion' && branch === defaultBranchOf(atelierRoot)) {
-    refuse(`${name} : la branche courante est la branche par défaut (${branch}) : crée d’abord une branche, puis ferme la suite.`)
+  if (config.mode !== 'companion') {
+    const defaultBranch = defaultBranchOf(atelierRoot)
+    // Unknown default branch: the guard cannot be applied, so nothing is closed (the message names the remotes).
+    if (!defaultBranch) {
+      refuse(`${name} : branche par défaut inconnue (${defaultBranchUnknownDetail(atelierRoot)}) : la fermeture ne peut pas être vérifiée.`)
+    }
+    if (branch === defaultBranch) {
+      refuse(`${name} : la branche courante est la branche par défaut (${branch}) : crée d’abord une branche, puis ferme la suite.`)
+    }
   }
   const index = workItemIndex(projectRoot, config)
   const origin = index.get(originId)
@@ -100,8 +108,9 @@ export function commandCloseFollowUp(argumentList) {
     refuse(`${name} : le chantier ${originId} n’est pas done dans l’arbre courant (statut ${statusHere(origin) ?? 'absent'}) : sa suite ne peut pas être fermée ici.`)
   }
   const reportPath = join(origin.herePath, FIXED_NAMES.report)
-  // Shown relative to the project when inside it, else (companion) as the full path, which `atelier commit-docs` takes.
-  const relativePath = toProjectRelativePath(projectRoot, reportPath) ?? reportPath.replaceAll('\\', '/')
+  // Shown relative to the project when it holds the report, as the full path in companion mode (even for a
+  // companion inside the project's tree), which `atelier commit-docs` takes.
+  const relativePath = projectDocumentPath(projectRoot, config, reportPath) ?? reportPath.replaceAll('\\', '/')
   if (!existsSync(reportPath)) {
     refuse(`${name} : bilan ${relativePath} absent.`)
   }
