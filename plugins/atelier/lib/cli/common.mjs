@@ -64,6 +64,9 @@ export function loadConfig(projectRoot) {
 
 // ---------- Git output and plugin root ----------
 
+// Time limit of a git call that reaches a remote.
+export const PUSH_LIMIT_MS = 8000
+
 // Environment of a git command that reaches a remote without ever prompting: the rule is `remoteEnvironment`
 // (lib/remote.mjs). core.sshCommand is read only when GIT_SSH_COMMAND does not take precedence, from the configuration
 // of `directory` (local one included), which a manual `git clone` would not do for the project's configuration:
@@ -74,9 +77,9 @@ export function remoteEnv(directory, { bounded = false } = {}) {
   return remoteEnvironment({ env, configuredSshCommand, bounded })
 }
 
-// Runs git without a prompt; stdin ignored.
-export function runGit(directory, gitArguments, { env = {}, timeout } = {}) {
-  return spawnSync('git', gitArguments, { cwd: directory, encoding: 'utf8', stdio: ['ignore', 'pipe', 'pipe'], env: { ...process.env, ...env }, timeout, killSignal: 'SIGKILL' })
+// Runs git without a prompt; stdin ignored unless `input` is given.
+export function runGit(directory, gitArguments, { env = {}, timeout, input } = {}) {
+  return spawnSync('git', gitArguments, { cwd: directory, encoding: 'utf8', input, stdio: [input === undefined ? 'ignore' : 'pipe', 'pipe', 'pipe'], env: { ...process.env, ...env }, timeout, killSignal: 'SIGKILL' })
 }
 
 export function gitOutput(projectRoot, gitArguments) {

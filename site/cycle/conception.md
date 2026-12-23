@@ -15,9 +15,10 @@ La commande confie la conception au sous-agent `planner` (lecture seule ; modèl
 - **l’approche** recommandée, et s’il existe un vrai choix, deux ou trois options avec leurs compromis ;
 - **les fichiers et couches touchés** ;
 - **les tranches**, chacune livrable seule, avec les critères qu’elle couvre et leur décision TDD (oui ou non, avec une recommandation : l’utilisateur tranche) ;
+- **les preuves ponctuelles** éventuelles ([voir plus bas](#preuves-ponctuelles)) ;
 - **les risques** et les zones critiques à relire ligne à ligne ;
 - **ce qui manque dans la spec**, si la conception révèle un trou (on l’amende plutôt que de le combler en silence) ;
-- **les décisions candidates à un ADR** : un choix de la conception qui s’imposera aux chantiers suivants. Sur accord de l’utilisateur, `/atelier:plan` récupère d’abord le remote, crée l’ADR proposé (`atelier adr new <slug> '<titre>'`), le commite et le pousse seul dès sa création pour réserver le numéro, et ajoute la ligne `- Portée : projet, ADR NNNN` à l’entrée de `decisions.md`. L’utilisateur l’accepte ensuite avec `/atelier:adr`, avant la clôture (voir [Les ADR](../projet/pret-pour-ia#les-adr)).
+- **les décisions candidates à un ADR** : un choix de la conception qui s’imposera aux chantiers suivants. Sur accord de l’utilisateur, `/atelier:plan` crée l’ADR proposé (`atelier adr new <slug> '<titre>'`, qui réserve son numéro) et ajoute la ligne `- Portée : projet, ADR NNNN` à l’entrée de `decisions.md`. L’utilisateur l’accepte ensuite avec `/atelier:adr`, avant la clôture (voir [Les ADR](../projet/pret-pour-ia#les-adr)).
 
 ## Mettre la proposition à l’épreuve
 
@@ -47,6 +48,14 @@ Chaque tranche déclare son TDD : `TDD : oui` ou `TDD : non`. Le `tdd` du chanti
 Une tranche qui ne livre que des documents du dossier du chantier (journal, ADR proposé…) se déclare en terminant son entrée par « — sans livrable de code » ; elle est forcément `TDD : non` (`atelier check-plan` refuse `TDD : oui`). `atelier set-reviewed` ne la refuse alors pas comme « tranche vide » dès qu’un document du dossier du chantier autre que `spec.md` et `review.md` a été commité depuis son début dans un commit qui ne touche ni `spec.md` ni `review.md` (le commit de revue de la tranche précédente ne compte donc pas), et `atelier status` propose la revue à ce moment. Un commit de `plan.md` compte comme un document livré : c’est la revue qui juge que le livrable attendu est bien là. Une tranche non déclarée garde le refus. En compagnon, la déclaration est ignorée (la tranche y reste refusée comme vide par `atelier set-reviewed` : limite connue, voir [le mode compagnon](../projet/compagnon)).
 
 Le plan d’un EPIC découpe en lots, pas en tranches. Son tableau « Lots » a une colonne « Chantier » (identifiants des chantiers qui réalisent le lot), que seule la CLI écrit après le premier commit du plan, comme les lots qu’elle ajoute en fin de tableau. Si des chantiers déclarent déjà l’EPIC pour parent, `/atelier:plan` propose pour chacun le lot dont l’objectif concorde, ou l’ajout d’un lot, et inscrit les réponses de l’utilisateur par `atelier epic-lot` ; `atelier check-plan` contrôle le tableau (section « Lots », un seul tableau non vide, autant de cellules que l’en-tête, un `|` dans le texte d’un lot comptant comme séparateur, ordres entiers positifs et uniques, cellules vides ou listes d’identifiants bien formés, aucun identifiant cité deux fois) avant le commit du plan. Ensuite, sa branche est fusionnée dans la branche par défaut avant l’ouverture des lots ; celle d’un [EPIC à branche d’intégration](../fondations/types#epic-a-branche-d-integration) est seulement poussée (`/atelier:plan` y lance `atelier move` si `branch:` ne la porte pas) : elle est la branche d’intégration dont partent les lots, et ne rejoint la branche par défaut qu’à la clôture de l’EPIC.
+
+## Preuves ponctuelles
+
+Une migration, un renommage, une forme retirée ou les valeurs d’avant un `REF` se prouvent d’abord par un invariant positif durable ; à défaut, par une [preuve ponctuelle](./tests#tests-du-projet-et-tests-de-chantier), que le `planner` propose et que l’utilisateur valide avec le plan.
+
+Le plan les nomme dans sa section « Preuves ponctuelles », une puce par preuve : ce qu’elle prouve, `fichier › nom`, la tranche qui l’écrit et la tranche qui la retire, toujours la dernière qui livre du code (une tranche « sans livrable de code » ne compte pas). Sans preuve, la section porte « Aucune. ». atelier ne lit pas cette section : les commandes et les agents la suivent. Sans plan, la spec nomme la preuve ; les modèles de spec de `REF` et de `TEC` le rappellent.
+
+Si une reconception change la dernière tranche de code, le retrait des preuves encore présentes se déplace sur la nouvelle. Une preuve découverte en route relève de l’utilisateur, à tous les niveaux : elle est inscrite au plan (ou à la spec, par [amendement](./amendement), sans plan) et commitée avant d’être écrite.
 
 ## Sortie
 
