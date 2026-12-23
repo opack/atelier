@@ -110,7 +110,7 @@ Une entrée écrite par l'IA sans accord de l'utilisateur, à tout niveau de sup
 - Conséquence : un test couvre les formes courantes, `@jeandupont` laissé tel quel et `Jean Dupont (jean@x.fr)` réduit à `Jean Dupont (jean)` ; `withoutAddresses` ne change pas. OD4 (premier identifiant d'un sujet) est gardé.
 
 ## 2026-12-23 : choix d'implémentation de la tranche 1
-- Contexte : points que la spec et le plan laissaient ouverts, tranchés à l'implémentation, validés par l'utilisateur.
+- Contexte : points que la spec et le plan laissaient ouverts, tranchés à l'implémentation.
 - Graphe lu avec `--ignore-missing` : un `HEAD` sans commit ne fait pas échouer la commande. Écarté : vérifier `HEAD` d'abord, parce que c'est un appel git de plus.
 - `committedAt` écrit en UTC, comme les autres dates du modèle. Écarté : `%cI`, parce qu'il garde le fuseau de chaque auteur de commit.
 - Ordre fixé dans le modèle (du plus récent au plus ancien, ordre topologique à la même seconde). Écarté : le tri dans la page, parce qu'elle n'a pas les parents.
