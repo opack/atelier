@@ -14,8 +14,8 @@ rel_depends_on: TEC-76, FEAT-79
 spec_reviewed_at: 2026-12-23
 slice_tdd: no
 adrs_reviewed: 0058
-slice: 2
-slice_base: cbbf65edf54a9346d32b765063b460b05373cddb
+slice: 3
+slice_base: 4d2c399e1086e09ade0d942d81018375a1e6d68f
 tests_commit: 
 tests_reviewed_at: 
 overfit_checked_at: 
