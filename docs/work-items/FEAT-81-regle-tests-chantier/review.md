@@ -53,3 +53,30 @@ Informations : remarques du relecteur sans rien à trancher, sans identifiant ; 
   - Pour la tranche 3 : une preuve qui fige les valeurs d'avant un `REF` passe dès son écriture, alors que `test-writer` n'excepte que la caractérisation d'un `REF` de la vérification d'échec ; le brief de `write-tests` peut le préciser.
   - Deux parenthèses de suite dans l'« Interdit » d'`implementer` : cosmétique.
 - Bilan de la revue : RD1 à RD6 réglés, aucune régression, règle identique dans les trois agents ; contrôles verts.
+
+## Revue 1 : tranche 2 : 2026-12-23
+- Commit revu : ca7ee111d0b1c4c0732095f9c3b304b40a474be1
+- Base : cbbf65edf54a9346d32b765063b460b05373cddb (`slice_base`)
+
+### Bloquant
+| Point | Fichier | Traitement |
+|---|---|---|
+| Aucun | | |
+
+### À discuter
+| Point | Fichier | Traitement |
+|---|---|---|
+| RD7. La trace complétée à la clôture n'est jamais commitée | `plugins/atelier/skills/close/SKILL.md:41` | corrigé (f83d64a) |
+| RD8. « Preuve nommée sans trace » confond plusieurs situations et ne dit pas où prendre le commit | `plugins/atelier/skills/close/SKILL.md:41` | corrigé (f83d64a) |
+| RD9. La mention « pas de PR » du bilan peut devenir fausse ou contradictoire | `plugins/atelier/skills/close/SKILL.md:41`, `:48`, `:60`, `plugins/atelier/templates/report.md:14` | corrigé (f83d64a) |
+| RD10. Le planner peut perdre une preuve nommée dans la spec | `plugins/atelier/agents/planner.md:20` | corrigé (f83d64a) |
+| RD11. Une reconception déplace le retrait d'une preuve déjà retirée | `plugins/atelier/agents/planner.md:31` | corrigé (f83d64a) |
+| RD12. Portée et moment du retrait imprécis | `plugins/atelier/templates/spec-ref.md:30`, `plugins/atelier/templates/spec-tec.md:34`, `plugins/atelier/skills/plan/SKILL.md:47` | corrigé (f83d64a) |
+| RD13. En `minimal`, `plan` fait inscrire la preuve à un dossier de décisions qui n'existe pas encore | `plugins/atelier/skills/plan/SKILL.md:47` | |
+
+- Informations :
+  - Pour la tranche 3 : l'annotation « preuve retirée, voir decisions.md » des lignes d'un compagnon (AC-9) revient à la procédure de retrait de `build`.
+  - Pour la tranche 3 : `close` prend « ce qu'elle prouvait » dans la trace ; le modèle de trace de `build` doit l'inclure.
+  - Pour la tranche 3 : `close` gagnerait à renvoyer à la section de `build` sur le rejeu quand elle existera.
+  - La puce 1 du §5 de `plan` est dense ; une puce à part serait plus lisible, sans urgence.
+- Bilan de la revue : aucun bloquant ; six corrections directes faites sans question (supervision légère), une décision soumise à l'utilisateur (RD13).
