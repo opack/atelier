@@ -14,10 +14,10 @@ rel_origin: REF-34/F1, REF-34/F2, REF-41/F1, FEAT-119/F8
 spec_reviewed_at: 2026-12-23
 slice_tdd: yes
 adrs_reviewed: 0056, 0057, 0059
-tests_reviewed_at: 2026-12-23
-tests_commit: 4552f5f
+tests_reviewed_at: 
+tests_commit: 
 slice: 2
-overfit_checked_at: 2026-12-23
+overfit_checked_at: 
 slice_base: de4927535f7f80d4e60d0260ec645d3f6fd09e32
 ---
 
@@ -136,3 +136,4 @@ Questions si manquant : qui peut lire / écrire quoi, et où l'autorisation est-
 - 2026-12-23 : les sources rendues par `atelier agent-settings` deviennent des codes anglais, `utilisateur` devenant `user` et `recommandé` devenant `recommended` (§2, AC-14, §6), dans la même tranche que les autres valeurs renommées, parce que la règle de l'ADR 0057 proposé couvre aussi les sources (décision de l'utilisateur du 2026-12-23) et que la CLI doit rendre des valeurs techniques.
 - 2026-12-23 : tests rouverts (gel quitté : ae97f76) (Claude) : RD1, la règle d’architecture du vocabulaire doit aussi contrôler les termes anglais (AC-16) : test ajouté
 - 2026-12-23 : tests regelés : 32f7aab
+- 2026-12-23 : tests rouverts (gel quitté : 4552f5f) : OD9 à OD12 (AC-4, AC-5), tests ajoutés : langue inconnue refusée avant toute écriture, amendement écrit dans la langue de la spec, réouverture lue sans espace, status sur un brouillon de langue inconnue
