@@ -27,3 +27,24 @@ Informations : remarques du relecteur sans rien à trancher, sans identifiant ; 
   - `checks-hook.test.mjs` importe deux fois `helpers-companion.mjs` : cosmétique, fichier figé.
   - Le hook enregistre l'état d'après la commande, `atelier checks` celui d'avant : voulu par la spec.
 - Bilan de la revue : code conforme à la spec, au plan et aux ADR ; aucun bloquant, un point à discuter.
+
+## Revue 1 : tranche 2 : 2026-12-23
+- Commit revu : 56e7ca5f189ada61d67bdc9195c71394b7d53c46
+- Base : 20d91cc739b692dafcab0de6d5f6beaff84d46a0
+
+### Bloquant
+| Point | Fichier | Traitement |
+|---|---|---|
+| RB1. Une clé inconnue de `gate.json` est recopiée sans message, contre l'ADR 0037 (« toutes les clés sont validées », fichiers d'état compris) ; choix figé par un test, tolérance déjà présente dans la fin de tour et `atelier checks` | `plugins/atelier/lib/checks.mjs:77` | |
+
+### À discuter
+| Point | Fichier | Traitement |
+|---|---|---|
+| RD2. L'écriture atomique existe en deux exemplaires, déjà divergents (`writeGateState`, `writeSessions`) | `plugins/atelier/lib/cli/checks.mjs:81` | |
+
+- Informations :
+  - Sous Windows, une lecture de `gate.json` refusée pendant un renommage concurrent vaudrait « illisible » : message, puis perte des autres clés. Raisonné, non observé ; à garder en tête pour l'essai Windows de la tranche 3.
+  - `atelier checks` conserve sans message une clé `partialGreen` mal formée ; l'AC-9 ne vise que le hook, qui la signale au contrôle suivant.
+  - Un `partialGreen` valide survit à un vert complet écrit par `atelier checks` ou la fin de tour : sans effet.
+  - Vérifié à la main par le relecteur : écriture atomique (deux écrivains de 3 000 écritures, 94 914 lectures, aucune partielle) ; `gate.json` remplacé par un dossier ou sans droits : code 0 et message (Linux).
+- Bilan de la revue : code conforme à la spec, aucun chemin vers un faux vert ; un écart à l'ADR 0037 et une duplication.
