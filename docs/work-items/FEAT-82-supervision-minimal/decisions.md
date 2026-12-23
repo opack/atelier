@@ -143,3 +143,12 @@ Une entrée écrite par l'IA sans accord de l'utilisateur, à tout niveau de sup
 - Retenu : seule la virgule sépare deux `OB` en tête d'une puce ; un titre de tableau mal écrit est toujours signalé parmi les bloquants, sans deviner lequel il visait.
 - Écarté : ajouter « et » à `VOCABULARY` ou accepter tout mot court, parce que ce serait du code pour un cas jamais vu.
 - Conséquence : l'assertion figée sur deux `OB` joints par « et » est retirée avec l'accord de l'utilisateur ; une telle ligne ne donne une entrée qu'au premier, avec son texte entier, si le second a déjà une ligne `corrigé`.
+
+## 2026-12-23 : tranches sans TDD au dossier, trois choix des tests de la tranche 3
+- Contexte : l'AC-5 et l'AC-7 ne disent pas ce que vaut un début de tranche sorti de l'historique mais encore présent dans le dépôt local (D1), si un chantier `tdd: no` à tranche unique figure (D2, 13 chantiers du dépôt sont dans ce cas, sans plan), ni quel commit citer pour une tranche retirée du plan (D3).
+- Retenu :
+  - D1 : une borne de tranche qui n'est plus un ancêtre de `HEAD` est introuvable, comme un commit absent du dépôt ; même règle que `set-reviewed`, même dossier sur toute machine.
+  - D2 : un chantier `tdd: no` à tranche unique figure dès qu'il modifie du code, sur la ligne « TDD écarté à la signature ».
+  - D3 : une tranche retirée du plan ne cite aucun commit et porte le défaut « retirée du plan ».
+- Écarté : accepter une borne tant que git la garde (résultat propre à la machine, code d'une autre tranche attribué sans alerte) ; laisser les chantiers à tranche unique hors du dossier ; chercher le commit qui a retiré la ligne (une recherche git de plus pour un cas rare).
+- Conséquence : après un rebase, une tranche sans TDD qui n'a modifié que de la documentation peut figurer, avec son défaut.
