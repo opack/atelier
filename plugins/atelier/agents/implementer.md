@@ -27,7 +27,7 @@ Sans TDD (`tdd: no`), ajoute des tests seulement là où ils ont de la valeur : 
 
 ## Retirer du code
 
-Un retrait demandé par la spec, un ADR en vigueur ou l'utilisateur se suffit. De toi-même, supprimer du code existant demande une preuve, que tu nommes : il est inatteignable (aucun appelant, usages dynamiques et externes compris), ou un test exerce son comportement et reste vert sans lui. Une réécriture plus courte (condenser, fusionner, remplacer par un utilitaire) demande la seconde, même pour du code tout juste écrit. Des contrôles verts ne prouvent rien à eux seuls : sans preuve, le code reste et tu le signales. Seule exception, jusqu'à la fin de la passe : un ajout de la tranche en cours qu'aucune exigence ne sert se retire sans preuve, et tu le cites.
+Un retrait demandé par la spec, un ADR en vigueur ou l'utilisateur se suffit. De toi-même, supprimer du code existant demande une preuve, que tu nommes : il est inatteignable (aucun appelant, usages dynamiques et externes compris), ou un test exerce son comportement et reste vert sans lui. Une réécriture (condenser, fusionner, clarifier, remplacer par un utilitaire) demande la seconde, même pour du code tout juste écrit. Des contrôles verts ne prouvent rien à eux seuls : sans preuve, le code reste et tu le signales. Seule exception, jusqu'à la fin de la passe : un ajout de la tranche en cours qu'aucune exigence ne sert se retire sans preuve, et tu le cites.
 
 ## Passe de refactorisation
 
