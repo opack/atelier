@@ -230,7 +230,7 @@ Informations : remarques du relecteur sans rien à trancher, sans identifiant ; 
 ### À discuter
 | Point | Fichier | Traitement |
 |---|---|---|
-| RD8. En compagnon, les avertissements d'`adr list` donnent un chemin relatif, qui désigne le dossier du client | `plugins/atelier/lib/cli/adr.mjs:161,165` | |
+| RD8. En compagnon, les avertissements d'`adr list` donnent un chemin relatif, qui désigne le dossier du client | `plugins/atelier/lib/cli/adr.mjs:161,165` | corrigé (4ee2796) |
 
 - Informations :
   - Un champ anglais dans un ADR français (`- Supersedes : 0003`) n'est pas signalé : comportement antérieur, hors d'AC-6.
