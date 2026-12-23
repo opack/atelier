@@ -131,3 +131,21 @@ Informations : remarques du relecteur sans rien à trancher, sans identifiant ; 
   - Fusion d'`origin/main` (dee3067) vérifiée : un seul conflit, la version, 0.41.0 gardée.
   - À écrire au bilan : les mesures de l'AC-7, la suite de RB1, les cas non essayés en session réelle (Windows, `_host`).
 - Bilan de la revue : AC-1 à AC-9 couverts, tranches cohérentes, aucun chemin vers un faux vert hors des limites documentées.
+
+## Revue 2 : chantier : 2026-12-23
+- Commit revu : 2d8c291671608652a0cccf109feed523b868982e
+- Base : 0027f5a3173956687203877df95862ce42c24ca8
+- Corrections depuis la revue 1 : 61aebf0
+
+### Bloquant
+| Point | Fichier | Traitement |
+|---|---|---|
+| Aucun | | |
+
+### À discuter
+| Point | Fichier | Traitement |
+|---|---|---|
+| Aucun | | |
+
+- Informations : aucune nouvelle.
+- Bilan de la revue : RD6 est réglé, sans régression.
