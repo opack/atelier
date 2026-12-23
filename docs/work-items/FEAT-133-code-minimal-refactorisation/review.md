@@ -37,13 +37,13 @@ Informations : remarques du relecteur sans rien à trancher, sans identifiant ; 
 ### Bloquant
 | Point | Fichier | Traitement |
 |---|---|---|
-| RB1 (repris). Après un test ajouté sur un point de surapprentissage, une reprise enregistre la trace sans validation | skills/build/SKILL.md:30 | |
-| RB2. Après un test ajouté sans nouveau code, la CLI renvoie à `build` et l'autopilot n'atteint plus la revue | lib/next-step.mjs:90, skills/build/SKILL.md:67 | |
+| RB1 (repris). Après un test ajouté sur un point de surapprentissage, une reprise enregistre la trace sans validation | skills/build/SKILL.md:30 | corrigé (b9638bf) : exception supprimée, l'étape 3 suit toujours l'étape 2 |
+| RB2. Après un test ajouté sans nouveau code, la CLI renvoie à `build` et l'autopilot n'atteint plus la revue | lib/next-step.mjs:90, skills/build/SKILL.md:67 | corrigé (b9638bf) : code compté depuis le début de la tranche une fois la trace enregistrée (`lib/cli/next-step.mjs`) ; test ajouté, test FIX-26 AC-9 retouché avec l'accord de l'utilisateur |
 
 ### À discuter
 | Point | Fichier | Traitement |
 |---|---|---|
-| RD4. Le raccourci saute `implementer` alors qu'un amendement attend du code | skills/build/SKILL.md:30 | |
+| RD4. Le raccourci saute `implementer` alors qu'un amendement attend du code | skills/build/SKILL.md:30 | corrigé (b9638bf) : condition `resumedSlice` |
 
 - Informations :
   - Trace déjà présente et nouveau code sans réouverture des tests : une coupure après le premier commit mène encore à la revue ; cas étroit.
@@ -51,3 +51,4 @@ Informations : remarques du relecteur sans rien à trancher, sans identifiant ; 
   - `implementer.md` exige la preuve pour toute réécriture ; l'ADR 0066 proposé et la spec ne parlent que d'une forme plus courte : à aligner avant l'acceptation de l'ADR.
   - Le rétablissement couvre `docs/**` : un document modifié par une autre session pendant une passe annulée serait perdu.
   - En compagnon sans TDD, une coupure après le premier commit perd aussi les lignes test ↔ critère ; la revue le verra.
+- Bilan de la revue : RD1, RD2 et RD3 réglés ; RB1 réglé en partie, repris. Trois points corrigés avec l'accord de l'utilisateur, qui demande une troisième revue.
