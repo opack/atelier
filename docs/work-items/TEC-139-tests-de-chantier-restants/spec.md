@@ -10,6 +10,7 @@ created_at: 2026-12-23
 signed_by:
 signed_at:
 rel_parent: EPIC-55
+spec_reviewed_at: 2026-12-23
 ---
 
 # TEC-139 Retirer les tests de chantier ajoutés après TEC-80
