@@ -212,3 +212,8 @@ Contexte : comparaison du dossier complet et de clones superficiels sur 36 chant
 - OD10 : reporté à la CI Windows de la PR, avant la fusion : y mesurer la durée de la commande, n'optimiser qu'au-delà de 5 s. Écarté : réduire tout de suite les appels git, sans preuve que ce soit utile.
 - Commit de la tranche validé d'avance, si la suite complète passe et que le contrôle ne lève aucun point pour l'utilisateur.
 Conséquence : la skill `review` (tranche 9) lance `git fetch --unshallow` avant de présenter le dossier quand le clone est superficiel, et prend la référence d'une contestation dans le JSON, sans le commit affiché entre parenthèses.
+
+## 2026-12-23 : fusion de `main` avant la tranche 6
+Contexte : `main` contient FEAT-81 (`done`) et TEC-101, qui change le calcul des reports échus dans `review-points-validation.mjs`, où FEAT-82 a ajouté la règle `minimal`. La garde d'écriture refuse la résolution du conflit, la tranche 6 étant en « tests d'abord ».
+- L'utilisateur a autorisé la résolution malgré la garde, dans ce seul fichier : la règle `minimal` est gardée et lit les reports par `postponedPoints` (TEC-101). Écarté : fusionner après le gel des tests de la tranche 6, qui seraient écrits sur des utilitaires dépassés ; ne pas fusionner.
+Conséquence : comme sur `main`, la revue du chantier reprend tous les reports à une tranche, sans limite de numéro.
