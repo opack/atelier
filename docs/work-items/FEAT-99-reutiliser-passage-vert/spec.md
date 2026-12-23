@@ -4,6 +4,7 @@ type: FEAT
 title: Réutiliser le passage vert d'un contrôle lancé par l'agent
 status: draft
 tdd: yes
+supervision: light
 branch: feat/FEAT-99-reutiliser-passage-vert
 created_at: 2026-12-08
 signed_by:
