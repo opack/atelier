@@ -2,13 +2,13 @@
 id: FEAT-90
 type: FEAT
 title: Historique des chantiers sur 30 jours
-status: draft
+status: signed
 tdd: yes
 supervision: full
 branch: feat/FEAT-90-historique-trente-jours
 created_at: 2026-12-07
-signed_by:
-signed_at:
+signed_by: Opack
+signed_at: 2026-12-23
 rel_parent: EPIC-73
 rel_depends_on: FEAT-87, FEAT-100
 spec_reviewed_at: 2026-12-23
