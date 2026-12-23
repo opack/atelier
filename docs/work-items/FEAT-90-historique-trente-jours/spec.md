@@ -14,11 +14,11 @@ rel_depends_on: FEAT-87, FEAT-100
 spec_reviewed_at: 2026-12-23
 slice_tdd: yes
 adrs_reviewed: 0060
-tests_reviewed_at: 2026-12-23
-tests_commit: 60fac9c
-slice: 3
-overfit_checked_at: 2026-12-23
-slice_base: a4b8be6f973ce0ac264f92dca7f3bbf37ba3e88d
+tests_reviewed_at: 
+tests_commit: 
+slice: 4
+overfit_checked_at: 
+slice_base: a4d1330db6b61ae7c8dcf46aa39a837722dd6361
 ---
 
 # FEAT-90 Historique des chantiers sur 30 jours
