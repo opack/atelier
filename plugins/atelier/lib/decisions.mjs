@@ -1,0 +1,119 @@
+// The dossier of decisions of a work item (`atelier decisions`): what the AI decided in the user's
+// place, read in review.md and decisions.md, with the commit that wrote each decision, and its text.
+// Pure functions: the disk and git are read by cli/decisions.mjs.
+
+import { FIXED_NAMES, unclosedBlockProblems } from './common.mjs'
+import { CATEGORY, journalRecords, rawLines, treatmentProblems } from './decisions-entries.mjs'
+import { parseReviewPoints } from './review-points.mjs'
+import { VOCABULARY } from './vocabulary.mjs'
+
+const REVIEW = VOCABULARY.review
+
+const HEADINGS = {
+  [CATEGORY.blocking]: 'Points bloquants réglés autrement que par une correction',
+  [CATEGORY.other]: 'Autres décisions',
+}
+
+// ---------- Points of review.md ----------
+
+// Only the last occurrence of a point counts; a row without a readable id cannot be followed, so it
+// is always shown, as is what would hide points from the reading.
+function reviewRecords(text) {
+  const rows = []
+  const last = new Map()
+  const unread = []
+  const tableCategory = (blocking) => (blocking ? CATEGORY.blocking : CATEGORY.other)
+  for (const section of parseReviewPoints(text ?? '').sections) {
+    for (const row of section.rows) {
+      if (row.id) {
+        last.set(row.id, row)
+      } else {
+        rows.push(row)
+      }
+    }
+    for (const { title, line } of section.nearTables) {
+      unread.push({ category: tableCategory(/^\W*b/i.test(title)), reference: title, reason: section.title, problems: ['titre de tableau illisible : ses points ne sont pas lus'], lines: [line] })
+    }
+    for (const { point, line } of section.strays) {
+      unread.push({ category: tableCategory(point.startsWith('RB')), reference: point, reason: section.title, problems: ['point illisible : hors des tableaux de la revue'], lines: [line] })
+    }
+  }
+  const records = [...rows, ...last.values()].sort((a, b) => a.line - b.line).flatMap((row) => {
+    const treatment = treatmentProblems(row.treatment)
+    if (row.id && !treatment) {
+      return []
+    }
+    const problems = row.id ? treatment : [`point illisible : la cellule ${REVIEW.columns.point} n’a pas la forme « RB1. Titre »`, ...(treatment ?? [])]
+    return [{
+      category: tableCategory(row.table === REVIEW.tables.blocking),
+      reference: row.id ?? row.point,
+      reason: row.id ? `${row.title} : ${row.treatment}` : row.treatment,
+      problems,
+      lines: [row.line],
+    }]
+  })
+  return [...records, ...unread]
+}
+
+// ---------- Dossier ----------
+
+// An HTML comment or a code block never closed hides what may be decisions.
+function hiddenRecords(name, text) {
+  const problems = unclosedBlockProblems(text ?? '', `la fin de ${name}`)
+  const last = rawLines(text).findLastIndex((line) => line.trim()) + 1
+  return problems.length ? [{ category: CATEGORY.blocking, reference: name, reason: '', problems, lines: [last] }] : []
+}
+
+// The decisions of a work item, in the order of the dossier, each with the `file` and the `lines`
+// that hold it, and the count of the unmarked entries of decisions.md since the signature.
+// Texts are null for an absent document; `signedDecisionsText` is decisions.md at the signature.
+export function decisionRecords({ reviewText, decisionsText, signedDecisionsText }) {
+  const journal = journalRecords(decisionsText, signedDecisionsText)
+  const of = (file, text, records) => [...hiddenRecords(file, text), ...records].map((record) => ({ ...record, file }))
+  const records = [
+    ...of(FIXED_NAMES.review, reviewText, reviewRecords(reviewText)),
+    ...of(FIXED_NAMES.decisions, decisionsText, journal.records),
+  ]
+  return { records: records.sort((a, b) => a.category - b.category), unmarkedCount: journal.unmarkedCount }
+}
+
+// ---------- Commits ----------
+
+// Commit of each line of `git blame --porcelain`, in order; null for a line not committed.
+export function parseBlame(output) {
+  const commits = []
+  for (const line of output.split('\n')) {
+    const header = /^([0-9a-f]{40,64}) \d+ (\d+)/.exec(line)
+    if (header) {
+      commits[Number(header[2]) - 1] = /^0+$/.test(header[1]) ? null : header[1]
+    }
+  }
+  return commits
+}
+
+// The entry shown for a record. `commits`: the commit of each line of its file (empty when the file
+// is in no commit); `rank`: position of a commit in the history, the most recent first. The decision
+// is in its present form since the most recent commit among its lines.
+export function datedEntry({ category, reference, reason, problems, lines }, commits, rank) {
+  const found = lines.map((line) => commits[line - 1] ?? null)
+  const commit = found.includes(null) ? null : found.reduce((latest, other) => (rank.get(other) < rank.get(latest) ? other : latest))
+  return { category, reference, reason, commit, problems: commit ? problems : [...problems, 'décision pas encore commitée'] }
+}
+
+// ---------- Text ----------
+
+export function decisionsReport(id, { entries, unmarkedCount }) {
+  const text = [entries.length ? `Dossier de décisions de ${id}` : `Dossier de décisions de ${id} : vide.`]
+  let category = null
+  for (const entry of entries) {
+    if (entry.category !== category) {
+      category = entry.category
+      text.push('', `${HEADINGS[category]} :`)
+    }
+    text.push(`- ${entry.reference} (${entry.commit ? entry.commit.slice(0, 7) : 'sans commit'})`)
+    text.push(...entry.reason.split('\n').filter(Boolean).map((line) => `  ${line}`))
+    text.push(...entry.problems.map((problem) => `  Défaut : ${problem}`))
+  }
+  text.push('', `Entrées de ${FIXED_NAMES.decisions} sans marqueur depuis la signature : ${unmarkedCount}, accord humain présumé.`)
+  return text.join('\n')
+}
