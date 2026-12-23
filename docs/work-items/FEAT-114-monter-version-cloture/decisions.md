@@ -162,3 +162,11 @@ Une entrée écrite par l'IA sans accord de l'utilisateur, à tout niveau de sup
 ## 2026-12-23 (Claude) : remontée avec conflit par `git merge -X theirs` (RD7)
 - Écart au plan : la recette abandonne la fusion et la relance avec `-X theirs`, seulement si le conflit ne porte que sur la ligne de version.
 - Écarté : `git checkout --theirs`, parce qu'il prend le fichier entier et efface sans bruit une autre modification du chantier.
+
+## 2026-12-23 : fusion de `main` avant la revue du chantier
+- `main` avait 10 commits d'avance et sept fichiers en conflit : l'utilisateur choisit de fusionner avant la revue du chantier (cea5fe5), pour qu'elle relise aussi les résolutions.
+- Écarté : faire la revue d'abord, parce que la fusion en conflit l'aurait périmée.
+
+## 2026-12-23 (Claude) : un seul lecteur du log par commit
+- FEAT-114 lisait le hash et les parents de chaque commit, `main` (FIX-130) son sujet. La fusion garde une seule fonction, `codeCommitsWithFilesSince`, qui rend `{ hash, parents, subject, files }`.
+- Écarté : garder les deux fonctions, parce qu'elles lisent le même log avec le même analyseur.
