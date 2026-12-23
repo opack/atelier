@@ -5,7 +5,7 @@ import { describe, it } from 'node:test'
 import { DEFAULT_CONFIG, escapeRegExp } from '../lib/common.mjs'
 import { amendmentsDiffer, appendAmendmentEntry, checkSpec, parseAmendments } from '../lib/spec.mjs'
 import { VOCABULARIES } from '../lib/vocabulary.mjs'
-import { assertLine, atelierRun, makeWorkItemsRepository, runCli, specData, specFileText, specText, temporaryDirectory } from './helpers.mjs'
+import { assertLine, atelierOk, atelierRun, atSliceTwo, commitFiles, commitSpec, makeSlicedRepository, makeWorkItemsRepository, runCli, setHeader, specData, specFileText, specText, temporaryDirectory } from './helpers.mjs'
 import { pseudoVocabulary } from './helpers-language.mjs'
 
 // The terms are written in full, never taken from the vocabulary under test.
@@ -150,6 +150,38 @@ describe('spec checked and signed in its language', () => {
     }
   })
 
+  it('une commande qui trace un amendement refuse une langue inconnue sans rien écrire dans la spec signée [FEAT-62 AC-4]', () => {
+    // Each repository is ready for its command: only the language, changed by hand after signature, stops it.
+    const reopened = atSliceTwo().directory
+    atelierOk(reopened, 'reopen-tests', 'cas oublié')
+    commitSpec(reopened)
+    const cases = [
+      [['reopen-tests', 'cas oublié'], atSliceTwo().directory, {}],
+      [['set-tdd', 'no', 'rien à tester'], atSliceTwo().directory, {}],
+      [['freeze-tests'], reopened, { tests_reviewed_at: '2026-12-10' }],
+    ]
+    for (const [command, directory, header] of cases) {
+      setHeader(directory, 'FEAT-20', { ...header, language: 'de' })
+      commitFiles(directory, { 'test/two.test.mjs': 'test 2\n' }, 'test: two')
+      const before = specFileText(directory, 'FEAT-20')
+      const { status, output } = atelierRun(directory, ...command)
+      assert.notEqual(status, 0, `${command[0]}\n${output}`)
+      assert.equal(specFileText(directory, 'FEAT-20'), before, command[0])
+      assertUnknownLanguage(output, 'de')
+    }
+  })
+
+  it('status rend l’état d’un brouillon de langue inconnue, avec la cause dans specProblems [FEAT-62 AC-4]', () => {
+    // An empty body: sections read in a fallback language would add their own problems.
+    const directory = draftRepository('', { language: 'de' })
+    atelierOk(directory, 'status')
+    const { status, stdout, output } = atelierRun(directory, 'status', '--json')
+    assert.equal(status, 0, output)
+    const { specProblems } = JSON.parse(stdout).workItem
+    assert.equal(specProblems.length, 1, specProblems.join('\n'))
+    assertLine(specProblems[0], [/language/, /["«]\s*de\s*["»]/, /\bfr\b.{1,6}\ben\b/])
+  })
+
   it('sign signe une spec anglaise complète [FEAT-62 AC-5]', () => {
     const directory = draftRepository(bodyOf(ENGLISH_SECTIONS.FEAT), { language: 'en' })
     const { status, output } = atelierRun(directory, 'sign')
@@ -202,6 +234,14 @@ describe('amendments read and written in the language of the spec', () => {
       const read = parseAmendments(`# T\n\n## ${title}\n${entries.join('\n')}\n\n## Notes\nEnd.\n`, vocabulary)
       assert.deepEqual(read, { sectionCount: 1, entries, rest: `# T\n\n## ${title}\n## Notes\nEnd.\n` }, title)
     }
+  })
+
+  it('une commande écrit son entrée dans la section Amendments d’une spec anglaise [FEAT-62 AC-5]', () => {
+    const directory = makeSlicedRepository({ plan: null, header: { language: 'en', tests_commit: 'abc1234' } })
+    atelierOk(directory, 'reopen-tests', 'missing case')
+    const text = specFileText(directory, 'FEAT-20')
+    assert.deepEqual(text.match(/^## Amend.*$/gm), ['## Amendments'])
+    assert.equal(parseAmendments(text, VOCABULARIES.en).entries.length, 1, text)
   })
 
   it('une entrée ajoutée à une spec anglaise change ses amendements, une autre modification non [FEAT-62 AC-5]', () => {

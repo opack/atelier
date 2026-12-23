@@ -58,6 +58,14 @@ describe('refreeze detection', () => {
     assert.equal(isRefreeze(entries(reopen, refreeze)), false)
     assert.equal(isRefreeze(entries(reopen, refreeze, reopenTestsEntry('2026-11-02', 'def', 'y'))), true)
   })
+
+  it('reconnaît une réouverture et un regel avec ou sans espace avant les deux-points qui suivent la date [FEAT-62 AC-5]', () => {
+    for (const colon of [' :', ':', '\u00a0:']) {
+      const reopen = `2026-11-02${colon} tests rouverts (gel quitté : abc) : oubli`
+      assert.equal(isRefreeze(entries(reopen)), true, JSON.stringify(colon))
+      assert.equal(isRefreeze(entries(reopen, `2026-11-03${colon} tests regelés : def`)), false, JSON.stringify(colon))
+    }
+  })
 })
 
 describe('reopen tests', () => {
