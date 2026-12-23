@@ -91,3 +91,24 @@ Informations : remarques du relecteur sans rien à trancher, sans identifiant ; 
   - « exception acceptée (par qui, pourquoi) » dans `review.md` : ce nom reste rempli par l'agent, hors périmètre (§6 de la spec).
   - AC-8 : « Validé par » ne sera prouvé qu'à la clôture de FIX-104, avec le plugin de la branche.
 - Bilan de la revue : aucun point ; AC-8 et AC-9 conformes, essai en cloud consigné, fusion de `main` correcte.
+
+## Revue 1 : tranche 4 : 2026-12-23
+- Commit revu : dd4f9ab34a66fd80b23fb9e5a657cb3f17f17470
+- Base : 083577f8706ea5455d1cc24789157df838cb3266 (`slice_base`)
+
+### Bloquant
+| Point | Fichier | Traitement |
+|---|---|---|
+| RB1. Le site dit « la personne qui décide » là où l'ADR 0049 impose « l'utilisateur » | 7 pages de `site/`, dont `reference/configuration.md:139` (titre et ancre) | |
+
+### À discuter
+| Point | Fichier | Traitement |
+|---|---|---|
+| Aucun | | |
+
+- Informations :
+  - `reference/commandes.md` (ligne `init`) et `projet/installation.md` ne disent pas qu'`/atelier:init` signale `/atelier:set-user` ; le démarrage rapide place l'étape juste après `init`.
+  - `reference/commandes.md` : les lignes `/atelier:sign` et `/atelier:close` ne parlent pas de l'arrêt faute de nom, décrit dans `cycle/signature.md` et `cycle/cloture.md`.
+  - `cycle/cloture.md` : l'arrêt « avant de rien faire » précède « commence par `atelier use` » ; l'ordre est exact, seule la juxtaposition peut surprendre.
+  - Les deux entrées de `decisions.md` ajoutées dans cette tranche ont été validées par l'utilisateur avec le commit.
+- Bilan de la revue : AC-10 conforme sur le fond, chaque affirmation vérifiée contre le code ; un écart de vocabulaire (RB1).
