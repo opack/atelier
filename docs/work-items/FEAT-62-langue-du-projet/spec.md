@@ -15,7 +15,7 @@ spec_reviewed_at: 2026-12-23
 slice_tdd: yes
 adrs_reviewed: 0056, 0057, 0059
 tests_reviewed_at: 2026-12-23
-tests_commit: 
+tests_commit: 81ce404
 slice: 5
 overfit_checked_at: 
 slice_base: c3b97abe31736d5a6db686008aae884965d5134f
@@ -144,3 +144,4 @@ Questions si manquant : qui peut lire / écrire quoi, et où l'autorisation est-
 - 2026-12-23 : tests rouverts (gel quitté : 889f762) : RD7, AC-5 : check-plan cite le segment de couverture attendu, dans la langue du plan, quand un critère est couvert par aucune tranche (test ajouté)
 - 2026-12-23 : tests regelés : 6c339d3
 - 2026-12-23 : tests rouverts (gel quitté : cf170bf) : OD24 et OD25 (AC-6, AC-5) : report à moitié traduit refusé, formes admises de la cellule Point citées dans la langue de la revue (tests ajoutés)
+- 2026-12-23 : tests regelés : 81ce404
