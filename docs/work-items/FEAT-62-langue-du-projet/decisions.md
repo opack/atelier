@@ -150,3 +150,21 @@ Une entrée écrite par l'IA sans accord de l'utilisateur, à tout niveau de sup
 - Contexte : relevé par test-reviewer (tranche 2) ; la comparaison retirait les accents, donc « Criteres d'acceptation » passait. Distinguer « Verification » de « Vérification » (AC-6) demande de les comparer, et la spec ne tranche pas pour les titres sans équivalent anglais proche.
 - Écarté : tolérer un titre sans accents sauf s'il est celui de l'autre langue, parce que chaque comparaison devrait connaître les deux vocabulaires.
 - Conséquence : écart assumé avec le « comme avant » d'AC-1 ; une spec au titre sans accents est refusée, avec le titre attendu dans le message (lecture stricte, ADR 0037). Aucune spec du dépôt n'est concernée. À annoncer sur le site et au bilan (tranche 13).
+
+## 2026-12-23 (Claude) : choix d'implémentation de la tranche 2
+- Contexte : la spec et ses amendements se lisent dans la langue de l'en-tête ; `atelier status` contrôle aussi les brouillons.
+- `checkSpecParts` lit toujours la langue de l'en-tête et n'a pas de paramètre `vocabulary`. Écarté : l'ajouter, parce que `status` et `check-spec` devraient calculer eux-mêmes un vocabulaire et gérer l'erreur.
+- Dans `checkSpecParts`, une langue inconnue devient un problème de la spec et les sections ne sont pas contrôlées. Écarté : laisser remonter l'erreur (`status` planterait sur un brouillon), ou lire en français.
+- `check-spec` et `sign` refusent une langue inconnue (code 2) par ce seul message, avec le chemin de la spec. Écarté : la liste habituelle des problèmes, qui ne nomme pas le fichier.
+- Un titre est reconnu si aucune lettre, aucun chiffre ni accent combinant ne suit le terme attendu. Écarté : `\b`, sans frontière après une lettre accentuée.
+- Conséquence : une spec signée dont la langue devient inconnue par une modification à la main fait encore lever une erreur à `amendmentsDiffer` ; à traiter avec la lecture stricte de la tranche 9. Les écritures sont traitées par OD9, ci-dessous.
+
+## 2026-12-23 : OD9, une langue inconnue est refusée avant toute écriture de la spec
+- Contexte : relevé par overfit-checker (tranche 2) ; avec une langue inconnue mise à la main dans une spec signée, `reopen-tests`, `set-tdd` et `freeze-tests` modifiaient l'en-tête, puis échouaient avant d'écrire l'amendement. La trace de la réouverture était perdue.
+- Écarté : lire dans une langue de remplacement (projet, puis utilisateur, puis anglais), parce que la spec (§3, AC-4) et l'ADR 0056 refusent tout repli et qu'une section pourrait s'écrire dans une autre langue que celle du document ; ne rien faire, parce que relancer la commande ne répare pas la trace perdue.
+- Conséquence : la langue se contrôle avant la première écriture ; la commande nomme le fichier, la valeur et les valeurs admises, et ne modifie rien.
+
+## 2026-12-23 (Claude) : OD10, OD11, OD12, tests ajoutés
+- Contexte : relevés par overfit-checker (tranche 2) ; le code est juste, mais trois comportements ne sont protégés par aucun test.
+- OD10 : une commande écrit l'amendement dans la section de la langue de la spec. OD11 : une réouverture se reconnaît avec ou sans espace avant les deux-points. OD12 : `atelier status` ne plante pas sur un brouillon de langue inconnue et en donne la cause.
+- Conséquence : `test ajouté` pour les trois, avec la réouverture d'OD9.
