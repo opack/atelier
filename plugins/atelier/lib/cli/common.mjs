@@ -145,9 +145,9 @@ export function git(projectRoot, gitArguments) {
   return gitRaw(projectRoot, gitArguments).trim()
 }
 
-// Untrimmed output: `git status --porcelain` lines start with a significant space.
-export function gitRaw(projectRoot, gitArguments) {
-  return execFileSync('git', gitArguments, { cwd: projectRoot, encoding: 'utf8', stdio: ['ignore', 'pipe', 'pipe'], maxBuffer: 256 * 1024 * 1024 })
+// Untrimmed output: `git status --porcelain` lines start with a significant space. `input`: given on stdin.
+export function gitRaw(projectRoot, gitArguments, { input } = {}) {
+  return execFileSync('git', gitArguments, { cwd: projectRoot, encoding: 'utf8', input, stdio: [input === undefined ? 'ignore' : 'pipe', 'pipe', 'pipe'], maxBuffer: 256 * 1024 * 1024 })
 }
 
 // File list printed by a git command run with -z (NUL-separated, never quoted).

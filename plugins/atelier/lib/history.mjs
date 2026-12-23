@@ -1,0 +1,65 @@
+// Section `history` of the overview (contract in types/overview.d.ts): the window of the last 30 days,
+// the attachment of its commits to the work items and the assembly of the section.
+// Pure functions: no access to the disk, git or the environment.
+
+import { subjectIdentifier } from './conventions.mjs'
+
+const HISTORY_DAYS = 30
+
+// Bounds, as ISO 8601, of the window that ends at `generatedAt`.
+function historyWindow(generatedAt) {
+  const until = new Date(generatedAt)
+  return { since: new Date(until.getTime() - HISTORY_DAYS * 24 * 60 * 60 * 1000).toISOString(), until: until.toISOString() }
+}
+
+// The commits of `git log --format=%H %ct`, in the order of git: [{ hash, committedAt (ISO 8601) }].
+export function parseCommitDates(output) {
+  return output.split('\n').filter(Boolean).map((line) => {
+    const [hash, seconds] = line.split(' ')
+    return { hash, committedAt: new Date(Number(seconds) * 1000).toISOString() }
+  })
+}
+
+// The commits committed within the window that ends at `generatedAt`, bounds included.
+export function commitsInWindow(commits, generatedAt) {
+  const { since, until } = historyWindow(generatedAt)
+  const [first, last] = [Date.parse(since), Date.parse(until)]
+  return commits.filter(({ committedAt }) => Date.parse(committedAt) >= first && Date.parse(committedAt) <= last)
+}
+
+// Authors and subjects printed by `git log -z --format=%H%x00%an%x00%s`: Map hash → { author, subject }.
+export function parseCommitDetails(output) {
+  const fields = output.split('\0')
+  const details = new Map()
+  for (let index = 0; index + 2 < fields.length; index += 3) {
+    details.set(fields[index], { author: fields[index + 1], subject: fields[index + 2] })
+  }
+  return details
+}
+
+// A name where each mail address is reduced to what comes before its « @ ».
+export function withoutAddresses(name) {
+  return name.replace(/([^\s@<>()[\]"',;]+)(?:@[^\s@<>()"',;]+)+/g, '$1')
+}
+
+// The section, from `repositories`: [{ repository ('project' or 'companion'), template (commitFormat
+// that attaches its commits, null for none), commits (those of the window: { hash, committedAt,
+// author, subject }, in the topological order of git) }]. `knownIds` (has()): the known work items.
+// Work items and their commits come most recent first.
+export function historySection({ generatedAt, knownIds, repositories }) {
+  const entries = repositories.flatMap(({ repository, template, commits }) => commits.map(({ hash, committedAt, author, subject }) => {
+    const id = template === null ? null : subjectIdentifier(template, subject)
+    return { id: id && knownIds.has(id) ? id : null, commit: { repository, hash, committedAt, author: withoutAddresses(author), subject } }
+  }))
+  // Stable sort: commits of the same second keep the topological order.
+  entries.sort((a, b) => Date.parse(b.commit.committedAt) - Date.parse(a.commit.committedAt))
+  const attached = Map.groupBy(entries.filter(({ id }) => id), ({ id }) => id)
+  return {
+    ...historyWindow(generatedAt),
+    incomplete: false,
+    mergesUnavailable: null,
+    unattachedCount: entries.filter(({ id }) => !id).length,
+    workItems: [...attached].map(([id, own]) => ({ id, decisions: [], bypasses: [], commits: own.map(({ commit }) => commit) })),
+    unattachedBypasses: [],
+  }
+}

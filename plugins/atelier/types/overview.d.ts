@@ -11,6 +11,7 @@ export type OverviewModel = {
   ready: ReadySection
   followUps: OverviewFollowUp[]
   problems: ProblemsSection
+  history: HistorySection
   unavailable: Unavailable[]
 }
 
@@ -167,6 +168,52 @@ export type DuplicateWorkItem = {
 export type DuplicateVersion = {
   location: string | null
   directory: string
+}
+
+// The actions of the last 30 days (FEAT-90), judged on the commit date, between `since` and `until`
+// (`generatedAt`). `workItems`: those with an action in the window, the most recently active first.
+// `unattachedCount`: commits of the window shown nowhere. `incomplete`: commits are missing from the
+// history. `mergesUnavailable`: why the merges cannot be read, null when they can.
+export type HistorySection = {
+  since: string
+  until: string
+  incomplete: boolean
+  mergesUnavailable: 'no-reference-branch' | null
+  unattachedCount: number
+  workItems: HistoryWorkItem[]
+  unattachedBypasses: HistoryBypass[]
+}
+
+// Most recent first in each list.
+export type HistoryWorkItem = {
+  id: string
+  decisions: HistoryDecision[]
+  bypasses: HistoryBypass[]
+  commits: HistoryCommit[]
+}
+
+// `hash`: full; `repository`: the repository that holds the commit; `author`: without any mail address.
+export type HistoryCommit = {
+  repository: 'project' | 'companion'
+  hash: string
+  committedAt: string
+  author: string
+  subject: string
+}
+
+// A human decision. `date`: that of the decision, the one of the commit when `dateFromCommit`.
+export type HistoryDecision = {
+  kind: 'signature' | 'verdict' | 'merge' | 'closure'
+  date: string
+  dateFromCommit: boolean
+  signedBy?: string
+  verdict?: string
+  commit: HistoryCommit
+}
+
+export type HistoryBypass = {
+  commit: HistoryCommit
+  reasons: string[]
 }
 
 export type Unavailable = {
