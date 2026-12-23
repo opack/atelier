@@ -12,6 +12,7 @@ rel_origin: TEC-75/F1
 rel_replaces: REF-120
 signed_by:
 signed_at:
+spec_reviewed_at: 2026-12-23
 ---
 
 # TEC-136 Moins de git dans les utilitaires de test
