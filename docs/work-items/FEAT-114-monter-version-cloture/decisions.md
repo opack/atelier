@@ -88,7 +88,7 @@ Une entrée écrite par l'IA sans accord de l'utilisateur, à tout niveau de sup
 - Contexte : aucun test ne vérifie que les commits de la branche par défaut sont exclus quand ils changent un fichier déclaré ; le code est juste.
 - Conséquence : tests rouverts pour ajouter ce seul cas, sans toucher aux assertions existantes.
 
-## 2026-12-23 (Claude) : écart au plan, `lib/slices.mjs` touché en tranche 1
+## 2026-12-23 : écart au plan, `lib/slices.mjs` touché en tranche 1
 - Contexte : le découpage du `git log` en commits (hash, parents, fichiers) est une fonction pure ; elle va donc dans `lib/slices.mjs` à côté de `commitsOfLog`, et non dans `lib/cli/slices.mjs` seul (ADR 0026).
 
 ## 2026-12-23 : `bump-version` ne restaure rien quand la commande du projet a commité elle-même (accord de l'utilisateur)
@@ -96,13 +96,13 @@ Une entrée écrite par l'IA sans accord de l'utilisateur, à tout niveau de sup
 - Écarté : restaurer les fichiers, parce que l'ancienne version réapparaîtrait en modification non commitée par-dessus le commit ; ne rien décider, parce qu'aucun test ne signalerait un changement.
 - Conséquence : l'arbre reste tel que la commande l'a laissé ; un test de la tranche 2 le vérifie.
 
-## 2026-12-23 (Claude) : `bump-version`, instantané et restauration, tranche 2
+## 2026-12-23 : `bump-version`, instantané et restauration, tranche 2
 - L'index séparé `.atelier/bump-index` part d'une copie de l'index réel. Écarté : un index vide, comme pour les contrôles, parce qu'il ne verrait pas les fichiers suivis mais ignorés par git.
 - L'index réel est sauvegardé octet pour octet et réécrit après la commande du projet. Écarté : `git reset` sur les chemins touchés, parce qu'il perd les conflits et les ajouts d'intention.
 - Seuls les chemins touchés sont restaurés, depuis l'arbre d'avant. Écarté : restaurer tout l'arbre, parce qu'une modification faite pendant la montée serait écrasée.
 - Un `commitFormat` invalide est refusé avant de lancer la commande du projet.
 
-## 2026-12-23 (Claude) : surapprentissage de la tranche 2, corrections directes
+## 2026-12-23 : surapprentissage de la tranche 2, corrections directes
 - OD3, corrigé : un fichier déclaré renommé dans l'index compte comme déjà modifié (AC-5) ; vérifié à la main, sans test ajouté, parce que le cas est rare et l'échec visible.
 - OD4, corrigé : `.atelier/bump-index` est gardé et réécrit à chaque lancement, comme `gate-index`. Écarté : le nettoyer en `finally`, parce que `process.exit` le saute sur un refus.
 - OD5, test ajouté : une commande qui change aussi un fichier suivi mais ignoré par git (`dist/` versionné) est refusée ; sans ce test, la régression passerait en annonçant un succès.
