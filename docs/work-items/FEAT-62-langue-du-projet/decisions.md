@@ -218,3 +218,9 @@ Une entrée écrite par l'IA sans accord de l'utilisateur, à tout niveau de sup
 ## 2026-12-23 : tranche 5, langue inconnue et tableau français vide
 - AC-4 rattaché à la tranche 5 : `set-reviewed` et `record-review` refusent une langue inconnue avant d'écrire (même règle qu'OD9). Écarté : étiqueter ces tests AC-5, qui ne désignerait plus le bon critère.
 - AC-6 : dans un `review.md` anglais, un tableau au titre français (`### Bloquant`) est refusé même sans aucun point, en citant le titre anglais. Écarté : l'accepter parce qu'aucun point n'est perdu, un écart à AC-6 alors que les skills citent encore les titres français.
+
+## 2026-12-23 : OD22, titre de revue français à côté d'une section anglaise
+- Dans un `review.md` anglais, un titre `## Revue …` est refusé par `set-reviewed` même à côté d'une section anglaise valide, en citant le titre anglais attendu (AC-6, même règle que le tableau français vide). Écarté : l'accepter, parce que `set-reviewed` enregistrerait une revue que `review-ids` signale.
+
+## 2026-12-23 (Claude) : OD21, motifs d'attente de `review-ids` en anglais
+- Test ajouté : un tableau mal titré ou un point hors tableau, dans une revue anglaise, attend l'utilisateur et cite les titres anglais. Sans lui, `review-ids` pourrait valider une revue que `set-reviewed` refuse.
