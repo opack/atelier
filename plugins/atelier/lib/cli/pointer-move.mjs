@@ -12,12 +12,14 @@ import { appendEntry } from '../adr.mjs'
 import { decideMove, moveEntry, moveRuleApplies, officialSource } from '../pointer-move.mjs'
 import { decisionsLogText } from './adr.mjs'
 import { decideWithFetch, isShallow } from './pointer-fetch.mjs'
+import { workItemLanguage } from '../language.mjs'
 import { findProjectRoot, gitOutput, requireConfig, today, uncommittedFiles } from './common.mjs'
 import { currentBranch } from './identifiers.mjs'
 import { defaultBranchOf } from './integration.mjs'
 import { ancestryFacts, readCompanionOfficial, readOfficialBranch, tipOf } from './pointer-official.mjs'
 import { readPointer, readSpecHeaders, writeBranchAndPointer } from './pointer.mjs'
 import { specCommitOf } from './pointer-use.mjs'
+import { requireWorkItemVocabulary } from './spec.mjs'
 import { remoteOfBranchFunction, remotesOf } from './remote.mjs'
 
 // Facts about the branch to reach (`to`, the current branch when `current`): whether it exists (locally, else
@@ -100,6 +102,8 @@ export function commandMove(args) {
     console.log(json ? JSON.stringify({ id, actions: decision.actions }, null, 2) : actionsText(decision.actions))
     return
   }
+  // Before the first write: the entry of decisions.md needs the language of the spec.
+  const vocabulary = requireWorkItemVocabulary(projectRoot, config, { directory: header.directory, spec: { data: header.data } })
   const specPath = join(header.directory, FIXED_NAMES.spec)
   const decisionsPath = join(header.directory, FIXED_NAMES.decisions)
   writeBranchAndPointer({
@@ -112,8 +116,8 @@ export function commandMove(args) {
     writeBranch: true,
     fail,
     alsoWrite: () => {
-      const current = existsSync(decisionsPath) ? readFileSync(decisionsPath, 'utf8') : decisionsLogText(id, header.data?.title)
-      writeFileSync(decisionsPath, appendEntry(current, moveEntry({ date: today(), id, from: decision.from, to: decision.to, reason, fromExists: decision.fromExists, companion })))
+      const current = existsSync(decisionsPath) ? readFileSync(decisionsPath, 'utf8') : decisionsLogText(id, header.data?.title, workItemLanguage(header.data))
+      writeFileSync(decisionsPath, appendEntry(current, moveEntry({ date: today(), id, from: decision.from, to: decision.to, reason, fromExists: decision.fromExists, companion }, vocabulary)))
     },
   })
   if (json) {

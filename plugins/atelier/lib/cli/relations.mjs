@@ -145,7 +145,7 @@ export function citedFollowUps(index, data) {
     const path = index.get(id)?.herePath
     const reportPath = path ? join(path, FIXED_NAMES.report) : null
     if (reportPath && existsSync(reportPath)) {
-      reports.set(id, parseFollowUps(readFileSync(reportPath, 'utf8')).map((followUp) => followUp.id))
+      reports.set(id, parseFollowUps(readFileSync(reportPath, 'utf8'), VOCABULARY).map((followUp) => followUp.id))
     }
   }
   return reports

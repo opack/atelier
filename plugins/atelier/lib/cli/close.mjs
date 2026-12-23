@@ -19,7 +19,7 @@ import { defaultBranchOf, netDiffOf } from './integration.mjs'
 import { readSpecHeaders } from './pointer.mjs'
 import { workItemIndex, isEpic, needsIndex } from './relations.mjs'
 import { reviewFacts } from './review.mjs'
-import { shownSpecPath, updateSpec } from './spec.mjs'
+import { requireWorkItemVocabulary, shownSpecPath, updateSpec } from './spec.mjs'
 
 // ---------- Close commands ----------
 
@@ -56,6 +56,7 @@ function spikeDeliveryOf(projectRoot, config, workItem, index) {
 
 // Deterministic checks before closing (see closeProblems in lib/close.mjs). Runs the project checks.
 function closeCheckProblems(projectRoot, config, workItem) {
+  const vocabulary = requireWorkItemVocabulary(projectRoot, config, workItem)
   let uncommittedCode = []
   let uncommittedError = null
   let reviewUncommitted = false
@@ -71,7 +72,7 @@ function closeCheckProblems(projectRoot, config, workItem) {
   const index = needsIndex(workItem) ? workItemIndex(projectRoot, config) : null
   const reportPath = join(workItem.directory, FIXED_NAMES.report)
   // The working copy of the report, not its committed version.
-  const reportProblems = reportCloseProblems(existsSync(reportPath) ? readFileSync(reportPath, 'utf8') : null)
+  const reportProblems = reportCloseProblems(existsSync(reportPath) ? readFileSync(reportPath, 'utf8') : null, vocabulary)
     .map((problem) => `${FIXED_NAMES.report} : ${problem}`)
   const decisionsPath = join(workItem.directory, FIXED_NAMES.decisions)
   const adrFacts = {
@@ -95,7 +96,7 @@ function closeCheckProblems(projectRoot, config, workItem) {
     spikeDelivery,
     adrFacts,
   })
-  const adrProblems = adrCloseProblems(adrFacts)
+  const adrProblems = adrCloseProblems(adrFacts, vocabulary)
   // Only the delivery of a SPIKE is refused (code to remove): the review stands, closing again is enough.
   const deliveryProblems = spikeDelivery ? spikeDeliveryProblems(spikeDelivery.delivery, spikeDelivery.paths) : []
   const reviewKept = problems.length > 0 && problems.every((problem) => deliveryProblems.includes(problem))

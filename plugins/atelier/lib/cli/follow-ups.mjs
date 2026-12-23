@@ -13,6 +13,7 @@ import { currentBranch } from './identifiers.mjs'
 import { defaultBranchOf } from './integration.mjs'
 import { defaultBranchUnknownDetail } from './remote.mjs'
 import { workItemIndex } from './relations.mjs'
+import { requireWorkItemVocabulary } from './spec.mjs'
 
 export function commandFollowUps(argumentList) {
   const projectRoot = findProjectRoot()
@@ -107,6 +108,8 @@ export function commandCloseFollowUp(argumentList) {
   if (statusHere(origin) !== 'done' || !origin.herePath) {
     refuse(`${name} : le chantier ${originId} n’est pas done dans l’arbre courant (statut ${statusHere(origin) ?? 'absent'}) : sa suite ne peut pas être fermée ici.`)
   }
+  // The closing line is written in the language of the work item of origin, never of the active one.
+  const vocabulary = requireWorkItemVocabulary(projectRoot, config, { directory: origin.herePath, spec: { data: origin.here } })
   const reportPath = join(origin.herePath, FIXED_NAMES.report)
   // Shown relative to the project when it holds the report, as the full path in companion mode (even for a
   // companion inside the project's tree), which `atelier commit-docs` takes.
@@ -118,7 +121,7 @@ export function commandCloseFollowUp(argumentList) {
     refuse(`${name} : le bilan ${relativePath} a des modifications non commitées : commite-les ou annule-les d’abord.`)
   }
   const reportText = readFileSync(reportPath, 'utf8')
-  const followUp = parseFollowUps(reportText).find(({ id }) => id === followUpId)
+  const followUp = parseFollowUps(reportText, vocabulary).find(({ id }) => id === followUpId)
   if (!followUp) {
     refuse(`${name} : suite ${followUpId} introuvable dans le bilan ${relativePath}.`)
   }
@@ -128,7 +131,7 @@ export function commandCloseFollowUp(argumentList) {
   if (refusal) {
     refuse(refusal)
   }
-  const closed = closeFollowUp(reportText, followUpId, { kind, date: today(), text })
+  const closed = closeFollowUp(reportText, followUpId, { kind, date: today(), text }, vocabulary)
   if (closed.error) {
     refuse(`${name} : ${closed.error}`)
   }

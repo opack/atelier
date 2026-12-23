@@ -8,7 +8,8 @@ import { discardedCause, discardedOnlyRefusal } from './pointer-official.mjs'
 import { companionAbsentRefusal, companionDiscardedRefusal, companionDivergedRefusal, companionTargetRefusal } from './pointer-companion.mjs'
 import { FIXED_NAMES, specStatus } from './common.mjs'
 
-const ENTRY_TERMS = VOCABULARY.decisionEntry
+// What `from` says when the work item declares no branch, in the messages of the command.
+const NO_BRANCH = VOCABULARY.decisionEntry.noBranch
 
 // The ref that carries the official version and is the source of a creation or a fast-forward: the local branch
 // unless it is behind its remote ref, else the remote ref.
@@ -18,13 +19,15 @@ export function officialSource(official) {
 
 // The dated entry of decisions.md for a move of `id` from branch `from` to branch `to`, with its optional `reason`.
 // `fromExists` says whether the old branch still carries the work item (official branch not found) or still exists
-// (found): the consequence only says so when it does.
-export function moveEntry({ date, id, from, to, reason = '', fromExists = true, companion = false }) {
-  const lines = [`## ${date} : ${ENTRY_TERMS.title} ${id} : ${from} → ${to}`]
+// (found): the consequence only says so when it does. Written in the language of `vocabulary`, the one of the work
+// item.
+export function moveEntry({ date, id, from, to, reason = '', fromExists = true, companion = false }, vocabulary = VOCABULARY) {
+  const terms = vocabulary.decisionEntry
+  const lines = [`## ${date} : ${terms.title} ${id} : ${from === NO_BRANCH ? terms.noBranch : from} → ${to}`]
   if (reason.trim()) {
-    lines.push(`- ${ENTRY_TERMS.reason} : ${reason.trim()}`)
+    lines.push(`- ${terms.reason} : ${reason.trim()}`)
   }
-  lines.push(`- ${ENTRY_TERMS.consequence} : ${fromExists ? `${from} existe encore ${companion ? 'dans le projet' : 'avec son en-tête périmé'} ; ` : ''}${to} fait foi.`)
+  lines.push(`- ${terms.consequence} : ${fromExists ? `${from} ${companion ? terms.inProject : terms.staleHeader} ` : ''}${to} ${terms.authoritative}.`)
   return lines.join('\n')
 }
 
@@ -216,5 +219,5 @@ function decideUnfoundMove({ id, branch, target, header, official, defaultBranch
   for (const closed of (official.closedHolders ?? []).filter((holder) => holder !== to)) {
     warnings.push(`${id} est clos sur ${closed} : ce déplacement le rouvre ici.`)
   }
-  return { move: true, from: from || 'aucune branche déclarée', to, fromExists: declaredExists, warnings: [...warnings, ...guard.warnings] }
+  return { move: true, from: from || NO_BRANCH, to, fromExists: declaredExists, warnings: [...warnings, ...guard.warnings] }
 }

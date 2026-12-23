@@ -168,7 +168,16 @@ const FRENCH = {
     trace: { accepted: 'acceptée par', rejected: 'rejetée par' },
   },
   // Entry of decisions.md written by `atelier move`: heading words and keywords of its lines.
-  decisionEntry: { title: 'branche officielle de', reason: 'Raison', consequence: 'Conséquence' },
+  decisionEntry: {
+    title: 'branche officielle de',
+    reason: 'Raison',
+    consequence: 'Conséquence',
+    noBranch: 'aucune branche déclarée',
+    // Phrases of the consequence: the old branch still exists, the new one is the official one.
+    staleHeader: 'existe encore avec son en-tête périmé ;',
+    inProject: 'existe encore dans le projet ;',
+    authoritative: 'fait foi',
+  },
 }
 
 const ENGLISH = {
@@ -309,7 +318,15 @@ const ENGLISH = {
     scope: { label: 'Scope', project: 'project' },
     trace: { accepted: 'accepted by', rejected: 'declined by' },
   },
-  decisionEntry: { title: 'official branch of', reason: 'Reason', consequence: 'Consequence' },
+  decisionEntry: {
+    title: 'official branch of',
+    reason: 'Reason',
+    consequence: 'Consequence',
+    noBranch: 'no declared branch',
+    staleHeader: 'still exists with its outdated header;',
+    inProject: 'still exists in the project;',
+    authoritative: 'is authoritative',
+  },
 }
 
 export const VOCABULARIES = deepFreeze({ fr: FRENCH, en: ENGLISH })

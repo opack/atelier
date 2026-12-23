@@ -3,7 +3,7 @@
 // The old `Statut` line of the first ADRs is never read.
 
 import { FIXED_NAMES, escapeRegExp } from './common.mjs'
-import { VOCABULARY } from './vocabulary.mjs'
+import { VOCABULARIES, VOCABULARY, perVocabulary } from './vocabulary.mjs'
 
 const ADR_FILE_NAME = /^\d{4}-[a-z0-9]+(-[a-z0-9]+)*\.md$/
 const SLUG = /^[a-z0-9]+(-[a-z0-9]+)*$/
@@ -256,9 +256,27 @@ export function renderDecisionsLog(template, { id, title }) {
 const fileNameOf = (path) => path.slice(path.lastIndexOf('/') + 1)
 const numberOfFile = (path) => fileNameOf(path).slice(0, 4)
 
-// Entries { title, value } of decisions.md that carry a scope line (comments ignored).
-function scopeLines(decisionsText) {
-  const pattern = fieldPattern(ADR_TERMS.scope.label)
+// What is read with a vocabulary in the scope lines of decisions.md: the line, a value of project
+// scope, a cited ADR. No `\b` after a term, which may end with any character. In another language than
+// French, `foreign` finds a project scope written in French, wholly or in part (« Scope : projet »),
+// which would otherwise be ignored; null in French.
+const scopeTermsOf = perVocabulary((vocabulary) => {
+  const { scope, term } = vocabulary.adr
+  const startsWith = (words) => new RegExp(`^(?:${words.map(escapeRegExp).join('|')})(?![\\p{L}\\p{N}])`, 'iu')
+  const french = VOCABULARIES.fr.adr.scope
+  return {
+    line: fieldPattern(scope.label),
+    project: startsWith([scope.project]),
+    cited: new RegExp(`${escapeRegExp(term)}\\s+(\\d{4})(?!\\d)`, 'g'),
+    foreign: vocabulary === VOCABULARIES.fr ? null : {
+      lines: [fieldPattern(scope.label), fieldPattern(french.label)],
+      project: startsWith([scope.project, french.project]),
+    },
+  }
+})
+
+// Entries { title, value } of decisions.md that carry a line matching `pattern` (comments ignored).
+function scopeLines(decisionsText, pattern) {
   const entries = []
   let title = 'avant toute entrée'
   for (const raw of hideComments(decisionsText).split('\n')) {
@@ -280,7 +298,10 @@ function scopeLines(decisionsText) {
 // its adr folder (`folder`), an entry of decisions.md of project scope citing no ADR, or one neither
 // accepted nor rejected, and several ADR files of the same number among `paths` (the ADR folder and the
 // adr folders of every work item of the current tree). The `Statut` line is never read.
-export function adrCloseProblems({ folder, decisionsText, paths, config }) {
+// decisions.md is read in the language of `vocabulary`, the one of the work item.
+export function adrCloseProblems({ folder, decisionsText, paths, config }, vocabulary = VOCABULARY) {
+  const { term, scope } = vocabulary.adr
+  const { line, project, cited, foreign } = scopeTermsOf(vocabulary)
   const problems = []
   const command = `/atelier:${FIXED_NAMES.adr}`
   for (const path of paths) {
@@ -288,24 +309,30 @@ export function adrCloseProblems({ folder, decisionsText, paths, config }) {
       continue
     }
     if (isAdrFileName(fileNameOf(path))) {
-      problems.push(`${ADR_TERMS.term} proposé non traité : ${path} (à accepter ou rejeter avec ${command} avant la clôture).`)
+      problems.push(`${term} proposé non traité : ${path} (à accepter ou rejeter avec ${command} avant la clôture).`)
     } else if (/^\d{4}/.test(fileNameOf(path))) {
       problems.push(`Nom de fichier non reconnu : ${path} (attendu : NNNN-<slug>.md ; à renommer ou à retirer).`)
     }
   }
   const decided = new Set(paths.filter((path) => isProtectedAdrPath(path, config)).map(numberOfFile))
-  const cited = new RegExp(`${escapeRegExp(ADR_TERMS.term)}\\s+(\\d{4})(?!\\d)`, 'g')
-  const project = new RegExp(`^${escapeRegExp(ADR_TERMS.scope.project)}(?![\\p{L}\\p{N}])`, 'iu')
-  for (const { title, value } of scopeLines(decisionsText ?? '')) {
+  for (const pattern of foreign?.lines ?? []) {
+    for (const { title, value } of scopeLines(decisionsText ?? '', pattern)) {
+      // The expected line, label and value both in the language of the document, is read below.
+      if (foreign.project.test(value) && !(pattern === foreign.lines[0] && project.test(value))) {
+        problems.push(`Entrée « ${title} » de ${FIXED_NAMES.decisions} : ligne de portée en français ; écris « ${scope.label} : ${scope.project} ».`)
+      }
+    }
+  }
+  for (const { title, value } of scopeLines(decisionsText ?? '', line)) {
     if (!project.test(value)) {
       continue
     }
     const numbers = [...new Set([...value.matchAll(cited)].map((match) => match[1]))]
     if (!numbers.length) {
-      problems.push(`Entrée « ${title} » de ${FIXED_NAMES.decisions} : portée « ${ADR_TERMS.scope.project} » sans numéro d'${ADR_TERMS.term} valide (crée l'${ADR_TERMS.term} selon la ${ADR_CREATION_RECIPE}, cite son numéro dans la ligne de portée (${ADR_TERMS.term} NNNN), puis fais-le accepter avec ${command}, ou retire la portée « ${ADR_TERMS.scope.project} »).`)
+      problems.push(`Entrée « ${title} » de ${FIXED_NAMES.decisions} : portée « ${scope.project} » sans numéro d'${term} valide (crée l'${term} selon la ${ADR_CREATION_RECIPE}, cite son numéro dans la ligne de portée (${term} NNNN), puis fais-le accepter avec ${command}, ou retire la portée « ${scope.project} »).`)
     }
     for (const number of numbers.filter((candidate) => !decided.has(candidate))) {
-      problems.push(`Entrée « ${title} » de ${FIXED_NAMES.decisions} : ${ADR_TERMS.term} ${number} ni accepté ni rejeté (absent de ${config.adrDir}/ et des dossiers rejetés ; à traiter avec ${command}).`)
+      problems.push(`Entrée « ${title} » de ${FIXED_NAMES.decisions} : ${term} ${number} ni accepté ni rejeté (absent de ${config.adrDir}/ et des dossiers rejetés ; à traiter avec ${command}).`)
     }
   }
   const byNumber = new Map()
@@ -314,7 +341,7 @@ export function adrCloseProblems({ folder, decisionsText, paths, config }) {
   }
   for (const [number, files] of byNumber) {
     if (files.length > 1) {
-      problems.push(`${ADR_TERMS.term} ${number} en double : ${[...files].sort().join(', ')}.`)
+      problems.push(`${term} ${number} en double : ${[...files].sort().join(', ')}.`)
     }
   }
   return problems

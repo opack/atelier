@@ -244,15 +244,18 @@ function registerPaths(atelierRoot, paths) {
   }
 }
 
-// decisions.md of a work item that has none yet, from the template.
-export function decisionsLogText(id, title) {
-  return renderDecisionsLog(readFileSync(join(pluginRoot, 'templates', FIXED_NAMES.decisions), 'utf8'), { id, title: title ?? '' })
+// decisions.md of a work item that has none yet, from the template of its language (the French templates
+// are at the root of templates/).
+export function decisionsLogText(id, title, language) {
+  const folder = language === 'fr' ? [] : [language]
+  return renderDecisionsLog(readFileSync(join(pluginRoot, 'templates', ...folder, FIXED_NAMES.decisions), 'utf8'), { id, title: title ?? '' })
 }
 
 // Appends the trace entry to decisions.md of the work item (created from the template when missing).
 function writeTrace(atelierRoot, workItem, trace, codeRoot) {
   const path = join(workItem.directory, FIXED_NAMES.decisions)
-  const current = existsSync(path) ? readFileSync(path, 'utf8') : decisionsLogText(workItem.id, workItem.spec.data?.title)
+  // French for now: the ADR trace takes the language of the work item together with ADR creation by language.
+  const current = existsSync(path) ? readFileSync(path, 'utf8') : decisionsLogText(workItem.id, workItem.spec.data?.title, 'fr')
   writeFileSync(path, appendAdrTrace(current, { ...trace, userName: gitUserName(codeRoot) }))
   return toProjectRelativePath(atelierRoot, path)
 }
