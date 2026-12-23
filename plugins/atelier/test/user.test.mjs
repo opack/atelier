@@ -156,3 +156,87 @@ describe('userName in atelier status --json', () => {
     assert.equal(userNameWith({ CLAUDE_CONFIG_DIR: undefined, HOME: home, USERPROFILE: home, ATELIER_USER: 'Bob' }), 'Ana')
   })
 })
+
+describe('atelier set-user', () => {
+  // The variables of a run, as userEnv, with a home folder of its own: whatever the command does, the settings
+  // of the machine are out of reach.
+  function setUserEnv(given) {
+    const home = temporaryDirectory('atelier-home-')
+    return { ...userEnv(given), HOME: home, USERPROFILE: home }
+  }
+
+  const settingsPath = (env) => join(env.CLAUDE_CONFIG_DIR, 'settings.json')
+  const readSettings = (path) => JSON.parse(readFileSync(path, 'utf8'))
+
+  function setUserOk(directory, env, name) {
+    const result = runCli(directory, ['set-user', name], env)
+    assert.equal(result.status, 0, result.output)
+    return result
+  }
+
+  it("ne change que env.ATELIER_USER dans les réglages de l'utilisateur, et le nom vaut aussitôt [FIX-104 AC-5]", () => {
+    const others = { model: 'opus', permissions: { allow: ['Bash(npm test)'] } }
+    const cases = [
+      ['un autre nom déjà réglé', { ...others, env: { TOKEN: 'abc', ATELIER_USER: 'Bob', DEBUG: '1' } }, { TOKEN: 'abc', DEBUG: '1' }],
+      ["d'autres variables, sans nom", { ...others, env: { TOKEN: 'abc' } }, { TOKEN: 'abc' }],
+      ['réglages sans env', others, {}],
+    ]
+    for (const [label, settings, otherVariables] of cases) {
+      const directory = makeRepository()
+      const before = snapshot(directory)
+      const env = setUserEnv({ settings, variable: 'Bob' })
+      setUserOk(directory, env, 'Ana')
+      assert.deepEqual(readSettings(settingsPath(env)), { ...others, env: { ...otherVariables, ATELIER_USER: 'Ana' } }, label)
+      assert.deepEqual(readdirSync(env.HOME), [], `${label} : CLAUDE_CONFIG_DIR respectée`)
+      assert.deepEqual(snapshot(directory), before, `${label} : aucun fichier du projet modifié`)
+      const { status, output, stdout } = runCli(directory, ['status', '--json'], env)
+      assert.equal(status, 0, output)
+      assert.equal(JSON.parse(stdout).userName, 'Ana', label)
+    }
+  })
+
+  it("crée le fichier de réglages quand il manque, même hors d'un projet atelier [FIX-104 AC-5]", () => {
+    const env = setUserEnv()
+    setUserOk(temporaryDirectory('atelier-elsewhere-'), env, 'Ana Dupont')
+    assert.deepEqual(readSettings(settingsPath(env)), settingsNaming('Ana Dupont'))
+  })
+
+  it('écrit dans ~/.claude/settings.json quand CLAUDE_CONFIG_DIR est absente [FIX-104 AC-5]', () => {
+    const env = { ...setUserEnv(), CLAUDE_CONFIG_DIR: undefined }
+    mkdirSync(join(env.HOME, '.claude'))
+    setUserOk(makeRepository(), env, 'Ana')
+    assert.deepEqual(readSettings(join(env.HOME, '.claude', 'settings.json')), settingsNaming('Ana'))
+  })
+
+  it("refuse un nom vide ou plus d'un argument, et garde le nom déjà réglé [FIX-104 AC-6]", () => {
+    const directory = makeRepository()
+    const env = setUserEnv()
+    setUserOk(directory, env, 'Ana')
+    const before = readFileSync(settingsPath(env), 'utf8')
+    const refusals = { 'sans nom': [], 'nom vide': [''], "nom fait d'espaces": [' \t '], 'deux arguments': ['Bob', 'Dupont'] }
+    for (const [label, names] of Object.entries(refusals)) {
+      const { status, output } = runCli(directory, ['set-user', ...names], env)
+      assert.notEqual(status, 0, `${label} : refus attendu\n${output}`)
+      assert.equal(readFileSync(settingsPath(env), 'utf8'), before, `${label} : fichier inchangé`)
+    }
+  })
+
+  it("refuse un fichier de réglages au JSON invalide, qu'elle nomme sans l'écraser ni en afficher le contenu [FIX-104 AC-6]", () => {
+    // On this text, the message of JSON.parse quotes the secret.
+    const settings = '{ "env": { "TOKEN": abc-secret } }'
+    const env = setUserEnv({ settings })
+    const { status, output } = runCli(makeRepository(), ['set-user', 'Ana'], env)
+    assert.notEqual(status, 0, output)
+    assert.match(output, /settings\.json/)
+    assert.doesNotMatch(output, /secret/)
+    assert.equal(readFileSync(settingsPath(env), 'utf8'), settings)
+  })
+
+  it("donne la ligne à ajouter à l'environnement cloud en session cloud, et seulement là [FIX-104 AC-7]", () => {
+    const directory = makeRepository()
+    const inCloud = setUserOk(directory, { ...setUserEnv(), CLAUDE_CODE_REMOTE: 'true' }, 'Ana')
+    assert.match(inCloud.stdout, /^\s*ATELIER_USER=Ana\s*$/m)
+    const elsewhere = setUserOk(directory, { ...setUserEnv(), CLAUDE_CODE_REMOTE: undefined }, 'Ana')
+    assert.doesNotMatch(elsewhere.output, /ATELIER_USER=/)
+  })
+})
