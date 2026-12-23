@@ -113,3 +113,9 @@ Une entrée écrite par l'IA sans accord de l'utilisateur, à tout niveau de sup
 
 ## 2026-12-23 : ADR 0059 acceptée par Claude
 - Accord donné par l'utilisateur dans la session, en réponse à la question d'acceptation ; « Claude » est le nom git de la session cloud.
+
+## 2026-12-23 : mesure de référence des tests avant la tranche 1
+- Contexte : le plan demande `npm run measure:tests` avant la tranche 1 et après la tranche 14.
+- Résultat : durée en série 312 701 ms ; `git` des tests 48 200 ; `git` de la CLI 1 947 ; `node` 793 ; tous les fichiers de test passent.
+- Conditions : commit `191e5a4`, arbre propre, Node 22.24.0, git 2.43.0, Linux, 4 cœurs, session cloud, un seul passage.
+- Conséquence : après la tranche 14, comparer d'abord les nombres de processus ; les durées ne se comparent que sur une machine équivalente.
