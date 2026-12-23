@@ -241,3 +241,14 @@ Une entrée écrite par l'IA sans accord de l'utilisateur, à tout niveau de sup
 ## 2026-12-23 (Claude) : revue 1 de la tranche 5
 - RD14 : `plan.md` liste `registry-catch-up-same-id` (scission de U13) parmi les tests nouveaux et ne compte plus les tests d'`adr new` parmi les adaptés (ils ne changent pas).
 - RD15 : le commentaire d'`adr new` dit que seul le refus « fichier déjà existant » suit la réservation.
+
+## 2026-12-23 : tests de FIX-118 sur la recette d'ADR
+- Constat à l'implémentation de la tranche 6 : `docs-adr.test.mjs` (FIX-118 AC-5), `architecture-adr.test.mjs` (FIX-118 AC-1 à AC-4) et `adrRecipeProblems` (`helpers-adr.mjs`) exigeaient la recette « commit seul, push pour réserver », contraire à l'AC-13 et à l'ADR 0055.
+- U15 (Opack) : ces tests sont réécrits pour la nouvelle recette (renvoi, `atelier adr new`, réservation au registre ; refus du commit seul et du push de réservation), étiquettes FIX-118 gardées ; un test `[FEAT-125 AC-13]` ajouté pour les refus. Écarté : garder les tests, qui laissait la recette contraire aux skills et au site.
+
+## 2026-12-23 : implémentation de la tranche 6
+- La récupération du remote sort de la recette de création (`adr new` lit le registre distant lui-même) et s'écrit en entier dans la skill `adr`, avant le premier contrôle du numéro à l'acceptation (AC-13) ; lecture retenue de la spec (« l'étape de récupération du remote reste pour l'acceptation »). Écarté : un fetch dans la recette, qui ne sert plus à numéroter.
+- La garde de la recette ne refuse « puis pousser » qu'avec un pronom (« puis le pousser ») ou un lien à la réservation : le message de `close-check` garde un « puis pousse » légitime (commit de renumérotation). Limite : garde textuelle.
+- Le registre est décrit à un seul endroit du site (`fondations/chantier.md`), les autres pages y renvoient ; écarté : le répéter.
+- `/atelier:new` lance `atelier reserve --sync` avant `commit-docs`, qui pousse lui-même en compagnon.
+- Titre « Mise à jour vers 0.40 » écrit en dur comme les précédents, à corriger si `main` prend la 0.40 avant la fusion. Version : 0.40.0 par `npm run version:minor`.
