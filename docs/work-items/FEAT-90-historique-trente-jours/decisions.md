@@ -138,3 +138,10 @@ Une entrée écrite par l'IA sans accord de l'utilisateur, à tout niveau de sup
 - Le verdict et sa date sont les premières lignes `- Verdict :` et `- Date :` visibles du bilan. Écarté : les chercher dans leur seule section, parce que tous les bilans suivent le template et qu'il faudrait un titre de plus dans `VOCABULARY`.
 - En compagnon, aucun document n'est lu dans le dépôt du projet : pas de décision montrée avant la tranche 5. Écarté : y lire le dossier des chantiers, qui peut contenir des fichiers du client.
 - Conséquence : l'ordre verdict puis signature d'un même commit (SD14) est codé, sans test ; à figer en tranche 3, avec l'AC-5.
+
+## 2026-12-23 : relecture des tests de la tranche 3
+- Contexte : points relevés par `test-writer` et `test-reviewer`, tranchés par l'utilisateur.
+- `dateFromCommit` vaut `false` pour une fusion (et pour une clôture, tranche 5) : il ne signale qu'une date de document absente ou illisible. Écarté : `true`, parce que la page devrait traiter la fusion à part. Le contrat le dira.
+- AC-13 ajouté aux AC de la tranche 3 : une fusion déjà portée par la limite d'un clone superficiel n'est pas montrée. Écarté : s'en remettre au test de FEAT-100, qui ne voit pas ce que l'historique en fait.
+- Le test des trois modes de fusion vérifie aussi le nombre de commits non rattachés.
+- Conséquence : `plan.md` complété ; un test et deux assertions de plus avant le gel.
