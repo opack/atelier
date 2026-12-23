@@ -139,6 +139,9 @@ export const VOCABULARY = deepFreeze({
       formerly: 'ex-',
     },
     empty: 'Aucun',
+    // Head of the title of a point contesting an entry of the dossier of decisions
+    // (`RD7. Contestation de <reference> : …`).
+    contestation: 'Contestation de',
   },
   // Follow-ups of a report: section titles, closing keywords of a follow-up, empty marker.
   followUps: {

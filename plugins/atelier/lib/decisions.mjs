@@ -58,6 +58,17 @@ function reviewRecords(text) {
   return [...records, ...unread]
 }
 
+// Ids of the points of review.md that contest the entry `reference`, in order, each once. The
+// reference may hold « : » itself: the title is matched from it, not split.
+function contestsOf(reviewText) {
+  const rows = parseReviewPoints(reviewText ?? '').sections.flatMap((section) => section.rows.filter((row) => row.id))
+  return (reference) => {
+    const head = `${REVIEW.contestation} ${reference}`
+    const contests = ({ title }) => title.normalize('NFC').startsWith(head) && /^\s*:/.test(title.normalize('NFC').slice(head.length))
+    return [...new Set(rows.filter(contests).map((row) => row.id))]
+  }
+}
+
 // ---------- Dossier ----------
 
 // An HTML comment or a code block never closed hides what may be decisions.
@@ -68,7 +79,8 @@ function hiddenRecords(name, text) {
 }
 
 // The decisions of a work item, in the order of the dossier, each with the `file` and the `lines`
-// that hold it, and the count of the unmarked entries of decisions.md since the signature.
+// that hold it, the points that contest it (`contestedBy`), and the count of the unmarked entries of
+// decisions.md since the signature.
 // Texts are null for an absent document; `signedDecisionsText` is decisions.md at the signature;
 // `frozenTests` and `slices` are the records of the lost test lines and of the slices without TDD
 // (see reopeningRecords and sliceRecords).
@@ -81,7 +93,11 @@ export function decisionRecords({ reviewText, decisionsText, signedDecisionsText
     ...frozenTests,
     ...slices,
   ]
-  return { records: records.sort((a, b) => a.category - b.category), unmarkedCount: journal.unmarkedCount }
+  const contestedBy = contestsOf(reviewText)
+  return {
+    records: records.sort((a, b) => a.category - b.category).map((record) => ({ ...record, contestedBy: contestedBy(record.reference) })),
+    unmarkedCount: journal.unmarkedCount,
+  }
 }
 
 // ---------- Commits ----------
@@ -101,20 +117,43 @@ export function parseBlame(output) {
 // The entry shown for a record. `commits`: the commit of each line of its file (empty when the file
 // is in no commit); `rank`: position of a commit in the history, the most recent first. The decision
 // is in its present form since the most recent commit among its lines. No line holds it any more for
-// a slice removed from the plan: no commit to give, and nothing left to commit.
-export function datedEntry({ category, reference, reason, problems, lines }, commits, rank) {
+// a slice removed from the plan: no commit to give, and nothing left to commit. `shallow`: the
+// commits where the history of a shallow clone stops, to which git gives every older line.
+export function datedEntry({ category, reference, reason, problems, lines, contestedBy }, commits, rank, shallow) {
+  const dated = (commit, ...more) => ({ category, reference, reason, commit, problems: [...problems, ...more], contestedBy })
   if (!lines.length) {
-    return { category, reference, reason, commit: null, problems }
+    return dated(null)
   }
   const found = lines.map((line) => commits[line - 1] ?? null)
-  const commit = found.includes(null) ? null : found.reduce((latest, other) => (rank.get(other) < rank.get(latest) ? other : latest))
-  return { category, reference, reason, commit, problems: commit ? problems : [...problems, 'décision pas encore commitée'] }
+  if (found.includes(null)) {
+    return dated(null, 'décision pas encore commitée')
+  }
+  const commit = found.reduce((latest, other) => (rank.get(other) < rank.get(latest) ? other : latest))
+  return shallow.has(commit) ? dated(null, 'commit inconnu : écrit avant la limite du clone superficiel') : dated(commit)
+}
+
+// ---------- Shallow clone ----------
+
+// Warning of a dossier read from a history cut short, undefined when it is complete. Without the common
+// ancestor of a merge of the default branch, git gives to the work item what that branch changed.
+// `companion`: the documents and the code live in two repositories, and the warning names those that
+// are shallow.
+export function shallowWarning({ companion, projectShallow, companionShallow }) {
+  const names = [projectShallow && 'le projet', companionShallow && 'le dépôt compagnon'].filter(Boolean)
+  if (!names.length) {
+    return undefined
+  }
+  const where = companion ? ` dans ${names.join(' et dans ')}` : ''
+  return `clone superficiel${where}, historique tronqué : des fichiers cités peuvent venir d’une fusion et non du chantier, et des pertes peuvent manquer. Lance « git fetch --unshallow »${where}, puis relance la commande.`
 }
 
 // ---------- Text ----------
 
-export function decisionsReport(id, { entries, unmarkedCount }) {
+export function decisionsReport(id, { warning, entries, unmarkedCount, signatureInHistory }) {
   const text = [entries.length ? `Dossier de décisions de ${id}` : `Dossier de décisions de ${id} : vide.`]
+  if (warning) {
+    text.push('', `Avertissement : ${warning}`)
+  }
   let category = null
   for (const entry of entries) {
     if (entry.category !== category) {
@@ -124,7 +163,14 @@ export function decisionsReport(id, { entries, unmarkedCount }) {
     text.push(`- ${entry.reference} (${entry.commit ? entry.commit.slice(0, 7) : 'sans commit'})`)
     text.push(...entry.reason.split('\n').filter(Boolean).map((line) => `  ${line}`))
     text.push(...entry.problems.map((problem) => `  Défaut : ${problem}`))
+    if (entry.contestedBy.length) {
+      text.push(`  contestée, voir ${entry.contestedBy.join(', ')}`)
+    }
   }
-  text.push('', `Entrées de ${FIXED_NAMES.decisions} sans marqueur depuis la signature : ${unmarkedCount}, accord humain présumé.`)
+  // Without the signature in the history, the entries written before it cannot be told apart.
+  const counted = signatureInHistory
+    ? `sans marqueur depuis la signature : ${unmarkedCount}`
+    : `sans marqueur, toutes comptées (signature antérieure à la limite du clone superficiel) : ${unmarkedCount}`
+  text.push('', `Entrées de ${FIXED_NAMES.decisions} ${counted}, accord humain présumé.`)
   return text.join('\n')
 }

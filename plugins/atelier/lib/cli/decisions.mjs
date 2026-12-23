@@ -3,12 +3,12 @@
 
 import { spawnSync } from 'node:child_process'
 import { existsSync, readFileSync } from 'node:fs'
-import { join } from 'node:path'
+import { join, resolve } from 'node:path'
 import { atelierRootOf, parseFrontMatter, specStatus, FIXED_NAMES } from '../common.mjs'
-import { datedEntry, decisionRecords, decisionsReport, parseBlame } from '../decisions.mjs'
+import { datedEntry, decisionRecords, decisionsReport, parseBlame, shallowWarning } from '../decisions.mjs'
 import { rawLines } from '../decisions-entries.mjs'
 import { reopeningRecords, reopeningsOf, workItemReviewRecords } from '../decisions-frozen-tests.mjs'
-import { sliceRecords, slicesWithoutTdd, workItemReviewStart } from '../decisions-slices.mjs'
+import { sliceRecords, slicesBeforeHistory, slicesWithoutTdd, workItemReviewStart } from '../decisions-slices.mjs'
 import { isEpicHeader } from '../integration.mjs'
 import { reviewCodeFiles } from '../review.mjs'
 import { catFileBatch, committedFileText, findProjectRoot, git, gitObjectExists, requireConfig, workItemFilePath } from './common.mjs'
@@ -33,6 +33,12 @@ function blame(root, path) {
     return []
   }
   throw new Error(result.error?.message || result.stderr?.trim() || 'git blame')
+}
+
+// The commits where the history of a shallow clone stops; none for a complete repository.
+function shallowCommitsOf(root) {
+  const path = resolve(root, git(root, ['rev-parse', '--git-path', 'shallow']))
+  return new Set(existsSync(path) ? readFileSync(path, 'utf8').split('\n').filter(Boolean) : [])
 }
 
 // The front matter of each version of spec.md, the working copy first, then the most recent commits.
@@ -119,20 +125,31 @@ export function commandDecisions(options) {
   const signatureLine = rawLines(specText).findIndex((line) => line.startsWith('signed_at:'))
   const specBlame = blame(root, pathOf(FIXED_NAMES.spec))
   const decisionsText = readText(FIXED_NAMES.decisions)
+  const shallow = shallowCommitsOf(root)
+  const companion = root !== projectRoot
+  const projectShallow = companion ? shallowCommitsOf(projectRoot) : shallow
+  const warning = shallowWarning({ companion, projectShallow: projectShallow.size > 0, companionShallow: companion && shallow.size > 0 })
+  // False in a shallow clone whose history starts after the signature.
+  const signatureInHistory = !shallow.has(specBlame[signatureLine])
   // decisions.md at the commit of the signature (HEAD while the signature is not committed).
-  const signedDecisionsText = decisionsText === null ? null : committedFileText(root, pathOf(FIXED_NAMES.decisions), specBlame[signatureLine] ?? 'HEAD')
+  const signedDecisionsText = decisionsText === null || !signatureInHistory
+    ? null
+    : committedFileText(root, pathOf(FIXED_NAMES.decisions), specBlame[signatureLine] ?? 'HEAD')
   // In companion mode, the documents and the code each have their own history.
   const rank = historyOf(root)
   const headers = specHeaders(root, pathOf(FIXED_NAMES.spec), specText)
-  const codeHistory = root === projectRoot ? rank : historyOf(projectRoot)
+  const codeHistory = companion ? historyOf(projectRoot) : rank
   const integration = integrationBranchOf(projectRoot, config, workItem)
   const code = { projectRoot, config, baseRefs: integrationRefsOf(integration) }
   const frozenTests = frozenTestRecords(code, specText, headers, codeHistory)
-  const changing = slicesChangingCode(code, integration, slicesWithoutTdd(headers), codeHistory)
+  const changing = [
+    ...(signatureInHistory ? [] : slicesBeforeHistory(headers, workItem.plan)),
+    ...slicesChangingCode(code, integration, slicesWithoutTdd(headers), codeHistory),
+  ]
   const slices = sliceRecords({ slices: changing, planText: workItem.plan, signedWithoutTdd: data.tdd === 'no', signatureLine: signatureLine + 1 })
   const { records, unmarkedCount } = decisionRecords({ reviewText: workItem.reviewText, decisionsText, signedDecisionsText, frozenTests, slices })
   const blames = new Map([...new Set(records.map((record) => record.file))]
     .map((file) => [file, file === FIXED_NAMES.spec ? specBlame : blame(root, pathOf(file))]))
-  const dossier = { entries: records.map((record) => datedEntry(record, blames.get(record.file), rank)), unmarkedCount }
+  const dossier = { warning, entries: records.map((record) => datedEntry(record, blames.get(record.file), rank, shallow)), unmarkedCount, signatureInHistory }
   console.log(options.includes('--json') ? JSON.stringify(dossier, null, 2) : decisionsReport(workItem.id, dossier))
 }

@@ -6,7 +6,7 @@
 import { escapeRegExp, FIXED_NAMES, visibleLines } from './common.mjs'
 import { CATEGORY } from './decisions-entries.mjs'
 import { lostFilesReason } from './decisions-frozen-tests.mjs'
-import { WORK_ITEM_REVIEW } from './slices.mjs'
+import { planSlices, WORK_ITEM_REVIEW } from './slices.mjs'
 import { effectiveTdd } from './tdd.mjs'
 import { VOCABULARY } from './vocabulary.mjs'
 
@@ -51,6 +51,16 @@ export function slicesWithoutTdd(headers) {
     const next = last.get(numbers[index + 1] ?? WORK_ITEM_REVIEW)
     return [{ number, start: number === 1 ? undefined : data.slice_base || null, end: next ? next.slice_base || null : 'HEAD' }]
   })
+}
+
+// For a history of spec.md cut by a shallow clone: the slices the plan declares without TDD that
+// ended before every version left, as { number, unknown, lost } (see sliceRecords): what they
+// changed cannot be known.
+export function slicesBeforeHistory(headers, planText) {
+  const first = lastVersions(headers).numbers[0] ?? Infinity
+  return planSlices(planText)
+    .filter(({ number, tdd }) => tdd === 'no' && number < first)
+    .map(({ number }) => ({ number, unknown: true, lost: [] }))
 }
 
 const PLAN_HEADING = new RegExp(`^##\\s+${escapeRegExp(VOCABULARY.slices)}\\s*$`)
