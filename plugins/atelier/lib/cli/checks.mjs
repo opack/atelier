@@ -1,4 +1,5 @@
-// Checks run by the checks command, the closing check and the stop hook, cached per working tree.
+// Checks run by the checks command, the closing check and the stop hook, cached per working tree
+// (the hook of the agent's own runs records its pass in the same state, see checks-hook.mjs).
 
 import { execFileSync, spawnSync } from 'node:child_process'
 import { existsSync, readFileSync, writeFileSync } from 'node:fs'
@@ -63,13 +64,18 @@ export function runChecksOnce(projectRoot, config, { force = false } = {}) {
   }
   const failure = runChecks(projectRoot, config, checksPlan(config, null), null)
   if (!failure && tree !== null) {
-    try {
-      writeFileSync(gateStatePath(projectRoot), JSON.stringify(withGreen(cachedGateState(projectRoot), tree, 'full'), null, 2))
-    } catch {
-      // The pass is only a cache: failing to record it means running the checks again next time.
-    }
+    recordFullGreen(projectRoot, tree)
   }
   return { failure, reused: false }
+}
+
+// Records that every check passed with its full command on `tree`, keeping the other keys of the state.
+export function recordFullGreen(projectRoot, tree) {
+  try {
+    writeFileSync(gateStatePath(projectRoot), JSON.stringify(withGreen(cachedGateState(projectRoot), tree, 'full'), null, 2))
+  } catch {
+    // The pass is only a cache: failing to record it means running the checks again next time.
+  }
 }
 
 export function commandChecks(options) {
@@ -110,7 +116,7 @@ function cachedGateState(projectRoot) {
 }
 
 // Id of the working tree, or null when git cannot compute it (no repository, `.atelier` unusable).
-function currentTreeId(projectRoot, config) {
+export function currentTreeId(projectRoot, config) {
   try {
     ensureAtelierDirectory(projectRoot, config)
     return workingTreeId(projectRoot)

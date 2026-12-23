@@ -23,6 +23,35 @@ export function withGreen(state, tree, level = 'full') {
   return level === 'full' ? { ...state, lastGreen: tree, lastAnyGreen: tree } : { ...state, lastAnyGreen: tree }
 }
 
+// ---------- Command run by the agent ----------
+
+// The keys Claude Code gives to the response of a Bash command that ended with success in the foreground.
+// An allow list, as they are not documented: any other key (background task, interpreted exit code,
+// new signal) means "not known", since a false green would last until the closing.
+const FINISHED_RESPONSE_KEYS = new Set([
+  'stdout', 'stderr', 'interrupted', 'isImage', 'noOutputExpected',
+  'persistedOutputPath', 'persistedOutputSize', 'stdoutHoldsOutputEnd',
+])
+
+const isPlainObject = (value) => typeof value === 'object' && value !== null && !Array.isArray(value)
+
+// The command of a `PostToolUse` input when it says that a Bash command ran in the foreground and ended
+// with success, exactly as it was run; otherwise null.
+export function finishedCommandOf(input) {
+  if (!isPlainObject(input) || input.tool_name !== 'Bash') return null
+  const { tool_input: toolInput, tool_response: response } = input
+  if (!isPlainObject(toolInput) || typeof toolInput.command !== 'string') return null
+  if (toolInput.run_in_background !== undefined && toolInput.run_in_background !== false) return null
+  if (!isPlainObject(response) || response.interrupted !== false) return null
+  if (!Object.keys(response).every((key) => FINISHED_RESPONSE_KEYS.has(key))) return null
+  return toolInput.command
+}
+
+// Whether a success of `command` is a success of every configured check: each full command is strictly it.
+export function coversAllChecks(config, command) {
+  return config.checks.length > 0 && config.checks.every((check) => check.command === command)
+}
+
 // ---------- Reduced commands ----------
 
 // The reduced command of a check: a non-empty text (trimmed), otherwise null (full command used).
