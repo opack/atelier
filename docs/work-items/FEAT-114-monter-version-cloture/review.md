@@ -196,3 +196,27 @@ Informations : remarques du relecteur sans rien à trancher, sans identifiant ; 
 - Informations :
   - `site/cycle/cloture.md` résume la remontée sans citer `-X theirs` ni le push final : exact, moins précis que la skill.
 - Bilan de la revue : RD7, RD8 et RD9 réglés ; recette de la remontée éprouvée avec le vrai `plugin.json`.
+
+## Revue 1 : chantier : 2026-12-23
+- Commit revu : 90c8b5d40d3bd9e113f27df4800fd236f010275f
+- Base : 8644590ad3f9249b50f097044c2098321aa4481e (base de fusion avec `main`, après la fusion cea5fe5)
+
+### Bloquant
+| Point | Fichier | Traitement |
+|---|---|---|
+| Aucun | | |
+
+### À discuter
+| Point | Fichier | Traitement |
+|---|---|---|
+| RD11. La fusion a perdu la mention de la montée de version dans la garantie de clôture | `site/reference/limites.md:9` | |
+| RD12. Dans un clone neuf, la remontée après `done` est impossible : aucun chantier actif, et `use` refuse un chantier clos | `plugins/atelier/skills/close/SKILL.md:76`, `site/reference/limites.md:69` | |
+
+- Informations :
+  - `site/cycle/cloture.md` résume la remontée sans `-X theirs`.
+  - Une PR de code sans chantier qui ferme une suite d'un chantier `done` passe `check-merge` : conséquence de la règle voulue.
+  - `helpers-version-bump.mjs` importe deux fois `node:fs` et `./helpers.mjs` : à regrouper si les tests sont rouverts.
+  - `atelier check-spec` sans argument affiche une erreur Node brute : hors du chantier.
+  - La suite prévue par M6 reste à inscrire au bilan.
+  - AC-14 reste à constater sur la PR, la montée `minor` d'AC-15 à la clôture.
+- Bilan de la revue : aucun bloquant ; résolutions de conflits relues, rien de `main` perdu ; AC-1 à AC-12 couverts par des tests verts, AC-13 et AC-16 vérifiés par lecture.
