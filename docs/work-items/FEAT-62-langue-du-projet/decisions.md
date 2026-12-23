@@ -249,3 +249,10 @@ Une entrée écrite par l'IA sans accord de l'utilisateur, à tout niveau de sup
 - Options écartées : reporter AC-4 à la tranche 9 ; ne pas refuser la portée à moitié traduite ; refuser la fermeture française.
 - Raison de la dernière : `close-follow-up` écrit la fermeture dans la langue du bilan ; le cas demande une saisie à la main dans la mauvaise langue.
 - Conséquence : une telle fermeture est lue comme un détail de la suite, qui reste affichée comme ouverte.
+
+## 2026-12-23 : OD26, titre français à côté de la section anglaise du bilan, écart accepté
+- Contexte : dans un bilan anglais, une section `## Suites` ajoutée à côté d'une section `## Follow-ups` valide n'est pas signalée par `close-check`, alors qu'AC-6 demande de refuser un titre français.
+- Décision : accepter cet écart à AC-6, sans code ni test. `Suites` à la place de `Follow-ups` reste refusé.
+- Option écartée : refuser, en citant « Follow-ups », comme pour les revues (OD22).
+- Raison : cas improbable ; il faut remplir la section anglaise du modèle, puis en ajouter une seconde en français.
+- Conséquence : les suites écrites sous ce second titre ne sont pas lues, sans message.
