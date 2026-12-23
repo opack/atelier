@@ -2,13 +2,13 @@
 id: TEC-137
 type: TEC
 title: Alléger le CLAUDE.md du dépôt
-status: draft
+status: signed
 tdd: no
 supervision: full
 branch: claude/relaxed-ride-wpmb7b
 created_at: 2026-12-23
-signed_by:
-signed_at:
+signed_by: Opack
+signed_at: 2026-12-23
 spec_reviewed_at: 2026-12-23
 ---
 
