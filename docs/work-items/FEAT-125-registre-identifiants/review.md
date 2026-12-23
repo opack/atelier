@@ -173,3 +173,24 @@
   - `lib/registry.mjs` à 300 lignes : à surveiller en tranche 5.
   - Gel respecté, déplacement de `registry-pending.mjs` à l'identique ; `npm test` : 2821 réussis, 0 échec.
 - Bilan de la revue : un bloquant et une correction directe corrigés avec leurs tests, deux décisions consignées.
+
+## Revue 2 : tranche 4 : 2026-12-23
+- Commit revu : bb36c2bf1fdf03ac0c0284c4f1482f05f40a3acd
+- Base : abbf1c51593a2557502b1bd00dd8672653a5b86a (slice_base) ; diff relu : 1b4e427..bb36c2b
+- Corrections depuis la revue 1 : a4c9f78 (journal : RB2, RD10, RD11, RD12), 6b2736a (tests RB2, RD10), cbb1bc1 (RB2, RD10)
+
+### Bloquant
+| Point | Fichier | Traitement |
+|---|---|---|
+| Aucun | | |
+
+### À discuter
+| Point | Fichier | Traitement |
+|---|---|---|
+| RD13. `decisions.md` garde comme limite non traitée le défaut corrigé par RD10 | `docs/work-items/FEAT-125-registre-identifiants/decisions.md:211` | corrigé (1edca5a) |
+
+- Informations :
+  - RB2 et RD10 corrigés sans régression ; RD11 et RD12 consignés conformément à `review.md`.
+  - Gel respecté (`tests_commit` 6b2736a) ; `review-measures` sans alerte ; `check-commits` code 0 ; `npm test` : 2824 réussis, 3 ignorés, 0 échec.
+  - Le test de RB2 accepte `garbage` ou `ligne 1` pour l'élément fautif : un peu lâche, suffisant.
+- Bilan de la revue : corrections conformes, une correction de forme.
