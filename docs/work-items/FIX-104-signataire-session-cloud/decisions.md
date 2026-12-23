@@ -34,3 +34,18 @@ Une entrée écrite par l'IA sans accord de l'utilisateur, à tout niveau de sup
 - SB2 : `close-check` et `set-status done` refusent aussi sans nom (ADR 0026). Écarté : contrôler que « Validé par » est égal au nom réglé, disproportionné
 - SD5 : la skill ne propose plus `git config user.name`
 - Conséquence : SD1 (essai et clôture avec le plugin de la branche), SD2, SD3, SD4, SD6 et SD7 sont dans la spec
+
+## 2026-12-23 : les tests sont isolés de la machine dans `test/helpers.mjs`
+- Contexte : sans nom, `sign`, `adr`, `close-check` et `set-status done` refusent, et le réglage du poste l'emporte sur la variable ; les tests existants ont besoin d'un nom stable
+- Écarté : `scripts/git-test-env.mjs`, parce que la garde le refuse pendant l'écriture des tests et qu'il ne vaut pas pour un fichier lancé seul
+- Conséquence : les tests ont `Opack` pour nom par défaut ; ceux du refus retirent la variable
+
+## 2026-12-23 : `status --json` garde `{ "installed": false }` dans un dépôt sans atelier
+- Contexte : la spec ajoute `userName` à `status --json` sans parler de ce cas
+- Écarté : y ajouter `userName`, parce que cela change une réponse déjà vérifiée par un test pour un faible gain
+- Conséquence : `/atelier:set-user` sans argument y demande le nom sans montrer l'actuel ; avec un nom, elle marche partout
+
+## 2026-12-23 : plan en quatre tranches, TDD pour les deux premières
+- Contexte : la spec porte `tdd: yes` ; les tranches 3 (skills, essai en cloud) et 4 (site, version) ne livrent que de la prose et un essai manuel
+- Écarté : le TDD sur les tranches 3 et 4, parce qu'AC-8 à AC-10 se vérifient en revue ou par un essai ; une phrase dans `site/agent/collaborer.md`, parce qu'elle est hors de la spec
+- Conséquence : toutes les modifications de tests existants se font en tranche 1

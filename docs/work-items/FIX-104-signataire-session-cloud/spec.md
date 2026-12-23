@@ -13,6 +13,7 @@ signed_at: 2026-12-23
 rel_parent: EPIC-61
 rel_origin: TEC-51/F6, TEC-95/F11, FEAT-79/F3, FEAT-107/F5, FIX-118/F1
 spec_reviewed_at: 2026-12-23
+slice_tdd: yes
 ---
 
 # FIX-104 Signataire juste en session cloud
