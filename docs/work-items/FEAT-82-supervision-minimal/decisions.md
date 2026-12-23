@@ -188,3 +188,12 @@ Contexte : la spec ne dit rien de ces cinq cas, relevés en écrivant les tests 
 - D3, signature antérieure à la limite d'un clone superficiel : toutes les entrées sans marqueur sont comptées, et la dernière ligne le dit. Le cas est réel (FEAT-82 a 69 commits depuis sa signature). Écarté : « nombre inconnu », moins utile ; ne rien faire, parce qu'un chiffre trop bas passerait pour vrai.
 - D4, tranche finie avant la limite que le plan dit « TDD : oui » : le plan est cru. Écarté : lire aussi les amendements, pour un cas vu une fois ; montrer toutes les tranches anciennes, trop de bruit. Conséquence : une tranche sortie du TDD sans correction du plan manque au dossier dans ce clone, limite à documenter (tranche 10).
 - D5, forme en JSON : `contestedBy`, liste des points, vide sinon, hors de `problems`. Écarté : un seul identifiant, qui cacherait une seconde contestation ; un texte dans `problems`, qui en ferait un défaut de lecture.
+
+## 2026-12-23 (Claude) : tranche 5, `signatureInHistory` au JSON
+Contexte : en clone superficiel, `unmarkedCount` compte toutes les entrées sans marqueur quand la signature est antérieure à la limite (D3).
+- Un booléen `signatureInHistory` accompagne `unmarkedCount`. Écarté : le compte seul, parce qu'un lecteur du JSON le prendrait pour un compte depuis la signature.
+
+## 2026-12-23 : tranche 5, entrée contestée dont la perte est corrigée
+Contexte : une perte d'assertion calculée jusqu'à `HEAD` (« revue du chantier », tranche unique sans TDD, réouverture pas encore regelée) disparaît quand la correction rétablit l'assertion, alors que le §2 de la spec garde au dossier une entrée contestée.
+- D6 : écart accepté par l'utilisateur. L'entrée quitte le dossier, puisqu'il n'y a plus rien à valider ; le point `RD` et sa correction restent dans `review.md`. Écarté : recréer l'entrée depuis la contestation, parce qu'il faudrait du code pour un cas étroit et revenir sur D2.
+Conséquence : limite à documenter (tranche 10).
