@@ -109,3 +109,25 @@ Informations : remarques du relecteur sans rien à trancher, sans identifiant ; 
 
 - Informations : aucune nouvelle.
 - Bilan de la revue : RD1, RD3, RD4 et RD5 sont réglés, sans régression.
+
+## Revue 1 : chantier : 2026-12-23
+- Commit revu : dee30672b38daf5ee04d8fdb60b19cb875878cff
+- Base : 0027f5a3173956687203877df95862ce42c24ca8
+
+### Bloquant
+| Point | Fichier | Traitement |
+|---|---|---|
+| Aucun | | |
+
+### À discuter
+| Point | Fichier | Traitement |
+|---|---|---|
+| RD6. `recordFullGreen`, extraite en tranche 1 pour être partagée, n'a plus qu'un appelant depuis la tranche 2 | `plugins/atelier/lib/cli/checks.mjs:72` | corrigé (61aebf0) |
+
+- Informations :
+  - Quelques utilitaires de test sont recopiés entre `checks-hook.test.mjs` et `checks-partial.test.mjs` : fichiers figés, sans effet.
+  - En compagnon, changer la commande d'un contrôle ne périme pas un vert complet déjà enregistré (antérieur au chantier) ; `atelier checks --force` le règle.
+  - Un contrôle vu rouge en fin de tour, puis relancé en partie sur le même état, garde l'ancien message jusqu'au vert complet : conforme à l'AC-2.
+  - Fusion d'`origin/main` (dee3067) vérifiée : un seul conflit, la version, 0.41.0 gardée.
+  - À écrire au bilan : les mesures de l'AC-7, la suite de RB1, les cas non essayés en session réelle (Windows, `_host`).
+- Bilan de la revue : AC-1 à AC-9 couverts, tranches cohérentes, aucun chemin vers un faux vert hors des limites documentées.

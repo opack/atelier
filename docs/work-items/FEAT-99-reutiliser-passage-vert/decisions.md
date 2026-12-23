@@ -148,3 +148,8 @@
 - Contexte : une dizaine de limites à écrire pour l'AC-8 et RD1.
 - Écarté : les ajouter à la puce « Les contrôles » de la page Limites, illisible à cette longueur ; corriger le cas `cd .. && X` (accepté depuis un sous-dossier direct alors qu'atelier lancerait la commande depuis la racine), parce qu'un contrôle écrit ainsi est déjà anormal.
 - Conséquence : sous-section « L'enregistrement des verts », avec ce cas documenté comme exception ; cinq phrases du site devenues fausses ou incomplètes corrigées.
+
+## 2026-12-23 (Claude) : RD6, `recordFullGreen` disparaît
+- Contexte : extraite en tranche 1 pour le hook et `runChecksOnce`, elle ne servait plus qu'au second depuis que le hook cumule les verts (tranche 2).
+- Écarté : la garder, parce qu'une abstraction à un seul usage fait chercher un second appelant.
+- Conséquence : l'écriture du vert complet revient dans `runChecksOnce` ; remplace le choix « même fonction » de la tranche 1.
