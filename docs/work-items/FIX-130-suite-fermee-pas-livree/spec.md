@@ -16,6 +16,7 @@ tests_reviewed_at: 2026-12-23
 tests_commit: 06a3f3c
 slice: 1
 overfit_checked_at: 2026-12-23
+reviewed_commit: fdee3dd324b007f9cd550794d4822a6047a064cb
 ---
 
 # FIX-130 La fermeture d'une suite ne compte pas comme un livrable
