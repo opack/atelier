@@ -68,3 +68,8 @@
 - Contexte : corrections directes de l'overfit-checker. OD2 : aucun test du hook en mode compagnon. OD3 : une réponse sans `stdout` ni `stderr` en texte était jugée terminée, alors que toutes les réponses capturées (hors échec) portent les deux.
 - Écarté : ne rien faire, parce que le coût est très faible face à une régression ou un faux vert silencieux.
 - Conséquence : un test en compagnon ; `stdout` et `stderr` exigés en texte.
+
+## 2026-12-23 : le test en compagnon prouve que le vert vaut pour l'état du dépôt client
+- Contexte : relecture des tests rouverts. Un hook qui calculerait l'état du compagnon serait passé.
+- Écarté : figer le test tel quel, parce que cette régression rendrait la fonction inutile en compagnon, sans bruit.
+- Conséquence : le test relance `atelier checks` après le vert et vérifie qu'aucun contrôle ne repart.
