@@ -104,3 +104,8 @@ Une entrée écrite par l'IA sans accord de l'utilisateur, à tout niveau de sup
 - AD5 : le même nom partout suppose une saisie identique. Écarté : citer la variable commitée dans les réglages d'un projet, cas trop improbable
 
 ## 2026-12-23 : ADR 0065 acceptée par Opack
+
+## 2026-12-23 : AC-9, essai en session cloud réussi
+- Contexte : session cloud avec le plugin de la branche, sans `ATELIER_USER` dans l'environnement ni dans les réglages au départ
+- Déroulé : `/atelier:adr 0065` refuse et renvoie à `/atelier:set-user`, sans rien écrire ; l'utilisateur lance `/atelier:set-user Opack` ; `/atelier:adr 0065 accepter`, relancée dans la même session, aboutit et écrit « ADR 0065 acceptée par Opack »
+- Conséquence : la partie d'AC-9 à essayer est vérifiée ; il reste à vérifier en revue que la skill est réservée à l'utilisateur et ne propose aucun nom tiré de git
