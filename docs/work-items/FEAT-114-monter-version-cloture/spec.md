@@ -12,7 +12,7 @@ signed_at: 2026-12-10
 adrs_reviewed: 0045
 slice_tdd: yes
 tests_reviewed_at: 2026-12-23
-tests_commit: 
+tests_commit: 97f9575
 slice: 2
 overfit_checked_at: 
 slice_base: 79d049a981c9058eb9a0a14153e6411b7b1aef36
@@ -160,3 +160,4 @@ Dépôts jetables des tests avec un `package.json` ou un `plugin.json` et un scr
 - 2026-12-23 : tests rouverts (gel quitté : aa1dcc4) (Claude) : OD5 : ajouter un test AC-3 où la commande du projet change aussi un fichier suivi mais ignoré par git
 - 2026-12-23 : tests regelés : 426a0fe
 - 2026-12-23 : tests rouverts (gel quitté : 426a0fe) (Claude) : RD5 : ajouter un test AC-3 où le texte français du refus garde ses accents
+- 2026-12-23 : tests regelés : 97f9575
