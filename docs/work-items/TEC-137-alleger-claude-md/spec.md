@@ -3,7 +3,7 @@ id: TEC-137
 type: TEC
 title: Alléger le CLAUDE.md du dépôt
 status: draft
-tdd:                 # yes | no : décision humaine, obligatoire avant signature
+tdd: no
 supervision: full
 branch: claude/relaxed-ride-wpmb7b
 created_at: 2026-12-23
