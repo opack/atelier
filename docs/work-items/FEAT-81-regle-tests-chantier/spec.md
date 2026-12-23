@@ -14,6 +14,11 @@ rel_depends_on: TEC-76, FEAT-79
 spec_reviewed_at: 2026-12-23
 slice_tdd: no
 adrs_reviewed: 0058
+slice: 2
+slice_base: cbbf65edf54a9346d32b765063b460b05373cddb
+tests_commit: 
+tests_reviewed_at: 
+overfit_checked_at: 
 ---
 
 # FEAT-81 Règle des tests de chantier
