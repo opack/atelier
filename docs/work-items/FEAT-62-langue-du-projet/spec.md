@@ -59,11 +59,10 @@ Questions si manquant : qu'est-ce qui est hors périmètre ? Quelle est la plus 
 - `schemaVersion` de `atelier overview --json` à incrémenter avec le type déclaré (ADR 0024).
 - Le site inclut les templates par leur chemin (`site/reference/templates.md`).
 - 50 specs de `main` portent `slice: chantier` (compté le 2026-12-23).
-- Documents à aligner : `CLAUDE.md` cite l'ADR 0009 ; le cadre d'EPIC-14 (§4 « Langues », SD7) dit que la langue du projet ne change pas tant qu'un chantier est ouvert.
+- Document à aligner : `CLAUDE.md` cite l'ADR 0009. Le cadre d'EPIC-14 l'est déjà (amendement du 2026-12-23).
 
 ## 4. Questions ouvertes
 <!-- Questions à trancher avant ou pendant la conception. Les réponses vont dans decisions.md. Optionnel. -->
-- Le cadre d'EPIC-14 est à amender (`/atelier:amend`) pour admettre une langue par chantier : à faire avec l'accord de l'utilisateur, avant la signature de cette spec.
 - Le vocabulaire est-il passé en paramètre à chaque fonction, ou chaque module fabrique-t-il ses lecteurs pour une langue ? À trancher au plan.
 
 ## 5. Critères d'acceptation
