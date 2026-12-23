@@ -100,7 +100,7 @@ function specWriteRefusal(toolName, existingSpec, proposedSpec, committedSpec, c
     return `atelier : la spec n’est plus en brouillon (statut : ${status}) ; « ${INTEGRATION_FIELD} » ne change plus après la signature (les enfants de l’EPIC en dépendent). Si c’est vraiment nécessaire, abandonne cet EPIC et ouvre-en un nouveau.`
   }
   if (frozenChanges.includes('language')) {
-    return `atelier : la spec n’est plus en brouillon (statut : ${status}) ; « language » ne s’ajoute, ne change ni ne se retire après la signature (les documents du chantier sont écrits dans cette langue).`
+    return `atelier : la spec n’est plus en brouillon (statut : ${status}) ; « language » ne s’ajoute, ne change ni ne se retire après la signature (les documents du chantier sont écrits dans cette langue). Si c’est vraiment nécessaire, abandonne ce chantier et ouvre-en un nouveau.`
   }
   if (frozenChanges.length) {
     return `atelier : la spec n’est plus en brouillon (statut : ${status}) ; ${frozenChanges.map((field) => `« ${field} »`).join(' et ')} ne change(nt) plus (liés au dossier du chantier). Si c’est vraiment nécessaire, abandonne ce chantier et ouvre-en un nouveau.`
@@ -236,7 +236,7 @@ export function decideWrite(context) {
     // Reads the language only when the slices or a reopening have to be read.
     phase = testDrivenPhase(workItem)
   } catch (error) {
-    const specPath = shownDocumentPath(config, `${config.workItemsDir}/${basename(workItem.directory ?? workItem.id)}/${FIXED_NAMES.spec}`)
+    const specPath = shownDocumentPath(config, `${config.workItemsDir}/${basename(workItem.directory)}/${FIXED_NAMES.spec}`)
     const refusal = unknownLanguageRefusal(workItem.spec.data, specPath)
     if (!refusal) {
       throw error
