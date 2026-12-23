@@ -147,14 +147,6 @@ export function today() {
   return new Date().toISOString().slice(0, 10)
 }
 
-export function gitUserName(projectRoot) {
-  try {
-    return execFileSync('git', ['config', 'user.name'], { cwd: projectRoot, encoding: 'utf8' }).trim()
-  } catch {
-    return 'inconnu'
-  }
-}
-
 // ---------- Git and working tree ----------
 
 export function git(projectRoot, gitArguments) {
@@ -162,8 +154,8 @@ export function git(projectRoot, gitArguments) {
 }
 
 // Untrimmed output: `git status --porcelain` lines start with a significant space.
-export function gitRaw(projectRoot, gitArguments) {
-  return execFileSync('git', gitArguments, { cwd: projectRoot, encoding: 'utf8', stdio: ['ignore', 'pipe', 'pipe'], maxBuffer: 256 * 1024 * 1024 })
+export function gitRaw(projectRoot, gitArguments, encoding = 'utf8') {
+  return execFileSync('git', gitArguments, { cwd: projectRoot, encoding, stdio: ['ignore', 'pipe', 'pipe'], maxBuffer: 256 * 1024 * 1024 })
 }
 
 // File list printed by a git command run with -z (NUL-separated, never quoted).

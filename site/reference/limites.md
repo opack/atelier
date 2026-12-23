@@ -6,7 +6,7 @@ atelier est un garde-fou contre l’oubli, pas une barrière. Il empêche de sau
 
 - Les **outils d’édition** de l’agent ne peuvent pas écrire de code sans chantier signé, modifier des tests figés, écrire dans l’état d’atelier, modifier les champs réservés de la spec, ni modifier une spec signée sans trace datée dans « Amendements », ni écrire un ADR accepté, remplacé ou rejeté (seul `/atelier:adr` le fait). Voir [Garde d’écriture](./configuration#garde-d-ecriture).
 - Le **contrôle de fin de tour** repère, après coup, ce qui a échappé à la garde : du code modifié sans chantier signé, un test figé modifié, des contrôles rouges, un ADR accepté, remplacé ou rejeté modifié.
-- La **clôture** refuse un chantier dont du code a changé depuis la revue (commit, fusion, rebase), ou dont la spec a été amendée depuis.
+- La **clôture** refuse un chantier dont du code a changé depuis la revue (commit, fusion, rebase ; hors [montée de version](#la-montee-de-version)), ou dont la spec a été amendée depuis.
 - Les **contrôles** ne sont pas relancés sur un état du code déjà vert au niveau complet : `atelier checks`, `close-check`, `set-status done` et le contrôle de fin de tour partagent ce résultat, que donnent aussi les [contrôles lancés à l’identique par l’agent](./configuration#controle-lance-par-l-agent) ; un vert obtenu par une [commande réduite](#la-commande-reduite) ne vaut que pour la fin de tour. L’état est une empreinte git de l’arbre de travail : un changement limité à un fichier ignoré, à la version de Node ou à l’environnement n’est pas vu, y compris à la clôture. `atelier checks --force` relance. Voir aussi [L’enregistrement des verts](#l-enregistrement-des-verts).
 - La **trace** (spec, décisions, revue, bilan, commits identifiés) reste dans git, quoi qu’il arrive au plugin.
 - Les **relectures prescrites** (spec, tests, surapprentissage d’une tranche en TDD, code, ADR) sont exigées par la commande qui clôt l’étape (`sign`, `freeze-tests`, `set-reviewed`, `adr accept`), à tous les niveaux de supervision et même débrayé, y compris quand l’agent lance la CLI directement, sans skill ni hook. Voir [Des relectures exigées par la CLI](../fondations/supervision#des-relectures-exigees-par-la-cli).
@@ -39,7 +39,7 @@ La garde refuse les outils d’édition sur un ADR accepté, remplacé ou rejet�
 
 - une modification d’ADR faite par le shell et commitée dans le même tour : la fin de tour ne la voit plus, seule la revue de l’historique la voit ;
 - `atelier adr accept` ou `atelier adr reject` lancé par l’agent sans l’accord de l’utilisateur, comme `atelier sign`. Ce qui en dissuade l’agent : la consigne de `/atelier:adr`, qui exige le « oui » explicite de l’utilisateur, et le commit des chemins touchés, visible dans l’historique et dans la PR ;
-- l’identité de celui qui accepte : le nom de l’entrée de trace dans `decisions.md` vient de `git config user.name`, et la date est celle du jour. La trace atteste un engagement, pas une identité.
+- l’identité de celui qui accepte : le nom de l’entrée de trace dans `decisions.md` est [déclaré, non prouvé](#l-identite-du-signataire), et la date est celle du jour.
 
 La fin de tour signale une modification non commitée, mais ne la défait jamais : l’agent la signale à l’utilisateur, la commite si elle vient de `/atelier:adr`, ou ignore le message. Tant que la modification n’est pas commitée, le message revient à chaque nouvel état de l’arbre de travail (en compagnon, celui du compagnon : un changement du seul code du client ne le fait pas revenir ; il n’est pas dit une seule fois pour toutes), comme le message « code sans chantier signé ».
 
@@ -54,6 +54,35 @@ Le numéro d’un ADR est réservé par `atelier adr new` dans les [compteurs de
 - une branche en retard sur une distante déjà élaguée (`[gone]`) reste gardée, avec la raison « fichiers différents » : sans la distante, rien ne prouve que son contenu est livré. La branche se supprime avec git si l’utilisateur sait que le contenu en est livré. `/atelier:list` et `/atelier:follow-ups` lancent `git fetch --all --prune` et élaguent donc ces distantes : lancer `/atelier:branches` avant eux permet de garder la preuve ;
 - le verdict vaut au moment où l’utilisateur lance la commande, pas à l’instant de chaque suppression : une branche qui avance entre le jugement et la suppression par `git branch -D` est supprimée sans que son nouveau commit soit jugé ;
 - une branche supprimée se restaure par `git branch <nom> <commit>` avec le hash que la commande rapporte, tant que git n’a pas élagué ce commit (`git gc`, en général après quelques semaines).
+
+### La montée de version
+
+Une [montée de version](./configuration#montee-de-version) ne périme pas la revue, et atelier la reconnaît à la forme du changement, sans connaître la version du projet :
+
+- **Dépendance dans un fichier déclaré** : un commit qui change le seul numéro de version d’une dépendance, dans un fichier de `version.files`, passe pour une montée. Préférer déclarer un fichier sans dépendances.
+- **Numéro non écrit en clair** : un numéro calculé, sans point, ou accompagné d’autres changements (somme de contrôle, date) n’est pas reconnu. `atelier bump-version` refuse alors la montée et restaure les fichiers.
+- **Suffixe après un tiret** : un numéro suivi d’un tiret et d’un texte (`outil-1.2.3-linux.tgz`) est lu comme une préversion. Une montée qui change aussi ce nom est refusée, et un changement du seul suffixe passe pour une montée.
+- **Montée déjà faite** : après la revue, tout commit de cette forme fait répondre « déjà montée », y compris une dépendance montée. Une montée s’annule alors par `git reset`, pas par `git revert`.
+- **Nouvelle revue après la montée** : une relance de la clôture peut monter une seconde fois, ce qui saute un numéro.
+- **Chantiers parallèles** : deux chantiers montés du même cran livrent le même numéro sans conflit de fusion. La [remontée](../cycle/cloture#remonter-apres-la-fusion-d-un-autre-chantier) reste à la main.
+- **Remontée depuis un clone neuf** : un chantier clos n’est actif que par un pointeur local, non versionné. Ailleurs (session cloud, autre poste), `atelier bump-version` répond qu’aucun chantier n’est actif et `/atelier:use` refuse un chantier clos. La sortie consiste à lancer la commande de `version.command`, puis à commiter les seuls fichiers de `version.files` avec le sujet d’une montée (`atelier conventions commit chore release <ID> '<version>'`).
+
+La commande `atelier bump-version` a aussi les limites suivantes :
+
+- **Fichier ignoré par git et non suivi** : il n’est ni vu ni restauré, même déclaré dans `version.files`.
+- **Fins de ligne** : une restauration peut les normaliser (avec `core.autocrlf`, par exemple).
+- **Délai maximal** : il arrête le shell, pas forcément les processus que celui-ci a lancés.
+- **Hook git du projet** : un hook qui indexe un fichier pendant le commit l’ajoute au commit de montée, sans que la commande le signale.
+- **Restauration impossible** : si la commande de montée crée un dépôt git imbriqué ou remplace un fichier par un dossier, atelier sort en erreur et l’arbre reste modifié.
+
+### Le contrôle avant la fusion
+
+[`atelier check-merge`](./commandes) a ces limites :
+
+- **Blocage selon la CI** : la fusion n’est empêchée que là où le job qui le lance est obligatoire. Ailleurs, par exemple vers une branche `epic/**` non protégée, le résultat n’est qu’indicatif.
+- **Base par son nom** : avec un hash au lieu d’un nom de branche, la branche d’intégration d’un EPIC n’est pas reconnue, et la PR d’un enfant est refusée tant que l’EPIC est ouvert.
+- **Dossier de chantier renommé ou supprimé** : absent de `HEAD`, il n’est pas jugé.
+- **Compagnon** : la CI du dépôt de code ne voit pas les chantiers, le contrôle n’y est pas disponible.
 
 ### L’enregistrement des verts
 
@@ -142,7 +171,7 @@ L’option `session_title_format` (voir [Titre de session](./configuration#titre
 
 ### L’identité du signataire
 
-`atelier sign` renseigne `signed_by` avec `git config user.name`. La commande ne distingue pas l’humain de l’agent qui la lance. La signature atteste un engagement, pas une identité. Ce qui la garantit :
+Le [nom de l’utilisateur](./configuration#nom-de-l-utilisateur) est déclaré, il ne prouve pas une identité : l’agent a la possibilité technique de lancer `atelier set-user` ou de poser la variable `ATELIER_USER` lui-même, et les commandes ne distinguent pas l’humain de l’agent qui les lance. Dans un environnement cloud partagé par plusieurs personnes, la variable donne le même nom à toutes. La signature atteste un engagement, pas une identité. Ce qui la garantit :
 
 - la consigne de `/atelier:sign`, qui exige le « oui » explicite de l’utilisateur ;
 - le commit dédié `sign spec`, visible dans l’historique et dans la PR.

@@ -178,6 +178,8 @@ La [clôture](./cloture) vérifie que le code clôturé est celui qui a été re
 
 Exception pour un `SPIKE` en TDD dont la revue du chantier est enregistrée : un fichier ramené à son état de la base et commité ([retrait du code avant la clôture](./cloture#cloture-d-un-spike)) ne la rend pas obsolète, et un test figé ramené ainsi ne compte pas comme modifié ; toute autre modification compte.
 
+Exception pour la [montée de version](./cloture#_5-montee-de-version) : avec une clé [`version`](../reference/configuration#montee-de-version) valide, un commit qui n’est pas une fusion, qui ne touche que des fichiers de `version.files` et qui ne fait qu’y remplacer un numéro de version par un autre, ligne pour ligne, ne rend pas la revue obsolète. Toute autre modification de ces fichiers compte comme du code. Cette exception ne vaut que pour la revue : la tranche vide, la garde TDD et l’étape suivante voient ce commit comme du code.
+
 Les commits de documentation (chemins libres, dossier du chantier) ne la rendent pas obsolète : le bilan s’écrit après. `/atelier:status` indique si la revue est à jour, et sinon pourquoi.
 
 Un `SPIKE` sans TDD, dont le code est jetable (retiré avant la clôture : le code n’est jamais fusionné, le chantier l’est), n’a pas de revue obligatoire. En TDD, il suit le cycle complet, revues comprises, et sa revue du chantier précède le retrait du code.

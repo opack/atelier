@@ -44,6 +44,12 @@ function temporaryDirectory(prefix) {
   return directory
 }
 
+// No test depends on the Claude settings or on the session of the machine: an empty configuration directory,
+// a fixed name for the person who decides, never a cloud session. A test that gives its own variables wins.
+process.env.CLAUDE_CONFIG_DIR = temporaryDirectory('atelier-claude-')
+process.env.ATELIER_USER = 'Opack'
+delete process.env.CLAUDE_CODE_REMOTE
+
 function git(directory, ...gitArguments) {
   return execFileSync('git', [...gitIdentity, ...gitArguments], { cwd: directory, encoding: 'utf8', stdio: ['ignore', 'pipe', 'pipe'] })
 }
