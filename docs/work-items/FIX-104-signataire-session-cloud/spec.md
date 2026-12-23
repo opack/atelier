@@ -18,7 +18,7 @@ rel_origin: TEC-51/F6, TEC-95/F11
 
 ## 1. Problème
 <!-- Observé, attendu, impact (qui, combien, gravité), source (lien Sentry / issue, release, plateforme). -->
-- Observé : en session cloud, `atelier sign` écrit dans `signed_by`, et `atelier adr accept` ou `reject` dans la trace de `decisions.md`, le nom de l'agent (« Claude »), corrigé ensuite à la main. Le « Validé par » du bilan, lui, est rempli par l'agent sans source : sur `main`, 44 bilans disent « Didier », 35 « Opack », 6 « Didier (Opack) ».
+- Observé : en session cloud, `atelier sign` écrit dans `signed_by`, et `atelier adr accept` ou `reject` dans la trace de `decisions.md`, le nom de l'agent (« Claude »), corrigé ensuite à la main. Le « Validé par » du bilan, lui, est rempli par l'agent sans source. Le nom retenu est « Opack » ; les bilans clos jusqu'au 2026-12-16 portent aussi « Didier » (44) ou « Didier (Opack) » (6), laissés tels quels.
 - Attendu : ces trois traces portent le nom de la personne qui a décidé, le même partout, sans édition à la main (ADR 0003 et 0013, AC-5 d'EPIC-61).
 - Impact : la preuve qu'une décision humaine a été prise est fausse dans chaque spec signée et chaque ADR accepté en cloud, sauf correction à la main. Sur `main`, 1 spec et 11 traces d'ADR disent encore « Claude ».
 - Source : suites TEC-51/F6 et TEC-95/F11 ; revu dans FIX-118/F1 et FEAT-119 (RD13).
