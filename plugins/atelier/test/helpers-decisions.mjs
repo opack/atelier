@@ -6,17 +6,22 @@
 // `category`: 1 blocking points settled otherwise than by a fix, 4 the other decisions of the AI (2 and
 //   3, frozen assertions and slices without TDD, are not read by these tests).
 //   A point of review.md takes the category of its table: 1 under « Bloquant », 4 under « À discuter ».
+//   An RB out of these tables, or a table title close to « Bloquant », is of category 1.
 // `reference`: the id of a point (`RB2`, `OB3`), or the raw text of its cell when it is not of the form
 //   `RB1. Titre`; `AAAA-MM-JJ : title` for an entry of decisions.md, or its raw title (without `## `)
 //   when it holds `(Claude)` out of the form `## AAAA-MM-JJ (Claude) : titre`.
+//   For what would hide points or entries: the text of a table title close to « Bloquant »; the name of the
+//   file (`review.md`, `decisions.md`) whose HTML comment is not closed.
 // `reason`: text holding the reason given in the document.
 // `commit`: full hash of the commit that wrote the decision in its present form, null when not committed.
 // `problems`: what the reader must know of an entry that cannot be read or attributed, [] when none.
 //   Wordings read by the tests: « non marqué Claude », « pas encore commitée », « traitement » (missing or
 //   unreadable treatment of a point: RB, RD or OB), « illisible » (point of review.md not of the form
 //   `RB1. Titre`), « titre » (title of decisions.md holding `(Claude)` out of its form).
+//   Also « non refermé » (HTML comment without its end).
 // `unmarkedCount`: `## ` titles of decisions.md without `(Claude)`, whatever their form, written since the
 //   signature. A title holding `(Claude)` is an entry of category 4 instead, whenever it was written.
+//   `(Claude, tranche 2)` in a title is read as `(Claude)` out of its form; `(Claude Code 2.1.3)` is not a marker.
 // Without `--json`, the same as text, with short hashes.
 
 import assert from 'node:assert/strict'

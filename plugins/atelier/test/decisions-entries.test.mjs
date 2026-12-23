@@ -84,6 +84,31 @@ describe('atelier decisions: the points of review.md', () => {
   })
 })
 
+describe('atelier decisions: what would hide points or entries', () => {
+  // The document holds a single decision, out of reach of the reading: one entry must tell where and why.
+  const assertFlagged = (documents, { category, reference, problem = /\S/ }) => {
+    const { entries } = decisionsWith(documents).decisions
+    const isExpected = (entry) => (category === undefined || entry.category === category)
+      && reference.test(entry.reference) && problem.test(entry.problems.join('\n'))
+    assert.ok(entries.some(isExpected), JSON.stringify(entries, null, 2))
+  }
+  const review = reviewOf({ blocking: [['RB1. Fuite', 'écarté (Claude, faux positif)']] })
+
+  it('un tableau de points au titre proche de « Bloquant » est signalé au dossier [FEAT-82 AC-5]', () => {
+    assertFlagged({ 'review.md': review.replace('### Bloquant\n', '### Bloquants\n') }, { category: 1, reference: /Bloquants/ })
+  })
+
+  it('une ligne de point hors des tableaux de la revue est signalée au dossier [FEAT-82 AC-5]', () => {
+    assertFlagged({ 'review.md': review.replace('### Bloquant\n', '### Constats\n') }, { category: 1, reference: /\bRB1\b/ })
+  })
+
+  it('un commentaire HTML non refermé est signalé au dossier, dans review.md comme dans decisions.md [FEAT-82 AC-5]', () => {
+    assertFlagged({ 'review.md': review.replace('### Bloquant\n', '<!-- à compléter\n\n### Bloquant\n') }, { reference: /review\.md/, problem: /non refermé/ })
+    const journal = journalOf(journalEntry('cache en mémoire', ['Écarté : un fichier, parce que trop lent'], { marker: true }))
+    assertFlagged({ 'decisions.md': journal.replace('\n-->', '') }, { reference: /decisions\.md/, problem: /non refermé/ })
+  })
+})
+
 describe('atelier decisions: the entries of decisions.md', () => {
   it('une entrée dont « (Claude) » est dans le corps et pas dans le titre figure, signalée [FEAT-82 AC-5]', () => {
     const { decisions } = decisionsWith({
@@ -122,6 +147,18 @@ describe('atelier decisions: the entries of decisions.md', () => {
     assert.deepEqual(referencesOf(decisions, 4), misplaced)
     for (const entry of decisions.entries) assert.match(entry.problems.join('\n'), /titre/i, entry.reference)
     assert.equal(decisions.unmarkedCount, 2)
+  })
+
+  it('un titre dont la parenthèse commence par « Claude » suivi d’une précision figure, signalé, sans compter comme accord humain ; « (Claude Code 2.1.3) » reste compté [FEAT-82 AC-5]', () => {
+    const { decisions } = decisionsWith({
+      'decisions.md': journalOf(
+        '## 2026-01-05 (Claude, tranche 2) : cache en mémoire\n- Écarté : un fichier, parce que trop lent\n',
+        journalEntry('version requise (Claude Code 2.1.3)', ['Écarté : un repli, parce que sans usage']),
+      ),
+    })
+    assert.deepEqual(decisions.entries.map((entry) => [entry.category, entry.reference]), [[4, '2026-01-05 (Claude, tranche 2) : cache en mémoire']])
+    assert.match(decisions.entries[0].problems.join('\n'), /titre/i)
+    assert.equal(decisions.unmarkedCount, 1)
   })
 })
 
@@ -162,5 +199,22 @@ describe('atelier decisions: the OB points of decisions.md', () => {
     assert.deepEqual(referencesOf(decisions, 1), ['OB1', 'OB2', 'OB3', 'OB4'])
     for (const entry of decisions.entries) assert.match(entry.problems.join('\n'), /traitement/i, entry.reference)
     assert.ok(entryOf(decisions, 'OB3').reason.includes('attend le lot suivant'), entryOf(decisions, 'OB3').reason)
+  })
+
+  it('une ligne d’OB de forme proche, écrite après sa ligne « corrigé », le fait figurer une fois parmi les bloquants, signalé ; écrite avant, non [FEAT-82 AC-5]', () => {
+    const decisions = decisionsIn(
+      journalEntry('points du contrôleur', [
+        'OB3 : corrigé (aaa1111)', 'OB4 : corrigé (aaa1111)', 'OB5 : corrigé (aaa1111)', 'OB6 : corrigé (aaa1111)',
+        'OB7 : corrigé (aaa1111)', 'OB8 : corrigé (aaa1111)', 'OB9 : corrigé (aaa1111)', 'OB10 (repris) : écarté (Claude, voulu)',
+      ]),
+      journalEntry('second passage du contrôleur', [
+        'OB3 (repris) : écarté (Claude, correction défaite)', '**OB4** : écarté (Claude, voulu)', 'OB5, OB6 : écarté (Claude, voulu)',
+        'OB7 écarté (Claude, voulu)', 'OB8 et OB9 : écarté (Claude, voulu)', 'OB10 : corrigé (bbb2222)',
+      ]),
+    )
+    assert.deepEqual(decisions.entries.map((entry) => entry.category), [1, 1, 1, 1, 1, 1, 1])
+    assert.deepEqual(referencesOf(decisions, 1), ['OB3', 'OB4', 'OB5', 'OB6', 'OB7', 'OB8', 'OB9'])
+    for (const entry of decisions.entries) assert.match(entry.problems.join('\n'), /traitement/i, entry.reference)
+    assert.ok(entryOf(decisions, 'OB3').reason.includes('correction défaite'), entryOf(decisions, 'OB3').reason)
   })
 })
