@@ -206,3 +206,22 @@ Informations : remarques du relecteur sans rien à trancher, sans identifiant ; 
   - Relecture des tests : un commentaire non refermé placé avant `## Tranches` masque le plan ; le retrait d'une preuve figure quand même au dossier.
   - Conflit de la fusion de `main` (`review-points-validation.mjs`) relu ligne à ligne : rien à signaler.
 - Bilan de la revue : un point, correction directe. Autopilot mené en mode `direct` (AC-17).
+
+## Revue 2 : tranche 6 : 2026-12-23
+- Commit revu : cbd821c89fb661dc3a12ceb3e447f80169a43971
+- Base : 323355d95c943e0854e09ae66d002a80cf4f9ad1 (slice_base)
+- Corrections depuis la revue 1 : 36e410f
+
+### Bloquant
+| Point | Fichier | Traitement |
+|---|---|---|
+| Aucun | | |
+
+### À discuter
+| Point | Fichier | Traitement |
+|---|---|---|
+| Aucun | | |
+
+- Informations : Aucune.
+- Bilan de la revue : aucun point. Autopilot mené en mode `direct` (AC-17).
+- Validée par : IA (supervision light et aucun point n’attend l’utilisateur)
