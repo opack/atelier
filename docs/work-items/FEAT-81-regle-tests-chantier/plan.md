@@ -37,7 +37,7 @@ Une tranche qui ne livre que des documents du dossier du chantier (journal, ADR 
 2. <tranche> — AC couverts : AC-3 — TDD : non — sans livrable de code -->
 1. Les agents énoncent et appliquent la règle : `test-writer`, `implementer`, `reviewer`, `overfit-checker`, `test-reviewer` — AC couverts : AC-1, AC-3, AC-5, AC-7 — TDD : non
 2. Nommer et citer une preuve : `planner`, `plan`, `close`, les quatre templates — AC couverts : AC-2, AC-8, AC-9 — TDD : non
-3. Retirer une preuve : `build`, `write-tests`, `review` — AC couverts : AC-1, AC-3, AC-4, AC-5, AC-6, AC-7, AC-9 — TDD : non
+3. Retirer une preuve : `build`, `write-tests`, `review`, retouches de `close`, `implementer` et `test-writer` — AC couverts : AC-1, AC-3, AC-4, AC-5, AC-6, AC-7, AC-9 — TDD : non
 4. Site, `CLAUDE.md`, montée de version — AC couverts : AC-1, AC-4, AC-9, AC-10, AC-11 — TDD : non
 
 La tranche 3 s'appuie sur la forme du plan fixée en tranche 2. La tranche 4 suppose l'ADR 0058 accepté. Ce chantier n'a aucune preuve ponctuelle.

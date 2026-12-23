@@ -83,3 +83,18 @@ Une entrée écrite par l'IA sans accord de l'utilisateur, à tout niveau de sup
 - Contexte : après RD13, les trois agents gardaient l'inscription au dossier de décisions en `minimal` ; et `close` ne disait pas comment reconnaître une preuve jamais écrite.
 - Écarté : garder la phrase dans les agents, parce qu'aucune étape ne peut la remplir avant FEAT-82 ; demander à chaque clôture, parce qu'une preuve réécrite en invariant est le bon résultat ; une troisième revue, vu la taille des corrections.
 - Conséquence : la phrase de l'ADR 0058 sur `minimal` sera appliquée par FEAT-82 (à porter dans les suites du bilan) ; « jamais écrite » exige un appui dans les documents ou l'invariant dans la suite ; les corrections de RD14 à RD16 sont à relire à la revue du chantier.
+
+## 2026-12-23 (Claude) : procédure de retrait (tranche 3)
+- Contexte : choix d'`implementer` et de la relecture avant commit.
+- Écarté : redemander l'accord dans `review` en `full` pour un `RB` « preuve encore présente », à cause de la double question ; titrer la trace « preuve retirée », faux si l'utilisateur refuse ensuite la réouverture ; annoter le plan du compagnon en même temps que la trace, pour la même raison.
+- Conséquence : en `light`, ce `RB` se corrige sans question, comme le veut l'AC-4 (« de la même façon ») ; l'écarter ou le requalifier revient à l'utilisateur. Une session interrompue entre le retrait et l'annotation du compagnon peut la laisser manquer.
+
+## 2026-12-23 (Claude) : la tranche 3 touche aussi deux agents et `close`
+- Contexte : `implementer` limitait « sans TDD » à la tranche et ne couvrait pas la revue du chantier ; `test-writer` attendait l'échec d'une preuve qui fige les valeurs d'avant un `REF` ; `close` devait renvoyer au rejeu décrit dans `build`.
+- Écarté : ne le dire que dans les briefs, parce que le texte de l'agent les contredirait.
+- Conséquence : écart au plan, qui rangeait les agents en tranche 1 et `close` en tranche 2 ; périmètre et TDD inchangés.
+
+## 2026-12-23 (Claude) : l'ordre du retrait en TDD est éprouvé avec la CLI
+- Contexte : il ne venait que de la lecture du code (SB1).
+- Écarté : s'en tenir à la lecture, parce que c'est le point le plus fragile du chantier.
+- Conséquence : joué dans un dépôt jetable en `light`, deux tranches (dernier lancement, trace, réouverture `--ai`, retrait, regel, code commité, rejeu, `set-reviewed`) : chaque étape désigne la bonne commande. Non éprouvés : `full`, sans TDD, compagnon, `RB` tardif.
