@@ -59,7 +59,10 @@ Hors périmètre : une commande proche mais pas identique (tube, redirection, ar
 Aucune.
 
 ## 5. Critères d'acceptation
-<!-- Format : - [ ] AC-1 : Étant donné un seul contrôle configuré, quand l'agent lance sa commande complète au premier plan depuis la racine du projet et qu'elle se termine avec succès, alors l'état du code à la fin de la commande est enregistré vert complet (`lastGreen` et `lastAnyGreen`), et la fin de tour suivante sur cet état ne relance pas le contrôle.
+<!-- Format : - [ ] AC-1 : Étant donné …, quand …, alors …
+Chacun vérifiable : par un test automatique, ou par le moyen observable que la spec nomme (revue, CI, déploiement, mesure). Penser aux cas limites : vide, doublon, hors-ligne, utilisateur non autorisé, grand volume.
+Questions si manquant : chaque critère peut-il devenir un test, ou se vérifier par un moyen observable que la spec nomme ? Que se passe-t-il si la liste est vide, très grande, si l'utilisateur n'a pas le droit, si le réseau tombe ? -->
+- [ ] AC-1 : Étant donné un seul contrôle configuré, quand l'agent lance sa commande complète au premier plan depuis la racine du projet et qu'elle se termine avec succès, alors l'état du code à la fin de la commande est enregistré vert complet (`lastGreen` et `lastAnyGreen`), et la fin de tour suivante sur cet état ne relance pas le contrôle.
 - [ ] AC-2 : Étant donné plusieurs contrôles configurés, quand l'agent n'en a lancé avec succès qu'une partie sur un état, alors ni `lastGreen` ni `lastAnyGreen` ne changent et la fin de tour se comporte comme sans ces verts partiels (elle ne lance pas les seuls contrôles manquants) ; et quand tous l'ont été sur le même état, dans n'importe quel ordre, alors il est vert complet.
 - [ ] AC-3 : Étant donné un contrôle vert enregistré sur un état, quand un fichier change ensuite, alors ce vert ne vaut pas pour le nouvel état ; et quand la commande configurée d'un contrôle change sans que l'état change, alors le vert partiel de l'ancienne commande ne vaut pas pour la nouvelle.
 - [ ] AC-4 : Étant donné une commande Bash dans l'un des cas suivants, quand le hook la reçoit, alors aucun vert n'est enregistré :
