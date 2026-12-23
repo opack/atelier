@@ -13,12 +13,12 @@ signed_at: 2026-12-23
 rel_parent: EPIC-61
 rel_origin: TEC-51/F6, TEC-95/F11, FEAT-79/F3, FEAT-107/F5, FIX-118/F1
 spec_reviewed_at: 2026-12-23
-slice_tdd: yes
-tests_reviewed_at: 2026-12-23
-tests_commit: 6dd5f68
-slice: 2
-overfit_checked_at: 2026-12-23
-slice_base: 86b7bb8ca92e00d5509852c274a1c7d006ce81ed
+slice_tdd: no
+tests_reviewed_at: 
+tests_commit: 
+slice: 3
+overfit_checked_at: 
+slice_base: 8793e96120583330a9b3ecf86ba350c717e3f0bb
 ---
 
 # FIX-104 Signataire juste en session cloud
