@@ -78,3 +78,13 @@
 - Contexte : la transcription d'une session réelle montre `bashEditDiff`, `gitOperation` et `hiddenRunFailure`, absentes des captures. Un contrôle qui modifie un fichier du dépôt porterait `bashEditDiff` et ne serait jamais reconnu. Non prouvé pour l'entrée du hook.
 - Écarté : admettre `bashEditDiff` dès maintenant, parce que la clé n'a jamais été vue dans un hook et pourrait signaler un changement fait par un autre processus ; ne rien faire, parce que la limite resterait non écrite.
 - Conséquence : aucun code en tranche 1 ; l'essai réel de la tranche 3 capture ce cas, et la page Limites le dit s'il est confirmé.
+
+## 2026-12-23 : un `gate.json` qui n'est pas un objet est illisible
+- Contexte : `null` et `[]` sont du JSON valide ; la spec (AC-9) dit seulement « illisible ».
+- Écarté : laisser le cas indéfini, parce qu'un contenu fautif passerait sans message (ADR 0037).
+- Conséquence : message qui nomme le fichier, puis réécriture avec le nouveau vert, comme pour un JSON invalide.
+
+## 2026-12-23 : l'écriture atomique de `gate.json` se vérifie en revue, sans test
+- Contexte : aucun comportement observable ne s'y prête sans figer l'implémentation.
+- Écarté : un test de concurrence, parce qu'il échouerait au hasard, surtout sous Windows.
+- Conséquence : à demander au relecteur de la tranche 2, avec l'échec de lecture du disque (dossier à la place du fichier, droits) ; une régression future ne serait pas vue par les tests.
