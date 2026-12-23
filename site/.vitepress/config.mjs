@@ -75,6 +75,7 @@ export default defineConfig({
         items: [
           { text: 'Projet prêt pour l’IA', link: '/projet/pret-pour-ia' },
           { text: 'Installer atelier', link: '/projet/installation' },
+          { text: 'Mises à jour', link: '/projet/mises-a-jour' },
           { text: 'Le dépôt compagnon', link: '/projet/compagnon' },
         ],
       },
