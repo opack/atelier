@@ -102,3 +102,8 @@ Une entrée écrite par l'IA sans accord de l'utilisateur, à tout niveau de sup
 - Contexte : les titres disaient « en minimal, comme en light » ; l'AC-3 ne parle que de `validation`.
 - Écarté : garder les titres, parce qu'ils seraient faux ; retirer l'exigence sur `waiting`, parce que des points déjà traités pourraient rester en attente sans qu'un test le voie.
 - Conséquence : aucune assertion de ces deux tests ne change par ce renommage ; la règle d'attente de `minimal` vaut pour toutes les portées.
+
+## 2026-12-23 (Claude) : tranche 1, ce qui compte comme traité en `minimal`
+- Contexte : choix d'`implementer` ; l'AC-1 parle d'un « traitement reconnu » sans dire par quelle règle.
+- Écarté : une liste de mots propre à la validation, parce qu'elle doublerait celle des contrôles de `review.md` (`isTreatment`) ; faire attendre un `requalifié` dont la cible n'est reprise nulle part, parce que l'AC-2 ne le liste pas et que `reviewPointProblems` le signale déjà.
+- Conséquence : un point sans traitement d'une tranche antérieure, hors report, n'attend pas dans la revue en cours, comme en `light`.
