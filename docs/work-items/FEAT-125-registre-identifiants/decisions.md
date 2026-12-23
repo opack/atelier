@@ -237,3 +237,7 @@ Une entrée écrite par l'IA sans accord de l'utilisateur, à tout niveau de sup
 - `adr new` réserve par le même `reserveNumber` que `atelier reserve` (rattrapage, amorçage, hors ligne, sans remote, compagnon partagés) ; il valide tout (titre, slug, chantier, template) avant la réservation, et affiche les messages de la réservation avant d'écrire l'ADR ; seul le refus « fichier déjà existant » vient après, le numéro étant alors consommé (cas sans réalité : le numéro réservé est neuf). `reportOnErrorOutput` est partagé entre `reserve` et `adr new`.
 - Identité d'un numéro au rattrapage : même identifiant et même titre, pour les chantiers comme pour les ADR (amendement du 2026-12-23) ; le titre en attente est comparé après `trim()` au titre lu dans le sujet (écrit rogné), sinon à l'identique ; écarté : normaliser casse ou espaces, que la spec ne demande pas et qui confondrait deux sujets distincts.
 - Surapprentissage : aucun point (ni OB ni OD).
+
+## 2026-12-23 (Claude) : revue 1 de la tranche 5
+- RD14 : `plan.md` liste `registry-catch-up-same-id` (scission de U13) parmi les tests nouveaux et ne compte plus les tests d'`adr new` parmi les adaptés (ils ne changent pas).
+- RD15 : le commentaire d'`adr new` dit que seul le refus « fichier déjà existant » suit la réservation.
