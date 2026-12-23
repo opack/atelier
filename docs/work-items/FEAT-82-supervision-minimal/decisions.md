@@ -40,3 +40,60 @@ Une entrée écrite par l'IA sans accord de l'utilisateur, à tout niveau de sup
 - Contexte : premier passage de `spec-critic` ; l'utilisateur a retenu les 18 points.
 - Écarté : ne corriger que les bloquants, parce que SD2, SD5, SD9 et SD10 laisseraient des décisions mal attribuées ou du code non relu.
 - Conséquence : chaque point est cité dans la spec là où il change quelque chose ; l'assertion neutralisée par des ajouts (SD15) reste une limite documentée.
+
+## 2026-12-23 : plan en 10 tranches, avec un arrêt avant la tranche 6 jusqu'à la fusion de FEAT-81
+- Contexte : FEAT-81 définit la forme des preuves ponctuelles et modifie les mêmes skills, agents, templates et pages du site, mais aucun fichier de `lib/`.
+- Écarté : attendre avant toute ligne de code, parce que les tranches 1 à 5 n'ont aucun fichier commun avec lui ; 9 tranches avec un arrêt avant la 4, parce que la comparaison des assertions n'a pas besoin des preuves.
+- Conséquence : rien dans la CLI n'impose l'arrêt ; le préalable est écrit au plan, à vérifier avant tout test de la tranche 6.
+
+## 2026-12-23 : tranches 7 à 10 sans TDD
+- Contexte : elles ne livrent que des skills, des agents, des templates, le site et la version.
+- Écarté : des tests sur ces textes, parce qu'ils figeraient des formulations.
+- Conséquence : leurs critères se vérifient par la revue.
+
+## 2026-12-23 : bornes d'une tranche passée lues dans l'historique de `spec.md`
+- Contexte : `slice_base` ne donne que le début de la tranche en cours.
+- Écarté : un champ d'en-tête écrit par `set-reviewed`, parce qu'il change un format et reste vide pour l'existant ; les commits notés dans `review.md`, parce qu'ils sont saisis par le modèle.
+- Conséquence : un commit introuvable (rebase, clone superficiel) sort au dossier en défaut signalé.
+
+## 2026-12-23 : la commande du dossier s'appelle `atelier decisions`
+- Contexte : nom laissé au plan (SD13).
+- Écarté : rien d'autre n'a été proposé.
+- Conséquence : `atelier decisions [--json]`, en lecture seule.
+
+## 2026-12-23 : l'assertion `[FEAT-77 AC-2]` sur `minimal` peut être modifiée
+- Contexte : `review-points-validation.test.mjs` affirme qu'un bloquant corrigé en `minimal` revient à l'utilisateur, à l'inverse de l'AC-1.
+- Écarté : la garder, parce que l'AC-1 serait impossible.
+- Conséquence : accord de l'utilisateur, valable pour cette assertion seule, en tranche 1.
+
+## 2026-12-23 : un ADR dit qui décide du TDD selon la supervision
+- Contexte : `minimal` confie à l'IA le TDD de chaque tranche, que l'ADR 0006 réserve à l'humain.
+- Écarté : confier aussi à l'IA le `tdd` du chantier, parce que l'utilisateur le signe.
+- Conséquence : remplace l'ADR 0006 (AC-16) ; à accepter avant la clôture.
+- Portée : projet, ADR 0063
+
+## 2026-12-23 : un ADR remplace l'ADR 0036, qui se contredit
+- Contexte : sa table confie à l'IA, en `minimal`, les décisions du relecteur de tests, mais son texte les renvoie à l'utilisateur.
+- Écarté : noter ici que la table prévaut, parce que la règle en vigueur resterait fausse et qu'un ADR ne se retouche pas (ADR 0014).
+- Conséquence : le nouvel ADR y intègre le dossier de décisions et les preuves ponctuelles ; à accepter après la fusion de FEAT-81, dont il cite l'ADR 0058, et avant la tranche 7.
+- Portée : projet, ADR 0064
+
+## 2026-12-23 : les imports retirés avec une preuve figurent au dossier
+- Contexte : un fichier dédié à une preuve laisse des lignes d'import non rattachées à son bloc.
+- Écarté : les exempter par une liste fermée de formes (recommandé par le planner), parce que c'est une liste par langage à tenir, pour un cas encore jamais rencontré.
+- Conséquence : une entrée de plus à presque chaque retrait, regroupée par réouverture ou tranche ; à revoir si le bruit gêne.
+
+## 2026-12-23 : une preuve retirée mais non consignée sera signalée, par un amendement avant la tranche 6
+- Contexte : une preuve ajoutée au plan sans entrée `(Claude)` cacherait le retrait d'une assertion.
+- Écarté : documenter seulement la limite, parce que le trou est là où la garantie baisse ; amender tout de suite, parce que le format de FEAT-81 n'est pas définitif.
+- Conséquence : AC-5 est à amender à l'arrêt, avant tout test de la tranche 6.
+
+## 2026-12-23 : la section `## Preuves ponctuelles` des templates de spec revient à FEAT-81
+- Contexte : la CLI lira cette section dans une spec sans plan, mais `spec-ref.md` et `spec-tec.md` n'en ont pas.
+- Écarté : l'ajouter ici d'emblée, parce que FEAT-81 est ouvert et modifie déjà ces deux fichiers.
+- Conséquence : l'utilisateur le transmet à FEAT-81 ; à vérifier à l'arrêt ; si elle manque, l'ajouter en tranche 7.
+
+## 2026-12-23 : relevé de l'autopilot à l'étape du plan (AC-17)
+- Contexte : `/atelier:autopilot` lancé dans une session cloud, en `light`.
+- Écarté : rien, c'est un constat.
+- Conséquence : mode `direct`, `CLAUDE_CODE_MAX_SUBAGENT_SPAWN_DEPTH` à 1 (seuil 2) ; le plan a été mené dans la session, avec un arrêt pour amender la spec puis une reprise.

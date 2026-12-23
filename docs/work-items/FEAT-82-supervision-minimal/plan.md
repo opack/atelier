@@ -1,0 +1,68 @@
+# Plan : FEAT-82 Supervision minimal
+
+## Approche
+Trois blocs : la règle de validation des revues, la commande `atelier decisions [--json]`, puis les textes. Toute la CLI sauf la lecture des preuves ponctuelles avance avant la fusion de FEAT-81.
+
+- **Validation** : `reviewValidation` distingue `minimal`. Seuls attendent un point sans traitement reconnu, un report non repris vers la tranche en cours ou une tranche passée, et une section illisible. `light` ne change pas ; la revue du chantier et la tranche unique restent `user`.
+- **Dossier** : calculé à la demande, en lecture seule. Codes de sortie : 0 (dossier vide compris), 1 sans chantier actif, 2 pour un EPIC ou une spec non signée.
+- **Commit de consignation** : `git blame --porcelain` de la copie de travail (`blame.ignoreRevsFile` neutralisé). `review.md` : la ligne de la dernière occurrence du point ; `decisions.md` : le commit le plus récent parmi les lignes de l'entrée ; tranche : sa ligne du plan ; réouverture : sa ligne d'amendement ; `tdd: no` : la ligne `signed_at`. Hash nul : « pas encore commitée » ; limite d'un clone superficiel : « commit inconnu ».
+- **Bornes d'une tranche passée** : lues dans l'historique de `spec.md`. La dernière version où `slice` vaut N donne `slice_base` et `slice_tdd` ; la fin est le `slice_base` suivant. Aucun champ nouveau.
+- **Assertions perdues** : apparier « tests rouverts (gel quitté : H) » avec le « tests regelés : H2 » suivant, sinon `HEAD`, et comparer par `unmatchedRemovedLines`. Une tranche sans TDD se compare de son début à sa fin ; après une dernière tranche sans TDD, la revue du chantier se compare de même, avec « revue du chantier » pour origine.
+- **Entrées sans marqueur depuis la signature** : celles dont le titre est absent de `decisions.md` au commit de signature.
+- **Contestation** : le nouveau point s'intitule `RD7. Contestation de <référence> : …`. La CLI en déduit « contestée, voir RD7 », sans réécrire la ligne d'origine (AC-8). Référence d'une entrée : `RB2`, `OB3`, `tranche 3`, gel quitté, ou date et titre.
+- **Points `OB`** : une entrée au plus par point. Une ligne `OB` est un élément de liste qui commence par `OBn :`, suivi d'un mot de traitement de `review.md` ; la dernière décide. `corrigé` et `test ajouté` ne donnent rien, un autre traitement va en première catégorie, un mot non reconnu aussi, avec son défaut. Un `OB` sans aucune ligne donne une seule entrée avec son défaut et sa dernière citation ; ses mentions en prose sont ignorées dès qu'il a sa ligne. Une forme proche (`- OB3 corrigé : …`) sort avec son défaut.
+- **Preuves ponctuelles** : noms lus dans le code en ligne `fichier › nom` de chaque puce de `## Preuves ponctuelles`, au plan, ou dans la spec si le plan manque ou n'a pas de section `## Tranches`. Rattachement sans connaître le runner :
+  - lire le fichier au début de la comparaison ; le nom exact, hors commentaires, avec ou sans étiquette, doit y figurer une seule fois et avoir disparu à la fin ;
+  - délimiter le bloc par l'indentation : ligne du nom, lignes plus indentées, fermeture au même niveau, décorateurs collés au-dessus ;
+  - retirer ces lignes du résultat d'`unmatchedRemovedLines` par leur texte et en les comptant, jamais par leur numéro dans le diff.
+  - Dans le doute (nom introuvable, en double ou encore présent, fichier déplacé, puce illisible), tout figure. Imports, utilitaires, fixtures et `describe` englobant figurent aussi, en une seule entrée par réouverture ou tranche : « retiré avec la preuve X, non rattaché : … ».
+
+## Fichiers et couches touchés
+- `plugins/atelier/lib/review-points-validation.mjs` : règle propre à `minimal`.
+- `plugins/atelier/lib/decisions.mjs` : assemblage, ordre, rendu ; `decisions-entries.mjs` : journal, points `OB`, marqueur ; `decisions-slices.mjs` : bornes ; `decisions-proofs.mjs` (tranche 6) : lecture et rattachement des preuves.
+- `plugins/atelier/lib/slices.mjs` : `sliceTddReasons`, à part, sans ajouter de clé à `planSlices`.
+- `plugins/atelier/lib/common.mjs` : borne de fin de `codeLogArguments` ; `vocabulary.mjs` : termes nouveaux ; `cli.mjs` : table des commandes.
+- `plugins/atelier/lib/cli/decisions.mjs` : lectures du disque et de git, scindé en `decisions-git.mjs` au-delà de 400 lignes ; `lib/cli/slices.mjs` et `lib/cli/tdd.mjs` : borne de fin.
+- `plugins/atelier/test/` : `review-points-validation*.test.mjs` et nouveaux `decisions*.test.mjs`.
+- Après la fusion de FEAT-81 seulement :
+  - skills `plan`, `write-tests`, `build`, `review`, `sign` ; agents `test-writer`, `test-reviewer`, `implementer`, `overfit-checker`, `reviewer` ; templates `plan.md`, `decisions.md`, `review.md` ;
+  - `site/` : `fondations/supervision.md`, `agent/{autopilot,responsabilites}.md`, `cycle/{conception,signature,tests,implementation,revue}.md`, `reference/{commandes,configuration,limites,glossaire}.md`, `projet/installation.md` ;
+  - citations de l'ADR 0036 dans le code, les tests et le site, `CLAUDE.md`, version du plugin.
+
+## Tranches
+1. Validation des revues en `minimal` — AC couverts : AC-1, AC-2, AC-3 — TDD : oui
+2. `atelier decisions` : points `RB`, `RD` et `OB`, journal, commit de consignation, dossier vide, refus — AC couverts : AC-4, AC-5, AC-8, AC-9 — TDD : oui
+3. Tranches sans TDD au dossier : bornes, raison du plan, ligne groupée — AC couverts : AC-4, AC-5, AC-7 — TDD : oui
+4. Assertions figées modifiées ou retirées, revue du chantier comprise — AC couverts : AC-4, AC-5, AC-6 — TDD : oui
+5. Compagnon, clone superficiel, contestation, mesure des 5 s — AC couverts : AC-5, AC-10, AC-13 — TDD : oui
+6. Lecture des preuves ponctuelles et rattachement des lignes retirées — AC couverts : AC-4, AC-6, AC-10 — TDD : oui
+7. Skills `plan` et `write-tests`, leurs agents et templates — AC couverts : AC-11, AC-12, AC-14, AC-16 — TDD : non (textes, vérifiés par la revue)
+8. Skill `build`, agents `implementer` et `overfit-checker` — AC couverts : AC-12, AC-14 — TDD : non (textes, vérifiés par la revue)
+9. Skills `review` et `sign`, agent `reviewer`, template `review.md` — AC couverts : AC-12, AC-13, AC-14, AC-18 — TDD : non (textes, vérifiés par la revue)
+10. Site, note de version, version mineure — AC couverts : AC-14, AC-15, AC-17 — TDD : non (documentation et version)
+
+**Arrêt entre les tranches 5 et 6.** La tranche 6 ne commence pas tant que FEAT-81 n'est pas `done` et fusionné dans `main`. Rien dans la CLI ne l'impose : avant tout test de la tranche 6, le vérifier et, si ce n'est pas le cas, s'arrêter et le dire à l'utilisateur. Ensuite, dans l'ordre :
+- fusionner `main` dans la branche ;
+- vérifier que le format des preuves de FEAT-81 n'a pas changé, et que `spec-ref.md` et `spec-tec.md` ont leur section `## Preuves ponctuelles` (sinon, l'ajouter en tranche 7) ;
+- amender AC-5 : une preuve retirée que `decisions.md` ne cite nulle part sort en quatrième catégorie avec ce défaut.
+
+L'ADR 0064 cite l'ADR 0058 : l'accepter après cette fusion et avant la tranche 7.
+
+## Preuves ponctuelles
+Aucune.
+
+## Risques et points d'attention
+- Test existant contraire à l'AC-1 : l'assertion `[FEAT-77 AC-2]` sur `minimal` de `review-points-validation.test.mjs` change en tranche 1 (accord de l'utilisateur, `decisions.md`) ; le titre voisin de `review-points-validation-command.test.mjs` est à ajuster.
+- Plugin actif de `main` (ADR 0008) : dès la tranche 1, écrire à la main la ligne `- Validée par :` de chaque revue de tranche (AC-18) et relever le mode de l'autopilot et `CLAUDE_CODE_MAX_SUBAGENT_SPAWN_DEPTH` (AC-17).
+- Exemption trop large d'une preuve : une assertion perdue deviendrait invisible. Tester surtout les refus : nom en double, preuve affaiblie, ligne partagée avec un test voisin, fichier supprimé qui contient un autre test.
+- Tranche 4 : ne pas y figer de test disant qu'une preuve retirée figure au dossier, la tranche 6 devrait le modifier.
+- Rebase ou clone superficiel : défaut signalé, jamais une erreur ni un silence.
+- Faux positifs sur les tests (fusion, reformulation) : signaler en trop plutôt qu'omettre.
+- Performance et Windows : un seul `git cat-file --batch`, un `blame` par document ; mesurer sur un chantier d'environ 11 tranches en tranche 5, puis 6, et noter le résultat dans `decisions.md`.
+- Question oubliée dans une skill : après la fusion, refaire l'inventaire des sollicitations contre « Ce qui arrête encore », car FEAT-81 réécrit `build`, `write-tests` et `review`. `step-runner` est à vérifier aussi.
+- `test-writer` : « décision de Claude (supervision minimale) » devient une troisième exception pour toucher un test figé, aussi fermée que les deux autres.
+- Trace de retrait d'une preuve en `minimal` : compléter l'entrée `(Claude)` qui la nomme, sinon elle compterait comme accord humain (tranche 8).
+- Limites à documenter : `OB` cité nulle part, assertion neutralisée par des ajouts, tests antérieurs modifiés avant le premier gel de la tranche 1, ligne identique recopiée ailleurs.
+- Version : recalculer après la fusion de FEAT-81, qui en monte une aussi.
+- Avant la fusion : vérifier qu'aucun chantier du projet en compagnon n'est signé `minimal` (SD14).
+- À relire ligne à ligne : `reviewValidation`, appariement des gels et bornes, `decisions-proofs.mjs`, reconnaissance de `(Claude)`, `review` §3 et §5, exceptions de `test-writer`.
