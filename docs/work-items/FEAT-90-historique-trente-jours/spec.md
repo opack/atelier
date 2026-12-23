@@ -13,6 +13,7 @@ rel_parent: EPIC-73
 rel_depends_on: FEAT-87, FEAT-100
 spec_reviewed_at: 2026-12-23
 slice_tdd: yes
+adrs_reviewed: 0060
 ---
 
 # FEAT-90 Historique des chantiers sur 30 jours
