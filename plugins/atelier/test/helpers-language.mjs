@@ -20,3 +20,22 @@ pseudoVocabulary.followUps.closures.done = 'cerró'
 pseudoVocabulary.adr.scope.project = 'aquí'
 
 export { pseudoVocabulary }
+
+// Documents of an English work item. Their terms are written in full, never taken from the vocabulary under test.
+const englishPlan = `# Plan : FEAT-20
+
+## Slices
+1. One — ACs covered : AC-1 — TDD : yes
+2. Two — ACs covered : AC-2 — TDD : yes
+3. Three — ACs covered : AC-3 — TDD : no
+`
+
+// A review.md in English, from the same sections as `reviewTextOf` (helpers.mjs).
+function englishReviewTextOf(sections) {
+  const table = (rows) => ['| Point | File | Resolution |', '|---|---|---|', ...rows.map((cells) => `| ${cells.join(' | ')} |`)].join('\n')
+  const body = sections.map(({ title, commit = 'abc1234', blocking = [], discuss = [] }) =>
+    `## ${title}\n- Reviewed commit : ${commit}\n\n### Blocking\n${table(blocking)}\n\n### To discuss\n${table(discuss)}\n\n- Review summary : ok\n`)
+  return `# Review : FEAT-20 Example\n\n<!-- instruction -->\n\n${body.join('\n')}`
+}
+
+export { englishPlan, englishReviewTextOf }
