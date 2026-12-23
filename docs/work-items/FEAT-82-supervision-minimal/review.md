@@ -1,0 +1,31 @@
+# Revue : FEAT-82 Supervision minimal
+
+<!-- Écrit par /atelier:review : une section par revue (passage du reviewer), la plus récente en dernier.
+Portée : « tranche N » (diff de la tranche), « chantier » (revue transversale après la dernière tranche, et revue d'un chantier à tranche unique : `## Revue 1 : chantier : …`) ou « ensemble » (revue d'ensemble d'un EPIC à branche d'intégration) ; `atelier set-reviewed` exige une section de la portée en cours et refuse un titre `## Revue …` sans portée lisible. Commit revu : le `head` d'`atelier status --json`. Les revues d'une même portée sont numérotées (`## Revue 1 : tranche 1 : …`, `## Revue 2 : tranche 1 : …`) ; une revue 2 ou suivante (relance) ajoute sous la base une ligne `- Corrections depuis la revue <n> : <commits>`.
+Points : RB1, RB2… (bloquants) et RD1, RD2… (à discuter), numérotés en continu sur tout le chantier ; prochains numéros par `atelier review-ids`. Cellule « Point » : `RB2. Intitulé` ; un point encore ouvert repris dans une revue suivante : `RB2 (repris). Intitulé` ; un point qui change de gravité : `RB4 (ex-RD3). Intitulé`. Aucun point : `Aucun`.
+Traitement d'un point, la cellule commence par l'un de ces mots-clés : corrigé (commit), test ajouté, spec amendée, exception acceptée (par qui, pourquoi), écarté (pourquoi), reporté (autre chantier, suite `Fn` de la section « Suites » du bilan, ou `reporté (tranche N)`), requalifié (`requalifié (RB4)`), sans objet. Une cellule vide ou sans mot-clé laisse le point ouvert : `atelier set-reviewed` et `atelier close-check` refusent alors.
+Informations : remarques du relecteur sans rien à trancher, sans identifiant ; elles s'écrivent en texte libre sous les tableaux, jamais dans un tableau. -->
+
+## Revue 1 : tranche 1 : 2026-12-23
+- Commit revu : 43333539f74ba0355477820a9beffd459edbea4f
+- Base : a421f428b9d76a3f8780a0d3b75999585e8b9a10 (origin/main)
+
+### Bloquant
+| Point | Fichier | Traitement |
+|---|---|---|
+| Aucun | | |
+
+### À discuter
+| Point | Fichier | Traitement |
+|---|---|---|
+| RD1. L'ADR 0064 perd une règle de l'ADR 0036 que le code applique | `adr/0064-supervision-par-chantier-table-qui-decide.md` | corrigé (08b7ffd) |
+| RD2. En `minimal`, la CLI dit que des points attendent l'utilisateur alors que l'IA doit les régler | `lib/review-points-validation.mjs:220` | corrigé (c4bcf13) |
+| RD3. Un report `reporté (Claude, …)` peut être mal lu selon la place de la tranche dans la parenthèse | `lib/review-points.mjs` (`POSTPONED_TO_SLICE`) | |
+
+- Informations :
+  - `review-points-validation.test.mjs` compte 399 lignes : le prochain ajout le fera scinder.
+  - L'accord sur `[FEAT-77 AC-2]` parle d'une assertion ; la seconde modifiée (liste d'attente) en découle.
+  - Un mot-clé sans motif (`écarté` seul) compte comme traité : l'AC-5 le signalera au dossier.
+  - Un `requalifié (RB7)` sans reprise donne `ai`, mais `set-reviewed` le refuse.
+  - Les skills et le site disent encore que `minimal` suit `light` : prévu aux tranches 7 à 10.
+- Bilan de la revue : aucun bloquant, deux corrections directes faites, une décision. AC-1, AC-2 et AC-3 couverts.
