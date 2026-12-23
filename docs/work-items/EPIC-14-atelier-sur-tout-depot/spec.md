@@ -24,7 +24,7 @@ Un développeur bénéficie de la méthode atelier (chantier identifié, spec si
 - Dans un projet qui a adopté atelier, rien ne change dans les habitudes, sauf que le chantier actif ne dépend plus d'une convention de nommage : branches et commits peuvent suivre n'importe quelle convention.
 - Dans un projet qui n'a pas adopté atelier, les fichiers de la méthode (configuration, chantiers, décisions) vivent dans un **dépôt compagnon**, un par mission, à côté du projet ou dans un dossier du projet ignoré par git. Le dépôt du client ne reçoit que du code, des tests et des commits ordinaires.
 - Plusieurs chantiers peuvent être menés en parallèle dans plusieurs copies de travail (clones ou worktrees), chacune avec son chantier actif.
-- La langue des documents suit le projet, celle des échanges suit l'utilisateur : un projet client en anglais reçoit spec, revue, bilan, commits et PR en anglais, pendant que le plugin parle français à un utilisateur francophone.
+- La langue des documents suit le chantier (par défaut celle du projet), celle des échanges suit l'utilisateur : un projet client en anglais reçoit spec, revue, bilan, commits et PR en anglais, pendant que le plugin parle français à un utilisateur francophone.
 
 On reconnaît que c'est fini quand un chantier complet (de `/atelier:new` à `/atelier:close`) peut être mené sur un dépôt client sans y laisser la moindre trace d'atelier.
 
@@ -88,11 +88,11 @@ Règles associées :
 
 **Langues.**
 - Deux langues distinctes :
-  - la **langue du projet** : fichiers d'atelier (templates, titres de sections, spec, revue, bilan), commits et PR. Elle se règle dans la configuration d'atelier (`.claude/atelier.json`, ou celle du compagnon), commitée et partagée par tous ceux qui travaillent sur le projet ; `fr` par défaut, ce qui ne change rien aux projets existants. Elle ne change pas tant qu'un chantier est ouvert : relue avec un autre dictionnaire, une spec perdrait en silence ses critères et ses amendements (SD7). C'est une règle documentée ; l'enfant « langues » décide s'il ajoute un contrôle (par exemple `check-spec` en échec quand une spec ouverte n'a aucun titre du dictionnaire courant) (SD12) ;
+  - la **langue des documents** : fichiers d'atelier (templates, titres de sections, spec, revue, bilan), commits et PR. Elle est propre à chaque chantier et portée par l'en-tête de sa spec ; une spec qui n'en déclare pas est en français. La **langue du projet**, réglée dans la configuration d'atelier (`.claude/atelier.json`, ou celle du compagnon), commitée et partagée par tous ceux qui travaillent sur le projet, donne la langue des nouveaux chantiers ; `fr` par défaut, ce qui ne change rien aux projets existants. Elle peut changer à tout moment : aucun document existant n'est relu dans une autre langue que la sienne ;
   - la **langue de l'utilisateur** : messages des hooks et de la CLI, questions des skills, présentation des revues. C'est un réglage personnel, jamais commité (par exemple `ATELIER_LANG` dans `~/.claude/settings.json`). Par défaut, c'est la langue du projet.
-- Les titres de sections que le code lit (`check-spec`, revue, clôture…) viennent d'un **dictionnaire par langue du projet**. Les messages destinés à l'utilisateur viennent d'un **catalogue par langue de l'utilisateur**, et citent les titres du dictionnaire du projet : un utilisateur francophone sur un projet anglais lit « section `Acceptance criteria` : aucun critère numéroté ».
-- Les skills et les agents sont écrits dans une langue pivot, l'anglais, et produisent les documents dans la langue du projet et les échanges dans celle de l'utilisateur.
-- Les noms de fichiers et de dossiers (`spec.md`, `review.md`, `report.md`, `docs/work-items/`), les clés d'en-tête et le scope de commit `docs(work-items)` ne se traduisent pas : ce sont des identifiants que le code lit (SD8).
+- Les titres de sections que le code lit (`check-spec`, revue, clôture…) viennent d'un **dictionnaire par langue des documents**. Les messages destinés à l'utilisateur viennent d'un **catalogue par langue de l'utilisateur**, et citent les titres du dictionnaire du document : un utilisateur francophone sur un chantier anglais lit « section `Acceptance criteria` : aucun critère numéroté ».
+- Les skills et les agents sont écrits dans une langue pivot, l'anglais, et produisent les documents dans la langue du chantier et les échanges dans celle de l'utilisateur.
+- Les noms de fichiers et de dossiers (`spec.md`, `review.md`, `report.md`, `docs/work-items/`), les clés d'en-tête et leurs valeurs (sauf `title`, `branch` et les noms de personnes), et le scope de commit `docs(work-items)` ne se traduisent pas : ce sont des identifiants que le code lit (SD8).
 - Langues livrées : français et anglais. Le site reste en français.
 - Prérequis : le vocabulaire lu par le code est centralisé en un seul endroit par REF-34 (lot 5 de l'EPIC-17), avant le premier enfant « langues ». REF-34 ne rend pas ce vocabulaire injectable : c'est le premier enfant « langues » qui le fait, et qui le prouve par la pseudo-langue (AC-9).
 
@@ -109,7 +109,7 @@ Règles associées :
 - Le nettoyage des entrées de pointeur des branches supprimées, et le rattachement automatique après un renommage de branche.
 - La synchronisation vers Notion.
 - La traduction du site, et toute autre langue que le français et l'anglais.
-- La traduction des chantiers existants quand la langue du projet change.
+- La traduction de chantiers existants.
 
 ## Amendements
 <!-- Après signature : une entrée datée par modification de la spec. -->
@@ -117,3 +117,4 @@ Règles associées :
 - 2026-11-28 : TEC-39 : les noms fixés par SD8 passent en anglais (`docs/work-items/`, `review.md`, `report.md`, scope `docs(work-items)`), dans la spec (Pourquoi et SD8) et le commentaire du plan ; la règle SD8 elle-même ne change pas.
 - 2026-11-30 : FEAT-46 (lot 1) : un chantier clos désigné par le pointeur reste lisible par `status` quand rien d'autre n'est actif (la clôture lit `baseBranch` après `set-status done`) ; le refus de `atelier use` pour code non commité ne vaut que pour un changement de chantier (la migration et `/atelier:new` ne quittent aucun chantier) ; le repli ignore les EPIC sans branche d'intégration, que seul le pointeur rend actifs. Aucun AC ne change.
 - 2026-12-10 : lot 7 (FEAT-111) : le dépôt compagnon peut aussi vivre dans un dossier du projet ignoré par git (`.atelier/companion/` de la copie principale par défaut), pas seulement ailleurs sur le disque ; il n'est un répertoire additionnel que hors de l'arbre de la copie. Vision et cadre « Dépôt compagnon » ajustés (dont la liste des fichiers locaux tolérés), aucun AC ne change. Cause : SD7 et SD19 de la relecture de FEAT-111, accord de Didier.
+- 2026-12-23 : lot 4 (FEAT-62) : la langue des documents se fixe par chantier, la configuration du projet n'en donnant que le défaut (ADR 0056 proposé) ; la règle SD7 (pas de changement de langue tant qu'un chantier est ouvert) et le contrôle envisagé en SD12 tombent, et les valeurs d'en-tête rejoignent les identifiants non traduits de SD8 (ADR 0057 proposé). Vision, cadre « Langues » et hors périmètre ajustés, aucun AC ne change. Cause : une langue unique par projet rend l'historique illisible dès qu'elle change.
