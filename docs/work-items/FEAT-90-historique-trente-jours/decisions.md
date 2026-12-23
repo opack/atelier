@@ -37,3 +37,9 @@ Une entrée écrite par l'IA sans accord de l'utilisateur, à tout niveau de sup
 - Documentés sans corriger : SD5 (la première valeur reste), parce que le cas est rare et demanderait de définir une « version actuelle » ; SD9 (anciens emplacements), parce que l'ADR 0037 exclut la double lecture.
 - SB1 : lire toute ligne du message ne suffit pas quand le squash ne reprend pas les messages (vérifié sur `eec07d3`, FIX-123, dont le débrayage n'est plus sur `main`).
 - Conséquence : AC-3 et AC-14 de l'EPIC-73 amendés ; suite à inscrire au bilan : à la clôture, reporter les débrayages dans le message de squash.
+
+## 2026-12-23 : traitement de la relance de spec (SD12 à SD17)
+- Contexte : second passage de `spec-critic`, sans point bloquant ; l'utilisateur a accepté les traitements proposés.
+- Corrigés dans la spec : SD12 à SD16.
+- Documenté sans corriger : SD17, parce qu'une clé de contrat de plus pèse plus lourd qu'un cas rare.
+- Conséquence : AC-14 de l'EPIC-73 amendé (rattachement par la décision que porte le commit).
