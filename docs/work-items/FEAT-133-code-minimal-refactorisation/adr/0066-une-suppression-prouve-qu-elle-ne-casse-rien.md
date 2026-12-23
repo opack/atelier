@@ -27,7 +27,8 @@ L'intérêt d'une suppression ne doit jamais avoir à se défendre : l'agent doi
 - **Preuves admises** : l'agent doit nommer l'une de ces deux preuves pour retirer du code existant :
   - le code est inatteignable : aucun appelant, usages dynamiques et externes compris ;
   - un test exerce le comportement que le code porte, et reste vert après la suppression.
-- **Réécriture** : remplacer du code par une forme plus courte ou plus claire doit s'appuyer sur la seconde preuve, y compris pour du code tout juste écrit.
+- **Réécriture** : remplacer du code par une forme plus courte doit s'appuyer sur la seconde preuve, y compris pour du code tout juste écrit ; clarifier du code existant aussi.
+- **Clarification du code de la tranche en cours** : jusqu'à la fin de la passe de refactorisation, l'agent peut le clarifier sans test (renommer un élément interne, extraire ou déplacer une fonction, aplatir une imbrication, retirer un commentaire devenu inutile), et le dit. Il ne doit alors retirer, fusionner ni modifier aucun cas, effet ou interface publique ; au moindre doute, la règle de la réécriture s'applique.
 - **Ajout de la tranche en cours** : jusqu'à la fin de la passe de refactorisation (l'étape où l'agent réduit le code de la tranche, une fois les contrôles verts), commité ou non, l'agent qui a écrit un ajout sans exigence doit le retirer, sans autre preuve, et le dire. Ensuite, cet ajout suit la règle du code existant.
 - **Relecteur en lecture seule** : il doit nommer la preuve ; celui qui corrige doit la constater, et rétablir le code si un test passe au rouge.
 - **Sans preuve**, le code doit rester en place et l'agent le signale, sans le présenter comme une correction à faire. Des contrôles verts (types, lint, tests qui n'exercent pas ce code) ne doivent jamais tenir lieu de preuve.
@@ -48,4 +49,5 @@ Aucun contenu de chantier : ni écart du code, ni plan d'action, ni correction ;
 - Un relecteur peut demander un retrait sans décrire de scénario d'échec, mais doit donner la preuve qu'il ne casse rien.
 - Coût : du code superflu mais non testé reste en place tant que personne n'écrit le test ou ne demande de le retirer.
 - Coût : un ajout utile dont l'agent ne voit pas l'exigence peut être retiré pendant la passe ; la relecture de conformité à la spec doit le rattraper.
+- Coût : une erreur de clarification sur du code non testé passe les contrôles ; seule la relecture du diff la rattrape.
 - Limite : c'est l'agent qui juge la preuve ; seule la relecture du diff rattrape une erreur.

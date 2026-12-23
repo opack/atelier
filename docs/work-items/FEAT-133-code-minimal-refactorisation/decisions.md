@@ -153,3 +153,9 @@ Une entrée écrite par l'IA sans accord de l'utilisateur, à tout niveau de sup
 - Contexte : `main` est en 0.43.0, la branche en 0.40.5 ; une version mineure posée maintenant (0.41.0) reculerait. La fusion a cinq conflits, dans des textes déjà revus.
 - Écarté : fusionner dans la tranche 3, parce que son diff se compte depuis le début de la tranche et mêlerait tout `main` à la revue.
 - Conséquence : fusion, puis `npm run version:minor`, avant la revue du chantier, qui relit les résolutions de conflits ligne à ligne (écart au plan).
+
+## 2026-12-23 : la passe réduit et clarifie, et clarifier le code de la tranche ne demande pas de test
+- Contexte : amendement du même jour ; un code court mais peu lisible sortait de la passe sans retouche. Remplace, pour le code de la tranche, la preuve exigée d'une réécriture qui clarifie (RD1, alignement de l'ADR 0066).
+- Écarté : exiger un test partout, parce que la passe ne clarifierait presque rien sans TDD.
+- Conséquence : clarté avant nombre de lignes ; les clarifications sans test sont citées. Risque accepté : une erreur sur du code non testé, que seule la revue du diff peut rattraper. EPIC-131 est amendé de même. La reprise se fait en tranche 3, les tranches 1 et 2 étant validées.
+- Portée : projet, ADR 0066

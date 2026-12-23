@@ -7,7 +7,7 @@ Des textes : agents, skill `build`, site. Ni commande CLI ni option ; une seule 
 Déroulé de la passe :
 
 1. **Premier vert**, constaté par `build` (`atelier checks`) : il vérifie `atelier tests-changed` en TDD, puis commite le code de la tranche, sans question et sans le pousser. `HEAD` est la version verte. Il écrit les décisions déjà rendues dans `decisions.md`, puis note `project.uncommitted` : ces fichiers précèdent la passe.
-2. **Passe** : `build` relance `implementer` avec cette seule mission. Il peut créer un fichier si la lisibilité ou une convention du projet le demande (découpage d'un gros fichier) ; un design pattern n'entre que s'il simplifie le code présent.
+2. **Passe** : `build` relance `implementer` avec cette seule mission, réduire et clarifier, la clarté l'emportant. Il peut créer un fichier si la lisibilité ou une convention du projet le demande (découpage d'un gros fichier) ; un design pattern n'entre que s'il simplifie le code présent.
 3. **Rouge pendant la passe** : `implementer` tente de corriger, deux essais au plus par réduction fautive, puis annule cette réduction seulement et garde les autres.
 4. **État rendu rouge, ou rouge constaté ensuite par `build`** : `build` rétablit la version verte en entier, sans relancer la passe, puis relance `atelier checks` :
    - `git restore --staged -- .`, sans quoi un renommage cache son fichier d'origine ;
@@ -35,7 +35,7 @@ Déroulé de la passe :
 
 1. Passe de refactorisation : `implementer.md` et `build/SKILL.md` (deux commits, passe, cas sans passe, rétablissement, résumé) — AC couverts : AC-1, AC-2, AC-3, AC-4, AC-5, AC-10 — TDD : non
 2. Consigne des sept autres agents et code supprimable (classement, retour en décision dans `build` §2 et `implementer`) — AC couverts : AC-1, AC-6 — TDD : non
-3. Essai, puis site — AC couverts : AC-7, AC-8, AC-9 — TDD : non
+3. Essai, puis site, puis reprise des textes de la tranche 1 (`implementer.md`, `build/SKILL.md`) selon l'amendement sur la clarification, `build` rejoué sur la spec d'essai — AC couverts : AC-2, AC-3, AC-7, AC-8, AC-9, AC-10 — TDD : non
 
 - L'essai ouvre la tranche 3 ; ses résultats vont dans `decisions.md` pour le bilan. Une retouche des textes qu'il révèle se fait dans cette tranche, notée comme écart au plan.
 - Après la revue de la tranche 3 et avant celle du chantier : fusion de `main` (cinq conflits, dans des textes déjà revus), puis version mineure. La revue du chantier relit les résolutions ligne à ligne.
