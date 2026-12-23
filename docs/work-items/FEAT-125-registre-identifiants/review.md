@@ -220,3 +220,30 @@
   - Prévu en tranche 6 : mentions de `reserves-id` (skills/new, site), codes 3 et 5 d'`adr new` dans la recette ADR.
   - `npm test` : 2838 réussis, 3 ignorés, 0 échec ; `check-commits` code 0 ; gel respecté.
 - Bilan de la revue : aucun bloquant, deux corrections de forme.
+
+## Revue 1 : tranche 6 : 2026-12-23
+- Commit revu : 28bfe29c0a26826b65611d455afd138268bc81cf
+- Base : 722907c08ea850140d2ecdea4a533868863f969d (slice_base)
+
+### Bloquant
+| Point | Fichier | Traitement |
+|---|---|---|
+| Aucun | | |
+
+### À discuter
+| Point | Fichier | Traitement |
+|---|---|---|
+| RD16. Renvois internes faux dans la skill `new` après la renumérotation des étapes (étape 7 au lieu de 8, « ci-dessous » au lieu de « ci-dessus ») | `plugins/atelier/skills/new/SKILL.md:44` | corrigé (f7e7175) |
+| RD17. Cas « aucun remote » mal décrit : code 0 dit « réservé », code 3 de `--check` dit « noté » alors que rien ne l'est | `plugins/atelier/skills/new/SKILL.md:51` | corrigé (f7e7175) |
+
+- Informations :
+  - La skill `adr` ne dit rien sans aucun remote, alors que l'ADR 0055 demande de signaler l'absence ou l'échec de la récupération : lecture héritée de l'ADR 0047, pas une régression de la tranche.
+  - `site/fondations/chantier.md`, § Travailler hors ligne : la liste des cas de réservation impossible omet « cinq refus » (cité plus haut sur la page).
+  - Skill `new` l.150 : « numéro déjà réservé au registre par `atelier adr new` », inexact après un code 3, sans conséquence.
+  - Skill `new` l.54 : le code 1 couvre aussi d'autres causes que l'usage (configuration absente).
+  - Garde `adrRecipeProblems` textuelle ; `(?!-docs)` laisse passer un « commit-docs … seul » : limite consignée.
+  - Tests de FIX-118 réécrits sur U15, étiquettes gardées, test `[FEAT-125 AC-13]` ajouté ; aucun test d'une tranche précédente de FEAT-125 touché.
+  - Version 0.40.0 et rupture annoncée (« Mise à jour vers 0.40 », titre en dur).
+  - Plus aucune mention de `reserves-id`, `propose ADR NNNN` ni de réservation par le push du brouillon, hors l'annonce de rupture.
+  - `npm test` : 2839 réussis, 3 ignorés, 0 échec ; `check-commits` code 0.
+- Bilan de la revue : aucun bloquant, deux corrections de texte.
