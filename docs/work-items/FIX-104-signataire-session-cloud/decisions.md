@@ -49,3 +49,18 @@ Une entrée écrite par l'IA sans accord de l'utilisateur, à tout niveau de sup
 - Contexte : la spec porte `tdd: yes` ; les tranches 3 (skills, essai en cloud) et 4 (site, version) ne livrent que de la prose et un essai manuel
 - Écarté : le TDD sur les tranches 3 et 4, parce qu'AC-8 à AC-10 se vérifient en revue ou par un essai ; une phrase dans `site/agent/collaborer.md`, parce qu'elle est hors de la spec
 - Conséquence : toutes les modifications de tests existants se font en tranche 1
+
+## 2026-12-23 : le refus faute de nom sort en code 2 pour les six commandes
+- Contexte : `sign`, `close-check` et `set-status` refusent en code 2, les refus d'`adr` sortent en code 1
+- Écarté : le code 1 pour `adr accept` et `adr reject`, parce que le même refus aurait deux codes
+- Conséquence : `requireUserName()` porte seule le message et le code
+
+## 2026-12-23 : une valeur d'`ATELIER_USER` qui n'est pas un texte compte comme absente
+- Contexte : un nombre dans les réglages ferait échouer `atelier status`, ce que la spec interdit
+- Écarté : la convertir en texte, parce qu'elle ne désigne pas un nom
+- Conséquence : la lecture passe à la variable, sinon à `null`
+
+## 2026-12-23 : `status --json` ne rend pas `userName` quand le compagnon est inutilisable
+- Contexte : cette sortie est imprimée à part, avant le résumé ordinaire ; la spec ne parle pas de ce cas
+- Écarté : l'y ajouter, parce que les skills s'arrêtent déjà sur le problème du compagnon
+- Conséquence : en tranche 3, `sign` et `close` traitent `companionProblem` avant de lire `userName`
