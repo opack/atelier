@@ -201,6 +201,12 @@ Une entrée écrite par l'IA sans accord de l'utilisateur, à tout niveau de sup
 - Langue inconnue sur un chantier signé : `status` et le bandeau sont traités à la tranche 9, avec l'étape `unreadable`. Écarté : un test et du code provisoires à la tranche 4, parce que le cas demande une modification à la main après la signature et que rien n'est livré avant la fin du chantier.
 - U2, AC-6 est rattaché aussi à la tranche 4 : le refus d'un titre français dans un plan anglais y est testé.
 
-## 2026-12-23 (Claude) : OD17, tranche reprise d'un chantier anglais qui a déjà des amendements
+## 2026-12-23 : OD17, tranche reprise d'un chantier anglais qui a déjà des amendements
 - Contexte : relevé par test-reviewer (tranche 4) ; `sliceResumed` compare la spec du début de la tranche et la spec actuelle, et aucun test anglais n'avait d'amendement au début : une conversion à moitié faite serait passée.
 - Conséquence : test ajouté avant le gel.
+
+## 2026-12-23 : tranche 4, choix d'implémentation, OD18 et OD19
+- `sliceResumed` lit les deux versions de la spec dans la langue de la version actuelle. Écarté : un paramètre `vocabulary`, parce que la fonction reçoit des specs avec leur en-tête et que la langue est figée à la signature.
+- `sliceState` ne lit la langue que s'il y a un plan : `status` répond encore sur un brouillon de langue inconnue sans plan.
+- OD18, commentaire de `sliceResumed` trop long : corrigé.
+- OD19, `new-tests` refuse une langue inconnue en code 2 par le message commun, sans l'objet JSON `error` : code gardé, à documenter sur le site à la tranche 13. Écarté : un motif `language-unknown` avec son test, pour un cas qui demande une modification à la main après la signature.
