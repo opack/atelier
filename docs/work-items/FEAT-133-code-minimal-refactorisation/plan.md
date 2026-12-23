@@ -26,8 +26,8 @@ Déroulé de la passe :
 - `site/fondations/principes.md` : huitième principe
 - `site/cycle/implementation.md`, `site/cycle/revue.md`, `site/agent/revue.md`, `site/reference/commandes.md` : la passe, les deux commits, le code supprimable ; dans `commandes.md`, le calcul de `codeCommitted` (RD5)
 - `site/cycle/tests.md`, `site/fondations/supervision.md` : classement d'un test redondant ; premier commit sans question ; moment où s'enregistre la trace d'`overfit-checker` (`implementation.md` aussi)
-- `site/guide/vue-ensemble.md` : ligne de l'étape 5
-- `plugins/atelier/.claude-plugin/plugin.json` : version mineure, par `npm run version:minor`
+- `site/guide/vue-ensemble.md` : ligne de l'étape 5 ; `site/guide/demarrage-rapide.md` : `build` refactorise
+- `plugins/atelier/.claude-plugin/plugin.json` : version mineure, par `npm run version:minor`, après la fusion de `main`
 
 `skills/review/SKILL.md` ne change pas : ses corrections passent par `build`, et le retour en décision y est déjà couvert.
 
@@ -35,9 +35,10 @@ Déroulé de la passe :
 
 1. Passe de refactorisation : `implementer.md` et `build/SKILL.md` (deux commits, passe, cas sans passe, rétablissement, résumé) — AC couverts : AC-1, AC-2, AC-3, AC-4, AC-5, AC-10 — TDD : non
 2. Consigne des sept autres agents et code supprimable (classement, retour en décision dans `build` §2 et `implementer`) — AC couverts : AC-1, AC-6 — TDD : non
-3. Essai, puis site et version mineure — AC couverts : AC-7, AC-8, AC-9 — TDD : non
+3. Essai, puis site — AC couverts : AC-7, AC-8, AC-9 — TDD : non
 
 - L'essai ouvre la tranche 3 ; ses résultats vont dans `decisions.md` pour le bilan. Une retouche des textes qu'il révèle se fait dans cette tranche, notée comme écart au plan.
+- Après la revue de la tranche 3 et avant celle du chantier : fusion de `main` (cinq conflits, dans des textes déjà revus), puis version mineure. La revue du chantier relit les résolutions ligne à ligne.
 - Les ADR 0061 et 0066 s'acceptent après l'essai et avant la clôture : un ADR accepté est figé.
 - AC-6 de l'EPIC : lancer son `wc -w` avant la tranche 1 et à la fin.
 

@@ -126,3 +126,30 @@ Une entrée écrite par l'IA sans accord de l'utilisateur, à tout niveau de sup
 - Contexte : l'ordre du cadre d'EPIC-131 place la suppression avant la réutilisation.
 - Écarté : le reprendre en entier, parce que le retrait d'un test suit l'ADR 0036, pas cette règle.
 - Conséquence : ne pas écrire, puis réutiliser, puis écrire le minimum.
+
+## 2026-12-23 : essai de l'AC-7
+- Contexte : projet jetable (ticket de caisse, Node), spec signée par l'utilisateur, supervision `light`, plugin de la branche (commit 525a038) ; `/atelier:write-tests` puis `/atelier:build` menés par `claude -p --plugin-dir`.
+- Résultat : AC-7 atteint.
+  - Ordre : premier vert, premier commit, passe, contrôles, `overfit-checker`, trace enregistrée en dernier.
+  - Code devenu inutile (`padLabel`, `LABEL_WIDTH`) : retiré avec sa preuve (aucune référence restante), dès le premier lancement d'`implementer` et non pendant la passe.
+  - Branche superflue, atteignable et non testée (quantité en chaîne) : laissée et signalée, jusque dans le résumé de `build`.
+  - Tests figés inchangés, 8 verts ; lignes avant et après : 24 et 24, « déjà minimal, rien à réduire », donc pas de second commit.
+- Coût de la passe : 9 s et 14 900 jetons pour `implementer`, environ 20 s avec le premier commit et les contrôles, sur 84 s de `build` (0,68 $ en tout).
+- Rétablissement éprouvé à la main dans un clone : fichiers modifié, supprimé, créé, renommé et documentation rétablis ; `decisions.md` et un fichier étranger non suivi intacts.
+- Limite : la passe n'a rien eu à réduire ; une réduction réelle, le second commit et un rouge pendant la passe n'ont pas été observés de bout en bout.
+- Conséquence : aucune retouche des skills ni des agents. Mots des skills et des agents : 46 373 avant la tranche 1, 47 789 à la fin de la tranche 2 (AC-6 de l'EPIC).
+
+## 2026-12-23 : la règle des preuves n'est expliquée que sur la page de la revue
+- Contexte : quatre pages du site en ont besoin.
+- Écarté : la redire sur la page de l'implémentation, parce que deux textes divergeraient.
+- Conséquence : `cycle/revue.md` la porte, les autres y renvoient. `guide/demarrage-rapide.md` change aussi (écart au plan) : la page disait que tout commit suit l'accord de l'utilisateur.
+
+## 2026-12-23 : les ADR 0061 et 0066 sont alignés sur les agents avant leur acceptation
+- Contexte : informations des revues 2 des tranches 1 et 2.
+- Écarté : laisser l'écart, parce que l'acceptation fige le texte.
+- Conséquence : un ajout sans exigence bloque s'il enfreint l'interdiction précise d'un autre ADR (0061) ; la preuve vaut aussi pour une réécriture qui clarifie (0066).
+
+## 2026-12-23 : `main` se fusionne et la version monte après la revue de la tranche 3
+- Contexte : `main` est en 0.43.0, la branche en 0.40.5 ; une version mineure posée maintenant (0.41.0) reculerait. La fusion a cinq conflits, dans des textes déjà revus.
+- Écarté : fusionner dans la tranche 3, parce que son diff se compte depuis le début de la tranche et mêlerait tout `main` à la revue.
+- Conséquence : fusion, puis `npm run version:minor`, avant la revue du chantier, qui relit les résolutions de conflits ligne à ligne (écart au plan).
