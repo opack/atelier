@@ -96,4 +96,39 @@ describe('atelier decisions in companion mode', () => {
     const both = warningOf(shallowProject, shallowCompanion) ?? ''
     for (const expected of [/git fetch --unshallow/, /projet/i, /compagnon/i]) assert.match(both, expected, 'les deux superficiels')
   })
+
+  it('une preuve ponctuelle nommée dans la spec du compagnon, dont le plan ne porte que des liens, se rattache aux tests du projet ; sans entrée « (Claude) » qui la cite, elle est signalée, avec le commit du compagnon [FEAT-82 AC-5, AC-6, AC-10]', () => {
+    const configDir = configDirectory()
+    const companion = companionRepository([])
+    const project = clientWithDecoys()
+    writeRegistry(configDir, { 'github.com/client/app': companion })
+    git(project, 'switch', '-q', '-c', 'feature/login')
+    const [cited, uncited] = ['ancien nom absent', 'ancienne option absente'].map((name) => ({ name, proof: `${ONE} › ${name}` }))
+    writeWorkItem(companion, {
+      id: ID, tdd: 'yes', relations: { supervision: 'minimal', signed_at: '2026-01-02', slice_tdd: 'yes' },
+      body: `## Preuves ponctuelles\n${[cited, uncited].map(({ proof }) => `- La forme a disparu : \`${proof}\` — écrite en tranche 1, retirée en tranche 1\n`).join('')}`,
+      files: {
+        'plan.md': `# Plan : ${ID}\n\n- AC-1 : ${cited.proof} (preuve retirée, voir decisions.md)\n- AC-1 : ${ONE} › le double de 1 vaut 2\n`,
+        'decisions.md': journalOf(...[cited, uncited].map(({ proof }) => journalEntry(`preuve ponctuelle \`${proof}\``, ['Dernier lancement : réussi, le 2026-01-05'], { marker: proof === cited.proof }))),
+      },
+    })
+    commitSpec(companion)
+    const named = headOf(companion)
+    pointTo(project, ID)
+
+    const lasting = "it('le double de 1 vaut 2', () => {\n  assert.equal(double(1), 2)\n})\n"
+    const proofs = [cited, uncited].map(({ name }, index) => `it('${name}', () => {\n  assert.equal(api.old${index}, undefined)\n})\n`)
+    commitFiles(project, { [ONE]: [lasting, ...proofs].join('\n') }, 'test: one')
+    const frozen = headOf(project).slice(0, 7)
+    commitFiles(project, { [ONE]: lasting }, 'test: remove one-off checks')
+    appendFileSync(join(workItemDirectoryOf(companion, ID), 'spec.md'), `\n## Amendements\n- 2026-01-03 : tests rouverts (gel quitté : ${frozen}) (Claude) : retrait des preuves\n- 2026-01-03 : tests regelés : ${headOf(project).slice(0, 7)}\n`)
+    commitSpec(companion)
+
+    const run = inClient(project, configDir, 'decisions', '--json')
+    assert.equal(run.status, 0, run.output)
+    const { entries } = JSON.parse(run.stdout)
+    const found = entries.map(({ category, reference, commit }) => [category, reference, commit]).sort()
+    assert.deepEqual(found, [[4, `2026-01-05 : preuve ponctuelle \`${cited.proof}\``, named], [4, uncited.proof, named]])
+    assert.match(entries.find(({ reference }) => reference === uncited.proof).problems.join('\n'), /non marqué Claude/)
+  })
 })
