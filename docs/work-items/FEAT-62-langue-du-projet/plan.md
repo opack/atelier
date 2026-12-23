@@ -49,6 +49,7 @@ Une tranche qui ne livre que des documents du dossier du chantier (journal, ADR 
 <!-- - risque : parade -->
 - Paramètre `vocabulary` oublié, lecture en français sans message : règle d'architecture et pseudo-langue.
 - `VOCABULARY` passé explicitement en attendant la conversion d'un module (tranches 2 à 9) : un test ajouté à la tranche 12 l'interdit dans `lib/`.
+- Espace facultatif avant les deux-points, reste à couvrir en tranche 4 : `reopeningStartOf` (`lib/tdd.mjs`, « (gel quitté : …) ») et `UNATTENDED_ENTRY` (`lib/slices.mjs`) l'exigent encore.
 - À relire ligne à ligne : `lib/write-guard.mjs`, `lib/cli/write-guard.mjs`, `parseAmendments`, `versionFacts`.
 - Garde : la comparaison lit `data[field] ?? ''`, donc une ligne `language:` vide ajoutée à une spec signée passerait inaperçue : distinguer l'absence avec `Object.hasOwn`.
 - Titres proches : `checkSpecParts` compare par préfixe (« Contexte » passerait pour « Context ») : exiger une frontière de mot.

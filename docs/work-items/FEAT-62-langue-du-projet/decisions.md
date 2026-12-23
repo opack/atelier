@@ -168,3 +168,7 @@ Une entrée écrite par l'IA sans accord de l'utilisateur, à tout niveau de sup
 - Contexte : relevés par overfit-checker (tranche 2) ; le code est juste, mais trois comportements ne sont protégés par aucun test.
 - OD10 : une commande écrit l'amendement dans la section de la langue de la spec. OD11 : une réouverture se reconnaît avec ou sans espace avant les deux-points. OD12 : `atelier status` ne plante pas sur un brouillon de langue inconnue et en donne la cause.
 - Conséquence : `test ajouté` pour les trois, avec la réouverture d'OD9.
+
+## 2026-12-23 (Claude) : OD13, le test d'OD12 refuse un repli sur le français
+- Contexte : relevé par test-reviewer au regel de la tranche 2 ; le brouillon du test avait un corps français complet, ce qui cachait une lecture en français après le signalement de la langue inconnue.
+- Conséquence : corrigé avant le gel ; le brouillon est vide et `specProblems` ne doit contenir que le problème de langue.
