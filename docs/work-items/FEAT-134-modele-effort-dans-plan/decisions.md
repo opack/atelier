@@ -30,3 +30,7 @@ Une entrée écrite par l'IA sans accord de l'utilisateur, à tout niveau de sup
 - Contexte : ce segment de l'ancienne ligne de tranche n'a pas été discuté avec la forme.
 - Écarté : le garder dans le titre ou le texte, parce que toute la configuration se lit dans le tableau.
 - Conséquence : à valider avec la signature de la spec.
+
+## 2026-12-23 : branche officielle de FEAT-134 : claude/peaceful-ritchie-0fzytn → feat/FEAT-134-modele-effort-dans-plan
+- Raison : nommer la branche selon la convention du projet, à la place de la branche imposée par la session cloud
+- Conséquence : claude/peaceful-ritchie-0fzytn existe encore avec son en-tête périmé ; feat/FEAT-134-modele-effort-dans-plan fait foi.

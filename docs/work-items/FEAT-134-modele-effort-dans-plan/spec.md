@@ -5,7 +5,7 @@ title: Modèle et effort par tranche dans le plan
 status: draft
 tdd: yes
 supervision: full    # full | light | minimal : vide = défaut du projet (full), fixé à la signature
-branch: claude/peaceful-ritchie-0fzytn
+branch: feat/FEAT-134-modele-effort-dans-plan
 created_at: 2026-12-23
 signed_by:
 signed_at:
