@@ -184,6 +184,27 @@ describe('atelier decisions: the lines that a one-off proof does not cover', () 
       assert.ok(reason.includes(lost), `${label} : ${lost} absent de « ${reason} »`)
     }
   })
+
+  // Nothing is exempted: the file is cited (a proof exempted as a whole would hide it), without « non rattaché » (exempted in part).
+  const assertNothingExempted = (before, after, name) => {
+    const proof = `${OLD} › ${name}`
+    const { directory } = frozenRepository({ [OLD]: before }, { plan: planOf(item(proof)), journal: journalOf(named(proof)) })
+    const reference = reopen(directory, { [OLD]: after })
+    const { category, reason } = entryOf(decisionsOf(directory), reference)
+    assert.equal(category, 2)
+    assert.ok(reason.includes(OLD), reason)
+    assert.ok(!reason.includes('non rattaché'), reason)
+  }
+
+  it('un nom cité ailleurs que dans une déclaration de test n’exempte aucune ligne : la boucle retirée figure en entier [FEAT-82 AC-6]', () => {
+    const loop = "for (const name of ['old', 'older']) {\n  it(name, () => {\n    assert.equal(api[name], undefined)\n  })\n}\n"
+    assertNothingExempted(`${loop}\n${lasting}`, lasting, 'old')
+  })
+
+  it('un nom porté par deux tests retirés n’exempte aucun des deux [FEAT-82 AC-6]', () => {
+    const twin = test(NAME, "  assert.ok(!names.includes('older'))\n")
+    assertNothingExempted(`${proofTest(NAME)}\n${twin}\n${lasting}`, lasting, NAME)
+  })
 })
 
 describe('atelier decisions: a one-off proof that no entry of the AI cites', () => {
@@ -208,5 +229,14 @@ describe('atelier decisions: a one-off proof that no entry of the AI cites', () 
     assertFlagged('avant le retrait')
     reopen(directory, { [OLD]: lasting, [OTHER]: null })
     assertFlagged('après le retrait')
+  })
+})
+
+describe('atelier decisions: what would hide one-off proofs', () => {
+  it('un commentaire HTML non refermé dans la section des preuves du plan est signalé au dossier, en première catégorie [FEAT-82 AC-5]', () => {
+    const { directory } = frozenRepository({ [OLD]: proofTest() }, { plan: planOf('<!-- à compléter\n', item(PROOF)) })
+    const { category, problems } = entryOf(decisionsOf(directory), 'plan.md')
+    assert.equal(category, 1)
+    assert.match(problems.join('\n'), /non refermé/)
   })
 })
