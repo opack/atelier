@@ -23,7 +23,7 @@ Un domaine pur `lib/registry.mjs` (format strict, sujets `reserve`, classement `
 2. Numéros en attente (fichier `<ID>\t<titre>` atomique et strict, numéro de repli, dernière récupération après refus, `next-id`, extraction `adr-inventory` ; ligne coupée à la première tabulation, le titre pouvant en contenir (RD4, revue 1 de la tranche 1) ; numéro de repli de chaque variante de branche invalide de l'AC-15 vérifié) — AC couverts : AC-4, AC-5, AC-10, AC-15, AC-26 — TDD : oui
 3. Rattrapage, `--sync`, `--drop`, code 5, `--json` (champ `reason` en codes stables dans tous les cas, texte dans un champ `message` : OD4 de la tranche 2) — AC couverts : AC-18, AC-19, AC-20, AC-21, AC-22, AC-24, AC-26 — TDD : oui
 4. Amorçage et `--check` — AC couverts : AC-1, AC-7, AC-23 — TDD : oui
-5. `adr new` par le registre, compagnon, retrait de `conventions reserves-id` — AC couverts : AC-6, AC-8, AC-11, AC-16, AC-25 — TDD : oui
+5. `adr new` par le registre, compagnon, retrait de `conventions reserves-id`, identité d'un numéro au rattrapage (identifiant et titre) — AC couverts : AC-6, AC-8, AC-11, AC-16, AC-25, AC-27 — TDD : oui
 6. Textes : skill `new`, recette de création d'un ADR et sa garde `adrRecipeProblems` inversée, skill `adr`, `templates/decisions.md`, site ; version mineure avant fusion — AC couverts : AC-12, AC-13, AC-14 — TDD : non
 
 ## Risques et points d'attention
