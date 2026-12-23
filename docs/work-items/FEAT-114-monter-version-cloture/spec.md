@@ -11,10 +11,10 @@ signed_by: Opack
 signed_at: 2026-12-10
 adrs_reviewed: 0045
 slice_tdd: yes
-tests_reviewed_at: 2026-12-23
-tests_commit: aa1dcc4
+tests_reviewed_at: 
+tests_commit: 
 slice: 2
-overfit_checked_at: 2026-12-23
+overfit_checked_at: 
 slice_base: 79d049a981c9058eb9a0a14153e6411b7b1aef36
 ---
 
@@ -157,3 +157,4 @@ Dépôts jetables des tests avec un `package.json` ou un `plugin.json` et un scr
 - 2026-12-23 : tests rouverts (gel quitté : 1a71d07) (Claude) : RD1 et RD4 : ajouter un test AC-10 (un fichier absent de tous les commits lus reste compté comme du code), un test AC-1 (chemins ./package.json, a//b et a\b refusés dans files) et un test AC-10 (octet non UTF-8 changé sur la ligne de version)
 - 2026-12-23 : tests regelés : b023e37
 - 2026-12-23 : si la commande du projet a commité elle-même, `bump-version` sort en erreur en nommant ce commit, sans le défaire ni rien restaurer (§2, AC-3), parce que restaurer ferait réapparaître l'ancienne version par-dessus ce commit ; un niveau hors de `patch`, `minor`, `major`, `none` est refusé sans lancer la commande du projet (§2, AC-6), parce que la skill passe l'argument tel quel et qu'aucun critère ne le disait.
+- 2026-12-23 : tests rouverts (gel quitté : aa1dcc4) (Claude) : OD5 : ajouter un test AC-3 où la commande du projet change aussi un fichier suivi mais ignoré par git
