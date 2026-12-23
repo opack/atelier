@@ -57,7 +57,7 @@ Les skills récupèrent le remote avant de numéroter un ADR et avant de l’acc
 
 ### L’enregistrement des verts
 
-Un contrôle [lancé par l’agent](./configuration#controle-lance-par-l-agent) est jugé sur sa commande et sa réponse, pas sur les conditions de son exécution :
+Un contrôle [lancé par l’agent](./configuration#controle-lance-par-l-agent) est jugé sur sa commande, son dossier courant et sa réponse, pas sur les autres conditions de son exécution :
 
 - un fichier modifié par un autre processus pendant la commande n’est pas vu : le vert porte sur l’état final ;
 - l’état du shell de l’agent (alias, fonctions, variables exportées comme `NODE_OPTIONS`) n’est pas vu ;
@@ -66,7 +66,7 @@ Un contrôle [lancé par l’agent](./configuration#controle-lance-par-l-agent) 
 - exception : un `cd` qui ramène à la racine (`cd .. && X` depuis un sous-dossier direct) est accepté, alors qu’atelier lancerait cette commande depuis la racine, donc ailleurs ;
 - un contrôle qui modifie des fichiers du dépôt n’est parfois pas reconnu (clé `bashEditDiff` ajoutée par Claude Code à la réponse), et la fin de tour le relance ;
 - une clé de réponse ou un paramètre ajouté par Claude Code éteint la reconnaissance, sans message ;
-- une commande lancée sur une autre machine (paramètre `_host`) est refusée ;
+- une commande lancée sur une autre machine (paramètre `_host`) n’est pas reconnue ;
 - Windows n’a pas été essayé ;
 - l’outil PowerShell n’est pas pris en compte.
 
