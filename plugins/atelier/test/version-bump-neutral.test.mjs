@@ -1,5 +1,6 @@
 import assert from 'node:assert/strict'
 import { before, beforeEach, describe, it } from 'node:test'
+import { filesNotOnlyBumped } from '../lib/version-bump.mjs'
 import { assertLine, atelierOk, atelierRun, commit, commitFiles, git, headOf, implementedSlice, pointTo, setHeader, specData, writeReview, writeWorkItem } from './helpers.mjs'
 import { clientWithDecoys, companionRepository, configDirectory, inClient, statusOf, writeRegistry } from './helpers-companion.mjs'
 import { configText, reviewedRepository, validVersion, versionedFiles, workItemStatus } from './helpers-version-bump.mjs'
@@ -168,6 +169,31 @@ describe('commits after the review', () => {
       assertLine(output, [/Revue obsolète/, /package\.json/])
     }
     assert.equal(specData(directory, 'FEAT-20').status, 'signed')
+  })
+})
+
+describe('declared file that is not in UTF-8', () => {
+  it('la revue est périmée quand un octet non UTF-8 en devient un autre sur la ligne de la version [FEAT-114 AC-10]', () => {
+    const LATIN1 = 'src/latin1.txt'
+    // 0xE9 and 0xE8 (é and è in latin1) are both invalid in UTF-8, where they read as the same character.
+    const versionLine = (number, byte) => Buffer.concat([Buffer.from(`version ${number} `), Buffer.from([byte]), Buffer.from('\n')])
+    const directory = reviewedRepository({ version: { ...validVersion, files: [LATIN1] }, files: { [LATIN1]: versionLine('1.2.3', 0xe9) } })
+    commitFiles(directory, { [LATIN1]: versionLine('1.2.4', 0xe9) }, 'chore: bump')
+    assert.equal(workItemStatus(directory).reviewState, 'current')
+    commitFiles(directory, { [LATIN1]: versionLine('1.2.5', 0xe8) }, 'chore: bump')
+    const { reviewState, reviewProblems } = workItemStatus(directory)
+    assert.equal(reviewState, 'stale')
+    assert.match(reviewProblems.join('\n'), /src\/latin1\.txt/)
+  })
+})
+
+describe('files left to the review once the commits are judged', () => {
+  it('seul un fichier changé par des commits neutres et par aucun autre est écarté : un fichier absent de tous les commits reste du code [FEAT-114 AC-10]', () => {
+    const commits = [
+      { files: ['bumped.json', 'both.json'], neutral: true },
+      { files: ['both.json', 'changed.mjs'], neutral: false },
+    ]
+    assert.deepEqual(filesNotOnlyBumped(['bumped.json', 'both.json', 'changed.mjs', 'unseen.json'], commits), ['both.json', 'changed.mjs', 'unseen.json'])
   })
 })
 

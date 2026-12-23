@@ -62,6 +62,13 @@ describe('version key of the configuration', () => {
     assert.deepEqual(keysNamedIn(atelierOk(directory, 'status')), ['files'])
   })
 
+  it('status signale un fichier dont le chemin n’est pas écrit comme git le liste [FEAT-114 AC-1]', () => {
+    for (const path of ['./package.json', 'a//b', 'a\\b']) {
+      writeConfig(directory, withKey('files', [path]))
+      for (const output of statusOutputs(directory)) assert.deepEqual(keysNamedIn(output), ['files'], `${path}\n${output}`)
+    }
+  })
+
   it('status ne signale rien pour une clé valide, quelle que soit la politique, ni sans clé version [FEAT-114 AC-1]', () => {
     for (const version of [undefined, ...['patch', 'minor', 'major', 'none'].map((onClose) => withKey('onClose', onClose))]) {
       writeConfig(directory, version)
