@@ -11,6 +11,7 @@ rel_parent: EPIC-55
 rel_origin: TEC-75/F1
 signed_by:
 signed_at:
+spec_reviewed_at: 2026-12-23
 ---
 
 # REF-120 Moins de git par commande de la CLI
