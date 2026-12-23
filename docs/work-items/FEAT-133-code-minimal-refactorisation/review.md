@@ -66,7 +66,7 @@ Informations : remarques du relecteur sans rien à trancher, sans identifiant ; 
 ### À discuter
 | Point | Fichier | Traitement |
 |---|---|---|
-| RD5. La référence du site décrit encore l'ancien calcul de `codeCommitted` | site/reference/commandes.md:38 | |
+| RD5. La référence du site décrit encore l'ancien calcul de `codeCommitted` | site/reference/commandes.md:38 | reporté (tranche 3) : la page y est déjà modifiée, accord de l'utilisateur |
 
 - Informations :
   - En tranche 1 ou tranche unique en TDD, une fois la trace enregistrée, le calcul dépend de la base de fusion : si la branche par défaut est inconnue ou contient déjà les commits du chantier, `status` propose `build`. Situations déjà documentées dans les limites du site ; `/atelier:review` à la main suffit.

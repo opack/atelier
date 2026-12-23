@@ -13,6 +13,11 @@ rel_parent: EPIC-131
 spec_reviewed_at: 2026-12-23
 slice_tdd: no
 adrs_reviewed: 0061
+slice: 2
+slice_base: 2b9cc97f34babb43af8a4b3867555baf33a6ed43
+tests_commit: 
+tests_reviewed_at: 
+overfit_checked_at: 
 ---
 
 # FEAT-133 Code minimal et refactorisation dans le cycle TDD
