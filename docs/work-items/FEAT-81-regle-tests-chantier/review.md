@@ -158,3 +158,34 @@ Informations : remarques du relecteur sans rien à trancher, sans identifiant ; 
   - La liste de ce qui peut manquer après une interruption ne cite pas le commit de retrait sans TDD ; `set-reviewed` refuse de toute façon du code non commité.
   - Au bilan : préciser ce que les deux revues ont joué en plus de l'essai consigné au journal (`full`, sans TDD et compagnon côté CLI seulement).
 - Bilan de la revue : RD17 à RD26 réglés, aucune régression.
+
+## Revue 1 : tranche 4 : 2026-12-23
+- Commit revu : 9a505aa3e179178d1027c4a7a375f8a2e15ed615
+- Base : 7e76096d637eaba13691f0809027a0ef00809c14 (`slice_base`)
+
+### Bloquant
+| Point | Fichier | Traitement |
+|---|---|---|
+| Aucun | | |
+
+### À discuter
+| Point | Fichier | Traitement |
+|---|---|---|
+| RD27. Une preuve découverte en route semble pouvoir être décidée par l'IA en `light` | `site/cycle/implementation.md:71`, `:86`, `site/fondations/supervision.md:36`, `site/reference/commandes.md:102`, `site/cycle/tests.md:35` | corrigé (c54a1a0) |
+| RD28. Le commit d'un retrait sur un `RB` contredit la condition du commit sans question | `site/cycle/implementation.md:50` | corrigé (c54a1a0) |
+| RD29. L'ordre du retrait ne couvre pas le cas du point `RB` | `site/cycle/implementation.md:54` | corrigé (c54a1a0) |
+| RD30. « Seule exception » laisse croire que le hook laisse passer le retrait | `site/cycle/implementation.md:17` | corrigé (c54a1a0) |
+| RD31. « Nommée mais jamais écrite » a perdu la condition décidée en RD16 | `site/cycle/cloture.md:52` | corrigé (c54a1a0) |
+| RD32. Le site ne dit pas que le refus vient de `/atelier:close`, pas de la CLI | `site/cycle/cloture.md:52` | corrigé (c54a1a0) |
+| RD33. Un lien relatif dans la checklist à copier dans la PR | `site/agent/revue.md:18` | corrigé (c54a1a0) |
+| RD34. L'écriture de la preuve manque là où le site dit quels tests s'écrivent | `site/cycle/tests.md:24`, `site/cycle/implementation.md:41` | corrigé (c54a1a0) |
+| RD35. Phrase fautive : « la PR ajoute son lien au bilan » | `site/cycle/cloture.md:50` | corrigé (c54a1a0) |
+
+- Informations :
+  - L'exception complète figure sur 14 lignes du site, dont 6 dans `cycle/tests.md` : conforme au plan, mais toute retouche doit les suivre toutes.
+  - Deux limites sont absentes du site : le résultat périmé si le code change sans rejeu (ADR 0058), et l'étape affichée après un regel tardif (suites du bilan).
+  - `site/reference/commandes.md` : les lignes `/atelier:plan` et `planner` omettaient les preuves ponctuelles ; complétées dans c54a1a0.
+  - `site/fondations/types.md` et `site/guide/demarrage-rapide.md:66` restent simplifiés, sans contredire la règle.
+  - `site/reference/commandes.md:69` imbrique trois niveaux de parenthèses : lourd, mais lisible.
+  - Avant la PR : la fusion d'`origin/main` (0.40.4) touche la ligne `version` ; garder 0.41.0.
+- Bilan de la revue : aucun bloquant ni décision ; neuf corrections directes faites sans question (supervision légère).
