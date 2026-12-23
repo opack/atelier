@@ -22,11 +22,11 @@ Contrat : `history` = `{ since, until, incomplete, mergesUnavailable, unattached
 - `lib/conventions.mjs` : `subjectPattern` retient le premier identifiant d'un sujet qui contient deux fois le motif (OD4).
 - `lib/overview.mjs` : une ligne d'assemblage, avec une valeur par défaut (des tests appellent `overviewModel` sans historique).
 - `lib/vocabulary.mjs` : `report.verdict`, `report.date`. `lib/write-guard.mjs` : `BYPASS_TRAILER`, repris par `lib/cli/write-guard.mjs` et `lib/history.mjs`.
-- `lib/cli/relations.mjs` : hash de la pointe de chaque branche, lu dans le `for-each-ref` de l'index.
+- `lib/cli/relations.mjs` : hash de la pointe de chaque branche, lu dans le `for-each-ref` de l'index (`%(objectname)`) ; `readProjectRefs`, branches et refs symboliques du dépôt du projet.
+- `lib/cli/problems.mjs` : `referenceFromRefs` exportée ; en compagnon, les branches du projet lues une seule fois, partagées avec l'historique.
 - `lib/cli/common.mjs` : `gitRaw` accepte une entrée standard (`input`).
 - `lib/cli/overview.mjs` : `generatedAt` calculé une fois, avant les lectures.
 - `lib/cli/merge-commit.mjs` : variante à hash complets extraite ; `mergeCommits` l'enveloppe, `atelier branches` ne change pas.
-- `lib/cli/relations.mjs` : `%(objectname)` ajouté à `REF_LIST_ARGUMENTS`.
 - `lib/overview-page-history.mjs` (nouveau) : rendu, échappement et `utcDate` reçus en paramètres (pas de cycle) ; `lib/overview-page.mjs` : une dizaine de lignes au plus, section entre « Incohérences » et « Relations ».
 - `types/overview.d.ts` : type de la section (aucun nom en `Warning`, sauf un avertissement).
 - `skills/overview/SKILL.md`, `site/reference/commandes.md`, `site/reference/limites.md`.

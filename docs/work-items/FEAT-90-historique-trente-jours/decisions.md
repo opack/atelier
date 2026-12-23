@@ -168,3 +168,11 @@ Une entrée écrite par l'IA sans accord de l'utilisateur, à tout niveau de sup
 - Aucun appel git de plus : les messages se lisent dans l'appel des commits de la fenêtre, les pointes des branches dans le `for-each-ref` de l'index.
 - OD6 (`overfit-checker`) : dans un clone superficiel, un débrayage de la branche par défaut sans identifiant peut être attribué à tort à un chantier, quand cette branche a avancé de plus que la profondeur du clone. À documenter dans Limites. Écarté : ne rien rattacher par la branche dans un clone superficiel, parce que les bons rattachements disparaîtraient aussi en session cloud.
 - Conséquence : plan corrigé ; une phrase de plus dans Limites, en tranche 7. Tranche 5 : le dépôt du projet devra recevoir ses propres branches et sa propre branche par défaut.
+
+## 2026-12-23 : choix d'implémentation de la tranche 5
+- Contexte : points que la spec et le plan laissaient ouverts, tranchés à l'implémentation, validés par l'utilisateur.
+- Une ligne `Atelier-Bypass:` dans un commit du compagnon n'est pas un débrayage : ce commit est traité comme un commit ordinaire. L'AC-15 dit « les débrayages du dépôt du projet ». Écarté : les montrer aussi. Sans test : `atelier commit-docs` n'écrit que le sujet, le cas demanderait un commit écrit à la main.
+- En compagnon, les branches du projet et sa branche par défaut sont lues une seule fois et partagées avec la section des incohérences. Écarté : un second `for-each-ref` propre à l'historique.
+- L'indicateur de clone superficiel est passé à la recherche des fusions. Écarté : un second `rev-parse` par dépôt.
+- `branchAttachments` n'est pas retouchée. Écarté : arrêter la propagation aux commits déjà livrés, sans effet visible à l'échelle de ce dépôt.
+- Conséquence : 18 appels git sur ce dépôt au lieu de 19 ; 23 au lieu de 16 dans un compagnon, nombre constant. Plan complété.
