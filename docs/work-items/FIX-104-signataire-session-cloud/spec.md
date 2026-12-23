@@ -2,14 +2,14 @@
 id: FIX-104
 type: FIX
 title: Signataire juste en session cloud
-status: draft
+status: signed
 tdd: yes
 supervision: full
 branch: fix/FIX-104-signataire-session-cloud
 created_at: 2026-12-08
 source: TEC-51/F6, TEC-95/F11
-signed_by:
-signed_at:
+signed_by: Opack
+signed_at: 2026-12-23
 rel_parent: EPIC-61
 rel_origin: TEC-51/F6, TEC-95/F11, FEAT-79/F3, FEAT-107/F5, FIX-118/F1
 spec_reviewed_at: 2026-12-23
