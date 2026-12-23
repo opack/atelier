@@ -8,7 +8,7 @@ Le **chantier** est l’unité de travail d’atelier : une modification du logi
 
 Format `<TYPE>-<numéro>` : `FEAT-412`, `FIX-431`, `TEC-437`.
 
-- Le **compteur est unique par projet**, tous types confondus. `FIX-431` peut suivre `FEAT-430`.
+- Le compteur est unique par projet, tous types confondus. `FIX-431` peut suivre `FEAT-430`.
 - Sans identifiant fourni, `/atelier:new` le réserve avec `atelier reserve <TYPE> '<titre>'` dans les [compteurs de la branche `atelier`](#la-branche-atelier-et-ses-compteurs), avant de créer la branche et le dossier. Un identifiant fourni sert seulement à [reprendre un numéro réservé](#reprendre-un-identifiant-reserve).
 - Un numéro réservé reste pris, même si le chantier est abandonné ou renuméroté.
 
@@ -33,9 +33,9 @@ Quand la branche n’existe pas encore sur le remote, la première réservation 
 
 ### Protéger la branche
 
-Chez l’hébergeur, protéger `atelier` contre le **force push** et la **suppression**, et rien d’autre : une règle qui exige une PR ou des statuts de CI ferait refuser chaque réservation. atelier ne la force ni ne la supprime jamais.
+Chez l’hébergeur, protéger `atelier` contre le force push et la suppression, et rien d’autre : une règle qui exige une PR ou des statuts de CI ferait refuser chaque réservation. atelier ne la force ni ne la supprime jamais.
 
-**L’exclure de la CI** : un workflow déclenché par tout push tournerait à chaque réservation. Avec GitHub Actions, ajouter `branches-ignore: [atelier]` sous `on.push` (inutile quand une liste `branches` qui ne la couvre pas filtre déjà le workflow).
+Exclure aussi la branche de la CI : un workflow déclenché par tout push tournerait à chaque réservation. Avec GitHub Actions, ajouter `branches-ignore: [atelier]` sous `on.push` (inutile quand une liste `branches` qui ne la couvre pas filtre déjà le workflow).
 
 ### Travailler hors ligne
 
