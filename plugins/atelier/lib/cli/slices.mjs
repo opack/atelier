@@ -5,11 +5,12 @@ import { join, resolve } from 'node:path'
 import { atelierRootOf, codeLogArguments, specStatus, projectDocumentPath, toProjectRelativePath, FIXED_NAMES } from '../common.mjs'
 import { epicPlanProblems } from '../epic-lots.mjs'
 import { isEpicHeader } from '../integration.mjs'
-import { checkPlanValues, commitsWithFilesOfLog, deliveredFiles, planProblems, sliceDocumentFiles, sliceIsDeclaredNoCode, sliceResumed, sliceState } from '../slices.mjs'
+import { parseRelations } from '../relations.mjs'
+import { checkPlanValues, commitsWithFilesOfLog, deliveredFiles, planProblems, sliceDocumentFiles, sliceIsDeclaredNoCode, sliceResumed, sliceState, withoutAtelierWrites } from '../slices.mjs'
 import { declaredSliceTdd } from '../tdd.mjs'
 import { VOCABULARY } from '../vocabulary.mjs'
 import { committedFileText, findProjectRoot, git, gitObjectExists, gitPaths, gitRaw, isAncestor, isAncestorOfHead, requireConfig } from './common.mjs'
-import { defaultBaseRef, defaultBranchName, requireActiveWorkItem } from './identifiers.mjs'
+import { defaultBaseRef, defaultBranchName, findWorkItemDirectory, requireActiveWorkItem } from './identifiers.mjs'
 import { baseRefOf, integrationBranchOf, integrationRefsOf } from './integration.mjs'
 import { updateSpec } from './spec.mjs'
 
@@ -52,9 +53,9 @@ export function refsToExclude(projectRoot, from, baseRefs) {
 
 // Files delivered by the current slice, committed since its start: `slice_base`, or for the first
 // slice the merge base with the work item's base (see baseRefOf: the default branch, or the
-// integration branch of its EPIC); null (no check) without one. See deliveredFiles for what counts;
-// for a slice declared without code deliverable, the documents of the work item's folder count too
-// (see sliceDocumentFiles).
+// integration branch of its EPIC); null (no check) without one. See withoutAtelierWrites and
+// deliveredFiles for what counts; for a slice declared without code deliverable, the documents of the
+// work item's folder count too (see sliceDocumentFiles).
 // Throws when the integration branch cannot be resolved. `index` reuses an index of work items
 // already built.
 export function sliceDeliveredFiles(projectRoot, config, workItem, sliceBase, testDriven, index = null) {
@@ -63,19 +64,27 @@ export function sliceDeliveredFiles(projectRoot, config, workItem, sliceBase, te
   const base = sliceBase ?? (baseRef ? git(projectRoot, ['merge-base', baseRef, 'HEAD']) : null)
   if (!base) return null
   const workItemFolder = projectDocumentPath(projectRoot, config, workItem.directory)
-  const baseRefs = integrationRefsOf(integration)
-  if (!sliceIsDeclaredNoCode(config, workItem)) {
-    return deliveredFiles(codeFilesSince(projectRoot, base, null, baseRefs), { workItemFolder, testDriven, config })
-  }
-  const commits = codeCommitsWithFilesSince(projectRoot, base, null, baseRefs).map((commit) => commit.files)
-  const delivered = deliveredFiles(commits.flat(), { workItemFolder, testDriven, config })
-  return [...new Set([...delivered, ...sliceDocumentFiles(commits, { workItemFolder, config })])]
+  const commits = codeCommitsWithFilesSince(projectRoot, base, null, integrationRefsOf(integration))
+  const parentPlans = parentPlanPaths(projectRoot, config, workItem)
+  const kept = withoutAtelierWrites(commits, { workItemFolder, parentPlans, config })
+  const delivered = deliveredFiles(kept.flat(), { workItemFolder, testDriven, config })
+  if (!sliceIsDeclaredNoCode(config, workItem)) return delivered
+  return [...new Set([...delivered, ...sliceDocumentFiles(commits.map(({ files }) => files), { workItemFolder, config })])]
 }
 
-// Same log as codeFilesSince, fallback included, commit by commit: { hash, parents, files }.
+// The `plan.md` of the parent EPIC declared by the work item (`rel_parent`), relative to the project
+// root; empty without a parent that has a folder here, and in companion mode.
+function parentPlanPaths(projectRoot, config, workItem) {
+  return parseRelations(workItem.spec?.data).parent
+    .map((id) => findWorkItemDirectory(projectRoot, config, id))
+    .map((directory) => directory && projectDocumentPath(projectRoot, config, join(directory, FIXED_NAMES.plan)))
+    .filter(Boolean)
+}
+
+// Same log as codeFilesSince, fallback included, commit by commit: { hash, parents, subject, files }.
 export function codeCommitsWithFilesSince(projectRoot, from, fallbackDiffMerges, baseRefs = []) {
   const logArguments = codeLogArguments({ from, excludedRefs: refsToExclude(projectRoot, from, baseRefs), fallbackDiffMerges })
-    .map((argument) => (argument === '--format=' ? '--format=%x01%H %P' : argument))
+    .map((argument) => (argument === '--format=' ? '--format=%x01%H%x09%P%x09%s' : argument))
   return commitsWithFilesOfLog(gitRaw(projectRoot, logArguments))
 }
 

@@ -3,7 +3,8 @@
 import { existsSync, readFileSync } from 'node:fs'
 import { join, resolve } from 'node:path'
 import { bandFooter, bandLines } from '../band.mjs'
-import { FIXED_NAMES, LOCAL_SETTINGS } from '../common.mjs'
+import { FIXED_NAMES } from '../common.mjs'
+import { LOCAL_SETTINGS } from '../common-code-paths.mjs'
 import { companionFolderNotice, copyNotice, copyState, excludesAtelier, ignoredCompanionNotice } from '../companion.mjs'
 import { excludeFilePath, localSettingsVersioned } from './companion.mjs'
 import { comparablePath, companionInTree, registeredAsCompanion } from './companion-roots.mjs'
@@ -11,7 +12,7 @@ import { conventionsOf } from '../conventions.mjs'
 import { codeCommittedMatters, companionProblemStep, nextAction, nextStep } from '../next-step.mjs'
 import { forkOf, isOnBranch, unattachedWorkItems } from '../pointer.mjs'
 import { reviewTraces } from '../review-traces.mjs'
-import { sliceLabel, sliceState } from '../slices.mjs'
+import { sliceCriteria, sliceLabel, sliceState } from '../slices.mjs'
 import { reducedCommandProblems } from '../checks.mjs'
 import { checkSpecParts, resolveSupervision, supervisionLabel } from '../spec.mjs'
 import { effectiveTdd, testDrivenPhase } from '../tdd.mjs'
@@ -168,6 +169,7 @@ export function readStatus(options) {
           testDrivenPhase: workItem.spec ? testDrivenPhase(workItem) : null,
           testsCommit: workItem.spec?.data.tests_commit || null,
           ...slicePosition(workItem),
+          sliceCriteria: sliceCriteria(workItem),
           resumedSlice: options.includes('--json') ? resumedSliceFact(projectRoot, config, workItem) : null,
           ...review,
           codeCommitted,
@@ -271,11 +273,11 @@ function formatStatus(summary, sliceModel) {
   return lines.join('\n')
 }
 
-// Whether files were delivered (see deliveredFiles) for the next step (see nextStep): in a slice
-// in TDD (effective TDD, see effectiveTdd), since the freeze of its tests, test files excluded;
-// otherwise since `slice_base` or the merge base with the work item's base, tests included. null
-// when it cannot change the next step, or cannot be computed (no base, git error, start of the
-// slice no longer an ancestor of HEAD).
+// Whether files were delivered (see withoutAtelierWrites and deliveredFiles) for the next step (see
+// nextStep): in a slice in TDD (effective TDD, see effectiveTdd), since the freeze of its tests, test
+// files excluded; otherwise since `slice_base` or the merge base with the work item's base, tests
+// included. null when it cannot change the next step, or cannot be computed (no base, git error,
+// start of the slice no longer an ancestor of HEAD).
 function codeCommittedFact(projectRoot, config, workItem, review, index = null) {
   if (!codeCommittedMatters(workItem, review)) return null
   try {

@@ -1,5 +1,5 @@
 {
-  "description": "atelier : blocage du code avant signature, contrôles avant de terminer, rappel du chantier actif, titre de session du chantier actif, bandeau d'état du chantier.",
+  "description": "atelier : blocage du code avant signature, contrôles avant de terminer, enregistrement d'un contrôle lancé par l'agent, rappel du chantier actif, titre de session du chantier actif, bandeau d'état du chantier.",
   "modules": ["./band.mjs"],
   "hooks": {
     "PreToolUse": [
@@ -7,6 +7,14 @@
         "matcher": "Edit|Write|MultiEdit|NotebookEdit",
         "hooks": [
           { "type": "command", "command": "node \"${CLAUDE_PLUGIN_ROOT}/bin/atelier\" hook-guard", "timeout": 10 }
+        ]
+      }
+    ],
+    "PostToolUse": [
+      {
+        "matcher": "Bash",
+        "hooks": [
+          { "type": "command", "command": "node \"${CLAUDE_PLUGIN_ROOT}/bin/atelier\" hook-checks", "timeout": 60 }
         ]
       }
     ],

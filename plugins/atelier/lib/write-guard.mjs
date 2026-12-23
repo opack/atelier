@@ -3,7 +3,8 @@
 
 import { ADR_CREATION_RECIPE, isProtectedAdrPath } from './adr.mjs'
 import { isAbsolute, normalize } from 'node:path'
-import { matchesAny, nonCodePaths, specStatus, FIXED_NAMES } from './common.mjs'
+import { matchesAny, specStatus, FIXED_NAMES } from './common.mjs'
+import { nonCodePaths } from './common-code-paths.mjs'
 import { configFile } from './companion.mjs'
 import { INTEGRATION_FIELD } from './integration.mjs'
 import { noActiveWorkItemMessage } from './pointer.mjs'

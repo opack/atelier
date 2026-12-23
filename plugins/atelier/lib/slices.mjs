@@ -1,8 +1,12 @@
 // Slices of a work item: their count in the plan and the slice in progress.
 // Pure functions: no access to the disk, git or the environment.
 
+import { posix } from 'node:path'
+
 import { escapeRegExp, FIXED_NAMES, matchesAny } from './common.mjs'
+import { followUpClosingId, resolveTemplate } from './conventions.mjs'
 import { criterionIds, listedCriteria } from './criteria.mjs'
+import { workItemIdFromDirectoryName } from './identifiers.mjs'
 import { ENTRY_START, parseAmendments } from './spec.mjs'
 import { VOCABULARY } from './vocabulary.mjs'
 
@@ -84,6 +88,24 @@ function sliceAttributes(text) {
 function specCriteria(body) {
   const text = (body ?? '').replace(/\r\n/g, '\n').replace(/<!--[\s\S]*?-->/g, '')
   return [...new Set(listedCriteria(text))]
+}
+
+// Acceptance criteria of the slice in progress: those plan.md gives to the current slice (none when
+// the plan no longer has it), all those of the spec for a work item with a single slice and for the
+// review of the whole work item. Null without a spec, for an EPIC and for a SPIKE without TDD.
+export function sliceCriteria(workItem) {
+  const data = workItem?.spec?.data
+  if (!data || (data.type ?? '').toUpperCase() === 'EPIC') {
+    return null
+  }
+  const { model, slice } = sliceState(workItem)
+  if (model === 'none') {
+    return null
+  }
+  if (model === 'sliced' && slice !== WORK_ITEM_REVIEW) {
+    return planSlices(workItem.plan).find((entry) => entry.number === slice)?.criteria ?? []
+  }
+  return specCriteria(workItem.spec.body)
 }
 
 // Problems of the plan of a work item, checked by `atelier check-plan` before the plan is
@@ -200,11 +222,35 @@ export function sliceLabel(slice, sliceCount) {
   return slice > sliceCount ? `Tranche ${slice} (absente du plan)` : `Tranche ${slice}/${sliceCount}`
 }
 
-// Files delivered by a slice among `files` (committed since its start): all of them except those of
-// the active work item's own folder (`workItemFolder`, relative to the project root, no trailing
-// slash) and `.atelier/**`; in a slice in TDD (`testDriven`), test files (`config.testPaths`) do not
-// count either, they are committed and frozen before the implementation. A sibling folder sharing
-// the prefix of the work item's folder is not part of it.
+// Files of each commit of `commits` ({ subject, files }) without what atelier itself writes in the
+// folder of another work item (FIX-130), which no slice delivers: the report of the work item whose
+// follow-up the commit closes (see followUpClosingId; a refused `commitFormat` recognises none), and
+// the plans of the parent EPIC (`parentPlans`, relative to the project root), whatever the commit.
+// Nothing is removed in companion mode (`workItemFolder` null): those documents are not in the code
+// repository.
+export function withoutAtelierWrites(commits, { workItemFolder, parentPlans, config }) {
+  if (workItemFolder === null) {
+    return commits.map(({ files }) => files)
+  }
+  const { template, error } = resolveTemplate(config, 'commitFormat')
+  const fold = (path) => (config.ignoreCase ? path.toLowerCase() : path)
+  const workItemsFolder = fold(posix.dirname(workItemFolder))
+  const isReportOf = (file, id) => fold(posix.basename(file)) === fold(FIXED_NAMES.report)
+    && fold(posix.dirname(posix.dirname(file))) === workItemsFolder
+    && workItemIdFromDirectoryName(posix.basename(posix.dirname(file))) === id.toUpperCase()
+  return commits.map(({ subject, files }) => {
+    const closed = error ? null : followUpClosingId(template, subject)
+    return files.filter((file) => (
+      !matchesAny(file, parentPlans, config.ignoreCase) && !(closed && isReportOf(file, closed))
+    ))
+  })
+}
+
+// Files delivered by a slice among `files` (committed since its start, see withoutAtelierWrites): all
+// of them except those of the active work item's own folder (`workItemFolder`, relative to the project
+// root, no trailing slash) and `.atelier/**`; in a slice in TDD (`testDriven`), test files
+// (`config.testPaths`) do not count either, they are committed and frozen before the implementation.
+// A sibling folder sharing the prefix of the work item's folder is not part of it.
 export function deliveredFiles(files, { workItemFolder, testDriven, config }) {
   // No folder of the work item in the code repository (companion mode): only `.atelier/` is excluded.
   const excluded = workItemFolder === null ? ['.atelier/**'] : [`${workItemFolder}/**`, '.atelier/**']
@@ -240,14 +286,15 @@ export function sliceIsDeclaredNoCode(config, workItem) {
 // Byte 0x01 (`%x01`) starting each commit in the log of codeCommitsWithFilesSince, never part of a path.
 const COMMIT_MARK = '\x01'
 
-// Commits from the output of a `git log -z --name-only --format=%x01%H %P`: { hash, parents, files }.
+// Commits from the output of a `git log -z --name-only --format=%x01%H%x09%P%x09%s`: { hash, parents,
+// subject, files } each.
 export function commitsWithFilesOfLog(output) {
   const commits = []
   for (const token of output.split('\0')) {
     const value = token.replace(/^\n+/, '')
     if (value.startsWith(COMMIT_MARK)) {
-      const [hash, ...parents] = value.slice(1).split(' ').filter(Boolean)
-      commits.push({ hash, parents, files: [] })
+      const [hash, parents, ...subject] = value.slice(COMMIT_MARK.length).split('\t')
+      commits.push({ hash, parents: parents.split(' ').filter(Boolean), subject: subject.join('\t'), files: [] })
     } else if (value && commits.length) {
       commits.at(-1).files.push(value)
     }

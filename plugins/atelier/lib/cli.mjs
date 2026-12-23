@@ -9,6 +9,7 @@ import { commandBranches } from './cli/branches.mjs'
 import { commandBumpVersion } from './cli/version-bump.mjs'
 import { commandCheckMerge } from './cli/check-merge.mjs'
 import { commandChecks } from './cli/checks.mjs'
+import { hookChecks } from './cli/checks-hook.mjs'
 import { commandCompanion } from './cli/companion.mjs'
 import { commandCommitDocs } from './cli/commit-docs.mjs'
 import { commandCheckCommits, commandConventions } from './cli/conventions.mjs'
@@ -17,7 +18,7 @@ import { commandCheckProcess, commandTemplate } from './cli/docs.mjs'
 import { commandCloseFollowUp, commandFollowUps } from './cli/follow-ups.mjs'
 import { commandEpicLot } from './cli/epic-lots.mjs'
 import { commandNewTests } from './cli/new-tests.mjs'
-import { clearBaseRefCache, commandNextId } from './cli/identifiers.mjs'
+import { clearBaseRefCache } from './cli/identifiers.mjs'
 import { commandList } from './cli/list.mjs'
 import { commandOpen, commandPath } from './cli/list-open.mjs'
 import { commandOverview } from './cli/overview.mjs'
@@ -25,6 +26,7 @@ import { commandBase } from './cli/integration.mjs'
 import { commandMove } from './cli/pointer-move.mjs'
 import { commandUse } from './cli/pointer-use.mjs'
 import { commandStatus, hookSessionStart } from './cli/next-step.mjs'
+import { commandNextId, commandReserve } from './cli/registry-command.mjs'
 import { commandRecordReview } from './cli/review-traces.mjs'
 import { commandRemote } from './cli/remote-command.mjs'
 import { clearRemoteCache } from './cli/remote.mjs'
@@ -43,6 +45,7 @@ import { commandBypass, hookGuard } from './cli/write-guard.mjs'
 export const commands = {
   [FIXED_NAMES.adr]: commandAdr,
   'next-id': commandNextId,
+  reserve: commandReserve,
   'new-tests': commandNewTests,
   conventions: commandConventions,
   'check-commits': commandCheckCommits,
@@ -86,6 +89,7 @@ export const commands = {
   'agent-settings': commandAgentSettings,
   'hook-guard': hookGuard,
   'hook-gate': hookGate,
+  'hook-checks': hookChecks,
   'hook-session-start': hookSessionStart,
   'hook-title': hookTitle,
 }

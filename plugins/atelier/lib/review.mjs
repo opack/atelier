@@ -1,7 +1,8 @@
 // Review of a work item: code that counts, whether the recorded review still covers it, set-reviewed.
 // Pure functions: no access to the disk, git or the environment.
 
-import { LOCAL_SETTINGS, matchesAny, nonCodePaths, specStatus, DEFAULT_CONFIG, FIXED_NAMES } from './common.mjs'
+import { matchesAny, specStatus, DEFAULT_CONFIG, FIXED_NAMES } from './common.mjs'
+import { LOCAL_SETTINGS, nonCodePaths } from './common-code-paths.mjs'
 import { buildCommitSubject } from './conventions.mjs'
 import { parseReviewPoints, reviewPointProblems } from './review-points.mjs'
 import { noLaterSectionRefusal, reviewSectionRefusal } from './review-sections.mjs'
@@ -65,14 +66,14 @@ export function reviewState(facts) {
 // tests_commit) }. The points of `workItem.reviewText` (working copy of review.md) must all be treated.
 // `sliceBaseIsAncestor` is false when `slice_base` is no longer an ancestor of HEAD;
 // `sliceDeliveredFiles` are the files delivered since the start of the current slice (see
-// deliveredFiles), or null when the review is not that of a slice of a work item with several
-// slices; `testDriven` is the effective TDD of the slice (see effectiveTdd): its tests do not count
-// as delivered, and the overfit-checker trace is required (reviewTraceRefusal); `declaredNoCode`
-// tells that the plan declares the slice without code deliverable (the refusal as empty then names
-// that declaration). review.md must hold a section of the scope under review, with no malformed
-// review title (reviewSectionRefusal); `laterSection` is false when a review of the work item is
-// recorded and no section reviews a later commit (see laterSectionCandidates), null when the check
-// does not apply.
+// withoutAtelierWrites and deliveredFiles), or null when the review is not that of a slice of a work
+// item with several slices; `testDriven` is the effective TDD of the slice (see effectiveTdd): its
+// tests do not count as delivered, and the overfit-checker trace is required (reviewTraceRefusal);
+// `declaredNoCode` tells that the plan declares the slice without code deliverable (the refusal as
+// empty then names that declaration). review.md must hold a section of the scope under review, with no
+// malformed review title (reviewSectionRefusal); `laterSection` is false when a review of the work
+// item is recorded and no section reviews a later commit (see laterSectionCandidates), null when the
+// check does not apply.
 export function setReviewedRefusal({ workItem, uncommittedCode, specUncommitted, changedTests, sliceBaseIsAncestor = null, sliceDeliveredFiles = null, testDriven = false, declaredNoCode = false, laterSection = null }) {
   if (specStatus(workItem?.spec) !== 'signed') {
     return `la spec de ${workItem?.id ?? 'ce chantier'} n’est pas signée.`
@@ -102,7 +103,7 @@ export function setReviewedRefusal({ workItem, uncommittedCode, specUncommitted,
     if (declaredNoCode) {
       return `tranche vide : la tranche est déclarée « ${VOCABULARY.plan.noCode} », mais aucun document du dossier du chantier (hors ${FIXED_NAMES.spec} et ${FIXED_NAMES.review}) n’a été commité depuis le début de la tranche dans un commit qui ne touche ni l’un ni l’autre. Commite le livrable de la tranche avant de la faire valider.`
     }
-    return `tranche vide : rien n’a été commité hors du dossier du chantier depuis le début de la tranche.${tests} Implémente-la (/atelier:build) avant de la faire valider.`
+    return `tranche vide : rien n’a été commité hors du dossier du chantier depuis le début de la tranche. La fermeture d’une suite et le plan de l’EPIC parent ne comptent pas.${tests} Implémente-la (/atelier:build) avant de la faire valider.`
   }
   const sectionRefusal = reviewSectionRefusal(workItem)
   if (sectionRefusal) {

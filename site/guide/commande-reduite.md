@@ -91,7 +91,7 @@ Le script doit rendre le code de sortie du lanceur : 0 si tout passe, autre chos
 
 - **Une fin de tour plus rapide** : seuls les tests choisis par la commande réduite tournent.
 - **Une liste limitée à ce qui a changé depuis le dernier vert**, réduit ou complet. Après un vert réduit, la liste du tour suivant part de cet état, pas du dernier vert complet.
-- **Un vert réduit ne vaut que pour la fin de tour.** `atelier checks` (que lance la revue), `close-check` et `set-status done` ne réutilisent qu’un vert complet : sur un état vert au niveau réduit, ils lancent les commandes complètes. Seuls eux, et la fin de tour quand elle a tout lancé au niveau complet, enregistrent un vert complet.
+- **Un vert réduit ne vaut que pour la fin de tour.** `atelier checks` (que lance la revue), `close-check` et `set-status done` ne réutilisent qu’un vert complet : sur un état vert au niveau réduit, ils lancent les commandes complètes. Un vert complet vient de ces trois commandes, de la fin de tour quand elle a tout lancé au niveau complet, ou des [commandes complètes lancées à l’identique par l’agent](../reference/configuration#controle-lance-par-l-agent), une fois tous les contrôles passés sur le même état.
 - **Le rattrapage se fait à la revue et à la clôture**, qui exigent un vert complet. Un test que la commande réduite n’a pas choisi n’est vu qu’à ce moment-là.
 
 ## Le risque d’une commande trop étroite

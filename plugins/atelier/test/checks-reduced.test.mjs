@@ -4,41 +4,11 @@ import { existsSync, mkdirSync, readFileSync, renameSync, writeFileSync } from '
 import path, { join } from 'node:path'
 import { describe, it } from 'node:test'
 import { atelierBin, atelierRun, commitFiles, git, makeSlicedRepository, environmentChanges, runCli, temporaryDirectory } from './helpers.mjs'
+import { makeProbe } from './helpers-checks.mjs'
 
 // Runs of reduced commands in a real repository (FEAT-98, slice 2): the hook by the binary, with its
 // input, and `atelier checks` in the test process, with probe checks that record the level they were
 // run at and the list they received.
-
-// A probe script outside the repository. `node probe.cjs <check> <level> [fail]` appends
-// `<check>:<level>` to runs.log, copies the file named by ATELIER_CHANGED_FILES (when set) to
-// list-<check>.txt and the variable itself to env-<check>.txt, then exits 1 with `fail`.
-function makeProbe() {
-  const folder = temporaryDirectory('atelier-feat98-probe-')
-  const probe = join(folder, 'probe.cjs')
-  writeFileSync(probe, [
-    "const fs = require('fs'), path = require('path')",
-    'const [check, level, fail] = process.argv.slice(2)',
-    "fs.appendFileSync(path.join(__dirname, 'runs.log'), `${check}:${level}\\n`)",
-    'const listFile = process.env.ATELIER_CHANGED_FILES',
-    'if (listFile) {',
-    "  fs.writeFileSync(path.join(__dirname, `env-${check}.txt`), listFile)",
-    "  fs.writeFileSync(path.join(__dirname, `list-${check}.txt`), fs.readFileSync(listFile, 'utf8'))",
-    '}',
-    "if (fail === 'fail') { console.log(`${check} failed`); process.exit(1) }",
-    '',
-  ].join('\n'))
-  const read = (name) => (existsSync(join(folder, name)) ? readFileSync(join(folder, name), 'utf8') : null)
-  return {
-    command: (check, level, fail = false) => `node "${probe.replace(/\\/g, '/')}" ${check} ${level}${fail ? ' fail' : ''}`,
-    runs: () => (read('runs.log') ?? '').split('\n').filter(Boolean),
-    // The list received by `check`: its lines, sorted (null when no list was given).
-    list: (check) => {
-      const text = read(`list-${check}.txt`)
-      return text === null ? null : text.split(/\r?\n/).filter(Boolean).sort()
-    },
-    env: (check) => read(`env-${check}.txt`),
-  }
-}
 
 // A signed work item without TDD (the hook runs the checks), its checks built from `checks`
 // (name → { reduced: bool, fails: bool, reducedFails: bool }), `files` committed with them.

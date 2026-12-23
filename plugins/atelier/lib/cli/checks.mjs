@@ -1,12 +1,13 @@
-// Checks run by the checks command, the closing check and the stop hook, cached per working tree;
-// also how a command of the project is run.
+// Checks run by the checks command, the closing check and the stop hook, cached per working tree
+// (the hook of the agent's own runs records its pass in the same state, see checks-hook.mjs); also
+// how a command of the project is run.
 
 import { execFileSync, spawnSync } from 'node:child_process'
 import { existsSync, readFileSync, writeFileSync } from 'node:fs'
 import { join } from 'node:path'
 import { checksGreenOn, checksPlan, withGreen } from '../checks.mjs'
 import { ensureAtelierDirectory } from './companion.mjs'
-import { findProjectRoot, gitPaths, requireConfig } from './common.mjs'
+import { findProjectRoot, gitPaths, requireConfig, writeJsonAtomically } from './common.mjs'
 
 // ---------- Running the checks ----------
 
@@ -77,12 +78,18 @@ export function runChecksOnce(projectRoot, config, { force = false } = {}) {
   const failure = runChecks(projectRoot, config, checksPlan(config, null), null)
   if (!failure && tree !== null) {
     try {
-      writeFileSync(gateStatePath(projectRoot), JSON.stringify(withGreen(cachedGateState(projectRoot), tree, 'full'), null, 2))
+      writeGateState(projectRoot, withGreen(cachedGateState(projectRoot), tree, 'full'))
     } catch {
       // The pass is only a cache: failing to record it means running the checks again next time.
     }
   }
   return { failure, reused: false }
+}
+
+// Writes the gate state atomically, so that a run of the checks in parallel never reads half a file (and
+// then drops the other keys). Throws when it cannot: each caller decides.
+export function writeGateState(projectRoot, state) {
+  writeJsonAtomically(gateStatePath(projectRoot), state)
 }
 
 export function commandChecks(options) {
@@ -104,7 +111,7 @@ export function commandChecks(options) {
     : `✅ ${names}`)
 }
 
-export function gateStatePath(projectRoot) {
+function gateStatePath(projectRoot) {
   return join(projectRoot, '.atelier', 'gate.json')
 }
 
@@ -123,7 +130,7 @@ function cachedGateState(projectRoot) {
 }
 
 // Id of the working tree, or null when git cannot compute it (no repository, `.atelier` unusable).
-function currentTreeId(projectRoot, config) {
+export function currentTreeId(projectRoot, config) {
   try {
     ensureAtelierDirectory(projectRoot, config)
     return workingTreeId(projectRoot)

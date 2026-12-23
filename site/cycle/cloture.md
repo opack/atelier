@@ -45,6 +45,16 @@ Un extrait de code utile à la conclusion se recopie dans le bilan : il n’y a 
 
 Pour un `FIX`, s’y ajoute la cause réelle (confirmée ou non) et les autres endroits où le même schéma existe. Pour un `SPIKE`, la réponse à la question, l’extrait de code utile à la conclusion (le code étant retiré), et la suite `Fn` que porte chaque « autre fichier » ramené à la base.
 
+### Preuves ponctuelles au bilan
+
+Un chantier qui a eu une [preuve ponctuelle](./tests#tests-du-projet-et-tests-de-chantier) cite, sous le tableau « Livré vs spécifié », chaque preuve retirée d’après sa trace dans `decisions.md` : `fichier › nom`, ce qu’elle prouvait, commit où elle figurait, résultat de son dernier lancement et PR qui garde ce commit. Un AC qu’elle seule couvrait la nomme comme test. Sans preuve, il n’y a rien à écrire.
+
+Après une fusion par squash, ce commit n’est plus dans l’historique de la branche par défaut : seule la PR le garde. Quand la PR est créée après la clôture, son lien est ajouté au bilan par un commit de documents, poussé avant la fusion. Sans PR, le bilan le dit : rien ne garantit que le commit survive.
+
+La clôture s’arrête sur une preuve encore dans la suite (retour à la [revue](./revue#tests-de-chantier-et-preuves-ponctuelles)) et sur une preuve retirée sans trace : l’utilisateur choisit alors de la faire rejouer pour compléter la trace, ou d’écrire au bilan qu’elle n’est pas tracée. Un rejeu en échec bloque la clôture. Une preuve nommée mais jamais écrite, réécrite en invariant, est signalée au bilan sans arrêt si `decisions.md` ou `review.md` le dit, ou si l’invariant qui la remplace est dans la suite ; dans le doute, elle est traitée comme retirée sans trace.
+
+Ces arrêts sont ceux de la commande `/atelier:close`. `atelier close-check` ne connaît pas les preuves ponctuelles, et aucun contrôle automatique ne vérifie la règle : la revue en répond.
+
 ## 3. Verdict
 
 L’utilisateur rend le verdict : accepté, accepté avec exceptions (à préciser), ou refusé (avec ce qui est à reprendre). Le verdict est inscrit dans le bilan avec le nom de l’utilisateur et la date.

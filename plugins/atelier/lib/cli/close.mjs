@@ -11,7 +11,7 @@ import { atelierRootOf, projectDocumentPath, toProjectRelativePath, FIXED_NAMES 
 import { VOCABULARY } from '../vocabulary.mjs'
 import { childrenOf, openChildren } from '../relations.mjs'
 import { reviewCodeFiles } from '../review.mjs'
-import { currentTreePaths } from './adr.mjs'
+import { currentTreePaths } from './adr-inventory.mjs'
 import { runChecksOnce } from './checks.mjs'
 import { workItemFilePath, findProjectRoot, gitObjectExists, isAncestorOfHead, requireConfig, samePath, today, uncommittedFiles } from './common.mjs'
 import { currentBranch, requireActiveWorkItem } from './identifiers.mjs'
