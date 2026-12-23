@@ -2,7 +2,7 @@
 id: TEC-101
 type: TEC
 title: Calculs rendus par la CLI
-status: signed
+status: done
 tdd: yes
 supervision: full
 branch: tec/TEC-101-calculs-rendus-cli
@@ -17,6 +17,7 @@ tests_commit: a58574e
 slice: 1
 overfit_checked_at: 2026-12-23
 reviewed_commit: fa51ad87136852fa9e87964e060235433d60fbf4
+done_at: 2026-12-23
 ---
 
 # TEC-101 Calculs rendus par la CLI
