@@ -57,6 +57,8 @@ Dans une session Claude Code ouverte sur le répertoire du projet (les commandes
 
 Si le projet a déjà des identifiants de chantier dans son historique, le compteur les continue.
 
+La première réservation d’un numéro crée la branche `atelier` sur le remote, et chaque réservation y pousse. La protéger chez l’hébergeur contre le force push et la suppression seulement, sans exiger de PR ni de revue : chaque réservation doit pouvoir y pousser. L’exclure aussi d’une CI déclenchée par tout push (voir [Protéger la branche](../fondations/chantier#proteger-la-branche)).
+
 Sur un dépôt qui n’appartient pas à l’utilisateur et où celui-ci ne peut pas ajouter ces fichiers, `init` propose à la place un **dépôt compagnon** : voir [Le dépôt compagnon](./compagnon).
 
 ## Mettre à jour
@@ -74,6 +76,8 @@ claude plugin marketplace update atelier && claude plugin update atelier@atelier
 ```
 
 Puis redémarrer Claude Code.
+
+Pour les versions qui demandent une action à la mise à jour, voir [Mises à jour](../reference/mises-a-jour).
 
 ## Tester une version en cours
 
