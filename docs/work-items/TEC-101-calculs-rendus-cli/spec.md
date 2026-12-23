@@ -11,6 +11,7 @@ signed_by:
 signed_at:
 rel_parent: EPIC-61
 rel_origin: TEC-51/F4
+spec_reviewed_at: 2026-12-23
 ---
 
 # TEC-101 Calculs rendus par la CLI
