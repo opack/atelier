@@ -14,10 +14,16 @@ Une entrée écrite par l'IA sans accord de l'utilisateur, à tout niveau de sup
 ## 2026-12-23 : le nom de l'humain qui décide vient d'`ATELIER_USER`, partout
 - Contexte : en cloud, `git config user.name` est le nom de l'agent, et les options du plugin n'atteignent pas les commandes lancées par Bash (ADR 0032)
 - Écarté : `ATELIER_USER` avec repli sur `user.name` en local, parce que la règle différerait entre local et cloud ; une option du plugin passée en argument par les skills, parce qu'elle ne vaut pas pour une commande lancée seule
-- Conséquence : sans la variable, signature et acceptation ou rejet d'un ADR sont refusés ; `/atelier:init` aide à la régler
+- Conséquence : sans nom, signature et acceptation ou rejet d'un ADR sont refusés
 - Portée : projet, ADR 0065
 
 ## 2026-12-23 : nommer chaque décideur se fait dans un autre chantier
 - Contexte : le périmètre élargi noté le 2026-12-10 visait toute trace de décision ; amendements, validations de revue et entrées de `decisions.md` ne nomment aujourd'hui aucun humain
 - Écarté : tout faire dans FIX-104, parce que la correction des signatures attendrait une rupture de format
 - Conséquence : FIX-104 couvre `signed_by`, la trace d'un ADR et « Validé par » du bilan ; une FEAT suivra pour le reste
+
+## 2026-12-23 : le nom se règle par `/atelier:set-user`, et la CLI le relit dans les réglages de l'utilisateur
+- Contexte : `init` ne tourne ni sur un projet déjà installé ni chez un collègue qui le clone ; une variable ajoutée aux réglages n'atteint pas à coup sûr la session déjà ouverte
+- Écarté : tout régler dans `init`, pour la raison ci-dessus ; faire demander et enregistrer le nom par `sign`, `adr` et `close`, parce que la même logique serait recopiée dans chaque skill ; passer la variable en préfixe de chaque commande, parce que cela repose sur l'agent
+- Conséquence : une commande `atelier set-user` et une skill réservée à l'utilisateur ; les autres skills y renvoient ; le fichier de réglages l'emporte sur la variable de la session
+- Portée : projet, ADR 0065

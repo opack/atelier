@@ -19,7 +19,7 @@ L'ADR 0032 place un réglage propre à l'utilisateur dans les options du plugin,
 <!-- Une décision, un compromis : un « et » qui joint deux décisions qu'on pourrait défaire séparément en fait deux ADR.
 Formule la règle voulue en « doit / ne doit jamais ». Ce que le code n'applique pas encore n'en est pas retiré et n'est
 pas écrit ici. -->
-Le nom de l'humain qui prend une décision, partout où atelier l'écrit, doit venir de la variable d'environnement `ATELIER_USER`, en local comme en cloud. Il ne doit jamais être déduit de git, ni d'un autre indice. Quand la variable est absente ou vide, une commande qui doit écrire ce nom doit refuser, sans rien écrire.
+Le nom de l'humain qui prend une décision, partout où atelier l'écrit, doit être la valeur d'`ATELIER_USER` : celle de `env` dans les réglages de l'utilisateur (`settings.json` de son dossier Claude), que la CLI relit à chaque appel, sinon celle de l'environnement du processus. Il ne doit jamais être déduit de git, ni d'un autre indice. Quand il est absent ou vide, une commande qui doit l'écrire doit refuser, sans rien écrire.
 
 ## Alternatives rejetées
 <!-- Au moins deux options écartées, dont le statu quo, chacune avec sa raison.
@@ -27,13 +27,15 @@ Option : raison. -->
 - Le statu quo, `git config user.name` : faux en cloud, et corrigé à la main.
 - `ATELIER_USER`, avec repli sur `user.name` en local : aucun réglage à faire sur un poste, mais deux règles selon l'endroit, et un repli qui dépend de la détection du cloud.
 - Une option du plugin, passée en argument par les skills : ne vaut pas pour une commande lancée seule, et chaque skill devrait la transmettre.
+- La seule variable d'environnement du processus : un nom réglé pendant une session pourrait n'y valoir qu'après l'avoir relancée.
 - `.claude/atelier.json` : partagé par toute l'équipe, il donnerait le même nom à tous.
 - Demander le nom à chaque décision : une question de plus à chaque signature, et des graphies différentes.
 
 ## Conséquences
 <!-- Ce que la règle implique, avec au moins une conséquence négative acceptée.
 Aucun contenu de chantier : ni écart du code, ni plan d'action, ni correction ; ces suites vont dans le bilan du chantier. -->
-- La même personne porte le même nom dans tous ses projets, en local et en cloud.
-- Coût : chaque personne règle la variable sur chaque poste et dans chaque environnement cloud ; d'ici là, elle ne peut ni signer ni accepter un ADR.
+- La même personne porte le même nom dans tous ses projets, en local et en cloud, et un nom réglé vaut aussitôt, sans relancer la session.
+- Coût : chaque personne règle son nom une fois par poste et par environnement cloud ; d'ici là, elle ne peut ni signer ni accepter un ADR.
+- Coût : atelier lit lui-même un fichier de réglages de Claude Code, et dépend de son emplacement et de sa forme.
 - Limite : dans un environnement cloud partagé par plusieurs personnes, la variable donne le même nom à toutes.
-- Limite : la variable déclare un nom, elle ne prouve pas une identité ; l'agent peut la poser lui-même (ADR 0004).
+- Limite : le réglage déclare un nom, il ne prouve pas une identité ; l'agent peut le poser lui-même (ADR 0004).

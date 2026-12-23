@@ -44,48 +44,52 @@ Pour « Validé par », la cause est différente : `/atelier:close` demande d'é
 Questions si manquant : corrige-t-on la cause ou le symptôme ? Des données déjà corrompues sont-elles à réparer ? -->
 On corrige la cause : le nom de l'humain qui décide ne vient plus de git. Décisions prises avec l'utilisateur le 2026-12-23 (`decisions.md`, ADR 0065 proposé).
 
-**Source.** La variable d'environnement `ATELIER_USER`, et elle seule, en local comme en cloud. Aucun repli sur `git config user.name` ni sur « inconnu ». Une valeur vide ou faite d'espaces compte comme absente ; les espaces autour du nom sont retirés.
+**Source.** Le nom est la valeur d'`ATELIER_USER`, lue par la CLI dans cet ordre, en local comme en cloud :
+1. `env.ATELIER_USER` des réglages de l'utilisateur : `~/.claude/settings.json`, ou `settings.json` sous `CLAUDE_CONFIG_DIR` si elle est définie ;
+2. la variable d'environnement `ATELIER_USER` du processus, qui sert surtout en cloud.
 
-**Refus.** Sans ce nom, `atelier sign`, `atelier adr accept` (avec `--check` aussi) et `atelier adr reject` sortent en erreur sans rien écrire. Le message nomme `ATELIER_USER` et renvoie à `/atelier:init`.
+La CLI relit le fichier parce qu'une commande ne peut pas changer l'environnement de la session déjà ouverte : un nom réglé pendant la session vaut ainsi tout de suite, et l'emporte sur l'ancien. Aucun repli sur `git config user.name` ni sur « inconnu ». Une valeur vide ou faite d'espaces compte comme absente ; les espaces autour du nom sont retirés.
 
-**Lecture par les skills.** `atelier status --json` rend `userName` : le nom, ou `null`.
-- `/atelier:sign` et `/atelier:close` le lisent dès leurs vérifications et s'arrêtent s'il vaut `null`, avant la relecture critique ou la rédaction du bilan. `/atelier:adr` est couvert par `--check`, qui précède déjà sa relecture.
+**Refus.** Sans nom, `atelier sign`, `atelier adr accept` (avec `--check` aussi) et `atelier adr reject` sortent en erreur sans rien écrire. Le message dit de lancer `/atelier:set-user`, puis de relancer la commande.
+
+**Réglage : `atelier set-user <nom>`.** La commande écrit `env.ATELIER_USER` dans les réglages de l'utilisateur (fichier créé s'il manque) sans toucher aux autres réglages. Elle refuse un nom vide, et un fichier de réglages qui n'est pas un JSON valide, sans l'écraser. En session cloud (`CLAUDE_CODE_REMOTE` vaut `true`), elle affiche aussi la ligne `ATELIER_USER=<nom>` à ajouter aux variables de l'environnement cloud, sans quoi le nom est perdu avec le conteneur. Jamais d'écriture dans le `.claude/settings.json` du projet, qui est partagé.
+
+**Skill `/atelier:set-user [nom]`.** Réservée à l'utilisateur (`disable-model-invocation: true`), comme `/atelier:sign` : l'agent ne choisit pas au nom de qui il signe. Avec un nom, elle lance la commande et relaie sa sortie. Sans nom, elle montre le nom actuel et demande le nouveau ; elle peut proposer `git config user.name` en local, jamais en cloud.
+
+**Autres skills.** Aucune ne demande ni n'enregistre le nom elle-même. `atelier status --json` rend `userName` : le nom, ou `null`.
+- `/atelier:sign` et `/atelier:close` le lisent dès leurs vérifications ; s'il vaut `null`, elles renvoient à `/atelier:set-user` et s'arrêtent, avant la relecture critique ou la rédaction du bilan. `/atelier:adr` est couverte par `--check`, qui précède déjà sa relecture ; le rejet, par le refus de la commande.
 - `/atelier:close` recopie `userName` dans « Validé par ».
-
-**Réglage assisté par `/atelier:init`.** Quand `userName` vaut `null`, la skill demande le nom, dans les trois cas : nouvelle installation, projet déjà installé, variante compagnon.
-- En local, elle propose `git config user.name` comme valeur, puis, après accord, ajoute `ATELIER_USER` à `env` de `~/.claude/settings.json` (sous `CLAUDE_CONFIG_DIR` si elle est définie), sans toucher aux autres réglages. Jamais dans le `.claude/settings.json` du projet, qui est partagé.
-- En session cloud (`CLAUDE_CODE_REMOTE` vaut `true`), le dossier personnel ne persiste pas et `user.name` est celui de l'agent : elle ne propose pas ce nom, n'écrit rien, et donne la ligne à ajouter aux variables de l'environnement cloud.
-- Dans les deux cas, elle dit de relancer la session.
-
-`init` se lance une fois par projet, alors que le réglage est propre à chaque personne et à chaque poste : un collègue qui clone un projet déjà installé ne l'aura pas. C'est donc le refus des commandes, et non `init`, qui garantit qu'aucun nom faux n'est écrit.
+- `/atelier:init` signale `/atelier:set-user` en une phrase, sans autre logique.
 
 **Données existantes.** Les traces déjà commitées ne sont pas réparées : l'historique reste tel quel.
 
-**Rupture.** Un poste sans `ATELIER_USER` ne peut plus signer : annonce au bilan et sur le site, version mineure (ADR 0037).
+**Rupture.** Sans nom réglé, on ne peut plus signer : annonce au bilan et sur le site, version mineure (ADR 0037).
 
-Fichiers touchés : `lib/cli/common.mjs` (`gitUserName` remplacée), `lib/cli/spec.mjs`, `lib/cli/adr.mjs`, la commande `status`, `skills/init`, `skills/sign`, `skills/close`, tests, et sur le site `projet/installation.md`, `cycle/signature.md`, `reference/configuration.md`, `reference/commandes.md`, `reference/limites.md`.
+Fichiers touchés : `lib/cli/common.mjs` (`gitUserName` remplacée), `lib/cli/spec.mjs`, `lib/cli/adr.mjs`, la commande `status`, la nouvelle commande et `lib/cli.mjs`, `skills/set-user` (nouvelle), `skills/sign`, `skills/close`, `skills/init`, tests (isolés des réglages et de l'environnement de la machine), et sur le site `projet/installation.md`, `cycle/signature.md`, `reference/configuration.md`, `reference/commandes.md`, `reference/limites.md`.
 
 ## 5. Critère de non-régression
 <!-- Format : - [ ] AC-1 : Étant donné …, quand …, alors … (le test échoue avant la correction). -->
-- [ ] AC-1 : Étant donné `ATELIER_USER=Ana` et un dépôt dont `user.name` vaut `Claude`, quand on lance `atelier sign` sur une spec prête à signer, alors `signed_by` vaut `Ana`.
+- [ ] AC-1 : Étant donné le nom `Ana` réglé et un dépôt dont `user.name` vaut `Claude`, quand on lance `atelier sign` sur une spec prête à signer, alors `signed_by` vaut `Ana`.
 - [ ] AC-2 : Étant donné la même situation, quand on lance `atelier adr accept` puis, sur un autre ADR, `atelier adr reject`, alors les deux traces de `decisions.md` portent `Ana`, en projet comme en compagnon.
-- [ ] AC-3 : Étant donné `ATELIER_USER` absente, vide ou faite d'espaces, et un `user.name` renseigné, quand on lance `atelier sign`, `atelier adr accept`, `atelier adr accept --check` ou `atelier adr reject`, alors la commande sort avec un code non nul et un message qui cite `ATELIER_USER` et `/atelier:init`, et aucun fichier n'est modifié ni déplacé.
-- [ ] AC-4 : Étant donné `ATELIER_USER=" Ana "`, quand on lance `atelier status --json`, alors `userName` vaut `Ana` ; sans la variable, il vaut `null` et la commande réussit.
-- [ ] AC-5 : Étant donné `userName` à `null`, quand on lance `/atelier:sign` ou `/atelier:close`, alors la skill s'arrête avant la relecture critique ou la rédaction du bilan et dit comment régler le nom ; sinon, `/atelier:close` écrit `userName` dans « Validé par ». Vérifié en revue, puis par le bilan de FIX-104 lui-même.
-- [ ] AC-6 : Étant donné `userName` à `null`, quand on lance `/atelier:init` en local, alors, après accord, `ATELIER_USER` est dans `env` des réglages de l'utilisateur, les autres réglages sont inchangés, et une nouvelle session rend ce nom dans `atelier status --json` ; cela vaut aussi pour un projet déjà installé et pour un compagnon. Vérifié par un essai local consigné dans `decisions.md`, et en revue pour les trois cas.
-- [ ] AC-7 : Étant donné une session cloud sans `ATELIER_USER`, quand on lance `/atelier:init`, alors la skill n'écrit aucun réglage, ne propose pas `Claude`, et donne la ligne à ajouter à l'environnement cloud ; une session ouverte ensuite signe au nom de l'utilisateur. Vérifié par un essai en cloud consigné dans `decisions.md`.
-- [ ] AC-8 : Étant donné le site, quand on lit les pages citées au §4, alors elles décrivent `ATELIER_USER`, le refus et la rupture, et aucune ne dit plus que le nom vient de `git config user.name`. Vérifié en revue.
+- [ ] AC-3 : Étant donné aucun nom réglé (absent, vide ou fait d'espaces, dans le fichier comme dans la variable) et un `user.name` renseigné, quand on lance `atelier sign`, `atelier adr accept`, `atelier adr accept --check` ou `atelier adr reject`, alors la commande sort avec un code non nul et un message qui cite `/atelier:set-user`, et aucun fichier n'est modifié ni déplacé.
+- [ ] AC-4 : Étant donné `env.ATELIER_USER` à `Ana` dans les réglages de l'utilisateur et la variable `ATELIER_USER` à `Bob`, quand on lance `atelier status --json`, alors `userName` vaut `Ana` ; avec la seule variable à `" Bob "`, il vaut `Bob` ; sans aucun des deux, il vaut `null` et la commande réussit.
+- [ ] AC-5 : Étant donné des réglages de l'utilisateur qui contiennent d'autres clés, dont d'autres variables dans `env`, quand on lance `atelier set-user Ana`, alors seule `env.ATELIER_USER` change, et `atelier status --json`, lancé ensuite dans le même environnement, rend `Ana` ; sans fichier de réglages, il est créé. `CLAUDE_CONFIG_DIR` est respectée.
+- [ ] AC-6 : Étant donné un nom vide, ou un fichier de réglages qui n'est pas un JSON valide, quand on lance `atelier set-user`, alors la commande sort en erreur et le fichier est inchangé.
+- [ ] AC-7 : Étant donné `CLAUDE_CODE_REMOTE=true`, quand on lance `atelier set-user Ana`, alors la sortie donne la ligne `ATELIER_USER=Ana` à ajouter à l'environnement cloud ; hors cloud, elle ne la donne pas.
+- [ ] AC-8 : Étant donné aucun nom réglé, quand on lance `/atelier:sign` ou `/atelier:close`, alors la skill renvoie à `/atelier:set-user` et s'arrête avant la relecture critique ou la rédaction du bilan ; avec un nom, `/atelier:close` l'écrit dans « Validé par ». Vérifié en revue, puis par le bilan de FIX-104 lui-même.
+- [ ] AC-9 : Étant donné une session cloud sans nom réglé, quand l'utilisateur lance `/atelier:set-user` puis relance la commande refusée, alors elle aboutit à son nom sans relancer la session. Vérifié par un essai en cloud avec le plugin de la branche, consigné dans `decisions.md` ; que la skill est réservée à l'utilisateur et ne propose jamais `user.name` en cloud se vérifie en revue.
+- [ ] AC-10 : Étant donné le site, quand on lit les pages citées au §4, alors elles décrivent `/atelier:set-user`, `atelier set-user`, l'ordre de lecture, le refus et la rupture, et aucune ne dit plus que le nom vient de `git config user.name`. Vérifié en revue.
 
 ## 6. Notes complémentaires
 <!-- Hors périmètre, contournement temporaire, communication utilisateur, autres endroits où ce schéma existe. Optionnel. -->
 **Hors périmètre**
-- Nommer le décideur de chaque amendement, validation de revue et entrée de `decisions.md` : aujourd'hui, seul `(Claude)` y distingue une décision de l'IA, et rien ne dit quel humain a pris les autres. Ce sera une FEAT à part, qui réutilisera `ATELIER_USER` : elle change des formats lus par le code (ADR 0037). Le marqueur `(Claude)` ne change pas ici.
-- Prouver l'identité de celui qui décide : l'agent peut toujours poser la variable lui-même dans une commande. La trace atteste un engagement, pas une identité (ADR 0004 et 0013).
+- Nommer le décideur de chaque amendement, validation de revue et entrée de `decisions.md` : aujourd'hui, seul `(Claude)` y distingue une décision de l'IA, et rien ne dit quel humain a pris les autres. Ce sera une FEAT à part, qui réutilisera ce nom : elle change des formats lus par le code (ADR 0037). Le marqueur `(Claude)` ne change pas ici.
+- Prouver l'identité de celui qui décide : l'agent peut toujours lancer `atelier set-user` ou poser la variable lui-même. La trace atteste un engagement, pas une identité (ADR 0004 et 0013).
 - L'auteur git des commits faits en cloud.
 
 **Contournement d'ici la livraison** : corriger `signed_by` à la main après chaque signature en cloud.
 
-**À faire à la livraison** : ajouter `ATELIER_USER` à l'environnement cloud et aux réglages de chaque poste avant la prochaine signature.
+**À faire à la livraison** : `/atelier:set-user` une fois sur chaque poste, et `ATELIER_USER` dans l'environnement cloud.
 
 ## Amendements
 <!-- Après signature : une entrée datée par modification de la spec. -->
