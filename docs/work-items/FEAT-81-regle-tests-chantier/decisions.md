@@ -25,3 +25,13 @@ Une entrée écrite par l'IA sans accord de l'utilisateur, à tout niveau de sup
 - Contexte : le chantier ne modifie que des textes.
 - Écarté : des tests sur le texte des skills et des agents, parce que la règle posée ici les interdit et que TEC-76 vient de les retirer.
 - Conséquence : tous les critères se vérifient en revue ; les tests de contrat existants continuent de tourner.
+
+## 2026-12-23 : la preuve est retirée avant le commit du code en TDD (SB1)
+- Contexte : après un regel, `atelier status` et l'autopilot comptent le code livré depuis le nouveau `tests_commit` ; un retrait après le commit du code les ferait désigner `/atelier:build` sans fin.
+- Écarté : un `FIX` préalable (FIX-48/F1, dans FIX-58), parce qu'il retarde le chantier pour un défaut que l'ordre évite ; une dernière tranche toujours « TDD : non », parce qu'elle coûte une tranche et contredit l'AC-4 d'EPIC-55.
+- Conséquence : le commit cité contient la preuve, pas le code final ; la limite reste pour une preuve retirée à la revue du chantier.
+
+## 2026-12-23 : une skill renvoie à l'agent qui énonce la règle (SD7)
+- Contexte : l'AC-6 d'EPIC-55 demande que `write-tests` et `build` énoncent la règle.
+- Écarté : la recopier dans les skills, parce que les copies dériveraient.
+- Conséquence : `write-tests` et `build` renvoient à `test-writer` et à `implementer` ; lecture de l'AC-6 à reprendre dans le bilan de l'EPIC.
