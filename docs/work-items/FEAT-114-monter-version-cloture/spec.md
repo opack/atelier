@@ -11,10 +11,10 @@ signed_by: Opack
 signed_at: 2026-12-10
 adrs_reviewed: 0045
 slice_tdd: yes
-tests_reviewed_at: 2026-12-23
-tests_commit: 1a71d07
+tests_reviewed_at: 
+tests_commit: 
 slice: 1
-overfit_checked_at: 2026-12-23
+overfit_checked_at: 
 ---
 
 # FEAT-114 Monter la version à la clôture
@@ -151,3 +151,4 @@ Dépôts jetables des tests avec un `package.json` ou un `plugin.json` et un scr
 - 2026-12-23 : `check-merge` échoue aussi sur un EPIC à branche d'intégration encore `signed` (§2, AC-12), parce que ses enfants `done` suffisaient à le laisser passer (M1 de la conception) ; les ADR cités sont ceux en vigueur et la lecture du statut dans `HEAD` est justifiée (§2), parce que les ADR 0007, 0016 et 0025 sont remplacés (M2).
 - 2026-12-23 : tests rouverts (gel quitté : 3e01959) (Claude) : OD1 : ajouter un test AC-9 où la branche par défaut, fusionnée après la montée, change un fichier déclaré
 - 2026-12-23 : tests regelés : 1a71d07
+- 2026-12-23 : tests rouverts (gel quitté : 1a71d07) (Claude) : RD1 et RD4 : ajouter un test AC-10 (un fichier absent de tous les commits lus reste compté comme du code), un test AC-1 (chemins ./package.json, a//b et a\b refusés dans files) et un test AC-10 (octet non UTF-8 changé sur la ligne de version)
