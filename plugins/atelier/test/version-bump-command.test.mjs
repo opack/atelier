@@ -1,5 +1,5 @@
 import assert from 'node:assert/strict'
-import { appendFileSync, existsSync, readFileSync, rmSync, writeFileSync } from 'node:fs'
+import { appendFileSync, existsSync, mkdirSync, readFileSync, rmSync, writeFileSync } from 'node:fs'
 import { join } from 'node:path'
 import { before, describe, it } from 'node:test'
 import { commit, commitFiles, git, headOf, makeRepository, pointTo, temporaryDirectory, workItemDirectoryOf, writeWorkItem } from './helpers.mjs'
@@ -15,6 +15,7 @@ const PLUGIN = '.claude-plugin/plugin.json'
 const CHANGELOG = 'CHANGELOG.md' // tracked, not declared, already modified by every test
 const NOTES = 'notes.txt' // untracked, already there in every test
 const BANNER = 'src/banner.mjs' // tracked, not declared, clean
+const BUNDLE = 'dist/bundle.mjs' // tracked, not declared, clean, in a folder that git ignores
 const RUNS = join('.atelier', 'bump-runs') // ignored by git: the levels the command ran with
 
 const BUMP_PACKAGE = `edit('${PACKAGE}', '1.2.3', next)`
@@ -68,6 +69,10 @@ describe('bump-version with a level', () => {
   before(() => {
     directory = makeRepository('main')
     commitFiles(directory, { ...versionedFiles, [CHANGELOG]: 'one\n', [BANNER]: "export const banner = '1.2.3'\n" }, 'chore: files')
+    writeFileSync(join(directory, '.gitignore'), 'dist/\n')
+    mkdirSync(join(directory, 'dist'))
+    writeFileSync(join(directory, BUNDLE), "export const version = '1.2.3'\n")
+    git(directory, 'add', '-f', BUNDLE)
     git(directory, 'switch', '-q', '-c', 'feat/FEAT-20-x')
     for (const id of WORK_ITEMS) writeWorkItem(directory, { id })
     git(directory, 'add', '-A')
@@ -121,6 +126,7 @@ describe('bump-version with a level', () => {
 
   const notAllowed = {
     'un fichier non déclaré': [`${BUMP_PACKAGE}; edit('${BANNER}', '1.2.3', next)`, /src\/banner\.mjs/],
+    'un fichier non déclaré, suivi dans un dossier ignoré par git': [`${BUMP_PACKAGE}; edit('${BUNDLE}', '1.2.3', next)`, /dist\/bundle\.mjs/],
     'un fichier non déclaré, créé': [`${BUMP_PACKAGE}; writeFileSync('package-lock.json', '{}')`, /package-lock\.json/],
     'des fichiers non déclarés qui portaient du travail non commité': [
       `${BUMP_PACKAGE}; writeFileSync('${CHANGELOG}', next); writeFileSync('${NOTES}', next)`,
