@@ -4,7 +4,7 @@ type: FEAT
 title: Langue du projet
 status: draft
 tdd: yes
-supervision: full    # full | light | minimal : vide = défaut du projet (full), fixé à la signature
+supervision: light   # full | light | minimal : vide = défaut du projet (full), fixé à la signature
 branch: feat/FEAT-62-langue-du-projet
 created_at: 2026-12-03
 signed_by:
