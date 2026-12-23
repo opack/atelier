@@ -1,6 +1,6 @@
 import assert from 'node:assert/strict'
 import { execFileSync, spawnSync } from 'node:child_process'
-import { existsSync, mkdirSync, mkdtempSync, readFileSync, readdirSync, realpathSync, rmSync, writeFileSync } from 'node:fs'
+import { existsSync, mkdirSync, mkdtempSync, readFileSync, readdirSync, realpathSync, rmSync, statSync, writeFileSync } from 'node:fs'
 import { tmpdir } from 'node:os'
 import path, { join } from 'node:path'
 import { after } from 'node:test'
@@ -108,6 +108,17 @@ function workItemDirectoryOf(directory, id) {
   return join(directory, 'docs', 'work-items', `${id}-x`)
 }
 
+// The branch of `directory`, read from `.git` to spare a git process; undefined outside the common case
+// (`.git` a directory, HEAD on a branch whose ref is a file), where the caller asks git.
+function looseBranchOf(directory) {
+  try {
+    const branch = /^ref: refs\/heads\/(.+)/.exec(readFileSync(join(directory, '.git', 'HEAD'), 'utf8'))?.[1].trim()
+    return branch && statSync(join(directory, '.git', 'refs', 'heads', branch)).isFile() ? branch : undefined
+  } catch {
+    return undefined
+  }
+}
+
 // A report that passes the close check (FEAT-45).
 const defaultReport = '# Bilan : essai\n\n## 7. Suites\nAucune.\n'
 
@@ -116,7 +127,7 @@ const defaultReport = '# Bilan : essai\n\n## 7. Suites\nAucune.\n'
 // report removes it.
 // Off main in git, the spec declares the current branch (`branch:`) unless it sets `branch` (empty: none).
 function writeWorkItem(directory, { files = {}, ...spec }) {
-  const current = spawnSync('git', ['rev-parse', '--abbrev-ref', 'HEAD'], { cwd: directory, encoding: 'utf8' }).stdout?.trim()
+  const current = looseBranchOf(directory) ?? spawnSync('git', ['rev-parse', '--abbrev-ref', 'HEAD'], { cwd: directory, encoding: 'utf8' }).stdout?.trim()
   if (current && !['main', 'HEAD'].includes(current) && !('branch' in (spec.relations ?? {}))) {
     spec = { ...spec, relations: { ...spec.relations, branch: current } }
   }
@@ -336,8 +347,9 @@ function mjsFiles(directory) {
 export { mjsFiles, pointTo }
 
 // Points the current branch (or `branch`) at work item `id` in `.atelier/pointer.json`, kept out of git.
-function pointTo(directory, id, branch = git(directory, 'rev-parse', '--abbrev-ref', 'HEAD').trim()) {
-  const exclude = join(path.resolve(directory, git(directory, 'rev-parse', '--git-common-dir').trim()), 'info', 'exclude')
+function pointTo(directory, id, branch = looseBranchOf(directory) ?? git(directory, 'rev-parse', '--abbrev-ref', 'HEAD').trim()) {
+  const gitDirectory = looseBranchOf(directory) ? join(directory, '.git') : path.resolve(directory, git(directory, 'rev-parse', '--git-common-dir').trim())
+  const exclude = join(gitDirectory, 'info', 'exclude')
   writeFileSync(exclude, '.atelier/\n', { flag: 'a' })
   const pointerPath = join(directory, '.atelier', 'pointer.json')
   mkdirSync(path.dirname(pointerPath), { recursive: true })
