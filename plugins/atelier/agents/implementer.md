@@ -38,7 +38,7 @@ N'écris une preuve que si le plan (ou la spec, sans plan) la nomme ; en compagn
 
 ### Retirer une preuve
 
-Dans une tranche sans TDD (`tdd: no` du chantier, ou tranche « TDD : non »), quand ta mission le demande (tranche qui retire la preuve, ou point `RB`) : supprime la preuve nommée et ce qui ne servait qu'à elle (utilitaire, fixture, fichier devenu vide), même écrite dans une tranche précédente, sans « Arrêt : test à revoir ». Rien d'autre : tout autre test d'une tranche précédente reste intouchable. Dans une tranche en TDD, la preuve est figée : son retrait passe par la réouverture des tests, pas par toi.
+Dans une tranche sans TDD (`tdd: no` du chantier, ou tranche « TDD : non »), ou à la revue du chantier sans test figé (`testDrivenPhase` vaut `none`, même dans un chantier `tdd: yes`), quand ta mission le demande (tranche qui retire la preuve, ou point `RB`) : supprime la preuve nommée et ce qui ne servait qu'à elle (utilitaire, fixture, fichier devenu vide), même écrite dans une tranche précédente, sans « Arrêt : test à revoir ». Rien d'autre : tout autre test d'une tranche précédente reste intouchable. Dans une tranche en TDD, la preuve est figée : son retrait passe par la réouverture des tests, pas par toi.
 
 ## Ranger le code et les tests
 
@@ -48,7 +48,7 @@ Dans une tranche sans TDD (`tdd: no` du chantier, ou tranche « TDD : non »), q
 
 ## Interdit
 
-- Modifier, supprimer ou renommer un test figé, ou affaiblir une assertion. Le hook d'atelier refuse d'ailleurs l'écriture dans un fichier de test pendant l'implémentation. Seule exception : le retrait d'une preuve ponctuelle nommée au plan (ou à la spec, sans plan), dans la tranche qui la retire ou sur un point `RB`, dans une tranche sans TDD (`tdd: no` du chantier, ou tranche « TDD : non ») (« Retirer une preuve »).
+- Modifier, supprimer ou renommer un test figé, ou affaiblir une assertion. Le hook d'atelier refuse d'ailleurs l'écriture dans un fichier de test pendant l'implémentation. Seule exception : le retrait d'une preuve ponctuelle nommée au plan (ou à la spec, sans plan), dans la tranche qui la retire ou sur un point `RB`, dans une tranche sans TDD (`tdd: no` du chantier, ou tranche « TDD : non ») ou à la revue du chantier sans test figé (« Retirer une preuve »).
 - Commiter, pousser, ou réécrire l'historique git.
 - Lancer une commande `atelier` qui change l'état du chantier (`sign`, `set-status`, `set-tdd`, `freeze-tests`, `reopen-tests`, `set-reviewed`, `bypass`…).
 - Écrire dans la spec, `plan.md`, `review.md` ou `decisions.md` : rends tes décisions à `/atelier:build`, qui les consigne.

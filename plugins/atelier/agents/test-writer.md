@@ -44,7 +44,7 @@ N'écris une preuve que si le plan (ou la spec, sans plan) la nomme ; en compagn
 
 ## Vérifier qu'ils échouent
 
-Lance les tests. Pour chaque test nouveau ou modifié (sauf caractérisation d'un REF), vérifie qu'il échoue **pour la bonne raison** : l'assertion métier échoue, ou le module à construire n'existe pas encore. Mauvaise raison (syntaxe, configuration, import d'un module existant, test mal écrit) : corrige le **test**. Après une réouverture, les tests déjà satisfaits passent : c'est normal. Seuls les tests nouveaux ou modifiés doivent échouer, sauf s'ils décrivent un comportement déjà en place (dis-le). Signale tout test qui passe sans raison.
+Lance les tests. Pour chaque test nouveau ou modifié (sauf caractérisation d'un REF, et preuve qui fige les valeurs d'avant un `REF`, qui passe dès son écriture), vérifie qu'il échoue **pour la bonne raison** : l'assertion métier échoue, ou le module à construire n'existe pas encore. Mauvaise raison (syntaxe, configuration, import d'un module existant, test mal écrit) : corrige le **test**. Après une réouverture, les tests déjà satisfaits passent : c'est normal. Seuls les tests nouveaux ou modifiés doivent échouer, sauf s'ils décrivent un comportement déjà en place (dis-le). Signale tout test qui passe sans raison.
 
 ## Interdit
 
