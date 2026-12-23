@@ -20,7 +20,7 @@ Trois blocs : la règle de validation des revues, la commande `atelier decisions
 ## Fichiers et couches touchés
 - `plugins/atelier/lib/review-points-validation.mjs` : règle propre à `minimal`.
 - `plugins/atelier/lib/decisions.mjs` : assemblage, ordre, rendu ; `decisions-entries.mjs` : journal, points `OB`, marqueur ; `decisions-slices.mjs` : bornes ; `decisions-proofs.mjs` (tranche 6) : lecture et rattachement des preuves.
-- `plugins/atelier/lib/slices.mjs` : `sliceTddReasons`, à part, sans ajouter de clé à `planSlices`.
+- `plugins/atelier/lib/decisions-slices.mjs` : `sliceTddReasons`, à part, sans ajouter de clé à `planSlices`.
 - `plugins/atelier/lib/common.mjs` : borne de fin de `codeLogArguments` ; `vocabulary.mjs` : termes nouveaux ; `cli.mjs` : table des commandes.
 - `plugins/atelier/lib/cli/decisions.mjs` : lectures du disque et de git, scindé en `decisions-git.mjs` au-delà de 400 lignes ; `lib/cli/slices.mjs` et `lib/cli/tdd.mjs` : borne de fin.
 - `plugins/atelier/test/` : `review-points-validation*.test.mjs` et nouveaux `decisions*.test.mjs`.
@@ -63,7 +63,7 @@ Aucune.
 - `test-writer` : « décision de Claude (supervision minimale) » devient une troisième exception pour toucher un test figé, aussi fermée que les deux autres.
 - Trace de retrait d'une preuve en `minimal` : compléter l'entrée `(Claude)` qui la nomme, sinon elle compterait comme accord humain (tranche 8).
 - Forme d'un report écrit par l'IA (RD3) : la skill `review` impose `reporté (Claude, tranche N, pourquoi)`, la tranche visée juste après `Claude`, car la CLI lit la première « tranche N » de la parenthèse ; le motif d'un report vers un autre chantier ne cite aucune « tranche N » (tranche 9).
-- Limites à documenter : `OB` cité nulle part, ligne seulement supprimée d'une entrée du journal (commit cité trop ancien, OD4), titre qui cite `(Claude)` en code en ligne (OD5), assertion neutralisée par des ajouts, tests antérieurs modifiés avant le premier gel de la tranche 1, ligne identique recopiée ailleurs.
+- Limites à documenter : `OB` cité nulle part, ligne seulement supprimée d'une entrée du journal (commit cité trop ancien, OD4), titre qui cite `(Claude)` en code en ligne (OD5), assertion neutralisée par des ajouts, tests antérieurs modifiés avant le premier gel de la tranche 1, ligne identique recopiée ailleurs, tranche 1 absente du dossier si la branche a été fusionnée dans la branche par défaut ensuite, tranches sans TDD antérieures à un renommage du dossier du chantier absentes du dossier (OD6).
 - Version : recalculer après la fusion de FEAT-81, qui en monte une aussi.
 - Avant la fusion : vérifier qu'aucun chantier du projet en compagnon n'est signé `minimal` (SD14).
 - À relire ligne à ligne : `reviewValidation`, appariement des gels et bornes, `decisions-proofs.mjs`, reconnaissance de `(Claude)`, `review` §3 et §5, exceptions de `test-writer`.

@@ -152,3 +152,10 @@ Une entrée écrite par l'IA sans accord de l'utilisateur, à tout niveau de sup
   - D3 : une tranche retirée du plan ne cite aucun commit et porte le défaut « retirée du plan ».
 - Écarté : accepter une borne tant que git la garde (résultat propre à la machine, code d'une autre tranche attribué sans alerte) ; laisser les chantiers à tranche unique hors du dossier ; chercher le commit qui a retiré la ligne (une recherche git de plus pour un cas rare).
 - Conséquence : après un rebase, une tranche sans TDD qui n'a modifié que de la documentation peut figurer, avec son défaut.
+
+## 2026-12-23 : tranche 3, bornes et contenu des tranches sans TDD
+- `sliceTddReasons` va dans `decisions-slices.mjs`, pas dans `slices.mjs` (écart au plan) ; écarté : `slices.mjs`, parce que seul le dossier s'en sert.
+- La tranche 1 commence à la base commune avec la branche de base du chantier, comme pour `set-reviewed` ; écarté : le commit de signature, parce qu'en compagnon il n'est pas dans le dépôt du code. Limite à documenter : si la branche a été fusionnée dans la branche par défaut après la tranche 1, cette tranche peut manquer au dossier sans signalement.
+- La ligne groupée suit le `tdd` actuel de l'en-tête ; écarté : relire celui du commit de signature, parce que seul un changement fait ensuite par l'utilisateur les distingue.
+- Un SPIKE sans TDD qui modifie du code figure sur la ligne groupée ; écarté : l'exclure, parce que la spec ne prévoit pas d'exception.
+- OD6 : exception acceptée (l'utilisateur : un dossier de chantier renommé perd ses tranches passées, cas vu une fois, sur TEC-39, lors d'une migration unique ; limite à documenter sur le site en tranche 10). Écarté : suivre les renommages dans l'historique, parce que ce serait du code pour un cas improbable.
