@@ -15,7 +15,7 @@ import { atelierWithEnv, clientWithDecoys, companionRepository, configDirectory,
 const KEY = 'github.com/client/app'
 const ID = 'FEAT-3'
 const BRANCH = 'feature/login'
-// The CLI runs `git commit` itself (commit-docs) and reads `user.name` (sign): given through the environment.
+// The CLI runs `git commit` itself (commit-docs): the git identity is given through the environment.
 const GIT_ENV = {
   GIT_AUTHOR_NAME: 'Test', GIT_AUTHOR_EMAIL: 'test@example.com',
   GIT_COMMITTER_NAME: 'Test', GIT_COMMITTER_EMAIL: 'test@example.com',
