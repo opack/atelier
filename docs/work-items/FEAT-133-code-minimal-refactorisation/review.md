@@ -143,3 +143,24 @@ Informations : remarques du relecteur sans rien à trancher, sans identifiant ; 
   - L'AC-2 d'EPIC-131 dit encore « pour le réduire » ; son §4 amendé donne les deux buts.
   - Les limites d'une session coupée après le premier commit ne figurent pas dans `site/reference/limites.md`.
 - Bilan de la revue : cinq corrections et une exception, avec l'accord de l'utilisateur ; RD5 réglé.
+
+## Revue 2 : tranche 3 : 2026-12-23
+- Commit revu : d20ae7f5c72b629267a6b084c23eddccf56711c1
+- Base : 9337599e56b91044e21381adb87f0db0c151bd54 (début de la tranche)
+- Corrections depuis la revue 1 : 77c46e8
+
+### Bloquant
+| Point | Fichier | Traitement |
+|---|---|---|
+| Aucun | | |
+
+### À discuter
+| Point | Fichier | Traitement |
+|---|---|---|
+| RD15. Le dernier essai ne montre plus la branche non testée signalée (AC-7) | decisions.md | corrigé (9fc7ec1) : limite écrite, accord de l'utilisateur |
+
+- Informations :
+  - `overfit-checker` n'a pas besoin de la phrase sur les points de lisibilité : ils ne sont pas dans son mandat, la page Revue du site reste vraie.
+  - `implementer.md:30` compte 244 mots en un paragraphe : candidat pour le lot 3 de l'EPIC.
+  - 95 mots ajoutés aux agents et à la skill par les corrections : à reprendre au bilan (AC-6 de l'EPIC).
+- Bilan de la revue : RD9 à RD13 réglés, un point nouveau, traité.
