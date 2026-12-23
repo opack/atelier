@@ -265,3 +265,12 @@ Une entrée écrite par l'IA sans accord de l'utilisateur, à tout niveau de sup
 - OD27, « déjà fermée : faite le … » pour une suite d'un bilan anglais : écarté, c'est un affichage d'état, qui reste en français jusqu'à FEAT-63 (U1, tranche 4).
 - OD28, langue du template de `decisions.md` française par défaut dans `decisionsLogText` : corrigé, le paramètre est obligatoire ; `writeTrace` passe `'fr'` jusqu'à la tranche 7.
 - OD29, spec d'origine lue deux fois par `close-follow-up` : corrigé.
+
+## 2026-12-23 : tranche 7, critères ajoutés et langue d'un ADR aux titres incomplets
+- Contexte : deux décisions rendues avec les tests de la tranche 7.
+- Décisions :
+  - AC-4, AC-5 et AC-6 s'ajoutent à la tranche 7, pour la part des ADR : langue inconnue refusée, ADR et trace écrits en anglais, titres et champs français refusés dans un ADR anglais.
+  - Un ADR accepté est d'une langue dès qu'il porte un de ses titres de section et aucun de l'autre langue.
+- Options écartées : retirer les tests de ces trois critères ; exiger les quatre titres ; ne pas fixer la règle.
+- Raison de la seconde : un projet client peut déjà avoir des ADR « Context, Decision, Consequences », que la garde interdit de corriger ; les quatre titres exigés, ils seraient signalés à chaque `adr list` et impossibles à remplacer.
+- Conséquence : un ADR proposé doit toujours porter les quatre titres pour être accepté.

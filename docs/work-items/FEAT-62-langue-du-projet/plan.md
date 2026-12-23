@@ -36,7 +36,7 @@ Une tranche qui ne livre que des documents du dossier du chantier (journal, ADR 
 4. Plan, tranches, gel, réouverture et `set-tdd` par langue — AC couverts : AC-5, AC-6, AC-15 — TDD : oui
 5. Revue par langue : points, sections, validation, `set-reviewed` — AC couverts : AC-4, AC-5, AC-6, AC-15 — TDD : oui
 6. Bilan, suites, décisions (`atelier move`) et `close-check` par langue — AC couverts : AC-4, AC-5, AC-6, AC-10, AC-15 — TDD : oui
-7. ADR par langue : création, liste, acceptation, rejet — AC couverts : AC-11, AC-15 — TDD : oui
+7. ADR par langue : création, liste, acceptation, rejet — AC couverts : AC-4, AC-5, AC-6, AC-11, AC-15 — TDD : oui
 8. Garde d'écriture : `language` figé, amendements et ADR anglais protégés — AC couverts : AC-3, AC-18 — TDD : oui
 9. Langues mêlées et étape `unreadable` : `list`, `overview`, `follow-ups`, `list --ready`, lots d'EPIC — AC couverts : AC-3, AC-4, AC-9 — TDD : oui
 10. `atelier template --language`, langue du projet, `/atelier:new` et `/atelier:init` — AC couverts : AC-2, AC-3, AC-8 — TDD : oui
