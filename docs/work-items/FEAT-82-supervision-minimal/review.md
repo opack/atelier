@@ -59,7 +59,7 @@ Informations : remarques du relecteur sans rien à trancher, sans identifiant ; 
 ### Bloquant
 | Point | Fichier | Traitement |
 |---|---|---|
-| RB1. Deux termes français des documents sont écrits en dur, contre l'ADR 0009 | `lib/decisions.mjs:35`, `lib/decisions-entries.mjs:105` | |
+| RB1. Deux termes français des documents sont écrits en dur, contre l'ADR 0009 | `lib/decisions.mjs:35`, `lib/decisions-entries.mjs:105` | corrigé (c48dc28) |
 
 ### À discuter
 | Point | Fichier | Traitement |
