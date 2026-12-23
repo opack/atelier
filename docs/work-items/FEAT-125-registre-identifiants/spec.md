@@ -13,8 +13,8 @@ rel_replaces: FEAT-124
 spec_reviewed_at: 2026-12-22
 adrs_reviewed: 0055
 slice_tdd: yes
-tests_reviewed_at: 
-tests_commit: 
+tests_reviewed_at: 2026-12-23
+tests_commit: 8737bc1
 slice: 4
 overfit_checked_at: 
 slice_base: abbf1c51593a2557502b1bd00dd8672653a5b86a
@@ -248,3 +248,4 @@ Deux clones d'un même dépôt nu, comme dans les tests de FIX-113, et un compag
 - 2026-12-22 : tests rouverts (gel quitté : 1f2a79a) (Claude) : OD7 (surapprentissage, corrections de la revue 1 de la tranche 3) : test de bout en bout d’une collision avec une réservation écrite dans le même passage (auteur et date)
 - 2026-12-22 : tests regelés : e20d422
 - 2026-12-22 : tests rouverts (gel quitté : cb0cf04) (Claude) : OD8 et OD9 (surapprentissage tranche 4) : --check non vérifié avec un fichier des numéros en attente illisible dit que l’identifiant n’est pas noté (OD8) ; amorçage dont le push est refusé sans branche avancée (OD9)
+- 2026-12-23 : tests regelés : 8737bc1

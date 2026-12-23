@@ -193,3 +193,8 @@ Une entrée écrite par l'IA sans accord de l'utilisateur, à tout niveau de sup
 ## 2026-12-22 (Claude) : rangement des tests de la tranche 4
 - Écart au plan : `registry-check-offline.test.mjs` s'ajoute aux tests nouveaux (scission de `registry-check.test.mjs` au-delà de 400 lignes, `describe` du registre illisible déplacé à l'identique) ; `setHistory` passe dans `helpers-registry.mjs` (ajout seul) ; `OTHER` reste copiée dans les deux fichiers.
 - Le cas `reserve FEAT 'Titre' --check` porte l'étiquette AC-7, avec les autres erreurs d'usage de `--check`, et non AC-26 comme les tests de RD7 de la tranche 3. Écarté : sortir ce cas de la boucle pour une étiquette.
+
+## 2026-12-23 : surapprentissage de la tranche 4
+- OD8 (`--check` non vérifié avec un fichier des numéros en attente illisible ne dit pas que l'identifiant n'est pas noté, contrairement au § Hors ligne) : test ajouté, correction à suivre.
+- OD9 (amorçage dont le push est refusé sans branche avancée : aucune création, aucun rattrapage annoncés) : test ajouté (comportement déjà en place).
+- OD10, limite acceptée : après un amorçage dont le push échoue, le numéro de repli suit les sources actuelles (spec), qui ne lisent pas les dossiers des autres branches lus par l'amorçage ; un numéro rendu ainsi peut ressortir « sous le compteur sans réservation » (code 5) à l'amorçage suivant et demander une renumérotation. Cas rare (premier usage, push refusé hors course, branches sans identifiant), signalé bruyamment, comportement d'avant FEAT-125. Écarté : plancher du repli aux compteurs de l'amorçage (amendement de la spec). Choix d'Opack.
