@@ -14,6 +14,8 @@ rel_depends_on: FEAT-98
 spec_reviewed_at: 2026-12-23
 slice_tdd: yes
 tests_reviewed_at: 2026-12-23
+tests_commit: 9b7b069
+slice: 1
 ---
 
 # FEAT-99 Réutiliser le passage vert d'un contrôle lancé par l'agent
