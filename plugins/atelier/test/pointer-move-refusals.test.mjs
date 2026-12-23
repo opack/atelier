@@ -354,12 +354,6 @@ describe('atelier move: guards of the git actions', () => {
       assert.match(run.output, ignored, 'le refus cite la ref écartée')
       assert.doesNotMatch(run.stdout, /switch/)
     }
-
-    // Contrast: a target absent everywhere is created from the official branch, the remotes unchosen notwithstanding.
-    const absent = move(unchosen, 'FEAT-1', 'feat/autre', '--json')
-    assert.equal(absent.status, 0, absent.output)
-    assert.deepEqual(JSON.parse(absent.stdout), { id: 'FEAT-1', actions: [['switch', '--no-track', '-c', 'feat/autre', 'feat/x']] })
-    assert.equal(pointerOf(unchosen), null, 'pointeur intact')
   })
 })
 

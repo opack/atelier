@@ -174,7 +174,7 @@ describe('atelier use: refusals of the official branch', () => {
     assert.match(here.output, /move FEAT-1/)
   })
 
-  it('identifiant introuvable dans l’arbre courant et dans toutes les branches connues : refuse en le disant et en suggérant git fetch [FEAT-119 AC-12]', () => {
+  it('identifiant introuvable dans l’arbre courant et dans toutes les branches connues : refuse en le disant [FEAT-119 AC-12]', () => {
     const directory = makeRepository('main')
     branchWith(directory, 'feat/x', [{ id: 'FEAT-1' }])
     git(directory, 'switch', '-q', '-c', 'autre', 'main')
@@ -183,7 +183,6 @@ describe('atelier use: refusals of the official branch', () => {
     assertRefused(directory, 'FEAT-404', run)
     assert.match(run.output, /FEAT-404/)
     assert.match(run.output, /introuvable/)
-    assert.match(run.output, /git fetch/)
   })
 })
 

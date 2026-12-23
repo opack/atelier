@@ -64,7 +64,7 @@ describe('autopilot: mode of a step', () => {
       ['EPIC', { workItem: { type: 'EPIC' } }],
       ['SPIKE sans TDD', { workItem: { type: 'SPIKE', tdd: 'no' } }],
       ['supervision illisible', { workItem: { supervisionProblem: 'Valeur inconnue.' } }],
-      ['ADR proposé', { proposedAdrs: ['0047-x.md'] }],
+      ['ADR proposé', { nextCommand: '/atelier:close', proposedAdrs: ['0047-x.md'] }],
       ['commande réservée', { nextCommand: '/atelier:close' }],
       ['sans commande désignée', { nextCommand: null }],
     ]) {

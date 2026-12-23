@@ -1,7 +1,10 @@
 import assert from 'node:assert/strict'
+import { writeFileSync } from 'node:fs'
+import { join } from 'node:path'
 import { describe, it } from 'node:test'
 import { autopilotDecision } from '../lib/autopilot.mjs'
 import { atelierRun, commit, commitFiles, git, makeSlicedRepository, makeWorkItemsRepository, tracedSlice, pointTo, setHeader, threeSlices, writeWorkItem } from './helpers.mjs'
+import { adrRepository, adrText, proposedFolder } from './helpers-adr.mjs'
 import { facts } from './helpers-autopilot.mjs'
 
 // `atelier autopilot --json --after <fingerprint>` (FEAT-79, slice 2): the fingerprint returned by the
@@ -81,11 +84,13 @@ describe('autopilot: step without effect', () => {
     }
   })
 
-  it('une étape qui n’a fait que proposer un ADR s’arrête sur cet ADR, pas en no-progress [FEAT-79 AC-4, AC-6]', () => {
-    const { fingerprint } = autopilotDecision(toBuild)
-    const decision = autopilotDecision({ ...toBuild, proposedAdrs: ['0012-regle.md'] }, fingerprint)
-    assert.equal(decision.reason, 'adr-to-accept')
-    assert.equal(decision.command, '/atelier:adr 0012')
+  it('une étape qui n’a fait que proposer un ADR s’arrête en no-progress et cite l’ADR [FEAT-126 AC-5]', () => {
+    const directory = adrRepository()
+    const { fingerprint } = autopilotOf(directory)
+    writeFileSync(join(directory, proposedFolder, '0012-regle.md'), adrText('0012'))
+    const decision = autopilotOf(directory, fingerprint)
+    assertNoProgress(decision, '/atelier:write-tests', 'ADR proposé par l’étape')
+    assert.deepEqual(decision.proposedAdrs, ['0012'])
   })
 })
 
