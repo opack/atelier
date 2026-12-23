@@ -114,3 +114,13 @@ Une entrée écrite par l'IA sans accord de l'utilisateur, à tout niveau de sup
 - Contexte : `main`, fusionnée avant la tranche 3, est en 0.43 et réunit les annonces de rupture dans cette page
 - Écarté : garder l'annonce dans `projet/installation.md`, comme au plan, parce que cette page n'a plus de section de mise à jour par version
 - Conséquence : tranche 4 du plan modifiée ; `projet/installation.md` ne décrit que le réglage du nom
+
+## 2026-12-23 : la règle du nom vit dans `reference/configuration.md`, le réglage dans `projet/installation.md`
+- Contexte : huit pages du site parlent du nom de la personne qui décide
+- Écarté : tout mettre dans `installation.md`, parce que l'ordre de lecture et les refus relèvent de la référence
+- Conséquence : les autres pages renvoient à ces deux sections
+
+## 2026-12-23 : le démarrage rapide gagne une étape « Régler son nom »
+- Contexte : sans nom réglé, la première signature est refusée
+- Écarté : un paragraphe dans « Signer », parce qu'il cacherait une action à faire une fois par poste
+- Conséquence : les étapes suivantes passent de 3-7 à 4-8 ; aucun lien du site ne visait leurs ancres
