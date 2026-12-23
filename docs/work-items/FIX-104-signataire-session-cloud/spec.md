@@ -17,6 +17,7 @@ slice_tdd: yes
 tests_reviewed_at: 2026-12-23
 tests_commit: 46db82f
 slice: 1
+overfit_checked_at: 2026-12-23
 ---
 
 # FIX-104 Signataire juste en session cloud
