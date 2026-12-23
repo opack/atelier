@@ -51,7 +51,7 @@ Une tranche qui ne livre que des documents du dossier du chantier (journal, ADR 
 - `VOCABULARY` passé explicitement en attendant la conversion d'un module (tranches 2 à 9) : un test ajouté à la tranche 12 l'interdit dans `lib/`, valeurs par défaut de `parseAmendments` et `appendAmendmentEntry` et `REQUIRED_SECTIONS` comprises.
 - Espace facultatif avant les deux-points, reste à couvrir en tranche 4 : `reopeningStartOf` (`lib/tdd.mjs`, « (gel quitté : …) ») et `UNATTENDED_ENTRY` (`lib/slices.mjs`) l'exigent encore.
 - Tranche 4 : `lib/cli/new-tests.mjs` et `lib/cli/slices.mjs` lisent aussi les documents par langue.
-- Tranche 5 : `lib/review.mjs` lit le plan (`planSlices`) ; tant qu'il le lit en français, `set-reviewed` laisse `slice_tdd` vide sur un plan anglais. À tester.
+- Tranche 5 : `lib/review.mjs` lit le plan (`planSlices`) ; tant qu'il le lit en français, `set-reviewed` laisse `slice_tdd` vide sur un plan anglais. À tester. Son refus « tranche vide » cite aussi « sans livrable de code » : à citer dans la langue du plan.
 - Tranche 9 : dès la tranche 4, `status`, `status --json` et `status --band` peuvent sortir en erreur sur un chantier signé de langue inconnue qui a un plan ; à couvrir avec l'étape `unreadable`.
 - Tranche 12 : `WORK_ITEM_REVIEW` (`lib/slices.mjs`) tire `chantier` du vocabulaire français jusqu'à la tranche 14 ; prévoir une exception au test qui interdit `VOCABULARY`.
 - Tranche 8 : une section d'amendements dans l'autre langue (`## Amendements` dans une spec anglaise) n'est pas signalée ; décider du refus.
