@@ -65,35 +65,35 @@ Une décision prise pendant une tranche qui change le plan d'une autre (découpa
 Aucune.
 
 ## 5. Critères d'acceptation
-<!-- Format : - [ ] AC-2 : Étant donné …, quand …, alors …
+<!-- Format : - [ ] AC-1 : Étant donné …, quand …, alors …
 Chacun vérifiable : par un test automatique, ou par le moyen observable que la spec nomme (revue, CI, déploiement, mesure). Penser aux cas limites : vide, doublon, hors-ligne, utilisateur non autorisé, grand volume.
 Questions si manquant : chaque critère peut-il devenir un test, ou se vérifier par un moyen observable que la spec nomme ? Que se passe-t-il si la liste est vide, très grande, si l'utilisateur n'a pas le droit, si le réseau tombe ? -->
 
 **Déclaration et résolution**
-- [ ] AC-2 : Étant donné un chantier signé en `full` dont la tranche 2 déclare « Supervision : light », quand la tranche 2 est en cours, alors `atelier status --json` donne `light` comme niveau effectif et `full` comme niveau du chantier ; pendant les tranches sans déclaration, les deux valent `full`.
-- [ ] AC-3 : Étant donné un plan sans aucun segment « Supervision », quand on lance `atelier check-plan` puis `atelier status --json`, alors aucun problème n'est signalé et le niveau effectif est celui du chantier, comme avant.
-- [ ] AC-4 : Étant donné une tranche dont le segment vaut autre chose que `full`, `light` ou `minimal` (casse comprise), ou est répété, quand on lance `atelier check-plan`, alors la commande refuse en nommant la tranche, la valeur et les valeurs admises ; une raison entre parenthèses après une valeur admise est acceptée ; un niveau de tranche invalide lu ailleurs donne un niveau `null` et un problème, jamais un repli.
-- [ ] AC-5 : Étant donné un plan à tranche unique qui déclare une supervision, quand on lance `atelier check-plan`, alors la commande refuse et renvoie au niveau du chantier.
-- [ ] AC-6 : Étant donné la revue du chantier d'un chantier `full` dont la dernière tranche était en `light`, quand on lance `atelier review-ids --json`, alors `validation` vaut `user` et le niveau effectif est celui du chantier.
-- [ ] AC-7 : Étant donné une revue de tranche dont tous les points sont `corrigé` ou `test ajouté`, quand on lance `atelier review-ids --json`, alors `validation` vaut `ai` si la tranche est en `light` dans un chantier `full`, et `user` si elle est en `full` dans un chantier `light` ou `minimal` ; avec un bloquant ou un point `écarté` traité, elle vaut `ai` si la tranche est en `minimal` et `user` si elle est en `light`, quel que soit le niveau du chantier.
+- [ ] AC-1 : Étant donné un chantier signé en `full` dont la tranche 2 déclare « Supervision : light », quand la tranche 2 est en cours, alors `atelier status --json` donne `light` comme niveau effectif et `full` comme niveau du chantier ; pendant les tranches sans déclaration, les deux valent `full`.
+- [ ] AC-2 : Étant donné un plan sans aucun segment « Supervision », quand on lance `atelier check-plan` puis `atelier status --json`, alors aucun problème n'est signalé et le niveau effectif est celui du chantier, comme avant.
+- [ ] AC-3 : Étant donné une tranche dont le segment vaut autre chose que `full`, `light` ou `minimal` (casse comprise), ou est répété, quand on lance `atelier check-plan`, alors la commande refuse en nommant la tranche, la valeur et les valeurs admises ; une raison entre parenthèses après une valeur admise est acceptée ; un niveau de tranche invalide lu ailleurs donne un niveau `null` et un problème, jamais un repli.
+- [ ] AC-4 : Étant donné un plan à tranche unique qui déclare une supervision, quand on lance `atelier check-plan`, alors la commande refuse et renvoie au niveau du chantier.
+- [ ] AC-5 : Étant donné la revue du chantier d'un chantier `full` dont la dernière tranche était en `light`, quand on lance `atelier review-ids --json`, alors `validation` vaut `user` et le niveau effectif est celui du chantier.
+- [ ] AC-6 : Étant donné une revue de tranche dont tous les points sont `corrigé` ou `test ajouté`, quand on lance `atelier review-ids --json`, alors `validation` vaut `ai` si la tranche est en `light` dans un chantier `full`, et `user` si elle est en `full` dans un chantier `light` ou `minimal` ; avec un bloquant ou un point `écarté` traité, elle vaut `ai` si la tranche est en `minimal` et `user` si elle est en `light`, quel que soit le niveau du chantier.
 
 **Changement en cours de route**
-- [ ] AC-8 : Étant donné une tranche numérotée en cours, quand on lance `atelier set-supervision light 'raison'`, alors le niveau effectif change pour elle seule, une entrée datée (tranche, ancien et nouveau niveau, raison) s'ajoute aux amendements, et la tranche ne compte pas comme reprise ; la tranche suivante reprend sa déclaration, ou le niveau du chantier.
-- [ ] AC-9 : Étant donné un chantier non signé, clos, à tranche unique, un EPIC, une revue du chantier en cours, ou une valeur invalide, quand on lance `atelier set-supervision`, alors la commande refuse avec la raison et n'écrit rien.
-- [ ] AC-10 : Étant donné une ligne de `plan.md` modifiée pour une tranche à venir, quand cette tranche commence, alors elle prend le niveau déclaré ; la même modification sur une tranche en cours ou validée ne change pas le niveau effectif.
+- [ ] AC-7 : Étant donné une tranche numérotée en cours, quand on lance `atelier set-supervision light 'raison'`, alors le niveau effectif change pour elle seule, une entrée datée (tranche, ancien et nouveau niveau, raison) s'ajoute aux amendements, et la tranche ne compte pas comme reprise ; la tranche suivante reprend sa déclaration, ou le niveau du chantier.
+- [ ] AC-8 : Étant donné un chantier non signé, clos, à tranche unique, un EPIC, une revue du chantier en cours, ou une valeur invalide, quand on lance `atelier set-supervision`, alors la commande refuse avec la raison et n'écrit rien.
+- [ ] AC-9 : Étant donné une ligne de `plan.md` modifiée pour une tranche à venir, quand cette tranche commence, alors elle prend le niveau déclaré ; la même modification sur une tranche en cours ou validée ne change pas le niveau effectif.
 
 **Skills** (vérifiés par la revue)
-- [ ] AC-11 : Étant donné les skills `write-tests`, `build`, `review` et `autopilot`, quand on les relit, alors chacune applique le niveau effectif de la tranche pendant la tranche et celui du chantier pendant la revue du chantier ; une décision qui change le plan d'une autre tranche suit le niveau du chantier.
-- [ ] AC-12 : Étant donné les skills qui peuvent changer le plan ou le niveau (`plan`, `build`, `review`, `amend`), quand on les relit, alors un niveau plus souple que celui en vigueur pour la tranche demande un accord explicite de l'utilisateur à tous les niveaux, `minimal` compris, et un niveau plus strict se consigne sans question.
-- [ ] AC-13 : Étant donné la skill `plan`, quand on la relit, alors elle propose un niveau pour les seules tranches où il doit différer de celui du chantier, avec sa raison, et le montre dans la proposition soumise à validation ; en chantier `minimal`, où l'IA valide le plan, ce choix est consigné avec `(Claude)`.
+- [ ] AC-10 : Étant donné les skills `write-tests`, `build`, `review` et `autopilot`, quand on les relit, alors chacune applique le niveau effectif de la tranche pendant la tranche et celui du chantier pendant la revue du chantier ; une décision qui change le plan d'une autre tranche suit le niveau du chantier.
+- [ ] AC-11 : Étant donné les skills qui peuvent changer le plan ou le niveau (`plan`, `build`, `review`, `amend`), quand on les relit, alors un niveau plus souple que celui en vigueur pour la tranche demande un accord explicite de l'utilisateur à tous les niveaux, `minimal` compris, et un niveau plus strict se consigne sans question.
+- [ ] AC-12 : Étant donné la skill `plan`, quand on la relit, alors elle propose un niveau pour les seules tranches où il doit différer de celui du chantier, avec sa raison, et le montre dans la proposition soumise à validation ; en chantier `minimal`, où l'IA valide le plan, ce choix est consigné avec `(Claude)`.
 
 **Dossier de décisions**
-- [ ] AC-14 : Étant donné un chantier `full` ou `light` dont une tranche passée a été menée en `minimal`, par sa déclaration au plan ou par `atelier set-supervision`, même revenue ensuite à un niveau plus strict, quand la revue du chantier commence, alors la CLI donne cette tranche comme menée en `minimal` ; sans une telle tranche, elle n'en donne aucune.
-- [ ] AC-15 : Étant donné la skill `review`, quand on la relit, alors la revue du chantier présente le dossier entier, selon la procédure de FEAT-82 (AC-13), si le chantier est en `minimal` ou si la CLI donne au moins une tranche menée en `minimal`, et ne le présente pas sinon.
+- [ ] AC-13 : Étant donné un chantier `full` ou `light` dont une tranche passée a été menée en `minimal`, par sa déclaration au plan ou par `atelier set-supervision`, même revenue ensuite à un niveau plus strict, quand la revue du chantier commence, alors la CLI donne cette tranche comme menée en `minimal` ; sans une telle tranche, elle n'en donne aucune.
+- [ ] AC-14 : Étant donné la skill `review`, quand on la relit, alors la revue du chantier présente le dossier entier, selon la procédure de FEAT-82 (AC-13), si le chantier est en `minimal` ou si la CLI donne au moins une tranche menée en `minimal`, et ne le présente pas sinon.
 
 **Documentation** (vérifiée par la revue)
-- [ ] AC-16 : Étant donné le site et le template `plan.md`, quand on les lit, alors le segment, `atelier set-supervision`, la portée du niveau d'une tranche et la règle « plus souple : utilisateur » y sont décrits, et la note de version annonce l'ajout.
-- [ ] AC-17 : Étant donné l'ADR qui remplace l'ADR 0036, quand le chantier se clôt, alors il est accepté par l'utilisateur et réénonce la règle entière, niveau de tranche compris.
+- [ ] AC-15 : Étant donné le site et le template `plan.md`, quand on les lit, alors le segment, `atelier set-supervision`, la portée du niveau d'une tranche et la règle « plus souple : utilisateur » y sont décrits, et la note de version annonce l'ajout.
+- [ ] AC-16 : Étant donné l'ADR qui remplace l'ADR 0036, quand le chantier se clôt, alors il est accepté par l'utilisateur et réénonce la règle entière, niveau de tranche compris.
 
 ## 6. Non-fonctionnel
 <!-- Une ligne chacun, ou « N/A » + raison.
