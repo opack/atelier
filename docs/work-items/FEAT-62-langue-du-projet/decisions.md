@@ -256,3 +256,12 @@ Une entrée écrite par l'IA sans accord de l'utilisateur, à tout niveau de sup
 - Option écartée : refuser, en citant « Follow-ups », comme pour les revues (OD22).
 - Raison : cas improbable ; il faut remplir la section anglaise du modèle, puis en ajouter une seconde en français.
 - Conséquence : les suites écrites sous ce second titre ne sont pas lues, sans message.
+
+## 2026-12-23 (Claude) : tranche 6, choix d'implémentation
+- Phrases de l'entrée de `atelier move` : elles entrent dans le vocabulaire (`decisionEntry`), ponctuation comprise (« ; » en français, « ; » collé au mot en anglais). Écarté : un séparateur à part.
+- `decideMove` rend toujours « aucune branche déclarée » en français, pour le message final de `move` ; `moveEntry` le traduit pour `decisions.md`. Écarté : une clé de plus dans la décision.
+- Portée française ou à moitié traduite dans un `decisions.md` anglais : le message nomme l'entrée et dit d'écrire « Scope : project ».
+- `move` contrôle la langue juste avant sa première écriture. Écarté : la contrôler dès la lecture des en-têtes.
+- OD27, « déjà fermée : faite le … » pour une suite d'un bilan anglais : écarté, c'est un affichage d'état, qui reste en français jusqu'à FEAT-63 (U1, tranche 4).
+- OD28, langue du template de `decisions.md` française par défaut dans `decisionsLogText` : corrigé, le paramètre est obligatoire ; `writeTrace` passe `'fr'` jusqu'à la tranche 7.
+- OD29, spec d'origine lue deux fois par `close-follow-up` : corrigé.
