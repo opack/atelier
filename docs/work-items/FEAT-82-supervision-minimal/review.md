@@ -118,3 +118,28 @@ Informations : remarques du relecteur sans rien à trancher, sans identifiant ; 
   - Les plans antérieurs donnent rarement une raison entre parenthèses : défaut fréquent sur eux, jusqu'au template de la tranche 7.
 - Bilan de la revue : aucun point. Autopilot mené en mode `direct` (AC-17).
 - Validée par : IA (supervision light et aucun point n’attend l’utilisateur)
+
+## Revue 1 : tranche 4 : 2026-12-23
+- Commit revu : 2f0376de887753918c7391968c01489e32c4615c
+- Base : 7e7a04cef49bec689d4d31059efdf4d203617c9b (slice_base)
+
+### Bloquant
+| Point | Fichier | Traitement |
+|---|---|---|
+| Aucun | | |
+
+### À discuter
+| Point | Fichier | Traitement |
+|---|---|---|
+| Aucun | | |
+
+- Informations :
+  - Le commentaire de `datedEntry` ne cite que la tranche retirée du plan comme entrée sans ligne, pas « revue du chantier » : incomplet, pas faux.
+  - Tranche sans TDD à borne introuvable : le défaut dit « code modifié inconnu », sans dire que les lignes de test perdues le sont aussi.
+  - Fichier de test modifié à la fois par le chantier et par une fusion de `main` dans le même intervalle : cité en trop, choix du plan.
+  - Après une fusion en squash, toutes les réouvertures sortent « introuvable » : le dossier se lit avant la fusion, à dire sur le site en tranche 10.
+  - Raison de réouverture en Unicode décomposé : entrée « sans commit » ; très improbable.
+  - Environ 47 ms par réouverture sous Linux, 18 au plus dans le dépôt : à reprendre pour la mesure de la tranche 5.
+  - `origin/main` contient FEAT-81, `done` : rien n'attend plus avant la tranche 6 que la fusion de `main` et l'amendement de l'AC-5.
+- Bilan de la revue : aucun point. Autopilot mené en mode `direct` (AC-17).
+- Validée par : IA (supervision light et aucun point n’attend l’utilisateur)
