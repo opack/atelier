@@ -145,3 +145,9 @@ Une entrée écrite par l'IA sans accord de l'utilisateur, à tout niveau de sup
 ## 2026-12-23 : tests de la tranche 4 complétés après leur relecture (accord de l'utilisateur)
 - U1 : du code accompagné du seul dossier d'un EPIC `done` sans branche d'intégration est refusé comme « code sans chantier ». Écarté : laisser ce cas à la revue du code, parce que l'erreur serait silencieuse.
 - U2 : une PR sans code ni chantier jugé (ADR seul, plan d'un EPIC) est acceptée. Écarté : s'en tenir au test qui mélange ces fichiers avec des chantiers jugés, parce qu'il ne le prouve pas.
+
+## 2026-12-23 (Claude) : jugement de `check-merge`, tranche 4
+- La base est reconnue comme branche d'intégration par son nom (`epic/<dossier>`, avec ou sans préfixe de remote). Écarté : résoudre le remote par git, qui demande plus de code pour le même résultat. Conséquence : `--base` attend un nom de branche ; avec un hash, l'EPIC ouvert est jugé et la PR d'un enfant est refusée. À dire sur le site en tranche 5.
+- Une montée de version compte comme du code de la PR. Écarté : l'exclure, parce que l'exception de l'ADR 0045 ne vaut que pour le jugement de la revue.
+- S'il y a un chantier `signed`, le refus ne nomme que les `signed` ; sinon, sans aucun `done`, il nomme tous les chantiers jugés avec leur statut.
+- Pas de message propre au mode compagnon, hors périmètre de la spec.
