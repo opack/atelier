@@ -176,3 +176,8 @@ Une entrée écrite par l'IA sans accord de l'utilisateur, à tout niveau de sup
 ## 2026-12-23 : ADR 0061 acceptée par Claude
 
 ## 2026-12-23 : ADR 0066 acceptée par Claude
+
+## 2026-12-23 : l'AC-7 est accepté avec une limite (RD15)
+- Contexte : la branche superflue non testée reste en place dans les quatre essais, mais `implementer` ne la signale que dans trois ; le signalement manque au dernier, mené sur les textes finaux. L'AC-7 a été observé en entier au premier essai.
+- Écarté : rejouer un essai, qui ne tranche pas vraiment ; faire citer toute branche non testée du code touché, plus bruyant et sans garantie.
+- Conséquence : limite à écrire au bilan ; aucun texte d'agent ne change.
