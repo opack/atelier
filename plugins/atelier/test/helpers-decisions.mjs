@@ -25,6 +25,7 @@
 // `unmarkedCount`: `## ` titles of decisions.md without `(Claude)`, whatever their form, written since the
 //   signature. A title holding `(Claude)` is an entry of category 4 instead, whenever it was written.
 //   `(Claude, tranche 2)` in a title is read as `(Claude)` out of its form; `(Claude Code 2.1.3)` is not a marker.
+// Each entry also has `contestedBy`: see decisions-contested.test.mjs. In a shallow clone: see decisions-shallow.test.mjs.
 // Without `--json`, the same as text, with short hashes.
 
 import assert from 'node:assert/strict'
