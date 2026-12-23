@@ -115,3 +115,9 @@ Une entrée écrite par l'IA sans accord de l'utilisateur, à tout niveau de sup
 - Contexte : un `pre-commit` qui indexe un fichier régénéré l'ajoute au commit de montée, et `bump-version` annonce un succès.
 - Écarté : relire le commit et sortir en erreur, parce que la correction pèse plus que le problème sans cas réel connu.
 - Conséquence : une phrase dans `reference/limites.md` en tranche 5. Avant `done`, la revue devient périmée ; après `done`, rien ne le signale.
+
+## 2026-12-23 : comportement de `bump-version` fixé à l'écriture des tests de la tranche 3 (accord de l'utilisateur)
+- Une clé `version` invalide fait refuser `bump-version` même quand il n'y a rien à monter (`SPIKE` ou `EPIC` sans argument, `none`) : AC-1 à la lettre. Écarté : laisser « rien à monter » l'emporter, comme l'avertissement de `close-check` (M3), parce que le cas est rare, l'échec visible, et qu'il faudrait amender AC-1.
+- « Déjà montée » se juge au contenu du commit (neutre), pas à son sujet : une montée faite à la main après la revue compte ; test ajouté. Écarté : tester aussi la montée faite avant la revue, parce que M5 l'accepte comme une limite.
+- Une montée reçue de la branche par défaut par fusion ne compte pas comme celle du chantier : il monte son propre numéro. Écarté : répondre « déjà montée », parce que le chantier pourrait fusionner sans nouveau numéro.
+- Sans argument sur un chantier `done`, la politique s'applique (§2). Écarté : exiger un niveau, parce que c'est une règle de plus et que la montée en trop reste un commit visible.
