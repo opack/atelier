@@ -194,3 +194,29 @@
   - Gel respecté (`tests_commit` 6b2736a) ; `review-measures` sans alerte ; `check-commits` code 0 ; `npm test` : 2824 réussis, 3 ignorés, 0 échec.
   - Le test de RB2 accepte `garbage` ou `ligne 1` pour l'élément fautif : un peu lâche, suffisant.
 - Bilan de la revue : corrections conformes, une correction de forme.
+
+## Revue 1 : tranche 5 : 2026-12-23
+- Commit revu : 38f8beec7cbb7bb405b25a1c216f740b18d4b246
+- Base : 7e03235adb5639f876a8d3a0e8464942bdf5b6b0 (slice_base)
+
+### Bloquant
+| Point | Fichier | Traitement |
+|---|---|---|
+| Aucun | | |
+
+### À discuter
+| Point | Fichier | Traitement |
+|---|---|---|
+| RD14. `plan.md` ne liste pas `registry-catch-up-same-id` parmi les tests nouveaux, et compte à tort les tests d'`adr new` parmi les adaptés | `docs/work-items/FEAT-125-registre-identifiants/plan.md:17` | corrigé (722be9a) |
+| RD15. Commentaire « Every refusal comes before the reservation » contredit par le refus « fichier déjà existant » | `plugins/atelier/lib/cli/adr.mjs:45` | corrigé (4f50d79) |
+
+- Informations :
+  - Tests d'autres chantiers retirés (FEAT-47 AC-17, FEAT-52 AC-13, moitié `reserves-id` de `companion-roots`) sur la réouverture U10 ; tests AC-20 « autre titre » changés en collisions AC-27 sur U13 ; test AC-20 « même titre » déplacé à l'identique (vérifié ligne à ligne).
+  - `registry-adr.test.mjs` étiquette AC-16 des refus que l'AC-16 ne nomme pas (slug invalide, chantier clos) : consigné, protège l'ordre « valider puis réserver ».
+  - `lib/cli/adr.mjs` importe `reportOnErrorOutput` d'un autre module de commande : sans cycle ; à déplacer dans `lib/cli/registry.mjs` si un troisième appelant apparaît.
+  - `classifyPendingNumber` lèverait une `TypeError` sans titre sur un identifiant égal : le seul appelant le fournit.
+  - Comparaison des titres juste de bout en bout (rognés à l'écriture, ` · ` gardé à la lecture, même titre noté au timeout).
+  - Un clone resté sur une version antérieure du plugin numérote ses ADR d'après les sources : à dire dans l'annonce de rupture (tranche 6).
+  - Prévu en tranche 6 : mentions de `reserves-id` (skills/new, site), codes 3 et 5 d'`adr new` dans la recette ADR.
+  - `npm test` : 2838 réussis, 3 ignorés, 0 échec ; `check-commits` code 0 ; gel respecté.
+- Bilan de la revue : aucun bloquant, deux corrections de forme.
