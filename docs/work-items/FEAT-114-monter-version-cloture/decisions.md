@@ -141,3 +141,7 @@ Une entrée écrite par l'IA sans accord de l'utilisateur, à tout niveau de sup
 ## 2026-12-23 : comportement de `check-merge` fixé à l'écriture des tests de la tranche 4 (accord de l'utilisateur)
 - D1 : sans `--base`, ou avec `--base` sans valeur, la commande refuse (code non nul) et donne l'usage. Écarté : prendre la branche par défaut, parce qu'une PR vers `epic/**` serait jugée sur la mauvaise base sans le dire.
 - D2 : un dossier de chantier modifié par la PR mais absent de `HEAD` (renommé ou supprimé) est ignoré, sans test. Écarté : le compter comme non clos, parce que renommer un dossier déjà fusionné bloquerait une PR en règle.
+
+## 2026-12-23 : tests de la tranche 4 complétés après leur relecture (accord de l'utilisateur)
+- U1 : du code accompagné du seul dossier d'un EPIC `done` sans branche d'intégration est refusé comme « code sans chantier ». Écarté : laisser ce cas à la revue du code, parce que l'erreur serait silencieuse.
+- U2 : une PR sans code ni chantier jugé (ADR seul, plan d'un EPIC) est acceptée. Écarté : s'en tenir au test qui mélange ces fichiers avec des chantiers jugés, parce qu'il ne le prouve pas.
