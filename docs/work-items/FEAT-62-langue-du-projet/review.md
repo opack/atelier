@@ -155,3 +155,22 @@ Informations : remarques du relecteur sans rien à trancher, sans identifiant ; 
   - Tranche 5 : « sans livrable de code » écrit en français dans un plan anglais passe `check-plan` sans remarque ; le refus « tranche vide » de `set-reviewed` devra citer le terme anglais (déjà prévu au plan).
   - AC-15 : `sliceResumed`, `hasReopeningEntry` et `setTddUpdate` lisent la langue dans l'en-tête et ne peuvent pas recevoir la pseudo-langue ; leurs tests anglais couvrent le risque.
 - Bilan de la revue : aucun bloquant, une correction directe (RD6) et une décision (RD7), tous deux corrigés.
+
+## Revue 2 : tranche 4 : 2026-12-23
+- Commit revu : e70a6b2fc80463a8bb57963730ef2141eb1623bd
+- Base : 60dc492296c5426f868ca329c2212b0ab2bb1bc7
+- Corrections depuis la revue 1 : 6c339d3, 70a4a68
+
+### Bloquant
+| Point | Fichier | Traitement |
+|---|---|---|
+| Aucun | | |
+
+### À discuter
+| Point | Fichier | Traitement |
+|---|---|---|
+| Aucun | | |
+
+- Informations :
+  - `check-plan` : seul le premier segment de couverture d'une ligne est lu. Pour un critère oublié dans une tranche déjà bien libellée, ajouter un second segment ne suffit pas : l'identifiant s'ajoute au segment existant. Le plan reste refusé, rien ne passe à tort.
+- Bilan de la revue : aucun point ; RD6 et RD7 sont réglés.
