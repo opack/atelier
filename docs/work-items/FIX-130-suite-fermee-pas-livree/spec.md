@@ -19,9 +19,9 @@ spec_reviewed_at: 2026-12-23
 ## 1. Problème
 <!-- Observé, attendu, impact (qui, combien, gravité), source (lien Sentry / issue, release, plateforme). -->
 - Observé : sur une branche qui porte la fermeture d'une suite d'un autre chantier (une ligne ajoutée à son `report.md`), `atelier status --json` rend `codeCommitted: true` et `nextCommand: /atelier:review` alors que rien n'est implémenté. `atelier set-reviewed` accepte de même une tranche qui ne porte que cette fermeture, au lieu de la refuser comme « tranche vide ».
-- Même défaut, trouvé au cadrage : l'inscription d'un enfant dans un lot (`atelier epic-lot`) modifie le `plan.md` de son EPIC, commité avec le brouillon de spec. Une fois sa spec signée, un enfant à tranche unique sans TDD ni plan (FIX, TEC) est envoyé en revue avant tout code.
-- Attendu : tant que la tranche n'a rien livré, la prochaine étape est `/atelier:build` et `set-reviewed` refuse la tranche vide.
-- Impact : `/atelier:autopilot` lancerait la revue d'un chantier vide ; à la main, l'étape proposée est fausse. Le garde-fou « tranche vide » ne joue plus : une tranche peut être validée sans implémentation.
+- Même défaut, trouvé au cadrage : l'inscription d'un enfant dans un lot (`atelier epic-lot`) modifie le `plan.md` de son EPIC, commité avec le brouillon de spec. Une fois sa spec signée, un enfant sans TDD est envoyé en revue avant tout code, à tranche unique (FIX, TEC) comme en tranche 1 d'un plan à plusieurs tranches (SD2).
+- Attendu : tant que la tranche n'a rien livré, la prochaine étape est `/atelier:build` et, dans un plan à plusieurs tranches, `set-reviewed` refuse la tranche vide.
+- Impact : `/atelier:autopilot` lancerait la revue d'un chantier vide ; à la main, l'étape proposée est fausse. Dans un plan à plusieurs tranches, le garde-fou « tranche vide » ne joue plus : une tranche peut être validée sans implémentation.
 - Source : FIX-129/F1, constaté sur FIX-129 avec la fermeture de FEAT-126/F1. Version 0.40.3.
 
 ## 2. Reproduction
@@ -31,8 +31,8 @@ Reproduit en local : oui, dans les dépôts jetables des tests (`makeSlicedRepos
 
 | Situation | Commit ajouté | `status` avant | `status` après | `set-reviewed` |
 |---|---|---|---|---|
-| FIX signé, tranche unique, sans TDD | `docs(work-items): [FEAT-9] close FEAT-9/F1` sur le `report.md` de FEAT-9 | `false`, `/atelier:build` | `true`, `/atelier:review` | non essayé |
-| FIX signé, tranche unique, sans TDD | `docs(work-items): [FIX-20] spec draft` sur le `plan.md` d'un EPIC | `false`, `/atelier:build` | `true`, `/atelier:review` | non essayé |
+| FIX signé, tranche unique, sans TDD | `docs(work-items): [FEAT-9] close FEAT-9/F1` sur le `report.md` de FEAT-9 | `false`, `/atelier:build` | `true`, `/atelier:review` | sans objet : pas de contrôle à tranche unique (SD1) |
+| FIX signé, tranche unique, sans TDD | `docs(work-items): [FIX-20] spec draft` sur le `plan.md` d'un EPIC | `false`, `/atelier:build` | `true`, `/atelier:review` | sans objet : pas de contrôle à tranche unique (SD1) |
 | FEAT en tranche 2 sur 3, sans TDD | l'un ou l'autre de ces commits | `false`, `/atelier:build` | `true`, `/atelier:review` | accepté (sortie 0), passe à la tranche 3 |
 
 ## 3. Cause probable
@@ -46,14 +46,18 @@ Confiance : forte (reproduit).
 ## 4. Solution proposée
 <!-- Correction de la cause, pas du symptôme (sinon le dire et pourquoi). Fichiers touchés.
 Questions si manquant : corrige-t-on la cause ou le symptôme ? Des données déjà corrompues sont-elles à réparer ? -->
-Correction de la cause : ne comptent plus comme livrées les écritures de gestion d'atelier dans le dossier d'un autre chantier. Tout le reste compte comme avant, et FIX-48 AC-1 reste vrai.
+Correction de la cause : deux écritures de gestion d'atelier dans le dossier d'un autre chantier ne comptent plus comme livrées, la fermeture d'une suite et l'inscription dans un lot (SD5). Tout le reste compte comme avant, et FIX-48 AC-1 reste vrai.
 
 1. **Fermeture d'une suite** : dans un commit dont le sujet est celui d'une fermeture (`close <ID>/Fn`, construit selon `commitFormat`), le `report.md` du chantier `<ID>` nommé par le sujet ne compte pas. Son annulation par `git revert` (`Revert "<sujet>"`), que `/atelier:follow-ups` propose, est traitée de même. Le filtre s'applique commit par commit : un autre fichier du même commit compte, et le même bilan modifié par un autre commit compte aussi.
-2. **Plan de l'EPIC parent** : le `plan.md` de l'EPIC déclaré par `rel_parent` ne compte jamais, quel que soit le commit. L'ADR 0030 n'y autorise que l'inscription dans un lot : ce n'est jamais le livrable d'un enfant.
+2. **Plan de l'EPIC parent** : le `plan.md` de l'EPIC déclaré par `rel_parent` ne compte jamais, quel que soit le commit. Après son écriture, l'ADR 0030 n'y laisse changer que la colonne « Chantier » et les lots ajoutés : ce n'est jamais le livrable d'un enfant.
 
-La règle vaut pour les deux usages (`status` et `set-reviewed`), à tranche unique ou à plusieurs tranches, avec ou sans TDD, et pour une tranche déclarée « — sans livrable de code ».
+La règle vaut avec ou sans TDD, et pour une tranche déclarée « — sans livrable de code ». `status` est corrigé à tranche unique comme à plusieurs tranches ; `set-reviewed` seulement à plusieurs tranches, parce qu'il ne contrôle pas la « tranche vide » à tranche unique (SD1).
 
-**Reconnaître une fermeture** : `closesFollowUp` (`lib/conventions.mjs`), utilisée par `check-commits`, est réutilisable mais incomplète. Elle exige un `commitFormat` qui contient `<ID>`, alors qu'un projet peut n'avoir aucune convention (`commit-docs` écrit alors `close FEAT-9/F1` seul) ou un modèle sans `<ID>`. Elle est étendue à ces cas : lire `<ID>/Fn` dans le sujet, reconstruire le sujet attendu, comparer. `check-commits` garde son comportement.
+**Reconnaître une fermeture** (SD3) : une fonction distincte de `lib/conventions.mjs` rend l'identifiant du chantier dont le sujet ferme une suite, ou annule la fermeture. Elle lit `<ID>/Fn` dans le sujet, reconstruit le sujet attendu et compare. `closesFollowUp`, utilisée par `check-commits`, ne suffit pas : elle exige un `commitFormat` qui contient `<ID>` et ne reconnaît pas une annulation. Elle reste inchangée, donc `check-commits` aussi.
+- Sans convention (`commitFormat` à `null`, `commit-docs` écrit alors `close FEAT-9/F1` seul) ou avec un modèle sans `<ID>`, la fermeture est reconnue.
+- Avec un `commitFormat` refusé, aucune fermeture n'est reconnue et tout le reste compte comme avant : `codeCommitted` ne devient pas `null` pour cette raison (SD4).
+
+**Message de refus** (SD7) : « tranche vide : rien n’a été commité hors du dossier du chantier depuis le début de la tranche. La fermeture d’une suite et le plan de l’EPIC parent ne comptent pas. », suivi, comme aujourd'hui, de la mention des tests en TDD et du renvoi à `/atelier:build`. La variante d'une tranche déclarée « — sans livrable de code » ne change pas.
 
 **Mode compagnon** : `workItemFolder` y vaut `null`, et les bilans et les plans d'EPIC vivent dans le compagnon, dont l'historique n'est pas lu ici. Le défaut n'y existe pas. Les deux exclusions ne s'y appliquent donc pas : un `docs/work-items/` présent dans le dépôt du client est un fichier du client, et compte.
 
@@ -75,18 +79,23 @@ Aucune donnée à réparer.
 <!-- Format : - [ ] AC-1 : Étant donné …, quand …, alors … (le test échoue avant la correction). -->
 - [ ] AC-1 : Étant donné un chantier signé dont la tranche en cours n'a pour seul commit hors de son dossier que la fermeture d'une suite d'un autre chantier (son `report.md`), quand on lance `atelier status --json`, alors `codeCommitted` vaut `false` et `nextCommand` vaut `/atelier:build`, dans chacun de ces cas : tranche unique sans TDD, tranche 2 sans TDD, tranche en TDD avec une fermeture commitée après le gel des tests.
 - [ ] AC-2 : Étant donné un chantier en tranche 2 dont le seul commit hors de son dossier depuis `slice_base` est une telle fermeture, quand on lance `atelier set-reviewed`, alors la commande refuse avec « tranche vide », sortie 2, spec inchangée. Même résultat pour une tranche déclarée « — sans livrable de code ».
-- [ ] AC-3 : Étant donné un enfant d'EPIC dont le seul fichier commité hors de son dossier est le `plan.md` de l'EPIC de son `rel_parent`, quand on lance `atelier status --json` puis `atelier set-reviewed` (en tranche 2 pour ce dernier), alors `codeCommitted` vaut `false`, `nextCommand` vaut `/atelier:build`, et `set-reviewed` refuse avec « tranche vide ».
+- [ ] AC-3 : Étant donné un enfant d'EPIC sans TDD dont le seul fichier commité hors de son dossier est le `plan.md` de l'EPIC de son `rel_parent`, quand on lance `atelier status --json`, alors `codeCommitted` vaut `false` et `nextCommand` vaut `/atelier:build`, à tranche unique comme en tranche 1 d'un plan à plusieurs tranches (sans `slice_base`, compté depuis la base de fusion). Dans ce second cas, `atelier set-reviewed` refuse avec « tranche vide » (SD2).
 - [ ] AC-4 : Étant donné une fermeture suivie de son annulation par `git revert`, quand on lance `atelier status --json`, alors `codeCommitted` vaut `false`.
-- [ ] AC-5 : Étant donné un projet dont `commitFormat` est absent (`null`) ou ne contient pas `<ID>`, quand la branche ne porte qu'une fermeture commitée par `atelier commit-docs`, alors `codeCommitted` vaut `false`.
+- [ ] AC-5 : Étant donné un projet dont `commitFormat` vaut `null` ou ne contient pas `<ID>`, quand la branche ne porte qu'une fermeture commitée par `atelier commit-docs`, alors `codeCommitted` vaut `false`. Étant donné un `commitFormat` refusé et du code commité dans la tranche, alors `codeCommitted` vaut `true` (SD4, garde-fou : ce second cas passe déjà avant la correction).
 - [ ] AC-6 : Étant donné une tranche qui a commité l'un de ces fichiers, quand on lance `atelier status --json` et `atelier set-reviewed`, alors `codeCommitted` vaut `true` et la tranche n'est pas dite vide : du code, `README.md`, `CLAUDE.md`, une page du site, un ADR de `docs/adr/`, le `report.md` d'un autre chantier dans un commit qui n'est pas une fermeture (FIX-48 AC-1), un fichier de code dans le même commit qu'une fermeture, le `plan.md` d'un EPIC qui n'est pas le parent. (Garde-fou : ce critère passe déjà avant la correction.)
 - [ ] AC-7 : Étant donné un projet en mode compagnon, quand le dépôt du client commite un fichier sous son propre `docs/work-items/`, même avec un sujet de fermeture, alors ce fichier compte comme livré ; quand une suite est fermée dans le compagnon, `codeCommitted` reste `false`. (Garde-fou : ce critère passe déjà avant la correction.)
-- [ ] AC-8 : Étant donné la PR du chantier, quand on la relit, alors le message de refus, `site/cycle/revue.md`, `site/reference/commandes.md` et la skill `review` décrivent la « tranche vide » avec ces deux exceptions. (Vérifié à la revue.)
+- [ ] AC-8 : Étant donné la PR du chantier, quand on la relit, alors `site/cycle/revue.md`, `site/reference/commandes.md` et la skill `review` décrivent la « tranche vide » avec ces deux exceptions. (Vérifié à la revue.)
+- [ ] AC-9 : Étant donné une tranche vide non déclarée « — sans livrable de code », quand `set-reviewed` refuse, alors le message dit que rien n'a été commité hors du dossier du chantier, et que la fermeture d'une suite et le plan de l'EPIC parent ne comptent pas (SD7).
+- [ ] AC-10 : Étant donné une branche qui porte la fermeture d'une suite d'un autre chantier, quand on lance `atelier check-commits`, alors ce commit n'est pas signalé ; son annulation par `git revert` l'est, comme aujourd'hui (SD3). (Garde-fou : ce critère passe déjà avant la correction.)
 
 ## 6. Notes complémentaires
 <!-- Hors périmètre, contournement temporaire, communication utilisateur, autres endroits où ce schéma existe. Optionnel. -->
 - Contournement : ignorer l'étape proposée et lancer `/atelier:build`.
-- Limite assumée : la fermeture se reconnaît au sujet du commit. Une fermeture commitée à la main sous un autre sujet, ou regroupée par un squash avant la fin de la tranche, compte encore comme livrée.
+- Limite assumée : la fermeture se reconnaît au sujet du commit. Une fermeture commitée à la main sous un autre sujet, ou regroupée par un squash avant la fin de la tranche, compte encore comme livrée. De même (SD6) pour un conflit de fusion résolu dans un bilan (sujet « Merge branch … ») et pour l'annulation d'une annulation (`Reapply "…"`).
+- Limite assumée (SD5) : les autres documents d'un second chantier mené sur la même branche comptent toujours, y compris `spec.md` et `decisions.md` de l'EPIC parent quand il est ouvert sur la branche de son enfant.
 - Limite connue, laissée telle quelle : un ADR accepté avant tout code passe dans `docs/adr/` et compte comme livré, donc `status` propose aussi la revue. Un ADR peut être le livrable d'une tranche ; distinguer les deux cas demanderait une autre règle.
+- Hors périmètre, suite possible (SD1) : `set-reviewed` ne contrôle pas la « tranche vide » d'un chantier à tranche unique.
+- Hors périmètre, suite possible (SD3) : `check-commits` signale l'annulation d'une fermeture, que `/atelier:follow-ups` propose pourtant.
 - Hors périmètre : FEAT-109/F1 et FIX-48/F1 (repris par FIX-58), autres écarts entre `codeCommitted` et `set-reviewed` ; l'obsolescence de la revue (`reviewCodeFiles`), qui ignore déjà tous les documents de chantier.
 
 ## Amendements
