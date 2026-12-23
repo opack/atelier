@@ -2,13 +2,13 @@
 id: EPIC-135
 type: EPIC
 title: Atelier avec d'autres agents que Claude Code
-status: draft
+status: signed
 tdd: no              # un EPIC n'implémente rien : toujours no
 branch: claude/hopeful-albattani-vgsrw3
 integration_branch:  # yes | no (vide : no) : branche d'intégration ; les enfants partent de la branche de l'EPIC et y sont fusionnés par commit de fusion, revue d'ensemble avant une seule fusion dans la branche par défaut ; figée à la signature
 created_at: 2026-12-23
-signed_by:
-signed_at:
+signed_by: Opack
+signed_at: 2026-12-23
 spec_reviewed_at: 2026-12-23
 ---
 
