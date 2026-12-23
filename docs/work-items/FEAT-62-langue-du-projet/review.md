@@ -238,3 +238,22 @@ Informations : remarques du relecteur sans rien à trancher, sans identifiant ; 
   - Le refus de remplacer un ADR sans langue reconnue ne donne pas le remède (corriger ses titres à la main) : ajouté à l'annonce de la tranche 13.
   - Une ligne « Statut » dans un ADR anglais est refusée en citant « Status » : choix consigné dans `decisions.md`.
 - Bilan de la revue : une correction directe.
+
+## Revue 2 : tranche 7 : 2026-12-23
+- Commit revu : 71af41cccf8d51bfddc4869f28413d495e51b861
+- Base : cd97f70661fbe953c12025095357f947f208bb1b
+- Corrections depuis la revue 1 : 74dd7b8 (test), 4ee2796 (code)
+
+### Bloquant
+| Point | Fichier | Traitement |
+|---|---|---|
+| Aucun | | |
+
+### À discuter
+| Point | Fichier | Traitement |
+|---|---|---|
+| Aucun | | |
+
+- Informations :
+  - Aucune
+- Bilan de la revue : RD8 réglé, aucun point nouveau.
