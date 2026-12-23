@@ -9,6 +9,7 @@ branch: claude/relaxed-ride-wpmb7b
 created_at: 2026-12-23
 signed_by:
 signed_at:
+spec_reviewed_at: 2026-12-23
 ---
 
 # TEC-137 Alléger le CLAUDE.md du dépôt
