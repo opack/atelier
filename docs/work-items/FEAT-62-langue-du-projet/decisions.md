@@ -129,3 +129,14 @@ Une entrée écrite par l'IA sans accord de l'utilisateur, à tout niveau de sup
 - Contexte : le plan limite `docs.test.mjs` aux fichiers `.md` dès la tranche 1 et ne rattache à aucune tranche la règle d'architecture qui exige `vocabulary` à chaque appel dans `lib/`.
 - Écarté : les faire à la tranche 1, parce que `templates/en/` n'existe pas encore et que la règle ne contrôlerait aucun code.
 - Conséquence : `docs.test.mjs` est modifié à la tranche 3 (accord de l'utilisateur donné) ; la règle d'appel s'écrit à la tranche 2, sous AC-15, et refuse aussi une fonction concernée passée telle quelle à `.map(…)`.
+
+## 2026-12-23 : OD1, les termes anglais du vocabulaire sont fixés avant les templates
+- Contexte : relevé par l'overfit-checker ; ni la spec ni les tests ne jugent le sens des termes anglais, et les changer après livraison serait une rupture de format (ADR 0037).
+- Traitement : corrigé. « gel quitté » s'écrit `previous freeze` (et non `freeze left`), « TDD de la tranche » `TDD of slice` (et non `slice TDD`, le numéro suit le terme), « Cadre » `Ground rules` (et non `Framework`, qui évoque un framework logiciel).
+- Écarté : `rejected by` pour « rejetée par », parce que `architecture-names.test.mjs`, figé, refuse le mot `rejected` dans toute chaîne de `lib/` ; `declined by` est gardé.
+- Conséquence : les templates anglais (tranche 3) reprennent ces termes.
+
+## 2026-12-23 : choix de l'implémentation de la tranche 1
+- « Lot » s'écrit `Batch` et la section `Batches`. Écarté : `Lot`, qui n'est pas idiomatique en anglais. Le template anglais du plan d'EPIC (tranche 3) les reprend.
+- `lib/language.mjs` lève une erreur pour une langue inconnue. Écarté : rendre `{ value, problem }`, parce que les tests attendent directement `fr` ou `en`.
+- Conséquence : le message ne nomme pas encore le fichier (AC-3, AC-4) ; les tranches qui branchent ces fonctions l'ajoutent, et `status`, le démarrage de session, `list` et `overview` interceptent l'erreur.
