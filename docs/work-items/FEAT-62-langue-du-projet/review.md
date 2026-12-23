@@ -93,3 +93,25 @@ Informations : remarques du relecteur sans rien à trancher, sans identifiant ; 
   - Le §6 ne cite que les titres sans accents ; AC-1 et AC-17 portent la règle complète, mots entiers compris : à reprendre dans l'annonce de la tranche 13.
   - Aucun test français ne fixe le refus de « Questions » pour « Question » ; la pseudo-langue couvre la règle des mots entiers. Signalé à l'utilisateur lors de l'amendement, sans test ajouté.
 - Bilan de la revue : aucun point ; RD3 est réglé.
+
+## Revue 1 : tranche 3 : 2026-12-23
+- Commit revu : 362280a070c47c8de29620b0af786d782b7be526
+- Base : 4f30698c88318a16cd7427c67943e4e79d64e68e
+
+### Bloquant
+| Point | Fichier | Traitement |
+|---|---|---|
+| RB1. Le template d'ADR demande d'écrire dans la langue du projet, contre l'ADR 0056 | `plugins/atelier/templates/adr.md`, `plugins/atelier/templates/en/adr.md` | corrigé (e6b9ab2) : « dans la langue du chantier », dans les deux langues (décision de l'utilisateur, 2026-12-23) |
+
+### À discuter
+| Point | Fichier | Traitement |
+|---|---|---|
+| RD4. Calques du français restants dans les consignes anglaises | `plugins/atelier/templates/en/` | corrigé (e6b9ab2) |
+| RD5. Deux titres de section calqués du français (plans, spec FEAT) | `plugins/atelier/templates/en/plan.md`, `plan-epic.md`, `spec-feat.md` | corrigé (e6b9ab2) : `Risks and caveats` et `Technical notes` (décision de l'utilisateur, 2026-12-23) |
+
+- Informations :
+  - Tranche 10 : `atelier template en/plan` fonctionne déjà, par simple composition du chemin ; la liste fermée de noms prévue au plan le refusera.
+  - Tranche 11 : `renderProcessSection` cherche en dur « convention recommandée » ; sur le template anglais, `branchFormat: null` serait sans effet (déjà prévu, AC-19). Relire aussi les deux-points de la section rendue, qui mêlent les deux usages.
+  - Tranche 12 : la skill `review` cite la ligne « Corrections depuis la revue 1 », absente du vocabulaire ; son équivalent anglais est `Fixes since review <n>`.
+  - Points laissés à la revue par `decisions.md` : sens des consignes, ordre des sections des plans, colonnes du bilan et terminologie vérifiés.
+- Bilan de la revue : un bloquant (RB1), une correction directe (RD4) et une décision (RD5), tous corrigés.

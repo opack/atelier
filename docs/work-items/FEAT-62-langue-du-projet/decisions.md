@@ -191,3 +191,7 @@ Une entrée écrite par l'IA sans accord de l'utilisateur, à tout niveau de sup
 - Traductions retenues là où un mot anglais désigne déjà autre chose : `Discarded approaches` (`dismissed` ferme une suite ou un point), `rerun` pour une relance de revue (`follow-up` est une suite), `Review summary` pour le bilan de la revue (`report` est le bilan), `closing` pour la clôture.
 - OD15, espace avant un point-virgule dans la section Process : corrigé ; l'ADR 0059 ne couvre que les deux-points.
 - OD16, calques du français dans cinq consignes (`spec-feat`, `spec-ref`, `spec-tec`, `review`) : corrigé.
+
+## 2026-12-23 : RB1 et RD5, langue des ADR et titres anglais
+- RB1 : les templates d'ADR demandent la langue du chantier, comme l'ADR 0056. Écarté : corriger l'anglais seul. Les ADR existants, qui recopient l'ancien commentaire, ne changent pas.
+- RD5 : `Risks and caveats` et `Technical notes`. Écarté : `Risks and watch points` et `Technical considerations`, moins courants ; garder les calques, qui figureraient dans les documents des clients.
