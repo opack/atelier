@@ -4,7 +4,7 @@ import { readFileSync } from 'node:fs'
 import { dirname, join, relative, sep } from 'node:path'
 import { fileURLToPath } from 'node:url'
 import { escapeRegExp } from '../lib/common.mjs'
-import { VOCABULARY } from '../lib/vocabulary.mjs'
+import { VOCABULARIES, VOCABULARY } from '../lib/vocabulary.mjs'
 import { readSource, WORD, mjsFiles } from './helpers.mjs'
 
 // Vocabulary rule of lib/ (REF-34): the French terms of the documents live in lib/vocabulary.mjs only.
@@ -14,6 +14,8 @@ import { readSource, WORD, mjsFiles } from './helpers.mjs'
 const libDirectory = join(dirname(fileURLToPath(import.meta.url)), '..', 'lib')
 const SPACE = '[\\s\\u00a0\\u202f]*'
 const COMMON_WORDS = new Set(['Description', 'Point', 'Fichier', 'Question', 'Budget', 'Cadre', 'Quoi', 'Pourquoi'])
+// English terms that are also codes: status, `tdd` values, kinds of review scope, modes.
+const ENGLISH_CODES = new Set(['done', 'yes', 'no', 'slice', 'project', 'overall', 'on'])
 // VOCABULARY → every string value, except the `criteria` values (they are keys, not terms).
 function vocabularyTerms(vocabulary = VOCABULARY) {
   const terms = new Set()
@@ -118,6 +120,14 @@ function vocabularyImportProblems(source) {
 
 const terms = vocabularyTerms()
 const flagged = (source) => vocabularyProblems(source, terms)
+// The terms common to both languages are left to the French rule.
+const englishTerms = vocabularyTerms(VOCABULARIES.en).filter((term) => !terms.includes(term) && !ENGLISH_CODES.has(term))
+// A code may be a whole string or a citation, never a word of a regular expression.
+const inRegExp = (problem) => /» figure dans (?:un argument de new RegExp$|l'expression régulière )/.test(problem)
+const flaggedInEnglish = (source) => [
+  ...vocabularyProblems(source, englishTerms),
+  ...vocabularyProblems(source, [...ENGLISH_CODES]).filter(inRegExp),
+]
 
 describe('vocabulaire des documents dans lib/', () => {
   it('lit les commentaires, chaînes, gabarits et expressions régulières [REF-34 AC-2]', () => {
@@ -224,6 +234,24 @@ describe('vocabulaire des documents dans lib/', () => {
       .flatMap((path) => flagged(readFileSync(path, 'utf8')).map((problem) => `${relative(libDirectory, path)} : ${problem}`))
     assert.deepEqual(problems, [], 'tirer ces termes de VOCABULARY (lib/vocabulary.mjs) au lieu de les écrire en dur')
     assert.deepEqual(vocabularyImportProblems(readFileSync(join(libDirectory, 'vocabulary.mjs'), 'utf8')), [])
+  })
+
+  it('signale un terme anglais, sauf un mot qui est aussi un code [FEAT-62 AC-16]', () => {
+    assert.equal(flaggedInEnglish("const a = '## Amendments'").length, 1)
+    assert.equal(flaggedInEnglish('const a = /Acceptance criteria/').length, 1)
+    assert.equal(flaggedInEnglish("const a = 'Reviewed commit'").length, 1)
+    assert.equal(flaggedInEnglish("const a = new RegExp('^(?:postponed|dismissed)$')").length, 2)
+    assert.equal(flaggedInEnglish("const a = 'écris « Supersedes: NNNN » en tête'").length, 1)
+    assert.equal(flaggedInEnglish("const a = new RegExp('^(?:slice|overall)$')").length, 2)
+    assert.equal(flaggedInEnglish('const a = /^done on /').length, 2)
+    assert.deepEqual(flaggedInEnglish("const a = b === 'done' ? 'en-tête « tdd: no »' : c"), [])
+  })
+
+  it('ne trouve aucun terme anglais en position de grammaire dans lib/ et lib/cli/ [FEAT-62 AC-16]', () => {
+    const problems = mjsFiles(libDirectory)
+      .filter((path) => relative(libDirectory, path).split(sep).join('/') !== 'vocabulary.mjs')
+      .flatMap((path) => flaggedInEnglish(readFileSync(path, 'utf8')).map((problem) => `${relative(libDirectory, path)} : ${problem}`))
+    assert.deepEqual(problems, [], 'tirer ces termes de VOCABULARIES (lib/vocabulary.mjs) au lieu de les écrire en dur')
   })
 })
 
