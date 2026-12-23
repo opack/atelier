@@ -69,3 +69,13 @@ Une entrée écrite par l'IA sans accord de l'utilisateur, à tout niveau de sup
 - Conséquence : l'ADR fixe la valeur et la date montrées (AD1), les ancêtres d'une fusion (AD2), la portée au-delà des trois décisions (AD3), la lecture à l'emplacement actuel (AD4), et dit ses limites (AD5, AD6).
 
 ## 2026-12-23 : ADR 0060 acceptée par Opack
+
+## 2026-12-23 : un chantier sans action dans la fenêtre est absent de `history.workItems`
+- Contexte : ni la spec ni le plan ne le disaient ; relevé à l'écriture des tests de la tranche 1, tranché par l'utilisateur.
+- Écarté : le lister vide, parce que le modèle grossirait (environ 100 chantiers sur ce dépôt) et que la page devrait filtrer.
+- Conséquence : le modèle ne porte que des actions ; un test de la tranche 1 le fige.
+
+## 2026-12-23 : le test de FEAT-88 AC-10 change de nom avec sa borne
+- Contexte : son nom annonce « aucun de plus que list --ready sans bilan », faux dès que l'historique lit git ; retrait autorisé par l'utilisateur.
+- Écarté : garder le nom, parce qu'il annoncerait une borne que le test ne vérifie plus.
+- Conséquence : seul ce membre de phrase est retiré ; aucune assertion ne change.
