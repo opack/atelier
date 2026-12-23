@@ -37,12 +37,12 @@ Déroulé de la passe :
 3. Essai, puis site et version mineure — AC couverts : AC-7, AC-8, AC-9 — TDD : non
 
 - L'essai ouvre la tranche 3 ; ses résultats vont dans `decisions.md` pour le bilan. Une retouche des textes qu'il révèle se fait dans cette tranche, notée comme écart au plan.
-- L'ADR 0061 s'accepte après l'essai et avant la clôture : un ADR accepté est figé.
+- Les ADR 0061 et 0066 s'acceptent après l'essai et avant la clôture : un ADR accepté est figé.
 - AC-6 de l'EPIC : lancer son `wc -w` avant la tranche 1 et à la fin.
 
 ## Risques et points d'attention
 
-- `reviewer` classe en bloquant tout code qui contredit un ADR en vigueur ; une fois l'ADR 0061 accepté, un ajout superflu deviendrait un `RB` : écrire dans `reviewer`, `spec-critic` et `planner` qu'une remarque de minimalisme suit son propre classement
+- `reviewer` classe en bloquant tout code qui contredit un ADR en vigueur ; une fois les ADR 0061 et 0066 acceptés, un ajout superflu deviendrait un `RB` : écrire dans `reviewer`, `spec-critic` et `planner` qu'une remarque de minimalisme suit son propre classement
 - « Dans le doute, classe en décision » contredit « sans preuve : information » : écrire l'exception dans `overfit-checker` et `reviewer`
 - Le rétablissement peut ne pas survenir pendant l'essai : l'éprouver à la main dans le projet d'essai (fichier modifié, supprimé, créé, renommé, `decisions.md` en attente)
 - Coût du second lancement d'`implementer` : mesuré à l'essai ; s'il est excessif, le choix se rouvre avec ce chiffre

@@ -21,13 +21,13 @@ Une entrée écrite par l'IA sans accord de l'utilisateur, à tout niveau de sup
 - Contexte : la première rédaction (« garanti par un test ou un contrôle ») laissait supprimer du code non testé sans que rien ne passe au rouge.
 - Écarté : exiger un test dans tous les cas, parce que le code mort n'en a pas et qu'il est le plus sûr à retirer.
 - Conséquence : preuve par code inatteignable ou par un test qui exerce le comportement ; sinon le code reste et se signale, avec ou sans TDD. Précise l'AC-3 et le cadre d'EPIC-131, sans les contredire.
-- Portée : projet, ADR 0061
+- Portée : projet, ADR 0066
 
 ## 2026-12-23 : la preuve s'étend aux réécritures, pas aux ajouts non commités (SB1, SD1)
 - Contexte : relecture de la spec ; condenser du code non testé perd un cas limite en silence, et garder un ajout inutile tout juste écrit vide la passe de son effet sans TDD.
 - Écarté : une exception pour les réécritures « évidentes », parce que l'évidence est un jugement ; la preuve partout, parce que la passe ne servirait presque à rien sans TDD.
 - Conséquence : `implementer` retire et cite ses ajouts sans exigence ; toute réécriture et toute suppression de code existant gardent leur preuve.
-- Portée : projet, ADR 0061
+- Portée : projet, ADR 0066
 
 ## 2026-12-23 : précisions au cadre d'EPIC-131 (SB2, SD10)
 - Contexte : le cadre ne cite pas la performance dans la limite, et borne la passe au « code de la tranche seulement ».
@@ -48,7 +48,7 @@ Une entrée écrite par l'IA sans accord de l'utilisateur, à tout niveau de sup
 - Contexte : avec un commit avant la passe, « pas encore commité » ne couvrirait plus jamais rien. Remplace cette formule dans la décision « la preuve s'étend aux réécritures ».
 - Écarté : garder la formule, parce que la passe devrait alors prouver le retrait de ses propres ajouts superflus.
 - Conséquence : un ajout superflu de la tranche se retire sans preuve jusqu'à la fin de la passe.
-- Portée : projet, ADR 0061
+- Portée : projet, ADR 0066
 
 ## 2026-12-23 : la passe a son propre lancement d'`implementer`
 - Contexte : même lancement ou second lancement (spec §4).
@@ -68,3 +68,16 @@ Une entrée écrite par l'IA sans accord de l'utilisateur, à tout niveau de sup
   - « contrôles relancés » (AC-4) : « déjà verts sur cet état du code » suffit, la CLI atteste que l'état est le même ;
   - `build` rétablit la version verte, là où le cadre d'EPIC-131 nomme `implementer` ;
   - essai (AC-7) : l'utilisateur signe la spec d'essai ou mène l'essai (ADR 0013).
+
+## 2026-12-23 : deux ADR au lieu d'un (AD5)
+- Contexte : relecture de l'ADR 0061 ; justifier les ajouts et prouver les suppressions sont deux décisions qu'on peut défaire séparément. Spec amendée (§2, AC-8).
+- Écarté : garder un seul ADR, parce que changer la seule règle des preuves obligerait à tout remplacer.
+- Conséquence : l'ADR 0061 garde les ajouts, l'ordre de préférence et la limite ; l'ADR 0066 reçoit les preuves. Les lignes « Portée » des trois décisions sur la preuve citent désormais l'ADR 0066.
+- Portée : projet, ADR 0066
+
+## 2026-12-23 : retouches des deux ADR après relecture (AB1, AD1 à AD4, AD6)
+- Contexte : points de la relecture de l'ADR 0061.
+- Écarté : borner l'exception de la tranche en cours au rendu du travail par l'agent (AD2), parce que cela s'écarterait de la spec signée ; la passe est définie en une incise.
+- Conséquence :
+  - ADR 0061 : les exigences sont énumérées comme dans la spec, et un point de relecteur ne vaut exigence que pour celui qui corrige (AD4) ; un ajout sans exigence en place ne bloque pas une revue (AD1) ; l'ADR 0037 est cité (AD6) ;
+  - ADR 0066 : un retrait demandé n'exige pas d'autre preuve (AB1) ; passé la passe, un ajout suit la règle du code existant (AD1) ; un test suit l'ADR 0036 (AD3).
