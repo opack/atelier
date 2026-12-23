@@ -169,3 +169,14 @@ Une entrée écrite par l'IA sans accord de l'utilisateur, à tout niveau de sup
   - D3, précision : toute réouverture se compare depuis son « gel quitté », même quand il vaut le début de la revue du chantier. Une ligne perdue plus tôt dans cette revue est donc citée sous la réouverture, avec son fichier ; « revue du chantier » ne sort que si aucune réouverture n'a eu lieu pendant cette revue.
 - Écarté : ne compter les tests qu'après un premier gel, parce qu'un retrait massif n'aurait pour trace que « TDD écarté à la signature » ; le dernier commit qui a touché le fichier, ambigu avec plusieurs fichiers ; deux entrées, dont une sans raison ni commit ; comparer depuis le commit de l'amendement, parce qu'en compagnon il n'est pas dans le dépôt du code.
 - Conséquence : un chantier sans TDD dont le but est de retirer des tests a une entrée de plus au dossier.
+
+## 2026-12-23 (Claude) : tranche 4, contenu des entrées d'assertions perdues
+- Un fichier de test binaire ajouté (capture sous un dossier de tests) ne figure pas ; écarté : reprendre telle quelle la liste du gel, qui cite tout binaire, parce que l'AC-6 dit qu'un ajout ne figure pas.
+- La lecture des réouvertures va dans un module nouveau, `decisions-frozen-tests.mjs` (écart au plan) ; écarté : `decisions-slices.mjs`, parce qu'une réouverture n'est pas une tranche.
+- Une réouverture est faite pendant la revue du chantier quand son gel quitté est le début de cette revue ou un commit postérieur ; écarté : dater chaque amendement dans l'historique de la spec, plus lourd.
+- La raison d'une réouverture est la ligne d'amendement entière, suivie des fichiers ; écarté : en extraire le motif, fragile sur une ligne écrite à la main.
+- Le défaut d'une tranche au plan (raison absente, tranche retirée) est répété sur son entrée d'assertions perdues ; écarté : ne le dire qu'en troisième catégorie.
+- Début de la revue du chantier introuvable : pas d'entrée « revue du chantier », parce que la dernière tranche sans TDD sort déjà avec ce défaut.
+- OD7 : corrigé (le début de la tranche 1 se calcule depuis la fin de la tranche ; depuis `HEAD`, il avançait quand la branche par défaut était fusionnée dans une tranche suivante).
+- OD8 : test ajouté (réouverture d'une tranche passée, puis ligne perdue pendant la revue du chantier).
+- OD9 : test ajouté pour le marqueur cité dans la raison ; pas de test pour un binaire ajouté, aucun cas dans le dépôt.

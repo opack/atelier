@@ -19,7 +19,7 @@ Trois blocs : la règle de validation des revues, la commande `atelier decisions
 
 ## Fichiers et couches touchés
 - `plugins/atelier/lib/review-points-validation.mjs` : règle propre à `minimal`.
-- `plugins/atelier/lib/decisions.mjs` : assemblage, ordre, rendu ; `decisions-entries.mjs` : journal, points `OB`, marqueur ; `decisions-slices.mjs` : bornes ; `decisions-proofs.mjs` (tranche 6) : lecture et rattachement des preuves.
+- `plugins/atelier/lib/decisions.mjs` : assemblage, ordre, rendu ; `decisions-entries.mjs` : journal, points `OB`, marqueur ; `decisions-slices.mjs` : bornes ; `decisions-frozen-tests.mjs` : réouvertures et assertions perdues ; `decisions-proofs.mjs` (tranche 6) : lecture et rattachement des preuves.
 - `plugins/atelier/lib/decisions-slices.mjs` : `sliceTddReasons`, à part, sans ajouter de clé à `planSlices`.
 - `plugins/atelier/lib/common.mjs` : borne de fin de `codeLogArguments` ; `vocabulary.mjs` : termes nouveaux ; `cli.mjs` : table des commandes.
 - `plugins/atelier/lib/cli/decisions.mjs` : lectures du disque et de git, scindé en `decisions-git.mjs` au-delà de 400 lignes ; `lib/cli/slices.mjs` et `lib/cli/tdd.mjs` : borne de fin.
