@@ -36,12 +36,13 @@ Plugin Claude Code (et sa marketplace) qui outille un process de développement 
 - CI :
   - `.github/workflows/tests.yml` lance `npm test` sous Linux et Windows, à chaque PR vers `main` ou `epic/**` et à chaque push sur `main`
   - le job `tests` est obligatoire pour fusionner sur `main` (pas sur `epic/**`)
+  - sur les PR, il lance aussi `atelier check-merge`, qui refuse le code d'un chantier pas encore clos
   - `npm run build` dans `site/` contrôle le site construit
 - Limite : un fichier de test lancé seul par `node --test <fichier>` n'est pas isolé de la configuration git de la machine ; ajouter `--import ./scripts/git-test-env.mjs`.
 - Mesure : `npm run measure:tests` mesure la durée et les processus lancés par fichier de test ; `-- --suite`, la durée de la suite entière.
 - Validation du plugin : `claude plugin validate .` et `claude plugin validate ./plugins/atelier`.
 - Essai local : `claude --plugin-dir ./plugins/atelier` dans un autre projet ; `/reload-plugins` après modification.
-- Version : avant chaque fusion sur `main`, `npm run version:patch` (ou `version:minor`) ; Claude Code ne récupère une nouvelle version du plugin que si son numéro change.
+- Version : montée à la clôture par `/atelier:close [patch|minor|major|none]` (clé `version` de `.claude/atelier.json`), jamais à la main avant la fusion ; Claude Code ne récupère une nouvelle version du plugin que si son numéro change.
 - Sessions sur ce dépôt :
   - le plugin actif est celui de `main` (`.claude/settings.json` en local, script d'installation de l'environnement en cloud), pas celui de la branche (voir ADR 0008)
   - Pour éprouver la version de la branche : `claude --plugin-dir ./plugins/atelier`

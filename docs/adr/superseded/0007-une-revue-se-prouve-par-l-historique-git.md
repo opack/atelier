@@ -2,8 +2,8 @@
 
 - Date : 2026-12-02
 - Décision prise le : 2026-11-26
-- Statut : acceptée
 - Chantiers d'origine : TEC-3, FIX-28, FEAT-21
+- Remplacée par : 0045
 
 ## Contexte
 La clôture doit garantir que le code livré est celui qui a été relu. atelier enregistre le commit revu (`reviewed_commit`, hash complet) dans l'en-tête de la spec (ADR 0003) et compare l'historique à ce commit.

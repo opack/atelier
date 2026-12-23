@@ -169,7 +169,7 @@ Créé par `/atelier:init`, puis modifié par l’utilisateur : l’agent ne peu
 | `workItemsDir` | `docs/work-items` | Dossier des chantiers, sans `/` final. |
 | `adrDir` | `docs/adr` | Dossier des ADR, sans `/` final. |
 | `checks` | `[]` | Contrôles lancés en fin de tour, dans l’ordre. Chacun a un nom (`name`) et une commande complète (`command`), et peut déclarer une commande réduite (`reducedCommand`, voir ci-dessous). |
-| `checkTimeoutSeconds` | `300` | Durée maximale d’un contrôle. |
+| `checkTimeoutSeconds` | `300` | Durée maximale d’un contrôle, et de la commande de montée de version. |
 | `freePaths` | `docs/**`, `.claude/**` (sauf `atelier.json`), `CLAUDE.md`, `README.md`, `.gitignore` | Modifiables sans chantier signé. |
 | `sensitivePaths` | `.env`, `.env.*`, `*.pem`, `*.key`, `**/secrets/**` | Jamais modifiables par l’agent. |
 | `testPaths` | `*.test.*`, `*.spec.*`, `*.snap`, `**/__tests__/**`, `**/__snapshots__/**`, `test/**`, `tests/**`, `e2e/**` | Ce qui compte comme test pour le TDD. |
@@ -179,6 +179,29 @@ Créé par `/atelier:init`, puis modifié par l’utilisateur : l’agent ne peu
 | `staleDays` | 14 | Nombre de jours sans commit sur la branche d’un chantier commencé au-delà duquel `atelier list --problems` et la section « Incohérences » de la page de `atelier overview` le disent à l’arrêt. Entier strictement positif ; une autre valeur est ignorée au profit de 14 (valeur par défaut), avec l’avertissement `invalid-stale-days` (sur la sortie d’erreur pour `atelier list --problems` en texte, seulement dans `warnings` avec `--json`, dans la page pour `atelier overview`). |
 | `epicPriority` | aucune | Liste d’identifiants d’EPIC, du plus prioritaire au moins prioritaire (casse ignorée, un doublon garde son premier rang). `atelier list --ready` trie chaque chantier selon le premier EPIC listé parmi ses ancêtres, puis par numéro ; les autres passent après. Un identifiant inconnu ou qui n’est pas un EPIC est ignoré avec un avertissement ; une valeur qui n’est pas une liste de chaînes est ignorée en entier. |
 | `supervision` | (absent : `full`) | Niveau de supervision par défaut des chantiers : `full`, `light` ou `minimal` (voir [La supervision](../fondations/supervision)). Une valeur hors de ces trois, ou qui n’est pas du texte, est une erreur signalée par `atelier check-spec` et `atelier status`, jamais un repli ; `""` vaut « non déclaré ». Le champ `supervision` de la spec l’emporte. Sans effet sur un EPIC. |
+| `version` | aucune | Où vit la version du projet et sa politique de montée (voir [Montée de version](#montee-de-version)). |
+
+## Montée de version
+
+La clé `version` déclare comment monter la version du projet à la [clôture](../cycle/cloture#_5-montee-de-version) d’un chantier. atelier ne calcule pas la version : il délègue à une commande du projet.
+
+```json
+"version": {
+  "onClose": "patch",
+  "command": "npm version {level} --no-git-tag-version",
+  "files": ["package.json", "package-lock.json"]
+}
+```
+
+| Clé | Rôle |
+|---|---|
+| `onClose` | La politique appliquée sans argument : `patch`, `minor`, `major`, ou `none` (pas de montée à la clôture). |
+| `command` | La commande du projet qui monte la version. Elle contient `{level}`, remplacé par `patch`, `minor` ou `major`, et elle est lancée par le shell, comme un contrôle. |
+| `files` | Les fichiers que la commande a le droit de modifier : un tableau non vide de chemins littéraux, relatifs à la racine du dépôt de code, avec des `/`, sans `*`, `?`, `.` ni `..`, hors de `.claude/` et du dossier des chantiers. |
+
+La commande du projet ne doit pas commiter (avec `npm version` : `--no-git-tag-version`) : atelier commite lui-même les fichiers modifiés. Préférer déclarer un fichier sans dépendances (voir les [limites](./limites#la-montee-de-version)).
+
+Une clé invalide est signalée par `atelier bump-version` (qui refuse), `atelier status` (aussi dans `versionProblems` de `--json`, une ligne par problème, liste vide sinon) et `atelier close-check` (avertissement, sans refus), jamais par un hook. Tant qu’elle est invalide, aucune montée de version n’est reconnue par la revue.
 
 ## Commande réduite d’un contrôle
 
@@ -363,6 +386,7 @@ Local, non versionné (ajouté au `.gitignore` par `/atelier:init` ; avec un com
 | `pointer.json` | Le pointeur : branche → chantier. Propre à la copie de travail, écrit par `atelier use` et `atelier move` ; c’est là que vit un fork (`use --here`). Le supprimer repart de zéro (le repli par `branch:` reconstruit l’essentiel). |
 | `session-titles.json` | Le dernier titre de session écrit par atelier pour chacune des 50 sessions les plus récentes (voir [Titre de session](#titre-de-session)). Le supprimer fait reprendre le titre de chaque conversation au prochain prompt, y compris un titre donné par `/rename` ; pour une seule session, `/rename auto` suffit. |
 | `gate-index` | L’index git temporaire qui sert à calculer l’état de l’arbre de travail. |
+| `bump-index` | L’index git temporaire qui sert à `atelier bump-version` à comparer l’arbre avant et après la commande de montée. |
 
 ## En-tête de `spec.md`
 

@@ -6,7 +6,7 @@ import { atelierRootOf, codeLogArguments, specStatus, projectDocumentPath, toPro
 import { epicPlanProblems } from '../epic-lots.mjs'
 import { isEpicHeader } from '../integration.mjs'
 import { parseRelations } from '../relations.mjs'
-import { checkPlanValues, commitsOfLog, deliveredFiles, planProblems, sliceDocumentFiles, sliceIsDeclaredNoCode, sliceResumed, sliceState, withoutAtelierWrites } from '../slices.mjs'
+import { checkPlanValues, commitsWithFilesOfLog, deliveredFiles, planProblems, sliceDocumentFiles, sliceIsDeclaredNoCode, sliceResumed, sliceState, withoutAtelierWrites } from '../slices.mjs'
 import { declaredSliceTdd } from '../tdd.mjs'
 import { VOCABULARY } from '../vocabulary.mjs'
 import { committedFileText, findProjectRoot, git, gitObjectExists, gitPaths, gitRaw, isAncestor, isAncestorOfHead, requireConfig } from './common.mjs'
@@ -64,7 +64,7 @@ export function sliceDeliveredFiles(projectRoot, config, workItem, sliceBase, te
   const base = sliceBase ?? (baseRef ? git(projectRoot, ['merge-base', baseRef, 'HEAD']) : null)
   if (!base) return null
   const workItemFolder = projectDocumentPath(projectRoot, config, workItem.directory)
-  const commits = codeCommitsSince(projectRoot, base, integrationRefsOf(integration))
+  const commits = codeCommitsWithFilesSince(projectRoot, base, null, integrationRefsOf(integration))
   const parentPlans = parentPlanPaths(projectRoot, config, workItem)
   const kept = withoutAtelierWrites(commits, { workItemFolder, parentPlans, config })
   const delivered = deliveredFiles(kept.flat(), { workItemFolder, testDriven, config })
@@ -81,11 +81,11 @@ function parentPlanPaths(projectRoot, config, workItem) {
     .filter(Boolean)
 }
 
-// Same log as codeFilesSince (without fallback), grouped by commit: { subject, files } each.
-function codeCommitsSince(projectRoot, from, baseRefs) {
-  const logArguments = codeLogArguments({ from, excludedRefs: refsToExclude(projectRoot, from, baseRefs) })
-    .map((argument) => (argument === '--format=' ? '--format=%x01%s' : argument))
-  return commitsOfLog(gitRaw(projectRoot, logArguments))
+// Same log as codeFilesSince, fallback included, commit by commit: { hash, parents, subject, files }.
+export function codeCommitsWithFilesSince(projectRoot, from, fallbackDiffMerges, baseRefs = []) {
+  const logArguments = codeLogArguments({ from, excludedRefs: refsToExclude(projectRoot, from, baseRefs), fallbackDiffMerges })
+    .map((argument) => (argument === '--format=' ? '--format=%x01%H%x09%P%x09%s' : argument))
+  return commitsWithFilesOfLog(gitRaw(projectRoot, logArguments))
 }
 
 // Whether the slice in progress is resumed (FEAT-77, see sliceResumed), for `status --json`: null

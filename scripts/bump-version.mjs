@@ -1,5 +1,6 @@
 // Bumps the plugin version (patch, minor or major). Claude Code only fetches a new
-// version of an installed plugin when this number changes: run it before merging to main.
+// version of an installed plugin when this number changes. `atelier bump-version` runs it at
+// work item close (key `version` of .claude/atelier.json).
 // Usage: node scripts/bump-version.mjs [patch|minor|major]
 
 import { readFileSync, writeFileSync } from 'node:fs'
