@@ -27,7 +27,7 @@ Déroulé de la passe :
 - `site/cycle/implementation.md`, `site/cycle/revue.md`, `site/agent/revue.md`, `site/reference/commandes.md` : la passe, les deux commits, le code supprimable ; dans `commandes.md`, le calcul de `codeCommitted` (RD5)
 - `site/cycle/tests.md`, `site/fondations/supervision.md` : classement d'un test redondant ; premier commit sans question ; moment où s'enregistre la trace d'`overfit-checker` (`implementation.md` aussi)
 - `site/guide/vue-ensemble.md` : ligne de l'étape 5 ; `site/guide/demarrage-rapide.md` : `build` refactorise
-- `plugins/atelier/.claude-plugin/plugin.json` : version mineure, par `npm run version:minor`, après la fusion de `main`
+- `plugins/atelier/.claude-plugin/plugin.json` : version mineure, montée à la clôture (`/atelier:close minor`, règle de `main` depuis FEAT-114)
 
 `skills/review/SKILL.md` ne change pas : ses corrections passent par `build`, et le retour en décision y est déjà couvert.
 
@@ -38,7 +38,7 @@ Déroulé de la passe :
 3. Essai, puis site, puis reprise des textes de la tranche 1 (`implementer.md`, `build/SKILL.md`) selon l'amendement sur la clarification, `build` rejoué sur la spec d'essai — AC couverts : AC-2, AC-3, AC-7, AC-8, AC-9, AC-10 — TDD : non
 
 - L'essai ouvre la tranche 3 ; ses résultats vont dans `decisions.md` pour le bilan. Une retouche des textes qu'il révèle se fait dans cette tranche, notée comme écart au plan.
-- Après la revue de la tranche 3 et avant celle du chantier : fusion de `main` (cinq conflits, dans des textes déjà revus), puis version mineure. La revue du chantier relit les résolutions ligne à ligne.
+- Après la revue de la tranche 3 et avant celle du chantier : fusion de `main` (neuf conflits, dans des textes déjà revus). La revue du chantier relit les résolutions ligne à ligne.
 - Les ADR 0061 et 0066 s'acceptent après l'essai et avant la clôture : un ADR accepté est figé.
 - AC-6 de l'EPIC : lancer son `wc -w` avant la tranche 1 et à la fin.
 
