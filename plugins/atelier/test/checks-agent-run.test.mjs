@@ -22,6 +22,7 @@ describe('command run by the agent: finished with success in the foreground', ()
     ['run_in_background à false', bashInput(finished, { run_in_background: false })],
     ['une sortie longue gardée dans un fichier (npm test)', bashInput({ ...finished, ...persisted })],
     ['une sortie longue dont stdout porte la fin (seq 1 8000)', bashInput({ ...finished, ...persisted, stdoutHoldsOutputEnd: true })],
+    ['tous les paramètres admis de l’outil', bashInput(finished, { description: 'Run the tests', timeout: 120000, run_in_background: false, dangerouslyDisableSandbox: true })],
   ]
   for (const [label, input] of accepted) {
     it(`rend la commande pour ${label} [FEAT-99 AC-1]`, () => {
@@ -62,6 +63,18 @@ describe('command run by the agent: not known as finished with success in the fo
       ['commande absente', { ...bashInput(finished), tool_input: {} }],
       ['commande qui n’est pas un texte', bashInput(finished, { command: ['npm test'] })],
       ['run_in_background en texte', bashInput(finished, { run_in_background: 'false' })],
+    ],
+    // `_host` runs the command on another machine: the local tree is not the one that was checked.
+    'dont un paramètre n’est pas connu': [
+      ['_host', bashInput(finished, { _host: 'poste' })],
+      ['paramètre inventé', bashInput(finished, { nouveauParametre: false })],
+    ],
+    'dont stdout ou stderr manque ou n’est pas un texte': [
+      ['ni stdout ni stderr', bashInput({ interrupted: false })],
+      ...['stdout', 'stderr'].flatMap((key) => [
+        [`${key} absent`, bashInput(without(finished, key))],
+        ...[42, null].map((value) => [`${key} ${value}`, bashInput({ ...finished, [key]: value })]),
+      ]),
     ],
   }
   for (const [family, cases] of Object.entries(rejected)) {

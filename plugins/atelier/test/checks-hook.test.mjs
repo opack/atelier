@@ -6,6 +6,7 @@ import { describe, it } from 'node:test'
 import { atelierBin, atelierRun, commitFiles, makeSlicedRepository, temporaryDirectory } from './helpers.mjs'
 import { makeProbe } from './helpers-checks.mjs'
 import { clientRepository, configDirectory, hookIn, worktreeOf } from './helpers-companion.mjs'
+import { clientWithCompanionInside } from './helpers-companion.mjs'
 
 // `atelier hook-checks`, the `PostToolUse` hook of the Bash tool (FEAT-99): a check that the agent ran itself,
 // identical to its configured command, counts as run by atelier. The tests only give the hook its input: the
@@ -109,6 +110,17 @@ describe('check run by the agent: full green', () => {
     assert.deepEqual(greensOf(directory), before)
     endOfTurn(directory)
     assert.deepEqual(probe.runs(), ['lint:full', 'tests:full', 'lint:full', 'tests:full'])
+  })
+
+  it('en mode compagnon, la commande du contrôle vaut vert complet depuis le dépôt client, jamais depuis le compagnon [FEAT-99 AC-1, AC-4]', () => {
+    const command = makeProbe().command('tests', 'full')
+    const { configDir, companion, project } = clientWithCompanionInside({ config: { checks: [{ name: 'tests', command }] } })
+    const env = { CLAUDE_CONFIG_DIR: configDir }
+    runHook(project, bashInput(companion, command), { label: 'depuis le compagnon', env, cwd: companion })
+    assert.deepEqual(greensOf(project), NO_GREEN, 'depuis le compagnon')
+    runHook(project, bashInput(project, command), { label: 'depuis le client', env })
+    assertFullGreen(project, 'depuis le client')
+    assert.deepEqual(greensOf(companion), NO_GREEN, 'le vert vit dans le dépôt client')
   })
 })
 
