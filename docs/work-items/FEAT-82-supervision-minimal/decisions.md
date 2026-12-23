@@ -222,3 +222,9 @@ Conséquence : comme sur `main`, la revue du chantier reprend tous les reports �
 - Contexte : `/atelier:build` écrit une trace sans marqueur avant chaque retrait ; « aucune entrée ne cite la preuve » ne serait presque jamais vrai. Une preuve écrite puis retirée dans la même tranche sans TDD aurait demandé de chercher dans l'historique git.
 - Écarté : garder le premier texte, couvert par la seule consigne de la tranche 8 ; n'exiger `(Claude)` qu'en `minimal`, parce que la commande répond de la même façon à tous les niveaux.
 - Conséquence : en `full` et `light`, une preuve validée par l'utilisateur sort aussi avec « non marqué Claude : décision de l'utilisateur ou marqueur oublié ».
+
+## 2026-12-23 : tests des preuves ponctuelles, quatre points de relecture
+- L'exemple en commentaire du template de plan entre dans les plans de test : il ne doit jamais être lu comme une preuve. Écarté : ne rien faire, parce que beaucoup de plans gardent ces commentaires.
+- Une preuve d'une ligne collée à un test d'une ligne entre dans les refus d'exemption. Écarté : s'en remettre à la relecture du code.
+- « Non rattaché » et la preuve ne sont cités que pour les lignes perdues dans le fichier de la preuve ; une fixture retirée d'un autre fichier sort sous le nom de ce fichier. Écarté : citer la preuve partout, au risque de la citer pour une perte sans rapport.
+- Une puce sans `fichier › nom` n'est pas signalée comme telle : retirée d'un test figé, ses lignes figurent déjà en deuxième catégorie. Écarté : une entrée de plus pour un cas peu probable. Conséquence : limite à documenter (tranche 10).
