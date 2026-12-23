@@ -232,3 +232,21 @@ Informations : remarques du relecteur sans rien à trancher, sans identifiant ; 
   - Sans branche de référence, hors compagnon aussi, aucun débrayage n'est rattaché par la branche ; Limites ne le dit que pour le compagnon, comme le demande la spec.
   - Commandes ne cite pas la mention « (date du commit) » de la page ; le modèle (`dateFromCommit`) est décrit.
 - Bilan de la revue : quatre points sur les textes, corrigés. Affirmations vérifiées dans le code et sur des dépôts jetables.
+
+## Revue 2 : tranche 7 : 2026-12-23
+- Commit revu : d715bd9
+- Base : 5463eb9 (slice_base)
+- Corrections depuis la revue 1 : 3adaff2 (RD10, RD11, RD12, RD13)
+
+### Bloquant
+| Point | Fichier | Traitement |
+|---|---|---|
+| Aucun | | |
+
+### À discuter
+| Point | Fichier | Traitement |
+|---|---|---|
+| Aucun | | |
+
+- Informations : Aucune
+- Bilan de la revue : les quatre corrections vérifiées, déplacement sans perte, liens et ancres présents dans le site construit.
