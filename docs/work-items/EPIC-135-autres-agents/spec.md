@@ -37,9 +37,11 @@ Atelier ne s'installe aujourd'hui que dans Claude Code. Chez un client qui impos
 Ce qui est propre à Claude Code (inventaire du 2026-12-23) :
 - **le paquet** : `plugin.json` et ses options, `marketplace.json`, `hooks.json` ;
 - **les entrées et sorties des hooks** : noms d'outils (`Edit`, `Write`), champ `file_path`, JSON de réponse ;
-- **le câblage des 21 skills et des 8 agents** : `${CLAUDE_PLUGIN_ROOT}`, `$ARGUMENTS`, `${user_config.*}`, `disable-model-invocation`, outils `Skill`, `Agent` et `SendMessage`, en-têtes `tools`, `model` et `effort` ;
+- **le câblage des 20 skills et des 8 agents** : `${CLAUDE_PLUGIN_ROOT}`, `$ARGUMENTS`, `${user_config.*}`, `disable-model-invocation`, outils `Skill`, `Agent` et `SendMessage`, en-têtes `tools`, `model` et `effort` ;
 - **les modèles** : `sonnet`, `opus`, `haiku` et `fable`, en dur dans `lib/agent-settings.mjs` ;
-- **les textes et les emplacements** : 80 mentions de `/atelier:…` dans `lib/`, `.claude/atelier.json`, le registre des compagnons dans `~/.claude`, la section Process dans `CLAUDE.md`, le marqueur `(Claude)` de `decisions.md`, lu par la CLI ;
+- **les textes et les emplacements** : 80 mentions de `/atelier:…` dans `lib/`, la section Process dans `CLAUDE.md`, le marqueur `(Claude)` des entrées écrites par l'IA dans `decisions.md` et dans les amendements de la spec (la CLI lit ces derniers) ;
+- **le démarrage de session** : le hook `SessionStart` rappelle le chantier actif et, en compagnon, injecte la section Process ;
+- **l'accès au compagnon** hors du projet, par `permissions.additionalDirectories` de `.claude/settings.local.json` ;
 - **le confort** : bandeau d'état, pied de réponse, titre de session.
 
 Le risque principal est une **fausse sécurité**. Essai du 2026-12-23 : sans chantier actif, `atelier hook-guard` refuse une écriture de code au format de Claude Code, mais laisse passer sans aucun message la même écriture au format `apply_patch` de Codex, parce qu'il n'y trouve pas de `file_path`. Recopier les hooks tels quels donnerait une garde qui ne garde rien.
@@ -51,18 +53,18 @@ Plusieurs chantiers plutôt qu'un seul : le cœur se rend neutre une fois, puis 
 <!-- Ce que l'ensemble doit permettre, vérifiable une fois les chantiers enfants livrés.
 Format : - AC-1 : Étant donné …, quand …, alors … -->
 
-- AC-1 : Étant donné un dépôt où atelier est installé, quand un chantier réel est mené de `new` à `close` avec Copilot, alors ses documents passent les mêmes contrôles de la CLI qu'un chantier mené avec Claude Code (vérifié hors test : le chantier et sa PR sont cités au bilan de l'EPIC).
+- AC-1 : Étant donné un dépôt de code doté d'un compagnon, quand un chantier réel est mené de `new` à `close` avec Copilot, alors ses documents passent les mêmes contrôles de la CLI qu'un chantier mené avec Claude Code, et atelier n'a ajouté ni modifié aucun fichier versionné du dépôt de code, ni n'y est cité (ADR 0021) (vérifié hors test : le chantier et sa PR sont cités au bilan de l'EPIC, avec le système et la version de l'agent) (SB3).
 - AC-2 : Étant donné le même dépôt, quand un chantier réel est mené de `new` à `close` avec Codex, alors il en va de même (vérifié hors test, comme AC-1).
-- AC-3 : Étant donné un chantier commencé avec un des trois agents, quand il est repris avec un autre, alors `atelier status` y donne le même état et la même étape suivante, sans modification des documents.
-- AC-4 : Étant donné un projet sans chantier signé actif, quand Copilot ou Codex écrit un fichier de code par son outil d'édition, alors l'écriture est refusée avec le motif d'atelier ; il en va de même d'un test figé et des champs de la spec réservés à la CLI.
+- AC-3 : Étant donné un chantier commencé avec un des trois agents, quand il est repris avec un autre, alors `atelier status --json` y donne le même état et la même étape suivante, sans modification des documents ; seule la syntaxe de la commande affichée peut différer (SD4).
+- AC-4 : Étant donné une écriture que la garde refuse dans Claude Code (code sans spec signée, test figé, champ de la spec réservé à la CLI, spec signée sans amendement, ADR figé, chemin sensible, état d'atelier), quand Copilot ou Codex la tente par son outil d'édition, qu'il crée, modifie, supprime ou déplace le fichier, alors elle est refusée avec le même motif (SD6).
 - AC-5 : Étant donné un appel de l'outil d'édition d'un agent pris en charge dont le hook ne sait pas lire les fichiers visés, quand la garde s'exécute dans un projet atelier, alors elle refuse l'écriture en disant pourquoi ; elle ne la laisse jamais passer en silence.
-- AC-6 : Étant donné des contrôles rouges, quand Copilot ou Codex termine son tour, alors l'agent est renvoyé au travail avec l'échec ; si l'agent ne le permet pas, le site le dit et la CLI refuse toujours d'enregistrer la revue et de clore.
-- AC-7 : Étant donné une étape qui prescrit un sous-agent (`implementer`, `reviewer`…), quand elle est menée avec Copilot ou Codex, alors ce sous-agent s'exécute dans un contexte séparé, avec le modèle et l'effort réglés pour cet agent.
-- AC-8 : Étant donné une commande réservée à l'utilisateur (`sign`, `close`, `adr`), quand l'agent n'a pas reçu de demande de l'utilisateur, alors il ne peut pas la lancer de lui-même, ou, si l'agent ne permet pas de l'interdire, le site le signale comme une limite (ADR 0013).
+- AC-6 : Étant donné des contrôles rouges, quand Copilot ou Codex termine son tour, alors l'agent est renvoyé au travail avec l'échec ; si l'agent ne le permet pas, le site le dit, et la CLI refuse toujours de clore (SD1).
+- AC-7 : Étant donné une étape qui prescrit un sous-agent (`implementer`, `reviewer`…), quand elle est menée avec Copilot ou Codex, alors ce sous-agent s'exécute dans un contexte séparé, avec le modèle et l'effort réglés pour cet agent ; un réglage que l'agent ne permet pas prend la valeur de la session, et le site le dit (SD3).
+- AC-8 : Étant donné une commande réservée à l'utilisateur (`sign`, `close`, `adr`, `off`, `autopilot`, `init`, `move`), quand l'agent n'a pas reçu de demande de l'utilisateur, alors il ne peut pas la lancer comme skill de lui-même ; si l'agent ne sait pas réserver une skill, l'adaptateur ne la livre pas comme skill et le site indique comment l'utilisateur la mène lui-même (ADR 0013) (SB2).
 - AC-9 : Étant donné un message de la CLI qui cite une commande d'atelier, quand il s'affiche dans Copilot ou Codex, alors la commande est écrite dans la syntaxe de cet agent.
-- AC-10 : Étant donné le site, quand on lit la page d'installation, alors elle décrit l'installation et la mise à jour pour chaque agent pris en charge, avec un tableau des garanties et des limites de chacun, forme par forme (terminal, éditeur, application de bureau, cloud).
-- AC-11 : Étant donné Claude Code, quand l'EPIC est clos, alors son usage n'a rien perdu : `npm test` est vert et les commandes, les hooks et les options restent disponibles.
-- AC-12 : Étant donné une forme prise en charge d'un agent autre que son terminal (Copilot dans VS Code, application Copilot, extension d'éditeur Codex, application de bureau Codex en local), quand on y ouvre un projet où atelier est installé pour cet agent, alors une écriture de code sans chantier signé y est refusée et `status` s'y lance, sans adaptateur propre à cette forme (vérifié hors test, à la main, résultat cité au bilan de l'EPIC).
+- AC-10 : Étant donné le site, quand on lit la page d'installation, alors elle décrit pour chaque agent pris en charge l'installation, la mise à jour et un essai manuel de la garde à faire après l'installation, avec un tableau des garanties et des limites de chacun, forme par forme (terminal, éditeur, application de bureau, cloud) : version éprouvée, et cas où la garde ne s'exécute pas (délai dépassé, Node introuvable, hooks désactivés, outil d'édition non couvert) (SD7).
+- AC-11 : Étant donné Claude Code, quand l'EPIC est clos, alors son usage n'a rien perdu : `npm test` est vert, les commandes, les hooks et les options restent disponibles, et un projet ou un compagnon existant fonctionne sans changer d'emplacement ni de configuration (SB1).
+- AC-12 : Étant donné les formes locales que la spec déclare prises en charge après les SPIKE (terminal compris), quand on y ouvre un projet où atelier est installé pour cet agent, alors la garde refuse une écriture de code sans chantier signé, la fin de tour se conduit comme le dit AC-6 et un sous-agent s'exécute comme le dit AC-7, sans code propre à cette forme (vérifié hors test, à la main ; système et versions cités au bilan de l'EPIC) (SD8).
 
 
 ## 4. Cadre
@@ -73,20 +75,37 @@ Format : - AC-1 : Étant donné …, quand …, alors … -->
 
 **On adapte à l'agent, pas au modèle ni à son hébergeur.** Atelier n'appelle jamais un modèle : il se branche sur l'outil qui l'appelle. Claude Code servi par Amazon Bedrock ou Google Vertex AI reste Claude Code et ne demande pas d'adaptateur.
 
-**Éprouver avant de construire.** Pour chaque agent, un `SPIKE` précède tout développement : il vérifie sur l'outil réel les hooks (refus d'une écriture, renvoi en fin de tour), les sous-agents (contexte, modèle, effort, droits, imbrication), les skills réservées à l'utilisateur, l'installation, et mène `write-tests` puis `build` sur un petit sujet. Il conclut par « on y va » ou « on s'arrête ». Les informations réunies le 2026-12-23 viennent de résultats de recherche, pas des outils : elles orientent le SPIKE et ne prouvent rien. Celles à vérifier en premier :
-- Codex : un plugin ne livre pas de sous-agents, et un sous-agent hérite des permissions de la session, donc un relecteur ne serait en lecture seule que par consigne ;
-- Copilot : renvoi de l'agent au travail en fin de tour ; format des hooks compatible avec celui de Claude Code, mais noms d'outils et champs qui peuvent différer entre le terminal et VS Code ; un hook qui dépasse son délai laisse passer l'écriture ;
-- Codex : configuration partagée entre le terminal et l'extension d'éditeur ; plugins dans l'extension et hooks dans le cloud non confirmés.
+**Éprouver avant de construire.** Ordre : les deux `SPIKE` (Copilot, Codex), puis le cœur, puis les adaptateurs ; le cœur se conçoit ainsi pour deux agents réels (SD2). Un SPIKE vérifie sur l'outil réel et mène `write-tests` puis `build` sur un petit sujet. L'utilisateur crée le compte Copilot et le compte Codex avant les SPIKE. Les informations réunies le 2026-12-23 viennent de résultats de recherche : elles orientent les SPIKE et ne prouvent rien.
 
-Le compte Copilot et le compte Codex nécessaires sont créés par l'utilisateur avant le SPIKE de chaque agent.
+Conditions du « on y va », toutes requises :
+- la garde peut refuser une écriture avant qu'elle ait lieu ;
+- un sous-agent s'exécute dans un contexte séparé ;
+- une commande réservée ne peut pas être lancée comme skill par l'agent, ou peut ne pas être livrée comme skill (AC-8) ;
+- skills, agents et hooks s'installent au niveau de l'utilisateur, sans fichier versionné chez le client ;
+- l'agent peut écrire dans un compagnon hors du projet, et le pousser (ADR 0018) (SB3).
 
-**Un adaptateur par agent, pas par forme.** Terminal, éditeur et application de bureau d'un même agent partagent son adaptateur ; aucun code propre à une forme n'est écrit. Le terminal est la référence, éprouvée en premier et en entier ; les autres formes locales sont vérifiées sur la garde, le renvoi en fin de tour et les sous-agents. Le SPIKE dit lesquelles tiennent ; une forme où les hooks ne tournent pas n'est pas prise en charge, et le site le dit. Le cloud des deux agents est éprouvé au SPIKE et documenté, sans être promis.
+Un agent qui échoue sort de l'EPIC par un amendement, et l'EPIC se poursuit avec l'autre ; si les deux échouent, l'EPIC est abandonné.
 
-**Hooks : une entrée commune.** Chaque adaptateur traduit l'appel de son agent vers une même forme (fichiers visés, contenu proposé, dossier courant), que lisent `decideWrite` et `decideStop`. Un appel d'édition peut viser plusieurs fichiers ; un seul fichier refusé refuse l'appel. La garde reste un garde-fou, pas une barrière (ADR 0004).
+Le SPIKE répond aussi à ces questions, sans qu'elles arrêtent l'agent :
+- renvoi au travail en fin de tour, et hook de démarrage de session ;
+- liste des outils d'édition et de leurs champs, dans chaque forme ; comportement quand un hook dépasse son délai (Copilot laisserait passer l'écriture) ;
+- sous-agents : où l'utilisateur règle modèle et effort (un ADR si l'agent n'a pas d'équivalent des options du plugin, ADR 0032) ; si un relecteur peut être en lecture seule autrement que par consigne, ce que demande l'ADR 0036 pour `test-reviewer` (un sous-agent Codex hériterait des permissions de la session) ; leur installation, un plugin Codex n'en livrant pas (SD3) ;
+- à quel signal la CLI, lancée par le shell de l'agent, reconnaît celui-ci (SD4) ;
+- politiques d'entreprise qui coupent plugins ou hooks.
+
+**Un adaptateur par agent, pas par forme.** Terminal, éditeur et application de bureau d'un même agent partagent son adaptateur ; aucun code propre à une forme n'est écrit. Le terminal est la référence, éprouvée en entier ; les autres formes locales (Copilot dans VS Code et son application, extension d'éditeur Codex et son application de bureau en local) sont vérifiées sur la garde, la fin de tour et les sous-agents. À l'issue des SPIKE, la liste des formes prises en charge s'écrit dans cette spec par un amendement ; une forme où la garde ne tourne pas n'en fait pas partie (SD8). Le cloud des deux agents est éprouvé aux SPIKE et documenté, sans être promis.
+
+**Hooks : une entrée commune.** La CLI traduit l'appel de chaque agent vers une même forme, que lisent `decideWrite` et `decideStop` : opération (créer, réécrire, modifier, supprimer, déplacer), fichiers visés, contenu proposé, dossier courant. Un déplacement vise ses deux chemins (SD6). Un appel d'édition peut viser plusieurs fichiers ; un seul fichier refusé refuse l'appel. Les hooks ne font que lancer `atelier hook-*` (ADR 0026). La garde reste un garde-fou, pas une barrière (ADR 0004).
 
 **Une seule source pour les skills et les agents.** Leur texte n'est écrit qu'une fois ; les versions propres à chaque agent en sont générées, et un test vérifie qu'elles sont à jour. L'installation reste sans `npm install`.
 
-**Formats neutres.** Le marqueur `(Claude)` et les emplacements propres à Claude Code (`.claude/atelier.json`, registre des compagnons) prennent un nom indépendant de l'agent, en une seule rupture annoncée (ADR 0037). Elle demande un ADR, puisque l'ADR 0032 nomme `.claude/atelier.json`, et une correction à la main dans les projets et compagnons existants.
+**Emplacements inchangés, marqueur neutre.** `.claude/atelier.json` et le registre des compagnons restent où ils sont, pour tous les agents (ADR 0020 et 0032) : les déplacer rendrait la garde muette sur un projet pas encore corrigé (SB1). Seul le marqueur `(Claude)` prend un nom indépendant de l'agent : une rupture de format annoncée (ADR 0037), avec une correction à la main dans les chantiers en cours ; les chantiers clos ne se réécrivent pas.
+
+**Commandes affichées.** Dans les sorties JSON de la CLI, la commande suivante reste un identifiant stable ; seul le texte affiché est traduit dans la syntaxe de l'agent, celle de Claude Code quand l'agent n'est pas reconnu. Les documents versionnés gardent une forme indépendante de l'agent (SD4).
+
+**Consignes de départ.** Le rappel de `SessionStart` est porté partout où l'agent le permet ; sinon le site le dit. Hors compagnon, la section Process n'est écrite que dans un seul fichier, `CLAUDE.md` ou `AGENTS.md`, l'autre y renvoyant ; le premier enfant qui y touche choisit lequel, l'ajoute aux chemins libres et à `atelier check-process` (SD5).
+
+**Règles durables.** Trois règles de ce cadre s'imposeront aux adaptateurs suivants : un adaptateur ne porte aucune règle, skills et agents ont une source unique, la garde refuse ce qu'elle ne sait pas lire. Le premier enfant qui en applique une propose son ADR (ADR 0014) (SD9).
 
 **Chez un client.** Rien de ce que pose un adaptateur dans son dépôt ne cite atelier (ADR 0021) : en mode compagnon, skills, agents et hooks s'installent au niveau de l'utilisateur.
 
