@@ -55,9 +55,47 @@ export function finishedCommandOf(input) {
   return toolInput.command
 }
 
-// Whether a success of `command` is a success of every configured check: each full command is strictly it.
-export function coversAllChecks(config, command) {
-  return config.checks.length > 0 && config.checks.every((check) => check.command === command)
+// Whether `command` is strictly the full command of a configured check.
+export function isCheckCommand(config, command) {
+  return config.checks.some((check) => check.command === command)
+}
+
+// ---------- Partial greens ----------
+
+// The `partialGreen` key of the gate state: the full commands that succeeded on one state of the code,
+// while some check is still missing for a full green. Commands rather than check names, since the command
+// of a check may change without the state of the code changing.
+const isPartialGreen = (value) => isPlainObject(value)
+  && Object.keys(value).length === 2
+  && typeof value.tree === 'string'
+  && Array.isArray(value.commands)
+  && value.commands.every((command) => typeof command === 'string')
+
+// The gate state taken from the parsed content of `gate.json` (`undefined` when it could not be read or
+// parsed), and the message to show when something in it is faulty and ignored (null otherwise). Strict
+// reading: nothing is drawn from an unexpected shape.
+export function readableGateState(content) {
+  if (!isPlainObject(content)) {
+    return { state: {}, problem: 'atelier : .atelier/gate.json est illisible, son contenu est ignoré.' }
+  }
+  const { partialGreen, ...others } = content
+  if (partialGreen === undefined || isPartialGreen(partialGreen)) {
+    return { state: content, problem: null }
+  }
+  return { state: others, problem: 'atelier : la clé « partialGreen » de .atelier/gate.json a une forme inattendue, elle est ignorée.' }
+}
+
+// The gate state once `command` succeeded on `tree`: fully green when every configured command has now
+// succeeded on it (the partial greens are then dropped), otherwise the command joins the partial greens of
+// this tree. Those of another tree are replaced. `state` comes from readableGateState.
+export function withPassedCommand(state, tree, config, command) {
+  const { partialGreen, ...others } = state
+  const passed = new Set(partialGreen?.tree === tree ? partialGreen.commands : [])
+  passed.add(command)
+  if (config.checks.every((check) => passed.has(check.command))) {
+    return withGreen(others, tree, 'full')
+  }
+  return { ...others, partialGreen: { tree, commands: [...passed] } }
 }
 
 // ---------- Reduced commands ----------

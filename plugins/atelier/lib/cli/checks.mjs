@@ -2,7 +2,7 @@
 // (the hook of the agent's own runs records its pass in the same state, see checks-hook.mjs).
 
 import { execFileSync, spawnSync } from 'node:child_process'
-import { existsSync, readFileSync, writeFileSync } from 'node:fs'
+import { existsSync, readFileSync, renameSync, rmSync, writeFileSync } from 'node:fs'
 import { join } from 'node:path'
 import { checksGreenOn, checksPlan, withGreen } from '../checks.mjs'
 import { ensureAtelierDirectory } from './companion.mjs'
@@ -70,11 +70,25 @@ export function runChecksOnce(projectRoot, config, { force = false } = {}) {
 }
 
 // Records that every check passed with its full command on `tree`, keeping the other keys of the state.
-export function recordFullGreen(projectRoot, tree) {
+function recordFullGreen(projectRoot, tree) {
   try {
-    writeFileSync(gateStatePath(projectRoot), JSON.stringify(withGreen(cachedGateState(projectRoot), tree, 'full'), null, 2))
+    writeGateState(projectRoot, withGreen(cachedGateState(projectRoot), tree, 'full'))
   } catch {
     // The pass is only a cache: failing to record it means running the checks again next time.
+  }
+}
+
+// Writes the gate state through a temporary file renamed over it, so that a run of the checks in parallel
+// never reads half a file (and then drops the other keys). Throws when it cannot: each caller decides.
+export function writeGateState(projectRoot, state) {
+  const path = gateStatePath(projectRoot)
+  const temporary = `${path}.${process.pid}.tmp`
+  try {
+    writeFileSync(temporary, JSON.stringify(state, null, 2))
+    renameSync(temporary, path)
+  } catch (error) {
+    rmSync(temporary, { force: true })
+    throw error
   }
 }
 
@@ -97,7 +111,7 @@ export function commandChecks(options) {
     : `✅ ${names}`)
 }
 
-export function gateStatePath(projectRoot) {
+function gateStatePath(projectRoot) {
   return join(projectRoot, '.atelier', 'gate.json')
 }
 
