@@ -192,3 +192,21 @@ Informations : remarques du relecteur sans rien à trancher, sans identifiant ; 
   - À 320 px, la page déborde en largeur à cause d'autres sections ; rien ne dépasse dans « Historique ».
   - Tranche 7 : Limites peut citer `git fetch --unshallow` pour un historique incomplet.
 - Bilan de la revue : deux textes corrigés. Page réelle comparée au modèle (84 blocs, 148 décisions, 677 éléments de liste), aucun écart.
+
+## Revue 2 : tranche 6 : 2026-12-23
+- Commit revu : 7b87141
+- Base : 03da333 (slice_base)
+- Corrections depuis la revue 1 : 8d4f234 (RD8, RD9)
+
+### Bloquant
+| Point | Fichier | Traitement |
+|---|---|---|
+| Aucun | | |
+
+### À discuter
+| Point | Fichier | Traitement |
+|---|---|---|
+| Aucun | | |
+
+- Informations : Aucune
+- Bilan de la revue : RD8 et RD9 vérifiés sur 24 combinaisons de la section vide, aucun point nouveau.
