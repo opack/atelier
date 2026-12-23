@@ -42,8 +42,8 @@ Informations : remarques du relecteur sans rien à trancher, sans identifiant ; 
 ### À discuter
 | Point | Fichier | Traitement |
 |---|---|---|
-| RD4. L'AC-12 amendé admet une adresse que l'AC-6 de l'EPIC-73 exclut | spec.md de l'EPIC-73 (AC-6), plan.md de l'EPIC-73 (l. 10), spec.md (l. 29) | |
+| RD4. L'AC-12 amendé admet une adresse que l'AC-6 de l'EPIC-73 exclut | spec.md de l'EPIC-73 (AC-6), plan.md de l'EPIC-73 (l. 10), spec.md (l. 29) | exception acceptée (Opack, 2026-12-23) : forme rare, absente des auteurs git de ce dépôt ; ni code ni amendement de l'EPIC pour elle |
 
 - Informations :
   - La fin de l'AC-12 (forme inhabituelle affichée telle quelle) n'est vérifiée par aucun test, en accord avec le choix de ne rien ajouter pour ces formes ; le relecteur l'a constatée en exécutant la fonction.
-- Bilan de la revue : aucun bloquant ; RD1 et RD2 vérifiés, RD4 à trancher par l'utilisateur.
+- Bilan de la revue : aucun bloquant ; RD1 et RD2 vérifiés, RD4 accepté.
