@@ -27,7 +27,7 @@ Tout ajout de code, écrit ou recommandé, doit servir une exigence nommable. La
 - **Point d'un relecteur** : il vaut exigence pour l'agent qui corrige, jamais pour le relecteur, qui doit nommer celle que sert l'ajout qu'il recommande.
 - **Ordre de préférence** : l'agent doit d'abord ne pas écrire, puis supprimer, puis réutiliser l'existant du projet, puis utiliser le langage, la plateforme ou une dépendance déjà présente, et seulement ensuite écrire le minimum.
 - **Limite** : réduire ne doit jamais sacrifier la lisibilité, la spec, la sécurité, la performance, l'accessibilité, le traitement des erreurs, un test figé, la couverture des critères et de leurs cas limites, ni un point signalé par un relecteur. Moins de code ne veut pas dire code condensé.
-- **Ajout sans exigence déjà en place** : il se retire selon l'ADR 0066. Sa seule présence ne doit jamais bloquer une revue.
+- **Ajout sans exigence déjà en place** : il se retire selon l'ADR 0066. Sa seule présence ne doit jamais bloquer une revue, sauf s'il enfreint l'interdiction précise d'un autre ADR en vigueur.
 
 ## Alternatives rejetées
 <!-- Au moins deux options écartées, dont le statu quo, chacune avec sa raison.

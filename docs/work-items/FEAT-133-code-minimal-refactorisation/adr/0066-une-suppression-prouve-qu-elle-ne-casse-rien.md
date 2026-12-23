@@ -27,7 +27,7 @@ L'intérêt d'une suppression ne doit jamais avoir à se défendre : l'agent doi
 - **Preuves admises** : l'agent doit nommer l'une de ces deux preuves pour retirer du code existant :
   - le code est inatteignable : aucun appelant, usages dynamiques et externes compris ;
   - un test exerce le comportement que le code porte, et reste vert après la suppression.
-- **Réécriture** : remplacer du code par une forme plus courte doit s'appuyer sur la seconde preuve, y compris pour du code tout juste écrit.
+- **Réécriture** : remplacer du code par une forme plus courte ou plus claire doit s'appuyer sur la seconde preuve, y compris pour du code tout juste écrit.
 - **Ajout de la tranche en cours** : jusqu'à la fin de la passe de refactorisation (l'étape où l'agent réduit le code de la tranche, une fois les contrôles verts), commité ou non, l'agent qui a écrit un ajout sans exigence doit le retirer, sans autre preuve, et le dire. Ensuite, cet ajout suit la règle du code existant.
 - **Relecteur en lecture seule** : il doit nommer la preuve ; celui qui corrige doit la constater, et rétablir le code si un test passe au rouge.
 - **Sans preuve**, le code doit rester en place et l'agent le signale, sans le présenter comme une correction à faire. Des contrôles verts (types, lint, tests qui n'exercent pas ce code) ne doivent jamais tenir lieu de preuve.
