@@ -257,3 +257,27 @@ Informations : remarques du relecteur sans rien à trancher, sans identifiant ; 
 - Informations :
   - Aucune
 - Bilan de la revue : RD8 réglé, aucun point nouveau.
+
+## Revue 1 : tranche 8 : 2026-12-23
+- Commit revu : 0123876d9bb4a01f19006649b41b955ba7462b16
+- Base : a1fe3e4a3979bd7503cecf7ff7f7b714eb642805
+
+### Bloquant
+| Point | Fichier | Traitement |
+|---|---|---|
+| Aucun | | |
+
+### À discuter
+| Point | Fichier | Traitement |
+|---|---|---|
+| RD9. Le refus de changer `language` ne dit pas quoi faire (ADR 0056 : ouvrir un nouveau chantier) | `plugins/atelier/lib/write-guard.mjs:103` | |
+| RD10. Repli inutile sur `workItem.id` pour nommer la spec | `plugins/atelier/lib/write-guard.mjs:239` | |
+
+- Informations :
+  - En compagnon, le chemin absolu cité dans le refus d'une langue inconnue n'est couvert par aucun test ; vérifié à la main.
+  - La lecture de la langue dans le fichier sur le disque n'est fixée par aucun test, comme décidé ; vérifiée à la main.
+  - La règle « chemin absolu en compagnon, relatif sinon » existe en trois exemplaires (`shownDocumentPath`, `shownPath`, `shownSpecPath`) : à réunir si un quatrième est nécessaire.
+  - Une seconde ligne `language` avant la première n'est pas vue par la garde, comme pour tous les champs d'en-tête ; la langue lue ne change pas.
+  - `write-guard.mjs` garde `VOCABULARY` pour le mot « ADR » : ajouté au rappel de la tranche 12.
+  - Pages du site à compléter : ajoutées au rappel de la tranche 13.
+- Bilan de la revue : deux corrections directes.
