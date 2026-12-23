@@ -111,3 +111,22 @@ Informations : remarques du relecteur sans rien à trancher, sans identifiant ; 
   - `bump-version patch extra` ignore l'argument en trop.
   - Le commentaire de `bumpSinceReview` ne cite que la branche par défaut, alors que le code exclut aussi la branche d'intégration.
 - Bilan de la revue : aucun bloquant, code conforme aux décisions, une décision sur le texte de la spec.
+
+## Revue 2 : tranche 3 : 2026-12-23
+- Commit revu : abd213d505d2f9666472f765f824809f5df38e68
+- Base : 96dba8e8ea056d8941ad192d50c0f353eb43defb (début de la tranche)
+- Corrections depuis la revue 1 : dedae9e (RD6, spec amendée)
+
+### Bloquant
+| Point | Fichier | Traitement |
+|---|---|---|
+| Aucun | | |
+
+### À discuter
+| Point | Fichier | Traitement |
+|---|---|---|
+| Aucun | | |
+
+- Informations :
+  - AC-6 et AC-7 ne rappellent pas l'exception `draft` / `abandoned` ; AC-8 la pose explicitement, `none` compris.
+- Bilan de la revue : RD6 réglé, le texte de la spec correspond au code et aux tests.
