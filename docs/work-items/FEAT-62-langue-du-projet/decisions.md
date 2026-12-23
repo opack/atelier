@@ -183,6 +183,11 @@ Une entrée écrite par l'IA sans accord de l'utilisateur, à tout niveau de sup
 - U2, termes lus hors titres et colonnes : un test ajouté à la tranche 3, sous AC-7. Écarté : attendre les tranches 4 à 7, parce qu'un libellé mal écrit ne serait vu que si leurs tests partent des templates.
 - Textes que la CLI ne lit pas (ordre des sections sans numéro des plans, colonnes des tableaux du bilan) : laissés à la revue. Écarté : une table de traduction dans le test ou des termes de plus dans le vocabulaire, qui figeraient des mots que le code ne lit pas.
 
-## 2026-12-23 (Claude) : OD14, la parité compte aussi les lignes hors commentaires
+## 2026-12-23 : OD14, la parité compte aussi les lignes hors commentaires
 - Contexte : relevé par test-reviewer (tranche 3) ; un commentaire fermé trop tôt transformerait un exemple en contenu lu par la CLI (lot, tranche, suite), et une ligne visible oubliée ne serait pas vue.
 - Conséquence : corrigé avant le gel ; chaque section doit avoir autant de lignes visibles non vides dans les deux langues.
+
+## 2026-12-23 : tranche 3, traductions hors vocabulaire et corrections OD15, OD16
+- Traductions retenues là où un mot anglais désigne déjà autre chose : `Discarded approaches` (`dismissed` ferme une suite ou un point), `rerun` pour une relance de revue (`follow-up` est une suite), `Review summary` pour le bilan de la revue (`report` est le bilan), `closing` pour la clôture.
+- OD15, espace avant un point-virgule dans la section Process : corrigé ; l'ADR 0059 ne couvre que les deux-points.
+- OD16, calques du français dans cinq consignes (`spec-feat`, `spec-ref`, `spec-tec`, `review`) : corrigé.
