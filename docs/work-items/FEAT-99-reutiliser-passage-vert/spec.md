@@ -16,7 +16,7 @@ slice_tdd: yes
 tests_reviewed_at: 2026-12-23
 tests_commit: 5287ba1
 slice: 1
-overfit_checked_at: 
+overfit_checked_at: 2026-12-23
 ---
 
 # FEAT-99 Réutiliser le passage vert d'un contrôle lancé par l'agent

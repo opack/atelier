@@ -4,7 +4,7 @@
 Un hook `PostToolUse` (matcher `Bash`, délai de 60 s) lance `atelier hook-checks`. Il est synchrone : avec `async`, la fin de tour pourrait passer avant l'enregistrement. La logique pure va dans `lib/checks.mjs`, les entrées et sorties dans `lib/cli/checks-hook.mjs` (nouveau, sur le modèle de `title-hook.mjs`).
 
 Ordre du hook, du moins cher au plus cher, arrêt au premier « non » :
-1. Forme de l'entrée et succès (pur) : `tool_name` vaut `Bash`, `command` est un texte, `run_in_background` absent ou `false`, `tool_response` ne porte que des clés connues d'une commande terminée (liste blanche : `stdout`, `stderr`, `interrupted` à `false`, `isImage`, `noOutputExpected`, `persistedOutputPath`, `persistedOutputSize`, `stdoutHoldsOutputEnd`).
+1. Forme de l'entrée et succès (pur) : `tool_name` vaut `Bash`, `command` est un texte, `run_in_background` absent ou `false`, `tool_input` ne porte que des paramètres connus (liste blanche, OD1 : `command`, `description`, `timeout`, `run_in_background`, `dangerouslyDisableSandbox`), `tool_response` ne porte que des clés connues d'une commande terminée (liste blanche : `stdout` et `stderr`, exigés en texte (OD3), `interrupted` à `false`, `isImage`, `noOutputExpected`, `persistedOutputPath`, `persistedOutputSize`, `stdoutHoldsOutputEnd`).
 2. Racine : `comparablePath(cwd)` égal à `comparablePath(findProjectRoot())` ; un `null` d'un côté ou de l'autre vaut refus (deux `null` sont égaux).
 3. Configuration : `loadConfig`, puis égalité stricte avec un `check.command`, sans `trim`.
 4. État du code : `currentTreeId` ; `null` : rien n'est enregistré.
