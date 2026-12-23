@@ -56,7 +56,7 @@ function testsStartOfWorkItem(projectRoot, config, workItem) {
     throw new StartError(error.reason, error.message)
   }
   const start = testsStartOf({
-    amendments: parseAmendments(workItem.spec.body ?? '').entries,
+    amendments: parseAmendments(workItem.spec.body ?? '', VOCABULARY).entries,
     sliceBase: workItem.spec.data.slice_base || null,
     mergeBase,
   })

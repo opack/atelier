@@ -18,6 +18,7 @@ import {
   unmatchedRemovedLines,
   withoutSpaces,
 } from '../tdd.mjs'
+import { VOCABULARY } from '../vocabulary.mjs'
 import {
   workItemFilePath,
   findProjectRoot,
@@ -164,7 +165,7 @@ export function commandFreezeTests() {
     process.exit(2)
   }
   const { specPath } = updateSpec(projectRoot, config, freezeTestsValues(workItem, commit))
-  if (isRefreeze(parseAmendments(workItem.spec.body).entries)) {
+  if (isRefreeze(parseAmendments(workItem.spec.body, VOCABULARY).entries)) {
     appendAmendment(specPath, refreezeTestsEntry(today(), commit))
   }
   console.log(`Tests figés au commit ${commit}. Phase suivante : implémentation, sans modifier les tests (/atelier:build).`)

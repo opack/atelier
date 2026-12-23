@@ -68,8 +68,8 @@ function specWriteRefusal(toolName, existingSpec, proposedSpec, committedSpec, c
 // A change to the body (outside "Amendements") or to a header field compared with the reference
 // needs a new dated entry; the reference entries stay an exact prefix of the proposed ones.
 function amendmentRefusal(referenceSpec, proposedSpec) {
-  const reference = parseAmendments(referenceSpec.body ?? '')
-  const proposed = parseAmendments(proposedSpec.body ?? '')
+  const reference = parseAmendments(referenceSpec.body ?? '', VOCABULARY)
+  const proposed = parseAmendments(proposedSpec.body ?? '', VOCABULARY)
   if (proposed.sectionCount > 1) {
     return `atelier : la spec aurait plusieurs sections « ## ${VOCABULARY.amendments} ». Garde une seule section et ajoute les entrées à sa fin.`
   }

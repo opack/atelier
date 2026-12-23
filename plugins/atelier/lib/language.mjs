@@ -19,8 +19,14 @@ function declaredLanguage(source, origin) {
 }
 
 // The language of a work item, from the header data of its spec: it never follows the project's.
-export function workItemLanguage(data) {
-  return declaredLanguage(data, 'En-tête')
+// `origin` names what holds the header in the error: the spec file when the caller knows it.
+export function workItemLanguage(data, origin = 'En-tête') {
+  return declaredLanguage(data, origin)
+}
+
+// The vocabulary of the documents of a work item, from the header data of its spec.
+export function workItemVocabulary(data) {
+  return VOCABULARIES[workItemLanguage(data)]
 }
 
 // The language of the project: of its new work items and of its process section.

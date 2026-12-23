@@ -30,7 +30,7 @@ export function numberedSlice(workItem) {
 // Whether a reopening of the tests is pending: the last « tests rouverts » entry of the spec is
 // not followed by a « tests regelés » entry.
 function reopeningPending(workItem) {
-  return isRefreeze(parseAmendments(workItem?.spec?.body ?? '').entries)
+  return isRefreeze(parseAmendments(workItem?.spec?.body ?? '', VOCABULARY).entries)
 }
 
 // Refusal of freeze-tests and reopen-tests in a slice without TDD (phase « none » in a numbered
@@ -250,7 +250,7 @@ export function freezeTestsRefusal({ workItem, sliceBaseIsAncestor, removedTestF
   if (sliceBaseIsAncestor === false) {
     return `le début de la tranche (slice_base : ${workItem.spec.data.slice_base}) n’est plus un ancêtre de HEAD (rebase, historique réécrit). Seul l’utilisateur peut corriger slice_base dans l’en-tête de la spec.`
   }
-  if (removedTestFiles.length && !isRefreeze(parseAmendments(workItem.spec.body ?? '').entries)) {
+  if (removedTestFiles.length && !isRefreeze(parseAmendments(workItem.spec.body ?? '', VOCABULARY).entries)) {
     const cited = removedTestFiles.map(({ file, lines }) => [
       `- ${file}`,
       ...lines.slice(0, 3).map((line) => `    ${line.trim()}`),

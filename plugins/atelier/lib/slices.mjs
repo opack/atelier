@@ -157,7 +157,7 @@ const REOPENING_ENTRY = new RegExp(`^(${escapeRegExp(VOCABULARY.amendmentEntries
 
 // Whether the amendments of the spec record a reopening or a refreeze of the tests.
 export function hasReopeningEntry(workItem) {
-  return parseAmendments(workItem?.spec?.body ?? '').entries
+  return parseAmendments(workItem?.spec?.body ?? '', VOCABULARY).entries
     .some((entry) => REOPENING_ENTRY.test(entry.replace(ENTRY_START, '')))
 }
 
@@ -269,7 +269,7 @@ const UNATTENDED_ENTRY = new RegExp(
 // that changed, or an unreadable amendments section, also count as resumed.
 export function sliceResumed(startSpecText, specText) {
   if (startSpecText === null) return true
-  const [before, now] = [parseAmendments(startSpecText), parseAmendments(specText)]
+  const [before, now] = [parseAmendments(startSpecText, VOCABULARY), parseAmendments(specText, VOCABULARY)]
   if (now.sectionCount > 1 || before.sectionCount > 1) return true
   if (before.entries.some((entry, index) => entry !== now.entries[index])) return true
   return now.entries.slice(before.entries.length).some((entry) => !UNATTENDED_ENTRY.test(entry.replace(ENTRY_START, '')))

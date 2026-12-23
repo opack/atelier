@@ -8,6 +8,7 @@ import { configFile } from '../companion.mjs'
 import { reducedCommandProblems } from '../checks.mjs'
 import { signTraceRefusal } from '../review-traces.mjs'
 import { appendAmendmentEntry, checkSpecParts, resolveSupervision } from '../spec.mjs'
+import { workItemLanguage, workItemVocabulary } from '../language.mjs'
 import { findProjectRoot, gitUserName, loadConfigOrFail, requireConfig, today } from './common.mjs'
 import { currentBranch, requireActiveWorkItem } from './identifiers.mjs'
 import { lotWarningFor } from './epic-lots.mjs'
@@ -18,6 +19,8 @@ import { citedFollowUps, readWorkItemIndex } from './relations.mjs'
 export function updateSpec(projectRoot, config, values) {
   const workItem = requireActiveWorkItem(projectRoot, config)
   const specPath = join(workItem.directory, FIXED_NAMES.spec)
+  // Before the first write: the amendment that may follow needs the language of the spec.
+  requireSpecLanguage(workItem.spec.data, shownSpecPath(projectRoot, config, specPath))
   writeFileSync(specPath, setFrontMatterValues(readFileSync(specPath, 'utf8'), values))
   return { workItem, specPath }
 }
@@ -29,7 +32,18 @@ export function shownSpecPath(projectRoot, config, specPath) {
 }
 
 export function appendAmendment(specPath, entry) {
-  writeFileSync(specPath, appendAmendmentEntry(readFileSync(specPath, 'utf8'), entry))
+  const text = readFileSync(specPath, 'utf8')
+  writeFileSync(specPath, appendAmendmentEntry(text, entry, workItemVocabulary(parseFrontMatter(text).data)))
+}
+
+// A spec in an unknown language cannot be read: refused, with the file named.
+function requireSpecLanguage(data, shownPath) {
+  try {
+    workItemLanguage(data, shownPath)
+  } catch (error) {
+    console.error(error.message)
+    process.exit(2)
+  }
 }
 
 // Spec problems, relations included when atelier is installed, and the configuration problem apart:
@@ -58,6 +72,7 @@ export function commandCheckSpec([path]) {
   const config = loadConfigOrFail(projectRoot)
   const text = readFileSync(path, 'utf8')
   const data = parseFrontMatter(text).data
+  requireSpecLanguage(data, path)
   // Read once for the relations check and the warning below; the parent may be declared by
   // another version only, so a spec without rel_* is looked up too.
   const tree = config && (hasRelations(data) || data.id) ? readTree(projectRoot, config) : null
@@ -87,7 +102,9 @@ export function commandSign() {
     console.error(`Signature refusée : la spec de ${workItem.id} est déjà « ${status} ». Seule une spec en brouillon se signe.`)
     process.exit(2)
   }
-  const text = readFileSync(join(workItem.directory, FIXED_NAMES.spec), 'utf8')
+  const specFile = join(workItem.directory, FIXED_NAMES.spec)
+  requireSpecLanguage(workItem.spec.data, shownSpecPath(projectRoot, config, specFile))
+  const text = readFileSync(specFile, 'utf8')
   // A configuration problem is not a gap of the spec: reported apart, the signature is refused all the same.
   const { problems: gaps, configProblem } = specProblems(projectRoot, config, text)
   if (gaps.length || configProblem) {

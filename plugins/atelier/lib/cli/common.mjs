@@ -131,11 +131,13 @@ export function today() {
   return new Date().toISOString().slice(0, 10)
 }
 
+// The name written in the documents, the same in every language when git gives none.
 export function gitUserName(projectRoot) {
+  const unknown = 'unknown'
   try {
-    return execFileSync('git', ['config', 'user.name'], { cwd: projectRoot, encoding: 'utf8' }).trim()
+    return execFileSync('git', ['config', 'user.name'], { cwd: projectRoot, encoding: 'utf8' }).trim() || unknown
   } catch {
-    return 'inconnu'
+    return unknown
   }
 }
 

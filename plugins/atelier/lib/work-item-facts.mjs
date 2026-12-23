@@ -6,6 +6,7 @@ import { isEpicHeader } from './integration.mjs'
 import { planSliceCount } from './slices.mjs'
 import { parseAmendments } from './spec.mjs'
 import { isRefreeze } from './tdd.mjs'
+import { VOCABULARY } from './vocabulary.mjs'
 
 // Facts read from a version of a work item (header, spec body, plan.md, files of its directory);
 // the texts are dropped, only the facts stay: the header, the number of slices of the plan,
@@ -16,7 +17,7 @@ export function versionFacts({ data, specBody, planText, files }) {
   return {
     data: data ?? {},
     sliceCount: planSliceCount(planText),
-    refreezing: isRefreeze(parseAmendments(body).entries),
+    refreezing: isRefreeze(parseAmendments(body, VOCABULARY).entries),
     lots: isEpicHeader(data) ? lotsOfPlan(planText) : null,
     files: files ?? [],
   }
