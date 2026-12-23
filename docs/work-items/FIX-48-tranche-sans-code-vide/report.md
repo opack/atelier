@@ -41,6 +41,7 @@ Une tranche qui ne livre que de la documentation (README, `docs/`, `CLAUDE.md`) 
 ## 7. Suites
 - F1 : après un regel des tests, `atelier status` compte toujours depuis `tests_commit` en TDD et propose « Implémenter » alors que `set-reviewed` accepte la tranche (OD6). Défaut antérieur ; l'aligner sur `slice_base` touche FIX-26 AC-9 (le code commité avant le gel ne compte pas) : à trancher.
 - F2 : dans un projet en sous-dossier d'un dépôt git, les chemins de `git log` sont relatifs à la racine git et non au projet : le dossier du chantier n'est pas reconnu, pour tous les usages de `codeFilesSince` (OD4). Seulement si un cas réel se présente.
+  - écartée le 2026-12-02 : aucun cas réel : pas de compatibilité sans usage réel (ADR 0011).
 - F3 : `freeze-tests` refuse une ligne d'import figée qui ne fait que gagner des noms, ce qui pousse à empiler des imports du même module (RD1, RD4, cas répété). L'accepter.
 
 ## 8. Verdict de revue
