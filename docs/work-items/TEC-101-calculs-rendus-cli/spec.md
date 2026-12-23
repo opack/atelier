@@ -2,13 +2,13 @@
 id: TEC-101
 type: TEC
 title: Calculs rendus par la CLI
-status: draft
+status: signed
 tdd: yes
 supervision: full
 branch: tec/TEC-101-calculs-rendus-cli
 created_at: 2026-12-08
-signed_by:
-signed_at:
+signed_by: Opack
+signed_at: 2026-12-23
 rel_parent: EPIC-61
 rel_origin: TEC-51/F4
 spec_reviewed_at: 2026-12-23
