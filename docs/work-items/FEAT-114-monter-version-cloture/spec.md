@@ -9,6 +9,7 @@ branch: feat/FEAT-114-monter-version-cloture
 created_at: 2026-12-10
 signed_by: Opack
 signed_at: 2026-12-10
+adrs_reviewed: 0045
 ---
 
 # FEAT-114 Monter la version à la clôture
