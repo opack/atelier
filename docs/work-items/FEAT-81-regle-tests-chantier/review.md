@@ -80,3 +80,26 @@ Informations : remarques du relecteur sans rien à trancher, sans identifiant ; 
   - Pour la tranche 3 : `close` gagnerait à renvoyer à la section de `build` sur le rejeu quand elle existera.
   - La puce 1 du §5 de `plan` est dense ; une puce à part serait plus lisible, sans urgence.
 - Bilan de la revue : aucun bloquant ; six corrections directes faites sans question (supervision légère), une décision soumise à l'utilisateur (RD13).
+
+## Revue 2 : tranche 2 : 2026-12-23
+- Commit revu : 4da76533de5d05c718ccf672f01d453d020b713a
+- Base : cbbf65edf54a9346d32b765063b460b05373cddb (`slice_base`)
+- Corrections depuis la revue 1 : f83d64a, 54a5bb5
+
+### Bloquant
+| Point | Fichier | Traitement |
+|---|---|---|
+| Aucun | | |
+
+### À discuter
+| Point | Fichier | Traitement |
+|---|---|---|
+| RD14. Le lien de PR semble demandé à tous les chantiers en projet | `plugins/atelier/skills/close/SKILL.md:65` | corrigé (fdf96b6) |
+| RD15. Les trois agents demandent encore d'inscrire la preuve au dossier de décisions en `minimal` | `plugins/atelier/agents/test-writer.md:31`, `plugins/atelier/agents/implementer.md:31`, `plugins/atelier/agents/reviewer.md:18` | corrigé (fdf96b6) : fragment retiré, sur décision de l'utilisateur |
+| RD16. Rien ne distingue une preuve « jamais écrite » d'une preuve « retirée sans trace » | `plugins/atelier/skills/close/SKILL.md:43` | corrigé (fdf96b6) : un appui est exigé, sur décision de l'utilisateur |
+
+- Informations :
+  - Pour la tranche 3 : hors TDD, `close` devrait viser le « Commit revu » de la tranche qui écrit la preuve, pas d'une tranche antérieure quelconque ; à régler avec le renvoi vers la section de `build` sur le rejeu.
+  - Pour la tranche 3 : la description de commit `'trace de preuve'` de `close` est en français, les autres descriptions fixes des skills sont en anglais.
+  - L'entrée du journal sur la tranche 2 dit qu'une preuve nommée sans trace arrête la clôture ; depuis RD8 et RD16, une preuve jamais écrite, avec un appui, ne l'arrête plus.
+- Bilan de la revue : RD7 à RD13 réglés ; trois points issus des corrections, corrigés. L'utilisateur a choisi de ne pas lancer de troisième revue : les corrections du commit fdf96b6 n'ont pas été relues par le reviewer, elles le seront à la revue du chantier.
