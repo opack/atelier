@@ -126,3 +126,8 @@ Une entrée écrite par l'IA sans accord de l'utilisateur, à tout niveau de sup
 - Retenus : l'ordre des chantiers qui ont à la fois une décision et des commits ; un descendant éloigné qui porte la même signature, à la même date ou daté avant ; un commit de décision dont le sujet nomme un autre chantier.
 - Écarté : la signature au tout premier commit d'un dépôt complet, deux commits sans lien à la même seconde (plus petit hash, SD1) et un `signed_at` vide, parce que ces cas sont improbables.
 - Conséquence : la spec garde ces trois règles, sans test ; seule la revue les vérifie.
+
+## 2026-12-23 : date d'une décision montrée telle qu'écrite, seul le format `AAAA-MM-JJ` est lisible
+- Contexte : la spec ne dit ni la forme de `date` dans le modèle, ni ce qu'est une date illisible ; figé par les tests de la tranche 2, accepté par l'utilisateur.
+- Écarté : lire `08/12/2026`, parce que JavaScript le comprend comme le 12 août.
+- Conséquence : `date` reprend `signed_at` ou la ligne « Date » du bilan ; sinon, le `committedAt` du commit, avec `dateFromCommit` à `true`.
