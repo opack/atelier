@@ -95,3 +95,23 @@ Une entrée écrite par l'IA sans accord de l'utilisateur, à tout niveau de sup
 - Contexte : le plan demande de nommer ce commit sans réécrire l'historique (cas de `npm version`), sans dire ce que devient l'arbre.
 - Écarté : restaurer les fichiers, parce que l'ancienne version réapparaîtrait en modification non commitée par-dessus le commit ; ne rien décider, parce qu'aucun test ne signalerait un changement.
 - Conséquence : l'arbre reste tel que la commande l'a laissé ; un test de la tranche 2 le vérifie.
+
+## 2026-12-23 (Claude) : `bump-version`, instantané et restauration, tranche 2
+- L'index séparé `.atelier/bump-index` part d'une copie de l'index réel. Écarté : un index vide, comme pour les contrôles, parce qu'il ne verrait pas les fichiers suivis mais ignorés par git.
+- L'index réel est sauvegardé octet pour octet et réécrit après la commande du projet. Écarté : `git reset` sur les chemins touchés, parce qu'il perd les conflits et les ajouts d'intention.
+- Seuls les chemins touchés sont restaurés, depuis l'arbre d'avant. Écarté : restaurer tout l'arbre, parce qu'une modification faite pendant la montée serait écrasée.
+- Un `commitFormat` invalide est refusé avant de lancer la commande du projet.
+
+## 2026-12-23 (Claude) : surapprentissage de la tranche 2, corrections directes
+- OD3, corrigé : un fichier déclaré renommé dans l'index compte comme déjà modifié (AC-5) ; vérifié à la main, sans test ajouté, parce que le cas est rare et l'échec visible.
+- OD4, corrigé : `.atelier/bump-index` est gardé et réécrit à chaque lancement, comme `gate-index`. Écarté : le nettoyer en `finally`, parce que `process.exit` le saute sur un refus.
+- OD5, test ajouté : une commande qui change aussi un fichier suivi mais ignoré par git (`dist/` versionné) est refusée ; sans ce test, la régression passerait en annonçant un succès.
+
+## 2026-12-23 : OD6, une restauration impossible sort en erreur sans plus (accord de l'utilisateur)
+- Contexte : une commande de montée qui crée un dépôt git imbriqué, ou remplace un fichier par un dossier, fait échouer l'instantané ou la restauration ; l'arbre reste modifié.
+- Écarté : un message plus clair, ou restaurer tout l'arbre, parce qu'aucun cas réel n'est connu et que l'échec est visible.
+
+## 2026-12-23 : OD7, un fichier ajouté au commit de montée par un hook git du projet ; limite documentée (accord de l'utilisateur)
+- Contexte : un `pre-commit` qui indexe un fichier régénéré l'ajoute au commit de montée, et `bump-version` annonce un succès.
+- Écarté : relire le commit et sortir en erreur, parce que la correction pèse plus que le problème sans cas réel connu.
+- Conséquence : une phrase dans `reference/limites.md` en tranche 5. Avant `done`, la revue devient périmée ; après `done`, rien ne le signale.
