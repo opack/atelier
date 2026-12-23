@@ -281,3 +281,9 @@ Une entrée écrite par l'IA sans accord de l'utilisateur, à tout niveau de sup
 - Option écartée : le refuser à l'acceptation, pour les ADR non français.
 - Raison : cas improbable, comme OD26.
 - Conséquence : l'ADR accepté mêle deux langues ; `adr list` le signale, et le remplacer demande une correction à la main.
+
+## 2026-12-23 (Claude) : tranche 7, choix d'implémentation
+- Tous les champs français qui diffèrent sont refusés dans un ADR proposé anglais, y compris « Décision prise le » et « Remplacée par ». Écarté : ne contrôler que « Chantiers d'origine » et « Remplace », car un champ facultatif en français se perdrait sans message.
+- Une ligne « Statut » dans un ADR anglais est refusée avec « Ligne « Status » à retirer ». Écarté : « écris « Status » », qui ferait écrire une ligne elle aussi refusée.
+- `adr new` contrôle la langue après le slug, le titre et le statut du chantier, avant toute écriture.
+- Le chemin d'un template par langue est composé par `readTemplate` (`lib/cli/common.mjs`), pour l'ADR et `decisions.md`.
