@@ -178,7 +178,7 @@ Informations : remarques du relecteur sans rien à trancher, sans identifiant ; 
 | RD31. « Nommée mais jamais écrite » a perdu la condition décidée en RD16 | `site/cycle/cloture.md:52` | corrigé (c54a1a0) |
 | RD32. Le site ne dit pas que le refus vient de `/atelier:close`, pas de la CLI | `site/cycle/cloture.md:52` | corrigé (c54a1a0) |
 | RD33. Un lien relatif dans la checklist à copier dans la PR | `site/agent/revue.md:18` | corrigé (c54a1a0) |
-| RD34. L'écriture de la preuve manque là où le site dit quels tests s'écrivent | `site/cycle/tests.md:24`, `site/cycle/implementation.md:41` | corrigé (c54a1a0) |
+| RD34. L'écriture de la preuve manque là où le site dit quels tests s'écrivent | `site/cycle/tests.md:25`, `site/cycle/implementation.md:41` | corrigé (c54a1a0) |
 | RD35. Phrase fautive : « la PR ajoute son lien au bilan » | `site/cycle/cloture.md:50` | corrigé (c54a1a0) |
 
 - Informations :
@@ -189,3 +189,22 @@ Informations : remarques du relecteur sans rien à trancher, sans identifiant ; 
   - `site/reference/commandes.md:69` imbrique trois niveaux de parenthèses : lourd, mais lisible.
   - Avant la PR : la fusion d'`origin/main` (0.40.4) touche la ligne `version` ; garder 0.41.0.
 - Bilan de la revue : aucun bloquant ni décision ; neuf corrections directes faites sans question (supervision légère).
+
+## Revue 2 : tranche 4 : 2026-12-23
+- Commit revu : e8a2f63d79647b65eb270922678c1a7a23352966
+- Base : 7e76096d637eaba13691f0809027a0ef00809c14 (`slice_base`)
+- Corrections depuis la revue 1 : c54a1a0
+
+### Bloquant
+| Point | Fichier | Traitement |
+|---|---|---|
+| Aucun | | |
+
+### À discuter
+| Point | Fichier | Traitement |
+|---|---|---|
+| Aucun | | |
+
+- Informations :
+  - `site/reference/commandes.md:102` : énumération sans articles homogènes, cosmétique.
+- Bilan de la revue : RD27 à RD35 réglés, aucune régression.

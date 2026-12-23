@@ -12,13 +12,14 @@ signed_at: 2026-12-23
 rel_parent: EPIC-55
 rel_depends_on: TEC-76, FEAT-79
 spec_reviewed_at: 2026-12-23
-slice_tdd: no
+slice_tdd: 
 adrs_reviewed: 0058
-slice: 4
-slice_base: 7e76096d637eaba13691f0809027a0ef00809c14
+slice: chantier
+slice_base: e8a2f63d79647b65eb270922678c1a7a23352966
 tests_commit: 
 tests_reviewed_at: 
 overfit_checked_at: 
+last_slice: 4
 ---
 
 # FEAT-81 Règle des tests de chantier
