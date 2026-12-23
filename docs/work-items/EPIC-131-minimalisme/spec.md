@@ -9,6 +9,7 @@ integration_branch: no # yes | no (vide : no) : branche d'intégration ; les enf
 created_at: 2026-12-23
 signed_by:
 signed_at:
+spec_reviewed_at: 2026-12-23
 ---
 
 # EPIC-131 Minimalisme du code, des documents et des skills
