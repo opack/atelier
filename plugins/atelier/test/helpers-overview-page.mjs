@@ -37,6 +37,7 @@ function modelOf(fields = {}) {
     ready: { ready: [], blocked: [], wip: { limit: null, count: 0, reached: false }, warnings: [] },
     followUps: [],
     problems: { duplicates: [], stale: [], bypasses: [], epicPlans: [], staleDays: 14, warnings: [] },
+    history: { since: '2026-11-08T18:30:00.000Z', until: '2026-12-08T18:30:00.000Z', incomplete: false, mergesUnavailable: null, unattachedCount: 0, workItems: [], unattachedBypasses: [] },
     unavailable: [],
     ...fields,
   }

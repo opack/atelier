@@ -1,0 +1,198 @@
+import assert from 'node:assert/strict'
+import { writeFileSync } from 'node:fs'
+import { join } from 'node:path'
+import { describe, it } from 'node:test'
+import { git, temporaryDirectory, writeWorkItem } from './helpers.mjs'
+import { NOW, attachedCommits, attachedSubjects, beforeNow, commitAt, gitAt, historyOf, historyRepository } from './helpers-history.mjs'
+
+// `atelier overview --json`, section `history`, on real repositories: the window, the commits read and
+// their attachment to a work item by the identifier of their subject.
+
+const inWindow = { at: beforeNow(10) }
+
+describe('atelier overview --json, history section', () => {
+  it('bornes de la fenêtre, chantiers avec leurs commits, débrayages sans chantier, nombre de non rattachés, historique complet, fusions disponibles, schemaVersion 1 [FEAT-90 AC-1]', () => {
+    const directory = historyRepository()
+    const hash = commitAt(directory, 'feat(page): [FEAT-1] ajoute la page', { ...inWindow, author: 'Ada Lovelace' })
+    commitAt(directory, 'sans identifiant', inWindow)
+    const { history, model } = historyOf(directory)
+    assert.equal(model.schemaVersion, 1)
+    assert.equal(history.until, NOW)
+    assert.equal(history.since, beforeNow(30))
+    const [commit] = attachedCommits(history, 'FEAT-1')
+    assert.match(commit?.committedAt ?? '', /^\d{4}-\d{2}-\d{2}T\d{2}:\d{2}:\d{2}/)
+    assert.equal(Date.parse(commit.committedAt), Date.parse(inWindow.at))
+    assert.deepEqual(history, {
+      since: history.since,
+      until: history.until,
+      incomplete: false,
+      mergesUnavailable: null,
+      unattachedCount: 1,
+      workItems: [{
+        id: 'FEAT-1',
+        decisions: [],
+        bypasses: [],
+        commits: [{ repository: 'project', hash, committedAt: commit.committedAt, author: 'Ada Lovelace', subject: 'feat(page): [FEAT-1] ajoute la page' }],
+      }],
+      unattachedBypasses: [],
+    })
+  })
+
+  it('seuls les chantiers qui ont une action dans la fenêtre figurent : ni celui dont le dernier commit est plus ancien, ni celui qu’aucun commit ne nomme [FEAT-90 AC-1]', () => {
+    const directory = historyRepository()
+    writeWorkItem(directory, { id: 'FEAT-2', status: 'draft' })
+    writeWorkItem(directory, { id: 'FEAT-3', status: 'draft' })
+    commitAt(directory, 'docs(work-items): [FEAT-2] brouillon', { at: beforeNow(40) })
+    commitAt(directory, 'docs(work-items): [FEAT-1] brouillon', inWindow)
+    const { history, model } = historyOf(directory)
+    assert.deepEqual(model.workItems.map(({ id }) => id).sort(), ['FEAT-1', 'FEAT-2', 'FEAT-3'], 'la fixture doit porter trois chantiers connus')
+    assert.deepEqual(history.workItems.map(({ id }) => id), ['FEAT-1'])
+  })
+})
+
+// The instant `iso` (UTC) written at the offset of `hours` whole hours (one digit), as git writes it.
+const withOffset = (iso, hours) => new Date(Date.parse(iso) + hours * 3600 * 1000).toISOString().replace('.000Z', `${hours < 0 ? '-' : '+'}0${Math.abs(hours)}:00`)
+
+describe('window of the history', () => {
+  it('30 jours moins une seconde dedans, 30 jours plus une seconde dehors, selon la date de commit et jamais la date d’auteur, même quand le commit trop ancien descend de l’autre [FEAT-90 AC-2]', () => {
+    const directory = historyRepository()
+    const inside = { at: beforeNow(30, -1), authoredAt: beforeNow(50) }
+    const outside = { at: beforeNow(30, 1), authoredAt: beforeNow(5) }
+    commitAt(directory, 'docs(work-items): [FEAT-1] dedans', inside)
+    commitAt(directory, 'non rattaché, dedans', inside)
+    commitAt(directory, 'docs(work-items): [FEAT-1] dehors', outside)
+    commitAt(directory, 'non rattaché, dehors', outside)
+    const { history } = historyOf(directory)
+    assert.deepEqual(attachedSubjects(history), ['docs(work-items): [FEAT-1] dedans'])
+    assert.equal(history.unattachedCount, 1)
+  })
+
+  it('dates de commit avec un décalage horaire : la fenêtre compare les instants, pas les textes [FEAT-90 AC-2]', () => {
+    const directory = historyRepository()
+    const inside = { at: withOffset(beforeNow(30, -1), -5) }
+    const outside = { at: withOffset(beforeNow(30, 1), 5) }
+    assert.ok(inside.at < beforeNow(30) && outside.at > beforeNow(30), 'la fixture doit inverser l’ordre des textes')
+    commitAt(directory, 'docs(work-items): [FEAT-1] dedans', inside)
+    assert.equal(git(directory, 'log', '-1', '--format=%cI').trim(), inside.at, 'la fixture doit garder le décalage')
+    commitAt(directory, 'non rattaché, dedans', inside)
+    commitAt(directory, 'docs(work-items): [FEAT-1] dehors', outside)
+    commitAt(directory, 'non rattaché, dehors', outside)
+    const { history } = historyOf(directory)
+    assert.deepEqual(attachedSubjects(history), ['docs(work-items): [FEAT-1] dedans'])
+    assert.equal(history.unattachedCount, 1)
+  })
+
+  it('un commit daté après la génération du modèle est hors de la fenêtre [FEAT-90 AC-2]', () => {
+    const directory = historyRepository()
+    commitAt(directory, 'docs(work-items): [FEAT-1] avant', { at: beforeNow(0, 1) })
+    commitAt(directory, 'docs(work-items): [FEAT-1] après', { at: beforeNow(0, -60) })
+    commitAt(directory, 'non rattaché, après', { at: beforeNow(0, -60) })
+    const { history } = historyOf(directory)
+    assert.deepEqual(attachedSubjects(history), ['docs(work-items): [FEAT-1] avant'])
+    assert.equal(history.unattachedCount, 0)
+  })
+})
+
+describe('commits read by the history', () => {
+  it('un commit porté par une branche locale, sa branche distante et une autre branche figure une seule fois ; ceux d’une seule branche distante et de HEAD détaché figurent ; ceux du stash et d’un tag, non [FEAT-90 AC-3]', () => {
+    const directory = historyRepository()
+    writeFileSync(join(directory, 'page.txt'), 'une ligne\n')
+    commitAt(directory, 'docs(work-items): [FEAT-1] partagé', inWindow)
+    commitAt(directory, 'non rattaché, partagé', inWindow)
+    git(directory, 'branch', 'autre')
+    git(directory, 'switch', '-q', '-c', 'distante')
+    commitAt(directory, 'docs(work-items): [FEAT-1] distant', inWindow)
+    git(directory, 'switch', '-q', '-c', 'etiquetee', 'main')
+    commitAt(directory, 'docs(work-items): [FEAT-1] sous un tag', inWindow)
+    git(directory, 'tag', 'essai')
+    git(directory, 'switch', '-q', 'main')
+
+    const origin = temporaryDirectory('atelier-history-origin-')
+    git(origin, 'init', '-q', '--bare', '-b', 'main')
+    git(directory, 'remote', 'add', 'origin', origin)
+    git(directory, 'push', '-q', 'origin', 'main', 'distante')
+    git(directory, 'fetch', '-q', 'origin')
+    git(directory, 'branch', '-q', '-D', 'distante', 'etiquetee')
+
+    writeFileSync(join(directory, 'page.txt'), 'une ligne remisée\n')
+    gitAt(directory, inWindow, 'stash', 'push', '-q')
+    assert.equal(git(directory, 'stash', 'list').trim().split('\n').length, 1, 'la fixture doit porter un stash')
+
+    git(directory, 'switch', '-q', '--detach')
+    commitAt(directory, 'docs(work-items): [FEAT-1] détaché', inWindow)
+
+    const { history } = historyOf(directory)
+    assert.deepEqual(attachedSubjects(history), [
+      'docs(work-items): [FEAT-1] distant',
+      'docs(work-items): [FEAT-1] détaché',
+      'docs(work-items): [FEAT-1] partagé',
+    ].sort())
+    assert.equal(history.unattachedCount, 1, 'seul le commit partagé sans identifiant est non rattaché')
+  })
+})
+
+describe('commits attached by their subject', () => {
+  it('commitFormat personnalisé avec <ID> : commits rattachés à leur chantier, même connu d’une seule branche, avec hash, date, auteur et sujet ; autre format et identifiant inconnu comptés non rattachés [FEAT-90 AC-10]', () => {
+    const directory = historyRepository({ commitFormat: '<ID>: <description>' })
+    const first = commitAt(directory, 'FEAT-1: ajoute la page', { at: beforeNow(9), author: 'Ada Lovelace' })
+    commitAt(directory, 'docs(work-items): [FEAT-1] format par défaut', inWindow)
+    commitAt(directory, 'FEAT-99: chantier inconnu', inWindow)
+    commitAt(directory, 'sans identifiant', inWindow)
+    git(directory, 'switch', '-q', '-c', 'feat/FEAT-2-x')
+    writeWorkItem(directory, { id: 'FEAT-2', status: 'draft' })
+    const second = commitAt(directory, 'FEAT-2: brouillon', { at: beforeNow(8), author: 'Grace Hopper' })
+    git(directory, 'switch', '-q', 'main')
+
+    const { history } = historyOf(directory)
+    const comparable = (id) => attachedCommits(history, id).map(({ hash, committedAt, author, subject }) => ({ hash, at: Date.parse(committedAt), author, subject }))
+    assert.deepEqual(comparable('FEAT-1'), [{ hash: first, at: Date.parse(beforeNow(9)), author: 'Ada Lovelace', subject: 'FEAT-1: ajoute la page' }])
+    assert.deepEqual(comparable('FEAT-2'), [{ hash: second, at: Date.parse(beforeNow(8)), author: 'Grace Hopper', subject: 'FEAT-2: brouillon' }])
+    assert.ok(!history.workItems.some(({ id }) => id === 'FEAT-99'), 'chantier inconnu montré')
+    assert.equal(history.unattachedCount, 3)
+  })
+
+  // Commits that carry an identifier, in the default format and in the declared one.
+  function historyWithFormat(commitFormat) {
+    const directory = historyRepository({ commitFormat })
+    commitAt(directory, 'docs(work-items): [FEAT-1] format par défaut', inWindow)
+    commitAt(directory, 'docs: FEAT-1 cité dans la description', inWindow)
+    return historyOf(directory)
+  }
+
+  for (const [label, commitFormat] of [['sans <ID>', '<prefix>: <description>'], ['null', null]]) {
+    it(`commitFormat ${label} : aucun commit rattaché par son sujet, tous comptés non rattachés, sans avertissement [FEAT-90 AC-10]`, () => {
+      const { history, result } = historyWithFormat(commitFormat)
+      assert.deepEqual(attachedSubjects(history), [])
+      assert.equal(history.unattachedCount, 2)
+      assert.doesNotMatch(result.stderr, /commitFormat/)
+    })
+  }
+
+  it('commitFormat invalide : aucun commit rattaché par son sujet, avertissement qui nomme la clé et la variable fautive sur la sortie d’erreur, code 0 [FEAT-90 AC-10]', () => {
+    const { history, result } = historyWithFormat('[<ID>] <titre>')
+    assert.deepEqual(attachedSubjects(history), [])
+    assert.equal(history.unattachedCount, 2)
+    assert.match(result.stderr, /commitFormat.*<titre>/)
+  })
+})
+
+describe('author names of the history', () => {
+  it('aucune adresse d’auteur ou de committer dans le modèle ; une adresse dans un nom d’auteur est réduite à sa partie avant « @ » [FEAT-90 AC-12]', () => {
+    const directory = historyRepository()
+    const names = {
+      'jean@x.fr': 'jean',
+      'Jean <jean@x.fr>': 'Jean jean',
+      'jean@x.fr, paul.b@y.example.org': 'jean, paul.b',
+      'jean@société.fr': 'jean',
+      'jean@localhost': 'jean',
+      'Zoé d’Arc': 'Zoé d’Arc',
+    }
+    Object.keys(names).forEach((author, index) => commitAt(directory, `docs(work-items): [FEAT-1] commit ${index}`, {
+      ...inWindow, author, authorEmail: 'auteur@prive.example', committer: 'committer@prive.example', committerEmail: 'committer@prive.example',
+    }))
+    const { history, result } = historyOf(directory)
+    const authors = Object.fromEntries(attachedCommits(history, 'FEAT-1').map(({ subject, author }) => [subject, author]))
+    assert.deepEqual(authors, Object.fromEntries(Object.values(names).map((shown, index) => [`docs(work-items): [FEAT-1] commit ${index}`, shown])))
+    assert.doesNotMatch(result.stdout, /@(x\.fr|y\.example|prive\.example|société\.fr|localhost)/)
+  })
+})

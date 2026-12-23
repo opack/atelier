@@ -4,6 +4,7 @@ import { fileURLToPath } from 'node:url'
 import { describe, it } from 'node:test'
 import { git, writeWorkItem } from './helpers.mjs'
 import { clientWithDecoys, companionRepository, configDirectory, inClient, writeRegistry } from './helpers-companion.mjs'
+import { beforeNow, commitAt, historyOf, historyRepository } from './helpers-history.mjs'
 import { commitAll, overviewOf, overviewWorld } from './helpers-overview.mjs'
 import { shownVersions } from '../lib/list-versions.mjs'
 import { overviewModel } from '../lib/overview.mjs'
@@ -33,6 +34,13 @@ function assertDeclared(text, name, object) {
   for (const key of Object.keys(object)) {
     assert.match(body, new RegExp(`(^|[\\s{;,|&(])${key}\\??\\s*:`, 'm'), `clé ${key} non déclarée dans le type ${name}`)
   }
+}
+
+// Name of the type that the declaration of type `name` gives to `key` (`key: Type` or `key: Type[]`).
+function typeOfKey(text, name, key) {
+  const found = declarationOf(text, name).match(new RegExp(`(?:^|[\\s{;,|&(])${key}\\??\\s*:\\s*([A-Z]\\w*)`, 'm'))
+  assert.ok(found, `clé ${key} sans type nommé dans le type ${name}`)
+  return found[1]
 }
 
 describe('contract of atelier overview --json', () => {
@@ -127,5 +135,33 @@ describe('contract of atelier overview --json', () => {
       }
     }
     assertDeclared(text, 'Unavailable', { section: 'followUps', reason: 'no-reference-branch' })
+  })
+
+  it('chaque clé de history, de ses chantiers et de leurs commits, décisions et débrayages est déclarée dans le type de son niveau [FEAT-90 AC-1]', () => {
+    const directory = historyRepository()
+    commitAt(directory, 'docs(work-items): [FEAT-1] essai', { at: beforeNow(1) })
+    const { history } = historyOf(directory)
+    const text = readFileSync(typesPath, 'utf8')
+    const section = typeOfKey(text, 'OverviewModel', 'history')
+    assertDeclared(text, section, history)
+    const workItemType = typeOfKey(text, section, 'workItems')
+    assert.equal(history.workItems.length, 1, 'la fixture doit porter un chantier')
+    assertDeclared(text, workItemType, history.workItems[0])
+    assert.equal(history.workItems[0].commits.length, 1, 'la fixture doit porter un commit')
+    const commit = typeOfKey(text, workItemType, 'commits')
+    assertDeclared(text, commit, history.workItems[0].commits[0])
+    const decision = typeOfKey(text, workItemType, 'decisions')
+    assertDeclared(text, decision, { kind: 'signature', date: '', dateFromCommit: false, signedBy: '', verdict: '', commit: {} })
+    const bypass = typeOfKey(text, workItemType, 'bypasses')
+    assertDeclared(text, bypass, { commit: {}, reasons: [] })
+    assert.equal(typeOfKey(text, section, 'unattachedBypasses'), bypass)
+    assert.equal(typeOfKey(text, decision, 'commit'), commit)
+    assert.equal(typeOfKey(text, bypass, 'commit'), commit)
+    const codes = { [commit]: ['project', 'companion'], [decision]: ['signature', 'verdict', 'merge', 'closure'], [section]: ['no-reference-branch'] }
+    for (const [type, expected] of Object.entries(codes)) {
+      for (const code of expected) {
+        assert.match(declarationOf(text, type), new RegExp(`'${code}'`), `code ${code} absent de ${type}`)
+      }
+    }
   })
 })
