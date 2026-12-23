@@ -112,3 +112,9 @@ Une entrée écrite par l'IA sans accord de l'utilisateur, à tout niveau de sup
 - Contexte : la CLI lit la première « tranche N » de la parenthèse ; un motif placé avant peut fausser ou cacher un report écrit par l'IA.
 - Écarté : durcir la lecture dans la CLI, parce que ce serait plus lourd qu'un cas aussi rare, dans une règle partagée avec la clôture ; ne rien faire, parce qu'un report pourrait passer inaperçu.
 - Conséquence : la tranche 9 écrit la forme `reporté (Claude, tranche N, pourquoi)` ; rien ne l'impose dans le code.
+
+## 2026-12-23 : tranche 2, ce que les tests d'`atelier decisions` fixent
+- Contexte : la spec ne dit ni la forme du `--json`, ni le texte de la raison d'une entrée du journal, ni le sort d'un `RB` ou `RD` au traitement inconnu ou d'un `RD` requalifié en bloquant.
+- Retenu : `{ entries: [{ category, reference, reason, commit, problems }], unmarkedCount }` ; la raison contient au moins le motif de la ligne « Écarté » ; un traitement inconnu figure au dossier avec son défaut.
+- Écarté : imposer le texte exact de la raison, parce que trop rigide ; omettre le traitement inconnu, parce que la spec dit « jamais omise » ; fixer le sort d'un `RD` requalifié en bloquant, parce que le bloquant est suivi de toute façon.
+- Conséquence : une entrée du journal sans ligne « Écarté » n'est couverte par aucun test.
