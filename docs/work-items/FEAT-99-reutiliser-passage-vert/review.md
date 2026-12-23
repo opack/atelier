@@ -91,3 +91,21 @@ Informations : remarques du relecteur sans rien à trancher, sans identifiant ; 
   - « Windows n'a pas été essayé » vaut pour une session réelle ; la CI lance les tests sous Windows.
   - Restent à écrire au bilan : les mesures de l'AC-7, la suite de RB1, les cas non essayés (Windows, `_host`).
 - Bilan de la revue : AC-8 couvert élément par élément, AC-7 mesuré ; trois corrections de texte.
+
+## Revue 2 : tranche 3 : 2026-12-23
+- Commit revu : d3e0ceb3e38c207e9d4a58d5dfd34694ac2d1016
+- Base : cf09c65f667b26a205664b8a7de00dc4c5c74a1b
+- Corrections depuis la revue 1 : 8de0dfe
+
+### Bloquant
+| Point | Fichier | Traitement |
+|---|---|---|
+| Aucun | | |
+
+### À discuter
+| Point | Fichier | Traitement |
+|---|---|---|
+| Aucun | | |
+
+- Informations : aucune nouvelle.
+- Bilan de la revue : RD1, RD3, RD4 et RD5 sont réglés, sans régression.
