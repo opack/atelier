@@ -21,8 +21,8 @@ export function versionKeyWarnings(projectRoot, config) {
 
 // ---------- Neutral commits ----------
 
-// The patch of a commit against its parent, or between two trees. Read byte for byte (latin1), so that two different bytes
-// never read as the same character.
+// The patch of a commit against its parent, or between two trees. Read byte for byte (latin1), so
+// that two different bytes never read as the same character.
 function patchOf(projectRoot, ...revisions) {
   const gitArguments = ['diff-tree', '-r', '-p', '-U0', '--no-commit-id', '--no-renames', '--no-ext-diff', '--no-textconv', ...revisions]
   return gitRaw(projectRoot, gitArguments, 'latin1')
@@ -93,9 +93,13 @@ function judgedBump(projectRoot, config, before, after, touched) {
   const isVersionFile = isVersionFileOf(config)
   const undeclared = touched.filter((file) => !isVersionFile(file))
   if (undeclared.length) return { refusal: `fichiers modifiés hors de \`version.files\` : ${undeclared.join(', ')}` }
-  const bump = versionBumpOf(patchOf(projectRoot, before, after))
-  // The patch is read in latin1: back to the UTF-8 of the files before showing it.
-  return bump.refusal ? { refusal: Buffer.from(bump.refusal, 'latin1').toString('utf8') } : bump
+  const patch = patchOf(projectRoot, before, after)
+  const bump = versionBumpOf(patch)
+  if (!bump.refusal) return bump
+  // Judged byte for byte, but worded from the UTF-8 of the files, to quote their lines as written.
+  // That reading may refuse nothing when only bytes that are not UTF-8 differ.
+  const decoded = Buffer.from(patch, 'latin1').toString('utf8')
+  return { refusal: versionBumpOf(decoded).refusal ?? bump.refusal }
 }
 
 // `atelier bump-version <level>`: runs the command of the project, then commits the files it bumped, or
