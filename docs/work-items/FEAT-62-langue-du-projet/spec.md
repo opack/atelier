@@ -15,6 +15,8 @@ spec_reviewed_at: 2026-12-23
 slice_tdd: yes
 adrs_reviewed: 0056, 0057, 0059
 tests_reviewed_at: 2026-12-23
+tests_commit: ae97f76
+slice: 1
 ---
 
 # FEAT-62 Langue du projet
