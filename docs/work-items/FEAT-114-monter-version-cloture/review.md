@@ -70,3 +70,22 @@ Informations : remarques du relecteur sans rien à trancher, sans identifiant ; 
   - Le niveau est inséré tel quel dans une commande shell : sa validation, en tranche 3 (AC-6), est indispensable.
   - Commit refusé pendant une fusion en cours : non éprouvé.
 - Bilan de la revue : aucun bloquant, une correction directe.
+
+## Revue 2 : tranche 2 : 2026-12-23
+- Commit revu : 40419379dbc7e81784a6a2fe8ad71788ff47a862
+- Base : 79d049a981c9058eb9a0a14153e6411b7b1aef36 (début de la tranche)
+- Corrections depuis la revue 1 : 97f9575, 174e1e8
+
+### Bloquant
+| Point | Fichier | Traitement |
+|---|---|---|
+| Aucun | | |
+
+### À discuter
+| Point | Fichier | Traitement |
+|---|---|---|
+| Aucun | | |
+
+- Informations :
+  - Quand seuls des octets non UTF-8 diffèrent, la ligne citée s'affiche en latin1 ; le refus reste juste. Cas très improbable, sans test.
+- Bilan de la revue : correction RD5 vérifiée, aucun point nouveau.
