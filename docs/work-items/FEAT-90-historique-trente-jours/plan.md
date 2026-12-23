@@ -22,6 +22,7 @@ Contrat : `history` = `{ since, until, incomplete, mergesUnavailable, unattached
 - `lib/conventions.mjs` : `subjectPattern` retient le premier identifiant d'un sujet qui contient deux fois le motif (OD4).
 - `lib/overview.mjs` : une ligne d'assemblage, avec une valeur par défaut (des tests appellent `overviewModel` sans historique).
 - `lib/vocabulary.mjs` : `report.verdict`, `report.date`. `lib/common.mjs` : `BYPASS_TRAILER`, repris par `lib/cli/write-guard.mjs`.
+- `lib/cli/common.mjs` : `gitRaw` accepte une entrée standard (`input`).
 - `lib/cli/overview.mjs` : `generatedAt` calculé une fois, avant les lectures.
 - `lib/cli/merge-commit.mjs` : variante à hash complets extraite ; `mergeCommits` l'enveloppe, `atelier branches` ne change pas.
 - `lib/cli/relations.mjs` : `%(objectname)` ajouté à `REF_LIST_ARGUMENTS`.
