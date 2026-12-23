@@ -7,7 +7,7 @@ atelier est un garde-fou contre l’oubli, pas une barrière. Il empêche de sau
 - Les **outils d’édition** de l’agent ne peuvent pas écrire de code sans chantier signé, modifier des tests figés, écrire dans l’état d’atelier, modifier les champs réservés de la spec, ni modifier une spec signée sans trace datée dans « Amendements », ni écrire un ADR accepté, remplacé ou rejeté (seul `/atelier:adr` le fait). Voir [Garde d’écriture](./configuration#garde-d-ecriture).
 - Le **contrôle de fin de tour** repère, après coup, ce qui a échappé à la garde : du code modifié sans chantier signé, un test figé modifié, des contrôles rouges, un ADR accepté, remplacé ou rejeté modifié.
 - La **clôture** refuse un chantier dont du code a changé depuis la revue (commit, fusion, rebase), ou dont la spec a été amendée depuis.
-- Les **contrôles** ne sont pas relancés sur un état du code déjà vert au niveau complet : `atelier checks`, `close-check`, `set-status done` et le contrôle de fin de tour partagent ce résultat ; un vert obtenu par une [commande réduite](#la-commande-reduite) ne vaut que pour la fin de tour. L’état est une empreinte git de l’arbre de travail : un changement limité à un fichier ignoré, à la version de Node ou à l’environnement n’est pas vu, y compris à la clôture. `atelier checks --force` relance.
+- Les **contrôles** ne sont pas relancés sur un état du code déjà vert au niveau complet : `atelier checks`, `close-check`, `set-status done` et le contrôle de fin de tour partagent ce résultat, que donnent aussi les [contrôles lancés à l’identique par l’agent](./configuration#controle-lance-par-l-agent) ; un vert obtenu par une [commande réduite](#la-commande-reduite) ne vaut que pour la fin de tour. L’état est une empreinte git de l’arbre de travail : un changement limité à un fichier ignoré, à la version de Node ou à l’environnement n’est pas vu, y compris à la clôture. `atelier checks --force` relance. Voir aussi [L’enregistrement des verts](#l-enregistrement-des-verts).
 - La **trace** (spec, décisions, revue, bilan, commits identifiés) reste dans git, quoi qu’il arrive au plugin.
 - Les **relectures prescrites** (spec, tests, surapprentissage d’une tranche en TDD, code, ADR) sont exigées par la commande qui clôt l’étape (`sign`, `freeze-tests`, `set-reviewed`, `adr accept`), à tous les niveaux de supervision et même débrayé, y compris quand l’agent lance la CLI directement, sans skill ni hook. Voir [Des relectures exigées par la CLI](../fondations/supervision#des-relectures-exigees-par-la-cli).
 
@@ -54,6 +54,23 @@ Les skills récupèrent le remote avant de numéroter un ADR et avant de l’acc
 - une branche en retard sur une distante déjà élaguée (`[gone]`) reste gardée, avec la raison « fichiers différents » : sans la distante, rien ne prouve que son contenu est livré. La branche se supprime avec git si l’utilisateur sait que le contenu en est livré. `/atelier:list` et `/atelier:follow-ups` lancent `git fetch --all --prune` et élaguent donc ces distantes : lancer `/atelier:branches` avant eux permet de garder la preuve ;
 - le verdict vaut au moment où l’utilisateur lance la commande, pas à l’instant de chaque suppression : une branche qui avance entre le jugement et la suppression par `git branch -D` est supprimée sans que son nouveau commit soit jugé ;
 - une branche supprimée se restaure par `git branch <nom> <commit>` avec le hash que la commande rapporte, tant que git n’a pas élagué ce commit (`git gc`, en général après quelques semaines).
+
+### L’enregistrement des verts
+
+Un contrôle [lancé par l’agent](./configuration#controle-lance-par-l-agent) est jugé sur sa commande, son dossier courant et sa réponse, pas sur les autres conditions de son exécution :
+
+- un fichier modifié par un autre processus pendant la commande n’est pas vu : le vert porte sur l’état final ;
+- l’état du shell de l’agent (alias, fonctions, variables exportées comme `NODE_OPTIONS`) n’est pas vu ;
+- l’agent et atelier n’utilisent pas forcément le même shell ;
+- un contrôle qui contient un `cd` n’est pas reconnu : écrire `(cd app && npm test)`, qui laisse le dossier courant à la racine ;
+- exception : un `cd` qui ramène à la racine (`cd .. && X` depuis un sous-dossier direct) est accepté, alors qu’atelier lancerait cette commande depuis la racine, donc ailleurs ;
+- un contrôle qui modifie des fichiers du dépôt n’est parfois pas reconnu (clé `bashEditDiff` ajoutée par Claude Code à la réponse), et la fin de tour le relance ;
+- une clé de réponse ou un paramètre ajouté par Claude Code éteint la reconnaissance, sans message ;
+- une commande lancée sur une autre machine (paramètre `_host`) n’est pas reconnue ;
+- Windows n’a pas été essayé ;
+- l’outil PowerShell n’est pas pris en compte.
+
+En fin de tour, un échec d’écriture de `gate.json` lève le blocage : le message « contrôle de fin de tour impossible » ne dit pas quel contrôle était rouge.
 
 ### La commande réduite
 
