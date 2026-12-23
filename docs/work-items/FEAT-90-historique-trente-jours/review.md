@@ -69,3 +69,22 @@ Informations : remarques du relecteur sans rien à trancher, sans identifiant ; 
   - Les trois règles laissées sans test sont conformes à la relecture du code.
   - Un recalcul indépendant sur ce dépôt donne les mêmes 105 décisions, aux mêmes commits. 5 appels git au plus ; environ 0,6 s pour `atelier overview --json`.
 - Bilan de la revue : aucun bloquant ; RD5 et RD6 corrigés (accord Opack).
+
+## Revue 2 : tranche 2 : 2026-12-23
+- Commit revu : 86711c4
+- Base : df66bac (slice_base)
+- Corrections depuis la revue 1 : 751083f (RD5), b14d15b (RD6)
+
+### Bloquant
+| Point | Fichier | Traitement |
+|---|---|---|
+| Aucun | | |
+
+### À discuter
+| Point | Fichier | Traitement |
+|---|---|---|
+| Aucun | | |
+
+- Informations :
+  - L'en-tête de `lib/merge-commit.mjs` dit que FEAT-90 réutilise la recherche du commit de fusion : vrai seulement à partir de la tranche 3, à vérifier alors.
+- Bilan de la revue : RD5 et RD6 vérifiés, aucun point nouveau.
