@@ -15,7 +15,7 @@ rel_origin: TEC-51/F6, TEC-95/F11, FEAT-79/F3, FEAT-107/F5, FIX-118/F1
 spec_reviewed_at: 2026-12-23
 slice_tdd: yes
 tests_reviewed_at: 2026-12-23
-tests_commit: 
+tests_commit: 6dd5f68
 slice: 2
 overfit_checked_at: 
 slice_base: 86b7bb8ca92e00d5509852c274a1c7d006ce81ed
@@ -104,3 +104,4 @@ Fichiers touchés : `lib/cli/common.mjs` (`gitUserName` remplacée), `lib/cli/sp
 ## Amendements
 <!-- Après signature : une entrée datée par modification de la spec. -->
 - 2026-12-23 : tests rouverts (gel quitté : c416c47) : OD1, cas oublié : set-user doit refuser un nom qui commence par un tiret (une option comme --help), AC-6
+- 2026-12-23 : tests regelés : 6dd5f68
