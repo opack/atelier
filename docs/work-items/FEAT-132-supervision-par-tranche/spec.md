@@ -2,13 +2,13 @@
 id: FEAT-132
 type: FEAT
 title: Supervision par tranche
-status: draft
+status: signed
 tdd: yes
 supervision: full    # full | light | minimal : vide = défaut du projet (full), fixé à la signature
 branch: claude/stoic-wright-sk6pph
 created_at: 2026-12-23
-signed_by:
-signed_at:
+signed_by: Opack
+signed_at: 2026-12-23
 rel_parent: EPIC-68
 rel_depends_on: FEAT-82
 spec_reviewed_at: 2026-12-23
