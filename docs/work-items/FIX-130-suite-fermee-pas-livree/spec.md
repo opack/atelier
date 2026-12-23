@@ -12,10 +12,10 @@ signed_by: Opack
 signed_at: 2026-12-23
 rel_origin: FIX-129/F1
 spec_reviewed_at: 2026-12-23
-tests_reviewed_at: 2026-12-23
-tests_commit: 18ea995
+tests_reviewed_at: 
+tests_commit: 
 slice: 1
-overfit_checked_at: 2026-12-23
+overfit_checked_at: 
 ---
 
 # FIX-130 La fermeture d'une suite ne compte pas comme un livrable
@@ -104,3 +104,4 @@ Aucune donnée à réparer.
 
 ## Amendements
 <!-- Après signature : une entrée datée par modification de la spec. -->
+- 2026-12-23 : tests rouverts (gel quitté : 18ea995) (Claude) : OD1, OD3 : tests ajoutés (AC-1, AC-5), casse du dossier des chantiers et modèles de commit où la description ne finit pas le sujet
