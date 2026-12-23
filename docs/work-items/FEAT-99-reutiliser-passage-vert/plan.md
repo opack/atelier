@@ -36,7 +36,7 @@ Consignes pour les tests :
 
 ## Risques et points d'attention
 - Faux vert complet, valable jusqu'à la clôture : liste blanche, tests sur entrées réelles.
-- Fonction éteinte sans bruit si Claude Code ajoute une clé à `tool_response` : prix accepté de la liste blanche ; l'essai réel de la tranche 3 vérifie que `npm test` est reconnu.
+- Fonction éteinte sans bruit si Claude Code ajoute une clé à `tool_response` : prix accepté de la liste blanche ; l'essai réel de la tranche 3 vérifie que `npm test` est reconnu, et capture un contrôle qui modifie un fichier suivi (RD1 : clé `bashEditDiff`).
 - Deux contrôles en parallèle : une lecture de `gate.json` à moitié écrit effacerait les autres clés ; parade, l'écriture atomique. Un `gate-index` verrouillé fait seulement perdre un vert.
 - Contrôle dont la commande contient un `cd` (`cd app && npm test`) : `cwd` est lu après la commande, il n'est donc jamais reconnu ; sans danger, à documenter dans la page Limites.
 - Windows non capturé : si `cwd` y arrive en forme Git Bash (`/c/…`), rien n'est reconnu ; à essayer en tranche 3, comme l'interruption et le passage en arrière-plan par un geste de l'utilisateur.

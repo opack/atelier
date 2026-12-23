@@ -73,3 +73,8 @@
 - Contexte : relecture des tests rouverts. Un hook qui calculerait l'état du compagnon serait passé.
 - Écarté : figer le test tel quel, parce que cette régression rendrait la fonction inutile en compagnon, sans bruit.
 - Conséquence : le test relance `atelier checks` après le vert et vérifie qu'aucun contrôle ne repart.
+
+## 2026-12-23 : RD1, les clés de réponse vues en session réelle se vérifient en tranche 3
+- Contexte : la transcription d'une session réelle montre `bashEditDiff`, `gitOperation` et `hiddenRunFailure`, absentes des captures. Un contrôle qui modifie un fichier du dépôt porterait `bashEditDiff` et ne serait jamais reconnu. Non prouvé pour l'entrée du hook.
+- Écarté : admettre `bashEditDiff` dès maintenant, parce que la clé n'a jamais été vue dans un hook et pourrait signaler un changement fait par un autre processus ; ne rien faire, parce que la limite resterait non écrite.
+- Conséquence : aucun code en tranche 1 ; l'essai réel de la tranche 3 capture ce cas, et la page Limites le dit s'il est confirmé.

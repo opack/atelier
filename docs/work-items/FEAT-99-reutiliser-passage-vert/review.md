@@ -18,7 +18,7 @@ Informations : remarques du relecteur sans rien à trancher, sans identifiant ; 
 ### À discuter
 | Point | Fichier | Traitement |
 |---|---|---|
-| RD1. Clés de réponse Bash vues en session réelle (`bashEditDiff`, `gitOperation`, `hiddenRunFailure`), absentes des captures : un contrôle qui modifie un fichier du dépôt ne serait jamais reconnu, sans message | `plugins/atelier/lib/checks.mjs:28` | |
+| RD1. Clés de réponse Bash vues en session réelle (`bashEditDiff`, `gitOperation`, `hiddenRunFailure`), absentes des captures : un contrôle qui modifie un fichier du dépôt ne serait jamais reconnu, sans message | `plugins/atelier/lib/checks.mjs:28` | reporté (tranche 3) : capturer un contrôle qui modifie un fichier suivi, consigner, documenter la limite si elle est confirmée |
 
 - Informations :
   - Un contrôle `cd .. && X` lancé depuis un sous-dossier direct de la racine y ramène `cwd` et serait accepté : à nuancer dans la page Limites (tranche 3), avec le conseil `(cd app && npm test)`.
