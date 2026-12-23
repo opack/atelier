@@ -145,3 +145,8 @@ Une entrée écrite par l'IA sans accord de l'utilisateur, à tout niveau de sup
 - Contexte : la règle d'architecture (tranche 2, AC-15) refuse un appel de `lib/` qui oublie son vocabulaire ; des modules des tranches 4 à 9 lisent déjà les amendements sans savoir lire la langue du chantier.
 - Écarté : interdire `VOCABULARY` dès maintenant, parce que la tranche 2 absorberait une partie des tranches 4, 8 et 9 ; ne jamais durcir, parce qu'un français provisoire oublié lirait un document anglais en français sans message.
 - Conséquence : ces modules passent le français explicitement, chaque tranche convertit les siens, et un test ajouté à la tranche 12 interdit tout `VOCABULARY` restant dans `lib/`, ce qui permet de supprimer l'alias.
+
+## 2026-12-23 : OD8, un titre de section s'écrit avec ses accents
+- Contexte : relevé par test-reviewer (tranche 2) ; la comparaison retirait les accents, donc « Criteres d'acceptation » passait. Distinguer « Verification » de « Vérification » (AC-6) demande de les comparer, et la spec ne tranche pas pour les titres sans équivalent anglais proche.
+- Écarté : tolérer un titre sans accents sauf s'il est celui de l'autre langue, parce que chaque comparaison devrait connaître les deux vocabulaires.
+- Conséquence : écart assumé avec le « comme avant » d'AC-1 ; une spec au titre sans accents est refusée, avec le titre attendu dans le message (lecture stricte, ADR 0037). Aucune spec du dépôt n'est concernée. À annoncer sur le site et au bilan (tranche 13).
