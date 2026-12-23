@@ -274,3 +274,23 @@ Informations : remarques du relecteur sans rien à trancher, sans identifiant ; 
   - Conflits de `CLAUDE.md` et de la version bien résolus ; FEAT-99 (réutilisation d'un passage vert) ne contredit pas le dernier lancement d'une preuve.
   - `report.md`, pas encore commité : une piste écartée sans source, remplacée ; nombre de revues et résultats de tests mis à jour.
 - Bilan de la revue : aucun point.
+
+## Revue 4 : chantier : 2026-12-23
+- Commit revu : f44d4ff35560cc3416623504e46426c852b9194d
+- Base : 4d396450a1b23e6207874f4a2e077700c3039652 (base de fusion avec `origin/main`)
+- Portée de la relecture : `f9212b4..HEAD`, `main` ayant encore avancé : fusion de TEC-101, avec cinq conflits résolus à la main (`reviewer`, `build`, `write-tests`, deux pages du site)
+
+### Bloquant
+| Point | Fichier | Traitement |
+|---|---|---|
+| Aucun | | |
+
+### À discuter
+| Point | Fichier | Traitement |
+|---|---|---|
+| Aucun | | |
+
+- Informations :
+  - Apports de TEC-101 et de FEAT-81 tous présents, une seule fois. Les `AC` viennent de la CLI, les preuves ponctuelles du plan (ou de la spec, sans plan) : pas de contradiction.
+  - Mots ajoutés aux skills et aux agents : 3 945 après cette fusion (compte repris au bilan).
+- Bilan de la revue : aucun point.
