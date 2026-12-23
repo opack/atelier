@@ -16,6 +16,15 @@ jobs:
       matrix:
         node: [22, 24]
         os: [ubuntu-latest, windows-latest]
+        # Windows spawns git and node far more slowly: its run is split into four jobs, one quarter of the test files each.
+        shard: [1, 2, 3, 4]
+        exclude:
+          - os: ubuntu-latest
+            shard: 2
+          - os: ubuntu-latest
+            shard: 3
+          - os: ubuntu-latest
+            shard: 4
     runs-on: ${{ matrix.os }}
     timeout-minutes: 30
     steps:
@@ -25,6 +34,11 @@ jobs:
           node-version: ${{ matrix.node }}
       - run: git --version
       - run: npm test
+        env:
+          # `npm test -- --test-shard` would land after the file list and be ignored; NODE_OPTIONS reaches `node --test`.
+          # Inherited by the node processes the tests start, where it has no effect without --test.
+          # Keep the Windows total (4) equal to the number of `shard` values above, or some test files never run.
+          NODE_OPTIONS: --test-shard=${{ matrix.shard }}/${{ matrix.os == 'windows-latest' && 4 || 1 }}
 
   tests:
     needs: suite

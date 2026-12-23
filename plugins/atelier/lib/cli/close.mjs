@@ -3,11 +3,11 @@
 import { existsSync, readFileSync } from 'node:fs'
 import { join } from 'node:path'
 
-import { adrCloseProblems } from '../adr.mjs'
+import { ADR_CREATION_RECIPE, adrCloseProblems } from '../adr.mjs'
 import { closeProblems, isReviewExempt, isSpike, setStatusRefusal, spikeDeliveryProblems } from '../close.mjs'
 import { reportCloseProblems } from '../follow-ups.mjs'
 import { hasIntegrationBranch } from '../integration.mjs'
-import { atelierRootOf, toProjectRelativePath, FIXED_NAMES } from '../common.mjs'
+import { atelierRootOf, projectDocumentPath, toProjectRelativePath, FIXED_NAMES } from '../common.mjs'
 import { VOCABULARY } from '../vocabulary.mjs'
 import { childrenOf, openChildren } from '../relations.mjs'
 import { reviewCodeFiles } from '../review.mjs'
@@ -50,7 +50,7 @@ function spikeDeliveryOf(projectRoot, config, workItem, index) {
     .map((header) => header.id)
   return {
     delivery: { currentBranch: branch, declaredBranch, otherDeclaring, ...netDiffOf(projectRoot, config, workItem, index) },
-    paths: { workItemDirectory: toProjectRelativePath(projectRoot, workItem.directory), adrDir: config.adrDir, config },
+    paths: { workItemDirectory: projectDocumentPath(projectRoot, config, workItem.directory), adrDir: config.adrDir, config },
   }
 }
 
@@ -103,7 +103,8 @@ function closeCheckProblems(projectRoot, config, workItem) {
 }
 
 function formatCloseProblems(workItem, { problems, reportOnly, adrOnly, reviewKept, hasReportProblems }) {
-  const adrAfter = `Traite les ${VOCABULARY.adr.term} signalés (/atelier:${FIXED_NAMES.adr} pour un ${VOCABULARY.adr.term} proposé ; pour un ${VOCABULARY.adr.term} en double ou un nom de fichier non reconnu, recrée l'${VOCABULARY.adr.term} proposé du chantier par atelier ${FIXED_NAMES.adr} new <slug> <titre>)${hasReportProblems ? ', corrige le bilan' : ''}, puis relance : atelier close-check`
+  const adrTerm = VOCABULARY.adr.term
+  const adrAfter = `Traite les ${adrTerm} signalés (/atelier:${FIXED_NAMES.adr} pour un ${adrTerm} proposé ; pour un ${adrTerm} en double ou un nom de fichier non reconnu, recrée l'${adrTerm} proposé du chantier selon la ${ADR_CREATION_RECIPE}, puis reporte-y le contenu de l'ancien sous le titre numéroté par la nouvelle création, mets à jour la ligne de portée de ${FIXED_NAMES.decisions} et les citations prévues, supprime l'ancien fichier et commite ce remplacement par atelier commit-docs ${workItem.id} 'renumber ${adrTerm} <ancien numéro>' avec l'ancien fichier, le nouveau et ${FIXED_NAMES.decisions} (il tient lieu du commit ${adrTerm} NNNN draft de la recette), puis pousse, comme la renumérotation de /atelier:close)${hasReportProblems ? ', corrige le bilan' : ''}, puis relance : atelier close-check`
   const after = reportOnly ? 'Corrige le bilan, puis relance : atelier close-check' : adrOnly ? adrAfter : isReviewExempt(workItem) || reviewKept ? 'Corrige, puis relance la clôture : /atelier:close' : 'Corrige, puis refais relire : /atelier:review'
   return `Clôture refusée :\n${problems.map((problem) => `- ${problem}`).join('\n')}\n${after}`
 }

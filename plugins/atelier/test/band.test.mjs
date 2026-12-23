@@ -176,6 +176,15 @@ describe('band lines of atelier status', () => {
     }
   })
 
+  it('dit le fork et nomme le branch: de l’arbre courant, sans l’appeler branche officielle, et garde la branche courante [FEAT-119 AC-19]', () => {
+    const line = textsOfFirstLine(summaryOf({ branch: 'claude/session', workItemSource: 'pointer', workItem: { fork: { branch: 'feat/FEAT-35-lister' } } }))
+    const forks = line.filter((text) => /fork/i.test(text))
+    assert.equal(forks.length, 1, line.join(' · '))
+    assert.ok(forks[0].includes('feat/FEAT-35-lister'), forks[0])
+    assert.doesNotMatch(line.join(' · '), /officiel/i)
+    assert.ok(line.includes('claude/session'), line.join(' · '))
+  })
+
   it('ne rend rien pour un dépôt sans atelier, y compris par la CLI [FEAT-44 AC-7]', () => {
     assert.deepEqual(bandLines({ installed: false }), [])
     const directory = temporaryDirectory('atelier-band-')

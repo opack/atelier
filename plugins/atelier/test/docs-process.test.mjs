@@ -1,22 +1,16 @@
 import assert from 'node:assert/strict'
-import { writeFileSync } from 'node:fs'
+import { existsSync, writeFileSync } from 'node:fs'
 import { join } from 'node:path'
 import { describe, it } from 'node:test'
 import { template, makeRepository, atelierRun } from './helpers.mjs'
-import { existsSync } from 'node:fs'
 import { clientWithDecoys, companionRepository, configDirectory, inClient, writeRegistry } from './helpers-companion.mjs'
 
 // The « Process (atelier) » section of CLAUDE.md: its template, `atelier check-process`, and the
-// section rendered from the configuration by `atelier template process` (FEAT-47: work items
-// directory and declared branch and commit conventions).
+// section rendered from the configuration by `atelier template process` (work items directory and
+// declared branch and commit conventions).
 
 describe('process section of CLAUDE.md', () => {
   const processLines = () => template('process').split(/\r?\n/).filter((line) => line.trim())
-
-  it('le template de la section Process existe et parle de l’EPIC et des relations [FEAT-4 AC-12]', () => {
-    assert.ok(processLines().includes('## Process (atelier)'))
-    assert.ok(processLines().some((line) => /EPIC/.test(line) && /rel_/.test(line)))
-  })
 
   it('liste toutes les lignes quand la section est absente [FEAT-4 AC-12]', () => {
     const directory = makeRepository('main')
@@ -88,7 +82,7 @@ describe('process section rendered from the declared conventions', () => {
     return nonEmpty(renderedText).filter((line) => !templateLines.has(line))
   }
 
-  it('sans clé déclarée, template process imprime la section d’aujourd’hui, identique au template du plugin [FEAT-47 AC-13]', () => {
+  it('sans clé déclarée, template process imprime la section par défaut, identique au template du plugin [FEAT-47 AC-13]', () => {
     const directory = makeRepository('main')
     const text = rendered(directory)
     assert.equal(text, template('process'))

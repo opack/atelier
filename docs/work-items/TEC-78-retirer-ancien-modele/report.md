@@ -48,6 +48,7 @@ Tests retirés, réduits ou renommés (AC-2) :
 ## 7. Suites
 - F1 : tester les quatre formes des entrées d'amendement de `set-tdd` (« TDD de la tranche N : activé / désactivé », « TDD activé / désactivé ») : seule « … : désactivé » de tranche est couverte (RD4).
 - F2 : retirer `TEC-51/F8` du `rel_origin` d'EPIC-61, soldée par TEC-78.
+  - faite le 2026-12-08 : TEC-51/F8 retirée du rel_origin d'EPIC-61 (spec brouillon du 2026-12-08)
 
 ## 8. Verdict de revue
 Revue 1 (02fd215) : aucun bloquant, quatre points à discuter. Revue 2 (dbb2014) : aucun point. Revue enregistrée au commit 5079f44.

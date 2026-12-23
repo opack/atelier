@@ -3,7 +3,7 @@ import { existsSync, mkdirSync, realpathSync, writeFileSync } from 'node:fs'
 import { readFileSync } from 'node:fs'
 import { join, resolve, sep } from 'node:path'
 import { describe, it } from 'node:test'
-import { commit, commitFiles, git, pointTo, workItemDirectoryOf, writeWorkItem } from './helpers.mjs'
+import { commit, commitFiles, git, pointTo, setHeader, workItemDirectoryOf, writeWorkItem } from './helpers.mjs'
 import { adrText } from './helpers-adr.mjs'
 import { GIT_ENV, atelierWithEnv, clientWithDecoys, companionRepository, configDirectory, hookIn, inClient, writeRegistry } from './helpers-companion.mjs'
 
@@ -40,8 +40,10 @@ function companionWithAdrs({ tdd = 'yes' } = {}) {
 
 const proposedFolderOf = (companion) => join(workItemDirectoryOf(companion, 'FEAT-1'), 'adr')
 
-// Writes `text` as the proposed ADR `name` of FEAT-1 in the companion, uncommitted.
+// Writes `text` as the proposed ADR `name` of FEAT-1 in the companion, uncommitted (its review is recorded
+// in the spec header, committed).
 function propose(companion, name, text) {
+  setHeader(companion, 'FEAT-1', { adrs_reviewed: name.slice(0, 4) }) // reviewed, as record-review does
   mkdirSync(proposedFolderOf(companion), { recursive: true })
   writeFileSync(join(proposedFolderOf(companion), name), text)
 }
@@ -162,7 +164,7 @@ describe('close check and process section on ADRs in a companion', () => {
   })
 })
 
-describe('ADRs in a companion: cas complémentaires (OB1, OD36, OD38, OD40)', () => {
+describe('ADRs in a companion: end-of-turn notices, listed paths, acceptance author, replacement', () => {
   const gateOutput = (setup) => {
     const result = hookIn(setup.project, setup.configDir, 'hook-gate', { cwd: setup.project })
     return { status: result.status, output: `${result.stdout}${result.stderr}` }
@@ -197,13 +199,13 @@ describe('ADRs in a companion: cas complémentaires (OB1, OD36, OD38, OD40)', ()
 
   it("trace l'acceptation au nom de l'utilisateur du dépôt du code, comme signed_by [FEAT-53 AC-19]", () => {
     const setup = companionWithAdrs()
-    git(setup.project, 'config', 'user.name', 'Didier Client')
+    git(setup.project, 'config', 'user.name', 'Nom Client')
     git(setup.companion, 'config', 'user.name', 'Autre Nom')
     propose(setup.companion, '0004-nouvelle.md', adrText('0004'))
     const accepted = inClient(setup.project, setup.configDir, 'adr', 'accept', '0004')
     assert.equal(accepted.status, 0, accepted.output)
     const decisions = readFileSync(join(workItemDirectoryOf(setup.companion, 'FEAT-1'), 'decisions.md'), 'utf8')
-    assert.match(decisions, /ADR 0004 acceptée par Didier Client$/m)
+    assert.match(decisions, /ADR 0004 acceptée par Nom Client$/m)
   })
 
   it("accepte en compagnon un ADR proposé déjà commité qui en remplace un, et commit-docs emporte suppression, déplacements et remplacement [FEAT-53 AC-19, AC-20]", () => {

@@ -9,6 +9,10 @@ const ADR_FILE_NAME = /^\d{4}-[a-z0-9]+(-[a-z0-9]+)*\.md$/
 const SLUG = /^[a-z0-9]+(-[a-z0-9]+)*$/
 const HEADER_LINE = /^# (\d{4})\. (.+?)\s*$/
 
+// Recipe for creating an ADR (FIX-118), given by every message that advises `atelier adr new`: the
+// command alone would number the ADR from a stale tree. One line, no full stop.
+export const ADR_CREATION_RECIPE = `recette de /atelier:plan §5 étape 4 : récupérer le remote, atelier ${FIXED_NAMES.adr} new <slug> <titre>, le commiter seul par atelier commit-docs <ID> 'propose ${VOCABULARY.adr.term} NNNN' <chemin>, puis le pousser pour réserver son numéro`
+
 export function isAdrFileName(name) {
   return ADR_FILE_NAME.test(name)
 }
@@ -231,12 +235,15 @@ export function supersededAdrText(text, replacingNumber) {
   return lines.join('\n')
 }
 
+// decisions.md text followed by `entry`, one blank line between them, one final newline.
+export function appendEntry(text, entry) {
+  return `${text.replace(/\s+$/, '')}\n\n${entry.replace(/\n*$/, '')}\n`
+}
+
 // decisions.md with the trace entry of an acceptance (`accepted`) or of a rejection.
 export function appendAdrTrace(decisionsText, { accepted, number, date, userName }) {
   const verb = accepted ? ADR_TERMS.trace.accepted : ADR_TERMS.trace.rejected
-  const entry = `## ${date} : ${ADR_TERMS.term} ${number} ${verb} ${userName}\n`
-  const base = decisionsText.replace(/\s+$/, '')
-  return `${base}\n\n${entry}`
+  return appendEntry(decisionsText, `## ${date} : ${ADR_TERMS.term} ${number} ${verb} ${userName}`)
 }
 
 // decisions.md of a work item that has none yet, from the template.
@@ -295,7 +302,7 @@ export function adrCloseProblems({ folder, decisionsText, paths, config }) {
     }
     const numbers = [...new Set([...value.matchAll(cited)].map((match) => match[1]))]
     if (!numbers.length) {
-      problems.push(`Entrée « ${title} » de ${FIXED_NAMES.decisions} : portée « ${ADR_TERMS.scope.project} » sans numéro d'${ADR_TERMS.term} valide (crée l'${ADR_TERMS.term} avec atelier ${FIXED_NAMES.adr} new <slug> <titre>, cite son numéro dans la ligne de portée (${ADR_TERMS.term} NNNN), puis fais-le accepter avec ${command}, ou retire la portée « ${ADR_TERMS.scope.project} »).`)
+      problems.push(`Entrée « ${title} » de ${FIXED_NAMES.decisions} : portée « ${ADR_TERMS.scope.project} » sans numéro d'${ADR_TERMS.term} valide (crée l'${ADR_TERMS.term} selon la ${ADR_CREATION_RECIPE}, cite son numéro dans la ligne de portée (${ADR_TERMS.term} NNNN), puis fais-le accepter avec ${command}, ou retire la portée « ${ADR_TERMS.scope.project} »).`)
     }
     for (const number of numbers.filter((candidate) => !decided.has(candidate))) {
       problems.push(`Entrée « ${title} » de ${FIXED_NAMES.decisions} : ${ADR_TERMS.term} ${number} ni accepté ni rejeté (absent de ${config.adrDir}/ et des dossiers rejetés ; à traiter avec ${command}).`)

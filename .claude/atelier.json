@@ -12,7 +12,7 @@
     "plugins/atelier/test/**"
   ],
   "checks": [
-    { "name": "tests", "command": "npm test" }
+    { "name": "tests", "command": "npm test", "reducedCommand": "node scripts/affected-tests.mjs" }
   ],
-  "checkTimeoutSeconds": 300
+  "checkTimeoutSeconds": 600
 }

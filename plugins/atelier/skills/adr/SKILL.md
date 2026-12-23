@@ -10,7 +10,7 @@ disable-model-invocation: true
 >
 > Commits : les documents du chantier et les ADR se commitent par `atelier commit-docs <ID> '<description>' "<chemin>"…`, qui construit le sujet, commite les seuls fichiers nommés là où ils vivent (projet ou compagnon) et, en compagnon, les pousse ; la description entre apostrophes (une apostrophe s'y écrit `'\''`). Rapporte son message s'il sort en erreur.
 
-Accepter ou rejeter un ADR est une décision humaine. Tu prépares la décision, tu ne la prends jamais. Créer un ADR proposé (`atelier adr new`) n'est pas l'objet de cette commande.
+Accepter ou rejeter un ADR est une décision humaine. Tu prépares la décision, tu ne la prends jamais. Créer un ADR proposé (recette de `/atelier:plan` §5 étape 4) n'est pas l'objet de cette commande.
 
 ## 1. Préalables
 
@@ -35,6 +35,8 @@ Sur un « oui » :
 
 ### Contrôle de forme
 
+Avant le premier `--check`, récupère le remote une seule fois, selon l'étape 1 de la recette de `/atelier:plan` §5 étape 4 (un numéro en double ne se voit qu'après récupération) ; ce fetch vaut pour toute la commande : relances de `--check` et acceptation finale comprises, sans nouveau fetch.
+
 `atelier adr accept NNNN --check` contrôle l'ADR sans rien écrire (forme, remplacement, conflit de numéro). S'il refuse, présente ses causes telles quelles et arrête-toi : l'ADR proposé se corrige (ou l'utilisateur renonce), puis la commande se relance.
 
 ### Relecture critique
@@ -49,7 +51,7 @@ Si l'argument de la commande ou une valeur d'option substituée dans la ligne co
 
 La commande retire de l'argument le modèle et l'effort reconnus : `rest` contient le reste, par exemple `0014 accepter` pour l'argument `0014 accepter opus`. Le numéro et le choix sont ceux du §1. L'avertissement « Argument … ignoré » sur ce reste est attendu ici : ne le répète pas à l'utilisateur.
 
-`atelier review-ids --json` donne le premier numéro libre des points de relecture d'ADR (`next.AB`, `next.AD`). Lance le sous-agent `atelier:spec-critic` en lui disant qu'il est **en mode ADR**, avec : le chemin de l'ADR proposé, la sortie de `atelier adr list` (les ADR en vigueur), le dossier racine du projet, et ces deux numéros.
+`atelier review-ids --json` donne le premier numéro libre des points de relecture d'ADR (`next.AB`, `next.AD`). Lance le sous-agent `atelier:spec-critic` en lui disant qu'il est **en mode ADR**, avec : le chemin de l'ADR proposé, la sortie de `atelier adr list` (les ADR en vigueur), le dossier racine du projet, et ces deux numéros. Juste après chaque passage (relances comprises), enregistre-le : `atelier record-review spec-critic --adr NNNN`, puis lance la commande `atelier commit-docs` qu'elle affiche, qui commite la spec du chantier actif. Sans cette trace, `atelier adr accept NNNN` refuse (`--check` ne l'exige pas).
 
 Présente ses remarques classées **bloquant** (`AB1`, `AB2`…) / **à discuter** (`AD1`…), sans les noyer. Présente chaque point par son identifiant suivi d'un résumé du problème en quelques mots, puis la correction proposée, ses deux coûts (correction, non-correction), le verdict du relecteur et ton avis : `AD1, l'option « ne rien faire » manque : je propose…, ça coûte…, sinon…, avis : …`. Corriger n'est pas le choix par défaut : l'utilisateur tranche avec les deux coûts sous les yeux. Ses **idées** de relance, sans identifiant, se citent en une ligne, sans traitement.
 
@@ -65,7 +67,7 @@ Si l'utilisateur n'accepte pas et que la relecture a modifié l'ADR ou `decision
 
 Sur un « oui » :
 
-1. `atelier adr accept NNNN` : la commande écrit la date du jour dans l'ADR, le déplace à la racine du dossier des ADR, range l'ADR qu'il remplace, s'il y en a un, dans `superseded/`, consigne l'acceptation dans `decisions.md` et écrit sur la sortie standard, en JSON, la liste des chemins touchés. Elle refuse, sans rien écrire, si un contrôle échoue : rapporte ses causes.
+1. `atelier adr accept NNNN` : la commande écrit la date du jour dans l'ADR, le déplace à la racine du dossier des ADR, range l'ADR qu'il remplace, s'il y en a un, dans `superseded/`, consigne l'acceptation dans `decisions.md` et écrit sur la sortie standard, en JSON, la liste des chemins touchés. Elle refuse, sans rien écrire, si un contrôle échoue ou si la relecture de cet ADR n'est pas enregistrée : rapporte ses causes.
 2. Commite exactement ces chemins : `atelier commit-docs <ID> 'accept ADR NNNN' <chemins rendus, chacun entre guillemets doubles>`. Si l'ADR a été retouché après la relecture sans être commité, ses chemins figurent dans cette liste : les retouches partent dans ce commit.
 3. Indique la suite (§4).
 

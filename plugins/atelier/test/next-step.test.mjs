@@ -126,7 +126,7 @@ describe('relations shown by status', () => {
     assert.doesNotMatch(reminder, /\/atelier:review/)
   })
 
-  it('compatibilité : un chantier sans rel_* s’affiche comme avant', () => {
+  it('un chantier sans rel_* n’affiche aucune ligne de relation', () => {
     const directory = makeWorkItemsRepository({ branches: { 'tec/TEC-8-x': [{ id: 'TEC-8' }] }, checkout: 'tec/TEC-8-x' })
     assert.doesNotMatch(atelier(directory, 'status'), /^(Parent|Dépendances|Origine|Remplace|Enfants) :/m)
   })
@@ -163,9 +163,9 @@ describe('next step once the implementation is committed', () => {
   const buildWithoutTdd = 'Implémenter (sans TDD pour ce chantier), puis commiter : /atelier:build ; ensuite faire relire : /atelier:review'
   const buildWithTdd = 'Implémenter jusqu\'à ce que tous les tests passent, sans modifier les tests, puis commiter : /atelier:build ; ensuite faire relire : /atelier:review'
   const slicedWithoutTdd = slicedWorkItem({ slice: '2', slice_base: base }, { plan: twoSlices, type: 'REF', tdd: 'no' })
-  const slicedImplementing = slicedWorkItem({ slice: '2', slice_base: base, tests_commit: 'abc1234' }, { plan: twoSlices })
+  const slicedImplementing = slicedWorkItem({ slice: '2', slice_base: base, tests_commit: 'abc1234', overfit_checked_at: '2026-12-10' }, { plan: twoSlices })
   const fix = (data) => ({ id: 'FIX-9', directory: '/p/docs/work-items/FIX-9-x', spec: { data: { status: 'signed', type: 'FIX', ...data }, body: '# x\n' }, files: ['spec.md'] })
-  const singleImplementing = fix({ tdd: 'yes', tests_commit: 'abc1234', slice: '1' })
+  const singleImplementing = fix({ tdd: 'yes', tests_commit: 'abc1234', slice: '1', overfit_checked_at: '2026-12-10' })
   const singleWithoutTdd = fix({ tdd: 'no' })
   const spike = { ...signedTec, id: 'SPIKE-4', spec: { data: { status: 'signed', type: 'SPIKE', tdd: 'no' } } }
 
@@ -173,7 +173,7 @@ describe('next step once the implementation is committed', () => {
     sameText(nextStep(slicedWithoutTdd, 'none', [], true), `Tranche 2/2 : ${toReview}`)
   })
 
-  it('tranche en cours sans TDD, sans code commité ou signal absent : texte actuel [FIX-26 AC-2]', () => {
+  it('tranche en cours sans TDD, sans code commité ou signal absent : implémenter, préfixé par la tranche [FIX-26 AC-2]', () => {
     for (const codeCommitted of [false, null, undefined]) {
       sameText(nextStep(slicedWithoutTdd, 'none', [], codeCommitted), `Tranche 2/2 : ${buildWithoutTdd}`, String(codeCommitted))
     }
@@ -245,7 +245,7 @@ describe('status and session start once the implementation is committed', () => 
   it('TDD : le commit des tests et le code commité avant le gel ne comptent pas [FIX-26 AC-9]', () => {
     const frozen = (directory) => {
       commitFiles(directory, { 'test/fix.test.mjs': 'test\n' }, 'test: fix')
-      setHeader(directory, 'FIX-20', { tests_commit: git(directory, 'rev-parse', '--short', 'HEAD').trim(), slice: '1' })
+      setHeader(directory, 'FIX-20', { tests_commit: git(directory, 'rev-parse', '--short', 'HEAD').trim(), slice: '1', overfit_checked_at: '2026-12-10' })
     }
     const onlyTests = makeSlicedRepository({ id: 'FIX-20', tdd: 'yes', plan: null })
     frozen(onlyTests)
@@ -262,7 +262,7 @@ describe('status and session start once the implementation is committed', () => 
     assert.match(after.nextStep, reviewPattern)
   })
 
-  it('début de tranche introuvable ou hors de l’historique : null, texte actuel, sans échec [FIX-26 AC-10]', () => {
+  it('début de tranche introuvable ou hors de l’historique : code commité inconnu (null), prochaine étape implémenter, sans échec [FIX-26 AC-10]', () => {
     const missing = refAtSliceTwo()
     commitFiles(missing, { 'src/two.mjs': 'export const two = 2\n' }, 'refactor: two')
     setHeader(missing, 'REF-20', { slice_base: 'f'.repeat(40) })

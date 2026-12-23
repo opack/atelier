@@ -140,7 +140,7 @@ describe('step of an EPIC: its children among all the known chantiers', () => {
   })
 })
 
-describe('step of a chantier: cases added after the review of slice 1', () => {
+describe('step of a sliced chantier whose review is recorded', () => {
   it('tranche numérotée dont la revue est enregistrée : préfixe de tranche [FEAT-35 AC-7]', () => {
     assertStep(version('FEAT-51', signed({ tdd: 'yes', slice: '2', tests_commit: 'abc1234', reviewed_commit: 'def5678' }), { plan: threeSlices }), 'reviewed', 'Tranche 2/3 : revue enregistrée')
   })
