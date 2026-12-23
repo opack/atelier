@@ -13,10 +13,10 @@ rel_replaces: FEAT-124
 spec_reviewed_at: 2026-12-22
 adrs_reviewed: 0055
 slice_tdd: yes
-tests_reviewed_at: 2026-12-23
-tests_commit: 8737bc1
+tests_reviewed_at: 
+tests_commit: 
 slice: 4
-overfit_checked_at: 2026-12-23
+overfit_checked_at: 
 slice_base: abbf1c51593a2557502b1bd00dd8672653a5b86a
 ---
 
@@ -249,3 +249,4 @@ Deux clones d'un même dépôt nu, comme dans les tests de FIX-113, et un compag
 - 2026-12-22 : tests regelés : e20d422
 - 2026-12-22 : tests rouverts (gel quitté : cb0cf04) (Claude) : OD8 et OD9 (surapprentissage tranche 4) : --check non vérifié avec un fichier des numéros en attente illisible dit que l’identifiant n’est pas noté (OD8) ; amorçage dont le push est refusé sans branche avancée (OD9)
 - 2026-12-23 : tests regelés : 8737bc1
+- 2026-12-23 : tests rouverts (gel quitté : 8737bc1) : RB2 et RD10 (revue 1 tranche 4) : --check refusé beyond-next-id signale un fichier des numéros en attente illisible (RB2) ; --check <ID> suivi d’une option de rattrapage est une erreur d’usage (RD10)
