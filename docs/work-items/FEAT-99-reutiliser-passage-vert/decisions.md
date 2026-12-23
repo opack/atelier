@@ -116,7 +116,7 @@
 - Écarté : corriger ici, parce que seul le hook deviendrait strict, au prix d'une assertion figée et d'un amendement ; accepter l'exception, parce que l'ADR resterait contredit sans suite prévue.
 - Conséquence : une suite au bilan, pour rendre stricts les trois lecteurs ensemble ; le test qui fige la clé `autre` sera à revoir dans ce chantier.
 
-## 2026-12-23 (Claude) : essai réel de la tranche 3
+## 2026-12-23 : essai réel de la tranche 3
 - Contexte : `claude --plugin-dir ./plugins/atelier` (Claude Code 2.1.357, Linux), dépôts jetables et clone de ce dépôt ; le script du contrôle note chacun de ses lancements.
 
 | Cas | Entrée du hook | Résultat |
@@ -131,7 +131,7 @@
 - Écarté : admettre `bashEditDiff`, comme décidé pour RD1.
 - Conséquence : la page Limites dit qu'un contrôle qui modifie des fichiers du dépôt peut ne pas être reconnu. Non essayés : Windows, et un appel avec `_host` (aucune machine attachée).
 
-## 2026-12-23 (Claude) : surcoût du hook (AC-7)
+## 2026-12-23 : surcoût du hook (AC-7)
 - Contexte : 31 mesures alternées par cas, Linux, 4 cœurs, Node 22.24, durée totale du processus ; médiane (10e et 90e centiles).
 
 | Cas | Durée |
@@ -144,12 +144,12 @@
 
 - Conséquence : conforme à l'ordre de grandeur de la spec (60 ms) ; à reporter au bilan. Windows non mesuré.
 
-## 2026-12-23 (Claude) : rangement et portée de la documentation
+## 2026-12-23 : rangement et portée de la documentation
 - Contexte : une dizaine de limites à écrire pour l'AC-8 et RD1.
 - Écarté : les ajouter à la puce « Les contrôles » de la page Limites, illisible à cette longueur ; corriger le cas `cd .. && X` (accepté depuis un sous-dossier direct alors qu'atelier lancerait la commande depuis la racine), parce qu'un contrôle écrit ainsi est déjà anormal.
 - Conséquence : sous-section « L'enregistrement des verts », avec ce cas documenté comme exception ; cinq phrases du site devenues fausses ou incomplètes corrigées.
 
-## 2026-12-23 (Claude) : RD6, `recordFullGreen` disparaît
+## 2026-12-23 : RD6, `recordFullGreen` disparaît
 - Contexte : extraite en tranche 1 pour le hook et `runChecksOnce`, elle ne servait plus qu'au second depuis que le hook cumule les verts (tranche 2).
 - Écarté : la garder, parce qu'une abstraction à un seul usage fait chercher un second appelant.
 - Conséquence : l'écriture du vert complet revient dans `runChecksOnce` ; remplace le choix « même fonction » de la tranche 1.
