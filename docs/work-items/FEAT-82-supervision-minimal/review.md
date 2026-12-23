@@ -46,7 +46,7 @@ Informations : remarques du relecteur sans rien à trancher, sans identifiant ; 
 | Aucun | | |
 
 - Informations :
-  - L'ADR 0064 dépassait 1 500 mots (1 531) : deux phrases qui redisaient la table retirées (c7af648), sans changer la règle.
+  - L'ADR 0064 dépassait 1 500 mots (1 531) : passages qui redisaient la table retirés (c7af648, b7f63f4), sans changer la règle.
   - Le motif d'un report vers un autre chantier ne doit pas citer « tranche N » : ajouté au plan pour la tranche 9 (c7af648).
   - Aucun test ne vérifie le texte de RD2 ; aucun AC ne le demande.
 - Bilan de la revue : corrections vérifiées, aucun point nouveau. Autopilot mené en mode `direct` (AC-17).
