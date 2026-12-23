@@ -23,7 +23,7 @@ Une entrée écrite par l'IA sans accord de l'utilisateur, à tout niveau de sup
 - Contexte : l'autopilote n'accepte aucun modèle, et l'ADR 0032 réserve ce réglage aux options du plugin.
 - Écarté : ne régler qu'`implementer` et `reviewer`, parce que les cinq sous-agents des étapes ne coûtent pas plus de code.
 - Écarté : laisser l'IA changer un choix en `light`, ou passer par un amendement, parce que l'un engage un coût sans accord et l'autre alourdit un réglage absent de la spec.
-- Conséquence : ordre argument, plan, option, défaut ; tout changement demande l'accord de l'utilisateur et une entrée ici.
+- Conséquence : ordre argument, plan, option, défaut ; les choix se valident avec le plan, par l'IA en `minimal` ; ensuite, l'IA n'en change aucun sans l'accord de l'utilisateur, et tout changement laisse une entrée ici.
 - Portée : projet, ADR 0062
 
 ## 2026-12-23 (Claude) : « sans livrable de code » devient le champ « Livrable : sans code »
@@ -39,3 +39,9 @@ Une entrée écrite par l'IA sans accord de l'utilisateur, à tout niveau de sup
 - Contexte : la rupture de format oblige à reprendre les plans encore ouverts à la fusion.
 - Écarté : attendre les sept chantiers ouverts, parce que FEAT-62, FEAT-90, FEAT-110 et FEAT-114 ont plus de 30 tranches devant eux et que reprendre un plan ne change que sa mise en forme.
 - Conséquence : dépendance déclarée dans l'en-tête ; quatre plans à reprendre au lieu de sept ; FEAT-132 dépendra de ce chantier, par amendement dans le sien.
+
+## 2026-12-23 : relecture de la spec, SB1, SB2 et SD1 à SD10 retenus
+- Contexte : premier passage de `spec-critic` ; l'utilisateur a retenu les 12 points.
+- Écarté (SB1) : en `minimal`, n'inscrire au plan que les choix demandés par l'utilisateur, parce qu'il devrait de nouveau penser au bon modèle ; et exiger son accord à tous les niveaux, parce que cela contredit l'ADR 0036.
+- Écarté (SB2) : ne contrôler la forme que dans `check-plan`, parce qu'une tranche mal titrée disparaîtrait en silence.
+- Conséquence : chaque point est cité dans la spec là où il change quelque chose. Retirés comme inutiles : `follow-ups` d'AC-9 et la « Revue du chantier » répétée d'AC-5.

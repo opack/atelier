@@ -20,7 +20,7 @@ Claude Code ne transmet les options du plugin qu'aux hooks et au contenu des ski
 ## Décision
 - Un réglage engage le projet s'il change ce que le dépôt reçoit (documents, commits, PR) ou ce qu'un contrôle accepte ou refuse : il doit vivre dans `.claude/atelier.json`. Tout autre réglage est une préférence de l'utilisateur (affichage, confort, coût de ses sessions) : il doit être déclaré comme option du plugin, et ne doit jamais être lu dans `.claude/atelier.json`.
 - Un même réglage ne doit jamais exister à ces deux endroits. Un réglage de l'utilisateur peut en revanche avoir pour défaut un réglage distinct du projet (la langue de l'utilisateur, qui vaut par défaut celle du projet : ADR 0009).
-- Le plan d'un chantier peut remplacer le modèle et l'effort des sous-agents lancés pendant ses tranches et sa revue, pour ce chantier seulement. Ce choix doit être accepté par l'utilisateur, à l'écriture du plan comme à chaque changement, à tous les niveaux de supervision. Il l'emporte sur l'option du plugin et cède à l'argument de la commande. La commande qui l'applique doit l'annoncer comme venant du plan, et dire quand il écarte une option réglée. Aucune autre préférence de l'utilisateur ne doit se lire dans un document de chantier.
+- Le plan d'un chantier peut remplacer le modèle et l'effort des sous-agents lancés pendant ses tranches et sa revue, pour ce chantier seulement. Ce choix doit être validé avec le plan, par qui valide le plan au niveau de supervision du chantier (ADR 0036) ; validé par l'IA, il doit être consigné dans le journal des décisions. Une fois le plan validé, l'IA ne doit jamais changer un choix sans l'accord de l'utilisateur, à aucun niveau : ce n'est pas un écart au plan. Il l'emporte sur l'option du plugin et cède à l'argument de la commande. La commande qui l'applique doit l'annoncer comme venant du plan, et dire quand il écarte une option réglée. Aucune autre préférence de l'utilisateur ne doit se lire dans un document de chantier.
 - Un réglage de l'utilisateur que la CLI doit lire à chaque appel, y compris dans les commandes que l'agent lance lui-même, vit dans une variable d'environnement des réglages de l'utilisateur (`env` de son `~/.claude/settings.json`). La langue de l'utilisateur en est le cas connu (`ATELIER_LANG`, cadre d'EPIC-14).
 
 La règle porte sur les réglages ; l'état d'atelier (registre des compagnons, ADR 0020 ; état local `.atelier/`) n'en relève pas.
@@ -28,6 +28,7 @@ La règle porte sur les réglages ; l'état d'atelier (registre des compagnons, 
 ## Alternatives rejetées
 - Statu quo, modèles et efforts dans les seules options du plugin : l'utilisateur doit penser à passer un argument au bon moment, et ne le peut pas du tout sous l'autopilote.
 - L'option du plugin l'emporte sur le plan : un choix fait pour une tranche précise céderait à une préférence générale, et resterait sans effet chez qui a réglé ses options.
+- L'accord de l'utilisateur exigé pour chaque choix, même quand l'IA valide le plan : il ajouterait un arrêt au niveau qui n'en veut aucun à la conception, ou priverait ce niveau des choix par tranche.
 - Un choix local, hors du dépôt (`.atelier/`) : il n'engagerait personne d'autre, mais se perdrait d'un poste ou d'une session cloud à l'autre, et ne se relirait pas avec le plan.
 - Un défaut de projet dans `.claude/atelier.json` : il imposerait le coût d'un développeur à tous les chantiers, sans tenir compte de la difficulté des tranches.
 - Toute préférence en variable d'environnement : lisible partout, mais sans l'interface de `/plugin configure`, sans type ni liste de valeurs, et posable aussi dans un `.claude/settings.json` commité ; réservée aux réglages que la CLI lit à chaque appel.
@@ -35,6 +36,7 @@ La règle porte sur les réglages ; l'état d'atelier (registre des compagnons, 
 ## Conséquences
 - L'utilisateur décide une fois, à la conception, et les étapes suivent, autopilote compris.
 - Coût accepté : qui reprend le chantier d'un autre subit ses choix de modèle, donc leur coût. Il en est averti, et peut y déroger par un argument là où la commande en accepte un, sinon en changeant le plan.
+- Coût accepté : quand la supervision confie la validation du plan à l'IA, elle peut retenir seule un modèle plus coûteux ; le journal le montre, et l'utilisateur peut changer le plan.
 - Coût accepté : un modèle nommé au plan peut ne pas être disponible pour qui reprend le chantier ; l'étape s'arrête alors jusqu'au changement du plan.
 - Chaque développeur règle son affichage et ses défauts sans toucher au dépôt, et ils le suivent dans tous ses projets.
 - Hors du plan d'un chantier, atelier n'offre aucun moyen de fixer un réglage d'utilisateur pour un projet ; ce que Claude Code permet à ce niveau ne relève pas d'atelier.
