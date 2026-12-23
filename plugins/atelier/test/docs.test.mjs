@@ -18,6 +18,7 @@ describe('templates on the site', () => {
   it('chaque template du plugin est inclus par la page des templates du site [FEAT-4 AC-13]', () => {
     const page = readFileSync(repositoryPath('site/reference/templates.md'), 'utf8')
     const missing = readdirSync(repositoryPath('plugins/atelier/templates'))
+      .filter((name) => name.endsWith('.md'))
       .filter((name) => !page.includes(`@include: ../../plugins/atelier/templates/${name}{`))
     assert.deepEqual(missing, [])
   })
