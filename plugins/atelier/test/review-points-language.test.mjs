@@ -96,6 +96,20 @@ describe('review points read in the language of the review', () => {
     }
   })
 
+  it('le refus d’une cellule Point mal formée cite les marques et le mot de tableau vide admis dans la langue de la revue [FEAT-62 AC-5]', () => {
+    const cases = [
+      [VOCABULARIES.en, englishReviewTextOf, ['Aucun', 'RB1 (repris). A'], ['(carried over)', '(ex-', 'None']],
+      [VOCABULARIES.fr, reviewTextOf, ['None', 'RB1 (carried over). A'], ['(repris)', '(ex-', 'Aucun']],
+    ]
+    for (const [vocabulary, textOf, cells, forms] of cases) {
+      for (const cell of cells) {
+        const problems = problemsOf(textOf([{ title: 'x', blocking: [[cell, '', '']] }]), {}, vocabulary)
+        assert.equal(problems.length, 1, `${cell}\n${problems.join('\n')}`)
+        for (const form of forms) assert.ok(problems[0].includes(form), `${cell} : ${form} attendu dans\n${problems[0]}`)
+      }
+    }
+  })
+
   it('un titre, une colonne ou un traitement français dans une revue anglaise est refusé en citant le terme anglais attendu [FEAT-62 AC-6]', () => {
     const text = englishReviewTextOf([{ title: 'x', blocking: [['RB1. Point', FILE, 'fixed']], discuss: [['RD1. Point', FILE, 'fixed']] }])
     const tables = ['Blocking', 'To discuss']
@@ -118,6 +132,21 @@ describe('review points read in the language of the review', () => {
       const problems = problemsOf(empty.replace(english, french))
       assert.equal(problems.length, 1, `${french}\n${problems.join('\n')}`)
       for (const title of ['Blocking', 'To discuss']) assert.ok(problems[0].includes(title), problems[0])
+    }
+  })
+
+  it('un report anglais qui garde le mot « tranche » devant son numéro est refusé en citant la forme attendue [FEAT-62 AC-6]', () => {
+    const problemsWith = (treatment, textOf, vocabulary) => problemsOf(textOf([{ title: 'x', discuss: [['RD1. Point', FILE, treatment]] }]), {}, vocabulary)
+    for (const accepted of ['postponed (slice 3)', 'postponed (FEAT-90)', 'fixed, postponed from tranche 1']) {
+      assert.deepEqual(problemsWith(accepted, englishReviewTextOf, VOCABULARIES.en), [], accepted)
+    }
+    for (const accepted of ['reporté (tranche 3)', 'reporté (slice 3)']) {
+      assert.deepEqual(problemsWith(accepted, reviewTextOf, VOCABULARIES.fr), [], accepted)
+    }
+    for (const refused of ['postponed (tranche 3)', 'Postponed to tranche 3', 'postponed (tranche 2, with AC-6)']) {
+      const problems = problemsWith(refused, englishReviewTextOf, VOCABULARIES.en)
+      assert.equal(problems.length, 1, `${refused}\n${problems.join('\n')}`)
+      for (const term of ['RD1', 'postponed (slice N)']) assert.ok(problems[0].includes(term), `${refused} : ${term} attendu dans\n${problems[0]}`)
     }
   })
 })
