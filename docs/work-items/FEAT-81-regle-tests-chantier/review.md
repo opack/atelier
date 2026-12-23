@@ -72,7 +72,7 @@ Informations : remarques du relecteur sans rien à trancher, sans identifiant ; 
 | RD10. Le planner peut perdre une preuve nommée dans la spec | `plugins/atelier/agents/planner.md:20` | corrigé (f83d64a) |
 | RD11. Une reconception déplace le retrait d'une preuve déjà retirée | `plugins/atelier/agents/planner.md:31` | corrigé (f83d64a) |
 | RD12. Portée et moment du retrait imprécis | `plugins/atelier/templates/spec-ref.md:30`, `plugins/atelier/templates/spec-tec.md:34`, `plugins/atelier/skills/plan/SKILL.md:47` | corrigé (f83d64a) |
-| RD13. En `minimal`, `plan` fait inscrire la preuve à un dossier de décisions qui n'existe pas encore | `plugins/atelier/skills/plan/SKILL.md:47` | |
+| RD13. En `minimal`, `plan` fait inscrire la preuve à un dossier de décisions qui n'existe pas encore | `plugins/atelier/skills/plan/SKILL.md:47` | corrigé (54a5bb5) : phrase retirée, sur décision de l'utilisateur |
 
 - Informations :
   - Pour la tranche 3 : l'annotation « preuve retirée, voir decisions.md » des lignes d'un compagnon (AC-9) revient à la procédure de retrait de `build`.
