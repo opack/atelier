@@ -52,3 +52,22 @@ Informations : remarques du relecteur sans rien à trancher, sans identifiant ; 
   - Le rétablissement couvre `docs/**` : un document modifié par une autre session pendant une passe annulée serait perdu.
   - En compagnon sans TDD, une coupure après le premier commit perd aussi les lignes test ↔ critère ; la revue le verra.
 - Bilan de la revue : RD1, RD2 et RD3 réglés ; RB1 réglé en partie, repris. Trois points corrigés avec l'accord de l'utilisateur, qui demande une troisième revue.
+
+## Revue 3 : tranche 1 : 2026-12-23
+- Commit revu : 228135fdd55f02d82483cc62892ec5326ea806cb
+- Base : 0027f5a3173956687203877df95862ce42c24ca8 (base de fusion avec origin/main)
+- Corrections depuis la revue 2 : b9638bf
+
+### Bloquant
+| Point | Fichier | Traitement |
+|---|---|---|
+| Aucun | | |
+
+### À discuter
+| Point | Fichier | Traitement |
+|---|---|---|
+| RD5. La référence du site décrit encore l'ancien calcul de `codeCommitted` | site/reference/commandes.md:38 | |
+
+- Informations :
+  - En tranche 1 ou tranche unique en TDD, une fois la trace enregistrée, le calcul dépend de la base de fusion : si la branche par défaut est inconnue ou contient déjà les commits du chantier, `status` propose `build`. Situations déjà documentées dans les limites du site ; `/atelier:review` à la main suffit.
+- Bilan de la revue : RB1, RB2 et RD4 réglés ; une correction de forme sur le site.
