@@ -47,3 +47,26 @@ Informations : remarques du relecteur sans rien à trancher, sans identifiant ; 
 - Informations :
   - L'entrée « écart au plan » de `decisions.md` cite `commitsOfLog`, supprimée depuis par 602e282 : journal daté, rien à corriger.
 - Bilan de la revue : corrections RD1 à RD4 vérifiées, aucun point nouveau.
+
+## Revue 1 : tranche 2 : 2026-12-23
+- Commit revu : cad7fefb5ffc88d67fda73c8079a9a07f70a8500
+- Base : 79d049a981c9058eb9a0a14153e6411b7b1aef36 (début de la tranche)
+
+### Bloquant
+| Point | Fichier | Traitement |
+|---|---|---|
+| Aucun | | |
+
+### À discuter
+| Point | Fichier | Traitement |
+|---|---|---|
+| RD5. Les accents du texte d'atelier sont corrompus dans le message de refus d'un changement non neutre | `plugins/atelier/lib/cli/version-bump.mjs:98-100` | |
+
+- Informations :
+  - Limites à documenter en tranche 5, ajoutées au plan : fichier déclaré mais ignoré et non suivi, fins de ligne normalisées avec `core.autocrlf`, `bump-index` dans `.atelier/`.
+  - Racine de projet dans un sous-dossier du dépôt git : la restauration échoue avec une erreur claire ; la documentation demande de lancer Claude à la racine.
+  - `changedPathsBetween` peut rendre `null` sur une erreur git, et `bump-version` planterait sans restaurer ; aucun cas réel trouvé.
+  - Refus d'un `commitFormat` invalide avant de lancer la commande : vérifié à la main, sans test ; une régression serait visible.
+  - Le niveau est inséré tel quel dans une commande shell : sa validation, en tranche 3 (AC-6), est indispensable.
+  - Commit refusé pendant une fusion en cours : non éprouvé.
+- Bilan de la revue : aucun bloquant, une correction directe.
