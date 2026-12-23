@@ -1,6 +1,6 @@
 # 0061. Tout ajout de code sert une exigence nommable
 
-- Date :
+- Date : 2026-12-23
 - Chantiers d'origine : FEAT-133
 <!-- Champs facultatifs, une ligne chacun, sous Chantiers d'origine :
 - Décision prise le : AAAA-MM-JJ (ADR de rattrapage seulement : date de la décision d'origine)
@@ -23,9 +23,9 @@ pas écrit ici. -->
 
 Tout ajout de code, écrit ou recommandé, doit servir une exigence nommable. La règle vaut pour tout sous-agent ou skill d'atelier qui conçoit, écrit ou relit du code.
 
-- **Exigence nommable** : la spec, un critère d'acceptation, une convention du projet, un ADR en vigueur, la sécurité, la performance, l'accessibilité ou une erreur à traiter. Un besoin supposé n'en est pas une. Dans le doute, le code ne s'écrit pas. Extraire ou renommer du code déjà justifié n'est pas un ajout ; une abstraction, une option ou un cas nouveau en est un.
+- **Exigence nommable** : la spec, un critère d'acceptation, une demande de l'utilisateur, une convention du projet, un ADR en vigueur, la sécurité, la performance, l'accessibilité ou une erreur à traiter. Un besoin supposé n'en est pas une. Dans le doute, le code ne s'écrit pas. Extraire, déplacer ou renommer du code déjà justifié n'est pas un ajout, même dans un nouveau fichier ; en est un ce qui apporte un cas, une option ou un point d'extension que le code présent n'utilise pas.
 - **Point d'un relecteur** : il vaut exigence pour l'agent qui corrige, jamais pour le relecteur, qui doit nommer celle que sert l'ajout qu'il recommande.
-- **Ordre de préférence** : l'agent doit d'abord ne pas écrire, puis supprimer, puis réutiliser l'existant du projet, puis utiliser le langage, la plateforme ou une dépendance déjà présente, et seulement ensuite écrire le minimum.
+- **Ordre de préférence** : l'agent doit d'abord ne pas écrire, puis supprimer, puis réutiliser l'existant du projet, puis utiliser le langage, la plateforme ou une dépendance déjà présente, et seulement ensuite écrire le minimum. Un test est un ajout comme un autre ; son retrait suit l'ADR 0036.
 - **Limite** : réduire ne doit jamais sacrifier la lisibilité, la spec, la sécurité, la performance, l'accessibilité, le traitement des erreurs, un test figé, la couverture des critères et de leurs cas limites, ni un point signalé par un relecteur. Moins de code ne veut pas dire code condensé.
 - **Ajout sans exigence déjà en place** : il se retire selon l'ADR 0066. Sa seule présence ne doit jamais bloquer une revue, sauf s'il enfreint l'interdiction précise d'un autre ADR en vigueur.
 
@@ -43,5 +43,6 @@ Aucun contenu de chantier : ni écart du code, ni plan d'action, ni correction ;
 
 - Un relecteur doit nommer l'exigence quand il demande un ajout.
 - Coût : une évolution prévisible n'est pas préparée d'avance ; le jour où elle arrive, il faut reprendre du code qu'une abstraction anticipée aurait évité de toucher.
+- Coût : un ajout utile dont l'agent ne voit pas l'exigence n'est pas écrit ; la relecture de conformité à la spec doit le rattraper.
 - Coût : chercher à réduire demande du temps et des jetons à chaque écriture de code, même quand il n'y a rien à retirer.
 - Limite : « exigence nommable » et « lisibilité » restent des jugements d'agent ; aucun contrôle automatique ne les vérifie.
