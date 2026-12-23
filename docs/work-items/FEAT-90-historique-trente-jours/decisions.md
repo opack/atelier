@@ -159,3 +159,12 @@ Une entrée écrite par l'IA sans accord de l'utilisateur, à tout niveau de sup
 - Raison répétée : une même raison sur plusieurs lignes d'un message n'est gardée qu'une fois, à sa première place. Un squash qui concatène les messages la répète autant de fois que de commits. Écarté : une raison par ligne, lettre de la spec, parce que la page répéterait le même texte.
 - Squash local : `git merge --squash` avec le message par défaut de git indente les messages repris, la ligne ne commence plus par `Atelier-Bypass: ` et ce débrayage n'est pas montré. La règle de la spec reste. Écarté : accepter une ligne indentée, parce qu'une citation indentée compterait comme un débrayage.
 - Conséquence : une assertion de plus avant le gel ; une phrase de plus dans Limites, ajoutée à la tranche 7 du plan.
+
+## 2026-12-23 : choix d'implémentation de la tranche 4, et OD6
+- Contexte : points que la spec et le plan laissaient ouverts, tranchés à l'implémentation, validés par l'utilisateur.
+- `BYPASS_TRAILER` est dans `lib/write-guard.mjs`. Écartés : `lib/common.mjs`, prévu au plan, qui compte déjà 400 lignes ; `lib/vocabulary.mjs`, parce que ce n'est pas un terme de document de chantier.
+- Le `branch:` qui rattache est celui de la version affichée du chantier, comme pour les débrayages actifs de FEAT-89. Écarté : réunir ceux de toutes les versions connues, qui ferait compter des en-têtes périmés.
+- Les débrayages restent dans `lib/history.mjs`, loin des 400 lignes. Écarté : `lib/history-bypasses.mjs`.
+- Aucun appel git de plus : les messages se lisent dans l'appel des commits de la fenêtre, les pointes des branches dans le `for-each-ref` de l'index.
+- OD6 (`overfit-checker`) : dans un clone superficiel, un débrayage de la branche par défaut sans identifiant peut être attribué à tort à un chantier, quand cette branche a avancé de plus que la profondeur du clone. À documenter dans Limites. Écarté : ne rien rattacher par la branche dans un clone superficiel, parce que les bons rattachements disparaîtraient aussi en session cloud.
+- Conséquence : plan corrigé ; une phrase de plus dans Limites, en tranche 7. Tranche 5 : le dépôt du projet devra recevoir ses propres branches et sa propre branche par défaut.

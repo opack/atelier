@@ -17,11 +17,12 @@ Contrat : `history` = `{ since, until, incomplete, mergesUnavailable, unattached
 
 ## Fichiers et couches touchés
 <!-- - chemin : rôle du changement -->
-- `lib/history.mjs` (nouveau) : fenêtre, rattachement, assemblage ; `lib/history-decisions.mjs` (nouveau) : premier commit d'une décision ; `lib/history-bypasses.mjs` (nouveau, au besoin). 400 lignes au plus par module.
+- `lib/history.mjs` (nouveau) : fenêtre, rattachement, assemblage ; `lib/history-decisions.mjs` (nouveau) : premier commit d'une décision ; les débrayages restent dans `lib/history.mjs`. 400 lignes au plus par module.
 - `lib/cli/history.mjs` (nouveau) : lectures git.
 - `lib/conventions.mjs` : `subjectPattern` retient le premier identifiant d'un sujet qui contient deux fois le motif (OD4).
 - `lib/overview.mjs` : une ligne d'assemblage, avec une valeur par défaut (des tests appellent `overviewModel` sans historique).
-- `lib/vocabulary.mjs` : `report.verdict`, `report.date`. `lib/common.mjs` : `BYPASS_TRAILER`, repris par `lib/cli/write-guard.mjs`.
+- `lib/vocabulary.mjs` : `report.verdict`, `report.date`. `lib/write-guard.mjs` : `BYPASS_TRAILER`, repris par `lib/cli/write-guard.mjs` et `lib/history.mjs`.
+- `lib/cli/relations.mjs` : hash de la pointe de chaque branche, lu dans le `for-each-ref` de l'index.
 - `lib/cli/common.mjs` : `gitRaw` accepte une entrée standard (`input`).
 - `lib/cli/overview.mjs` : `generatedAt` calculé une fois, avant les lectures.
 - `lib/cli/merge-commit.mjs` : variante à hash complets extraite ; `mergeCommits` l'enveloppe, `atelier branches` ne change pas.
@@ -46,7 +47,7 @@ Une tranche qui ne livre que des documents du dossier du chantier (journal, ADR 
 4. Débrayages : constante unique, lignes du message, rattachement en quatre étapes ; test d'un commit de fusion qui livre plusieurs chantiers (OD5) — AC couverts : AC-7, AC-11 — TDD : oui
 5. Compagnon (clôture, deux dépôts, débrayages du dépôt du projet) et coût git constant — AC couverts : AC-15, AC-18 — TDD : oui
 6. Page : section « Historique », échappement, mentions d'historique incomplet et de fusions non disponibles (à relire ligne à ligne) — AC couverts : AC-12, AC-13, AC-14, AC-16, AC-17 — TDD : oui
-7. Skill et site : Commandes et Limites (adresse de forme inhabituelle affichée telle quelle et débrayage d’un squash local au message indenté compris), vérifiés par la revue et `npm run build` dans `site/` — AC couverts : AC-19 — TDD : non
+7. Skill et site : Commandes et Limites (adresse de forme inhabituelle affichée telle quelle, débrayage d’un squash local au message indenté et débrayage attribué à tort dans un clone superficiel compris), vérifiés par la revue et `npm run build` dans `site/` — AC couverts : AC-19 — TDD : non
 
 
 ## Risques et points d'attention
