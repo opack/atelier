@@ -5,7 +5,7 @@ import { join, resolve } from 'node:path'
 import { atelierRootOf, codeLogArguments, specStatus, projectDocumentPath, toProjectRelativePath, FIXED_NAMES } from '../common.mjs'
 import { epicPlanProblems } from '../epic-lots.mjs'
 import { isEpicHeader } from '../integration.mjs'
-import { checkPlanValues, commitsOfLog, deliveredFiles, planProblems, sliceDocumentFiles, sliceIsDeclaredNoCode, sliceResumed, sliceState } from '../slices.mjs'
+import { checkPlanValues, commitsOfLog, commitsWithFilesOfLog, deliveredFiles, planProblems, sliceDocumentFiles, sliceIsDeclaredNoCode, sliceResumed, sliceState } from '../slices.mjs'
 import { declaredSliceTdd } from '../tdd.mjs'
 import { VOCABULARY } from '../vocabulary.mjs'
 import { committedFileText, findProjectRoot, git, gitObjectExists, gitPaths, gitRaw, isAncestor, isAncestorOfHead, requireConfig } from './common.mjs'
@@ -77,6 +77,13 @@ function codeCommitsSince(projectRoot, from, baseRefs) {
   const logArguments = codeLogArguments({ from, excludedRefs: refsToExclude(projectRoot, from, baseRefs) })
     .map((argument) => (argument === '--format=' ? '--format=%x01' : argument))
   return commitsOfLog(gitRaw(projectRoot, logArguments))
+}
+
+// Same log as codeFilesSince, fallback included, commit by commit: { hash, parents, files }.
+export function codeCommitsWithFilesSince(projectRoot, from, fallbackDiffMerges, baseRefs = []) {
+  const logArguments = codeLogArguments({ from, excludedRefs: refsToExclude(projectRoot, from, baseRefs), fallbackDiffMerges })
+    .map((argument) => (argument === '--format=' ? '--format=%x01%H %P' : argument))
+  return commitsWithFilesOfLog(gitRaw(projectRoot, logArguments))
 }
 
 // Whether the slice in progress is resumed (FEAT-77, see sliceResumed), for `status --json`: null

@@ -254,6 +254,21 @@ export function commitsOfLog(output) {
   return commits
 }
 
+// Commits from the output of a `git log -z --name-only --format=%x01%H %P`: { hash, parents, files }.
+export function commitsWithFilesOfLog(output) {
+  const commits = []
+  for (const token of output.split('\0')) {
+    const value = token.replace(/^\n+/, '')
+    if (value.startsWith(COMMIT_MARK)) {
+      const [hash, ...parents] = value.slice(1).split(' ').filter(Boolean)
+      commits.push({ hash, parents, files: [] })
+    } else if (value && commits.length) {
+      commits.at(-1).files.push(value)
+    }
+  }
+  return commits
+}
+
 // ---------- Resumed slice ----------
 
 const AMENDMENT_ENTRIES = VOCABULARY.amendmentEntries
