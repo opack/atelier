@@ -7,7 +7,7 @@ import { nextReviewIds } from '../review-points.mjs'
 import { reviewValidation } from '../review-points-validation.mjs'
 import { resolveSupervision } from '../spec.mjs'
 import { reviewSummary } from './review.mjs'
-import { configFileLabel } from './spec.mjs'
+import { configFileLabel, requireWorkItemVocabulary } from './spec.mjs'
 import { findProjectRoot, requireConfig } from './common.mjs'
 import { requireActiveWorkItem } from './identifiers.mjs'
 
@@ -17,11 +17,12 @@ export function commandReviewIds(options) {
   const projectRoot = findProjectRoot()
   const config = requireConfig(projectRoot)
   const workItem = requireActiveWorkItem(projectRoot, config)
+  const vocabulary = requireWorkItemVocabulary(projectRoot, config, workItem)
   const readText = (name) => {
     const filePath = join(workItem.directory, name)
     return existsSync(filePath) ? readFileSync(filePath, 'utf8') : null
   }
-  const ids = nextReviewIds({ reviewText: workItem.reviewText, spec: readText(FIXED_NAMES.spec), decisions: readText(FIXED_NAMES.decisions) })
+  const ids = nextReviewIds({ reviewText: workItem.reviewText, spec: readText(FIXED_NAMES.spec), decisions: readText(FIXED_NAMES.decisions) }, vocabulary)
   if (options.includes('--json')) {
     const { supervision, problem } = resolveSupervision(workItem.spec.data, config, configFileLabel(projectRoot, config))
     const reviewState = workItem.spec?.data.reviewed_commit ? reviewSummary(projectRoot, config, workItem).reviewState : null

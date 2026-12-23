@@ -6,6 +6,7 @@ import { matchesAny, nonCodePaths, specStatus, FIXED_NAMES } from './common.mjs'
 import { workItemBase, hasIntegrationBranch, integrationDeliveries } from './integration.mjs'
 import { parseRelations, relationCloseProblems } from './relations.mjs'
 import { parseReviewPoints, reviewPointProblems } from './review-points.mjs'
+import { VOCABULARY } from './vocabulary.mjs'
 import { reviewProblems } from './review.mjs'
 import { sliceLabel, sliceState, WORK_ITEM_REVIEW } from './slices.mjs'
 import { testDrivenPhase } from './tdd.mjs'
@@ -157,7 +158,7 @@ export function closeProblems({ workItem, reviewFacts, uncommittedCode, uncommit
     if (reviewUncommitted) {
       problems.push(`${FIXED_NAMES.review} a des modifications non commitées : commite-le.`)
     }
-    problems.push(...reviewPointProblems(parseReviewPoints(workItem.reviewText), { atClose: true }).map((problem) => `${FIXED_NAMES.review} : ${problem}`))
+    problems.push(...reviewPointProblems(parseReviewPoints(workItem.reviewText, VOCABULARY), { atClose: true }, VOCABULARY).map((problem) => `${FIXED_NAMES.review} : ${problem}`))
   }
   if (index) {
     const data = workItem.spec.data
