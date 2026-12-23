@@ -11,6 +11,7 @@ signed_by:
 signed_at:
 rel_parent: EPIC-68
 rel_depends_on: FEAT-82
+spec_reviewed_at: 2026-12-23
 ---
 
 # FEAT-132 Supervision par tranche
