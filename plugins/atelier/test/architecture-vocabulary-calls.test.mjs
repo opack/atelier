@@ -1,0 +1,129 @@
+import { describe, it } from 'node:test'
+import assert from 'node:assert/strict'
+import { readFileSync } from 'node:fs'
+import { dirname, join, posix, relative, sep } from 'node:path'
+import { fileURLToPath } from 'node:url'
+import { mjsFiles, readSource } from './helpers.mjs'
+
+// Every call in lib/ gives its vocabulary (FEAT-62). A function that takes a vocabulary takes the French one
+// when none is given: a call that forgets it would read or write in French without a word. The functions
+// concerned are the named ones with a parameter `vocabulary`, or a parameter whose default is a vocabulary.
+// Not seen: a vocabulary taken from a destructured parameter (it is to be a parameter of its own), and a
+// function imported through the re-export of another module.
+// The rule is a plain function of source texts, so that it can be shown failing on fabricated examples.
+
+const libDirectory = join(dirname(fileURLToPath(import.meta.url)), '..', 'lib')
+const OPENING = ['(', '[', '{']
+const CLOSING = [')', ']', '}']
+
+// source → its tokens, without comments and spaces.
+const significantTokens = (source) => readSource(source).filter(({ type, text }) => type !== 'comment' && (type !== 'code' || text.trim()))
+const isCode = (token, text) => token?.type === 'code' && token.text === text
+
+// Tokens → the items of the list opened by tokens[open], each as its text without spaces.
+function listItems(tokens, open) {
+  const items = ['']
+  let depth = 0
+  for (let index = open; index < tokens.length; index += 1) {
+    const { type, text } = tokens[index]
+    if (type === 'code' && CLOSING.includes(text) && --depth === 0) break
+    if (depth === 1 && isCode(tokens[index], ',')) items.push('')
+    else if (index > open) items[items.length - 1] += type === 'code' ? text : `'${text}'`
+    if (type === 'code' && OPENING.includes(text)) depth += 1
+  }
+  return items.at(-1) === '' ? items.slice(0, -1) : items
+}
+
+// Tokens → Map of the named functions that take a vocabulary (`function name(…)`, `const name = (…)`) to
+// the position of that parameter.
+function vocabularyFunctions(tokens) {
+  const functions = new Map()
+  tokens.forEach((token, index) => {
+    const name = isCode(token, 'function') ? index + 1 : isCode(token, 'const') && isCode(tokens[index + 2], '=') ? index + 1 : null
+    const open = name && (isCode(token, 'function') ? name + 1 : name + 2)
+    if (!name || !isCode(tokens[open], '(')) return
+    const position = listItems(tokens, open).findIndex((parameter) => /^vocabulary(?:=|$)|^[\w$]+=VOCABULAR/.test(parameter))
+    if (position >= 0) functions.set(tokens[name].text, position)
+  })
+  return functions
+}
+
+// Source → [{ name, local, target }]: the names imported from a relative module, `target` relative to lib/.
+function importedNames(path, source) {
+  return [...source.matchAll(/^import\s*\{([^}]*)\}\s*from\s*['"](\.{1,2}\/[^'"]+)['"]/gm)].flatMap(([, names, specifier]) =>
+    names.split(',').map((name) => name.trim()).filter(Boolean).map((name) => {
+      const [imported, local = imported] = name.split(/\s+as\s+/)
+      return { name: imported, local, target: posix.normalize(posix.join(posix.dirname(path), specifier)) }
+    }))
+}
+
+// modules: Map of path relative to lib/ (posix) → source. The uses of a function that takes a vocabulary
+// which do not give it one: a call without it, or the function handed over as it is (`.map(read)`).
+function missingVocabularyProblems(modules) {
+  const tokensOf = new Map([...modules].map(([path, source]) => [path, significantTokens(source)]))
+  const functionsOf = new Map([...tokensOf].map(([path, tokens]) => [path, vocabularyFunctions(tokens)]))
+  const problems = []
+  for (const [path, tokens] of tokensOf) {
+    const known = new Map(functionsOf.get(path))
+    for (const { name, local, target } of importedNames(path, modules.get(path))) {
+      if (functionsOf.get(target)?.has(name)) known.set(local, functionsOf.get(target).get(name))
+    }
+    let statement = null // `import` or `export` while its braces are read
+    tokens.forEach((token, index) => {
+      const [previous, next] = [tokens[index - 1], tokens[index + 1]]
+      if ((isCode(token, 'import') || isCode(token, 'export')) && isCode(next, '{')) statement = token.text
+      else if (statement && isCode(token, '}')) statement = null
+      if (statement || token.type !== 'code' || !known.has(token.text)) return
+      const declared = isCode(previous, 'function') || (isCode(previous, 'const') && isCode(next, '='))
+      const property = (isCode(previous, '.') && !isCode(tokens[index - 2], '.')) || (isCode(next, ':') && (isCode(previous, '{') || isCode(previous, ',')))
+      if (declared || property) return
+      const given = isCode(next, '(') ? listItems(tokens, index + 1)[known.get(token.text)] : null
+      if (given === null) problems.push(`${path}:${token.line} : ${token.text} est passée telle quelle, sans vocabulaire`)
+      else if (given === undefined || given === 'undefined') problems.push(`${path}:${token.line} : ${token.text} est appelée sans vocabulaire`)
+    })
+  }
+  return problems
+}
+
+describe('vocabulaire donné à chaque appel dans lib/', () => {
+  const reader = "import { VOCABULARY } from './vocabulary.mjs'\nexport function read(text, { strict } = {}, vocabulary = VOCABULARY) { return text }\n"
+  // The problems of a module that uses the function `read` of another one, without their place.
+  const problemsOf = (code, header = "import { read } from '../reader.mjs'\n") =>
+    missingVocabularyProblems(new Map([['reader.mjs', reader], ['cli/user.mjs', `${header}${code}`]])).map((problem) => problem.replace(/^.* : /, ''))
+  const called = 'read est appelée sans vocabulaire'
+  const handed = 'read est passée telle quelle, sans vocabulaire'
+
+  it('signale un appel sans vocabulaire, où qu’il soit écrit [FEAT-62 AC-15]', () => {
+    assert.deepEqual(problemsOf('const a = read(b)'), [called])
+    assert.deepEqual(problemsOf('const a = read(b, { strict: true, c: [1, 2] })'), [called], 'virgules à l’intérieur d’un argument')
+    assert.deepEqual(problemsOf('const a = `${read(b, c(d, e))}`'), [called], 'dans un gabarit')
+    assert.deepEqual(problemsOf('const a = read(b, {}, undefined)'), [called])
+    assert.deepEqual(problemsOf('const a = [...read(b)]'), [called])
+    assert.deepEqual(problemsOf('const a = scan(b)', "import {\n  read as scan,\n} from '../reader.mjs'\n"), [called.replace('read', 'scan')], 'fonction renommée à l’import')
+    assert.deepEqual(problemsOf('const scan = (text, terms = VOCABULARIES.fr) => text\nconst a = scan(b)', ''), [called.replace('read', 'scan')], 'paramètre d’un autre nom')
+    assert.deepEqual(problemsOf('function scan(vocabulary) { return 1 }\nconst a = scan()', ''), [called.replace('read', 'scan')], 'fonction du même module')
+  })
+
+  it('signale une fonction passée telle quelle, dont l’appel ne donnerait pas le vocabulaire [FEAT-62 AC-15]', () => {
+    assert.deepEqual(problemsOf('const a = texts.map(read)'), [handed])
+    assert.deepEqual(problemsOf('const a = { read }'), [handed])
+    assert.deepEqual(problemsOf('const a = read\n'), [handed])
+  })
+
+  it('accepte un appel qui donne le vocabulaire et ignore les autres fonctions [FEAT-62 AC-15]', () => {
+    assert.deepEqual(problemsOf('const a = read(b, {}, vocabulary)'), [])
+    assert.deepEqual(problemsOf('const a = texts.map((text) => read(text, { c: d(1, 2) }, vocabularyOf(e, f)))'), [])
+    assert.deepEqual(problemsOf('const a = file.read(b); const c = { read: 1 }\n// read(b)\nconst d = "read(b)"'), [], 'méthode, clé, commentaire et chaîne')
+    assert.deepEqual(problemsOf('function read(text) { return text }\nconst a = read(b)', ''), [], 'même nom dans un autre module')
+    assert.deepEqual(problemsOf('export { read }\n'), [], 'réexport')
+  })
+
+  it('chaque appel de lib/ et lib/cli/ donne son vocabulaire, lecture et écriture des amendements comprises [FEAT-62 AC-15]', () => {
+    const modules = new Map(mjsFiles(libDirectory).map((path) => [relative(libDirectory, path).split(sep).join('/'), readFileSync(path, 'utf8')]))
+    const concerned = vocabularyFunctions(significantTokens(modules.get('spec.mjs')))
+    for (const name of ['parseAmendments', 'appendAmendmentEntry']) {
+      assert.ok(concerned.has(name), `${name} (lib/spec.mjs) prend un paramètre vocabulary`)
+    }
+    assert.deepEqual(missingVocabularyProblems(modules), [], 'donner le vocabulaire du document lu ou écrit')
+  })
+})
