@@ -27,3 +27,10 @@ Une entrée écrite par l'IA sans accord de l'utilisateur, à tout niveau de sup
 - Écarté : tout régler dans `init`, pour la raison ci-dessus ; faire demander et enregistrer le nom par `sign`, `adr` et `close`, parce que la même logique serait recopiée dans chaque skill ; passer la variable en préfixe de chaque commande, parce que cela repose sur l'agent
 - Conséquence : une commande `atelier set-user` et une skill réservée à l'utilisateur ; les autres skills y renvoient ; le fichier de réglages l'emporte sur la variable de la session
 - Portée : projet, ADR 0065
+
+## 2026-12-23 : relecture de la spec, les 9 points corrigés
+- Contexte : premier passage de spec-critic (SB1, SB2, SD1 à SD7), tous retenus par l'utilisateur
+- SB1 : l'ADR 0065 invoquait à tort l'exception de l'ADR 0032 ; il dit maintenant que le nom n'est pas un réglage au sens de cet ADR. Écarté : remplacer l'ADR 0032, parce que sa règle ne change pas
+- SB2 : `close-check` et `set-status done` refusent aussi sans nom (ADR 0026). Écarté : contrôler que « Validé par » est égal au nom réglé, disproportionné
+- SD5 : la skill ne propose plus `git config user.name`
+- Conséquence : SD1 (essai et clôture avec le plugin de la branche), SD2, SD3, SD4, SD6 et SD7 sont dans la spec

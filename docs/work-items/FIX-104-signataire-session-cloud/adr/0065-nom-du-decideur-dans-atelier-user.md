@@ -13,7 +13,7 @@ posée par l'acceptation. Moins de 1 500 mots, dans la langue du projet. -->
 <!-- Ce qui impose une décision : la contrainte, la règle antérieure remplacée si elle n'a pas d'ADR. -->
 Atelier écrit le nom de la personne qui a signé une spec ou accepté un ADR (ADR 0003 et 0013). Ce nom venait de `git config user.name`, qui désigne l'auteur des commits : dans une session cloud, c'est l'agent.
 
-L'ADR 0032 place un réglage propre à l'utilisateur dans les options du plugin, sauf s'il doit être lu par la CLI dans les commandes que l'agent lance : il vit alors dans une variable d'environnement. Il range aussi dans `.claude/atelier.json` ce qui change les documents du dépôt. Le nom de la personne finit dans les documents, mais il diffère d'une personne à l'autre : un fichier partagé ne peut pas le porter. Il relève donc de l'exception.
+L'ADR 0032 dit où vit un réglage : dans `.claude/atelier.json` s'il change ce que le dépôt reçoit, sinon chez l'utilisateur. Le nom de celui qui décide n'est pas un réglage au sens de cet ADR, même s'il finit dans les documents : ni le projet ni l'utilisateur n'y choisit un comportement d'atelier. C'est un fait sur celui qui agit, comme la date du jour. L'ADR 0032 reste donc entier et ne dit pas où lire ce nom ; il faut le décider ici.
 
 ## Décision
 <!-- Une décision, un compromis : un « et » qui joint deux décisions qu'on pourrait défaire séparément en fait deux ADR.
