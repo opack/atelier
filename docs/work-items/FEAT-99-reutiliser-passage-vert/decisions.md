@@ -89,14 +89,19 @@
 - Écarté : un test de concurrence, parce qu'il échouerait au hasard, surtout sous Windows.
 - Conséquence : à demander au relecteur de la tranche 2, avec l'échec de lecture du disque (dossier à la place du fichier, droits) ; une régression future ne serait pas vue par les tests.
 
-## 2026-12-23 (Claude) : la fin de tour écrit aussi `gate.json` de façon atomique
+## 2026-12-23 : la fin de tour écrit aussi `gate.json` de façon atomique
 - Contexte : le plan limitait l'écriture atomique au hook et à `runChecksOnce`. Un contrôle lancé par un sous-agent pendant la fin de tour pouvait lire un fichier à moitié écrit et perdre les autres clés.
 - Écarté : s'en tenir au plan ; un paramètre pour avaler ou non l'erreur d'écriture, moins lisible.
 - Conséquence : `writeGateState` lève une erreur et chaque appelant décide ; la fin de tour garde son message « contrôle de fin de tour impossible ». Plan mis à jour.
 
-## 2026-12-23 (Claude) : choix d'implémentation de la tranche 2
+## 2026-12-23 : choix d'implémentation de la tranche 2
 - Un champ en plus de `tree` et `commands` rend `partialGreen` mal formée. Écarté : le tolérer, à cause de la lecture stricte (ADR 0037).
 - Une commande qui n'est plus configurée reste dans la liste. Écarté : la filtrer, sans effet, seule compte la présence de chaque commande configurée.
 - Un contrôle relancé seul sur un état déjà vert complet recrée `partialGreen`, sans effet sur les verts. Écarté : un cas particulier.
 - État du code impossible à calculer : `gate.json` n'est pas lu, donc aucun message (AC-5).
 - Un échec de lecture sur le disque vaut un fichier illisible : message, puis tentative de réécriture, abandonnée sans autre message si elle échoue.
+
+## 2026-12-23 : OD4, un échec d'écriture de `gate.json` lève le blocage de fin de tour (limite acceptée)
+- Contexte : la fin de tour écrit `gate.json` avant de bloquer. Si l'écriture échoue, elle sort en code 0 avec « contrôle de fin de tour impossible », sans dire ce qui était rouge. L'ordre existait déjà ; le renommage ajoute une façon d'échouer, surtout sous Windows quand un autre processus tient le fichier ouvert (raisonné, essayé seulement par un échec forcé sous Linux).
+- Écarté : afficher le motif, réessayer le renommage, parce que le cas n'a jamais été observé ; bloquer malgré l'échec, parce qu'un échec durable bloquerait l'agent sans fin.
+- Conséquence : aucun faux vert ; le contrôle repart au plus tard à la revue. À rouvrir si le cas est constaté.
