@@ -5,7 +5,7 @@ import { existsSync, readFileSync, rmSync, writeFileSync } from 'node:fs'
 import { basename, join, resolve } from 'node:path'
 import { applyToolEdit, matchesAny, parseFrontMatter, toProjectRelativePath, FIXED_NAMES } from '../common.mjs'
 import { configFile, locateFile } from '../companion.mjs'
-import { decideWrite, registryRefusal, hitsStateFile } from '../write-guard.mjs'
+import { decideWrite, registryRefusal, hitsStateFile, BYPASS_TRAILER } from '../write-guard.mjs'
 import { canonicalPath, ignoresCase, registryPath, repositoryRoots, resolveRoots } from './companion-roots.mjs'
 import {
   committedFileText,
@@ -50,7 +50,7 @@ export function commandBypass([mode, ...reasonWords]) {
   ensureAtelierDirectory(projectRoot, config)
   const branch = execFileSync('git', ['rev-parse', '--abbrev-ref', 'HEAD'], { cwd: projectRoot, encoding: 'utf8' }).trim()
   writeFileSync(path, JSON.stringify({ branch, reason, at: new Date().toISOString() }, null, 2))
-  console.log(`Débrayage actif sur ${branch}. Ajoute « Atelier-Bypass: ${reason} » à chaque commit.`)
+  console.log(`Débrayage actif sur ${branch}. Ajoute « ${BYPASS_TRAILER}: ${reason} » à chaque commit.`)
 }
 
 function denyWrite(reason) {

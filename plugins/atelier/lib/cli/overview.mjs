@@ -66,16 +66,17 @@ export async function commandOverview(argumentList) {
   // One construction of the index, shared by all the sections.
   const { index, refs, fullRefs, branchRefs, symrefs } = readWorkItemIndex(projectRoot, config, branch)
   const { report, referenceBranch, integrationOf } = readyOfIndex(projectRoot, config, branch, index, refs)
+  const versions = shownVersions(index, branch)
   const model = overviewModel({
     index,
-    versions: shownVersions(index, branch),
+    versions,
     ready: report,
     referenceBranch,
     reports: readReports(projectRoot, config, index, { referenceBranch, branch, fullRefs }),
     currentBranch: branch,
     mode: config.mode === 'companion' ? 'companion' : 'project',
     generatedAt,
-    historyInput: historyInputs(projectRoot, config, generatedAt, index, referenceRevision({ referenceBranch, branch, fullRefs })),
+    historyInput: historyInputs(projectRoot, config, generatedAt, index, referenceRevision({ referenceBranch, branch, fullRefs }), { refs: branchRefs, versions, referenceBranch }),
     problemsInput: problemsInputs(projectRoot, config, branchRefs, symrefs, { branch, refs, referenceBranch, integrationOf }),
   })
   if (parsed.mode === 'json') {

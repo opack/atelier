@@ -213,6 +213,8 @@ export type HistoryDecision = {
   commit: HistoryCommit
 }
 
+// A commit whose message has lines `Atelier-Bypass: <reason>`: `reasons`, each one once, in the order of
+// the message. It is shown under each work item it is attached to, and never among their `commits`.
 export type HistoryBypass = {
   commit: HistoryCommit
   reasons: string[]

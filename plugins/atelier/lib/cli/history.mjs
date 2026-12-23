@@ -3,7 +3,7 @@
 
 import { atelierRootOf } from '../common.mjs'
 import { resolveTemplate } from '../conventions.mjs'
-import { commitsInWindow, parseCommitDetails, parseCommitGraph } from '../history.mjs'
+import { branchAttachments, commitsInWindow, parseCommitDetails, parseCommitGraph } from '../history.mjs'
 import { documentVersions, firstDecisions } from '../history-decisions.mjs'
 import { parseHistory } from '../merge-commit.mjs'
 import { catFileBatch, gitRaw } from './common.mjs'
@@ -21,13 +21,13 @@ function readCommitGraph(root) {
   return parseCommitGraph(gitRaw(root, [...PLAIN_LOG, '--topo-order', '--format=%H %ct %P', ...KNOWN_COMMITS, '--']))
 }
 
-// The commits of the window with their author and subject, read for them only (on stdin: no command
-// line limit).
+// The commits of the window with their author, subject and message, read for them only (on stdin: no
+// command line limit).
 function readWindowCommits(root, graph, generatedAt) {
   const commits = commitsInWindow(graph, generatedAt)
   if (!commits.length) return []
   const input = commits.map(({ hash }) => `${hash}\n`).join('')
-  const details = parseCommitDetails(gitRaw(root, [...PLAIN_LOG, '--no-walk=unsorted', '--stdin', '-z', '--format=%H%x00%an%x00%s'], { input }))
+  const details = parseCommitDetails(gitRaw(root, [...PLAIN_LOG, '--no-walk=unsorted', '--stdin', '-z', '--format=%H%x00%an%x00%s%x00%B'], { input }))
   return commits.map((commit) => ({ ...commit, ...details.get(commit.hash) }))
 }
 
@@ -51,8 +51,9 @@ function readMerges(root, { workItemsDir, reference, knownIds, windowCommits }) 
   return [...found].flatMap(([id, hash]) => (hash ? [{ hash, id, kind: 'merge' }] : []))
 }
 
-// What historySection reads of a repository; `documents`: it holds the work item documents.
-function readRepository({ repository, root, template, documents }, config, { knownIds, generatedAt, reference }) {
+// What historySection reads of a repository; `documents`: it holds the work item documents. The
+// branches attach the commits of that repository only: `branches` are those of the documents.
+function readRepository({ repository, root, template, documents }, config, { knownIds, generatedAt, reference, branches }) {
   const shallow = gitRaw(root, ['rev-parse', '--is-shallow-repository']).trim() === 'true'
   const graph = readCommitGraph(root)
   const commits = readWindowCommits(root, graph, generatedAt)
@@ -60,7 +61,8 @@ function readRepository({ repository, root, template, documents }, config, { kno
   const decisions = documents
     ? [...readDecisions(root, { workItemsDir, knownIds, graph, windowCommits: commits, shallow }), ...readMerges(root, { workItemsDir, reference, knownIds, windowCommits: commits })]
     : []
-  return { repository, template, shallow, commits, decisions }
+  const attachments = documents ? branchAttachments({ graph, ...branches }) : new Map()
+  return { repository, template, shallow, commits, decisions, attachments }
 }
 
 // commitFormat of the project, null without convention; a refused one attaches nothing and is warned.
@@ -74,11 +76,12 @@ function subjectTemplate(config) {
 
 // What historySection reads: the list of the repositories, their commits of the window and their
 // decisions, and why the merges cannot be read. `knownIds` (a Map by id): the known work items.
-// `reference`: revision of the reference branch, undefined when unknown.
-export function historyInputs(projectRoot, config, generatedAt, knownIds, reference) {
+// `reference`: revision of the reference branch, undefined when unknown. `branches`: { refs, versions,
+// referenceBranch } for branchAttachments, from the refs already read with the index.
+export function historyInputs(projectRoot, config, generatedAt, knownIds, reference, branches) {
   const repositories = [{ repository: 'project', root: projectRoot, template: subjectTemplate(config), documents: atelierRootOf(projectRoot, config) === projectRoot }]
   return {
-    repositories: repositories.map((repository) => readRepository(repository, config, { knownIds, generatedAt, reference })),
+    repositories: repositories.map((repository) => readRepository(repository, config, { knownIds, generatedAt, reference, branches })),
     mergesUnavailable: reference ? null : 'no-reference-branch',
   }
 }
