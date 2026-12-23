@@ -64,18 +64,13 @@ export function runChecksOnce(projectRoot, config, { force = false } = {}) {
   }
   const failure = runChecks(projectRoot, config, checksPlan(config, null), null)
   if (!failure && tree !== null) {
-    recordFullGreen(projectRoot, tree)
+    try {
+      writeGateState(projectRoot, withGreen(cachedGateState(projectRoot), tree, 'full'))
+    } catch {
+      // The pass is only a cache: failing to record it means running the checks again next time.
+    }
   }
   return { failure, reused: false }
-}
-
-// Records that every check passed with its full command on `tree`, keeping the other keys of the state.
-function recordFullGreen(projectRoot, tree) {
-  try {
-    writeGateState(projectRoot, withGreen(cachedGateState(projectRoot), tree, 'full'))
-  } catch {
-    // The pass is only a cache: failing to record it means running the checks again next time.
-  }
 }
 
 // Writes the gate state atomically, so that a run of the checks in parallel never reads half a file (and
