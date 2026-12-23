@@ -19,7 +19,7 @@ Un petit domaine `user` remplace `gitUserName` : `lib/user.mjs` (pur) choisit le
 - `lib/cli.mjs` : commande `set-user`
 - `test/user.test.mjs` (nouveau), `test/helpers.mjs`, `test/helpers-adr.mjs`, `test/adr-companion.test.mjs`, `test/companion-flow.test.mjs`
 - `skills/set-user` (nouvelle), `skills/sign`, `skills/adr`, `skills/close`, `skills/init`
-- `site/` : `projet/installation.md`, `guide/demarrage-rapide.md`, `cycle/signature.md`, `cycle/cloture.md`, `reference/configuration.md`, `reference/commandes.md`, `reference/limites.md`
+- `site/` : `projet/installation.md`, `guide/demarrage-rapide.md`, `cycle/signature.md`, `cycle/cloture.md`, `reference/configuration.md`, `reference/commandes.md`, `reference/limites.md`, `reference/mises-a-jour.md`
 - `plugin.json` : version mineure
 
 ## Tranches
@@ -33,7 +33,7 @@ Un petit domaine `user` remplace `gitUserName` : `lib/user.mjs` (pur) choisit le
    - `set-user` : `disable-model-invocation: true`, nom entre apostrophes, rien tiré de git. `sign` : lecture de `userName` dans le premier `status --json`. `close` : lecture avant `atelier use`, recopie dans « Validé par ». `adr` : renvoi au rejet et au `--check`. `init` : une phrase.
    - Essai après le push et avant la revue de la tranche, dans une session cloud au plugin de la branche : `/atelier:adr 0065` refusée, `/atelier:set-user`, puis relance ; consigné dans `decisions.md`.
 4. Site et version mineure — AC couverts : AC-10 — TDD : non
-   - Retirer `git config user.name` des pages ; section « Mise à jour vers 0.42 » dans `projet/installation.md` (numéro à confirmer selon `main`) ; `npm run build` dans `site/` ; `npm run version:minor`.
+   - Retirer `git config user.name` des pages ; section « Mise à jour vers 0.44 » en haut de `reference/mises-a-jour.md` ; `npm run build` dans `site/` ; `npm run version:minor`.
 
 ## Risques et points d'attention
 - Refus placé trop tard (contrôles lancés, index git modifié) : relire ligne à ligne `spec.mjs`, `adr.mjs` et `close.mjs`.

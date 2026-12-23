@@ -109,3 +109,8 @@ Une entrée écrite par l'IA sans accord de l'utilisateur, à tout niveau de sup
 - Contexte : session cloud avec le plugin de la branche, sans `ATELIER_USER` dans l'environnement ni dans les réglages au départ
 - Déroulé : `/atelier:adr 0065` refuse et renvoie à `/atelier:set-user`, sans rien écrire ; l'utilisateur lance `/atelier:set-user Opack` ; `/atelier:adr 0065 accepter`, relancée dans la même session, aboutit et écrit « ADR 0065 acceptée par Opack »
 - Conséquence : la partie d'AC-9 à essayer est vérifiée ; il reste à vérifier en revue que la skill est réservée à l'utilisateur et ne propose aucun nom tiré de git
+
+## 2026-12-23 : la rupture s'annonce dans `reference/mises-a-jour.md`, pour la version 0.44
+- Contexte : `main`, fusionnée avant la tranche 3, est en 0.43 et réunit les annonces de rupture dans cette page
+- Écarté : garder l'annonce dans `projet/installation.md`, comme au plan, parce que cette page n'a plus de section de mise à jour par version
+- Conséquence : tranche 4 du plan modifiée ; `projet/installation.md` ne décrit que le réglage du nom
