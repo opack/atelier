@@ -24,7 +24,7 @@ Déroulé de la passe :
 - `plugins/atelier/agents/` : consigne de rôle des sept autres agents ; classement du code supprimable dans `overfit-checker` et `reviewer`, d'un test redondant dans ces deux-là et `test-reviewer`
 - `plugins/atelier/lib/cli/next-step.mjs` : une fois la trace d'`overfit-checker` enregistrée, le code commité se compte depuis le début de la tranche ; test dans `test/next-step.test.mjs`
 - `site/fondations/principes.md` : huitième principe
-- `site/cycle/implementation.md`, `site/cycle/revue.md`, `site/agent/revue.md`, `site/reference/commandes.md` : la passe, les deux commits, le code supprimable
+- `site/cycle/implementation.md`, `site/cycle/revue.md`, `site/agent/revue.md`, `site/reference/commandes.md` : la passe, les deux commits, le code supprimable ; dans `commandes.md`, le calcul de `codeCommitted` (RD5)
 - `site/cycle/tests.md`, `site/fondations/supervision.md` : classement d'un test redondant ; premier commit sans question ; moment où s'enregistre la trace d'`overfit-checker` (`implementation.md` aussi)
 - `site/guide/vue-ensemble.md` : ligne de l'étape 5
 - `plugins/atelier/.claude-plugin/plugin.json` : version mineure, par `npm run version:minor`
