@@ -263,4 +263,12 @@ describe('atelier check-commits and the commits closing a follow-up of another w
     assert.equal(result.status, 2, result.output)
     assert.match(result.output, /fix\(cli\): \[FIX-22\] close FIX-22\/F1/)
   })
+
+  it('signale l’annulation de la fermeture d’une suite, pas la fermeture elle-même [FIX-130 AC-10]', () => {
+    const closing = 'docs(work-items): [FIX-22] close FIX-22/F1'
+    const result = checkCommits(branchWithClosings([closing, `Revert "${closing}"`]))
+    assert.equal(result.status, 2, result.output)
+    const reported = result.output.split(/\r?\n/).filter((line) => line.startsWith('- ')).map((line) => line.replace(/^- \S+ /, ''))
+    assert.deepEqual(reported, [`Revert "${closing}"`])
+  })
 })
