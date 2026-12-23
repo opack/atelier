@@ -254,3 +254,23 @@ Informations : remarques du relecteur sans rien à trancher, sans identifiant ; 
   - Garder un test en ne le nommant plus preuve (RD26) ne convient qu'à un test jugé durable ; sinon la revue le relève en `RD`.
   - Le site ne décrit pas le test de chantier découvert après coup ; il ne contredit rien.
 - Bilan de la revue : RB1 et RD36 réglés, aucune régression.
+
+## Revue 3 : chantier : 2026-12-23
+- Commit revu : eccfa2146d9bbf135aa2ec6f12b3f11b1a41c3f2
+- Base : fb59c89c6b1df3ee5e340b1ef596b4f406782c5f (base de fusion avec `origin/main`)
+- Portée de la relecture : `7c8453b..HEAD`, la revue enregistrée étant devenue obsolète : fusion de `main` (FEAT-99) et version 0.42.0, 0.41.0 étant prise
+
+### Bloquant
+| Point | Fichier | Traitement |
+|---|---|---|
+| Aucun | | |
+
+### À discuter
+| Point | Fichier | Traitement |
+|---|---|---|
+| Aucun | | |
+
+- Informations :
+  - Conflits de `CLAUDE.md` et de la version bien résolus ; FEAT-99 (réutilisation d'un passage vert) ne contredit pas le dernier lancement d'une preuve.
+  - `report.md`, pas encore commité : une piste écartée sans source, remplacée ; nombre de revues et résultats de tests mis à jour.
+- Bilan de la revue : aucun point.
