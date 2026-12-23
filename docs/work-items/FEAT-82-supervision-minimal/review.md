@@ -93,3 +93,4 @@ Informations : remarques du relecteur sans rien à trancher, sans identifiant ; 
   - Un titre proche de « À discuter » passe en catégorie 1 sans test : vérifié à la main, absent du dépôt.
   - Le contrat de `helpers-decisions.mjs` ne cite, pour `reference`, que le titre proche de « Bloquant » : incomplet, pas faux.
 - Bilan de la revue : correction vérifiée, aucun point nouveau. Autopilot mené en mode `direct` (AC-17).
+- Validée par : utilisateur (supervision light, mais 1 point(s) attendent l’utilisateur)
