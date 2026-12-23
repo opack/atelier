@@ -12,7 +12,7 @@ signed_at: 2026-12-10
 adrs_reviewed: 0045
 slice_tdd: yes
 tests_reviewed_at: 2026-12-23
-tests_commit: 
+tests_commit: b023e37
 slice: 1
 overfit_checked_at: 
 ---
@@ -152,3 +152,4 @@ Dépôts jetables des tests avec un `package.json` ou un `plugin.json` et un scr
 - 2026-12-23 : tests rouverts (gel quitté : 3e01959) (Claude) : OD1 : ajouter un test AC-9 où la branche par défaut, fusionnée après la montée, change un fichier déclaré
 - 2026-12-23 : tests regelés : 1a71d07
 - 2026-12-23 : tests rouverts (gel quitté : 1a71d07) (Claude) : RD1 et RD4 : ajouter un test AC-10 (un fichier absent de tous les commits lus reste compté comme du code), un test AC-1 (chemins ./package.json, a//b et a\b refusés dans files) et un test AC-10 (octet non UTF-8 changé sur la ligne de version)
+- 2026-12-23 : tests regelés : b023e37
