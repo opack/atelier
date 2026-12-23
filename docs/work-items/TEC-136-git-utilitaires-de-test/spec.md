@@ -4,7 +4,7 @@ type: TEC
 title: Moins de git dans les utilitaires de test
 status: draft
 tdd: no
-supervision: full
+supervision: light
 branch: tec/TEC-136-git-utilitaires-de-test
 created_at: 2026-12-23
 rel_parent: EPIC-55
