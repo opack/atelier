@@ -118,6 +118,21 @@ describe('merges of the history', () => {
     assert.deepEqual(kindsOf(history, 'FEAT-1'), [['merge', merged]])
   })
 
+  it('commit de fusion qui livre plusieurs chantiers : la fusion de chacun est montrée à ce commit [FEAT-90 AC-7]', () => {
+    const directory = historyRepository()
+    git(directory, 'switch', '-q', '-c', 'epic/EPIC-9-x')
+    writeSigned(directory, 'FEAT-1', { status: 'done' })
+    const first = commitAt(directory, 'docs(work-items): [FEAT-1] close', { at: beforeNow(10) })
+    writeSigned(directory, 'FEAT-2', { status: 'done' })
+    const second = commitAt(directory, 'docs(work-items): [FEAT-2] close', { at: beforeNow(9) })
+    git(directory, 'switch', '-q', 'main')
+    mergeStyles['commit de fusion'](directory, 'epic/EPIC-9-x', beforeNow(5))
+    const merged = headOf(directory)
+    const { history } = historyOf(directory)
+    assert.deepEqual(kindsOf(history, 'FEAT-1'), [['merge', merged], ['signature', first]])
+    assert.deepEqual(kindsOf(history, 'FEAT-2'), [['merge', merged], ['signature', second]])
+  })
+
   it('chantier fusionné avant la fenêtre et retouché dedans : aucune fusion montrée, à côté d’un chantier fusionné dans la fenêtre [FEAT-90 AC-7]', () => {
     const directory = historyRepository()
     workOnBranch(directory, 'FEAT-1', { signed: 50, closed: 45 })
