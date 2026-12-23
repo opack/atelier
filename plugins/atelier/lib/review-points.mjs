@@ -15,8 +15,6 @@ const NORMALIZED_POINT_TABLES = POINT_TABLES.map(normalize)
 
 const POINT_COLUMNS = [REVIEW.columns.point, REVIEW.columns.file, REVIEW.columns.treatment]
 
-const LEGACY_ROUND = new RegExp(`^${escapeRegExp(REVIEW.legacyRound)}\\b`)
-
 const RESUMED = REVIEW.markers.resumed
 const FORMER_PREFIX = REVIEW.markers.formerly
 
@@ -42,6 +40,10 @@ function parsePointCell(cell) {
   return { id: `${match[1]}${match[2]}`, marker, title: match[5] }
 }
 
+// `- Commit revu : <hash>[ …]`: the commit a review section says it reviewed (hash first, backticks
+// tolerated, any text after it); a value that does not start with a hash (`HEAD`, a branch) is not read.
+const REVIEWED_COMMIT_LINE = new RegExp(`^\\s*[-*]\\s*${escapeRegExp(REVIEW.reviewedCommit)}\\s*:\\s*\`?([0-9a-f]{4,40})\\b`, 'iu')
+
 const isDelimiterRow = (line) => line.trim().startsWith('|') && tableCells(line).every((cell) => /^:?-+:?$/.test(cell))
 
 // Reads the points of a review.md: one section per `## ` heading, the point tables being those under
@@ -54,9 +56,8 @@ const isDelimiterRow = (line) => line.trim().startsWith('|') && tableCells(line)
 // checks, a row skipped would be lost. `Aucun` rows are skipped.
 // Each section also lists what would make points vanish unseen: `nearTables`, the `###` titles
 // close to a point table title (`### Bloquants`), and `strays`, the rows outside a point table
-// whose first cell starts with a point id.
-// `legacy` is true for a review.md written before FEAT-7 (`## Tour …` sections), which the review
-// checks leave alone.
+// whose first cell starts with a point id. It also carries `commit`, the hash of its first
+// `- Commit revu :` line whose value starts with a hash (null when none).
 export function parseReviewPoints(text) {
   const sections = []
   let section = null
@@ -71,7 +72,7 @@ export function parseReviewPoints(text) {
       table = null
       nearTable = false
       if (heading[1] === '##') {
-        section = { title: heading[2], rows: [], nearTables: [], strays: [] }
+        section = { title: heading[2], commit: null, rows: [], nearTables: [], strays: [] }
         sections.push(section)
       } else if (POINT_TABLES.includes(heading[2])) {
         table = heading[2]
@@ -80,6 +81,12 @@ export function parseReviewPoints(text) {
         section.nearTables.push({ title: heading[2], line: index + 1 })
       }
       return
+    }
+    if (section && section.commit === null) {
+      const commit = REVIEWED_COMMIT_LINE.exec(line)
+      if (commit) {
+        section.commit = commit[1]
+      }
     }
     if (!section || !line.trim().startsWith('|') || isDelimiterRow(line)) {
       return
@@ -120,7 +127,7 @@ export function parseReviewPoints(text) {
       line: index + 1,
     })
   })
-  return { legacy: sections.some((candidate) => LEGACY_ROUND.test(candidate.title)), sections }
+  return { sections }
 }
 
 // A `###` title that reads like a point table title without being one: case, accents and `*`
@@ -142,7 +149,7 @@ export function isTreatment(cell) {
 // at close, a point taken for a postponement to another work item would slip through.
 const POSTPONED_TO_SLICE = new RegExp(`^${escapeRegExp(REVIEW.treatments.postponed)}\\p{L}*[^)]*?\\b${escapeRegExp(REVIEW.postponedSlice)}\\s+\\d+`, 'iu')
 
-const isPostponedToSlice = (treatment) => POSTPONED_TO_SLICE.test(treatment.normalize('NFC').trim())
+export const isPostponedToSlice = (treatment) => POSTPONED_TO_SLICE.test(treatment.normalize('NFC').trim())
 
 const REQUALIFIED = new RegExp(`^${escapeRegExp(REVIEW.treatments.requalified)}`, 'iu')
 
@@ -165,11 +172,7 @@ function requalifiedTarget(treatment) {
 // `(repris)` or `(ex-<ID>)` with nothing above to refer to, a `requalifié (<ID>)` that no
 // `<ID> (ex-…)` takes up further down. With `atClose`, a point whose last occurrence is
 // « reporté (tranche N) » is a problem too.
-// A legacy review.md (`## Tour` sections) is not checked.
 export function reviewPointProblems(parsed, { atClose = false } = {}) {
-  if (parsed.legacy) {
-    return []
-  }
   const problems = []
   const lastOccurrence = new Map()
   const newOccurrences = new Map()
@@ -249,11 +252,11 @@ export function reviewPointProblems(parsed, { atClose = false } = {}) {
   return problems
 }
 
-const REVIEW_ID_PREFIXES = ['RB', 'RD', 'SB', 'SD', 'OB', 'OD']
+const REVIEW_ID_PREFIXES = ['RB', 'RD', 'SB', 'SD', 'OB', 'OD', 'AB', 'AD']
 
 // The next number of each review point prefix and the open review points of a work item, from the
 // texts of its review.md, spec.md and decisions.md (null when absent). RB/RD come from the table
-// rows of review.md, `ex-` references included, so that a number is never reused; SB/SD/OB/OD,
+// rows of review.md, `ex-` references included, so that a number is never reused; SB/SD/OB/OD/AB/AD,
 // which have no file of their own, from any mention in spec.md and decisions.md. A point is open
 // when its last occurrence has no recognised treatment; open points are in file order.
 export function nextReviewIds({ reviewText, spec, decisions }) {
@@ -275,7 +278,7 @@ export function nextReviewIds({ reviewText, spec, decisions }) {
       lastOccurrence.set(row.id, { ...row, section: section.title })
     }
   }
-  for (const [, id] of `${spec ?? ''}\n${decisions ?? ''}`.matchAll(/\b((?:SB|SD|OB|OD)\d+)\b/g)) {
+  for (const [, id] of `${spec ?? ''}\n${decisions ?? ''}`.matchAll(/\b((?:SB|SD|OB|OD|AB|AD)\d+)\b/g)) {
     record(id)
   }
   const open = [...lastOccurrence.values()]

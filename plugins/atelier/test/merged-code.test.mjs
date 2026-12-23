@@ -3,7 +3,7 @@ import { writeFileSync } from 'node:fs'
 import { join } from 'node:path'
 import { describe, it } from 'node:test'
 import { codeLogArguments } from '../lib/common.mjs'
-import { atelierOk, atelierRun, commit, commitFiles, git, headOf, makeSlicedRepository, setHeader } from './helpers.mjs'
+import { atelierOk, atelierRun, commit, commitFiles, git, headOf, makeSlicedRepository, setHeader, writeReview } from './helpers.mjs'
 
 const status = (directory) => JSON.parse(atelierOk(directory, 'status', '--json'))
 const reviewPattern = /Implémentation commitée : faire relire : \/atelier:review/
@@ -67,6 +67,7 @@ describe('code apporté par une fusion de la branche par défaut', () => {
     const directory = sliceTwoWithoutTdd()
     advanceMain(directory, 'feat/FEAT-20-x', { 'src/main.mjs': 'export const main = 1\n' })
     mergeMain(directory)
+    writeReview(directory, 'FEAT-20', ['tranche 2'])
     const onlyMerge = atelierRun(directory, 'set-reviewed')
     assert.notEqual(onlyMerge.status, 0, onlyMerge.output)
     assert.match(onlyMerge.output, /tranche vide/i)
@@ -100,12 +101,13 @@ describe('code apporté par une fusion de la branche par défaut', () => {
 
     const slice = sliceTwoWithoutTdd()
     withRemote(slice, 'feat/FEAT-20-x')
+    writeReview(slice, 'FEAT-20', ['tranche 2'])
     const result = atelierRun(slice, 'set-reviewed')
     assert.notEqual(result.status, 0, result.output)
     assert.match(result.output, /tranche vide/i)
   })
 
-  it('sans référence à exclure, le calcul actuel s’applique sans erreur [FIX-28 AC-7]', () => {
+  it('sans référence à exclure (pas de branche par défaut, ou branche déjà fusionnée), tout le code commité depuis la revue compte, sans erreur [FIX-28 AC-7]', () => {
     const noDefault = reviewedFix()
     git(noDefault, 'branch', '-m', 'main', 'trunk')
     commitFiles(noDefault, { 'src/after.mjs': 'export const after = 1\n' }, 'fix: after')
