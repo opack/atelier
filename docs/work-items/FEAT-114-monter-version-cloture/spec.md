@@ -12,7 +12,7 @@ signed_at: 2026-12-10
 adrs_reviewed: 0045
 slice_tdd: yes
 tests_reviewed_at: 2026-12-23
-tests_commit: 
+tests_commit: 7c108b4
 slice: 3
 overfit_checked_at: 
 slice_base: 96dba8e8ea056d8941ad192d50c0f353eb43defb
@@ -162,3 +162,4 @@ Dépôts jetables des tests avec un `package.json` ou un `plugin.json` et un scr
 - 2026-12-23 : tests rouverts (gel quitté : 426a0fe) (Claude) : RD5 : ajouter un test AC-3 où le texte français du refus garde ses accents
 - 2026-12-23 : tests regelés : 97f9575
 - 2026-12-23 : tests rouverts (gel quitté : 46634c5) (Claude) : OD8 et OD9 : ajouter un test AC-8 (montée reçue de la branche d’intégration d’un EPIC), un test AC-1 (clé invalide avec none et sur un SPIKE) et un test AC-6 (sans argument sur un chantier done)
+- 2026-12-23 : tests regelés : 7c108b4
