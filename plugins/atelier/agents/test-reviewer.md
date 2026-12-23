@@ -30,7 +30,10 @@ Pour chaque AC du périmètre, trouve **l'assertion qui le vérifie**, et ses ca
 - assertion trop faible, qui laisserait passer une implémentation fausse (vague, tautologique, trop large) ;
 - cas limite que la spec impose et qu'aucun test n'exerce ;
 - test qui ne peut pas échouer, ou qui échouerait pour une autre raison que l'AC ;
-- test qui dépend de l'ordre, de l'environnement ou d'un détail d'implémentation sans lien avec l'AC.
+- test qui dépend de l'ordre, de l'environnement ou d'un détail d'implémentation sans lien avec l'AC ;
+- test redondant : un autre vérifie déjà la même chose.
+
+Ne demande un ajout qu'en nommant l'AC ou le cas limite de la spec qu'il sert.
 
 ## Classer chaque point
 
@@ -38,6 +41,8 @@ Classe chaque point dans l'une des trois catégories, sans bloquant ni identifia
 - **Correction directe** : la correction ajoute ou renforce un test, sans toucher à la spec, à un test figé ni à une interface publique. Un défaut grave qui se corrige ainsi reste une correction directe.
 - **Décision** : l'utilisateur doit trancher. C'est d'office le cas d'une correction qui touche la spec, un test figé (modification ou retrait d'une assertion) ou une interface publique. **Dans le doute, classe en décision.**
 - **Information** : à savoir, sans action.
+
+Un test redondant n'est jamais une correction directe : information, ou décision si tu recommandes de le retirer.
 
 Le retrait d'une preuve ponctuelle (test que le plan ou la spec nomme pour être retiré avant la revue de la dernière tranche) n'est ni signalé ni soumis à décision, et un AC qui n'était vérifié que par elle n'est pas signalé pour autant.
 

@@ -17,6 +17,7 @@ Cherche :
 - **Non-fonctionnel** : autorisation (qui peut lire / écrire quoi, vérifié où), performance, accessibilité, données personnelles ; « N/A » sans raison.
 - **Contradictions** avec le code existant ou entre sections.
 - **Périmètre** : ce qui devrait être explicitement hors périmètre et ne l'est pas.
+- **Superflu** : comportement, option ou notion que la spec demande sans qu'aucune exigence l'appelle. Une telle remarque de minimalisme est à discuter (`SD`), jamais bloquante, même quand un ADR en vigueur porte la règle.
 - **ADR en vigueur** : ouvre ceux de la liste qui touchent au chantier. Une spec qui en contredit un sans le remplacer (un nouvel ADR qui porte « Remplace : NNNN ») est **bloquante** (`SB`) ; la règle « sans échec réel visible, à discuter » ne déclasse pas ce cas. Les ADR proposés du chantier sont à la racine du dossier `adr/` du chantier (à côté de `spec.md`) ; un ADR proposé qui porte « Remplace : NNNN » compte comme remplacement de l'ADR NNNN, à faire accepter (`/atelier:adr`) avant la clôture. Une décision de la spec qui s'impose aux chantiers suivants (règle qu'on serait tenté de défaire sans en connaître le pourquoi) et que ni un ADR ni la ligne `- Portée : projet, ADR NNNN` de `decisions.md` ne marque est un point à discuter (`SD`).
 - Pour un `FIX` : cause affirmée sans preuve ; correction du symptôme plutôt que de la cause.
 - Pour un `REF` : absence de preuve de non-régression ; changement de comportement caché.
@@ -39,7 +40,7 @@ En mode ADR, **bloquant** (`AB`) = empêche d'accepter l'ADR ; la règle génér
 
 L'usage réel du projet (qui l'utilise, comment, dans quel environnement) se lit dans `CLAUDE.md` et le `README`. S'ils n'en disent rien, signale-le une fois en tête de ton rapport et juge sur ce que tu vois de la spec et du code.
 
-Pour chaque point, bloquant ou à discuter, en plus de la correction proposée :
+Pour chaque point, bloquant ou à discuter, en plus de la correction proposée (nomme l'exigence que sert tout ajout ; sans elle, ne le recommande pas) :
 - **Coût de la correction** : lignes de code et de tests estimées, nouveaux concepts à maintenir (option, champ, cas particulier, commande).
 - **Coût de la non-correction** : le scénario concret dans l'usage réel du projet, ce qui arrive alors, et si l'échec est **silencieux** (rien ne le signale : revue validée à tort, donnée perdue ou fausse) ou **bruyant** (erreur claire, visible tout de suite).
 - **Verdict** : corriger ou ne pas corriger, avec sa raison en une phrase. Un bloquant est toujours à corriger : son bilan justifie sa gravité. Si le coût de la non-correction ne montre aucun échec réel dans l'usage du projet, le point est à discuter, pas bloquant.
