@@ -18,6 +18,7 @@ Accepter ou rejeter un ADR est une décision humaine. Tu prépares la décision,
 - L'argument contient, dans n'importe quel ordre, un numéro à 4 chiffres, un choix (`accepter` ou `rejeter`), et éventuellement un modèle et un effort pour le sous-agent.
 - Sans numéro : liste les ADR proposés du chantier (fichiers `NNNN-<slug>.md` à la racine du dossier `adr/` du chantier, hors `rejected/`) avec leur titre, et demande lequel traiter. S'il n'y en a aucun, dis-le et arrête-toi.
 - Sans choix : demande s'il faut l'accepter ou le rejeter.
+- Un refus d'`atelier adr accept` (`--check` compris) ou d'`atelier adr reject` qui cite `/atelier:set-user` tient au nom de la personne qui décide, pas à l'ADR : renvoie vers `/atelier:set-user` et arrête-toi, sans toucher à l'ADR.
 
 ## 2. Rejet
 
@@ -37,7 +38,7 @@ Sur un « oui » :
 
 Avant le premier `--check`, récupère toujours le remote du dépôt qui porte les ADR, une seule fois (un numéro en double ne se voit qu'après récupération) : lis `atelier remote --json` (sans `2>&1`) et applique la règle du remote de `/atelier:new` §3. En projet, `GIT_TERMINAL_PROMPT=0 git fetch --quiet '<remote>'` avec `project.remote`. En compagnon (`mode` vaut `companion` dans `atelier status --json`), `GIT_TERMINAL_PROMPT=0 git -C "<atelierRoot>" fetch --quiet '<remote>'` avec `companion.remote`, jamais le remote du projet ; si `companion` vaut `null`, arrête-toi et relaie `companionProblem`. Le remote vient de la CLI, jamais d'une sortie de git. Remote `null` : pas de fetch (sans aucun remote, dis en une ligne que rien n'est récupéré, sans bloquer ; sinon relaie `push.message` et dis qu'un numéro en double chez un ADR non récupéré ne se verra pas). Fetch en échec : signale-le (même risque) et poursuis, sans bloquer. Ce fetch vaut pour toute la commande : relances de `--check` et acceptation finale comprises, sans nouveau fetch.
 
-`atelier adr accept NNNN --check` contrôle l'ADR sans rien écrire (forme, remplacement, conflit de numéro). S'il refuse, présente ses causes telles quelles et arrête-toi : l'ADR proposé se corrige (ou l'utilisateur renonce), puis la commande se relance.
+`atelier adr accept NNNN --check` contrôle l'ADR sans rien écrire (forme, remplacement, conflit de numéro). S'il refuse (pour le nom : §1), présente ses causes telles quelles et arrête-toi : l'ADR proposé se corrige (ou l'utilisateur renonce), puis la commande se relance.
 
 ### Relecture critique
 
