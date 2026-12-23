@@ -84,3 +84,13 @@ Une entrée écrite par l'IA sans accord de l'utilisateur, à tout niveau de sup
 - Contexte : `atelier set-user --help` réussissait et remplaçait le nom réglé par `--help`, que les signatures suivantes auraient porté
 - Écarté : accepter la limite, parce qu'un agent qui découvre une commande essaie souvent `--help` et que la valeur écrasée est celle qui signe
 - Conséquence : tests rouverts pour ce seul cas ; aucun nom ne peut commencer par un tiret
+
+## 2026-12-23 : `/atelier:set-user` passe tout le texte donné comme un seul nom
+- Contexte : la CLI refuse plus d'un argument, et un nom en deux mots se tape souvent sans guillemets
+- Écarté : transmettre les arguments tels quels, parce que ce nom serait refusé, ou que des guillemets tapés y entreraient
+- Conséquence : la skill retire les guillemets autour du nom et le passe entre apostrophes
+
+## 2026-12-23 : `init` et `adr` ne parlent du nom qu'à un endroit
+- Contexte : `init` a deux variantes, `adr` a trois refus possibles faute de nom
+- Écarté : répéter la consigne à la fin de chaque variante ou à chaque refus, parce que ces copies divergeraient
+- Conséquence : une phrase en tête d'`init`, une règle au §1 d'`adr`
