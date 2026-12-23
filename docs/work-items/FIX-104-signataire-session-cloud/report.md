@@ -76,6 +76,6 @@ Tranche 1 : une revue, aucun point. Tranche 2 : deux revues. Tranche 3 : une rev
 | RB1. Le site dit « la personne qui décide » là où l'ADR 0049 impose « l'utilisateur » | corrigé (f82d2e4) |
 | RD2. « ce qu'il signe » peut désigner atelier | corrigé (27cf686) |
 
-- Verdict :
-- Validé par :
-- Date :
+- Verdict : accepté
+- Validé par : Opack
+- Date : 2026-12-23

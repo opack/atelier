@@ -2,7 +2,7 @@
 id: FIX-104
 type: FIX
 title: Signataire juste en session cloud
-status: signed
+status: done
 tdd: yes
 supervision: full
 branch: fix/FIX-104-signataire-session-cloud
@@ -22,6 +22,7 @@ slice_base: 6e697037cb4718feca8eb724af560a38dfa315cc
 adrs_reviewed: 0065
 last_slice: 4
 reviewed_commit: 397e8ddb623af292442e6f3b15a85b92ec9d763f
+done_at: 2026-12-23
 ---
 
 # FIX-104 Signataire juste en session cloud
