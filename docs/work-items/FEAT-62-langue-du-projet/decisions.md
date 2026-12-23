@@ -119,3 +119,13 @@ Une entrée écrite par l'IA sans accord de l'utilisateur, à tout niveau de sup
 - Résultat : durée en série 312 701 ms ; `git` des tests 48 200 ; `git` de la CLI 1 947 ; `node` 793 ; tous les fichiers de test passent.
 - Conditions : commit `191e5a4`, arbre propre, Node 22.24.0, git 2.43.0, Linux, 4 cœurs, session cloud, un seul passage.
 - Conséquence : après la tranche 14, comparer d'abord les nombres de processus ; les durées ne se comparent que sur une machine équivalente.
+
+## 2026-12-23 : les libellés de `supervision` sortent du vocabulaire, `VOCABULARY` devient un alias
+- Contexte : le plan sort ces textes affichés du vocabulaire, mais `band.test.mjs` et `next-step-supervision.test.mjs` lisent `VOCABULARY.supervision`. La cible est `VOCABULARIES`, qui porte toutes les langues.
+- Écarté : les garder dans `VOCABULARY` seul, parce que `VOCABULARY` et `VOCABULARIES.fr` resteraient deux objets différents ; les laisser dans chaque langue, parce que ce ne sont pas des termes de documents.
+- Conséquence : les libellés vont dans une constante à part ; les deux fichiers de tests changent de source, pas de textes attendus ; `VOCABULARY` est `VOCABULARIES.fr`, le temps de convertir ses usages.
+
+## 2026-12-23 : deux points du plan placés dans les tranches 2 et 3
+- Contexte : le plan limite `docs.test.mjs` aux fichiers `.md` dès la tranche 1 et ne rattache à aucune tranche la règle d'architecture qui exige `vocabulary` à chaque appel dans `lib/`.
+- Écarté : les faire à la tranche 1, parce que `templates/en/` n'existe pas encore et que la règle ne contrôlerait aucun code.
+- Conséquence : `docs.test.mjs` est modifié à la tranche 3 (accord de l'utilisateur donné) ; la règle d'appel s'écrit à la tranche 2, sous AC-15, et refuse aussi une fonction concernée passée telle quelle à `.map(…)`.
