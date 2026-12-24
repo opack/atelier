@@ -303,3 +303,7 @@ Conséquence : comme sur `main`, la revue du chantier reprend tous les reports �
 - La délégation par niveau est un tableau dans `signature.md`. Écarté : une longue parenthèse dans la liste des étapes.
 - La note de version propose d'amender en `light` un chantier déjà signé `minimal`. Écarté : annoncer la rupture sans moyen de garder l'ancienne conduite.
 - `vue-ensemble.md` et `pret-pour-ia.md`, hors du plan, sont corrigés aussi. Écarté : s'en tenir à la liste, ces pages disaient que l'utilisateur valide toujours le plan et les tranches.
+
+## 2026-12-24 : le site ne fait pas d'état des lieux (RD21)
+- Le site présente la méthode : la mention « le mode direct n'a pas encore été éprouvé de bout en bout » est supprimée, pas remplacée par un compte rendu d'essai. Choix de l'utilisateur.
+- Écarté : écrire que ce chantier a éprouvé le mode direct. Ce constat relève du bilan (AC-17).

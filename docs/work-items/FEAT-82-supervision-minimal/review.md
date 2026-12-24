@@ -360,3 +360,29 @@ Informations : remarques du relecteur sans rien à trancher, sans identifiant ; 
   - RD3, reporté de la tranche 1, repris après coup (oublié du brief, rattrapé par `atelier review-ids`) : jugé réglé par le relecteur, essais à l'appui.
 - Bilan de la revue : aucun point nouveau, RD3 fermé. Autopilot mené en mode `direct` (AC-17).
 - Validée par : IA (supervision light et aucun point n’attend l’utilisateur)
+
+## Revue 1 : tranche 10 : 2026-12-24
+- Commit revu : 4d95a517a9fc6e8953b0599e2cebb25b51022631
+- Base : 192a09b2041dc5318e296ca9ac802a41c2cec8d4 (slice_base)
+
+### Bloquant
+| Point | Fichier | Traitement |
+|---|---|---|
+| Aucun | | |
+
+### À discuter
+| Point | Fichier | Traitement |
+|---|---|---|
+| RD16. La règle du commit sans question a perdu sa limite à `light` | `site/fondations/supervision.md` | corrigé (8d63a10) |
+| RD17. La limite sur les tests modifiés avant le premier gel décrit un cas impossible | `site/reference/limites.md` | corrigé (8d63a10) |
+| RD18. « Réouverture impossible » est faux dans une tranche numérotée | `site/reference/limites.md`, `site/cycle/tests.md` | corrigé (8d63a10, complété en 08aa432) |
+| RD19. « La seule revue hors de ce plafond » contredit la phrase d'avant | `site/cycle/revue.md` | corrigé (8d63a10) |
+| RD20. Deux phrases oublient une règle de `minimal` | `site/agent/modes.md`, `site/cycle/implementation.md` | corrigé (8d63a10) |
+| RD21. Le site dit encore que le mode direct n'a pas été éprouvé de bout en bout | `site/agent/autopilot.md`, `site/reference/limites.md` | corrigé (08aa432, mention supprimée, choix de l'utilisateur) |
+
+- Informations :
+  - `site/reference/commandes.md` définit `waiting` par « ce qui attend l'utilisateur » ; en `minimal`, l'IA le règle, comme le dit `supervision.md`.
+  - `site/fondations/supervision.md` ne cite pas `/atelier:plan` parmi les commandes aux sollicitations complètes : oubli antérieur au chantier.
+  - `site/guide/demarrage-rapide.md` décrit la conduite de `full` sans le dire : c'est la valeur par défaut.
+  - AC-17 se conclut au bilan.
+- Bilan de la revue : six points, cinq corrections directes et une décision de l'utilisateur. Fusion de `main` relue, règles des deux chantiers gardées. Autopilot mené en mode `direct` (AC-17).
