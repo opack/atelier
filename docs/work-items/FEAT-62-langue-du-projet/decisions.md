@@ -370,3 +370,14 @@ Une entrée écrite par l'IA sans accord de l'utilisateur, à tout niveau de sup
 - Contexte : depuis le déplacement de RD14, quatre imports ne servent plus dans `templates-command.test.mjs` (`pointTo`, `clientWithDecoys`, `companionRepository`, `writeRegistry`).
 - Décision de l'utilisateur : rouvrir les tests maintenant et les retirer, avant le commit de la tranche.
 - Options écartées : ne rien faire ; attendre la tranche 12, qui aurait demandé la même réouverture.
+
+## 2026-12-24 : `atelier status --json` donne la consigne de langue en texte prêt
+- Contexte : la spec veut que la consigne se lise dans `atelier status --json`, sans fixer la clé (interface publique).
+- Décision de l'utilisateur : `languageInstruction`, à la racine, le même texte qu'au démarrage de session et dans `atelier use` ; il existe aussi sans chantier actif, dans la langue du projet.
+- Écarté : un objet `language` et des paires de termes, parce que chaque skill devrait le remettre en phrases et qu'aucun programme ne le lit.
+
+## 2026-12-24 : `lib/` ne passe plus `VOCABULARY` à un appel ; l'alias reste jusqu'à FEAT-63
+- Contexte : la décision du 2026-12-23 interdisait tout `VOCABULARY` dans `lib/` à la tranche 12. Il reste deux usages légitimes : la valeur par défaut des fonctions, dont dépendent les tests figés, et des textes affichés, en français jusqu'à FEAT-63.
+- Décision de l'utilisateur : la règle d'appel refuse le français donné en dur comme vocabulaire (`VOCABULARY` ou `VOCABULARIES.fr`), sans liste d'exceptions.
+- Écarté : interdire hors d'une liste d'une vingtaine d'exceptions ; supprimer l'alias, qui garderait le même français en dur sous un autre nom et rouvrirait dix fichiers de tests.
+- Conséquence : remplace la fin de la décision du 2026-12-23 sur la règle d'appel.
