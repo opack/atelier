@@ -75,6 +75,44 @@ claude plugin marketplace update atelier && claude plugin update atelier@atelier
 
 Puis redémarrer Claude Code.
 
+### Passage à la version 0.41.0
+
+La version 0.41.0 ajoute la [langue des documents](../reference/configuration#langue-des-documents) et change des formats lus par atelier. Il n’y a ni migration ni lecture de l’ancien format : un projet existant est à corriger à la main sur les points suivants.
+
+**`slice: chantier` devient `slice: work-item`.**
+
+- Refusé : toute spec qui porte encore `slice: chantier` est illisible. Les chantiers clos sont concernés aussi, car leur en-tête garde cette valeur : leurs suites ne sont plus lues.
+- Correction : remplacer la valeur à la main dans l’en-tête de chacune de ces specs, puis commiter. La garde refuse cette édition à l’agent. Les specs des autres branches et des [compagnons](./compagnon) sont à corriger aussi. `atelier list --all` montre « illisible » les chantiers restants.
+
+**Titres de section d’une spec : accents et mots entiers exigés.**
+
+- Refusé : un titre sans ses accents (« Criteres d’acceptation ») ou dont le dernier mot se prolonge (« Questions » pour « Question »). La section est dite absente, et le message cite le titre attendu.
+- Correction : écrire le titre du template. Dans une spec signée, par amendement (`/atelier:amend`).
+
+**Ligne de libellé seul.**
+
+- Refusé : une section de spec qui ne contient que des libellés suivis de deux-points est vide, y compris quand l’espace manque avant les deux-points (« Sécurité: »).
+- Correction : écrire le contenu après le libellé.
+
+**Clé `language`.**
+
+- Refusé : une clé `language` déjà présente dans `.claude/atelier.json` ou dans l’en-tête d’une spec, avec une autre valeur que `fr` ou `en`.
+- Correction : la retirer, ou lui donner l’une de ces deux valeurs.
+
+**ADR accepté sans titre reconnu.**
+
+- Refusé : un ADR dont aucun titre de section n’est celui d’un template d’atelier (« Context and Problem Statement », par exemple), ou qui mêle les deux langues, est signalé par `atelier adr list` et ne peut plus être remplacé.
+- Correction : renommer ses titres à la main, avec au moins un des titres d’une langue (`## Contexte`, `## Décision`, `## Alternatives rejetées`, `## Conséquences`, ou `## Context`, `## Decision`, `## Rejected alternatives`, `## Consequences`) et aucun de l’autre, puis commiter. La garde refuse cette édition à l’agent.
+
+**Codes JSON et sources renommés.** Aucune commande ne refuse rien ici : les scripts qui lisent ces sorties sont à adapter.
+
+| Sortie | Avant | À partir de 0.41.0 |
+|---|---|---|
+| Étape de `atelier list --json` et `overview --json` | `chantier-review` | `work-item-review` |
+| `scope` de `atelier review-ids --json` | `chantier`, `tranche N` | `work-item`, `slice N` |
+| `sources` de `atelier agent-settings` | `utilisateur`, `recommandé` | `user`, `recommended` |
+| `schemaVersion` de `atelier overview --json` | 1 | 2 |
+
 ## Tester une version en cours
 
 ```bash

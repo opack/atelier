@@ -21,8 +21,9 @@ Elle s’applique avant chaque écriture par les outils d’édition de Claude C
 | 5 | **En-tête de spec** : `status`, `signed_by`, `signed_at`, `done_at`, `tests_commit`, `reviewed_commit`, `reviewed_companion_commit`, `branch`, `slice`, `slice_base`, `slice_tdd`, `last_slice`, `spec_reviewed_at`, `tests_reviewed_at`, `overfit_checked_at`, `adrs_reviewed` | Ne changent que par la commande `atelier` |
 |   | `tdd` | Libre en brouillon ; ensuite, seulement par `atelier set-tdd`, tracé en amendement |
 |   | `id`, `type` | Figés dès que la spec n’est plus en brouillon |
+|   | `language` | Figée dès que la spec n’est plus en brouillon : ni ajoutée, ni changée, ni retirée, amendement compris (voir [Langue des documents](#langue-des-documents)) |
 |   | Réécriture complète d’une spec non brouillon (`abandoned` compris) | Refusée |
-|   | Corps ou autre champ d’en-tête d’une spec non brouillon | Refusés sans nouvelle entrée datée à la fin de « Amendements » ; entrées existantes intouchables ; une seule section (voir [Amender la spec](../cycle/amendement)) |
+|   | Corps ou autre champ d’en-tête d’une spec non brouillon | Refusés sans nouvelle entrée datée à la fin de « Amendements » (`## Amendments` dans une spec en anglais) ; entrées existantes intouchables ; une seule section (voir [Amender la spec](../cycle/amendement)) |
 |   | Édition de spec impossible à vérifier, version commitée illisible | Refusée |
 | 6 | **Chemins libres** (`freePaths`) | Autorisés |
 | 7 | **Débrayage actif** sur la branche | Autorisé |
@@ -52,11 +53,15 @@ Le contrôle s’exécute quand l’agent s’apprête à rendre la main.
    Les contrôles tournent dans l’ordre de la configuration, le premier échec arrête la série, et le message cite la commande réellement lancée. Un passage n’est un vert complet que si toutes les commandes lancées étaient complètes ; sinon, c’est un vert réduit, qui ne vaut pas pour `atelier checks`, `close-check` ni `set-status done` : ils lancent alors les commandes complètes. Voir [La commande réduite](../guide/commande-reduite).
 6. **Anti-boucle** : si l’agent bute sans rien changer à l’arbre de travail depuis le blocage précédent, il est autorisé à s’arrêter, et l’échec est montré à l’utilisateur une seule fois. Les contrôles ne sont pas relancés sur un état connu comme rouge. Tant que l’agent fait progresser le code, il continue d’itérer.
 
+Quand le chantier actif est [illisible](#langue-des-documents), la phase vient du seul en-tête de sa spec, les contrôles du projet tournent comme d’ordinaire et le message nomme la spec à corriger.
+
 En cas d’erreur, ce hook ne bloque pas, mais signale l’erreur.
 
 ## Démarrage d’une session
 
 Au démarrage d’une session, le hook rappelle la branche, le chantier actif, son statut, son niveau de supervision (hors EPIC), ses documents, l’état de sa revue et la prochaine étape. Avec un [compagnon](../projet/compagnon#cycle-d-un-chantier-en-compagnon), le démarrage change : il nomme le compagnon, injecte la section « Process » rendue pour sa configuration, et donne le motif quand le compagnon est inutilisable.
+
+Le hook donne aussi la [consigne de langue](#consigne-de-langue) et signale une [langue](#langue-des-documents) inconnue dans la configuration, ou un chantier actif illisible, sans échouer. En compagnon, la section « Process » injectée est dans la langue du projet ; une langue inconnue ou une convention refusée la remplace par « Section Process non rendue : … ».
 
 Sans chantier actif (hors HEAD détachée), le hook liste aussi les chantiers ouverts sans `branch:` (un EPIC sans branche d’intégration est exclu) en proposant `/atelier:use <ID>`. Il signale un pointeur `.atelier/pointer.json` illisible (traité comme vide) ou ses entrées invalides (ignorées).
 
@@ -69,7 +74,7 @@ atelier · FEAT-35 Lister les chantiers · tranche 2/5 · tests d’abord · sup
 Tests d’abord : écrire les tests, vérifier qu’ils échouent, les commiter (aucune implémentation) : /atelier:write-tests
 ```
 
-- **Première ligne** : identifiant du chantier et son titre, la tranche en cours (ou « revue du chantier »), la phase (« à planifier », « tests d’abord », « implémentation », « implémentation sans TDD », « brouillon », « clos »…), les avertissements « débrayage » et « revue obsolète », puis la branche.
+- **Première ligne** : identifiant du chantier et son titre, la tranche en cours (ou « revue du chantier »), la phase (« à planifier », « tests d’abord », « implémentation », « implémentation sans TDD », « brouillon », « clos », « illisible » pour un chantier dont la spec porte une [valeur inconnue](#langue-inconnue)…), les avertissements « débrayage » et « revue obsolète », puis la branche.
 - **Niveau de supervision** : pour un chantier hors EPIC, un segment « supervision complète », « supervision légère » ou « supervision minimale » suit la phase ; « supervision invalide » quand il ne peut pas être résolu ; le segment passe en avertissement quand la spec ou la configuration a un problème de supervision. Un EPIC ou un chantier sans spec n’en affiche pas.
 - **Fork** : un segment « fork de `<branche>` », en avertissement, quand le chantier est mené en fork (`use --here`) : `<branche>` est le `branch:` de l’arbre courant.
 - **Seconde ligne**, grisée : la prochaine étape, celle de `/atelier:status`.
@@ -141,6 +146,7 @@ Créé par `/atelier:init`, puis modifié par l’utilisateur : l’agent ne peu
 |---|---|---|
 | `workItemsDir` | `docs/work-items` | Dossier des chantiers, sans `/` final. |
 | `adrDir` | `docs/adr` | Dossier des ADR, sans `/` final. |
+| `language` | `fr` | Langue du projet : celle des nouveaux chantiers et de la section Process, `fr` ou `en` (voir [Langue des documents](#langue-des-documents)). |
 | `checks` | `[]` | Contrôles lancés en fin de tour, dans l’ordre. Chacun a un nom (`name`) et une commande complète (`command`), et peut déclarer une commande réduite (`reducedCommand`, voir ci-dessous). |
 | `checkTimeoutSeconds` | `300` | Durée maximale d’un contrôle. |
 | `freePaths` | `docs/**`, `.claude/**` (sauf `atelier.json`), `CLAUDE.md`, `README.md`, `.gitignore` | Modifiables sans chantier signé. |
@@ -152,6 +158,38 @@ Créé par `/atelier:init`, puis modifié par l’utilisateur : l’agent ne peu
 | `staleDays` | 14 | Nombre de jours sans commit sur la branche d’un chantier commencé au-delà duquel `atelier list --problems` et la section « Incohérences » de la page de `atelier overview` le disent à l’arrêt. Entier strictement positif ; une autre valeur est ignorée au profit de 14 (valeur par défaut), avec l’avertissement `invalid-stale-days` (sur la sortie d’erreur pour `atelier list --problems` en texte, seulement dans `warnings` avec `--json`, dans la page pour `atelier overview`). |
 | `epicPriority` | aucune | Liste d’identifiants d’EPIC, du plus prioritaire au moins prioritaire (casse ignorée, un doublon garde son premier rang). `atelier list --ready` trie chaque chantier selon le premier EPIC listé parmi ses ancêtres, puis par numéro ; les autres passent après. Un identifiant inconnu ou qui n’est pas un EPIC est ignoré avec un avertissement ; une valeur qui n’est pas une liste de chaînes est ignorée en entier. |
 | `supervision` | (absent : `full`) | Niveau de supervision par défaut des chantiers : `full`, `light` ou `minimal` (voir [La supervision](../fondations/supervision)). Une valeur hors de ces trois, ou qui n’est pas du texte, est une erreur signalée par `atelier check-spec` et `atelier status`, jamais un repli ; `""` vaut « non déclaré ». Le champ `supervision` de la spec l’emporte. Sans effet sur un EPIC. |
+
+## Langue des documents
+
+La clé `language` règle la langue des documents. Deux valeurs sont admises : `fr` (valeur par défaut) et `en`. Elle se déclare à deux endroits, de portées différentes :
+
+| Emplacement | Portée | Sans la clé |
+|---|---|---|
+| `.claude/atelier.json` (en [compagnon](../projet/compagnon), celui du compagnon) | **Langue du projet** : celle des nouveaux chantiers et de la section « Process » du `CLAUDE.md`. `/atelier:init` la propose quand il crée la configuration. | `fr` |
+| En-tête d’une spec | **Langue du chantier** : celle de tous ses documents (spec, plan, décisions, revue, bilan, ADR proposés). | `fr`, quelle que soit la langue du projet |
+
+- **Nouveau chantier** : `/atelier:new` prend la langue du projet sans poser de question, sauf demande explicite d’une autre langue (`atelier template spec-<type> --language <fr|en>`). Le template de spec anglais porte `language: en` ; le template français ne porte pas la clé.
+- **Changement de la langue du projet** : il ne vaut que pour les prochains chantiers. Chaque chantier garde sa langue et aucun document existant n’est lu autrement. La section « Process » du `CLAUDE.md` reste dans l’ancienne langue, et `atelier check-process` la juge incomplète : relancer `/atelier:init`, qui la remplace en entier.
+- **Signature** : la langue du chantier se fige à la signature de la spec. La clé ne s’ajoute, ne change et ne se retire plus, même par amendement. Une spec signée dans la mauvaise langue impose d’abandonner le chantier et d’en ouvrir un autre.
+- **Ce qui suit la langue du chantier** : les documents, les commits et la PR. Les messages d’atelier (CLI, hooks, bandeau, page de la vue d’ensemble) sont à part : ils restent en français et citent les titres et mots-clés dans la langue du document visé. Les échanges avec l’utilisateur ne dépendent pas non plus de cette clé.
+- **Ce qui ne se traduit pas** : les noms de fichiers et de dossiers, les clés et valeurs d’en-tête, les codes JSON, les identifiants (`AC-1`, `RB2`).
+
+Un document écrit avec les titres ou mots-clés d’une autre langue que la sienne est signalé comme incomplet ou refusé, avec le terme attendu. Les titres de section d’une spec se comparent sans tenir compte de la casse, mais avec leurs accents et en mots entiers : « Contexte » ne vaut pas « Context », ni « Décision » « Decision ». Dans les lignes que lit atelier, l’espace avant les deux-points est facultatif dans les deux langues ; la CLI l’écrit toujours.
+
+Une commande qui lit plusieurs chantiers (`list`, `overview`, `follow-ups`, relations, lots d’un EPIC) lit chacun dans sa langue. Une suite se ferme dans la langue du bilan d’origine. Un ADR accepté est lu dans la langue dont il porte les titres de section : au moins un titre d’une langue et aucun de l’autre. Sinon, `atelier adr list` le signale et il ne peut pas être remplacé.
+
+### Langue inconnue
+
+Toute autre valeur (`de`, `EN`, vide, `null`) est refusée, avec le fichier, la valeur et les valeurs admises, jamais remplacée par le français.
+
+- **Dans la configuration** : les commandes qui se servent de la langue du projet la refusent (code 1). `atelier list`, `overview` et `follow-ups` n’en dépendent pas. `atelier status` et le démarrage de session la signalent sans échouer.
+- **Dans une spec** : le chantier est **illisible**. `check-spec`, `sign` et les commandes qui lisent ou écrivent ses documents le refusent (code 2) sans rien écrire. `list` et la vue d’ensemble lui donnent l’étape `unreadable` avec sa cause, `follow-ups` et `list --ready` le signalent sur la sortie d’erreur et traitent les autres, et l’autopilot s’arrête. La correction se fait à la main par l’utilisateur quand la spec est signée : la garde la refuse à l’agent.
+
+### Consigne de langue
+
+Les skills d’atelier sont écrites en français et citent des titres français. Pour un chantier en anglais, atelier donne à l’agent une **consigne de langue** : la langue des documents, des commits et de la PR, et la correspondance entre les titres, colonnes et mots-clés français et ceux à écrire. Pour un chantier en français, elle tient en une ligne, qui annule une consigne donnée plus tôt dans la session. Sans chantier actif, elle suit la langue du projet ; avec une langue inconnue, aucune n’est donnée.
+
+Elle est donnée au démarrage de la session et par `atelier use`, et se lit dans `atelier status --json` (`languageInstruction`). Les skills la transmettent aux sous-agents `planner`, `spec-critic` et `test-reviewer`. Un `git switch` lancé hors d’atelier ne la redonne pas : voir [Garanties et limites](./limites#la-langue-des-documents).
 
 ## Commande réduite d’un contrôle
 
@@ -342,13 +380,14 @@ Local, non versionné (ajouté au `.gitignore` par `/atelier:init` ; avec un com
 | Champ | Valeurs | Modifié par |
 |---|---|---|
 | `id`, `type`, `title` | — | `/atelier:new` |
+| `language` | `fr`, `en` (absent : `fr`) | Le template de spec, à l’ouverture ; l’utilisateur, en brouillon ; figé à la signature (voir [Langue des documents](#langue-des-documents)) |
 | `status` | `draft`, `signed`, `done`, `abandoned` | `atelier sign`, `atelier set-status` |
 | `tdd` | `yes`, `no` | L’utilisateur, en brouillon ; ensuite `atelier set-tdd` |
 | `supervision` | `full`, `light`, `minimal` (absent pour un EPIC) | `/atelier:new` l’écrit (valeur par défaut du projet) ; l’utilisateur, en brouillon ; `atelier sign` l’écrit s’il est vide ; ensuite, amendement seulement |
 | `signed_by`, `signed_at` | — | `atelier sign` |
 | `done_at` | date | `atelier set-status done` |
 | `tests_commit` | hash git : gel des tests de la tranche en cours | `atelier freeze-tests`, `atelier reopen-tests`, `atelier set-reviewed` (vidé au passage de tranche) |
-| `slice` | numéro de la tranche en cours, ou `chantier` (revue du chantier) | `atelier freeze-tests`, `atelier set-reviewed` |
+| `slice` | numéro de la tranche en cours, ou `work-item` (revue du chantier) | `atelier freeze-tests`, `atelier set-reviewed` |
 | `slice_tdd` | `yes` ou `no` : TDD de la tranche en cours, d’après le plan | `atelier check-plan`, `atelier set-reviewed`, `atelier set-tdd` |
 | `slice_base` | hash git complet : commit revu qui a clos la tranche précédente | `atelier set-reviewed` |
 | `last_slice` | numéro de la dernière tranche revue | `atelier set-reviewed` |

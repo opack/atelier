@@ -147,7 +147,7 @@ Quand chaque point a un traitement, `atelier review-ids --json` dit qui valide l
 Sans validation de l’IA ni accord de l’utilisateur, rien n’est écrit : la tranche reste en cours. Après cette validation, `atelier set-reviewed` :
 
 - **tranche N avant la dernière** : passe à la tranche N+1. Le début de la nouvelle tranche (`slice_base`) est le commit revu ; elle prend le TDD déclaré pour elle au plan (`slice_tdd`, à défaut le `tdd` du chantier) : en TDD, elle repart en phase « tests d’abord », sinon directement en implémentation ;
-- **dernière tranche** : passe à la revue du chantier (`slice: chantier`) ;
+- **dernière tranche** : passe à la revue du chantier (`slice: work-item`) ;
 - **revue du chantier**, chantier à tranche unique ou revue d’ensemble d’un EPIC : écrit le hash complet du commit revu (`reviewed_commit`), celui que la clôture vérifie.
 
 Puis la spec et `review.md` sont commitées, avec le sujet qu’indique `set-reviewed`, construit selon la convention de commit (`docs(work-items): [<ID>] review <tranche>` par défaut). Dans un [compagnon](../projet/compagnon), `atelier set-reviewed` indique à la place `atelier commit-docs <ID> 'review <tranche>' <spec> <review.md>`, qui commite dans le compagnon, avec le sujet `docs(work-items)` quel que soit `commitFormat`, et le pousse. Il n’y a pas de commande « tranche suivante » : c’est la validation de la revue qui fait avancer.
