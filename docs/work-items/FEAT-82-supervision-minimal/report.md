@@ -111,6 +111,6 @@ Vingt revues : deux par tranche, sauf une seule pour les tranches 3 et 4, et deu
 | RD23. Liste des fichiers du plan inexacte | corrigé (a98055c, 85064d7) |
 | RD24. Trois phrases du site inexactes | corrigé (ade8f09) |
 
-- Verdict : 
-- Validé par : 
-- Date : 
+- Verdict : accepté
+- Validé par : Opack
+- Date : 2026-12-24
