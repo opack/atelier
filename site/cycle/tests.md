@@ -156,7 +156,7 @@ Un test d’une tranche précédente se rouvre de la même façon, pendant la ph
 
 Depuis une tranche sans TDD, un test figé se rouvre en repassant d’abord la tranche en TDD : dans une tranche numérotée, `atelier set-tdd yes <raison>` (voir [ci-dessous](#changer-la-decision-tdd)), puis `/atelier:write-tests <raison>` ; la tranche reste ensuite en TDD. Pendant la revue du chantier, `/atelier:write-tests <raison>` se lance directement.
 
-La réouverture est refusée pour une spec non signée, pour un chantier sans TDD ou une tranche `TDD : non` (pas de tests figés), pour des tests pas encore figés (phase « tests d’abord » de la tranche 1, ou chantier signé `tdd: no` dont aucune tranche n’a figé de test), et deux fois de suite avant le regel (« tests déjà rouverts »).
+La réouverture est refusée pour une spec non signée, pour un chantier sans TDD ou une tranche `TDD : non` (pas de tests figés), pour des tests pas encore figés (phase « tests d’abord » de la tranche 1, ou, à la revue du chantier, chantier signé `tdd: no` dont aucune tranche n’a figé de test), et deux fois de suite avant le regel (« tests déjà rouverts »).
 
 ## Changer la décision TDD
 

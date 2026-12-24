@@ -101,7 +101,7 @@ C’est ce qui remplace « je relance les tests moi-même plutôt que de croire 
 
 ## Le journal en cours de route
 
-Une décision prise pendant l’implémentation (un choix de structure, une option écartée) va dans `decisions.md` : `implementer` la rend dans son compte rendu, `/atelier:build` la consigne. C’est ce qui alimentera le bilan. Une décision qui touche la spec, un test figé, une interface publique, ou le périmètre ou le TDD d’une tranche, ou un test de chantier que ni le plan ni la spec ne nomme, est d’abord soumise à l’utilisateur ; en `minimal`, l’IA la tranche et la consigne, et seul l’amendement de la spec arrête.
+Une décision prise pendant l’implémentation (un choix de structure, une option écartée) va dans `decisions.md` : `implementer` la rend dans son compte rendu, `/atelier:build` la consigne. C’est ce qui alimentera le bilan. Une décision qui touche la spec, un test figé, une interface publique, ou le périmètre ou le TDD d’une tranche, ou un test de chantier que ni le plan ni la spec ne nomme, est d’abord soumise à l’utilisateur ; en `minimal`, l’IA la tranche et la consigne, et seuls l’amendement de la spec et le TDD du chantier arrêtent.
 
 Une entrée écrite par l’IA sans l’accord de l’utilisateur, à tout niveau, porte le marqueur `(Claude)` dans son titre : `## AAAA-MM-JJ (Claude) : …`. Une entrée sans marqueur porte l’accord de l’utilisateur. En `full` et `light`, quand l’utilisateur valide le commit de la tranche, il valide aussi les décisions citées dans le résumé, et leur entrée perd le marqueur.
 
