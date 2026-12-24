@@ -2,7 +2,7 @@
 id: FEAT-133
 type: FEAT
 title: Code minimal et refactorisation dans le cycle TDD
-status: signed
+status: done
 tdd: no
 supervision: full         # full | light | minimal : vide = défaut du projet (full), fixé à la signature
 branch: claude/wonderful-gates-i4ek8y
@@ -20,6 +20,7 @@ tests_reviewed_at:
 overfit_checked_at: 
 last_slice: 3
 reviewed_commit: 7a0fc6d1a7739b0d9fa0a0462339759a8ddafe6e
+done_at: 2026-12-24
 ---
 
 # FEAT-133 Code minimal et refactorisation dans le cycle TDD

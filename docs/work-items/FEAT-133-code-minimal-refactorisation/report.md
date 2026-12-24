@@ -86,6 +86,6 @@ Neuf revues : trois pour la tranche 1, deux pour la tranche 2, deux pour la tran
 | RD14. Le sujet de ed0a4d4 porte l'identifiant de l'EPIC | exception acceptée par l'utilisateur : le sujet désigne bien le document amendé, le commit est poussé |
 | RD15. Branche non testée non signalée au dernier essai (AC-7) | corrigé (9fc7ec1) : limite écrite, accord de l'utilisateur |
 
-- Verdict :
-- Validé par :
-- Date :
+- Verdict : accepté
+- Validé par : Opack
+- Date : 2026-12-24
