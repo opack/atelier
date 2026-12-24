@@ -27,7 +27,7 @@ Trois blocs : la règle de validation des revues, la commande `atelier decisions
 - Après la fusion de FEAT-81 seulement :
   - skills `plan`, `write-tests`, `build`, `review`, `sign` ; agents `test-writer`, `test-reviewer`, `implementer`, `overfit-checker`, `reviewer` ; templates `plan.md`, `decisions.md`, `review.md` ;
   - `site/` : `fondations/supervision.md`, `agent/{autopilot,responsabilites}.md`, `cycle/{conception,signature,tests,implementation,revue}.md`, `reference/{commandes,configuration,limites,glossaire}.md`, `projet/installation.md` ;
-  - citations des ADR 0006 et 0036 dans le code, les tests et le site, et commentaires qui disent le TDD décidé par l'humain (`lib/tdd.mjs`, `lib/cli/tdd.mjs`), `site/cycle/implementation.md` (« test à revoir » à tous les niveaux), `CLAUDE.md`, version du plugin.
+  - citations des ADR 0006 et 0036 dans le code, les tests et le site, et commentaires qui disent le TDD décidé par l'humain (`lib/tdd.mjs`, `lib/cli/tdd.mjs`), `site/cycle/implementation.md` (« test à revoir » à tous les niveaux), `site/cycle/tests.md` (réouverture depuis une tranche sans TDD), `CLAUDE.md`, version du plugin.
 
 ## Tranches
 1. Validation des revues en `minimal` — AC couverts : AC-1, AC-2, AC-3 — TDD : oui
