@@ -2,14 +2,14 @@
 id: FIX-138
 type: FIX
 title: Refuser les arguments inconnus des commandes de la CLI
-status: draft
+status: signed
 tdd: yes
 supervision: light
 branch: fix/FIX-138-arguments-inconnus-refuses
 created_at: 2026-12-23
 source: TEC-64/F7, FEAT-119/F1
-signed_by:
-signed_at:
+signed_by: Opack
+signed_at: 2026-12-24
 rel_origin: TEC-64/F7, FEAT-119/F1
 rel_depends_on: FEAT-114
 spec_reviewed_at: 2026-12-24
