@@ -20,3 +20,8 @@ Une entrée écrite par l'IA sans accord de l'utilisateur, à tout niveau de sup
 - Contexte : décisions obligatoires avant signature.
 - Écarté : la supervision `full`, défaut du projet, au choix de l'utilisateur.
 - Conséquence : `test-reviewer` relit les tests à la place de l'utilisateur, sollicité seulement pour les décisions.
+
+## 2026-12-24 : la clé `fetch` est ajoutée à deux tests figés de chantiers clos
+- Contexte : `overview-command.test.mjs` (FEAT-87 AC-1) et `overview-follow-ups.test.mjs` (FEAT-88 AC-1) comparent la liste exacte des clés du modèle ; la spec ne citait que le premier.
+- Écarté : ajouter `fetch` hors de `overviewModel` pour laisser intact le second, parce que le modèle se construirait à deux endroits.
+- Conséquence : dans le modèle, `fetch` vient juste après `referenceBranch`.
