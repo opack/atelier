@@ -74,6 +74,6 @@ Une suite se ferme par un sous-élément `faite le` ou `écartée le`, ou automa
 Revue 1 (chantier, commit 493426c) : aucun point bloquant ni à discuter.
 
 
-- Verdict :
-- Validé par :
-- Date :
+- Verdict : accepté
+- Validé par : Opack
+- Date : 2026-12-24

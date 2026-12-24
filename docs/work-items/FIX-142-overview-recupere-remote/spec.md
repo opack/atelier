@@ -2,7 +2,7 @@
 id: FIX-142
 type: FIX
 title: /atelier:overview récupère le remote avant d'écrire la page
-status: signed
+status: done
 tdd: yes
 supervision: light        # full | light | minimal : vide = défaut du projet (full), fixé à la signature
 branch: fix/FIX-142-overview-recupere-remote
@@ -17,6 +17,7 @@ tests_commit: 33b08d4
 slice: 1
 overfit_checked_at: 2026-12-24
 reviewed_commit: 330fa1876352d9b4b71db21fe9f632ad98378378
+done_at: 2026-12-24
 ---
 
 # FIX-142 /atelier:overview récupère le remote avant d'écrire la page
