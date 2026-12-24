@@ -19,6 +19,7 @@ tests_commit:
 slice: 7
 overfit_checked_at: 
 slice_base: cbd821c89fb661dc3a12ceb3e447f80169a43971
+adrs_reviewed: 0063, 0064
 ---
 
 # FEAT-82 Supervision minimal
