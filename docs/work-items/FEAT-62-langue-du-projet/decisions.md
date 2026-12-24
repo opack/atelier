@@ -311,3 +311,10 @@ Une entrée écrite par l'IA sans accord de l'utilisateur, à tout niveau de sup
 - Décision : la tranche 9 porte aussi AC-5, AC-6 et AC-15, pour la part des lots d'EPIC. Un chantier illisible porte un champ `unreadable: { file, key, value }`, le même dans les deux sorties, absent des autres chantiers.
 - Options écartées : garder AC-3, AC-4 et AC-9 seuls, et aucune tranche ne vérifierait `check-plan` sur un EPIC anglais ; un champ `cause` en texte, contraire au contrat d'`overview` (des données, aucun texte affiché).
 - Conséquence : le type déclaré de `overview` gagne le code `unreadable` et ce champ.
+
+## 2026-12-24 : tranche 9, chantier actif illisible en fin de tour et spec liée illisible
+- Contexte : avec un chantier actif de langue inconnue, le contrôle de fin de tour ne lance plus les contrôles du projet et ne nomme pas la spec. `check-spec` d'une spec valide sort en erreur sans dire quelle spec corriger quand une spec liée (EPIC parent, origine d'une suite) est illisible.
+- Décision : en fin de tour, les contrôles du projet tournent quand même et le message nomme la spec à corriger. Rien n'est fait pour la spec liée, ni code ni test.
+- Options écartées : garder l'arrêt en nommant la spec, ce qui couperait le filet de sécurité ; signaler ou refuser la spec liée dans `check-spec`.
+- Raison : les contrôles ne dépendent pas de la langue. Une spec liée illisible est improbable, car `sign` refuse une langue inconnue.
+- Conséquence : la clôture d'un EPIC dont un enfant est illisible se traite à la tranche 14, où `slice: chantier` rend une spec illisible.

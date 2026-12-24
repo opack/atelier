@@ -69,7 +69,7 @@ Une tranche qui ne livre que des documents du dossier du chantier (journal, ADR 
 - Tranche 14, tests : environ 70 lignes posent `slice: 'chantier'` ; rouvrir les tests avec cette raison.
 - Tranche 14, commits : un commit par chantier corrigé, que `atelier check-commits` signalera ; une exception acceptée unique dans `review.md`.
 - Après la fusion : les chantiers d'autres branches et des compagnons qui portent `slice: chantier` sont `unreadable` jusqu'à correction à la main : annonce au site et au bilan.
-- Clôture d'un EPIC : un enfant illisible ne doit pas la faire planter (`childReviewsOf`, `lib/close.mjs`).
+- Tranche 14, clôture d'un EPIC : un enfant illisible ne doit pas la faire planter (`childReviewsOf`, `lib/close.mjs`).
 - Performance : `npm run measure:tests` avant la tranche 1 et après la tranche 14.
 - Un module qui dépasse 400 lignes se scinde.
 - À vérifier : si `atelier companion create` contrôle la clé `language` (tranche 10).
