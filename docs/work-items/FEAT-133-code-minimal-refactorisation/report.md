@@ -56,7 +56,7 @@ La spec a été amendée trois fois, avec accord : premier commit avant la passe
 - Sans TDD, une session coupée après le premier commit fait sauter la validation de la tranche ; la revue reste.
 - Un fichier déjà non commité avant la passe, puis modifié par elle, n'est pas rétabli.
 - Coût de la passe à l'essai : 9 s et environ 15 000 jetons pour `implementer`, une vingtaine de secondes avec le commit et les contrôles.
-- Skills et agents : 53 184 mots contre 51 539 sur `main` au moment de la revue, soit 1 645 ajoutés, à décompter pour l'AC-6 d'EPIC-131.
+- Skills et agents : 53 492 mots contre 51 847 sur `main` à la dernière revue, soit 1 645 ajoutés, à décompter pour l'AC-6 d'EPIC-131.
 
 ## 7. Suites
 - F1 : constater, sur un premier chantier réel, ce que les essais n'ont pas montré : une réduction suivie d'un second commit, une passe rouge puis rétablie, une passe sans TDD, une passe suivie du retrait d'une preuve ponctuelle.
@@ -64,7 +64,7 @@ La spec a été amendée trois fois, avec accord : premier commit avant la passe
 - F3 : aligner l'AC-2 d'EPIC-131, qui dit encore « pour le réduire », sur son §4 amendé (réduire et clarifier).
 
 ## 8. Verdict de revue
-Huit revues : trois pour la tranche 1, deux pour la tranche 2, deux pour la tranche 3, une pour le chantier (commit revu b89fb23, sans aucun point).
+Neuf revues : trois pour la tranche 1, deux pour la tranche 2, deux pour la tranche 3, deux pour le chantier, sans aucun point (la dernière sur 34dc9d1, après la fusion de `main`).
 
 | Point | Traitement |
 |---|---|

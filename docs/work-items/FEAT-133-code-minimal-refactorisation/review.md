@@ -185,3 +185,25 @@ Informations : remarques du relecteur sans rien à trancher, sans identifiant ; 
   - Skills et agents : 53 184 mots, contre 51 539 sur `main`, soit 1 645 ajoutés : à reprendre au bilan (AC-6 de l'EPIC).
   - AC-7 atteint avec la limite de RD15, à écrire au bilan.
 - Bilan de la revue : AC-1 à AC-10 couverts, aucun point.
+
+## Revue 2 : chantier : 2026-12-24
+- Commit revu : 34dc9d1b429134064d75615f1ed3f09f201b25b7
+- Base : 5c55bb05d6aaeb29e0cb91168c58d76132716bf1 (origin/main)
+- Corrections depuis la revue 1 : aucune ; fusion de `main` (34dc9d1)
+
+### Bloquant
+| Point | Fichier | Traitement |
+|---|---|---|
+| Aucun | | |
+
+### À discuter
+| Point | Fichier | Traitement |
+|---|---|---|
+| Aucun | | |
+
+- Informations :
+  - Conflit de `site/reference/commandes.md` : la résolution est l'union exacte des deux côtés. Fusions automatiques de `next-step.mjs` et de `demarrage-rapide.md` relues, sans perte.
+  - `decisions.md` garde « ADR acceptée par Claude », trace antérieure à l'ADR 0065 ; l'accord est celui de l'utilisateur.
+  - Le risque du plan sur `docs-test-labels.test.mjs` est sans objet : `main` a supprimé ce fichier, que le plan d'EPIC-131 cite aussi pour le lot 3.
+  - Mots des skills et des agents : 53 492 contre 51 847 sur `main`, écart inchangé (1 645).
+- Bilan de la revue : aucun point, AC-1 à AC-10 toujours couverts.
