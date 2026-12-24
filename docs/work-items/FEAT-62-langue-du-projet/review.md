@@ -300,3 +300,26 @@ Informations : remarques du relecteur sans rien à trancher, sans identifiant ; 
 - Informations :
   - Aucune
 - Bilan de la revue : RD9 et RD10 réglés, aucun point nouveau.
+
+## Revue 1 : tranche 9 : 2026-12-24
+- Commit revu : 12aa2798f1ee69f8a1fd2ee2f36ded9bfadd1de2
+- Base : afbef6aabf1ba551d13d16d65fe06c9cf6190ba8
+
+### Bloquant
+| Point | Fichier | Traitement |
+|---|---|---|
+| Aucun | | |
+
+### À discuter
+| Point | Fichier | Traitement |
+|---|---|---|
+| RD11. Commentaires mal repliés ou périmés | `plugins/atelier/lib/epic-lots.mjs:38`, `:292` ; `plugins/atelier/lib/cli/language.mjs:60` | corrigé (f3869fc) |
+| RD12. `headerOnly` pose un nombre de tranches arbitraire, avec un commentaire trompeur | `plugins/atelier/lib/cli/stop-hook.mjs:18` | corrigé (f3869fc) |
+
+- Informations :
+  - `nextStep` (`lib/next-step.mjs`) n'est plus appelé que par des tests, figés.
+  - La skill `autopilot` énumère les arrêts sans citer le chantier illisible ; sans effet, elle affiche le message tel quel. À reprendre au lot 6 d'EPIC-14.
+  - `list --problems` ne contrôle pas le plan d'un EPIC illisible et ne le dit pas ; `list`, `overview`, `follow-ups` et `list --ready` le signalent.
+  - Le message de fin de tour revient à chaque tour tant que la spec n'est pas corrigée, comme décidé.
+  - Pour un chantier illisible, `status --json` rend `reviewedCommit: null` et `reviewState: "none"` même si l'en-tête porte un commit revu : ajouté au rappel de la tranche 13.
+- Bilan de la revue : deux corrections directes.
