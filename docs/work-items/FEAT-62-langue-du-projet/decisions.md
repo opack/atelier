@@ -343,3 +343,10 @@ Une entrée écrite par l'IA sans accord de l'utilisateur, à tout niveau de sup
 - Décision : elle le refuse, en le nommant.
 - Option écartée : l'ignorer, ce qui rendrait la spec dans la mauvaise langue sans rien dire.
 - Conséquence : un test le fixe.
+
+## 2026-12-24 (Claude) : tranche 10, choix d'implémentation et OD35
+- Une langue de configuration inconnue est refusée en code 1. Écarté : le code 2, que `check-process` emploie déjà pour « lignes absentes ».
+- `atelier template` lit la configuration pour tous les templates, sauf une spec avec `--language` : avec un compagnon inutilisable ou un `atelier.json` illisible, il échoue au lieu de rendre le français. Écarté : le repli sur le français.
+- Si plusieurs chantiers sont candidats sur la branche, aucun n'est actif : la langue du projet s'applique.
+- `atelier companion create` ne contrôle pas `language` : `status` et les commandes qui s'en servent signalent une valeur inconnue.
+- OD35 (rappels du plan en retard sur la tranche 10) : corrigé au plan.
