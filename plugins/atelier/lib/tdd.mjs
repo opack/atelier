@@ -56,7 +56,7 @@ export function freezeTestsPhaseRefusal(workItem) {
 export const FREEZE_WITHOUT_TEST_MESSAGE = `Le dernier commit ne contient aucun fichier de test. Commite les tests (et seulement les tests) avant de les figer. Une tranche qui n’a rien à tester se déclare « ${VOCABULARY.plan.tdd} : ${VOCABULARY.plan.no} » au plan ; en cours de tranche : atelier set-tdd no <raison>.`
 
 // 'none'          : no « tests first » for the current slice: the work item or the slice does not
-//                   follow TDD (decided by the human), or the review of the whole work item.
+//                   follow TDD (ADR 0063), or the review of the whole work item.
 // 'writing-tests' : TDD, tests are being written; implementation code is forbidden.
 // 'implementing'  : tests are committed and frozen; only implementation code may change.
 // Tests frozen under TDD (of the work item or of the slice, or during the review of the whole

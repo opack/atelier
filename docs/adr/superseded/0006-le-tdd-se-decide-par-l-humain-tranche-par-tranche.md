@@ -2,9 +2,9 @@
 
 - Date : 2026-12-02
 - Décision prise le : 2026-11-25
-- Statut : acceptée
 - Chantiers d'origine : TEC-1, FEAT-7, FIX-20
 - Portée modifiée par : 0019 (FEAT-74) : le TDD se décide toujours par l'humain, tranche par tranche, mais la relecture des tests avant leur gel dépend désormais du niveau de supervision : humaine en `full`, confiée à un relecteur de tests en `light` et `minimal`
+- Remplacée par : 0063
 
 ## Contexte
 Écrire les tests d'abord protège la logique métier et coûte plus qu'il ne rapporte sur une page du site, une montée de version ou une configuration. Les consignes en prose (« n'écris pas d'implémentation », « ne touche pas aux tests ») se perdent ; un agent qui fait passer des tests en les modifiant défait le TDD sans bruit.

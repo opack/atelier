@@ -1,6 +1,6 @@
 # L’autopilot
 
-`/atelier:autopilot` lance les commandes d’étape à la place de l’utilisateur : `plan`, `write-tests`, `build`, `review`, tranche après tranche, jusqu’au prochain moment qui revient à l’utilisateur. Il ne répond jamais à la place de celui-ci : les décisions restent dans les skills d’étape, qui les lui soumettent comme d’habitude.
+`/atelier:autopilot` lance les commandes d’étape à la place de l’utilisateur : `plan`, `write-tests`, `build`, `review`, tranche après tranche, jusqu’au prochain moment qui revient à l’utilisateur. Il ne répond jamais à la place de celui-ci : les décisions restent dans les skills d’étape, qui lui soumettent comme d’habitude celles que la [supervision](../fondations/supervision) lui réserve.
 
 ## Un axe indépendant de la supervision
 
@@ -31,7 +31,7 @@ La commande agit sur le chantier actif ([`/atelier:use`](../reference/commandes)
 2. Sur `run`, après avoir [interrogé l’utilisateur sur un ADR proposé](#la-question-sur-un-adr-propose) s’il y en a un nouveau, elle confie l’étape à un sous-agent d’étape, ou la mène dans la session de l’utilisateur si l’imbrication des sous-agents est coupée ([mode direct](#le-mode-direct)).
 3. À son retour, elle recommence, jusqu’à un arrêt.
 
-L’autopilot lance aussi la revue du chantier, y compris la revue unique d’un chantier à tranche unique : c’est une étape comme les autres, dont la validation est demandée à l’utilisateur.
+L’autopilot lance aussi la revue du chantier, y compris la revue unique d’un chantier à tranche unique : c’est une étape comme les autres, dont la validation est demandée à l’utilisateur (en `minimal`, sur le [dossier de décisions](../fondations/supervision#le-dossier-de-decisions), présenté en entier).
 
 ## Les sous-agents d’étape et l’historique
 
@@ -48,7 +48,7 @@ Quand Claude Code n’autorise pas deux niveaux de sous-agents (`CLAUDE_CODE_MAX
 - **Ce qui reste isolé** : le travail lourd et les relectures indépendantes. La skill d’étape lance ses sous-agents (`implementer`, `reviewer`, `test-writer`…), neufs, un seul niveau sous la session de l’utilisateur.
 - **Ce qui ne l’est plus** : l’étape elle-même ne tourne pas dans un contexte neuf. La session de l’utilisateur garde la coordination de chaque étape (texte de la skill, rapports des sous-agents, tri des points, échanges) et le souvenir des étapes précédentes.
 - **Les questions** ne sont plus relayées : la skill d’étape les pose directement à l’utilisateur, avec options, recommandation et conséquences. Il n’y a pas de sous-agent à reprendre.
-- **Ce qui ne change pas** : l’autopilot relit la CLI avec `--after` une fois la « Fin d’étape » atteinte ; la pause, l’amendement, `sign`, `close` et `adr` demandés dans une réponse l’arrêtent ; une étape qui s’arrête d’elle-même (amendement, échec) l’arrête aussi ; un test qu’`implementer` juge faux ne l’arrête pas : `/atelier:build` pose sa question à l’utilisateur (rouvrir les tests, amender la spec ou redonner une consigne), comme en mode `step-runner`. Une étape suivante que l’utilisateur demande dans une réponse n’est pas lancée par l’étape en cours : l’autopilot demande la suite à la CLI ; si celle-ci s’arrête ou désigne une autre étape, il s’arrête en citant à l’utilisateur la commande demandée et celle qu’elle désigne.
+- **Ce qui ne change pas** : l’autopilot relit la CLI avec `--after` une fois la « Fin d’étape » atteinte ; la pause, l’amendement, `sign`, `close` et `adr` demandés dans une réponse l’arrêtent ; une étape qui s’arrête d’elle-même (amendement, échec) l’arrête aussi ; un test qu’`implementer` juge faux ne l’arrête pas : `/atelier:build` pose sa question à l’utilisateur (rouvrir les tests, amender la spec ou redonner une consigne) ou, en `minimal`, la tranche lui-même, comme en mode `step-runner`. Une étape suivante que l’utilisateur demande dans une réponse n’est pas lancée par l’étape en cours : l’autopilot demande la suite à la CLI ; si celle-ci s’arrête ou désigne une autre étape, il s’arrête en citant à l’utilisateur la commande demandée et celle qu’elle désigne.
 - **Contexte** : il se remplit plus vite qu’en mode `step-runner` ; la parade est la même (voir plus bas).
 
 Pour retrouver un contexte neuf par étape, régler la profondeur dans le projet : voir [Garanties et limites](../reference/limites#l-autopilot-et-la-version-de-claude-code).
@@ -93,7 +93,7 @@ L’autopilot s’arrête en disant pourquoi et quelle commande l’utilisateur 
 
 D’autres arrêts viennent de l’étape ou de la réponse de l’utilisateur, pas de la CLI :
 
-- **un arrêt de l’étape** : `step-runner` rend `Arrêt :` (échec, imbrication des sous-agents coupée). L’autopilot cite la cause et la commande que l’utilisateur lance, sans rien relancer. Un test qu’`implementer` juge faux n’en est pas un : c’est une question de `/atelier:build`, relayée comme les autres ;
+- **un arrêt de l’étape** : `step-runner` rend `Arrêt :` (échec, imbrication des sous-agents coupée). L’autopilot cite la cause et la commande que l’utilisateur lance, sans rien relancer. Un test qu’`implementer` juge faux n’en est pas un : c’est une question de `/atelier:build`, relayée comme les autres (en `minimal`, `build` la tranche lui-même) ;
 - **un amendement de la spec** : il exige le « oui » direct de l’utilisateur, qu’aucun relais ne remplace. L’autopilot donne à l’utilisateur `/atelier:amend <quoi, pourquoi>`, puis, en TDD si des critères ont bougé, `/atelier:write-tests <raison>`, puis `/atelier:autopilot` pour reprendre ;
 - **une réponse qui demande `sign`, `close` ou `adr`** : même chose, l’autopilot nomme la commande à l’utilisateur sans reprendre le sous-agent.
 
@@ -109,6 +109,6 @@ En mode `step-runner`, la session de l’utilisateur ne reçoit que des comptes 
 
 ## La version de Claude Code
 
-En mode `step-runner`, l’autopilot demande des sous-agents qui invoquent des skills, lancent leurs propres sous-agents et se reprennent avec leur historique ; le mode direct n’exige qu’un niveau (une skill qui lance un sous-agent) ; cette capacité est éprouvée en Claude Code 2.1.346 (session cloud du 2026-12-13), mais le mode direct lui-même n’a pas encore été éprouvé de bout en bout. La version minimale, l’imbrication requise et ce qui est éprouvé sont dans [Garanties et limites](../reference/limites#l-autopilot-et-la-version-de-claude-code).
+En mode `step-runner`, l’autopilot demande des sous-agents qui invoquent des skills, lancent leurs propres sous-agents et se reprennent avec leur historique ; le mode direct n’exige qu’un niveau (une skill qui lance un sous-agent). La version minimale, l’imbrication requise et ce qui est éprouvé sont dans [Garanties et limites](../reference/limites#l-autopilot-et-la-version-de-claude-code).
 
 La décision d’architecture est l’ADR 0046, dans `docs/adr/` du dépôt d’atelier.

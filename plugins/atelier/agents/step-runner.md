@@ -28,4 +28,4 @@ Rien d'autre : tu ne vois pas la conversation.
 Court, en français, sauf `Sollicitation :`, qui rend la question entière, sans rien abréger : chaque point, ses options, la recommandation, la conséquence de chacune, ses coûts. Il commence par l'un de ces trois mots :
 - `Sollicitation :` ce qui attend l'utilisateur (options, recommandation, conséquences) ;
 - `Étape terminée :` ce qui a été fait, l'état des contrôles et la commande suivante que la skill indique (non lancée) ;
-- `Arrêt :` pourquoi l'étape ne peut pas continuer (amendement demandé avec sa raison, échec), avec la commande que l'utilisateur lance. Le « Arrêt : test à revoir » d'`implementer` n'en est pas un : c'est une question de `build`, que tu rends en `Sollicitation :` (règle 3).
+- `Arrêt :` pourquoi l'étape ne peut pas continuer (amendement demandé avec sa raison, échec), avec la commande que l'utilisateur lance. Le « Arrêt : test à revoir » d'`implementer` n'en est pas un : c'est une question de `build`, que tu rends en `Sollicitation :` (règle 3 ; en `minimal`, `build` la tranche lui-même).

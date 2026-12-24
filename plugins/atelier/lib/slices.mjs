@@ -16,7 +16,7 @@ export const WORK_ITEM_REVIEW = VOCABULARY.review.scopes.workItem
 
 // ---------- Slices ----------
 
-const SLICES_HEADING = new RegExp(`^##\\s+${escapeRegExp(VOCABULARY.slices)}\\s*$`)
+export const SLICES_HEADING = new RegExp(`^##\\s+${escapeRegExp(VOCABULARY.slices)}\\s*$`)
 
 // Separator of the segments of a slice entry, from the vocabulary.
 const SEGMENT_SEPARATOR = new RegExp(`\\s+(?:${VOCABULARY.plan.segmentSeparators.map(escapeRegExp).join('|')})\\s+`)

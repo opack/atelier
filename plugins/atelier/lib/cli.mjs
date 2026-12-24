@@ -14,6 +14,7 @@ import { commandCompanion } from './cli/companion.mjs'
 import { commandCommitDocs } from './cli/commit-docs.mjs'
 import { commandCheckCommits, commandConventions } from './cli/conventions.mjs'
 import { commandCloseCheck, commandSetStatus } from './cli/close.mjs'
+import { commandDecisions } from './cli/decisions.mjs'
 import { commandCheckProcess, commandTemplate } from './cli/docs.mjs'
 import { commandCloseFollowUp, commandFollowUps } from './cli/follow-ups.mjs'
 import { commandEpicLot } from './cli/epic-lots.mjs'
@@ -77,6 +78,7 @@ export const commands = {
   'close-check': commandCloseCheck,
   'tests-changed': commandTestsChanged,
   'review-ids': commandReviewIds,
+  decisions: commandDecisions,
   'review-measures': commandReviewMeasures,
   bypass: commandBypass,
   checks: commandChecks,
