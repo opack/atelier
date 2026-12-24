@@ -279,3 +279,12 @@ Conséquence : comme sur `main`, la revue du chantier reprend tous les reports �
 - Écarté : laisser `implementer` modifier le test en `minimal`, car personne ne le relirait avant la revue ; documenter seulement, car l'IA n'aurait pas l'indication là où elle en a besoin.
 - Conséquence : la tranche reste en TDD ensuite, et `overfit-checker` y repasse. La limite « aucun chemin écrit », notée par erreur en tranche 8, est retirée.
 - Limite restante : dans un chantier signé `tdd: no` dont aucune tranche n'a figé de test, la réouverture est refusée ; elle demanderait de changer le `tdd` du chantier.
+
+## 2026-12-24 (Claude) : tranche 9, choix de rédaction des skills `review` et `sign`
+- La ligne `- Validée par :` s'écrit aussi à la revue d'ensemble d'un EPIC. Écarté : l'en exclure, un cas particulier de plus alors que l'EPIC se conduit comme en `full`.
+- `sans objet (Claude, pourquoi)` s'ajoute aux formes prévues. Écarté : le laisser sans marqueur, le dossier le dirait « non marqué Claude ».
+- Après deux revues en `minimal`, l'IA tranche ce qui reste et ne lance pas de troisième revue. Écarté : la laisser choisir, le plafond ne tiendrait plus.
+- La correction issue d'une contestation est relue hors plafond ; les points de cette revue suivent ensuite la règle ordinaire. Écarté : des revues sans limite après chaque contestation.
+- Les éléments de `waiting` sont réglés avant la présentation du dossier. Écarté : présenter un dossier avec des points en attente.
+- Avant le dossier, les documents se commitent sous le sujet `review points`. Écarté : `review chantier`, réservé au commit d'après validation.
+- Le bilan de ce chantier reprendra à la main qui a validé chaque revue (AC-18). Écarté : modifier la skill `close` et le template du bilan, hors du plan.

@@ -27,7 +27,7 @@ Trois blocs : la règle de validation des revues, la commande `atelier decisions
 - Après la fusion de FEAT-81 seulement :
   - skills `plan`, `write-tests`, `build`, `review`, `sign` ; agents `test-writer`, `test-reviewer`, `implementer`, `overfit-checker`, `reviewer` ; templates `plan.md`, `decisions.md`, `review.md` ;
   - `site/` : `fondations/supervision.md`, `agent/{autopilot,responsabilites}.md`, `cycle/{conception,signature,tests,implementation,revue}.md`, `reference/{commandes,configuration,limites,glossaire}.md`, `projet/installation.md` ;
-  - citations des ADR 0006 et 0036 dans le code, les tests et le site, et commentaires qui disent le TDD décidé par l'humain (`lib/tdd.mjs`, `lib/cli/tdd.mjs`), `site/cycle/implementation.md` (« test à revoir » à tous les niveaux), `site/cycle/tests.md` (réouverture depuis une tranche sans TDD), `CLAUDE.md`, version du plugin.
+  - citations des ADR 0006 et 0036 dans le code, les tests et le site, et commentaires qui disent le TDD décidé par l'humain (`lib/tdd.mjs`, `lib/cli/tdd.mjs`), `site/cycle/implementation.md` (« test à revoir » à tous les niveaux), `site/cycle/tests.md` (réouverture depuis une tranche sans TDD), `site/cycle/revue.md` (traitements en `minimal`, deux revues, dossier et contestation, ligne `- Validée par :`), `site/reference/commandes.md` (`set-reviewed` après validation), `CLAUDE.md`, version du plugin.
 
 ## Tranches
 1. Validation des revues en `minimal` — AC couverts : AC-1, AC-2, AC-3 — TDD : oui
@@ -70,6 +70,7 @@ Aucune.
 - Skills `build` et `review` (tranches 8 et 9) : une preuve ponctuelle ajoutée en cours de route revient à l'utilisateur en `full` et `light`, à l'IA en `minimal`, inscrite au dossier (AD10) ; aligner le site (tranche 10).
 - Skill `build` (tranche 8) : `atelier set-tdd` lancé par l'IA écrit une entrée sans `(Claude)` et rend la tranche « reprise » (`resumedSlice`) ; en `minimal`, le commit se fait quand même sans question.
 - Skill `review` (tranche 9) : en `minimal`, quand l'IA tranche une décision entre plusieurs options, elle écrit une entrée `(Claude)` dans `decisions.md`, même si le point est traité `corrigé` (AB12).
+- Clôture : reprendre dans le bilan qui a validé chaque revue, d'après les lignes `- Validée par :` (AC-18).
 - Version : recalculer après la fusion de FEAT-81, qui en monte une aussi.
 - Avant la fusion : vérifier qu'aucun chantier du projet en compagnon n'est signé `minimal` (SD14).
 - À relire ligne à ligne : `reviewValidation`, appariement des gels et bornes, `decisions-proofs.mjs`, reconnaissance de `(Claude)`, `review` §3 et §5, exceptions de `test-writer`.
