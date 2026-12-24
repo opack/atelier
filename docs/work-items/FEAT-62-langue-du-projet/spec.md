@@ -15,7 +15,7 @@ spec_reviewed_at: 2026-12-23
 slice_tdd: yes
 adrs_reviewed: 0056, 0057, 0059
 tests_reviewed_at: 2026-12-24
-tests_commit: 
+tests_commit: 3dbe969
 slice: 11
 overfit_checked_at: 
 slice_base: afedde4724102b134b2161e10f3ec6dc9e76c76c
@@ -148,3 +148,4 @@ Questions si manquant : qui peut lire / écrire quoi, et où l'autorisation est-
 - 2026-12-23 : tests rouverts (gel quitté : de928a5) (Claude) : RD8, AC-11 : en compagnon, les avertissements d’adr list donnent le chemin affiché par la liste (test ajouté)
 - 2026-12-23 : tests regelés : 74dd7b8
 - 2026-12-24 : tests rouverts (gel quitté : 9d2dc89) : OD38 : retirer de templates-command.test.mjs les imports inutiles depuis le déplacement de RD14
+- 2026-12-24 : tests regelés : 3dbe969
