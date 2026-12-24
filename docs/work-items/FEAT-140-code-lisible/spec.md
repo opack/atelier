@@ -2,13 +2,13 @@
 id: FEAT-140
 type: FEAT
 title: Code lisible : fichiers de référence et relecture de la clarté
-status: draft
+status: signed
 tdd: no
 supervision: full         # full | light | minimal : vide = défaut du projet (full), fixé à la signature
 branch: feat/FEAT-140-code-lisible
 created_at: 2026-12-23
-signed_by:
-signed_at:
+signed_by: Opack
+signed_at: 2026-12-24
 rel_depends_on: FEAT-133
 spec_reviewed_at: 2026-12-24
 ---
@@ -40,7 +40,8 @@ L'objectif vaut pour tout le code produit, avec ou sans TDD.
 
 - Ce sont des **copies**, versionnées à part du code : la référence ne suit pas la dérive du code dont elle est tirée. L'utilisateur peut les retoucher pour les rendre exemplaires.
 - Le dossier est fixe, sans réglage, et son nom ne dépend d'aucun agent (EPIC-135) (SD1).
-- **Les agents le lisent, l'utilisateur seul l'écrit.** La garde refuse toute écriture d'un agent dans ce dossier, création comprise, même en débrayage. Comme ailleurs, elle couvre les outils d'édition, pas le shell (ADR 0004).
+- **Les agents le lisent, l'utilisateur seul l'écrit.** La garde refuse à un agent d'y créer ou d'y modifier un fichier, même en débrayage. Comme ailleurs, elle couvre les outils d'édition, pas le shell (ADR 0004) : `reviewer` signale toute modification du dossier dans le diff, que l'utilisateur confirme (SD14).
+- L'utilisateur commite lui-même ses copies, et les pousse en compagnon : `atelier commit-docs` ne prend pas ce dossier (SD15).
 - Un `README.md` y donne, pour chaque fichier, une ligne : ce qu'il faut y imiter. Sans lui, l'agent lit les fichiers et signale son absence (SD13).
 - Une référence montre un style (découpage, noms, commentaires), jamais une règle métier ni une API à reprendre.
 - Un dossier absent ou vide n'est pas une erreur : les règles ci-dessous s'appliquent seules, sans avertissement.
@@ -54,7 +55,7 @@ L'objectif vaut pour tout le code produit, avec ou sans TDD.
 4. Pas de paramètre, d'option ni de valeur rendue qui ne sert qu'à contourner un mauvais découpage.
 5. Pas de protection contre un cas qui ne peut pas arriver.
 
-Ces règles guident ce qui s'écrit. Retirer ou fusionner ce qui existe déjà (cas, protection, paramètre, valeur rendue) suit l'ADR 0066 : une preuve nommée, sinon le code reste et se signale (SB1).
+Ces règles guident ce qui s'écrit. Retirer ou fusionner ce qui existe déjà (cas, protection, paramètre, valeur rendue) suit l'ADR 0066 : une preuve nommée, sinon le code reste et se signale (SB1). Exception du même ADR : jusqu'à la fin de la passe, un ajout de la tranche en cours qu'aucune exigence ne sert se retire sans preuve (SD17).
 
 **Transmission.** `atelier status --json` donne le chemin du dossier, ou `null`. `/atelier:write-tests`, `/atelier:build` et `/atelier:review` le passent à `test-writer`, `test-reviewer`, `implementer` et `reviewer`, qui ne le devinent jamais. `overfit-checker` ne le reçoit pas (SD9).
 
@@ -66,11 +67,11 @@ Ces règles guident ce qui s'écrit. Retirer ou fusionner ce qui existe déjà (
 - Le point nomme la règle ou la référence en cause et propose la réécriture. Il ne porte que sur ce que le diff ajoute ou dégrade ; un défaut antérieur est une information (SD5).
 - Il n'est jamais bloquant. C'est une correction directe si une seule réécriture raisonnable s'impose, une décision sinon, sans scénario d'échec à démontrer.
 - Un point qui demande de retirer ou de fusionner un cas, une protection, un paramètre ou une valeur rendue suit l'ADR 0066 : preuve nommée, sinon information (SB1).
-- Les règles actuelles sur le hors périmètre, les interfaces publiques, les tests figés et la relance l'emportent. Les copies de référence ne sont pas jugées (SD4).
+- Les règles actuelles sur le hors périmètre, les interfaces publiques, les tests figés et la relance l'emportent. La clarté des copies de référence n'est pas jugée (SD4).
 
-**Relecture des tests.** `test-reviewer` signale, avant le gel, un test dont la lecture ne dit pas ce qu'il vérifie : correction directe pour un test nouveau, reformulé sans changer ses assertions ; décision pour un test déjà figé (ADR 0036) (SD8).
+**Relecture des tests.** `test-reviewer` signale, avant le gel, un test dont la lecture ne dit pas ce qu'il vérifie : correction directe pour un test nouveau, reformulé sans changer ses assertions ; décision pour un test déjà figé ou un fichier à relire en entier (ADR 0036) (SD8, SD19).
 
-**Site.** Les pages qui décrivent l'implémentation, la revue et la configuration d'un projet sont mises à jour.
+**Site.** Les pages qui décrivent l'implémentation, la revue et la configuration d'un projet sont mises à jour, ainsi que `reference/limites.md` (écriture par le shell).
 
 **Hors périmètre** :
 - réécrire le code existant d'atelier ;
@@ -85,13 +86,14 @@ Ces règles guident ce qui s'écrit. Retirer ou fusionner ce qui existe déjà (
 
 - Textes : `implementer`, `reviewer`, `test-writer` et `test-reviewer` dans `agents/` ; `build`, `review` et `write-tests` dans `skills/`.
 - CLI : nom du dossier dans `FIXED_NAMES` (`lib/common.mjs`), refus dans `lib/write-guard.mjs` à côté de celui de `.claude/atelier.json`, projet et compagnon, chemin rendu par `atelier status --json`.
-- Avec les chemins libres par défaut (`docs/**`), une retouche de l'utilisateur ne compte pas comme du code : ni contrôles relancés, ni revue périmée. Un projet qui a changé `freePaths` perd cet avantage, sans autre effet.
+- Avec les chemins libres par défaut (`docs/**`), une retouche de l'utilisateur ne compte pas comme du code : ni contrôles relancés, ni revue périmée. Un projet qui a changé `freePaths` perd cet avantage : une retouche hors chantier y déclenche aussi le signalement de fin de tour.
 - Une copie nommée comme un test (`*.test.*`) serait prise pour un test du projet : le site conseille de la nommer autrement (SD13).
+- Les copies ne doivent être ni testées, ni compilées, ni analysées par les outils du projet : le site conseille d'exclure le dossier du typage, du lint et de la publication de la documentation. Rien à faire pour ce dépôt (SD16).
 - La partie CLI est de la logique vérifiable : le plan peut proposer de mener sa tranche en TDD, le reste du chantier sans.
 - ADR 0061 : la lisibilité reste une limite à la réduction, jamais une exigence qui justifie une abstraction.
 - ADR 0066 : il ne dispense de preuve que les points de forme (nom, commentaire, forme), pas ceux qui retirent du code.
 - EPIC-131 : son lot 3 plafonne les mots des skills et des agents ; noter au bilan les mots ajoutés.
-- La règle « une référence est une copie, pas un fichier vivant » et la lecture seule s'imposent aux chantiers suivants : ADR à proposer au plan.
+- La règle « une référence est une copie, pas un fichier vivant » s'impose aux chantiers suivants : ADR à proposer au plan, qui juge aussi si la lecture seule en mérite un second (SD20).
 - Le plugin actif sur ce dépôt est celui de `main` (ADR 0008), d'où l'essai de l'AC-7.
 
 ## 4. Questions ouvertes
@@ -109,17 +111,17 @@ Questions si manquant : chaque critère peut-il devenir un test, ou se vérifier
 - [ ] AC-3 : Étant donné les instructions d'`implementer` et de `reviewer`, quand on les lit, alors les cinq règles du §2 y figurent, formulées pour chaque rôle ; celles de `test-writer` et de `test-reviewer` les appliquent au code des tests, avant leur gel (vérifié par revue).
 - [ ] AC-4 : Étant donné une tranche avec ou sans TDD, quand `reviewer` la relit, alors il juge la clarté de chaque fonction ajoutée ou modifiée ; chaque point nomme la règle ou la référence en cause et la réécriture proposée, et se classe en correction directe ou en décision, jamais en bloquant ; un retrait sans preuve et un défaut antérieur au diff sont des informations (vérifié par revue et par l'essai de l'AC-7).
 - [ ] AC-5 : Étant donné la correction d'un point de relecture, quand `implementer` la rend, alors il l'a écrite selon les règles du §2 et relue dans le même lancement, sans passe supplémentaire ; il ne l'a réécrite que si un test l'exerce, et signale sinon ce qui reste peu clair (vérifié par revue).
-- [ ] AC-6 : Étant donné ce dépôt, quand le chantier se clôt, alors son dossier de références contient les copies d'`identifiers.mjs` et de `list-open.mjs` et leur `README.md`, posés par l'utilisateur, et `npm test` ne les exécute pas (vérifié par revue et par la CI).
-- [ ] AC-7 : Étant donné un projet d'essai avec des références et deux petites tranches sans TDD, menées une fois avec le plugin de `main` et une fois avec celui de la branche, quand les codes sont présentés à l'utilisateur sous A et B, dans un ordre tiré au sort et révélé après son choix, alors il préfère celui de la branche ; sinon, le chantier est revu avec lui avant toute fusion. Une `/atelier:review` y est aussi lancée avec le plugin de la branche, sur un défaut de clarté placé exprès, qu'elle signale et classe selon l'AC-4 (vérifié par cet essai, consigné au bilan avec son coût en temps et en jetons) (SD10).
+- [ ] AC-6 : Étant donné ce dépôt, quand le chantier se clôt, alors son dossier de références contient les copies d'`identifiers.mjs` et de `list-open.mjs` et leur `README.md`, posés et commités par l'utilisateur, et `npm test` ne les exécute pas (vérifié par revue et par la CI).
+- [ ] AC-7 : Étant donné un projet d'essai avec des références et deux petites tranches sans TDD, menées une fois avec le plugin de `main` et une fois avec celui de la branche, quand les codes sont présentés à l'utilisateur sous A et B, avec un choix par tranche et un ordre tiré au sort à chaque fois, révélé après les choix, alors il préfère celui de la branche au moins une fois et jamais celui de `main` ; sinon, le chantier est revu avec lui avant toute fusion. Une `/atelier:review` y est aussi lancée avec le plugin de la branche, sur un défaut de clarté placé exprès, qu'elle signale et classe selon l'AC-4 (vérifié par cet essai, consigné au bilan avec son coût en temps et en jetons) (SD10, SD18).
 - [ ] AC-8 : Étant donné le site, quand on lit les pages sur l'implémentation, la revue et la configuration d'un projet, alors elles décrivent les références, les règles et le classement des points de clarté, et `npm run build` passe dans `site/` (vérifié par revue et par la CI du site).
 - [ ] AC-9 : Étant donné un projet ou un compagnon, quand `atelier status --json` est lancé, alors il rend le chemin absolu de `docs/code-references`, et `null` si le dossier est absent ou vide (vérifié par test).
-- [ ] AC-10 : Étant donné un projet ou un compagnon, quand un agent crée, modifie ou supprime un fichier de `docs/code-references/` par un outil d'édition, avec ou sans chantier signé, débrayage compris, alors la garde refuse et dit que l'utilisateur seul écrit ce dossier ; en compagnon, le même chemin dans le dépôt du client garde les règles ordinaires (vérifié par test).
+- [ ] AC-10 : Étant donné un projet ou un compagnon, quand un agent crée ou modifie un fichier de `docs/code-references/` par un outil d'édition, avec ou sans chantier signé, débrayage compris, alors la garde refuse et dit que l'utilisateur seul écrit ce dossier ; en compagnon, le même chemin dans le dépôt du client garde les règles ordinaires (vérifié par test).
 - [ ] AC-11 : Étant donné `/atelier:write-tests`, `/atelier:build` et `/atelier:review`, quand on lit leurs textes, alors chacune passe à ses sous-agents concernés le chemin rendu par `atelier status --json`, ou leur dit qu'il n'y en a pas (vérifié par revue) (SD9).
 
 ## 6. Non-fonctionnel
 <!-- Une ligne chacun, ou « N/A » + raison.
 Questions si manquant : qui peut lire / écrire quoi, et où l'autorisation est-elle vérifiée côté serveur ? Quel volume réaliste ? Comment l'utilise-t-on au clavier et au lecteur d'écran ? -->
-- Sécurité / autorisation : aucun droit nouveau ; une référence ne contient ni secret ni donnée réelle.
+- Sécurité / autorisation : l'utilisateur seul écrit les références, ce que la garde contrôle ; une référence ne contient ni secret ni donnée réelle.
 - Performance : deux ou trois fichiers de plus à lire par lancement des quatre sous-agents concernés, aucun lancement supplémentaire ; coût constaté à l'essai.
 - Accessibilité : N/A pour atelier (textes d'agents et pages du site au format existant).
 - Données personnelles : N/A, aucune donnée lue ou écrite.

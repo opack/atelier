@@ -23,14 +23,14 @@ Une entrée écrite par l'IA sans accord de l'utilisateur, à tout niveau de sup
 ## 2026-12-24 : les agents lisent les références, l'utilisateur seul les écrit
 - Contexte : un agent qui renomme une fonction partout modifierait les copies au passage.
 - Écarté : laisser le dossier libre en s'en remettant à la consigne ; permettre la création seule, parce que l'utilisateur pose les copies lui-même.
-- Conséquence : la garde refuse toute écriture d'un agent dans le dossier.
+- Conséquence : la garde refuse à un agent de créer ou modifier un fichier du dossier ; `reviewer` signale ce qui y a changé par le shell. Un signalement en fin de tour est écarté : plus de code, et il se déclencherait aussi quand l'utilisateur pose ses copies (SD14).
 
-## 2026-12-24 (Claude) : dossier fixe `docs/code-references/`, sans réglage (SD1)
+## 2026-12-24 : dossier fixe `docs/code-references/`, sans réglage (SD1)
 - Contexte : l'utilisateur proposait un réglage, avec `.claude/references` par défaut, en vue d'autres agents que Claude Code (EPIC-135).
 - Écarté : `.atelier/`, état local ignoré par git ; `.claude/`, lié à un agent et compté comme du code par la revue ; un réglage, parce qu'aucun projet n'a besoin d'un autre dossier et qu'EPIC-135 garde les emplacements actuels.
-- Conséquence : à confirmer par l'utilisateur à la signature ; une clé s'ajoutera sans rupture si un projet en a besoin.
+- Conséquence : une clé s'ajoutera sans rupture si un projet en a besoin.
 
-## 2026-12-24 (Claude) : un point de clarté n'est jamais bloquant
+## 2026-12-24 : un point de clarté n'est jamais bloquant
 - Contexte : classement des remarques de `reviewer`.
 - Écarté : un bloquant, parce qu'un code peu clair n'échoue pas ; une simple information, parce que rien ne serait corrigé.
-- Conséquence : correction directe ou décision ; un retrait de code garde la preuve de l'ADR 0066 (SB1). À confirmer par l'utilisateur à la signature.
+- Conséquence : correction directe ou décision ; un retrait de code garde la preuve de l'ADR 0066 (SB1).
