@@ -12,6 +12,7 @@ signed_by:
 signed_at:
 rel_origin: TEC-64/F7, FEAT-119/F1
 rel_depends_on: FEAT-114
+spec_reviewed_at: 2026-12-24
 ---
 
 # FIX-138 Refuser les arguments inconnus des commandes de la CLI
