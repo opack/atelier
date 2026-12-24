@@ -405,3 +405,22 @@ Informations : remarques du relecteur sans rien à trancher, sans identifiant ; 
   - En compagnon avec une langue inconnue, le démarrage de session donne deux fois le même message, juste dans les deux cas.
   - `companion-language.test.mjs` importe en deux lignes depuis trois modules, conséquence du gel.
 - Bilan de la revue : RD14, repris de la tranche 10, est réglé ; rendu français identique à la base dans les dix cas comparés.
+
+## Revue 2 : tranche 11 : 2026-12-24
+- Commit revu : 927c01073c62eefcb2259fd5b543007a60d23b57
+- Base : afedde4724102b134b2161e10f3ec6dc9e76c76c
+- Corrections depuis la revue 1 : 724501a
+
+### Bloquant
+| Point | Fichier | Traitement |
+|---|---|---|
+| Aucun | | |
+
+### À discuter
+| Point | Fichier | Traitement |
+|---|---|---|
+| RD16. « Rien d'autre à faire sur un projet déjà installé » ne vaut plus que pour l'exception de langue | `plugins/atelier/skills/init/SKILL.md:19` | corrigé (9b47d25) : forme, sans nouvelle revue |
+
+- Informations :
+  - Les lignes `atelier template` et `atelier check-process` de `site/reference/commandes.md` décrivent aussi la section sans citer la langue : ajouté au rappel de la tranche 13.
+- Bilan de la revue : RD15 et RD14 réglés.
