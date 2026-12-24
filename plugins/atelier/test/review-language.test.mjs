@@ -156,6 +156,12 @@ describe('review commands on a work item in an unknown language', () => {
     assertUnknownLanguageRefused(atSliceTwo().directory, ['record-review', 'test-reviewer'])
     assertUnknownLanguageRefused(tracedSlice({ slice: 2 }).directory, ['record-review', 'overfit-checker'])
   })
+
+  it('review-ids --json refuse de même [FEAT-62 AC-4]', () => {
+    const { directory } = tracedSlice({ slice: 2 })
+    writeReviewText(directory, reviewTextOf([{ title: `Revue 1 : tranche 2 : ${DATE}`, commit: headOf(directory) }]))
+    assertUnknownLanguageRefused(directory, ['review-ids', '--json'])
+  })
 })
 
 describe('review section titles in a pseudo-language', () => {

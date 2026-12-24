@@ -1,4 +1,7 @@
+import { writeFileSync } from 'node:fs'
+import { join } from 'node:path'
 import { VOCABULARIES } from '../lib/vocabulary.mjs'
+import { makeWorkItemsRepository, threeSlices } from './helpers.mjs'
 
 // Pseudo-language of the tests: a vocabulary that shares no term with a real language, to be given to the
 // functions that read or write a document. Each French term is written between marks (`[Amendements~]`),
@@ -54,3 +57,66 @@ ${followUps}
 
 export { englishPlan, englishReviewTextOf }
 export { englishReportOf }
+
+// The « Lots » section of an EPIC plan in each language, its terms written in full.
+const EPIC_PLAN_TERMS = {
+  fr: ['Lots', 'Ordre | Chantier | Lot | Type envisagé | Dépendances pressenties | AC globaux couverts'],
+  en: ['Batches', 'Order | Work item | Batch | Planned type | Expected dependencies | Global ACs covered'],
+}
+
+// A row of that table: the lot of order `order`, citing `workItems`.
+const lotRow = (order, workItems) => `| ${order} | ${workItems} | goal ${order} | FEAT | — | AC-1 |`
+
+// The plan of an EPIC in `language`, whose table holds one row per entry of `cells` (what each lot cites), in order.
+function epicPlanIn(language, cells) {
+  const [section, columns] = EPIC_PLAN_TERMS[language]
+  const rows = cells.map((workItems, index) => lotRow(index + 1, workItems))
+  return `# Plan\n\n## ${section}\n| ${columns} |\n|---|---|---|---|---|---|\n${rows.join('\n')}\n\n## Notes\nEnd.\n`
+}
+
+// Sets (or removes, when undefined) the language of the project in its configuration, without a commit.
+function setProjectLanguage(directory, language) {
+  writeFileSync(join(directory, '.claude', 'atelier.json'), JSON.stringify({ workItemsDir: 'docs/work-items', language }))
+}
+
+// The languages of the configuration that must change nothing in what reads every work item: absent, known, invalid.
+const PROJECT_LANGUAGES = [undefined, 'en', 'de', 'EN', '', null]
+
+// A repository on main whose work items are in French, in English and in unknown languages:
+// - EPIC-1 (fr) cites FEAT-11, FEAT-30 and the unknown FEAT-98; EPIC-2 (en) cites FEAT-10 and the unknown FEAT-99;
+// - FEAT-10 (fr, child of EPIC-2) in slice 2 of 3, works on FEAT-21/F1; FEAT-11 (en, child of EPIC-1) in slice 1 of 3;
+//   FEAT-12 (en) at the review of the whole work item, its tests reopened; TEC-13 (en) and TEC-14 (fr) drafts;
+// - FEAT-20 (fr) and FEAT-21 (en) done, with follow-ups;
+// - of unknown language, with French documents that nothing may read: FEAT-30 signed in slice 2 of 3, FEAT-31 draft (empty
+//   value), FEAT-32 done with a follow-up, FEAT-33 abandoned, EPIC-34 citing the unknown FEAT-97, TEC-35 on its branch only.
+function mixedLanguagesRepository() {
+  const en = { language: 'en' }
+  const unknown = { language: 'de' }
+  const reopened = '## Amendments\n- 2026-12-10 : tests reopened (previous freeze : abc1234) : missing case\n'
+  const done = (id, doneAt, header, report) => ({ id, status: 'done', relations: { done_at: doneAt, ...header }, files: { 'report.md': report } })
+  return makeWorkItemsRepository({
+    main: [
+      { id: 'EPIC-1', files: { 'plan.md': epicPlanIn('fr', ['FEAT-11, FEAT-30', 'FEAT-98']) } },
+      { id: 'EPIC-2', relations: en, files: { 'plan.md': epicPlanIn('en', ['FEAT-10', 'FEAT-99']) } },
+      { id: 'FEAT-10', tdd: 'yes', relations: { slice: 2, rel_parent: 'EPIC-2', rel_origin: 'FEAT-21/F1' }, files: { 'plan.md': threeSlices } },
+      { id: 'FEAT-11', tdd: 'yes', relations: { ...en, rel_parent: 'EPIC-1' }, files: { 'plan.md': englishPlan } },
+      { id: 'FEAT-12', tdd: 'yes', relations: { ...en, slice: 'chantier' }, body: reopened, files: { 'plan.md': englishPlan } },
+      { id: 'TEC-13', status: 'draft', relations: { ...en, rel_depends_on: 'FEAT-20' } },
+      { id: 'TEC-14', status: 'draft', relations: { rel_depends_on: 'FEAT-21' } },
+      done('FEAT-20', '2026-12-01', {}, '# Bilan\n\n## 7. Suites\n- F1 : one\n- F2 : two\n  - faite le 2026-12-02 : checked\n'),
+      done('FEAT-21', '2026-12-03', en, englishReportOf('- F1 : one\n- F2 : two\n  - done on 2026-12-04 : checked\n- F3 : three')),
+      { id: 'FEAT-30', tdd: 'yes', relations: { ...unknown, slice: 2, rel_parent: 'EPIC-1' }, files: { 'plan.md': threeSlices } },
+      { id: 'FEAT-31', status: 'draft', relations: { language: '' } },
+      done('FEAT-32', '2026-12-05', unknown, '# Bilan\n\n## 7. Suites\n- F1 : unread\n'),
+      { id: 'FEAT-33', status: 'abandoned', relations: unknown },
+      { id: 'EPIC-34', relations: unknown, files: { 'plan.md': epicPlanIn('fr', ['FEAT-97']) } },
+    ],
+    branches: { 'tec/TEC-35-x': [{ id: 'TEC-35', status: 'draft', relations: unknown }] },
+  })
+}
+
+// The unreadable work items of that repository, by number, each with the cause that `list` and `overview` give.
+const UNREADABLE_CAUSES = [['FEAT-30', 'de'], ['FEAT-31', ''], ['FEAT-32', 'de'], ['FEAT-33', 'de'], ['EPIC-34', 'de'], ['TEC-35', 'de']]
+  .map(([id, value]) => [id, { file: `docs/work-items/${id}-x/spec.md`, key: 'language', value }])
+
+export { EPIC_PLAN_TERMS, PROJECT_LANGUAGES, UNREADABLE_CAUSES, epicPlanIn, lotRow, mixedLanguagesRepository, setProjectLanguage }

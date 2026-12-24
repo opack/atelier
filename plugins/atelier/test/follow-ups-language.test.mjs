@@ -8,6 +8,8 @@ import { closeFollowUp, parseFollowUps, readFollowUpsSection, reportCloseProblem
 import { VOCABULARIES } from '../lib/vocabulary.mjs'
 import { assertLine, atelierBin, git, makeWorkItemsRepository, setHeader, workItemDirectoryOf } from './helpers.mjs'
 import { englishReportOf, pseudoVocabulary } from './helpers-language.mjs'
+import { atelierRun } from './helpers.mjs'
+import { PROJECT_LANGUAGES, mixedLanguagesRepository, setProjectLanguage } from './helpers-language.mjs'
 
 // The terms are written in full, never taken from the vocabulary under test.
 const DATE = '2026-12-23'
@@ -125,6 +127,40 @@ describe('atelier close-follow-up across languages', () => {
     assert.notEqual(status, 0, output)
     assertLine(output, [/FEAT-22-x\/spec\.md/, /language/, /["«]\s*de\s*["»]/, /\bfr\b.{1,6}\ben\b/])
     assert.equal(git(directory, 'status', '--porcelain').trim(), '', 'aucun fichier modifié')
+  })
+})
+
+describe('atelier follow-ups across languages', () => {
+  const directory = mixedLanguagesRepository()
+
+  // Asserts the follow-ups listed: those of FEAT-20 (French) and FEAT-21 (English), never those of FEAT-32 (unknown
+  // language), which is reported on the standard error.
+  function assertFollowUps(label) {
+    const { status, stdout, stderr } = atelierRun(directory, 'follow-ups', '--json')
+    assert.equal(status, 0, `${label}\n${stderr}`)
+    const read = JSON.parse(stdout).map(({ id, text, state, by }) => [id, text, state, by.map((citer) => citer.id)])
+    assert.deepEqual(read, [['FEAT-20/F1', 'one', 'open', []], ['FEAT-21/F1', 'one', 'in-progress', ['FEAT-10']], ['FEAT-21/F3', 'three', 'open', []]], label)
+    return stderr
+  }
+
+  it('les suites de chaque bilan se lisent dans la langue de son chantier [FEAT-62 AC-9]', () => {
+    assertFollowUps('français et anglais')
+  })
+
+  it('un chantier clos de langue inconnue est signalé sur la sortie d’erreur, et ses suites ne sont pas lues [FEAT-62 AC-4]', () => {
+    const cause = [/docs\/work-items\/FEAT-32-x\/spec\.md/, /language/, /["«]\s*de\s*["»]/]
+    assertLine(assertFollowUps('--json'), cause)
+    const { status, stdout, stderr } = atelierRun(directory, 'follow-ups')
+    assert.equal(status, 0, stderr)
+    assertLine(stdout, [/FEAT-21\/F3/, /ouverte/])
+    assertLine(stderr, cause)
+  })
+
+  it('la langue de la configuration, valide ou non, ne change aucune suite [FEAT-62 AC-3, AC-9]', () => {
+    for (const language of PROJECT_LANGUAGES) {
+      setProjectLanguage(directory, language)
+      assertFollowUps(JSON.stringify(language))
+    }
   })
 })
 

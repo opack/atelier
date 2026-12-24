@@ -7,6 +7,7 @@ import { amendmentsDiffer, appendAmendmentEntry, checkSpec, parseAmendments } fr
 import { VOCABULARIES } from '../lib/vocabulary.mjs'
 import { assertLine, atelierOk, atelierRun, atSliceTwo, commitFiles, commitSpec, makeSlicedRepository, makeWorkItemsRepository, runCli, setHeader, specData, specFileText, specText, temporaryDirectory } from './helpers.mjs'
 import { pseudoVocabulary } from './helpers-language.mjs'
+import { PROJECT_LANGUAGES, englishReportOf, setProjectLanguage } from './helpers-language.mjs'
 
 // The terms are written in full, never taken from the vocabulary under test.
 const ENGLISH_SECTIONS = {
@@ -180,6 +181,29 @@ describe('spec checked and signed in its language', () => {
     const { specProblems } = JSON.parse(stdout).workItem
     assert.equal(specProblems.length, 1, specProblems.join('\n'))
     assertLine(specProblems[0], [/language/, /["«]\s*de\s*["»]/, /\bfr\b.{1,6}\ben\b/])
+  })
+
+  it('check-spec cherche une suite citée dans le bilan du chantier d’origine, dans la langue de celui-ci, quelle que soit celle de la configuration [FEAT-62 AC-3, AC-9]', () => {
+    const origin = (id, header, report) => ({ id, status: 'done', relations: header, files: { 'report.md': report } })
+    const directory = makeWorkItemsRepository({
+      main: [origin('FEAT-21', { language: 'en' }, englishReportOf('- F1 : one')), origin('FEAT-22', {}, '# Bilan\n\n## 7. Suites\n- F1 : one\n')],
+    })
+    const path = join(directory, 'draft.md')
+    for (const language of PROJECT_LANGUAGES) {
+      setProjectLanguage(directory, language)
+      for (const [cited, sections, header] of [['FEAT-21', FRENCH_SECTIONS, {}], ['FEAT-22', ENGLISH_SECTIONS, { language: 'en' }]]) {
+        const label = `${cited}, configuration ${JSON.stringify(language)}`
+        const check = (followUp) => {
+          writeFileSync(path, draftText('TEC', bodyOf(sections.TEC), { ...header, rel_origin: `${cited}/${followUp}` }))
+          return atelierRun(directory, 'check-spec', path)
+        }
+        const known = check('F1')
+        assert.equal(known.status, 0, `${label}\n${known.output}`)
+        const unknown = check('F9')
+        assert.equal(unknown.status, 2, `${label}\n${unknown.output}`)
+        assertLine(unknown.output, [new RegExp(`${cited}/F9`)], label)
+      }
+    }
   })
 
   it('sign signe une spec anglaise complète [FEAT-62 AC-5]', () => {

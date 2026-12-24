@@ -8,6 +8,7 @@ import {
   temporaryDirectory, workItemDirectoryOf, writeWorkItem,
 } from './helpers.mjs'
 import { atelierWithEnv, clientWithDecoys, configDirectory, writeRegistry } from './helpers-companion.mjs'
+import { epicPlanIn } from './helpers-language.mjs'
 
 // `atelier title`: the title of the active work item, rendered with the format of the option or of the argument.
 
@@ -242,6 +243,13 @@ describe('title: lot of a child in the plan of its EPIC', () => {
     const directory = childOfLots(['FEAT-20', ''])
     const planPath = join(workItemDirectoryOf(directory, 'EPIC-55'), 'plan.md')
     writeFileSync(planPath, lotsPlan('EPIC-55', ['', 'FEAT-20'])['plan.md'])
+    assert.equal(titleOk(directory, {}, '{lot}'), '2')
+  })
+
+  it('{lot} se lit dans le plan d’un EPIC anglais, le chantier étant en français [FEAT-62 AC-9]', () => {
+    const { directory } = atSliceTwo({ header: { rel_parent: 'EPIC-55' } })
+    writeWorkItem(directory, { id: 'EPIC-55', relations: { branch: '', language: 'en' }, files: { 'plan.md': epicPlanIn('en', ['FEAT-6', 'FEAT-20']) } })
+    commitSpec(directory)
     assert.equal(titleOk(directory, {}, '{lot}'), '2')
   })
 

@@ -167,4 +167,10 @@ describe('vocabulaire donné à chaque appel dans lib/', () => {
     const concerned = vocabularyFunctions(significantTokens(readFileSync(join(libDirectory, 'adr.mjs'), 'utf8')))
     assert.deepEqual(names.filter((name) => !concerned.has(name)), [], 'lib/adr.mjs : fonctions sans paramètre vocabulary')
   })
+
+  it('les fonctions qui reçoivent le texte du plan d’un EPIC prennent un vocabulaire, que la règle exige à chaque appel [FEAT-62 AC-15]', () => {
+    const names = ['readLotsTable', 'epicPlanProblems', 'lotsOfPlan', 'lotOrderOf', 'withWorkItemInLot', 'withAddedLot', 'missingLotWarning']
+    const concerned = vocabularyFunctions(significantTokens(readFileSync(join(libDirectory, 'epic-lots.mjs'), 'utf8')))
+    assert.deepEqual(names.filter((name) => !concerned.has(name)), [], 'lib/epic-lots.mjs : fonctions sans paramètre vocabulary')
+  })
 })
