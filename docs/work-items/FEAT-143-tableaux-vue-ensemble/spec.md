@@ -5,7 +5,7 @@ title: Tableaux exploitables dans la vue d'ensemble
 status: draft
 tdd: yes
 supervision: full        # full | light | minimal : vide = défaut du projet (full), fixé à la signature
-branch: claude/brave-cerf-jmgboo
+branch: feat/FEAT-143-tableaux-vue-ensemble
 created_at: 2026-12-24
 signed_by:
 signed_at:
