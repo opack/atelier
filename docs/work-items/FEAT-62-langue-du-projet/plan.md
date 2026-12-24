@@ -51,6 +51,7 @@ Une tranche qui ne livre que des documents du dossier du chantier (journal, ADR 
 - Tranche 13 et bilan : annoncer qu'un ADR accepté dont aucun titre de section n'est reconnu (« Context and Problem Statement », par exemple) est signalé par `adr list` et ne peut plus être remplacé ; donner le remède, corriger ses titres à la main.
 - Tranche 12 : `decisionEntry` et `process` ne servent qu'à la CLI : les écarter de la consigne de langue.
 - Clôture : reprendre les écarts OD26, OD30 et celui de `## Amendements` en brouillon (tranche 8) dans « Livré vs spécifié » du bilan, à la ligne d'AC-6.
+- Clôture : reprendre l'écart OD39 (termes écartés de la consigne) à la ligne d'AC-12.
 - Tranche 12 : la règle d'appel refuse le français passé en dur (`VOCABULARY`, `VOCABULARIES.fr`) ; valeurs par défaut et textes affichés restent permis (decisions.md, 2026-12-24).
 - Tranche 13 : ajouter `language` aux champs figés (`site/reference/configuration.md`, tableau de la garde ; `site/cycle/signature.md`) et dire que la section d'amendements s'appelle `## Amendments` en anglais (aussi `site/cycle/amendement.md`).
 - Tranche 13 : décrire les sorties ajoutées en tranche 9 : étape `unreadable` et sa cause (`list --json`, `overview --json`), `workItem.unreadable` et `languageProblem` (`status --json`), arrêt `unreadable` de l'autopilot (`site/agent/autopilot.md`, `site/reference/commandes.md`), signalements de `follow-ups` et `list --ready`, fin de tour. Pour un chantier illisible, `status --json` ne lit pas la revue (`reviewState` vaut `none`).

@@ -381,3 +381,18 @@ Une entrée écrite par l'IA sans accord de l'utilisateur, à tout niveau de sup
 - Décision de l'utilisateur : la règle d'appel refuse le français donné en dur comme vocabulaire (`VOCABULARY` ou `VOCABULARIES.fr`), sans liste d'exceptions.
 - Écarté : interdire hors d'une liste d'une vingtaine d'exceptions ; supprimer l'alias, qui garderait le même français en dur sous un autre nom et rouvrirait dix fichiers de tests.
 - Conséquence : remplace la fin de la décision du 2026-12-23 sur la règle d'appel.
+
+## 2026-12-24 : U18, `atelier use --json` porte aussi `languageInstruction`
+- Contexte : la skill `use` lance toujours `atelier use` avec `--json` ; sans la consigne dans cette sortie, l'agent garderait celle du chantier précédent (AC-12). Un test figé de TEC-96 fixe l'objet JSON exact.
+- Décision de l'utilisateur : ajouter la clé, et compléter l'objet attendu de ce test après une réouverture.
+- Écarté : relire `atelier status --json` depuis la skill, parce que rien ne garantit que l'agent le fasse ; ne rien faire.
+
+## 2026-12-24 : OD39, la consigne écarte les termes que seule la CLI écrit
+- Contexte : AC-12 demande chaque titre, colonne ou mot-clé français du vocabulaire. Les tests écartent `decisionEntry` (phrases d'`atelier move`) et `process`. « Conséquence », que l'agent écrit aussi dans `decisions.md`, en fait partie ; le template anglais le donne.
+- Décision de l'utilisateur : écart accepté, à reprendre dans « Livré vs spécifié » du bilan, à la ligne d'AC-12.
+- Écarté : trier des clés à l'intérieur de `decisionEntry` ; amender la spec.
+
+## 2026-12-24 (Claude) : précisions sur la consigne de langue
+- `languageInstruction` vaut `null`, clé présente, quand la langue est inconnue : le problème est déjà signalé, sans repli sur le français.
+- La consigne anglaise renvoie à `atelier template` pour un titre absent de la correspondance (« Corrections depuis la revue 1 », « Informations »…), que le vocabulaire ne porte pas.
+- Retours de la relecture des tests traités : règle d'appel étendue aux propriétés et aux variables (U19) ; absence de consigne vérifiée sans dépendre de sa première ligne (U20).
