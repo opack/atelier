@@ -149,3 +149,4 @@ Questions si manquant : qui peut lire / écrire quoi, et où l'autorisation est-
 - 2026-12-23 : tests regelés : 74dd7b8
 - 2026-12-24 : tests rouverts (gel quitté : 9d2dc89) : OD38 : retirer de templates-command.test.mjs les imports inutiles depuis le déplacement de RD14
 - 2026-12-24 : tests regelés : 3dbe969
+- 2026-12-24 : tests rouverts (gel quitté : 76bf6cac7002deae3f923436396dfe4965666cc8) : U18 : atelier use --json porte aussi languageInstruction (AC-12), objet attendu de pointer-use.test.mjs complété (accord de l’utilisateur, decisions.md)
