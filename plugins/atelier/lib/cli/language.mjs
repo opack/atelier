@@ -4,7 +4,7 @@
 import { basename, join } from 'node:path'
 import { atelierRootOf, toProjectRelativePath, FIXED_NAMES } from '../common.mjs'
 import { configFile } from '../companion.mjs'
-import { languageMessage, languageProblem, workItemLanguage, workItemVocabulary } from '../language.mjs'
+import { languageMessage, languageProblem, projectLanguage, workItemLanguage, workItemVocabulary } from '../language.mjs'
 import { byNumber } from '../list.mjs'
 import { unreadableCause } from '../work-item-facts.mjs'
 import { specFileOf } from './relations.mjs'
@@ -45,6 +45,17 @@ export function warnUnreadable(projectRoot, config, versions) {
 export function configLanguageProblem(projectRoot, config) {
   const problem = languageProblem(config)
   return problem ? languageMessage(configFileLabel(projectRoot, config), problem.value) : null
+}
+
+// The language of the project, for a command about to use it: an unknown one is refused first, with the
+// configuration file named. Without atelier here (`config` null), the default language.
+export function requireProjectLanguage(projectRoot, config) {
+  const problem = config ? configLanguageProblem(projectRoot, config) : null
+  if (problem) {
+    console.error(problem)
+    process.exit(1)
+  }
+  return projectLanguage(config ?? {})
 }
 
 // A spec in an unknown language cannot be read: refused, with the file named.

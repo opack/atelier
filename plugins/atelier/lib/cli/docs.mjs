@@ -4,8 +4,12 @@ import { existsSync, readFileSync } from 'node:fs'
 import { join } from 'node:path'
 import { checkProcessProblems, renderCompanionProcessSection, renderProcessSection } from '../docs.mjs'
 import { configFile } from '../companion.mjs'
+import { FIXED_NAMES, WORK_ITEM_TYPES } from '../common.mjs'
 import { resolveTemplate } from '../conventions.mjs'
-import { findProjectRoot, loadConfigOrFail, pluginRoot } from './common.mjs'
+import { LANGUAGES, languageMessage, workItemLanguage } from '../language.mjs'
+import { findProjectRoot, loadConfigOrFail, pluginRoot, readTemplate } from './common.mjs'
+import { activeWorkItem } from './identifiers.mjs'
+import { requireProjectLanguage, requireWorkItemVocabulary } from './language.mjs'
 
 // ---------- Templates and process section ----------
 
@@ -27,8 +31,10 @@ export function renderProcessResult(config) {
   return { text: renderProcessSection(text, { workItemsDir: config.workItemsDir, adrDir: config.adrDir, ...conventions }) }
 }
 
-// The process section rendered from a configuration, a refused convention ending the command.
-function renderedProcess(config) {
+// The process section rendered from a configuration, an unknown language of the project or a refused
+// convention ending the command.
+function renderedProcess(projectRoot, config) {
+  requireProjectLanguage(projectRoot, config)
   const { text, error } = renderProcessResult(config)
   if (error) {
     console.error(error)
@@ -47,7 +53,7 @@ export function commandCheckProcess() {
   }
   const claudePath = join(projectRoot, 'CLAUDE.md')
   const missing = checkProcessProblems(
-    renderedProcess(config),
+    renderedProcess(projectRoot, config),
     existsSync(claudePath) ? readFileSync(claudePath, 'utf8') : null,
   )
   if (missing.length === 0) {
@@ -58,11 +64,53 @@ export function commandCheckProcess() {
   process.exitCode = 2
 }
 
-export function commandTemplate([name]) {
-  const path = join(pluginRoot, 'templates', `${name}.md`)
-  if (!existsSync(path)) {
-    console.error(`Template inconnu : ${name}`)
-    process.exit(1)
+// The templates `atelier template` renders, by file name. A spec opens a new work item, in the language of
+// the project unless `--language` names another one; the other documents belong to the active work item.
+const SPEC_TEMPLATES = WORK_ITEM_TYPES.map((type) => `spec-${type.toLowerCase()}.md`)
+const DOCUMENT_TEMPLATES = [FIXED_NAMES.plan, 'plan-epic.md', FIXED_NAMES.decisions, FIXED_NAMES.review, FIXED_NAMES.report, `${FIXED_NAMES.adr}.md`]
+const PROCESS_TEMPLATE = 'process.md'
+const LANGUAGE_OPTION = '--language'
+
+function refuseTemplate(message) {
+  console.error(message)
+  process.exit(1)
+}
+
+// The language asked by the arguments that follow the template name, or null. Any other argument is refused.
+function requestedLanguage(file, options) {
+  if (!options.length) return null
+  const [option, value, ...others] = options
+  if (option !== LANGUAGE_OPTION) refuseTemplate(`Argument inconnu : ${option}`)
+  if (others.length) refuseTemplate(`Argument inconnu : ${others[0]}`)
+  if (!SPEC_TEMPLATES.includes(file)) refuseTemplate(`L’option ${LANGUAGE_OPTION} n’est admise que pour une spec (spec-<type>).`)
+  if (value === undefined) refuseTemplate(`L’option ${LANGUAGE_OPTION} attend une langue (valeurs admises : ${LANGUAGES.join(', ')}).`)
+  if (!LANGUAGES.includes(value)) refuseTemplate(languageMessage(`Option ${LANGUAGE_OPTION}`, value))
+  return value
+}
+
+// The language of a document template: that of the active work item, else that of the project.
+function documentLanguage(projectRoot, config) {
+  const workItem = config ? activeWorkItem(projectRoot, config).workItem : null
+  if (!workItem?.spec) return requireProjectLanguage(projectRoot, config)
+  requireWorkItemVocabulary(projectRoot, config, workItem)
+  return workItemLanguage(workItem.spec.data)
+}
+
+export function commandTemplate([name, ...options]) {
+  const file = `${name}.md`
+  if (![...SPEC_TEMPLATES, ...DOCUMENT_TEMPLATES, PROCESS_TEMPLATE].includes(file)) refuseTemplate(`Template inconnu : ${name}`)
+  const requested = requestedLanguage(file, options)
+  // The configuration is read only when the language or the content depends on it.
+  if (requested) {
+    process.stdout.write(readTemplate(file, requested))
+    return
   }
-  process.stdout.write(name === 'process' ? renderedProcess(loadConfigOrFail(findProjectRoot())) : readFileSync(path, 'utf8'))
+  const projectRoot = findProjectRoot()
+  const config = loadConfigOrFail(projectRoot)
+  if (file === PROCESS_TEMPLATE) {
+    process.stdout.write(renderedProcess(projectRoot, config))
+    return
+  }
+  const language = SPEC_TEMPLATES.includes(file) ? requireProjectLanguage(projectRoot, config) : documentLanguage(projectRoot, config)
+  process.stdout.write(readTemplate(file, language))
 }

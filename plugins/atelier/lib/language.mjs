@@ -5,7 +5,7 @@
 import { adrSectionTitles } from './adr.mjs'
 import { VOCABULARIES } from './vocabulary.mjs'
 
-const LANGUAGES = Object.keys(VOCABULARIES)
+export const LANGUAGES = Object.keys(VOCABULARIES)
 const DEFAULT_LANGUAGE = 'fr'
 
 // The `language` key of `source`, French when the key is absent. A declared value that is not a known

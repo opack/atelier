@@ -25,6 +25,7 @@ Propose le contenu de `.claude/atelier.json`, puis écris-le après accord :
 
 ```json
 {
+  "language": "fr",
   "workItemsDir": "docs/work-items",
   "adrDir": "docs/adr",
   "checks": [
@@ -37,6 +38,8 @@ Propose le contenu de `.claude/atelier.json`, puis écris-le après accord :
 ```
 
 N'inclus que les contrôles qui existent et s'exécutent en moins de quelques minutes.
+
+Propose la clé `language` (`fr` par défaut, `en`) : la langue des documents des nouveaux chantiers ; la changer plus tard ne change pas celle des chantiers existants.
 
 Conventions de branche et de commit (clés facultatives) : `branchFormat` (variables `<type>`, `<ID>`, `<slug>` ; valeur par défaut `<type>/<ID>-<slug>`) et `commitFormat` (variables `<prefix>`, `<scope>`, `<ID>`, `<description>` ; valeur par défaut `<prefix>(<scope>): [<ID>] <description>`). Une clé à `null` : aucune convention (atelier ne crée aucune branche de lui-même, ne vérifie aucun sujet de commit). Si le dépôt a déjà ses conventions (noms des branches et sujets de `git log`, hook commitlint), propose les modèles qui les décrivent ; sinon n'ajoute pas les clés. Un modèle refusé est signalé, avec la règle enfreinte, par les commandes qui l'utilisent (`atelier status --json`, `atelier conventions`). Les clés `freePaths` (chemins modifiables sans chantier signé) et `sensitivePaths` (jamais modifiables) ont des valeurs par défaut ; ne les ajoute que si le projet en a besoin.
 
@@ -100,6 +103,7 @@ Une fois l'emplacement choisi, **avant toute création ou tout clonage**, lance 
 
 ```json
 {
+  "language": "<fr ou en>",
   "workItemsDir": "docs/work-items",
   "adrDir": "docs/adr",
   "checks": [
@@ -113,7 +117,7 @@ Une fois l'emplacement choisi, **avant toute création ou tout clonage**, lance 
 }
 ```
 
-N'inclus que les contrôles qui existent et s'exécutent en moins de quelques minutes. `branchFormat` et `commitFormat` valent soit une chaîne de modèle, soit le littéral JSON `null` (sans guillemets, jamais la chaîne `"null"`).
+Propose la clé `language` (`fr` par défaut, `en`) : la langue des documents des nouveaux chantiers. N'inclus que les contrôles qui existent et s'exécutent en moins de quelques minutes. `branchFormat` et `commitFormat` valent soit une chaîne de modèle, soit le littéral JSON `null` (sans guillemets, jamais la chaîne `"null"`).
 
 ### C4. Compagnon neuf ou cloné
 
