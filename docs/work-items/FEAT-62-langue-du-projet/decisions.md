@@ -356,3 +356,8 @@ Une entrée écrite par l'IA sans accord de l'utilisateur, à tout niveau de sup
 - Décision : la section n'est pas rendue ; « Section Process non rendue : <raison> » la remplace, comme pour une convention refusée, et le démarrage aboutit.
 - Option écartée : garder le français, un repli que la spec refuse.
 - Dans le template anglais, « recommended convention: » reçoit l'espace avant les deux-points (ADR 0059).
+
+## 2026-12-24 (Claude) : tranche 11, choix d'implémentation du rendu
+- Ligne de branche : le rendu prend le mot qui précède le format par défaut, quel qu'il soit, puis le terme `recommendedConvention` du vocabulaire. Écarté : une entrée « branch », que `architecture-vocabulary.test.mjs` signalerait partout dans `lib/`, ou une entrée qui recopierait le format par défaut.
+- Ligne propre au compagnon : trois termes du vocabulaire autour de la commande `atelier commit-docs`, qui reste dans le code, la même dans toutes les langues.
+- `renderProcessResult` rend lui-même l'erreur d'une langue inconnue : les commandes sortent en code 1, le démarrage de session l'affiche.
