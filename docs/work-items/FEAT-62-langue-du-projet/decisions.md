@@ -324,3 +324,16 @@ Une entrée écrite par l'IA sans accord de l'utilisateur, à tout niveau de sup
 - Décision : dans le JSON, `file` est relatif à la racine du dépôt des documents, dans les deux modes. Les messages (`follow-ups`, `list --ready`, `status`, démarrage de session, fin de tour) donnent le chemin absolu en compagnon, comme les refus existants.
 - Options écartées : un chemin absolu partout en compagnon, qui désignerait un fichier absent du disque pour un chantier d'une autre branche ; ne rien fixer.
 - Conséquence : deux tests en compagnon, un pour le JSON et un pour les messages.
+
+## 2026-12-24 : tranche 9, sorties ajoutées et tests d'OD32 et OD33
+- Contexte : `status --json` et `autopilot --json` n'avaient rien pour dire qu'un chantier est illisible. L'overfit-checker relève en outre quatre gardes sans test efficace (OD32 : fin de tour en « tests d'abord » ; OD33 : `atelier title`, chantier ou EPIC illisible, et segment du bandeau).
+- Décision : `status --json` porte `workItem.unreadable` (même objet que `list --json`) et `languageProblem` (texte), présents seulement en cas de problème ; l'autopilot a le motif d'arrêt `unreadable`. Les tests d'OD32 et OD33 s'écrivent en tranche 14.
+- Options écartées : réutiliser `no-spec`, qui renvoie vers `/atelier:new` ; rouvrir les tests maintenant ; ne pas écrire ces tests.
+- Conséquence : jusqu'à la tranche 14, une régression sur ces quatre gardes ne serait pas vue. OD34 (ajouts absents des rappels de la tranche 13) : corrigé au plan.
+
+## 2026-12-24 (Claude) : tranche 9, choix d'implémentation
+- `lib/cli/language.mjs` est créé ; `shownSpecPath`, `requireWorkItemVocabulary` et `configFileLabel` y passent à l'identique depuis `lib/cli/spec.mjs`, pour éviter un cycle d'import avec `lib/cli/epic-lots.mjs`.
+- `follow-ups` et `list --ready` signalent tous les chantiers illisibles, quels que soient leur statut et leur branche. Écarté : seulement ceux dont la commande aurait lu les documents.
+- En fin de tour, la phase d'un chantier illisible vient de son seul en-tête. Limite acceptée, cas improbable : en revue du chantier avec des tests rouverts, les contrôles tournent, car la réouverture n'est écrite que dans les amendements, qui ne sont pas lus.
+- Le démarrage de session calcule l'état par `activeState`, comme `status`.
+- Suite de la décision sur les specs liées : `check-spec` sort aussi en erreur quand l'EPIC parent est illisible, son plan n'étant plus lu en français.

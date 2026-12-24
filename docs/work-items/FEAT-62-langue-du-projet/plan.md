@@ -48,15 +48,13 @@ Une tranche qui ne livre que des documents du dossier du chantier (journal, ADR 
 ## Risques et points d'attention
 <!-- - risque : parade -->
 - Paramètre `vocabulary` oublié, lecture en français sans message : règle d'architecture et pseudo-langue.
-- Tranche 9 : `openFollowUps` et `lib/cli/relations.mjs` lisent les suites avec `VOCABULARY` depuis la tranche 6 : les passer à la langue de chaque bilan.
 - Tranche 13 et bilan : annoncer qu'un ADR accepté dont aucun titre de section n'est reconnu (« Context and Problem Statement », par exemple) est signalé par `adr list` et ne peut plus être remplacé ; donner le remède, corriger ses titres à la main.
 - Tranche 10 : `readTemplate` (`lib/cli/common.mjs`) compose le chemin du template par langue : l'utiliser dans `atelier template`.
 - Tranche 12 : des textes affichés en français se servent aussi de `VOCABULARY` (`NO_BRANCH`, `companionTargetRefusal`, `closeRefusal`, `formatCloseProblems`, le mot « ADR » de `write-guard.mjs`) : à prévoir dans le test qui l'interdit. `decisionEntry` contient des morceaux de phrase écrits par la seule CLI : les écarter de la consigne de langue.
 - Clôture : reprendre les écarts OD26, OD30 et celui de `## Amendements` en brouillon (tranche 8) dans « Livré vs spécifié » du bilan, à la ligne d'AC-6.
 - `VOCABULARY` passé explicitement en attendant la conversion d'un module (tranches 2 à 9) : un test ajouté à la tranche 12 l'interdit dans `lib/`, valeurs par défaut de `parseAmendments` et `appendAmendmentEntry` et `REQUIRED_SECTIONS` comprises.
-- Tranche 9 : dès la tranche 4, `status`, `status --json` et `status --band` peuvent sortir en erreur sur un chantier signé de langue inconnue qui a un plan ; à couvrir avec l'étape `unreadable`, comme le démarrage de session (erreur) et le contrôle de fin de tour (contrôles non lancés). Ajouter un test au refus de `review-ids`, déjà en place.
-- Tranche 9 : `check-plan` d'un EPIC anglais lit encore la section « Lots » et ses colonnes en français, et le refuse.
 - Tranche 13 : ajouter `language` aux champs figés (`site/reference/configuration.md`, tableau de la garde ; `site/cycle/signature.md`) et dire que la section d'amendements s'appelle `## Amendments` en anglais (aussi `site/cycle/amendement.md`).
+- Tranche 13 : décrire les sorties ajoutées en tranche 9 : étape `unreadable` et sa cause (`list --json`, `overview --json`), `workItem.unreadable` et `languageProblem` (`status --json`), arrêt `unreadable` de l'autopilot (`site/agent/autopilot.md`, `site/reference/commandes.md`), signalements de `follow-ups` et `list --ready`, fin de tour.
 - Tranche 13 : le site décrit le point de départ de `new-tests` avec le seul mot-clé « gel quitté ».
 - Tranche 13 : dire au site que `new-tests` et `review-ids --json` refusent une langue inconnue en code 2 par un message, sans objet JSON (OD19) ; y décrire aussi `scope` de `review-ids`, donné en français seulement.
 - Tranche 12 : `WORK_ITEM_REVIEW` (`lib/slices.mjs`) tire `chantier` du vocabulaire français jusqu'à la tranche 14 ; prévoir une exception au test qui interdit `VOCABULARY`.
@@ -70,6 +68,8 @@ Une tranche qui ne livre que des documents du dossier du chantier (journal, ADR 
 - Tranche 14, commits : un commit par chantier corrigé, que `atelier check-commits` signalera ; une exception acceptée unique dans `review.md`.
 - Après la fusion : les chantiers d'autres branches et des compagnons qui portent `slice: chantier` sont `unreadable` jusqu'à correction à la main : annonce au site et au bilan.
 - Tranche 14, clôture d'un EPIC : un enfant illisible ne doit pas la faire planter (`childReviewsOf`, `lib/close.mjs`).
+- Tranche 14, chantier illisible : `unreadableCause`, `unreadableText` et le type `key: 'language'` d'`overview.d.ts` ne connaissent que `language` ; les généraliser à `slice`.
+- Tranche 14, tests d'OD32 et OD33 : fin de tour d'un chantier illisible en « tests d'abord » (aucun contrôle lancé) ; `atelier title` quand le chantier actif ou son EPIC est illisible ; segment « illisible » du bandeau.
 - Performance : `npm run measure:tests` avant la tranche 1 et après la tranche 14.
 - Un module qui dépasse 400 lignes se scinde.
 - À vérifier : si `atelier companion create` contrôle la clé `language` (tranche 10).
