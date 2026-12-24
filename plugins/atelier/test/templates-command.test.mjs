@@ -4,10 +4,9 @@ import { join } from 'node:path'
 import { describe, it } from 'node:test'
 import { fileURLToPath } from 'node:url'
 import { WORK_ITEM_TYPES, parseFrontMatter } from '../lib/common.mjs'
-import { assertLine, atelierRun, makeRepository, makeSlicedRepository, pointTo, setHeader } from './helpers.mjs'
-import { clientRepository, clientWithDecoys, companionRepository, configDirectory, inClient, writeRegistry } from './helpers-companion.mjs'
+import { assertLine, atelierRun, makeRepository, makeSlicedRepository, setHeader } from './helpers.mjs'
+import { clientOf, clientRepository, configDirectory, configurationOf, inClient } from './helpers-companion.mjs'
 import { englishPlan, setProjectLanguage } from './helpers-language.mjs'
-import { clientOf, configurationOf } from './helpers-companion.mjs'
 
 // `atelier template <name> [--language <language>]`: the language of the template rendered. A spec and the process
 // section follow the language of the project, the other templates that of the active work item. The process section
