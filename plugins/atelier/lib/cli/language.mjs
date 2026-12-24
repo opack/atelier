@@ -57,8 +57,8 @@ export function requireSpecLanguage(data, shownPath) {
   }
 }
 
-// How the configuration file is named in the supervision problems shown by status: relative to the
-// project, absolute in a companion (see shownSpecPath).
+// How the configuration file is named in the configuration problems (supervision, language) shown by
+// status: relative to the project, absolute in a companion (see shownSpecPath).
 export function configFileLabel(projectRoot, config) {
   const file = configFile(atelierRootOf(projectRoot, config))
   return config.mode === 'companion' ? file : toProjectRelativePath(atelierRootOf(projectRoot, config), file)

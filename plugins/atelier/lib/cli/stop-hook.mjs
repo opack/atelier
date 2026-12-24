@@ -15,10 +15,9 @@ import { readBypass } from './write-guard.mjs'
 
 // ---------- Stop hook ----------
 
-// The work item with facts in place of its texts (see sliceState and testDrivenPhase): a numbered slice
-// takes the TDD of its header, and no reopening is read in the amendments.
+// The work item with facts in place of its texts, so that neither the plan nor the amendments are read.
 function headerOnly(workItem) {
-  return { ...workItem, facts: { sliceCount: 2, refreezing: false } }
+  return { ...workItem, facts: { sliceCount: 0, refreezing: false } }
 }
 
 // Stop hook: the decision itself is decideStop (lib/stop-hook.mjs). A failure does not block the

@@ -35,8 +35,9 @@ function rowCells(line, lineStart) {
   return cells
 }
 
-// The « Lots » table of an EPIC plan, its section and columns in the language of `vocabulary`, read by the name of its columns, HTML comment blocks and code
-// blocks ignored (as `visibleLines` sees them).
+// The « Lots » table of an EPIC plan, its section and columns in the language of `vocabulary`, read
+// by the name of its columns, HTML comment blocks and code blocks ignored (as `visibleLines` sees
+// them).
 // `kind` is 'ok' or what is wrong: 'no-section', 'no-table', 'several-tables', 'empty-table',
 // 'no-column' (no « Chantier » column). With 'ok' (and 'empty-table', 'no-column'), `header` are the
 // cells of the header row, `columns` the index of each column by its name (-1 when absent), `rows`
@@ -290,8 +291,8 @@ export function withWorkItemInLot(planText, order, id, replaced = [], vocabulary
 }
 
 // The plan text with a lot added right after the last row of the table: the next order (the
-// greatest + 1), `id`, `objective`, `type`, and the empty mark (« — ») in every other column (found by their name
-// in the header). The line ending of the table is reused.
+// greatest + 1), `id`, `objective`, `type`, and the empty mark (« — ») in every other column (found
+// by their name in the header). The line ending of the table is reused.
 export function withAddedLot(planText, { id, objective, type }, vocabulary = VOCABULARY) {
   const table = readLotsTable(planText, vocabulary)
   const { columns, none } = vocabulary.epicPlan
