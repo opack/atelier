@@ -6,6 +6,9 @@ export type OverviewModel = {
   generatedAt: string
   mode: 'project' | 'companion'
   referenceBranch: string | null
+  // The fetch of the remote of the default branch made before the reads: after `failed`, `timeout` or
+  // `remote-unchosen`, the refs may be behind those of the remote.
+  fetch: { outcome: 'done' | 'failed' | 'timeout' | 'no-remote' | 'remote-unchosen' }
   workItems: OverviewWorkItem[]
   relations: OverviewRelation[]
   ready: ReadySection

@@ -21,6 +21,7 @@ export const TEXTS = {
   mode: { project: 'Mode : projet', companion: 'Mode : compagnon' },
   referenceBranch: (branch) => `Branche de référence : ${branch}`,
   noReferenceBranch: 'Aucune branche de référence',
+  notFetched: 'Le remote n’a pas été récupéré : cette page est peut-être incomplète.',
   steps: {
     draft: 'brouillon',
     plan: 'à planifier',
@@ -345,9 +346,12 @@ function unknownUnavailable(entries) {
   return `<section><ul>${unknown.map((entry) => `<li>${e(TEXTS.unavailable(entry.section, unavailableReason(entry.reason)))}</li>`).join('')}</ul></section>`
 }
 
+// Outcomes of the fetch after which the page may miss what the remote holds.
+const NOT_FETCHED = ['failed', 'timeout', 'remote-unchosen']
+
 function header(model) {
   const reference = model.referenceBranch === null ? TEXTS.noReferenceBranch : TEXTS.referenceBranch(model.referenceBranch)
-  return `<header><h1>${e(TEXTS.title)}</h1><p>${e(TEXTS.generatedAt(utcDate(model.generatedAt)))}</p><p>${e(textOf(TEXTS.mode, model.mode) ?? model.mode)}</p><p>${e(reference)}</p></header>`
+  return `<header><h1>${e(TEXTS.title)}</h1><p>${e(TEXTS.generatedAt(utcDate(model.generatedAt)))}</p><p>${e(textOf(TEXTS.mode, model.mode) ?? model.mode)}</p><p>${e(reference)}</p>${NOT_FETCHED.includes(model.fetch.outcome) ? `<p><strong>${e(TEXTS.notFetched)}</strong></p>` : ''}</header>`
 }
 
 const STYLE = 'body{font-family:system-ui,sans-serif;margin:1.5rem;line-height:1.4}table{border-collapse:collapse;margin:.5rem 0}th,td{border:1px solid #888;padding:.25rem .5rem;text-align:left;vertical-align:top}summary{cursor:pointer;margin:.5rem 0}'

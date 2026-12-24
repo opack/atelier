@@ -49,8 +49,8 @@ export function readWorkItem(projectRoot, config, workItemId) {
 // <R>/HEAD is missing from cloud clones, hence <R>/main and <R>/master.
 
 // Resolved once per repository root and per call of `main` (ADR 0033: emptied by clearBaseRefCache at the
-// start of each call): only the fetch of the not-found path (`decideWithFetch`) moves these refs during a
-// call, and it then empties this cache.
+// start of each call): only the fetches of the not-found path (`decideWithFetch`) and of `overview` move
+// these refs during a call, and each then empties this cache.
 const baseRefByRoot = new Map()
 const abbreviatedByRef = new Map()
 
