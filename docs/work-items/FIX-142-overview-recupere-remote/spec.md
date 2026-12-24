@@ -11,6 +11,7 @@ source: constaté en session cloud le 2026-12-24
 rel_parent: EPIC-73
 signed_by:
 signed_at:
+spec_reviewed_at: 2026-12-24
 ---
 
 # FIX-142 /atelier:overview récupère le remote avant d'écrire la page
