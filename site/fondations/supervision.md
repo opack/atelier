@@ -88,7 +88,7 @@ En `light`, un point de la portée attend l’utilisateur quand :
 - sa dernière occurrence n’est ni `corrigé` ni `test ajouté` (`écarté`, `exception acceptée`, `reporté`, `requalifié`, `spec amendée`, `sans objet`), ou n’a pas de traitement ;
 - il est `reporté (tranche N)` et aucune revue de la portée ne l’a repris : pour une revue de tranche, vers la tranche en cours ou une tranche passée ; pour toute autre revue, quelle que soit la tranche visée.
 
-En `minimal`, ni la gravité d’un point ni son traitement ne le font attendre : seuls le font un point sans traitement reconnu et un report non repris vers la tranche en cours ou une tranche passée.
+En `minimal`, ni la gravité d’un point ni son traitement ne le font attendre : seuls le font un point sans traitement reconnu et un report non repris : pour une revue de tranche, vers la tranche en cours ou une tranche passée ; pour toute autre revue, quelle que soit la tranche visée.
 
 À ces deux niveaux, une section de `review.md` qui ne se lit pas comme une revue (titre `## ` non reconnu, portée impossible, tableau mal titré, ligne de point hors tableau) donne aussi `user`, avec la raison : ses points ne sont jamais ignorés en silence. Sans revue de la portée consignée, personne ne valide : l’IA ne valide jamais une revue absente.
 
@@ -116,7 +116,7 @@ Une seule règle, celle de la CLI : le champ `supervision` de la spec, sinon la 
 - Une spec au niveau valide le garde même si la configuration est invalide : le niveau s’affiche, en avertissement, et le problème de la configuration reste signalé.
 - Un EPIC n’a pas de niveau : le champ ne s’y applique pas, ses enfants n’en héritent pas, et il se traite comme en `full`.
 
-Le niveau est écrit dans la spec par `/atelier:new` (la valeur par défaut du projet, sans question), annoncé par `/atelier:sign`, puis figé à la signature : il ne change plus que par un [amendement](../cycle/amendement). Seul l’utilisateur écrit `.claude/atelier.json`. Les skills `new`, `sign` et `write-tests` s’arrêtent sur un niveau invalide plutôt que d’en supposer un.
+Le niveau est écrit dans la spec par `/atelier:new` (la valeur par défaut du projet, sans question), annoncé par `/atelier:sign`, puis figé à la signature : il ne change plus que par un [amendement](../cycle/amendement). Seul l’utilisateur écrit `.claude/atelier.json`. Les skills `new`, `sign`, `plan`, `write-tests`, `build` et `review` s’arrêtent sur un niveau invalide plutôt que d’en supposer un.
 
 `atelier status` et le [bandeau d’état](../reference/configuration#bandeau-d-etat) affichent le niveau, et `atelier status --json` l’expose (`workItem.supervision`, `workItem.supervisionProblem`), avec `nextCommand`, la commande d’étape à lancer maintenant. Voir [Commandes](../reference/commandes).
 
