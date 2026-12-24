@@ -403,3 +403,10 @@ Une entrée écrite par l'IA sans accord de l'utilisateur, à tout niveau de sup
 - Chantier actif sans spec : la consigne suit la langue du projet. Écarté : le français.
 - Compagnon inutilisable ou atelier absent : `status --json` ne porte pas `languageInstruction`, faute de configuration où lire la langue. `null` reste réservé à une langue inconnue.
 - `atelier status` en texte n'affiche pas la consigne : la spec ne la demande qu'en JSON, au démarrage de session et par `use`.
+
+## 2026-12-24 (Claude) : tranche 13, le site décrit dès maintenant l'état livré
+- Les valeurs renommées par la tranche 14 (`work-item`, `work-item-review`, `slice N`, `user`, `recommended`, `schemaVersion` 2) sont déjà écrites sur le site, publié seulement à la fusion sur `main`. Écarté : décrire les anciennes valeurs, à reprendre aussitôt.
+- L'annonce de la rupture nomme la version 0.41.0, prochaine version mineure : à revérifier avant la fusion, si `main` a changé de version mineure entre-temps.
+- Elle couvre toute spec qui porte `slice: chantier`, chantiers clos compris : les 50 specs concernées de ce dépôt sont toutes closes, et leurs suites ne seraient plus lues. Elle couvre aussi les libellés seuls sans espace et une clé `language` posée auparavant avec une autre valeur. Écarté : les seuls chantiers ouverts.
+- La référence unique de `language` est `site/reference/configuration.md` ; les autres pages y renvoient. Écarté : une page dédiée.
+- Les templates anglais sont décrits, pas reproduits : la page garde les templates français, et `atelier template` affiche les autres.

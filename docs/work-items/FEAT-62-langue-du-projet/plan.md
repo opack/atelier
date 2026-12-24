@@ -48,16 +48,9 @@ Une tranche qui ne livre que des documents du dossier du chantier (journal, ADR 
 ## Risques et points d'attention
 <!-- - risque : parade -->
 - Paramètre `vocabulary` oublié, lecture en français sans message : règle d'architecture et pseudo-langue.
-- Tranche 13 et bilan : annoncer qu'un ADR accepté dont aucun titre de section n'est reconnu (« Context and Problem Statement », par exemple) est signalé par `adr list` et ne peut plus être remplacé ; donner le remède, corriger ses titres à la main.
+- Bilan : annoncer qu'un ADR accepté dont aucun titre de section n'est reconnu (« Context and Problem Statement », par exemple) est signalé par `adr list` et ne peut plus être remplacé ; donner le remède, corriger ses titres à la main.
 - Clôture : reprendre les écarts OD26, OD30 et celui de `## Amendements` en brouillon (tranche 8) dans « Livré vs spécifié » du bilan, à la ligne d'AC-6.
 - Clôture : reprendre l'écart OD39 (termes écartés de la consigne) à la ligne d'AC-12.
-- Tranche 13 : ajouter `language` aux champs figés (`site/reference/configuration.md`, tableau de la garde ; `site/cycle/signature.md`) et dire que la section d'amendements s'appelle `## Amendments` en anglais (aussi `site/cycle/amendement.md`).
-- Tranche 13 : décrire les sorties ajoutées en tranche 9 : étape `unreadable` et sa cause (`list --json`, `overview --json`), `workItem.unreadable` et `languageProblem` (`status --json`), arrêt `unreadable` de l'autopilot (`site/agent/autopilot.md`, `site/reference/commandes.md`), signalements de `follow-ups` et `list --ready`, fin de tour. Pour un chantier illisible, `status --json` ne lit pas la revue (`reviewState` vaut `none`).
-- Tranche 13 : décrire `atelier template` (`site/reference/commandes.md`) : `--language <fr|en>`, réservé aux specs ; tout autre argument refusé ; langue de chaque template (spec et `process` : projet ; les autres : chantier actif, sinon projet) ; refus d'une langue inconnue, en code 1 par `template` et `check-process` si elle vient de la configuration, en code 2 par `template` si elle vient du chantier actif.
-- Tranche 13 : section Process selon la langue du projet : `site/reference/commandes.md` (`/atelier:init` relancée remplace la section entière après un changement de langue ; lignes `atelier template` et `atelier check-process`), `site/projet/compagnon.md` (section injectée dans la langue du projet, ou « Section Process non rendue »), `site/reference/templates.md` (rendu selon la langue).
-- Tranche 13 : le site décrit le point de départ de `new-tests` avec le seul mot-clé « gel quitté ».
-- Tranche 13 : dire au site que `new-tests` et `review-ids --json` refusent une langue inconnue en code 2 par un message, sans objet JSON (OD19) ; y décrire aussi `scope` de `review-ids`, donné en français seulement.
-- Tranche 13 : `languageInstruction` (`atelier status --json`, `atelier use --json`, démarrage de session), `null` pour une langue inconnue ; un `git switch` lancé hors d'atelier ne redonne pas la consigne.
 - Tranche 14 : le sujet de commit proposé après la revue du chantier (« review chantier ») reprend la valeur d'en-tête, même en anglais.
 - À relire ligne à ligne : `lib/write-guard.mjs`, `lib/cli/write-guard.mjs`, `parseAmendments`, `versionFacts`.
 - Titres proches : `checkSpecParts` compare par préfixe (« Contexte » passerait pour « Context ») : exiger une frontière de mot.
@@ -70,5 +63,6 @@ Une tranche qui ne livre que des documents du dossier du chantier (journal, ADR 
 - Tranche 14, clôture d'un EPIC : un enfant illisible ne doit pas la faire planter (`childReviewsOf`, `lib/close.mjs`).
 - Tranche 14, chantier illisible : `unreadableCause`, `unreadableText` et le type `key: 'language'` d'`overview.d.ts` ne connaissent que `language` ; les généraliser à `slice`.
 - Tranche 14, tests d'OD32 et OD33 : fin de tour d'un chantier illisible en « tests d'abord » (aucun contrôle lancé) ; `atelier title` quand le chantier actif ou son EPIC est illisible ; segment « illisible » du bandeau.
+- Avant la fusion : la version annoncée sur le site (0.41.0) doit être celle que donne `npm run version:minor`.
 - Performance : `npm run measure:tests` avant la tranche 1 et après la tranche 14.
 - Un module qui dépasse 400 lignes se scinde.
