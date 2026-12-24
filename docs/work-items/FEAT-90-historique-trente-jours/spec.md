@@ -2,7 +2,7 @@
 id: FEAT-90
 type: FEAT
 title: Historique des chantiers sur 30 jours
-status: signed
+status: done
 tdd: yes
 supervision: full
 branch: feat/FEAT-90-historique-trente-jours
@@ -21,6 +21,7 @@ overfit_checked_at:
 slice_base: 37287e3f7d6103e49146c750d4ec266863684392
 last_slice: 7
 reviewed_commit: a66910e19b007208deb90559b6ab2310145745cf
+done_at: 2026-12-24
 ---
 
 # FEAT-90 Historique des chantiers sur 30 jours
