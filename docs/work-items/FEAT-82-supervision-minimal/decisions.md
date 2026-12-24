@@ -307,3 +307,7 @@ Conséquence : comme sur `main`, la revue du chantier reprend tous les reports �
 ## 2026-12-24 : le site ne fait pas d'état des lieux (RD21)
 - Le site présente la méthode : la mention « le mode direct n'a pas encore été éprouvé de bout en bout » est supprimée, pas remplacée par un compte rendu d'essai. Choix de l'utilisateur.
 - Écarté : écrire que ce chantier a éprouvé le mode direct. Ce constat relève du bilan (AC-17).
+
+## 2026-12-24 (Claude) : revue du chantier, fichiers réellement touchés (RD23)
+- Écart au plan : `templates/decisions.md`, `configuration.md`, `installation.md` et `CLAUDE.md` n'ont pas changé, rien n'y était faux. Écarté : les retoucher pour suivre la liste.
+- `planner`, `step-runner`, `autopilot`, `spec-ref.md`, `spec-tec.md` et `modes.md` ont changé sans être prévus : ils portaient une règle qui excluait `minimal`, ou la place des preuves ponctuelles. Écarté : les laisser contredire les skills.

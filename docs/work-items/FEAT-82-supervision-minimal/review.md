@@ -407,3 +407,28 @@ Informations : remarques du relecteur sans rien à trancher, sans identifiant ; 
   - AC-17 se conclut au bilan, désormais seul endroit où le constat sera écrit.
 - Bilan de la revue : aucun point. Autopilot mené en mode `direct` (AC-17).
 - Validée par : IA (supervision light et aucun point n’attend l’utilisateur)
+
+## Revue 1 : chantier : 2026-12-24
+- Commit revu : 631718f583d71cb39588d8ebe43a0daeea0410f8
+- Base : eb4dffb7cb47c98e031dc14fb0829e58693db7d0 (origin/main)
+
+### Bloquant
+| Point | Fichier | Traitement |
+|---|---|---|
+| Aucun | | |
+
+### À discuter
+| Point | Fichier | Traitement |
+|---|---|---|
+| RD22. Deux restes de code en double après les tranches 3 et 6 | `lib/cli/tdd.mjs`, `lib/decisions-slices.mjs` | corrigé (fe4c7f9) |
+| RD23. La liste des fichiers du plan ne décrit plus ce qui a été fait | `plan.md` | corrigé (plan et journal mis à jour dans le commit de cette revue) |
+| RD24. Trois phrases du site ne correspondent plus à la conduite livrée | `site/fondations/supervision.md`, `site/reference/commandes.md` | corrigé (ade8f09) |
+
+- Informations :
+  - Un bloquant requalifié par l'IA en `minimal` sort « non marqué Claude » : la forme `requalifié (RD2)` ne porte pas d'auteur (choix déjà consigné).
+  - « Corrigé ou test ajouté » se lit à deux endroits (`isReleasing`, `treatmentProblems`), avec un écart sur « corrigée » ; rien à réécrire (ADR 0066).
+  - `decisions-proofs.mjs` reconnaît les commentaires de langages sans test ni cas réel ; laissé en place (ADR 0066).
+  - `agents/reviewer.md` dit encore que « l'utilisateur » peut faire d'une information un point ; sans effet.
+  - AC-16 à AC-18 se concluent au bilan. AC-16 : l'ADR 0063 a été accepté par l'utilisateur le 2026-12-24, « Claude » au journal est le nom git de la session. AC-18 : tranches 1 et 2 validées par l'utilisateur, 3 à 10 par l'IA.
+  - Avant la fusion : mesure sous Windows dans la CI de la PR ; aucun chantier signé `minimal` dans le projet en compagnon.
+- Bilan de la revue : trois corrections directes, aucune décision. Parcours complet en `minimal` déroulé à la main avec la CLI sur un dépôt neuf (ni skills ni sous-agents). Autopilot mené en mode `direct` (AC-17).

@@ -22,12 +22,12 @@ Trois blocs : la règle de validation des revues, la commande `atelier decisions
 - `plugins/atelier/lib/decisions.mjs` : assemblage, ordre, rendu ; `decisions-entries.mjs` : journal, points `OB`, marqueur ; `decisions-slices.mjs` : bornes ; `decisions-frozen-tests.mjs` : réouvertures et assertions perdues ; `decisions-proofs.mjs` (tranche 6) : lecture et rattachement des preuves.
 - `plugins/atelier/lib/decisions-slices.mjs` : `sliceTddReasons`, à part, sans ajouter de clé à `planSlices`.
 - `plugins/atelier/lib/common.mjs` : borne de fin de `codeLogArguments` ; `vocabulary.mjs` : termes nouveaux ; `cli.mjs` : table des commandes.
-- `plugins/atelier/lib/cli/decisions.mjs` : lectures du disque et de git, scindé en `decisions-git.mjs` au-delà de 400 lignes ; `lib/cli/slices.mjs` et `lib/cli/tdd.mjs` : borne de fin.
+- `plugins/atelier/lib/cli/decisions.mjs` : lectures du disque et de git ; `lib/cli/slices.mjs` et `lib/cli/tdd.mjs` : borne de fin.
 - `plugins/atelier/test/` : `review-points-validation*.test.mjs` et nouveaux `decisions*.test.mjs`.
 - Après la fusion de FEAT-81 seulement :
-  - skills `plan`, `write-tests`, `build`, `review`, `sign` ; agents `test-writer`, `test-reviewer`, `implementer`, `overfit-checker`, `reviewer` ; templates `plan.md`, `decisions.md`, `review.md` ;
-  - `site/` : `fondations/supervision.md`, `agent/{autopilot,responsabilites}.md`, `cycle/{conception,signature,tests,implementation,revue}.md`, `reference/{commandes,configuration,limites,glossaire}.md`, `projet/installation.md` ;
-  - citations des ADR 0006 et 0036 dans le code, les tests et le site, et commentaires qui disent le TDD décidé par l'humain (`lib/tdd.mjs`, `lib/cli/tdd.mjs`), `site/cycle/implementation.md` (« test à revoir » à tous les niveaux), `site/cycle/tests.md` (réouverture depuis une tranche sans TDD), `site/cycle/revue.md` (traitements en `minimal`, deux revues, dossier et contestation, ligne `- Validée par :`), `site/reference/commandes.md` (`set-reviewed` après validation), `CLAUDE.md`, version du plugin.
+  - skills `plan`, `write-tests`, `build`, `review`, `sign` ; `autopilot` ; agents `planner`, `test-writer`, `test-reviewer`, `implementer`, `overfit-checker`, `reviewer`, `step-runner` ; templates `plan.md`, `review.md`, `spec-ref.md`, `spec-tec.md` ;
+  - `site/` : `fondations/supervision.md`, `agent/{autopilot,modes,responsabilites}.md`, `cycle/{conception,signature,tests,implementation,revue}.md`, `reference/{commandes,limites,glossaire,mises-a-jour}.md`, `guide/vue-ensemble.md`, `projet/pret-pour-ia.md` ;
+  - citations des ADR 0006 et 0036 dans le code, les tests et le site, et commentaires qui disent le TDD décidé par l'humain (`lib/tdd.mjs`, `lib/cli/tdd.mjs`), `site/cycle/implementation.md` (« test à revoir » à tous les niveaux), `site/cycle/tests.md` (réouverture depuis une tranche sans TDD), `site/cycle/revue.md` (traitements en `minimal`, deux revues, dossier et contestation, ligne `- Validée par :`), `site/reference/commandes.md` (`set-reviewed` après validation).
 
 ## Tranches
 1. Validation des revues en `minimal` — AC couverts : AC-1, AC-2, AC-3 — TDD : oui
