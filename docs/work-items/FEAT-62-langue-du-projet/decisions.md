@@ -350,3 +350,9 @@ Une entrée écrite par l'IA sans accord de l'utilisateur, à tout niveau de sup
 - Si plusieurs chantiers sont candidats sur la branche, aucun n'est actif : la langue du projet s'applique.
 - `atelier companion create` ne contrôle pas `language` : `status` et les commandes qui s'en servent signalent une valeur inconnue.
 - OD35 (rappels du plan en retard sur la tranche 10) : corrigé au plan.
+
+## 2026-12-24 (Claude) : tranche 11, section Process en compagnon et langue inconnue
+- Contexte : au démarrage de session, un compagnon dont la configuration porte une langue inconnue reçoit la section Process en français.
+- Décision : la section n'est pas rendue ; « Section Process non rendue : <raison> » la remplace, comme pour une convention refusée, et le démarrage aboutit.
+- Option écartée : garder le français, un repli que la spec refuse.
+- Dans le template anglais, « recommended convention: » reçoit l'espace avant les deux-points (ADR 0059).
