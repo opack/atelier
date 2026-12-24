@@ -357,7 +357,7 @@ Informations : remarques du relecteur sans rien à trancher, sans identifiant ; 
 | Point | Fichier | Traitement |
 |---|---|---|
 | RD13. Le refus d'un argument ou d'un nom de template ne dit pas ce qui est attendu | `plugins/atelier/lib/cli/docs.mjs:83`, `:84`, `:101` | corrigé (3159c8f) |
-| RD14. Un test du démarrage de session en compagnon est rangé dans le fichier de tests d'`atelier template` | `plugins/atelier/test/templates-command.test.mjs:190` | reporté (tranche 11) : décidé par l'utilisateur, déplacement à l'identique dans `companion-language.test.mjs` |
+| RD14. Un test du démarrage de session en compagnon est rangé dans le fichier de tests d'`atelier template` | `plugins/atelier/test/templates-command.test.mjs:190` | corrigé (9d2dc89), reporté de la tranche 10 : déplacement à l'identique dans `companion-language.test.mjs`, imports inutiles retirés en 3dbe969 |
 
 - Informations :
   - Avec une langue de configuration inconnue, `/atelier:new` n'est refusé qu'à l'étape de la spec, après la création de la branche ; le message est clair et `status --json` donne déjà le problème.
@@ -385,3 +385,23 @@ Informations : remarques du relecteur sans rien à trancher, sans identifiant ; 
   - La ligne d'usage ne liste pas les noms de templates admis.
   - Aucun test ne vérifie la ligne d'usage ni l'appel sans nom : texte d'aide.
 - Bilan de la revue : RD13 réglé, aucun point nouveau.
+
+## Revue 1 : tranche 11 : 2026-12-24
+- Commit revu : d053b7a0faa5214a41b4175154249852d1c1c391
+- Base : afedde4724102b134b2161e10f3ec6dc9e76c76c
+
+### Bloquant
+| Point | Fichier | Traitement |
+|---|---|---|
+| Aucun | | |
+
+### À discuter
+| Point | Fichier | Traitement |
+|---|---|---|
+| RD15. `init` ne fait pas contrôler la section Process remplacée après un changement de langue | `plugins/atelier/skills/init/SKILL.md:19` | corrigé (724501a) |
+
+- Informations :
+  - Trois pages du site décrivent la section Process et sont à revoir à la tranche 13 (`commandes.md`, `compagnon.md`, `templates.md`) : rappel ajouté au plan.
+  - En compagnon avec une langue inconnue, le démarrage de session donne deux fois le même message, juste dans les deux cas.
+  - `companion-language.test.mjs` importe en deux lignes depuis trois modules, conséquence du gel.
+- Bilan de la revue : RD14, repris de la tranche 10, est réglé ; rendu français identique à la base dans les dix cas comparés.
