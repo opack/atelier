@@ -2,13 +2,13 @@
 id: FEAT-143
 type: FEAT
 title: Tableaux exploitables dans la vue d'ensemble
-status: draft
+status: signed
 tdd: yes
 supervision: light       # full | light | minimal : vide = défaut du projet (full), fixé à la signature
 branch: feat/FEAT-143-tableaux-vue-ensemble
 created_at: 2026-12-24
-signed_by:
-signed_at:
+signed_by: Opack
+signed_at: 2026-12-24
 rel_parent: EPIC-73
 rel_origin: FEAT-89/F2
 spec_reviewed_at: 2026-12-24
