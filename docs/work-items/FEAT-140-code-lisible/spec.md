@@ -10,6 +10,7 @@ created_at: 2026-12-23
 signed_by:
 signed_at:
 rel_depends_on: FEAT-133
+spec_reviewed_at: 2026-12-24
 ---
 
 # FEAT-140 Code lisible : fichiers de référence et relecture de la clarté
