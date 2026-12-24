@@ -25,3 +25,18 @@ Une entrée écrite par l'IA sans accord de l'utilisateur, à tout niveau de sup
 - Contexte : `overview-command.test.mjs` (FEAT-87 AC-1) et `overview-follow-ups.test.mjs` (FEAT-88 AC-1) comparent la liste exacte des clés du modèle ; la spec ne citait que le premier.
 - Écarté : ajouter `fetch` hors de `overviewModel` pour laisser intact le second, parce que le modèle se construirait à deux endroits.
 - Conséquence : dans le modèle, `fetch` vient juste après `referenceBranch`.
+
+## 2026-12-24 (Claude) : sans `fetch` fourni, le modèle porte `no-remote`
+- Contexte : des tests construisent le modèle par `overviewModel` sans passer par la commande.
+- Écarté : `done`, parce qu'il affirmerait une récupération qui n'a pas eu lieu.
+- Conséquence : aucun avertissement dans ce cas ; la commande, elle, donne toujours l'issue réelle.
+
+## 2026-12-24 (Claude) : la cause d'un échec reprend la phrase de `use` et `move`
+- Contexte : la sortie d'erreur doit donner la cause (AC-2, AC-3).
+- Écarté : un second format propre à `overview`, parce que `fetchWarning` dit déjà « Récupération du remote impossible : … ».
+- Conséquence : une seule phrase pour les trois commandes.
+
+## 2026-12-24 (Claude) : points de surapprentissage OD1 et OD2 corrigés
+- Contexte : OD1, des commentaires de `identifiers.mjs`, `remote.mjs` et `pointer-fetch.mjs` disent encore que seuls `use` et `move` récupèrent le remote ; OD2, `commandes.md` laisse croire qu'un dépôt sans remote écrit une cause sur la sortie d'erreur.
+- Écarté : ne rien faire, parce que ce chantier rend ces textes faux et que la correction tient en quelques lignes.
+- Conséquence : textes seulement, aucun changement de comportement ni de test.
