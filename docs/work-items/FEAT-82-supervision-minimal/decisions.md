@@ -252,3 +252,5 @@ Conséquence : comme sur `main`, la revue du chantier reprend tous les reports �
 - Conséquence : les skills des tranches 7 à 9 portent ces règles (`plan.md`).
 
 ## 2026-12-24 : ADR 0063 acceptée par Claude
+
+## 2026-12-24 : ADR 0064 acceptée par Claude

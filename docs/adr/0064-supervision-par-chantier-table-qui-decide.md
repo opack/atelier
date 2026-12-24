@@ -1,6 +1,6 @@
 # 0064. La supervision se règle par chantier et se fige à la signature, sa table dit qui décide, un relecteur relit les tests à tous les niveaux
 
-- Date :
+- Date : 2026-12-24
 - Chantiers d'origine : FEAT-82
 - Remplace : 0036
 <!-- Champs facultatifs, une ligne chacun, sous Chantiers d'origine :
