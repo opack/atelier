@@ -343,3 +343,25 @@ Informations : remarques du relecteur sans rien à trancher, sans identifiant ; 
   - Avec `sliceCount: 0`, un SPIKE en TDD, revu et illisible, n'a plus ses tests rendus à la base signalés à tort en fin de tour.
   - Le commentaire de `configFileLabel` cite `status` seul ; `check-spec` et `review-ids --json` s'en servent aussi.
 - Bilan de la revue : RD11 et RD12 réglés, aucun point nouveau.
+
+## Revue 1 : tranche 10 : 2026-12-24
+- Commit revu : b41d45c9cefa477f2b5c31c3b7a1a29a87354661
+- Base : 3d6001e10c73a96635289cd4291392c22ba14c4f
+
+### Bloquant
+| Point | Fichier | Traitement |
+|---|---|---|
+| Aucun | | |
+
+### À discuter
+| Point | Fichier | Traitement |
+|---|---|---|
+| RD13. Le refus d'un argument ou d'un nom de template ne dit pas ce qui est attendu | `plugins/atelier/lib/cli/docs.mjs:83`, `:84`, `:101` | corrigé (3159c8f) |
+| RD14. Un test du démarrage de session en compagnon est rangé dans le fichier de tests d'`atelier template` | `plugins/atelier/test/templates-command.test.mjs:190` | reporté (tranche 11) : décidé par l'utilisateur, déplacement à l'identique dans `companion-language.test.mjs` |
+
+- Informations :
+  - Avec une langue de configuration inconnue, `/atelier:new` n'est refusé qu'à l'étape de la spec, après la création de la branche ; le message est clair et `status --json` donne déjà le problème.
+  - `init` présente `language` sans citer la section Process : à compléter en tranche 11.
+  - Le commentaire de `configLanguageProblem` ne cite que `status`, alors que `template` et `check-process` s'en servent aussi.
+  - Sans test, cas rares : plusieurs chantiers candidats, argument en trop après `--language en`.
+- Bilan de la revue : une correction directe, une décision reportée.

@@ -57,6 +57,8 @@ Une tranche qui ne livre que des documents du dossier du chantier (journal, ADR 
 - Tranche 13 : décrire `atelier template` (`site/reference/commandes.md`) : `--language <fr|en>`, réservé aux specs ; tout autre argument refusé ; langue de chaque template (spec et `process` : projet ; les autres : chantier actif, sinon projet) ; refus d'une langue inconnue, en code 1 par `template` et `check-process` si elle vient de la configuration, en code 2 par `template` si elle vient du chantier actif.
 - Tranche 11 : le démarrage de session en compagnon injecte la section Process en français même si la langue de la configuration est inconnue ; choisir ce qu'il en fait, sans repli.
 - Tranche 11 : `/atelier:init` sur un projet déjà installé ajoute les lignes manquantes sans retirer les autres ; après un changement de langue, la section mêlerait les deux au lieu d'être régénérée (SD5).
+- Tranche 11 : `init` présente `language` comme la langue des documents des nouveaux chantiers ; y ajouter la section Process.
+- Tranche 11, RD14 : déplacer à l'identique dans `companion-language.test.mjs` le test du démarrage de session de `templates-command.test.mjs`, avec `clientOf` et `configurationOf` dans `helpers-companion.mjs`.
 - Tranche 13 : le site décrit le point de départ de `new-tests` avec le seul mot-clé « gel quitté ».
 - Tranche 13 : dire au site que `new-tests` et `review-ids --json` refusent une langue inconnue en code 2 par un message, sans objet JSON (OD19) ; y décrire aussi `scope` de `review-ids`, donné en français seulement.
 - Tranche 12 : `WORK_ITEM_REVIEW` (`lib/slices.mjs`) tire `chantier` du vocabulaire français jusqu'à la tranche 14 ; prévoir une exception au test qui interdit `VOCABULARY`.
