@@ -396,3 +396,10 @@ Une entrée écrite par l'IA sans accord de l'utilisateur, à tout niveau de sup
 - `languageInstruction` vaut `null`, clé présente, quand la langue est inconnue : le problème est déjà signalé, sans repli sur le français.
 - La consigne anglaise renvoie à `atelier template` pour un titre absent de la correspondance (« Corrections depuis la revue 1 », « Informations »…), que le vocabulaire ne porte pas.
 - Retours de la relecture des tests traités : règle d'appel étendue aux propriétés et aux variables (U19) ; absence de consigne vérifiée sans dépendre de sa première ligne (U20).
+
+## 2026-12-24 (Claude) : choix d'implémentation de la consigne de langue
+- La correspondance part de la langue des skills, nommée `SKILLS_LANGUAGE` dans `lib/language.mjs`, et parcourt le vocabulaire entier : une clé nouvelle y entre d'elle-même. La règle d'appel ne voit pas cette forme ; le français y est la source des termes cités, jamais le vocabulaire d'un document. Écarté : nommer chaque partie de `VOCABULARIES.fr`, parce qu'une partie nouvelle serait oubliée.
+- Même angle mort pour `REQUIRED_SECTIONS` (`lib/spec.mjs`), calculé par `workItemVocabulary({})` : une spec sans clé `language` est en français. Il n'est importé que par un test figé.
+- Chantier actif sans spec : la consigne suit la langue du projet. Écarté : le français.
+- Compagnon inutilisable ou atelier absent : `status --json` ne porte pas `languageInstruction`, faute de configuration où lire la langue. `null` reste réservé à une langue inconnue.
+- `atelier status` en texte n'affiche pas la consigne : la spec ne la demande qu'en JSON, au démarrage de session et par `use`.
