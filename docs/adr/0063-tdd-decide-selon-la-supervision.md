@@ -1,6 +1,6 @@
 # 0063. Le TDD d'un chantier se décide par l'utilisateur ; celui d'une tranche, par l'utilisateur en full et light, par l'IA en minimal
 
-- Date :
+- Date : 2026-12-24
 - Chantiers d'origine : FEAT-82
 - Remplace : 0006
 <!-- Champs facultatifs, une ligne chacun, sous Chantiers d'origine :

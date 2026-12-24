@@ -250,3 +250,5 @@ Conséquence : comme sur `main`, la revue du chantier reprend tous les reports �
 - AB12 : quand l'IA tranche entre plusieurs options puis corrige, elle écrit une entrée au journal. Écarté : ne le laisser que dans `review.md`, où l'utilisateur ne le verrait pas au dossier.
 - Écartés : deux ADR pour le TDD (AD9), une précision sur la preuve nommée dans une spec sans plan (AD15).
 - Conséquence : les skills des tranches 7 à 9 portent ces règles (`plan.md`).
+
+## 2026-12-24 : ADR 0063 acceptée par Claude
