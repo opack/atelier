@@ -288,3 +288,11 @@ Conséquence : comme sur `main`, la revue du chantier reprend tous les reports �
 - Les éléments de `waiting` sont réglés avant la présentation du dossier. Écarté : présenter un dossier avec des points en attente.
 - Avant le dossier, les documents se commitent sous le sujet `review points`. Écarté : `review chantier`, réservé au commit d'après validation.
 - Le bilan de ce chantier reprendra à la main qui a validé chaque revue (AC-18). Écarté : modifier la skill `close` et le template du bilan, hors du plan.
+
+## 2026-12-24 : fusion de `main` avant la tranche 10 (3b6939b)
+- L'utilisateur a choisi de fusionner FEAT-90 et FEAT-133 avant d'écrire le site. Écarté : écrire la tranche 10 d'abord, les pages auraient été à relire deux fois.
+- Deux conflits, dans `skills/build/SKILL.md` et `agents/planner.md` : les règles des deux chantiers sont gardées.
+
+## 2026-12-24 (Claude) : la passe de refactorisation en `minimal`
+- Avant le premier commit de la passe (FEAT-133), les décisions d'`implementer` se tranchent par l'IA en `minimal`, comme le reste de l'ADR 0064. Écarté : ne rien préciser, la phrase de `main` les renvoyait à l'utilisateur à tous les niveaux.
+- Les ADR 0061 et 0066, acceptés sur `main`, citent encore l'ADR 0036, remplacé ici par l'ADR 0064. Écarté : les retoucher, un ADR accepté ne se modifie pas ; l'ADR 0064 dit ce qu'il remplace.
