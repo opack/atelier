@@ -266,3 +266,11 @@ Conséquence : comme sur `main`, la revue du chantier reprend tous les reports �
 - Le planner donne la raison d'une tranche sans TDD à tous les niveaux ; le plan ne l'exige qu'en `minimal`.
 - Une décision de l'IA transmise à `test-writer` reprend les identifiants `U1`, `U2`. Écarté : une seconde série, que rien ne lit.
 - La section « Preuves ponctuelles » n'est ajoutée qu'aux templates REF et TEC, comme prévu au plan. Écarté : FEAT et FIX, où une preuve sans plan est rare.
+
+## 2026-12-24 (Claude) : tranche 8, choix de rédaction de la skill `build`
+- Chaque point `OB` a sa ligne dans le journal à tous les niveaux, avec `Claude` seulement si l'IA a tranché. Écarté : la réserver à `minimal`, car la commande répond à tous les niveaux et signalerait un `OB` sans traitement lisible.
+- En `minimal`, le journal est commité avant la fin de l'étape, hors du commit de code. Écarté : ne rien dire, l'entrée sortirait « pas encore commitée ».
+- La trace de retrait d'une preuve complète l'entrée `(Claude)` qui la nomme ; sans une telle entrée, elle reste sans marqueur. Écarté : marquer `(Claude)` une preuve que l'utilisateur a signée.
+- Une décision de l'IA se donne à tout agent comme « décision de Claude (supervision minimale) ». Écarté : un second libellé pour `implementer`.
+- Limite, à documenter : dans une tranche sans TDD, `implementer` s'arrête toujours devant un test d'une tranche précédente, et la réouverture n'existe pas. Modifier ce test n'a de chemin écrit à aucun niveau. Écarté : l'ajouter ici, car il changerait aussi `full` et `light`, hors périmètre.
+- Limite, à documenter : un `OB` reporté à une tranche dans le journal n'est rappelé par aucune commande.
