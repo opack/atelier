@@ -4,7 +4,7 @@ type: FEAT
 title: Autoriser d'avance la réservation des numéros en session cloud
 status: draft
 tdd: no
-supervision: full
+supervision: light
 branch: feat/FEAT-144-reservation-autorisee-cloud
 created_at: 2026-12-24
 signed_by:
