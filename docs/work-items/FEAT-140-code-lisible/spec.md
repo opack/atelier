@@ -5,7 +5,7 @@ title: Code lisible : fichiers de référence et relecture de la clarté
 status: draft
 tdd: no
 supervision: full         # full | light | minimal : vide = défaut du projet (full), fixé à la signature
-branch: claude/elegant-johnson-tyfkq3
+branch: feat/FEAT-140-code-lisible
 created_at: 2026-12-23
 signed_by:
 signed_at:
