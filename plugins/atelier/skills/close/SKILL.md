@@ -20,6 +20,7 @@ La clôture ne relit pas et ne corrige pas le code : c'est le rôle de `/atelier
 
 ## 1. Préalables
 
+- Avant tout, `atelier use` compris : `atelier status --json`. Si `companionProblem` est renseigné, relaie-le et arrête-toi. Si `userName` vaut `null`, renvoie vers `/atelier:set-user` et arrête-toi.
 - Lance `atelier use <ID> --json` au départ, pour tout chantier (`<ID>` est celui du chantier actif, `atelier status --json` ; sans chantier actif, par exemple un EPIC hors de sa branche ou plusieurs `candidates`, demande-le à l'utilisateur) : la clôture s'appuie sur le chantier rattaché à la branche courante. Pour un EPIC, lance-le **après** être passé sur sa branche de clôture (voir ci-dessous). Applique ensuite le §2 de `/atelier:use` à `spec.commit` (`yes` : commite la spec sans demander ; `ask` : demande d'abord ; `no` : rien), puis pousse comme au §3 de `/atelier:use` (ce commit précède le commit de clôture). Si `use` refuse, arrête-toi et rapporte le message. Si `use --json` rend `actions` (`{ id, actions }`), n'en lance aucune : la clôture s'arrête et dit qu'elle se fait sur la branche officielle du chantier (fusionner le fork dans la branche officielle, ou passer par `/atelier:move`).
 - `atelier status --json` : il faut une spec **signée**. Un chantier mené en débrayage doit avoir sa spec écrite et signée avant la clôture.
 - **EPIC en compagnon** (`mode` vaut `companion` dans `atelier status --json`) : un EPIC **sans branche d'intégration** (donc sans code) se clôt dans le compagnon, sans branche ni PR dans le projet. Ne crée aucune branche (reste sur la branche courante du projet pour `atelier use <ID>`), et saute les étapes de branche de la puce suivante et la PR du §3. Un EPIC à branche d'intégration en compagnon suit la puce « EPIC à branche d'intégration » : il se clôt sur sa branche `epic/…` du projet.
@@ -61,7 +62,7 @@ Fais relire le bilan à l'utilisateur.
 
 ## 3. Verdict
 
-Demande le verdict à l'utilisateur : **accepté**, **accepté avec exceptions** (lesquelles), ou **refusé** (que faut-il reprendre). Seule sa réponse explicite vaut verdict. Reporte-le dans la section « Verdict de revue » du bilan avec son nom et la date.
+Demande le verdict à l'utilisateur : **accepté**, **accepté avec exceptions** (lesquelles), ou **refusé** (que faut-il reprendre). Seule sa réponse explicite vaut verdict. Reporte-le dans la section « Verdict de revue » du bilan avec la date ; « Validé par » reçoit `userName` d'`atelier status --json`, tel quel.
 
 - **Refusé** : ne clôture pas. Selon ce qui est à reprendre : `/atelier:build`, `/atelier:write-tests` ou `/atelier:amend`, puis `/atelier:review`.
 - **Accepté** :

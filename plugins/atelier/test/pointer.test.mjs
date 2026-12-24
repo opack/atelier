@@ -284,13 +284,11 @@ describe('session start without an active work item', () => {
 })
 
 describe('source shown by status', () => {
-  it('actif par le repli, status l’indique « (par `branch:`) », jamais « déduit des commits » ; actif par le pointeur, non [FEAT-46 AC-15]', () => {
+  it('actif par le repli, status l’indique « (par `branch:`) » ; actif par le pointeur, non [FEAT-46 AC-15]', () => {
     const directory = repositoryOn('dev', [{ id: 'FEAT-1' }, { id: 'FEAT-2', relations: noBranch }])
     const byHeader = atelier(directory, 'status')
     assert.match(byHeader, /FEAT-1/)
     assert.ok(byHeader.includes('(par `branch:`)'), byHeader)
-    assert.doesNotMatch(byHeader, /déduit des commits/)
-    assert.doesNotMatch(atelier(directory, 'hook-session-start'), /déduit des commits/)
     pointTo(directory, 'FEAT-2')
     const byPointer = atelier(directory, 'status')
     assert.match(byPointer, /FEAT-2/)

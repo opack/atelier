@@ -333,7 +333,7 @@ describe('several remotes without a choice: the commands that judge refuse', () 
   })
 })
 
-describe('review 3 of slice 1: refusal advice, new-tests reason, default branch without <R>/HEAD', () => {
+describe('base and new-tests: no remote chosen, or a remote without <R>/HEAD', () => {
   it('base : branche par défaut sans remote choisi, la branche courante en suit un : refus qui ne conseille que le renommage [TEC-96 AC-2]', () => {
     const directory = makeRepository('main')
     writeWorkItem(directory, { id: 'EPIC-1' })

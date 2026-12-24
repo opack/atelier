@@ -206,8 +206,7 @@ describe('atelier review-measures: usage', () => {
   })
 })
 
-// Slice 5, reopening (OD28, OD29, OD30).
-describe('atelier review-measures: reopening of slice 5', () => {
+describe('atelier review-measures: binary files, merges made in a child, base without a common ancestor', () => {
   it('fichier binaire écarté de files, même s’il compte plus de 400 octets de saut de ligne [TEC-96 AC-4]', () => {
     const directory = makeRepository('main')
     const base = headOf(directory)
