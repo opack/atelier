@@ -1,4 +1,4 @@
-# 0064. La supervision se règle par chantier, se fige à la signature, et sa table dit qui décide
+# 0064. La supervision se règle par chantier et se fige à la signature, sa table dit qui décide, un relecteur relit les tests à tous les niveaux
 
 - Date :
 - Chantiers d'origine : FEAT-82
@@ -14,7 +14,7 @@ posée par l'acceptation. Moins de 1 500 mots, dans la langue du projet. -->
 <!-- Ce qui impose une décision : la contrainte, la règle antérieure remplacée si elle n'a pas d'ADR. -->
 Cet ADR remplace l'ADR 0036, dont il reprend les règles. L'ADR 0036 se contredisait : sa table confie à l'IA, en `minimal`, les décisions du relecteur de tests, alors que son texte les renvoyait à l'utilisateur en `light` comme en `minimal`. La table prévaut.
 
-Il y intègre ce que l'ADR 0036 laissait à venir : le TDD d'une tranche décidé par l'IA en `minimal` (ADR 0063), le dossier de décisions, et l'effet des preuves ponctuelles (ADR 0058) sur la table. Les renvois à l'ADR 0036 dans les ADR en vigueur, dont le 0058, valent pour celui-ci.
+Il y ajoute : le TDD d'une tranche décidé par l'IA en `minimal` (ADR 0063), le dossier de décisions, et l'effet des preuves ponctuelles (ADR 0058) sur la table. Les renvois à l'ADR 0036 dans les ADR en vigueur, dont le 0058, valent pour celui-ci.
 
 ## Décision
 <!-- Une décision, un compromis : un « et » qui joint deux décisions qu'on pourrait défaire séparément en fait deux ADR.
@@ -25,28 +25,28 @@ pas écrit ici. -->
 - **Un EPIC n'a pas de niveau** : y déclarer une valeur non vide est une erreur, ses enfants n'en héritent pas, il se traite comme en `full`.
 - **Figé à la signature** : `atelier sign` écrit le niveau résolu dans un champ resté vide, et la question de signature doit l'annoncer ; ensuite il ne doit changer que par un amendement (ADR 0012). Les skills s'arrêtent sur un niveau `null` plutôt que d'en supposer un.
 - **Visible** : `atelier status --json` expose le niveau, son problème et `nextCommand` (la commande d'étape à lancer) ; `status`, le démarrage de session et le bandeau affichent le niveau, ou « supervision invalide ».
-- **Qui décide quoi**. Principe : ce qui affaiblit une garantie ou change le contrat revient à l'humain ; ce qui la renforce ou la reformule, à l'agent.
+- **Qui décide quoi**. Principe : ce qui affaiblit une garantie ou change le contrat revient à l'humain ; ce qui la renforce ou la reformule, à l'agent. En `minimal`, l'IA décide aussi du reste, sauf là où la table garde l'humain.
 
 | Sujet | `full` | `light` | `minimal` |
 |---|---|---|---|
 | Signature de la spec, acceptation d'un ADR, clôture (ADR 0013) | humain | humain | humain |
-| Amender la spec | humain | humain | humain |
+| Amender la spec | humain | humain | humain ; seuls autres arrêts avant la revue du chantier : acceptation d'un ADR, TDD du chantier, revue facultative d'un SPIKE |
 | TDD du chantier (ADR 0063) | humain | humain | humain |
-| Validation du plan, dont le TDD de chaque tranche et les preuves ponctuelles | humain | humain | IA ; une tranche sans TDD qui modifie du code et chaque preuve nommée sont inscrites au dossier de décisions |
-| Modifier ou retirer une assertion figée, hors preuve ponctuelle nommée | humain | humain | IA, inscrite au dossier de décisions |
+| Validation du plan, dont le TDD de chaque tranche et les preuves ponctuelles | humain | humain | IA ; une tranche sans TDD qui modifie du code et chaque preuve nommée sont inscrites au dossier |
+| Modifier ou retirer une assertion figée, hors retrait d'une preuve ponctuelle nommée | humain | humain | IA, inscrite au dossier |
 | Ajouter un test, reformuler un test sans changer ses assertions | humain | IA | IA |
-| Relecture des tests avant leur gel | relecteur de tests, puis humain, corrections directes comprises | relecteur de tests ; ses points comme ceux d'une revue | relecteur de tests ; ses points comme ceux d'une revue |
-| Point de l'overfit-checker | humain | comme un point de revue | comme un point de revue |
+| Relecture des tests avant leur gel | relecteur de tests, puis humain, corrections directes comprises | relecteur de tests ; ses points comme ceux d'une revue | comme en `light` |
+| Point de l'overfit-checker | humain | comme un point de revue | comme en `light` |
 | Validation du commit d'une tranche, `build` | humain | IA si aucun point n'attend l'humain | IA |
-| Écart au plan en cours de tranche | humain | IA, consigné ; humain s'il touche le périmètre ou le TDD | IA, inscrit au dossier de décisions |
+| Écart au plan en cours de tranche | humain | IA, consigné ; humain s'il touche le périmètre, le TDD ou une preuve ponctuelle | IA, inscrit au dossier |
 | Point de revue « à discuter » : correction directe | humain | IA | IA |
-| Point de revue « à discuter » : décision (compromis, périmètre, report, exception, écarté) | humain | humain | IA, inscrite au dossier de décisions |
-| Point bloquant | humain | humain | IA décide comment le corriger ; tout autre traitement est inscrit au dossier de décisions |
+| Point de revue « à discuter » : décision (compromis, périmètre, report, exception, écarté) | humain | humain | IA, inscrite au dossier |
+| Point bloquant | humain | humain | IA décide comment le corriger ; tout autre traitement est inscrit au dossier |
 | Validation d'une revue de tranche | humain | IA si aucun point n'attend l'humain | IA |
-| Validation de la revue du chantier | humain | humain | humain, sur le dossier de décisions présenté avant la validation, décisions de cette revue comprises |
-| Faire ou non la revue facultative d'un SPIKE sans TDD | humain | humain | humain |
+| Validation de la revue du chantier, ou de la revue unique d'un chantier à tranche unique | humain | humain | humain, sur le dossier de décisions présenté avant la validation, décisions de cette revue comprises |
+| Faire ou non la revue facultative d'un SPIKE sans TDD (elle tient lieu de revue du chantier) | humain | humain | humain |
 
-- **Dossier de décisions** : en `minimal`, toute décision que l'IA prend à la place de l'utilisateur doit être consignée, attribuée à l'IA et présentée à l'utilisateur avant qu'il valide la revue du chantier. Une entrée que la CLI ne sait pas lire ou attribuer doit y figurer avec ce défaut, jamais être omise. Une décision de l'IA ne doit jamais être transmise à un agent comme une décision de l'utilisateur.
+- **Dossier de décisions** : en `minimal`, toute décision que la table dit inscrite doit être consignée, attribuée à l'IA et présentée à l'utilisateur avant qu'il valide la revue du chantier. Une entrée que la CLI ne sait pas lire ou attribuer doit y figurer avec ce défaut, jamais être omise. Une décision de l'IA ne doit jamais être transmise à un agent comme une décision de l'utilisateur.
 - **Preuve ponctuelle** (définie par l'ADR 0058) : la nommer dans un plan ou une spec validés est la décision que demande la table pour retirer une assertion figée. L'utilisateur donne en plus son accord à la réouverture en `full` ; elle est seulement annoncée en `light` et `minimal`. La CLI lit ces noms pour le seul dossier de décisions ; la revue répond toujours de la règle.
 - **Relecteur de tests** : à tous les niveaux, un sous-agent en lecture seule, `test-reviewer`, doit relire les tests avant leur gel.
   - Il cherche l'assertion qui vérifie chaque AC et ses cas limites : tous les AC de la tranche au premier gel, ceux que vise la réouverture au regel.
@@ -64,14 +64,13 @@ Option : raison. -->
 - Un niveau qui suit la configuration après signature : changer la configuration rejouerait la supervision d'un chantier en cours.
 - Un relecteur de tests qui bloque ou numérote ses points : il ferait doublon avec le reviewer.
 - En `full`, garder l'utilisateur comme seul relecteur des tests (ADR 0019) : sa relecture ne se prouve pas, et le niveau le plus exigeant serait le seul où elle peut être sautée sans signal.
-- Garder l'ADR 0036 et noter dans un journal que la table prévaut : la règle en vigueur resterait fausse pour qui la lit.
-- En `minimal`, omettre du dossier ce que la CLI ne sait pas lire : une décision mal consignée deviendrait silencieuse, là où la garantie baisse.
+- En `minimal`, omettre du dossier ce que la CLI ne sait pas lire : une décision mal consignée deviendrait silencieuse.
 
 ## Conséquences
 <!-- Ce que la règle implique, avec au moins une conséquence négative acceptée.
 Aucun contenu de chantier : ni écart du code, ni plan d'action, ni correction ; ces suites vont dans le bilan du chantier. -->
-- Le niveau se lit en un endroit ; un programme suit le cycle par `nextCommand`.
 - En `light` et `minimal`, la qualité des tests repose sur un seul relecteur, un agent. Une assertion ajoutée au milieu d'un test existant échappe au gel, qui compare des lignes : le reviewer la signale.
-- Limite : la table s'applique par des consignes de skills (ADR 0004) ; le champ figé et la configuration sont protégés par la garde (ADR 0004), qui refuse leur écriture par l'agent ; la trace du relecteur de tests est exigée par `freeze-tests`.
+- Limite : en `full`, la relecture humaine des tests reste une consigne de skill, sans trace.
+- Limite : la table s'applique par des consignes de skills (ADR 0004) ; le champ figé et la configuration sont protégés par la garde, qui refuse leur écriture par l'agent.
 - En `minimal`, l'utilisateur découvre les décisions de l'IA à la revue du chantier : en contester une peut faire reprendre du code déjà écrit (conséquence négative acceptée).
 - Le dossier ne montre que ce qui est consigné ou visible dans git : une assertion neutralisée par des lignes ajoutées, ou un point cité nulle part, lui échappe ; la revue en répond.

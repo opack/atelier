@@ -243,3 +243,10 @@ Conséquence : comme sur `main`, la revue du chantier reprend tous les reports �
 - Une preuve n'est citée que par une entrée dont le titre porte `(Claude)`, en code en ligne `fichier › nom`. Écarté : le texte libre, où un début de nom suffirait.
 - Un commentaire HTML ou un bloc de code non refermé dans le document qui porte les preuves sort en première catégorie, comme pour `review.md` et `decisions.md`.
 - Mesure : la commande répond en moins d'une seconde sur ce chantier (Linux) ; Windows reste à mesurer dans la CI de la PR.
+
+## 2026-12-24 : retouches des ADR 0063 et 0064 avant leur acceptation
+- ADR 0063 : règle de la tranche unique déplacée (AD1), alternative et conséquence complétées (AD2), l'utilisateur peut toujours changer le TDD d'une tranche (AD3), exception du SPIKE (AD4), refus de `set-tdd no` pour des tests rouverts (AD5), trace de `set-tdd` distinguée d'un amendement (AD6), raison limitée aux chantiers `tdd: yes` (AD7), formulations (AD8).
+- ADR 0064 : arrêts de `minimal` rétablis (AB10), seul le retrait d'une preuve est exempté (AB11), le dossier contient ce que la table dit inscrit (AB12), preuve ajoutée en cours de route (AD10), revue d'un chantier à tranche unique (AD11), principe complété pour `minimal` (AD12), limite de la relecture humaine en `full` (AD13), raison de la ligne SPIKE (AD14), titre (AD16).
+- AB12 : quand l'IA tranche entre plusieurs options puis corrige, elle écrit une entrée au journal. Écarté : ne le laisser que dans `review.md`, où l'utilisateur ne le verrait pas au dossier.
+- Écartés : deux ADR pour le TDD (AD9), une précision sur la preuve nommée dans une spec sans plan (AD15).
+- Conséquence : les skills des tranches 7 à 9 portent ces règles (`plan.md`).
