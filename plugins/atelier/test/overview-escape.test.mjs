@@ -335,3 +335,35 @@ describe('page of the overview with trapped EPIC plans', () => {
     }
   })
 })
+
+// History of the model (FEAT-90) whose identifiers, titles, subjects, authors, signatories, verdicts and
+// reasons are trapped; dates, hashes and codes stay those of the contract.
+function trappedHistoryModel() {
+  const commit = (label) => ({ repository: 'project', hash: 'a'.repeat(40), committedAt: '2026-12-02T10:00:00.000Z', author: trapped(`auteur-${label}`), subject: trapped(`sujet-${label}`) })
+  const history = {
+    ...modelOf().history,
+    workItems: [{
+      id: trapped('FEAT-20'),
+      decisions: [
+        { kind: 'verdict', date: '2026-12-01', dateFromCommit: false, verdict: trapped('verdict-rendu'), commit: commit('verdict') },
+        { kind: 'signature', date: '2026-12-02T10:00:00.000Z', dateFromCommit: true, signedBy: trapped('signataire'), commit: commit('signature') },
+      ],
+      bypasses: [{ commit: commit('débrayage'), reasons: [trapped('raison-1'), trapped('raison-2')] }],
+      commits: [commit('ordinaire')],
+    }],
+    unattachedBypasses: [{ commit: commit('isolé'), reasons: [trapped('raison-isolée')] }],
+  }
+  return { ...FULL, workItems: [workItemOf(trapped('FEAT-20'), { title: trapped('titre') })], relations: [], history }
+}
+
+describe('page of the overview with a trapped history', () => {
+  it('chantier, titre, sujet, auteur, signataire, verdict et raisons piégés échappés dans la section et dans le modèle embarqué, relu à l’identique, et montrés tels qu’écrits [FEAT-90 AC-17]', () => {
+    const model = trappedHistoryModel()
+    const html = renderOverviewPage(model)
+    assertEscaped(html, model)
+    const text = visibleText(sectionTitled(html, 'Historique'))
+    for (const label of ['FEAT-20', 'titre', 'verdict-rendu', 'signataire', 'raison-1', 'raison-2', 'auteur-débrayage', 'sujet-ordinaire', 'auteur-ordinaire', 'raison-isolée', 'auteur-isolé']) {
+      assert.ok(text.includes(trapped(label)), `texte « ${label} » absent ou altéré`)
+    }
+  })
+})

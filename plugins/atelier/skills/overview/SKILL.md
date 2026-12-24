@@ -1,5 +1,5 @@
 ---
-description: Écrit la page de la vue d'ensemble des chantiers (tableau, prêts et bloqués, suites ouvertes des bilans, incohérences, relations) et l'ouvre dans le navigateur, ou donne son chemin.
+description: Écrit la page de la vue d'ensemble des chantiers (tableau, prêts et bloqués, suites ouvertes des bilans, incohérences, historique des 30 derniers jours, relations) et l'ouvre dans le navigateur, ou donne son chemin.
 ---
 
 # Vue d'ensemble des chantiers
@@ -12,8 +12,10 @@ La page montre, entre « Prêts et bloqués » et « Relations », la section «
 
 La page montre aussi, avant « Relations », la section « Incohérences » : doublons, chantiers à l’arrêt, débrayages des worktrees et écarts entre plan d’EPIC et enfants (les mêmes que `/atelier:list` avec `atelier list --problems`). Le modèle les porte dans sa section `problems`. L’âge des chantiers à l’arrêt se juge à l’affichage, par le JavaScript de la page, à l’heure où elle est ouverte ; sans JavaScript, elle montre la date du dernier commit des chantiers commencés et le seuil.
 
+La page montre encore, entre « Incohérences » et « Relations », la section « Historique » : par chantier, les décisions humaines (signature, verdict, fusion, ou clôture en compagnon), les débrayages et les autres commits des 30 derniers jours. Le modèle les porte dans sa section `history`.
+
 - Si la commande dit qu'elle n'a pas ouvert la page (pas d'affichage, par exemple en session cloud ; commande d'ouverture absente ou en échec), relaie la raison et le chemin : le chemin est la réponse utile.
-- Relaie tels quels les avertissements de la sortie d'erreur (configuration invalide de `atelier list --ready`, branche de référence introuvable…). Ceux de la section « Incohérences » (`staleDays` invalide, plans d’EPIC non vérifiés faute de branche de référence) n’y sont pas : la page les montre.
+- Relaie tels quels les avertissements de la sortie d'erreur (configuration invalide de `atelier list --ready`, branche de référence introuvable, `commitFormat` refusé, qui prive l’historique du rattachement des commits du projet par leur sujet…). Ceux de la section « Incohérences » (`staleDays` invalide, plans d’EPIC non vérifiés faute de branche de référence) n’y sont pas : la page les montre.
 - En cas d'erreur (code 1), relaie le message tel quel.
 
 N'ajoute rien d'autre.

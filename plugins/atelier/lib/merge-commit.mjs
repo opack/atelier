@@ -1,5 +1,5 @@
 // Merge commit of a work item and comparison of a branch's content with it (pure; the git reads are
-// in cli/merge-commit.mjs). FEAT-90 reuses the search of the merge commit.
+// in cli/merge-commit.mjs). The history of the overview reuses the search of the merge commit.
 
 import { FIXED_NAMES, parseFrontMatter } from './common.mjs'
 import { workItemIdFromDirectoryName } from './identifiers.mjs'
@@ -36,14 +36,21 @@ export function parseHistory(output) {
   return commits
 }
 
-// Identifier of the work item whose `spec.md` the path is (`docs/work-items/FEAT-1-x/spec.md`,
-// whatever the directory is called after the identifier), null for any other path.
-export function specWorkItemId(path, workItemsDir = FIXED_NAMES.workItemsDir) {
+// Work item and file name of a file placed directly in a work item directory, whatever the directory
+// is called after the identifier (`docs/work-items/FEAT-1-x/spec.md`), null for any other path.
+export function workItemDocument(path, workItemsDir = FIXED_NAMES.workItemsDir) {
   if (!path.startsWith(`${workItemsDir}/`)) {
     return null
   }
   const [directory, name, ...others] = path.slice(workItemsDir.length + 1).split('/')
-  return name === FIXED_NAMES.spec && others.length === 0 ? workItemIdFromDirectoryName(directory) : null
+  const id = name && others.length === 0 ? workItemIdFromDirectoryName(directory) : null
+  return id ? { id, name } : null
+}
+
+// Identifier of the work item whose `spec.md` the path is, null for any other path.
+function specWorkItemId(path, workItemsDir) {
+  const document = workItemDocument(path, workItemsDir)
+  return document?.name === FIXED_NAMES.spec ? document.id : null
 }
 
 // Blobs of the specs of the wanted work items written by the commits (a deletion writes none).

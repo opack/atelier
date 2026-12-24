@@ -10,20 +10,24 @@ import { launch } from './list-open.mjs'
 import { atelierRootOf, FIXED_NAMES } from '../common.mjs'
 import { catFileBatch, findProjectRoot, requireConfig } from './common.mjs'
 import { currentBranch } from './identifiers.mjs'
-import { readWorkItemIndex } from './relations.mjs'
+import { readProjectRefs, readWorkItemIndex } from './relations.mjs'
 import { readyOfIndex } from './ready.mjs'
-import { problemsInputs } from './problems.mjs'
+import { problemsInputs, referenceFromRefs } from './problems.mjs'
+import { historyInputs } from './history.mjs'
 import { ensureAtelierDirectory } from './companion.mjs'
 
 // Default page, at the root of the working copy of the project (never in the companion).
 const DEFAULT_PAGE = join('.atelier', 'overview.html')
 
+// Revision of the committed tree of the reference branch: its full ref, or HEAD when it is the current
+// branch; undefined when the reference branch is unknown.
+const referenceRevision = ({ referenceBranch, branch, fullRefs }) => (referenceBranch === branch ? 'HEAD' : fullRefs.get(referenceBranch))
+
 // Reports of the work items done in the reference branch: Map id → text, read in one batch in the
-// repository holding the documents. The tree read is the committed one: the full ref of the reference
-// branch, or HEAD when it is the current branch. An object missing from the tree has no entry.
+// repository holding the documents. An object missing from the tree has no entry.
 function readReports(projectRoot, config, index, { referenceBranch, branch, fullRefs }) {
   const wanted = followUpReports(index, { referenceBranch, currentBranch: branch })
-  const ref = referenceBranch === branch ? 'HEAD' : fullRefs.get(referenceBranch)
+  const ref = referenceRevision({ referenceBranch, branch, fullRefs })
   if (!wanted.length || !ref) {
     return new Map()
   }
@@ -56,20 +60,30 @@ export async function commandOverview(argumentList) {
   }
   const projectRoot = findProjectRoot()
   const config = requireConfig(projectRoot)
+  // Read once, before the reads: the end of the window of the history.
+  const generatedAt = new Date().toISOString()
   const branch = currentBranch(atelierRootOf(projectRoot, config))
   // One construction of the index, shared by all the sections.
   const { index, refs, fullRefs, branchRefs, symrefs } = readWorkItemIndex(projectRoot, config, branch)
   const { report, referenceBranch, integrationOf } = readyOfIndex(projectRoot, config, branch, index, refs)
+  const versions = shownVersions(index, branch)
+  // In a companion, the index reads the refs of the companion: those of the project, and its own default
+  // branch, attach the bypasses of the history.
+  const project = config.mode === 'companion' ? readProjectRefs(projectRoot) : null
+  const projectBranches = project
+    ? { refs: project.branchRefs, referenceBranch: referenceFromRefs(projectRoot, project.branchRefs, project.symrefs) }
+    : { refs: branchRefs, referenceBranch }
   const model = overviewModel({
     index,
-    versions: shownVersions(index, branch),
+    versions,
     ready: report,
     referenceBranch,
     reports: readReports(projectRoot, config, index, { referenceBranch, branch, fullRefs }),
     currentBranch: branch,
     mode: config.mode === 'companion' ? 'companion' : 'project',
-    generatedAt: new Date().toISOString(),
-    problemsInput: problemsInputs(projectRoot, config, branchRefs, symrefs, { branch, refs, referenceBranch, integrationOf }),
+    generatedAt,
+    historyInput: historyInputs(projectRoot, config, generatedAt, index, referenceRevision({ referenceBranch, branch, fullRefs }), { ...projectBranches, versions }),
+    problemsInput: problemsInputs(projectRoot, config, branchRefs, symrefs, { branch, refs, referenceBranch, integrationOf, projectRefs: project?.branchRefs }),
   })
   if (parsed.mode === 'json') {
     console.log(JSON.stringify(model, null, 2))
