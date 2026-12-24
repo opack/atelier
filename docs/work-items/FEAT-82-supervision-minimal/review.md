@@ -20,7 +20,7 @@ Informations : remarques du relecteur sans rien à trancher, sans identifiant ; 
 |---|---|---|
 | RD1. L'ADR 0064 perd une règle de l'ADR 0036 que le code applique | `adr/0064-supervision-par-chantier-table-qui-decide.md` | corrigé (08b7ffd) |
 | RD2. En `minimal`, la CLI dit que des points attendent l'utilisateur alors que l'IA doit les régler | `lib/review-points-validation.mjs:220` | corrigé (c4bcf13) |
-| RD3. Un report `reporté (Claude, …)` peut être mal lu selon la place de la tranche dans la parenthèse | `lib/review-points.mjs` (`POSTPONED_TO_SLICE`) | reporté (tranche 9) : la skill `review` impose l'ordre `reporté (Claude, tranche N, pourquoi)`, choix de l'utilisateur |
+| RD3. Un report `reporté (Claude, …)` peut être mal lu selon la place de la tranche dans la parenthèse | `lib/review-points.mjs` (`POSTPONED_TO_SLICE`) | corrigé (942527a), reporté de la tranche 1 : la skill `review` impose l'ordre `reporté (Claude, tranche N, pourquoi)`, choix de l'utilisateur |
 
 - Informations :
   - `review-points-validation.test.mjs` compte 399 lignes : le prochain ajout le fera scinder.
@@ -337,3 +337,26 @@ Informations : remarques du relecteur sans rien à trancher, sans identifiant ; 
   - Reprendre un point depuis le dossier n'a pas l'exception au plafond de deux revues, réservée à une contestation.
   - `sign` ne cite pas la revue facultative d'un SPIKE sans TDD : même règle à tous les niveaux, posée par `review`.
 - Bilan de la revue : trois corrections directes, aucune décision. Autopilot mené en mode `direct` (AC-17).
+
+## Revue 2 : tranche 9 : 2026-12-24
+- Commit revu : 192a09b2041dc5318e296ca9ac802a41c2cec8d4
+- Base : 014199e9b3487b1057534e3850a3d6af058cabf2 (slice_base)
+- Corrections depuis la revue 1 : 204920c
+
+### Bloquant
+| Point | Fichier | Traitement |
+|---|---|---|
+| Aucun | | |
+
+### À discuter
+| Point | Fichier | Traitement |
+|---|---|---|
+| Aucun | | |
+
+- Informations :
+  - Le template dit que la raison est le `validationReason`, sans l'exception de RD14 : la skill, qui écrit la ligne, porte la règle.
+  - Revue obsolète et configuration invalide en même temps : la fin de la raison n'est pas précisée, cas très rare.
+  - La ligne `light` de `sign` ne cite pas la signature : c'est la question posée.
+  - RD3, reporté de la tranche 1, repris après coup (oublié du brief, rattrapé par `atelier review-ids`) : jugé réglé par le relecteur, essais à l'appui.
+- Bilan de la revue : aucun point nouveau, RD3 fermé. Autopilot mené en mode `direct` (AC-17).
+- Validée par : IA (supervision light et aucun point n’attend l’utilisateur)
