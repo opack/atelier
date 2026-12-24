@@ -337,3 +337,9 @@ Une entrée écrite par l'IA sans accord de l'utilisateur, à tout niveau de sup
 - En fin de tour, la phase d'un chantier illisible vient de son seul en-tête. Limite acceptée, cas improbable : en revue du chantier avec des tests rouverts, les contrôles tournent, car la réouverture n'est écrite que dans les amendements, qui ne sont pas lus.
 - Le démarrage de session calcule l'état par `activeState`, comme `status`.
 - Suite de la décision sur les specs liées : `check-spec` sort aussi en erreur quand l'EPIC parent est illisible, son plan n'étant plus lu en français.
+
+## 2026-12-24 : tranche 10, argument inconnu d'`atelier template`
+- Contexte : la commande ignore aujourd'hui un argument en trop ou une option mal écrite (`spec-feat en`, `--langue en`).
+- Décision : elle le refuse, en le nommant.
+- Option écartée : l'ignorer, ce qui rendrait la spec dans la mauvaise langue sans rien dire.
+- Conséquence : un test le fixe.
