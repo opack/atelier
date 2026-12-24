@@ -270,3 +270,22 @@ Informations : remarques du relecteur sans rien à trancher, sans identifiant ; 
   - `overview-follow-ups-command.test.mjs` (FEAT-88 AC-10) : un commentaire compte trois appels pour la recherche des fusions, elle en fait deux ; la borne reste juste.
   - La version mineure prévue au plan se monte à la clôture : `/atelier:close minor`.
 - Bilan de la revue : fusion de `main` relue sans écart, 18 appels git sur ce dépôt, environ 0,6 s. AC-1 à AC-18 ont chacun un test ; AC-19 vérifié par relecture.
+
+## Revue 2 : chantier : 2026-12-24
+- Commit revu : 2de9740
+- Base : 3ffa26b (origin/main)
+- Corrections depuis la revue 1 : 1993755 (RD14, RD15)
+
+### Bloquant
+| Point | Fichier | Traitement |
+|---|---|---|
+| Aucun | | |
+
+### À discuter
+| Point | Fichier | Traitement |
+|---|---|---|
+| Aucun | | |
+
+- Informations :
+  - Avec un `commitFormat` sans ponctuation (`<prefix> <ID> <description>`), une réservation de numéro serait rattachée à son chantier ; cas improbable, rien à faire.
+- Bilan de la revue : RD14 et RD15 vérifiés, aucun point nouveau.
