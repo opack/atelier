@@ -50,7 +50,7 @@ describe('atelier review-ids --json and the validation', () => {
     assert.ok(ids.validationReason?.trim())
   })
 
-  it('sans niveau déclaré (full par défaut), l’utilisateur valide ; en minimal, comme en light [FEAT-77 AC-2]', () => {
+  it('sans niveau déclaré (full par défaut), l’utilisateur valide ; en minimal, l’IA valide une revue sans point en attente [FEAT-77 AC-2]', () => {
     assert.equal(reviewIds(repositoryWith({ slice: '2' }, sliceTwoReview('corrigé (bbb2222)'))).validation, 'user')
     assert.equal(reviewIds(repositoryWith({ supervision: 'minimal', slice: '2' }, sliceTwoReview('corrigé (bbb2222)'))).validation, 'ai')
   })
@@ -106,5 +106,32 @@ describe('atelier review-ids --json with a valid spec and an invalid configurati
     const ids = reviewIds(directory)
     assert.equal(ids.validation, 'ai')
     assert.ok(ids.validationReason?.includes('.claude/atelier.json'), ids.validationReason)
+  })
+})
+
+describe('atelier review-ids --json in minimal supervision', () => {
+  const settled = { blocking: [['RB2. Bloquant', '`b.mjs`', 'corrigé (bbb2222)']], discuss: [['RD1. Point', '`b.mjs`', 'écarté (Claude, doublon)']] }
+
+  it('une revue de tranche dont chaque point est traité, bloquant compris : l’IA valide, là où light renvoie à l’utilisateur [FEAT-82 AC-1]', () => {
+    const reviewText = reviewTextOf([{ title: `Revue 1 : tranche 2 : ${DATE}`, ...settled }])
+    const ids = reviewIds(repositoryWith({ supervision: 'minimal', slice: '2' }, reviewText))
+    assert.equal(ids.validation, 'ai')
+    assert.deepEqual(ids.waiting, [])
+    assert.equal(reviewIds(repositoryWith({ supervision: 'light', slice: '2' }, reviewText)).validation, 'user')
+  })
+
+  it('la revue du chantier et celle d’un chantier à tranche unique reviennent à l’utilisateur, même sans aucun point [FEAT-82 AC-3]', () => {
+    const unsettled = { ...settled, discuss: [['RD1. Point', '`b.mjs`', '']] }
+    for (const [label, points, waiting] of [['sans point', {}, []], ['points tous traités', settled, []], ['un point sans traitement', unsettled, ['RD1']]]) {
+      const reviewText = reviewTextOf([{ title: `Revue 1 : chantier : ${DATE}`, ...points }])
+      const single = makeSlicedRepository({ plan: null, header: { supervision: 'minimal' } })
+      commitFiles(single, { [REVIEW_PATH]: reviewText }, 'docs(work-items): [FEAT-20] review')
+      for (const [scope, directory] of [['revue du chantier', repositoryWith({ supervision: 'minimal', slice: 'chantier', last_slice: '3' }, reviewText)], ['tranche unique', single]]) {
+        const ids = reviewIds(directory)
+        assert.equal(ids.validation, 'user', `${scope}, ${label}`)
+        assert.equal(ids.reviewCount, 1, `${scope}, ${label}`)
+        assert.deepEqual(ids.waiting.map((entry) => entry.id), waiting, `${scope}, ${label}`)
+      }
+    }
   })
 })

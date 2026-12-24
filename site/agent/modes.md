@@ -1,6 +1,6 @@
 # Les sous-agents
 
-Les étapes coûteuses et sans dialogue sont confiées à des sous-agents dont atelier règle le modèle et l’effort. `/atelier:plan` confie la conception au sous-agent `planner`, puis dialogue avec l’utilisateur sur la proposition du `planner`. Les autres étapes où l’utilisateur dialogue avec l’agent (`new`, `amend`, `write-tests`…) gardent le modèle de sa session.
+Les étapes coûteuses et sans dialogue sont confiées à des sous-agents dont atelier règle le modèle et l’effort. `/atelier:plan` confie la conception au sous-agent `planner`, puis dialogue avec l’utilisateur sur la proposition du `planner` (en supervision `minimal`, l’IA la valide elle-même). Les autres étapes où l’utilisateur dialogue avec l’agent (`new`, `amend`, `write-tests`…) gardent le modèle de sa session.
 
 Valeurs recommandées de la version installée :
 

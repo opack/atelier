@@ -27,10 +27,11 @@ export function slicePosition(workItem) {
 // of the default branch brought by a merge do not count, only the resolution of the merge does.
 // `fallbackDiffMerges` keeps the caller's former command without a ref to exclude. `baseRefs` are
 // the refs of the integration branch of the work item's EPIC (see integrationRefsOf), whose commits
-// brought by a merge do not count either.
-export function codeFilesSince(projectRoot, from, fallbackDiffMerges, baseRefs = []) {
+// brought by a merge do not count either. `to` ends the range for a past slice.
+export function codeFilesSince(projectRoot, from, fallbackDiffMerges, baseRefs = [], to = 'HEAD') {
   return gitPaths(projectRoot, codeLogArguments({
     from,
+    to,
     excludedRefs: refsToExclude(projectRoot, from, baseRefs),
     fallbackDiffMerges,
   }))
