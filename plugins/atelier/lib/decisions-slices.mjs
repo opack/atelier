@@ -6,7 +6,7 @@
 import { escapeRegExp, FIXED_NAMES, visibleLines } from './common.mjs'
 import { CATEGORY } from './decisions-entries.mjs'
 import { lostFilesReason } from './decisions-frozen-tests.mjs'
-import { planSlices, WORK_ITEM_REVIEW } from './slices.mjs'
+import { planSlices, SLICES_HEADING, WORK_ITEM_REVIEW } from './slices.mjs'
 import { effectiveTdd } from './tdd.mjs'
 import { VOCABULARY } from './vocabulary.mjs'
 
@@ -63,7 +63,6 @@ export function slicesBeforeHistory(headers, planText) {
     .map(({ number }) => ({ number, unknown: true, lost: [] }))
 }
 
-export const PLAN_HEADING = new RegExp(`^##\\s+${escapeRegExp(VOCABULARY.slices)}\\s*$`)
 // « — TDD : non (reason) » of a slice entry.
 const PLAN_REASON = new RegExp(
   `\\s(?:${VOCABULARY.plan.segmentSeparators.map(escapeRegExp).join('|')})\\s+${escapeRegExp(VOCABULARY.plan.tdd)}\\s*:\\s*${escapeRegExp(VOCABULARY.plan.no)}\\s*\\((.*)\\)`,
@@ -74,7 +73,7 @@ const PLAN_REASON = new RegExp(
 // doing without TDD ('' without one).
 export function sliceTddReasons(planText) {
   const lines = visibleLines(planText ?? '')
-  const start = lines.findIndex((line) => PLAN_HEADING.test(line))
+  const start = lines.findIndex((line) => SLICES_HEADING.test(line))
   const entries = new Map()
   for (let index = start + 1; start >= 0 && index < lines.length && !/^#{1,2}\s/.test(lines[index]); index += 1) {
     const entry = /^(\d+)\.\s/.exec(lines[index])

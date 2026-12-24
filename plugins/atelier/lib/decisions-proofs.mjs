@@ -7,7 +7,7 @@
 import { escapeRegExp, FIXED_NAMES, visibleLines } from './common.mjs'
 import { FINAL_TAG } from './criteria.mjs'
 import { CATEGORY, isMarked, journalEntries, UNMARKED_PROBLEM } from './decisions-entries.mjs'
-import { PLAN_HEADING } from './decisions-slices.mjs'
+import { SLICES_HEADING } from './slices.mjs'
 import { VOCABULARY } from './vocabulary.mjs'
 
 const HEADING = new RegExp(`^##\\s+${escapeRegExp(VOCABULARY.oneOffProofs)}\\s*$`)
@@ -50,7 +50,7 @@ function proofItems(text) {
 // The one-off proofs of a work item, each with the `item` that names it, and the document that holds
 // them: the plan, or the spec when the plan is absent or has no section of slices.
 export function oneOffProofs(planText, specText) {
-  const planned = visibleLines(planText ?? '').some((line) => PLAN_HEADING.test(line))
+  const planned = visibleLines(planText ?? '').some((line) => SLICES_HEADING.test(line))
   const [file, text] = planned ? [FIXED_NAMES.plan, planText] : [FIXED_NAMES.spec, specText]
   const named = proofItems(text).flatMap((item) => proofsNamedIn(item.text).map((proof) => ({ ...proof, item })))
   return { file, text, proofs: [...new Map(named.map((proof) => [`${proof.file}${SEPARATOR}${proof.name}`, proof])).values()] }

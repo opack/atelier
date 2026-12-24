@@ -113,15 +113,11 @@ function committedTestChanges(projectRoot, commit, candidates) {
   return [...new Set(changed)].filter((file) => candidates.includes(file))
 }
 
-// Test files present at `base` whose lines were changed or removed in `to` without reappearing in the diff, among the test files
-// changed by the work item itself in between (see workItemTestFiles and candidatesDiff). Deleted files go
-// through the removed-lines rule; binary files are always counted. The diff is limited to the candidates, so
+// `files`: the test files present at `base` whose lines were changed or removed in `to` without
+// reappearing in the diff, among the test files changed by the work item itself in between
+// (`candidates`, see workItemTestFiles and candidatesDiff). Deleted files go through the
+// removed-lines rule; binary files are always counted. The diff is limited to the candidates, so
 // every unmatched entry is kept (a path quoted by git is cited, hence refused, never dropped silently).
-export function testFilesWithRemovedLines(projectRoot, config, base, baseRefs, to = 'HEAD') {
-  return testChangesBetween(projectRoot, config, base, baseRefs, to).files
-}
-
-// The same files (`files`), with every test file changed by the work item in between (`candidates`).
 export function testChangesBetween(projectRoot, config, base, baseRefs, to = 'HEAD') {
   const candidates = workItemTestFiles(projectRoot, config, base, baseRefs, to)
   if (!candidates.length) return { candidates, files: [] }
@@ -163,7 +159,7 @@ export function commandFreezeTests() {
   const sliceBase = workItem.spec.data.slice_base || null
   const sliceBaseIsAncestor = sliceBase ? isAncestorOfHead(projectRoot, sliceBase) : null
   const removedTestFiles = sliceBase && sliceBaseIsAncestor
-    ? testFilesWithRemovedLines(projectRoot, config, sliceBase, integrationRefsOf(integrationBranchOf(projectRoot, config, workItem)))
+    ? testChangesBetween(projectRoot, config, sliceBase, integrationRefsOf(integrationBranchOf(projectRoot, config, workItem))).files
     : []
   const refusal = freezeTestsRefusal({ workItem, sliceBaseIsAncestor, removedTestFiles })
   if (refusal) {
