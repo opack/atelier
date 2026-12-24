@@ -20,3 +20,8 @@ Une entrée écrite par l'IA sans accord de l'utilisateur, à tout niveau de sup
 - Contexte : le planner les plaçait avant ces lots ; FEAT-62 en est à la tranche 2 sur 14, FEAT-134 est un brouillon qui dépend de trois autres chantiers.
 - Écarté : les attendre, parce que l'EPIC dépendrait de chantiers longs ou pas encore signés.
 - Conséquence : chacun passe avant s'il est livré à temps ; sinon il fusionne `main` ensuite et règle ses conflits.
+
+## 2026-12-24 : REF-131 devient REF-141
+- Contexte : REF-131 (skills allégées), cité dans la spec et le plan, est abandonné : son numéro était aussi celui d'EPIC-131. REF-141 le remplace (`rel_replaces`) et couvre aussi les agents.
+- Écarté : amender la spec pour ce seul identifiant, parce que cette entrée suffit à retrouver le chantier.
+- Conséquence : lire REF-141 partout où la spec et le plan citent REF-131 ; le lot 4 attend REF-141.
