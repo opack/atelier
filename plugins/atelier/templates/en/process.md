@@ -1,5 +1,5 @@
 ## Process (atelier)
-- Every change goes through a work item : `docs/work-items/<ID>-<slug>/`, branch `<type>/<ID>-<slug>` (recommended convention: atelier no longer reads the branch name, the active work item is designated with `/atelier:use <ID>`).
+- Every change goes through a work item : `docs/work-items/<ID>-<slug>/`, branch `<type>/<ID>-<slug>` (recommended convention : atelier no longer reads the branch name, the active work item is designated with `/atelier:use <ID>`).
 - No code change until `spec.md` has `status: signed`.
 - Before declaring a task done : checks of `.claude/atelier.json` green.
 - Commits : `<prefix>(<scope>): [<ID>] <description>`; PR title : `[<ID>] <title>`.

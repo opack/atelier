@@ -6,19 +6,24 @@ import { checkProcessProblems, renderCompanionProcessSection, renderProcessSecti
 import { configFile } from '../companion.mjs'
 import { FIXED_NAMES, WORK_ITEM_TYPES } from '../common.mjs'
 import { resolveTemplate } from '../conventions.mjs'
-import { LANGUAGES, languageMessage, workItemLanguage } from '../language.mjs'
-import { findProjectRoot, loadConfigOrFail, pluginRoot, readTemplate } from './common.mjs'
+import { LANGUAGES, languageMessage, projectLanguage, workItemLanguage } from '../language.mjs'
+import { VOCABULARIES } from '../vocabulary.mjs'
+import { findProjectRoot, loadConfigOrFail, readTemplate } from './common.mjs'
 import { activeWorkItem } from './identifiers.mjs'
-import { requireProjectLanguage, requireWorkItemVocabulary } from './language.mjs'
+import { configLanguageProblem, requireProjectLanguage, requireWorkItemVocabulary } from './language.mjs'
 
 // ---------- Templates and process section ----------
 
-// The process section rendered from a configuration, as { text } or, for a refused convention,
-// { error } (never exits). In a companion the work items folder and the configuration are the
-// absolute ones of the companion, with the line on the commits.
-export function renderProcessResult(config) {
-  const text = readFileSync(join(pluginRoot, 'templates', 'process.md'), 'utf8')
+// The process section rendered from a configuration, in the language of the project, as { text } or, for an
+// unknown language or a refused convention, { error } (never exits). In a companion the work items folder and
+// the configuration are the absolute ones of the companion, with the line on the commits.
+export function renderProcessResult(projectRoot, config) {
+  const problem = config ? configLanguageProblem(projectRoot, config) : null
+  if (problem) return { error: problem }
+  const language = projectLanguage(config ?? {})
+  const text = readTemplate(PROCESS_TEMPLATE, language)
   if (!config) return { text }
+  const vocabulary = VOCABULARIES[language]
   const conventions = {}
   for (const key of ['branchFormat', 'commitFormat']) {
     const resolved = resolveTemplate(config, key)
@@ -26,16 +31,15 @@ export function renderProcessResult(config) {
     conventions[key] = resolved.template
   }
   if (config.mode === 'companion') {
-    return { text: renderCompanionProcessSection(text, { workItemsDir: join(config.atelierRoot, config.workItemsDir), adrDir: join(config.atelierRoot, config.adrDir), configFile: configFile(config.atelierRoot), ...conventions }) }
+    return { text: renderCompanionProcessSection(text, { workItemsDir: join(config.atelierRoot, config.workItemsDir), adrDir: join(config.atelierRoot, config.adrDir), configFile: configFile(config.atelierRoot), ...conventions }, vocabulary) }
   }
-  return { text: renderProcessSection(text, { workItemsDir: config.workItemsDir, adrDir: config.adrDir, ...conventions }) }
+  return { text: renderProcessSection(text, { workItemsDir: config.workItemsDir, adrDir: config.adrDir, ...conventions }, vocabulary) }
 }
 
 // The process section rendered from a configuration, an unknown language of the project or a refused
 // convention ending the command.
 function renderedProcess(projectRoot, config) {
-  requireProjectLanguage(projectRoot, config)
-  const { text, error } = renderProcessResult(config)
+  const { text, error } = renderProcessResult(projectRoot, config)
   if (error) {
     console.error(error)
     process.exit(1)

@@ -61,10 +61,15 @@ const FRENCH = {
     REF: 'endCriterion',
     EPIC: 'globalCriteria',
   },
-  // Wording of the process section of CLAUDE.md when a convention is declared as null.
+  // Process section of CLAUDE.md: the words of the template the rendering looks for, those it writes when a
+  // convention is declared as null, and the line on the commits of documents, added in a companion.
   process: {
+    recommendedConvention: 'convention recommandée',
     anyBranch: 'branche au choix',
     freeCommits: 'sujets de commit libres',
+    companionCommits: 'Les documents du chantier se commitent dans le compagnon par la CLI',
+    documentPath: '<fichier du chantier>',
+    neverThroughGit: 'jamais par git dans le code du client',
   },
   amendments: 'Amendements',
   amendmentEntries: {
@@ -224,8 +229,12 @@ const ENGLISH = {
   },
   criteria: FRENCH.criteria,
   process: {
+    recommendedConvention: 'recommended convention',
     anyBranch: 'any branch name',
     freeCommits: 'free-form commit subjects',
+    companionCommits: 'The documents of the work item are committed in the companion through the CLI',
+    documentPath: '<file of the work item>',
+    neverThroughGit: 'never through git in the code of the client',
   },
   amendments: 'Amendments',
   amendmentEntries: {

@@ -346,7 +346,7 @@ export function hookSessionStart() {
       nested: companionInTree(roots),
     })
     if (notice) lines.push(notice)
-    const rendered = renderProcessResult(config)
+    const rendered = renderProcessResult(projectRoot, config)
     lines.push(rendered.error ? `Section Process non rendue : ${rendered.error}` : rendered.text.trimEnd())
   } else if (roots.registryError) {
     lines.push(`Registre des compagnons illisible : ${roots.registryError}`)
