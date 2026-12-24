@@ -37,24 +37,36 @@ Questions si manquant : qu'est-ce qui est hors périmètre ? Quelle est la plus 
 | État | Condition |
 |---|---|
 | Brouillon | spec non signée |
-| Signé | spec signée, travail pas commencé : étape « à planifier », ou EPIC sans enfant |
-| En cours | spec signée, travail commencé : toute autre étape (tests, implémentation, revue), ou EPIC qui a au moins un enfant |
+| Prêt | spec signée, travail pas commencé, toutes les dépendances livrées : peut démarrer |
+| Bloqué | spec signée, travail pas commencé, au moins une dépendance pas livrée |
+| En cours | spec signée, travail commencé ; la colonne Avancement précise l'étape et la tranche |
 | Clos | `done` dans la version montrée, livraison non établie : pas encore dans la branche de référence, branche de référence introuvable, ou projet suivi par un compagnon (ADR 0017) |
 | Livré | `done` dans la branche de référence du projet |
 | Abandonné | `abandoned` |
 
-Un FIX, TEC ou SPIKE signé n'a pas d'étape de plan : il est « En cours » dès sa signature, comme dans le cadre d'EPIC-73.
+**Travail commencé.** Un chantier signé est commencé dès qu'une de ces traces existe :
+- un `plan.md`, un commit de tests, une tranche ou une revue enregistrés dans ses documents ;
+- sur sa branche (`branch:`), un commit postérieur au commit de signature, hors fusions et absent de la branche de référence, qui touche un fichier autre que les documents d'atelier. Ce contrôle ne sert que sans trace dans les documents : cas d'un FIX, TEC ou SPIKE, qui n'a pas de plan.
 
-**Marqueur.** « Bloqué » et « prêt » ne sont pas des états : ils se lisent par-dessus l'état d'un chantier non commencé (brouillon ou « à planifier », EPIC exclus), qui reste visible (« Signé · bloqué »). Ils viennent du calcul existant de `atelier list --ready`. Un chantier que ce calcul ne juge pas n'a pas de marqueur.
+Un EPIC est commencé dès qu'il a un enfant. Seul ce qui est commité et connu du clone se voit : un travail fait ailleurs et pas encore poussé n'apparaît pas.
 
-**Tableau unique des chantiers.** Il remplace les tableaux « Ouverts », « Clos », « Prêts » et « Bloqués ». Colonnes : Identifiant, Titre, EPIC, Lot, État (avec le marqueur), Avancement (étape, et tranche « 2/5 »), Causes (du blocage), Branche (avec l'emplacement de la version montrée quand ce n'est pas l'arbre courant).
+**Une seule définition partout.** `atelier list --ready` et la page emploient les mêmes règles de « prêt », « bloqué » et « commencé » :
+- un FIX, TEC ou SPIKE signé et pas commencé est jugé prêt ou bloqué, alors qu'il n'est aujourd'hui dans aucune des deux listes ;
+- les travaux en cours, comparés à `wipLimit`, ne comptent plus que les chantiers commencés ;
+- un brouillon n'est plus « prêt » : il reste à cadrer et à signer. `--ready` montre les brouillons dans un groupe à part, « Brouillons », avec leurs dépendances pas livrées.
+
+Cela change l'AC-7, l'AC-8 et le cadre d'EPIC-73 (« Commencé, non commencé »), à amender avant la signature de ce chantier.
+
+**Dépendances d'un brouillon.** Un brouillon reste « Brouillon », avec ses dépendances pas livrées dans la colonne Causes. Sans branche de référence, un chantier signé et pas commencé qui déclare une dépendance est « Bloqué », avec la cause « dépendances non vérifiées ».
+
+**Tableau unique des chantiers.** Il remplace les tableaux « Ouverts », « Clos », « Prêts » et « Bloqués ». Colonnes : Identifiant, Titre, EPIC, Lot, État, Avancement (étape, et tranche « 2/5 »), Causes (dépendances pas livrées), Branche (avec l'emplacement de la version montrée quand ce n'est pas l'arbre courant).
 - Les travaux en cours, leur limite et les avertissements du calcul des prêts se lisent au-dessus du tableau.
-- Ordre par défaut : en cours, prêts, bloqués (ces deux groupes dans l'ordre du modèle, qui suit la priorité des EPIC, AC-9 d'EPIC-73), les autres chantiers pas clos, puis les clos ; par numéro à l'intérieur des autres groupes. Un EPIC en cours est rangé avec « les autres chantiers pas clos ».
-- Chaque ligne a un fond léger selon l'état, et l'état une pastille plus marquée. La couleur d'un bloqué l'emporte sur celle de son état. Les clos, livrés et abandonnés sont en gris. L'état et le marqueur sont toujours écrits.
+- Ordre par défaut : en cours, prêts, bloqués, brouillons, EPIC pas clos, puis clos, livrés et abandonnés. Prêts, bloqués et brouillons suivent la priorité des EPIC (AC-9 d'EPIC-73) ; les autres groupes, le numéro.
+- Chaque ligne a un fond léger selon l'état, et l'état une pastille plus marquée. « Prêt » et « Bloqué » ont les couleurs les plus marquées. Les clos, livrés et abandonnés sont en gris. L'état est toujours écrit.
 
 **EPIC et lot.** L'EPIC est le parent déclaré par `rel_parent`. Le lot est le numéro d'ordre du lot qui cite le chantier dans le plan de cet EPIC : lu d'abord dans la branche de la version montrée du chantier (un enfant s'inscrit au plan sur sa propre branche), sinon dans la branche où le plan de l'EPIC se lit déjà pour les incohérences. Sans parent ou sans lot qui le cite, la cellule est vide.
 
-**Compteurs.** Au-dessus du tableau, un compteur par état, plus « Prêts » et « Bloqués », calculés sur tous les chantiers et indépendants des filtres. Cliquer un compteur filtre le tableau sur lui ; le recliquer retire le filtre. Un compteur à zéro est montré et ne se clique pas.
+**Compteurs.** Au-dessus du tableau, un compteur par état, calculés sur tous les chantiers et indépendants des filtres. Cliquer un compteur filtre le tableau sur lui ; le recliquer retire le filtre. Un compteur à zéro est montré et ne se clique pas.
 
 **Tri et filtres du tableau des chantiers.** Chaque colonne se trie par son en-tête (croissant, décroissant, ordre par défaut) ; les identifiants et les lots se trient par numéro. Des listes filtrent par état, EPIC et type ; un champ cherche des mots dans l'identifiant, le titre, l'EPIC, les causes et la branche. Les filtres se cumulent.
 - Par défaut, les chantiers clos sont masqués, sauf ceux qui attendent leur livraison. Un filtre d'état ou une recherche les prend en compte ; un bouton les montre tous.
@@ -68,7 +80,7 @@ Un FIX, TEC ou SPIKE signé n'a pas d'étape de plan : il est « En cours » dè
 - Suivre un lien aboutit toujours : si la ligne est masquée, les filtres qui la masquent sont levés, puis la ligne est amenée à l'écran et surlignée brièvement.
 - Une référence de suite (`TEC-1/F2`) mène à la ligne de la suite si elle est dans le tableau, sinon à celle de son chantier d'origine.
 - La colonne Identifiant n'a pas de lien. Un identifiant absent du modèle, ou pris dans un nom de branche ou de fichier, reste du texte.
-- Au survol ou au focus d'un identifiant (colonne Identifiant comprise), une popup donne : identifiant, titre, EPIC et lot, état, marqueur et avancement, causes de blocage, relations dans les deux sens (dépend de, attendu par, a pour origine, à l'origine de, remplace, remplacé par). Elle est informative, sans lien ni bouton, et se ferme par Échap, à la perte du survol ou du focus.
+- Au survol ou au focus d'un identifiant (colonne Identifiant comprise), une popup donne : identifiant, titre, EPIC et lot, état et avancement, causes, relations dans les deux sens (dépend de, attendu par, a pour origine, à l'origine de, remplace, remplacé par). Elle est informative, sans lien ni bouton, et se ferme par Échap, à la perte du survol ou du focus.
 
 **Langage naturel.** Il ne passe pas par la page : `/atelier:follow-ups` filtre déjà les suites selon une demande. Sa consigne, limitée aux mots présents dans le texte, s'élargit au sens de la demande. EPIC-73 (§5) écarte la recherche sémantique de la page : cette consigne n'y change rien.
 
@@ -84,7 +96,8 @@ Hors périmètre :
 
 ## 3. Points techniques identifiés
 <!-- Fichiers / couches concernés, contraintes, dépendances. Optionnel. -->
-- **Modèle** (`lib/overview.mjs`, `types/overview.d.ts`) : deux clés ajoutées à chaque chantier, `state` (code : `draft`, `signed`, `in-progress`, `done`, `delivered`, `abandoned`) et `lot` (ordre, ou `null`). Ajouts seulement : `schemaVersion` reste à 1, `ready` et les clés existantes ne changent pas (ADR 0024). La règle de l'état vit dans `lib/`, pas dans la page (ADR 0026).
+- **Modèle** (`lib/overview.mjs`, `types/overview.d.ts`) : deux clés ajoutées à chaque chantier, `state` (code : `draft`, `ready`, `blocked`, `in-progress`, `done`, `delivered`, `abandoned`) et `lot` (ordre, ou `null`). La section `ready` gagne `drafts` et le sens de `ready`, `blocked` et `wip` change : `schemaVersion` passe à 2 (ADR 0024). Annonce dans `site/reference/mises-a-jour.md`, version mineure au moins. La règle de l'état vit dans `lib/`, pas dans la page (ADR 0026).
+- **Travail commencé** : `readyReport` (`lib/ready.mjs`) juge aujourd'hui sur la seule étape (`draft`, `plan`) ; il reçoit en donnée les chantiers signés dont la branche porte un commit de travail. Git n'est interrogé que pour les chantiers signés sans trace dans leurs documents. Le compte part du commit de signature, jamais de la base commune : une vieille branche peut ne pas en avoir (TEC-70 paraît porter 62 commits de travail face à `main`, aucun depuis sa signature). Cas réels de chantiers signés et pas commencés : TEC-70, FIX-138 et FIX-142.
 - **Lot** : `lotOrderOf` (`lib/epic-lots.mjs`) existe ; le choix de la branche du plan d'un EPIC aussi (`epicPlanRefs`, `lib/problems-epic-plans.mjs`). Un EPIC clos lit son plan dans la branche de référence. Lecture des plans en un seul lot git, sans appel par chantier. Cas réel : FEAT-117 n'est inscrit au lot 9 que sur sa propre branche.
 - **JavaScript de page** (ADR 0034) : un module de `lib/` sans import pour le tri, le filtre et la recherche, embarqué fonction par fonction. L'ADR exige que chaque module embarqué soit testé sans import, ce que le test actuel ne fait que pour `overview-script.mjs` : ce chantier traite la suite FEAT-89/F2.
 - **Liens dans le texte** : un seul utilitaire, appliqué au texte déjà échappé ; types reconnus par `WORK_ITEM_TYPES`. La popup est remplie depuis le modèle embarqué, par `textContent` seulement.
@@ -92,7 +105,7 @@ Hors périmètre :
 - **Chantiers voisins** qui touchent les mêmes fichiers : FEAT-117 (signé, graphe), FIX-142 (signé, clé `fetch` et avertissement dans l'en-tête), FEAT-92 (brouillon). Aucune dépendance ; conflits de fusion probables dans `overview-page.mjs` et `overview.d.ts`.
 - Tests existants de la page à adapter : tableaux « Ouverts » et « Clos », « Prêts » et « Bloqués », liste des suites.
 - Documentation : `site/reference/commandes.md`, `site/guide/vue-ensemble.md` s'il existe à la conception, skills `overview` et `follow-ups`.
-- Découpage pressenti : 1. état et lot dans le modèle, tableau unique ; 2. compteurs, tri, filtres, recherche ; 3. tableau des suites et consigne de `follow-ups` ; 4. liens et popup.
+- Découpage pressenti : 1. état et lot dans le modèle, `atelier list --ready` aligné, tableau unique ; 2. compteurs, tri, filtres, recherche ; 3. tableau des suites et consigne de `follow-ups` ; 4. liens et popup.
 
 ## 4. Questions ouvertes
 <!-- Questions à trancher avant ou pendant la conception. Les réponses vont dans decisions.md. Optionnel. -->
@@ -102,13 +115,13 @@ Aucune.
 <!-- Format : - [ ] AC-1 : Étant donné …, quand …, alors …
 Chacun vérifiable : par un test automatique, ou par le moyen observable que la spec nomme (revue, CI, déploiement, mesure). Penser aux cas limites : vide, doublon, hors-ligne, utilisateur non autorisé, grand volume.
 Questions si manquant : chaque critère peut-il devenir un test, ou se vérifier par un moyen observable que la spec nomme ? Que se passe-t-il si la liste est vide, très grande, si l'utilisateur n'a pas le droit, si le réseau tombe ? -->
-- [ ] AC-1 : Étant donné un chantier en brouillon, un FEAT signé à planifier, un FIX signé, un FEAT en implémentation, un EPIC signé sans enfant et un autre avec un enfant, un chantier `done` sur sa seule branche, un autre `done` dans la branche de référence et un abandonné, quand `atelier overview --json` est lancée, alors leurs `state` sont, dans cet ordre, `draft`, `signed`, `in-progress`, `in-progress`, `signed`, `in-progress`, `done`, `delivered`, `abandoned`.
+- [ ] AC-1 : Étant donné un brouillon, un FEAT signé sans plan ni dépendance, un FEAT signé dont une dépendance n'est pas livrée, un FEAT signé avec un plan, un EPIC signé sans enfant et un autre avec un enfant, un chantier `done` sur sa seule branche, un autre `done` dans la branche de référence et un abandonné, quand `atelier overview --json` est lancée, alors leurs `state` sont, dans cet ordre, `draft`, `ready`, `blocked`, `in-progress`, `ready`, `in-progress`, `done`, `delivered`, `abandoned`.
 - [ ] AC-2 : Étant donné un chantier `done` dans un projet suivi par un compagnon, ou dans un projet dont la branche de référence est introuvable, quand le modèle est calculé, alors son `state` est `done`, jamais `delivered`.
 - [ ] AC-3 : Étant donné un enfant inscrit au lot 9 du plan de son EPIC sur sa seule branche, un autre inscrit au lot 2 dans la branche de référence seulement, un enfant qu'aucun lot ne cite et un chantier sans parent, quand le modèle est calculé, alors leurs `lot` sont l'ordre 9, l'ordre 2, `null` et `null`, et le nombre d'appels à git ne dépend pas du nombre de chantiers.
 - [ ] AC-4 : Étant donné un modèle avec des chantiers de chaque état, quand la page est générée, alors un seul tableau montre chaque chantier une seule fois, avec les colonnes et dans l'ordre par défaut du §2, et les anciens tableaux n'y sont plus.
-- [ ] AC-5 : Étant donné un chantier signé bloqué, un brouillon prêt et un chantier non jugé, quand la page est générée, alors le premier montre « Signé », « bloqué » et ses causes, le deuxième « Brouillon » et « prêt », le troisième aucun marqueur ; les travaux en cours, leur limite et les avertissements sont montrés au-dessus du tableau.
-- [ ] AC-6 : Étant donné la page générée, quand on la lit sans les couleurs, alors l'état et le marqueur de chaque ligne sont écrits ; et chaque état, ainsi que « bloqué », a sa classe de couleur, celle de « bloqué » l'emportant.
-- [ ] AC-7 : Étant donné un modèle, quand la page est générée, alors chaque état, « Prêts » et « Bloqués » ont un compteur égal au nombre de chantiers concernés, zéro compris, que les filtres ne changent pas.
+- [ ] AC-5 : Étant donné un brouillon et un chantier signé qui ont chacun une dépendance pas livrée, quand la page est générée, alors le premier est « Brouillon », le second « Bloqué », et tous deux montrent leurs causes ; les travaux en cours, leur limite et les avertissements sont montrés au-dessus du tableau.
+- [ ] AC-6 : Étant donné la page générée, quand on la lit sans les couleurs, alors l'état de chaque ligne est écrit ; et chaque état a sa classe de couleur.
+- [ ] AC-7 : Étant donné un modèle, quand la page est générée, alors chaque état a un compteur égal au nombre de chantiers concernés, zéro compris, que les filtres ne changent pas.
 - [ ] AC-8 : Étant donné des lignes avec FEAT-9, FEAT-86 et TEC-10, et des lots 2, 10 et vide, quand on trie par Identifiant puis par Lot, alors l'ordre est celui des numéros (FEAT-9, TEC-10, FEAT-86 ; 2, 10, vide), le tri inverse garde les vides à la fin, et un troisième clic rend l'ordre par défaut.
 - [ ] AC-9 : Étant donné des filtres d'état, d'EPIC et de type et une recherche, quand ils sont actifs ensemble, alors seules les lignes qui les satisfont tous sont montrées, avec leur nombre sur le total ; sans aucune ligne, un texte le dit ; la remise à zéro rend l'affichage par défaut.
 - [ ] AC-10 : Étant donné la page ouverte sans filtre, quand on la lit, alors les chantiers livrés, abandonnés et clos sans livraison en attente sont masqués, et ceux qui attendent leur livraison sont montrés ; filtrer sur « Livré » ou chercher un mot du titre d'un chantier livré le montre.
@@ -121,6 +134,8 @@ Questions si manquant : chaque critère peut-il devenir un test, ou se vérifier
 - [ ] AC-17 : Étant donné la page générée, quand on la lit sans exécuter le JavaScript, alors toutes les lignes, les compteurs et les liens y sont, et les commandes de tri et de filtre sont masquées.
 - [ ] AC-18 : Étant donné les modules embarqués dans la page, quand la suite de tests tourne, alors elle vérifie que chacun n'a aucun import et que chacune de ses fonctions exportées s'exécute seule (suite FEAT-89/F2).
 - [ ] AC-19 : Étant donné la demande « les suites qui parlent de lenteur des tests » à `/atelier:follow-ups`, quand une suite parle de durée d'exécution sans employer « lenteur », alors la skill la retient (vérifié par un essai sur ce dépôt à la revue).
+- [ ] AC-20 : Étant donné un FIX signé dont la branche ne porte après sa signature que des documents d'atelier ou une fusion de la branche par défaut, quand le modèle est calculé, alors il est `ready` ; dès qu'un commit de sa branche, locale ou distante, postérieur à la signature, touche un autre fichier, il est `in-progress`, en projet comme en compagnon ; une branche sans ancêtre commun avec la branche de référence se juge de même.
+- [ ] AC-21 : Étant donné des chantiers de chaque état, quand `atelier list --ready` est lancée, en texte et en JSON, alors les prêts, les bloqués et le compte des travaux en cours sont ceux de `state` dans la page (EPIC exclus), et les brouillons sont dans leur propre groupe avec leurs dépendances pas livrées.
 
 ## 6. Non-fonctionnel
 <!-- Une ligne chacun, ou « N/A » + raison.
@@ -129,7 +144,7 @@ Questions si manquant : qui peut lire / écrire quoi, et où l'autorisation est-
 - Performance : tri, filtre et recherche sans délai perceptible sur 150 chantiers et 160 suites ; aucun appel git par chantier ; durée de génération et poids de la page avant et après relevés au bilan
 - Accessibilité : état jamais porté par la seule couleur, contraste AA ; en-têtes de tri en boutons avec `aria-sort`, filtres étiquetés, nombre de résultats annoncé (`aria-live`), popup ouverte au focus et reliée par `aria-describedby`
 - Données personnelles : N/A, aucune donnée de plus que le modèle actuel
-- Compatibilité : navigateurs à jour, sans dépendance ni réseau ; identifiants d'éléments préfixés par `atelier-` ; `schemaVersion` inchangé
+- Compatibilité : navigateurs à jour, sans dépendance ni réseau ; identifiants d'éléments préfixés par `atelier-` ; `schemaVersion` à 2
 
 ## 7. Données de test
 <!-- Jeux de données, comptes, cas à reproduire. Optionnel. -->
