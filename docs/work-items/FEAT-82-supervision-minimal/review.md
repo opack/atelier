@@ -451,3 +451,4 @@ Informations : remarques du relecteur sans rien à trancher, sans identifiant ; 
 - Informations :
   - `site/fondations/supervision.md` : la phrase corrigée par RD24 est exacte mais enchaîne deux « : ».
 - Bilan de la revue : corrections vérifiées, une correction de forme. Autopilot mené en mode `direct` (AC-17).
+- Validée par : utilisateur (revue du chantier)
