@@ -70,6 +70,7 @@ const SPEC_TEMPLATES = WORK_ITEM_TYPES.map((type) => `spec-${type.toLowerCase()}
 const DOCUMENT_TEMPLATES = [FIXED_NAMES.plan, 'plan-epic.md', FIXED_NAMES.decisions, FIXED_NAMES.review, FIXED_NAMES.report, `${FIXED_NAMES.adr}.md`]
 const PROCESS_TEMPLATE = 'process.md'
 const LANGUAGE_OPTION = '--language'
+const TEMPLATE_USAGE = `Usage : atelier template <nom> [${LANGUAGE_OPTION} <${LANGUAGES.join('|')}>]  (${LANGUAGE_OPTION} : une spec seulement)`
 
 function refuseTemplate(message) {
   console.error(message)
@@ -80,8 +81,8 @@ function refuseTemplate(message) {
 function requestedLanguage(file, options) {
   if (!options.length) return null
   const [option, value, ...others] = options
-  if (option !== LANGUAGE_OPTION) refuseTemplate(`Argument inconnu : ${option}`)
-  if (others.length) refuseTemplate(`Argument inconnu : ${others[0]}`)
+  if (option !== LANGUAGE_OPTION) refuseTemplate(`Argument inconnu : ${option}\n${TEMPLATE_USAGE}`)
+  if (others.length) refuseTemplate(`Argument inconnu : ${others[0]}\n${TEMPLATE_USAGE}`)
   if (!SPEC_TEMPLATES.includes(file)) refuseTemplate(`L’option ${LANGUAGE_OPTION} n’est admise que pour une spec (spec-<type>).`)
   if (value === undefined) refuseTemplate(`L’option ${LANGUAGE_OPTION} attend une langue (valeurs admises : ${LANGUAGES.join(', ')}).`)
   if (!LANGUAGES.includes(value)) refuseTemplate(languageMessage(`Option ${LANGUAGE_OPTION}`, value))
@@ -97,8 +98,9 @@ function documentLanguage(projectRoot, config) {
 }
 
 export function commandTemplate([name, ...options]) {
+  if (name === undefined) refuseTemplate(TEMPLATE_USAGE)
   const file = `${name}.md`
-  if (![...SPEC_TEMPLATES, ...DOCUMENT_TEMPLATES, PROCESS_TEMPLATE].includes(file)) refuseTemplate(`Template inconnu : ${name}`)
+  if (![...SPEC_TEMPLATES, ...DOCUMENT_TEMPLATES, PROCESS_TEMPLATE].includes(file)) refuseTemplate(`Template inconnu : ${name}\n${TEMPLATE_USAGE}`)
   const requested = requestedLanguage(file, options)
   // The configuration is read only when the language or the content depends on it.
   if (requested) {
