@@ -78,3 +78,4 @@ Une décision qui dépasse le chantier (choix de lib, convention, architecture) 
 - Contexte : la page ne permet ni de compter, ni de trier, ni de filtrer les chantiers et les suites ; le filtre renvoyé par FEAT-87 au lot 4 ou 7 n'a été repris par aucun des deux.
 - Décision (utilisateur) : un lot ajouté, numéroté 10 à la main (la CLI proposait 9), parce que le lot 9 est déjà pris par FEAT-117 sur sa branche, pas encore fusionnée. Les deux lots sont indépendants et peuvent être menés dans n'importe quel ordre.
 - Conséquence : d'ici la fusion de FEAT-117, le plan passe du lot 8 au lot 10 ; à la fusion du second des deux, garder les deux lignes, le lot 9 avant le lot 10.
+- Conséquence : le JavaScript de page, limité le 2026-12-07 à la recherche et à l'âge, s'étend au tri, aux filtres et à la popup, toujours sans framework (FEAT-143, SD14).
