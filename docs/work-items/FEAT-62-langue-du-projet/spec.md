@@ -15,7 +15,7 @@ spec_reviewed_at: 2026-12-23
 slice_tdd: yes
 adrs_reviewed: 0056, 0057, 0059
 tests_reviewed_at: 2026-12-24
-tests_commit: 
+tests_commit: fb40b47
 slice: 10
 overfit_checked_at: 
 slice_base: 3d6001e10c73a96635289cd4291392c22ba14c4f
