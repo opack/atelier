@@ -272,5 +272,10 @@ Conséquence : comme sur `main`, la revue du chantier reprend tous les reports �
 - En `minimal`, le journal est commité avant la fin de l'étape, hors du commit de code. Écarté : ne rien dire, l'entrée sortirait « pas encore commitée ».
 - La trace de retrait d'une preuve complète l'entrée `(Claude)` qui la nomme ; sans une telle entrée, elle reste sans marqueur. Écarté : marquer `(Claude)` une preuve que l'utilisateur a signée.
 - Une décision de l'IA se donne à tout agent comme « décision de Claude (supervision minimale) ». Écarté : un second libellé pour `implementer`.
-- Limite, à documenter : dans une tranche sans TDD, `implementer` s'arrête toujours devant un test d'une tranche précédente, et la réouverture n'existe pas. Modifier ce test n'a de chemin écrit à aucun niveau. Écarté : l'ajouter ici, car il changerait aussi `full` et `light`, hors périmètre.
 - Limite, à documenter : un `OB` reporté à une tranche dans le journal n'est rappelé par aucune commande.
+
+## 2026-12-24 : rouvrir un test depuis une tranche sans TDD (RD12)
+- Dans une tranche numérotée, `atelier set-tdd yes`, puis `/atelier:write-tests` ; à la revue du chantier, `/atelier:write-tests` directement. La CLI l'acceptait déjà, aucune skill ne le disait. Choix de l'utilisateur.
+- Écarté : laisser `implementer` modifier le test en `minimal`, car personne ne le relirait avant la revue ; documenter seulement, car l'IA n'aurait pas l'indication là où elle en a besoin.
+- Conséquence : la tranche reste en TDD ensuite, et `overfit-checker` y repasse. La limite « aucun chemin écrit », notée par erreur en tranche 8, est retirée.
+- Limite restante : dans un chantier signé `tdd: no` dont aucune tranche n'a figé de test, la réouverture est refusée ; elle demanderait de changer le `tdd` du chantier.

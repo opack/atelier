@@ -270,3 +270,26 @@ Informations : remarques du relecteur sans rien à trancher, sans identifiant ; 
 - Informations : la correction de RD6 laisse deux parenthèses collées dans `write-tests`, lourd mais sans ambiguïté.
 - Bilan de la revue : aucun point. Autopilot mené en mode `direct` (AC-17).
 - Validée par : IA (supervision light et aucun point n’attend l’utilisateur)
+
+## Revue 1 : tranche 8 : 2026-12-24
+- Commit revu : 20b7fb3da464dddd06c720574a0555f0b5da1b0d
+- Base : 2282dff0d78441601654816d9bf4ba94e8245c72 (slice_base)
+
+### Bloquant
+| Point | Fichier | Traitement |
+|---|---|---|
+| Aucun | | |
+
+### À discuter
+| Point | Fichier | Traitement |
+|---|---|---|
+| RD10. Deux phrases locales de `build` contredisent les règles de `minimal` | `plugins/atelier/skills/build/SKILL.md` | corrigé (431ef40) |
+| RD11. `step-runner` et l'autopilot renvoient toujours « test à revoir » à l'utilisateur | `plugins/atelier/agents/step-runner.md`, `plugins/atelier/skills/autopilot/SKILL.md` | corrigé (431ef40) |
+| RD12. Aucune skill ne dit comment modifier un test d'une tranche précédente dans une tranche sans TDD | `plugins/atelier/skills/build/SKILL.md`, `plugins/atelier/skills/write-tests/SKILL.md` | corrigé (ad634d9, option choisie par l'utilisateur) |
+
+- Informations :
+  - Tranche « sans livrable de code » : « propose de reconcevoir le plan » reste tel quel en `minimal`, cas rare couvert par les règles de tête.
+  - La tranche d'un SPIKE à désigner arrête encore en `minimal`, hors de la liste du §2 de la spec : rien n'enregistre les tranches faites.
+  - `build` compte le commit parmi les décisions à inscrire : au pire, une entrée en trop au dossier.
+  - `site/cycle/implementation.md` dit encore que « test à revoir » va à l'utilisateur à tous les niveaux : tranche 10.
+- Bilan de la revue : trois points, deux corrections directes et une décision de l'utilisateur. Autopilot mené en mode `direct` (AC-17).
