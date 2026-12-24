@@ -12,6 +12,7 @@ rel_parent: EPIC-73
 signed_by: Opack
 signed_at: 2026-12-24
 spec_reviewed_at: 2026-12-24
+tests_reviewed_at: 2026-12-24
 ---
 
 # FIX-142 /atelier:overview récupère le remote avant d'écrire la page
