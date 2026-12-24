@@ -3,7 +3,7 @@ id: FEAT-144
 type: FEAT
 title: Autoriser d'avance la réservation des numéros en session cloud
 status: draft
-tdd:                 # yes | no : décision humaine, obligatoire avant signature
+tdd: no
 supervision: full
 branch: feat/FEAT-144-reservation-autorisee-cloud
 created_at: 2026-12-24
