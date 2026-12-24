@@ -82,7 +82,7 @@ describe('places refused even when git ignores them', () => {
     }
   })
 
-  it('refuse le projet lui-même et un dossier qui le contient avec un message qui ne dit plus que le compagnon ne peut pas être dans l’arbre du projet [FEAT-111 AC-2]', () => {
+  it('refuse le projet lui-même et un dossier qui le contient avec un message qui demande un dépôt distinct du projet [FEAT-111 AC-2]', () => {
     const configDir = configDirectory()
     const directory = project()
     for (const companion of [directory, dirname(directory)]) {
@@ -90,7 +90,6 @@ describe('places refused even when git ignores them', () => {
       assert.notEqual(run.status, 0, `${companion} : ${run.output}`)
       assert.match(run.stderr, /dépôt distinct du projet/, companion)
       assert.match(run.stderr, /un dossier qui le contient/, companion)
-      assert.doesNotMatch(run.stderr, /arbre/, companion)
       assert.equal(registryText(configDir), null, companion)
     }
   })

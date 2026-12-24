@@ -14,7 +14,7 @@ Trois lots, strictement l'un après l'autre. Le plugin actif sur ce dépôt est 
 
 | Ordre | Chantier | Lot | Type envisagé | Dépendances pressenties | AC globaux couverts |
 |---|---|---|---|---|---|
-| 1 | | Code minimal : consigne dans les huit agents selon leur rôle, passe de refactorisation dans `/atelier:build` avec et sans TDD, code supprimable signalé par `overfit-checker` et `reviewer`, ADR proposé, essai, pages du site | FEAT | — | AC-1, AC-2, AC-3 |
+| 1 | FEAT-133 | Code minimal : consigne dans les huit agents selon leur rôle, passe de refactorisation dans `/atelier:build` avec et sans TDD, code supprimable signalé par `overfit-checker` et `reviewer`, ADR proposé, essai, pages du site | FEAT | — | AC-1, AC-2, AC-3 |
 | 2 | | Documents courts : seuil de mots par document, avertissement d'`atelier commit-docs`, templates et consignes où une information n'est écrite qu'à un endroit, pages du site | FEAT | lot 1 | AC-4, AC-5 |
 | 3 | | Skills et agents réduits : règles passées dans la CLI quand c'est possible, blocs recopiés réunis, réécriture avec comparaison règle par règle, plafond de mots testé, pages du site | REF | lots 1 et 2 | AC-6, AC-7, AC-8 |
 

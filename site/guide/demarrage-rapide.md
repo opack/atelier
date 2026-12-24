@@ -73,7 +73,7 @@ Un agent critique relit la spec, l’utilisateur tranche ses remarques, puis sig
 
 - `plan` propose une approche et un découpage en tranches.
 - `write-tests` écrit les tests à partir des critères d’acceptation, vérifie qu’ils échouent, et les commite (si TDD).
-- `build` implémente jusqu’à ce que tout passe, sans toucher aux tests, puis commite après accord de l’utilisateur.
+- `build` implémente jusqu’à ce que tout passe, sans toucher aux tests, [refactorise](../cycle/implementation#la-passe-de-refactorisation), puis commite après accord de l’utilisateur.
 
 `write-tests`, `build` et `review` se répètent pour chaque tranche du plan : `/atelier:status` indique la tranche en cours.
 
