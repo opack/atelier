@@ -1,0 +1,28 @@
+import assert from 'node:assert/strict'
+import { readFileSync } from 'node:fs'
+import { join } from 'node:path'
+import { describe, it } from 'node:test'
+import { fileURLToPath } from 'node:url'
+
+// The language of the documents in the skills: the option of `atelier template` and the configuration key that
+// they cite are those the CLI reads. How the skills put it is left to the review.
+
+const skillsDirectory = fileURLToPath(new URL('../skills/', import.meta.url))
+const skill = (name) => readFileSync(join(skillsDirectory, name, 'SKILL.md'), 'utf8')
+
+describe('language in the skills', () => {
+  it('new crée la spec dans la langue du projet, et cite --language pour en choisir une autre [FEAT-62 AC-2]', () => {
+    const text = skill('new')
+    assert.match(text, /`atelier template spec-(?:(?!--language)[^`])*`/, 'commande sans option, langue du projet')
+    assert.match(text, /`[^`]*--language\b[^`]*`/, 'option pour une autre langue')
+  })
+
+  it('init propose la clé language, fr ou en, pour le projet comme pour le compagnon [FEAT-62 AC-2]', () => {
+    const [project, companion, ...others] = skill('init').split(/^## Variante compagnon$/m)
+    assert.ok(companion && others.length === 0, 'une section « Variante compagnon » attendue')
+    for (const [variant, text] of [['projet', project], ['compagnon', companion]]) {
+      assert.match(text, /"language"\s*:|`language`/, `clé language, variante ${variant}`)
+    }
+    assert.match(skill('init'), /[`"<]fr\b.*\ben[`">]/, 'valeurs fr et en')
+  })
+})
