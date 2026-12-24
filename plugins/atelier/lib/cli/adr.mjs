@@ -13,10 +13,11 @@ import { NUMBER_REGISTRY_ADR_TYPE, numberRegistryArgumentsProblem } from '../reg
 import { CLOSED_STATUSES } from '../relations.mjs'
 import { adrTraceRefusal } from '../review-traces.mjs'
 import { currentTreePaths, otherBranchesPaths } from './adr-inventory.mjs'
-import { findProjectRoot, gitOutput, gitRaw, gitUserName, pluginRoot, requireConfig, today } from './common.mjs'
+import { findProjectRoot, gitOutput, gitRaw, pluginRoot, requireConfig, today } from './common.mjs'
 import { currentBranch, requireActiveWorkItem } from './identifiers.mjs'
 import { reportOnErrorOutput } from './registry-command.mjs'
 import { reserveNumber } from './registry.mjs'
+import { requireUserName } from './user.mjs'
 
 const NAME = FIXED_NAMES.adr
 const USAGE = `Usage : atelier ${NAME} new <slug> <titre> | atelier ${NAME} list [--json] | atelier ${NAME} accept <NNNN> [--check] | atelier ${NAME} reject <NNNN>`
@@ -108,10 +109,11 @@ export function proposedAdrNames(workItem, number) {
   return existsSync(folder) ? readdirSync(folder, { withFileTypes: true }).filter((entry) => entry.isFile() && isAdrFileName(entry.name) && entry.name.startsWith(`${number}-`)).map((entry) => entry.name) : []
 }
 
-// The active work item, open, and the proposed ADR `number` at the root of its adr folder; exits on a
-// refusal that stops the other checks.
+// The active work item, open, the name of the person who decides, and the proposed ADR `number` at the root
+// of its adr folder; exits on a refusal that stops the other checks.
 function requireProposedAdr(projectRoot, config, number) {
   const workItem = requireActiveWorkItem(projectRoot, config)
+  const userName = requireUserName()
   const status = workItem.spec.data?.status
   if (CLOSED_STATUSES.includes(status)) {
     fail(`Le chantier actif ${workItem.id} est ${status} : un ${VOCABULARY.adr.term} se traite dans un chantier ouvert.`)
@@ -123,7 +125,7 @@ function requireProposedAdr(projectRoot, config, number) {
   if (names.length !== 1) {
     fail(names.length ? `Plusieurs fichiers portent le numéro ${number} dans ${shownFolder}/ : ${names.join(', ')}.` : `Aucun ${VOCABULARY.adr.term} ${number} proposé dans ${shownFolder}/ (le fichier ${number}-*.md doit s'y trouver, hors ${FIXED_NAMES.rejected}/).`)
   }
-  return { workItem, folder, relativeFolder, name: names[0] }
+  return { workItem, userName, folder, relativeFolder, name: names[0] }
 }
 
 // Every check of the acceptance, before any write: problems (empty when it can proceed).
@@ -180,17 +182,17 @@ export function decisionsLogText(id, title) {
 }
 
 // Appends the trace entry to decisions.md of the work item (created from the template when missing).
-function writeTrace(atelierRoot, workItem, trace, codeRoot) {
+function writeTrace(atelierRoot, workItem, trace) {
   const path = join(workItem.directory, FIXED_NAMES.decisions)
   const current = existsSync(path) ? readFileSync(path, 'utf8') : decisionsLogText(workItem.id, workItem.spec.data?.title)
-  writeFileSync(path, appendAdrTrace(current, { ...trace, userName: gitUserName(codeRoot) }))
+  writeFileSync(path, appendAdrTrace(current, trace))
   return toProjectRelativePath(atelierRoot, path)
 }
 
 function adrAccept(projectRoot, config, [number, ...options]) {
   const root = atelierRootOf(projectRoot, config)
   const proposed = requireProposedAdr(projectRoot, config, number)
-  const { workItem, folder, relativeFolder, name } = proposed
+  const { workItem, userName, folder, relativeFolder, name } = proposed
   const text = readFileSync(join(folder, name), 'utf8')
   const { problems, replacedName } = acceptProblems(root, config, proposed, number, text)
   if (problems.length) {
@@ -218,14 +220,14 @@ function adrAccept(projectRoot, config, [number, ...options]) {
   }
   writeFileSync(join(folder, name), acceptedAdrText(text, date))
   moveFile(join(folder, name), join(adrRoot, name))
-  touched.push(writeTrace(root, workItem, { accepted: true, number, date }, projectRoot))
+  touched.push(writeTrace(root, workItem, { accepted: true, number, date, userName }))
   registerPaths(root, touched) // created paths, once written
   console.log(JSON.stringify(touched.map((path) => shownPath(root, config, path))))
 }
 
 function adrReject(projectRoot, config, [number]) {
   const root = atelierRootOf(projectRoot, config)
-  const { workItem, folder, relativeFolder, name } = requireProposedAdr(projectRoot, config, number)
+  const { workItem, userName, folder, relativeFolder, name } = requireProposedAdr(projectRoot, config, number)
   const exists = existingDestinations(root, config, [`${relativeFolder}/${FIXED_NAMES.rejected}/${name}`])
   if (exists.length) {
     fail(`${VOCABULARY.adr.term} ${number} non rejeté, rien n'a été écrit :\n${exists.map((problem) => `- ${problem}`).join('\n')}`)
@@ -233,7 +235,7 @@ function adrReject(projectRoot, config, [number]) {
   const origin = `${relativeFolder}/${name}`
   registerPaths(root, [origin])
   moveFile(join(folder, name), join(folder, FIXED_NAMES.rejected, name))
-  const trace = writeTrace(root, workItem, { accepted: false, number, date: today() }, projectRoot)
+  const trace = writeTrace(root, workItem, { accepted: false, number, date: today(), userName })
   const touched = [origin, `${relativeFolder}/${FIXED_NAMES.rejected}/${name}`, trace]
   registerPaths(root, touched)
   console.log(JSON.stringify(touched.map((path) => shownPath(root, config, path))))

@@ -39,6 +39,22 @@ Chaque session part d’un conteneur neuf et installe ainsi la dernière version
 
 En cloud, l’imbrication des sous-agents est souvent coupée : l’autopilot mène alors les étapes en [mode direct](../agent/autopilot#le-mode-direct), et le réglage `env` qui rétablit un contexte neuf par étape est dans [Garanties et limites](../reference/limites#l-autopilot-et-la-version-de-claude-code).
 
+## Régler son nom
+
+atelier inscrit le [nom de l’utilisateur](../reference/configuration#nom-de-l-utilisateur) dans ce que celui-ci signe, accepte ou valide, et refuse de le faire sans nom. Sur un poste, le nom se règle une fois, dans une session Claude Code :
+
+```text
+/atelier:set-user Prénom Nom
+```
+
+En session cloud, un nom réglé par cette commande disparaît avec le conteneur. Le réglage durable est la variable `ATELIER_USER`, à ajouter aux variables de l’environnement cloud :
+
+```text
+ATELIER_USER=Prénom Nom
+```
+
+Le nom se saisit à l’identique sur chaque poste et dans chaque environnement cloud.
+
 ## Initialiser un projet
 
 Dans une session Claude Code ouverte sur le répertoire du projet (les commandes `/atelier:*` ne se lancent pas dans un terminal) :
@@ -60,6 +76,43 @@ Si le projet a déjà des identifiants de chantier dans son historique, le compt
 La première réservation d’un numéro crée la branche `atelier` sur le remote, et chaque réservation y pousse. La protéger chez l’hébergeur contre le force push et la suppression seulement, sans exiger de PR ni de revue : chaque réservation doit pouvoir y pousser. L’exclure aussi d’une CI déclenchée par tout push (voir [Protéger la branche](../fondations/chantier#proteger-la-branche)).
 
 Sur un dépôt qui n’appartient pas à l’utilisateur et où celui-ci ne peut pas ajouter ces fichiers, `init` propose à la place un **dépôt compagnon** : voir [Le dépôt compagnon](./compagnon).
+
+## Bloquer la fusion avant la clôture
+
+`atelier check-merge --base <ref>` échoue quand une PR porte du code qui n’appartient pas à un chantier clos ([règles de la commande](../reference/commandes)). Le lancer dans la CI du projet sur chaque PR empêche de fusionner avant `/atelier:close`. La CI n’installe pas les plugins : la CLI s’obtient par un clone du dépôt d’atelier, à un commit choisi.
+
+Exemple avec GitHub Actions :
+
+```yaml
+on:
+  pull_request:
+
+jobs:
+  check-merge:
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v5
+        with:
+          fetch-depth: 0
+      - uses: actions/setup-node@v5
+        with:
+          node-version: 22
+      - env:
+          BASE_REF: ${{ github.base_ref }}
+          ATELIER_COMMIT: <commit>
+        run: |
+          git clone --quiet https://github.com/opack/atelier.git "$RUNNER_TEMP/atelier"
+          git -C "$RUNNER_TEMP/atelier" checkout --quiet "$ATELIER_COMMIT"
+          node "$RUNNER_TEMP/atelier/plugins/atelier/bin/atelier" check-merge --base "origin/$BASE_REF"
+```
+
+- `<commit>` : un commit d’`opack/atelier` dont le fichier `plugins/atelier/.claude-plugin/plugin.json` porte la version voulue, qui fournit `check-merge`.
+- L’historique complet (`fetch-depth: 0`) est nécessaire au calcul de la merge-base.
+- `--base` attend un nom de branche (`origin/main`), pas un hash.
+- La branche cible passe par une variable d’environnement, jamais dans le texte de `run:` : un nom de branche ne doit pas être lu par le shell.
+- Pour bloquer la fusion, rendre ce job obligatoire dans la protection de branche.
+
+Le contrôle ne couvre pas un projet suivi par un [dépôt compagnon](./compagnon).
 
 ## Mettre à jour
 

@@ -7,7 +7,7 @@ disable-model-invocation: true
 
 > La commande `atelier` est fournie par le plugin. Si elle est introuvable, utilise `node "${CLAUDE_PLUGIN_ROOT}/bin/atelier"`.
 
-Tu installes le process atelier dans le projet courant, ou avec un dépôt compagnon (variante compagnon, dernière section). À lancer une fois par projet, et dans chaque copie neuve (clone, worktree) d'un projet à compagnon ou après un déplacement du compagnon. Ne pose de questions que sur ce que tu ne peux pas déduire du dépôt.
+Tu installes le process atelier dans le projet courant, ou avec un dépôt compagnon (variante compagnon, dernière section). À lancer une fois par projet, et dans chaque copie neuve (clone, worktree) d'un projet à compagnon ou après un déplacement du compagnon. Ne pose de questions que sur ce que tu ne peux pas déduire du dépôt. À la fin, quelle que soit la variante, signale `/atelier:set-user`, que chacun lance pour régler le nom sous lequel il signe.
 
 ## 1. État des lieux
 
