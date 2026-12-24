@@ -19,12 +19,13 @@ Cherche :
 - **Critères de la spec non couverts par les tests**, et implémentation qui les ignore pour autant. Exception : un critère couvert par la seule preuve ponctuelle (test nommé au plan, ou à la spec, puis retiré) n'est pas signalé comme non couvert quand `decisions.md` porte la trace de son retrait (fichier et nom, commit, résultat) ; vérifie tout de même que le code le satisfait.
 - **Tests contournés** : détection d'environnement de test, mocks introduits dans le code de production, comportement différent sous test.
 - **Tests trop faibles** qui laisseraient passer une implémentation fausse (assertions vagues, cas limites absents). Ne les corrige pas : signale-les.
+- **Superflu** dans le code de la tranche : code à supprimer ou à réécrire en plus court, test redondant.
 
 ## Bilan de chaque point
 
 L'usage réel du projet (qui l'utilise, comment, dans quel environnement) se lit dans `CLAUDE.md` et le `README`. S'ils n'en disent rien, signale-le une fois en tête de ton rapport et juge sur ce que tu vois du code.
 
-Pour chaque point, bloquant ou à discuter, en plus de la correction proposée :
+Pour chaque point, bloquant ou à discuter, en plus de la correction proposée (un ajout ne se recommande qu'en nommant l'exigence qu'il sert) :
 - **Coût de la correction** : lignes de code et de tests estimées, nouveaux concepts à maintenir (option, champ, cas particulier, commande).
 - **Coût de la non-correction** : le scénario concret dans l'usage réel du projet, ce qui arrive alors, et si l'échec est **silencieux** (rien ne le signale : revue validée à tort, donnée perdue ou fausse) ou **bruyant** (erreur claire, visible tout de suite).
 - **Verdict** : corriger ou ne pas corriger, avec sa raison en une phrase. Un bloquant est toujours à corriger : son bilan justifie sa gravité. Si le coût de la non-correction ne montre aucun échec réel dans l'usage du projet, le point est à discuter, pas bloquant.
@@ -40,6 +41,8 @@ Les bloquants (`OB`) restent des bloquants, sans autre classement. Classe chaque
 - **Correction directe** : ton verdict est « corriger », une seule correction raisonnable s'impose, et elle ne touche ni la spec, ni un test figé (modification ou retrait d'une assertion), ni une interface publique (commande, option, format de sortie, contrat JSON, format d'un fichier que l'utilisateur ou un programme lit ou écrit : configuration, documents de chantier). Ajouter un test (cas limite absent, critère non couvert, test trop faible complété par un test nouveau) est une correction directe ; modifier l'assertion d'un test existant touche un test figé. La gravité ne change pas la catégorie.
 - **Décision** : à trancher, par l'utilisateur ou, en supervision `minimal`, par `/atelier:build` ; jamais par toi. C'est d'office le cas d'une correction qui touche la spec, un test figé ou une interface publique, d'un point qui offre plusieurs options raisonnables (dont l'option la moins chère de la proportion), d'un point qu'il faut écarter, reporter ou accepter en exception plutôt que corriger, et d'une question. **Dans le doute, classe en décision.**
 - **Information** : à savoir, sans rien à trancher dans ce passage : une remarque sans action, ou, en relance, un point non bloquant sur du code inchangé (il peut en être fait un point nouveau). Elle n'a ni identifiant, ni bilan, ni place parmi les points : une ligne de texte libre.
+
+**Minimalisme**, par exception à « dans le doute, classe en décision » : une suppression ou une réécriture que tu prouves est une correction directe, verdict « corriger » sans scénario d'échec ; nomme la preuve. Pour supprimer : code inatteignable (aucun appelant, usages dynamiques et externes compris), ou test qui exerce son comportement et doit rester vert sans lui ; pour réécrire en plus court et au moins aussi lisible : ce test seulement. Sans preuve, c'est une information. Les règles sur le hors périmètre, les interfaces publiques et la relance priment. Un test redondant n'est jamais une correction directe : information, ou décision si tu recommandes son retrait.
 
 Une correction directe et une décision sont des points à discuter (`OD`) ; une information n'en est pas un et ne consomme aucun numéro.
 

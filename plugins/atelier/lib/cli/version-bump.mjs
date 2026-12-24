@@ -27,7 +27,7 @@ export function versionKeyWarnings(projectRoot, config) {
 // that two different bytes never read as the same character.
 function patchOf(projectRoot, ...revisions) {
   const gitArguments = ['diff-tree', '-r', '-p', '-U0', '--no-commit-id', '--no-renames', '--no-ext-diff', '--no-textconv', ...revisions]
-  return gitRaw(projectRoot, gitArguments, 'latin1')
+  return gitRaw(projectRoot, gitArguments, { encoding: 'latin1' })
 }
 
 // Whether `file` is one of the version files.

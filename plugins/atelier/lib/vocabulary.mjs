@@ -157,6 +157,8 @@ export const VOCABULARY = deepFreeze({
     dateMarker: 'le',
     none: 'Aucune.',
   },
+  // Lines of the verdict of a report (`- Verdict : …`, `- Date : …`).
+  report: { verdict: 'Verdict', date: 'Date' },
   // ADR: term, header fields, section titles, scope line and trace entries.
   adr: {
     term: 'ADR',

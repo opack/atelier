@@ -2,7 +2,7 @@ import assert from 'node:assert/strict'
 import { writeFileSync } from 'node:fs'
 import { join } from 'node:path'
 import { describe, it } from 'node:test'
-import { subjectConforms } from '../lib/conventions.mjs'
+import { subjectConforms, subjectIdentifier } from '../lib/conventions.mjs'
 import { atelierRun, commit, epicPlan, git, makeRepository, pointTo, writeWorkItem } from './helpers.mjs'
 import { followUpClosingId } from '../lib/conventions.mjs'
 
@@ -66,6 +66,20 @@ describe('a subject tested against a commit template', () => {
   it('accepte l’identifiant de chacun des chantiers donnés [FEAT-47 AC-10]', () => {
     assert.equal(subjectConforms('<ID>: <description>', 'FEAT-13: add export', ['FEAT-12', 'FEAT-13']), true)
     assert.equal(subjectConforms('<ID>: <description>', 'FIX-5: add export', ['FEAT-12', 'FEAT-13']), false)
+  })
+})
+
+describe('the identifier read in a commit subject', () => {
+  it('sujet qui contient deux fois le motif : le premier identifiant, dans un Revert aussi [FEAT-90 AC-10]', () => {
+    const subject = 'fix(page): [FIX-5] annule feat(y): [FEAT-3] z'
+    assert.equal(subjectIdentifier(DEFAULT_COMMIT, subject), 'FIX-5')
+    assert.equal(subjectIdentifier(DEFAULT_COMMIT, `Revert "${subject}"`), 'FIX-5')
+  })
+
+  it('identifiant cité dans la description : celui de la place de <ID>, en tête ou en fin de sujet selon le format [FEAT-90 AC-10]', () => {
+    assert.equal(subjectIdentifier(DEFAULT_COMMIT, 'feat(page): [FEAT-1] cite [FEAT-2] ici'), 'FEAT-1')
+    assert.equal(subjectIdentifier('<description> (<ID>)', 'annule la page (FEAT-3) (FIX-5)'), 'FIX-5')
+    assert.equal(subjectIdentifier('<description> <ID>', 'annule FEAT-3 pour FIX-5'), 'FIX-5')
   })
 })
 

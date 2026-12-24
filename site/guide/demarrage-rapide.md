@@ -53,7 +53,7 @@ Sans nom réglé, la signature est refusée. En session cloud, le réglage durab
 
 atelier choisit le prochain identifiant (`FEAT-27`), crée la branche `feat/FEAT-27-total-enveloppes` et le dossier du chantier, puis construit la spec avec l’utilisateur. Il ne pose des questions que sur ce qui manque, et demande toujours à l’utilisateur : « ce chantier se fait-il en TDD ? ».
 
-Pour retrouver un chantier existant (celui de l’utilisateur, celui d’un coéquipier sur une autre branche), `/atelier:list` les liste avec leur statut et leur étape (et signale leurs incohérences sur demande) ; `/atelier:follow-ups` liste les suites laissées par les chantiers clos ; `/atelier:open <ID>` ouvre le dossier d’un chantier de l’arbre courant ; `/atelier:overview` ouvre une page qui montre tous les chantiers d’un coup d’œil, avec ce qui est prêt, ce qui est bloqué, les suites ouvertes des bilans, les incohérences (doublons, chantiers à l’arrêt, débrayages oubliés, plans d’EPIC) et leurs relations ; `/atelier:branches` nettoie les branches locales des chantiers terminés, sur confirmation de l’utilisateur.
+Pour retrouver un chantier existant (celui de l’utilisateur, celui d’un coéquipier sur une autre branche), `/atelier:list` les liste avec leur statut et leur étape (et signale leurs incohérences sur demande) ; `/atelier:follow-ups` liste les suites laissées par les chantiers clos ; `/atelier:open <ID>` ouvre le dossier d’un chantier de l’arbre courant ; `/atelier:overview` ouvre une page qui montre tous les chantiers d’un coup d’œil, avec ce qui est prêt, ce qui est bloqué, les suites ouvertes des bilans, les incohérences (doublons, chantiers à l’arrêt, débrayages oubliés, plans d’EPIC), l’historique des 30 derniers jours et leurs relations ; `/atelier:branches` nettoie les branches locales des chantiers terminés, sur confirmation de l’utilisateur.
 
 ## 5. Signer
 
@@ -73,7 +73,7 @@ Un agent critique relit la spec, l’utilisateur tranche ses remarques, puis sig
 
 - `plan` propose une approche et un découpage en tranches.
 - `write-tests` écrit les tests à partir des critères d’acceptation, vérifie qu’ils échouent, et les commite (si TDD).
-- `build` implémente jusqu’à ce que tout passe, sans toucher aux tests, puis commite après accord de l’utilisateur.
+- `build` implémente jusqu’à ce que tout passe, sans toucher aux tests, [refactorise](../cycle/implementation#la-passe-de-refactorisation), puis commite après accord de l’utilisateur.
 
 `write-tests`, `build` et `review` se répètent pour chaque tranche du plan : `/atelier:status` indique la tranche en cours.
 
