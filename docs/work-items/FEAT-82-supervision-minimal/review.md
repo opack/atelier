@@ -225,3 +225,29 @@ Informations : remarques du relecteur sans rien à trancher, sans identifiant ; 
 - Informations : Aucune.
 - Bilan de la revue : aucun point. Autopilot mené en mode `direct` (AC-17).
 - Validée par : IA (supervision light et aucun point n’attend l’utilisateur)
+
+## Revue 1 : tranche 7 : 2026-12-24
+- Commit revu : 4b5695b29b5ac59ca3eccaac4d6cdcdfe63ebb5d
+- Base : cbd821c89fb661dc3a12ceb3e447f80169a43971 (slice_base)
+
+### Bloquant
+| Point | Fichier | Traitement |
+|---|---|---|
+| Aucun | | |
+
+### À discuter
+| Point | Fichier | Traitement |
+|---|---|---|
+| RD6. Deux phrases annulent la consignation des décisions « sans rien changer » en `minimal` | `plugins/atelier/skills/write-tests/SKILL.md` | corrigé (63ada1e) |
+| RD7. La relance du planner présente les choix de l'IA comme tranchés avec l'utilisateur | `plugins/atelier/skills/plan/SKILL.md` | corrigé (63ada1e) |
+| RD8. Une tranche sans TDD est toujours annoncée comme un choix de l'utilisateur | `plugins/atelier/skills/write-tests/SKILL.md` | corrigé (63ada1e) |
+| RD9. La règle de la tranche unique ne dit pas comment changer son TDD | `plugins/atelier/skills/plan/SKILL.md` | corrigé (63ada1e) |
+
+- Informations :
+  - Une réouverture pour un simple ajout de test peut donner une entrée `(Claude)` en trop au dossier, sans perte.
+  - Deux commentaires (`lib/tdd.mjs`, `lib/cli/tdd.mjs`) disent encore le TDD décidé par l'humain : à reprendre avec les citations de l'ADR 0036 (tranche 10).
+  - `site/cycle/conception.md` dit encore qu'atelier ne lit pas les preuves : tranche 10.
+  - `build`, `review` et `sign` disent encore que `minimal` suit `light` : tranches 8 et 9.
+  - Sans plan, une preuve nommée dans la spec signée sort au dossier « non marqué Claude » : conforme à l'AC-5.
+  - `full` et `light` : `decisions.md` part avec le commit du gel et le planner donne la raison de chaque tranche sans TDD ; rien ne change dans ce qui est demandé à l'utilisateur.
+- Bilan de la revue : quatre points, corrections directes. Autopilot mené en mode `direct` (AC-17).
