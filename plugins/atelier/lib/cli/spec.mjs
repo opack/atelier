@@ -8,10 +8,11 @@ import { configFile } from '../companion.mjs'
 import { reducedCommandProblems } from '../checks.mjs'
 import { signTraceRefusal } from '../review-traces.mjs'
 import { appendAmendmentEntry, checkSpecParts, resolveSupervision } from '../spec.mjs'
-import { findProjectRoot, gitUserName, loadConfigOrFail, requireConfig, today } from './common.mjs'
+import { findProjectRoot, loadConfigOrFail, requireConfig, today } from './common.mjs'
 import { currentBranch, requireActiveWorkItem } from './identifiers.mjs'
 import { lotWarningFor } from './epic-lots.mjs'
 import { citedFollowUps, readWorkItemIndex } from './relations.mjs'
+import { requireUserName } from './user.mjs'
 
 // ---------- Spec commands ----------
 
@@ -82,6 +83,7 @@ export function commandSign() {
   const projectRoot = findProjectRoot()
   const config = requireConfig(projectRoot)
   const workItem = requireActiveWorkItem(projectRoot, config)
+  const signer = requireUserName()
   const status = workItem.spec.data.status || 'draft'
   if (status !== 'draft') {
     console.error(`Signature refusée : la spec de ${workItem.id} est déjà « ${status} ». Seule une spec en brouillon se signe.`)
@@ -109,7 +111,7 @@ export function commandSign() {
     // The level is fixed at signature: written in an empty or absent field, a declared one stays.
     ...(supervision && !data.supervision ? { supervision } : {}),
     status: 'signed',
-    signed_by: gitUserName(projectRoot),
+    signed_by: signer,
     signed_at: today(),
   })
   console.log(shownSpecPath(projectRoot, config, specPath))

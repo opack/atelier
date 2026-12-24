@@ -24,7 +24,7 @@ describe('atelier base --json: options', () => {
     }
   })
 
-  it('sans --json : refusé, code 1, l’usage nomme --json (la forme qui ne rendait que le nom de la branche n’existe plus) [TEC-96 AC-3]', () => {
+  it('sans --json : refusé, code 1, l’usage nomme --json [TEC-96 AC-3]', () => {
     const directory = makeRepository('main')
     for (const options of [['--parent', 'EPIC-1'], []]) {
       const run = atelierWithEnv(directory, {}, 'base', ...options)

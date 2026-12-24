@@ -23,7 +23,7 @@ Pour un FIX : sections 1, 2, 4, 7 et 8 suffisent, plus la cause réelle. -->
 <!-- Ce qui a été envisagé ou essayé puis abandonné, et pourquoi. -->
 
 ## 6. Dette assumée
-<!-- Limites et raccourcis acceptés : rien à faire. Le ménage ponctuel (branche à supprimer, montée de version) se fait avant la clôture : ni dette ni suite. -->
+<!-- Limites et raccourcis acceptés : rien à faire. Le ménage ponctuel (branche à supprimer) se fait avant la clôture et la montée de version est faite par la clôture elle-même : ni dette ni suite. -->
 
 ## 7. Suites
 <!-- Travail ou vérification à faire plus tard : une puce `- F1 : …` par suite, numérotées F1, F2… sans trou. « Aucune. » s'il n'y en a pas.
