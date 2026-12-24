@@ -2,6 +2,8 @@ import { writeFileSync } from 'node:fs'
 import { join } from 'node:path'
 import { VOCABULARIES } from '../lib/vocabulary.mjs'
 import { makeWorkItemsRepository, threeSlices } from './helpers.mjs'
+import { escapeRegExp } from '../lib/common.mjs'
+import { WORD } from './helpers.mjs'
 
 // Pseudo-language of the tests: a vocabulary that shares no term with a real language, to be given to the
 // functions that read or write a document. Each French term is written between marks (`[Amendements~]`),
@@ -120,3 +122,22 @@ const UNREADABLE_CAUSES = [['FEAT-30', 'de'], ['FEAT-31', ''], ['FEAT-32', 'de']
   .map(([id, value]) => [id, { file: `docs/work-items/${id}-x/spec.md`, key: 'language', value }])
 
 export { EPIC_PLAN_TERMS, PROJECT_LANGUAGES, UNREADABLE_CAUSES, epicPlanIn, lotRow, mixedLanguagesRepository, setProjectLanguage }
+
+// Every term of the French vocabulary with the English one of the same key ([french, english]), those that are
+// the same in both languages left out. `criteria` holds keys, not terms; `except` names other parts to leave out.
+function frenchToEnglishTerms({ except = [] } = {}) {
+  const left = ['criteria', ...except]
+  const pairsOf = (french, english) => (typeof french === 'string'
+    ? [[french, english]]
+    : Object.keys(french).filter((key) => !left.includes(key)).flatMap((key) => pairsOf(french[key], english[key])))
+  return pairsOf(VOCABULARIES.fr, VOCABULARIES.en).filter(([french, english]) => french !== english)
+}
+
+// The source of a regular expression (flag `u`) matching `term` as a whole: « Lot » is not found in « Lots ».
+function wholeTerm(term) {
+  const before = WORD.test(term[0]) ? '(?<![\\p{L}\\p{N}_])' : ''
+  const after = WORD.test(term.at(-1)) ? '(?![\\p{L}\\p{N}_])' : ''
+  return `${before}${escapeRegExp(term)}${after}`
+}
+
+export { frenchToEnglishTerms, wholeTerm }

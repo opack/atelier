@@ -180,3 +180,96 @@ describe('vocabulaire donné à chaque appel dans lib/', () => {
     assert.deepEqual(names.filter((name) => !concerned.has(name)), [], 'lib/docs.mjs : fonctions sans paramètre vocabulary')
   })
 })
+
+// Tokens → the index of the bracket that encloses tokens[index], or -1.
+function enclosingBracket(tokens, index) {
+  let depth = 0
+  for (let at = index - 1; at >= 0; at -= 1) {
+    if (tokens[at].type !== 'code') continue
+    if (CLOSING.includes(tokens[at].text)) depth += 1
+    else if (OPENING.includes(tokens[at].text) && depth-- === 0) return at
+  }
+  return -1
+}
+
+// modules: as above. The places where the French vocabulary is given as it is (`VOCABULARY`, `VOCABULARIES.fr`),
+// whatever the document: to a call, a property, a variable, directly or as a fallback. Allowed, and nothing else:
+// a term read directly (`VOCABULARY.adr.term`), for the messages, which are in French; the default value of a
+// parameter (not of a destructured one: see above); a comparison (`=== VOCABULARIES.fr`); an import or an export;
+// the definition of the alias in lib/vocabulary.mjs.
+function frenchVocabularyProblems(modules) {
+  const problems = []
+  for (const [path, source] of modules) {
+    const tokens = significantTokens(source)
+    tokens.forEach((token, index) => {
+      const [beforeName, name, sign] = [tokens[index - 3], tokens[index - 2], tokens[index - 1]]
+      const alias = isCode(token, 'VOCABULARY') && !isCode(sign, 'const') // not where the name is declared
+      if (!alias && !(isCode(token, 'VOCABULARIES') && isCode(tokens[index + 1], '.') && isCode(tokens[index + 2], 'fr'))) return
+      const next = tokens[index + (alias ? 1 : 3)]
+      if (isCode(next, '.') || isCode(next, '[')) return // a term
+      const bracket = enclosingBracket(tokens, index)
+      const listed = isCode(tokens[bracket], '{') && ['import', 'export'].some((word) => isCode(tokens[bracket - 1], word))
+      const compared = isCode(name, '=') && isCode(sign, '=')
+      const assigned = isCode(sign, '=') && name?.type === 'code' && /^[\p{L}\p{N}_$]+$/u.test(name.text)
+      const parameterDefault = assigned && isCode(tokens[bracket], '(') && (isCode(beforeName, '(') || isCode(beforeName, ','))
+      const aliasDefinition = path === 'vocabulary.mjs' && assigned && isCode(beforeName, 'const') && name.text === 'VOCABULARY'
+      if (listed || compared || parameterDefault || aliasDefinition) return
+      problems.push(`${path}:${token.line} : vocabulaire français donné en dur`)
+    })
+  }
+  return problems
+}
+
+describe('vocabulaire français jamais donné en dur dans lib/', () => {
+  const problemsOf = (code, path = 'user.mjs') => frenchVocabularyProblems(new Map([[path, code]])).map((problem) => problem.replace(/^.* : /, ''))
+  const refused = 'vocabulaire français donné en dur'
+
+  it('signale le vocabulaire français donné à un appel, à une propriété ou à une variable, seul ou en repli [FEAT-62 AC-5]', () => {
+    const given = [
+      'const a = read(b, VOCABULARY)',
+      'const a = read(b, {}, VOCABULARIES.fr)',
+      'const a = read(VOCABULARY).required',
+      'const a = texts.map((text) => read(text, { c: [1, 2] }, VOCABULARY))',
+      'const a = `${read(b, VOCABULARY)}`',
+      'const a = read(b, vocabulary ?? VOCABULARY)',
+      'const a = read(b, known ? vocabulary : VOCABULARIES.fr)',
+      'list.push({ id, vocabulary: VOCABULARY })',
+      'const a = texts.map((text) => ({ text, vocabulary: VOCABULARIES.fr }))',
+      'const a = { vocabulary: known ? VOCABULARY : vocabulary }',
+      'const a = { vocabulary: known || VOCABULARIES.fr, id }',
+      'const vocabulary = VOCABULARIES.fr',
+      'const vocabulary = known ?? VOCABULARY',
+      'const id = 1, vocabulary = known ? VOCABULARIES[language] : VOCABULARY',
+      'let vocabulary = known || VOCABULARY',
+      'export const VOCABULARY = VOCABULARIES.fr',
+    ]
+    for (const code of given) assert.deepEqual(problemsOf(code), [refused], code)
+  })
+
+  it('accepte le vocabulaire du document, la valeur par défaut d’un paramètre, une comparaison et un terme lu directement [FEAT-62 AC-5]', () => {
+    const allowed = [
+      'const a = read(b, vocabulary)',
+      'const a = read(b, VOCABULARIES[language])',
+      'function read(text, vocabulary = VOCABULARY) { return text }',
+      'const read = (text, vocabulary = VOCABULARIES.fr) => text',
+      'fail(`Aucun ${VOCABULARY.adr.term}.`)',
+      'const a = Object.keys(VOCABULARIES.fr.adr.fields)',
+      'const french = VOCABULARIES.fr.adr.scope',
+      'const a = { term: VOCABULARY.adr.term }',
+      'const a = vocabulary === VOCABULARIES.fr ? null : read(b, vocabulary)',
+      "import {\n  VOCABULARIES,\n  VOCABULARY,\n} from './vocabulary.mjs'",
+      '// read(b, VOCABULARY)\nconst a = "read(b, VOCABULARY)"',
+    ]
+    for (const code of allowed) assert.deepEqual(problemsOf(code), [], code)
+  })
+
+  it('n’accepte dans lib/vocabulary.mjs que la définition de l’alias [FEAT-62 AC-5]', () => {
+    assert.deepEqual(problemsOf('export const VOCABULARY = VOCABULARIES.fr', 'vocabulary.mjs'), [])
+    assert.deepEqual(problemsOf('export const DEFAULT = VOCABULARIES.fr', 'vocabulary.mjs'), [refused])
+  })
+
+  it('lib/ et lib/cli/ ne donnent nulle part le vocabulaire français en dur [FEAT-62 AC-5]', () => {
+    const modules = new Map(mjsFiles(libDirectory).map((path) => [relative(libDirectory, path).split(sep).join('/'), readFileSync(path, 'utf8')]))
+    assert.deepEqual(frenchVocabularyProblems(modules), [], 'donner le vocabulaire du document lu ou écrit')
+  })
+})

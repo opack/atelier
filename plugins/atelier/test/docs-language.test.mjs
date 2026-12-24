@@ -38,3 +38,15 @@ describe('language in the skills', () => {
     assert.notEqual(replaced.length, 0, 'remplacement de toute la section, jamais ligne à ligne')
   })
 })
+
+describe('language instruction handed to the subagents without Bash', () => {
+  it('chaque skill qui lance planner, spec-critic ou test-reviewer lui transmet languageInstruction [FEAT-62 AC-12]', () => {
+    const launches = [['plan', 'planner'], ['sign', 'spec-critic'], ['adr', 'spec-critic'], ['write-tests', 'test-reviewer']]
+    const missing = launches.filter(([name, agent]) => {
+      const launching = skill(name).split(/^(?=#{2,3} )/m).filter((section) => section.includes(`\`atelier:${agent}\``) && /\blance\b/i.test(section))
+      assert.notEqual(launching.length, 0, `${name} lance ${agent}`)
+      return !launching.some((section) => section.includes('`languageInstruction`'))
+    })
+    assert.deepEqual(missing, [], '`languageInstruction` attendu dans la section de la skill qui lance le sous-agent')
+  })
+})

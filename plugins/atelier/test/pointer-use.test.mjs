@@ -194,7 +194,11 @@ describe('atelier use --json: the spec compared with HEAD', () => {
   it('seul branch: diffère de HEAD : à commiter sans demander, aussi à la reprise, spec déjà modifiée ; une fois commitée, rien à faire [TEC-96 AC-3]', () => {
     const directory = repositoryOn('dev', { main: [{ id: 'FEAT-1' }] })
     const path = join(workItemDirectoryOf(directory, 'FEAT-1'), 'spec.md')
-    const expected = { id: 'FEAT-1', branch: 'dev', spec: { path, commit: 'yes', reason: 'branch-only' } }
+    const expected = {
+      id: 'FEAT-1', branch: 'dev', spec: { path, commit: 'yes', reason: 'branch-only' },
+      // Read when compared: once FEAT-1 is active.
+      get languageInstruction() { return JSON.parse(atelier(directory, 'status', '--json')).languageInstruction },
+    }
     assert.deepEqual(useJson(directory, 'FEAT-1'), expected)
     assert.deepEqual(useJson(directory, 'FEAT-1'), expected, 'reprise : spec modifiée, pas commitée')
     git(directory, 'add', '-A')
