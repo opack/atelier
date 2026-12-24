@@ -323,3 +323,23 @@ Informations : remarques du relecteur sans rien à trancher, sans identifiant ; 
   - Le message de fin de tour revient à chaque tour tant que la spec n'est pas corrigée, comme décidé.
   - Pour un chantier illisible, `status --json` rend `reviewedCommit: null` et `reviewState: "none"` même si l'en-tête porte un commit revu : ajouté au rappel de la tranche 13.
 - Bilan de la revue : deux corrections directes.
+
+## Revue 2 : tranche 9 : 2026-12-24
+- Commit revu : 3d6001e10c73a96635289cd4291392c22ba14c4f
+- Base : afbef6aabf1ba551d13d16d65fe06c9cf6190ba8
+- Corrections depuis la revue 1 : f3869fc
+
+### Bloquant
+| Point | Fichier | Traitement |
+|---|---|---|
+| Aucun | | |
+
+### À discuter
+| Point | Fichier | Traitement |
+|---|---|---|
+| Aucun | | |
+
+- Informations :
+  - Avec `sliceCount: 0`, un SPIKE en TDD, revu et illisible, n'a plus ses tests rendus à la base signalés à tort en fin de tour.
+  - Le commentaire de `configFileLabel` cite `status` seul ; `check-spec` et `review-ids --json` s'en servent aussi.
+- Bilan de la revue : RD11 et RD12 réglés, aucun point nouveau.
