@@ -361,3 +361,12 @@ Une entrée écrite par l'IA sans accord de l'utilisateur, à tout niveau de sup
 - Ligne de branche : le rendu prend le mot qui précède le format par défaut, quel qu'il soit, puis le terme `recommendedConvention` du vocabulaire. Écarté : une entrée « branch », que `architecture-vocabulary.test.mjs` signalerait partout dans `lib/`, ou une entrée qui recopierait le format par défaut.
 - Ligne propre au compagnon : trois termes du vocabulaire autour de la commande `atelier commit-docs`, qui reste dans le code, la même dans toutes les langues.
 - `renderProcessResult` rend lui-même l'erreur d'une langue inconnue : les commandes sortent en code 1, le démarrage de session l'affiche.
+
+## 2026-12-24 (Claude) : OD36 et OD37, propreté du code de la tranche 11
+- OD36, corrigé : `pluginRoot` n'est plus exporté par `lib/cli/common.mjs`, son dernier importateur passant par `readTemplate`.
+- OD37, corrigé : commentaire de `renderProcessSection` replié.
+
+## 2026-12-24 : OD38, imports inutiles dans un test figé
+- Contexte : depuis le déplacement de RD14, quatre imports ne servent plus dans `templates-command.test.mjs` (`pointTo`, `clientWithDecoys`, `companionRepository`, `writeRegistry`).
+- Décision de l'utilisateur : rouvrir les tests maintenant et les retirer, avant le commit de la tranche.
+- Options écartées : ne rien faire ; attendre la tranche 12, qui aurait demandé la même réouverture.
