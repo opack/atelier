@@ -2,15 +2,15 @@
 id: FIX-142
 type: FIX
 title: /atelier:overview récupère le remote avant d'écrire la page
-status: draft
+status: signed
 tdd: yes
 supervision: light        # full | light | minimal : vide = défaut du projet (full), fixé à la signature
 branch: fix/FIX-142-overview-recupere-remote
 created_at: 2026-12-24
 source: constaté en session cloud le 2026-12-24
 rel_parent: EPIC-73
-signed_by:
-signed_at:
+signed_by: Opack
+signed_at: 2026-12-24
 spec_reviewed_at: 2026-12-24
 ---
 
