@@ -49,7 +49,7 @@ L'objectif vaut pour tout le code produit, avec ou sans TDD.
 
 **Règles de lisibilité.** Elles valent sans fichier de référence ; une convention du projet ou une référence l'emporte en cas de désaccord.
 
-- La fonction principale se lit comme un sommaire ; les détails sont dans des fonctions nommées, en dessous.
+- La fonction principale se lit comme un sommaire ; les détails sont dans des fonctions nommées, au-dessus ou en dessous selon l'usage du projet.
 - Un nom dit ce que la chose est dans le domaine, pas sa forme (`data`, `facts`, `known`).
 - Un commentaire dit pourquoi. S'il doit expliquer comment, le découpage est à revoir.
 - Pas de paramètre, d'option ni de valeur rendue qui ne sert qu'à contourner un mauvais découpage.
