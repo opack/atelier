@@ -4,7 +4,7 @@ type: FIX
 title: /atelier:overview récupère le remote avant d'écrire la page
 status: draft
 tdd: yes
-supervision: full         # full | light | minimal : vide = défaut du projet (full), fixé à la signature
+supervision: light        # full | light | minimal : vide = défaut du projet (full), fixé à la signature
 branch: fix/FIX-142-overview-recupere-remote
 created_at: 2026-12-24
 source: constaté en session cloud le 2026-12-24
@@ -40,27 +40,30 @@ Confiance : forte. Ni la skill `overview` ni `commandOverview` (`lib/cli/overvie
 <!-- Correction de la cause, pas du symptôme (sinon le dire et pourquoi). Fichiers touchés.
 Questions si manquant : corrige-t-on la cause ou le symptôme ? Des données déjà corrompues sont-elles à réparer ? -->
 Corriger la cause, dans la CLI :
-- `commandOverview` appelle `fetchRemote` (`lib/cli/remote.mjs`), déjà utilisée par `use` et `move`, une fois et avant toute lecture des refs, dans les trois modes (`--json`, `--html`, `--open`). Remote de la branche par défaut (ADR 0028), sans invite, 60 s au plus.
+- `commandOverview` appelle `fetchRemote` (`lib/cli/remote.mjs`), déjà utilisée par `use` et `move`, une fois, avant le calcul de `generatedAt` et toute lecture des refs (SD7), dans les trois modes (`--json`, `--html`, `--open`). Remote de la branche par défaut (ADR 0028), sans invite, 60 s au plus.
 - Sans élagage, contrairement à `/atelier:list` : les refs distantes servent de preuve à `/atelier:branches` (ADR 0029, même borne que l'ADR 0052). En compagnon, seul le dépôt du projet est récupéré (ADR 0018).
-- Le modèle gagne une clé qui porte l'issue de la récupération, en code (ADR 0024). C'est un ajout : `schemaVersion` reste à 1. Le type est déclaré dans `types/overview.d.ts`.
-- La page affiche l'avertissement dans son en-tête, à partir de ce seul modèle. La cause donnée par git va sur la sortie d'erreur, pas dans le modèle.
-- Skill `overview` : dire que la commande récupère le remote et relayer l'avertissement. Site : `reference/commandes.md`.
+- Le modèle gagne la clé `fetch: { outcome }`, avec les codes que rend déjà `fetchRemote` : `done`, `failed`, `timeout`, `no-remote`, `remote-unchosen` (ADR 0024, SD2). C'est un ajout : `schemaVersion` reste à 1. Le type est déclaré dans `types/overview.d.ts`, et le test qui fige les clés de premier niveau (`TOP_LEVEL_KEYS`, `overview-command.test.mjs`) est mis à jour.
+- La page affiche l'avertissement dans son en-tête, à partir de ce seul modèle, pour `failed`, `timeout` et `remote-unchosen`, avec un seul texte valable en projet comme en compagnon (SD3) : « Le remote n'a pas été récupéré : cette page est peut-être incomplète. » La cause donnée par git va sur la sortie d'erreur, pas dans le modèle.
+- Skill `overview` : dire que la commande récupère le remote et relayer l'avertissement. Site (SD5) : `reference/commandes.md` (`/atelier:overview`, `atelier overview` et la clé `fetch`, « Commits lus », qui dit « sans `git fetch` ») et `reference/limites.md` (une entrée sur cette récupération et ses limites, listées au §6).
+- Les dépôts de test qui lancent `overview` ne vont jamais sur le réseau : une adresse `https://` y est redirigée en local par `insteadOf`, comme dans `helpers-pointer-companion.mjs` (SD4).
 
 L'ADR 0052 ne s'applique qu'à `use` et `move`, qui ne récupèrent que sur le chemin introuvable. Ici la récupération est systématique : la vue d'ensemble ne peut pas savoir qu'un chantier lui manque.
+
+L'ADR 0026 a écarté l'idée de confier à la CLI les commandes git qui agissent, parce qu'elles suivent un accord de l'utilisateur. Ce fetch n'en attend aucun : il ne touche que les refs distantes, comme celui de `use` et `move` (SD1, voir `decisions.md`).
 
 ## 5. Critère de non-régression
 <!-- Format : - [ ] AC-1 : Étant donné …, quand …, alors … (le test échoue avant la correction). -->
 - [ ] AC-1 : Étant donné un clone dont le remote porte une branche de chantier que le clone ne connaît pas, quand `atelier overview` est lancée avec `--json`, `--html` ou `--open`, alors ce chantier figure dans le modèle ou la page, avec son étape et sa branche.
-- [ ] AC-2 : Étant donné un remote injoignable, quand `atelier overview --html` ou `--open` est lancée, alors la page est écrite avec les refs connues, le code de sortie est 0, l'en-tête de la page avertit que le remote n'a pas été récupéré et que des chantiers peuvent manquer, et la sortie d'erreur donne la cause.
-- [ ] AC-3 : Étant donné un remote injoignable, quand `atelier overview --json` est lancée, alors la sortie standard reste un JSON valide avec `schemaVersion: 1`, qui porte l'issue de la récupération en code, sans le message de git.
-- [ ] AC-4 : Étant donné plusieurs remotes sans choix possible selon la règle du remote, quand `atelier overview` est lancée, alors rien n'est récupéré et l'avertissement est donné comme à l'AC-2, avec le message de la règle du remote sur la sortie d'erreur.
-- [ ] AC-5 : Étant donné un dépôt sans remote, ou une récupération réussie, quand `atelier overview` est lancée, alors ni la page ni la sortie d'erreur ne portent d'avertissement de récupération.
-- [ ] AC-6 : Étant donné une ref distante dont la branche a été supprimée du remote, quand `atelier overview` est lancée, alors cette ref existe toujours dans le clone.
+- [ ] AC-2 : Étant donné un remote injoignable, ou plusieurs remotes sans choix possible selon la règle du remote (SD6), quand `atelier overview --html` ou `--open` est lancée, alors la page est écrite avec les refs connues, le code de sortie est 0, l'en-tête de la page porte l'avertissement du §4, et la sortie d'erreur donne la cause.
+- [ ] AC-3 : Étant donné un remote injoignable, quand `atelier overview --json` est lancée, alors la sortie standard reste un JSON valide avec `schemaVersion: 1` et `fetch.outcome` à `failed`, sans le message de git, et la sortie d'erreur donne la cause.
+- [ ] AC-4 : Étant donné un dépôt sans remote, ou une récupération réussie, quand `atelier overview` est lancée, alors ni la page ni la sortie d'erreur ne portent d'avertissement de récupération.
+- [ ] AC-5 : Étant donné une ref distante dont la branche a été supprimée du remote, quand `atelier overview` est lancée, alors cette ref existe toujours dans le clone.
+- [ ] AC-6 : Étant donné un projet suivi par un compagnon qui a lui aussi un remote, quand `atelier overview` est lancée, alors le remote du projet est récupéré, jamais celui du compagnon (ADR 0018).
 
 ## 6. Notes complémentaires
 <!-- Hors périmètre, contournement temporaire, communication utilisateur, autres endroits où ce schéma existe. Optionnel. -->
 - Contournement en attendant : lancer `git fetch --all` avant `/atelier:overview`.
-- Conséquences acceptées : `--json` et `--html` dépendent désormais du réseau (60 s d'attente au plus) ; une branche supprimée du remote reste visible tant que le clone n'est pas élagué ; un clone limité à une branche (`--single-branch`) reste incomplet, sa configuration ne ramenant pas les autres.
+- Conséquences acceptées : `--json` et `--html` dépendent désormais du réseau (60 s d'attente au plus) ; une branche supprimée du remote reste visible tant que le clone n'est pas élagué ; un clone limité à une branche (`--single-branch`) reste incomplet sans avertissement, puisque le fetch y réussit sans ramener les autres ; seul le remote de la règle est récupéré, alors que `/atelier:list` les récupère tous.
 - Hors périmètre : la récupération de `/atelier:list` et `/atelier:follow-ups`, qui reste à la skill, avec élagage (suite FEAT-100/F1) ; l'approfondissement d'un clone superficiel.
 
 ## Amendements
