@@ -50,6 +50,7 @@ Mesures (`npm run measure:tests`, Linux, au commit `d87d106`, main fusionné jus
 
 ## 7. Suites
 - F1 : l'AC-9 d'EPIC-55 (400 `node` au plus sur toute la suite) ne tiendra pas : 423 `node` au commit `d87d106`, dont 95 pour les fichiers ajoutés depuis `fa25470`, surtout les 67 sondes de `checks-reduced` (FEAT-98). À arbitrer avant la clôture d'EPIC-55 : amender l'AC-9, ou basculer ces sondes (RD13).
+  - faite le 2026-12-24 : l'AC-9 d'EPIC-55 a été amendé le 2026-12-23 (0,36 node par test au plus), et il est tenu à la clôture de l'EPIC : 0,32 (989 pour 3 107 tests)
 
 ## 8. Verdict de revue
 Revues : tranche 1 en 3 revues (`f9fccd5`, `02362ce`, `3296b13`), tranche 2 en 2 revues (`41b860f`, `cd84050`), tranche 3 en 1 revue (`b8feb60`), chantier en 2 revues (`ea28601`, `66ab79b`) ; commit revu enregistré : `d87d106`. Un seul bloquant (RB1, revue 1 du chantier), traité.
