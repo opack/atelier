@@ -305,3 +305,9 @@ Une entrée écrite par l'IA sans accord de l'utilisateur, à tout niveau de sup
 - `language` rejoint les champs figés après la signature, avec son propre message. Elle sort donc de la comparaison d'en-tête avec la version commitée : une correction manuelle non commitée de la seule langue n'exige pas d'amendement. Écarté : une comparaison à part.
 - Pour le code, la langue du chantier n'est contrôlée que si la phase TDD en dépend (plan à lire, réouverture). Un chantier signé de langue inconnue, sans plan, suit les règles ordinaires, comme avant : rien de plus ne passe (AC-18). Écarté : refuser tout code dès que la langue est inconnue.
 - Le refus d'un ADR figé cite le champ dans la langue du chantier actif, en français sans chantier actif ou si sa langue est inconnue.
+
+## 2026-12-24 : tranche 9, critères ajoutés et forme de la cause d'un chantier illisible
+- Contexte : la tranche convertit le tableau des lots d'un EPIC sans porter les critères correspondants ; la spec demande la cause (fichier, clé, valeur) dans `list --json` et `overview --json` sans en fixer la forme.
+- Décision : la tranche 9 porte aussi AC-5, AC-6 et AC-15, pour la part des lots d'EPIC. Un chantier illisible porte un champ `unreadable: { file, key, value }`, le même dans les deux sorties, absent des autres chantiers.
+- Options écartées : garder AC-3, AC-4 et AC-9 seuls, et aucune tranche ne vérifierait `check-plan` sur un EPIC anglais ; un champ `cause` en texte, contraire au contrat d'`overview` (des données, aucun texte affiché).
+- Conséquence : le type déclaré de `overview` gagne le code `unreadable` et ce champ.
