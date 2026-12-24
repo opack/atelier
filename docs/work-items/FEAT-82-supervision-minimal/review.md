@@ -251,3 +251,22 @@ Informations : remarques du relecteur sans rien à trancher, sans identifiant ; 
   - Sans plan, une preuve nommée dans la spec signée sort au dossier « non marqué Claude » : conforme à l'AC-5.
   - `full` et `light` : `decisions.md` part avec le commit du gel et le planner donne la raison de chaque tranche sans TDD ; rien ne change dans ce qui est demandé à l'utilisateur.
 - Bilan de la revue : quatre points, corrections directes. Autopilot mené en mode `direct` (AC-17).
+
+## Revue 2 : tranche 7 : 2026-12-24
+- Commit revu : 2282dff0d78441601654816d9bf4ba94e8245c72
+- Base : cbd821c89fb661dc3a12ceb3e447f80169a43971 (slice_base)
+- Corrections depuis la revue 1 : 63ada1e
+
+### Bloquant
+| Point | Fichier | Traitement |
+|---|---|---|
+| Aucun | | |
+
+### À discuter
+| Point | Fichier | Traitement |
+|---|---|---|
+| Aucun | | |
+
+- Informations : la correction de RD6 laisse deux parenthèses collées dans `write-tests`, lourd mais sans ambiguïté.
+- Bilan de la revue : aucun point. Autopilot mené en mode `direct` (AC-17).
+- Validée par : IA (supervision light et aucun point n’attend l’utilisateur)
