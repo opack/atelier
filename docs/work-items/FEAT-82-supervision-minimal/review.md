@@ -386,3 +386,24 @@ Informations : remarques du relecteur sans rien à trancher, sans identifiant ; 
   - `site/guide/demarrage-rapide.md` décrit la conduite de `full` sans le dire : c'est la valeur par défaut.
   - AC-17 se conclut au bilan.
 - Bilan de la revue : six points, cinq corrections directes et une décision de l'utilisateur. Fusion de `main` relue, règles des deux chantiers gardées. Autopilot mené en mode `direct` (AC-17).
+
+## Revue 2 : tranche 10 : 2026-12-24
+- Commit revu : 0c86d4848b7492d4a32334f2c22d5bdfc1259897
+- Base : 192a09b2041dc5318e296ca9ac802a41c2cec8d4 (slice_base)
+- Corrections depuis la revue 1 : 8d63a10, 08aa432
+
+### Bloquant
+| Point | Fichier | Traitement |
+|---|---|---|
+| Aucun | | |
+
+### À discuter
+| Point | Fichier | Traitement |
+|---|---|---|
+| Aucun | | |
+
+- Informations :
+  - `site/reference/limites.md` garde d'autres constats d'essai (« Éprouvé en cloud le 2026-12-13… »), antérieurs au chantier : candidats à une suite du bilan.
+  - AC-17 se conclut au bilan, désormais seul endroit où le constat sera écrit.
+- Bilan de la revue : aucun point. Autopilot mené en mode `direct` (AC-17).
+- Validée par : IA (supervision light et aucun point n’attend l’utilisateur)

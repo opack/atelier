@@ -13,13 +13,14 @@ rel_parent: EPIC-68
 rel_depends_on: FEAT-77, FEAT-79, FEAT-81
 rel_origin: FEAT-79/F2, FEAT-79/F4, FEAT-77/F4
 spec_reviewed_at: 2026-12-23
-slice_tdd: no
+slice_tdd: 
 tests_reviewed_at: 
 tests_commit: 
-slice: 10
+slice: chantier
 overfit_checked_at: 
-slice_base: 192a09b2041dc5318e296ca9ac802a41c2cec8d4
+slice_base: 0c86d4848b7492d4a32334f2c22d5bdfc1259897
 adrs_reviewed: 0063, 0064
+last_slice: 10
 ---
 
 # FEAT-82 Supervision minimal
