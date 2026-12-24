@@ -109,6 +109,7 @@ La version 0.41.0 ajoute la [langue des documents](../reference/configuration#la
 | Sortie | Avant | À partir de 0.41.0 |
 |---|---|---|
 | Étape de `atelier list --json` et `overview --json` | `chantier-review` | `work-item-review` |
+| `workItem.slice` de `atelier status --json` | `chantier` | `work-item` |
 | `scope` de `atelier review-ids --json` | `chantier`, `tranche N` | `work-item`, `slice N` |
 | `sources` de `atelier agent-settings` | `utilisateur`, `recommandé` | `user`, `recommended` |
 | `schemaVersion` de `atelier overview --json` | 1 | 2 |

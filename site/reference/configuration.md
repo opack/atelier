@@ -53,7 +53,7 @@ Le contrôle s’exécute quand l’agent s’apprête à rendre la main.
    Les contrôles tournent dans l’ordre de la configuration, le premier échec arrête la série, et le message cite la commande réellement lancée. Un passage n’est un vert complet que si toutes les commandes lancées étaient complètes ; sinon, c’est un vert réduit, qui ne vaut pas pour `atelier checks`, `close-check` ni `set-status done` : ils lancent alors les commandes complètes. Voir [La commande réduite](../guide/commande-reduite).
 6. **Anti-boucle** : si l’agent bute sans rien changer à l’arbre de travail depuis le blocage précédent, il est autorisé à s’arrêter, et l’échec est montré à l’utilisateur une seule fois. Les contrôles ne sont pas relancés sur un état connu comme rouge. Tant que l’agent fait progresser le code, il continue d’itérer.
 
-Quand le chantier actif est [illisible](#langue-des-documents), la phase vient du seul en-tête de sa spec, les contrôles du projet tournent comme d’ordinaire et le message nomme la spec à corriger.
+Quand le chantier actif est [illisible](#langue-inconnue), la phase vient du seul en-tête de sa spec, les contrôles du projet tournent comme d’ordinaire et le message nomme la spec à corriger.
 
 En cas d’erreur, ce hook ne bloque pas, mais signale l’erreur.
 
@@ -174,7 +174,7 @@ La clé `language` règle la langue des documents. Deux valeurs sont admises : `
 - **Ce qui suit la langue du chantier** : les documents, les commits et la PR. Les messages d’atelier (CLI, hooks, bandeau, page de la vue d’ensemble) sont à part : ils restent en français et citent les titres et mots-clés dans la langue du document visé. Les échanges avec l’utilisateur ne dépendent pas non plus de cette clé.
 - **Ce qui ne se traduit pas** : les noms de fichiers et de dossiers, les clés et valeurs d’en-tête, les codes JSON, les identifiants (`AC-1`, `RB2`).
 
-Un document écrit avec les titres ou mots-clés d’une autre langue que la sienne est signalé comme incomplet ou refusé, avec le terme attendu. Les titres de section d’une spec se comparent sans tenir compte de la casse, mais avec leurs accents et en mots entiers : « Contexte » ne vaut pas « Context », ni « Décision » « Decision ». Dans les lignes que lit atelier, l’espace avant les deux-points est facultatif dans les deux langues ; la CLI l’écrit toujours.
+Quand les titres ou mots-clés d’une autre langue prennent, dans un document, la place de ceux attendus, le document est signalé comme incomplet ou refusé, avec le terme attendu. Ajoutés en plus de ceux-ci, ils peuvent être [ignorés sans message](./limites#la-langue-des-documents). Les titres de section d’une spec se comparent sans tenir compte de la casse, mais avec leurs accents et en mots entiers : « Contexte » ne vaut pas « Context ». Dans les lignes que lit atelier, l’espace avant les deux-points est facultatif dans les deux langues ; la CLI l’écrit toujours.
 
 Une commande qui lit plusieurs chantiers (`list`, `overview`, `follow-ups`, relations, lots d’un EPIC) lit chacun dans sa langue. Une suite se ferme dans la langue du bilan d’origine. Un ADR accepté est lu dans la langue dont il porte les titres de section : au moins un titre d’une langue et aucun de l’autre. Sinon, `atelier adr list` le signale et il ne peut pas être remplacé.
 
@@ -184,6 +184,7 @@ Toute autre valeur (`de`, `EN`, vide, `null`) est refusée, avec le fichier, la 
 
 - **Dans la configuration** : les commandes qui se servent de la langue du projet la refusent (code 1). `atelier list`, `overview` et `follow-ups` n’en dépendent pas. `atelier status` et le démarrage de session la signalent sans échouer.
 - **Dans une spec** : le chantier est **illisible**. `check-spec`, `sign` et les commandes qui lisent ou écrivent ses documents le refusent (code 2) sans rien écrire. `list` et la vue d’ensemble lui donnent l’étape `unreadable` avec sa cause, `follow-ups` et `list --ready` le signalent sur la sortie d’erreur et traitent les autres, et l’autopilot s’arrête. La correction se fait à la main par l’utilisateur quand la spec est signée : la garde la refuse à l’agent.
+- **Autre cause d’un chantier illisible** : une valeur de `slice`, dans l’en-tête d’une spec, qui n’est ni un numéro de tranche ni `work-item` rend le chantier illisible de la même façon. Pour `slice: chantier`, voir [Passage à la version 0.41.0](../projet/installation#passage-a-la-version-0-41-0).
 
 ### Consigne de langue
 
