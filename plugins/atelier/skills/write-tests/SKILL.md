@@ -100,6 +100,7 @@ sans `--args` : les arguments de la commande sont la raison d'une réouverture, 
 Puis lance `atelier:test-reviewer` une seule fois, avec :
 - les chemins de la spec et de `plan.md`, la tranche en cours et ses `AC` ;
 - les fichiers de test ;
+- `languageInstruction` d'`atelier status --json`, telle quelle ;
 - le `mode` de `atelier status --json` (le relecteur n'a pas Bash) : en compagnon (`mode` vaut `companion`), les tests ne portent aucune étiquette et le lien test ↔ critère est lu dans les lignes `- AC-x : fichier › nom du test` de `plan.md`, que tu écris avant de le lancer (en créant `plan.md`, fichier nu sans le template, s'il n'existe pas) ;
 - **les listes que rend `atelier new-tests --json`**, telles quelles : `tests` (les tests écrits depuis le dernier gel, chacun avec son `file` et son `name`) et `wholeFiles` (les fichiers « à relire en entier », chacun avec ses `reasons`). Transmets toujours les deux, « aucun » pour une liste vide ; dis-lui que, pour un fichier de `wholeFiles`, il relit chaque test et que toute correction touchant un test de ce fichier est une décision ;
 - au regel après une réouverture, la raison de la réouverture (les arguments de la commande ou l'entrée « tests rouverts » de la spec).

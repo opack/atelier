@@ -24,7 +24,7 @@ import { readPointer, readSpecHeaders } from './pointer.mjs'
 import { workItemIndex, formatRelations, needsIndex, relationsSummary } from './relations.mjs'
 import { reviewSummary } from './review.mjs'
 import { resumedSliceFact, sliceDeliveredFiles, slicePosition } from './slices.mjs'
-import { activeUnreadable, configFileLabel, configLanguageProblem, unreadableText } from './language.mjs'
+import { activeLanguageInstruction, activeUnreadable, configFileLabel, configLanguageProblem, unreadableText } from './language.mjs'
 import { readBypass } from './write-guard.mjs'
 
 // ---------- Status and session start ----------
@@ -165,6 +165,7 @@ export function readStatus(options) {
     companionProblem: null,
     ignoredCompanion: roots.ignoredCompanion,
     ...(languageProblem && { languageProblem }),
+    languageInstruction: activeLanguageInstruction(config, workItem),
     branch,
     // Only the JSON output carries it (full hash of HEAD, to write in a review section).
     head: options.includes('--json') ? gitOutput(projectRoot, ['rev-parse', 'HEAD']) : null,
@@ -354,6 +355,10 @@ export function hookSessionStart() {
     lines.push(ignoredCompanionNotice(roots.ignoredCompanion))
   }
   lines.push(statusText)
+  const instruction = activeLanguageInstruction(config, workItem)
+  if (instruction) {
+    lines.push(instruction)
+  }
   const { warning } = readPointer(projectRoot)
   if (warning) {
     lines.push(warning)

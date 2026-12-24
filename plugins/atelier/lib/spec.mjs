@@ -25,7 +25,7 @@ const termsOf = perVocabulary((vocabulary) => ({
 }))
 
 // The required sections in French.
-export const REQUIRED_SECTIONS = termsOf(VOCABULARY).required
+export const REQUIRED_SECTIONS = termsOf(workItemVocabulary({})).required
 
 // A section matches when its heading (without its number) starts with the whole words of the title:
 // the case does not count, the accents do (they tell « Verification » from « Vérification »), written

@@ -10,6 +10,7 @@ import { parseWorktrees } from '../common.mjs'
 import { actionsText, decideUse, officialRuleApplies, specCommitDecision, withBranchHeader } from '../pointer.mjs'
 import { committedFileText, findProjectRoot, gitOutput, requireConfig, uncommittedFiles } from './common.mjs'
 import { currentBranch } from './identifiers.mjs'
+import { activeLanguageInstruction } from './language.mjs'
 import { defaultBranchOf } from './integration.mjs'
 import { ancestryFacts, readCompanionOfficial, readOfficialBranch, tipOf } from './pointer-official.mjs'
 import { decideWithFetch, isShallow } from './pointer-fetch.mjs'
@@ -111,13 +112,17 @@ export function commandUse(args) {
   }
   const specPath = join(target.directory, FIXED_NAMES.spec)
   writeBranchAndPointer({ projectRoot, config, id, branch, entries, specPath, writeBranch: decision.write, fail })
+  const instruction = activeLanguageInstruction(config, { spec: target })
   if (json) {
     const spec = { path: specPath, ...specCommitOf(atelierRootOf(projectRoot, config), specPath, branch) }
-    console.log(JSON.stringify({ id, branch, spec }, null, 2))
+    console.log(JSON.stringify({ id, branch, spec, languageInstruction: instruction }, null, 2))
     return
   }
   if (decision.write) {
     console.log(`branch: ${branch} (ajouté) : commite la spec.`)
   }
   console.log(`${id} est le chantier actif de la branche ${branch}.`)
+  if (instruction) {
+    console.log(instruction)
+  }
 }

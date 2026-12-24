@@ -4,7 +4,7 @@
 import { basename, join } from 'node:path'
 import { atelierRootOf, toProjectRelativePath, FIXED_NAMES } from '../common.mjs'
 import { configFile } from '../companion.mjs'
-import { languageMessage, languageProblem, projectLanguage, workItemLanguage, workItemVocabulary } from '../language.mjs'
+import { languageInstruction, languageMessage, languageProblem, projectLanguage, workItemLanguage, workItemVocabulary } from '../language.mjs'
 import { byNumber } from '../list.mjs'
 import { unreadableCause } from '../work-item-facts.mjs'
 import { specFileOf } from './relations.mjs'
@@ -45,6 +45,11 @@ export function warnUnreadable(projectRoot, config, versions) {
 export function configLanguageProblem(projectRoot, config) {
   const problem = languageProblem(config)
   return problem ? languageMessage(configFileLabel(projectRoot, config), problem.value) : null
+}
+
+// The language instruction: of the active work item, of the project without one (or without its spec).
+export function activeLanguageInstruction(config, workItem) {
+  return languageInstruction(workItem?.spec?.data ?? config)
 }
 
 // The language of the project, for a command about to use it: an unknown one is refused first, with the
