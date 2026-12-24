@@ -19,7 +19,7 @@ import { defaultBranchOf } from './integration.mjs'
 import { ancestryFacts, readCompanionOfficial, readOfficialBranch, tipOf } from './pointer-official.mjs'
 import { readPointer, readSpecHeaders, writeBranchAndPointer } from './pointer.mjs'
 import { specCommitOf } from './pointer-use.mjs'
-import { requireWorkItemVocabulary } from './spec.mjs'
+import { requireWorkItemVocabulary } from './language.mjs'
 import { remoteOfBranchFunction, remotesOf } from './remote.mjs'
 
 // Facts about the branch to reach (`to`, the current branch when `current`): whether it exists (locally, else

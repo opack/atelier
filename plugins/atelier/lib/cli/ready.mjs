@@ -7,6 +7,8 @@ import { remoteRefusalMessage } from '../remote.mjs'
 import { isAncestor } from './common.mjs'
 import { remoteOfBranch, remotesOf, defaultBranchUnknownDetail } from './remote.mjs'
 import { referenceBranchRef } from './identifiers.mjs'
+import { shownVersions } from '../list-versions.mjs'
+import { warnUnreadable } from './language.mjs'
 
 // Base of an integration branch `name`, judged from the refs of the index (`refs`: names of the refs
 // it read, the current branch excluded): { ref } (a name of the index, or `currentBranch` for its
@@ -95,5 +97,6 @@ export function readyOfIndex(projectRoot, config, branch, index, refs) {
 
 export function commandReady(projectRoot, config, options, branch, index, refs) {
   const { report, remoteByBranch } = readyOfIndex(projectRoot, config, branch, index, refs)
+  warnUnreadable(projectRoot, config, shownVersions(index, branch))
   console.log(options.json ? JSON.stringify(report, null, 2) : formatReady(report, remoteByBranch))
 }

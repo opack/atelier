@@ -9,10 +9,17 @@ import { changedPathsBetween, gateStatePath, readGateState, runChecks, workingTr
 import { ensureAtelierDirectory } from './companion.mjs'
 import { findProjectRoot, loadConfig, readStandardInput, uncommittedFiles, uncommittedPathsWithSources } from './common.mjs'
 import { activeWorkItem } from './identifiers.mjs'
+import { activeUnreadable, unreadableText } from './language.mjs'
 import { testFilesChangedSince } from './tdd.mjs'
 import { readBypass } from './write-guard.mjs'
 
 // ---------- Stop hook ----------
+
+// The work item with facts in place of its texts (see sliceState and testDrivenPhase): a numbered slice
+// takes the TDD of its header, and no reopening is read in the amendments.
+function headerOnly(workItem) {
+  return { ...workItem, facts: { sliceCount: 2, refreezing: false } }
+}
 
 // Stop hook: the decision itself is decideStop (lib/stop-hook.mjs). A failure does not block the
 // agent, but the user is told that the end-of-turn checks did not run.
@@ -31,7 +38,10 @@ function gate(projectRoot) {
   if (!config) {
     return
   }
-  const { branch, workItem } = activeWorkItem(projectRoot, config)
+  const { branch, workItem: active } = activeWorkItem(projectRoot, config)
+  const unreadable = activeUnreadable(config, active)
+  // The checks do not depend on the language: an unreadable work item keeps the phase its header gives.
+  const workItem = unreadable ? headerOnly(active) : active
   const statePath = gateStatePath(projectRoot)
   ensureAtelierDirectory(projectRoot, config)
   const atelierRoot = atelierRootOf(projectRoot, config)
@@ -40,6 +50,7 @@ function gate(projectRoot) {
   const decision = decideStop({
     config,
     workItem,
+    unreadable: unreadable ? unreadableText(projectRoot, config, workItem.id, unreadable) : undefined,
     bypass: readBypass(projectRoot, branch),
     changedFiles: uncommittedFiles(projectRoot),
     // In a companion the ADRs live in the companion, not in the code repository.

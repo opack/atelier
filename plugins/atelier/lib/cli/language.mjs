@@ -1,0 +1,65 @@
+// Language of the documents as the commands meet it: the refusal of an unknown one, the unreadable work items
+// and the unknown language of the configuration, with the files named as they are shown.
+
+import { basename, join } from 'node:path'
+import { atelierRootOf, toProjectRelativePath, FIXED_NAMES } from '../common.mjs'
+import { configFile } from '../companion.mjs'
+import { languageMessage, languageProblem, workItemLanguage, workItemVocabulary } from '../language.mjs'
+import { byNumber } from '../list.mjs'
+import { unreadableCause } from '../work-item-facts.mjs'
+import { specFileOf } from './relations.mjs'
+
+// The path of the spec as the commands show it: relative to the atelier root, absolute in a companion
+// (the documents are outside the project, where the agent works).
+export function shownSpecPath(projectRoot, config, specPath) {
+  return config.mode === 'companion' ? specPath : toProjectRelativePath(atelierRootOf(projectRoot, config), specPath)
+}
+
+// The vocabulary of the documents of the work item, for a command about to read them: an unknown
+// language is refused first, with the spec named.
+export function requireWorkItemVocabulary(projectRoot, config, workItem) {
+  const data = workItem.spec?.data ?? {}
+  requireSpecLanguage(data, shownSpecPath(projectRoot, config, join(workItem.directory, FIXED_NAMES.spec)))
+  return workItemVocabulary(data)
+}
+
+// Why the documents of the active work item cannot be read (see unreadableCause), or null.
+export function activeUnreadable(config, workItem) {
+  return workItem?.spec ? unreadableCause(workItem.spec.data, specFileOf(config, basename(workItem.directory))) : null
+}
+
+// What a message says of an unreadable work item: its spec, as shownSpecPath, to be corrected by hand.
+export function unreadableText(projectRoot, config, id, { file, value }) {
+  const shownPath = shownSpecPath(projectRoot, config, join(atelierRootOf(projectRoot, config), file))
+  return `${id} est illisible, spec à corriger à la main : ${languageMessage(shownPath, value)}`
+}
+
+// Reports the unreadable work items among `versions` (see shownVersions) on the standard error.
+export function warnUnreadable(projectRoot, config, versions) {
+  for (const { id, unreadable } of [...versions].sort(byNumber)) {
+    if (unreadable) console.error(`Attention : ${unreadableText(projectRoot, config, id, unreadable)}`)
+  }
+}
+
+// The unknown language of the configuration, as status reports it without failing, or null.
+export function configLanguageProblem(projectRoot, config) {
+  const problem = languageProblem(config)
+  return problem ? languageMessage(configFileLabel(projectRoot, config), problem.value) : null
+}
+
+// A spec in an unknown language cannot be read: refused, with the file named.
+export function requireSpecLanguage(data, shownPath) {
+  try {
+    workItemLanguage(data, shownPath)
+  } catch (error) {
+    console.error(error.message)
+    process.exit(2)
+  }
+}
+
+// How the configuration file is named in the supervision problems shown by status: relative to the
+// project, absolute in a companion (see shownSpecPath).
+export function configFileLabel(projectRoot, config) {
+  const file = configFile(atelierRootOf(projectRoot, config))
+  return config.mode === 'companion' ? file : toProjectRelativePath(atelierRootOf(projectRoot, config), file)
+}

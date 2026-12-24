@@ -11,7 +11,8 @@ import { VOCABULARY } from '../vocabulary.mjs'
 import { committedFileText, findProjectRoot, git, gitObjectExists, gitPaths, gitRaw, isAncestor, isAncestorOfHead, requireConfig } from './common.mjs'
 import { defaultBaseRef, defaultBranchName, requireActiveWorkItem } from './identifiers.mjs'
 import { baseRefOf, integrationBranchOf, integrationRefsOf } from './integration.mjs'
-import { requireWorkItemVocabulary, updateSpec } from './spec.mjs'
+import { requireWorkItemVocabulary } from './language.mjs'
+import { updateSpec } from './spec.mjs'
 
 // ---------- Code of the work item and of the slice ----------
 
@@ -128,10 +129,10 @@ export function commandCheckPlan([planPath]) {
     console.error(`Plan introuvable : ${planPath ?? FIXED_NAMES.plan}.`)
     process.exit(1)
   }
-  requireWorkItemVocabulary(projectRoot, config, workItem)
+  const vocabulary = requireWorkItemVocabulary(projectRoot, config, workItem)
   const withPlan = { ...workItem, plan: readFileSync(path, 'utf8') }
   const isEpic = (workItem.spec.data.type ?? '').toUpperCase() === 'EPIC'
-  const problems = isEpic ? epicPlanProblems(withPlan.plan) : planProblems(withPlan)
+  const problems = isEpic ? epicPlanProblems(withPlan.plan, vocabulary) : planProblems(withPlan)
   if (problems.length) {
     console.error(`Le plan de ${workItem.id} a des problèmes :\n${problems.map((problem) => `- ${problem}`).join('\n')}`)
     process.exit(2)

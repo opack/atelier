@@ -6,7 +6,8 @@ import { recordReviewRefusal, recordReviewValues, REVIEWERS } from '../review-tr
 import { proposedAdrNames } from './adr.mjs'
 import { findProjectRoot, requireConfig, today } from './common.mjs'
 import { activeWorkItem } from './identifiers.mjs'
-import { requireWorkItemVocabulary, shownSpecPath, updateSpec } from './spec.mjs'
+import { requireWorkItemVocabulary, shownSpecPath } from './language.mjs'
+import { updateSpec } from './spec.mjs'
 
 const USAGE = `Usage : atelier record-review <${REVIEWERS.join('|')}> [--adr NNNN]`
 

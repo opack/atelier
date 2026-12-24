@@ -7,7 +7,7 @@ import { newTests, testsStartOf } from '../new-tests.mjs'
 import { parseAmendments } from '../spec.mjs'
 import { catFileBatch, findProjectRoot, git, gitObjectExists, gitPaths, gitRaw, isAncestor, requireConfig } from './common.mjs'
 import { requireActiveWorkItem } from './identifiers.mjs'
-import { requireWorkItemVocabulary } from './spec.mjs'
+import { requireWorkItemVocabulary } from './language.mjs'
 import { defaultBranchUnknownDetail } from './remote.mjs'
 import { baseRefChoiceOf, integrationOfBase, mergeBaseOf, workItemBaseOf } from './integration.mjs'
 

@@ -12,19 +12,23 @@ import { findProjectRoot, requireConfig, samePath, today, uncommittedFiles } fro
 import { currentBranch } from './identifiers.mjs'
 import { defaultBranchOf } from './integration.mjs'
 import { defaultBranchUnknownDetail } from './remote.mjs'
-import { workItemIndex } from './relations.mjs'
-import { requireWorkItemVocabulary } from './spec.mjs'
+import { shownVersions } from '../list-versions.mjs'
+import { workItemVocabulary } from '../language.mjs'
+import { readWorkItemIndex, workItemIndex } from './relations.mjs'
+import { requireWorkItemVocabulary, warnUnreadable } from './language.mjs'
 
 export function commandFollowUps(argumentList) {
   const projectRoot = findProjectRoot()
   const config = requireConfig(projectRoot)
-  const index = workItemIndex(projectRoot, config)
+  const branch = currentBranch(atelierRootOf(projectRoot, config))
+  const { index } = readWorkItemIndex(projectRoot, config, branch)
+  warnUnreadable(projectRoot, config, shownVersions(index, branch))
   const origins = []
   for (const entry of index.values()) {
-    if (statusHere(entry) === 'done' && entry.herePath) {
+    if (statusHere(entry) === 'done' && entry.herePath && !entry.hereFacts.unreadable) {
       const reportPath = join(entry.herePath, FIXED_NAMES.report)
       if (existsSync(reportPath)) {
-        origins.push({ id: entry.id, doneAt: String(entry.here.done_at ?? ''), reportText: readFileSync(reportPath, 'utf8') })
+        origins.push({ id: entry.id, doneAt: String(entry.here.done_at ?? ''), reportText: readFileSync(reportPath, 'utf8'), vocabulary: workItemVocabulary(entry.here) })
       }
     }
   }

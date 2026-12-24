@@ -311,12 +311,13 @@ export function citersOf(citers, origin, followUpId) {
     .map(({ id, status, branches }) => ({ id, status, branches }))
 }
 
-// Open and in-progress follow-ups of the done work items. `origins`: [{ id, doneAt, reportText }];
+// Open and in-progress follow-ups of the done work items. `origins`: [{ id, doneAt, reportText,
+// vocabulary (the one of the report) }];
 // `citers`: [{ id, status, branches, references: [[origin id, follow-up id]] }] (`branches` is empty
 // for a citer of the current tree). Sorted by closing date of the origin, work item number, follow-up
 // number. Entries: { id, origin, text, state, closedAt, by, malformed (malformed closing lines) }.
 export function openFollowUps(origins, citers) {
-  const entries = origins.flatMap(({ id: origin, doneAt, reportText }) => parseFollowUps(reportText, VOCABULARY).flatMap((followUp) => {
+  const entries = origins.flatMap(({ id: origin, doneAt, reportText, vocabulary }) => parseFollowUps(reportText, vocabulary).flatMap((followUp) => {
     const citing = citersOf(citers, origin, followUp.id)
     const { state, by } = followUpState(followUp, citing)
     return state === 'closed'

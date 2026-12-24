@@ -19,7 +19,8 @@ import { defaultBranchOf, netDiffOf } from './integration.mjs'
 import { readSpecHeaders } from './pointer.mjs'
 import { workItemIndex, isEpic, needsIndex } from './relations.mjs'
 import { reviewFacts } from './review.mjs'
-import { requireWorkItemVocabulary, shownSpecPath, updateSpec } from './spec.mjs'
+import { requireWorkItemVocabulary, shownSpecPath } from './language.mjs'
+import { updateSpec } from './spec.mjs'
 
 // ---------- Close commands ----------
 

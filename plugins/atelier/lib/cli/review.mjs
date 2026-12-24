@@ -25,7 +25,8 @@ import { requireActiveWorkItem } from './identifiers.mjs'
 import { workItemIndex, needsIndex } from './relations.mjs'
 import { integrationBranchOf, integrationRefsOf, withoutSpikeRevertedFiles } from './integration.mjs'
 import { codeFilesSince, sliceDeliveredFiles } from './slices.mjs'
-import { requireWorkItemVocabulary, updateSpec } from './spec.mjs'
+import { requireWorkItemVocabulary } from './language.mjs'
+import { updateSpec } from './spec.mjs'
 import { testFilesChangedSince } from './tdd.mjs'
 
 // ---------- Review facts and set-reviewed ----------

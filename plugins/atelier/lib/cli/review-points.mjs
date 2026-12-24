@@ -7,7 +7,7 @@ import { nextReviewIds } from '../review-points.mjs'
 import { reviewValidation } from '../review-points-validation.mjs'
 import { resolveSupervision } from '../spec.mjs'
 import { reviewSummary } from './review.mjs'
-import { configFileLabel, requireWorkItemVocabulary } from './spec.mjs'
+import { configFileLabel, requireWorkItemVocabulary } from './language.mjs'
 import { findProjectRoot, requireConfig } from './common.mjs'
 import { requireActiveWorkItem } from './identifiers.mjs'
 

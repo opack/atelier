@@ -14,7 +14,7 @@ import { CLOSED_STATUSES } from '../relations.mjs'
 import { adrTraceRefusal } from '../review-traces.mjs'
 import { catFileBatch, findProjectRoot, gitOutput, gitRaw, gitUserName, readTemplate, requireConfig, today } from './common.mjs'
 import { currentBranch, requireActiveWorkItem } from './identifiers.mjs'
-import { requireWorkItemVocabulary } from './spec.mjs'
+import { requireWorkItemVocabulary } from './language.mjs'
 
 const NAME = FIXED_NAMES.adr
 const USAGE = `Usage : atelier ${NAME} new <slug> <titre> | atelier ${NAME} list [--json] | atelier ${NAME} accept <NNNN> [--check] | atelier ${NAME} reject <NNNN>`

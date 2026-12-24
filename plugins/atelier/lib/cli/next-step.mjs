@@ -8,7 +8,7 @@ import { companionFolderNotice, copyNotice, copyState, excludesAtelier, ignoredC
 import { excludeFilePath, localSettingsVersioned } from './companion.mjs'
 import { comparablePath, companionInTree, registeredAsCompanion } from './companion-roots.mjs'
 import { conventionsOf } from '../conventions.mjs'
-import { codeCommittedMatters, companionProblemStep, nextAction, nextStep } from '../next-step.mjs'
+import { codeCommittedMatters, companionProblemStep, nextAction, unreadableStep } from '../next-step.mjs'
 import { forkOf, isOnBranch, unattachedWorkItems } from '../pointer.mjs'
 import { reviewTraces } from '../review-traces.mjs'
 import { sliceLabel, sliceState } from '../slices.mjs'
@@ -24,7 +24,7 @@ import { readPointer, readSpecHeaders } from './pointer.mjs'
 import { workItemIndex, formatRelations, needsIndex, relationsSummary } from './relations.mjs'
 import { reviewSummary } from './review.mjs'
 import { resumedSliceFact, sliceDeliveredFiles, slicePosition } from './slices.mjs'
-import { configFileLabel } from './spec.mjs'
+import { activeUnreadable, configFileLabel, configLanguageProblem, unreadableText } from './language.mjs'
 import { readBypass } from './write-guard.mjs'
 
 // ---------- Status and session start ----------
@@ -107,6 +107,11 @@ function specGaps(projectRoot, config, workItem) {
   return checkSpecParts(readFileSync(join(workItem.directory, FIXED_NAMES.spec), 'utf8'), config, configFileLabel(projectRoot, config)).problems
 }
 
+// The slices of the work item as the summaries show them: none read for an unreadable one.
+function shownSlicePosition(workItem, unreadable) {
+  return unreadable ? { slice: null, sliceCount: null, sliceTdd: null } : slicePosition(workItem)
+}
+
 // The active work item and the facts its next step comes from. `indexNeeded(workItem)` says whether the
 // index of all work items (every branch, the costly part) is built: the status needs it for any work item
 // with relations, the session title only for an EPIC (its children give the next step). The parameter only
@@ -115,11 +120,18 @@ function specGaps(projectRoot, config, workItem) {
 export function activeState(projectRoot, config, indexNeeded) {
   const { branch, workItem, source, candidates } = activeWorkItem(projectRoot, config)
   const index = workItem?.spec && indexNeeded(workItem) ? workItemIndex(projectRoot, config) : null
-  const review = reviewSummary(projectRoot, config, workItem, index)
   const relations = index ? relationsSummary(projectRoot, config, workItem, index) : null
+  // Nothing is read from the documents of an unreadable work item: only its header counts.
+  const unreadable = activeUnreadable(config, workItem)
+  if (unreadable) {
+    const review = { reviewedCommit: null, reviewState: 'none', reviewProblems: [] }
+    const next = unreadableStep(unreadableText(projectRoot, config, workItem.id, unreadable))
+    return { branch, workItem, source, candidates, index, review, relations, codeCommitted: null, next, unreadable }
+  }
+  const review = reviewSummary(projectRoot, config, workItem, index)
   const codeCommitted = codeCommittedFact(projectRoot, config, workItem, review.reviewState, index)
   const next = nextAction(workItem, review.reviewState, relations?.children, codeCommitted, candidates, branch)
-  return { branch, workItem, source, candidates, index, review, relations, codeCommitted, next }
+  return { branch, workItem, source, candidates, index, review, relations, codeCommitted, next, unreadable }
 }
 
 // Reads the state of the project and of its active work item: { summary, workItem }. `summary` is the
@@ -135,7 +147,8 @@ export function readStatus(options) {
   if (!config) {
     return { summary: { installed: false }, workItem: null }
   }
-  const { branch, workItem, source, candidates, index, review, relations, codeCommitted, next } = activeState(projectRoot, config, needsIndex)
+  const { branch, workItem, source, candidates, index, review, relations, codeCommitted, next, unreadable } = activeState(projectRoot, config, needsIndex)
+  const languageProblem = configLanguageProblem(projectRoot, config)
   const bypass = readBypass(projectRoot, branch)
   const base = workItem?.spec ? workItemBaseOf(projectRoot, config, workItem, index) : null
   if (base?.warning) {
@@ -151,6 +164,7 @@ export function readStatus(options) {
     copyConfigured: options.includes('--json') ? copyConfigured(projectRoot, roots) : null,
     companionProblem: null,
     ignoredCompanion: roots.ignoredCompanion,
+    ...(languageProblem && { languageProblem }),
     branch,
     // Only the JSON output carries it (full hash of HEAD, to write in a review section).
     head: options.includes('--json') ? gitOutput(projectRoot, ['rev-parse', 'HEAD']) : null,
@@ -164,10 +178,11 @@ export function readStatus(options) {
           title: workItem.spec?.data.title ?? null,
           type: workItem.spec?.data.type ?? null,
           status: workItem.spec?.data.status ?? null,
-          testDrivenPhase: workItem.spec ? testDrivenPhase(workItem) : null,
+          ...(unreadable && { unreadable }),
+          testDrivenPhase: workItem.spec && !unreadable ? testDrivenPhase(workItem) : null,
           testsCommit: workItem.spec?.data.tests_commit || null,
-          ...slicePosition(workItem),
-          resumedSlice: options.includes('--json') ? resumedSliceFact(projectRoot, config, workItem) : null,
+          ...shownSlicePosition(workItem, unreadable),
+          resumedSlice: options.includes('--json') && !unreadable ? resumedSliceFact(projectRoot, config, workItem) : null,
           ...review,
           codeCommitted,
           reviewTraces: workItem.spec ? reviewTraces(workItem.spec.data) : null,
@@ -207,7 +222,11 @@ export function commandStatus(options) {
     console.log(JSON.stringify({ lines, footer: bandFooter(lines) }))
     return
   }
-  console.log(formatStatus(summary, sliceState(workItem).model))
+  console.log(formatStatus(summary, sliceModelOf(summary, workItem)))
+}
+
+function sliceModelOf(summary, workItem) {
+  return summary.workItem?.unreadable ? 'none' : sliceState(workItem).model
 }
 
 // `sliceModel`: slice model of the work item (see sliceState), to tell a single-slice work item from the others.
@@ -262,6 +281,9 @@ function formatStatus(summary, sliceModel) {
     }
   }
   lines.push(...(summary.checksProblems ?? []))
+  if (summary.languageProblem) {
+    lines.push(summary.languageProblem)
+  }
   if (summary.bypass) {
     lines.push(`⚠️ Débrayage actif depuis ${summary.bypass.at} : ${summary.bypass.reason}. Spec et bilan à écrire après coup.`)
   }
@@ -299,19 +321,17 @@ export function hookSessionStart() {
     if (notices.length > 0) console.log(notices.join('\n'))
     return
   }
-  const { branch, workItem, source, candidates } = activeWorkItem(projectRoot, config)
-  const index = workItem?.spec && needsIndex(workItem) ? workItemIndex(projectRoot, config) : null
-  const review = reviewSummary(projectRoot, config, workItem, index)
-  const relations = relationsSummary(projectRoot, config, workItem, index)
+  const { branch, workItem, source, candidates, review, relations, next, unreadable } = activeState(projectRoot, config, needsIndex)
   const summary = {
     branch,
+    languageProblem: configLanguageProblem(projectRoot, config),
     workItemSource: source,
-    workItem: workItem ? { id: workItem.id, title: workItem.spec?.data.title, type: workItem.spec?.data.type, status: workItem.spec?.data.status, files: workItem.files, ...supervisionFacts(projectRoot, config, workItem), ...(workItem.spec ? slicePosition(workItem) : {}), ...review, relations } : null,
+    workItem: workItem ? { id: workItem.id, title: workItem.spec?.data.title, type: workItem.spec?.data.type, status: workItem.spec?.data.status, files: workItem.files, ...(unreadable && { unreadable }), ...supervisionFacts(projectRoot, config, workItem), ...(workItem.spec ? shownSlicePosition(workItem, unreadable) : {}), ...review, relations } : null,
     bypass: readBypass(projectRoot, branch),
-    nextStep: nextStep(workItem, review.reviewState, relations?.children, codeCommittedFact(projectRoot, config, workItem, review.reviewState, index), candidates, branch),
+    nextStep: next.step,
   }
   const statusText = summary.workItem
-    ? formatStatus({ ...summary, workItem: { ...summary.workItem, specProblems: [] } }, sliceState(workItem).model)
+    ? formatStatus({ ...summary, workItem: { ...summary.workItem, specProblems: [] } }, sliceModelOf(summary, workItem))
     : formatStatus(summary)
   const lines = [...notices, 'Projet géré avec atelier (process IA : chantiers, spec signée avant le code, tests d\'abord, bilan).']
   if (roots.mode === 'companion') {

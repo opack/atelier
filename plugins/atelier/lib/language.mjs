@@ -11,13 +11,21 @@ const DEFAULT_LANGUAGE = 'fr'
 // The `language` key of `source`, French when the key is absent. A declared value that is not a known
 // language (empty and null included) is an error, never a fallback.
 function declaredLanguage(source, origin) {
-  if (!Object.hasOwn(source, 'language')) {
-    return DEFAULT_LANGUAGE
+  const problem = languageProblem(source)
+  if (problem) {
+    throw new Error(languageMessage(origin, problem.value))
   }
-  if (!LANGUAGES.includes(source.language)) {
-    throw new Error(`${origin} : « language » vaut ${JSON.stringify(source.language)} (valeurs admises : ${LANGUAGES.join(', ')}).`)
-  }
-  return source.language
+  return Object.hasOwn(source, 'language') ? source.language : DEFAULT_LANGUAGE
+}
+
+// { key, value } when `source` declares a `language` that is not a known one, else null.
+export function languageProblem(source) {
+  return Object.hasOwn(source, 'language') && !LANGUAGES.includes(source.language) ? { key: 'language', value: source.language } : null
+}
+
+// What is said of an unknown language held by `origin` (a spec or the configuration file).
+export function languageMessage(origin, value) {
+  return `${origin} : « language » vaut ${JSON.stringify(value)} (valeurs admises : ${LANGUAGES.join(', ')}).`
 }
 
 // The language of a work item, from the header data of its spec: it never follows the project's.

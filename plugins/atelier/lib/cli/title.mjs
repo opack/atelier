@@ -2,7 +2,8 @@
 
 import { existsSync, readFileSync } from 'node:fs'
 import { join } from 'node:path'
-import { FIXED_NAMES } from '../common.mjs'
+import { FIXED_NAMES, parseFrontMatter } from '../common.mjs'
+import { languageProblem, workItemVocabulary } from '../language.mjs'
 import { isOnBranch } from '../pointer.mjs'
 import { lotOrderOf } from '../epic-lots.mjs'
 import { parseRelations } from '../relations.mjs'
@@ -28,12 +29,16 @@ export function resolveFormat(argumentList, environment = process.env) {
 }
 
 // The order of the lot citing the work item in the plan of its parent EPIC, read in the current tree
-// (working files included) from the folder of the EPIC: no index of branches. '' when there is none.
+// (working files included) from the folder of the EPIC, in its language: no index of branches. '' when there
+// is none, or when the EPIC is unreadable.
 function lotOf(projectRoot, config, id, parents) {
   const epic = epicIdOf(parents)
   const directory = epic && findWorkItemDirectory(projectRoot, config, epic)
   const planPath = directory && join(directory, FIXED_NAMES.plan)
-  return planPath && existsSync(planPath) ? lotOrderOf(readFileSync(planPath, 'utf8'), id) : ''
+  if (!planPath || !existsSync(planPath)) return ''
+  const specPath = join(directory, FIXED_NAMES.spec)
+  const data = existsSync(specPath) ? parseFrontMatter(readFileSync(specPath, 'utf8')).data : {}
+  return languageProblem(data) ? '' : lotOrderOf(readFileSync(planPath, 'utf8'), id, workItemVocabulary(data))
 }
 
 // The summary facts of the active work item, from the light state (the index of all branches only for an
@@ -42,10 +47,11 @@ function lotOf(projectRoot, config, id, parents) {
 export function activeTitleFacts(projectRoot, resolved = resolveConfig(projectRoot)) {
   const { config, roots } = resolved
   if (roots.problem || !config) return null
-  const { branch, workItem, next } = activeState(projectRoot, config, isEpic)
+  const { branch, workItem, next, unreadable } = activeState(projectRoot, config, isEpic)
   if (!workItem?.spec) return null
   const { data } = workItem.spec
-  const { slice, sliceCount } = sliceState(workItem)
+  // The slices of an unreadable work item are in a plan that is not read.
+  const { slice, sliceCount } = unreadable ? { slice: null, sliceCount: null } : sliceState(workItem)
   const parents = parseRelations(data).parent
   return {
     id: workItem.id,

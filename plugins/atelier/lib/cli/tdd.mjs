@@ -32,7 +32,8 @@ import {
 import { requireActiveWorkItem } from './identifiers.mjs'
 import { integrationBranchOf, integrationRefsOf, withoutSpikeRevertedFiles } from './integration.mjs'
 import { codeFilesSince } from './slices.mjs'
-import { appendAmendment, requireWorkItemVocabulary, updateSpec } from './spec.mjs'
+import { requireWorkItemVocabulary } from './language.mjs'
+import { appendAmendment, updateSpec } from './spec.mjs'
 
 // ---------- Test commands ----------
 

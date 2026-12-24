@@ -4,11 +4,11 @@ import { readFileSync, writeFileSync } from 'node:fs'
 import { join } from 'node:path'
 import { atelierRootOf, parseFrontMatter, setFrontMatterValues, toProjectRelativePath, FIXED_NAMES } from '../common.mjs'
 import { hasRelations, relationProblems } from '../relations.mjs'
-import { configFile } from '../companion.mjs'
 import { reducedCommandProblems } from '../checks.mjs'
 import { signTraceRefusal } from '../review-traces.mjs'
 import { appendAmendmentEntry, checkSpecParts, resolveSupervision } from '../spec.mjs'
-import { workItemLanguage, workItemVocabulary } from '../language.mjs'
+import { workItemVocabulary } from '../language.mjs'
+import { configFileLabel, requireSpecLanguage, shownSpecPath } from './language.mjs'
 import { findProjectRoot, gitUserName, loadConfigOrFail, requireConfig, today } from './common.mjs'
 import { currentBranch, requireActiveWorkItem } from './identifiers.mjs'
 import { lotWarningFor } from './epic-lots.mjs'
@@ -25,33 +25,9 @@ export function updateSpec(projectRoot, config, values) {
   return { workItem, specPath }
 }
 
-// The path of the spec as the commands show it: relative to the atelier root, absolute in a companion
-// (the documents are outside the project, where the agent works).
-export function shownSpecPath(projectRoot, config, specPath) {
-  return config.mode === 'companion' ? specPath : toProjectRelativePath(atelierRootOf(projectRoot, config), specPath)
-}
-
 export function appendAmendment(specPath, entry) {
   const text = readFileSync(specPath, 'utf8')
   writeFileSync(specPath, appendAmendmentEntry(text, entry, workItemVocabulary(parseFrontMatter(text).data)))
-}
-
-// The vocabulary of the documents of the work item, for a command about to read them: an unknown
-// language is refused first, with the spec named.
-export function requireWorkItemVocabulary(projectRoot, config, workItem) {
-  const data = workItem.spec?.data ?? {}
-  requireSpecLanguage(data, shownSpecPath(projectRoot, config, join(workItem.directory, FIXED_NAMES.spec)))
-  return workItemVocabulary(data)
-}
-
-// A spec in an unknown language cannot be read: refused, with the file named.
-function requireSpecLanguage(data, shownPath) {
-  try {
-    workItemLanguage(data, shownPath)
-  } catch (error) {
-    console.error(error.message)
-    process.exit(2)
-  }
 }
 
 // Spec problems, relations included when atelier is installed, and the configuration problem apart:
@@ -138,11 +114,4 @@ export function commandSign() {
     signed_at: today(),
   })
   console.log(shownSpecPath(projectRoot, config, specPath))
-}
-
-// How the configuration file is named in the supervision problems shown by status: relative to the
-// project, absolute in a companion (see shownSpecPath).
-export function configFileLabel(projectRoot, config) {
-  const file = configFile(atelierRootOf(projectRoot, config))
-  return config.mode === 'companion' ? file : toProjectRelativePath(atelierRootOf(projectRoot, config), file)
 }

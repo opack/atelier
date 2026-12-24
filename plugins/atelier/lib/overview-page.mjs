@@ -32,7 +32,9 @@ export const TEXTS = {
     'epic-children': 'en attente de ses enfants',
     'epic-close': 'enfants clos : à clôturer',
     'epic-abandon': 'enfants clos, aucun livré : à abandonner',
+    unreadable: 'illisible',
   },
+  unreadableStep: (label, key, value) => `${label} (${key} : « ${value} »)`,
   fallbackReasons: {
     'parent-not-found': (parent) => `le parent ${parent} est introuvable dans les branches du projet`,
     'parent-cycle': (parent) => `cycle rel_parent sur ${parent}`,
@@ -142,13 +144,17 @@ function sliceText(slice) {
   return slice ? TEXTS.slice(slice.current, slice.count) : ''
 }
 
+function workItemStep(item) {
+  return item.unreadable ? TEXTS.unreadableStep(stepLabel(item.step), item.unreadable.key, item.unreadable.value) : stepLabel(item.step)
+}
+
 function workItemRow(item, { delivery }) {
   const cells = [
     item.id,
     item.type,
     item.title,
     item.status,
-    stepLabel(item.step),
+    workItemStep(item),
     sliceText(item.slice),
     item.branch ?? '',
     item.location ?? TEXTS.here,
