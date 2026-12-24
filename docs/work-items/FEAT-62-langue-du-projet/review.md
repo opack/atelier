@@ -365,3 +365,23 @@ Informations : remarques du relecteur sans rien à trancher, sans identifiant ; 
   - Le commentaire de `configLanguageProblem` ne cite que `status`, alors que `template` et `check-process` s'en servent aussi.
   - Sans test, cas rares : plusieurs chantiers candidats, argument en trop après `--language en`.
 - Bilan de la revue : une correction directe, une décision reportée.
+
+## Revue 2 : tranche 10 : 2026-12-24
+- Commit revu : 05825b8282a1cf66df092c03ad306b0f9ad2d059
+- Base : 3d6001e10c73a96635289cd4291392c22ba14c4f
+- Corrections depuis la revue 1 : 3159c8f
+
+### Bloquant
+| Point | Fichier | Traitement |
+|---|---|---|
+| Aucun | | |
+
+### À discuter
+| Point | Fichier | Traitement |
+|---|---|---|
+| Aucun | | |
+
+- Informations :
+  - La ligne d'usage ne liste pas les noms de templates admis.
+  - Aucun test ne vérifie la ligne d'usage ni l'appel sans nom : texte d'aide.
+- Bilan de la revue : RD13 réglé, aucun point nouveau.
