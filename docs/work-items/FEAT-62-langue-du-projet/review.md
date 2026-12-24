@@ -446,3 +446,25 @@ Informations : remarques du relecteur sans rien à trancher, sans identifiant ; 
   - `lib/language.mjs` : « français → anglais » et « template anglais » écrits en dur, à reprendre si une troisième langue s'ajoute.
   - `test/helpers-language.mjs` : deux imports du même fichier, pour ne pas toucher une ligne figée.
 - Bilan de la revue : AC-12 et la part d'AC-5 vérifiés, dont un essai réel en `en` et en `de` ; aucun point, écart OD39 reporté au bilan.
+
+## Revue 1 : tranche 13 : 2026-12-24
+- Commit revu : 9738722381dc9c4dea34e59c9565b4f36cce1462
+- Base : 82d9b11391ba8af91cdfddd115ea0afcc80974e1
+
+### Bloquant
+| Point | Fichier | Traitement |
+|---|---|---|
+| Aucun | | |
+
+### À discuter
+| Point | Fichier | Traitement |
+|---|---|---|
+| RD17. Le tableau des codes renommés oublie `slice` de `status --json` | `site/projet/installation.md:109` | corrigé (6c02723) |
+| RD18. « Langue inconnue » définit le chantier illisible sans parler de `slice` | `site/reference/configuration.md:181` | corrigé (6c02723) |
+| RD19. Le site promet un signalement que la CLI ne fait pas toujours | `site/reference/configuration.md:177` | corrigé (6c02723) |
+
+- Informations :
+  - L'annonce ne dit pas que les specs closes n'ont pas à être corrigées pour leurs titres ou leurs libellés seuls.
+  - « Initialiser un projet » ne cite pas la proposition de `language`, décrite dans `commandes.md` et `configuration.md`.
+  - « Décision » / « Decision » illustre la comparaison des titres d'une spec, alors que ce sont des titres d'ADR : corrigé avec RD19, même phrase.
+- Bilan de la revue : AC-17 couvert, valeurs de la tranche 14 conformes à la spec, lectures devenues strictes toutes annoncées ; trois corrections de texte.
