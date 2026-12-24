@@ -61,7 +61,7 @@ Une tranche qui ne livre que des documents du dossier du chantier (journal, ADR 
 - Tranche 14, commits : un commit par chantier corrigé, que `atelier check-commits` signalera ; une exception acceptée unique dans `review.md`.
 - Après la fusion : les chantiers d'autres branches et des compagnons qui portent `slice: chantier` sont `unreadable` jusqu'à correction à la main : annonce au site et au bilan.
 - Tranche 14, clôture d'un EPIC : un enfant illisible ne doit pas la faire planter (`childReviewsOf`, `lib/close.mjs`).
-- Tranche 14, chantier illisible : `unreadableCause`, `unreadableText` et le type `key: 'language'` d'`overview.d.ts` ne connaissent que `language` ; les généraliser à `slice`.
+- Tranche 14, chantier illisible : `unreadableCause`, `unreadableText` et le type `key: 'language'` d'`overview.d.ts` ne connaissent que `language` ; les généraliser à `slice`. Toute valeur de `slice` qui n'est ni un numéro de tranche ni `work-item` rend le chantier illisible, pas seulement `chantier` (le site le dit).
 - Tranche 14, tests d'OD32 et OD33 : fin de tour d'un chantier illisible en « tests d'abord » (aucun contrôle lancé) ; `atelier title` quand le chantier actif ou son EPIC est illisible ; segment « illisible » du bandeau.
 - Avant la fusion : la version annoncée sur le site (0.41.0) doit être celle que donne `npm run version:minor`.
 - Performance : `npm run measure:tests` avant la tranche 1 et après la tranche 14.

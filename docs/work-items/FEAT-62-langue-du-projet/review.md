@@ -468,3 +468,22 @@ Informations : remarques du relecteur sans rien à trancher, sans identifiant ; 
   - « Initialiser un projet » ne cite pas la proposition de `language`, décrite dans `commandes.md` et `configuration.md`.
   - « Décision » / « Decision » illustre la comparaison des titres d'une spec, alors que ce sont des titres d'ADR : corrigé avec RD19, même phrase.
 - Bilan de la revue : AC-17 couvert, valeurs de la tranche 14 conformes à la spec, lectures devenues strictes toutes annoncées ; trois corrections de texte.
+
+## Revue 2 : tranche 13 : 2026-12-24
+- Commit revu : 4237c40843ad668a833d7e6beff28be5ff3fbe46
+- Base : 82d9b11391ba8af91cdfddd115ea0afcc80974e1
+- Corrections depuis la revue 1 : 6c02723
+
+### Bloquant
+| Point | Fichier | Traitement |
+|---|---|---|
+| Aucun | | |
+
+### À discuter
+| Point | Fichier | Traitement |
+|---|---|---|
+| RD19 (repris). Le site promet un signalement que la CLI ne fait pas toujours | `site/reference/configuration.md:177` | corrigé (a8a06f4) : forme, sans nouvelle revue |
+
+- Informations :
+  - Dans un plan anglais, « — sans livrable de code » passe `check-plan` sans message ; `set-reviewed` refuse ensuite la tranche comme vide, sans citer le terme attendu.
+- Bilan de la revue : RD17 et RD18 réglés ; RD19 corrigé en partie seulement, reste une correction de forme.
