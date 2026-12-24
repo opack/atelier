@@ -250,3 +250,23 @@ Informations : remarques du relecteur sans rien à trancher, sans identifiant ; 
 
 - Informations : Aucune
 - Bilan de la revue : les quatre corrections vérifiées, déplacement sans perte, liens et ancres présents dans le site construit.
+
+## Revue 1 : chantier : 2026-12-24
+- Commit revu : 4f25506
+- Base : 3ffa26b (origin/main)
+
+### Bloquant
+| Point | Fichier | Traitement |
+|---|---|---|
+| Aucun | | |
+
+### À discuter
+| Point | Fichier | Traitement |
+|---|---|---|
+| RD14. Limites cite un signataire « Claude » qu'atelier n'écrit plus | `site/reference/limites.md` | corrigé (1993755) |
+| RD15. Les réservations de numéros comptent comme commits non rattachés | `lib/cli/history.mjs`, `site/reference/commandes.md` | corrigé (1993755) : dit sur le site. Exclure la branche est écarté : du code, un test et un amendement pour un nombre indicatif |
+
+- Informations :
+  - `overview-follow-ups-command.test.mjs` (FEAT-88 AC-10) : un commentaire compte trois appels pour la recherche des fusions, elle en fait deux ; la borne reste juste.
+  - La version mineure prévue au plan se monte à la clôture : `/atelier:close minor`.
+- Bilan de la revue : fusion de `main` relue sans écart, 18 appels git sur ce dépôt, environ 0,6 s. AC-1 à AC-18 ont chacun un test ; AC-19 vérifié par relecture.
