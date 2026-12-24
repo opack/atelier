@@ -318,3 +318,9 @@ Une entrée écrite par l'IA sans accord de l'utilisateur, à tout niveau de sup
 - Options écartées : garder l'arrêt en nommant la spec, ce qui couperait le filet de sécurité ; signaler ou refuser la spec liée dans `check-spec`.
 - Raison : les contrôles ne dépendent pas de la langue. Une spec liée illisible est improbable, car `sign` refuse une langue inconnue.
 - Conséquence : la clôture d'un EPIC dont un enfant est illisible se traite à la tranche 14, où `slice: chantier` rend une spec illisible.
+
+## 2026-12-24 : OD31, chemin de la spec d'un chantier illisible en compagnon
+- Contexte : la forme `unreadable: { file, key, value }` ne dit pas ce que vaut `file` quand les documents vivent dans un compagnon.
+- Décision : dans le JSON, `file` est relatif à la racine du dépôt des documents, dans les deux modes. Les messages (`follow-ups`, `list --ready`, `status`, démarrage de session, fin de tour) donnent le chemin absolu en compagnon, comme les refus existants.
+- Options écartées : un chemin absolu partout en compagnon, qui désignerait un fichier absent du disque pour un chantier d'une autre branche ; ne rien fixer.
+- Conséquence : deux tests en compagnon, un pour le JSON et un pour les messages.
