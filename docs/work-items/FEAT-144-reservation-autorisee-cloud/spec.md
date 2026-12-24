@@ -10,6 +10,7 @@ created_at: 2026-12-24
 signed_by:
 signed_at:
 rel_origin: FEAT-125
+spec_reviewed_at: 2026-12-24
 ---
 
 # FEAT-144 Autoriser d'avance la réservation des numéros en session cloud
