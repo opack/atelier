@@ -111,7 +111,7 @@ describe('atelier move: official branch found only after the fetch', () => {
 })
 
 describe('atelier move: the remedy when the fetch does not succeed', () => {
-  it('sans remote : aucune récupération, le déplacement remède a lieu comme aujourd’hui, sans avertissement [FIX-123 AC-11]', () => {
+  it('sans remote : aucune récupération, le déplacement remède a lieu, sans avertissement [FIX-123 AC-11]', () => {
     const directory = onOldDeclaringB(makeRepository('main'))
 
     const { run, fetches } = tracedMove(directory, [])
@@ -204,7 +204,7 @@ describe('atelier move <ID> <t>: a target absent from the known refs', () => {
     assert.deepEqual(result, { id: 'FEAT-1', actions: [['switch', '-c', 'feat/t', '--track', 'origin/feat/t']] })
   })
 
-  it('sans remote : aucune récupération, t est créée depuis la branche officielle comme aujourd’hui [FIX-123 AC-12]', () => {
+  it('sans remote : aucune récupération, t est créée depuis la branche officielle [FIX-123 AC-12]', () => {
     const directory = makeRepository('main')
     branchWith(directory, 'feat/x', [{ id: 'FEAT-1' }])
     git(directory, 'switch', '-q', 'main')

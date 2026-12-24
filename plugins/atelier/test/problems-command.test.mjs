@@ -8,10 +8,9 @@ import { commitAll, run } from './helpers-overview.mjs'
 
 // `atelier list --problems` (FEAT-89 slice 2): its JSON, the same as the `problems` key of
 // `atelier overview --json`, its text, its exit code; and the line of `atelier list` that points to
-// it when there are duplicates, in place of the former warning of `warnDuplicates`.
+// it when there are duplicates.
 
 const PROBLEMS_KEYS = ['bypasses', 'duplicates', 'epicPlans', 'stale', 'staleDays', 'warnings']
-const FORMER_WARNING = /plusieurs dossiers dans l’arbre courant/
 const POINTER = /atelier list --problems/
 
 const typesPath = fileURLToPath(new URL('../types/overview.d.ts', import.meta.url))
@@ -78,7 +77,7 @@ describe('atelier list --problems --json', () => {
     }
   })
 
-  it('identique à la clé problems de atelier overview --json, dont schemaVersion vaut toujours 1 [FEAT-89 AC-1]', () => {
+  it('identique à la clé problems de atelier overview --json, dont schemaVersion vaut 1 [FEAT-89 AC-1]', () => {
     const directory = duplicatesWorld()
     const problems = problemsOf(directory)
     const result = run(directory, 'overview', '--json')
@@ -161,7 +160,6 @@ describe('the line of atelier list that points to --problems', () => {
     assert.equal(errors.length, 1, after.stderr)
     assert.match(errors[0], /doublon/i)
     assert.match(errors[0], POINTER)
-    assert.doesNotMatch(after.stderr, FORMER_WARNING)
   })
 
   it('doublon de numéro : list en texte écrit aussi la ligne de renvoi [FEAT-89 AC-7]', () => {
@@ -173,14 +171,13 @@ describe('the line of atelier list that points to --problems', () => {
     assert.match(result.stderr, POINTER)
   })
 
-  it('list --json, --ready, --ready --json et --problems : ni l’ancien avertissement ni la ligne de renvoi [FEAT-89 AC-7]', () => {
+  it('list --json, --ready, --ready --json, --problems et --problems --json avec un doublon : rien sur la sortie d’erreur [FEAT-89 AC-7]', () => {
     const directory = cleanWorld()
     duplicateDirectory(directory, 'FEAT-3')
     for (const cliArguments of [['--json'], ['--ready'], ['--ready', '--json'], ['--problems'], ['--problems', '--json']]) {
       const result = run(directory, 'list', ...cliArguments)
       assert.equal(result.status, 0, `${cliArguments.join(' ')} : ${result.output}`)
-      assert.doesNotMatch(result.stderr, FORMER_WARNING, cliArguments.join(' '))
-      assert.doesNotMatch(result.stderr, POINTER, cliArguments.join(' '))
+      assert.equal(result.stderr, '', cliArguments.join(' '))
     }
   })
 
