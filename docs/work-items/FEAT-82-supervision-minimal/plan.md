@@ -22,8 +22,8 @@ Trois blocs : la règle de validation des revues, la commande `atelier decisions
 - `plugins/atelier/lib/decisions.mjs` : assemblage, ordre, rendu ; `decisions-entries.mjs` : journal, points `OB`, marqueur ; `decisions-slices.mjs` : bornes ; `decisions-frozen-tests.mjs` : réouvertures et assertions perdues ; `decisions-proofs.mjs` (tranche 6) : lecture et rattachement des preuves.
 - `plugins/atelier/lib/decisions-slices.mjs` : `sliceTddReasons`, à part, sans ajouter de clé à `planSlices`.
 - `plugins/atelier/lib/common.mjs` : borne de fin de `codeLogArguments` ; `vocabulary.mjs` : termes nouveaux ; `cli.mjs` : table des commandes.
-- `plugins/atelier/lib/cli/decisions.mjs` : lectures du disque et de git ; `lib/cli/slices.mjs` et `lib/cli/tdd.mjs` : borne de fin.
-- `plugins/atelier/test/` : `review-points-validation*.test.mjs` et nouveaux `decisions*.test.mjs`.
+- `plugins/atelier/lib/cli/decisions.mjs` : lectures du disque et de git ; `lib/cli/slices.mjs` et `lib/cli/tdd.mjs` : borne de fin ; `lib/slices.mjs` : `SLICES_HEADING` exporté.
+- `plugins/atelier/test/` : `review-points-validation*.test.mjs` et nouveaux `decisions*.test.mjs`, avec `helpers-decisions.mjs`.
 - Après la fusion de FEAT-81 seulement :
   - skills `plan`, `write-tests`, `build`, `review`, `sign` ; `autopilot` ; agents `planner`, `test-writer`, `test-reviewer`, `implementer`, `overfit-checker`, `reviewer`, `step-runner` ; templates `plan.md`, `review.md`, `spec-ref.md`, `spec-tec.md` ;
   - `site/` : `fondations/supervision.md`, `agent/{autopilot,modes,responsabilites}.md`, `cycle/{conception,signature,tests,implementation,revue}.md`, `reference/{commandes,limites,glossaire,mises-a-jour}.md`, `guide/vue-ensemble.md`, `projet/pret-pour-ia.md` ;

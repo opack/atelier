@@ -432,3 +432,22 @@ Informations : remarques du relecteur sans rien à trancher, sans identifiant ; 
   - AC-16 à AC-18 se concluent au bilan. AC-16 : l'ADR 0063 a été accepté par l'utilisateur le 2026-12-24, « Claude » au journal est le nom git de la session. AC-18 : tranches 1 et 2 validées par l'utilisateur, 3 à 10 par l'IA.
   - Avant la fusion : mesure sous Windows dans la CI de la PR ; aucun chantier signé `minimal` dans le projet en compagnon.
 - Bilan de la revue : trois corrections directes, aucune décision. Parcours complet en `minimal` déroulé à la main avec la CLI sur un dépôt neuf (ni skills ni sous-agents). Autopilot mené en mode `direct` (AC-17).
+
+## Revue 2 : chantier : 2026-12-24
+- Commit revu : a98055cfa348d5445a235fabf0e49ce32b572c30
+- Base : eb4dffb7cb47c98e031dc14fb0829e58693db7d0 (origin/main)
+- Corrections depuis la revue 1 : fe4c7f9, ade8f09, a98055c
+
+### Bloquant
+| Point | Fichier | Traitement |
+|---|---|---|
+| Aucun | | |
+
+### À discuter
+| Point | Fichier | Traitement |
+|---|---|---|
+| RD23 (repris). La liste des fichiers du plan ne décrit plus ce qui a été fait | `plan.md` | corrigé (`lib/slices.mjs` et `helpers-decisions.mjs` ajoutés dans le commit de cette revue) |
+
+- Informations :
+  - `site/fondations/supervision.md` : la phrase corrigée par RD24 est exacte mais enchaîne deux « : ».
+- Bilan de la revue : corrections vérifiées, une correction de forme. Autopilot mené en mode `direct` (AC-17).
