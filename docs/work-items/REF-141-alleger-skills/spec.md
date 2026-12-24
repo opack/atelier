@@ -91,7 +91,7 @@ Pour les fichiers plus petits : inventaire et relecture seulement. Pour une règ
 
 **Lieu des preuves** : un fichier par skill ou agent, `inventory/<nom>.md` dans le dossier du chantier, commité par `atelier commit-docs` : règles et emplacement, situations, écarts expliqués. Les réponses brutes ne sont pas gardées (SD7).
 
-**Référence** : l'ancien texte est celui du dernier commit de `main` fusionné dans la branche avant la tranche 1. Son hash est noté dans `decisions.md` ; il comprend donc le lot 1 d'EPIC-131, et le lot 2 s'il est livré. Une fusion de `main` qui touche ensuite une skill ou un agent ajoute ses règles à l'inventaire de ce fichier (SD10). Le commit `a421f42` ne sert qu'à mesurer la taille.
+**Référence** : l'ancien texte est celui du dernier commit de `main` fusionné dans la branche avant la tranche 1. Son hash est noté dans `decisions.md` ; il comprend donc le lot 1 d'EPIC-131, et le lot 2 s'il est livré. Une fusion de `main` qui touche ensuite une skill ou un agent ajoute ses règles à l'inventaire de ce fichier (SD10). Elle ne sert pas à mesurer le gain : la taille se compare au dernier `main` fusionné, qui contient déjà les ajouts des autres chantiers (AC-2).
 
 **Passe de couverture finale**, à la revue du chantier : une relecture indépendante de l'ensemble, fichier par fichier, fichiers de cas compris, compare la version livrée à la référence, complétée par les fusions de `main`, et valide que les mêmes cas sont couverts. Elle ne se contente pas des inventaires : elle repart des deux textes.
 
@@ -123,10 +123,10 @@ La règle de plafond et de chargement des spécificités à la demande s'impose 
 ## 7. Critère de fin
 <!-- Quand s'arrête-t-on ? Qu'est-ce qui est volontairement laissé en l'état ?
 Format : - AC-1 : Étant donné …, quand …, alors … -->
-La précision prime sur la taille : si un `SKILL.md` ne tient pas sous le plafond sans perdre une règle, il garde la règle et reçoit une exception nommée dans le test, avec sa raison. Le total est une cible, pas un motif de retrait (SD6).
+La précision prime sur la taille : si un `SKILL.md` ne tient pas sous le plafond sans perdre une règle, il garde la règle et reçoit une exception nommée dans le test, avec sa raison. La réduction de 30 % est un objectif, pas un motif de retrait (SD6).
 
 - AC-1 : Étant donné les `SKILL.md` livrés, quand `npm test` s'exécute, alors un test échoue pour tout `SKILL.md` de plus de 2 300 mots (environ 15 000 octets), en le nommant avec sa longueur, sauf exception nommée dans le test avec sa raison.
-- AC-2 : Étant donné les skills, leurs fichiers de cas et les agents livrés, quand on additionne leurs mots (`LC_ALL=C.UTF-8 wc -w`), alors le total vise 32 400 mots (EPIC-131, AC-6), et tout dépassement est expliqué au bilan, ajouts des autres chantiers à part ; un plafond total, fixé à la dernière tranche avec une petite marge, est vérifié par un test qui échoue en donnant le total et le plafond (EPIC-131, AC-8).
+- AC-2 : Étant donné les skills, leurs fichiers de cas et les agents livrés, quand on additionne leurs mots (`LC_ALL=C.UTF-8 wc -w`), alors le total vise 30 % de moins que celui du dernier commit de `main` fusionné dans la branche, mesuré de la même façon à la revue du chantier, et un écart est expliqué au bilan ; un plafond total, fixé à la dernière tranche avec une petite marge, est vérifié par un test qui échoue en donnant le total et le plafond (EPIC-131, AC-8).
 - AC-3 : Étant donné l'inventaire des règles de chaque skill et de chaque agent, quand la relecture indépendante est faite, alors chaque règle a un emplacement dans le nouveau texte ou une raison de retrait, chaque cas très limite retiré a l'accord de l'utilisateur consigné dans `decisions.md`, et aucune règle n'est ajoutée ni durcie. Vérifié en revue.
 - AC-4 : Étant donné les mises en situation des skills et des agents de plus de 10 Ko, quand on compare les réponses données avec l'ancien et le nouveau texte, alors aucun écart de conduite ne reste sans explication consignée. Vérifié en revue.
 - AC-5 : Étant donné un fichier de cas `skills/<skill>/<cas>.md`, quand `npm test` s'exécute, alors un test échoue si le `SKILL.md` de sa propre skill ne le cite pas, si une skill cite un fichier de cas absent, ou si un fichier de cas contient `$ARGUMENTS`, `${user_config.` ou `${CLAUDE_PLUGIN_ROOT}`.

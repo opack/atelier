@@ -27,3 +27,8 @@ Une entrée écrite par l'IA sans accord de l'utilisateur, à tout niveau de sup
 - Contexte : REF-131 et EPIC-131, signés le même jour dans deux sessions, portent le même numéro et visent le même travail.
 - Écarté : changer l'identifiant de REF-131, parce que sa spec est signée et qu'EPIC-135 et FEAT-134 le citent ; amender REF-131, parce que la collision de numéro resterait avec son propre parent ; ouvrir le lot 3 à part, parce que les mêmes textes seraient réécrits deux fois.
 - Conséquence : spec alignée sur le lot 3 (agents, règles qui passent dans la CLI, total en mots avec la prose déplacée) ; REF-131 abandonné. EPIC-135 (lot 4) attend désormais REF-141.
+
+## 2026-12-24 : la réduction se fixe en ratio, pas en nombre de mots
+- Contexte : 32 400 mots valaient 30 % de moins que la référence de l'EPIC ; les skills et les agents ont grossi depuis (46 338 mots, puis 53 492 le lendemain), et la même cible demanderait 39 %. EPIC-55 avait eu le même problème avec la durée des tests (AC-9, amendement du 2026-12-23).
+- Écarté : garder un total fixe et décompter à part les ajouts des autres chantiers, parce que ce décompte est à refaire à chaque fusion.
+- Conséquence : AC-2 vise 30 % de moins que le dernier `main` fusionné dans la branche. Le plafond testé reste un nombre, fixé en fin de chantier sur la taille obtenue. L'AC-6 d'EPIC-131 est à amender dans le même sens.
