@@ -293,3 +293,25 @@ Informations : remarques du relecteur sans rien à trancher, sans identifiant ; 
   - `build` compte le commit parmi les décisions à inscrire : au pire, une entrée en trop au dossier.
   - `site/cycle/implementation.md` dit encore que « test à revoir » va à l'utilisateur à tous les niveaux : tranche 10.
 - Bilan de la revue : trois points, deux corrections directes et une décision de l'utilisateur. Autopilot mené en mode `direct` (AC-17).
+
+## Revue 2 : tranche 8 : 2026-12-24
+- Commit revu : 76fbd8df9a15f1afa7cd4ee3be9fc38786b61395
+- Base : 2282dff0d78441601654816d9bf4ba94e8245c72 (slice_base)
+- Corrections depuis la revue 1 : 431ef40, ad634d9
+
+### Bloquant
+| Point | Fichier | Traitement |
+|---|---|---|
+| Aucun | | |
+
+### À discuter
+| Point | Fichier | Traitement |
+|---|---|---|
+| Aucun | | |
+
+- Informations :
+  - En compagnon, des lignes de lien test et critère écrites avant l'arrêt peuvent ne plus être reprises après le passage en TDD : cas rare, signalé par la revue.
+  - À la revue du chantier, « §1 à §3 » fait repasser `overfit-checker` sans que la CLI l'exige : au pire, un passage de plus.
+  - `site/cycle/tests.md` ne donne pas le chemin par `set-tdd yes` : tranche 10.
+- Bilan de la revue : aucun point. Autopilot mené en mode `direct` (AC-17).
+- Validée par : IA (supervision light et aucun point n’attend l’utilisateur)
