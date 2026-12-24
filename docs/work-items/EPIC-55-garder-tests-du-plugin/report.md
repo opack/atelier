@@ -80,6 +80,6 @@ Mesures de l'AC-9, le 2026-12-24, sur le code de `8e330a3` :
 ## 8. Verdict de revue
 EPIC sans branche d'intégration : pas de revue propre, chaque enfant a eu la sienne.
 
-- Verdict :
-- Validé par :
-- Date :
+- Verdict : accepté avec exception : la durée par test de l'AC-9 (0,153 s sous Windows, pour 0,135 s au plus)
+- Validé par : Opack
+- Date : 2026-12-24
