@@ -315,3 +315,25 @@ Informations : remarques du relecteur sans rien à trancher, sans identifiant ; 
   - `site/cycle/tests.md` ne donne pas le chemin par `set-tdd yes` : tranche 10.
 - Bilan de la revue : aucun point. Autopilot mené en mode `direct` (AC-17).
 - Validée par : IA (supervision light et aucun point n’attend l’utilisateur)
+
+## Revue 1 : tranche 9 : 2026-12-24
+- Commit revu : 509b691353aa0da6952924d33113aae560344525
+- Base : 014199e9b3487b1057534e3850a3d6af058cabf2 (slice_base)
+
+### Bloquant
+| Point | Fichier | Traitement |
+|---|---|---|
+| Aucun | | |
+
+### À discuter
+| Point | Fichier | Traitement |
+|---|---|---|
+| RD13. La forme de requalification citée en tête de `review` ne vaut que vers `RB` | `plugins/atelier/skills/review/SKILL.md` | corrigé (204920c) |
+| RD14. Après une revue refaite, la ligne `- Validée par :` dit que le code n'est pas relu | `plugins/atelier/skills/review/SKILL.md` | corrigé (204920c) |
+| RD15. `sign` omet une partie de ce que l'utilisateur garde en `light` | `plugins/atelier/skills/sign/SKILL.md` | corrigé (204920c) |
+
+- Informations :
+  - Une contestation que l'utilisateur tranche par `écarté` entre elle-même au dossier, « non marqué Claude » : conforme à l'AC-5.
+  - Reprendre un point depuis le dossier n'a pas l'exception au plafond de deux revues, réservée à une contestation.
+  - `sign` ne cite pas la revue facultative d'un SPIKE sans TDD : même règle à tous les niveaux, posée par `review`.
+- Bilan de la revue : trois corrections directes, aucune décision. Autopilot mené en mode `direct` (AC-17).
