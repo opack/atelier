@@ -256,3 +256,13 @@ Conséquence : comme sur `main`, la revue du chantier reprend tous les reports �
 
 ## 2026-12-24 : ADR 0064 acceptée par Claude
 - « Claude » est le nom git de la session cloud : l'accord vient de l'utilisateur, le 2026-12-24.
+
+## 2026-12-24 (Claude) : tranche 7, choix de rédaction des skills `plan` et `write-tests`
+- En `minimal`, une décision prise à la place de l'utilisateur est inscrite même si elle ne change rien. Écarté : n'inscrire que celles qui changent quelque chose, car la table de l'ADR 0064 inscrit aussi « écarté ».
+- Ajouter un test, ou le reformuler sans changer ses assertions, ne demande pas d'entrée. Écarté : tout inscrire, ce que la table ne demande pas.
+- Sans plan, une preuve ponctuelle que rien ne nomme passe par un amendement, à tous les niveaux. Écarté : laisser l'IA modifier la spec signée.
+- `decisions.md` part avec le commit du gel, sinon le dossier signalerait l'entrée « pas encore commitée ». Écarté : un commit par entrée.
+- Une réouverture décidée par l'utilisateur reste sans `--ai`, même en `minimal`. Écarté : `--ai` partout, qui attribuerait sa décision à l'IA.
+- Le planner donne la raison d'une tranche sans TDD à tous les niveaux ; le plan ne l'exige qu'en `minimal`.
+- Une décision de l'IA transmise à `test-writer` reprend les identifiants `U1`, `U2`. Écarté : une seconde série, que rien ne lit.
+- La section « Preuves ponctuelles » n'est ajoutée qu'aux templates REF et TEC, comme prévu au plan. Écarté : FEAT et FIX, où une preuve sans plan est rare.

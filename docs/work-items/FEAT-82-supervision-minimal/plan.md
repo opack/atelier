@@ -68,6 +68,7 @@ Aucune.
 - Skill `plan` (tranche 7) : une preuve nomme un test, jamais un groupe (OD14).
 - Skill `plan` (tranche 7) : dans un chantier à tranche unique, le TDD de la tranche est celui du chantier, jamais autre chose (AD1) ; la raison d'une tranche sans TDD n'est demandée que dans un chantier `tdd: yes` (AD7).
 - Skills `build` et `review` (tranches 8 et 9) : une preuve ponctuelle ajoutée en cours de route revient à l'utilisateur en `full` et `light`, à l'IA en `minimal`, inscrite au dossier (AD10) ; aligner le site (tranche 10).
+- Skill `build` (tranche 8) : `atelier set-tdd` lancé par l'IA écrit une entrée sans `(Claude)` et rend la tranche « reprise » (`resumedSlice`) ; en `minimal`, le commit se fait quand même sans question.
 - Skill `review` (tranche 9) : en `minimal`, quand l'IA tranche une décision entre plusieurs options, elle écrit une entrée `(Claude)` dans `decisions.md`, même si le point est traité `corrigé` (AB12).
 - Version : recalculer après la fusion de FEAT-81, qui en monte une aussi.
 - Avant la fusion : vérifier qu'aucun chantier du projet en compagnon n'est signé `minimal` (SD14).
