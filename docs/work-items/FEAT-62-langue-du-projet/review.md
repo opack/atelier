@@ -424,3 +424,25 @@ Informations : remarques du relecteur sans rien à trancher, sans identifiant ; 
 - Informations :
   - Les lignes `atelier template` et `atelier check-process` de `site/reference/commandes.md` décrivent aussi la section sans citer la langue : ajouté au rappel de la tranche 13.
 - Bilan de la revue : RD15 et RD14 réglés.
+
+## Revue 1 : tranche 12 : 2026-12-24
+- Commit revu : 82d9b11391ba8af91cdfddd115ea0afcc80974e1
+- Base : 76bf6cac7002deae3f923436396dfe4965666cc8
+
+### Bloquant
+| Point | Fichier | Traitement |
+|---|---|---|
+| Aucun | | |
+
+### À discuter
+| Point | Fichier | Traitement |
+|---|---|---|
+| Aucun | | |
+
+- Informations :
+  - `atelier use`, en texte, rattache un chantier de langue inconnue sans rien signaler ; le démarrage de session, `status` et les commandes qui lisent la spec le signalent ou le refusent.
+  - Les agents `planner`, `spec-critic` et `test-reviewer` ne citent pas la consigne parmi leurs entrées : à reprendre au lot 6 d'EPIC-14.
+  - `skills/close/SKILL.md` : la ligne « PR du client » du bilan en compagnon n'est ni dans la correspondance ni dans le template anglais ; aucun code ne la lit.
+  - `lib/language.mjs` : « français → anglais » et « template anglais » écrits en dur, à reprendre si une troisième langue s'ajoute.
+  - `test/helpers-language.mjs` : deux imports du même fichier, pour ne pas toucher une ligne figée.
+- Bilan de la revue : AC-12 et la part d'AC-5 vérifiés, dont un essai réel en `en` et en `de` ; aucun point, écart OD39 reporté au bilan.
