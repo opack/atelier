@@ -43,6 +43,7 @@ L'objectif vaut pour tout le code produit, avec ou sans TDD.
 - Le contenu du dossier n'est pas du code du projet, où qu'il soit : il s'écrit sans chantier signé et ne déclenche pas les contrôles de fin de tour.
 - Un `README.md` y donne, pour chaque fichier, une ligne : ce qu'il faut y imiter.
 - L'utilisateur choisit les fichiers. Un agent ne les modifie, n'en ajoute et n'en retire que si l'utilisateur le demande.
+- Pour ce dépôt, choix de l'utilisateur : `lib/identifiers.mjs` (logique pure) et `lib/cli/list-open.mjs` (entrées et sorties), copiés depuis `plugins/atelier/`.
 - Une référence montre un style (découpage, noms, commentaires), jamais une règle métier ni une API à reprendre.
 - Sans clé déclarée et sans dossier, les règles ci-dessous s'appliquent seules, sans avertissement. Si la clé est déclarée et que le dossier manque, atelier le signale sans rien bloquer.
 
@@ -54,11 +55,11 @@ L'objectif vaut pour tout le code produit, avec ou sans TDD.
 - Pas de paramètre, d'option ni de valeur rendue qui ne sert qu'à contourner un mauvais découpage.
 - Pas de protection contre un cas qui ne peut pas arriver.
 
-**Transmission.** La CLI donne le chemin du dossier (`atelier status --json`) ; `/atelier:build` et `/atelier:review` le passent à leurs sous-agents, qui ne le devinent jamais.
+**Transmission.** La CLI donne le chemin du dossier (`atelier status --json`) ; `/atelier:write-tests`, `/atelier:build` et `/atelier:review` le passent à leurs sous-agents, qui ne le devinent jamais.
 
-**Écriture.** `implementer` lit les références et suit ces règles quand il écrit et pendant la passe de refactorisation de FEAT-133. Quand il corrige un point de relecture, il relit et clarifie sa correction avant de la rendre, dans le même lancement : aucune passe de plus, la règle d'EPIC-131 ne change pas. Ce qui se clarifie sans test reste défini par l'ADR 0066.
+**Écriture.** `implementer` lit les références et suit ces règles quand il écrit et pendant la passe de refactorisation de FEAT-133. Quand il corrige un point de relecture, il relit et clarifie sa correction avant de la rendre, dans le même lancement : aucune passe de plus, la règle d'EPIC-131 ne change pas. Ce qui se clarifie sans test reste défini par l'ADR 0066. `test-writer` suit les mêmes règles pour le code des tests, avant leur gel : un test figé peu lisible le reste.
 
-**Relecture.** `reviewer` juge la clarté du code de chaque tranche, avec ou sans TDD.
+**Relecture.** `test-reviewer` signale, avant le gel, un test dont la lecture ne dit pas ce qu'il vérifie. `reviewer` juge la clarté du code de chaque tranche, avec ou sans TDD.
 
 - Pour chaque fonction ajoutée ou modifiée, il doit pouvoir dire en une phrase ce qu'elle fait, à partir du code seul. S'il hésite ou se trompe, c'est un point.
 - Le point nomme la règle ou la référence en cause et propose la réécriture. Une préférence sans règle ne se signale pas.
@@ -76,7 +77,7 @@ L'objectif vaut pour tout le code produit, avec ou sans TDD.
 ## 3. Points techniques identifiés
 <!-- Fichiers / couches concernés, contraintes, dépendances. Optionnel. -->
 
-- Textes : `agents/implementer.md`, `agents/reviewer.md`, `skills/build/SKILL.md`, `skills/review/SKILL.md`.
+- Textes : `implementer`, `reviewer`, `test-writer` et `test-reviewer` dans `agents/` ; `build`, `review` et `write-tests` dans `skills/`.
 - CLI : valeur par défaut dans `DEFAULT_CONFIG` (`lib/common.mjs`), contrôle de la valeur, dossier ajouté aux chemins qui ne sont pas du code (`lib/common-code-paths.mjs`), chemin rendu par `atelier status --json`.
 - Réglage du projet et non de l'utilisateur : il change ce que le dépôt reçoit (ADR 0032).
 - La garde n'empêche pas un agent d'écrire dans le dossier. Seules la consigne et la revue du diff protègent les références.
@@ -91,10 +92,7 @@ L'objectif vaut pour tout le code produit, avec ou sans TDD.
 ## 4. Questions ouvertes
 <!-- Questions à trancher avant ou pendant la conception. Les réponses vont dans decisions.md. Optionnel. -->
 
-À trancher par l'utilisateur avant la signature :
-
-1. **Fichiers de référence de ce dépôt.** Lesquels copier, et faut-il les retoucher d'abord ?
-2. **Code des tests.** `test-writer` et `test-reviewer` suivent-ils les mêmes règles ? Proposition : oui, en une ligne chacun, parce qu'un test figé peu lisible le reste.
+Aucune : l'emplacement, les fichiers de ce dépôt et le cas des tests sont tranchés (§2).
 
 ## 5. Critères d'acceptation
 <!-- Format : - [ ] AC-1 : Étant donné …, quand …, alors …
@@ -103,10 +101,10 @@ Questions si manquant : chaque critère peut-il devenir un test, ou se vérifier
 
 - [ ] AC-1 : Étant donné un projet qui a un dossier de références, quand `implementer` écrit le code d'une tranche, mène la passe de refactorisation ou corrige un point, alors ses instructions lui font lire ces fichiers et leur `README.md`, en imiter le style et ne pas les modifier (vérifié par revue).
 - [ ] AC-2 : Étant donné un projet sans clé `referencesDir` ni dossier de références, quand une tranche est menée, alors les règles de lisibilité du §2 s'appliquent seules, sans erreur ni avertissement (vérifié par revue).
-- [ ] AC-3 : Étant donné les instructions d'`implementer` et de `reviewer`, quand on les lit, alors les cinq règles du §2 y figurent, formulées pour chaque rôle (vérifié par revue).
+- [ ] AC-3 : Étant donné les instructions d'`implementer` et de `reviewer`, quand on les lit, alors les cinq règles du §2 y figurent, formulées pour chaque rôle ; celles de `test-writer` et de `test-reviewer` les appliquent au code des tests, avant leur gel (vérifié par revue).
 - [ ] AC-4 : Étant donné une tranche avec ou sans TDD, quand `reviewer` la relit, alors il juge la clarté de chaque fonction ajoutée ou modifiée ; chaque point nomme la règle ou la référence en cause et la réécriture proposée, et se classe en correction directe ou en décision, jamais en bloquant (vérifié par revue et par l'essai de l'AC-7).
 - [ ] AC-5 : Étant donné la correction d'un point de relecture, quand `implementer` la rend, alors il l'a relue et clarifiée dans le même lancement, sans passe supplémentaire (vérifié par revue).
-- [ ] AC-6 : Étant donné ce dépôt, quand le chantier se clôt, alors il contient les fichiers de référence choisis et validés par l'utilisateur, avec leur `README.md`, et `npm test` ne les exécute pas (vérifié par revue et par la CI).
+- [ ] AC-6 : Étant donné ce dépôt, quand le chantier se clôt, alors son dossier de références contient les copies d'`identifiers.mjs` et de `list-open.mjs`, validées par l'utilisateur, avec leur `README.md`, et `npm test` ne les exécute pas (vérifié par revue et par la CI).
 - [ ] AC-7 : Étant donné une même petite tranche sans TDD, menée une fois avec le plugin de `main` (FEAT-133 compris) et une fois avec celui de la branche, quand l'utilisateur compare les deux codes sans savoir lequel vient d'où, alors il préfère celui de la branche ; sinon, le chantier est revu avec lui avant toute fusion (vérifié par cet essai, consigné au bilan avec son coût en temps et en jetons).
 - [ ] AC-8 : Étant donné le site, quand on lit les pages sur l'implémentation, la revue et la configuration d'un projet, alors elles décrivent les références, les règles et le classement des points de clarté, et `npm run build` passe dans `site/` (vérifié par revue et par la CI du site).
 - [ ] AC-9 : Étant donné un projet ou un compagnon, quand `atelier status --json` est lancé, alors il rend le chemin absolu du dossier de références : celui de `referencesDir` si la clé est déclarée, `.claude/references` sinon, et `null` si le dossier n'existe pas (vérifié par test).
