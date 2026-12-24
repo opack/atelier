@@ -4,7 +4,7 @@ type: FIX
 title: Refuser les arguments inconnus des commandes de la CLI
 status: draft
 tdd: yes
-supervision: full
+supervision: light
 branch: fix/FIX-138-arguments-inconnus-refuses
 created_at: 2026-12-23
 source: TEC-64/F7, FEAT-119/F1
