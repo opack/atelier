@@ -31,7 +31,9 @@ Les tests sont dans `plugins/atelier/test/` et portent l'étiquette `[FEAT-82 AC
 
 **Conduite de l'autopilot (AC-17, FEAT-79/F2).** Mode `direct`, `CLAUDE_CODE_MAX_SUBAGENT_SPAWN_DEPTH` à 1 face au seuil 2. Il a mené le chantier du plan à la validation de la revue du chantier : les étapes se sont enchaînées dans la session, et il s'est arrêté pour les amendements, les ADR, les décisions de l'utilisateur et la clôture. Le chantier a traversé une compaction de la session sans perdre l'étape en cours. Un oubli : RD3, reporté à la tranche 9, n'a pas été transmis au relecteur ; la CLI l'a signalé et la validation a attendu.
 
-**Reste à faire avant la fusion** : mesurer la durée d'`atelier decisions` dans la CI Windows de la PR (moins de 5 s attendues ; environ 1 s sous Linux) ; vérifier qu'aucun chantier du projet en compagnon n'est signé `minimal`, car il changerait de conduite à la mise à jour.
+**Durée d'`atelier decisions` (OD10)** : 4,0 s sous Windows, mesurée deux fois par l'utilisateur sur ce chantier de dix tranches, pour moins de 5 s attendues ; environ 1 s sous Linux.
+
+**Reste à faire avant la fusion** : vérifier qu'aucun chantier du projet en compagnon n'est signé `minimal`, car il changerait de conduite à la mise à jour.
 
 La spec a été amendée trois fois, avec accord : alignement sur FEAT-81 et manques relevés à la conception, puis deux fois l'AC-5 sur les preuves ponctuelles que rien ne cite.
 
@@ -68,6 +70,7 @@ La spec a été amendée trois fois, avec accord : alignement sur FEAT-81 et man
 - Les autres limites du dossier (clone superficiel, historique réécrit, preuves ponctuelles, `OB` cité nulle part) sont publiées dans « Garanties et limites » du site.
 - Un bloquant requalifié par l'IA sort « non marqué Claude » : la forme `requalifié (RD2)` ne porte pas d'auteur.
 - Le retrait d'une preuve ponctuelle donne souvent une entrée de plus pour ses imports.
+- Sous Windows, la marge sur les 5 s est faible : la commande lance 138 appels à git sur ce chantier, et un chantier plus long peut les dépasser.
 - Rien dans le code n'impose la forme `reporté (Claude, tranche N, pourquoi)` ; seule la skill `review` la prescrit.
 
 ## 7. Suites
