@@ -39,7 +39,7 @@ Trois blocs : la règle de validation des revues, la commande `atelier decisions
 7. Skills `plan` et `write-tests`, leurs agents et templates — AC couverts : AC-11, AC-12, AC-14, AC-16 — TDD : non (textes, vérifiés par la revue)
 8. Skill `build`, agents `implementer` et `overfit-checker` — AC couverts : AC-12, AC-14 — TDD : non (textes, vérifiés par la revue)
 9. Skills `review` et `sign`, agent `reviewer`, template `review.md` — AC couverts : AC-12, AC-13, AC-14, AC-18 — TDD : non (textes, vérifiés par la revue)
-10. Site, note de version, version mineure — AC couverts : AC-14, AC-15, AC-17 — TDD : non (documentation et version)
+10. Site, note de version — AC couverts : AC-14, AC-15, AC-17 — TDD : non (documentation)
 
 **Arrêt entre les tranches 5 et 6.** La tranche 6 ne commence pas tant que FEAT-81 n'est pas `done` et fusionné dans `main`. Rien dans la CLI ne l'impose : avant tout test de la tranche 6, le vérifier et, si ce n'est pas le cas, s'arrêter et le dire à l'utilisateur. Ensuite, dans l'ordre :
 - fusionner `main` dans la branche : fait le 2026-12-23 (`8644590`) ;
@@ -71,6 +71,6 @@ Aucune.
 - Skill `build` (tranche 8) : `atelier set-tdd` lancé par l'IA écrit une entrée sans `(Claude)` et rend la tranche « reprise » (`resumedSlice`) ; en `minimal`, le commit se fait quand même sans question.
 - Skill `review` (tranche 9) : en `minimal`, quand l'IA tranche une décision entre plusieurs options, elle écrit une entrée `(Claude)` dans `decisions.md`, même si le point est traité `corrigé` (AB12).
 - Clôture : reprendre dans le bilan qui a validé chaque revue, d'après les lignes `- Validée par :` (AC-18).
-- Version : recalculer après la fusion de FEAT-81, qui en monte une aussi.
+- Version : montée à la clôture par `/atelier:close minor`, plus à la main. La note de version annonce la 0.48 : corriger ce numéro si `main` l'a déjà prise.
 - Avant la fusion : vérifier qu'aucun chantier du projet en compagnon n'est signé `minimal` (SD14).
 - À relire ligne à ligne : `reviewValidation`, appariement des gels et bornes, `decisions-proofs.mjs`, reconnaissance de `(Claude)`, `review` §3 et §5, exceptions de `test-writer`.

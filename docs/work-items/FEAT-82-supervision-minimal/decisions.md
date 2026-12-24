@@ -296,3 +296,10 @@ Conséquence : comme sur `main`, la revue du chantier reprend tous les reports �
 ## 2026-12-24 (Claude) : la passe de refactorisation en `minimal`
 - Avant le premier commit de la passe (FEAT-133), les décisions d'`implementer` se tranchent par l'IA en `minimal`, comme le reste de l'ADR 0064. Écarté : ne rien préciser, la phrase de `main` les renvoyait à l'utilisateur à tous les niveaux.
 - Les ADR 0061 et 0066, acceptés sur `main`, citent encore l'ADR 0036, remplacé ici par l'ADR 0064. Écarté : les retoucher, un ADR accepté ne se modifie pas ; l'ADR 0064 dit ce qu'il remplace.
+
+## 2026-12-24 (Claude) : tranche 10, site et version
+- Écart au plan : la version ne se monte plus dans la tranche mais à la clôture (`/atelier:close minor`), selon la règle arrivée de `main`. Écarté : la monter à la main, `CLAUDE.md` l'interdit.
+- Le dossier de décisions est décrit dans `supervision.md`, sa présentation et la contestation dans `revue.md`. Écarté : tout répéter aux deux endroits.
+- La délégation par niveau est un tableau dans `signature.md`. Écarté : une longue parenthèse dans la liste des étapes.
+- La note de version propose d'amender en `light` un chantier déjà signé `minimal`. Écarté : annoncer la rupture sans moyen de garder l'ancienne conduite.
+- `vue-ensemble.md` et `pret-pour-ia.md`, hors du plan, sont corrigés aussi. Écarté : s'en tenir à la liste, ces pages disaient que l'utilisateur valide toujours le plan et les tranches.
