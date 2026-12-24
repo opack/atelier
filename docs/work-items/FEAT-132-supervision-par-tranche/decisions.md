@@ -20,3 +20,9 @@ Une entrée écrite par l'IA sans accord de l'utilisateur, à tout niveau de sup
 - Contexte : premier passage de `spec-critic` ; l'utilisateur a retenu les 13 points.
 - Écarté : pour SD11, étiqueter chaque entrée du dossier avec le niveau de sa tranche, parce que la commande de FEAT-82 devrait changer ; la skill cite les tranches `minimal` à la place.
 - Conséquence : chaque point est cité dans la spec là où il change quelque chose. SD18 laisse deux actions hors de ce dossier : la formulation de l'ADR de FEAT-82 et un amendement d'EPIC-68.
+
+## 2026-12-24 (Claude) : reprise du chantier après la fusion de FEAT-82
+- Contexte : la conception attend FEAT-82, dont la branche porte deux ADR acceptés depuis la signature de cette spec : 0063 (remplace 0006) et 0064 (remplace 0036).
+- L'ADR 0063 parle du niveau `full`, `light` ou `minimal` sans dire « du chantier » : la première action de SD18 est réglée, sous réserve de sa version fusionnée.
+- L'ADR à remplacer par ce chantier devient le 0064, plus le 0036 : spec à amender (§1, §2, §3, AC-16) avant `/atelier:plan`.
+- Reste à faire : fusionner `main` dans la branche, confronter la spec à ce que FEAT-82 a livré (commande du dossier, skills, validation des revues), amender EPIC-68 §4 avant la clôture (SD18).
