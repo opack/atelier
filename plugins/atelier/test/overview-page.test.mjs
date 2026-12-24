@@ -5,6 +5,7 @@ import { describe, it } from 'node:test'
 import { renderOverviewPage, TEXTS } from '../lib/overview-page.mjs'
 import { embeddedModel, foldedBlocks, modelOf, readyItemOf, rowText, rowsNaming, unfolded, visibleText, workItemOf } from './helpers-overview-page.mjs'
 import { sectionTitled, svgsOf } from './helpers-overview-page.mjs'
+import { headerText, NOT_FETCHED_WARNING } from './helpers-overview-page.mjs'
 
 // The page of the overview (FEAT-87 slice 2): `renderOverviewPage(model)` renders a given model,
 // without a repository; every displayed text comes from `TEXTS`.
@@ -347,5 +348,21 @@ describe('valeur d’un avertissement de la section des prêts', () => {
     const others = warningsText([{ code: 'invalid-wip-limit', value: 0 }, { code: 'invalid-epic-priority', value: ['EPIC-1', 2] }])
     assert.ok(others.includes('wipLimit 0 ignoré'), others)
     assert.ok(others.includes('epicPriority ["EPIC-1",2] ignoré'), others)
+  })
+})
+
+describe('en-tête de la page : récupération du remote', () => {
+  it('récupération en échec, hors délai ou sans remote choisi : le même avertissement, en projet comme en compagnon [FIX-142 AC-2]', () => {
+    for (const mode of ['project', 'companion']) {
+      for (const outcome of ['failed', 'timeout', 'remote-unchosen']) {
+        assert.match(headerText(renderOverviewPage(modelOf({ mode, fetch: { outcome } }))), NOT_FETCHED_WARNING, `${mode}, ${outcome}`)
+      }
+    }
+  })
+
+  it('remote récupéré ou dépôt sans remote : aucun avertissement [FIX-142 AC-4]', () => {
+    for (const outcome of ['done', 'no-remote']) {
+      assert.doesNotMatch(headerText(renderOverviewPage(modelOf({ fetch: { outcome } }))), /récupéré|incomplète/, outcome)
+    }
   })
 })

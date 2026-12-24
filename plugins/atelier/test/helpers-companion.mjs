@@ -94,10 +94,29 @@ export function companionRepository(ids = ['FEAT-1', 'FEAT-2'], config = {}) {
   return directory
 }
 
+// The folder that stands for the https addresses in this test process: an empty bare repository at the address of the
+// client project, nothing at any other.
+let localRemotes = null
+function localRemotesDirectory() {
+  if (!localRemotes) {
+    localRemotes = temporaryDirectory('atelier-remotes-').replaceAll('\\', '/')
+    git(localRemotes, 'init', '-q', '--bare', '-b', 'main', 'github.com/client/app.git')
+  }
+  return localRemotes
+}
+
+// Makes git reach every https address of `directory` in a local folder (`url.<folder>/.insteadOf`): a fetch never goes to
+// the network and, for the client project, succeeds without changing any ref; atelier still reads the address as written.
+// A test that redirects a whole address wins (git takes the longest match).
+export function reachHttpsLocally(directory) {
+  git(directory, 'config', `url.${localRemotesDirectory()}/.insteadOf`, 'https://')
+}
+
 // A client repository holding decoys that must never count as work items: a `docs/work-items/FEAT-9-x`
-// folder, a `[FEAT-9]` commit and a `feat/FEAT-12-x` branch.
+// folder, a `[FEAT-9]` commit and a `feat/FEAT-12-x` branch. Its https remotes are reached locally (reachHttpsLocally).
 export function clientWithDecoys(remotes = { origin: 'https://github.com/client/app.git' }) {
   const directory = clientRepository(remotes)
+  reachHttpsLocally(directory)
   writeWorkItem(directory, { id: 'FEAT-9' })
   git(directory, 'add', '.')
   commit(directory, 'fix: [FEAT-9] leurre du client')

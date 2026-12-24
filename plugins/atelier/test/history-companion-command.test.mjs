@@ -6,6 +6,7 @@ import { pathToFileURL } from 'node:url'
 import { git, headOf, temporaryDirectory, writeWorkItem } from './helpers.mjs'
 import { configDirectory, writeRegistry } from './helpers-companion.mjs'
 import { attachedSubjects, beforeNow, commitAt, historyCallsOf, historyRepository, historyWith } from './helpers-history.mjs'
+import { reachHttpsLocally } from './helpers-companion.mjs'
 
 // `atelier overview --json`, section `history`, in a project followed by a companion: the decisions come
 // from the companion, the bypasses from the project, the commits from both.
@@ -39,8 +40,9 @@ function clientProject() {
   return project
 }
 
-// Registers `companion` for `project`: what `atelier overview` needs to be run there.
+// Registers `companion` for `project`: what `atelier overview` needs to be run there, without going to the network.
 function linked(project, companion) {
+  reachHttpsLocally(project)
   const configDir = configDirectory()
   writeRegistry(configDir, { 'github.com/client/app': companion })
   return { project, companion, env: { CLAUDE_CONFIG_DIR: configDir } }

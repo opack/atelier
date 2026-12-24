@@ -164,4 +164,12 @@ describe('contract of atelier overview --json', () => {
       }
     }
   })
+
+  it('les codes de fetch.outcome sont déclarés dans le contrat [FIX-142 AC-3]', () => {
+    const text = readFileSync(typesPath, 'utf8')
+    const union = text.match(/\boutcome\s*:\s*([^\n}]+)/)
+    assert.ok(union, 'outcome absent de types/overview.d.ts')
+    const codes = [...union[1].matchAll(/'([^']+)'/g)].map((match) => match[1])
+    assert.deepEqual(codes.sort(), ['done', 'failed', 'no-remote', 'remote-unchosen', 'timeout'])
+  })
 })
