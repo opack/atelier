@@ -115,6 +115,18 @@ Pour limiter ce risque, faire lancer à la commande réduite toute la suite dès
 
 Il compare des lignes : il ne voit ni une assertion ajoutée dans un test existant, ni une assertion supprimée recopiée dans un test neuf. Seule la revue les voit ([Tests](../cycle/tests)).
 
+### La supervision `minimal` et le dossier de décisions
+
+La délégation est appliquée par des consignes aux commandes, pas par une barrière. Le [dossier de décisions](../fondations/supervision#le-dossier-de-decisions) ne montre que ce qui est consigné ou visible dans git ; pour le reste, la revue est la seule parade.
+
+- **Assertions qu’il ne voit pas** : une assertion neutralisée par des lignes ajoutées (un retour anticipé, par exemple) ; un test d’une tranche précédente modifié avant le premier gel des tests de la tranche 1 ; une ligne retirée dont une copie identique est ajoutée ailleurs ; une ligne perdue pendant la revue du chantier quand l’historique d’un clone superficiel s’arrête pendant cette revue.
+- **Tranches sans TDD absentes** : la tranche 1, si la branche a ensuite été fusionnée dans la branche par défaut ; les tranches antérieures à un renommage du dossier du chantier ; dans un clone superficiel, une tranche finie avant la limite de l’historique et sortie du TDD sans correction du plan.
+- **Historique réécrit** : après une fusion en squash, réouvertures et tranches sont « introuvables » ; le dossier se lit donc avant la fusion.
+- **Journal et points** : un `OB` cité nulle part n’y est pas ; un `OB` reporté à une tranche dans `decisions.md` n’est rappelé par aucune commande ; après la seule suppression d’une ligne dans une entrée, le commit cité est antérieur à cette suppression ; un titre qui cite `(Claude)` en code en ligne y figure.
+- **Contestation** : quand l’entrée contestée est une perte d’assertion que la correction rétablit, elle quitte le dossier ; le point `RD` et sa correction restent dans `review.md`.
+- **Preuves ponctuelles** : une puce sans `fichier › nom` n’est pas signalée comme telle (seules ses lignes perdues le sont) ; un commentaire collé au-dessus d’une preuve sort comme « non rattaché » ; une preuve qui porte le nom d’un groupe de tests exempte le groupe entier ; en C# ou Kotlin compact, un test voisin annoté sur sa propre ligne et collé à la preuve est retiré avec elle sans signalement ; une preuve renommée et affaiblie dans le même changement passe pour retirée.
+- **Réouverture impossible** : dans un chantier signé `tdd: no` dont aucune tranche n’a figé de test, un test ancien à modifier ne se rouvre pas sans changer le TDD du chantier.
+
 ### La configuration de Claude Code
 
 `.claude/settings.json` et `.claude/settings.local.json` restent modifiables : `/atelier:init` y déclare le plugin, et ils portent aussi les réglages propres au projet. On peut donc y désactiver le plugin ou ses hooks.

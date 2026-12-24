@@ -2,6 +2,16 @@
 
 Cette page réunit les versions qui demandent une action à la mise à jour, la plus récente en haut ; une version sans rupture n’y figure pas.
 
+## Mise à jour vers 0.48
+
+La supervision [`minimal`](../fondations/supervision) délègue désormais vraiment. Jusque-là, elle se conduisait comme `light` : un chantier déjà signé en `minimal` change de conduite à la mise à jour. Rupture :
+
+- l’IA valide le plan, tranche les décisions, les bloquants et les assertions figées, commite et valide les tranches sans question ;
+- l’utilisateur reste sollicité par [ce qui arrête encore](../fondations/supervision#ce-qui-arrete-encore-en-minimal) (amendement, ADR, TDD du chantier, revue facultative d’un `SPIKE` sans TDD), puis valide la revue du chantier sur le [dossier de décisions](../fondations/supervision#le-dossier-de-decisions), et clôt ;
+- la commande `atelier decisions` affiche ce dossier.
+
+Avant de mettre à jour, chercher les chantiers ouverts signés en `minimal` (statut `signed`, champ `supervision:` de leur spec), sur chaque branche et dans les [compagnons](../projet/compagnon). Pour garder la conduite précédente sur l’un d’eux, l’amender en `light` (`/atelier:amend`).
+
 ## Mise à jour vers 0.45
 
 Le [nom de l’utilisateur](./configuration#nom-de-l-utilisateur) vient désormais d’`ATELIER_USER`, et non plus de `git config user.name`. Rupture :

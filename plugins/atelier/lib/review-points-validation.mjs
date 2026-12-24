@@ -181,7 +181,7 @@ export function reviewValidation({ workItem, supervision, supervisionProblem, re
   if (isEpicHeader(data) && !hasIntegrationBranch(data)) {
     return none('hors d’une revue : EPIC sans branche d’intégration')
   }
-  // A valid spec keeps its level with an invalid configuration (ADR 0036): only a missing level stops here.
+  // A valid spec keeps its level with an invalid configuration (ADR 0064): only a missing level stops here.
   if (supervisionProblem && !supervision) {
     return none(`niveau de supervision invalide : ${supervisionProblem}`)
   }

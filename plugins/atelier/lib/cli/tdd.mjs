@@ -209,7 +209,8 @@ export function commandReopenTests(words) {
   console.log('Tests rouverts. Retour en phase « tests d’abord » : aucune implémentation jusqu’au prochain commit des tests.')
 }
 
-// Records the human decision on TDD. After signature, the change is traced as an amendment.
+// Records the decision on TDD (who takes it: ADR 0063). After signature, the change is traced as an
+// amendment.
 export function commandSetTdd([value, ...reasonWords]) {
   if (!['yes', 'no'].includes(value)) {
     console.error('Usage : atelier set-tdd <yes|no> [raison]')
