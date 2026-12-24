@@ -219,3 +219,20 @@ export function preparedProject() {
   mkdirSync(place, { recursive: true })
   return { project, place }
 }
+
+// A client project whose companion, in `language`, holds the French FEAT-1, active when `active`: `atelier` runs
+// the CLI in the project, `run` its `template` command.
+function clientOf(language, { active = false } = {}) {
+  const configDir = configDirectory()
+  const companion = companionRepository(['FEAT-1'], { language })
+  const project = clientWithDecoys()
+  writeRegistry(configDir, { 'github.com/client/app': companion })
+  if (active) pointTo(project, 'FEAT-1')
+  const atelier = (...cliArguments) => inClient(project, configDir, ...cliArguments)
+  return { companion, atelier, run: (...cliArguments) => atelier('template', ...cliArguments) }
+}
+
+// The configuration of a companion, by its absolute path with `/` separators.
+const configurationOf = (companion) => `${companion.replaceAll('\\', '/')}/.claude/atelier.json`
+
+export { clientOf, configurationOf }

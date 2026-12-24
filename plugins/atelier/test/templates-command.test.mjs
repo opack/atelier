@@ -7,6 +7,7 @@ import { WORK_ITEM_TYPES, parseFrontMatter } from '../lib/common.mjs'
 import { assertLine, atelierRun, makeRepository, makeSlicedRepository, pointTo, setHeader } from './helpers.mjs'
 import { clientRepository, clientWithDecoys, companionRepository, configDirectory, inClient, writeRegistry } from './helpers-companion.mjs'
 import { englishPlan, setProjectLanguage } from './helpers-language.mjs'
+import { clientOf, configurationOf } from './helpers-companion.mjs'
 
 // `atelier template <name> [--language <language>]`: the language of the template rendered. A spec and the process
 // section follow the language of the project, the other templates that of the active work item. The process section
@@ -152,18 +153,6 @@ describe('atelier template : langue inconnue', () => {
 })
 
 describe('atelier template avec un compagnon', () => {
-  // A client project whose companion, in `language`, holds the French FEAT-1, active when `active`: `atelier` runs
-  // the CLI in the project, `run` its `template` command.
-  function clientOf(language, { active = false } = {}) {
-    const configDir = configDirectory()
-    const companion = companionRepository(['FEAT-1'], { language })
-    const project = clientWithDecoys()
-    writeRegistry(configDir, { 'github.com/client/app': companion })
-    if (active) pointTo(project, 'FEAT-1')
-    const atelier = (...cliArguments) => inClient(project, configDir, ...cliArguments)
-    return { companion, atelier, run: (...cliArguments) => atelier('template', ...cliArguments) }
-  }
-
   it('la langue du projet est celle de la configuration du compagnon [FEAT-62 AC-2]', () => {
     const { run } = clientOf('en')
     assertRendered(run('spec-feat'), 'en', 'spec-feat')
@@ -177,21 +166,10 @@ describe('atelier template avec un compagnon', () => {
     assertRendered(run('spec-feat'), 'en', 'spec-feat')
   })
 
-  // The configuration of a companion, by its absolute path with `/` separators.
-  const configurationOf = (companion) => `${companion.replaceAll('\\', '/')}/.claude/atelier.json`
-
   it('une langue inconnue est refusée en nommant la configuration du compagnon par son chemin absolu [FEAT-62 AC-3]', () => {
     const { companion, run } = clientOf('de')
     const file = configurationOf(companion)
     const refused = run('spec-feat')
     assertRefused({ ...refused, stderr: refused.stderr.replaceAll('\\', '/') }, [escaped(file), /"de"/, ADMITTED], 'spec-feat')
-  })
-
-  it('le démarrage de session signale une langue inconnue du compagnon sans échouer [FEAT-62 AC-3]', () => {
-    const { companion, atelier } = clientOf('de')
-    const { status, stdout, output } = atelier('hook-session-start')
-    assert.equal(status, 0, output)
-    assertLine(stdout, [/^Compagnon atelier :/])
-    assertLine(stdout.replaceAll('\\', '/'), [escaped(configurationOf(companion)), /language/, /"de"/])
   })
 })

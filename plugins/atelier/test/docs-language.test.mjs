@@ -25,4 +25,16 @@ describe('language in the skills', () => {
     }
     assert.match(skill('init'), /[`"<]fr\b.*\ben[`">]/, 'valeurs fr et en')
   })
+
+  it('init présente language comme la langue des documents et de la section Process, pour le projet comme pour le compagnon [FEAT-62 AC-19]', () => {
+    for (const [index, text] of skill('init').split(/^## Variante compagnon$/m).entries()) {
+      const presented = text.split('\n').filter((line) => /`language`/.test(line) && /section (?:« )?Process/.test(line))
+      assert.notEqual(presented.length, 0, `clé language et section Process, variante ${index === 0 ? 'projet' : 'compagnon'}`)
+    }
+  })
+
+  it('init remplace en entier la section Process après un changement de langue du projet [FEAT-62 AC-19]', () => {
+    const replaced = skill('init').split('\n').filter((line) => /\blangue\b/.test(line) && /\bremplac[^.]*\b(?:en entier|toute la section|section entière)/.test(line))
+    assert.notEqual(replaced.length, 0, 'remplacement de toute la section, jamais ligne à ligne')
+  })
 })

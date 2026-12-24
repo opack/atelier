@@ -173,4 +173,10 @@ describe('vocabulaire donné à chaque appel dans lib/', () => {
     const concerned = vocabularyFunctions(significantTokens(readFileSync(join(libDirectory, 'epic-lots.mjs'), 'utf8')))
     assert.deepEqual(names.filter((name) => !concerned.has(name)), [], 'lib/epic-lots.mjs : fonctions sans paramètre vocabulary')
   })
+
+  it('les fonctions qui reçoivent le texte du template de la section Process prennent un vocabulaire, que la règle exige à chaque appel [FEAT-62 AC-19]', () => {
+    const names = ['renderProcessSection', 'renderCompanionProcessSection']
+    const concerned = vocabularyFunctions(significantTokens(readFileSync(join(libDirectory, 'docs.mjs'), 'utf8')))
+    assert.deepEqual(names.filter((name) => !concerned.has(name)), [], 'lib/docs.mjs : fonctions sans paramètre vocabulary')
+  })
 })
