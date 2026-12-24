@@ -2,7 +2,7 @@
 id: FEAT-82
 type: FEAT
 title: Supervision minimal
-status: signed
+status: done
 tdd: yes
 supervision: light   # full | light | minimal : vide = défaut du projet (full), fixé à la signature
 branch: feat/FEAT-82-supervision-minimal
@@ -22,6 +22,7 @@ slice_base: 0c86d4848b7492d4a32334f2c22d5bdfc1259897
 adrs_reviewed: 0063, 0064
 last_slice: 10
 reviewed_commit: 85064d7d9e3359d0d33396774a5ffcec37f06b4c
+done_at: 2026-12-24
 ---
 
 # FEAT-82 Supervision minimal
