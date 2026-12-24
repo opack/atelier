@@ -15,6 +15,9 @@ import { VOCABULARY } from './vocabulary.mjs'
 
 // ---------- Write guard ----------
 
+// Start of the line of a commit message that records a bypass: `Atelier-Bypass: <reason>`.
+export const BYPASS_TRAILER = 'Atelier-Bypass'
+
 // Spec header fields written only by the atelier command (sign, set-status, freeze-tests,
 // reopen-tests, set-reviewed, check-plan, set-tdd, use, record-review).
 export const COMMAND_SPEC_FIELDS = ['status', 'signed_by', 'signed_at', 'done_at', 'tests_commit', 'reviewed_commit', 'reviewed_companion_commit', 'slice', 'slice_base', 'last_slice', 'slice_tdd', 'branch', ...REVIEW_TRACE_FIELDS]

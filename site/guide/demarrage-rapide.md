@@ -35,7 +35,17 @@ atelier est un plugin Claude Code : ses commandes `/atelier:*` se lancent dans u
 
 atelier détecte les commandes de contrôle du projet, crée `docs/work-items/` et `docs/adr/`, ajoute une section « Process » au `CLAUDE.md` et déclare le plugin dans `.claude/settings.json` : les coéquipiers se le voient proposer automatiquement (sauf en session cloud, voir [Installation](../projet/installation#installation-dans-une-session-cloud)).
 
-## 3. Ouvrir un chantier
+## 3. Régler son nom
+
+Une fois par poste, avant la première signature :
+
+```text
+/atelier:set-user Prénom Nom
+```
+
+Sans nom réglé, la signature est refusée. En session cloud, le réglage durable passe par l’environnement : voir [Régler son nom](../projet/installation#regler-son-nom).
+
+## 4. Ouvrir un chantier
 
 ```text
 /atelier:new FEAT Afficher le total des enveloppes sur le tableau de bord
@@ -43,9 +53,9 @@ atelier détecte les commandes de contrôle du projet, crée `docs/work-items/` 
 
 atelier choisit le prochain identifiant (`FEAT-27`), crée la branche `feat/FEAT-27-total-enveloppes` et le dossier du chantier, puis construit la spec avec l’utilisateur. Il ne pose des questions que sur ce qui manque, et demande toujours à l’utilisateur : « ce chantier se fait-il en TDD ? ».
 
-Pour retrouver un chantier existant (celui de l’utilisateur, celui d’un coéquipier sur une autre branche), `/atelier:list` les liste avec leur statut et leur étape (et signale leurs incohérences sur demande) ; `/atelier:follow-ups` liste les suites laissées par les chantiers clos ; `/atelier:open <ID>` ouvre le dossier d’un chantier de l’arbre courant ; `/atelier:overview` ouvre une page qui montre tous les chantiers d’un coup d’œil, avec ce qui est prêt, ce qui est bloqué, les suites ouvertes des bilans, les incohérences (doublons, chantiers à l’arrêt, débrayages oubliés, plans d’EPIC) et leurs relations ; `/atelier:branches` nettoie les branches locales des chantiers terminés, sur confirmation de l’utilisateur.
+Pour retrouver un chantier existant (celui de l’utilisateur, celui d’un coéquipier sur une autre branche), `/atelier:list` les liste avec leur statut et leur étape (et signale leurs incohérences sur demande) ; `/atelier:follow-ups` liste les suites laissées par les chantiers clos ; `/atelier:open <ID>` ouvre le dossier d’un chantier de l’arbre courant ; `/atelier:overview` ouvre une page qui montre tous les chantiers d’un coup d’œil, avec ce qui est prêt, ce qui est bloqué, les suites ouvertes des bilans, les incohérences (doublons, chantiers à l’arrêt, débrayages oubliés, plans d’EPIC), l’historique des 30 derniers jours et leurs relations ; `/atelier:branches` nettoie les branches locales des chantiers terminés, sur confirmation de l’utilisateur.
 
-## 4. Signer
+## 5. Signer
 
 ```text
 /atelier:sign
@@ -53,7 +63,7 @@ Pour retrouver un chantier existant (celui de l’utilisateur, celui d’un coé
 
 Un agent critique relit la spec, l’utilisateur tranche ses remarques, puis signe. À partir de là, le code est débloqué.
 
-## 5. Concevoir, tester, implémenter
+## 6. Concevoir, tester, implémenter
 
 ```text
 /atelier:plan
@@ -63,11 +73,11 @@ Un agent critique relit la spec, l’utilisateur tranche ses remarques, puis sig
 
 - `plan` propose une approche et un découpage en tranches.
 - `write-tests` écrit les tests à partir des critères d’acceptation, vérifie qu’ils échouent, et les commite (si TDD).
-- `build` implémente jusqu’à ce que tout passe, sans toucher aux tests, puis commite après accord de l’utilisateur.
+- `build` implémente jusqu’à ce que tout passe, sans toucher aux tests, [refactorise](../cycle/implementation#la-passe-de-refactorisation), puis commite après accord de l’utilisateur.
 
 `write-tests`, `build` et `review` se répètent pour chaque tranche du plan : `/atelier:status` indique la tranche en cours.
 
-## 6. Faire relire
+## 7. Faire relire
 
 ```text
 /atelier:review
@@ -75,7 +85,7 @@ Un agent critique relit la spec, l’utilisateur tranche ses remarques, puis sig
 
 Un agent indépendant relit le chantier. L’utilisateur tranche chaque point (correction, test, amendement ou exception), autant de revues que nécessaire. Pour un chantier découpé en tranches, cela se fait après chaque tranche, puis une dernière fois sur l’ensemble ; le commit relu est alors enregistré.
 
-## 7. Clôturer
+## 8. Clôturer
 
 ```text
 /atelier:close

@@ -39,7 +39,7 @@ La garde refuse les outils d’édition sur un ADR accepté, remplacé ou rejet�
 
 - une modification d’ADR faite par le shell et commitée dans le même tour : la fin de tour ne la voit plus, seule la revue de l’historique la voit ;
 - `atelier adr accept` ou `atelier adr reject` lancé par l’agent sans l’accord de l’utilisateur, comme `atelier sign`. Ce qui en dissuade l’agent : la consigne de `/atelier:adr`, qui exige le « oui » explicite de l’utilisateur, et le commit des chemins touchés, visible dans l’historique et dans la PR ;
-- l’identité de celui qui accepte : le nom de l’entrée de trace dans `decisions.md` vient de `git config user.name`, et la date est celle du jour. La trace atteste un engagement, pas une identité.
+- l’identité de celui qui accepte : le nom de l’entrée de trace dans `decisions.md` est [déclaré, non prouvé](#l-identite-du-signataire), et la date est celle du jour.
 
 La fin de tour signale une modification non commitée, mais ne la défait jamais : l’agent la signale à l’utilisateur, la commite si elle vient de `/atelier:adr`, ou ignore le message. Tant que la modification n’est pas commitée, le message revient à chaque nouvel état de l’arbre de travail (en compagnon, celui du compagnon : un changement du seul code du client ne le fait pas revenir ; il n’est pas dit une seule fois pour toutes), comme le message « code sans chantier signé ».
 
@@ -171,7 +171,7 @@ L’option `session_title_format` (voir [Titre de session](./configuration#titre
 
 ### L’identité du signataire
 
-`atelier sign` renseigne `signed_by` avec `git config user.name`. La commande ne distingue pas l’humain de l’agent qui la lance. La signature atteste un engagement, pas une identité. Ce qui la garantit :
+Le [nom de l’utilisateur](./configuration#nom-de-l-utilisateur) est déclaré, il ne prouve pas une identité : l’agent a la possibilité technique de lancer `atelier set-user` ou de poser la variable `ATELIER_USER` lui-même, et les commandes ne distinguent pas l’humain de l’agent qui les lance. Dans un environnement cloud partagé par plusieurs personnes, la variable donne le même nom à toutes. La signature atteste un engagement, pas une identité. Ce qui la garantit :
 
 - la consigne de `/atelier:sign`, qui exige le « oui » explicite de l’utilisateur ;
 - le commit dédié `sign spec`, visible dans l’historique et dans la PR.
@@ -251,6 +251,19 @@ Le compagnon a ses propres limites, détaillées dans [Le dépôt compagnon](../
 ### Les incohérences et les worktrees sur un autre lecteur Windows
 
 Dans le JSON de `atelier list --problems` (et la clé `problems` de `atelier overview --json`), un worktree est désigné par un chemin relatif à la racine du dépôt des documents, jamais absolu. En projet comme en compagnon, sous Windows, un worktree qui se trouve sur un autre lecteur que cette racine (`C:` et `D:`, par exemple) n’a pas de chemin relatif : il n’est pas examiné, donc son débrayage n’est pas signalé, et `--problems` le dit par l’avertissement `worktree-other-volume` (sans chemin). Le texte, lui, donne toujours des chemins absolus pour les worktrees examinés.
+
+### L’historique de la vue d’ensemble
+
+La section « Historique » d’`atelier overview` est reconstruite depuis git et les documents, tels que la copie de travail les connaît :
+
+- **Clone superficiel** (cas par défaut des sessions cloud) : les commits antérieurs à la limite manquent, et des décisions de la période peuvent manquer avec eux. Une décision dont le premier commit connu est à la limite n’est montrée à aucun commit : rien ne prouve qu’elle y a été prise. La page porte la mention « Historique incomplet ». `git fetch --unshallow` récupère les commits manquants.
+- **Débrayage attribué à tort dans un clone superficiel** : un débrayage de la branche par défaut, sans identifiant dans son sujet ni décision, peut être rattaché à un chantier, quand cette branche a avancé de plus que la profondeur du clone.
+- **Débrayage effacé par un squash** : un débrayage que le message de squash n’a pas repris, et dont la branche est supprimée, n’est plus dans git ; l’historique ne peut pas le montrer.
+- **Squash local au message par défaut** : `git merge --squash` avec le message proposé par git indente les messages repris. La ligne ne commence plus par `Atelier-Bypass: `, et le commit de squash n’est pas montré comme débrayage.
+- **Première valeur jamais corrigée** : le signataire et le verdict affichés sont ceux du premier commit qui porte la décision. Une correction commitée ensuite n’est pas reprise tant que ce premier commit existe, par exemple un verdict refusé, commité puis remplacé par un verdict accepté.
+- **Dossier des chantiers déplacé** : les documents se lisent aux chemins actuels. Le commit du déplacement passe pour le premier de chaque décision antérieure.
+- **Adresses** : atelier ne lit aucune adresse de git, et réduit une adresse de forme courante trouvée dans un nom d’auteur à sa partie avant « @ ». Une adresse de forme inhabituelle (`x[bot]@…`, `jean(dev)@…`) y est affichée telle quelle. Le sujet d’un commit, la raison d’un débrayage, le signataire et le verdict sont montrés tels qu’écrits.
+- **Compagnon sans branche par défaut du projet** : quand la branche par défaut du dépôt du projet est inconnue, aucun débrayage n’est rattaché par la branche, et la page ne le signale pas.
 
 ### Les arguments sous PowerShell et cmd
 
