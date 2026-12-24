@@ -39,6 +39,7 @@ Questions si manquant : qu'est-ce qui est hors périmètre ? Quelle est la plus 
 | Brouillon | spec non signée |
 | Prêt | spec signée, travail pas commencé, toutes les dépendances livrées : peut démarrer |
 | Bloqué | spec signée, travail pas commencé, au moins une dépendance pas livrée |
+| Signé | spec signée, travail pas commencé, dépendances impossibles à juger faute de branche de référence (ADR 0041) |
 | En cours | spec signée, travail commencé ; la colonne Avancement précise l'étape et la tranche |
 | Clos | `done` dans la version montrée, livraison non établie : pas encore dans la branche de référence, branche de référence introuvable, ou projet suivi par un compagnon (ADR 0017) |
 | Livré | `done` dans la branche de référence du projet |
@@ -55,13 +56,13 @@ Un EPIC est commencé dès qu'il a un enfant. Seul ce qui est commité et connu 
 - les travaux en cours, comparés à `wipLimit`, ne comptent plus que les chantiers commencés ;
 - un brouillon n'est plus « prêt » : il reste à cadrer et à signer. `--ready` montre les brouillons dans un groupe à part, « Brouillons », avec leurs dépendances pas livrées.
 
-Cela change l'AC-7, l'AC-8 et le cadre d'EPIC-73 (« Commencé, non commencé »), à amender avant la signature de ce chantier.
+Cela change l'AC-7, l'AC-8 et le cadre d'EPIC-73 (« Commencé, non commencé »), par l'amendement d'EPIC-73 du 2026-12-24, à accepter avant la signature de ce chantier.
 
-**Dépendances d'un brouillon.** Un brouillon reste « Brouillon », avec ses dépendances pas livrées dans la colonne Causes. Sans branche de référence, un chantier signé et pas commencé qui déclare une dépendance est « Bloqué », avec la cause « dépendances non vérifiées ».
+**Dépendances d'un brouillon.** Un brouillon reste « Brouillon », avec ses dépendances pas livrées dans la colonne Causes.
 
 **Tableau unique des chantiers.** Il remplace les tableaux « Ouverts », « Clos », « Prêts » et « Bloqués ». Colonnes : Identifiant, Titre, EPIC, Lot, État, Avancement (étape, et tranche « 2/5 »), Causes (dépendances pas livrées), Branche (avec l'emplacement de la version montrée quand ce n'est pas l'arbre courant).
 - Les travaux en cours, leur limite et les avertissements du calcul des prêts se lisent au-dessus du tableau.
-- Ordre par défaut : en cours, prêts, bloqués, brouillons, EPIC pas clos, puis clos, livrés et abandonnés. Prêts, bloqués et brouillons suivent la priorité des EPIC (AC-9 d'EPIC-73) ; les autres groupes, le numéro.
+- Ordre par défaut : en cours, prêts, bloqués, signés non jugés, brouillons, EPIC pas clos, puis clos, livrés et abandonnés. Prêts, bloqués et brouillons suivent la priorité des EPIC (AC-9 d'EPIC-73) ; les autres groupes, le numéro.
 - Chaque ligne a un fond léger selon l'état, et l'état une pastille plus marquée. « Prêt » et « Bloqué » ont les couleurs les plus marquées. Les clos, livrés et abandonnés sont en gris. L'état est toujours écrit.
 
 **EPIC et lot.** L'EPIC est le parent déclaré par `rel_parent`. Le lot est le numéro d'ordre du lot qui cite le chantier dans le plan de cet EPIC : lu d'abord dans la branche de la version montrée du chantier (un enfant s'inscrit au plan sur sa propre branche), sinon dans la branche où le plan de l'EPIC se lit déjà pour les incohérences. Sans parent ou sans lot qui le cite, la cellule est vide.
@@ -96,7 +97,7 @@ Hors périmètre :
 
 ## 3. Points techniques identifiés
 <!-- Fichiers / couches concernés, contraintes, dépendances. Optionnel. -->
-- **Modèle** (`lib/overview.mjs`, `types/overview.d.ts`) : deux clés ajoutées à chaque chantier, `state` (code : `draft`, `ready`, `blocked`, `in-progress`, `done`, `delivered`, `abandoned`) et `lot` (ordre, ou `null`). La section `ready` gagne `drafts` et le sens de `ready`, `blocked` et `wip` change : `schemaVersion` passe à 2 (ADR 0024). Annonce dans `site/reference/mises-a-jour.md`, version mineure au moins. La règle de l'état vit dans `lib/`, pas dans la page (ADR 0026).
+- **Modèle** (`lib/overview.mjs`, `types/overview.d.ts`) : deux clés ajoutées à chaque chantier, `state` (code : `draft`, `ready`, `blocked`, `signed`, `in-progress`, `done`, `delivered`, `abandoned`) et `lot` (ordre, ou `null`). La section `ready` gagne `drafts` et le sens de `ready`, `blocked` et `wip` change : `schemaVersion` passe à 2 (ADR 0024). Annonce dans `site/reference/mises-a-jour.md`, version mineure au moins. La règle de l'état vit dans `lib/`, pas dans la page (ADR 0026).
 - **Travail commencé** : `readyReport` (`lib/ready.mjs`) juge aujourd'hui sur la seule étape (`draft`, `plan`) ; il reçoit en donnée les chantiers signés dont la branche porte un commit de travail. Git n'est interrogé que pour les chantiers signés sans trace dans leurs documents. Le compte part du commit de signature, jamais de la base commune : une vieille branche peut ne pas en avoir (TEC-70 paraît porter 62 commits de travail face à `main`, aucun depuis sa signature). Cas réels de chantiers signés et pas commencés : TEC-70, FIX-138 et FIX-142.
 - **Lot** : `lotOrderOf` (`lib/epic-lots.mjs`) existe ; le choix de la branche du plan d'un EPIC aussi (`epicPlanRefs`, `lib/problems-epic-plans.mjs`). Un EPIC clos lit son plan dans la branche de référence. Lecture des plans en un seul lot git, sans appel par chantier. Cas réel : FEAT-117 n'est inscrit au lot 9 que sur sa propre branche.
 - **JavaScript de page** (ADR 0034) : un module de `lib/` sans import pour le tri, le filtre et la recherche, embarqué fonction par fonction. L'ADR exige que chaque module embarqué soit testé sans import, ce que le test actuel ne fait que pour `overview-script.mjs` : ce chantier traite la suite FEAT-89/F2.
@@ -116,7 +117,7 @@ Aucune.
 Chacun vérifiable : par un test automatique, ou par le moyen observable que la spec nomme (revue, CI, déploiement, mesure). Penser aux cas limites : vide, doublon, hors-ligne, utilisateur non autorisé, grand volume.
 Questions si manquant : chaque critère peut-il devenir un test, ou se vérifier par un moyen observable que la spec nomme ? Que se passe-t-il si la liste est vide, très grande, si l'utilisateur n'a pas le droit, si le réseau tombe ? -->
 - [ ] AC-1 : Étant donné un brouillon, un FEAT signé sans plan ni dépendance, un FEAT signé dont une dépendance n'est pas livrée, un FEAT signé avec un plan, un EPIC signé sans enfant et un autre avec un enfant, un chantier `done` sur sa seule branche, un autre `done` dans la branche de référence et un abandonné, quand `atelier overview --json` est lancée, alors leurs `state` sont, dans cet ordre, `draft`, `ready`, `blocked`, `in-progress`, `ready`, `in-progress`, `done`, `delivered`, `abandoned`.
-- [ ] AC-2 : Étant donné un chantier `done` dans un projet suivi par un compagnon, ou dans un projet dont la branche de référence est introuvable, quand le modèle est calculé, alors son `state` est `done`, jamais `delivered`.
+- [ ] AC-2 : Étant donné un chantier `done` dans un projet suivi par un compagnon, ou dans un projet dont la branche de référence est introuvable, quand le modèle est calculé, alors son `state` est `done`, jamais `delivered` ; sans branche de référence, un chantier signé et pas commencé est `signed`, ni `ready` ni `blocked`.
 - [ ] AC-3 : Étant donné un enfant inscrit au lot 9 du plan de son EPIC sur sa seule branche, un autre inscrit au lot 2 dans la branche de référence seulement, un enfant qu'aucun lot ne cite et un chantier sans parent, quand le modèle est calculé, alors leurs `lot` sont l'ordre 9, l'ordre 2, `null` et `null`, et le nombre d'appels à git ne dépend pas du nombre de chantiers.
 - [ ] AC-4 : Étant donné un modèle avec des chantiers de chaque état, quand la page est générée, alors un seul tableau montre chaque chantier une seule fois, avec les colonnes et dans l'ordre par défaut du §2, et les anciens tableaux n'y sont plus.
 - [ ] AC-5 : Étant donné un brouillon et un chantier signé qui ont chacun une dépendance pas livrée, quand la page est générée, alors le premier est « Brouillon », le second « Bloqué », et tous deux montrent leurs causes ; les travaux en cours, leur limite et les avertissements sont montrés au-dessus du tableau.
