@@ -2,13 +2,13 @@
 id: FEAT-144
 type: FEAT
 title: Autoriser d'avance la réservation des numéros en session cloud
-status: draft
+status: signed
 tdd: no
 supervision: light
 branch: feat/FEAT-144-reservation-autorisee-cloud
 created_at: 2026-12-24
-signed_by:
-signed_at:
+signed_by: Opack
+signed_at: 2026-12-24
 rel_origin: FEAT-125
 spec_reviewed_at: 2026-12-24
 ---
