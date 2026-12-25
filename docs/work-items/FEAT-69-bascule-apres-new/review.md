@@ -45,3 +45,22 @@
   - Les trois informations de la revue de la tranche 1 sont levées : `SWITCH_MODES` sert au test de contrat du manifeste, l'appel exact est gardé par un test, `lib/common.mjs` n'est plus touché.
 - Bilan de la revue : AC-6 à AC-14 couverts ; `claude plugin validate` et la construction du site passent ; aucun test existant modifié.
 - Validée par : IA (supervision minimal et aucun point n’attend l’utilisateur)
+
+## Revue 1 : chantier : 2026-12-25
+- Commit revu : 858622fe9f990effa0cdcd55552e06668f17d0c7
+- Base : origin/main (2175ca925c49c732648bf5043c48cb3c8d10d88b)
+
+### Bloquant
+| Point | Fichier | Traitement |
+|---|---|---|
+| Aucun | | |
+
+### À discuter
+| Point | Fichier | Traitement |
+|---|---|---|
+| Aucun | | |
+
+- Informations :
+  - `lib/common.mjs` est à 396 lignes pour une limite de 400 : la revue de la tranche 2 dit cette information levée, mais elle vaut toujours pour le prochain chantier qui touchera au socle.
+  - Le mode `ask`, le compagnon et l'option réglée par `/plugin configure` n'ont été vérifiés que par lecture et par les tests de la commande, comme la spec l'admet ; le premier usage réel avec `revenir` ou `demander` en sera l'épreuve.
+- Bilan de la revue : AC-1 à AC-14 couverts, chacun par le moyen que nomme la spec ; tranches cohérentes entre elles ; aucun ADR contredit ; suite entière verte, plugin validé, site construit.
