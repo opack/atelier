@@ -5,7 +5,7 @@ import { describe, it } from 'node:test'
 import { DEFAULT_CONFIG, escapeRegExp } from '../lib/common.mjs'
 import { amendmentsDiffer, appendAmendmentEntry, checkSpec, parseAmendments } from '../lib/spec.mjs'
 import { VOCABULARIES } from '../lib/vocabulary.mjs'
-import { assertLine, atelierOk, atelierRun, atSliceTwo, commitFiles, commitSpec, makeSlicedRepository, makeWorkItemsRepository, setHeader, specData, specFileText, specText, temporaryDirectory } from './helpers.mjs'
+import { assertLine, atelierOk, atelierRun, atSliceTwo, commitFiles, commitSpec, makeSlicedRepository, makeWorkItemsRepository, runCli, setHeader, specData, specFileText, specText, temporaryDirectory } from './helpers.mjs'
 import { pseudoVocabulary } from './helpers-language.mjs'
 import { PROJECT_LANGUAGES, englishReportOf, setProjectLanguage } from './helpers-language.mjs'
 
@@ -212,6 +212,18 @@ describe('spec checked and signed in its language', () => {
     assert.equal(status, 0, output)
     const { status: written, language } = specData(directory, 'FEAT-12')
     assert.deepEqual({ written, language }, { written: 'signed', language: 'en' })
+  })
+
+  it('sign sans nom réglé refuse une spec anglaise complète, renvoie à /atelier:set-user et la laisse en brouillon, inchangée [FEAT-62 AC-5]', () => {
+    const directory = draftRepository(bodyOf(ENGLISH_SECTIONS.FEAT), { language: 'en' })
+    const before = specFileText(directory, 'FEAT-12')
+    // Neither the user's settings nor the variable give a name.
+    const env = { CLAUDE_CONFIG_DIR: temporaryDirectory('atelier-user-'), ATELIER_USER: undefined }
+    const { status, output } = runCli(directory, ['sign'], env)
+    assert.notEqual(status, 0, output)
+    assert.match(output, /\/atelier:set-user\b/)
+    assert.equal(specData(directory, 'FEAT-12').status, 'draft')
+    assert.equal(specFileText(directory, 'FEAT-12'), before)
   })
 
   it('sign refuse une spec anglaise au titre français en citant le titre anglais attendu [FEAT-62 AC-6]', () => {

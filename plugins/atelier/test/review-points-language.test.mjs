@@ -168,6 +168,17 @@ describe('validation of the review of an English work item', () => {
     assert.deepEqual([result.validation, result.reviewCount, result.waiting], ['ai', 1, []])
   })
 
+  it('en supervision minimal, l’IA valide une revue dont chaque point a un traitement anglais reconnu, bloquants compris [FEAT-62 AC-5]', () => {
+    const reviewText = englishReviewTextOf([{
+      title: `Review 1 : slice 2 : ${DATE}`,
+      blocking: [['RB1. Blocking', FILE, 'fixed (abc1234)']],
+      discuss: [['RD1. Duplicate', FILE, 'dismissed (Claude, duplicate)'], ['RD2. Cost', FILE, 'accepted exception (Claude, cost)'], ['RD3. Spec', FILE, 'spec amended (Claude)']],
+    }])
+    const workItem = { ...slicedWorkItem({ language: 'en', slice: '2', slice_base: 'abc1234' }, { plan: englishPlan }), reviewText }
+    const result = reviewValidation({ workItem, supervision: 'minimal', supervisionProblem: null })
+    assert.deepEqual([result.validation, result.reviewCount, result.waiting], ['ai', 1, []])
+  })
+
   it('un bloquant, un point écarté et un report à cette tranche non repris attendent l’utilisateur [FEAT-62 AC-5]', () => {
     const result = validationOf([
       { title: `Review 1 : slice 1 : ${DATE}`, discuss: [['RD1. Not carried over', FILE, 'postponed (slice 2)']] },

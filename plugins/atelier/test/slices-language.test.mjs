@@ -1,7 +1,7 @@
 import assert from 'node:assert/strict'
 import { describe, it } from 'node:test'
 import { DEFAULT_CONFIG, escapeRegExp } from '../lib/common.mjs'
-import { checkPlanValues, noCodeSlices, planProblems, planSliceCount, planSlices, sliceDeclaredNoCode, sliceIsDeclaredNoCode, sliceResumed, sliceState } from '../lib/slices.mjs'
+import { checkPlanValues, noCodeSlices, planProblems, planSliceCount, planSlices, sliceCriteria, sliceDeclaredNoCode, sliceIsDeclaredNoCode, sliceResumed, sliceState } from '../lib/slices.mjs'
 import { VOCABULARIES } from '../lib/vocabulary.mjs'
 import { atSliceTwo, atelierOk, atelierRun, commitFiles, makeSlicedRepository, slicedWorkItem, specData, specFileText } from './helpers.mjs'
 import { pseudoVocabulary } from './helpers-language.mjs'
@@ -75,6 +75,11 @@ describe('slices of a plan read in its language', () => {
     assert.deepEqual(sliceState(englishWorkItem({ slice: 'work-item' })), { model: 'sliced', slice: 'work-item', sliceCount: 3 })
     assert.equal(sliceIsDeclaredNoCode(DEFAULT_CONFIG, englishWorkItem({ slice: '2' })), false)
     assert.equal(sliceIsDeclaredNoCode(DEFAULT_CONFIG, englishWorkItem({ slice: '3' })), true)
+  })
+
+  it('les critères de la tranche en cours d’un chantier anglais sont ceux que son plan anglais lui attribue [FEAT-62 AC-5]', () => {
+    assert.deepEqual(sliceCriteria(englishWorkItem()), ['AC-1', 'AC-2'])
+    assert.deepEqual(sliceCriteria(englishWorkItem({ slice: '2' })), ['AC-3'])
   })
 })
 
