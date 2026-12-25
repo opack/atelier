@@ -49,6 +49,10 @@ Une tranche qui ne livre que des documents du dossier du chantier (journal, ADR 
     - Un commit par sujet : fusion seule (`git show --remerge-diff`), remise au vert, vocabulaire et templates, tests de `main` renommés, 8 specs (un commit chacune, exception RD20), site et `CLAUDE.md`.
     - Provisoire : le dossier de décisions et l'historique restent en français, par un vocabulaire français explicite.
 16. Dossier de décisions et historique dans la langue du chantier — AC couverts : AC-4, AC-5, AC-6, AC-9, AC-12, AC-15 — TDD : oui
+   - Points de la revue de la tranche 15 à traiter : RD21 (lecture dans la langue du chantier, `DECISIONS_VOCABULARY` et `SLICES_HEADING` retirés) et RD23 (`atelier decisions` refuse un chantier illisible, code 2, avec un test AC-4 et la mention dans `site/reference/commandes.md`).
+
+## Preuves ponctuelles
+Aucune.
 
 ## Risques et points d'attention
 <!-- - risque : parade -->
@@ -68,5 +72,4 @@ Une tranche qui ne livre que des documents du dossier du chantier (journal, ADR 
 - Tranche 15, à relire ligne à ligne : `review-points-validation.mjs`, `write-guard.mjs`, `slices.mjs`, `cli/adr.mjs`.
 - Tranche 16 : `LEFT_FREEZE` exige l'espace avant les deux-points, contre l'ADR 0059. Ne pas refusionner `main` entre le gel et la validation de cette tranche.
 - Clôture : reprendre à la ligne d'AC-6 l'écart des titres français « Preuves ponctuelles » et « Contestation de » laissés dans un document anglais, que rien ne signale.
-- Performance : `npm run measure:tests` avant la tranche 1 et après la tranche 14, avant la fusion de `main` qui rend la référence incomparable.
 - Un module qui dépasse 400 lignes se scinde.

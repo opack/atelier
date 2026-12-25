@@ -509,3 +509,28 @@ Informations : remarques du relecteur sans rien à trancher, sans identifiant ; 
   - `validationReason` garde « chantier » ou « tranche N » : phrase affichée, pas un code.
   - `set-status abandoned` est refusé avec un `slice` inconnu, comme pour une langue inconnue.
 - Bilan de la revue : AC-13 et AC-14 couverts, aucun défaut dans le code ; AC-13 et AC-17 à revérifier après l'intégration de `main`.
+
+## Revue 1 : tranche 15 : 2026-12-25
+- Commit revu : 6635448c60c5b63231e67d1ac934a5e0dc77a8ea
+- Base : 98c1404c17b743d3fa018753d919db9bb18cfe64
+
+### Bloquant
+| Point | Fichier | Traitement |
+|---|---|---|
+| Aucun | | |
+
+### À discuter
+| Point | Fichier | Traitement |
+|---|---|---|
+| RD21 (repris). `main` a 20 PR d'avance : 24 conflits, 8 specs closes à `slice: chantier`, version annoncée dépassée, code nouveau écrit pour le français seul | plugins/atelier/lib/decisions*.mjs | reporté (tranche 16) : `main` intégré, specs et annonce corrigées ; reste le dossier de décisions, qui lit encore un chantier anglais en français. Choix de l'utilisateur |
+| RD22. Trois comportements anglais nés de la fusion ne sont protégés par aucun test | lib/slices.mjs, lib/review-points-validation.mjs, lib/cli/spec.mjs:85 | test ajouté (4d0c0b1) |
+| RD23. `atelier decisions` ne refuse pas un chantier illisible | lib/cli/decisions.mjs:126 | reporté (tranche 16) : même ligne de code que la lecture dans la langue du chantier, à écrire en TDD (AC-4). Choix de l'utilisateur |
+
+- Informations :
+  - Historique de la vue d'ensemble : « Verdict » et « Date » sont les mêmes mots en français et en anglais ; un bilan anglais est donc déjà lu.
+  - L'historique lit d'anciennes versions des documents dans git : une langue inconnue y ferait échouer toute la vue si elle passait par `workItemVocabulary`.
+  - `decisions-slices.mjs` et l'ancienne valeur `chantier` dans l'historique git : sans conséquence, elle est ignorée.
+  - `DECISIONS_VOCABULARY` et `SLICES_HEADING`, provisoires : à voir disparaître à la revue de la tranche 16.
+  - `skills/build/SKILL.md` donne en français le modèle de la trace d'une preuve retirée ; la CLI ne le lit pas (lot 6 d'EPIC-14).
+  - L'annonce 0.49 ne dit pas de mettre à jour tous les clones en même temps ; un clone resté en 0.48 réécrirait `slice: chantier`, que la 0.49 refuse avec un message.
+- Bilan de la revue : fusion fidèle aux deux côtés, aucun bloquant ; AC-1, AC-7, AC-13, AC-14 et AC-17 couverts, AC-5 à finir en tranche 16.
