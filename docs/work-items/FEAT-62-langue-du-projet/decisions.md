@@ -415,3 +415,17 @@ Une entrée écrite par l'IA sans accord de l'utilisateur, à tout niveau de sup
 - Contexte : les tests de `main` et des tranches précédentes attendent les anciennes valeurs ; les renommer (AC-13, AC-14) les fait échouer. Au plus 228 lignes, dans 54 fichiers.
 - Décision de l'utilisateur : rouvrir pour remplacer valeur pour valeur, et rien d'autre : `slice: chantier` par `work-item`, `chantier-review` par `work-item-review`, portée `tranche N` ou `chantier` de `review-ids` par `slice N` ou `work-item`, sources `utilisateur` et `recommandé` par `user` et `recommended`, `schemaVersion` de la vue d'ensemble de 1 à 2. Aucune assertion retirée ni affaiblie ; les titres de `review.md` ne changent pas. Tout autre changement d'un test figé revient à l'utilisateur.
 - Écarté : ne renommer que `slice` et l'étape (AC-14 à amender, site à corriger) ; ne pas rouvrir (tranche impossible).
+
+## 2026-12-25 : U22, le sujet de commit après la revue du chantier suit la langue du chantier
+- Contexte : le sujet proposé reprenait la valeur d'en-tête, renommée `work-item` ; un test figé fixe `review chantier`.
+- Décision de l'utilisateur : le mot vient du vocabulaire du chantier, `review chantier` en français, `review work item` en anglais (ADR 0056).
+- Écarté : `review work-item` partout, un code technique dans des commits français.
+
+## 2026-12-25 : U23, clôture d'un EPIC dont un enfant clos est illisible
+- Décision de l'utilisateur : avertir en nommant la spec, la clé et la valeur, puis continuer, comme `follow-ups` et `list --ready` ; la preuve de revue de l'enfant reste lisible dans son en-tête.
+- Écarté : refuser, qui bloquerait l'EPIC jusqu'à une correction à la main.
+
+## 2026-12-25 : OD40, la garde refuse le code d'un chantier dont `slice` est inconnu
+- Contexte : un chantier resté à `slice: chantier` sur une autre branche ou dans un compagnon. La garde refusait déjà le code pour une langue inconnue, rien ne le prévoyait pour `slice`.
+- Décision de l'utilisateur : même règle que pour la langue, avec un message qui nomme la spec et la valeur et renvoie la correction à l'utilisateur.
+- Écarté : laisser passer le code, avec un simple avertissement au démarrage de session.
