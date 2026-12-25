@@ -534,3 +534,22 @@ Informations : remarques du relecteur sans rien à trancher, sans identifiant ; 
   - `skills/build/SKILL.md` donne en français le modèle de la trace d'une preuve retirée ; la CLI ne le lit pas (lot 6 d'EPIC-14).
   - L'annonce 0.49 ne dit pas de mettre à jour tous les clones en même temps ; un clone resté en 0.48 réécrirait `slice: chantier`, que la 0.49 refuse avec un message.
 - Bilan de la revue : fusion fidèle aux deux côtés, aucun bloquant ; AC-1, AC-7, AC-13, AC-14 et AC-17 couverts, AC-5 à finir en tranche 16.
+
+## Revue 2 : tranche 15 : 2026-12-25
+- Commit revu : 15c8fd5cc57e2a88547ed0930f7c48f9ab5622b8
+- Base : 98c1404c17b743d3fa018753d919db9bb18cfe64
+- Corrections depuis la revue 1 : 4d0c0b1
+
+### Bloquant
+| Point | Fichier | Traitement |
+|---|---|---|
+| Aucun | | |
+
+### À discuter
+| Point | Fichier | Traitement |
+|---|---|---|
+| Aucun | | |
+
+- Informations :
+  - Retrait de la sous-puce de la tranche 16 dans `plan.md` : aligné sur celui de la tranche 15.
+- Bilan de la revue : RD22 réglé, chacun des trois tests échoue seul quand le code qu'il couvre est cassé.

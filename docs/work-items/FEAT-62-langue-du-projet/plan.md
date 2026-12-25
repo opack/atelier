@@ -49,7 +49,7 @@ Une tranche qui ne livre que des documents du dossier du chantier (journal, ADR 
     - Un commit par sujet : fusion seule (`git show --remerge-diff`), remise au vert, vocabulaire et templates, tests de `main` renommés, 8 specs (un commit chacune, exception RD20), site et `CLAUDE.md`.
     - Provisoire : le dossier de décisions et l'historique restent en français, par un vocabulaire français explicite.
 16. Dossier de décisions et historique dans la langue du chantier — AC couverts : AC-4, AC-5, AC-6, AC-9, AC-12, AC-15 — TDD : oui
-   - Points de la revue de la tranche 15 à traiter : RD21 (lecture dans la langue du chantier, `DECISIONS_VOCABULARY` et `SLICES_HEADING` retirés) et RD23 (`atelier decisions` refuse un chantier illisible, code 2, avec un test AC-4 et la mention dans `site/reference/commandes.md`).
+    - Points de la revue de la tranche 15 à traiter : RD21 (lecture dans la langue du chantier, `DECISIONS_VOCABULARY` et `SLICES_HEADING` retirés) et RD23 (`atelier decisions` refuse un chantier illisible, code 2, avec un test AC-4 et la mention dans `site/reference/commandes.md`).
 
 ## Preuves ponctuelles
 Aucune.
