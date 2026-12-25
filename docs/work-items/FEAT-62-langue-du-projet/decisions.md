@@ -450,3 +450,11 @@ Une entrée écrite par l'IA sans accord de l'utilisateur, à tout niveau de sup
 ## 2026-12-25 (Claude) : points OD41 et OD42 de la vérification du surapprentissage, tranche 14
 - OD41, le site ne décrivait ni le refus de la garde (OD40) ni l'avertissement de clôture (U23) : corrigé dans `site/reference/`.
 - OD42, le refus d'écrire dans la spec signée et les tests avec un `slice` inconnu n'était pas testé : test ajouté, tests rouverts sans changer d'assertion.
+
+## 2026-12-25 (Claude) : précision sur OD40, langue inconnue sans plan
+- Contexte : la garde refuse le code d'un chantier de langue inconnue seulement quand elle doit lire le plan ou une réouverture ; sans plan, le code passe. Avec un `slice` inconnu, le refus est systématique.
+- Choix : écart laissé et décrit sur le site (règle 9 de la garde). `sign` refuse une langue inconnue : le cas demande une spec signée modifiée à la main.
+- Écarté : un refus systématique, du code pour un cas improbable.
+
+## 2026-12-25 (Claude) : point OD43, relance de la vérification du surapprentissage, tranche 14
+- Le site disait qu'un enfant « clos » illisible est signalé à la clôture d'un EPIC ; seul un enfant `done` l'est, un enfant abandonné n'ayant pas de revue à contrôler : corrigé dans `site/reference/commandes.md`.
