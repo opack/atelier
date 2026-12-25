@@ -4,9 +4,9 @@ Un bug ne doit pas coûter une demi-journée de process. La voie rapide garde l�
 
 ## Le déroulé
 
-1. **L’agent rédige la spec** `FIX` à partir de la source : trace Sentry, breadcrumbs, release, volume, ou issue. Il remplit problème, reproduction et **cause probable avec sa preuve**.
+1. **L’agent rédige la spec** `FIX` à partir de la source : trace Sentry, breadcrumbs, release, volume, ou issue. Il remplit problème, reproduction et cause probable avec sa preuve.
 2. **Il ne pose des questions que sur ce qu’il ne peut pas établir.**
-3. **Vous signez.**
+3. **L’utilisateur signe.**
 4. **Test de non-régression** qui reproduit le bug, rouge (si TDD).
 5. **Correction**, contrôles verts.
 6. **Revue** par un agent indépendant.
@@ -14,7 +14,7 @@ Un bug ne doit pas coûter une demi-journée de process. La voie rapide garde l�
 
 Objectif : moins de cinq minutes de surcoût par rapport à une correction sans process.
 
-## Avec atelier aujourd’hui
+## Avec atelier
 
 ```text
 /atelier:new FIX <lien Sentry ou description>
@@ -25,14 +25,14 @@ Objectif : moins de cinq minutes de surcoût par rapport à une correction sans 
 /atelier:close
 ```
 
-::: info Bientôt
+::: info Évolution prévue
 Une commande `/atelier:fix <source>` enchaînera ces étapes. Elle sera ajoutée quand l’usage l’aura précisée.
 :::
 
-## Les questions qui comptent
+## Points à établir
 
-- Arrive-t-on à reproduire ? Sinon, quel signal prouvera la correction (zéro événement Sentry sur la release suivante) ?
-- Qu’est-ce qui **prouve** la cause, au-delà de l’intuition ?
-- Corrige-t-on la cause ou le symptôme ?
-- Le même schéma existe-t-il ailleurs dans le code ?
-- Des données déjà corrompues sont-elles à réparer ?
+- Reproductibilité du bug ; à défaut, signal qui prouvera la correction (zéro événement Sentry sur la release suivante).
+- Preuve de la cause, au-delà de l’intuition.
+- Cible de la correction : la cause, ou seulement le symptôme.
+- Présence du même schéma ailleurs dans le code.
+- Réparation éventuelle des données déjà corrompues.

@@ -292,7 +292,7 @@ describe('write guard on a spec whose committed version is a draft', () => {
 describe('write guard and stop hook per slice', () => {
   const sliceTwoWriting = slicedWorkItem({ slice: '2', slice_base: 'a'.repeat(40) })
   const sliceTwoImplementing = slicedWorkItem({ slice: '2', slice_base: 'a'.repeat(40), tests_commit: 'abc1234' })
-  const workItemReview = slicedWorkItem({ slice: 'chantier', last_slice: '3', slice_base: 'a'.repeat(40), tests_commit: 'abc1234' })
+  const workItemReview = slicedWorkItem({ slice: 'work-item', last_slice: '3', slice_base: 'a'.repeat(40), tests_commit: 'abc1234' })
 
   it('en tranche 2, phase « tests d’abord », refuse le code et accepte les tests [FEAT-7 AC-12]', () => {
     assert.equal(decide({ workItem: sliceTwoWriting, relativePath: 'src/budget.ts' }).allowed, false)
@@ -368,5 +368,21 @@ describe('write guard on an EPIC', () => {
     }
     assert.equal(decide({ workItem: epic, relativePath: 'docs/notes.md' }).allowed, true)
     assert.equal(decide({ workItem: epic, bypass: { reason: 'urgence' } }).allowed, true)
+  })
+})
+
+describe('supervision level after signature', () => {
+  it('refuse de changer supervision d’une spec signée sans amendement, et d’écrire la configuration [FEAT-74 AC-7]', () => {
+    const relativePath = 'docs/work-items/FEAT-20-x/spec.md'
+    const signedText = '---\nid: FEAT-20\ntype: FEAT\ntitle: X\nstatus: signed\ntdd: yes\nsupervision: full\n---\n# FEAT-20\n\n## Amendements\n'
+    const write = (proposed) => decide({ relativePath, existingSpec: parseFrontMatter(signedText), proposedSpec: parseFrontMatter(proposed), committedSpec: parseFrontMatter(signedText) })
+    for (const newValue of ['supervision: minimal', 'supervision:']) {
+      const decision = write(signedText.replace('supervision: full', newValue))
+      assert.equal(decision.allowed, false, newValue)
+      assert.match(decision.reason, /Amendements/, newValue)
+    }
+    const amended = signedText.replace('supervision: full', 'supervision: light').replace('## Amendements\n', '## Amendements\n- 2026-12-06 : supervision légère, pourquoi\n')
+    assert.equal(write(amended).allowed, true, 'avec une entrée d’amendement')
+    assert.equal(decide({ relativePath: '.claude/atelier.json', fileExists: true }).allowed, false)
   })
 })

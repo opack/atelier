@@ -1,16 +1,16 @@
 # Projet prêt pour l’IA
 
-Pour qu’un agent et atelier l’exploitent, un projet doit contenir quelques éléments : un `CLAUDE.md` court, des règles rangées par portée, une mémoire d’entretien léger et des décisions d’architecture consignées. Cette page dit quoi mettre, et où.
+Pour qu’un agent et atelier l’exploitent, un projet doit contenir quelques éléments : un `CLAUDE.md` court, des règles rangées par portée, une mémoire d’entretien léger et des décisions d’architecture consignées. Cette page indique leur contenu et leur emplacement.
 
 ## Le CLAUDE.md
 
-Le `CLAUDE.md` est lu par Claude au début de chaque session. C’est le seul contexte qu’il a **toujours**. Chaque ligne coûte de l’attention : elle doit servir.
+Le `CLAUDE.md` est lu par Claude au début de chaque session. C’est le seul contexte qu’il a toujours. Chaque ligne coûte de l’attention : elle doit servir.
 
 ### La règle : le test de suppression
 
-Pour chaque ligne, demandez-vous : **si je l’enlève, Claude se trompe-t-il ?** Si non, supprimez-la.
+Chaque ligne est soumise à la question « si je l’enlève, Claude se trompe-t-il ? ». Si la réponse est non, supprimer la ligne.
 
-N’écrivez que ce qui n’est **ni devinable, ni lisible dans le code, ni connu** de Claude.
+N’écrire que ce qui n’est ni devinable, ni lisible dans le code, ni connu de Claude.
 
 | À éviter | À préférer |
 |---|---|
@@ -46,29 +46,29 @@ N’écrivez que ce qui n’est **ni devinable, ni lisible dans le code, ni conn
 
 ### Taille et entretien
 
-- Moins de **100 lignes** à la racine. Au-delà, déplacez vers des [règles par dossier](#les-regles-par-dossier-claude-rules), un `CLAUDE.md` de sous-dossier, ou la mémoire.
-- Pas de contenu qui change souvent (avancement, TODO).
-- Erreur répétée de Claude : ajoutez **une** ligne. Ligne inutile : retirez-la. Relisez le fichier chaque mois.
+- Moins de 100 lignes à la racine. Au-delà, déplacer le surplus vers des [règles par dossier](#les-regles-par-dossier-claude-rules), un `CLAUDE.md` de sous-dossier, ou la mémoire.
+- Aucun contenu qui change souvent (avancement, TODO).
+- En cas d’erreur répétée de Claude, ajouter une seule ligne. Retirer toute ligne inutile. Relire le fichier chaque mois.
 
-## Où ranger quoi
+## Rangement du contexte
 
 Le `CLAUDE.md` ne peut pas tout porter. Le reste du contexte se range selon sa portée et sa durée de vie.
 
-| Contenu | Où | Partagé | Exemple |
+| Contenu | Emplacement | Partagé | Exemple |
 |---|---|---|---|
 | Règles du projet | `CLAUDE.md` (racine), `.claude/rules/` | Oui (git) | Conventions, interdits, commandes |
 | Spécificités locales | `CLAUDE.md` (sous-dossier), chargé quand Claude travaille là | Oui (git) | Build, pièges |
 | Piège durable | `.claude/memory/` (versionné) | Oui | « Le warning AudioContext est connu, ne pas refactorer » |
 | Historique d’un chantier | `docs/work-items/<ID>/` | Oui | Spec, décisions, bilan |
-| Décision d’architecture | `docs/decisions/NNN-titre.md` | Oui | Choix d’une bibliothèque |
+| Décision d’architecture | `docs/adr/NNNN-<slug>.md` (proposée, dans `adr/` du chantier) | Oui | Choix d’une bibliothèque |
 | Préférences personnelles | `CLAUDE.local.md` (ignoré par git), mémoire utilisateur | Non | Shell préféré |
 | Installation, vue d’ensemble | `README.md` | Oui | Pour les humains, pas de règles pour Claude |
 
-**Règle** : tout ce qui profite à un coéquipier va dans le dépôt, jamais dans une mémoire personnelle.
+Tout ce qui profite à un coéquipier va dans le dépôt, jamais dans une mémoire personnelle.
 
 ## Les règles par dossier : `.claude/rules/`
 
-Un fichier court par sujet, chargé **seulement** quand Claude travaille sur les chemins concernés :
+Un fichier court par sujet, chargé seulement quand Claude travaille sur les chemins concernés :
 
 ```markdown
 ---
@@ -83,14 +83,77 @@ paths:
 
 Exemples utiles : `testing.md`, `security.md`, `database.md`, `a11y-ui.md`. Cinq à quinze lignes, impératives et vérifiables. Une règle qu’un linter peut appliquer va dans la configuration du linter, pas ici.
 
-N’en créez que si vous en avez besoin.
+Ces fichiers ne se créent qu’en cas de besoin.
 
 ## La mémoire
 
-Une note de mémoire = **un fait + le pourquoi + comment l’appliquer**. Pas de note qui décrit l’état du code : elle se périme dès le prochain commit.
+Une note de mémoire contient un fait, son pourquoi et la façon de l’appliquer. Aucune note ne décrit l’état du code : elle se périmerait dès le prochain commit.
 
-Faites le ménage à la clôture d’un chantier : ce qui relevait du chantier va dans son bilan, pas dans la mémoire.
+La mémoire se trie à la clôture d’un chantier : ce qui relevait du chantier va dans son bilan, pas dans la mémoire.
 
 ## Les ADR
 
-Un ADR (Architecture Decision Record) consigne une décision qui dépasse un chantier, en dix lignes : contexte, décision, alternatives rejetées, conséquences. Il cite le chantier d’origine. On ne le modifie pas : une nouvelle décision le remplace par un nouvel ADR.
+Un ADR (Architecture Decision Record) consigne une règle qui s’impose aux chantiers suivants, avec son contexte, ses alternatives rejetées et ses conséquences. Il sert à ne pas défaire sans le savoir une décision dont on a oublié le pourquoi. Le [template](../reference/templates#adr) donne le format.
+
+### Le critère
+
+Une décision devient un ADR quand deux questions reçoivent un oui :
+
+1. « Un autre chantier devra-t-il la respecter ? »
+2. « La défaire coûterait-elle plus qu’un chantier, ou rouvrirait-elle un débat déjà tranché ? »
+
+Ne deviennent jamais des ADR : un choix d’implémentation interne, le traitement d’un point de revue, l’ordonnancement d’un EPIC, une convention mécanique sans alternative débattue (elle va dans le `CLAUDE.md`), une règle qu’un test d’architecture garde déjà et dont le pourquoi est évident.
+
+### Le moment
+
+L’ADR s’écrit quand la décision se prend, en général pendant `/atelier:plan`, jamais à la clôture pour cocher une case. L’entrée de `decisions.md` qui prend la décision porte la ligne `- Portée : projet, ADR NNNN`. Le planner signale les décisions candidates ; sur accord de l’utilisateur (sans arrêt en supervision `minimal`, où seule l’acceptation lui revient), `/atelier:plan` crée l’ADR avec `atelier adr new <slug> '<titre>'`, qui en réserve le numéro.
+
+Le numéro est réservé par `atelier adr new` dans les [compteurs de la branche `atelier`](../fondations/chantier#la-branche-atelier-et-ses-compteurs), avant la création du fichier : il n’y a ni commit ni push de l’ADR vide à faire, son contenu part avec le commit de l’étape. Hors ligne, l’ADR est créé sous un numéro en attente (code 3) ; une collision au rattrapage est signalée (code 5). Un numéro n’est jamais réutilisé et aucun trou n’est comblé. Un ADR réservé dont on ne veut plus se rejette, il ne se supprime pas. L’ADR se cite par son numéro (« ADR 0014 »), jamais par son chemin.
+
+### Les états
+
+L’emplacement du fichier dit si l’ADR s’applique ; aucun statut n’est écrit dans le fichier.
+
+| État | Emplacement |
+|---|---|
+| Proposé | `adr/` du chantier qui le rédige |
+| Rejeté | `adr/rejected/` du chantier |
+| En vigueur | racine de `docs/adr/` |
+| Remplacé | `docs/adr/superseded/`, avec la ligne « Remplacée par : NNNN » |
+
+La racine de `docs/adr/` ne contient donc que des règles en vigueur.
+
+### L’acceptation
+
+Accepter un ADR est une décision de l’utilisateur, comme la signature d’une spec. `/atelier:adr` est réservée à l’utilisateur. Elle enchaîne :
+
+1. un contrôle de forme (`atelier adr accept NNNN --check`) ;
+2. la relecture du sous-agent `spec-critic` en mode ADR, avec la liste des ADR en vigueur ; ses points sont numérotés `AB1`… (bloquants) et `AD1`… (à discuter) ; chaque passage est enregistré par `atelier record-review spec-critic --adr NNNN`, sans quoi `atelier adr accept` refuse (`--check` ne l’exige pas : voir [Des relectures exigées par la CLI](../fondations/supervision#des-relectures-exigees-par-la-cli)) ;
+3. le « oui » explicite de l’utilisateur à « J’accepte l’ADR NNNN ? » ;
+4. le déplacement dans `docs/adr/`, la date d’acceptation, une entrée de trace dans `decisions.md`, puis le commit des chemins touchés.
+
+Pour rejeter, il n’y a ni relecture ni contrôle de forme : le « oui » de l’utilisateur suffit, l’ADR va dans `adr/rejected/` et l’entrée de trace le consigne.
+
+Un ADR en vigueur ne s’amende pas. Un changement, même partiel, est un nouvel ADR qui réénonce toute la règle et porte « Remplace : NNNN » : à son acceptation, l’ancien passe dans `superseded/`.
+
+### Les règles de contenu
+
+- **Une seule décision** : un « et » qui joint deux décisions qu’on pourrait défaire séparément en fait deux ADR.
+- **Au moins deux options écartées**, dont le statu quo, chacune avec sa raison.
+- **Au moins une conséquence négative** acceptée.
+- La règle voulue s’écrit en « doit / ne doit jamais ».
+- **Moins de 1 500 mots**.
+- **Aucun contenu de chantier** : ni écart du code, ni plan d’action, ni liste de corrections. Ce qui n’est pas encore appliqué va dans les suites du bilan du chantier.
+
+La CLI ne contrôle que la forme (en-têtes, sections, longueur, numéro). Le fond relève de la relecture du `spec-critic` et de la revue.
+
+### Lecteurs des ADR
+
+`atelier adr list` donne les ADR en vigueur (numéro, titre, chemin). La liste est passée au `spec-critic` (avant signature), au `planner` et au `reviewer`, qui ouvrent ceux qui touchent au chantier. Ils signalent en point bloquant une spec ou un code qui contredit un ADR en vigueur sans le remplacer, et en point à discuter une décision de portée projet non marquée.
+
+### Les garde-fous
+
+- L’ADR ne s’écrit pas à la clôture : `atelier close-check` refuse la clôture tant qu’un ADR du chantier reste proposé, qu’une ligne de portée projet ne cite pas un ADR accepté ou rejeté, ou que deux fichiers portent le même numéro.
+- La garde d’écriture refuse à l’agent d’écrire, avec ses outils d’édition, un ADR en vigueur, remplacé ou rejeté ; le contrôle de fin de tour signale une telle modification faite par le shell.
+
+Ces protections sont des garde-fous contre l’oubli, pas une barrière : voir [Garanties et limites](../reference/limites#les-adr).

@@ -1,20 +1,21 @@
 import assert from 'node:assert/strict'
-import { writeFileSync } from 'node:fs'
+import { existsSync, writeFileSync } from 'node:fs'
 import { join } from 'node:path'
 import { describe, it } from 'node:test'
 import { template, makeRepository, atelierRun } from './helpers.mjs'
+import { clientWithDecoys, companionRepository, configDirectory, inClient, writeRegistry } from './helpers-companion.mjs'
+import { renderCompanionProcessSection, renderProcessSection } from '../lib/docs.mjs'
+import { VOCABULARIES } from '../lib/vocabulary.mjs'
+import { escapeRegExp } from '../lib/common.mjs'
+import { englishPlan, pseudoVocabulary, setProjectLanguage } from './helpers-language.mjs'
+import { makeSlicedRepository } from './helpers.mjs'
 
 // The « Process (atelier) » section of CLAUDE.md: its template, `atelier check-process`, and the
-// section rendered from the configuration by `atelier template process` (FEAT-47: work items
-// directory and declared branch and commit conventions).
+// section rendered from the configuration by `atelier template process` (work items directory and
+// declared branch and commit conventions).
 
 describe('process section of CLAUDE.md', () => {
   const processLines = () => template('process').split(/\r?\n/).filter((line) => line.trim())
-
-  it('le template de la section Process existe et parle de l’EPIC et des relations [FEAT-4 AC-12]', () => {
-    assert.ok(processLines().includes('## Process (atelier)'))
-    assert.ok(processLines().some((line) => /EPIC/.test(line) && /rel_/.test(line)))
-  })
 
   it('liste toutes les lignes quand la section est absente [FEAT-4 AC-12]', () => {
     const directory = makeRepository('main')
@@ -86,7 +87,7 @@ describe('process section rendered from the declared conventions', () => {
     return nonEmpty(renderedText).filter((line) => !templateLines.has(line))
   }
 
-  it('sans clé déclarée, template process imprime la section d’aujourd’hui, identique au template du plugin [FEAT-47 AC-13]', () => {
+  it('sans clé déclarée, template process imprime la section par défaut, identique au template du plugin [FEAT-47 AC-13]', () => {
     const directory = makeRepository('main')
     const text = rendered(directory)
     assert.equal(text, template('process'))
@@ -166,5 +167,150 @@ describe('process section rendered from the declared conventions', () => {
     const result = atelierRun(directory, 'check-process')
     assert.equal(result.status, 1, result.output)
     assert.match(result.output, /commitFormat/)
+  })
+})
+
+describe('check-process in a companion', () => {
+  it('sort en erreur avec un message, sans CLAUDE.md à vérifier [FEAT-52 AC-20]', () => {
+    const configDir = configDirectory()
+    const project = clientWithDecoys()
+    writeRegistry(configDir, { 'github.com/client/app': companionRepository() })
+    const result = inClient(project, configDir, 'check-process')
+    assert.equal(result.status, 1, result.output)
+    assert.match(result.stderr, /compagnon/)
+    assert.equal(existsSync(join(project, 'CLAUDE.md')), false)
+  })
+})
+
+describe('process section rendered with the ADR directory', () => {
+  const configure = (directory) => writeFileSync(join(directory, '.claude', 'atelier.json'), JSON.stringify({ workItemsDir: 'docs/work-items', adrDir: 'notes/adr/' }))
+
+  it('template process nomme l’adrDir déclaré et check-process accepte la section rendue [FEAT-53 AC-16]', () => {
+    const directory = makeRepository('main')
+    configure(directory)
+    const result = atelierRun(directory, 'template', 'process')
+    assert.equal(result.status, 0, result.output)
+    assert.ok(result.output.includes('notes/adr/'), result.output)
+    assert.ok(!result.output.includes('docs/adr/'), result.output)
+    writeFileSync(join(directory, 'CLAUDE.md'), `# Projet\n\n${result.output}\n## Autre\nTexte.\n`)
+    const check = atelierRun(directory, 'check-process')
+    assert.equal(check.status, 0, check.output)
+  })
+})
+
+describe('process section of an English project', () => {
+  const BRANCH = '`<type>/<ID>-<slug>`'
+  const COMMIT = '`<prefix>(<scope>): [<ID>] <description>`'
+  // The conventions of the configuration, each with what changes in the English template: [from, to].
+  const CONVENTIONS = [
+    ['par défaut', {}, []],
+    ['déclarées', { branchFormat: 'feature/<ID>-<slug>', commitFormat: '<ID>: <description>' }, [
+      [BRANCH, '`feature/<ID>-<slug>`'], [COMMIT, '`<ID>: <description>`'], ['`[<ID>] <title>`', '`<ID>: <title>`'],
+    ]],
+    ['à null', { branchFormat: null, commitFormat: null }, [
+      [`branch ${BRANCH} (recommended convention : `, 'any branch name ('], [COMMIT, 'free-form commit subjects'], ['`[<ID>] <title>`', '`<title>`'],
+    ]],
+  ]
+
+  // Writes the configuration of an English project (or companion) in `directory`.
+  function configure(directory, conventions = {}) {
+    writeFileSync(join(directory, '.claude', 'atelier.json'), JSON.stringify({ workItemsDir: 'docs/work-items', language: 'en', ...conventions }))
+  }
+
+  // The English template with these changes, each of which applies.
+  function expectedSection(changes) {
+    return changes.reduce((text, [from, to]) => {
+      assert.ok(text.includes(from), `« ${from} » attendu dans la section :\n${text}`)
+      return text.replaceAll(from, () => to)
+    }, template('en/process'))
+  }
+
+  for (const [label, conventions, changes] of CONVENTIONS) {
+    it(`template process rend la section en anglais et suit les conventions ${label} [FEAT-62 AC-19]`, () => {
+      const directory = makeRepository('main')
+      configure(directory, conventions)
+      const { status, stdout, output } = atelierRun(directory, 'template', 'process')
+      assert.equal(status, 0, output)
+      assert.equal(stdout, expectedSection(changes))
+    })
+  }
+
+  it('template process suit la langue du projet, jamais celle du chantier actif [FEAT-62 AC-19]', () => {
+    const french = { language: 'fr', section: template('process'), review: /^# Revue : / }
+    const english = { language: 'en', section: template('en/process'), review: /^# Review : / }
+    for (const [project, workItem, options] of [[english, french, {}], [french, english, { header: { language: 'en' }, plan: englishPlan }]]) {
+      const directory = makeSlicedRepository(options)
+      setProjectLanguage(directory, project.language)
+      const label = `projet ${project.language}, chantier ${workItem.language}`
+      // The review follows the active work item: it proves that one is active, in the other language.
+      assert.match(atelierRun(directory, 'template', 'review').stdout, workItem.review, `${label}, review`)
+      const { status, stdout, output } = atelierRun(directory, 'template', 'process')
+      assert.equal(status, 0, `${label}\n${output}`)
+      assert.equal(stdout, project.section, label)
+    }
+  })
+
+  it('en compagnon, template process rend la section en anglais, ligne sur les commits de documents comprise [FEAT-62 AC-19]', () => {
+    const configDir = configDirectory()
+    const companion = companionRepository(['FEAT-1'])
+    const project = clientWithDecoys()
+    writeRegistry(configDir, { 'github.com/client/app': companion })
+    const posix = (text) => text.replaceAll('\\', '/')
+    const places = ['docs/work-items/', 'docs/adr/', '.claude/atelier.json'].map((path) => [path, posix(join(companion, path))])
+    for (const [label, conventions, changes] of CONVENTIONS) {
+      configure(companion, conventions)
+      const { status, stdout, output } = inClient(project, configDir, 'template', 'process')
+      assert.equal(status, 0, output)
+      const lines = posix(stdout).trimEnd().split('\n')
+      const companionLine = lines.pop()
+      assert.equal(`${lines.join('\n')}\n`, expectedSection([...changes, ...places]), label)
+      assert.match(companionLine, /^- .*\bcompanion\b.*`atelier commit-docs <ID> '<description>' [^`]+`/, label)
+      assert.doesNotMatch(companionLine, /\b(les|du|le|dans|par|jamais|chantier|fichier|compagnon)\b/i, label)
+    }
+  })
+
+  it('check-process accepte la section anglaise rendue pour le projet [FEAT-62 AC-19]', () => {
+    const directory = makeRepository('main')
+    for (const [label, conventions, changes] of CONVENTIONS) {
+      configure(directory, conventions)
+      writeFileSync(join(directory, 'CLAUDE.md'), `# Project\n\n${expectedSection(changes)}\n## Other\nText.\n`)
+      const { status, output } = atelierRun(directory, 'check-process')
+      assert.equal(status, 0, `${label}\n${output}`)
+    }
+  })
+
+  it('check-process juge une section française à refaire et en liste les lignes anglaises absentes [FEAT-62 AC-19]', () => {
+    const directory = makeRepository('main')
+    configure(directory)
+    writeFileSync(join(directory, 'CLAUDE.md'), `# Project\n\n${template('process')}\n## Other\nText.\n`)
+    const { status, stdout, output } = atelierRun(directory, 'check-process')
+    assert.equal(status, 2, output)
+    const bullets = template('en/process').split(/\r?\n/).filter((line) => line.startsWith('- '))
+    assert.deepEqual(stdout.split('\n').filter((line) => line.startsWith('- ')), bullets)
+  })
+})
+
+describe('process section written with the vocabulary it is given', () => {
+  // The leaves of the French terms of the section, each with the pseudo-language one.
+  const pairsOf = (french, pseudo) => typeof french === 'string' ? [[french, pseudo]] : Object.keys(french).flatMap((key) => pairsOf(french[key], pseudo[key]))
+  const pairs = new Map(pairsOf(VOCABULARIES.fr.process, pseudoVocabulary.process))
+  const terms = [...pairs.keys()].sort((one, other) => other.length - one.length)
+  // The French template with its terms in the pseudo-language.
+  const pseudoTemplate = template('process').replace(new RegExp(terms.map(escapeRegExp).join('|'), 'g'), (term) => pairs.get(term))
+  const none = { branchFormat: null, commitFormat: null }
+
+  it('à null, les termes de la branche et des commits sont ceux du vocabulaire donné [FEAT-62 AC-19]', () => {
+    const text = renderProcessSection(pseudoTemplate, none, pseudoVocabulary)
+    assert.ok(text.includes(`${pseudoVocabulary.process.anyBranch} (`), text)
+    assert.ok(text.includes(pseudoVocabulary.process.freeCommits), text)
+    assert.ok(!text.includes('recommandée'), text)
+  })
+
+  it('la ligne propre au compagnon n’a aucun mot hors du vocabulaire donné et de la commande [FEAT-62 AC-19]', () => {
+    const options = { workItemsDir: '/c/docs/work-items', adrDir: '/c/docs/adr', configFile: '/c/.claude/atelier.json' }
+    const line = renderCompanionProcessSection(pseudoTemplate, options, pseudoVocabulary).trimEnd().split('\n').at(-1)
+    assert.ok(line.includes("atelier commit-docs <ID> '<description>'"), line)
+    const rest = line.replace(/\[[^~]*~\]/g, '').replace("atelier commit-docs <ID> '<description>'", '')
+    assert.doesNotMatch(rest, /\p{L}/u, `mots en dur dans : ${line}`)
   })
 })

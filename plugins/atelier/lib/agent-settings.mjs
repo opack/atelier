@@ -10,12 +10,15 @@ export const AGENT_DEFAULTS = {
   planner: { model: 'opus', effort: 'high' },
   reviewer: { model: 'opus', effort: 'high' },
   'spec-critic': { model: 'opus', effort: 'high' },
+  'step-runner': { model: 'opus', effort: 'high' },
+  'test-reviewer': { model: 'opus', effort: 'high' },
+  'test-writer': { model: 'opus', effort: 'high' },
 }
 
 // Agents whose command takes other arguments (the slice of a SPIKE for build).
 const AGENTS_WITH_REST = new Set(['implementer'])
 
-const SOURCE = { argument: 'argument', user: 'utilisateur', default: 'recommandé' }
+const SOURCE = { argument: 'argument', user: 'user', default: 'recommended' }
 
 // An option left unset reaches the skill as the literal placeholder, empty, or
 // "recommandé (…)" (follows the recommended value, whatever is in the parentheses).

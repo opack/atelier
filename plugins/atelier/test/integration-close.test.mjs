@@ -105,6 +105,31 @@ describe('reviews of the children of an EPIC with an integration branch', () => 
     assertLine(result.output, [/FEAT-2/, /reviewed_commit|revue/])
   })
 
+  it('un enfant clos illisible : la clôture passe et avertit en nommant sa spec, la clé et la valeur [FEAT-62 AC-13]', () => {
+    for (const [key, value] of [['language', 'de'], ['slice', 'chantier']]) {
+      const directory = epicRepository()
+      closedChild(directory)
+      setHeader(directory, 'FEAT-2', { [key]: value })
+      const { status, output } = reviewedEpic(directory)
+      assert.equal(status, 0, `${key}\n${output}`)
+      assertLine(output, [/FEAT-2-x\/spec\.md/, new RegExp(`\\b${key}\\b`), new RegExp(`["«]\\s*${value}\\s*["»]`)], key)
+    }
+  })
+
+  it('un enfant clos illisible sans reviewed_commit : la clôture est refusée avec le motif d’un enfant lisible, et sa spec, la clé et la valeur sont nommées [FEAT-62 AC-13]', () => {
+    const directory = epicRepository()
+    closedChild(directory, { reviewed: false })
+    const reason = reviewedEpic(directory).output.split(/\r?\n/).find((line) => /FEAT-2\b.*reviewed_commit/.test(line))
+    assert.ok(reason, 'motif attendu pour un enfant lisible')
+    for (const [key, value] of [['language', 'de'], ['slice', 'chantier']]) {
+      setHeader(directory, 'FEAT-2', { language: 'fr', slice: '', [key]: value })
+      const { status, output } = closeCheck(directory)
+      assert.notEqual(status, 0, `${key}\n${output}`)
+      assert.ok(output.includes(reason), `${key} : motif « ${reason} » absent de\n${output}`)
+      assertLine(output, [/FEAT-2-x\/spec\.md/, new RegExp(`\\b${key}\\b`), new RegExp(`["«]\\s*${value}\\s*["»]`)], key)
+    }
+  })
+
   it('un SPIKE sans TDD, exempté de revue, n’est pas vérifié [FEAT-21 AC-9]', () => {
     const directory = epicRepository()
     closedChild(directory)

@@ -86,6 +86,24 @@ describe('base of a chantier', () => {
     assert.equal(cycle.branch, 'main')
     assert.match(cycle.warning ?? '', /cycle/)
   })
+
+  it('repli sur la branche par défaut : sa raison et le parent en cause (parent introuvable, cycle, dossier d’EPIC introuvable) [FEAT-86 AC-8]', () => {
+    const index = buildWorkItemIndex([
+      { id: 'EPIC-10', directory: 'EPIC-10-demo', data: { id: 'EPIC-10', type: 'EPIC', status: 'signed', rel_parent: 'EPIC-11' } },
+      { id: 'EPIC-11', directory: 'EPIC-11-demo', data: { id: 'EPIC-11', type: 'EPIC', status: 'signed', rel_parent: 'EPIC-10' } },
+      { id: 'EPIC-13', directory: 'EPIC-13-demo', data: { id: 'EPIC-13', type: 'EPIC', status: 'signed', rel_parent: 'EPIC-9' } },
+      { id: 'EPIC-12', data: { id: 'EPIC-12', type: 'EPIC', status: 'signed', integration_branch: 'yes' } },
+    ], [])
+    const missing = workItemBase(index, 'EPIC-13', 'main')
+    assert.equal(missing.branch, 'main')
+    assert.deepEqual(missing.fallback, { reason: 'parent-not-found', parent: 'EPIC-9' })
+    const cycle = workItemBase(index, 'EPIC-10', 'main')
+    assert.equal(cycle.branch, 'main')
+    assert.deepEqual(cycle.fallback, { reason: 'parent-cycle', parent: 'EPIC-10' })
+    const noDirectory = workItemBase(index, 'EPIC-12', 'main')
+    assert.equal(noDirectory.branch, 'main')
+    assert.deepEqual(noDirectory.fallback, { reason: 'epic-directory-not-found', parent: 'EPIC-12' })
+  })
 })
 
 describe('base shown by the commands', () => {
@@ -123,14 +141,15 @@ describe('base shown by the commands', () => {
     assert.equal(workItem.baseEpic, 'EPIC-1')
   })
 
-  it('base --parent, depuis la branche par défaut où la spec de l’EPIC n’existe pas [FEAT-21 AC-4]', () => {
+  it('base --json --parent, depuis la branche par défaut où la spec de l’EPIC n’existe pas [FEAT-21 AC-4]', () => {
+    const baseBranchOf = (directory, id) => JSON.parse(atelier(directory, 'base', '--json', '--parent', id)).base.branch
     const directory = epicRepository({ integration_branch: 'yes' })
     git(directory, 'switch', '-q', 'main')
-    assert.equal(atelier(directory, 'base', '--parent', 'EPIC-1').trim(), epicBranch)
-    assert.equal(atelier(directory, 'base', '--parent', 'epic-1').trim(), epicBranch, 'identifiant en minuscules')
+    assert.equal(baseBranchOf(directory, 'EPIC-1'), epicBranch)
+    assert.equal(baseBranchOf(directory, 'epic-1'), epicBranch, 'identifiant en minuscules')
     const withoutOption = epicRepository({ integration_branch: 'no' })
     git(withoutOption, 'switch', '-q', 'main')
-    assert.equal(atelier(withoutOption, 'base', '--parent', 'EPIC-1').trim(), 'main')
+    assert.equal(baseBranchOf(withoutOption, 'EPIC-1'), 'main')
   })
 
   it('base --parent sans identifiant : refusé avec l’usage', () => {

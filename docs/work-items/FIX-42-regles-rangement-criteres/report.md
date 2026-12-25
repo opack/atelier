@@ -58,6 +58,7 @@ Cause réelle, confirmée : celle de la spec (confiance forte). Les règles n'ex
 - F3 : à la clôture d'EPIC-17, tenir l'AC-4 dans l'esprit de RD21 (croissance d'un fichier trop long signalée).
   - faite le 2026-11-30 : par EPIC-17
 - F4 : motifs faibles de `docs-placement.test.mjs` (OD8) : `/scind/`, `/hors test/` satisfaits par une seule occurrence, exemption du fichier fourre-tout non protégée ; à renforcer à la prochaine réouverture de ces tests.
+  - écartée le 2026-12-02 : test de formulation, que EPIC-55 retire de la suite.
 
 ## 8. Verdict de revue
 Tranche 1 : revue 1 ; tranche 2 : revues 1 et 2 ; tranche 3 : revues 1 et 2 ; revue du chantier (commit revu 2db2cc6, revue enregistrée au commit 70690b7). Vérification de surapprentissage de la tranche 2 : OB1 et OD1 à OD8 (`decisions.md`).

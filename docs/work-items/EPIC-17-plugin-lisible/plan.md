@@ -11,12 +11,13 @@ Ranger d'abord, puis corriger le process sur le rangement obtenu. Les tests pass
 ## Lots
 <!-- Un lot = un chantier enfant à ouvrir (/atelier:new, avec rel_parent: EPIC-17), livrable seul. -->
 
-| Ordre | Lot | Type envisagé | Dépendances pressenties | AC globaux couverts |
-|---|---|---|---|---|
-| 1 | Tests rangés par domaine (REF-16, déjà ouvert) | REF | TEC-15 fusionné | AC-1 |
-| 2 | `lib/` rangé par domaine, logique pure et entrées / sorties séparées ; test d'architecture | REF | lot 1 | AC-2, AC-7 |
-| 3 | Règles de rangement, d'étiquetage et de numérotation : consignes de `write-tests` et `build`, grille du reviewer, `AC-x` exigé par `check-spec` pour TEC et REF (templates livrés par TEC-37) | FIX | lot 2 | AC-3, AC-4, AC-6 |
-| 4 | Le gel accepte un test seulement déplacé, le reviewer ne le signale pas | FEAT | lot 3 | AC-5 |
+| Ordre | Chantier | Lot | Type envisagé | Dépendances pressenties | AC globaux couverts |
+|---|---|---|---|---|---|
+| 1 | REF-16 | Tests rangés par domaine | REF | TEC-15 fusionné | AC-1 |
+| 2 | REF-29, REF-34, REF-36 | `lib/` rangé par domaine, logique pure et entrées / sorties séparées ; test d'architecture | REF | lot 1 | AC-2, AC-7 |
+| 3 | FIX-42 | Règles de rangement, d'étiquetage et de numérotation : consignes de `write-tests` et `build`, grille du reviewer, `AC-x` exigé par `check-spec` pour TEC et REF (templates livrés par TEC-37) | FIX | lot 2 | AC-3, AC-4, AC-6 |
+| 4 | FEAT-43 | Le gel accepte un test seulement déplacé, le reviewer ne le signale pas | FEAT | lot 3 | AC-5 |
+| 5 | REF-41 | Identifiants du code en anglais | REF | — | — |
 
 ## Risques et points d'attention
 <!-- - risque : parade -->

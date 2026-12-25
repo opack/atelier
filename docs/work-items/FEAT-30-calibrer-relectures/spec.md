@@ -7,7 +7,7 @@ tdd: no
 created_at: 2026-11-24
 signed_by: Opack
 signed_at: 2026-11-24
-slice: chantier
+slice: work-item
 slice_base: a295c5a0f0c15a458b199456a95b5833eaf28706
 tests_commit: 
 last_slice: 2

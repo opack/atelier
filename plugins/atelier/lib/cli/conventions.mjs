@@ -1,12 +1,12 @@
-// conventions command (names of branch and subjects of commit built from the declared conventions,
-// and `reserves-id`: whether an identifier is read by next-id for a branch) and check-commits (subjects
-// of the commits of the active work item against commitFormat). Reads the disk and git.
+// conventions command (names of branch and subjects of commit built from the declared conventions) and
+// check-commits (subjects of the commits of the active work item against commitFormat). Reads the disk and git.
 
 import { join } from 'node:path'
-import { FIXED_NAMES, toProjectRelativePath } from '../common.mjs'
-import { buildBranchName, buildCommitSubject, closesFollowUp, reservesIdentifier, resolveTemplate, subjectConforms } from '../conventions.mjs'
+import { FIXED_NAMES, projectDocumentPath } from '../common.mjs'
+import { buildBranchName, buildCommitSubject, closesFollowUp, resolveTemplate, subjectConforms } from '../conventions.mjs'
 import { findProjectRoot, git, requireConfig } from './common.mjs'
 import { currentBranch, requireActiveWorkItem } from './identifiers.mjs'
+import { defaultBranchUnknownDetail } from './remote.mjs'
 import { baseRefOf, integrationBranchOf, integrationRefsOf } from './integration.mjs'
 import { readSpecHeaders } from './pointer.mjs'
 import { refsToExclude } from './slices.mjs'
@@ -28,19 +28,11 @@ function print(built) {
   console.log(built.value)
 }
 
-const USAGE = 'Usage : atelier conventions branch <TYPE> <ID> <slug> | atelier conventions commit <prefix> <scope> <ID> <description> | atelier conventions reserves-id <ID> [<branche>]'
+const USAGE = 'Usage : atelier conventions branch <TYPE> <ID> <slug> | atelier conventions commit <prefix> <scope> <ID> <description>'
 
 export function commandConventions([subcommand, ...values]) {
   const projectRoot = findProjectRoot()
   const config = requireConfig(projectRoot)
-  if (subcommand === 'reserves-id' && (values.length === 1 || values.length === 2)) {
-    const template = templateOrFail(config, 'commitFormat')
-    const [id, branch = currentBranch(projectRoot)] = values
-    const reserved = reservesIdentifier(id, branch, template)
-    return console.log(reserved
-      ? `oui : next-id lit ${id.toUpperCase()} (branche ${branch} ou format de commit).`
-      : `non : next-id ne lira pas ${id.toUpperCase()} (ni la branche ${branch} ni le format de commit ne le portent).`)
-  }
   if (subcommand === 'branch' && values.length === 3) {
     const template = templateOrFail(config, 'branchFormat')
     if (template === null) fail('Aucune convention de branche n’est déclarée (branchFormat à null) : reste sur la branche courante ou demande un nom à l’utilisateur.')
@@ -68,12 +60,14 @@ function acceptedIds(projectRoot, config, workItem) {
 // Commits of the work item, oldest first, as [{ hash, subject }]: first parent from the base, merges
 // left out, nothing reachable from the base or from the default branch, and starting from the commit
 // that added the spec when it is in that range.
-function workItemCommits(projectRoot, workItem, baseRef, integration) {
+function workItemCommits(projectRoot, config, workItem, baseRef, integration) {
   const from = git(projectRoot, ['merge-base', baseRef, 'HEAD'])
   const range = [`${from}..HEAD`, ...refsToExclude(projectRoot, from, integrationRefsOf(integration)).map((ref) => `^${ref}`)]
   const log = git(projectRoot, ['log', '--first-parent', '--no-merges', '--reverse', '--format=%H%x00%h%x00%s', ...range])
   const commits = log ? log.split('\n').map((line) => { const [hash, short, subject] = line.split('\0'); return { hash, short, subject } }) : []
-  const specPath = toProjectRelativePath(projectRoot, join(workItem.directory, FIXED_NAMES.spec))
+  const specPath = projectDocumentPath(projectRoot, config, join(workItem.directory, FIXED_NAMES.spec))
+  // In companion mode the spec lives in the companion repository (even one placed inside the project's tree): the range stays that of the merge-base.
+  if (specPath === null) return commits
   const added = git(projectRoot, ['log', '--diff-filter=A', '--format=%H', `${from}..HEAD`, '--', specPath]).split('\n').filter(Boolean).pop()
   const start = commits.findIndex((commit) => commit.hash === added)
   return start >= 0 ? commits.slice(start) : commits
@@ -97,9 +91,9 @@ export function commandCheckCommits() {
   } catch (error) {
     fail(error.message)
   }
-  if (!baseRef) fail('Branche par défaut inconnue (ni origin/HEAD, ni main, ni master) : les commits du chantier ne peuvent pas être lus.')
+  if (!baseRef) fail(`Branche par défaut inconnue (${defaultBranchUnknownDetail(projectRoot)}) : les commits du chantier ne peuvent pas être lus.`)
   const ids = acceptedIds(projectRoot, config, workItem)
-  const wrong = workItemCommits(projectRoot, workItem, baseRef, integration).filter((commit) => !subjectConforms(template, commit.subject, ids) && !closesFollowUp(template, commit.subject))
+  const wrong = workItemCommits(projectRoot, config, workItem, baseRef, integration).filter((commit) => !subjectConforms(template, commit.subject, ids) && !closesFollowUp(template, commit.subject))
   if (!wrong.length) return
   console.error(`Commits qui ne suivent pas commitFormat :\n${wrong.map((commit) => `- ${commit.short} ${commit.subject}`).join('\n')}\nFormat attendu : ${template}`)
   process.exit(2)

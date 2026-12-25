@@ -1,11 +1,10 @@
 // Conventions of branch name and commit subject declared in .claude/atelier.json (FEAT-47):
 // templates with variables and their validation, resolution from the configuration, construction of a
-// branch name or a commit subject, test of a subject against a template, extraction of the identifier
-// a subject carries, and whether an identifier is read by next-id (reserves-id).
+// branch name or a commit subject, test of a subject against a template, and extraction of the identifier
+// a subject carries.
 // Pure functions: no access to the disk or git.
 
 import { escapeRegExp, FIXED_NAMES, WORK_ITEM_TYPES } from './common.mjs'
-import { branchNameIdentifiers, commitSubjectIdentifiers } from './identifiers.mjs'
 
 const BRANCH_VARIABLES = ['type', 'ID', 'slug']
 const COMMIT_VARIABLES = ['prefix', 'scope', 'ID', 'description']
@@ -126,7 +125,8 @@ export function buildCommitSubject(template, { prefix, scope, id, description })
 }
 
 // Regular expression of the subjects following the template: the literal text as written, a variable
-// other than <ID> standing for a non-empty text on one line, <ID> for `idPattern`. `Revert "<subject>"`
+// other than <ID> standing for a non-empty text on one line, as short as possible (the first identifier
+// of a subject that carries the pattern twice wins), <ID> for `idPattern`. `Revert "<subject>"`
 // and `fixup! <subject>` follow it too. Trailing spaces of the template are ignored (git strips those
 // of a subject). `template` is valid and not null.
 function subjectPattern(template, idPattern) {
@@ -134,7 +134,7 @@ function subjectPattern(template, idPattern) {
   const names = template.trimEnd().match(TOKEN) ?? []
   const core = pieces.map((literal, index) => {
     const name = names[index]
-    const variable = name === undefined ? '' : name === '<ID>' ? idPattern : '.+'
+    const variable = name === undefined ? '' : name === '<ID>' ? idPattern : '.+?'
     return escapeRegExp(literal) + variable
   }).join('')
   return new RegExp(`^(?:${core}|Revert "${core}"|fixup! ${core})$`)
@@ -167,14 +167,15 @@ export function closesFollowUp(template, subject) {
   return built.value === subject
 }
 
-// Whether a work item identifier is read by `atelier next-id` for a branch and a commit template
-// (`template` is valid, or null): the branch carries it, or the subject built from the template does.
-// The same functions as next-id decide.
-export function reservesIdentifier(id, branch, template) {
-  const wanted = id.toUpperCase()
-  if (branchNameIdentifiers(branch ?? '').includes(wanted)) return true
-  if (template === null) return false
-  const built = buildCommitSubject(template, { prefix: FIXED_NAMES.commitPrefix, scope: FIXED_NAMES.commitScope, id: wanted, description: 'description' })
-  if (built.error) return false
-  return commitSubjectIdentifiers(built.value).includes(wanted) || subjectIdentifier(template, built.value) === wanted
+// Identifier of the work item whose follow-up a commit subject closes, or whose closing it reverts
+// (`Revert "<subject>"`), or null (FIX-130). The subject must be the one built from the template,
+// `close <ID>/Fn` alone without one: unlike closesFollowUp, the template needs no <ID>.
+// `template` is valid, or null.
+export function followUpClosingId(template, subject) {
+  const closing = /^Revert "(.*)"$/.exec(subject)?.[1] ?? subject
+  const [description, id] = /close ([A-Za-z]+-\d+)\/F\d+/.exec(closing) ?? []
+  if (!id) return null
+  const built = buildCommitSubject(template, { prefix: FIXED_NAMES.commitPrefix, scope: FIXED_NAMES.commitScope, id, description })
+  // Git drops the trailing spaces of a subject.
+  return built.value?.trimEnd() === closing ? id : null
 }

@@ -60,18 +60,17 @@ describe('step of a chantier: the table of the spec, first case that applies', (
   })
 
   it('revue du chantier : tranche du chantier sans revue enregistrée, sauf tests rouverts [FEAT-35 AC-7]', () => {
-    const atWorkItem = (extra, options = {}) => version('FEAT-22', signed({ tdd: 'yes', slice: 'chantier', ...extra }), { plan: threeSlices, ...options })
-    assertStep(atWorkItem({}), 'chantier-review', 'revue du chantier')
-    assertStep(atWorkItem({}, { body: refrozenBody }), 'chantier-review', 'revue du chantier')
-    assertStep(atWorkItem({ tests_commit: 'def5678' }, { body: refrozenBody }), 'chantier-review', 'revue du chantier')
+    const atWorkItem = (extra, options = {}) => version('FEAT-22', signed({ tdd: 'yes', slice: 'work-item', ...extra }), { plan: threeSlices, ...options })
+    assertStep(atWorkItem({}), 'work-item-review', 'revue du chantier')
+    assertStep(atWorkItem({}, { body: refrozenBody }), 'work-item-review', 'revue du chantier')
+    assertStep(atWorkItem({ tests_commit: 'def5678' }, { body: refrozenBody }), 'work-item-review', 'revue du chantier')
     assertStep(atWorkItem({}, { body: reopenedBody }), 'tests', 'tests d’abord')
   })
 
-  it('revue enregistrée : tranche unique, ancien modèle ou revue du chantier faite [FEAT-35 AC-7]', () => {
-    assertStep(version('FIX-23', signed({ tdd: 'yes', tests_commit: 'abc1234', reviewed_commit: 'def5678' })), 'reviewed', 'revue enregistrée')
+  it('revue enregistrée : tranche unique ou revue du chantier faite [FEAT-35 AC-7]', () => {
     assertStep(version('TEC-24', signed({ tdd: 'no', reviewed_commit: 'def5678' })), 'reviewed', 'revue enregistrée')
     assertStep(version('FEAT-25', signed({ tdd: 'yes', tests_commit: 'abc1234', reviewed_commit: 'def5678' }), { plan: '# Plan\n' }), 'reviewed', 'revue enregistrée')
-    assertStep(version('FEAT-26', signed({ tdd: 'yes', slice: 'chantier', reviewed_commit: 'def5678' }), { plan: threeSlices }), 'reviewed', 'revue enregistrée')
+    assertStep(version('FEAT-26', signed({ tdd: 'yes', slice: 'work-item', reviewed_commit: 'def5678' }), { plan: threeSlices }), 'reviewed', 'revue enregistrée')
   })
 
   it('implémentation : TDD figé, sans TDD, SPIKE sans TDD [FEAT-35 AC-7]', () => {
@@ -100,7 +99,7 @@ describe('step of a chantier split into slices', () => {
   })
 
   it('pas de préfixe pour la revue du chantier [FEAT-35 AC-7]', () => {
-    assertStep(version('FEAT-36', signed({ tdd: 'yes', slice: 'chantier' }), { plan: threeSlices }), 'chantier-review', 'revue du chantier')
+    assertStep(version('FEAT-36', signed({ tdd: 'yes', slice: 'work-item' }), { plan: threeSlices }), 'work-item-review', 'revue du chantier')
   })
 })
 
@@ -141,11 +140,7 @@ describe('step of an EPIC: its children among all the known chantiers', () => {
   })
 })
 
-describe('step of a chantier: cases added after the review of slice 1', () => {
-  it('ancien modèle : plan à tranches, pas de slice, tests rouverts : « tests d’abord » sans préfixe [FEAT-35 AC-7]', () => {
-    assertStep(version('FEAT-50', signed({ tdd: 'yes' }), { plan: threeSlices, body: reopenedBody }), 'tests', 'tests d’abord')
-  })
-
+describe('step of a sliced chantier whose review is recorded', () => {
   it('tranche numérotée dont la revue est enregistrée : préfixe de tranche [FEAT-35 AC-7]', () => {
     assertStep(version('FEAT-51', signed({ tdd: 'yes', slice: '2', tests_commit: 'abc1234', reviewed_commit: 'def5678' }), { plan: threeSlices }), 'reviewed', 'Tranche 2/3 : revue enregistrée')
   })

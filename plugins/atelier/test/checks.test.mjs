@@ -5,6 +5,7 @@ import { rmSync } from 'node:fs'
 import path, { join } from 'node:path'
 import { describe, it } from 'node:test'
 import { atelierBin, temporaryDirectory, commit, workItemDirectoryOf, atelierRun, specData, makeSlicedRepository, commitFiles, headOf, setHeader, atelierOk, reviewTextOf } from './helpers.mjs'
+import { clientWithCompanionInside, commitInCompanion, inClient, PLACES } from './helpers-companion.mjs'
 
 describe('checks run once per working tree', () => {
   const treated = reviewTextOf([{ title: 'Revue : chantier : 2026-11-23', blocking: [['RB1. Push non vérifié', '`src/a.mjs`', 'corrigé (abc1234)']] }])
@@ -22,7 +23,7 @@ describe('checks run once per working tree', () => {
       'src/a.mjs': 'code\n',
       [reviewPath]: reviewText,
     }, 'feat: a')
-    setHeader(directory, 'FEAT-20', { slice: 'chantier', last_slice: '3', reviewed_commit: headOf(directory) })
+    setHeader(directory, 'FEAT-20', { slice: 'work-item', last_slice: '3', reviewed_commit: headOf(directory) })
     const runs = () => {
       try {
         return readFileSync(counter, 'utf8').length
@@ -113,7 +114,7 @@ describe('checks run once per working tree', () => {
     assert.equal(runs(), 2)
   })
 
-  it('sans empreinte calculable, les contrôles sont lancés comme aujourd’hui [TEC-23 AC-7]', () => {
+  it('sans empreinte calculable, les contrôles sont relancés à chaque appel [TEC-23 AC-7]', () => {
     const { directory, runs } = closableRepository()
     rmSync(join(directory, '.atelier'), { recursive: true, force: true }) // the pointer: branch: still designates the work item
     writeFileSync(join(directory, '.atelier'), 'un fichier à la place du dossier\n')
@@ -122,5 +123,23 @@ describe('checks run once per working tree', () => {
     assert.equal(runs(), 2)
     atelierOk(directory, 'close-check')
     assert.equal(runs(), 3)
+  })
+})
+
+describe('the files of a companion inside the project are not code', () => {
+  it('les contrôles verts ne se relancent pas après un commit du compagnon, mais après un changement de code [FEAT-111 AC-6]', () => {
+    for (const place of PLACES) {
+      const { configDir, companion, project } = clientWithCompanionInside({ relativePath: place, config: { checks: [{ name: 'vert', command: 'node -e ""' }] } })
+      const first = inClient(project, configDir, 'checks')
+      assert.equal(first.status, 0, `${place} : ${first.output}`)
+      assert.doesNotMatch(first.output, /déjà verts/, place)
+      commitInCompanion(companion)
+      writeFileSync(join(workItemDirectoryOf(companion, 'FEAT-1'), 'plan.md'), '# Plan\n')
+      const reused = inClient(project, configDir, 'checks')
+      assert.match(reused.output, /déjà verts/, place)
+      commitFiles(project, { 'src/app.js': 'x\n' }, 'feat: app')
+      const rerun = inClient(project, configDir, 'checks')
+      assert.doesNotMatch(rerun.output, /déjà verts/, place)
+    }
   })
 })
