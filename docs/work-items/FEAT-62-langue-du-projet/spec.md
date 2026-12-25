@@ -12,13 +12,13 @@ signed_at: 2026-12-23
 rel_parent: EPIC-14
 rel_origin: REF-34/F1, REF-34/F2, REF-41/F1, FEAT-119/F8
 spec_reviewed_at: 2026-12-23
-slice_tdd: no
+slice_tdd: yes
 adrs_reviewed: 0056, 0057, 0059
 tests_reviewed_at: 
 tests_commit: 
-slice: 15
+slice: 16
 overfit_checked_at: 
-slice_base: 98c1404c17b743d3fa018753d919db9bb18cfe64
+slice_base: 89edafa561960052a3fead002de0704f835641d9
 ---
 
 # FEAT-62 Langue du projet
