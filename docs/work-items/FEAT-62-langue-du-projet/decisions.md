@@ -410,3 +410,8 @@ Une entrée écrite par l'IA sans accord de l'utilisateur, à tout niveau de sup
 - Elle couvre toute spec qui porte `slice: chantier`, chantiers clos compris : les 50 specs concernées de ce dépôt sont toutes closes, et leurs suites ne seraient plus lues. Elle couvre aussi les libellés seuls sans espace et une clé `language` posée auparavant avec une autre valeur. Écarté : les seuls chantiers ouverts.
 - La référence unique de `language` est `site/reference/configuration.md` ; les autres pages y renvoient. Écarté : une page dédiée.
 - Les templates anglais sont décrits, pas reproduits : la page garde les templates français, et `atelier template` affiche les autres.
+
+## 2026-12-25 : tranche 14, tests figés rouverts pour les valeurs renommées
+- Contexte : les tests de `main` et des tranches précédentes attendent les anciennes valeurs ; les renommer (AC-13, AC-14) les fait échouer. Au plus 228 lignes, dans 54 fichiers.
+- Décision de l'utilisateur : rouvrir pour remplacer valeur pour valeur, et rien d'autre : `slice: chantier` par `work-item`, `chantier-review` par `work-item-review`, portée `tranche N` ou `chantier` de `review-ids` par `slice N` ou `work-item`, sources `utilisateur` et `recommandé` par `user` et `recommended`, `schemaVersion` de la vue d'ensemble de 1 à 2. Aucune assertion retirée ni affaiblie ; les titres de `review.md` ne changent pas. Tout autre changement d'un test figé revient à l'utilisateur.
+- Écarté : ne renommer que `slice` et l'étape (AC-14 à amender, site à corriger) ; ne pas rouvrir (tranche impossible).
