@@ -479,3 +479,8 @@ Une entrée écrite par l'IA sans accord de l'utilisateur, à tout niveau de sup
 
 ## 2026-12-25 : valeurs renommées dans les tests venus de `main`
 - Décision de l'utilisateur : l'accord donné pour la tranche 14 s'étend aux tests de `main` qui portent `slice: 'chantier'` ou `schemaVersion` 1 : remplacement valeur pour valeur, contrôlé par script ; tout autre changement lui revient.
+
+## 2026-12-25 (Claude) : mesure des tests après la tranche 14, avant la fusion de `main`
+- `npm run measure:tests` : durée en série 263 015 ms (référence : 312 701) ; `git` des tests 52 136 (48 200) ; `git` de la CLI 2 199 (1 947) ; `node` 859 (793).
+- Conditions : commit `98c1404`, arbre propre, Node 22.24.0, git 2.43.0, Linux, 4 cœurs, session cloud, un seul passage.
+- Lecture : environ 10 % de processus en plus, dus aux tests ajoutés ; la durée varie d'une machine à l'autre et ne se compare pas seule.
