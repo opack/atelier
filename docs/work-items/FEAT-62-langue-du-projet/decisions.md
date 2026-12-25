@@ -484,3 +484,11 @@ Une entrée écrite par l'IA sans accord de l'utilisateur, à tout niveau de sup
 - `npm run measure:tests` : durée en série 263 015 ms (référence : 312 701) ; `git` des tests 52 136 (48 200) ; `git` de la CLI 2 199 (1 947) ; `node` 859 (793).
 - Conditions : commit `98c1404`, arbre propre, Node 22.24.0, git 2.43.0, Linux, 4 cœurs, session cloud, un seul passage.
 - Lecture : environ 10 % de processus en plus, dus aux tests ajoutés ; la durée varie d'une machine à l'autre et ne se compare pas seule.
+
+## 2026-12-25 (Claude) : tranche 15, choix de la fusion et de la remise au vert
+- Vocabulaire français provisoire du dossier de décisions : un seul export, `DECISIONS_VOCABULARY` (`lib/decisions-entries.mjs`), à retirer en tranche 16. Écarté : transmettre dès maintenant la langue du chantier, sans test qui le demande.
+- `lib/overview-page.mjs` dépassait 400 lignes après la fusion : ses textes vont, à l'identique, dans `overview-page-texts.mjs`. Écarté : déplacer le graphe des relations, qui créait un cycle d'import.
+- `status --json` d'un chantier illisible rend `sliceCriteria: null`, comme ses autres champs de tranche.
+- La ligne « Validée par » de `review.md` a son libellé anglais dans le template et la skill, sans entrer au vocabulaire : la CLI ne la lit pas.
+- Le test « signataire tiré de git » [FEAT-53 AC-19] n'est pas gardé : `main` l'a remplacé (FIX-104, ADR 0065).
+- À reprendre en tranche 16 : `decisions-proofs.mjs`, `history-decisions.mjs` et d'autres modules `decisions*` lisent encore `VOCABULARY.<terme>` directement ; `decisions-slices.mjs` lit `slice` dans l'historique git des specs, où l'ancienne valeur subsiste.
