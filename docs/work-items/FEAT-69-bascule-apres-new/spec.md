@@ -14,6 +14,7 @@ slice_tdd: yes
 tests_reviewed_at: 2026-12-25
 tests_commit: af8ae94
 slice: 1
+overfit_checked_at: 2026-12-25
 ---
 
 # FEAT-69 Bascule réglable sur la branche créée par /atelier:new
