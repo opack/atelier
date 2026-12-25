@@ -177,6 +177,25 @@ describe('write guard hook with an unknown language', () => {
     }
   })
 
+  it('la spec signée, même avec une entrée d’amendement, et les fichiers de test d’un chantier dont la valeur de slice est inconnue sont refusés de même [FEAT-62 AC-13]', () => {
+    const directory = repositoryOf({ language: 'en', plan: englishPlan })
+    const refusals = () => [
+      ['spec amendée', editSpec(directory, bodyEdit, entryEdit)],
+      ['fichier de test', refusal(directory, 'Write', join(directory, 'test', 'app.test.mjs'), { content: 'export {}\n' })],
+    ]
+    // The same writes pass with a known value: only `slice` refuses them.
+    setHeader(directory, 'FEAT-20', { slice: '1' })
+    for (const [label, reason] of refusals()) {
+      assert.equal(reason, null, `${label}, slice connue`)
+    }
+    setHeader(directory, 'FEAT-20', { slice: 'chantier' })
+    for (const [label, reason] of refusals()) {
+      assert.ok(reason, `${label} : écriture acceptée`)
+      const expected = [/docs\/work-items\/FEAT-20-x\/spec\.md/, /\bslice\b/, /["«]\s*chantier\s*["»]/, /\bwork-item\b/, /utilisateur/, /corrig/]
+      for (const pattern of expected) assert.match(reason, pattern, label)
+    }
+  })
+
   it('un ADR figé reste refusé depuis un chantier signé de langue inconnue [FEAT-62 AC-18]', () => {
     const directory = repositoryOf({ language: 'de' })
     const reason = refusal(directory, 'Write', join(directory, 'docs', 'adr', '0001-naming-rule.md'), { content: 'x' })
