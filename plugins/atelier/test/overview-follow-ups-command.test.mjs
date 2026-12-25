@@ -189,7 +189,7 @@ function reportsWorld(n) {
 }
 
 describe('atelier overview --json, git processes', () => {
-  it('appels à git indépendants du nombre de bilans : aucun de plus que list --ready sans bilan, au plus un de plus pour 1 bilan, autant pour 3 que pour 1 [FEAT-88 AC-10]', () => {
+  it('appels à git indépendants du nombre de bilans : au plus un de plus pour 1 bilan, autant pour 3 que pour 1 [FEAT-88 AC-10]', () => {
     const noReport = reportsWorld(0)
     const none = gitProcessesOf(noReport)
     const ready = gitProcessesOf(noReport, ['list', '--ready', '--json'])
@@ -199,9 +199,10 @@ describe('atelier overview --json, git processes', () => {
     assert.deepEqual(one.model.followUps.map((entry) => entry.id), ['FIX-1/F1'])
     assert.deepEqual(three.model.followUps.map((entry) => entry.id), ['FIX-1/F1', 'FIX-2/F1', 'FIX-3/F1'])
     assert.ok(none.processes > 0, 'aucune trace de git : GIT_TRACE2_EVENT ignoré')
-    // Before this work item, the model cost the index and the ready section, as list --ready; the
-    // bypasses of the worktrees (FEAT-89) add one `git worktree list`.
-    assert.ok(none.processes - ready.processes <= 1, `aucun bilan : ${none.processes} appels, list --ready : ${ready.processes}`)
+    // Beyond list --ready (the index and the ready section), a fixed number of reads: one `git worktree
+    // list` (bypasses) and at most eight for the history (graph, shallow limit, commits of the window,
+    // versions of the documents and their contents, search of the merge commits in three calls).
+    assert.ok(none.processes - ready.processes <= 1 + 8, `aucun bilan : ${none.processes} appels, list --ready : ${ready.processes}`)
     assert.ok(one.processes - none.processes <= 1, `aucun bilan : ${none.processes} appels, un bilan : ${one.processes}`)
     assert.equal(three.processes, one.processes, `un bilan : ${one.processes} appels, trois : ${three.processes}`)
   })

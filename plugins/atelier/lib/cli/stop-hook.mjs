@@ -1,11 +1,10 @@
 // Stop hook (gate): reads the state of the working tree and runs the checks when needed.
 
-import { writeFileSync } from 'node:fs'
 import { join } from 'node:path'
 import { atelierRootOf } from '../common.mjs'
 import { decideStop } from '../stop-hook.mjs'
 import { testDrivenPhase } from '../tdd.mjs'
-import { changedPathsBetween, gateStatePath, readGateState, runChecks, workingTreeId } from './checks.mjs'
+import { changedPathsBetween, readGateState, runChecks, workingTreeId, writeGateState } from './checks.mjs'
 import { ensureAtelierDirectory } from './companion.mjs'
 import { findProjectRoot, loadConfig, readStandardInput, uncommittedFiles, uncommittedPathsWithSources } from './common.mjs'
 import { activeWorkItem } from './identifiers.mjs'
@@ -41,7 +40,6 @@ function gate(projectRoot) {
   const unreadable = activeUnreadable(config, active)
   // The checks do not depend on the language: an unreadable work item keeps the phase its header gives.
   const workItem = unreadable ? headerOnly(active) : active
-  const statePath = gateStatePath(projectRoot)
   ensureAtelierDirectory(projectRoot, config)
   const atelierRoot = atelierRootOf(projectRoot, config)
   const tree = workingTreeId(projectRoot)
@@ -64,7 +62,7 @@ function gate(projectRoot) {
     codeFilesSince: (base) => changedPathsBetween(projectRoot, base, tree),
     runChecks: (plan, changed) => runChecks(projectRoot, config, plan, changed),
   })
-  writeFileSync(statePath, JSON.stringify(decision.state, null, 2))
+  writeGateState(projectRoot, decision.state)
   if (decision.block) {
     console.error(decision.message)
     process.exit(2)

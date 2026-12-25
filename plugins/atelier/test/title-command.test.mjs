@@ -184,7 +184,7 @@ describe('session_title_format option', () => {
   })
 })
 
-describe('title: cases added after the review of slice 2', () => {
+describe('title: implemented slice of a child of an EPIC, invalid format without an active work item', () => {
   it('un enfant d’EPIC dont la tranche est implémentée rend l’EPIC, la tranche et review [FEAT-107 AC-3]', () => {
     const { directory } = tracedSlice({ slice: 2, extra: { rel_parent: 'EPIC-5' } })
     writeWorkItem(directory, { id: 'EPIC-5', relations: { branch: '' }, files: epicPlan })

@@ -144,7 +144,12 @@ const FRENCH = {
       formerly: 'ex-',
     },
     empty: 'Aucun',
+    // Head of the title of a point contesting an entry of the dossier of decisions
+    // (`RD7. Contestation de <reference> : …`).
+    contestation: 'Contestation de',
   },
+  // Section of a plan, or of a spec without a plan, that names the one-off proofs.
+  oneOffProofs: 'Preuves ponctuelles',
   // Follow-ups of a report: section titles, closing keywords of a follow-up, empty marker.
   followUps: {
     section: 'Suites',
@@ -157,6 +162,8 @@ const FRENCH = {
     dateMarker: 'le',
     none: 'Aucune.',
   },
+  // Lines of the verdict of a report (`- Verdict : …`, `- Date : …`).
+  report: { verdict: 'Verdict', date: 'Date' },
   // ADR: term, header fields, section titles, scope line and trace entries.
   adr: {
     term: 'ADR',

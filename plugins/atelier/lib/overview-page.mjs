@@ -5,14 +5,15 @@
 
 import { graphLayout } from './overview-graph.mjs'
 import * as script from './overview-script.mjs'
+import { HISTORY_PAGE_TEXTS, historyBody } from './overview-page-history.mjs'
 import { PROBLEMS_PAGE_TEXTS, problemsBody } from './overview-page-problems.mjs'
 import { PROBLEMS_WARNING_TEXTS } from './problems.mjs'
 
 // A setting value as the CLI writes it (a string between quotes, anything else as JSON); a string stays as written.
 const json = (value) => (typeof value === 'string' ? `"${value}"` : JSON.stringify(value))
 
-// Every text shown by the page (to translate as one block; the section « Incohérences » is `problems`, kept
-// in overview-page-problems.mjs). A function takes the datum it speaks of.
+// Every text shown by the page (to translate as one block; the sections « Incohérences » and « Historique » are
+// `problems` and `history`, kept in overview-page-problems.mjs and overview-page-history.mjs). A function takes the datum it speaks of.
 export const TEXTS = {
   title: 'Vue d’ensemble',
   lang: 'fr',
@@ -20,6 +21,7 @@ export const TEXTS = {
   mode: { project: 'Mode : projet', companion: 'Mode : compagnon' },
   referenceBranch: (branch) => `Branche de référence : ${branch}`,
   noReferenceBranch: 'Aucune branche de référence',
+  notFetched: 'Le remote n’a pas été récupéré : cette page est peut-être incomplète.',
   steps: {
     draft: 'brouillon',
     plan: 'à planifier',
@@ -80,7 +82,8 @@ export const TEXTS = {
   graphNotFound: 'introuvable',
   graphListWins: 'La liste ci-dessus fait foi : des traits peuvent passer sous un nœud.',
   problems: PROBLEMS_PAGE_TEXTS,
-  sections: { workItems: 'Chantiers', ready: 'Prêts et bloqués', followUps: 'Suites ouvertes', problems: 'Incohérences', relations: 'Relations' },
+  history: HISTORY_PAGE_TEXTS,
+  sections: { workItems: 'Chantiers', ready: 'Prêts et bloqués', followUps: 'Suites ouvertes', problems: 'Incohérences', history: 'Historique', relations: 'Relations' },
   // Reasons of unavailability by code; an unknown code is shown as written.
   unavailableReasons: { 'no-reference-branch': 'branche de référence introuvable' },
   unavailable: (section, reason) => `Section non disponible : ${section} (${reason})`,
@@ -256,6 +259,10 @@ function problemsSection(model) {
   return `<section><h2>${e(TEXTS.sections.problems)}</h2>${problemsBody(model.problems, e)}</section>`
 }
 
+function historySection(model) {
+  return `<section><h2>${e(TEXTS.sections.history)}</h2>${historyBody(model, { escape: e, utcDate, reasonText: unavailableReason })}</section>`
+}
+
 const relationWords = (code) => textOf(TEXTS.relations, code) ?? code
 
 function relationLine(relation, missing) {
@@ -328,7 +335,7 @@ function relationsSection(model) {
 }
 
 // Sections drawn by the page, in order; an unavailable one is drawn in its own place.
-const SECTIONS = ['workItems', 'ready', 'followUps', 'problems', 'relations']
+const SECTIONS = ['workItems', 'ready', 'followUps', 'problems', 'history', 'relations']
 
 const unavailableReason = (reason) => textOf(TEXTS.unavailableReasons, reason) ?? reason
 
@@ -345,9 +352,12 @@ function unknownUnavailable(entries) {
   return `<section><ul>${unknown.map((entry) => `<li>${e(TEXTS.unavailable(entry.section, unavailableReason(entry.reason)))}</li>`).join('')}</ul></section>`
 }
 
+// Outcomes of the fetch after which the page may miss what the remote holds.
+const NOT_FETCHED = ['failed', 'timeout', 'remote-unchosen']
+
 function header(model) {
   const reference = model.referenceBranch === null ? TEXTS.noReferenceBranch : TEXTS.referenceBranch(model.referenceBranch)
-  return `<header><h1>${e(TEXTS.title)}</h1><p>${e(TEXTS.generatedAt(utcDate(model.generatedAt)))}</p><p>${e(textOf(TEXTS.mode, model.mode) ?? model.mode)}</p><p>${e(reference)}</p></header>`
+  return `<header><h1>${e(TEXTS.title)}</h1><p>${e(TEXTS.generatedAt(utcDate(model.generatedAt)))}</p><p>${e(textOf(TEXTS.mode, model.mode) ?? model.mode)}</p><p>${e(reference)}</p>${NOT_FETCHED.includes(model.fetch.outcome) ? `<p><strong>${e(TEXTS.notFetched)}</strong></p>` : ''}</header>`
 }
 
 const STYLE = 'body{font-family:system-ui,sans-serif;margin:1.5rem;line-height:1.4}table{border-collapse:collapse;margin:.5rem 0}th,td{border:1px solid #888;padding:.25rem .5rem;text-align:left;vertical-align:top}summary{cursor:pointer;margin:.5rem 0}'
@@ -375,6 +385,7 @@ export function renderOverviewPage(model) {
     ready: readySection,
     followUps: followUpsSection,
     problems: problemsSection,
+    history: historySection,
   }
   const sections = SECTIONS.map((section) => {
     const entry = model.unavailable.find((candidate) => candidate.section === section)

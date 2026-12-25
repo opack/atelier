@@ -12,7 +12,7 @@ import { VOCABULARY } from '../vocabulary.mjs'
 import { childrenOf, openChildren } from '../relations.mjs'
 import { reviewCodeFiles } from '../review.mjs'
 import { unreadableCause } from '../work-item-facts.mjs'
-import { currentTreePaths } from './adr.mjs'
+import { currentTreePaths } from './adr-inventory.mjs'
 import { runChecksOnce } from './checks.mjs'
 import { workItemFilePath, findProjectRoot, gitObjectExists, isAncestorOfHead, requireConfig, samePath, today, uncommittedFiles } from './common.mjs'
 import { currentBranch, requireActiveWorkItem } from './identifiers.mjs'
@@ -22,6 +22,8 @@ import { workItemIndex, isEpic, needsIndex, specFileOf } from './relations.mjs'
 import { reviewFacts } from './review.mjs'
 import { requireWorkItemVocabulary, shownSpecPath, warnUnreadable } from './language.mjs'
 import { updateSpec } from './spec.mjs'
+import { requireUserName } from './user.mjs'
+import { versionKeyWarnings } from './version-bump.mjs'
 
 // ---------- Close commands ----------
 
@@ -119,7 +121,10 @@ export function commandCloseCheck() {
   const projectRoot = findProjectRoot()
   const config = requireConfig(projectRoot)
   const workItem = requireActiveWorkItem(projectRoot, config)
+  requireUserName()
   const result = closeCheckProblems(projectRoot, config, workItem)
+  // A warning, not a refusal: a SPIKE or an EPIC has no version to bump.
+  for (const warning of versionKeyWarnings(projectRoot, config)) console.error(warning)
   if (result.problems.length) {
     console.error(formatCloseProblems(workItem, result))
     process.exitCode = 2
@@ -144,6 +149,8 @@ export function commandSetStatus([status]) {
     process.exit(2)
   }
   if (status === 'done') {
+    // Before the checks, which write their green: a refusal leaves nothing behind.
+    requireUserName()
     const result = closeCheckProblems(projectRoot, config, workItem)
     if (result.problems.length) {
       console.error(formatCloseProblems(workItem, result))

@@ -22,6 +22,13 @@ export const FIXED_NAMES = Object.freeze({
   superseded: 'superseded',
   commitPrefix: 'docs',
   commitScope: 'work-items',
+  // Number registry (ADR 0055): its branch, its two counter files, the file of the numbers of a clone waiting to be
+  // reserved, and the first word of its commit subjects.
+  numberRegistryBranch: 'atelier',
+  lastWorkItemId: 'last-work-item-id',
+  lastAdrId: 'last-adr-id',
+  pendingNumbers: 'atelier-pending-ids',
+  reserveWord: 'reserve',
 })
 
 export const DEFAULT_CONFIG = {
@@ -141,23 +148,6 @@ export function setFrontMatterValues(text, values) {
     }
   }
   return `---\n${lines.join('\n')}\n---${text.slice(match[0].length)}`
-}
-
-// ---------- Paths ----------
-
-// Local settings of Claude Code in the working copy (written by `atelier companion setup`).
-export const LOCAL_SETTINGS = '.claude/settings.local.json'
-
-// Patterns of the paths that are not code in the code repository: the free paths, the work item
-// documents and the atelier state. `config` = { freePaths, workItemsDir, mode }. With a companion
-// (mode `companion`) the work items live elsewhere and `freePaths` holds only the ones the companion
-// declared: the client's README.md, docs/ or work item folders are code, `.claude/settings.local.json`
-// (written by `atelier companion`) is not.
-export function nonCodePaths(config) {
-  if (config.mode === 'companion') {
-    return [...config.freePaths, '.atelier/**', LOCAL_SETTINGS]
-  }
-  return [...config.freePaths, `${config.workItemsDir}/**`, '.atelier/**']
 }
 
 // ---------- Text ----------
@@ -360,17 +350,17 @@ export const specStatus = (spec) => spec?.data?.status || 'draft'
 
 // ---------- Git log arguments ----------
 
-// Arguments of the `git log` listing the files changed by the work item since `from`: its own
+// Arguments of the `git log` listing the files changed by the work item since `from` up to `to`: its own
 // commits, and of a merge commit only its resolution (what differs from the automatic merge), the
 // commits of the default branch (`excludedRefs`) left out (`--diff-merges=remerge`). Without any
 // ref to exclude, falls back to the caller's former command (`--diff-merges=<fallbackDiffMerges>`
 // when given).
-export function codeLogArguments({ from, excludedRefs = [], fallbackDiffMerges = null }) {
+export function codeLogArguments({ from, to = 'HEAD', excludedRefs = [], fallbackDiffMerges = null }) {
   const common = ['log', '--name-only', '-z', '--no-renames']
   if (excludedRefs.length) {
-    return [...common, '--diff-merges=remerge', '--format=', `${from}..HEAD`, ...excludedRefs.map((ref) => `^${ref}`)]
+    return [...common, '--diff-merges=remerge', '--format=', `${from}..${to}`, ...excludedRefs.map((ref) => `^${ref}`)]
   }
-  return [...common, ...(fallbackDiffMerges ? [`--diff-merges=${fallbackDiffMerges}`] : []), '--format=', `${from}..HEAD`]
+  return [...common, ...(fallbackDiffMerges ? [`--diff-merges=${fallbackDiffMerges}`] : []), '--format=', `${from}..${to}`]
 }
 
 // The worktrees of `git worktree list --porcelain -z`: [{ path, branch (short name; null: detached

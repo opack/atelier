@@ -3,17 +3,16 @@
 import { execFileSync } from 'node:child_process'
 import { existsSync, readFileSync, readdirSync } from 'node:fs'
 import { join } from 'node:path'
-import { atelierRootOf, DEFAULT_CONFIG, parseFrontMatter, FIXED_NAMES, shortRefName } from '../common.mjs'
+import { atelierRootOf, DEFAULT_CONFIG, parseFrontMatter, parseTreeEntries, FIXED_NAMES, shortRefName } from '../common.mjs'
 import {
   branchNameIdentifiers,
   commitSubjectIdentifiers,
-  nextWorkItemId,
 } from '../identifiers.mjs'
 import { resolveTemplate, subjectIdentifier } from '../conventions.mjs'
 import { noActiveWorkItemMessage, resolveActiveWorkItem } from '../pointer.mjs'
 import { defaultBranchCandidatesOf, defaultBranchRemote } from './remote.mjs'
 import { readPointerEntries, readSpecHeaders } from './pointer.mjs'
-import { findProjectRoot, gitOutput, requireConfig } from './common.mjs'
+import { catFileBatch, gitOutput, gitRaw } from './common.mjs'
 
 // ---------- Active work item and identifiers in use ----------
 
@@ -50,8 +49,8 @@ export function readWorkItem(projectRoot, config, workItemId) {
 // <R>/HEAD is missing from cloud clones, hence <R>/main and <R>/master.
 
 // Resolved once per repository root and per call of `main` (ADR 0033: emptied by clearBaseRefCache at the
-// start of each call): only the fetch of the not-found path (`decideWithFetch`) moves these refs during a
-// call, and it then empties this cache.
+// start of each call): only the fetches of the not-found path (`decideWithFetch`) and of `overview` move
+// these refs during a call, and each then empties this cache.
 const baseRefByRoot = new Map()
 const abbreviatedByRef = new Map()
 
@@ -150,14 +149,32 @@ export function collectUsedIdentifiers(projectRoot, config, commitTemplate = nul
   return names
 }
 
-export function commandNextId([type]) {
-  const projectRoot = findProjectRoot()
-  const config = requireConfig(projectRoot)
+// The work item folders of the current tree (uncommitted ones included, `branch` null), then those of every local and
+// remote branch: [{ name, branch }].
+export function workItemFolders(atelierRoot, config) {
+  const workItemsRoot = join(atelierRoot, config.workItemsDir)
+  const current = existsSync(workItemsRoot) ? readdirSync(workItemsRoot).map((name) => ({ name, branch: null })) : []
+  if (gitOutput(atelierRoot, ['rev-parse', '--git-dir']) === null) return current
+  const branches = gitRaw(atelierRoot, ['for-each-ref', '--format=%(refname)%00%(symref)', 'refs/heads', 'refs/remotes'])
+    .split('\n')
+    .map((line) => line.split('\0'))
+    .filter(([ref, symref]) => ref && !symref)
+    .map(([ref]) => ref)
+  const trees = catFileBatch(atelierRoot, branches.map((ref) => `${ref}:${config.workItemsDir}`))
+  return [...current, ...branches.flatMap((ref, index) => {
+    const tree = trees[index]
+    if (tree?.type !== 'tree') return []
+    return parseTreeEntries(tree.content, tree.id.length / 2).filter(({ mode }) => mode === '40000').map(({ name }) => ({ name, branch: shortRefName(ref) }))
+  })]
+}
+
+// The identifiers the current sources show, or the end of the command on an invalid commit convention.
+export function usedIdentifiers(projectRoot, config) {
   // commitFormat only governs the project repository: the commits of a companion follow the default convention.
   const resolved = config.mode === 'companion' ? { template: DEFAULT_CONFIG.commitFormat } : resolveTemplate(config, 'commitFormat')
   if (resolved.error) {
     console.error(resolved.error)
     process.exit(1)
   }
-  console.log(nextWorkItemId(type ?? '', collectUsedIdentifiers(projectRoot, config, resolved.template)))
+  return collectUsedIdentifiers(projectRoot, config, resolved.template)
 }

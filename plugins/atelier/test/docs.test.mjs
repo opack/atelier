@@ -94,7 +94,6 @@ describe('companion variant of the init skill', () => {
     assert.ok(calls.length > 0, 'aucun appel de atelier companion create avec son emplacement')
     const onStandardInput = /entrée standard|<<|\|\s*atelier companion create|atelier companion create\s+("[^"]*"|[^\s"]+)\s*<\s*\S/
     assert.ok(calls.some((line) => onStandardInput.test(line)), `la configuration n’est pas passée sur l’entrée standard :\n${calls.join('\n')}`)
-    assert.doesNotMatch(variant(), /git init\s+"?</, 'la variante compagnon crée encore le compagnon à la main par git init "<compagnon>"')
   })
 
   it('fait cloner un compagnon existant par atelier companion clone, son adresse puis l’emplacement [FEAT-111 AC-10]', () => {
@@ -108,11 +107,6 @@ describe('companion variant of the init skill', () => {
     const remoteAdd = text.search(/git -C "?<[^>]+>"? remote add /)
     assert.notEqual(remoteAdd, -1, 'aucun git -C "<compagnon>" remote add')
     assert.ok(create !== -1 && create < remoteAdd, 'le rappel du remote ne suit pas la création')
-  })
-
-  it('signale les contrôles qui parcourent tout le dossier, à adapter dans les checks du compagnon [FEAT-111 AC-10]', () => {
-    const wholeFolder = /`[^`]*\s\.`/
-    assert.ok(lines().some((line) => wholeFolder.test(line) && line.includes('checks')), 'aucune consigne ne nomme une commande qui parcourt tout le dossier (`… .`) et les `checks`')
   })
 
   it('n’indexe dans git que des chemins nommés après -- [FEAT-111 AC-10]', () => {
@@ -135,15 +129,5 @@ describe('companion variant of the init skill', () => {
     const next = text.indexOf('\n### ', start + 1)
     const section = text.slice(start, next === -1 ? undefined : next)
     assert.match(section, /`atelier companion prepare\s+[^`]+`/, 'la section C2 ne fait pas lancer atelier companion prepare')
-  })
-
-  it('signale les contrôles qui parcourent tout le dossier avant le premier atelier companion create [FEAT-111 AC-10]', () => {
-    const text = variant()
-    const create = text.indexOf('atelier companion create')
-    assert.notEqual(create, -1, 'atelier companion create absent')
-    const wholeFolder = /`[^`]*\s\.`/
-    const signal = lines().find((line) => wholeFolder.test(line) && line.includes('checks'))
-    assert.ok(signal !== undefined, 'aucune consigne ne nomme une commande qui parcourt tout le dossier (`… .`) et les `checks`')
-    assert.ok(text.indexOf(signal) < create, 'le signalement des contrôles qui parcourent tout le dossier suit le premier atelier companion create')
   })
 })

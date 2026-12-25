@@ -7,7 +7,7 @@ disable-model-invocation: true
 
 > La commande `atelier` est fournie par le plugin. Si elle est introuvable, utilise `node "${CLAUDE_PLUGIN_ROOT}/bin/atelier"`.
 
-Tu installes le process atelier dans le projet courant, ou avec un dépôt compagnon (variante compagnon, dernière section). À lancer une fois par projet, et dans chaque copie neuve (clone, worktree) d'un projet à compagnon ou après un déplacement du compagnon. Ne pose de questions que sur ce que tu ne peux pas déduire du dépôt.
+Tu installes le process atelier dans le projet courant, ou avec un dépôt compagnon (variante compagnon, dernière section). À lancer une fois par projet, et dans chaque copie neuve (clone, worktree) d'un projet à compagnon ou après un déplacement du compagnon. Ne pose de questions que sur ce que tu ne peux pas déduire du dépôt. À la fin, quelle que soit la variante, signale `/atelier:set-user`, que chacun lance pour régler le nom sous lequel il signe.
 
 ## 1. État des lieux
 
@@ -64,7 +64,7 @@ Conventions de branche et de commit (clés facultatives) : `branchFormat` (varia
 
 ## 4. Fin
 
-- Si le projet a déjà des identifiants de chantier dans son historique (ex. `[FEA-26]`, `[BUG-421]`), lance `atelier next-id FEAT` et indique le prochain numéro : le compteur continue l'historique.
+- Si le projet a déjà des identifiants de chantier dans son historique (ex. `[FEA-26]`, `[BUG-421]`), lance `atelier next-id FEAT` et indique le prochain numéro : le compteur continue l'historique. La première réservation (`atelier reserve`, ou `atelier adr new`) crée sur le remote la branche `atelier` des compteurs, à partir de cet historique ; dis de la protéger chez l'hébergeur contre le force push et la suppression seulement, et de l'exclure de la CI.
 - Index Notion : pas encore pris en charge par atelier. Dis-le si l'utilisateur le demande.
 - Signale que la déclaration de `.claude/settings.json` ne vaut pas pour les sessions Claude Code cloud : elles n'installent pas les plugins déclarés par le dépôt. Indique à l'utilisateur d'ajouter au script d'installation de son environnement cloud (ne le modifie pas toi-même) :
 

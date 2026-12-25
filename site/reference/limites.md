@@ -6,8 +6,8 @@ atelier est un garde-fou contre l’oubli, pas une barrière. Il empêche de sau
 
 - Les **outils d’édition** de l’agent ne peuvent pas écrire de code sans chantier signé, modifier des tests figés, écrire dans l’état d’atelier, modifier les champs réservés de la spec, ni modifier une spec signée sans trace datée dans « Amendements », ni écrire un ADR accepté, remplacé ou rejeté (seul `/atelier:adr` le fait). Voir [Garde d’écriture](./configuration#garde-d-ecriture).
 - Le **contrôle de fin de tour** repère, après coup, ce qui a échappé à la garde : du code modifié sans chantier signé, un test figé modifié, des contrôles rouges, un ADR accepté, remplacé ou rejeté modifié.
-- La **clôture** refuse un chantier dont du code a changé depuis la revue (commit, fusion, rebase), ou dont la spec a été amendée depuis.
-- Les **contrôles** ne sont pas relancés sur un état du code déjà vert au niveau complet : `atelier checks`, `close-check`, `set-status done` et le contrôle de fin de tour partagent ce résultat ; un vert obtenu par une [commande réduite](#la-commande-reduite) ne vaut que pour la fin de tour. L’état est une empreinte git de l’arbre de travail : un changement limité à un fichier ignoré, à la version de Node ou à l’environnement n’est pas vu, y compris à la clôture. `atelier checks --force` relance.
+- La **clôture** refuse un chantier dont du code a changé depuis la revue (commit, fusion, rebase ; hors [montée de version](#la-montee-de-version)), ou dont la spec a été amendée depuis.
+- Les **contrôles** ne sont pas relancés sur un état du code déjà vert au niveau complet : `atelier checks`, `close-check`, `set-status done` et le contrôle de fin de tour partagent ce résultat, que donnent aussi les [contrôles lancés à l’identique par l’agent](./configuration#controle-lance-par-l-agent) ; un vert obtenu par une [commande réduite](#la-commande-reduite) ne vaut que pour la fin de tour. L’état est une empreinte git de l’arbre de travail : un changement limité à un fichier ignoré, à la version de Node ou à l’environnement n’est pas vu, y compris à la clôture. `atelier checks --force` relance. Voir aussi [L’enregistrement des verts](#l-enregistrement-des-verts).
 - La **trace** (spec, décisions, revue, bilan, commits identifiés) reste dans git, quoi qu’il arrive au plugin.
 - Les **relectures prescrites** (spec, tests, surapprentissage d’une tranche en TDD, code, ADR) sont exigées par la commande qui clôt l’étape (`sign`, `freeze-tests`, `set-reviewed`, `adr accept`), à tous les niveaux de supervision et même débrayé, y compris quand l’agent lance la CLI directement, sans skill ni hook. Voir [Des relectures exigées par la CLI](../fondations/supervision#des-relectures-exigees-par-la-cli).
 
@@ -39,11 +39,11 @@ La garde refuse les outils d’édition sur un ADR accepté, remplacé ou rejet�
 
 - une modification d’ADR faite par le shell et commitée dans le même tour : la fin de tour ne la voit plus, seule la revue de l’historique la voit ;
 - `atelier adr accept` ou `atelier adr reject` lancé par l’agent sans l’accord de l’utilisateur, comme `atelier sign`. Ce qui en dissuade l’agent : la consigne de `/atelier:adr`, qui exige le « oui » explicite de l’utilisateur, et le commit des chemins touchés, visible dans l’historique et dans la PR ;
-- l’identité de celui qui accepte : le nom de l’entrée de trace dans `decisions.md` vient de `git config user.name`, et la date est celle du jour. La trace atteste un engagement, pas une identité.
+- l’identité de celui qui accepte : le nom de l’entrée de trace dans `decisions.md` est [déclaré, non prouvé](#l-identite-du-signataire), et la date est celle du jour.
 
 La fin de tour signale une modification non commitée, mais ne la défait jamais : l’agent la signale à l’utilisateur, la commite si elle vient de `/atelier:adr`, ou ignore le message. Tant que la modification n’est pas commitée, le message revient à chaque nouvel état de l’arbre de travail (en compagnon, celui du compagnon : un changement du seul code du client ne le fait pas revenir ; il n’est pas dit une seule fois pour toutes), comme le message « code sans chantier signé ».
 
-Les skills récupèrent le remote avant de numéroter un ADR et avant de l’accepter, puis poussent l’ADR dès sa création (commité seul, avant d’être rédigé) : ce push réserve le numéro. La numérotation ne voit pourtant que l’arbre courant et les branches présentes dans le dépôt local. Restent invisibles : un ADR pas encore poussé au moment de la récupération : deux chantiers qui numérotent à quelques secondes d’écart, ou un ADR dont le push n’a pas eu lieu (branche par défaut, HEAD détachée, pas de remote) ou a échoué, et tout le remote quand la récupération n’a pas lieu (échec, aucun remote choisi, plusieurs remotes sans choix) ou que son refspec ne couvre pas les branches (clone `--single-branch`). Le numéro peut alors être pris deux fois. La collision apparaît à l’acceptation si l’autre branche a été récupérée entre-temps ; sinon, à la clôture d’un chantier dont l’arbre contient les deux ADR, au plus tard après leur fusion dans la branche par défaut. Elle bloque alors toute clôture jusqu’à ce que l’ADR encore proposé soit recréé sous un numéro libre, par la recette de création (récupération du remote, `atelier adr new`, réservation). Si les deux sont déjà en vigueur, aucune commande ne règle aujourd’hui la collision : un ADR en vigueur ne se modifie pas, et la garde refuse à l’agent de le renommer.
+Le numéro d’un ADR est réservé par `atelier adr new` dans les [compteurs de la branche `atelier`](../fondations/chantier#la-branche-atelier-et-ses-compteurs). Un numéro donné hors ligne peut encore être pris deux fois : la [collision](#l-identifiant-non-reserve) est signalée au rattrapage. Elle apparaît aussi à l’acceptation, qui récupère d’abord le remote, si l’autre ADR est visible ; sinon, à la clôture d’un chantier dont l’arbre contient les deux, au plus tard après leur fusion dans la branche par défaut. Elle bloque alors toute clôture jusqu’à ce que l’ADR encore proposé soit recréé sous un numéro libre par `atelier adr new`. Si les deux sont déjà en vigueur, aucune commande ne règle aujourd’hui la collision : un ADR en vigueur ne se modifie pas, et la garde refuse à l’agent de le renommer.
 
 ### Le nettoyage des branches locales
 
@@ -54,6 +54,52 @@ Les skills récupèrent le remote avant de numéroter un ADR et avant de l’acc
 - une branche en retard sur une distante déjà élaguée (`[gone]`) reste gardée, avec la raison « fichiers différents » : sans la distante, rien ne prouve que son contenu est livré. La branche se supprime avec git si l’utilisateur sait que le contenu en est livré. `/atelier:list` et `/atelier:follow-ups` lancent `git fetch --all --prune` et élaguent donc ces distantes : lancer `/atelier:branches` avant eux permet de garder la preuve ;
 - le verdict vaut au moment où l’utilisateur lance la commande, pas à l’instant de chaque suppression : une branche qui avance entre le jugement et la suppression par `git branch -D` est supprimée sans que son nouveau commit soit jugé ;
 - une branche supprimée se restaure par `git branch <nom> <commit>` avec le hash que la commande rapporte, tant que git n’a pas élagué ce commit (`git gc`, en général après quelques semaines).
+
+### La montée de version
+
+Une [montée de version](./configuration#montee-de-version) ne périme pas la revue, et atelier la reconnaît à la forme du changement, sans connaître la version du projet :
+
+- **Dépendance dans un fichier déclaré** : un commit qui change le seul numéro de version d’une dépendance, dans un fichier de `version.files`, passe pour une montée. Préférer déclarer un fichier sans dépendances.
+- **Numéro non écrit en clair** : un numéro calculé, sans point, ou accompagné d’autres changements (somme de contrôle, date) n’est pas reconnu. `atelier bump-version` refuse alors la montée et restaure les fichiers.
+- **Suffixe après un tiret** : un numéro suivi d’un tiret et d’un texte (`outil-1.2.3-linux.tgz`) est lu comme une préversion. Une montée qui change aussi ce nom est refusée, et un changement du seul suffixe passe pour une montée.
+- **Montée déjà faite** : après la revue, tout commit de cette forme fait répondre « déjà montée », y compris une dépendance montée. Une montée s’annule alors par `git reset`, pas par `git revert`.
+- **Nouvelle revue après la montée** : une relance de la clôture peut monter une seconde fois, ce qui saute un numéro.
+- **Chantiers parallèles** : deux chantiers montés du même cran livrent le même numéro sans conflit de fusion. La [remontée](../cycle/cloture#remonter-apres-la-fusion-d-un-autre-chantier) reste à la main.
+- **Remontée depuis un clone neuf** : un chantier clos n’est actif que par un pointeur local, non versionné. Ailleurs (session cloud, autre poste), `atelier bump-version` répond qu’aucun chantier n’est actif et `/atelier:use` refuse un chantier clos. La sortie consiste à lancer la commande de `version.command`, puis à commiter les seuls fichiers de `version.files` avec le sujet d’une montée (`atelier conventions commit chore release <ID> '<version>'`).
+
+La commande `atelier bump-version` a aussi les limites suivantes :
+
+- **Fichier ignoré par git et non suivi** : il n’est ni vu ni restauré, même déclaré dans `version.files`.
+- **Fins de ligne** : une restauration peut les normaliser (avec `core.autocrlf`, par exemple).
+- **Délai maximal** : il arrête le shell, pas forcément les processus que celui-ci a lancés.
+- **Hook git du projet** : un hook qui indexe un fichier pendant le commit l’ajoute au commit de montée, sans que la commande le signale.
+- **Restauration impossible** : si la commande de montée crée un dépôt git imbriqué ou remplace un fichier par un dossier, atelier sort en erreur et l’arbre reste modifié.
+
+### Le contrôle avant la fusion
+
+[`atelier check-merge`](./commandes) a ces limites :
+
+- **Blocage selon la CI** : la fusion n’est empêchée que là où le job qui le lance est obligatoire. Ailleurs, par exemple vers une branche `epic/**` non protégée, le résultat n’est qu’indicatif.
+- **Base par son nom** : avec un hash au lieu d’un nom de branche, la branche d’intégration d’un EPIC n’est pas reconnue, et la PR d’un enfant est refusée tant que l’EPIC est ouvert.
+- **Dossier de chantier renommé ou supprimé** : absent de `HEAD`, il n’est pas jugé.
+- **Compagnon** : la CI du dépôt de code ne voit pas les chantiers, le contrôle n’y est pas disponible.
+
+### L’enregistrement des verts
+
+Un contrôle [lancé par l’agent](./configuration#controle-lance-par-l-agent) est jugé sur sa commande, son dossier courant et sa réponse, pas sur les autres conditions de son exécution :
+
+- un fichier modifié par un autre processus pendant la commande n’est pas vu : le vert porte sur l’état final ;
+- l’état du shell de l’agent (alias, fonctions, variables exportées comme `NODE_OPTIONS`) n’est pas vu ;
+- l’agent et atelier n’utilisent pas forcément le même shell ;
+- un contrôle qui contient un `cd` n’est pas reconnu : écrire `(cd app && npm test)`, qui laisse le dossier courant à la racine ;
+- exception : un `cd` qui ramène à la racine (`cd .. && X` depuis un sous-dossier direct) est accepté, alors qu’atelier lancerait cette commande depuis la racine, donc ailleurs ;
+- un contrôle qui modifie des fichiers du dépôt n’est parfois pas reconnu (clé `bashEditDiff` ajoutée par Claude Code à la réponse), et la fin de tour le relance ;
+- une clé de réponse ou un paramètre ajouté par Claude Code éteint la reconnaissance, sans message ;
+- une commande lancée sur une autre machine (paramètre `_host`) n’est pas reconnue ;
+- Windows n’a pas été essayé ;
+- l’outil PowerShell n’est pas pris en compte.
+
+En fin de tour, un échec d’écriture de `gate.json` lève le blocage : le message « contrôle de fin de tour impossible » ne dit pas quel contrôle était rouge.
 
 ### La commande réduite
 
@@ -69,6 +115,18 @@ Pour limiter ce risque, faire lancer à la commande réduite toute la suite dès
 
 Il compare des lignes : il ne voit ni une assertion ajoutée dans un test existant, ni une assertion supprimée recopiée dans un test neuf. Seule la revue les voit ([Tests](../cycle/tests)).
 
+### La supervision `minimal` et le dossier de décisions
+
+La délégation est appliquée par des consignes aux commandes, pas par une barrière. Le [dossier de décisions](../fondations/supervision#le-dossier-de-decisions) ne montre que ce qui est consigné ou visible dans git ; pour le reste, la revue est la seule parade.
+
+- **Assertions qu’il ne voit pas** : une assertion neutralisée par des lignes ajoutées (un retour anticipé, par exemple) ; un test du projet antérieur au chantier, modifié avant le premier gel des tests de la tranche 1 ; une ligne retirée dont une copie identique est ajoutée ailleurs ; une ligne perdue pendant la revue du chantier quand l’historique d’un clone superficiel s’arrête pendant cette revue.
+- **Tranches sans TDD absentes** : la tranche 1, si la branche a ensuite été fusionnée dans la branche par défaut ; les tranches antérieures à un renommage du dossier du chantier ; dans un clone superficiel, une tranche finie avant la limite de l’historique et sortie du TDD sans correction du plan.
+- **Historique réécrit** : après une fusion en squash, réouvertures et tranches sont « introuvables » ; le dossier se lit donc avant la fusion.
+- **Journal et points** : un `OB` cité nulle part n’y est pas ; un `OB` reporté à une tranche dans `decisions.md` n’est rappelé par aucune commande ; après la seule suppression d’une ligne dans une entrée, le commit cité est antérieur à cette suppression ; un titre qui cite `(Claude)` en code en ligne y figure.
+- **Contestation** : quand l’entrée contestée est une perte d’assertion que la correction rétablit, elle quitte le dossier ; le point `RD` et sa correction restent dans `review.md`.
+- **Preuves ponctuelles** : une puce sans `fichier › nom` n’est pas signalée comme telle (seules ses lignes perdues le sont) ; un commentaire collé au-dessus d’une preuve sort comme « non rattaché » ; une preuve qui porte le nom d’un groupe de tests exempte le groupe entier ; en C# ou Kotlin compact, un test voisin annoté sur sa propre ligne et collé à la preuve est retiré avec elle sans signalement ; une preuve renommée et affaiblie dans le même changement passe pour retirée.
+- **Réouverture impossible** : à la revue du chantier ou dans un chantier à tranche unique, si le chantier est signé `tdd: no` et qu’aucune tranche n’a figé de test, un test ancien ne se rouvre pas sans changer le TDD du chantier.
+
 ### La configuration de Claude Code
 
 `.claude/settings.json` et `.claude/settings.local.json` restent modifiables : `/atelier:init` y déclare le plugin, et ils portent aussi les réglages propres au projet. On peut donc y désactiver le plugin ou ses hooks.
@@ -81,7 +139,7 @@ Les fils de Projet de claude.ai n’affichent pas les bandeaux des plugins, quel
 
 ### L’autopilot et la version de Claude Code
 
-En mode `step-runner`, l’[autopilot](../agent/autopilot) exige des sous-agents qui invoquent une skill, lancent leurs propres sous-agents (deux niveaux sous la session principale : `step-runner`, puis `implementer`, `reviewer`, `test-writer`…) et se reprennent avec leur historique. Ce qui est éprouvé, en 2.1.346 de Claude Code : l’appel d’une skill par un sous-agent, l’imbrication à deux niveaux et la reprise d’un sous-agent par son identifiant. L’outil de lancement d’un sous-agent s’appelle `Agent` depuis 2.1.63 (`Task` avant). Le mode direct n’exige qu’un niveau (une skill qui lance un sous-agent) ; cette capacité est éprouvée en 2.1.346 (session cloud du 2026-12-13), mais le mode direct lui-même n’a pas encore été éprouvé de bout en bout. Aucun comportement n’est garanti avec une version plus ancienne, et atelier ne prévoit pas de repli.
+En mode `step-runner`, l’[autopilot](../agent/autopilot) exige des sous-agents qui invoquent une skill, lancent leurs propres sous-agents (deux niveaux sous la session principale : `step-runner`, puis `implementer`, `reviewer`, `test-writer`…) et se reprennent avec leur historique. Ce qui est éprouvé, en 2.1.346 de Claude Code : l’appel d’une skill par un sous-agent, l’imbrication à deux niveaux et la reprise d’un sous-agent par son identifiant. L’outil de lancement d’un sous-agent s’appelle `Agent` depuis 2.1.63 (`Task` avant). Le mode direct n’exige qu’un niveau (une skill qui lance un sous-agent). Aucun comportement n’est garanti avec une version plus ancienne, et atelier ne prévoit pas de repli.
 
 Le mode `step-runner` demande `CLAUDE_CODE_MAX_SUBAGENT_SPAWN_DEPTH` à 2 ou plus (3 par défaut ; une valeur absente ou qui n’est pas un entier compte pour 3). Certaines sessions cloud la fixent à `1` : un sous-agent n’y a pas l’outil `Agent`. L’autopilot passe alors en [mode direct](../agent/autopilot#le-mode-direct) : il invoque la skill d’étape dans la session principale, dont les sous-agents (`implementer`, `reviewer`, `test-writer`…) restent neufs, un seul niveau en dessous. L’étape elle-même n’a plus de contexte neuf. Un `step-runner` lancé à la main avec l’imbrication coupée refuse l’étape par « Arrêt : », plutôt que de faire lui-même le travail d’`implementer` ou du relecteur.
 
@@ -125,7 +183,7 @@ L’option `session_title_format` (voir [Titre de session](./configuration#titre
 
 ### L’identité du signataire
 
-`atelier sign` renseigne `signed_by` avec `git config user.name`. La commande ne distingue pas l’humain de l’agent qui la lance. La signature atteste un engagement, pas une identité. Ce qui la garantit :
+Le [nom de l’utilisateur](./configuration#nom-de-l-utilisateur) est déclaré, il ne prouve pas une identité : l’agent a la possibilité technique de lancer `atelier set-user` ou de poser la variable `ATELIER_USER` lui-même, et les commandes ne distinguent pas l’humain de l’agent qui les lance. Dans un environnement cloud partagé par plusieurs personnes, la variable donne le même nom à toutes. La signature atteste un engagement, pas une identité. Ce qui la garantit :
 
 - la consigne de `/atelier:sign`, qui exige le « oui » explicite de l’utilisateur ;
 - le commit dédié `sign spec`, visible dans l’historique et dans la PR.
@@ -173,6 +231,7 @@ Le chantier actif d’une branche vient du pointeur `.atelier/pointer.json` puis
 - **Fork propre au poste** : `use --here` n’écrit que dans le pointeur, non versionné ; ailleurs, le fork se refait par `use --here`. Réintégrer le fork dans la branche officielle est une fusion git ordinaire, hors atelier, et `/atelier:close` refuse de clore depuis un fork.
 - **Dépôt superficiel** (clone cloud à historique limité) : la branche officielle se juge par des tests d’ancêtre entre commits ; avec un historique tronqué ils peuvent se tromper, et `use` ou `move` refuser ou choisir à tort. Récupérer l’historique (`git fetch --unshallow`) : le refus de `use`, `use --here` ou `move` qui repose sur un test d’ancêtre (branche ambiguë, divergée, `HEAD` qui ne contient pas la version officielle) le conseille dans un clone superficiel. atelier n’approfondit jamais l’historique de lui-même.
 - **Récupération du remote par `use` et `move`** : sur le chemin « introuvable » seulement (chantier absent des refs connues, branche officielle introuvable, cible de `move` absente ou seulement sur un remote écarté), la CLI lance `git fetch --quiet --no-prune <remote>` une fois (sans invite, délai de 60 secondes), avec le remote de la règle du remote, puis relit les refs ; jamais quand tout est trouvé du premier coup, ni sur un `branch:` vide (premier rattachement). Échec ou délai dépassé : refus qui cite la cause, sauf pour le déplacement « remède » de `move`, qui a lieu et la rend en avertissement. Sans remote, aucune récupération ; avec plusieurs remotes sans choix, aucune récupération et le message de la règle du remote. Un clone `--single-branch` ne ramène pas la branche cherchée par ce `git fetch` : le refus reste « introuvable ».
+- **Récupération du remote par `overview`** : à chaque lancement, dans les trois modes, `git fetch --quiet --no-prune <remote>` avec le remote de la branche par défaut (sans invite, délai de 60 secondes ; jamais le compagnon). `--json` et `--html` dépendent donc aussi du réseau. Sans élagage, une branche supprimée du remote reste visible tant que le clone n’est pas élagué (`git fetch --prune`). Un clone `--single-branch` reste incomplet sans avertissement : la récupération réussit sans ramener les autres branches. Seul le remote de la règle est récupéré, alors que `/atelier:list` les récupère tous. Un clone superficiel n’est pas approfondi.
 - **Entrées de pointeur des branches supprimées** : elles ne sont pas nettoyées. Elles sont inoffensives (une entrée dont le chantier n’existe plus dans l’arbre est ignorée) ; supprimer `.atelier/pointer.json` repart de zéro, le repli par `branch:` reconstruit l’essentiel.
 - **Remote dont le nom contient `/`** : `atelier list` compare une branche distante à `branch:` sans son premier segment (`origin/feat/x` devient `feat/x`) ; un remote nommé `team/origin` n’est pas reconnu, et la version affichée retombe sur les règles suivantes. Cas jugé trop marginal pour l’appel git supplémentaire qu’il coûterait.
 - **Plusieurs chantiers déclarant la même branche** : aucun n’est choisi par le repli ; `/atelier:use <ID>` tranche, et le pointeur l’emporte ensuite. Une seule PR mêlerait pourtant deux chantiers : mieux vaut une branche par chantier.
@@ -185,7 +244,14 @@ Le plan d’un EPIC se lit et s’écrit dans l’arbre courant : `atelier epic-
 
 ### L’identifiant non réservé
 
-Le commit poussé du brouillon réserve l’identifiant parce que `atelier next-id` le lit, après un `git fetch`, dans les noms de branche et les sujets de commit. Il ne le lit que dans une branche qui porte l’identifiant en tête d’un segment (`feature/FEAT-12-export`, pas `feature/export-FEAT-12`) et dans un sujet conforme au `commitFormat` déclaré, ou entre crochets (`[FEAT-12]`). Avec une branche sans identifiant (branche imposée, `branchFormat` sans `<ID>`) et un `commitFormat` sans `<ID>` ou à `null`, le push ne réserve rien : `/atelier:new` prévient l’utilisateur (`atelier conventions reserves-id`). Seul le dossier du chantier, une fois fusionné dans une branche que les autres récupèrent, réserve alors le numéro ; un chantier ouvert ailleurs entre-temps peut prendre le même.
+Un numéro donné sans réservation (code 3) reste en attente dans le clone : voir [Travailler hors ligne](../fondations/chantier#travailler-hors-ligne). Limites connues :
+
+- un numéro donné hors ligne peut être pris ailleurs avant le rattrapage : la collision est signalée, la renumérotation reste à la main ;
+- un chantier ouvert hors ligne dont la branche est poussée par une autre étape reste non réservé jusqu’à la prochaine réservation ou au prochain `atelier reserve --sync` de ce clone ;
+- un identifiant repris hors ligne sous un titre modifié depuis sa réservation ressort en collision, à retirer par `atelier reserve --drop` ; deux clones qui prennent le même identifiant sous le même titre ne sont pas départagés, ni deux sessions qui reprennent en même temps le même identifiant réservé ;
+- deux worktrees du même clone qui réservent au même moment peuvent écraser le fichier des numéros en attente : un rattrapage peut se perdre ;
+- un chantier antérieur au registre n’a pas de commit de réservation : perdu, il ne peut pas être recréé sous son identifiant ;
+- un clone resté sur une version d’atelier antérieure à la branche `atelier` numérote d’après l’historique, à côté du registre.
 
 ### La vérification des commits
 
@@ -198,6 +264,19 @@ Le compagnon a ses propres limites, détaillées dans [Le dépôt compagnon](../
 ### Les incohérences et les worktrees sur un autre lecteur Windows
 
 Dans le JSON de `atelier list --problems` (et la clé `problems` de `atelier overview --json`), un worktree est désigné par un chemin relatif à la racine du dépôt des documents, jamais absolu. En projet comme en compagnon, sous Windows, un worktree qui se trouve sur un autre lecteur que cette racine (`C:` et `D:`, par exemple) n’a pas de chemin relatif : il n’est pas examiné, donc son débrayage n’est pas signalé, et `--problems` le dit par l’avertissement `worktree-other-volume` (sans chemin). Le texte, lui, donne toujours des chemins absolus pour les worktrees examinés.
+
+### L’historique de la vue d’ensemble
+
+La section « Historique » d’`atelier overview` est reconstruite depuis git et les documents, tels que la copie de travail les connaît :
+
+- **Clone superficiel** (cas par défaut des sessions cloud) : les commits antérieurs à la limite manquent, et des décisions de la période peuvent manquer avec eux. Une décision dont le premier commit connu est à la limite n’est montrée à aucun commit : rien ne prouve qu’elle y a été prise. La page porte la mention « Historique incomplet ». `git fetch --unshallow` récupère les commits manquants.
+- **Débrayage attribué à tort dans un clone superficiel** : un débrayage de la branche par défaut, sans identifiant dans son sujet ni décision, peut être rattaché à un chantier, quand cette branche a avancé de plus que la profondeur du clone.
+- **Débrayage effacé par un squash** : un débrayage que le message de squash n’a pas repris, et dont la branche est supprimée, n’est plus dans git ; l’historique ne peut pas le montrer.
+- **Squash local au message par défaut** : `git merge --squash` avec le message proposé par git indente les messages repris. La ligne ne commence plus par `Atelier-Bypass: `, et le commit de squash n’est pas montré comme débrayage.
+- **Première valeur jamais corrigée** : le signataire et le verdict affichés sont ceux du premier commit qui porte la décision. Une correction commitée ensuite n’est pas reprise tant que ce premier commit existe, par exemple un verdict refusé, commité puis remplacé par un verdict accepté.
+- **Dossier des chantiers déplacé** : les documents se lisent aux chemins actuels. Le commit du déplacement passe pour le premier de chaque décision antérieure.
+- **Adresses** : atelier ne lit aucune adresse de git, et réduit une adresse de forme courante trouvée dans un nom d’auteur à sa partie avant « @ ». Une adresse de forme inhabituelle (`x[bot]@…`, `jean(dev)@…`) y est affichée telle quelle. Le sujet d’un commit, la raison d’un débrayage, le signataire et le verdict sont montrés tels qu’écrits.
+- **Compagnon sans branche par défaut du projet** : quand la branche par défaut du dépôt du projet est inconnue, aucun débrayage n’est rattaché par la branche, et la page ne le signale pas.
 
 ### Les arguments sous PowerShell et cmd
 

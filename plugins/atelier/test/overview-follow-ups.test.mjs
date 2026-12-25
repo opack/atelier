@@ -84,7 +84,7 @@ describe('reports to read in the reference branch', () => {
 describe('follow-ups of the model, on an index in memory', () => {
   it('clés du modèle dans l’ordre du contrat, followUps entre ready et unavailable, schemaVersion 2 [FEAT-88 AC-1]', () => {
     const model = modelOf(indexOf({ disk: [version('FEAT-10', 'signed')] }))
-    assert.deepEqual(Object.keys(model), ['schemaVersion', 'generatedAt', 'mode', 'referenceBranch', 'workItems', 'relations', 'ready', 'followUps', 'problems', 'unavailable'])
+    assert.deepEqual(Object.keys(model), ['schemaVersion', 'generatedAt', 'mode', 'referenceBranch', 'fetch', 'workItems', 'relations', 'ready', 'followUps', 'problems', 'history', 'unavailable'])
     assert.equal(model.schemaVersion, 2)
   })
 

@@ -142,13 +142,13 @@ describe('who validates, by supervision and scope', () => {
     assert.equal(result.validation, 'user')
   })
 
-  it('en minimal, comme en light [FEAT-77 AC-2]', () => {
+  it('en minimal, l’IA valide, même avec un bloquant corrigé [FEAT-77 AC-2]', () => {
     const minimal = (reviewText) => reviewValidation({ workItem: sliceTwo(reviewText), supervision: 'minimal', supervisionProblem: null })
     assert.equal(minimal(cleanSliceTwo).validation, 'ai')
     const withBlocking = reviewTextOf([{ title: `Revue 1 : tranche 2 : ${DATE}`, blocking: [['RB2. Bloquant', '`b.mjs`', 'corrigé (bbb2222)']] }])
     const result = minimal(withBlocking)
-    assert.equal(result.validation, 'user')
-    assert.deepEqual(waitingIds(result), ['RB2'])
+    assert.equal(result.validation, 'ai')
+    assert.deepEqual(waitingIds(result), [])
   })
 
   it('la revue du chantier revient à l’utilisateur en light [FEAT-77 AC-2]', () => {
@@ -338,5 +338,62 @@ describe('configuration problem and unrecognized titles', () => {
     assert.equal(result.validation, null)
     assert.ok(result.validationReason?.trim())
     assert.deepEqual(waitingIds(result), ['RD1'])
+  })
+})
+
+describe('validation of a slice review in minimal supervision', () => {
+  const minimal = (workItem) => reviewValidation({ workItem, supervision: 'minimal', supervisionProblem: null })
+  const sliceTwoReview = (blocking, discuss) => ({ title: `Revue 1 : tranche 2 : ${DATE}`, blocking, discuss })
+  // Reasons that only hold in light, false in minimal.
+  const lightOnly = /seuls|toujours validé/
+
+  it('chaque point, bloquant compris, a un traitement reconnu : l’IA valide ; la même revue en light revient à l’utilisateur [FEAT-82 AC-1]', () => {
+    const reviews = ['corrigé (bbb2222)', 'test ajouté', 'spec amendée (AC-2)', 'exception acceptée (Claude, coût)', 'écarté (Claude, doublon)', 'reporté (Claude, FEAT-90)', 'reporté (tranche 3)', 'sans objet']
+      .map((treatment) => [treatment, sliceTwoReview([['RB2. Bloquant', '`b.mjs`', treatment]], [['RD2. Point', '`b.mjs`', treatment]])])
+    reviews.push(['requalifié', sliceTwoReview([['RB2. Bloquant', '`b.mjs`', 'requalifié (RD2)']], [['RD2 (ex-RB2). Bloquant', '`b.mjs`', 'écarté (Claude, doublon)']])])
+    for (const [label, review] of reviews) {
+      const workItem = sliceTwo(reviewTextOf([sliceOneReview, review]))
+      const result = minimal(workItem)
+      assert.equal(result.validation, 'ai', label)
+      assert.deepEqual(result.waiting, [], label)
+      assert.equal(light(workItem).validation, 'user', label)
+    }
+  })
+
+  it('seul un point sans traitement reconnu attend, bloquant ou non, avec sa raison [FEAT-82 AC-2]', () => {
+    const review = sliceTwoReview(
+      [['RB2. Réglé', '`b.mjs`', 'corrigé (bbb2222)'], ['RB3. Vide', '`b.mjs`', '']],
+      [['RD2. Réglé', '`b.mjs`', 'écarté (Claude, doublon)'], ['RD3. Vide', '`b.mjs`', ''], ['RD4. Inconnu', '`b.mjs`', 'à voir']])
+    const result = minimal(sliceTwo(reviewTextOf([sliceOneReview, review])))
+    assert.equal(result.validation, 'user')
+    assert.deepEqual(waitingIds(result), ['RB3', 'RD3', 'RD4'])
+    for (const [index, expected] of ['sans traitement', 'sans traitement', 'à voir'].entries()) {
+      assert.ok(result.waiting[index].reason.includes(expected), result.waiting[index].reason)
+      assert.doesNotMatch(result.waiting[index].reason, lightOnly)
+    }
+  })
+
+  it('un point reporté vers cette tranche ou une tranche passée attend tant qu’il n’est pas repris [FEAT-82 AC-2]', () => {
+    const earlier = { title: `Revue 1 : tranche 1 : ${DATE}`, blocking: [['RB1. Non repris', '`a.mjs`', 'reporté (tranche 2)']], discuss: [['RD1. Repris', '`a.mjs`', 'reporté (tranche 2)']] }
+    const review = sliceTwoReview(
+      [['RB2. Vers la 2', '`b.mjs`', 'reporté (tranche 2)']],
+      [['RD1 (repris). Repris', '`a.mjs`', 'écarté (Claude, doublon), reporté de la tranche 1'], ['RD2. Vers la 1', '`b.mjs`', 'reporté (tranche 1)'], ['RD3. Vers la 3', '`b.mjs`', 'reporté (tranche 3)'], ['RD4. Vers la 2, par Claude', '`b.mjs`', 'reporté (Claude, tranche 2)']])
+    const result = minimal(sliceTwo(reviewTextOf([earlier, review])))
+    assert.equal(result.validation, 'user')
+    assert.deepEqual(waitingIds(result), ['RB1', 'RB2', 'RD2', 'RD4'])
+    for (const [index, expected] of ['tranche 2', 'tranche 2', 'tranche 1'].entries()) {
+      assert.ok(result.waiting[index].reason.includes(expected), result.waiting[index].reason)
+    }
+    assert.ok(result.waiting.every((entry) => entry.reason && !lightOnly.test(entry.reason)), JSON.stringify(result.waiting))
+  })
+
+  it('une section illisible attend, à côté de points tous traités [FEAT-82 AC-2]', () => {
+    const reviewText = reviewTextOf([sliceTwoReview([['RB2. Réglé', '`b.mjs`', 'corrigé (bbb2222)']], [['RD2. Réglé', '`b.mjs`', 'écarté (Claude, doublon)']])])
+    for (const unreadable of ['## Notes de relecture\n\n- texte\n', '### Bloquants\n\n| Point | Fichier | Traitement |\n|---|---|---|\n| RB5. Grave | `b.mjs` | corrigé (bbb2222) |\n']) {
+      const result = minimal(sliceTwo(`${reviewText}\n${unreadable}`))
+      assert.equal(result.validation, 'user', unreadable)
+      assert.deepEqual(waitingIds(result), [null], unreadable)
+      assert.ok(result.waiting[0].reason, unreadable)
+    }
   })
 })

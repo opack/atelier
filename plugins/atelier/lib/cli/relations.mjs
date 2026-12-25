@@ -67,7 +67,7 @@ export function workItemIndex(codeRoot, config, current = null) {
 }
 
 // { index, refs, fullRefs, branchRefs, symrefs }: the index, the names of the refs it read (the current branch
-// excluded), `branchRefs` (every ref with its date, the current branch included, as readBranchRefs) and `fullRefs`, a Map name → full ref (refs/heads/… or refs/remotes/…, the local branch
+// excluded), `branchRefs` (every ref with its date and hash, the current branch included, as readBranchRefs) and `fullRefs`, a Map name → full ref (refs/heads/… or refs/remotes/…, the local branch
 // first on a clash) and `symrefs` (the symbolic refs, Map full ref → full target). `for-each-ref` sorts by ref name (refs/heads before refs/remotes), the order
 // `projectIndex` relies on to take the first version of a name.
 export function readWorkItemIndex(codeRoot, config, current = null) {
@@ -123,15 +123,15 @@ export function readWorkItemIndex(codeRoot, config, current = null) {
 }
 
 // The `for-each-ref` call whose output `parseRefs` reads: its fields and their order go together.
-const REF_LIST_ARGUMENTS = ['for-each-ref', '--format=%(refname)%00%(symref)%00%(committerdate:unix)', 'refs/heads', 'refs/remotes']
+const REF_LIST_ARGUMENTS = ['for-each-ref', '--format=%(refname)%00%(symref)%00%(committerdate:unix)%00%(objectname)', 'refs/heads', 'refs/remotes']
 
-// The refs of a `for-each-ref` output (name, symref, unix date), the symbolic ones left out.
+// The refs of a `for-each-ref` output (name, symref, unix date, hash), the symbolic ones left out.
 function parseRefs(output) {
   return output
     .split('\n')
     .map((line) => line.split('\0'))
     .filter(([ref, symref]) => ref && !symref)
-    .map(([ref, , date]) => ({ ref, date: Number(date) || 0 }))
+    .map(([ref, , date, commit]) => ({ ref, date: Number(date) || 0, commit }))
 }
 
 // The symbolic refs of a `for-each-ref` output: Map full ref → full target (`refs/remotes/origin/HEAD`).
@@ -139,13 +139,18 @@ function parseSymrefs(output) {
   return new Map(output.split('\n').map((line) => line.split('\0')).filter(([ref, symref]) => ref && symref).map(([ref, symref]) => [ref, symref]))
 }
 
-const branchRefOf = ({ ref, date }) => ({ branch: shortRefName(ref), local: ref.startsWith('refs/heads/'), date })
+const branchRefOf = ({ ref, date, commit }) => ({ branch: shortRefName(ref), local: ref.startsWith('refs/heads/'), date, commit })
 
-// The branches (local and remote, the current one included) of the repository of the code, with the
-// date of their last commit: [{ branch, local, date }].
+// The refs of the repository of the project: { branchRefs, symrefs }, `branchRefs` being its branches
+// (local and remote, the current one included) with the date and hash of their last commit:
+// [{ branch, local, date, commit }]. Empty outside a git repository.
+export function readProjectRefs(codeRoot) {
+  const output = gitOutput(codeRoot, REF_LIST_ARGUMENTS) ?? ''
+  return { branchRefs: parseRefs(output).map(branchRefOf), symrefs: parseSymrefs(output) }
+}
+
 export function readBranchRefs(codeRoot) {
-  const output = gitOutput(codeRoot, REF_LIST_ARGUMENTS)
-  return output === null ? [] : parseRefs(output).map(branchRefOf)
+  return readProjectRefs(codeRoot).branchRefs
 }
 
 // Follow-ups (F<n> ids) of the reports of the work items cited as <ID>/F<n> in rel_origin, read from

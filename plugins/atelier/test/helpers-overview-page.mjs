@@ -32,11 +32,13 @@ function modelOf(fields = {}) {
     generatedAt: '2026-12-08T18:30:00.000Z',
     mode: 'project',
     referenceBranch: 'origin/main',
+    fetch: { outcome: 'done' },
     workItems: [],
     relations: [],
     ready: { ready: [], blocked: [], wip: { limit: null, count: 0, reached: false }, warnings: [] },
     followUps: [],
     problems: { duplicates: [], stale: [], bypasses: [], epicPlans: [], staleDays: 14, warnings: [] },
+    history: { since: '2026-11-08T18:30:00.000Z', until: '2026-12-08T18:30:00.000Z', incomplete: false, mergesUnavailable: null, unattachedCount: 0, workItems: [], unattachedBypasses: [] },
     unavailable: [],
     ...fields,
   }
@@ -133,3 +135,13 @@ function pageScripts(html) {
 }
 
 export { pageScripts }
+
+// The visible text of the `<header>` of the page `html` (fails when there is none or more than one).
+export function headerText(html) {
+  const headers = html.match(/<header\b[\s\S]*?<\/header>/gi) ?? []
+  assert.equal(headers.length, 1, `un en-tête attendu, ${headers.length} trouvé(s)`)
+  return visibleText(headers[0])
+}
+
+// The warning of a page written without the refs of the remote.
+export const NOT_FETCHED_WARNING = /Le remote n[’']a pas été récupéré\s: cette page est peut-être incomplète\./

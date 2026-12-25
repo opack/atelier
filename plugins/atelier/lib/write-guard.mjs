@@ -3,7 +3,8 @@
 
 import { ADR_CREATION_RECIPE, isProtectedAdrPath } from './adr.mjs'
 import { basename, isAbsolute, join, normalize } from 'node:path'
-import { matchesAny, nonCodePaths, specStatus, FIXED_NAMES } from './common.mjs'
+import { matchesAny, specStatus, FIXED_NAMES } from './common.mjs'
+import { nonCodePaths } from './common-code-paths.mjs'
 import { configFile } from './companion.mjs'
 import { INTEGRATION_FIELD } from './integration.mjs'
 import { workItemVocabulary } from './language.mjs'
@@ -15,6 +16,9 @@ import { testDrivenPhase } from './tdd.mjs'
 import { VOCABULARY } from './vocabulary.mjs'
 
 // ---------- Write guard ----------
+
+// Start of the line of a commit message that records a bypass: `Atelier-Bypass: <reason>`.
+export const BYPASS_TRAILER = 'Atelier-Bypass'
 
 // Spec header fields written only by the atelier command (sign, set-status, freeze-tests,
 // reopen-tests, set-reviewed, check-plan, set-tdd, use, record-review).

@@ -28,6 +28,7 @@ import { codeFilesSince, sliceDeliveredFiles } from './slices.mjs'
 import { requireWorkItemVocabulary } from './language.mjs'
 import { updateSpec } from './spec.mjs'
 import { testFilesChangedSince } from './tdd.mjs'
+import { withoutVersionBumps } from './version-bump.mjs'
 
 // ---------- Review facts and set-reviewed ----------
 
@@ -35,7 +36,8 @@ import { testFilesChangedSince } from './tdd.mjs'
 // Any git error makes the review stale rather than failing. Code brought by a merge of the default
 // branch or of the integration branch of the work item's EPIC does not count, only the resolution of
 // the merge does. For a SPIKE whose work item review is recorded, files brought back to the base are
-// excluded too (see withoutSpikeRevertedFiles). `index` reuses an index of work items already built.
+// excluded too (see withoutSpikeRevertedFiles), as are those changed only by commits that bump the
+// version (see withoutVersionBumps). `index` reuses an index of work items already built.
 export function reviewFacts(projectRoot, config, workItem, index = null) {
   const reviewedCommit = workItem?.spec?.data.reviewed_commit || null
   if (!reviewedCommit) {
@@ -52,11 +54,12 @@ export function reviewFacts(projectRoot, config, workItem, index = null) {
     if (ancestry.status !== 0) {
       throw new Error(ancestry.error?.message || ancestry.stderr?.trim() || 'git merge-base')
     }
+    const baseRefs = integrationRefsOf(integrationBranchOf(projectRoot, config, workItem, index))
     const filesSince = withoutSpikeRevertedFiles(
       projectRoot,
       config,
       workItem,
-      codeFilesSince(projectRoot, reviewedCommit, 'first-parent', integrationRefsOf(integrationBranchOf(projectRoot, config, workItem, index))),
+      codeFilesSince(projectRoot, reviewedCommit, 'first-parent', baseRefs),
       index,
     )
     // The spec is read in the repository of the documents, at the commit recorded for it in a companion.
@@ -68,7 +71,7 @@ export function reviewFacts(projectRoot, config, workItem, index = null) {
       reviewedCommit,
       found: true,
       isAncestor: true,
-      codeFilesSince: [...new Set(reviewCodeFiles(filesSince, config))],
+      codeFilesSince: withoutVersionBumps(projectRoot, config, reviewedCommit, baseRefs, [...new Set(reviewCodeFiles(filesSince, config))]),
       specCommit,
       amendmentsChanged: reviewedSpec === null || amendmentsDiffer(readFileSync(join(workItem.directory, FIXED_NAMES.spec), 'utf8'), reviewedSpec),
     }

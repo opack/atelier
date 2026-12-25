@@ -7,22 +7,23 @@ Le code généré se relit comme n’importe quel code, avec quelques pièges en
 À copier dans la PR. Cocher, ou écrire « N/A ».
 
 ### Conformité à la spec
-- [ ] Chaque AC est couvert par au moins un test qui le cite (en compagnon : le test que lui associe le `plan.md` du chantier), et ce test passe
+- [ ] Chaque AC est couvert par au moins un test qui le cite (en compagnon : le test que lui associe le `plan.md` du chantier), et ce test passe, ou par une preuve ponctuelle retirée et tracée dans `decisions.md`
 - [ ] Les écarts par rapport à la spec sont justifiés dans le bilan
 - [ ] Rien n’a été livré hors périmètre
 
 ### Honnêteté du code
 - [ ] Toute API, méthode ou option appelée existe (vérifiée dans la doc ou le code, pas dans la mémoire de l’agent)
 - [ ] Aucune dépendance ajoutée sans raison ; sinon : maintenue, licence et taille acceptables
-- [ ] Les tests testent un comportement ; aucun test supprimé, assoupli ou désactivé
+- [ ] Les tests testent un comportement ; aucun test supprimé, assoupli ou désactivé (hors preuve ponctuelle nommée)
+- [ ] Aucun test de chantier ne reste dans la suite après la dernière tranche de code
 - [ ] Les contrôles ont été relancés par moi ou la CI
 
 ### Maintenabilité
-- [ ] Rien de sur-conçu (abstraction à un seul usage, option jamais utilisée)
+- [ ] Chaque ajout sert une exigence nommable ; rien de sur-conçu (abstraction à un seul usage, option jamais utilisée)
 - [ ] Pas de logique dupliquée alors qu’un utilitaire existe
 - [ ] Cas limites traités : vide, null, doublon, grand volume, erreur réseau, double clic, concurrence
 - [ ] Pas de `catch` muet ; messages d’erreur exploitables
-- [ ] Conventions du projet respectées ; pas de code mort
+- [ ] Conventions du projet respectées ; pas de code mort, de code réécrivable en plus court ni de test redondant ([code supprimable](../cycle/revue#code-supprimable))
 - [ ] Je peux expliquer chaque ligne à voix haute
 
 ### Évolutivité

@@ -6,11 +6,15 @@ export type OverviewModel = {
   generatedAt: string
   mode: 'project' | 'companion'
   referenceBranch: string | null
+  // The fetch of the remote of the default branch made before the reads: after `failed`, `timeout` or
+  // `remote-unchosen`, the refs may be behind those of the remote.
+  fetch: { outcome: 'done' | 'failed' | 'timeout' | 'no-remote' | 'remote-unchosen' }
   workItems: OverviewWorkItem[]
   relations: OverviewRelation[]
   ready: ReadySection
   followUps: OverviewFollowUp[]
   problems: ProblemsSection
+  history: HistorySection
   unavailable: Unavailable[]
 }
 
@@ -177,6 +181,57 @@ export type DuplicateWorkItem = {
 export type DuplicateVersion = {
   location: string | null
   directory: string
+}
+
+// The actions of the last 30 days (FEAT-90), judged on the commit date, between `since` and `until`
+// (`generatedAt`). `workItems`: those with an action in the window, the most recently active first.
+// `unattachedCount`: commits of the window shown nowhere. `incomplete`: commits are missing from the
+// history. `mergesUnavailable`: why the merges cannot be read, null when they can.
+export type HistorySection = {
+  since: string
+  until: string
+  incomplete: boolean
+  mergesUnavailable: 'no-reference-branch' | null
+  unattachedCount: number
+  workItems: HistoryWorkItem[]
+  unattachedBypasses: HistoryBypass[]
+}
+
+// Most recent first in each list.
+export type HistoryWorkItem = {
+  id: string
+  decisions: HistoryDecision[]
+  bypasses: HistoryBypass[]
+  commits: HistoryCommit[]
+}
+
+// `hash`: full; `repository`: the repository that holds the commit; `author`: a mail address of a
+// common form is reduced to what comes before its « @ », one of an unusual form is kept as it is.
+export type HistoryCommit = {
+  repository: 'project' | 'companion'
+  hash: string
+  committedAt: string
+  author: string
+  subject: string
+}
+
+// A human decision. `date`: a day (YYYY-MM-DD) as written in the document, or the full `committedAt`
+// of `commit`, which it always is when `dateFromCommit`; a merge or a closure has the latter,
+// `dateFromCommit` false. `closure`: what a merge is in a companion, where it is read (ADR 0017).
+export type HistoryDecision = {
+  kind: 'signature' | 'verdict' | 'merge' | 'closure'
+  date: string
+  dateFromCommit: boolean
+  signedBy?: string
+  verdict?: string
+  commit: HistoryCommit
+}
+
+// A commit of the project whose message has lines `Atelier-Bypass: <reason>`: `reasons`, each one once, in
+// the order of the message. It is shown under each work item it is attached to, and never among their `commits`.
+export type HistoryBypass = {
+  commit: HistoryCommit
+  reasons: string[]
 }
 
 export type Unavailable = {

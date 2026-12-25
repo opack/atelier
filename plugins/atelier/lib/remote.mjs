@@ -85,7 +85,7 @@ export function pushPlan({ branch, remotes, remote, companion, defaultBranch, de
   return { args, reason: null, message: null }
 }
 
-// ---------- Fetch of the remote on the path where a work item or its branch is not found ----------
+// ---------- Fetch of the remote: path where a work item or its branch is not found, and `overview` ----------
 
 // Limit of time of that fetch, longer than the push of `commit-docs`: a first fetch of a cloud clone brings every branch.
 export const FETCH_LIMIT_MS = 60000

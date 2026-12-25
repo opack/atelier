@@ -2,8 +2,9 @@ import assert from 'node:assert/strict'
 import { writeFileSync } from 'node:fs'
 import { join } from 'node:path'
 import { describe, it } from 'node:test'
-import { subjectConforms } from '../lib/conventions.mjs'
+import { subjectConforms, subjectIdentifier } from '../lib/conventions.mjs'
 import { atelierRun, commit, epicPlan, git, makeRepository, pointTo, writeWorkItem } from './helpers.mjs'
+import { followUpClosingId } from '../lib/conventions.mjs'
 
 // Commit subjects checked against `commitFormat` (FEAT-47): a subject tested against a template,
 // and `atelier check-commits` on the commits of the active work item.
@@ -68,6 +69,20 @@ describe('a subject tested against a commit template', () => {
   })
 })
 
+describe('the identifier read in a commit subject', () => {
+  it('sujet qui contient deux fois le motif : le premier identifiant, dans un Revert aussi [FEAT-90 AC-10]', () => {
+    const subject = 'fix(page): [FIX-5] annule feat(y): [FEAT-3] z'
+    assert.equal(subjectIdentifier(DEFAULT_COMMIT, subject), 'FIX-5')
+    assert.equal(subjectIdentifier(DEFAULT_COMMIT, `Revert "${subject}"`), 'FIX-5')
+  })
+
+  it('identifiant cité dans la description : celui de la place de <ID>, en tête ou en fin de sujet selon le format [FEAT-90 AC-10]', () => {
+    assert.equal(subjectIdentifier(DEFAULT_COMMIT, 'feat(page): [FEAT-1] cite [FEAT-2] ici'), 'FEAT-1')
+    assert.equal(subjectIdentifier('<description> (<ID>)', 'annule la page (FEAT-3) (FIX-5)'), 'FIX-5')
+    assert.equal(subjectIdentifier('<description> <ID>', 'annule FEAT-3 pour FIX-5'), 'FIX-5')
+  })
+})
+
 // main, then the branch of FEAT-12 carrying, in order: a commit of another work item before the spec,
 // the commit adding the spec, conforming commits, a non-conforming one, and a merge of main (default
 // message of git) bringing commits of main that do not follow the format.
@@ -87,6 +102,21 @@ function workItemBranch() {
   commit(directory, 'Revert "feat(cli): [FEAT-12] add export"')
   return { directory, wrong }
 }
+
+describe('the work item whose follow-up a subject closes', () => {
+  it('se lit dans la fermeture et dans son annulation, que la description finisse ou non le modèle, espace finale comprise [FIX-130 AC-5]', () => {
+    const closings = {
+      '<description> [<ID>]': 'close FEAT-9/F1 [FEAT-9]',
+      '<description> (<scope>)': 'close FEAT-9/F1 (work-items)',
+      // Git drops the trailing space of the subject.
+      '<ID>: <description> ': 'FEAT-9: close FEAT-9/F1',
+    }
+    for (const [template, closing] of Object.entries(closings)) {
+      assert.equal(followUpClosingId(template, closing), 'FEAT-9', template)
+      assert.equal(followUpClosingId(template, `Revert "${closing}"`), 'FEAT-9', `annulation, ${template}`)
+    }
+  })
+})
 
 describe('atelier check-commits', () => {
   it('liste le seul commit non conforme du chantier, rappelle le format et sort avec le code 2 [FEAT-47 AC-8]', () => {
@@ -262,5 +292,13 @@ describe('atelier check-commits and the commits closing a follow-up of another w
     const result = checkCommits(directory)
     assert.equal(result.status, 2, result.output)
     assert.match(result.output, /fix\(cli\): \[FIX-22\] close FIX-22\/F1/)
+  })
+
+  it('signale l’annulation de la fermeture d’une suite, pas la fermeture elle-même [FIX-130 AC-10]', () => {
+    const closing = 'docs(work-items): [FIX-22] close FIX-22/F1'
+    const result = checkCommits(branchWithClosings([closing, `Revert "${closing}"`]))
+    assert.equal(result.status, 2, result.output)
+    const reported = result.output.split(/\r?\n/).filter((line) => line.startsWith('- ')).map((line) => line.replace(/^- \S+ /, ''))
+    assert.deepEqual(reported, [`Revert "${closing}"`])
   })
 })

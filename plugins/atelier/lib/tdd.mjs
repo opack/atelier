@@ -61,7 +61,7 @@ export function freezeWithoutTestMessage(vocabulary = VOCABULARY) {
 }
 
 // 'none'          : no « tests first » for the current slice: the work item or the slice does not
-//                   follow TDD (decided by the human), or the review of the whole work item.
+//                   follow TDD (ADR 0063), or the review of the whole work item.
 // 'writing-tests' : TDD, tests are being written; implementation code is forbidden.
 // 'implementing'  : tests are committed and frozen; only implementation code may change.
 // Tests frozen under TDD (of the work item or of the slice, or during the review of the whole

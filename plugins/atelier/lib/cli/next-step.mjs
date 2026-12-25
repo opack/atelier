@@ -3,15 +3,16 @@
 import { existsSync, readFileSync } from 'node:fs'
 import { join, resolve } from 'node:path'
 import { bandFooter, bandLines } from '../band.mjs'
-import { FIXED_NAMES, LOCAL_SETTINGS } from '../common.mjs'
+import { FIXED_NAMES } from '../common.mjs'
+import { LOCAL_SETTINGS } from '../common-code-paths.mjs'
 import { companionFolderNotice, copyNotice, copyState, excludesAtelier, ignoredCompanionNotice } from '../companion.mjs'
 import { excludeFilePath, localSettingsVersioned } from './companion.mjs'
 import { comparablePath, companionInTree, registeredAsCompanion } from './companion-roots.mjs'
 import { conventionsOf } from '../conventions.mjs'
 import { codeCommittedMatters, companionProblemStep, nextAction, unreadableStep } from '../next-step.mjs'
 import { forkOf, isOnBranch, unattachedWorkItems } from '../pointer.mjs'
-import { reviewTraces } from '../review-traces.mjs'
-import { sliceLabel, sliceState } from '../slices.mjs'
+import { hasTrace, reviewTraces } from '../review-traces.mjs'
+import { sliceCriteria, sliceLabel, sliceState } from '../slices.mjs'
 import { reducedCommandProblems } from '../checks.mjs'
 import { checkSpecParts, resolveSupervision, supervisionLabel } from '../spec.mjs'
 import { effectiveTdd, testDrivenPhase } from '../tdd.mjs'
@@ -25,6 +26,8 @@ import { workItemIndex, formatRelations, needsIndex, relationsSummary } from './
 import { reviewSummary } from './review.mjs'
 import { resumedSliceFact, sliceDeliveredFiles, slicePosition } from './slices.mjs'
 import { activeLanguageInstruction, activeUnreadable, configFileLabel, configLanguageProblem, unreadableText } from './language.mjs'
+import { userName } from './user.mjs'
+import { versionKeyWarnings } from './version-bump.mjs'
 import { readBypass } from './write-guard.mjs'
 
 // ---------- Status and session start ----------
@@ -183,6 +186,7 @@ export function readStatus(options) {
           testDrivenPhase: workItem.spec && !unreadable ? testDrivenPhase(workItem) : null,
           testsCommit: workItem.spec?.data.tests_commit || null,
           ...shownSlicePosition(workItem, unreadable),
+          sliceCriteria: unreadable ? null : sliceCriteria(workItem),
           resumedSlice: options.includes('--json') && !unreadable ? resumedSliceFact(projectRoot, config, workItem) : null,
           ...review,
           codeCommitted,
@@ -197,6 +201,7 @@ export function readStatus(options) {
         }
       : null,
     checksProblems: reducedCommandProblems(config),
+    versionProblems: versionKeyWarnings(projectRoot, config),
     bypass,
     nextStep: next.step,
     nextCommand: next.command,
@@ -215,7 +220,8 @@ export function commandStatus(options) {
     return
   }
   if (options.includes('--json')) {
-    console.log(JSON.stringify(summary, null, 2))
+    // Added here, not in readStatus: only the skills need the name.
+    console.log(JSON.stringify({ ...summary, userName: userName() }, null, 2))
     return
   }
   if (options.includes('--band')) {
@@ -281,7 +287,7 @@ function formatStatus(summary, sliceModel) {
       lines.push(`À compléter dans la spec : ${specProblems.length} point(s)`)
     }
   }
-  lines.push(...(summary.checksProblems ?? []))
+  lines.push(...(summary.checksProblems ?? []), ...(summary.versionProblems ?? []))
   if (summary.languageProblem) {
     lines.push(summary.languageProblem)
   }
@@ -292,16 +298,18 @@ function formatStatus(summary, sliceModel) {
   return lines.join('\n')
 }
 
-// Whether files were delivered (see deliveredFiles) for the next step (see nextStep): in a slice
-// in TDD (effective TDD, see effectiveTdd), since the freeze of its tests, test files excluded;
-// otherwise since `slice_base` or the merge base with the work item's base, tests included. null
-// when it cannot change the next step, or cannot be computed (no base, git error, start of the
-// slice no longer an ancestor of HEAD).
+// Whether files were delivered (see withoutAtelierWrites and deliveredFiles) for the next step (see
+// nextStep): in a slice in TDD (effective TDD, see effectiveTdd), test files excluded, since the
+// freeze of its tests, or since `slice_base` once the overfit-checker trace records that the slice is
+// validated; otherwise since `slice_base`, tests included. Without `slice_base`, since the merge base
+// with the work item's base. null when it cannot change the next step, or cannot be computed (no base, git error,
+// start of the slice no longer an ancestor of HEAD).
 function codeCommittedFact(projectRoot, config, workItem, review, index = null) {
   if (!codeCommittedMatters(workItem, review)) return null
   try {
     const testDriven = effectiveTdd(workItem) === 'yes'
-    const start = (testDriven ? workItem.spec.data.tests_commit : workItem.spec.data.slice_base) || null
+    const sinceFreeze = testDriven && !hasTrace(workItem.spec.data, 'overfit-checker')
+    const start = (sinceFreeze ? workItem.spec.data.tests_commit : workItem.spec.data.slice_base) || null
     if (start && !isAncestorOfHead(projectRoot, start)) return null
     const files = sliceDeliveredFiles(projectRoot, config, workItem, start, testDriven, index)
     return files === null ? null : files.length > 0

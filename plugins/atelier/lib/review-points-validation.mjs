@@ -1,24 +1,22 @@
-// Who validates the review under way: the user or the AI. Closed by default: only a review whose
-// points are all released by a fix (or an added test) is validated by the AI, and only under a
-// light or minimal supervision. Pure functions: no access to the disk, git or the environment.
+// Who validates the review under way: the user or the AI. Closed by default: only a slice review
+// with no waiting point is validated by the AI, and only under a light supervision (every point
+// released by a fix or an added test, no blocking point) or a minimal one (every point treated).
+// Pure functions: no access to the disk, git or the environment.
 
 import { escapeRegExp, FIXED_NAMES } from './common.mjs'
 import { hasIntegrationBranch, isEpicHeader } from './integration.mjs'
 import { workItemVocabulary } from './language.mjs'
-import { isPostponedToSlice, parseReviewPoints } from './review-points.mjs'
+import { isTreatment, parseReviewPoints, postponedPoints } from './review-points.mjs'
 import { currentReviewScope, reviewTitleScope } from './review-sections.mjs'
 import { sliceState, WORK_ITEM_REVIEW } from './slices.mjs'
 import { perVocabulary } from './vocabulary.mjs'
 
-// What is read with a vocabulary in the treatments:
-// - `releasing`: only these treatments release a point to discuss; case ignored, the keyword must end
-//   the word;
-// - `postponedNumber`: the slice number of a postponement, no `\b` before a term of the vocabulary.
+// What is read with a vocabulary in the treatments: `releasing`, only these treatments release a point
+// to discuss; case ignored, the keyword must end the word.
 const termsOf = perVocabulary((vocabulary) => {
-  const { treatments, postponedSlice } = vocabulary.review
+  const { treatments } = vocabulary.review
   return {
     releasing: new RegExp(`^(?:${[treatments.fixed, treatments.testAdded].map(escapeRegExp).join('|')})(?!\\p{L})`, 'iu'),
-    postponedNumber: new RegExp(`(?<![\\p{L}\\p{N}_])${escapeRegExp(postponedSlice)}\\s+(\\d+)`, 'iu'),
   }
 })
 
@@ -68,7 +66,7 @@ function scopeCode(scope) {
   return scope.kind === 'slice' ? `slice ${scope.number}` : WORK_ITEM_REVIEW
 }
 
-// The newest slice a postponement can already target: the current one, the last of the plan for
+// The newest slice a review section can belong to: the current one, the last of the plan for
 // the review of the whole work item, 1 for a work item with a single slice or an EPIC.
 function currentSliceNumber(scope, data) {
   if (scope.kind === 'slice') return scope.number
@@ -89,13 +87,36 @@ function isImpossibleSection(sectionOf, scope, sliceNumber, afterCurrent) {
   return sectionOf.number > sliceNumber
 }
 
-// Points that wait for the user, in file order: { id, section, reason }. `id` is null for what is not
+// Why a point of the scope under review waits under a light supervision (and a full one), or null.
+function strictReason(id, treatment, vocabulary) {
+  const { treatments } = vocabulary.review
+  if (id.startsWith('RB')) return 'bloquant de la portée : toujours validé par l’utilisateur'
+  if (isReleasing(treatment, vocabulary)) return null
+  return treatment ? `traitement « ${treatment} » : seuls « ${treatments.fixed} » et « ${treatments.testAdded} » libèrent un point` : 'sans traitement'
+}
+
+// Under a minimal supervision the AI settles every point, blocking ones included: only a point of
+// the scope without a recognised treatment waits.
+function minimalReason(treatment, vocabulary) {
+  if (isTreatment(treatment, vocabulary)) return null
+  return treatment ? `traitement « ${treatment} » non reconnu` : 'sans traitement'
+}
+
+// Why a postponement to a slice already reached, never taken up, waits; null otherwise. `postponed`
+// maps the id of each point to take up again to the slice it targets (see postponedPoints).
+function overdueReason(id, postponed) {
+  return postponed.has(id) ? `reporté vers tranche ${postponed.get(id)}, non repris` : null
+}
+
+// Waiting points, in file order: { id, section, reason }, what keeps the AI from validating: they wait
+// for the user, except under a minimal supervision where the AI settles them. `id` is null for what is not
 // a point read in a table of the scope: a `## ` title that is not a review title, a section of an
 // impossible scope or placed after the review under way, and, in the scope, a near-miss table title,
 // a point row outside a table or a row that is not a point.
-function waitingPoints(parsed, scope, sliceNumber, vocabulary) {
-  const { tables, treatments } = vocabulary.review
+function waitingPoints(parsed, scope, sliceNumber, supervision, vocabulary) {
+  const { tables } = vocabulary.review
   const entries = []
+  const postponed = new Map(postponedPoints(parsed, writtenScope(scope, vocabulary), vocabulary).map((point) => [point.id, point.slice]))
   const lastOccurrence = new Map()
   const firstCurrent = parsed.sections.findIndex((section) => {
     const sectionOf = sectionScope(section.title, vocabulary)
@@ -130,18 +151,13 @@ function waitingPoints(parsed, scope, sliceNumber, vocabulary) {
   })
   for (const [id, { row, section, sectionIndex, inScope }] of lastOccurrence) {
     const treatment = row.treatment.trim()
-    let reason = null
-    if (inScope) {
-      if (id.startsWith('RB')) {
-        reason = 'bloquant de la portée : toujours validé par l’utilisateur'
-      } else if (!isReleasing(treatment, vocabulary)) {
-        reason = treatment ? `traitement « ${treatment} » : seuls « ${treatments.fixed} » et « ${treatments.testAdded} » libèrent un point` : 'sans traitement'
-      }
-    } else if (isPostponedToSlice(treatment, vocabulary)) {
-      const target = Number(termsOf(vocabulary).postponedNumber.exec(treatment)?.[1])
-      if (target <= sliceNumber) {
-        reason = `reporté vers tranche ${target}, non repris`
-      }
+    let reason
+    if (!inScope) {
+      reason = overdueReason(id, postponed)
+    } else if (supervision === 'minimal') {
+      reason = minimalReason(treatment, vocabulary) ?? overdueReason(id, postponed)
+    } else {
+      reason = strictReason(id, treatment, vocabulary)
     }
     if (reason) {
       entries.push({ key: [sectionIndex, row.line], id, section, reason })
@@ -174,7 +190,7 @@ export function reviewValidation({ workItem, supervision, supervisionProblem, re
   if (isEpicHeader(data) && !hasIntegrationBranch(data)) {
     return none('hors d’une revue : EPIC sans branche d’intégration')
   }
-  // A valid spec keeps its level with an invalid configuration (ADR 0036): only a missing level stops here.
+  // A valid spec keeps its level with an invalid configuration (ADR 0064): only a missing level stops here.
   if (supervisionProblem && !supervision) {
     return none(`niveau de supervision invalide : ${supervisionProblem}`)
   }
@@ -190,7 +206,7 @@ export function reviewValidation({ workItem, supervision, supervisionProblem, re
     return sectionOf && sameScope(sectionOf, scope)
   }).length
   const base = { scope: scopeCode(scope), reviewCount }
-  const waiting = waitingPoints(parsed, scope, currentSliceNumber(scope, data), vocabulary)
+  const waiting = waitingPoints(parsed, scope, currentSliceNumber(scope, data), supervision, vocabulary)
   if (reviewCount === 0) {
     // No review of the scope: a section that cannot be read as any review still sends to the user.
     const unreadable = waiting.filter((entry) => entry.id === null)
@@ -210,7 +226,9 @@ export function reviewValidation({ workItem, supervision, supervisionProblem, re
   if (supervision === 'light' || supervision === 'minimal') {
     return waiting.length === 0
       ? result('ai', `supervision ${supervision} et aucun point n’attend l’utilisateur`)
-      : result('user', `supervision ${supervision}, mais ${waiting.length} point(s) attendent l’utilisateur`)
+      : result('user', supervision === 'minimal'
+        ? `supervision ${supervision}, mais ${waiting.length} élément(s) de ${FIXED_NAMES.review} restent à régler avant la validation`
+        : `supervision ${supervision}, mais ${waiting.length} point(s) attendent l’utilisateur`)
   }
   if (supervision === 'full') {
     return result('user', 'supervision full : validée par l’utilisateur')
