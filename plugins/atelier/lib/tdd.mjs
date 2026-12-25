@@ -111,7 +111,7 @@ export function lastPendingReopening(entries, vocabulary = VOCABULARY) {
 
 // The start of the hash of a reopening entry, from its opening parenthesis; the space before the
 // colon is optional.
-const leftFreezeOf = perVocabulary((vocabulary) => new RegExp(`\\(${escapeRegExp(vocabulary.amendmentEntries.leftFreeze)}\\s?:([^)]*)`))
+export const leftFreezeOf = perVocabulary((vocabulary) => new RegExp(`\\(${escapeRegExp(vocabulary.amendmentEntries.leftFreeze)}\\s?:([^)]*)`))
 
 // The hash of the left freeze of the reopening not followed by a refreeze, as written (short or
 // full), or null without a pending reopening or hash.

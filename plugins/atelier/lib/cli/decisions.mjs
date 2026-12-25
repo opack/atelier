@@ -15,6 +15,7 @@ import { reviewCodeFiles } from '../review.mjs'
 import { catFileBatch, committedFileText, findProjectRoot, git, gitObjectExists, requireConfig, workItemFilePath } from './common.mjs'
 import { requireActiveWorkItem } from './identifiers.mjs'
 import { baseRefOf, integrationBranchOf, integrationRefsOf } from './integration.mjs'
+import { requireWorkItemVocabulary } from './language.mjs'
 import { codeFilesSince } from './slices.mjs'
 import { testChangesBetween } from './tdd.mjs'
 
@@ -104,8 +105,8 @@ const commitOf = (hash, history) => (hash ? [...history.keys()].find((commit) =>
 // The reopenings of the spec, each with what it lost (`comparison`), or `unknown`; and what the
 // review of the work item lost after a last slice without TDD (`review`) when no reopening was made
 // during it: one left a freeze made before.
-function frozenTestChanges(code, specText, headers, history) {
-  const reopenings = reopeningsOf(specText).map((reopening) => {
+function frozenTestChanges(code, specText, headers, history, vocabulary) {
+  const reopenings = reopeningsOf(specText, vocabulary).map((reopening) => {
     const from = commitOf(reopening.leftFreeze, history)
     const to = reopening.refrozen === null ? 'HEAD' : commitOf(reopening.refrozen, history)
     const unknown = !from || !to
@@ -124,6 +125,8 @@ export function commandDecisions(options) {
   const projectRoot = findProjectRoot()
   const config = requireConfig(projectRoot)
   const workItem = requireActiveWorkItem(projectRoot, config)
+  // An unreadable work item gives no dossier.
+  const vocabulary = requireWorkItemVocabulary(projectRoot, config, workItem)
   const { data } = workItem.spec
   if (isEpicHeader(data)) {
     refuse(`${workItem.id} est un EPIC, qui n’a pas de dossier de décisions.`)
@@ -158,22 +161,22 @@ export function commandDecisions(options) {
   const codeHistory = companion ? historyOf(projectRoot) : rank
   const integration = integrationBranchOf(projectRoot, config, workItem)
   const code = { projectRoot, config, baseRefs: integrationRefsOf(integration) }
-  const { reopenings, review } = frozenTestChanges(code, specText, headers, codeHistory)
+  const { reopenings, review } = frozenTestChanges(code, specText, headers, codeHistory, vocabulary)
   const sliceChanges = slicesChangingCode(code, integration, slicesWithoutTdd(headers), codeHistory)
-  const proofs = oneOffProofs(workItem.plan, specText)
+  const proofs = oneOffProofs(workItem.plan, specText, vocabulary)
   const comparisons = [...reopenings, ...sliceChanges].map(({ comparison }) => comparison).concat(review).filter(Boolean)
   const lostIn = lostAfterProofs(projectRoot, proofs.proofs, comparisons)
   const lostOf = (comparison) => (comparison ? lostIn(comparison) : [])
   const frozenTests = [
-    ...reopeningRecords(reopenings.map((reopening) => ({ ...reopening, lost: lostOf(reopening.comparison) }))),
-    ...workItemReviewRecords(lostOf(review)),
+    ...reopeningRecords(reopenings.map((reopening) => ({ ...reopening, lost: lostOf(reopening.comparison) })), vocabulary),
+    ...workItemReviewRecords(lostOf(review), vocabulary),
   ]
   const changing = [
-    ...(signatureInHistory ? [] : slicesBeforeHistory(headers, workItem.plan)),
+    ...(signatureInHistory ? [] : slicesBeforeHistory(headers, workItem.plan, vocabulary)),
     ...sliceChanges.map((slice) => ({ ...slice, lost: lostOf(slice.comparison) })),
   ]
-  const slices = sliceRecords({ slices: changing, planText: workItem.plan, signedWithoutTdd: data.tdd === 'no', signatureLine: signatureLine + 1 })
-  const { records, unmarkedCount } = decisionRecords({ reviewText: workItem.reviewText, decisionsText, signedDecisionsText, frozenTests, slices, proofs })
+  const slices = sliceRecords({ slices: changing, planText: workItem.plan, signedWithoutTdd: data.tdd === 'no', signatureLine: signatureLine + 1 }, vocabulary)
+  const { records, unmarkedCount } = decisionRecords({ reviewText: workItem.reviewText, decisionsText, signedDecisionsText, frozenTests, slices, proofs }, vocabulary)
   const blames = new Map([...new Set(records.map((record) => record.file))]
     .map((file) => [file, file === FIXED_NAMES.spec ? specBlame : blame(root, pathOf(file))]))
   const dossier = { warning, entries: records.map((record) => datedEntry(record, blames.get(record.file), rank, shallow)), unmarkedCount, signatureInHistory }

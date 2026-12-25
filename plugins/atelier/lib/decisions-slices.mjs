@@ -4,13 +4,11 @@
 // by cli/decisions.mjs.
 
 import { escapeRegExp, FIXED_NAMES, visibleLines } from './common.mjs'
-import { CATEGORY, DECISIONS_VOCABULARY } from './decisions-entries.mjs'
+import { CATEGORY } from './decisions-entries.mjs'
 import { lostFilesReason } from './decisions-frozen-tests.mjs'
-import { planSlices, SLICES_HEADING, WORK_ITEM_REVIEW } from './slices.mjs'
+import { planSlices, slicesHeadingOf, WORK_ITEM_REVIEW } from './slices.mjs'
 import { effectiveTdd } from './tdd.mjs'
-import { VOCABULARY } from './vocabulary.mjs'
-
-const SLICE = VOCABULARY.review.scopes.slice
+import { perVocabulary, VOCABULARY } from './vocabulary.mjs'
 
 // The last version of each slice and of the review of the work item in `headers`, the front matter
 // of each version of spec.md, the most recent first; and the numbers of the slices.
@@ -56,29 +54,30 @@ export function slicesWithoutTdd(headers) {
 // For a history of spec.md cut by a shallow clone: the slices the plan declares without TDD that
 // ended before every version left, as { number, unknown, lost } (see sliceRecords): what they
 // changed cannot be known.
-export function slicesBeforeHistory(headers, planText) {
+export function slicesBeforeHistory(headers, planText, vocabulary = VOCABULARY) {
   const first = lastVersions(headers).numbers[0] ?? Infinity
-  return planSlices(planText, DECISIONS_VOCABULARY)
+  return planSlices(planText, vocabulary)
     .filter(({ number, tdd }) => tdd === 'no' && number < first)
     .map(({ number }) => ({ number, unknown: true, lost: [] }))
 }
 
 // « — TDD : non (reason) » of a slice entry.
-const PLAN_REASON = new RegExp(
-  `\\s(?:${VOCABULARY.plan.segmentSeparators.map(escapeRegExp).join('|')})\\s+${escapeRegExp(VOCABULARY.plan.tdd)}\\s*:\\s*${escapeRegExp(VOCABULARY.plan.no)}\\s*\\((.*)\\)`,
+const planReasonOf = perVocabulary(({ plan }) => new RegExp(
+  `\\s(?:${plan.segmentSeparators.map(escapeRegExp).join('|')})\\s+${escapeRegExp(plan.tdd)}\\s*:\\s*${escapeRegExp(plan.no)}\\s*\\((.*)\\)`,
   'i',
-)
+))
 
 // The entry of each slice of a plan, by number: its `line` (from 1) and the reason it gives for
 // doing without TDD ('' without one).
-export function sliceTddReasons(planText) {
+export function sliceTddReasons(planText, vocabulary = VOCABULARY) {
+  const [slicesHeading, planReason] = [slicesHeadingOf(vocabulary), planReasonOf(vocabulary)]
   const lines = visibleLines(planText ?? '')
-  const start = lines.findIndex((line) => SLICES_HEADING.test(line))
+  const start = lines.findIndex((line) => slicesHeading.test(line))
   const entries = new Map()
   for (let index = start + 1; start >= 0 && index < lines.length && !/^#{1,2}\s/.test(lines[index]); index += 1) {
     const entry = /^(\d+)\.\s/.exec(lines[index])
     if (entry) {
-      entries.set(Number(entry[1]), { line: index + 1, reason: PLAN_REASON.exec(lines[index])?.[1].trim() ?? '' })
+      entries.set(Number(entry[1]), { line: index + 1, reason: planReason.exec(lines[index])?.[1].trim() ?? '' })
     }
   }
   return entries
@@ -92,29 +91,30 @@ const record = (reference, reason, problems, file, lines, category = CATEGORY.sl
 // without TDD (`signedWithoutTdd`) has one record for all of them, held by the line of its signature
 // (`signatureLine`); else one per slice, held by its line of the plan. Each slice that lost test
 // lines has its own record of them too, held by the same line.
-export function sliceRecords({ slices, planText, signedWithoutTdd, signatureLine }) {
+export function sliceRecords({ slices, planText, signedWithoutTdd, signatureLine }, vocabulary = VOCABULARY) {
   if (!slices.length) {
     return []
   }
-  const named = (numbers) => `${SLICE}${numbers.length > 1 ? 's' : ''} ${numbers.join(', ')}`
+  const { review: { scopes, slicesPlural, droppedAtSignature }, plan } = vocabulary
+  const named = (numbers) => `${numbers.length > 1 ? slicesPlural : scopes.slice} ${numbers.join(', ')}`
   const unknownBound = (numbers) => `commit de début ou de fin introuvable, code modifié inconnu : ${named(numbers)}`
   if (signedWithoutTdd) {
     const unknown = slices.filter((slice) => slice.unknown).map((slice) => slice.number)
-    const reference = `${VOCABULARY.plan.tdd} écarté à la signature : ${named(slices.map((slice) => slice.number))}`
+    const reference = `${plan.tdd} ${droppedAtSignature} : ${named(slices.map((slice) => slice.number))}`
     const lost = slices.filter((slice) => slice.lost.length)
-      .map((slice) => record(`${SLICE} ${slice.number}`, lostFilesReason(slice.lost), [], FIXED_NAMES.spec, [signatureLine], CATEGORY.frozenTests))
+      .map((slice) => record(`${scopes.slice} ${slice.number}`, lostFilesReason(slice.lost), [], FIXED_NAMES.spec, [signatureLine], CATEGORY.frozenTests))
     return [...lost, record(reference, '', unknown.length ? [unknownBound(unknown)] : [], FIXED_NAMES.spec, [signatureLine])]
   }
-  const planned = sliceTddReasons(planText)
+  const planned = sliceTddReasons(planText, vocabulary)
   return slices.flatMap(({ number, unknown, lost }) => {
     const entry = planned.get(number)
     const problems = unknown ? [unknownBound([number])] : []
     if (!entry) {
-      problems.push(`${SLICE} retirée du plan`)
+      problems.push('tranche retirée du plan')
     } else if (!entry.reason) {
-      problems.push(`le plan ne donne pas la raison (« ${VOCABULARY.plan.tdd} : ${VOCABULARY.plan.no} (raison) »)`)
+      problems.push(`le plan ne donne pas la raison (« ${plan.tdd} : ${plan.no} (raison) »)`)
     }
-    const [reference, reason, lines] = [`${SLICE} ${number}`, entry?.reason ?? '', entry ? [entry.line] : []]
+    const [reference, reason, lines] = [`${scopes.slice} ${number}`, entry?.reason ?? '', entry ? [entry.line] : []]
     const slice = record(reference, reason, problems, FIXED_NAMES.plan, lines)
     if (!lost.length) {
       return [slice]

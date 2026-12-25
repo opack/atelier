@@ -3,12 +3,10 @@
 // Pure functions: the disk and git are read by cli/decisions.mjs.
 
 import { FIXED_NAMES, unclosedBlockProblems } from './common.mjs'
-import { CATEGORY, DECISIONS_VOCABULARY, journalRecords, rawLines, treatmentProblems } from './decisions-entries.mjs'
+import { CATEGORY, journalRecords, rawLines, treatmentProblems } from './decisions-entries.mjs'
 import { uncitedProofRecords } from './decisions-proofs.mjs'
 import { parseReviewPoints } from './review-points.mjs'
 import { VOCABULARY } from './vocabulary.mjs'
-
-const REVIEW = VOCABULARY.review
 
 const HEADINGS = {
   [CATEGORY.blocking]: 'Points bloquants réglés autrement que par une correction',
@@ -21,12 +19,13 @@ const HEADINGS = {
 
 // Only the last occurrence of a point counts; a row without a readable id cannot be followed, so it
 // is always shown, as is what would hide points from the reading.
-function reviewRecords(text) {
+function reviewRecords(text, vocabulary = VOCABULARY) {
+  const { columns, tables } = vocabulary.review
   const rows = []
   const last = new Map()
   const unread = []
   const tableCategory = (blocking) => (blocking ? CATEGORY.blocking : CATEGORY.other)
-  for (const section of parseReviewPoints(text ?? '', DECISIONS_VOCABULARY).sections) {
+  for (const section of parseReviewPoints(text ?? '', vocabulary).sections) {
     for (const row of section.rows) {
       if (row.id) {
         last.set(row.id, row)
@@ -43,13 +42,13 @@ function reviewRecords(text) {
     }
   }
   const records = [...rows, ...last.values()].sort((a, b) => a.line - b.line).flatMap((row) => {
-    const treatment = treatmentProblems(row.treatment)
+    const treatment = treatmentProblems(row.treatment, vocabulary)
     if (row.id && !treatment) {
       return []
     }
-    const problems = row.id ? treatment : [`point illisible : la cellule ${REVIEW.columns.point} n’a pas la forme « RB1. Titre »`, ...(treatment ?? [])]
+    const problems = row.id ? treatment : [`point illisible : la cellule ${columns.point} n’a pas la forme « RB1. Titre »`, ...(treatment ?? [])]
     return [{
-      category: tableCategory(row.table === REVIEW.tables.blocking),
+      category: tableCategory(row.table === tables.blocking),
       reference: row.id ?? row.point,
       reason: row.id ? `${row.title} : ${row.treatment}` : row.treatment,
       problems,
@@ -59,14 +58,16 @@ function reviewRecords(text) {
   return [...records, ...unread]
 }
 
+// A title or a reference, without the optional space before its colons.
+const unspaced = (text) => text.normalize('NFC').replace(/\s*:/g, ':')
+
 // Ids of the points of review.md that contest the entry `reference`, in order, each once. The
 // reference may hold « : » itself: the title is matched from it, not split.
-function contestsOf(reviewText) {
-  const rows = parseReviewPoints(reviewText ?? '', DECISIONS_VOCABULARY).sections.flatMap((section) => section.rows.filter((row) => row.id))
+function contestsOf(reviewText, vocabulary = VOCABULARY) {
+  const rows = parseReviewPoints(reviewText ?? '', vocabulary).sections.flatMap((section) => section.rows.filter((row) => row.id))
   return (reference) => {
-    const head = `${REVIEW.contestation} ${reference}`
-    const contests = ({ title }) => title.normalize('NFC').startsWith(head) && /^\s*:/.test(title.normalize('NFC').slice(head.length))
-    return [...new Set(rows.filter(contests).map((row) => row.id))]
+    const head = unspaced(`${vocabulary.review.contestation} ${reference}:`)
+    return [...new Set(rows.filter(({ title }) => unspaced(title).startsWith(head)).map((row) => row.id))]
   }
 }
 
@@ -85,17 +86,17 @@ function hiddenRecords(name, text) {
 // Texts are null for an absent document; `signedDecisionsText` is decisions.md at the signature;
 // `frozenTests` and `slices` are the records of the lost test lines and of the slices without TDD
 // (see reopeningRecords and sliceRecords); `proofs`, the one-off proofs (see oneOffProofs).
-export function decisionRecords({ reviewText, decisionsText, signedDecisionsText, frozenTests, slices, proofs }) {
-  const journal = journalRecords(decisionsText, signedDecisionsText)
+export function decisionRecords({ reviewText, decisionsText, signedDecisionsText, frozenTests, slices, proofs }, vocabulary = VOCABULARY) {
+  const journal = journalRecords(decisionsText, signedDecisionsText, vocabulary)
   const of = (file, text, records) => [...hiddenRecords(file, text), ...records].map((record) => ({ ...record, file }))
   const records = [
-    ...of(FIXED_NAMES.review, reviewText, reviewRecords(reviewText)),
+    ...of(FIXED_NAMES.review, reviewText, reviewRecords(reviewText, vocabulary)),
     ...of(FIXED_NAMES.decisions, decisionsText, journal.records),
     ...frozenTests,
     ...slices,
-    ...of(proofs.file, proofs.text, uncitedProofRecords(proofs, decisionsText)),
+    ...of(proofs.file, proofs.text, uncitedProofRecords(proofs, decisionsText, vocabulary)),
   ]
-  const contestedBy = contestsOf(reviewText)
+  const contestedBy = contestsOf(reviewText, vocabulary)
   return {
     records: records.sort((a, b) => a.category - b.category).map((record) => ({ ...record, contestedBy: contestedBy(record.reference) })),
     unmarkedCount: journal.unmarkedCount,

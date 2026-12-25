@@ -65,8 +65,8 @@ const termsOf = perVocabulary((vocabulary) => {
   }
 })
 
-// The slices heading of a French plan, for the dossier of decisions, which reads French only.
-export const SLICES_HEADING = new RegExp(`^##\\s+${escapeRegExp(VOCABULARY.slices)}\\s*$`)
+// The line that opens the slices section of a plan.
+export const slicesHeadingOf = (vocabulary = VOCABULARY) => termsOf(vocabulary).slicesHeading
 
 // Entries of a plan: the first-level numbered lines of its slices section (HTML comments
 // and indented sub-lists ignored), in order, as { number, text }.
