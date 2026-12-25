@@ -29,3 +29,8 @@
 - Contexte : `agent-settings` refuse une option répétée ; ni la spec ni le plan ne le demandent ici.
 - Écarté : le même refus, parce que seule la skill appelle la commande, avec un seul `--user` (ADR 0061).
 - Conséquence : la dernière valeur l'emporte.
+
+## 2026-12-25 (Claude) : pas de retour quand le commit de la spec échoue
+- Contexte : la spec prévoit le retour « une fois la spec commitée », sans dire ce qui se passe si `atelier commit-docs` sort en erreur.
+- Écarté : revenir quand même, parce que la spec non commitée suivrait la copie de travail sur la branche d'origine.
+- Conséquence : la skill reste sur la branche du chantier tant que la spec n'est pas commitée.
