@@ -429,3 +429,24 @@ Une entrée écrite par l'IA sans accord de l'utilisateur, à tout niveau de sup
 - Contexte : un chantier resté à `slice: chantier` sur une autre branche ou dans un compagnon. La garde refusait déjà le code pour une langue inconnue, rien ne le prévoyait pour `slice`.
 - Décision de l'utilisateur : même règle que pour la langue, avec un message qui nomme la spec et la valeur et renvoie la correction à l'utilisateur.
 - Écarté : laisser passer le code, avec un simple avertissement au démarrage de session.
+
+## 2026-12-25 (Claude) : tranche 14, une seule règle d'en-tête illisible, dans `slices.mjs`
+- Contexte : `language` et `slice` rendent un chantier illisible de la même façon.
+- Choix : `headerProblem` et son message dans `lib/slices.mjs`, suivis par toutes les commandes, le bandeau, le titre, la fin de tour et la garde. Toute commande qui refusait une langue inconnue refuse donc aussi un `slice` inconnu. Un numéro de tranche est un entier à partir de 1.
+- Écarté : un module d'en-tête séparé, pour trois fonctions ; une liste de commandes propre à `slice`, qui divergerait.
+
+## 2026-12-25 (Claude) : OD40, la garde refuse aussi la spec signée et les tests
+- Choix : avec un `slice` inconnu, les éditions de la spec signée et des fichiers de test sont refusées comme le code, comme pour une langue inconnue.
+- Écarté : ne refuser que le code, une règle différente de celle de la langue.
+
+## 2026-12-25 (Claude) : U23, l'avertissement de clôture nomme tout enfant clos illisible
+- Choix : même un enfant exempt de revue est nommé ; l'avertissement reste limité aux EPIC à branche d'intégration, les seuls dont la clôture lit la revue des enfants.
+- Écarté : ne nommer que les enfants soumis à revue.
+
+## 2026-12-25 (Claude) : libellés des sources dans les skills
+- Choix : les codes `recommended`, `user` et `argument` s'annoncent « recommandé », « réglage de l'utilisateur » et « argument ».
+- Écarté : « utilisateur » seul, moins clair dans une annonce.
+
+## 2026-12-25 (Claude) : points OD41 et OD42 de la vérification du surapprentissage, tranche 14
+- OD41, le site ne décrivait ni le refus de la garde (OD40) ni l'avertissement de clôture (U23) : corrigé dans `site/reference/`.
+- OD42, le refus d'écrire dans la spec signée et les tests avec un `slice` inconnu n'était pas testé : test ajouté, tests rouverts sans changer d'assertion.
