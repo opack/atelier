@@ -510,3 +510,9 @@ Une entrée écrite par l'IA sans accord de l'utilisateur, à tout niveau de sup
 - Historique : la langue d'un bilan est celle de la version montrée du chantier ; seule une langue inconnue supprime le verdict, pas un `slice` inconnu. Écarté : la langue de chaque ancienne version de la spec, qui coûtait des lectures git.
 - Contestations et gel quitté : lus sans tenir compte de l'espace avant les deux-points (ADR 0059) ; la lecture du gel quitté est partagée avec `tdd.mjs`.
 - Ancienne valeur `slice: chantier` dans l'historique git des specs : sans effet, rien à faire.
+
+## 2026-12-25 : RD24, texte recopié dans un document
+- Contexte : la CLI et les modèles donnent en français des textes que l'agent recopie dans les documents (raison de validation dans `review.md`, ligne `PR du client` du bilan).
+- Décision : l'agent écrit dans la langue du document tout texte qu'il y recopie ; la consigne de langue le dit. La CLI continue d'afficher ces textes en français à l'utilisateur.
+- Écarté : une phrase traduite par la CLI (deux versions de chaque phrase à tenir, 6 à 8 termes par langue) ; reporter au lot 6 d'EPIC-14.
+- Conséquence : la tournure exacte peut varier, sans effet, car la CLI ne relit pas ces lignes.

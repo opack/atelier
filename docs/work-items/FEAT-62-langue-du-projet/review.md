@@ -573,3 +573,24 @@ Informations : remarques du relecteur sans rien à trancher, sans identifiant ; 
   - `decisions-entries.test.mjs` importe `./helpers.mjs` sur deux lignes, pour ne pas toucher une ligne figée.
   - `site/reference/limites.md` couvre OD44 par une phrase générale, sans citer le dossier de décisions.
 - Bilan de la revue : RD21 et RD23, reportés de la tranche 15, sont réglés ; AC-4, AC-5, AC-6, AC-9, AC-12 et AC-15 couverts. En français, `atelier decisions` rend la même sortie qu'avant sur les 108 chantiers du dépôt.
+
+## Revue 1 : chantier : 2026-12-25
+- Commit revu : 50556b015992dfab9c420d5c2c4a460b98244d56
+- Base : 8d68da901634f10662a49e139d0cb648856eba01
+
+### Bloquant
+| Point | Fichier | Traitement |
+|---|---|---|
+| Aucun | | |
+
+### À discuter
+| Point | Fichier | Traitement |
+|---|---|---|
+| RD24. Des phrases françaises sont recopiées mot pour mot dans les documents d'un chantier anglais | lib/language.mjs, skills/review/SKILL.md:136, skills/close/SKILL.md:46, templates/en/review.md:8, templates/en/report.md:14 | |
+| RD25. Commentaire périmé : la portée de `review-ids` y est dite « dans la langue du chantier » | lib/review-points-validation.mjs:172 | |
+
+- Informations :
+  - Clôture : `/atelier:close minor`, sinon la version serait 0.48.2 alors que le site annonce 0.49.
+  - La durée des tests n'a pas été remesurée depuis la fusion de `main` ; aucun appel à `git` ou `node` ajouté dans le code relu.
+  - Hors chantier : `list --problems` signale le numéro 131 partagé par EPIC-131 et REF-131 (branche `claude/peaceful-rubin-6appmf`).
+- Bilan de la revue : aucun bloquant ; AC-1 à AC-19 couverts. Un chantier anglais complet, un projet français et un projet mêlé menés dans des copies : sorties françaises inchangées, hors ruptures annoncées.
