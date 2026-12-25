@@ -70,6 +70,6 @@ Aucune.
 - Clôture : `ATELIER_USER` doit être réglé par l'utilisateur dans l'environnement cloud (ADR 0065) ; l'agent ne propose pas de nom.
 - Tranche 15, ruptures sans conflit déjà vues : `configFileLabel` importé de `spec.mjs` par `cli/version-bump.mjs` ; `pluginRoot`, `reserveNumber` et `requireUserName` dans `cli/adr.mjs` ; vocabulaire à transmettre à `postponedPoints`, `waitingPoints` et `sliceCriteria` ; `gitUserName` et le test de `unknown` à retirer. Lancer la suite juste après la fusion.
 - Tranche 15, à relire ligne à ligne : `review-points-validation.mjs`, `write-guard.mjs`, `slices.mjs`, `cli/adr.mjs`.
-- Tranche 16 : `LEFT_FREEZE` exige l'espace avant les deux-points, contre l'ADR 0059. Ne pas refusionner `main` entre le gel et la validation de cette tranche.
-- Clôture : reprendre à la ligne d'AC-6 l'écart des titres français « Preuves ponctuelles » et « Contestation de » laissés dans un document anglais, que rien ne signale.
+- Ne pas refusionner `main` entre le gel et la validation de la tranche 16.
+- Clôture : reprendre à la ligne d'AC-6 l'écart des titres français « Preuves ponctuelles » et « Contestation de » laissés dans un document anglais, que rien ne signale ; y ajouter OD44 (ligne d'OB hors forme et en français, omise du dossier de décisions).
 - Un module qui dépasse 400 lignes se scinde.

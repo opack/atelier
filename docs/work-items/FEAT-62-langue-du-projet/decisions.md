@@ -498,3 +498,15 @@ Une entrée écrite par l'IA sans accord de l'utilisateur, à tout niveau de sup
 - Décision : dans un chantier anglais, elles s'écrivent « review of the work item » et « TDD dropped at signature : slices 1, 2 » ; leurs termes entrent au vocabulaire.
 - Écarté : les garder en français, ou laisser le mélange que donnerait le code simplement paramétré.
 - Conséquence : changer ces libellés après la livraison serait une rupture.
+
+## 2026-12-25 : OD44, ligne d'OB hors forme et en français dans un chantier anglais
+- OD44 : exception acceptée par l'utilisateur. Dans un chantier anglais, une ligne d'OB à la fois hors forme et au traitement français (« OB3 (repris) : écarté … ») passe pour une mention : le point manque au dossier de décisions sans message.
+- Raison : trois erreurs réunies, cas improbable, de même nature que les titres français déjà acceptés.
+- Écarté : repérer aussi les traitements français hors du français (2 à 3 lignes, réouverture des tests).
+- À reprendre à la ligne d'AC-6 du bilan.
+
+## 2026-12-25 : choix de l'implémentation de la tranche 16, validés avec le commit
+- Références composées (U27) : trois termes sous `review` du vocabulaire (`ofWorkItem`, `droppedAtSignature`, `slicesPlural`). Écarté : un terme entier « revue du chantier », que d'autres modules écrivent en dur et que le test d'architecture refuserait.
+- Historique : la langue d'un bilan est celle de la version montrée du chantier ; seule une langue inconnue supprime le verdict, pas un `slice` inconnu. Écarté : la langue de chaque ancienne version de la spec, qui coûtait des lectures git.
+- Contestations et gel quitté : lus sans tenir compte de l'espace avant les deux-points (ADR 0059) ; la lecture du gel quitté est partagée avec `tdd.mjs`.
+- Ancienne valeur `slice: chantier` dans l'historique git des specs : sans effet, rien à faire.
