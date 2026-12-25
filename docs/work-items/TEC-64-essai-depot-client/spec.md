@@ -14,7 +14,7 @@ rel_depends_on: FEAT-52
 rel_origin: TEC-1/F1, FIX-18/F1, FEAT-21/F2, FEAT-52/F1, FEAT-52/F5, FEAT-53/F4
 slice_tdd: 
 tests_commit: 
-slice: chantier
+slice: work-item
 slice_base: 16f4ed5f3c78b9e91cc815e202d8788a59da39f9
 last_slice: 6
 tests_reviewed_at: 
