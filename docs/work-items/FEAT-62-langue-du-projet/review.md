@@ -612,3 +612,4 @@ Informations : remarques du relecteur sans rien à trancher, sans identifiant ; 
 
 - Informations : Aucune
 - Bilan de la revue : RD24 et RD25 réglés ; RD26 vient de la correction de RD24, gravité faible.
+- Validée par : utilisateur (revue du chantier : validée par l’utilisateur)
