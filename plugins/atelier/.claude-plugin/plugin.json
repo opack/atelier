@@ -28,6 +28,17 @@
       "description": "Ajoute le bandeau d'état atelier (chantier, tranche, phase, prochaine étape) en pied de chaque réponse finale. Utile là où le bandeau ne s'affiche pas (Orca, cloud) ; à désactiver pour un usage scripté (claude -p, SDK).",
       "default": false
     },
+    "switch_after_new": {
+      "type": "string",
+      "title": "Branche après /atelier:new",
+      "description": "Quand /atelier:new a créé une branche : « rester » dessus, « revenir » sur la branche d'origine une fois la spec commitée, ou « demander ». Les paramètres --switch (rester) et --no-switch (revenir) l'emportent pour un appel.",
+      "default": "rester",
+      "options": [
+        "rester",
+        "revenir",
+        "demander"
+      ]
+    },
     "implementer_model": {
       "type": "string",
       "title": "Modèle d'implementer",
