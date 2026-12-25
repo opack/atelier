@@ -70,6 +70,13 @@ describe('language instruction', () => {
     assert.match(instruction, /`atelier template\b[^`]*`/, 'template anglais, pour un titre absent de la correspondance')
   })
 
+  it('un chantier actif anglais demande d’écrire en anglais tout autre texte français recopié dans un document, qu’il vienne des skills, des modèles ou de la CLI, raison de validation comprise [FEAT-62 AC-12]', () => {
+    const instruction = instructionOf(inProject(makeSlicedRepository({ header: { language: 'en' } })))
+    const rule = [/français/i, /(?:écri|rédige|tradui)(?:[^.]|\.\w)*(?<!documents? )anglais/i, /document/i, /skill/i, /modèle|template/i, /\bCLI\b/, /`validationReason`/]
+    const given = instruction.split('\n').some((line) => rule.every((pattern) => pattern.test(line)))
+    assert.ok(given, `règle du texte recopié attendue sur une ligne qui réunit ${rule.join(', ')} dans\n${instruction}`)
+  })
+
   it('le démarrage de session donne la même consigne que status --json, dans la langue du chantier actif, quelle que soit celle du projet [FEAT-62 AC-12]', () => {
     for (const [language, assertLanguage] of [['en', assertEnglish], ['fr', assertFrench]]) {
       const directory = makeSlicedRepository({ header: language === 'en' ? { language } : {} })
