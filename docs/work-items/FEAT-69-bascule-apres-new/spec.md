@@ -10,12 +10,13 @@ created_at: 2026-12-03
 signed_by: Opack
 signed_at: 2026-12-04
 rel_origin: FEAT-82/F1
-slice_tdd: no
+slice_tdd: 
 tests_reviewed_at: 
 tests_commit: 
-slice: 2
+slice: work-item
 overfit_checked_at: 
-slice_base: 05a93cf21a9943d67e61acc56f0e2fe2fc435e93
+slice_base: bab2a4ce7e29bdd3caf459d9a646a42195c20bdf
+last_slice: 2
 ---
 
 # FEAT-69 Bascule réglable sur la branche créée par /atelier:new

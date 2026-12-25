@@ -20,3 +20,28 @@
   - `--user --switch` prend `--switch` pour la valeur de l'option ; sans effet tant que la skill cite la valeur entre apostrophes, ce que le test de contrat de la tranche 2 doit garder.
 - Bilan de la revue : AC-1 à AC-5 couverts chacun par un test ; conduite d'`agent-settings` inchangée ; tests figés intacts ; fusion de `main` sans conflit résolu à la main.
 - Validée par : IA (supervision minimal et aucun point n’attend l’utilisateur)
+
+## Revue 1 : tranche 2 : 2026-12-25
+- Commit revu : bab2a4ce7e29bdd3caf459d9a646a42195c20bdf
+- Base : 05a93cf21a9943d67e61acc56f0e2fe2fc435e93
+
+### Bloquant
+| Point | Fichier | Traitement |
+|---|---|---|
+| Aucun | | |
+
+### À discuter
+| Point | Fichier | Traitement |
+|---|---|---|
+| Aucun | | |
+
+- Informations :
+  - Essai manuel d'AC-6, mené avec `claude -p --plugin-dir ./plugins/atelier` dans des dépôts jetables à remote local, avec `--no-switch` :
+    - retour normal : spec commitée et poussée sur la branche du chantier, copie de travail revenue sur sa branche d'origine, sans la spec ; le message de fin donne la branche, l'étape suivante et l'avertissement sur les retouches ;
+    - push refusé par le remote : échec signalé, retour effectué quand même ;
+    - HEAD détachée au lancement (AC-10) : reste sur la branche créée et dit pourquoi ;
+    - `git switch --no-guess` vers une branche disparue en local mais présente sur le remote (AC-11) : échoue, sans la recréer.
+  - Non essayés : le mode `ask`, le mode compagnon, et l'option réglée à `revenir` ou `demander`. La spec ne l'exige pas (AC-7 se vérifie par revue, AC-2 teste la traduction des valeurs).
+  - Les trois informations de la revue de la tranche 1 sont levées : `SWITCH_MODES` sert au test de contrat du manifeste, l'appel exact est gardé par un test, `lib/common.mjs` n'est plus touché.
+- Bilan de la revue : AC-6 à AC-14 couverts ; `claude plugin validate` et la construction du site passent ; aucun test existant modifié.
+- Validée par : IA (supervision minimal et aucun point n’attend l’utilisateur)
