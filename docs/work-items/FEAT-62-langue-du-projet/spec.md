@@ -2,7 +2,7 @@
 id: FEAT-62
 type: FEAT
 title: Langue du projet
-status: signed
+status: done
 tdd: yes
 supervision: light   # full | light | minimal : vide = défaut du projet (full), fixé à la signature
 branch: feat/FEAT-62-langue-du-projet
@@ -21,6 +21,7 @@ overfit_checked_at:
 slice_base: 28e3371bf55548a9ec067845acc0feaeb10fb739
 last_slice: 16
 reviewed_commit: 037007f0b29e05ea74913d22fba8ae170eb9a1ab
+done_at: 2026-12-25
 ---
 
 # FEAT-62 Langue du projet
