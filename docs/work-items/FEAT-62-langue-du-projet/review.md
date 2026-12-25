@@ -594,3 +594,21 @@ Informations : remarques du relecteur sans rien à trancher, sans identifiant ; 
   - La durée des tests n'a pas été remesurée depuis la fusion de `main` ; aucun appel à `git` ou `node` ajouté dans le code relu.
   - Hors chantier : `list --problems` signale le numéro 131 partagé par EPIC-131 et REF-131 (branche `claude/peaceful-rubin-6appmf`).
 - Bilan de la revue : aucun bloquant ; AC-1 à AC-19 couverts. Un chantier anglais complet, un projet français et un projet mêlé menés dans des copies : sorties françaises inchangées, hors ruptures annoncées.
+
+## Revue 2 : chantier : 2026-12-25
+- Commit revu : e29a94c230385c7866b2f17b5f6b9226b902b754
+- Base : 8d68da901634f10662a49e139d0cb648856eba01
+- Corrections depuis la revue 1 : a20b69c (RD24, test 2478e90), c93b2d5 (RD25)
+
+### Bloquant
+| Point | Fichier | Traitement |
+|---|---|---|
+| Aucun | | |
+
+### À discuter
+| Point | Fichier | Traitement |
+|---|---|---|
+| RD26. La consigne fait aussi traduire les références et les noms de tests, à recopier tels quels | lib/language.mjs:108, skills/review/SKILL.md:129 | |
+
+- Informations : Aucune
+- Bilan de la revue : RD24 et RD25 réglés ; RD26 vient de la correction de RD24, gravité faible.
