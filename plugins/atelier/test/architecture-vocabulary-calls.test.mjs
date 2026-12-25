@@ -179,6 +179,20 @@ describe('vocabulaire donné à chaque appel dans lib/', () => {
     const concerned = vocabularyFunctions(significantTokens(readFileSync(join(libDirectory, 'docs.mjs'), 'utf8')))
     assert.deepEqual(names.filter((name) => !concerned.has(name)), [], 'lib/docs.mjs : fonctions sans paramètre vocabulary')
   })
+
+  it('les fonctions qui lisent un document pour le dossier de décisions ou l’historique prennent un vocabulaire, que la règle exige à chaque appel [FEAT-62 AC-15]', () => {
+    const readers = {
+      'decisions.mjs': ['decisionRecords'],
+      'decisions-frozen-tests.mjs': ['reopeningsOf', 'reopeningRecords', 'workItemReviewRecords'],
+      'decisions-proofs.mjs': ['oneOffProofs'],
+      'decisions-slices.mjs': ['slicesBeforeHistory', 'sliceRecords'],
+      'history-decisions.mjs': ['verdictOf'],
+    }
+    for (const [path, names] of Object.entries(readers)) {
+      const concerned = vocabularyFunctions(significantTokens(readFileSync(join(libDirectory, path), 'utf8')))
+      assert.deepEqual(names.filter((name) => !concerned.has(name)), [], `lib/${path} : fonctions sans paramètre vocabulary`)
+    }
+  })
 })
 
 // Tokens → the index of the bracket that encloses tokens[index], or -1.

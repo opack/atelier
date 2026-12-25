@@ -1,5 +1,7 @@
 import assert from 'node:assert/strict'
 import { describe, it } from 'node:test'
+import { sliceRecords } from '../lib/decisions-slices.mjs'
+import { VOCABULARIES } from '../lib/vocabulary.mjs'
 import { assertLine, atelierOk, commitFiles, git, headOf, setHeader } from './helpers.mjs'
 import { commitDocuments, decisionsOf, decisionsRepository, entryOf, referencesOf, reviewOf, writeDocuments } from './helpers-decisions.mjs'
 
@@ -217,5 +219,12 @@ describe('atelier decisions: a work item signed without TDD', () => {
     const { entries } = decisionsOf(directory)
     assert.deepEqual(entries.map((entry) => [entry.category, entry.commit]), [[3, signed]])
     assert.ok(entries[0].reference.startsWith(GROUPED), entries[0].reference)
+  })
+
+  it('dans un chantier anglais, une tranche qui a perdu des lignes de test a son entrée « slice N », avant celle qui groupe les tranches [FEAT-62 AC-5]', () => {
+    const records = sliceRecords({
+      slices: [{ number: 2, unknown: false, lost: [{ file: 'test/a.test.mjs' }] }], planText: null, signedWithoutTdd: true, signatureLine: 1,
+    }, VOCABULARIES.en)
+    assert.deepEqual(records.map(({ category, reference }) => [category, reference]), [[2, 'slice 2'], [3, 'TDD dropped at signature : slice 2']])
   })
 })
