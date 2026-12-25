@@ -458,3 +458,8 @@ Une entrée écrite par l'IA sans accord de l'utilisateur, à tout niveau de sup
 
 ## 2026-12-25 (Claude) : point OD43, relance de la vérification du surapprentissage, tranche 14
 - Le site disait qu'un enfant « clos » illisible est signalé à la clôture d'un EPIC ; seul un enfant `done` l'est, un enfant abandonné n'ayant pas de revue à contrôler : corrigé dans `site/reference/commandes.md`.
+
+## 2026-12-25 : RD21, `main` intégrée avant la revue du chantier, en tranches
+- Contexte : `main` a 20 PR d'avance (0.48.1), dont du code nouveau qui ne lit que le français (dossier de décisions, historique).
+- Décision de l'utilisateur : ajouter des tranches pour fusionner `main`, corriger les 8 specs et la version annoncée, et adapter le code nouveau aux deux langues ; la revue du chantier vient après.
+- Écarté : fusionner sans adapter, un mode anglais livré incomplet ; fusionner après la revue du chantier, qui serait à refaire.

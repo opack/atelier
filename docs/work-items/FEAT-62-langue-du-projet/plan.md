@@ -56,7 +56,6 @@ Une tranche qui ne livre que des documents du dossier du chantier (journal, ADR 
 - `test/docs.test.mjs` exige que chaque entrée de `templates/` soit incluse par le site : le limiter aux fichiers `.md` dès la tranche 1.
 - Tranche 14, TDD : elle doit rester en TDD et la dernière. La garde de `main` lit `slice: work-item` comme un nombre invalide et refuserait tout code pendant la revue d'ensemble si `tests_commit` était vide.
 - Tranche 14, sessions : les commandes passent par la CLI de la branche (chemin à donner aux sous-agents), mais les hooks restent ceux de `main` : le bandeau et la prochaine étape afficheront une tranche fausse, à ignorer.
-- Tranche 14, commits : un commit par chantier corrigé, que `atelier check-commits` signalera ; une exception acceptée unique dans `review.md`.
 - Après la fusion : les chantiers d'autres branches et des compagnons qui portent `slice: chantier` sont `unreadable` jusqu'à correction à la main : annonce au site et au bilan.
 - Avant la fusion : la version annoncée sur le site (0.41.0) doit être celle que donne `npm run version:minor`.
 - Performance : `npm run measure:tests` avant la tranche 1 et après la tranche 14.

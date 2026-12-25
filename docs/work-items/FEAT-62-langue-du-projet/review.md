@@ -487,3 +487,25 @@ Informations : remarques du relecteur sans rien à trancher, sans identifiant ; 
 - Informations :
   - Dans un plan anglais, « — sans livrable de code » passe `check-plan` sans message ; `set-reviewed` refuse ensuite la tranche comme vide, sans citer le terme attendu.
 - Bilan de la revue : RD17 et RD18 réglés ; RD19 corrigé en partie seulement, reste une correction de forme.
+
+## Revue 1 : tranche 14 : 2026-12-25
+- Commit revu : 5b5ccbac4a770488c798fa9c9addf452441d3018
+- Base : 00da75968c3109d40bf1f23e7d2cb336694241d7
+
+### Bloquant
+| Point | Fichier | Traitement |
+|---|---|---|
+| Aucun | | |
+
+### À discuter
+| Point | Fichier | Traitement |
+|---|---|---|
+| RD20. 50 commits « rename the slice value to work-item » portent l'identifiant du chantier clos corrigé, pas FEAT-62 | commits 5206af5 à 5b5ccba | exception acceptée par l'utilisateur le 2026-12-25 : prévus au plan, une ligne d'une spec chacun ; elle couvre aussi les 8 commits de même nature à venir après l'intégration de `main` |
+| RD21. `main` a 20 PR d'avance : 24 conflits, 8 specs closes à `slice: chantier`, version annoncée dépassée, code nouveau écrit pour le français seul | site/projet/installation.md, site/reference/configuration.md, docs/work-items/, plugins/atelier/lib/ | reporté (tranche 15) : intégrer `main` avant la revue du chantier, choix de l'utilisateur |
+
+- Informations :
+  - L'exemple entre parenthèses de `skills/review/SKILL.md` sur le sujet du commit est dense : à alléger si le fichier est rouvert.
+  - La portée `null` de `review-ids --json` couvre deux cas, tranche unique et revue d'ensemble d'un EPIC : inchangé.
+  - `validationReason` garde « chantier » ou « tranche N » : phrase affichée, pas un code.
+  - `set-status abandoned` est refusé avec un `slice` inconnu, comme pour une langue inconnue.
+- Bilan de la revue : AC-13 et AC-14 couverts, aucun défaut dans le code ; AC-13 et AC-17 à revérifier après l'intégration de `main`.
