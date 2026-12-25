@@ -3,13 +3,35 @@
 
 import { escapeRegExp, FIXED_NAMES, matchesAny, parseFrontMatter } from './common.mjs'
 import { criterionIds, listedCriteria } from './criteria.mjs'
-import { workItemVocabulary } from './language.mjs'
+import { languageMessage, languageProblem, workItemVocabulary } from './language.mjs'
 import { ENTRY_START, parseAmendments } from './spec.mjs'
 import { VOCABULARY, perVocabulary } from './vocabulary.mjs'
 
 // The `slice` header value of the review of the whole work item, after its last slice; also the
-// scope of that review in the titles of review.md.
-export const WORK_ITEM_REVIEW = VOCABULARY.review.scopes.workItem
+// code of its scope. The same in every language.
+export const WORK_ITEM_REVIEW = 'work-item'
+
+// ---------- Header values ----------
+
+// { key, value } when the header declares a `slice` that is neither a slice number, WORK_ITEM_REVIEW
+// nor empty, else null.
+export function sliceProblem(data) {
+  const value = String(data.slice ?? '').trim()
+  return value === '' || value === WORK_ITEM_REVIEW || /^[1-9]\d*$/.test(value) ? null : { key: 'slice', value }
+}
+
+// { key, value } of the first header value atelier does not know, which makes the documents of the
+// work item unreadable, else null.
+export function headerProblem(data) {
+  return languageProblem(data) ?? sliceProblem(data)
+}
+
+// What is said of the problem (see headerProblem) of the spec `origin`.
+export function headerProblemMessage(origin, { key, value }) {
+  return key === 'language'
+    ? languageMessage(origin, value)
+    : `${origin} : « slice » vaut ${JSON.stringify(value)} (valeurs admises : numéro de tranche, ${WORK_ITEM_REVIEW}).`
+}
 
 // ---------- Slices ----------
 

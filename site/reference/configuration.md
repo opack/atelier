@@ -25,10 +25,12 @@ Elle s’applique avant chaque écriture par les outils d’édition de Claude C
 |   | Réécriture complète d’une spec non brouillon (`abandoned` compris) | Refusée |
 |   | Corps ou autre champ d’en-tête d’une spec non brouillon | Refusés sans nouvelle entrée datée à la fin de « Amendements » (`## Amendments` dans une spec en anglais) ; entrées existantes intouchables ; une seule section (voir [Amender la spec](../cycle/amendement)) |
 |   | Édition de spec impossible à vérifier, version commitée illisible | Refusée |
+|   | Spec non brouillon d’un chantier [illisible](#langue-inconnue) (`language` ou `slice` inconnu) | Toute écriture refusée : l’utilisateur la corrige à la main |
 | 6 | **Chemins libres** (`freePaths`) | Autorisés |
 | 7 | **Débrayage actif** sur la branche | Autorisé |
 | 8 | **Sans chantier signé** : branche sans chantier (`main`, HEAD détachée), spec en brouillon, chantier clos (`done` ou `abandoned`) | Refusé. Un chantier clos rebloque le code : il faut en ouvrir un nouveau |
-| 9 | **TDD** (si la tranche en cours est en TDD : `slice_tdd`, sinon `tdd` du chantier) | Phase tests : seuls les fichiers de `testPaths`. Phase implémentation : ces fichiers sont refusés |
+| 9 | **Chantier signé [illisible](#langue-inconnue)** : `slice` inconnu, ou `language` inconnue quand la garde doit lire le plan ou une réouverture des tests | Code et tests refusés, jusqu’à la correction de la spec à la main par l’utilisateur |
+| 10 | **TDD** (si la tranche en cours est en TDD : `slice_tdd`, sinon `tdd` du chantier) | Phase tests : seuls les fichiers de `testPaths`. Phase implémentation : ces fichiers sont refusés |
 
 Avec un [compagnon](../projet/compagnon#cycle-d-un-chantier-en-compagnon) (y compris rangé sous `.atelier/companion/`, où la racine d’atelier prime sur la racine du code), les fichiers du compagnon suivent les règles 2 à 5 (fichiers sensibles, `.claude/atelier.json` du compagnon, ADR figés, spec) et sont libres sinon. Le registre des compagnons est refusé dans tous les modes (voir ci-dessous), et la création de `.claude/atelier.json` dans le projet l’est aussi.
 
@@ -183,7 +185,7 @@ Une commande qui lit plusieurs chantiers (`list`, `overview`, `follow-ups`, rela
 Toute autre valeur (`de`, `EN`, vide, `null`) est refusée, avec le fichier, la valeur et les valeurs admises, jamais remplacée par le français.
 
 - **Dans la configuration** : les commandes qui se servent de la langue du projet la refusent (code 1). `atelier list`, `overview` et `follow-ups` n’en dépendent pas. `atelier status` et le démarrage de session la signalent sans échouer.
-- **Dans une spec** : le chantier est **illisible**. `check-spec`, `sign` et les commandes qui lisent ou écrivent ses documents le refusent (code 2) sans rien écrire. `list` et la vue d’ensemble lui donnent l’étape `unreadable` avec sa cause, `follow-ups` et `list --ready` le signalent sur la sortie d’erreur et traitent les autres, et l’autopilot s’arrête. La correction se fait à la main par l’utilisateur quand la spec est signée : la garde la refuse à l’agent.
+- **Dans une spec** : le chantier est **illisible**. `check-spec`, `sign` et les commandes qui lisent ou écrivent ses documents le refusent (code 2) sans rien écrire. `list` et la vue d’ensemble lui donnent l’étape `unreadable` avec sa cause, `follow-ups` et `list --ready` le signalent sur la sortie d’erreur et traitent les autres, et l’autopilot s’arrête. La correction se fait à la main par l’utilisateur quand la spec est signée : la garde la refuse à l’agent, et peut aussi refuser le code et les tests ([règle 9](#garde-d-ecriture)).
 - **Autre cause d’un chantier illisible** : une valeur de `slice`, dans l’en-tête d’une spec, qui n’est ni un numéro de tranche ni `work-item` rend le chantier illisible de la même façon. Pour `slice: chantier`, voir [Passage à la version 0.41.0](../projet/installation#passage-a-la-version-0-41-0).
 
 ### Consigne de langue

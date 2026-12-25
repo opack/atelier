@@ -4,8 +4,9 @@
 import { basename, join } from 'node:path'
 import { atelierRootOf, toProjectRelativePath, FIXED_NAMES } from '../common.mjs'
 import { configFile } from '../companion.mjs'
-import { languageInstruction, languageMessage, languageProblem, projectLanguage, workItemLanguage, workItemVocabulary } from '../language.mjs'
+import { languageInstruction, languageMessage, languageProblem, projectLanguage, workItemVocabulary } from '../language.mjs'
 import { byNumber } from '../list.mjs'
+import { headerProblem, headerProblemMessage } from '../slices.mjs'
 import { unreadableCause } from '../work-item-facts.mjs'
 import { specFileOf } from './relations.mjs'
 
@@ -15,11 +16,11 @@ export function shownSpecPath(projectRoot, config, specPath) {
   return config.mode === 'companion' ? specPath : toProjectRelativePath(atelierRootOf(projectRoot, config), specPath)
 }
 
-// The vocabulary of the documents of the work item, for a command about to read them: an unknown
-// language is refused first, with the spec named.
+// The vocabulary of the documents of the work item, for a command about to read them: an unreadable
+// one (see headerProblem) is refused first, with the spec named.
 export function requireWorkItemVocabulary(projectRoot, config, workItem) {
   const data = workItem.spec?.data ?? {}
-  requireSpecLanguage(data, shownSpecPath(projectRoot, config, join(workItem.directory, FIXED_NAMES.spec)))
+  requireReadableSpec(data, shownSpecPath(projectRoot, config, join(workItem.directory, FIXED_NAMES.spec)))
   return workItemVocabulary(data)
 }
 
@@ -29,9 +30,9 @@ export function activeUnreadable(config, workItem) {
 }
 
 // What a message says of an unreadable work item: its spec, as shownSpecPath, to be corrected by hand.
-export function unreadableText(projectRoot, config, id, { file, value }) {
+export function unreadableText(projectRoot, config, id, { file, ...problem }) {
   const shownPath = shownSpecPath(projectRoot, config, join(atelierRootOf(projectRoot, config), file))
-  return `${id} est illisible, spec à corriger à la main : ${languageMessage(shownPath, value)}`
+  return `${id} est illisible, spec à corriger à la main : ${headerProblemMessage(shownPath, problem)}`
 }
 
 // Reports the unreadable work items among `versions` (see shownVersions) on the standard error.
@@ -63,12 +64,11 @@ export function requireProjectLanguage(projectRoot, config) {
   return projectLanguage(config ?? {})
 }
 
-// A spec in an unknown language cannot be read: refused, with the file named.
-export function requireSpecLanguage(data, shownPath) {
-  try {
-    workItemLanguage(data, shownPath)
-  } catch (error) {
-    console.error(error.message)
+// A spec with a header value atelier does not know cannot be read: refused, with the file named.
+export function requireReadableSpec(data, shownPath) {
+  const problem = headerProblem(data)
+  if (problem) {
+    console.error(headerProblemMessage(shownPath, problem))
     process.exit(2)
   }
 }

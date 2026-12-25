@@ -1,7 +1,7 @@
 // Closing commands: close-check and set-status.
 
 import { existsSync, readFileSync } from 'node:fs'
-import { join } from 'node:path'
+import { basename, join } from 'node:path'
 
 import { ADR_CREATION_RECIPE, adrCloseProblems } from '../adr.mjs'
 import { closeProblems, isReviewExempt, isSpike, setStatusRefusal, spikeDeliveryProblems } from '../close.mjs'
@@ -11,27 +11,31 @@ import { atelierRootOf, projectDocumentPath, toProjectRelativePath, FIXED_NAMES 
 import { VOCABULARY } from '../vocabulary.mjs'
 import { childrenOf, openChildren } from '../relations.mjs'
 import { reviewCodeFiles } from '../review.mjs'
+import { unreadableCause } from '../work-item-facts.mjs'
 import { currentTreePaths } from './adr.mjs'
 import { runChecksOnce } from './checks.mjs'
 import { workItemFilePath, findProjectRoot, gitObjectExists, isAncestorOfHead, requireConfig, samePath, today, uncommittedFiles } from './common.mjs'
 import { currentBranch, requireActiveWorkItem } from './identifiers.mjs'
 import { defaultBranchOf, netDiffOf } from './integration.mjs'
 import { readSpecHeaders } from './pointer.mjs'
-import { workItemIndex, isEpic, needsIndex } from './relations.mjs'
+import { workItemIndex, isEpic, needsIndex, specFileOf } from './relations.mjs'
 import { reviewFacts } from './review.mjs'
-import { requireWorkItemVocabulary, shownSpecPath } from './language.mjs'
+import { requireWorkItemVocabulary, shownSpecPath, warnUnreadable } from './language.mjs'
 import { updateSpec } from './spec.mjs'
 
 // ---------- Close commands ----------
 
 // Reviews of the children done in the current tree of an EPIC with an integration branch, those
-// exempt from review left out (see childReviewProblems).
-function childReviewsOf(projectRoot, workItem, index) {
+// exempt from review left out (see childReviewProblems). The unreadable ones are reported on the
+// standard error: their review is checked all the same, its trace being in the header.
+function childReviewsOf(projectRoot, config, workItem, index) {
   if (!index || !hasIntegrationBranch(workItem.spec.data)) {
     return []
   }
-  return childrenOf(index, workItem.id)
-    .filter((entry) => entry.here?.status === 'done' && !isReviewExempt({ id: entry.id, spec: { data: entry.here, body: '' }, plan: null }))
+  const done = childrenOf(index, workItem.id).filter((entry) => entry.here?.status === 'done')
+  warnUnreadable(projectRoot, config, done.map((entry) => ({ id: entry.id, unreadable: unreadableCause(entry.here, specFileOf(config, basename(entry.herePath))) })))
+  return done
+    .filter((entry) => !isReviewExempt({ id: entry.id, spec: { data: entry.here, body: '' }, plan: null }))
     .map((entry) => {
       const reviewedCommit = entry.here.reviewed_commit || null
       const inHistory = Boolean(reviewedCommit) && gitObjectExists(projectRoot, `${reviewedCommit}^{commit}`) && isAncestorOfHead(projectRoot, reviewedCommit)
@@ -92,7 +96,7 @@ function closeCheckProblems(projectRoot, config, workItem) {
     reviewUncommitted,
     checksFailure: runChecksOnce(projectRoot, config).failure,
     index,
-    childReviews: childReviewsOf(projectRoot, workItem, index),
+    childReviews: childReviewsOf(projectRoot, config, workItem, index),
     defaultBranch: index ? defaultBranchOf(projectRoot) : null,
     spikeDelivery,
     adrFacts,

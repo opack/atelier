@@ -10,7 +10,7 @@ import { CLOSED_STATUSES, followUpCiters, followUpReference, knownLinks, parents
 import { problemsSection, staleDaysOf } from './problems.mjs'
 import { sliceState } from './slices.mjs'
 
-export const SCHEMA_VERSION = 1
+export const SCHEMA_VERSION = 2
 
 // Relations of the model, in the order of the output.
 const RELATION_KINDS = [['parent', 'parent'], ['dependsOn', 'depends-on'], ['origin', 'origin'], ['replaces', 'replaces']]

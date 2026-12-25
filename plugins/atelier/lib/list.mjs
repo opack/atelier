@@ -60,7 +60,7 @@ function stepOf(version, versions) {
     return { step: 'tests', stepLabel: `${prefix}tests d’abord` }
   }
   if (slice === WORK_ITEM_REVIEW && !data.reviewed_commit) {
-    return { step: 'chantier-review', stepLabel: 'revue du chantier' }
+    return { step: 'work-item-review', stepLabel: 'revue du chantier' }
   }
   if (data.reviewed_commit) {
     return { step: 'reviewed', stepLabel: `${prefix}revue enregistrée` }

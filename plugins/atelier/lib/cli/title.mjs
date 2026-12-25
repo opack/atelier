@@ -3,11 +3,11 @@
 import { existsSync, readFileSync } from 'node:fs'
 import { join } from 'node:path'
 import { FIXED_NAMES, parseFrontMatter } from '../common.mjs'
-import { languageProblem, workItemVocabulary } from '../language.mjs'
+import { workItemVocabulary } from '../language.mjs'
 import { isOnBranch } from '../pointer.mjs'
 import { lotOrderOf } from '../epic-lots.mjs'
 import { parseRelations } from '../relations.mjs'
-import { sliceState } from '../slices.mjs'
+import { headerProblem, sliceState } from '../slices.mjs'
 import { epicIdOf, formatError, isOff, renderTitle, titleSummary } from '../title.mjs'
 import { findProjectRoot, resolveConfig } from './common.mjs'
 import { findWorkItemDirectory } from './identifiers.mjs'
@@ -38,7 +38,7 @@ function lotOf(projectRoot, config, id, parents) {
   if (!planPath || !existsSync(planPath)) return ''
   const specPath = join(directory, FIXED_NAMES.spec)
   const data = existsSync(specPath) ? parseFrontMatter(readFileSync(specPath, 'utf8')).data : {}
-  return languageProblem(data) ? '' : lotOrderOf(readFileSync(planPath, 'utf8'), id, workItemVocabulary(data))
+  return headerProblem(data) ? '' : lotOrderOf(readFileSync(planPath, 'utf8'), id, workItemVocabulary(data))
 }
 
 // The summary facts of the active work item, from the light state (the index of all branches only for an

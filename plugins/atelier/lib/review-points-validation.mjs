@@ -7,7 +7,7 @@ import { hasIntegrationBranch, isEpicHeader } from './integration.mjs'
 import { workItemVocabulary } from './language.mjs'
 import { isPostponedToSlice, parseReviewPoints } from './review-points.mjs'
 import { currentReviewScope, reviewTitleScope } from './review-sections.mjs'
-import { sliceState } from './slices.mjs'
+import { sliceState, WORK_ITEM_REVIEW } from './slices.mjs'
 import { perVocabulary } from './vocabulary.mjs'
 
 // What is read with a vocabulary in the treatments:
@@ -60,12 +60,12 @@ function writtenScope(scope, vocabulary) {
   return scope.kind === 'workItem' ? scopes.workItem : scopes.overall
 }
 
-// The scope as review-ids gives it: the slice and its number or the whole work item, in the
-// language of the work item (`tranche 2`, `work item`), or null for a work item with a single slice
-// and for the overall review of an EPIC.
-function scopeLabel(scope, vocabulary) {
+// The scope as review-ids gives it, a code that is the same in every language (`slice 2`,
+// `work-item`; not the label review.md writes), or null for a work item with a single slice and for
+// the overall review of an EPIC.
+function scopeCode(scope) {
   if (scope.single || scope.kind === 'overall') return null
-  return writtenScope(scope, vocabulary)
+  return scope.kind === 'slice' ? `slice ${scope.number}` : WORK_ITEM_REVIEW
 }
 
 // The newest slice a postponement can already target: the current one, the last of the plan for
@@ -189,7 +189,7 @@ export function reviewValidation({ workItem, supervision, supervisionProblem, re
     const sectionOf = sectionScope(section.title, vocabulary)
     return sectionOf && sameScope(sectionOf, scope)
   }).length
-  const base = { scope: scopeLabel(scope, vocabulary), reviewCount }
+  const base = { scope: scopeCode(scope), reviewCount }
   const waiting = waitingPoints(parsed, scope, currentSliceNumber(scope, data), vocabulary)
   if (reviewCount === 0) {
     // No review of the scope: a section that cannot be read as any review still sends to the user.

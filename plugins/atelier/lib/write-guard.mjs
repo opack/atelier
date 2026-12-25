@@ -6,9 +6,10 @@ import { basename, isAbsolute, join, normalize } from 'node:path'
 import { matchesAny, nonCodePaths, specStatus, FIXED_NAMES } from './common.mjs'
 import { configFile } from './companion.mjs'
 import { INTEGRATION_FIELD } from './integration.mjs'
-import { workItemLanguage, workItemVocabulary } from './language.mjs'
+import { workItemVocabulary } from './language.mjs'
 import { noActiveWorkItemMessage } from './pointer.mjs'
 import { REVIEW_TRACE_FIELDS } from './review-traces.mjs'
+import { headerProblem, headerProblemMessage, sliceProblem } from './slices.mjs'
 import { parseAmendments } from './spec.mjs'
 import { testDrivenPhase } from './tdd.mjs'
 import { VOCABULARY } from './vocabulary.mjs'
@@ -30,15 +31,11 @@ function shownDocumentPath(config, path) {
   return config.mode === 'companion' && config.atelierRoot ? join(config.atelierRoot, path) : path
 }
 
-// Refusal for a signed spec whose language is unknown: it cannot be read, and only the user corrects
-// it. Null when the language is known.
-function unknownLanguageRefusal(data, shownPath) {
-  try {
-    workItemLanguage(data, shownPath)
-    return null
-  } catch (error) {
-    return `atelier : ${error.message} La spec est signée : seul l’utilisateur peut corriger « language », à la main dans ce fichier. Signale-le-lui.`
-  }
+// Refusal for a signed spec with a header value atelier does not know (see headerProblem): it cannot
+// be read, and only the user corrects it. Null when the header is readable.
+function unreadableRefusal(data, shownPath) {
+  const problem = headerProblem(data)
+  return problem && `atelier : ${headerProblemMessage(shownPath, problem)} La spec est signée : seul l’utilisateur peut corriger « ${problem.key} », à la main dans ce fichier. Signale-le-lui.`
 }
 
 // The vocabulary of the documents the active work item writes, a new ADR included: French without an
@@ -62,9 +59,9 @@ function specWriteRefusal(toolName, existingSpec, proposedSpec, committedSpec, c
   }
   const guarded = specStatus(existingSpec) !== 'draft' || (committedSpec && specStatus(committedSpec) !== 'draft')
   const onDisk = (existingSpec ?? committedSpec)?.data ?? {}
-  const languageRefusal = guarded ? unknownLanguageRefusal(onDisk, shownPath) : null
-  if (languageRefusal) {
-    return languageRefusal
+  const headerRefusal = guarded ? unreadableRefusal(onDisk, shownPath) : null
+  if (headerRefusal) {
+    return headerRefusal
   }
   const vocabulary = guarded ? workItemVocabulary(onDisk) : null
   if (toolName === 'Write' && guarded) {
@@ -231,13 +228,17 @@ export function decideWrite(context) {
     }
   }
   const isTestFile = matches(config.testPaths)
+  const specPath = shownDocumentPath(config, `${config.workItemsDir}/${basename(workItem.directory)}/${FIXED_NAMES.spec}`)
+  // An unknown `slice` would be read as a slice; an unknown language only fails when something is read.
+  if (sliceProblem(workItem.spec.data)) {
+    return { allowed: false, reason: unreadableRefusal(workItem.spec.data, specPath) }
+  }
   let phase
   try {
     // Reads the language only when the slices or a reopening have to be read.
     phase = testDrivenPhase(workItem)
   } catch (error) {
-    const specPath = shownDocumentPath(config, `${config.workItemsDir}/${basename(workItem.directory)}/${FIXED_NAMES.spec}`)
-    const refusal = unknownLanguageRefusal(workItem.spec.data, specPath)
+    const refusal = unreadableRefusal(workItem.spec.data, specPath)
     if (!refusal) {
       throw error
     }

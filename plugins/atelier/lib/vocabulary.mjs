@@ -112,8 +112,8 @@ const FRENCH = {
     heading: 'Revue',
     // Line of a review section giving the reviewed commit (`- Commit revu : <hash>`).
     reviewedCommit: 'Commit revu',
-    // Scopes of a review section: slice N, the whole work item (also the `slice:` header value of
-    // its review), the overall review of an EPIC with an integration branch.
+    // Scopes of a review section: slice N, the whole work item, the overall review of an EPIC with
+    // an integration branch.
     scopes: {
       slice: 'tranche',
       workItem: 'chantier',

@@ -48,7 +48,7 @@ export function isSpike(workItem) {
 }
 
 // True for a SPIKE whose review of the whole work item is recorded: `reviewed_commit` present and the
-// current slice is the work item review (`chantier`, or the single slice of a work item without
+// current slice is the work item review (`work-item`, or the single slice of a work item without
 // several slices). Before that, files brought back to the base still count (frozen tests guard).
 export function isSpikeWorkItemReviewed(workItem) {
   if (!isSpike(workItem) || !workItem?.spec?.data?.reviewed_commit) {

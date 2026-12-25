@@ -3,15 +3,15 @@
 
 import { lotsOfPlan } from './epic-lots.mjs'
 import { isEpicHeader } from './integration.mjs'
-import { languageProblem, workItemVocabulary } from './language.mjs'
-import { planSliceCount } from './slices.mjs'
+import { workItemVocabulary } from './language.mjs'
+import { headerProblem, planSliceCount } from './slices.mjs'
 import { parseAmendments } from './spec.mjs'
 import { isRefreeze } from './tdd.mjs'
 
 // Why the documents of a work item cannot be read: { file (its spec, from the root of the repository of
 // the documents), key, value } of the header value atelier does not know, or null.
 export function unreadableCause(data, specFile) {
-  const problem = languageProblem(data ?? {})
+  const problem = headerProblem(data ?? {})
   return problem ? { file: specFile, ...problem } : null
 }
 

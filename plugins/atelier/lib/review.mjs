@@ -154,6 +154,6 @@ export function setReviewedUpdate(workItem, head, commitFormat = DEFAULT_CONFIG.
   const firstOfCycle = model === 'single' && !String(workItem.spec.data.slice ?? '').trim()
   return {
     values: { reviewed_commit: head, ...(firstOfCycle ? { slice: '1' } : {}) },
-    message: `Revue enregistrée au commit ${head}. ${commitHint(slice === WORK_ITEM_REVIEW ? WORK_ITEM_REVIEW : '').trimEnd()}`,
+    message: `Revue enregistrée au commit ${head}. ${commitHint(slice === WORK_ITEM_REVIEW ? workItemVocabulary(workItem.spec.data).review.scopes.workItem : '').trimEnd()}`,
   }
 }

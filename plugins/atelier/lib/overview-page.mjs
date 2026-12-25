@@ -26,7 +26,7 @@ export const TEXTS = {
     tests: 'tests d’abord',
     build: 'implémentation',
     reviewed: 'revue enregistrée',
-    'chantier-review': 'revue du chantier',
+    'work-item-review': 'revue du chantier',
     done: 'clos',
     abandoned: 'abandonné',
     'epic-children': 'en attente de ses enfants',
