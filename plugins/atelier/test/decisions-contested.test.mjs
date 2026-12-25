@@ -76,7 +76,7 @@ describe('atelier decisions: a contested entry', () => {
     commitFiles(directory, { 'src/one.mjs': 'export const one = 1\n', 'test/one.test.mjs': 'ligne a\nligne b\n' }, 'feat: one')
     setHeader(directory, ID, { slice: '2', slice_base: headOf(directory), slice_tdd: 'no' })
     commitFiles(directory, { 'src/two.mjs': 'export const two = 2\n' }, 'feat: two')
-    setHeader(directory, ID, { slice: 'chantier', last_slice: '2', slice_base: headOf(directory), slice_tdd: '' })
+    setHeader(directory, ID, { slice: 'work-item', last_slice: '2', slice_base: headOf(directory), slice_tdd: '' })
     commitFiles(directory, { 'test/one.test.mjs': 'ligne a\n' }, 'fix: review')
     const references = ['revue du chantier', 'TDD écarté à la signature : tranches 1, 2']
     assert.deepEqual(decisionsOf(directory).entries.map((entry) => entry.reference), references)

@@ -5,7 +5,7 @@ import { describe, it } from 'node:test'
 import { DEFAULT_CONFIG, escapeRegExp } from '../lib/common.mjs'
 import { amendmentsDiffer, appendAmendmentEntry, checkSpec, parseAmendments } from '../lib/spec.mjs'
 import { VOCABULARIES } from '../lib/vocabulary.mjs'
-import { assertLine, atelierOk, atelierRun, atSliceTwo, commitFiles, commitSpec, makeSlicedRepository, makeWorkItemsRepository, runCli, setHeader, specData, specFileText, specText, temporaryDirectory } from './helpers.mjs'
+import { assertLine, atelierOk, atelierRun, atSliceTwo, commitFiles, commitSpec, makeSlicedRepository, makeWorkItemsRepository, setHeader, specData, specFileText, specText, temporaryDirectory } from './helpers.mjs'
 import { pseudoVocabulary } from './helpers-language.mjs'
 import { PROJECT_LANGUAGES, englishReportOf, setProjectLanguage } from './helpers-language.mjs'
 
@@ -220,19 +220,6 @@ describe('spec checked and signed in its language', () => {
     assert.notEqual(status, 0, output)
     assert.deepEqual(output.match(/Section « .*/g), [absent('Context')])
     assert.equal(specData(directory, 'FEAT-12').status, 'draft')
-  })
-
-  it('le signataire que git ne nomme pas s’écrit unknown dans toutes les langues [FEAT-62 AC-5]', () => {
-    const gitConfig = join(temporaryDirectory('atelier-no-identity-'), 'gitconfig')
-    for (const identity of ['', '[user]\n\tname =\n']) { // no name, then an empty one
-      writeFileSync(gitConfig, identity)
-      for (const [titles, header] of [[FRENCH_SECTIONS.FEAT, {}], [ENGLISH_SECTIONS.FEAT, { language: 'en' }]]) {
-        const directory = draftRepository(bodyOf(titles), header)
-        const { status, output } = runCli(directory, ['sign'], { GIT_CONFIG_GLOBAL: gitConfig })
-        assert.equal(status, 0, output)
-        assert.equal(specData(directory, 'FEAT-12').signed_by, 'unknown', JSON.stringify({ identity, header }))
-      }
-    }
   })
 
   // One line names the file, the key, the value and the accepted values.

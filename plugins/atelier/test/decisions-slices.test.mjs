@@ -32,7 +32,7 @@ function slicedRepository({ plan, tdd = 'yes', sliceTdd = 'yes' }) {
   return { directory, planned, signed }
 }
 
-// Moves to slice `slice` (a number, or `chantier` for the review of the work item), as `atelier set-reviewed` does.
+// Moves to slice `slice` (a number, or `work-item` for the review of the work item), as `atelier set-reviewed` does.
 function startSlice(directory, slice, sliceTdd = '', base = headOf(directory)) {
   setHeader(directory, ID, { slice: String(slice), slice_base: base, slice_tdd: sliceTdd })
 }
@@ -55,7 +55,7 @@ describe('atelier decisions: the slices without TDD of a work item in TDD', () =
     commitCode(directory, 'three')
     startSlice(directory, 4, 'no')
     commitGuide(directory, 'four')
-    startSlice(directory, 'chantier')
+    startSlice(directory, 'work-item')
     commitCode(directory, 'reviewed')
     const { entries } = decisionsOf(directory)
     assert.deepEqual(entries.map((entry) => [entry.category, entry.reference]), [[3, 'tranche 3']])
@@ -120,7 +120,7 @@ describe('atelier decisions: the slices without TDD of a work item in TDD', () =
     startSlice(directory, 3, 'yes')
     setHeader(directory, ID, { slice_tdd: 'no' })
     commitCode(directory, 'three')
-    startSlice(directory, 'chantier')
+    startSlice(directory, 'work-item')
     assert.deepEqual(referencesOf(decisionsOf(directory), 3), ['tranche 3'])
     assert.match(problemsOf(directory, 'tranche 3'), /raison/)
   })
@@ -168,7 +168,7 @@ describe('atelier decisions: a slice without TDD with a defect', () => {
     startSlice(directory, 2, 'yes')
     startSlice(directory, 3, 'no')
     commitCode(directory, 'three')
-    startSlice(directory, 'chantier')
+    startSlice(directory, 'work-item')
     commitDocuments(directory, 5, { 'plan.md': planWith('oui', 'oui') })
     const entry = entryOf(decisionsOf(directory), 'tranche 3')
     assert.equal(entry.commit, null)

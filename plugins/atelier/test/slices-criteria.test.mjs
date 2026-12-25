@@ -42,7 +42,7 @@ describe('criteria of the slice in progress in atelier status --json', () => {
   })
 
   it('revue du chantier : tous les AC de la spec, même ceux qu’aucune tranche ne couvre [TEC-101 AC-6]', () => {
-    assert.deepEqual(sliceCriteria(repositoryWithCriteria({ plan, header: { slice: 'chantier', last_slice: '3' } })), ALL)
+    assert.deepEqual(sliceCriteria(repositoryWithCriteria({ plan, header: { slice: 'work-item', last_slice: '3' } })), ALL)
   })
 
   it('tranche unique, sans plan ou avec un plan qui ne cite qu’une partie des AC : tous les AC de la spec [TEC-101 AC-7]', () => {

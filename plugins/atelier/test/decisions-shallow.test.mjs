@@ -131,7 +131,7 @@ describe('atelier decisions in a shallow clone', () => {
     const source = sourceInThirdSlice()
     setHeader(source, ID, { slice: '4', slice_base: headOf(source), slice_tdd: 'no' })
     commitFiles(source, { 'src/four.mjs': 'export const four = 4\n' }, 'feat: four')
-    setHeader(source, ID, { slice: 'chantier', last_slice: '4', slice_base: headOf(source), slice_tdd: '' })
+    setHeader(source, ID, { slice: 'work-item', last_slice: '4', slice_base: headOf(source), slice_tdd: '' })
     commitFiles(source, { 'src/reviewed.mjs': 'export const reviewed = 5\n' }, 'fix: review')
     const decisions = decisionsOf(shallowCloneOf(source, 2))
     assert.deepEqual(referencesOf(decisions, 3), ['tranche 2', 'tranche 4'])

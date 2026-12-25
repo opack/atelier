@@ -126,7 +126,7 @@ describe('atelier review-ids --json in minimal supervision', () => {
       const reviewText = reviewTextOf([{ title: `Revue 1 : chantier : ${DATE}`, ...points }])
       const single = makeSlicedRepository({ plan: null, header: { supervision: 'minimal' } })
       commitFiles(single, { [REVIEW_PATH]: reviewText }, 'docs(work-items): [FEAT-20] review')
-      for (const [scope, directory] of [['revue du chantier', repositoryWith({ supervision: 'minimal', slice: 'chantier', last_slice: '3' }, reviewText)], ['tranche unique', single]]) {
+      for (const [scope, directory] of [['revue du chantier', repositoryWith({ supervision: 'minimal', slice: 'work-item', last_slice: '3' }, reviewText)], ['tranche unique', single]]) {
         const ids = reviewIds(directory)
         assert.equal(ids.validation, 'user', `${scope}, ${label}`)
         assert.equal(ids.reviewCount, 1, `${scope}, ${label}`)
