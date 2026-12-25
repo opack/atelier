@@ -14,10 +14,10 @@ rel_origin: REF-34/F1, REF-34/F2, REF-41/F1, FEAT-119/F8
 spec_reviewed_at: 2026-12-23
 slice_tdd: yes
 adrs_reviewed: 0056, 0057, 0059
-tests_reviewed_at: 2026-12-25
-tests_commit: 9503f2b
+tests_reviewed_at: 
+tests_commit: 
 slice: 14
-overfit_checked_at: 2026-12-25
+overfit_checked_at: 
 slice_base: 00da75968c3109d40bf1f23e7d2cb336694241d7
 ---
 
@@ -153,3 +153,4 @@ Questions si manquant : qui peut lire / écrire quoi, et où l'autorisation est-
 - 2026-12-24 : tests regelés : 4895572
 - 2026-12-25 : tests rouverts (gel quitté : 00da75968c3109d40bf1f23e7d2cb336694241d7) : AC-13 et AC-14 : valeurs techniques renommées en anglais (slice, étape, portée, sources, schemaVersion), remplacées valeur pour valeur dans les tests figés (accord de l’utilisateur, decisions.md)
 - 2026-12-25 : tests regelés : 9503f2b
+- 2026-12-25 : tests rouverts (gel quitté : 9503f2b) (Claude) : OD42 : test ajouté, refus d’écrire dans la spec signée et les fichiers de test avec un slice inconnu (AC-13)
