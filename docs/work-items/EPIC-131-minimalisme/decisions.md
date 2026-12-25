@@ -25,3 +25,8 @@ Une entrée écrite par l'IA sans accord de l'utilisateur, à tout niveau de sup
 - Contexte : les deux réécrivent les mêmes textes.
 - Écarté : traduire d'abord, parce que la mesure de l'AC-6 serait faussée et qu'il y aurait plus de texte à traduire.
 - Conséquence : le plafond de mots sera à refixer après la traduction.
+
+## 2026-12-25 : l'objectif de mots se mesure à l'ouverture du lot 3
+- Contexte : les chantiers fusionnés depuis la signature ont périmé le chiffre de départ de l'AC-6.
+- Écarté : garder 32 400 mots, parce que l'objectif est périmé ; fixer un nouveau chiffre maintenant, parce qu'il se périmerait avant le lot 3.
+- Conséquence : la spec du lot 3 consigne la mesure de `main` prise à son ouverture ; le ratio de 30 % ne change pas.
