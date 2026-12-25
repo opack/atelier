@@ -3,7 +3,7 @@
 // Pure functions: the disk and git are read by cli/decisions.mjs.
 
 import { FIXED_NAMES, unclosedBlockProblems } from './common.mjs'
-import { CATEGORY, journalRecords, rawLines, treatmentProblems } from './decisions-entries.mjs'
+import { CATEGORY, DECISIONS_VOCABULARY, journalRecords, rawLines, treatmentProblems } from './decisions-entries.mjs'
 import { uncitedProofRecords } from './decisions-proofs.mjs'
 import { parseReviewPoints } from './review-points.mjs'
 import { VOCABULARY } from './vocabulary.mjs'
@@ -26,7 +26,7 @@ function reviewRecords(text) {
   const last = new Map()
   const unread = []
   const tableCategory = (blocking) => (blocking ? CATEGORY.blocking : CATEGORY.other)
-  for (const section of parseReviewPoints(text ?? '').sections) {
+  for (const section of parseReviewPoints(text ?? '', DECISIONS_VOCABULARY).sections) {
     for (const row of section.rows) {
       if (row.id) {
         last.set(row.id, row)
@@ -62,7 +62,7 @@ function reviewRecords(text) {
 // Ids of the points of review.md that contest the entry `reference`, in order, each once. The
 // reference may hold « : » itself: the title is matched from it, not split.
 function contestsOf(reviewText) {
-  const rows = parseReviewPoints(reviewText ?? '').sections.flatMap((section) => section.rows.filter((row) => row.id))
+  const rows = parseReviewPoints(reviewText ?? '', DECISIONS_VOCABULARY).sections.flatMap((section) => section.rows.filter((row) => row.id))
   return (reference) => {
     const head = `${REVIEW.contestation} ${reference}`
     const contests = ({ title }) => title.normalize('NFC').startsWith(head) && /^\s*:/.test(title.normalize('NFC').slice(head.length))

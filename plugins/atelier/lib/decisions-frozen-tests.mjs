@@ -3,7 +3,7 @@
 // decisions-slices.mjs for those). Pure functions: git is read by cli/decisions.mjs.
 
 import { FIXED_NAMES, visibleLines } from './common.mjs'
-import { CATEGORY } from './decisions-entries.mjs'
+import { CATEGORY, DECISIONS_VOCABULARY } from './decisions-entries.mjs'
 import { ENTRY_START_OPTIONAL_DASH, parseAmendments } from './spec.mjs'
 import { VOCABULARY } from './vocabulary.mjs'
 
@@ -27,7 +27,7 @@ export function reopeningsOf(specText) {
   const lines = visibleLines(specText ?? '').map((line) => line.trimEnd())
   const reopenings = []
   let cursor = 0
-  for (const entry of parseAmendments(specText ?? '').entries) {
+  for (const entry of parseAmendments(specText ?? '', DECISIONS_VOCABULARY).entries) {
     const label = entry.replace(ENTRY_START_OPTIONAL_DASH, '')
     const written = entry.split('\n')
     if (label.startsWith(AMENDMENTS.reopened)) {

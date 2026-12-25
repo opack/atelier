@@ -3,12 +3,16 @@
 // points of review.md. Pure functions: no access to the disk, git or the environment.
 
 import { escapeRegExp, visibleLines } from './common.mjs'
+import { workItemVocabulary } from './language.mjs'
 import { isTreatment } from './review-points.mjs'
 import { hideCode } from './spec.mjs'
 import { VOCABULARY } from './vocabulary.mjs'
 
 // Categories of the dossier, in its order.
 export const CATEGORY = { blocking: 1, frozenTests: 2, slices: 3, other: 4 }
+
+// The dossier of decisions reads the documents of a work item in French, whatever its language: until slice 16.
+export const DECISIONS_VOCABULARY = workItemVocabulary({})
 
 const AI = VOCABULARY.amendmentEntries.aiMarker
 const TREATMENTS = VOCABULARY.review.treatments
@@ -29,7 +33,7 @@ export const isMarked = ({ title }) => TITLE_MARKER.test(title)
 // What a treatment puts in the dossier: null for a fix or an added test, else its problems.
 export function treatmentProblems(treatment) {
   const text = treatment.normalize('NFC').trim()
-  if (!isTreatment(text)) {
+  if (!isTreatment(text, DECISIONS_VOCABULARY)) {
     return [text ? `traitement non reconnu : « ${text} »` : 'pas de traitement']
   }
   if ([TREATMENTS.fixed, TREATMENTS.testAdded].some((keyword) => lower(text).startsWith(keyword))) {

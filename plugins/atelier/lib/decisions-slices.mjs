@@ -4,7 +4,7 @@
 // by cli/decisions.mjs.
 
 import { escapeRegExp, FIXED_NAMES, visibleLines } from './common.mjs'
-import { CATEGORY } from './decisions-entries.mjs'
+import { CATEGORY, DECISIONS_VOCABULARY } from './decisions-entries.mjs'
 import { lostFilesReason } from './decisions-frozen-tests.mjs'
 import { planSlices, SLICES_HEADING, WORK_ITEM_REVIEW } from './slices.mjs'
 import { effectiveTdd } from './tdd.mjs'
@@ -58,7 +58,7 @@ export function slicesWithoutTdd(headers) {
 // changed cannot be known.
 export function slicesBeforeHistory(headers, planText) {
   const first = lastVersions(headers).numbers[0] ?? Infinity
-  return planSlices(planText)
+  return planSlices(planText, DECISIONS_VOCABULARY)
     .filter(({ number, tdd }) => tdd === 'no' && number < first)
     .map(({ number }) => ({ number, unknown: true, lost: [] }))
 }
