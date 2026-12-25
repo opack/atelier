@@ -15,7 +15,7 @@ spec_reviewed_at: 2026-12-23
 slice_tdd: yes
 adrs_reviewed: 0056, 0057, 0059
 tests_reviewed_at: 2026-12-25
-tests_commit: 
+tests_commit: 9503f2b
 slice: 14
 overfit_checked_at: 
 slice_base: 00da75968c3109d40bf1f23e7d2cb336694241d7
@@ -152,3 +152,4 @@ Questions si manquant : qui peut lire / écrire quoi, et où l'autorisation est-
 - 2026-12-24 : tests rouverts (gel quitté : 76bf6cac7002deae3f923436396dfe4965666cc8) : U18 : atelier use --json porte aussi languageInstruction (AC-12), objet attendu de pointer-use.test.mjs complété (accord de l’utilisateur, decisions.md)
 - 2026-12-24 : tests regelés : 4895572
 - 2026-12-25 : tests rouverts (gel quitté : 00da75968c3109d40bf1f23e7d2cb336694241d7) : AC-13 et AC-14 : valeurs techniques renommées en anglais (slice, étape, portée, sources, schemaVersion), remplacées valeur pour valeur dans les tests figés (accord de l’utilisateur, decisions.md)
+- 2026-12-25 : tests regelés : 9503f2b
