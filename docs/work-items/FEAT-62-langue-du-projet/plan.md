@@ -44,6 +44,11 @@ Une tranche qui ne livre que des documents du dossier du chantier (journal, ADR 
 12. Consigne de langue (CLI et skills) et parcours anglais de bout en bout — AC couverts : AC-5, AC-12 — TDD : oui
 13. Site, `CLAUDE.md` et annonce de la rupture — AC couverts : AC-17 — TDD : non
 14. Valeurs techniques renommées (`work-item`, `work-item-review`, portée de `review-ids`), `schemaVersion` incrémenté, skills, correction des specs du dépôt — AC couverts : AC-13, AC-14 — TDD : oui
+15. Intégration de `main` : fusion, ruptures sans conflit, vocabulaire et templates anglais ajoutés, 8 specs closes, site et `CLAUDE.md` — AC couverts : AC-1, AC-5, AC-7, AC-13, AC-14, AC-17 — TDD : non
+    - Sans TDD : la phase « tests d'abord » interdirait de résoudre les conflits, et le gel refuserait les lignes de test reprises de `main`.
+    - Un commit par sujet : fusion seule (`git show --remerge-diff`), remise au vert, vocabulaire et templates, tests de `main` renommés, 8 specs (un commit chacune, exception RD20), site et `CLAUDE.md`.
+    - Provisoire : le dossier de décisions et l'historique restent en français, par un vocabulaire français explicite.
+16. Dossier de décisions et historique dans la langue du chantier — AC couverts : AC-4, AC-5, AC-6, AC-9, AC-12, AC-15 — TDD : oui
 
 ## Risques et points d'attention
 <!-- - risque : parade -->
@@ -54,9 +59,14 @@ Une tranche qui ne livre que des documents du dossier du chantier (journal, ADR 
 - À relire ligne à ligne : `lib/write-guard.mjs`, `lib/cli/write-guard.mjs`, `parseAmendments`, `versionFacts`.
 - Titres proches : `checkSpecParts` compare par préfixe (« Contexte » passerait pour « Context ») : exiger une frontière de mot.
 - `test/docs.test.mjs` exige que chaque entrée de `templates/` soit incluse par le site : le limiter aux fichiers `.md` dès la tranche 1.
-- Tranche 14, TDD : elle doit rester en TDD et la dernière. La garde de `main` lit `slice: work-item` comme un nombre invalide et refuserait tout code pendant la revue d'ensemble si `tests_commit` était vide.
-- Tranche 14, sessions : les commandes passent par la CLI de la branche (chemin à donner aux sous-agents), mais les hooks restent ceux de `main` : le bandeau et la prochaine étape afficheront une tranche fausse, à ignorer.
+- Tranche 16 : elle doit rester en TDD et la dernière. La garde de `main` lit `slice: work-item` comme un nombre invalide et refuserait tout code pendant la revue d'ensemble si `tests_commit` était vide.
+- Dès la fin de la tranche 16 : les commandes passent par la CLI de la branche (chemin à donner aux sous-agents), mais les hooks restent ceux de `main` : le bandeau et la prochaine étape afficheront une tranche fausse, à ignorer.
 - Après la fusion : les chantiers d'autres branches et des compagnons qui portent `slice: chantier` sont `unreadable` jusqu'à correction à la main : annonce au site et au bilan.
-- Avant la fusion : la version annoncée sur le site (0.41.0) doit être celle que donne `npm run version:minor`.
-- Performance : `npm run measure:tests` avant la tranche 1 et après la tranche 14.
+- Avant la fusion de la PR : la version annoncée sur le site (0.49) doit être celle que donne `/atelier:close minor`, avec la recette de la skill de la branche et sa CLI ; `atelier check-merge` reste rouge en CI jusqu'à la clôture ; `main` ne doit pas avoir ramené de spec à `slice: chantier`.
+- Clôture : `ATELIER_USER` doit être réglé par l'utilisateur dans l'environnement cloud (ADR 0065) ; l'agent ne propose pas de nom.
+- Tranche 15, ruptures sans conflit déjà vues : `configFileLabel` importé de `spec.mjs` par `cli/version-bump.mjs` ; `pluginRoot`, `reserveNumber` et `requireUserName` dans `cli/adr.mjs` ; vocabulaire à transmettre à `postponedPoints`, `waitingPoints` et `sliceCriteria` ; `gitUserName` et le test de `unknown` à retirer. Lancer la suite juste après la fusion.
+- Tranche 15, à relire ligne à ligne : `review-points-validation.mjs`, `write-guard.mjs`, `slices.mjs`, `cli/adr.mjs`.
+- Tranche 16 : `LEFT_FREEZE` exige l'espace avant les deux-points, contre l'ADR 0059. Ne pas refusionner `main` entre le gel et la validation de cette tranche.
+- Clôture : reprendre à la ligne d'AC-6 l'écart des titres français « Preuves ponctuelles » et « Contestation de » laissés dans un document anglais, que rien ne signale.
+- Performance : `npm run measure:tests` avant la tranche 1 et après la tranche 14, avant la fusion de `main` qui rend la référence incomparable.
 - Un module qui dépasse 400 lignes se scinde.

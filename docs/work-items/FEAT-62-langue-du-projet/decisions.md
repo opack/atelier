@@ -463,3 +463,19 @@ Une entrée écrite par l'IA sans accord de l'utilisateur, à tout niveau de sup
 - Contexte : `main` a 20 PR d'avance (0.48.1), dont du code nouveau qui ne lit que le français (dossier de décisions, historique).
 - Décision de l'utilisateur : ajouter des tranches pour fusionner `main`, corriger les 8 specs et la version annoncée, et adapter le code nouveau aux deux langues ; la revue du chantier vient après.
 - Écarté : fusionner sans adapter, un mode anglais livré incomplet ; fusionner après la revue du chantier, qui serait à refaire.
+
+## 2026-12-25 : plan des tranches 15 et 16, intégration de `main`
+- Décision de l'utilisateur : deux tranches, la 15 pour la fusion et la remise au vert (sans TDD), la 16 pour le dossier de décisions et l'historique dans la langue du chantier (TDD, dernière). Ces deux fonctions restent en français pendant la 15.
+- Écarté : trois tranches, qui reprendraient deux fois `installation.md` et `CLAUDE.md`.
+
+## 2026-12-25 : AC-5 amendé, la signature sans nom est refusée
+- Décision de l'utilisateur : suivre l'ADR 0065 ; le signataire `unknown` et son test sont retirés en tranche 15.
+- Écarté : garder `unknown`, qui demanderait de remplacer l'ADR 0065.
+
+## 2026-12-25 : termes anglais des titres arrivés avec `main`
+- Décision de l'utilisateur : « One-off proofs » (« Preuves ponctuelles ») et « Challenge to … » (« Contestation de … »).
+- Écarté : « Temporary proofs », « Objection to … ».
+- Conséquence : les changer après publication serait une rupture de format.
+
+## 2026-12-25 : valeurs renommées dans les tests venus de `main`
+- Décision de l'utilisateur : l'accord donné pour la tranche 14 s'étend aux tests de `main` qui portent `slice: 'chantier'` ou `schemaVersion` 1 : remplacement valeur pour valeur, contrôlé par script ; tout autre changement lui revient.
