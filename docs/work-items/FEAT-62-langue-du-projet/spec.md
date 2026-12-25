@@ -15,7 +15,7 @@ spec_reviewed_at: 2026-12-23
 slice_tdd: 
 adrs_reviewed: 0056, 0057, 0059
 tests_reviewed_at: 
-tests_commit: ede549b
+tests_commit: 
 slice: work-item
 overfit_checked_at: 
 slice_base: 28e3371bf55548a9ec067845acc0feaeb10fb739
@@ -157,3 +157,4 @@ Questions si manquant : qui peut lire / écrire quoi, et où l'autorisation est-
 - 2026-12-25 : tests rouverts (gel quitté : 9503f2b) (Claude) : OD42 : test ajouté, refus d’écrire dans la spec signée et les fichiers de test avec un slice inconnu (AC-13)
 - 2026-12-25 : tests regelés : acfff25
 - 2026-12-25 : intégration de `main` (0.48.1) avant la revue du chantier, ce qui répond à RD21 : sans nom d'utilisateur réglé, la signature est refusée dans toutes les langues au lieu d'écrire `unknown` (AC-5), parce que l'ADR 0065 interdit de lire ce nom dans git ; le dossier de décisions (`atelier decisions`) et l'historique de la vue d'ensemble suivent la langue du chantier (AC-5, AC-9), parce que `main` les a ajoutés depuis ; 58 specs à corriger au lieu de 50, et le renommage des valeurs n'est plus la dernière tranche, qui reste menée en TDD (§3) ; l'annonce de la rupture va dans la page des mises à jour (AC-17)
+- 2026-12-25 : tests rouverts (gel quitté : ede549b) : RD24 : un texte recopié dans un document s’écrit dans la langue du document (AC-12), décision de l’utilisateur
