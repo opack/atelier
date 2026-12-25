@@ -12,8 +12,13 @@ Each slice: deliverable on its own, reviewable in under 15 minutes; tests, build
 A slice keeps its number; only upcoming slices are removed from the plan.
 Each slice declares its TDD: a slice with nothing to test (doc, site, version) declares “TDD : no”; “TDD : yes” requires at least one AC.
 1. <slice> — ACs covered : AC-1, AC-2 — TDD : yes|no
+In minimal supervision, a slice without TDD of a “tdd: yes” work item carries its reason: “TDD : no (reason)”.
 A slice that only delivers documents of the work item folder (log, proposed ADR…) ends with “— no code deliverable” (necessarily “TDD : no”):
 2. <slice> — ACs covered : AC-3 — TDD : no — no code deliverable -->
+
+## One-off proofs
+<!-- Tests that only validate this work item (migration, renaming, removed form, values from before a REF) and cannot be rewritten as a lasting invariant: removed from the suite before the review of the last slice that delivers code. “None.” if there are none. A proof names one test, never a group (describe).
+- <what it proves> : `file › name` — written in slice N, removed in slice M -->
 
 ## Risks and caveats
 <!-- - risk : mitigation -->

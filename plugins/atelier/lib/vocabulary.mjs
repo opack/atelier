@@ -308,7 +308,9 @@ const ENGLISH = {
       formerly: 'ex-',
     },
     empty: 'None',
+    contestation: 'Challenge to',
   },
+  oneOffProofs: 'One-off proofs',
   followUps: {
     section: 'Follow-ups',
     assumedDebt: 'Accepted debt',
@@ -320,6 +322,7 @@ const ENGLISH = {
     dateMarker: 'on',
     none: 'None.',
   },
+  report: { verdict: 'Verdict', date: 'Date' },
   adr: {
     term: 'ADR',
     fields: {

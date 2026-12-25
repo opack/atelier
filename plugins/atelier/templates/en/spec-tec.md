@@ -32,10 +32,15 @@ Question if missing: what could still change for the user? -->
 
 ## 5. Verification
 <!-- How is it proven to work: green CI, security rules test, deployment to an environment, before / after measurement.
+A test of a behavior that is kept is lasting and stays; a test that only proves this work item (migration, removed form) and cannot be rewritten as an invariant is a one-off proof, removed before the review of the last slice that delivers code: name it in the plan, or without a plan in “One-off proofs”.
 Format: - AC-1 : Given …, when …, then … -->
 
 ## 6. Rollback
 <!-- How to undo it if it breaks in production. Optional for a small task. -->
+
+## One-off proofs
+<!-- Read only without a plan (a plan with a “Slices” section replaces it). Same format as in the plan, without the slices; “None.” if there are none. A proof names one test, never a group (describe).
+- <what it proves> : `file › name` -->
 
 ## Amendments
 <!-- After signature: one dated entry per change to the spec. -->

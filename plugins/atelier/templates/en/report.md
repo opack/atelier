@@ -11,6 +11,7 @@ For a FIX: sections 1, 2, 4, 7 and 8 are enough, plus the actual cause. -->
 |---|---|---|
 
 <!-- Deviations from the spec, and why. -->
+<!-- Work item that had a one-off proof (nothing to write otherwise): one line per removed proof, from the trace in decisions.md: `file › name`, what it proved, commit where it was present, result of the last run. Then the PR that keeps this commit (`PR : <link>`; in a companion, the `PR du client` line under the title); without a PR, write “no PR at closing”: nothing guarantees that the commit survives. -->
 
 ## 3. Technical choices
 <!-- Choices specific to the work item, one line each. A project-scope decision is not written here: refer to its ADR by number (“ADR NNNN : title”). -->
@@ -22,7 +23,7 @@ For a FIX: sections 1, 2, 4, 7 and 8 are enough, plus the actual cause. -->
 <!-- What was considered or tried then abandoned, and why. -->
 
 ## 6. Accepted debt
-<!-- Accepted limits and shortcuts: nothing to do. One-off housekeeping (branch to delete, version bump) is done before closing: neither debt nor follow-up. -->
+<!-- Accepted limits and shortcuts: nothing to do. One-off housekeeping (branch to delete) is done before closing and the version bump is done by the closing itself: neither debt nor follow-up. -->
 
 ## 7. Follow-ups
 <!-- Work or checks to do later: one bullet `- F1 : …` per follow-up, numbered F1, F2… without gaps. “None.” if there are none.

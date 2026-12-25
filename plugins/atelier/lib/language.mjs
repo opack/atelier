@@ -70,6 +70,7 @@ const DOCUMENTS = {
   amendmentEntries: `${FIXED_NAMES.spec}, amendements`,
   slices: FIXED_NAMES.plan,
   plan: FIXED_NAMES.plan,
+  oneOffProofs: FIXED_NAMES.plan,
   epicPlan: `${FIXED_NAMES.plan} d’un EPIC`,
   review: FIXED_NAMES.review,
   followUps: FIXED_NAMES.report,
