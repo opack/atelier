@@ -75,6 +75,9 @@ Le bilan se comprend seul, sans porter le détail. Son verdict de revue donne le
 ## 4. Questions ouvertes
 <!-- Questions à trancher avant ou pendant la conception. Les réponses vont dans decisions.md. Optionnel. -->
 
+À trancher au plan :
+- La règle « une information n'est écrite qu'à un endroit, un renvoi se comprend seul » mérite-t-elle un ADR (cadre d'EPIC-131, §4) ? Proposé : oui, elle s'impose aux chantiers suivants (ADR 0014).
+
 ## 5. Critères d'acceptation
 <!-- Format : - [ ] AC-1 : Étant donné …, quand …, alors …
 Chacun vérifiable : par un test automatique, ou par le moyen observable que la spec nomme (revue, CI, déploiement, mesure). Penser aux cas limites : vide, doublon, hors-ligne, utilisateur non autorisé, grand volume.
