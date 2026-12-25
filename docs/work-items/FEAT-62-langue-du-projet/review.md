@@ -608,7 +608,7 @@ Informations : remarques du relecteur sans rien à trancher, sans identifiant ; 
 ### À discuter
 | Point | Fichier | Traitement |
 |---|---|---|
-| RD26. La consigne fait aussi traduire les références et les noms de tests, à recopier tels quels | lib/language.mjs:108, skills/review/SKILL.md:129 | |
+| RD26. La consigne fait aussi traduire les références et les noms de tests, à recopier tels quels | lib/language.mjs:108, skills/review/SKILL.md:129 | corrigé (7ec2f22) : exception ajoutée à la consigne, sans troisième revue, choix de l'utilisateur |
 
 - Informations : Aucune
 - Bilan de la revue : RD24 et RD25 réglés ; RD26 vient de la correction de RD24, gravité faible.
