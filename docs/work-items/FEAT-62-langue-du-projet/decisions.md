@@ -492,3 +492,9 @@ Une entrée écrite par l'IA sans accord de l'utilisateur, à tout niveau de sup
 - La ligne « Validée par » de `review.md` a son libellé anglais dans le template et la skill, sans entrer au vocabulaire : la CLI ne la lit pas.
 - Le test « signataire tiré de git » [FEAT-53 AC-19] n'est pas gardé : `main` l'a remplacé (FIX-104, ADR 0065).
 - À reprendre en tranche 16 : `decisions-proofs.mjs`, `history-decisions.mjs` et d'autres modules `decisions*` lisent encore `VOCABULARY.<terme>` directement ; `decisions-slices.mjs` lit `slice` dans l'historique git des specs, où l'ancienne valeur subsiste.
+
+## 2026-12-25 : U27, références composées du dossier de décisions en anglais
+- Contexte : `atelier decisions` compose deux références qui ne sont écrites dans aucun document (« revue du chantier », « TDD écarté à la signature : tranches 1, 2 ») ; l'agent les recopie dans `review.md` quand l'utilisateur les conteste.
+- Décision : dans un chantier anglais, elles s'écrivent « review of the work item » et « TDD dropped at signature : slices 1, 2 » ; leurs termes entrent au vocabulaire.
+- Écarté : les garder en français, ou laisser le mélange que donnerait le code simplement paramétré.
+- Conséquence : changer ces libellés après la livraison serait une rupture.
