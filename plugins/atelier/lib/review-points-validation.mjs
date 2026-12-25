@@ -169,7 +169,7 @@ function waitingPoints(parsed, scope, sliceNumber, supervision, vocabulary) {
 // Who validates the review of the scope under way. `workItem` gives `spec`, `plan` and `reviewText`
 // (review.md or null); `supervision` and `supervisionProblem` are those `resolveSupervision` gives;
 // `reviewState` is the state of a recorded review ('current' or 'stale', see reviewState in review.mjs).
-// { scope (in the language of the work item, or null, see scopeLabel), reviewCount, waiting,
+// { scope (a code, the same in every language, or null, see scopeCode), reviewCount, waiting,
 // validation ('ai', 'user' or null), validationReason }. A null validation is never a validation by
 // the AI.
 export function reviewValidation({ workItem, supervision, supervisionProblem, reviewState = null }) {
