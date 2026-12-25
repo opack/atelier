@@ -72,12 +72,12 @@ Questions si manquant : qu'est-ce qui est hors périmètre ? Quelle est la plus 
 - Tolérances propres au français : accord des traitements (`requalifié\p{L}*`), espace avant les deux-points dans `meaningfulContent` (`lib/spec.mjs`), qui ferait passer « Security: » pour du contenu, et dans les lignes écrites par la CLI.
 - `schemaVersion` de `atelier overview --json` à incrémenter avec le type déclaré (ADR 0024).
 - Le site inclut les templates par leur chemin (`site/reference/templates.md`).
-- 50 specs de `main` portent `slice: chantier` (compté le 2026-12-23).
+- 58 specs de `main` portent `slice: chantier` (compté le 2026-12-25).
 - `lib/docs.mjs` cherche du français en dur dans la section Process (`convention recommandée`) : sur un template anglais, le remplacement serait sans effet et sans message.
 - Document à aligner : `CLAUDE.md` cite l'ADR 0009. Le cadre d'EPIC-14 l'est déjà (amendement du 2026-12-23).
 
 **Conduite du chantier** (SB1). Les sessions utilisent le plugin de `main` (ADR 0008), qui écrit `slice: chantier` et ne sait pas lire `work-item`.
-- Le renommage des valeurs techniques est la dernière tranche, menée en TDD : la garde de `main` lit `slice: work-item` comme un nombre invalide et refuserait tout code pendant la revue d'ensemble sans tests figés.
+- La dernière tranche se mène en TDD : la garde de `main` lit `slice: work-item` comme un nombre invalide et refuserait tout code pendant la revue d'ensemble sans tests figés.
 - À partir d'elle, les commandes d'atelier de ce chantier passent par la CLI de la branche (`node plugins/atelier/bin/atelier`), jusqu'à la clôture comprise.
 - Les specs du dépôt sont corrigées par un script jetable, non versionné (correction à la main au sens de l'ADR 0037), et commitées chantier par chantier avec `atelier commit-docs`.
 
@@ -96,7 +96,7 @@ Questions si manquant : chaque critère peut-il devenir un test, ou se vérifier
 - [ ] AC-4 : Étant donné une valeur de `language` inconnue ou vide dans l'en-tête d'une spec, quand `check-spec` ou `sign` la lit, alors il refuse avec le même message ; quand `list --json` et `overview --json` lisent le projet, alors ce chantier y porte l'étape `unreadable` et sa cause, les autres sont rendus normalement et la commande sort avec le code 0 ; `follow-ups` et `list --ready` le signalent sur la sortie d'erreur et traitent les autres.
 
 **Documents en anglais**
-- [ ] AC-5 : Étant donné un chantier `language: en`, quand il est mené de la spec à la clôture par la CLI (`check-spec`, `sign`, lecture des tranches, gel et réouverture des tests, `set-reviewed`, `close-check`, clôture), alors chaque étape aboutit avec des documents écrits aux titres et mots-clés anglais, et tout texte que la CLI y écrit est en anglais ; quand git ne donne pas de nom d'utilisateur, le signataire s'écrit `unknown` dans toutes les langues ; un amendement, une ligne de revue ou une fermeture de suite écrits avec ou sans espace avant les deux-points sont lus de la même façon, en anglais comme en français.
+- [ ] AC-5 : Étant donné un chantier `language: en`, quand il est mené de la spec à la clôture par la CLI (`check-spec`, `sign`, lecture des tranches, gel et réouverture des tests, `set-reviewed`, `close-check`, clôture), alors chaque étape aboutit avec des documents écrits aux titres et mots-clés anglais, et tout texte que la CLI y écrit est en anglais ; sans nom d'utilisateur réglé (`ATELIER_USER`), la signature est refusée dans toutes les langues ; `atelier decisions` lit les documents du chantier dans leur langue et y reprend les références telles qu'elles y sont écrites ; un amendement, une ligne de revue ou une fermeture de suite écrits avec ou sans espace avant les deux-points sont lus de la même façon, en anglais comme en français.
 - [ ] AC-6 : Étant donné un chantier `language: en` dont un document porte un titre français (`## Critères d'acceptation`, mais aussi `## Contexte`, proche de l'anglais), quand la CLI le contrôle, alors il est refusé et le message, en français, cite le titre anglais attendu ; une ligne `- Portée : projet` dans son `decisions.md` est signalée par `close-check`, jamais ignorée.
 - [ ] AC-7 : Étant donné chaque template français, quand on le compare à sa version anglaise, alors celle-ci existe, a les mêmes clés d'en-tête (hors `language`), le même nombre de sections dans le même ordre, le même nombre de commentaires `<!-- -->` par section, et tous les titres et colonnes que lit la CLI ; une spec anglaise tout juste créée est jugée incomplète sur les mêmes sections que la française. Le sens des consignes est vérifié par la revue.
 - [ ] AC-8 : Étant donné un chantier actif `en` dans un projet `fr`, quand on lance `atelier template review` puis `atelier template spec-feat`, alors le premier est en anglais et le second en français ; sans chantier actif, les deux sont en français ; `atelier template review --language en` est refusé.
@@ -104,7 +104,7 @@ Questions si manquant : chaque critère peut-il devenir un test, ou se vérifier
 - [ ] AC-19 : Étant donné un projet `en`, quand on lance `atelier template process` avec les conventions par défaut, déclarées, puis à `null`, en projet et en compagnon, alors la section est entièrement en anglais et suit ces conventions ; à `null`, elle ne recommande aucun nom de branche ni sujet de commit (SD5).
 
 **Langues mêlées**
-- [ ] AC-9 : Étant donné un projet qui contient un EPIC, des chantiers clos et des chantiers ouverts dans les deux langues, quand on lance `list`, `overview --json`, `follow-ups` et `check-spec`, alors étapes, suites, lots et relations sont justes pour chacun ; changer la langue de la configuration ne change aucun de ces résultats.
+- [ ] AC-9 : Étant donné un projet qui contient un EPIC, des chantiers clos et des chantiers ouverts dans les deux langues, quand on lance `list`, `overview --json`, `follow-ups` et `check-spec`, alors étapes, suites, lots, relations et historique (verdict et date des bilans) sont justes pour chacun ; changer la langue de la configuration ne change aucun de ces résultats.
 - [ ] AC-10 : Étant donné une suite d'un bilan anglais, quand on la ferme depuis un chantier français, alors la fermeture est écrite avec les mots-clés anglais.
 - [ ] AC-11 : Étant donné des ADR acceptés en français et en anglais, quand on lance `atelier adr list`, alors tous sont listés ; un ADR anglais peut remplacer un ADR français, et la ligne ajoutée à l'ADR remplacé est en français ; un ADR qui ne porte les titres d'aucune langue reste listé, avec un avertissement sur la sortie d'erreur qui nomme son fichier, et le remplacer est refusé avant toute écriture.
 
@@ -116,7 +116,7 @@ Questions si manquant : chaque critère peut-il devenir un test, ou se vérifier
 **Preuve**
 - [ ] AC-15 : Étant donné une pseudo-langue de test au vocabulaire factice (« [Amendements~] », termes accentués en fin de mot comme « sí »), quand les tests de lecture et d'écriture de la spec, du plan, de la revue, des décisions, du bilan et des ADR tournent avec elle, alors ils passent ; un terme français laissé en dur ou une tolérance propre au français les fait échouer (montré sur un exemple fabriqué).
 - [ ] AC-16 : Étant donné le test d'architecture du vocabulaire, quand un terme figure dans un argument de `new RegExp`, dans une citation composée (« TDD : oui ») ou après un `/` qui suit `}` ou `)`, alors il est signalé dans les deux premiers cas et lu correctement dans le troisième.
-- [ ] AC-17 : Étant donné le site, quand on lance `npm run build` dans `site/`, alors il réussit et décrit la clé `language` (projet et spec), l'effet d'un changement, les templates anglais et, dans la section de mise à jour de la version livrée, la correction de `slice: chantier` à faire à la main et les titres de section désormais exigés avec leurs accents et en mots entiers (vérifié par la revue pour le contenu).
+- [ ] AC-17 : Étant donné le site, quand on lance `npm run build` dans `site/`, alors il réussit et décrit la clé `language` (projet et spec), l'effet d'un changement, les templates anglais et, dans la page des mises à jour, à la version livrée, la correction de `slice: chantier` à faire à la main et les titres de section désormais exigés avec leurs accents et en mots entiers (vérifié par la revue pour le contenu).
 
 ## 6. Non-fonctionnel
 <!-- Une ligne chacun, ou « N/A » + raison.
@@ -155,3 +155,4 @@ Questions si manquant : qui peut lire / écrire quoi, et où l'autorisation est-
 - 2026-12-25 : tests regelés : 9503f2b
 - 2026-12-25 : tests rouverts (gel quitté : 9503f2b) (Claude) : OD42 : test ajouté, refus d’écrire dans la spec signée et les fichiers de test avec un slice inconnu (AC-13)
 - 2026-12-25 : tests regelés : acfff25
+- 2026-12-25 : intégration de `main` (0.48.1) avant la revue du chantier, ce qui répond à RD21 : sans nom d'utilisateur réglé, la signature est refusée dans toutes les langues au lieu d'écrire `unknown` (AC-5), parce que l'ADR 0065 interdit de lire ce nom dans git ; le dossier de décisions (`atelier decisions`) et l'historique de la vue d'ensemble suivent la langue du chantier (AC-5, AC-9), parce que `main` les a ajoutés depuis ; 58 specs à corriger au lieu de 50, et le renommage des valeurs n'est plus la dernière tranche, qui reste menée en TDD (§3) ; l'annonce de la rupture va dans la page des mises à jour (AC-17)
