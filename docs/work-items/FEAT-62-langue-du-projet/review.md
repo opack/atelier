@@ -586,8 +586,8 @@ Informations : remarques du relecteur sans rien à trancher, sans identifiant ; 
 ### À discuter
 | Point | Fichier | Traitement |
 |---|---|---|
-| RD24. Des phrases françaises sont recopiées mot pour mot dans les documents d'un chantier anglais | lib/language.mjs, skills/review/SKILL.md:136, skills/close/SKILL.md:46, templates/en/review.md:8, templates/en/report.md:14 | |
-| RD25. Commentaire périmé : la portée de `review-ids` y est dite « dans la langue du chantier » | lib/review-points-validation.mjs:172 | |
+| RD24. Des phrases françaises sont recopiées mot pour mot dans les documents d'un chantier anglais | lib/language.mjs, skills/review/SKILL.md:136, skills/close/SKILL.md:46, templates/en/review.md:8, templates/en/report.md:14 | corrigé (a20b69c) : écrit par l'agent dans la langue du document, choix de l'utilisateur |
+| RD25. Commentaire périmé : la portée de `review-ids` y est dite « dans la langue du chantier » | lib/review-points-validation.mjs:172 | corrigé (c93b2d5) |
 
 - Informations :
   - Clôture : `/atelier:close minor`, sinon la version serait 0.48.2 alors que le site annonce 0.49.
