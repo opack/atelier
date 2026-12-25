@@ -68,7 +68,7 @@ function startSlice(directory, slice, sliceTdd) {
 // Moves from slice 3 to the review of the work item, as `atelier set-reviewed` does: it leaves `tests_commit` as it is,
 // already empty after a slice without TDD.
 function startWorkItemReview(directory) {
-  setHeader(directory, ID, { slice: 'chantier', last_slice: '3', slice_base: headOf(directory), slice_tdd: '' })
+  setHeader(directory, ID, { slice: 'work-item', last_slice: '3', slice_base: headOf(directory), slice_tdd: '' })
 }
 
 // Commits `files` on main, then merges it into the branch of the work item.

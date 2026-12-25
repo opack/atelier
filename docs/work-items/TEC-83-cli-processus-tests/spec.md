@@ -13,7 +13,7 @@ rel_depends_on: TEC-75, TEC-76, TEC-80
 supervision: full
 slice_tdd: 
 tests_commit: 56f346a
-slice: chantier
+slice: work-item
 slice_base: 0d5f0df290162817e06e59aa77b6249841326f80
 last_slice: 3
 reviewed_commit: d87d106615afcb9f2c75a8c12803f59073c996a2

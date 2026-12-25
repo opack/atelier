@@ -288,3 +288,17 @@ describe('contracts between texts and the CLI', () => {
     assert.deepEqual(problems, [])
   })
 })
+
+// The values a text gives to `slice` other than a number: `slice: x`, `slice: "x"`, or a quoted code (`"x"`) after `slice`.
+const sliceValues = (text) => text.split(/\r?\n/).filter((line) => /\bslice\b/.test(line)).flatMap((line) =>
+  [...line.matchAll(/`(?:slice: "?|")([a-z-]+)"?`/g)].map((match) => match[1]))
+
+describe('header value of the review of the whole work item', () => {
+  test('les skills ne citent pour `slice` que la valeur work-item, écrite et rendue par la CLI [FEAT-62 AC-14]', () => {
+    assert.deepEqual(sliceValues('`slice: a` ou `slice: "b"` ; `workItem.slice` vaut `"c"`, `slice` vaut `null`'), ['a', 'b', 'c'])
+    const cited = filesUnder(join(pluginRoot, 'skills'), (path) => path.endsWith('SKILL.md'))
+      .map((file) => [posix.basename(toPosix(relative(pluginRoot, join(file, '..')))), sliceValues(readFileSync(file, 'utf8'))])
+      .filter(([, values]) => values.length > 0)
+    assert.deepEqual(cited.map(([name, values]) => [name, [...new Set(values)]]).sort(), ['build', 'close', 'review', 'write-tests'].map((name) => [name, ['work-item']]))
+  })
+})

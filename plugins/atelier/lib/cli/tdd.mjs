@@ -4,10 +4,10 @@ import { atelierRootOf, matchesAny, FIXED_NAMES } from '../common.mjs'
 import { ERASED_TEST_TRACES, freezeTraceRefusal } from '../review-traces.mjs'
 import { parseAmendments } from '../spec.mjs'
 import {
-  FREEZE_WITHOUT_TEST_MESSAGE,
   freezeTestsPhaseRefusal,
   freezeTestsRefusal,
   freezeTestsValues,
+  freezeWithoutTestMessage,
   isRefreeze,
   refreezeTestsEntry,
   reopenTestsEntry,
@@ -32,6 +32,7 @@ import {
 import { requireActiveWorkItem } from './identifiers.mjs'
 import { integrationBranchOf, integrationRefsOf, withoutSpikeRevertedFiles } from './integration.mjs'
 import { codeFilesSince } from './slices.mjs'
+import { requireWorkItemVocabulary } from './language.mjs'
 import { appendAmendment, updateSpec } from './spec.mjs'
 
 // ---------- Test commands ----------
@@ -135,6 +136,7 @@ export function commandFreezeTests() {
   const projectRoot = findProjectRoot()
   const config = requireConfig(projectRoot)
   const workItem = requireActiveWorkItem(projectRoot, config)
+  const vocabulary = requireWorkItemVocabulary(projectRoot, config, workItem)
   const phaseRefusal = freezeTestsPhaseRefusal(workItem)
   if (phaseRefusal) {
     console.error(`Gel refusé : ${phaseRefusal}`)
@@ -153,7 +155,7 @@ export function commandFreezeTests() {
   const commit = git(projectRoot, ['rev-parse', '--short', 'HEAD'])
   const lastCommitFiles = gitPaths(projectRoot, ['show', '--name-only', '-z', '--format=', 'HEAD'])
   if (!lastCommitFiles.some((file) => matchesAny(file, config.testPaths, config.ignoreCase))) {
-    console.error(FREEZE_WITHOUT_TEST_MESSAGE)
+    console.error(freezeWithoutTestMessage(vocabulary))
     process.exit(2)
   }
   const sliceBase = workItem.spec.data.slice_base || null
@@ -167,8 +169,8 @@ export function commandFreezeTests() {
     process.exit(2)
   }
   const { specPath } = updateSpec(projectRoot, config, freezeTestsValues(workItem, commit))
-  if (isRefreeze(parseAmendments(workItem.spec.body).entries)) {
-    appendAmendment(specPath, refreezeTestsEntry(today(), commit))
+  if (isRefreeze(parseAmendments(workItem.spec.body, vocabulary).entries, vocabulary)) {
+    appendAmendment(specPath, refreezeTestsEntry(today(), commit, vocabulary))
   }
   console.log(`Tests figés au commit ${commit}. Phase suivante : implémentation, sans modifier les tests (/atelier:build).`)
 }
@@ -195,13 +197,14 @@ export function commandReopenTests(words) {
   const projectRoot = findProjectRoot()
   const config = requireConfig(projectRoot)
   const workItem = requireActiveWorkItem(projectRoot, config)
+  const vocabulary = requireWorkItemVocabulary(projectRoot, config, workItem)
   const refusal = reopenTestsRefusal(workItem, { frozenBefore: testsFrozenBefore(projectRoot, config, workItem) })
   if (refusal) {
     console.error(`Réouverture refusée : ${refusal}`)
     process.exit(2)
   }
   const { specPath } = updateSpec(projectRoot, config, { tests_commit: '', ...ERASED_TEST_TRACES })
-  appendAmendment(specPath, reopenTestsEntry(today(), workItem.spec.data.tests_commit || workItem.spec.data.slice_base, reason, { ai }))
+  appendAmendment(specPath, reopenTestsEntry(today(), workItem.spec.data.tests_commit || workItem.spec.data.slice_base, reason, { ai }, vocabulary))
   console.log('Tests rouverts. Retour en phase « tests d’abord » : aucune implémentation jusqu’au prochain commit des tests.')
 }
 
@@ -215,6 +218,7 @@ export function commandSetTdd([value, ...reasonWords]) {
   const projectRoot = findProjectRoot()
   const config = requireConfig(projectRoot)
   const workItem = requireActiveWorkItem(projectRoot, config)
+  requireWorkItemVocabulary(projectRoot, config, workItem)
   const refusal = setTddRefusal(workItem, value)
   if (refusal) {
     console.error(`TDD refusé : ${refusal}`)

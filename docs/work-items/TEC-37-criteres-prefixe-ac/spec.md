@@ -9,7 +9,7 @@ signed_by: Opack
 signed_at: 2026-11-26
 rel_depends_on: REF-34, FEAT-35
 tests_commit:
-slice: chantier
+slice: work-item
 slice_base: 5cb70e5eaad914419d3f953737a0d33328c181d1
 slice_tdd: 
 last_slice: 3

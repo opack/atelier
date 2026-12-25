@@ -140,9 +140,9 @@ describe('atelier overview: page written although the remote is not fetched', ()
 })
 
 describe('atelier overview --json: a fetch that fails', () => {
-  it('remote injoignable : JSON valide, schemaVersion 1, fetch.outcome failed sans le message de git, qui va sur la sortie d’erreur [FIX-142 AC-3]', () => {
+  it('remote injoignable : JSON valide, schemaVersion 2, fetch.outcome failed sans le message de git, qui va sur la sortie d’erreur [FIX-142 AC-3]', () => {
     const { model, result } = overviewOf(unreachableRemote())
-    assert.equal(model.schemaVersion, 1)
+    assert.equal(model.schemaVersion, 2)
     assert.deepEqual(model.fetch, { outcome: 'failed' })
     assert.doesNotMatch(result.stdout, /injoignable/)
     assert.match(result.stderr, /injoignable\.git/)

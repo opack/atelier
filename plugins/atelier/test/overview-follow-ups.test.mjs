@@ -82,10 +82,10 @@ describe('reports to read in the reference branch', () => {
 })
 
 describe('follow-ups of the model, on an index in memory', () => {
-  it('clés du modèle dans l’ordre du contrat, followUps entre ready et unavailable, schemaVersion 1 [FEAT-88 AC-1]', () => {
+  it('clés du modèle dans l’ordre du contrat, followUps entre ready et unavailable, schemaVersion 2 [FEAT-88 AC-1]', () => {
     const model = modelOf(indexOf({ disk: [version('FEAT-10', 'signed')] }))
     assert.deepEqual(Object.keys(model), ['schemaVersion', 'generatedAt', 'mode', 'referenceBranch', 'fetch', 'workItems', 'relations', 'ready', 'followUps', 'problems', 'history', 'unavailable'])
-    assert.equal(model.schemaVersion, 1)
+    assert.equal(model.schemaVersion, 2)
   })
 
   it('chaque suite a exactement les clés de atelier follow-ups --json, dans l’ordre (date de clôture, numéro du chantier, numéro de la suite), closedAt vide quand done_at manque [FEAT-88 AC-1]', () => {

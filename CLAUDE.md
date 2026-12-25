@@ -14,11 +14,12 @@ Plugin Claude Code (et sa marketplace) qui outille un process de développement 
   - `hooks/hooks.json` (hooks, et sous `modules` le mod `hooks/band.mjs` du bandeau d'état) :
     - ni import, ni logique d'état, ni texte affiché hors le séparateur des segments (ADR 0026)
     - contrat d'état : `types/index.d.ts`
-  - `templates/`
+  - `templates/` (français ; `templates/en/`, mêmes fichiers ; `templates.test.mjs` vérifie la parité)
   - `bin/atelier` (CLI utilisée par les skills et les hooks, qui porte toutes les règles d'atelier : voir ADR 0026)
   - `lib/<domaine>.mjs` (logique pure du domaine, testée)
     - `lib/common.mjs` pour le socle partagé, dont `FIXED_NAMES` (noms fixes des fichiers et dossiers de chantier)
-    - `lib/vocabulary.mjs` pour le vocabulaire des documents de chantier, sans import
+    - `lib/vocabulary.mjs` pour le vocabulaire des documents de chantier, par langue, sans import
+    - `lib/language.mjs` pour la langue d'un chantier, du projet et d'un ADR, et la consigne de langue
   - `lib/cli/<domaine>.mjs` (entrées / sorties du domaine : commandes, hooks, lectures du disque et de git)
     - `lib/cli/common.mjs` pour les utilitaires partagés
   - `lib/cli.mjs` (table des commandes et `main`)
@@ -53,14 +54,17 @@ Un test cité entre parenthèses (`plugins/atelier/test/`) vérifie la règle ; 
 - Nouvelle logique dans le module de son domaine, sous forme de fonctions pures testées (`lib/<domaine>.mjs`) ; les lectures, écritures et affichages vont dans `lib/cli/<domaine>.mjs` (voir ADR 0026).
 - Une skill ou un agent ne déduit jamais une valeur de git (ref, hash, remote, branche, liste de fichiers ou de tests) qui conditionne une commande ou une décision : une commande de la CLI la calcule, la skill enchaîne les commandes git avec les valeurs qu'elle lui donne (voir ADR 0026).
 - Imports : `lib/common.mjs` n'importe rien de `lib/`, un module pur jamais `lib/cli/`, aucun cycle (`architecture.test.mjs`).
-- Termes des documents de chantier : tirés de `VOCABULARY` (`lib/vocabulary.mjs`), jamais en dur ; y ajouter tout terme nouveau, que le test ne peut pas détecter (`architecture-vocabulary.test.mjs`, ADR 0009).
+- Termes des documents de chantier : tirés de `VOCABULARIES` (`lib/vocabulary.mjs`, `fr` et `en`), jamais en dur ; y ajouter tout terme nouveau dans chaque langue, que les tests ne peuvent pas détecter (`architecture-vocabulary.test.mjs`, ADR 0056).
+  - Une fonction qui lit ou écrit un document prend la langue dans l'en-tête du chantier ou un dernier paramètre `vocabulary` (français par défaut, expressions régulières compilées par `perVocabulary`), que chaque appel de `lib/` transmet, jamais le français en dur (`architecture-vocabulary-calls.test.mjs`).
 - Noms de fichiers et de dossiers des chantiers, prefix et scope des commits de documents : tirés de `FIXED_NAMES` (`lib/common.mjs`), jamais en dur dans `lib/` (`architecture-names.test.mjs`, ADR 0015).
   - `FIXED_NAMES` porte aussi les noms du registre des numéros (branche `atelier`, fichiers `last-work-item-id` et `last-adr-id`, fichier local `atelier-pending-ids`, mot `reserve` des sujets ; voir ADR 0055).
   - `atelier` et `reserve`, trop courants dans les messages, ne sont pas vérifiés par le test et doivent toujours venir de `FIXED_NAMES`.
 - Identifiants du code en anglais : `work item`, `review`, `report`, `slice`, jamais `chantier`, `revue`, `bilan`, `tranche` (`architecture-identifiers.test.mjs`).
 - Texte du site (`site/`) : documentation technique, sans adresse au lecteur, consignes à l'infinitif, titres jamais interrogatifs (ADR 0049 ; `docs-style.test.mjs` ne refuse que les marqueurs visibles).
 - Textes destinés à l'utilisateur en français ; code et commentaires en anglais.
-  - Un chantier qui rend la langue réglable distingue la langue du projet (documents, commits, PR) de celle de l'utilisateur (échanges), jamais un seul réglage : voir ADR 0009.
+  - La langue des documents, commits et PR est celle du chantier (clé `language` de sa spec ; celle de la configuration pour les nouveaux chantiers et la section Process), distincte de celle de l'utilisateur (messages, échanges), jamais un seul réglage (ADR 0056).
+  - Les clés et valeurs d'en-tête et les codes JSON sont en anglais, hors vocabulaire (ADR 0057).
+  - Les deux-points s'écrivent « Libellé : » dans toutes les langues, l'espace facultatif à la lecture (ADR 0059).
 - Ni repli pour une ancienne version d'un outil (documenter la version requise), ni compatibilité pour un usage sans cas réel, tant qu'atelier ne sert que son auteur.
   - Un changement de format lu par atelier (nom et emplacement du fichier compris) est une rupture : ni migration ni double lecture, mais
     - une lecture stricte qui signale l'ancien format

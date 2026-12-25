@@ -82,7 +82,7 @@ function changeInSliceWithoutTdd(directory, files) {
 function changeInWorkItemReview(directory, files) {
   startSlice(directory, 2)
   startSlice(directory, 3)
-  setHeader(directory, ID, { slice: 'chantier', last_slice: '3', slice_base: headOf(directory), slice_tdd: '' })
+  setHeader(directory, ID, { slice: 'work-item', last_slice: '3', slice_base: headOf(directory), slice_tdd: '' })
   commitFiles(directory, files, 'test: change')
   return 'revue du chantier'
 }

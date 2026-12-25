@@ -8,10 +8,11 @@ import { atelierRootOf, FIXED_NAMES } from '../common.mjs'
 import { epicLotListing, epicPlanProblems, isWorkItemId, lotAt, lotCiting, missingLotWarning, objectiveProblem, readLotsTable, replacedIn, withAddedLot, withWorkItemInLot } from '../epic-lots.mjs'
 import { shownVersions } from '../list-versions.mjs'
 import { childrenOf, describeRelation, isClosedHere, knownLinks, parentsOf, parseRelations } from '../relations.mjs'
-import { VOCABULARY } from '../vocabulary.mjs'
+import { workItemVocabulary } from '../language.mjs'
 import { findProjectRoot, requireConfig } from './common.mjs'
 import { currentBranch, requireActiveWorkItem } from './identifiers.mjs'
 import { readWorkItemIndex } from './relations.mjs'
+import { requireWorkItemVocabulary } from './language.mjs'
 
 const USAGE = 'Usage : atelier epic-lot [--json] [<ID>]\n        atelier epic-lot <ordre> [<ID>]\n        atelier epic-lot --add \'<objectif>\' [<ID>]'
 
@@ -50,6 +51,8 @@ function resolveEpicPlan(cliId, writing, planAction) {
   if (!entry.herePath) {
     refuse(`${parentId} est absent de l’arbre courant : son plan ne peut pas être ${writing ? 'modifié' : 'lu'} ici.`)
   }
+  // The plan is read and written in the language of the EPIC, never in the one of the child.
+  const vocabulary = requireWorkItemVocabulary(projectRoot, config, { directory: entry.herePath, spec: { data: entry.here } })
   const planPath = join(entry.herePath, FIXED_NAMES.plan)
   let planText
   try {
@@ -60,11 +63,11 @@ function resolveEpicPlan(cliId, writing, planAction) {
     }
     refuse(`Le plan de ${parentId} est absent de l’arbre courant : ${FIXED_NAMES.plan} introuvable.`)
   }
-  const problems = epicPlanProblems(planText)
+  const problems = epicPlanProblems(planText, vocabulary)
   if (problems.length) {
     refuse(`Le plan de ${parentId} a des problèmes (corrige-les avant ${planAction(childId)}) :\n${problems.map((problem) => `- ${problem}`).join('\n')}`)
   }
-  return { index, child, childId, parentId, planPath, planText, table: readLotsTable(planText) }
+  return { index, child, childId, parentId, planPath, planText, vocabulary, table: readLotsTable(planText, vocabulary) }
 }
 
 // The listing mode: no argument, `--json`, or a single work item identifier.
@@ -127,19 +130,19 @@ export function commandEpicLot(cliArguments) {
       refuse(problem)
     }
   }
-  const { index, child, childId, parentId, planPath, planText, table } = resolveEpicPlan(id, true, (childId) => `d’inscrire ${childId}`)
+  const { index, child, childId, parentId, planPath, planText, vocabulary, table } = resolveEpicPlan(id, true, (childId) => `d’inscrire ${childId}`)
   const citing = lotCiting(table, childId)
   let text
   let message
   if (adding) {
-    const missing = ['lot', 'envisagedType'].filter((key) => table.columns[key] < 0).map((key) => `« ${VOCABULARY.epicPlan.columns[key]} »`)
+    const missing = ['lot', 'envisagedType'].filter((key) => table.columns[key] < 0).map((key) => `« ${vocabulary.epicPlan.columns[key]} »`)
     if (missing.length) {
       refuse(`Le tableau des lots de ${parentId} n’a pas de colonne ${missing.join(' ni ')} : impossible d’y ajouter un lot.`)
     }
     if (citing && citing.text !== objective) {
       refuse(`${childId} est déjà inscrit dans le lot ${citing.order} de ${parentId} (« ${citing.text} »), pas dans un lot d’objectif « ${objective} ».`)
     }
-    text = citing ? planText : withAddedLot(planText, { id: childId, objective, type: child.data.type })
+    text = citing ? planText : withAddedLot(planText, { id: childId, objective, type: child.data.type }, vocabulary)
     message = citing ? `${childId} est déjà inscrit dans le lot ${citing.order} de ${parentId}.` : `Lot ajouté à ${parentId} pour ${childId} : « ${objective} ».`
   } else {
     const lot = lotAt(table, first)
@@ -150,7 +153,7 @@ export function commandEpicLot(cliArguments) {
       refuse(`${childId} est déjà cité par le lot ${citing.order} de ${parentId} : un chantier n’est dans qu’un lot.`)
     }
     const replaces = knownLinks(index, childId, 'replaces')
-    text = withWorkItemInLot(planText, lot.order, childId, replaces)
+    text = withWorkItemInLot(planText, lot.order, childId, replaces, vocabulary)
     const replaced = replacedIn(lot.identifiers, childId, replaces)
     const place = replaced ? `, à la place de ${replaced}` : ''
     message = `${childId} ${citing ? 'est déjà inscrit dans' : 'inscrit dans'} le lot ${lot.order} de ${parentId}${place}.`
@@ -172,7 +175,7 @@ export function lotWarningFor(data, { branch, index }) {
     return null
   }
   const parent = shownVersions(index, branch).find((version) => version.id === parentId)
-  const herePath = index.get(parentId)?.herePath
+  const { here, herePath } = index.get(parentId) ?? {}
   if (parent?.data.type !== 'EPIC' || !herePath) {
     return null
   }
@@ -185,5 +188,5 @@ export function lotWarningFor(data, { branch, index }) {
     }
     throw error
   }
-  return missingLotWarning({ epic: parentId, id, planText })
+  return missingLotWarning({ epic: parentId, id, planText }, workItemVocabulary(here))
 }

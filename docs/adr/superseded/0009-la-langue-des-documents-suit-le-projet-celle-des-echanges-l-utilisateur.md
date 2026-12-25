@@ -2,8 +2,8 @@
 
 - Date : 2026-12-02
 - Décision prise le : 2026-11-26
-- Statut : acceptée
 - Chantiers d'origine : REF-34, EPIC-14
+- Remplacée par : 0056
 
 ## Contexte
 atelier ne parle que français : templates, titres de sections lus par le code, messages des hooks et de la CLI, skills. Le français y est une grammaire : la CLI analyse « Critères d'acceptation », « Amendements » ou la colonne « Traitement » d'une revue. Le cas réel qui force la question : un projet client en anglais, mené par un utilisateur qui veut échanger en français.

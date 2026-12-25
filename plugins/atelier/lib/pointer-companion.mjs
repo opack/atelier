@@ -3,6 +3,7 @@
 // data (see lib/cli/pointer-official.mjs). Pure functions; imports no other module of the domain but the rule.
 
 import { discardedCause } from './pointer-official.mjs'
+import { VOCABULARY } from './vocabulary.mjs'
 
 // The official branch of a work item declaring `declared` (its `branch:`, '' when empty), in the shape of the
 // result of readOfficialBranch, plus `companion: true` and `declared`. `header` is the header data of the work item.
@@ -40,7 +41,7 @@ export function companionUnfoundRefusal(id, official) {
 // Refusal of `move <id> <target>` when the official branch is not in the project and `target` is not either: there
 // is no branch to create `target` from.
 export function companionTargetRefusal(id, target, official) {
-  const declared = official.declared || 'aucune branche déclarée'
+  const declared = official.declared || VOCABULARY.decisionEntry.noBranch
   return `La branche officielle de ${id} (${declared}) est introuvable dans le projet : ${target} n’y existe pas non plus, il n’y a pas de branche d’où la créer. Passe sur une branche existante du projet puis lance « /atelier:move ${id} », ou donne une branche existante du projet.`
 }
 

@@ -162,6 +162,11 @@ function phaseStep(workItem, review = 'none', implemented = false) {
   return action(`${reviewBuild} ; ensuite faire relire : ${STEP_COMMANDS.review}`, STEP_COMMANDS.build)
 }
 
+// Next step when the documents of the active work item cannot be read: `cause` says what to correct.
+export function unreadableStep(cause) {
+  return action(cause)
+}
+
 // Next step when the companion repository of the project is unusable (see decideRoots).
 export function companionProblemStep() {
   return action(`Compagnon inutilisable : le corriger ou le configurer : ${STEP_COMMANDS.init}`, STEP_COMMANDS.init)

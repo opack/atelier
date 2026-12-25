@@ -10,7 +10,7 @@ signed_at: 2026-11-27
 rel_depends_on: TEC-37, FEAT-35
 slice_tdd: 
 tests_commit: 
-slice: chantier
+slice: work-item
 slice_base: d4bcc8439fd468638a7da31f2137350b5751afad
 last_slice: 5
 reviewed_commit: 7e874b4015241b4aab197a6355ef43e84d127cd6

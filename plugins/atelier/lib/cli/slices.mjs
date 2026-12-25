@@ -12,6 +12,7 @@ import { VOCABULARY } from '../vocabulary.mjs'
 import { committedFileText, findProjectRoot, git, gitObjectExists, gitPaths, gitRaw, isAncestor, isAncestorOfHead, requireConfig } from './common.mjs'
 import { defaultBaseRef, defaultBranchName, findWorkItemDirectory, requireActiveWorkItem } from './identifiers.mjs'
 import { baseRefOf, integrationBranchOf, integrationRefsOf } from './integration.mjs'
+import { requireWorkItemVocabulary } from './language.mjs'
 import { updateSpec } from './spec.mjs'
 
 // ---------- Code of the work item and of the slice ----------
@@ -138,9 +139,10 @@ export function commandCheckPlan([planPath]) {
     console.error(`Plan introuvable : ${planPath ?? FIXED_NAMES.plan}.`)
     process.exit(1)
   }
+  const vocabulary = requireWorkItemVocabulary(projectRoot, config, workItem)
   const withPlan = { ...workItem, plan: readFileSync(path, 'utf8') }
   const isEpic = (workItem.spec.data.type ?? '').toUpperCase() === 'EPIC'
-  const problems = isEpic ? epicPlanProblems(withPlan.plan) : planProblems(withPlan)
+  const problems = isEpic ? epicPlanProblems(withPlan.plan, vocabulary) : planProblems(withPlan)
   if (problems.length) {
     console.error(`Le plan de ${workItem.id} a des problèmes :\n${problems.map((problem) => `- ${problem}`).join('\n')}`)
     process.exit(2)
@@ -158,6 +160,7 @@ export function commandCheckPlan([planPath]) {
   const values = checkPlanValues(withPlan)
   if (values.slice_tdd) {
     updateSpec(projectRoot, config, values)
+    // Shown text, in French whatever the language of the documents.
     console.log(`Plan sans problème. TDD de la tranche 1 : ${values.slice_tdd === 'yes' ? VOCABULARY.plan.yes : VOCABULARY.plan.no} (slice_tdd écrit dans la spec). Commite la spec avec le plan.`)
     return
   }

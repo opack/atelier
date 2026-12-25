@@ -265,7 +265,7 @@ function atSliceTwo(options = {}) {
   return { directory, base }
 }
 
-// Slice `slice` (a number or `'chantier'`) in implementation: tests frozen (TDD), code committed.
+// Slice `slice` (a number or `'work-item'`) in implementation: tests frozen (TDD), code committed.
 function implementedSlice({ slice, plan = threeSlices, tdd = 'yes', extra = {} }) {
   const directory = makeSlicedRepository({ plan, tdd })
   commitFiles(directory, { 'src/before.mjs': 'export const before = 1\n' }, 'feat: before')

@@ -11,7 +11,7 @@ rel_depends_on: FIX-42
 rel_origin: REF-34/F6, FEAT-35/F8
 slice_tdd: 
 tests_commit: c90d23b
-slice: chantier
+slice: work-item
 slice_base: 6fe86f76b2afe9da1e0c9ce86d17e22fe938aabd
 branch: feat/FEAT-45-suivre-suites
 last_slice: 4

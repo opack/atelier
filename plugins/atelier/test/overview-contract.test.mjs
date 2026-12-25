@@ -44,11 +44,11 @@ function typeOfKey(text, name, key) {
 }
 
 describe('contract of atelier overview --json', () => {
-  it('chaque clé du modèle est déclarée dans le type de son niveau, schemaVersion: 1 [FEAT-87 AC-8]', () => {
+  it('chaque clé du modèle est déclarée dans le type de son niveau, schemaVersion: 2 [FEAT-87 AC-8]', () => {
     const { model } = overviewOf(overviewWorld())
     const text = readFileSync(typesPath, 'utf8')
     assertDeclared(text, 'OverviewModel', model)
-    assert.match(declarationOf(text, 'OverviewModel'), /\bschemaVersion\s*:\s*1\b/)
+    assert.match(declarationOf(text, 'OverviewModel'), /\bschemaVersion\s*:\s*2\b/)
     for (const workItem of model.workItems) {
       assertDeclared(text, 'OverviewWorkItem', workItem)
       if (workItem.slice) {
@@ -171,5 +171,16 @@ describe('contract of atelier overview --json', () => {
     assert.ok(union, 'outcome absent de types/overview.d.ts')
     const codes = [...union[1].matchAll(/'([^']+)'/g)].map((match) => match[1])
     assert.deepEqual(codes.sort(), ['done', 'failed', 'no-remote', 'remote-unchosen', 'timeout'])
+  })
+})
+
+describe('codes declared in the contract of atelier overview --json', () => {
+  it('le type porte les étapes d’un chantier, dont work-item-review, et la cause d’un chantier illisible nomme la clé language ou slice [FEAT-62 AC-13, AC-14]', () => {
+    const text = readFileSync(typesPath, 'utf8')
+    const codesOf = (type, key) => [...(declarationOf(text, type).match(new RegExp(`^ {2}${key}: (.*)$`, 'm'))?.[1] ?? '').matchAll(/'([^']+)'/g)].map((match) => match[1])
+    assert.deepEqual(codesOf('OverviewWorkItem', 'step').sort(), [
+      'abandoned', 'build', 'done', 'draft', 'epic-abandon', 'epic-children', 'epic-close', 'plan', 'reviewed', 'tests', 'unreadable', 'work-item-review',
+    ])
+    assert.deepEqual(codesOf('OverviewUnreadable', 'key').sort(), ['language', 'slice'])
   })
 })

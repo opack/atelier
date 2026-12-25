@@ -136,9 +136,9 @@ describe('progress', () => {
   it('vaut l’étape pour un chantier à tranche unique, en revue du chantier, à clôturer ou clos [FEAT-107 AC-4]', () => {
     const cases = [
       [{ slice: null, sliceCount: null, step: 'build' }, 'build', 'tranche unique'],
-      [{ slice: 'chantier', sliceCount: 4, step: 'review' }, 'review', 'revue du chantier'],
-      [{ slice: 'chantier', sliceCount: 4, step: 'bilan' }, 'bilan', 'à clôturer'],
-      [{ slice: 'chantier', sliceCount: 4, step: 'done' }, 'done', 'clos'],
+      [{ slice: 'work-item', sliceCount: 4, step: 'review' }, 'review', 'revue du chantier'],
+      [{ slice: 'work-item', sliceCount: 4, step: 'bilan' }, 'bilan', 'à clôturer'],
+      [{ slice: 'work-item', sliceCount: 4, step: 'done' }, 'done', 'clos'],
       [{ slice: 2, sliceCount: 4, step: 'abandoned' }, 'abandoned', 'abandonné en cours de tranche'],
       [{ slice: null, sliceCount: null, step: 'plan' }, 'plan', 'sans plan'],
     ]
@@ -149,12 +149,12 @@ describe('progress', () => {
     }
   })
 
-  it('{slice} et {slices} sont vides hors d’une tranche numérotée, jamais « chantier » [FEAT-107 AC-4]', () => {
-    for (const values of [{ slice: 'chantier', sliceCount: 4, step: 'review' }, { slice: null, sliceCount: null }]) {
+  it('{slice} et {slices} sont vides hors d’une tranche numérotée, jamais « work-item » [FEAT-107 AC-4]', () => {
+    for (const values of [{ slice: 'work-item', sliceCount: 4, step: 'review' }, { slice: null, sliceCount: null }]) {
       const title = titleOf('[{slice}]', values)
       assert.equal(title, '[]', JSON.stringify(values))
     }
-    assert.doesNotMatch(titleOf('{slice} {slices} {progress}', { slice: 'chantier', sliceCount: 4, step: 'review' }), /chantier/)
+    assert.doesNotMatch(titleOf('{slice} {slices} {progress}', { slice: 'work-item', sliceCount: 4, step: 'review' }), /work-item/)
   })
 
   it('une tranche au-delà du nombre du plan donne 5/4 [FEAT-107 AC-4]', () => {

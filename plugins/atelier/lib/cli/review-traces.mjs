@@ -6,7 +6,8 @@ import { recordReviewRefusal, recordReviewValues, REVIEWERS } from '../review-tr
 import { proposedAdrNames } from './adr.mjs'
 import { findProjectRoot, requireConfig, today } from './common.mjs'
 import { activeWorkItem } from './identifiers.mjs'
-import { shownSpecPath, updateSpec } from './spec.mjs'
+import { requireWorkItemVocabulary, shownSpecPath } from './language.mjs'
+import { updateSpec } from './spec.mjs'
 
 const USAGE = `Usage : atelier record-review <${REVIEWERS.join('|')}> [--adr NNNN]`
 
@@ -29,6 +30,7 @@ export function commandRecordReview([reviewer, ...options]) {
     }
     adr = options[1]
   }
+  requireWorkItemVocabulary(projectRoot, config, workItem)
   const refusal = recordReviewRefusal(workItem, reviewer, { adr, adrExists: adr !== null && /^\d{4}$/.test(adr) && proposedAdrNames(workItem, adr).length === 1 })
   if (refusal) {
     refuse(`Enregistrement refusé : ${refusal}\n${USAGE}`)

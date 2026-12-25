@@ -197,6 +197,23 @@ describe('ADRs in a companion: end-of-turn notices, listed paths, acceptance aut
     assert.ok(text.stdout.includes(join(setup.companion, companionAdr('0001', 'un'))), text.stdout)
   })
 
+  it("adr list nomme en compagnon, dans ses avertissements d'en-tête illisible et de langue non reconnue, le fichier du compagnon par le chemin que la liste affiche [FEAT-62 AC-11]", () => {
+    const setup = companionWithAdrs()
+    const unreadable = companionAdr('0004', 'illisible')
+    const foreign = companionAdr('0005', 'fremd')
+    const foreignTitles = { Contexte: null, Décision: null, 'Alternatives rejetées': null, Conséquences: null, Kontext: 'Text.', Entscheidung: 'Text.' }
+    commitFiles(setup.companion, { [unreadable]: 'Titre sans numéro\n\n## Contexte\nTexte.\n', [foreign]: adrText('0005', { body: foreignTitles }) }, 'docs: adr')
+    const result = run(setup, 'adr', 'list')
+    assert.equal(result.status, 0, result.output)
+    assert.ok(result.stdout.includes(join(setup.companion, foreign)), result.stdout)
+    const warnings = result.stderr.split(/\r?\n/).filter(Boolean)
+    for (const [path, subject] of [[unreadable, /en-tête/], [foreign, /langue/]]) {
+      const warning = warnings.find((line) => line.includes(path.split('/').at(-1)))
+      assert.match(warning ?? '', subject, result.stderr)
+      assert.ok(warning.includes(join(setup.companion, path)), `${join(setup.companion, path)} attendu dans : ${warning}`)
+    }
+  })
+
   it("trace l'acceptation et le rejet au nom réglé, quel que soit le user.name des deux dépôts [FIX-104 AC-2]", () => {
     const setup = companionWithAdrs()
     writeFileSync(join(setup.configDir, 'settings.json'), JSON.stringify({ env: { ATELIER_USER: 'Ana' } }))

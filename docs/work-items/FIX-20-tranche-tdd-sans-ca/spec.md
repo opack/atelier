@@ -9,7 +9,7 @@ source: TEC-15, tranche 6 (site, README, montée de version)
 signed_by: Opack
 signed_at: 2026-11-23
 tests_commit: 
-slice: chantier
+slice: work-item
 slice_base: e0e601939dc8b57d53e2f5e28eb074bb4559ddeb
 slice_tdd: 
 last_slice: 6

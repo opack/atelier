@@ -6,11 +6,11 @@
 
 import { escapeRegExp, FIXED_NAMES, visibleLines } from './common.mjs'
 import { FINAL_TAG } from './criteria.mjs'
-import { CATEGORY, isMarked, journalEntries, UNMARKED_PROBLEM } from './decisions-entries.mjs'
-import { SLICES_HEADING } from './slices.mjs'
-import { VOCABULARY } from './vocabulary.mjs'
+import { CATEGORY, isMarked, journalEntries, unmarkedProblem } from './decisions-entries.mjs'
+import { slicesHeadingOf } from './slices.mjs'
+import { perVocabulary, VOCABULARY } from './vocabulary.mjs'
 
-const HEADING = new RegExp(`^##\\s+${escapeRegExp(VOCABULARY.oneOffProofs)}\\s*$`)
+const proofsHeadingOf = perVocabulary((vocabulary) => new RegExp(`^##\\s+${escapeRegExp(vocabulary.oneOffProofs)}\\s*$`))
 const ITEM = /^ {0,3}[-*+]\s+/
 const CODE_SPAN = /(`+)(.+?)\1/g
 const SEPARATOR = '›'
@@ -27,9 +27,10 @@ function proofsNamedIn(text) {
 }
 
 // The list items of the section of the one-off proofs, as { text, lines }, lines numbered from 1.
-function proofItems(text) {
+function proofItems(text, vocabulary = VOCABULARY) {
   const lines = visibleLines(text ?? '')
-  const start = lines.findIndex((line) => HEADING.test(line))
+  const heading = proofsHeadingOf(vocabulary)
+  const start = lines.findIndex((line) => heading.test(line))
   const items = []
   let item = null
   for (let index = start + 1; start >= 0 && index < lines.length && !/^#{1,2}\s/.test(lines[index]); index += 1) {
@@ -49,19 +50,20 @@ function proofItems(text) {
 
 // The one-off proofs of a work item, each with the `item` that names it, and the document that holds
 // them: the plan, or the spec when the plan is absent or has no section of slices.
-export function oneOffProofs(planText, specText) {
-  const planned = visibleLines(planText ?? '').some((line) => SLICES_HEADING.test(line))
+export function oneOffProofs(planText, specText, vocabulary = VOCABULARY) {
+  const slicesHeading = slicesHeadingOf(vocabulary)
+  const planned = visibleLines(planText ?? '').some((line) => slicesHeading.test(line))
   const [file, text] = planned ? [FIXED_NAMES.plan, planText] : [FIXED_NAMES.spec, specText]
-  const named = proofItems(text).flatMap((item) => proofsNamedIn(item.text).map((proof) => ({ ...proof, item })))
+  const named = proofItems(text, vocabulary).flatMap((item) => proofsNamedIn(item.text).map((proof) => ({ ...proof, item })))
   return { file, text, proofs: [...new Map(named.map((proof) => [`${proof.file}${SEPARATOR}${proof.name}`, proof])).values()] }
 }
 
 // The records of the proofs that no marked entry of decisions.md cites, removed or not.
-export function uncitedProofRecords({ file, proofs }, decisionsText) {
-  const cited = journalEntries(decisionsText).filter(isMarked).flatMap((entry) => proofsNamedIn([entry.title, ...entry.body].join('\n')))
+export function uncitedProofRecords({ file, proofs }, decisionsText, vocabulary = VOCABULARY) {
+  const cited = journalEntries(decisionsText).filter((entry) => isMarked(entry, vocabulary)).flatMap((entry) => proofsNamedIn([entry.title, ...entry.body].join('\n')))
   const citedKeys = new Set(cited.map((proof) => `${proof.file}${SEPARATOR}${proof.name}`))
   return proofs.filter((proof) => !citedKeys.has(`${proof.file}${SEPARATOR}${proof.name}`))
-    .map(({ reference, item }) => ({ category: CATEGORY.other, reference, reason: item.text, problems: [UNMARKED_PROBLEM], file, lines: item.lines }))
+    .map(({ reference, item }) => ({ category: CATEGORY.other, reference, reason: item.text, problems: [unmarkedProblem(vocabulary)], file, lines: item.lines }))
 }
 
 // ---------- Removed proofs ----------

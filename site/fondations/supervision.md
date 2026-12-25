@@ -50,13 +50,13 @@ Tout le reste, l’IA le tranche, parmi les mêmes options que celles proposées
 
 ## Le dossier de décisions
 
-Le **dossier de décisions** réunit ce que l’IA a tranché à la place de l’utilisateur. `atelier decisions` ([Commandes](../reference/commandes#ligne-de-commande-atelier)) le calcule à la demande à partir de `review.md`, de `decisions.md`, de la spec, du plan et de git, sans écrire aucun fichier. La commande répond à tous les niveaux ; seule la [revue du chantier](../cycle/revue#dossier-de-decisions-en-minimal) en `minimal` le présente d’elle-même.
+Le **dossier de décisions** réunit ce que l’IA a tranché à la place de l’utilisateur. `atelier decisions` ([Commandes](../reference/commandes#ligne-de-commande-atelier)) le calcule à la demande à partir de `review.md`, de `decisions.md`, de la spec, du plan et de git, sans écrire aucun fichier. Il lit ces documents dans la [langue du chantier](../reference/configuration#langue-des-documents) et y reprend les références telles qu’elles sont écrites. Les références qu’aucun document ne porte sont composées dans la même langue : « revue du chantier » devient « review of the work item ». La commande répond à tous les niveaux ; seule la [revue du chantier](../cycle/revue#dossier-de-decisions-en-minimal) en `minimal` le présente d’elle-même.
 
 Les entrées sortent dans cet ordre :
 
 1. les **bloquants** (`RB` de la revue, `OB` de l’overfit-checker) réglés autrement que par une correction : écartés, acceptés en exception, reportés ou requalifiés ; s’y ajoute ce qui peut cacher des points (tableau au titre illisible, commentaire ou bloc de code non refermé) ;
 2. les **assertions figées modifiées ou retirées** : par une réouverture des tests, pendant une tranche sans TDD, ou pendant la revue du chantier quand la dernière tranche est sans TDD ; des tests seulement ajoutés ou déplacés à l’identique n’y figurent pas, le retrait d’une preuve ponctuelle nommée non plus ;
-3. les **tranches sans TDD qui modifient du code**, avec la raison du plan ; dans un chantier signé `tdd: no`, une seule ligne les groupe (« TDD écarté à la signature : tranches 2, 3 ») ;
+3. les **tranches sans TDD qui modifient du code**, avec la raison du plan ; dans un chantier signé `tdd: no`, une seule ligne les groupe (« TDD écarté à la signature : tranches 2, 3 » ; « TDD dropped at signature : slices 2, 3 » dans un chantier en anglais) ;
 4. les **autres décisions** : points de revue traités autrement que par `corrigé` ou `test ajouté`, entrées `(Claude)` de `decisions.md`, dont les preuves ponctuelles nommées.
 
 Chaque entrée porte sa référence, sa raison et le commit qui l’a consignée dans sa forme actuelle. Seule la dernière occurrence d’un point compte. Une même décision notée dans `review.md` et dans `decisions.md` peut sortir deux fois.

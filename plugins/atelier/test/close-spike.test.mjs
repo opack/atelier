@@ -210,7 +210,7 @@ function reviewedTddSpike() {
   commitFiles(directory, { 'test/explore.test.mjs': 'explore test\n', 'test/kept.test.mjs': `${KEPT_TEST}spike line\n` }, 'test(explore): [SPIKE-20] add failing tests')
   const testsCommit = git(directory, 'rev-parse', '--short', 'HEAD').trim()
   commitFiles(directory, { 'src/explore.mjs': 'export const explore = 1\n', 'src/kept.mjs': 'export const kept = 2\n', [PLAN_PATH]: threeSlices }, 'feat(explore): [SPIKE-20] explore')
-  setHeader(directory, 'SPIKE-20', { tdd: 'yes', slice: 'chantier', last_slice: '3', tests_commit: testsCommit, reviewed_commit: headOf(directory) })
+  setHeader(directory, 'SPIKE-20', { tdd: 'yes', slice: 'work-item', last_slice: '3', tests_commit: testsCommit, reviewed_commit: headOf(directory) })
   return directory
 }
 
@@ -272,7 +272,7 @@ describe('close of a SPIKE: code removed after the review', () => {
 
 describe('frozen tests of a SPIKE before the review of the work item', () => {
   it('signale un test figé supprimé ou une modification figée annulée tant que la revue du chantier n’est pas enregistrée (OB1) [FIX-54 AC-9]', () => {
-    for (const header of [{ slice: '1' }, { slice: 'chantier', last_slice: '3' }]) {
+    for (const header of [{ slice: '1' }, { slice: 'work-item', last_slice: '3' }]) {
       const directory = spikeRepository({ mainFiles: { 'test/kept.test.mjs': KEPT_TEST } })
       commitFiles(directory, { 'test/explore.test.mjs': 'explore test\n', 'test/kept.test.mjs': `${KEPT_TEST}spike line\n` }, 'test(explore): [SPIKE-20] add failing tests')
       const testsCommit = git(directory, 'rev-parse', '--short', 'HEAD').trim()

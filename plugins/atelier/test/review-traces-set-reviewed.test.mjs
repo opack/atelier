@@ -104,7 +104,7 @@ describe('atelier set-reviewed : vérification du surapprentissage non exigée h
   })
 
   it('n’exige pas la trace pour la revue du chantier d’un chantier TDD [FEAT-109 AC-10]', () => {
-    const directory = uncheckedSlice({ slice: 'chantier', scope: 'chantier', extra: { last_slice: '3' } })
+    const directory = uncheckedSlice({ slice: 'work-item', scope: 'chantier', extra: { last_slice: '3' } })
     const head = headOf(directory)
     assertReviewRecorded(directory, 'revue du chantier')
     assert.equal(specData(directory, 'FEAT-20').reviewed_commit, head)

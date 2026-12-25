@@ -2,7 +2,7 @@
 // A change that is not compatible increments `schemaVersion`.
 
 export type OverviewModel = {
-  schemaVersion: 1
+  schemaVersion: 2
   generatedAt: string
   mode: 'project' | 'companion'
   referenceBranch: string | null
@@ -23,7 +23,9 @@ export type OverviewWorkItem = {
   type: string
   title: string
   status: string
-  step: 'draft' | 'plan' | 'tests' | 'build' | 'reviewed' | 'chantier-review' | 'done' | 'abandoned' | 'epic-children' | 'epic-close' | 'epic-abandon'
+  step: 'draft' | 'plan' | 'tests' | 'build' | 'reviewed' | 'work-item-review' | 'done' | 'abandoned' | 'epic-children' | 'epic-close' | 'epic-abandon' | 'unreadable'
+  // With the step 'unreadable' only.
+  unreadable?: OverviewUnreadable
   slice: OverviewSlice | null
   branch: string | null
   location: string | null
@@ -35,6 +37,14 @@ export type OverviewWorkItem = {
   origin: string[]
   replaces: string[]
   createdAt: string | null
+}
+
+// Why the documents of a work item cannot be read: the header value of its spec that atelier does not
+// know. `file`: the spec, from the root of the repository of the documents.
+export type OverviewUnreadable = {
+  file: string
+  key: 'language' | 'slice'
+  value: string
 }
 
 export type OverviewSlice = {

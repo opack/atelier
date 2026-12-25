@@ -309,3 +309,10 @@ Aucun hook ne peut le repérer. C’est le rôle du sous-agent `overfit-checker`
 - Relire l’historique des commits de chaque PR : un commit `sign spec` que l’utilisateur n’a pas fait, un `Atelier-Bypass` inattendu ou une configuration supprimée se voient.
 - Garder la CI comme dernière barrière : elle relance les contrôles hors de portée de l’agent.
 - En environnement sensible, limiter aussi les permissions de l’agent (commandes shell autorisées, accès réseau, secrets) : c’est le rôle de Claude Code, pas d’atelier.
+
+## La langue des documents
+
+- La [consigne de langue](./configuration#consigne-de-langue) est donnée au démarrage de la session et par `atelier use`. Après un `git switch` lancé hors d’atelier vers un chantier d’une autre langue, l’agent garde la précédente jusqu’à la session suivante, à `atelier use` ou à une lecture de `atelier status --json`.
+- Un titre ou un mot-clé d’une autre langue, ajouté à un document par ailleurs complet ou écrit dans la ligne de fermeture d’une suite, peut être ignoré sans message : une suite fermée à la main dans la mauvaise langue reste ouverte.
+- La consigne ne porte pas les phrases que la CLI écrit elle-même (`atelier move`, section « Process ») : pour un terme absent de sa correspondance, elle renvoie au template anglais.
+- Les messages d’atelier (CLI, hooks, bandeau, page de la vue d’ensemble) sont en français, quelle que soit la langue des documents.

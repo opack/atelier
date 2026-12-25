@@ -16,7 +16,7 @@ spec_reviewed_at: 2026-12-23
 slice_tdd: 
 tests_reviewed_at: 
 tests_commit: 
-slice: chantier
+slice: work-item
 overfit_checked_at: 
 slice_base: 0c86d4848b7492d4a32334f2c22d5bdfc1259897
 adrs_reviewed: 0063, 0064

@@ -166,7 +166,7 @@ describe('refus pour trace manquante (fonctions pures)', () => {
   it('reviewTraceRefusal : exigée seulement pour une tranche en TDD, hors revue du chantier ; le refus nomme la tranche, overfit-checker et /atelier:build [FEAT-109 AC-9, AC-10]', () => {
     assert.equal(reviewTraceRefusal(workItemWith({ slice: '2', tests_commit: 'abc1234', overfit_checked_at: '2026-12-10' }), true), null, 'trace présente')
     assert.equal(reviewTraceRefusal(workItemWith({ slice: '2' }), false), null, 'tranche sans TDD')
-    assert.equal(reviewTraceRefusal(workItemWith({ slice: 'chantier', last_slice: '3', tests_commit: 'abc1234' }), true), null, 'revue du chantier')
+    assert.equal(reviewTraceRefusal(workItemWith({ slice: 'work-item', last_slice: '3', tests_commit: 'abc1234' }), true), null, 'revue du chantier')
     const sliced = reviewTraceRefusal(workItemWith({ slice: '2', tests_commit: 'abc1234' }), true)
     assert.match(sliced ?? '', /tranche 2 de FEAT-20/)
     assert.match(sliced ?? '', /overfit-checker/)

@@ -18,7 +18,7 @@ export const AGENT_DEFAULTS = {
 // Agents whose command takes other arguments (the slice of a SPIKE for build).
 const AGENTS_WITH_REST = new Set(['implementer'])
 
-const SOURCE = { argument: 'argument', user: 'utilisateur', default: 'recommandé' }
+const SOURCE = { argument: 'argument', user: 'user', default: 'recommended' }
 
 // An option left unset reaches the skill as the literal placeholder, empty, or
 // "recommandé (…)" (follows the recommended value, whatever is in the parentheses).

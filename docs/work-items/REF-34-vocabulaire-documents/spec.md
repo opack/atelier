@@ -8,7 +8,7 @@ created_at: 2026-11-25
 signed_by: Opack
 signed_at: 2026-11-25
 rel_parent: EPIC-17
-slice: chantier
+slice: work-item
 slice_base: 2e7f3f871395468038bb87b84bd44ca652a9db4f
 tests_commit: 
 slice_tdd: 

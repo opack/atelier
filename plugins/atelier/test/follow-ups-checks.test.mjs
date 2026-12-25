@@ -89,7 +89,7 @@ describe('close-check lit le bilan', () => {
   function closable() {
     const directory = makeSlicedRepository({ plan: threeSlices, tdd: 'no' })
     commitFiles(directory, { 'src/a.mjs': 'code\n' }, 'feat: a')
-    setHeader(directory, 'FEAT-20', { slice: 'chantier', last_slice: '3', reviewed_commit: headOf(directory) })
+    setHeader(directory, 'FEAT-20', { slice: 'work-item', last_slice: '3', reviewed_commit: headOf(directory) })
     return { directory, reportPath: join(workItemDirectoryOf(directory, 'FEAT-20'), 'report.md') }
   }
 
@@ -193,7 +193,7 @@ describe('close-check lit le bilan, quel que soit le type', () => {
       const directory = makeSlicedRepository({ id, tdd: 'no' })
       commitFiles(directory, { 'src/a.mjs': 'code\n' }, `fix: [${id}] a`)
       if (id.startsWith('SPIKE')) commitFiles(directory, { 'src/a.mjs': null }, 'chore: remove exploration code') // FIX-54: a SPIKE delivers only its documents
-      setHeader(directory, id, { slice: 'chantier', last_slice: '3', reviewed_commit: headOf(directory) })
+      setHeader(directory, id, { slice: 'work-item', last_slice: '3', reviewed_commit: headOf(directory) })
       assert.equal(atelierRun(directory, 'close-check').status, 0, `${id} : bilan conforme`)
       rmSync(join(workItemDirectoryOf(directory, id), 'report.md'))
       const absent = atelierRun(directory, 'close-check')
@@ -233,7 +233,7 @@ describe('message de close-check quand seul le bilan est fautif', () => {
   it('renvoie vers la correction du bilan et close-check, pas vers une revue ; le succès cite le bilan [FEAT-45 AC-7]', () => {
     const directory = makeSlicedRepository({ plan: threeSlices, tdd: 'no' })
     commitFiles(directory, { 'src/a.mjs': 'code\n' }, 'feat: a')
-    setHeader(directory, 'FEAT-20', { slice: 'chantier', last_slice: '3', reviewed_commit: headOf(directory) })
+    setHeader(directory, 'FEAT-20', { slice: 'work-item', last_slice: '3', reviewed_commit: headOf(directory) })
     const accepted = atelierRun(directory, 'close-check')
     assert.equal(accepted.status, 0, accepted.output)
     assert.match(accepted.output, /bilan/i)

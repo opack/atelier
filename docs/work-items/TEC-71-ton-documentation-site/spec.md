@@ -9,7 +9,7 @@ created_at: 2026-12-05
 signed_by: Opack
 signed_at: 2026-12-05
 slice_tdd: 
-slice: chantier
+slice: work-item
 slice_base: 686a63f48e8fea6e846e6f979ddb6d93d86f2b2e
 tests_commit: 
 tests_reviewed_at: 

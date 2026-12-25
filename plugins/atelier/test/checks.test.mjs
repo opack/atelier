@@ -23,7 +23,7 @@ describe('checks run once per working tree', () => {
       'src/a.mjs': 'code\n',
       [reviewPath]: reviewText,
     }, 'feat: a')
-    setHeader(directory, 'FEAT-20', { slice: 'chantier', last_slice: '3', reviewed_commit: headOf(directory) })
+    setHeader(directory, 'FEAT-20', { slice: 'work-item', last_slice: '3', reviewed_commit: headOf(directory) })
     const runs = () => {
       try {
         return readFileSync(counter, 'utf8').length

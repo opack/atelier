@@ -156,7 +156,7 @@ describe('who validates, by supervision and scope', () => {
       { title: `Revue 1 : tranche 3 : ${DATE}`, discuss: [['RD2. Corrigé', '`b.mjs`', 'corrigé (bbb2222)']] },
       { title: `Revue 1 : chantier : ${DATE}`, discuss: [['RD3. Corrigé', '`c.mjs`', 'corrigé (ccc3333)']] },
     ])
-    const workItem = { ...slicedWorkItem({ slice: 'chantier', last_slice: '3', slice_base: 'abc1234' }), reviewText }
+    const workItem = { ...slicedWorkItem({ slice: 'work-item', last_slice: '3', slice_base: 'abc1234' }), reviewText }
     const result = light(workItem)
     assert.equal(result.validation, 'user')
     assert.equal(result.reviewCount, 1)
@@ -189,7 +189,7 @@ describe('who validates, by supervision and scope', () => {
     const cases = [
       ['spec non signée', sliceTwo(cleanSliceTwo, { status: 'draft' }), 'light'],
       ['revue enregistrée', { ...slicedWorkItem({ slice: '1', reviewed_commit: 'abc1234' }, { plan: null }), reviewText: singleReview }, 'light'],
-      ['revue du chantier enregistrée', { ...slicedWorkItem({ slice: 'chantier', reviewed_commit: 'abc1234' }), reviewText: reviewTextOf([{ title: `Revue 1 : chantier : ${DATE}` }]) }, 'full'],
+      ['revue du chantier enregistrée', { ...slicedWorkItem({ slice: 'work-item', reviewed_commit: 'abc1234' }), reviewText: reviewTextOf([{ title: `Revue 1 : chantier : ${DATE}` }]) }, 'full'],
       ['EPIC sans branche d’intégration', { ...slicedWorkItem({}, { plan: null, type: 'EPIC', tdd: 'no' }), reviewText: singleReview }, null],
     ]
     for (const [label, workItem, supervision] of cases) {
@@ -199,7 +199,7 @@ describe('who validates, by supervision and scope', () => {
 
   it('revue enregistrée devenue obsolète (reviewState stale) : la revue se refait et l’utilisateur la valide, même en light [FEAT-77 AC-2]', () => {
     const cases = [
-      ['revue du chantier', { ...slicedWorkItem({ slice: 'chantier', reviewed_commit: 'abc1234' }), reviewText: reviewTextOf([{ title: `Revue 1 : chantier : ${DATE}` }, { title: `Revue 2 : chantier : ${DATE}` }]) }, 'chantier'],
+      ['revue du chantier', { ...slicedWorkItem({ slice: 'work-item', reviewed_commit: 'abc1234' }), reviewText: reviewTextOf([{ title: `Revue 1 : chantier : ${DATE}` }, { title: `Revue 2 : chantier : ${DATE}` }]) }, 'work-item'],
       ['tranche unique', { ...slicedWorkItem({ reviewed_commit: 'abc1234' }, { plan: null }), reviewText: reviewTextOf([{ title: `Revue 1 : chantier : ${DATE}` }]) }, null],
     ]
     for (const [label, workItem, scope] of cases) {
@@ -211,7 +211,7 @@ describe('who validates, by supervision and scope', () => {
   })
 
   it('revue enregistrée devenue obsolète : la raison le dit et cite le commit revu, même quand la portée a déjà deux revues [FEAT-77 AC-2]', () => {
-    const workItem = { ...slicedWorkItem({ slice: 'chantier', reviewed_commit: 'abc1234def' }), reviewText: reviewTextOf([{ title: `Revue 1 : chantier : ${DATE}` }, { title: `Revue 2 : chantier : ${DATE}` }]) }
+    const workItem = { ...slicedWorkItem({ slice: 'work-item', reviewed_commit: 'abc1234def' }), reviewText: reviewTextOf([{ title: `Revue 1 : chantier : ${DATE}` }, { title: `Revue 2 : chantier : ${DATE}` }]) }
     const result = reviewValidation({ workItem, supervision: 'light', supervisionProblem: null, reviewState: 'stale' })
     assert.equal(result.validation, 'user')
     assert.match(result.validationReason, /obsolète/)
@@ -230,7 +230,7 @@ describe('number of reviews of the scope under review', () => {
     for (const [expected, sections] of [[0, others], [1, [...others.slice(0, 2), ofSliceTwo(1)]], [2, [...others.slice(0, 2), ofSliceTwo(1), ofSliceTwo(2), others[2]]]]) {
       const result = light(sliceTwo(reviewTextOf(sections)))
       assert.equal(result.reviewCount, expected, `${expected} revue(s)`)
-      assert.equal(result.scope, 'tranche 2')
+      assert.equal(result.scope, 'slice 2')
     }
   })
 
@@ -250,9 +250,9 @@ describe('number of reviews of the scope under review', () => {
 
   it('la revue du chantier compte les sections ## Revue N : chantier : <date> [FEAT-77 AC-3]', () => {
     const reviewText = reviewTextOf([{ title: `Revue 1 : tranche 3 : ${DATE}` }, { title: `Revue 1 : chantier : ${DATE}` }, { title: `Revue 2 : chantier : ${DATE}` }])
-    const result = light({ ...slicedWorkItem({ slice: 'chantier', last_slice: '3' }), reviewText })
+    const result = light({ ...slicedWorkItem({ slice: 'work-item', last_slice: '3' }), reviewText })
     assert.equal(result.reviewCount, 2)
-    assert.equal(result.scope, 'chantier')
+    assert.equal(result.scope, 'work-item')
   })
 })
 

@@ -1,6 +1,7 @@
 import assert from 'node:assert/strict'
 import { describe, it } from 'node:test'
 import { atelierOk } from './helpers.mjs'
+import { setHeader } from './helpers.mjs'
 import { commitDocuments, decisionsOf, decisionsRepository, entryOf, journalEntry, journalOf, referencesOf, reviewOf } from './helpers-decisions.mjs'
 
 // What `atelier decisions` reads in review.md and decisions.md (FEAT-82): which points and entries are
@@ -216,5 +217,25 @@ describe('atelier decisions: the OB points of decisions.md', () => {
     assert.deepEqual(referencesOf(decisions, 1), ['OB3', 'OB4', 'OB5', 'OB6', 'OB7'])
     for (const entry of decisions.entries) assert.match(entry.problems.join('\n'), /traitement/i, entry.reference)
     assert.ok(entryOf(decisions, 'OB3').reason.includes('correction défaite'), entryOf(decisions, 'OB3').reason)
+  })
+
+  it('dans un chantier anglais aussi, une ligne d’OB de forme proche, écrite après sa ligne « fixed », le fait figurer parmi les bloquants, signalé, avec le texte de cette ligne [FEAT-62 AC-5]', () => {
+    const directory = decisionsRepository()
+    setHeader(directory, 'FEAT-20', { language: 'en' })
+    commitDocuments(directory, 3, {
+      'decisions.md': journalOf(
+        journalEntry('points of the checker', ['OB3 : fixed (aaa1111)', 'OB4 : fixed (aaa1111)', 'OB5 : fixed (aaa1111)', 'OB6 : fixed (aaa1111)']),
+        journalEntry('second pass of the checker', [
+          'OB3 (carried over) : dismissed (Claude, fix undone)', '**OB4** : dismissed (Claude, intended)', 'OB5, OB6 : dismissed (Claude, intended)',
+        ]),
+      ),
+    })
+    const decisions = decisionsOf(directory)
+    assert.deepEqual(decisions.entries.map((entry) => entry.category), [1, 1, 1, 1])
+    assert.deepEqual(referencesOf(decisions, 1), ['OB3', 'OB4', 'OB5', 'OB6'])
+    for (const { reference, reason, problems } of decisions.entries) {
+      assert.match(problems.join('\n'), /traitement/i, reference)
+      assert.match(reason, /dismissed/, reference)
+    }
   })
 })
